@@ -1017,7 +1017,7 @@ bool PlayerClient::raycastForHitables()
 			//Client::getInstance()->m_tcpPacket << ClientToServer::packageType::DamageDecor;
 			//Client::getInstance()->m_tcpPacket << networkId;
 
-			decor->at(i)->markForDeletion();
+			decor->at(i)->damageWithPick();
 
 			GP::getInstance()->startMineralVibration();
 		}

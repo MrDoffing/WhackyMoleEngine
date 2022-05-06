@@ -3,10 +3,12 @@
 #include "DecorationObject.h"
 #include "MeshRepository.h"
 #include "DrawableMesh.h"
+#include "AudioController.h"
 
 void DecorationObject::_draw(const float4x4& matrix)
 {
-	if (!Graphics::getInstance()->debugDraw_model(m_modelName, matrix, float3(1.f)))
+	if (!Graphics::getInstance()->debugDraw_model(m_modelName, getPosition() + m_shake,
+		getRotation(), getScale(), float3(1.f)))
 	{
 		setScale(float3(2.f));
 		m_modelName = "cube.fbx"; // repeatedly trying to draw wrong model killed fps
@@ -43,7 +45,7 @@ void DecorationObject::setModelName(std::string name)
 }
 
 DirectX::BoundingBox DecorationObject::getLocalBoundingBox() const
-{	
+{
 	std::shared_ptr<MeshResource> meshResource = MeshRepository::getInstance()->get(m_modelName);
 	return meshResource->mesh->getLocalBoundingBox();
 }
@@ -57,4 +59,42 @@ bool DecorationObject::raycast(float3 rayPosition, float3 rayDirection, float& d
 	dm.setScale(getScale());
 
 	return dm.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
+}
+
+void DecorationObject::damageWithPick()
+{
+	// start shake animation
+	shake();
+
+	//play sound
+	float pitch = RandomFloat(1.5f, 3.f);
+	float volume = RandomFloat(0.8f, 1.2f);
+	AudioController::getInstance()->quickPlay3D("rock_hit", getPosition(), volume, pitch);
+
+	// spew some particles. idea: try to sample random points of the mesh for materials
+
+}
+
+void DecorationObject::shake()
+{
+	m_shakeIntensity = 0.10f;
+	m_shakeDuration = 0.15f;
+	m_shakeFade = m_shakeDuration * 0.9f;
+	
+}
+
+void DecorationObject::update(double dt)
+{
+	// update shake
+	if (m_shakeDuration > 0)
+	{
+		m_shake.x = cos((0.3f - m_shakeDuration) * 100) * m_shakeFade * m_shakeIntensity;
+		m_shake.y = sin((0.3f - m_shakeDuration) * 100) * m_shakeFade * m_shakeIntensity;
+
+		m_shakeDuration -= (float)dt;
+		m_shakeFade = m_shakeDuration * 0.9f;
+
+		if (m_shakeDuration < 0)
+			markForDeletion();
+	}
 }
