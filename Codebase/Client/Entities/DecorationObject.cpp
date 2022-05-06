@@ -71,10 +71,10 @@ void DecorationObject::takeDamage(bool byBomb, bool networkDamage)
 	if (!networkDamage)
 	{
 		// send damage package
-		Client::getInstance()->m_tcpPacket << ClientToServer::packageType::DamageDecor;
 		NetworkDecor packet;
 		packet.networkId = m_networkId;
 		packet.byBomb = byBomb;
+		Client::getInstance()->m_tcpPacket << ClientToServer::packageType::DamageDecor;
 		Client::getInstance()->m_tcpPacket << m_networkId;
 	}
 

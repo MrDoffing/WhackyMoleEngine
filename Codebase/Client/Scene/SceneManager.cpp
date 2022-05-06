@@ -711,11 +711,12 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 	for (size_t i = 0; i < decor->size(); i++)
 		decor->at(i)->markForDeletion();
 
-	float decorMul = 8.f;
+	float decorMul = 4.f;
 	int nrOfDecors = (int)(NR_OF_MINERALS_PER_PLAYER * decorMul);
 	if (Client::getInstance()->m_networkActive && Client::getInstance()->m_gameState != ClientGameState::offline)
 	{
-		nrOfDecors = (int)(Client::getInstance()->m_lobbySettings.mineralDensity * decorMul * Client::getInstance()->m_lobbySettings.mapsize);
+		float sizeFactor = pow(Client::getInstance()->m_lobbySettings.mapsize / 20.f, 1.5f);
+		nrOfDecors = (int)(NR_OF_MINERALS_PER_PLAYER * decorMul * sizeFactor);
 	}
 
 	std::vector<std::shared_ptr<DecorationObject>> tempDecors(nrOfDecors);
