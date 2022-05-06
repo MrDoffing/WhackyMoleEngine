@@ -10,17 +10,17 @@ const std::vector<std::vector<std::string>> DecorationPlacer::s_decorationObject
 	{	// FLOOR
 		{"mush_0_0.fbx","mush_0_1.fbx","mush_0_2.fbx"},
 		{"mush_1_0.fbx","mush_1_1.fbx","mush_1_2.fbx"},
-		{"mossyRock_0.fbx","mossyRock_1.fbx","mossyRock_2.fbx","mossyRock_3.fbx","mossyRock_4.fbx",},
-		{"stalagtite_0.fbx","stalagtite_1.fbx","stalagtite_2.fbx",},
+		//{"mossyRock_0.fbx","mossyRock_1.fbx","mossyRock_2.fbx","mossyRock_3.fbx","mossyRock_4.fbx",},
+		//{"stalagtite_0.fbx","stalagtite_1.fbx","stalagtite_2.fbx",},
 	},
 	{	// WALL
-		{"root_0.fbx","root_1.fbx","root_2.fbx","root_3.fbx",}, 
+		//{"root_0.fbx","root_1.fbx","root_2.fbx","root_3.fbx",}, 
 		{"wallMush_0_0.fbx","wallMush_0_1.fbx",},
 	},
 	{	// CEILING
-		{"stalagtite_0.fbx","stalagtite_1.fbx","stalagtite_2.fbx",},
+		//{"stalagtite_0.fbx","stalagtite_1.fbx","stalagtite_2.fbx",},
 		{"hangplant_0.fbx", "hangplant_1.fbx",},
-		{"root_ceil_0.fbx","root_ceil_1.fbx",},
+		//{"root_ceil_0.fbx","root_ceil_1.fbx",},
 
 
 	}
