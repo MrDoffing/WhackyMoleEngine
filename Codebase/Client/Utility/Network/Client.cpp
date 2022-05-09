@@ -27,10 +27,12 @@ Client::Client()
 	m_dropEventsMutex = std::make_shared<std::mutex>();
 	m_powerupEvents = std::make_shared<std::deque<NetworkPowerup>>();
 	m_powerupBoxEvents = std::make_shared<std::deque<NetworkPowerupBox>>();
+	m_decorDestructionEvents = std::make_shared<std::deque<NetworkDecor>>();
 	m_enemyBombMutex = std::make_shared<std::mutex>();
 	m_clientBombMutex = std::make_shared<std::mutex>();
 	m_powerupMutex = std::make_shared<std::mutex>();
 	m_powerupBoxMutex = std::make_shared<std::mutex>();
+	m_decorDestructionMutex = std::make_shared<std::mutex>();
 	m_clientMineralDropMutex = std::make_shared<std::mutex>();
 	m_allMineralDropMutex = std::make_shared<std::mutex>();
 
@@ -177,6 +179,19 @@ void Client::handlePackages()
 					m_powerupBoxMutex->lock();
 					m_powerupBoxEvents->push_back(vec.at(i));
 					m_powerupBoxMutex->unlock();
+				}
+			}
+			else if (type == ServerToClient::packageType::DamageDecorEvent)
+			{
+				std::vector<NetworkDecor> vec;
+				incomingPacket >> temp;
+				incomingPacket >> vec;
+
+				for (int i = 0; i < vec.size(); i++)
+				{
+					m_decorDestructionMutex->lock();
+					m_decorDestructionEvents->push_back(vec.at(i));
+					m_decorDestructionMutex->unlock();
 				}
 			}
 			else if (type == ServerToClient::packageType::ReadyData)
@@ -574,7 +589,7 @@ void Client::senderThreadWork()
 void Client::handlePlayerData(std::vector<PlayerData> playerData)
 {
 	//Create info string for lobby list
-	m_playerStats.clear();
+	m_playerStats.clear(); //Todo: Rewrite this to make smarter
 	for (int i = 0; i < playerData.size(); i++)
 	{
 		if (playerData.at(i).playerId == m_clientId)

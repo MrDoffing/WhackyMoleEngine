@@ -5,7 +5,7 @@
 #include "AudioController.h"
 #include "TextureRepository.h"
 
-#define NR_OF_MINERALS_PER_PLAYER 80
+#define NR_OF_MINERALS_PER_PLAYER 60
 
 class Mineral : public GameObject
 {

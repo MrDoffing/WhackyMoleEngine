@@ -3111,7 +3111,7 @@ bool Graphics::debugDraw_model(std::string fbxName, const float4x4& worldMatrix,
 	std::shared_ptr<DebugDrawModelBatch>& batch = m_debugDrawModelBatches[idx];
 	batch->add(worldMatrix, color);
 
-	return false;
+	return true;
 }
 
 void Graphics::debugDraw_line(float3 startPosition, float3 endPosition, float3 color)

@@ -41,6 +41,12 @@ TERRAINDATATYPE MarchingCubeHandler::getTerrainPixel(int x, int y, int z) const
 		return 100;
 }
 
+TERRAINDATATYPE MarchingCubeHandler::getTerrainPixelf(float x, float y, float z) const
+{
+	return getTerrainPixel((int)round(x), (int)roundf(y), (int)roundf(z));
+}
+
+
 float3 MarchingCubeHandler::translateWorldToDataSpace(float3 worldPos)
 {
 	float3 pos = translateWorldToLocalSpace(worldPos);
@@ -938,6 +944,73 @@ float MarchingCubeHandler::getTerrainValue(float3 worldPos)
 bool MarchingCubeHandler::isInGround(float3 worldPos)
 {
 	return getTerrainValue(worldPos) < m_surfaceValue;
+}
+
+float3 MarchingCubeHandler::getDataFieldFlow(float3 worldPos)
+{
+	// based on central difference ( df(x) = f(x+h)-f(x-h) )
+	// flow points to more air
+	float3 flow;
+	const float h = 1;
+	float3 cellId = translateWorldToDataSpace(worldPos);
+	flow.x = (float)(getTerrainPixelf(cellId.x + h, cellId.y, cellId.z) - getTerrainPixelf(cellId.x - h, cellId.y, cellId.z));
+	flow.y = (float)(getTerrainPixelf(cellId.x, cellId.y + h, cellId.z) - getTerrainPixelf(cellId.x, cellId.y - h, cellId.z));
+	flow.z = (float)(getTerrainPixelf(cellId.x, cellId.y, cellId.z + h) - getTerrainPixelf(cellId.x - h, cellId.y, cellId.z - h));
+	return flow;
+}
+
+void MarchingCubeHandler::visualizeDataField()
+{
+	float3 camPos = Graphics::getInstance()->getActiveCamera().getPosition();
+	float3 camForward = Graphics::getInstance()->getActiveCamera().getForward();
+	float3 pos;
+	float3 camToPos;
+	float3 flow;
+	Transformation t;
+
+	// imgui variables
+	static bool enable = false;
+	static float filterValue = 150.f;				// decides how large the value difference needs to be to show arrow. 0 will show every data cell
+	static float fov = 0.8f;						// decides view cone. Too large and it becomes really slow
+	static float dotValMax = 1.f, dotValMin = -1.f; // decides range of normals the arrows can have. e.g. [0.6, 1] is floor only
+
+	if (ImGui::Begin("visData"))
+	{
+		ImGui::SliderFloat("filter", &filterValue, 1.f, 150.f);
+		ImGui::SliderFloat("fov", &fov, 0.1f, 1.f);
+		ImGui::SliderFloat("maxValue", &dotValMax, -1.f, 1.f);
+		ImGui::SliderFloat("minValue", &dotValMin, -1.f, 1.f);
+		ImGui::Checkbox("enable", &enable);
+	}
+	ImGui::End();
+	if (!enable)
+		return;
+	for (int iz = 0; iz < m_sizeZ; iz++)
+	{
+		pos.z = getPosition().z + iz * getScale().z / m_sizeZ;
+		for (int iy = 0; iy < m_sizeY; iy++)
+		{
+			pos.y = getPosition().y + iy * getScale().y / m_sizeY;
+			for (int ix = 0; ix < m_sizeX; ix++)
+			{
+				pos.x = getPosition().x + ix * getScale().x / m_sizeX;
+				camToPos = pos - camPos;
+				camToPos.Normalize();
+				if (camForward.Dot(camToPos) > fov)
+				{
+					t.setPosition(pos);
+					float3 flow = getDataFieldFlow(pos);
+					float dot = float3::Up.Dot(flow / flow.Length());
+					if (dotValMin <= dot && dot <= dotValMax)
+					{
+						t.lookTo(flow);
+						if (flow.Length() > filterValue)
+							Graphics::getInstance()->debugDraw_model("Arrow.fbx", pos, t.getRotation(), float3(0.2f), float3(1.f));
+					}
+				}
+			}
+		}
+	}
 }
 
 float MarchingCubeHandler::getTriangleMeshSize()

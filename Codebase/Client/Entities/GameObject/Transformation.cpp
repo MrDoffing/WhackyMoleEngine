@@ -16,7 +16,7 @@ void Transformation::onTransformChange()
 {
 }
 
-void Transformation::updateMatrix() 
+void Transformation::updateMatrix()
 {
 	m_propertiesChanged = false;
 	// update matrix
@@ -29,21 +29,21 @@ float3 Transformation::getScale() const { return m_scale; }
 
 DirectX::SimpleMath::Quaternion Transformation::getRotation() const { return m_rotation; }
 
-float4x4 Transformation::getMatrix() 
+float4x4 Transformation::getMatrix()
 {
 	if (m_propertiesChanged)
 		updateMatrix();
 	return m_worldMatrix;
 }
 
-float4x4 Transformation::getTranslateMatrix() const 
+float4x4 Transformation::getTranslateMatrix() const
 {
 	return float4x4::CreateTranslation(m_position);
 }
 
 float4x4 Transformation::getScalingMatrix() const { return float4x4::CreateScale(m_scale); }
 
-float4x4 Transformation::getRotationMatrix() const 
+float4x4 Transformation::getRotationMatrix() const
 {
 	return float4x4::CreateFromQuaternion(m_rotation);
 }
@@ -73,7 +73,7 @@ void Transformation::setPosition(float3 position)
 	onTransformChange();
 }
 
-void Transformation::setScale(float3 scale) 
+void Transformation::setScale(float3 scale)
 {
 	m_scale = scale;
 	m_propertiesChanged = true;
@@ -110,7 +110,7 @@ void Transformation::setYawPitchRoll(float yaw, float pitch, float roll)
 	setRotation(DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(yaw, pitch, roll));
 }
 
-void Transformation::lookAt(float3 target) 
+void Transformation::lookAt(float3 target)
 {
 	float3 dir = target - m_position;
 	dir.Normalize();
@@ -124,19 +124,65 @@ void Transformation::lookAt(float3 target)
 	setRotation(DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(rotY, rotX, 0));
 }
 
-void Transformation::lookTo(float3 direction) 
-{ 
-	lookAt(direction + m_position); 
+void Transformation::lookTo(float3 direction)
+{
+	lookAt(direction + m_position);
 }
 
-void Transformation::stream_write(std::ofstream& file) 
+void Transformation::turnTopTo(float3 direction)
+{
+	// get angle
+	float3 vec = getUp();
+	direction.Normalize();
+	float dot = direction.Dot(vec);
+	float angle = -acosf(dot);
+
+	if (dot > 0.9999f)	// if already right dir
+		return;
+
+	// get turn vector
+	float3 turnVector = direction.Cross(vec);
+	if (turnVector.LengthSquared() == 0.f)	// if opposite dir
+	{
+		turnVector = getForward();
+		angle = (float)M_PI;
+	}
+
+	// turn
+	rotateByAxis(turnVector, angle);
+}
+
+void Transformation::turnForwardTo(float3 direction)
+{
+	// get angle
+	float3 vec = getForward();
+	direction.Normalize();
+	float dot = direction.Dot(vec);
+	float angle = -acosf(dot);
+
+	if (dot > 0.9999f)	// if already right dir
+		return;
+
+	// get turn vector
+	float3 turnVector = direction.Cross(vec);
+	if (turnVector.LengthSquared() == 0.f)	// if opposite dir
+	{
+		turnVector = getUp();
+		angle = (float)M_PI;
+	}
+
+	// turn
+	rotateByAxis(turnVector, angle);
+}
+
+void Transformation::stream_write(std::ofstream& file)
 {
 	file.write((char*)&m_position, sizeof(float3));
 	file.write((char*)&m_rotation, sizeof(float3));
 	file.write((char*)&m_scale, sizeof(float3));
 }
 
-void Transformation::stream_read(std::ifstream& file) 
+void Transformation::stream_read(std::ifstream& file)
 {
 	file.read((char*)&m_position, sizeof(float3));
 	file.read((char*)&m_rotation, sizeof(float3));
@@ -145,9 +191,9 @@ void Transformation::stream_read(std::ifstream& file)
 	onTransformChange();
 }
 
-void Transformation::imgui_properties(bool hidePosition, bool hideRotation, bool hideScale) 
+void Transformation::imgui_properties(bool hidePosition, bool hideRotation, bool hideScale)
 {
-	if (!hidePosition && ImGui::InputFloat3("Position", (float*)&m_position)) 
+	if (!hidePosition && ImGui::InputFloat3("Position", (float*)&m_position))
 	{
 		m_propertiesChanged = true;
 		onTransformChange();
@@ -157,7 +203,7 @@ void Transformation::imgui_properties(bool hidePosition, bool hideRotation, bool
 		m_propertiesChanged = true;
 		onTransformChange();
 	}
-	if (!hideScale && ImGui::InputFloat3("Scale", (float*)&m_scale)) 
+	if (!hideScale && ImGui::InputFloat3("Scale", (float*)&m_scale))
 	{
 		m_propertiesChanged = true;
 		onTransformChange();

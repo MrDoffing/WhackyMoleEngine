@@ -169,6 +169,8 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Healthbar\Healthbar.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\HotSpotEventNotice.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\ClusterBomb.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\DecorationObject.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\DecorationPlacer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imconfig.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imgui.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imgui_impl_dx11.h" />
@@ -334,6 +336,8 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Healthbar\Healthbar.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\HotSpotEventNotice.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\ClusterBomb.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\DecorationObject.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\DecorationPlacer.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)ImGui\imgui.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>

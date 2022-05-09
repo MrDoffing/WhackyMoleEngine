@@ -341,6 +341,13 @@ void Lobby::handlePackages()
 					m_powerUpEventQueue.push_back(pow);
 				}
 			}
+			else if (type == ClientToServer::packageType::DamageDecor)
+			{
+				NetworkDecor d;
+				
+				csm.packet >> d;
+				m_decorDestructionEventQueue.push_back(d);
+			}
 			else if (type == ClientToServer::packageType::LostUDP)
 			{
 				//UGLY!
@@ -498,6 +505,13 @@ void Lobby::sendTcpPackage()
 			packet << ServerToClient::packageType::PowerupBoxEvent;
 			packet << m_powerUpBoxEventQueue;
 			m_powerUpBoxEventQueue.clear();
+		}
+
+		if (m_decorDestructionEventQueue.size() > 0)
+		{
+			packet << ServerToClient::packageType::DamageDecorEvent;
+			packet << m_decorDestructionEventQueue;
+			m_decorDestructionEventQueue.clear();
 		}
 
 		if (m_playerDigAnimations.size() > 0)

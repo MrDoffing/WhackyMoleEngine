@@ -8,6 +8,7 @@
 #include "GamePadHandler.h"
 #include "MineralShard.h"
 #include "Powerup.h"
+#include "DecorationObject.h"
 
 void Dynamite::setDynamiteId(int id)
 {
@@ -266,6 +267,18 @@ void Dynamite::explode()
 		}
 		Profiler::stop();
 	}
+
+	Profiler::start("Check decor objects");
+	const std::vector<std::shared_ptr<DecorationObject>>* decor = scene->getGameObjects<DecorationObject>();
+	for (int m = 0; m < decor->size(); m++)
+	{
+		float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(decor->at(m)->getPosition(), explosionPosition);
+		if (bombDistanceToMineral <= m_blastRadius)
+		{
+			decor->at(m)->takeDamage(true);
+		}
+	}
+	Profiler::stop();
 
 	float3 explosionDir;
 	const std::vector<std::shared_ptr<Dynamite>>* dynamites = scene->getGameObjects<Dynamite>();
