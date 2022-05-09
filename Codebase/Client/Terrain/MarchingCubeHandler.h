@@ -81,6 +81,7 @@ private:
 	void initDataTexture(int sizeX, int sizeY, int sizeZ);
 	void setTerrainPixel(int x, int y, int z, TERRAINDATATYPE value);
 	TERRAINDATATYPE getTerrainPixel(int x, int y, int z) const;
+	TERRAINDATATYPE getTerrainPixelf(float x, float y, float z) const;
 
 	float3 translateWorldToDataSpace(float3 worldPos);
 	float3 translateWorldToLocalSpace(float3 worldPos);
@@ -152,6 +153,9 @@ public:
 	// check terrain (maybe used for terrain interactions)
 	float getTerrainValue(float3 worldPos);
 	bool isInGround(float3 worldPos);
+	// experimantal
+	float3 getDataFieldFlow(float3 worldPos);	// gets normal based on neighboring data cells, based on central difference
+	void visualizeDataField();
 
 	float getTriangleMeshSize();
 	float getTerrainDataSize();

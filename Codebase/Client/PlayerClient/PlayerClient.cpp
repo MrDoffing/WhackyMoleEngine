@@ -7,6 +7,8 @@
 #include "Scene.h"
 #include "ImpenetrableBox.h"
 #include "MineralShard.h"
+#include "DecorationObject.h"
+#include "Profiler.h"
 
 PlayerClient::PlayerClient()
 {
@@ -952,6 +954,7 @@ bool PlayerClient::raycastForHitables()
 	bool objectHit = false;
 
 	Scene* scene = SceneItem::getScene();
+	Profiler::start("ray - mineral");
 	const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
 	for (int m = 0; m < minerals->size(); m++)
 	{
@@ -976,7 +979,8 @@ bool PlayerClient::raycastForHitables()
 			GP::getInstance()->startMineralVibration();
 		}
 	}
-
+	Profiler::stop();
+	Profiler::start("ray - mineralbox");
 	const std::vector<std::shared_ptr<PowerupBox>>* boxes = scene->getGameObjects<PowerupBox>();
 	for (size_t i = 0; i < boxes->size(); i++)
 	{
@@ -997,6 +1001,28 @@ bool PlayerClient::raycastForHitables()
 			GP::getInstance()->startMineralVibration();
 		}
 	}
+	Profiler::stop();
+
+	Profiler::start("ray - decorations");
+	// Decor
+	const std::vector<std::shared_ptr<DecorationObject>>* decor = scene->getGameObjects<DecorationObject>();
+	for (size_t i = 0; i < decor->size(); i++)
+	{
+		bool hit = decor->at(i)->raycast(pos, dir, distance, intersectionPos, intersectionNorm);
+		if (hit)
+		{
+			objectHit = true;
+			int networkId = -1;
+
+			//Client::getInstance()->m_tcpPacket << ClientToServer::packageType::DamageDecor;
+			//Client::getInstance()->m_tcpPacket << networkId;
+
+			decor->at(i)->takeDamage(false);
+
+			GP::getInstance()->startMineralVibration();
+		}
+	}
+	Profiler::stop();
 
 	return objectHit;
 }

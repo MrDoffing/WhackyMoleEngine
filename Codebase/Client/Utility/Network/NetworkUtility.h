@@ -122,6 +122,12 @@ struct NetworkPowerupBox
 	int type = 0;
 };
 
+struct NetworkDecor
+{
+	int networkId = -1;
+	bool byBomb = true; // what was it destroyed by? bomb or pick
+};
+
 enum PowerupType
 {
 	Cluster,
@@ -267,6 +273,7 @@ struct ClientToServer
 		Dig,
 		Respawn,
 		DamagePowerupBox,
+		DamageDecor,		
 		ClaimPowerUp,
 		Animation,
 		LostUDP,
@@ -348,6 +355,7 @@ struct ServerToClient
 		KillfeedData,
 		PowerupBoxEvent,
 		PowerupEvent,
+		DamageDecorEvent,
 		Animation,
 		ShardClaimed
 	};
@@ -798,6 +806,20 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetworkPowerupBox& data)
 	packet >> data.health;
 	packet >> data.position;
 	packet >> data.type;
+	return packet;
+}
+
+//DecorEvent
+inline sf::Packet& operator << (sf::Packet& packet, const NetworkDecor& data)
+{
+	packet << data.networkId;
+	packet << data.byBomb;
+	return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, NetworkDecor& data)
+{
+	packet >> data.networkId;
+	packet >> data.byBomb;
 	return packet;
 }
 

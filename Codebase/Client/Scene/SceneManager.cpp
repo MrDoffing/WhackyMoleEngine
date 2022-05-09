@@ -5,6 +5,7 @@
 #include "Controls.h"
 #include "Client.h"
 #include "MineralPlacer.h"
+#include "DecorationPlacer.h"
 #include "ImpenetrableBox.h"
 #include "Mineralhotspot.h"
 #include "Powerup.h"
@@ -580,6 +581,29 @@ void SceneManager::updatePowerups()
 	}
 }
 
+void SceneManager::updateDecorDestruction()
+{
+	std::shared_ptr<std::deque<NetworkDecor>> netIds = Client::getInstance()->m_decorDestructionEvents;
+	while (netIds->size() > 0)
+	{
+		NetworkDecor pack = netIds->front();
+
+		const std::vector<std::shared_ptr<DecorationObject>>* vec = m_scene.getGameObjects<DecorationObject>();
+		for (int i = 0; i < vec->size(); i++)
+		{
+			if (vec->at(i)->getNetworkId() == pack.networkId)
+			{
+				vec->at(i)->takeDamage(pack.byBomb, true);
+				break;
+			}
+		}
+
+		Client::getInstance()->m_decorDestructionMutex->lock();
+		netIds->pop_front();
+		Client::getInstance()->m_decorDestructionMutex->unlock();
+	}
+}
+
 void SceneManager::updateNetworkTerrainDamage()
 {
 	std::vector<NetShared::Explosion>* explosion = &Client::getInstance()->m_explosions;
@@ -663,6 +687,7 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 	if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
 		Graphics::getInstance()->getCamera(0).setPosition(float3(Client::getInstance()->m_lobbySettings.mapsize * 0.5f, Client::getInstance()->m_lobbySettings.mapsize * 0.5f, -5));
 
+	// mineral generation and placement
 	const std::vector<std::shared_ptr<Mineral>>* mineral = m_scene.getGameObjects<Mineral>();
 	for (size_t i = 0; i < mineral->size(); i++)
 		mineral->at(i)->markForDeletion();
@@ -680,6 +705,28 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 		tempMinerals[i]->setNetworkId(m_mineralNetIDCount++);
 	}
 	MineralPlacer::placeMinerals(*m_scene.m_mc.get(), nrOfMinerals, tempMinerals);
+
+	// decorative objects generation and placement
+	const std::vector<std::shared_ptr<DecorationObject>>* decor = m_scene.getGameObjects<DecorationObject>();
+	for (size_t i = 0; i < decor->size(); i++)
+		decor->at(i)->markForDeletion();
+
+	float decorMul = 3.f;
+	int nrOfDecors = (int)(NR_OF_MINERALS_PER_PLAYER * decorMul);
+	if (Client::getInstance()->m_networkActive && Client::getInstance()->m_gameState != ClientGameState::offline)
+	{
+		float sizeFactor = pow(Client::getInstance()->m_lobbySettings.mapsize / 20.f, 1.5f);
+		nrOfDecors = (int)(NR_OF_MINERALS_PER_PLAYER * decorMul * sizeFactor);
+	}
+
+	std::vector<std::shared_ptr<DecorationObject>> tempDecors(nrOfDecors);
+	for (int i = 0; i < nrOfDecors; i++)
+	{
+		tempDecors[i] = m_scene.createGameObject<DecorationObject>();
+		tempDecors[i]->setNetworkId(i);
+	}
+	DecorationPlacer::placeDecorObjects(m_scene.m_mc.get(), nrOfDecors, tempDecors);
+
 
 	/* borders */
 	float3 boxPositions[6] = {
@@ -885,6 +932,7 @@ void SceneManager::update(double dt)
 	updatePowerups();
 	updateNetworkTerrainDamage();
 	updateNetworkMinerals();
+	updateDecorDestruction();
 	Profiler::stop();
 
 	Profiler::start("Update physics");
@@ -924,6 +972,7 @@ void SceneManager::update(double dt)
 #if DEV_MODE
 	static bool showSceneProperties = false;
 	static bool showReverbSettings = false;
+	static bool showTerrainFlow = false;
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{
 		if (ImGui::BeginMainMenuBar())
@@ -932,6 +981,7 @@ void SceneManager::update(double dt)
 			{
 				ImGui::Checkbox("Show Scene Properties", &showSceneProperties);
 				ImGui::Checkbox("Show Reverb Settings", &showReverbSettings);
+				ImGui::Checkbox("Show Terrain flow settings", &showTerrainFlow);
 				ImGui::EndMenu();
 			}
 			ImGui::EndMainMenuBar();
@@ -949,6 +999,8 @@ void SceneManager::update(double dt)
 			m_scene.m_eam->imgui_properties();
 		ImGui::End();
 	}
+	if (showTerrainFlow)
+		m_scene.m_mc->visualizeDataField();
 #endif
 
 	float gameTimeLeft = Client::getInstance()->m_gameTimeLimit;
