@@ -466,6 +466,9 @@ void PlayState::update(double dt)
 		if (Controls::controlPressed(Controls::PAUSE))
 			m_inPauseMenu = !m_inPauseMenu;
 
+		if (IO::get()->keyPressed(DirectX::Keyboard::H))
+			m_renderHud = !m_renderHud;
+
 		if (m_inPauseMenu)
 			IO::get()->setMouseModeAbsolute();
 		else
@@ -770,7 +773,7 @@ void PlayState::drawUI()
 	}
 	else if (m_sceneManager.isLoaded())
 	{
-		if (Client::getInstance()->m_gameState == ClientGameState::inGame || !Client::getInstance()->m_networkActive)
+		if (Client::getInstance()->m_gameState == ClientGameState::inGame || !Client::getInstance()->m_networkActive && m_renderHud)
 		{
 			Profiler::start("SceneManager");
 			m_sceneManager->drawUI();
@@ -882,7 +885,10 @@ void PlayState::drawUI()
 		else
 		{
 			if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+			{
 				m_pauseMenu.drawUI();
+				m_mouse.render();
+			}
 		}
 	}
 

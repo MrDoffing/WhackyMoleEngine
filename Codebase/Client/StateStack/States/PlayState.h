@@ -30,6 +30,7 @@ private:
 
 	PauseMenu m_pauseMenu;
 	bool m_inPauseMenu = false;
+	bool m_renderHud = true;
 
 	//Power-Up timers and text
 	double m_clusterTimer = 0.0;
