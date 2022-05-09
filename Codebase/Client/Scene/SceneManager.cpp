@@ -28,7 +28,10 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 
 #if DEV_MODE
 		if (IO::keyPressed(DirectX::Keyboard::G) || gp->gamePadPressed(GamePadButton::LS))
+		{
 			m_godMode = !m_godMode;
+			m_scene.m_player.hideTools(m_godMode);
+		}
 #endif
 
 		if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
@@ -42,7 +45,6 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			m_godMode = true;
 			m_orbitPoint = camera.getPosition() + camera.getForward() * m_orbitDistance;
 		}
-
 
 		if (m_godMode)
 		{
@@ -1149,7 +1151,7 @@ void SceneManager::startBenchmark()
 	m_benchmark = true;
 	m_benchmarkIndex = 0;
 
-	m_scene.m_player.hideTools();
+	m_scene.m_player.hideTools(true);
 	Graphics::getInstance()->getCamera(0).setPosition(float3(16.0f, 9.0f, 8.6f));
 
 	float3 rotation = VectorToEulerAngles(float3(0.2f, 0.2f, 1.0f));
