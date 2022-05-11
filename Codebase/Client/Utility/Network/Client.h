@@ -246,6 +246,8 @@ public:
 
 	//Public network functions
 	void handlePlayerData(std::vector<PlayerData> pd);
+	bool getPlayerStatsFromID(int serverID, ServerToClient::ScoreBoardData& stats);
+	ServerToClient::ScoreBoardData getPlayerStats(size_t idx);
 
 	//Reset player info, when getting disconnected and reconnecting
 	void resetClientInfo();

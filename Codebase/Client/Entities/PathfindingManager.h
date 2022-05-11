@@ -82,14 +82,14 @@ private:
 			resource.load(start, end, m, timeout);
 		}
 	};
-	std::list<PathRequest> m_requests;
+	std::vector<std::shared_ptr<PathRequest>> m_requests;
 	int m_activeThreads = 0;
 	int m_maxThreads = 0;
 
 private:
 	static PathRequestIdentifier newRequestIdentifier();
 
-	std::list<PathRequest>::iterator getRequest(PathRequestIdentifier id);
+	int find(PathRequestIdentifier id);
 
 public:
 

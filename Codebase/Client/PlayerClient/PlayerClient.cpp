@@ -1067,9 +1067,9 @@ void PlayerClient::damageRayWorms()
 	const std::vector<std::shared_ptr<Worm>>& worms = *scene->getGameObjects<Worm>();
 	for (size_t i = 0; i < worms.size(); i++)
 	{
-		float distance = 0.84f; // pickaxe range
+		float distance = m_pickaxeRange; // pickaxe range
 		float3 iPos, iNorm;
-		worms[i]->damageRay(pos, dir, distance, iPos, iNorm, m_pickaxeDamage);
+		worms[i]->damageRay(pos, dir, distance, iPos, iNorm, m_pickaxeDamage, Client::getInstance()->m_clientId);
 	}
 }
 

@@ -17,7 +17,7 @@ void UIComponent::setBrush(UINT32 hexColor, float opacity)
 
 void UIComponent::createHitBox()
 {
-	Graphics2DFactory::CreateRectangleGeometry(m_gridPosition.getPosition(), &m_transformedWidget);
+	Graphics2DFactory::CreateRectangleGeometry(m_gridPosition.getPosition(), m_transformedWidget.ReleaseAndGetAddressOf());
 	m_transformedWidget->GetBounds((m_skew * m_translation * m_rotation * m_scale), &m_hitbox);
 }
 

@@ -473,15 +473,9 @@ void EnemyPlayer::update(double dt)
 	// mineral bag
 	// find this player's data
 	int inventory = -1;
-	std::vector<ServerToClient::ScoreBoardData> playerStats = Client::getInstance()->m_playerStats;
-	for (int i = 0; i < playerStats.size(); ++i)
-	{
-		if (playerStats[i].id == m_serverId)
-		{
-			inventory = playerStats[i].inventory;
-			break;
-		}
-	}
+	ServerToClient::ScoreBoardData playerStats;
+	if (Client::getInstance()->getPlayerStatsFromID(m_serverId, playerStats))
+		inventory = playerStats.inventory;
 
 	int currentIndex;
 	if (inventory > 49)

@@ -9,12 +9,14 @@ PathRequestIdentifier PathfindingManager::newRequestIdentifier()
 	return (PathRequestIdentifier)m_identifierCreator++;
 }
 
-std::list<PathfindingManager::PathRequest>::iterator PathfindingManager::getRequest(PathRequestIdentifier id)
+int PathfindingManager::find(PathRequestIdentifier id)
 {
-	std::list<PathRequest>::iterator it = m_requests.begin();
-	while (it->id != id && it != m_requests.end())
-		it++;
-	return it;
+	for (size_t i = 0; i < m_requests.size(); i++)
+	{
+		if (m_requests[i]->id == id)
+			return i;
+	}
+	return -1;
 }
 
 std::vector<int3> PathfindingManager::pathfind(int3 start, int3 end, float timeout) const
@@ -225,18 +227,21 @@ std::vector<float3> PathfindingManager::pathfind_edge(float3 start, float3 end, 
 
 void PathfindingManager::update(double dt)
 {
-	for (std::list<PathRequest>::iterator ireq = m_requests.begin(); ireq != m_requests.end(); ireq++)
+	for (int i = 0; i < m_requests.size(); i++)
 	{
-		if (ireq->active && ireq->resource.isLoaded()) {
-			ireq->active = false;
+		std::shared_ptr<PathRequest> req = m_requests[i];
+		if (req->active && req->resource.isLoaded()) {
+			req->active = false;
 			m_activeThreads--;
 		}
-		if (ireq->delWhenDone) {
-			if (ireq->resource.isLoaded() || ireq->resource.isEmpty())
-				m_requests.erase(ireq);
+		if (req->delWhenDone) {
+			if (req->resource.isLoaded() || req->resource.isEmpty()) {
+				m_requests.erase(m_requests.begin() + i);
+				i--;
+			}
 		}
-		else if (m_activeThreads < m_maxThreads && ireq->resource.isEmpty()) {
-			ireq->load(this);
+		else if (m_activeThreads < m_maxThreads && req->resource.isEmpty()) {
+			req->load(this);
 			m_activeThreads++;
 		}
 	}
@@ -244,13 +249,13 @@ void PathfindingManager::update(double dt)
 
 PathRequestIdentifier PathfindingManager::pushPathRequest(float3 start, float3 end, float timeout)
 {
-	m_requests.resize(m_requests.size() + 1);
-	PathRequest& request = m_requests.back();
-	request.id = newRequestIdentifier();
-	request.timeout = timeout;
-	request.start = start;
-	request.end = end;
-	return request.id;
+	m_requests.push_back(std::make_shared<PathRequest>());
+	std::shared_ptr<PathRequest> request = m_requests.back();
+	request->id = newRequestIdentifier();
+	request->timeout = timeout;
+	request->start = start;
+	request->end = end;
+	return request->id;
 }
 
 void PathfindingManager::waitUntilEmpty()
@@ -269,9 +274,10 @@ bool PathfindingManager::popPathRequest(PathRequestIdentifier id, std::vector<fl
 {
 	if (id == 0)
 		return false;
-	auto request = getRequest(id);
-	if (request == m_requests.end())
+	int idx = find(id);
+	if (idx == -1)
 		return false; // didnt find
+	std::shared_ptr<PathRequest> request = m_requests[idx];
 	if (request->resource.isLoaded()) {
 		if (request->active) {
 			request->active = false;
@@ -281,7 +287,7 @@ bool PathfindingManager::popPathRequest(PathRequestIdentifier id, std::vector<fl
 		points.reserve(request->resource->points.size());
 		for (int i = request->resource->points.size() - 1; i >= 0; i--)
 			points.push_back(request->resource->points[i]);
-		m_requests.erase(request);
+		m_requests.erase(m_requests.begin() + idx);
 		return true;
 	}
 	return false;
@@ -290,9 +296,9 @@ bool PathfindingManager::popPathRequest(PathRequestIdentifier id, std::vector<fl
 void PathfindingManager::deletePathRequest(PathRequestIdentifier id)
 {
 	if (id != 0) {
-		auto request = getRequest(id);
-		if (request == m_requests.end())
+		int idx = find(id);
+		if (idx == -1)
 			return; // didnt find
-		request->delWhenDone = true;
+		m_requests[idx]->delWhenDone = true;
 	}
 }

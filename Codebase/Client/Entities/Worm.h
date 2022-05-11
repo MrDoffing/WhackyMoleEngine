@@ -23,7 +23,7 @@ private:
 		WM_StateChange,
 	};
 
-	const int m_wormPieceStartCount = 5;
+	const int m_wormPieceStartCount = 6;
 	size_t m_wormPieceCount = 0;
 	float2 m_wormScaleRange = float2(0.15f, 0.27f);
 	float m_wormScale = m_wormScaleRange.x;
@@ -83,21 +83,24 @@ private:
 	float m_transformHistory_distance = 0;
 	std::vector<Transformation> m_transformHistory;
 
-	const float m_walkingRange = 1.0f; // minimum walking distance
 	const float m_eatingRange = 0.4f; // minimum eating distance
 	const float m_attackingRange = 0.5f; // minimum attacking distance
-	const float m_shardSmellRange = 5.f;
+	const float m_sensingRange = 5.f; // distance bug can sense minerals and players
 	const float2 m_destructionRadiusRange = float2(0.24f, 0.43f);
-	const float m_attackDamage = 15.f;
-	const float m_attackTime = 0.5f;
+	const float m_attackDamage = 15.f; // damage done each attack cycle
+	const float m_attackTime = 0.5f; // time between attacks
+	const float m_submissionTime = 3.f; // seconds until bug gives up on hunting player
+	const int m_mineralAggroCount = 15;
 
-	float m_attackTimer = 0;
+	float m_attackTimer = 0; // attack cooldown timer
+	float m_outOfReachTimer = 0; // bug will give up on hunting player if it cant reach him
+	bool m_aggro = false;
 
 	std::shared_ptr<MineralShard> m_targetShard;
 	float3 m_targetShard_client;
 	std::shared_ptr<EnemyPlayer> m_targetPlayer;
 
-	const float m_eatTime = 1.f; // time in seconds to eat mineral
+	const float m_eatTime = 1.5f; // time in seconds to eat mineral
 	float m_eatingTimer = 0;
 
 private:
@@ -130,11 +133,19 @@ private:
 	void accelerateTowardsTarget(float3 target, float3 destination, double dt);
 	void updateDataFlowRotation();
 
+	bool onReachablePosition(float3 position, float3& groundPosition) const;
+
 	void setSpeed(WormState state);
 
 	void clearPath();
 
 	void changeState(WormState state);
+	void changeState_idle();
+	void changeState_shard(std::shared_ptr<MineralShard> shard);
+	void changeState_host();
+	void changeState_player(std::shared_ptr<EnemyPlayer> player);
+
+	float calcScore(float3 position, int mineralValue);
 
 	void onMessage(int type, sf::Packet& message) override;
 
@@ -143,11 +154,15 @@ public:
 
 	void update(double dt) override;
 
-	bool damageRay(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal, float damage);
-	void damageSphere(float3 spherePosition, float sphereRadius, float damage);
+	/* Raycasts bug mesh. Damages bug if ray intersects and returns true. */
+	bool damageRay(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal, float damage, int serverID);
+	/* Damages bug parts based on sphere collision. Returns true if intersected. */
+	bool damageSphere(float3 spherePosition, float sphereRadius, float damage, int serverID);
 	void doDamage(float damage);
 
 	void onDestruction() override;
+
+	void aggroOnPlayer(int serverID);
 
 	Worm();
 

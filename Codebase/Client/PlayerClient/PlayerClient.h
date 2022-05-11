@@ -65,7 +65,8 @@ private:
 
 	// Tools
 	Pickaxe m_pickaxe;
-	float m_pickaxeDamage = 30.f;
+	const float m_pickaxeDamage = 30.f;
+	const float m_pickaxeRange = 0.84f; // used when raycasting against bugs
 	GrapplingHook m_grapplingHook;
 
 	// Tool bobbing

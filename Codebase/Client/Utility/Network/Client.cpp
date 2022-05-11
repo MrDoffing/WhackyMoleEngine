@@ -695,6 +695,31 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 	}
 }
 
+bool Client::getPlayerStatsFromID(int serverID, ServerToClient::ScoreBoardData& stats)
+{
+	m_workMutex.lock();
+	bool found = false;
+	for (size_t ists = 0; ists < m_playerStats.size(); ists++)
+	{
+		if (m_playerStats[ists].id == serverID)
+		{
+			stats = m_playerStats[ists];
+			found = true;
+			break;
+		}
+	}
+	m_workMutex.unlock();
+	return found;
+}
+
+ServerToClient::ScoreBoardData Client::getPlayerStats(size_t idx)
+{
+	m_workMutex.lock();
+	ServerToClient::ScoreBoardData ret = m_playerStats[idx];
+	m_workMutex.unlock();
+	return ret;
+}
+
 void Client::startReceivingThread()
 {
 	//Start regular receiver thread
