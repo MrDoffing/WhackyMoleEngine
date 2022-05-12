@@ -31,6 +31,8 @@ void Scene::addGameObject(std::shared_ptr<GameObject> obj)
 			if (obj->hasTag((Taggable::Tag)i))
 				m_gameObjects_tagReference[i]->push_back(obj);
 		}
+
+		obj->onInitilization();
 	}
 }
 
@@ -124,6 +126,7 @@ void Scene::preloadMeshes()
 	MeshRepository::getInstance()->get("Geode_shell_2.fbx");
 	MeshRepository::getInstance()->get("Geode_mineral_0.fbx");
 	MeshRepository::getInstance()->get("Pickaxe.fbx");
+	MeshRepository::getInstance()->get("chain.fbx");
 
 	MeshRepository::getInstance()->get("powerup_cluster.fbx");
 	MeshRepository::getInstance()->get("powerup_infGrapple.fbx");
@@ -137,6 +140,7 @@ void Scene::preloadMeshes()
 	MeshRepository::getInstance()->get("centipede_tail.fbx");
 	MeshRepository::getInstance()->get("centipede_leg.fbx");
 	MeshRepository::getInstance()->get("centipede_claw.fbx");
+	MeshRepository::getInstance()->get("bugHead.fbx");
 
 	TextureRepository::getInstance()->get("mine-wagon.png");
 

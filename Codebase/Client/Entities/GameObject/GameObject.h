@@ -46,6 +46,7 @@ public:
 
 	// Object Event Functions
 	virtual void onDestruction(); // If manually deconstructed by another system
+	virtual void onInitilization(); // called after linked to scene
 		
 	GameObject(ClassID classID, PhysicsType type);
 };

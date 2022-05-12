@@ -20,6 +20,8 @@ private:
 		WM_Death,
 		WM_Attacked,
 		WM_Eat,
+		WM_Ate,
+		WM_TerrainDesctruction,
 		WM_StateChange,
 	};
 
@@ -30,11 +32,40 @@ private:
 	int m_mineralCapacity = 20;//20
 	int m_mineralCount = 0;
 	const float m_headSmoothFactor = 0.0003f;
-	const float3 m_bodyColor = float3(1.f);
-	const float3 m_damagedBodyColor = float3(3, 0, 0);
-	struct WormPiece {
-		DrawableMesh mesh;
+	struct BasePiece : public SceneItem {
+		const float3 bodyColor = float3(1.f);
+		const float3 damagedBodyColor = float3(3, 0, 0);
+
+		const float damageAnimationLength = 1.5f;
+		const float damageWiggleAngleIntensity = 3.1415f / 5;
+		const int damageWiggleWaves = 15;
+
 		float damageAnimation = 0;
+		float scale = 1.f;
+
+		virtual void update(const std::vector<Transformation>& skeleton, size_t i, double dt) = 0;
+		virtual void draw() = 0;
+		virtual void setScale(float _scale) = 0;
+		virtual void setup() = 0;
+		virtual bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal) = 0;
+		virtual Transformation getTransform() = 0;
+	};
+	struct HeadPiece : public BasePiece {
+		enum class BugAnimation {
+			Bite,
+			Eating,
+			Idle
+		};
+		DrawableAnimation mesh;
+		void update(const std::vector<Transformation>& skeleton, size_t i, double dt) override;
+		void draw() override;
+		void setScale(float _scale) override;
+		void setup() override;
+		bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal) override;
+		Transformation getTransform() override;
+	};
+	struct BodyPiece : public BasePiece {
+		DrawableMesh mesh;
 		struct WormLeg {
 			DrawableMesh leg;
 			DrawableMesh claw;
@@ -47,8 +78,23 @@ private:
 			Sound walkSound;
 		};
 		WormLeg legs[2];
+		void update(const std::vector<Transformation>& skeleton, size_t i, double dt) override;
+		void draw() override;
+		void setScale(float _scale) override;
+		void setup() override;
+		bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal) override;
+		Transformation getTransform() override;
 	};
-	std::vector<WormPiece> m_wormPieces;
+	struct TailPiece : public BasePiece {
+		DrawableMesh mesh;
+		void update(const std::vector<Transformation>& skeleton, size_t i, double dt) override;
+		void draw() override;
+		void setScale(float _scale) override;
+		void setup() override;
+		bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal) override;
+		Transformation getTransform() override;
+	};
+	std::vector<std::shared_ptr<BasePiece>> m_wormPieces;
 	std::vector<Transformation> m_armaturePoints; // size = piece count + 1
 
 	const float m_damageAnimationLength = 1.5f;
@@ -64,6 +110,9 @@ private:
 		HuntingPlayer,
 		HuntingHost
 	} m_state = Idle;
+	bool m_playDeathAnimation = false;
+	float m_deathAnimationTimer = 0;
+	const float m_deathAnimationDuration = 0.75;
 
 	const float m_desiredVelocity_huntPlayer = 1.5f;
 	const float m_desiredVelocity_huntShard = 1.0f;
@@ -103,12 +152,25 @@ private:
 	const float m_eatTime = 1.5f; // time in seconds to eat mineral
 	float m_eatingTimer = 0;
 
+	Sound m_sound_eat;
+	Sound m_sound_attack;
+	Sound m_sound_struck;
+	Sound m_sound_dig;
+
 private:
 	void _draw(const float4x4& matrix) override;
 
+	void onInitilization() override;
+	void onMessage(int type, sf::Packet& message) override;
+
+	// Bug events
 	void onDeath();
 	void onEat();
-	void onAttack();
+	void onAte();
+	void onAttack(int clientID, float damage);
+	void onTerrainDestruction(float3 position, float radius);
+	void onBodyPickHit(size_t bodyIndex);
+	void onBodySphereHit(const std::vector<int>& bodyHits);
 
 	bool mayAttack() const;
 
@@ -139,6 +201,7 @@ private:
 
 	void clearPath();
 
+	// Worm state change
 	void changeState(WormState state);
 	void changeState_idle();
 	void changeState_shard(std::shared_ptr<MineralShard> shard);
@@ -147,7 +210,6 @@ private:
 
 	float calcScore(float3 position, int mineralValue);
 
-	void onMessage(int type, sf::Packet& message) override;
 
 public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
