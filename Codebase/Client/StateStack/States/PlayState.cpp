@@ -466,8 +466,10 @@ void PlayState::update(double dt)
 		if (Controls::controlPressed(Controls::PAUSE))
 			m_inPauseMenu = !m_inPauseMenu;
 
+#if DEV_MODE
 		if (IO::get()->keyPressed(DirectX::Keyboard::H))
 			m_renderHud = !m_renderHud;
+#endif
 
 		if (m_inPauseMenu)
 			IO::get()->setMouseModeAbsolute();
