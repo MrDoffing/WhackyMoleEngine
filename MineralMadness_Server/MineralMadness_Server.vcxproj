@@ -139,6 +139,7 @@
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <AdditionalIncludeDirectories>$(SolutionDir)Libraries\SFML\include;$(SolutionDir)Libraries\FBXLib\include;$(SolutionDir)Libraries\PhysX\include;$(SolutionDir)Libraries\OpenAL\include;$(SolutionDir)Libraries\GamePad;$(SolutionDir)Codebase</AdditionalIncludeDirectories>
       <DisableSpecificWarnings>26812</DisableSpecificWarnings>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -162,6 +163,7 @@
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <AdditionalIncludeDirectories>$(SolutionDir)Libraries\SFML\include;$(SolutionDir)Libraries\FBXLib\include;$(SolutionDir)Libraries\PhysX\include;$(SolutionDir)Libraries\OpenAL\include;$(SolutionDir)Libraries\GamePad;$(SolutionDir)Codebase</AdditionalIncludeDirectories>
       <DisableSpecificWarnings>26812</DisableSpecificWarnings>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
