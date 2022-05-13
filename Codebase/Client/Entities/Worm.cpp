@@ -12,8 +12,8 @@ void Worm::_draw(const float4x4& matrix)
 		m_wormPieces[i]->draw();
 
 	// show pathfinding (DEBUGGING)
-	for (size_t i = 0; i < m_pathfinding_active.size(); i++)
-		Graphics::getInstance()->debugDraw_model("cube.fbx", m_pathfinding_active[i], DirectX::SimpleMath::Quaternion(), float3(0.07f), float3(1, 1, 0));
+	//for (size_t i = 0; i < m_pathfinding_active.size(); i++)
+	//	Graphics::getInstance()->debugDraw_model("cube.fbx", m_pathfinding_active[i], DirectX::SimpleMath::Quaternion(), float3(0.07f), float3(1, 1, 0));
 
 	// show head trail (DEBUGGING)
 	//for (size_t i = 0; i < m_transformHistory.size(); i++)
@@ -119,12 +119,12 @@ void Worm::onDeath()
 		else if (i == m_wormPieces.size() - 1)
 		{
 			transform = static_cast<TailPiece*>(m_wormPieces[i].get())->mesh;
-			meshName = "centipede_tail.fbx";
+			meshName = "bugTail.fbx";
 		}
 		else
 		{
 			transform = static_cast<BodyPiece*>(m_wormPieces[i].get())->mesh;
-			meshName = "centipede_body.fbx";
+			meshName = "bugBody.fbx";
 		}
 
 		std::shared_ptr<ParticleSystem> particles = getScene()->createGameObject<ParticleSystem>();
@@ -439,7 +439,7 @@ void Worm::updateWormParts(double dt)
 		return;
 
 	// simulate worm points
-	float partSize = 1.5f * m_wormScale * 0.85f;
+	float partSize = 1.02f * m_wormScale;
 	float interpolation = (1 - pow(m_headSmoothFactor, (float)dt));
 	for (size_t i = 0; i < m_wormPieceCount + 1; i++)
 	{
@@ -1127,8 +1127,8 @@ void Worm::BodyPiece::update(const std::vector<Transformation>& skeleton, size_t
 	{
 		WormLeg& leg = legs[iLeg];
 
-		float backLegLength = 0.85f * scale;
-		float clawLength = 0.85f * scale;
+		float backLegLength = 1.05f * scale;
+		float clawLength = 1.0f * scale;
 		float legLengthMax = backLegLength + clawLength;
 		float legLengthMin = abs(backLegLength - clawLength);
 		float3 legPos = float3::Transform(leg.legOffset, mesh.getMatrix());
@@ -1149,6 +1149,7 @@ void Worm::BodyPiece::update(const std::vector<Transformation>& skeleton, size_t
 			else
 				leg.desiredTarget = legPos + rayOut * (legLengthMax + legLengthMin) / 2; // no target (default placement)
 
+			// play step sound
 			leg.walkSound.setPosition(leg.desiredTarget);
 			leg.walkSound.setPitch(RandomFloat(0.9f, 1.1f));
 			leg.walkSound.play();
@@ -1244,22 +1245,22 @@ void Worm::BodyPiece::setScale(float _scale)
 
 void Worm::BodyPiece::setup()
 {
-	mesh.load("centipede_body.fbx");
+	mesh.load("bugBody.fbx");
 
 	for (size_t iLeg = 0; iLeg < 2; iLeg++)
 	{
-		legs[iLeg].leg.load("centipede_leg.fbx");
-		legs[iLeg].claw.load("centipede_claw.fbx");
+		legs[iLeg].leg.load("bugLeg.fbx");
+		legs[iLeg].claw.load("bugClaw.fbx");
 
 		legs[iLeg].walkSound.createSound("BugStep");
 		legs[iLeg].walkSound.setSoundAttenuation(customNegativeExponentialAttenuation, 3, 5, false, 1.0f, 0.0f, 1.0f, 15.0f);
 		legs[iLeg].walkSound.setVolume(0.6f);
 	}
 	legs[0].legOffset = float3(0.68f, -0.2f, 0);
-	legs[0].desiredDirection = float3(1, 0, 0);
+	legs[0].desiredDirection = float3(1, 0, 1);
 	legs[0].desiredDirection.Normalize();
 	legs[1].legOffset = float3(-0.68f, -0.2f, 0);
-	legs[1].desiredDirection = float3(-1, 0, 0);
+	legs[1].desiredDirection = float3(-1, 0, 1);
 	legs[1].desiredDirection.Normalize();
 }
 
@@ -1313,7 +1314,7 @@ void Worm::TailPiece::setScale(float _scale)
 
 void Worm::TailPiece::setup()
 {
-	mesh.load("centipede_tail.fbx");
+	mesh.load("bugTail.fbx");
 }
 
 bool Worm::TailPiece::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
