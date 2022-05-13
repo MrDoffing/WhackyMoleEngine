@@ -394,6 +394,8 @@ void MarchingCubeHandler::initOctree()
 		{
 			for (size_t z = 0; z < s_nrCubes; z++)
 			{
+				if (m_mcs[x][y][z].getTriangleDataSize() <= 0)
+					continue;
 				float3 pos = float3((float)x, (float)y, (float)z) * worldStride;
 				float3 size = worldStride;
 				DirectX::BoundingBox bb(pos + size * 0.5f, size * 0.5f);
@@ -634,6 +636,8 @@ void MarchingCubeHandler::runAllMarchingCubes(Physics& physics)
 	tp->WaitForAll();
 	m_marchingCubeQueue.clear();
 
+	initOctree();
+
 	Profiler::stop();
 }
 
@@ -652,8 +656,9 @@ void MarchingCubeHandler::runQueuedMarchingCubes(Physics& physics)
 			});
 	}
 	tp->WaitForAll();
-
 	m_marchingCubeQueue.clear();
+
+	initOctree();
 
 	Profiler::stop();
 	static bool toggle = false;
@@ -684,6 +689,8 @@ void MarchingCubeHandler::runAllMarchingCubes()
 	tp->WaitForAll();
 	m_marchingCubeQueue.clear();
 
+	initOctree();
+
 	Profiler::stop();
 }
 
@@ -702,8 +709,10 @@ void MarchingCubeHandler::runQueuedMarchingCubes()
 			});
 	}
 	tp->WaitForAll();
-
 	m_marchingCubeQueue.clear();
+
+	initOctree();
+
 	Profiler::stop();
 	//if (size > 0)
 		//std::cout << "terrain is " << getTriangleMeshSize() / 1000000.f << "M bytes\n";
