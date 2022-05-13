@@ -257,8 +257,12 @@ int D3DGame::run()
 			Profiler::start("Draw Instance Pushes");
 			m_stateStack.draw(); // push 3d draw calls to rendering system
 			Profiler::stop();
+			Profiler::start("Update Resources");
 			Graphics::getInstance()->updateResources(dt); // update resources before drawing
+			Profiler::stop();
+			Profiler::start("Draw Pipeline States");
 			Graphics::getInstance()->drawPipelineStates(); // draw 3d
+			Profiler::stop();
 			Profiler::stop();
 
 			Profiler::start("Draw 2D");

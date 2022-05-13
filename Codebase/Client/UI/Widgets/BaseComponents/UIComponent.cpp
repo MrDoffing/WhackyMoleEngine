@@ -201,7 +201,7 @@ void UIComponent::setSkew(D2D1::Matrix3x2F matrix)
 
 void UIComponent::render()
 {
-	if(this->m_transform)
+	if (this->m_transform)
 	{
 		// Set transformation for the widget before drawing
 		Graphics2D::SetTransform(this->m_translation * this->m_skew * this->m_rotation * this->m_scale);

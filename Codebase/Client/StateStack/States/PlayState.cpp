@@ -774,7 +774,9 @@ void PlayState::draw()
 
 void PlayState::drawUI()
 {
+	Profiler::start("Begin 2D Draw");
 	Graphics2D::BeginDraw();
+	Profiler::stop();
 	if (m_inLoadingScreen)
 	{
 		drawLoadingScreen();
@@ -787,11 +789,13 @@ void PlayState::drawUI()
 			m_sceneManager->drawUI();
 			Profiler::stop();
 
+			Profiler::start("Damage Effect");
 			m_damageEffect.render();
 			if (m_renderDamageFlash)
 			{
 				m_damageFlash.render();
 			}
+			Profiler::stop();
 
 			Profiler::start("Cooldowns");
 			m_bombCooldown->render();
@@ -872,8 +876,10 @@ void PlayState::drawUI()
 				m_mouse.render();
 			}
 
+			Profiler::start("FPS");
 			m_fpsText->setText(L"FPS: " + std::to_wstring((int)std::ceil(m_fps)));
 			m_fpsText->render();
+			Profiler::stop();
 
 #if DEV_MODE
 			std::wstring wstr = L"offline";
@@ -887,7 +893,9 @@ void PlayState::drawUI()
 			m_protocolText->setText(wstr);
 			m_protocolText->render();
 #endif
+			Profiler::start("Hotspot");
 			m_hotspotNotice->render();
+			Profiler::stop();
 		}
 		else
 		{
@@ -895,8 +903,9 @@ void PlayState::drawUI()
 				m_pauseMenu.drawUI();
 		}
 	}
-
+	Profiler::start("End 2D Draw");
 	Graphics2D::EndDraw();
+	Profiler::stop();
 }
 
 void PlayState::play()
