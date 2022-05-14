@@ -330,9 +330,6 @@ Scene::Scene() : NetworkObjectIdentifier(NetworkObjectIdentifier::ReservedIdenti
 	m_sceneId = Physics::get()->createScene();
 	Physics::get()->setActiveScene(m_sceneId);
 
-	//Load meshes
-	preloadMeshes();
-
 	//float oldDensity = 130 / 20;
 	float density = 130 / 20;
 	float scale = 20.f;

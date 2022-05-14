@@ -427,7 +427,7 @@ void EnemyPlayer::update(double dt)
 
 	m_animated_character.setPosition(this->getPosition() + float3(0, -0.33f, 0));
 	float3 euler = VectorToEulerAngles(getForward());
-	float limitXRotation = 0.50f;
+	float limitXRotation = 0.30f;
 	euler.x = Clamp(euler.x, limitXRotation * -DirectX::XM_PI / 2, limitXRotation * DirectX::XM_PI / 2);
 
 	if (lastY != euler.x && abs(euler.x) > 0)

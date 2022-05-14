@@ -29,8 +29,8 @@ void Powerup::update(double dt)
 		float distanceToPlayer = (scene->m_player.getPosition() - getPosition()).Length();
 		if (distanceToPlayer < m_grabDistance)
 		{
-            // player
-		    AudioController::getInstance()->quickPlay("mineral_pickup", 1.0f, 0.7f); // todo: unikt ljud
+			// player
+			AudioController::getInstance()->quickPlay("mineral_pickup", 1.0f, 0.7f); // todo: unikt ljud
 
 			NetworkPowerup p;
 			p.claimId = Client::getInstance()->m_clientId;
@@ -173,7 +173,7 @@ void PowerupBox::shake()
 {
 	m_shakeIntensity = 0.10f;
 	m_shakeDuration = 0.3f;
-	m_shakeFade = 1;
+	m_shakeFade = m_shakeDuration * 0.9f;
 }
 
 PowerupBox::PowerupBox() : GameObject(Identifier::GetClassID<PowerupBox>(), PhysicsType::Static)
@@ -216,8 +216,8 @@ void PowerupBox::update(double dt)
 	// update shake
 	if (m_shakeDuration > 0)
 	{
-		m_shake.x = cos(m_shakeDuration * 100) * m_shakeFade * m_shakeIntensity;
-		m_shake.y = sin(m_shakeDuration * 100) * m_shakeFade * m_shakeIntensity;
+		m_shake.x = cos((0.3f - m_shakeDuration) * 100) * m_shakeFade * m_shakeIntensity;
+		m_shake.y = sin((0.3f - m_shakeDuration) * 100) * m_shakeFade * m_shakeIntensity;
 
 		m_shakeDuration -= (float)dt;
 		m_shakeFade = m_shakeDuration * 0.9f;

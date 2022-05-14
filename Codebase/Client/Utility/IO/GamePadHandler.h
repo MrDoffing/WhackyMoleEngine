@@ -57,6 +57,8 @@ private:
 	float m_landingHeavy = 0.0f;
 	float m_landingDuration = 0.1f;
 
+	int m_playerNumber = 0; // Use the first connected controller
+
 	GP();
 	void updateVibrations(double dt);
 

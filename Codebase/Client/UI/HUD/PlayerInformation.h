@@ -58,6 +58,7 @@ private:
 	Text m_pickUpText;
 	float m_pickUpTimer = 0.0f;
 	float m_pickUpTimer2 = 0.0f;
+	int m_pickUpChange = 0;
 
 	// Flag animation
 	float m_animationTimer = 0.0f;

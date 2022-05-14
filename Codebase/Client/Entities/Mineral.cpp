@@ -142,8 +142,8 @@ void Mineral::update(double dt)
 {
 	if (m_shakeDuration > 0)
 	{
-		m_shake.x = cos(m_shakeDuration * 100) * m_shakeFade * m_shakeIntensity;
-		m_shake.y = sin(m_shakeDuration * 100) * m_shakeFade * m_shakeIntensity;
+		m_shake.x = cos((0.2f - m_shakeDuration) * 100) * m_shakeFade * m_shakeIntensity;
+		m_shake.y = sin((0.2f - m_shakeDuration) * 100) * m_shakeFade * m_shakeIntensity;
 
 		m_shakeDuration -= (float)dt;
 		m_shakeFade = m_shakeDuration * 0.9f;
@@ -334,6 +334,6 @@ void Mineral::shake()
 {
 	m_shakeIntensity = 0.15f;
 	m_shakeDuration = 0.2f;
-	m_shakeFade = 1;
+	m_shakeFade = m_shakeDuration * 0.9f;
 }
 

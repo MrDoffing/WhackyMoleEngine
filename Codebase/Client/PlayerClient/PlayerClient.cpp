@@ -8,6 +8,8 @@
 #include "ImpenetrableBox.h"
 #include "MineralShard.h"
 #include "Worm.h"
+#include "DecorationObject.h"
+#include "Profiler.h"
 
 PlayerClient::PlayerClient()
 {
@@ -170,7 +172,9 @@ void PlayerClient::initialize()
 
 void PlayerClient::updateToolBobbing(double dt)
 {
-	float walkingSpeed = min(m_characterController->getActor()->getLinearVelocity().magnitude(), 2.f);
+	float walkingSpeed = min(float3(getPosition() - m_toolBobbingOldPos).Length() / max(float(dt), 0.0001f), 2.0f);
+	m_toolBobbingOldPos = getPosition();
+
 	if (isOnGroundContinuous(0.3f) && walkingSpeed > 0.f)
 	{
 		m_toolBobbingPosReturnAnimationValue = 0.f;
@@ -591,7 +595,10 @@ void PlayerClient::setMinerals(int nrOfMinerals)
 
 void PlayerClient::addMinerals(int nrOfMinerals)
 {
-	Client::getInstance()->addScore(nrOfMinerals);
+	if (Client::getInstance()->m_gameState == ClientGameState::offline)
+		m_sandboxInventory += nrOfMinerals;
+	else
+		Client::getInstance()->addScore(nrOfMinerals);
 	sendMineralsToHUD();
 }
 
@@ -952,6 +959,7 @@ bool PlayerClient::raycastForHitables()
 	bool objectHit = false;
 
 	Scene* scene = SceneItem::getScene();
+	Profiler::start("ray - mineral");
 	const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
 	for (int m = 0; m < minerals->size(); m++)
 	{
@@ -976,7 +984,8 @@ bool PlayerClient::raycastForHitables()
 			GP::getInstance()->startMineralVibration();
 		}
 	}
-
+	Profiler::stop();
+	Profiler::start("ray - mineralbox");
 	const std::vector<std::shared_ptr<PowerupBox>>* boxes = scene->getGameObjects<PowerupBox>();
 	for (size_t i = 0; i < boxes->size(); i++)
 	{
@@ -997,6 +1006,28 @@ bool PlayerClient::raycastForHitables()
 			GP::getInstance()->startMineralVibration();
 		}
 	}
+	Profiler::stop();
+
+	Profiler::start("ray - decorations");
+	// Decor
+	const std::vector<std::shared_ptr<DecorationObject>>* decor = scene->getGameObjects<DecorationObject>();
+	for (size_t i = 0; i < decor->size(); i++)
+	{
+		bool hit = decor->at(i)->raycast(pos, dir, distance, intersectionPos, intersectionNorm);
+		if (hit)
+		{
+			objectHit = true;
+			int networkId = -1;
+
+			//Client::getInstance()->m_tcpPacket << ClientToServer::packageType::DamageDecor;
+			//Client::getInstance()->m_tcpPacket << networkId;
+
+			decor->at(i)->takeDamage(false);
+
+			GP::getInstance()->startMineralVibration();
+		}
+	}
+	Profiler::stop();
 
 	return objectHit;
 }
@@ -1160,7 +1191,7 @@ void PlayerClient::updatePowerupTimes(double dt)
 	{
 		m_powerupTimeQuickPick -= dt;
 		if (m_powerupTimeQuickPick < 0)
-			m_pickaxe.load("pickaxe.fbx");
+			m_pickaxe.load("Pickaxe.fbx");
 	}
 
 	if (m_powerupTimeQuickGrapple > 0.)

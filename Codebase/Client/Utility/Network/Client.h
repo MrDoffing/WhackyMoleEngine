@@ -342,6 +342,9 @@ public:
 	std::shared_ptr<std::deque<NetworkPowerupBox>> m_powerupBoxEvents;
 	std::shared_ptr<std::mutex> m_powerupBoxMutex;
 
+	std::shared_ptr<std::deque<NetworkDecor>> m_decorDestructionEvents;
+	std::shared_ptr<std::mutex> m_decorDestructionMutex;
+
 	//Vector of enemy players
 	std::vector<Enemy> m_enemies;
 

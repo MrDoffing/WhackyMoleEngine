@@ -631,7 +631,7 @@ void PlayState::update(double dt)
 		}
 
 		// Should the damage flash be rendered
-		if (m_flashCooldown <= 0)
+		if (m_flashCooldown <= 0.0f)
 		{
 			m_renderDamageFlash = false;
 		}
@@ -867,7 +867,8 @@ void PlayState::drawUI()
 			if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 			{
 				Profiler::start("Crosshair");
-				m_crosshair.render();
+				if (!m_playerDead)
+					m_crosshair.render();
 				Profiler::stop();
 			}
 			else

@@ -14,24 +14,24 @@ void GP::updateVibrations(double dt)
 {
 	if (m_grappleVibration)
 	{
-		m_gamePad->SetVibration(0, m_grappleHeavy * m_vibrationIntensity, m_grappleLight * m_vibrationIntensity);
+		m_gamePad->SetVibration(m_playerNumber, m_grappleHeavy * m_vibrationIntensity, m_grappleLight * m_vibrationIntensity);
 		m_dualSenseController->setVibration(m_grappleHeavy * m_vibrationIntensity, m_grappleLight * m_vibrationIntensity);
 	}
 	else
 	{
-		m_gamePad->SetVibration(0, 0.0f, 0.0f);
+		m_gamePad->SetVibration(m_playerNumber, 0.0f, 0.0f);
 		m_dualSenseController->setVibration(0.0f, 0.0f);
 	}
 
 	if (m_landingVibration)
 	{
-		m_gamePad->SetVibration(0, m_landingHeavy * m_vibrationIntensity, m_landingLight * m_vibrationIntensity);
+		m_gamePad->SetVibration(m_playerNumber, m_landingHeavy * m_vibrationIntensity, m_landingLight * m_vibrationIntensity);
 		m_dualSenseController->setVibration(m_landingHeavy * m_vibrationIntensity, m_landingLight * m_vibrationIntensity);
 		if (m_landingVibrationTimer > m_landingDuration)
 		{
 			m_landingVibration = false;
 			m_landingVibrationTimer = 0.0;
-			m_gamePad->SetVibration(0, 0.0f, 0.0f);
+			m_gamePad->SetVibration(m_playerNumber, 0.0f, 0.0f);
 			m_dualSenseController->setVibration(0.0f, 0.0f);
 		}
 		m_landingVibrationTimer += dt;
@@ -39,13 +39,13 @@ void GP::updateVibrations(double dt)
 
 	if (m_digVibration)
 	{
-		m_gamePad->SetVibration(0, m_digHeavy * m_vibrationIntensity, m_digLight * m_vibrationIntensity);
+		m_gamePad->SetVibration(m_playerNumber, m_digHeavy * m_vibrationIntensity, m_digLight * m_vibrationIntensity);
 		m_dualSenseController->setVibration(m_digHeavy * m_vibrationIntensity, m_digLight * m_vibrationIntensity);
 		if (m_digVibrationTimer > m_digDuration)
 		{
 			m_digVibration = false;
 			m_digVibrationTimer = 0.0;
-			m_gamePad->SetVibration(0, 0.0f, 0.0f);
+			m_gamePad->SetVibration(m_playerNumber, 0.0f, 0.0f);
 			m_dualSenseController->setVibration(0.0f, 0.0f);
 		}
 		m_digVibrationTimer += dt;
@@ -53,13 +53,13 @@ void GP::updateVibrations(double dt)
 
 	if (m_mineralVibration)
 	{
-		m_gamePad->SetVibration(0, m_mineralHitHeavy * m_vibrationIntensity, m_mineralHitLight * m_vibrationIntensity);
+		m_gamePad->SetVibration(m_playerNumber, m_mineralHitHeavy * m_vibrationIntensity, m_mineralHitLight * m_vibrationIntensity);
 		m_dualSenseController->setVibration(m_mineralHitHeavy * m_vibrationIntensity, m_mineralHitLight * m_vibrationIntensity);
 		if (m_mineralVibrationTimer > m_mineralHitDuration)
 		{
 			m_mineralVibration = false;
 			m_mineralVibrationTimer = 0.0;
-			m_gamePad->SetVibration(0, 0.0f, 0.0f);
+			m_gamePad->SetVibration(m_playerNumber, 0.0f, 0.0f);
 			m_dualSenseController->setVibration(0.0f, 0.0f);
 		}
 		m_mineralVibrationTimer += dt;
@@ -67,13 +67,13 @@ void GP::updateVibrations(double dt)
 
 	if (m_bombFuseVibration)
 	{
-		m_gamePad->SetVibration(0, m_bombFuseHeavy * m_vibrationIntensity, m_bombFuseLight * m_vibrationIntensity);
+		m_gamePad->SetVibration(m_playerNumber, m_bombFuseHeavy * m_vibrationIntensity, m_bombFuseLight * m_vibrationIntensity);
 		m_dualSenseController->setVibration(m_bombFuseHeavy * m_vibrationIntensity, m_bombFuseLight * m_vibrationIntensity);
 		if (m_bombFuseVibrationTimer > m_bombFuseDuration)
 		{
 			m_bombFuseVibration = false;
 			m_bombFuseVibrationTimer = 0.0;
-			m_gamePad->SetVibration(0, 0.0f, 0.0f);
+			m_gamePad->SetVibration(m_playerNumber, 0.0f, 0.0f);
 			m_dualSenseController->setVibration(0.0f, 0.0f);
 		}
 		m_bombFuseVibrationTimer += dt;
@@ -81,13 +81,13 @@ void GP::updateVibrations(double dt)
 
 	if (m_bombVibration)
 	{
-		m_gamePad->SetVibration(0, m_bombHeavy * m_vibrationIntensity, m_bombLight * m_vibrationIntensity);
+		m_gamePad->SetVibration(m_playerNumber, m_bombHeavy * m_vibrationIntensity, m_bombLight * m_vibrationIntensity);
 		m_dualSenseController->setVibration(m_bombHeavy * m_vibrationIntensity, m_bombLight * m_vibrationIntensity);
 		if (m_bombVibrationTimer > m_bombDuration)
 		{
 			m_bombVibration = false;
 			m_bombVibrationTimer = 0.0;
-			m_gamePad->SetVibration(0, 0.0f, 0.0f);
+			m_gamePad->SetVibration(m_playerNumber, 0.0f, 0.0f);
 			m_dualSenseController->setVibration(0.0f, 0.0f);
 		}
 		m_bombVibrationTimer += dt;
@@ -120,13 +120,26 @@ void GP::initialize()
 
 void GP::update(double dt)
 {
+	if (IO::get()->keyDown(DirectX::Keyboard::LeftControl) && IO::get()->keyDown(DirectX::Keyboard::RightControl))
+	{
+		//Very stupid local multiplayer support
+		if (IO::get()->keyPressed(DirectX::Keyboard::D1))
+			m_playerNumber = 0;
+		else if (IO::get()->keyPressed(DirectX::Keyboard::D2))
+			m_playerNumber = 1;
+		else if (IO::get()->keyPressed(DirectX::Keyboard::D3))
+			m_playerNumber = 2;
+		else if (IO::get()->keyPressed(DirectX::Keyboard::D4))
+			m_playerNumber = 3;
+	}
+
 	if (m_controllerType == ControllerType::DS5)
 		m_dualSenseController->update(dt);
 	else if (m_controllerType == ControllerType::DS4 || m_controllerType == ControllerType::JOY_CON || m_controllerType == ControllerType::SWITCH_PRO)
 		m_joyShockController->update();
 	else
 	{
-		m_gamePadState = m_gamePad->GetState(0);
+		m_gamePadState = m_gamePad->GetState(m_playerNumber);
 		if (m_gamePadState.IsConnected())
 		{
 			m_gamePadTracker.Update(m_gamePadState);

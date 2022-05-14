@@ -9,6 +9,7 @@
 #include "MineralShard.h"
 #include "Powerup.h"
 #include "Worm.h"
+#include "DecorationObject.h"
 
 void Dynamite::setDynamiteId(int id)
 {
@@ -50,6 +51,7 @@ Dynamite::Dynamite(float blastForce, float blastRadius, int blastDamage) : GameO
 	m_explosionSound.createSound("small_explosion");
 	m_explosionSound.setOcclusionMuffle(0.5f, 0.5f);
 	m_fuseSound.createSound("fuse");
+	m_fuseSound.setVolume(0.5f);
 	m_explosionSound.setSoundAttenuation(negativeExponentialAttenuation, 0.0f, 0.0f, true, 1.0f, 0.0f, 1.0f, 15.0f);
 	m_fuseSound.setSoundAttenuation(exponentialAttenuation, 0.57f, 1.0f, true, 1.0f, 0.0f, 0.0f, 10.0f);
 
@@ -271,6 +273,18 @@ void Dynamite::explode()
 		}
 		Profiler::stop();
 	}
+
+	Profiler::start("Check decor objects");
+	const std::vector<std::shared_ptr<DecorationObject>>* decor = scene->getGameObjects<DecorationObject>();
+	for (int m = 0; m < decor->size(); m++)
+	{
+		float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(decor->at(m)->getPosition(), explosionPosition);
+		if (bombDistanceToMineral <= m_blastRadius)
+		{
+			decor->at(m)->takeDamage(true);
+		}
+	}
+	Profiler::stop();
 
 	float3 explosionDir;
 	const std::vector<std::shared_ptr<Dynamite>>* dynamites = scene->getGameObjects<Dynamite>();

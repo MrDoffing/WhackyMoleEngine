@@ -98,7 +98,7 @@ private:
 
 	// Pop up color when player takes damage
 	bool m_renderDamageFlash = false;
-	float m_flashCooldown;
+	float m_flashCooldown = 0.0f;
 	DamageFlash m_damageFlash;		// The flash when you take damage
 	DamageFlash m_damageEffect;		// The permanent effect when are low on HP
 
