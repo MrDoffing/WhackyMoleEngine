@@ -160,7 +160,7 @@ void Worm::onAttack(int clientID, float damage)
 
 	// do damage
 	if (clientID == Client::getInstance()->m_clientId) // if me
-		getScene()->m_player.takeDamage(damage, clientID, clientID, NetShared::DamageType::Pickaxe);
+		getScene()->m_player.takeDamage(damage, clientID, clientID, NetShared::DamageType::Bug);
 
 	if (isHost())
 	{
@@ -185,8 +185,6 @@ void Worm::onTerrainDestruction(float3 position, float radius)
 		message << radius;
 		broadcastMessage(message);
 	}
-
-	ErrorLogger::log("Bug Destroyed Terrain: " + std::to_string(position.x) + " " + std::to_string(position.x) + " " + std::to_string(position.x));
 }
 
 void Worm::onBodyPickHit(size_t bodyIndex)

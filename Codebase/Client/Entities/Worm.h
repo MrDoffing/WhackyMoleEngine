@@ -131,7 +131,7 @@ private:
 	std::vector<Transformation> m_transformHistory;
 
 	const float m_eatingRange = 0.4f; // minimum eating distance
-	const float m_attackingRange = 0.5f; // minimum attacking distance
+	const float m_attackingRange = 0.6f; // minimum attacking distance
 	const float m_sensingRange = 5.f; // distance bug can sense minerals and players
 	const float2 m_destructionRadiusRange = float2(0.24f, 0.43f);
 	const float m_attackDamage = 15.f; // damage done each attack cycle

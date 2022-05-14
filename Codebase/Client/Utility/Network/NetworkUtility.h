@@ -192,6 +192,7 @@ struct NetShared
 	{
 		Pickaxe,
 		Dynamite,
+		Bug,
 		Max
 	};
 

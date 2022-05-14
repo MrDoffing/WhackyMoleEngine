@@ -367,16 +367,16 @@ void Client::handlePackages()
 				event.murder = std::wstring(killfeedEntry.killer.begin(), killfeedEntry.killer.end());
 				event.victim = std::wstring(killfeedEntry.victim.begin(), killfeedEntry.victim.end());
 				if (killfeedEntry.damageType == NetShared::DamageType::Dynamite)
-				{
 					event.weapon = L"bomb.svg";
-				}
-				else if (killfeedEntry.damageType == NetShared::DamageType::Pickaxe) {
+				else if (killfeedEntry.damageType == NetShared::DamageType::Pickaxe)
 					event.weapon = L"pickaxe.svg";
+				else if (killfeedEntry.damageType == NetShared::DamageType::Bug)
+				{
+					event.murder = L"Larry"; // overwrite murderer
+					event.weapon = L"bugKill.svg";
 				}
 				else
-				{
 					event.weapon = L"crown.svg";
-				}
 				event.dispatch();
 			}
 			else if (type == ServerToClient::packageType::MineralDropStream)
