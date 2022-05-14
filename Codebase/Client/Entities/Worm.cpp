@@ -26,23 +26,6 @@ void Worm::onInitilization()
 {
 	setupWormParts(m_wormPieceStartCount);
 	setSpeed(WormState::Idle);
-
-	m_sound_eat.createSound("BugEating");
-	//m_sound_eat.setOcclusionMuffle(0.5f, 0.5f);
-	m_sound_eat.setSoundAttenuation(customNegativeExponentialAttenuation, 3, 7, false, 1.0f, 0.0f, 1.0f, 15.0f);
-	m_sound_eat.setVolume(1.f);
-
-	m_sound_attack.createSound("BugAttack");
-	m_sound_attack.setSoundAttenuation(customNegativeExponentialAttenuation, 3, 7, false, 1.0f, 0.0f, 1.0f, 15.0f);
-	m_sound_attack.setVolume(1.f);
-
-	m_sound_struck.createSound("BugHit");
-	m_sound_struck.setSoundAttenuation(customNegativeExponentialAttenuation, 3, 7, false, 1.0f, 0.0f, 1.0f, 15.0f);
-	m_sound_struck.setVolume(1.5f);
-
-	m_sound_dig.createSound("BugDig");
-	m_sound_dig.setSoundAttenuation(customNegativeExponentialAttenuation, 3, 7, false, 1.0f, 0.0f, 1.0f, 15.0f);
-	m_sound_dig.setVolume(1.0f);
 }
 
 void Worm::onDeath()
@@ -141,9 +124,11 @@ void Worm::onDeath()
 
 void Worm::onEat()
 {
+	// play eating animation
 	static_cast<HeadPiece*>(m_wormPieces[0].get())->mesh.setAnimation((size_t)HeadPiece::BugAnimation::Eating, 1);
-	m_sound_eat.setPosition(m_armaturePoints[0].getPosition());
-	m_sound_eat.play();
+	// play eat sound
+	AudioController::getInstance()->quickPlay3D("BugEating", m_armaturePoints[0].getPosition(), 1.f);
+	// handle message
 	if (isHost())
 	{
 		// send eat message
@@ -172,10 +157,10 @@ void Worm::onAte()
 void Worm::onAttack(int clientID, float damage)
 {
 	m_attackTimer = m_attackTime;
+	// play attack animation
 	static_cast<HeadPiece*>(m_wormPieces[0].get())->mesh.setAnimation((size_t)HeadPiece::BugAnimation::Bite, 1);
-	m_sound_attack.setPosition(m_armaturePoints[0].getPosition());
-	m_sound_attack.setPitch(RandomFloat(1.0f, 1.15f));
-	m_sound_attack.play();
+	// play attack sound
+	AudioController::getInstance()->quickPlay3D("BugAttack", m_armaturePoints[0].getPosition(), 1.f, RandomFloat(1.0f, 1.15f));
 
 	// do damage
 	if (clientID == Client::getInstance()->m_clientId) // if me
@@ -194,9 +179,8 @@ void Worm::onAttack(int clientID, float damage)
 void Worm::onTerrainDestruction(float3 position, float radius)
 {
 	getScene()->m_mc->destroySphere(position, radius);
-	// Play destruction sound
-	m_sound_dig.setPosition(position);
-	m_sound_dig.play();
+	// play dig sound
+	AudioController::getInstance()->quickPlay3D("BugDig", position, 1.5f, RandomFloat(0.9f, 1.0f));
 	// sync destruction
 	sf::Packet message = createObjectMessage(WormMessage::WM_TerrainDesctruction);
 	message << position;
@@ -207,10 +191,8 @@ void Worm::onTerrainDestruction(float3 position, float radius)
 void Worm::onBodyPickHit(size_t bodyIndex)
 {
 	m_wormPieces[bodyIndex]->damageAnimation = 0; // start damage animation
-
-	m_sound_struck.setPosition(m_armaturePoints[bodyIndex].getPosition());
-	m_sound_struck.setPitch(RandomFloat(0.9f, 1.0f));
-	m_sound_struck.play();
+	// play hit sound
+	AudioController::getInstance()->quickPlay3D("BugHit", m_armaturePoints[bodyIndex].getPosition(), 1.f, RandomFloat(0.9f, 1.0f));
 }
 
 void Worm::onBodySphereHit(const std::vector<int>& bodyHits)
@@ -1148,11 +1130,8 @@ void Worm::BodyPiece::update(const std::vector<Transformation>& skeleton, size_t
 				leg.desiredTarget = intersectionPosition; // found target
 			else
 				leg.desiredTarget = legPos + rayOut * (legLengthMax + legLengthMin) / 2; // no target (default placement)
-
 			// play step sound
-			leg.walkSound.setPosition(leg.desiredTarget);
-			leg.walkSound.setPitch(RandomFloat(0.9f, 1.1f));
-			leg.walkSound.play();
+			AudioController::getInstance()->quickPlay3D("BugStep", leg.desiredTarget, 1.f, RandomFloat(0.9f, 1.1f));
 		}
 
 		// render raycast start/end points (DEBUGGING)
@@ -1251,10 +1230,6 @@ void Worm::BodyPiece::setup()
 	{
 		legs[iLeg].leg.load("bugLeg.fbx");
 		legs[iLeg].claw.load("bugClaw.fbx");
-
-		legs[iLeg].walkSound.createSound("BugStep");
-		legs[iLeg].walkSound.setSoundAttenuation(customNegativeExponentialAttenuation, 3, 5, false, 1.0f, 0.0f, 1.0f, 15.0f);
-		legs[iLeg].walkSound.setVolume(0.6f);
 	}
 	legs[0].legOffset = float3(0.68f, -0.2f, 0);
 	legs[0].desiredDirection = float3(1, 0, 1);

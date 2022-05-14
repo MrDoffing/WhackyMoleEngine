@@ -74,8 +74,6 @@ private:
 
 			float3 legOffset;
 			float3 desiredDirection;
-
-			Sound walkSound;
 		};
 		WormLeg legs[2];
 		void update(const std::vector<Transformation>& skeleton, size_t i, double dt) override;
@@ -151,11 +149,6 @@ private:
 
 	const float m_eatTime = 1.5f; // time in seconds to eat mineral
 	float m_eatingTimer = 0;
-
-	Sound m_sound_eat;
-	Sound m_sound_attack;
-	Sound m_sound_struck;
-	Sound m_sound_dig;
 
 private:
 	void _draw(const float4x4& matrix) override;
