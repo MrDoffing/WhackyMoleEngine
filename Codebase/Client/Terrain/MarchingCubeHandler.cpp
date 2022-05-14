@@ -30,7 +30,6 @@ void MarchingCubeHandler::setTerrainPixel(int x, int y, int z, TERRAINDATATYPE v
 	int index = x + y * m_sizeX + z * m_sizeX * m_sizeY;
 	if (0 <= index && index < m_totalSize) {
 		m_terrainData[index] = value;
-		m_cells[x][y][z].filled = (value < m_surfaceValue);
 	}
 }
 
@@ -159,15 +158,6 @@ void MarchingCubeHandler::init(int sizeX, int sizeY, int sizeZ, float scale)
 	initTerrainColorData();
 	initCubes();
 	initOctree();
-
-	// Cells
-	m_cells.resize(m_sizeX);
-	for (size_t ix = 0; ix < m_sizeX; ix++)
-	{
-		m_cells[ix].resize(m_sizeY);
-		for (size_t iy = 0; iy < m_sizeY; iy++)
-			m_cells[ix][iy].resize(m_sizeZ);
-	}
 }
 
 void MarchingCubeHandler::initTerrainColorData()

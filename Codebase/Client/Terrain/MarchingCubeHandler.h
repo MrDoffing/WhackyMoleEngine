@@ -53,12 +53,6 @@ private:
 	float m_surfaceValue; // is right now hardcoded both here and in MarchingCube
 	float m_destroyValue; // is right now hardcoded both here and in MarchingCube
 
-	struct CellInfo {
-		bool filled;
-		bool edge;
-	};
-	std::vector<std::vector<std::vector<CellInfo>>> m_cells;
-
 	// Colors
 	ConstantBuffer<TerrainColor> m_cbuffer_terrainColor;
 	TerrainColor m_terrainColorData;
