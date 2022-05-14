@@ -3,7 +3,6 @@
 #include "Graphics.h"
 #include "IOHandler.h"
 #include "Profiler.h"
-#include "SoundObject.h"
 #include "ParticleSystem.h"
 
 void Worm::_draw(const float4x4& matrix)
@@ -81,9 +80,7 @@ void Worm::onDeath()
 	markForDeletion();
 
 	// play death sound (pop)
-	std::shared_ptr<SoundObject> sound = getScene()->createGameObject<SoundObject>();
-	sound->initilize("BugPop", m_armaturePoints[0].getPosition(), 7, 2.f);
-	sound->markForDeletion(); // del when done
+	AudioController::getInstance()->quickPlay3D("BugPop", m_armaturePoints[0].getPosition(), 2.f);
 
 	// spawn particles
 	for (size_t i = 0; i < m_wormPieces.size(); i++)
