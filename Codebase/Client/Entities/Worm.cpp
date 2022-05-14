@@ -31,10 +31,6 @@ void Worm::onInitilization()
 void Worm::onDeath()
 {
 	if (isHost()) {
-		// send death message
-		sf::Packet message = createObjectMessage(WM_Death);
-		broadcastMessage(message);
-
 		// Spawn new small worm
 		while (true)
 		{
@@ -182,10 +178,15 @@ void Worm::onTerrainDestruction(float3 position, float radius)
 	// play dig sound
 	AudioController::getInstance()->quickPlay3D("BugDig", position, 1.5f, RandomFloat(0.9f, 1.0f));
 	// sync destruction
-	sf::Packet message = createObjectMessage(WormMessage::WM_TerrainDesctruction);
-	message << position;
-	message << radius;
-	broadcastMessage(message);
+	if (isHost())
+	{
+		sf::Packet message = createObjectMessage(WormMessage::WM_TerrainDesctruction);
+		message << position;
+		message << radius;
+		broadcastMessage(message);
+	}
+
+	ErrorLogger::log("Bug Destroyed Terrain: " + std::to_string(position.x) + " " + std::to_string(position.x) + " " + std::to_string(position.x));
 }
 
 void Worm::onBodyPickHit(size_t bodyIndex)
@@ -601,12 +602,13 @@ void Worm::onMessage(int type, sf::Packet& message)
 	}
 	case WormMessage::WM_Path: {
 		std::vector<float3> pathPoints;
-		message >> pathPoints;
-		// append path
-		m_pathfinding_active.insert(m_pathfinding_active.end(), pathPoints.begin(), pathPoints.end());
-		if (m_activePointIndex != -1)
-			m_pathfinding_active.erase(m_pathfinding_active.begin(), m_pathfinding_active.begin() + m_activePointIndex); // erase traversed path
+		float3 position;
+		message >> pathPoints >> position;
+		// set path
+		m_pathfinding_active = pathPoints;
 		m_activePointIndex = 0;
+		// set position
+		setPosition(position);
 		break;
 	}
 	case WormMessage::WM_Death: {
@@ -724,7 +726,8 @@ void Worm::update(double dt)
 					m_activePointIndex = 0;
 					// send message
 					sf::Packet message = createObjectMessage(WM_Path);
-					message << pathPoints;
+					message << m_pathfinding_active;
+					message << getPosition();
 					broadcastMessage(message);
 				}
 			}
@@ -748,7 +751,7 @@ void Worm::update(double dt)
 						calcPath(getPosition(), rPosition);
 				}
 				else {
-					int remainingPathNodes = m_pathfinding_active.size() - m_activePointIndex;
+					int remainingPathNodes = (int)m_pathfinding_active.size() - m_activePointIndex;
 					if (remainingPathNodes < 7 && m_pathRequestId == 0) {
 						// Go to random position
 						float3 rDir = RandomFloat3(-1, 1);
@@ -991,7 +994,12 @@ void Worm::doDamage(float damage)
 
 	m_health = Clamp<float>(m_health - damage, 0, m_maxHealth);
 	if (m_health == 0)
+	{
 		m_playDeathAnimation = true;
+		// send death message
+		sf::Packet message = createObjectMessage(WM_Death);
+		broadcastMessage(message);
+	}
 }
 
 void Worm::onDestruction()
