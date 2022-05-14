@@ -333,13 +333,13 @@ void MarchingCubeHandler::visualizeDataField()
 	float3 camToPos;
 	float3 flow;
 	Transformation t;
-	static float filterValue = 300;
+	static float filterValue = 1;
 	static float fov = 0.8f;
 	static bool enable = false;
 	static float offset = 1.f;
 	if (ImGui::Begin("visData"))
 	{
-		ImGui::SliderFloat("filter", &filterValue, 1, 150);
+		ImGui::SliderFloat("filter", &filterValue, 0, 2);
 		ImGui::SliderFloat("fov", &fov, 0.1f, 1);
 		ImGui::SliderFloat("offset", &offset, 0.5f, 5);
 		ImGui::Checkbox("enable", &enable);
