@@ -79,7 +79,7 @@ void MeshRepository::meshPreloader()
 	MeshRepository::getInstance()->get("powerup_cluster.fbx");
 	MeshRepository::getInstance()->get("powerup_infGrapple.fbx");
 	MeshRepository::getInstance()->get("powerup_quickpick.fbx");
-	
+
 	//Decor
 	MeshRepository::getInstance()->get("wallMush_0_0.fbx");
 	MeshRepository::getInstance()->get("wallMush_0_1.fbx");
@@ -104,4 +104,11 @@ void MeshRepository::meshPreloader()
 	MeshRepository::getInstance()->get("Bag.fbx");
 	MeshRepository::getInstance()->get("cube.fbx");
 	MeshRepository::getInstance()->get("sphere.fbx");
+
+	// Bug
+	MeshRepository::getInstance()->get("bugHead.fbx");
+	MeshRepository::getInstance()->get("bugBody.fbx");
+	MeshRepository::getInstance()->get("bugTail.fbx");
+	MeshRepository::getInstance()->get("bugLeg.fbx");
+	MeshRepository::getInstance()->get("bugClaw.fbx");
 }

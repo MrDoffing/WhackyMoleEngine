@@ -177,7 +177,6 @@ void Client::handlePackages()
 			else if (type == ServerToClient::packageType::DamageDecorEvent)
 			{
 				std::vector<NetworkDecor> vec;
-				incomingPacket >> temp;
 				incomingPacket >> vec;
 
 				for (int i = 0; i < vec.size(); i++)

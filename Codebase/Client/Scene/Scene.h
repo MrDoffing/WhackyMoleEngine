@@ -25,8 +25,6 @@ private:
 	void removeGameObject(size_t idx);
 	void resizeClassIDList(size_t size);
 
-	void preloadMeshes();
-
 	static std::shared_ptr<GameObject> createObjectFromNetworkClass(NetworkObjectIdentifier::NetworkClass networkClass);
 
 	enum SceneMessageType {
