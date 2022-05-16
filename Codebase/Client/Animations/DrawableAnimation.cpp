@@ -179,7 +179,7 @@ void DrawableAnimation::update(double dt)
 		//---Mix the current animation with annother animation on the right arm (For now hardcoded)-------------------------------------
 		if (m_mixAnimation != nullptr) // If there is a animation to mix with 
 		{
-			m_mixAnimationTime += (float)dt * 2.0f; //Update the mix animations time
+			m_mixAnimationTime += (float)dt * m_mixSpeed; //Update the mix animations time
 			std::vector<Keyframe>& mixKeyframes = m_mixAnimation->getKeyframes(); // get the keyframes of the mix animation
 			if (m_mixAnimationTime >= mixKeyframes.back().timestamp) //Check if the mix animation has ended
 			{
@@ -258,6 +258,7 @@ void DrawableAnimation::setNextAnimation(int id, float speed)
 		 m_mixAnimationTime = 0.f;
 		 m_mixKeyframeIndex = 0;
 		 m_timer = 0.f;
+		 m_mixSpeed = speed;
 
 		 
 	}

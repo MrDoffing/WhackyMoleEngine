@@ -830,7 +830,14 @@ void PlayerClient::onPickaxeSwing()
 		if (m_pickaxeTimer > 0.5 && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
 		{
 			
-			changeAnimation(NetShared::AnimationEvent::AnimationType::Dig, 4.f);
+			if (isPowerupActive(PowerupType::FastPick))
+			{
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Dig, 8.f);
+			}
+			else
+			{
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Dig, 2.f);
+			}
 			
 			m_pickaxeTimer = 0.f;
 

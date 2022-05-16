@@ -34,6 +34,7 @@ private:
 	int m_mixKeyframeIndex = 0;
 	Keyframe m_result;
 	float m_timer = 0.f;
+	float m_mixSpeed = 2.f;
 
 	int m_boneIndex = 0;
 	float4x4 m_boneMatrix;
