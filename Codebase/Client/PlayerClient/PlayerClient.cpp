@@ -827,12 +827,12 @@ void PlayerClient::onPickaxeSwing()
 	//Swing pickaxe
 	if (Controls::controlDown(Controls::DIG) && !m_pickaxe.isAnimationPlaying() && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
 	{
-		if (m_pickaxeTimer > 0.5 && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
+		if (/*(m_pickaxeTimer > 0.5 || isPowerupActive(PowerupType::FastPick)) &&*/ m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
 		{
 			
 			if (isPowerupActive(PowerupType::FastPick))
 			{
-				changeAnimation(NetShared::AnimationEvent::AnimationType::Dig, 8.f);
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Dig, 7.f);
 			}
 			else
 			{
