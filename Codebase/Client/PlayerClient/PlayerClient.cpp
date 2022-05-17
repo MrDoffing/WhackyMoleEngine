@@ -368,7 +368,7 @@ void PlayerClient::update(double dt)
 		{
 			if ((abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05) && isOnGroundContinuous())
 			{
-				changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint);
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint,  m_velocity.Length());
 			}
 			else if (isOnGroundContinuous() && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dance
 				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Pose
@@ -711,6 +711,7 @@ double PlayerClient::getPowerupTimer(PowerupType type) const
 
 void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enumType, float speed)
 {
+
 	if (m_currentAnimation != enumType)
 	{
 		//Ugly code, was a quick fix
@@ -743,6 +744,15 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 			animation.animationSpeed = speed;
 			Client::getInstance()->m_currentAnimation = animation;
 		}
+	}
+	if (m_currentAnimation == NetShared::AnimationEvent::AnimationType::Sprint && enumType == NetShared::AnimationEvent::AnimationType::Sprint)
+	{
+		m_currentAnimation = enumType;
+		NetShared::AnimationEvent animation;
+		animation.playerId = Client::getInstance()->m_clientId;
+		animation.type = enumType;
+		animation.animationSpeed = speed;
+		Client::getInstance()->m_currentAnimation = animation;
 	}
 }
 

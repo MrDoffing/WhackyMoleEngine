@@ -21,6 +21,8 @@ private:
 	float m_currentAnimationTime = 0.f;
 	int m_currentKeyframeIndex = 0;
 	float m_animationSpeed = 1.0f;
+	float m_currentFrameTime = 0.f;
+	Keyframe m_lastResult; 
 
 	std::vector<Keyframe> m_currentKeyframes;
 
@@ -77,5 +79,7 @@ public:
 	void getParentIndexes(Bone* childBone, std::vector<int>& indexes);
 
 	void printMatrix(std::string name, float4x4 matrix );
+
+	int interpolateAnimation(Keyframe& currentFrame, Keyframe& blendFrame, float weight, Keyframe& result);
 };
 
