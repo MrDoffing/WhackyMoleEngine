@@ -351,6 +351,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_timeLimitIcon = std::make_unique<SVGLoader>(GridPosition(GRID_X::X7, GRID_Y::Y1, 40.0f, 40.0f, GRID_POSITION_TYPE::TOP), L"time8_8.svg");
 	m_hotspotNotice = std::make_unique<HotspotEventNotice>(GridPosition(GRID_X::X10, GRID_Y::Y5, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP), textHotspotSpawnNotice, L"A hotspot has spawned!");
 	m_objectiveText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y3, 250.0f, 50.0f, GRID_POSITION_TYPE::TOP), textObjective, L"Objective:");
+	m_larryWarning = std::make_unique<SVGLoader>(GridPosition(GRID_X::X10, GRID_Y::Y8, 80.0f, 80.0f, GRID_POSITION_TYPE::TOP), L"LarryWarning.svg");
 
 	// Botton of the HUD
 	m_powerUpText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y3, 500.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM), textHotspotSpawnNotice, L":");
@@ -642,6 +643,27 @@ void PlayState::update(double dt)
 			m_renderDamageFlash = true;
 		}
 
+		//Larry warning
+		if (Client::getInstance()->m_playerScoreInventory >= 15)
+		{
+			m_larryWarningTimer += dt;
+
+			if (m_larryWarningTimer < 10.0)
+				m_showLarryWarning = true;
+			else if (m_larryWarningTimer < 20.0)
+				m_showLarryWarning = false;
+			else
+				m_larryWarningTimer = 0.0;
+
+			m_larryWarningSize += 8.0 * dt;
+			m_larryWarning->setScale(1.0f + 0.1f * (float)sin(m_larryWarningSize));
+		}
+		else
+		{
+			m_showLarryWarning = false;
+			m_larryWarningTimer = 0.0;
+		}
+		
 		// Update UI animation and feedback
 		m_crosshair.updateHitmarker(dt);
 		m_hotspotNotice->update(dt);
@@ -815,6 +837,11 @@ void PlayState::drawUI()
 
 			Profiler::start("Leaderboard");
 			m_playerInformation->render();
+			Profiler::stop();
+
+			Profiler::start("LarryWarning");
+			if (m_showLarryWarning)
+				m_larryWarning->render();
 			Profiler::stop();
 
 			if (Client::getInstance()->m_gameState != ClientGameState::offline)
