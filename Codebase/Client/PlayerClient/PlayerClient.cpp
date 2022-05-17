@@ -836,7 +836,7 @@ void PlayerClient::onPickaxeSwing()
 			}
 			else
 			{
-				changeAnimation(NetShared::AnimationEvent::AnimationType::Dig, 2.f);
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Dig, 3.f);
 			}
 			
 			m_pickaxeTimer = 0.f;

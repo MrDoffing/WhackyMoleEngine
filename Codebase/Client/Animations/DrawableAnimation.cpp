@@ -181,7 +181,7 @@ void DrawableAnimation::update(double dt)
 		{
 			m_mixAnimationTime += (float)dt * m_mixSpeed; //Update the mix animations time
 			std::vector<Keyframe>& mixKeyframes = m_mixAnimation->getKeyframes(); // get the keyframes of the mix animation
-			if (m_mixAnimationTime >= mixKeyframes.back().timestamp) //Check if the mix animation has ended
+			if (m_mixAnimationTime >= mixKeyframes[20].timestamp) //Check if the mix animation has ended
 			{
 				//Reset mix animation to null
 				m_mixAnimation = nullptr;
@@ -252,7 +252,7 @@ void DrawableAnimation::setAnimation(int id, float speed)
 
 void DrawableAnimation::setNextAnimation(int id, float speed)
 {
-	if (m_timer > 0.5 && m_mixAnimation == nullptr && id == 9)
+	if (m_timer > 0.1 && m_mixAnimation == nullptr && id == 9)
 	{
 		m_mixAnimation = m_meshAnimation->getAnimation(id);
 		 m_mixAnimationTime = 0.f;
