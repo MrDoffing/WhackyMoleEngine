@@ -74,3 +74,10 @@ void MineralDrop::setColor(float3 color)
 {
 	m_color = color;
 }
+
+void MineralDrop::playPickupSound()
+{
+	AudioController::getInstance()->quickPlay("mineral_pickup", 0.82f, 1.0f);
+	AudioController::getInstance()->quickPlay("mineral_pickup", 0.9f, 0.845f);
+	AudioController::getInstance()->quickPlay("mineral_pickup", 0.7f, 0.567f);
+}
