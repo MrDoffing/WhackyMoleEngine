@@ -33,6 +33,8 @@ private:
 	int m_mineralCount = 0;
 	const float m_headSmoothFactor = 0.0003f;
 	struct BasePiece : public SceneItem {
+		friend Worm;
+		Worm* parentObject = nullptr;
 		const float3 bodyColor = float3(1.f);
 		const float3 damagedBodyColor = float3(3, 0, 0);
 

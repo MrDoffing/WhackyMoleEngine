@@ -405,6 +405,7 @@ void Worm::setupWormParts(size_t pieceCount)
 			m_wormPieces[i] = std::make_shared<TailPiece>(); // last
 		else
 			m_wormPieces[i] = std::make_shared<BodyPiece>(); // middle
+		m_wormPieces[i]->parentObject = this;
 		m_wormPieces[i]->link(getScene());
 		m_wormPieces[i]->setup();
 		m_wormPieces[i]->setScale(m_wormScale);
@@ -1062,7 +1063,7 @@ void Worm::HeadPiece::update(const std::vector<Transformation>& skeleton, size_t
 void Worm::HeadPiece::draw()
 {
 	mesh.draw();
-	
+
 	// Collision Sphere (DEBUG)
 	//DirectX::BoundingSphere sphere = getBoundingSphere();
 	//Graphics::getInstance()->debugDraw_model("sphere.fbx", sphere.Center, DirectX::SimpleMath::Quaternion(), float3(sphere.Radius), float3(1.f));
@@ -1143,7 +1144,9 @@ void Worm::BodyPiece::update(const std::vector<Transformation>& skeleton, size_t
 			else
 				leg.desiredTarget = legPos + rayOut * (legLengthMax + legLengthMin) / 2; // no target (default placement)
 			// play step sound
-			AudioController::getInstance()->quickPlay3D("BugStep", leg.desiredTarget, 1.f, RandomFloat(0.9f, 1.1f));
+			float stepPitch = RandomFloat(0.9f, 1.1f); // pitch variation
+			stepPitch *= Map(parentObject->m_desiredVelocity, parentObject->m_desiredVelocity_idle, parentObject->m_desiredVelocity_huntPlayer, 0.8, 1.f); // pitch on speed
+			AudioController::getInstance()->quickPlay3D("BugStep", leg.desiredTarget, 1.f, stepPitch);
 		}
 
 		// render raycast start/end points (DEBUGGING)
