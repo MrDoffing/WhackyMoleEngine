@@ -362,7 +362,11 @@ void LobbyUIState::update(double dt)
 			Client::getInstance()->setReady(false);
 		}
 	}
-	Client::getInstance()->updateCountDown(dt);
+	if (Client::getInstance()->updateCountDown(dt)) {
+		m_number = int(std::ceil(Client::getInstance()->m_matchStartTimer));
+		m_countDown->setText((std::to_wstring(m_number)));
+	}
+	
 	if (Client::getInstance()->m_gameState == ClientGameState::countdown)
 	{
 		float x = (float)Graphics::getInstance()->getClientSize().x;
@@ -371,7 +375,7 @@ void LobbyUIState::update(double dt)
 		float xLeft = (float(Graphics::getInstance()->getClientSize().x) - x) * 0.5f;
 		m_loadingImage->setAbsolutePosition(xLeft, xLeft + x, 0.0f, y);
 
-		if (m_number > int(std::ceil(Client::getInstance()->m_matchStartTimer)))
+		if (m_number > int(std::ceil(Client::getInstance()->m_matchStartTimer))) //Heres the problem
 		{
 			m_number = int(std::ceil(Client::getInstance()->m_matchStartTimer));
 			m_countDownSound.play();
