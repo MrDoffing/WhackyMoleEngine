@@ -28,7 +28,9 @@ void SoundLab::copyToClipboard(const std::string& s)
 		CloseClipboard();
 		return;
 	}
-	memcpy(GlobalLock(hg), s.c_str(), s.size());
+	LPVOID lock = GlobalLock(hg);
+	if (lock != NULL)
+		memcpy(lock, s.c_str(), s.size());
 	GlobalUnlock(hg);
 	SetClipboardData(CF_TEXT, hg);
 	CloseClipboard();
