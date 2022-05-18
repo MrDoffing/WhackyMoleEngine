@@ -14,7 +14,7 @@ int PathfindingManager::find(PathRequestIdentifier id)
 	for (size_t i = 0; i < m_requests.size(); i++)
 	{
 		if (m_requests[i]->id == id)
-			return i;
+			return (int)i;
 	}
 	return -1;
 }
@@ -267,7 +267,7 @@ void PathfindingManager::waitUntilEmpty()
 PathfindingManager::PathfindingManager()
 {
 	const unsigned int nrOfThreads = std::thread::hardware_concurrency();
-	m_maxThreads = ceil((float)nrOfThreads / 2); // use half of threads to keep framerate smooth
+	m_maxThreads = (int)ceil((float)nrOfThreads / 2); // use half of threads to keep framerate smooth
 }
 
 bool PathfindingManager::popPathRequest(PathRequestIdentifier id, std::vector<float3>& points)
@@ -285,7 +285,7 @@ bool PathfindingManager::popPathRequest(PathRequestIdentifier id, std::vector<fl
 		}
 
 		points.reserve(request->resource->points.size());
-		for (int i = request->resource->points.size() - 1; i >= 0; i--)
+		for (int i = (int)request->resource->points.size() - 1; i >= 0; i--)
 			points.push_back(request->resource->points[i]);
 		m_requests.erase(m_requests.begin() + idx);
 		return true;
