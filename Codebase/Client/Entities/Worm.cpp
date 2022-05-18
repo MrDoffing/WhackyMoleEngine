@@ -1062,6 +1062,10 @@ void Worm::HeadPiece::update(const std::vector<Transformation>& skeleton, size_t
 void Worm::HeadPiece::draw()
 {
 	mesh.draw();
+	
+	// Collision Sphere (DEBUG)
+	//DirectX::BoundingSphere sphere = getBoundingSphere();
+	//Graphics::getInstance()->debugDraw_model("sphere.fbx", sphere.Center, DirectX::SimpleMath::Quaternion(), float3(sphere.Radius), float3(1.f));
 }
 
 void Worm::HeadPiece::setScale(float _scale)
@@ -1078,12 +1082,17 @@ void Worm::HeadPiece::setup()
 
 bool Worm::HeadPiece::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
 {
-	return false;
+	return SphereRayIntersection(rayPosition, rayDirection, distance, getBoundingSphere(), intersectionPosition, intersectionNormal);
 }
 
 Transformation Worm::HeadPiece::getTransform()
 {
 	return mesh;
+}
+
+DirectX::BoundingSphere Worm::HeadPiece::getBoundingSphere() const
+{
+	return DirectX::BoundingSphere(mesh.getPosition(), collisionRadius);
 }
 
 void Worm::BodyPiece::update(const std::vector<Transformation>& skeleton, size_t i, double dt)

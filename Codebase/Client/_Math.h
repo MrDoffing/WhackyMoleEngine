@@ -138,3 +138,17 @@ static DirectX::BoundingBox calcBoundingBoxFromPoints(const std::vector<float3>&
 	DirectX::BoundingBox::CreateFromPoints(bb, pmin, pmax);
 	return bb;
 }
+
+static bool SphereRayIntersection(float3 rayPosition, float3 rayDirection, float& distance, DirectX::BoundingSphere sphere, float3& intersectionPosition, float3& intersectionNormal)
+{
+	float maxDist = distance;
+	if (sphere.Intersects(rayPosition, rayDirection, maxDist))
+	{
+		distance = maxDist;
+		intersectionPosition = rayPosition + rayDirection * distance;
+		intersectionNormal = intersectionPosition - sphere.Center;
+		intersectionNormal.Normalize();
+		return true;
+	}
+	return false;
+}

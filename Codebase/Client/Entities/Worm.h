@@ -57,12 +57,14 @@ private:
 			Idle
 		};
 		DrawableAnimation mesh;
+		float collisionRadius = 0.15f;
 		void update(const std::vector<Transformation>& skeleton, size_t i, double dt) override;
 		void draw() override;
 		void setScale(float _scale) override;
 		void setup() override;
 		bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal) override;
 		Transformation getTransform() override;
+		DirectX::BoundingSphere getBoundingSphere() const;
 	};
 	struct BodyPiece : public BasePiece {
 		DrawableMesh mesh;
