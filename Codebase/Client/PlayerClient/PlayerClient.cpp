@@ -369,7 +369,7 @@ void PlayerClient::update(double dt)
 		{
 			if ((abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05) && isOnGroundContinuous())
 			{
-				changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint,  m_velocity.Length());
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint, m_velocity.Length());
 			}
 			else if (isOnGroundContinuous() && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dance
 				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Pose
@@ -444,6 +444,10 @@ void PlayerClient::update(double dt)
 
 			setPosition(float3(Client::getInstance()->m_lobbySettings.mapsize / 2, Client::getInstance()->m_lobbySettings.mapsize / 2, -5));
 			Graphics::getInstance()->getCamera(0).setRotation(DirectX::SimpleMath::Quaternion());
+
+			m_powerupTimeCluster = 0.0;
+			m_powerupTimeQuickPick = 0.0;
+			m_powerupTimeQuickGrapple = 0.0;
 		}
 	}
 
@@ -846,7 +850,7 @@ void PlayerClient::onPickaxeSwing()
 	{
 		if (/*(m_pickaxeTimer > 0.5 || isPowerupActive(PowerupType::FastPick)) &&*/ m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
 		{
-			
+
 			if (isPowerupActive(PowerupType::FastPick))
 			{
 				changeAnimation(NetShared::AnimationEvent::AnimationType::Dig, 7.f);
@@ -855,7 +859,7 @@ void PlayerClient::onPickaxeSwing()
 			{
 				changeAnimation(NetShared::AnimationEvent::AnimationType::Dig, 3.f);
 			}
-			
+
 			m_pickaxeTimer = 0.f;
 
 		}
@@ -1209,14 +1213,14 @@ void PlayerClient::regenerateHealth(double dt)
 void PlayerClient::updatePowerupTimes(double dt)
 {
 	m_powerupTimeCluster -= dt;
-	if (m_powerupTimeQuickPick > 0)
+	if (m_powerupTimeQuickPick >= 0)
 	{
 		m_powerupTimeQuickPick -= dt;
 		if (m_powerupTimeQuickPick < 0)
 			m_pickaxe.load("Pickaxe.fbx");
 	}
 
-	if (m_powerupTimeQuickGrapple > 0.)
+	if (m_powerupTimeQuickGrapple >= 0.)
 	{
 		m_powerupTimeQuickGrapple -= dt;
 		if (m_powerupTimeQuickGrapple < 0.)
