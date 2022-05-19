@@ -35,6 +35,7 @@ private:
 
 	// Lobby settings
 	std::shared_ptr<Button> m_showSettings;
+	bool m_showLobbySettings = false;
 
 	struct GameRuleSlider
 	{
