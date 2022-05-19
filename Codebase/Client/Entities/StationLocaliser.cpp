@@ -3,6 +3,7 @@
 #include "Scene.h"
 #include "DepositStation.h"
 #include "Graphics.h"
+#include "Profiler.h"
 
 void StationLocaliser::drawIcon(SVGLoader& svgIcon, float2 position, float rotation, float scale, float alpha)
 {
@@ -86,6 +87,7 @@ void StationLocaliser::drawUI()
 	}
 
 	// draw station icons
+	Profiler::start("Draw Station Icons");
 	for (size_t i = 0; i < stations.size(); i++)
 	{
 		float3 position = stations[i]->getPosition();
@@ -116,8 +118,10 @@ void StationLocaliser::drawUI()
 				m_iconAlpha * 2.f);
 		}
 	}
+	Profiler::stop();
 
 	// draw mineral icons
+	Profiler::start("Draw Mineral Icons");
 	for (size_t i = 0; i < minerals.size(); i++)
 	{
 		float3 position = minerals[i]->getPosition();
@@ -143,6 +147,7 @@ void StationLocaliser::drawUI()
 				m_iconAlpha);
 		}
 	}
+	Profiler::stop();
 }
 
 StationLocaliser::StationLocaliser()

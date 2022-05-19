@@ -35,6 +35,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\GameObject.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Identifier.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\DebugDraw.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\NetworkObjectIdentifier.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\SceneItem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Taggable.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Transformation.h" />
@@ -46,8 +47,10 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MineralDepositEffect.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MineralDrop.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MineralShard.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\PathfindingManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Pickaxe.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\StationLocaliser.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Worm.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\D3DGame.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\DrawableOctree.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Graphics2D.h" />
@@ -78,6 +81,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\StateItem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\StateStack.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\BenchmarkState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ConnectingUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ControlsUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\CreditsUIState.h" />
@@ -168,6 +172,8 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Healthbar\Healthbar.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\HotSpotEventNotice.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\ClusterBomb.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\DecorationObject.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\DecorationPlacer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imconfig.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imgui.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imgui_impl_dx11.h" />
@@ -195,6 +201,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\Sound.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\EnvironmentalAudioManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\SoundEvents.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\SoundLab.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\EffectMixer.cpp" />
@@ -217,6 +224,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\GameObject.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Identifier.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\DebugDraw.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\NetworkObjectIdentifier.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\SceneItem.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Taggable.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Transformation.cpp" />
@@ -228,8 +236,10 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MineralDepositEffect.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MineralDrop.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MineralShard.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\PathfindingManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Pickaxe.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\StationLocaliser.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Worm.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\D3DGame.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\DrawableOctree.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Graphics2D.cpp" />
@@ -257,6 +267,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Scene\SceneManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\StateItem.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\StateStack.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\BenchmarkState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ConnectingUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ControlsUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\CreditsUIState.cpp" />
@@ -332,6 +343,8 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Healthbar\Healthbar.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\HotSpotEventNotice.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\ClusterBomb.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\DecorationObject.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\DecorationPlacer.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)ImGui\imgui.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
@@ -400,5 +413,6 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\Sound.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\EnvironmentalAudioManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\SoundEvents.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\SoundLab.cpp" />
   </ItemGroup>
 </Project>

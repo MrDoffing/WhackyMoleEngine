@@ -5,10 +5,12 @@
 #include "Controls.h"
 #include "Client.h"
 #include "MineralPlacer.h"
+#include "DecorationPlacer.h"
 #include "ImpenetrableBox.h"
 #include "Mineralhotspot.h"
 #include "Powerup.h"
 #include "ClusterBomb.h"
+#include "Worm.h"
 
 void SceneManager::gameModeUpdate(IO* io, float dt)
 {
@@ -27,7 +29,10 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 
 #if DEV_MODE
 		if (IO::keyPressed(DirectX::Keyboard::G) || gp->gamePadPressed(GamePadButton::LS))
+		{
 			m_godMode = !m_godMode;
+			m_scene.m_player.hideTools(m_godMode);
+		}
 #endif
 
 		if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
@@ -41,7 +46,6 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			m_godMode = true;
 			m_orbitPoint = camera.getPosition() + camera.getForward() * m_orbitDistance;
 		}
-
 
 		if (m_godMode)
 		{
@@ -77,6 +81,10 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 
 					camera.setPosition(m_orbitPoint - camera.getForward() * m_orbitDistance);
 				}
+			}
+			else if (m_benchmark)
+			{
+				updateBenchmark(dt);
 			}
 			else
 			{
@@ -121,7 +129,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			}
 			else
 			{
-				if (Controls::controlPressed(Controls::THROW))
+				if (Controls::controlPressed(Controls::THROW) && Client::getInstance()->m_playerHealth > 0.0f)
 				{
 					float3 dynamitePos = calcDynamitePos();
 					if (m_scene.m_player.isPowerupActive(PowerupType::Cluster))
@@ -152,7 +160,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 					m_scene.m_heldDynamite->setPosition(dynamitePos);
 				}
 				// Throw dynamite
-				if (m_scene.m_heldDynamite != nullptr && Controls::controlReleased(Controls::THROW))
+				if (m_scene.m_heldDynamite != nullptr && (Controls::controlReleased(Controls::THROW) || Client::getInstance()->m_playerHealth <= 0.0f))
 				{
 					m_bombTimer = m_bombCoolDown;
 					float3 dynamitePos = calcDynamitePos();
@@ -580,6 +588,29 @@ void SceneManager::updatePowerups()
 	}
 }
 
+void SceneManager::updateDecorDestruction()
+{
+	std::shared_ptr<std::deque<NetworkDecor>> netIds = Client::getInstance()->m_decorDestructionEvents;
+	while (netIds->size() > 0)
+	{
+		NetworkDecor pack = netIds->front();
+
+		const std::vector<std::shared_ptr<DecorationObject>>* vec = m_scene.getGameObjects<DecorationObject>();
+		for (int i = 0; i < vec->size(); i++)
+		{
+			if (vec->at(i)->getNetworkId() == pack.networkId)
+			{
+				vec->at(i)->takeDamage(pack.byBomb, true);
+				break;
+			}
+		}
+
+		Client::getInstance()->m_decorDestructionMutex->lock();
+		netIds->pop_front();
+		Client::getInstance()->m_decorDestructionMutex->unlock();
+	}
+}
+
 void SceneManager::updateNetworkTerrainDamage()
 {
 	std::vector<NetShared::Explosion>* explosion = &Client::getInstance()->m_explosions;
@@ -663,9 +694,14 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 	if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
 		Graphics::getInstance()->getCamera(0).setPosition(float3(Client::getInstance()->m_lobbySettings.mapsize * 0.5f, Client::getInstance()->m_lobbySettings.mapsize * 0.5f, -5));
 
+	// mineral generation and placement
 	const std::vector<std::shared_ptr<Mineral>>* mineral = m_scene.getGameObjects<Mineral>();
 	for (size_t i = 0; i < mineral->size(); i++)
 		mineral->at(i)->markForDeletion();
+
+	const std::vector<std::shared_ptr<MineralShard>>* mineralShards = m_scene.getGameObjects<MineralShard>();
+	for (size_t i = 0; i < mineralShards->size(); i++)
+		mineralShards->at(i)->markForDeletion();
 
 	int nrOfMinerals = nrOfPlayers * NR_OF_MINERALS_PER_PLAYER;
 	if (Client::getInstance()->m_networkActive && Client::getInstance()->m_gameState != ClientGameState::offline)
@@ -680,6 +716,28 @@ void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
 		tempMinerals[i]->setNetworkId(m_mineralNetIDCount++);
 	}
 	MineralPlacer::placeMinerals(*m_scene.m_mc.get(), nrOfMinerals, tempMinerals);
+
+	// decorative objects generation and placement
+	const std::vector<std::shared_ptr<DecorationObject>>* decor = m_scene.getGameObjects<DecorationObject>();
+	for (size_t i = 0; i < decor->size(); i++)
+		decor->at(i)->markForDeletion();
+
+	float decorMul = 3.f;
+	int nrOfDecors = (int)(NR_OF_MINERALS_PER_PLAYER * decorMul);
+	if (Client::getInstance()->m_networkActive && Client::getInstance()->m_gameState != ClientGameState::offline)
+	{
+		float sizeFactor = pow(Client::getInstance()->m_lobbySettings.mapsize / 20.f, 1.5f);
+		nrOfDecors = (int)(NR_OF_MINERALS_PER_PLAYER * decorMul * sizeFactor);
+	}
+
+	std::vector<std::shared_ptr<DecorationObject>> tempDecors(nrOfDecors);
+	for (int i = 0; i < nrOfDecors; i++)
+	{
+		tempDecors[i] = m_scene.createGameObject<DecorationObject>();
+		tempDecors[i]->setNetworkId(i);
+	}
+	DecorationPlacer::placeDecorObjects(m_scene.m_mc.get(), nrOfDecors, tempDecors);
+
 
 	/* borders */
 	float3 boxPositions[6] = {
@@ -789,6 +847,31 @@ void SceneManager::callSrand()
 	srand(seed);
 }
 
+void SceneManager::createWorms(size_t wormCount)
+{
+	while (wormCount > 0)
+	{
+		float3 rPos = RandomFloat3() * m_scene.m_mc->getScale();
+		float3 rDir = RandomFloat3(-1, 1);
+		rDir.Normalize();
+		float distance = 100;
+		float3 intersectionPosition, intersectionNormal;
+		if (m_scene.m_mc->raycast(rPos, rDir, distance, intersectionPosition, intersectionNormal))
+		{
+			float3 forward = intersectionNormal.Cross(float3::Up);
+			forward.Normalize();
+			float3 left = intersectionNormal.Cross(forward);
+			left.Normalize();
+			float4x4 rotMat = float4x4(left, intersectionNormal, forward);
+			DirectX::SimpleMath::Quaternion rotation = DirectX::SimpleMath::Quaternion::CreateFromRotationMatrix(rotMat);
+			rotation = rotation * DirectX::SimpleMath::Quaternion::CreateFromAxisAngle(intersectionNormal, RandomFloat(0, DirectX::XM_2PI));
+
+			m_scene.createNetworkGameObject(NetworkObjectIdentifier::NetworkClass::NOT_Worm, intersectionPosition, rotation);
+			wormCount--;
+		}
+	}
+}
+
 float3 SceneManager::calcDynamitePos()
 {
 	Camera& camera = Graphics::getInstance()->getCamera(0);
@@ -885,6 +968,7 @@ void SceneManager::update(double dt)
 	updatePowerups();
 	updateNetworkTerrainDamage();
 	updateNetworkMinerals();
+	updateDecorDestruction();
 	Profiler::stop();
 
 	Profiler::start("Update physics");
@@ -913,9 +997,7 @@ void SceneManager::update(double dt)
 
 	// Update all gameobjects in scene
 	Profiler::start("GameObjects");
-	for (size_t i = 0; i < m_scene.m_gameObjects->size(); i++)
-		m_scene.m_gameObjects->at(i)->update(dt);
-	m_scene.cleanGameObjectList(); // remove all gameobject marked for deletion
+	m_scene.update(dt);
 
 	m_stationLocaliser.update(dt);
 	m_bombWarnings.update(dt);
@@ -924,6 +1006,7 @@ void SceneManager::update(double dt)
 #if DEV_MODE
 	static bool showSceneProperties = false;
 	static bool showReverbSettings = false;
+	static bool showTerrainFlow = false;
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{
 		if (ImGui::BeginMainMenuBar())
@@ -932,6 +1015,7 @@ void SceneManager::update(double dt)
 			{
 				ImGui::Checkbox("Show Scene Properties", &showSceneProperties);
 				ImGui::Checkbox("Show Reverb Settings", &showReverbSettings);
+				ImGui::Checkbox("Show Terrain flow settings", &showTerrainFlow);
 				ImGui::EndMenu();
 			}
 			ImGui::EndMainMenuBar();
@@ -949,6 +1033,8 @@ void SceneManager::update(double dt)
 			m_scene.m_eam->imgui_properties();
 		ImGui::End();
 	}
+	if (showTerrainFlow)
+		m_scene.m_mc->visualizeDataField();
 #endif
 
 	float gameTimeLeft = Client::getInstance()->m_gameTimeLimit;
@@ -1034,6 +1120,11 @@ void SceneManager::createCave()
 	if (networkClient->m_networkActive && !m_syncedCaveCreated && networkClient->m_lobbySettings.seed != NULL)
 	{
 		generateCave(networkClient->m_lobbySettings.nrOfPlayers, networkClient->m_lobbySettings.seed, networkClient->m_placeInVector);
+
+		// Create worms if host
+		if (Client::getInstance()->m_clientId == Client::getInstance()->getPlayerStats(0).id)
+			createWorms(Client::getInstance()->m_lobbySettings.wormCount);
+
 		m_syncedCaveCreated = true;
 		m_caveCreated = false;
 	}
@@ -1048,6 +1139,9 @@ void SceneManager::createCave()
 		generateCave(8, rand(), 0);
 		m_caveCreated = true;
 		m_syncedCaveCreated = false;
+
+		// Create Worms
+		createWorms(10);
 	}
 }
 
@@ -1060,6 +1154,8 @@ SceneManager::SceneManager()
 	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	m_UI_hoveringPlayerName = std::make_shared<Text>(GridPosition(0, 400.0f, 0.f, 50.f), titleTextFormat, L"TEMP");
 	attach<SpawnPowerUp>();
+
+	MeshRepository::getInstance()->waitForPreload();
 }
 
 void SceneManager::onEvent(const Event* e)
@@ -1078,4 +1174,85 @@ void SceneManager::orbitPlayer(int id)
 	m_orbit = true;
 	m_orbitTarget = id;
 	m_scrollStep = IO::get()->scrollWheel();
+}
+
+void SceneManager::startBenchmark()
+{
+	generateCave(8, 26500, 0);
+	m_godMode = true;
+	m_benchmark = true;
+	m_benchmarkIndex = 0;
+
+	m_scene.m_player.hideTools(true);
+	Graphics::getInstance()->getCamera(0).setPosition(float3(16.0f, 9.0f, 8.6f));
+
+	float3 rotation = VectorToEulerAngles(float3(0.2f, 0.2f, 1.0f));
+	Graphics::getInstance()->getCamera(0).setYawPitchRoll(rotation.y, rotation.x, rotation.z);
+
+	if (m_benchmarkCameraSteps.size() == 0)
+	{
+		m_benchmarkCameraSteps.push_back(float3(16.9f, 9.7f, 10.8f));
+		m_benchmarkCameraSteps.push_back(float3(15.6f, 10.0f, 11.8f));
+		m_benchmarkCameraSteps.push_back(float3(13.2f, 10.0f, 11.8f));
+		m_benchmarkCameraSteps.push_back(float3(12.2f, 7.4f, 10.5f));
+		m_benchmarkCameraSteps.push_back(float3(13.9f, 5.6f, 7.1f));
+		m_benchmarkCameraSteps.push_back(float3(15.9f, 4.2f, 5.5f));
+		m_benchmarkCameraSteps.push_back(float3(17.3f, 2.8f, 4.2f));
+		m_benchmarkCameraSteps.push_back(float3(16.8f, 1.9f, 2.4f));
+	}
+}
+
+void SceneManager::updateBenchmark(float dt)
+{
+	Camera& camera = Graphics::getInstance()->getCamera(0);
+
+	if (m_benchmarkTimer < 3.0f)
+	{
+		m_benchmarkTimer += dt;
+
+		if (m_benchmarkTimer >= 3.0f)
+			Profiler::getInstance()->startBenchmark();
+	}
+	else
+	{
+		float3 currentDir = camera.getForward();
+		float3 targetDir = m_benchmarkCameraSteps.at(m_benchmarkIndex) - camera.getPosition();
+
+		float3 newDir = currentDir + (targetDir / targetDir.Length()) * 0.8f * (float)dt;
+		newDir.Normalize();
+
+		float3 rotation = VectorToEulerAngles(newDir);
+		rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
+		camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
+
+		camera.setPosition(camera.getPosition() + newDir * dt * 0.7f);
+
+		if (targetDir.Length() < 0.4f)
+		{
+			m_benchmarkIndex++;
+			if (m_benchmarkIndex >= m_benchmarkCameraSteps.size())
+			{
+				Profiler::getInstance()->stopBenchmark();
+
+				m_benchmarkIndex = 0;
+				m_benchmarkTimer = 0.0f;
+
+				m_benchmark = false;
+			}
+
+			//Toss a bomb
+			float3 dynamitePos = calcDynamitePos();
+			float3 throwVec = camera.getForward() + float3(0.0f, 0.4f, 0.0f);
+			throwVec.Normalize();
+			m_scene.m_heldDynamite = m_scene.createGameObject<Dynamite>();
+			m_scene.m_heldDynamite->InitPhysics();
+			m_scene.m_heldDynamite->physicsActive(true);
+			m_scene.m_heldDynamite->igniteFuse(m_bombFuseTime);
+			m_scene.m_heldDynamite->setHeld(false);
+			m_scene.m_heldDynamite->setRotation(camera.getRotation());
+			m_scene.m_heldDynamite->setPosition(dynamitePos);
+			m_scene.m_heldDynamite->addForce(throwVec * 500.0f);
+			m_scene.m_heldDynamite = nullptr;
+		}
+	}
 }

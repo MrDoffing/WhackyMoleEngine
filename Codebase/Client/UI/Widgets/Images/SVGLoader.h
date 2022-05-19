@@ -14,6 +14,7 @@ private:
 	Microsoft::WRL::ComPtr<IWICImagingFactory> m_bitMapFactory;
 	Microsoft::WRL::ComPtr<IWICStream> m_stream;
 	std::wstring m_file;
+	float m_opacity = 1.f;
 
 	Microsoft::WRL::ComPtr<ID2D1SvgElement> m_SvgRoot;
 	Microsoft::WRL::ComPtr<ID2D1SvgDocument> m_svgDocument;

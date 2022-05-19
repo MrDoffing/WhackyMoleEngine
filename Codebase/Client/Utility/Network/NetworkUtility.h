@@ -122,6 +122,12 @@ struct NetworkPowerupBox
 	int type = 0;
 };
 
+struct NetworkDecor
+{
+	int networkId = -1;
+	bool byBomb = true; // what was it destroyed by? bomb or pick
+};
+
 enum PowerupType
 {
 	Cluster,
@@ -172,6 +178,7 @@ struct NetShared
 	{
 		int gameTime = -1;
 		int pointsGoal = 100;	//Default value only used for sandbox, gets overwritten everywhere else.
+		int wormCount = 10;
 		int mineralDensity = -1;
 		float mapsize = -1.f;
 		int hotSpotFrequency = -1;
@@ -185,6 +192,7 @@ struct NetShared
 	{
 		Pickaxe,
 		Dynamite,
+		Bug,
 		Max
 	};
 
@@ -245,6 +253,7 @@ struct ClientToServer
 		Loaded,			//Sent when the player is done loading the map.
 		SetGameTime,
 		SetPointsToWin,
+		SetWormCount,
 		SetMineralDensity,
 		SetMapSize,
 		SetSeed,
@@ -267,10 +276,13 @@ struct ClientToServer
 		Dig,
 		Respawn,
 		DamagePowerupBox,
+		DamageDecor,		
 		ClaimPowerUp,
 		Animation,
 		LostUDP,
-		RegainUDP
+		RegainUDP,
+
+		GeneralBroadcast
 	};
 
 	struct Header
@@ -348,8 +360,11 @@ struct ServerToClient
 		KillfeedData,
 		PowerupBoxEvent,
 		PowerupEvent,
+		DamageDecorEvent,
 		Animation,
-		ShardClaimed
+		ShardClaimed,
+
+		GeneralBroadcast
 	};
 
 	struct Header
@@ -491,30 +506,25 @@ inline sf::Packet& operator >>(sf::Packet& packet, DirectX::SimpleMath::Quaterni
 
 //Operator for packing vector in packets
 template<class T>
-inline sf::Packet& operator <<(sf::Packet& Packet, const std::vector<T>& vector)
+inline sf::Packet& operator <<(sf::Packet& packet, const std::vector<T>& vector)
 {
-	Packet << vector.size();
-	for (int i = 0; i < vector.size(); i++)
-	{
-		Packet << vector[i];
-	}
-	return Packet;
+	size_t size = vector.size();
+	packet << size;
+	for (size_t i = 0; i < vector.size(); i++)
+		packet << vector[i];
+	return packet;
 }
 
 //Operator for unpacking vector from packets
 template<class T>
-inline sf::Packet& operator >>(sf::Packet& Packet, std::vector<T>& vector)
+inline sf::Packet& operator >>(sf::Packet& packet, std::vector<T>& vector)
 {
-	unsigned int size;
-	Packet >> size;
-	vector.reserve(size);
-	for (unsigned int i = 0; i < size; i++)
-	{
-		T temp;
-		Packet >> temp;
-		vector.push_back(temp);
-	}
-	return Packet;
+	size_t size;
+	packet >> size;
+	vector.resize(size);
+	for (size_t i = 0; i < size; i++)
+		packet >> vector[i];
+	return packet;
 }
 
 //--Header
@@ -669,6 +679,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetShared::LobbySettin
 {
 	packet << data.gameTime;
 	packet << data.pointsGoal;
+	packet << data.wormCount;
 	packet << data.mineralDensity;
 	packet << data.mapsize;
 	packet << data.hotSpotFrequency;
@@ -682,6 +693,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbySettings& dat
 {
 	packet >> data.gameTime;
 	packet >> data.pointsGoal;
+	packet >> data.wormCount;
 	packet >> data.mineralDensity;
 	packet >> data.mapsize;
 	packet >> data.hotSpotFrequency;
@@ -701,6 +713,7 @@ inline bool operator!=(NetShared::LobbySettings& left, NetShared::LobbySettings&
 		left.mineralDensity != right.mineralDensity ||
 		left.nrOfPlayers != right.nrOfPlayers ||
 		left.pointsGoal != right.pointsGoal ||
+		left.wormCount != right.wormCount ||
 		left.seed != right.seed ||
 		left.teams != right.teams)
 	{
@@ -798,6 +811,20 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetworkPowerupBox& data)
 	packet >> data.health;
 	packet >> data.position;
 	packet >> data.type;
+	return packet;
+}
+
+//DecorEvent
+inline sf::Packet& operator << (sf::Packet& packet, const NetworkDecor& data)
+{
+	packet << data.networkId;
+	packet << data.byBomb;
+	return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, NetworkDecor& data)
+{
+	packet >> data.networkId;
+	packet >> data.byBomb;
 	return packet;
 }
 
@@ -940,10 +967,11 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientInformation& ci)
 //Operator for PlayerData
 inline sf::Packet& operator <<(sf::Packet& packet, const PlayerData& pd)
 {
-	packet << pd.playerId << pd.playerName << pd.positions << pd.directions << pd.rotation << pd.health << pd.dead << pd.scoreInventory << pd.scoreBank << pd.pingTime << pd.color << pd.gd << pd.bd << pd.shards << pd.anim; return packet;
+	packet << pd.playerId << pd.playerName << pd.positions << pd.directions << pd.rotation << pd.health << pd.dead << pd.scoreInventory << pd.scoreBank << pd.pingTime << pd.color << pd.gd << pd.bd << pd.shards << pd.anim; 
+	return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, PlayerData& pd)
 {
-	int temp;
-	packet >> pd.playerId >> pd.playerName >> pd.positions >> pd.directions >> pd.rotation >> pd.health >> pd.dead >> pd.scoreInventory >> pd.scoreBank >> pd.pingTime >> pd.color >> pd.gd >> temp >> pd.bd >> temp >> pd.shards >> pd.anim; return packet;
+	packet >> pd.playerId >> pd.playerName >> pd.positions >> pd.directions >> pd.rotation >> pd.health >> pd.dead >> pd.scoreInventory >> pd.scoreBank >> pd.pingTime >> pd.color >> pd.gd >> pd.bd >> pd.shards >> pd.anim; 
+	return packet;
 }

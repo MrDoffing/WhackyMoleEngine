@@ -7,6 +7,7 @@
 
 // forward decarations
 class Physics;
+class PathfindingManager;
 
 struct ScanningProperties {
 	float3 origin;
@@ -22,6 +23,8 @@ struct ScanningProperties {
 // Creates and handles the marching cubes and the terrain data
 class MarchingCubeHandler : public GameObject
 {
+private:
+	friend PathfindingManager;
 public:
 	struct CubeRayCastInfo {
 		size_t totalCubes;
@@ -77,13 +80,16 @@ private:
 
 	std::vector<CaveCarver::StructurePoint> m_structurePoints;		// Structure points used in carving algorithm
 	std::vector<float3> m_playerSpawnPositions;						// The generated player spawn positions
+
 private:
+
 	void initDataTexture(int sizeX, int sizeY, int sizeZ);
 	void setTerrainPixel(int x, int y, int z, TERRAINDATATYPE value);
 	TERRAINDATATYPE getTerrainPixel(int x, int y, int z) const;
+	TERRAINDATATYPE getTerrainPixel(float3 pos) const;
 
-	float3 translateWorldToDataSpace(float3 worldPos);
-	float3 translateWorldToLocalSpace(float3 worldPos);
+	float3 translateWorldToDataSpace(float3 worldPos) const;
+	float3 translateWorldToLocalSpace(float3 worldPos) const;
 
 	// override Drawable
 	void _draw(const float4x4& matrix) override;
@@ -96,6 +102,9 @@ public:
 	void initTerrainColorData();
 
 	void update(double dt) override;
+
+	float3 getDataFieldFlow(float3 worldPos, float localGridStepSize = 1.f); // gets normal based on neighboring data cells, based on central difference
+	void visualizeDataField();
 
 	// Octree
 	void initOctree();
@@ -150,8 +159,10 @@ public:
 	void damageCylinder(float3 worldPos, float radius = 0.5f, float height = 0.5f, TERRAINDATATYPE strength = 180);
 
 	// check terrain (maybe used for terrain interactions)
-	float getTerrainValue(float3 worldPos);
+	float getTerrainValue(float3 worldPos) const;
 	bool isInGround(float3 worldPos);
+	bool isOnEdge(int3 nodeIndex) const;
+	bool isOnEdge(float3 worldPos) const;
 
 	float getTriangleMeshSize();
 	float getTerrainDataSize();

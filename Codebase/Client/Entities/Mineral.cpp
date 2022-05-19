@@ -5,7 +5,7 @@
 #include "MineralShard.h"
 #include "Scene.h"
 
-const std::vector<float3> Mineral::s_colors = {
+const std::vector<float3> Mineral::s_mineralColors = {
 	// Pink
 	float3(0.76f, 0.14f, 0.33f),
 	float3(0.94f, 0.31f, 0.47f),
@@ -36,6 +36,19 @@ const std::vector<float3> Mineral::s_colors = {
 
 	//White
 	float3(1.00f, 1.00f, 1.00f),
+};
+
+const std::vector<std::vector<std::string>> Mineral::s_mineralSets = {
+		   {"Mineral_type0_0.fbx","Mineral_type0_1.fbx", "Mineral_type0_2.fbx"},
+		   {"Mineral_type1_0.fbx","Mineral_type1_1.fbx", "Mineral_type1_2.fbx"},
+		   {"Mineral_type2_0.fbx","Mineral_type2_1.fbx", "Mineral_type2_2.fbx"},
+		   {"Mineral_type3_0.fbx","Mineral_type3_1.fbx", "Mineral_type3_2.fbx"}
+};
+const std::vector<std::string> Mineral::s_mineralParticles = {
+	   "Mineral_type0_particle.fbx",
+	   "Mineral_type1_particle.fbx",
+	   "Mineral_type2_particle.fbx",
+	   "Mineral_type3_particle.fbx"
 };
 
 Mineral::Mineral() : GameObject(Identifier::GetClassID<Mineral>(), PhysicsType::Static)
@@ -129,8 +142,8 @@ void Mineral::update(double dt)
 {
 	if (m_shakeDuration > 0)
 	{
-		m_shake.x = cos(m_shakeDuration * 100) * m_shakeFade * m_shakeIntensity;
-		m_shake.y = sin(m_shakeDuration * 100) * m_shakeFade * m_shakeIntensity;
+		m_shake.x = cos((0.2f - m_shakeDuration) * 100) * m_shakeFade * m_shakeIntensity;
+		m_shake.y = sin((0.2f - m_shakeDuration) * 100) * m_shakeFade * m_shakeIntensity;
 
 		m_shakeDuration -= (float)dt;
 		m_shakeFade = m_shakeDuration * 0.9f;
@@ -321,6 +334,6 @@ void Mineral::shake()
 {
 	m_shakeIntensity = 0.15f;
 	m_shakeDuration = 0.2f;
-	m_shakeFade = 1;
+	m_shakeFade = m_shakeDuration * 0.9f;
 }
 

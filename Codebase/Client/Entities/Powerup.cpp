@@ -29,8 +29,8 @@ void Powerup::update(double dt)
 		float distanceToPlayer = (scene->m_player.getPosition() - getPosition()).Length();
 		if (distanceToPlayer < m_grabDistance)
 		{
-            // player
-		    AudioController::getInstance()->quickPlay("mineral_pickup", 1.0f, 0.7f); // todo: unikt ljud
+			// player
+			AudioController::getInstance()->quickPlay("mineral_pickup", 1.0f, 0.7f); // todo: unikt ljud
 
 			NetworkPowerup p;
 			p.claimId = Client::getInstance()->m_clientId;
@@ -140,7 +140,7 @@ void PowerupBox::initConstantBuffer()
 {
 	m_objectBuffer.init();
 	//float3 color = float3(0.24f, 0.02f, 0.47f);
-	float3 color = Mineral::s_colors[0];
+	float3 color = Mineral::s_mineralColors[0];
 	m_objectBuffer.cb_color = float4(color.x, color.y, color.z, 1);
 	m_objectBuffer.cb_refractionSettings = float4(0.1f, 0.f, 0.f, 0.f);
 	m_objectBuffer.updateBuffer();
@@ -150,7 +150,7 @@ void PowerupBox::initLight()
 {
 	m_light.setPosition(getCenterPosition());
 	m_light.setRadius(c_lightRadiusOrigin);
-	float3 color = Mineral::s_colors[0];
+	float3 color = Mineral::s_mineralColors[0];
 	m_light.setDiffuseColor(color);
 	m_light.setSpecularColor(color * 0.5f);
 }
@@ -173,7 +173,7 @@ void PowerupBox::shake()
 {
 	m_shakeIntensity = 0.10f;
 	m_shakeDuration = 0.3f;
-	m_shakeFade = 1;
+	m_shakeFade = m_shakeDuration * 0.9f;
 }
 
 PowerupBox::PowerupBox() : GameObject(Identifier::GetClassID<PowerupBox>(), PhysicsType::Static)
@@ -205,10 +205,10 @@ void PowerupBox::update(double dt)
 	if (m_rainbowInterpValue > 1.f)
 	{
 		m_rainbowInterpValue -= 1.f;
-		m_rainbowInterpSource = (m_rainbowInterpSource + 1) % Mineral::s_colors.size();
+		m_rainbowInterpSource = (m_rainbowInterpSource + 1) % Mineral::s_mineralColors.size();
 	}
-	float3 colorSource = Mineral::s_colors[m_rainbowInterpSource];
-	float3 colorDest = Mineral::s_colors[(m_rainbowInterpSource + 1) % Mineral::s_colors.size()];
+	float3 colorSource = Mineral::s_mineralColors[m_rainbowInterpSource];
+	float3 colorDest = Mineral::s_mineralColors[(m_rainbowInterpSource + 1) % Mineral::s_mineralColors.size()];
 
 	float3 color = Lerp(colorSource, colorDest, m_rainbowInterpValue);
 	updateColor(color);
@@ -216,8 +216,8 @@ void PowerupBox::update(double dt)
 	// update shake
 	if (m_shakeDuration > 0)
 	{
-		m_shake.x = cos(m_shakeDuration * 100) * m_shakeFade * m_shakeIntensity;
-		m_shake.y = sin(m_shakeDuration * 100) * m_shakeFade * m_shakeIntensity;
+		m_shake.x = cos((0.3f - m_shakeDuration) * 100) * m_shakeFade * m_shakeIntensity;
+		m_shake.y = sin((0.3f - m_shakeDuration) * 100) * m_shakeFade * m_shakeIntensity;
 
 		m_shakeDuration -= (float)dt;
 		m_shakeFade = m_shakeDuration * 0.9f;

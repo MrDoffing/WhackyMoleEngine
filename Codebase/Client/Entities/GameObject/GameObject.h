@@ -6,6 +6,7 @@
 #include "SceneItem.h"
 #include "Taggable.h"
 #include "PhysicsObject.h"
+#include "NetworkObjectIdentifier.h"
 
 /* 
 Base class for common features. 
@@ -14,13 +15,16 @@ Base class for common features.
  - Unique Identifier
  - Physics
  - Collisions Mesh
+ - Network Syncing
 Inherit this class for game entities.
 */
-class GameObject : public Identifier, public DrawableObject, public Updatable, public SceneItem, public Taggable, public PhysicsObject
+class GameObject : public Identifier, public DrawableObject, public Updatable, public SceneItem, public Taggable, public PhysicsObject, public NetworkObjectIdentifier
 {
 private:
 	bool m_markedForDeletion = false;
 	virtual void _draw(const float4x4& matrix) override = 0;
+
+	virtual void onMessage(int type, sf::Packet& message) override;
 
 protected:
 
@@ -28,7 +32,7 @@ public:
 	virtual ~GameObject() {};
 	virtual DirectX::BoundingBox getLocalBoundingBox() const override = 0;
 
-	void update(double dt) override;
+	virtual void update(double dt) override;
 
 	void draw() override;
 	void draw(const float4x4& matrix) override;
@@ -42,6 +46,7 @@ public:
 
 	// Object Event Functions
 	virtual void onDestruction(); // If manually deconstructed by another system
+	virtual void onInitilization(); // called after linked to scene
 		
 	GameObject(ClassID classID, PhysicsType type);
 };

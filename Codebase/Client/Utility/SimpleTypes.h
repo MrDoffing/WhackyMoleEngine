@@ -36,6 +36,8 @@ struct int3
 	int3& operator=(int3&&) = default;
 
 	XM_CONSTEXPR int3(int32_t _x, int32_t _y, int32_t _z) : x(_x), y(_y), z(_z) {}
+	XM_CONSTEXPR int3(float _x, float _y, float _z) : x((int32_t)_x), y((int32_t)_y), z((int32_t)_z) {}
+	XM_CONSTEXPR int3(float3 pos) : x((int32_t)pos.x), y((int32_t)pos.y), z((int32_t)pos.z) {}
 	explicit int3(_In_reads_(3) const int32_t* pArray) : x(pArray[0]), y(pArray[1]), z(pArray[2]) {}
 
 	int maximum() const { return max(max(x, y), z); };

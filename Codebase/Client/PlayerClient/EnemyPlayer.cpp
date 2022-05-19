@@ -26,10 +26,10 @@ void EnemyPlayer::setUpAnimationIds()
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::TakeDamage] = 14;
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Wave] = 15;
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dance] = 16;
-	
+
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Throw] = -2;
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Deposit] = -1;
-	
+
 
 	//Mole Bone mapping 
 	/*	Root body 0
@@ -65,7 +65,7 @@ void EnemyPlayer::initMineralBagParticleSystem()
 		if (cache.get())
 		{
 			ParticleDescription& desc = cache->getDescription();
-			desc.colors = Mineral::s_colors;
+			desc.colors = Mineral::s_mineralColors;
 		}
 	}
 
@@ -259,14 +259,19 @@ void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
 	int id = -1;
 	id = netAnimEnumToId[animation.type]; //Translate the network enum index to the index in the aniamtions vector in the animated model  
 
-	if ( id == -2)
+	if (id == -2)
 	{
 		m_animated_character.setAnimation(4, animation.animationSpeed);
 		return;
 	}
-	else if (currentId != id && id != -1  && currentId != 14 && currentId != 8 
-		|| (currentId == 14 && id == 14 ) || (id == 9 && mixId != 9)
-		) 
+	else if (currentId != id && id != -1 && currentId != 14 && currentId != 8
+		|| (currentId == 14 && id == 14) || (id == 9 && mixId != 9)
+		)
+	{
+		m_animated_character.setNextAnimation(id, animation.animationSpeed);
+	}
+
+	if (currentId == NetShared::AnimationEvent::AnimationType::Sprint && id == NetShared::AnimationEvent::AnimationType::Sprint)
 	{
 		m_animated_character.setNextAnimation(id, animation.animationSpeed);
 	}
@@ -316,6 +321,43 @@ void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
 	m_health = newHealth;
 }
 
+void EnemyPlayer::takeDamage(float damage)
+{
+	m_health = max(m_health - damage, 0);
+
+	//Damage taken
+	AudioController* ac = AudioController::getInstance();
+	Scene* scene = getScene();
+
+	float3 cameraPos = Graphics::getInstance()->getActiveCamera().getPosition();
+	float obstruction = scene->m_mc->measureWallThickness(getPosition(), cameraPos);
+
+	if (m_health <= 0.f)
+	{
+		m_deathSound.setPosition(getPosition());
+		m_deathSound.play();
+	}
+	else
+	{
+		m_takeDamageSound.setPosition(getPosition());
+		m_takeDamageSound.play();
+
+		//Take damage animation // m_currentAnimation does not get set in playerClient
+		NetShared::AnimationEvent animation;
+		animation.playerId = getServerId();
+		animation.type = NetShared::AnimationEvent::AnimationType::TakeDamage;
+		animation.animationSpeed = 1.0f;
+		setAnimation(animation);
+	}
+
+	//Create damage particles (should work in theory)
+	std::shared_ptr<ParticleSystem> damageParticles = getScene()->createGameObject<ParticleSystem>();
+	damageParticles->setPosition(this->getPosition());
+	damageParticles->loadPreset("playerDamage");
+	damageParticles->burst();
+	damageParticles->markForDeletion();
+}
+
 void EnemyPlayer::_draw(const float4x4& matrix)
 {
 	if (getPosition().z >= 0)
@@ -324,7 +366,7 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 			m_animated_character.getOutline()->setColor(m_color);
 		else
 			m_animated_character.getOutline()->setColor(m_isTeammate ? m_teammateOutlineColor : m_color);
-		
+
 		m_animated_character.getOutline()->setColor(m_color);
 		m_animated_character.draw();
 
@@ -390,12 +432,12 @@ void EnemyPlayer::update(double dt)
 
 	m_animated_character.setPosition(this->getPosition() + float3(0, -0.33f, 0));
 	float3 euler = VectorToEulerAngles(getForward());
-	float limitXRotation = 0.50f;
+	float limitXRotation = 0.30f;
 	euler.x = Clamp(euler.x, limitXRotation * -DirectX::XM_PI / 2, limitXRotation * DirectX::XM_PI / 2);
-	
+
 	if (lastY != euler.x && abs(euler.x) > 0)
 	{
-	
+
 		float4x4 mat = DirectX::SimpleMath::Matrix::CreateFromAxisAngle(float3(1.0f, 0.0f, 0.0f), -euler.x);
 		m_animated_character.moveBone(1, mat);
 	}
@@ -423,7 +465,7 @@ void EnemyPlayer::update(double dt)
 	{
 		m_grapplingHook.activate();
 	}
-	
+
 
 	// Headlamp
 	float4x4 headMatrix = m_animated_character.getBoneMatrix(4);
@@ -436,15 +478,9 @@ void EnemyPlayer::update(double dt)
 	// mineral bag
 	// find this player's data
 	int inventory = -1;
-	std::vector<ServerToClient::ScoreBoardData> playerStats = Client::getInstance()->m_playerStats;
-	for (int i = 0; i < playerStats.size(); ++i)
-	{
-		if (playerStats[i].id == m_serverId)
-		{
-			inventory = playerStats[i].inventory;
-			break;
-		}
-	}
+	ServerToClient::ScoreBoardData playerStats;
+	if (Client::getInstance()->getPlayerStatsFromID(m_serverId, playerStats))
+		inventory = playerStats.inventory;
 
 	int currentIndex;
 	if (inventory > 49)
@@ -551,7 +587,7 @@ void EnemyPlayer::setScoreInv(int score)
 		float3 myPos = getPosition();
 		for (int i = 1; i < stations->size(); i++)
 		{
-			if ((myPos - stations->at(i)->getPosition()).Length() < (myPos - stations->at(closest)->getPosition()).Length() )
+			if ((myPos - stations->at(i)->getPosition()).Length() < (myPos - stations->at(closest)->getPosition()).Length())
 				closest = i;
 		}
 		m_depositEffect.setTarget(stations->at(closest)->getPosition() + float3(0, 0.2f, 0));

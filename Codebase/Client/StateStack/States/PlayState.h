@@ -30,6 +30,7 @@ private:
 
 	PauseMenu m_pauseMenu;
 	bool m_inPauseMenu = false;
+	bool m_renderHud = true;
 
 	//Power-Up timers and text
 	double m_clusterTimer = 0.0;
@@ -57,6 +58,12 @@ private:
 	std::unique_ptr<Image> m_minerals;
 	std::unique_ptr<Text> m_mineralsAmount;
 	std::unique_ptr<Healthbar> m_healthBar;
+
+	//Larry warning
+	std::unique_ptr<SVGLoader> m_larryWarning;
+	bool m_showLarryWarning = false;
+	double m_larryWarningSize = 1.0;
+	double m_larryWarningTimer = 0.0;
 
 	// Time limit
 	float m_timeLimit;
@@ -89,12 +96,6 @@ private:
 	std::unique_ptr<SVGLoader> m_svg_pickaxe;
 	std::unique_ptr<SVGLoader> m_svg_mineral;
 	float m_loadingScreenAnimationTimer = 0;
-
-	// Pop up text if mineral was picked up
-	bool m_wasPickedUp = false;
-	float m_pickUpCooldown;
-	std::unique_ptr<Text> m_dropPickup;
-	std::unique_ptr<Text> m_dropOnDeath;
 
 	// Pop up color when player takes damage
 	bool m_renderDamageFlash = false;

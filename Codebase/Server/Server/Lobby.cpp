@@ -73,8 +73,6 @@ void Lobby::handlePackages()
 			else if (type == ClientToServer::packageType::Bomb)
 			{
 				std::vector<NetShared::PlayerBomb> bombs;
-				int temp;
-				csm.packet >> temp;
 				csm.packet >> bombs;
 
 				player->handleBombs(bombs);
@@ -151,8 +149,6 @@ void Lobby::handlePackages()
 			else if (type == ClientToServer::packageType::MineralDrop)
 			{
 				std::vector<NetShared::MineralDropData> vec;
-				int temp;
-				csm.packet >> temp;
 				csm.packet >> vec;
 
 				getPlayer(csm.header.clientId)->handleMineralShards(vec);
@@ -251,6 +247,13 @@ void Lobby::handlePackages()
 					m_lobbySettings.pointsGoal = newPointsToWin;
 				}
 			}
+			else if (type == ClientToServer::packageType::SetWormCount)
+			{
+				int newWormCount;
+				csm.packet >> newWormCount;
+				if (newWormCount != -1)
+					m_lobbySettings.wormCount = newWormCount;
+			}
 			else if (type == ClientToServer::packageType::SetMineralDensity)
 			{
 				int newMineralDensity;
@@ -341,6 +344,13 @@ void Lobby::handlePackages()
 					m_powerUpEventQueue.push_back(pow);
 				}
 			}
+			else if (type == ClientToServer::packageType::DamageDecor)
+			{
+				NetworkDecor d;
+				
+				csm.packet >> d;
+				m_decorDestructionEventQueue.push_back(d);
+			}
 			else if (type == ClientToServer::packageType::LostUDP)
 			{
 				//UGLY!
@@ -352,6 +362,22 @@ void Lobby::handlePackages()
 				//UGLY!
 				getPlayer(csm.header.clientId)->m_udpActive = true;
 				getSpectator(csm.header.clientId)->m_udpActive = true;
+			}
+			else if (type == ClientToServer::packageType::GeneralBroadcast)
+			{
+				sf::Packet packetToSend;
+				packetToSend << ServerToClient::packageType::GeneralBroadcast;
+				const char* dataPtr = (const char*)csm.packet.getData();
+				int headerByteSize = sizeof(int) + 5; // ClientToServer::Header size is 5 but sizeof() method returns incorrect size
+				dataPtr += headerByteSize; // offset to point at container data
+				packetToSend.append(dataPtr, csm.packet.getDataSize() - headerByteSize);
+				// Broadcast
+				for (int i = 0; i < m_lobbyPlayers->size(); i++)
+				{
+					if (m_lobbyPlayers->at(i)->getId() != csm.header.clientId) // send to everyone except sender
+						m_lobbyPlayers->at(i)->sendPacket(packetToSend);
+				}
+				break; // break out of while loop
 			}
 			else
 			{
@@ -400,6 +426,7 @@ void Lobby::updateGameLogic()
 				std::cout << "Seed " << m_lobbySettings.seed << std::endl;
 				std::cout << "Game time " << m_lobbySettings.gameTime << std::endl;
 				std::cout << "Points goal " << m_lobbySettings.pointsGoal << std::endl;
+				std::cout << "Worm Count " << m_lobbySettings.wormCount << std::endl;
 				std::cout << "Mineral density " << m_lobbySettings.mineralDensity << std::endl;
 				std::cout << "Map size " << m_lobbySettings.mapsize << std::endl;
 				std::cout << "Hot spots " << m_lobbySettings.hotSpotFrequency << std::endl;
@@ -498,6 +525,13 @@ void Lobby::sendTcpPackage()
 			packet << ServerToClient::packageType::PowerupBoxEvent;
 			packet << m_powerUpBoxEventQueue;
 			m_powerUpBoxEventQueue.clear();
+		}
+
+		if (m_decorDestructionEventQueue.size() > 0)
+		{
+			packet << ServerToClient::packageType::DamageDecorEvent;
+			packet << m_decorDestructionEventQueue;
+			m_decorDestructionEventQueue.clear();
 		}
 
 		if (m_playerDigAnimations.size() > 0)

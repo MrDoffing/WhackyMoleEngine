@@ -17,7 +17,7 @@ void UIComponent::setBrush(UINT32 hexColor, float opacity)
 
 void UIComponent::createHitBox()
 {
-	Graphics2DFactory::CreateRectangleGeometry(m_gridPosition.getPosition(), &m_transformedWidget);
+	Graphics2DFactory::CreateRectangleGeometry(m_gridPosition.getPosition(), m_transformedWidget.ReleaseAndGetAddressOf());
 	m_transformedWidget->GetBounds((m_skew * m_translation * m_rotation * m_scale), &m_hitbox);
 }
 
@@ -201,7 +201,7 @@ void UIComponent::setSkew(D2D1::Matrix3x2F matrix)
 
 void UIComponent::render()
 {
-	if(this->m_transform)
+	if (this->m_transform)
 	{
 		// Set transformation for the widget before drawing
 		Graphics2D::SetTransform(this->m_translation * this->m_skew * this->m_rotation * this->m_scale);

@@ -16,15 +16,21 @@
 #include "MineralShard.h"
 #include "MineralDrop.h"
 #include "EnvironmentalAudioManager.h"
+#include "PathfindingManager.h"
 
-class Scene
+class Scene : public NetworkObjectIdentifier
 {
 private:
 	/* Removes gameobject at the specified index. Also removes all references. */
 	void removeGameObject(size_t idx);
 	void resizeClassIDList(size_t size);
 
-	void preloadMeshes();
+	static std::shared_ptr<GameObject> createObjectFromNetworkClass(NetworkObjectIdentifier::NetworkClass networkClass);
+
+	enum SceneMessageType {
+		MT_CreateObject
+	};
+	void onMessage(int type, sf::Packet& message) override;
 
 public:
 	// GameObjects
@@ -42,6 +48,7 @@ public:
 	PlayerClient m_player;
 	std::shared_ptr<SceneID> m_sceneId;
 
+	PathfindingManager m_pathfindingManager;
 
 	bool m_EnableTerrainCollision = true;
 
@@ -62,6 +69,7 @@ public:
 	/* Creates gameobject and adds it to scene list and links object to scene. Returns gameobject reference. */
 	template<typename TYPE>
 	std::shared_ptr<TYPE> createGameObject();
+	std::shared_ptr<GameObject> createNetworkGameObject(NetworkObjectIdentifier::NetworkClass networkClass, float3 position = float3(), DirectX::SimpleMath::Quaternion rotation = DirectX::SimpleMath::Quaternion(), float3 scale = float3(1.f));
 
 	/* Find (linear search) and return gameobject with specified instance id */
 	std::shared_ptr<GameObject> getGameObject(InstanceID id);
@@ -85,6 +93,8 @@ public:
 	void reset();
 
 	void init();
+
+	void update(double dt);
 
 	void imgui_properties();
 

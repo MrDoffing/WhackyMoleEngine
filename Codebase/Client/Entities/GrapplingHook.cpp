@@ -375,7 +375,7 @@ void GrapplingHook::setInfiniteRange(bool active)
 		m_hookThrowSpeed = m_hookBaseThrowSpeed;
 		m_hookRetractSpeed = m_hookBaseRetractSpeed;
 		m_hookMaxVelocity = m_hookBaseMaxVelocity;
-		m_hook.load("grapplinghook.fbx");
+		m_hook.load("grapplingHook.fbx");
 	}
 	m_infinitePowerupActive = active;
 }

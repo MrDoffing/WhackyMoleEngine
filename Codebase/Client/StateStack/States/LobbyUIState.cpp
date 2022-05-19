@@ -81,6 +81,9 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_countDownSound.createSound("countdown");
 	m_countDownSound.setEffects(false);
 
+	m_countDownEndSound.createSound("dogtoy");
+	m_countDownEndSound.setEffects(false);
+
 	// Create button
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonFormat, L"BACK", 10.0f);
 	m_lobbyName = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP), titleTextFormat, L"LOBBY " + std::to_wstring(Client::getInstance()->m_lobbyId));
@@ -167,6 +170,14 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_gameRuleSliders[PointsToWin].ruleExplainerBackground->setOutlineRender(false);
 	m_gameRuleSliders[PointsToWin].ruleExplainerBackground->setRoundness(5.0f);
 	m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(1.0f, 500.f);
+
+	m_gameRuleSliders[WormCount].ruleSlider->setSliderBoundries(0.f, 50.f);
+	m_gameRuleSliders[WormCount].ruleSlider->setCurrentValue((float)m_standardWormCount);
+	m_gameRuleSliders[WormCount].ruleDescriptor->setText(L"Worm Count");
+	m_gameRuleSliders[WormCount].ruleExplainer->setText(L"Number of worms in the game");
+	m_gameRuleSliders[WormCount].ruleExplainerBackground->setGridPosition(GridPosition(GRID_X(settingsAlignmentX + 8), GRID_Y(sliderHeight - (spacing * GameTime) + 1), 185.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
+	m_gameRuleSliders[WormCount].ruleExplainerBackground->setOutlineRender(false);
+	m_gameRuleSliders[WormCount].ruleExplainerBackground->setRoundness(5.0f);
 
 	//Flip through options
 
@@ -288,6 +299,7 @@ void LobbyUIState::update(double dt)
 
 	m_gameRuleSliders[GameTime].ruleSlider->setCurrentValue((float)incomingLobbySettings.gameTime);
 	m_gameRuleSliders[PointsToWin].ruleSlider->setCurrentValue((float)incomingLobbySettings.pointsGoal);
+	m_gameRuleSliders[WormCount].ruleSlider->setCurrentValue((float)incomingLobbySettings.wormCount);
 	m_seedOption->setText(L"Seed: " + std::to_wstring(incomingLobbySettings.seed));
 	m_teamsCheck->setCheckedStatus(incomingLobbySettings.teams);
 	syncFlipThroughSetting(MineralDensity, incomingLobbySettings.mineralDensity);
@@ -362,7 +374,10 @@ void LobbyUIState::update(double dt)
 			Client::getInstance()->setReady(false);
 		}
 	}
-	Client::getInstance()->updateCountDown(dt);
+	if (Client::getInstance()->updateCountDown(dt)) {
+		m_number = int(std::ceil(Client::getInstance()->c_matchStartTimerStartValue + 1));
+	}
+
 	if (Client::getInstance()->m_gameState == ClientGameState::countdown)
 	{
 		float x = (float)Graphics::getInstance()->getClientSize().x;
@@ -374,8 +389,15 @@ void LobbyUIState::update(double dt)
 		if (m_number > int(std::ceil(Client::getInstance()->m_matchStartTimer)))
 		{
 			m_number = int(std::ceil(Client::getInstance()->m_matchStartTimer));
-			m_countDownSound.play();
-			m_countDown->setText((std::to_wstring(m_number)));
+			if (m_number > 1)
+			{
+				m_countDownSound.play();
+			}
+			else
+			{
+				m_countDownEndSound.play();
+			}
+			m_countDown->setText((std::to_wstring(m_number - 1)));
 		}
 	}
 
@@ -397,11 +419,13 @@ void LobbyUIState::update(double dt)
 
 			m_gameRuleSliders[GameTime].ruleSlider->setCurrentValue(m_standardGameTime);
 			m_gameRuleSliders[PointsToWin].ruleSlider->setCurrentValue(m_standardPointsToWin);
+			m_gameRuleSliders[WormCount].ruleSlider->setCurrentValue((float)m_standardWormCount);
 			m_teamsCheck->setCheckedStatus(false);
 
 			//Stream settings TODO:: ADD POWER UPS AND HOTSPOTS
 			Client::getInstance()->sendTCPData(ClientToServer::SetGameTime, int(m_gameRuleSliders[GameTime].ruleSlider->getSliderValue()));
 			Client::getInstance()->sendTCPData(ClientToServer::SetPointsToWin, int(m_gameRuleSliders[PointsToWin].ruleSlider->getSliderValue()));
+			Client::getInstance()->sendTCPData(ClientToServer::SetWormCount, int(m_gameRuleSliders[WormCount].ruleSlider->getSliderValue()));
 			Client::getInstance()->sendTCPData(ClientToServer::SetMineralDensity, m_currentFlipThroughSetOption[MineralDensity]);
 			Client::getInstance()->sendTCPData(ClientToServer::SetMapSize, float(m_currentFlipThroughSetOption[MapSize]));
 			Client::getInstance()->sendTCPData(ClientToServer::SetHotSpotFrequency, m_currentFlipThroughSetOption[HotSpotFreq]);
@@ -426,7 +450,7 @@ void LobbyUIState::update(double dt)
 				{
 					m_seedInput->setError(L"Invalid number");
 				}
-				catch(int i)
+				catch (int i)
 				{
 					input = i;
 				}
@@ -458,6 +482,13 @@ void LobbyUIState::update(double dt)
 		if (m_gameRuleSliders[PointsToWin].ruleSlider->checkMouseHold())
 		{
 			Client::getInstance()->sendTCPData(ClientToServer::SetPointsToWin, int(m_gameRuleSliders[PointsToWin].ruleSlider->getSliderValue()));
+			optionsChanged = true;
+		}
+
+		//Worm Count
+		if (m_gameRuleSliders[WormCount].ruleSlider->checkMouseHold())
+		{
+			Client::getInstance()->sendTCPData(ClientToServer::SetWormCount, int(m_gameRuleSliders[WormCount].ruleSlider->getSliderValue()));
 			optionsChanged = true;
 		}
 
@@ -533,6 +564,7 @@ void LobbyUIState::update(double dt)
 		Client::getInstance()->setLobbySettings(
 			(int)m_gameRuleSliders[GameTime].ruleSlider->getSliderValue(),
 			(int)m_gameRuleSliders[PointsToWin].ruleSlider->getSliderValue(),
+			(int)m_gameRuleSliders[WormCount].ruleSlider->getSliderValue(),
 			m_currentFlipThroughSetOption[MineralDensity],
 			(float)m_currentFlipThroughSetOption[MapSize],
 			Client::getInstance()->m_lobbySettings.seed,
@@ -542,6 +574,7 @@ void LobbyUIState::update(double dt)
 
 	m_gameRuleSliders[GameTime].ruleDescriptor->setText(L"Game time: " + std::to_wstring((UINT)m_gameRuleSliders[GameTime].ruleSlider->getSliderValue()) + L" min");
 	m_gameRuleSliders[PointsToWin].ruleDescriptor->setText(L"Points to win: " + std::to_wstring((UINT)m_gameRuleSliders[PointsToWin].ruleSlider->getSliderValue()));
+	m_gameRuleSliders[WormCount].ruleDescriptor->setText(L"Worm Count: " + std::to_wstring((UINT)m_gameRuleSliders[WormCount].ruleSlider->getSliderValue()));
 
 }
 

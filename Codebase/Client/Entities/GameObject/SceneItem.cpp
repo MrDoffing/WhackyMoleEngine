@@ -7,6 +7,11 @@ void SceneItem::link(Scene* scene)
 	m_linkedScene = scene;
 }
 
+void SceneItem::unlink()
+{
+	m_linkedScene = nullptr;
+}
+
 Scene* SceneItem::getScene() const
 {
 	if (m_linkedScene == nullptr)

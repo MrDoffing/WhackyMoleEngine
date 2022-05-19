@@ -16,7 +16,7 @@ MineralShard::MineralShard(float3 pos) : GameObject(Identifier::GetClassID<Miner
 	Taggable::attachTag(Tag::Tag_Pushable);
 }
 
-MineralShard::~MineralShard()
+void MineralShard::onDestruction()
 {
 	if (m_sparkle.get()) {
 		m_sparkle->setEmitingState(false);
@@ -295,6 +295,21 @@ void MineralShard::init(std::string modelName, float3 color)
 void MineralShard::wakeUp()
 {
 	m_sleeping = false;
+}
+
+bool MineralShard::isSleeping()
+{
+	return m_sleeping;
+}
+
+bool MineralShard::isTargetForBug() const
+{
+	return m_bugTarget;
+}
+
+void MineralShard::markAsBugTarget(bool state)
+{
+	m_bugTarget = state;
 }
 
 

@@ -1,0 +1,1318 @@
+#include "pch.h"
+#include "Worm.h"
+#include "Graphics.h"
+#include "IOHandler.h"
+#include "Profiler.h"
+#include "ParticleSystem.h"
+
+void Worm::_draw(const float4x4& matrix)
+{
+	for (size_t i = 0; i < m_wormPieceCount; i++)
+		m_wormPieces[i]->draw();
+
+	// show pathfinding (DEBUGGING)
+	//for (size_t i = 0; i < m_pathfinding_active.size(); i++)
+	//	Graphics::getInstance()->debugDraw_model("cube.fbx", m_pathfinding_active[i], DirectX::SimpleMath::Quaternion(), float3(0.07f), float3(1, 1, 0));
+
+	// show head trail (DEBUGGING)
+	//for (size_t i = 0; i < m_transformHistory.size(); i++)
+	//{
+	//	Graphics::getInstance()->debugDraw_model("cube.fbx", m_transformHistory[i].getPosition(), m_transformHistory[i].getRotation(), float3(0.15f), float3(1, 1, 0));
+	//}
+}
+
+void Worm::onInitilization()
+{
+	setupWormParts(m_wormPieceStartCount);
+	setSpeed(WormState::Idle);
+}
+
+void Worm::onDeath()
+{
+	if (isHost()) {
+		// Spawn new small worm
+		while (true)
+		{
+			float3 rPos = RandomFloat3() * getScene()->m_mc->getScale();
+			float3 rDir = RandomFloat3(-1, 1);
+			rDir.Normalize();
+			float distance = 100;
+			float3 intersectionPosition, intersectionNormal;
+			if (getScene()->m_mc->raycast(rPos, rDir, distance, intersectionPosition, intersectionNormal))
+			{
+				float3 forward = intersectionNormal.Cross(float3::Up);
+				forward.Normalize();
+				float3 left = intersectionNormal.Cross(forward);
+				left.Normalize();
+				float4x4 rotMat = float4x4(left, intersectionNormal, forward);
+				DirectX::SimpleMath::Quaternion rotation = DirectX::SimpleMath::Quaternion::CreateFromRotationMatrix(rotMat);
+				rotation = rotation * DirectX::SimpleMath::Quaternion::CreateFromAxisAngle(intersectionNormal, RandomFloat(0, DirectX::XM_2PI));
+
+				getScene()->createNetworkGameObject(NetworkObjectIdentifier::NetworkClass::NOT_Worm, intersectionPosition, rotation);
+				break;
+			}
+		}
+
+		// Spawn shards
+		size_t shardsToSpawn = m_mineralCount;
+		for (size_t i = 0; i < shardsToSpawn; i++)
+		{
+			// spawn mineral shard
+			std::shared_ptr<MineralShard> shard = getScene()->createGameObject<MineralShard>();
+			shard->setPosition(getPosition());
+			shard->lookTo(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
+			shard->setScale(float3(1.f) * 1.5f);
+			std::string particleMeshName = Mineral::s_mineralParticles[rand() % Mineral::s_mineralParticles.size()];
+			float3 color = Mineral::s_mineralColors[rand() % Mineral::s_mineralColors.size()];
+			shard->init(particleMeshName, color);
+			float3 force = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
+			force.Normalize();
+			force *= 2.f;
+			shard->addForce(force);
+
+			shard->setDropId(std::stoi(std::to_string(Client::getInstance()->m_clientId) + std::to_string(0) + std::to_string(NetworkObjectIdentifier::getNetworkID()) + std::to_string(i)));
+			shard->setOwnerId(Client::getInstance()->m_clientId);
+			Client::getInstance()->addToClientMineralDropStream(shard);
+		}
+	}
+
+	// delete object
+	markForDeletion();
+
+	// play death sound (pop)
+	AudioController::getInstance()->quickPlay3D("BugPop", m_armaturePoints[0].getPosition(), 2.f);
+
+	// spawn particles
+	for (size_t i = 0; i < m_wormPieces.size(); i++)
+	{
+		Transformation transform;
+		std::string meshName;
+		if (i == 0)
+		{
+			transform = static_cast<HeadPiece*>(m_wormPieces[i].get())->mesh;
+			meshName = "bugHead.fbx";
+		}
+		else if (i == m_wormPieces.size() - 1)
+		{
+			transform = static_cast<TailPiece*>(m_wormPieces[i].get())->mesh;
+			meshName = "bugTail.fbx";
+		}
+		else
+		{
+			transform = static_cast<BodyPiece*>(m_wormPieces[i].get())->mesh;
+			meshName = "bugBody.fbx";
+		}
+
+		std::shared_ptr<ParticleSystem> particles = getScene()->createGameObject<ParticleSystem>();
+		particles->setPosition(transform.getPosition());
+		particles->setRotation(transform.getRotation());
+		particles->setScale(transform.getScale());
+		particles->loadPreset("BugDeath");
+		std::shared_ptr<ParticleCache> cache = particles->getCache(0);
+		cache->getDescription().meshShape.load(meshName);
+		particles->burst();
+		particles->markForDeletion(); // del when done
+	}
+}
+
+void Worm::onEat()
+{
+	// play eating animation
+	static_cast<HeadPiece*>(m_wormPieces[0].get())->mesh.setAnimation((size_t)HeadPiece::BugAnimation::Eating, 1);
+	// play eat sound
+	AudioController::getInstance()->quickPlay3D("BugEating", m_armaturePoints[0].getPosition(), 1.f);
+	// handle message
+	if (isHost())
+	{
+		// send eat message
+		sf::Packet message = createObjectMessage(WormMessage::WM_Eat);
+		broadcastMessage(message);
+	}
+}
+
+void Worm::onAte()
+{
+	m_mineralCount++;
+	if (isHost())
+	{
+		sf::Packet message = createObjectMessage(WM_Ate);
+		broadcastMessage(message);
+		// false claim mineral to make it dissappear
+		if (m_targetShard.get())
+		{
+			Client::getInstance()->claimMineralDrop(m_targetShard->getDropId(), 0);
+			m_targetShard->markForDeletion();
+			m_targetShard.reset();
+		}
+	}
+}
+
+void Worm::onAttack(int clientID, float damage)
+{
+	m_attackTimer = m_attackTime;
+	// play attack animation
+	static_cast<HeadPiece*>(m_wormPieces[0].get())->mesh.setAnimation((size_t)HeadPiece::BugAnimation::Bite, 1);
+	// play attack sound
+	AudioController::getInstance()->quickPlay3D("BugAttack", m_armaturePoints[0].getPosition(), 1.f, RandomFloat(1.0f, 1.15f));
+
+	// do damage
+	if (clientID == Client::getInstance()->m_clientId) // if me
+		getScene()->m_player.takeDamage(damage, clientID, clientID, NetShared::DamageType::Bug);
+
+	if (isHost())
+	{
+		// send attack message
+		sf::Packet message = createObjectMessage(WM_Attacked);
+		message << damage;
+		message << clientID;
+		broadcastMessage(message);
+	}
+}
+
+void Worm::onTerrainDestruction(float3 position, float radius)
+{
+	getScene()->m_mc->destroySphere(position, radius);
+	// play dig sound
+	AudioController::getInstance()->quickPlay3D("BugDig", position, 1.5f, RandomFloat(0.9f, 1.0f));
+	// sync destruction
+	if (isHost())
+	{
+		sf::Packet message = createObjectMessage(WormMessage::WM_TerrainDesctruction);
+		message << position;
+		message << radius;
+		broadcastMessage(message);
+	}
+}
+
+void Worm::onBodyPickHit(size_t bodyIndex)
+{
+	m_wormPieces[bodyIndex]->damageAnimation = 0; // start damage animation
+	// play hit sound
+	AudioController::getInstance()->quickPlay3D("BugHit", m_armaturePoints[bodyIndex].getPosition(), 1.f, RandomFloat(0.9f, 1.0f));
+}
+
+void Worm::onBodySphereHit(const std::vector<int>& bodyHits)
+{
+	for (size_t i = 0; i < bodyHits.size(); i++)
+		m_wormPieces[bodyHits[i]]->damageAnimation = 0;
+}
+
+bool Worm::mayAttack() const
+{
+	return m_attackTimer == 0;
+}
+
+void Worm::calcPath(float3 startPosition, float3 endPosition)
+{
+	if (m_pathRequestId != 0)
+		getScene()->m_pathfindingManager.deletePathRequest(m_pathRequestId);
+	m_pathRequestId = getScene()->m_pathfindingManager.pushPathRequest(startPosition, endPosition, m_pathfinding_timeout);
+}
+
+void Worm::evaluateGoal()
+{
+	if (m_aggro)
+	{
+		bool validAggro = true;
+		// get hunted player position
+		float3 position;
+		if (m_state == WormState::HuntingHost)
+			position = getScene()->m_player.getPosition();
+		else if (m_state == WormState::HuntingPlayer && m_targetPlayer.get())
+			position = m_targetPlayer->getPosition();
+		else
+			validAggro = false;
+		// check if within sensing range
+		if (validAggro && (position - getPosition()).Length() < m_sensingRange)
+			return; // aggro overrides normal behavior
+		else
+			m_aggro = false; // stop being aggro
+	}
+
+	WormState desiredWormState = Idle;
+	std::shared_ptr<EnemyPlayer> targetPlayer;
+	std::shared_ptr<MineralShard> targetShard;
+	float bestScore = 0;
+	// host player
+	{
+		float3 position = getScene()->m_player.getPosition();
+		float distance = (position - getPosition()).Length();
+		float3 groundPosition;
+		bool validPosition = (m_state == WormState::HuntingHost || m_state == WormState::HuntingPlayer ?
+			true :
+			onReachablePosition(position, groundPosition));
+		if (validPosition)
+		{
+			int mineralCount = Client::getInstance()->m_playerScoreInventory;
+			float score = calcScore(position, mineralCount);
+			if (score != -1 && score > bestScore)
+			{
+				bestScore = score;
+				desiredWormState = WormState::HuntingHost;
+			}
+		}
+	}
+	// Enemy players
+	const std::vector<std::shared_ptr<EnemyPlayer>>& enemyPlayers = getScene()->m_enemyDummies;
+	const std::vector<ServerToClient::ScoreBoardData>& playerStats = Client::getInstance()->m_playerStats;
+	for (size_t ipl = 0; ipl < enemyPlayers.size(); ipl++)
+	{
+		float3 position = enemyPlayers[ipl]->getPosition();
+		float distance = (position - getPosition()).Length();
+		float3 groundPosition;
+		bool validPosition = (m_state == WormState::HuntingHost || m_state == WormState::HuntingPlayer ?
+			true :
+			onReachablePosition(position, groundPosition));
+		if (validPosition) {
+			int sid = enemyPlayers[ipl]->getServerId();
+			int mineralCount = 0;
+			ServerToClient::ScoreBoardData playerStats;
+			if (Client::getInstance()->getPlayerStatsFromID(sid, playerStats))
+				mineralCount = playerStats.inventory;
+			float score = calcScore(position, mineralCount);
+			if (score != -1 && score > bestScore)
+			{
+				bestScore = score;
+				desiredWormState = WormState::HuntingPlayer;
+				targetPlayer = enemyPlayers[ipl];
+			}
+		}
+	}
+	// shards
+	if (m_mineralCount < m_mineralCapacity) // worm isnt full of minerals
+	{
+		const std::vector<std::shared_ptr<MineralShard>>& shards = *getScene()->getGameObjects<MineralShard>();
+		for (size_t i = 0; i < shards.size(); i++)
+		{
+			if (!shards[i]->isTargetForBug() || shards[i].get() == m_targetShard.get())
+			{
+				float score = calcScore(shards[i]->getPosition(), 30);
+				if (score != -1 && score > bestScore)
+				{
+					bestScore = score;
+					desiredWormState = WormState::HuntingShard;
+					targetShard = shards[i];
+				}
+			}
+		}
+	}
+
+	bool changeState = false;
+	if (desiredWormState == HuntingShard && m_state == HuntingShard && m_targetShard.get() != targetShard.get())
+		changeState = true;
+	else if (desiredWormState == HuntingPlayer && m_state == HuntingPlayer && m_targetPlayer.get() != targetPlayer.get())
+		changeState = true;
+	else if (desiredWormState != m_state)
+		changeState = true;
+	if (changeState) {
+		switch (desiredWormState)
+		{
+		case Worm::Idle:
+			changeState_idle();
+			break;
+		case Worm::HuntingShard:
+			changeState_shard(targetShard);
+			break;
+		case Worm::HuntingPlayer:
+			changeState_player(targetPlayer);
+			break;
+		case Worm::HuntingHost:
+			changeState_host();
+			break;
+		}
+	}
+}
+
+bool Worm::traversePathfinding(double dt)
+{
+	if (m_activePointIndex == -1 || m_pathfinding_active.size() == 0) {
+		m_velocity -= m_velocity * pow(m_deacceleration, (float)dt);
+	}
+	else {
+		float3 target = m_pathfinding_active[m_activePointIndex];
+		// Move towards target
+		accelerateTowardsTarget(target, m_pathfinding_active.back(), dt);
+		// check distance to pathfinding point
+		if ((target - getPosition()).Length() < m_checkpointDistance)
+		{
+			if (isHost())
+			{
+				// destroy terrain
+				if (getScene()->m_mc->isInGround(target))
+					onTerrainDestruction(getPosition(), getDestructionRadius());
+			}
+			// Handle path index
+			if (m_activePointIndex == m_pathfinding_active.size() - 1) // reached end
+			{
+				m_pathfinding_active.clear();
+				m_activePointIndex = -1;
+				return true;
+			}
+			else
+				m_activePointIndex++; // next point in pathfinding
+		}
+	}
+	return false;
+}
+
+float4x4 Worm::interpolateRotationMatrices(float4x4 mat1, float4x4 mat2, float factor)
+{
+	float3 mat1Right = float3::Transform(float3(1, 0, 0), mat1);
+	float3 mat1Up = float3::Transform(float3(0, 1, 0), mat1);
+	float3 mat1Forward = float3::Transform(float3(0, 0, 1), mat1);
+	float3 mat2Right = float3::Transform(float3(1, 0, 0), mat2);
+	float3 mat2Up = float3::Transform(float3(0, 1, 0), mat2);
+	float3 mat2Forward = float3::Transform(float3(0, 0, 1), mat2);
+	float3 interpolatedRight = Lerp(mat1Right, mat2Right, factor);
+	interpolatedRight.Normalize();
+	float3 interpolatedUp = Lerp(mat1Up, mat2Up, factor);
+	interpolatedUp.Normalize();
+	float3 interpolatedForward = Lerp(mat1Forward, mat2Forward, factor);
+	interpolatedForward.Normalize();
+	return float4x4(interpolatedRight, interpolatedUp, interpolatedForward);
+}
+
+Transformation Worm::interpolateTransformations(Transformation transform1, Transformation transform2, float interpolation)
+{
+	Transformation ret;
+	ret.setPosition(Lerp<float3>(transform1.getPosition(), transform2.getPosition(), interpolation));
+	ret.setScale(Lerp<float3>(transform1.getScale(), transform2.getScale(), interpolation));
+	ret.setRotation(DirectX::SimpleMath::Quaternion::CreateFromRotationMatrix(interpolateRotationMatrices(transform1.getRotationMatrix(), transform2.getRotationMatrix(), interpolation)));
+	return ret;
+}
+
+float4x4 Worm::createRotationMatrix(float3 forward, float3 approxUp)
+{
+	forward.Normalize();
+	approxUp.Normalize();
+	float3 right = approxUp.Cross(forward);
+	right.Normalize();
+	float3 up = forward.Cross(right);
+	up.Normalize();
+	return float4x4(right, up, forward);
+}
+
+void Worm::setupWormParts(size_t pieceCount)
+{
+	m_wormPieceCount = pieceCount;
+	m_wormPieces.resize(m_wormPieceCount);
+	m_armaturePoints.resize(m_wormPieceCount + 1);
+	for (size_t i = 0; i < m_wormPieceCount; i++)
+	{
+		if (i == 0)
+			m_wormPieces[i] = std::make_shared<HeadPiece>(); // first
+		else if (i == m_wormPieceCount - 1)
+			m_wormPieces[i] = std::make_shared<TailPiece>(); // last
+		else
+			m_wormPieces[i] = std::make_shared<BodyPiece>(); // middle
+		m_wormPieces[i]->parentObject = this;
+		m_wormPieces[i]->link(getScene());
+		m_wormPieces[i]->setup();
+		m_wormPieces[i]->setScale(m_wormScale);
+	}
+}
+
+void Worm::updateWormParts(double dt)
+{
+	if (m_transformHistory.size() == 0)
+		return;
+
+	// simulate worm points
+	float partSize = 1.02f * m_wormScale;
+	float interpolation = (1 - pow(m_headSmoothFactor, (float)dt));
+	for (size_t i = 0; i < m_wormPieceCount + 1; i++)
+	{
+		float bodyDistance = i * partSize - m_transformHistory_distance;
+		if (bodyDistance >= 0)
+		{
+			float historyIndexF = bodyDistance / m_transformHistory_distanceStep;
+			int historyIndex = (int)floor(historyIndexF);
+			float historyFrac = historyIndexF - historyIndex;
+
+			if (historyIndex < 0 || historyIndex + 1 >= (int)m_transformHistory.size())
+				continue; // is outside transform history
+
+			Transformation t = interpolateTransformations(m_transformHistory[historyIndex], m_transformHistory[(size_t)historyIndex + 1], historyFrac);
+			m_armaturePoints[i] = t;
+		}
+		else
+		{
+			float interpolation = -bodyDistance / m_transformHistory_distance;
+			Transformation t = interpolateTransformations(m_transformHistory[0], *this, interpolation);
+			m_armaturePoints[i] = t;
+		}
+	}
+
+	// place mesh parts on armature
+	for (size_t i = 0; i < m_wormPieceCount; i++)
+		m_wormPieces[i]->update(m_armaturePoints, i, dt);
+}
+
+float Worm::getGrowFactor() const
+{
+	return (float)m_mineralCount / m_mineralCapacity;
+}
+
+float Worm::getDesiredScale() const
+{
+	return Lerp(m_wormScaleRange.x, m_wormScaleRange.y, getGrowFactor());
+}
+
+float Worm::getDestructionRadius() const
+{
+	return Lerp(m_destructionRadiusRange.x, m_destructionRadiusRange.y, getGrowFactor());
+}
+
+void Worm::reevaluateScale(float newScale)
+{
+	m_wormScale = newScale;
+	for (size_t i = 0; i < m_wormPieceCount; i++)
+		m_wormPieces[i]->setScale(m_wormScale);
+}
+
+void Worm::accelerateTowardsTarget(float3 target, float3 destination, double dt)
+{
+	float velSpeed = m_velocity.Length();
+	float3 velDir = m_velocity;
+	velDir.Normalize();
+	float3 desiredVelocity = target - getPosition();
+	desiredVelocity.Normalize();
+	desiredVelocity *= m_desiredVelocity; // desired speed
+	desiredVelocity *= Clamp<float>((getPosition() - destination).Length(), 0, 0.4f) / 0.4f; // slowdown speed at destination
+	float acceleration = (m_velocity.Length() < desiredVelocity.Length() ? m_acceleration : m_deacceleration); // deaccelerate faster than accelerate
+	m_velocity += (desiredVelocity - m_velocity) * pow(acceleration, (float)dt);
+}
+
+void Worm::updateDataFlowRotation()
+{
+	float3 tempUp = getScene()->m_mc->getDataFieldFlow(getPosition(), 2);
+	float3 up = (tempUp.Length() == 0 ? float3::TransformNormal(float3::Up, getRotationMatrix()) : tempUp);
+	up.Normalize();
+	setRotation(DirectX::SimpleMath::Quaternion::CreateFromRotationMatrix(createRotationMatrix(m_velocity, up)));
+}
+
+bool Worm::onReachablePosition(float3 position, float3& groundPosition) const
+{
+	float distance = 10;
+	float3 iPos, iNormal;
+	if (getScene()->m_mc->raycast(position, float3(0, -1, 0), distance, iPos, iNormal) && distance < 0.6f) {
+		groundPosition = iPos;
+		return true;
+	}
+	return false;
+}
+
+void Worm::setSpeed(WormState state)
+{
+	switch (state)
+	{
+	case Worm::Idle:
+		m_desiredVelocity = m_desiredVelocity_idle;
+		break;
+	case Worm::HuntingShard:
+		m_desiredVelocity = m_desiredVelocity_huntShard;
+		break;
+	case Worm::HuntingPlayer:
+	case Worm::HuntingHost:
+		m_desiredVelocity = m_desiredVelocity_huntPlayer;
+		break;
+	}
+}
+
+void Worm::clearPath()
+{
+	m_pathfinding_active.clear();
+	m_activePointIndex = -1;
+	getScene()->m_pathfindingManager.deletePathRequest(m_pathRequestId);
+	m_pathRequestId = 0;
+}
+
+void Worm::changeState(WormState state)
+{
+	if (m_targetShard.get())
+		m_targetShard->markAsBugTarget(false);
+	m_targetShard.reset();
+	m_targetPlayer.reset();
+
+	setSpeed(state);
+
+	clearPath();
+	m_state = state;
+
+	m_outOfReachTimer = 0;
+	m_attackTimer = 0;
+
+	if (isHost())
+	{
+		sf::Packet message = createObjectMessage(WM_StateChange);
+		message << m_state;
+		broadcastMessage(message);
+	}
+}
+
+void Worm::changeState_idle()
+{
+	changeState(WormState::Idle);
+}
+
+void Worm::changeState_shard(std::shared_ptr<MineralShard> shard)
+{
+	changeState(WormState::HuntingShard);
+	m_targetShard = shard;
+	m_targetShard->markAsBugTarget(true);
+}
+
+void Worm::changeState_host()
+{
+	changeState(WormState::HuntingHost);
+}
+
+void Worm::changeState_player(std::shared_ptr<EnemyPlayer> player)
+{
+	changeState(WormState::HuntingPlayer);
+	m_targetPlayer = player;
+}
+
+float Worm::calcScore(float3 position, int mineralValue)
+{
+	float score = -1;
+	float distance = (position - getPosition()).Length();
+	if (distance < m_sensingRange) {
+		if (mineralValue >= MINERAL_AGGRO_COUNT)
+			score = mineralValue * (1 - distance / m_sensingRange);
+	}
+	return score;
+}
+
+void Worm::onMessage(int type, sf::Packet& message)
+{
+	WormMessage state = (WormMessage)type;
+	switch (state)
+	{
+	case WormMessage::WM_StateChange: {
+		int state;
+		message >> state;
+		WormState wormState = (WormState)state;
+		changeState(wormState);
+		break;
+	}
+	case WormMessage::WM_Path: {
+		std::vector<float3> pathPoints;
+		float3 position;
+		message >> pathPoints >> position;
+		// set path
+		m_pathfinding_active = pathPoints;
+		m_activePointIndex = 0;
+		// set position
+		setPosition(position);
+		break;
+	}
+	case WormMessage::WM_Death: {
+		m_playDeathAnimation = true;
+		break;
+	}
+	case WormMessage::WM_Eat: {
+		onEat();
+		break;
+	}
+	case WormMessage::WM_Ate: {
+		onAte();
+		break;
+	}
+	case WormMessage::WM_TerrainDesctruction: {
+		float3 position;
+		float radius;
+		message >> position >> radius;
+		onTerrainDestruction(position, radius);
+		break;
+	}
+	case WormMessage::WM_ToHost_DamageRay: {
+		if (isHost()) {
+			float damage;
+			int bodyIndex;
+			int serverID;
+			message >> damage >> bodyIndex >> serverID;
+			onBodyPickHit(bodyIndex);
+			doDamage(damage);
+			aggroOnPlayer(serverID);
+		}
+		break;
+	}
+	case WormMessage::WM_DamageRay: {
+		float damage;
+		int bodyIndex;
+		int serverID;
+		message >> damage >> bodyIndex >> serverID;
+		onBodyPickHit(bodyIndex);
+		break;
+	}
+	case WormMessage::WM_ToHost_DamageSphere: {
+		if (isHost()) {
+			float damage;
+			std::vector<int> bodyHits;
+			int serverID;
+			message >> damage >> bodyHits >> serverID;
+			for (size_t i = 0; i < bodyHits.size(); i++)
+				m_wormPieces[bodyHits[i]]->damageAnimation = 0;
+			doDamage(damage);
+			aggroOnPlayer(serverID);
+		}
+		break;
+	}
+	case WormMessage::WM_DamageSphere: {
+		float damage;
+		std::vector<int> bodyHits;
+		int serverID;
+		message >> damage >> bodyHits >> serverID;
+		onBodySphereHit(bodyHits);
+		break;
+	}
+	case WormMessage::WM_Attacked: {
+		float damage;
+		int serverId;
+		message >> damage >> serverId;
+		onAttack(serverId, damage);
+		break;
+	}
+	}
+}
+
+DirectX::BoundingBox Worm::getLocalBoundingBox() const
+{
+	return DirectX::BoundingBox();
+}
+
+void Worm::update(double dt)
+{
+	if (!m_playDeathAnimation)
+	{
+		Profiler::start("Bug");
+		Transformation previousTransform = *this;
+
+		collectMessages();
+		if (!isHost()) {
+			// is client, emulate
+			// ...
+		}
+		else {
+			// is host, simulate
+
+			// Debugging purpose
+			/*if (IO::keyPressed(DirectX::Keyboard::F))
+			{
+				float3 rayPos = Graphics::getInstance()->getActiveCamera().getPosition();
+				float3 rayDir = Graphics::getInstance()->getActiveCamera().getForward();
+				float3 intersectionPos, intersectionNormal;
+				float distance = 100;
+				if (getScene()->m_mc->raycast(rayPos, rayDir, distance, intersectionPos, intersectionNormal)) {
+					goToPoint(intersectionPos);
+					getScene()->m_mc->beginPathfinding(getPosition(), intersectionPos);
+				}
+			}*/
+
+			std::vector<float3> pathPoints;
+			if (getScene()->m_pathfindingManager.popPathRequest(m_pathRequestId, pathPoints)) {
+				m_pathRequestId = 0;
+				if (pathPoints.size() > 0)
+				{
+					// append path
+					m_pathfinding_active.insert(m_pathfinding_active.end(), pathPoints.begin(), pathPoints.end());
+					if (m_activePointIndex != -1)
+						m_pathfinding_active.erase(m_pathfinding_active.begin(), m_pathfinding_active.begin() + m_activePointIndex); // erase traversed path
+					m_activePointIndex = 0;
+					// send message
+					sf::Packet message = createObjectMessage(WM_Path);
+					message << m_pathfinding_active;
+					message << getPosition();
+					broadcastMessage(message);
+				}
+			}
+
+			Profiler::start("evaluateGoal");
+			evaluateGoal();
+			Profiler::stop();
+
+			Profiler::start("state");
+			switch (m_state)
+			{
+			case Worm::Idle: {
+				if (m_activePointIndex == -1 && m_pathRequestId == 0) // no path
+				{
+					// Go to random position
+					float3 rDir = RandomFloat3(-1, 1);
+					rDir.Normalize();
+					rDir *= RandomFloat(2, 5);
+					float3 rPosition = getPosition() + rDir;
+					if (getScene()->m_mc->isOnEdge(rPosition))
+						calcPath(getPosition(), rPosition);
+				}
+				else {
+					int remainingPathNodes = (int)m_pathfinding_active.size() - m_activePointIndex;
+					if (remainingPathNodes < 7 && m_pathRequestId == 0) {
+						// Go to random position
+						float3 rDir = RandomFloat3(-1, 1);
+						rDir.Normalize();
+						rDir *= RandomFloat(2, 5);
+						float3 rPosition = getPosition() + rDir;
+						if (getScene()->m_mc->isOnEdge(rPosition))
+							calcPath(m_pathfinding_active.back(), rPosition);
+					}
+				}
+				break;
+			}
+			case Worm::HuntingShard: {
+				float3 target = m_targetShard->getPosition();
+				if (m_activePointIndex == -1 && m_pathRequestId == 0) // No path
+				{
+					bool withinRange = ((target - getPosition()).Length() < m_eatingRange);
+					if (withinRange) {
+						// eat
+						if (m_eatingTimer == 0) // on start eating
+							onEat();
+						m_eatingTimer += (float)dt;
+						if (m_eatingTimer >= m_eatTime) {
+							static_cast<HeadPiece*>(m_wormPieces[0].get())->mesh.setAnimation((size_t)HeadPiece::BugAnimation::Idle, 1);
+							m_eatingTimer = 0;
+							onAte();
+							changeState_idle(); // finished eating
+						}
+					}
+					else {
+						// find
+						calcPath(getPosition(), target);
+					}
+				}
+				break;
+			}
+			case Worm::HuntingPlayer:
+			case Worm::HuntingHost: {
+				float3 target = (m_state == HuntingPlayer ? m_targetPlayer->getPosition() : getScene()->m_player.getPosition());
+				float distance = (target - getPosition()).Length();
+				bool withinAttackRange = (distance < m_attackingRange);
+				if (withinAttackRange)
+				{
+					if (mayAttack())
+					{
+						int clientID = 0;
+						if (m_state == HuntingPlayer)
+							clientID = m_targetPlayer->getServerId();
+						else if (m_state == HuntingHost)
+							clientID = Client::getInstance()->m_clientId;
+						// attack
+						onAttack(clientID, m_attackDamage);
+					}
+				}
+
+				float3 groundPosition;
+				//bool validPosition = (getScene()->m_mc->isInGround(target) || getScene()->m_mc->isOnEdge(target));
+				bool validPosition = onReachablePosition(target, groundPosition);
+				if (m_activePointIndex == -1 && m_pathRequestId == 0) // no path
+				{
+					if (validPosition && (getPosition() - target).Length() > m_attackingRange) // out of range
+						calcPath(getPosition(), groundPosition);
+				}
+				else if (m_activePointIndex != -1 && m_pathRequestId == 0) // have path
+				{
+					if (validPosition && (m_pathfinding_active.back() - target).Length() > m_attackingRange) // destination is out of reach
+						calcPath(m_pathfinding_active.back(), groundPosition);
+				}
+
+				if (!validPosition) {
+					m_outOfReachTimer += (float)dt;
+					if (m_outOfReachTimer > m_submissionTime)
+						changeState_idle();
+				}
+				else
+					m_outOfReachTimer = 0;
+
+				break;
+			}
+			}
+			Profiler::stop();
+		}
+
+		// Update scale animation
+		m_wormScale += (getDesiredScale() - m_wormScale) * (1 - pow(m_headSmoothFactor, (float)dt));
+		reevaluateScale(m_wormScale);
+
+		// update attack timer
+		bool attackNotFinished = (m_attackTimer != 0);
+		m_attackTimer = max(m_attackTimer - (float)dt, 0);
+		if (attackNotFinished && m_attackTimer == 0) {
+			static_cast<HeadPiece*>(m_wormPieces[0].get())->mesh.setAnimation((size_t)HeadPiece::BugAnimation::Idle, 1); // return to idle animation
+		}
+
+		// position
+		Profiler::start("traverse pathfinding");
+		traversePathfinding(dt);
+		Profiler::stop();
+		move(m_velocity * (float)dt);
+		// rotation
+		updateDataFlowRotation();
+
+		// Update transform history
+		Profiler::start("transform history");
+		Transformation nextTransform = *this;
+		m_transformHistory_distance += (nextTransform.getPosition() - previousTransform.getPosition()).Length();
+		if (m_transformHistory_distance > m_transformHistory_distanceStep)
+		{
+			m_transformHistory_distance -= m_transformHistory_distanceStep;
+			m_transformHistory.insert(m_transformHistory.begin(), nextTransform);
+
+			float partSize = 1.5f * m_wormScale * 0.85f;
+			float totalLength = partSize * m_wormPieceCount;
+			int maxHistoryPoints = (int)ceil(totalLength / m_transformHistory_distanceStep) + 1;
+			if (m_transformHistory.size() > maxHistoryPoints)
+				m_transformHistory.erase(m_transformHistory.end() - 1);
+		}
+		Profiler::stop();
+
+		// update worm parts
+		updateWormParts(dt);
+
+		// imgui properties
+		//if (ImGui::Begin("Worm Settings")) {
+		//	ImGui::SliderFloat("Acceleration", &m_acceleration, 0, 1);
+		//	ImGui::SliderFloat("Desired Velocity", &m_desiredVelocity, 0, 10);
+		//}
+		//ImGui::End();
+		Profiler::stop();
+	}
+	else
+	{
+		// Death Animation
+		m_deathAnimationTimer += (float)dt;
+		if (m_deathAnimationTimer >= m_deathAnimationDuration)
+		{
+			onDeath();
+		}
+		else
+		{
+			float deathFactor = m_deathAnimationTimer / m_deathAnimationDuration;
+			float deathScale = sin(deathFactor * DirectX::XM_PI / 2);
+			deathScale = Map(deathScale, 0.f, 1.f, 1.f, 1.3f);
+			for (size_t i = 0; i < m_wormPieces.size(); i++)
+				m_wormPieces[i]->setScale(m_wormScale * deathScale);
+		}
+	}
+}
+
+bool Worm::damageRay(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal, float damage, int serverID)
+{
+	if (m_playDeathAnimation)
+		return false;
+
+	int bodyIndex = -1;
+	for (size_t i = 0; i < m_wormPieceCount; i++)
+		if (m_wormPieces[i]->raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal))
+			bodyIndex = (int)i;
+	if (bodyIndex != -1) {
+		onBodyPickHit(bodyIndex);
+
+		if (isHost())
+		{
+			doDamage(damage);
+			aggroOnPlayer(serverID);
+			sf::Packet message = createObjectMessage(WM_DamageRay);
+			message << damage;
+			message << bodyIndex;
+			message << serverID;
+			broadcastMessage(message);
+		}
+		else
+		{
+			sf::Packet message = createObjectMessage(WM_ToHost_DamageRay);
+			message << damage;
+			message << bodyIndex;
+			message << serverID;
+			broadcastMessage(message);
+		}
+
+		return true;
+	}
+	return false;
+}
+
+bool Worm::damageSphere(float3 spherePosition, float sphereRadius, float damage, int serverID)
+{
+	if (m_playDeathAnimation)
+		return false;
+
+	damage /= m_wormPieceCount; // scale damage
+
+	std::vector<int> bodyHits;
+	bool anyHit = false;
+	float damageSum = 0;
+	for (size_t i = 0; i < m_wormPieceCount; i++)
+	{
+		Transformation t = m_wormPieces[i]->getTransform();
+		float distance = (spherePosition - t.getPosition()).Length();
+		float bodyRadius = t.getScale().x;
+		if (distance < sphereRadius + bodyRadius)
+		{
+			bodyHits.push_back((int)i);
+			damageSum += damage;
+			anyHit = true;
+		}
+	}
+	if (anyHit)
+	{
+		onBodySphereHit(bodyHits);
+
+		if (isHost())
+		{
+			// send damage message
+			sf::Packet message = createObjectMessage(WM_DamageSphere);
+			message << damageSum;
+			message << bodyHits;
+			message << serverID;
+			broadcastMessage(message);
+			// do damage and send death message if died
+			doDamage(damageSum);
+			aggroOnPlayer(serverID);
+		}
+		else {
+			sf::Packet message = createObjectMessage(WM_ToHost_DamageSphere);
+			message << damageSum;
+			message << bodyHits;
+			message << serverID;
+			broadcastMessage(message);
+		}
+		return true;
+	}
+	return false;
+}
+
+void Worm::doDamage(float damage)
+{
+	if (m_playDeathAnimation)
+		return;
+
+	m_health = Clamp<float>(m_health - damage, 0, m_maxHealth);
+	if (m_health == 0)
+	{
+		m_playDeathAnimation = true;
+		// send death message
+		sf::Packet message = createObjectMessage(WM_Death);
+		broadcastMessage(message);
+	}
+}
+
+void Worm::onDestruction()
+{
+	getScene()->m_pathfindingManager.deletePathRequest(m_pathRequestId);
+}
+
+void Worm::aggroOnPlayer(int serverID)
+{
+	// check if host
+	if (Client::getInstance()->m_clientId == serverID)
+	{
+		changeState_host();
+		m_aggro = true;
+		return;
+	}
+
+	// check enemies
+	const std::vector<std::shared_ptr<EnemyPlayer>>& enemies = getScene()->m_enemyDummies;
+	for (size_t i = 0; i < enemies.size(); i++)
+	{
+		if (enemies[i]->getServerId() == serverID)
+		{
+			changeState_player(enemies[i]);
+			m_aggro = true;
+			return;
+		}
+	}
+}
+
+Worm::Worm() : GameObject(Identifier::GetClassID<Worm>(), PhysicsType::Static)
+{
+
+}
+
+void Worm::HeadPiece::update(const std::vector<Transformation>& skeleton, size_t i, double dt)
+{
+	mesh.update(dt);
+
+	// body position
+	size_t armatureIdx = i + 1;
+	float3 midPoint = (skeleton[armatureIdx - 1].getPosition() + skeleton[armatureIdx].getPosition()) / 2;
+	mesh.setPosition(midPoint);
+	// body rotation
+	float3 forward = skeleton[armatureIdx - 1].getPosition() - skeleton[armatureIdx].getPosition();
+	forward.Normalize();
+	float3 up = float3::TransformNormal(float3::Up, skeleton[armatureIdx].getRotationMatrix());
+	mesh.setRotation(DirectX::SimpleMath::Quaternion::CreateFromRotationMatrix(createRotationMatrix(forward, up)));
+	// Damage wiggle animation
+	if (forward.Length() > 0)
+	{
+		// Worm Wiggle Animation Graph https://www.desmos.com/calculator/iyrowkbgx0
+		float pi = DirectX::XM_PI;
+		float x = damageAnimation;
+		float waveIntensity = pow(1.f - x, 3.f);
+		float angleOffset = sin(x * pi * 0.5f * damageWiggleWaves) * waveIntensity * damageWiggleAngleIntensity;
+		mesh.rotateByAxis(forward, angleOffset);
+	}
+
+	damageAnimation = min(damageAnimation + (float)dt / damageAnimationLength, 1);
+	float animationFactor = (float)pow(damageAnimation - 1, 2);
+	mesh.setColor(Lerp(bodyColor, damagedBodyColor, animationFactor));
+}
+
+void Worm::HeadPiece::draw()
+{
+	mesh.draw();
+
+	// Collision Sphere (DEBUG)
+	//DirectX::BoundingSphere sphere = getBoundingSphere();
+	//Graphics::getInstance()->debugDraw_model("sphere.fbx", sphere.Center, DirectX::SimpleMath::Quaternion(), float3(sphere.Radius), float3(1.f));
+}
+
+void Worm::HeadPiece::setScale(float _scale)
+{
+	scale = _scale;
+	mesh.setScale(scale);
+}
+
+void Worm::HeadPiece::setup()
+{
+	mesh.load("bugHead.fbx"); // centipede_head.fbx
+	mesh.setAnimation((size_t)BugAnimation::Idle, 1);
+}
+
+bool Worm::HeadPiece::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
+{
+	return SphereRayIntersection(rayPosition, rayDirection, distance, getBoundingSphere(), intersectionPosition, intersectionNormal);
+}
+
+Transformation Worm::HeadPiece::getTransform()
+{
+	return mesh;
+}
+
+DirectX::BoundingSphere Worm::HeadPiece::getBoundingSphere() const
+{
+	return DirectX::BoundingSphere(mesh.getPosition(), collisionRadius);
+}
+
+void Worm::BodyPiece::update(const std::vector<Transformation>& skeleton, size_t i, double dt)
+{
+	// body position
+	size_t armatureIdx = i + 1;
+	float3 midPoint = (skeleton[armatureIdx - 1].getPosition() + skeleton[armatureIdx].getPosition()) / 2;
+	mesh.setPosition(midPoint);
+	// body rotation
+	float3 forward = skeleton[armatureIdx - 1].getPosition() - skeleton[armatureIdx].getPosition();
+	forward.Normalize();
+	float3 up = float3::TransformNormal(float3::Up, skeleton[armatureIdx].getRotationMatrix());
+	mesh.setRotation(DirectX::SimpleMath::Quaternion::CreateFromRotationMatrix(createRotationMatrix(forward, up)));
+	// Damage wiggle animation
+	if (forward.Length() > 0)
+	{
+		// Worm Wiggle Animation Graph https://www.desmos.com/calculator/iyrowkbgx0
+		float pi = DirectX::XM_PI;
+		float x = damageAnimation;
+		float waveIntensity = pow(1.f - x, 3.f);
+		float angleOffset = sin(x * pi * 0.5f * damageWiggleWaves) * waveIntensity * damageWiggleAngleIntensity;
+		mesh.rotateByAxis(forward, angleOffset);
+	}
+
+	for (size_t iLeg = 0; iLeg < 2; iLeg++)
+	{
+		WormLeg& leg = legs[iLeg];
+
+		float backLegLength = 1.05f * scale;
+		float clawLength = 1.0f * scale;
+		float legLengthMax = backLegLength + clawLength;
+		float legLengthMin = abs(backLegLength - clawLength);
+		float3 legPos = float3::Transform(leg.legOffset, mesh.getMatrix());
+		float3 legRay = float3::TransformNormal(float3::Up, mesh.getMatrix());
+		legRay.Normalize();
+		float3 rayOut = float3::TransformNormal(leg.desiredDirection, mesh.getMatrix());
+		rayOut.Normalize();
+		float r = ((legLengthMax + legLengthMin) / 2) / legLengthMax;
+		float3 rayStart = legPos + (rayOut * r - legRay * sin(cosh(r))) * legLengthMax;
+		float distanceToTarget = (leg.desiredTarget - legPos).Length();
+		if (distanceToTarget < legLengthMin || distanceToTarget > legLengthMax) // is out of reach
+		{
+			// find new leg target
+			float rayDist = sin(cosh(r)) * legLengthMax * 2;
+			float3 intersectionPosition, intersectionNormal;
+			if (getScene()->m_mc->shortRaycast(rayStart, legRay, rayDist, intersectionPosition, intersectionNormal))
+				leg.desiredTarget = intersectionPosition; // found target
+			else
+				leg.desiredTarget = legPos + rayOut * (legLengthMax + legLengthMin) / 2; // no target (default placement)
+			// play step sound
+			float stepPitch = RandomFloat(0.9f, 1.1f); // pitch variation
+			stepPitch *= Map(parentObject->m_desiredVelocity, parentObject->m_desiredVelocity_idle, parentObject->m_desiredVelocity_huntPlayer, 0.8f, 1.f); // pitch on speed
+			AudioController::getInstance()->quickPlay3D("BugStep", leg.desiredTarget, 1.f, stepPitch);
+		}
+
+		// render raycast start/end points (DEBUGGING)
+		//Graphics::getInstance()->debugDraw_model("sphere.fbx", rayStart, DirectX::SimpleMath::Quaternion(), float3(0.02f), float3(1.f));
+		//Graphics::getInstance()->debugDraw_model("sphere.fbx", rayStart + legRay * sin(cosh(r)) * legLengthMax * 2, DirectX::SimpleMath::Quaternion(), float3(0.02f), float3(1.f));
+
+		// animate leg movement
+		leg.currentTarget += (leg.desiredTarget - leg.currentTarget) * (1 - (float)pow(0.000000001, dt));
+
+		// place leg on armature
+		// https://gamedev.stackexchange.com/questions/75756/sphere-sphere-intersection-and-circle-sphere-intersection
+		{
+			float3 source = legPos;
+			float3 target = leg.currentTarget;
+
+			// Calc knee point
+			float r_1 = backLegLength, r_2 = clawLength;
+			float3 toTarget = target - source;
+			float d = toTarget.Length();
+			float3 kneePoint;
+			if (d > legLengthMin && d < legLengthMax)
+			{
+				float h = 0.5f + (r_1 * r_1 - r_2 * r_2) / (2 * d * d);
+				float tr_i = r_1 * r_1 - h * h * d * d;
+				float r_i = sqrt(tr_i);
+				float3 circlePoint = source + toTarget * h;
+				float3 planeNormal = toTarget;
+				planeNormal.Normalize();
+
+				float3 bodyUpVec = float3::TransformNormal(float3::Up, mesh.getMatrix());
+				bodyUpVec.Normalize();
+				float3 planeVector = planeNormal.Cross(bodyUpVec);
+				planeVector.Normalize();
+				float3 planeUp = planeVector.Cross(planeNormal);
+				planeUp.Normalize();
+
+				kneePoint = circlePoint + planeUp * r_i;
+			}
+			else
+				kneePoint = source + r_1 * toTarget / d; // strech leg 
+			// Set leg, claw position and rotation
+			float3 bodyUp = float3::Transform(float3(0, 1, 0), mesh.getRotationMatrix());
+			float3 legForward = kneePoint - source;
+			legForward.Normalize();
+			float3 legRight = bodyUp.Cross(legForward);
+			legRight.Normalize();
+			float3 legUp = legForward.Cross(legRight);
+			legUp.Normalize();
+			leg.leg.setRotation(DirectX::SimpleMath::Quaternion::CreateFromRotationMatrix(float4x4(legRight, legUp, legForward)));
+			leg.leg.setPosition(source);
+			float3 clawForward = target - kneePoint;
+			clawForward.Normalize();
+			float3 clawRight = legRight;
+			clawRight.Normalize();
+			float3 clawUp = clawForward.Cross(clawRight);
+			clawUp.Normalize();
+			leg.claw.setRotation(DirectX::SimpleMath::Quaternion::CreateFromRotationMatrix(float4x4(clawRight, clawUp, clawForward)));
+			leg.claw.setPosition(kneePoint);
+
+			// Render leg armature animation nodes (DEBUGGING)
+			//Graphics::getInstance()->debugDraw_model("sphere.fbx", source, DirectX::SimpleMath::Quaternion(), float3(0.02f), float3(1.f));
+			//Graphics::getInstance()->debugDraw_model("sphere.fbx", target, DirectX::SimpleMath::Quaternion(), float3(0.02f), float3(1.f));
+			//Graphics::getInstance()->debugDraw_model("sphere.fbx", kneePoint, DirectX::SimpleMath::Quaternion(), float3(0.02f), float3(1.f));
+		}
+	}
+
+	damageAnimation = min(damageAnimation + (float)dt / damageAnimationLength, 1);
+	float animationFactor = (float)pow(damageAnimation - 1, 2);
+	mesh.setColor(Lerp(bodyColor, damagedBodyColor, animationFactor));
+}
+
+void Worm::BodyPiece::draw()
+{
+	mesh.draw();
+	legs[0].leg.draw();
+	legs[0].claw.draw();
+	legs[1].leg.draw();
+	legs[1].claw.draw();
+}
+
+void Worm::BodyPiece::setScale(float _scale)
+{
+	scale = _scale;
+	mesh.setScale(scale);
+	legs[0].claw.setScale(scale);
+	legs[0].leg.setScale(scale);
+	legs[1].claw.setScale(scale);
+	legs[1].leg.setScale(scale);
+}
+
+void Worm::BodyPiece::setup()
+{
+	mesh.load("bugBody.fbx");
+
+	for (size_t iLeg = 0; iLeg < 2; iLeg++)
+	{
+		legs[iLeg].leg.load("bugLeg.fbx");
+		legs[iLeg].claw.load("bugClaw.fbx");
+	}
+	legs[0].legOffset = float3(0.68f, -0.2f, 0);
+	legs[0].desiredDirection = float3(1, 0, 1);
+	legs[0].desiredDirection.Normalize();
+	legs[1].legOffset = float3(-0.68f, -0.2f, 0);
+	legs[1].desiredDirection = float3(-1, 0, 1);
+	legs[1].desiredDirection.Normalize();
+}
+
+bool Worm::BodyPiece::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
+{
+	return mesh.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
+}
+
+Transformation Worm::BodyPiece::getTransform()
+{
+	return mesh;
+}
+
+void Worm::TailPiece::update(const std::vector<Transformation>& skeleton, size_t i, double dt)
+{
+	// body position
+	size_t armatureIdx = i + 1;
+	float3 midPoint = (skeleton[armatureIdx - 1].getPosition() + skeleton[armatureIdx].getPosition()) / 2;
+	mesh.setPosition(midPoint);
+	// body rotation
+	float3 forward = skeleton[armatureIdx - 1].getPosition() - skeleton[armatureIdx].getPosition();
+	forward.Normalize();
+	float3 up = float3::TransformNormal(float3::Up, skeleton[armatureIdx].getRotationMatrix());
+	mesh.setRotation(DirectX::SimpleMath::Quaternion::CreateFromRotationMatrix(createRotationMatrix(forward, up)));
+	// Damage wiggle animation
+	if (forward.Length() > 0)
+	{
+		// Worm Wiggle Animation Graph https://www.desmos.com/calculator/iyrowkbgx0
+		float pi = DirectX::XM_PI;
+		float x = damageAnimation;
+		float waveIntensity = pow(1.f - x, 3.f);
+		float angleOffset = sin(x * pi * 0.5f * damageWiggleWaves) * waveIntensity * damageWiggleAngleIntensity;
+		mesh.rotateByAxis(forward, angleOffset);
+	}
+
+	damageAnimation = min(damageAnimation + (float)dt / damageAnimationLength, 1);
+	float animationFactor = (float)pow(damageAnimation - 1, 2);
+	mesh.setColor(Lerp(bodyColor, damagedBodyColor, animationFactor));
+}
+
+void Worm::TailPiece::draw()
+{
+	mesh.draw();
+}
+
+void Worm::TailPiece::setScale(float _scale)
+{
+	scale = _scale;
+	mesh.setScale(scale);
+}
+
+void Worm::TailPiece::setup()
+{
+	mesh.load("bugTail.fbx");
+}
+
+bool Worm::TailPiece::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
+{
+	return mesh.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
+}
+
+Transformation Worm::TailPiece::getTransform()
+{
+	return mesh;
+}

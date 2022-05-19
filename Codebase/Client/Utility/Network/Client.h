@@ -41,7 +41,7 @@ private:
 
 	// -- General networking variables -
 
-	
+
 
 	//Standard IP-address to Server
 	sf::IpAddress m_serverIP = "79.138.39.73";
@@ -77,6 +77,14 @@ private:
 	//chat window text
 	std::string m_chatText;
 
+	// General broadcast messages
+	struct ObjectMessages {
+		int m_networkID = -1;
+		std::queue<sf::Packet> m_messageQueue;
+		ObjectMessages(int networkID = -1) : m_networkID(networkID) {}
+	};
+	std::vector<ObjectMessages> m_objectMessages;
+
 	//Client tickrate variables
 	Timer m_timer;
 	double m_nextTick = 0.0;
@@ -111,7 +119,7 @@ private:
 	std::mutex m_senderThreadMutex;
 
 	// -- Game specific networking variables -- 
-	
+
 	//drop ID
 	int m_dropCounter = 0;
 
@@ -168,6 +176,9 @@ public:
 
 	// -- Game specific network functions --
 
+	std::queue<sf::Packet>* getObjectMessageQueue(int networkID);
+	sf::Packet createClientPacket() const;
+
 	//In-game events
 	void addScore(int score);
 	void startDigAnimation();
@@ -193,7 +204,7 @@ public:
 	bool claimMineralDrop(int id, int score);
 
 	//Atomic push to outgoing packets
-	void pushToOutGoingPackets(sf::Packet);
+	void pushToOutGoingPackets(const sf::Packet& packet);
 
 	// -- In-lobby functions --
 
@@ -206,8 +217,8 @@ public:
 	//Reset ready statuses
 	void resetReadySet();
 
-	//Counting down to start the match
-	void updateCountDown(double);
+	//Counting down to start the match, returns true if the countdown has been reset
+	bool updateCountDown(double);
 
 	//Join a lobby
 	void joinLobby(int id);
@@ -219,6 +230,7 @@ public:
 	//Helper function for setting the variables in lobby settings
 	void setLobbySettings(int gameTime,
 		int pointsGoal,
+		int wormCount,
 		int mineralDensity,
 		float mapsize,
 		uint32_t seed,
@@ -234,6 +246,8 @@ public:
 
 	//Public network functions
 	void handlePlayerData(std::vector<PlayerData> pd);
+	bool getPlayerStatsFromID(int serverID, ServerToClient::ScoreBoardData& stats);
+	ServerToClient::ScoreBoardData getPlayerStats(size_t idx);
 
 	//Reset player info, when getting disconnected and reconnecting
 	void resetClientInfo();
@@ -286,6 +300,7 @@ public:
 	NetShared::LobbySettings m_lobbySettings;
 
 	//Count down timer until match start
+	const double c_matchStartTimerStartValue = 4.0;
 	double m_matchStartTimer = 0.0;
 
 	//Score board (Needs namechange)
@@ -327,6 +342,9 @@ public:
 
 	std::shared_ptr<std::deque<NetworkPowerupBox>> m_powerupBoxEvents;
 	std::shared_ptr<std::mutex> m_powerupBoxMutex;
+
+	std::shared_ptr<std::deque<NetworkDecor>> m_decorDestructionEvents;
+	std::shared_ptr<std::mutex> m_decorDestructionMutex;
 
 	//Vector of enemy players
 	std::vector<Enemy> m_enemies;

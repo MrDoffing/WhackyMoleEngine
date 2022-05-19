@@ -7,6 +7,9 @@
 #include "Scene.h"
 #include "ImpenetrableBox.h"
 #include "MineralShard.h"
+#include "Worm.h"
+#include "DecorationObject.h"
+#include "Profiler.h"
 
 PlayerClient::PlayerClient()
 {
@@ -140,7 +143,7 @@ void PlayerClient::onEvent(const Event* e)
 	{
 		m_powerupTimeQuickGrapple = m_powerupDurationQuickGrapple;
 		m_grapplingHook.setInfiniteRange(true);
-		m_grapplingHook.setChangesToMax();		
+		m_grapplingHook.setChangesToMax();
 	}
 	if (PlayerNearDepositStationEvent::getEventID() == id)
 	{
@@ -360,11 +363,11 @@ void PlayerClient::update(double dt)
 
 		m_landingTimer += (float)dt;
 		m_pickaxeTimer += (float)dt;
-		if (/*!m_pickaxe.isAnimationPlaying()*/ m_pickaxeTimer > 0.1 &&!m_dead)
+		if (/*!m_pickaxe.isAnimationPlaying()*/ m_pickaxeTimer > 0.1 && !m_dead)
 		{
 			if ((abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05) && isOnGroundContinuous())
 			{
-				changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint);
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint,  m_velocity.Length());
 			}
 			else if (isOnGroundContinuous() && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dance
 				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Pose
@@ -458,9 +461,9 @@ void PlayerClient::update(double dt)
 		m_grapplingHook.activate();
 		if (m_pickaxeTimer > 0.1 && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Grapple && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
 		{
-			
+
 			changeAnimation(NetShared::AnimationEvent::AnimationType::Grapple, 1.0f);
-			
+
 		}
 	}
 	m_grapplingHook.update(dt);
@@ -556,6 +559,12 @@ bool PlayerClient::isOnGroundContinuous(float time)
 bool PlayerClient::isAlive()
 {
 	return !m_dead;
+}
+
+void PlayerClient::hideTools(bool hide)
+{
+	m_pickaxe.setVisibility(!hide);
+	m_grapplingHook.setVisibility(!hide);
 }
 
 void PlayerClient::respawn()
@@ -707,6 +716,7 @@ double PlayerClient::getPowerupTimer(PowerupType type) const
 
 void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enumType, float speed)
 {
+
 	if (m_currentAnimation != enumType)
 	{
 		//Ugly code, was a quick fix
@@ -739,6 +749,15 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 			animation.animationSpeed = speed;
 			Client::getInstance()->m_currentAnimation = animation;
 		}
+	}
+	if (m_currentAnimation == NetShared::AnimationEvent::AnimationType::Sprint && enumType == NetShared::AnimationEvent::AnimationType::Sprint)
+	{
+		m_currentAnimation = enumType;
+		NetShared::AnimationEvent animation;
+		animation.playerId = Client::getInstance()->m_clientId;
+		animation.type = enumType;
+		animation.animationSpeed = speed;
+		Client::getInstance()->m_currentAnimation = animation;
 	}
 }
 
@@ -823,10 +842,17 @@ void PlayerClient::onPickaxeSwing()
 	//Swing pickaxe
 	if (Controls::controlDown(Controls::DIG) && !m_pickaxe.isAnimationPlaying() && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
 	{
-		if (m_pickaxeTimer > 0.5 && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
+		if (/*(m_pickaxeTimer > 0.5 || isPowerupActive(PowerupType::FastPick)) &&*/ m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
 		{
 			
-			changeAnimation(NetShared::AnimationEvent::AnimationType::Dig, 4.f);
+			if (isPowerupActive(PowerupType::FastPick))
+			{
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Dig, 7.f);
+			}
+			else
+			{
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Dig, 3.f);
+			}
 			
 			m_pickaxeTimer = 0.f;
 
@@ -846,6 +872,10 @@ void PlayerClient::onPickaxeSwing()
 
 			//Do a sweep for enemy hit detection
 			sweepForEnemyPlayers();
+
+			// damage worms
+			damageRayWorms();
+
 			m_haveAttacked = true;
 		}
 	}
@@ -951,6 +981,7 @@ bool PlayerClient::raycastForHitables()
 	bool objectHit = false;
 
 	Scene* scene = SceneItem::getScene();
+	Profiler::start("ray - mineral");
 	const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
 	for (int m = 0; m < minerals->size(); m++)
 	{
@@ -975,7 +1006,8 @@ bool PlayerClient::raycastForHitables()
 			GP::getInstance()->startMineralVibration();
 		}
 	}
-
+	Profiler::stop();
+	Profiler::start("ray - mineralbox");
 	const std::vector<std::shared_ptr<PowerupBox>>* boxes = scene->getGameObjects<PowerupBox>();
 	for (size_t i = 0; i < boxes->size(); i++)
 	{
@@ -996,6 +1028,28 @@ bool PlayerClient::raycastForHitables()
 			GP::getInstance()->startMineralVibration();
 		}
 	}
+	Profiler::stop();
+
+	Profiler::start("ray - decorations");
+	// Decor
+	const std::vector<std::shared_ptr<DecorationObject>>* decor = scene->getGameObjects<DecorationObject>();
+	for (size_t i = 0; i < decor->size(); i++)
+	{
+		bool hit = decor->at(i)->raycast(pos, dir, distance, intersectionPos, intersectionNorm);
+		if (hit)
+		{
+			objectHit = true;
+			int networkId = -1;
+
+			//Client::getInstance()->m_tcpPacket << ClientToServer::packageType::DamageDecor;
+			//Client::getInstance()->m_tcpPacket << networkId;
+
+			decor->at(i)->takeDamage(false);
+
+			GP::getInstance()->startMineralVibration();
+		}
+	}
+	Profiler::stop();
 
 	return objectHit;
 }
@@ -1018,7 +1072,7 @@ void PlayerClient::sweepForEnemyPlayers()
 					{
 						EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
 						int id = tempEnemy->getServerId();
-						Client::getInstance()->dealDamageToPlayer(id, 30, Client::getInstance()->m_clientId, NetShared::DamageType::Pickaxe);
+						Client::getInstance()->dealDamageToPlayer(id, m_pickaxeDamage, Client::getInstance()->m_clientId, NetShared::DamageType::Pickaxe);
 						tempEnemy->setHit(true);
 						RenderHitMarkerEvent event;
 						event.dispatch();
@@ -1054,6 +1108,22 @@ void PlayerClient::sweepForEnemyPlayers()
 			ac->play(enemyHitSound);
 		}
 	}	*/
+}
+
+void PlayerClient::damageRayWorms()
+{
+	Camera& camera = Graphics::getInstance()->getCamera(m_linkedCameraIndex);
+	float3 pos = camera.getPosition();
+	float3 dir = camera.getForward();
+
+	Scene* scene = SceneItem::getScene();
+	const std::vector<std::shared_ptr<Worm>>& worms = *scene->getGameObjects<Worm>();
+	for (size_t i = 0; i < worms.size(); i++)
+	{
+		float distance = m_pickaxeRange; // pickaxe range
+		float3 iPos, iNorm;
+		worms[i]->damageRay(pos, dir, distance, iPos, iNorm, m_pickaxeDamage, Client::getInstance()->m_clientId);
+	}
 }
 
 void PlayerClient::dropMinerals()
@@ -1096,8 +1166,7 @@ void PlayerClient::checkForMineralDrop()
 		float distanceToDrop = DirectX::SimpleMath::Vector3::Distance(mineraldrop->at(m)->getPosition(), this->getPosition());
 		if (distanceToDrop <= 1 && !mineraldrop->at(m)->isMarkedForDeletion())
 		{
-			AudioController::getInstance()->quickPlay("mineral_pickup", 0.1f);
-
+			MineralDrop::playPickupSound();
 			DropAmountEvent event;
 			event.minerals = mineraldrop->at(m)->getMinerals();
 			event.dispatch();

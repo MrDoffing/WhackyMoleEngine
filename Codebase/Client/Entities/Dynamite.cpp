@@ -8,6 +8,8 @@
 #include "GamePadHandler.h"
 #include "MineralShard.h"
 #include "Powerup.h"
+#include "Worm.h"
+#include "DecorationObject.h"
 
 void Dynamite::setDynamiteId(int id)
 {
@@ -184,6 +186,11 @@ void Dynamite::explode()
 		exp.position = explosionPosition;
 		exp.radius = m_blastRadius;
 		Client::getInstance()->addExplosion(exp);
+
+		// damage worms
+		const std::vector<std::shared_ptr<Worm>>& worms = *scene->getGameObjects<Worm>();
+		for (size_t i = 0; i < worms.size(); i++)
+			worms[i]->damageSphere(explosionPosition, m_blastRadius, (float)m_blastDamage, Client::getInstance()->m_clientId);
 	}
 
 	// wake up mineral shards
@@ -199,7 +206,7 @@ void Dynamite::explode()
 		}
 	}
 
-	// If player is within explosition raditus
+	// If player is within explosition radius
 	float bombDistanceToPlayer = DirectX::SimpleMath::Vector3::Distance(scene->m_player.getPosition(), explosionPosition);
 	GP::getInstance()->startBombVibration(bombDistanceToPlayer);
 	if (bombDistanceToPlayer <= m_blastRadius)
@@ -266,6 +273,18 @@ void Dynamite::explode()
 		}
 		Profiler::stop();
 	}
+
+	Profiler::start("Check decor objects");
+	const std::vector<std::shared_ptr<DecorationObject>>* decor = scene->getGameObjects<DecorationObject>();
+	for (int m = 0; m < decor->size(); m++)
+	{
+		float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(decor->at(m)->getPosition(), explosionPosition);
+		if (bombDistanceToMineral <= m_blastRadius)
+		{
+			decor->at(m)->takeDamage(true);
+		}
+	}
+	Profiler::stop();
 
 	float3 explosionDir;
 	const std::vector<std::shared_ptr<Dynamite>>* dynamites = scene->getGameObjects<Dynamite>();

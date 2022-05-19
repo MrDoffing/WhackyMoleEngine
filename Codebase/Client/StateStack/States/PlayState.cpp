@@ -3,6 +3,7 @@
 #include "Controls.h"
 #include "Profiler.h"
 #include "States.h"
+#include "Worm.h"
 
 void PlayState::calculateTimeLimit(int seconds)
 {
@@ -165,6 +166,10 @@ void PlayState::onEvent(const Event* e)
 		m_powerUpText->setText(L"Infinite grapple picked up!");
 
 	}
+	else if (BenchmarkEvent::getEventID() == id)
+	{
+		pop_one(false);
+	}
 }
 
 void PlayState::drawLoadingScreen()
@@ -272,6 +277,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<Event_PowerupPickup_QuickPick>();
 	EventListener::attach<Event_PowerupPickup_Cluster>();
 	EventListener::attach<Event_PowerupPickup_QuickGrapple>();
+	EventListener::attach<BenchmarkEvent>();
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
@@ -341,16 +347,12 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_playerInformation = std::make_unique<PlayerInformation>(GridPosition(GRID_X::X1, GRID_Y::Y1, 300.0f, 100.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
 	m_playerInformation->setSkew(0.0f, -5.0f);
 
-	m_dropPickup = std::make_unique<Text>(GridPosition(GRID_X::X17, GRID_Y::Y2, 100.0f, 40.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"+ 0");
-	m_dropOnDeath = std::make_unique<Text>(GridPosition(GRID_X::X17, GRID_Y::Y2, 100.0f, 40.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"- 0");
-	m_dropPickup->setSkew(0.0f, -5.0f);
-	m_dropOnDeath->setSkew(0.0f, -5.0f);
-
 	// Top of the HUD
 	m_timeLimitText = std::make_unique<Text>(GridPosition(GRID_X::X13, GRID_Y::Y1, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP), textTimeLimit, L"Time Left:");
 	m_timeLimitIcon = std::make_unique<SVGLoader>(GridPosition(GRID_X::X7, GRID_Y::Y1, 40.0f, 40.0f, GRID_POSITION_TYPE::TOP), L"time8_8.svg");
 	m_hotspotNotice = std::make_unique<HotspotEventNotice>(GridPosition(GRID_X::X10, GRID_Y::Y5, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP), textHotspotSpawnNotice, L"A hotspot has spawned!");
 	m_objectiveText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y3, 250.0f, 50.0f, GRID_POSITION_TYPE::TOP), textObjective, L"Objective:");
+	m_larryWarning = std::make_unique<SVGLoader>(GridPosition(GRID_X::X10, GRID_Y::Y8, 80.0f, 80.0f, GRID_POSITION_TYPE::TOP), L"LarryWarning.svg");
 
 	// Botton of the HUD
 	m_powerUpText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y3, 500.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM), textHotspotSpawnNotice, L":");
@@ -465,6 +467,11 @@ void PlayState::update(double dt)
 
 		if (Controls::controlPressed(Controls::PAUSE))
 			m_inPauseMenu = !m_inPauseMenu;
+
+#if DEV_MODE
+		if (IO::get()->keyPressed(DirectX::Keyboard::H))
+			m_renderHud = !m_renderHud;
+#endif
 
 		if (m_inPauseMenu)
 			IO::get()->setMouseModeAbsolute();
@@ -619,17 +626,6 @@ void PlayState::update(double dt)
 		m_playerInformation->update(dt);
 		Profiler::stop();
 
-		// Should the pickup text be rendered
-		if (m_pickUpCooldown <= 0)
-		{
-			m_wasPickedUp = false;
-		}
-		else
-		{
-			m_pickUpCooldown -= (float)dt;
-			m_wasPickedUp = true;
-		}
-
 		// Should the damage flash be rendered
 		if (m_flashCooldown <= 0.0f)
 		{
@@ -642,6 +638,27 @@ void PlayState::update(double dt)
 			m_renderDamageFlash = true;
 		}
 
+		//Larry warning
+		if (Client::getInstance()->m_playerScoreInventory >= MINERAL_AGGRO_COUNT)
+		{
+			m_larryWarningTimer += dt;
+
+			if (m_larryWarningTimer < 10.0)
+				m_showLarryWarning = true;
+			else if (m_larryWarningTimer < 20.0)
+				m_showLarryWarning = false;
+			else
+				m_larryWarningTimer = 0.0;
+
+			m_larryWarningSize += 8.0 * dt;
+			m_larryWarning->setScale(1.0f + 0.1f * (float)sin(m_larryWarningSize));
+		}
+		else
+		{
+			m_showLarryWarning = false;
+			m_larryWarningTimer = 0.0;
+		}
+		
 		// Update UI animation and feedback
 		m_crosshair.updateHitmarker(dt);
 		m_hotspotNotice->update(dt);
@@ -774,24 +791,28 @@ void PlayState::draw()
 
 void PlayState::drawUI()
 {
+	Profiler::start("Begin 2D Draw");
 	Graphics2D::BeginDraw();
+	Profiler::stop();
 	if (m_inLoadingScreen)
 	{
 		drawLoadingScreen();
 	}
 	else if (m_sceneManager.isLoaded())
 	{
-		if (Client::getInstance()->m_gameState == ClientGameState::inGame || !Client::getInstance()->m_networkActive)
+		if (Client::getInstance()->m_gameState == ClientGameState::inGame || !Client::getInstance()->m_networkActive && m_renderHud)
 		{
 			Profiler::start("SceneManager");
 			m_sceneManager->drawUI();
 			Profiler::stop();
 
+			Profiler::start("Damage Effect");
 			m_damageEffect.render();
 			if (m_renderDamageFlash)
 			{
 				m_damageFlash.render();
 			}
+			Profiler::stop();
 
 			Profiler::start("Cooldowns");
 			m_bombCooldown->render();
@@ -811,6 +832,11 @@ void PlayState::drawUI()
 
 			Profiler::start("Leaderboard");
 			m_playerInformation->render();
+			Profiler::stop();
+
+			Profiler::start("LarryWarning");
+			if (m_showLarryWarning)
+				m_larryWarning->render();
 			Profiler::stop();
 
 			if (Client::getInstance()->m_gameState != ClientGameState::offline)
@@ -863,7 +889,8 @@ void PlayState::drawUI()
 			if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 			{
 				Profiler::start("Crosshair");
-				m_crosshair.render();
+				if (!m_playerDead)
+					m_crosshair.render();
 				Profiler::stop();
 			}
 			else
@@ -872,8 +899,10 @@ void PlayState::drawUI()
 				m_mouse.render();
 			}
 
+			Profiler::start("FPS");
 			m_fpsText->setText(L"FPS: " + std::to_wstring((int)std::ceil(m_fps)));
 			m_fpsText->render();
+			Profiler::stop();
 
 #if DEV_MODE
 			std::wstring wstr = L"offline";
@@ -887,16 +916,22 @@ void PlayState::drawUI()
 			m_protocolText->setText(wstr);
 			m_protocolText->render();
 #endif
+			Profiler::start("Hotspot");
 			m_hotspotNotice->render();
+			Profiler::stop();
 		}
 		else
 		{
 			if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+			{
 				m_pauseMenu.drawUI();
+				m_mouse.render();
+			}
 		}
 	}
-
+	Profiler::start("End 2D Draw");
 	Graphics2D::EndDraw();
+	Profiler::stop();
 }
 
 void PlayState::play()

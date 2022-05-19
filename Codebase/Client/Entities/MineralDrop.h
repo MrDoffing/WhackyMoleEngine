@@ -23,4 +23,5 @@ public:
 	int getDropId();
 	void setModelName(std::string name);
 	void setColor(float3 color);
+	static void playPickupSound();
 };

@@ -47,6 +47,12 @@ Killfeed::Killfeed(GridPosition position) noexcept
 
 void Killfeed::addKill(std::wstring murderName, std::wstring weaponImageFile, std::wstring victimName)
 {
+	// Get rid of spaces in order to calculate text width
+	std::wstring noSpaceVictim = victimName;
+	std::wstring noSpaceMurder = murderName;
+	std::replace(noSpaceVictim.begin(), noSpaceVictim.end(), ' ', '^');
+	std::replace(noSpaceMurder.begin(), noSpaceMurder.end(), ' ', '^');
+
 	// Create objects and place them out correctly based on the amount currently in the killfeed
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Blogger Sans", 24.0f);
 	textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
@@ -54,11 +60,12 @@ void Killfeed::addKill(std::wstring murderName, std::wstring weaponImageFile, st
 
 	// Currently we construct a kill from right to left as it is positioned on the right side of the screen
 	Kill killEvent;
-	
+
 	// The victim
-	killEvent.victim = std::make_shared<Text>(GridPosition(), textFormat, victimName);
+	killEvent.victim = std::make_shared<Text>(GridPosition(), textFormat, noSpaceVictim);
 	float width = 0.0f;
 	killEvent.victim->getTextLayout()->DetermineMinWidth(&width);
+	killEvent.victim->setText(victimName);
 	width = width + this->m_textPadding * 2.0f;
 	D2D1_RECT_F victimPositon = calculatePosition(width, this->m_gridPosition.getAbsolutePosition().m_right, row);
 	killEvent.victim->setAbsolutePosition(victimPositon);
@@ -72,8 +79,9 @@ void Killfeed::addKill(std::wstring murderName, std::wstring weaponImageFile, st
 	killEvent.weapon = std::make_shared<SVGLoader>(GridPosition(weaponPositon.left, weaponPositon.right, weaponPositon.top, weaponPositon.bottom), weaponImageFile);
 
 	// The murder
-	killEvent.murder = std::make_shared<Text>(GridPosition(), textFormat, murderName);
+	killEvent.murder = std::make_shared<Text>(GridPosition(), textFormat, noSpaceMurder);
 	killEvent.murder->getTextLayout()->DetermineMinWidth(&width);
+	killEvent.murder->setText(murderName);
 	width = width + this->m_textPadding * 2.0f;
 	D2D1_RECT_F murderPositon = calculatePosition(width, weaponPositon.left, row);
 	killEvent.murder->setAbsolutePosition(murderPositon);
@@ -84,7 +92,6 @@ void Killfeed::addKill(std::wstring murderName, std::wstring weaponImageFile, st
 	killEvent.background->setColor(0x2e222f);
 	killEvent.background->setOpacity(0.75f);
 	killEvent.background->toggleOutline(false);
-
 
 	this->m_killfeed.push_back(killEvent);
 }
