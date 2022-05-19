@@ -5,7 +5,7 @@
 #include "AnimationRepository.h"
 #include "ImpenetrableBox.h"
 #include "Mineral.h"
-
+#include "Worm.h"
 
 void Scene::addGameObject(std::shared_ptr<GameObject> obj)
 {
@@ -31,12 +31,17 @@ void Scene::addGameObject(std::shared_ptr<GameObject> obj)
 			if (obj->hasTag((Taggable::Tag)i))
 				m_gameObjects_tagReference[i]->push_back(obj);
 		}
+
+		obj->onInitilization();
 	}
 }
 
 void Scene::removeGameObject(size_t idx)
 {
 	std::shared_ptr<GameObject> obj = m_gameObjects->at(idx);
+	// unlink from scene
+	obj->onDestruction();
+	obj->unlink();
 	// remove from class reference list
 	int cid = (int)obj->getClassID();
 	if (cid != -1)
@@ -84,6 +89,44 @@ void Scene::resizeClassIDList(size_t size)
 	}
 }
 
+std::shared_ptr<GameObject> Scene::createObjectFromNetworkClass(NetworkObjectIdentifier::NetworkClass networkClass)
+{
+	std::shared_ptr<GameObject> obj;
+	switch (networkClass)
+	{
+	case NetworkObjectIdentifier::NOT_Worm:
+		obj = std::make_shared<Worm>();
+		break;
+	}
+	return obj;
+}
+
+void Scene::onMessage(int type, sf::Packet& message)
+{
+	SceneMessageType t = (SceneMessageType)type;
+	switch (t)
+	{
+	case Scene::MT_CreateObject: {
+		int netClass;
+		int networkID;
+		message >> networkID;
+		message >> netClass;
+		float3 position, scale;
+		DirectX::SimpleMath::Quaternion rotation;
+		message >> position;
+		message >> rotation;
+		message >> scale;
+		std::shared_ptr<GameObject> obj = createObjectFromNetworkClass((NetworkObjectIdentifier::NetworkClass)netClass);
+		obj->setClient(networkID);
+		addGameObject(obj);
+		obj->setPosition(position);
+		obj->setRotation(rotation);
+		obj->setScale(scale);
+		//ErrorLogger::log("(Scene::onMessage) Created network object [" + std::to_string(netClass) + "] with NetworkID(" + std::to_string(networkID) + ")"); // useful debug message
+		break;
+	}
+	}
+}
 
 bool Scene::removeGameObject(std::shared_ptr<GameObject> obj)
 {
@@ -97,6 +140,34 @@ bool Scene::removeGameObject(std::shared_ptr<GameObject> obj)
 		}
 	}
 	return false; // didnt find object
+}
+
+std::shared_ptr<GameObject> Scene::createNetworkGameObject(NetworkObjectIdentifier::NetworkClass networkClass, float3 position, DirectX::SimpleMath::Quaternion rotation, float3 scale)
+{
+	std::shared_ptr<GameObject> obj = createObjectFromNetworkClass(networkClass);
+	if (obj.get())
+	{
+		// set network id
+		obj->setHost(NetworkObjectIdentifier::CreateNetworkID()); // generate and set network id
+		// add to scene
+		addGameObject(obj);
+		obj->setPosition(position);
+		obj->setRotation(rotation);
+		obj->setScale(scale);
+
+		// sync to other clients
+		sf::Packet message = NetworkObjectIdentifier::createObjectMessage(MT_CreateObject);
+		message << obj->getNetworkID();
+		int netClass = (int)networkClass;
+		message << netClass;
+		message << position;
+		message << rotation;
+		message << scale;
+		NetworkObjectIdentifier::broadcastMessage(message);
+
+		//ErrorLogger::log("(Scene::createNetworkGameObject) Created network object [" + std::to_string(networkClass) + "] with NetworkID(" + std::to_string(obj->getNetworkID()) + ")"); // useful debug message
+	}
+	return obj;
 }
 
 std::shared_ptr<GameObject> Scene::getGameObject(InstanceID id)
@@ -126,6 +197,16 @@ void Scene::reset()
 void Scene::init()
 {
 
+}
+
+void Scene::update(double dt)
+{
+	for (size_t i = 0; i < m_gameObjects->size(); i++)
+		m_gameObjects->at(i)->update(dt);
+	cleanGameObjectList(); // remove all gameobject marked for deletion
+	collectMessages();
+	
+	m_pathfindingManager.update(dt);
 }
 
 void Scene::imgui_properties()
@@ -181,7 +262,7 @@ std::shared_ptr<GameObject> Scene::raycast(float3 rayPosition, float3 rayDirecti
 	return obj;
 }
 
-Scene::Scene()
+Scene::Scene() : NetworkObjectIdentifier(NetworkObjectIdentifier::ReservedIdentifier::RI_Scene)
 {
 	m_gameObjects = std::make_shared<std::vector<std::shared_ptr<GameObject>>>();
 	for (size_t i = 0; i < Taggable::Tag::NrOfTags; i++)
@@ -214,10 +295,14 @@ Scene::Scene()
 	m_player.setScale(0.25f);
 	m_player.load("sphere.fbx");
 
+	m_pathfindingManager.link(this);
+
 }
 
 Scene::~Scene()
 {
 	Physics::get()->setActiveScene(m_sceneId);
 	Physics::get()->destroyScene(m_sceneId);
+
+	m_pathfindingManager.waitUntilEmpty(); // must wait until all created threads are finished
 }

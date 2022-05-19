@@ -95,6 +95,7 @@ public:
 	void startDigAnimation();
 
 	void takeDamage(float newHealth, float distanceToPlayer);
+	void takeDamage(float damage);
 
 	void initialize(Scene* sc);
 

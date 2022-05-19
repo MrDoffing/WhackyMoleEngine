@@ -107,8 +107,6 @@ void Client::handlePackages()
 		sf::Packet incomingPacket = m_receivedPackets.front();
 		m_receivedPacketsMutex.unlock();
 
-		int temp;
-
 		ServerToClient::packageType type;
 		while (incomingPacket >> type)
 		{
@@ -123,7 +121,6 @@ void Client::handlePackages()
 			else if (type == ServerToClient::packageType::Explosion)
 			{
 				std::vector<NetShared::Explosion> vec;
-				incomingPacket >> temp;
 				incomingPacket >> vec;
 
 				for (int i = 0; i < vec.size(); i++)
@@ -134,7 +131,6 @@ void Client::handlePackages()
 			else if (type == ServerToClient::packageType::Mineral)
 			{
 				std::vector<NetShared::MineralDamage> vec;
-				incomingPacket >> temp;
 				incomingPacket >> vec;
 
 				for (int i = 0; i < vec.size(); i++)
@@ -145,7 +141,6 @@ void Client::handlePackages()
 			else if (type == ServerToClient::packageType::Drop)
 			{
 				std::vector<NetShared::PlayerDrop> vec;
-				incomingPacket >> temp;
 				incomingPacket >> vec;
 
 				for (int i = 0; i < vec.size(); i++)
@@ -158,7 +153,6 @@ void Client::handlePackages()
 			else if (type == ServerToClient::packageType::PowerupEvent)
 			{
 				std::vector<NetworkPowerup> vec;
-				incomingPacket >> temp;
 				incomingPacket >> vec;
 
 				for (int i = 0; i < vec.size(); i++)
@@ -171,7 +165,6 @@ void Client::handlePackages()
 			else if (type == ServerToClient::packageType::PowerupBoxEvent)
 			{
 				std::vector<NetworkPowerupBox> vec;
-				incomingPacket >> temp;
 				incomingPacket >> vec;
 
 				for (int i = 0; i < vec.size(); i++)
@@ -184,7 +177,6 @@ void Client::handlePackages()
 			else if (type == ServerToClient::packageType::DamageDecorEvent)
 			{
 				std::vector<NetworkDecor> vec;
-				incomingPacket >> temp;
 				incomingPacket >> vec;
 
 				for (int i = 0; i < vec.size(); i++)
@@ -200,7 +192,6 @@ void Client::handlePackages()
 				bool allReady = true;
 
 				std::vector<ServerToClient::ReadySet> vec;
-				incomingPacket >> temp;
 				incomingPacket >> vec;
 
 				for (size_t i = 0; i < vec.size(); i++)
@@ -219,7 +210,6 @@ void Client::handlePackages()
 			else if (type == ServerToClient::packageType::PlayerData)
 			{
 				std::vector<PlayerData> vec;
-				incomingPacket >> temp;
 				incomingPacket >> vec;
 
 				if (!m_useUdp)
@@ -235,7 +225,6 @@ void Client::handlePackages()
 			else if (type == ServerToClient::packageType::LobbyList)
 			{
 				std::vector<ServerToClient::Lobby> vec;
-				incomingPacket >> temp;
 				incomingPacket >> vec;
 
 				for (int i = 0; i < vec.size(); i++)
@@ -307,7 +296,6 @@ void Client::handlePackages()
 			{
 				resetScoreBoard();
 				std::vector<ServerToClient::ScoreBoardEntry> vec;
-				incomingPacket >> temp;
 				incomingPacket >> vec;
 				for (size_t i = 0; i < vec.size(); i++)
 				{
@@ -361,9 +349,7 @@ void Client::handlePackages()
 				std::cout << "History\n";
 				std::vector<NetShared::Explosion> expVec;
 				std::vector<NetShared::MineralDamage> minVec;
-				incomingPacket >> temp;
 				incomingPacket >> expVec;
-				incomingPacket >> temp;
 				incomingPacket >> minVec;
 
 				for (int i = 0; i < expVec.size(); i++)
@@ -381,16 +367,16 @@ void Client::handlePackages()
 				event.murder = std::wstring(killfeedEntry.killer.begin(), killfeedEntry.killer.end());
 				event.victim = std::wstring(killfeedEntry.victim.begin(), killfeedEntry.victim.end());
 				if (killfeedEntry.damageType == NetShared::DamageType::Dynamite)
-				{
 					event.weapon = L"bomb.svg";
-				}
-				else if (killfeedEntry.damageType == NetShared::DamageType::Pickaxe) {
+				else if (killfeedEntry.damageType == NetShared::DamageType::Pickaxe)
 					event.weapon = L"pickaxe.svg";
+				else if (killfeedEntry.damageType == NetShared::DamageType::Bug)
+				{
+					event.murder = L"Larry"; // overwrite murderer
+					event.weapon = L"bugKill.svg";
 				}
 				else
-				{
 					event.weapon = L"crown.svg";
-				}
 				event.dispatch();
 			}
 			else if (type == ServerToClient::packageType::MineralDropStream)
@@ -431,6 +417,30 @@ void Client::handlePackages()
 					m_animationEvents->push_back(animations.at(i));
 				m_animationMutex->unlock();
 			}*/
+			else if (type == ServerToClient::GeneralBroadcast)
+			{
+				// read packet
+				int networkID;
+				incomingPacket >> networkID;
+
+				// add message to storage
+				ObjectMessages* objMessages = nullptr;
+				for (size_t i = 0; i < m_objectMessages.size(); i++)
+				{
+					if (m_objectMessages[i].m_networkID == networkID)
+					{
+						objMessages = &m_objectMessages[i];
+						break;
+					}
+				}
+				if (objMessages == nullptr)
+				{
+					m_objectMessages.push_back(ObjectMessages(networkID));
+					objMessages = &m_objectMessages.back();
+				}
+				objMessages->m_messageQueue.push(incomingPacket);
+				break; // have to break loop
+			}
 		}
 
 		m_receivedPacketsMutex.lock();
@@ -506,8 +516,6 @@ void Client::receiveUdpMessage()
 			{
 			case sf::Socket::Done:
 				//std::cout << "Received packet!" << std::endl;
-				int temp;
-				incomingPacket >> temp;
 				incomingPacket >> playerData;
 
 				if (playerData.size() > 0)
@@ -701,6 +709,31 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 	}
 }
 
+bool Client::getPlayerStatsFromID(int serverID, ServerToClient::ScoreBoardData& stats)
+{
+	m_workMutex.lock();
+	bool found = false;
+	for (size_t ists = 0; ists < m_playerStats.size(); ists++)
+	{
+		if (m_playerStats[ists].id == serverID)
+		{
+			stats = m_playerStats[ists];
+			found = true;
+			break;
+		}
+	}
+	m_workMutex.unlock();
+	return found;
+}
+
+ServerToClient::ScoreBoardData Client::getPlayerStats(size_t idx)
+{
+	m_workMutex.lock();
+	ServerToClient::ScoreBoardData ret = m_playerStats[idx];
+	m_workMutex.unlock();
+	return ret;
+}
+
 void Client::startReceivingThread()
 {
 	//Start regular receiver thread
@@ -839,6 +872,24 @@ void Client::dealDamageToMineral(int id, int dmg)
 		m_tcpPacket << ClientToServer::packageType::Mineral;
 		m_tcpPacket << mde;
 	}
+}
+
+std::queue<sf::Packet>* Client::getObjectMessageQueue(int networkID)
+{
+	for (size_t i = 0; i < m_objectMessages.size(); i++)
+		if (m_objectMessages[i].m_networkID == networkID)
+			return &m_objectMessages[i].m_messageQueue;
+	return nullptr;
+}
+
+sf::Packet Client::createClientPacket() const
+{
+	sf::Packet packet;
+	ClientToServer::Header header;
+	header.clientId = m_clientId;
+	header.lobbyId = m_lobbyId;
+	packet << header;
+	return packet;
 }
 
 void Client::addScore(int score)
@@ -1142,6 +1193,9 @@ void Client::depositMinerals(int nrOfMinerals)
 {
 	m_tcpPacket << ClientToServer::packageType::Deposit;
 	m_tcpPacket << nrOfMinerals;
+
+	if (m_gameState == ClientGameState::offline)
+		m_playerScoreBank++; // increment bank score if offline
 }
 
 bool Client::isScoreBoardEmpty() const
@@ -1164,10 +1218,11 @@ void Client::changecolor(float3 color)
 	m_tcpPacket << color;
 }
 
-void Client::setLobbySettings(int gameTime, int pointsGoal, int mineralDensity, float mapsize, uint32_t seed, bool teams)
+void Client::setLobbySettings(int gameTime, int pointsGoal, int wormCount, int mineralDensity, float mapsize, uint32_t seed, bool teams)
 {
 	m_lobbySettings.gameTime = gameTime;
 	m_lobbySettings.pointsGoal = pointsGoal;
+	m_lobbySettings.wormCount = wormCount;
 	m_lobbySettings.mineralDensity = mineralDensity;
 	m_lobbySettings.mapsize = mapsize;
 	m_lobbySettings.seed = seed;
@@ -1236,7 +1291,7 @@ bool Client::claimMineralDrop(int id, int score)
 
 }
 
-void Client::pushToOutGoingPackets(sf::Packet packet)
+void Client::pushToOutGoingPackets(const sf::Packet& packet)
 {
 	m_outGoingMutex.lock();
 	m_outGoingPackets.push(packet);

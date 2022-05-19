@@ -162,7 +162,7 @@ void AudioController::updateStream(std::shared_ptr<SoundData> soundData)
 
 ALuint AudioController::readFile(const std::string& path)
 {
-	
+
 	sf::InputSoundFile file;
 	if (!file.openFromFile(path))
 	{
@@ -263,20 +263,16 @@ SoundID AudioController::genID()
 
 std::string AudioController::convertErrorCode(ALenum errorCode)
 {
-	std::string errorString;
-
-	switch (errorCode) 
+	switch (errorCode)
 	{
-		case AL_NO_ERROR: errorString = "AL_NO_ERROR";
-		case AL_INVALID_NAME: errorString = "AL_INVALID_NAME";
-		case AL_INVALID_ENUM: errorString = "AL_INVALID_ENUM";
-		case AL_INVALID_VALUE: errorString = "AL_INVALID_VALUE";
-		case AL_INVALID_OPERATION: errorString = "AL_INVALID_OPERATION";
-		case AL_OUT_OF_MEMORY: errorString = "AL_OUT_OF_MEMORY";
-		default: errorString = "Unknown error code";
+	case AL_NO_ERROR: return "AL_NO_ERROR";
+	case AL_INVALID_NAME: return"AL_INVALID_NAME";
+	case AL_INVALID_ENUM: return"AL_INVALID_ENUM";
+	case AL_INVALID_VALUE: return"AL_INVALID_VALUE";
+	case AL_INVALID_OPERATION: return"AL_INVALID_OPERATION";
+	case AL_OUT_OF_MEMORY: return"AL_OUT_OF_MEMORY";
+	default: return "Unknown error code";
 	}
-
-	return errorString;
 }
 
 void AudioController::printAlError()
@@ -317,7 +313,7 @@ AudioController::AudioController()
 	alGenAuxiliaryEffectSlots(1, &m_effectSlot);
 	alGenEffects(1, &m_effect);
 	alGetError();
-	
+
 }
 
 AudioController::~AudioController()
@@ -522,7 +518,7 @@ void AudioController::update(double dt)
 			}
 			else if (m_playlist[i]->looping)
 			{
-					alSourcei(m_playlist[i]->source, AL_LOOPING, true);
+				alSourcei(m_playlist[i]->source, AL_LOOPING, true);
 			}
 
 			alSourcePlay(m_playlist[i]->source);
@@ -577,7 +573,7 @@ std::weak_ptr<SoundData> AudioController::createSoundData(std::string sound, Sou
 
 		if (effectIndex != -1)
 			ErrorLogger::logWarning("(AudioController) Data from file " + sound + m_fileEnding + " is being streamed even though it exists in memory");
-		
+
 		if (!soundData->fileStream.openFromFile(m_pre_path + sound + m_fileEnding))
 		{
 			ErrorLogger::logError("(AudioController) failed opeing stream to sound: " + m_pre_path + sound + m_fileEnding);
@@ -673,7 +669,7 @@ void AudioController::quickPlay(std::string sound, float volume, float pitch)
 	alGenSources(1, &soundData->source);
 	soundData->buffers.push_back(m_library[effectIndex].buffer);
 	alSourcei(soundData->source, AL_BUFFER, m_library[effectIndex].buffer);
-	
+
 
 	soundData->id = genID();
 	soundData->startPlaying = true;

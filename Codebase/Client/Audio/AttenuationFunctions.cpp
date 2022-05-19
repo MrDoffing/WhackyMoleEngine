@@ -30,3 +30,13 @@ float negativeExponentialAttenuation(float x, float rolloff, float offset)
 
 	return y;
 }
+
+float customNegativeExponentialAttenuation(float x, float rolloff, float offset)
+{
+	if (x >= offset)
+		return 0;
+
+	float y = pow(1 - x / offset, rolloff);
+	y = Clamp<float>(y, 0, 1);
+	return y;
+}

@@ -35,6 +35,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\GameObject.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Identifier.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\DebugDraw.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\NetworkObjectIdentifier.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\SceneItem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Taggable.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Transformation.h" />
@@ -46,8 +47,10 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MineralDepositEffect.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MineralDrop.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MineralShard.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\PathfindingManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Pickaxe.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\StationLocaliser.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Worm.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\D3DGame.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\DrawableOctree.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Graphics2D.h" />
@@ -221,6 +224,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\GameObject.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Identifier.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\DebugDraw.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\NetworkObjectIdentifier.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\SceneItem.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Taggable.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Transformation.cpp" />
@@ -232,8 +236,10 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MineralDepositEffect.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MineralDrop.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MineralShard.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\PathfindingManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Pickaxe.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\StationLocaliser.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Worm.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\D3DGame.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\DrawableOctree.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Graphics2D.cpp" />

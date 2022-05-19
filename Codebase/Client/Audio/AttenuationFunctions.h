@@ -22,6 +22,11 @@ float exponentialAttenuation(float x, float rolloff, float offset);
 // Interactive visualization: https://www.desmos.com/calculator/lsyyx3csfm
 float negativeExponentialAttenuation(float x, float rolloff, float offset);
 
+// Function defined as (1-x/offset)^rolloff where rolloff is between 0 to inf+ and offset is between 0 to inf+.
+// Function returns 0 if x is greater than offset.
+// Interactive visualization: https://www.desmos.com/calculator/xjplotcnvq
+float customNegativeExponentialAttenuation(float x, float rolloff, float offset);
+
 struct AttenuationModel
 {
 	AttenuationFunction function = exponentialAttenuation;

@@ -59,6 +59,12 @@ private:
 	std::unique_ptr<Text> m_mineralsAmount;
 	std::unique_ptr<Healthbar> m_healthBar;
 
+	//Larry warning
+	std::unique_ptr<SVGLoader> m_larryWarning;
+	bool m_showLarryWarning = false;
+	double m_larryWarningSize = 1.0;
+	double m_larryWarningTimer = 0.0;
+
 	// Time limit
 	float m_timeLimit;
 	std::unique_ptr<Text> m_timeLimitText;

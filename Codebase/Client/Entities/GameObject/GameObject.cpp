@@ -3,6 +3,10 @@
 #include "MeshRepository.h"
 #include "Physics.h"
 
+void GameObject::onMessage(int type, sf::Packet& message)
+{
+}
+
 void GameObject::update(double dt)
 {
 
@@ -62,6 +66,10 @@ void GameObject::setScale(float3 scale)
 }
 
 void GameObject::onDestruction()
+{
+}
+
+void GameObject::onInitilization()
 {
 }
 

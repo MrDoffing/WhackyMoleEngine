@@ -41,8 +41,7 @@ void DrawableAnimation::update(double dt)
 	//Animator
 	if (m_currentAnimation != nullptr)
 	{
-
-		//------------------- Update animationtime ------------------------------------------------
+		//------------------- Update animation time ------------------------------------------------
 		m_currentAnimationTime += (float)dt * m_animationSpeed;
 
 		std::vector<Keyframe>& keyframes = m_currentAnimation->getKeyframes();
@@ -233,7 +232,7 @@ bool DrawableAnimation::load(std::string fbxAnimationMeshName)
 	if (resource.get() != nullptr)
 	{
 		m_meshAnimation = resource->animation;
-		setAnimation(4, 1.0);
+		setAnimation(0, 1.0);
 		fillPipelineInstance();
 
 		m_outlineRequest->setMesh(m_meshAnimation);

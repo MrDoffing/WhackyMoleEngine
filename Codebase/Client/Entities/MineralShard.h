@@ -38,6 +38,8 @@ private:
 	int m_ownerId = -1;
 	int m_dropId = -1;
 
+	bool m_bugTarget = false;
+
 	std::shared_ptr<ParticleSystem> m_sparkle;
 
 	DrawableMesh m_mesh;
@@ -60,7 +62,7 @@ private:
 
 public:
 	MineralShard(float3 pos = float3(0.f));
-	~MineralShard();
+	void onDestruction() override;
 
 	void update(double dt) override;
 
@@ -83,6 +85,10 @@ public:
 	void init(std::string modelName, float3 color);
 
 	void wakeUp();
+	bool isSleeping();
+
+	bool isTargetForBug() const;
+	void markAsBugTarget(bool state);
 
 };
 

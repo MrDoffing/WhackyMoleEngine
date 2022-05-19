@@ -5,19 +5,6 @@
 #include "MarchingCubeHandler.h"
 #include "Physics.h"
 
-const std::vector<std::vector<std::string>> MineralPlacer::s_mineralSets = {
-		   {"Mineral_type0_0.fbx","Mineral_type0_1.fbx", "Mineral_type0_2.fbx"},
-		   {"Mineral_type1_0.fbx","Mineral_type1_1.fbx", "Mineral_type1_2.fbx"},
-		   {"Mineral_type2_0.fbx","Mineral_type2_1.fbx", "Mineral_type2_2.fbx"},
-		   {"Mineral_type3_0.fbx","Mineral_type3_1.fbx", "Mineral_type3_2.fbx"}
-};
-const std::vector<std::string> MineralPlacer::s_mineralParticles = {
-	   "Mineral_type0_particle.fbx",
-	   "Mineral_type1_particle.fbx",
-	   "Mineral_type2_particle.fbx",
-	   "Mineral_type3_particle.fbx"
-};
-
 vec3D<float> takeAverage(vec3D<float>& map)
 {
 	int3 sizes = getVec3DSizes(map);
@@ -257,7 +244,7 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 		}
 	}
 
-	int nrOfSets = (int)s_mineralSets.size();
+	int nrOfSets = (int)Mineral::s_mineralSets.size();
 	std::string name;
 
 	int random;
@@ -274,14 +261,14 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 			{
 				random = rand();
 				index = random % possibleLocations.size();
-				colorIndex = random % Mineral::s_colors.size();
+				colorIndex = random % Mineral::s_mineralColors.size();
 				pos = possibleLocations[index];
 				possibleLocations.erase(possibleLocations.begin() + index);
 				mineralsPerPos = (int)floorf(RandomFloat(2, 4));
 			}
-			outObjects[i]->setModelDestructionSteps(s_mineralSets[random % nrOfSets]);
-			outObjects[i]->setParticleMesh(s_mineralParticles[random % nrOfSets]);
-			outObjects[i]->setColor(Mineral::s_colors[colorIndex]);
+			outObjects[i]->setModelDestructionSteps(Mineral::s_mineralSets[random % nrOfSets]);
+			outObjects[i]->setParticleMesh(Mineral::s_mineralParticles[random % nrOfSets]);
+			outObjects[i]->setColor(Mineral::s_mineralColors[colorIndex]);
 			if (mc.isInGround(pos))
 			{
 				mc.destroySphere(pos, 0.6f);
@@ -381,20 +368,20 @@ void MineralPlacer::placeHotspot(MarchingCubeHandler& mc, std::vector<std::share
 	int random;
 	int colorIndex;
 	int mineralsPerPos = 3;
-	int nrOfSets = (int)s_mineralSets.size();
+	int nrOfSets = (int)Mineral::s_mineralSets.size();
 	// place minerals
 	for (size_t i = 0; i < nrof; i++)
 	{
 		if (i % mineralsPerPos == 0)
 		{
 			random = rand();
-			colorIndex = random % Mineral::s_colors.size();
+			colorIndex = random % Mineral::s_mineralColors.size();
 			mineralsPerPos = (int)floorf(RandomFloat(2, 4));
 
 		}
-		outObjects[i]->setModelDestructionSteps(s_mineralSets[random % nrOfSets]);
-		outObjects[i]->setParticleMesh(s_mineralParticles[random % nrOfSets]);
-		outObjects[i]->setColor(Mineral::s_colors[colorIndex]);
+		outObjects[i]->setModelDestructionSteps(Mineral::s_mineralSets[random % nrOfSets]);
+		outObjects[i]->setParticleMesh(Mineral::s_mineralParticles[random % nrOfSets]);
+		outObjects[i]->setColor(Mineral::s_mineralColors[colorIndex]);
 		outObjects[i]->setScale(float3(1.f));
 	}
 	// scale hotspot

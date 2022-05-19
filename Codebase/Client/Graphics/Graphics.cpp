@@ -3065,8 +3065,8 @@ void Graphics::pushLight(std::shared_ptr<DrawablePointLight> light)
 void Graphics::pushLight(std::shared_ptr<DrawableSpotlight> light)
 {
 	DirectX::BoundingFrustum bf = getActiveCamera().getBoundingFrustum();
-	DirectX::BoundingSphere bs(light->m_data.m_position, light->m_data.m_radius);
-	if (bf.Contains(bs)) // check if in frustum
+	DirectX::BoundingFrustum bfLight(light->m_camera.getBoundingFrustum());
+	if (bf.Contains(bfLight)) // check if in frustum
 	{
 		light->m_draw = true;
 		if (!light->m_bound)

@@ -404,6 +404,7 @@ physx::PxRigidDynamic* Physics::generateTriangleMeshCollider(const std::vector<f
 	//meshShape->setFlag(physx::PxShapeFlag::eSCENE_QUERY_SHAPE, true); // Needed for character controller interaction
 
 	meshActor->attachShape(*meshShape);
+	meshShape->release();
 	meshActor->setName("TriangleMesh");
 	meshActor->userData = nullptr;
 	m_scenes[m_activeSceneId]->addActor(*meshActor);

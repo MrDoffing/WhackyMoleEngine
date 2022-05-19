@@ -10,6 +10,7 @@
 #include "Mineralhotspot.h"
 #include "Powerup.h"
 #include "ClusterBomb.h"
+#include "Worm.h"
 
 void SceneManager::gameModeUpdate(IO* io, float dt)
 {
@@ -846,6 +847,31 @@ void SceneManager::callSrand()
 	srand(seed);
 }
 
+void SceneManager::createWorms(size_t wormCount)
+{
+	while (wormCount > 0)
+	{
+		float3 rPos = RandomFloat3() * m_scene.m_mc->getScale();
+		float3 rDir = RandomFloat3(-1, 1);
+		rDir.Normalize();
+		float distance = 100;
+		float3 intersectionPosition, intersectionNormal;
+		if (m_scene.m_mc->raycast(rPos, rDir, distance, intersectionPosition, intersectionNormal))
+		{
+			float3 forward = intersectionNormal.Cross(float3::Up);
+			forward.Normalize();
+			float3 left = intersectionNormal.Cross(forward);
+			left.Normalize();
+			float4x4 rotMat = float4x4(left, intersectionNormal, forward);
+			DirectX::SimpleMath::Quaternion rotation = DirectX::SimpleMath::Quaternion::CreateFromRotationMatrix(rotMat);
+			rotation = rotation * DirectX::SimpleMath::Quaternion::CreateFromAxisAngle(intersectionNormal, RandomFloat(0, DirectX::XM_2PI));
+
+			m_scene.createNetworkGameObject(NetworkObjectIdentifier::NetworkClass::NOT_Worm, intersectionPosition, rotation);
+			wormCount--;
+		}
+	}
+}
+
 float3 SceneManager::calcDynamitePos()
 {
 	Camera& camera = Graphics::getInstance()->getCamera(0);
@@ -971,9 +997,7 @@ void SceneManager::update(double dt)
 
 	// Update all gameobjects in scene
 	Profiler::start("GameObjects");
-	for (size_t i = 0; i < m_scene.m_gameObjects->size(); i++)
-		m_scene.m_gameObjects->at(i)->update(dt);
-	m_scene.cleanGameObjectList(); // remove all gameobject marked for deletion
+	m_scene.update(dt);
 
 	m_stationLocaliser.update(dt);
 	m_bombWarnings.update(dt);
@@ -1096,6 +1120,11 @@ void SceneManager::createCave()
 	if (networkClient->m_networkActive && !m_syncedCaveCreated && networkClient->m_lobbySettings.seed != NULL)
 	{
 		generateCave(networkClient->m_lobbySettings.nrOfPlayers, networkClient->m_lobbySettings.seed, networkClient->m_placeInVector);
+
+		// Create worms if host
+		if (Client::getInstance()->m_clientId == Client::getInstance()->getPlayerStats(0).id)
+			createWorms(Client::getInstance()->m_lobbySettings.wormCount);
+
 		m_syncedCaveCreated = true;
 		m_caveCreated = false;
 	}
@@ -1110,6 +1139,9 @@ void SceneManager::createCave()
 		generateCave(8, rand(), 0);
 		m_caveCreated = true;
 		m_syncedCaveCreated = false;
+
+		// Create Worms
+		createWorms(10);
 	}
 }
 

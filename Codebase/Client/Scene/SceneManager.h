@@ -91,6 +91,8 @@ private:
 	float m_benchmarkTimer = 0.0f;
 	void updateBenchmark(float dt);
 
+	void createWorms(size_t wormCount);
+
 public:
 	Scene& getScene();
 

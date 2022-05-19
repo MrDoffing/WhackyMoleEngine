@@ -30,7 +30,7 @@ template <typename TYPE> static TYPE Clamp(TYPE v, TYPE v_min, TYPE v_max)
 /* Lerp between two values. Parameters require addition and multiplication operators! */
 template <typename VARTYPE> static VARTYPE Lerp(VARTYPE t1, VARTYPE t2, float mix)
 {
-	return t1 * (1 - mix) + t2 * mix;
+	return (VARTYPE)(t1 * (1 - mix) + t2 * mix);
 }
 
 /* Modulus operation that also affects negative values */
@@ -137,4 +137,18 @@ static DirectX::BoundingBox calcBoundingBoxFromPoints(const std::vector<float3>&
 	DirectX::BoundingBox bb;
 	DirectX::BoundingBox::CreateFromPoints(bb, pmin, pmax);
 	return bb;
+}
+
+static bool SphereRayIntersection(float3 rayPosition, float3 rayDirection, float& distance, DirectX::BoundingSphere sphere, float3& intersectionPosition, float3& intersectionNormal)
+{
+	float maxDist = distance;
+	if (sphere.Intersects(rayPosition, rayDirection, maxDist))
+	{
+		distance = maxDist;
+		intersectionPosition = rayPosition + rayDirection * distance;
+		intersectionNormal = intersectionPosition - sphere.Center;
+		intersectionNormal.Normalize();
+		return true;
+	}
+	return false;
 }
