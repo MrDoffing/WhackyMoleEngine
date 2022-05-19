@@ -62,7 +62,7 @@ void DepositStation::updatePileAnimation(double dt)
 	float totalFrameTime = m_pileAnimation.getCurrentAnimationLastFrameTime();
 	float currentFrameTime = m_pileAnimation.getFrameTime();
 	
-	float gemsDiff = m_depositedAmountTotal - m_depositedAmountTotalAnimated;
+	float gemsDiff = m_storedMinerals - m_depositedAmountTotalAnimated;
 
 	float increaseThisFrame = (float)dt * gemsDiff;
 	float partOfWhole = increaseThisFrame / (float)maxGems;
@@ -181,7 +181,7 @@ void DepositStation::update(double dt)
 			{
 				m_depositTimer = 0.0;
 				m_depositNumber++;
-				m_depositedAmountTotal++;
+				storeMinerals(1);
 				this->sendInteractUIEvent();
 				AudioController::getInstance()->quickPlay("deposit");
 				Client::getInstance()->depositMinerals(1);
