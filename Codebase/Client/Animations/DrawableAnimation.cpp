@@ -226,6 +226,35 @@ void DrawableAnimation::update(double dt)
 	}
 }
 
+void DrawableAnimation::updateSimple(double dt, bool loop)
+{
+	std::vector<Keyframe>& keyframes = m_currentAnimation->getKeyframes();
+	if (keyframes.back().timestamp < m_currentAnimationTime)
+	{
+		if (loop)
+			m_currentAnimationTime -= keyframes.back().timestamp;
+		else 
+			return;
+	}
+
+	if (m_currentAnimation != nullptr)
+	{
+		//------------------- Update animation time ------------------------------------------------
+		m_currentAnimationTime += (float)dt * m_animationSpeed;
+	}
+	for (int i = m_currentKeyframeIndex; keyframes[i].timestamp <= m_currentAnimationTime && i < keyframes.size(); i++)
+	{
+		Keyframe frame = keyframes[i];
+		if (frame.timestamp <= m_currentAnimationTime)
+		{
+			m_currentFrameTime = keyframes[i].timestamp;
+			m_result = keyframes[i];
+		}
+	}
+	m_meshAnimation->updateCBufferMatrices(m_result, m_cbuffer_boneMatrices);
+
+}
+
 bool DrawableAnimation::load(std::string fbxAnimationMeshName)
 {
 	std::shared_ptr<AnimationResource> resource = AnimationRepository::getInstance()->get(fbxAnimationMeshName);
@@ -445,6 +474,16 @@ void DrawableAnimation::getChildIndexes(Bone* parentBone, std::vector<int>& inde
 		}
 	}
 
+}
+
+float DrawableAnimation::getCurrentAnimationLastFrameTime() const
+{
+	return m_currentAnimation->getKeyframes().back().timestamp;
+}
+
+float DrawableAnimation::getFrameTime() const
+{
+	return m_currentFrameTime;
 }
 
 void DrawableAnimation::setAnimationOnBone(int boneIndex, int animationIndex)

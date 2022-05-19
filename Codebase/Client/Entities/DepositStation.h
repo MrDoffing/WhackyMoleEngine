@@ -2,6 +2,7 @@
 #include "GameObject.h"
 #include "SpotLight.h"
 #include "DrawableMesh.h"
+#include "DrawableAnimation.h"
 #include "Sound.h"
 
 class DepositStation : public GameObject
@@ -32,9 +33,14 @@ private:
 
 	float m_mapHeight = 0;
 
+	DrawableAnimation m_pileAnimation;
+	float m_depositedAmountTotal = 0.f;
+	float m_depositedAmountTotalAnimated = 0.f;
+
 	void initSpotLights();
 	void updateSpotlightAnimationDirections();
 	void updateSpotlights(double dt);
+	void updatePileAnimation(double dt);
 	void sendInteractUIEvent();
 	void _draw(const float4x4& matrix) override;
 public:
