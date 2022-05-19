@@ -80,7 +80,7 @@ private:
 	0,	8,	16,	32,	64, //Mineral density
 	3,	10,	20,	30,	40, //Map size
 	0,	300,60,	30,	15, //Hot spot frequency (interval)
-	0,	60,	5,	2,	1 // Power up frequency (threshold)
+	0,	60,	8,	2,	1 // Power up frequency (threshold)
 	};
 
 	struct FlipThroughOptions
