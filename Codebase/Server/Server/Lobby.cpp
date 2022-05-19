@@ -647,6 +647,10 @@ void Lobby::sendTcpPackage()
 			}
 			attemptStartGame();
 		}
+		else
+		{
+			m_oldNumberOfPlayers = 0;
+		}
 
 		/* Playerdata streaming*/
 		std::vector<PlayerData> pdVec;
