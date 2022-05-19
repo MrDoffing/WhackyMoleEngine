@@ -8,6 +8,8 @@ private:
 	D2D1_POINT_2F m_position;
 	D2D1_ELLIPSE m_mouseCircle;
 	Color m_color;
+	Color m_clickColor;
+	Color m_outline;
 
 	void scale() override;
 	void update() override;

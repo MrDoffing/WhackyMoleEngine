@@ -13,6 +13,7 @@
 #include "GPUProfiler.h"
 #include "GamePadHandler.h"
 #include "Settings.h"
+#include "SoundLab.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
@@ -119,6 +120,7 @@ int D3DGame::run()
 	bool showGamePadSettings = false;
 	bool showPvdConnctor = false;
 	bool showNetwork = false;
+	bool showSoundLab = false;
 
 	while (msg.message != WM_QUIT)
 	{
@@ -132,9 +134,13 @@ int D3DGame::run()
 		else
 		{
 			Profiler::start("Game Loop");
+			Profiler::getInstance()->benchmarkStartTimeStamp("Game Loop");
 			m_timer.update();
 			double dt = m_timer.getDt();
 
+			/* -- Update -- */
+			Profiler::start("Update");
+			Profiler::getInstance()->benchmarkStartTimeStamp("Update");
 			Profiler::start("Audio Controller update");
 			AudioController::getInstance()->update(dt);
 			Profiler::stop();
@@ -147,9 +153,6 @@ int D3DGame::run()
 #endif
 
 			MeshRepository::getInstance()->update(dt);
-
-			/* -- Update -- */
-			Profiler::start("Update");
 
 			// start imgui frame
 			Profiler::start("Start ImGui frame");
@@ -185,6 +188,7 @@ int D3DGame::run()
 						ImGui::Checkbox("GamePad", &showGamePadSettings);
 						ImGui::Checkbox("Pvd Connector", &showPvdConnctor);
 						ImGui::Checkbox("Networking", &showNetwork);
+						ImGui::Checkbox("SoundLab", &showSoundLab);
 						ImGui::EndMenu();
 					}
 					ImGui::EndMainMenuBar();
@@ -242,9 +246,19 @@ int D3DGame::run()
 					Client::getInstance()->imguiProperties();
 				ImGui::End();
 			}
+			if (showSoundLab)
+			{
+				if (ImGui::Begin("SoundLab", &showSoundLab, ImGuiWindowFlags_AlwaysAutoResize))
+				{
+					static SoundLab soundLab;
+					soundLab.imGuiProperties(dt);
+				}
+				ImGui::End();
+			}
 			Profiler::stop();
 #endif
 			Profiler::stop();
+			Profiler::getInstance()->benchmarkStopTimeStamp("Update");
 
 			//Update network client
 			Client::getInstance()->update(dt);
@@ -252,6 +266,7 @@ int D3DGame::run()
 			/* -- Draw -- */
 			GPUProfiler::start("Game Loop");
 			Profiler::start("Draw");
+			Profiler::getInstance()->benchmarkStartTimeStamp("Draw");
 			Profiler::start("Draw 3D");
 			Graphics::getInstance()->newFrame(); // clear resources
 			Profiler::start("Draw Instance Pushes");
@@ -284,6 +299,7 @@ int D3DGame::run()
 			Profiler::stop();
 
 			Profiler::stop();
+			Profiler::getInstance()->benchmarkStopTimeStamp("Draw");
 
 			/* -- PRESENT -- */
 			Profiler::start("Present");
@@ -296,6 +312,7 @@ int D3DGame::run()
 				PostQuitMessage(0); // Push exit event to windows
 
 			Profiler::stop();
+			Profiler::getInstance()->benchmarkStopTimeStamp("Game Loop");
 			GPUProfiler::stop("Game Loop");
 		}
 	}

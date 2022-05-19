@@ -84,6 +84,13 @@ private:
 	uint32_t getSeed() const;
 	void callSrand();
 
+	//Benchmark stuff
+	bool m_benchmark = false;
+	std::vector<float3> m_benchmarkCameraSteps;
+	int m_benchmarkIndex = 0;
+	float m_benchmarkTimer = 0.0f;
+	void updateBenchmark(float dt);
+
 	void createWorms(size_t wormCount);
 
 public:
@@ -105,6 +112,7 @@ public:
 
 	void orbitPlayer(int id);
 
+	void startBenchmark();
 };
 
 class SceneManagerLoader : public SceneManager, public ThreadedResourceItem {

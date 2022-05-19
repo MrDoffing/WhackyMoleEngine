@@ -563,6 +563,12 @@ bool PlayerClient::isAlive()
 	return !m_dead;
 }
 
+void PlayerClient::hideTools(bool hide)
+{
+	m_pickaxe.setVisibility(!hide);
+	m_grapplingHook.setVisibility(!hide);
+}
+
 void PlayerClient::respawn()
 {
 	Client::getInstance()->respawn();
@@ -1144,8 +1150,7 @@ void PlayerClient::checkForMineralDrop()
 		float distanceToDrop = DirectX::SimpleMath::Vector3::Distance(mineraldrop->at(m)->getPosition(), this->getPosition());
 		if (distanceToDrop <= 1 && !mineraldrop->at(m)->isMarkedForDeletion())
 		{
-			AudioController::getInstance()->quickPlay("mineral_pickup", 0.1f);
-
+			MineralDrop::playPickupSound();
 			DropAmountEvent event;
 			event.minerals = mineraldrop->at(m)->getMinerals();
 			event.dispatch();

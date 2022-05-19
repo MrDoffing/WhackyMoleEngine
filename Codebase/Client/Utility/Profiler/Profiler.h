@@ -214,6 +214,15 @@ private:
 	std::vector<std::string> getPathFromQueue();
 	std::mutex m_mtx;
 
+	//Benchmark variables
+	bool m_benchmarkStarted = false;
+	LARGE_INTEGER m_benchmarkGameLoop;
+	LARGE_INTEGER m_benchmarkUpdate;
+	LARGE_INTEGER m_benchmarkDraw;
+	std::vector<float> m_gameLoopTimes;
+	std::vector<float> m_updateTimes;
+	std::vector<float> m_drawTimes;
+
 	void plotMemory(float timeShown);
 	void plotCpuAndGpu(float timeShown);
 	void plotFps(float timeShown);
@@ -245,4 +254,13 @@ public:
 	void update(double dt);
 	void imgui_timings();
 	void imgui_graphs();
+
+	//Start benchmark recording
+	void startBenchmark();
+	//Stop benchmark recording and process data
+	void stopBenchmark();
+
+	//Used for benchmark to measure specific profiler timestamps
+	void benchmarkStartTimeStamp(std::string id);
+	void benchmarkStopTimeStamp(std::string id);
 };

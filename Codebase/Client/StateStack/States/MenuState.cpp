@@ -12,11 +12,17 @@ void MenuState::onEvent(const Event* e)
 	{
 		push<PlayState>();
 	}
+
+	if (BenchmarkEvent::getEventID() == id)
+	{
+		push<BenchmarkState>();
+	}
 }
 
 MenuState::MenuState() : StateItem("MenuState")
 {
 	EventListener::attach<StartGameEvent>();
+	EventListener::attach<BenchmarkEvent>();
 
 	// Push UI state to local state stack
 	m_UIstateStack.push<StartUIState>();

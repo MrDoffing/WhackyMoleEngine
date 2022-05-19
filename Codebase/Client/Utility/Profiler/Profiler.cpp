@@ -2,6 +2,7 @@
 #include "Profiler.h"
 #include "ErrorLogger.h"
 #include "IOHandler.h"
+#include "Events.h"
 
 Profiler Profiler::m_this;
 
@@ -17,10 +18,11 @@ void Profiler::start(std::string identifier)
 
 LONGLONG Profiler::stop()
 {
-	m_this.m_mtx.lock();
 	LONGLONG returnTime = 0;
-	Recording rec("", 0);
 #if DEV_MODE
+	m_this.m_mtx.lock();
+	Recording rec("", 0);
+
 	if (m_this.m_queue.size() == 0)
 	{
 		ErrorLogger::logWarning("(Profiler::stop) Failed recording time: Queue empty!");
@@ -33,9 +35,9 @@ LONGLONG Profiler::stop()
 		m_this.m_collection.add(path, rec);
 		returnTime = rec.getElapsedMilliseconds();
 	}
-#endif
 
 	m_this.m_mtx.unlock();
+#endif
 	return returnTime;
 }
 
@@ -252,10 +254,6 @@ void Profiler::update(double dt)
 		m_fastNumberOfFrames = 0;
 		m_fastRefreshTimer = 0.0;
 	}
-
-	//Press R to save benchmark run to a csv file
-	/*if (IO::get()->keyPressed(DirectX::Keyboard::R))
-		saveBenchmark();*/
 }
 
 void Profiler::imgui_timings()
@@ -275,6 +273,29 @@ void Profiler::imgui_graphs()
 	plotFps(shownTime);
 	plotCpuAndGpu(shownTime);
 	plotMemory(shownTime);
+}
+
+void Profiler::startBenchmark()
+{
+	m_benchmarkStarted = true;
+	m_gameLoopTimes.clear();
+	m_updateTimes.clear();
+	m_drawTimes.clear();
+	QueryPerformanceCounter(&m_benchmarkGameLoop);
+	QueryPerformanceCounter(&m_benchmarkUpdate);
+	QueryPerformanceCounter(&m_benchmarkDraw);
+}
+
+void Profiler::stopBenchmark()
+{
+	m_benchmarkStarted = false;
+
+	BenchmarkFinishedEvent bf;
+	bf.gameLoop = m_gameLoopTimes;
+	bf.update = m_updateTimes;
+	bf.draw = m_drawTimes;
+	
+	bf.dispatch();
 }
 
 void Profiler::updateRamUsage()
@@ -430,5 +451,52 @@ void Profiler::saveBenchmark()
 	else
 	{
 		ErrorLogger::logError("Could not open benchmarking file. Perhaps the folder is missing");
+	}
+}
+
+void Profiler::benchmarkStartTimeStamp(std::string id)
+{
+	if (m_benchmarkStarted)
+	{
+		if (id == "Game Loop")
+		{
+			QueryPerformanceCounter(&m_benchmarkGameLoop);
+		}
+		else if (id == "Update")
+		{
+			QueryPerformanceCounter(&m_benchmarkUpdate);
+		}
+		else if (id == "Draw")
+		{
+			QueryPerformanceCounter(&m_benchmarkDraw);
+		}
+	}
+}
+
+void Profiler::benchmarkStopTimeStamp(std::string id)
+{
+	if (m_benchmarkStarted)
+	{
+		if (id == "Game Loop")
+		{
+			LARGE_INTEGER t;
+			QueryPerformanceCounter(&t);
+			LONGLONG micro = (t.QuadPart - m_benchmarkGameLoop.QuadPart) * 1000000;
+			m_gameLoopTimes.push_back(micro / m_frequency.QuadPart * 0.001f);
+		}
+		else if (id == "Update")
+		{
+			LARGE_INTEGER t;
+			QueryPerformanceCounter(&t);
+			LONGLONG micro = (t.QuadPart - m_benchmarkUpdate.QuadPart) * 1000000;
+			m_updateTimes.push_back(micro / m_frequency.QuadPart * 0.001f);
+		}
+		else if (id == "Draw")
+		{
+			LARGE_INTEGER t;
+			QueryPerformanceCounter(&t);
+			LONGLONG micro = (t.QuadPart - m_benchmarkDraw.QuadPart) * 1000000;
+			m_drawTimes.push_back(micro / m_frequency.QuadPart * 0.001f);
+		}
 	}
 }

@@ -11,6 +11,7 @@ private:
 
 	std::unique_ptr<Button> m_backButton;
 	std::unique_ptr<Button> m_resetButton;
+	std::unique_ptr<Button> m_benchmarkButton;
 	std::unique_ptr<Button> m_videoButton;
 	std::unique_ptr<Button> m_audioButton;
 	std::unique_ptr<Button> m_controlsButton;

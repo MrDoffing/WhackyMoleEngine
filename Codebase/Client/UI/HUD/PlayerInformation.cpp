@@ -642,6 +642,8 @@ void PlayerInformation::inventoryChange(int change, float timer)
 	
 	if (m_pickUpChange < 0)
 		m_pickUpText.setText(std::to_wstring(m_pickUpChange));
+	else if (m_pickUpChange == 0)
+		m_pickUpText.setText(L"-" + std::to_wstring(m_pickUpChange));
 	else
 		m_pickUpText.setText(L"+" + std::to_wstring(m_pickUpChange));
 
