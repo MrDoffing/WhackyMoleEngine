@@ -31,9 +31,9 @@
      borderopacity="1.0"
      inkscape:pageopacity="0"
      inkscape:pageshadow="2"
-     inkscape:zoom="14.738026"
-     inkscape:cx="13.850519"
-     inkscape:cy="25.88607"
+     inkscape:zoom="3.6845065"
+     inkscape:cx="98.089925"
+     inkscape:cy="32.318371"
      inkscape:document-units="px"
      inkscape:current-layer="layer1"
      inkscape:document-rotation="0"
@@ -55,7 +55,7 @@
         <dc:format>image/svg+xml</dc:format>
         <dc:type
            rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title></dc:title>
+        <dc:title />
       </cc:Work>
     </rdf:RDF>
   </metadata>
@@ -63,19 +63,6 @@
      inkscape:label="Layer 1"
      inkscape:groupmode="layer"
      id="layer1">
-    <path
-       id="path959"
-       style="fill:none;stroke:#3e3546;stroke-width:0.802217;stroke-linecap:round;stroke-miterlimit:2"
-       d="M 106.64142,-33.740041 C 80.013371,-26.304272 63.045961,-3.4528037 68.608611,17.482006 l 49.227809,-13.7465097 6.28971,-3.05530997 2.8007,0.51687997 3.62992,-1.01361997 5.50434,-5.47199003 3.61444,2.92563 1.70719,-0.47672 8.43286,-9.4526203 5.44664,5.5768703 0.7461,-0.20835 5.10512,-12.1084803 c -4.14437,-14.717303 -24.70418,-22.74666 -54.47202,-14.707827 z"
-       sodipodi:nodetypes="cccccccccccccc" />
-    <path
-       id="path964"
-       style="fill:none;stroke:#3e3546;stroke-width:0.802217;stroke-linecap:round;stroke-miterlimit:2"
-       d="M 166.72527,0.31894364 158.55108,10.608756 h -0.7741 l -3.74602,-6.8367935 -10.66551,6.8367935 h -1.77096 l -2.69545,-3.7899498 -6.77373,3.7899498 h -3.76721 l -2.55953,-1.2510875 -6.88176,1.2510875 H 67.528219 A 50.410411,39.495338 0 0 0 117.93857,50.10402 50.410411,39.495338 0 0 0 168.34894,10.608756 Z" />
-    <path
-       style="fill:none;stroke:#000000;stroke-width:0.290833px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
-       d="m 102.91685,-12.749654 -22.617349,-37.142899 11.91239,-6.515035 -3.53174,-14.035666 20.874119,-6.811509 -32.077659,2.22082 4.33835,15.215939 -15.50069,9.854145 33.19224,39.206985 z"
-       id="path1018" />
     <path
        id="path1022"
        style="fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.152988;stroke-linecap:round;stroke-miterlimit:2"
