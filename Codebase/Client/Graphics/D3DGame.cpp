@@ -13,6 +13,7 @@
 #include "GPUProfiler.h"
 #include "GamePadHandler.h"
 #include "Settings.h"
+#include "SoundLab.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
@@ -119,6 +120,7 @@ int D3DGame::run()
 	bool showGamePadSettings = false;
 	bool showPvdConnctor = false;
 	bool showNetwork = false;
+	bool showSoundLab = false;
 
 	while (msg.message != WM_QUIT)
 	{
@@ -186,6 +188,7 @@ int D3DGame::run()
 						ImGui::Checkbox("GamePad", &showGamePadSettings);
 						ImGui::Checkbox("Pvd Connector", &showPvdConnctor);
 						ImGui::Checkbox("Networking", &showNetwork);
+						ImGui::Checkbox("SoundLab", &showSoundLab);
 						ImGui::EndMenu();
 					}
 					ImGui::EndMainMenuBar();
@@ -241,6 +244,15 @@ int D3DGame::run()
 			{
 				if (ImGui::Begin("Networking", &showNetwork, ImGuiWindowFlags_AlwaysAutoResize))
 					Client::getInstance()->imguiProperties();
+				ImGui::End();
+			}
+			if (showSoundLab)
+			{
+				if (ImGui::Begin("SoundLab", &showSoundLab, ImGuiWindowFlags_AlwaysAutoResize))
+				{
+					static SoundLab soundLab;
+					soundLab.imGuiProperties(dt);
+				}
 				ImGui::End();
 			}
 			Profiler::stop();
