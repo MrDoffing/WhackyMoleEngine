@@ -15,3 +15,4 @@
 #include "ConnectingUIState.h"
 #include "ScoreUIState.h"
 #include "ControlsUIState.h"
+#include "BenchmarkState.h"

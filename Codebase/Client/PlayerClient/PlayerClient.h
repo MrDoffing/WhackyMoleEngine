@@ -155,6 +155,7 @@ public:
 	bool isOnGround();
 	bool isOnGroundContinuous(float time = 0.1f);	// isOnGround constantly fluctuates while on ground, even standing still. This hopes to be more reliable for continuous onGround behaviur
 	bool isAlive();
+	void hideTools(bool hide);
 
 	void respawn();
 

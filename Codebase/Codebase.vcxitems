@@ -78,6 +78,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\StateItem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\StateStack.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\BenchmarkState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ConnectingUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ControlsUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\CreditsUIState.h" />
@@ -197,6 +198,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\Sound.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\EnvironmentalAudioManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\SoundEvents.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\SoundLab.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\EffectMixer.cpp" />
@@ -259,6 +261,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Scene\SceneManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\StateItem.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\StateStack.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\BenchmarkState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ConnectingUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ControlsUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\CreditsUIState.cpp" />
@@ -404,5 +407,6 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\Sound.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\EnvironmentalAudioManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\SoundEvents.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\SoundLab.cpp" />
   </ItemGroup>
 </Project>

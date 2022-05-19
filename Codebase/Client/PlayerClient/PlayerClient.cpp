@@ -144,7 +144,7 @@ void PlayerClient::onEvent(const Event* e)
 	{
 		m_powerupTimeQuickGrapple = m_powerupDurationQuickGrapple;
 		m_grapplingHook.setInfiniteRange(true);
-		m_grapplingHook.setChangesToMax();		
+		m_grapplingHook.setChangesToMax();
 	}
 	if (PlayerNearDepositStationEvent::getEventID() == id)
 	{
@@ -364,7 +364,7 @@ void PlayerClient::update(double dt)
 
 		m_landingTimer += (float)dt;
 		m_pickaxeTimer += (float)dt;
-		if (/*!m_pickaxe.isAnimationPlaying()*/ m_pickaxeTimer > 0.1 &&!m_dead)
+		if (/*!m_pickaxe.isAnimationPlaying()*/ m_pickaxeTimer > 0.1 && !m_dead)
 		{
 			if ((abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05) && isOnGroundContinuous())
 			{
@@ -462,9 +462,9 @@ void PlayerClient::update(double dt)
 		m_grapplingHook.activate();
 		if (m_pickaxeTimer > 0.1 && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Grapple && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
 		{
-			
+
 			changeAnimation(NetShared::AnimationEvent::AnimationType::Grapple, 1.0f);
-			
+
 		}
 	}
 	m_grapplingHook.update(dt);
@@ -560,6 +560,12 @@ bool PlayerClient::isOnGroundContinuous(float time)
 bool PlayerClient::isAlive()
 {
 	return !m_dead;
+}
+
+void PlayerClient::hideTools(bool hide)
+{
+	m_pickaxe.setVisibility(!hide);
+	m_grapplingHook.setVisibility(!hide);
 }
 
 void PlayerClient::respawn()
@@ -1140,8 +1146,7 @@ void PlayerClient::checkForMineralDrop()
 		float distanceToDrop = DirectX::SimpleMath::Vector3::Distance(mineraldrop->at(m)->getPosition(), this->getPosition());
 		if (distanceToDrop <= 1 && !mineraldrop->at(m)->isMarkedForDeletion())
 		{
-			AudioController::getInstance()->quickPlay("mineral_pickup", 0.1f);
-
+			MineralDrop::playPickupSound();
 			DropAmountEvent event;
 			event.minerals = mineraldrop->at(m)->getMinerals();
 			event.dispatch();
