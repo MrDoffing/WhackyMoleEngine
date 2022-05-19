@@ -644,7 +644,7 @@ void PlayState::update(double dt)
 		}
 
 		//Larry warning
-		if (Client::getInstance()->m_playerScoreInventory >= MINERAL_AGGRO_COUNT)
+		if (Client::getInstance()->m_playerScoreInventory >= MINERAL_AGGRO_COUNT && Client::getInstance()->m_lobbySettings.wormCount > 0)
 		{
 			m_larryWarningTimer += dt;
 
