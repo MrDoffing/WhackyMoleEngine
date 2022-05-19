@@ -6,6 +6,8 @@
 #include "PointLight.h"
 #include "PathfindingManager.h"
 
+#define MINERAL_AGGRO_COUNT 20
+
 class Worm : public GameObject {
 private:
 	enum WormMessage {
@@ -141,7 +143,6 @@ private:
 	const float m_attackDamage = 15.f; // damage done each attack cycle
 	const float m_attackTime = 0.5f; // time between attacks
 	const float m_submissionTime = 3.f; // seconds until bug gives up on hunting player
-	const int m_mineralAggroCount = 15;
 
 	float m_attackTimer = 0; // attack cooldown timer
 	float m_outOfReachTimer = 0; // bug will give up on hunting player if it cant reach him

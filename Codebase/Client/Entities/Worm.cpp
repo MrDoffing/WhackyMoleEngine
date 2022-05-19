@@ -578,7 +578,7 @@ float Worm::calcScore(float3 position, int mineralValue)
 	float score = -1;
 	float distance = (position - getPosition()).Length();
 	if (distance < m_sensingRange) {
-		if (mineralValue >= m_mineralAggroCount)
+		if (mineralValue >= MINERAL_AGGRO_COUNT)
 			score = mineralValue * (1 - distance / m_sensingRange);
 	}
 	return score;

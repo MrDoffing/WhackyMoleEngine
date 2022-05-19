@@ -3,6 +3,7 @@
 #include "Controls.h"
 #include "Profiler.h"
 #include "States.h"
+#include "Worm.h"
 
 void PlayState::calculateTimeLimit(int seconds)
 {
@@ -638,7 +639,7 @@ void PlayState::update(double dt)
 		}
 
 		//Larry warning
-		if (Client::getInstance()->m_playerScoreInventory >= 15)
+		if (Client::getInstance()->m_playerScoreInventory >= MINERAL_AGGRO_COUNT)
 		{
 			m_larryWarningTimer += dt;
 
