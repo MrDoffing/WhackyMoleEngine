@@ -78,6 +78,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\StateItem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\StateStack.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\BenchmarkState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ConnectingUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ControlsUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\CreditsUIState.h" />
@@ -259,6 +260,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Scene\SceneManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\StateItem.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\StateStack.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\BenchmarkState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ConnectingUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ControlsUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\CreditsUIState.cpp" />

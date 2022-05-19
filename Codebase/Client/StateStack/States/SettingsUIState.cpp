@@ -57,6 +57,15 @@ void SettingsUIState::updateVideoTab()
 			m_ssaoList->setSelectedOption(L"HIGH");
 		}
 
+		if (!Client::getInstance()->m_networkActive && m_benchmarkButton->checkMouseClick())
+		{
+			Settings::saveAllSettings();
+			pop_one(false);
+
+			BenchmarkEvent be;
+			be.dispatch();
+		}
+
 		if (m_fovSlider->checkMouseHold())
 		{
 			g->setFov(m_fovSlider->getSliderValue());
@@ -277,6 +286,7 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	m_title = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 1000.0f, 150.0f, GRID_POSITION_TYPE::CENTER), mainTitleTextFormat, L"Settings");
 	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"Back", 10.0f);
 	m_resetButton = std::make_unique<Button>(GridPosition(GRID_X::X8, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"Reset", 10.0f);
+	m_benchmarkButton = std::make_unique<Button>(GridPosition(GRID_X::X15, GRID_Y::Y1, 200.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"Benchmark", 10.0f);
 
 	//Tab buttons
 	m_videoButton = std::make_unique<Button>(GridPosition(GRID_X::XMIN, GRID_Y::Y6, 200.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"Video", 10.0f);
@@ -427,6 +437,9 @@ void SettingsUIState::drawUI()
 	switch (m_currentTab)
 	{
 	case VIDEO:
+		if (!Client::getInstance()->m_networkActive)
+			m_benchmarkButton->render();
+
 		m_fovSlider->render();
 
 		m_fxaaBox->render();

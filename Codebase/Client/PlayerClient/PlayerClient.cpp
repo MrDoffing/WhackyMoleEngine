@@ -562,6 +562,12 @@ bool PlayerClient::isAlive()
 	return !m_dead;
 }
 
+void PlayerClient::hideTools(bool hide)
+{
+	m_pickaxe.setVisibility(!hide);
+	m_grapplingHook.setVisibility(!hide);
+}
+
 void PlayerClient::respawn()
 {
 	Client::getInstance()->respawn();

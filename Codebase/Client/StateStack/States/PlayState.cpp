@@ -165,6 +165,10 @@ void PlayState::onEvent(const Event* e)
 		m_powerUpText->setText(L"Infinite grapple picked up!");
 
 	}
+	else if (BenchmarkEvent::getEventID() == id)
+	{
+		pop_one(false);
+	}
 }
 
 void PlayState::drawLoadingScreen()
@@ -272,6 +276,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<Event_PowerupPickup_QuickPick>();
 	EventListener::attach<Event_PowerupPickup_Cluster>();
 	EventListener::attach<Event_PowerupPickup_QuickGrapple>();
+	EventListener::attach<BenchmarkEvent>();
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
@@ -340,11 +345,6 @@ PlayState::PlayState() : StateItem("PlayState")
 	// Bottom left corner of the HUD
 	m_playerInformation = std::make_unique<PlayerInformation>(GridPosition(GRID_X::X1, GRID_Y::Y1, 300.0f, 100.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
 	m_playerInformation->setSkew(0.0f, -5.0f);
-
-	m_dropPickup = std::make_unique<Text>(GridPosition(GRID_X::X17, GRID_Y::Y2, 100.0f, 40.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"+ 0");
-	m_dropOnDeath = std::make_unique<Text>(GridPosition(GRID_X::X17, GRID_Y::Y2, 100.0f, 40.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textIconFormat, L"- 0");
-	m_dropPickup->setSkew(0.0f, -5.0f);
-	m_dropOnDeath->setSkew(0.0f, -5.0f);
 
 	// Top of the HUD
 	m_timeLimitText = std::make_unique<Text>(GridPosition(GRID_X::X13, GRID_Y::Y1, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP), textTimeLimit, L"Time Left:");
@@ -465,6 +465,11 @@ void PlayState::update(double dt)
 
 		if (Controls::controlPressed(Controls::PAUSE))
 			m_inPauseMenu = !m_inPauseMenu;
+
+#if DEV_MODE
+		if (IO::get()->keyPressed(DirectX::Keyboard::H))
+			m_renderHud = !m_renderHud;
+#endif
 
 		if (m_inPauseMenu)
 			IO::get()->setMouseModeAbsolute();
@@ -619,17 +624,6 @@ void PlayState::update(double dt)
 		m_playerInformation->update(dt);
 		Profiler::stop();
 
-		// Should the pickup text be rendered
-		if (m_pickUpCooldown <= 0)
-		{
-			m_wasPickedUp = false;
-		}
-		else
-		{
-			m_pickUpCooldown -= (float)dt;
-			m_wasPickedUp = true;
-		}
-
 		// Should the damage flash be rendered
 		if (m_flashCooldown <= 0.0f)
 		{
@@ -781,7 +775,7 @@ void PlayState::drawUI()
 	}
 	else if (m_sceneManager.isLoaded())
 	{
-		if (Client::getInstance()->m_gameState == ClientGameState::inGame || !Client::getInstance()->m_networkActive)
+		if (Client::getInstance()->m_gameState == ClientGameState::inGame || !Client::getInstance()->m_networkActive && m_renderHud)
 		{
 			Profiler::start("SceneManager");
 			m_sceneManager->drawUI();
@@ -893,7 +887,10 @@ void PlayState::drawUI()
 		else
 		{
 			if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+			{
 				m_pauseMenu.drawUI();
+				m_mouse.render();
+			}
 		}
 	}
 

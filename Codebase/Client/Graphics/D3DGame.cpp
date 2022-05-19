@@ -132,9 +132,13 @@ int D3DGame::run()
 		else
 		{
 			Profiler::start("Game Loop");
+			Profiler::getInstance()->benchmarkStartTimeStamp("Game Loop");
 			m_timer.update();
 			double dt = m_timer.getDt();
 
+			/* -- Update -- */
+			Profiler::start("Update");
+			Profiler::getInstance()->benchmarkStartTimeStamp("Update");
 			Profiler::start("Audio Controller update");
 			AudioController::getInstance()->update(dt);
 			Profiler::stop();
@@ -147,9 +151,6 @@ int D3DGame::run()
 #endif
 
 			MeshRepository::getInstance()->update(dt);
-
-			/* -- Update -- */
-			Profiler::start("Update");
 
 			// start imgui frame
 			Profiler::start("Start ImGui frame");
@@ -245,6 +246,7 @@ int D3DGame::run()
 			Profiler::stop();
 #endif
 			Profiler::stop();
+			Profiler::getInstance()->benchmarkStopTimeStamp("Update");
 
 			//Update network client
 			Client::getInstance()->update(dt);
@@ -252,6 +254,7 @@ int D3DGame::run()
 			/* -- Draw -- */
 			GPUProfiler::start("Game Loop");
 			Profiler::start("Draw");
+			Profiler::getInstance()->benchmarkStartTimeStamp("Draw");
 			Profiler::start("Draw 3D");
 			Graphics::getInstance()->newFrame(); // clear resources
 			Profiler::start("Draw Instance Pushes");
@@ -280,6 +283,7 @@ int D3DGame::run()
 			Profiler::stop();
 
 			Profiler::stop();
+			Profiler::getInstance()->benchmarkStopTimeStamp("Draw");
 
 			/* -- PRESENT -- */
 			Profiler::start("Present");
@@ -292,6 +296,7 @@ int D3DGame::run()
 				PostQuitMessage(0); // Push exit event to windows
 
 			Profiler::stop();
+			Profiler::getInstance()->benchmarkStopTimeStamp("Game Loop");
 			GPUProfiler::stop("Game Loop");
 		}
 	}
