@@ -734,6 +734,14 @@ ServerToClient::ScoreBoardData Client::getPlayerStats(size_t idx)
 	return ret;
 }
 
+size_t Client::getPlayerStatCount()
+{
+	m_workMutex.lock();
+	size_t count = m_playerStats.size();
+	m_workMutex.unlock();
+	return count;
+}
+
 void Client::startReceivingThread()
 {
 	//Start regular receiver thread

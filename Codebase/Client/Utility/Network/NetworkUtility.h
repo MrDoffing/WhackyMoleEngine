@@ -178,7 +178,7 @@ struct NetShared
 	{
 		int gameTime = -1;
 		int pointsGoal = 100;	//Default value only used for sandbox, gets overwritten everywhere else.
-		int wormCount = 10;
+		int wormCount = 1;
 		int mineralDensity = -1;
 		float mapsize = -1.f;
 		int hotSpotFrequency = -1;

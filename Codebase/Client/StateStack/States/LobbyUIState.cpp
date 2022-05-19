@@ -171,11 +171,11 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_gameRuleSliders[PointsToWin].ruleExplainerBackground->setRoundness(5.0f);
 	m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(1.0f, 500.f);
 
-	m_gameRuleSliders[WormCount].ruleSlider->setSliderBoundries(0.f, 50.f);
+	m_gameRuleSliders[WormCount].ruleSlider->setSliderBoundries(0.f, 5.f);
 	m_gameRuleSliders[WormCount].ruleSlider->setCurrentValue((float)m_standardWormCount);
-	m_gameRuleSliders[WormCount].ruleDescriptor->setText(L"Worm Count");
-	m_gameRuleSliders[WormCount].ruleExplainer->setText(L"Number of worms in the game");
-	m_gameRuleSliders[WormCount].ruleExplainerBackground->setGridPosition(GridPosition(GRID_X(settingsAlignmentX + 8), GRID_Y(sliderHeight - (spacing * GameTime) + 1), 185.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
+	m_gameRuleSliders[WormCount].ruleDescriptor->setText(L"Larry Count");
+	m_gameRuleSliders[WormCount].ruleExplainer->setText(L"Amount of Larrys that spawn for each player");
+	m_gameRuleSliders[WormCount].ruleExplainerBackground->setGridPosition(GridPosition(GRID_X(settingsAlignmentX + 8), GRID_Y(sliderHeight - (spacing * WormCount) + 1), 185.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
 	m_gameRuleSliders[WormCount].ruleExplainerBackground->setOutlineRender(false);
 	m_gameRuleSliders[WormCount].ruleExplainerBackground->setRoundness(5.0f);
 
@@ -574,7 +574,7 @@ void LobbyUIState::update(double dt)
 
 	m_gameRuleSliders[GameTime].ruleDescriptor->setText(L"Game time: " + std::to_wstring((UINT)m_gameRuleSliders[GameTime].ruleSlider->getSliderValue()) + L" min");
 	m_gameRuleSliders[PointsToWin].ruleDescriptor->setText(L"Points to win: " + std::to_wstring((UINT)m_gameRuleSliders[PointsToWin].ruleSlider->getSliderValue()));
-	m_gameRuleSliders[WormCount].ruleDescriptor->setText(L"Worm Count: " + std::to_wstring((UINT)m_gameRuleSliders[WormCount].ruleSlider->getSliderValue()));
+	m_gameRuleSliders[WormCount].ruleDescriptor->setText(L"Larry Count: " + std::to_wstring((UINT)m_gameRuleSliders[WormCount].ruleSlider->getSliderValue()));
 
 }
 
