@@ -1261,10 +1261,10 @@ void Client::resetReadySet()
 	{
 		m_readySet.at(i).readyState = false;
 	}
-	m_matchStartTimer = 4.0;
+	m_matchStartTimer = c_matchStartTimerStartValue;
 }
 
-void Client::updateCountDown(double dt)
+bool Client::updateCountDown(double dt)
 {
 	if (m_gameState == ClientGameState::countdown)
 	{
@@ -1275,12 +1275,15 @@ void Client::updateCountDown(double dt)
 
 			m_useUdp = true;
 			m_udpTimer.reset();
+			return true;
 		}
+		return false;
 	}
 	else
 	{
 		//Reset timer
-		m_matchStartTimer = 3.0;
+		m_matchStartTimer = c_matchStartTimerStartValue;
+		return true;
 	}
 }
 
