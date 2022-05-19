@@ -22,7 +22,19 @@ void Cursor::update()
 void Cursor::draw()
 {
 	this->update();
-	this->setBrush(this->m_color.m_color, this->m_color.m_opacity);
+
+	this->setBrush(this->m_outline.m_color, this->m_outline.m_opacity);
+	Graphics2D::DrawEllipse(this->m_mouseCircle, this->m_brush.Get(), 4.0f);
+
+
+	if(IO::get()->mouseDown(IO::get()->LEFT) || IO::get()->mouseDown(IO::get()->RIGHT) || IO::get()->mouseDown(IO::get()->MIDDLE))
+	{
+		this->setBrush(this->m_clickColor.m_color, this->m_clickColor.m_opacity);
+	}
+	else
+	{
+		this->setBrush(this->m_color.m_color, this->m_color.m_opacity);
+	}
 	Graphics2D::FillEllipse(this->m_mouseCircle, this->m_brush.Get());
 }
 
@@ -40,4 +52,8 @@ Cursor::Cursor() noexcept
 
 	this->m_color.m_color = 0xfbb954;
 	this->m_color.m_opacity = 1.0f;
+	this->m_clickColor.m_color = 0xfb6b1d;
+	this->m_clickColor.m_opacity = 1.0f;
+	this->m_outline.m_color = 0xffffff;
+	this->m_outline.m_opacity = 1.0f;
 }
