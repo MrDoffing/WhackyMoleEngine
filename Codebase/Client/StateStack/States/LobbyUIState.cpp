@@ -81,6 +81,9 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_countDownSound.createSound("countdown");
 	m_countDownSound.setEffects(false);
 
+	m_countDownEndSound.createSound("dogtoy");
+	m_countDownEndSound.setEffects(false);
+
 	// Create button
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonFormat, L"BACK", 10.0f);
 	m_lobbyName = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP), titleTextFormat, L"LOBBY " + std::to_wstring(Client::getInstance()->m_lobbyId));
@@ -371,7 +374,10 @@ void LobbyUIState::update(double dt)
 			Client::getInstance()->setReady(false);
 		}
 	}
-	Client::getInstance()->updateCountDown(dt);
+	if (Client::getInstance()->updateCountDown(dt)) {
+		m_number = int(std::ceil(Client::getInstance()->c_matchStartTimerStartValue + 1));
+	}
+
 	if (Client::getInstance()->m_gameState == ClientGameState::countdown)
 	{
 		float x = (float)Graphics::getInstance()->getClientSize().x;
@@ -383,8 +389,15 @@ void LobbyUIState::update(double dt)
 		if (m_number > int(std::ceil(Client::getInstance()->m_matchStartTimer)))
 		{
 			m_number = int(std::ceil(Client::getInstance()->m_matchStartTimer));
-			m_countDownSound.play();
-			m_countDown->setText((std::to_wstring(m_number)));
+			if (m_number > 1)
+			{
+				m_countDownSound.play();
+			}
+			else
+			{
+				m_countDownEndSound.play();
+			}
+			m_countDown->setText((std::to_wstring(m_number - 1)));
 		}
 	}
 
@@ -437,7 +450,7 @@ void LobbyUIState::update(double dt)
 				{
 					m_seedInput->setError(L"Invalid number");
 				}
-				catch(int i)
+				catch (int i)
 				{
 					input = i;
 				}

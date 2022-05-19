@@ -25,6 +25,7 @@ private:
 
 	std::shared_ptr<Text> m_countDown;
 	Sound m_countDownSound;
+	Sound m_countDownEndSound;
 	int m_number = 10;
 
 	std::unique_ptr<Image> m_loadingImage;

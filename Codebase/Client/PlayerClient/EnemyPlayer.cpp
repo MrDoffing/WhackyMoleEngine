@@ -270,6 +270,11 @@ void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
 	{
 		m_animated_character.setNextAnimation(id, animation.animationSpeed);
 	}
+
+	if (currentId == NetShared::AnimationEvent::AnimationType::Sprint && id == NetShared::AnimationEvent::AnimationType::Sprint)
+	{
+		m_animated_character.setNextAnimation(id, animation.animationSpeed);
+	}
 }
 
 void EnemyPlayer::startDigAnimation()

@@ -37,22 +37,16 @@ void DrawableAnimation::setColor(float3 color)
 void DrawableAnimation::update(double dt)
 {
 	m_timer += (float)dt;
-	
-
-
-
-
 
 	//Animator
 	if (m_currentAnimation != nullptr)
 	{
 		//------------------- Update animation time ------------------------------------------------
 		m_currentAnimationTime += (float)dt * m_animationSpeed;
+
 		std::vector<Keyframe>& keyframes = m_currentAnimation->getKeyframes();
 		if (m_currentAnimationTime >= keyframes.back().timestamp)
 		{
-		
-
 			if (m_currentAnimation->getId() == 9 
 				|| m_currentAnimation->getId() == 14
 				|| m_currentAnimation->getId() == 5 
@@ -96,7 +90,10 @@ void DrawableAnimation::update(double dt)
 			if (frame.timestamp <= m_currentAnimationTime)
 			{
 				index = i;
+				m_currentFrameTime = frame.timestamp;
 
+				
+				//For the head movment 
 				bool first = false;
 				for (int j : m_childIndexes)
 				{
@@ -129,8 +126,18 @@ void DrawableAnimation::update(double dt)
 					}
 
 				}
+				
 				currentFrame = frame; 
 				m_result = frame;
+			}
+		}
+		if (m_currentAnimation->getId() == NetShared::AnimationEvent::AnimationType::Sprint)
+		{
+			if (m_currentKeyframeIndex != keyframes.size())
+			{
+
+				float animWeight = (m_currentAnimationTime - m_currentFrameTime) / (keyframes[m_currentKeyframeIndex + 1].timestamp - m_currentFrameTime);
+				interpolateAnimation(m_result, keyframes[m_currentKeyframeIndex + 1], animWeight, m_result);
 			}
 		}
 
@@ -176,12 +183,14 @@ void DrawableAnimation::update(double dt)
 
 		}
 
+	
+
 		//---Mix the current animation with annother animation on the right arm (For now hardcoded)-------------------------------------
 		if (m_mixAnimation != nullptr) // If there is a animation to mix with 
 		{
-			m_mixAnimationTime += (float)dt * 2.0f; //Update the mix animations time
+			m_mixAnimationTime += (float)dt * m_mixSpeed; //Update the mix animations time
 			std::vector<Keyframe>& mixKeyframes = m_mixAnimation->getKeyframes(); // get the keyframes of the mix animation
-			if (m_mixAnimationTime >= mixKeyframes.back().timestamp) //Check if the mix animation has ended
+			if (m_mixAnimationTime >= mixKeyframes[20].timestamp) //Check if the mix animation has ended
 			{
 				//Reset mix animation to null
 				m_mixAnimation = nullptr;
@@ -212,7 +221,7 @@ void DrawableAnimation::update(double dt)
 				}
 			}
 		}
-
+	
 		m_meshAnimation->updateCBufferMatrices(m_result, m_cbuffer_boneMatrices);
 	}
 }
@@ -245,23 +254,28 @@ void DrawableAnimation::setAnimation(int id, float speed)
 	m_currentAnimationTime = 0.f;
 	m_currentKeyframeIndex = 0;
 	m_animationSpeed = speed;
-
+	m_currentFrameTime = 0;
 	//m_currentKeyframes = m_currentAnimation->getKeyframes();
 
 }
 
 void DrawableAnimation::setNextAnimation(int id, float speed)
 {
-	if (m_timer > 0.5 && m_mixAnimation == nullptr && id == 9)
+	if (m_timer > 0.1 && m_mixAnimation == nullptr && id == 9)//Pickaxe/Dig
 	{
 		m_mixAnimation = m_meshAnimation->getAnimation(id);
 		 m_mixAnimationTime = 0.f;
 		 m_mixKeyframeIndex = 0;
 		 m_timer = 0.f;
+		 m_mixSpeed = speed;
+		
 
-		 
 	}
-	else if(id != 9)
+	else if (m_currentAnimation->getId() == NetShared::AnimationEvent::AnimationType::Sprint && id == NetShared::AnimationEvent::AnimationType::Sprint)
+	{
+		m_animationSpeed = speed;
+	}
+	else if(id != 9) //Not pickaxe/dig
 	{
 		if (m_blendAnimation == m_meshAnimation->getAnimation(id))
 		{
@@ -276,6 +290,7 @@ void DrawableAnimation::setNextAnimation(int id, float speed)
 			m_currentAnimationTime = m_blendAnimationTime;
 			m_currentKeyframeIndex = m_blendKeyframeIndex;
 			m_animationSpeed = speed;
+		
 
 		}
 
@@ -283,7 +298,35 @@ void DrawableAnimation::setNextAnimation(int id, float speed)
 		m_blendAnimationTime = 0.0f;
 		m_blendKeyframeIndex = 0;
 		m_animationSpeed = speed;
+		m_currentFrameTime = 0;
+		
 	}
+	
+}
+
+int DrawableAnimation::interpolateAnimation(Keyframe& currentFrame, Keyframe& blendFrame, float weight, Keyframe& result)
+{
+
+	Keyframe resultingKeyframe;
+	float4x4 resultMat;
+	for (int i = 0; i < m_meshAnimation->getBoneCount(); i++)
+	{
+		bool match = false;
+		for (int j : m_childIndexes) //Ignore head bones/transforms
+		{
+			if (i == j)
+			{
+				match = true;
+				break;
+			}
+		}
+		if (match == false)
+		{
+			resultMat = blendMatrix(currentFrame.transforms[i], blendFrame.transforms[i], weight);
+			result.transforms[i] = resultMat;
+		}
+	}
+	return 0;
 }
 
 void DrawableAnimation::blendAnimation(Keyframe& currentFrame, Keyframe& blendFrame, float weight, Keyframe& result)
