@@ -57,6 +57,7 @@ public:
 	void setColor(float3 color);
 
 	void update(double dt);
+	void updateSimple(double dt, bool loop = true); // simplified without animation transitions
 
 	bool load(std::string fbxAnimationMeshName);
 
@@ -69,6 +70,8 @@ public:
 	void moveBone(int index, float4x4 matrix);
 	Bone* getBone(Bone* parentBone, int index);
 	void getChildIndexes(Bone* parentBone, std::vector<int>& indexes);
+	float getCurrentAnimationLastFrameTime() const;
+	float getFrameTime() const;
 
 	void setAnimationOnBone(int boneIndex, int animationIndex);
 	std::shared_ptr<OutlineRequest> getOutline();

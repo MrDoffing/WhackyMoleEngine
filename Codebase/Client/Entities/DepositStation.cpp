@@ -55,6 +55,24 @@ void DepositStation::updateSpotlights(double dt)
 	}
 }
 
+void DepositStation::updatePileAnimation(double dt)
+{
+	int maxGems = 60; // figure out better
+
+	float totalFrameTime = m_pileAnimation.getCurrentAnimationLastFrameTime();
+	float currentFrameTime = m_pileAnimation.getFrameTime();
+	
+	float gemsDiff = m_storedMinerals - m_depositedAmountTotalAnimated;
+
+	float increaseThisFrame = (float)dt * gemsDiff;
+	float partOfWhole = increaseThisFrame / (float)maxGems;
+	float updateAmount = partOfWhole * totalFrameTime;
+
+	m_pileAnimation.updateSimple((double)updateAmount, false);
+
+	m_depositedAmountTotalAnimated += increaseThisFrame;
+}
+
 void DepositStation::sendInteractUIEvent()
 {
 	PlayerNearDepositStationEvent event;
@@ -73,6 +91,8 @@ void DepositStation::_draw(const float4x4& matrix)
 	m_mesh.setScale(getScale());
 	m_mesh.setColor(m_color);
 	m_mesh.draw();
+
+	m_pileAnimation.draw(matrix);
 
 	for (size_t i = 0; i < 2; i++)
 	{
@@ -99,6 +119,7 @@ DepositStation::DepositStation(float3 position, float mapHeight) : GameObject(Id
 	m_withinDistance = false;
 	m_mesh.load("Bank.fbx");
 	m_color = float3(0.49f, 0.44f, 0.54f);
+	m_pileAnimation.load("treasurePile.fbx");
 
 	m_depositDeniedSound.createSound("deposit_denied");
 	m_depositDeniedSound.setEffects(false);
@@ -160,6 +181,7 @@ void DepositStation::update(double dt)
 			{
 				m_depositTimer = 0.0;
 				m_depositNumber++;
+				storeMinerals(1);
 				this->sendInteractUIEvent();
 				AudioController::getInstance()->quickPlay("deposit");
 				Client::getInstance()->depositMinerals(1);
@@ -201,8 +223,11 @@ void DepositStation::update(double dt)
 		}
 	}
 
-	// Update animation
+	// Update spotlight animation
 	updateSpotlights(dt);
+
+	// Update pile animation
+	updatePileAnimation(dt);
 }
 
 int DepositStation::getMineralAmount() const

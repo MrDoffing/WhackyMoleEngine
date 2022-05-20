@@ -2,6 +2,7 @@
 #include "GameObject.h"
 #include "SpotLight.h"
 #include "DrawableMesh.h"
+#include "DrawableAnimation.h"
 #include "Sound.h"
 
 class DepositStation : public GameObject
@@ -11,7 +12,7 @@ private:
 	DrawableMesh m_mesh;
 	float3 m_color;
 
-	int m_storedMinerals;
+	int m_storedMinerals = 0;	// Total amount of minerals stored in station. Used for pile animation
 	float m_stationRadius;
 
 	const float m_minDepositRate = 0.3f; // Inital interval between deposits in seconds
@@ -30,11 +31,15 @@ private:
 	float3 m_animationDirStart[2];
 	float m_animationTime;
 
-	float m_mapHeight = 0;
+	float m_mapHeight = 0;	// Height of map. (mc.scale.y) Used for creating chain into ceiling
+
+	DrawableAnimation m_pileAnimation;
+	float m_depositedAmountTotalAnimated = 0.f;	// The amount of minerals that has been animated. Trails after m_storedMinerals for softer animation
 
 	void initSpotLights();
 	void updateSpotlightAnimationDirections();
 	void updateSpotlights(double dt);
+	void updatePileAnimation(double dt);
 	void sendInteractUIEvent();
 	void _draw(const float4x4& matrix) override;
 public:
