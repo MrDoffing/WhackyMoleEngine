@@ -86,6 +86,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 
 	// Create button
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonFormat, L"BACK", 10.0f);
+	m_showSettings = std::make_shared<Button>(GridPosition(GRID_X::X8, GRID_Y::Y1, 240.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonFormat, L"SHOW OPTIONS", 10.0f);
 	m_lobbyName = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP), titleTextFormat, L"LOBBY " + std::to_wstring(Client::getInstance()->m_lobbyId));
 	m_countDown = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y16, 100.0f, 50.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"");
 
@@ -171,11 +172,11 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_gameRuleSliders[PointsToWin].ruleExplainerBackground->setRoundness(5.0f);
 	m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(1.0f, 500.f);
 
-	m_gameRuleSliders[WormCount].ruleSlider->setSliderBoundries(0.f, 50.f);
+	m_gameRuleSliders[WormCount].ruleSlider->setSliderBoundries(0.f, 5.f);
 	m_gameRuleSliders[WormCount].ruleSlider->setCurrentValue((float)m_standardWormCount);
-	m_gameRuleSliders[WormCount].ruleDescriptor->setText(L"Worm Count");
-	m_gameRuleSliders[WormCount].ruleExplainer->setText(L"Number of worms in the game");
-	m_gameRuleSliders[WormCount].ruleExplainerBackground->setGridPosition(GridPosition(GRID_X(settingsAlignmentX + 8), GRID_Y(sliderHeight - (spacing * GameTime) + 1), 185.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
+	m_gameRuleSliders[WormCount].ruleDescriptor->setText(L"Larry Count");
+	m_gameRuleSliders[WormCount].ruleExplainer->setText(L"Amount of Larrys that spawn for each player");
+	m_gameRuleSliders[WormCount].ruleExplainerBackground->setGridPosition(GridPosition(GRID_X(settingsAlignmentX + 8), GRID_Y(sliderHeight - (spacing * WormCount) + 1), 185.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
 	m_gameRuleSliders[WormCount].ruleExplainerBackground->setOutlineRender(false);
 	m_gameRuleSliders[WormCount].ruleExplainerBackground->setRoundness(5.0f);
 
@@ -252,6 +253,15 @@ void LobbyUIState::update(double dt)
 	if (Client::getInstance()->m_gameState == ClientGameState::scoreboard && Client::getInstance()->m_playerStats.size() > 0)
 		push<ScoreUIState>();
 
+	if (m_showSettings->checkMouseClick())
+	{
+		m_showLobbySettings = !m_showLobbySettings;
+
+		if (m_showLobbySettings)
+			m_showSettings->setText(L"HIDE OPTIONS");
+		else
+			m_showSettings->setText(L"SHOW OPTIONS");
+	}
 
 	float x = (float)Graphics::getInstance()->getClientSize().x;
 	float y = (float)Graphics::getInstance()->getClientSize().y;
@@ -405,7 +415,7 @@ void LobbyUIState::update(double dt)
 	bool optionsChanged = false;
 
 	//Cant change options after count down started
-	if (Client::getInstance()->m_gameState == ClientGameState::lobby)
+	if (Client::getInstance()->m_gameState == ClientGameState::lobby && m_showLobbySettings)
 	{
 		//Reset button
 		if (m_resetOption->checkMouseClick())
@@ -574,7 +584,7 @@ void LobbyUIState::update(double dt)
 
 	m_gameRuleSliders[GameTime].ruleDescriptor->setText(L"Game time: " + std::to_wstring((UINT)m_gameRuleSliders[GameTime].ruleSlider->getSliderValue()) + L" min");
 	m_gameRuleSliders[PointsToWin].ruleDescriptor->setText(L"Points to win: " + std::to_wstring((UINT)m_gameRuleSliders[PointsToWin].ruleSlider->getSliderValue()));
-	m_gameRuleSliders[WormCount].ruleDescriptor->setText(L"Worm Count: " + std::to_wstring((UINT)m_gameRuleSliders[WormCount].ruleSlider->getSliderValue()));
+	m_gameRuleSliders[WormCount].ruleDescriptor->setText(L"Larry Count: " + std::to_wstring((UINT)m_gameRuleSliders[WormCount].ruleSlider->getSliderValue()));
 
 }
 
@@ -590,6 +600,7 @@ void LobbyUIState::drawUI()
 
 
 	m_backButton->render();
+	m_showSettings->render();
 	m_lobbyName->render();
 	for (size_t i = 0; i < ARRAYSIZE(m_playerNames); i++)
 	{
@@ -629,27 +640,29 @@ void LobbyUIState::drawUI()
 	}
 
 	//Render options
-
-	for (size_t i = 0; i < GameRuleSliderTypes::SliderMax; i++)
+	if (m_showLobbySettings)
 	{
-		m_gameRuleSliders[i].ruleSlider->render();
-		m_gameRuleSliders[i].ruleDescriptor->render();
-		m_gameRuleSliders[i].ruleExplainerButton->render();
-		if (m_gameRuleSliders[i].hovering)
+		for (size_t i = 0; i < GameRuleSliderTypes::SliderMax; i++)
 		{
-			m_gameRuleSliders[i].ruleExplainerBackground->render();
-			m_gameRuleSliders[i].ruleExplainer->render();
+			m_gameRuleSliders[i].ruleSlider->render();
+			m_gameRuleSliders[i].ruleDescriptor->render();
+			m_gameRuleSliders[i].ruleExplainerButton->render();
+			if (m_gameRuleSliders[i].hovering)
+			{
+				m_gameRuleSliders[i].ruleExplainerBackground->render();
+				m_gameRuleSliders[i].ruleExplainer->render();
+			}
 		}
-	}
 
-	for (size_t i = 0; i < FlipThroughTypesMax; i++)
-	{
-		m_flipThroughOptions[i].render();
-	}
+		for (size_t i = 0; i < FlipThroughTypesMax; i++)
+		{
+			m_flipThroughOptions[i].render();
+		}
 
-	m_resetOption->render();
-	m_seedOption->render();
-	m_seedInput->render();
+		m_resetOption->render();
+		m_seedOption->render();
+		m_seedInput->render();
+	}
 
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{

@@ -248,6 +248,7 @@ public:
 	void handlePlayerData(std::vector<PlayerData> pd);
 	bool getPlayerStatsFromID(int serverID, ServerToClient::ScoreBoardData& stats);
 	ServerToClient::ScoreBoardData getPlayerStats(size_t idx);
+	size_t getPlayerStatCount();
 
 	//Reset player info, when getting disconnected and reconnecting
 	void resetClientInfo();

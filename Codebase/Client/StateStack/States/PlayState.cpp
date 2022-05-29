@@ -76,7 +76,12 @@ void PlayState::onEvent(const Event* e)
 		m_respawnCooldown = v->timer;
 
 		m_playerInformation->inventoryChange(-v->inventoryScore, v->timer);
-
+		if (m_clusterTimer > 0.0)
+			m_clusterTimer = 0.0;
+		if (m_quickPickTimer > 0.0)
+			m_quickPickTimer = 0.0;
+		if (m_quickGrappleTimer > 0.0)
+			m_quickGrappleTimer = 0.0;
 	}
 	else if (GameTimeEvent::getEventID() == id)
 	{
@@ -639,7 +644,7 @@ void PlayState::update(double dt)
 		}
 
 		//Larry warning
-		if (Client::getInstance()->m_playerScoreInventory >= MINERAL_AGGRO_COUNT)
+		if (Client::getInstance()->m_playerScoreInventory >= MINERAL_AGGRO_COUNT && Client::getInstance()->m_lobbySettings.wormCount > 0)
 		{
 			m_larryWarningTimer += dt;
 
@@ -658,7 +663,7 @@ void PlayState::update(double dt)
 			m_showLarryWarning = false;
 			m_larryWarningTimer = 0.0;
 		}
-		
+
 		// Update UI animation and feedback
 		m_crosshair.updateHitmarker(dt);
 		m_hotspotNotice->update(dt);

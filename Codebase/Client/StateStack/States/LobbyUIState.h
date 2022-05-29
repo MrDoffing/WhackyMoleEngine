@@ -35,6 +35,7 @@ private:
 
 	// Lobby settings
 	std::shared_ptr<Button> m_showSettings;
+	bool m_showLobbySettings = false;
 
 	struct GameRuleSlider
 	{
@@ -80,7 +81,7 @@ private:
 	0,	8,	16,	32,	64, //Mineral density
 	3,	10,	20,	30,	40, //Map size
 	0,	300,60,	30,	15, //Hot spot frequency (interval)
-	0,	60,	5,	2,	1 // Power up frequency (threshold)
+	0,	60,	8,	2,	1 // Power up frequency (threshold)
 	};
 
 	struct FlipThroughOptions
@@ -237,7 +238,7 @@ private:
 	const float m_standardPointsToWin = 100.f;
 	const float m_standardMineralDensity = 80.0f;
 	const float m_standardMapSize = 20.f;
-	const int m_standardWormCount = 10;
+	const int m_standardWormCount = 1;
 
 	void syncFlipThroughSetting(FlipThroughTypes type, int newSetting);
 	bool isNumber(const std::wstring& str);
