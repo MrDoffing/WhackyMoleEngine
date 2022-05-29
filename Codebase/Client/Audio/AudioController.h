@@ -3,6 +3,7 @@
 #include "SoundEvents.h"
 #include "SoundData.h"
 #include "EffectMixer.h"
+#include "AudioErrorLogger.h"
 
 class AudioController 
 {
@@ -62,8 +63,8 @@ private:
 
 	SoundID genID();
 
-	std::string convertErrorCode(ALenum errorCode);
-	void printAlError();
+	/*std::string convertErrorCode(ALenum errorCode);
+	void printAlError();*/
 
 	AudioController();
 
