@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "EffectMixer.h"
 #include "ErrorLogger.h"
-#include "AudioErrorLogger.h"
+#include "AudioDebug.h"
 
 EffectMixer::EffectMixer()
 {

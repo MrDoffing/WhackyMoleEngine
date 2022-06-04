@@ -3,7 +3,7 @@
 #include "SoundEvents.h"
 #include "SoundData.h"
 #include "EffectMixer.h"
-#include "AudioErrorLogger.h"
+#include "AudioDebug.h"
 
 class AudioController 
 {
