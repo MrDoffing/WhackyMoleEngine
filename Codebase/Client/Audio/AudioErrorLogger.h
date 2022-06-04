@@ -2,9 +2,10 @@
 
 #include "ErrorLogger.h"
 
-//#define CHECK_HRESULT AudioErrorLogger::getInstance()->CheckAlResult(__FILE__, __func__, __LINE__)
-
-#define alCall(function, ...) alCallImpl(__FILE__, __LINE__, function, __VA_ARGS__)
+#define alCall(function, ...) AlCall(__FILE__, __LINE__, function, __VA_ARGS__)
+#define alCallReturn(function, ...) AlCallReturn(__FILE__, __LINE__, function, __VA_ARGS__)
+#define alcCall(device, function, ...) AlcCall(__FILE__, __LINE__, device, function, __VA_ARGS__)
+#define alcCallReturn(device, function, ...) AlcCallReturn(__FILE__, __LINE__, device, function, __VA_ARGS__)
 
 class AudioErrorLogger
 {
@@ -21,27 +22,59 @@ public:
 };
 
 std::string AlErrorCodeToString(ALenum errorCode);
+std::string AlcErrorCodeToString(ALCenum errorCode);
+
+bool AlErrorCheck(const char* filePath, int line);
+bool AlcErrorCheck(const char* filePath, int line, ALCdevice* device);
 
 template<typename alFunction, typename... Args>
-bool alCallImpl(const char* file, int line, alFunction function, Args... args)
+bool AlCall(const char* filePath, int line, alFunction function, Args... args)
 {
 	function(args...);
 
-	ALenum AlCode = AL_NO_ERROR;
+	bool result = true;
 
 #if DEV_MODE
-	AlCode = alGetError();
-
-	if (AlCode != AL_NO_ERROR)
-	{
-		std::string errorMessage = AlErrorCodeToString(AlCode);
-
-		// log the error message
-		ErrorLogger::logWarning("AL error acurred: " + errorMessage + ", in file: " + file + ", line: " + std::to_string(line));
-		//std::cout << "AL error acurred: " << errorMessage << ", in file: " << file << ", line: " << line << std::endl;
-	}
+	result = AlErrorCheck(filePath, line);
 #endif
 
-	return (bool)AlCode;
+	return result;
 }
 
+template<typename alFunction, typename... Args>
+auto AlCallReturn(const char* filePath, int line, alFunction function, Args... args)
+{
+	auto returnVal = function(args...);
+
+#if DEV_MODE
+	AlErrorCheck(filePath, line);
+#endif
+
+	return returnVal;
+}
+
+template<typename alFunction, typename... Args>
+bool AlcCall(const char* filePath, int line, ALCdevice* device, alFunction function, Args... args)
+{
+	function(args...);
+
+	bool result = true;
+
+#if DEV_MODE
+	result = AlcErrorCheck(filePath, line, device);
+#endif
+
+	return result;
+}
+
+template<typename alFunction, typename... Args>
+bool AlcCallReturn(const char* filePath, int line, ALCdevice* device, alFunction function, Args... args)
+{
+	auto returnVal = function(args...);
+
+#if DEV_MODE
+	AlcErrorCheck(filePath, line, device);
+#endif
+
+	return returnVal;
+}

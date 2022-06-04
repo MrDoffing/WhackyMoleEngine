@@ -338,19 +338,28 @@ AudioController::~AudioController()
 {
 	flush();
 
-	LPALDELETEAUXILIARYEFFECTSLOTS alDeleteAuxiliaryEffectSlots = (LPALDELETEAUXILIARYEFFECTSLOTS)alGetProcAddress("alDeleteAuxiliaryEffectSlots");
-	LPALAUXILIARYEFFECTSLOTI alAuxiliaryEffectSloti = (LPALAUXILIARYEFFECTSLOTI)alGetProcAddress("alAuxiliaryEffectSloti");
-	LPALDELETEEFFECTS alDeleteEffects = (LPALDELETEEFFECTS)alGetProcAddress("alDeleteEffects");
+	//LPALDELETEAUXILIARYEFFECTSLOTS alDeleteAuxiliaryEffectSlots = (LPALDELETEAUXILIARYEFFECTSLOTS)alGetProcAddress("alDeleteAuxiliaryEffectSlots");
+	LPALDELETEAUXILIARYEFFECTSLOTS alDeleteAuxiliaryEffectSlots = (LPALDELETEAUXILIARYEFFECTSLOTS)alCallReturn(alGetProcAddress, "alDeleteAuxiliaryEffectSlots");
+	//LPALAUXILIARYEFFECTSLOTI alAuxiliaryEffectSloti = (LPALAUXILIARYEFFECTSLOTI)alGetProcAddress("alAuxiliaryEffectSloti");
+	LPALAUXILIARYEFFECTSLOTI alAuxiliaryEffectSloti = (LPALAUXILIARYEFFECTSLOTI)alCallReturn(alGetProcAddress, "alAuxiliaryEffectSloti");
+	//LPALDELETEEFFECTS alDeleteEffects = (LPALDELETEEFFECTS)alGetProcAddress("alDeleteEffects");
+	LPALDELETEEFFECTS alDeleteEffects = (LPALDELETEEFFECTS)alCallReturn(alGetProcAddress, "alDeleteEffects");
 
-	alAuxiliaryEffectSloti(m_effectSlot, AL_EFFECTSLOT_EFFECT, NULL);
-	alDeleteEffects(1, &m_effect);
-	alDeleteAuxiliaryEffectSlots(1, &m_effectSlot);
+	//alAuxiliaryEffectSloti(m_effectSlot, AL_EFFECTSLOT_EFFECT, NULL);
+	alCall(alAuxiliaryEffectSloti, m_effectSlot, AL_EFFECTSLOT_EFFECT, NULL);
+	//alDeleteEffects(1, &m_effect);
+	alCall(alDeleteEffects, 1, &m_effect);
+	//alDeleteAuxiliaryEffectSlots(1, &m_effectSlot);
+	alCall(alDeleteAuxiliaryEffectSlots, 1, &m_effectSlot);
 
 	for (unsigned int i = 0; i < m_library.size(); i++)
-		alDeleteBuffers(1, &m_library[i].buffer);
+		//alDeleteBuffers(1, &m_library[i].buffer);
+		alCall(alDeleteBuffers, 1, &m_library[i].buffer);
 
-	alcMakeContextCurrent(nullptr);
-	alcDestroyContext(m_audioContext);
+	//alcMakeContextCurrent(nullptr);
+	alcCall(m_audioDevice, alcMakeContextCurrent, nullptr);
+	//alcDestroyContext(m_audioContext);
+	alcCall(m_audioDevice, alcDestroyContext, m_audioContext);
 	alcCloseDevice(m_audioDevice);
 }
 
