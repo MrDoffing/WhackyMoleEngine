@@ -63,9 +63,6 @@ private:
 
 	SoundID genID();
 
-	/*std::string convertErrorCode(ALenum errorCode);
-	void printAlError();*/
-
 	AudioController();
 
 public:
