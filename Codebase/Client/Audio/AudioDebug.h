@@ -1,24 +1,25 @@
 #pragma once
 
-#include "ErrorLogger.h"
-
 #define alCall(function, ...) AlCall(__FILE__, __LINE__, function, __VA_ARGS__)
 #define alCallReturn(function, ...) AlCallReturn(__FILE__, __LINE__, function, __VA_ARGS__)
 #define alcCall(device, function, ...) AlcCall(__FILE__, __LINE__, device, function, __VA_ARGS__)
 #define alcCallReturn(device, function, ...) AlcCallReturn(__FILE__, __LINE__, device, function, __VA_ARGS__)
 
-class AudioErrorLogger
+class AudioLogger
 {
 private:
-	static AudioErrorLogger m_this;
+	const unsigned int m_maxNrLogs = 30;
+	std::vector<std::string> m_logs;
 
-	//std::string AlErrorCodeToString(ALenum errorCode);
-	AudioErrorLogger();
+	static AudioLogger m_this;
+
+	AudioLogger();
 public:
 
-	static AudioErrorLogger* getInstance();
+	static AudioLogger* getInstance();
 
-	//bool CheckAlResult(const char* file, const char* func, int line);
+	void imGuiProperties();
+	void log(const std::string& log);
 };
 
 std::string AlErrorCodeToString(ALenum errorCode);

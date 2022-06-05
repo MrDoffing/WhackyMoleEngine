@@ -2,53 +2,47 @@
 #include "AudioDebug.h"
 
 
-AudioErrorLogger AudioErrorLogger::m_this;
-
-//std::string AudioErrorLogger::AlErrorCodeToString(ALenum errorCode)
-//{
-//	switch (errorCode)
-//	{
-//	case AL_NO_ERROR: return "AL_NO_ERROR";
-//	case AL_INVALID_NAME: return"AL_INVALID_NAME";
-//	case AL_INVALID_ENUM: return"AL_INVALID_ENUM";
-//	case AL_INVALID_VALUE: return"AL_INVALID_VALUE";
-//	case AL_INVALID_OPERATION: return"AL_INVALID_OPERATION";
-//	case AL_OUT_OF_MEMORY: return"AL_OUT_OF_MEMORY";
-//	default: return "Unknown error code";
-//	}
-//}
+AudioLogger AudioLogger::m_this;
 
 
 
-AudioErrorLogger::AudioErrorLogger()
+AudioLogger::AudioLogger()
 {
 }
 
 
 
-AudioErrorLogger* AudioErrorLogger::getInstance()
+AudioLogger* AudioLogger::getInstance()
 {
 	return &m_this;
 }
 
 
 
-//bool AudioErrorLogger::CheckAlResult(const char* file, const char* func, int line)
-//{
-//	ALenum AlCode = AL_NO_ERROR;
-//
-//#if DEV_MODE
-//	AlCode = alGetError();
-//
-//	if (AlCode != AL_NO_ERROR)
-//	{
-//		std::string errorMessage = AlErrorCodeToString(AlCode);
-//		// log the error message
-//	}
-//#endif
-//
-//	return (bool)AlCode;
-//}
+void AudioLogger::imGuiProperties()
+{
+	ImGui::ListBoxHeader("", ImVec2(600, 300));
+	for (unsigned int i = 0u; i < m_logs.size(); i++)
+	{
+		ImGui::Text(m_logs[i].c_str());
+	}
+	ImGui::ListBoxFooter();
+
+	if (ImGui::Button("Clear logs"))
+	{
+		m_logs.clear();
+	}
+}
+
+void AudioLogger::log(const std::string& log)
+{
+	if (m_logs.size() >= 30)
+		m_logs.erase(m_logs.begin());
+
+	m_logs.push_back(log);
+}
+
+
 
 std::string AlErrorCodeToString(ALenum errorCode)
 {
@@ -69,10 +63,10 @@ std::string AlcErrorCodeToString(ALCenum errorCode)
 	switch (errorCode)
 	{
 		case ALC_NO_ERROR: return "ALC_NO_ERROR";
-		case ALC_INVALID_VALUE: return "ALC_INVALID_VALUE";
 		case ALC_INVALID_DEVICE: return "ALC_INVALID_DEVICE";
 		case ALC_INVALID_CONTEXT: return "ALC_INVALID_CONTEXT";
 		case ALC_INVALID_ENUM: return "ALC_INVALID_ENUM";
+		case ALC_INVALID_VALUE: return "ALC_INVALID_VALUE";
 		case ALC_OUT_OF_MEMORY: return "ALC_OUT_OF_MEMORY";
 		default: return "UNKOWN ALC ERROR CODE";
 	}
@@ -96,7 +90,7 @@ bool AlErrorCheck(const char* filePath, int line)
 		}
 
 		// log the error message
-		ErrorLogger::logWarning("AL error acurred: " + errorMessage + ", in file: " + file + ", line: " + std::to_string(line));
+		AudioLogger::getInstance()->log("AL error acurred: " + errorMessage + ", in file: " + file + ", line: " + std::to_string(line));
 	}
 
 	return (bool)AlCode;
@@ -120,7 +114,7 @@ bool AlcErrorCheck(const char* filePath, int line, ALCdevice* device)
 		}
 
 		// log the error message
-		ErrorLogger::logWarning("ALC error acurred: " + errorMessage + ", in file: " + file + ", line: " + std::to_string(line));
+		AudioLogger::getInstance()->log("ALC error acurred: " + errorMessage + ", in file: " + file + ", line: " + std::to_string(line));
 	}
 
 	return (bool)AlcCode;
