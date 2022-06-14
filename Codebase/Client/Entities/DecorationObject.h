@@ -1,10 +1,10 @@
 #pragma once
 #include "GameObject.h"
+#include "DrawableMesh.h"
 
 class DecorationObject : public GameObject
 {
 private:
-	std::string m_modelName = "cube.fbx";
 	int m_networkId = -1;
 
 	// shake variables
@@ -12,11 +12,12 @@ private:
 	float m_shakeIntensity = 0;
 	float m_shakeFade = 0;
 	float3 m_shake = float3(0, 0, 0);
-		
-	void shake();
+	DrawableMesh m_mesh;
 private:
+	void shake();
 	void _draw(const float4x4& matrix) override;
-
+	void spawnParticlesHit();
+	void spawnParticlesDestruction();
 public:
 	DecorationObject();
 	~DecorationObject();

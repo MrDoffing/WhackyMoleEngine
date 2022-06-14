@@ -5,17 +5,82 @@
 #include "DrawableMesh.h"
 #include "AudioController.h"
 #include "Client.h"
+#include "Scene.h"
 
 void DecorationObject::_draw(const float4x4& matrix)
 {
-	if (!Graphics::getInstance()->debugDraw_model(m_modelName, getPosition() + m_shake,
-		getRotation(), getScale(), float3(1.f)))
+	float4x4 mat = matrix;
+	mat = mat * float4x4::CreateTranslation(m_shake);
+	m_mesh.draw(mat);
+}
+void DecorationObject::spawnParticlesHit()
+{
+	// get information from model
+	VertexBuffer<Mesh::Material> materials = m_mesh.getMesh()->getMaterialVertexBuffer();
+	// grab some random colors
+	std::vector<float3> colors;
+	int nrColors = 10;
+	for (int i = 0; i < nrColors; ++i)
 	{
-		setScale(float3(2.f));
-		m_modelName = "cube.fbx"; // repeatedly trying to draw wrong model killed fps
+		int r = rand() % materials.size();
+		float4 color4 = materials[r].color;
+		colors.push_back(float3(color4.x, color4.y, color4.z));
 	}
 
+	// spawn particles
+	std::shared_ptr<ParticleSystem> destructionParticles = getScene()->createGameObject<ParticleSystem>();
+	destructionParticles->loadPreset("modelHit");
+	std::shared_ptr<ParticleCache> cache = destructionParticles->getCache("Cache");
+	if (cache.get()) {
+		cache->getDescription().colors = colors;
+		cache->getDescription().meshShape.load(m_mesh.getMeshName());
+		cache->getDescription().orbitOrigin = getScene()->m_player.getPosition();
+	}
+	
+	destructionParticles->setPosition(getPosition());
+	destructionParticles->setRotation(getRotation());
+	destructionParticles->setScale(getScale());
+	destructionParticles->burst();
+	destructionParticles->markForDeletion(); // remove when done
+
 }
+void DecorationObject::spawnParticlesDestruction()
+{
+	// get information from model
+	VertexBuffer<Mesh::Material> materials = m_mesh.getMesh()->getMaterialVertexBuffer();
+	// grab some random colors
+	std::vector<float3> colors;
+	int nrColors = 10;
+	for (int i = 0; i < nrColors; ++i)
+	{
+		int r = rand() % materials.size();
+		float4 color4 = materials[r].color;
+		colors.push_back(float3(color4.x, color4.y, color4.z));
+	}
+
+	// spawn particles
+	std::shared_ptr<ParticleSystem> destructionParticles = getScene()->createGameObject<ParticleSystem>();
+	destructionParticles->loadPreset("modeldestruction");
+	std::shared_ptr<ParticleCache> cache = destructionParticles->getCache("Cache0");
+	if (cache.get()) {
+		cache->getDescription().colors = colors;
+		cache->getDescription().meshShape.load(m_mesh.getMeshName());
+		cache->getDescription().orbitOrigin = getScene()->m_player.getPosition();
+	}
+	cache = destructionParticles->getCache("Cache1");
+	if (cache.get()) {
+		cache->getDescription().colors = colors;
+		cache->getDescription().meshShape.load(m_mesh.getMeshName());
+		cache->getDescription().orbitOrigin = getScene()->m_player.getPosition();
+	}
+	destructionParticles->setPosition(getPosition());
+	destructionParticles->setRotation(getRotation());
+	destructionParticles->setScale(getScale());
+	destructionParticles->burst();
+	destructionParticles->markForDeletion(); // remove when done
+
+}
+
 DecorationObject::DecorationObject() : GameObject(Identifier::GetClassID<DecorationObject>(), PhysicsType::Static)
 {
 	Taggable::attachTag(Tag::Tag_Hitable);
@@ -37,29 +102,25 @@ void DecorationObject::setNetworkId(int id)
 
 std::string DecorationObject::getModelName() const
 {
-	return m_modelName;
+	return m_mesh.getMeshName();
 }
 
 void DecorationObject::setModelName(std::string name)
-{
-	m_modelName = name;
+{	
+	if (!m_mesh.load(name))
+	{
+		m_mesh.load("cube.fbx");
+	}
 }
 
 DirectX::BoundingBox DecorationObject::getLocalBoundingBox() const
 {
-	std::shared_ptr<MeshResource> meshResource = MeshRepository::getInstance()->get(m_modelName);
-	return meshResource->mesh->getLocalBoundingBox();
+	return m_mesh.getLocalBoundingBox();
 }
 
 bool DecorationObject::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
 {
-	DrawableMesh dm;
-	dm.load(m_modelName);
-	dm.setPosition(getPosition());
-	dm.setRotation(getRotation());
-	dm.setScale(getScale());
-
-	return dm.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
+	return m_mesh.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal, getMatrix());
 }
 
 void DecorationObject::takeDamage(bool byBomb, bool networkDamage)
@@ -89,6 +150,7 @@ void DecorationObject::takeDamage(bool byBomb, bool networkDamage)
 	AudioController::getInstance()->quickPlay3D("rock_hit", getPosition(), volume, pitch);
 
 	// spew some particles. idea: try to sample random points of the mesh for materials
+	spawnParticlesHit();
 }
 
 void DecorationObject::shake()
@@ -96,7 +158,6 @@ void DecorationObject::shake()
 	m_shakeIntensity = 0.10f;
 	m_shakeDuration = 0.15f;
 	m_shakeFade = m_shakeDuration * 0.9f;
-
 }
 
 void DecorationObject::update(double dt)
@@ -111,6 +172,9 @@ void DecorationObject::update(double dt)
 		m_shakeFade = m_shakeDuration * 0.9f;
 
 		if (m_shakeDuration <= 0)
+		{
+			spawnParticlesDestruction();
 			markForDeletion();
+		}
 	}
 }
