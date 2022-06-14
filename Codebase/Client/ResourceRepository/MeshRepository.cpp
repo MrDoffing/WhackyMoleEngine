@@ -95,6 +95,7 @@ void MeshRepository::meshPreloader()
 	//Misc
 	MeshRepository::getInstance()->get("Particle1.fbx");
 	MeshRepository::getInstance()->get("Particle3.fbx");
+	MeshRepository::getInstance()->get("Particle5.fbx");
 	MeshRepository::getInstance()->get("Bank.fbx");
 	MeshRepository::getInstance()->get("BankSpotlight.fbx");
 	MeshRepository::getInstance()->get("chain.fbx");
