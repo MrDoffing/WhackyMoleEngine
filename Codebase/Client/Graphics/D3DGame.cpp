@@ -319,6 +319,10 @@ int D3DGame::run()
 			GPUProfiler::stop("Game Loop");
 		}
 	}
+
+	// wait for threads to be ready for exit
+	MeshRepository::getInstance()->abortPreload();
+
 	return (int)msg.wParam;
 }
 
