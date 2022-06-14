@@ -23,6 +23,7 @@ private:
 	static MeshRepository m_this;
 
 	std::shared_ptr<std::thread> m_preloadThread = nullptr;
+	bool m_runPreloadThread = true;
 
 	MeshRepository();
 	~MeshRepository();
@@ -34,6 +35,7 @@ public:
 
 	void preloadMeshes();
 	void waitForPreload();
+	void abortPreload();
 
 	std::mutex m_loadMutex;
 };

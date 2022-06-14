@@ -27,6 +27,16 @@ void MeshRepository::waitForPreload()
 	}
 }
 
+void MeshRepository::abortPreload()
+{
+	m_runPreloadThread = false;
+	if (m_preloadThread != nullptr)
+	{
+		m_preloadThread->join();
+		m_preloadThread.reset();
+	}
+}
+
 MeshRepository::MeshRepository() : ResourceRepository<MeshResource>("Mesh", MESH_PATH)
 {
 
@@ -40,15 +50,17 @@ MeshRepository::~MeshRepository()
 
 void MeshRepository::meshPreloader()
 {
+	std::vector<std::string> meshList;
+	
 	//Equipment
-	MeshRepository::getInstance()->get("Pickaxe.fbx");
-	MeshRepository::getInstance()->get("pickaxe_gold.fbx");
-	MeshRepository::getInstance()->get("grapplingHook.fbx");
-	MeshRepository::getInstance()->get("rope.fbx");
-	MeshRepository::getInstance()->get("grapplinghook_gold.fbx");
-	MeshRepository::getInstance()->get("Bomb.fbx");
-	MeshRepository::getInstance()->get("Bomb_fuse.fbx");
-	MeshRepository::getInstance()->get("bomb_cluster.fbx");
+	meshList.push_back("Pickaxe.fbx");
+	meshList.push_back("pickaxe_gold.fbx");
+	meshList.push_back("grapplingHook.fbx");
+	meshList.push_back("rope.fbx");
+	meshList.push_back("grapplinghook_gold.fbx");
+	meshList.push_back("Bomb.fbx");
+	meshList.push_back("Bomb_fuse.fbx");
+	meshList.push_back("bomb_cluster.fbx");
 
 	//Minerals
 	std::vector<std::vector<std::string>> mineralSets = {
@@ -59,7 +71,7 @@ void MeshRepository::meshPreloader()
 	};
 	for (size_t iSet = 0; iSet < mineralSets.size(); iSet++)
 		for (size_t iMineral = 0; iMineral < mineralSets[iSet].size(); iMineral++)
-			MeshRepository::getInstance()->get(mineralSets[iSet][iMineral]);
+			meshList.push_back(mineralSets[iSet][iMineral]);
 	std::vector<std::string> mineralParticles = {
 		"Mineral_type0_particle.fbx",
 		"Mineral_type1_particle.fbx" ,
@@ -67,48 +79,53 @@ void MeshRepository::meshPreloader()
 		"Mineral_type3_particle.fbx"
 	};
 	for (size_t i = 0; i < mineralParticles.size(); i++)
-		MeshRepository::getInstance()->get(mineralParticles[i]);
-	MeshRepository::getInstance()->get("Mineral1.fbx");
-	MeshRepository::getInstance()->get("Mineral2.fbx");
+		meshList.push_back(mineralParticles[i]);
+	meshList.push_back("Mineral1.fbx");
+	meshList.push_back("Mineral2.fbx");
 
 	//Power-ups
-	MeshRepository::getInstance()->get("Geode_shell_0.fbx");
-	MeshRepository::getInstance()->get("Geode_shell_1.fbx");
-	MeshRepository::getInstance()->get("Geode_shell_2.fbx");
-	MeshRepository::getInstance()->get("Geode_mineral_0.fbx");
-	MeshRepository::getInstance()->get("powerup_cluster.fbx");
-	MeshRepository::getInstance()->get("powerup_infGrapple.fbx");
-	MeshRepository::getInstance()->get("powerup_quickpick.fbx");
+	meshList.push_back("Geode_shell_0.fbx");
+	meshList.push_back("Geode_shell_1.fbx");
+	meshList.push_back("Geode_shell_2.fbx");
+	meshList.push_back("Geode_mineral_0.fbx");
+	meshList.push_back("powerup_cluster.fbx");
+	meshList.push_back("powerup_infGrapple.fbx");
+	meshList.push_back("powerup_quickpick.fbx");
 
 	//Decor
-	MeshRepository::getInstance()->get("wallMush_0_0.fbx");
-	MeshRepository::getInstance()->get("wallMush_0_1.fbx");
-	MeshRepository::getInstance()->get("hangplant_0.fbx");
-	MeshRepository::getInstance()->get("hangplant_1.fbx");
-	MeshRepository::getInstance()->get("mush_0_0.fbx");
-	MeshRepository::getInstance()->get("mush_0_1.fbx");
-	MeshRepository::getInstance()->get("mush_0_2.fbx");
-	MeshRepository::getInstance()->get("mush_1_0.fbx");
-	MeshRepository::getInstance()->get("mush_1_1.fbx");
-	MeshRepository::getInstance()->get("mush_1_2.fbx");
+	meshList.push_back("wallMush_0_0.fbx");
+	meshList.push_back("wallMush_0_1.fbx");
+	meshList.push_back("hangplant_0.fbx");
+	meshList.push_back("hangplant_1.fbx");
+	meshList.push_back("mush_0_0.fbx");
+	meshList.push_back("mush_0_1.fbx");
+	meshList.push_back("mush_0_2.fbx");
+	meshList.push_back("mush_1_0.fbx");
+	meshList.push_back("mush_1_1.fbx");
+	meshList.push_back("mush_1_2.fbx");
 
 	//Misc
-	MeshRepository::getInstance()->get("Particle1.fbx");
-	MeshRepository::getInstance()->get("Particle3.fbx");
-	MeshRepository::getInstance()->get("Bank.fbx");
-	MeshRepository::getInstance()->get("BankSpotlight.fbx");
-	MeshRepository::getInstance()->get("chain.fbx");
-	MeshRepository::getInstance()->get("inventory_bag_0.fbx");
-	MeshRepository::getInstance()->get("inventory_bag_1.fbx");
-	MeshRepository::getInstance()->get("inventory_bag_2.fbx");
-	MeshRepository::getInstance()->get("Bag.fbx");
-	MeshRepository::getInstance()->get("cube.fbx");
-	MeshRepository::getInstance()->get("sphere.fbx");
+	meshList.push_back("Particle1.fbx");
+	meshList.push_back("Particle3.fbx");
+	meshList.push_back("Bank.fbx");
+	meshList.push_back("BankSpotlight.fbx");
+	meshList.push_back("chain.fbx");
+	meshList.push_back("inventory_bag_0.fbx");
+	meshList.push_back("inventory_bag_1.fbx");
+	meshList.push_back("inventory_bag_2.fbx");
+	meshList.push_back("Bag.fbx");
+	meshList.push_back("cube.fbx");
+	meshList.push_back("sphere.fbx");
 
 	// Bug
-	MeshRepository::getInstance()->get("bugHead.fbx");
-	MeshRepository::getInstance()->get("bugBody.fbx");
-	MeshRepository::getInstance()->get("bugTail.fbx");
-	MeshRepository::getInstance()->get("bugLeg.fbx");
-	MeshRepository::getInstance()->get("bugClaw.fbx");
+	meshList.push_back("bugHead.fbx");
+	meshList.push_back("bugBody.fbx");
+	meshList.push_back("bugTail.fbx");
+	meshList.push_back("bugLeg.fbx");
+	meshList.push_back("bugClaw.fbx");
+
+	for (int i = 0; i < meshList.size() && m_runPreloadThread; i++)
+	{
+		MeshRepository::getInstance()->get(meshList[i]);
+	}
 }

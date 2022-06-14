@@ -308,8 +308,11 @@ int D3DGame::run()
 			GPUProfiler::stop("Present");
 			Profiler::stop();
 
-			if (m_stateStack.isEmpty())
+			if (m_stateStack.isEmpty()) 
+			{
+				MeshRepository::getInstance()->abortPreload();
 				PostQuitMessage(0); // Push exit event to windows
+			}
 
 			Profiler::stop();
 			Profiler::getInstance()->benchmarkStopTimeStamp("Game Loop");
