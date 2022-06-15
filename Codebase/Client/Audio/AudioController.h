@@ -8,6 +8,8 @@
 class AudioController 
 {
 private:
+	friend class Sound;
+
 	// -- Private Structs --
 	struct SoundTemplate
 	{
@@ -51,7 +53,10 @@ private:
 	// -- Private Functions --
 	int findID(SoundID id) const;
 	int findEffect(std::string sound) const;
+	std::weak_ptr<SoundData> createSoundData(std::string sound, SoundType type = SoundType::Effect, bool streamAudio = false);
 	void deleteSoundData(unsigned int index);
+	void pushSoundEvent(std::shared_ptr<SoundEvent> soundEvent);
+
 	bool load(std::string sound);
 	unsigned int loadStream(sf::InputSoundFile& file, ALuint buffer, bool loop);
 	void updateStream(std::shared_ptr<SoundData> soundData);
@@ -79,6 +84,7 @@ public:
 
 	float3 getListenerPosition() const;
 	float3 getListenerForward() const;
+	float3 getListenerRigth() const;
 	float3 getListenerUp() const;
 
 	void update(double dt);
@@ -88,9 +94,6 @@ public:
 	// Clears all the sound but not the music
 	void flushSounds();
 
-	// No need to call this function, it is mainly used by Sound objects
-	std::weak_ptr<SoundData> createSoundData(std::string sound, SoundType type = SoundType::Effect, bool streamAudio = false);
-	void pushSoundEvent(std::shared_ptr<SoundEvent> soundEvent);
 	void setEffectMixer(EffectMixer* effectMixer);
 
 	// This function is used to quickly and easily play a simple sound once without any special effects.

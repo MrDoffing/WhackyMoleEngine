@@ -26,6 +26,77 @@ int AudioController::findEffect(std::string sound) const
 	return -1;
 }
 
+std::weak_ptr<SoundData> AudioController::createSoundData(std::string sound, SoundType type, bool streamAudio)
+{
+	m_mtx.lock();
+
+	std::shared_ptr<SoundData> soundData = std::make_shared<SoundData>();
+
+	int effectIndex = findEffect(sound);
+	if (streamAudio)
+	{
+		soundData->streamingData = true;
+
+		if (effectIndex != -1)
+			ErrorLogger::logWarning("(AudioController) Data from file " + sound + m_fileEnding + " is being streamed even though it exists in memory");
+
+		if (!soundData->fileStream.openFromFile(m_pre_path + sound + m_fileEnding))
+		{
+			ErrorLogger::logError("(AudioController) failed opeing stream to sound: " + m_pre_path + sound + m_fileEnding);
+			m_mtx.unlock();
+			return soundData;
+		}
+
+		ALuint streamingBuffers[numOfBuffers];
+		alCall(alGenBuffers, numOfBuffers, &streamingBuffers[0]);
+		for (unsigned int i = 0; i < numOfBuffers; i++)
+		{
+			loadStream(soundData->fileStream, streamingBuffers[i], true);
+			soundData->buffers.push_back(streamingBuffers[i]);
+		}
+
+		alCall(alGenSources, 1, &soundData->source);
+		alCall(alSourceQueueBuffers, soundData->source, numOfBuffers, &streamingBuffers[0]);
+	}
+	else
+	{
+		if (effectIndex == -1)
+		{
+			// not found in library
+			if (load(sound) == false)
+			{
+				m_mtx.unlock();
+				return soundData; // failed
+			}
+
+			effectIndex = (int)m_library.size() - 1;
+		}
+
+		alCall(alGenSources, 1, &soundData->source);
+		soundData->buffers.push_back(m_library[effectIndex].buffer);
+		alCall(alSourcei, soundData->source, AL_BUFFER, m_library[effectIndex].buffer);
+	}
+
+	soundData->id = genID();
+	soundData->type = type;
+
+	alCall(alSourcei, soundData->source, AL_SOURCE_RELATIVE, true);
+	alCall(alSourcef, soundData->source, AL_MAX_GAIN, m_maxGain);
+	alCall(alSourcef, soundData->source, AL_MIN_GAIN, m_minGain);
+	float volume = m_masterVolume;
+	if (soundData->type == SoundType::Effect)
+		volume *= m_effectsVolume;
+	else
+		volume *= m_musicVolume;
+
+	float gain = Map(volume, 0.0f, 1.0f, m_minGain, m_maxGain);
+	alCall(alSourcef, soundData->source, AL_GAIN, gain);
+	m_playlist.push_back(soundData);
+
+	m_mtx.unlock();
+	return soundData;
+}
+
 void AudioController::deleteSoundData(unsigned int index)
 {
 	if (index >= m_playlist.size())
@@ -42,6 +113,13 @@ void AudioController::deleteSoundData(unsigned int index)
 
 		m_playlist.erase(m_playlist.begin() + index);
 	}
+}
+
+void AudioController::pushSoundEvent(std::shared_ptr<SoundEvent> soundEvent)
+{
+	m_mtx.lock();
+	m_eventQueue.push_back(soundEvent);
+	m_mtx.unlock();
 }
 
 bool AudioController::load(std::string sound)
@@ -373,6 +451,24 @@ float3 AudioController::getListenerForward() const
 	return forward;
 }
 
+float3 AudioController::getListenerRigth() const
+{
+	float orentation[6];
+	float3 forward, up, rigth;
+
+	alCall(alGetListenerfv, AL_ORIENTATION, orentation);
+	forward.x = orentation[0];
+	forward.y = orentation[1];
+	forward.z = -orentation[2];
+	up.x = orentation[3];
+	up.y = orentation[4];
+	up.z = -orentation[5];
+
+	forward.Cross(up, rigth);
+
+	return rigth;
+}
+
 float3 AudioController::getListenerUp() const
 {
 	float orentation[6];
@@ -528,84 +624,6 @@ void AudioController::flushSounds()
 		}
 	}
 
-	m_mtx.unlock();
-}
-
-std::weak_ptr<SoundData> AudioController::createSoundData(std::string sound, SoundType type, bool streamAudio)
-{
-	m_mtx.lock();
-
-	std::shared_ptr<SoundData> soundData = std::make_shared<SoundData>();
-
-	int effectIndex = findEffect(sound);
-	if (streamAudio)
-	{
-		soundData->streamingData = true;
-
-		if (effectIndex != -1)
-			ErrorLogger::logWarning("(AudioController) Data from file " + sound + m_fileEnding + " is being streamed even though it exists in memory");
-
-		if (!soundData->fileStream.openFromFile(m_pre_path + sound + m_fileEnding))
-		{
-			ErrorLogger::logError("(AudioController) failed opeing stream to sound: " + m_pre_path + sound + m_fileEnding);
-			m_mtx.unlock();
-			return soundData;
-		}
-
-		ALuint streamingBuffers[numOfBuffers];
-		alCall(alGenBuffers, numOfBuffers, &streamingBuffers[0]);
-		for (unsigned int i = 0; i < numOfBuffers; i++)
-		{
-			loadStream(soundData->fileStream, streamingBuffers[i], true);
-			soundData->buffers.push_back(streamingBuffers[i]);
-		}
-
-		alCall(alGenSources, 1, &soundData->source);
-		alCall(alSourceQueueBuffers, soundData->source, numOfBuffers, &streamingBuffers[0]);
-	}
-	else
-	{
-		if (effectIndex == -1)
-		{
-			// not found in library
-			if (load(sound) == false)
-			{
-				m_mtx.unlock();
-				return soundData; // failed
-			}
-
-			effectIndex = (int)m_library.size() - 1;
-		}
-
-		alCall(alGenSources, 1, &soundData->source);
-		soundData->buffers.push_back(m_library[effectIndex].buffer);
-		alCall(alSourcei, soundData->source, AL_BUFFER, m_library[effectIndex].buffer);
-	}
-
-	soundData->id = genID();
-	soundData->type = type;
-
-	alCall(alSourcei, soundData->source, AL_SOURCE_RELATIVE, true);
-	alCall(alSourcef, soundData->source, AL_MAX_GAIN, m_maxGain);
-	alCall(alSourcef, soundData->source, AL_MIN_GAIN, m_minGain);
-	float volume = m_masterVolume;
-	if (soundData->type == SoundType::Effect)
-		volume *= m_effectsVolume;
-	else
-		volume *= m_musicVolume;
-
-	float gain = Map(volume, 0.0f, 1.0f, m_minGain, m_maxGain);
-	alCall(alSourcef, soundData->source, AL_GAIN, gain);
-	m_playlist.push_back(soundData);
-
-	m_mtx.unlock();
-	return soundData;
-}
-
-void AudioController::pushSoundEvent(std::shared_ptr<SoundEvent> soundEvent)
-{
-	m_mtx.lock();
-	m_eventQueue.push_back(soundEvent);
 	m_mtx.unlock();
 }
 
