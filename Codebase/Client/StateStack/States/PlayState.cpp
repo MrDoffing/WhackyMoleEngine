@@ -411,10 +411,14 @@ void PlayState::update(double dt)
 		{
 			pop_one(false);
 			Client::getInstance()->resetReadySet();
+			AudioController::getInstance()->flushSounds();
 		}
 
 		if (Client::getInstance()->m_gameState == ClientGameState::disconnected)
+		{
 			pop_one(false);
+			AudioController::getInstance()->flushSounds();
+		}
 
 		if (m_inPauseMenu)
 		{
@@ -447,6 +451,7 @@ void PlayState::update(double dt)
 			{
 				Client::getInstance()->resetClientInfo();
 				pop_one(false);
+				AudioController::getInstance()->flushSounds();
 			}
 
 			if (GP::getInstance()->gamePadPressed(GamePadButton::B))
@@ -485,7 +490,10 @@ void PlayState::update(double dt)
 
 #if DEV_MODE
 		if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
+		{
 			pop_one(false);
+			AudioController::getInstance()->flushSounds();
+		}
 #endif
 
 		if (Client::getInstance()->m_gameState == ClientGameState::inGame || !Client::getInstance()->m_networkActive) //If we are online only run if we have started a match, if not, then hop-and-play

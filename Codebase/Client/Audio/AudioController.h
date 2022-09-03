@@ -61,6 +61,7 @@ private:
 	unsigned int loadStream(sf::InputSoundFile& file, ALuint buffer, bool loop);
 	void updateStream(std::shared_ptr<SoundData> soundData);
 	ALuint readFile(const std::string& path);
+	void setTimeOffset(SoundID id, float time);
 
 	void resetModifiedValues(std::shared_ptr<SoundData> data);
 	void setSoundAttenuation(std::shared_ptr<SoundData> data);

@@ -279,6 +279,51 @@ ALuint AudioController::readFile(const std::string& path)
 	return buffer;
 }
 
+void AudioController::setTimeOffset(SoundID id, float time)
+{
+	int index = findID(id);
+
+	if (index < 0)
+		return;
+
+	if (!m_playlist[index]->streamingData)
+	{
+		alCall(alSourcef, m_playlist[index]->source, AL_SEC_OFFSET, time);
+	}
+	else
+	{
+		bool streamActive = m_playlist[index]->streamActive, startPlaying = m_playlist[index]->startPlaying;
+
+		/*
+		** This might be a problem if a a reading thread sets streamingActive to
+		** false.
+		*/
+
+		m_playlist[index]->streamActive = false;
+		m_playlist[index]->startPlaying = false;
+
+		/*
+		** In the future, somthing more might need to be done to tell the streaming
+		** thread to stop filling the buffers before emptying them.
+		*/
+
+		// Stop the music and clear the buffers
+		alCall(alSourceStop, m_playlist[index]->source);
+		alCall(alSourcei, m_playlist[index]->source, AL_BUFFER, 0);
+
+		// Forward the file reader to the right offset
+		sf::Time sfTime = sf::seconds(time);
+		m_playlist[index]->fileStream.seek(sfTime);
+
+		// Rewind back the read cursor to the first buffer
+		alCall(alSourceRewind, m_playlist[index]->source);
+
+
+		m_playlist[index]->streamActive = streamActive;
+		m_playlist[index]->startPlaying = startPlaying;
+	}
+}
+
 void AudioController::resetModifiedValues(std::shared_ptr<SoundData> data)
 {
 	float volume = data->instanceVolume * m_masterVolume;
@@ -603,8 +648,18 @@ void AudioController::flush()
 
 	for (int i = 0; i < m_playlist.size(); i++)
 	{
-		deleteSoundData(i);
-		i--;
+		if (m_playlist[i]->connectedToSound)
+		{
+			m_playlist[i]->startPlaying = false;
+			alCall(alSourcePause, m_playlist[i]->source);
+
+			setTimeOffset(m_playlist[i]->id, 0.0f);
+		}
+		else
+		{
+			deleteSoundData(i);
+			i--;
+		}
 	}
 	m_playlist.clear();
 
@@ -617,10 +672,21 @@ void AudioController::flushSounds()
 
 	for (int i = 0; i < m_playlist.size(); i++)
 	{
+
 		if (m_playlist[i]->type == SoundType::Effect)
 		{
-			deleteSoundData(i);
-			i--;
+			if (m_playlist[i]->connectedToSound)
+			{
+				m_playlist[i]->startPlaying = false;
+				alCall(alSourcePause, m_playlist[i]->source);
+
+				setTimeOffset(m_playlist[i]->id, 0.0f);
+			}
+			else
+			{
+				deleteSoundData(i);
+				i--;
+			}
 		}
 	}
 
