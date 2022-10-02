@@ -62,7 +62,7 @@ public:
 	std::vector<float3> getVertexPositions();
 	Octree<Triangle>& getMeshOctree();
 	bool getRandomPointOnMesh(float3& position, float3& normal) const;
-
+	VertexBuffer<Mesh::Material>& getMaterialVertexBuffer();
 
 	/* Appends vertex data point to vertex list */
 	void addVertex(const Vertex& vert);

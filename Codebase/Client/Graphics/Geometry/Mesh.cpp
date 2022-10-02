@@ -235,3 +235,8 @@ bool Mesh::getRandomPointOnMesh(float3& position, float3& normal) const
 
 	return true;
 }
+
+VertexBuffer<Mesh::Material>& Mesh::getMaterialVertexBuffer()
+{
+	return m_materialsVertexBuffer;
+}
