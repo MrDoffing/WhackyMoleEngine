@@ -117,6 +117,42 @@ bool DrawableMesh::raycast(float3 rayPosition, float3 rayDirection, float& dista
 	return false; // no mesh
 }
 
+bool DrawableMesh::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal, float4x4 worldMatrix)
+{
+	if (m_mesh.get())
+	{
+		if (rayDirection.Length() < 0.00001f || distance < 0.00001f)
+			return false;
+
+		// Get matrices
+		float4x4 mWorld = worldMatrix;
+		float4x4 mInvWorld = mWorld.Invert();
+		float4x4 mInvTraWorld = mInvWorld.Transpose();
+		// Transform to local space
+		float3 lrayPos = float3::Transform(rayPosition, mInvWorld);
+		float3 lrayPosDest = float3::Transform(rayPosition + rayDirection * distance, mInvWorld);
+		float3 lrayDir = lrayPosDest - lrayPos;
+		float lrayDistance = lrayDir.Length();
+		lrayDir /= lrayDistance;
+		// local raycast
+		float3 lIntersectionPosition, lIntersectionNormal;
+		if (m_mesh->raycast(lrayPos, lrayDir, lrayDistance, lIntersectionPosition, lIntersectionNormal))
+		{
+			// position
+			intersectionPosition = float3::Transform(lIntersectionPosition, mWorld);
+			// normal
+			intersectionNormal = float3::TransformNormal(lIntersectionNormal, mInvTraWorld);
+			intersectionNormal.Normalize();
+			// distance
+			distance = (intersectionPosition - rayPosition).Length();
+			return true; // hit
+		}
+		else
+			return false; // miss
+	}
+	return false; // no mesh
+}
+
 bool DrawableMesh::load(std::string fbxName)
 {
 	std::shared_ptr<MeshResource> meshResource = MeshRepository::getInstance()->get(fbxName);

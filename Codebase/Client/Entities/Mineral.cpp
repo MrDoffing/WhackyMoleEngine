@@ -70,11 +70,10 @@ void Mineral::_draw(const float4x4& matrix)
 		return;
 	}
 
-	m_mesh.setPosition(this->getPosition() + m_shake);
-	m_mesh.setRotation(this->getRotation());
-	m_mesh.setScale(this->getScale());
+	float4x4 mat = getMatrix();
+	mat = mat * float4x4::CreateTranslation(m_shake);
 	// don't use m_mesh.draw(). That will call debug_draw which uses standard model shader. Here we want to use fancy mineralshader
-	DrawableObject::updateMatrixBuffer(m_mesh.getMatrix());
+	DrawableObject::updateMatrixBuffer(mat);
 	updateConstantBuffer();
 	//Graphics::getInstance()->pushPipelineInstance(m_pipelin eInstance, RenderingSection::OpaqueRendering);
 	float dist = float3::DistanceSquared(Graphics::getInstance()->getActiveCamera().getPosition(), getPosition());
@@ -327,7 +326,7 @@ void Mineral::spawnShard()
 
 bool Mineral::mineralRaycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
 {
-	return m_mesh.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
+	return m_mesh.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal, getMatrix());
 }
 
 void Mineral::shake()

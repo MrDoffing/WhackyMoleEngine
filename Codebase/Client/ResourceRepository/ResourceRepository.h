@@ -102,6 +102,10 @@ inline bool ResourceRepository<STRUCT>::update(double dt)
 template<typename STRUCT>
 inline const std::shared_ptr<STRUCT> ResourceRepository<STRUCT>::get(std::string filename)
 {
+	// set as lowercase
+	for (char& c : filename)
+		c = ::tolower(c);
+	
 	// find resource
 	int idx = find(filename);
 	if (idx != -1)

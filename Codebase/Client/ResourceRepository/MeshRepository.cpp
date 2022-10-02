@@ -105,17 +105,18 @@ void MeshRepository::meshPreloader()
 	meshList.push_back("mush_1_2.fbx");
 
 	//Misc
-	meshList.push_back("Particle1.fbx");
-	meshList.push_back("Particle3.fbx");
-	meshList.push_back("Bank.fbx");
-	meshList.push_back("BankSpotlight.fbx");
-	meshList.push_back("chain.fbx");
-	meshList.push_back("inventory_bag_0.fbx");
-	meshList.push_back("inventory_bag_1.fbx");
-	meshList.push_back("inventory_bag_2.fbx");
-	meshList.push_back("Bag.fbx");
-	meshList.push_back("cube.fbx");
-	meshList.push_back("sphere.fbx");
+	MeshRepository::getInstance()->get("Particle1.fbx");
+	MeshRepository::getInstance()->get("Particle3.fbx");
+	MeshRepository::getInstance()->get("Particle5.fbx");
+	MeshRepository::getInstance()->get("Bank.fbx");
+	MeshRepository::getInstance()->get("BankSpotlight.fbx");
+	MeshRepository::getInstance()->get("chain.fbx");
+	MeshRepository::getInstance()->get("inventory_bag_0.fbx");
+	MeshRepository::getInstance()->get("inventory_bag_1.fbx");
+	MeshRepository::getInstance()->get("inventory_bag_2.fbx");
+	MeshRepository::getInstance()->get("Bag.fbx");
+	MeshRepository::getInstance()->get("cube.fbx");
+	MeshRepository::getInstance()->get("sphere.fbx");
 
 	// Bug
 	meshList.push_back("bugHead.fbx");
