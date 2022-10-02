@@ -28,9 +28,7 @@ PlayerClient::PlayerClient()
 	m_headlamp.setLightCookie(m_headlampLightCookie);
 
 	m_takeDamageSound.createSound("squeak");
-	m_bedrockHitSound.createSound("deposit_denied");
 	m_regenHealthSound.createSound("regenHum");
-	m_bedrockHitSound.setEffects(false);
 	m_regenHealthSound.setEffects(false);
 
 	m_quickPickIdle.createSound("ChainsawIdle");
@@ -945,7 +943,7 @@ void PlayerClient::pickaxeDestroyTerrain()
 	case 1: // terrain
 	{
 		// Place and start digging particles
-		ac->quickPlay3D("rock_hit", getPosition(), 1.0f, RandomFloat(0.8f, 1.2f));
+		ac->quickPlay3D("rock_hit", intersectionPoint, 1.0f, RandomFloat(0.8f, 1.2f));
 
 		m_diggingParticles->setPosition(intersectionPoint);
 		m_diggingParticles->lookTo(intersectionNormal);
@@ -963,7 +961,8 @@ void PlayerClient::pickaxeDestroyTerrain()
 	}
 	case 2: // border
 	{
-		m_bedrockHitSound.play();
+		float pitch = RandomFloat(0.9f, 1.0f);
+		ac->quickPlay3D("metal_hit", intersectionPoint, 1.0f, pitch);
 		break;
 	}
 	default:

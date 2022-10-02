@@ -14,6 +14,7 @@
 #include "GamePadHandler.h"
 #include "Settings.h"
 #include "SoundLab.h"
+#include "AudioDebug.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
@@ -121,6 +122,7 @@ int D3DGame::run()
 	bool showPvdConnctor = false;
 	bool showNetwork = false;
 	bool showSoundLab = false;
+	bool showAudioLogger = false;
 
 	while (msg.message != WM_QUIT)
 	{
@@ -189,6 +191,7 @@ int D3DGame::run()
 						ImGui::Checkbox("Pvd Connector", &showPvdConnctor);
 						ImGui::Checkbox("Networking", &showNetwork);
 						ImGui::Checkbox("SoundLab", &showSoundLab);
+						ImGui::Checkbox("Audio Logger", &showAudioLogger);
 						ImGui::EndMenu();
 					}
 					ImGui::EndMainMenuBar();
@@ -252,6 +255,14 @@ int D3DGame::run()
 				{
 					static SoundLab soundLab;
 					soundLab.imGuiProperties(dt);
+				}
+				ImGui::End();
+			}
+			if (showAudioLogger)
+			{
+				if (ImGui::Begin("Audio Logger", &showAudioLogger, ImGuiWindowFlags_AlwaysAutoResize))
+				{
+					AudioLogger::getInstance()->imGuiProperties();
 				}
 				ImGui::End();
 			}

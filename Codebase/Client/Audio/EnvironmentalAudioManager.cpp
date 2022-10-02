@@ -9,11 +9,11 @@ void EnvironmentalAudioManager::updateObstruction(std::shared_ptr<SoundData> dat
 {
 	float3 listenerPos, soundPos;
 	listenerPos = AudioController::getInstance()->getListenerPosition();
-	alGetSource3f(data->source, AL_POSITION, &soundPos.x, &soundPos.y, &soundPos.z);
+	alCall(alGetSource3f, data->source, AL_POSITION, &soundPos.x, &soundPos.y, &soundPos.z);
 	soundPos.z = -soundPos.z;
 
 	ALint relative = 0;
-	alGetSourcei(data->source, AL_SOURCE_RELATIVE, &relative);
+	alCall(alGetSourcei, data->source, AL_SOURCE_RELATIVE, &relative);
 
 	if (relative)
 		soundPos += listenerPos;
@@ -172,7 +172,7 @@ void EnvironmentalAudioManager::update(double dt, std::vector<std::shared_ptr<So
 	ALenum state;
 	for (unsigned int i = 0; i < playlist.size(); i++)
 	{
-		alGetSourcei(playlist[i]->source, AL_SOURCE_STATE, &state);
+		alCall(alGetSourcei, playlist[i]->source, AL_SOURCE_STATE, &state);
 
 		if (playlist[i]->effectsEnabled && (state == AL_PLAYING || playlist[i]->startPlaying))
 		{
