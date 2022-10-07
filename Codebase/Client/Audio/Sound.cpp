@@ -26,7 +26,7 @@ Sound::~Sound()
 	if (data)
 	{
 		if (!data->streamingData)
-			alSourcei(data->source, AL_LOOPING, false);
+			alCall(alSourcei, data->source, AL_LOOPING, false);
 		data->looping = false;
 
 		data->connectedToSound = false;
@@ -59,7 +59,7 @@ void Sound::play(bool loop)
 	if (data)
 	{
 		ALint state;
-		alGetSourcei(data->source, AL_SOURCE_STATE, &state);
+		alCall(alGetSourcei, data->source, AL_SOURCE_STATE, &state);
 
 		data->looping = loop;
 
@@ -76,7 +76,7 @@ void Sound::pause()
 	if (data)
 	{
 		data->startPlaying = false;
-		alSourcePause(data->source);
+		alCall(alSourcePause, data->source);
 	}
 	else
 		ErrorLogger::logWarning("(Sound) pause was called but no valid SoundData is attached");
@@ -89,7 +89,7 @@ void Sound::setTimeOffset(float time)
 	{
 		if (!data->streamingData)
 		{
-			alSourcef(data->source, AL_SEC_OFFSET, time);
+			alCall(alSourcef, data->source, AL_SEC_OFFSET, time);
 		}
 		else
 		{
@@ -109,15 +109,15 @@ void Sound::setTimeOffset(float time)
 			*/
 
 			// Stop the music and clear the buffers
-			alSourceStop(data->source);
-			alSourcei(data->source, AL_BUFFER, 0);
+			alCall(alSourceStop, data->source);
+			alCall(alSourcei, data->source, AL_BUFFER, 0);
 
 			// Forward the file reader to the right offset
 			sf::Time sfTime = sf::seconds(time);
 			data->fileStream.seek(sfTime);
 
 			// Rewind back the read cursor to the first buffer
-			alSourceRewind(data->source);
+			alCall(alSourceRewind, data->source);
 
 
 			data->streamActive = streamActive;
@@ -137,7 +137,7 @@ float Sound::getTimeOffset() const
 	{
 		if (!data->streamingData)
 		{
-			alGetSourcef(data->source, AL_SEC_OFFSET, &time);
+			alCall(alGetSourcef, data->source, AL_SEC_OFFSET, &time);
 		}
 		else
 		{
@@ -200,8 +200,8 @@ void Sound::setPosition(float3 position, bool relative)
 	std::shared_ptr<SoundData> data = m_data.lock();
 	if (data)
 	{
-		alSourcei(data->source, AL_SOURCE_RELATIVE, relative);
-		alSource3f(data->source, AL_POSITION, position.x, position.y, -position.z);
+		alCall(alSourcei, data->source, AL_SOURCE_RELATIVE, relative);
+		alCall(alSource3f, data->source, AL_POSITION, position.x, position.y, -position.z);
 	}
 	else
 		ErrorLogger::logWarning("(Sound) setPosition was called but no valid SoundData is attached");
@@ -214,7 +214,7 @@ float3 Sound::getPosition() const
 	std::shared_ptr<SoundData> data = m_data.lock();
 	if (data)
 	{
-		alGetSource3f(data->source, AL_POSITION, &position.x, &position.y, &position.z);
+		alCall(alGetSource3f, data->source, AL_POSITION, &position.x, &position.y, &position.z);
 		position.z = -position.z;
 	}
 	else
@@ -312,7 +312,7 @@ bool Sound::isPlaying() const
 	{
 		ALint state;
 
-		alGetSourcei(data->source, AL_SOURCE_STATE, &state);
+		alCall(alGetSourcei, data->source, AL_SOURCE_STATE, &state);
 
 		if (state == AL_PLAYING)
 			playing = true;
@@ -342,7 +342,7 @@ bool Sound::isRelative() const
 
 	std::shared_ptr<SoundData> data = m_data.lock();
 	if (data)
-		alGetSourcei(data->source, AL_SOURCE_RELATIVE, &relative);
+		alCall(alGetSourcei, data->source, AL_SOURCE_RELATIVE, &relative);
 	else
 		ErrorLogger::logWarning("(Sound) isRelative was called but no valid SoundData is attached");
 
