@@ -805,7 +805,7 @@ void PlayState::drawUI()
 	}
 	else if (m_sceneManager.isLoaded())
 	{
-		if (Client::getInstance()->m_gameState == ClientGameState::inGame || !Client::getInstance()->m_networkActive && m_renderHud)
+		if ((Client::getInstance()->m_gameState == ClientGameState::inGame || !Client::getInstance()->m_networkActive) && m_renderHud)
 		{
 			Profiler::start("SceneManager");
 			m_sceneManager->drawUI();
