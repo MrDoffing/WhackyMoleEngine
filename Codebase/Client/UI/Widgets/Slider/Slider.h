@@ -44,7 +44,7 @@ private:
 	void updateSliderText();
 
 	void scale() override;
-	void draw() override;
+	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
 	Slider(GridPosition position = GridPosition(0.0f, 0.0f, 0.0f, 0.0f),
 		std::shared_ptr<TextFormat> descriptiveFormat = std::make_shared<TextFormat>(),

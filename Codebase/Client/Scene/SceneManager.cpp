@@ -101,9 +101,10 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 
 				movement += float3(gp->leftStickX(), float(gp->gamePadDown(GamePadButton::A) - gp->gamePadDown(GamePadButton::X)), gp->leftStickY());
 
-				camera.move(camera.getRight() * movement.x * m_cameraMovementSpeed * float(dt));
-				camera.move(camera.getUp() * movement.y * m_cameraMovementSpeed * float(dt));
-				camera.move(camera.getForward() * movement.z * m_cameraMovementSpeed * float(dt));
+				float camMoveSpeed = m_cameraMovementSpeed * (io->keyDown(DirectX::Keyboard::LeftControl) ? 0.3f : 1.f );
+				camera.move(camera.getRight() * movement.x * camMoveSpeed * float(dt));
+				camera.move(camera.getUp() * movement.y * camMoveSpeed * float(dt));
+				camera.move(camera.getForward() * movement.z * camMoveSpeed * float(dt));
 
 				// Rotation (delta time should not be applied here)
 				DirectX::XMINT2 mouseMovement = io->getMouseMovement();
@@ -1133,6 +1134,7 @@ void SceneManager::createCave()
 #if !DEV_MODE
 		srand((unsigned int)time(NULL));
 #endif
+		srand((unsigned int)time(NULL));
 		if (IO::get()->keyDown(DirectX::Keyboard::R))
 			srand((unsigned int)time(NULL));
 
@@ -1141,7 +1143,7 @@ void SceneManager::createCave()
 		m_syncedCaveCreated = false;
 
 		// Create Worms
-		createWorms(10);
+		//createWorms(10);
 	}
 }
 

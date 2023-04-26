@@ -34,7 +34,7 @@ void Tutorial::update()
 		this->m_background.bottom - this->m_padding);
 }
 
-void Tutorial::draw()
+void Tutorial::draw(const D2D1::Matrix3x2F& transform)
 {
 	this->setBrush(this->m_backgroundColor.m_color, this->m_backgroundColor.m_opacity);
 	Graphics2D::FillRectangle(this->m_background, this->m_brush.Get());
@@ -42,8 +42,8 @@ void Tutorial::draw()
 	this->setBrush(this->m_titleBackgroundColor.m_color, this->m_titleBackgroundColor.m_opacity);
 	Graphics2D::FillRectangle(this->m_titleBackground, this->m_brush.Get());
 
-	this->m_title.draw();
-	this->m_text.draw();
+	this->m_title.render(transform);
+	this->m_text.render(transform);
 }
 
 Tutorial::Tutorial(GridPosition position, std::wstring title, std::wstring text, float secondsVisiable) noexcept

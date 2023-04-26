@@ -23,8 +23,10 @@ void Cooldown::update()
 	this->setChargeAmount((int)this->m_charges.size());
 }
 
-void Cooldown::draw()
+void Cooldown::draw(const D2D1::Matrix3x2F& transform)
 {
+	Graphics2D::SetTransform(transform);
+
 	// Draw icon background
 	this->setBrush(m_backgroundColor.m_color, m_backgroundColor.m_opacity);
 	Graphics2D::FillRectangle(this->m_position, this->m_brush.Get());
@@ -32,10 +34,16 @@ void Cooldown::draw()
 	// Draw a outline
 	this->setBrush(m_outlineColor.m_color, m_outlineColor.m_opacity);
 	Graphics2D::DrawRectangle(this->m_position, this->m_brush.Get(), this->m_outlineSize);
+
+	this->m_icon.render(transform);
+
+	this->drawFeedback(transform);
 }
 
-void Cooldown::drawFeedback()
+void Cooldown::drawFeedback(const D2D1::Matrix3x2F& transform)
 {
+	Graphics2D::SetTransform(transform);
+
 	// Draw current cooldown on top of icon
 	this->setBrush(m_cooldownColor.m_color, m_cooldownColor.m_opacity);
 	Graphics2D::FillRectangle(this->m_cooldown, this->m_brush.Get());
@@ -62,27 +70,27 @@ void Cooldown::drawFeedback()
 	}
 }
 
-void Cooldown::setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type)
-{
-	switch (type)
-	{
-	case UIComponent::MATRIX_TYPE::ROTATION:
-		this->m_icon.setRotation(matrix);
-		break;
-	case UIComponent::MATRIX_TYPE::SCALE:
-		this->m_icon.setScale(matrix);
-		break;
-	case UIComponent::MATRIX_TYPE::TRANSLATION:
-		// We kinda need a special case for translation where we add the previous values togehter with the new ones
-		this->m_icon.setTranslation(matrix);
-		break;
-	case UIComponent::MATRIX_TYPE::SKEW:
-		this->m_icon.setSkew(matrix);
-		break;
-	default:
-		break;
-	}
-}
+//void Cooldown::setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type)
+//{
+//	switch (type)
+//	{
+//	case UIComponent::MATRIX_TYPE::ROTATION:
+//		this->m_icon.setRotation(matrix);
+//		break;
+//	case UIComponent::MATRIX_TYPE::SCALE:
+//		this->m_icon.setScale(matrix);
+//		break;
+//	case UIComponent::MATRIX_TYPE::TRANSLATION:
+//		// We kinda need a special case for translation where we add the previous values togehter with the new ones
+//		this->m_icon.setTranslation(matrix);
+//		break;
+//	case UIComponent::MATRIX_TYPE::SKEW:
+//		this->m_icon.setSkew(matrix);
+//		break;
+//	default:
+//		break;
+//	}
+//}
 
 Cooldown::Cooldown(GridPosition position, std::wstring svgFile) noexcept
 {
@@ -132,33 +140,33 @@ void Cooldown::setChargeAmount(int amount)
 	}
 }
 
-void Cooldown::render()
-{
-	if (this->m_transform)
-	{
-		// Set transformation for the widget before drawing
-		Graphics2D::SetTransform(this->getTranslationMatrix() * this->getSkewMatrix() * this->getRotationMatrix() * this->getScaleMatrix());
-		
-		this->draw();
-
-		// Render icon using thier own matrix
-		this->m_icon.render();
-
-		// Set matrix again for the second renderpass
-		Graphics2D::SetTransform(this->getTranslationMatrix() * this->getSkewMatrix() * this->getRotationMatrix() * this->getScaleMatrix());
-		
-		this->drawFeedback();
-
-		// Reset the transformation so it does not affect the other widgets
-		Graphics2D::SetTransform(D2D1::Matrix3x2F::Identity());
-	}
-	else
-	{
-		this->draw();
-		this->m_icon.render();
-		this->drawFeedback();
-	}
-}
+//void Cooldown::render()
+//{
+//	if (this->m_transform)
+//	{
+//		// Set transformation for the widget before drawing
+//		Graphics2D::SetTransform(this->getTranslationMatrix() * this->getSkewMatrix() * this->getRotationMatrix() * this->getScaleMatrix());
+//		
+//		this->draw();
+//
+//		// Render icon using thier own matrix
+//		this->m_icon.render();
+//
+//		// Set matrix again for the second renderpass
+//		Graphics2D::SetTransform(this->getTranslationMatrix() * this->getSkewMatrix() * this->getRotationMatrix() * this->getScaleMatrix());
+//		
+//		this->drawFeedback();
+//
+//		// Reset the transformation so it does not affect the other widgets
+//		Graphics2D::SetTransform(D2D1::Matrix3x2F::Identity());
+//	}
+//	else
+//	{
+//		this->draw();
+//		this->m_icon.render();
+//		this->drawFeedback();
+//	}
+//}
 
 void Cooldown::updateChargeFeedback(int amount)
 {

@@ -185,10 +185,10 @@ void RemapUIState::drawUI()
 
 	for (int i = 0; i < m_remapButtons.size(); i++)
 	{
-		m_remapButtons.at(i).m_keyboardButton->draw();
-		m_remapButtons.at(i).m_mouseButton->draw();
-		m_remapButtons.at(i).m_gamepadButton->draw();
-		m_remapButtons.at(i).m_text->draw();
+		m_remapButtons.at(i).m_keyboardButton->render();
+		m_remapButtons.at(i).m_mouseButton->render();
+		m_remapButtons.at(i).m_gamepadButton->render();
+		m_remapButtons.at(i).m_text->render();
 	}
 
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)

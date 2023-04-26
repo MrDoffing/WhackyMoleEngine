@@ -19,6 +19,7 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 	this->m_gridPosition = position;
 	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
 	this->m_hitbox = this->m_position.rect;
+	this->m_buttonOutlineThickness = 1.f;
 
 	this->m_textPadding = textPadding;
 	this->m_currentTextPadding = textPadding;
@@ -43,30 +44,33 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 	);
 
 	this->m_buttonColor = WidgetColor(Color(0x6b3e75, 0.0f), Color(0x6b3e75, 1.0f), Color(0x45293f, 1.0f));
+	this->m_buttonOutlineColor = WidgetColor(Color(0x6b3e75, 0.0f), Color(0x6b3e75, 0.0f), Color(0x45293f, 0.0f));
 	this->m_textColor = WidgetColor(Color(0xffffff, 1.0f), Color(0xf79617, 1.0f), Color(0xf79617, 1.0f));
 	this->m_textShadowColor = WidgetColor(Color(0xf79617, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
 }
 
 bool Button::checkMouseHover()
 {
-	return IO::get()->getMouseCoordinates().x > m_hitbox.left
-		&& IO::get()->getMouseCoordinates().x < m_hitbox.right
-		&& IO::get()->getMouseCoordinates().y > m_hitbox.top
-		&& IO::get()->getMouseCoordinates().y < m_hitbox.bottom
+	float2 relativeMP = UIComponent::getRelativeMousePosition();
+	return relativeMP.x > m_hitbox.left
+		&& relativeMP.x < m_hitbox.right
+		&& relativeMP.y > m_hitbox.top
+		&& relativeMP.y < m_hitbox.bottom
 		&& IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE;
 }
 
 bool Button::checkMouseClick()
 {
-	if (!m_hovering && checkMouseHover())
+	bool isHovering = checkMouseHover();
+	if (!m_hovering && isHovering)
 	{
 		this->m_hover.play();
 	}
-	m_hovering = checkMouseHover();
+	m_hovering = isHovering;
 
 	// Player clicked the button once and now released it,
 	// Player has clicked the button
-	if ((IO::get()->mouseReleased(IO::MouseButton::LEFT) || GP::getInstance()->gamePadReleased(GamePadButton::A)) && checkMouseHover() && m_clicked)
+	if ((IO::get()->mouseReleased(IO::MouseButton::LEFT) || GP::getInstance()->gamePadReleased(GamePadButton::A)) && isHovering && m_clicked)
 	{
 		this->m_click.play();
 		this->m_clicked = false;
@@ -74,13 +78,13 @@ bool Button::checkMouseClick()
 	}
 	// Player clicked the button put released it somewhere else,
 	// Player did not push the button
-	else if ((IO::get()->mouseReleased(IO::MouseButton::LEFT) || GP::getInstance()->gamePadReleased(GamePadButton::A)) && !checkMouseHover())
+	else if ((IO::get()->mouseReleased(IO::MouseButton::LEFT) || GP::getInstance()->gamePadReleased(GamePadButton::A)) && !isHovering)
 	{
 		m_clicked = false;
 	}
 	// Player is only holding down the button,
 	// That does not mean they have clicked on it
-	else if ((IO::get()->mousePressed(IO::MouseButton::LEFT) || GP::getInstance()->gamePadPressed(GamePadButton::A)) && checkMouseHover())
+	else if ((IO::get()->mousePressed(IO::MouseButton::LEFT) || GP::getInstance()->gamePadPressed(GamePadButton::A)) && isHovering)
 	{
 		m_clicked = true;
 	}
@@ -93,6 +97,13 @@ void Button::setButtonColor(Color baseColor, Color hoverColor, Color clickColor)
 	this->m_buttonColor.setBaseColor(baseColor);
 	this->m_buttonColor.setHoverColor(hoverColor);
 	this->m_buttonColor.setClickColor(clickColor);
+}
+
+void Button::setButtonOutlineColor(Color baseColor, Color hoverColor, Color clickColor)
+{
+	this->m_buttonOutlineColor.setBaseColor(baseColor);
+	this->m_buttonOutlineColor.setHoverColor(hoverColor);
+	this->m_buttonOutlineColor.setClickColor(clickColor);
 }
 
 void Button::setTextColor(Color baseColor, Color hoverColor, Color clickColor)
@@ -161,6 +172,11 @@ std::wstring Button::getText() const
 	return m_text.getText();
 }
 
+void Button::setButtonOutlineThickness(float thickness)
+{
+	this->m_buttonOutlineThickness = thickness;
+}
+
 AbsolutePosition Button::getPosition()
 {
 	return this->m_gridPosition.getAbsolutePosition();
@@ -201,42 +217,51 @@ void Button::update()
 // It is done by first setting the color and rendering the button block,
 // Then we do the same for the text and render it on top of the block and voila! we have a button.
 // Depending on mouse position we render the button differently.
-void Button::draw()
+void Button::draw(const D2D1::Matrix3x2F& transform)
 {
-	// If clicked
-	if (this->m_clicked)
-	{
-		this->setBrush(m_buttonColor.getClickColor().m_color, m_buttonColor.getClickColor().m_opacity);
-		this->m_text.setColor(m_textColor.getClickColor().m_color, m_textColor.getClickColor().m_opacity);
-		this->m_textShadow.setColor(m_textShadowColor.getClickColor().m_color, m_textShadowColor.getClickColor().m_opacity);
-	}
-	// If hover
-	else if (m_hovering)
-	{
-		this->setBrush(m_buttonColor.getHoverColor().m_color, m_buttonColor.getHoverColor().m_opacity);
-		this->m_text.setColor(m_textColor.getHoverColor().m_color, m_textColor.getHoverColor().m_opacity);
-		this->m_textShadow.setColor(m_textShadowColor.getHoverColor().m_color, m_textShadowColor.getHoverColor().m_opacity);
-	}
-	// Otherwise base color
-	else
-	{
-		this->setBrush(m_buttonColor.getBaseColor().m_color, m_buttonColor.getBaseColor().m_opacity);
-		this->m_text.setColor(m_textColor.getBaseColor().m_color, m_textColor.getBaseColor().m_opacity);
-		this->m_textShadow.setColor(m_textShadowColor.getBaseColor().m_color, m_textShadowColor.getBaseColor().m_opacity);
-	}
+	Color buttonColor[(size_t)ButtonState::LENGTH] = {
+		m_buttonColor.getBaseColor(),
+		m_buttonColor.getHoverColor(),
+		m_buttonColor.getClickColor()
+	};
+	Color buttonOutlineColor[(size_t)ButtonState::LENGTH] = {
+		m_buttonOutlineColor.getBaseColor(),
+		m_buttonOutlineColor.getHoverColor(),
+		m_buttonOutlineColor.getClickColor()
+	};
+	Color textColor[(size_t)ButtonState::LENGTH] = {
+		m_textColor.getBaseColor(),
+		m_textColor.getHoverColor(),
+		m_textColor.getClickColor()
+	};
+	Color textShadowColor[(size_t)ButtonState::LENGTH] = {
+		m_textShadowColor.getBaseColor(),
+		m_textShadowColor.getHoverColor(),
+		m_textShadowColor.getClickColor()
+	};
+	ButtonState buttonState = (m_clicked ? ButtonState::Clicked : (m_hovering ? ButtonState::Hovered : ButtonState::Default));
+
 	// Render based on the set colors
 	if (m_renderRounded)
 	{
+		this->setBrush(buttonColor[(size_t)buttonState].m_color, buttonColor[(size_t)buttonState].m_opacity);
 		Graphics2D::FillRoundedRectangle(this->m_position, m_brush.Get());
+		this->setBrush(buttonOutlineColor[(size_t)buttonState].m_color, buttonOutlineColor[(size_t)buttonState].m_opacity);
+		Graphics2D::DrawRoundedRectangle(this->m_position, m_brush.Get(), m_buttonOutlineThickness);
 	}
 	else
 	{
+		this->setBrush(buttonColor[(size_t)buttonState].m_color, buttonColor[(size_t)buttonState].m_opacity);
 		Graphics2D::FillRectangle(this->m_position.rect, m_brush.Get());
+		this->setBrush(buttonOutlineColor[(size_t)buttonState].m_color, buttonOutlineColor[(size_t)buttonState].m_opacity);
+		Graphics2D::DrawRectangle(this->m_position.rect, m_brush.Get(), m_buttonOutlineThickness);
 	}
 
 	if (m_renderDropShadow)
 	{
-		this->m_textShadow.draw();
+		this->m_textShadow.setColor(textShadowColor[(size_t)buttonState].m_color, textShadowColor[(size_t)buttonState].m_opacity);
+		this->m_textShadow.render(transform);
 	}
-	this->m_text.draw();
+	this->m_text.setColor(textColor[(size_t)buttonState].m_color, textColor[(size_t)buttonState].m_opacity);
+	this->m_text.render(transform);
 }

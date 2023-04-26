@@ -3,13 +3,16 @@
 #include "_UIWidgets.h"
 #include "Sound.h"
 
+#define MAX_PLAYER_COUNT 8
+
 class LobbyUIState : public StateItem
 {
 private:
 	struct LobbyPlayer
 	{
+		std::shared_ptr<Text> m_playerName;
 		std::shared_ptr<Checkbox> m_playerReady;
-		std::shared_ptr<PlainSquare> m_color;
+		std::shared_ptr<Button> m_color;
 	};
 
 	std::unique_ptr<Image> m_background;
@@ -17,7 +20,7 @@ private:
 	// Drawables
 	std::shared_ptr<Button> m_backButton;
 	std::shared_ptr<Text> m_lobbyName;
-	LobbyPlayer m_playerNames[8]; //Set a maximum number of players?
+	LobbyPlayer m_playerNames[MAX_PLAYER_COUNT]; //Set a maximum number of players?
 	void nullifyPlayerNamesAndReady();
 	std::shared_ptr<Button> m_readyButton;
 	std::unique_ptr<Input> m_nameInput;
@@ -34,17 +37,72 @@ private:
 	std::unique_ptr<Image> m_blackImage;
 
 	// Lobby settings
-	std::shared_ptr<Button> m_showSettings;
-	bool m_showLobbySettings = false;
 
-	struct GameRuleSlider
+	struct GameRuleSliderInfo {
+		float2 sliderBoundaries;
+		float defaultValue = 0;
+		std::wstring title;
+		std::wstring description;
+	};
+	class GameRuleSlider : public UIComponent
 	{
+	private:
+		void scale() override {}
+		void update() override {}
+		void draw(const D2D1::Matrix3x2F& transform) override {}
+	public:
 		std::shared_ptr<Slider> ruleSlider;
 		std::shared_ptr<Text> ruleDescriptor;
 		std::shared_ptr<Button> ruleExplainerButton;
 		std::shared_ptr<Text> ruleExplainer;
 		std::shared_ptr<PlainSquare> ruleExplainerBackground;
 		bool hovering = false;
+
+		void set(const GameRuleSliderInfo& info) {
+			ruleSlider->setSliderBoundries(info.sliderBoundaries.x, info.sliderBoundaries.y);
+			ruleSlider->setCurrentValue(info.defaultValue);
+			ruleDescriptor->setText(info.title);
+			ruleExplainer->setText(info.description);
+		}
+
+		void updateInteraction() {
+			ruleSlider->update();
+			ruleDescriptor->update();
+			hovering = ruleExplainerButton->checkMouseHover();
+			ruleExplainerButton->update();
+			ruleExplainerBackground->setVisibility(hovering);
+			ruleExplainer->setVisibility(hovering);
+		}
+
+		GameRuleSlider() {
+			std::shared_ptr<TextFormat> buttonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+			std::shared_ptr<TextFormat> optionsTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+			std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+			std::shared_ptr<TextFormat> rulesTextFormat = std::make_shared<TextFormat>(L"Blogger Sans", 18.0f);
+			std::shared_ptr<TextFormat> sliderFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 10.0f);
+			optionsTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+			titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+			rulesTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+
+			float2 sliderSize(150.f, 20.f);
+			float2 explainerSize(160, 50);
+			float2 descriptorSize(200, 20);
+			ruleSlider = std::make_shared<Slider>(GridPosition(float2(0, 0), sliderSize, HorAlign::Center, VerAlign::Center), optionsTextFormat, sliderFormat, L"");
+			ruleDescriptor = std::make_shared<Text>(GridPosition(float2(0, -sliderSize.y / 2 - 5), descriptorSize, HorAlign::Center, VerAlign::Bottom), titleTextFormat, L"");
+			ruleExplainerButton = std::make_shared<Button>(GridPosition(float2(0, -sliderSize.y / 2 - 5), descriptorSize, HorAlign::Center, VerAlign::Bottom), buttonFormat, L"", 10.0f);
+			ruleExplainerBackground = std::make_shared<PlainSquare>(GridPosition(float2(sliderSize.x / 2 + 25, -20), explainerSize, HorAlign::Left, VerAlign::Center));
+			ruleExplainer = std::make_shared<Text>(GridPosition(float2(sliderSize.x / 2 + 25, -20), float2(explainerSize.x, 50.f), HorAlign::Left, VerAlign::Center), rulesTextFormat, L"Explaination");
+
+			ruleSlider->setShowHoverText(false);
+			ruleExplainerBackground->setRoundness(5.0f);
+			ruleExplainerBackground->setOutlineRender(false);
+
+			UINode::addChild(ruleSlider);
+			UINode::addChild(ruleDescriptor);
+			UINode::addChild(ruleExplainerButton);
+			UINode::addChild(ruleExplainerBackground);
+			UINode::addChild(ruleExplainer);
+		}
 	};
 
 	enum GameRuleSliderTypes
@@ -55,7 +113,7 @@ private:
 		SliderMax
 	};
 
-	GameRuleSlider m_gameRuleSliders[GameRuleSliderTypes::SliderMax];
+	std::shared_ptr<GameRuleSlider> m_gameRuleSliders[GameRuleSliderTypes::SliderMax];
 
 	enum FlipThroughTypes
 	{
@@ -84,15 +142,19 @@ private:
 	0,	60,	8,	2,	1 // Power up frequency (threshold)
 	};
 
-	struct FlipThroughOptions
+	class FlipThroughOptions : public UIComponent
 	{
+	private:
+		void scale() override {}
+		void update() override {}
+		void draw(const D2D1::Matrix3x2F& transform) override {}
+	public:
 		std::shared_ptr<Text> optionText;
 		std::shared_ptr<PlainSquare> optionBackground;
 		std::shared_ptr<Text> optionTitle;
 		std::shared_ptr<Button> leftButton;
 		std::shared_ptr<Button> rightButton;
 
-		bool renderExplainer = false;
 		std::shared_ptr<Button> ruleExplainerButton;
 		std::shared_ptr<Text> ruleExplainer;
 		std::shared_ptr<PlainSquare> ruleExplainerBackground;
@@ -119,39 +181,36 @@ private:
 			optionsTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 			explainerTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
-			optionText = std::make_shared<Text>(GridPosition(), optionsTextFormat, L"Text");
-			optionBackground = std::make_shared<PlainSquare>(GridPosition());
-			optionTitle = std::make_shared<Text>(GridPosition(), titleFormat, L"Title");
-			leftButton = std::make_shared<Button>(GridPosition(), buttonFormat, L"«");
-			rightButton = std::make_shared<Button>(GridPosition(), buttonFormat, L"»");
-			ruleExplainerButton = std::make_shared<Button>(GridPosition(), explainerTextFormat, L"", 10.0f);
-			ruleExplainer = std::make_shared<Text>(GridPosition(), explainerTextFormat, L"Explaination");
-			ruleExplainerBackground = std::make_shared<PlainSquare>(GridPosition());
+			const int width = 150;
+			const float2 flipButtonSize = float2(30, 30);
+			const int height = 30;
+			const int buttonPadding = 5;
+			optionBackground = std::make_shared<PlainSquare>(GridPosition(float2(0, 0), float2(width, height)));
+			optionText = std::make_shared<Text>(GridPosition(float2(0, 0), float2(width, height)), optionsTextFormat, L"None");
+			optionTitle = std::make_shared<Text>(GridPosition(float2(0, -25), float2(width, height)), titleFormat, L"Title");
+			leftButton = std::make_shared<Button>(GridPosition(float2(-width / 2 - 20, 0), float2(flipButtonSize.x + buttonPadding, flipButtonSize.y + buttonPadding)), buttonFormat, L"«");
+			rightButton = std::make_shared<Button>(GridPosition(float2(width / 2 + 20, 0), float2(flipButtonSize.x + buttonPadding, flipButtonSize.y + buttonPadding)), buttonFormat, L"»");
+			ruleExplainerButton = std::make_shared<Button>(GridPosition(float2(0, -25), float2(width, height)), explainerTextFormat, L"", 10.0f);
+			ruleExplainerBackground = std::make_shared<PlainSquare>(GridPosition(float2(width / 2 + 20, -25), float2((float)explainerBackgroundWidth, (float)explainerBackgroundHeight), HorAlign::Left));
+			ruleExplainer = std::make_shared<Text>(GridPosition(float2(width / 2 + 20, -25), float2((float)explainerBackgroundWidth, (float)explainerBackgroundHeight), HorAlign::Left), explainerTextFormat, L"Explaination");
+
+			UINode::addChild(optionBackground);
+			UINode::addChild(optionText);
+			UINode::addChild(optionTitle);
+			UINode::addChild(leftButton);
+			UINode::addChild(rightButton);
+			UINode::addChild(ruleExplainerButton);
+			UINode::addChild(ruleExplainerBackground);
+			UINode::addChild(ruleExplainer);
 
 			optionBackground->setRoundness(5.0f);
 			ruleExplainerBackground->setRoundness(5.0f);
 		}
 
-		void move(int gridx, int gridy)
-		{
-			const int width = 150;
-			const int height = 30;
-			const int buttonPadding = 5;
-
-			optionText->setGridPosition(GridPosition(GRID_X(gridx), GRID_Y(gridy), width, height, GRID_POSITION_TYPE::BOTTOM_LEFT));
-			optionBackground->setGridPosition(GridPosition(GRID_X(gridx), GRID_Y(gridy), width, height, GRID_POSITION_TYPE::BOTTOM_LEFT));
-			optionTitle->setGridPosition(GridPosition(GRID_X(gridx), GRID_Y(gridy + 1), width, height, GRID_POSITION_TYPE::BOTTOM_LEFT));
-			leftButton->setGridPosition(GridPosition(GRID_X(gridx - 2), GRID_Y(gridy), height + buttonPadding, height + buttonPadding, GRID_POSITION_TYPE::BOTTOM_LEFT));
-			rightButton->setGridPosition(GridPosition(GRID_X(gridx + 7), GRID_Y(gridy), height + buttonPadding, height + buttonPadding, GRID_POSITION_TYPE::BOTTOM_LEFT));
-			ruleExplainerButton->setGridPosition(GridPosition(GRID_X(gridx), GRID_Y(gridy + 1), width, height, GRID_POSITION_TYPE::BOTTOM_LEFT));
-			ruleExplainer->setGridPosition(GridPosition(GRID_X(gridx + 8), GRID_Y(gridy + 1), float(explainerBackgroundWidth), float(explainerBackgroundHeight), GRID_POSITION_TYPE::BOTTOM_LEFT));
-			ruleExplainerBackground->setGridPosition(GridPosition(GRID_X(gridx + 8), GRID_Y(gridy + 1), float(explainerBackgroundWidth), float(explainerBackgroundHeight), GRID_POSITION_TYPE::BOTTOM_LEFT));
-		}
-
 		void flipRight()
 		{
 			//Update index
-			vectorIndex = int(vectorIndex + 1) % int(optionStrings.size());
+			vectorIndex = (vectorIndex + 1) % (int)optionStrings.size();
 
 			//Update text
 			optionText->setText(optionStrings.at(vectorIndex));
@@ -159,25 +218,26 @@ private:
 		void flipLeft()
 		{
 			//Update index
-			vectorIndex = (vectorIndex - 1);
+			vectorIndex--;
 			if (vectorIndex < 0)
-			{
 				vectorIndex = int(optionStrings.size()) - 1;
-			}
 
 			//Update text
 			optionText->setText(optionStrings.at(vectorIndex));
 		}
 
-		bool update()
+		bool updateInteraction()
 		{
+			// show description
 			if (ruleExplainerButton->checkMouseHover())
 			{
-				renderExplainer = true;
+				ruleExplainerBackground->setVisibility(true);
+				ruleExplainer->setVisibility(true);
 			}
 			else
 			{
-				renderExplainer = false;
+				ruleExplainerBackground->setVisibility(false);
+				ruleExplainer->setVisibility(false);
 			}
 
 			bool changed = false;
@@ -194,21 +254,7 @@ private:
 			return changed;
 		}
 
-		void render()
-		{
-			optionBackground->render();
-			optionText->render();
-			optionTitle->render();
-			leftButton->render();
-			rightButton->render();
-			if (renderExplainer)
-			{
-				ruleExplainerBackground->render();
-				ruleExplainer->render();
-			}
-		}
-
-		void setExplaination(std::wstring text, int width, int height) 
+		void setExplaination(std::wstring text, int width, int height)
 		{
 			ruleExplainer->setText(text);
 
@@ -217,20 +263,31 @@ private:
 		}
 	};
 
-	FlipThroughOptions m_flipThroughOptions[FlipThroughTypes::FlipThroughTypesMax];
+	std::shared_ptr<FlipThroughOptions> m_flipThroughOptions[FlipThroughTypes::FlipThroughTypesMax];
 
 	int m_currentFlipThroughSetOption[FlipThroughTypesMax] = { 0,0,0,0 }; //Currently not in use
 
 	std::shared_ptr<Text> m_seedOption;
-	std::unique_ptr<Input> m_seedInput;
+	std::shared_ptr<Input> m_seedInput;
 
 	std::shared_ptr<Button> m_resetOption;
 
-	std::shared_ptr<Text> m_teamsDescriptor;
 	std::shared_ptr<Checkbox> m_teamsCheck;
 
-	std::shared_ptr<Text> m_setColorText;
-	std::shared_ptr<Button> m_toggleColorOptions;
+	float2 m_playerListSectionPosition;
+	float2 m_playerListSectionSize;
+	std::shared_ptr<UIGroup> m_playerListSection;
+	std::shared_ptr<UIGroup> m_playerListSection_playerBackground;
+
+	std::shared_ptr<UIGroup> m_playerQueueSection;
+
+	bool m_setupTab_isOpen = false;
+	float m_setupTab_anim_timer = 0;
+	float m_setupTab_anim_duration = 0.4f;
+	std::shared_ptr<UIGroup> m_setupTabSection;
+	std::shared_ptr<Button> m_setupTabButton;
+
+	std::shared_ptr<PlainSquare> m_colorSelectionSection;
 	std::vector<std::shared_ptr<Button>> m_colorOptions;
 	bool showColorOptions = false;
 
@@ -242,6 +299,9 @@ private:
 
 	void syncFlipThroughSetting(FlipThroughTypes type, int newSetting);
 	bool isNumber(const std::wstring& str);
+
+	void setColorSelectionSectionPosition(int playerListIndex);
+	void setPlayerBackgroundPosition(int playerListIndex);
 
 public:
 	LobbyUIState();

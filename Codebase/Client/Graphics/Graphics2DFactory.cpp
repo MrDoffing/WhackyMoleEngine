@@ -25,3 +25,11 @@ HRESULT Graphics2DFactory::CreateRectangleGeometry(const D2D1_RECT_F* rectangle,
 	unlockDC();
 	return ret;
 }
+
+HRESULT Graphics2DFactory::CreateStrokeStyle(const D2D1_STROKE_STYLE_PROPERTIES& strokeStyleProperties, FLOAT* dashes, UINT dashesCount, ID2D1StrokeStyle** strokeStyle)
+{
+	lockDC();
+	auto ret = Graphics::getInstance()->get2Dfactory()->CreateStrokeStyle(strokeStyleProperties, dashes, dashesCount, strokeStyle);
+	unlockDC();
+	return ret;
+}

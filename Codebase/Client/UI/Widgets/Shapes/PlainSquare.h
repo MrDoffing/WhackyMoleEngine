@@ -23,6 +23,7 @@ private:
 
 	void scale() override;
 	void update() override;
+	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
 	PlainSquare(GridPosition position = GridPosition()) noexcept;
 	virtual ~PlainSquare() = default;
@@ -50,5 +51,4 @@ public:
 
 	void toggleOutline(bool render);
 
-	void draw() override;
 };

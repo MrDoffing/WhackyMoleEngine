@@ -11,7 +11,9 @@ void Slider::updateCurrentValue()
 // For updating the filled rectangle when the player is holding the slider
 void Slider::updateFilledBox()
 {
-	this->m_currentPercentage = (static_cast<float>(IO::get()->getMouseCoordinates().x) - (m_sliderBox.rect.left + this->m_buttonWidth)) / (this->m_sliderWidth);
+	float2 relativeMousePos = UIComponent::getRelativeMousePosition();
+
+	this->m_currentPercentage = (static_cast<float>(relativeMousePos.x) - (m_sliderBox.rect.left + this->m_buttonWidth)) / (this->m_sliderWidth);
 	if (this->m_currentPercentage < 0.0f)
 	{
 		this->m_currentPercentage = 0.0f;
@@ -145,10 +147,11 @@ Slider::Slider(GridPosition position, std::shared_ptr<TextFormat> descriptiveFor
 
 bool Slider::checkMouseHover()
 {
-	return IO::get()->getMouseCoordinates().x > m_sliderBox.rect.left
-		&& IO::get()->getMouseCoordinates().x < m_sliderBox.rect.right
-		&& IO::get()->getMouseCoordinates().y > m_sliderBox.rect.top
-		&& IO::get()->getMouseCoordinates().y < m_sliderBox.rect.bottom
+	float2 relativeMP = UIComponent::getRelativeMousePosition();
+	return relativeMP.x > m_sliderBox.rect.left
+		&& relativeMP.x < m_sliderBox.rect.right
+		&& relativeMP.y > m_sliderBox.rect.top
+		&& relativeMP.y < m_sliderBox.rect.bottom
 		&& IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE;
 }
 
@@ -329,22 +332,26 @@ void Slider::update()
 
 // To ensure everything get's rendered in the correct order, the calls have to be structed in this way.
 // 1. Filled box 2. Slider outline 3. Button 4. Text.
-void Slider::draw()
+void Slider::draw(const D2D1::Matrix3x2F& transform)
 {
+	Graphics2D::SetTransform(transform);
 	this->setBrush(m_filledColor.m_color, m_filledColor.m_opacity);
 	Graphics2D::FillRoundedRectangle(m_filledBox, m_brush.Get());
 
-	m_sliderButton->draw();
+	m_sliderButton->render(transform);
 
+	Graphics2D::SetTransform(transform);
 	this->setBrush(m_sliderColor.m_color, m_sliderColor.m_opacity);
 	Graphics2D::DrawRoundedRectangle(m_sliderBox, m_brush.Get(), 2.0f);
 
-	this->m_descriptiveText->draw();
-	this->m_minText->draw();
-	this->m_maxText->draw();
+	this->m_descriptiveText->render(transform);
+	this->m_minText->render(transform);
+	this->m_maxText->render(transform);
 
 	if ((m_hovering || m_mouseHolding) && m_showHoverText)
 	{
 		this->m_currentText->render();
 	}
+
+	Graphics2D::SetTransform(D2D1::Matrix3x2F::Identity()); // reset
 }

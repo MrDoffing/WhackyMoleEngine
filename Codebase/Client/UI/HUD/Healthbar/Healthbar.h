@@ -8,7 +8,7 @@ private:
 	// The visual part
 	D2D1_RECT_F m_health;
 	D2D1_RECT_F m_oldHealth;
-	D2D1_RECT_F m_heatlhBar;
+	D2D1_RECT_F m_healthBar;
 	D2D1_RECT_F m_topBar;
 	D2D1_RECT_F m_bottomBar;
 	Text m_healthStatus;
@@ -34,7 +34,7 @@ private:
 	void updateHealth();
 	void scale() override;
 	void update() override;
-	void draw() override;
+	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
 	Healthbar(GridPosition position, float maxHealth) noexcept;
 	virtual ~Healthbar() = default;

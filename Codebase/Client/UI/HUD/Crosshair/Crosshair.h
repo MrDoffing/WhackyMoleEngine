@@ -31,10 +31,10 @@ private:
 
 	void scale() override;
 	void update() override;
-	void draw() override;
+	void draw(const D2D1::Matrix3x2F& transform) override;
 	void renderHitmarker();
 	void renderLines();
-	void renderGrappleCharges();
+	void renderGrappleCharges(const D2D1::Matrix3x2F& transform);
 public:
 	Crosshair() noexcept;
 	virtual ~Crosshair() = default;

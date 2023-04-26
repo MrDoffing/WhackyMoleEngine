@@ -23,7 +23,7 @@ private:
 	bool createFormatConverter();
 	bool createDirect2DBitMap(ID2D1Bitmap** bitmap);
 	void scale() override;
-	void draw() override;
+	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
 	Image(GridPosition position = GridPosition(0.0f, 0.0f, 0.0f, 0.0f), std::wstring imageFile = L"Doge.png") noexcept;
 	virtual ~Image() = default;

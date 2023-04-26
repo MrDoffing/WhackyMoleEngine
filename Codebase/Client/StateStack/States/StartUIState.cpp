@@ -29,29 +29,17 @@ void StartUIState::updateTitleAnimation(double dt)
 
 	// Set title animation
 	float titleAnimation = animation * DirectX::XM_PI * 2.0f * animationSpeed;
-	m_mineralMadness->setAbsolutePosition(titleCenter.x, titleCenter.y);
 	m_mineralMadness->setRotation(sin(titleAnimation) * 0.5f);
-	m_mineralMadness->setScale(scale);
 
 	// Set fuse animation
 	int fuseAnimation = int(animation * 90.0f) % 360;
-	m_fuse->setAbsolutePosition(FusePosition.x, FusePosition.y);
 	m_fuse->setRotation((float)fuseAnimation);
-	m_mineralMadness->setScale(scale);
 
 	// Set sparkle animations
 	float sparkleAnimation = animation * DirectX::XM_PI * 2.0f * animationSpeed;
-	m_sparkleBomb->setAbsolutePosition(SparkleBombPosition.x, SparkleBombPosition.y);
-	m_sparkleM->setAbsolutePosition(SparkleEPosition.x, SparkleEPosition.y);
-	m_sparkleE->setAbsolutePosition(SparkleMPosition.x, SparkleMPosition.y);
-
 	m_sparkleBomb->setRotation(-sin(sparkleAnimation) * 30.0f);
 	m_sparkleM->setRotation(sin(sparkleAnimation) * 30.0f);
 	m_sparkleE->setRotation(-sin(sparkleAnimation) * 30.0f);
-
-	m_sparkleBomb->setScale(scale * 0.5f);
-	m_sparkleM->setScale(scale * 0.75f);
-	m_sparkleE->setScale(scale * 0.65f);
 }
 
 StartUIState::StartUIState() : StateItem("StartUIState")
@@ -71,11 +59,26 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Luckiest Guy", 120.0f);
 
-	m_mineralMadness = std::make_unique<SVGLoader>(GridPosition(GRID_X::X10, GRID_Y::YMIN, 836.0f, 300.0f, GRID_POSITION_TYPE::CENTER), L"MineralMadness.svg");
-	m_fuse = std::make_unique<SVGLoader>(GridPosition(GRID_X::X10, GRID_Y::YMIN, 66.0f, 66.0f, GRID_POSITION_TYPE::CENTER), L"Fuse.svg");
-	m_sparkleBomb = std::make_unique<SVGLoader>(GridPosition(GRID_X::X20, GRID_Y::Y13, 51.0f, 51.0f, GRID_POSITION_TYPE::CENTER), L"Sparkle.svg");
-	m_sparkleM = std::make_unique<SVGLoader>(GridPosition(GRID_X::X1, GRID_Y::Y13, 51.0f, 51.0f, GRID_POSITION_TYPE::CENTER), L"Sparkle.svg");
-	m_sparkleE = std::make_unique<SVGLoader>(GridPosition(GRID_X::X15, GRID_Y::Y3, 51.0f, 51.0f, GRID_POSITION_TYPE::CENTER), L"Sparkle.svg");
+	float2 screenSize = float2(Graphics::getInstance()->getScreenSize().x, Graphics::getInstance()->getScreenSize().y);
+
+	float scale = 0.8f;
+	float2 logoPos(screenSize / 2 + float2(0, -screenSize.y / 4));
+	float2 logoSize = float2(836.0f, 300.0f) * scale;
+	m_mineralMadness = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), logoSize), L"MineralMadness.svg");
+	m_mineralMadness->setTranslation(logoPos);
+	m_fuse = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(66.0f, 66.0f)), L"Fuse.svg");
+	m_fuse->setTranslation(logoSize * 0.5f * float2(0.75f, -0.80f));
+	m_sparkleBomb = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(51.0f, 51.0f) * scale * 0.5f), L"Sparkle.svg");
+	m_sparkleBomb->setTranslation(logoSize * 0.5f * float2(0.50f, -0.70f));
+	m_sparkleM = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(51.0f, 51.0f) * scale * 0.75f), L"Sparkle.svg");
+	m_sparkleM->setTranslation(logoSize * 0.5f * float2(0.25f, 0.92f));
+	m_sparkleE = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(51.0f, 51.0f) * scale * 0.65f), L"Sparkle.svg");
+	m_sparkleE->setTranslation(logoSize * 0.5f * float2(-0.815f, -0.84f));
+
+	m_mineralMadness->addChild(m_fuse);
+	m_mineralMadness->addChild(m_sparkleBomb);
+	m_mineralMadness->addChild(m_sparkleM);
+	m_mineralMadness->addChild(m_sparkleE);
 
 	// Create buttons
 	m_playButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"PLAY", 10.0f);
@@ -231,10 +234,6 @@ void StartUIState::drawUI()
 	m_background->render();
 
 	m_mineralMadness->render();
-	m_fuse->render();
-	m_sparkleBomb->render();
-	m_sparkleM->render();
-	m_sparkleE->render();
 
 	m_playButton->render();
 	m_sandboxButton->render();

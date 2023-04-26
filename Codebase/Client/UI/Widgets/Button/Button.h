@@ -14,6 +14,13 @@
 class Button : public UIComponent
 {
 private:
+	enum class ButtonState {
+		Default,
+		Hovered,
+		Clicked,
+		LENGTH
+	};
+
 	// Base objects
 	D2D1_ROUNDED_RECT m_position;
 	float m_roundness;
@@ -22,6 +29,7 @@ private:
 	float m_textPadding;
 	float m_currentTextPadding;
 	float m_dropShadow;
+	float m_buttonOutlineThickness;
 
 	bool m_clicked;
 	bool m_scalable;
@@ -35,10 +43,12 @@ private:
 
 	// Color for the objects
 	WidgetColor m_buttonColor;
+	WidgetColor m_buttonOutlineColor;
 	WidgetColor m_textColor;
 	WidgetColor m_textShadowColor;
 
 	void scale() override;
+	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
 	Button(GridPosition position = GridPosition(), std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(), std::wstring text = L"Text holder", float textPadding = 10.0f, float roundness = 5.0f) noexcept;
 	virtual ~Button() = default;
@@ -47,6 +57,7 @@ public:
 	bool checkMouseClick();
 
 	void setButtonColor(Color baseColor, Color hoverColor, Color clickColor);
+	void setButtonOutlineColor(Color baseColor, Color hoverColor, Color clickColor);
 	void setTextColor(Color baseColor, Color hoverColor, Color clickColor);
 	void setTextShadowColor(Color baseColor, Color hoverColor, Color clickColor);
 
@@ -60,9 +71,10 @@ public:
 	void displayTextDropShadow(bool display);
 	void displayRoundedButtonCorners(bool display);
 
+	void setButtonOutlineThickness(float thickness = 1.f);
+
 	std::wstring getText() const;
 	AbsolutePosition getPosition();
 	void update() override;
-	void draw() override;
 };
 

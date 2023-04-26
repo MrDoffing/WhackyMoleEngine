@@ -80,7 +80,7 @@ void Text::update()
 
 // The render works by first setting the color and opacity.
 // Then the text object needs to know the position, format and length before it can render.
-void Text::draw()
+void Text::draw(const D2D1::Matrix3x2F& transform)
 {
 	this->setBrush(m_color.m_color, m_color.m_opacity);
 	Graphics2D::DrawTextW(

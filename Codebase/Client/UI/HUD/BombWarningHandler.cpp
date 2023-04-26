@@ -30,8 +30,7 @@ void BombWarningHandler::drawUI()
 			{
 				float angle = 0;
 				float2 uv = camera.getScreenEdgeCoordinateFromWorldPosition(position, 0.25f, angle) * clientSize;
-				float2 p1 = uv - m_bombSize / 2.f, p2 = uv + m_bombSize / 2.f;
-				m_bombIcon->setAbsolutePosition(p1.x, p2.x, p1.y, p2.y);
+				m_bombIcon->setTranslation(uv);
 				float scale = abs(cos(m_bombTimer * DirectX::XM_PI * m_pulsesPerSecond));
 				m_bombIcon->setScale(Map(scale, 0, 1, m_scaleRange.x, m_scaleRange.y));
 				float alphaDistanceFactor = Map(distance, m_warningDistance, m_warningDistance + m_warningFadeOutDistance, 1, 0);
@@ -45,5 +44,5 @@ void BombWarningHandler::drawUI()
 
 BombWarningHandler::BombWarningHandler()
 {
-	m_bombIcon = std::make_unique<SVGLoader>(GridPosition(0, m_bombSize.x, 0, m_bombSize.y), L"bombEx2.svg");
+	m_bombIcon = std::make_unique<SVGLoader>(GridPosition(float2(), m_bombSize), L"bombEx2.svg");
 }

@@ -24,7 +24,7 @@ private:
 
 	void scale() override;
 	void update() override;
-	void draw() override;
+	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
 	Tutorial(GridPosition position = GridPosition(), std::wstring title = L"", std::wstring text = L"", float secondsVisiable = 20.0f)  noexcept;
 	virtual ~Tutorial() = default;

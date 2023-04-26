@@ -58,7 +58,7 @@ void DamageFlash::update()
 	this->createGradientBrush();
 }
 
-void DamageFlash::draw()
+void DamageFlash::draw(const D2D1::Matrix3x2F& transform)
 {
 	Graphics2D::FillRectangle(this->m_position, this->m_gradientBrush.Get());
 }

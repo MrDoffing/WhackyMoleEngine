@@ -26,12 +26,11 @@ private:
 	D2D1_RECT_F calculatePosition(float width, float left, int row);
 	void scale() override;
 	void update() override;
-	void draw() override;
+	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
 	Killfeed(GridPosition position) noexcept;
 	virtual ~Killfeed() = default;
 
 	void addKill(std::wstring murderName, std::wstring weaponImageFile, std::wstring victimName);
 	void updateKillfeed(double dt);
-	void render() override;
 };

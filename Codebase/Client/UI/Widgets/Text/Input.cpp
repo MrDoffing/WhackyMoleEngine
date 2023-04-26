@@ -60,14 +60,15 @@ void Input::scale()
 	// Will be done later
 }
 
-void Input::draw()
+void Input::draw(const D2D1::Matrix3x2F& transform)
 {
 	// Render input
-	this->m_inputField.draw();
-	this->m_input.draw();
+	this->m_input.render(transform);
 
+	
 	if (this->m_typing)
 	{
+		Graphics2D::SetTransform(transform);
 		this->drawCaret();
 	}
 
@@ -86,11 +87,11 @@ void Input::draw()
 		{
 			this->m_label.setColor(this->m_typingColor);
 		}
-		else if (this->m_inputField.checkMouseHover())
+		else if (this->m_inputField->checkMouseHover())
 		{
 			this->m_label.setColor(this->m_feedbackColor.getHoverColor());
 		}
-		else if (this->m_inputField.checkMouseClick())
+		else if (this->m_inputField->checkMouseClick())
 		{
 			this->m_label.setColor(this->m_feedbackColor.getClickColor());
 		}
@@ -102,22 +103,25 @@ void Input::draw()
 
 	if ((this->m_typing || !this->m_empty) && this->m_renderLabel)
 	{
-		this->m_label.draw();
+		this->m_label.render(transform);
 	}
 
 	// Render error message if there is one
 	if (this->m_renderError)
 	{
 		this->setBrush(this->m_errorBackgroundColor.m_color, this->m_errorBackgroundColor.m_opacity);
+		Graphics2D::SetTransform(transform);
 		Graphics2D::FillRectangle(this->m_bottomBackground, this->m_brush.Get());
-		this->m_message.draw();
+		
+		this->m_message.render(transform);
 	}
 	// Otherwise render warning if there is one
 	else if (this->m_renderWarning)
 	{
 		this->setBrush(this->m_warningBackgroundColor.m_color, this->m_warningBackgroundColor.m_opacity);
+		Graphics2D::SetTransform(transform);
 		Graphics2D::FillRectangle(this->m_bottomBackground, this->m_brush.Get());
-		this->m_message.draw();
+		this->m_message.render(transform);
 	}
 	// If there is neither, render feedback based on mouse and input
 	else
@@ -126,11 +130,11 @@ void Input::draw()
 		{
 			this->setBrush(this->m_typingColor.m_color, this->m_typingColor.m_opacity);
 		}
-		else if (this->m_inputField.checkMouseHover())
+		else if (this->m_inputField->checkMouseHover())
 		{
 			this->setBrush(this->m_feedbackColor.getHoverColor().m_color, this->m_feedbackColor.getHoverColor().m_opacity);
 		}
-		else if (this->m_inputField.checkMouseClick())
+		else if (this->m_inputField->checkMouseClick())
 		{
 			this->setBrush(this->m_feedbackColor.getClickColor().m_color, this->m_feedbackColor.getClickColor().m_opacity);
 		}
@@ -138,25 +142,26 @@ void Input::draw()
 		{
 			this->setBrush(this->m_feedbackColor.getBaseColor().m_color, this->m_feedbackColor.getBaseColor().m_opacity);
 		}
+		Graphics2D::SetTransform(transform);
 		Graphics2D::FillRectangle(this->m_bottomBackground, this->m_brush.Get());
 	}
 }
 
 void Input::update()
 {
-	this->m_inputField.setGridPosition(this->m_gridPosition);
+	this->m_inputField->setGridPosition(this->m_gridPosition);
 
 	this->m_input.setAbsolutePosition(
-		this->m_inputField.getAbsolutePositon().m_left + this->m_textPadding,
-		this->m_inputField.getAbsolutePositon().m_right - this->m_textPadding,
-		this->m_inputField.getAbsolutePositon().m_bottom - this->m_textPadding - this->m_textInputHeight,
-		this->m_inputField.getAbsolutePositon().m_bottom + this->m_textPadding);
+		this->m_inputField->getAbsolutePositon().m_left + this->m_textPadding,
+		this->m_inputField->getAbsolutePositon().m_right - this->m_textPadding,
+		this->m_inputField->getAbsolutePositon().m_bottom - this->m_textPadding - this->m_textInputHeight,
+		this->m_inputField->getAbsolutePositon().m_bottom + this->m_textPadding);
 
 	this->m_labelBackground = D2D1::RectF(
-		this->m_inputField.getAbsolutePositon().m_left,
-		this->m_inputField.getAbsolutePositon().m_top,
-		this->m_inputField.getAbsolutePositon().m_right,
-		this->m_inputField.getAbsolutePositon().m_top + this->m_labelBarHeight);
+		this->m_inputField->getAbsolutePositon().m_left,
+		this->m_inputField->getAbsolutePositon().m_top,
+		this->m_inputField->getAbsolutePositon().m_right,
+		this->m_inputField->getAbsolutePositon().m_top + this->m_labelBarHeight);
 
 	this->m_label.setAbsolutePosition(
 		this->m_labelBackground.left + this->m_textPadding,
@@ -165,16 +170,16 @@ void Input::update()
 		this->m_labelBackground.bottom);
 
 	this->m_bottomBackground = D2D1::RectF(
-		this->m_inputField.getAbsolutePositon().m_left,
-		this->m_inputField.getAbsolutePositon().m_bottom,
-		this->m_inputField.getAbsolutePositon().m_right,
-		this->m_inputField.getAbsolutePositon().m_bottom + this->m_labelBarHeight);
+		this->m_inputField->getAbsolutePositon().m_left,
+		this->m_inputField->getAbsolutePositon().m_bottom,
+		this->m_inputField->getAbsolutePositon().m_right,
+		this->m_inputField->getAbsolutePositon().m_bottom + this->m_labelBarHeight);
 
 	this->m_message.setAbsolutePosition(
-		this->m_inputField.getAbsolutePositon().m_left + this->m_textPadding,
-		this->m_inputField.getAbsolutePositon().m_right,
-		this->m_inputField.getAbsolutePositon().m_bottom + this->m_bottomBarHeight,
-		this->m_inputField.getAbsolutePositon().m_bottom + this->m_bottomBarHeight + this->m_labelBarHeight);
+		this->m_inputField->getAbsolutePositon().m_left + this->m_textPadding,
+		this->m_inputField->getAbsolutePositon().m_right,
+		this->m_inputField->getAbsolutePositon().m_bottom + this->m_bottomBarHeight,
+		this->m_inputField->getAbsolutePositon().m_bottom + this->m_bottomBarHeight + this->m_labelBarHeight);
 }
 
 void Input::updateInputFeedback(bool remove)
@@ -226,8 +231,9 @@ void Input::processMouseInput()
 	if (this->m_typing)
 	{
 		// player is already allowed to type and they clicked somewhere, process the new cadet position
-		float pointX = IO::get()->getMouseCoordinates().x - this->m_input.getAbsolutePositon().m_left;
-		float pointY = IO::get()->getMouseCoordinates().y - this->m_input.getAbsolutePositon().m_top;
+		float2 relativeMousePos = UIComponent::getRelativeMousePosition();
+		float pointX = relativeMousePos.x - this->m_input.getAbsolutePositon().m_left;
+		float pointY = relativeMousePos.y - this->m_input.getAbsolutePositon().m_top;
 		BOOL isTrailingHit = false;
 		BOOL isInside = false;
 		DWRITE_HIT_TEST_METRICS hitTestMetrics;
@@ -307,19 +313,20 @@ Input::Input(GridPosition position, std::wstring label, float textScale) noexcep
 {
 	// Set position of the objects
 	this->m_gridPosition = position;
-	this->m_inputField = PlainSquare(this->m_gridPosition);
+	this->m_inputField = std::make_shared<PlainSquare>(this->m_gridPosition);
+	UINode::addChild(m_inputField);
 
 	this->m_input.setAbsolutePosition(
-		this->m_inputField.getAbsolutePositon().m_left + this->m_textPadding,
-		this->m_inputField.getAbsolutePositon().m_right - this->m_textPadding,
-		this->m_inputField.getAbsolutePositon().m_bottom - this->m_textPadding - this->m_textInputHeight,
-		this->m_inputField.getAbsolutePositon().m_bottom + this->m_textPadding);
+		this->m_inputField->getAbsolutePositon().m_left + this->m_textPadding,
+		this->m_inputField->getAbsolutePositon().m_right - this->m_textPadding,
+		this->m_inputField->getAbsolutePositon().m_bottom - this->m_textPadding - this->m_textInputHeight,
+		this->m_inputField->getAbsolutePositon().m_bottom + this->m_textPadding);
 
 	this->m_labelBackground = D2D1::RectF(
-		this->m_inputField.getAbsolutePositon().m_left,
-		this->m_inputField.getAbsolutePositon().m_top,
-		this->m_inputField.getAbsolutePositon().m_right,
-		this->m_inputField.getAbsolutePositon().m_top + this->m_labelBarHeight);
+		this->m_inputField->getAbsolutePositon().m_left,
+		this->m_inputField->getAbsolutePositon().m_top,
+		this->m_inputField->getAbsolutePositon().m_right,
+		this->m_inputField->getAbsolutePositon().m_top + this->m_labelBarHeight);
 
 	this->m_label.setAbsolutePosition(
 		this->m_labelBackground.left + this->m_textPadding,
@@ -328,16 +335,16 @@ Input::Input(GridPosition position, std::wstring label, float textScale) noexcep
 		this->m_labelBackground.bottom);
 
 	this->m_bottomBackground = D2D1::RectF(
-		this->m_inputField.getAbsolutePositon().m_left,
-		this->m_inputField.getAbsolutePositon().m_bottom,
-		this->m_inputField.getAbsolutePositon().m_right,
-		this->m_inputField.getAbsolutePositon().m_bottom + this->m_labelBarHeight);
+		this->m_inputField->getAbsolutePositon().m_left,
+		this->m_inputField->getAbsolutePositon().m_bottom,
+		this->m_inputField->getAbsolutePositon().m_right,
+		this->m_inputField->getAbsolutePositon().m_bottom + this->m_labelBarHeight);
 
 	this->m_message.setAbsolutePosition(
-		this->m_inputField.getAbsolutePositon().m_left + this->m_textPadding,
-		this->m_inputField.getAbsolutePositon().m_right,
-		this->m_inputField.getAbsolutePositon().m_bottom + this->m_bottomBarHeight,
-		this->m_inputField.getAbsolutePositon().m_bottom + this->m_bottomBarHeight + this->m_labelBarHeight);
+		this->m_inputField->getAbsolutePositon().m_left + this->m_textPadding,
+		this->m_inputField->getAbsolutePositon().m_right,
+		this->m_inputField->getAbsolutePositon().m_bottom + this->m_bottomBarHeight,
+		this->m_inputField->getAbsolutePositon().m_bottom + this->m_bottomBarHeight + this->m_labelBarHeight);
 
 	// Create and set formats
 	std::shared_ptr<TextFormat> labelFormat = std::make_shared<TextFormat>(L"Blogger Sans", 15.0f * textScale);
@@ -357,7 +364,7 @@ Input::Input(GridPosition position, std::wstring label, float textScale) noexcep
 	this->m_message.setText(L"Error: ");
 
 	// Set color
-	this->m_inputField.setColor(WidgetColor(Color(0x2e222f, 0.8f), Color(0x2e222f, 0.8f), Color(0x2e222f, 0.8f)));
+	this->m_inputField->setColor(WidgetColor(Color(0x2e222f, 0.8f), Color(0x2e222f, 0.8f), Color(0x2e222f, 0.8f)));
 
 	this->m_inputColor = Color(0xffffff, 1.0f);
 	this->m_emptyInputColor = Color(0x625565, 1.0f);
@@ -379,13 +386,13 @@ bool Input::checkInput(float dt)
 	bool finishTyping = false;
 
 	// Player wants to interact with the field, process thier mouse input
-	if (m_inputField.checkMouseClick())
+	if (m_inputField->checkMouseClick())
 	{
 		this->processMouseInput();
 	}
 	else
 	{
-		if (!m_inputField.checkMouseHover() && IO::get()->mousePressed(IO::MouseButton::LEFT))
+		if (!m_inputField->checkMouseHover() && IO::get()->mousePressed(IO::MouseButton::LEFT))
 		{
 			this->m_typing = false;
 

@@ -17,11 +17,11 @@ private:
 			m_ip = ip;
 		}
 	};
-	std::unique_ptr<SVGLoader> m_mineralMadness;
-	std::unique_ptr<SVGLoader> m_fuse;
-	std::unique_ptr<SVGLoader> m_sparkleBomb;
-	std::unique_ptr<SVGLoader> m_sparkleM;
-	std::unique_ptr<SVGLoader> m_sparkleE;
+	std::shared_ptr<SVGLoader> m_mineralMadness;
+	std::shared_ptr<SVGLoader> m_fuse;
+	std::shared_ptr<SVGLoader> m_sparkleBomb;
+	std::shared_ptr<SVGLoader> m_sparkleM;
+	std::shared_ptr<SVGLoader> m_sparkleE;
 	float m_titleAnimationTimer = 0;
 
 	std::unique_ptr<Button> m_playButton;

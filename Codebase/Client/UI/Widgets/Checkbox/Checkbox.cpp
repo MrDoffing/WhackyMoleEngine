@@ -93,10 +93,11 @@ Checkbox::Checkbox(GridPosition position, std::shared_ptr<TextFormat> format, st
 
 bool Checkbox::checkMouseHover()
 {
-	return IO::get()->getMouseCoordinates().x > m_hitbox.left
-		&& IO::get()->getMouseCoordinates().x < m_hitbox.right
-		&& IO::get()->getMouseCoordinates().y > m_hitbox.top
-		&& IO::get()->getMouseCoordinates().y < m_hitbox.bottom
+	float2 relativeMP = UIComponent::getRelativeMousePosition();
+	return relativeMP.x > m_hitbox.left
+		&& relativeMP.x < m_hitbox.right
+		&& relativeMP.y > m_hitbox.top
+		&& relativeMP.y < m_hitbox.bottom
 		&& IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE;
 }
 
@@ -190,7 +191,7 @@ void Checkbox::update()
 	this->createCheckObject();
 }
 
-void Checkbox::draw()
+void Checkbox::draw(const D2D1::Matrix3x2F& transform)
 {
 	checkMouseClick();
 
@@ -218,5 +219,5 @@ void Checkbox::draw()
 		this->setBrush(m_checkColor.m_color, m_checkColor.m_opacity);
 		Graphics2D::FillGeometry(m_checkGeometry.Get(), m_brush.Get());
 	}
-	this->m_text->draw();
+	this->m_text->render(transform);
 }

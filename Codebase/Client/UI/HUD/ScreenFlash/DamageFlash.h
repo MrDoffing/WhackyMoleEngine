@@ -13,7 +13,7 @@ private:
 	void createGradientBrush();
 	void scale() override;
 	void update() override;
-	void draw() override;
+	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
 	DamageFlash() noexcept;
 	virtual ~DamageFlash() = default;

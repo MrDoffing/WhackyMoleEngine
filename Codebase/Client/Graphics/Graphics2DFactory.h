@@ -16,5 +16,12 @@ public:
 		ID2D1RectangleGeometry** rectangleGeometry
 	);
 
+	static HRESULT CreateStrokeStyle(
+		const D2D1_STROKE_STYLE_PROPERTIES& strokeStyleProperties, 
+		FLOAT* dashes, 
+		UINT dashesCount, 
+		ID2D1StrokeStyle** strokeStyle
+	);
+
 };
 

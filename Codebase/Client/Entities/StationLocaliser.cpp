@@ -9,7 +9,7 @@ void StationLocaliser::drawIcon(SVGLoader& svgIcon, float2 position, float rotat
 {
 	DirectX::XMINT2 clientSize = Graphics::getInstance()->getClientSize();
 	position *= float2((float)clientSize.x, (float)clientSize.y);
-	svgIcon.setAbsolutePosition(position.x, position.y);
+	svgIcon.setTranslation(position.x, position.y);
 	svgIcon.setRotation(-rotation * (180 / DirectX::XM_PI));
 	svgIcon.setScale(scale);
 	svgIcon.setOpacity(alpha);
@@ -20,7 +20,7 @@ void StationLocaliser::drawStationIcon(float2 position, float scale, float alpha
 {
 	DirectX::XMINT2 clientSize = Graphics::getInstance()->getClientSize();
 	position *= float2((float)clientSize.x, (float)clientSize.y);
-	m_icons[index].setAbsolutePosition(position.x, position.y);
+	m_icons[index].setTranslation(position.x, position.y);
 	m_icons[index].setScale(scale);
 	m_icons[index].setOpacity(alpha);
 	m_icons[index].render();
@@ -30,7 +30,7 @@ void StationLocaliser::drawArrowIcon(float2 position, float rotation, float scal
 {
 	DirectX::XMINT2 clientSize = Graphics::getInstance()->getClientSize();
 	position *= float2((float)clientSize.x, (float)clientSize.y);
-	m_arrow.setAbsolutePosition(position.x, position.y);
+	m_arrow.setTranslation(position.x, position.y);
 	m_arrow.setRotation(-rotation * (180 / DirectX::XM_PI) - 45);
 	m_arrow.setScale(scale);
 	m_arrow.setOpacity(alpha);
@@ -152,7 +152,7 @@ void StationLocaliser::drawUI()
 
 StationLocaliser::StationLocaliser()
 {
-	m_icons.push_back(SVGLoader(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 300.0f, 300.0f, GRID_POSITION_TYPE::NONE), L"depositIconV2.svg"));
-	m_icons.push_back(SVGLoader(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 300.0f, 300.0f, GRID_POSITION_TYPE::NONE), L"minerals.svg"));
-	m_arrow = SVGLoader(GridPosition(GRID_X::XNONE, GRID_Y::YNONE, 200.0f, 200.0f, GRID_POSITION_TYPE::NONE), L"arrowV2.svg");
+	m_icons.push_back(SVGLoader(GridPosition(float2(), float2(300.0f, 300.0f)), L"depositIconV2.svg"));
+	m_icons.push_back(SVGLoader(GridPosition(float2(), float2(300.0f, 300.0f)), L"minerals.svg"));
+	m_arrow = SVGLoader(GridPosition(float2(), float2(200.0f, 200.0f)), L"arrowV2.svg");
 }

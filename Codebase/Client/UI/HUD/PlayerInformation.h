@@ -72,13 +72,13 @@ private:
 	void updateTextAndColor();
 	void updateSVG();
 
-	void draw() override;
-	void drawBackground();
-	void drawBars();
-	void drawTextAndColor();
-	void drawSVG();
+	void draw(const D2D1::Matrix3x2F& transform) override;
+	void drawBackground(const D2D1::Matrix3x2F& transform);
+	void drawBars(const D2D1::Matrix3x2F& transform);
+	void drawTextAndColor(const D2D1::Matrix3x2F& transform);
+	void drawSVG(const D2D1::Matrix3x2F& transform);
 
-	void setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type) override;
+	//void setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type) override;
 public:
 	PlayerInformation(GridPosition position) noexcept;
 	virtual ~PlayerInformation() = default;

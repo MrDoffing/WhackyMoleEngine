@@ -19,7 +19,7 @@ private:
 	bool m_renderWarning = false;
 
 	// The actual inputfield and text that gets displayed
-	PlainSquare m_inputField;
+	std::shared_ptr<PlainSquare> m_inputField;
 	Text m_input;
 	bool m_empty = true;
 	float m_textPadding = 5.0f;
@@ -56,7 +56,7 @@ private:
 	void turnOffMessageRender();
 	void drawCaret();
 	void scale() override;
-	void draw() override;
+	void draw(const D2D1::Matrix3x2F& transform) override;
 	void update() override;
 
 	void updateInputFeedback(bool remove);

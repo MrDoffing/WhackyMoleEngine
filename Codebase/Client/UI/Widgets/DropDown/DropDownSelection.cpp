@@ -187,11 +187,11 @@ void DropDownSelection::update()
 		this->m_gridPosition.getAbsolutePosition().m_bottom);
 }
 
-void DropDownSelection::draw()
+void DropDownSelection::draw(const D2D1::Matrix3x2F& transform)
 {
 	this->checkMouseHover();
-	this->m_text->draw();
-	this->m_selectedDropDownOption->draw();
+	this->m_text->render(transform);
+	this->m_selectedDropDownOption->render(transform);
 	if (m_renderDropDown)
 	{
 		this->setBrush(m_separatorColor.m_color, m_separatorColor.m_opacity);
@@ -203,7 +203,7 @@ void DropDownSelection::draw()
 		);
 		for (unsigned int i = 0; i < m_dropDownOptions.size(); i++)
 		{
-			m_dropDownOptions[i]->draw();
+			m_dropDownOptions[i]->render(transform);
 			Graphics2D::DrawLine(
 				D2D1::Point2F(m_dropDownOptions[i]->getPosition().m_left, m_dropDownOptions[i]->getPosition().m_bottom),
 				D2D1::Point2F(m_dropDownOptions[i]->getPosition().m_right, m_dropDownOptions[i]->getPosition().m_bottom),

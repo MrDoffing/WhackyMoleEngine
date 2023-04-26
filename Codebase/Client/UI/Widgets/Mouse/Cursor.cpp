@@ -19,7 +19,7 @@ void Cursor::update()
 	);
 }
 
-void Cursor::draw()
+void Cursor::draw(const D2D1::Matrix3x2F& transform)
 {
 	this->update();
 

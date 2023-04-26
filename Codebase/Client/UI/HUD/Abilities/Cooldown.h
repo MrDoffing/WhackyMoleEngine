@@ -20,16 +20,16 @@ private:
 	Color m_outlineColor;
 	void scale() override;
 	void update() override;
-	void draw() override;
-	void drawFeedback();
-	void setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type);
+	void draw(const D2D1::Matrix3x2F& transform) override;
+	void drawFeedback(const D2D1::Matrix3x2F& transform);
+	//void setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type);
 public:
 	Cooldown(GridPosition position = GridPosition(), std::wstring svgFile = L"bomb.svg") noexcept;
 	virtual ~Cooldown() = default;
 
 	void setChargeAmount(int amount);
 
-	void render();
+	//void render();
 
 	void updateChargeFeedback(int amount);
 	void updateCooldown(float percentage);

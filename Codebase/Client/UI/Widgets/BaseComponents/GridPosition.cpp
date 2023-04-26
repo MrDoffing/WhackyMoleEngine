@@ -155,6 +155,30 @@ GridPosition::GridPosition(float left, float right, float top, float bottom)
 	this->m_currentPosition = this->m_originalPosition;
 }
 
+GridPosition::GridPosition(float2 position, float2 size, HorAlign horAlign, VerAlign verAlign)
+{
+	EventListener::attach<DelegateResolutionEvent>();
+
+	// Set so we do not use the grid at all
+	this->m_willAdjust = false;
+	this->m_relativePosition.m_x = GRID_X::XNONE;
+	this->m_relativePosition.m_y = GRID_Y::YNONE;
+	this->m_positionType = GRID_POSITION_TYPE::NONE;
+	this->m_gridSystem = GridSystem(this->m_positionType);
+
+	// Fetch position data
+	float2 topLeftCorner = position - size * float2((float)horAlign, (float)verAlign) * 0.5f;
+	float2 bottomRightCorner = topLeftCorner + size;
+	this->m_originalPosition.m_left = topLeftCorner.x;
+	this->m_originalPosition.m_right = bottomRightCorner.x;
+	this->m_originalPosition.m_top = topLeftCorner.y;
+	this->m_originalPosition.m_bottom = bottomRightCorner.y;
+	this->m_originalPosition.m_width = calculateWidth(this->m_originalPosition);
+	this->m_originalPosition.m_height = calculateHeight(this->m_originalPosition);
+	this->m_originalPosition.m_center = calculateCenterPosition(this->m_originalPosition);
+	this->m_currentPosition = this->m_originalPosition;
+}
+
 // Because we do not want widgets to scale outside of screen, we scale them based on what position type they have.
 void GridPosition::scaleWidget(float percentage)
 {

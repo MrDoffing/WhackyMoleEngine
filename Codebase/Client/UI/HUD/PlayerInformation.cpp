@@ -322,15 +322,15 @@ void PlayerInformation::update()
 	this->updateSVG();
 }
 
-void PlayerInformation::draw()
+void PlayerInformation::draw(const D2D1::Matrix3x2F& transform)
 {
-	this->drawBackground();
-	this->drawBars();
-	this->drawTextAndColor();
-	this->drawSVG();
+	this->drawBackground(transform);
+	this->drawBars(transform);
+	this->drawTextAndColor(transform);
+	this->drawSVG(transform);
 }
 
-void PlayerInformation::drawBackground()
+void PlayerInformation::drawBackground(const D2D1::Matrix3x2F& transform)
 {
 	if (Controls::controlDown(Controls::SCOREBOARD) || m_scoreBoardInfo.size() <= 3)
 	{
@@ -379,7 +379,7 @@ void PlayerInformation::drawBackground()
 	}
 }
 
-void PlayerInformation::drawBars()
+void PlayerInformation::drawBars(const D2D1::Matrix3x2F& transform)
 {
 	if (Controls::controlDown(Controls::SCOREBOARD) || m_scoreBoardInfo.size() <= 3)
 	{
@@ -428,7 +428,7 @@ void PlayerInformation::drawBars()
 	}
 }
 
-void PlayerInformation::drawTextAndColor()
+void PlayerInformation::drawTextAndColor(const D2D1::Matrix3x2F& transform)
 {
 	if (Controls::controlDown(Controls::SCOREBOARD) || m_scoreBoardInfo.size() <= 3)
 	{
@@ -437,12 +437,12 @@ void PlayerInformation::drawTextAndColor()
 		{
 			this->setBrush(m_scoreBoardInfo.at(i).color.m_color, m_scoreBoardInfo.at(i).color.m_opacity);
 
-			m_scoreBoardInfo.at(i).name.item.draw();
-			m_scoreBoardInfo.at(i).inventory.item.draw();
-			m_scoreBoardInfo.at(i).deposit.item.draw();
+			m_scoreBoardInfo.at(i).name.item.render(transform);
+			m_scoreBoardInfo.at(i).inventory.item.render(transform);
+			m_scoreBoardInfo.at(i).deposit.item.render(transform);
 
 			if (Controls::controlDown(Controls::SCOREBOARD) && !Client::getInstance()->m_teams)
-				m_scoreBoardInfo.at(i).ping.item.draw();
+				m_scoreBoardInfo.at(i).ping.item.render(transform);
 		}
 	}
 	else
@@ -458,33 +458,33 @@ void PlayerInformation::drawTextAndColor()
 			{
 				this->setBrush(m_scoreBoardInfo.at(i).color.m_color, m_scoreBoardInfo.at(i).color.m_opacity);
 
-				m_scoreBoardInfo.at(i).name.item.draw();
-				m_scoreBoardInfo.at(i).inventory.item.draw();
-				m_scoreBoardInfo.at(i).deposit.item.draw();
+				m_scoreBoardInfo.at(i).name.item.render(transform);
+				m_scoreBoardInfo.at(i).inventory.item.render(transform);
+				m_scoreBoardInfo.at(i).deposit.item.render(transform);
 			}
 		}
 	}
 
 	// Show pickup text when appropriate (timer + not showing ping + not showing flag)
 	if (m_playerIndex < m_scoreBoardInfo.size()
-		&&  m_pickUpTimer > 0.0f
+		&& m_pickUpTimer > 0.0f
 		&& !Controls::controlDown(Controls::SCOREBOARD)
 		&& !(std::stoi(m_scoreBoardInfo.at(m_playerIndex).deposit.item.getText()) + std::stoi(m_scoreBoardInfo.at(m_playerIndex).inventory.item.getText()) >= Client::getInstance()->m_lobbySettings.pointsGoal))
-		m_pickUpText.draw();
+		m_pickUpText.render(transform);
 }
 
-void PlayerInformation::drawSVG()
+void PlayerInformation::drawSVG(const D2D1::Matrix3x2F& transform)
 {
-	this->m_playerIcon.render();
-	this->m_inventoryIcon.render();
-	this->m_depositIcon.render();
+	this->m_playerIcon.render(transform);
+	this->m_inventoryIcon.render(transform);
+	this->m_depositIcon.render(transform);
 
 	// If you are leading, don't show crown
 	if (m_playerIndex != 0)
-		this->m_enemyIcon.render();
+		this->m_enemyIcon.render(transform);
 
 	if (Controls::controlDown(Controls::SCOREBOARD) && !Client::getInstance()->m_teams)
-		this->m_pingIcon.render();
+		this->m_pingIcon.render(transform);
 
 	// Show flags next to players with enough minerals to win
 	for (int i = 0; i < m_scoreBoardInfo.size(); i++)
@@ -503,51 +503,51 @@ void PlayerInformation::drawSVG()
 	}
 }
 
-void PlayerInformation::setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type)
-{
-	switch (type)
-	{
-	case UIComponent::MATRIX_TYPE::ROTATION:
-		this->m_playerIcon.setRotation(matrix);
-		this->m_enemyIcon.setRotation(matrix);
-		this->m_inventoryIcon.setRotation(matrix);
-		this->m_depositIcon.setRotation(matrix);
-		this->m_pingIcon.setRotation(matrix);
-		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
-			m_scoreBoardInfo.at(i).victoryIcon.setRotation(matrix);
-		break;
-	case UIComponent::MATRIX_TYPE::SCALE:
-		this->m_playerIcon.setScale(matrix);
-		this->m_enemyIcon.setScale(matrix);
-		this->m_inventoryIcon.setScale(matrix);
-		this->m_depositIcon.setScale(matrix);
-		this->m_pingIcon.setScale(matrix);
-		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
-			m_scoreBoardInfo.at(i).victoryIcon.setScale(matrix);
-		break;
-	case UIComponent::MATRIX_TYPE::TRANSLATION:
-		// We kinda need a special case for translation where we add the previous values togehter with the new ones
-		this->m_playerIcon.setTranslation(matrix);
-		this->m_enemyIcon.setTranslation(matrix);
-		this->m_inventoryIcon.setTranslation(matrix);
-		this->m_depositIcon.setTranslation(matrix);
-		this->m_pingIcon.setTranslation(matrix);
-		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
-			m_scoreBoardInfo.at(i).victoryIcon.setTranslation(matrix);
-		break;
-	case UIComponent::MATRIX_TYPE::SKEW:
-		this->m_playerIcon.setSkew(matrix);
-		this->m_enemyIcon.setSkew(matrix);
-		this->m_inventoryIcon.setSkew(matrix);
-		this->m_depositIcon.setSkew(matrix);
-		this->m_pingIcon.setSkew(matrix);
-		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
-			m_scoreBoardInfo.at(i).victoryIcon.setSkew(matrix);
-		break;
-	default:
-		break;
-	}
-}
+//void PlayerInformation::setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type)
+//{
+//	switch (type)
+//	{
+//	case UIComponent::MATRIX_TYPE::ROTATION:
+//		this->m_playerIcon.setRotation(matrix);
+//		this->m_enemyIcon.setRotation(matrix);
+//		this->m_inventoryIcon.setRotation(matrix);
+//		this->m_depositIcon.setRotation(matrix);
+//		this->m_pingIcon.setRotation(matrix);
+//		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+//			m_scoreBoardInfo.at(i).victoryIcon.setRotation(matrix);
+//		break;
+//	case UIComponent::MATRIX_TYPE::SCALE:
+//		this->m_playerIcon.setScale(matrix);
+//		this->m_enemyIcon.setScale(matrix);
+//		this->m_inventoryIcon.setScale(matrix);
+//		this->m_depositIcon.setScale(matrix);
+//		this->m_pingIcon.setScale(matrix);
+//		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+//			m_scoreBoardInfo.at(i).victoryIcon.setScale(matrix);
+//		break;
+//	case UIComponent::MATRIX_TYPE::TRANSLATION:
+//		// We kinda need a special case for translation where we add the previous values togehter with the new ones
+//		this->m_playerIcon.setTranslation(matrix);
+//		this->m_enemyIcon.setTranslation(matrix);
+//		this->m_inventoryIcon.setTranslation(matrix);
+//		this->m_depositIcon.setTranslation(matrix);
+//		this->m_pingIcon.setTranslation(matrix);
+//		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+//			m_scoreBoardInfo.at(i).victoryIcon.setTranslation(matrix);
+//		break;
+//	case UIComponent::MATRIX_TYPE::SKEW:
+//		this->m_playerIcon.setSkew(matrix);
+//		this->m_enemyIcon.setSkew(matrix);
+//		this->m_inventoryIcon.setSkew(matrix);
+//		this->m_depositIcon.setSkew(matrix);
+//		this->m_pingIcon.setSkew(matrix);
+//		for (int i = 0; i < m_scoreBoardInfo.size(); i++)
+//			m_scoreBoardInfo.at(i).victoryIcon.setSkew(matrix);
+//		break;
+//	default:
+//		break;
+//	}
+//}
 
 PlayerInformation::PlayerInformation(GridPosition position) noexcept
 {
@@ -639,7 +639,7 @@ void PlayerInformation::inventoryChange(int change, float timer)
 	m_pickUpTimer = timer;
 	m_pickUpTimer2 = 0.0f;
 	m_pickUpText.setOpacity(1.0f);
-	
+
 	if (m_pickUpChange < 0)
 		m_pickUpText.setText(std::to_wstring(m_pickUpChange));
 	else if (m_pickUpChange == 0)
@@ -679,18 +679,20 @@ void PlayerInformation::update(double dt)
 	for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 	{
 		// Flip image
-		D2D1::Matrix3x2F scaleMat = D2D1::Matrix3x2F::Scale(D2D1::SizeF(-1.0f, 1.0f), D2D1::Point2F(
-			m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_left + m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_width * 0.5f,
-			m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_bottom - m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_height * 0.5f));
-		m_scoreBoardInfo.at(i).victoryIcon.setScale(scaleMat);
+		//D2D1::Matrix3x2F scaleMat = D2D1::Matrix3x2F::Scale(D2D1::SizeF(-1.0f, 1.0f), D2D1::Point2F(
+		//	m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_left + m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_width * 0.5f,
+		//	m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_bottom - m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_height * 0.5f));
+		//m_scoreBoardInfo.at(i).victoryIcon.setScale(scaleMat);
+		m_scoreBoardInfo.at(i).victoryIcon.setScale(float2(-1, 1));
 
 		// Rotate image
-		D2D1::Matrix3x2F rotMat;
-		D2D1MakeRotateMatrix(12.0f * sin(m_animationTimer), D2D1::Point2F(
-			m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_left + m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_width * 0.9f,
-			m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_bottom - m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_height * 0.5f),
-			&rotMat);
-		m_scoreBoardInfo.at(i).victoryIcon.setRotation(rotMat);
+		//D2D1::Matrix3x2F rotMat;
+		//D2D1MakeRotateMatrix(12.0f * sin(m_animationTimer), D2D1::Point2F(
+		//	m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_left + m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_width * 0.9f,
+		//	m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_bottom - m_scoreBoardInfo.at(i).victoryIcon.getAbsolutePositon().m_height * 0.5f),
+		//	&rotMat);
+		//m_scoreBoardInfo.at(i).victoryIcon.setRotation(rotMat);
+		m_scoreBoardInfo.at(i).victoryIcon.setRotation(12.0f * sin(m_animationTimer));
 	}
 }
 

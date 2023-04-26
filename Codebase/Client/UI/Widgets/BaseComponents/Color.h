@@ -5,7 +5,7 @@ struct Color
 {
 	UINT32 m_color;
 	float m_opacity;
-	Color(UINT32 color = 0xffffff, float opacity = 0.25f)
+	Color(UINT32 color = 0xffffff, float opacity = 1.0f)
 	{
 		m_color = color;
 		m_opacity = opacity;

@@ -77,17 +77,18 @@ void SVGLoader::scale()
 
 void SVGLoader::update()
 {
-	float left = this->m_gridPosition.getAbsolutePosition().m_center.x - this->m_gridPosition.getAbsolutePosition().m_width * 0.5f;
-	float top = this->m_gridPosition.getAbsolutePosition().m_center.y - this->m_gridPosition.getAbsolutePosition().m_height * 0.5f;
-	this->setTranslation(left, top);
+
 }
 
-void SVGLoader::draw()
+void SVGLoader::draw(const D2D1::Matrix3x2F& transform)
 {
 	if (m_opacity == 0)
 		return;
 	if (this->m_svgDocument)
 	{
+		// Svg doesn't use Rect when rendering.
+		// Manually offset transform to compensate.
+		Graphics2D::SetTransform(D2D1::Matrix3x2F::Translation(this->m_gridPosition.getAbsolutePosition().m_left, this->m_gridPosition.getAbsolutePosition().m_top) * transform);
 		Graphics2D::DrawSvgDocument(this->m_svgDocument.Get());
 	}
 }
@@ -114,9 +115,6 @@ SVGLoader::SVGLoader(GridPosition position, std::wstring imageFile) noexcept
 {
 	this->m_file = imageFile;
 	this->m_gridPosition = position;
-	float left = this->m_gridPosition.getAbsolutePosition().m_center.x - this->m_gridPosition.getAbsolutePosition().m_width * 0.5f;
-	float top = this->m_gridPosition.getAbsolutePosition().m_center.y - this->m_gridPosition.getAbsolutePosition().m_height * 0.5f;
-	this->setTranslation(left, top);
 
 	if (SUCCEEDED(createBitMapFactory()))
 	{

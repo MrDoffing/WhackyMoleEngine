@@ -227,15 +227,14 @@ void PlayState::drawLoadingScreen()
 	float animLoop = 0.5f;
 	float anim = Map(fmod(m_loadingScreenAnimationTimer, animLoop), 0, animLoop, 0, 1);
 
-	float2 center = float2(clientSize.x - 150, clientSize.y - 60);
-	float2 pickaxePosition = center + float2(-35, 0);
-	float2 mineralPosition = center + float2(30, -45);
+	float2 center = float2(clientSize.x - 150, clientSize.y - 100);
+	float2 pickaxePosition = center + float2(-40-20, 0);
+	float2 mineralPosition = center + float2(20, 0);
 
 	float pickSpeed = 1.f;
 	float pickAnim = anim * DirectX::XM_PI * 1.f * pickSpeed;
 
-	m_svg_pickaxe->setAbsolutePosition(pickaxePosition.x, pickaxePosition.y);
-	m_svg_pickaxe->setTranslation(D2D1::Matrix3x2F::Translation(pickaxePosition.x - 0, pickaxePosition.y - 80));
+	m_svg_pickaxe->setTranslation(pickaxePosition.x, pickaxePosition.y);
 	float pickRot = -(1 - (float)pow(1 - abs(cos(pickAnim)), 6)) * 30 - 30;
 	m_svg_pickaxe->setRotation(pickRot);
 	m_svg_pickaxe->render();
@@ -244,8 +243,7 @@ void PlayState::drawLoadingScreen()
 	mineralAnim = Map(mineralAnim, 0.5f, 0.7f, 0, 1);
 	mineralAnim = Clamp<float>(mineralAnim, 0, 1);
 
-	m_svg_mineral->setAbsolutePosition(mineralPosition.x, mineralPosition.y);
-	m_svg_mineral->setTranslation(D2D1::Matrix3x2F::Translation(mineralPosition.x - 40, mineralPosition.y - 40));
+	m_svg_mineral->setTranslation(mineralPosition.x, mineralPosition.y);
 	float mineralRot = sin(mineralAnim * DirectX::XM_PI * 2 * 1) * 10;
 	m_svg_mineral->setRotation(mineralRot);
 	float mineralScale = Map(-sin(mineralAnim * DirectX::XM_PI * 4), -1, 1, 0.9f, 1.1f);
@@ -253,7 +251,7 @@ void PlayState::drawLoadingScreen()
 	m_svg_mineral->render();
 
 	// loading state text
-	m_waitingText->setAbsolutePosition(center.x, center.y + 30);
+	m_waitingText->setTranslation(center.x, center.y + 75.f / 2 + 15);
 	m_waitingText->render();
 
 	// mouse
@@ -292,7 +290,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	std::shared_ptr<TextFormat> textDeadMessage = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 
 	std::shared_ptr<TextFormat> textTimeLimit = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 40.0f);
-	std::shared_ptr<TextFormat> textLoading = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
+	std::shared_ptr<TextFormat> textLoading = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	std::shared_ptr<TextFormat> textObjective = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 18.0f);
 	std::shared_ptr<TextFormat> textTips = std::make_shared<TextFormat>(L"Blogger Sans", 30.0f);
 
@@ -316,19 +314,33 @@ PlayState::PlayState() : StateItem("PlayState")
 	textControlsFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 
 	// Bottom right corner of the HUD
-	m_healthBar = std::make_unique<Healthbar>(GridPosition(GRID_X::X1, GRID_Y::Y2, 250.0f, 30.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), 100.0f);
-	m_grappleCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y4, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"grapple.svg");
-	m_bombCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y7, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"bomb.svg");
-	m_pickaxeCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y10, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"pickaxe.svg");
-	m_scannerCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y13, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"scan.svg");
-	m_scoreboardCooldown = std::make_unique<Cooldown>(GridPosition(GRID_X::X1, GRID_Y::Y16, 50.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), L"podium.svg");
+	float2 edgeOffset(25, 60);
+	float2 abilityStep(0, 50 + 20);
+	float2 gridCellSize(screenSize.x / 20.f, screenSize.y / 20);
+	m_healthBar = std::make_unique<Healthbar>(GridPosition(float2(0, 0), float2(250.0f, 30.0f), HorAlign::Right, VerAlign::Center), 100.0f);
+	m_healthBar->setTranslation(screenSize - edgeOffset - abilityStep * 0);
+	m_grappleCooldown = std::make_unique<Cooldown>(GridPosition(float2(0, 0), float2(50.f, 50.f), HorAlign::Right, VerAlign::Center), L"grapple.svg");
+	m_grappleCooldown->setTranslation(screenSize - edgeOffset - abilityStep * 1);
+	m_bombCooldown = std::make_unique<Cooldown>(GridPosition(float2(0, 0), float2(50.f, 50.f), HorAlign::Right, VerAlign::Center), L"bomb.svg");
+	m_bombCooldown->setTranslation(screenSize - edgeOffset - abilityStep * 2);
+	m_pickaxeCooldown = std::make_unique<Cooldown>(GridPosition(float2(0, 0), float2(50.f, 50.f), HorAlign::Right, VerAlign::Center), L"pickaxe.svg");
+	m_pickaxeCooldown->setTranslation(screenSize - edgeOffset - abilityStep * 3);
+	m_scannerCooldown = std::make_unique<Cooldown>(GridPosition(float2(0, 0), float2(50.f, 50.f), HorAlign::Right, VerAlign::Center), L"scan.svg");
+	m_scannerCooldown->setTranslation(screenSize - edgeOffset - abilityStep * 4);
+	m_scoreboardCooldown = std::make_unique<Cooldown>(GridPosition(float2(0, 0), float2(50.f, 50.f), HorAlign::Right, VerAlign::Center), L"podium.svg");
+	m_scoreboardCooldown->setTranslation(screenSize - edgeOffset - abilityStep * 5);
 
 	// Texts describing controls
-	m_bombControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y7, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, Controls::getBinding(Controls::THROW));
-	m_grappleControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y4, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, Controls::getBinding(Controls::GRAPPLE));
-	m_scannerControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y13, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, Controls::getBinding(Controls::SCAN));
-	m_pickaxeControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y10, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, Controls::getBinding(Controls::DIG));
-	m_scoreboardControl = std::make_unique<Text>(GridPosition(GRID_X::X4, GRID_Y::Y16, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), textControlsFormat, Controls::getBinding(Controls::SCOREBOARD));
+	m_grappleControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::GRAPPLE));
+	m_grappleControl->setTranslation(screenSize - (edgeOffset + float2(50 + 20, 0)) - abilityStep * 1);
+	m_bombControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::THROW));
+	m_bombControl->setTranslation(screenSize - (edgeOffset + float2(50 + 20, 0)) - abilityStep * 2);
+	m_pickaxeControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::DIG));
+	m_pickaxeControl->setTranslation(screenSize - (edgeOffset + float2(50 + 20, 0)) - abilityStep * 3);
+	m_scannerControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::SCAN));
+	m_scannerControl->setTranslation(screenSize - (edgeOffset + float2(50 + 20, 0)) - abilityStep * 4);
+	m_scoreboardControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::SCOREBOARD));
+	m_scoreboardControl->setTranslation(screenSize - (edgeOffset + float2(50 + 20, 0)) - abilityStep * 5);
 
 	// These do not use cooldown
 	m_scannerCooldown->updateCooldown(0.0f);
@@ -357,7 +369,8 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_timeLimitIcon = std::make_unique<SVGLoader>(GridPosition(GRID_X::X7, GRID_Y::Y1, 40.0f, 40.0f, GRID_POSITION_TYPE::TOP), L"time8_8.svg");
 	m_hotspotNotice = std::make_unique<HotspotEventNotice>(GridPosition(GRID_X::X10, GRID_Y::Y5, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP), textHotspotSpawnNotice, L"A hotspot has spawned!");
 	m_objectiveText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y3, 250.0f, 50.0f, GRID_POSITION_TYPE::TOP), textObjective, L"Objective:");
-	m_larryWarning = std::make_unique<SVGLoader>(GridPosition(GRID_X::X10, GRID_Y::Y8, 80.0f, 80.0f, GRID_POSITION_TYPE::TOP), L"LarryWarning.svg");
+	m_larryWarning = std::make_unique<SVGLoader>(GridPosition(float2(), float2(80.0f, 80.0f)), L"LarryWarning.svg");
+	m_larryWarning->setTranslation(float2(screenSize.x / 2, 250));
 
 	// Botton of the HUD
 	m_powerUpText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y3, 500.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM), textHotspotSpawnNotice, L":");
@@ -374,14 +387,14 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_dead = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textDeadMessage, L"You are dead!");
 
 	// Waiting for players
-	m_waitingText = std::make_unique<Text>(GridPosition(0, 1000, 0, 50), textLoading, L"Loading...");
+	m_waitingText = std::make_unique<Text>(GridPosition(float2(), float2(300, 75)), textLoading, L"Loading...");
 	m_tipsText = std::make_unique<Text>(GridPosition(0, 1000, 0, 50), textTips, L"Tips 101");
 	m_blackImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Black.png");
 	m_waitingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
 
 	// pickaxe & mineral animation
-	m_svg_pickaxe = std::make_unique<SVGLoader>(GridPosition(0, 80.0f, 0, 80.0f), L"pickaxe.svg");
-	m_svg_mineral = std::make_unique<SVGLoader>(GridPosition(GRID_X::X7, GRID_Y::Y1, 80.0f, 80.0f, GRID_POSITION_TYPE::TOP), L"minerals.svg");
+	m_svg_pickaxe = std::make_unique<SVGLoader>(GridPosition(float2(), float2(80.f, 80.f), HorAlign::Left, VerAlign::Bottom), L"pickaxe.svg");
+	m_svg_mineral = std::make_unique<SVGLoader>(GridPosition(float2(), float2(80.f, 80.f), HorAlign::Center, VerAlign::Bottom), L"minerals.svg");
 
 	m_tipsLibrary.push_back(L"Moles are insectivores, eating 70-100% of their weight in worms, grubs and insects each day");
 	m_tipsLibrary.push_back(L"Moles can dig up to 18 feet in one hour");
@@ -870,7 +883,7 @@ void PlayState::drawUI()
 					(m_clusterTimer > m_sceneManager->getScene().m_player.getClusterDuration() - 2.0) ||
 					(m_quickGrappleTimer > m_sceneManager->getScene().m_player.getQuickGrappleDuration() - 2.0))
 				{
-					m_powerUpText->draw();
+					m_powerUpText->render();
 				}
 
 				if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)

@@ -18,12 +18,18 @@ void UIComponent::setBrush(UINT32 hexColor, float opacity)
 void UIComponent::createHitBox()
 {
 	Graphics2DFactory::CreateRectangleGeometry(m_gridPosition.getPosition(), m_transformedWidget.ReleaseAndGetAddressOf());
-	m_transformedWidget->GetBounds((m_skew * m_translation * m_rotation * m_scale), &m_hitbox);
+	m_transformedWidget->GetBounds(UITransform::getMatrix(), &m_hitbox);
 }
 
-void UIComponent::setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type)
+float2 UIComponent::getRelativeMousePosition() const
 {
-	//Doesn't have to be implimented, this function mainly exist for when another widget contains an svgLoader widget
+	DirectX::XMINT2 mp = IO::get()->getMouseCoordinates();
+	D2D1::Matrix3x2F matrix = UINode::getHierarchyMatrix();
+	matrix.Invert();
+	D2D1_POINT_2F localMousePos = D2D1::Point2F((float)mp.x, (float)mp.y);
+	localMousePos = matrix.TransformPoint(localMousePos);
+
+	return float2(localMousePos.x, localMousePos.y);
 }
 
 // We use events to make sure we only update the widgets when a new screen resulotion has been delegated.
@@ -38,10 +44,10 @@ void UIComponent::onEvent(const Event* e)
 		this->update();
 
 		// update the transform matrix
-		this->m_translation = D2D1::Matrix3x2F::Translation(this->m_x, this->m_y);
-		this->m_rotation = D2D1::Matrix3x2F::Rotation(this->m_angle, this->m_gridPosition.getAbsolutePosition().m_center);
-		this->m_scale = D2D1::Matrix3x2F::Scale(this->m_percentage, this->m_percentage, this->m_gridPosition.getAbsolutePosition().m_center);
-		this->m_skew = D2D1::Matrix3x2F::Skew(this->m_xAngle, this->m_yAngle, this->m_gridPosition.getAbsolutePosition().m_center);
+		//this->m_translation = D2D1::Matrix3x2F::Translation(this->m_x, this->m_y);
+		//this->m_rotation = D2D1::Matrix3x2F::Rotation(this->m_angle, this->m_gridPosition.getAbsolutePosition().m_center);
+		//this->m_scale = D2D1::Matrix3x2F::Scale(this->m_percentage, this->m_percentage, this->m_gridPosition.getAbsolutePosition().m_center);
+		//this->m_skew = D2D1::Matrix3x2F::Skew(this->m_xAngle, this->m_yAngle, this->m_gridPosition.getAbsolutePosition().m_center);
 
 		// create new hitbox
 		this->createHitBox();
@@ -64,21 +70,17 @@ UIComponent::UIComponent() noexcept
 
 	this->createBrush(0xffffff, 0.5f);
 	this->m_currentScale = 1.0f;
-	this->m_rotation = D2D1::Matrix3x2F::Identity();
-	this->m_angle = 0.0f;
-
-	this->m_scale = D2D1::Matrix3x2F::Identity();
 	this->m_percentage = 1.0f;
+}
 
-	this->m_translation = D2D1::Matrix3x2F::Identity();
-	this->m_x = 0.0f;
-	this->m_y = 0.0f;
+void UIComponent::setVisibility(bool visible)
+{
+	m_visibility = visible;
+}
 
-	this->m_skew = D2D1::Matrix3x2F::Identity();
-	this->m_xAngle = 0.0f;
-	this->m_yAngle = 0.0f;
-
-	this->m_transform = false;
+bool UIComponent::isVisible() const
+{
+	return m_visibility;
 }
 
 // Change gridposition, will continue readjusting with the screen size as long as GRID_X and GRID_Y has been used
@@ -121,99 +123,28 @@ AbsolutePosition UIComponent::getAbsolutePositon()
 	return this->m_gridPosition.getAbsolutePosition();
 }
 
-D2D1::Matrix3x2F UIComponent::getRotationMatrix()
+void UIComponent::render(const D2D1::Matrix3x2F& parent)
 {
-	return this->m_rotation;
-}
+	if (!isVisible())
+		return;
 
-D2D1::Matrix3x2F UIComponent::getScaleMatrix()
-{
-	return this->m_scale;
-}
+	// Calc transform
+	D2D1::Matrix3x2F transform = UITransform::getMatrix() * parent;
 
-D2D1::Matrix3x2F UIComponent::getTranslationMatrix()
-{
-	return this->m_translation;
-}
+	// Set transformation for the widget before drawing
+	Graphics2D::SetTransform(transform);
 
-D2D1::Matrix3x2F UIComponent::getSkewMatrix()
-{
-	return this->m_skew;
-}
+	// Draw Itself
+	this->draw(transform);
 
-void UIComponent::setTranslation(float x, float y)
-{
-	this->m_x = x;
-	this->m_y = y;
-	this->m_transform = true;
-	this->m_translation = D2D1::Matrix3x2F::Translation(this->m_x, this->m_y);
-	this->setSubWidgets(this->m_translation, MATRIX_TYPE::TRANSLATION);
-	this->createHitBox();
-}
+	// Reset the transformation so it does not affect the other widgets
+	Graphics2D::SetTransform(D2D1::Matrix3x2F::Identity());
 
-void UIComponent::setRotation(float rotation)
-{
-	this->m_angle = rotation;
-	this->m_transform = true;
-	this->m_rotation = D2D1::Matrix3x2F::Rotation(this->m_angle, this->m_gridPosition.getAbsolutePosition().m_center);
-	this->setSubWidgets(this->m_rotation, MATRIX_TYPE::ROTATION);
-	this->createHitBox();
-}
-
-void UIComponent::setScale(float percentage)
-{
-	this->m_percentage = percentage;
-	this->m_transform = true;
-	this->m_scale = D2D1::Matrix3x2F::Scale(this->m_percentage, this->m_percentage, this->m_gridPosition.getAbsolutePosition().m_center);
-	this->setSubWidgets(this->m_scale, MATRIX_TYPE::SCALE);
-	this->createHitBox();
-}
-
-void UIComponent::setSkew(float angleX, float angleY)
-{
-	this->m_xAngle = angleX;
-	this->m_yAngle = angleY;
-	this->m_transform = true;
-	this->m_skew = D2D1::Matrix3x2F::Skew(this->m_xAngle, this->m_yAngle, this->m_gridPosition.getAbsolutePosition().m_center);
-	this->setSubWidgets(this->m_skew, MATRIX_TYPE::SKEW);
-	this->createHitBox();
-}
-
-void UIComponent::setTranslation(D2D1::Matrix3x2F matrix)
-{
-	this->m_translation = matrix;
-}
-
-void UIComponent::setRotation(D2D1::Matrix3x2F matrix)
-{
-	this->m_rotation = matrix;
-}
-
-void UIComponent::setScale(D2D1::Matrix3x2F matrix)
-{
-	this->m_scale = matrix;
-}
-
-void UIComponent::setSkew(D2D1::Matrix3x2F matrix)
-{
-	this->m_skew = matrix;
-}
-
-void UIComponent::render()
-{
-	if (this->m_transform)
+	// Draw child nodes
+	const std::vector<std::shared_ptr<UINode>>& nodes = UINode::getChildren();
+	for (size_t i = 0; i < nodes.size(); i++)
 	{
-		// Set transformation for the widget before drawing
-		Graphics2D::SetTransform(this->m_translation * this->m_skew * this->m_rotation * this->m_scale);
-		this->draw();
-
-
-		// Reset the transformation so it does not affect the other widgets
-		Graphics2D::SetTransform(D2D1::Matrix3x2F::Identity());
+		UIComponent* component = static_cast<UIComponent*>(nodes[i].get());
+		component->render(transform);
 	}
-	else
-	{
-		this->draw();
-	}
-
 }

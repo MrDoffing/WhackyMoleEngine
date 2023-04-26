@@ -18,6 +18,7 @@ private:
 	bool m_renderTextBox;
 
 	void scale() override;
+	void draw(const D2D1::Matrix3x2F& transform) override;
 	void renderTextBox();
 	bool createTextLayout();
 public:
@@ -34,6 +35,5 @@ public:
 	std::wstring getText() const;
 	D2D1_RECT_F getPosition() const;
 	void update() override;
-	void draw() override;
 };
 

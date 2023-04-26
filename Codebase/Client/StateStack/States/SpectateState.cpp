@@ -113,7 +113,7 @@ void SpectateState::drawLoadingScreen()
 	float pickAnim = anim * DirectX::XM_PI * 1.f * pickSpeed;
 
 	m_svg_pickaxe->setAbsolutePosition(pickaxePosition.x, pickaxePosition.y);
-	m_svg_pickaxe->setTranslation(D2D1::Matrix3x2F::Translation(pickaxePosition.x - 0, pickaxePosition.y - 80));
+	m_svg_pickaxe->setTranslation(pickaxePosition.x - 0, pickaxePosition.y - 80);
 	float pickRot = -(1 - (float)pow(1 - abs(cos(pickAnim)), 6)) * 30 - 30;
 	m_svg_pickaxe->setRotation(pickRot);
 	m_svg_pickaxe->render();
@@ -123,7 +123,7 @@ void SpectateState::drawLoadingScreen()
 	mineralAnim = Clamp<float>(mineralAnim, 0, 1);
 
 	m_svg_mineral->setAbsolutePosition(mineralPosition.x, mineralPosition.y);
-	m_svg_mineral->setTranslation(D2D1::Matrix3x2F::Translation(mineralPosition.x - 40, mineralPosition.y - 40));
+	m_svg_mineral->setTranslation(mineralPosition.x - 40, mineralPosition.y - 40);
 	float mineralRot = sin(mineralAnim * DirectX::XM_PI * 2 * 1) * 10;
 	m_svg_mineral->setRotation(mineralRot);
 	float mineralScale = Map(-sin(mineralAnim * DirectX::XM_PI * 4), -1, 1, 0.9f, 1.1f);

@@ -16,28 +16,23 @@ void Killfeed::scale()
 	//Will be done at a later stage
 }
 
-void Killfeed::render()
-{
-	for (std::list<Kill>::iterator it = this->m_killfeed.begin(); it != this->m_killfeed.end();)
-	{
-		it->background->draw();
-		it->murder->draw();
-		it->weapon->render();
-		it->arrow->render();
-		it->victim->draw();
-
-		++it;
-	}
-}
-
 void Killfeed::update()
 {
 	// Change position will be done later
 }
 
-void Killfeed::draw()
+void Killfeed::draw(const D2D1::Matrix3x2F& transform)
 {
-	// Because of SVG:S we are overiding the render function instead
+	for (std::list<Kill>::iterator it = this->m_killfeed.begin(); it != this->m_killfeed.end();)
+	{
+		it->background->render(transform);
+		it->murder->render(transform);
+		it->weapon->render(transform);
+		it->arrow->render(transform);
+		it->victim->render(transform);
+
+		++it;
+	}
 }
 
 Killfeed::Killfeed(GridPosition position) noexcept

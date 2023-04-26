@@ -134,7 +134,7 @@ void Image::update()
 	this->m_position = this->m_gridPosition.getPosition();
 }
 
-void Image::draw()
+void Image::draw(const D2D1::Matrix3x2F& transform)
 {
 	Graphics2D::DrawBitmap(this->m_bitmap.Get(), this->m_position, this->m_opacity);
 }

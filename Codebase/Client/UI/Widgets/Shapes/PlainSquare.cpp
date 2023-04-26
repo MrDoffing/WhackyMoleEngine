@@ -13,7 +13,7 @@ void PlainSquare::update()
 	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
 }
 
-void PlainSquare::draw()
+void PlainSquare::draw(const D2D1::Matrix3x2F& transform)
 {
 	// render based on what type of feedback stage the plain square is in
 	if (this->m_clicked)
@@ -59,10 +59,11 @@ PlainSquare::PlainSquare(GridPosition position) noexcept
 
 bool PlainSquare::checkMouseHover()
 {
-	return IO::get()->getMouseCoordinates().x > m_hitbox.left
-		&& IO::get()->getMouseCoordinates().x < m_hitbox.right
-		&& IO::get()->getMouseCoordinates().y > m_hitbox.top
-		&& IO::get()->getMouseCoordinates().y < m_hitbox.bottom
+	float2 relativeMP = UIComponent::getRelativeMousePosition();
+	return relativeMP.x > m_hitbox.left
+		&& relativeMP.x < m_hitbox.right
+		&& relativeMP.y > m_hitbox.top
+		&& relativeMP.y < m_hitbox.bottom
 		&& IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE;
 }
 

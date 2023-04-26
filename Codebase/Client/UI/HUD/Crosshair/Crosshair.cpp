@@ -73,7 +73,7 @@ void Crosshair::renderLines()
 	);
 }
 
-void Crosshair::renderGrappleCharges()
+void Crosshair::renderGrappleCharges(const D2D1::Matrix3x2F& transform)
 {
 	float radius = 4.f;
 	float basePadding = 30.f;
@@ -263,14 +263,14 @@ void Crosshair::update()
 	);
 }
 
-void Crosshair::draw()
+void Crosshair::draw(const D2D1::Matrix3x2F& transform)
 {
 	this->setBrush(this->m_circleColor.m_color, this->m_circleColor.m_opacity);
 	Graphics2D::FillEllipse(this->m_crosshairDot, this->m_brush.Get());
 	Graphics2D::DrawEllipse(this->m_crosshairCooldownCircle, this->m_brush.Get());
 	Graphics2D::DrawEllipse(this->m_crosshairCircle, this->m_brush.Get());
 
-	renderGrappleCharges();
+	renderGrappleCharges(transform);
 
 	if (this->m_canReach)
 	{
