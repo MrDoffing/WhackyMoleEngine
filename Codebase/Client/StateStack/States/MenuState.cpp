@@ -46,7 +46,7 @@ void MenuState::update(double dt)
 {
 	/*if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
 		pop_one(false);*/
-	// Update UI state stack
+		// Update UI state stack
 	m_UIstateStack.update(dt);
 	if (m_UIstateStack.isEmpty())
 	{
@@ -59,6 +59,9 @@ void MenuState::update(double dt)
 	}
 	else if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
 	{
+		LobbyUIState* state = dynamic_cast<LobbyUIState*>(m_UIstateStack.CurrentState());
+		if (state == nullptr) // if not already LobbyUIState, then push it instead
+			m_UIstateStack.push<LobbyUIState>();
 		push<SpectateState>();
 	}
 }

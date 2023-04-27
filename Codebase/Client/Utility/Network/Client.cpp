@@ -325,11 +325,16 @@ void Client::handlePackages()
 				incomingPacket >> m_lobbyId;
 				incomingPacket >> m_lobbySettings;
 
+				clearTcpPacket(); //Ceate new header with correct lobbyId
+
 				m_teams = m_lobbySettings.teams;
 
 				m_clientType = ClientPlayerType::Spectator;
 
 				m_tcpPacket << ClientToServer::packageType::GetHistory;
+
+				m_tcpPacket << ClientToServer::packageType::SetName;
+				m_tcpPacket << m_name;
 
 				m_gameState = ClientGameState::spectateGame;
 			}
