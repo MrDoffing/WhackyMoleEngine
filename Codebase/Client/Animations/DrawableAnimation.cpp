@@ -242,7 +242,7 @@ void DrawableAnimation::updateSimple(double dt, bool loop)
 		//------------------- Update animation time ------------------------------------------------
 		m_currentAnimationTime += (float)dt * m_animationSpeed;
 	}
-	for (int i = m_currentKeyframeIndex; keyframes[i].timestamp <= m_currentAnimationTime && i < keyframes.size(); i++)
+	for (int i = m_currentKeyframeIndex; i < keyframes.size() && keyframes[i].timestamp <= m_currentAnimationTime; i++)
 	{
 		Keyframe frame = keyframes[i];
 		if (frame.timestamp <= m_currentAnimationTime)

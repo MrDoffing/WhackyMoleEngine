@@ -1,6 +1,11 @@
 #include "pch.h"
 #include "Player.h"
 
+std::shared_ptr<GameClientConnection> Player::getClient() const
+{
+	return m_client;
+}
+
 void Player::handleMineralShards(std::vector<NetShared::MineralDropData> vec)
 {
 	// Check local minaralshard against stream => Modify/Delete
@@ -50,34 +55,40 @@ bool Player::claimMineralShard(int shardId)
 	return result;
 }
 
-Player::Player()
+Player::Player(std::shared_ptr<GameClientConnection> client) : m_client(client)
 {
-	m_clientId = 0;
-	m_name = "NO NAME";
 	m_ready = false;
 	m_bombs = std::make_shared<std::vector<NetShared::PlayerBomb>>();
 }
 
-Player::Player(std::shared_ptr<sf::TcpSocket> receiverSocket, std::shared_ptr<sf::TcpSocket> senderSocket, std::string name, int id)
-{
-	m_receiverSocket = receiverSocket;
-	m_senderSocket = senderSocket;
-	m_name = name;
-	m_clientId = id;
-	m_ready = false;
-	m_bombs = std::make_shared<std::vector<NetShared::PlayerBomb>>();
-}
-
-Player::Player(std::shared_ptr<ServerClient> client)
-{
-	m_receiverSocket = client->cReceiverSocket;
-	m_senderSocket = client->cSenderSocket;
-	m_name = client->cName;
-	m_clientId = client->clientId;
-	m_senderThreadFence = client->cFence;
-	m_ready = false;
-	m_bombs = std::make_shared<std::vector<NetShared::PlayerBomb>>();
-}
+//Player::Player()
+//{
+//	setId(0);
+//	setName("NO NAME");
+//	m_ready = false;
+//	m_bombs = std::make_shared<std::vector<NetShared::PlayerBomb>>();
+//}
+//
+//Player::Player(std::shared_ptr<sf::TcpSocket> receiverSocket, std::shared_ptr<sf::TcpSocket> senderSocket, std::string name, int id)
+//{
+//	setReceiverSocket(receiverSocket);
+//	setSenderSocket(senderSocket);
+//	setName(name);
+//	setId(id);
+//	m_ready = false;
+//	m_bombs = std::make_shared<std::vector<NetShared::PlayerBomb>>();
+//}
+//
+//Player::Player(std::shared_ptr<ServerClient> client)
+//{
+//	setReceiverSocket(client->cReceiverSocket);
+//	setSenderSocket(client->cSenderSocket);
+//	setName(client->cName);
+//	setId(client->clientId);
+//	setFence(client->cFence);
+//	m_ready = false;
+//	m_bombs = std::make_shared<std::vector<NetShared::PlayerBomb>>();
+//}
 
 Player::~Player()
 {
@@ -96,14 +107,6 @@ Player::~Player()
 //	}
 //	return packet;
 //}
-
-void Player::sendPacket(sf::Packet packet)
-{
-	m_outGoingMutex->lock();
-	m_outGoingQueue->push(packet);
-	m_outGoingMutex->unlock();
-	m_senderThreadFence->notify_all();
-}
 
 bool Player::takeDamage(float dmg)
 {
@@ -158,26 +161,6 @@ void Player::clear()
 	m_health = 100;
 }
 
-void Player::setReceiverSocket(std::shared_ptr<sf::TcpSocket> s)
-{
-	m_receiverSocket = s;
-}
-
-void Player::setSenderSocket(std::shared_ptr<sf::TcpSocket> s)
-{
-	m_senderSocket = s;
-}
-
-void Player::setName(std::string n)
-{
-	m_name = n;
-}
-
-void Player::setId(int id)
-{
-	m_clientId = id;
-}
-
 void Player::setReadyStatus(bool status)
 {
 	m_ready = status;
@@ -188,31 +171,6 @@ void Player::setLoaded(bool status)
 	m_loaded = status;
 }
 
-std::shared_ptr<sf::TcpSocket> Player::getReceiverSocket() const
-{
-	return m_receiverSocket;
-}
-
-std::shared_ptr<sf::TcpSocket> Player::getSenderSocket() const
-{
-	return m_senderSocket;
-}
-
-std::string Player::getName() const
-{
-	return m_name;
-}
-
-std::wstring Player::getWideName() const
-{
-	std::wstring name(m_name.begin(), m_name.end());
-	return name;
-}
-
-int Player::getId() const
-{
-	return m_clientId;
-}
 bool Player::getReadyStatus() const
 {
 	return m_ready;
@@ -292,12 +250,6 @@ void Player::setPingSendTime(std::chrono::time_point<std::chrono::steady_clock> 
 	}
 }
 
-void Player::setIpAndPort(sf::IpAddress ip, unsigned short port)
-{
-	m_ip = ip;
-	m_port = port;
-}
-
 double Player::getPing() const
 {
 	return m_ping;
@@ -331,16 +283,6 @@ int Player::getScoreInBank() const
 int Player::getScoreTotal() const
 {
 	return m_scoreInventory + m_scoreBank;
-}
-
-sf::IpAddress Player::getIp() const
-{
-	return m_ip;
-}
-
-unsigned short Player::getPort() const
-{
-	return m_port;
 }
 
 std::chrono::time_point<std::chrono::steady_clock> Player::getPingSendTime() const

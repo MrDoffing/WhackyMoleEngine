@@ -188,24 +188,23 @@ void Client::handlePackages()
 			}
 			else if (type == ServerToClient::packageType::ReadyData)
 			{
-				m_readySet.clear();
-				bool allReady = true;
-
 				std::vector<ServerToClient::ReadySet> vec;
 				incomingPacket >> vec;
+				m_readySet.clear();
+				m_readySet = vec;
 
+				//Check ready state
+				bool allReady = true;
 				for (size_t i = 0; i < vec.size(); i++)
-				{
-					m_readySet.push_back(vec.at(i));
+					allReady &= vec.at(i).readyState;
 
-					if (allReady)
-					{
-						allReady = vec.at(i).readyState;
-					}
-				}
-
-				if (allReady)
+				if (allReady && vec.size() > 0)
 					m_gameState = ClientGameState::countdown;
+			}
+			else if (type == ServerToClient::packageType::LobbySpectators) {
+				std::vector<ServerToClient::LobbySpectator> vec;
+				incomingPacket >> vec;
+				m_lobbySpectators = vec;
 			}
 			else if (type == ServerToClient::packageType::PlayerData)
 			{
@@ -224,40 +223,18 @@ void Client::handlePackages()
 			}
 			else if (type == ServerToClient::packageType::LobbyList)
 			{
-				std::vector<ServerToClient::Lobby> vec;
+				std::vector<NetShared::Lobby> vec;
 				incomingPacket >> vec;
-
-				for (int i = 0; i < vec.size(); i++)
-				{
-					LobbyInfo newLobby;
-					newLobby.lobbyID = vec.at(i).id;
-					newLobby.nrOfPlayers = vec.at(i).nrPlayer;
-					newLobby.inLobby = vec.at(i).inLobby;
-
-					//Do we already have this lobby?
-					bool foundLobby = false;
-					for (size_t i = 0; i < m_lobbys.size(); i++)
-					{
-						if (m_lobbys.at(i).lobbyID == newLobby.lobbyID)
-						{
-							foundLobby = true;
-							m_lobbys.at(i).nrOfPlayers = newLobby.nrOfPlayers;
-							m_lobbys.at(i).inLobby = newLobby.inLobby;
-							break;
-						}
-					}
-					//We didnt have this lobby, add it to the list
-					if (!foundLobby)
-					{
-						m_lobbys.push_back(newLobby);
-					}
-				}
+				m_lobbys = vec;
 			}
 			else if (type == ServerToClient::packageType::LobbyId)
 			{
 				m_gameState = ClientGameState::lobby;
 
 				incomingPacket >> m_lobbyId;
+				int clientType;
+				incomingPacket >> clientType;
+				m_clientType = (ClientPlayerType)clientType;
 				clearTcpPacket(); //Ceate new header with correct lobbyId
 
 				std::string temp = "Joined lobby " + std::to_string(m_lobbyId) + "\n";
@@ -265,6 +242,16 @@ void Client::handlePackages()
 
 				m_tcpPacket << ClientToServer::packageType::SetName;
 				m_tcpPacket << m_name;
+			}
+			else if (type == ServerToClient::packageType::ClientTypeTransfer)
+			{
+				int targetClientId;
+				uint8_t clientType; // enum ClientPlayerType
+				incomingPacket >> targetClientId;
+				incomingPacket >> clientType;
+
+				if (m_clientId == targetClientId)
+					m_clientType = (ClientPlayerType)clientType;
 			}
 			else if (type == ServerToClient::packageType::LobbySettings)
 			{
@@ -339,6 +326,8 @@ void Client::handlePackages()
 				incomingPacket >> m_lobbySettings;
 
 				m_teams = m_lobbySettings.teams;
+
+				m_clientType = ClientPlayerType::Spectator;
 
 				m_tcpPacket << ClientToServer::packageType::GetHistory;
 
@@ -995,7 +984,7 @@ void Client::resetClientInfo()
 
 void Client::resetScoreBoard()
 {
-	for (size_t i = 0; i < 8; i++)
+	for (size_t i = 0; i < ARRAYSIZE(m_scoreBoard); i++)
 	{
 		m_scoreBoard[i].playerName = "";
 		m_scoreBoard[i].bankedScore = -1;
@@ -1334,7 +1323,10 @@ bool Client::updateCountDown(double dt)
 		m_matchStartTimer -= dt;
 		if (m_matchStartTimer <= 0.0)
 		{
-			m_gameState = ClientGameState::loadingGame;
+			if (m_clientType == ClientPlayerType::Player)
+				m_gameState = ClientGameState::loadingGame;
+			else if (m_clientType == ClientPlayerType::Spectator)
+				m_gameState = ClientGameState::spectateGame;
 
 			m_useUdp = true;
 			m_udpTimer.reset();

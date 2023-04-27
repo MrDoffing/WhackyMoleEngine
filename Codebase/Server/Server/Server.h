@@ -11,7 +11,7 @@ private:
 
 	/* Vectors */
 	std::vector<std::shared_ptr<Lobby>> m_lobbys;
-	std::vector<std::shared_ptr<ServerClient>> m_clients;
+	std::vector<std::shared_ptr<GameClientConnection>> m_clients;
 
 	/* Network TCP */
 	sf::TcpListener m_receiverListenSocket;
@@ -33,23 +33,23 @@ private:
 	/* Lobby functions */
 	bool createLobby();
 	bool removeLobby(int id);
-	void joinLobby(std::shared_ptr<ServerClient> client, int lobbyId);
-	void spectateLobby(std::shared_ptr<ServerClient> client, int lobbyId);
+	void joinLobby(std::shared_ptr<GameClientConnection> client, int lobbyId);
+	void spectateLobby(std::shared_ptr<GameClientConnection> client, int lobbyId);
 
 	/* Client Functions */
 	void acceptClient();
 	int createNewClientID();
-	void activateClientThread(std::shared_ptr<ServerClient> client);
+	void activateClientThread(std::shared_ptr<GameClientConnection> client);
 	bool removeClient(int idToRemove);
-	std::shared_ptr<ServerClient> getClient(int clientId);
-	uint8_t getClientVectorIndex(std::shared_ptr<ServerClient> client) const;
+	std::shared_ptr<GameClientConnection> getClient(int clientId);
+	uint8_t getClientVectorIndex(std::shared_ptr<GameClientConnection> client) const;
 
 	//Receive message and put on a stack
-	void receiveMessage(std::shared_ptr<ServerClient> client);
+	void receiveMessage(std::shared_ptr<GameClientConnection> client);
 	void receiveUdpMessage();
 
 	//Send a message
-	void sendMessageForThread(std::shared_ptr<ServerClient> client);
+	//void sendMessageForThread(std::shared_ptr<ServerClient> client);
 public:
 	//Constructor
 	Server();

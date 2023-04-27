@@ -93,6 +93,8 @@ Checkbox::Checkbox(GridPosition position, std::shared_ptr<TextFormat> format, st
 
 bool Checkbox::checkMouseHover()
 {
+	if (!isVisible())
+		return false;
 	float2 relativeMP = UIComponent::getRelativeMousePosition();
 	return relativeMP.x > m_hitbox.left
 		&& relativeMP.x < m_hitbox.right

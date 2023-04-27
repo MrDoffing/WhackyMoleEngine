@@ -940,7 +940,7 @@ void SceneManager::drawTextAboveEnemy(std::shared_ptr<EnemyPlayer> enemy)
 		float2 uv = float2(Map(hPos.x, -1, 1, 0, 1), 1 - Map(hPos.y, -1, 1, 0, 1)); // transform [-1, 1] -> [0, 1]
 		float2 fSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 		float2 screenCoord = uv * fSize;
-		m_UI_hoveringPlayerName->setAbsolutePosition(screenCoord.x, screenCoord.y);
+		m_UI_hoveringPlayerName->setTranslation(screenCoord.x, screenCoord.y);
 		float scale = Clamp<float>(distance, m_hoveringText_distanceRange.x, m_hoveringText_distanceRange.y);
 		scale = Map(scale, m_hoveringText_distanceRange.x, m_hoveringText_distanceRange.y, m_hoveringText_scaleRange.y, m_hoveringText_scaleRange.x);
 		m_UI_hoveringPlayerName->setScale(scale);
@@ -1154,7 +1154,7 @@ SceneManager::SceneManager()
 
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
 	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-	m_UI_hoveringPlayerName = std::make_shared<Text>(GridPosition(0, 400.0f, 0.f, 50.f), titleTextFormat, L"TEMP");
+	m_UI_hoveringPlayerName = std::make_shared<Text>(GridPosition(float2(), float2(400.f, 50.f)), titleTextFormat, L"TEMP");
 	attach<SpawnPowerUp>();
 
 	MeshRepository::getInstance()->waitForPreload();

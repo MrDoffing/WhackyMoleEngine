@@ -280,6 +280,8 @@ private:
 	std::shared_ptr<UIGroup> m_playerListSection_playerBackground;
 
 	std::shared_ptr<UIGroup> m_playerQueueSection;
+	std::shared_ptr<UIGroup> m_playerQueueSection_spectatorBackground;
+	std::vector<std::shared_ptr<Text>> m_spectatorsUITextList;
 
 	bool m_setupTab_isOpen = false;
 	float m_setupTab_anim_timer = 0;
@@ -301,7 +303,8 @@ private:
 	bool isNumber(const std::wstring& str);
 
 	void setColorSelectionSectionPosition(int playerListIndex);
-	void setPlayerBackgroundPosition(int playerListIndex);
+	void updatePlayerBackground(int clientId);
+	void updateSpectatorBackground(int clientId);
 
 public:
 	LobbyUIState();

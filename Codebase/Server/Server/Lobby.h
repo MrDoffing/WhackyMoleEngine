@@ -37,7 +37,7 @@ private:
 	/* Lobby Settings */
 	NetShared::LobbySettings m_lobbySettings;
 	NetShared::LobbySettings m_oldLobbySettings;
-	uint8_t m_oldNumberOfPlayers = 0;
+	size_t m_oldNumberOfClients = 0;
 
 	//List of chat messages sent
 	std::list<std::string> m_chatMessages;
@@ -91,17 +91,18 @@ public:
 
 	//List modifications
 	//void addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id); //Deprecated
-	void addPlayer(std::shared_ptr<ServerClient> client);
-	void addSpectator(std::shared_ptr<ServerClient> client);
+	void addPlayer(std::shared_ptr<GameClientConnection> client);
+	void addSpectator(std::shared_ptr<GameClientConnection> client);
 	bool removePlayer(int idToRemove);
 	bool removeSpectator(int idToRemove);
-	void disconnectPlayer(int id);
-	void disconnectSpectator(int id);
+	//void disconnectPlayer(int id);
+	//void disconnectSpectator(int id);
 
 	//Get-Set Functions
 	std::shared_ptr<Player> getPlayer(int id) const;
 	std::shared_ptr<Player> getPlayerByIndex(size_t index) const;
 	std::shared_ptr<Spectator> getSpectator(int id) const;
+	std::shared_ptr<GameClientConnection> getClient(int id) const;
 	NetShared::LobbySettings getLobbySettings() const;
 	int getID() const;
 	uint32_t getSeed() const;
@@ -115,6 +116,7 @@ public:
 
 	//Check if the lobby is joinable;
 	bool joinable();
+	bool isFull() const;
 	bool inLobby() const;
 
 	//One lobby tick

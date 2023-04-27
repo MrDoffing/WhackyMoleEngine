@@ -53,6 +53,8 @@ DropDownSelection::DropDownSelection(GridPosition position, std::shared_ptr<Text
 
 bool DropDownSelection::checkMouseHover()
 {
+	if (!isVisible())
+		return false;
 	if (m_renderDropDown)
 	{
 		for (unsigned int i = 0; i < m_dropDownOptions.size(); i++)

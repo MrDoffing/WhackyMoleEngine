@@ -59,7 +59,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Luckiest Guy", 120.0f);
 
-	float2 screenSize = float2(Graphics::getInstance()->getScreenSize().x, Graphics::getInstance()->getScreenSize().y);
+	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 
 	float scale = 0.8f;
 	float2 logoPos(screenSize / 2 + float2(0, -screenSize.y / 4));

@@ -51,7 +51,7 @@ void LobbyListUIState::update(double dt)
 	else
 		x = y * 16.0f / 9.0f;
 	m_background->setAbsolutePosition(0.0f, x, 0.0f, y);
-	std::vector<Client::LobbyInfo>* lobbyInfo = &Client::getInstance()->m_lobbys;
+	std::vector<NetShared::Lobby>* lobbyInfo = &Client::getInstance()->m_lobbys;
 
 	// For the amount of lobbies
 	for (size_t i = 0; i < lobbyInfo->size(); i++)
@@ -60,15 +60,15 @@ void LobbyListUIState::update(double dt)
 		bool found = false;
 		for (size_t iUi = 0; iUi < m_lobbies.size(); iUi++)
 		{
-			if (std::to_wstring(lobbyInfo->at(i).lobbyID) == m_lobbies.at(iUi)->m_lobbyName.getText())
+			if (std::to_wstring(lobbyInfo->at(i).id) == m_lobbies.at(iUi)->m_lobbyName.getText())
 			{
 				//Update its contents
 				found = true;
-				m_lobbies.at(iUi)->m_lobbyName.setText(std::to_wstring(lobbyInfo->at(i).lobbyID));
-				m_lobbies.at(iUi)->m_nrOfPlayers.setText(std::to_wstring(lobbyInfo->at(i).nrOfPlayers) + L" / 8");
+				m_lobbies.at(iUi)->m_lobbyName.setText(std::to_wstring(lobbyInfo->at(i).id));
+				m_lobbies.at(iUi)->m_nrOfPlayers.setText(std::to_wstring(lobbyInfo->at(i).nrPlayer) + L" / " + std::to_wstring(lobbyInfo->at(i).nrMaxPlayer));
 				if (lobbyInfo->at(i).inLobby)
 				{
-					if (lobbyInfo->at(i).nrOfPlayers == 8)
+					if (lobbyInfo->at(i).nrPlayer == lobbyInfo->at(i).nrMaxPlayer)
 						m_lobbies.at(iUi)->m_lobbyStatus.setText(L"FULL");
 					else
 						m_lobbies.at(iUi)->m_lobbyStatus.setText(L"OPEN");
@@ -85,7 +85,7 @@ void LobbyListUIState::update(double dt)
 		{
 			//Then add it!
 			std::shared_ptr<LobbyInfo> newLobby = std::make_shared<LobbyInfo>();
-			newLobby->m_lobbyID = lobbyInfo->at(i).lobbyID;
+			newLobby->m_lobbyID = lobbyInfo->at(i).id;
 
 			float startingRow = 6;
 			GRID_Y row = static_cast<GRID_Y>(startingRow + i * 2);
@@ -99,11 +99,11 @@ void LobbyListUIState::update(double dt)
 			newLobby->m_lobbyStatus.setFormat(m_generalTextFormat);
 			newLobby->m_joinButton.setTextFormat(m_buttonTextFormat);
 
-			newLobby->m_lobbyName.setText(std::to_wstring(lobbyInfo->at(i).lobbyID));
-			newLobby->m_nrOfPlayers.setText(std::to_wstring(lobbyInfo->at(i).nrOfPlayers) + L" / 8");
+			newLobby->m_lobbyName.setText(std::to_wstring(lobbyInfo->at(i).id));
+			newLobby->m_nrOfPlayers.setText(std::to_wstring(lobbyInfo->at(i).nrPlayer) + L" / " + std::to_wstring(lobbyInfo->at(i).nrMaxPlayer));
 			if (lobbyInfo->at(i).inLobby)
 			{
-				if(lobbyInfo->at(i).nrOfPlayers == 8)
+				if(lobbyInfo->at(i).nrPlayer == lobbyInfo->at(i).nrMaxPlayer)
 					newLobby->m_lobbyStatus.setText(L"OPEN");
 				else
 					newLobby->m_lobbyStatus.setText(L"FULL");
@@ -129,7 +129,7 @@ void LobbyListUIState::update(double dt)
 
 			if (m_lobbies.at(i)->m_joinButton.checkMouseClick())
 			{
-				if (lobbyInfo->at(i).inLobby && lobbyInfo->at(i).nrOfPlayers < 8)
+				if (lobbyInfo->at(i).inLobby)
 				{
 					Client::getInstance()->joinLobby(m_lobbies.at(i)->m_lobbyID);
 				}
@@ -150,7 +150,7 @@ void LobbyListUIState::drawUI()
 {
 	Graphics2D::BeginDraw();
 
-	std::vector<Client::LobbyInfo>* lobbyInfo = &Client::getInstance()->m_lobbys;
+	std::vector<NetShared::Lobby>* lobbyInfo = &Client::getInstance()->m_lobbys;
 
 	m_background->render();
 	m_title->render();
@@ -165,13 +165,14 @@ void LobbyListUIState::drawUI()
 		m_lobbies.at(i)->m_lobbyName.render();
 		m_lobbies.at(i)->m_nrOfPlayers.render();
 		m_lobbies.at(i)->m_lobbyStatus.render();
-		if (i < lobbyInfo->size())
-		{
-			if ( (lobbyInfo->at(i).inLobby && lobbyInfo->at(i).nrOfPlayers < 8) || !lobbyInfo->at(i).inLobby)
-			{
-				m_lobbies.at(i)->m_joinButton.render();
-			}
-		}
+		m_lobbies.at(i)->m_joinButton.render();
+		//if (i < lobbyInfo->size())
+		//{
+		//	if ( (lobbyInfo->at(i).inLobby && lobbyInfo->at(i).nrPlayer < lobbyInfo->at(i).nrMaxPlayer) || !lobbyInfo->at(i).inLobby)
+		//	{
+		//		m_lobbies.at(i)->m_joinButton.render();
+		//	}
+		//}
 	}
 
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)

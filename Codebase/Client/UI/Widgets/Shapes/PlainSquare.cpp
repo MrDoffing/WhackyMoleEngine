@@ -59,6 +59,8 @@ PlainSquare::PlainSquare(GridPosition position) noexcept
 
 bool PlainSquare::checkMouseHover()
 {
+	if (!isVisible())
+		return false;
 	float2 relativeMP = UIComponent::getRelativeMousePosition();
 	return relativeMP.x > m_hitbox.left
 		&& relativeMP.x < m_hitbox.right

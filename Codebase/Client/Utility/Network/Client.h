@@ -8,13 +8,6 @@
 
 class Client {
 public:
-	//Struct that holds info about lobbies
-	struct LobbyInfo
-	{
-		int lobbyID;
-		int nrOfPlayers;
-		bool inLobby;
-	};
 
 	//Enum for what the client is connecting to
 	enum ConnectTo
@@ -278,7 +271,7 @@ public:
 	bool m_networkActive = false;
 
 	//Vector of lobbies currently on the server
-	std::vector<LobbyInfo> m_lobbys;
+	std::vector<NetShared::Lobby> m_lobbys;
 
 	//True if sending on UDP as well
 	bool m_useUdp = true;
@@ -290,6 +283,7 @@ public:
 
 	//Ready set in lobbies
 	std::vector<ServerToClient::ReadySet> m_readySet;
+	std::vector<ServerToClient::LobbySpectator> m_lobbySpectators;
 
 	//Score board
 	ServerToClient::ScoreBoardEntry m_scoreBoard[MAX_PLAYERS_LOBBY];
@@ -310,6 +304,9 @@ public:
 	// -- Player info --
 	//Client ID
 	int m_clientId = NULL;
+
+	// Client Player State
+	ClientPlayerType m_clientType = ClientPlayerType::None;
 
 	//Player name
 	std::string m_name;

@@ -102,13 +102,56 @@ void LobbyUIState::setColorSelectionSectionPosition(int playerListIndex)
 	}
 }
 
-void LobbyUIState::setPlayerBackgroundPosition(int playerListIndex)
+void LobbyUIState::updatePlayerBackground(int clientId)
 {
-	float itemHeight = 25;
-	float itemStep = 25;
-	float2 pos = float2(0, 50.f + 20 + itemHeight / 2);
-	pos.y += (float)playerListIndex * (itemHeight + itemStep);
-	m_playerListSection_playerBackground->setTranslation(pos);
+	// find index
+	const std::vector<ServerToClient::ReadySet>& players = Client::getInstance()->m_readySet;
+	int playerListIndex = -1;
+	for (size_t i = 0; i < players.size(); i++)
+	{
+		if (players[i].playerId == clientId) {
+			playerListIndex = i;
+			break;
+		}
+	}
+
+	if (playerListIndex == -1) {
+		m_playerListSection_playerBackground->setVisibility(false);
+	}
+	else {
+		float itemHeight = 25;
+		float itemStep = 25;
+		float2 pos = float2(0, 50.f + 20 + itemHeight / 2);
+		pos.y += (float)playerListIndex * (itemHeight + itemStep);
+		m_playerListSection_playerBackground->setTranslation(pos);
+		m_playerListSection_playerBackground->setVisibility(true);
+	}
+}
+
+void LobbyUIState::updateSpectatorBackground(int clientId)
+{
+	// find index
+	const std::vector<ServerToClient::LobbySpectator>& spectators = Client::getInstance()->m_lobbySpectators;
+	int spectatorListIndex = -1;
+	for (size_t i = 0; i < spectators.size(); i++)
+	{
+		if (spectators[i].playerId == clientId) {
+			spectatorListIndex = i;
+			break;
+		}
+	}
+
+	if (spectatorListIndex == -1) {
+		m_playerQueueSection_spectatorBackground->setVisibility(false);
+	}
+	else {
+		float itemHeight = 25;
+		float itemStep = 25;
+		float2 pos(0, 0);
+		pos.y += spectatorListIndex * (itemStep + itemHeight);
+		m_playerQueueSection_spectatorBackground->setTranslation(pos);
+		m_playerQueueSection_spectatorBackground->setVisibility(true);
+	}
 }
 
 LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
@@ -232,11 +275,11 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 				std::shared_ptr<PlainSquare> back1 = std::make_shared<PlainSquare>(GridPosition(pos, size));
 				back1->setColor(Color(0xffffff, 0.2f));
 				playerBackground->addChild(back1);
-				std::shared_ptr<PlainSquare> back2 = std::make_shared<PlainSquare>(GridPosition(pos, size*float2(1.f, 0.8f)));
+				std::shared_ptr<PlainSquare> back2 = std::make_shared<PlainSquare>(GridPosition(pos, size * float2(1.f, 0.8f)));
 				back2->setColor(Color(0xffffff, 0.1f));
 				playerBackground->addChild(back2);
 
-				setPlayerBackgroundPosition(0);
+				updatePlayerBackground(-1);
 			}
 			for (size_t i = 0; i < ARRAYSIZE(m_playerNames); i++)
 			{
@@ -281,7 +324,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	}
 
 	// player name input
-	{ 
+	{
 		float2 pos(screenSize.x / 2, screenSize.y - 50);
 		float2 size(300, 60);
 		m_nameInput = std::make_unique<Input>(GridPosition(pos, size, HorAlign::Center, VerAlign::Bottom), L"Player Name");
@@ -314,7 +357,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		float2 headerSize(400, 50);
 		float2 playerQueueSectionSize(400, headerSize.y + padding * 2 + nrOfItems * itemHeight + (nrOfItems - 1) * itemStep);
 		{ // Main Section Group
-			float2 pos(screenSize.x - 250, screenSize.y / 2);
+			float2 pos(screenSize.x - playerQueueSectionSize.x / 2 - 50, playerQueueSectionSize.y / 2 + 50);
 			m_playerQueueSection = std::make_shared<UIGroup>();
 			m_playerQueueSection->setGridPosition(GridPosition(pos.x, pos.x, pos.y, pos.y));
 			m_playerQueueSection->setTranslation(pos);
@@ -326,17 +369,6 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			m_playerQueueSection->addChild(shape);
 			shape->setRoundness(5.0f);
 			shape->setOpacity(0.5f);
-			shape->setOutlineRender(true);
-			shape->setColor(0x000000);
-			shape->setOutlineColor(0xffffff);
-		}
-		{ // right column background
-			float2 size(50, playerQueueSectionSize.y);
-			float2 pos(playerQueueSectionSize.x / 2 - size.x / 2, 0);
-			std::shared_ptr<PlainSquare> shape = std::make_shared<PlainSquare>(GridPosition(pos.x - size.x / 2, pos.x + size.x / 2, pos.y - size.y / 2, pos.y + size.y / 2));
-			m_playerQueueSection->addChild(shape);
-			shape->setRoundness(5.0f);
-			shape->setOpacity(0.0f);
 			shape->setOutlineRender(true);
 			shape->setColor(0x000000);
 			shape->setOutlineColor(0xffffff);
@@ -359,15 +391,39 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			m_playerQueueSection->addChild(shape);
 		}
 		{ // items
-			float2 basePos(0, -playerQueueSectionSize.y / 2 + headerSize.y + padding + itemHeight / 2);
-			float2 size(300, itemHeight);
-			for (size_t i = 0; i < nrOfItems; i++)
-			{
-				float2 pos = basePos + float2(-playerQueueSectionSize.x / 2 + padding + size.x / 2, 0);
-				pos.y += i * (itemStep + itemHeight);
-				std::wstring str = std::to_wstring(i) + L". ------";
-				std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), generalTextFormat, str);
-				m_playerQueueSection->addChild(shape);
+			float2 itemSize(300, itemHeight);
+			float2 basePos(0, -playerQueueSectionSize.y / 2 + headerSize.y + padding + itemSize.y / 2);
+
+			std::shared_ptr<UIGroup> contentSection = std::make_shared<UIGroup>();
+			contentSection->setTranslation(basePos);
+			m_playerQueueSection->addChild(contentSection);
+
+			{ // local client player background
+				std::shared_ptr<UIGroup> playerBackground = std::make_shared<UIGroup>();
+				contentSection->addChild(playerBackground);
+				m_playerQueueSection_spectatorBackground = playerBackground;
+
+				float2 size(playerQueueSectionSize.x, itemHeight * 2);
+				float2 pos(0, 0);
+				std::shared_ptr<PlainSquare> back1 = std::make_shared<PlainSquare>(GridPosition(pos, size));
+				back1->setColor(Color(0xffffff, 0.2f));
+				playerBackground->addChild(back1);
+				std::shared_ptr<PlainSquare> back2 = std::make_shared<PlainSquare>(GridPosition(pos, size * float2(1.f, 0.8f)));
+				back2->setColor(Color(0xffffff, 0.1f));
+				playerBackground->addChild(back2);
+
+				updateSpectatorBackground(-1);
+			}
+			{ // items
+				for (size_t i = 0; i < nrOfItems; i++)
+				{
+					float2 pos(-playerQueueSectionSize.x / 2 + padding, 0);
+					pos.y += i * (itemStep + itemHeight);
+					std::wstring str = std::to_wstring(i) + L". ------";
+					std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, itemSize, HorAlign::Left, VerAlign::Center), generalTextFormat, str);
+					contentSection->addChild(shape);
+					m_spectatorsUITextList.push_back(shape);
+				}
 			}
 		}
 	}
@@ -571,6 +627,36 @@ void LobbyUIState::update(double dt)
 			}
 		}
 	}
+	// update ready button
+	if (Client::getInstance()->m_clientType == ClientPlayerType::Player)
+		m_readyButton->setVisibility(true);
+	else
+		m_readyButton->setVisibility(false);
+
+	// update local spectator background
+	updateSpectatorBackground(Client::getInstance()->m_clientId);
+
+	// update local player background
+	updatePlayerBackground(Client::getInstance()->m_clientId);
+
+	// update lobby spectators
+	const std::vector<ServerToClient::LobbySpectator>& lobbySpectators = Client::getInstance()->m_lobbySpectators;
+	for (size_t i = 0; i < m_spectatorsUITextList.size(); i++)
+	{
+		Text* textElement = m_spectatorsUITextList[i].get();
+		if (i < lobbySpectators.size()) {
+			const ServerToClient::LobbySpectator& spectator = lobbySpectators[i];
+			std::wstring str = std::to_wstring(i) + L". " + spectator.name;
+			textElement->setText(str);
+			bool localspectator = (lobbySpectators[i].playerId == Client::getInstance()->m_clientId);
+			textElement->setColor(localspectator ? Color(0xf79617, 1.0f) : Color(0xffffff, 1.0f));
+		}
+		else {
+			std::wstring str = std::to_wstring(i) + L". ------";
+			textElement->setText(str);
+			textElement->setColor(Color(0xffffff, 1.0f));
+		}
+	}
 
 	// Player uses widget to set thier name
 	if (m_nameInput->checkInput((float)dt))
@@ -599,9 +685,6 @@ void LobbyUIState::update(double dt)
 
 	//m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(1.f, float(max(float(m_currentFlipThroughSetOption[MineralDensity] * m_currentFlipThroughSetOption[MapSize] / tempNrOfPlayers) * 1.2f, 10.f)));
 	if (localPlayerIndex != -1) {
-		// update player background position
-		setPlayerBackgroundPosition(localPlayerIndex);
-
 		// update color options
 		if (m_playerNames[localPlayerIndex].m_color->checkMouseClick()) {
 			showColorOptions = !showColorOptions;

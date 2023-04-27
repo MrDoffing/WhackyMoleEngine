@@ -147,6 +147,8 @@ Slider::Slider(GridPosition position, std::shared_ptr<TextFormat> descriptiveFor
 
 bool Slider::checkMouseHover()
 {
+	if (!isVisible())
+		return false;
 	float2 relativeMP = UIComponent::getRelativeMousePosition();
 	return relativeMP.x > m_sliderBox.rect.left
 		&& relativeMP.x < m_sliderBox.rect.right

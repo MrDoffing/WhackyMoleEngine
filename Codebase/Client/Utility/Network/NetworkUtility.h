@@ -1,12 +1,185 @@
 #pragma once
 
+#include "Timer.h"
+
 //Albin - 79.138.39.73 or 192.168.0.196
 //Filip - 192.168.0.14 or 188.148.27.120
 //Simon - 85.24.169.68 or 192.168.2.221/192.168.2.253/192.168.2.214 for private testing
 #define SERVER_PORT 25565
-#define	MAX_PLAYERS_LOBBY 8
+#define	MAX_PLAYERS_LOBBY 1
 
 // ----------  Structs ----------------------
+
+class GameClientConnection
+{
+private:
+	std::shared_ptr<sf::TcpSocket> m_receiverSocket;
+	std::shared_ptr<sf::TcpSocket> m_senderSocket;
+	int m_clientId = -1;
+	std::string m_name;
+
+	sf::IpAddress m_ip;
+	unsigned short m_port = -1;
+	bool m_udpActive = true;
+
+	std::shared_ptr<std::thread> m_receiverThread; // receive packets thread
+	bool m_connected = false;
+
+	//Queue with packets to send
+	std::shared_ptr<std::queue<sf::Packet>> m_outGoingQueue;
+	std::shared_ptr<std::mutex> m_outGoingMutex;
+	std::shared_ptr<std::thread> m_senderThread;
+	std::shared_ptr<bool> m_senderThreadAlive;
+
+	//Thread management
+	std::shared_ptr<std::condition_variable> m_fence;
+	std::mutex m_workMutex;
+
+private:
+	void sendMessageForThread() {
+#if DEV_MODE
+		std::cout << "Thread(" << std::hex << std::this_thread::get_id() << std::dec << ") sending clientId " << m_clientId << std::endl;
+#endif
+		Timer loopTimer;
+		while (*m_senderThreadAlive)
+		{
+
+			while (m_connected && m_outGoingQueue->size() > 0)
+			{
+
+				sf::Socket::Status status = m_senderSocket->send(m_outGoingQueue->front());
+
+				switch (status)
+				{
+				case sf::Socket::Done:
+					m_outGoingMutex->lock();
+					m_outGoingQueue->pop();
+					m_outGoingMutex->unlock();
+					break;
+				case sf::Socket::NotReady:
+					break;
+				case sf::Socket::Partial:
+					while (status == sf::Socket::Partial)
+					{
+						status = m_senderSocket->send(m_outGoingQueue->front());
+					}
+					switch (status)
+					{
+					case sf::Socket::Done:
+						m_outGoingMutex->lock();
+						m_outGoingQueue->pop();
+						m_outGoingMutex->unlock();
+						break;
+					case sf::Socket::NotReady:
+						break;
+					case sf::Socket::Disconnected:
+						std::cout << "Client " << m_clientId << " disconnected while sending messages" << std::endl;
+						m_connected = false;
+						break;
+					case sf::Socket::Error:
+						break;
+					default:
+						break;
+					}
+					break;
+				case sf::Socket::Disconnected:
+					std::cout << "Client " << m_clientId << " disconnected while sending messages" << std::endl;
+					m_connected = false;
+					break;
+				case sf::Socket::Error:
+					break;
+				default:
+					break;
+				}
+			}
+			{
+				//Lock that unlocks when falling out of scope (Might be super heavy to run)
+				std::unique_lock<std::mutex> lock(m_workMutex);
+				m_fence->wait(lock, [this] {return m_outGoingQueue->size() > 0 || !*m_senderThreadAlive; });
+			}
+
+		}
+	}
+
+public:
+	void setName(std::string name) {
+		m_name = name;
+	}
+	void setId(int id) {
+		m_clientId = id;
+	}
+	void setIpAndPort(sf::IpAddress ip, unsigned short port) {
+		m_ip = ip;
+		m_port = port;
+	}
+	void setFence(std::shared_ptr<std::condition_variable> fence) {
+		m_fence = fence;
+	}
+	void setUDPState(bool active) {
+		m_udpActive = active;
+	}
+	void setReceiverThread(std::shared_ptr<std::thread> thread) { m_receiverThread = thread; }
+
+	std::shared_ptr<sf::TcpSocket> getReceiverSocket() const { return m_receiverSocket; }
+	std::shared_ptr<sf::TcpSocket> getSenderSocket() const { return m_senderSocket; }
+	std::string getName() const { return m_name; }
+	std::wstring getWideName() const {
+		std::wstring name(m_name.begin(), m_name.end());
+		return name;
+	}
+	int getId() const { return m_clientId; }
+	sf::IpAddress getIp() const { return m_ip; }
+	unsigned short getPort() const { return m_port; }
+	bool isUDPActive() const { return m_udpActive; }
+	bool isConnected() const { return m_connected; }
+
+	void sendPacket(sf::Packet packet)
+	{
+		m_outGoingMutex->lock();
+		m_outGoingQueue->push(packet);
+		m_outGoingMutex->unlock();
+		m_fence->notify_all();
+	}
+	sf::Socket::Status receivePacket(sf::Packet& packet) {
+		return m_receiverSocket->receive(packet);
+	}
+
+	void startSenderThread() {
+		m_senderThread = std::make_shared<std::thread>(&GameClientConnection::sendMessageForThread, this);
+	}
+
+	void connect(int id, std::shared_ptr<sf::TcpSocket> senderSocket, std::shared_ptr<sf::TcpSocket> receiverSocket) {
+		m_clientId = id;
+		m_senderSocket = senderSocket;
+		m_receiverSocket = receiverSocket;
+		m_connected = true;
+	}
+	void disconnect() {
+		m_connected = false;
+		*m_senderThreadAlive = false;
+		m_fence->notify_all();
+		m_receiverThread->join();
+		m_receiverThread.reset();
+		m_senderThread->join();
+		m_senderThread.reset();
+		m_senderSocket->disconnect();
+		m_receiverSocket->disconnect();
+	}
+	void disableConnection() {
+		m_connected = false;
+	}
+
+	GameClientConnection() {
+		m_outGoingQueue = std::make_shared<std::queue<sf::Packet>>();
+		m_outGoingMutex = std::make_shared<std::mutex>();
+		m_senderThreadAlive = std::make_shared<bool>(true);
+		m_fence = std::make_shared<std::condition_variable>();
+	}
+	~GameClientConnection() {
+		*m_senderThreadAlive = false;
+		m_fence->notify_all();
+	}
+};
 
 struct ServerClient
 {
@@ -53,7 +226,7 @@ struct ServerClient
 	}
 };
 
-enum ClientGameState 
+enum ClientGameState
 {
 	offline,		// sandbox/main menu
 	disconnected,	// used for pop when losing connection
@@ -66,8 +239,15 @@ enum ClientGameState
 	scoreboard
 };
 
+enum class ClientPlayerType : uint8_t {
+	None,
+	Player,
+	Spectator
+};
+
 struct TeamColors
 {
+	static const size_t nrOfColors = 8;
 	float3 red = float3(.91f, .23f, .23f);
 	float3 green = float3(.57f, .86f, .41f);
 	float3 blue = float3(.56f, .83f, .99f);
@@ -76,33 +256,19 @@ struct TeamColors
 	float3 orange = float3(.98f, .42f, .11f);
 	float3 pink = float3(.93f, .50f, .60f);
 	float3 purple = float3(.66f, .52f, .95f);
-	float3 m_colorList[8] = { red, green, blue, yellow, cyan, orange, pink, purple, };
-	std::string m_teamNames[8] = { "TEAM RED", "TEAM GREEN", "TEAM BLUE", "TEAM YELLOW", "TEAM CYAN", "TEAM ORANGE", "TEAM PINK", "TEAM PURPLE" };
+	float3 m_colorList[nrOfColors] = { red, green, blue, yellow, cyan, orange, pink, purple, };
+	std::string m_teamNames[nrOfColors] = { "TEAM RED", "TEAM GREEN", "TEAM BLUE", "TEAM YELLOW", "TEAM CYAN", "TEAM ORANGE", "TEAM PINK", "TEAM PURPLE" };
 };
 
-struct Spectator
+class Spectator
 {
-	std::shared_ptr<sf::TcpSocket> cReceiverSocket;
-	std::shared_ptr<sf::TcpSocket> cSenderSocket;
-	int m_clientId = -1;
-	sf::IpAddress m_ip;
-	unsigned short m_port = -1;
-	bool m_udpActive = true;
+private:
+	std::shared_ptr<GameClientConnection> m_client;
 
-	//Queue with packets to send
-	std::shared_ptr<std::queue<sf::Packet>> cOutGoingQueue;
-	std::shared_ptr<std::mutex> cOutGoingMutex;
+public:
+	std::shared_ptr<GameClientConnection> getClient() const { return m_client; }
 
-	//Thread management
-	std::shared_ptr<std::condition_variable> cFence;
-
-	void sendPacket(sf::Packet packet)
-	{
-		cOutGoingMutex->lock();
-		cOutGoingQueue->push(packet);
-		cOutGoingMutex->unlock();
-		cFence->notify_all();
-	}
+	Spectator(std::shared_ptr<GameClientConnection> client) : m_client(client) {}
 };
 
 struct NetworkPowerup
@@ -118,7 +284,7 @@ struct NetworkPowerupBox
 	int networkId = -1;
 	int dmg = 0;
 	int health = 60;
-	float3 position = float3(0,0,0); // not used
+	float3 position = float3(0, 0, 0); // not used
 	int type = 0;
 };
 
@@ -188,6 +354,15 @@ struct NetShared
 		int nrOfPlayers = 0;
 	};
 
+	struct Lobby
+	{
+		std::string name;
+		bool inLobby;
+		int id;
+		int nrPlayer;
+		int nrMaxPlayer;
+	};
+
 	enum DamageType
 	{
 		Pickaxe,
@@ -200,7 +375,7 @@ struct NetShared
 	{
 		int playerId;
 		float animationSpeed;
-		enum AnimationType 
+		enum AnimationType
 		{
 			OTPose,
 			Die,
@@ -221,7 +396,7 @@ struct NetShared
 			Dance,
 			Throw,
 			Deposit
-			
+
 		} type;
 	};
 
@@ -276,7 +451,7 @@ struct ClientToServer
 		Dig,
 		Respawn,
 		DamagePowerupBox,
-		DamageDecor,		
+		DamageDecor,
 		ClaimPowerUp,
 		Animation,
 		LostUDP,
@@ -315,7 +490,7 @@ struct ClientToServer
 		bool exploded = false;
 	};
 	*/
-	
+
 	/*
 	struct MineralDropData
 	{
@@ -328,7 +503,7 @@ struct ClientToServer
 		bool claimed = false;
 	};
 	*/
-	
+
 };
 
 struct ServerToClient
@@ -354,6 +529,8 @@ struct ServerToClient
 		Drop,
 		Ping,
 		ReadyData,
+		ClientTypeTransfer,
+		LobbySpectators,
 		PlayerData,
 		Dig,
 		MineralDropStream,
@@ -377,15 +554,6 @@ struct ServerToClient
 	{
 		Header header;
 		sf::Packet packet;
-	};
-
-	struct Lobby
-	{
-		std::string name;
-		bool inLobby;
-		int id;
-		int nrPlayer;
-		int nrMaxPlayer;
 	};
 
 	struct ScoreBoardData
@@ -413,6 +581,16 @@ struct ServerToClient
 			color = _color;
 		}
 	};
+	struct LobbySpectator {
+		uint8_t playerId;
+		std::wstring name;
+
+		LobbySpectator(uint8_t id = NULL, std::wstring _name = L"Player")
+		{
+			playerId = id;
+			name = _name;
+		}
+	};
 
 	struct ScoreBoardEntry
 	{
@@ -429,8 +607,8 @@ struct ServerToClient
 		std::string victim;
 		NetShared::DamageType damageType;
 		int mineralsDropped;
-		
-		Killfeed(std::string _killer = "killer", std::string _victim = "victim", NetShared::DamageType _damageType = NetShared::DamageType::Max, int _mineralsDropped  = 0)
+
+		Killfeed(std::string _killer = "killer", std::string _victim = "victim", NetShared::DamageType _damageType = NetShared::DamageType::Max, int _mineralsDropped = 0)
 		{
 			killer = _killer;
 			victim = _victim;
@@ -829,7 +1007,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetworkDecor& data)
 }
 
 //LobbyList
-inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::Lobby& data)
+inline sf::Packet& operator << (sf::Packet& packet, const NetShared::Lobby& data)
 {
 	packet << data.name;
 	packet << data.inLobby;
@@ -838,7 +1016,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::Lobby&
 	packet << data.nrMaxPlayer;
 	return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::Lobby& data)
+inline sf::Packet& operator >>(sf::Packet& packet, NetShared::Lobby& data)
 {
 	packet >> data.name;
 	packet >> data.inLobby;
@@ -884,6 +1062,20 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::ReadySet& dat
 	packet >> data.readyState;
 	packet >> data.name;
 	packet >> data.color;
+	return packet;
+}
+
+//LobbySpectator
+inline sf::Packet& operator<<(sf::Packet& packet, const ServerToClient::LobbySpectator& data)
+{
+	packet << data.playerId;
+	packet << data.name;
+	return packet;
+}
+inline sf::Packet& operator>>(sf::Packet& packet, ServerToClient::LobbySpectator& data)
+{
+	packet >> data.playerId;
+	packet >> data.name;
 	return packet;
 }
 
@@ -967,11 +1159,11 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientInformation& ci)
 //Operator for PlayerData
 inline sf::Packet& operator <<(sf::Packet& packet, const PlayerData& pd)
 {
-	packet << pd.playerId << pd.playerName << pd.positions << pd.directions << pd.rotation << pd.health << pd.dead << pd.scoreInventory << pd.scoreBank << pd.pingTime << pd.color << pd.gd << pd.bd << pd.shards << pd.anim; 
+	packet << pd.playerId << pd.playerName << pd.positions << pd.directions << pd.rotation << pd.health << pd.dead << pd.scoreInventory << pd.scoreBank << pd.pingTime << pd.color << pd.gd << pd.bd << pd.shards << pd.anim;
 	return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, PlayerData& pd)
 {
-	packet >> pd.playerId >> pd.playerName >> pd.positions >> pd.directions >> pd.rotation >> pd.health >> pd.dead >> pd.scoreInventory >> pd.scoreBank >> pd.pingTime >> pd.color >> pd.gd >> pd.bd >> pd.shards >> pd.anim; 
+	packet >> pd.playerId >> pd.playerName >> pd.positions >> pd.directions >> pd.rotation >> pd.health >> pd.dead >> pd.scoreInventory >> pd.scoreBank >> pd.pingTime >> pd.color >> pd.gd >> pd.bd >> pd.shards >> pd.anim;
 	return packet;
 }

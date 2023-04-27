@@ -51,6 +51,8 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 
 bool Button::checkMouseHover()
 {
+	if (!isVisible())
+		return false; // cannot hover invisible button
 	float2 relativeMP = UIComponent::getRelativeMousePosition();
 	return relativeMP.x > m_hitbox.left
 		&& relativeMP.x < m_hitbox.right
