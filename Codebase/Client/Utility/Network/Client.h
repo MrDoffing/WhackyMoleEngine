@@ -271,7 +271,7 @@ public:
 	bool m_networkActive = false;
 
 	//Vector of lobbies currently on the server
-	std::vector<NetShared::Lobby> m_lobbys;
+	std::vector<NetShared::LobbyInfo> m_lobbys;
 
 	//True if sending on UDP as well
 	bool m_useUdp = true;

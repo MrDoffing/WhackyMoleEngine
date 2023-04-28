@@ -12,3 +12,5 @@
 #include "Tutorial.h"
 #include "Cursor.h"
 #include "UIGroup.h"
+#include "UIClipRegion.h"
+#include "ScrollableList.h"

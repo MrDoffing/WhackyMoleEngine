@@ -83,6 +83,11 @@ bool UIComponent::isVisible() const
 	return m_visibility;
 }
 
+D2D1_RECT_F UIComponent::getLocalRect()
+{
+	return m_gridPosition.getPosition();
+}
+
 // Change gridposition, will continue readjusting with the screen size as long as GRID_X and GRID_Y has been used
 // Otherwise widget would have to be manually be readjusted.
 // NOTE: if you want to animate a widget you can still use GRID_X and GRID_Y together with the matrix functions as they will be applied on top.
@@ -91,6 +96,8 @@ void UIComponent::setGridPosition(GridPosition position)
 	this->m_gridPosition = position;
 	this->createHitBox();
 	this->update();
+
+	onRectChange(m_gridPosition.getPosition());
 }
 
 // Useful if you want to position an object manually, 

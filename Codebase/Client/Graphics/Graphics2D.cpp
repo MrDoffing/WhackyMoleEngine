@@ -204,3 +204,31 @@ HRESULT Graphics2D::CreateSolidColorBrush(const D2D1_COLOR_F& color, ID2D1SolidC
 	Graphics::unlockDC();
 	return ret;
 }
+
+void Graphics2D::PushLayer(const D2D1_LAYER_PARAMETERS1& layerParameters, ID2D1Layer* layer)
+{
+	Graphics::lockDC();
+	Graphics::getInstance()->get2DdeviceContext()->PushLayer(layerParameters, layer);
+	Graphics::unlockDC();
+}
+
+void Graphics2D::PopLayer()
+{
+	Graphics::lockDC();
+	Graphics::getInstance()->get2DdeviceContext()->PopLayer();
+	Graphics::unlockDC();
+}
+
+void Graphics2D::PushAxisAlignedClip(const D2D1_RECT_F& clipRect, D2D1_ANTIALIAS_MODE antialiasMode)
+{
+	Graphics::lockDC();
+	Graphics::getInstance()->get2DdeviceContext()->PushAxisAlignedClip(clipRect, antialiasMode);
+	Graphics::unlockDC();
+}
+
+void Graphics2D::PopAxisAlignedClip()
+{
+	Graphics::lockDC();
+	Graphics::getInstance()->get2DdeviceContext()->PopAxisAlignedClip();
+	Graphics::unlockDC();
+}

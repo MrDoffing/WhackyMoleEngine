@@ -54,6 +54,13 @@ bool UINode::removeChild(size_t index)
 	return false;
 }
 
+void UINode::clearChildren()
+{
+	for (size_t i = 0; i < m_children.size(); i++)
+		m_children[i]->setParent(nullptr);
+	m_children.clear();
+}
+
 const std::vector<std::shared_ptr<UINode>>& UINode::getChildren() const
 {
 	return m_children;

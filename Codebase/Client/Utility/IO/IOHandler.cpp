@@ -118,6 +118,10 @@ void IO::update()
 	m_keyboardTracker.Update(m_keyboardState);
 	m_mouseTracker.Update(m_mouseState);
 
+	int currentScrollValue = scrollWheel();
+	m_scrollDelta = currentScrollValue - m_scrollValue;
+	m_scrollValue = currentScrollValue;
+
 	if (m_mouseTracker.leftButton == DirectX::Mouse::ButtonStateTracker::PRESSED || m_mouseTracker.rightButton == DirectX::Mouse::ButtonStateTracker::PRESSED)
 		Controls::setUsingGamePad(false);
 }
@@ -253,6 +257,11 @@ bool IO::mouseUp(MouseButton btn)
 int IO::scrollWheel()
 {
 	return IO::get()->m_mouseState.scrollWheelValue;
+}
+
+int IO::scrollWheelDelta()
+{
+	return IO::get()->m_scrollDelta;
 }
 
 DirectX::XMINT2 IO::getMouseMovement()

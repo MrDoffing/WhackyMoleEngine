@@ -19,6 +19,9 @@ private:
 	DirectX::XMINT2 m_mouseMovementEventAccumulation; // temporary variable for accumulating mouse movement events
 	DirectX::XMINT2 m_mouseCoordinates;	// mouse position based on window size
 
+	int m_scrollValue = 0; // keeps track of scroll wheel value and is used to calculate scroll wheel delta for frame
+	int m_scrollDelta = 0;
+
 	float m_mouseSensitivity = 1.0f;
 
 	bool m_showMouse = false;
@@ -65,6 +68,7 @@ public:
 	static bool mouseUp(MouseButton btn);
 
 	static int scrollWheel();
+	static int scrollWheelDelta();
 
 	static DirectX::XMINT2 getMouseMovement();
 	static DirectX::XMINT2 getMouseCoordinates();

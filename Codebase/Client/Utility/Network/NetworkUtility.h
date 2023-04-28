@@ -354,13 +354,14 @@ struct NetShared
 		int nrOfPlayers = 0;
 	};
 
-	struct Lobby
+	struct LobbyInfo
 	{
 		std::string name;
-		bool inLobby;
-		int id;
-		int nrPlayer;
-		int nrMaxPlayer;
+		bool inLobby = false;
+		int id = 0;
+		int nrOfPlayers = 0;
+		int nrOfMaxPlayers = 0;
+		int nrOfSpectators = 0;
 	};
 
 	enum DamageType
@@ -1007,22 +1008,24 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetworkDecor& data)
 }
 
 //LobbyList
-inline sf::Packet& operator << (sf::Packet& packet, const NetShared::Lobby& data)
+inline sf::Packet& operator << (sf::Packet& packet, const NetShared::LobbyInfo& data)
 {
 	packet << data.name;
 	packet << data.inLobby;
 	packet << data.id;
-	packet << data.nrPlayer;
-	packet << data.nrMaxPlayer;
+	packet << data.nrOfPlayers;
+	packet << data.nrOfMaxPlayers;
+	packet << data.nrOfSpectators;
 	return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, NetShared::Lobby& data)
+inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbyInfo& data)
 {
 	packet >> data.name;
 	packet >> data.inLobby;
 	packet >> data.id;
-	packet >> data.nrPlayer;
-	packet >> data.nrMaxPlayer;
+	packet >> data.nrOfPlayers;
+	packet >> data.nrOfMaxPlayers;
+	packet >> data.nrOfSpectators;
 	return packet;
 }
 

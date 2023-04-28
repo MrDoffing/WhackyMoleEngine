@@ -109,16 +109,18 @@ void Server::handlePackage(ClientToServer::CSM csm)
 			sf::Packet packet;
 			packet << ServerToClient::packageType::LobbyList;
 
-			std::vector<NetShared::Lobby> vec;
+			std::vector<NetShared::LobbyInfo> vec;
 
 			for (int i = 0; i < m_lobbys.size(); i++)
 			{
-				NetShared::Lobby temp;
-				temp.id = m_lobbys.at(i)->getID();
+				std::shared_ptr<Lobby> lobby = m_lobbys.at(i);
+				NetShared::LobbyInfo temp;
+				temp.id = lobby->getID();
 				temp.name = "Lobby";
-				temp.nrPlayer = (int)m_lobbys.at(i)->getNrOfPlayers();
-				temp.nrMaxPlayer = MAX_PLAYERS_LOBBY;
-				temp.inLobby = m_lobbys.at(i)->inLobby();
+				temp.nrOfPlayers = (int)lobby->getNrOfPlayers();
+				temp.nrOfMaxPlayers = MAX_PLAYERS_LOBBY;
+				temp.nrOfSpectators = (int)lobby->getNrOfSpectators();
+				temp.inLobby = lobby->inLobby();
 
 				vec.push_back(temp);
 			}

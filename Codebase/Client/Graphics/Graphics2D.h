@@ -151,5 +151,19 @@ public:
 		ID2D1SolidColorBrush** solidColorBrush
 	);
 
+	static void PushLayer(
+		const D2D1_LAYER_PARAMETERS1& layerParameters,
+		ID2D1Layer* layer
+	);
+
+	static void PopLayer();
+
+	static void PushAxisAlignedClip(
+		const D2D1_RECT_F& clipRect,
+		D2D1_ANTIALIAS_MODE antialiasMode
+	);
+
+	static void PopAxisAlignedClip();
+
 };
 

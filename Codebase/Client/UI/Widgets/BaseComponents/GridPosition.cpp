@@ -272,7 +272,7 @@ D2D1_RECT_F GridPosition::getPosition()
 	}
 
 	// Return position in a format Direct2D supports
-	return D2D1::Rect(
+	return D2D1::RectF(
 		this->m_currentPosition.m_left,
 		this->m_currentPosition.m_top,
 		this->m_currentPosition.m_right,

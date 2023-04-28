@@ -223,7 +223,7 @@ void Client::handlePackages()
 			}
 			else if (type == ServerToClient::packageType::LobbyList)
 			{
-				std::vector<NetShared::Lobby> vec;
+				std::vector<NetShared::LobbyInfo> vec;
 				incomingPacket >> vec;
 				m_lobbys = vec;
 			}

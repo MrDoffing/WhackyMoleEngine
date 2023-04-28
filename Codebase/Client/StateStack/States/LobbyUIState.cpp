@@ -110,7 +110,7 @@ void LobbyUIState::updatePlayerBackground(int clientId)
 	for (size_t i = 0; i < players.size(); i++)
 	{
 		if (players[i].playerId == clientId) {
-			playerListIndex = i;
+			playerListIndex = (int)i;
 			break;
 		}
 	}
@@ -136,7 +136,7 @@ void LobbyUIState::updateSpectatorBackground(int clientId)
 	for (size_t i = 0; i < spectators.size(); i++)
 	{
 		if (spectators[i].playerId == clientId) {
-			spectatorListIndex = i;
+			spectatorListIndex = (int)i;
 			break;
 		}
 	}
@@ -773,7 +773,7 @@ void LobbyUIState::update(double dt)
 	}
 
 	{ // setup tab interaction and animation
-		float2 mp(IO::get()->getMouseCoordinates().x, IO::get()->getMouseCoordinates().y);
+		float2 mp((float)IO::get()->getMouseCoordinates().x, (float)IO::get()->getMouseCoordinates().y);
 		m_setupTab_isOpen = (mp.x > 0 && mp.x < 400); // if mouse within setting region
 		//if (m_setupTabButton->checkMouseClick())
 		//	m_setupTab_isOpen = !m_setupTab_isOpen;

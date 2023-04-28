@@ -37,19 +37,23 @@ protected:
 	void setBrush(UINT32 hexColor, float opacity);
 	void createHitBox();
 
-	float2 getRelativeMousePosition() const;
 
 	// Events for settings or when screen resolution changes
 	virtual void scale() = 0;
 	virtual void update() = 0;
 	virtual void draw(const D2D1::Matrix3x2F& transform) = 0;
+	virtual void onRectChange(const D2D1_RECT_F& rect) {}
 	void onEvent(const Event* e) override;
+
 public:
 	UIComponent() noexcept;
 	virtual ~UIComponent() = default;
 
 	void setVisibility(bool visible);
 	bool isVisible() const;
+
+	float2 getRelativeMousePosition() const;
+	D2D1_RECT_F getLocalRect();
 
 	// Original positon functions
 	void setGridPosition(GridPosition position);

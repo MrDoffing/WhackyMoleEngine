@@ -106,7 +106,8 @@ public:
 	NetShared::LobbySettings getLobbySettings() const;
 	int getID() const;
 	uint32_t getSeed() const;
-	int getNrOfPlayers() const;
+	size_t getNrOfPlayers() const;
+	size_t getNrOfSpectators() const;
 
 	//Push packet to lobby queue
 	void pushBackPacket(ClientToServer::CSM);

@@ -658,7 +658,7 @@ void Lobby::sendTcpPackage()
 			}
 
 			// ready set
-			if (m_lobbyPlayers->size() > 0 || true) {
+			{
 				std::vector<ServerToClient::ReadySet> vec;
 				m_playerMutex->lock();
 				for (int i = 0; i < m_lobbyPlayers->size(); i++)
@@ -670,7 +670,7 @@ void Lobby::sendTcpPackage()
 				packet << vec;
 			}
 			// lobby spectators
-			if (m_spectators->size() > 0 || true) {
+			{
 				std::vector<ServerToClient::LobbySpectator> vec_spectators;
 				m_playerMutex->lock();
 				for (size_t i = 0; i < m_spectators->size(); i++)
@@ -978,9 +978,14 @@ uint32_t Lobby::getSeed() const
 	return m_lobbySettings.seed;
 }
 
-int Lobby::getNrOfPlayers() const
+size_t Lobby::getNrOfPlayers() const
 {
-	return (int)m_lobbyPlayers->size();
+	return m_lobbyPlayers->size();
+}
+
+size_t Lobby::getNrOfSpectators() const
+{
+	return m_spectators->size();
 }
 
 bool Lobby::inLobby() const

@@ -23,6 +23,7 @@ public:
 	bool removeChild(const UINode* node);
 	// Returns true if successfully removed node
 	bool removeChild(size_t index);
+	void clearChildren();
 	const std::vector<std::shared_ptr<UINode>>& getChildren() const;
 	size_t getChildCount() const;
 	bool findChild(const std::shared_ptr<UINode>& node, size_t& idx) const;
