@@ -95,11 +95,12 @@ bool Checkbox::checkMouseHover()
 {
 	if (!isVisible())
 		return false;
+	D2D1_RECT_F rect = getLocalRect();
 	float2 relativeMP = UIComponent::getRelativeMousePosition();
-	return relativeMP.x > m_hitbox.left
-		&& relativeMP.x < m_hitbox.right
-		&& relativeMP.y > m_hitbox.top
-		&& relativeMP.y < m_hitbox.bottom
+	return relativeMP.x > rect.left
+		&& relativeMP.x < rect.right
+		&& relativeMP.y > rect.top
+		&& relativeMP.y < rect.bottom
 		&& IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE;
 }
 

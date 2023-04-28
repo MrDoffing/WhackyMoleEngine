@@ -39,9 +39,9 @@ protected:
 
 
 	// Events for settings or when screen resolution changes
-	virtual void scale() = 0;
-	virtual void update() = 0;
-	virtual void draw(const D2D1::Matrix3x2F& transform) = 0;
+	virtual void scale() {};
+	virtual void update() {};
+	virtual void draw(const D2D1::Matrix3x2F& transform) {};
 	virtual void onRectChange(const D2D1_RECT_F& rect) {}
 	void onEvent(const Event* e) override;
 

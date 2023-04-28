@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "UINode.h"
 
-void UINode::setParent(const UINode* node)
+void UINode::setParent(UINode* node)
 {
 	m_parent = node;
 }
@@ -27,7 +27,7 @@ bool UINode::addChild(const std::shared_ptr<UINode>& node)
 	if (node.get() == nullptr)
 		return false; // empty object
 	if (node->getParent())
-		return false; // cant add node with parent
+		node->detachFromParent(); // remove from parent before adding to this node
 	m_children.push_back(node);
 	node->setParent(this);
 	return true;
@@ -52,6 +52,11 @@ bool UINode::removeChild(size_t index)
 		return true;
 	}
 	return false;
+}
+
+void UINode::detachFromParent()
+{
+	m_parent->removeChild(this);
 }
 
 void UINode::clearChildren()

@@ -3,11 +3,11 @@
 
 class UINode : public UITransform {
 private:
-	const UINode* m_parent = nullptr;
+	UINode* m_parent = nullptr;
 	std::vector<std::shared_ptr<UINode>> m_children;
 
 private:
-	void setParent(const UINode* node);
+	void setParent(UINode* node);
 	const UINode* getParent() const;
 
 public:
@@ -23,6 +23,7 @@ public:
 	bool removeChild(const UINode* node);
 	// Returns true if successfully removed node
 	bool removeChild(size_t index);
+	void detachFromParent();
 	void clearChildren();
 	const std::vector<std::shared_ptr<UINode>>& getChildren() const;
 	size_t getChildCount() const;

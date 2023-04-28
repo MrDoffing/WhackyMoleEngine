@@ -128,45 +128,22 @@ void LobbyUIState::updatePlayerBackground(int clientId)
 	}
 }
 
-void LobbyUIState::updateSpectatorBackground(int clientId)
-{
-	// find index
-	const std::vector<ServerToClient::LobbySpectator>& spectators = Client::getInstance()->m_lobbySpectators;
-	int spectatorListIndex = -1;
-	for (size_t i = 0; i < spectators.size(); i++)
-	{
-		if (spectators[i].playerId == clientId) {
-			spectatorListIndex = (int)i;
-			break;
-		}
-	}
-
-	if (spectatorListIndex == -1) {
-		m_playerQueueSection_spectatorBackground->setVisibility(false);
-	}
-	else {
-		float itemHeight = 25;
-		float itemStep = 25;
-		float2 pos(0, 0);
-		pos.y += spectatorListIndex * (itemStep + itemHeight);
-		m_playerQueueSection_spectatorBackground->setTranslation(pos);
-		m_playerQueueSection_spectatorBackground->setVisibility(true);
-	}
-}
-
 LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 {
 	// Create the most common formats we will use
-	std::shared_ptr<TextFormat> buttonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
-	std::shared_ptr<TextFormat> generalTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
-	std::shared_ptr<TextFormat> optionsTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
-	std::shared_ptr<TextFormat> rulesTextFormat = std::make_shared<TextFormat>(L"Blogger Sans", 18.0f);
-	std::shared_ptr<TextFormat> sliderFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 10.0f);
-	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-	generalTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-	optionsTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-	rulesTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+	m_buttonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	m_titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
+	m_generalTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
+	m_listTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
+	m_optionsTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+	m_rulesTextFormat = std::make_shared<TextFormat>(L"Blogger Sans", 18.0f);
+	m_sliderFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 10.0f);
+	m_titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+	m_generalTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	m_listTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	m_listTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+	m_optionsTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	m_rulesTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
 	m_countDownSound.createSound("countdown");
 	m_countDownSound.setEffects(false);
@@ -175,14 +152,14 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_countDownEndSound.setEffects(false);
 
 	// Create button
-	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonFormat, L"BACK", 10.0f);
-	m_lobbyName = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP), titleTextFormat, L"LOBBY " + std::to_wstring(Client::getInstance()->m_lobbyId));
+	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), m_buttonFormat, L"BACK", 10.0f);
+	m_lobbyName = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP), m_titleTextFormat, L"LOBBY " + std::to_wstring(Client::getInstance()->m_lobbyId));
 
 	std::shared_ptr<TextFormat> colorTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	std::shared_ptr<TextFormat> colorButtonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
 	colorTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
-	m_loadingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Loading ...");
+	m_loadingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), m_titleTextFormat, L"Loading ...");
 	m_loadingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
 
 	m_blackImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Black.png");
@@ -288,19 +265,19 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 				{ // checkbox
 					float2 size(itemHeight, itemHeight);
 					float2 pos = listPos + float2(-m_playerListSectionSize.x / 2 + 20 + size.x / 2, 0);
-					m_playerNames[i].m_playerReady = std::make_shared<Checkbox>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), generalTextFormat, L"");
+					m_playerNames[i].m_playerReady = std::make_shared<Checkbox>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), m_generalTextFormat, L"");
 					m_playerListSection->addChild(m_playerNames[i].m_playerReady);
 				}
 				{ // name
 					float2 size(300, itemHeight);
 					float2 pos = listPos + float2(-m_playerListSectionSize.x / 2 + 20 + itemHeight + 20 + size.x / 2, 0);
-					m_playerNames[i].m_playerName = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), generalTextFormat, L"");
+					m_playerNames[i].m_playerName = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), m_generalTextFormat, L"");
 					m_playerListSection->addChild(m_playerNames[i].m_playerName);
 				}
 				{ // color
 					float2 size(itemHeight, itemHeight);
 					float2 pos = listPos + float2(m_playerListSectionSize.x / 2 - 30 / 2 - 20, 0);
-					std::shared_ptr<Button> newEntryColorLeft = std::make_unique<Button>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), buttonFormat, L"");
+					std::shared_ptr<Button> newEntryColorLeft = std::make_unique<Button>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), m_buttonFormat, L"");
 					newEntryColorLeft->setButtonColor(Color(0xffffff, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
 					newEntryColorLeft->setButtonOutlineColor(Color(0xffffff, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
 					newEntryColorLeft->setButtonOutlineThickness(2.5f);
@@ -312,13 +289,13 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		{ // ready button
 			float2 size(150, 50);
 			float2 pos = float2(0, m_playerListSectionSize.y + size.y / 4);
-			m_readyButton = std::make_shared<Button>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), buttonFormat, L"READY", 10.0f);
+			m_readyButton = std::make_shared<Button>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), m_buttonFormat, L"READY", 10.0f);
 			m_playerListSection->addChild(m_readyButton);
 			m_readyButton->setButtonColor(Color(0x000000, 1.0f), Color(0x202020, 1.0f), Color(0x404040, 1.0f));
 			m_readyButton->setButtonOutlineColor(Color(0xffffff, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
 		}
 		{ // countdown
-			m_countDown = std::make_shared<Text>(GridPosition(float2(0, m_playerListSectionSize.y + 75), float2(100.0f, 50.0f)), titleTextFormat, L"");
+			m_countDown = std::make_shared<Text>(GridPosition(float2(0, m_playerListSectionSize.y + 75), float2(100.0f, 50.0f)), m_titleTextFormat, L"");
 			m_playerListSection->addChild(m_countDown);
 		}
 	}
@@ -387,44 +364,23 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		{ // header
 			float2 size(300, 25);
 			float2 pos(-playerQueueSectionSize.x / 2 + 20 + size.x / 2, -playerQueueSectionSize.y / 2 + headerSize.y / 2);
-			std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), colorTextFormat, L"Queue");
+			std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), colorTextFormat, L"Queued Players");
 			m_playerQueueSection->addChild(shape);
 		}
 		{ // items
 			float2 itemSize(300, itemHeight);
 			float2 basePos(0, -playerQueueSectionSize.y / 2 + headerSize.y + padding + itemSize.y / 2);
 
-			std::shared_ptr<UIGroup> contentSection = std::make_shared<UIGroup>();
-			contentSection->setTranslation(basePos);
-			m_playerQueueSection->addChild(contentSection);
-
-			{ // local client player background
-				std::shared_ptr<UIGroup> playerBackground = std::make_shared<UIGroup>();
-				contentSection->addChild(playerBackground);
-				m_playerQueueSection_spectatorBackground = playerBackground;
-
-				float2 size(playerQueueSectionSize.x, itemHeight * 2);
-				float2 pos(0, 0);
-				std::shared_ptr<PlainSquare> back1 = std::make_shared<PlainSquare>(GridPosition(pos, size));
-				back1->setColor(Color(0xffffff, 0.2f));
-				playerBackground->addChild(back1);
-				std::shared_ptr<PlainSquare> back2 = std::make_shared<PlainSquare>(GridPosition(pos, size * float2(1.f, 0.8f)));
-				back2->setColor(Color(0xffffff, 0.1f));
-				playerBackground->addChild(back2);
-
-				updateSpectatorBackground(-1);
-			}
-			{ // items
-				for (size_t i = 0; i < nrOfItems; i++)
-				{
-					float2 pos(-playerQueueSectionSize.x / 2 + padding, 0);
-					pos.y += i * (itemStep + itemHeight);
-					std::wstring str = std::to_wstring(i) + L". ------";
-					std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, itemSize, HorAlign::Left, VerAlign::Center), generalTextFormat, str);
-					contentSection->addChild(shape);
-					m_spectatorsUITextList.push_back(shape);
-				}
-			}
+			m_playerQueue_scrollableList = std::make_shared<ScrollableList>();
+			m_playerQueue_scrollableList->setGridPosition(GridPosition(
+				float2(),
+				float2(playerQueueSectionSize.x, playerQueueSectionSize.y - headerSize.y),
+				HorAlign::Center, VerAlign::Top));
+			m_playerQueue_scrollableList->setTranslation(0, -playerQueueSectionSize.y / 2 + headerSize.y);
+			m_playerQueue_scrollableList->setListSelectable(false);
+			m_playerQueue_scrollableList->setItemPadding(25);
+			m_playerQueue_scrollableList->setEdgePadding(0, 0, 25, 25);
+			m_playerQueueSection->addChild(m_playerQueue_scrollableList);
 		}
 	}
 
@@ -449,7 +405,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		{ // tab button
 			float2 size(130, 50);
 			float2 pos(sectionSize.x, 80);
-			std::shared_ptr<Button> shape = std::make_shared<Button>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), buttonFormat, L"Setup");
+			std::shared_ptr<Button> shape = std::make_shared<Button>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_buttonFormat, L"Setup");
 			m_setupTabSection->addChild(shape);
 			m_setupTabButton = shape;
 			shape->setButtonColor(0x000000, 0x404040, 0x000000);
@@ -537,7 +493,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 				{ // option
 					float2 size(300, 50);
 					float2 pos(0, -sectionSize.y / 2 + 50);
-					m_seedOption = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Center, VerAlign::Top), buttonFormat, L"Seed: :)");
+					m_seedOption = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Center, VerAlign::Top), m_buttonFormat, L"Seed: :)");
 					setupTabContent->addChild(m_seedOption);
 				}
 				{ // input
@@ -551,7 +507,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			{ // reset button
 				float2 size(150, 50);
 				float2 pos(0, sectionSize.y / 2 - 20);
-				m_resetOption = std::make_shared<Button>(GridPosition(pos, size, HorAlign::Center, VerAlign::Bottom), buttonFormat, L"Reset");
+				m_resetOption = std::make_shared<Button>(GridPosition(pos, size, HorAlign::Center, VerAlign::Bottom), m_buttonFormat, L"Reset");
 				setupTabContent->addChild(m_resetOption);
 			}
 		}
@@ -633,29 +589,31 @@ void LobbyUIState::update(double dt)
 	else
 		m_readyButton->setVisibility(false);
 
-	// update local spectator background
-	updateSpectatorBackground(Client::getInstance()->m_clientId);
-
 	// update local player background
 	updatePlayerBackground(Client::getInstance()->m_clientId);
 
 	// update lobby spectators
-	const std::vector<ServerToClient::LobbySpectator>& lobbySpectators = Client::getInstance()->m_lobbySpectators;
-	for (size_t i = 0; i < m_spectatorsUITextList.size(); i++)
+	m_playerQueue_scrollableList->updateInteraction();
+	const std::vector<ServerToClient::LobbySpectator>& spectators = Client::getInstance()->m_lobbySpectators;
+	if (spectators.size() != m_spectatorListItems.size()) {
+		m_spectatorListItems.clear();
+		m_playerQueue_scrollableList->clearItems();
+		m_spectatorListItems.resize(spectators.size());
+		for (size_t i = 0; i < m_spectatorListItems.size(); i++)
+		{
+			m_spectatorListItems[i] = std::make_shared<SpectatorListItem>(GridPosition(float2(), float2(400, 25), HorAlign::Left, VerAlign::Top), m_listTextFormat);
+			m_playerQueue_scrollableList->addItem(m_spectatorListItems[i]);
+		}
+	}
+	for (size_t i = 0; i < m_spectatorListItems.size(); i++)
 	{
-		Text* textElement = m_spectatorsUITextList[i].get();
-		if (i < lobbySpectators.size()) {
-			const ServerToClient::LobbySpectator& spectator = lobbySpectators[i];
-			std::wstring str = std::to_wstring(i) + L". " + spectator.name;
-			textElement->setText(str);
-			bool localspectator = (lobbySpectators[i].playerId == Client::getInstance()->m_clientId);
-			textElement->setColor(localspectator ? Color(0xf79617, 1.0f) : Color(0xffffff, 1.0f));
-		}
-		else {
-			std::wstring str = std::to_wstring(i) + L". ------";
-			textElement->setText(str);
-			textElement->setColor(Color(0xffffff, 1.0f));
-		}
+		SpectatorListItem* textElement = m_spectatorListItems[i].get();
+
+		const ServerToClient::LobbySpectator& spectator = spectators[i];
+		bool localspectator = (spectators[i].playerId == Client::getInstance()->m_clientId);
+		textElement->setSelected(localspectator);
+		std::wstring str = std::to_wstring(i) + L". " + spectator.name;
+		textElement->setText(str);
 	}
 
 	// Player uses widget to set thier name

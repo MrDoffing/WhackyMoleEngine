@@ -8,6 +8,15 @@
 class LobbyUIState : public StateItem
 {
 private:
+
+	std::shared_ptr<TextFormat> m_buttonFormat;
+	std::shared_ptr<TextFormat> m_titleTextFormat;
+	std::shared_ptr<TextFormat> m_generalTextFormat;
+	std::shared_ptr<TextFormat> m_listTextFormat;
+	std::shared_ptr<TextFormat> m_optionsTextFormat;
+	std::shared_ptr<TextFormat> m_rulesTextFormat;
+	std::shared_ptr<TextFormat> m_sliderFormat;
+
 	struct LobbyPlayer
 	{
 		std::shared_ptr<Text> m_playerName;
@@ -280,8 +289,51 @@ private:
 	std::shared_ptr<UIGroup> m_playerListSection_playerBackground;
 
 	std::shared_ptr<UIGroup> m_playerQueueSection;
-	std::shared_ptr<UIGroup> m_playerQueueSection_spectatorBackground;
-	std::vector<std::shared_ptr<Text>> m_spectatorsUITextList;
+	class SpectatorListItem : public UIComponent {
+	private:
+		std::shared_ptr<UIGroup> group;
+		std::shared_ptr<Text> text;
+		std::shared_ptr<UIGroup> background;
+	public:
+		void setSelected(bool state) {
+			background->setVisibility(state);
+			text->setColor(state? Color(0xf79617, 1.0f) : Color(0xffffff, 1.0f));
+		}
+
+		void setText(std::wstring str) {
+			text->setText(str);
+		}
+
+		SpectatorListItem(GridPosition position, std::shared_ptr<TextFormat> textFormat) {
+			setGridPosition(position);
+			D2D1_RECT_F rect = getLocalRect();
+			float2 rectSize(rect.right - rect.left, rect.bottom - rect.top);
+
+			group = std::make_shared<UIGroup>();
+			group->setTranslation(rect.left, rect.top);
+
+			text = std::make_shared<Text>(GridPosition(float2(15, 0), rectSize, HorAlign::Left, VerAlign::Top), textFormat, L"");
+			background = std::make_shared<UIGroup>();
+			background->setTranslation(0, rectSize.y / 2);
+
+			float2 backgroundSize(rectSize.x, rectSize.y * 2.f);
+			float2 pos(0, 0);
+			std::shared_ptr<PlainSquare> back1 = std::make_shared<PlainSquare>(GridPosition(pos, backgroundSize, HorAlign::Left, VerAlign::Center));
+			back1->setColor(Color(0xffffff, 0.2f));
+			background->addChild(back1);
+			std::shared_ptr<PlainSquare> back2 = std::make_shared<PlainSquare>(GridPosition(pos, backgroundSize * float2(1.f, 0.8f), HorAlign::Left, VerAlign::Center));
+			back2->setColor(Color(0xffffff, 0.1f));
+			background->addChild(back2);
+
+			setSelected(false);
+
+			group->addChild(background);
+			group->addChild(text);
+			UINode::addChild(group);
+		}
+	};
+	std::vector<std::shared_ptr<SpectatorListItem>> m_spectatorListItems;
+	std::shared_ptr<ScrollableList> m_playerQueue_scrollableList;
 
 	bool m_setupTab_isOpen = false;
 	float m_setupTab_anim_timer = 0;

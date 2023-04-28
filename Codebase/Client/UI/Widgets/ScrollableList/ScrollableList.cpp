@@ -3,8 +3,9 @@
 
 void ScrollableList::draw(const D2D1::Matrix3x2F& transform)
 {
-	this->setBrush(0x000000, 0.4f);
-	Graphics2D::FillRectangle(getLocalRect(), m_brush.Get());
+	// DEBUG code (shows clip region)
+	//this->setBrush(0x000000, 0.4f);
+	//Graphics2D::FillRectangle(getLocalRect(), m_brush.Get());
 }
 
 void ScrollableList::onRectChange(const D2D1_RECT_F& rect)
@@ -63,6 +64,10 @@ void ScrollableList::onListUpdate()
 	// update scroll widget
 	float scrollHandleFactor = Clamp<float>(m_listSize.y / m_contentSize.y, 0, 1);
 	m_scrollHandle->setGridPosition(GridPosition(float2(), float2(m_scrollHandleSize.x, m_scrollHandleSize.y * scrollHandleFactor), HorAlign::Center, VerAlign::Top));
+
+	// limit hover and select
+	m_hoveredItem = Clamp<int>(m_hoveredItem, 0, m_items.size() - 1);
+	m_selectedItem = Clamp<int>(m_selectedItem, 0, m_items.size() - 1);
 }
 
 void ScrollableList::setItemPadding(float padding)
@@ -85,43 +90,52 @@ void ScrollableList::setListSelectable(bool state)
 
 void ScrollableList::updateInteraction()
 {
-	if (m_items.size() == 0)
-		return;
-	if (m_listSize.x == 0 || m_listSize.y == 0)
-		return;
-
 	bool isHoveringList = checkMouseHover();
-
-	// handle mouse scrolling
-	if (isHoveringList) {
-		int scrollSteps = IO::scrollWheelDelta();
-		if (scrollSteps != 0) {
-			m_scrollOffset += (float)scrollSteps * m_scrollSpeed;
-		}
+	bool updateScrollHandle =
+		(m_contentSize.y > m_listSize.y) && // if content greater than list capacity
+		(m_contentSize.x > 0 && m_contentSize.y > 0) && // if content size non zero
+		(m_listSize.x > 0 && m_listSize.y > 0); // if list size non zero
+	if (!updateScrollHandle) {
+		m_scrollHandleGroup->setVisibility(false);
 	}
+	else {
+		m_scrollHandleGroup->setVisibility(true);
 
-	m_scrollHandle->checkMouseClick(); // updates hover color
-	if (m_scrollHandle->checkMouseHover() && IO::mousePressed(IO::LEFT)) {
-		if (!m_scrollHandlePressed) {
-			m_scrollHandlePressed = true;
-			m_mouseClickPosition = UIComponent::getRelativeMousePosition();
-			m_mouseClickScrollOffset = m_scrollOffset;
+		// handle mouse scrolling
+		if (isHoveringList) {
+			int scrollSteps = IO::scrollWheelDelta();
+			if (scrollSteps != 0) {
+				m_scrollOffset += (float)scrollSteps * m_scrollSpeed;
+			}
 		}
-	}
-	if (m_scrollHandlePressed) {
-		float2 mousePos = UIComponent::getRelativeMousePosition();
-		float mouseYDiff = mousePos.y - m_mouseClickPosition.y;
-		float mouseYScrollFactor = -mouseYDiff / m_listSize.y;
-		m_scrollOffset = m_mouseClickScrollOffset + mouseYScrollFactor * m_contentSize.y;
-
-		if (IO::mouseReleased(IO::LEFT)) {
-			m_scrollHandlePressed = false;
+		// Handle scrollbar dragging
+		m_scrollHandle->checkMouseClick(); // updates hover color
+		if (m_scrollHandle->checkMouseHover() && IO::mousePressed(IO::LEFT)) {
+			if (!m_scrollHandlePressed) {
+				m_scrollHandlePressed = true;
+				m_mouseClickPosition = UIComponent::getRelativeMousePosition();
+				m_mouseClickScrollOffset = m_scrollOffset;
+			}
 		}
-	}
+		if (m_scrollHandlePressed) {
+			float2 mousePos = UIComponent::getRelativeMousePosition();
+			float mouseYDiff = mousePos.y - m_mouseClickPosition.y;
+			float mouseYScrollFactor = -mouseYDiff / m_listSize.y;
+			m_scrollOffset = m_mouseClickScrollOffset + mouseYScrollFactor * m_contentSize.y;
 
-	// limit scroll offset
-	float allowedScroll = min(m_listSize.y - m_contentSize.y, 0);
-	m_scrollOffset = Clamp<float>(m_scrollOffset, allowedScroll, 0.f);
+			if (IO::mouseReleased(IO::LEFT)) {
+				m_scrollHandlePressed = false;
+			}
+		}
+
+		// limit scroll offset
+		float allowedScroll = min(m_listSize.y - m_contentSize.y, 0);
+		m_scrollOffset = Clamp<float>(m_scrollOffset, allowedScroll, 0.f);
+
+		// update scroll handle position
+		float scrollbarFactor = Clamp(-m_scrollOffset / m_contentSize.y, 0.f, 1.f);
+		m_scrollHandle->setTranslation(0, m_scrollHandleSize.y * Map(scrollbarFactor, 0, 1, -0.5f, 0.5f));
+	}
 
 	// update item position
 	float2 itemPos = float2(m_leftEdgePadding, m_topEdgePadding + m_scrollOffset);
@@ -132,21 +146,14 @@ void ScrollableList::updateInteraction()
 		itemPos.y += (rect.bottom - rect.top) + m_verticalItemPadding;
 	}
 
-	// update scroll handle position
-	float scrollbarFactor = Clamp(-m_scrollOffset / m_contentSize.y, 0.f, 1.f);
-	m_scrollHandle->setTranslation(0, m_scrollHandleSize.y * Map(scrollbarFactor, 0, 1, -0.5f, 0.5f));
-
-	// update scroll handle visibility
-	bool scrollVisible = (m_contentSize.y > m_listSize.y); // scroll handle is visible if content is occluded
-	m_scrollHandleGroup->setVisibility(scrollVisible);
-
 	// update hover and select
 	if (m_isListSelectable) {
+		m_hoveredItem = -1;
 		if (!m_scrollHandlePressed && isHoveringList) {
 			for (size_t i = 0; i < m_items.size(); i++)
 			{
 				D2D1_RECT_F itemRect = m_items[i]->getLocalRect();
-				D2D1_RECT_F triggerRect = D2D1::RectF(0, itemRect.top, m_listSize.x, itemRect.bottom);
+				D2D1_RECT_F triggerRect = D2D1::RectF(0, itemRect.top - m_verticalItemPadding / 2, m_listSize.x, itemRect.bottom + m_verticalItemPadding / 2);
 				float2 relativeMousePos = m_items[i]->getRelativeMousePosition();
 				bool hover = isPointInRect(triggerRect, relativeMousePos);
 				if (hover)
@@ -156,7 +163,7 @@ void ScrollableList::updateInteraction()
 				m_selectedItem = (m_selectedItem == m_hoveredItem ? -1 : m_hoveredItem);
 			}
 		}
-		if (m_hoveredItem != -1 && m_hoveredItem != m_selectedItem && isHoveringList) {
+		if (m_hoveredItem != -1 && m_hoveredItem != m_selectedItem) {
 			D2D1_RECT_F rect = m_items[m_hoveredItem]->getLocalRect();
 			float2 hoveredItemPos = m_items[m_hoveredItem]->getTranslation();
 			m_hoverBackground->setVisibility(true);
