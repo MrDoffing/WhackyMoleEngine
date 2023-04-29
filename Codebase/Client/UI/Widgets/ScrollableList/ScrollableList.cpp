@@ -66,8 +66,10 @@ void ScrollableList::onListUpdate()
 	m_scrollHandle->setGridPosition(GridPosition(float2(), float2(m_scrollHandleSize.x, m_scrollHandleSize.y * scrollHandleFactor), HorAlign::Center, VerAlign::Top));
 
 	// limit hover and select
-	m_hoveredItem = Clamp<int>(m_hoveredItem, 0, m_items.size() - 1);
-	m_selectedItem = Clamp<int>(m_selectedItem, 0, m_items.size() - 1);
+	if (m_hoveredItem != -1)
+		m_hoveredItem = Clamp<int>(m_hoveredItem, 0, m_items.size() - 1);
+	if (m_selectedItem != -1)
+		m_selectedItem = Clamp<int>(m_selectedItem, 0, m_items.size() - 1);
 }
 
 void ScrollableList::setItemPadding(float padding)
