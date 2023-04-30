@@ -65,7 +65,7 @@ void Input::draw(const D2D1::Matrix3x2F& transform)
 	// Render input
 	this->m_input.render(transform);
 
-	
+
 	if (this->m_typing)
 	{
 		Graphics2D::SetTransform(transform);
@@ -112,7 +112,7 @@ void Input::draw(const D2D1::Matrix3x2F& transform)
 		this->setBrush(this->m_errorBackgroundColor.m_color, this->m_errorBackgroundColor.m_opacity);
 		Graphics2D::SetTransform(transform);
 		Graphics2D::FillRectangle(this->m_bottomBackground, this->m_brush.Get());
-		
+
 		this->m_message.render(transform);
 	}
 	// Otherwise render warning if there is one
@@ -465,4 +465,16 @@ void Input::setError(std::wstring error)
 {
 	this->m_message.setText(L"Error: " + error);
 	this->m_renderError = true;
+}
+
+void Input::setInput(std::wstring text)
+{
+	if (text.length() > this->m_inputLimit) {
+		m_displayedInput = std::wstring(text.begin(), text.begin() + this->m_inputLimit);
+		this->setWarning(L"max characters reached");
+	}
+	else
+		m_displayedInput = text;
+	m_input.setText(m_displayedInput);
+	this->m_empty = (m_displayedInput.length() > 0);
 }

@@ -1,3 +1,4 @@
+#pragma once
 #include "GridSystem.h"
 
 // This is the class every widget will need to use to be positioned correctly on the screen.
@@ -33,8 +34,9 @@ private:
 	void onEvent(const Event* e) override;
 public:
 	GridPosition(GRID_X x, GRID_Y y, float width, float height, GRID_POSITION_TYPE positionType);
-	GridPosition(float left = 0.0f, float right = 300.0f, float top = 0.0f, float bottom = 300.0f);
+	GridPosition(float left = 0.0f, float top = 0.0f, float right = 0.0f, float bottom = 0.0f);
 	GridPosition(float2 position, float2 size, HorAlign horAlign = HorAlign::Center, VerAlign verAlign = VerAlign::Center);
+	GridPosition(const D2D1_RECT_F& rect);
 	virtual ~GridPosition() = default;
 
 	void scaleWidget(float percentage);

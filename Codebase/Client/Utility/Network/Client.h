@@ -220,8 +220,12 @@ public:
 	//Leave a lobby
 	void leaveLobby();
 
+	// Create a lobby. Calling client will automatically join the lobby if autoJoin param is true.
+	void createLobby(NetShared::LobbyCreationInfo lobbyCreationInfo, bool autoJoin = true);
+
 	//Helper function for setting the variables in lobby settings
-	void setLobbySettings(int gameTime,
+	void setLobbySettings(
+		int gameTime,
 		int pointsGoal,
 		int wormCount,
 		int mineralDensity,

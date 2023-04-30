@@ -85,7 +85,7 @@ void ConnectingUIState::drawUI()
 
 void ConnectingUIState::play()
 {
-	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
+	m_background = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 	IO::get()->setMouseModeAbsolute();
 	Client::getInstance()->m_networkActive = true;
 	m_connectionType = Client::ConnectTo::Nothing;

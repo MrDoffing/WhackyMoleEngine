@@ -67,11 +67,11 @@ void Killfeed::addKill(std::wstring murderName, std::wstring weaponImageFile, st
 
 	// The arrow
 	D2D1_RECT_F arrowPositon = calculatePosition(this->m_height, victimPositon.left, row);
-	killEvent.arrow = std::make_shared<SVGLoader>(GridPosition(arrowPositon.left, arrowPositon.right, arrowPositon.top, arrowPositon.bottom), L"killfeedArrow.svg");
+	killEvent.arrow = std::make_shared<SVGLoader>(arrowPositon, L"killfeedArrow.svg");
 
 	// The weapon
 	D2D1_RECT_F weaponPositon = calculatePosition(this->m_height, arrowPositon.left, row);
-	killEvent.weapon = std::make_shared<SVGLoader>(GridPosition(weaponPositon.left, weaponPositon.right, weaponPositon.top, weaponPositon.bottom), weaponImageFile);
+	killEvent.weapon = std::make_shared<SVGLoader>(weaponPositon, weaponImageFile);
 
 	// The murder
 	killEvent.murder = std::make_shared<Text>(GridPosition(), textFormat, noSpaceMurder);
@@ -83,7 +83,7 @@ void Killfeed::addKill(std::wstring murderName, std::wstring weaponImageFile, st
 
 	// The background
 	D2D1_RECT_F backgroundPositon = calculatePosition(victimPositon.right - murderPositon.left, victimPositon.right, row);
-	killEvent.background = std::make_shared<PlainSquare>(GridPosition(backgroundPositon.left, backgroundPositon.right, backgroundPositon.top, backgroundPositon.bottom));
+	killEvent.background = std::make_shared<PlainSquare>(backgroundPositon);
 	killEvent.background->setColor(0x2e222f);
 	killEvent.background->setOpacity(0.75f);
 	killEvent.background->toggleOutline(false);

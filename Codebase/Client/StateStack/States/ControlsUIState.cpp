@@ -213,7 +213,7 @@ void ControlsUIState::drawUI()
 
 void ControlsUIState::play()
 {
-	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
+	m_background = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 }
 
 void ControlsUIState::pause()

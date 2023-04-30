@@ -31,7 +31,8 @@ private:
 	void handlePackageDeque();
 
 	/* Lobby functions */
-	bool createLobby();
+	// Creates lobby and returns lobby id. Returns -1 if failed.
+	int createLobby(NetShared::LobbyCreationInfo lobbyCreationInfo = NetShared::LobbyCreationInfo());
 	bool removeLobby(int id);
 	void joinLobby(std::shared_ptr<GameClientConnection> client, int lobbyId);
 	void spectateLobby(std::shared_ptr<GameClientConnection> client, int lobbyId);

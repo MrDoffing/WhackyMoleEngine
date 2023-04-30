@@ -70,6 +70,7 @@ public:
 
 	void setWarning(std::wstring warning);
 	void setError(std::wstring error);
+	void setInput(std::wstring text);
 	std::wstring getInput();
 	bool checkInput(float dt);
 

@@ -221,8 +221,8 @@ void ScoreUIState::update(double dt)
 					}
 				}
 
-				m_teamBanner.at(teamIndex).teamText->setGridPosition(GridPosition(float(tempOffsetx), float(tempOffsetx + 300), float(tempOffsety + 10), float(tempOffsety + 50)));
-				m_teamBanner.at(teamIndex).teamBackground->setGridPosition(GridPosition(float(tempOffsetx), float(tempOffsetx + 300), float(tempOffsety), float(tempOffsety + 50)));
+				m_teamBanner.at(teamIndex).teamText->setGridPosition(GridPosition(float(tempOffsetx), float(tempOffsety + 10), float(tempOffsetx + 300), float(tempOffsety + 50)));
+				m_teamBanner.at(teamIndex).teamBackground->setGridPosition(GridPosition(float(tempOffsetx), float(tempOffsety), float(tempOffsetx + 300), float(tempOffsety + 50)));
 
 				m_teamBanner.at(teamIndex).teamText->setText(L"Team score: " + std::to_wstring(teams.at(teamIndex).score));
 			}
@@ -230,10 +230,10 @@ void ScoreUIState::update(double dt)
 			unsigned int bankOffset = 225;
 			unsigned int invOffset = 380;
 
-			m_nameText->setGridPosition(GridPosition(float(baseoffsetx + colourWidth), float(baseoffsetx + colourWidth + nameWidth), float(baseoffsety - 50), float(baseoffsety)));
-			m_bankText->setGridPosition(GridPosition(float(baseoffsetx + colourWidth + bankOffset), float(baseoffsetx + colourWidth + nameWidth + bankOffset), float(baseoffsety - 50), float(baseoffsety)));
-			m_inventoryText->setGridPosition(GridPosition(float(baseoffsetx + colourWidth + invOffset), float(baseoffsetx + colourWidth + nameWidth + invOffset), float(baseoffsety - 50), float(baseoffsety)));
-			m_trophy->setGridPosition(GridPosition(float(baseoffsetx - 55), float(baseoffsetx - 5), float(baseoffsety), float(baseoffsety + 50)));
+			m_nameText->setGridPosition(GridPosition(float(baseoffsetx + colourWidth), float(baseoffsety - 50), float(baseoffsetx + colourWidth + nameWidth), float(baseoffsety)));
+			m_bankText->setGridPosition(GridPosition(float(baseoffsetx + colourWidth + bankOffset), float(baseoffsety - 50), float(baseoffsetx + colourWidth + nameWidth + bankOffset), float(baseoffsety)));
+			m_inventoryText->setGridPosition(GridPosition(float(baseoffsetx + colourWidth + invOffset), float(baseoffsety - 50), float(baseoffsetx + colourWidth + nameWidth + invOffset), float(baseoffsety)));
+			m_trophy->setGridPosition(GridPosition(float(baseoffsetx - 55), float(baseoffsety), float(baseoffsetx - 5), float(baseoffsety + 50)));
 
 			//For each player, find out which team it belongs to, we know they come in sorted
 			for (size_t playerIndex = 0; playerIndex < nrOfPlayers; playerIndex++)
@@ -274,10 +274,10 @@ void ScoreUIState::update(double dt)
 						}
 					}
 
-					m_playerBoard.at(playerIndex).playerColor->setGridPosition(GridPosition(float(tempOffsetx), float(tempOffsetx + colourWidth), float(tempOffsety + 5), float(tempOffsety + colourWidth + 5)));
-					m_playerBoard.at(playerIndex).playerName->setGridPosition(GridPosition(float(tempOffsetx + colourWidth), float(tempOffsetx + colourWidth + nameWidth), float(tempOffsety), float(tempOffsety + 50)));
-					m_playerBoard.at(playerIndex).bankScore->setGridPosition(GridPosition(float(tempOffsetx + colourWidth + nameWidth), float(tempOffsetx + colourWidth + nameWidth + bankWidth), float(tempOffsety), float(tempOffsety + 50)));
-					m_playerBoard.at(playerIndex).inventoryScore->setGridPosition(GridPosition(float(tempOffsetx + colourWidth + nameWidth + bankWidth), float(tempOffsetx + colourWidth + nameWidth + bankWidth + inventoryWidth), float(tempOffsety), float(tempOffsety + 50)));
+					m_playerBoard.at(playerIndex).playerColor->setGridPosition(GridPosition(float(tempOffsetx), float(tempOffsety + 5), float(tempOffsetx + colourWidth), float(tempOffsety + colourWidth + 5)));
+					m_playerBoard.at(playerIndex).playerName->setGridPosition(GridPosition(float(tempOffsetx + colourWidth), float(tempOffsety), float(tempOffsetx + colourWidth + nameWidth), float(tempOffsety + 50)));
+					m_playerBoard.at(playerIndex).bankScore->setGridPosition(GridPosition(float(tempOffsetx + colourWidth + nameWidth), float(tempOffsety), float(tempOffsetx + colourWidth + nameWidth + bankWidth), float(tempOffsety + 50)));
+					m_playerBoard.at(playerIndex).inventoryScore->setGridPosition(GridPosition(float(tempOffsetx + colourWidth + nameWidth + bankWidth), float(tempOffsety), float(tempOffsetx + colourWidth + nameWidth + bankWidth + inventoryWidth), float(tempOffsety + 50)));
 
 					m_playerBoard.at(playerIndex).playerName->setText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(m_scoreBoardEntries[playerIndex].playerName));
 
@@ -378,7 +378,7 @@ void ScoreUIState::drawUI()
 
 void ScoreUIState::play()
 {
-	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
+	m_background = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 }
 
 void ScoreUIState::pause()

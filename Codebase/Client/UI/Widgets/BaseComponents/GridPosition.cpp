@@ -133,7 +133,7 @@ GridPosition::GridPosition(GRID_X x, GRID_Y y, float width, float height, GRID_P
 }
 
 // Special constructor for when a widget is created within a widget as we do not want it to readjust without it's parent element
-GridPosition::GridPosition(float left, float right, float top, float bottom)
+GridPosition::GridPosition(float left, float top, float right, float bottom)
 {
 	EventListener::attach<DelegateResolutionEvent>();
 
@@ -173,6 +173,28 @@ GridPosition::GridPosition(float2 position, float2 size, HorAlign horAlign, VerA
 	this->m_originalPosition.m_right = bottomRightCorner.x;
 	this->m_originalPosition.m_top = topLeftCorner.y;
 	this->m_originalPosition.m_bottom = bottomRightCorner.y;
+	this->m_originalPosition.m_width = calculateWidth(this->m_originalPosition);
+	this->m_originalPosition.m_height = calculateHeight(this->m_originalPosition);
+	this->m_originalPosition.m_center = calculateCenterPosition(this->m_originalPosition);
+	this->m_currentPosition = this->m_originalPosition;
+}
+
+GridPosition::GridPosition(const D2D1_RECT_F& rect)
+{
+	EventListener::attach<DelegateResolutionEvent>();
+
+	// Set so we do not use the grid at all
+	this->m_willAdjust = false;
+	this->m_relativePosition.m_x = GRID_X::XNONE;
+	this->m_relativePosition.m_y = GRID_Y::YNONE;
+	this->m_positionType = GRID_POSITION_TYPE::NONE;
+	this->m_gridSystem = GridSystem(this->m_positionType);
+
+	// Fetch position data
+	this->m_originalPosition.m_left = rect.left;
+	this->m_originalPosition.m_right = rect.right;
+	this->m_originalPosition.m_top = rect.top;
+	this->m_originalPosition.m_bottom = rect.bottom;
 	this->m_originalPosition.m_width = calculateWidth(this->m_originalPosition);
 	this->m_originalPosition.m_height = calculateHeight(this->m_originalPosition);
 	this->m_originalPosition.m_center = calculateCenterPosition(this->m_originalPosition);

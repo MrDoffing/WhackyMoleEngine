@@ -22,14 +22,15 @@ D2D1::Matrix3x2F UINode::getHierarchyMatrix() const
 	}
 }
 
-bool UINode::addChild(const std::shared_ptr<UINode>& node)
+bool UINode::addChild(const std::shared_ptr<UINode>& node, bool attachToNodeTree)
 {
 	if (node.get() == nullptr)
 		return false; // empty object
 	if (node->getParent())
 		node->detachFromParent(); // remove from parent before adding to this node
-	m_children.push_back(node);
 	node->setParent(this);
+	if (attachToNodeTree)
+		m_children.push_back(node);
 	return true;
 }
 

@@ -104,6 +104,21 @@ void Server::handlePackage(ClientToServer::CSM csm)
 				std::cout << "Error finding client in handlePackage" << std::endl;
 			}
 		}
+		else if (type == ClientToServer::packageType::CreateLobby) {
+			int clientId;
+			NetShared::LobbyCreationInfo lobbyCreationInfo;
+			csm.packet >> clientId;
+			csm.packet >> lobbyCreationInfo;
+			std::cout << "Request from client: " << csm.header.clientId << " to create a lobby" << std::endl;
+			int lobbyId = createLobby(lobbyCreationInfo);
+			if (lobbyId != -1) {
+				std::shared_ptr<GameClientConnection> clientPtr = getClient(clientId);
+				if (clientPtr.get() != nullptr) {
+					std::cout << "Sending client " << csm.header.clientId << " to lobby " << lobbyId << std::endl;
+					joinLobby(clientPtr, lobbyId);
+				}
+			}
+		}
 		else if (type == ClientToServer::packageType::GetLobbyList)
 		{
 			sf::Packet packet;
@@ -116,11 +131,13 @@ void Server::handlePackage(ClientToServer::CSM csm)
 				std::shared_ptr<Lobby> lobby = m_lobbys.at(i);
 				NetShared::LobbyInfo temp;
 				temp.id = lobby->getID();
-				temp.name = "Lobby";
+				temp.name = lobby->getName();
 				temp.nrOfPlayers = (int)lobby->getNrOfPlayers();
-				temp.nrOfMaxPlayers = MAX_PLAYERS_LOBBY;
+				temp.nrOfMaxPlayers = lobby->getSettings().playerCapacity;
 				temp.nrOfSpectators = (int)lobby->getNrOfSpectators();
 				temp.inLobby = lobby->inLobby();
+				temp.lockedSettings = lobby->getSettings().lockedSettings;
+				temp.gamemode = (lobby->getSettings().teams ? GameModeType::Teams : GameModeType::FreeForAll);
 
 				vec.push_back(temp);
 			}
@@ -140,10 +157,8 @@ void Server::handlePackage(ClientToServer::CSM csm)
 	}
 }
 
-bool Server::createLobby()
+int Server::createLobby(NetShared::LobbyCreationInfo lobbyCreationInfo)
 {
-	bool result = false;
-
 	int id = -1;
 	//Find the lowest lobbyID we can use
 	for (int iterId = 0; iterId < 128; iterId++)
@@ -165,15 +180,20 @@ bool Server::createLobby()
 
 	if (id != -1)
 	{
-		std::string lobbyName = "Lobby: " + std::to_string(id); //Give client option to name their own lobby?
-
-		std::shared_ptr<Lobby> lobby(new Lobby(lobbyName, id, m_udpSocket));
+		lobbyCreationInfo.name;
+		bool teams = (lobbyCreationInfo.gamemode == GameModeType::Teams);
+		std::shared_ptr<Lobby> lobby(new Lobby(
+			lobbyCreationInfo.name, 
+			(int)lobbyCreationInfo.playerCapacity, 
+			!lobbyCreationInfo.isCustom, 
+			teams, 
+			lobbyCreationInfo.isPrivate, 
+			id,
+			m_udpSocket)
+		);
 		m_lobbys.push_back(lobby);
-
-		result = true;
 	}
-
-	return result;
+	return id;
 }
 
 bool Server::removeLobby(int id)

@@ -109,8 +109,11 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Killfeed\Killfeed.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\Color.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\UINode.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\UIPalette.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\UITransform.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\IntegerStepper\IntegerStepper.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\ScrollableList\ScrollableList.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Shapes\LinearGradientRectangle.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\UIClipRegion\UIClipRegion.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Mouse\Cursor.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\PauseMenu.h" />
@@ -140,6 +143,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\UIComponent.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Text\Format\TextFormat.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\UIGroup\UIGroup.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\WindowPanel\WindowPanel.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Culling\CullingTrees.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\ErrorLogger\ErrorLogger.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\Event.h" />
@@ -302,7 +306,9 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\Color.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\UINode.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\UITransform.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\IntegerStepper\IntegerStepper.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\ScrollableList\ScrollableList.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Shapes\LinearGradientRectangle.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\UIClipRegion\UIClipRegion.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Mouse\Cursor.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\PauseMenu.cpp" />
@@ -332,6 +338,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\UIComponent.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Text\Format\TextFormat.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\UIGroup\UIGroup.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\WindowPanel\WindowPanel.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Culling\CullingTrees.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\ErrorLogger\ErrorLogger.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Event\Event.cpp" />

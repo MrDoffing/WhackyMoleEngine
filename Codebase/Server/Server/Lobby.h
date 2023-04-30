@@ -9,10 +9,11 @@ private:
 	TeamColors m_teamColors;
 
 	/* Lobby Information */
+	bool m_isPrivate;
 	bool m_inLobby = true;
 	bool m_inGame = false;
 	int m_id; //unique lobbyId
-	std::string m_lobbyName;
+	std::wstring m_lobbyName;
 
 	/* Players and Spectators */
 	std::shared_ptr<std::mutex> m_playerMutex;
@@ -82,7 +83,7 @@ public:
 	std::queue<ServerToClient::Killfeed> m_killfeedQueue;
 	std::vector<NetShared::Explosion> m_explosionQueue;
 
-	Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket);
+	Lobby(std::wstring name, int playerCapacity, bool lockedSettings, bool teams, bool isPrivate, int id, std::shared_ptr<sf::UdpSocket> udpSocket);
 	~Lobby();
 
 	//Handlers
@@ -108,6 +109,9 @@ public:
 	uint32_t getSeed() const;
 	size_t getNrOfPlayers() const;
 	size_t getNrOfSpectators() const;
+	std::wstring getName() const;
+	const NetShared::LobbySettings& getSettings() const;
+	bool isPrivate() const;
 
 	//Push packet to lobby queue
 	void pushBackPacket(ClientToServer::CSM);

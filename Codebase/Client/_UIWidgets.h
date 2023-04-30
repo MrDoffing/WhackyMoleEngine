@@ -1,5 +1,6 @@
 #pragma once
 
+#include "UIPalette.h"
 #include "Text.h"
 #include "Button.h"
 #include "Checkbox.h"
@@ -7,6 +8,7 @@
 #include "Image.h"
 #include "Slider.h"
 #include "PlainSquare.h"
+#include "LinearGradientRectangle.h"
 #include "SVGLoader.h"
 #include "Input.h"
 #include "Tutorial.h"
@@ -14,3 +16,5 @@
 #include "UIGroup.h"
 #include "UIClipRegion.h"
 #include "ScrollableList.h"
+#include "IntegerStepper.h"
+#include "WindowPanel.h"

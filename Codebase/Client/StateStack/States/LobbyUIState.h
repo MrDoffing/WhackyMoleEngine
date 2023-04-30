@@ -30,7 +30,6 @@ private:
 	std::shared_ptr<Button> m_backButton;
 	std::shared_ptr<Text> m_lobbyName;
 	LobbyPlayer m_playerNames[MAX_PLAYER_COUNT]; //Set a maximum number of players?
-	void nullifyPlayerNamesAndReady();
 	std::shared_ptr<Button> m_readyButton;
 	std::unique_ptr<Input> m_nameInput;
 	Cursor m_mouse;
@@ -285,10 +284,10 @@ private:
 
 	float2 m_playerListSectionPosition;
 	float2 m_playerListSectionSize;
-	std::shared_ptr<UIGroup> m_playerListSection;
+	std::shared_ptr<WindowPanel> m_playerListSection;
 	std::shared_ptr<UIGroup> m_playerListSection_playerBackground;
 
-	std::shared_ptr<UIGroup> m_playerQueueSection;
+	std::shared_ptr<WindowPanel> m_playerQueueSection;
 	class SpectatorListItem : public UIComponent {
 	private:
 		std::shared_ptr<UIGroup> group;
@@ -338,7 +337,9 @@ private:
 	bool m_setupTab_isOpen = false;
 	float m_setupTab_anim_timer = 0;
 	float m_setupTab_anim_duration = 0.4f;
+	float2 m_setupTabSectionSize;
 	std::shared_ptr<UIGroup> m_setupTabSection;
+	std::shared_ptr<UIGroup> m_setupTabContent;
 	std::shared_ptr<Button> m_setupTabButton;
 
 	std::shared_ptr<PlainSquare> m_colorSelectionSection;

@@ -6,7 +6,7 @@
 //Filip - 192.168.0.14 or 188.148.27.120
 //Simon - 85.24.169.68 or 192.168.2.221/192.168.2.253/192.168.2.214 for private testing
 #define SERVER_PORT 25565
-#define	MAX_PLAYERS_LOBBY 1
+#define	MAX_PLAYERS_LOBBY 8
 
 // ----------  Structs ----------------------
 
@@ -301,6 +301,13 @@ enum PowerupType
 	QuickGrapple
 };
 
+enum class GameModeType : uint8_t {
+	None,
+	FreeForAll,
+	Teams,
+	LENGTH
+};
+
 struct NetShared
 {
 	struct PlayerDrop
@@ -342,6 +349,7 @@ struct NetShared
 
 	struct LobbySettings
 	{
+		bool lockedSettings = false;
 		int gameTime = -1;
 		int pointsGoal = 100;	//Default value only used for sandbox, gets overwritten everywhere else.
 		int wormCount = 1;
@@ -352,16 +360,28 @@ struct NetShared
 		uint32_t seed = rand();
 		bool teams = false;
 		int nrOfPlayers = 0;
+		int playerCapacity = 0;
 	};
 
 	struct LobbyInfo
 	{
-		std::string name;
+		std::wstring name;
 		bool inLobby = false;
 		int id = 0;
 		int nrOfPlayers = 0;
 		int nrOfMaxPlayers = 0;
 		int nrOfSpectators = 0;
+		bool lockedSettings = false;
+		GameModeType gamemode = GameModeType::None;
+	};
+
+	struct LobbyCreationInfo
+	{
+		std::wstring name = L"Lobby";
+		size_t playerCapacity = 8;
+		bool isPrivate = false;
+		bool isCustom = true;
+		GameModeType gamemode = GameModeType::FreeForAll;
 	};
 
 	enum DamageType
@@ -420,6 +440,7 @@ struct ClientToServer
 		//IN_SERVER
 		JoinLobby,
 		LeaveLobby,
+		CreateLobby,
 		GetLobbyList,
 		JoinAsSpectator,
 		//IN_LOBBY
@@ -856,6 +877,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::MineralDropData& d
 //--lobbySettings
 inline sf::Packet& operator << (sf::Packet& packet, const NetShared::LobbySettings& data)
 {
+	packet << data.lockedSettings;
 	packet << data.gameTime;
 	packet << data.pointsGoal;
 	packet << data.wormCount;
@@ -870,6 +892,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetShared::LobbySettin
 }
 inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbySettings& data)
 {
+	packet >> data.lockedSettings;
 	packet >> data.gameTime;
 	packet >> data.pointsGoal;
 	packet >> data.wormCount;
@@ -885,7 +908,8 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbySettings& dat
 inline bool operator!=(NetShared::LobbySettings& left, NetShared::LobbySettings& right)
 {
 	bool different = false;
-	if (left.gameTime != right.gameTime ||
+	if (left.lockedSettings != right.lockedSettings ||
+		left.gameTime != right.gameTime ||
 		left.mapsize != right.mapsize ||
 		left.hotSpotFrequency != right.hotSpotFrequency ||
 		left.powerUpFrequency != right.powerUpFrequency ||
@@ -1016,6 +1040,8 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetShared::LobbyInfo& 
 	packet << data.nrOfPlayers;
 	packet << data.nrOfMaxPlayers;
 	packet << data.nrOfSpectators;
+	packet << data.lockedSettings;
+	packet << (uint8_t)data.gamemode;
 	return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbyInfo& data)
@@ -1026,6 +1052,43 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbyInfo& data)
 	packet >> data.nrOfPlayers;
 	packet >> data.nrOfMaxPlayers;
 	packet >> data.nrOfSpectators;
+	packet >> data.lockedSettings;
+	uint8_t gamemode;
+	packet >> gamemode;
+	data.gamemode = (GameModeType)gamemode;
+	return packet;
+}
+inline bool operator==(const NetShared::LobbyInfo& left, const NetShared::LobbyInfo& right)
+{
+	return (left.name == right.name &&
+			left.inLobby == right.inLobby &&
+			left.id == right.id &&
+			left.nrOfPlayers == right.nrOfPlayers &&
+			left.nrOfMaxPlayers == right.nrOfMaxPlayers &&
+			left.nrOfSpectators == right.nrOfSpectators &&
+			left.lockedSettings == right.lockedSettings &&
+			left.gamemode == right.gamemode);
+}
+
+// Lobby Creation Info
+inline sf::Packet& operator << (sf::Packet& packet, const NetShared::LobbyCreationInfo& data)
+{
+	packet << data.name;
+	packet << data.playerCapacity;
+	packet << data.isPrivate;
+	packet << data.isCustom;
+	packet << (uint8_t)data.gamemode;
+	return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbyCreationInfo& data)
+{
+	packet >> data.name;
+	packet >> data.playerCapacity;
+	packet >> data.isPrivate;
+	packet >> data.isCustom;
+	uint8_t gamemode;
+	packet >> gamemode;
+	data.gamemode = (GameModeType)gamemode;
 	return packet;
 }
 

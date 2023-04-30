@@ -25,7 +25,7 @@ private:
 	void scale() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
-	Image(GridPosition position = GridPosition(0.0f, 0.0f, 0.0f, 0.0f), std::wstring imageFile = L"Doge.png") noexcept;
+	Image(GridPosition position = GridPosition(), std::wstring imageFile = L"Doge.png") noexcept;
 	virtual ~Image() = default;
 
 

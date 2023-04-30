@@ -205,13 +205,13 @@ SpectateState::SpectateState() : StateItem("SpectateState")
 	m_killfeed = std::make_unique<Killfeed>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 450.0f, 80.0f, GRID_POSITION_TYPE::TOP_RIGHT));
 
 	// Waiting for players
-	m_waitingText = std::make_unique<Text>(GridPosition(0, 1000, 0, 50), textLoading, L"Loading...");
-	m_tipsText = std::make_unique<Text>(GridPosition(0, 1000, 0, 50), textTips, L"Tips 101");
-	m_blackImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Black.png");
-	m_waitingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
+	m_waitingText = std::make_unique<Text>(GridPosition(0, 0, 1000, 50), textLoading, L"Loading...");
+	m_tipsText = std::make_unique<Text>(GridPosition(0, 0, 1000, 50), textTips, L"Tips 101");
+	m_blackImage = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Black.png");
+	m_waitingImage = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
 
 	// pickaxe & mineral animation
-	m_svg_pickaxe = std::make_unique<SVGLoader>(GridPosition(0, 80.0f, 0, 80.0f), L"pickaxe.svg");
+	m_svg_pickaxe = std::make_unique<SVGLoader>(GridPosition(0, 0, 80.0f, 80.0f), L"pickaxe.svg");
 	m_svg_mineral = std::make_unique<SVGLoader>(GridPosition(GRID_X::X7, GRID_Y::Y1, 80.0f, 80.0f, GRID_POSITION_TYPE::TOP), L"minerals.svg");
 
 	m_tipsLibrary.push_back(L"Moles are insectivores, eating 70-100% of their weight in worms, grubs and insects each day");

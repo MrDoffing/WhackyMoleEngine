@@ -35,6 +35,7 @@ protected:
 	// For setting and editing the color of the created objects
 	void createBrush(UINT32 hexColor, float opacity);
 	void setBrush(UINT32 hexColor, float opacity);
+	void setBrush(Color color);
 	void createHitBox();
 
 

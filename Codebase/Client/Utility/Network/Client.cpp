@@ -1368,6 +1368,13 @@ void Client::leaveLobby()
 	m_gameTimeLimit = -1.0f;
 }
 
+void Client::createLobby(NetShared::LobbyCreationInfo lobbyCreationInfo, bool autoJoin)
+{
+	m_tcpPacket << ClientToServer::packageType::CreateLobby;
+	m_tcpPacket << (autoJoin ? m_clientId : -1);
+	m_tcpPacket << lobbyCreationInfo;
+}
+
 void Client::clearTcpPacket()
 {
 	m_tcpPacket.clear();

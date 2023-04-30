@@ -233,11 +233,11 @@ BenchmarkState::BenchmarkState() : StateItem("BenchmarkState")
 	m_showDetailsButton = std::make_unique<Button>(GridPosition(GRID_X::X17, GRID_Y::Y1, 200.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"SHOW GRAPH", 10.0f);
 
 	// Loading screen
-	m_waitingText = std::make_unique<Text>(GridPosition(0, 1000, 0, 50), textLoading, L"Loading...");
-	m_tipsText = std::make_unique<Text>(GridPosition(0, 1000, 0, 50), textTips, L"Tips 101");
-	m_blackImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Black.png");
-	m_waitingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
-	m_svg_pickaxe = std::make_unique<SVGLoader>(GridPosition(0, 80.0f, 0, 80.0f), L"pickaxe.svg");
+	m_waitingText = std::make_unique<Text>(GridPosition(0, 0, 1000, 50), textLoading, L"Loading...");
+	m_tipsText = std::make_unique<Text>(GridPosition(0, 0, 1000, 50), textTips, L"Tips 101");
+	m_blackImage = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Black.png");
+	m_waitingImage = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
+	m_svg_pickaxe = std::make_unique<SVGLoader>(GridPosition(0.f, 0.f, 80.0f, 80.0f), L"pickaxe.svg");
 	m_svg_mineral = std::make_unique<SVGLoader>(GridPosition(GRID_X::X7, GRID_Y::Y1, 80.0f, 80.0f, GRID_POSITION_TYPE::TOP), L"minerals.svg");
 	m_tipsLibrary.push_back(L"Moles are insectivores, eating 70-100% of their weight in worms, grubs and insects each day");
 	m_tipsLibrary.push_back(L"Moles can dig up to 18 feet in one hour");

@@ -3,7 +3,7 @@
 #include "Server.h"
 #include "Profiler.h"
 
-Lobby::Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket)
+Lobby::Lobby(std::wstring name, int playerCapacity, bool lockedSettings, bool teams, bool isPrivate, int id, std::shared_ptr<sf::UdpSocket> udpSocket)
 {
 	//Players and game
 	m_playerMutex = std::make_shared<std::mutex>();
@@ -17,6 +17,7 @@ Lobby::Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket)
 	m_game->setTimeLimit(600);
 	m_game->startGame();
 
+	m_lobbySettings.lockedSettings = lockedSettings;
 	m_lobbySettings.gameTime = 10;
 	m_lobbySettings.pointsGoal = 100;
 	m_lobbySettings.mineralDensity = 16;
@@ -24,9 +25,11 @@ Lobby::Lobby(std::string name, int id, std::shared_ptr<sf::UdpSocket> udpSocket)
 	m_lobbySettings.powerUpFrequency = 8;
 	m_lobbySettings.mapsize = 20.f;
 	m_lobbySettings.seed = rand();
-	m_lobbySettings.teams = false;
+	m_lobbySettings.teams = teams;
+	m_lobbySettings.playerCapacity = playerCapacity;
 
 	//Lobby info
+	m_isPrivate = isPrivate;
 	m_lobbyName = name;
 	m_id = id;
 
@@ -640,7 +643,7 @@ void Lobby::sendTcpPackage()
 		{
 			// handle queue dequeueing
 			// TODO unsafe thread code. Only read lists when mutex locked
-			while (m_lobbyPlayers->size() < MAX_PLAYERS_LOBBY && m_spectators->size() > 0)
+			while (m_lobbyPlayers->size() < m_lobbySettings.playerCapacity && m_spectators->size() > 0)
 			{
 				// move spectator to players
 				m_spectatorMutex->lock();
@@ -988,6 +991,21 @@ size_t Lobby::getNrOfSpectators() const
 	return m_spectators->size();
 }
 
+const NetShared::LobbySettings& Lobby::getSettings() const
+{
+	return m_lobbySettings;
+}
+
+std::wstring Lobby::getName() const
+{
+	return m_lobbyName;
+}
+
+bool Lobby::isPrivate() const
+{
+	return m_isPrivate;
+}
+
 bool Lobby::inLobby() const
 {
 	return m_inLobby;
@@ -1022,7 +1040,7 @@ void Lobby::receivePing(int clientId)
 bool Lobby::joinable()
 {
 	bool joinable = false;
-	if (m_inLobby && !m_inGame && m_lobbyPlayers->size() < MAX_PLAYERS_LOBBY)
+	if (m_inLobby && !m_inGame && m_lobbyPlayers->size() < m_lobbySettings.playerCapacity)
 	{
 		joinable = true;
 	}
@@ -1031,5 +1049,5 @@ bool Lobby::joinable()
 
 bool Lobby::isFull() const
 {
-	return m_lobbyPlayers->size() >= MAX_PLAYERS_LOBBY;
+	return m_lobbyPlayers->size() >= m_lobbySettings.playerCapacity;
 }

@@ -26,8 +26,8 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 
 	this->m_text = Text(GridPosition(
 		m_position.rect.left + m_textPadding,
-		m_position.rect.right - m_textPadding,
 		m_position.rect.top + m_textPadding,
+		m_position.rect.right - m_textPadding,
 		m_position.rect.bottom - m_textPadding),
 		format,
 		text
@@ -36,8 +36,8 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 	this->m_dropShadow = 2.0f;
 	this->m_textShadow = Text(GridPosition(
 		this->m_text.getPosition().left + this->m_dropShadow,
-		this->m_text.getPosition().right + this->m_dropShadow,
 		this->m_text.getPosition().top + this->m_dropShadow,
+		this->m_text.getPosition().right + this->m_dropShadow,
 		this->m_text.getPosition().bottom + this->m_dropShadow),
 		format,
 		text

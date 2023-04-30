@@ -7,13 +7,14 @@ private:
 	std::vector<std::shared_ptr<UINode>> m_children;
 
 private:
-	void setParent(UINode* node);
 	const UINode* getParent() const;
+	void setParent(UINode* node);
 
 public:
 	D2D1::Matrix3x2F getHierarchyMatrix() const;
-	// Returns true if successfully added node as child
-	bool addChild(const std::shared_ptr<UINode>& node);
+	// Returns true if successfully added node as child. 
+	// If attachToNodeTree is false the node will not be added to the tree structure.
+	bool addChild(const std::shared_ptr<UINode>& node, bool attachToNodeTree = true);
 	// Creates node and adds as child
 	template<class NODE>
 	std::shared_ptr<NODE> createChild();

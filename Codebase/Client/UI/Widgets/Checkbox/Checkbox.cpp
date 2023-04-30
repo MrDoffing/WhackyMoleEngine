@@ -76,8 +76,8 @@ Checkbox::Checkbox(GridPosition position, std::shared_ptr<TextFormat> format, st
 
 	this->m_text = std::make_unique<Text>(GridPosition(
 		m_checkBoxPosition.rect.left - this->m_currentTextDistance,
-		m_checkBoxPosition.rect.left - 10.0f,
 		m_checkBoxPosition.rect.top,
+		m_checkBoxPosition.rect.left - 10.0f,
 		m_checkBoxPosition.rect.bottom),
 		format,
 		text

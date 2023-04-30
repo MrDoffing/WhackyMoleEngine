@@ -6,16 +6,6 @@
 #include "Settings.h"
 #include "Graphics.h"
 
-void LobbyUIState::nullifyPlayerNamesAndReady()
-{
-	for (size_t i = 0; i < ARRAYSIZE(m_playerNames); i++)
-	{
-		m_playerNames[i].m_playerName->setText(L"----------");
-		m_playerNames[i].m_playerReady->setCheckedStatus(false);
-		m_playerNames[i].m_color->setButtonColor(Color(0xffffff, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
-	}
-}
-
 void LobbyUIState::syncFlipThroughSetting(FlipThroughTypes type, int newSetting)
 {
 	m_currentFlipThroughSetOption[type] = newSetting;
@@ -86,7 +76,7 @@ void LobbyUIState::setColorSelectionSectionPosition(int playerListIndex)
 		{ // background
 			float2 size = colorSectionSize;
 			float2 pos = colorSectionPosition;
-			m_colorSelectionSection->setGridPosition(GridPosition(pos.x, pos.x + size.x, pos.y - size.y / 2, pos.y + size.y / 2));
+			m_colorSelectionSection->setGridPosition(GridPosition(pos, size, HorAlign::Left, VerAlign::Center));
 		}
 		{ // colors
 			float2 size = colorItemSize;
@@ -96,7 +86,7 @@ void LobbyUIState::setColorSelectionSectionPosition(int playerListIndex)
 				int x = i % colorItemRowCount;
 				int y = i / colorItemRowCount;
 				float2 pos = colorItemBasePos + float2(x * (colorItemSize.x + colorItemStep.x), y * (colorItemSize.y + colorItemStep.y));
-				m_colorOptions[i]->setGridPosition(GridPosition(pos.x - size.x / 2, pos.x + size.x / 2, pos.y - size.y / 2, pos.y + size.y / 2));
+				m_colorOptions[i]->setGridPosition(GridPosition(pos, size));
 			}
 		}
 	}
@@ -160,9 +150,9 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	colorTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
 	m_loadingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), m_titleTextFormat, L"Loading ...");
-	m_loadingImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
+	m_loadingImage = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
 
-	m_blackImage = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"Black.png");
+	m_blackImage = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Black.png");
 
 	// - - Options - -
 
@@ -195,52 +185,24 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	// player list section
 	float2 screenSize((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 	{
+		float headerHeight = 50.f;
 		float itemHeight = 25;
 		float itemStep = 25;
-		m_playerListSectionPosition = float2(screenSize.x / 2, 200);
-		m_playerListSectionSize = float2(400, 50 + 20 + MAX_PLAYER_COUNT * itemHeight + (MAX_PLAYER_COUNT - 1) * itemStep + 20);
+		m_playerListSectionPosition = float2(screenSize.x / 2, 200 + headerHeight);
+		m_playerListSectionSize = float2(400, 20 + MAX_PLAYER_COUNT * itemHeight + (MAX_PLAYER_COUNT - 1) * itemStep + 20);
 		{ // main section
 			float2 pos = m_playerListSectionPosition;
-			m_playerListSection = std::make_shared<UIGroup>();
+			m_playerListSection = std::make_shared<WindowPanel>(GridPosition(float2(), m_playerListSectionSize, HorAlign::Center, VerAlign::Top), L"Players", headerHeight);
 			m_playerListSection->setTranslation(pos);
-		}
-		{ // background
-			float2 pos(0, 0);
-			float2 size = m_playerListSectionSize;
-			std::shared_ptr<PlainSquare> playerListBackground = std::make_unique<PlainSquare>(GridPosition(pos, size, HorAlign::Center, VerAlign::Top));
-			m_playerListSection->addChild(playerListBackground);
-			playerListBackground->setRoundness(5.0f);
-			playerListBackground->setOpacity(0.5f);
-			playerListBackground->setOutlineRender(true);
-			playerListBackground->setColor(0x000000);
-			playerListBackground->setOutlineColor(0xffffff);
-
-		}
-		{ // header background
-			float2 pos(0, 0);
-			float2 size(m_playerListSectionSize.x, 50);
-			std::shared_ptr<PlainSquare> headerBackground = std::make_unique<PlainSquare>(GridPosition(pos, size, HorAlign::Center, VerAlign::Top));
-			m_playerListSection->addChild(headerBackground);
-			headerBackground->setRoundness(5.0f);
-			headerBackground->setOpacity(1.0f);
-			headerBackground->setOutlineRender(true);
-			headerBackground->setColor(0x000000);
-			headerBackground->setOutlineColor(0xffffff);
-		}
-		{ // player text
-			float2 pos = float2(-m_playerListSectionSize.x / 2 + 20, 50.f / 2);
-			float2 size(m_playerListSectionSize.x, 25);
-			std::shared_ptr<Text> playerText = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), colorTextFormat, L"Players");
-			m_playerListSection->addChild(playerText);
 		}
 		{ // teams checkbox
 			float2 size(30, 30);
-			float2 pos = float2(m_playerListSectionSize.x / 2 - size.x / 2 - 20, 50.f / 2);
+			float2 pos = float2(m_playerListSectionSize.x / 2 - size.x / 2 - 20, -headerHeight / 2);
 			m_teamsCheck = std::make_shared<Checkbox>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), colorTextFormat, L"Teams:", 110);
 			m_playerListSection->addChild(m_teamsCheck);
 		}
 		{ // players
-			float2 listBeginPos = float2(0, 50.f + 20 + itemHeight / 2);
+			float2 listBeginPos = float2(0, 20 + itemHeight / 2);
 			{ // local client player background
 				std::shared_ptr<UIGroup> playerBackground = std::make_shared<UIGroup>();
 				playerBackground->setTranslation(listBeginPos);
@@ -288,11 +250,12 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		}
 		{ // ready button
 			float2 size(150, 50);
-			float2 pos = float2(0, m_playerListSectionSize.y + size.y / 4);
-			m_readyButton = std::make_shared<Button>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), m_buttonFormat, L"READY", 10.0f);
+			float2 pos = float2(0, m_playerListSectionSize.y + 20);
+			m_readyButton = std::make_shared<Button>(GridPosition(pos, size, HorAlign::Center, VerAlign::Top), m_buttonFormat, L"READY", 10.0f);
 			m_playerListSection->addChild(m_readyButton);
-			m_readyButton->setButtonColor(Color(0x000000, 1.0f), Color(0x202020, 1.0f), Color(0x404040, 1.0f));
-			m_readyButton->setButtonOutlineColor(Color(0xffffff, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
+			m_readyButton->setButtonColor(UIPalette::Purple, UIPalette::Purple, UIPalette::Purple);
+			m_readyButton->setButtonOutlineColor(UIPalette::Transparent, UIPalette::White, UIPalette::CarrotOrange);
+			m_readyButton->setButtonOutlineThickness(2.5f);
 		}
 		{ // countdown
 			m_countDown = std::make_shared<Text>(GridPosition(float2(0, m_playerListSectionSize.y + 75), float2(100.0f, 50.0f)), m_titleTextFormat, L"");
@@ -334,38 +297,10 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		float2 headerSize(400, 50);
 		float2 playerQueueSectionSize(400, headerSize.y + padding * 2 + nrOfItems * itemHeight + (nrOfItems - 1) * itemStep);
 		{ // Main Section Group
-			float2 pos(screenSize.x - playerQueueSectionSize.x / 2 - 50, playerQueueSectionSize.y / 2 + 50);
-			m_playerQueueSection = std::make_shared<UIGroup>();
-			m_playerQueueSection->setGridPosition(GridPosition(pos.x, pos.x, pos.y, pos.y));
+			float headerSize = 50.f;
+			float2 pos(screenSize.x - playerQueueSectionSize.x / 2 - 50, playerQueueSectionSize.y / 2 + 50 + headerSize);
+			m_playerQueueSection = std::make_shared<WindowPanel>(GridPosition(float2(), playerQueueSectionSize), L"Queued Players", headerSize);
 			m_playerQueueSection->setTranslation(pos);
-		}
-		{ // background
-			float2 size = playerQueueSectionSize;
-			float2 pos(0, 0);
-			std::shared_ptr<PlainSquare> shape = std::make_shared<PlainSquare>(GridPosition(pos.x - size.x / 2, pos.x + size.x / 2, pos.y - size.y / 2, pos.y + size.y / 2));
-			m_playerQueueSection->addChild(shape);
-			shape->setRoundness(5.0f);
-			shape->setOpacity(0.5f);
-			shape->setOutlineRender(true);
-			shape->setColor(0x000000);
-			shape->setOutlineColor(0xffffff);
-		}
-		{ // header background
-			float2 size = headerSize;
-			float2 pos(0, -playerQueueSectionSize.y / 2);
-			std::shared_ptr<PlainSquare> shape = std::make_shared<PlainSquare>(GridPosition(pos, size, HorAlign::Center, VerAlign::Top));
-			m_playerQueueSection->addChild(shape);
-			shape->setRoundness(5.0f);
-			shape->setOpacity(1.0f);
-			shape->setOutlineRender(true);
-			shape->setColor(0x000000);
-			shape->setOutlineColor(0xffffff);
-		}
-		{ // header
-			float2 size(300, 25);
-			float2 pos(-playerQueueSectionSize.x / 2 + 20 + size.x / 2, -playerQueueSectionSize.y / 2 + headerSize.y / 2);
-			std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), colorTextFormat, L"Queued Players");
-			m_playerQueueSection->addChild(shape);
 		}
 		{ // items
 			float2 itemSize(300, itemHeight);
@@ -386,9 +321,10 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 
 	// Setup Tab Section
 	{
-		float2 sectionSize(400, screenSize.y);
+		m_setupTabSectionSize = float2(400, screenSize.y);
+		float2 sectionSize = m_setupTabSectionSize;
 		{ // Main Section Group
-			float2 pos(0, 0);
+			float2 pos(-sectionSize.x, 0);
 			m_setupTabSection = std::make_shared<UIGroup>();
 			m_setupTabSection->setTranslation(pos);
 		}
@@ -398,35 +334,37 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			std::shared_ptr<PlainSquare> shape = std::make_shared<PlainSquare>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
 			m_setupTabSection->addChild(shape);
 			shape->setRoundness(5.0f);
-			shape->setOpacity(0.5f);
 			shape->setOutlineRender(false);
-			shape->setColor(0x000000);
+			shape->setColor(UIPalette::BlackPurple);
+			shape->setOpacity(0.5f);
 		}
 		{ // tab button
-			float2 size(130, 50);
-			float2 pos(sectionSize.x, 80);
-			std::shared_ptr<Button> shape = std::make_shared<Button>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_buttonFormat, L"Setup");
+			float2 size(160, 30 + 20);
+			float2 pos(sectionSize.x, 105);
+			std::shared_ptr<Button> shape = std::make_shared<Button>(GridPosition(float2(), size, HorAlign::Left, VerAlign::Center), m_buttonFormat, L"Settings");
+			shape->setTranslation(pos);
+			shape->setButtonColor(UIPalette::Purple, UIPalette::Purple, UIPalette::Purple);
+			shape->setButtonOutlineColor(UIPalette::White, UIPalette::White, UIPalette::CarrotOrange);
+			shape->setButtonOutlineThickness(2.5f);
 			m_setupTabSection->addChild(shape);
 			m_setupTabButton = shape;
-			shape->setButtonColor(0x000000, 0x404040, 0x000000);
-			shape->setButtonOutlineColor(0xffffff, 0xffffff, 0xffffff);
-			shape->setButtonOutlineThickness(3);
 		}
 		{ // background edge
-			float2 size(12, sectionSize.y + 10);
+			float2 size(10, sectionSize.y + 10);
 			float2 pos(sectionSize.x, 0);
 			std::shared_ptr<PlainSquare> shape = std::make_shared<PlainSquare>(GridPosition(pos, size, HorAlign::Center, VerAlign::Top));
 			m_setupTabSection->addChild(shape);
 			shape->setRoundness(0.0f);
 			shape->setOpacity(1.0f);
 			shape->setOutlineRender(true);
-			shape->setColor(0x000000);
+			shape->setColor(UIPalette::DarkPurple);
 			shape->setOutlineColor(0xffffff);
-			shape->setOutlineSize(3);
+			shape->setOutlineSize(2.5f);
 		}
 		{ // setup tab content
 			std::shared_ptr<UIGroup> setupTabContent = std::make_shared<UIGroup>();
 			setupTabContent->setTranslation(sectionSize / 2);
+			m_setupTabContent = setupTabContent;
 			m_setupTabSection->addChild(setupTabContent);
 			{ // Game Sliders
 				uint8_t sliderHeight = 22;
@@ -543,7 +481,6 @@ void LobbyUIState::update(double dt)
 	//TODO set lobby name
 	//TODO get names and ready state, also make additional if necessary
 	std::vector<ServerToClient::ReadySet>* playerReadys = &Client::getInstance()->m_readySet;
-	nullifyPlayerNamesAndReady();
 	// find local player index
 	int localPlayerIndex = -1;
 	for (size_t i = 0; i < playerReadys->size(); i++)
@@ -554,12 +491,52 @@ void LobbyUIState::update(double dt)
 		}
 	}
 	// update lobby player
+	for (size_t i = 0; i < ARRAYSIZE(m_playerNames); i++)
+	{
+		if (i < playerReadys->size()) {
+			// slot has player
+			const ServerToClient::ReadySet& playerInfo = playerReadys->at(i);
+
+			m_playerNames[i].m_playerName->setText(playerInfo.name);
+			m_playerNames[i].m_playerName->setColor((localPlayerIndex != -1 && localPlayerIndex == i) ? Color(0xf79617, 1.0f) : Color(0xffffff, 1.0f));
+			m_playerNames[i].m_playerReady->setVisibility(true);
+			m_playerNames[i].m_playerReady->setCheckedStatus(playerInfo.readyState);
+			float3 color = playerInfo.color;
+			float darkenFactor = 0.65f;
+			unsigned long colorHex = (((int)(color.x * 255) & 0xff) << 16) + (((int)(color.y * 255) & 0xff) << 8) + ((int)(color.z * 255) & 0xff);
+			unsigned long hoverHex = (((int)(color.x * 255 * darkenFactor) & 0xff) << 16) + (((int)(color.y * 255 * darkenFactor) & 0xff) << 8) + ((int)(color.z * 255 * darkenFactor) & 0xff);
+			if (localPlayerIndex != -1 && localPlayerIndex == i) {
+				m_playerNames[i].m_color->setButtonColor(Color(colorHex, 1.0f), Color(hoverHex, 1.0f), Color(colorHex, 1.0f));
+				m_playerNames[i].m_color->setButtonOutlineColor(Color(0xffffff, 1.0f), Color(0xf79617, 1.0f), Color(0xffffff, 1.0f));
+			}
+			else {
+				m_playerNames[i].m_color->setButtonColor(Color(colorHex, 1.0f), Color(colorHex, 1.0f), Color(colorHex, 1.0f));
+				m_playerNames[i].m_color->setButtonOutlineColor(Color(0xffffff, 1.f), Color(0xffffff, 1.f), Color(0xffffff, 1.f));
+			}
+
+			bool isLocalPlayer = (playerInfo.playerId == Client::getInstance()->m_clientId);
+			if (isLocalPlayer)
+			{
+				m_readyButton->setText(playerInfo.readyState ? L"UNREADY" : L"READY");
+			}
+		}
+		else {
+			// empty slot
+			m_playerNames[i].m_playerName->setText(L"----------");
+			m_playerNames[i].m_playerReady->setCheckedStatus(false);
+			m_playerNames[i].m_playerReady->setVisibility(false);
+			m_playerNames[i].m_color->setButtonColor(Color(0xffffff, 0.2f), Color(0xffffff, 1.f), Color(0xffffff, 1.f));
+			m_playerNames[i].m_color->setButtonOutlineColor(Color(0xffffff, 0.2f), Color(0xffffff, 1.f), Color(0xffffff, 1.f));
+		}
+	}
 	for (size_t i = 0; i < playerReadys->size(); i++)
 	{
-		m_playerNames[i].m_playerName->setText(playerReadys->at(i).name);
+		const ServerToClient::ReadySet& playerInfo = playerReadys->at(i);
+
+		m_playerNames[i].m_playerName->setText(playerInfo.name);
 		m_playerNames[i].m_playerName->setColor((localPlayerIndex != -1 && localPlayerIndex == i) ? Color(0xf79617, 1.0f) : Color(0xffffff, 1.0f));
-		m_playerNames[i].m_playerReady->setCheckedStatus(playerReadys->at(i).readyState);
-		float3 color = playerReadys->at(i).color;
+		m_playerNames[i].m_playerReady->setCheckedStatus(playerInfo.readyState);
+		float3 color = playerInfo.color;
 		float darkenFactor = 0.65f;
 		unsigned long colorHex = (((int)(color.x * 255) & 0xff) << 16) + (((int)(color.y * 255) & 0xff) << 8) + ((int)(color.z * 255) & 0xff);
 		unsigned long hoverHex = (((int)(color.x * 255 * darkenFactor) & 0xff) << 16) + (((int)(color.y * 255 * darkenFactor) & 0xff) << 8) + ((int)(color.z * 255 * darkenFactor) & 0xff);
@@ -571,16 +548,10 @@ void LobbyUIState::update(double dt)
 			m_playerNames[i].m_color->setButtonColor(Color(colorHex, 1.0f), Color(colorHex, 1.0f), Color(colorHex, 1.0f));
 		}
 
-		if (playerReadys->at(i).playerId == Client::getInstance()->m_clientId)
+		bool isLocalPlayer = (playerInfo.playerId == Client::getInstance()->m_clientId);
+		if (isLocalPlayer)
 		{
-			if (playerReadys->at(i).readyState)
-			{
-				m_readyButton->setText(L"UNREADY");
-			}
-			else
-			{
-				m_readyButton->setText(L"READY");
-			}
+			m_readyButton->setText(playerInfo.readyState ? L"UNREADY" : L"READY");
 		}
 	}
 	// update ready button
@@ -730,179 +701,194 @@ void LobbyUIState::update(double dt)
 		m_countDown->setVisibility(false);
 	}
 
-	{ // setup tab interaction and animation
-		float2 mp((float)IO::get()->getMouseCoordinates().x, (float)IO::get()->getMouseCoordinates().y);
-		m_setupTab_isOpen = (mp.x > 0 && mp.x < 400); // if mouse within setting region
-		//if (m_setupTabButton->checkMouseClick())
-		//	m_setupTab_isOpen = !m_setupTab_isOpen;
-
-		m_setupTab_anim_timer = Clamp(m_setupTab_anim_timer + (float)dt * (m_setupTab_isOpen ? 1.0f : -1.0f), 0.0f, m_setupTab_anim_duration);
-		float anim = m_setupTab_anim_timer / m_setupTab_anim_duration;
-		float intensity = 1.5f;
-		float anim_f = 1 - pow(cos((anim + 1) * 3.1415f * 0.5f) + 1, intensity);
-		float2 pos = m_setupTabSection->getTranslation();
-		pos.x = Map(anim_f, 0, 1, -400, 0);
-		m_setupTabSection->setTranslation(pos);
-	}
-
 	// -- Options --
-	bool optionsChanged = false;
+	bool openSettings = !Client::getInstance()->m_lobbySettings.lockedSettings;
+	m_setupTabContent->setVisibility(openSettings);
+	if (openSettings) {
+		bool optionsChanged = false;
 
-	//Cant change options after count down started
-	if (Client::getInstance()->m_gameState == ClientGameState::lobby)
-	{
-		//Reset button
-		if (m_resetOption->checkMouseClick())
+		float2 size(160, 30 + 20);
+		m_setupTabButton->setGridPosition(GridPosition(float2(), size, HorAlign::Left, VerAlign::Center));
+		m_setupTabButton->setText(L"Settings");
+
+		// setup tab interaction and animation
 		{
-			//Set standard settings
-			for (size_t i = 0; i < FlipThroughTypesMax; i++)
-			{
-				m_currentFlipThroughSetOption[i] = m_options[i][2];
-				syncFlipThroughSetting(FlipThroughTypes(i), m_currentFlipThroughSetOption[i]);
-			}
+			float2 mp((float)IO::get()->getMouseCoordinates().x, (float)IO::get()->getMouseCoordinates().y);
+			m_setupTab_isOpen = (mp.x > 0 && mp.x < m_setupTabSectionSize.x); // if mouse within setting region
+			//if (m_setupTabButton->checkMouseClick())
+			//	m_setupTab_isOpen = !m_setupTab_isOpen;
 
-			m_gameRuleSliders[GameTime]->ruleSlider->setCurrentValue(m_standardGameTime);
-			m_gameRuleSliders[PointsToWin]->ruleSlider->setCurrentValue(m_standardPointsToWin);
-			m_gameRuleSliders[WormCount]->ruleSlider->setCurrentValue((float)m_standardWormCount);
-			m_teamsCheck->setCheckedStatus(false);
-
-			//Stream settings TODO:: ADD POWER UPS AND HOTSPOTS
-			Client::getInstance()->sendTCPData(ClientToServer::SetGameTime, int(m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue()));
-			Client::getInstance()->sendTCPData(ClientToServer::SetPointsToWin, int(m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue()));
-			Client::getInstance()->sendTCPData(ClientToServer::SetWormCount, int(m_gameRuleSliders[WormCount]->ruleSlider->getSliderValue()));
-			Client::getInstance()->sendTCPData(ClientToServer::SetMineralDensity, m_currentFlipThroughSetOption[MineralDensity]);
-			Client::getInstance()->sendTCPData(ClientToServer::SetMapSize, float(m_currentFlipThroughSetOption[MapSize]));
-			Client::getInstance()->sendTCPData(ClientToServer::SetHotSpotFrequency, m_currentFlipThroughSetOption[HotSpotFreq]);
-			Client::getInstance()->sendTCPData(ClientToServer::SetPowerUpFrequency, m_currentFlipThroughSetOption[PowerUpFreq]);
-			Client::getInstance()->sendTCPData(ClientToServer::SetTeams, false);
-
-			optionsChanged = true;
+			m_setupTab_anim_timer = Clamp(m_setupTab_anim_timer + (float)dt * (m_setupTab_isOpen ? 1.0f : -1.0f), 0.0f, m_setupTab_anim_duration);
+			float anim = m_setupTab_anim_timer / m_setupTab_anim_duration;
+			float intensity = 1.5f;
+			float anim_f = 1 - pow(cos((anim + 1) * 3.1415f * 0.5f) + 1, intensity);
+			float2 pos = m_setupTabSection->getTranslation();
+			pos.x = Map(anim_f, 0, 1, -400, 0);
+			m_setupTabSection->setTranslation(pos);
 		}
 
-		//Seed input
-		if (m_seedInput->checkInput((float)dt))
+		//Cant change options after count down started
+		if (Client::getInstance()->m_gameState == ClientGameState::lobby)
 		{
-
-			if (isNumber(m_seedInput->getInput()))
+			//Reset button
+			if (m_resetOption->checkMouseClick())
 			{
-				int input = -1;
-				try
+				//Set standard settings
+				for (size_t i = 0; i < FlipThroughTypesMax; i++)
 				{
-					throw stoi(m_seedInput->getInput());
-				}
-				catch (const std::exception&)
-				{
-					m_seedInput->setError(L"Invalid number");
-				}
-				catch (int i)
-				{
-					input = i;
+					m_currentFlipThroughSetOption[i] = m_options[i][2];
+					syncFlipThroughSetting(FlipThroughTypes(i), m_currentFlipThroughSetOption[i]);
 				}
 
-				if (input > 0 && input <= MAXINT32)
+				m_gameRuleSliders[GameTime]->ruleSlider->setCurrentValue(m_standardGameTime);
+				m_gameRuleSliders[PointsToWin]->ruleSlider->setCurrentValue(m_standardPointsToWin);
+				m_gameRuleSliders[WormCount]->ruleSlider->setCurrentValue((float)m_standardWormCount);
+				m_teamsCheck->setCheckedStatus(false);
+
+				//Stream settings TODO:: ADD POWER UPS AND HOTSPOTS
+				Client::getInstance()->sendTCPData(ClientToServer::SetGameTime, int(m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue()));
+				Client::getInstance()->sendTCPData(ClientToServer::SetPointsToWin, int(m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue()));
+				Client::getInstance()->sendTCPData(ClientToServer::SetWormCount, int(m_gameRuleSliders[WormCount]->ruleSlider->getSliderValue()));
+				Client::getInstance()->sendTCPData(ClientToServer::SetMineralDensity, m_currentFlipThroughSetOption[MineralDensity]);
+				Client::getInstance()->sendTCPData(ClientToServer::SetMapSize, float(m_currentFlipThroughSetOption[MapSize]));
+				Client::getInstance()->sendTCPData(ClientToServer::SetHotSpotFrequency, m_currentFlipThroughSetOption[HotSpotFreq]);
+				Client::getInstance()->sendTCPData(ClientToServer::SetPowerUpFrequency, m_currentFlipThroughSetOption[PowerUpFreq]);
+				Client::getInstance()->sendTCPData(ClientToServer::SetTeams, false);
+
+				optionsChanged = true;
+			}
+
+			//Seed input
+			if (m_seedInput->checkInput((float)dt))
+			{
+
+				if (isNumber(m_seedInput->getInput()))
 				{
-					Client::getInstance()->sendTCPData(ClientToServer::packageType::SetSeed, input);
-					optionsChanged = true;
+					int input = -1;
+					try
+					{
+						throw stoi(m_seedInput->getInput());
+					}
+					catch (const std::exception&)
+					{
+						m_seedInput->setError(L"Invalid number");
+					}
+					catch (int i)
+					{
+						input = i;
+					}
+
+					if (input > 0 && input <= MAXINT32)
+					{
+						Client::getInstance()->sendTCPData(ClientToServer::packageType::SetSeed, input);
+						optionsChanged = true;
+					}
+					else
+					{
+						m_seedInput->setError(L"Invalid number");
+					}
 				}
 				else
 				{
-					m_seedInput->setError(L"Invalid number");
+					m_seedInput->setError(L"Please enter a number");
 				}
-			}
-			else
+			};
+
+			//Game time
+			if (m_gameRuleSliders[GameTime]->ruleSlider->checkMouseHold())
 			{
-				m_seedInput->setError(L"Please enter a number");
-			}
-		};
-
-		//Game time
-		if (m_gameRuleSliders[GameTime]->ruleSlider->checkMouseHold())
-		{
-			Client::getInstance()->sendTCPData(ClientToServer::SetGameTime, int(m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue()));
-			optionsChanged = true;
-		}
-
-		//Points to win
-		if (m_gameRuleSliders[PointsToWin]->ruleSlider->checkMouseHold())
-		{
-			Client::getInstance()->sendTCPData(ClientToServer::SetPointsToWin, int(m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue()));
-			optionsChanged = true;
-		}
-
-		//Worm Count
-		if (m_gameRuleSliders[WormCount]->ruleSlider->checkMouseHold())
-		{
-			Client::getInstance()->sendTCPData(ClientToServer::SetWormCount, int(m_gameRuleSliders[WormCount]->ruleSlider->getSliderValue()));
-			optionsChanged = true;
-		}
-
-		//Teams toggle
-		if (m_teamsCheck->checkIfMouseChecked())
-		{
-			Client::getInstance()->m_teams = true;
-			Client::getInstance()->sendTCPData(ClientToServer::SetTeams, true);
-			optionsChanged = true;
-		}
-		else if (m_teamsCheck->checkIfMouseUnchecked())
-		{
-			Client::getInstance()->m_teams = false;
-			Client::getInstance()->sendTCPData(ClientToServer::SetTeams, false);
-			optionsChanged = true;
-		}
-
-		for (size_t i = 0; i < GameRuleSliderTypes::SliderMax; i++)
-			m_gameRuleSliders[i]->updateInteraction();
-
-		// Update flip through
-		for (size_t i = 0; i < FlipThroughTypesMax; i++)
-		{
-			if (m_flipThroughOptions[i]->updateInteraction())
-			{
+				Client::getInstance()->sendTCPData(ClientToServer::SetGameTime, int(m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue()));
 				optionsChanged = true;
-				m_currentFlipThroughSetOption[i] = m_options[i][m_flipThroughOptions[i]->vectorIndex];
+			}
 
-				switch (i)
+			//Points to win
+			if (m_gameRuleSliders[PointsToWin]->ruleSlider->checkMouseHold())
+			{
+				Client::getInstance()->sendTCPData(ClientToServer::SetPointsToWin, int(m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue()));
+				optionsChanged = true;
+			}
+
+			//Worm Count
+			if (m_gameRuleSliders[WormCount]->ruleSlider->checkMouseHold())
+			{
+				Client::getInstance()->sendTCPData(ClientToServer::SetWormCount, int(m_gameRuleSliders[WormCount]->ruleSlider->getSliderValue()));
+				optionsChanged = true;
+			}
+
+			//Teams toggle
+			if (m_teamsCheck->checkIfMouseChecked())
+			{
+				Client::getInstance()->m_teams = true;
+				Client::getInstance()->sendTCPData(ClientToServer::SetTeams, true);
+				optionsChanged = true;
+			}
+			else if (m_teamsCheck->checkIfMouseUnchecked())
+			{
+				Client::getInstance()->m_teams = false;
+				Client::getInstance()->sendTCPData(ClientToServer::SetTeams, false);
+				optionsChanged = true;
+			}
+
+			for (size_t i = 0; i < GameRuleSliderTypes::SliderMax; i++)
+				m_gameRuleSliders[i]->updateInteraction();
+
+			// Update flip through
+			for (size_t i = 0; i < FlipThroughTypesMax; i++)
+			{
+				if (m_flipThroughOptions[i]->updateInteraction())
 				{
-				case MineralDensity:
-					Client::getInstance()->sendTCPData(ClientToServer::SetMineralDensity, m_currentFlipThroughSetOption[MineralDensity]);
-					break;
-				case MapSize:
-					Client::getInstance()->sendTCPData(ClientToServer::SetMapSize, float(m_currentFlipThroughSetOption[MapSize]));
-					break;
-				case HotSpotFreq:
-					Client::getInstance()->sendTCPData(ClientToServer::SetHotSpotFrequency, m_currentFlipThroughSetOption[HotSpotFreq]);
-					break;
-				case PowerUpFreq:
-					Client::getInstance()->sendTCPData(ClientToServer::SetPowerUpFrequency, m_currentFlipThroughSetOption[PowerUpFreq]);
-					break;
-				default:
-					break;
+					optionsChanged = true;
+					m_currentFlipThroughSetOption[i] = m_options[i][m_flipThroughOptions[i]->vectorIndex];
+
+					switch (i)
+					{
+					case MineralDensity:
+						Client::getInstance()->sendTCPData(ClientToServer::SetMineralDensity, m_currentFlipThroughSetOption[MineralDensity]);
+						break;
+					case MapSize:
+						Client::getInstance()->sendTCPData(ClientToServer::SetMapSize, float(m_currentFlipThroughSetOption[MapSize]));
+						break;
+					case HotSpotFreq:
+						Client::getInstance()->sendTCPData(ClientToServer::SetHotSpotFrequency, m_currentFlipThroughSetOption[HotSpotFreq]);
+						break;
+					case PowerUpFreq:
+						Client::getInstance()->sendTCPData(ClientToServer::SetPowerUpFrequency, m_currentFlipThroughSetOption[PowerUpFreq]);
+						break;
+					default:
+						break;
+					}
 				}
 			}
 		}
+		if (optionsChanged)
+		{
+			//Set upper limit for score goal
+			//m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(1.f, float(max(float(m_currentFlipThroughSetOption[MineralDensity] * m_currentFlipThroughSetOption[MapSize] / tempNrOfPlayers) * 1.2f, 10.f)));
+			Client::getInstance()->sendTCPData(ClientToServer::SetPointsToWin, int(m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue()));
+
+			//Smooths out setting settings
+			Client::getInstance()->setLobbySettings(
+				(int)m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue(),
+				(int)m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue(),
+				(int)m_gameRuleSliders[WormCount]->ruleSlider->getSliderValue(),
+				m_currentFlipThroughSetOption[MineralDensity],
+				(float)m_currentFlipThroughSetOption[MapSize],
+				Client::getInstance()->m_lobbySettings.seed,
+				Client::getInstance()->m_lobbySettings.teams
+			);
+		}
+
+		m_gameRuleSliders[GameTime]->ruleDescriptor->setText(L"Game time: " + std::to_wstring((UINT)m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue()) + L" min");
+		m_gameRuleSliders[PointsToWin]->ruleDescriptor->setText(L"Points to win: " + std::to_wstring((UINT)m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue()));
+		m_gameRuleSliders[WormCount]->ruleDescriptor->setText(L"Larry Count: " + std::to_wstring((UINT)m_gameRuleSliders[WormCount]->ruleSlider->getSliderValue()));
 	}
-	if (optionsChanged)
-	{
-		//Set upper limit for score goal
-		//m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(1.f, float(max(float(m_currentFlipThroughSetOption[MineralDensity] * m_currentFlipThroughSetOption[MapSize] / tempNrOfPlayers) * 1.2f, 10.f)));
-		Client::getInstance()->sendTCPData(ClientToServer::SetPointsToWin, int(m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue()));
+	else {
+		// settings locked
 
-		//Smooths out setting settings
-		Client::getInstance()->setLobbySettings(
-			(int)m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue(),
-			(int)m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue(),
-			(int)m_gameRuleSliders[WormCount]->ruleSlider->getSliderValue(),
-			m_currentFlipThroughSetOption[MineralDensity],
-			(float)m_currentFlipThroughSetOption[MapSize],
-			Client::getInstance()->m_lobbySettings.seed,
-			Client::getInstance()->m_lobbySettings.teams
-		);
+		float2 size(160, 30 * 2 + 20);
+		m_setupTabButton->setGridPosition(GridPosition(float2(), size, HorAlign::Left, VerAlign::Center));
+		m_setupTabButton->setText(L"Settings (LOCKED)");
 	}
-
-	m_gameRuleSliders[GameTime]->ruleDescriptor->setText(L"Game time: " + std::to_wstring((UINT)m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue()) + L" min");
-	m_gameRuleSliders[PointsToWin]->ruleDescriptor->setText(L"Points to win: " + std::to_wstring((UINT)m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue()));
-	m_gameRuleSliders[WormCount]->ruleDescriptor->setText(L"Larry Count: " + std::to_wstring((UINT)m_gameRuleSliders[WormCount]->ruleSlider->getSliderValue()));
-
 }
 
 void LobbyUIState::draw()
@@ -977,7 +963,7 @@ void LobbyUIState::play()
 	{
 		pop_one(false);
 	}*/
-	m_background = std::make_unique<Image>(GridPosition(0.0f, (float)Graphics::getInstance()->getScreenSize().x, 0.0f, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
+	m_background = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 	IO::get()->setMouseModeAbsolute();
 	Client::getInstance()->m_networkActive = true;
 	Client::getInstance()->resetReadySet();

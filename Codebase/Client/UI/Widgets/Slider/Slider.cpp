@@ -87,8 +87,8 @@ Slider::Slider(GridPosition position, std::shared_ptr<TextFormat> descriptiveFor
 	this->m_sliderButton = std::make_unique<Button>(
 		GridPosition(
 			this->m_filledBox.rect.right + this->m_buttonWidth,
-			this->m_filledBox.rect.right - this->m_buttonWidth,
 			this->m_filledBox.rect.top,
+			this->m_filledBox.rect.right - this->m_buttonWidth,
 			this->m_filledBox.rect.bottom),
 		descriptiveFormat,
 		L"",
@@ -101,8 +101,8 @@ Slider::Slider(GridPosition position, std::shared_ptr<TextFormat> descriptiveFor
 	this->m_currentTextDistance = this->m_textDistance;
 	this->m_descriptiveText = std::make_unique<Text>(GridPosition(
 		this->m_sliderBox.rect.left - this->m_currentTextDistance,
-		this->m_sliderBox.rect.left - 10.0f,
 		this->m_sliderBox.rect.top,
+		this->m_sliderBox.rect.left - 10.0f,
 		this->m_sliderBox.rect.bottom),
 		descriptiveFormat,
 		text);
@@ -110,8 +110,8 @@ Slider::Slider(GridPosition position, std::shared_ptr<TextFormat> descriptiveFor
 	sliderFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_LEADING);
 	this->m_minText = std::make_unique<Text>(GridPosition(
 		this->m_sliderBox.rect.left - 2.5f,
-		this->m_sliderBox.rect.left + 15.0f,
 		this->m_sliderBox.rect.bottom,
+		this->m_sliderBox.rect.left + 15.0f,
 		this->m_sliderBox.rect.bottom + 25.0f),
 		sliderFormat,
 		std::to_wstring((UINT)m_minValue)
@@ -120,8 +120,8 @@ Slider::Slider(GridPosition position, std::shared_ptr<TextFormat> descriptiveFor
 	sliderFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_TRAILING);
 	this->m_maxText = std::make_unique<Text>(GridPosition(
 		this->m_sliderBox.rect.right - 25.0f,
-		this->m_sliderBox.rect.right,
 		this->m_sliderBox.rect.bottom,
+		this->m_sliderBox.rect.right,
 		this->m_sliderBox.rect.bottom + 25.0f),
 		sliderFormat,
 		std::to_wstring((UINT)m_maxValue)
@@ -130,8 +130,8 @@ Slider::Slider(GridPosition position, std::shared_ptr<TextFormat> descriptiveFor
 	sliderFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_CENTER);
 	this->m_currentText = std::make_unique<Text>(GridPosition(
 		this->m_filledBox.rect.right - (this->m_sliderWidth * 0.15f),
-		this->m_filledBox.rect.right + (this->m_sliderWidth * 0.15f),
 		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.15f),
+		this->m_filledBox.rect.right + (this->m_sliderWidth * 0.15f),
 		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.05f)),
 		sliderFormat,
 		std::to_wstring((UINT)m_sliderValue)

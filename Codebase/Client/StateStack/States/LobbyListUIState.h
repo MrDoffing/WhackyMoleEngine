@@ -21,11 +21,11 @@ private:
 	private:
 		NetShared::LobbyInfo m_lobbyInfo;
 		std::shared_ptr<UIGroup> m_group;
-		std::shared_ptr<Text> m_text_id;
 		std::shared_ptr<Text> m_text_name;
 		std::shared_ptr<Text> m_text_players;
-		std::shared_ptr<Text> m_text_spectators;
 		std::shared_ptr<Text> m_text_status;
+		std::shared_ptr<Text> m_text_settings;
+		std::shared_ptr<Text> m_text_gamemode;
 
 		bool m_isSelected = false;
 
@@ -38,19 +38,28 @@ private:
 		void set(const NetShared::LobbyInfo& lobbyInfo) {
 			m_lobbyInfo = lobbyInfo;
 
-			m_text_id->setText(std::to_wstring(lobbyInfo.id));
 			std::wstring wname = std::wstring(lobbyInfo.name.begin(), lobbyInfo.name.end());
 			m_text_name->setText(wname);
-			m_text_players->setText(std::to_wstring(lobbyInfo.nrOfPlayers) + L" / " + std::to_wstring(lobbyInfo.nrOfMaxPlayers));
-			m_text_spectators->setText(std::to_wstring(lobbyInfo.nrOfSpectators));
-			std::wstring status;
+			std::wstring wstr_players;
+			wstr_players += std::to_wstring(lobbyInfo.nrOfPlayers) + L" / " + std::to_wstring(lobbyInfo.nrOfMaxPlayers);
+			if (lobbyInfo.nrOfSpectators > 0)
+				wstr_players += L" (" + std::to_wstring(lobbyInfo.nrOfSpectators) + L" Queued)";
+			m_text_players->setText(wstr_players);
+			std::wstring wstr_status;
 			if (!lobbyInfo.inLobby)
-				status = L"In Match";
+				wstr_status = L"In Match";
 			else if (lobbyInfo.nrOfPlayers == lobbyInfo.nrOfMaxPlayers)
-				status = L"Full";
+				wstr_status = L"Full";
 			else
-				status = L"Open";
-			m_text_status->setText(status);
+				wstr_status = L"Open";
+			m_text_status->setText(wstr_status);
+			m_text_settings->setText(lobbyInfo.lockedSettings ? L"Default" : L"Custom");
+			std::wstring wstr_gamemode = L"None";
+			if (lobbyInfo.gamemode == GameModeType::FreeForAll)
+				wstr_gamemode = L"Free For All";
+			else if (lobbyInfo.gamemode == GameModeType::Teams)
+				wstr_gamemode = L"Teams";
+			m_text_gamemode->setText(wstr_gamemode);
 		}
 
 		LobbyListItem() {
@@ -61,32 +70,18 @@ private:
 			float padding = 20;
 			float columnOffset = 0;
 			float columnHeight = 25;
-			{ // lobby
-				float columnWidth = 120;
-				float2 pos(columnOffset + padding, 0);
-				float2 size(columnWidth - padding, columnHeight);
-				m_text_id = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), generalTextFormat, L"Lobby");
-				columnOffset += columnWidth;
-			}
 			{ // name
-				float columnWidth = 150;
+				float columnWidth = 310;
 				float2 pos(columnOffset + padding, 0);
 				float2 size(columnWidth - padding, columnHeight);
 				m_text_name = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), generalTextFormat, L"Name");
 				columnOffset += columnWidth;
 			}
 			{ // players
-				float columnWidth = 150;
+				float columnWidth = 220;
 				float2 pos(columnOffset + padding, 0);
 				float2 size(columnWidth - padding, columnHeight);
 				m_text_players = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), generalTextFormat, L"Players");
-				columnOffset += columnWidth;
-			}
-			{ // spectators
-				float columnWidth = 200;
-				float2 pos(columnOffset + padding, 0);
-				float2 size(columnWidth - padding, columnHeight);
-				m_text_spectators = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), generalTextFormat, L"Spectators");
 				columnOffset += columnWidth;
 			}
 			{ // status
@@ -96,26 +91,80 @@ private:
 				m_text_status = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), generalTextFormat, L"Status");
 				columnOffset += columnWidth;
 			}
+			{ // settings
+				float columnWidth = 170;
+				float2 pos(columnOffset + padding, 0);
+				float2 size(columnWidth - padding, columnHeight);
+				m_text_settings = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), generalTextFormat, L"Settings");
+				columnOffset += columnWidth;
+			}
+			{ // settings
+				float columnWidth = 200;
+				float2 pos(columnOffset + padding, 0);
+				float2 size(columnWidth - padding, columnHeight);
+				m_text_gamemode = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), generalTextFormat, L"Game Mode");
+				columnOffset += columnWidth;
+			}
 
 			setGridPosition(GridPosition(float2(), float2(columnOffset, columnHeight), HorAlign::Left, VerAlign::Top));
 			m_group = std::make_shared<UIGroup>();
 			m_group->setTranslation(0, columnHeight / 2); // vertical center
 
 			UINode::addChild(m_group);
-			m_group->addChild(m_text_id);
 			m_group->addChild(m_text_name);
 			m_group->addChild(m_text_players);
-			m_group->addChild(m_text_spectators);
 			m_group->addChild(m_text_status);
+			m_group->addChild(m_text_settings);
+			m_group->addChild(m_text_gamemode);
 		}
 	};
 
 	std::vector<std::shared_ptr<LobbyListItem>> m_lobbyListItems;
 
-	std::shared_ptr<UIGroup> m_serverListSection;
+	float2 m_serverListSectionPosition;
+	float2 m_serverListSectionSize;
+	std::shared_ptr<WindowPanel> m_serverListSection;
 	std::shared_ptr<ScrollableList> m_serverList_scrollableList;
-
 	std::shared_ptr<Button> m_serverList_joinButton;
+
+	NetShared::LobbyCreationInfo m_lobbyCreationInfo;
+	std::shared_ptr<WindowPanel> m_lobbyCreationSection;
+	std::shared_ptr<Input> m_lobbyCreation_name;
+	std::shared_ptr<IntegerStepper> m_lobbyCreation_playerCapacity;
+	std::shared_ptr<Checkbox> m_lobbyCreation_visibility;
+	std::shared_ptr<Checkbox> m_lobbyCreation_customSettings;
+	const std::wstring GAMEMODE_TYPE_STRING[(uint8_t)GameModeType::LENGTH] = {
+		L"None",
+		L"Free For All",
+		L"Teams"
+	};
+	std::shared_ptr<DropDownSelection> m_lobbyCreation_gamemode;
+	std::shared_ptr<Button> m_lobbyCreation_createButton;
+
+	const std::wstring GAMEMODE_FILTER_STRING[(uint8_t)GameModeType::LENGTH] = {
+		L"All",
+		L"Free For All",
+		L"Teams"
+	};
+	struct LobbyFilter {
+		std::wstring nameSearch;
+		bool showCustom = false;
+		bool showOpen = false;
+		GameModeType gamemode = GameModeType::None; // None means to show all
+	};
+	LobbyFilter m_lobbyFilterSettings;
+	bool m_lobbyFilterSettingsUpdated = false;
+	std::shared_ptr<WindowPanel> m_lobbyFilterSection;
+	std::shared_ptr<Input> m_lobbyFilter_nameSearch;
+	std::shared_ptr<Checkbox> m_lobbyFilter_showCustom;
+	std::shared_ptr<Checkbox> m_lobbyFilter_showOpen;
+	std::shared_ptr<DropDownSelection> m_lobbyFilter_gamemodes;
+
+	std::vector<NetShared::LobbyInfo> m_preLobbies; // used to check if new lobbies have changed anything
+
+	// Returns true if main string contains sub string.
+	static bool checkForSubString(std::wstring mainStr, std::wstring subStr, bool caseSensitive);
+	void updateLobbyListItems();
 
 public:
 	LobbyListUIState();

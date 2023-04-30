@@ -153,6 +153,14 @@ HRESULT Graphics2D::CreateRadialGradientBrush(const D2D1_RADIAL_GRADIENT_BRUSH_P
 	return ret;
 }
 
+HRESULT Graphics2D::CreateLinearGradientBrush(const D2D1_LINEAR_GRADIENT_BRUSH_PROPERTIES& linearGradientBrushProperties, ID2D1GradientStopCollection* gradientStopCollection, ID2D1LinearGradientBrush** linearGradientBrush)
+{
+	Graphics::lockDC();
+	auto ret = Graphics::getInstance()->get2DdeviceContext()->CreateLinearGradientBrush(linearGradientBrushProperties, gradientStopCollection, linearGradientBrush);
+	Graphics::unlockDC();
+	return ret;
+}
+
 void Graphics2D::FillGeometry(ID2D1Geometry* geometry, ID2D1Brush* brush, ID2D1Brush* opacityBrush)
 {
 	Graphics::lockDC();

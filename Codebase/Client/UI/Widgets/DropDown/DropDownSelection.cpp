@@ -14,33 +14,18 @@ DropDownSelection::DropDownSelection(GridPosition position, std::shared_ptr<Text
 	float m_textPadding = 5.0f;
 	this->m_adjustment = 5.0f;
 
+	m_dropdownGroup = std::make_shared<UIGroup>();
+
 	//Create option object
-	m_dropDownOptions.push_back(std::make_unique<Button>(GridPosition(
-		m_selectedDropDownOption->getPosition().m_left,
-		m_selectedDropDownOption->getPosition().m_right,
-		m_selectedDropDownOption->getPosition().m_bottom,
-		m_selectedDropDownOption->getPosition().m_bottom + this->m_optionWidth),
-		dropDownFormat,
-		SelectedDropDown,
-		m_textPadding,
-		0.0f)
-	);
-
-	this->m_dropDownOptions.back()->setScalable(false);
-
-	// Change text color for the recently added button/option.
-	this->m_dropDownOptions.back()->setTextColor(Color(0xffffff, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
-	this->m_dropDownOptions.back()->setButtonColor(Color(0x6b3e75, 1.0f), Color(0x905ea9, 1.0f), Color(0x45293f, 1.0f));
-	this->m_dropDownOptions.back()->displayTextDropShadow(false);
-	this->m_dropDownOptions.back()->displayRoundedButtonCorners(false);
+	addDropDownOption(SelectedDropDown, dropDownFormat);
 
 	// Create text object
 	this->m_textDistance = textDistanceToDropDown;
 	this->m_currentTextDistance = textDistanceToDropDown;
-	this->m_text = std::make_unique<Text>(GridPosition(
+	this->m_text = std::make_shared<Text>(GridPosition(
 		this->m_selectedDropDownOption.get()->getPosition().m_left - this->m_currentTextDistance,
-		this->m_selectedDropDownOption.get()->getPosition().m_left - 10.0f,
 		this->m_selectedDropDownOption.get()->getPosition().m_top,
+		this->m_selectedDropDownOption.get()->getPosition().m_left - 10.0f,
 		this->m_selectedDropDownOption.get()->getPosition().m_bottom),
 		descriptiveFormat,
 		description
@@ -49,6 +34,10 @@ DropDownSelection::DropDownSelection(GridPosition position, std::shared_ptr<Text
 
 	this->m_separatorColor.m_color = 0xfbb954;
 	this->m_separatorColor.m_opacity = 1.0;
+
+	UINode::addChild(m_selectedDropDownOption, false);
+	UINode::addChild(m_text, false);
+	UINode::addChild(m_dropdownGroup, false);
 }
 
 bool DropDownSelection::checkMouseHover()
@@ -59,7 +48,8 @@ bool DropDownSelection::checkMouseHover()
 	{
 		for (unsigned int i = 0; i < m_dropDownOptions.size(); i++)
 		{
-			m_dropDownOptions[i].get()->checkMouseHover();
+			if (m_dropDownOptions[i].get()->checkMouseHover())
+				return true;
 		}
 	}
 	return false;
@@ -117,13 +107,17 @@ void DropDownSelection::addDropDownOption(std::wstring text, std::shared_ptr<Tex
 {
 	float m_textPadding = 5.0f;
 
+	AbsolutePosition position = (m_dropDownOptions.size() == 0 ? 
+		m_selectedDropDownOption->getPosition() : 
+		m_dropDownOptions.back()->getPosition());
+
 	//Create option object
-	m_dropDownOptions.push_back(std::make_unique<Button>(
+	m_dropDownOptions.push_back(std::make_shared<Button>(
 		GridPosition(
-			m_dropDownOptions.back()->getPosition().m_left,
-			m_dropDownOptions.back()->getPosition().m_right,
-			m_dropDownOptions.back()->getPosition().m_bottom,
-			m_dropDownOptions.back()->getPosition().m_bottom + this->m_optionWidth),
+			position.m_left,
+			position.m_bottom,
+			position.m_right,
+			position.m_bottom + this->m_optionWidth),
 		format,
 		text,
 		m_textPadding,
@@ -136,6 +130,8 @@ void DropDownSelection::addDropDownOption(std::wstring text, std::shared_ptr<Tex
 	this->m_dropDownOptions.back()->displayTextDropShadow(false);
 	this->m_dropDownOptions.back()->displayRoundedButtonCorners(false);
 	this->m_dropDownOptions.back()->setScalable(false);
+
+	m_dropdownGroup->addChild(m_dropDownOptions.back());
 }
 
 std::wstring DropDownSelection::getSelectedTextOption()
@@ -197,6 +193,7 @@ void DropDownSelection::draw(const D2D1::Matrix3x2F& transform)
 	if (m_renderDropDown)
 	{
 		this->setBrush(m_separatorColor.m_color, m_separatorColor.m_opacity);
+		Graphics2D::SetTransform(transform);
 		Graphics2D::DrawLine(
 			D2D1::Point2F(m_selectedDropDownOption->getPosition().m_left, m_selectedDropDownOption->getPosition().m_bottom),
 			D2D1::Point2F(m_selectedDropDownOption->getPosition().m_right, m_selectedDropDownOption->getPosition().m_bottom),
@@ -206,6 +203,7 @@ void DropDownSelection::draw(const D2D1::Matrix3x2F& transform)
 		for (unsigned int i = 0; i < m_dropDownOptions.size(); i++)
 		{
 			m_dropDownOptions[i]->render(transform);
+			Graphics2D::SetTransform(transform);
 			Graphics2D::DrawLine(
 				D2D1::Point2F(m_dropDownOptions[i]->getPosition().m_left, m_dropDownOptions[i]->getPosition().m_bottom),
 				D2D1::Point2F(m_dropDownOptions[i]->getPosition().m_right, m_dropDownOptions[i]->getPosition().m_bottom),

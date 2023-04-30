@@ -1,14 +1,16 @@
 #pragma once
 #include "UIComponent.h"
-#include "Button.h"
 #include "Text.h"
+#include "Button.h"
+#include "UIGroup.h"
 
 class DropDownSelection : public UIComponent
 {
 private:
-	std::unique_ptr<Button> m_selectedDropDownOption;
-	std::vector<std::unique_ptr<Button>> m_dropDownOptions;
-	std::unique_ptr<Text> m_text;
+	std::shared_ptr<UIGroup> m_dropdownGroup;
+	std::shared_ptr<Button> m_selectedDropDownOption;
+	std::vector<std::shared_ptr<Button>> m_dropDownOptions;
+	std::shared_ptr<Text> m_text;
 	std::wstring m_selectedTextOption;
 	float m_textDistance;
 	float m_currentTextDistance;

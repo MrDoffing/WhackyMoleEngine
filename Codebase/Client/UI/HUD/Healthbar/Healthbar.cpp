@@ -42,8 +42,8 @@ Healthbar::Healthbar(GridPosition position, float maxHealth) noexcept
 	this->m_healthStatus = Text(
 		GridPosition(
 			this->m_healthBar.left,
-			this->m_healthBar.right - this->m_offset,
 			this->m_healthBar.top,
+			this->m_healthBar.right - this->m_offset,
 			this->m_healthBar.bottom),
 		textFormat,
 		std::to_wstring((int)maxHealth) + L" / " + std::to_wstring((int)maxHealth)

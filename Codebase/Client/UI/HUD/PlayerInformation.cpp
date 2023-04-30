@@ -564,11 +564,11 @@ PlayerInformation::PlayerInformation(GridPosition position) noexcept
 	m_pickUpText.setText(L"");
 
 	//We still need to create the icons first to load in the correct file
-	m_playerIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize * 0.7f, 0.0f, this->m_iconSize * 0.7f), L"informationArrow.svg");
-	m_enemyIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize * 0.7f, 0.0f, this->m_iconSize * 0.7f), L"crown.svg");
-	m_inventoryIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize, 0.0f, this->m_iconSize), L"inventory.svg");
-	m_depositIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize, 0.0f, this->m_iconSize), L"depositIcon.svg");
-	m_pingIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize * 0.7f, 0.0f, this->m_iconSize * 0.7f), L"ping.svg");
+	m_playerIcon = SVGLoader(GridPosition(0.0f, 0.f, this->m_iconSize * 0.7f, this->m_iconSize * 0.7f), L"informationArrow.svg");
+	m_enemyIcon = SVGLoader(GridPosition(0.0f, 0.f, this->m_iconSize * 0.7f, this->m_iconSize * 0.7f), L"crown.svg");
+	m_inventoryIcon = SVGLoader(GridPosition(0.0f, 0.f, this->m_iconSize, this->m_iconSize), L"inventory.svg");
+	m_depositIcon = SVGLoader(GridPosition(0.0f, 0.f, this->m_iconSize, this->m_iconSize), L"depositIcon.svg");
+	m_pingIcon = SVGLoader(GridPosition(0.0f, 0.f, this->m_iconSize * 0.7f, this->m_iconSize * 0.7f), L"ping.svg");
 
 	this->updateBackground();
 	this->updateBars();
@@ -616,7 +616,7 @@ void PlayerInformation::createNewEntry(int id, int entryIndex, std::wstring name
 	newEntry.ping.item.setFormat(pingFormat);
 
 	newEntry.color.m_color = color;
-	newEntry.victoryIcon = SVGLoader(GridPosition(0.0f, this->m_iconSize * 0.6f, 0.0f, this->m_iconSize * 0.7f), L"flag.svg");
+	newEntry.victoryIcon = SVGLoader(GridPosition(0.0f, 0.f, this->m_iconSize * 0.6f, this->m_iconSize * 0.7f), L"flag.svg");
 
 	m_scoreBoardInfo.push_back(newEntry);
 

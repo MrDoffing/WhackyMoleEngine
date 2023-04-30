@@ -15,6 +15,11 @@ void UIComponent::setBrush(UINT32 hexColor, float opacity)
 	this->m_brush.Get()->SetColor(D2D1::ColorF(hexColor, opacity));
 }
 
+void UIComponent::setBrush(Color color)
+{
+	this->m_brush.Get()->SetColor(D2D1::ColorF(color.m_color, color.m_opacity));
+}
+
 void UIComponent::createHitBox()
 {
 	Graphics2DFactory::CreateRectangleGeometry(m_gridPosition.getPosition(), m_transformedWidget.ReleaseAndGetAddressOf());
