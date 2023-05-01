@@ -1,5 +1,6 @@
 #pragma once
 #include "Lobby.h"
+#include "ClientGroup.h"
 
 #define SERVER_TICK_RATE 60.0
 
@@ -12,6 +13,7 @@ private:
 	/* Vectors */
 	std::vector<std::shared_ptr<Lobby>> m_lobbys;
 	std::vector<std::shared_ptr<GameClientConnection>> m_clients;
+	std::vector<std::shared_ptr<ClientGroup>> m_clientGroups;
 
 	/* Network TCP */
 	sf::TcpListener m_receiverListenSocket;

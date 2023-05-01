@@ -108,12 +108,13 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Abilities\Cooldown.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Killfeed\Killfeed.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\Color.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\DynamicBrush.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\UINode.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\UIPalette.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\UITransform.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\IntegerStepper\IntegerStepper.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\ScrollableList\ScrollableList.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Shapes\LinearGradientRectangle.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Shapes\UIRectangle.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\UIClipRegion\UIClipRegion.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Mouse\Cursor.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\PauseMenu.h" />
@@ -203,6 +204,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Powerup.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\D3DServer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Game.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Server\Server\ClientGroup.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Server\Lobby.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Mineral.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Player.h" />
@@ -304,11 +306,12 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Abilities\Cooldown.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Killfeed\KIllfeed.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\Color.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\DynamicBrush.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\UINode.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\UITransform.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\IntegerStepper\IntegerStepper.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\ScrollableList\ScrollableList.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Shapes\LinearGradientRectangle.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Shapes\UIRectangle.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\UIClipRegion\UIClipRegion.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Mouse\Cursor.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\PauseMenu.cpp" />
@@ -425,6 +428,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Powerup.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\D3DServer.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Game.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Server\Server\ClientGroup.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Server\Lobby.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Player.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Server\Server.cpp" />
