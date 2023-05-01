@@ -8,7 +8,7 @@
 #include "Image.h"
 #include "Slider.h"
 #include "PlainSquare.h"
-#include "LinearGradientRectangle.h"
+#include "UIRectangle.h"
 #include "SVGLoader.h"
 #include "Input.h"
 #include "Tutorial.h"

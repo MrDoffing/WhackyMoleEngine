@@ -15,6 +15,8 @@ void WindowPanel::onRectChange(const D2D1_RECT_F& rect)
 	m_header->setGridPosition(GridPosition(headerRect.left + 20, headerRect.top, headerRect.right, headerRect.bottom));
 	m_headerBackground->setGridPosition(headerRect);
 	m_bodybackground->setGridPosition(GridPosition(rect.left, rect.top - m_headerHeight, rect.right, rect.bottom));
+
+	m_headerBackground->setVerticalFillGradient(UIPalette::GameUI::SectionHeaderFadeBegin, UIPalette::GameUI::SectionHeaderFadeEnd);
 }
 
 bool WindowPanel::isOpen() const
@@ -38,19 +40,18 @@ WindowPanel::WindowPanel(
 	headerTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	headerTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 	m_header = std::make_shared<Text>(GridPosition(), headerTextFormat, header);
-	m_headerBackground = std::make_shared<LinearGradientRectangle>();
-	m_bodybackground = std::make_shared<LinearGradientRectangle>();
+	m_headerBackground = std::make_shared<UIRectangle>();
+	m_bodybackground = std::make_shared<UIRectangle>();
 
 	setGridPosition(position);
 
 	m_header->setColor(UIPalette::GameUI::SectionHeaderText);
 
-	m_headerBackground->setNormalizedGradient(float2(0.5f, 0.f), UIPalette::GameUI::SectionHeaderFadeBegin, float2(0.5f, 1.f), UIPalette::GameUI::SectionHeaderFadeEnd);
-	m_headerBackground->setOutline(UIPalette::GameUI::SectionOutline, m_outlineThickness);
+	m_headerBackground->setSolidOutline(UIPalette::GameUI::SectionOutline, m_outlineThickness);
 	m_headerBackground->setRoundness(5.0f);
 
-	m_bodybackground->setColor(UIPalette::GameUI::SectionBackground);
-	m_bodybackground->setOutline(UIPalette::GameUI::SectionOutline, m_outlineThickness);
+	m_bodybackground->setSolidFillColor(UIPalette::GameUI::SectionBackground);
+	m_bodybackground->setSolidOutline(UIPalette::GameUI::SectionOutline, m_outlineThickness);
 	m_bodybackground->setRoundness(5.0f);
 
 	UINode::addChild(m_bodybackground);

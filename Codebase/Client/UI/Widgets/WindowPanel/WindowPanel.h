@@ -1,14 +1,14 @@
 #pragma once
 #include "UIComponent.h"
 #include "Text.h"
-#include "LinearGradientRectangle.h"
+#include "UIRectangle.h"
 
 class WindowPanel : public UIComponent
 {
 private:
 	std::shared_ptr<Text> m_header;
-	std::shared_ptr<LinearGradientRectangle> m_headerBackground;
-	std::shared_ptr<LinearGradientRectangle> m_bodybackground;
+	std::shared_ptr<UIRectangle> m_headerBackground;
+	std::shared_ptr<UIRectangle> m_bodybackground;
 
 	float m_headerHeight;
 	bool m_open = true;
