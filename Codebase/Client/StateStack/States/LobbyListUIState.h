@@ -61,6 +61,9 @@ private:
 				wstr_gamemode = L"Teams";
 			m_text_gamemode->setText(wstr_gamemode);
 		}
+		const NetShared::LobbyInfo& getlobbyInfo() const {
+			return m_lobbyInfo;
+		}
 
 		LobbyListItem() {
 			std::shared_ptr<TextFormat> generalTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);

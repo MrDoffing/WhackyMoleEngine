@@ -67,9 +67,9 @@ void ScrollableList::onListUpdate()
 
 	// limit hover and select
 	if (m_hoveredItem != -1)
-		m_hoveredItem = Clamp<int>(m_hoveredItem, 0, m_items.size() - 1);
+		m_hoveredItem = Clamp<int>(m_hoveredItem, 0, (int)(m_items.size() - 1));
 	if (m_selectedItem != -1)
-		m_selectedItem = Clamp<int>(m_selectedItem, 0, m_items.size() - 1);
+		m_selectedItem = Clamp<int>(m_selectedItem, 0, (int)(m_items.size() - 1));
 }
 
 void ScrollableList::setItemPadding(float padding)
@@ -224,6 +224,12 @@ void ScrollableList::clearItems()
 	m_items.clear();
 
 	onListUpdate();
+}
+
+void ScrollableList::setSelectedIndex(int index)
+{
+	if (index == -1 || (index >= 0 && index < m_items.size()))
+		m_selectedItem = index;
 }
 
 int ScrollableList::getSelectedIndex() const

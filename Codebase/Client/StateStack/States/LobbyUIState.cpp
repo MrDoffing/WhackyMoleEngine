@@ -111,7 +111,7 @@ void LobbyUIState::updatePlayerBackground(int clientId)
 	else {
 		float itemHeight = 25;
 		float itemStep = 25;
-		float2 pos = float2(0, 50.f + 20 + itemHeight / 2);
+		float2 pos = float2(0, 20 + itemHeight / 2);
 		pos.y += (float)playerListIndex * (itemHeight + itemStep);
 		m_playerListSection_playerBackground->setTranslation(pos);
 		m_playerListSection_playerBackground->setVisibility(true);
@@ -294,24 +294,23 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		int nrOfItems = 7;
 		float itemHeight = 25;
 		float itemStep = 25;
-		float2 headerSize(400, 50);
-		float2 playerQueueSectionSize(400, headerSize.y + padding * 2 + nrOfItems * itemHeight + (nrOfItems - 1) * itemStep);
+		float headerSize = 50.f;
+		float2 playerQueueSectionSize(400, padding * 2 + nrOfItems * itemHeight + (nrOfItems - 1) * itemStep);
 		{ // Main Section Group
-			float headerSize = 50.f;
 			float2 pos(screenSize.x - playerQueueSectionSize.x / 2 - 50, playerQueueSectionSize.y / 2 + 50 + headerSize);
 			m_playerQueueSection = std::make_shared<WindowPanel>(GridPosition(float2(), playerQueueSectionSize), L"Queued Players", headerSize);
 			m_playerQueueSection->setTranslation(pos);
 		}
 		{ // items
 			float2 itemSize(300, itemHeight);
-			float2 basePos(0, -playerQueueSectionSize.y / 2 + headerSize.y + padding + itemSize.y / 2);
+			float2 basePos(0, -playerQueueSectionSize.y / 2 + padding + itemSize.y / 2);
 
 			m_playerQueue_scrollableList = std::make_shared<ScrollableList>();
 			m_playerQueue_scrollableList->setGridPosition(GridPosition(
 				float2(),
-				float2(playerQueueSectionSize.x, playerQueueSectionSize.y - headerSize.y),
+				float2(playerQueueSectionSize.x, playerQueueSectionSize.y),
 				HorAlign::Center, VerAlign::Top));
-			m_playerQueue_scrollableList->setTranslation(0, -playerQueueSectionSize.y / 2 + headerSize.y);
+			m_playerQueue_scrollableList->setTranslation(0, -playerQueueSectionSize.y / 2);
 			m_playerQueue_scrollableList->setListSelectable(false);
 			m_playerQueue_scrollableList->setItemPadding(25);
 			m_playerQueue_scrollableList->setEdgePadding(0, 0, 25, 25);

@@ -70,6 +70,7 @@ public:
 	std::shared_ptr<UIComponent> getItem(size_t index) const;
 	void clearItems();
 
+	void setSelectedIndex(int index = -1);
 	int getSelectedIndex() const;
 
 	ScrollableList(GridPosition position = GridPosition());

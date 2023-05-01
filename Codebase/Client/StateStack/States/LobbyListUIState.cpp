@@ -33,6 +33,12 @@ void LobbyListUIState::updateLobbyListItems()
 {
 	const std::vector<NetShared::LobbyInfo>& lobbiesInfo = Client::getInstance()->m_lobbys;
 
+	// remember selected lobby id
+	int selectedLobbyIndex = m_serverList_scrollableList->getSelectedIndex();
+	int selectedLobbyId = -1;
+	if (selectedLobbyIndex != -1)
+		selectedLobbyId = m_lobbyListItems[selectedLobbyIndex]->getlobbyInfo().id;
+
 	m_lobbyListItems.clear();
 	m_serverList_scrollableList->clearItems();
 	m_lobbyListItems.reserve(lobbiesInfo.size());
@@ -69,6 +75,20 @@ void LobbyListUIState::updateLobbyListItems()
 			m_serverList_scrollableList->addItem(m_lobbyListItems.back());
 			m_lobbyListItems.back()->set(lobbyInfo);
 		}
+	}
+
+	// update list selection to point at previous lobby id
+	if (selectedLobbyId != -1) {
+		for (size_t i = 0; i < m_lobbyListItems.size(); i++)
+		{
+			if (m_lobbyListItems[i]->getlobbyInfo().id == selectedLobbyId) {
+				m_serverList_scrollableList->setSelectedIndex((int)i);
+				break;
+			}
+		}
+	}
+	else {
+		m_serverList_scrollableList->setSelectedIndex(-1); // reset selection
 	}
 }
 
@@ -385,7 +405,7 @@ void LobbyListUIState::update(double dt)
 		m_serverList_joinButton->setVisibility(lobbySelection != -1);
 		if (m_serverList_joinButton->checkMouseClick()) {
 			if (lobbySelection != -1) {
-				const NetShared::LobbyInfo& lobby = lobbyInfo[lobbySelection];
+				NetShared::LobbyInfo lobby = m_lobbyListItems[lobbySelection]->getlobbyInfo();
 				if (lobby.inLobby)
 					Client::getInstance()->joinLobby(lobby.id);
 				else
