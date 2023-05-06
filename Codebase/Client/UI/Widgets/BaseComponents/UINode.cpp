@@ -6,7 +6,7 @@ void UINode::setParent(UINode* node)
 	m_parent = node;
 }
 
-const UINode* UINode::getParent() const
+UINode* UINode::getParent() const
 {
 	return m_parent;
 }
@@ -26,6 +26,8 @@ bool UINode::addChild(const std::shared_ptr<UINode>& node, bool attachToNodeTree
 {
 	if (node.get() == nullptr)
 		return false; // empty object
+	if (node->getParent() == this)
+		return false; // already child
 	if (node->getParent())
 		node->detachFromParent(); // remove from parent before adding to this node
 	node->setParent(this);

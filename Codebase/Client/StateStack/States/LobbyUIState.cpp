@@ -55,38 +55,33 @@ bool LobbyUIState::isNumber(const std::wstring& str)
 	return isNumber;
 }
 
-void LobbyUIState::setColorSelectionSectionPosition(int playerListIndex)
+void LobbyUIState::setColorSelectionSectionPosition(int clientId)
 {
+	if (clientId == -1)
+		return;
+
 	float itemHeight = 25;
 	float itemStep = 25;
-	float2 screenSize((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
-	// color selection
-	{
-		int playerRow = playerListIndex;
-		float colorSectionPlayerOffset = 50 + 20 + itemHeight / 2 + playerRow * (itemHeight + itemStep);
-
-		int colorCount = 8;
-		int colorItemRowCount = 4;
-		int colorItemColCount = colorCount / colorItemRowCount;
-		float2 colorItemSize(40, 30);
-		float2 colorItemStep(20, 20);
-		float2 colorSectionPadding(20, 20);
-		float2 colorSectionSize(colorItemRowCount * colorItemSize.x + (colorItemRowCount - 1) * colorItemStep.x + colorSectionPadding.x * 2, colorItemColCount * colorItemSize.y + (colorItemColCount - 1) * colorItemStep.y + colorSectionPadding.y * 2);
-		float2 colorSectionPosition = m_playerListSectionPosition + float2(m_playerListSectionSize.x / 2 + 20, colorSectionPlayerOffset);
-		{ // background
-			float2 size = colorSectionSize;
-			float2 pos = colorSectionPosition;
-			m_colorSelectionSection->setGridPosition(GridPosition(pos, size, HorAlign::Left, VerAlign::Center));
-		}
-		{ // colors
-			float2 size = colorItemSize;
-			float2 colorItemBasePos = colorSectionPosition + float2(colorSectionPadding.x + size.x / 2, -colorSectionSize.y / 2 + colorSectionPadding.y + size.y / 2);
-			for (int i = 0; i < colorCount; i++)
+	if (Client::getInstance()->m_teams) {
+		for (size_t iTeam = 0; iTeam < ARRAYSIZE(m_teamPlayers); iTeam++)
+		{
+			for (size_t iPlayer = 0; iPlayer < m_teamPlayers[iTeam].size(); iPlayer++)
 			{
-				int x = i % colorItemRowCount;
-				int y = i / colorItemRowCount;
-				float2 pos = colorItemBasePos + float2(x * (colorItemSize.x + colorItemStep.x), y * (colorItemSize.y + colorItemStep.y));
-				m_colorOptions[i]->setGridPosition(GridPosition(pos, size));
+				if (m_teamPlayers[iTeam][iPlayer].readySet.playerId == clientId) {
+					D2D1_POINT_2F globalPos = m_teamPlayers[iTeam][iPlayer].m_color->getParent()->getHierarchyMatrix().TransformPoint(D2D1::Point2F(0, 0));
+					m_colorSelectionSection->setTranslation(float2(globalPos.x, globalPos.y) + float2(m_teamListSectionSize.x + 20, 0));
+				}
+			}
+		}
+	}
+	else {
+		for (size_t i = 0; i < ARRAYSIZE(m_playerNames); i++)
+		{
+			if (m_playerNames[i].readySet.playerId == clientId) {
+				D2D1_POINT_2F globalPos = m_playerNames[i].m_color->getParent()->getHierarchyMatrix().TransformPoint(D2D1::Point2F(0, 0));
+				m_colorSelectionSection->setTranslation(float2(globalPos.x, globalPos.y) + float2(m_playerListSectionSize.x + 20, 0));
+
+				break;
 			}
 		}
 	}
@@ -116,6 +111,41 @@ void LobbyUIState::updatePlayerBackground(int clientId)
 		m_playerListSection_playerBackground->setTranslation(pos);
 		m_playerListSection_playerBackground->setVisibility(true);
 	}
+}
+
+void LobbyUIState::updateLobbyPlayer(LobbyPlayer& lobbyPlayer, const ServerToClient::ReadySet& playerInfo, bool localPlayer)
+{
+	lobbyPlayer.readySet = playerInfo;
+	lobbyPlayer.m_playerName->setText(playerInfo.name);
+	lobbyPlayer.m_playerName->setColor(localPlayer ? Color(0xf79617, 1.0f) : Color(0xffffff, 1.0f));
+	lobbyPlayer.m_playerReady->setCheckedStatus(playerInfo.readyState);
+	lobbyPlayer.m_playerReady->setVisibility(true);
+	float3 color = playerInfo.color;
+	float darkenFactor = 0.65f;
+	unsigned long colorHex = (((int)(color.x * 255) & 0xff) << 16) + (((int)(color.y * 255) & 0xff) << 8) + ((int)(color.z * 255) & 0xff);
+	unsigned long hoverHex = (((int)(color.x * 255 * darkenFactor) & 0xff) << 16) + (((int)(color.y * 255 * darkenFactor) & 0xff) << 8) + ((int)(color.z * 255 * darkenFactor) & 0xff);
+	if (localPlayer) {
+		lobbyPlayer.m_color->setButtonColor(Color(colorHex, 1.0f), Color(hoverHex, 1.0f), Color(colorHex, 1.0f));
+		lobbyPlayer.m_color->setButtonOutlineColor(Color(0xffffff, 1.0f), Color(0xf79617, 1.0f), Color(0xffffff, 1.0f));
+	}
+	else {
+		lobbyPlayer.m_color->setButtonColor(Color(colorHex, 1.0f), Color(colorHex, 1.0f), Color(colorHex, 1.0f));
+	}
+}
+
+void LobbyUIState::resetLobbyPlayer(LobbyPlayer& lobbyPlayer)
+{
+	lobbyPlayer.readySet = ServerToClient::ReadySet();
+	// empty slot
+	if (Client::getInstance()->m_teams)
+		lobbyPlayer.m_playerName->setText(L"");
+	else
+		lobbyPlayer.m_playerName->setText(L"----------");
+	lobbyPlayer.m_playerName->setColor(Color(0xffffff, 1.0f));
+	lobbyPlayer.m_playerReady->setCheckedStatus(false);
+	lobbyPlayer.m_playerReady->setVisibility(false);
+	lobbyPlayer.m_color->setButtonColor(Color(0xffffff, 0.2f), Color(0xffffff, 1.f), Color(0xffffff, 1.f));
+	lobbyPlayer.m_color->setButtonOutlineColor(Color(0xffffff, 0.2f), Color(0xffffff, 1.f), Color(0xffffff, 1.f));
 }
 
 LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
@@ -195,17 +225,9 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			m_playerListSection = std::make_shared<WindowPanel>(GridPosition(float2(), m_playerListSectionSize, HorAlign::Center, VerAlign::Top), L"Players", headerHeight);
 			m_playerListSection->setTranslation(pos);
 		}
-		{ // teams checkbox
-			float2 size(30, 30);
-			float2 pos = float2(m_playerListSectionSize.x / 2 - size.x / 2 - 20, -headerHeight / 2);
-			m_teamsCheck = std::make_shared<Checkbox>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), colorTextFormat, L"Teams:", 110);
-			m_playerListSection->addChild(m_teamsCheck);
-		}
 		{ // players
-			float2 listBeginPos = float2(0, 20 + itemHeight / 2);
 			{ // local client player background
 				std::shared_ptr<UIGroup> playerBackground = std::make_shared<UIGroup>();
-				playerBackground->setTranslation(listBeginPos);
 				m_playerListSection->addChild(playerBackground);
 				m_playerListSection_playerBackground = playerBackground;
 
@@ -222,40 +244,32 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			}
 			for (size_t i = 0; i < ARRAYSIZE(m_playerNames); i++)
 			{
-				float2 listPos = listBeginPos;
-				listPos.y += i * (itemHeight + itemStep);
 				{ // checkbox
 					float2 size(itemHeight, itemHeight);
-					float2 pos = listPos + float2(-m_playerListSectionSize.x / 2 + 20 + size.x / 2, 0);
+					float2 pos = float2(20 + size.x / 2, 0);
 					m_playerNames[i].m_playerReady = std::make_shared<Checkbox>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), m_generalTextFormat, L"");
-					m_playerListSection->addChild(m_playerNames[i].m_playerReady);
 				}
 				{ // name
 					float2 size(300, itemHeight);
-					float2 pos = listPos + float2(-m_playerListSectionSize.x / 2 + 20 + itemHeight + 20 + size.x / 2, 0);
+					float2 pos = float2(20 + itemHeight + 20 + size.x / 2, 0);
 					m_playerNames[i].m_playerName = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), m_generalTextFormat, L"");
-					m_playerListSection->addChild(m_playerNames[i].m_playerName);
 				}
 				{ // color
 					float2 size(itemHeight, itemHeight);
-					float2 pos = listPos + float2(m_playerListSectionSize.x / 2 - 30 / 2 - 20, 0);
+					float2 pos = float2(m_playerListSectionSize.x - size.x / 2 - 20, 0);
 					std::shared_ptr<Button> newEntryColorLeft = std::make_unique<Button>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), m_buttonFormat, L"");
 					newEntryColorLeft->setButtonColor(Color(0xffffff, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
 					newEntryColorLeft->setButtonOutlineColor(Color(0xffffff, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
 					newEntryColorLeft->setButtonOutlineThickness(2.5f);
 					m_playerNames[i].m_color = newEntryColorLeft;
-					m_playerListSection->addChild(m_playerNames[i].m_color);
 				}
+				std::shared_ptr<UIGroup> playerGroup = std::make_shared<UIGroup>();
+				playerGroup->setTranslation(-m_playerListSectionSize.x / 2, 20 + itemHeight / 2 + i * (itemHeight + itemStep));
+				playerGroup->addChild(m_playerNames[i].m_playerReady);
+				playerGroup->addChild(m_playerNames[i].m_playerName);
+				playerGroup->addChild(m_playerNames[i].m_color);
+				m_playerListSection->addChild(playerGroup);
 			}
-		}
-		{ // ready button
-			float2 size(150, 50);
-			float2 pos = float2(0, m_playerListSectionSize.y + 20);
-			m_readyButton = std::make_shared<Button>(GridPosition(pos, size, HorAlign::Center, VerAlign::Top), m_buttonFormat, L"READY", 10.0f);
-			m_playerListSection->addChild(m_readyButton);
-			m_readyButton->setButtonColor(UIPalette::Purple, UIPalette::Purple, UIPalette::Purple);
-			m_readyButton->setButtonOutlineColor(UIPalette::Transparent, UIPalette::White, UIPalette::CarrotOrange);
-			m_readyButton->setButtonOutlineThickness(2.5f);
 		}
 		{ // countdown
 			m_countDown = std::make_shared<Text>(GridPosition(float2(0, m_playerListSectionSize.y + 75), float2(100.0f, 50.0f)), m_titleTextFormat, L"");
@@ -272,8 +286,16 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 
 	// color selection
 	{
+		int colorCount = 8;
+		int colorItemRowCount = 4;
+		int colorItemColCount = colorCount / colorItemRowCount;
+		float2 colorItemSize(40, 30);
+		float2 colorItemStep(20, 20);
+		float2 colorSectionPadding(20, 20);
+		float2 colorSectionSize(colorItemRowCount * colorItemSize.x + (colorItemRowCount - 1) * colorItemStep.x + colorSectionPadding.x * 2, colorItemColCount * colorItemSize.y + (colorItemColCount - 1) * colorItemStep.y + colorSectionPadding.y * 2);
 		{ // background
-			m_colorSelectionSection = std::make_unique<PlainSquare>();
+			float2 size = colorSectionSize;
+			m_colorSelectionSection = std::make_unique<PlainSquare>(GridPosition(float2(), size, HorAlign::Left, VerAlign::Center));
 			m_colorSelectionSection->setRoundness(5.0f);
 			m_colorSelectionSection->setOpacity(0.5f);
 			m_colorSelectionSection->setOutlineRender(true);
@@ -281,17 +303,119 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			m_colorSelectionSection->setOutlineColor(0xffffff);
 		}
 		{ // colors
-			int colorCount = 8;
+			float2 size = colorItemSize;
+			float2 colorItemBasePos = float2(0, -colorSectionSize.y / 2) + colorSectionPadding + size / 2;
 			for (int i = 0; i < colorCount; i++)
-				m_colorOptions.push_back(std::make_shared<Button>(GridPosition(), colorButtonFormat, L"", 10.0f));
+			{
+				int x = i % colorItemRowCount;
+				int y = i / colorItemRowCount;
+				float2 pos = colorItemBasePos + float2(x * (colorItemSize.x + colorItemStep.x), y * (colorItemSize.y + colorItemStep.y));
+				std::shared_ptr<Button> button = std::make_shared<Button>(GridPosition(pos, size), colorButtonFormat, L"", 10.0f);
+				m_colorOptions.push_back(button);
+				m_colorSelectionSection->addChild(button);
+			}
 		}
-		setColorSelectionSectionPosition(0);
+	}
+
+	{ // ready button
+		float2 size(150, 50);
+		float2 pos = screenSize / 2 + float2(0, 300);
+		m_readyButton = std::make_shared<Button>(GridPosition(pos, size, HorAlign::Center, VerAlign::Top), m_buttonFormat, L"READY", 10.0f);
+		m_readyButton->setButtonColor(UIPalette::Purple, UIPalette::Purple, UIPalette::Purple);
+		m_readyButton->setButtonOutlineColor(UIPalette::Transparent, UIPalette::White, UIPalette::CarrotOrange);
+		m_readyButton->setButtonOutlineThickness(2.5f);
+	}
+
+	// Team Sections
+	{
+		float itemHeight = 25;
+		float itemStep = 30;
+		float padding = 25;
+		int teamCount = MAX_TEAM_COUNT;
+		int teamSize = MAX_TEAM_SIZE;
+
+		int teamColumnCount = 2;
+		int teamRowCount = teamCount / teamColumnCount;
+
+		float2 sectionSize(400, padding * 2 + teamSize * itemHeight + (teamSize - 1) * itemStep);
+		float2 panelSize = sectionSize + float2(0, 50); // includes header size
+		m_teamListSectionSize = sectionSize;
+		float2 totalSectionsSize(teamColumnCount * panelSize.x + (teamColumnCount - 1) * padding, teamRowCount * panelSize.y + (teamRowCount - 1) * padding);
+		for (size_t iTeam = 0; iTeam < ARRAYSIZE(m_teamSections); iTeam++)
+		{
+			std::shared_ptr<WindowPanel>& section = m_teamSections[iTeam];
+			m_teamPlayers[iTeam].resize(teamCount);
+			std::vector<LobbyPlayer>& players = m_teamPlayers[iTeam];
+			std::wstring teamName = std::wstring(m_teamColors.m_teamNames[iTeam].begin(), m_teamColors.m_teamNames[iTeam].end());
+			section = std::make_shared<WindowPanel>(GridPosition(float2(), sectionSize), teamName);
+			int teamSectionX = iTeam % teamColumnCount;
+			int teamSectionY = iTeam / teamColumnCount;
+			section->setTranslation(screenSize / 2 - totalSectionsSize / 2 + float2(teamSectionX * (panelSize.x + padding), teamSectionY * (panelSize.y + padding)) + sectionSize / 2);
+			section->setHeaderGradient(Color(m_teamColors.m_colorList[iTeam], 1.f), Color(m_teamColors.m_colorList[iTeam] * 0.4f, 1.f));
+			section->getBodyRectangle()->getFillBrush().setSolidColor(UIPalette::Black);
+			for (size_t iPlayer = 0; iPlayer < teamSize; iPlayer++)
+			{
+				LobbyPlayer& player = players[iPlayer];
+				std::shared_ptr<UIGroup> playerGroup = std::make_shared<UIGroup>();
+				playerGroup->setTranslation(-sectionSize / 2 + float2(0, padding + itemHeight / 2 + (int)iPlayer * (itemHeight + itemStep)));
+				section->addChild(playerGroup);
+				{ // background
+					float2 pos(sectionSize.x / 2, 5);
+					float2 size(sectionSize.x - 20, itemHeight + itemStep / 2);
+					std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(GridPosition(pos, size));
+					background->setSolidFillColor(0x1F1221);
+					background->setRoundness(itemHeight / 2);
+					playerGroup->addChild(background);
+				}
+				{ // background
+					float2 pos(sectionSize.x / 2, 0);
+					float2 size(sectionSize.x - 20, itemHeight + itemStep / 2);
+					std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(GridPosition(pos, size));
+					background->setSolidFillColor(UIPalette::DarkPurple);
+					background->setRoundness(itemHeight / 2);
+					playerGroup->addChild(background);
+				}
+				{ // Checkbox
+					float2 size(itemHeight, itemHeight);
+					float2 pos(20 + size.x / 2, 0);
+					player.m_playerReady = std::make_shared<Checkbox>(GridPosition(pos, size), m_generalTextFormat, L"", 0.f);
+					playerGroup->addChild(player.m_playerReady);
+				}
+				{ // Name
+					float2 size(300, itemHeight);
+					float2 pos(20 + itemHeight + 20, 0);
+					player.m_playerName = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), m_generalTextFormat, L"");
+					playerGroup->addChild(player.m_playerName);
+				}
+				{ // Color
+					float2 size(itemHeight, itemHeight);
+					float2 pos(sectionSize.x - 20 - size.x / 2, 0);
+					player.m_color = std::make_shared<Button>(GridPosition(pos, size), m_generalTextFormat, L"");
+					player.m_color->setVisibility(false); // when in teams this is not neccessary to show.
+					playerGroup->addChild(player.m_color);
+				}
+			}
+		}
+		{ // Switch Team Buttons
+			std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
+			textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+			textFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+			for (size_t i = 0; i < ARRAYSIZE(m_switchTeamButtons); i++)
+			{
+				float2 pos(sectionSize.x / 2, 0);
+				float2 size(sectionSize.x - 20, itemHeight + itemStep / 2);
+				m_switchTeamButtons[i] = std::make_shared<Button>(GridPosition(pos, size), textFormat, L"+", 0.f, itemHeight / 2);
+				m_switchTeamButtons[i]->setButtonColor(UIPalette::Transparent, UIPalette::Purple, UIPalette::Purple);
+				m_switchTeamButtons[i]->setButtonOutlineThickness(0.f);
+				m_switchTeamButtons[i]->setVisibility(false);
+			}
+		}
 	}
 
 	// Player Queue Section
 	{
 		float padding = 20;
-		int nrOfItems = 7;
+		int nrOfItems = 5;
 		float itemHeight = 25;
 		float itemStep = 25;
 		float headerSize = 50.f;
@@ -365,6 +489,13 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			setupTabContent->setTranslation(sectionSize / 2);
 			m_setupTabContent = setupTabContent;
 			m_setupTabSection->addChild(setupTabContent);
+			{ // teams checkbox
+				float textOffset = 110;
+				float2 size(30, 30);
+				float2 pos = float2(-size.x + (textOffset + size.x) / 2, -300 + size.y / 2 + 50);
+				m_teamsCheck = std::make_shared<Checkbox>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), colorTextFormat, L"Teams:", textOffset);
+				setupTabContent->addChild(m_teamsCheck);
+			}
 			{ // Game Sliders
 				uint8_t sliderHeight = 22;
 				uint8_t spacing = 75;
@@ -490,67 +621,82 @@ void LobbyUIState::update(double dt)
 		}
 	}
 	// update lobby player
-	for (size_t i = 0; i < ARRAYSIZE(m_playerNames); i++)
-	{
-		if (i < playerReadys->size()) {
-			// slot has player
-			const ServerToClient::ReadySet& playerInfo = playerReadys->at(i);
-
-			m_playerNames[i].m_playerName->setText(playerInfo.name);
-			m_playerNames[i].m_playerName->setColor((localPlayerIndex != -1 && localPlayerIndex == i) ? Color(0xf79617, 1.0f) : Color(0xffffff, 1.0f));
-			m_playerNames[i].m_playerReady->setVisibility(true);
-			m_playerNames[i].m_playerReady->setCheckedStatus(playerInfo.readyState);
-			float3 color = playerInfo.color;
-			float darkenFactor = 0.65f;
-			unsigned long colorHex = (((int)(color.x * 255) & 0xff) << 16) + (((int)(color.y * 255) & 0xff) << 8) + ((int)(color.z * 255) & 0xff);
-			unsigned long hoverHex = (((int)(color.x * 255 * darkenFactor) & 0xff) << 16) + (((int)(color.y * 255 * darkenFactor) & 0xff) << 8) + ((int)(color.z * 255 * darkenFactor) & 0xff);
-			if (localPlayerIndex != -1 && localPlayerIndex == i) {
-				m_playerNames[i].m_color->setButtonColor(Color(colorHex, 1.0f), Color(hoverHex, 1.0f), Color(colorHex, 1.0f));
-				m_playerNames[i].m_color->setButtonOutlineColor(Color(0xffffff, 1.0f), Color(0xf79617, 1.0f), Color(0xffffff, 1.0f));
-			}
-			else {
-				m_playerNames[i].m_color->setButtonColor(Color(colorHex, 1.0f), Color(colorHex, 1.0f), Color(colorHex, 1.0f));
-				m_playerNames[i].m_color->setButtonOutlineColor(Color(0xffffff, 1.f), Color(0xffffff, 1.f), Color(0xffffff, 1.f));
-			}
-
-			bool isLocalPlayer = (playerInfo.playerId == Client::getInstance()->m_clientId);
-			if (isLocalPlayer)
-			{
-				m_readyButton->setText(playerInfo.readyState ? L"UNREADY" : L"READY");
-			}
-		}
-		else {
-			// empty slot
-			m_playerNames[i].m_playerName->setText(L"----------");
-			m_playerNames[i].m_playerReady->setCheckedStatus(false);
-			m_playerNames[i].m_playerReady->setVisibility(false);
-			m_playerNames[i].m_color->setButtonColor(Color(0xffffff, 0.2f), Color(0xffffff, 1.f), Color(0xffffff, 1.f));
-			m_playerNames[i].m_color->setButtonOutlineColor(Color(0xffffff, 0.2f), Color(0xffffff, 1.f), Color(0xffffff, 1.f));
-		}
-	}
+	int teamCounter[MAX_TEAM_COUNT] = { 0, 0, 0, 0 };
 	for (size_t i = 0; i < playerReadys->size(); i++)
 	{
 		const ServerToClient::ReadySet& playerInfo = playerReadys->at(i);
-
-		m_playerNames[i].m_playerName->setText(playerInfo.name);
-		m_playerNames[i].m_playerName->setColor((localPlayerIndex != -1 && localPlayerIndex == i) ? Color(0xf79617, 1.0f) : Color(0xffffff, 1.0f));
-		m_playerNames[i].m_playerReady->setCheckedStatus(playerInfo.readyState);
-		float3 color = playerInfo.color;
-		float darkenFactor = 0.65f;
-		unsigned long colorHex = (((int)(color.x * 255) & 0xff) << 16) + (((int)(color.y * 255) & 0xff) << 8) + ((int)(color.z * 255) & 0xff);
-		unsigned long hoverHex = (((int)(color.x * 255 * darkenFactor) & 0xff) << 16) + (((int)(color.y * 255 * darkenFactor) & 0xff) << 8) + ((int)(color.z * 255 * darkenFactor) & 0xff);
-		if (localPlayerIndex != -1 && localPlayerIndex == i) {
-			m_playerNames[i].m_color->setButtonColor(Color(colorHex, 1.0f), Color(hoverHex, 1.0f), Color(colorHex, 1.0f));
-			m_playerNames[i].m_color->setButtonOutlineColor(Color(0xffffff, 1.0f), Color(0xf79617, 1.0f), Color(0xffffff, 1.0f));
+		bool localPlayer = (localPlayerIndex != -1 && localPlayerIndex == i);
+		if (!Client::getInstance()->m_teams) {
+			// Free for all
+			if (i < ARRAYSIZE(m_playerNames)) {
+				LobbyPlayer& player = m_playerNames[i];
+				updateLobbyPlayer(player, playerInfo, localPlayer);
+			}
 		}
 		else {
-			m_playerNames[i].m_color->setButtonColor(Color(colorHex, 1.0f), Color(colorHex, 1.0f), Color(colorHex, 1.0f));
+			// Teams
+			// find team index
+			int teamIndex = -1;
+			for (size_t i = 0; i < MAX_TEAM_COUNT; i++)
+			{
+				if (m_teamColors.m_colorList[i] == playerInfo.color) {
+					teamIndex = (int)i;
+					break;
+				}
+			}
+			// find lobby player
+			if (teamIndex != -1) {
+				updateLobbyPlayer(m_teamPlayers[teamIndex][teamCounter[teamIndex]], playerInfo, localPlayer);
+				teamCounter[teamIndex]++;
+			}
 		}
 
 		bool isLocalPlayer = (playerInfo.playerId == Client::getInstance()->m_clientId);
 		if (isLocalPlayer)
-		{
 			m_readyButton->setText(playerInfo.readyState ? L"UNREADY" : L"READY");
+	}
+	// Reset empty lobby players
+	if (Client::getInstance()->m_teams) {
+		for (size_t iTeam = 0; iTeam < MAX_TEAM_COUNT; iTeam++)
+		{
+			for (size_t iPlayer = teamCounter[iTeam]; iPlayer < m_teamPlayers[iTeam].size(); iPlayer++)
+				resetLobbyPlayer(m_teamPlayers[iTeam][iPlayer]);
+		}
+	}
+	else {
+		for (size_t i = 0; i < ARRAYSIZE(m_playerNames); i++)
+		{
+			if (m_playerNames[i].readySet.playerId == -1)
+				resetLobbyPlayer(m_playerNames[i]);
+		}
+	}
+	// update switch team buttons (only for teams)
+	bool isLocalSpectator = (localPlayerIndex == -1);
+	if (Client::getInstance()->m_teams) {
+		for (size_t iTeam = 0; iTeam < MAX_TEAM_COUNT; iTeam++)
+		{
+			// update position and visibility
+			int firstEmpty = -1;
+			bool localPlayerInTeam = false;
+			for (size_t iPlayer = 0; iPlayer < m_teamPlayers[iTeam].size(); iPlayer++)
+			{
+				if (firstEmpty == -1 && m_teamPlayers[iTeam][iPlayer].readySet.playerId == -1)
+					firstEmpty = iPlayer;
+				if (m_teamPlayers[iTeam][iPlayer].readySet.playerId == Client::getInstance()->m_clientId)
+					localPlayerInTeam = true;
+			}
+			if (firstEmpty != -1 && !localPlayerInTeam) {
+				m_switchTeamButtons[iTeam]->setVisibility(true);
+				m_teamPlayers[iTeam][firstEmpty].m_playerName->getParent()->addChild(m_switchTeamButtons[iTeam]);
+			}
+			else {
+				m_switchTeamButtons[iTeam]->setVisibility(false);
+			}
+			// check button press
+			if (m_switchTeamButtons[iTeam]->checkMouseClick()) {
+				// Switch Color/Team
+				Client::getInstance()->changecolor(m_teamColors.m_colorList[iTeam]);
+			}
 		}
 	}
 	// update ready button
@@ -614,10 +760,27 @@ void LobbyUIState::update(double dt)
 	//m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(1.f, float(max(float(m_currentFlipThroughSetOption[MineralDensity] * m_currentFlipThroughSetOption[MapSize] / tempNrOfPlayers) * 1.2f, 10.f)));
 	if (localPlayerIndex != -1) {
 		// update color options
-		if (m_playerNames[localPlayerIndex].m_color->checkMouseClick()) {
-			showColorOptions = !showColorOptions;
-			if (showColorOptions)
-				setColorSelectionSectionPosition(localPlayerIndex);
+		if (!Client::getInstance()->m_teams) {
+			if (m_playerNames[localPlayerIndex].m_color->checkMouseClick()) {
+				showColorOptions = !showColorOptions;
+				if (showColorOptions)
+					setColorSelectionSectionPosition(Client::getInstance()->m_clientId);
+			}
+		}
+		else {
+			for (size_t iTeam = 0; iTeam < MAX_TEAM_COUNT; iTeam++)
+			{
+				for (size_t iPlayer = 0; iPlayer < m_teamPlayers[iTeam].size(); iPlayer++)
+				{
+					if (m_teamPlayers[iTeam][iPlayer].readySet.playerId == Client::getInstance()->m_clientId) {
+						if (m_teamPlayers[iTeam][iPlayer].m_color->checkMouseClick()) {
+							showColorOptions = !showColorOptions;
+							if (showColorOptions)
+								setColorSelectionSectionPosition(Client::getInstance()->m_clientId);
+						}
+					}
+				}
+			}
 		}
 	}
 
@@ -632,8 +795,7 @@ void LobbyUIState::update(double dt)
 
 		for (int i = 0; i < nrOfOptions; i++)
 		{
-			TeamColors col;
-			float3 color = col.m_colorList[i];
+			float3 color = m_teamColors.m_colorList[i];
 
 			float colorMod = 1;
 
@@ -654,6 +816,9 @@ void LobbyUIState::update(double dt)
 				Client::getInstance()->changecolor(color);
 				showColorOptions = !showColorOptions;
 			}
+			// if team is false, then show all options.
+			// if team is true and color option is valid team color, then show option.
+			m_colorOptions.at(i)->setVisibility(!Client::getInstance()->m_teams || i < 4);
 		}
 	}
 
@@ -900,7 +1065,14 @@ void LobbyUIState::drawUI()
 
 	m_background->render();
 
-	m_playerListSection->render();
+	bool teams = Client::getInstance()->m_teams;
+	if (teams) {
+		for (size_t i = 0; i < ARRAYSIZE(m_teamSections); i++)
+			m_teamSections[i]->render();
+	}
+	else {
+		m_playerListSection->render();
+	}
 
 	m_backButton->render();
 
@@ -914,22 +1086,10 @@ void LobbyUIState::drawUI()
 	{
 		m_nameInput->render();
 
+		m_readyButton->render();
+
 		if (showColorOptions)
-		{
 			m_colorSelectionSection->render();
-
-			int nrOfOptions;
-
-			if (Client::getInstance()->m_teams)
-				nrOfOptions = 4;
-			else
-				nrOfOptions = (int)m_colorOptions.size();
-
-			for (int i = 0; i < nrOfOptions; i++)
-			{
-				m_colorOptions.at(i)->render();
-			}
-		}
 	}
 
 	m_playerQueueSection->render(D2D1::Matrix3x2F::Identity());

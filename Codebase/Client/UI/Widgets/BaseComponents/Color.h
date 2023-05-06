@@ -1,4 +1,9 @@
 #pragma once
+
+static UINT32 rgbToUINT32(float r, float g, float b) {
+	return (int(r * 255) << 16) + (int(g * 255) << 8) + (int(b * 255) << 0);
+}
+
 // In majority of the objects there will exist a base color, hover color and click color. 
 // To make widgets less cluttered these classes and structs will manage all of the color storage.
 struct Color
@@ -11,15 +16,15 @@ struct Color
 		m_opacity = opacity;
 	}
 	Color(D2D1_COLOR_F color) {
-		m_color = (int(color.r * 255) << 0) + (int(color.g * 255) << 8) + (int(color.b * 255) << 16);
+		m_color = rgbToUINT32(color.r, color.g, color.b);
 		m_opacity = color.a;
 	}
 	Color(float3 color, float opacity) {
-		m_color = (int(color.x * 255) << 0) + (int(color.y * 255) << 8) + (int(color.z * 255) << 16);
+		m_color = rgbToUINT32(color.x, color.y, color.z);
 		m_opacity = opacity;
 	}
 	Color(float4 color) {
-		m_color = (int(color.x * 255) << 0) + (int(color.y * 255) << 8) + (int(color.z * 255) << 16);
+		m_color = rgbToUINT32(color.x, color.y, color.z);
 		m_opacity = color.w;
 	}
 };

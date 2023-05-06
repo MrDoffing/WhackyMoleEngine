@@ -7,10 +7,10 @@ private:
 	std::vector<std::shared_ptr<UINode>> m_children;
 
 private:
-	const UINode* getParent() const;
 	void setParent(UINode* node);
 
 public:
+	UINode* getParent() const;
 	D2D1::Matrix3x2F getHierarchyMatrix() const;
 	// Returns true if successfully added node as child. 
 	// If attachToNodeTree is false the node will not be added to the tree structure.

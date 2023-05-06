@@ -21,6 +21,12 @@ private:
 	void onRectChange(const D2D1_RECT_F& rect) override;
 
 public:
+	std::shared_ptr<UIRectangle> getBodyRectangle() const;
+	std::shared_ptr<UIRectangle> getHeaderRectangle() const;
+	std::shared_ptr<Text> getHeaderText() const;
+
+	void setHeaderGradient(Color colorBegin, Color colorEnd);
+
 	bool isOpen() const;
 
 	void updateinteraction();

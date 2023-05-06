@@ -16,7 +16,28 @@ void WindowPanel::onRectChange(const D2D1_RECT_F& rect)
 	m_headerBackground->setGridPosition(headerRect);
 	m_bodybackground->setGridPosition(GridPosition(rect.left, rect.top - m_headerHeight, rect.right, rect.bottom));
 
-	m_headerBackground->setVerticalFillGradient(UIPalette::GameUI::SectionHeaderFadeBegin, UIPalette::GameUI::SectionHeaderFadeEnd);
+	m_headerBackground->getFillBrush().setLinearGradientPoints(float2(headerRect.left, headerRect.top), float2(headerRect.left, headerRect.bottom));
+	
+}
+
+std::shared_ptr<UIRectangle> WindowPanel::getBodyRectangle() const
+{
+	return m_bodybackground;
+}
+
+std::shared_ptr<UIRectangle> WindowPanel::getHeaderRectangle() const
+{
+	return m_headerBackground;
+}
+
+std::shared_ptr<Text> WindowPanel::getHeaderText() const
+{
+	return m_header;
+}
+
+void WindowPanel::setHeaderGradient(Color colorBegin, Color colorEnd)
+{
+	m_headerBackground->setVerticalFillGradient(colorBegin, colorEnd);
 }
 
 bool WindowPanel::isOpen() const
@@ -47,6 +68,7 @@ WindowPanel::WindowPanel(
 
 	m_header->setColor(UIPalette::GameUI::SectionHeaderText);
 
+	m_headerBackground->setVerticalFillGradient(UIPalette::GameUI::SectionHeaderFadeBegin, UIPalette::GameUI::SectionHeaderFadeEnd);
 	m_headerBackground->setSolidOutline(UIPalette::GameUI::SectionOutline, m_outlineThickness);
 	m_headerBackground->setRoundness(5.0f);
 

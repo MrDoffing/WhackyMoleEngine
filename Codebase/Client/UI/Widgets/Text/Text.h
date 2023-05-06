@@ -1,6 +1,7 @@
 #pragma once
 #include "UIComponent.h"
 #include "TextFormat.h"
+#include "DynamicBrush.h"
 
 // This is the text UI component.
 // This class is used for creating all type of text objects.
@@ -9,9 +10,9 @@
 class Text : public UIComponent 
 {
 private:
+	DynamicBrush m_textBrush;
 	std::wstring m_text;
 	D2D1_RECT_F m_position;
-	Color m_color;
 	std::shared_ptr<TextFormat> m_textFormat;
 	Microsoft::WRL::ComPtr<IDWriteTextFormat> m_format;
 	Microsoft::WRL::ComPtr<IDWriteTextLayout> m_layout;
@@ -24,6 +25,8 @@ private:
 public:
 	Text(GridPosition position = GridPosition(), std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(), std::wstring text = L"Text holder") noexcept;
 	virtual ~Text() = default;
+
+	DynamicBrush& getFillBrush();
 
 	void setText(std::wstring text);
 	void setColor(UINT32 hexColor, float opacity);

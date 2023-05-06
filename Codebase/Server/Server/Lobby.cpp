@@ -209,18 +209,23 @@ void Lobby::handlePackages()
 				csm.packet >> color;
 
 				std::cout << "Request to change color from client: " << csm.header.clientId << ". New color: (" << color.x << ", " << color.y << ", " << color.z << ")." << std::endl;
-
-				bool inUse = false;
-				for (int i = 0; i < m_lobbyPlayers->size(); i++)
-				{
-					if (m_lobbyPlayers->at(i)->getColor() == color)
-						inUse = true;
+				if (player == nullptr) {
+					std::cout << "Client is a spectator! Not allowed to change color.\n" << std::endl;
 				}
+				else {
 
-				if (!inUse || m_game->getTeams())
-					player->setColor(color);
-				else
-					std::cout << "Unable to change color! Already in use.\n" << std::endl;
+					bool inUse = false;
+					for (int i = 0; i < m_lobbyPlayers->size(); i++)
+					{
+						if (m_lobbyPlayers->at(i)->getColor() == color)
+							inUse = true;
+					}
+
+					if (!inUse || m_lobbySettings.teams)
+						player->setColor(color);
+					else
+						std::cout << "Unable to change color! Already in use.\n" << std::endl;
+				}
 			}
 			else if (type == ClientToServer::packageType::SetName)
 			{

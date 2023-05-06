@@ -9,9 +9,14 @@ Text::Text(GridPosition position, std::shared_ptr<TextFormat> textFormat, std::w
 	this->m_gridPosition = position;
 	this->m_position = this->m_gridPosition.getPosition();
 	this->m_text = text;
-	this->m_color.m_color = 0xffffff;
-	this->m_color.m_opacity = 1.0f;
 	this->m_renderTextBox = false;
+
+	m_textBrush.setSolidColor(Color(0xffffff, 1.f));
+}
+
+DynamicBrush& Text::getFillBrush()
+{
+	return m_textBrush;
 }
 
 void Text::setText(std::wstring text)
@@ -21,18 +26,22 @@ void Text::setText(std::wstring text)
 
 void Text::setColor(UINT32 hexColor, float opacity)
 {
-	this->m_color.m_color = hexColor;
-	this->m_color.m_opacity = opacity;
+	m_textBrush.setSolidColor(Color(hexColor, opacity));
 }
 
 void Text::setColor(Color color)
 {
-	this->m_color = color;
+	m_textBrush.setSolidColor(color);
 }
 
 void Text::setOpacity(float alpha)
 {
-	this->m_color.m_opacity = alpha;
+	if (m_textBrush.getBrushType() == DynamicBrush::BrushType::Solid) {
+		ID2D1SolidColorBrush* brush = static_cast<ID2D1SolidColorBrush*>(m_textBrush.getBrush());
+		D2D1_COLOR_F color = brush->GetColor();
+		color.a = alpha;
+		brush->SetColor(color);
+	}
 }
 
 void Text::setFormat(std::shared_ptr<TextFormat> textFormat)
@@ -43,7 +52,7 @@ void Text::setFormat(std::shared_ptr<TextFormat> textFormat)
 
 IDWriteTextLayout* Text::getTextLayout()
 {
-	if (this->createTextLayout()) 
+	if (this->createTextLayout())
 	{
 		return this->m_layout.Get();
 	}
@@ -82,18 +91,17 @@ void Text::update()
 // Then the text object needs to know the position, format and length before it can render.
 void Text::draw(const D2D1::Matrix3x2F& transform)
 {
-	this->setBrush(m_color.m_color, m_color.m_opacity);
 	Graphics2D::DrawTextW(
 		this->m_text.c_str(),
 		(UINT32)m_text.length(),
 		this->m_format.Get(),
 		this->m_position,
-		this->m_brush.Get()
+		this->m_textBrush.getBrush()
 	);
 
-	if (this->m_renderTextBox) 
+	if (this->m_renderTextBox)
 	{
-		Graphics2D::DrawRectangle(this->m_position, this->m_brush.Get());
+		Graphics2D::DrawRectangle(this->m_position, this->m_textBrush.getBrush());
 	}
 }
 

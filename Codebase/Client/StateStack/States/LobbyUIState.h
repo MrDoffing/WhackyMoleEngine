@@ -2,6 +2,7 @@
 #include "StateItem.h"
 #include "_UIWidgets.h"
 #include "Sound.h"
+#include "NetworkUtility.h"
 
 #define MAX_PLAYER_COUNT 8
 
@@ -17,8 +18,10 @@ private:
 	std::shared_ptr<TextFormat> m_rulesTextFormat;
 	std::shared_ptr<TextFormat> m_sliderFormat;
 
+	const TeamColors m_teamColors;
 	struct LobbyPlayer
 	{
+		ServerToClient::ReadySet readySet;
 		std::shared_ptr<Text> m_playerName;
 		std::shared_ptr<Checkbox> m_playerReady;
 		std::shared_ptr<Button> m_color;
@@ -275,18 +278,21 @@ private:
 
 	int m_currentFlipThroughSetOption[FlipThroughTypesMax] = { 0,0,0,0 }; //Currently not in use
 
-	std::shared_ptr<Text> m_seedOption;
-	std::shared_ptr<Input> m_seedInput;
-
-	std::shared_ptr<Button> m_resetOption;
-
-	std::shared_ptr<Checkbox> m_teamsCheck;
-
+	// Player List
 	float2 m_playerListSectionPosition;
 	float2 m_playerListSectionSize;
 	std::shared_ptr<WindowPanel> m_playerListSection;
 	std::shared_ptr<UIGroup> m_playerListSection_playerBackground;
 
+	// Teams
+	static const int MAX_TEAM_COUNT = 4;
+	static const int MAX_TEAM_SIZE = 4;
+	float2 m_teamListSectionSize;
+	std::shared_ptr<WindowPanel> m_teamSections[MAX_TEAM_COUNT];
+	std::vector<LobbyPlayer> m_teamPlayers[MAX_TEAM_COUNT];
+	std::shared_ptr<Button> m_switchTeamButtons[MAX_TEAM_COUNT];
+
+	// Player Queue
 	std::shared_ptr<WindowPanel> m_playerQueueSection;
 	class SpectatorListItem : public UIComponent {
 	private:
@@ -334,6 +340,7 @@ private:
 	std::vector<std::shared_ptr<SpectatorListItem>> m_spectatorListItems;
 	std::shared_ptr<ScrollableList> m_playerQueue_scrollableList;
 
+	// Setup Tab
 	bool m_setupTab_isOpen = false;
 	float m_setupTab_anim_timer = 0;
 	float m_setupTab_anim_duration = 0.4f;
@@ -342,10 +349,18 @@ private:
 	std::shared_ptr<UIGroup> m_setupTabContent;
 	std::shared_ptr<Button> m_setupTabButton;
 
+	std::shared_ptr<Checkbox> m_teamsCheck;
+
+	std::shared_ptr<Text> m_seedOption;
+	std::shared_ptr<Input> m_seedInput;
+	std::shared_ptr<Button> m_resetOption;
+
+	// Color/Team Selection
 	std::shared_ptr<PlainSquare> m_colorSelectionSection;
 	std::vector<std::shared_ptr<Button>> m_colorOptions;
 	bool showColorOptions = false;
 
+	// Standard Settings
 	const float m_standardGameTime = 10.f;
 	const float m_standardPointsToWin = 100.f;
 	const float m_standardMineralDensity = 80.0f;
@@ -355,9 +370,13 @@ private:
 	void syncFlipThroughSetting(FlipThroughTypes type, int newSetting);
 	bool isNumber(const std::wstring& str);
 
-	void setColorSelectionSectionPosition(int playerListIndex);
+	void setColorSelectionSectionPosition(int clientId);
 	void updatePlayerBackground(int clientId);
-	void updateSpectatorBackground(int clientId);
+
+	void updateLobbyPlayer(LobbyPlayer& lobbyPlayer, const ServerToClient::ReadySet& playerInfo, bool localPlayer);
+	void resetLobbyPlayer(LobbyPlayer& lobbyPlayer);
+
+
 
 public:
 	LobbyUIState();

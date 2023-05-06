@@ -590,12 +590,12 @@ struct ServerToClient
 
 	struct ReadySet
 	{
-		uint8_t playerId;
+		int playerId;
 		bool readyState;
 		std::wstring name;
 		float3 color;
 
-		ReadySet(uint8_t id = NULL, bool _readyState = false, std::wstring _name = L"Player", float3 _color = float3(1.0f))
+		ReadySet(int id = -1, bool _readyState = false, std::wstring _name = L"Player", float3 _color = float3(1.0f))
 		{
 			playerId = id;
 			readyState = _readyState;
@@ -604,10 +604,10 @@ struct ServerToClient
 		}
 	};
 	struct LobbySpectator {
-		uint8_t playerId;
+		int playerId;
 		std::wstring name;
 
-		LobbySpectator(uint8_t id = NULL, std::wstring _name = L"Player")
+		LobbySpectator(int id = NULL, std::wstring _name = L"Player")
 		{
 			playerId = id;
 			name = _name;
