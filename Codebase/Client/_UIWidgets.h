@@ -18,3 +18,4 @@
 #include "ScrollableList.h"
 #include "IntegerStepper.h"
 #include "WindowPanel.h"
+#include "DigitInput.h"

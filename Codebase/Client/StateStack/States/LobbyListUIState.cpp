@@ -353,6 +353,11 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 			}
 		}
 	}
+	{ // Group Manager
+		float2 size(300, 20 * 2 + MAX_PLAYERS_LOBBY * 25 + (MAX_PLAYERS_LOBBY - 1) * 20);
+		m_groupManager = std::make_shared<PlayerGroupWidget>(GridPosition(float2(), size, HorAlign::Right, VerAlign::Bottom));
+		m_groupManager->setTranslation(screenSize.x - 300, screenSize.y);
+	}
 }
 
 void LobbyListUIState::init()
@@ -509,6 +514,8 @@ void LobbyListUIState::update(double dt)
 			m_lobbyFilterSettingsUpdated = true;
 		}
 	}
+
+	m_groupManager->updateInteraction(dt);
 }
 
 void LobbyListUIState::draw()
@@ -530,6 +537,8 @@ void LobbyListUIState::drawUI()
 	m_lobbyCreationSection->render();
 
 	m_lobbyFilterSection->render();
+
+	m_groupManager->render();
 
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{

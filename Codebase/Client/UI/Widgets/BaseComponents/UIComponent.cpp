@@ -88,6 +88,19 @@ bool UIComponent::isVisible() const
 	return m_visibility;
 }
 
+bool UIComponent::checkMouseIntersection()
+{
+	if (!isVisible())
+		return false;
+	D2D1_RECT_F rect = getLocalRect();
+	float2 relativeMP = UIComponent::getRelativeMousePosition();
+	return relativeMP.x > rect.left
+		&& relativeMP.x < rect.right
+		&& relativeMP.y > rect.top
+		&& relativeMP.y < rect.bottom
+		&& IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE;
+}
+
 D2D1_RECT_F UIComponent::getLocalRect()
 {
 	return m_gridPosition.getPosition();

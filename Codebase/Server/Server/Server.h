@@ -39,6 +39,14 @@ private:
 	void joinLobby(std::shared_ptr<GameClientConnection> client, int lobbyId);
 	void spectateLobby(std::shared_ptr<GameClientConnection> client, int lobbyId);
 
+	/* Group Functions */
+	std::shared_ptr<ClientGroup> getGroup(GroupId gid) const;
+	GroupId newGroupId() const;
+	GroupId createGroup(std::shared_ptr<GameClientConnection> client);
+	bool joinGroup(GroupId gid, std::shared_ptr<GameClientConnection> client);
+	bool removeGroup(GroupId gid);
+	bool removeClientFromGroup(GroupId gid, std::shared_ptr<GameClientConnection> client, NetShared::LeaveGroupCause leaveCause);
+
 	/* Client Functions */
 	void acceptClient();
 	int createNewClientID();

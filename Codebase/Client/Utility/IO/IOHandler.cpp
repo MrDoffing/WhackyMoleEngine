@@ -335,6 +335,20 @@ void IO::setMouseSensitivity(float value)
 	m_mouseSensitivity = value;
 }
 
+int IO::getKeyAsInteger(DirectX::Keyboard::Keys key)
+{
+	unsigned char ckey = (unsigned char)key;
+	static const unsigned char d0 = (unsigned char)(DirectX::Keyboard::Keys::D0);
+	static const unsigned char d9 = (unsigned char)(DirectX::Keyboard::Keys::D9);
+	static const unsigned char num0 = (unsigned char)(DirectX::Keyboard::Keys::NumPad0);
+	static const unsigned char num9 = (unsigned char)(DirectX::Keyboard::Keys::NumPad9);
+	if (ckey >= d0 && ckey <= d9)
+		return ckey - d0;
+	else if (ckey >= num0 && ckey <= num9)
+		return ckey - num0;
+	return -1;
+}
+
 void IO::enableImguiInput()
 {
 	ImGui::GetIO().ConfigFlags &= ~ImGuiConfigFlags_NoMouse; // disable mouse input to imgui

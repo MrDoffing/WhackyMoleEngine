@@ -5,13 +5,15 @@ void UIRectangle::draw(const D2D1::Matrix3x2F& transform)
 {
 	D2D1_RECT_F rect = getLocalRect();
 	// Fill Rectangle
-	if (m_rounded > 0.f)
-		Graphics2D::FillRoundedRectangle(D2D1::RoundedRect(rect, m_rounded, m_rounded), m_brush_fill.getBrush());
-	else
-		Graphics2D::FillRectangle(rect, m_brush_fill.getBrush());
+	if (!m_brush_fill.isNull()) {
+		if (m_rounded > 0.f)
+			Graphics2D::FillRoundedRectangle(D2D1::RoundedRect(rect, m_rounded, m_rounded), m_brush_fill.getBrush());
+		else
+			Graphics2D::FillRectangle(rect, m_brush_fill.getBrush());
+	}
 
 	// Outline
-	if (m_outlineThickness > 0.f) {
+	if (m_outlineThickness > 0.f && !m_brush_outline.isNull()) {
 		if (m_rounded > 0.f)
 			Graphics2D::DrawRoundedRectangle(D2D1::RoundedRect(rect, m_rounded, m_rounded), m_brush_outline.getBrush(), m_outlineThickness);
 		else
@@ -83,4 +85,6 @@ void UIRectangle::setSolidFillColor(Color color)
 UIRectangle::UIRectangle(GridPosition position)
 {
 	setGridPosition(position);
+
+	m_brush_fill.setSolidColor(Color(0xffffff, 1.f)); // default color
 }

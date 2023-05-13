@@ -112,6 +112,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\UINode.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\UIPalette.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\UITransform.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\DigitInput\DigitInput.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\IntegerStepper\IntegerStepper.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\ScrollableList\ScrollableList.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Shapes\UIRectangle.h" />
@@ -309,6 +310,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\DynamicBrush.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\UINode.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\UITransform.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\DigitInput\DigitInput.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\IntegerStepper\IntegerStepper.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\ScrollableList\ScrollableList.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Shapes\UIRectangle.cpp" />

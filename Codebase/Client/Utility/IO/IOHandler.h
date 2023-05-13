@@ -85,4 +85,9 @@ public:
 
 	float getMouseSensitivity();
 	void setMouseSensitivity(float value);
+
+	// Returns integer digit of pressed key.
+	// Works with D0 to D9 and NumPad0 to NumPad9.
+	// Return -1 if key is out of range.
+	static int getKeyAsInteger(DirectX::Keyboard::Keys key);
 };

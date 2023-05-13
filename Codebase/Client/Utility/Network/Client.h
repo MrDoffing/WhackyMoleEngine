@@ -223,6 +223,10 @@ public:
 	// Create a lobby. Calling client will automatically join the lobby if autoJoin param is true.
 	void createLobby(NetShared::LobbyCreationInfo lobbyCreationInfo, bool autoJoin = true);
 
+	void createGroup();
+	void joinGroup(int groupId);
+	void leaveGroup();
+
 	//Helper function for setting the variables in lobby settings
 	void setLobbySettings(
 		int gameTime,
@@ -279,6 +283,11 @@ public:
 
 	//True if sending on UDP as well
 	bool m_useUdp = true;
+
+	// -- Group Variables --
+	bool m_inGroup = false;
+	NetShared::GroupInfo m_groupInfo;
+	bool m_isGroupHost = false;
 
 	// -- Lobby variables --
 

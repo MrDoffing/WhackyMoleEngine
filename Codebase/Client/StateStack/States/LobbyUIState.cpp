@@ -348,8 +348,8 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			std::vector<LobbyPlayer>& players = m_teamPlayers[iTeam];
 			std::wstring teamName = std::wstring(m_teamColors.m_teamNames[iTeam].begin(), m_teamColors.m_teamNames[iTeam].end());
 			section = std::make_shared<WindowPanel>(GridPosition(float2(), sectionSize), teamName);
-			int teamSectionX = iTeam % teamColumnCount;
-			int teamSectionY = iTeam / teamColumnCount;
+			int teamSectionX = (int)iTeam % teamColumnCount;
+			int teamSectionY = (int)iTeam / teamColumnCount;
 			section->setTranslation(screenSize / 2 - totalSectionsSize / 2 + float2(teamSectionX * (panelSize.x + padding), teamSectionY * (panelSize.y + padding)) + sectionSize / 2);
 			section->setHeaderGradient(Color(m_teamColors.m_colorList[iTeam], 1.f), Color(m_teamColors.m_colorList[iTeam] * 0.4f, 1.f));
 			section->getBodyRectangle()->getFillBrush().setSolidColor(UIPalette::Black);
@@ -681,7 +681,7 @@ void LobbyUIState::update(double dt)
 			for (size_t iPlayer = 0; iPlayer < m_teamPlayers[iTeam].size(); iPlayer++)
 			{
 				if (firstEmpty == -1 && m_teamPlayers[iTeam][iPlayer].readySet.playerId == -1)
-					firstEmpty = iPlayer;
+					firstEmpty = (int)iPlayer;
 				if (m_teamPlayers[iTeam][iPlayer].readySet.playerId == Client::getInstance()->m_clientId)
 					localPlayerInTeam = true;
 			}

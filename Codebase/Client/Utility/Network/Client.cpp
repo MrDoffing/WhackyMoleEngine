@@ -220,6 +220,10 @@ void Client::handlePackages()
 			{
 				incomingPacket >> m_clientId;
 				clearTcpPacket(); //Ceate new header with correct clientId.
+
+				// Set name
+				m_tcpPacket << ClientToServer::packageType::SetName;
+				m_tcpPacket << m_name;
 			}
 			else if (type == ServerToClient::packageType::LobbyList)
 			{
@@ -242,6 +246,20 @@ void Client::handlePackages()
 
 				m_tcpPacket << ClientToServer::packageType::SetName;
 				m_tcpPacket << m_name;
+			}
+			else if (type == ServerToClient::packageType::UpdateGroup)
+			{
+				incomingPacket >> m_isGroupHost;
+				incomingPacket >> m_groupInfo;
+				m_inGroup = true;
+			}
+			else if (type == ServerToClient::packageType::LeaveGroup)
+			{
+				uint8_t leaveCause;
+				incomingPacket >> leaveCause;
+				m_groupInfo = NetShared::GroupInfo();
+				m_isGroupHost = false;
+				m_inGroup = false;
 			}
 			else if (type == ServerToClient::packageType::ClientTypeTransfer)
 			{
@@ -1373,6 +1391,23 @@ void Client::createLobby(NetShared::LobbyCreationInfo lobbyCreationInfo, bool au
 	m_tcpPacket << ClientToServer::packageType::CreateLobby;
 	m_tcpPacket << (autoJoin ? m_clientId : -1);
 	m_tcpPacket << lobbyCreationInfo;
+}
+
+void Client::createGroup()
+{
+	m_tcpPacket << ClientToServer::packageType::CreateGroup;
+}
+
+void Client::joinGroup(int groupId)
+{
+	m_tcpPacket << ClientToServer::packageType::JoinGroup;
+	m_tcpPacket << groupId;
+}
+
+void Client::leaveGroup()
+{
+	m_tcpPacket << ClientToServer::packageType::LeaveGroup;
+	m_tcpPacket << m_groupInfo.id;
 }
 
 void Client::clearTcpPacket()

@@ -8,6 +8,8 @@
 #define SERVER_PORT 25565
 #define	MAX_PLAYERS_LOBBY 8
 
+typedef int GroupId; // Client Group Identifier
+
 // ----------  Structs ----------------------
 
 class GameClientConnection
@@ -17,6 +19,8 @@ private:
 	std::shared_ptr<sf::TcpSocket> m_senderSocket;
 	int m_clientId = -1;
 	std::string m_name;
+
+	GroupId m_groupId = -1;
 
 	sf::IpAddress m_ip;
 	unsigned short m_port = -1;
@@ -107,6 +111,12 @@ public:
 	}
 	void setId(int id) {
 		m_clientId = id;
+	}
+	void setGroup(GroupId gid) {
+		m_groupId = gid;
+	}
+	GroupId getGroup() const {
+		return m_groupId;
 	}
 	void setIpAndPort(sf::IpAddress ip, unsigned short port) {
 		m_ip = ip;
@@ -347,6 +357,28 @@ struct NetShared
 		bool cluster = false;
 	};
 
+	enum class LeaveGroupCause : uint8_t {
+		Voluntary,
+		HostKicked,
+		ServerKicked
+	};
+	enum class GroupStatus : uint8_t {
+		Idling,
+		Searching,
+		InLobby,
+		InGame
+	};
+	struct GroupMember {
+		int clientId = -1;
+		std::wstring name;
+	};
+	struct GroupInfo {
+		int id = -1;
+		GroupStatus status = GroupStatus::Idling;
+		size_t nrOfMembers = 0;
+		GroupMember members[MAX_PLAYERS_LOBBY];
+	};
+
 	struct LobbySettings
 	{
 		bool lockedSettings = false;
@@ -443,6 +475,10 @@ struct ClientToServer
 		CreateLobby,
 		GetLobbyList,
 		JoinAsSpectator,
+		CreateGroup,
+		JoinGroup,
+		LeaveGroup,
+		GroupRequest,
 		//IN_LOBBY
 		SetReady,		//Ready check in lobby.
 		SetName,		//Sent when the player wants to change name.
@@ -536,6 +572,8 @@ struct ServerToClient
 		ClientId,
 		LobbyId,
 		SpectateLobby,
+		UpdateGroup, // join or update group
+		LeaveGroup,
 		//IN_LOBBY
 		LobbyList,
 		LobbySettings,
@@ -924,6 +962,40 @@ inline bool operator!=(NetShared::LobbySettings& left, NetShared::LobbySettings&
 	}
 	return different;
 }
+// Group Member
+inline sf::Packet& operator<<(sf::Packet& packet, const NetShared::GroupMember& data)
+{
+	packet << data.clientId;
+	packet << data.name;
+	return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, NetShared::GroupMember& data)
+{
+	packet >> data.clientId;
+	packet >> data.name;
+	return packet;
+}
+// Group Info
+inline sf::Packet& operator<<(sf::Packet& packet, const NetShared::GroupInfo& data)
+{
+	packet << data.id;
+	packet << (uint8_t)data.status;
+	packet << data.nrOfMembers;
+	for (size_t i = 0; i < ARRAYSIZE(data.members); i++)
+		packet << data.members[i];
+	return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, NetShared::GroupInfo& data)
+{
+	packet >> data.id;
+	uint8_t status;
+	packet >> status;
+	data.status = (NetShared::GroupStatus)status;
+	packet >> data.nrOfMembers;
+	for (size_t i = 0; i < ARRAYSIZE(data.members); i++)
+		packet >> data.members[i];
+	return packet;
+}
 //--DropEvent
 inline sf::Packet& operator << (sf::Packet& packet, const NetShared::PlayerDrop& data)
 {
@@ -1061,13 +1133,13 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbyInfo& data)
 inline bool operator==(const NetShared::LobbyInfo& left, const NetShared::LobbyInfo& right)
 {
 	return (left.name == right.name &&
-			left.inLobby == right.inLobby &&
-			left.id == right.id &&
-			left.nrOfPlayers == right.nrOfPlayers &&
-			left.nrOfMaxPlayers == right.nrOfMaxPlayers &&
-			left.nrOfSpectators == right.nrOfSpectators &&
-			left.lockedSettings == right.lockedSettings &&
-			left.gamemode == right.gamemode);
+		left.inLobby == right.inLobby &&
+		left.id == right.id &&
+		left.nrOfPlayers == right.nrOfPlayers &&
+		left.nrOfMaxPlayers == right.nrOfMaxPlayers &&
+		left.nrOfSpectators == right.nrOfSpectators &&
+		left.lockedSettings == right.lockedSettings &&
+		left.gamemode == right.gamemode);
 }
 
 // Lobby Creation Info
