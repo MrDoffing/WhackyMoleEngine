@@ -370,6 +370,13 @@ void Client::handlePackages()
 				for (int i = 0; i < minVec.size(); i++)
 					m_receivedMineralDamage.push_back(minVec.at(i));
 			}
+			else if (type == ServerToClient::packageType::LeaveLobby)
+			{
+				m_lobbyId = UINT8_MAX;
+				m_readySet.clear();
+				m_gameState = ClientGameState::lobbyList;
+				m_gameTimeLimit = -1.0f;
+			}
 			else if (type == ServerToClient::packageType::KillfeedData)
 			{
 				ServerToClient::Killfeed killfeedEntry;
@@ -986,6 +993,9 @@ void Client::resetClientInfo()
 	m_lobbyId = UINT8_MAX;
 	m_lobbys.clear();
 	m_gameState = ClientGameState::offline;
+	m_inGroup = false;
+	m_groupInfo = NetShared::GroupInfo();
+	m_isGroupHost = false;
 	m_clientMineralDropMutex->lock();
 	m_clientMineralStream.clear();
 	m_clientMineralDropMutex->unlock();
@@ -1380,16 +1390,12 @@ void Client::spectateLobby(int id)
 void Client::leaveLobby()
 {
 	m_tcpPacket << ClientToServer::packageType::LeaveLobby;
-	m_lobbyId = UINT8_MAX;
-	m_readySet.clear();
-	m_gameState = ClientGameState::lobbyList;
-	m_gameTimeLimit = -1.0f;
 }
 
 void Client::createLobby(NetShared::LobbyCreationInfo lobbyCreationInfo, bool autoJoin)
 {
 	m_tcpPacket << ClientToServer::packageType::CreateLobby;
-	m_tcpPacket << (autoJoin ? m_clientId : -1);
+	m_tcpPacket << autoJoin;
 	m_tcpPacket << lobbyCreationInfo;
 }
 
@@ -1407,7 +1413,11 @@ void Client::joinGroup(int groupId)
 void Client::leaveGroup()
 {
 	m_tcpPacket << ClientToServer::packageType::LeaveGroup;
-	m_tcpPacket << m_groupInfo.id;
+}
+
+void Client::followGroup()
+{
+	m_tcpPacket << ClientToServer::packageType::FollowGroup;
 }
 
 void Client::clearTcpPacket()

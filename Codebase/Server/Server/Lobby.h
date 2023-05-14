@@ -2,16 +2,24 @@
 #include "Game.h"
 #include "Timer.h"
 #include "NetworkUtility.h"
+#include "GameClientConnection.h"
+#include "ClientGroup.h"
 
 class Lobby
 {
 private:
 	TeamColors m_teamColors;
 
+	enum class LobbyState {
+		InLobby,
+		InGame
+	};
+
 	/* Lobby Information */
 	bool m_isPrivate;
 	bool m_inLobby = true;
 	bool m_inGame = false;
+	LobbyState m_state = LobbyState::InLobby;
 	int m_id; //unique lobbyId
 	std::wstring m_lobbyName;
 
@@ -20,6 +28,8 @@ private:
 	
 	std::shared_ptr<std::mutex> m_spectatorMutex;
 	std::shared_ptr<std::vector<std::shared_ptr<Spectator>>> m_spectators;
+
+	std::vector<std::shared_ptr<ClientGroup>> m_groups;
 
 	/* Game Data */
 	std::vector<NetShared::Explosion> m_explosionHistory;
@@ -68,6 +78,12 @@ private:
 
 	//Attempt to start the game if all players are ready
 	void attemptStartGame();
+
+	void addPlayer(std::shared_ptr<GameClientConnection> client);
+	void addSpectator(std::shared_ptr<GameClientConnection> client);
+	bool removePlayer(int idToRemove);
+	bool removeSpectator(int idToRemove);
+
 public:
 	//The game instace that this lobby handles.
 	std::shared_ptr<Game> m_game;
@@ -92,10 +108,10 @@ public:
 
 	//List modifications
 	//void addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id); //Deprecated
-	void addPlayer(std::shared_ptr<GameClientConnection> client);
-	void addSpectator(std::shared_ptr<GameClientConnection> client);
-	bool removePlayer(int idToRemove);
-	bool removeSpectator(int idToRemove);
+	bool connect(std::shared_ptr<GameClientConnection> client);
+	bool connect(std::shared_ptr<ClientGroup> group);
+	bool disconnect(std::shared_ptr<GameClientConnection> client);
+	bool disconnect(std::shared_ptr<ClientGroup> group);
 	//void disconnectPlayer(int id);
 	//void disconnectSpectator(int id);
 
@@ -104,6 +120,7 @@ public:
 	std::shared_ptr<Player> getPlayerByIndex(size_t index) const;
 	std::shared_ptr<Spectator> getSpectator(int id) const;
 	std::shared_ptr<GameClientConnection> getClient(int id) const;
+	std::shared_ptr<ClientGroup> getGroup(GroupId gid);
 	NetShared::LobbySettings getLobbySettings() const;
 	int getID() const;
 	uint32_t getSeed() const;

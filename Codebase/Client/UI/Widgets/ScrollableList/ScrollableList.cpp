@@ -99,6 +99,7 @@ void ScrollableList::updateInteraction()
 		(m_listSize.x > 0 && m_listSize.y > 0); // if list size non zero
 	if (!updateScrollHandle) {
 		m_scrollHandleGroup->setVisibility(false);
+		m_scrollOffset = 0; // reset scroll offset (cant scroll in current state)
 	}
 	else {
 		m_scrollHandleGroup->setVisibility(true);

@@ -36,16 +36,14 @@ private:
 	// Creates lobby and returns lobby id. Returns -1 if failed.
 	int createLobby(NetShared::LobbyCreationInfo lobbyCreationInfo = NetShared::LobbyCreationInfo());
 	bool removeLobby(int id);
-	void joinLobby(std::shared_ptr<GameClientConnection> client, int lobbyId);
-	void spectateLobby(std::shared_ptr<GameClientConnection> client, int lobbyId);
+	std::shared_ptr<Lobby> getLobby(int lobbyId);
+	void handleJoinRequest(const std::shared_ptr<GameClientConnection>& client, int lobbyId);
 
 	/* Group Functions */
 	std::shared_ptr<ClientGroup> getGroup(GroupId gid) const;
 	GroupId newGroupId() const;
-	GroupId createGroup(std::shared_ptr<GameClientConnection> client);
-	bool joinGroup(GroupId gid, std::shared_ptr<GameClientConnection> client);
+	std::shared_ptr<ClientGroup> createGroup(std::shared_ptr<GameClientConnection> client);
 	bool removeGroup(GroupId gid);
-	bool removeClientFromGroup(GroupId gid, std::shared_ptr<GameClientConnection> client, NetShared::LeaveGroupCause leaveCause);
 
 	/* Client Functions */
 	void acceptClient();

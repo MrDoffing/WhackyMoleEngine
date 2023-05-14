@@ -591,11 +591,15 @@ void LobbyUIState::update(double dt)
 {
 	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
 	{
+		// Request to leave lobby
 		Client::getInstance()->leaveLobby();
-		pop_one(false);
+		// Game state will change from network request and pop state.
+		// Or client will disconnect and pop.
 	}
 
-	if (Client::getInstance()->m_gameState == ClientGameState::disconnected || Client::getInstance()->m_gameState == ClientGameState::offline)
+	if (Client::getInstance()->m_gameState == ClientGameState::disconnected || 
+		Client::getInstance()->m_gameState == ClientGameState::offline ||
+		Client::getInstance()->m_gameState == ClientGameState::lobbyList)
 		pop_one(false);
 
 	if (Client::getInstance()->m_gameState == ClientGameState::scoreboard && Client::getInstance()->m_playerStats.size() > 0)
@@ -666,8 +670,9 @@ void LobbyUIState::update(double dt)
 	else {
 		for (size_t i = 0; i < ARRAYSIZE(m_playerNames); i++)
 		{
-			if (m_playerNames[i].readySet.playerId == -1)
+			if (i >= playerReadys->size()) {
 				resetLobbyPlayer(m_playerNames[i]);
+			}
 		}
 	}
 	// update switch team buttons (only for teams)

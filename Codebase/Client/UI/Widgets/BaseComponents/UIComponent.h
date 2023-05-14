@@ -38,7 +38,6 @@ protected:
 	void setBrush(Color color);
 	void createHitBox();
 
-
 	// Events for settings or when screen resolution changes
 	virtual void scale() {};
 	virtual void update() {};

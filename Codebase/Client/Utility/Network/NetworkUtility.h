@@ -12,185 +12,6 @@ typedef int GroupId; // Client Group Identifier
 
 // ----------  Structs ----------------------
 
-class GameClientConnection
-{
-private:
-	std::shared_ptr<sf::TcpSocket> m_receiverSocket;
-	std::shared_ptr<sf::TcpSocket> m_senderSocket;
-	int m_clientId = -1;
-	std::string m_name;
-
-	GroupId m_groupId = -1;
-
-	sf::IpAddress m_ip;
-	unsigned short m_port = -1;
-	bool m_udpActive = true;
-
-	std::shared_ptr<std::thread> m_receiverThread; // receive packets thread
-	bool m_connected = false;
-
-	//Queue with packets to send
-	std::shared_ptr<std::queue<sf::Packet>> m_outGoingQueue;
-	std::shared_ptr<std::mutex> m_outGoingMutex;
-	std::shared_ptr<std::thread> m_senderThread;
-	std::shared_ptr<bool> m_senderThreadAlive;
-
-	//Thread management
-	std::shared_ptr<std::condition_variable> m_fence;
-	std::mutex m_workMutex;
-
-private:
-	void sendMessageForThread() {
-#if DEV_MODE
-		std::cout << "Thread(" << std::hex << std::this_thread::get_id() << std::dec << ") sending clientId " << m_clientId << std::endl;
-#endif
-		Timer loopTimer;
-		while (*m_senderThreadAlive)
-		{
-
-			while (m_connected && m_outGoingQueue->size() > 0)
-			{
-
-				sf::Socket::Status status = m_senderSocket->send(m_outGoingQueue->front());
-
-				switch (status)
-				{
-				case sf::Socket::Done:
-					m_outGoingMutex->lock();
-					m_outGoingQueue->pop();
-					m_outGoingMutex->unlock();
-					break;
-				case sf::Socket::NotReady:
-					break;
-				case sf::Socket::Partial:
-					while (status == sf::Socket::Partial)
-					{
-						status = m_senderSocket->send(m_outGoingQueue->front());
-					}
-					switch (status)
-					{
-					case sf::Socket::Done:
-						m_outGoingMutex->lock();
-						m_outGoingQueue->pop();
-						m_outGoingMutex->unlock();
-						break;
-					case sf::Socket::NotReady:
-						break;
-					case sf::Socket::Disconnected:
-						std::cout << "Client " << m_clientId << " disconnected while sending messages" << std::endl;
-						m_connected = false;
-						break;
-					case sf::Socket::Error:
-						break;
-					default:
-						break;
-					}
-					break;
-				case sf::Socket::Disconnected:
-					std::cout << "Client " << m_clientId << " disconnected while sending messages" << std::endl;
-					m_connected = false;
-					break;
-				case sf::Socket::Error:
-					break;
-				default:
-					break;
-				}
-			}
-			{
-				//Lock that unlocks when falling out of scope (Might be super heavy to run)
-				std::unique_lock<std::mutex> lock(m_workMutex);
-				m_fence->wait(lock, [this] {return m_outGoingQueue->size() > 0 || !*m_senderThreadAlive; });
-			}
-
-		}
-	}
-
-public:
-	void setName(std::string name) {
-		m_name = name;
-	}
-	void setId(int id) {
-		m_clientId = id;
-	}
-	void setGroup(GroupId gid) {
-		m_groupId = gid;
-	}
-	GroupId getGroup() const {
-		return m_groupId;
-	}
-	void setIpAndPort(sf::IpAddress ip, unsigned short port) {
-		m_ip = ip;
-		m_port = port;
-	}
-	void setFence(std::shared_ptr<std::condition_variable> fence) {
-		m_fence = fence;
-	}
-	void setUDPState(bool active) {
-		m_udpActive = active;
-	}
-	void setReceiverThread(std::shared_ptr<std::thread> thread) { m_receiverThread = thread; }
-
-	std::shared_ptr<sf::TcpSocket> getReceiverSocket() const { return m_receiverSocket; }
-	std::shared_ptr<sf::TcpSocket> getSenderSocket() const { return m_senderSocket; }
-	std::string getName() const { return m_name; }
-	std::wstring getWideName() const {
-		std::wstring name(m_name.begin(), m_name.end());
-		return name;
-	}
-	int getId() const { return m_clientId; }
-	sf::IpAddress getIp() const { return m_ip; }
-	unsigned short getPort() const { return m_port; }
-	bool isUDPActive() const { return m_udpActive; }
-	bool isConnected() const { return m_connected; }
-
-	void sendPacket(sf::Packet packet)
-	{
-		m_outGoingMutex->lock();
-		m_outGoingQueue->push(packet);
-		m_outGoingMutex->unlock();
-		m_fence->notify_all();
-	}
-	sf::Socket::Status receivePacket(sf::Packet& packet) {
-		return m_receiverSocket->receive(packet);
-	}
-
-	void startSenderThread() {
-		m_senderThread = std::make_shared<std::thread>(&GameClientConnection::sendMessageForThread, this);
-	}
-
-	void connect(int id, std::shared_ptr<sf::TcpSocket> senderSocket, std::shared_ptr<sf::TcpSocket> receiverSocket) {
-		m_clientId = id;
-		m_senderSocket = senderSocket;
-		m_receiverSocket = receiverSocket;
-		m_connected = true;
-	}
-	void disconnect() {
-		m_connected = false;
-		*m_senderThreadAlive = false;
-		m_fence->notify_all();
-		m_receiverThread->join();
-		m_receiverThread.reset();
-		m_senderThread->join();
-		m_senderThread.reset();
-		m_senderSocket->disconnect();
-		m_receiverSocket->disconnect();
-	}
-	void disableConnection() {
-		m_connected = false;
-	}
-
-	GameClientConnection() {
-		m_outGoingQueue = std::make_shared<std::queue<sf::Packet>>();
-		m_outGoingMutex = std::make_shared<std::mutex>();
-		m_senderThreadAlive = std::make_shared<bool>(true);
-		m_fence = std::make_shared<std::condition_variable>();
-	}
-	~GameClientConnection() {
-		*m_senderThreadAlive = false;
-		m_fence->notify_all();
-	}
-};
-
 struct ServerClient
 {
 	std::shared_ptr<sf::TcpSocket> cReceiverSocket;
@@ -268,17 +89,6 @@ struct TeamColors
 	float3 purple = float3(.66f, .52f, .95f);
 	float3 m_colorList[nrOfColors] = { red, green, blue, yellow, cyan, orange, pink, purple, };
 	std::string m_teamNames[nrOfColors] = { "TEAM RED", "TEAM GREEN", "TEAM BLUE", "TEAM YELLOW", "TEAM CYAN", "TEAM ORANGE", "TEAM PINK", "TEAM PURPLE" };
-};
-
-class Spectator
-{
-private:
-	std::shared_ptr<GameClientConnection> m_client;
-
-public:
-	std::shared_ptr<GameClientConnection> getClient() const { return m_client; }
-
-	Spectator(std::shared_ptr<GameClientConnection> client) : m_client(client) {}
 };
 
 struct NetworkPowerup
@@ -366,7 +176,8 @@ struct NetShared
 		Idling,
 		Searching,
 		InLobby,
-		InGame
+		InGame,
+		LENGTH
 	};
 	struct GroupMember {
 		int clientId = -1;
@@ -478,7 +289,7 @@ struct ClientToServer
 		CreateGroup,
 		JoinGroup,
 		LeaveGroup,
-		GroupRequest,
+		FollowGroup,
 		//IN_LOBBY
 		SetReady,		//Ready check in lobby.
 		SetName,		//Sent when the player wants to change name.
@@ -578,6 +389,7 @@ struct ServerToClient
 		LobbyList,
 		LobbySettings,
 		History,
+		LeaveLobby,
 		//IN_GAME
 		Chat,
 		TimeLimit,

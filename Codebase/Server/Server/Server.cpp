@@ -69,35 +69,38 @@ void Server::handlePackage(ClientToServer::CSM csm)
 
 	if (csm.packet >> type)
 	{
+		std::shared_ptr<GameClientConnection> client = getClient(csm.header.clientId);
+		std::shared_ptr<ClientGroup> group = getGroup(client != nullptr ? client->getConnectedGroupId() : -1);
+		bool isInGroup = (group != nullptr);
+		bool hasGroupAuthority = (isInGroup && group->getHost() == client);
+
 		if (type == ClientToServer::packageType::JoinLobby)
 		{
-			int id;
-			csm.packet >> id;
+			int lobbyId;
+			csm.packet >> lobbyId;
 
-			std::cout << "Request from client: " << csm.header.clientId << " to join lobby " << id << std::endl;
-			std::shared_ptr<GameClientConnection> clientPtr = getClient(csm.header.clientId);
-
-			if (clientPtr != nullptr)
-			{
-				std::cout << "Sending client " << csm.header.clientId << " to lobby " << id << std::endl;
-				joinLobby(clientPtr, id);
-			}
-			else
-			{
-				std::cout << "Error finding client in handlePackage" << std::endl;
-			}
+			handleJoinRequest(client, lobbyId);
 		}
 		else if (type == ClientToServer::packageType::JoinAsSpectator)
 		{
-			int id;
-			csm.packet >> id;
+			int lobbyId;
+			csm.packet >> lobbyId;
 
-			std::cout << "Request from client: " << csm.header.clientId << " to spectate lobby " << id << std::endl;
-			std::shared_ptr<GameClientConnection> clientPtr = getClient(csm.header.clientId);
+			std::cout << "Request from client: " << csm.header.clientId << " to spectate lobby " << lobbyId << std::endl;
 
-			if (clientPtr != nullptr)
+			if (client != nullptr)
 			{
-				spectateLobby(clientPtr, id);
+				std::shared_ptr<Lobby> lobby = getLobby(lobbyId);
+				if (lobby != nullptr) {
+					if (hasGroupAuthority) {
+						// group request
+						lobby->connect(group);
+					}
+					else {
+						// player request
+						lobby->connect(client);
+					}
+				}
 			}
 			else
 			{
@@ -105,47 +108,52 @@ void Server::handlePackage(ClientToServer::CSM csm)
 			}
 		}
 		else if (type == ClientToServer::packageType::CreateLobby) {
-			int clientId;
+			bool autoJoin;
+			csm.packet >> autoJoin;
 			NetShared::LobbyCreationInfo lobbyCreationInfo;
-			csm.packet >> clientId;
 			csm.packet >> lobbyCreationInfo;
 			std::cout << "Request from client: " << csm.header.clientId << " to create a lobby" << std::endl;
 			int lobbyId = createLobby(lobbyCreationInfo);
 			if (lobbyId != -1) {
-				std::shared_ptr<GameClientConnection> clientPtr = getClient(clientId);
-				if (clientPtr.get() != nullptr) {
-					std::cout << "Sending client " << csm.header.clientId << " to lobby " << lobbyId << std::endl;
-					joinLobby(clientPtr, lobbyId);
+				if (autoJoin && client != nullptr) {
+					handleJoinRequest(client, lobbyId);
 				}
 			}
 		}
 		else if (type == ClientToServer::packageType::CreateGroup) {
-			std::shared_ptr<GameClientConnection> client = getClient(csm.header.clientId);
 			std::cout << "Request from client: " << csm.header.clientId << " to create a group" << std::endl;
-			GroupId gid = createGroup(client);
-			if (gid != -1) {
-				std::cout << "Sending client " << csm.header.clientId << " to group " << (int)gid << std::endl;
-			}
+			createGroup(client);
 		}
 		else if (type == ClientToServer::packageType::JoinGroup) {
 			GroupId gid;
 			csm.packet >> gid;
+
 			std::cout << "Request from client: " << csm.header.clientId << " to join group " << gid << std::endl;
-			std::shared_ptr<GameClientConnection> client = getClient(csm.header.clientId);
-			if (joinGroup(gid, client)) {
-				std::cout << "Sending client " << csm.header.clientId << " to group " << (int)gid << std::endl;
-			}
+			std::shared_ptr<ClientGroup> groupToJoin = getGroup(gid);
+			if (groupToJoin != nullptr)
+				groupToJoin->connect(client);
 		}
 		else if (type == ClientToServer::packageType::LeaveGroup) {
-			GroupId gid;
-			csm.packet >> gid;
-			std::shared_ptr<GameClientConnection> client = getClient(csm.header.clientId);
+			GroupId gid = client->getConnectedGroupId();
 			std::cout << "Request from client: " << csm.header.clientId << " to leave group " << gid << std::endl;
-			if (removeClientFromGroup(gid, client, NetShared::LeaveGroupCause::Voluntary)) {
-				std::cout << "Client: " << csm.header.clientId << " left group " << gid << std::endl;
+			group->disconnect(client, NetShared::LeaveGroupCause::Voluntary);
+		}
+		else if (type == ClientToServer::packageType::FollowGroup) {
+			std::cout << "Request from client: " << csm.header.clientId << " to follow group " << client->getConnectedGroupId() << std::endl;
+			if (isInGroup) {
+				// check status
+				NetShared::GroupStatus status = group->getInfo().status;
+				if (status == NetShared::GroupStatus::InLobby || status == NetShared::GroupStatus::InGame) {
+					// find lobby with group
+					std::shared_ptr<Lobby> lobby = getLobby(group->getConnectedLobbyId());
+					if (lobby != nullptr) {
+						// join lobby
+						lobby->connect(client);
+					}
+				}
 			}
 			else {
-				std::cout << "Error: Failed to remove client " << csm.header.clientId << " from group " << gid << std::endl;
+				std::cout << "Warning: Client " << csm.header.clientId << " is not in a group!" << std::endl;
 			}
 		}
 		else if (type == ClientToServer::packageType::SetName)
@@ -153,7 +161,7 @@ void Server::handlePackage(ClientToServer::CSM csm)
 			std::string name;
 			csm.packet >> name;
 			std::cout << "Request to change name from client: " << csm.header.clientId << ". New name: " << name << std::endl;
-			getClient(csm.header.clientId)->setName(name);
+			client->setName(name);
 		}
 		else if (type == ClientToServer::packageType::GetLobbyList)
 		{
@@ -180,7 +188,6 @@ void Server::handlePackage(ClientToServer::CSM csm)
 
 			packet << vec;
 
-			std::shared_ptr<GameClientConnection> client = getClient(csm.header.clientId);
 			if (client != nullptr)
 			{
 				client->sendPacket(packet);
@@ -250,81 +257,58 @@ bool Server::removeLobby(int id)
 	return result;
 }
 
-void Server::joinLobby(std::shared_ptr<GameClientConnection> client, int lobbyId)
+std::shared_ptr<Lobby> Server::getLobby(int lobbyId)
 {
-	//Find the lobby
-	size_t iLobby = -1;
-	for (size_t i = 0; i < m_lobbys.size(); i++)
-	{
-		if (m_lobbys.at(i)->getID() == lobbyId)
+	if (lobbyId != -1) {
+		for (size_t i = 0; i < m_lobbys.size(); i++)
 		{
-			iLobby = i;
-			break;
+			if (m_lobbys.at(i)->getID() == lobbyId)
+				return m_lobbys.at(i);
 		}
 	}
-	if (iLobby != -1) {
-		std::shared_ptr<Lobby> lobby = m_lobbys.at(iLobby);
-		if (lobby->isFull()) {
-			// join as spectator
-			//Transfer ownership of pointer
-			lobby->addSpectator(client);
-
-			//Output info
-			std::cout << client->getName() << " (" << client->getId() << ") " << "has been transfered to lobby " << lobbyId << " as spectator" << std::endl;
-
-			sf::Packet packet;
-			packet << ServerToClient::packageType::LobbyId;
-			packet << lobbyId;
-			packet << (int)ClientPlayerType::Spectator;
-			getClient(client->getId())->sendPacket(packet);
-		}
-		else {
-			// join as player
-			//Transfer ownership of pointer
-			lobby->addPlayer(client);
-
-			//Output info
-			std::cout << client->getName() << " (" << client->getId() << ") " << "has been transfered to lobby " << lobbyId << std::endl;
-
-			sf::Packet packet;
-			packet << ServerToClient::packageType::LobbyId;
-			packet << lobbyId;
-			packet << (int)ClientPlayerType::Player;
-			getClient(client->getId())->sendPacket(packet);
-		}
-	}
+	return std::shared_ptr<Lobby>();
 }
 
-void Server::spectateLobby(std::shared_ptr<GameClientConnection> client, int lobbyId)
+void Server::handleJoinRequest(const std::shared_ptr<GameClientConnection>& client, int lobbyId)
 {
-	//Find the lobby
-	size_t iLobby = -1;
-	for (size_t i = 0; i < m_lobbys.size(); i++)
-	{
-		if (m_lobbys.at(i)->getID() == lobbyId)
-		{
-			//Transfer ownership of pointer
-			m_lobbys.at(i)->addSpectator(client);
+	if (client == nullptr)
+		return;
 
-			//Output info
-			std::cout << client->getName() << " (" << client->getId() << ") " << "has started spectating lobby " << lobbyId << std::endl;
+	std::shared_ptr<ClientGroup> group = getGroup(client->getConnectedGroupId());
+	bool isInGroup = (group != nullptr);
+	bool hasGroupAuthority = (isInGroup && group->getHost() == client);
 
-			sf::Packet packet;
-			packet << ServerToClient::packageType::SpectateLobby;
-			packet << lobbyId;
-			packet << m_lobbys.at(i)->getLobbySettings();
-			getClient(client->getId())->sendPacket(packet);
-			break;
+	std::shared_ptr<Lobby> lobby = getLobby(lobbyId);
+	if (isInGroup) {
+		if (hasGroupAuthority) {
+			// group request
+			std::cout << "Request from group " << group->getId() << " to join lobby " << lobbyId << std::endl;
+			lobby->connect(group);
 		}
+		else {
+			// player request in group
+			std::cout << "Request from client " << client->getId() << " in group " << group->getId() << " to join lobby " << lobbyId << std::endl;
+			// disconnect from group
+			group->disconnect(client, NetShared::LeaveGroupCause::Voluntary);
+			// join lobby
+			lobby->connect(client);
+		}
+	}
+	else {
+		// Player request
+		std::cout << "Request from client: " << client->getId() << " to join lobby " << lobbyId << std::endl;
+		lobby->connect(client);
 	}
 }
 
 std::shared_ptr<ClientGroup> Server::getGroup(GroupId gid) const
 {
-	for (size_t i = 0; i < m_clientGroups.size(); i++)
-	{
-		if (m_clientGroups[i]->getId() == gid) {
-			return m_clientGroups[i];
+	if (gid != -1) {
+		for (size_t i = 0; i < m_clientGroups.size(); i++)
+		{
+			if (m_clientGroups[i]->getId() == gid) {
+				return m_clientGroups[i];
+			}
 		}
 	}
 	return std::shared_ptr<ClientGroup>();
@@ -348,28 +332,30 @@ GroupId Server::newGroupId() const
 	return id;
 }
 
-GroupId Server::createGroup(std::shared_ptr<GameClientConnection> client)
+std::shared_ptr<ClientGroup> Server::createGroup(std::shared_ptr<GameClientConnection> client)
 {
+	if (client == nullptr) {
+		std::cout << "Client is nullptr!" << std::endl;
+		return std::shared_ptr<ClientGroup>();
+	}
+	if (client->getConnectedGroupId() != -1) {
+		std::cout << "Warning: Client " << client->getId() << " is already in group " << client->getConnectedGroupId() << std::endl;
+		return std::shared_ptr<ClientGroup>();
+	}
+
 	GroupId gid = newGroupId();
 	if (gid != -1) {
-		m_clientGroups.push_back(std::make_shared<ClientGroup>(gid, client));
-		joinGroup(gid, client);
+		// create group with host
+		// host gets connected to group in construction
+		m_clientGroups.push_back(std::make_shared<ClientGroup>(gid));
+		std::cout << "Created group " << gid << std::endl;
+		m_clientGroups.back()->connect(client); // will become host of group
+		return m_clientGroups.back();
 	}
-	return gid;
-}
-
-bool Server::joinGroup(GroupId gid, std::shared_ptr<GameClientConnection> client)
-{
-	std::shared_ptr<ClientGroup> group = getGroup(gid);
-	if (group.get()) {
-		// add to list if not host (host already added)
-		if (group->getHost() != client)
-			group->addClient(client);
-		// send group info to members
-		group->notifyMembersOfInfo();
-		return true;
+	else {
+		std::cout << "Warning: Failed creating group!" << std::endl;
+		return std::shared_ptr<ClientGroup>(); // failed creating group
 	}
-	return false;
 }
 
 bool Server::removeGroup(GroupId gid)
@@ -377,10 +363,19 @@ bool Server::removeGroup(GroupId gid)
 	for (size_t i = 0; i < m_clientGroups.size(); i++)
 	{
 		if (m_clientGroups[i]->getId() == gid) {
+			std::shared_ptr<ClientGroup> group = m_clientGroups[i];
+			// disconnect from lobby
+			if (group->getConnectedLobbyId() != -1) {
+				std::shared_ptr<Lobby> lobby = getLobby(group->getConnectedLobbyId());
+				if (lobby != nullptr) {
+					lobby->disconnect(group);
+				}
+			}
 			// force members to leave
-			m_clientGroups[i]->kickAllMembers();
+			group->disconnectAllMembers(NetShared::LeaveGroupCause::ServerKicked);
 			// erase group
 			m_clientGroups.erase(m_clientGroups.begin() + i);
+			std::cout << "Removed group " << gid << std::endl;
 			return true;
 		}
 	}
@@ -390,19 +385,24 @@ bool Server::removeGroup(GroupId gid)
 bool Server::removeClient(int idToRemove)
 {
 	std::shared_ptr<GameClientConnection> client = getClient(idToRemove);
-	bool removed = false;
 
 	for (size_t j = 0; j < m_lobbys.size(); j++)
 	{
-		if (m_lobbys.at(j)->removePlayer(idToRemove))
-			std::cout << "Player " << idToRemove << " removed!" << std::endl;
-		else if (m_lobbys.at(j)->removeSpectator(idToRemove))
-			std::cout << "Spectator " << idToRemove << " removed!" << std::endl;
+		if (m_lobbys.at(j)->getClient(idToRemove) != nullptr)
+			m_lobbys.at(j)->disconnect(client);
 	}
 
+	if (client->getConnectedGroupId() != -1) {
+		std::shared_ptr<ClientGroup> group = getGroup(client->getConnectedGroupId());
+		if (group != nullptr) {
+			group->disconnect(client, NetShared::LeaveGroupCause::ServerKicked);
+		}
+	}
+
+	bool removed = false;
 	for (size_t i = 0; i < m_clients.size(); i++)
 	{
-		if (m_clients.at(i)->getId() == idToRemove)
+		if (m_clients.at(i).get() == client.get())
 		{
 			std::shared_ptr<GameClientConnection> client = m_clients.at(i);
 			client->disconnect();
@@ -414,36 +414,7 @@ bool Server::removeClient(int idToRemove)
 		}
 	}
 
-	for (size_t i = 0; i < m_clientGroups.size(); i++)
-		removeClientFromGroup(m_clientGroups[i]->getId(), client, NetShared::LeaveGroupCause::ServerKicked);
-
 	return removed;
-}
-
-bool Server::removeClientFromGroup(GroupId gid, std::shared_ptr<GameClientConnection> client, NetShared::LeaveGroupCause leaveCause)
-{
-	std::shared_ptr<ClientGroup> group = getGroup(gid);
-	if (group.get() != nullptr) {
-		if (group->removeClient(client)) {
-			// notify members
-			group->notifyMembersOfInfo();
-			
-			// force member to leave
-			sf::Packet packet;
-			packet << ServerToClient::packageType::LeaveGroup;
-			packet << (uint8_t)leaveCause;
-			client->sendPacket(packet);
-
-			// remove if group is empty
-			if (group->isEmpty()) {
-				if (removeGroup(gid)) {
-					std::cout << "Group " << gid << " was removed due to becoming empty!" << std::endl;
-				}
-			}
-			return true;
-		}
-	}
-	return false;
 }
 
 std::shared_ptr<GameClientConnection> Server::getClient(int clientId)
@@ -497,6 +468,13 @@ void Server::run()
 			removeClient(m_clients.at(i)->getId());
 	}
 	Profiler::stop();
+
+	// Clean groups that are empty
+	for (size_t i = 0; i < m_clientGroups.size(); i++)
+	{
+		if (m_clientGroups[i]->isEmpty())
+			removeGroup(m_clientGroups[i]->getId());
+	}
 
 	Profiler::start("imguiProperties");
 	imguiProperties();

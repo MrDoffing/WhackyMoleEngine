@@ -226,6 +226,7 @@ public:
 	void createGroup();
 	void joinGroup(int groupId);
 	void leaveGroup();
+	void followGroup();
 
 	//Helper function for setting the variables in lobby settings
 	void setLobbySettings(

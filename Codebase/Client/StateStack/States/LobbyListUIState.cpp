@@ -64,7 +64,7 @@ void LobbyListUIState::updateLobbyListItems()
 			add = false;
 		}
 
-		// check gamemode (show lobbies with the same gamemode)
+		// check gamemode (show lobbies with the same gamemode) (GameModeType::None is interpreted as show all lobbies)
 		if (m_lobbyFilterSettings.gamemode != GameModeType::None && lobbyInfo.gamemode != m_lobbyFilterSettings.gamemode) {
 			add = false;
 		}
@@ -198,7 +198,7 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 			m_serverList_scrollableList = std::make_shared<ScrollableList>();
 			m_serverList_scrollableList->setGridPosition(GridPosition(
 				float2(),
-				float2(sectionSize.x, sectionSize.y - headerHeight),
+				float2(sectionSize.x, sectionSize.y),
 				HorAlign::Center, VerAlign::Top));
 			m_serverList_scrollableList->setTranslation(0, -sectionSize.y / 2);
 			m_serverList_scrollableList->setItemPadding(15);
@@ -354,9 +354,9 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 		}
 	}
 	{ // Group Manager
-		float2 size(300, 20 * 2 + MAX_PLAYERS_LOBBY * 25 + (MAX_PLAYERS_LOBBY - 1) * 20);
+		float2 size(450, 20.f * 2 + MAX_PLAYERS_LOBBY * 25.f + (MAX_PLAYERS_LOBBY - 1) * 20.f);
 		m_groupManager = std::make_shared<PlayerGroupWidget>(GridPosition(float2(), size, HorAlign::Right, VerAlign::Bottom));
-		m_groupManager->setTranslation(screenSize.x - 300, screenSize.y);
+		m_groupManager->setTranslation(screenSize.x - 300, screenSize.y - 50.f);
 	}
 }
 
@@ -503,9 +503,9 @@ void LobbyListUIState::update(double dt)
 		if (m_lobbyFilter_gamemodes->checkMouseClick()) {
 			GameModeType gamemode = GameModeType::None;
 			std::wstring str = m_lobbyFilter_gamemodes->getSelectedTextOption();
-			for (size_t i = 0; i < ARRAYSIZE(GAMEMODE_TYPE_STRING); i++)
+			for (size_t i = 0; i < ARRAYSIZE(GAMEMODE_FILTER_STRING); i++)
 			{
-				if (GAMEMODE_TYPE_STRING[i] == str) {
+				if (GAMEMODE_FILTER_STRING[i] == str) {
 					gamemode = (GameModeType)i;
 					break;
 				}
