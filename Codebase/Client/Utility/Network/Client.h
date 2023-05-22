@@ -260,6 +260,8 @@ public:
 
 	void changecolor(float3 color);
 
+	bool isConnected() const;
+
 
 	// -- -- Public variables -- --
 	ClientGameState m_gameState = ClientGameState::offline;

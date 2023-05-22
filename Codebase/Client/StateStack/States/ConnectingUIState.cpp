@@ -31,15 +31,18 @@ void ConnectingUIState::update(double dt)
 	m_timer += dt;
 	uint8_t lobbyID = Client::getInstance()->m_lobbyId;
 
-	if (m_cancelButton->checkMouseClick() || m_timer > TIMEOUT || GP::getInstance()->gamePadPressed(GamePadButton::B)) //Return if timed out, display an error message TODO
+	// Go to next menu if timed out. Display a warning message TODO.
+	if (m_cancelButton->checkMouseClick() || m_timer > TIMEOUT || GP::getInstance()->gamePadPressed(GamePadButton::B))
 	{
-		pop_one(false);
+		//pop_one(false);
+		push<PlayModeUIState>(); // continue (will stay offline)
 	}
 
 	if (Client::getInstance()->m_gameState == ClientGameState::lobbyList)
 	{
 		pop_one(false);
-		push<LobbyListUIState>();
+		//push<LobbyListUIState>();
+		push<PlayModeUIState>();
 	}
 
 	/*

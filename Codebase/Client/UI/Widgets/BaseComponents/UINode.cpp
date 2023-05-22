@@ -15,7 +15,7 @@ D2D1::Matrix3x2F UINode::getHierarchyMatrix() const
 {
 	const UINode* parent = getParent();
 	if (parent) {
-		return parent->getHierarchyMatrix() * UITransform::getMatrix();
+		return UITransform::getMatrix() * parent->getHierarchyMatrix();
 	}
 	else {
 		return UITransform::getMatrix();

@@ -375,7 +375,7 @@ void LobbyListUIState::update(double dt)
 		}
 		else if (Client::getInstance()->m_gameState == ClientGameState::disconnected || Client::getInstance()->m_gameState == ClientGameState::offline)
 		{
-			pop_one(false);
+			pop_multi<StartUIState>(false);
 		}
 	}
 

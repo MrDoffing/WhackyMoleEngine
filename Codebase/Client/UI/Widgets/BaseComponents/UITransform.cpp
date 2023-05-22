@@ -132,7 +132,7 @@ D2D1::Matrix3x2F UITransform::getMatrix() const
 {
 	if (m_isChanged_matrix) {
 		m_isChanged_matrix = false;
-		m_matrix = getSkewMatrix() * getRotationMatrix() * getScaleMatrix() * getTranslationMatrix();
+		m_matrix = getSkewMatrix() * getScaleMatrix() * getRotationMatrix() * getTranslationMatrix();
 	}
 	return m_matrix;
 }

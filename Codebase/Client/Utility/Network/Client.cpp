@@ -1248,6 +1248,11 @@ void Client::changecolor(float3 color)
 	m_tcpPacket << color;
 }
 
+bool Client::isConnected() const
+{
+	return m_gameState != ClientGameState::disconnected && m_gameState != ClientGameState::offline;
+}
+
 void Client::setLobbySettings(int gameTime, int pointsGoal, int wormCount, int mineralDensity, float mapsize, uint32_t seed, bool teams)
 {
 	m_lobbySettings.gameTime = gameTime;

@@ -274,19 +274,7 @@ Scene::Scene() : NetworkObjectIdentifier(NetworkObjectIdentifier::ReservedIdenti
 	m_sceneId = Physics::get()->createScene();
 	Physics::get()->setActiveScene(m_sceneId);
 
-	//float oldDensity = 130 / 20;
-	float density = 130 / 20;
-	float scale = 20.f;
-
-	if (Client::getInstance()->m_networkActive && Client::getInstance()->m_gameState != ClientGameState::offline)
-	{
-		scale = Client::getInstance()->m_lobbySettings.mapsize;
-	}
-
-	int size = (int)density * (int)scale;
-
 	m_mc->link(this);
-	m_mc->init(size, size, size, scale);
 
 	m_eam->setScene(this);
 

@@ -101,7 +101,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 
 				movement += float3(gp->leftStickX(), float(gp->gamePadDown(GamePadButton::A) - gp->gamePadDown(GamePadButton::X)), gp->leftStickY());
 
-				float camMoveSpeed = m_cameraMovementSpeed * (io->keyDown(DirectX::Keyboard::LeftControl) ? 0.3f : 1.f );
+				float camMoveSpeed = m_cameraMovementSpeed * (io->keyDown(DirectX::Keyboard::LeftControl) ? 0.3f : 1.f);
 				camera.move(camera.getRight() * movement.x * camMoveSpeed * float(dt));
 				camera.move(camera.getUp() * movement.y * camMoveSpeed * float(dt));
 				camera.move(camera.getForward() * movement.z * camMoveSpeed * float(dt));
@@ -657,8 +657,12 @@ Scene& SceneManager::getScene()
 	return m_scene;
 }
 
-void SceneManager::generateCave(int nrOfPlayers, uint32_t seed, int id)
+void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int id)
 {
+	const float density = 130 / 20;
+	int size = (int)density * (int)scale;
+	m_scene.m_mc->init(size, size, size, scale);
+
 	m_scene.m_mc->generateData_testCave(nrOfPlayers, seed);
 
 	if (m_scene.m_EnableTerrainCollision)
@@ -1118,9 +1122,12 @@ void SceneManager::createCave()
 	m_nrOfHotSpotsPlaced = 0;
 	m_srandTimesCalled = 0;
 
+	float caveScale = 20.f;
 	if (networkClient->m_networkActive && !m_syncedCaveCreated && networkClient->m_lobbySettings.seed != NULL)
 	{
-		generateCave(networkClient->m_lobbySettings.nrOfPlayers, networkClient->m_lobbySettings.seed, networkClient->m_placeInVector);
+		if (Client::getInstance()->m_networkActive && Client::getInstance()->m_gameState != ClientGameState::offline)
+			caveScale = Client::getInstance()->m_lobbySettings.mapsize;
+		generateCave(caveScale, networkClient->m_lobbySettings.nrOfPlayers, networkClient->m_lobbySettings.seed, networkClient->m_placeInVector);
 
 		// Create worms if host
 		if (Client::getInstance()->m_clientId == Client::getInstance()->getPlayerStats(0).id)
@@ -1138,7 +1145,7 @@ void SceneManager::createCave()
 		if (IO::get()->keyDown(DirectX::Keyboard::R))
 			srand((unsigned int)time(NULL));
 
-		generateCave(8, rand(), 0);
+		generateCave(caveScale, 8, rand(), 0);
 		m_caveCreated = true;
 		m_syncedCaveCreated = false;
 
@@ -1180,7 +1187,7 @@ void SceneManager::orbitPlayer(int id)
 
 void SceneManager::startBenchmark()
 {
-	generateCave(8, 26500, 0);
+	generateCave(20.f, 8, 26500, 0);
 	m_godMode = true;
 	m_benchmark = true;
 	m_benchmarkIndex = 0;
