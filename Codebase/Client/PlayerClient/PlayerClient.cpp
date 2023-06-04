@@ -961,7 +961,7 @@ void PlayerClient::pickaxeDestroyTerrain()
 	}
 	case 2: // border
 	{
-		float pitch = RandomFloat(0.9f, 1.0f);
+		float pitch = RandomFloat(0.8f, 1.0f);
 		ac->quickPlay3D("metal_hit", intersectionPoint, 1.0f, pitch);
 		break;
 	}
