@@ -156,6 +156,14 @@ void Server::handlePackage(ClientToServer::CSM csm)
 				std::cout << "Warning: Client " << csm.header.clientId << " is not in a group!" << std::endl;
 			}
 		}
+		else if (type == ClientToServer::packageType::JoinMatchmaking) {
+			MatchmakingSearchInfo info;
+			csm.packet >> info;
+			handleJoinMatchmakingRequest(client, info);
+		}
+		else if (type == ClientToServer::packageType::LeaveMatchmaking) {
+			handleLeaveMatchmakingRequest(client);
+		}
 		else if (type == ClientToServer::packageType::SetName)
 		{
 			std::string name;
@@ -248,12 +256,14 @@ bool Server::removeLobby(int id)
 	{
 		if (m_lobbys.at(i)->getID() == id)
 		{
+			m_lobbys[i]->disconnectAll();
 			m_lobbys.erase(m_lobbys.begin() + i);
 			result = true;
 			break;
 		}
 	}
-
+	if (result)
+		std::cout << "Removed lobby " << id << std::endl;
 	return result;
 }
 
@@ -360,6 +370,7 @@ std::shared_ptr<ClientGroup> Server::createGroup(std::shared_ptr<GameClientConne
 
 bool Server::removeGroup(GroupId gid)
 {
+	// remove from group list
 	for (size_t i = 0; i < m_clientGroups.size(); i++)
 	{
 		if (m_clientGroups[i]->getId() == gid) {
@@ -371,6 +382,8 @@ bool Server::removeGroup(GroupId gid)
 					lobby->disconnect(group);
 				}
 			}
+			// disconnect from matchmaking
+			disconnectFromMatchmaking(group);
 			// force members to leave
 			group->disconnectAllMembers(NetShared::LeaveGroupCause::ServerKicked);
 			// erase group
@@ -386,12 +399,14 @@ bool Server::removeClient(int idToRemove)
 {
 	std::shared_ptr<GameClientConnection> client = getClient(idToRemove);
 
+	// remove from lobbies
 	for (size_t j = 0; j < m_lobbys.size(); j++)
 	{
 		if (m_lobbys.at(j)->getClient(idToRemove) != nullptr)
 			m_lobbys.at(j)->disconnect(client);
 	}
 
+	// remove from group
 	if (client->getConnectedGroupId() != -1) {
 		std::shared_ptr<ClientGroup> group = getGroup(client->getConnectedGroupId());
 		if (group != nullptr) {
@@ -399,6 +414,10 @@ bool Server::removeClient(int idToRemove)
 		}
 	}
 
+	// remove for matchmaking
+	disconnectFromMatchmaking(client);
+
+	// remove from client list
 	bool removed = false;
 	for (size_t i = 0; i < m_clients.size(); i++)
 	{
@@ -441,7 +460,7 @@ uint8_t Server::getClientVectorIndex(std::shared_ptr<GameClientConnection> clien
 	return NULL;
 }
 
-void Server::run()
+void Server::run(double dt)
 {
 	//Accept an incoming client if any
 	Profiler::start("acceptClient");
@@ -461,6 +480,16 @@ void Server::run()
 	}
 	Profiler::stop();
 
+	// handle lobby cleaning
+	for (size_t i = 0; i < m_lobbys.size(); i++)
+	{
+		Lobby& lobby = *m_lobbys[i].get();
+		if (lobby.getNrOfPlayers() == 0 && lobby.getTimeEmpty() > LOBBY_ERASE_DELAY) {
+			removeLobby(lobby.getID());
+		}
+	}
+
+	// Handle disconnects
 	Profiler::start("clearing disconnected clients");
 	for (size_t i = 0; i < m_clients.size(); i++)
 	{
@@ -475,6 +504,11 @@ void Server::run()
 		if (m_clientGroups[i]->isEmpty())
 			removeGroup(m_clientGroups[i]->getId());
 	}
+
+	// Handle Matchmaking
+	Profiler::start("Matchmaking");
+	updateMatchmaking(dt);
+	Profiler::stop();
 
 	Profiler::start("imguiProperties");
 	imguiProperties();
@@ -762,6 +796,422 @@ void Server::receiveUdpMessage()
 
 
 	}
+}
+
+bool Server::findMatchmakingClient(int& index, const std::shared_ptr<GameClientConnection>& client)
+{
+	for (size_t i = 0; i < m_matchmaking_clients.size(); i++)
+	{
+		if (m_matchmaking_clients[i].client == client) {
+			index = (int)i;
+			return true;
+		}
+	}
+	return false;
+}
+
+bool Server::findMatchmakingGroup(int& index, const std::shared_ptr<ClientGroup>& group)
+{
+	for (size_t i = 0; i < m_matchmaking_groups.size(); i++)
+	{
+		if (m_matchmaking_groups[i].group == group) {
+			index = (int)i;
+			return true;
+		}
+	}
+	return false;
+}
+
+void Server::connectToMatchmaking(const std::shared_ptr<GameClientConnection>& client, const MatchmakingSearchInfo& info)
+{
+	int idx = -1;
+	if (findMatchmakingClient(idx, client))
+		return; // already in matchmaking
+
+	Matchmaking::ClientItem mmClient;
+	mmClient.client = client;
+	mmClient.id = client->getId();
+	mmClient.info = info;
+	mmClient.timeInQueue = 0.f;
+	m_matchmaking_clients.push_back(mmClient);
+
+	std::cout << "Connecing client " << client->getId() << " to matchmaking." << std::endl;
+
+	sf::Packet packet;
+	packet << ServerToClient::packageType::JoinedMatchmaking;
+	client->sendPacket(packet);
+}
+
+void Server::connectToMatchmaking(const std::shared_ptr<ClientGroup>& group, const MatchmakingSearchInfo& info)
+{
+	int idx = -1;
+	if (findMatchmakingGroup(idx, group))
+		return; // already in matchmaking
+
+	Matchmaking::GroupItem mmGroup;
+	mmGroup.group = group;
+	mmGroup.id = group->getId();
+	mmGroup.groupSize = (int)group->getClients().size();
+	mmGroup.info = info;
+	mmGroup.timeInQueue = 0.f;
+	m_matchmaking_groups.push_back(mmGroup);
+
+	group->setStatus(NetShared::GroupStatus::Searching);
+
+	std::cout << "Connecing group " << group->getId() << " to matchmaking." << std::endl;
+
+	sf::Packet packet;
+	packet << ServerToClient::packageType::JoinedMatchmaking;
+	group->sendPacket(packet);
+}
+
+void Server::disconnectFromMatchmaking(const std::shared_ptr<GameClientConnection>& client)
+{
+	int idx = -1;
+	if (findMatchmakingClient(idx, client)) {
+		sf::Packet packet;
+		packet << ServerToClient::packageType::LeftMatchmaking;
+		client->sendPacket(packet);
+		m_matchmaking_clients.erase(m_matchmaking_clients.begin() + idx);
+		std::cout << "Disconnected client " << client->getId() << " from matchmaking." << std::endl;
+	}
+}
+
+void Server::disconnectFromMatchmaking(const std::shared_ptr<ClientGroup>& group)
+{
+	int idx = -1;
+	if (findMatchmakingGroup(idx, group)) {
+		sf::Packet packet;
+		packet << ServerToClient::packageType::LeftMatchmaking;
+		group->sendPacket(packet);
+		m_matchmaking_groups.erase(m_matchmaking_groups.begin() + idx);
+		group->setStatus(NetShared::GroupStatus::Idling);
+		std::cout << "Disconnected group " << group->getId() << " from matchmaking." << std::endl;
+	}
+}
+
+void Server::handleJoinMatchmakingRequest(const std::shared_ptr<GameClientConnection>& client, const MatchmakingSearchInfo& info)
+{
+	if (client == nullptr)
+		return;
+
+	std::shared_ptr<ClientGroup> group = getGroup(client->getConnectedGroupId());
+	bool isInGroup = (group != nullptr);
+	bool hasGroupAuthority = (isInGroup && group->getHost() == client);
+
+	if (isInGroup) {
+		// Player in group request
+		if (hasGroupAuthority) {
+			// group request
+			std::cout << "Request from group " << group->getId() << " to join matchmaking." << std::endl;
+			connectToMatchmaking(group, info);
+		}
+		else {
+			// player request in group
+			std::cout << "Request from client " << client->getId() << " in group " << group->getId() << " to join matchmaking." << std::endl;
+			// disconnect from group
+			group->disconnect(client, NetShared::LeaveGroupCause::Voluntary);
+			// join lobby
+			connectToMatchmaking(client, info);
+		}
+	}
+	else {
+		// Player request
+		std::cout << "Request from client: " << client->getId() << " to join matchmaking." << std::endl;
+		connectToMatchmaking(client, info);
+	}
+}
+
+void Server::handleLeaveMatchmakingRequest(const std::shared_ptr<GameClientConnection>& client)
+{
+	if (client == nullptr)
+		return;
+
+	std::shared_ptr<ClientGroup> group = getGroup(client->getConnectedGroupId());
+	bool isInGroup = (group != nullptr);
+	bool hasGroupAuthority = (isInGroup && group->getHost() == client);
+
+	if (isInGroup) {
+		// Player in group request
+		if (hasGroupAuthority) {
+			// group request
+			std::cout << "Request from group " << group->getId() << " to leave matchmaking." << std::endl;
+			disconnectFromMatchmaking(group);
+		}
+		else {
+			// player request in group
+			std::cout << "Request from client " << client->getId() << " in group " << group->getId() << " to leave matchmaking." << std::endl;
+			// disconnect from group
+			group->disconnect(client, NetShared::LeaveGroupCause::Voluntary);
+			// join lobby
+			disconnectFromMatchmaking(client);
+		}
+	}
+	else {
+		// Player request
+		std::cout << "Request from client: " << client->getId() << " to leave matchmaking." << std::endl;
+		disconnectFromMatchmaking(client);
+	}
+}
+
+void Server::updateMatchmaking(double dt)
+{
+	//simulateMatchmaking();
+
+	const uint8_t typeCount = static_cast<uint8_t>(MatchmakeGamemodeType::LENGTH);
+	std::array<Matchmaking::Bucket, typeCount> buckets = {
+		Matchmaking::Bucket(MatchmakeGamemodeType::FFA4P),
+		Matchmaking::Bucket(MatchmakeGamemodeType::FFA8P),
+		Matchmaking::Bucket(MatchmakeGamemodeType::Teams2),
+		Matchmaking::Bucket(MatchmakeGamemodeType::Teams4),
+	};
+
+	// init buckets
+	std::array<Matchmaking::BucketMatchmakeState, static_cast<uint8_t>(MatchmakeGamemodeType::LENGTH)> bucketStates;
+	for (uint8_t iBucket = 0; iBucket < typeCount; iBucket++)
+	{
+		Matchmaking::Bucket& bucket = buckets[iBucket];
+		uint8_t gamemodeTypeAsIdx = static_cast<uint8_t>(bucket.type);
+		int bucketTotalClientCount = 0;
+		// add clients to bucket if seaching for bucket's gamemode
+		for (size_t iClient = 0; iClient < m_matchmaking_clients.size(); iClient++)
+		{
+			bool searchingForGameMode = m_matchmaking_clients[iClient].info.searchFlags[gamemodeTypeAsIdx];
+			if (searchingForGameMode) {
+				bucket.items.push_back(Matchmaking::BucketItem(m_matchmaking_clients[iClient]));
+				bucketTotalClientCount += bucket.items.back().count;
+			}
+		}
+		// add group to bucket if seaching for bucket's gamemode
+		for (size_t iGroup = 0; iGroup < m_matchmaking_groups.size(); iGroup++)
+		{
+			bool searchingForGameMode = m_matchmaking_groups[iGroup].info.searchFlags[gamemodeTypeAsIdx];
+			if (searchingForGameMode) {
+				bucket.items.push_back(Matchmaking::BucketItem(m_matchmaking_groups[iGroup]));
+				bucketTotalClientCount += bucket.items.back().count;
+			}
+		}
+		// Sort items
+		qsort(bucket.items.data(), bucket.items.size(), sizeof(Matchmaking::BucketItem), Matchmaking::bucketItemSortFunc_descending);
+		// matchmake bucket
+		if (bucketTotalClientCount >= MAX_PLAYERS_LOBBY) { // ignore low client count (only affects ffa4p)
+			bucketStates[iBucket].hasMatch = bucket.findItemMatch(bucketStates[iBucket].indexList);
+		}
+	}
+
+	static int avgWaitCount_clients = 0;
+	static float avgWait_clients = 0;
+	static int avgWaitCount_groups = 0;
+	static float avgWait_groups = 0;
+	static int avgWaitCount_all = 0;
+	static float avgWait_all = 0;
+
+	// Evaluate buckets
+	static std::array<int, static_cast<uint8_t>(MatchmakeGamemodeType::LENGTH)> bucketMatchesStarted;
+	std::vector<int> bucketOptions;
+	for (size_t i = 0; i < bucketStates.size(); i++)
+	{
+		if (bucketStates[i].hasMatch)
+			bucketOptions.push_back((int)i);
+	}
+	if (bucketOptions.size() > 0) {
+		// Select bucket
+		int pickedBucketIdx = bucketOptions[rand() % bucketOptions.size()];
+		Matchmaking::BucketMatchmakeState& pickedState = bucketStates[pickedBucketIdx];
+		Matchmaking::Bucket& pickedBucket = buckets[pickedBucketIdx];
+
+		// create lobby
+		NetShared::LobbyCreationInfo lobbyInfo = createLobbyInfo(pickedBucket.type);
+		int lobbyId = createLobby(lobbyInfo);
+		if (lobbyId != -1) {
+			// handled matched clients/groups
+			bucketMatchesStarted[pickedBucketIdx]++;
+			for (size_t iItem = 0; iItem < pickedState.indexList.size(); iItem++)
+			{
+				Matchmaking::BucketItem& item = pickedBucket.items[pickedState.indexList[iItem]];
+				switch (item.type)
+				{
+				case Matchmaking::BucketItemType::Client: {
+					// find client
+					int idx = -1;
+					for (size_t i = 0; i < m_matchmaking_clients.size(); i++)
+					{
+						if (m_matchmaking_clients[i].id == item.id) {
+							idx = (int)i;
+							break;
+						}
+					}
+					if (idx != -1) {
+						Matchmaking::ClientItem& mmClient = m_matchmaking_clients[idx];
+						std::shared_ptr<GameClientConnection> client = mmClient.client;
+						// collect info
+						avgWaitCount_clients++;
+						avgWait_clients = (avgWait_clients * (avgWaitCount_clients - 1) + mmClient.timeInQueue) / avgWaitCount_clients;
+						avgWaitCount_all++;
+						avgWait_all = (avgWait_all * (avgWaitCount_all - 1) + mmClient.timeInQueue) / avgWaitCount_all;
+						// remove client
+						disconnectFromMatchmaking(client);
+						// client joins lobby
+						if (mmClient.client.get())
+							handleJoinRequest(client, lobbyId);
+					}
+					break;
+				}
+				case Matchmaking::BucketItemType::Group: {
+					// remove groups
+					int idx = -1;
+					for (size_t i = 0; i < m_matchmaking_groups.size(); i++)
+					{
+						if (m_matchmaking_groups[i].id == item.id) {
+							idx = (int)i;
+							break;
+						}
+					}
+					if (idx != -1) {
+						Matchmaking::GroupItem& mmGroup = m_matchmaking_groups[idx];
+						std::shared_ptr<ClientGroup> group = mmGroup.group;
+						// collect info
+						avgWaitCount_groups++;
+						avgWait_groups = (avgWait_groups * (avgWaitCount_groups - 1) + mmGroup.timeInQueue) / avgWaitCount_groups;
+						int gc = mmGroup.groupSize;
+						avgWait_all = (avgWait_all * avgWaitCount_all + mmGroup.timeInQueue * gc) / (avgWaitCount_all + gc);
+						avgWaitCount_all += gc;
+						// remove group
+						disconnectFromMatchmaking(group);
+						// client joins lobby
+						if (mmGroup.group.get())
+							handleJoinRequest(group->getHost(), lobbyId);
+					}
+					break;
+				}
+				}
+			}
+		}
+	}
+
+	// update queued players/groups
+	for (size_t i = 0; i < m_matchmaking_clients.size(); i++)
+	{
+		m_matchmaking_clients[i].timeInQueue += (float)dt;
+		// send matchmkaing info
+		sf::Packet packet;
+		packet << ServerToClient::packageType::MatchmakingInfo;
+		ServerToClient::MatchmakingClientInfo info;
+		info.timeInQueue = m_matchmaking_clients[i].timeInQueue;
+		info.queuedPlayers = 0;
+		info.expectedQueueTime = 0;
+		packet << info;
+		m_matchmaking_clients[i].client->sendPacket(packet);
+	}
+	for (size_t i = 0; i < m_matchmaking_groups.size(); i++)
+	{
+		m_matchmaking_groups[i].timeInQueue += (float)dt;
+		// send matchmkaing info
+		for (size_t i = 0; i < m_matchmaking_groups[i].group->getClients().size(); i++)
+		{
+			sf::Packet packet;
+			packet << ServerToClient::packageType::MatchmakingInfo;
+			ServerToClient::MatchmakingClientInfo info;
+			info.timeInQueue = m_matchmaking_groups[i].timeInQueue;
+			info.queuedPlayers = 0;
+			info.expectedQueueTime = 0;
+			packet << info;
+			m_matchmaking_groups[i].group->getClients()[i]->sendPacket(packet);
+		}
+	}
+
+	// display matchmaking info in imgui 
+	if (ImGui::Begin("Matchmaking")) {
+		ImGui::Text("Bucket Info");
+		for (size_t i = 0; i < buckets.size(); i++)
+			ImGui::Text("(%i): %i", i, buckets[i].items.size());
+		ImGui::Text("Matches Started");
+		for (size_t i = 0; i < bucketMatchesStarted.size(); i++)
+			ImGui::Text("(%i): %i", i, bucketMatchesStarted[i]);
+		ImGui::Text("Avg Wait Clients: %.2f", avgWait_clients);
+		ImGui::Text("Avg Wait Groups : %.2f", avgWait_groups);
+		ImGui::Text("Avg Wait All    : %.2f", avgWait_all);
+	}
+	ImGui::End();
+}
+
+void Server::simulateMatchmaking()
+{
+	static int clientIdCounter = 1;
+	static int groupIdCounter = 1;
+
+	if (rand() % 5 == 0) {
+		// player or group joins
+		if (rand() % 15 != 0) {
+			// player
+			Matchmaking::ClientItem c;
+			int flags = 1 + (rand() % ((int)pow(2, static_cast<uint8_t>(MatchmakeGamemodeType::LENGTH)) - 1));
+			c.info.searchFlags = flags;
+			c.id = clientIdCounter++;
+			m_matchmaking_clients.push_back(c);
+		}
+		else {
+			// group
+			Matchmaking::GroupItem g;
+			g.groupSize = 2 + rand() % (MAX_PLAYERS_LOBBY - 1);
+			int flags;
+			if (g.groupSize > 4)
+				flags = 2 + (rand() % ((int)pow(2, static_cast<uint8_t>(MatchmakeGamemodeType::LENGTH)) - 2));
+			else
+				flags = 1 + (rand() % ((int)pow(2, static_cast<uint8_t>(MatchmakeGamemodeType::LENGTH)) - 1));
+			g.info.searchFlags = flags;
+			g.id = groupIdCounter++;
+			m_matchmaking_groups.push_back(g);
+		}
+	}
+	for (size_t i = 0; i < m_matchmaking_clients.size(); i++)
+		m_matchmaking_clients[i].timeInQueue += 1.f;
+	for (size_t i = 0; i < m_matchmaking_groups.size(); i++)
+		m_matchmaking_groups[i].timeInQueue += 1.f;
+}
+
+NetShared::LobbyCreationInfo Server::createLobbyInfo(MatchmakeGamemodeType type) const
+{
+	NetShared::LobbyCreationInfo lobbyInfo;
+	switch (type)
+	{
+	case MatchmakeGamemodeType::FFA4P:
+		lobbyInfo.name = L"Quickplay";
+		lobbyInfo.gamemode = GameModeType::FreeForAll;
+		lobbyInfo.playerCapacity = 4;
+		lobbyInfo.isCustom = false;
+		lobbyInfo.isPrivate = false;
+		break;
+	case MatchmakeGamemodeType::FFA8P:
+		lobbyInfo.name = L"Quickplay";
+		lobbyInfo.gamemode = GameModeType::FreeForAll;
+		lobbyInfo.playerCapacity = 8;
+		lobbyInfo.isCustom = false;
+		lobbyInfo.isPrivate = false;
+		break;
+	case MatchmakeGamemodeType::Teams2:
+		lobbyInfo.name = L"Quickplay";
+		lobbyInfo.gamemode = GameModeType::Teams;
+		lobbyInfo.playerCapacity = 8;
+		lobbyInfo.isCustom = false;
+		lobbyInfo.isPrivate = false;
+		break;
+	case MatchmakeGamemodeType::Teams4:
+		lobbyInfo.name = L"Quickplay";
+		lobbyInfo.gamemode = GameModeType::Teams;
+		lobbyInfo.playerCapacity = 8;
+		lobbyInfo.isCustom = false;
+		lobbyInfo.isPrivate = false;
+		break;
+	default:
+		lobbyInfo.name = L"Quickplay";
+		lobbyInfo.gamemode = GameModeType::FreeForAll;
+		lobbyInfo.playerCapacity = 8;
+		lobbyInfo.isCustom = false;
+		lobbyInfo.isPrivate = false;
+		break;
+	}
+	return lobbyInfo;
 }
 
 //void Server::sendMessageForThread(std::shared_ptr<ServerClient> client)

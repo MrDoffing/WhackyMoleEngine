@@ -15,6 +15,7 @@ Lobby::Lobby(std::wstring name, int playerCapacity, bool lockedSettings, bool te
 	//Call these functions somewhere else in the future
 	m_game->setWinCondition(500);
 	m_game->setTimeLimit(600);
+	m_game->setTeams(teams);
 	m_game->startGame();
 
 	m_lobbySettings.lockedSettings = lockedSettings;
@@ -69,7 +70,7 @@ void Lobby::handlePackages()
 
 		while (csm.packet >> type)
 		{
-			printf("Received Enum: %i\n", type);
+			//printf("Received Enum: %i\n", type); // DEBUG
 			if (type == ClientToServer::packageType::Chat)
 			{
 				std::string chatMsg;
@@ -819,10 +820,8 @@ void Lobby::addPlayer(std::shared_ptr<GameClientConnection> client)
 	player->setPingSendTime(std::chrono::steady_clock::now());
 	if (m_game->getTeams())
 	{
-		if (player->getClient()->getId() % 2 == 0)
-			player->setColor(m_teamColors.red);
-		else
-			player->setColor(m_teamColors.blue);
+		int colIdx = player->getClient()->getId() % 4;
+		player->setColor(m_teamColors.m_colorList[colIdx]);
 	}
 	else
 	{
@@ -981,6 +980,8 @@ bool Lobby::disconnect(std::shared_ptr<GameClientConnection> client)
 
 		client->setConnectedLobbyId(-1);
 
+		m_timer_empty.reset();
+
 		std::cout << "Disconnected client " << client->getId() << " from lobby " << getID() << std::endl;
 	}
 	else
@@ -998,7 +999,7 @@ bool Lobby::disconnect(std::shared_ptr<ClientGroup> group)
 	for (size_t i = 0; i < m_groups.size(); i++)
 	{
 		if (m_groups[i] == group) {
-			idx = i;
+			idx = (int)i;
 			break;
 		}
 	}
@@ -1043,6 +1044,16 @@ void Lobby::pushBackPacket(ClientToServer::CSM csm)
 	m_receiverMutex.unlock();
 }
 
+void Lobby::disconnectAll()
+{
+	for (int i = m_groups.size() - 1; i >= 0; i--)
+		disconnect(m_groups[i]);
+	for (int i = m_lobbyPlayers->size() - 1; i >= 0; i--)
+		disconnect(m_lobbyPlayers->at(i)->getClient());
+	for (int i = m_spectators->size() - 1; i >= 0; i--)
+		disconnect(m_spectators->at(i)->getClient());
+}
+
 std::shared_ptr<ClientGroup> Lobby::getGroup(GroupId gid)
 {
 	if (gid != -1) {
@@ -1057,6 +1068,9 @@ std::shared_ptr<ClientGroup> Lobby::getGroup(GroupId gid)
 
 void Lobby::run()
 {
+	if (getNrOfPlayers() == 0)
+		m_timer_empty.update();
+
 	Profiler::start("handlePackages");
 	handlePackages();
 	Profiler::stop();
@@ -1068,6 +1082,11 @@ void Lobby::run()
 	Profiler::start("sendTcpPackage");
 	sendTcpPackage();
 	Profiler::stop();
+}
+
+double Lobby::getTimeEmpty() const
+{
+	return m_timer_empty.getTimePassed();
 }
 
 std::shared_ptr<Player> Lobby::getPlayer(int id) const

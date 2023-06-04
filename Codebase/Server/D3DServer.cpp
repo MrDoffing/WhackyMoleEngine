@@ -122,7 +122,7 @@ int D3DServer::run()
 
 			//Update server
 			Profiler::start("Server run");
-			m_server.run();
+			m_server.run(dt);
 			Profiler::stop();
 
 			/* -- Draw -- */

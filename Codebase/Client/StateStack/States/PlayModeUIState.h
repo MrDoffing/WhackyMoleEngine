@@ -64,7 +64,7 @@ public:
 			float2 pos(0, 0);
 			float2 size = sectionSize;
 			std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(pos, size));
-			shape->getFillBrush().setSolidColor(UIPalette::DarkPurple);
+			shape->getFillBrush().setSolidColor(UIPalette::Purple);
 			shape->setSolidOutline(UIPalette::White, 2.5f);
 			shape->setRoundness(10.f);
 			section->addChild(shape);
@@ -84,7 +84,7 @@ public:
 			float2 pos(0, -sectionSize.y / 2 + 20);
 			float2 size(sectionSize.x - 20 * 2, sectionSize.x - 20 * 2);
 			std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Center, VerAlign::Top));
-			shape->getFillBrush().setSolidColor(UIPalette::BlackPurple);
+			shape->getFillBrush().setSolidColor(UIPalette::DarkPurple);
 			shape->setRoundness(7.5f);
 			section->addChild(shape);
 		}
@@ -104,7 +104,7 @@ public:
 			float2 pos(0, sectionSize.y / 2 - 20);
 			float2 size(sectionSize.x - 20 * 2, 90);
 			std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Center, VerAlign::Bottom));
-			shape->getFillBrush().setSolidColor(UIPalette::BlackPurple);
+			shape->getFillBrush().setSolidColor(UIPalette::DarkPurple);
 			shape->setRoundness(7.5f);
 			section->addChild(shape);
 		}

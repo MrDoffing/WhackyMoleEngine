@@ -41,6 +41,8 @@
 #include <thread>
 #include <time.h>
 #include <vector>
+#include <array>
+#include <bitset>
 #include <wincodec.h>
 #include <Windows.h>
 #include <windowsx.h>

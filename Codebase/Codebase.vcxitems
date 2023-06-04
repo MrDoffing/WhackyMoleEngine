@@ -87,6 +87,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ControlsUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\CreditsUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\PlayModeUIState.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\QuickplayUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\RemapUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LoadingState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LobbyListUIState.h" />
@@ -211,6 +212,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Server\Lobby.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Mineral.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Player.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Server\Server\Matchmaking.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Server\Server.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\SSAO.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\Sound.h" />
@@ -288,6 +290,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ControlsUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\CreditsUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\PlayModeUIState.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\QuickplayUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\RemapUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LoadingState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LobbyListUIState.cpp" />
@@ -437,6 +440,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Server\ClientGroup.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Server\Lobby.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Player.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Server\Server\Matchmaking.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Server\Server.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\SSAO.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\Sound.cpp" />

@@ -33,7 +33,7 @@ int DigitInput::getInput() const
 {
 	int ret = 0;
 	for (size_t i = 0; i < m_digits.size(); i++)
-		ret += m_digits[i]->getValue() * pow(10, m_digits.size() - i - 1);
+		ret += m_digits[i]->getValue() * (int)pow(10, m_digits.size() - i - 1);
 	return ret;
 }
 
@@ -52,7 +52,7 @@ void DigitInput::updateInteraction(double dt)
 			outlineColor = UIPalette::White; // hovered outline color
 		m_digits[i]->getBackground()->getOutlineBrush().setSolidColor(outlineColor);
 		if (hovering)
-			hoveringIndex = i;
+			hoveringIndex = (int)i;
 	}
 	if (IO::mousePressed(IO::LEFT)) {
 		// handle selection

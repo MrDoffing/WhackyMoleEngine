@@ -223,10 +223,15 @@ public:
 	// Create a lobby. Calling client will automatically join the lobby if autoJoin param is true.
 	void createLobby(NetShared::LobbyCreationInfo lobbyCreationInfo, bool autoJoin = true);
 
+	// Group functions
 	void createGroup();
 	void joinGroup(int groupId);
 	void leaveGroup();
 	void followGroup();
+
+	// Matchmaking functions
+	void joinMatchmaking(MatchmakingSearchInfo info);
+	void leaveMatchmaking();
 
 	//Helper function for setting the variables in lobby settings
 	void setLobbySettings(
@@ -291,6 +296,10 @@ public:
 	bool m_inGroup = false;
 	NetShared::GroupInfo m_groupInfo;
 	bool m_isGroupHost = false;
+
+	// -- Matchmaking Variables --
+	bool m_inMatchmaking = false;
+	ServerToClient::MatchmakingClientInfo m_matchmakingInfo;
 
 	// -- Lobby variables --
 

@@ -1,8 +1,10 @@
 #pragma once
 #include "Lobby.h"
 #include "ClientGroup.h"
+#include "Matchmaking.h"
 
 #define SERVER_TICK_RATE 60.0
+#define LOBBY_ERASE_DELAY 5.f // seconds for lobby until it is removed if empty.
 
 class Server
 {
@@ -14,6 +16,10 @@ private:
 	std::vector<std::shared_ptr<Lobby>> m_lobbys;
 	std::vector<std::shared_ptr<GameClientConnection>> m_clients;
 	std::vector<std::shared_ptr<ClientGroup>> m_clientGroups;
+
+	/* Matchmaking */
+	std::vector<Matchmaking::ClientItem> m_matchmaking_clients;
+	std::vector<Matchmaking::GroupItem> m_matchmaking_groups;
 
 	/* Network TCP */
 	sf::TcpListener m_receiverListenSocket;
@@ -57,6 +63,19 @@ private:
 	void receiveMessage(std::shared_ptr<GameClientConnection> client);
 	void receiveUdpMessage();
 
+	// Matchmaking
+	bool findMatchmakingClient(int& index, const std::shared_ptr<GameClientConnection>& client);
+	bool findMatchmakingGroup(int& index, const std::shared_ptr<ClientGroup>& group);
+	void connectToMatchmaking(const std::shared_ptr<GameClientConnection>& client, const MatchmakingSearchInfo& info);
+	void connectToMatchmaking(const std::shared_ptr<ClientGroup>& group, const MatchmakingSearchInfo& info);
+	void disconnectFromMatchmaking(const std::shared_ptr<GameClientConnection>& client);
+	void disconnectFromMatchmaking(const std::shared_ptr<ClientGroup>& group);
+	void handleJoinMatchmakingRequest(const std::shared_ptr<GameClientConnection>& client, const MatchmakingSearchInfo& info);
+	void handleLeaveMatchmakingRequest(const std::shared_ptr<GameClientConnection>& client);
+	void updateMatchmaking(double dt);
+	void simulateMatchmaking();
+	NetShared::LobbyCreationInfo createLobbyInfo(MatchmakeGamemodeType type) const;
+
 	//Send a message
 	//void sendMessageForThread(std::shared_ptr<ServerClient> client);
 public:
@@ -67,7 +86,7 @@ public:
 	~Server();
 
 	//Run
-	void run();
+	void run(double dt);
 
 	//Imgui
 	void imguiProperties();

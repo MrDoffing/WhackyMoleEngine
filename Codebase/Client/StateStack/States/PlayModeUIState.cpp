@@ -1,6 +1,6 @@
 #include "pch.h"
-#include "States.h"
 #include "PlayModeUIState.h"
+#include "States.h"
 #include "GamePadHandler.h"
 #include "Client.h"
 
@@ -85,7 +85,7 @@ void PlayModeUIState::update(double dt)
 
 	m_quickplayCard->updateInteraction(dt);
 	if (m_quickplayCard->checkMouseClick()) {
-		//StateItem::push<LobbyListUIState>();
+		StateItem::push<QuickplayUIState>();
 	}
 
 	m_sandboxCard->updateInteraction(dt);

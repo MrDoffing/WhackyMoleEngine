@@ -78,7 +78,7 @@ void DynamicBrush::createLinearGradient(float2 pointBegin, float2 pointEnd, std:
 	m_brushType = BrushType::LinearGradient;
 
 	Microsoft::WRL::ComPtr<ID2D1GradientStopCollection> gradientStopCollection;
-	HRESULT hr = Graphics2D::CreateGradientStopCollection(colorStops.data(), colorStops.size(), D2D1_GAMMA_2_2, D2D1_EXTEND_MODE_CLAMP, gradientStopCollection.ReleaseAndGetAddressOf());
+	HRESULT hr = Graphics2D::CreateGradientStopCollection(colorStops.data(), (UINT32)colorStops.size(), D2D1_GAMMA_2_2, D2D1_EXTEND_MODE_CLAMP, gradientStopCollection.ReleaseAndGetAddressOf());
 	if (FAILED(hr))
 		ErrorLogger::logError("(DynamicBrush::createLinearGradient) Failed to create gradient stop collection!\n", hr);
 	D2D1_LINEAR_GRADIENT_BRUSH_PROPERTIES p;
@@ -104,7 +104,7 @@ void DynamicBrush::createRadialGradient(float2 center, float2 radiusXY, float2 o
 	m_brushType = BrushType::RadialGradient;
 
 	Microsoft::WRL::ComPtr<ID2D1GradientStopCollection> gradientStopCollection;
-	HRESULT hr = Graphics2D::CreateGradientStopCollection(colorStops.data(), colorStops.size(), D2D1_GAMMA_2_2, D2D1_EXTEND_MODE_CLAMP, gradientStopCollection.ReleaseAndGetAddressOf());
+	HRESULT hr = Graphics2D::CreateGradientStopCollection(colorStops.data(), (UINT32)colorStops.size(), D2D1_GAMMA_2_2, D2D1_EXTEND_MODE_CLAMP, gradientStopCollection.ReleaseAndGetAddressOf());
 	if (FAILED(hr))
 		ErrorLogger::logError("(DynamicBrush::createRadialGradient) Failed to create gradient stop collection!\n", hr);
 	D2D1_RADIAL_GRADIENT_BRUSH_PROPERTIES p;

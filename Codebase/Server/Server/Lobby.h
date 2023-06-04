@@ -16,6 +16,7 @@ private:
 	};
 
 	/* Lobby Information */
+	Timer m_timer_empty; // handles how long lobby has been empty
 	bool m_isPrivate;
 	bool m_inLobby = true;
 	bool m_inGame = false;
@@ -112,6 +113,7 @@ public:
 	bool connect(std::shared_ptr<ClientGroup> group);
 	bool disconnect(std::shared_ptr<GameClientConnection> client);
 	bool disconnect(std::shared_ptr<ClientGroup> group);
+	void disconnectAll();
 	//void disconnectPlayer(int id);
 	//void disconnectSpectator(int id);
 
@@ -129,6 +131,7 @@ public:
 	std::wstring getName() const;
 	const NetShared::LobbySettings& getSettings() const;
 	bool isPrivate() const;
+	double getTimeEmpty() const;
 
 	//Push packet to lobby queue
 	void pushBackPacket(ClientToServer::CSM);

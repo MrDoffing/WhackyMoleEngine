@@ -247,6 +247,18 @@ void Client::handlePackages()
 				m_tcpPacket << ClientToServer::packageType::SetName;
 				m_tcpPacket << m_name;
 			}
+			else if (type == ServerToClient::packageType::MatchmakingInfo)
+			{
+				incomingPacket >> m_matchmakingInfo;
+			}
+			else if (type == ServerToClient::packageType::JoinedMatchmaking)
+			{
+				m_inMatchmaking = true;
+			}
+			else if (type == ServerToClient::packageType::LeftMatchmaking)
+			{
+				m_inMatchmaking = false;
+			}
 			else if (type == ServerToClient::packageType::UpdateGroup)
 			{
 				incomingPacket >> m_isGroupHost;
@@ -1423,6 +1435,17 @@ void Client::leaveGroup()
 void Client::followGroup()
 {
 	m_tcpPacket << ClientToServer::packageType::FollowGroup;
+}
+
+void Client::joinMatchmaking(MatchmakingSearchInfo info)
+{
+	m_tcpPacket << ClientToServer::packageType::JoinMatchmaking;
+	m_tcpPacket << info;
+}
+
+void Client::leaveMatchmaking()
+{
+	m_tcpPacket << ClientToServer::packageType::LeaveMatchmaking;
 }
 
 void Client::clearTcpPacket()

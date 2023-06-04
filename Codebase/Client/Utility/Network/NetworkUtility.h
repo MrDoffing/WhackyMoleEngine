@@ -128,6 +128,33 @@ enum class GameModeType : uint8_t {
 	LENGTH
 };
 
+enum class MatchmakeGamemodeType : uint8_t {
+	FFA4P,
+	FFA8P,
+	Teams2,
+	Teams4,
+	LENGTH
+};
+
+struct MatchmakingSearchInfo {
+	std::bitset<static_cast<uint8_t>(MatchmakeGamemodeType::LENGTH)> searchFlags;
+};
+inline sf::Packet& operator << (sf::Packet& packet, const MatchmakingSearchInfo& data)
+{
+	for (size_t i = 0; i < data.searchFlags.size(); i++)
+		packet << data.searchFlags[i];
+	return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, MatchmakingSearchInfo& data)
+{
+	for (size_t i = 0; i < data.searchFlags.size(); i++) {
+		bool bit;
+		packet >> bit;
+		data.searchFlags[i] = bit;
+	}
+	return packet;
+}
+
 struct NetShared
 {
 	struct PlayerDrop
@@ -290,6 +317,8 @@ struct ClientToServer
 		JoinGroup,
 		LeaveGroup,
 		FollowGroup,
+		JoinMatchmaking,
+		LeaveMatchmaking,
 		//IN_LOBBY
 		SetReady,		//Ready check in lobby.
 		SetName,		//Sent when the player wants to change name.
@@ -385,6 +414,9 @@ struct ServerToClient
 		SpectateLobby,
 		UpdateGroup, // join or update group
 		LeaveGroup,
+		MatchmakingInfo,
+		JoinedMatchmaking,
+		LeftMatchmaking,
 		//IN_LOBBY
 		LobbyList,
 		LobbySettings,
@@ -487,6 +519,12 @@ struct ServerToClient
 			damageType = _damageType;
 			mineralsDropped = _mineralsDropped;
 		}
+	};
+
+	struct MatchmakingClientInfo {
+		float timeInQueue = 0;
+		size_t queuedPlayers = 0;
+		float expectedQueueTime = 0;
 	};
 };
 
@@ -829,6 +867,21 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::PlayerDrop& data)
 	packet >> data.recieverId;
 	packet >> data.active;
 	packet >> data.remove;
+	return packet;
+}
+// MatchmakingClientInfo
+inline sf::Packet& operator<<(sf::Packet& packet, const ServerToClient::MatchmakingClientInfo& data)
+{
+	packet << data.timeInQueue;
+	packet << data.queuedPlayers;
+	packet << data.expectedQueueTime;
+	return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::MatchmakingClientInfo& data)
+{
+	packet >> data.timeInQueue;
+	packet >> data.queuedPlayers;
+	packet >> data.expectedQueueTime;
 	return packet;
 }
 

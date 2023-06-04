@@ -21,3 +21,4 @@
 #include "ScoreUIState.h"
 #include "ControlsUIState.h"
 #include "PlayModeUIState.h"
+#include "QuickplayUIState.h"

@@ -1,0 +1,268 @@
+#include "pch.h"
+#include "QuickplayUIState.h"
+#include "States.h"
+#include "Client.h"
+
+QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
+{
+	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 60.0f);
+	std::shared_ptr<TextFormat> descriptiveTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
+	descriptiveTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	descriptiveTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+	std::shared_ptr<TextFormat> smallDescriptiveTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.f);
+	smallDescriptiveTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+	smallDescriptiveTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	buttonTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+	buttonTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+	std::shared_ptr<TextFormat> generalTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	generalTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	generalTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+
+	std::shared_ptr<TextFormat> sectionHeaderTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	sectionHeaderTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+	sectionHeaderTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+
+	std::shared_ptr<TextFormat> descriptiveTextFormat_topCenter = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
+	descriptiveTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+	descriptiveTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
+
+	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
+
+	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"BACK", 10.0f);
+	m_title = std::make_shared<Text>(GridPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Bottom), mainTitleTextFormat, L"Quickplay");
+	m_title->setTranslation(screenSize.x / 2, 200);
+
+	m_group = std::make_shared<UIGroup>();
+	m_group->setTranslation(screenSize / 2);
+
+	m_modeOptiongroup = std::make_shared<UIGroup>();
+	m_modeOptiongroup->setTranslation(0, -100.f);
+	m_group->addChild(m_modeOptiongroup);
+
+	m_modeOption_4ffa = std::make_shared<GameModeOption>(L"listIcon.svg", L"Brawl", L"4 Player Free For All");
+	m_modeOption_8ffa = std::make_shared<GameModeOption>(L"listIcon.svg", L"Mayhem", L"8 Player Free For All");
+	m_modeOption_2tms = std::make_shared<GameModeOption>(L"listIcon.svg", L"Armageddon", L"4v4 Teams");
+	m_modeOption_4tms = std::make_shared<GameModeOption>(L"listIcon.svg", L"War", L"2v2v2v2 Teams");
+	m_modeOptiongroup->addChild(m_modeOption_4ffa);
+	m_modeOptiongroup->addChild(m_modeOption_8ffa);
+	m_modeOptiongroup->addChild(m_modeOption_2tms);
+	m_modeOptiongroup->addChild(m_modeOption_4tms);
+
+	D2D1_RECT_F optionRect = m_modeOption_4ffa->getLocalRect();
+	float2 itemSize = float2(optionRect.right - optionRect.left, optionRect.bottom - optionRect.top);
+	float padding = 20.f;
+	float step = itemSize.x + padding;
+	float totalWidth = step * 4.f - padding;
+	UIComponent* options[4] = {
+		m_modeOption_4ffa.get(),
+		m_modeOption_8ffa.get(),
+		m_modeOption_2tms.get(),
+		m_modeOption_4tms.get(),
+	};
+	float skewRange = 7.5f; // s: skewAmount (-s < x < s)
+	float skewAccOffset = 0.f;
+	for (size_t i = 0; i < ARRAYSIZE(options); i++)
+	{
+		float skew = Lerp<float>(-skewRange, skewRange, (float)i / (ARRAYSIZE(options) - 1));
+		options[i]->setSkew(0, skew);
+		float rad = skew * (DirectX::XM_PI / 180.f);
+		skewAccOffset += sin(rad) * step / 2;
+		options[i]->setTranslation(-totalWidth / 2.f + itemSize.x / 2.f + i * step, skewAccOffset);
+
+		skewAccOffset += sin(rad) * step / 2;
+	}
+
+
+	{ // matchmake button
+		float2 pos(0, 0);
+		float2 size(250, 40);
+		std::shared_ptr<Button> shape = std::make_shared<Button>(GridPosition(pos, size), buttonTextFormat, L"Find Match");
+		shape->setTranslation(0, 100);
+		m_group->addChild(shape);
+		m_button_matchmake = shape;
+	}
+	{ // auto requeue checkbox
+		float2 pos(0, 0);
+		float2 size(30, 30);
+		std::shared_ptr<Checkbox> shape = std::make_shared<Checkbox>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), descriptiveTextFormat, L"");
+		shape->setTranslation(125 + 20, 100);
+		m_group->addChild(shape);
+		m_checkbox_autoRequeue = shape;
+	}
+	{ // auto requeue text
+		float2 pos(0, 0);
+		float2 size(200, 30);
+		std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), descriptiveTextFormat, L"Auto Requeue");
+		shape->setTranslation(125 + 20 + 30 + 20, 100);
+		m_group->addChild(shape);
+	}
+
+	m_searchingSection = std::make_shared<UIGroup>();
+	m_searchingSection->setTranslation(0, 220);
+	m_searchingSection->setVisibility(false);
+	m_group->addChild(m_searchingSection);
+	{ // search anim
+		m_searching_animGroup = std::make_shared<UIGroup>();
+		m_searchingSection->addChild(m_searching_animGroup);
+		{ // animation
+			float2 pos(0, 0);
+			float2 size(100, 100);
+			std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(pos, size));
+			m_searching_animGroup->addChild(shape);
+		}
+		{ // text
+			float2 size(100, 30);
+			float2 pos(0, 0);
+			std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), smallDescriptiveTextFormat, L"TODO");
+			shape->setColor(0x000000);
+			m_searching_animGroup->addChild(shape);
+		}
+	}
+	{ // text
+		float2 size(400, 30);
+		float2 pos(0, 50 + 40);
+		std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Center, VerAlign::Top), descriptiveTextFormat_topCenter, L"-----");
+		m_searchingSection->addChild(shape);
+		m_searching_text = shape;
+	}
+
+}
+
+void QuickplayUIState::init()
+{
+}
+
+void QuickplayUIState::update(double dt)
+{
+	if (Client::getInstance()->m_gameState == ClientGameState::lobby)
+	{
+		push<LobbyUIState>();
+	}
+	else if (Client::getInstance()->m_gameState == ClientGameState::disconnected || Client::getInstance()->m_gameState == ClientGameState::offline)
+	{
+		pop_multi<StartUIState>(false);
+	}
+	// Back button
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
+	{
+		pop_one(false);
+	}
+	// Background
+	float x = (float)Graphics::getInstance()->getClientSize().x;
+	float y = (float)Graphics::getInstance()->getClientSize().y;
+	if (x * 9.0f / 16.0f > y)
+		y = x * 9.0f / 16.0f;
+	else
+		x = y * 16.0f / 9.0f;
+	m_background->setAbsolutePosition(0.0f, x, 0.0f, y);
+
+	if (Client::getInstance()->m_inMatchmaking != m_inMatchmaking) {
+		m_inMatchmaking = Client::getInstance()->m_inMatchmaking;
+
+		m_searchingSection->setVisibility(m_inMatchmaking);
+		if (m_inMatchmaking) {
+			m_button_matchmake->setText(L"Stop Searching");
+			m_searchAnimtimer = 0.f; // reset anim
+		}
+		else {
+			m_button_matchmake->setText(L"Find Match");
+		}
+	}
+	if (m_inMatchmaking) {
+		std::wstring text = L"Seaching For Match\n";
+		text += L"(Expected Queue Time: ";
+		int expectedQueueTime = (int)Client::getInstance()->m_matchmakingInfo.expectedQueueTime;
+		text += std::to_wstring(expectedQueueTime);
+		text += L" s)\n";
+		int timeInQueue = (int)Client::getInstance()->m_matchmakingInfo.timeInQueue;
+		text += L"Time: " + std::to_wstring(timeInQueue) + L" s";
+		m_searching_text->setText(text);
+	}
+
+
+	m_modeOption_4ffa->updateInteraction(dt);
+	if (m_modeOption_4ffa->checkMouseClick()) {
+		m_modeOption_4ffa->toggleLocked();
+	}
+
+	m_modeOption_8ffa->updateInteraction(dt);
+	if (m_modeOption_8ffa->checkMouseClick()) {
+		m_modeOption_8ffa->toggleLocked();
+	}
+
+	m_modeOption_2tms->updateInteraction(dt);
+	if (m_modeOption_2tms->checkMouseClick()) {
+		m_modeOption_2tms->toggleLocked();
+	}
+
+	m_modeOption_4tms->updateInteraction(dt);
+	if (m_modeOption_4tms->checkMouseClick()) {
+		m_modeOption_4tms->toggleLocked();
+	}
+
+
+	if (m_button_matchmake->checkMouseClick()) {
+		if (!m_inMatchmaking) {
+			// request to join matchmaking
+			MatchmakingSearchInfo info;
+			info.searchFlags[(uint8_t)MatchmakeGamemodeType::FFA4P] = !m_modeOption_4ffa->isLocked();
+			info.searchFlags[(uint8_t)MatchmakeGamemodeType::FFA8P] = !m_modeOption_8ffa->isLocked();
+			info.searchFlags[(uint8_t)MatchmakeGamemodeType::Teams2] = !m_modeOption_2tms->isLocked();
+			info.searchFlags[(uint8_t)MatchmakeGamemodeType::Teams4] = !m_modeOption_4tms->isLocked();
+			Client::getInstance()->joinMatchmaking(info);
+		}
+		else {
+			// request to leave matchmaking
+			Client::getInstance()->leaveMatchmaking();
+		}
+	}
+	if (m_checkbox_autoRequeue->checkIfMouseChecked()) {
+
+	}
+	if (m_checkbox_autoRequeue->checkIfMouseUnchecked()) {
+
+	}
+
+	m_searchAnimtimer += (float)dt;
+	float searchAnimFactor = fmod(m_searchAnimtimer, 1.f);
+	float searchAnim = searchAnimation(searchAnimation(searchAnimFactor));
+	m_searching_animGroup->setRotation(searchAnim * 360.f);
+}
+
+void QuickplayUIState::draw()
+{
+}
+
+void QuickplayUIState::drawUI()
+{
+	Graphics2D::BeginDraw();
+
+	m_background->render();
+	m_title->render();
+	m_backButton->render();
+
+	m_group->render();
+
+	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+		m_mouse.render();
+
+	Graphics2D::EndDraw();
+}
+
+void QuickplayUIState::play()
+{
+	m_background = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
+
+	IO::get()->setMouseModeAbsolute();
+	Client::getInstance()->m_networkActive = true;
+}
+
+void QuickplayUIState::pause()
+{
+	m_background.reset();
+}
+
+void QuickplayUIState::restart()
+{
+}
