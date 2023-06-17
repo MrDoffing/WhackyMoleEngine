@@ -35,10 +35,7 @@ void MatchMusicManager::onEvent(const Event* e)
 	else if (GameTimeEvent::getEventID() == id) {
 		const GameTimeEvent* info = static_cast<const GameTimeEvent*>(e);
 		float timeLeft = info->timeLeft;
-		//if (m_currentTrackMode == TrackMode::Main && timeLeft < 60.f) {
-		//	switchTrackMode(TrackMode::Hurry);
-		//}
-		if (timeLeft < m_hurryTimeThreshold) {
+		if (timeLeft < m_hurryTimeThreshold && Client::getInstance()->m_gameState == ClientGameState::inGame) {
 			m_matchAlmostOver = true;
 		}
 	}
