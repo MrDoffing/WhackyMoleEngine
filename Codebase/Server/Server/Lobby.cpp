@@ -108,7 +108,7 @@ void Lobby::handlePackages()
 						sf::Packet packet;
 						packet << ServerToClient::packageType::NotifyPlayerDamage;
 						packet << damage;
-						m_lobbyPlayers->at(i)->sendPacket(packet);
+						m_lobbyPlayers->at(i)->getClient()->sendPacket(packet);
 					}
 				}
 			}
