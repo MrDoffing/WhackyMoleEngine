@@ -81,12 +81,21 @@ void Lobby::handlePackages()
 			{
 				ClientToServer::PlayerDamage damage;
 				csm.packet >> damage;
-				if (getPlayer(damage.targetID)->getHealth() > 0)
+				std::shared_ptr<Player> targetPlayer = getPlayer(damage.targetID);
+				if (targetPlayer->getHealth() > 0)
 				{
-					if (getPlayer(damage.targetID)->takeDamage(damage.dmg))
+					if (targetPlayer->takeDamage(damage.dmg))
 					{
 						//Target died, add a event for the kill feed
 						m_killfeedQueue.push(ServerToClient::Killfeed(getPlayer(damage.damageSourceID)->getName(), getPlayer(damage.targetID)->getName(), damage.damageType, getPlayer(damage.targetID)->getScoreInInventory()));
+					}
+					// notify about damage (to all players)
+					for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+					{
+						sf::Packet packet;
+						packet << ServerToClient::packageType::NotifyPlayerDamage;
+						packet << damage;
+						m_lobbyPlayers->at(i)->sendPacket(packet);
 					}
 				}
 			}
@@ -347,7 +356,7 @@ void Lobby::handlePackages()
 			else if (type == ClientToServer::packageType::DamageDecor)
 			{
 				NetworkDecor d;
-				
+
 				csm.packet >> d;
 				m_decorDestructionEventQueue.push_back(d);
 			}

@@ -22,6 +22,7 @@ void DepositStation::initSpotLights()
 		m_spotLightMesh[i].load("BankSpotlight.fbx");
 	}
 	updateSpotlightAnimationDirections();
+	updateSpotlightAnimationDirections();
 }
 
 void DepositStation::updateSpotlightAnimationDirections()

@@ -207,6 +207,8 @@ void Scene::update(double dt)
 	collectMessages();
 	
 	m_pathfindingManager.update(dt);
+
+	m_musicManager.update(dt);
 }
 
 void Scene::imgui_properties()
@@ -296,6 +298,9 @@ Scene::Scene() : NetworkObjectIdentifier(NetworkObjectIdentifier::ReservedIdenti
 	m_player.load("sphere.fbx");
 
 	m_pathfindingManager.link(this);
+
+	m_musicManager.link(this);
+	m_musicManager.init();
 
 }
 

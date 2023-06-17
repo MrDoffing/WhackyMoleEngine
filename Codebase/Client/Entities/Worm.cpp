@@ -565,12 +565,28 @@ void Worm::changeState_shard(std::shared_ptr<MineralShard> shard)
 void Worm::changeState_host()
 {
 	changeState(WormState::HuntingHost);
+
+	if (isHost())
+	{
+		m_targetClientId = Client::getInstance()->m_clientId;
+		sf::Packet message = createObjectMessage(WM_HuntingPlayer);
+		message << m_targetClientId;
+		broadcastMessage(message);
+	}
 }
 
 void Worm::changeState_player(std::shared_ptr<EnemyPlayer> player)
 {
 	changeState(WormState::HuntingPlayer);
 	m_targetPlayer = player;
+
+	if (isHost())
+	{
+		m_targetClientId = m_targetPlayer->getServerId();
+		sf::Packet message = createObjectMessage(WM_HuntingPlayer);
+		message << m_targetClientId;
+		broadcastMessage(message);
+	}
 }
 
 float Worm::calcScore(float3 position, int mineralValue)
@@ -673,6 +689,11 @@ void Worm::onMessage(int type, sf::Packet& message)
 		message >> damage >> serverId;
 		onAttack(serverId, damage);
 		break;
+	}
+	case WormMessage::WM_HuntingPlayer: {
+		int clientId;
+		message >> clientId;
+		m_targetClientId = clientId;
 	}
 	}
 }
@@ -829,6 +850,14 @@ void Worm::update(double dt)
 			}
 			}
 			Profiler::stop();
+		}
+
+		// Request larry music
+		if (m_state == WormState::HuntingHost || m_state == WormState::HuntingPlayer && m_targetClientId != -1) {
+			// if local player
+			if (Client::getInstance()->m_clientId == m_targetClientId) {
+				getScene()->m_musicManager.requestTrack_withTimer(TrackType::Larry, 1.5f); // request larry music
+			}
 		}
 
 		// Update scale animation

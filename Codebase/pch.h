@@ -25,6 +25,7 @@
 #include <iostream>
 #include <iterator>
 #include <list>
+#include <array>
 #include <string>
 #include <Keyboard.h>
 #include <limits>
