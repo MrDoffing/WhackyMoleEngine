@@ -2,6 +2,9 @@
 #include "Button.h"
 #include "GamePadHandler.h"
 
+std::unique_ptr<Sound> Button::m_hover;
+std::unique_ptr<Sound> Button::m_click;
+
 Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::wstring text, float textPadding, float roundness) noexcept
 {
 	this->m_clicked = false;
@@ -10,10 +13,16 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 	this->m_renderDropShadow = true;
 	this->m_hovering = false;
 
-	this->m_hover.createSound("hover");
-	this->m_click.createSound("click");
-	this->m_hover.setEffects(false);
-	this->m_click.setEffects(false);
+	if (m_hover.get() == nullptr) {
+		m_hover = std::make_unique<Sound>();
+		m_hover->createSound("hover");
+		m_hover->setEffects(false);
+	}
+	if (m_click.get() == nullptr) {
+		m_click = std::make_unique<Sound>();
+		m_click->createSound("click");
+		m_click->setEffects(false);
+	}
 
 	this->m_roundness = roundness;
 	this->m_gridPosition = position;
@@ -67,7 +76,7 @@ bool Button::checkMouseClick()
 	bool isHovering = checkMouseHover();
 	if (!m_hovering && isHovering)
 	{
-		this->m_hover.play();
+		this->m_hover->play();
 	}
 	m_hovering = isHovering;
 
@@ -75,7 +84,7 @@ bool Button::checkMouseClick()
 	// Player has clicked the button
 	if ((IO::get()->mouseReleased(IO::MouseButton::LEFT) || GP::getInstance()->gamePadReleased(GamePadButton::A)) && isHovering && m_clicked)
 	{
-		this->m_click.play();
+		this->m_click->play();
 		this->m_clicked = false;
 		return true;
 	}

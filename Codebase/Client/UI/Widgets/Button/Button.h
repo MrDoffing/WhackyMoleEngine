@@ -38,8 +38,8 @@ private:
 	bool m_hovering;
 
 	// Sound
-	Sound m_hover;
-	Sound m_click;
+	static std::unique_ptr<Sound> m_hover;
+	static std::unique_ptr<Sound> m_click;
 
 	// Color for the objects
 	WidgetColor m_buttonColor;

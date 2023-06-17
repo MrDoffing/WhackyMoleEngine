@@ -23,8 +23,8 @@ private:
 	Microsoft::WRL::ComPtr<ID2D1PathGeometry> m_checkGeometry;
 
 	// Sound
-	Sound m_checkedSound;
-	Sound m_uncheckedSound;
+	static std::unique_ptr<Sound> m_checkedSound;
+	static std::unique_ptr<Sound> m_uncheckedSound;
 
 	// Colors
 	std::unique_ptr<WidgetColor> m_checkBoxColor;

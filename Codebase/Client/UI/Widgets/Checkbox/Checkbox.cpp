@@ -2,6 +2,9 @@
 #include "Checkbox.h"
 #include "GamePadHandler.h"
 
+std::unique_ptr<Sound> Checkbox::m_checkedSound;
+std::unique_ptr<Sound> Checkbox::m_uncheckedSound;
+
 void Checkbox::createCheckObject()
 {
 	HRESULT check = Graphics2DFactory::CreatePathGeometry(&m_checkGeometry);
@@ -67,12 +70,17 @@ Checkbox::Checkbox(GridPosition position, std::shared_ptr<TextFormat> format, st
 	this->m_hitbox = this->m_checkBoxPosition.rect;
 	this->createCheckObject();
 
-	this->m_checkedSound.createSound("check");
-	this->m_checkedSound.setEffects(false);
-
-	this->m_uncheckedSound.createSound("check");
-	this->m_uncheckedSound.setEffects(false);
-	this->m_uncheckedSound.setPitch(0.75f);
+	if (m_checkedSound.get() == nullptr) {
+		m_checkedSound = std::make_unique<Sound>();
+		m_checkedSound->createSound("check");
+		m_checkedSound->setEffects(false);
+	}
+	if (m_uncheckedSound.get() == nullptr) {
+		m_uncheckedSound = std::make_unique<Sound>();
+		m_uncheckedSound->createSound("check");
+		m_uncheckedSound->setEffects(false);
+		m_uncheckedSound->setPitch(0.75f);
+	}
 
 	this->m_text = std::make_unique<Text>(GridPosition(
 		m_checkBoxPosition.rect.left - this->m_currentTextDistance,
@@ -117,7 +125,7 @@ bool Checkbox::checkIfMouseChecked()
 
 	if (checkMouseClick() && !this->m_checked && !this->m_eventHappened)
 	{
-		this->m_checkedSound.play();
+		this->m_checkedSound->play();
 		this->m_checked = true;
 		this->m_eventHappened = true;
 		return this->m_eventHappened;
@@ -133,7 +141,7 @@ bool Checkbox::checkIfMouseUnchecked()
 
 	if (checkMouseClick() && this->m_checked && !this->m_eventHappened)
 	{
-		this->m_uncheckedSound.play();
+		this->m_uncheckedSound->play();
 		this->m_checked = false;
 		this->m_eventHappened = true;
 		return this->m_eventHappened;
