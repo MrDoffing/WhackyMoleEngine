@@ -46,3 +46,11 @@ struct BenchmarkFinishedEvent : TypedEvent<BenchmarkFinishedEvent>
 	std::vector<float> update;
 	std::vector<float> draw;
 };
+
+struct PlayerDamagedEvent : TypedEvent<PlayerDamagedEvent>
+{
+	float damage = 0;
+	int sourceId = -1;
+	int targetId = -1;
+	int damageType = -1; // NetShared::DamageType
+};

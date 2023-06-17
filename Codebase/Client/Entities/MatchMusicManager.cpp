@@ -1,0 +1,189 @@
+#include "pch.h"
+#include "MatchMusicManager.h"
+#include "NetworkUtility.h"
+#include "GameplayEvents.h"
+#include "UIEvents.h"
+#include "Client.h"
+
+void MatchMusicManager::onEvent(const Event* e)
+{
+	EventID id = e->getID();
+	if (PlayerDamagedEvent::getEventID() == id)
+	{
+		const PlayerDamagedEvent* info = static_cast<const PlayerDamagedEvent*>(e);
+		if (info->damage > 0.f) {
+			NetShared::DamageType dmgType = (NetShared::DamageType)info->damageType;
+			bool isDamagedByOtherPlayer = (info->targetId == Client::getInstance()->m_clientId &&
+				info->sourceId != Client::getInstance()->m_clientId &&
+				(dmgType == NetShared::DamageType::Dynamite || dmgType == NetShared::DamageType::Pickaxe));
+			bool damagedOtherPlayer = (info->targetId != Client::getInstance()->m_clientId &&
+				info->sourceId == Client::getInstance()->m_clientId &&
+				(dmgType == NetShared::DamageType::Dynamite || dmgType == NetShared::DamageType::Pickaxe));
+			if (isDamagedByOtherPlayer || damagedOtherPlayer) {
+				requestTrack_withTimer(TrackType::Battle, 10.f);
+			}
+		}
+	}
+	else if (PlayerDeadEvent::getEventID() == id) {
+		const PlayerDeadEvent* info = static_cast<const PlayerDeadEvent*>(e);
+		if (info->dead && m_currentTrack != TrackType::Death) {
+			for (size_t i = 0; i < (uint8_t)TrackType::LENGTH; i++)
+				requestTrack((TrackType)i, false); // disable all requests
+			requestTrack_withTimer(TrackType::Death, info->timer);
+		}
+	}
+	else if (GameTimeEvent::getEventID() == id) {
+		const GameTimeEvent* info = static_cast<const GameTimeEvent*>(e);
+		float timeLeft = info->timeLeft;
+		if (timeLeft < m_hurryTimeThreshold && Client::getInstance()->m_gameState == ClientGameState::inGame) {
+			m_matchAlmostOver = true;
+		}
+	}
+}
+
+void MatchMusicManager::switchTrack(TrackType track)
+{
+	if (m_currentTrack != track) {
+		// Switch track
+		m_currentTrack = track;
+	}
+}
+
+MatchMusicManager::Track& MatchMusicManager::getTrack(TrackType type)
+{
+	return m_tracks[(uint8_t)type];
+}
+
+DirectX::BoundingBox MatchMusicManager::getLocalBoundingBox() const
+{
+	return DirectX::BoundingBox();
+}
+
+void MatchMusicManager::switchTrackMode(TrackMode mode)
+{
+	if (m_currentTrackMode != mode) {
+		m_currentTrackMode = mode;
+	}
+}
+
+void MatchMusicManager::requestTrack(TrackType track, bool request)
+{
+	getTrack(track).requested = request;
+	getTrack(track).timer = 0.f;
+}
+
+void MatchMusicManager::requestTrack_withTimer(TrackType track, float timer)
+{
+	getTrack(track).requested = true;
+	getTrack(track).timed = true;
+	getTrack(track).timer = timer;
+}
+
+void MatchMusicManager::update(double dt)
+{
+	// handle track mode
+	const std::vector<ServerToClient::ScoreBoardData>& playerStats = Client::getInstance()->m_playerStats;
+	if (m_matchAlmostOver) {
+		switchTrackMode(TrackMode::Hurry);
+	}
+	else {
+		bool isPlayerCloseToWin = false;
+		int pointsToWin = Client::getInstance()->m_lobbySettings.pointsGoal;
+		for (size_t i = 0; i < playerStats.size(); i++)
+		{
+			int totalPoints = playerStats[i].bank + playerStats[i].inventory;
+			if (totalPoints >= pointsToWin) {
+				isPlayerCloseToWin = true;
+				break;
+			}
+		}
+		if (isPlayerCloseToWin)
+			switchTrackMode(TrackMode::Hurry);
+		else
+			switchTrackMode(TrackMode::Main);
+	}
+
+
+	// update tracks
+	for (size_t i = 0; i < m_tracks.size(); i++)
+		m_tracks[i].update(dt);
+	// force walking track to be requested
+	requestTrack(TrackType::Walking, true);
+
+	// update track switching
+	bool isCurrentTrackRequested = getTrack(m_currentTrack).requested;
+	for (int i = (int)m_tracks.size() - 1; i >= 0; i--) // backwards loop!
+	{
+		int currentTrackPriority = (int)m_currentTrack;
+		int trackPriority = i;
+		if (trackPriority <= currentTrackPriority && isCurrentTrackRequested)
+			break; // cant change to track
+
+		if (m_tracks[i].requested) {
+			switchTrack((TrackType)i);
+			break;
+		}
+	}
+
+	// Transition volume
+	for (size_t i = 0; i < m_tracks.size(); i++)
+	{
+		{ // Main Track
+			float volumeChangeSign = ((i == (uint8_t)m_currentTrack && m_currentTrackMode == TrackMode::Main) ? 1.f : -1.f);
+			float volume = m_tracks[i].mainTrack.getVolume();
+			volume = Clamp<float>(volume + volumeChangeSign * ((float)dt / m_transitionTime), 0.f, 1.f);
+			m_tracks[i].mainTrack.setVolume(volume);
+		}
+		{ // Hurry Track
+			float volumeChangeSign = ((i == (uint8_t)m_currentTrack && m_currentTrackMode == TrackMode::Hurry) ? 1.f : -1.f);
+			float volume = m_tracks[i].hurryTrack.getVolume();
+			volume = Clamp<float>(volume + volumeChangeSign * ((float)dt / m_transitionTime), 0.f, 1.f);
+			m_tracks[i].hurryTrack.setVolume(volume);
+		}
+	}
+}
+
+void MatchMusicManager::init()
+{
+	std::string mainTrackNames[(uint8_t)TrackType::LENGTH] = {
+		"Main Walking Temp",
+		"Main Larry Temp",
+		"Main Battle Temp",
+		"Main Death Temp"
+	};
+	std::string hurryTrackNames[(uint8_t)TrackType::LENGTH] = {
+		"Hurry Walking Temp",
+		"Hurry Larry Temp",
+		"Hurry Battle Temp",
+		"Hurry Death Temp"
+	};
+	// load tracks
+	for (size_t i = 0; i < m_tracks.size(); i++) {
+		m_tracks[i].mainTrack.createSound(mainTrackNames[i], SoundType::Music, false);
+		m_tracks[i].mainTrack.setVolume(0.f);
+		m_tracks[i].hurryTrack.createSound(hurryTrackNames[i], SoundType::Music, false);
+		m_tracks[i].hurryTrack.setVolume(0.f);
+	}
+	// switch to default track
+	switchTrack(TrackType::Walking);
+	// play tracks simultainously
+	for (size_t i = 0; i < m_tracks.size(); i++) {
+		m_tracks[i].mainTrack.play(true);
+		m_tracks[i].hurryTrack.play(true);
+	}
+}
+
+MatchMusicManager::MatchMusicManager() : GameObject(Identifier::GetClassID<MatchMusicManager>(), PhysicsType::Static)
+{
+	EventListener::attach<PlayerDamagedEvent>();
+	EventListener::attach<PlayerDeadEvent>();
+	EventListener::attach<GameTimeEvent>();
+}
+
+MatchMusicManager::~MatchMusicManager()
+{
+	for (size_t i = 0; i < m_tracks.size(); i++) {
+		m_tracks[i].mainTrack.pause();
+		m_tracks[i].hurryTrack.pause();
+	}
+}

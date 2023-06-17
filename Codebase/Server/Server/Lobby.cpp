@@ -92,14 +92,23 @@ void Lobby::handlePackages()
 			{
 				ClientToServer::PlayerDamage damage;
 				csm.packet >> damage;
-
 				std::shared_ptr<Player> targetPlayer = getPlayer(damage.targetID);
-				if (targetPlayer.get() && targetPlayer->getHealth() > 0) {
-					if (targetPlayer->takeDamage(damage.dmg)) {
+				if (targetPlayer->getHealth() > 0)
+				{
+					if (targetPlayer->takeDamage(damage.dmg))
+					{
 						//Target died, add a event for the kill feed
 						std::shared_ptr<Player> sourcePlayer = getPlayer(damage.damageSourceID);
 						if (sourcePlayer.get())
 							m_killfeedQueue.push(ServerToClient::Killfeed(sourcePlayer->getClient()->getName(), targetPlayer->getClient()->getName(), damage.damageType, targetPlayer->getScoreInInventory()));
+					}
+					// notify about damage (to all players)
+					for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+					{
+						sf::Packet packet;
+						packet << ServerToClient::packageType::NotifyPlayerDamage;
+						packet << damage;
+						m_lobbyPlayers->at(i)->sendPacket(packet);
 					}
 				}
 			}

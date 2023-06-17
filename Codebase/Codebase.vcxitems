@@ -49,6 +49,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GrapplingHook.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GrapplingRope.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\ImpenetrableBox.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MatchMusicManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MeshObject.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Mineral.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MineralDepositEffect.h" />
@@ -263,6 +264,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GrapplingHook.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GrapplingRope.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\ImpenetrableBox.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MatchMusicManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MeshObject.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Mineral.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MineralDepositEffect.cpp" />

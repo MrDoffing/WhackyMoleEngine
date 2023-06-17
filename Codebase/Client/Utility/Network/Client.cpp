@@ -448,6 +448,18 @@ void Client::handlePackages()
 					m_animationEvents->push_back(animations.at(i));
 				m_animationMutex->unlock();
 			}*/
+			else if (type == ServerToClient::packageType::NotifyPlayerDamage)
+			{
+				ClientToServer::PlayerDamage damageInfo;
+				incomingPacket >> damageInfo;
+
+				PlayerDamagedEvent playerDamagedEvent;
+				playerDamagedEvent.damage = damageInfo.dmg;
+				playerDamagedEvent.sourceId = damageInfo.damageSourceID;
+				playerDamagedEvent.targetId = damageInfo.targetID;
+				playerDamagedEvent.damageType = damageInfo.damageType;
+				playerDamagedEvent.dispatch();
+			}
 			else if (type == ServerToClient::GeneralBroadcast)
 			{
 				// read packet

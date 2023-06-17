@@ -17,6 +17,7 @@
 #include "MineralDrop.h"
 #include "EnvironmentalAudioManager.h"
 #include "PathfindingManager.h"
+#include "MatchMusicManager.h"
 
 class Scene : public NetworkObjectIdentifier
 {
@@ -43,6 +44,9 @@ public:
 
 	// EnvironmentalAudioManager
 	std::shared_ptr<EnvironmentalAudioManager> m_eam = std::make_shared<EnvironmentalAudioManager>();
+
+	// Match Music Manager
+	MatchMusicManager m_musicManager;
 
 	// Player
 	PlayerClient m_player;

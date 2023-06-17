@@ -444,6 +444,7 @@ struct ServerToClient
 		DamageDecorEvent,
 		Animation,
 		ShardClaimed,
+		NotifyPlayerDamage,
 
 		GeneralBroadcast
 	};

@@ -25,6 +25,7 @@ private:
 		WM_Ate,
 		WM_TerrainDesctruction,
 		WM_StateChange,
+		WM_HuntingPlayer
 	};
 
 	const int m_wormPieceStartCount = 7;
@@ -151,6 +152,7 @@ private:
 	std::shared_ptr<MineralShard> m_targetShard;
 	float3 m_targetShard_client;
 	std::shared_ptr<EnemyPlayer> m_targetPlayer;
+	int m_targetClientId = -1;
 
 	const float m_eatTime = 1.5f; // time in seconds to eat mineral
 	float m_eatingTimer = 0;

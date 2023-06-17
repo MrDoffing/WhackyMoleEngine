@@ -86,6 +86,9 @@ void Transformation::setRotation(DirectX::SimpleMath::Quaternion rotation)
 {
 	m_rotation = rotation;
 	m_propertiesChanged = true;
+	//if (isnan(rotation.x) || isnan(rotation.y) || isnan(rotation.z) || isnan(rotation.w)) {
+	//	printf("Nan rotation !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n");
+	//}
 	onTransformChange();
 }
 
@@ -134,7 +137,7 @@ void Transformation::turnTopTo(float3 direction)
 	// get angle
 	float3 vec = getUp();
 	direction.Normalize();
-	float dot = direction.Dot(vec);
+	float dot = Clamp<float>(direction.Dot(vec), 0.f, 1.f);
 	float angle = -acosf(dot);
 
 	if (dot > 0.9999f)	// if already right dir
