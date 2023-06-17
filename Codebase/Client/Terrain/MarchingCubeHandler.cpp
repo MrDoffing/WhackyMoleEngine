@@ -135,6 +135,8 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 
 MarchingCubeHandler::MarchingCubeHandler() : GameObject(Identifier::GetClassID<MarchingCubeHandler>(), PhysicsType::Static)
 {
+	ObjectNode::setNodeName("MarchingCube");
+
 	m_sizeX = 0;
 	m_sizeY = 0;
 	m_sizeZ = 0;
@@ -147,6 +149,34 @@ MarchingCubeHandler::MarchingCubeHandler() : GameObject(Identifier::GetClassID<M
 MarchingCubeHandler::~MarchingCubeHandler()
 {
 
+}
+
+void MarchingCubeHandler::imgui_edit()
+{
+	if (ImGui::BeginTabBar("TabBar")) {
+		if (ImGui::BeginTabItem("Transform")) {
+			ObjectNode::imgui_properties();
+			ImGui::EndTabItem();
+		}
+		if (ImGui::BeginTabItem("Cubes")) {
+			ImGui::InputInt("Seed", &editInfo.seed);
+			ImGui::SameLine();
+			if (ImGui::Button("Random"))
+				editInfo.seed = rand();
+			ImGui::InputInt("Size", &editInfo.size);
+			ImGui::InputFloat("Scale", &editInfo.scale);
+			if (ImGui::Button("Init")) {
+				init(editInfo.size, editInfo.size, editInfo.size, editInfo.scale);
+			}
+			ImGui::SameLine();
+			if (ImGui::Button("Generate")) {
+				generateData_testCave(2, editInfo.seed);
+				runAllMarchingCubes();
+			}
+			ImGui::EndTabItem();
+		}
+		ImGui::EndTabBar();
+	}
 }
 
 void MarchingCubeHandler::init(int sizeX, int sizeY, int sizeZ, float scale)
@@ -190,7 +220,7 @@ void MarchingCubeHandler::initTerrainColorData()
 
 }
 
-void MarchingCubeHandler::update(double dt)
+void MarchingCubeHandler::_update(double dt)
 {
 	if (!isLinked())
 		return;
@@ -312,6 +342,35 @@ void MarchingCubeHandler::update(double dt)
 	m_cbuffer_scannerProperties.timer += (float)dt;
 }
 
+void MarchingCubeHandler::read_sceneNode_internal(std::ifstream& file)
+{
+	int sizeX, sizeY, sizeZ;
+	fileRead(file, sizeX);
+	fileRead(file, sizeY);
+	fileRead(file, sizeZ);
+	float scale = fileRead<float>(file);
+	unsigned int seed = fileRead<unsigned int>(file);
+
+	if (sizeX > 0 && sizeY > 0 && sizeZ > 0) {
+		init(sizeX, sizeY, sizeZ, scale);
+		generateData_testCave(2, seed);
+		runAllMarchingCubes();
+	}
+
+	editInfo.size = sizeX;
+	editInfo.scale = scale;
+	editInfo.seed = seed;
+}
+
+void MarchingCubeHandler::write_sceneNode_internal(std::ofstream& file)
+{
+	fileWrite(file, m_sizeX);
+	fileWrite(file, m_sizeY);
+	fileWrite(file, m_sizeZ);
+	fileWrite(file, getScale().x);
+	fileWrite(file, m_latestSeed);
+}
+
 float3 MarchingCubeHandler::getDataFieldFlow(float3 worldPos, float localGridStepSize)
 {
 	// based on central difference ( df(x) = f(x+h)-f(x-h) )
@@ -425,10 +484,30 @@ bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float
 	float3 lrayDir = lrayPosDest - lrayPos;
 	float lrayDistance = lrayDir.Length();
 	lrayDir /= lrayDistance;
+
+	float3 lPoint, lNormal;
+	if (longRaycast_localSpace(lrayPos, lrayDir, lrayDistance, lPoint, lNormal)) {
+		// position
+		intersectionPosition = float3::Transform(lPoint, mWorld);
+		// normal
+		intersectionNormal = float3::TransformNormal(lNormal, mInvTraWorld);
+		intersectionNormal.Normalize();
+		// distance
+		distance = (intersectionPosition - rayPosition).Length();
+		return true;
+	}
+	return false;
+}
+
+bool MarchingCubeHandler::longRaycast_localSpace(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
+{
+	if (rayDirection.Length() < 0.00001f || distance < 0.00001f)
+		return false;
+
 	// cull octree
 	std::vector<MarchingCube**> cubes;
-	float octreeDistance = lrayDistance;
-	m_octree->cullElements(lrayPos, lrayDir, octreeDistance, cubes);
+	float octreeDistance = distance;
+	m_octree->cullElements(rayPosition, rayDirection, octreeDistance, cubes);
 	m_rayInfo.totalCubes = (size_t)pow(s_nrCubes, 3);
 	m_rayInfo.culledCubes = cubes.size();
 
@@ -439,9 +518,9 @@ bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float
 	{
 		float cubeDistance = 0;
 		DirectX::BoundingBox cubeBB = (*cubes[i])->getBoundingBox();
-		if (cubeBB.Contains(lrayPos) || (cubeBB.Intersects(lrayPos, lrayDir, cubeDistance) && cubeDistance < lrayDistance))
+		if (cubeBB.Contains(rayPosition) || (cubeBB.Intersects(rayPosition, rayDirection, cubeDistance) && cubeDistance < distance))
 		{
-			if (cubeDistance <= lrayDistance)
+			if (cubeDistance <= distance)
 			{
 				CubeIntersection cubeTest;
 				cubeTest.cube = *cubes[i];
@@ -465,9 +544,9 @@ bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float
 		iterations++;
 		triTotal += intersectedCubes[i].cube->getTriangleDataSize() / 3;
 		MarchingCube* cube = intersectedCubes[i].cube;
-		float lrayCubeDistance = lrayDistance;
+		float lrayCubeDistance = distance;
 		float3 cubeIntersectionPoint, cubeIntersectionNormal;
-		if (cube->raycast(lrayPos, lrayDir, lrayCubeDistance, cubeIntersectionPoint, cubeIntersectionNormal, triTests))
+		if (cube->raycast(rayPosition, rayDirection, lrayCubeDistance, cubeIntersectionPoint, cubeIntersectionNormal, triTests))
 		{
 			// hit
 			if (tmin == -1 || lrayCubeDistance < tmin)
@@ -487,10 +566,9 @@ bool MarchingCubeHandler::raycast(float3 rayPosition, float3 rayDirection, float
 	if (tmin != -1)
 	{
 		// position
-		intersectionPosition = float3::Transform(lPoint, mWorld);
+		intersectionPosition = lPoint;
 		// normal
-		intersectionNormal = float3::TransformNormal(lNormal, mInvTraWorld);
-		intersectionNormal.Normalize();
+		intersectionNormal = lNormal;
 		// distance
 		distance = (intersectionPosition - rayPosition).Length();
 		return true; // hit 
@@ -515,10 +593,31 @@ bool MarchingCubeHandler::shortRaycast(float3 rayPosition, float3 rayDirection, 
 	float lrayDistance = lrayDir.Length();
 	lrayDir /= lrayDistance;
 
+	float3 lPoint, lNormal;
+	if (shortRaycast_localSpace(lrayPos, lrayDir, lrayDistance, lPoint, lNormal)) {
+		// position
+		intersectionPosition = float3::Transform(lPoint, mWorld);
+		// normal
+		intersectionNormal = float3::TransformNormal(lNormal, mInvTraWorld);
+		intersectionNormal.Normalize();
+		// distance
+		distance = (intersectionPosition - rayPosition).Length();
+		return true;
+	}
+	return false;
+}
+
+bool MarchingCubeHandler::shortRaycast_localSpace(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
+{
+	if (rayDirection.Length() < 0.00001f || distance < 0.00001f)
+		return false;
+
+	float3 rayDestination = rayPosition + rayDirection * distance;
+
 	// find chunks
 	float3 cubeSize = float3(1.f) / s_nrCubes;
-	float3 cube1IdxF = lrayPos / cubeSize;
-	float3 cube2IdxF = lrayPosDest / cubeSize;
+	float3 cube1IdxF = rayPosition / cubeSize;
+	float3 cube2IdxF = rayDestination / cubeSize;
 	int3 cube1Idx((int)cube1IdxF.x, (int)cube1IdxF.y, (int)cube1IdxF.z);
 	int3 cube2Idx((int)cube2IdxF.x, (int)cube2IdxF.y, (int)cube2IdxF.z);
 	int3 cubeMinIdx(min(cube1Idx.x, cube2Idx.x), min(cube1Idx.y, cube2Idx.y), min(cube1Idx.z, cube2Idx.z));
@@ -537,9 +636,9 @@ bool MarchingCubeHandler::shortRaycast(float3 rayPosition, float3 rayDirection, 
 			for (size_t z = cubeMinIdx.z; z <= cubeMaxIdx.z; z++)
 			{
 				MarchingCube* cube = &m_mcs[x][y][z];
-				float lrayCubeDistance = lrayDistance;
+				float lrayCubeDistance = distance;
 				float3 cubeIntersectionPoint, cubeIntersectionNormal;
-				if (cube->raycast(lrayPos, lrayDir, lrayCubeDistance, cubeIntersectionPoint, cubeIntersectionNormal, triTests))
+				if (cube->raycast(rayPosition, rayDirection, lrayCubeDistance, cubeIntersectionPoint, cubeIntersectionNormal, triTests))
 				{
 					// hit
 					if (tmin == -1 || lrayCubeDistance < tmin)
@@ -557,16 +656,26 @@ bool MarchingCubeHandler::shortRaycast(float3 rayPosition, float3 rayDirection, 
 	if (tmin != -1)
 	{
 		// position
-		intersectionPosition = float3::Transform(lPoint, mWorld);
+		intersectionPosition = lPoint;
 		// normal
-		intersectionNormal = float3::TransformNormal(lNormal, mInvTraWorld);
-		intersectionNormal.Normalize();
+		intersectionNormal = lNormal;
 		// distance
 		distance = (intersectionPosition - rayPosition).Length();
 		return true; // hit 
 	}
 	else
 		return false; // miss
+}
+
+bool MarchingCubeHandler::raycast_localSpace(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
+{
+	if (rayDirection.Length() < 0.00001f || distance < 0.00001f)
+		return false;
+
+	if (distance < 1.f)
+		return shortRaycast_localSpace(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
+	else
+		return longRaycast_localSpace(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
 }
 
 void MarchingCubeHandler::initCubes()
@@ -865,6 +974,7 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 
 	// initiate cave L-system
 	srand(seed);
+	m_latestSeed = seed;
 	ls.createBasicRuleSet();
 
 	std::vector<CaveCarver::StructurePoint> newPoints;

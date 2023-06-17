@@ -41,6 +41,9 @@ private:
 	MarchingCubeHandler m_mc;
 	std::vector<PointLight> m_terrainLights;
 
+	MarchingCubeHandler m_mc_scoreboardBackground;
+	PointLight m_pl_sb_center;
+
 	DrawableMesh m_rayTestMesh;
 	float3 ray_pos, ray_dir = float3(0, 0, 1);
 

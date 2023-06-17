@@ -64,6 +64,13 @@ void MenuState::update(double dt)
 			m_UIstateStack.push<LobbyUIState>();
 		push<SpectateState>();
 	}
+
+	if (IO::get()->keyPressed(DirectX::Keyboard::M)) {
+		push<PostMatchScoreState>();
+	}
+	if (IO::get()->keyPressed(DirectX::Keyboard::N)) {
+		push<EditorState>();
+	}
 }
 
 void MenuState::draw()

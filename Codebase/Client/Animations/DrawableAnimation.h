@@ -9,6 +9,7 @@ class DrawableAnimation : public DrawableObject
 private:
 
 private:
+	std::string m_fbxName = "";
 	std::shared_ptr<AnimatedModel> m_meshAnimation = std::make_shared<AnimatedModel>();
 	
 	ConstantBuffer<float4> m_cbuffer_color;
@@ -59,6 +60,7 @@ public:
 	void update(double dt);
 	void updateSimple(double dt, bool loop = true); // simplified without animation transitions
 
+	std::string getAnimationName() const;
 	bool load(std::string fbxAnimationMeshName);
 
 	void setAnimation(int id, float speed);
@@ -84,5 +86,7 @@ public:
 	void printMatrix(std::string name, float4x4 matrix );
 
 	int interpolateAnimation(Keyframe& currentFrame, Keyframe& blendFrame, float weight, Keyframe& result);
+
+	void imgui_properties();
 };
 

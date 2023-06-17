@@ -231,7 +231,8 @@ void Graphics::initImGui(HWND handle)
 	style->Colors[ImGuiCol_Button] = ImVec4(0.10f, 0.09f, 0.12f, 1.00f);
 	style->Colors[ImGuiCol_ButtonHovered] = ImVec4(0.24f, 0.23f, 0.29f, 1.00f);
 	style->Colors[ImGuiCol_ButtonActive] = ImVec4(0.56f, 0.56f, 0.58f, 1.00f);
-	style->Colors[ImGuiCol_Header] = ImVec4(0.10f, 0.09f, 0.12f, 1.00f);
+	//style->Colors[ImGuiCol_Header] = ImVec4(0.10f, 0.09f, 0.12f, 1.00f);
+	style->Colors[ImGuiCol_Header] = ImVec4(0.25f, 0.25f, 0.28f, 1.00f);
 	style->Colors[ImGuiCol_HeaderHovered] = ImVec4(0.56f, 0.56f, 0.58f, 1.00f);
 	style->Colors[ImGuiCol_HeaderActive] = ImVec4(0.06f, 0.05f, 0.07f, 1.00f);
 	style->Colors[ImGuiCol_ResizeGrip] = ImVec4(0.00f, 0.00f, 0.00f, 0.00f);
@@ -2363,6 +2364,11 @@ std::wstring Graphics::getSSAOquality() const
 	return setting;
 }
 
+void Graphics::setEditorBackgroundAndGrid(bool state)
+{
+	m_renderEditorBackgroundAndGrid = state;
+}
+
 void Graphics::setFov(float value)
 {
 	m_cameras[m_activeCamera].setProjection(value * 3.14159f / 180.0f,
@@ -2536,6 +2542,14 @@ void Graphics::createShaders()
 	// Fog
 	m_shaderCollection[PipelineStateIdentifier::State_Fog].createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_deferred_addFog.hlsl", inputLayout_pasteSRV,
+		2);
+
+	// Editor Background
+	m_shaderCollection[PipelineStateIdentifier::State_EditorBackground].createShaders(
+		"VertexShader_quad.hlsl", "", "PixelShader_editorBackground.hlsl", inputLayout_pasteSRV,
+		2);
+	m_shaderCollection[PipelineStateIdentifier::State_EditorGrid].createShaders(
+		"VertexShader_quad.hlsl", "", "PixelShader_editorGrid.hlsl", inputLayout_pasteSRV,
 		2);
 
 	// Particles
@@ -3243,7 +3257,7 @@ void Graphics::drawPipelineStates()
 	drawPipelineInstances(m_pipelineInstances[RenderingSection::ViewspaceRendering]); // Opaque
 	GPUProfiler::stop("Viewspace Rendering");
 
-	Profiler::stop();
+	Profiler::stop(); // Deferred 1st step
 
 	/* --- SSAO STEP --- */
 	GPUProfiler::start("SSAO");
@@ -3252,8 +3266,12 @@ void Graphics::drawPipelineStates()
 	Profiler::stop();
 	GPUProfiler::stop("SSAO");
 
-	// Render
-		/* --- SECONDS DEFERRED STEP --- */
+	// Editor background
+	GPUProfiler::start("EditorBackground");
+	drawEditorBackground();
+	GPUProfiler::stop("EditorBackground");
+
+	/* --- SECONDS DEFERRED STEP --- */
 	Profiler::start("Deferred 2nd Step");
 	drawDeferredStepTwo();
 	Profiler::stop();
@@ -3265,6 +3283,12 @@ void Graphics::drawPipelineStates()
 	Profiler::stop();
 	GPUProfiler::stop("Refraction");
 
+	// Editor Grid
+	GPUProfiler::start("EditorGrid");
+	drawEditorGrid();
+	GPUProfiler::stop("EditorGrid");
+
+	// Volumetric Fog
 	GPUProfiler::start("Volumetric Fog");
 	Profiler::start("Volymetric Fog");
 	drawDeferredVolumetricFog();
@@ -3286,6 +3310,8 @@ void Graphics::drawPipelineStates()
 		drawDeferredBloom();
 	Profiler::stop();
 	GPUProfiler::stop("Bloom");
+
+	// Draw Deferred result to backbuffer
 	drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise], m_backbufferRTV);
 
 	// Glow
@@ -3484,6 +3510,102 @@ void Graphics::drawDeferredStepTwo()
 	drawDeferredSpotlights();
 	Profiler::stop();
 	GPUProfiler::stop("Spotlights");
+}
+
+void Graphics::drawEditorBackground()
+{
+	if (!m_renderEditorBackgroundAndGrid)
+		return;
+
+	// Bind BackBuffer, DepthBuffer and viewport
+	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), NULL);
+	Graphics3D::RSSetViewports(1, &m_viewport);
+
+	// Bind States
+	float blendFactor[4] = { 0 };
+	Graphics3D::OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
+	Graphics3D::OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
+	Graphics3D::RSSetState(m_commonStates->CullCounterClockwise());
+
+	// Bind Shader
+	m_shaderCollection[PipelineStateIdentifier::State_EditorBackground].bindShadersAndLayout();
+
+	// Bind Deferred Views
+	// ...
+	
+	// Bind Vertex Data
+	m_vbuffer_quad.bind(0);
+	Graphics3D::IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	// Bind Constant Buffers
+	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
+	m_cbuffer_screenCoords.updateBuffer();
+	m_cbuffer_screenCoords.bindVS(0);
+	EditorBackgroundCBuffer data;
+	float3 points[DirectX::BoundingBox::CORNER_COUNT];
+	DirectX::BoundingFrustum frustum = getActiveCamera().getBoundingFrustum();
+	frustum.GetCorners(points);
+	data.origin = float4(frustum.Origin.x, frustum.Origin.y, frustum.Origin.z, 1.f);
+	for (size_t i = 0; i < 4; i++)
+		data.corners[i] = float4(points[i].x, points[i].y, points[i].z, 1.f);
+	m_editorBackgroundCBuffer.set(data);
+	m_editorBackgroundCBuffer.updateBuffer();
+	m_editorBackgroundCBuffer.bindPS(1);
+	// Set Sampler
+	ID3D11SamplerState* samplers[] = { m_commonStates->AnisotropicWrap() };
+	Graphics3D::PSSetSamplers(0, 1, samplers);
+
+	// Draw
+	Graphics3D::Draw(6, 0);
+}
+
+void Graphics::drawEditorGrid()
+{
+	if (!m_renderEditorBackgroundAndGrid)
+		return;
+
+	// Bind BackBuffer, DepthBuffer and viewport
+	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), NULL);
+	Graphics3D::RSSetViewports(1, &m_viewport);
+
+	// Bind States
+	float blendFactor[4] = { 0 };
+	Graphics3D::OMSetBlendState(m_commonStates->NonPremultiplied(), blendFactor, 0xffffffff);
+	Graphics3D::OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
+	Graphics3D::RSSetState(m_commonStates->CullCounterClockwise());
+
+	// Bind Shader
+	m_shaderCollection[PipelineStateIdentifier::State_EditorGrid].bindShadersAndLayout();
+
+	// Bind Deferred Views
+	Graphics3D::PSSetShaderResources(0, 1, m_deferredSRVs[Deferred_ViewPosition].GetAddressOf());
+
+	// Bind Vertex Data
+	m_vbuffer_quad.bind(0);
+	Graphics3D::IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	// Bind Constant Buffers
+	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
+	m_cbuffer_screenCoords.updateBuffer();
+	m_cbuffer_screenCoords.bindVS(0);
+	m_cbuffer_screenSize.updateBuffer();
+	m_cbuffer_screenSize.bindPS(0);
+	EditorBackgroundCBuffer data;
+	float3 points[DirectX::BoundingBox::CORNER_COUNT];
+	DirectX::BoundingFrustum frustum = getActiveCamera().getBoundingFrustum();
+	frustum.GetCorners(points);
+	data.origin = float4(frustum.Origin.x, frustum.Origin.y, frustum.Origin.z, 1.f);
+	for (size_t i = 0; i < 4; i++)
+		data.corners[i] = float4(points[i].x, points[i].y, points[i].z, 1.f);
+	m_editorBackgroundCBuffer.set(data);
+	m_editorBackgroundCBuffer.updateBuffer();
+	m_editorBackgroundCBuffer.bindPS(1);
+	// Set Sampler
+	ID3D11SamplerState* samplers[] = { m_commonStates->AnisotropicWrap() };
+	Graphics3D::PSSetSamplers(0, 1, samplers);
+
+	// Draw
+	Graphics3D::Draw(6, 0);
 }
 
 void Graphics::drawDeferredSSAO()

@@ -9,6 +9,8 @@
 #include "TestingState.h"
 #include "NetworkState.h"
 #include "BenchmarkState.h"
+#include "PostMatchScoreState.h"
+#include "EditorState.h"
 
 // UI States
 #include "RemapUIState.h"

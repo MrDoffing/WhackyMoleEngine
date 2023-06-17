@@ -54,14 +54,26 @@ void TestingState::init()
 	m_rayTestMesh.setRotation(DirectX::SimpleMath::Quaternion());
 	m_rayTestMesh.setPosition(float3(-3, -3, -3));
 
-	int size = 60;
-	float scale = 10.f;
-	int nrOfPlayers = 4;
-	unsigned int seed = rand();
-	m_mc.init(size, size, size, scale);
-	m_mc.generateData_testCave(nrOfPlayers, seed);
-	m_mc.runAllMarchingCubes();
-	m_mc.move(float3(-10 - 3, 0, 6));
+	{
+		int size = 60;
+		float scale = 10.f;
+		int nrOfPlayers = 4;
+		unsigned int seed = rand();
+		m_mc.init(size, size, size, scale);
+		m_mc.generateData_testCave(nrOfPlayers, seed);
+		m_mc.runAllMarchingCubes();
+		m_mc.move(float3(-10 - 3, 0, 6));
+	}
+	{
+		int size = 30;
+		float scale = 10.f;
+		int nrOfPlayers = 4;
+		unsigned int seed = 14;
+		m_mc_scoreboardBackground.init(size, size, size, scale);
+		m_mc_scoreboardBackground.generateData_testCave(nrOfPlayers, seed);
+		m_mc_scoreboardBackground.runAllMarchingCubes();
+		m_mc_scoreboardBackground.move(float3(10, 0, -6));
+	}
 
 	m_terrainLights.resize(1);
 	m_terrainLights[0].setPosition(float3(0.5f) * 10 + m_mc.getPosition());
@@ -69,15 +81,15 @@ void TestingState::init()
 
 	m_animation.load("Mole.fbx");
 	m_animation.renderOutline(true);
-	m_animation.setPosition(float3(0.f, -1.f , 0.f));
+	m_animation.setPosition(float3(0.f, -1.f, 0.f));
 	m_animation.setScale(1.0f);
 
 
-	float4x4 mat = 
-	DirectX::SimpleMath::Matrix::CreateFromAxisAngle(float3(1.0f, 1.0f, 0.0f), -1.f);
+	float4x4 mat =
+		DirectX::SimpleMath::Matrix::CreateFromAxisAngle(float3(1.0f, 1.0f, 0.0f), -1.f);
 	m_animation.setAnimation(15, 1.0f);
 
-	
+
 	m_animation2.load("Mole.fbx");
 	m_animation2.renderOutline(true);
 	m_animation2.setPosition(float3(1.5f, -1.f, 0.f));
@@ -304,11 +316,11 @@ void TestingState::update(double dt)
 
 	float3 bonePos = m_animation.getBonePosition(8);
 	aThing.setPosition(bonePos);
-	
+
 
 	m_animation.update((float)dt);
 	m_animation2.update((float)dt);
-	
+
 }
 
 void TestingState::draw()

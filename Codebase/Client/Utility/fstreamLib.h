@@ -16,7 +16,7 @@ template <typename VAR> static void fileRead(std::ifstream& file, VAR& variable)
 template <typename VAR> static VAR fileRead(std::ifstream& file) 
 {
 	VAR ret;
-	file.read((char*)&ret, sizeof(VAR));
+	fileRead(file, ret);
 	return ret;
 }
 
@@ -27,6 +27,7 @@ static void fileWrite(std::ofstream& file, const std::string& str)
 	file.write(str.c_str(), length);
 }
 
+// Overwrite std::string
 static void fileRead(std::ifstream& file, std::string& str) 
 {
 	size_t length = fileRead<size_t>(file);
@@ -36,7 +37,14 @@ static void fileRead(std::ifstream& file, std::string& str)
 	str.insert(0, text, length);
 	delete[] text;
 }
+static std::string fileRead(std::ifstream& file)
+{
+	std::string ret;
+	fileRead(file, ret);
+	return ret;
+}
 
+// Overwrite std::vector
 template <typename VAR> static void fileWrite(std::ofstream& file, const std::vector<VAR>& vector) 
 {
 	fileWrite<size_t>(file, vector.size());

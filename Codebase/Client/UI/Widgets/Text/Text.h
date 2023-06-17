@@ -29,6 +29,7 @@ public:
 	DynamicBrush& getFillBrush();
 
 	void setText(std::wstring text);
+	void setText(std::string text);
 	void setColor(UINT32 hexColor, float opacity);
 	void setColor(Color color);
 	void setOpacity(float alpha);

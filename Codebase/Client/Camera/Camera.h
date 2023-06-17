@@ -49,7 +49,14 @@ public:
 	Returns true if points is withing frustum boundaries. 
 	Out parameter 'hPos' returns homogenous screen position if point is infront of camera.
 	*/
-	bool isPointInsideFrustum(float3 position, float4& hPos) const;
+	bool isPointInsideFrustum(float3 worldPosition, float4& hPos) const;
+
+	/*
+	* Calculates the screen uv from a world position.
+	* Return true if within frustum.
+	* ScreenUV is within [0, 1].
+	*/
+	bool getScreenUVFromWorldPosition(float3 worldPosition, float2& screenUV);
 
 	/* 
 	Returns normalized uv screen coordinate from world position that is outside the frustum.

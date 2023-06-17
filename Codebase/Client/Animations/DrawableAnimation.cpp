@@ -47,9 +47,9 @@ void DrawableAnimation::update(double dt)
 		std::vector<Keyframe>& keyframes = m_currentAnimation->getKeyframes();
 		if (m_currentAnimationTime >= keyframes.back().timestamp)
 		{
-			if (m_currentAnimation->getId() == 9 
+			if (m_currentAnimation->getId() == 9
 				|| m_currentAnimation->getId() == 14
-				|| m_currentAnimation->getId() == 5 
+				|| m_currentAnimation->getId() == 5
 				|| m_currentAnimation->getId() == 12
 				|| m_currentAnimation->getId() == 7
 				)// When take damage animation is done, change to idle 
@@ -60,7 +60,7 @@ void DrawableAnimation::update(double dt)
 			{
 				m_currentAnimationTime -= (float)dt * m_animationSpeed;
 				Animation* anim = m_meshAnimation.get()->getAnimation(NetShared::AnimationEvent::AnimationType::Die);
-				m_currentKeyframeIndex = (int)anim->getKeyframes().size() - 1 ;
+				m_currentKeyframeIndex = (int)anim->getKeyframes().size() - 1;
 				//m_currentKeyframeIndex--;
 
 			}
@@ -92,7 +92,7 @@ void DrawableAnimation::update(double dt)
 				index = i;
 				m_currentFrameTime = frame.timestamp;
 
-				
+
 				//For the head movment 
 				bool first = false;
 				for (int j : m_childIndexes)
@@ -106,7 +106,7 @@ void DrawableAnimation::update(double dt)
 						if (first == false)
 						{
 							//m_boneMatrix.Decompose();
-							frame.transforms[j] *= inverseBindTransform.Invert()*  m_boneMatrix * inverseBindTransform;
+							frame.transforms[j] *= inverseBindTransform.Invert() * m_boneMatrix * inverseBindTransform;
 							currentBone->setCurrentTransform(frame.transforms[j]);
 							first = true;
 						}
@@ -126,8 +126,8 @@ void DrawableAnimation::update(double dt)
 					}
 
 				}
-				
-				currentFrame = frame; 
+
+				currentFrame = frame;
 				m_result = frame;
 			}
 		}
@@ -183,7 +183,7 @@ void DrawableAnimation::update(double dt)
 
 		}
 
-	
+
 
 		//---Mix the current animation with annother animation on the right arm (For now hardcoded)-------------------------------------
 		if (m_mixAnimation != nullptr) // If there is a animation to mix with 
@@ -221,7 +221,7 @@ void DrawableAnimation::update(double dt)
 				}
 			}
 		}
-	
+
 		m_meshAnimation->updateCBufferMatrices(m_result, m_cbuffer_boneMatrices);
 	}
 }
@@ -233,7 +233,7 @@ void DrawableAnimation::updateSimple(double dt, bool loop)
 	{
 		if (loop)
 			m_currentAnimationTime -= keyframes.back().timestamp;
-		else 
+		else
 			return;
 	}
 
@@ -255,11 +255,17 @@ void DrawableAnimation::updateSimple(double dt, bool loop)
 
 }
 
+std::string DrawableAnimation::getAnimationName() const
+{
+	return m_fbxName;
+}
+
 bool DrawableAnimation::load(std::string fbxAnimationMeshName)
 {
 	std::shared_ptr<AnimationResource> resource = AnimationRepository::getInstance()->get(fbxAnimationMeshName);
 	if (resource.get() != nullptr)
 	{
+		m_fbxName = fbxAnimationMeshName;
 		m_meshAnimation = resource->animation;
 		setAnimation(0, 1.0);
 		fillPipelineInstance();
@@ -293,18 +299,18 @@ void DrawableAnimation::setNextAnimation(int id, float speed)
 	if (m_timer > 0.1 && m_mixAnimation == nullptr && id == 9)//Pickaxe/Dig
 	{
 		m_mixAnimation = m_meshAnimation->getAnimation(id);
-		 m_mixAnimationTime = 0.f;
-		 m_mixKeyframeIndex = 0;
-		 m_timer = 0.f;
-		 m_mixSpeed = speed;
-		
+		m_mixAnimationTime = 0.f;
+		m_mixKeyframeIndex = 0;
+		m_timer = 0.f;
+		m_mixSpeed = speed;
+
 
 	}
 	else if (m_currentAnimation->getId() == NetShared::AnimationEvent::AnimationType::Sprint && id == NetShared::AnimationEvent::AnimationType::Sprint)
 	{
 		m_animationSpeed = speed;
 	}
-	else if(id != 9) //Not pickaxe/dig
+	else if (id != 9) //Not pickaxe/dig
 	{
 		if (m_blendAnimation == m_meshAnimation->getAnimation(id))
 		{
@@ -319,7 +325,7 @@ void DrawableAnimation::setNextAnimation(int id, float speed)
 			m_currentAnimationTime = m_blendAnimationTime;
 			m_currentKeyframeIndex = m_blendKeyframeIndex;
 			m_animationSpeed = speed;
-		
+
 
 		}
 
@@ -328,9 +334,9 @@ void DrawableAnimation::setNextAnimation(int id, float speed)
 		m_blendKeyframeIndex = 0;
 		m_animationSpeed = speed;
 		m_currentFrameTime = 0;
-		
+
 	}
-	
+
 }
 
 int DrawableAnimation::interpolateAnimation(Keyframe& currentFrame, Keyframe& blendFrame, float weight, Keyframe& result)
@@ -358,6 +364,49 @@ int DrawableAnimation::interpolateAnimation(Keyframe& currentFrame, Keyframe& bl
 	return 0;
 }
 
+void DrawableAnimation::imgui_properties()
+{
+	if (m_meshAnimation.get() == nullptr)
+		return;
+	// animations (read only)
+	int animCount = m_meshAnimation->getAnimationCount();
+	if (ImGui::TreeNode("Animations")) {
+		for (size_t i = 0; i < animCount; i++)
+		{
+			Animation* anim = m_meshAnimation->getAnimation(i);
+			if (anim != nullptr) {
+				std::string idStr = (i < 10 ? "0" : "") + std::to_string(i);
+				std::string animStr = "[" + idStr + "]";
+				animStr += " " + anim->getName();
+				if (ImGui::TreeNodeEx(anim, ImGuiTreeNodeFlags_None, animStr.c_str())) {
+					ImGui::Text("Key Frames: %i", anim->getKeyframes().size());
+					ImGui::Text("Length: %f", anim->getLength());
+					ImGui::TreePop();
+				}
+			}
+		}
+		ImGui::TreePop();
+	}
+
+	// pick anim
+	std::string previewStr = "---";
+	if (m_currentAnimation != nullptr)
+		previewStr = m_currentAnimation->getName();
+	if (ImGui::BeginCombo("Animation", previewStr.c_str())) {
+		for (size_t i = 0; i < animCount; i++)
+		{
+			Animation* anim = m_meshAnimation->getAnimation(i);
+			if (anim != nullptr) {
+				bool selectable = false;
+				if (ImGui::Selectable(anim->getName().c_str(), &selectable)) {
+					setAnimation(i, 1.f);
+				}
+			}
+		}
+		ImGui::EndCombo();
+	}
+}
+
 void DrawableAnimation::blendAnimation(Keyframe& currentFrame, Keyframe& blendFrame, float weight, Keyframe& result)
 {
 	Keyframe resultingKeyframe;
@@ -375,7 +424,7 @@ float4x4 DrawableAnimation::blendMatrix(float4x4& a, float4x4& b, float weight)
 	float4x4 resultMat;
 	DirectX::SimpleMath::Matrix::Lerp(a, b, weight, resultMat);
 
-	
+
 	//float3 scale;
 	//float3 pos;
 	//DirectX::SimpleMath::Quaternion rot;
@@ -465,9 +514,9 @@ void DrawableAnimation::getChildIndexes(Bone* parentBone, std::vector<int>& inde
 
 	for (int i = 0; i < parentBone->getNrOfChildren(); i++)
 	{
-		Bone * child = parentBone->getChild(i);
-		
-		if(child != nullptr)
+		Bone* child = parentBone->getChild(i);
+
+		if (child != nullptr)
 		{
 			indexes.push_back(child->getIndex());
 			getChildIndexes(child, indexes);
@@ -493,17 +542,17 @@ void DrawableAnimation::setAnimationOnBone(int boneIndex, int animationIndex)
 
 	Bone* currentBone = getBone(m_meshAnimation->getRootBone(), boneIndex);
 	std::vector<int> childIndexes;
-	
+
 	getChildIndexes(currentBone, childIndexes);
-	
+
 
 	for (int frameIndex = 0; frameIndex < m_currentKeyframes.size(); frameIndex++)
 	{
 		m_currentKeyframes[frameIndex].transforms[boneIndex] = boneKeyframes[frameIndex].transforms[boneIndex];
 		for (int i : childIndexes)
 		{
-			if(m_currentKeyframes.size() >= i)
-			m_currentKeyframes[frameIndex].transforms[i] = boneKeyframes[frameIndex].transforms[i];
+			if (m_currentKeyframes.size() >= i)
+				m_currentKeyframes[frameIndex].transforms[i] = boneKeyframes[frameIndex].transforms[i];
 		}
 	}
 
@@ -521,7 +570,7 @@ void DrawableAnimation::renderOutline(bool state)
 
 void DrawableAnimation::getParentIndexes(Bone* childBone, std::vector<int>& indexes)
 {
-	Bone * parent = childBone->getParent();
+	Bone* parent = childBone->getParent();
 	if (parent != nullptr)
 	{
 		indexes.push_back(parent->getIndex());
@@ -539,10 +588,10 @@ void DrawableAnimation::printMatrix(std::string name, float4x4 matrix)
 {
 
 	std::cout << name + ": " << std::endl;
-		std::cout <<  std::to_string(matrix.m[0][0]) + "," + std::to_string(matrix.m[0][1]) + "," + std::to_string(matrix.m[0][2]) + "," + std::to_string(matrix.m[0][3]) << std::endl;
-		std::cout << std::to_string(matrix.m[1][0]) + "," + std::to_string(matrix.m[1][1]) + "," + std::to_string(matrix.m[1][2]) + "," + std::to_string(matrix.m[1][3]) << std::endl;
-		std::cout << std::to_string(matrix.m[2][0]) + "," + std::to_string(matrix.m[2][1]) + "," + std::to_string(matrix.m[2][2]) + "," + std::to_string(matrix.m[2][3]) << std::endl;
-		std::cout << std::to_string(matrix.m[3][0]) + "," + std::to_string(matrix.m[3][1]) + "," + std::to_string(matrix.m[3][2]) + "," + std::to_string(matrix.m[3][3]) << std::endl;
+	std::cout << std::to_string(matrix.m[0][0]) + "," + std::to_string(matrix.m[0][1]) + "," + std::to_string(matrix.m[0][2]) + "," + std::to_string(matrix.m[0][3]) << std::endl;
+	std::cout << std::to_string(matrix.m[1][0]) + "," + std::to_string(matrix.m[1][1]) + "," + std::to_string(matrix.m[1][2]) + "," + std::to_string(matrix.m[1][3]) << std::endl;
+	std::cout << std::to_string(matrix.m[2][0]) + "," + std::to_string(matrix.m[2][1]) + "," + std::to_string(matrix.m[2][2]) + "," + std::to_string(matrix.m[2][3]) << std::endl;
+	std::cout << std::to_string(matrix.m[3][0]) + "," + std::to_string(matrix.m[3][1]) + "," + std::to_string(matrix.m[3][2]) + "," + std::to_string(matrix.m[3][3]) << std::endl;
 }
 
 float4x4 DrawableAnimation::getBoneMatrix(int boneId)
@@ -561,7 +610,7 @@ float4x4 DrawableAnimation::getBoneMatrix(int boneId)
 float3 DrawableAnimation::getBonePosition(int boneId)
 {
 	float4x4 result = getBoneMatrix(boneId);
-	float3 pos= result.Translation();
+	float3 pos = result.Translation();
 	return  pos;
 }
 

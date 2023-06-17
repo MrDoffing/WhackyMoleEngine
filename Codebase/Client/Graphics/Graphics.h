@@ -212,6 +212,14 @@ private: // --- PRIVATE VARIABLES ---
 	ConstantBuffer<FogCbuffer> m_fogCbuffer;
 	bool m_fogEnabled = false;
 
+	// Editor Background
+	struct EditorBackgroundCBuffer {
+		float4 origin;
+		float4 corners[4]; // top left, top right, bottom right, bottom left
+	};
+	ConstantBuffer<EditorBackgroundCBuffer> m_editorBackgroundCBuffer;
+	bool m_renderEditorBackgroundAndGrid = false;
+
 private:
 	/* Private Internal Functions */
 	HRESULT createDirect3DContext(HWND wndHandle);
@@ -228,6 +236,8 @@ private:
 	void freeImGui();
 
 	/* Helper functions for drawing */
+	void drawEditorBackground();
+	void drawEditorGrid();
 	void drawDeferredSSAO();
 	void drawDeferredFXAA();
 	void drawDeferredBloom();
@@ -268,7 +278,6 @@ private:
 	void drawSpotlights_shadowMap();
 	void drawSpotlights_shadowMap_cookie();
 	void drawSpotlights_shadowMap_volymetric();
-
 
 	// --- Rendering Setup ---
 	/* Create shaders for pipeline states */
@@ -418,6 +427,8 @@ public: // --- PUBLIC FUNCTIONS ---
 
 	void setSSAOquality(std::wstring setting);
 	std::wstring getSSAOquality() const;
+
+	void setEditorBackgroundAndGrid(bool state);
 
 	void setFov(float value);
 

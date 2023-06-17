@@ -92,5 +92,7 @@ public:
 	float3 getSpecularColor() const;
 
 	void draw();
+
+	void drawDebugLines(float3 color);
 };
 

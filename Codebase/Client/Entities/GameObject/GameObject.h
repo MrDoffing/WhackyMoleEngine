@@ -1,7 +1,6 @@
 #pragma once
 #include "Drawable.h"
 #include "Identifier.h"
-#include "Updatable.h"
 #include "FbxLoader.h"
 #include "SceneItem.h"
 #include "Taggable.h"
@@ -18,13 +17,17 @@ Base class for common features.
  - Network Syncing
 Inherit this class for game entities.
 */
-class GameObject : public Identifier, public DrawableObject, public Updatable, public SceneItem, public Taggable, public PhysicsObject, public NetworkObjectIdentifier
+class GameObject : public Identifier, public DrawableObject, public SceneItem, public Taggable, public PhysicsObject, public NetworkObjectIdentifier
 {
 private:
 	bool m_markedForDeletion = false;
 	virtual void _draw(const float4x4& matrix) override = 0;
+	virtual void _update(double dt) {};
 
 	virtual void onMessage(int type, sf::Packet& message) override;
+
+	virtual void read_sceneNode_internal(std::ifstream& file) {}
+	virtual void write_sceneNode_internal(std::ofstream& file) {}
 
 protected:
 
@@ -32,10 +35,7 @@ public:
 	virtual ~GameObject() {};
 	virtual DirectX::BoundingBox getLocalBoundingBox() const override = 0;
 
-	virtual void update(double dt) override;
-
-	void draw() override;
-	void draw(const float4x4& matrix) override;
+	virtual void update(double dt);
 
 	virtual bool isMarkedForDeletion() const;
 	virtual void markForDeletion();
@@ -47,7 +47,17 @@ public:
 	// Object Event Functions
 	virtual void onDestruction(); // If manually deconstructed by another system
 	virtual void onInitilization(); // called after linked to scene
-		
+
+	virtual void imgui_edit();
+
+	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal, float4x4 matrix);
+	virtual bool raycast_localSpace(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal) { return false; }
+	bool raycast_objectSpace(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
+	bool raycast_worldSpace(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
+
+	void read_sceneNode(std::ifstream& file);
+	void write_sceneNode(std::ofstream& file);
+
 	GameObject(ClassID classID, PhysicsType type);
 };
 

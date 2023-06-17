@@ -42,16 +42,26 @@ float3 Camera::getPickingVector(float2 screenCoords) const
 	return middleLerp;
 }
 
-bool Camera::isPointInsideFrustum(float3 position, float4& _hPos) const
+bool Camera::isPointInsideFrustum(float3 worldPosition, float4& _hPos) const
 {
 	float4x4 perspectiveMat = getPerspectiveMatrix();
-	float4 hPos = float4::Transform(float4(position.x, position.y, position.z, 1), perspectiveMat);
+	float4 hPos = float4::Transform(float4(worldPosition.x, worldPosition.y, worldPosition.z, 1), perspectiveMat);
 
 	if (hPos.w <= 0) // is behind camera
 		return false;
 	hPos /= hPos.w;
 	_hPos = hPos;
 	return (hPos.x > -1 && hPos.x < 1 && hPos.y > -1 && hPos.y < 1); // inside screen space
+}
+
+bool Camera::getScreenUVFromWorldPosition(float3 worldPosition, float2& screenUV)
+{
+	float4 hpos;
+	if (isPointInsideFrustum(worldPosition, hpos)) {
+		screenUV = float2((hpos.x + 1) / 2, 1 - (hpos.y + 1) / 2);
+		return true;
+	}
+	return false;
 }
 
 float2 Camera::getScreenEdgeCoordinateFromWorldPosition(float3 position, float edgeOffset, float& angle)

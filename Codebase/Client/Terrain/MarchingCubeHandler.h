@@ -81,6 +81,13 @@ private:
 	std::vector<CaveCarver::StructurePoint> m_structurePoints;		// Structure points used in carving algorithm
 	std::vector<float3> m_playerSpawnPositions;						// The generated player spawn positions
 
+	unsigned int m_latestSeed = 0;
+	struct ImGuiEditInfo {
+		int seed = 0;
+		int size = 60;
+		float scale = 10.f;
+	} editInfo;
+
 private:
 
 	void initDataTexture(int sizeX, int sizeY, int sizeZ);
@@ -93,15 +100,19 @@ private:
 
 	// override Drawable
 	void _draw(const float4x4& matrix) override;
+	void _update(double dt) override;
+
+	void read_sceneNode_internal(std::ifstream& file) override;
+	void write_sceneNode_internal(std::ofstream& file) override;
 
 public:
 	MarchingCubeHandler();
 	~MarchingCubeHandler();
 
+	void imgui_edit() override;
+
 	void init(int sizeX, int sizeY, int sizeZ, float scale);
 	void initTerrainColorData();
-
-	void update(double dt) override;
 
 	float3 getDataFieldFlow(float3 worldPos, float localGridStepSize = 1.f); // gets normal based on neighboring data cells, based on central difference
 	void visualizeDataField();
@@ -115,6 +126,7 @@ public:
 	Parameters 'intersectionPosition' and 'intersectionNormal' will be overwritten by the rays intersection point and normal of collision surface.
 	*/
 	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
+	bool longRaycast_localSpace(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 	/*
 	Raycast against terrain mesh (Optimized for short distances).
 	Returns true if ray collided with any triangles.
@@ -122,6 +134,10 @@ public:
 	Parameters 'intersectionPosition' and 'intersectionNormal' will be overwritten by the rays intersection point and normal of collision surface.
 	*/
 	bool shortRaycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
+	bool shortRaycast_localSpace(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
+	
+	bool raycast_localSpace(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal) override;
+
 	/* Returns information on latest raycast call */
 	CubeRayCastInfo getRayCastInfo() const;
 	/* Returns the distance between two points that is obstructed by the terrain */

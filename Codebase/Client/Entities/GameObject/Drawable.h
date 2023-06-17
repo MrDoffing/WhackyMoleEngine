@@ -1,9 +1,10 @@
 #pragma once
 #include "Transformation.h"
+#include "ObjectNode.h"
 #include "SimpleDirectX.h"
 #include "PipelineState.h"
 
-class DrawableObject : public Transformation 
+class DrawableObject : public ObjectNode 
 {
 private:
 	bool m_visible = true;

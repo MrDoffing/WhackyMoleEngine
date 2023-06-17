@@ -381,7 +381,6 @@ void LobbyListUIState::update(double dt)
 
 	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
 	{
-		Client::getInstance()->resetClientInfo();
 		pop_one(false);
 	}
 

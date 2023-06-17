@@ -49,6 +49,15 @@ static int Mod(int v, int mod)
 	return v;
 }
 
+static float RadianToDegree(float rad)
+{
+	return rad * (180.f / DirectX::XM_PI);
+}
+static float DegreeToRadian(float deg)
+{
+	return deg * (DirectX::XM_PI / 180.f);
+}
+
 // Taken from: https://en.wikipedia.org/wiki/Conversion_between_quaternions_and_Euler_angles
 // Returns x: pitch, y: yaw, z: roll
 static float3 ToEulerAngles(DirectX::SimpleMath::Quaternion q)

@@ -67,7 +67,7 @@ void PlayModeUIState::update(double dt)
 	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
 	{
 		Client::getInstance()->resetClientInfo();
-		pop_one(false);
+		pop_multi<StartUIState>(false);
 	}
 	// Background
 	float x = (float)Graphics::getInstance()->getClientSize().x;

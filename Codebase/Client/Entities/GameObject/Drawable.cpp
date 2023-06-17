@@ -10,14 +10,22 @@ DirectX::BoundingBox DrawableObject::getBoundingBox()
 
 void DrawableObject::draw()
 {
-	if (isVisible())
-		_draw(getMatrix());
+	if (isVisible()) {
+		float4x4 appliedMatrix = getMatrix();
+		_draw(appliedMatrix);
+		for (size_t i = 0; i < ObjectNode::getChildCount(); i++)
+			static_cast<DrawableObject*>(ObjectNode::getChildren()[i].get())->draw(appliedMatrix);
+	}
 }
 
 void DrawableObject::draw(const float4x4& matrix)
 {
-	if (isVisible())
-		_draw(XMMatrixMultiply(getMatrix(), matrix));
+	if (isVisible()) {
+		float4x4 appliedMatrix = XMMatrixMultiply(getMatrix(), matrix);
+		_draw(appliedMatrix);
+		for (size_t i = 0; i < ObjectNode::getChildCount(); i++)
+			static_cast<DrawableObject*>(ObjectNode::getChildren()[i].get())->draw(appliedMatrix);
+	}
 }
 
 std::vector<std::shared_ptr<PipelineInstanceBase>> DrawableObject::getShadowInstances()

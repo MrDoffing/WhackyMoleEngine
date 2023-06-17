@@ -50,6 +50,7 @@ public:
 
 	void addAnimation(std::vector<Keyframe>& keyframes, float length, std::string name);
 	Animation* getAnimation(int index);
+	int getAnimationCount() const;
 
 	void update(double dt);
 

@@ -177,16 +177,16 @@ void Transformation::turnForwardTo(float3 direction)
 
 void Transformation::stream_write(std::ofstream& file)
 {
-	file.write((char*)&m_position, sizeof(float3));
-	file.write((char*)&m_rotation, sizeof(float3));
-	file.write((char*)&m_scale, sizeof(float3));
+	fileWrite(file, m_position);
+	fileWrite(file, m_rotation);
+	fileWrite(file, m_scale);
 }
 
 void Transformation::stream_read(std::ifstream& file)
 {
-	file.read((char*)&m_position, sizeof(float3));
-	file.read((char*)&m_rotation, sizeof(float3));
-	file.read((char*)&m_scale, sizeof(float3));
+	fileRead(file, m_position);
+	fileRead(file, m_rotation);
+	fileRead(file, m_scale);
 	m_propertiesChanged = true;
 	onTransformChange();
 }
@@ -202,6 +202,20 @@ void Transformation::imgui_properties(bool hidePosition, bool hideRotation, bool
 	{
 		m_propertiesChanged = true;
 		onTransformChange();
+	}
+	//float3 PitchYawRoll = ToEulerAngles(m_rotation);
+	//float3 PitchYawRoll_degrees = PitchYawRoll * (180.f / DirectX::XM_PI);
+	//if (!hideRotation && ImGui::SliderFloat3("Euler Rotation", (float*)&PitchYawRoll_degrees, -360, 360, "%.1f"))
+	//{
+	//	float3 PitchYawRoll_radians = PitchYawRoll_degrees * (DirectX::XM_PI / 180.f);
+	//	setRotation(ToQuaternion(PitchYawRoll_radians.y, PitchYawRoll_radians.x, PitchYawRoll_radians.z));
+	//}
+	float3 PitchYawRoll = VectorToEulerAngles(getForward());
+	float3 PitchYawRoll_degrees = PitchYawRoll * (180.f / DirectX::XM_PI);
+	if (!hideRotation && ImGui::SliderFloat3("Euler Rotation", (float*)&PitchYawRoll_degrees, -360, 360, "%.1f"))
+	{
+		float3 PitchYawRoll_radians = PitchYawRoll_degrees * (DirectX::XM_PI / 180.f);
+		setRotation(DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(PitchYawRoll_radians.y, PitchYawRoll_radians.x, PitchYawRoll_radians.z));
 	}
 	if (!hideScale && ImGui::InputFloat3("Scale", (float*)&m_scale))
 	{

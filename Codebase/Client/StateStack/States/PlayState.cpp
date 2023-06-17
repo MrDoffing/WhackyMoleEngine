@@ -423,6 +423,7 @@ void PlayState::update(double dt)
 		if (Client::getInstance()->m_gameState == ClientGameState::scoreboard)
 		{
 			pop_one(false);
+			//push<PostMatchScoreState>();
 			Client::getInstance()->resetReadySet();
 			AudioController::getInstance()->flushSounds();
 		}

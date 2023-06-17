@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 512 512"
+   style="height: 512px; width: 512px;"
+   version="1.1"
+   id="svg8"
+   sodipodi:docname="scan.svg"
+   inkscape:version="1.2.2 (732a01da63, 2022-12-09)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs12" />
+  <sodipodi:namedview
+     id="namedview10"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     showgrid="false"
+     inkscape:zoom="0.50146484"
+     inkscape:cx="-236.30769"
+     inkscape:cy="454.66796"
+     inkscape:window-width="2560"
+     inkscape:window-height="1377"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg8" />
+  <path
+     d="M0 0h512v512H0z"
+     fill="#000000"
+     fill-opacity="0.01"
+     id="path2" />
+  <circle
+     style="fill:#333333;stroke-width:0;stroke-linecap:round"
+     id="path4198"
+     cx="256"
+     cy="256"
+     r="256" />
+  <g
+     id="g4208"
+     transform="matrix(2.56,0,0,2.56,-5.7069304,4.0937352)">
+    <rect
+       style="fill:#ffffff;stroke-width:0;stroke-linecap:round"
+       id="rect1514"
+       width="48.584229"
+       height="69.406036"
+       x="77.937187"
+       y="103.88401"
+       ry="5.5610909" />
+    <circle
+       style="fill:#ffe680;stroke-width:0;stroke-linecap:round"
+       id="path1769"
+       cx="102.2293"
+       cy="74.177696"
+       r="42.077404" />
+    <rect
+       style="fill:#b3b3b3;stroke-width:0;stroke-linecap:round"
+       id="rect1518"
+       width="66.224922"
+       height="9.5433302"
+       x="45.90921"
+       y="135.64323"
+       ry="4.7716651"
+       transform="rotate(-10.011664)" />
+    <rect
+       style="fill:#b3b3b3;stroke-width:0;stroke-linecap:round"
+       id="rect1518-0"
+       width="66.224922"
+       height="9.5433302"
+       x="42.887859"
+       y="152.7578"
+       ry="4.7716651"
+       transform="rotate(-10.011664)" />
+    <rect
+       style="fill:#b3b3b3;stroke-width:0;stroke-linecap:round"
+       id="rect1518-4"
+       width="66.224922"
+       height="9.5433302"
+       x="39.866508"
+       y="169.87236"
+       ry="4.7716651"
+       transform="rotate(-10.011664)" />
+  </g>
+  <g
+     id="g4286"
+     transform="matrix(2.56,0,0,2.56,7.7649999e-5,-9.9463493)">
+    <rect
+       style="fill:#ffe680;stroke-width:0;stroke-linecap:round"
+       id="rect3310"
+       width="4.6766868"
+       height="22.987341"
+       x="77.11927"
+       y="-52.796776"
+       ry="2.3383434"
+       transform="rotate(90)"
+       rx="2.3383434" />
+    <rect
+       style="fill:#ffe680;stroke-width:0;stroke-linecap:round"
+       id="rect3310-5"
+       width="4.6766868"
+       height="22.987341"
+       x="77.528252"
+       y="-170.19057"
+       ry="2.3383434"
+       transform="rotate(90)"
+       rx="2.3383434" />
+  </g>
+  <g
+     id="g4286-5"
+     transform="matrix(2.217025,-1.28,1.28,2.217025,-67.669955,145.37577)">
+    <rect
+       style="fill:#ffe680;stroke-width:0;stroke-linecap:round"
+       id="rect3310-1"
+       width="4.6766868"
+       height="22.987341"
+       x="77.11927"
+       y="-52.796776"
+       ry="2.3383434"
+       transform="rotate(90)"
+       rx="2.3383434" />
+    <rect
+       style="fill:#ffe680;stroke-width:0;stroke-linecap:round"
+       id="rect3310-5-0"
+       width="4.6766868"
+       height="22.987341"
+       x="77.528252"
+       y="-170.19057"
+       ry="2.3383434"
+       transform="rotate(90)"
+       rx="2.3383434" />
+  </g>
+  <g
+     id="g4286-8"
+     transform="matrix(2.217025,1.28,-1.28,2.217025,136.26501,-110.62426)">
+    <rect
+       style="fill:#ffe680;stroke-width:0;stroke-linecap:round"
+       id="rect3310-59"
+       width="4.6766868"
+       height="22.987341"
+       x="77.11927"
+       y="-52.796776"
+       ry="2.3383434"
+       transform="rotate(90)"
+       rx="2.3383434" />
+    <rect
+       style="fill:#ffe680;stroke-width:0;stroke-linecap:round"
+       id="rect3310-5-9"
+       width="4.6766868"
+       height="22.987341"
+       x="77.528252"
+       y="-170.19057"
+       ry="2.3383434"
+       transform="rotate(90)"
+       rx="2.3383434" />
+  </g>
+</svg>

@@ -29,6 +29,7 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\SoundData.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Camera\Camera.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\AnimationObject.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\DepositStation.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Dynamite.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Drawable.h" />
@@ -36,14 +37,19 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\GameObject.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Identifier.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\DebugDraw.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\IdentifierInstantiator.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\LightSourceObject.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\NetworkObjectIdentifier.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\ObjectBranch.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\ObjectNode.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\ObjectRoot.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\SceneItem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Taggable.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Transformation.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Updatable.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GrapplingHook.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GrapplingRope.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\ImpenetrableBox.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MeshObject.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Mineral.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MineralDepositEffect.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MineralDrop.h" />
@@ -86,7 +92,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ConnectingUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ControlsUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\CreditsUIState.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\EditorState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\PlayModeUIState.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\PostMatchScoreState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\QuickplayUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\RemapUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LoadingState.h" />
@@ -235,6 +243,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Camera\Camera.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\AnimationObject.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\DepositStation.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Dynamite.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Drawable.cpp" />
@@ -242,14 +251,19 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\GameObject.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Identifier.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\DebugDraw.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\IdentifierInstantiator.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\LightSourceObject.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\NetworkObjectIdentifier.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\ObjectBranch.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\ObjectNode.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\ObjectRoot.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\SceneItem.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Taggable.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Transformation.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Updatable.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GrapplingHook.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GrapplingRope.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\ImpenetrableBox.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MeshObject.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Mineral.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MineralDepositEffect.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MineralDrop.cpp" />
@@ -289,7 +303,9 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ConnectingUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\ControlsUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\CreditsUIState.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\EditorState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\PlayModeUIState.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\PostMatchScoreState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\QuickplayUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\RemapUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\States\LoadingState.cpp" />

@@ -10,3 +10,21 @@
 #include "implot.h"
 #include "implot_internal.h"
 #pragma warning( pop )
+
+namespace SimpleImGui {
+
+	template<typename ENUM, int LENGTH>
+	inline void ComboSelector(const char* label, ENUM& selectedEnum, std::array<std::string, LENGTH> enumStrings)
+	{
+		if (ImGui::BeginCombo(label, enumStrings[(size_t)selectedEnum].c_str())) {
+			for (size_t i = 0; i < LENGTH; i++)
+			{
+				bool isSelected = ((size_t)selectedEnum == i);
+				if (ImGui::Selectable(enumStrings[i].c_str(), isSelected)) {
+					selectedEnum = (ENUM)i;
+				}
+			}
+			ImGui::EndCombo();
+		}
+	}
+}

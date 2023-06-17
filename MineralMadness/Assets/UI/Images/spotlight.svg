@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 512 512"
+   style="height: 512px; width: 512px;"
+   version="1.1"
+   id="svg8"
+   sodipodi:docname="spotlight.svg"
+   inkscape:version="1.2.2 (732a01da63, 2022-12-09)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs12" />
+  <sodipodi:namedview
+     id="namedview10"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     showgrid="false"
+     inkscape:zoom="0.50146484"
+     inkscape:cx="-44.868549"
+     inkscape:cy="5.9824732"
+     inkscape:window-width="2560"
+     inkscape:window-height="1377"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg8" />
+  <circle
+     style="fill:#333333;stroke-width:0;stroke-linecap:round"
+     id="path4198"
+     cx="256"
+     cy="256"
+     r="256" />
+  <path
+     sodipodi:type="star"
+     style="fill:#ffe680;stroke-width:0;stroke-linecap:round"
+     id="path3633"
+     inkscape:flatsided="false"
+     sodipodi:sides="3"
+     sodipodi:cx="-140.981"
+     sodipodi:cy="53.211292"
+     sodipodi:r1="50.645947"
+     sodipodi:r2="25.322968"
+     sodipodi:arg1="1.0471976"
+     sodipodi:arg2="2.0943951"
+     inkscape:rounded="0"
+     inkscape:randomized="0"
+     d="m -115.65803,97.07197 -37.98446,-21.930345 -37.98446,-21.930335 37.98446,-21.930331 37.98446,-21.9303418 -1e-5,43.8606748 z"
+     inkscape:transform-center-x="4.5234293"
+     transform="matrix(3.695072,-2.144211,1.0721055,1.847536,800.29115,-196.21742)"
+     inkscape:transform-center-y="-24.24864" />
+  <path
+     id="rect2847"
+     style="fill:#b3b3b3;stroke-width:0;stroke-linecap:round"
+     d="m 184.94731,179.42948 -43.29362,65.83219 -97.234582,56.42419 c -5.979008,3.46954 -7.999207,11.07615 -4.529664,17.05508 l 25.051904,43.17151 25.051981,43.17143 c 3.469542,5.97896 11.076071,7.99926 17.055081,4.52966 l 97.23458,-56.42416 78.63825,-4.92358 -48.98697,-84.41817 z" />
+</svg>

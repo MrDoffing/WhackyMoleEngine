@@ -142,6 +142,8 @@ void Spotlight::setLightCookie(std::string textureName)
 	std::shared_ptr<TextureResource> resource = TextureRepository::getInstance()->get(textureName);
 	if (resource.get())
 		m_light->m_srv_lightCookie = resource->m_texture.getSRV();
+	else
+		m_light->m_srv_lightCookie.Reset();
 }
 
 void Spotlight::setVolymetricLight(bool state)

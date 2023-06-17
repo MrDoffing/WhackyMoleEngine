@@ -24,6 +24,12 @@ void Text::setText(std::wstring text)
 	this->m_text = text;
 }
 
+void Text::setText(std::string text)
+{
+	std::wstring wText = std::wstring(text.begin(), text.end());
+	setText(wText);
+}
+
 void Text::setColor(UINT32 hexColor, float opacity)
 {
 	m_textBrush.setSolidColor(Color(hexColor, opacity));
