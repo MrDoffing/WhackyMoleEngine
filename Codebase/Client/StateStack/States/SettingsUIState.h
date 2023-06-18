@@ -1,8 +1,9 @@
 #pragma once
 #include "StateItem.h"
 #include "_UIWidgets.h"
+#include "CommonMenuFoundation.h"
 
-class SettingsUIState : public StateItem
+class SettingsUIState : public StateItem, public CommonMenuFoundation
 {
 private:
 	enum Tab { VIDEO, AUDIO, CONTROLS };
@@ -35,9 +36,6 @@ private:
 	std::unique_ptr<DropDownSelection> m_screenModeList;
 
 	std::unique_ptr<PlainSquare> m_buttonBackground;
-
-	std::unique_ptr<Image> m_background;
-	Cursor m_mouse;
 
 	Tab m_currentTab = VIDEO;
 

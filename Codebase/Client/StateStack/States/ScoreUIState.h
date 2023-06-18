@@ -2,8 +2,9 @@
 #include "StateItem.h"
 #include "_UIWidgets.h"
 #include "Client.h"
+#include "CommonMenuFoundation.h"
 
-class ScoreUIState : public StateItem
+class ScoreUIState : public StateItem, public CommonMenuFoundation
 {
 private:
 	//ScoreBoard data
@@ -26,7 +27,6 @@ private:
 	std::shared_ptr<Text> m_nameText;
 	std::shared_ptr<Text> m_bankText;
 	std::shared_ptr<Text> m_inventoryText;
-	Cursor m_mouse;
 
 	//For teams
 
@@ -62,8 +62,6 @@ private:
 		std::shared_ptr<Text> inventoryScore;
 	};
 	std::vector<ScoreBoard> m_playerBoard;
-
-	std::unique_ptr<Image> m_background;
 
 	// offsets for the UI
 	int m_colorGridOffset = 21;

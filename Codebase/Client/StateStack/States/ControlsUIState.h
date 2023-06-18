@@ -1,11 +1,12 @@
 #pragma once
 #include "StateItem.h"
 #include "_UIWidgets.h"
+#include "CommonMenuFoundation.h"
 
 // This is only a temp state for the internal testing,
 // Later on controls will be moved to settings under the tabsystem for when you can actually customize them
 
-class ControlsUIState : public StateItem
+class ControlsUIState : public StateItem, public CommonMenuFoundation
 {
 private:
 	std::unique_ptr<Text> m_howToPlayTitle;
@@ -16,7 +17,6 @@ private:
 	std::unique_ptr<Text> m_controls;
 
 	std::unique_ptr<Button> m_backButton;
-	std::unique_ptr<Image> m_background;
 
 	std::unique_ptr<DropDownSelection> m_presetSelector;
 
@@ -29,8 +29,6 @@ private:
 	std::wstring m_playstationController;
 	std::wstring m_nintendoController;
 	std::wstring m_actionsString;
-
-	Cursor m_mouse;
 
 	std::unique_ptr<Text> m_iconsTitle;
 	std::shared_ptr<Image> m_info1;

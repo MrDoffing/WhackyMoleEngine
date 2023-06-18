@@ -3,8 +3,9 @@
 #include "_UIWidgets.h"
 #include "NetworkUtility.h"
 #include "Client.h"
+#include "CommonMenuFoundation.h"
 
-class LobbyListUIState : public StateItem
+class LobbyListUIState : public StateItem, public CommonMenuFoundation
 {
 private:
 	// Formats
@@ -14,8 +15,6 @@ private:
 	// Drawables
 	std::shared_ptr<Text> m_title;
 	std::shared_ptr<Button> m_backButton;
-	std::unique_ptr<Image> m_background;
-	Cursor m_mouse;
 
 	class LobbyListItem : public UIComponent
 	{

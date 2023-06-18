@@ -589,6 +589,7 @@ void LobbyUIState::init()
 
 void LobbyUIState::update(double dt)
 {
+	CommonMenuFoundation::update(dt);
 	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
 	{
 		// Request to leave lobby
@@ -605,13 +606,6 @@ void LobbyUIState::update(double dt)
 	if (Client::getInstance()->m_gameState == ClientGameState::scoreboard && Client::getInstance()->m_playerStats.size() > 0)
 		push<ScoreUIState>();
 
-	float x = (float)Graphics::getInstance()->getClientSize().x;
-	float y = (float)Graphics::getInstance()->getClientSize().y;
-	if (x * 9.0f / 16.0f > y)
-		y = x * 9.0f / 16.0f;
-	else
-		x = y * 16.0f / 9.0f;
-	m_background->setAbsolutePosition(0.0f, x, 0.0f, y);
 	//TODO set lobby name
 	//TODO get names and ready state, also make additional if necessary
 	std::vector<ServerToClient::ReadySet>* playerReadys = &Client::getInstance()->m_readySet;
@@ -1068,7 +1062,7 @@ void LobbyUIState::drawUI()
 {
 	Graphics2D::BeginDraw();
 
-	m_background->render();
+	CommonMenuFoundation::drawUI_background();
 
 	bool teams = Client::getInstance()->m_teams;
 	if (teams) {
@@ -1103,10 +1097,7 @@ void LobbyUIState::drawUI()
 	//Render options
 	m_setupTabSection->render(D2D1::Matrix3x2F::Identity());
 
-	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
-	{
-		m_mouse.render();
-	}
+	CommonMenuFoundation::drawUI_cursor();
 
 	//Screen fade for countdown
 	if (Client::getInstance()->m_gameState == ClientGameState::countdown || Client::getInstance()->m_gameState == ClientGameState::loadingGame)
@@ -1127,7 +1118,6 @@ void LobbyUIState::play()
 	{
 		pop_one(false);
 	}*/
-	m_background = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 	IO::get()->setMouseModeAbsolute();
 	Client::getInstance()->m_networkActive = true;
 	Client::getInstance()->resetReadySet();
@@ -1140,7 +1130,6 @@ void LobbyUIState::play()
 
 void LobbyUIState::pause()
 {
-	m_background.reset();
 }
 
 void LobbyUIState::restart()

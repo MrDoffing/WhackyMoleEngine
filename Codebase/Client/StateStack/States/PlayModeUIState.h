@@ -2,6 +2,7 @@
 #include "StateItem.h"
 #include "_UIWidgets.h"
 #include "NetworkUtility.h"
+#include "CommonMenuFoundation.h"
 
 class SelectionCard : public UIComponent
 {
@@ -142,14 +143,12 @@ public:
 	}
 };
 
-class PlayModeUIState : public StateItem
+class PlayModeUIState : public StateItem, public CommonMenuFoundation
 {
 private:
 	// Menu Foundation
 	std::shared_ptr<Text> m_title;
 	std::shared_ptr<Button> m_backButton;
-	std::unique_ptr<Image> m_background;
-	Cursor m_mouse;
 
 	// Menu
 	std::shared_ptr<UIGroup> m_group;

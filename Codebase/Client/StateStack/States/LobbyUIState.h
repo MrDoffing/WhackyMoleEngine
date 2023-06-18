@@ -3,10 +3,11 @@
 #include "_UIWidgets.h"
 #include "Sound.h"
 #include "NetworkUtility.h"
+#include "CommonMenuFoundation.h"
 
 #define MAX_PLAYER_COUNT 8
 
-class LobbyUIState : public StateItem
+class LobbyUIState : public StateItem, public CommonMenuFoundation
 {
 private:
 
@@ -27,15 +28,12 @@ private:
 		std::shared_ptr<Button> m_color;
 	};
 
-	std::unique_ptr<Image> m_background;
-
 	// Drawables
 	std::shared_ptr<Button> m_backButton;
 	std::shared_ptr<Text> m_lobbyName;
 	LobbyPlayer m_playerNames[MAX_PLAYER_COUNT]; //Set a maximum number of players?
 	std::shared_ptr<Button> m_readyButton;
 	std::unique_ptr<Input> m_nameInput;
-	Cursor m_mouse;
 
 	std::shared_ptr<Text> m_countDown;
 	Sound m_countDownSound;

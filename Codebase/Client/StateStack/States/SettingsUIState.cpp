@@ -370,14 +370,7 @@ void SettingsUIState::init()
 
 void SettingsUIState::update(double dt)
 {
-	float x = (float)Graphics::getInstance()->getClientSize().x;
-	float y = (float)Graphics::getInstance()->getClientSize().y;
-	if (x * 9.0f / 16.0f > y)
-		y = x * 9.0f / 16.0f;
-	else
-		x = y * 16.0f / 9.0f;
-	m_background->setAbsolutePosition(0.0f, x, 0.0f, y);
-
+	CommonMenuFoundation::update(dt);
 	if (Client::getInstance()->m_gameState == ClientGameState::inGame && Client::getInstance()->m_gameTimeLimit <= 1.0f)
 	{
 		pop_one(false);
@@ -423,7 +416,7 @@ void SettingsUIState::drawUI()
 {
 	Graphics2D::BeginDraw();
 
-	m_background->render();
+	CommonMenuFoundation::drawUI_background();
 	m_buttonBackground->render();
 
 	m_title->render();
@@ -470,22 +463,17 @@ void SettingsUIState::drawUI()
 		break;
 	}
 
-	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
-	{
-		m_mouse.render();
-	}
+	CommonMenuFoundation::drawUI_cursor();
 
 	Graphics2D::EndDraw();
 }
 
 void SettingsUIState::play()
 {
-	m_background = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 }
 
 void SettingsUIState::pause()
 {
-	m_background.reset();
 }
 
 void SettingsUIState::restart()

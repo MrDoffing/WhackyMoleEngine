@@ -74,6 +74,7 @@ void ScoreUIState::init()
 
 void ScoreUIState::update(double dt)
 {
+	CommonMenuFoundation::update(dt);
 	if (Client::getInstance()->m_gameState == ClientGameState::disconnected)
 		pop_one(false);
 
@@ -84,14 +85,6 @@ void ScoreUIState::update(double dt)
 	}
 
 	IO::get()->setMouseModeAbsolute();
-
-	float x = (float)Graphics::getInstance()->getClientSize().x;
-	float y = (float)Graphics::getInstance()->getClientSize().y;
-	if (x * 9.0f / 16.0f > y)
-		y = x * 9.0f / 16.0f;
-	else
-		x = y * 16.0f / 9.0f;
-	m_background->setAbsolutePosition(0.0f, x, 0.0f, y);
 
 	ServerToClient::ScoreBoardEntry* playerScores = Client::getInstance()->m_scoreBoard;
 
@@ -338,7 +331,7 @@ void ScoreUIState::drawUI()
 {
 	Graphics2D::BeginDraw();
 
-	m_background->render();
+	CommonMenuFoundation::drawUI_background();
 
 	m_backButton->render();
 	m_title->render();
@@ -368,22 +361,17 @@ void ScoreUIState::drawUI()
 		}
 	}
 
-	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
-	{
-		m_mouse.render();
-	}
+	CommonMenuFoundation::drawUI_cursor();
 
 	Graphics2D::EndDraw();
 }
 
 void ScoreUIState::play()
 {
-	m_background = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 }
 
 void ScoreUIState::pause()
 {
-	m_background.reset();
 }
 
 void ScoreUIState::restart()

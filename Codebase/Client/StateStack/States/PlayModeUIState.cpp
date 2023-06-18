@@ -53,6 +53,7 @@ void PlayModeUIState::init()
 
 void PlayModeUIState::update(double dt)
 {
+	CommonMenuFoundation::update(dt);
 	if (!Client::getInstance()->isConnected())
 	{
 		m_lobbyListCard->setLocked(true);
@@ -69,14 +70,6 @@ void PlayModeUIState::update(double dt)
 		Client::getInstance()->resetClientInfo();
 		pop_multi<StartUIState>(false);
 	}
-	// Background
-	float x = (float)Graphics::getInstance()->getClientSize().x;
-	float y = (float)Graphics::getInstance()->getClientSize().y;
-	if (x * 9.0f / 16.0f > y)
-		y = x * 9.0f / 16.0f;
-	else
-		x = y * 16.0f / 9.0f;
-	m_background->setAbsolutePosition(0.0f, x, 0.0f, y);
 
 	m_lobbyListCard->updateInteraction(dt);
 	if (m_lobbyListCard->checkMouseClick()) {
@@ -104,29 +97,25 @@ void PlayModeUIState::drawUI()
 {
 	Graphics2D::BeginDraw();
 
-	m_background->render();
+	CommonMenuFoundation::drawUI_background();
 	m_title->render();
 	m_backButton->render();
 
 	m_group->render();
 
-	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
-		m_mouse.render();
+	CommonMenuFoundation::drawUI_cursor();
 
 	Graphics2D::EndDraw();
 }
 
 void PlayModeUIState::play()
 {
-	m_background = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
-
 	IO::get()->setMouseModeAbsolute();
 	Client::getInstance()->m_networkActive = true;
 }
 
 void PlayModeUIState::pause()
 {
-	m_background.reset();
 }
 
 void PlayModeUIState::restart()

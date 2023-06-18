@@ -1055,11 +1055,11 @@ void Lobby::pushBackPacket(ClientToServer::CSM csm)
 
 void Lobby::disconnectAll()
 {
-	for (int i = m_groups.size() - 1; i >= 0; i--)
+	for (int i = (int)m_groups.size() - 1; i >= 0; i--)
 		disconnect(m_groups[i]);
-	for (int i = m_lobbyPlayers->size() - 1; i >= 0; i--)
+	for (int i = (int)m_lobbyPlayers->size() - 1; i >= 0; i--)
 		disconnect(m_lobbyPlayers->at(i)->getClient());
-	for (int i = m_spectators->size() - 1; i >= 0; i--)
+	for (int i = (int)m_spectators->size() - 1; i >= 0; i--)
 		disconnect(m_spectators->at(i)->getClient());
 }
 

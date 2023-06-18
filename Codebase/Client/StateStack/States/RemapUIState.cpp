@@ -96,13 +96,7 @@ void RemapUIState::init()
 
 void RemapUIState::update(double dt)
 {
-	float x = (float)Graphics::getInstance()->getClientSize().x;
-	float y = (float)Graphics::getInstance()->getClientSize().y;
-	if (x * 9.0f / 16.0f > y)
-		y = x * 9.0f / 16.0f;
-	else
-		x = y * 16.0f / 9.0f;
-	m_background->setAbsolutePosition(0.0f, x, 0.0f, y);
+	CommonMenuFoundation::update(dt);
 	m_inputPrompt->setText(L"Waiting for input...\nPress " + Controls::getBinding(Controls::PAUSE) + L" to clear slot");
 
 	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
@@ -170,7 +164,7 @@ void RemapUIState::drawUI()
 {
 	Graphics2D::BeginDraw();
 
-	m_background->render();
+	CommonMenuFoundation::drawUI_background();
 
 	m_title->render();
 	m_keyboardTitle->render();
@@ -191,22 +185,17 @@ void RemapUIState::drawUI()
 		m_remapButtons.at(i).m_text->render();
 	}
 
-	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
-	{
-		m_mouse.render();
-	}
+	CommonMenuFoundation::drawUI_cursor();
 
 	Graphics2D::EndDraw();
 }
 
 void RemapUIState::play()
 {
-	m_background = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 }
 
 void RemapUIState::pause()
 {
-	m_background.reset();
 }
 
 void RemapUIState::restart()

@@ -1,9 +1,10 @@
 #pragma once
 #include "StateItem.h"
 #include "_UIWidgets.h"
+#include "CommonMenuFoundation.h"
 
 // UI examples to showcase how they work
-class StartUIState : public StateItem
+class StartUIState : public StateItem, public CommonMenuFoundation
 {
 private:
 	struct ServerItem
@@ -33,10 +34,6 @@ private:
 	//std::unique_ptr<Button> m_feedbackButton;
 
 	std::unique_ptr<Input> m_ipInput;
-
-	Cursor m_mouse;
-
-	std::unique_ptr<Image> m_background;
 
 	bool m_loadSandbox = false;
 	bool m_drawIpInput = false;

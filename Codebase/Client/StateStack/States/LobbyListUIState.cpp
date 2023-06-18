@@ -367,6 +367,7 @@ void LobbyListUIState::init()
 
 void LobbyListUIState::update(double dt)
 {
+	CommonMenuFoundation::update(dt);
 	if (Client::getInstance()->m_gameState != ClientGameState::lobbyList)
 	{
 		if (Client::getInstance()->m_gameState == ClientGameState::lobby)
@@ -383,14 +384,6 @@ void LobbyListUIState::update(double dt)
 	{
 		pop_one(false);
 	}
-
-	float x = (float)Graphics::getInstance()->getClientSize().x;
-	float y = (float)Graphics::getInstance()->getClientSize().y;
-	if (x * 9.0f / 16.0f > y)
-		y = x * 9.0f / 16.0f;
-	else
-		x = y * 16.0f / 9.0f;
-	m_background->setAbsolutePosition(0.0f, x, 0.0f, y);
 
 	// update server list
 	{
@@ -527,7 +520,7 @@ void LobbyListUIState::drawUI()
 
 	std::vector<NetShared::LobbyInfo>* lobbyInfo = &Client::getInstance()->m_lobbys;
 
-	m_background->render();
+	CommonMenuFoundation::drawUI_background();
 	m_title->render();
 	m_backButton->render();
 
@@ -539,25 +532,19 @@ void LobbyListUIState::drawUI()
 
 	m_groupManager->render();
 
-	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
-	{
-		m_mouse.render();
-	}
+	CommonMenuFoundation::drawUI_cursor();
 
 	Graphics2D::EndDraw();
 }
 
 void LobbyListUIState::play()
 {
-	m_background = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
-
 	IO::get()->setMouseModeAbsolute();
 	Client::getInstance()->m_networkActive = true;
 }
 
 void LobbyListUIState::pause()
 {
-	m_background.reset();
 }
 
 void LobbyListUIState::restart()

@@ -2,8 +2,9 @@
 #include "StateItem.h"
 #include "_UIWidgets.h"
 #include "Controls.h"
+#include "CommonMenuFoundation.h"
 
-class RemapUIState : public StateItem
+class RemapUIState : public StateItem, public CommonMenuFoundation
 {
 private:
 	struct ControlEntry
@@ -40,9 +41,6 @@ private:
 	std::unique_ptr<Button> m_resetButton;
 
 	std::vector<ControlEntry> m_remapButtons;
-
-	std::unique_ptr<Image> m_background;
-	Cursor m_mouse;
 
 	bool m_remapKeyboard = false;
 	bool m_remapMouse = false;

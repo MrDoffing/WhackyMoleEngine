@@ -2,19 +2,17 @@
 #include "StateItem.h"
 #include "_UIWidgets.h"
 #include "Client.h"
+#include "CommonMenuFoundation.h"
 
 #define TIMEOUT 5.0
 
 //This state is for when we are attempting to connect to a lobby or server
-class ConnectingUIState : public StateItem
+class ConnectingUIState : public StateItem, public CommonMenuFoundation
 {
 private:
 	// Drawables
 	std::shared_ptr<Button> m_cancelButton;
 	std::shared_ptr<Text> m_connectingText;
-
-	std::unique_ptr<Image> m_background;
-	Cursor m_mouse;
 
 	//Utility variables
 	double m_timer = 0.0;
