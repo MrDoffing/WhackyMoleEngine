@@ -87,20 +87,44 @@ void MatchMusicManager::update(double dt)
 		switchTrackMode(TrackMode::Hurry);
 	}
 	else {
-		bool isPlayerCloseToWin = false;
 		int pointsToWin = Client::getInstance()->m_lobbySettings.pointsGoal;
-		for (size_t i = 0; i < playerStats.size(); i++)
-		{
-			int totalPoints = playerStats[i].bank + playerStats[i].inventory;
-			if (totalPoints >= pointsToWin) {
-				isPlayerCloseToWin = true;
-				break;
+		if (Client::getInstance()->m_lobbySettings.teams) {
+			// is teams
+			// check team
+			float3 localPlayerColor = Client::getInstance()->m_playerColor;
+			int totalBank = 0;
+			int totalInventory = 0;
+			for (size_t i = 0; i < playerStats.size(); i++)
+			{
+				if (playerStats[i].color == localPlayerColor) {
+					totalBank += playerStats[i].bank;
+					totalInventory += playerStats[i].inventory;
+				}
 			}
+			bool isTeamCloseToWin = (totalBank + totalInventory >= pointsToWin);
+			if (isTeamCloseToWin)
+				switchTrackMode(TrackMode::Hurry);
+			else
+				switchTrackMode(TrackMode::Main);
+
 		}
-		if (isPlayerCloseToWin)
-			switchTrackMode(TrackMode::Hurry);
-		else
-			switchTrackMode(TrackMode::Main);
+		else {
+			// is free for all
+			// check local player
+			bool isPlayerCloseToWin = false;
+			for (size_t i = 0; i < playerStats.size(); i++)
+			{
+				int totalPoints = playerStats[i].bank + playerStats[i].inventory;
+				if (totalPoints >= pointsToWin) {
+					isPlayerCloseToWin = true;
+					break;
+				}
+			}
+			if (isPlayerCloseToWin)
+				switchTrackMode(TrackMode::Hurry);
+			else
+				switchTrackMode(TrackMode::Main);
+		}
 	}
 
 
