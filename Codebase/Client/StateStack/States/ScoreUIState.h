@@ -8,7 +8,7 @@ class ScoreUIState : public StateItem, public CommonMenuFoundation
 {
 private:
 	//ScoreBoard data
-	ServerToClient::ScoreBoardEntry m_scoreBoardEntries[MAX_PLAYERS_LOBBY];
+	std::array<ServerToClient::ScoreBoardEntry, MAX_PLAYERS_LOBBY> m_scoreBoardEntries;
 
 	struct teamScoreData //Locally generated
 	{

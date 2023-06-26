@@ -504,6 +504,8 @@ struct ServerToClient
 		int inventoryScore = -1; //Tie breaker
 		int id = -1;
 		float3 color;
+		int kills = -1;
+		int deaths = -1;
 	};
 
 	struct Killfeed
@@ -1091,6 +1093,8 @@ inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::ScoreB
 	packet << data.inventoryScore;
 	packet << data.id;
 	packet << data.color;
+	packet << data.kills;
+	packet << data.deaths;
 	return packet;
 }
 inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::ScoreBoardEntry& data)
@@ -1100,6 +1104,8 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::ScoreBoardEnt
 	packet >> data.inventoryScore;
 	packet >> data.id;
 	packet >> data.color;
+	packet >> data.kills;
+	packet >> data.deaths;
 	return packet;
 }
 

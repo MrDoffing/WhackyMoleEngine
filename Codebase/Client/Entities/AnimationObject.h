@@ -20,6 +20,9 @@ private:
 public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
+	DrawableAnimation& getAnimation();
+	const DrawableAnimation& getAnimation() const;
+
 	void imgui_edit() override;
 
 	AnimationObject();

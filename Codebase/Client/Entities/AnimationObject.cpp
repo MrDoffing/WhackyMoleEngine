@@ -30,6 +30,16 @@ DirectX::BoundingBox AnimationObject::getLocalBoundingBox() const
 	return DirectX::BoundingBox();
 }
 
+DrawableAnimation& AnimationObject::getAnimation()
+{
+	return m_animation;
+}
+
+const DrawableAnimation& AnimationObject::getAnimation() const
+{
+	return m_animation;
+}
+
 void AnimationObject::imgui_edit()
 {
 	if (ImGui::BeginTabBar("TabBar")) {

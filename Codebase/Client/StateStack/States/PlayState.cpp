@@ -422,8 +422,15 @@ void PlayState::update(double dt)
 	{
 		if (Client::getInstance()->m_gameState == ClientGameState::scoreboard)
 		{
+			push<PostMatchScoreState>();
+			Client::getInstance()->resetReadySet();
+			AudioController::getInstance()->flushSounds();
+		}
+		// This check is not necessary as PostMatchScoreState pops to MenuState
+		// But it remains to improve application stability.
+		if (Client::getInstance()->m_gameState == ClientGameState::lobby)
+		{
 			pop_one(false);
-			//push<PostMatchScoreState>();
 			Client::getInstance()->resetReadySet();
 			AudioController::getInstance()->flushSounds();
 		}
@@ -528,20 +535,12 @@ void PlayState::update(double dt)
 		std::vector<ServerToClient::ScoreBoardData> playerStats = Client::getInstance()->m_playerStats;
 
 		//Sort the list by score in bank + inventory
-		std::vector<ServerToClient::ScoreBoardData> sortedStats;
-		while (playerStats.size() > 0)
-		{
-			int max = (int)playerStats.size() - 1;
-			for (int i = 0; i < playerStats.size(); i++)
-			{
-				if (playerStats.at(i).bank + playerStats.at(i).inventory >= playerStats.at(max).bank + playerStats.at(max).inventory)
-				{
-					max = i;
-				}
-			}
-			sortedStats.push_back(playerStats.at(max));
-			playerStats.erase(playerStats.begin() + max);
-		}
+		std::vector<ServerToClient::ScoreBoardData> sortedStats = playerStats;
+		qsort(sortedStats.data(), sortedStats.size(), sizeof(ServerToClient::ScoreBoardData), [](const void* a, const void* b) {
+			ServerToClient::ScoreBoardData* ta = (ServerToClient::ScoreBoardData*)a;
+			ServerToClient::ScoreBoardData* tb = (ServerToClient::ScoreBoardData*)b;
+			return (tb->bank + tb->inventory) - (ta->bank + ta->inventory);
+		});
 
 		//If teams -> Divide into seperate vectors dependent on color. Otherwise, put them all at index=0
 		std::vector<ServerToClient::ScoreBoardData> sortedStatsGroupedByColor[8];

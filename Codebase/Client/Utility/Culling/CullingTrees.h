@@ -516,6 +516,7 @@ template <typename Element, typename Node> inline size_t CullingTree<Element, No
 template <typename Element, typename Node>
 inline bool CullingTree<Element, Node>::add(const DirectX::BoundingBox& bb, const Element& element, bool forceExpand)
 {
+	m_threadLock.lock();
 	// expand bounding box if desired and necessary
 	if (forceExpand)
 	{
@@ -535,6 +536,7 @@ inline bool CullingTree<Element, Node>::add(const DirectX::BoundingBox& bb, cons
 	bool anyHit = m_node.add(part);
 	if (anyHit)
 		m_treeElements.push_back(part); // add to list
+	m_threadLock.unlock();
 	return anyHit;
 }
 
@@ -555,15 +557,19 @@ inline bool CullingTree<Element, Node>::remove(const Element& element)
 template <typename Element, typename Node>
 inline void CullingTree<Element, Node>::remove(size_t idx)
 {
+	m_threadLock.lock();
 	m_node.remove(m_treeElements[idx]);			// remove from children
 	m_treeElements.erase(m_treeElements.begin() + idx); // remove
+	m_threadLock.unlock();
 }
 
 template <typename Element, typename Node>
 inline bool CullingTree<Element, Node>::updateElement(size_t idx, const DirectX::BoundingBox& bb, bool forceExpand)
 {
+	m_threadLock.lock();
 	DirectX::BoundingBox elementBB = m_treeElements[idx]->m_boundingBox;
 	bool equal = (float3(elementBB.Center) == bb.Center && float3(elementBB.Extents) == bb.Extents);
+	bool updated = false;
 	if (!equal)
 	{
 		m_treeElements[idx]->m_boundingBox = bb; // overwrite bounding box
@@ -589,10 +595,12 @@ inline bool CullingTree<Element, Node>::updateElement(size_t idx, const DirectX:
 		bool anyHit = m_node.add(m_treeElements[idx]);
 		if (!anyHit)
 			m_treeElements.erase(m_treeElements.begin() + idx); // remove from list
-		return anyHit;
+		updated = anyHit;
 	}
 	else
-		return true; // no update required
+		updated = true; // no update required
+	m_threadLock.unlock();
+	return updated;
 }
 
 template <typename Element, typename Node>
@@ -692,8 +700,10 @@ template <typename Element, typename Node>
 inline void CullingTree<Element, Node>::initilize(DirectX::BoundingBox bb, size_t layerMax, size_t nodeCapacity, size_t reserve)
 {
 	clear();
+	m_threadLock.lock();
 	m_treeElements.reserve(reserve);
 	m_node.initilize(bb, layerMax, 0, nodeCapacity, reserve);
+	m_threadLock.unlock();
 }
 
 template <typename Element, typename Node>
@@ -717,14 +727,18 @@ template <typename Element, typename Node> inline void CullingTree<Element, Node
 
 template <typename Element, typename Node> inline void CullingTree<Element, Node>::clear()
 {
+	m_threadLock.lock();
 	m_treeElements.clear();
 	m_node = Node();
+	m_threadLock.unlock();
 }
 
 template <typename Element, typename Node>
 inline void CullingTree<Element, Node>::reserve(size_t size)
 {
+	m_threadLock.lock();
 	m_treeElements.reserve(size);
+	m_threadLock.unlock();
 }
 
 template <typename Element, typename Node>

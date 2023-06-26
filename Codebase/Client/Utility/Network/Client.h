@@ -311,7 +311,7 @@ public:
 	std::vector<ServerToClient::LobbySpectator> m_lobbySpectators;
 
 	//Score board
-	ServerToClient::ScoreBoardEntry m_scoreBoard[MAX_PLAYERS_LOBBY];
+	std::array<ServerToClient::ScoreBoardEntry, MAX_PLAYERS_LOBBY> m_scoreBoard;
 
 	//Lobby ID of occupied lobby
 	int m_lobbyId = UINT8_MAX;

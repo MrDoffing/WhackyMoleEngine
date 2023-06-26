@@ -86,11 +86,11 @@ void ScoreUIState::update(double dt)
 
 	IO::get()->setMouseModeAbsolute();
 
-	ServerToClient::ScoreBoardEntry* playerScores = Client::getInstance()->m_scoreBoard;
+	auto& playerScores = Client::getInstance()->m_scoreBoard;
 
 	//Have we received new score board data?
 	bool different = false;
-	for (size_t i = 0; i < MAX_PLAYERS_LOBBY; i++)
+	for (size_t i = 0; i < playerScores.size(); i++)
 	{
 		if (m_scoreBoardEntries[i] != playerScores[i]) //THIS WILL NOT WORK, AS WE CHANGE THE LEFT ARRAY EVERY UPDATE!
 		{
@@ -104,7 +104,7 @@ void ScoreUIState::update(double dt)
 
 	if (different)
 	{
-		for (size_t i = 0; i < MAX_PLAYERS_LOBBY; i++)
+		for (size_t i = 0; i < playerScores.size(); i++)
 		{
 			if (playerScores[i] != emptyEntry)
 			{
@@ -112,7 +112,7 @@ void ScoreUIState::update(double dt)
 				nrOfPlayers++;
 			}
 		}
-		qsort(m_scoreBoardEntries, MAX_PLAYERS_LOBBY, sizeof(ServerToClient::ScoreBoardEntry), playerScoreComparison);
+		qsort(m_scoreBoardEntries.data(), m_scoreBoardEntries.size(), sizeof(ServerToClient::ScoreBoardEntry), playerScoreComparison);
 
 		//Are we playing in teams or FFA?
 		if (Client::getInstance()->m_teams)
@@ -290,7 +290,7 @@ void ScoreUIState::update(double dt)
 			m_bankText->setGridPosition(GridPosition((GRID_X)m_scoreGridOffset, GRID_Y::Y4, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER));
 			m_inventoryText->setGridPosition(GridPosition((GRID_X)m_inventoryGridOffset, GRID_Y::Y4, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER));
 
-			for (size_t i = 0; i < MAX_PLAYERS_LOBBY; i++)
+			for (size_t i = 0; i < m_scoreBoardEntries.size(); i++)
 			{
 				int offset = 7 + (2 * (int)i);
 
@@ -316,7 +316,7 @@ void ScoreUIState::update(double dt)
 
 		}
 
-		for (size_t i = 0; i < MAX_PLAYERS_LOBBY; i++)
+		for (size_t i = 0; i < m_scoreBoardEntries.size(); i++)
 		{
 			m_scoreBoardEntries[i] = playerScores[i];
 		}

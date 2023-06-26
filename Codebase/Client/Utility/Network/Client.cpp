@@ -570,7 +570,10 @@ void Client::receiveUdpMessage()
 
 					m_useUdp = true;
 					m_udpTimer.reset();
+
+					m_workMutex.lock();
 					handlePlayerData(playerData);
+					m_workMutex.unlock();
 				}
 
 				m_udpReceiveCounter++;
@@ -1041,7 +1044,7 @@ void Client::resetClientInfo()
 
 void Client::resetScoreBoard()
 {
-	for (size_t i = 0; i < ARRAYSIZE(m_scoreBoard); i++)
+	for (size_t i = 0; i < m_scoreBoard.size(); i++)
 	{
 		m_scoreBoard[i].playerName = "";
 		m_scoreBoard[i].bankedScore = -1;
@@ -1255,7 +1258,7 @@ void Client::depositMinerals(int nrOfMinerals)
 bool Client::isScoreBoardEmpty() const
 {
 	bool isEmpty = true;
-	for (size_t i = 0; i < MAX_PLAYERS_LOBBY; i++)
+	for (size_t i = 0; i < m_scoreBoard.size(); i++)
 	{
 		if (m_scoreBoard[i].bankedScore > 0 || m_scoreBoard[i].inventoryScore > 0)
 		{

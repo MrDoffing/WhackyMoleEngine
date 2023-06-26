@@ -2,6 +2,7 @@
 #include "PostMatchScoreState.h"
 #include "States.h"
 #include "GamePadHandler.h"
+#include "AnimationObject.h"
 
 PostMatchScoreState::PostMatchScoreState() : StateItem("PostMatchScoreState")
 {
@@ -37,7 +38,6 @@ PostMatchScoreState::PostMatchScoreState() : StateItem("PostMatchScoreState")
 	//	m_group->addChild(shape);
 	//}
 
-	ServerToClient::ScoreBoardEntry* playerScores = Client::getInstance()->m_scoreBoard;
 	TeamColors cols;
 	{ // Panel
 		float edgePadding = 5.f;
@@ -74,13 +74,12 @@ PostMatchScoreState::PostMatchScoreState() : StateItem("PostMatchScoreState")
 			}
 		}
 		{
-			for (size_t i = 0; i < MAX_PLAYERS_LOBBY; i++)
+			for (size_t i = 0; i < m_scoreboardEntries.size(); i++)
 			{
-				Client::getInstance()->m_scoreBoard[i].color = cols.m_colorList[i];
-				Client::getInstance()->m_scoreBoard[i].playerName = std::to_string(i);
-				std::shared_ptr<PlayerScoreItem> scoreItem = std::make_shared<PlayerScoreItem>(Client::getInstance()->m_scoreBoard[i]);
+				std::shared_ptr<PlayerScoreItem> scoreItem = std::make_shared<PlayerScoreItem>();
 				scoreItem->setTranslation(0, edgePadding + (50.f + itemStep) * i);
 				panelContent->addChild(scoreItem);
+				m_scoreboardEntries[i] = scoreItem;
 			}
 		}
 	}
@@ -99,20 +98,38 @@ void PostMatchScoreState::init()
 
 void PostMatchScoreState::update(double dt)
 {
+	CommonMenuFoundation::update(dt);
 	// Back button
 	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
 	{
 		Client::getInstance()->m_gameState = ClientGameState::lobby;
-		pop_one(false);
+		pop_multi<MenuState>(false);
 	}
-	// Background
-	float x = (float)Graphics::getInstance()->getClientSize().x;
-	float y = (float)Graphics::getInstance()->getClientSize().y;
-	if (x * 9.0f / 16.0f > y)
-		y = x * 9.0f / 16.0f;
-	else
-		x = y * 16.0f / 9.0f;
-	m_background->setAbsolutePosition(0.0f, x, 0.0f, y);
+
+	// init scoreboard
+	auto& playerScores = Client::getInstance()->m_scoreBoard;
+	if (playerScores.size() > 0 && !m_hasInitScore) {
+		m_hasInitScore = true;
+
+		// set scoreboard entries
+		int nrOfPlayers = 0;
+		for (size_t i = 0; i < playerScores.size(); i++) {
+			if (playerScores[i].id != -1) {
+				m_scoreboardEntries[i]->setData(playerScores[i]);
+				nrOfPlayers++;
+			}
+			else
+				break;
+		}
+
+		// set colors on moles
+		const std::vector<std::shared_ptr<AnimationObject>>* animatedObjects = m_rootScene->getGameObjects<AnimationObject>();
+		if (animatedObjects) {
+			int nrOfAnimationToColor = min(nrOfPlayers, animatedObjects->size());
+			for (size_t i = 0; i < nrOfAnimationToColor; i++)
+				animatedObjects->at(i)->getAnimation().setColor(playerScores[i].color);
+		}
+	}
 
 	m_rootScene->update(dt);
 }
@@ -126,29 +143,24 @@ void PostMatchScoreState::drawUI()
 {
 	Graphics2D::BeginDraw();
 
-	//m_background->render();
 	m_title->render();
 	m_backButton->render();
 
 	m_group->render();
 
-	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
-		m_mouse.render();
+	CommonMenuFoundation::drawUI_cursor();
 
 	Graphics2D::EndDraw();
 }
 
 void PostMatchScoreState::play()
 {
-	m_background = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
-
 	IO::get()->setMouseModeAbsolute();
 	Client::getInstance()->m_networkActive = true;
 }
 
 void PostMatchScoreState::pause()
 {
-	m_background.reset();
 }
 
 void PostMatchScoreState::restart()
