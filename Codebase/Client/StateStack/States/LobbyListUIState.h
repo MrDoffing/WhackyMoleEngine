@@ -151,7 +151,7 @@ private:
 	};
 	struct LobbyFilter {
 		std::wstring nameSearch;
-		bool showCustom = false;
+		bool showCustom = true;
 		bool showOpen = false;
 		GameModeType gamemode = GameModeType::None; // None means to show all
 	};
