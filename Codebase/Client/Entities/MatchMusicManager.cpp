@@ -88,29 +88,51 @@ void MatchMusicManager::update(double dt)
 	}
 	else {
 		int pointsToWin = Client::getInstance()->m_lobbySettings.pointsGoal;
-		if (Client::getInstance()->m_lobbySettings.teams) {
-			// is teams
-			// check team
-			float3 localPlayerColor = Client::getInstance()->m_playerColor;
-			int totalBank = 0;
-			int totalInventory = 0;
-			for (size_t i = 0; i < playerStats.size(); i++)
+		if (Client::getInstance()->m_lobbySettings.teams) { // is teams
+			struct TeamScore {
+				float3 teamColor;
+				int bankScore = 0;
+				int inventoryScore = 0;
+				TeamScore(float3 color) : teamColor(color) {}
+			};
+			std::vector<TeamScore> teamScores;
+			// Create teams and accumulate scores
+			for (size_t iPlayer = 0; iPlayer < playerStats.size(); iPlayer++)
 			{
-				if (playerStats[i].color == localPlayerColor) {
-					totalBank += playerStats[i].bank;
-					totalInventory += playerStats[i].inventory;
+				const ServerToClient::ScoreBoardData& playerStat = playerStats[iPlayer];
+				// find team
+				int teamIdx = -1;
+				for (size_t iTeam = 0; iTeam < teamScores.size(); iTeam++)
+				{
+					if (playerStat.color == teamScores[iTeam].teamColor) {
+						teamIdx = iTeam;
+						break;
+					}
 				}
+				if (teamIdx == -1) {
+					// add team
+					teamScores.push_back(TeamScore(playerStat.color));
+					teamIdx = teamScores.size() - 1;
+				}
+				// accumulate score to team
+				TeamScore& team = teamScores[teamIdx];
+				team.bankScore += playerStat.bank;
+				team.inventoryScore += playerStat.inventory;
 			}
-			bool isTeamCloseToWin = (totalBank + totalInventory >= pointsToWin);
-			if (isTeamCloseToWin)
+			// check if any team is close to winning
+			bool isAnyTeamCloseToWin = false;
+			for (size_t iTeam = 0; iTeam < teamScores.size(); iTeam++) {
+				isAnyTeamCloseToWin |= (teamScores[iTeam].bankScore + teamScores[iTeam].inventoryScore >= pointsToWin);
+				if (isAnyTeamCloseToWin)
+					break;
+			}
+			if (isAnyTeamCloseToWin)
 				switchTrackMode(TrackMode::Hurry);
 			else
 				switchTrackMode(TrackMode::Main);
-
 		}
-		else {
-			// is free for all
-			// check local player
+		else { // is free for all
+			// check if any player has enough in bank and inventory to win
 			bool isPlayerCloseToWin = false;
 			for (size_t i = 0; i < playerStats.size(); i++)
 			{
