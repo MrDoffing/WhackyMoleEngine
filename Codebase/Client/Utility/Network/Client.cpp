@@ -676,7 +676,6 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 				if (playerData.at(i).playerId == m_enemies.at(j).id)
 				{
 					exists = true;
-
 					m_enemies.at(j).pos = playerData.at(i).positions;
 					m_enemies.at(j).health = playerData.at(i).health;
 					m_enemies.at(j).dead = playerData.at(i).dead;
@@ -688,6 +687,7 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 					m_enemies.at(j).gd = playerData.at(i).gd;
 					m_enemies.at(j).name = playerData.at(i).playerName;
 					m_enemies.at(j).animation = playerData.at(i).anim;
+					m_enemies.at(j).ping = playerData.at(i).pingTime;
 
 					break;
 				}

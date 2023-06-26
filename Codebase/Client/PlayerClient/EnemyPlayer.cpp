@@ -421,14 +421,10 @@ void EnemyPlayer::update(double dt)
 		}
 	}
 
-	float travelSpeed = 30.0f;
-	float3 travelDir = m_targetPos - getPosition();
-	float dist = travelDir.Length();
-	travelDir.Normalize();
-	if (dist < 5)
-		setPosition(getPosition() + travelDir * dist * travelSpeed * (float)dt);
-	else
-		setPosition(m_targetPos);
+	{ // interpolate to target position
+		float3 position = getPosition() + (m_targetPos - getPosition()) * (1.f - pow(0.000001f, (float)dt)); // move towards target (smooth and non-linear transition)
+		setPosition(position);
+	}
 
 	m_animated_character.setPosition(this->getPosition() + float3(0, -0.33f, 0));
 	float3 euler = VectorToEulerAngles(getForward());
@@ -474,7 +470,7 @@ void EnemyPlayer::update(double dt)
 	float4 dir = float4::Transform(float4(0, 0, 1, 0), headMatrix);
 	m_headlamp.setPosition(headPos + (float3(dir) * 0.1f) + (this->getUp() * 0.04f));
 	m_headlamp.setDirection(float3(dir));
-	
+
 	// mineral bag
 	// find this player's data
 	int inventory = -1;

@@ -587,6 +587,7 @@ struct Enemy
 	float3 color;
 	GrappleData gd;
 	NetShared::AnimationEvent animation;
+	double ping;
 };
 
 //Operator for float3

@@ -217,8 +217,7 @@ void SceneManager::updateEnemies(double dt)
 					m_scene.m_enemyDummies.at(j)->setColor(enemies->at(i).color);
 				}
 
-
-
+				m_scene.m_enemyDummies.at(j)->setPing(enemies->at(i).ping);
 				m_scene.m_enemyDummies.at(j)->startGrapple(enemies->at(i).gd.startGrapple, enemies->at(i).gd.grapplePos, enemies->at(i).gd.grappleDir);
 				m_scene.m_enemyDummies.at(j)->stopGrapple(enemies->at(i).gd.stopGrapple);
 				m_scene.m_enemyDummies.at(j)->takeDamage(enemies->at(i).health, DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), enemies->at(i).pos));
@@ -1150,8 +1149,8 @@ void SceneManager::createCave()
 		m_syncedCaveCreated = false;
 
 		// Create Worms
-		//createWorms(10);
-	}
+		createWorms(10);
+}
 }
 
 SceneManager::SceneManager()
