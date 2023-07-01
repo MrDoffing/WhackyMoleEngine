@@ -1045,13 +1045,7 @@ void Client::resetClientInfo()
 void Client::resetScoreBoard()
 {
 	for (size_t i = 0; i < m_scoreBoard.size(); i++)
-	{
-		m_scoreBoard[i].playerName = "";
-		m_scoreBoard[i].bankedScore = -1;
-		m_scoreBoard[i].inventoryScore = -1;
-		m_scoreBoard[i].id = -1;
-		m_scoreBoard[i].color = float3(0, 0, 0);
-	}
+		m_scoreBoard[i] = ServerToClient::ScoreBoardEntry();
 }
 void Client::update(double dt)
 {

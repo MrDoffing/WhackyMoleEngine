@@ -90,24 +90,30 @@ void Lobby::handlePackages()
 			}
 			else if (type == ClientToServer::packageType::Damage)
 			{
-				ClientToServer::PlayerDamage damage;
-				csm.packet >> damage;
-				std::shared_ptr<Player> targetPlayer = getPlayer(damage.targetID);
+				ClientToServer::PlayerDamage damageInfo;
+				csm.packet >> damageInfo;
+				std::shared_ptr<Player> targetPlayer = getPlayer(damageInfo.targetID);
 				if (targetPlayer->getHealth() > 0)
 				{
-					if (targetPlayer->takeDamage(damage.dmg))
+					if (targetPlayer->takeDamage(damageInfo.dmg))
 					{
-						//Target died, add a event for the kill feed
-						std::shared_ptr<Player> sourcePlayer = getPlayer(damage.damageSourceID);
-						if (sourcePlayer.get())
-							m_killfeedQueue.push(ServerToClient::Killfeed(sourcePlayer->getClient()->getName(), targetPlayer->getClient()->getName(), damage.damageType, targetPlayer->getScoreInInventory()));
+						std::shared_ptr<Player> sourcePlayer = getPlayer(damageInfo.damageSourceID);
+						if (sourcePlayer.get()) {
+							//Target died, add a event for the kill feed
+							m_killfeedQueue.push(ServerToClient::Killfeed(sourcePlayer->getClient()->getName(), targetPlayer->getClient()->getName(), damageInfo.damageType, targetPlayer->getScoreInInventory()));
+							// update scoreboard death
+							targetPlayer->addScoreToDeath(1);
+							// update scoreboard kill
+							if (targetPlayer->getClient()->getId() != sourcePlayer->getClient()->getId()) // if killed by another player (suicide doesnt count)
+								sourcePlayer->addScoreToKill(1);
+						}
 					}
 					// notify about damage (to all players)
 					for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 					{
 						sf::Packet packet;
 						packet << ServerToClient::packageType::NotifyPlayerDamage;
-						packet << damage;
+						packet << damageInfo;
 						m_lobbyPlayers->at(i)->getClient()->sendPacket(packet);
 					}
 				}
@@ -650,15 +656,12 @@ void Lobby::sendTcpPackage()
 			m_playerMutex->lock();
 			for (int i = 0; i < m_lobbyPlayers->size(); i++)
 			{
+				std::shared_ptr<Player> player = m_lobbyPlayers->at(i);
+
 				m_lobbyPlayers->at(i)->setReadyStatus(false);
 				m_lobbyPlayers->at(i)->setLoaded(false);
 
-				ServerToClient::ScoreBoardEntry tempEntry;
-				tempEntry.playerName = m_lobbyPlayers->at(i)->getClient()->getName();
-				tempEntry.bankedScore = m_lobbyPlayers->at(i)->getScoreInBank();
-				tempEntry.inventoryScore = m_lobbyPlayers->at(i)->getScoreInInventory();
-				tempEntry.id = m_lobbyPlayers->at(i)->getClient()->getId();
-				tempEntry.color = m_lobbyPlayers->at(i)->getColor();
+				ServerToClient::ScoreBoardEntry tempEntry = player->getScoreboardStats();
 				tempScoreBoard.push_back(tempEntry);
 			}
 			m_playerMutex->unlock();

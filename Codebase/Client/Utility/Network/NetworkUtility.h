@@ -1117,7 +1117,9 @@ inline bool operator!=(ServerToClient::ScoreBoardEntry& left, ServerToClient::Sc
 		left.playerName != right.playerName ||
 		left.bankedScore != right.bankedScore ||
 		left.inventoryScore != right.inventoryScore ||
-		left.color != right.color)
+		left.color != right.color ||
+		left.kills != right.kills ||
+		left.deaths != right.deaths)
 	{
 		different = true;
 	}

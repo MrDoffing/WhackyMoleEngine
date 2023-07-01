@@ -154,10 +154,22 @@ void Player::addScoreToBank(int amount)
 	m_scoreInventory -= amount;
 }
 
+void Player::addScoreToKill(int amount)
+{
+	m_kills += amount;
+}
+
+void Player::addScoreToDeath(int amount)
+{
+	m_deaths += amount;
+}
+
 void Player::clear()
 {
 	m_scoreBank = 0;
 	m_scoreInventory = 0;
+	m_kills = 0;
+	m_deaths = 0;
 	m_health = 100;
 }
 
@@ -283,6 +295,20 @@ int Player::getScoreInBank() const
 int Player::getScoreTotal() const
 {
 	return m_scoreInventory + m_scoreBank;
+}
+
+ServerToClient::ScoreBoardEntry Player::getScoreboardStats() const
+{
+	ServerToClient::ScoreBoardEntry stats;
+	stats.playerName = getClient()->getName();
+	stats.bankedScore = getScoreInBank();
+	stats.inventoryScore = getScoreInInventory();
+	stats.id = getClient()->getId();
+	stats.color = getColor();
+	stats.kills = m_kills;
+	stats.deaths = m_deaths;
+
+	return stats;
 }
 
 std::chrono::time_point<std::chrono::steady_clock> Player::getPingSendTime() const

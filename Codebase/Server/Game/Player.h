@@ -17,6 +17,8 @@ private:
 	bool m_dead = false;
 	int m_scoreInventory = 0;
 	int m_scoreBank = 0;
+	int m_kills = 0;
+	int m_deaths = 0;
 
 	std::chrono::time_point<std::chrono::steady_clock> m_sendTime;
 	double m_ping = 0.0;
@@ -59,6 +61,8 @@ public:
 	bool takeDamage(float dmg);
 	void addScoreToInventory(int score);
 	void addScoreToBank(int amount);
+	void addScoreToKill(int amount);
+	void addScoreToDeath(int amount);
 
 	void clear();
 
@@ -92,6 +96,8 @@ public:
 	int getScoreInInventory() const;
 	int getScoreInBank() const;
 	int getScoreTotal() const;
+
+	ServerToClient::ScoreBoardEntry getScoreboardStats() const;
 
 	std::chrono::time_point<std::chrono::steady_clock> getPingSendTime() const;
 

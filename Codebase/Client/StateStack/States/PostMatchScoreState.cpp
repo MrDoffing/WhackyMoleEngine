@@ -4,6 +4,49 @@
 #include "GamePadHandler.h"
 #include "AnimationObject.h"
 
+void PostMatchScoreState::initScoreboard(std::array<ServerToClient::ScoreBoardEntry, MAX_PLAYERS_LOBBY> entries)
+{
+	// count nr of players
+	int nrOfPlayers = 0;
+	for (size_t i = 0; i < entries.size(); i++) {
+		if (entries[i].id != -1)
+			nrOfPlayers++;
+		else
+			break;
+	}
+
+	// sort scoreboard
+	qsort(entries.data(), nrOfPlayers, sizeof(ServerToClient::ScoreBoardEntry), [](const void* a, const void* b) {
+		const ServerToClient::ScoreBoardEntry* ta = static_cast<const ServerToClient::ScoreBoardEntry*>(a);
+	const ServerToClient::ScoreBoardEntry* tb = static_cast<const ServerToClient::ScoreBoardEntry*>(b);
+	if (ta->bankedScore == tb->bankedScore)
+		return tb->inventoryScore - ta->inventoryScore; // sort on inventory score
+	else
+		return tb->bankedScore - ta->bankedScore; // sort on bank score
+		});
+
+	// set scoreboard entries
+	for (size_t i = 0; i < nrOfPlayers; i++) {
+		if (entries[i].id != -1)
+			m_scoreboardEntries[i]->setData(entries[i]);
+		else
+			break;
+	}
+
+	// set colors on moles
+	const std::vector<std::shared_ptr<AnimationObject>>* animatedObjects = m_rootScene->getGameObjects<AnimationObject>();
+	if (animatedObjects) {
+		int nrOfAnimationToColor = min(nrOfPlayers, animatedObjects->size());
+		std::vector<std::shared_ptr<AnimationObject>> animatedObjectsCopy = *animatedObjects;
+		for (int i = 0; i < animatedObjectsCopy.size(); i++) {
+			if (i < nrOfAnimationToColor)
+				animatedObjectsCopy[i]->getAnimation().setColor(entries[i].color);
+			else
+				animatedObjectsCopy[i]->detachFromParent();
+		}
+	}
+}
+
 PostMatchScoreState::PostMatchScoreState() : StateItem("PostMatchScoreState")
 {
 	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 60.0f);
@@ -111,24 +154,7 @@ void PostMatchScoreState::update(double dt)
 	if (playerScores.size() > 0 && !m_hasInitScore) {
 		m_hasInitScore = true;
 
-		// set scoreboard entries
-		int nrOfPlayers = 0;
-		for (size_t i = 0; i < playerScores.size(); i++) {
-			if (playerScores[i].id != -1) {
-				m_scoreboardEntries[i]->setData(playerScores[i]);
-				nrOfPlayers++;
-			}
-			else
-				break;
-		}
-
-		// set colors on moles
-		const std::vector<std::shared_ptr<AnimationObject>>* animatedObjects = m_rootScene->getGameObjects<AnimationObject>();
-		if (animatedObjects) {
-			int nrOfAnimationToColor = min(nrOfPlayers, animatedObjects->size());
-			for (size_t i = 0; i < nrOfAnimationToColor; i++)
-				animatedObjects->at(i)->getAnimation().setColor(playerScores[i].color);
-		}
+		initScoreboard(playerScores);
 	}
 
 	m_rootScene->update(dt);

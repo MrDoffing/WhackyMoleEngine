@@ -99,7 +99,7 @@ private:
 	bool m_hasInitScore = false;
 
 private:
-
+	void initScoreboard(std::array<ServerToClient::ScoreBoardEntry, MAX_PLAYERS_LOBBY> entries);
 
 public:
 	PostMatchScoreState();
