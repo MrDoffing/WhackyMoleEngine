@@ -20,6 +20,8 @@ struct StartGameEvent : TypedEvent<StartGameEvent>
 
 };
 
+struct StartEditorEvent : TypedEvent<StartEditorEvent> {};
+
 struct SpawnPowerUp : TypedEvent<SpawnPowerUp>
 {
 	float3 position = float3(0.f);

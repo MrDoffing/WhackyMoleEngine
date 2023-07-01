@@ -9,19 +9,17 @@ void MenuState::onEvent(const Event* e)
 {
 	EventID id = e->getID();
 	if (StartGameEvent::getEventID() == id)
-	{
 		push<PlayState>();
-	}
-
-	if (BenchmarkEvent::getEventID() == id)
-	{
+	else if (StartEditorEvent::getEventID() == id)
+		push<EditorState>();
+	else if (BenchmarkEvent::getEventID() == id)
 		push<BenchmarkState>();
-	}
 }
 
 MenuState::MenuState() : StateItem("MenuState")
 {
 	EventListener::attach<StartGameEvent>();
+	EventListener::attach<StartEditorEvent>();
 	EventListener::attach<BenchmarkEvent>();
 
 	// Push UI state to local state stack
@@ -65,12 +63,10 @@ void MenuState::update(double dt)
 		push<SpectateState>();
 	}
 
-	if (IO::get()->keyPressed(DirectX::Keyboard::M)) {
-		push<PostMatchScoreState>();
-	}
-	if (IO::get()->keyPressed(DirectX::Keyboard::N)) {
-		push<EditorState>();
-	}
+	// DEBUG
+	//if (IO::get()->keyDown(DirectX::Keyboard::LeftControl) && IO::get()->keyPressed(DirectX::Keyboard::M)) {
+	//	push<PostMatchScoreState>();
+	//}
 }
 
 void MenuState::draw()

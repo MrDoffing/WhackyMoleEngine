@@ -89,6 +89,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	//m_feedbackButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"FEEDBACK", 10.0f);
 #if DEV_MODE
 	m_testingStateButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM), buttonTextFormat, L"TESTING STATE", 10.0f);
+	m_editorStateButton = std::make_unique<Button>(GridPosition(float2(20.f, screenSize.y - 20.f), float2(300, 45), HorAlign::Left, VerAlign::Bottom), buttonTextFormat, L"EDITOR STATE", 10.0f);
 #endif
 
 
@@ -174,6 +175,11 @@ void StartUIState::update(double dt)
 	{
 		push<TestingState>();
 	}
+	if (m_editorStateButton->checkMouseClick())
+	{
+		StartEditorEvent event;
+		event.dispatch();
+	}
 #endif
 
 	if (m_exitButton->checkMouseClick())
@@ -236,6 +242,7 @@ void StartUIState::drawUI()
 	//m_feedbackButton->render();
 #if DEV_MODE
 	m_testingStateButton->render();
+	m_editorStateButton->render();
 #endif
 	m_exitButton->render();
 
