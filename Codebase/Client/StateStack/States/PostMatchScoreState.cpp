@@ -4,7 +4,7 @@
 #include "GamePadHandler.h"
 #include "AnimationObject.h"
 
-void PostMatchScoreState::initScoreboard(std::array<ServerToClient::ScoreBoardEntry, MAX_PLAYERS_LOBBY> entries)
+void PostMatchScoreState::initScoreboard(std::array<ServerToClient::ScoreBoardEntry, MAX_PLAYERS_LOBBY> entries, bool teams)
 {
 	// count nr of players
 	int nrOfPlayers = 0;
@@ -15,36 +15,270 @@ void PostMatchScoreState::initScoreboard(std::array<ServerToClient::ScoreBoardEn
 			break;
 	}
 
-	// sort scoreboard
-	qsort(entries.data(), nrOfPlayers, sizeof(ServerToClient::ScoreBoardEntry), [](const void* a, const void* b) {
-		const ServerToClient::ScoreBoardEntry* ta = static_cast<const ServerToClient::ScoreBoardEntry*>(a);
+	const float edgePadding = 5.f;
+	const float itemStep = 5.f;
+
+	m_scoreboardPanelContent = std::make_shared<UIGroup>();
+	float2 sectionSize;
+	if (teams) {
+		std::vector<TeamEntry> teamEntries;
+		for (size_t iPlayer = 0; iPlayer < nrOfPlayers; iPlayer++)
+		{
+			const ServerToClient::ScoreBoardEntry& playerEntry = entries[iPlayer];
+			int teamIdx = -1;
+			for (size_t iTeam = 0; iTeam < teamEntries.size(); iTeam++)
+			{
+				if (playerEntry.color == teamEntries[iTeam].color)
+					teamIdx = iTeam;
+			}
+			if (teamIdx == -1) {
+				teamEntries.push_back(TeamEntry());
+				teamEntries.back().color = playerEntry.color;
+				teamIdx = teamEntries.size() - 1;
+			}
+			TeamEntry& team = teamEntries[teamIdx];
+			team.bankScore += playerEntry.bankedScore;
+			team.inventoryScore += playerEntry.inventoryScore;
+			team.kills += playerEntry.kills;
+			team.deaths += playerEntry.deaths;
+			team.entries.push_back(playerEntry);
+		}
+		// sort teams
+		qsort(teamEntries.data(), teamEntries.size(), sizeof(TeamEntry), teamEntryCompareFunction);
+		// sort players in teams
+		for (size_t i = 0; i < teamEntries.size(); i++)
+			qsort(teamEntries[i].entries.data(), teamEntries[i].entries.size(), sizeof(ServerToClient::ScoreBoardEntry), scoreboardEntryCompareFunction);
+		// set scoreboard entries
+		const float teamStep = 10.f;
+		float offset = 0.f;
+		m_scoreboardPanelContent->clearChildren();
+		for (size_t iTeam = 0; iTeam < teamEntries.size(); iTeam++)
+		{
+			const TeamEntry& teamEntry = teamEntries[iTeam];
+			std::shared_ptr<UIGroup> teamUIEntry = createTeamHeaderEntry(teamEntry);
+			teamUIEntry->setTranslation(0, offset);
+			m_scoreboardPanelContent->addChild(teamUIEntry);
+			offset += (50.f + itemStep);
+			for (size_t iPlayer = 0; iPlayer < teamEntry.entries.size(); iPlayer++)
+			{
+				const ServerToClient::ScoreBoardEntry& playerEntry = teamEntry.entries[iPlayer];
+				std::shared_ptr<UIGroup> playerUIEntry = createPlayerEntry(playerEntry);
+				playerUIEntry->setTranslation(0, offset);
+				m_scoreboardPanelContent->addChild(playerUIEntry);
+				offset += (50.f + itemStep);
+			}
+			offset += teamStep; // extra padding between teams
+		}
+		sectionSize = float2(660.f + 20.f, ((int)teamEntries.size() + nrOfPlayers) * (50.f + itemStep) - itemStep + ((int)teamEntries.size() - 1) * teamStep);
+	}
+	else {
+		// sort scoreboard
+		qsort(entries.data(), nrOfPlayers, sizeof(ServerToClient::ScoreBoardEntry), scoreboardEntryCompareFunction);
+
+		// set scoreboard entries
+		m_scoreboardPanelContent->clearChildren();
+		for (size_t i = 0; i < entries.size(); i++)
+		{
+			ServerToClient::ScoreBoardEntry entryInfo;
+			if (i < nrOfPlayers)
+				entryInfo = entries[i];
+			std::shared_ptr<UIGroup> entry = createPlayerEntry(entries[i]);
+			entry->setTranslation(0, (50.f + itemStep) * i);
+			m_scoreboardPanelContent->addChild(entry);
+		}
+
+		// set colors on moles
+		const std::vector<std::shared_ptr<AnimationObject>>* animatedObjects = m_rootScene->getGameObjects<AnimationObject>();
+		if (animatedObjects) {
+			int nrOfAnimationToColor = min(nrOfPlayers, animatedObjects->size());
+			std::vector<std::shared_ptr<AnimationObject>> animatedObjectsCopy = *animatedObjects;
+			for (int i = 0; i < animatedObjectsCopy.size(); i++) {
+				if (i < nrOfAnimationToColor)
+					animatedObjectsCopy[i]->getAnimation().setColor(entries[i].color);
+				else
+					animatedObjectsCopy[i]->detachFromParent();
+			}
+		}
+		sectionSize = float2(660.f + 20.f, 50.f * MAX_PLAYERS_LOBBY + itemStep * (MAX_PLAYERS_LOBBY - 1));
+	}
+	setupBackgroundPanel(sectionSize);
+	m_scoreboardPanelContent->setTranslation(-sectionSize.x / 2, -sectionSize.y / 2);
+	m_scoreboardPanel->addChild(m_scoreboardPanelContent);
+}
+
+void PostMatchScoreState::setupBackgroundPanel(float2 size)
+{
+	float edgePadding = 5.f;
+	float itemStep = 5.f;
+	float2 sectionSize(size.x + edgePadding * 2, size.y + edgePadding * 2);
+	std::shared_ptr<WindowPanel> panel = std::make_shared<WindowPanel>(GridPosition(float2(), sectionSize), L"");
+	m_scoreboardPanel = panel;
+	m_group->addChild(panel);
+	std::shared_ptr<UIGroup> panelHeader = std::make_shared<UIGroup>();
+	panelHeader->setTranslation(-sectionSize.x / 2, -sectionSize.y / 2 - 25.f);
+	m_scoreboardPanelHeader = panelHeader;
+	panel->addChild(panelHeader);
+	{ // Header
+		struct HeaderInfo {
+			std::wstring text;
+			float width;
+		};
+		std::vector<HeaderInfo> headers = {
+			HeaderInfo{L"Name", 250},
+			HeaderInfo{L"Score", 90},
+			HeaderInfo{L"Inventory", 140},
+			HeaderInfo{L"Kills", 90},
+			HeaderInfo{L"Deaths", 90}
+		};
+		float headerXOffset = edgePadding + 10.f;
+		for (size_t i = 0; i < headers.size(); i++)
+		{
+			float2 pos(headerXOffset, 0);
+			float2 size(headers[i].width, 50);
+			std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), m_descriptiveTextFormat, L"");
+			shape->setText(headers[i].text);
+			panelHeader->addChild(shape);
+			headerXOffset += headers[i].width;
+		}
+	}
+}
+
+std::shared_ptr<UIGroup> PostMatchScoreState::createPlayerEntry(const ServerToClient::ScoreBoardEntry& scoreEntry) const
+{
+	std::shared_ptr<UIGroup> group = std::make_shared<UIGroup>();
+	bool isPlayer = (scoreEntry.id != -1);
+
+	std::wstring texts[(uint8_t)ScoreboardElements::LENGTH] = {
+		std::wstring(scoreEntry.playerName.begin(), scoreEntry.playerName.end()),
+		std::to_wstring(scoreEntry.bankedScore),
+		std::to_wstring(scoreEntry.inventoryScore),
+		std::to_wstring(scoreEntry.kills),
+		std::to_wstring(scoreEntry.deaths),
+	};
+
+	float edgePadding = 10.f;
+
+	float2 widgetSize(660 + edgePadding * 2, 50);
+
+	{ // background (color)
+		float2 pos(0, 0);
+		float2 size = widgetSize;
+		std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
+		shape->setSolidFillColor(Color(0xffffff, 0.15f));
+		if (isPlayer)
+			shape->setSolidFillColor(Color(scoreEntry.color, 0.5f));
+		shape->setRoundness(5.f);
+		group->addChild(shape);
+	}
+
+	float elementWidths[(uint8_t)ScoreboardElements::LENGTH] = {
+		250,	// name
+		90,		// score
+		140,	// inventory
+		90,		// kills
+		90		// deaths
+	};
+	float headerXOffset = edgePadding;
+	for (size_t i = 0; i < (uint8_t)ScoreboardElements::LENGTH; i++)
+	{
+		float2 pos(headerXOffset, 0);
+		float2 size(elementWidths[i], widgetSize.y);
+		std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_descriptiveTextFormat, L"---");
+		if (isPlayer)
+			shape->setText(texts[i]);
+		group->addChild(shape);
+		headerXOffset += elementWidths[i];
+	}
+
+	return group;
+}
+
+std::shared_ptr<UIGroup> PostMatchScoreState::createTeamHeaderEntry(const TeamEntry& teamEntry) const
+{
+	std::shared_ptr<UIGroup> group = std::make_shared<UIGroup>();
+
+	TeamColors cols;
+	std::wstring teamName;
+	for (size_t i = 0; i < ARRAYSIZE(cols.m_colorList); i++)
+	{
+		if (cols.m_colorList[i] == teamEntry.color) {
+			teamName = std::wstring(cols.m_teamNames[i].begin(), cols.m_teamNames[i].end());
+			break;
+		}
+	}
+
+	std::wstring texts[(uint8_t)ScoreboardElements::LENGTH] = {
+		teamName,
+		std::to_wstring(teamEntry.bankScore),
+		std::to_wstring(teamEntry.inventoryScore),
+		std::to_wstring(teamEntry.kills),
+		std::to_wstring(teamEntry.deaths),
+	};
+
+	float horizontalEdgePadding = 10.f;
+
+	const float itemStep = 5.f;
+
+	float2 widgetSize(660 + horizontalEdgePadding * 2, 50);
+
+	{ // background (color)
+		float2 pos(0, 0);
+		//float2 size(widgetSize.x, (1+(int)teamEntry.entries.size()) * (50.f + itemStep));
+		float2 size(widgetSize.x, 50.f);
+		std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
+		shape->setSolidFillColor(Color(teamEntry.color * 0.5f, 1.f));
+		shape->setRoundness(5.f);
+		group->addChild(shape);
+	}
+
+	{ // line
+		float2 pos(0, 50.f);
+		float2 size(widgetSize.x, 5.f);
+		std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Bottom));
+		shape->setSolidFillColor(Color(Lerp<float3>(teamEntry.color, float3(1.f), 0.75f), 1.0f));
+		shape->setRoundness(2.5f);
+		group->addChild(shape);
+	}
+
+	float elementWidths[(uint8_t)ScoreboardElements::LENGTH] = {
+		250,	// name
+		90,		// score
+		140,	// inventory
+		90,		// kills
+		90		// deaths
+	};
+	float headerXOffset = horizontalEdgePadding;
+	for (size_t i = 0; i < (uint8_t)ScoreboardElements::LENGTH; i++)
+	{
+		float2 pos(headerXOffset, 0);
+		float2 size(elementWidths[i], widgetSize.y);
+		std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_headerTextFormat, L"---");
+		shape->setText(texts[i]);
+		group->addChild(shape);
+		headerXOffset += elementWidths[i];
+	}
+
+	return group;
+}
+
+int PostMatchScoreState::scoreboardEntryCompareFunction(const void* a, const void* b)
+{
+	const ServerToClient::ScoreBoardEntry* ta = static_cast<const ServerToClient::ScoreBoardEntry*>(a);
 	const ServerToClient::ScoreBoardEntry* tb = static_cast<const ServerToClient::ScoreBoardEntry*>(b);
 	if (ta->bankedScore == tb->bankedScore)
 		return tb->inventoryScore - ta->inventoryScore; // sort on inventory score
 	else
 		return tb->bankedScore - ta->bankedScore; // sort on bank score
-		});
+}
 
-	// set scoreboard entries
-	for (size_t i = 0; i < nrOfPlayers; i++) {
-		if (entries[i].id != -1)
-			m_scoreboardEntries[i]->setData(entries[i]);
-		else
-			break;
-	}
-
-	// set colors on moles
-	const std::vector<std::shared_ptr<AnimationObject>>* animatedObjects = m_rootScene->getGameObjects<AnimationObject>();
-	if (animatedObjects) {
-		int nrOfAnimationToColor = min(nrOfPlayers, animatedObjects->size());
-		std::vector<std::shared_ptr<AnimationObject>> animatedObjectsCopy = *animatedObjects;
-		for (int i = 0; i < animatedObjectsCopy.size(); i++) {
-			if (i < nrOfAnimationToColor)
-				animatedObjectsCopy[i]->getAnimation().setColor(entries[i].color);
-			else
-				animatedObjectsCopy[i]->detachFromParent();
-		}
-	}
+int PostMatchScoreState::teamEntryCompareFunction(const void* a, const void* b)
+{
+	const TeamEntry* ta = static_cast<const TeamEntry*>(a);
+	const TeamEntry* tb = static_cast<const TeamEntry*>(b);
+	if (ta->bankScore == tb->bankScore)
+		return tb->inventoryScore - ta->inventoryScore; // sort on inventory score
+	else
+		return tb->bankScore - ta->bankScore; // sort on bank score
 }
 
 PostMatchScoreState::PostMatchScoreState() : StateItem("PostMatchScoreState")
@@ -65,67 +299,22 @@ PostMatchScoreState::PostMatchScoreState() : StateItem("PostMatchScoreState")
 	sectionHeaderTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	sectionHeaderTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
+	m_descriptiveTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+	m_descriptiveTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	m_descriptiveTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+
+	m_headerTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	m_headerTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	m_headerTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"BACK", 10.0f);
-	m_title = std::make_shared<Text>(GridPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Bottom), mainTitleTextFormat, L"Scoreboard");
-	m_title->setTranslation(screenSize.x / 2, 200);
+	m_title = std::make_shared<Text>(GridPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Top), mainTitleTextFormat, L"Scoreboard");
+	m_title->setTranslation(screenSize.x / 4, 50.f);
 
 	m_group = std::make_shared<UIGroup>();
-	m_group->setTranslation(screenSize / 2);
-
-	//{
-	//	float2 pos(0,0);
-	//	float2 size(100, 100);
-	//	std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(pos, size));
-	//	m_group->addChild(shape);
-	//}
-
-	TeamColors cols;
-	{ // Panel
-		float edgePadding = 5.f;
-		float itemStep = 5.f;
-		float2 itemSize(660.f + 20.f, 50.f * MAX_PLAYERS_LOBBY + itemStep * (MAX_PLAYERS_LOBBY - 1));
-		float2 sectionSize(itemSize.x + edgePadding * 2, itemSize.y + edgePadding * 2);
-		std::shared_ptr<WindowPanel> panel = std::make_shared<WindowPanel>(GridPosition(float2(), sectionSize), L"");
-		m_group->addChild(panel);
-		std::shared_ptr<UIGroup> panelContent = std::make_shared<UIGroup>();
-		panelContent->setTranslation(-sectionSize.x / 2 + edgePadding, -sectionSize.y / 2);
-		panel->addChild(panelContent);
-		{ // Header
-			struct HeaderInfo {
-				std::wstring text;
-				float width;
-			};
-			std::vector<HeaderInfo> headers = {
-				HeaderInfo{L"Name", 250},
-				HeaderInfo{L"Score", 90},
-				HeaderInfo{L"Inventory", 140},
-				HeaderInfo{L"Kills", 90},
-				HeaderInfo{L"Deaths", 90}
-			};
-			float headerXOffset = edgePadding + 10.f;
-			for (size_t i = 0; i < headers.size(); i++)
-			{
-				float2 pos(headerXOffset, 0);
-				float2 size(headers[i].width, 50);
-				std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), descriptiveTextFormat, L"");
-				shape->setTranslation(-sectionSize.x / 2, -sectionSize.y / 2 - 25.f);
-				shape->setText(headers[i].text);
-				panel->addChild(shape);
-				headerXOffset += headers[i].width;
-			}
-		}
-		{
-			for (size_t i = 0; i < m_scoreboardEntries.size(); i++)
-			{
-				std::shared_ptr<PlayerScoreItem> scoreItem = std::make_shared<PlayerScoreItem>();
-				scoreItem->setTranslation(0, edgePadding + (50.f + itemStep) * i);
-				panelContent->addChild(scoreItem);
-				m_scoreboardEntries[i] = scoreItem;
-			}
-		}
-	}
+	m_group->setTranslation(screenSize.x / 4, screenSize.y / 2);
 
 	m_rootScene = std::make_shared<ObjectRoot>();
 	m_rootScene->load_rootScene("ffaScore");
@@ -154,7 +343,7 @@ void PostMatchScoreState::update(double dt)
 	if (playerScores.size() > 0 && !m_hasInitScore) {
 		m_hasInitScore = true;
 
-		initScoreboard(playerScores);
+		initScoreboard(playerScores, Client::getInstance()->m_teams);
 	}
 
 	m_rootScene->update(dt);
