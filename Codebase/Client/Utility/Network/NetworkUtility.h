@@ -305,11 +305,11 @@ struct NetShared
 
 struct ClientToServer
 {
-	enum packageType
+	enum class ServerMessage : INT32
 	{
 		//IN_SERVER
+		SetName,		//Sent when the player wants to change name.
 		JoinLobby,
-		LeaveLobby,
 		CreateLobby,
 		GetLobbyList,
 		JoinAsSpectator,
@@ -319,9 +319,12 @@ struct ClientToServer
 		FollowGroup,
 		JoinMatchmaking,
 		LeaveMatchmaking,
+		MessageToLobby,
+	};
+	enum class LobbyMessage : INT32 {
 		//IN_LOBBY
+		LeaveLobby,
 		SetReady,		//Ready check in lobby.
-		SetName,		//Sent when the player wants to change name.
 		SetColor,		//Sent when the player wants to change color.
 		Loaded,			//Sent when the player is done loading the map.
 		SetGameTime,
@@ -336,6 +339,7 @@ struct ClientToServer
 		GetHistory,
 		//IN_GAME
 		Chat,
+		PlayerData_UDP,
 		ExplosionEvent,
 		Damage,
 		Drop,
@@ -352,23 +356,21 @@ struct ClientToServer
 		DamageDecor,
 		ClaimPowerUp,
 		Animation,
-		LostUDP,
-		RegainUDP,
 
 		GeneralBroadcast
 	};
 
-	struct Header
-	{
-		uint8_t lobbyId = UINT8_MAX; //Lobby 255 = UINT8_MAX = Server
-		int clientId = 0;
-	};
+	//struct Header
+	//{
+	//	uint8_t lobbyId = UINT8_MAX; //Lobby 255 = UINT8_MAX = Server
+	//	int clientId = 0;
+	//};
 
-	struct CSM
-	{
-		Header header;
-		sf::Packet packet;
-	};
+	//struct CSM
+	//{
+	//	Header header;
+	//	sf::Packet packet;
+	//};
 
 	struct PlayerDamage
 	{
@@ -406,10 +408,9 @@ struct ClientToServer
 
 struct ServerToClient
 {
-	enum packageType
+	enum packageType : INT32
 	{
 		//IN_SERVER
-		ClientId,
 		LobbyId,
 		SpectateLobby,
 		UpdateGroup, // join or update group
@@ -620,31 +621,43 @@ inline sf::Packet& operator >>(sf::Packet& packet, std::vector<T>& vector)
 }
 
 //--Header
-inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::Header& data)
-{
-	packet << data.lobbyId;
-	packet << data.clientId;
-	return packet;
-}
-inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::Header& data)
-{
-	packet >> data.lobbyId;
-	packet >> data.clientId;
-	return packet;
-}
+//inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::Header& data)
+//{
+//	packet << data.lobbyId;
+//	packet << data.clientId;
+//	return packet;
+//}
+//inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::Header& data)
+//{
+//	packet >> data.lobbyId;
+//	packet >> data.clientId;
+//	return packet;
+//}
 
-//--TCP_PackageType
-inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::packageType& data)
+//--TCP_ServerMessage
+inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::ServerMessage& data)
 {
-	int i = static_cast<int>(data);
-	packet << i;
+	packet << static_cast<int>(data);
 	return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::packageType& data)
+inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::ServerMessage& data)
 {
 	int i;
 	packet >> i;
-	data = static_cast<ClientToServer::packageType>(i);
+	data = static_cast<ClientToServer::ServerMessage>(i);
+	return packet;
+}
+//--TCP_LobbyMessage
+inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::LobbyMessage& data)
+{
+	packet << static_cast<int>(data);
+	return packet;
+}
+inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::LobbyMessage& data)
+{
+	int i;
+	packet >> i;
+	data = static_cast<ClientToServer::LobbyMessage>(i);
 	return packet;
 }
 

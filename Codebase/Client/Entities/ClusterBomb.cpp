@@ -5,7 +5,7 @@
 void ClusterBomb::explode()
 {
 	Dynamite::explode();
-	if (m_owner == Client::getInstance()->m_clientId)
+	if (m_owner == Client::getInstance()->getClientId())
 	{
 		Scene* scene = getScene();
 		float3 force;
@@ -36,8 +36,8 @@ void ClusterBomb::explode()
 			bomb->setBlastForce(getBlastForce() * 0.5f);
 
 			bomb->setColor(Client::getInstance()->m_playerColor);
-			bomb->setOwner(Client::getInstance()->m_clientId);
-			bomb->setDynamiteId(std::stoi(std::to_string(Client::getInstance()->m_clientId) + std::to_string(m_dynamiteId) + std::to_string(i)));
+			bomb->setOwner(Client::getInstance()->getClientId());
+			bomb->setDynamiteId(std::stoi(std::to_string(Client::getInstance()->getClientId()) + std::to_string(m_dynamiteId) + std::to_string(i)));
 			Client::getInstance()->addToClientDynamites(bomb);
 		}
 	}

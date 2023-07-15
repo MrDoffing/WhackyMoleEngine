@@ -9,13 +9,12 @@ int NetworkObjectIdentifier::CreateNetworkID()
 	return s_networkIdentifierCounter++;
 }
 
-sf::Packet NetworkObjectIdentifier::createObjectMessage(int packetType) const
+ObjectPacket NetworkObjectIdentifier::createObjectMessage(int packetType) const
 {
-	sf::Packet packet = Client::getInstance()->createClientPacket();
-	packet << ClientToServer::GeneralBroadcast;
+	sf::Packet packet = Client::getInstance()->createLobbyMessage(ClientToServer::LobbyMessage::GeneralBroadcast);
 	packet << m_networkID;
 	packet << packetType;
-	return packet;
+	return (ObjectPacket)packet;
 }
 
 int NetworkObjectIdentifier::getNetworkID() const
@@ -35,10 +34,10 @@ void NetworkObjectIdentifier::setClient(int networkID)
 	m_networkID = networkID;
 }
 
-void NetworkObjectIdentifier::broadcastMessage(const sf::Packet& packet)
+void NetworkObjectIdentifier::broadcastMessage(const ObjectPacket& packet)
 {
 	if (Client::getInstance()->m_gameState != ClientGameState::offline)
-		Client::getInstance()->pushToOutGoingPackets(packet);
+		Client::getServerConnection()->send(packet);
 }
 
 bool NetworkObjectIdentifier::isHost() const
