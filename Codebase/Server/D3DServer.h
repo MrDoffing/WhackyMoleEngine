@@ -40,7 +40,8 @@ public: // --- PUBLIC FUNTIONS ---
 	int run();
 
 	/* Setup application window and other singeltons */
-	void initilize(HINSTANCE hInstance, UINT clientWidth = 1280, UINT clientHeight = 720);
+	bool initilize(HINSTANCE hInstance, UINT clientWidth = 1280, UINT clientHeight = 720);
+	void shutdown();
 
 	D3DServer();
 	~D3DServer();

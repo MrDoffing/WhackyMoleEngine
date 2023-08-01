@@ -38,6 +38,21 @@ ClientId Network::genClientId()
 	return m_clientIdentifierCounter++;
 }
 
+void Network::onServerConnected(SteamServersConnected_t* pCallback)
+{
+
+}
+
+void Network::onServerConnectFailure(SteamServerConnectFailure_t* pCallback)
+{
+
+}
+
+void Network::onServerDisconnected(SteamServersDisconnected_t* pCallback)
+{
+
+}
+
 void Network::update(double dt)
 {
 	// check for connection
@@ -79,6 +94,62 @@ void Network::disconnectAll()
 	}
 }
 
+bool Network::initialize()
+{
+	// SteamAPI setup
+	if (!SteamGameServer_Init(INADDR_ANY, _SERVER_PORT, _SERVER_PORT + 1, EServerMode::eServerModeAuthenticationAndSecure, SERVER_VERSION))
+	{
+		std::cout << "Fatal Error: Failed to initialize steam game server (SteamGameServer_Init() failed)." << std::endl;
+		return false;
+	}
+
+	if (SteamGameServer())
+	{
+		//// Set the "game dir".
+		//// This is currently required for all games.  However, soon we will be
+		//// using the AppID for most purposes, and this string will only be needed
+		//// for mods.  it may not be changed after the server has logged on
+		//SteamGameServer()->SetModDir("MineralMadness");
+
+		// These fields are currently required, but will go away soon.
+		// See their documentation for more info
+		SteamGameServer()->SetProduct("MineralMadnessServer");
+		SteamGameServer()->SetGameDescription("Mineral Madness Server");
+
+		//SteamGameServer()->SetSpectatorPort( ... );
+		//SteamGameServer()->SetSpectatorServerName( ... );
+
+		// Initiate Anonymous logon.
+		// Coming soon: Logging into authenticated, persistent game server account
+		SteamGameServer()->LogOnAnonymous();
+
+		// Initialize the peer to peer connection process.  This is not required, but we do it
+		// because we cannot accept connections until this initialization completes, and so we
+		// want to start it as soon as possible.
+		SteamNetworkingUtils()->InitRelayNetworkAccess();
+
+		//// We want to actively update the master server with our presence so players can
+		//// find us via the steam matchmaking/server browser interfaces
+		//SteamGameServer()->SetAdvertiseServerActive(true);
+	}
+	else
+	{
+		std::cout << "SteamGameServer() interface is invalid" << std::endl;
+	}
+
+	SteamNetworkingIPAddr addr;
+	addr.SetIPv4(0x7f000001, _SERVER_PORT); // local host
+	m_hListener = SteamGameServerNetworkingSockets()->CreateListenSocketIP(addr, 0, nullptr);
+
+	return true;
+}
+
+void Network::shutdown()
+{
+	// Shutdown the SteamAPI
+	SteamGameServer_Shutdown();
+}
+
 Network::Network()
 {
 	m_tcpListener.setBlocking(false);
@@ -86,7 +157,6 @@ Network::Network()
 	if (status != sf::Socket::Done) {
 		LOG_WARNING_CODE("Failed listening on port " + std::to_string(NETWORK_PORT), status);
 	}
-
 	m_udpConnection.connect(NETWORK_PORT);
 }
 
