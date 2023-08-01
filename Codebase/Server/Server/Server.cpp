@@ -1210,11 +1210,6 @@ void Server::onConnect(std::shared_ptr<ClientConnection> client)
 {
 	std::shared_ptr<GameClientConnection> gameClient = std::make_shared<GameClientConnection>(client);
 	m_clients.push_back(gameClient);
-
-	{ // send id to connected player
-		int predefinedId_setClientId = -1; // -1 is reserved for client id
-		client->send(predefinedId_setClientId, client->getId());
-	}
 }
 
 void Server::onDisconnect(std::shared_ptr<ClientConnection> client)

@@ -22,14 +22,8 @@ void ServerConnection::disconnect()
 
 void ServerConnection::connectSockets(sf::IpAddress ipAddress, unsigned short port, sf::Time timeout)
 {
-	bool tcpSuccessfull = false, udpSuccessfull = false;
-	tcpSuccessfull = m_tcp.connect(ipAddress, port, timeout);
-	udpSuccessfull = m_udp.connect(ipAddress, port);
-	if (!tcpSuccessfull || !udpSuccessfull) {
-		// disconnect both sockets if one failed
-		m_tcp.disconnect();
-		m_udp.disconnect();
-	}
+	m_udp.connect(sf::UdpSocket::AnyPort);
+	m_tcp.connect(ipAddress, port, timeout);
 }
 
 void ServerConnection::update(double dt)
@@ -39,11 +33,12 @@ void ServerConnection::update(double dt)
 			// forward messages
 			int id;
 			sf::Packet packet;
-			while (m_tcp.receive(packet) || m_udp.receive(packet))
+			while (m_tcp.receive(packet) || m_udp.receive(packet, m_tcp.getSocket()->getRemoteAddress(), NETWORK_PORT))
 			{
 				packet >> id;
 				if (id == -1) { // set client id
 					packet >> m_clientId;
+					std::cout << "Received ClientId: " << m_clientId << " from server." << std::endl;
 				}
 				else {
 					onMessage(id, std::move(packet));
@@ -61,8 +56,9 @@ void ServerConnection::update(double dt)
 		if (connectionAttemptFinished) {
 			m_connectThread->join();
 			m_connectThread.reset();
-			if (m_tcp.isConnected() && m_udp.isConnected()) { // if protocols connected
+			if (m_tcp.isConnected()) { // if tcp connected
 				m_isConnected = true;
+				send(-2, m_udp.getSocket().getLocalPort()); // send which udp port client is listening on.
 				onConnect();
 			}
 			else { // failed connecting
@@ -79,6 +75,12 @@ bool ServerConnection::isConnected() const
 
 ServerConnection::ServerConnection()
 {
+	
+}
+
+ServerConnection::~ServerConnection()
+{
+	m_udp.disconnect();
 }
 
 ClientId ServerConnection::getClientId() const
@@ -93,20 +95,23 @@ sf::Packet ServerConnection::createMessage(int id)
 	return packet;
 }
 
-void ServerConnection::send(const sf::Packet& packet, ProtocolMode mode)
+void ServerConnection::send(sf::Packet& packet, ProtocolMode mode)
 {
+	if (!m_tcp.isConnected())
+		return; // not connected to server
 	switch (mode)
 	{
 	case ProtocolMode::TCP:
 		m_tcp.send(packet);
 		break;
 	case ProtocolMode::UDP:
-		m_udp.send(packet);
+		m_udp.send(packet, m_tcp.getSocket()->getRemoteAddress(), NETWORK_PORT);
 		break;
 	}
 }
 
 void ServerConnection::send(int id, ProtocolMode mode)
 {
-	send(createMessage(id), mode);
+	sf::Packet packet = createMessage(id);
+	send(packet, mode);
 }

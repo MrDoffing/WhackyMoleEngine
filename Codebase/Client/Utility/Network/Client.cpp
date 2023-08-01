@@ -1045,9 +1045,9 @@ ServerPacket Client::createServerMessage(ClientToServer::ServerMessage id)
 }
 void Client::sendServerMessage(ClientToServer::ServerMessage id, ProtocolMode mode)
 {
-	ServerConnection::send((int)id, mode);
+	send((int)id, mode);
 }
-void Client::sendServerMessage(const ServerPacket& packet, ProtocolMode mode)
+void Client::sendServerMessage(ServerPacket& packet, ProtocolMode mode)
 {
 	ServerConnection::send(packet, mode);
 }
@@ -1063,7 +1063,7 @@ void Client::sendLobbyMessage(ClientToServer::LobbyMessage id, ProtocolMode mode
 	sf::Packet packet = createLobbyMessage(id);
 	ServerConnection::send(packet, mode);
 }
-void Client::sendLobbyMessage(LobbyPacket packet, ProtocolMode mode)
+void Client::sendLobbyMessage(LobbyPacket& packet, ProtocolMode mode)
 {
 	ServerConnection::send(packet, mode);
 }
@@ -1483,7 +1483,7 @@ void Client::update(double dt)
 	//	m_tcpReceiveCounterPrevious = m_tcpReceiveCounter;
 	//	m_tcpSendCounterPrevious = m_tcpSendCounter;
 	//}
-
+	
 	if (m_gameState == ClientGameState::disconnected)
 		ServerConnection::disconnect();
 
@@ -1606,10 +1606,11 @@ void Client::tick()
 			}
 
 			sendLobbyMessage(ClientToServer::LobbyMessage::MineralDrop, vec);
+			
+			//--UDP--
+			sendClientInfoToServer();
 		}
 
-		//--UDP--
-		sendClientInfoToServer();
 
 		//--TCP--
 		//sf::Socket::Status status = sf::Socket::Status::NotReady;
