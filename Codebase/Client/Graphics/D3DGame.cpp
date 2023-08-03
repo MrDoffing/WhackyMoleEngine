@@ -175,6 +175,7 @@ int D3DGame::run()
 			m_timer.update();
 			double dt = m_timer.getDt();
 
+			//Steam API Callbacks
 			SteamAPI_RunCallbacks();
 
 			/* -- Update -- */
@@ -312,9 +313,6 @@ int D3DGame::run()
 			Profiler::start("Client Network");
 			Client::getInstance()->update(dt);
 			Profiler::stop();
-
-			//Steam API Callbacks
-			SteamAPI_RunCallbacks();
 
 			/* -- Draw -- */
 			GPUProfiler::start("Game Loop");
