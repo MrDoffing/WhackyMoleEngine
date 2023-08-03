@@ -220,10 +220,8 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Game.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Network\ClientConnection.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Network\Network.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Server\Network\ProtocolConnection.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Server\Network\NetworkUtil.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Network\ServerConnection.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Server\Network\TcpConnection.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Server\Network\UdpConnection.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Server\ClientGroup.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Server\Lobby.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Mineral.h" />
@@ -465,10 +463,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Game.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Network\ClientConnection.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Network\Network.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Server\Network\ProtocolConnection.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Network\ServerConnection.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Server\Network\TcpConnection.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Server\Network\UdpConnection.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Server\ClientGroup.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Server\Lobby.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Player.cpp" />
