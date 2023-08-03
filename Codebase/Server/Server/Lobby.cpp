@@ -1127,7 +1127,7 @@ void Lobby::addSpectator(std::shared_ptr<GameClientConnection> client)
 	m_spectatorMutex->unlock();
 }
 
-bool Lobby::removePlayer(int idToRemove)
+bool Lobby::removePlayer(ClientId idToRemove)
 {
 	bool result = false;
 	m_playerMutex->lock();
@@ -1145,7 +1145,7 @@ bool Lobby::removePlayer(int idToRemove)
 	return result;
 }
 
-bool Lobby::removeSpectator(int idToRemove)
+bool Lobby::removeSpectator(ClientId idToRemove)
 {
 	bool result = false;
 	m_spectatorMutex->lock();

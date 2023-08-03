@@ -131,6 +131,8 @@ bool D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight
 		return false;
 	}
 
+	SteamNetworkingSockets()->InitAuthentication(); // needed to connect to server
+
 	return true;
 }
 
@@ -173,6 +175,8 @@ int D3DGame::run()
 			Profiler::getInstance()->benchmarkStartTimeStamp("Game Loop");
 			m_timer.update();
 			double dt = m_timer.getDt();
+
+			SteamAPI_RunCallbacks();
 
 			/* -- Update -- */
 			Profiler::start("Update");

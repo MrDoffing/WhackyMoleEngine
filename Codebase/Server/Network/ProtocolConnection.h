@@ -4,7 +4,7 @@
 
 // Identifier for clients.
 // Not used in this file but other classes which includes this file needs it.
-typedef int ClientId;
+typedef uint64_t ClientId;
 
 enum class ProtocolMode {
 	TCP,

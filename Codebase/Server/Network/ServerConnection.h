@@ -1,14 +1,17 @@
 #pragma once
 #include "TcpConnection.h"
 #include "UdpConnection.h"
+#include "isteamnetworkingsockets.h"
 
 class ServerConnection
 {
 private:
-	ClientId m_clientId = -1;
+	ClientId m_clientId = 0;
 	bool m_isConnected = false;
-	TcpConnection m_tcp;
-	UdpConnection m_udp;
+	//TcpConnection m_tcp;
+	//UdpConnection m_udp;
+
+	HSteamNetConnection m_hServerConnection = k_HSteamNetConnection_Invalid;
 
 	std::unique_ptr<std::thread> m_connectThread;
 
@@ -18,7 +21,9 @@ private:
 	virtual void onDisconnect() = 0;
 	virtual void onMessage(int id, sf::Packet packet) = 0;
 
-	void connectSockets(sf::IpAddress ipAddress, unsigned short port, sf::Time timeout);
+	// client connection state
+	// All connection changes are handled through this callback
+	STEAM_CALLBACK(ServerConnection, onNetConnectionStatusChanged, SteamNetConnectionStatusChangedCallback_t);
 
 public:
 	/*

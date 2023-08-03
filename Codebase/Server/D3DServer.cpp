@@ -97,6 +97,8 @@ int D3DServer::run()
 			IO::get()->update();
 			Profiler::getInstance()->update(dt);
 
+			SteamGameServer_RunCallbacks();
+
 			/* -- Update -- */
 			Profiler::start("Update");
 			// start imgui frame
@@ -131,7 +133,7 @@ int D3DServer::run()
 			Profiler::start("Clear resources");
 			Graphics::getInstance()->newFrameBasic();
 			Profiler::stop();
-
+			
 			/* -- Draw ImGui -- */
 			Profiler::start("Draw ImGui");
 			Graphics::getInstance()->bindBackAndDepthBuffer(); // setup imgui rendering
