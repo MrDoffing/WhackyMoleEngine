@@ -1456,10 +1456,15 @@ void Client::onMessage(int id, DataStream receivedPacket)
 
 void Client::attemptConnection()
 {
-	if (m_serverIp == "")
+	if (m_serverIp == 0)
 		return;
-	ServerConnection::connect(sf::IpAddress(m_serverIp), SERVER_PORT, sf::seconds(5));
+	ServerConnection::connect(m_serverIp, SERVER_PORT, sf::seconds(5));
 	m_isAttemptingToConnect = true;
+}
+
+void Client::disconnect()
+{
+	ServerConnection::disconnect();
 }
 
 bool Client::isAttemptingToConnect() const

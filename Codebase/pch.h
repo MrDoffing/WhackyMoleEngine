@@ -37,8 +37,7 @@
 #include <queue>
 #include <sstream>
 #include <string>
-#include <SFML/Audio/InputSoundFile.hpp>
-#include <SFML/Network.hpp>
+#include <map>
 #include <thread>
 #include <time.h>
 #include <vector>
@@ -49,6 +48,9 @@
 #include <windowsx.h>
 #include <wrl.h>
 #include <WRL/client.h>
+
+// SFML
+#include <SFML/Audio/InputSoundFile.hpp>
 
 // OpenAL
 #include <AL/al.h>

@@ -2,13 +2,13 @@
 #include "ServerConnection.h"
 #include "isteamuser.h"
 
-void ServerConnection::connect(sf::IpAddress ipAddress, unsigned short port, sf::Time timeout)
+void ServerConnection::connect(uint32 ipAddress, unsigned short port, sf::Time timeout)
 {
 	if (m_isConnected || m_connectThread.get() != nullptr)
 		return; // already connected or trying to connect. Skip call.
 
 	SteamNetworkingIPAddr addr;
-	addr.SetIPv4(0x7F000001, 25565);
+	addr.SetIPv4(ipAddress, port);
 	m_hServerConnection = SteamNetworkingSockets()->ConnectByIPAddress(addr, 0, nullptr);
 }
 
@@ -16,6 +16,11 @@ void ServerConnection::disconnect()
 {
 	m_isConnected = false;
 	onDisconnect();
+
+	std::cout << "Server Connection Closed!" << std::endl;
+	SteamNetworkingSockets()->CloseConnection(m_hServerConnection, ESteamNetConnectionEnd::k_ESteamNetConnectionEnd_App_Generic, nullptr, false);
+	m_hServerConnection = k_HSteamNetConnection_Invalid;
+
 	m_clientId = 0;
 }
 
@@ -80,6 +85,8 @@ void ServerConnection::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 		// failed, error out
 		std::cout << "Server Connection Closed. Code: " << info.m_eEndReason << std::endl;
 		SteamNetworkingSockets()->CloseConnection(hConn, info.m_eEndReason, nullptr, false);
+		if (hConn == m_hServerConnection) // should always be true
+			m_hServerConnection = k_HSteamNetConnection_Invalid;
 		onDisconnect();
 	}
 	//-----------------------------------------------------------------------------

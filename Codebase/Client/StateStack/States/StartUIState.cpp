@@ -44,16 +44,16 @@ void StartUIState::updateTitleAnimation(double dt)
 
 StartUIState::StartUIState() : StateItem("StartUIState")
 {
-	m_serverList.push_back(ServerItem(L"Albin", "79.138.39.73"));
-	m_serverList.push_back(ServerItem(L"Filip", "188.148.29.55"));
-	m_serverList.push_back(ServerItem(L"Simon", "85.24.168.10"));
-	m_serverList.push_back(ServerItem(L"Linus", "188.148.17.105"));
-	m_serverList.push_back(ServerItem(L"Elin", "158.174.92.229"));
+	m_serverList.push_back(ServerItem(L"Albin", IpAddress(79, 138, 39, 73)));
+	m_serverList.push_back(ServerItem(L"Filip", IpAddress(188, 148, 29, 55)));
+	m_serverList.push_back(ServerItem(L"Simon", IpAddress(85, 24, 168, 10)));
+	m_serverList.push_back(ServerItem(L"Linus", IpAddress(188, 148, 17, 105)));
+	m_serverList.push_back(ServerItem(L"Elin", IpAddress(158, 174, 92, 229)));
+	m_serverList.push_back(ServerItem(L"Nath", IpAddress(89, 160, 68, 6)));
 #if DEV_MODE
-	m_serverList.push_back(ServerItem(L"Nath", "89.160.68.6"));
-	m_serverList.push_back(ServerItem(L"Localhost", "127.0.0.1"));
+	m_serverList.push_back(ServerItem(L"Localhost", IpAddress(127, 0, 0, 1)));
 #endif
-	m_serverList.push_back(ServerItem(L"Custom", "0.0.0.0"));
+	m_serverList.push_back(ServerItem(L"Custom", 0));
 
 	// Create the most common formats we will use
 	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
@@ -213,9 +213,9 @@ void StartUIState::update(double dt)
 	// Input widget
 	if (m_drawIpInput && m_ipInput->checkInput(float(dt)))
 	{
-		using convert_type = std::codecvt_utf8<wchar_t>;
-		std::wstring_convert<convert_type, wchar_t> converter;
-		Client::getInstance()->m_serverIp = converter.to_bytes(m_ipInput->getInput());
+		std::wstring wStrIpAddress = m_ipInput->getInput();
+		std::string strIpAddress(wStrIpAddress.begin(), wStrIpAddress.end());
+		Client::getInstance()->m_serverIp = IpAddress(strIpAddress);
 		Client::getInstance()->m_serverName = L"Custom";
 	}
 
