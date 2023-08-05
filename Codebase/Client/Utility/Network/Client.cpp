@@ -24,52 +24,13 @@ Client::Client()
 	m_bombDataStream = std::make_shared<std::deque<std::vector<NetShared::PlayerBomb>>>();
 	m_allMineralStream = std::make_shared<std::deque<std::vector<NetShared::MineralDropData>>>();
 	m_dropEvents = std::make_shared<std::deque<NetShared::PlayerDrop>>();
-	//m_dropEventsMutex = std::make_shared<std::mutex>();
 	m_powerupEvents = std::make_shared<std::deque<NetworkPowerup>>();
 	m_powerupBoxEvents = std::make_shared<std::deque<NetworkPowerupBox>>();
 	m_decorDestructionEvents = std::make_shared<std::deque<NetworkDecor>>();
-	//m_enemyBombMutex = std::make_shared<std::mutex>();
-	//m_clientBombMutex = std::make_shared<std::mutex>();
-	//m_powerupMutex = std::make_shared<std::mutex>();
-	//m_powerupBoxMutex = std::make_shared<std::mutex>();
-	//m_decorDestructionMutex = std::make_shared<std::mutex>();
-	//m_clientMineralDropMutex = std::make_shared<std::mutex>();
-	//m_allMineralDropMutex = std::make_shared<std::mutex>();
-
-	//m_animationEvents = std::make_shared<std::deque<NetShared::AnimationEvent>>();
-	//m_animationMutex = std::make_shared<std::mutex>();
-
-	//ClientToServer::Header header;
-	//header.clientId = m_clientId;
-	//header.lobbyId = m_lobbyId;
-	//m_tcpPacket << header;
 }
 
 Client::~Client()
 {
-	//m_runThread = false;
-	//m_runUdpThread = false;
-
-	//m_senderThreadFence.notify_all();
-
-	//m_receiverTcpSocket.disconnect();
-	//m_senderTcpSocket.disconnect();
-	//m_gameState = ClientGameState::offline;
-	//if (m_receivePacketThread != nullptr)
-	//{
-	//	m_receivePacketThread->join();
-	//	delete m_receivePacketThread;
-	//}
-	//if (m_senderPacketThread != nullptr)
-	//{
-	//	m_senderPacketThread->join();
-	//	delete m_senderPacketThread;
-	//}
-	//if (m_udpReceiverThread != nullptr)
-	//{
-	//	m_udpReceiverThread->join();
-	//	delete m_udpReceiverThread;
-	//}
 }
 
 void Client::clearReadySet()
@@ -96,561 +57,12 @@ void Client::imguiProperties()
 {
 	ImGui::BulletText("Player: %i", getClientId());
 	ImGui::BulletText("Name: %s", m_name);
-	//ImGui::BulletText("Queue: %i", m_outGoingPackets.size());
-
-	//ImGui::BulletText("TCP received/second: %i", m_tcpReceivedPerSecond);
-	//ImGui::BulletText("TCP sent/second: %i", m_tcpSentPerSecond);
-	//ImGui::BulletText("UDP received/second: %i", m_udpReceivedPerSecond);
-	//ImGui::BulletText("UDP sent/second: %i", m_udpSentPerSecond);
 }
 
 void Client::imguiNetworkStats()
 {
 	ServerConnection::imguiNetworkStats();
 }
-
-//void Client::handlePackages()
-//{
-//	while (m_receivedPackets.size() > 0)
-//	{
-//		m_receivedPacketsMutex.lock();
-//		DataStream incomingPacket = m_receivedPackets.front();
-//		m_receivedPacketsMutex.unlock();
-//
-//		ServerToClient::packageType type;
-//		while (incomingPacket >> type)
-//		{
-//			if (type == ServerToClient::packageType::Ping && m_lobbyId != UINT8_MAX)
-//			{
-//				m_tcpPacket << ClientToServer::packageType::Ping;
-//			}
-//			else if (type == ServerToClient::packageType::TimeLimit)
-//			{
-//				incomingPacket >> m_gameTimeLimit;
-//			}
-//			else if (type == ServerToClient::packageType::Explosion)
-//			{
-//				std::vector<NetShared::Explosion> vec;
-//				incomingPacket >> vec;
-//
-//				for (int i = 0; i < vec.size(); i++)
-//				{
-//					m_explosions.push_back(vec.at(i));
-//				}
-//			}
-//			else if (type == ServerToClient::packageType::Mineral)
-//			{
-//				std::vector<NetShared::MineralDamage> vec;
-//				incomingPacket >> vec;
-//
-//				for (int i = 0; i < vec.size(); i++)
-//				{
-//					m_receivedMineralDamage.push_back(vec.at(i));
-//				}
-//			}
-//			else if (type == ServerToClient::packageType::Drop)
-//			{
-//				std::vector<NetShared::PlayerDrop> vec;
-//				incomingPacket >> vec;
-//
-//				for (int i = 0; i < vec.size(); i++)
-//				{
-//					m_dropEventsMutex->lock();
-//					m_dropEvents->push_back(vec.at(i));
-//					m_dropEventsMutex->unlock();
-//				}
-//			}
-//			else if (type == ServerToClient::packageType::PowerupEvent)
-//			{
-//				std::vector<NetworkPowerup> vec;
-//				incomingPacket >> vec;
-//
-//				for (int i = 0; i < vec.size(); i++)
-//				{
-//					m_powerupMutex->lock();
-//					m_powerupEvents->push_back(vec.at(i));
-//					m_powerupMutex->unlock();
-//				}
-//			}
-//			else if (type == ServerToClient::packageType::PowerupBoxEvent)
-//			{
-//				std::vector<NetworkPowerupBox> vec;
-//				incomingPacket >> vec;
-//
-//				for (int i = 0; i < vec.size(); i++)
-//				{
-//					m_powerupBoxMutex->lock();
-//					m_powerupBoxEvents->push_back(vec.at(i));
-//					m_powerupBoxMutex->unlock();
-//				}
-//			}
-//			else if (type == ServerToClient::packageType::DamageDecorEvent)
-//			{
-//				std::vector<NetworkDecor> vec;
-//				incomingPacket >> vec;
-//
-//				for (int i = 0; i < vec.size(); i++)
-//				{
-//					m_decorDestructionMutex->lock();
-//					m_decorDestructionEvents->push_back(vec.at(i));
-//					m_decorDestructionMutex->unlock();
-//				}
-//			}
-//			else if (type == ServerToClient::packageType::ReadyData)
-//			{
-//				std::vector<ServerToClient::ReadySet> vec;
-//				incomingPacket >> vec;
-//				m_readySet.clear();
-//				m_readySet = vec;
-//
-//				//Check ready state
-//				bool allReady = true;
-//				for (size_t i = 0; i < vec.size(); i++)
-//					allReady &= vec.at(i).readyState;
-//
-//				if (allReady && vec.size() > 0)
-//					m_gameState = ClientGameState::countdown;
-//			}
-//			else if (type == ServerToClient::packageType::LobbySpectators) {
-//				std::vector<ServerToClient::LobbySpectator> vec;
-//				incomingPacket >> vec;
-//				m_lobbySpectators = vec;
-//			}
-//			else if (type == ServerToClient::packageType::PlayerData)
-//			{
-//				std::vector<PlayerData> vec;
-//				incomingPacket >> vec;
-//
-//				if (!m_useUdp)
-//				{
-//					handlePlayerData(vec);
-//				}
-//			}
-//			else if (type == ServerToClient::packageType::ClientId)
-//			{
-//				incomingPacket >> m_clientId;
-//				clearTcpPacket(); //Ceate new header with correct clientId.
-//
-//				// Set name
-//				m_tcpPacket << ClientToServer::packageType::SetName;
-//				m_tcpPacket << m_name;
-//			}
-//			else if (type == ServerToClient::packageType::LobbyList)
-//			{
-//				std::vector<NetShared::LobbyInfo> vec;
-//				incomingPacket >> vec;
-//				m_lobbys = vec;
-//			}
-//			else if (type == ServerToClient::packageType::LobbyId)
-//			{
-//				m_gameState = ClientGameState::lobby;
-//
-//				incomingPacket >> m_lobbyId;
-//				int clientType;
-//				incomingPacket >> clientType;
-//				m_clientType = (ClientPlayerType)clientType;
-//				clearTcpPacket(); //Ceate new header with correct lobbyId
-//
-//				std::string temp = "Joined lobby " + std::to_string(m_lobbyId) + "\n";
-//				m_chatText.append(temp);
-//
-//				m_tcpPacket << ClientToServer::packageType::SetName;
-//				m_tcpPacket << m_name;
-//			}
-//			else if (type == ServerToClient::packageType::MatchmakingInfo)
-//			{
-//				incomingPacket >> m_matchmakingInfo;
-//			}
-//			else if (type == ServerToClient::packageType::JoinedMatchmaking)
-//			{
-//				m_inMatchmaking = true;
-//			}
-//			else if (type == ServerToClient::packageType::LeftMatchmaking)
-//			{
-//				m_inMatchmaking = false;
-//			}
-//			else if (type == ServerToClient::packageType::UpdateGroup)
-//			{
-//				incomingPacket >> m_isGroupHost;
-//				incomingPacket >> m_groupInfo;
-//				m_inGroup = true;
-//			}
-//			else if (type == ServerToClient::packageType::LeaveGroup)
-//			{
-//				uint8_t leaveCause;
-//				incomingPacket >> leaveCause;
-//				m_groupInfo = NetShared::GroupInfo();
-//				m_isGroupHost = false;
-//				m_inGroup = false;
-//			}
-//			else if (type == ServerToClient::packageType::ClientTypeTransfer)
-//			{
-//				int targetClientId;
-//				uint8_t clientType; // enum ClientPlayerType
-//				incomingPacket >> targetClientId;
-//				incomingPacket >> clientType;
-//
-//				if (m_clientId == targetClientId)
-//					m_clientType = (ClientPlayerType)clientType;
-//			}
-//			else if (type == ServerToClient::packageType::LobbySettings)
-//			{
-//				incomingPacket >> m_lobbySettings;
-//				m_teams = m_lobbySettings.teams;
-//			}
-//			else if (type == ServerToClient::packageType::Chat)
-//			{
-//				std::string chat;
-//				incomingPacket >> chat;
-//				m_chatText.append(chat);
-//			}
-//			else if (type == ServerToClient::packageType::GameOver)
-//			{
-//				resetReadySet();
-//				m_gameState = ClientGameState::scoreboard;
-//
-//				m_clientMineralDropMutex->lock();
-//				m_clientMineralStream.clear();
-//				m_clientMineralDropMutex->unlock();
-//
-//				m_allMineralDropMutex->lock();
-//				m_allMineralStream->clear();
-//				m_allMineralDropMutex->unlock();
-//
-//				m_claimedMineralShards.clear();
-//			}
-//			else if (type == ServerToClient::packageType::ScoreBoard)
-//			{
-//				resetScoreBoard();
-//				std::vector<ServerToClient::ScoreBoardEntry> vec;
-//				incomingPacket >> vec;
-//				for (size_t i = 0; i < vec.size(); i++)
-//				{
-//					m_scoreBoard[i] = vec.at(i);
-//				}
-//			}
-//			else if (type == ServerToClient::packageType::Loaded)
-//			{
-//				m_clientMineralDropMutex->lock();
-//				m_clientMineralStream.clear();
-//				m_clientMineralDropMutex->unlock();
-//
-//				m_allMineralDropMutex->lock();
-//				m_allMineralStream->clear();
-//				m_allMineralDropMutex->unlock();
-//
-//				if (m_gameState != ClientGameState::spectateGame)
-//					m_gameState = ClientGameState::inGame;
-//			}
-//			/*else if (type == ServerToClient::packageType::Dig)
-//			{
-//				std::vector<int> vec;
-//				incomingPacket >> temp;
-//				incomingPacket >> vec;
-//				for (int j = 0; j < vec.size(); j++)
-//				{
-//					if (vec.at(j) != m_clientId)
-//					{
-//						for (int i = 0; i < m_enemies.size(); i++)
-//						{
-//							if (m_enemies.at(i).id == vec.at(j))
-//								m_enemies.at(i).digging = true;
-//						}
-//					}
-//				}
-//
-//			}*/
-//			else if (type == ServerToClient::packageType::SpectateLobby)
-//			{
-//				incomingPacket >> m_lobbyId;
-//				incomingPacket >> m_lobbySettings;
-//
-//				clearTcpPacket(); //Ceate new header with correct lobbyId
-//
-//				m_teams = m_lobbySettings.teams;
-//
-//				m_clientType = ClientPlayerType::Spectator;
-//
-//				m_tcpPacket << ClientToServer::packageType::GetHistory;
-//
-//				m_tcpPacket << ClientToServer::packageType::SetName;
-//				m_tcpPacket << m_name;
-//
-//				m_gameState = ClientGameState::spectateGame;
-//			}
-//			else if (type == ServerToClient::packageType::History)
-//			{
-//				std::cout << "History\n";
-//				std::vector<NetShared::Explosion> expVec;
-//				std::vector<NetShared::MineralDamage> minVec;
-//				incomingPacket >> expVec;
-//				incomingPacket >> minVec;
-//
-//				for (int i = 0; i < expVec.size(); i++)
-//					m_explosions.push_back(expVec.at(i));
-//
-//				for (int i = 0; i < minVec.size(); i++)
-//					m_receivedMineralDamage.push_back(minVec.at(i));
-//			}
-//			else if (type == ServerToClient::packageType::LeaveLobby)
-//			{
-//				m_lobbyId = UINT8_MAX;
-//				m_readySet.clear();
-//				m_gameState = ClientGameState::lobbyList;
-//				m_gameTimeLimit = -1.0f;
-//			}
-//			else if (type == ServerToClient::packageType::KillfeedData)
-//			{
-//				ServerToClient::Killfeed killfeedEntry;
-//				incomingPacket >> killfeedEntry;
-//
-//				UpdateKillfeedEvent event;
-//				event.murder = std::wstring(killfeedEntry.killer.begin(), killfeedEntry.killer.end());
-//				event.victim = std::wstring(killfeedEntry.victim.begin(), killfeedEntry.victim.end());
-//				if (killfeedEntry.damageType == NetShared::DamageType::Dynamite)
-//					event.weapon = L"bomb.svg";
-//				else if (killfeedEntry.damageType == NetShared::DamageType::Pickaxe)
-//					event.weapon = L"pickaxe.svg";
-//				else if (killfeedEntry.damageType == NetShared::DamageType::Bug)
-//				{
-//					event.murder = L"Larry"; // overwrite murderer
-//					event.weapon = L"bugKill.svg";
-//				}
-//				else
-//					event.weapon = L"crown.svg";
-//				event.dispatch();
-//			}
-//			else if (type == ServerToClient::packageType::MineralDropStream)
-//			{
-//				/*
-//				std::vector<NetShared::MineralDropData> vec;
-//					incomingPacket >> temp;
-//					incomingPacket >> vec;
-//
-//					m_allMineralDropMutex->lock();
-//					m_allMineralStream->push_back(vec);
-//					m_allMineralDropMutex->unlock();
-//				*/
-//			}
-//			else if (type == ServerToClient::packageType::ShardClaimed)
-//			{
-//				int id;
-//				incomingPacket >> id;
-//
-//				for (int i = 0; i < m_clientMineralStream.size(); i++)
-//				{
-//					if (m_clientMineralStream.at(i)->getDropId() == id)
-//					{
-//						m_clientMineralStream.at(i)->markForDeletion();
-//						m_clientMineralStream.erase(m_clientMineralStream.begin() + i);
-//						break;
-//					}
-//				}
-//			}
-//			/*else if (type == ServerToClient::packageType::Animation)
-//			{
-//				std::vector<NetShared::AnimationEvent> animations;
-//				incomingPacket >> temp;
-//				incomingPacket >> animations;
-//
-//				m_animationMutex->lock();
-//				for (int i = 0; i < animations.size(); i++)
-//					m_animationEvents->push_back(animations.at(i));
-//				m_animationMutex->unlock();
-//			}*/
-//			else if (type == ServerToClient::packageType::NotifyPlayerDamage)
-//			{
-//				ClientToServer::PlayerDamage damageInfo;
-//				incomingPacket >> damageInfo;
-//
-//				PlayerDamagedEvent playerDamagedEvent;
-//				playerDamagedEvent.damage = damageInfo.dmg;
-//				playerDamagedEvent.sourceId = damageInfo.damageSourceID;
-//				playerDamagedEvent.targetId = damageInfo.targetID;
-//				playerDamagedEvent.damageType = damageInfo.damageType;
-//				playerDamagedEvent.dispatch();
-//			}
-//			else if (type == ServerToClient::GeneralBroadcast)
-//			{
-//				// read packet
-//				int networkID;
-//				incomingPacket >> networkID;
-//
-//				// add message to storage
-//				ObjectMessages* objMessages = nullptr;
-//				for (size_t i = 0; i < m_objectMessages.size(); i++)
-//				{
-//					if (m_objectMessages[i].m_networkID == networkID)
-//					{
-//						objMessages = &m_objectMessages[i];
-//						break;
-//					}
-//				}
-//				if (objMessages == nullptr)
-//				{
-//					m_objectMessages.push_back(ObjectMessages(networkID));
-//					objMessages = &m_objectMessages.back();
-//				}
-//				objMessages->m_messageQueue.push(incomingPacket);
-//				break; // have to break loop
-//			}
-//		}
-//
-//		m_receivedPacketsMutex.lock();
-//		m_receivedPackets.pop_front();
-//		m_receivedPacketsMutex.unlock();
-//	}
-//}
-
-//void Client::receivePackageForMultithreaded()
-//{
-//	DataStream packet;
-//	while (m_runThread)
-//	{
-//		if (m_gameState != ClientGameState::offline)
-//		{
-//			m_receiverTcpSocket.setBlocking(false);
-//			sf::Socket::Status status = m_receiverTcpSocket.receive(packet);
-//			m_receiverTcpSocket.setBlocking(true);
-//
-//			switch (status)
-//			{
-//			case sf::Socket::Done:
-//				m_receivedPacketsMutex.lock();
-//				m_receivedPackets.push_back(packet);
-//				m_receivedPacketsMutex.unlock();
-//
-//				m_tcpReceiveCounter++;
-//				break;
-//			case sf::Socket::NotReady:
-//				break;
-//			case sf::Socket::Partial:
-//				while (status == sf::Socket::Partial)
-//				{
-//					status = m_receiverTcpSocket.receive(packet);
-//				}
-//				break;
-//			case sf::Socket::Disconnected:
-//				//ErrorLogger::logWarning("Disconnected while receiving packages");
-//				disconnect();
-//				break;
-//			case sf::Socket::Error:
-//				//ErrorLogger::logError("Error receiving packages");
-//				disconnect();
-//				break;
-//			default:
-//				//ErrorLogger::logError("Unhandled Error receiving packages");
-//				break;
-//			}
-//		}
-//		else
-//		{
-//			Yield();
-//		}
-//	}
-//}
-
-//void Client::receiveUdpMessage()
-//{
-//	//Only used while in a lobby
-//	while (m_runUdpThread)
-//	{
-//		if (m_selector.wait(sf::seconds(0.01f)))
-//		{
-//			//Receive the packet
-//			DataStream incomingPacket;
-//			std::vector<PlayerData> playerData;
-//
-//			sf::IpAddress sender;
-//			unsigned short port;
-//			m_udpSocketMutex.lock();
-//			sf::Socket::Status status = m_udpSocket.receive(incomingPacket, sender, port);
-//			m_udpSocketMutex.unlock();
-//
-//			switch (status)
-//			{
-//			case sf::Socket::Done:
-//				//std::cout << "Received packet!" << std::endl;
-//				incomingPacket >> playerData;
-//
-//				if (playerData.size() > 0)
-//				{
-//					if (!m_useUdp)
-//					{
-//						m_tcpPacket << ClientToServer::packageType::RegainUDP;
-//					}
-//
-//					m_useUdp = true;
-//					m_udpTimer.reset();
-//
-//					m_workMutex.lock();
-//					handlePlayerData(playerData);
-//					m_workMutex.unlock();
-//				}
-//
-//				m_udpReceiveCounter++;
-//
-//				break;
-//			case sf::Socket::NotReady:
-//				std::cout << "Error receiving UDP packet : Not ready" << std::endl;
-//				break;
-//			case sf::Socket::Partial:
-//				std::cout << "Error receiving UDP packet : Partial" << std::endl;
-//				break;
-//			case sf::Socket::Disconnected:
-//				std::cout << "Error receiving UDP packet : Disconnected" << std::endl;
-//				break;
-//			case sf::Socket::Error:
-//				std::cout << "Error receiving UDP packet : Error" << std::endl;
-//				break;
-//			default:
-//				std::cout << "Error receiving UDP packet : Unhandled" << std::endl;
-//				break;
-//			}
-//		}
-//	}
-//	//std::cout << "receiveUdpMessage() thread ended." << std::endl;
-//}
-
-//void Client::senderThreadWork()
-//{
-//	Timer loopTimer;
-//	while (m_runThread)
-//	{
-//		while (m_outGoingPackets.size() > 0)
-//		{
-//			//Send the packet at the front of the queue
-//			sf::Socket::Status status = m_senderTcpSocket.send(m_outGoingPackets.front());
-//
-//			if (status == sf::Socket::Status::Disconnected)
-//			{
-//				//ErrorLogger::logWarning("Disconnected while sending packets");
-//				disconnect();
-//				m_outGoingMutex.lock();
-//				while (m_outGoingPackets.size() > 0)
-//				{
-//					m_outGoingPackets.pop();
-//				}
-//				m_outGoingMutex.unlock();
-//			}
-//			else
-//			{
-//				//Safely pop the queue
-//				m_outGoingMutex.lock();
-//				m_outGoingPackets.pop();
-//				m_outGoingMutex.unlock();
-//				m_tcpSendCounter++;
-//			}
-//		}
-//
-//		{
-//			//Lock that unlocks when falling out of scope (Might be super heavy to run)
-//			std::unique_lock<std::mutex> lock(m_senderThreadMutex);
-//			m_senderThreadFence.wait(lock, [this] {return m_outGoingPackets.size() > 0 || !m_runThread; });
-//		}
-//
-//	}
-//}
 
 void Client::handlePlayerData(std::vector<PlayerData> playerData)
 {
@@ -744,13 +156,9 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 		}
 	}
 
-	//m_allMineralDropMutex->lock();
 	m_allMineralStream->push_back(activeMineralShards);
-	//m_allMineralDropMutex->unlock();
 
-	//m_enemyBombMutex->lock();
 	m_bombDataStream->push_back(activeBombs);
-	//m_enemyBombMutex->unlock();
 
 	//Remove players not in lobby
 	for (int i = 0; i < m_enemies.size(); i++)
@@ -769,7 +177,6 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 
 bool Client::getPlayerStatsFromID(int serverID, ServerToClient::ScoreBoardData& stats)
 {
-	//m_workMutex.lock();
 	bool found = false;
 	for (size_t ists = 0; ists < m_playerStats.size(); ists++)
 	{
@@ -780,46 +187,20 @@ bool Client::getPlayerStatsFromID(int serverID, ServerToClient::ScoreBoardData& 
 			break;
 		}
 	}
-	//m_workMutex.unlock();
 	return found;
 }
 
 ServerToClient::ScoreBoardData Client::getPlayerStats(size_t idx)
 {
-	//m_workMutex.lock();
 	ServerToClient::ScoreBoardData ret = m_playerStats[idx];
-	//m_workMutex.unlock();
 	return ret;
 }
 
 size_t Client::getPlayerStatCount()
 {
-	//m_workMutex.lock();
 	size_t count = m_playerStats.size();
-	//m_workMutex.unlock();
 	return count;
 }
-
-//void Client::startReceivingThread()
-//{
-//	//Start regular receiver thread
-//	m_runThread = true;
-//	m_receivePacketThread = new std::thread(&Client::receivePackageForMultithreaded, this);
-//	m_senderPacketThread = new std::thread(&Client::senderThreadWork, this);
-//
-//	std::cout << "TCP receiver thread ID :" << std::hex << m_receivePacketThread->get_id() << std::endl;
-//	std::cout << "TCP sender thread ID :" << std::hex << m_senderPacketThread->get_id() << std::endl;
-//
-//	//Start UDP receiver thread
-//	m_udpSocket.setBlocking(true);
-//	m_udpSocket.bind(m_udpSocket.AnyPort);
-//	m_selector.add(m_udpSocket);
-//	m_runUdpThread = true;
-//	m_udpReceiverThread = new std::thread(&Client::receiveUdpMessage, this);
-//	std::cout << "UDP thread ID :" << std::hex << m_udpReceiverThread->get_id() << std::endl;
-//
-//	std::cout << std::dec;
-//}
 
 void Client::sendClientInfoToServer() //UDP
 {
@@ -832,44 +213,7 @@ void Client::sendClientInfoToServer() //UDP
 	clientInfo.rotation = Graphics::getInstance()->getCamera(0).getRotation();
 
 	sendLobbyMessage(ClientToServer::LobbyMessage::PlayerData_UDP, clientInfo, false);
-
-	//DataStream packet;
-	//packet << clientInfo;
-	//m_udpSocketMutex.lock();
-	//m_udpSocket.send(packet, m_serverIP, SERVER_PORT);
-	//m_udpSocketMutex.unlock();
-
-	//m_udpSendCounter++;
 }
-
-//bool Client::attemptConnection()
-//{
-//	bool isConnected = true;
-//	// Connect sender
-//	unsigned short senderPort = SERVER_PORT;
-//	sf::Socket::Status senderStatus = m_senderTcpSocket.connect(m_serverIP, senderPort, sf::seconds(3));
-//	if (senderStatus != sf::Socket::Done) {
-//		std::cout << "Error connecting to Server (port " + std::to_string(senderPort) + "). Status: " << senderStatus << std::endl;
-//		isConnected = false;
-//	}
-//	else {
-//		// Connect receiver
-//		unsigned short receiverPort = SERVER_PORT + 1;
-//		sf::Socket::Status receiverStatus = m_receiverTcpSocket.connect(m_serverIP, receiverPort, sf::seconds(3));;
-//		if (receiverStatus != sf::Socket::Done) {
-//			std::cout << "Error connecting to Server (port " + std::to_string(receiverPort) + "). Status: " << receiverPort << std::endl;
-//			isConnected = false;
-//		}
-//	}
-//
-//	if (isConnected) {
-//		m_lobbyId = UINT8_MAX;
-//		m_chatText.append("Connected to server\n");
-//		m_gameState = ClientGameState::lobbyList;
-//		startReceivingThread();
-//	}
-//	return isConnected;
-//}
 
 void Client::dealDamageToPlayer(int id, float dmg, int sourceID, NetShared::DamageType damageType)
 {
@@ -905,16 +249,6 @@ std::queue<DataStream>* Client::getObjectMessageQueue(int networkID)
 			return &m_objectMessages[i].m_messageQueue;
 	return nullptr;
 }
-
-//DataStream Client::createClientPacket() const
-//{
-//	DataStream packet;
-//	ClientToServer::Header header;
-//	header.clientId = m_clientId;
-//	header.lobbyId = m_lobbyId;
-//	packet << header;
-//	return packet;
-//}
 
 void Client::addScore(int score)
 {
@@ -975,15 +309,9 @@ void Client::respawn()
 void Client::resetClientInfo()
 {
 	std::cout << "resetClientInfo(): Disconnecting..." << std::endl;
-	//m_runThread = false;
-	//m_senderThreadFence.notify_all();
-	//m_senderTcpSocket.disconnect();
-	//m_receiverTcpSocket.disconnect();
-	//m_runUdpThread = false;
+
 	m_networkActive = false;
-	//m_clientId = NULL;
 	m_lobbyId = UINT8_MAX;
-	//m_lobbys.clear();
 	m_gameState = ClientGameState::offline;
 	m_inGroup = false;
 	m_groupInfo = NetShared::GroupInfo();
@@ -991,53 +319,13 @@ void Client::resetClientInfo()
 
 	m_isAttemptingToConnect = false;
 
-	//m_clientMineralDropMutex->lock();
 	m_clientMineralStream.clear();
-	//m_clientMineralDropMutex->unlock();
 
-	//m_allMineralDropMutex->lock();
 	m_allMineralStream->clear();
-	//m_allMineralDropMutex->unlock();
 
 	m_playerStats.clear();
 	m_enemies.clear();
-
-	//m_outGoingMutex.lock();
-	//while (m_outGoingPackets.size() > 0)
-	//	m_outGoingPackets.pop();
-	//m_outGoingMutex.unlock();
-
-	//if (m_receivePacketThread != nullptr)
-	//{
-	//	//If we have a thread dedicated to receiving packets, not needed while not connected
-	//	std::cout << "Destroying the TCP receiver thread because we arent connected" << std::endl;
-	//	m_receivePacketThread->join();
-	//	delete m_receivePacketThread;
-	//	m_receivePacketThread = nullptr;
-	//}
-	//if (m_senderPacketThread != nullptr)
-	//{
-	//	//If we have a thread dedicated to receiving packets, not needed while not connected
-	//	std::cout << "Destroying the TCP sender thread because we arent connected" << std::endl;
-	//	m_senderPacketThread->join();
-	//	delete m_senderPacketThread;
-	//	m_senderPacketThread = nullptr;
-	//}
-	//if (m_udpReceiverThread != nullptr)
-	//{
-	//	m_udpReceiverThread->join();
-	//	std::cout << "Destroying the UDP thread because we arent connected" << std::endl;
-	//	delete m_udpReceiverThread;
-	//	m_udpReceiverThread = nullptr;
-	//}
-
-	//clearTcpPacket();
 }
-
-//void Client::disconnect()
-//{
-//	m_gameState = ClientGameState::disconnected;
-//}
 
 void Client::resetScoreBoard()
 {
@@ -1133,9 +421,7 @@ void Client::onMessage(int id, DataStream receivedPacket)
 
 		for (int i = 0; i < vec.size(); i++)
 		{
-			//m_dropEventsMutex->lock();
 			m_dropEvents->push_back(vec.at(i));
-			//m_dropEventsMutex->unlock();
 		}
 	}
 	else if (type == ServerToClient::packageType::PowerupEvent)
@@ -1145,9 +431,7 @@ void Client::onMessage(int id, DataStream receivedPacket)
 
 		for (int i = 0; i < vec.size(); i++)
 		{
-			//m_powerupMutex->lock();
 			m_powerupEvents->push_back(vec.at(i));
-			//m_powerupMutex->unlock();
 		}
 	}
 	else if (type == ServerToClient::packageType::PowerupBoxEvent)
@@ -1157,9 +441,7 @@ void Client::onMessage(int id, DataStream receivedPacket)
 
 		for (int i = 0; i < vec.size(); i++)
 		{
-			//m_powerupBoxMutex->lock();
 			m_powerupBoxEvents->push_back(vec.at(i));
-			//m_powerupBoxMutex->unlock();
 		}
 	}
 	else if (type == ServerToClient::packageType::DamageDecorEvent)
@@ -1169,9 +451,7 @@ void Client::onMessage(int id, DataStream receivedPacket)
 
 		for (int i = 0; i < vec.size(); i++)
 		{
-			//m_decorDestructionMutex->lock();
 			m_decorDestructionEvents->push_back(vec.at(i));
-			//m_decorDestructionMutex->unlock();
 		}
 	}
 	else if (type == ServerToClient::packageType::ReadyData)
@@ -1271,13 +551,9 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		resetReadySet();
 		m_gameState = ClientGameState::scoreboard;
 
-		//m_clientMineralDropMutex->lock();
 		m_clientMineralStream.clear();
-		//m_clientMineralDropMutex->unlock();
 
-		//m_allMineralDropMutex->lock();
 		m_allMineralStream->clear();
-		//m_allMineralDropMutex->unlock();
 
 		m_claimedMineralShards.clear();
 	}
@@ -1293,13 +569,9 @@ void Client::onMessage(int id, DataStream receivedPacket)
 	}
 	else if (type == ServerToClient::packageType::Loaded)
 	{
-		//m_clientMineralDropMutex->lock();
 		m_clientMineralStream.clear();
-		//m_clientMineralDropMutex->unlock();
 
-		//m_allMineralDropMutex->lock();
 		m_allMineralStream->clear();
-		//m_allMineralDropMutex->unlock();
 
 		if (m_gameState != ClientGameState::spectateGame)
 			m_gameState = ClientGameState::inGame;
@@ -1326,8 +598,6 @@ void Client::onMessage(int id, DataStream receivedPacket)
 	{
 		receivedPacket >> m_lobbyId;
 		receivedPacket >> m_lobbySettings;
-
-		//clearTcpPacket(); //Ceate new header with correct lobbyId
 
 		m_teams = m_lobbySettings.teams;
 
@@ -1479,71 +749,13 @@ ClientId Client::getClientId() const
 
 void Client::update(double dt)
 {
-	//m_performanceTimer += dt;
-	//if (m_performanceTimer > 1.0)
-	//{
-	//	m_udpReceivedPerSecond = m_udpReceiveCounter - m_udpReceiveCounterPrevious;
-	//	m_udpSentPerSecond = m_udpSendCounter - m_udpSendCounterPrevious;
-	//	m_tcpReceivedPerSecond = m_tcpReceiveCounter - m_tcpReceiveCounterPrevious;
-	//	m_tcpSentPerSecond = m_tcpSendCounter - m_tcpSendCounterPrevious;
-
-	//	m_performanceTimer = 0.0;
-	//	m_udpReceiveCounterPrevious = m_udpReceiveCounter;
-	//	m_udpSendCounterPrevious = m_udpSendCounter;
-	//	m_tcpReceiveCounterPrevious = m_tcpReceiveCounter;
-	//	m_tcpSendCounterPrevious = m_tcpSendCounter;
-	//}
-	
 	if (m_gameState == ClientGameState::disconnected)
 		ServerConnection::disconnect();
 
 	ServerConnection::update(dt);
 
 	tick();
-
-	//if (m_networkActive)
-	//{
-	//	ThreadPool::getInstance()->queue([this] {
-	//		this->run();
-	//		});
-	//}
 }
-
-//void Client::run()
-//{
-//	if (m_workMutex.try_lock())
-//	{
-//		//Only one thread to work with networking at any given time
-//
-//		if (m_gameState == ClientGameState::disconnected)
-//			resetClientInfo();
-//		else {
-//			if (m_gameState == ClientGameState::offline)
-//			{
-//				//Connect to the server
-//				attemptConnection();
-//			}
-//
-//			if (m_gameState != ClientGameState::offline) //Dont else this as the two if statements can happen simultaneously
-//			{
-//				m_udpTimer.update();
-//				if (m_udpTimer.getTimePassed() > 1)
-//				{
-//					if ((m_gameState == ClientGameState::inGame || m_gameState == ClientGameState::spectateGame) && m_useUdp)
-//					{
-//						m_useUdp = false;
-//						m_tcpPacket << ClientToServer::packageType::LostUDP;
-//					}
-//				}
-//
-//				tick();
-//
-//				handlePackages();
-//			}
-//		}
-//		m_workMutex.unlock();
-//	}
-//}
 
 void Client::tick()
 {
@@ -1565,9 +777,7 @@ void Client::tick()
 			{
 				if (m_clientDynamites.at(i)->haveExploded())
 				{
-					//m_clientBombMutex->lock();
 					m_clientDynamites.erase(m_clientDynamites.begin() + i);
-					//m_clientBombMutex->unlock();
 				}
 				else
 				{
@@ -1594,9 +804,7 @@ void Client::tick()
 				{
 					if (m_clientMineralStream.at(i)->isMarkedForDeletion())
 					{
-						//m_clientMineralDropMutex->lock();
 						m_clientMineralStream.erase(m_clientMineralStream.begin() + i);
-						//m_clientMineralDropMutex->unlock();
 					}
 				}
 			}
@@ -1620,27 +828,8 @@ void Client::tick()
 			//--UDP--
 			sendClientInfoToServer();
 		}
-
-
-		//--TCP--
-		//sf::Socket::Status status = sf::Socket::Status::NotReady;
-
-		//DataStream temp = m_tcpPacket;
-
-		//clearTcpPacket();
-
-		//pushToOutGoingPackets(temp);
 	}
 }
-
-//void Client::setServerIP(std::string ip)
-//{
-//	m_senderTcpSocket.disconnect();
-//	m_receiverTcpSocket.disconnect();
-//	resetClientInfo();
-//	m_gameState = ClientGameState::offline;
-//	m_serverIP = ip;
-//}
 
 void Client::addHealth(float health)
 {
@@ -1715,9 +904,7 @@ void Client::addToClientDynamites(std::shared_ptr<Dynamite> d)
 {
 	if (m_gameState != ClientGameState::offline)
 	{
-		//m_clientBombMutex->lock();
 		m_clientDynamites.push_back(d);
-		//m_clientBombMutex->unlock();
 	}
 }
 
@@ -1725,9 +912,7 @@ void Client::addToClientMineralDropStream(std::shared_ptr<MineralShard> m)
 {
 	if (m_gameState != ClientGameState::offline)
 	{
-		//m_clientMineralDropMutex->lock();
 		m_clientMineralStream.push_back(m);
-		//m_clientMineralDropMutex->unlock();
 	}
 }
 
@@ -1751,14 +936,6 @@ bool Client::claimMineralDrop(int id, int score)
 	return canBeClaimed;
 
 }
-
-//void Client::pushToOutGoingPackets(const DataStream& packet)
-//{
-//	m_outGoingMutex.lock();
-//	m_outGoingPackets.push(packet);
-//	m_outGoingMutex.unlock();
-//	m_senderThreadFence.notify_all();
-//}
 
 void Client::setReady(bool status)
 {
@@ -1854,12 +1031,3 @@ void Client::leaveMatchmaking()
 {
 	sendServerMessage(ClientToServer::ServerMessage::LeaveMatchmaking);
 }
-
-//void Client::clearTcpPacket()
-//{
-//	m_tcpPacket.clear();
-//	ClientToServer::Header header;
-//	header.clientId = m_clientId;
-//	header.lobbyId = m_lobbyId;
-//	m_tcpPacket << header;
-//}
