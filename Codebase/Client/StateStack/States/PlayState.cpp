@@ -611,7 +611,7 @@ void PlayState::update(double dt)
 				stats.append("Inventory: " + std::to_string(sortedStatsGroupedByColor[col].at(i).inventory));
 
 				// Information for playerInformation widget
-				int id = sortedStatsGroupedByColor[col].at(i).id;
+				ClientId id = sortedStatsGroupedByColor[col].at(i).id;
 				std::wstring name = std::wstring(sortedStatsGroupedByColor[col].at(i).name.begin(), sortedStatsGroupedByColor[col].at(i).name.end());
 				std::wstring inventory = std::to_wstring(sortedStatsGroupedByColor[col].at(i).inventory);
 				std::wstring deposit = std::to_wstring(sortedStatsGroupedByColor[col].at(i).bank);

@@ -539,7 +539,7 @@ float PlayerClient::getMaxHealth() const
 	return m_maxHealth;
 }
 
-int PlayerClient::getId()
+ClientId PlayerClient::getId()
 {
 	return m_playerId;
 }
@@ -584,7 +584,7 @@ void PlayerClient::respawn()
 	sendMineralsToHUD();
 }
 
-void PlayerClient::takeDamage(float damage, int source, int target, NetShared::DamageType damageType)
+void PlayerClient::takeDamage(float damage, ClientId source, ClientId target, NetShared::DamageType damageType)
 {
 	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getClientId(), damage, source, damageType);
 	sendHealthFeedback();
@@ -1073,7 +1073,7 @@ void PlayerClient::sweepForEnemyPlayers()
 					if (temp->getClassID() == Identifier::GetClassID<EnemyPlayer>())
 					{
 						EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
-						int id = tempEnemy->getServerId();
+						ClientId id = tempEnemy->getServerId();
 						Client::getInstance()->dealDamageToPlayer(id, m_pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe);
 						tempEnemy->setHit(true);
 						RenderHitMarkerEvent event;

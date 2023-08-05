@@ -55,9 +55,9 @@ bool LobbyUIState::isNumber(const std::wstring& str)
 	return isNumber;
 }
 
-void LobbyUIState::setColorSelectionSectionPosition(int clientId)
+void LobbyUIState::setColorSelectionSectionPosition(ClientId clientId)
 {
-	if (clientId == -1)
+	if (clientId == 0)
 		return;
 
 	float itemHeight = 25;
@@ -87,7 +87,7 @@ void LobbyUIState::setColorSelectionSectionPosition(int clientId)
 	}
 }
 
-void LobbyUIState::updatePlayerBackground(int clientId)
+void LobbyUIState::updatePlayerBackground(ClientId clientId)
 {
 	// find index
 	const std::vector<ServerToClient::ReadySet>& players = Client::getInstance()->m_readySet;
@@ -679,7 +679,7 @@ void LobbyUIState::update(double dt)
 			bool localPlayerInTeam = false;
 			for (size_t iPlayer = 0; iPlayer < m_teamPlayers[iTeam].size(); iPlayer++)
 			{
-				if (firstEmpty == -1 && m_teamPlayers[iTeam][iPlayer].readySet.playerId == -1)
+				if (firstEmpty == -1 && m_teamPlayers[iTeam][iPlayer].readySet.playerId == 0)
 					firstEmpty = (int)iPlayer;
 				if (m_teamPlayers[iTeam][iPlayer].readySet.playerId == Client::getInstance()->getClientId())
 					localPlayerInTeam = true;

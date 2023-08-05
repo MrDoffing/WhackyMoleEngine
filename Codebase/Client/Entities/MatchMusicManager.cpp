@@ -105,14 +105,14 @@ void MatchMusicManager::update(double dt)
 				for (size_t iTeam = 0; iTeam < teamScores.size(); iTeam++)
 				{
 					if (playerStat.color == teamScores[iTeam].teamColor) {
-						teamIdx = iTeam;
+						teamIdx = (int)iTeam;
 						break;
 					}
 				}
 				if (teamIdx == -1) {
 					// add team
 					teamScores.push_back(TeamScore(playerStat.color));
-					teamIdx = teamScores.size() - 1;
+					teamIdx = (int)teamScores.size() - 1;
 				}
 				// accumulate score to team
 				TeamScore& team = teamScores[teamIdx];
