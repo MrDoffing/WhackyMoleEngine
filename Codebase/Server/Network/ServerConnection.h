@@ -18,6 +18,8 @@ private:
 	virtual void onDisconnect() = 0;
 	virtual void onMessage(int id, sf::Packet packet) = 0;
 
+	virtual std::string prettyPrintBytes(float bytes);
+
 	// client connection state
 	// All connection changes are handled through this callback
 	STEAM_CALLBACK(ServerConnection, onNetConnectionStatusChanged, SteamNetConnectionStatusChangedCallback_t);
@@ -41,6 +43,8 @@ public:
 	void send(int id, ProtocolMode mode = ProtocolMode::TCP);
 	template<typename STRUCT>
 	void send(int id, const STRUCT& data, ProtocolMode mode = ProtocolMode::TCP);
+
+	void imguiNetworkStats();
 
 	ServerConnection();
 	~ServerConnection();

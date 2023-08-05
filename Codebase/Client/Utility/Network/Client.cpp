@@ -104,6 +104,11 @@ void Client::imguiProperties()
 	//ImGui::BulletText("UDP sent/second: %i", m_udpSentPerSecond);
 }
 
+void Client::imguiNetworkStats()
+{
+	ServerConnection::imguiNetworkStats();
+}
+
 //void Client::handlePackages()
 //{
 //	while (m_receivedPackets.size() > 0)
