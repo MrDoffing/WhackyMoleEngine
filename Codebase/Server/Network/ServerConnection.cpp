@@ -25,7 +25,7 @@ void ServerConnection::update(double dt)
 		SteamNetworkingMessage_t* msg = nullptr;
 		int maxMessages = 1;
 		if (SteamNetworkingSockets()->ReceiveMessagesOnConnection(m_hServerConnection, &msg, maxMessages) > 0) {
-			sf::Packet packet;
+			DataStream packet;
 			packet.append(msg->GetData(), msg->GetSize());
 
 			int id;
@@ -104,15 +104,18 @@ void ServerConnection::imguiNetworkStats()
 	SteamNetConnectionRealTimeStatus_t rts;
 	EResult res = SteamNetworkingSockets()->GetConnectionRealTimeStatus(m_hServerConnection, &rts, 0, nullptr);
 	if (res == EResult::k_EResultOK) {
-		ImGui::Text("State: %i", rts.m_eState);
-		ImGui::Text("Ping: %i", rts.m_nPing);
-		ImGui::Text("Packets In (packets/s): %.2f", rts.m_flInPacketsPerSec);
-		ImGui::Text("Bytes In (B/s): %s", prettyPrintBytes(rts.m_flInBytesPerSec).c_str());
-		ImGui::Text("Packets Out (packets/s): %.2f", rts.m_flOutPacketsPerSec);
-		ImGui::Text("Bytes Out (B/s): %s", prettyPrintBytes(rts.m_flOutBytesPerSec).c_str());
-		ImGui::Text("Max Send Rate (B/s): %s", prettyPrintBytes(rts.m_nSendRateBytesPerSecond).c_str());
-		ImGui::Text("Queue Time: %.2f sec", double(rts.m_usecQueueTime / 1000) / 1000.); // only works with one lane!
+		ImGui::Text("State                          : %i", rts.m_eState);
+		ImGui::Text("Ping                           : %i ms", rts.m_nPing);
+		ImGui::Text("Packets In (packets/s)         : %.2f", rts.m_flInPacketsPerSec);
+		ImGui::Text("Bytes In (B/s)                 : %s", prettyPrintBytes(rts.m_flInBytesPerSec).c_str());
+		ImGui::Text("Packets Out (packets/s)        : %.2f", rts.m_flOutPacketsPerSec);
+		ImGui::Text("Bytes Out (B/s)                : %s", prettyPrintBytes(rts.m_flOutBytesPerSec).c_str());
+		ImGui::Text("Max Send Rate (B/s)            : %s", prettyPrintBytes(rts.m_nSendRateBytesPerSecond).c_str());
+		ImGui::Text("Queue Time                     : %.2f sec", double(rts.m_usecQueueTime / 1000) / 1000.); // only works with one lane!
 		ImGui::Text("Pending (Unreliable + Reliable): %s + %s", prettyPrintBytes((float)rts.m_cbPendingUnreliable).c_str(), prettyPrintBytes((float)rts.m_cbPendingReliable).c_str());
+		ImGui::Text("Acknowledgement Queue          : %s", prettyPrintBytes(rts.m_cbSentUnackedReliable).c_str());
+		ImGui::Text("Connection Quality (Local)     : %i%%", int(rts.m_flConnectionQualityLocal * 100));
+		ImGui::Text("Connection Quality (Remote)    : %i%%", int(rts.m_flConnectionQualityRemote * 100));
 	}
 	else if (res == EResult::k_EResultNoConnection) {
 		ImGui::Text("No Connection!");
@@ -154,14 +157,14 @@ ClientId ServerConnection::getClientId() const
 	return m_clientId;
 }
 
-sf::Packet ServerConnection::createMessage(int id)
+DataStream ServerConnection::createMessage(int id)
 {
-	sf::Packet packet;
+	DataStream packet;
 	packet << id;
 	return packet;
 }
 
-void ServerConnection::send(sf::Packet& packet, ProtocolMode mode)
+void ServerConnection::send(DataStream& packet, ProtocolMode mode)
 {
 	if (m_hServerConnection == k_HSteamNetConnection_Invalid)
 		return;
@@ -179,7 +182,7 @@ void ServerConnection::send(sf::Packet& packet, ProtocolMode mode)
 		flags = k_nSteamNetworkingSend_Reliable;
 		break;
 	}
-	EResult res = SteamNetworkingSockets()->SendMessageToConnection(m_hServerConnection, packet.getData(), packet.getDataSize(), flags, nullptr);
+	EResult res = SteamNetworkingSockets()->SendMessageToConnection(m_hServerConnection, packet.getDataPtr(), packet.getDataSize(), flags, nullptr);
 	switch (res)
 	{
 	case k_EResultOK:
@@ -205,6 +208,6 @@ void ServerConnection::send(sf::Packet& packet, ProtocolMode mode)
 
 void ServerConnection::send(int id, ProtocolMode mode)
 {
-	sf::Packet packet = createMessage(id);
+	DataStream packet = createMessage(id);
 	send(packet, mode);
 }

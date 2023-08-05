@@ -31,7 +31,7 @@ private:
 	enum SceneMessageType {
 		MT_CreateObject
 	};
-	void onMessage(int type, sf::Packet& message) override;
+	void onMessage(int type, DataStream& message) override;
 
 public:
 	// GameObjects

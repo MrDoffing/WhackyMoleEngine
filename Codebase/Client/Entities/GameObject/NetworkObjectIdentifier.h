@@ -1,6 +1,7 @@
 #pragma once
+#include "DataStream.h"
 
-typedef sf::Packet ObjectPacket;
+typedef DataStream ObjectPacket;
 
 class NetworkObjectIdentifier {
 public:
@@ -22,7 +23,7 @@ protected:
 	ObjectPacket createObjectMessage(int packetType) const;
 	void broadcastMessage(ObjectPacket& packet);
 
-	virtual void onMessage(int type, sf::Packet& message) = 0;
+	virtual void onMessage(int type, DataStream& message) = 0;
 
 public:
 	static int CreateNetworkID();

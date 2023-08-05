@@ -114,7 +114,7 @@ void Client::imguiNetworkStats()
 //	while (m_receivedPackets.size() > 0)
 //	{
 //		m_receivedPacketsMutex.lock();
-//		sf::Packet incomingPacket = m_receivedPackets.front();
+//		DataStream incomingPacket = m_receivedPackets.front();
 //		m_receivedPacketsMutex.unlock();
 //
 //		ServerToClient::packageType type;
@@ -504,7 +504,7 @@ void Client::imguiNetworkStats()
 
 //void Client::receivePackageForMultithreaded()
 //{
-//	sf::Packet packet;
+//	DataStream packet;
 //	while (m_runThread)
 //	{
 //		if (m_gameState != ClientGameState::offline)
@@ -558,7 +558,7 @@ void Client::imguiNetworkStats()
 //		if (m_selector.wait(sf::seconds(0.01f)))
 //		{
 //			//Receive the packet
-//			sf::Packet incomingPacket;
+//			DataStream incomingPacket;
 //			std::vector<PlayerData> playerData;
 //
 //			sf::IpAddress sender;
@@ -833,7 +833,7 @@ void Client::sendClientInfoToServer() //UDP
 
 	sendLobbyMessage(ClientToServer::LobbyMessage::PlayerData_UDP, clientInfo, ProtocolMode::UDP);
 
-	//sf::Packet packet;
+	//DataStream packet;
 	//packet << clientInfo;
 	//m_udpSocketMutex.lock();
 	//m_udpSocket.send(packet, m_serverIP, SERVER_PORT);
@@ -898,7 +898,7 @@ void Client::dealDamageToMineral(int id, int dmg)
 	}
 }
 
-std::queue<sf::Packet>* Client::getObjectMessageQueue(int networkID)
+std::queue<DataStream>* Client::getObjectMessageQueue(int networkID)
 {
 	for (size_t i = 0; i < m_objectMessages.size(); i++)
 		if (m_objectMessages[i].m_networkID == networkID)
@@ -906,9 +906,9 @@ std::queue<sf::Packet>* Client::getObjectMessageQueue(int networkID)
 	return nullptr;
 }
 
-//sf::Packet Client::createClientPacket() const
+//DataStream Client::createClientPacket() const
 //{
-//	sf::Packet packet;
+//	DataStream packet;
 //	ClientToServer::Header header;
 //	header.clientId = m_clientId;
 //	header.lobbyId = m_lobbyId;
@@ -1058,14 +1058,14 @@ void Client::sendServerMessage(ServerPacket& packet, ProtocolMode mode)
 }
 LobbyPacket Client::createLobbyMessage(ClientToServer::LobbyMessage id)
 {
-	sf::Packet packet = ServerConnection::createMessage((int)ClientToServer::ServerMessage::MessageToLobby);
+	DataStream packet = ServerConnection::createMessage((int)ClientToServer::ServerMessage::MessageToLobby);
 	packet << m_lobbyId;
 	packet << (int)id;
 	return packet;
 }
 void Client::sendLobbyMessage(ClientToServer::LobbyMessage id, ProtocolMode mode)
 {
-	sf::Packet packet = createLobbyMessage(id);
+	DataStream packet = createLobbyMessage(id);
 	ServerConnection::send(packet, mode);
 }
 void Client::sendLobbyMessage(LobbyPacket& packet, ProtocolMode mode)
@@ -1095,7 +1095,7 @@ void Client::onDisconnect()
 	resetClientInfo();
 }
 
-void Client::onMessage(int id, sf::Packet receivedPacket)
+void Client::onMessage(int id, DataStream receivedPacket)
 {
 	ServerToClient::packageType type = (ServerToClient::packageType)id;
 	if (type == ServerToClient::packageType::Ping && m_lobbyId != UINT8_MAX)
@@ -1620,7 +1620,7 @@ void Client::tick()
 		//--TCP--
 		//sf::Socket::Status status = sf::Socket::Status::NotReady;
 
-		//sf::Packet temp = m_tcpPacket;
+		//DataStream temp = m_tcpPacket;
 
 		//clearTcpPacket();
 
@@ -1747,7 +1747,7 @@ bool Client::claimMineralDrop(int id, int score)
 
 }
 
-//void Client::pushToOutGoingPackets(const sf::Packet& packet)
+//void Client::pushToOutGoingPackets(const DataStream& packet)
 //{
 //	m_outGoingMutex.lock();
 //	m_outGoingPackets.push(packet);

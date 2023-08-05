@@ -177,6 +177,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\IO\GamePadHandler.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\IO\IOHandler.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\IO\JoyShock.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Network\DataStream.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Network\GameClientConnection.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Profiler\GPUMeasurement.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\ThreadedResource.h" />
@@ -220,7 +221,6 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Game.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Network\ClientConnection.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Network\Network.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Server\Network\NetworkUtil.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Network\ServerConnection.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Server\ClientGroup.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Server\Lobby.h" />
@@ -385,6 +385,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\IO\GamePadHandler.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\IO\IOHandler.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\IO\JoyShock.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Network\DataStream.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Network\GameClientConnection.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Profiler\GPUMeasurement.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\ThreadedResource.cpp" />

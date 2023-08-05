@@ -168,7 +168,7 @@ Server::~Server()
 //		}
 //		else if (type == ClientToServer::packageType::GetLobbyList)
 //		{
-//			sf::Packet packet;
+//			DataStream packet;
 //			packet << ServerToClient::packageType::LobbyList;
 //
 //			std::vector<NetShared::LobbyInfo> vec;
@@ -596,7 +596,7 @@ void Server::imguiProperties()
 //				bool succeeded = false;
 //				std::shared_ptr<GameClientConnection> client = std::make_shared<GameClientConnection>();
 //
-//				sf::Packet packet;
+//				DataStream packet;
 //				switch (acceptingStatus)
 //				{
 //				case sf::Socket::Done:
@@ -655,7 +655,7 @@ void Server::imguiProperties()
 //	while (client->isConnected())
 //	{
 //		//Receive the packet
-//		sf::Packet incomingPacket;
+//		DataStream incomingPacket;
 //
 //		//ClientToServerMessage csm;
 //		ClientToServer::CSM csm;
@@ -734,7 +734,7 @@ void Server::imguiProperties()
 //		if (m_udpSelector.wait(sf::seconds(0.1f)))
 //		{
 //			//Varibles used for receiving packet
-//			sf::Packet incomingPacket;
+//			DataStream incomingPacket;
 //			ClientInformation clientInfo;
 //			sf::IpAddress sender;
 //			unsigned short port;
@@ -854,7 +854,7 @@ void Server::connectToMatchmaking(const std::shared_ptr<ClientGroup>& group, con
 
 	std::cout << "Connecing group " << group->getId() << " to matchmaking." << std::endl;
 
-	sf::Packet packet = ClientConnection::createMessage(ServerToClient::packageType::JoinedMatchmaking);
+	DataStream packet = ClientConnection::createMessage(ServerToClient::packageType::JoinedMatchmaking);
 	group->sendPacket(packet);
 }
 
@@ -872,7 +872,7 @@ void Server::disconnectFromMatchmaking(const std::shared_ptr<ClientGroup>& group
 {
 	int idx = -1;
 	if (findMatchmakingGroup(idx, group)) {
-		sf::Packet packet;
+		DataStream packet;
 		packet << ServerToClient::packageType::LeftMatchmaking;
 		group->sendPacket(packet);
 		m_matchmaking_groups.erase(m_matchmaking_groups.begin() + idx);
@@ -1084,13 +1084,13 @@ void Server::updateMatchmaking(double dt)
 	for (size_t i = 0; i < m_matchmaking_clients.size(); i++)
 	{
 		m_matchmaking_clients[i].timeInQueue += (float)dt;
-		// send matchmkaing info
+		// send matchmaking info
 		ServerToClient::MatchmakingClientInfo info;
 		info.timeInQueue = m_matchmaking_clients[i].timeInQueue;
 		info.queuedPlayers = 0;
 		info.expectedQueueTime = 0;
 
-		sf::Packet packet = m_matchmaking_clients[i].client->getConnection()->createMessage(ServerToClient::packageType::MatchmakingInfo);
+		DataStream packet = m_matchmaking_clients[i].client->getConnection()->createMessage(ServerToClient::packageType::MatchmakingInfo);
 		packet << info;
 		m_matchmaking_clients[i].client->getConnection()->send(packet);
 	}
@@ -1106,7 +1106,7 @@ void Server::updateMatchmaking(double dt)
 			info.queuedPlayers = 0;
 			info.expectedQueueTime = 0;
 
-			sf::Packet packet = client->getConnection()->createMessage(ServerToClient::packageType::MatchmakingInfo);
+			DataStream packet = client->getConnection()->createMessage(ServerToClient::packageType::MatchmakingInfo);
 			packet << info;
 			client->getConnection()->send(packet);
 		}
@@ -1250,7 +1250,7 @@ void Server::onDisconnect(std::shared_ptr<ClientConnection> client)
 	}
 }
 
-void Server::onMessage(const std::shared_ptr<ClientConnection>& clientConnection, int id, sf::Packet receivedPacket)
+void Server::onMessage(const std::shared_ptr<ClientConnection>& clientConnection, int id, DataStream receivedPacket)
 {
 	ClientToServer::ServerMessage type = (ClientToServer::ServerMessage)id;
 
@@ -1372,7 +1372,7 @@ void Server::onMessage(const std::shared_ptr<ClientConnection>& clientConnection
 			vec.push_back(temp);
 		}
 
-		sf::Packet packet = clientConnection->createMessage(ServerToClient::packageType::LobbyList);
+		DataStream packet = clientConnection->createMessage(ServerToClient::packageType::LobbyList);
 		packet << vec;
 		clientConnection->send(packet);
 	}

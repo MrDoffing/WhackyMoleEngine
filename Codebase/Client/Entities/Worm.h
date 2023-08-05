@@ -161,7 +161,7 @@ private:
 	void _draw(const float4x4& matrix) override;
 
 	void onInitilization() override;
-	void onMessage(int type, sf::Packet& message) override;
+	void onMessage(int type, DataStream& message) override;
 
 	// Bug events
 	void onDeath();
