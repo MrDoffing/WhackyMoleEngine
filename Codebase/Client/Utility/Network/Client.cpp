@@ -831,7 +831,7 @@ void Client::sendClientInfoToServer() //UDP
 	clientInfo.position = Graphics::getInstance()->getCamera(0).getPosition();
 	clientInfo.rotation = Graphics::getInstance()->getCamera(0).getRotation();
 
-	sendLobbyMessage(ClientToServer::LobbyMessage::PlayerData_UDP, clientInfo, ProtocolMode::UDP);
+	sendLobbyMessage(ClientToServer::LobbyMessage::PlayerData_UDP, clientInfo, false);
 
 	//DataStream packet;
 	//packet << clientInfo;
@@ -1048,13 +1048,13 @@ ServerPacket Client::createServerMessage(ClientToServer::ServerMessage id)
 {
 	return (ServerPacket)ServerConnection::createMessage((int)id);
 }
-void Client::sendServerMessage(ClientToServer::ServerMessage id, ProtocolMode mode)
+void Client::sendServerMessage(ClientToServer::ServerMessage id, bool reliable)
 {
-	send((int)id, mode);
+	send((int)id, reliable);
 }
-void Client::sendServerMessage(ServerPacket& packet, ProtocolMode mode)
+void Client::sendServerMessage(ServerPacket& packet, bool reliable)
 {
-	ServerConnection::send(packet, mode);
+	ServerConnection::send(packet, reliable);
 }
 LobbyPacket Client::createLobbyMessage(ClientToServer::LobbyMessage id)
 {
@@ -1063,14 +1063,14 @@ LobbyPacket Client::createLobbyMessage(ClientToServer::LobbyMessage id)
 	packet << (int)id;
 	return packet;
 }
-void Client::sendLobbyMessage(ClientToServer::LobbyMessage id, ProtocolMode mode)
+void Client::sendLobbyMessage(ClientToServer::LobbyMessage id, bool reliable)
 {
 	DataStream packet = createLobbyMessage(id);
-	ServerConnection::send(packet, mode);
+	ServerConnection::send(packet, reliable);
 }
-void Client::sendLobbyMessage(LobbyPacket& packet, ProtocolMode mode)
+void Client::sendLobbyMessage(LobbyPacket& packet, bool reliable)
 {
-	ServerConnection::send(packet, mode);
+	ServerConnection::send(packet, reliable);
 }
 void Client::onConnect()
 {

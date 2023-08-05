@@ -18,10 +18,10 @@ public:
 	bool isConnected();
 
 	static DataStream createMessage(int id);
-	void send(int id, ProtocolMode mode = ProtocolMode::TCP);
-	void send(DataStream& packet, ProtocolMode mode = ProtocolMode::TCP);
+	void send(int id, bool reliable = true);
+	void send(DataStream& packet, bool reliable = true);
 	template<typename STRUCT>
-	void send(int id, const STRUCT& data, ProtocolMode mode = ProtocolMode::TCP);
+	void send(int id, const STRUCT& data, bool reliable = true);
 	bool receive(int& id, DataStream& packet);
 
 	void disconnect();
@@ -30,9 +30,9 @@ public:
 };
 
 template<typename STRUCT>
-inline void ClientConnection::send(int id, const STRUCT& data, ProtocolMode mode)
+inline void ClientConnection::send(int id, const STRUCT& data, bool reliable)
 {
 	DataStream packet = createMessage(id);
 	packet.append((char*)&data, sizeof(STRUCT));
-	send(packet, mode);
+	send(packet, reliable);
 }

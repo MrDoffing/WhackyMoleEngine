@@ -171,24 +171,12 @@ DataStream ServerConnection::createMessage(int id)
 	return packet;
 }
 
-void ServerConnection::send(DataStream& packet, ProtocolMode mode)
+void ServerConnection::send(DataStream& packet, bool reliable)
 {
 	if (m_hServerConnection == k_HSteamNetConnection_Invalid)
 		return;
 
-	int flags = 0;
-	switch (mode)
-	{
-	case ProtocolMode::TCP:
-		flags = k_nSteamNetworkingSend_Reliable;
-		break;
-	case ProtocolMode::UDP:
-		flags = k_nSteamNetworkingSend_UnreliableNoDelay;
-		break;
-	default:
-		flags = k_nSteamNetworkingSend_Reliable;
-		break;
-	}
+	int flags = (reliable ? k_nSteamNetworkingSend_Reliable : k_nSteamNetworkingSend_UnreliableNoDelay);
 	EResult res = SteamNetworkingSockets()->SendMessageToConnection(m_hServerConnection, packet.getDataPtr(), packet.getDataSize(), flags, nullptr);
 	switch (res)
 	{
@@ -213,8 +201,8 @@ void ServerConnection::send(DataStream& packet, ProtocolMode mode)
 	}
 }
 
-void ServerConnection::send(int id, ProtocolMode mode)
+void ServerConnection::send(int id, bool reliable)
 {
 	DataStream packet = createMessage(id);
-	send(packet, mode);
+	send(packet, reliable);
 }
