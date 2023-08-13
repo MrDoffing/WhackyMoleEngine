@@ -3,6 +3,9 @@
 
 void Crosshair::renderLines()
 {
+	Color col = Color(0xffffff, 0.7f);
+	this->setBrush(col);
+
 	// The horizontal lines
 	Graphics2D::DrawLine(
 		D2D1::Point2F(
@@ -171,7 +174,7 @@ Crosshair::Crosshair() noexcept
 	this->m_hitmarkerMaxLineSize = 5.0f;
 	this->m_hitmarkerSize = 0.0f;
 
-	this->m_lineSize = 0.5f;
+	this->m_lineSize = 1.0f;
 	this->m_lineLength = this->m_maxCircleSize * 0.5f;
 	this->m_linePadding = this->m_maxCircleSize * 0.5f;
 
