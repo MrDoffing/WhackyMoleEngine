@@ -17,6 +17,7 @@ void ClusterBomb::explode()
 			physx::PxVec3 badFloat3 = static_cast<physx::PxRigidDynamic*>(getActor())->getLinearVelocity();
 			float3 goodFloat3(badFloat3.x, badFloat3.y, badFloat3.z);
 			force += goodFloat3 * 0.1f;
+			force *= 2.0f;
 			bomb->addForce(force);
 
 			force.Normalize();
@@ -31,8 +32,8 @@ void ClusterBomb::explode()
 			bomb->igniteFuse(igniteTime);
 			bomb->setOwner(getOwner());
 			bomb->setParticleName("explosion_clusterOffShoots");
-			bomb->setBlastDamage((int)(getBlastDamage() * 0.2f));
-			bomb->setBlastRadius(getBlastRadius() * 0.4f);
+			bomb->setBlastDamage((int)(getBlastDamage() * 0.5f));
+			bomb->setBlastRadius(getBlastRadius());
 			bomb->setBlastForce(getBlastForce() * 0.5f);
 
 			bomb->setColor(Client::getInstance()->m_playerColor);
