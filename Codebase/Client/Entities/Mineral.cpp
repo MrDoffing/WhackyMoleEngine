@@ -35,7 +35,7 @@ const std::vector<float3> Mineral::s_mineralColors = {
 	float3(0.98f, 0.76f, 0.17f),
 
 	//White
-	float3(1.00f, 1.00f, 1.00f),
+	//float3(1.00f, 1.00f, 1.00f),
 };
 
 const std::vector<std::vector<std::string>> Mineral::s_mineralSets = {
