@@ -1,5 +1,6 @@
 #pragma once
-#include "NetworkUtil.h"
+#include "TcpConnection.h"
+#include "UdpConnection.h"
 #include "isteamnetworkingsockets.h"
 
 class ServerConnection
@@ -7,6 +8,8 @@ class ServerConnection
 private:
 	ClientId m_clientId = 0;
 	bool m_isConnected = false;
+	//TcpConnection m_tcp;
+	//UdpConnection m_udp;
 
 	HSteamNetConnection m_hServerConnection = k_HSteamNetConnection_Invalid;
 

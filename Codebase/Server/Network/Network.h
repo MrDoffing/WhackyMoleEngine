@@ -1,6 +1,7 @@
 #pragma once
 #include "ClientConnection.h"
-#include "NetworkUtil.h"
+#include "TcpConnection.h"
+#include "UdpConnection.h"
 
 #include "steam_gameserver.h"
 #include "isteamnetworking.h"
@@ -13,8 +14,14 @@
 class Network
 {
 private:
+
 	HSteamListenSocket m_hListener = k_HSteamListenSocket_Invalid;
 
+	sf::TcpListener m_tcpListener;
+
+	UdpConnection m_udpConnection;
+
+	int m_clientIdentifierCounter = 0;
 	std::vector<std::shared_ptr<ClientConnection>> m_clients;
 
 private:
@@ -23,6 +30,10 @@ private:
 	virtual void onMessage(const std::shared_ptr<ClientConnection>& client, int id, sf::Packet packet) = 0;
 
 	bool findClient(CSteamID clientId, std::shared_ptr<ClientConnection>& client) const;
+
+	void listenForConnections();
+
+	ClientId genClientId();
 
 	/* Triggered when calling SteamGameServer()->LogOnAnonymous() */
 	STEAM_GAMESERVER_CALLBACK(Network, onServerConnected, SteamServersConnected_t);

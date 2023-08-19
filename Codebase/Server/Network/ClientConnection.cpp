@@ -65,6 +65,19 @@ void ClientConnection::send(sf::Packet& packet, ProtocolMode mode)
 		std::cout << "SendMessageToConnection returned" << res << std::endl;
 		break;
 	}
+
+	//if (!m_tcp.isConnected())
+	//	return; // not connected to client
+	//switch (mode)
+	//{
+	//case ProtocolMode::TCP:
+	//	m_tcp.send(packet);
+	//	break;
+	//case ProtocolMode::UDP:
+	//	//m_udp->send(packet, m_ipAddress, m_udpPort);
+	//	m_tcp.send(packet);
+	//	break;
+	//}
 }
 
 bool ClientConnection::receive(int& id, sf::Packet& packet)
@@ -84,6 +97,17 @@ bool ClientConnection::receive(int& id, sf::Packet& packet)
 		return true;
 	}
 	return false;
+
+	//if (m_tcp.receive(packet) || m_udp->receive(packet, m_ipAddress, m_udpPort)) {
+	//	packet >> id;
+	//	if (id == -2) {
+	//		packet >> m_udpPort; // which udp port is the client listening on.
+	//		std::cout << "Client " << m_id << " received udp listening port: " << m_udpPort << std::endl;
+	//		return false; // take received packet
+	//	}
+	//	return true;
+	//}
+	//return false;
 }
 
 void ClientConnection::disconnect()

@@ -14,6 +14,43 @@ bool Network::findClient(CSteamID clientId, std::shared_ptr<ClientConnection>& c
 	return false;
 }
 
+void Network::listenForConnections()
+{
+	//std::unique_ptr<sf::TcpSocket> tcpSocket = std::make_unique<sf::TcpSocket>();
+	//sf::Socket::Status tcpStatus = m_tcpListener.accept(*tcpSocket);
+	//switch (tcpStatus)
+	//{
+	//case sf::Socket::Done: {
+	//	sf::IpAddress ipAddress = tcpSocket->getRemoteAddress();
+	//	unsigned short port = tcpSocket->getRemotePort();
+	//	printf("Client connected to server. IpAddress: %s Port: %i\n", ipAddress.toString().c_str(), port);
+	//	std::shared_ptr<ClientConnection> client = std::make_shared<ClientConnection>(genClientId(), std::move(tcpSocket), &m_udpConnection);
+	//	m_clients.push_back(client);
+	//	{ // send id to connected player
+	//		int predefinedId_setClientId = -1; // -1 is reserved for client id
+	//		client->send(predefinedId_setClientId, client->getId());
+	//	}
+	//	onConnect(client);
+	//	break;
+	//}
+	//case sf::Socket::NotReady:
+	//	break;
+	//case sf::Socket::Partial:
+	//	break;
+	//case sf::Socket::Disconnected:
+	//	break;
+	//case sf::Socket::Error:
+	//	break;
+	//default:
+	//	break;
+	//}
+}
+
+ClientId Network::genClientId()
+{
+	return m_clientIdentifierCounter++;
+}
+
 void Network::onServerConnected(SteamServersConnected_t* pCallback)
 {
 	std::cout << "Server connected to steam server" << std::endl;
