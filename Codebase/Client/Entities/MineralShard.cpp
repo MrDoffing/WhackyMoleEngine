@@ -100,7 +100,7 @@ DirectX::BoundingBox MineralShard::getLocalBoundingBox() const
 #include "IOHandler.h"
 void MineralShard::update(double dt)
 {
-	if (m_ownerId != Client::getInstance()->getClientId())
+	if (m_ownerId != Client::getInstance()->m_clientId)
 		m_useCollision = false;
 
 	Scene* scene = getScene();
@@ -115,7 +115,7 @@ void MineralShard::update(double dt)
 
 	m_lightTimer += (float)dt;
 
-	if (m_ownerId == Client::getInstance()->getClientId())
+	if (m_ownerId == Client::getInstance()->m_clientId)
 	{
 
 		if (!m_sleeping)

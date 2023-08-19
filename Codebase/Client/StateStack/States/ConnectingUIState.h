@@ -11,11 +11,12 @@ class ConnectingUIState : public StateItem, public CommonMenuFoundation
 {
 private:
 	// Drawables
-	//std::shared_ptr<Button> m_cancelButton;
+	std::shared_ptr<Button> m_cancelButton;
 	std::shared_ptr<Text> m_connectingText;
 
 	//Utility variables
 	double m_timer = 0.0;
+	Client::ConnectTo m_connectionType = Client::ConnectTo::Nothing;
 
 public:
 	ConnectingUIState();

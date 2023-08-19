@@ -107,8 +107,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 		if (m_serverList.at(i).m_name == Client::getInstance()->m_serverName)
 		{
 			m_serverListDropDown->setSelectedOption(m_serverList.at(i).m_name);
-			Client::getInstance()->m_serverIp = m_serverList.at(i).m_ip;
-			Client::getInstance()->m_serverName = m_serverList.at(i).m_name;
+			Client::getInstance()->setServerIP(m_serverList.at(i).m_ip);
 		}
 	}
 	m_ipInput = std::make_unique<Input>(GridPosition(GRID_X::X12, GRID_Y::Y1, 250.0f, 50.0f, GRID_POSITION_TYPE::TOP_RIGHT), L"Input IP");
@@ -202,7 +201,7 @@ void StartUIState::update(double dt)
 			{
 				if (m_serverListDropDown->getSelectedTextOption() == m_serverList.at(i).m_name)
 				{
-					Client::getInstance()->m_serverIp = m_serverList.at(i).m_ip;
+					Client::getInstance()->setServerIP(m_serverList.at(i).m_ip);
 					Client::getInstance()->m_serverName = m_serverList.at(i).m_name;
 					Settings::saveAllSettings();
 				}
@@ -215,7 +214,7 @@ void StartUIState::update(double dt)
 	{
 		using convert_type = std::codecvt_utf8<wchar_t>;
 		std::wstring_convert<convert_type, wchar_t> converter;
-		Client::getInstance()->m_serverIp = converter.to_bytes(m_ipInput->getInput());
+		Client::getInstance()->setServerIP(converter.to_bytes(m_ipInput->getInput()));
 		Client::getInstance()->m_serverName = L"Custom";
 	}
 

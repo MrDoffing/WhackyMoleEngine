@@ -177,7 +177,7 @@ void Dynamite::explode()
 	expLight.m_expLight.setRadius(5.f);
 	scene->m_explodingLights.push_back(expLight);
 
-	if (m_owner == Client::getInstance()->getClientId())
+	if (m_owner == Client::getInstance()->m_clientId)
 	{
 		scene->m_mc->destroySphere(explosionPosition, m_blastRadius);
 
@@ -190,7 +190,7 @@ void Dynamite::explode()
 		// damage worms
 		const std::vector<std::shared_ptr<Worm>>& worms = *scene->getGameObjects<Worm>();
 		for (size_t i = 0; i < worms.size(); i++)
-			worms[i]->damageSphere(explosionPosition, m_blastRadius, (float)m_blastDamage, Client::getInstance()->getClientId());
+			worms[i]->damageSphere(explosionPosition, m_blastRadius, (float)m_blastDamage, Client::getInstance()->m_clientId);
 	}
 
 	// wake up mineral shards
@@ -223,12 +223,12 @@ void Dynamite::explode()
 		else if (bombDistanceToPlayer < radius_outer)
 			damage = m_blastDamage * m_blastDamage_light;
 
-		scene->m_player.takeDamage(damage, m_owner, Client::getInstance()->getClientId(), NetShared::DamageType::Dynamite);
+		scene->m_player.takeDamage(damage, m_owner, Client::getInstance()->m_clientId, NetShared::DamageType::Dynamite);
 		Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
 	}
 	//Check if any minerals are within blast radius
 	float mineralExplosionErrorPadding = 0.02f + 0.1f; // reduces range of explosion to reduce issues regarding mineralshards spawning outside of terrain
-	if (m_owner == Client::getInstance()->getClientId())
+	if (m_owner == Client::getInstance()->m_clientId)
 	{
 		Profiler::start("Check Minerals and bomb");
 		const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
@@ -267,7 +267,8 @@ void Dynamite::explode()
 				box.position = powerupBoxes->at(m)->getCenterPosition();
 				box.type = powerupBoxes->at(m)->getPowerupType();
 
-				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::DamagePowerupBox, box);
+				Client::getInstance()->m_tcpPacket << ClientToServer::packageType::DamagePowerupBox;
+				Client::getInstance()->m_tcpPacket << box;
 			}
 		}
 		Profiler::stop();
@@ -314,7 +315,7 @@ DirectX::BoundingBox Dynamite::getLocalBoundingBox() const
 
 void Dynamite::update(double dt)
 {
-	if (m_owner == Client::getInstance()->getClientId())
+	if (m_owner == Client::getInstance()->m_clientId)
 	{
 		if (isPhysicsActive())
 		{
@@ -443,7 +444,7 @@ void Dynamite::giveMineralToPlayer(int amount)
 	Scene* scene = SceneItem::getScene();
 	int id = getOwner();
 
-	if (id == Client::getInstance()->getClientId())
+	if (id == Client::getInstance()->m_clientId)
 	{
 		Client::getInstance()->addScore(amount);
 	}

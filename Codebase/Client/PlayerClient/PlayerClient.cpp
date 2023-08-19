@@ -586,7 +586,7 @@ void PlayerClient::respawn()
 
 void PlayerClient::takeDamage(float damage, int source, int target, NetShared::DamageType damageType)
 {
-	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getClientId(), damage, source, damageType);
+	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->m_clientId, damage, source, damageType);
 	sendHealthFeedback();
 }
 
@@ -611,7 +611,7 @@ void PlayerClient::addMinerals(int nrOfMinerals)
 
 void PlayerClient::setId()
 {
-	m_playerId = Client::getInstance()->getClientId();
+	m_playerId = Client::getInstance()->m_clientId;
 }
 
 void PlayerClient::setRespawnPoint(float3 p)
@@ -727,7 +727,7 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 		{
 			m_currentAnimation = NetShared::AnimationEvent::AnimationType::Idle;
 			NetShared::AnimationEvent animation;
-			animation.playerId = Client::getInstance()->getClientId();
+			animation.playerId = Client::getInstance()->m_clientId;
 			animation.type = enumType;
 			animation.animationSpeed = speed;
 			Client::getInstance()->m_currentAnimation = animation;
@@ -737,7 +737,7 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 		{
 			m_currentAnimation = enumType;
 			NetShared::AnimationEvent animation;
-			animation.playerId = Client::getInstance()->getClientId();
+			animation.playerId = Client::getInstance()->m_clientId;
 			animation.type = enumType;
 			animation.animationSpeed = speed;
 			Client::getInstance()->m_currentAnimation = animation;
@@ -747,7 +747,7 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 		{
 			m_currentAnimation = enumType;
 			NetShared::AnimationEvent animation;
-			animation.playerId = Client::getInstance()->getClientId();
+			animation.playerId = Client::getInstance()->m_clientId;
 			animation.type = enumType;//NetShared::AnimationEvent::AnimationType::Sprint;
 			animation.animationSpeed = speed;
 			Client::getInstance()->m_currentAnimation = animation;
@@ -757,7 +757,7 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 	{
 		m_currentAnimation = enumType;
 		NetShared::AnimationEvent animation;
-		animation.playerId = Client::getInstance()->getClientId();
+		animation.playerId = Client::getInstance()->m_clientId;
 		animation.type = enumType;
 		animation.animationSpeed = speed;
 		Client::getInstance()->m_currentAnimation = animation;
@@ -1025,7 +1025,8 @@ bool PlayerClient::raycastForHitables()
 			box.position = boxes->at(i)->getCenterPosition();
 			box.type = boxes->at(i)->getPowerupType();
 
-			Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::DamagePowerupBox, box);
+			Client::getInstance()->m_tcpPacket << ClientToServer::packageType::DamagePowerupBox;
+			Client::getInstance()->m_tcpPacket << box;
 
 			GP::getInstance()->startMineralVibration();
 		}
@@ -1133,7 +1134,7 @@ void PlayerClient::damageRayWorms()
 	{
 		float distance = m_pickaxeRange; // pickaxe range
 		float3 iPos, iNorm;
-		worms[i]->damageRay(pos, dir, distance, iPos, iNorm, m_pickaxeDamage, Client::getInstance()->getClientId());
+		worms[i]->damageRay(pos, dir, distance, iPos, iNorm, m_pickaxeDamage, Client::getInstance()->m_clientId);
 	}
 }
 
@@ -1156,8 +1157,8 @@ void PlayerClient::dropMinerals()
 		force *= 2.f;
 		shard->addForce(force);
 
-		shard->setDropId(std::stoi(std::to_string(Client::getInstance()->getClientId()) + "0" + std::to_string(i + m_droppedShardId++)));
-		shard->setOwnerId(Client::getInstance()->getClientId());
+		shard->setDropId(std::stoi(std::to_string(Client::getInstance()->m_clientId) + "0" + std::to_string(i + m_droppedShardId++)));
+		shard->setOwnerId(Client::getInstance()->m_clientId);
 		Client::getInstance()->addToClientMineralDropStream(shard);
 	}
 

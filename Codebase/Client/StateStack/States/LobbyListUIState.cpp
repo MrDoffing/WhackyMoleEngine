@@ -31,7 +31,7 @@ bool LobbyListUIState::checkForSubString(std::wstring mainStr, std::wstring subS
 
 void LobbyListUIState::updateLobbyListItems()
 {
-	const std::vector<NetShared::LobbyInfo>& lobbiesInfo = Client::getInstance()->m_lobbies;
+	const std::vector<NetShared::LobbyInfo>& lobbiesInfo = Client::getInstance()->m_lobbys;
 
 	// remember selected lobby id
 	int selectedLobbyIndex = m_serverList_scrollableList->getSelectedIndex();
@@ -387,7 +387,7 @@ void LobbyListUIState::update(double dt)
 
 	// update server list
 	{
-		const std::vector<NetShared::LobbyInfo>& lobbyInfo = Client::getInstance()->m_lobbies;
+		const std::vector<NetShared::LobbyInfo>& lobbyInfo = Client::getInstance()->m_lobbys;
 		bool lobbiesChanged = (lobbyInfo != m_preLobbies);
 		m_preLobbies = lobbyInfo;
 
@@ -518,7 +518,7 @@ void LobbyListUIState::drawUI()
 {
 	Graphics2D::BeginDraw();
 
-	std::vector<NetShared::LobbyInfo>* lobbyInfo = &Client::getInstance()->m_lobbies;
+	std::vector<NetShared::LobbyInfo>* lobbyInfo = &Client::getInstance()->m_lobbys;
 
 	CommonMenuFoundation::drawUI_background();
 	m_title->render();

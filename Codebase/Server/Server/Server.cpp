@@ -4,204 +4,209 @@
 
 Server::Server()
 {
-	//m_alive = true;
+	m_alive = true;
 
-	//sf::Socket::Status listeningStatus = m_receiverListenSocket.listen(SERVER_PORT);
-	//if (listeningStatus != sf::Socket::Done)
-	//{
-	//	std::cout << "error listening: " << listeningStatus << std::endl;
-	//	m_alive = false;
-	//}
-	//listeningStatus = m_senderListenSocket.listen(SERVER_PORT + 1);
-	//if (listeningStatus != sf::Socket::Done)
-	//{
-	//	std::cout << "error listening: " << listeningStatus << std::endl;
-	//	m_alive = false;
-	//}
+	sf::Socket::Status listeningStatus = m_receiverListenSocket.listen(SERVER_PORT);
+	if (listeningStatus != sf::Socket::Done)
+	{
+		std::cout << "error listening: " << listeningStatus << std::endl;
+		m_alive = false;
+	}
+	listeningStatus = m_senderListenSocket.listen(SERVER_PORT + 1);
+	if (listeningStatus != sf::Socket::Done)
+	{
+		std::cout << "error listening: " << listeningStatus << std::endl;
+		m_alive = false;
+	}
 
-	//m_receiverListenSocket.setBlocking(false);
-	////m_senderListenSocket.setBlocking(false);
+	m_receiverListenSocket.setBlocking(false);
+	//m_senderListenSocket.setBlocking(false);
 
-	//m_udpSocket = std::make_shared<sf::UdpSocket>();
-	//m_udpSocket->setBlocking(true);
-	//m_udpSocket->bind(SERVER_PORT);
+	m_udpSocket = std::make_shared<sf::UdpSocket>();
+	m_udpSocket->setBlocking(true);
+	m_udpSocket->bind(SERVER_PORT);
 
-	//m_udpSelector.add(*m_udpSocket);
+	m_udpSelector.add(*m_udpSocket);
+
+	createLobby();
 }
 
 Server::~Server()
 {
-	//m_alive = false;
+	m_alive = false;
 
-	//m_udpSelector.clear();
+	m_udpSelector.clear();
 
 	ThreadPool::getInstance()->WaitForAll();
-	//m_udpThread->join();
-	//m_udpThread.reset();
-	disconnectAll();
-	//m_receiverListenSocket.close();
-	//m_senderListenSocket.close();
-	//m_udpSocket->unbind();
+	m_udpThread->join();
+	m_udpThread.reset();
+	while (m_clients.size() > 0)
+	{
+		removeClient(m_clients.at(0)->getId());
+	}
+	m_receiverListenSocket.close();
+	m_senderListenSocket.close();
+	m_udpSocket->unbind();
 }
 
-//void Server::handlePackageDeque()
-//{
-//	size_t nrOfPackages = m_receivedMessages.size();
-//	for (size_t i = 0; i < nrOfPackages; i++)
-//	{
-//		//We know that all messages here are for the server
-//		handlePackage(m_receivedMessages.front());
-//
-//		m_receiveMutex.lock();
-//		m_receivedMessages.pop_front();
-//		m_receiveMutex.unlock();
-//	}
-//}
+void Server::handlePackageDeque()
+{
+	size_t nrOfPackages = m_receivedMessages.size();
+	for (size_t i = 0; i < nrOfPackages; i++)
+	{
+		//We know that all messages here are for the server
+		handlePackage(m_receivedMessages.front());
 
-//void Server::handlePackage(ClientToServer::CSM csm)
-//{
-//	ClientToServer::packageType type;
-//
-//	if (csm.packet >> type)
-//	{
-//		std::shared_ptr<GameClientConnection> client = getClient(csm.header.clientId);
-//		std::shared_ptr<ClientGroup> group = getGroup(client != nullptr ? client->getConnectedGroupId() : -1);
-//		bool isInGroup = (group != nullptr);
-//		bool hasGroupAuthority = (isInGroup && group->getHost() == client);
-//
-//		if (type == ClientToServer::packageType::JoinLobby)
-//		{
-//			int lobbyId;
-//			csm.packet >> lobbyId;
-//
-//			handleJoinRequest(client, lobbyId);
-//		}
-//		else if (type == ClientToServer::packageType::JoinAsSpectator)
-//		{
-//			int lobbyId;
-//			csm.packet >> lobbyId;
-//
-//			std::cout << "Request from client: " << csm.header.clientId << " to spectate lobby " << lobbyId << std::endl;
-//
-//			if (client != nullptr)
-//			{
-//				std::shared_ptr<Lobby> lobby = getLobby(lobbyId);
-//				if (lobby != nullptr) {
-//					if (hasGroupAuthority) {
-//						// group request
-//						lobby->connect(group);
-//					}
-//					else {
-//						// player request
-//						lobby->connect(client);
-//					}
-//				}
-//			}
-//			else
-//			{
-//				std::cout << "Error finding client in handlePackage" << std::endl;
-//			}
-//		}
-//		else if (type == ClientToServer::packageType::CreateLobby) {
-//			bool autoJoin;
-//			csm.packet >> autoJoin;
-//			NetShared::LobbyCreationInfo lobbyCreationInfo;
-//			csm.packet >> lobbyCreationInfo;
-//			std::cout << "Request from client: " << csm.header.clientId << " to create a lobby" << std::endl;
-//			int lobbyId = createLobby(lobbyCreationInfo);
-//			if (lobbyId != -1) {
-//				if (autoJoin && client != nullptr) {
-//					handleJoinRequest(client, lobbyId);
-//				}
-//			}
-//		}
-//		else if (type == ClientToServer::packageType::CreateGroup) {
-//			std::cout << "Request from client: " << csm.header.clientId << " to create a group" << std::endl;
-//			createGroup(client);
-//		}
-//		else if (type == ClientToServer::packageType::JoinGroup) {
-//			GroupId gid;
-//			csm.packet >> gid;
-//
-//			std::cout << "Request from client: " << csm.header.clientId << " to join group " << gid << std::endl;
-//			std::shared_ptr<ClientGroup> groupToJoin = getGroup(gid);
-//			if (groupToJoin != nullptr)
-//				groupToJoin->connect(client);
-//		}
-//		else if (type == ClientToServer::packageType::LeaveGroup) {
-//			GroupId gid = client->getConnectedGroupId();
-//			std::cout << "Request from client: " << csm.header.clientId << " to leave group " << gid << std::endl;
-//			group->disconnect(client, NetShared::LeaveGroupCause::Voluntary);
-//		}
-//		else if (type == ClientToServer::packageType::FollowGroup) {
-//			std::cout << "Request from client: " << csm.header.clientId << " to follow group " << client->getConnectedGroupId() << std::endl;
-//			if (isInGroup) {
-//				// check status
-//				NetShared::GroupStatus status = group->getInfo().status;
-//				if (status == NetShared::GroupStatus::InLobby || status == NetShared::GroupStatus::InGame) {
-//					// find lobby with group
-//					std::shared_ptr<Lobby> lobby = getLobby(group->getConnectedLobbyId());
-//					if (lobby != nullptr) {
-//						// join lobby
-//						lobby->connect(client);
-//					}
-//				}
-//			}
-//			else {
-//				std::cout << "Warning: Client " << csm.header.clientId << " is not in a group!" << std::endl;
-//			}
-//		}
-//		else if (type == ClientToServer::packageType::JoinMatchmaking) {
-//			MatchmakingSearchInfo info;
-//			csm.packet >> info;
-//			handleJoinMatchmakingRequest(client, info);
-//		}
-//		else if (type == ClientToServer::packageType::LeaveMatchmaking) {
-//			handleLeaveMatchmakingRequest(client);
-//		}
-//		else if (type == ClientToServer::packageType::SetName)
-//		{
-//			std::string name;
-//			csm.packet >> name;
-//			std::cout << "Request to change name from client: " << csm.header.clientId << ". New name: " << name << std::endl;
-//			client->setName(name);
-//		}
-//		else if (type == ClientToServer::packageType::GetLobbyList)
-//		{
-//			sf::Packet packet;
-//			packet << ServerToClient::packageType::LobbyList;
-//
-//			std::vector<NetShared::LobbyInfo> vec;
-//
-//			for (int i = 0; i < m_lobbys.size(); i++)
-//			{
-//				std::shared_ptr<Lobby> lobby = m_lobbys.at(i);
-//				NetShared::LobbyInfo temp;
-//				temp.id = lobby->getID();
-//				temp.name = lobby->getName();
-//				temp.nrOfPlayers = (int)lobby->getNrOfPlayers();
-//				temp.nrOfMaxPlayers = lobby->getSettings().playerCapacity;
-//				temp.nrOfSpectators = (int)lobby->getNrOfSpectators();
-//				temp.inLobby = lobby->inLobby();
-//				temp.lockedSettings = lobby->getSettings().lockedSettings;
-//				temp.gamemode = (lobby->getSettings().teams ? GameModeType::Teams : GameModeType::FreeForAll);
-//
-//				vec.push_back(temp);
-//			}
-//
-//			packet << vec;
-//
-//			if (client != nullptr)
-//			{
-//				client->sendPacket(packet);
-//			}
-//		}
-//		else
-//		{
-//			std::cout << "Unhandled package!\n";
-//		}
-//	}
-//}
+		m_receiveMutex.lock();
+		m_receivedMessages.pop_front();
+		m_receiveMutex.unlock();
+	}
+}
+
+void Server::handlePackage(ClientToServer::CSM csm)
+{
+	ClientToServer::packageType type;
+
+	if (csm.packet >> type)
+	{
+		std::shared_ptr<GameClientConnection> client = getClient(csm.header.clientId);
+		std::shared_ptr<ClientGroup> group = getGroup(client != nullptr ? client->getConnectedGroupId() : -1);
+		bool isInGroup = (group != nullptr);
+		bool hasGroupAuthority = (isInGroup && group->getHost() == client);
+
+		if (type == ClientToServer::packageType::JoinLobby)
+		{
+			int lobbyId;
+			csm.packet >> lobbyId;
+
+			handleJoinRequest(client, lobbyId);
+		}
+		else if (type == ClientToServer::packageType::JoinAsSpectator)
+		{
+			int lobbyId;
+			csm.packet >> lobbyId;
+
+			std::cout << "Request from client: " << csm.header.clientId << " to spectate lobby " << lobbyId << std::endl;
+
+			if (client != nullptr)
+			{
+				std::shared_ptr<Lobby> lobby = getLobby(lobbyId);
+				if (lobby != nullptr) {
+					if (hasGroupAuthority) {
+						// group request
+						lobby->connect(group);
+					}
+					else {
+						// player request
+						lobby->connect(client);
+					}
+				}
+			}
+			else
+			{
+				std::cout << "Error finding client in handlePackage" << std::endl;
+			}
+		}
+		else if (type == ClientToServer::packageType::CreateLobby) {
+			bool autoJoin;
+			csm.packet >> autoJoin;
+			NetShared::LobbyCreationInfo lobbyCreationInfo;
+			csm.packet >> lobbyCreationInfo;
+			std::cout << "Request from client: " << csm.header.clientId << " to create a lobby" << std::endl;
+			int lobbyId = createLobby(lobbyCreationInfo);
+			if (lobbyId != -1) {
+				if (autoJoin && client != nullptr) {
+					handleJoinRequest(client, lobbyId);
+				}
+			}
+		}
+		else if (type == ClientToServer::packageType::CreateGroup) {
+			std::cout << "Request from client: " << csm.header.clientId << " to create a group" << std::endl;
+			createGroup(client);
+		}
+		else if (type == ClientToServer::packageType::JoinGroup) {
+			GroupId gid;
+			csm.packet >> gid;
+
+			std::cout << "Request from client: " << csm.header.clientId << " to join group " << gid << std::endl;
+			std::shared_ptr<ClientGroup> groupToJoin = getGroup(gid);
+			if (groupToJoin != nullptr)
+				groupToJoin->connect(client);
+		}
+		else if (type == ClientToServer::packageType::LeaveGroup) {
+			GroupId gid = client->getConnectedGroupId();
+			std::cout << "Request from client: " << csm.header.clientId << " to leave group " << gid << std::endl;
+			group->disconnect(client, NetShared::LeaveGroupCause::Voluntary);
+		}
+		else if (type == ClientToServer::packageType::FollowGroup) {
+			std::cout << "Request from client: " << csm.header.clientId << " to follow group " << client->getConnectedGroupId() << std::endl;
+			if (isInGroup) {
+				// check status
+				NetShared::GroupStatus status = group->getInfo().status;
+				if (status == NetShared::GroupStatus::InLobby || status == NetShared::GroupStatus::InGame) {
+					// find lobby with group
+					std::shared_ptr<Lobby> lobby = getLobby(group->getConnectedLobbyId());
+					if (lobby != nullptr) {
+						// join lobby
+						lobby->connect(client);
+					}
+				}
+			}
+			else {
+				std::cout << "Warning: Client " << csm.header.clientId << " is not in a group!" << std::endl;
+			}
+		}
+		else if (type == ClientToServer::packageType::JoinMatchmaking) {
+			MatchmakingSearchInfo info;
+			csm.packet >> info;
+			handleJoinMatchmakingRequest(client, info);
+		}
+		else if (type == ClientToServer::packageType::LeaveMatchmaking) {
+			handleLeaveMatchmakingRequest(client);
+		}
+		else if (type == ClientToServer::packageType::SetName)
+		{
+			std::string name;
+			csm.packet >> name;
+			std::cout << "Request to change name from client: " << csm.header.clientId << ". New name: " << name << std::endl;
+			client->setName(name);
+		}
+		else if (type == ClientToServer::packageType::GetLobbyList)
+		{
+			sf::Packet packet;
+			packet << ServerToClient::packageType::LobbyList;
+
+			std::vector<NetShared::LobbyInfo> vec;
+
+			for (int i = 0; i < m_lobbys.size(); i++)
+			{
+				std::shared_ptr<Lobby> lobby = m_lobbys.at(i);
+				NetShared::LobbyInfo temp;
+				temp.id = lobby->getID();
+				temp.name = lobby->getName();
+				temp.nrOfPlayers = (int)lobby->getNrOfPlayers();
+				temp.nrOfMaxPlayers = lobby->getSettings().playerCapacity;
+				temp.nrOfSpectators = (int)lobby->getNrOfSpectators();
+				temp.inLobby = lobby->inLobby();
+				temp.lockedSettings = lobby->getSettings().lockedSettings;
+				temp.gamemode = (lobby->getSettings().teams ? GameModeType::Teams : GameModeType::FreeForAll);
+
+				vec.push_back(temp);
+			}
+
+			packet << vec;
+
+			if (client != nullptr)
+			{
+				client->sendPacket(packet);
+			}
+		}
+		else
+		{
+			std::cout << "Unhandled package!\n";
+		}
+	}
+}
 
 int Server::createLobby(NetShared::LobbyCreationInfo lobbyCreationInfo)
 {
@@ -234,7 +239,8 @@ int Server::createLobby(NetShared::LobbyCreationInfo lobbyCreationInfo)
 			!lobbyCreationInfo.isCustom,
 			teams,
 			lobbyCreationInfo.isPrivate,
-			id)
+			id,
+			m_udpSocket)
 		);
 		m_lobbys.push_back(lobby);
 	}
@@ -291,7 +297,7 @@ void Server::handleJoinRequest(const std::shared_ptr<GameClientConnection>& clie
 		}
 		else {
 			// player request in group
-			std::cout << "Request from client " << client->getConnection()->getId() << " in group " << group->getId() << " to join lobby " << lobbyId << std::endl;
+			std::cout << "Request from client " << client->getId() << " in group " << group->getId() << " to join lobby " << lobbyId << std::endl;
 			// disconnect from group
 			group->disconnect(client, NetShared::LeaveGroupCause::Voluntary);
 			// join lobby
@@ -300,7 +306,7 @@ void Server::handleJoinRequest(const std::shared_ptr<GameClientConnection>& clie
 	}
 	else {
 		// Player request
-		std::cout << "Request from client: " << client->getConnection()->getId() << " to join lobby " << lobbyId << std::endl;
+		std::cout << "Request from client: " << client->getId() << " to join lobby " << lobbyId << std::endl;
 		lobby->connect(client);
 	}
 }
@@ -343,7 +349,7 @@ std::shared_ptr<ClientGroup> Server::createGroup(std::shared_ptr<GameClientConne
 		return std::shared_ptr<ClientGroup>();
 	}
 	if (client->getConnectedGroupId() != -1) {
-		std::cout << "Warning: Client " << client->getConnection()->getId() << " is already in group " << client->getConnectedGroupId() << std::endl;
+		std::cout << "Warning: Client " << client->getId() << " is already in group " << client->getConnectedGroupId() << std::endl;
 		return std::shared_ptr<ClientGroup>();
 	}
 
@@ -389,50 +395,52 @@ bool Server::removeGroup(GroupId gid)
 	return false;
 }
 
-//bool Server::removeClient(ClientId idToRemove)
-//{
-//	std::shared_ptr<GameClientConnection> client = getClient(idToRemove);
-//
-//	// remove from lobbies
-//	for (size_t j = 0; j < m_lobbys.size(); j++)
-//	{
-//		if (m_lobbys.at(j)->getClient(idToRemove) != nullptr)
-//			m_lobbys.at(j)->disconnect(client);
-//	}
-//
-//	// remove from group
-//	if (client->getConnectedGroupId() != -1) {
-//		std::shared_ptr<ClientGroup> group = getGroup(client->getConnectedGroupId());
-//		if (group != nullptr) {
-//			group->disconnect(client, NetShared::LeaveGroupCause::ServerKicked);
-//		}
-//	}
-//
-//	// remove for matchmaking
-//	disconnectFromMatchmaking(client);
-//
-//	// remove from client list
-//	bool removed = false;
-//	for (size_t i = 0; i < m_clients.size(); i++)
-//	{
-//		if (m_clients.at(i).get() == client.get())
-//		{
-//			m_clients.at(i).reset();
-//			m_clients.erase(m_clients.begin() + i);
-//			removed = true;
-//			std::cout << "Client " << idToRemove << " removed from server!" << std::endl;
-//			break;
-//		}
-//	}
-//
-//	return removed;
-//}
+bool Server::removeClient(int idToRemove)
+{
+	std::shared_ptr<GameClientConnection> client = getClient(idToRemove);
 
-std::shared_ptr<GameClientConnection> Server::getClient(ClientId clientId)
+	// remove from lobbies
+	for (size_t j = 0; j < m_lobbys.size(); j++)
+	{
+		if (m_lobbys.at(j)->getClient(idToRemove) != nullptr)
+			m_lobbys.at(j)->disconnect(client);
+	}
+
+	// remove from group
+	if (client->getConnectedGroupId() != -1) {
+		std::shared_ptr<ClientGroup> group = getGroup(client->getConnectedGroupId());
+		if (group != nullptr) {
+			group->disconnect(client, NetShared::LeaveGroupCause::ServerKicked);
+		}
+	}
+
+	// remove for matchmaking
+	disconnectFromMatchmaking(client);
+
+	// remove from client list
+	bool removed = false;
+	for (size_t i = 0; i < m_clients.size(); i++)
+	{
+		if (m_clients.at(i).get() == client.get())
+		{
+			std::shared_ptr<GameClientConnection> client = m_clients.at(i);
+			client->disconnect();
+			client.reset();
+			m_clients.erase(m_clients.begin() + i);
+			removed = true;
+			std::cout << "Client " << idToRemove << " removed!" << std::endl;
+			break;
+		}
+	}
+
+	return removed;
+}
+
+std::shared_ptr<GameClientConnection> Server::getClient(int clientId)
 {
 	for (size_t i = 0; i < m_clients.size(); i++)
 	{
-		if (m_clients.at(i)->getConnection()->getId() == clientId)
+		if (m_clients.at(i)->getId() == clientId)
 		{
 			return m_clients.at(i);
 		}
@@ -440,36 +448,32 @@ std::shared_ptr<GameClientConnection> Server::getClient(ClientId clientId)
 	return nullptr;
 }
 
-//uint8_t Server::getClientVectorIndex(std::shared_ptr<GameClientConnection> client) const
-//{
-//	for (uint8_t i = 0; i < m_clients.size(); i++)
-//	{
-//		if (m_clients.at(i)->getId() == client->getId())
-//		{
-//			return i;
-//		}
-//	}
-//	return NULL;
-//}
+uint8_t Server::getClientVectorIndex(std::shared_ptr<GameClientConnection> client) const
+{
+	for (uint8_t i = 0; i < m_clients.size(); i++)
+	{
+		if (m_clients.at(i)->getId() == client->getId())
+		{
+			return i;
+		}
+	}
+	return NULL;
+}
 
 void Server::run(double dt)
 {
-	Profiler::start("Update Network");
-	Network::update(dt);
+	//Accept an incoming client if any
+	Profiler::start("acceptClient");
+	acceptClient();
 	Profiler::stop();
 
-	////Accept an incoming client if any
-	//Profiler::start("acceptClient");
-	//acceptClient();
-	//Profiler::stop();
+	//Handle all packages received so far
+	Profiler::start("handlePackages");
+	handlePackageDeque();
+	Profiler::stop();
 
-	////Handle all packages received so far
-	//Profiler::start("handlePackages");
-	//handlePackageDeque();
-	//Profiler::stop();
-
-	//Run updates for the lobbies
 	Profiler::start("lobby->run");
+	//Run updates for the lobbies, should be one thread per lobby
 	for (size_t i = 0; i < m_lobbys.size(); i++)
 	{
 		m_lobbys.at(i)->run();
@@ -485,14 +489,14 @@ void Server::run(double dt)
 		}
 	}
 
-	//// Handle disconnects
-	//Profiler::start("clearing disconnected clients");
-	//for (size_t i = 0; i < m_clients.size(); i++)
-	//{
-	//	if (!m_clients.at(i)->isConnected())
-	//		removeClient(m_clients.at(i)->getId());
-	//}
-	//Profiler::stop();
+	// Handle disconnects
+	Profiler::start("clearing disconnected clients");
+	for (size_t i = 0; i < m_clients.size(); i++)
+	{
+		if (!m_clients.at(i)->isConnected())
+			removeClient(m_clients.at(i)->getId());
+	}
+	Profiler::stop();
 
 	// Clean groups that are empty
 	for (size_t i = 0; i < m_clientGroups.size(); i++)
@@ -510,12 +514,12 @@ void Server::run(double dt)
 	imguiProperties();
 	Profiler::stop();
 
-	////Start UDP thread
-	//if (!m_udpThreadStarted)
-	//{
-	//	m_udpThread = std::make_shared<std::thread>(&Server::receiveUdpMessage, this);
-	//	m_udpThreadStarted = true;
-	//}
+	//Start UDP thread
+	if (!m_udpThreadStarted)
+	{
+		m_udpThread = std::make_shared<std::thread>(&Server::receiveUdpMessage, this);
+		m_udpThreadStarted = true;
+	}
 }
 
 void Server::imguiProperties()
@@ -582,217 +586,217 @@ void Server::imguiProperties()
 	ImGui::End();
 }
 
-//void Server::acceptClient()
-//{
-//	ThreadPool::getInstance()->queue([this]
-//		{
-//			if (m_newClientMutex.try_lock())//Only one thread should accept new clients at a time
-//			{
-//
-//				std::shared_ptr<sf::TcpSocket> receiverSocket = std::make_shared<sf::TcpSocket>();
-//				std::shared_ptr<sf::TcpSocket> senderSocket = std::make_shared<sf::TcpSocket>();
-//				sf::Socket::Status acceptingStatus = m_receiverListenSocket.accept(*receiverSocket);
-//				sf::Socket::Status acceptingSenderStatus = sf::Socket::Status::NotReady;
-//				bool succeeded = false;
-//				std::shared_ptr<GameClientConnection> client = std::make_shared<GameClientConnection>();
-//
-//				sf::Packet packet;
-//				switch (acceptingStatus)
-//				{
-//				case sf::Socket::Done:
-//					//Receiver connected
-//					acceptingSenderStatus = m_senderListenSocket.accept(*senderSocket);
-//
-//					switch (acceptingSenderStatus)
-//					{
-//					case sf::Socket::Done:
-//						//Both connected, connection approved
-//						client->connect(createNewClientID(), senderSocket, receiverSocket);
-//
-//						//Add the client to our list of clients
-//						m_clients.push_back(client);
-//
-//						//Send the new id to the client
-//						packet << ServerToClient::packageType::ClientId;
-//						packet << client->getId();
-//						client->getSenderSocket()->send(packet); //New connection, doesnt need the multithreaded sending version
-//
-//						//Output
-//						std::cout << client->getName() << "(" << client->getId() << ")" << " connected to server" << std::endl;
-//
-//						activateClientThread(client);
-//						break;
-//					default:
-//#if DEV_MODE
-//						std::cout << "Error connecting with client at second socket. Error code " << acceptingSenderStatus << std::endl;
-//#endif
-//						receiverSocket->disconnect();
-//						senderSocket->disconnect();
-//						break;
-//					}
-//
-//					break;
-//				case sf::Socket::NotReady:
-//					//No connection, do nothing
-//					break;
-//				default:
-//#if DEV_MODE
-//					std::cout << "Error connecting with client at first socket. Error code " << acceptingStatus << std::endl;
-//#endif
-//					receiverSocket->disconnect();
-//					break;
-//				}
-//				m_newClientMutex.unlock();
-//			}
-//		});
-//}
+void Server::acceptClient()
+{
+	ThreadPool::getInstance()->queue([this]
+		{
+			if (m_newClientMutex.try_lock())//Only one thread should accept new clients at a time
+			{
 
-//void Server::receiveMessage(std::shared_ptr<GameClientConnection> client)
-//{
-//#if DEV_MODE
-//	std::cout << "Thread(" << std::hex << std::this_thread::get_id() << std::dec << ") receiving for clientId " << client->getId() << std::endl;
-//#endif
-//	while (client->isConnected())
-//	{
-//		//Receive the packet
-//		sf::Packet incomingPacket;
-//
-//		//ClientToServerMessage csm;
-//		ClientToServer::CSM csm;
-//
-//		sf::Socket::Status status = client->receivePacket(incomingPacket);
-//
-//		switch (status)
-//		{
-//		case sf::Socket::Done:
-//			incomingPacket >> csm.header;
-//			csm.packet = incomingPacket;
-//
-//			if (csm.header.lobbyId == UINT8_MAX)
-//			{
-//				m_receiveMutex.lock();
-//				m_receivedMessages.push_back(csm); //Should be atomic and be support during MT
-//				m_receiveMutex.unlock();
-//			}
-//			else
-//			{
-//				for (size_t i = 0; i < m_lobbys.size(); i++)
-//				{
-//					if (m_lobbys.at(i)->getID() == csm.header.lobbyId)
-//					{
-//						m_lobbys.at(i)->pushBackPacket(csm);
-//						break;
-//					}
-//				}
-//			}
-//			break;
-//		case sf::Socket::NotReady:
-//			//std::cout << "Error receiving packet from " << client->clientId << "not ready" << std::endl;
-//			break;
-//		case sf::Socket::Partial:
-//			std::cout << "Error receiving packet from " << client->getId() << "Partial" << std::endl;
-//			break;
-//		case sf::Socket::Disconnected:
-//			std::cout << "Client " << client->getId() << " disconnected while receiving messages" << std::endl;
-//			client->disableConnection();
-//			break;
-//		case sf::Socket::Error:
-//			std::cout << "Error receiving packet from " << client->getId() << "Error" << std::endl;
-//			break;
-//		default:
-//			std::cout << "Error receiving packet from " << client->getId() << "Unhandled" << std::endl;
-//			break;
-//		}
-//	}
-//}
+				std::shared_ptr<sf::TcpSocket> receiverSocket = std::make_shared<sf::TcpSocket>();
+				std::shared_ptr<sf::TcpSocket> senderSocket = std::make_shared<sf::TcpSocket>();
+				sf::Socket::Status acceptingStatus = m_receiverListenSocket.accept(*receiverSocket);
+				sf::Socket::Status acceptingSenderStatus = sf::Socket::Status::NotReady;
+				bool succeeded = false;
+				std::shared_ptr<GameClientConnection> client = std::make_shared<GameClientConnection>();
 
-//int Server::createNewClientID()
-//{
-//	int clientID = 0;
-//	bool found = true;
-//	while (found)
-//	{
-//		found = false;
-//		clientID++;
-//		for (size_t i = 0; i < m_clients.size(); i++)
-//		{
-//			if (m_clients.at(i)->getId() == clientID)
-//			{
-//				found = true;
-//				break;
-//			}
-//
-//		}
-//	}
-//	return clientID;
-//}
-//
-//void Server::receiveUdpMessage()
-//{
-//	while (m_alive)
-//	{
-//		if (m_udpSelector.wait(sf::seconds(0.1f)))
-//		{
-//			//Varibles used for receiving packet
-//			sf::Packet incomingPacket;
-//			ClientInformation clientInfo;
-//			sf::IpAddress sender;
-//			unsigned short port;
-//
-//			//Receive packet. Sender and port are IP and port from packet source
-//			sf::Socket::Status status = m_udpSocket->receive(incomingPacket, sender, port);
-//
-//			switch (status)
-//			{
-//			case sf::Socket::Done:
-//				incomingPacket >> clientInfo;
-//
-//				if (clientInfo.lobbyIndex != UINT8_MAX)
-//				{
-//					for (size_t i = 0; i < m_lobbys.size(); i++)
-//					{
-//						if (m_lobbys.at(i)->getID() == clientInfo.lobbyIndex)
-//						{
-//							std::shared_ptr<Player> player = m_lobbys.at(i)->getPlayer(clientInfo.clientId);
-//							if (player.get()) {
-//								player->setPos(clientInfo.position);
-//								player->setRot(clientInfo.rotation);
-//								player->getClient()->setIpAndPort(sender, port);
-//								player->startGrapple(clientInfo.gd.startGrapple, clientInfo.gd.grapplePos, clientInfo.gd.grappleDir);
-//								player->stopGrapple(clientInfo.gd.stopGrapple);
-//							}
-//
-//							std::shared_ptr<Spectator> spectator = m_lobbys.at(i)->getSpectator(clientInfo.clientId);
-//							if (spectator.get()) {
-//								spectator->getClient()->setIpAndPort(sender, port);
-//							}
-//							break;
-//						}
-//					}
-//				}
-//
-//				break;
-//			case sf::Socket::NotReady:
-//				std::cout << "Error receiving UDP packet : Not ready" << std::endl;
-//				break;
-//			case sf::Socket::Partial:
-//				std::cout << "Error receiving UDP packet : Partial" << std::endl;
-//				break;
-//			case sf::Socket::Disconnected:
-//				std::cout << "Error receiving UDP packet : Disconnected" << std::endl;
-//				break;
-//			case sf::Socket::Error:
-//				std::cout << "Error receiving UDP packet : Error" << std::endl;
-//				break;
-//			default:
-//				std::cout << "Error receiving UDP packet : Unhandled" << std::endl;
-//				break;
-//			}
-//		}
-//
-//
-//	}
-//}
+				sf::Packet packet;
+				switch (acceptingStatus)
+				{
+				case sf::Socket::Done:
+					//Receiver connected
+					acceptingSenderStatus = m_senderListenSocket.accept(*senderSocket);
+
+					switch (acceptingSenderStatus)
+					{
+					case sf::Socket::Done:
+						//Both connected, connection approved
+						client->connect(createNewClientID(), senderSocket, receiverSocket);
+
+						//Add the client to our list of clients
+						m_clients.push_back(client);
+
+						//Send the new id to the client
+						packet << ServerToClient::packageType::ClientId;
+						packet << client->getId();
+						client->getSenderSocket()->send(packet); //New connection, doesnt need the multithreaded sending version
+
+						//Output
+						std::cout << client->getName() << "(" << client->getId() << ")" << " connected to server" << std::endl;
+
+						activateClientThread(client);
+						break;
+					default:
+#if DEV_MODE
+						std::cout << "Error connecting with client at second socket. Error code " << acceptingSenderStatus << std::endl;
+#endif
+						receiverSocket->disconnect();
+						senderSocket->disconnect();
+						break;
+					}
+
+					break;
+				case sf::Socket::NotReady:
+					//No connection, do nothing
+					break;
+				default:
+#if DEV_MODE
+					std::cout << "Error connecting with client at first socket. Error code " << acceptingStatus << std::endl;
+#endif
+					receiverSocket->disconnect();
+					break;
+				}
+				m_newClientMutex.unlock();
+			}
+		});
+}
+
+void Server::receiveMessage(std::shared_ptr<GameClientConnection> client)
+{
+#if DEV_MODE
+	std::cout << "Thread(" << std::hex << std::this_thread::get_id() << std::dec << ") receiving for clientId " << client->getId() << std::endl;
+#endif
+	while (client->isConnected())
+	{
+		//Receive the packet
+		sf::Packet incomingPacket;
+
+		//ClientToServerMessage csm;
+		ClientToServer::CSM csm;
+
+		sf::Socket::Status status = client->receivePacket(incomingPacket);
+
+		switch (status)
+		{
+		case sf::Socket::Done:
+			incomingPacket >> csm.header;
+			csm.packet = incomingPacket;
+
+			if (csm.header.lobbyId == UINT8_MAX)
+			{
+				m_receiveMutex.lock();
+				m_receivedMessages.push_back(csm); //Should be atomic and be support during MT
+				m_receiveMutex.unlock();
+			}
+			else
+			{
+				for (size_t i = 0; i < m_lobbys.size(); i++)
+				{
+					if (m_lobbys.at(i)->getID() == csm.header.lobbyId)
+					{
+						m_lobbys.at(i)->pushBackPacket(csm);
+						break;
+					}
+				}
+			}
+			break;
+		case sf::Socket::NotReady:
+			//std::cout << "Error receiving packet from " << client->clientId << "not ready" << std::endl;
+			break;
+		case sf::Socket::Partial:
+			std::cout << "Error receiving packet from " << client->getId() << "Partial" << std::endl;
+			break;
+		case sf::Socket::Disconnected:
+			std::cout << "Client " << client->getId() << " disconnected while receiving messages" << std::endl;
+			client->disableConnection();
+			break;
+		case sf::Socket::Error:
+			std::cout << "Error receiving packet from " << client->getId() << "Error" << std::endl;
+			break;
+		default:
+			std::cout << "Error receiving packet from " << client->getId() << "Unhandled" << std::endl;
+			break;
+		}
+	}
+}
+
+int Server::createNewClientID()
+{
+	int clientID = 0;
+	bool found = true;
+	while (found)
+	{
+		found = false;
+		clientID++;
+		for (size_t i = 0; i < m_clients.size(); i++)
+		{
+			if (m_clients.at(i)->getId() == clientID)
+			{
+				found = true;
+				break;
+			}
+
+		}
+	}
+	return clientID;
+}
+
+void Server::receiveUdpMessage()
+{
+	while (m_alive)
+	{
+		if (m_udpSelector.wait(sf::seconds(0.1f)))
+		{
+			//Varibles used for receiving packet
+			sf::Packet incomingPacket;
+			ClientInformation clientInfo;
+			sf::IpAddress sender;
+			unsigned short port;
+
+			//Receive packet. Sender and port are IP and port from packet source
+			sf::Socket::Status status = m_udpSocket->receive(incomingPacket, sender, port);
+
+			switch (status)
+			{
+			case sf::Socket::Done:
+				incomingPacket >> clientInfo;
+
+				if (clientInfo.lobbyIndex != UINT8_MAX)
+				{
+					for (size_t i = 0; i < m_lobbys.size(); i++)
+					{
+						if (m_lobbys.at(i)->getID() == clientInfo.lobbyIndex)
+						{
+							std::shared_ptr<Player> player = m_lobbys.at(i)->getPlayer(clientInfo.clientId);
+							if (player.get()) {
+								player->setPos(clientInfo.position);
+								player->setRot(clientInfo.rotation);
+								player->getClient()->setIpAndPort(sender, port);
+								player->startGrapple(clientInfo.gd.startGrapple, clientInfo.gd.grapplePos, clientInfo.gd.grappleDir);
+								player->stopGrapple(clientInfo.gd.stopGrapple);
+							}
+
+							std::shared_ptr<Spectator> spectator = m_lobbys.at(i)->getSpectator(clientInfo.clientId);
+							if (spectator.get()) {
+								spectator->getClient()->setIpAndPort(sender, port);
+							}
+							break;
+						}
+					}
+				}
+
+				break;
+			case sf::Socket::NotReady:
+				std::cout << "Error receiving UDP packet : Not ready" << std::endl;
+				break;
+			case sf::Socket::Partial:
+				std::cout << "Error receiving UDP packet : Partial" << std::endl;
+				break;
+			case sf::Socket::Disconnected:
+				std::cout << "Error receiving UDP packet : Disconnected" << std::endl;
+				break;
+			case sf::Socket::Error:
+				std::cout << "Error receiving UDP packet : Error" << std::endl;
+				break;
+			default:
+				std::cout << "Error receiving UDP packet : Unhandled" << std::endl;
+				break;
+			}
+		}
+
+
+	}
+}
 
 bool Server::findMatchmakingClient(int& index, const std::shared_ptr<GameClientConnection>& client)
 {
@@ -826,14 +830,16 @@ void Server::connectToMatchmaking(const std::shared_ptr<GameClientConnection>& c
 
 	Matchmaking::ClientItem mmClient;
 	mmClient.client = client;
-	mmClient.id = client->getConnection()->getId();
+	mmClient.id = client->getId();
 	mmClient.info = info;
 	mmClient.timeInQueue = 0.f;
 	m_matchmaking_clients.push_back(mmClient);
 
-	std::cout << "Connecing client " << client->getConnection()->getId() << " to matchmaking." << std::endl;
+	std::cout << "Connecing client " << client->getId() << " to matchmaking." << std::endl;
 
-	client->getConnection()->send(ServerToClient::packageType::JoinedMatchmaking);
+	sf::Packet packet;
+	packet << ServerToClient::packageType::JoinedMatchmaking;
+	client->sendPacket(packet);
 }
 
 void Server::connectToMatchmaking(const std::shared_ptr<ClientGroup>& group, const MatchmakingSearchInfo& info)
@@ -854,7 +860,8 @@ void Server::connectToMatchmaking(const std::shared_ptr<ClientGroup>& group, con
 
 	std::cout << "Connecing group " << group->getId() << " to matchmaking." << std::endl;
 
-	sf::Packet packet = ClientConnection::createMessage(ServerToClient::packageType::JoinedMatchmaking);
+	sf::Packet packet;
+	packet << ServerToClient::packageType::JoinedMatchmaking;
 	group->sendPacket(packet);
 }
 
@@ -862,9 +869,11 @@ void Server::disconnectFromMatchmaking(const std::shared_ptr<GameClientConnectio
 {
 	int idx = -1;
 	if (findMatchmakingClient(idx, client)) {
-		client->getConnection()->send(ServerToClient::packageType::LeftMatchmaking);
+		sf::Packet packet;
+		packet << ServerToClient::packageType::LeftMatchmaking;
+		client->sendPacket(packet);
 		m_matchmaking_clients.erase(m_matchmaking_clients.begin() + idx);
-		std::cout << "Disconnected client " << client->getConnection()->getId() << " from matchmaking." << std::endl;
+		std::cout << "Disconnected client " << client->getId() << " from matchmaking." << std::endl;
 	}
 }
 
@@ -1085,14 +1094,14 @@ void Server::updateMatchmaking(double dt)
 	{
 		m_matchmaking_clients[i].timeInQueue += (float)dt;
 		// send matchmkaing info
+		sf::Packet packet;
+		packet << ServerToClient::packageType::MatchmakingInfo;
 		ServerToClient::MatchmakingClientInfo info;
 		info.timeInQueue = m_matchmaking_clients[i].timeInQueue;
 		info.queuedPlayers = 0;
 		info.expectedQueueTime = 0;
-
-		sf::Packet packet = m_matchmaking_clients[i].client->getConnection()->createMessage(ServerToClient::packageType::MatchmakingInfo);
 		packet << info;
-		m_matchmaking_clients[i].client->getConnection()->send(packet);
+		m_matchmaking_clients[i].client->sendPacket(packet);
 	}
 	for (size_t i = 0; i < m_matchmaking_groups.size(); i++)
 	{
@@ -1100,15 +1109,14 @@ void Server::updateMatchmaking(double dt)
 		// send matchmkaing info
 		for (size_t i = 0; i < m_matchmaking_groups[i].group->getClients().size(); i++)
 		{
-			std::shared_ptr<GameClientConnection> client = m_matchmaking_groups[i].group->getClients()[i];
+			sf::Packet packet;
+			packet << ServerToClient::packageType::MatchmakingInfo;
 			ServerToClient::MatchmakingClientInfo info;
 			info.timeInQueue = m_matchmaking_groups[i].timeInQueue;
 			info.queuedPlayers = 0;
 			info.expectedQueueTime = 0;
-
-			sf::Packet packet = client->getConnection()->createMessage(ServerToClient::packageType::MatchmakingInfo);
 			packet << info;
-			client->getConnection()->send(packet);
+			m_matchmaking_groups[i].group->getClients()[i]->sendPacket(packet);
 		}
 	}
 
@@ -1206,199 +1214,6 @@ NetShared::LobbyCreationInfo Server::createLobbyInfo(MatchmakeGamemodeType type)
 	return lobbyInfo;
 }
 
-void Server::onConnect(std::shared_ptr<ClientConnection> client)
-{
-	std::shared_ptr<GameClientConnection> gameClient = std::make_shared<GameClientConnection>(client);
-	m_clients.push_back(gameClient);
-
-	{ // send id to connected player
-		int predefinedId_setClientId = -1; // -1 is reserved for client id
-		client->send(predefinedId_setClientId, client->getId());
-	}
-}
-
-void Server::onDisconnect(std::shared_ptr<ClientConnection> client)
-{
-	ClientId idToRemove = client->getId();
-	std::shared_ptr<GameClientConnection> gameClient = getClient(idToRemove);
-
-	// remove from lobbies
-	for (size_t j = 0; j < m_lobbys.size(); j++)
-	{
-		if (m_lobbys.at(j)->getClient(idToRemove) != nullptr)
-			m_lobbys.at(j)->disconnect(gameClient);
-	}
-
-	// remove from group
-	if (gameClient->getConnectedGroupId() != -1) {
-		std::shared_ptr<ClientGroup> group = getGroup(gameClient->getConnectedGroupId());
-		if (group != nullptr) {
-			group->disconnect(gameClient, NetShared::LeaveGroupCause::ServerKicked);
-		}
-	}
-
-	// remove for matchmaking
-	disconnectFromMatchmaking(gameClient);
-
-	// remove from client list
-	bool removed = false;
-	for (size_t i = 0; i < m_clients.size(); i++)
-	{
-		if (m_clients.at(i).get() == gameClient.get())
-		{
-			m_clients.at(i).reset();
-			m_clients.erase(m_clients.begin() + i);
-			removed = true;
-			std::cout << "Client " << idToRemove << " removed from server!" << std::endl;
-			break;
-		}
-	}
-}
-
-void Server::onMessage(const std::shared_ptr<ClientConnection>& clientConnection, int id, sf::Packet receivedPacket)
-{
-	ClientToServer::ServerMessage type = (ClientToServer::ServerMessage)id;
-
-	std::shared_ptr<GameClientConnection> client = getClient(clientConnection->getId());
-	if (client.get() == nullptr) {
-		return; // game client doesnt exist, ignore message
-	}
-	std::shared_ptr<ClientGroup> group = getGroup(client->getConnectedGroupId());
-	bool isInGroup = (group != nullptr);
-	bool hasGroupAuthority = (isInGroup && group->getHost() == client);
-
-	if (type == ClientToServer::ServerMessage::JoinLobby)
-	{
-		int lobbyId;
-		receivedPacket >> lobbyId;
-
-		handleJoinRequest(client, lobbyId);
-	}
-	else if (type == ClientToServer::ServerMessage::JoinAsSpectator)
-	{
-		int lobbyId;
-		receivedPacket >> lobbyId;
-
-		std::cout << "Request from client: " << clientConnection->getId() << " to spectate lobby " << lobbyId << std::endl;
-
-		std::shared_ptr<Lobby> lobby = getLobby(lobbyId);
-		if (lobby != nullptr) {
-			if (hasGroupAuthority) {
-				// group request
-				lobby->connect(group);
-			}
-			else {
-				// player request
-				lobby->connect(client);
-			}
-		}
-	}
-	else if (type == ClientToServer::ServerMessage::CreateLobby) {
-		bool autoJoin;
-		receivedPacket >> autoJoin;
-		NetShared::LobbyCreationInfo lobbyCreationInfo;
-		receivedPacket >> lobbyCreationInfo;
-		std::cout << "Request from client: " << clientConnection->getId() << " to create a lobby" << std::endl;
-		int lobbyId = createLobby(lobbyCreationInfo);
-		if (lobbyId != -1) {
-			if (autoJoin && client != nullptr) {
-				handleJoinRequest(client, lobbyId);
-			}
-		}
-	}
-	else if (type == ClientToServer::ServerMessage::CreateGroup) {
-		std::cout << "Request from client: " << clientConnection->getId() << " to create a group" << std::endl;
-		createGroup(client);
-	}
-	else if (type == ClientToServer::ServerMessage::JoinGroup) {
-		GroupId gid;
-		receivedPacket >> gid;
-
-		std::cout << "Request from client: " << clientConnection->getId() << " to join group " << gid << std::endl;
-		std::shared_ptr<ClientGroup> groupToJoin = getGroup(gid);
-		if (groupToJoin != nullptr)
-			groupToJoin->connect(client);
-	}
-	else if (type == ClientToServer::ServerMessage::LeaveGroup) {
-		GroupId gid = client->getConnectedGroupId();
-		std::cout << "Request from client: " << clientConnection->getId() << " to leave group " << gid << std::endl;
-		group->disconnect(client, NetShared::LeaveGroupCause::Voluntary);
-	}
-	else if (type == ClientToServer::ServerMessage::FollowGroup) {
-		std::cout << "Request from client: " << clientConnection->getId() << " to follow group " << client->getConnectedGroupId() << std::endl;
-		if (isInGroup) {
-			// check status
-			NetShared::GroupStatus status = group->getInfo().status;
-			if (status == NetShared::GroupStatus::InLobby || status == NetShared::GroupStatus::InGame) {
-				// find lobby with group
-				std::shared_ptr<Lobby> lobby = getLobby(group->getConnectedLobbyId());
-				if (lobby != nullptr) {
-					// join lobby
-					lobby->connect(client);
-				}
-			}
-		}
-		else {
-			std::cout << "Warning: Client " << clientConnection->getId() << " is not in a group!" << std::endl;
-		}
-	}
-	else if (type == ClientToServer::ServerMessage::JoinMatchmaking) {
-		MatchmakingSearchInfo info;
-		receivedPacket >> info;
-		handleJoinMatchmakingRequest(client, info);
-	}
-	else if (type == ClientToServer::ServerMessage::LeaveMatchmaking) {
-		handleLeaveMatchmakingRequest(client);
-	}
-	else if (type == ClientToServer::ServerMessage::SetName)
-	{
-		std::string name;
-		receivedPacket >> name;
-		std::cout << "Request to change name from client: " << clientConnection->getId() << ". New name: " << name << std::endl;
-		client->setName(name);
-	}
-	else if (type == ClientToServer::ServerMessage::GetLobbyList)
-	{
-		std::vector<NetShared::LobbyInfo> vec;
-		vec.reserve(m_lobbys.size());
-		for (int i = 0; i < m_lobbys.size(); i++)
-		{
-			std::shared_ptr<Lobby> lobby = m_lobbys.at(i);
-			NetShared::LobbyInfo temp;
-			temp.id = lobby->getID();
-			temp.name = lobby->getName();
-			temp.nrOfPlayers = (int)lobby->getNrOfPlayers();
-			temp.nrOfMaxPlayers = lobby->getSettings().playerCapacity;
-			temp.nrOfSpectators = (int)lobby->getNrOfSpectators();
-			temp.inLobby = lobby->inLobby();
-			temp.lockedSettings = lobby->getSettings().lockedSettings;
-			temp.gamemode = (lobby->getSettings().teams ? GameModeType::Teams : GameModeType::FreeForAll);
-
-			vec.push_back(temp);
-		}
-
-		sf::Packet packet = clientConnection->createMessage(ServerToClient::packageType::LobbyList);
-		packet << vec;
-		clientConnection->send(packet);
-	}
-	else if (type == ClientToServer::ServerMessage::MessageToLobby) {
-		int lobbyId;
-		receivedPacket >> lobbyId;
-		for (size_t i = 0; i < m_lobbys.size(); i++)
-		{
-			if (m_lobbys[i]->getID() == lobbyId) {
-				m_lobbys[i]->onMessage(clientConnection, std::move(receivedPacket));
-				// TODO give message to lobby
-				break;
-			}
-		}
-	}
-	else
-	{
-		std::cout << "(Server) Unhandled package! Message Type: " << (int)type << std::endl;
-	}
-}
-
 //void Server::sendMessageForThread(std::shared_ptr<ServerClient> client)
 //{
 //#if DEV_MODE
@@ -1464,18 +1279,18 @@ void Server::onMessage(const std::shared_ptr<ClientConnection>& clientConnection
 //	}
 //}
 
-//void Server::activateClientThread(std::shared_ptr<GameClientConnection> client)
-//{
-//	//client->m_selector.add(*client->cReceiverSocket);
-//	client->setReceiverThread(std::make_shared<std::thread>(&Server::receiveMessage, this, client));
-//
-//	client->startSenderThread();
-//
-//	//client->m_selector.add(*client->cSenderSocket);
-//	//client->cSenderThread = std::make_shared<std::thread>(&Server::sendMessageForThread, this, client);
-//}
+void Server::activateClientThread(std::shared_ptr<GameClientConnection> client)
+{
+	//client->m_selector.add(*client->cReceiverSocket);
+	client->setReceiverThread(std::make_shared<std::thread>(&Server::receiveMessage, this, client));
 
-//bool Server::isAlive() const
-//{
-//	return m_alive;
-//}
+	client->startSenderThread();
+
+	//client->m_selector.add(*client->cSenderSocket);
+	//client->cSenderThread = std::make_shared<std::thread>(&Server::sendMessageForThread, this, client);
+}
+
+bool Server::isAlive() const
+{
+	return m_alive;
+}

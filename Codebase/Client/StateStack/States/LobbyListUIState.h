@@ -248,7 +248,7 @@ private:
 					for (size_t i = 0; i < MAX_PLAYERS_LOBBY; i++)
 					{
 						bool isMember = (i < m_groupInfo.nrOfMembers);
-						bool localPlayer = (m_groupInfo.members[i].clientId == Client::getInstance()->getClientId());
+						bool localPlayer = (m_groupInfo.members[i].clientId == Client::getInstance()->m_clientId);
 						m_memberNameTexts[i]->setText(isMember ? m_groupInfo.members[i].name : L"------");
 						m_memberNameTexts[i]->setColor(localPlayer ? UIPalette::CarrotOrange : UIPalette::White);
 					}

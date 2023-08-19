@@ -3,31 +3,27 @@
 #include "NetworkUtility.h"
 #include "Dynamite.h"
 #include "MineralShard.h"
-#include "ServerConnection.h"
 
 #define CLIENT_TICK_RATE 60.0
 
-typedef sf::Packet ServerPacket;
-typedef sf::Packet LobbyPacket;
-
-class Client : ServerConnection {
+class Client {
 public:
 
 	//Enum for what the client is connecting to
-	//enum ConnectTo
-	//{
-	//	Nothing,
-	//	Server,
-	//	Lobby
-	//};
+	enum ConnectTo
+	{
+		Nothing,
+		Server,
+		Lobby
+	};
 
 	//Template function for sending whatever to server (As long as the operator is defined)
-	//template<typename T>
-	//void sendTCPData(ClientToServer::packageType type, T data)
-	//{
-	//	m_tcpPacket << type;
-	//	m_tcpPacket << data;
-	//}
+	template<typename T>
+	void sendTCPData(ClientToServer::packageType type, T data)
+	{
+		m_tcpPacket << type;
+		m_tcpPacket << data;
+	}
 
 private:
 	//Singleton
@@ -41,35 +37,35 @@ private:
 
 
 	//Standard IP-address to Server
-	//sf::IpAddress m_serverIP = "79.138.39.73";
-
-	////Thread that receives TCP-packets and pushes them to a queue
-	//std::thread* m_receivePacketThread = nullptr;
-	//std::thread* m_senderPacketThread = nullptr;
-	//bool m_runThread = false;
-
-	////UDP socket that sends to the server
-	//sf::UdpSocket m_udpSocket;
+	sf::IpAddress m_serverIP = "79.138.39.73";
 
 	//Thread that receives TCP-packets and pushes them to a queue
-	//std::thread* m_udpReceiverThread = nullptr;
-	//bool m_runUdpThread = false;
+	std::thread* m_receivePacketThread = nullptr;
+	std::thread* m_senderPacketThread = nullptr;
+	bool m_runThread = false;
+
+	//UDP socket that sends to the server
+	sf::UdpSocket m_udpSocket;
+
+	//Thread that receives TCP-packets and pushes them to a queue
+	std::thread* m_udpReceiverThread = nullptr;
+	bool m_runUdpThread = false;
 
 	//Thingumajig that receives stuff from multiple sockets
-	//sf::SocketSelector m_selector;
+	sf::SocketSelector m_selector;
 
 	//Only one thread should work with network at any given time
-	//std::mutex m_workMutex;
+	std::mutex m_workMutex;
 
 	//Mutex for sending and recieving packets
-	//std::mutex m_udpSocketMutex;
+	std::mutex m_udpSocketMutex;
 
 	//Ping time
 	double m_pingTime = 0.0;
 
 	//Recieved packets
-	//std::deque<sf::Packet> m_receivedPackets;
-	//std::mutex m_receivedPacketsMutex;
+	std::deque<sf::Packet> m_receivedPackets;
+	std::mutex m_receivedPacketsMutex;
 
 	//chat window text
 	std::string m_chatText;
@@ -88,32 +84,32 @@ private:
 	double m_ticktime;
 
 	//Counters for network performance
-	//double m_performanceTimer = 0.0;
-	//int m_udpReceiveCounter = 0;
-	//int m_udpSendCounter = 0;
-	//int m_tcpReceiveCounter = 0;
-	//int m_tcpSendCounter = 0;
-	//int m_udpReceiveCounterPrevious = 0;
-	//int m_udpSendCounterPrevious = 0;
-	//int m_tcpReceiveCounterPrevious = 0;
-	//int m_tcpSendCounterPrevious = 0;
-	//int m_udpSentPerSecond = 0;
-	//int m_udpReceivedPerSecond = 0;
-	//int m_tcpSentPerSecond = 0;
-	//int m_tcpReceivedPerSecond = 0;
+	double m_performanceTimer = 0.0;
+	int m_udpReceiveCounter = 0;
+	int m_udpSendCounter = 0;
+	int m_tcpReceiveCounter = 0;
+	int m_tcpSendCounter = 0;
+	int m_udpReceiveCounterPrevious = 0;
+	int m_udpSendCounterPrevious = 0;
+	int m_tcpReceiveCounterPrevious = 0;
+	int m_tcpSendCounterPrevious = 0;
+	int m_udpSentPerSecond = 0;
+	int m_udpReceivedPerSecond = 0;
+	int m_tcpSentPerSecond = 0;
+	int m_tcpReceivedPerSecond = 0;
 
 	//Timer for UDP
-	//Timer m_udpTimer;
+	Timer m_udpTimer;
 
 	//Queue for outgoing packets
-	//std::queue<sf::Packet> m_outGoingPackets;
+	std::queue<sf::Packet> m_outGoingPackets;
 
 	//Safely push and pop messages to the outgoing queue
-	//std::mutex m_outGoingMutex;
+	std::mutex m_outGoingMutex;
 
 	//Variables for managing the sender thread
-	//std::condition_variable m_senderThreadFence;
-	//std::mutex m_senderThreadMutex;
+	std::condition_variable m_senderThreadFence;
+	std::mutex m_senderThreadMutex;
 
 	// -- Game specific networking variables -- 
 
@@ -128,25 +124,23 @@ private:
 	// -- General network functions --
 
 	//Handle the incoming package
-	//void handlePackages();
+	void handlePackages();
 
 	//Receive something from the server
-	//void receivePackageForMultithreaded();
-	//void receiveUdpMessage();
+	void receivePackageForMultithreaded();
+	void receiveUdpMessage();
 
 	//Send something multithreaded
-	//void senderThreadWork();
+	void senderThreadWork();
 
 	//Start receiving packages
-	//void startReceivingThread();
-
-	bool m_isAttemptingToConnect = false;
+	void startReceivingThread();
 
 	//Collects and sends a struct of client information to the server with UDP
 	void sendClientInfoToServer();
 
 	//Attempt connection to the server
-	//bool attemptConnection();
+	bool attemptConnection();
 
 	// -- Game specific network functions --
 
@@ -156,47 +150,19 @@ private:
 	//Reset score board
 	void resetScoreBoard();
 
-	void onConnect() override;
-	void onConnectAttemptFailure() override;
-	void onDisconnect() override;
-	void onMessage(int id, sf::Packet packet) override;
-
 public:
 	// - Singleton -
 	static Client* getInstance();
-	static ServerConnection* getServerConnection();
 
 	void imguiProperties();
 
 	// -- General network functions --
 
-	// Server Message Functions
-	ServerPacket createServerMessage(ClientToServer::ServerMessage id);
-	void sendServerMessage(ClientToServer::ServerMessage id, ProtocolMode mode = ProtocolMode::TCP);
-	void sendServerMessage(const ServerPacket& packet, ProtocolMode mode = ProtocolMode::TCP);
-	template<typename STRUCT>
-	void sendRawServerMessage(ClientToServer::ServerMessage id, const STRUCT& data, ProtocolMode mode = ProtocolMode::TCP);
-	template<typename STRUCT>
-	void sendServerMessage(ClientToServer::ServerMessage id, const STRUCT& data, ProtocolMode mode = ProtocolMode::TCP);
-	// Lobby Message Functions
-	LobbyPacket createLobbyMessage(ClientToServer::LobbyMessage id);
-	void sendLobbyMessage(ClientToServer::LobbyMessage id, ProtocolMode mode = ProtocolMode::TCP);
-	void sendLobbyMessage(LobbyPacket packet, ProtocolMode mode = ProtocolMode::TCP);
-	template<typename STRUCT>
-	void sendRawLobbyMessage(ClientToServer::LobbyMessage id, const STRUCT& data, ProtocolMode mode = ProtocolMode::TCP);
-	template<typename STRUCT>
-	void sendLobbyMessage(ClientToServer::LobbyMessage id, const STRUCT& data, ProtocolMode mode = ProtocolMode::TCP);
-
-	void attemptConnection();
-	bool isAttemptingToConnect() const;
-
-	ClientId getClientId() const;
-
 	//Runs once every "gameloop"
 	void update(double dt);
 
 	//Work given to one thread
-	//void run();
+	void run();
 
 	//Runs if we have passed a certain time threshold
 	void tick();
@@ -204,7 +170,7 @@ public:
 	// -- Game specific network functions --
 
 	std::queue<sf::Packet>* getObjectMessageQueue(int networkID);
-	//sf::Packet createClientPacket() const;
+	sf::Packet createClientPacket() const;
 
 	//In-game events
 	void addScore(int score);
@@ -231,7 +197,7 @@ public:
 	bool claimMineralDrop(int id, int score);
 
 	//Atomic push to outgoing packets
-	//void pushToOutGoingPackets(const sf::Packet& packet);
+	void pushToOutGoingPackets(const sf::Packet& packet);
 
 	// -- In-lobby functions --
 
@@ -280,10 +246,10 @@ public:
 	// -- General network functions --
 
 	//Clear tcp packet
-	//void clearTcpPacket();
+	void clearTcpPacket();
 
 	//Set the server IP
-	//void setServerIP(std::string ip);
+	void setServerIP(std::string ip);
 
 	//Public network functions
 	void handlePlayerData(std::vector<PlayerData> pd);
@@ -293,7 +259,6 @@ public:
 
 	//Reset player info, when getting disconnected and reconnecting
 	void resetClientInfo();
-	//void disconnect();
 
 	//Return true if the scoreBoard is empty
 	bool isScoreBoardEmpty() const;
@@ -308,25 +273,24 @@ public:
 
 	// -- General network variables --
 	// 
-	////TCP packet that is sent to the server
-	//sf::Packet m_tcpPacket;
+	//TCP packet that is sent to the server
+	sf::Packet m_tcpPacket;
 
-	////TCP socket that sends to the server
-	//sf::TcpSocket m_senderTcpSocket;
-	//sf::TcpSocket m_receiverTcpSocket;
+	//TCP socket that sends to the server
+	sf::TcpSocket m_senderTcpSocket;
+	sf::TcpSocket m_receiverTcpSocket;
 
 	//Server name
-	std::string m_serverIp;
-	std::wstring m_serverName;
+	std::wstring m_serverName = L"Albin";
 
 	//True if the network active
 	bool m_networkActive = false;
 
 	//Vector of lobbies currently on the server
-	std::vector<NetShared::LobbyInfo> m_lobbies;
+	std::vector<NetShared::LobbyInfo> m_lobbys;
 
-	////True if sending on UDP as well
-	//bool m_useUdp = true;
+	//True if sending on UDP as well
+	bool m_useUdp = true;
 
 	// -- Group Variables --
 	bool m_inGroup = false;
@@ -363,8 +327,8 @@ public:
 	std::vector<ServerToClient::ScoreBoardData> m_playerStats;
 
 	// -- Player info --
-	////Client ID
-	//int m_clientId = NULL;
+	//Client ID
+	int m_clientId = NULL;
 
 	// Client Player State
 	ClientPlayerType m_clientType = ClientPlayerType::None;
@@ -393,17 +357,17 @@ public:
 	float m_gameTimeLimit = 0.0f;
 
 	std::shared_ptr<std::deque<NetShared::PlayerDrop>> m_dropEvents;
-	//std::shared_ptr<std::mutex> m_dropEventsMutex;
+	std::shared_ptr<std::mutex> m_dropEventsMutex;
 
 
 	std::shared_ptr<std::deque<NetworkPowerup>> m_powerupEvents;
-	//std::shared_ptr<std::mutex> m_powerupMutex;
+	std::shared_ptr<std::mutex> m_powerupMutex;
 
 	std::shared_ptr<std::deque<NetworkPowerupBox>> m_powerupBoxEvents;
-	//std::shared_ptr<std::mutex> m_powerupBoxMutex;
+	std::shared_ptr<std::mutex> m_powerupBoxMutex;
 
 	std::shared_ptr<std::deque<NetworkDecor>> m_decorDestructionEvents;
-	//std::shared_ptr<std::mutex> m_decorDestructionMutex;
+	std::shared_ptr<std::mutex> m_decorDestructionMutex;
 
 	//Vector of enemy players
 	std::vector<Enemy> m_enemies;
@@ -422,49 +386,19 @@ public:
 
 	//Local bomb data that the client is streaming to the server
 	std::vector<std::shared_ptr<Dynamite>> m_clientDynamites;
-	//std::shared_ptr<std::mutex> m_clientBombMutex;
+	std::shared_ptr<std::mutex> m_clientBombMutex;
 
 	//Mineral drop data stream
 	std::vector<std::shared_ptr<MineralShard>> m_clientMineralStream;
 	std::shared_ptr<std::deque<std::vector<NetShared::MineralDropData>>> m_allMineralStream;
 	std::vector<int> m_claimedMineralShards;
-	//std::shared_ptr<std::mutex> m_clientMineralDropMutex;
-	//std::shared_ptr<std::mutex> m_allMineralDropMutex;
+	std::shared_ptr<std::mutex> m_clientMineralDropMutex;
+	std::shared_ptr<std::mutex> m_allMineralDropMutex;
 
 	//Enemy bomb data that the client recieves from the server
 	std::shared_ptr<std::deque<std::vector<NetShared::PlayerBomb>>> m_bombDataStream;
-	//std::shared_ptr<std::mutex> m_enemyBombMutex;
+	std::shared_ptr<std::mutex> m_enemyBombMutex;
 
 	//If the game has teams in it
 	bool m_teams = false;
 };
-
-template<typename STRUCT>
-inline void Client::sendRawServerMessage(ClientToServer::ServerMessage id, const STRUCT& data, ProtocolMode mode)
-{
-	ServerConnection::send<STRUCT>(id, data, mode);
-}
-
-template<typename STRUCT>
-inline void Client::sendServerMessage(ClientToServer::ServerMessage id, const STRUCT& data, ProtocolMode mode)
-{
-	sf::Packet packet = createServerMessage(id);
-	packet << data;
-	ServerConnection::send(packet, mode);
-}
-
-template<typename STRUCT>
-inline void Client::sendRawLobbyMessage(ClientToServer::LobbyMessage id, const STRUCT& data, ProtocolMode mode)
-{
-	sf::Packet packet = createLobbyMessage(id);
-	packet.append((char*)&data, sizeof(STRUCT));
-	ServerConnection::send(packet, mode);
-}
-
-template<typename STRUCT>
-inline void Client::sendLobbyMessage(ClientToServer::LobbyMessage id, const STRUCT& data, ProtocolMode mode)
-{
-	sf::Packet packet = createLobbyMessage(id);
-	packet << data;
-	ServerConnection::send(packet, mode);
-}

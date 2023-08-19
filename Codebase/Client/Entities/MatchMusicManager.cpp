@@ -13,11 +13,11 @@ void MatchMusicManager::onEvent(const Event* e)
 		const PlayerDamagedEvent* info = static_cast<const PlayerDamagedEvent*>(e);
 		if (info->damage > 0.f) {
 			NetShared::DamageType dmgType = (NetShared::DamageType)info->damageType;
-			bool isDamagedByOtherPlayer = (info->targetId == Client::getInstance()->getClientId() &&
-				info->sourceId != Client::getInstance()->getClientId() &&
+			bool isDamagedByOtherPlayer = (info->targetId == Client::getInstance()->m_clientId &&
+				info->sourceId != Client::getInstance()->m_clientId &&
 				(dmgType == NetShared::DamageType::Dynamite || dmgType == NetShared::DamageType::Pickaxe));
-			bool damagedOtherPlayer = (info->targetId != Client::getInstance()->getClientId() &&
-				info->sourceId == Client::getInstance()->getClientId() &&
+			bool damagedOtherPlayer = (info->targetId != Client::getInstance()->m_clientId &&
+				info->sourceId == Client::getInstance()->m_clientId &&
 				(dmgType == NetShared::DamageType::Dynamite || dmgType == NetShared::DamageType::Pickaxe));
 			if (isDamagedByOtherPlayer || damagedOtherPlayer) {
 				requestTrack_withTimer(TrackType::Battle, 10.f);

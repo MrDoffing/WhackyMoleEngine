@@ -41,7 +41,10 @@ private:
 	//std::mutex m_mineralShardsMutex;
 
 	//Packets that are used for client-server communication.
-	//std::deque<ClientToServer::CSM> m_packets;
+	std::deque<ClientToServer::CSM> m_packets;
+
+	//UDP socket for sending snapshots
+	std::shared_ptr<sf::UdpSocket> m_udpSocket;
 
 	/* Lobby Settings */
 	NetShared::LobbySettings m_lobbySettings;
@@ -66,14 +69,13 @@ private:
 	std::mutex m_receiverMutex;
 
 	//Handle packages
-	//void handlePackages();
+	void handlePackages();
 
 	//Update game logic
 	void updateGameLogic();
 
 	//Send the snapshot
-	//void sendTcpPackage();
-	void sendDataToPlayers();
+	void sendTcpPackage();
 
 	//Attempt to start the game if all players are ready
 	void attemptStartGame();
@@ -98,14 +100,12 @@ public:
 	std::queue<ServerToClient::Killfeed> m_killfeedQueue;
 	std::vector<NetShared::Explosion> m_explosionQueue;
 
-	Lobby(std::wstring name, int playerCapacity, bool lockedSettings, bool teams, bool isPrivate, int id);
+	Lobby(std::wstring name, int playerCapacity, bool lockedSettings, bool teams, bool isPrivate, int id, std::shared_ptr<sf::UdpSocket> udpSocket);
 	~Lobby();
 
 	//Handlers
 	bool clearPlayerList();
 	void endGame();
-
-	void onMessage(const std::shared_ptr<ClientConnection>& clientConnection, sf::Packet receivedPacket);
 
 	//List modifications
 	//void addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id); //Deprecated
@@ -118,10 +118,10 @@ public:
 	//void disconnectSpectator(int id);
 
 	//Get-Set Functions
-	std::shared_ptr<Player> getPlayer(ClientId id) const;
+	std::shared_ptr<Player> getPlayer(int id) const;
 	std::shared_ptr<Player> getPlayerByIndex(size_t index) const;
-	std::shared_ptr<Spectator> getSpectator(ClientId id) const;
-	std::shared_ptr<GameClientConnection> getClient(ClientId id) const;
+	std::shared_ptr<Spectator> getSpectator(int id) const;
+	std::shared_ptr<GameClientConnection> getClient(int id) const;
 	std::shared_ptr<ClientGroup> getGroup(GroupId gid);
 	NetShared::LobbySettings getLobbySettings() const;
 	int getID() const;
@@ -134,7 +134,7 @@ public:
 	double getTimeEmpty() const;
 
 	//Push packet to lobby queue
-	//void pushBackPacket(ClientToServer::CSM);
+	void pushBackPacket(ClientToServer::CSM);
 
 	//Ping
 	void receivePing(int clientId);

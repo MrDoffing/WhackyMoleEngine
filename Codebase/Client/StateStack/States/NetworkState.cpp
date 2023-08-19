@@ -237,7 +237,7 @@ void NetworkState::updateBombs(double dt)
 			expLight.m_expLight.setRadius(5.f);
 			m_explodingLights.push_back(expLight);
 
-			if ((*it)->getOwner() == Client::getInstance()->getClientId())
+			if ((*it)->getOwner() == Client::getInstance()->m_clientId)
 			{
 				m_mcUpdated = true;
 				m_mc.damageSphere(explosion.position, 1.0f, 180);

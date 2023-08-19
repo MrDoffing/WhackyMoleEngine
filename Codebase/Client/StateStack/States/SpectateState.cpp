@@ -575,7 +575,10 @@ void SpectateState::drawUI()
 		std::wstring wstr = L"offline";
 		if (Client::getInstance()->m_gameState != ClientGameState::offline)
 		{
-			wstr = L"TCP/UDP";
+			if (Client::getInstance()->m_useUdp)
+				wstr = L"UDP";
+			else
+				wstr = L"TCP";
 		}
 		m_protocolText->setText(wstr);
 		m_protocolText->render();
