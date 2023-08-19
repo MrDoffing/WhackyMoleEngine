@@ -63,6 +63,7 @@ enum PipelineStateIdentifier
 {
 	State_Model,
 	State_ModelInViewspace,
+	State_ModelScanning,
 	State_ModelInstancing,
 	State_MarchingCubes,
 	State_MarchingCubeScanning,

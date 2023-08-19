@@ -558,7 +558,7 @@ void Lobby::sendTcpPackage()
 			NetworkPowerupBox box;
 			box.networkId = m_powerupCounter++;
 			box.dmg = 0;
-			box.health = 60;
+			box.health = 30;
 			if ((int)m_lobbySettings.mapsize > 0)
 			{
 				box.position = float3((float)(rand() % int(m_lobbySettings.mapsize)), (float)(rand() % int(m_lobbySettings.mapsize)), (float)(rand() % int(m_lobbySettings.mapsize)));
@@ -570,7 +570,7 @@ void Lobby::sendTcpPackage()
 			}
 
 
-			box.type = rand() % 3;
+			box.type = rand() % (int)PowerupType::LENGTH;
 			m_game->addPowerUpBox(box);
 			m_powerUpBoxEventQueue.push_back(box);
 		}

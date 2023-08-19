@@ -556,6 +556,11 @@ void SceneManager::updatePowerups()
 					Event_PowerupPickup_QuickGrapple e;
 					e.dispatch();
 				}
+				else if ((PowerupType)p.type == PowerupType::EnemyOnScanner)
+				{
+					Event_PowerupPickup_EnemyOnScanner e;
+					e.dispatch();
+				}
 			}
 			else //enemy claimed the power up
 			{

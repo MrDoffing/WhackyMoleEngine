@@ -1326,7 +1326,7 @@ float MarchingCubeHandler::getScannerCooldown() const
 
 bool MarchingCubeHandler::isScannerActive() const
 {
-	return m_scanningState == ScannerState::Scan_Active;
+	return m_scanningState != ScannerState::Scan_Inactive;
 }
 
 bool MarchingCubeHandler::isWaitingForScannerCooldown() const

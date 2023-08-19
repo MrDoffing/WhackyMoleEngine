@@ -82,6 +82,8 @@ void PlayState::onEvent(const Event* e)
 			m_quickPickTimer = 0.0;
 		if (m_quickGrappleTimer > 0.0)
 			m_quickGrappleTimer = 0.0;
+		if (m_enemyOnScannerTimer > 0.0)
+			m_enemyOnScannerTimer = 0.0;
 	}
 	else if (GameTimeEvent::getEventID() == id)
 	{
@@ -169,6 +171,15 @@ void PlayState::onEvent(const Event* e)
 		m_grappleCooldown->setWidgetColor(0xf9c22b);
 		m_grappleCooldown->setIcon(L"grappleInfinity.svg");
 		m_powerUpText->setText(L"Infinite grapple picked up!");
+
+	}
+	else  if (Event_PowerupPickup_EnemyOnScanner::getEventID() == id)
+	{
+		m_scannerCooldown->updateCooldown(1.0f);
+		m_enemyOnScannerTimer = m_sceneManager->getScene().m_player.getEnemyOnScannerDuration();
+		m_scannerCooldown->setWidgetColor(0xf9c22b);
+		//m_scannerCooldown->setIcon(L"grappleInfinity.svg");
+		m_powerUpText->setText(L"Super scanner picked up!");
 
 	}
 	else if (BenchmarkEvent::getEventID() == id)
@@ -280,6 +291,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<Event_PowerupPickup_QuickPick>();
 	EventListener::attach<Event_PowerupPickup_Cluster>();
 	EventListener::attach<Event_PowerupPickup_QuickGrapple>();
+	EventListener::attach<Event_PowerupPickup_EnemyOnScanner>();
 	EventListener::attach<BenchmarkEvent>();
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
@@ -493,8 +505,10 @@ void PlayState::update(double dt)
 		m_pickaxeControl->setText(Controls::getBinding(Controls::DIG));
 		m_scoreboardControl->setText(Controls::getBinding(Controls::SCOREBOARD));
 
-		m_scannerCooldown->updateCooldown(m_sceneManager->getScene().m_mc->getScannerCooldown());
-		m_scannerCooldown->setCooldownColor(m_sceneManager->getScene().m_mc->isWaitingForScannerCooldown() ? 0xae2334 : 0x8d8e9e);
+		if (m_enemyOnScannerTimer <= 0) {
+			m_scannerCooldown->updateCooldown(m_sceneManager->getScene().m_mc->getScannerCooldown());
+			m_scannerCooldown->setCooldownColor(m_sceneManager->getScene().m_mc->isWaitingForScannerCooldown() ? 0xae2334 : 0x8d8e9e);
+		}
 
 		if (Controls::controlPressed(Controls::PAUSE))
 			m_inPauseMenu = !m_inPauseMenu;
@@ -727,6 +741,18 @@ void PlayState::update(double dt)
 			m_grappleCooldown->setOutlineColor(0xffffff);
 			m_grappleCooldown->setIcon(L"grapple.svg");
 		}
+
+		if (m_enemyOnScannerTimer >= 0.0)
+		{
+			m_scannerCooldown->updateCooldown(float(m_enemyOnScannerTimer / m_sceneManager->getScene().m_player.getEnemyOnScannerDuration()));
+			m_enemyOnScannerTimer -= dt;
+		}
+		else
+		{
+			m_scannerCooldown->setWidgetColor(0x8d8e9e);
+			m_scannerCooldown->setOutlineColor(0xffffff);
+			m_scannerCooldown->setIcon(L"scan.svg");
+		}
 	}
 
 	// update loading screen
@@ -881,7 +907,8 @@ void PlayState::drawUI()
 
 				if ((m_quickPickTimer > m_sceneManager->getScene().m_player.getQuickPickDuration() - 2.0) ||
 					(m_clusterTimer > m_sceneManager->getScene().m_player.getClusterDuration() - 2.0) ||
-					(m_quickGrappleTimer > m_sceneManager->getScene().m_player.getQuickGrappleDuration() - 2.0))
+					(m_quickGrappleTimer > m_sceneManager->getScene().m_player.getQuickGrappleDuration() - 2.0) || 
+					(m_enemyOnScannerTimer > m_sceneManager->getScene().m_player.getEnemyOnScannerDuration() - 2.0))
 				{
 					m_powerUpText->render();
 				}

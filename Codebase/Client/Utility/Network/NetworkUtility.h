@@ -118,7 +118,9 @@ enum PowerupType
 {
 	Cluster,
 	FastPick,
-	QuickGrapple
+	QuickGrapple,
+	EnemyOnScanner,
+	LENGTH
 };
 
 enum class GameModeType : uint8_t {

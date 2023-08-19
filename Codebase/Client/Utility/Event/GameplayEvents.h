@@ -37,6 +37,9 @@ struct Event_PowerupPickup_Cluster : TypedEvent<Event_PowerupPickup_Cluster>
 struct Event_PowerupPickup_QuickGrapple : TypedEvent<Event_PowerupPickup_QuickGrapple>
 {	
 };
+struct Event_PowerupPickup_EnemyOnScanner : TypedEvent<Event_PowerupPickup_EnemyOnScanner>
+{
+};
 
 struct BenchmarkEvent : TypedEvent<BenchmarkEvent>
 {

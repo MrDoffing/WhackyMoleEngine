@@ -4,7 +4,7 @@
 #include "Scene.h"
 #include "MineralPlacer.h" // for the colors
 
-const std::vector<std::string> Powerup::m_meshFrameNamesPowerup = { "powerup_cluster.fbx","powerup_quickpick.fbx","powerup_infGrapple.fbx" };
+const std::vector<std::string> Powerup::m_meshFrameNamesPowerup = { "powerup_cluster.fbx","powerup_quickpick.fbx","powerup_infGrapple.fbx", "Bank.fbx"};
 
 void Powerup::_draw(const float4x4& matrix)
 {
@@ -88,6 +88,10 @@ float3 Powerup::getColorByType(PowerupType type)
 
 	case QuickGrapple:
 		return float3(0.f, 1.f, 0.f);
+		break;
+
+	case EnemyOnScanner:
+		return float3(0.f, 0, 1.f);
 		break;
 	}
 	return float3(0.f);

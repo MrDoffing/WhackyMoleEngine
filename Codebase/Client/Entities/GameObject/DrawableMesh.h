@@ -8,9 +8,11 @@ class DrawableMesh : public DrawableObject
 public:
 	enum RenderingSpace {
 		ViewSpace = (1 << 0),
-		WorldSpace = (1 << 1)
+		WorldSpace = (1 << 1),
+		ScanningSpace = (1 << 2)
 	};
 private:
+	std::shared_ptr<PipelineInstance> m_instance_scanning = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_ModelScanning);
 	std::shared_ptr<PipelineInstance> m_instance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_ModelInViewspace);
 	std::shared_ptr<OutlineRequest> m_request = std::make_shared<OutlineRequest>();
 	bool m_renderOutline = false;

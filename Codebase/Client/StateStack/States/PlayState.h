@@ -36,6 +36,7 @@ private:
 	double m_clusterTimer = 0.0;
 	double m_quickPickTimer = 0.0;
 	double m_quickGrappleTimer = 0.0;
+	double m_enemyOnScannerTimer = 0.0;
 	std::unique_ptr<Text> m_powerUpText;
 	
 	//Cooldown widgets

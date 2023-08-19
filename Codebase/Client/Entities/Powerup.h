@@ -1,11 +1,10 @@
+#pragma once
 #include "GameObject.h"
 #include "DrawableMesh.h"
 #include "AudioController.h"
 #include "NetworkUtility.h"
 #include "TextureRepository.h"
 #include "PointLight.h"
-
-#pragma once
 
 class Powerup : public GameObject
 {

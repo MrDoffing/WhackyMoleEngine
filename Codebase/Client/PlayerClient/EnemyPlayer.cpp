@@ -361,8 +361,9 @@ void EnemyPlayer::takeDamage(float damage)
 
 void EnemyPlayer::_draw(const float4x4& matrix)
 {
+	Scene* scene = SceneItem::getScene();
 	UINT renderingSpace = DrawableAnimation::RenderingSpace::WorldSpace;
-	if (SceneItem::getScene()->m_mc->isScannerActive())
+	if (scene->m_mc->isScannerActive() && scene->m_player.isPowerupActive(PowerupType::EnemyOnScanner) && !m_isTeammate)
 		renderingSpace |= DrawableAnimation::RenderingSpace::ScanningSpace;
 	m_animated_character.setRenderingSpace(renderingSpace);
 

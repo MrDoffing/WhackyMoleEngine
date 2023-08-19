@@ -228,9 +228,6 @@ void GrapplingHook::update(double dt)
 				{
 					m_hookState = HookState::Hook_Grabbed;
 
-					float3 cameraPos = Graphics::getInstance()->getActiveCamera().getPosition();
-					float obstruction = scene->m_mc->measureWallThickness(getPosition(), cameraPos);
-
 					m_hookHitSound.setPosition(m_hookTransform.getPosition());
 					m_hookHitSound.play();
 

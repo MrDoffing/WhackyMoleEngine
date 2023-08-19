@@ -38,6 +38,7 @@ PlayerClient::PlayerClient()
 	attach<Event_PowerupPickup_QuickPick>();
 	attach<Event_PowerupPickup_Cluster>();
 	attach<Event_PowerupPickup_QuickGrapple>();
+	attach<Event_PowerupPickup_EnemyOnScanner>();
 	attach<PlayerNearDepositStationEvent>();
 }
 
@@ -143,6 +144,10 @@ void PlayerClient::onEvent(const Event* e)
 		m_powerupTimeQuickGrapple = m_powerupDurationQuickGrapple;
 		m_grapplingHook.setInfiniteRange(true);
 		m_grapplingHook.setChangesToMax();
+	}
+	if (Event_PowerupPickup_EnemyOnScanner::getEventID() == id)
+	{
+		m_powerupTimeEnemyOnScanner = m_powerupDurationEnemyOnScanner;
 	}
 	if (PlayerNearDepositStationEvent::getEventID() == id)
 	{
@@ -445,6 +450,7 @@ void PlayerClient::update(double dt)
 			m_powerupTimeCluster = 0.0;
 			m_powerupTimeQuickPick = 0.0;
 			m_powerupTimeQuickGrapple = 0.0;
+			m_powerupTimeEnemyOnScanner = 0.0;
 		}
 	}
 
@@ -712,6 +718,9 @@ double PlayerClient::getPowerupTimer(PowerupType type) const
 	case PowerupType::QuickGrapple:
 		return m_powerupTimeQuickGrapple;
 		break;
+	case PowerupType::EnemyOnScanner:
+		return m_powerupTimeEnemyOnScanner;
+		break;
 	}
 	std::cout << "warning: PlayerClient::getPowerupTimer: no type match\n";
 	return -1.0;
@@ -777,6 +786,11 @@ double PlayerClient::getQuickGrappleDuration()
 double PlayerClient::getQuickPickDuration()
 {
 	return m_powerupDurationQuickPick;
+}
+
+double PlayerClient::getEnemyOnScannerDuration()
+{
+	return m_powerupDurationEnemyOnScanner;
 }
 
 physx::PxRaycastBuffer PlayerClient::hitscanRay()
@@ -1233,4 +1247,6 @@ void PlayerClient::updatePowerupTimes(double dt)
 		if (m_powerupTimeQuickGrapple < 0.)
 			m_grapplingHook.setInfiniteRange(false);
 	}
+
+	m_powerupTimeEnemyOnScanner -= dt;
 }

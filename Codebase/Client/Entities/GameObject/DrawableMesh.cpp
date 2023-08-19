@@ -9,9 +9,9 @@ void DrawableMesh::_draw(const float4x4& matrix)
 	{
 		bool updateMatrix = false;
 
-		if (m_renderingSpace & WorldSpace)
+		if (m_renderingSpace & RenderingSpace::WorldSpace)
 			Graphics::getInstance()->debugDraw_model(m_fbxName, matrix, getColor());
-		if (m_renderingSpace & ViewSpace)
+		if (m_renderingSpace & RenderingSpace::ViewSpace)
 		{
 			m_cbuffer_color.init(); // create color buffer if null
 			updateMatrix = true;
@@ -21,6 +21,12 @@ void DrawableMesh::_draw(const float4x4& matrix)
 			m_instance->setConstantBuffer(0, m_cbuffer_color, PipelineStage::Stage_Fragment);
 			m_instance->setConstantBuffer(0, DrawableObject::getMatrixBuffer(), PipelineStage::Stage_Vertex);
 			Graphics::getInstance()->pushPipelineInstance(m_instance, RenderingSection::ViewspaceRendering);
+		}
+		if (m_renderingSpace & RenderingSpace::ScanningSpace) {
+			updateMatrix = true;
+			m_mesh->fillPipelineInstance(*m_instance_scanning.get());
+			m_instance_scanning->setConstantBuffer(0, DrawableObject::getMatrixBuffer(), PipelineStage::Stage_Vertex);
+			Graphics::getInstance()->pushPipelineInstance(m_instance_scanning, RenderingSection::PostDeferredRendering);
 		}
 		if(m_renderOutline)
 		{

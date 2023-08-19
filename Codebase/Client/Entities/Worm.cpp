@@ -1091,6 +1091,14 @@ void Worm::HeadPiece::update(const std::vector<Transformation>& skeleton, size_t
 
 void Worm::HeadPiece::draw()
 {
+	Scene* scene = SceneItem::getScene();
+	if (scene != nullptr) {
+		UINT renderingSpace = DrawableAnimation::RenderingSpace::WorldSpace;
+		if (scene->m_mc->isScannerActive() && scene->m_player.isPowerupActive(PowerupType::EnemyOnScanner))
+			renderingSpace |= DrawableAnimation::RenderingSpace::ScanningSpace;
+		mesh.setRenderingSpace(renderingSpace);
+	}
+
 	mesh.draw();
 
 	// Collision Sphere (DEBUG)
@@ -1249,6 +1257,18 @@ void Worm::BodyPiece::update(const std::vector<Transformation>& skeleton, size_t
 
 void Worm::BodyPiece::draw()
 {
+	Scene* scene = SceneItem::getScene();
+	if (scene != nullptr) {
+		UINT renderingSpace = DrawableAnimation::RenderingSpace::WorldSpace;
+		if (scene->m_mc->isScannerActive() && scene->m_player.isPowerupActive(PowerupType::EnemyOnScanner))
+			renderingSpace |= DrawableAnimation::RenderingSpace::ScanningSpace;
+		mesh.setRenderingSpace(renderingSpace);
+		legs[0].leg.setRenderingSpace(renderingSpace);
+		legs[0].claw.setRenderingSpace(renderingSpace);
+		legs[1].leg.setRenderingSpace(renderingSpace);
+		legs[1].claw.setRenderingSpace(renderingSpace);
+	}
+
 	mesh.draw();
 	legs[0].leg.draw();
 	legs[0].claw.draw();
@@ -1322,6 +1342,14 @@ void Worm::TailPiece::update(const std::vector<Transformation>& skeleton, size_t
 
 void Worm::TailPiece::draw()
 {
+	Scene* scene = SceneItem::getScene();
+	if (scene != nullptr) {
+		UINT renderingSpace = DrawableAnimation::RenderingSpace::WorldSpace;
+		if (scene->m_mc->isScannerActive() && scene->m_player.isPowerupActive(PowerupType::EnemyOnScanner))
+			renderingSpace |= DrawableAnimation::RenderingSpace::ScanningSpace;
+		mesh.setRenderingSpace(renderingSpace);
+	}
+
 	mesh.draw();
 }
 

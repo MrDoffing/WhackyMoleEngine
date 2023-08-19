@@ -47,10 +47,12 @@ private:
 	double m_powerupDurationCluster = 20.f;
 	double m_powerupDurationQuickGrapple = 20.f;
 	double m_powerupDurationQuickPick = 20.f;
+	double m_powerupDurationEnemyOnScanner = 20.f;
 
 	double m_powerupTimeCluster = 0.f;
 	double m_powerupTimeQuickGrapple = 0.f;
 	double m_powerupTimeQuickPick = 0.f;
+	double m_powerupTimeEnemyOnScanner = 0.f;
 
 	const float m_quickPickMultiplier = 5;
 
@@ -189,6 +191,7 @@ public:
 	double getClusterDuration();
 	double getQuickGrappleDuration();
 	double getQuickPickDuration();
+	double getEnemyOnScannerDuration();
 	void changeAnimation( NetShared::AnimationEvent::AnimationType enumType, float speed = 1.f);
 	
 };
