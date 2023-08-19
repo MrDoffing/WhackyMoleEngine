@@ -52,6 +52,9 @@ private:
 	DrawableAnimation m_animation;
 	DrawableAnimation m_animation2;
 
+	DrawableAnimation m_grapplingHookTest;
+	DrawableMesh m_grapplingHookMeshTest;
+
 public:
 	TestingState();
 	~TestingState();

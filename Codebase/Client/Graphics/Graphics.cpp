@@ -2450,6 +2450,9 @@ void Graphics::createShaders()
 	m_shaderCollection[PipelineStateIdentifier::State_Animation].createShaders(
 		"VertexShader_Animation.hlsl", "", "PixelShader_Model.hlsl", inputLayout_Animation,
 		14);
+	m_shaderCollection[PipelineStateIdentifier::State_AnimationInViewspace].createShaders(
+		"VertexShader_Animation.hlsl", "", "PixelShader_Model.hlsl", inputLayout_Animation,
+		14);
 
 	// Model Material
 	D3D11_INPUT_ELEMENT_DESC inputLayout_Model[] = {
@@ -2661,6 +2664,32 @@ void Graphics::updatePipelineStates()
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
 	}
 
+	// Model In Viewspace state
+	id = PipelineStateIdentifier::State_ModelInViewspace;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Emission]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
+		// Depth View
+		state->setDepthStencilView(m_DSV_viewspace);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Opaque();
+		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		state->m_depthState = m_DSS_DepthDefaultAndStencilWrite.Get();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+	}
+
 	// Model Instancing State
 	id = PipelineStateIdentifier::State_ModelInstancing;
 	state = &m_pipelineStates[id];
@@ -2743,32 +2772,6 @@ void Graphics::updatePipelineStates()
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
 		// Depth View
 		state->setDepthStencilView(m_depthBufferDSV);
-		// Viewport
-		state->setViewport(m_viewport);
-		// States
-		state->m_blendStateResource.blendState = m_commonStates->Opaque();
-		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
-		state->m_depthState = m_DSS_DepthDefaultAndStencilWrite.Get();
-		// Shader
-		state->setShader(m_shaderCollection[id]);
-		// Topology
-		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-		// ConstantBuffers
-		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
-	}
-
-	// Model In Viewspace state
-	id = PipelineStateIdentifier::State_ModelInViewspace;
-	state = &m_pipelineStates[id];
-	{
-		// Render View
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Emission]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
-		// Depth View
-		state->setDepthStencilView(m_DSV_viewspace);
 		// Viewport
 		state->setViewport(m_viewport);
 		// States
@@ -3001,6 +3004,32 @@ void Graphics::updatePipelineStates()
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
 		// Depth View
 		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Opaque();
+		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		state->m_depthState = m_DSS_DepthDefaultAndStencilWrite.Get();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+	}
+
+	// Animation State in viewspace
+	id = PipelineStateIdentifier::State_AnimationInViewspace;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Emission]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
+		// Depth View
+		state->setDepthStencilView(m_DSV_viewspace);
 		// Viewport
 		state->setViewport(m_viewport);
 		// States

@@ -96,6 +96,16 @@ void TestingState::init()
 	m_animation2.setAnimation(10, 1.0f);
 	m_animation2.moveBone(12, mat); //  4 neck , 8 arm
 
+	m_grapplingHookTest.load("grapplingHookAnimated.fbx");
+	m_grapplingHookTest.setPosition(float3(3.0f, -1.f, 0.f));
+	m_grapplingHookTest.setAnimation(2, 1.0f);
+	m_grapplingHookTest.setScale(0.02f);
+
+	m_grapplingHookMeshTest.load("grapplingHook.fbx");
+	m_grapplingHookMeshTest.setPosition(float3(3.5f, -1.f, 0.f));
+	m_grapplingHookMeshTest.setScale(0.03);
+
+
 	aThing.load("Dumbell.fbx");
 	aThing.setScale(0.001f);
 }
@@ -320,6 +330,7 @@ void TestingState::update(double dt)
 
 	m_animation.update((float)dt);
 	m_animation2.update((float)dt);
+	m_grapplingHookTest.update(dt);
 
 }
 
@@ -327,6 +338,8 @@ void TestingState::draw()
 {
 	m_animation.draw();
 	m_animation2.draw();
+	m_grapplingHookTest.draw();
+	m_grapplingHookMeshTest.draw();
 	aThing.draw();
 
 	m_light.draw();

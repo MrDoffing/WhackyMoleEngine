@@ -35,10 +35,10 @@ void GrapplingHook::_draw(const float4x4& matrix)
 {
 	m_rope.draw();
 
-	m_hook.setRenderingSpace(m_enemy || m_hookState != HookState::Hook_Inactive ?
+	m_hookAnim.setRenderingSpace(m_enemy || m_hookState != HookState::Hook_Inactive ?
 		DrawableMesh::RenderingSpace::WorldSpace :
 		DrawableMesh::RenderingSpace::ViewSpace | DrawableMesh::RenderingSpace::WorldSpace);
-	m_hook.draw();
+	m_hookAnim.draw();
 }
 
 GrapplingHook::HookState GrapplingHook::getHookState() const
@@ -71,6 +71,10 @@ void GrapplingHook::retractHook()
 	// release
 	m_hookState = HookState::Hook_Retract;
 	m_ignoreActivation = true;
+	
+	float remainingHookDist = (m_hookDest - m_hookStart).Length() * m_hookFactor;
+	float hookAnimDuration = remainingHookDist / abs(m_hookRetractSpeed);
+	m_hookAnim.setAnimation(HookAnimId::Return, 1.f / hookAnimDuration);
 }
 
 void GrapplingHook::update(double dt)
@@ -130,7 +134,6 @@ void GrapplingHook::update(double dt)
 			m_reelInSound.setTimeOffset(0.0f);
 			m_reelInSound.play(true);
 
-			m_hook.setScale(m_hookBaseScale); // ensure scale is correct on hook
 			m_hookStart = ropeStart; // set start location
 			m_hookFactor = 0; // reset animation
 			m_hookState = HookState::Hook_Throw; // change state
@@ -152,6 +155,9 @@ void GrapplingHook::update(double dt)
 			}
 			m_hookForward = m_hookDest - m_hookStart;
 			m_hookForward.Normalize();
+
+			float hookAnimDuration = (m_hookDest - m_hookStart).Length() / m_hookThrowSpeed;
+			m_hookAnim.setAnimation(HookAnimId::Throw, 1.f / hookAnimDuration);
 		}
 		else
 		{
@@ -168,16 +174,40 @@ void GrapplingHook::update(double dt)
 				}
 				m_hookCooldown = Clamp<float>(m_hookCooldown, 0, m_hookMaxCooldown);
 			}
-
-			if (m_grapplingCharges == 0)
-			{
-				m_hook.setScale(m_hookBaseScale * (1 - getCooldown()));
-			}
 		}
 
+		bool canGrab = (m_hookGrabability && m_grapplingCharges > 0);
+		switch (m_hookIdleAnimState)
+		{
+		case GrapplingHook::HookIdleAnimState::Idle:
+			if (!canGrab) {
+				m_hookIdleAnimState = HookIdleAnimState::Deactivating;
+				m_hookAnim.setAnimation(HookAnimId::Deactivate, m_hookOpenCloseAnimSpeed);
+			}
+			break;
+		case GrapplingHook::HookIdleAnimState::Activating:
+			if (!canGrab) {
+				m_hookIdleAnimState = HookIdleAnimState::Deactivating;
+				m_hookAnim.setAnimation(HookAnimId::Deactivate, m_hookOpenCloseAnimSpeed);
+			}
+			else if (!m_hookAnim.isOngoing()) {
+				m_hookIdleAnimState = HookIdleAnimState::Idle;
+				m_hookAnim.setAnimation(HookAnimId::Idle, 1.0f);
+			}
+			break;
+		case GrapplingHook::HookIdleAnimState::Deactivating:
+			if (canGrab) {
+				m_hookIdleAnimState = HookIdleAnimState::Activating;
+				m_hookAnim.setAnimation(HookAnimId::Activate, m_hookOpenCloseAnimSpeed);
+			}
+			break;
+		default:
+			break;
+		}
+		
 		// transform to player view
-		m_hook.setPosition(ropeStart);
-		m_hook.lookTo(forward);
+		m_hookTransform.setPosition(ropeStart);
+		m_hookTransform.lookTo(forward);
 		m_rope.setPoints(ropeStart, ropeStart);
 
 		break;
@@ -201,7 +231,7 @@ void GrapplingHook::update(double dt)
 					float3 cameraPos = Graphics::getInstance()->getActiveCamera().getPosition();
 					float obstruction = scene->m_mc->measureWallThickness(getPosition(), cameraPos);
 
-					m_hookHitSound.setPosition(m_hook.getPosition());
+					m_hookHitSound.setPosition(m_hookTransform.getPosition());
 					m_hookHitSound.play();
 
 					// use charge 
@@ -218,16 +248,16 @@ void GrapplingHook::update(double dt)
 
 			// transform to fit animation
 			float3 hookEnd = Lerp<float3>(m_hookStart, m_hookDest, m_hookFactor); // interpolate position by animation factor (go to target destination)
-			m_hook.setPosition(hookEnd);
+			m_hookTransform.setPosition(hookEnd);
 			m_rope.setPoints(ropeStart, hookEnd);
 			// animate rotation
 			float rotAnimThreshold = 0.75f;
 			if (m_hookFactor <= rotAnimThreshold)
-				m_hook.lookTo(m_hookForward);
+				m_hookTransform.lookTo(m_hookForward);
 			else
 			{
 				float3 direction = Lerp<float3>(m_hookForward, m_hookGrabNormal, (m_hookFactor - rotAnimThreshold) / (1 - rotAnimThreshold));
-				m_hook.lookTo(direction);
+				m_hookTransform.lookTo(direction);
 			}
 		}
 		break;
@@ -263,8 +293,8 @@ void GrapplingHook::update(double dt)
 			}
 
 			// transform to fit grabbed location
-			m_hook.setPosition(m_hookDest);
-			m_hook.lookTo(m_hookGrabNormal);
+			m_hookTransform.setPosition(m_hookDest);
+			m_hookTransform.lookTo(m_hookGrabNormal);
 			m_rope.setPoints(ropeStart, m_hookDest);
 
 			if (!m_enemy)
@@ -279,12 +309,13 @@ void GrapplingHook::update(double dt)
 		if (m_hookFactor == 0)
 		{
 			m_hookState = HookState::Hook_Inactive;
+			m_hookIdleAnimState = HookIdleAnimState::Deactivating;
 		}
 
 		// transform to fit animation
 		float3 hookEnd = Lerp<float3>(ropeStart, m_hookDest, m_hookFactor); // interpolate position by animation factor (return to base position)
-		m_hook.setPosition(hookEnd);
-		m_hook.lookTo(m_hookDest - ropeStart);
+		m_hookTransform.setPosition(hookEnd);
+		m_hookTransform.lookTo(m_hookDest - ropeStart);
 		m_rope.setPoints(ropeStart, hookEnd);
 
 		if (!m_enemy)
@@ -306,11 +337,16 @@ void GrapplingHook::update(double dt)
 			Client::getInstance()->stopGrapple(true);
 		}
 	}
+
+	m_hookAnim.setPosition(m_hookTransform.getPosition());
+	m_hookAnim.setRotation(m_hookTransform.getRotation());
+	m_hookAnim.setScale(m_hookTransform.getScale());
+	bool shouldLoop = (m_hookState == HookState::Hook_Inactive && m_hookIdleAnimState == HookIdleAnimState::Idle);
+	m_hookAnim.updateSimple(dt, shouldLoop);
 }
 
 void GrapplingHook::reset()
 {
-	m_hook.setScale(m_hookBaseScale);
 	m_hookFactor = 0;
 	m_hookCooldown = 0;
 	m_grapplingCharges = m_grapplingMaxCharges;
@@ -343,8 +379,9 @@ void GrapplingHook::setStartData(float3 pos, float3 dir)
 
 GrapplingHook::GrapplingHook()
 {
-	m_hook.load("grapplingHook.fbx");
-	m_hook.setScale(0.03f);
+	m_hookTransform.setScale(m_hookBaseScale);
+
+	m_hookAnim.load("grapplingHookAnimated.fbx");
 
 	m_hookHitSound.createSound("hook");
 	m_reelInSound.createSound("reel");
@@ -367,7 +404,7 @@ void GrapplingHook::setInfiniteRange(bool active)
 		m_hookThrowSpeed = m_hookBaseThrowSpeed * 5;
 		m_hookRetractSpeed = m_hookBaseRetractSpeed * 5;
 		m_hookMaxVelocity = m_hookBaseMaxVelocity * 1.5f;
-		m_hook.load("grapplinghook_gold.fbx");
+		m_hookAnim.load("grapplingHookAnimated.fbx"); // TODO replace with gold
 	}
 	else
 	{
@@ -375,14 +412,9 @@ void GrapplingHook::setInfiniteRange(bool active)
 		m_hookThrowSpeed = m_hookBaseThrowSpeed;
 		m_hookRetractSpeed = m_hookBaseRetractSpeed;
 		m_hookMaxVelocity = m_hookBaseMaxVelocity;
-		m_hook.load("grapplingHook.fbx");
+		m_hookAnim.load("grapplingHookAnimated.fbx");
 	}
 	m_infinitePowerupActive = active;
-}
-
-void GrapplingHook::load(std::string meshName)
-{
-	m_hook.load(meshName);
 }
 
 

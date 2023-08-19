@@ -62,6 +62,7 @@ std::string toString(PipelineStage stage);
 enum PipelineStateIdentifier
 {
 	State_Model,
+	State_ModelInViewspace,
 	State_ModelInstancing,
 	State_MarchingCubes,
 	State_MarchingCubeScanning,
@@ -70,7 +71,6 @@ enum PipelineStateIdentifier
 	State_SSAO,
 	State_CopyDepth,
 	State_Particles,
-	State_ModelInViewspace,
 	State_PreOutline_Cropped,
 	State_PreOutline_Filled,
 	State_PreAnimatedOutline_Cropped,
@@ -81,6 +81,7 @@ enum PipelineStateIdentifier
 	State_AnimatedOutline_DepthOff,
 	State_Mineral,
 	State_Animation,
+	State_AnimationInViewspace,
 	State_Fog,
 	State_EditorBackground,
 	State_EditorGrid,

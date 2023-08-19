@@ -13,6 +13,11 @@ void DrawableAnimation::fillPipelineInstance()
 	m_pipeInstance->setConstantBuffer(0, m_cbuffer_color, PipelineStage::Stage_Fragment);
 	m_pipeInstance->setConstantBuffer(2, m_cbuffer_boneMatrices, PipelineStage::Stage_Vertex);
 	m_meshAnimation->fillPipelineInstance(*m_pipeInstance.get());
+
+	m_pipeInstance_inViewspace->setConstantBuffer(0, DrawableObject::getMatrixBuffer(), PipelineStage::Stage_Vertex);
+	m_pipeInstance_inViewspace->setConstantBuffer(0, m_cbuffer_color, PipelineStage::Stage_Fragment);
+	m_pipeInstance_inViewspace->setConstantBuffer(2, m_cbuffer_boneMatrices, PipelineStage::Stage_Vertex);
+	m_meshAnimation->fillPipelineInstance(*m_pipeInstance_inViewspace.get());
 }
 
 void DrawableAnimation::_draw(const float4x4& matrix)
@@ -25,13 +30,21 @@ void DrawableAnimation::_draw(const float4x4& matrix)
 		Graphics::getInstance()->pushOutlineRequest(m_outlineRequest);
 	}
 
-	Graphics::getInstance()->pushPipelineInstance(m_pipeInstance, RenderingSection::OpaqueRendering);
+	if (m_renderingSpace & RenderingSpace::WorldSpace)
+		Graphics::getInstance()->pushPipelineInstance(m_pipeInstance, RenderingSection::OpaqueRendering);
+	if (m_renderingSpace & RenderingSpace::ViewSpace)
+		Graphics::getInstance()->pushPipelineInstance(m_pipeInstance_inViewspace, RenderingSection::ViewspaceRendering);
 }
 
 void DrawableAnimation::setColor(float3 color)
 {
 	m_cbuffer_color.set(float4(color.x, color.y, color.z, 1));
 	m_cbuffer_color.updateBuffer();
+}
+
+void DrawableAnimation::setRenderingSpace(UINT space)
+{
+	m_renderingSpace = space;
 }
 
 void DrawableAnimation::update(double dt)
@@ -228,31 +241,44 @@ void DrawableAnimation::update(double dt)
 
 void DrawableAnimation::updateSimple(double dt, bool loop)
 {
+	if (m_currentAnimation == nullptr)
+		return;
+
+	//------------------- Update animation time ------------------------------------------------
+	float deltaDiff = (float)dt * m_animationSpeed;
+	if (deltaDiff == 0.f)
+		return;
+	m_currentAnimationTime += deltaDiff;
+
 	std::vector<Keyframe>& keyframes = m_currentAnimation->getKeyframes();
-	if (keyframes.back().timestamp < m_currentAnimationTime)
-	{
-		if (loop)
+	float animLength = keyframes.back().timestamp - keyframes.front().timestamp;
+	if (loop) {
+		if (m_currentAnimationTime > keyframes.back().timestamp)
 			m_currentAnimationTime -= keyframes.back().timestamp;
-		else
-			return;
+		else if (m_currentAnimationTime < keyframes.front().timestamp)
+			m_currentAnimationTime += keyframes.back().timestamp;
+	}
+	else {
+		m_currentAnimationTime = Clamp(m_currentAnimationTime, 0.f, keyframes.back().timestamp);
 	}
 
-	if (m_currentAnimation != nullptr)
-	{
-		//------------------- Update animation time ------------------------------------------------
-		m_currentAnimationTime += (float)dt * m_animationSpeed;
-	}
-	for (int i = m_currentKeyframeIndex; i < keyframes.size() && keyframes[i].timestamp <= m_currentAnimationTime; i++)
+	// find keyframe index
+	int keyFrameTarget = -1;
+	for (int i = 0; i < keyframes.size(); i++)
 	{
 		Keyframe frame = keyframes[i];
-		if (frame.timestamp <= m_currentAnimationTime)
+		if (m_currentAnimationTime >= frame.timestamp)
 		{
-			m_currentFrameTime = keyframes[i].timestamp;
-			m_result = keyframes[i];
+			keyFrameTarget = i;
 		}
+		else
+			break;
 	}
-	m_meshAnimation->updateCBufferMatrices(m_result, m_cbuffer_boneMatrices);
-
+	if (keyFrameTarget != -1) {
+		m_currentFrameTime = keyframes[keyFrameTarget].timestamp;
+		m_result = keyframes[keyFrameTarget];
+		m_meshAnimation->updateCBufferMatrices(m_result, m_cbuffer_boneMatrices);
+	}
 }
 
 std::string DrawableAnimation::getAnimationName() const
@@ -278,6 +304,14 @@ bool DrawableAnimation::load(std::string fbxAnimationMeshName)
 		return false;
 }
 
+bool DrawableAnimation::isOngoing() const
+{
+	if (m_currentAnimation == nullptr)
+		return false;
+	std::vector<Keyframe>& keyframes = m_currentAnimation->getKeyframes();
+	return m_currentAnimationTime < keyframes.back().timestamp;
+}
+
 DrawableAnimation::DrawableAnimation()
 {
 	m_cbuffer_color.set(float4(1.f));
@@ -292,6 +326,11 @@ void DrawableAnimation::setAnimation(int id, float speed)
 	m_currentFrameTime = 0;
 	//m_currentKeyframes = m_currentAnimation->getKeyframes();
 
+}
+
+void DrawableAnimation::setAnimationSpeed(float speed)
+{
+	m_animationSpeed = speed;
 }
 
 void DrawableAnimation::setNextAnimation(int id, float speed)

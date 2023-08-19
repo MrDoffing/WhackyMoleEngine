@@ -1,6 +1,7 @@
 #pragma once
 #include "GrapplingRope.h"
 #include "SceneItem.h"
+#include "DrawableAnimation.h"
 #include "Sound.h"
 
 class GrapplingHook : public DrawableObject, public SceneItem
@@ -14,7 +15,22 @@ public:
 	};
 private:
 	GrapplingRope m_rope;
-	DrawableMesh m_hook;
+	Transformation m_hookTransform;
+	DrawableAnimation m_hookAnim;
+
+	enum HookAnimId {
+		Return,
+		Throw,
+		Deactivate,
+		Activate,
+		Idle
+	};
+	enum class HookIdleAnimState {
+		Idle,
+		Activating,
+		Deactivating
+	} m_hookIdleAnimState = HookIdleAnimState::Deactivating;
+	float m_hookOpenCloseAnimSpeed = 2.0f;
 
 	// Grappling Hook Settings
 	// Base settings
@@ -111,7 +127,7 @@ public:
 	void setChangesToMax();
 	void setInfiniteRange(bool active);
 
-	void load(std::string meshName);
+	//void load(std::string meshName);
 	GrapplingHook();
 	~GrapplingHook();
 };

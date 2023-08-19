@@ -6,14 +6,19 @@
 
 class DrawableAnimation : public DrawableObject
 {
-private:
-
+public:
+	enum RenderingSpace {
+		ViewSpace = (1 << 0),
+		WorldSpace = (1 << 1)
+	};
 private:
 	std::string m_fbxName = "";
 	std::shared_ptr<AnimatedModel> m_meshAnimation = std::make_shared<AnimatedModel>();
 	
 	ConstantBuffer<float4> m_cbuffer_color;
 	std::shared_ptr<PipelineInstance> m_pipeInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Animation);
+	std::shared_ptr<PipelineInstance> m_pipeInstance_inViewspace = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_AnimationInViewspace);
+	UINT m_renderingSpace = WorldSpace;
 
 	ConstantBuffer<AnimatedModel::BoneBuffer> m_cbuffer_boneMatrices;
 	
@@ -56,6 +61,12 @@ public:
 
 	DrawableAnimation();
 	void setColor(float3 color);
+	/*
+	Defines what space the geometry will be drawn in.
+	Use enum DrawableAnimation::RenderingSpace to set space.
+	RenderingSpace is default set to WorldSpace.
+	*/
+	void setRenderingSpace(UINT space);
 
 	void update(double dt);
 	void updateSimple(double dt, bool loop = true); // simplified without animation transitions
@@ -63,7 +74,10 @@ public:
 	std::string getAnimationName() const;
 	bool load(std::string fbxAnimationMeshName);
 
+	bool isOngoing() const;
+
 	void setAnimation(int id, float speed);
+	void setAnimationSpeed(float speed);
 	void setNextAnimation(int id, float speed);
 	void blendAnimation(Keyframe& currentFrame, Keyframe& blendFrame, float weight, Keyframe& result);
 	float4x4 blendMatrix(float4x4& a, float4x4& b, float weight);

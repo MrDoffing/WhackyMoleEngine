@@ -308,7 +308,7 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* 
 				}
 				else
 				{
-					std::cout << "Bone wasnt fond, " << fbxBone->GetName() << std::endl;
+					std::cout << "Bone wasnt found, " << fbxBone->GetName() << std::endl;
 				}
 			}
 
@@ -354,7 +354,7 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* 
 						}
 						else
 						{
-							std::cout << "Bone wasnt fond, " << cluster->GetLink()->GetName() << std::endl;
+							std::cout << "Bone wasnt found, " << cluster->GetLink()->GetName() << std::endl;
 						}
 					}
 
