@@ -8,16 +8,13 @@ void Network::listenForConnections()
 	switch (tcpStatus)
 	{
 	case sf::Socket::Done: {
-		sf::IpAddress ipAddress = tcpSocket->getRemoteAddress();
-		unsigned short port = tcpSocket->getRemotePort();
-		printf("Client connected to server. IpAddress: %s Port: %i\n", ipAddress.toString().c_str(), port);
-		std::shared_ptr<ClientConnection> client = std::make_shared<ClientConnection>(genClientId(), std::move(tcpSocket), &m_udpConnection);
-		m_clients.push_back(client);
-		{ // send id to connected player
-			int predefinedId_setClientId = -1; // -1 is reserved for client id
-			client->send(predefinedId_setClientId, client->getId());
+		std::unique_ptr<sf::UdpSocket> udpSocket;
+		if (createUdpSocket(tcpSocket->getRemoteAddress(), tcpSocket->getLocalPort(), udpSocket)) {
+			std::shared_ptr<ClientConnection> client = std::make_shared<ClientConnection>(genClientId(), std::move(tcpSocket), std::move(udpSocket));
+			m_clients.push_back(client);
+			printf("Client connected to server. IpAddress: %s Port: %i\n", client->getIpAddress().toString().c_str(), client->getPort());
+			onConnect(client);
 		}
-		onConnect(client);
 		break;
 	}
 	case sf::Socket::NotReady:
@@ -33,10 +30,55 @@ void Network::listenForConnections()
 	}
 }
 
+bool Network::createUdpSocket(sf::IpAddress ipAddress, unsigned short port, std::unique_ptr<sf::UdpSocket>& socket)
+{
+	bool success = false;
+	socket = std::make_unique<sf::UdpSocket>();
+	//sf::Socket::Status status = socket->bind(port, ipAddress);
+	sf::Socket::Status status = socket->bind(port);
+	switch (status)
+	{
+	case sf::Socket::Done:
+		success = true;
+		break;
+	case sf::Socket::NotReady:
+	case sf::Socket::Partial:
+	case sf::Socket::Disconnected:
+	case sf::Socket::Error:
+	default:
+		LOG_WARNING_CODE("Failed creating udp socket!", int(status));
+		break;
+	}
+
+	return success;
+}
+
 ClientId Network::genClientId()
 {
 	return m_clientIdentifierCounter++;
 }
+
+//void Network::receiveMessages()
+//{
+//	while (true)
+//	{
+//		if (m_socketReceiveSelector.wait(sf::seconds(1.f))) {
+//			for (size_t i = 0; i < m_clients.size(); i++)
+//			{
+//				if (m_socketReceiveSelector.isReady(m_clients[i]->m_tcpSocket)) {
+//
+//				}
+//				if (m_socketReceiveSelector.isReady(m_clients[i]->m_udpSocket)) {
+//
+//				}
+//			}
+//			sf::Packet packet;
+//			sf::Socket::Status status =
+//
+//		}
+//
+//	}
+//}
 
 void Network::update(double dt)
 {
@@ -49,13 +91,8 @@ void Network::update(double dt)
 		if (!m_clients[i]->isConnected()) {
 			onDisconnect(m_clients[i]);
 			m_clients[i]->disconnect();
-			std::cout << "Client " << m_clients[i]->getId() << " disconnected! IpAddress: " << m_clients[i]->getIpAddress().toString() << std::endl;
 			m_clients.erase(m_clients.begin() + i);
 		}
-	}
-	if (!m_udpConnection.isConnected()) {
-		m_udpConnection.disconnect();
-		std::cout << "UDP Socket disconnected!" << std::endl;
 	}
 
 	// distribute messages
@@ -86,11 +123,4 @@ Network::Network()
 	if (status != sf::Socket::Done) {
 		LOG_WARNING_CODE("Failed listening on port " + std::to_string(NETWORK_PORT), status);
 	}
-
-	m_udpConnection.connect(NETWORK_PORT);
-}
-
-Network::~Network()
-{
-	m_udpConnection.disconnect();
 }

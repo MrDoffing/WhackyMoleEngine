@@ -1,6 +1,5 @@
 #pragma once
-#include "TcpConnection.h"
-#include "UdpConnection.h"
+#include "ProtocolConnection.h"
 
 class ServerConnection
 {
@@ -35,13 +34,12 @@ public:
 	void update(double dt);
 
 	sf::Packet createMessage(int id);
-	void send(sf::Packet& packet, ProtocolMode mode = ProtocolMode::TCP);
+	void send(const sf::Packet& packet, ProtocolMode mode = ProtocolMode::TCP);
 	void send(int id, ProtocolMode mode = ProtocolMode::TCP);
 	template<typename STRUCT>
 	void send(int id, const STRUCT& data, ProtocolMode mode = ProtocolMode::TCP);
 
 	ServerConnection();
-	~ServerConnection();
 };
 
 template<typename STRUCT>

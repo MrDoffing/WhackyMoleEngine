@@ -34,7 +34,7 @@ void NetworkObjectIdentifier::setClient(int networkID)
 	m_networkID = networkID;
 }
 
-void NetworkObjectIdentifier::broadcastMessage(ObjectPacket& packet)
+void NetworkObjectIdentifier::broadcastMessage(const ObjectPacket& packet)
 {
 	if (Client::getInstance()->m_gameState != ClientGameState::offline)
 		Client::getServerConnection()->send(packet);

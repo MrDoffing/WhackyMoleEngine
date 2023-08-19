@@ -173,7 +173,7 @@ public:
 	// Server Message Functions
 	ServerPacket createServerMessage(ClientToServer::ServerMessage id);
 	void sendServerMessage(ClientToServer::ServerMessage id, ProtocolMode mode = ProtocolMode::TCP);
-	void sendServerMessage(ServerPacket& packet, ProtocolMode mode = ProtocolMode::TCP);
+	void sendServerMessage(const ServerPacket& packet, ProtocolMode mode = ProtocolMode::TCP);
 	template<typename STRUCT>
 	void sendRawServerMessage(ClientToServer::ServerMessage id, const STRUCT& data, ProtocolMode mode = ProtocolMode::TCP);
 	template<typename STRUCT>
@@ -181,7 +181,7 @@ public:
 	// Lobby Message Functions
 	LobbyPacket createLobbyMessage(ClientToServer::LobbyMessage id);
 	void sendLobbyMessage(ClientToServer::LobbyMessage id, ProtocolMode mode = ProtocolMode::TCP);
-	void sendLobbyMessage(LobbyPacket& packet, ProtocolMode mode = ProtocolMode::TCP);
+	void sendLobbyMessage(LobbyPacket packet, ProtocolMode mode = ProtocolMode::TCP);
 	template<typename STRUCT>
 	void sendRawLobbyMessage(ClientToServer::LobbyMessage id, const STRUCT& data, ProtocolMode mode = ProtocolMode::TCP);
 	template<typename STRUCT>

@@ -1114,7 +1114,7 @@ void SceneManager::createCave()
 		generateCave(caveScale, networkClient->m_lobbySettings.nrOfPlayers, networkClient->m_lobbySettings.seed, networkClient->m_placeInVector);
 
 		// Create worms if host
-		if (Client::getInstance()->m_playerStats.size() > 0 && Client::getInstance()->getClientId() == Client::getInstance()->getPlayerStats(0).id)
+		if (Client::getInstance()->getClientId() == Client::getInstance()->getPlayerStats(0).id)
 			createWorms(Client::getInstance()->m_lobbySettings.wormCount * Client::getInstance()->getPlayerStatCount());
 
 		m_syncedCaveCreated = true;

@@ -1,14 +1,15 @@
 #pragma once
 #include "ClientConnection.h"
-#include "TcpConnection.h"
-#include "UdpConnection.h"
+
+#define NETWORK_PORT 25565
 
 class Network
 {
 private:
 	sf::TcpListener m_tcpListener;
 
-	UdpConnection m_udpConnection;
+	//sf::SocketSelector m_socketReceiveSelector;
+	//std::unique_ptr<std::thread> m_receiverThread;
 
 	int m_clientIdentifierCounter = 0;
 	std::vector<std::shared_ptr<ClientConnection>> m_clients;
@@ -20,6 +21,8 @@ private:
 
 	void listenForConnections();
 
+	bool createUdpSocket(sf::IpAddress ipAddress, unsigned short port, std::unique_ptr<sf::UdpSocket>& socket);
+
 	ClientId genClientId();
 
 public:
@@ -29,5 +32,4 @@ public:
 	void disconnectAll();
 
 	Network();
-	~Network();
 };
