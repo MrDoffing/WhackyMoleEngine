@@ -3,6 +3,9 @@
 
 void Crosshair::renderLines()
 {
+	Color col = Color(0xffffff, 0.7f);
+	this->setBrush(col);
+
 	// The horizontal lines
 	Graphics2D::DrawLine(
 		D2D1::Point2F(
@@ -75,22 +78,55 @@ void Crosshair::renderLines()
 
 void Crosshair::renderGrappleCharges(const D2D1::Matrix3x2F& transform)
 {
-	float radius = 4.f;
-	float basePadding = 30.f;
+	float radius = 5.f;
+	float basePadding = 32.f;
 	float stepPadding = 15.f;
 
 	float charge = m_charge;
+
+	enum class DotState {
+		Charged,
+		Charging,
+		Empty
+	};
+
+	const Color col_white_07 = Color(0xffffff, 0.7f);
+	const Color col_white_04 = Color(0xffffff, 0.4f);
+	const Color col_red_07 = Color(float3(1.0f, 0, 0), 0.7f);
+	const Color col_red_04 = Color(float3(1.0f, 0, 0), 0.4f);
+	const Color col_invisible = Color(0xffffff, 0.f);
+
 	for (int i = 0; i < m_maxCharges; i++)
 	{
+		DotState state = DotState::Empty;
+		if (i < m_remainingCharges)
+			state = DotState::Charged;
+		else if (i < m_remainingCharges + 1 && charge != 0)
+			state = DotState::Charging;
+
 		float circleRadius_inner = radius;
 		float circleRadius_outer = radius;
+		Color dotOutlineColor = col_white_07;
+		Color dotFilledColor = col_white_07;
+		switch (state)
+		{
+		case DotState::Charged:
+			dotOutlineColor = col_white_07;
+			dotFilledColor = col_white_07;
+			break;
+		case DotState::Charging:
+			dotOutlineColor = col_red_04;
+			dotFilledColor = col_red_04;
+			circleRadius_inner = radius * charge;
+			break;
+		case DotState::Empty:
+			dotOutlineColor = col_red_04;
+			dotFilledColor = col_invisible;
+			break;
+		}
 
-		Color col;
-		col.m_color = 0xffffff;
-		col.m_opacity = 0.4f;
-		this->setBrush(col.m_color, col.m_opacity);
-
-		// circle lines
+		// outline dots
+		this->setBrush(dotOutlineColor);
 		Graphics2D::DrawEllipse(
 			D2D1::Ellipse(
 				D2D1::Point2F(m_screenCenter.x + (basePadding + stepPadding * i), m_screenCenter.y),
@@ -106,23 +142,9 @@ void Crosshair::renderGrappleCharges(const D2D1::Matrix3x2F& transform)
 			),
 			this->m_brush.Get());
 
-		// filled circles
-		bool drawFilledCircle = false;
-		if (i < m_remainingCharges) // if last dot
-		{
-			drawFilledCircle = true;
-			Color col;
-			col.m_color = 0xffffff;
-			col.m_opacity = 0.7f;
-			this->setBrush(col.m_color, col.m_opacity);
-		}
-		else if (i < m_remainingCharges + 1 && charge != 0)
-		{
-			drawFilledCircle = true;
-			circleRadius_inner = radius * charge;
-		}
-		if (drawFilledCircle)
-		{
+		// filled dots
+		if (dotFilledColor.m_opacity > 0.f) {
+			this->setBrush(dotFilledColor);
 			Graphics2D::FillEllipse(
 				D2D1::Ellipse(
 					D2D1::Point2F(m_screenCenter.x + (basePadding + stepPadding * i), m_screenCenter.y),
@@ -152,7 +174,7 @@ Crosshair::Crosshair() noexcept
 	this->m_hitmarkerMaxLineSize = 5.0f;
 	this->m_hitmarkerSize = 0.0f;
 
-	this->m_lineSize = 0.5f;
+	this->m_lineSize = 1.0f;
 	this->m_lineLength = this->m_maxCircleSize * 0.5f;
 	this->m_linePadding = this->m_maxCircleSize * 0.5f;
 

@@ -1073,8 +1073,17 @@ void PlayerClient::sweepForEnemyPlayers()
 					if (temp->getClassID() == Identifier::GetClassID<EnemyPlayer>())
 					{
 						EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
-						ClientId id = tempEnemy->getServerId();
-						Client::getInstance()->dealDamageToPlayer(id, m_pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe);
+						int id = tempEnemy->getServerId();
+
+						if(isPowerupActive(PowerupType::FastPick))
+						{
+							Client::getInstance()->dealDamageToPlayer(id, (m_pickaxeDamage/5)*2, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe);
+						}
+						else
+						{
+							Client::getInstance()->dealDamageToPlayer(id, m_pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe);
+						}
+						
 						tempEnemy->setHit(true);
 						RenderHitMarkerEvent event;
 						event.dispatch();

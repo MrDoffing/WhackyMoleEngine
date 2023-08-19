@@ -46,7 +46,7 @@ private:
 		float4 cb_refractionSettings;
 	};
 	PowerupType m_pickupType;
-	const float m_maxHealth = 60;
+	const float m_maxHealth = 30;
 	float m_health = m_maxHealth;
 	
 	DrawableMesh m_meshShell;
