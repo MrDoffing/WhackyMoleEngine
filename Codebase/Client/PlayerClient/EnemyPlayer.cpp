@@ -100,6 +100,7 @@ EnemyPlayer::EnemyPlayer(ClientId id, std::string name, float3 pos, DirectX::Sim
 	m_headlamp.setVolymetricLight(true);
 
 	m_animated_character.load("Mole.fbx");
+	m_animated_character.setPlayerSpecificImplementation(true);
 	setUpAnimationIds();
 	m_animated_character.renderOutline(true);
 	//m_mesh_character.load("PlayerNeutral.fbx");

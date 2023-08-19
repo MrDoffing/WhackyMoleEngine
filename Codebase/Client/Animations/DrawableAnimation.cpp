@@ -42,6 +42,16 @@ void DrawableAnimation::setColor(float3 color)
 	m_cbuffer_color.updateBuffer();
 }
 
+void DrawableAnimation::setLooping(bool looping)
+{
+	m_looping = looping;
+}
+
+bool DrawableAnimation::isLooping() const
+{
+	return m_looping;
+}
+
 void DrawableAnimation::setRenderingSpace(UINT space)
 {
 	m_renderingSpace = space;
@@ -54,48 +64,63 @@ void DrawableAnimation::update(double dt)
 	//Animator
 	if (m_currentAnimation != nullptr)
 	{
+		const std::vector<Keyframe>& keyframes = m_currentAnimation->getKeyframes();
 		//------------------- Update animation time ------------------------------------------------
 		m_currentAnimationTime += (float)dt * m_animationSpeed;
 
-		const std::vector<Keyframe>& keyframes = m_currentAnimation->getKeyframes();
-		if (m_currentAnimationTime >= keyframes.back().timestamp)
-		{
-			if (m_currentAnimation->getId() == 9
-				|| m_currentAnimation->getId() == 14
-				|| m_currentAnimation->getId() == 5
-				|| m_currentAnimation->getId() == 12
-				|| m_currentAnimation->getId() == 7
-				)// When take damage animation is done, change to idle 
-			{
-				setNextAnimation(4, 1.f);
+		if (m_playerSpecificImplementation == false) {
+			// loop or clamp animation timer
+			if (isLooping()) {
+				if (m_currentAnimationTime > keyframes.back().timestamp)
+					m_currentAnimationTime -= keyframes.back().timestamp;
+				else if (m_currentAnimationTime < keyframes.front().timestamp)
+					m_currentAnimationTime += keyframes.back().timestamp;
 			}
-			else if (m_currentAnimation->getId() == 1) //Dead animation, freeze animation on last frame
-			{
-				m_currentAnimationTime -= (float)dt * m_animationSpeed;
-				Animation* anim = m_meshAnimation.get()->getAnimation(NetShared::AnimationEvent::AnimationType::Die);
-				m_currentKeyframeIndex = (int)anim->getKeyframes().size() - 1;
-				//m_currentKeyframeIndex--;
-
-			}
-			else if (m_currentAnimation->getId() == 8)// start jumping 
-			{
-				setNextAnimation(2, 1.f); // Falling
-			}
-			else //Any other animation, loop
-			{
-				m_currentAnimationTime -= keyframes.back().timestamp;
-				m_currentKeyframeIndex = 0;
+			else {
+				m_currentAnimationTime = Clamp(m_currentAnimationTime, 0.f, keyframes.back().timestamp);
 			}
 		}
 
-		if (m_currentAnimation->getId() < 0 || m_currentAnimation->getId() > 16 || m_currentKeyframeIndex < 0)
-		{
-			setAnimation(NetShared::AnimationEvent::AnimationType::Idle, 1.0f);
-			ErrorLogger::log("Error: Non valid animation");
+		if (m_playerSpecificImplementation) {
+			if (m_currentAnimationTime >= keyframes.back().timestamp)
+			{
+				if (m_currentAnimation->getId() == 9
+					|| m_currentAnimation->getId() == 14
+					|| m_currentAnimation->getId() == 5
+					|| m_currentAnimation->getId() == 12
+					|| m_currentAnimation->getId() == 7
+					)// When take damage animation is done, change to idle 
+				{
+					setNextAnimation(4, 1.f);
+				}
+				else if (m_currentAnimation->getId() == 1) //Dead animation, freeze animation on last frame
+				{
+					m_currentAnimationTime -= (float)dt * m_animationSpeed;
+					Animation* anim = m_meshAnimation.get()->getAnimation(NetShared::AnimationEvent::AnimationType::Die);
+					m_currentKeyframeIndex = (int)anim->getKeyframes().size() - 1;
+					//m_currentKeyframeIndex--;
+
+				}
+				else if (m_currentAnimation->getId() == 8)// start jumping 
+				{
+					setNextAnimation(2, 1.f); // Falling
+				}
+				else //Any other animation, loop
+				{
+					m_currentAnimationTime -= keyframes.back().timestamp;
+					m_currentKeyframeIndex = 0;
+				}
+			}
+
+			if (m_currentAnimation->getId() < 0 || m_currentAnimation->getId() > 16 || m_currentKeyframeIndex < 0)
+			{
+				setAnimation(NetShared::AnimationEvent::AnimationType::Idle, 1.0f);
+				ErrorLogger::log("Error: Non valid animation");
+			}
 		}
 
 		//------------------- Update current frame ---------------------------------------------
-		Keyframe currentFrame = keyframes[m_currentKeyframeIndex];
+		Keyframe currentFrame = m_currentAnimation->getKeyframes()[m_currentKeyframeIndex];
 		int index = m_currentAnimation->getKeyframeIndex(m_currentAnimationTime);
 		if (index != -1) {
 			Keyframe frame = m_currentAnimation->getKeyframes()[index];
@@ -138,12 +163,15 @@ void DrawableAnimation::update(double dt)
 		else {
 			index = 0;
 		}
-		if (m_currentAnimation->getId() == NetShared::AnimationEvent::AnimationType::Sprint)
-		{
-			if (m_currentKeyframeIndex != keyframes.size())
+
+		if (m_playerSpecificImplementation) {
+			if (m_currentAnimation->getId() == NetShared::AnimationEvent::AnimationType::Sprint)
 			{
-				float animWeight = (m_currentAnimationTime - m_currentFrameTime) / (keyframes[m_currentKeyframeIndex + 1].timestamp - m_currentFrameTime);
-				interpolateAnimation(m_result, keyframes[m_currentKeyframeIndex + 1], animWeight, m_result);
+				if (m_currentKeyframeIndex != keyframes.size())
+				{
+					float animWeight = (m_currentAnimationTime - m_currentFrameTime) / (keyframes[m_currentKeyframeIndex + 1].timestamp - m_currentFrameTime);
+					interpolateAnimation(m_result, keyframes[m_currentKeyframeIndex + 1], animWeight, m_result);
+				}
 			}
 		}
 
@@ -180,40 +208,41 @@ void DrawableAnimation::update(double dt)
 		}
 
 
-
-		//---Mix the current animation with annother animation on the right arm (For now hardcoded)-------------------------------------
-		if (m_mixAnimation != nullptr) // If there is a animation to mix with 
-		{
-			m_mixAnimationTime += (float)dt * m_mixSpeed; //Update the mix animations time
-			std::vector<Keyframe>& mixKeyframes = m_mixAnimation->getKeyframes(); // get the keyframes of the mix animation
-			if (m_mixAnimationTime >= mixKeyframes[20].timestamp) //Check if the mix animation has ended
+		if (m_playerSpecificImplementation) {
+			//---Mix the current animation with annother animation on the right arm (For now hardcoded)-------------------------------------
+			if (m_mixAnimation != nullptr) // If there is a animation to mix with 
 			{
-				//Reset mix animation to null
-				m_mixAnimation = nullptr;
-				m_mixAnimationTime = 0.f;
-				m_mixKeyframeIndex = 0;
-				//setNextAnimation(m_currentAnimation->getId(), 1.0f);
-			}
-
-			if (m_mixAnimation != nullptr)
-			{
-				//Check if mix animation need to change to next keyframe
-				Keyframe* boneKeyframe = &mixKeyframes[m_mixKeyframeIndex];
-				int mixIndex = 0;
-				for (int i = m_mixKeyframeIndex; i < mixKeyframes.size(); i++)
+				m_mixAnimationTime += (float)dt * m_mixSpeed; //Update the mix animations time
+				std::vector<Keyframe>& mixKeyframes = m_mixAnimation->getKeyframes(); // get the keyframes of the mix animation
+				if (m_mixAnimationTime >= mixKeyframes[20].timestamp) //Check if the mix animation has ended
 				{
-					Keyframe& frame = mixKeyframes[i];
-					if (frame.timestamp <= m_mixAnimationTime)
-					{
-						mixIndex = i;
-						boneKeyframe = &frame;
-					}
+					//Reset mix animation to null
+					m_mixAnimation = nullptr;
+					m_mixAnimationTime = 0.f;
+					m_mixKeyframeIndex = 0;
+					//setNextAnimation(m_currentAnimation->getId(), 1.0f);
 				}
-				m_mixKeyframeIndex = mixIndex;
-				std::vector<int> childIndexes = { /*12,13,14,15,16*/ 23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38 };
-				for (int i : childIndexes)
+
+				if (m_mixAnimation != nullptr)
 				{
-					m_result.transforms[i] = boneKeyframe->transforms[i];
+					//Check if mix animation need to change to next keyframe
+					Keyframe* boneKeyframe = &mixKeyframes[m_mixKeyframeIndex];
+					int mixIndex = 0;
+					for (int i = m_mixKeyframeIndex; i < mixKeyframes.size(); i++)
+					{
+						Keyframe& frame = mixKeyframes[i];
+						if (frame.timestamp <= m_mixAnimationTime)
+						{
+							mixIndex = i;
+							boneKeyframe = &frame;
+						}
+					}
+					m_mixKeyframeIndex = mixIndex;
+					std::vector<int> childIndexes = { /*12,13,14,15,16*/ 23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38 };
+					for (int i : childIndexes)
+					{
+						m_result.transforms[i] = boneKeyframe->transforms[i];
+					}
 				}
 			}
 		}
@@ -222,7 +251,7 @@ void DrawableAnimation::update(double dt)
 	}
 }
 
-void DrawableAnimation::updateSimple(double dt, bool loop)
+void DrawableAnimation::updateSimple(double dt)
 {
 	if (m_currentAnimation == nullptr)
 		return;
@@ -234,8 +263,7 @@ void DrawableAnimation::updateSimple(double dt, bool loop)
 	m_currentAnimationTime += deltaDiff;
 
 	std::vector<Keyframe>& keyframes = m_currentAnimation->getKeyframes();
-	float animLength = keyframes.back().timestamp - keyframes.front().timestamp;
-	if (loop) {
+	if (isLooping()) {
 		if (m_currentAnimationTime > keyframes.back().timestamp)
 			m_currentAnimationTime -= keyframes.back().timestamp;
 		else if (m_currentAnimationTime < keyframes.front().timestamp)
@@ -290,6 +318,11 @@ DrawableAnimation::DrawableAnimation()
 	m_cbuffer_color.set(float4(1.f));
 }
 
+void DrawableAnimation::setPlayerSpecificImplementation(bool state)
+{
+	m_playerSpecificImplementation = true;
+}
+
 void DrawableAnimation::setAnimation(int id, float speed)
 {
 	m_currentAnimation = m_meshAnimation->getAnimation(id);
@@ -308,22 +341,41 @@ void DrawableAnimation::setAnimationSpeed(float speed)
 
 void DrawableAnimation::setNextAnimation(int id, float speed)
 {
-	if (m_timer > 0.1 && m_mixAnimation == nullptr && id == 9)//Pickaxe/Dig
-	{
-		m_mixAnimation = m_meshAnimation->getAnimation(id);
-		m_mixAnimationTime = 0.f;
-		m_mixKeyframeIndex = 0;
-		m_timer = 0.f;
-		m_mixSpeed = speed;
+	if (m_playerSpecificImplementation) {
+		if (m_timer > 0.1 && m_mixAnimation == nullptr && id == 9)//Pickaxe/Dig
+		{
+			m_mixAnimation = m_meshAnimation->getAnimation(id);
+			m_mixAnimationTime = 0.f;
+			m_mixKeyframeIndex = 0;
+			m_timer = 0.f;
+			m_mixSpeed = speed;
+		}
+		else if (m_currentAnimation->getId() == NetShared::AnimationEvent::AnimationType::Sprint && id == NetShared::AnimationEvent::AnimationType::Sprint)
+		{
+			m_animationSpeed = speed;
+		}
+		else if (id != 9) //Not pickaxe/dig
+		{
+			if (m_blendAnimation != nullptr && m_blendAnimation->getId() == id)
+				return; // blend already active, ignore call
 
-
+			if (m_blendAnimation != nullptr)
+			{
+				// replace current animation with blend animation
+				m_currentAnimation = m_blendAnimation;
+				m_currentAnimationTime = m_blendAnimationTime;
+				m_currentKeyframeIndex = m_blendKeyframeIndex;
+				m_animationSpeed = speed;
+			}
+			// set new blend animation
+			m_blendAnimation = m_meshAnimation->getAnimation(id);
+			m_blendAnimationTime = 0.0f;
+			m_blendKeyframeIndex = 0;
+			m_animationSpeed = speed;
+			m_currentFrameTime = 0;
+		}
 	}
-	else if (m_currentAnimation->getId() == NetShared::AnimationEvent::AnimationType::Sprint && id == NetShared::AnimationEvent::AnimationType::Sprint)
-	{
-		m_animationSpeed = speed;
-	}
-	else if (id != 9) //Not pickaxe/dig
-	{
+	else {
 		if (m_blendAnimation != nullptr && m_blendAnimation->getId() == id)
 			return; // blend already active, ignore call
 

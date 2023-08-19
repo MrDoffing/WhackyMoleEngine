@@ -69,7 +69,7 @@ void DepositStation::updatePileAnimation(double dt)
 	float partOfWhole = increaseThisFrame / (float)maxGems;
 	float updateAmount = partOfWhole * totalFrameTime;
 
-	m_pileAnimation.updateSimple((double)updateAmount, false);
+	m_pileAnimation.updateSimple((double)updateAmount);
 
 	m_depositedAmountTotalAnimated += increaseThisFrame;
 }

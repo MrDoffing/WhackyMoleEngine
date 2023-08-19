@@ -29,6 +29,7 @@ private:
 	float m_animationSpeed = 1.0f;
 	float m_currentFrameTime = 0.f;
 	Keyframe m_lastResult; 
+	bool m_looping = false; // doesnt work for player specific implementation
 
 	std::vector<Keyframe> m_currentKeyframes;
 
@@ -52,6 +53,8 @@ private:
 	std::shared_ptr<OutlineRequest> m_outlineRequest = std::make_shared<OutlineRequest>();
 	bool m_renderOutline = false;
 
+	bool m_playerSpecificImplementation = false; // runs specific code if player animation
+
 private:
 
 	void fillPipelineInstance();
@@ -61,9 +64,13 @@ private:
 
 	void _draw(const float4x4& matrix);
 public:
-
 	DrawableAnimation();
+
+	void setPlayerSpecificImplementation(bool state);
+
 	void setColor(float3 color);
+	void setLooping(bool looping);
+	bool isLooping() const;
 	/*
 	Defines what space the geometry will be drawn in.
 	Use enum DrawableAnimation::RenderingSpace to set space.
@@ -72,7 +79,7 @@ public:
 	void setRenderingSpace(UINT space);
 
 	void update(double dt);
-	void updateSimple(double dt, bool loop = true); // simplified without animation transitions
+	void updateSimple(double dt); // simplified without animation transitions
 
 	std::string getAnimationName() const;
 	bool load(std::string fbxAnimationMeshName);

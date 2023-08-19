@@ -182,15 +182,15 @@ void GrapplingHook::update(double dt)
 		case GrapplingHook::HookIdleAnimState::Idle:
 			if (!canGrab) {
 				m_hookIdleAnimState = HookIdleAnimState::Deactivating;
-				m_hookAnim.setAnimation(HookAnimId::Deactivate, m_hookOpenCloseAnimSpeed);
+				m_hookAnim.setNextAnimation(HookAnimId::Deactivate, m_hookOpenCloseAnimSpeed);
 			}
 			break;
 		case GrapplingHook::HookIdleAnimState::Activating:
 			if (!canGrab) {
 				m_hookIdleAnimState = HookIdleAnimState::Deactivating;
-				m_hookAnim.setAnimation(HookAnimId::Deactivate, m_hookOpenCloseAnimSpeed);
+				m_hookAnim.setNextAnimation(HookAnimId::Deactivate, m_hookOpenCloseAnimSpeed);
 			}
-			else if (!m_hookAnim.isOngoing()) {
+			else if (m_hookAnim.getCurrentAnimationId() == HookAnimId::Activate && !m_hookAnim.isOngoing()) {
 				m_hookIdleAnimState = HookIdleAnimState::Idle;
 				m_hookAnim.setAnimation(HookAnimId::Idle, 1.0f);
 			}
@@ -198,7 +198,7 @@ void GrapplingHook::update(double dt)
 		case GrapplingHook::HookIdleAnimState::Deactivating:
 			if (canGrab) {
 				m_hookIdleAnimState = HookIdleAnimState::Activating;
-				m_hookAnim.setAnimation(HookAnimId::Activate, m_hookOpenCloseAnimSpeed);
+				m_hookAnim.setNextAnimation(HookAnimId::Activate, m_hookOpenCloseAnimSpeed);
 			}
 			break;
 		default:
@@ -342,7 +342,8 @@ void GrapplingHook::update(double dt)
 	m_hookAnim.setRotation(m_hookTransform.getRotation());
 	m_hookAnim.setScale(m_hookTransform.getScale());
 	bool shouldLoop = (m_hookState == HookState::Hook_Inactive && m_hookIdleAnimState == HookIdleAnimState::Idle);
-	m_hookAnim.updateSimple(dt, shouldLoop);
+	m_hookAnim.setLooping(shouldLoop);
+	m_hookAnim.update(dt);
 }
 
 void GrapplingHook::reset()
