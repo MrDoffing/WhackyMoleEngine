@@ -15,6 +15,7 @@
 #include "Settings.h"
 #include "SoundLab.h"
 #include "AudioDebug.h"
+#include "steam_api.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
@@ -129,8 +130,6 @@ bool D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight
 		std::cout << "Fatal Error: Steam user must be logged in to play this game (SteamUser()->BLoggedOn() returned false)." << std::endl;
 		return false;
 	}
-
-	SteamNetworkingSockets()->InitAuthentication(); // needed to connect to server
 
 	return true;
 }
@@ -313,9 +312,6 @@ int D3DGame::run()
 			Client::getInstance()->update(dt);
 			Profiler::stop();
 
-			//Steam API Callbacks
-			SteamAPI_RunCallbacks();
-
 			/* -- Draw -- */
 			GPUProfiler::start("Game Loop");
 			Profiler::start("Draw");
@@ -480,14 +476,6 @@ void D3DGame::imgui_properties()
 		event.mode = ScreenMode::Screen_Windowed;
 		event.dispatch();
 	}
-}
-
-void D3DGame::OnGameOverlayActivated(GameOverlayActivated_t* pCallback)
-{
-	if (pCallback->m_bActive)
-		printf("Steam overlay activated\n");
-	else
-		printf("Steam overlay disabled\n");
 }
 
 D3DGame::D3DGame()

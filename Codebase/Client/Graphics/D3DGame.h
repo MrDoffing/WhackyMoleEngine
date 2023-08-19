@@ -8,9 +8,6 @@
 #include "StateStack.h"
 #include "ScreenMode.h"
 
-#include "steam_api.h"
-
-
 class D3DGame : EventListener
 {
 private:
@@ -34,10 +31,6 @@ private: // --- PRIVATE FUNCTIONS ---
 
 	/* Displays imgui window for changing window settings */
 	void imgui_properties();
-
-	// --- STEAM FUNTIONS ---
-
-	STEAM_CALLBACK(D3DGame, OnGameOverlayActivated, GameOverlayActivated_t);
 
 public: // --- PUBLIC FUNTIONS ---
 
