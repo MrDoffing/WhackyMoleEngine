@@ -2,23 +2,21 @@
 #include "ProtocolConnection.h"
 #include "TcpConnection.h"
 #include "UdpConnection.h"
-#include "isteamnetworkingsockets.h"
 
 class ClientConnection
 {
 private:
-	CSteamID m_clientId;
-	HSteamNetConnection m_hConn;
-	bool m_connected = false;
-	//sf::IpAddress m_ipAddress;
-	//unsigned short m_udpPort = 0;
-	//UdpConnection* m_udp = nullptr;
-	//TcpConnection m_tcp;
+	ClientId m_id;
+	sf::IpAddress m_ipAddress;
+	unsigned short m_udpPort = 0;
+	UdpConnection* m_udp = nullptr;
+	TcpConnection m_tcp;
 
 public:
 
 public:
 	ClientId getId() const;
+	sf::IpAddress getIpAddress() const;
 
 	bool isConnected();
 
@@ -31,7 +29,7 @@ public:
 
 	void disconnect();
 
-	ClientConnection(CSteamID id, HSteamNetConnection hConn);
+	ClientConnection(ClientId id, std::unique_ptr<sf::TcpSocket> tcpSocket, UdpConnection* udpSocket);
 };
 
 template<typename STRUCT>

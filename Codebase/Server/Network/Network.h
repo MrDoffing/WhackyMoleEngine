@@ -29,20 +29,13 @@ private:
 	virtual void onDisconnect(std::shared_ptr<ClientConnection> client) = 0;
 	virtual void onMessage(const std::shared_ptr<ClientConnection>& client, int id, sf::Packet packet) = 0;
 
-	bool findClient(CSteamID clientId, std::shared_ptr<ClientConnection>& client) const;
-
 	void listenForConnections();
 
 	ClientId genClientId();
 
-	/* Triggered when calling SteamGameServer()->LogOnAnonymous() */
-	STEAM_GAMESERVER_CALLBACK(Network, onServerConnected, SteamServersConnected_t);
-	STEAM_GAMESERVER_CALLBACK(Network, onServerConnectFailure, SteamServerConnectFailure_t);
-	STEAM_GAMESERVER_CALLBACK(Network, onServerDisconnected, SteamServersDisconnected_t);
-
-	// client connection state
-	// All connection changes are handled through this callback
-	STEAM_GAMESERVER_CALLBACK(Network, onNetConnectionStatusChanged, SteamNetConnectionStatusChangedCallback_t);
+	STEAM_CALLBACK(Network, onServerConnected, SteamServersConnected_t);
+	STEAM_CALLBACK(Network, onServerConnectFailure, SteamServerConnectFailure_t);
+	STEAM_CALLBACK(Network, onServerDisconnected, SteamServersDisconnected_t);
 
 public:
 
