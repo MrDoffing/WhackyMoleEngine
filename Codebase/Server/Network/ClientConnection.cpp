@@ -16,21 +16,21 @@ bool ClientConnection::isConnected()
 	return m_connected;
 }
 
-DataStream ClientConnection::createMessage(int id)
+sf::Packet ClientConnection::createMessage(int id)
 {
-	DataStream packet;
+	sf::Packet packet;
 	packet << id;
 	return packet;
 }
 
 void ClientConnection::send(int id, ProtocolMode mode)
 {
-	DataStream packet;
+	sf::Packet packet;
 	packet << id;
 	send(packet, mode);
 }
 
-void ClientConnection::send(DataStream& packet, ProtocolMode mode)
+void ClientConnection::send(sf::Packet& packet, ProtocolMode mode)
 {
 	if (m_hConn == k_HSteamNetConnection_Invalid)
 		return;
@@ -48,7 +48,7 @@ void ClientConnection::send(DataStream& packet, ProtocolMode mode)
 		flags = k_nSteamNetworkingSend_Reliable;
 		break;
 	}
-	EResult res = SteamGameServerNetworkingSockets()->SendMessageToConnection(m_hConn, packet.getDataPtr(), packet.getDataSize(), flags, nullptr);
+	EResult res = SteamGameServerNetworkingSockets()->SendMessageToConnection(m_hConn, packet.getData(), packet.getDataSize(), flags, nullptr);
 	switch (res)
 	{
 	case k_EResultOK:
@@ -72,7 +72,7 @@ void ClientConnection::send(DataStream& packet, ProtocolMode mode)
 	}
 }
 
-bool ClientConnection::receive(int& id, DataStream& packet)
+bool ClientConnection::receive(int& id, sf::Packet& packet)
 {
 	if (m_hConn == k_HSteamNetConnection_Invalid)
 		return false;

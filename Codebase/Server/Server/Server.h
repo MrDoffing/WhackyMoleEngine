@@ -10,6 +10,9 @@
 class Server : public Network
 {
 private:
+	/* Server status */
+	//bool m_alive;
+
 	/* Vectors */
 	std::vector<std::shared_ptr<Lobby>> m_lobbys;
 	std::vector<std::shared_ptr<GameClientConnection>> m_clients;
@@ -18,6 +21,23 @@ private:
 	/* Matchmaking */
 	std::vector<Matchmaking::ClientItem> m_matchmaking_clients;
 	std::vector<Matchmaking::GroupItem> m_matchmaking_groups;
+
+	/* Network TCP */
+	//sf::TcpListener m_receiverListenSocket;
+	//sf::TcpListener m_senderListenSocket;
+	//std::shared_ptr<sf::UdpSocket> m_udpSocket;
+	//std::deque<ClientToServer::CSM> m_receivedMessages; //Vector of received packages
+	//std::mutex m_receiveMutex; //Thread that only works with receiving packages
+	//std::mutex m_newClientMutex;
+
+	/* Network UDP */
+	//std::shared_ptr<std::thread> m_udpThread = nullptr;
+	//sf::SocketSelector m_udpSelector;
+	//bool m_udpThreadStarted = false;
+	
+	/* Package handling */
+	//void handlePackage(ClientToServer::CSM);
+	//void handlePackageDeque();
 
 	/* Lobby functions */
 	// Creates lobby and returns lobby id. Returns -1 if failed.
@@ -40,6 +60,10 @@ private:
 	std::shared_ptr<GameClientConnection> getClient(ClientId clientId);
 	//uint8_t getClientVectorIndex(std::shared_ptr<GameClientConnection> client) const;
 
+	//Receive message and put on a stack
+	//void receiveMessage(std::shared_ptr<GameClientConnection> client);
+	//void receiveUdpMessage();
+
 	// Matchmaking
 	bool findMatchmakingClient(int& index, const std::shared_ptr<GameClientConnection>& client);
 	bool findMatchmakingGroup(int& index, const std::shared_ptr<ClientGroup>& group);
@@ -53,9 +77,12 @@ private:
 	void simulateMatchmaking();
 	NetShared::LobbyCreationInfo createLobbyInfo(MatchmakeGamemodeType type) const;
 
+	//Send a message
+	//void sendMessageForThread(std::shared_ptr<ServerClient> client);
+
 	void onConnect(std::shared_ptr<ClientConnection> client) override;
 	void onDisconnect(std::shared_ptr<ClientConnection> client) override;
-	void onMessage(const std::shared_ptr<ClientConnection>& clientConnection, int id, DataStream receivedPacket) override;
+	void onMessage(const std::shared_ptr<ClientConnection>& clientConnection, int id, sf::Packet receivedPacket) override;
 
 public:
 	//Constructor
@@ -69,4 +96,7 @@ public:
 
 	//Imgui
 	void imguiProperties();
+
+	////Is the server live?
+	//bool isAlive() const;
 };

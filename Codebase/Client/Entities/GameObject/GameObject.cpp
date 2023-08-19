@@ -6,7 +6,7 @@
 #include "fstreamLib.h"
 #include "IdentifierInstantiator.h"
 
-void GameObject::onMessage(int type, DataStream& message)
+void GameObject::onMessage(int type, sf::Packet& message)
 {
 }
 

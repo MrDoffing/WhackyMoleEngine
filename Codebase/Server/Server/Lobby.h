@@ -105,7 +105,7 @@ public:
 	bool clearPlayerList();
 	void endGame();
 
-	void onMessage(const std::shared_ptr<ClientConnection>& clientConnection, DataStream receivedPacket);
+	void onMessage(const std::shared_ptr<ClientConnection>& clientConnection, sf::Packet receivedPacket);
 
 	//List modifications
 	//void addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id); //Deprecated

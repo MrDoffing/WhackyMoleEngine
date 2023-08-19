@@ -1,11 +1,14 @@
 #pragma once
 #include "ClientConnection.h"
-#include "NetworkUtility.h"
+#include "NetworkUtil.h"
 
 #include "steam_gameserver.h"
 #include "isteamnetworking.h"
 #include "isteamnetworkingsockets.h"
 #include "isteamnetworkingutils.h"
+
+#define SERVER_VERSION "1.0.0.0"
+#define _SERVER_PORT 25565
 
 class Network
 {
@@ -17,7 +20,7 @@ private:
 private:
 	virtual void onConnect(std::shared_ptr<ClientConnection> client) = 0;
 	virtual void onDisconnect(std::shared_ptr<ClientConnection> client) = 0;
-	virtual void onMessage(const std::shared_ptr<ClientConnection>& client, int id, DataStream packet) = 0;
+	virtual void onMessage(const std::shared_ptr<ClientConnection>& client, int id, sf::Packet packet) = 0;
 
 	bool findClient(CSteamID clientId, std::shared_ptr<ClientConnection>& client) const;
 

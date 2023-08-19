@@ -125,7 +125,7 @@ void Lobby::updateGameLogic()
 //		}
 //
 //		/* Create the TCP packet and pack data. */
-//		DataStream packet;
+//		sf::Packet packet;
 //
 //		packet << ServerToClient::packageType::Chat;
 //		packet << chatString;
@@ -358,13 +358,13 @@ void Lobby::updateGameLogic()
 //		}
 //		m_playerMutex->unlock();
 //
-//		DataStream udpPacket;
+//		sf::Packet udpPacket;
 //		udpPacket << pdVec;
 //
 //		m_playerMutex->lock();
 //		for (int i = 0; i < m_lobbyPlayers->size(); i++)
 //		{
-//			DataStream tcpPacket = packet;
+//			sf::Packet tcpPacket = packet;
 //
 //			if (!m_lobbyPlayers->at(i)->getClient()->isUDPActive())
 //			{
@@ -380,7 +380,7 @@ void Lobby::updateGameLogic()
 //		m_spectatorMutex->lock();
 //		for (int i = 0; i < m_spectators->size(); i++)
 //		{
-//			DataStream tcpPacket = packet;
+//			sf::Packet tcpPacket = packet;
 //
 //			if (!m_spectators->at(i)->getClient()->isUDPActive())
 //			{
@@ -415,22 +415,22 @@ void Lobby::sendDataToPlayers()
 		}
 
 		/* Create the TCP packet and pack data. */
-		std::list<DataStream> packetList;
-		//DataStream packet;
+		std::list<sf::Packet> packetList;
+		//sf::Packet packet;
 
-		packetList.push_back(DataStream() << ServerToClient::packageType::Chat << chatString);
+		packetList.push_back(sf::Packet() << ServerToClient::packageType::Chat << chatString);
 
-		packetList.push_back(DataStream() << ServerToClient::packageType::TimeLimit << m_game->getTimeRemaining());
+		packetList.push_back(sf::Packet() << ServerToClient::packageType::TimeLimit << m_game->getTimeRemaining());
 
 		if (m_explosionQueue.size() > 0)
 		{
-			packetList.push_back(DataStream() << ServerToClient::packageType::Explosion << m_explosionQueue);
+			packetList.push_back(sf::Packet() << ServerToClient::packageType::Explosion << m_explosionQueue);
 			m_explosionQueue.clear();
 		}
 
 		if (m_powerUpEventQueue.size() > 0)
 		{
-			packetList.push_back(DataStream() << ServerToClient::packageType::PowerupEvent << m_powerUpEventQueue);
+			packetList.push_back(sf::Packet() << ServerToClient::packageType::PowerupEvent << m_powerUpEventQueue);
 			m_powerUpEventQueue.clear();
 		}
 
@@ -460,25 +460,25 @@ void Lobby::sendDataToPlayers()
 
 		if (m_powerUpBoxEventQueue.size() > 0)
 		{
-			packetList.push_back(DataStream() << ServerToClient::packageType::PowerupBoxEvent << m_powerUpBoxEventQueue);
+			packetList.push_back(sf::Packet() << ServerToClient::packageType::PowerupBoxEvent << m_powerUpBoxEventQueue);
 			m_powerUpBoxEventQueue.clear();
 		}
 
 		if (m_decorDestructionEventQueue.size() > 0)
 		{
-			packetList.push_back(DataStream() << ServerToClient::packageType::DamageDecorEvent << m_decorDestructionEventQueue);
+			packetList.push_back(sf::Packet() << ServerToClient::packageType::DamageDecorEvent << m_decorDestructionEventQueue);
 			m_decorDestructionEventQueue.clear();
 		}
 
 		if (m_playerDigAnimations.size() > 0)
 		{
-			packetList.push_back(DataStream() << ServerToClient::packageType::Dig << m_playerDigAnimations);
+			packetList.push_back(sf::Packet() << ServerToClient::packageType::Dig << m_playerDigAnimations);
 			m_playerDigAnimations.clear();
 		}
 
 		if (m_mineralEventQueue.size() > 0)
 		{
-			packetList.push_back(DataStream() << ServerToClient::packageType::Mineral << m_mineralEventQueue);
+			packetList.push_back(sf::Packet() << ServerToClient::packageType::Mineral << m_mineralEventQueue);
 			m_mineralEventQueue.clear();
 		}
 
@@ -491,7 +491,7 @@ void Lobby::sendDataToPlayers()
 
 		if (m_dropQueue.size() > 0)
 		{
-			packetList.push_back(DataStream() << ServerToClient::packageType::Drop << m_dropQueue);
+			packetList.push_back(sf::Packet() << ServerToClient::packageType::Drop << m_dropQueue);
 			m_dropQueue.clear();
 		}
 
@@ -506,7 +506,7 @@ void Lobby::sendDataToPlayers()
 		if (m_pingCounter++ > SERVER_TICK_RATE)
 		{
 			m_pingCounter = 0;
-			packetList.push_back(DataStream() << ServerToClient::packageType::Ping);
+			packetList.push_back(sf::Packet() << ServerToClient::packageType::Ping);
 
 			m_playerMutex->lock();
 			for (unsigned int i = 0; i < m_lobbyPlayers->size(); i++)
@@ -518,7 +518,7 @@ void Lobby::sendDataToPlayers()
 
 		while (!m_killfeedQueue.empty())
 		{
-			packetList.push_back(DataStream() << ServerToClient::packageType::KillfeedData << m_killfeedQueue.front());
+			packetList.push_back(sf::Packet() << ServerToClient::packageType::KillfeedData << m_killfeedQueue.front());
 			m_killfeedQueue.pop();
 		}
 
@@ -548,8 +548,8 @@ void Lobby::sendDataToPlayers()
 			m_game->resetGame();
 			m_lobbySettings.seed = rand();
 
-			packetList.push_back(DataStream() << ServerToClient::packageType::GameOver);
-			packetList.push_back(DataStream() << ServerToClient::packageType::ScoreBoard << tempScoreBoard);
+			packetList.push_back(sf::Packet() << ServerToClient::packageType::GameOver);
+			packetList.push_back(sf::Packet() << ServerToClient::packageType::ScoreBoard << tempScoreBoard);
 		}
 
 		if (m_inLobby)
@@ -567,7 +567,7 @@ void Lobby::sendDataToPlayers()
 				addPlayer(spectator->getClient());
 
 				m_spectatorMutex->lock();
-				packetList.push_back(DataStream() << ServerToClient::packageType::ClientTypeTransfer << spectator->getClient()->getId() << (uint8_t)ClientPlayerType::Player);
+				packetList.push_back(sf::Packet() << ServerToClient::packageType::ClientTypeTransfer << spectator->getClient()->getId() << (uint8_t)ClientPlayerType::Player);
 				m_spectatorMutex->unlock();
 			}
 
@@ -580,7 +580,7 @@ void Lobby::sendDataToPlayers()
 					vec.push_back(ServerToClient::ReadySet(uint8_t(m_lobbyPlayers->at(i)->getClient()->getId()), m_lobbyPlayers->at(i)->getReadyStatus(), m_lobbyPlayers->at(i)->getClient()->getWideName(), m_lobbyPlayers->at(i)->getColor()));
 				}
 				m_playerMutex->unlock();
-				packetList.push_back(DataStream() << ServerToClient::packageType::ReadyData << vec);
+				packetList.push_back(sf::Packet() << ServerToClient::packageType::ReadyData << vec);
 			}
 			// lobby spectators
 			{
@@ -589,14 +589,14 @@ void Lobby::sendDataToPlayers()
 				for (size_t i = 0; i < m_spectators->size(); i++)
 					vec_spectators.push_back(ServerToClient::LobbySpectator(m_spectators->at(i)->getClient()->getId(), m_spectators->at(i)->getClient()->getWideName()));
 				m_playerMutex->unlock();
-				packetList.push_back(DataStream() << ServerToClient::packageType::LobbySpectators << vec_spectators);
+				packetList.push_back(sf::Packet() << ServerToClient::packageType::LobbySpectators << vec_spectators);
 			}
 			// lobby settings
 			size_t connectedClientsInLobby = m_lobbyPlayers->size() + m_spectators->size();
 			if (m_oldLobbySettings != m_lobbySettings || m_oldNumberOfClients != connectedClientsInLobby)
 			{
 				m_lobbySettings.nrOfPlayers = (int)m_lobbyPlayers->size();
-				packetList.push_back(DataStream() << ServerToClient::packageType::LobbySettings << m_lobbySettings);
+				packetList.push_back(sf::Packet() << ServerToClient::packageType::LobbySettings << m_lobbySettings);
 				m_oldLobbySettings = m_lobbySettings;
 				m_oldNumberOfClients = connectedClientsInLobby;
 			}
@@ -633,7 +633,7 @@ void Lobby::sendDataToPlayers()
 		}
 		m_playerMutex->unlock();
 
-		DataStream udpPacket = ClientConnection::createMessage(ServerToClient::packageType::PlayerData);
+		sf::Packet udpPacket = ClientConnection::createMessage(ServerToClient::packageType::PlayerData);
 		udpPacket << pdVec;
 
 		// send tcp/udp data to all players
@@ -778,7 +778,7 @@ bool Lobby::connect(std::shared_ptr<GameClientConnection> client)
 
 		std::cout << client->getName() << " (" << client->getId() << ") " << "has started spectating lobby " << getID() << std::endl;
 
-		DataStream packet = client->getConnection()->createMessage(ServerToClient::packageType::SpectateLobby);
+		sf::Packet packet = client->getConnection()->createMessage(ServerToClient::packageType::SpectateLobby);
 		packet << getID();
 		packet << getLobbySettings();
 		client->getConnection()->send(packet);
@@ -792,7 +792,7 @@ bool Lobby::connect(std::shared_ptr<GameClientConnection> client)
 			std::cout << client->getName() << " (" << client->getId() << ") " << "has been transfered to lobby " << getID() << " as spectator" << std::endl;
 
 			// notify client
-			DataStream packet = client->getConnection()->createMessage(ServerToClient::packageType::LobbyId);
+			sf::Packet packet = client->getConnection()->createMessage(ServerToClient::packageType::LobbyId);
 			packet << getID();
 			packet << (int)ClientPlayerType::Spectator;
 			client->getConnection()->send(packet);
@@ -804,7 +804,7 @@ bool Lobby::connect(std::shared_ptr<GameClientConnection> client)
 			std::cout << client->getName() << " (" << client->getId() << ") " << "has been transfered to lobby " << getID() << std::endl;
 
 			// notify client
-			DataStream packet = client->getConnection()->createMessage(ServerToClient::packageType::LobbyId);
+			sf::Packet packet = client->getConnection()->createMessage(ServerToClient::packageType::LobbyId);
 			packet << getID();
 			packet << (int)ClientPlayerType::Player;
 			client->getConnection()->send(packet);
@@ -902,7 +902,7 @@ void Lobby::endGame()
 	m_game->setTimeRemaining(0.0);
 }
 
-void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection, DataStream receivedPacket)
+void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection, sf::Packet receivedPacket)
 {
 	int intType;
 	receivedPacket >> intType;
@@ -1203,7 +1203,7 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 	{
 		std::shared_ptr<Spectator> spectator = getSpectator(cid);
 		if (spectator.get()) {
-			DataStream packet = spectator->getClient()->getConnection()->createMessage(ServerToClient::packageType::History);
+			sf::Packet packet = spectator->getClient()->getConnection()->createMessage(ServerToClient::packageType::History);
 			packet << m_explosionHistory;
 			packet << m_mineralEventHistory;
 			spectator->getClient()->getConnection()->send(packet);
@@ -1255,9 +1255,9 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 	}
 	else if (type == ClientToServer::LobbyMessage::GeneralBroadcast)
 	{
-		DataStream packetToSend;
+		sf::Packet packetToSend;
 		packetToSend << ServerToClient::packageType::GeneralBroadcast;
-		const char* dataPtr = (const char*)receivedPacket.getDataPtr();
+		const char* dataPtr = (const char*)receivedPacket.getData();
 		int headerByteSize = sizeof(int); // header only consist of id
 		dataPtr += headerByteSize; // offset to point at container data
 		packetToSend.append(dataPtr, receivedPacket.getDataSize() - headerByteSize);

@@ -7,8 +7,8 @@
 
 #define CLIENT_TICK_RATE 60.0
 
-typedef DataStream ServerPacket;
-typedef DataStream LobbyPacket;
+typedef sf::Packet ServerPacket;
+typedef sf::Packet LobbyPacket;
 
 class Client : ServerConnection {
 public:
@@ -68,7 +68,7 @@ private:
 	double m_pingTime = 0.0;
 
 	//Recieved packets
-	//std::deque<DataStream> m_receivedPackets;
+	//std::deque<sf::Packet> m_receivedPackets;
 	//std::mutex m_receivedPacketsMutex;
 
 	//chat window text
@@ -77,7 +77,7 @@ private:
 	// General broadcast messages
 	struct ObjectMessages {
 		int m_networkID = -1;
-		std::queue<DataStream> m_messageQueue;
+		std::queue<sf::Packet> m_messageQueue;
 		ObjectMessages(int networkID = -1) : m_networkID(networkID) {}
 	};
 	std::vector<ObjectMessages> m_objectMessages;
@@ -106,7 +106,7 @@ private:
 	//Timer m_udpTimer;
 
 	//Queue for outgoing packets
-	//std::queue<DataStream> m_outGoingPackets;
+	//std::queue<sf::Packet> m_outGoingPackets;
 
 	//Safely push and pop messages to the outgoing queue
 	//std::mutex m_outGoingMutex;
@@ -159,7 +159,7 @@ private:
 	void onConnect() override;
 	void onConnectAttemptFailure() override;
 	void onDisconnect() override;
-	void onMessage(int id, DataStream packet) override;
+	void onMessage(int id, sf::Packet packet) override;
 
 public:
 	// - Singleton -
@@ -204,8 +204,8 @@ public:
 
 	// -- Game specific network functions --
 
-	std::queue<DataStream>* getObjectMessageQueue(int networkID);
-	//DataStream createClientPacket() const;
+	std::queue<sf::Packet>* getObjectMessageQueue(int networkID);
+	//sf::Packet createClientPacket() const;
 
 	//In-game events
 	void addScore(int score);
@@ -232,7 +232,7 @@ public:
 	bool claimMineralDrop(int id, int score);
 
 	//Atomic push to outgoing packets
-	//void pushToOutGoingPackets(const DataStream& packet);
+	//void pushToOutGoingPackets(const sf::Packet& packet);
 
 	// -- In-lobby functions --
 
@@ -310,7 +310,7 @@ public:
 	// -- General network variables --
 	// 
 	////TCP packet that is sent to the server
-	//DataStream m_tcpPacket;
+	//sf::Packet m_tcpPacket;
 
 	////TCP socket that sends to the server
 	//sf::TcpSocket m_senderTcpSocket;
@@ -449,7 +449,7 @@ inline void Client::sendRawServerMessage(ClientToServer::ServerMessage id, const
 template<typename STRUCT>
 inline void Client::sendServerMessage(ClientToServer::ServerMessage id, const STRUCT& data, ProtocolMode mode)
 {
-	DataStream packet = createServerMessage(id);
+	sf::Packet packet = createServerMessage(id);
 	packet << data;
 	ServerConnection::send(packet, mode);
 }
@@ -457,7 +457,7 @@ inline void Client::sendServerMessage(ClientToServer::ServerMessage id, const ST
 template<typename STRUCT>
 inline void Client::sendRawLobbyMessage(ClientToServer::LobbyMessage id, const STRUCT& data, ProtocolMode mode)
 {
-	DataStream packet = createLobbyMessage(id);
+	sf::Packet packet = createLobbyMessage(id);
 	packet.append((char*)&data, sizeof(STRUCT));
 	ServerConnection::send(packet, mode);
 }
@@ -465,7 +465,7 @@ inline void Client::sendRawLobbyMessage(ClientToServer::LobbyMessage id, const S
 template<typename STRUCT>
 inline void Client::sendLobbyMessage(ClientToServer::LobbyMessage id, const STRUCT& data, ProtocolMode mode)
 {
-	DataStream packet = createLobbyMessage(id);
+	sf::Packet packet = createLobbyMessage(id);
 	packet << data;
 	ServerConnection::send(packet, mode);
 }
