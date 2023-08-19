@@ -1,7 +1,6 @@
 #pragma once
 #include "Timer.h"
 #include "DataStream.h"
-#include "IpAddress.h"
 
 //Albin - 79.138.39.73 or 192.168.0.196
 //Filip - 192.168.0.14 or 188.148.27.120
@@ -22,6 +21,51 @@ enum class ProtocolMode {
 };
 
 // ----------  Structs ----------------------
+
+struct ServerClient
+{
+	std::shared_ptr<sf::TcpSocket> cReceiverSocket;
+	std::shared_ptr<sf::TcpSocket> cSenderSocket;
+	//std::shared_ptr<sf::UdpSocket> cUdpSocket;
+	std::string cName = "Player";
+	int clientId = NULL;
+
+	std::shared_ptr<std::thread> cThread;
+	bool cConnected = false;
+
+	sf::SocketSelector m_selector;
+
+	//Queue with packets to send
+	std::shared_ptr<std::queue<DataStream>> cOutGoingQueue;
+	std::shared_ptr<std::mutex> cOutGoingMutex;
+	std::shared_ptr<std::thread> cSenderThread;
+	std::shared_ptr<bool> cThreadAlive;
+
+	//Thread management
+	std::shared_ptr<std::condition_variable> cFence;
+	std::mutex cWorkMutex;
+
+	void sendPacket(DataStream packet)
+	{
+		cOutGoingMutex->lock();
+		cOutGoingQueue->push(packet);
+		cOutGoingMutex->unlock();
+		cFence->notify_all();
+	}
+
+	ServerClient() //Oh boy, here we go again
+	{
+		cOutGoingQueue = std::make_shared<std::queue<DataStream>>();
+		cOutGoingMutex = std::make_shared<std::mutex>();
+		cThreadAlive = std::make_shared<bool>(true);
+		cFence = std::make_shared<std::condition_variable>();
+	}
+	~ServerClient()
+	{
+		*cThreadAlive = false;
+		cFence->notify_all();
+	}
+};
 
 enum ClientGameState
 {

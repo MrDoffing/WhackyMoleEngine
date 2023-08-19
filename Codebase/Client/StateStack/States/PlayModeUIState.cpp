@@ -67,7 +67,7 @@ void PlayModeUIState::update(double dt)
 	// Back button
 	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
 	{
-		Client::getInstance()->disconnect();
+		Client::getInstance()->resetClientInfo();
 		pop_multi<StartUIState>(false);
 	}
 

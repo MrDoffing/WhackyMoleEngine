@@ -33,7 +33,7 @@ public:
 	bool isConnected() const;
 
 	// Asynchrounous Call. Will call onConnect on success or onConnectAttemptFailure if failed.
-	void connect(uint32 ipAddress, unsigned short port, sf::Time timeout = sf::Time::Zero);
+	void connect(sf::IpAddress ipAddress, unsigned short port, sf::Time timeout = sf::Time::Zero);
 	void disconnect();
 
 	void update(double dt);

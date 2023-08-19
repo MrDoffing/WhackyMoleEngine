@@ -41,7 +41,7 @@ DataStream& DataStream::operator>>(std::string& val)
 {
     size_t count = 0;
     operator>><size_t>(count);
-    size_t bytes = count * sizeof(char);
+    size_t bytes = count * sizeof(wchar_t);
     assertReadSize(bytes);
     val.clear();
     const char* d = (char*)(m_bytes.data() + m_readLoc);

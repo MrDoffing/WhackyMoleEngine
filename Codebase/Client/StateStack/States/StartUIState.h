@@ -2,7 +2,6 @@
 #include "StateItem.h"
 #include "_UIWidgets.h"
 #include "CommonMenuFoundation.h"
-#include "IpAddress.h"
 
 // UI examples to showcase how they work
 class StartUIState : public StateItem, public CommonMenuFoundation
@@ -11,9 +10,9 @@ private:
 	struct ServerItem
 	{
 		std::wstring m_name;
-		IpAddress m_ip;
+		std::string m_ip;
 
-		ServerItem(std::wstring name, IpAddress ip)
+		ServerItem(std::wstring name, std::string ip)
 		{
 			m_name = name;
 			m_ip = ip;

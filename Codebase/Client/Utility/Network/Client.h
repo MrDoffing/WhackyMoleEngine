@@ -189,7 +189,6 @@ public:
 	void sendLobbyMessage(ClientToServer::LobbyMessage id, const STRUCT& data, ProtocolMode mode = ProtocolMode::TCP);
 
 	void attemptConnection();
-	void disconnect();
 	bool isAttemptingToConnect() const;
 
 	ClientId getClientId() const;
@@ -318,7 +317,7 @@ public:
 	//sf::TcpSocket m_receiverTcpSocket;
 
 	//Server name
-	IpAddress m_serverIp;
+	std::string m_serverIp;
 	std::wstring m_serverName;
 
 	//True if the network active
