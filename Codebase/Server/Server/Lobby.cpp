@@ -643,7 +643,7 @@ void Lobby::sendDataToPlayers()
 			const std::shared_ptr<ClientConnection>& conn = m_lobbyPlayers->at(iPlayer)->getClient()->getConnection();
 			for (auto& packet : packetList)
 				conn->send(packet);
-			conn->send(udpPacket, false);
+			conn->send(udpPacket, ProtocolMode::UDP);
 		}
 		m_playerMutex->unlock();
 		// send tcp/udp data to all spectators
@@ -653,7 +653,7 @@ void Lobby::sendDataToPlayers()
 			const std::shared_ptr<ClientConnection>& conn = m_spectators->at(iSpectator)->getClient()->getConnection();
 			for (auto& packet : packetList)
 				conn->send(packet);
-			conn->send(udpPacket, false);
+			conn->send(udpPacket, ProtocolMode::UDP);
 		}
 		m_spectatorMutex->unlock();
 	}

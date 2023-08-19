@@ -173,20 +173,20 @@ public:
 
 	// Server Message Functions
 	ServerPacket createServerMessage(ClientToServer::ServerMessage id);
-	void sendServerMessage(ClientToServer::ServerMessage id, bool reliable = true);
-	void sendServerMessage(ServerPacket& packet, bool reliable = true);
+	void sendServerMessage(ClientToServer::ServerMessage id, ProtocolMode mode = ProtocolMode::TCP);
+	void sendServerMessage(ServerPacket& packet, ProtocolMode mode = ProtocolMode::TCP);
 	template<typename STRUCT>
-	void sendRawServerMessage(ClientToServer::ServerMessage id, const STRUCT& data, bool reliable = true);
+	void sendRawServerMessage(ClientToServer::ServerMessage id, const STRUCT& data, ProtocolMode mode = ProtocolMode::TCP);
 	template<typename STRUCT>
-	void sendServerMessage(ClientToServer::ServerMessage id, const STRUCT& data, bool reliable = true);
+	void sendServerMessage(ClientToServer::ServerMessage id, const STRUCT& data, ProtocolMode mode = ProtocolMode::TCP);
 	// Lobby Message Functions
 	LobbyPacket createLobbyMessage(ClientToServer::LobbyMessage id);
-	void sendLobbyMessage(ClientToServer::LobbyMessage id, bool reliable = true);
-	void sendLobbyMessage(LobbyPacket& packet, bool reliable = true);
+	void sendLobbyMessage(ClientToServer::LobbyMessage id, ProtocolMode mode = ProtocolMode::TCP);
+	void sendLobbyMessage(LobbyPacket& packet, ProtocolMode mode = ProtocolMode::TCP);
 	template<typename STRUCT>
-	void sendRawLobbyMessage(ClientToServer::LobbyMessage id, const STRUCT& data, bool reliable = true);
+	void sendRawLobbyMessage(ClientToServer::LobbyMessage id, const STRUCT& data, ProtocolMode mode = ProtocolMode::TCP);
 	template<typename STRUCT>
-	void sendLobbyMessage(ClientToServer::LobbyMessage id, const STRUCT& data, bool reliable = true);
+	void sendLobbyMessage(ClientToServer::LobbyMessage id, const STRUCT& data, ProtocolMode mode = ProtocolMode::TCP);
 
 	void attemptConnection();
 	void disconnect();
@@ -442,31 +442,31 @@ public:
 };
 
 template<typename STRUCT>
-inline void Client::sendRawServerMessage(ClientToServer::ServerMessage id, const STRUCT& data, bool reliable)
+inline void Client::sendRawServerMessage(ClientToServer::ServerMessage id, const STRUCT& data, ProtocolMode mode)
 {
-	ServerConnection::send<STRUCT>(id, data, reliable);
+	ServerConnection::send<STRUCT>(id, data, mode);
 }
 
 template<typename STRUCT>
-inline void Client::sendServerMessage(ClientToServer::ServerMessage id, const STRUCT& data, bool reliable)
+inline void Client::sendServerMessage(ClientToServer::ServerMessage id, const STRUCT& data, ProtocolMode mode)
 {
 	DataStream packet = createServerMessage(id);
 	packet << data;
-	ServerConnection::send(packet, reliable);
+	ServerConnection::send(packet, mode);
 }
 
 template<typename STRUCT>
-inline void Client::sendRawLobbyMessage(ClientToServer::LobbyMessage id, const STRUCT& data, bool reliable)
+inline void Client::sendRawLobbyMessage(ClientToServer::LobbyMessage id, const STRUCT& data, ProtocolMode mode)
 {
 	DataStream packet = createLobbyMessage(id);
 	packet.append((char*)&data, sizeof(STRUCT));
-	ServerConnection::send(packet, reliable);
+	ServerConnection::send(packet, mode);
 }
 
 template<typename STRUCT>
-inline void Client::sendLobbyMessage(ClientToServer::LobbyMessage id, const STRUCT& data, bool reliable)
+inline void Client::sendLobbyMessage(ClientToServer::LobbyMessage id, const STRUCT& data, ProtocolMode mode)
 {
 	DataStream packet = createLobbyMessage(id);
 	packet << data;
-	ServerConnection::send(packet, reliable);
+	ServerConnection::send(packet, mode);
 }

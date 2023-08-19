@@ -39,10 +39,10 @@ public:
 	void update(double dt);
 
 	DataStream createMessage(int id);
-	void send(DataStream& packet, bool reliable = true);
-	void send(int id, bool reliable = true);
+	void send(DataStream& packet, ProtocolMode mode = ProtocolMode::TCP);
+	void send(int id, ProtocolMode mode = ProtocolMode::TCP);
 	template<typename STRUCT>
-	void send(int id, const STRUCT& data, bool reliable = true);
+	void send(int id, const STRUCT& data, ProtocolMode mode = ProtocolMode::TCP);
 
 	void imguiNetworkStats();
 
@@ -51,9 +51,9 @@ public:
 };
 
 template<typename STRUCT>
-inline void ServerConnection::send(int id, const STRUCT& data, bool reliable)
+inline void ServerConnection::send(int id, const STRUCT& data, ProtocolMode mode)
 {
 	DataStream packet = createMessage(id);
 	packet.append((char*)&data, sizeof(STRUCT));
-	send(packet, reliable);
+	send(packet, mode);
 }
