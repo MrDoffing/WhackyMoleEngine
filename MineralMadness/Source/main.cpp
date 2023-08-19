@@ -19,8 +19,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
 	srand((unsigned int)time(NULL));
 
 	D3DGame game;
-	if (!game.initilize(hInstance, 1280, 720))
-		return 1; // failed initializing game
+	game.initilize(hInstance, 1280, 720);
 	// high definition mouse input
 	RAWINPUTDEVICE Rid[1];
 	Rid[0].usUsagePage = HID_USAGE_PAGE_GENERIC;

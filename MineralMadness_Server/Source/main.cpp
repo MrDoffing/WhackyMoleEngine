@@ -17,8 +17,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
 	srand(unsigned int(time(NULL)));
 
 	D3DServer server;
-	if (!server.initilize(hInstance, 1280, 720))
-		return 1; // failed initializing server
+	server.initilize(hInstance, 1280, 720);
 
 	// high definition mouse input
 	RAWINPUTDEVICE Rid[1];

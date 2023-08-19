@@ -41,8 +41,7 @@ public: // --- PUBLIC FUNTIONS ---
 	int run();
 
 	/* Setup application window and other singeltons */
-	bool initilize(HINSTANCE hInstance, UINT clientWidth = 1280, UINT clientHeight = 720);
-	void shutdown();
+	void initilize(HINSTANCE hInstance, UINT clientWidth = 1280, UINT clientHeight = 720);
 
 	D3DGame();
 	~D3DGame();
