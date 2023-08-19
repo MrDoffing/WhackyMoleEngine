@@ -24,8 +24,6 @@ private:
 
 	bool findClient(CSteamID clientId, std::shared_ptr<ClientConnection>& client) const;
 
-	virtual std::string prettyPrintBytes(float bytes);
-
 	/* Triggered when calling SteamGameServer()->LogOnAnonymous() */
 	STEAM_GAMESERVER_CALLBACK(Network, onServerConnected, SteamServersConnected_t);
 	STEAM_GAMESERVER_CALLBACK(Network, onServerConnectFailure, SteamServerConnectFailure_t);
@@ -43,8 +41,6 @@ public:
 
 	bool initialize();
 	void shutdown();
-
-	void imguiNetworkStats();
 
 	Network();
 	~Network();

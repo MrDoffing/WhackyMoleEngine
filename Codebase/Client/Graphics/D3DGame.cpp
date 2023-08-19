@@ -152,7 +152,6 @@ int D3DGame::run()
 
 	bool showGraphs = false;
 	bool showTimings = false;
-	bool showNetworkStats = false;
 	bool showRendering = false;
 	bool showGamePadSettings = false;
 	bool showPvdConnctor = false;
@@ -225,7 +224,6 @@ int D3DGame::run()
 					{
 						ImGui::Checkbox("Profiler Graphs", &showGraphs);
 						ImGui::Checkbox("Profiler Timings", &showTimings);
-						ImGui::Checkbox("Profiler Network Stats", &showNetworkStats);
 						ImGui::Checkbox("Rendering", &showRendering);
 						ImGui::Checkbox("GamePad", &showGamePadSettings);
 						ImGui::Checkbox("Pvd Connector", &showPvdConnctor);
@@ -268,12 +266,6 @@ int D3DGame::run()
 						}
 						ImGui::EndTabBar();
 					}
-				}
-				ImGui::End();
-			}
-			if (showNetworkStats) {
-				if (ImGui::Begin("Network Profiler")) {
-					Client::getInstance()->imguiNetworkStats();
 				}
 				ImGui::End();
 			}

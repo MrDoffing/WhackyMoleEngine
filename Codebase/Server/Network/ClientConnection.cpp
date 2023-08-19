@@ -1,11 +1,6 @@
 #include "pch.h"
 #include "ClientConnection.h"
 
-HSteamNetConnection ClientConnection::getConnectionHandle() const
-{
-	return m_hConn;
-}
-
 ClientId ClientConnection::getId() const
 {
 	return m_clientId.ConvertToUint64();
@@ -55,16 +50,16 @@ void ClientConnection::send(sf::Packet& packet, ProtocolMode mode)
 	case k_EResultIgnored:
 		break;
 	case k_EResultInvalidParam:
-		std::cout << ("Failed sending data to client: Invalid connection handle, or the individual message is too big\n");
+		std::cout << ("Failed sending data to server: Invalid connection handle, or the individual message is too big\n");
 		break;
 	case k_EResultInvalidState:
-		std::cout << ("Failed sending data to client: Connection is in an invalid state\n");
+		std::cout << ("Failed sending data to server: Connection is in an invalid state\n");
 		break;
 	case k_EResultNoConnection:
-		std::cout << ("Failed sending data to client: Connection has ended\n");
+		std::cout << ("Failed sending data to server: Connection has ended\n");
 		break;
 	case k_EResultLimitExceeded:
-		std::cout << ("Failed sending data to client: There was already too much data queued to be sent\n");
+		std::cout << ("Failed sending data to server: There was already too much data queued to be sent\n");
 		break;
 	default:
 		std::cout << "SendMessageToConnection returned" << res << std::endl;
