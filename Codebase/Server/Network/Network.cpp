@@ -180,7 +180,7 @@ bool Network::initialize()
 	}
 
 	SteamNetworkingIPAddr addr;
-	addr.SetIPv4(INADDR_ANY, SERVER_PORT); // binds to local port
+	addr.SetIPv4(0x7f000001, SERVER_PORT);
 	m_hListener = SteamGameServerNetworkingSockets()->CreateListenSocketIP(addr, 0, nullptr);
 
 	return true;
