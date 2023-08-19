@@ -152,7 +152,7 @@ private:
 	std::shared_ptr<MineralShard> m_targetShard;
 	float3 m_targetShard_client;
 	std::shared_ptr<EnemyPlayer> m_targetPlayer;
-	ClientId m_targetClientId = 0;
+	int m_targetClientId = -1;
 
 	const float m_eatTime = 1.5f; // time in seconds to eat mineral
 	float m_eatingTimer = 0;
@@ -167,7 +167,7 @@ private:
 	void onDeath();
 	void onEat();
 	void onAte();
-	void onAttack(ClientId clientID, float damage);
+	void onAttack(int clientID, float damage);
 	void onTerrainDestruction(float3 position, float radius);
 	void onBodyPickHit(size_t bodyIndex);
 	void onBodySphereHit(const std::vector<int>& bodyHits);
@@ -217,14 +217,14 @@ public:
 	void update(double dt) override;
 
 	/* Raycasts bug mesh. Damages bug if ray intersects and returns true. */
-	bool damageRay(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal, float damage, ClientId serverID);
+	bool damageRay(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal, float damage, int serverID);
 	/* Damages bug parts based on sphere collision. Returns true if intersected. */
-	bool damageSphere(float3 spherePosition, float sphereRadius, float damage, ClientId serverID);
+	bool damageSphere(float3 spherePosition, float sphereRadius, float damage, int serverID);
 	void doDamage(float damage);
 
 	void onDestruction() override;
 
-	void aggroOnPlayer(ClientId serverID);
+	void aggroOnPlayer(int serverID);
 
 	Worm();
 

@@ -576,7 +576,7 @@ PlayerInformation::PlayerInformation(GridPosition position) noexcept
 	this->updateSVG();
 }
 
-void PlayerInformation::updateInformation(ClientId id, int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color, int ping)
+void PlayerInformation::updateInformation(int id, int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color, int ping)
 {
 	for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 	{
@@ -595,7 +595,7 @@ void PlayerInformation::updateInformation(ClientId id, int entryIndex, std::wstr
 	}
 }
 
-void PlayerInformation::createNewEntry(ClientId id, int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color, int ping)
+void PlayerInformation::createNewEntry(int id, int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color, int ping)
 {
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Blogger Sans", 24.0f);
 	std::shared_ptr<TextFormat> pingFormat = std::make_shared<TextFormat>(L"Blogger Sans", 20.0f);

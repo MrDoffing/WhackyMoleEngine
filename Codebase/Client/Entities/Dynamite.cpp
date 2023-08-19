@@ -394,12 +394,12 @@ float3 Dynamite::getColor() const
 	return m_color;
 }
 
-void Dynamite::setOwner(ClientId id)
+void Dynamite::setOwner(int id)
 {
 	m_owner = id;
 }
 
-ClientId Dynamite::getOwner() const
+int Dynamite::getOwner() const
 {
 	return m_owner;
 }
@@ -441,7 +441,7 @@ bool Dynamite::haveExploded() const
 void Dynamite::giveMineralToPlayer(int amount)
 {
 	Scene* scene = SceneItem::getScene();
-	ClientId id = getOwner();
+	int id = getOwner();
 
 	if (id == Client::getInstance()->getClientId())
 	{

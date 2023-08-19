@@ -36,7 +36,7 @@ void ClientConnection::send(DataStream& packet, bool reliable)
 		return;
 
 	int flags = (reliable ? k_nSteamNetworkingSend_Reliable : k_nSteamNetworkingSend_UnreliableNoDelay);
-	EResult res = SteamGameServerNetworkingSockets()->SendMessageToConnection(m_hConn, packet.getDataPtr(), (uint32)packet.getDataSize(), flags, nullptr);
+	EResult res = SteamGameServerNetworkingSockets()->SendMessageToConnection(m_hConn, packet.getDataPtr(), packet.getDataSize(), flags, nullptr);
 	switch (res)
 	{
 	case k_EResultOK:

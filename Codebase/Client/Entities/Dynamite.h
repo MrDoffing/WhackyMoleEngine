@@ -4,7 +4,6 @@
 #include "AudioController.h"
 #include "ParticleSystem.h"
 #include "Sound.h"
-#include "NetworkUtility.h"
 
 struct Explosion
 {
@@ -65,7 +64,7 @@ private:
 
 protected:
 	//Network ID of client throwing the bomb
-	ClientId m_owner = 0;
+	int m_owner = 0;
 	int m_dynamiteId = 0;
 
 	virtual void explode();
@@ -95,8 +94,8 @@ public:
 
 	virtual bool isClusterBomb() { return false; }
 
-	void setOwner(ClientId id);
-	ClientId getOwner() const;
+	void setOwner(int id);
+	int getOwner() const;
 
 	float getDetonationTime();
 

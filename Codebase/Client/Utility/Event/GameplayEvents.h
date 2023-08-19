@@ -52,7 +52,7 @@ struct BenchmarkFinishedEvent : TypedEvent<BenchmarkFinishedEvent>
 struct PlayerDamagedEvent : TypedEvent<PlayerDamagedEvent>
 {
 	float damage = 0;
-	uint64_t sourceId = 0; // ClientId
-	uint64_t targetId = 0; // ClientId
+	int sourceId = -1;
+	int targetId = -1;
 	int damageType = -1; // NetShared::DamageType
 };

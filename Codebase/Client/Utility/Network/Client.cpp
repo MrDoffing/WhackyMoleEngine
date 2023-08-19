@@ -175,7 +175,7 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 	}
 }
 
-bool Client::getPlayerStatsFromID(ClientId serverID, ServerToClient::ScoreBoardData& stats)
+bool Client::getPlayerStatsFromID(int serverID, ServerToClient::ScoreBoardData& stats)
 {
 	bool found = false;
 	for (size_t ists = 0; ists < m_playerStats.size(); ists++)
@@ -215,7 +215,7 @@ void Client::sendClientInfoToServer() //UDP
 	sendLobbyMessage(ClientToServer::LobbyMessage::PlayerData_UDP, clientInfo, false);
 }
 
-void Client::dealDamageToPlayer(ClientId id, float dmg, ClientId sourceID, NetShared::DamageType damageType)
+void Client::dealDamageToPlayer(int id, float dmg, int sourceID, NetShared::DamageType damageType)
 {
 	if (m_gameState != ClientGameState::offline)
 	{

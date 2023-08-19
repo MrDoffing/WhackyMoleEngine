@@ -117,10 +117,10 @@ void ServerConnection::imguiNetworkStats()
 		ImGui::Text("Bytes In (B/s)                 : %s", prettyPrintBytes(rts.m_flInBytesPerSec).c_str());
 		ImGui::Text("Packets Out (packets/s)        : %.2f", rts.m_flOutPacketsPerSec);
 		ImGui::Text("Bytes Out (B/s)                : %s", prettyPrintBytes(rts.m_flOutBytesPerSec).c_str());
-		ImGui::Text("Max Send Rate (B/s)            : %s", prettyPrintBytes((float)rts.m_nSendRateBytesPerSecond).c_str());
+		ImGui::Text("Max Send Rate (B/s)            : %s", prettyPrintBytes(rts.m_nSendRateBytesPerSecond).c_str());
 		ImGui::Text("Queue Time                     : %.2f sec", double(rts.m_usecQueueTime / 1000) / 1000.); // only works with one lane!
 		ImGui::Text("Pending (Unreliable + Reliable): %s + %s", prettyPrintBytes((float)rts.m_cbPendingUnreliable).c_str(), prettyPrintBytes((float)rts.m_cbPendingReliable).c_str());
-		ImGui::Text("Acknowledgement Queue          : %s", prettyPrintBytes((float)rts.m_cbSentUnackedReliable).c_str());
+		ImGui::Text("Acknowledgement Queue          : %s", prettyPrintBytes(rts.m_cbSentUnackedReliable).c_str());
 		ImGui::Text("Connection Quality (Local)     : %i%%", int(rts.m_flConnectionQualityLocal * 100));
 		ImGui::Text("Connection Quality (Remote)    : %i%%", int(rts.m_flConnectionQualityRemote * 100));
 	}
@@ -144,7 +144,7 @@ std::string ServerConnection::prettyPrintBytes(float bytes)
 	std::vector<std::string> measurements = {
 		"B", "KB", "MB", "GB"
 	};
-	int maxSteps = (int)measurements.size() - 1;
+	int maxSteps = measurements.size() - 1;
 	int steps = 0;
 	while (bytes > 1024 && steps < maxSteps)
 	{
@@ -177,7 +177,7 @@ void ServerConnection::send(DataStream& packet, bool reliable)
 		return;
 
 	int flags = (reliable ? k_nSteamNetworkingSend_Reliable : k_nSteamNetworkingSend_UnreliableNoDelay);
-	EResult res = SteamNetworkingSockets()->SendMessageToConnection(m_hServerConnection, packet.getDataPtr(), (uint32)packet.getDataSize(), flags, nullptr);
+	EResult res = SteamNetworkingSockets()->SendMessageToConnection(m_hServerConnection, packet.getDataPtr(), packet.getDataSize(), flags, nullptr);
 	switch (res)
 	{
 	case k_EResultOK:

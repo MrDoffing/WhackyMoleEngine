@@ -18,7 +18,8 @@ namespace Matchmaking {
 	BucketItem::BucketItem(const ClientItem& mmClient) :
 		info(mmClient.info),
 		type(BucketItemType::Client),
-		cid(mmClient.id),
+		//id(mmClient.client->getId()),
+		id(mmClient.id),
 		count(1),
 		timeInQueue(mmClient.timeInQueue) {
 		calcPriority();
@@ -27,7 +28,9 @@ namespace Matchmaking {
 	BucketItem::BucketItem(const GroupItem& mmGroup) :
 		info(mmGroup.info),
 		type(BucketItemType::Group),
-		gid(mmGroup.id),
+		//id(mmGroup.group->getId()),
+		id(mmGroup.id),
+		//count(mmGroup.group->getClients().size()),
 		count(mmGroup.groupSize),
 		timeInQueue(mmGroup.timeInQueue) {
 		calcPriority();

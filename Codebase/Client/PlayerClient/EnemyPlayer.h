@@ -17,7 +17,7 @@ private:
 	float lastY = 0.f;
 
 	//DrawableMesh m_mesh_character;
-	ClientId m_serverId;
+	int m_serverId;
 	std::string m_name = "NameUndefined"; // Holds enemy player name
 	float3 m_dir; //Dont think we need this here
 	float3 m_color;
@@ -67,12 +67,12 @@ private:
 	void initMineralBagParticleSystem();
 
 public:
-	EnemyPlayer(ClientId id, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health);
+	EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health);
 	EnemyPlayer();
 	~EnemyPlayer();
 
-	void setServerId(ClientId id);
-	void setData(ClientId id, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color);
+	void setServerId(int id);
+	void setData(int id, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color);
 
 	void setDig(bool state);
 	void startGrapple(bool state, float3 pos, float3 dir);
@@ -103,7 +103,7 @@ public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 	void setColor(float3 color);
 	std::string getPlayerName() const;
-	ClientId getServerId();
+	int getServerId();
 	void setHit(bool hit);
 
 	//Power up timers

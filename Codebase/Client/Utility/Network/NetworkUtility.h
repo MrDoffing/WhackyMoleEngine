@@ -55,7 +55,7 @@ struct TeamColors
 struct NetworkPowerup
 {
 	int networkId = -1;
-	ClientId claimId = -1;
+	int claimId = -1;
 	float3 position;
 	int type = 0;
 };
@@ -123,22 +123,22 @@ struct NetShared
 		float3 position = float3(0, 0, 0);
 		int score = 0;
 		int dropId = 0;
-		ClientId sourceId = 0;
-		ClientId recieverId = 0;
+		int sourceId = 0;
+		int recieverId = 0;
 		bool active = false;
 		bool remove = false;
 	};
 
 	struct Explosion
 	{
-		ClientId explosionId = 0;
+		int explosionId = 0;
 		float3 position;
 		float radius = 0.1f;
 	};
 
 	struct MineralDamage
 	{
-		ClientId playerId = 0;
+		int playerId = 0;
 		int mineralId = 0;
 		int dmg = 0;
 	};
@@ -146,7 +146,7 @@ struct NetShared
 	struct PlayerBomb
 	{
 		int bombId = -1;
-		ClientId ownerId = 0;
+		int ownerId = -1;
 		float3 position = float3(0, 0, 0);
 		DirectX::SimpleMath::Quaternion rotation = DirectX::SimpleMath::Quaternion();
 		bool exploded = false;
@@ -168,7 +168,7 @@ struct NetShared
 		LENGTH
 	};
 	struct GroupMember {
-		ClientId clientId = 0;
+		int clientId = -1;
 		std::wstring name;
 	};
 	struct GroupInfo {
@@ -225,7 +225,7 @@ struct NetShared
 
 	struct AnimationEvent
 	{
-		ClientId playerId;
+		int playerId;
 		float animationSpeed;
 		enum AnimationType
 		{
@@ -255,7 +255,7 @@ struct NetShared
 	struct MineralDropData
 	{
 		int mineralId = -1;
-		ClientId ownerId = 0;
+		int ownerId = -1;
 		std::string modelName = "";
 		float3 color = float3(1, 1, 1);
 		float3 position = float3(0, 0, 0);
@@ -324,8 +324,8 @@ struct ClientToServer
 	struct PlayerDamage
 	{
 		float dmg;
-		ClientId targetID;
-		ClientId damageSourceID;
+		int targetID;
+		int damageSourceID;
 		NetShared::DamageType damageType;
 	};
 
@@ -399,6 +399,18 @@ struct ServerToClient
 		GeneralBroadcast
 	};
 
+	struct Header
+	{
+		uint8_t lobbyId = UINT8_MAX; //Lobby 255 = UINT8_MAX = Server
+		int clientId = 0;
+	};
+
+	struct SCM
+	{
+		Header header;
+		DataStream packet;
+	};
+
 	struct ScoreBoardData
 	{
 		std::string name;
@@ -406,17 +418,17 @@ struct ServerToClient
 		float ping;
 		int inventory;
 		int bank;
-		ClientId id;
+		int id;
 	};
 
 	struct ReadySet
 	{
-		ClientId playerId;
+		int playerId;
 		bool readyState;
 		std::wstring name;
 		float3 color;
 
-		ReadySet(ClientId id = 0, bool _readyState = false, std::wstring _name = L"Player", float3 _color = float3(1.0f))
+		ReadySet(int id = -1, bool _readyState = false, std::wstring _name = L"Player", float3 _color = float3(1.0f))
 		{
 			playerId = id;
 			readyState = _readyState;
@@ -425,10 +437,10 @@ struct ServerToClient
 		}
 	};
 	struct LobbySpectator {
-		ClientId playerId;
+		int playerId;
 		std::wstring name;
 
-		LobbySpectator(ClientId id = 0, std::wstring _name = L"Player")
+		LobbySpectator(int id = NULL, std::wstring _name = L"Player")
 		{
 			playerId = id;
 			name = _name;
@@ -440,7 +452,7 @@ struct ServerToClient
 		std::string playerName = "";
 		int bankedScore = -1;
 		int inventoryScore = -1; //Tie breaker
-		ClientId id = 0;
+		int id = -1;
 		float3 color;
 		int kills = -1;
 		int deaths = -1;
@@ -482,7 +494,7 @@ struct GrappleData
 struct PlayerData
 {
 public:
-	ClientId playerId = 0;
+	int playerId = 0;
 	std::string playerName;
 	float3 positions;
 	float3 directions;
@@ -503,7 +515,7 @@ public:
 struct ClientInformation
 {
 	uint8_t lobbyIndex = UINT8_MAX;
-	ClientId clientId = 0;
+	int clientId = 0;
 	float3 position;
 	DirectX::SimpleMath::Quaternion rotation;
 	float3 color;
@@ -513,7 +525,7 @@ struct ClientInformation
 //Other players
 struct Enemy
 {
-	ClientId id = 0;
+	int id = 0;
 	std::string name;
 	float health;
 	bool dead = false;
@@ -839,6 +851,20 @@ inline DataStream& operator >>(DataStream& packet, ServerToClient::packageType& 
 	int i;
 	packet >> i;
 	data = static_cast<ServerToClient::packageType>(i);
+	return packet;
+}
+
+//--SCM_Header
+inline DataStream& operator << (DataStream& packet, const ServerToClient::Header& data)
+{
+	packet << data.lobbyId;
+	packet << data.clientId;
+	return packet;
+}
+inline DataStream& operator >>(DataStream& packet, ServerToClient::Header& data)
+{
+	packet >> data.lobbyId;
+	packet >> data.clientId;
 	return packet;
 }
 

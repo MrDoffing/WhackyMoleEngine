@@ -9,14 +9,14 @@ namespace Matchmaking {
 		MatchmakingSearchInfo info;
 		float timeInQueue = 0.f;
 		std::shared_ptr<GameClientConnection> client;
-		ClientId id = 0;
+		int id = -1;
 	};
 	struct GroupItem {
 		MatchmakingSearchInfo info;
 		float timeInQueue = 0.f;
 		std::shared_ptr<ClientGroup> group;
 		int groupSize = 0;
-		GroupId id = -1;
+		int id = -1;
 	};
 
 	enum class BucketItemType : uint8_t {
@@ -26,8 +26,7 @@ namespace Matchmaking {
 	struct BucketItem {
 		MatchmakingSearchInfo info;
 		BucketItemType type;
-		ClientId cid; // group or client id
-		GroupId gid; // group or client id
+		int id; // group or client id
 		int count;
 		float timeInQueue;
 		float priority = 0;

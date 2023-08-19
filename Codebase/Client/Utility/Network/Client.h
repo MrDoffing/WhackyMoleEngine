@@ -117,7 +117,7 @@ public:
 	//In-game events
 	void addScore(int score);
 	void startDigAnimation();
-	void dealDamageToPlayer(ClientId id, float dmg, ClientId sourceID, NetShared::DamageType damageType);
+	void dealDamageToPlayer(int id, float dmg, int sourceID, NetShared::DamageType damageType);
 	void dealDamageToMineral(int id, int dmg);
 	void addHealth(float health);
 	void depositMinerals(int nrOfMinerals);
@@ -186,7 +186,7 @@ public:
 
 	//Public network functions
 	void handlePlayerData(std::vector<PlayerData> pd);
-	bool getPlayerStatsFromID(ClientId serverID, ServerToClient::ScoreBoardData& stats);
+	bool getPlayerStatsFromID(int serverID, ServerToClient::ScoreBoardData& stats);
 	ServerToClient::ScoreBoardData getPlayerStats(size_t idx);
 	size_t getPlayerStatCount();
 

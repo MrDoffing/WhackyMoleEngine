@@ -1,6 +1,5 @@
 #pragma once
 #include "GameObject.h"
-#include "NetworkUtility.h"
 
 class MineralDrop: public GameObject
 {
@@ -10,7 +9,7 @@ private:
 	int m_minerals = 0; 
 	virtual void _draw(const float4x4& matrix) override;
 	int m_id = NULL;
-	ClientId m_dropSource = 0;
+	int m_dropSource = NULL;
 public:
 	MineralDrop(float3 pos, float scale, int minerals);
 	~MineralDrop();
@@ -19,7 +18,7 @@ public:
 	int getMinerals();
 	void setMinerals(int nr);
 	void addMinerals(int nr);
-	void setSource(ClientId s);
+	void setSource(int s);
 	void setId(int id);
 	int getDropId();
 	void setModelName(std::string name);

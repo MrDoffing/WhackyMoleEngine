@@ -430,7 +430,7 @@ void DrawableAnimation::imgui_properties()
 	if (ImGui::TreeNode("Animations")) {
 		for (size_t i = 0; i < animCount; i++)
 		{
-			Animation* anim = m_meshAnimation->getAnimation((int)i);
+			Animation* anim = m_meshAnimation->getAnimation(i);
 			if (anim != nullptr) {
 				std::string idStr = (i < 10 ? "0" : "") + std::to_string(i);
 				std::string animStr = "[" + idStr + "]";
@@ -452,11 +452,11 @@ void DrawableAnimation::imgui_properties()
 	if (ImGui::BeginCombo("Animation", previewStr.c_str())) {
 		for (size_t i = 0; i < animCount; i++)
 		{
-			Animation* anim = m_meshAnimation->getAnimation((int)i);
+			Animation* anim = m_meshAnimation->getAnimation(i);
 			if (anim != nullptr) {
 				bool selectable = false;
 				if (ImGui::Selectable(anim->getName().c_str(), &selectable)) {
-					setAnimation((int)i, 1.f);
+					setAnimation(i, 1.f);
 				}
 			}
 		}

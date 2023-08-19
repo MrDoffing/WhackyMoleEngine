@@ -3,7 +3,6 @@
 #include "Text.h"
 #include "SVGLoader.h"
 #include "PlainSquare.h"
-#include "NetworkUtility.h"
 
 class PlayerInformation : public UIComponent
 {
@@ -18,7 +17,7 @@ private:
 
 	struct row
 	{
-		ClientId id;
+		int id;
 		int entryIndex;
 		D2D1_RECT_F colorItem;
 		column name;
@@ -84,9 +83,9 @@ public:
 	PlayerInformation(GridPosition position) noexcept;
 	virtual ~PlayerInformation() = default;
 
-	void updateInformation(ClientId id, int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color, int ping);
+	void updateInformation(int id, int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color, int ping);
 	
-	void createNewEntry(ClientId id, int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color, int ping);
+	void createNewEntry(int id, int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color, int ping);
 	void clearEntries();
 
 	void inventoryChange(int change, float timer);

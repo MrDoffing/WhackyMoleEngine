@@ -368,8 +368,8 @@ private:
 	void syncFlipThroughSetting(FlipThroughTypes type, int newSetting);
 	bool isNumber(const std::wstring& str);
 
-	void setColorSelectionSectionPosition(ClientId clientId);
-	void updatePlayerBackground(ClientId clientId);
+	void setColorSelectionSectionPosition(int clientId);
+	void updatePlayerBackground(int clientId);
 
 	void updateLobbyPlayer(LobbyPlayer& lobbyPlayer, const ServerToClient::ReadySet& playerInfo, bool localPlayer);
 	void resetLobbyPlayer(LobbyPlayer& lobbyPlayer);

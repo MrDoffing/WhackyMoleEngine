@@ -72,7 +72,7 @@ void EnemyPlayer::initMineralBagParticleSystem()
 }
 
 
-EnemyPlayer::EnemyPlayer(ClientId id, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
+EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
 {
 	attachCapsule(float3(), DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(0, 0, DirectX::XM_PIDIV2), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
 	setMass(10.0f);
@@ -153,12 +153,12 @@ EnemyPlayer::~EnemyPlayer()
 
 }
 
-void EnemyPlayer::setServerId(ClientId id)
+void EnemyPlayer::setServerId(int id)
 {
 	m_serverId = id;
 }
 
-void EnemyPlayer::setData(ClientId id, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color)
+void EnemyPlayer::setData(int id, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color)
 {
 	m_serverId = id;
 	this->setPosition(pos);
@@ -563,7 +563,7 @@ std::string EnemyPlayer::getPlayerName() const
 	return m_name;
 }
 
-ClientId EnemyPlayer::getServerId()
+int EnemyPlayer::getServerId()
 {
 	return m_serverId;
 }
