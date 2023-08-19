@@ -309,11 +309,6 @@ void MarchingCube::setDataSizes(int3 sizes)
 	m_sizeZ = sizes.z;
 }
 
-void MarchingCube::setScannerBuffer(Microsoft::WRL::ComPtr<ID3D11Buffer> buffer)
-{
-	m_pipelineInstance_scanning->setConstantBuffer(1, buffer, PipelineStage::Stage_Fragment);
-}
-
 void MarchingCube::setScannerState(bool state)
 {
 	m_drawScanner = state;

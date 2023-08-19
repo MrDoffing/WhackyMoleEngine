@@ -82,6 +82,7 @@ enum PipelineStateIdentifier
 	State_Mineral,
 	State_Animation,
 	State_AnimationInViewspace,
+	State_AnimationScanning,
 	State_Fog,
 	State_EditorBackground,
 	State_EditorGrid,

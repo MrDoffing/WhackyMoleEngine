@@ -18,6 +18,10 @@ void DrawableAnimation::fillPipelineInstance()
 	m_pipeInstance_inViewspace->setConstantBuffer(0, m_cbuffer_color, PipelineStage::Stage_Fragment);
 	m_pipeInstance_inViewspace->setConstantBuffer(2, m_cbuffer_boneMatrices, PipelineStage::Stage_Vertex);
 	m_meshAnimation->fillPipelineInstance(*m_pipeInstance_inViewspace.get());
+
+	m_pipeInstance_scanning->setConstantBuffer(0, DrawableObject::getMatrixBuffer(), PipelineStage::Stage_Vertex);
+	m_pipeInstance_scanning->setConstantBuffer(2, m_cbuffer_boneMatrices, PipelineStage::Stage_Vertex);
+	m_meshAnimation->fillPipelineInstance(*m_pipeInstance_scanning.get());
 }
 
 void DrawableAnimation::_draw(const float4x4& matrix)
@@ -34,6 +38,9 @@ void DrawableAnimation::_draw(const float4x4& matrix)
 		Graphics::getInstance()->pushPipelineInstance(m_pipeInstance, RenderingSection::OpaqueRendering);
 	if (m_renderingSpace & RenderingSpace::ViewSpace)
 		Graphics::getInstance()->pushPipelineInstance(m_pipeInstance_inViewspace, RenderingSection::ViewspaceRendering);
+	if(m_renderingSpace & RenderingSpace::ScanningSpace)
+		Graphics::getInstance()->pushPipelineInstance(m_pipeInstance_scanning, RenderingSection::PostDeferredRendering);
+
 }
 
 void DrawableAnimation::setColor(float3 color)

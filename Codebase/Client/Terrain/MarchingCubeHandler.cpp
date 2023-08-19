@@ -5,7 +5,6 @@
 #include "L_System.h"
 #include "CaveCarver.h"
 #include "Physics.h"
-#include "Graphics.h"
 #include "Scene.h"
 #include "Controls.h"
 #include "AudioController.h"
@@ -96,8 +95,6 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 	Profiler::stop();
 	// draw chunks
 	bool scannerActive = (m_scanningState != Scan_Inactive);
-	if (scannerActive)
-		m_cbuffer_scannerProperties.updateBuffer();
 	Profiler::start("MC Draw");
 	for (size_t i = 0; i < cubes.size(); i++)
 	{
@@ -133,7 +130,9 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 	//ErrorLogger::log("Cells: " + std::to_string(count) + "/" + std::to_string(m_sizeX * m_sizeY * m_sizeZ));
 }
 
-MarchingCubeHandler::MarchingCubeHandler() : GameObject(Identifier::GetClassID<MarchingCubeHandler>(), PhysicsType::Static)
+MarchingCubeHandler::MarchingCubeHandler() : 
+	GameObject(Identifier::GetClassID<MarchingCubeHandler>(), PhysicsType::Static), 
+	m_cbuffer_scannerProperties(Graphics::getInstance()->getScanningPropertiesBuffer())
 {
 	ObjectNode::setNodeName("MarchingCube");
 
@@ -680,8 +679,6 @@ bool MarchingCubeHandler::raycast_localSpace(float3 rayPosition, float3 rayDirec
 
 void MarchingCubeHandler::initCubes()
 {
-	m_cbuffer_scannerProperties.init();
-
 	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
 	int3 startDataPos;
 
@@ -706,7 +703,6 @@ void MarchingCubeHandler::initCubes()
 				m_mcs[x][y][z].move(float3((float)x, (float)y, (float)z) * worldStride);
 				m_mcs[x][y][z].setScale(worldStride);
 				m_mcs[x][y][z].setDataSizes(dataStride);
-				m_mcs[x][y][z].setScannerBuffer(m_cbuffer_scannerProperties);
 
 				m_mcs[x][y][z].bindColorBuffer(m_cbuffer_terrainColor);
 			}

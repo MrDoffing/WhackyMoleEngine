@@ -94,7 +94,6 @@ public:
 	static void setNrCubes(int nr);
 	void setDataSizes(int x, int y, int z);
 	void setDataSizes(int3 sizes);
-	void setScannerBuffer(Microsoft::WRL::ComPtr<ID3D11Buffer> buffer);
 	void setScannerState(bool state);
 	void bindColorBuffer(ConstantBuffer<TerrainColor>& cbuffer);
 

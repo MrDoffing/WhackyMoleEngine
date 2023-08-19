@@ -9,7 +9,8 @@ class DrawableAnimation : public DrawableObject
 public:
 	enum RenderingSpace {
 		ViewSpace = (1 << 0),
-		WorldSpace = (1 << 1)
+		WorldSpace = (1 << 1),
+		ScanningSpace = (1 << 2)
 	};
 private:
 	std::string m_fbxName = "";
@@ -18,6 +19,7 @@ private:
 	ConstantBuffer<float4> m_cbuffer_color;
 	std::shared_ptr<PipelineInstance> m_pipeInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Animation);
 	std::shared_ptr<PipelineInstance> m_pipeInstance_inViewspace = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_AnimationInViewspace);
+	std::shared_ptr<PipelineInstance> m_pipeInstance_scanning = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_AnimationScanning);
 	UINT m_renderingSpace = WorldSpace;
 
 	ConstantBuffer<AnimatedModel::BoneBuffer> m_cbuffer_boneMatrices;

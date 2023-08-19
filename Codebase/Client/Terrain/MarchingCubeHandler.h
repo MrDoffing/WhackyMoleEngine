@@ -4,21 +4,11 @@
 #include "DrawableOctree.h"
 #include "CaveCarver.h"
 #include "GameObject.h"
+#include "Graphics.h"
 
 // forward decarations
 class Physics;
 class PathfindingManager;
-
-struct ScanningProperties {
-	float3 origin;
-	float timer = 0;
-	float4 colorFront = float4(0, 0, 0.2f, 1);
-	float4 colorSide = float4(0, 0.2f, 0, 1);
-	float radiusMax = 0;
-	float radiusMid = 0;
-	float radiusMin = 0;
-	float transparency = 0;
-};
 
 // Creates and handles the marching cubes and the terrain data
 class MarchingCubeHandler : public GameObject
@@ -64,7 +54,7 @@ private:
 		Scan_Fade
 	} m_scanningState = Scan_Inactive;
 
-	ConstantBuffer<ScanningProperties> m_cbuffer_scannerProperties;
+	ConstantBuffer<ScanningProperties>& m_cbuffer_scannerProperties;
 	float m_scannerMaxCooldown = 4.f;
 	float m_scannerCooldown = 0;
 	bool m_waitForCooldown = false;

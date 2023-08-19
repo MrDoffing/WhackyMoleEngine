@@ -2135,6 +2135,11 @@ void Graphics::setFogColor(float3 color)
 	}
 }
 
+ConstantBuffer<ScanningProperties>& Graphics::getScanningPropertiesBuffer()
+{
+	return m_cbuffer_scannerProperties;
+}
+
 Graphics::~Graphics()
 {
 	/*removeFont(L"gogono-cocoa-mochi.regular.ttf");
@@ -2453,6 +2458,9 @@ void Graphics::createShaders()
 	m_shaderCollection[PipelineStateIdentifier::State_AnimationInViewspace].createShaders(
 		"VertexShader_Animation.hlsl", "", "PixelShader_Model.hlsl", inputLayout_Animation,
 		14);
+	m_shaderCollection[PipelineStateIdentifier::State_AnimationScanning].createShaders(
+		"VertexShader_Animation.hlsl", "", "PixelShader_ModelScanning.hlsl", inputLayout_Animation,
+		14);
 
 	// Model Material
 	D3D11_INPUT_ELEMENT_DESC inputLayout_Model[] = {
@@ -2640,6 +2648,7 @@ void Graphics::updatePipelineStates()
 		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		// ConstantBuffers
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+		state->setConstantBuffer(1, m_cbuffer_scannerProperties, PipelineStage::Stage_Fragment);
 	}
 
 	// Model State
@@ -3043,6 +3052,29 @@ void Graphics::updatePipelineStates()
 		// ConstantBuffers
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
 	}
+
+	// Animation State
+	id = PipelineStateIdentifier::State_AnimationScanning;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
+		// Depth View
+		// ...
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Additive();
+		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		state->m_depthState = m_commonStates->DepthNone();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+		state->setConstantBuffer(1, m_cbuffer_scannerProperties, PipelineStage::Stage_Fragment);
+	}
 }
 
 void Graphics::clearPipelineStates()
@@ -3230,6 +3262,8 @@ void Graphics::debugDraw_frustum(const DirectX::BoundingFrustum& bf, float3 colo
 
 void Graphics::drawPipelineStates()
 {
+	m_cbuffer_scannerProperties.updateBuffer(); // TODO ugly! Find a place to move it.
+
 	// Update Debug List
 	Profiler::start("DebugDrawList (Models)");
 	pushDebugModelListToCallStack();
@@ -3476,6 +3510,8 @@ void Graphics::createResources()
 	m_cbuffer_glowIntensity.init();
 	// Volymetric Light
 	m_cbuffer_volymetricLightSettings.init();
+	// Scanning Effect Properties Buffer
+	m_cbuffer_scannerProperties.init();
 	// setup camera
 	for (size_t i = 0; i < CAMERA_COUNT; i++)
 	{

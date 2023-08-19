@@ -361,6 +361,11 @@ void EnemyPlayer::takeDamage(float damage)
 
 void EnemyPlayer::_draw(const float4x4& matrix)
 {
+	UINT renderingSpace = DrawableAnimation::RenderingSpace::WorldSpace;
+	if (SceneItem::getScene()->m_mc->isScannerActive())
+		renderingSpace |= DrawableAnimation::RenderingSpace::ScanningSpace;
+	m_animated_character.setRenderingSpace(renderingSpace);
+
 	if (getPosition().z >= 0)
 	{
 		if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)

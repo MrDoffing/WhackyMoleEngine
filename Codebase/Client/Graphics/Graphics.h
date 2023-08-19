@@ -17,6 +17,17 @@
 
 #define CAMERA_COUNT 8
 
+struct ScanningProperties {
+	float3 origin;
+	float timer = 0;
+	float4 colorFront = float4(0, 0, 0.2f, 1);
+	float4 colorSide = float4(0, 0.2f, 0, 1);
+	float radiusMax = 0;
+	float radiusMid = 0;
+	float radiusMin = 0;
+	float transparency = 0;
+};
+
 /* Manages DirectX resources and 3D rendering */
 class Graphics
 {
@@ -195,6 +206,9 @@ private: // --- PRIVATE VARIABLES ---
 	// FXAA resources
 	bool m_enableFXAA = true;
 	ShaderSet m_shader_FXAA;
+
+	// Scanning Effect Resources
+	ConstantBuffer<ScanningProperties> m_cbuffer_scannerProperties;
 
 	// Cameras
 	Camera m_cameras[CAMERA_COUNT];
@@ -433,6 +447,9 @@ public: // --- PUBLIC FUNCTIONS ---
 	void setFov(float value);
 
 	void setFogColor(float3 color);
+
+	ConstantBuffer<ScanningProperties>& getScanningPropertiesBuffer();
+
 	~Graphics();
 };
 

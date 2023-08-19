@@ -45,5 +45,6 @@
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_volumetricDepth.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_editorBackground.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_editorGrid.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_ModelScanning.hlsl" />
   </ItemGroup>
 </Project>
