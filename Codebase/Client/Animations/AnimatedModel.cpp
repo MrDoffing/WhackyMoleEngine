@@ -80,14 +80,10 @@ int AnimatedModel::getAnimationCount() const
 	return m_animations.size();
 }
 
-void AnimatedModel::addAnimation(std::vector<Keyframe>& keyframes, float length, std::string name)
+void AnimatedModel::addAnimation(const std::vector<Keyframe>& keyframes, float length, std::string name)
 {
-	Animation animation;
-	m_animations.push_back(animation);
-	m_animations.back().addKeyframes(keyframes);
-	m_animations.back().setLength(length);
-	m_animations.back().setName(name);
-	m_animations.back().setId((int)m_animations.size()-1);
+	int id = (int)m_animations.size();
+	m_animations.push_back(Animation(id, name, keyframes, length));
 }
 
 int AnimatedModel::getBoneCount()

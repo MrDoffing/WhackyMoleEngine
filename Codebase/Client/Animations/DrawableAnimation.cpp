@@ -57,7 +57,7 @@ void DrawableAnimation::update(double dt)
 		//------------------- Update animation time ------------------------------------------------
 		m_currentAnimationTime += (float)dt * m_animationSpeed;
 
-		std::vector<Keyframe>& keyframes = m_currentAnimation->getKeyframes();
+		const std::vector<Keyframe>& keyframes = m_currentAnimation->getKeyframes();
 		if (m_currentAnimationTime >= keyframes.back().timestamp)
 		{
 			if (m_currentAnimation->getId() == 9
@@ -96,59 +96,52 @@ void DrawableAnimation::update(double dt)
 
 		//------------------- Update current frame ---------------------------------------------
 		Keyframe currentFrame = keyframes[m_currentKeyframeIndex];
-		int index = 0;
-		for (int i = m_currentKeyframeIndex; i < keyframes.size(); i++)
-		{
-			Keyframe frame = keyframes[i];
-			if (frame.timestamp <= m_currentAnimationTime)
+		int index = m_currentAnimation->getKeyframeIndex(m_currentAnimationTime);
+		if (index != -1) {
+			Keyframe frame = m_currentAnimation->getKeyframes()[index];
+			m_currentFrameTime = frame.timestamp;
+
+			//For the head movment 
+			bool first = false;
+			for (int j : m_childIndexes)
 			{
-				index = i;
-				m_currentFrameTime = frame.timestamp;
-
-
-				//For the head movment 
-				bool first = false;
-				for (int j : m_childIndexes)
+				Bone* currentBone = m_meshAnimation.get()->getRootBone()->searchChild(j, m_meshAnimation.get()->getRootBone());
+				if (currentBone != nullptr)
 				{
-					Bone* currentBone = m_meshAnimation.get()->getRootBone()->searchChild(j, m_meshAnimation.get()->getRootBone());
-					if (currentBone != nullptr)
+					//Need to get the inverse bind transform for each child
+					float4x4 inverseBindTransform = m_meshAnimation.get()->m_inverseBinds[j];
+
+					if (first == false)
 					{
-						//Need to get the inverse bind transform for each child
-						float4x4 inverseBindTransform = m_meshAnimation.get()->m_inverseBinds[j];
-
-						if (first == false)
+						//m_boneMatrix.Decompose();
+						frame.transforms[j] *= inverseBindTransform.Invert() * m_boneMatrix * inverseBindTransform;
+						currentBone->setCurrentTransform(frame.transforms[j]);
+						first = true;
+					}
+					else
+					{
+						Bone* parent = currentBone->getParent();
+						if (parent != nullptr)
 						{
-							//m_boneMatrix.Decompose();
-							frame.transforms[j] *= inverseBindTransform.Invert() * m_boneMatrix * inverseBindTransform;
+							float4x4 parentTransform = parent->getCurrentTransform();
+
+							frame.transforms[j] = /*inverseBindTransform.Invert() * inverseBindTransform **/ parentTransform;
 							currentBone->setCurrentTransform(frame.transforms[j]);
-							first = true;
-						}
-						else
-						{
-
-							Bone* parent = currentBone->getParent();
-							if (parent != nullptr)
-							{
-								float4x4 parentTransform = parent->getCurrentTransform();
-
-								frame.transforms[j] = /*inverseBindTransform.Invert() * inverseBindTransform **/ parentTransform;
-								currentBone->setCurrentTransform(frame.transforms[j]);
-							}
-
 						}
 					}
-
 				}
-
-				currentFrame = frame;
-				m_result = frame;
 			}
+
+			currentFrame = frame;
+			m_result = frame;
+		}
+		else {
+			index = 0;
 		}
 		if (m_currentAnimation->getId() == NetShared::AnimationEvent::AnimationType::Sprint)
 		{
 			if (m_currentKeyframeIndex != keyframes.size())
 			{
-
 				float animWeight = (m_currentAnimationTime - m_currentFrameTime) / (keyframes[m_currentKeyframeIndex + 1].timestamp - m_currentFrameTime);
 				interpolateAnimation(m_result, keyframes[m_currentKeyframeIndex + 1], animWeight, m_result);
 			}
@@ -158,35 +151,25 @@ void DrawableAnimation::update(double dt)
 		if (m_blendAnimation)
 		{
 			m_blendAnimationTime += (float)dt * m_animationSpeed;
-			std::vector<Keyframe>& keyframesBlend = m_blendAnimation->getKeyframes();
-			int blendIndex = 0;
-			Keyframe* currentBlendFrame = &keyframesBlend[m_blendKeyframeIndex];
+			int blendIndex = m_blendAnimation->getKeyframeIndex(m_blendAnimationTime);
+			if (blendIndex != -1) {
+				Keyframe* currentBlendFrame = &m_blendAnimation->getKeyframes()[blendIndex];
+				m_blendKeyframeIndex = blendIndex;
 
-			for (int i = m_blendKeyframeIndex; i < keyframesBlend.size(); i++)
-			{
-				Keyframe& frame = keyframesBlend[i];
-				if (frame.timestamp <= m_blendAnimationTime)
+				float weight = m_blendAnimationTime / m_blendMaxTime;
+				blendAnimation(currentFrame, *currentBlendFrame, weight, m_result);
+
+				if (m_blendAnimationTime >= m_blendMaxTime)
 				{
-					blendIndex = i;
-					currentBlendFrame = &frame;
+					m_currentAnimation = m_blendAnimation;
+					m_currentAnimationTime = m_blendAnimationTime;
+					m_currentKeyframeIndex = m_blendKeyframeIndex;
+					m_blendAnimation = nullptr;
+					m_blendAnimationTime = 0.0f;
+					m_blendKeyframeIndex = 0;
 				}
 			}
-			m_blendKeyframeIndex = blendIndex;
-
-			float weight = m_blendAnimationTime * (1.0f / m_blendMaxTime);
-			blendAnimation(currentFrame, *currentBlendFrame, weight, m_result);
-
-			if (m_blendAnimationTime >= m_blendMaxTime)
-			{
-				m_currentAnimation = m_blendAnimation;
-				m_currentAnimationTime = m_blendAnimationTime;
-				m_currentKeyframeIndex = m_blendKeyframeIndex;
-				m_blendAnimation = nullptr;
-				m_blendAnimationTime = 0.0f;
-				m_blendKeyframeIndex = 0;
-			}
-
-		}
+		}	
 		//------ If no blend needed, just update current animation -----------------------------------
 		else if (m_currentKeyframeIndex != index)
 		{
@@ -263,20 +246,10 @@ void DrawableAnimation::updateSimple(double dt, bool loop)
 	}
 
 	// find keyframe index
-	int keyFrameTarget = -1;
-	for (int i = 0; i < keyframes.size(); i++)
-	{
-		Keyframe frame = keyframes[i];
-		if (m_currentAnimationTime >= frame.timestamp)
-		{
-			keyFrameTarget = i;
-		}
-		else
-			break;
-	}
-	if (keyFrameTarget != -1) {
-		m_currentFrameTime = keyframes[keyFrameTarget].timestamp;
-		m_result = keyframes[keyFrameTarget];
+	const Keyframe* targetKeyframe = m_currentAnimation->getKeyframe(m_currentAnimationTime);
+	if (targetKeyframe != nullptr) {
+		m_currentFrameTime = targetKeyframe->timestamp;
+		m_result = *targetKeyframe;
 		m_meshAnimation->updateCBufferMatrices(m_result, m_cbuffer_boneMatrices);
 	}
 }
@@ -351,34 +324,27 @@ void DrawableAnimation::setNextAnimation(int id, float speed)
 	}
 	else if (id != 9) //Not pickaxe/dig
 	{
-		if (m_blendAnimation == m_meshAnimation->getAnimation(id))
-		{
-			return;
-		}
+		if (m_blendAnimation != nullptr && m_blendAnimation->getId() == id)
+			return; // blend already active, ignore call
 
 		if (m_blendAnimation != nullptr)
 		{
-			if (id == m_blendAnimation->getId())
-				return;
+			// replace current animation with blend animation
 			m_currentAnimation = m_blendAnimation;
 			m_currentAnimationTime = m_blendAnimationTime;
 			m_currentKeyframeIndex = m_blendKeyframeIndex;
 			m_animationSpeed = speed;
-
-
 		}
-
+		// set new blend animation
 		m_blendAnimation = m_meshAnimation->getAnimation(id);
 		m_blendAnimationTime = 0.0f;
 		m_blendKeyframeIndex = 0;
 		m_animationSpeed = speed;
 		m_currentFrameTime = 0;
-
 	}
-
 }
 
-int DrawableAnimation::interpolateAnimation(Keyframe& currentFrame, Keyframe& blendFrame, float weight, Keyframe& result)
+int DrawableAnimation::interpolateAnimation(const Keyframe& currentFrame, const Keyframe& blendFrame, float weight, Keyframe& result)
 {
 
 	Keyframe resultingKeyframe;
@@ -446,7 +412,7 @@ void DrawableAnimation::imgui_properties()
 	}
 }
 
-void DrawableAnimation::blendAnimation(Keyframe& currentFrame, Keyframe& blendFrame, float weight, Keyframe& result)
+void DrawableAnimation::blendAnimation(const Keyframe& currentFrame, const Keyframe& blendFrame, float weight, Keyframe& result)
 {
 	Keyframe resultingKeyframe;
 	float4x4 resultMat;
@@ -458,7 +424,7 @@ void DrawableAnimation::blendAnimation(Keyframe& currentFrame, Keyframe& blendFr
 	//m_meshAnimation->updateCBufferMatrices(resultingKeyframe, m_cbuffer_boneMatrices);
 }
 
-float4x4 DrawableAnimation::blendMatrix(float4x4& a, float4x4& b, float weight)
+float4x4 DrawableAnimation::blendMatrix(const float4x4& a, const float4x4& b, float weight)
 {
 	float4x4 resultMat;
 	DirectX::SimpleMath::Matrix::Lerp(a, b, weight, resultMat);
@@ -523,7 +489,7 @@ void DrawableAnimation::moveBone(int index, float4x4 matrix)
 	m_boneMatrix = transform;
 	std::vector<int> childIndexes;
 	m_childIndexes.push_back(currentBone->getIndex());
-	getChildIndexes(currentBone, m_childIndexes);
+	getChildIndices(currentBone, m_childIndexes);
 
 }
 
@@ -544,7 +510,7 @@ Bone* DrawableAnimation::getBone(Bone* parentBone, int index)
 	return nullptr;
 }
 
-void DrawableAnimation::getChildIndexes(Bone* parentBone, std::vector<int>& indexes)
+void DrawableAnimation::getChildIndices(Bone* parentBone, std::vector<int>& indexes)
 {
 	if (parentBone->getNrOfChildren() == 0)
 	{
@@ -558,7 +524,7 @@ void DrawableAnimation::getChildIndexes(Bone* parentBone, std::vector<int>& inde
 		if (child != nullptr)
 		{
 			indexes.push_back(child->getIndex());
-			getChildIndexes(child, indexes);
+			getChildIndices(child, indexes);
 		}
 	}
 
@@ -582,7 +548,7 @@ void DrawableAnimation::setAnimationOnBone(int boneIndex, int animationIndex)
 	Bone* currentBone = getBone(m_meshAnimation->getRootBone(), boneIndex);
 	std::vector<int> childIndexes;
 
-	getChildIndexes(currentBone, childIndexes);
+	getChildIndices(currentBone, childIndexes);
 
 
 	for (int frameIndex = 0; frameIndex < m_currentKeyframes.size(); frameIndex++)

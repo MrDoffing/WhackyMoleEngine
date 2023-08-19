@@ -56,6 +56,9 @@ private:
 
 	void fillPipelineInstance();
 
+	float4x4 blendMatrix(const float4x4& a, const float4x4& b, float weight);
+	void blendAnimation(const Keyframe& currentFrame, const Keyframe& blendFrame, float weight, Keyframe& result);
+
 	void _draw(const float4x4& matrix);
 public:
 
@@ -79,13 +82,11 @@ public:
 	void setAnimation(int id, float speed);
 	void setAnimationSpeed(float speed);
 	void setNextAnimation(int id, float speed);
-	void blendAnimation(Keyframe& currentFrame, Keyframe& blendFrame, float weight, Keyframe& result);
-	float4x4 blendMatrix(float4x4& a, float4x4& b, float weight);
 	int getCurrentAnimationId();
 	int getMixAnimationId();
 	void moveBone(int index, float4x4 matrix);
 	Bone* getBone(Bone* parentBone, int index);
-	void getChildIndexes(Bone* parentBone, std::vector<int>& indexes);
+	void getChildIndices(Bone* parentBone, std::vector<int>& indexes);
 	float getCurrentAnimationLastFrameTime() const;
 	float getFrameTime() const;
 
@@ -99,7 +100,7 @@ public:
 
 	void printMatrix(std::string name, float4x4 matrix );
 
-	int interpolateAnimation(Keyframe& currentFrame, Keyframe& blendFrame, float weight, Keyframe& result);
+	int interpolateAnimation(const Keyframe& currentFrame, const Keyframe& blendFrame, float weight, Keyframe& result);
 
 	void imgui_properties();
 };

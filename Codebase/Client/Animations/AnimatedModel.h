@@ -48,7 +48,7 @@ public:
 	void reserveBoneVertexBuffer(const int size);
 	void checkWeights();
 
-	void addAnimation(std::vector<Keyframe>& keyframes, float length, std::string name);
+	void addAnimation(const std::vector<Keyframe>& keyframes, float length, std::string name);
 	Animation* getAnimation(int index);
 	int getAnimationCount() const;
 

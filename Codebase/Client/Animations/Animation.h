@@ -11,22 +11,33 @@ class Animation
 private:
 	float m_animationLength = 0;
 	std::vector<Keyframe> m_keyframes;
-	std::string m_name ="";
+	std::string m_name = "";
 	int m_animationId = 0;
+
+private:
+	/*
+	* Binary Search
+	* Checks if middle keyframe timestamp is lesser or greater than time.
+	* Searches beginning to middle of vector if time is lesser.
+	* Searches middle to end of vector if time is greater.
+	* Finds the keyframe index in Log(n) number of steps. (Complexity: O(log(n)) )
+	*/
+	static int binaryKeyframeSearch(const std::vector<Keyframe>& keyframes, float time, int idxStart, int idxEnd);
+
 public:
 
 	Animation();
+	Animation(int id, std::string name, const std::vector<Keyframe>& keyframes, float animationLength);
 	~Animation();
 
-	void addKeyframe(float timestamp, int id, float4x4& matrix);
-	void addKeyframes(std::vector<Keyframe> &keyframes);
-	void setLength(float lenght);
-	float getLength();
+	int getId() const;
+	std::string getName() const;
+	float getLength() const;
 	std::vector<Keyframe>& getKeyframes();
+	const std::vector<Keyframe>& getKeyframes() const;
+
 	Keyframe& getKeyframe(int index);
-	void setName(std::string name);
-	std::string getName();
-	void setId(int id);
-	int getId();
+	const Keyframe* getKeyframe(float time);
+	int getKeyframeIndex(float time);
 
 };
