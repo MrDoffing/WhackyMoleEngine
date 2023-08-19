@@ -6,9 +6,11 @@
 Lobby::Lobby(std::wstring name, int playerCapacity, bool lockedSettings, bool teams, bool isPrivate, int id)
 {
 	//Players and game
+	m_playerMutex = std::make_shared<std::mutex>();
+	m_spectatorMutex = std::make_shared<std::mutex>();
 	m_lobbyPlayers = std::make_shared<std::vector<std::shared_ptr<Player>>>();
 	m_spectators = std::make_shared<std::vector<std::shared_ptr<Spectator>>>();
-	m_game = std::make_shared<Game>(m_lobbyPlayers);
+	m_game = std::make_shared<Game>(m_lobbyPlayers, m_playerMutex);
 
 	//Call these functions somewhere else in the future
 	m_game->setWinCondition(500);
@@ -54,6 +56,7 @@ void Lobby::updateGameLogic()
 		{
 			bool allLoaded = true;
 
+			m_playerMutex->lock();
 			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 			{
 				if (!m_lobbyPlayers->at(i)->getLoaded())
@@ -62,6 +65,7 @@ void Lobby::updateGameLogic()
 					break;
 				}
 			}
+			m_playerMutex->unlock();
 
 			if (allLoaded)
 			{
@@ -103,6 +107,296 @@ void Lobby::updateGameLogic()
 	}
 }
 
+//void Lobby::sendTcpPackage()
+//{
+//	m_powerupTimer.update();
+//	m_timer.update();
+//	if (m_timer.getTimePassed() > m_ticktime)
+//	{
+//		m_timer.reset();
+//
+//		std::string chatString;
+//		size_t nrOfMessages = m_chatMessages.size();
+//		for (size_t i = 0; i < nrOfMessages; i++)
+//		{
+//			chatString.append(m_chatMessages.front());
+//			chatString.append("\n");
+//			m_chatMessages.pop_front();
+//		}
+//
+//		/* Create the TCP packet and pack data. */
+//		DataStream packet;
+//
+//		packet << ServerToClient::packageType::Chat;
+//		packet << chatString;
+//
+//		packet << ServerToClient::packageType::TimeLimit;
+//		packet << m_game->getTimeRemaining();
+//
+//		if (m_explosionQueue.size() > 0)
+//		{
+//			packet << ServerToClient::packageType::Explosion;
+//			packet << m_explosionQueue;
+//			m_explosionQueue.clear();
+//		}
+//
+//		if (m_powerUpEventQueue.size() > 0)
+//		{
+//			packet << ServerToClient::packageType::PowerupEvent;
+//			packet << m_powerUpEventQueue;
+//			m_powerUpEventQueue.clear();
+//		}
+//
+//		if (m_powerupTimer.getTimePassed() > m_lobbySettings.powerUpFrequency && m_inGame && m_lobbySettings.powerUpFrequency != 0)
+//		{
+//			m_powerupTimer.reset();
+//
+//			NetworkPowerupBox box;
+//			box.networkId = m_powerupCounter++;
+//			box.dmg = 0;
+//			box.health = 60;
+//			if ((int)m_lobbySettings.mapsize > 0)
+//			{
+//				box.position = float3((float)(rand() % int(m_lobbySettings.mapsize)), (float)(rand() % int(m_lobbySettings.mapsize)), (float)(rand() % int(m_lobbySettings.mapsize)));
+//			}
+//			else
+//			{
+//				box.position = float3(0, 0, 0);
+//				std::cout << "Warning: Lobby Settings Map Size <= 0\n";
+//			}
+//
+//
+//			box.type = rand() % 3;
+//			m_game->addPowerUpBox(box);
+//			m_powerUpBoxEventQueue.push_back(box);
+//		}
+//
+//		if (m_powerUpBoxEventQueue.size() > 0)
+//		{
+//			packet << ServerToClient::packageType::PowerupBoxEvent;
+//			packet << m_powerUpBoxEventQueue;
+//			m_powerUpBoxEventQueue.clear();
+//		}
+//
+//		if (m_decorDestructionEventQueue.size() > 0)
+//		{
+//			packet << ServerToClient::packageType::DamageDecorEvent;
+//			packet << m_decorDestructionEventQueue;
+//			m_decorDestructionEventQueue.clear();
+//		}
+//
+//		if (m_playerDigAnimations.size() > 0)
+//		{
+//			packet << ServerToClient::packageType::Dig;
+//			packet << m_playerDigAnimations;
+//			m_playerDigAnimations.clear();
+//		}
+//
+//		if (m_mineralEventQueue.size() > 0)
+//		{
+//			packet << ServerToClient::packageType::Mineral;
+//			packet << m_mineralEventQueue;
+//			m_mineralEventQueue.clear();
+//		}
+//
+//		/*if (m_animationQueue.size() > 0)
+//		{
+//			packet << ServerToClient::packageType::Animation;
+//			packet << m_animationQueue;
+//			m_animationQueue.clear();
+//		}*/
+//
+//		if (m_dropQueue.size() > 0)
+//		{
+//			packet << ServerToClient::packageType::Drop;
+//			packet << m_dropQueue;
+//			m_dropQueue.clear();
+//		}
+//
+//		/*std::vector<NetShared::MineralDropData> vec;
+//		for (int i = 0; i < m_lobbyPlayers->size(); i++)
+//		{
+//			vec.insert(vec.end(), m_lobbyPlayers->at(i)->m_mineralShards.begin(), m_lobbyPlayers->at(i)->m_mineralShards.end());
+//		}
+//		packet << ServerToClient::packageType::MineralDropStream;
+//		packet << vec;*/
+//
+//		if (m_pingCounter++ > SERVER_TICK_RATE)
+//		{
+//			m_pingCounter = 0;
+//			packet << ServerToClient::packageType::Ping;
+//
+//			m_playerMutex->lock();
+//			for (unsigned int i = 0; i < m_lobbyPlayers->size(); i++)
+//			{
+//				m_lobbyPlayers->at(i)->setPingSendTime(std::chrono::steady_clock::now());
+//			}
+//			m_playerMutex->unlock();
+//		}
+//
+//		while (!m_killfeedQueue.empty())
+//		{
+//			packet << ServerToClient::packageType::KillfeedData;
+//			packet << m_killfeedQueue.front();
+//			m_killfeedQueue.pop();
+//		}
+//
+//		if (m_game->gameOver())
+//		{
+//			//m_mineralShards.clear();
+//			m_explosionHistory.clear();
+//			m_mineralEventHistory.clear();
+//
+//			std::vector<ServerToClient::ScoreBoardEntry> tempScoreBoard;
+//
+//			m_playerMutex->lock();
+//			for (int i = 0; i < m_lobbyPlayers->size(); i++)
+//			{
+//				std::shared_ptr<Player> player = m_lobbyPlayers->at(i);
+//
+//				m_lobbyPlayers->at(i)->setReadyStatus(false);
+//				m_lobbyPlayers->at(i)->setLoaded(false);
+//
+//				ServerToClient::ScoreBoardEntry tempEntry = player->getScoreboardStats();
+//				tempScoreBoard.push_back(tempEntry);
+//			}
+//			m_playerMutex->unlock();
+//
+//			m_inLobby = true;
+//			m_inGame = false;
+//			m_game->resetGame();
+//			m_lobbySettings.seed = rand();
+//
+//			packet << ServerToClient::packageType::GameOver;
+//			packet << ServerToClient::packageType::ScoreBoard;
+//			packet << tempScoreBoard;
+//		}
+//
+//		if (m_inLobby)
+//		{
+//			// handle queue dequeueing
+//			// TODO unsafe thread code. Only read lists when mutex locked
+//			while (m_lobbyPlayers->size() < m_lobbySettings.playerCapacity && m_spectators->size() > 0)
+//			{
+//				// move spectator to players
+//				m_spectatorMutex->lock();
+//				std::shared_ptr<Spectator> spectator = m_spectators->front();
+//				m_spectatorMutex->unlock();
+//				removeSpectator(spectator->getClient()->getId());
+//
+//				addPlayer(spectator->getClient());
+//
+//				m_spectatorMutex->lock();
+//				packet << ServerToClient::packageType::ClientTypeTransfer;
+//				packet << spectator->getClient()->getId();
+//				packet << (uint8_t)ClientPlayerType::Player;
+//				m_spectatorMutex->unlock();
+//			}
+//
+//			// ready set
+//			{
+//				std::vector<ServerToClient::ReadySet> vec;
+//				m_playerMutex->lock();
+//				for (int i = 0; i < m_lobbyPlayers->size(); i++)
+//				{
+//					vec.push_back(ServerToClient::ReadySet(uint8_t(m_lobbyPlayers->at(i)->getClient()->getId()), m_lobbyPlayers->at(i)->getReadyStatus(), m_lobbyPlayers->at(i)->getClient()->getWideName(), m_lobbyPlayers->at(i)->getColor()));
+//				}
+//				m_playerMutex->unlock();
+//				packet << ServerToClient::packageType::ReadyData;
+//				packet << vec;
+//			}
+//			// lobby spectators
+//			{
+//				std::vector<ServerToClient::LobbySpectator> vec_spectators;
+//				m_playerMutex->lock();
+//				for (size_t i = 0; i < m_spectators->size(); i++)
+//					vec_spectators.push_back(ServerToClient::LobbySpectator(m_spectators->at(i)->getClient()->getId(), m_spectators->at(i)->getClient()->getWideName()));
+//				m_playerMutex->unlock();
+//				packet << ServerToClient::packageType::LobbySpectators;
+//				packet << vec_spectators;
+//			}
+//			// lobby settings
+//			size_t connectedClientsInLobby = m_lobbyPlayers->size() + m_spectators->size();
+//			if (m_oldLobbySettings != m_lobbySettings || m_oldNumberOfClients != connectedClientsInLobby)
+//			{
+//				m_lobbySettings.nrOfPlayers = (int)m_lobbyPlayers->size();
+//				packet << ServerToClient::packageType::LobbySettings;
+//				packet << m_lobbySettings;
+//				m_oldLobbySettings = m_lobbySettings;
+//				m_oldNumberOfClients = connectedClientsInLobby;
+//			}
+//
+//			attemptStartGame();
+//		}
+//		else
+//		{
+//			m_oldNumberOfClients = 0;
+//		}
+//
+//		/* Playerdata streaming*/
+//		std::vector<PlayerData> pdVec;
+//		m_playerMutex->lock();
+//		for (int i = 0; i < m_lobbyPlayers->size(); i++)
+//		{
+//			PlayerData pd;
+//			pd.playerId = m_lobbyPlayers->at(i)->getClient()->getId();
+//			pd.positions = m_lobbyPlayers->at(i)->getPos();
+//			pd.health = m_lobbyPlayers->at(i)->getHealth();
+//			pd.scoreInventory = m_lobbyPlayers->at(i)->getScoreInInventory();
+//			pd.scoreBank = m_lobbyPlayers->at(i)->getScoreInBank();
+//			pd.directions = m_lobbyPlayers->at(i)->getDir();
+//			pd.rotation = m_lobbyPlayers->at(i)->getRot();
+//			pd.playerName = m_lobbyPlayers->at(i)->getClient()->getName();
+//			pd.pingTime = m_lobbyPlayers->at(i)->getPing();
+//			pd.color = m_lobbyPlayers->at(i)->getColor();
+//			pd.gd = m_lobbyPlayers->at(i)->getGrappleData();
+//			pd.bd = *m_lobbyPlayers->at(i)->getBombs();
+//			pd.shards = m_lobbyPlayers->at(i)->m_mineralShards;
+//			pd.anim = m_lobbyPlayers->at(i)->m_currentAnimation;
+//			pdVec.push_back(pd);
+//			m_lobbyPlayers->at(i)->cleanBombs();
+//		}
+//		m_playerMutex->unlock();
+//
+//		DataStream udpPacket;
+//		udpPacket << pdVec;
+//
+//		m_playerMutex->lock();
+//		for (int i = 0; i < m_lobbyPlayers->size(); i++)
+//		{
+//			DataStream tcpPacket = packet;
+//
+//			if (!m_lobbyPlayers->at(i)->getClient()->isUDPActive())
+//			{
+//				tcpPacket << ServerToClient::packageType::PlayerData;
+//				tcpPacket << pdVec;
+//			}
+//
+//			m_lobbyPlayers->at(i)->getClient()->sendPacket(tcpPacket);
+//			m_udpSocket->send(udpPacket, m_lobbyPlayers->at(i)->getClient()->getIp(), m_lobbyPlayers->at(i)->getClient()->getPort());
+//		}
+//		m_playerMutex->unlock();
+//
+//		m_spectatorMutex->lock();
+//		for (int i = 0; i < m_spectators->size(); i++)
+//		{
+//			DataStream tcpPacket = packet;
+//
+//			if (!m_spectators->at(i)->getClient()->isUDPActive())
+//			{
+//				tcpPacket << ServerToClient::packageType::PlayerData;
+//				tcpPacket << pdVec;
+//			}
+//
+//
+//			m_spectators->at(i)->getClient()->sendPacket(tcpPacket);
+//
+//			m_udpSocket->send(udpPacket, m_spectators->at(i)->getClient()->getIp(), m_spectators->at(i)->getClient()->getPort());
+//		}
+//		m_spectatorMutex->unlock();
+//	}
+//}
+
 void Lobby::sendDataToPlayers()
 {
 	m_powerupTimer.update();
@@ -122,6 +416,7 @@ void Lobby::sendDataToPlayers()
 
 		/* Create the TCP packet and pack data. */
 		std::list<DataStream> packetList;
+		//DataStream packet;
 
 		packetList.push_back(DataStream() << ServerToClient::packageType::Chat << chatString);
 
@@ -213,10 +508,12 @@ void Lobby::sendDataToPlayers()
 			m_pingCounter = 0;
 			packetList.push_back(DataStream() << ServerToClient::packageType::Ping);
 
+			m_playerMutex->lock();
 			for (unsigned int i = 0; i < m_lobbyPlayers->size(); i++)
 			{
 				m_lobbyPlayers->at(i)->setPingSendTime(std::chrono::steady_clock::now());
 			}
+			m_playerMutex->unlock();
 		}
 
 		while (!m_killfeedQueue.empty())
@@ -233,6 +530,7 @@ void Lobby::sendDataToPlayers()
 
 			std::vector<ServerToClient::ScoreBoardEntry> tempScoreBoard;
 
+			m_playerMutex->lock();
 			for (int i = 0; i < m_lobbyPlayers->size(); i++)
 			{
 				std::shared_ptr<Player> player = m_lobbyPlayers->at(i);
@@ -243,6 +541,7 @@ void Lobby::sendDataToPlayers()
 				ServerToClient::ScoreBoardEntry tempEntry = player->getScoreboardStats();
 				tempScoreBoard.push_back(tempEntry);
 			}
+			m_playerMutex->unlock();
 
 			m_inLobby = true;
 			m_inGame = false;
@@ -256,31 +555,40 @@ void Lobby::sendDataToPlayers()
 		if (m_inLobby)
 		{
 			// handle queue dequeueing
+			// TODO unsafe thread code. Only read lists when mutex locked
 			while (m_lobbyPlayers->size() < m_lobbySettings.playerCapacity && m_spectators->size() > 0)
 			{
 				// move spectator to players
+				m_spectatorMutex->lock();
 				std::shared_ptr<Spectator> spectator = m_spectators->front();
+				m_spectatorMutex->unlock();
 				removeSpectator(spectator->getClient()->getId());
 
 				addPlayer(spectator->getClient());
 
+				m_spectatorMutex->lock();
 				packetList.push_back(DataStream() << ServerToClient::packageType::ClientTypeTransfer << spectator->getClient()->getId() << (uint8_t)ClientPlayerType::Player);
+				m_spectatorMutex->unlock();
 			}
 
 			// ready set
 			{
 				std::vector<ServerToClient::ReadySet> vec;
+				m_playerMutex->lock();
 				for (int i = 0; i < m_lobbyPlayers->size(); i++)
 				{
 					vec.push_back(ServerToClient::ReadySet(uint8_t(m_lobbyPlayers->at(i)->getClient()->getId()), m_lobbyPlayers->at(i)->getReadyStatus(), m_lobbyPlayers->at(i)->getClient()->getWideName(), m_lobbyPlayers->at(i)->getColor()));
 				}
+				m_playerMutex->unlock();
 				packetList.push_back(DataStream() << ServerToClient::packageType::ReadyData << vec);
 			}
 			// lobby spectators
 			{
 				std::vector<ServerToClient::LobbySpectator> vec_spectators;
+				m_playerMutex->lock();
 				for (size_t i = 0; i < m_spectators->size(); i++)
 					vec_spectators.push_back(ServerToClient::LobbySpectator(m_spectators->at(i)->getClient()->getId(), m_spectators->at(i)->getClient()->getWideName()));
+				m_playerMutex->unlock();
 				packetList.push_back(DataStream() << ServerToClient::packageType::LobbySpectators << vec_spectators);
 			}
 			// lobby settings
@@ -302,6 +610,7 @@ void Lobby::sendDataToPlayers()
 
 		/* Playerdata streaming*/
 		std::vector<PlayerData> pdVec;
+		m_playerMutex->lock();
 		for (int i = 0; i < m_lobbyPlayers->size(); i++)
 		{
 			PlayerData pd;
@@ -322,11 +631,13 @@ void Lobby::sendDataToPlayers()
 			pdVec.push_back(pd);
 			m_lobbyPlayers->at(i)->cleanBombs();
 		}
+		m_playerMutex->unlock();
 
 		DataStream udpPacket = ClientConnection::createMessage(ServerToClient::packageType::PlayerData);
 		udpPacket << pdVec;
 
 		// send tcp/udp data to all players
+		m_playerMutex->lock();
 		for (size_t iPlayer = 0; iPlayer < m_lobbyPlayers->size(); iPlayer++)
 		{
 			const std::shared_ptr<ClientConnection>& conn = m_lobbyPlayers->at(iPlayer)->getClient()->getConnection();
@@ -334,7 +645,9 @@ void Lobby::sendDataToPlayers()
 				conn->send(packet);
 			conn->send(udpPacket, false);
 		}
+		m_playerMutex->unlock();
 		// send tcp/udp data to all spectators
+		m_spectatorMutex->lock();
 		for (size_t iSpectator = 0; iSpectator < m_spectators->size(); iSpectator++)
 		{
 			const std::shared_ptr<ClientConnection>& conn = m_spectators->at(iSpectator)->getClient()->getConnection();
@@ -342,6 +655,7 @@ void Lobby::sendDataToPlayers()
 				conn->send(packet);
 			conn->send(udpPacket, false);
 		}
+		m_spectatorMutex->unlock();
 	}
 }
 
@@ -351,9 +665,11 @@ void Lobby::attemptStartGame()
 		return;
 
 	bool allReady = true;
+	m_playerMutex->lock();
 	for (int i = 0; i < m_lobbyPlayers->size() && allReady; i++)
 		if (!m_lobbyPlayers->at(i)->getReadyStatus())
 			allReady = false;
+	m_playerMutex->unlock();
 
 	if (allReady)
 	{
@@ -361,8 +677,10 @@ void Lobby::attemptStartGame()
 		m_inLobby = false;
 		m_game->startGame();
 
+		m_playerMutex->lock();
 		for (int i = 0; i < m_lobbyPlayers->size(); i++)
 			m_lobbyPlayers->at(i)->setReadyStatus(false);
+		m_playerMutex->unlock();
 	}
 }
 
@@ -395,19 +713,24 @@ void Lobby::addPlayer(std::shared_ptr<GameClientConnection> client)
 		}
 	}
 
+	m_playerMutex->lock();
 	m_lobbyPlayers->push_back(player);
+	m_playerMutex->unlock();
 }
 
 void Lobby::addSpectator(std::shared_ptr<GameClientConnection> client)
 {
 	std::shared_ptr<Spectator> spec = std::make_shared<Spectator>(client);
 
+	m_spectatorMutex->lock();
 	m_spectators->push_back(spec);
+	m_spectatorMutex->unlock();
 }
 
 bool Lobby::removePlayer(ClientId idToRemove)
 {
 	bool result = false;
+	m_playerMutex->lock();
 	for (int i = 0; i < m_lobbyPlayers->size(); i++)
 	{
 		if (m_lobbyPlayers->at(i)->getClient()->getId() == idToRemove)
@@ -417,6 +740,7 @@ bool Lobby::removePlayer(ClientId idToRemove)
 			break;
 		}
 	}
+	m_playerMutex->unlock();
 
 	return result;
 }
@@ -424,6 +748,7 @@ bool Lobby::removePlayer(ClientId idToRemove)
 bool Lobby::removeSpectator(ClientId idToRemove)
 {
 	bool result = false;
+	m_spectatorMutex->lock();
 	for (int i = 0; i < m_spectators->size(); i++)
 	{
 		if (m_spectators->at(i)->getClient()->getId() == idToRemove)
@@ -433,6 +758,7 @@ bool Lobby::removeSpectator(ClientId idToRemove)
 			break;
 		}
 	}
+	m_spectatorMutex->unlock();
 
 	return result;
 }
@@ -554,6 +880,22 @@ bool Lobby::disconnect(std::shared_ptr<ClientGroup> group)
 	std::cout << "Warning: Didnt find group " << group->getId() << " in lobby " << getID() << std::endl;
 	return false; // didnt find group
 }
+
+//void Lobby::disconnectPlayer(int id)
+//{
+//	m_lobbyPlayers->at(id)->getReceiverSocket()->disconnect();
+//	m_lobbyPlayers->at(id)->getSenderSocket()->disconnect();
+//	m_lobbyPlayers->erase(m_lobbyPlayers->begin() + id);
+//	std::cout << "Player " << id << " disconnected.\n";
+//}
+//
+//void Lobby::disconnectSpectator(int id)
+//{
+//	m_spectators->at(id)->cReceiverSocket->disconnect();
+//	m_spectators->at(id)->cSenderSocket->disconnect();
+//	m_spectators->erase(m_spectators->begin() + id);
+//	std::cout << "Spectator " << id << " disconnected.\n";
+//}
 
 void Lobby::endGame()
 {
@@ -932,6 +1274,13 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 	}
 }
 
+//void Lobby::pushBackPacket(ClientToServer::CSM csm)
+//{
+//	m_receiverMutex.lock();
+//	m_packets.push_back(csm);
+//	m_receiverMutex.unlock();
+//}
+
 void Lobby::disconnectAll()
 {
 	for (int i = (int)m_groups.size() - 1; i >= 0; i--)
@@ -959,10 +1308,17 @@ void Lobby::run()
 	if (getNrOfPlayers() == 0)
 		m_timer_empty.update();
 
+	//Profiler::start("handlePackages");
+	//handlePackages();
+	//Profiler::stop();
+
 	Profiler::start("updateGameLogic");
 	updateGameLogic();
 	Profiler::stop();
 
+	//Profiler::start("sendTcpPackage");
+	//sendTcpPackage();
+	//Profiler::stop();
 	Profiler::start("sendDataToPlayers");
 	sendDataToPlayers();
 	Profiler::stop();
@@ -976,6 +1332,7 @@ double Lobby::getTimeEmpty() const
 std::shared_ptr<Player> Lobby::getPlayer(ClientId id) const
 {
 	std::shared_ptr<Player> player;
+	m_playerMutex->lock();
 	for (int i = 0; i < m_lobbyPlayers->size(); i++)
 	{
 		if (m_lobbyPlayers->at(i)->getClient()->getConnection()->getId() == id)
@@ -983,6 +1340,7 @@ std::shared_ptr<Player> Lobby::getPlayer(ClientId id) const
 			player = m_lobbyPlayers->at(i);
 		}
 	}
+	m_playerMutex->unlock();
 
 	return player;
 }
@@ -1002,6 +1360,7 @@ std::shared_ptr<Player> Lobby::getPlayerByIndex(size_t index) const
 std::shared_ptr<Spectator> Lobby::getSpectator(ClientId id) const
 {
 	std::shared_ptr<Spectator> spectator;
+	m_spectatorMutex->lock();
 	for (int i = 0; i < m_spectators->size(); i++)
 	{
 		if (m_spectators->at(i)->getClient()->getConnection()->getId() == id)
@@ -1009,6 +1368,7 @@ std::shared_ptr<Spectator> Lobby::getSpectator(ClientId id) const
 			spectator = m_spectators->at(i);
 		}
 	}
+	m_spectatorMutex->unlock();
 
 	return spectator;
 }

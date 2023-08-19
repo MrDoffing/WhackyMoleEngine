@@ -61,10 +61,52 @@ Player::Player(std::shared_ptr<GameClientConnection> client) : m_client(client)
 	m_bombs = std::make_shared<std::vector<NetShared::PlayerBomb>>();
 }
 
+//Player::Player()
+//{
+//	setId(0);
+//	setName("NO NAME");
+//	m_ready = false;
+//	m_bombs = std::make_shared<std::vector<NetShared::PlayerBomb>>();
+//}
+//
+//Player::Player(std::shared_ptr<sf::TcpSocket> receiverSocket, std::shared_ptr<sf::TcpSocket> senderSocket, std::string name, int id)
+//{
+//	setReceiverSocket(receiverSocket);
+//	setSenderSocket(senderSocket);
+//	setName(name);
+//	setId(id);
+//	m_ready = false;
+//	m_bombs = std::make_shared<std::vector<NetShared::PlayerBomb>>();
+//}
+//
+//Player::Player(std::shared_ptr<ServerClient> client)
+//{
+//	setReceiverSocket(client->cReceiverSocket);
+//	setSenderSocket(client->cSenderSocket);
+//	setName(client->cName);
+//	setId(client->clientId);
+//	setFence(client->cFence);
+//	m_ready = false;
+//	m_bombs = std::make_shared<std::vector<NetShared::PlayerBomb>>();
+//}
+
 Player::~Player()
 {
 
 }
+
+//sf::Packet Player::recieveMessage()
+//{
+//	sf::Packet packet;
+//	sf::Socket::Status status;
+//	status = m_receiverSocket->receive(packet);
+//	if (status != sf::Socket::Done)
+//	{
+//		std::cout << "Error recieving package" << std::endl;
+//		return sf::Packet();
+//	}
+//	return packet;
+//}
 
 bool Player::takeDamage(float dmg)
 {

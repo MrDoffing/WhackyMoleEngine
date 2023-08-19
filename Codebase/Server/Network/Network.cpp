@@ -230,8 +230,15 @@ void Network::imguiNetworkStats()
 
 Network::Network()
 {
+	//m_tcpListener.setBlocking(false);
+	//sf::Socket::Status status = m_tcpListener.listen(NETWORK_PORT);
+	//if (status != sf::Socket::Done) {
+	//	LOG_WARNING_CODE("Failed listening on port " + std::to_string(NETWORK_PORT), status);
+	//}
+	//m_udpConnection.connect(NETWORK_PORT);
 }
 
 Network::~Network()
 {
+	//m_udpConnection.disconnect();
 }

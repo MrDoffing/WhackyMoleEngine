@@ -25,6 +25,9 @@ private:
 	std::wstring m_lobbyName;
 
 	/* Players and Spectators */
+	std::shared_ptr<std::mutex> m_playerMutex;
+	
+	std::shared_ptr<std::mutex> m_spectatorMutex;
 	std::shared_ptr<std::vector<std::shared_ptr<Spectator>>> m_spectators;
 
 	std::vector<std::shared_ptr<ClientGroup>> m_groups;
@@ -34,6 +37,11 @@ private:
 	std::vector<NetShared::MineralDamage> m_mineralEventQueue;
 	std::vector<NetShared::MineralDamage> m_mineralEventHistory;
 	std::vector<int> m_playerDigAnimations;
+
+	//std::mutex m_mineralShardsMutex;
+
+	//Packets that are used for client-server communication.
+	//std::deque<ClientToServer::CSM> m_packets;
 
 	/* Lobby Settings */
 	NetShared::LobbySettings m_lobbySettings;
@@ -54,10 +62,17 @@ private:
 	Timer m_timer;
 	double m_ticktime;
 
+	//Mutex for pushing back messages
+	std::mutex m_receiverMutex;
+
+	//Handle packages
+	//void handlePackages();
+
 	//Update game logic
 	void updateGameLogic();
 
 	//Send the snapshot
+	//void sendTcpPackage();
 	void sendDataToPlayers();
 
 	//Attempt to start the game if all players are ready
@@ -93,11 +108,14 @@ public:
 	void onMessage(const std::shared_ptr<ClientConnection>& clientConnection, DataStream receivedPacket);
 
 	//List modifications
+	//void addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id); //Deprecated
 	bool connect(std::shared_ptr<GameClientConnection> client);
 	bool connect(std::shared_ptr<ClientGroup> group);
 	bool disconnect(std::shared_ptr<GameClientConnection> client);
 	bool disconnect(std::shared_ptr<ClientGroup> group);
 	void disconnectAll();
+	//void disconnectPlayer(int id);
+	//void disconnectSpectator(int id);
 
 	//Get-Set Functions
 	std::shared_ptr<Player> getPlayer(ClientId id) const;
@@ -114,6 +132,9 @@ public:
 	const NetShared::LobbySettings& getSettings() const;
 	bool isPrivate() const;
 	double getTimeEmpty() const;
+
+	//Push packet to lobby queue
+	//void pushBackPacket(ClientToServer::CSM);
 
 	//Ping
 	void receivePing(int clientId);

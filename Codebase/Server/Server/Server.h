@@ -33,7 +33,12 @@ private:
 	bool removeGroup(GroupId gid);
 
 	/* Client Functions */
+	//void acceptClient();
+	//int createNewClientID();
+	//void activateClientThread(std::shared_ptr<GameClientConnection> client);
+	//bool removeClient(ClientId idToRemove);
 	std::shared_ptr<GameClientConnection> getClient(ClientId clientId);
+	//uint8_t getClientVectorIndex(std::shared_ptr<GameClientConnection> client) const;
 
 	// Matchmaking
 	bool findMatchmakingClient(int& index, const std::shared_ptr<GameClientConnection>& client);

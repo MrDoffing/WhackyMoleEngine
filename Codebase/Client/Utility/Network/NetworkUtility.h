@@ -321,6 +321,18 @@ struct ClientToServer
 		GeneralBroadcast
 	};
 
+	//struct Header
+	//{
+	//	uint8_t lobbyId = UINT8_MAX; //Lobby 255 = UINT8_MAX = Server
+	//	int clientId = 0;
+	//};
+
+	//struct CSM
+	//{
+	//	Header header;
+	//	DataStream packet;
+	//};
+
 	struct PlayerDamage
 	{
 		float dmg;
@@ -568,6 +580,20 @@ inline DataStream& operator >>(DataStream& packet, std::vector<T>& vector)
 		packet >> vector[i];
 	return packet;
 }
+
+//--Header
+//inline DataStream& operator << (DataStream& packet, const ClientToServer::Header& data)
+//{
+//	packet << data.lobbyId;
+//	packet << data.clientId;
+//	return packet;
+//}
+//inline DataStream& operator >>(DataStream& packet, ClientToServer::Header& data)
+//{
+//	packet >> data.lobbyId;
+//	packet >> data.clientId;
+//	return packet;
+//}
 
 //--TCP_ServerMessage
 inline DataStream& operator << (DataStream& packet, const ClientToServer::ServerMessage& data)
