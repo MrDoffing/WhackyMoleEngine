@@ -36,7 +36,7 @@ private:
 	// Base settings
 	const float m_hookBaseMaxDistance = 5.f; // hook grab distance reset value // 6.5f
 	const float m_hookBaseThrowSpeed = 20; // velocity of hook when throwing
-	const float m_hookBaseRetractSpeed = -20; // velocity of hook when retracting
+	const float m_hookBaseRetractSpeed = -10; // velocity of hook when retracting
 	const float m_hookBaseMaxVelocity = 7; // maximum velocity of target
 
 	// variables
