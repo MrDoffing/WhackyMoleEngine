@@ -487,7 +487,7 @@ void SceneManager::updatePowerups()
 		NetworkPowerupBox b = boxes->front();
 		if (b.dmg == 0)
 		{
-			generatePowerupBox(b.networkId, (PowerupType)b.type);
+			generatePowerupBox(b.networkId, (PowerupType)b.type, b.health);
 		}
 		else
 		{
@@ -785,10 +785,11 @@ void SceneManager::generateHotSpot()
 	MineralPlacer::placeHotspot(*m_scene.m_mc.get(), tempMinerals);
 }
 
-void SceneManager::generatePowerupBox(int id, PowerupType type)
+void SceneManager::generatePowerupBox(int id, PowerupType type, float health)
 {
 	callSrand();
-	std::shared_ptr<PowerupBox> box = m_scene.createGameObject<PowerupBox>();
+	std::shared_ptr<PowerupBox> box = std::make_shared<PowerupBox>(health);
+	m_scene.addGameObject(box);
 
 	// Find position in cave
 	float3 pos;

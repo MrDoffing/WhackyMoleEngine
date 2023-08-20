@@ -41,6 +41,12 @@ struct Event_PowerupPickup_EnemyOnScanner : TypedEvent<Event_PowerupPickup_Enemy
 {
 };
 
+struct Event_PowerupPickup : TypedEvent<Event_PowerupPickup>
+{
+	int type = -1; //PowerupType 
+	float duration = 0;
+};
+
 struct BenchmarkEvent : TypedEvent<BenchmarkEvent>
 {
 };

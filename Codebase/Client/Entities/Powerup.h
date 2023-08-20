@@ -45,8 +45,8 @@ private:
 		float4 cb_refractionSettings;
 	};
 	PowerupType m_pickupType;
-	const float m_maxHealth = 30;
-	float m_health = m_maxHealth;
+	const float m_maxHealth; // max health is given from contructor. Note that server handles how much health a geode has (currently set in Lobby.cpp).
+	float m_health;
 	
 	DrawableMesh m_meshShell;
 	DrawableMesh m_meshMineral;
@@ -91,7 +91,7 @@ private:
 	void updateColor(float3 color);
 	void shake();
 public:
-	PowerupBox();
+	PowerupBox(float maxHealth = 1.f);
 	~PowerupBox();
 		
 	void update(double dt) override;  // updates rainbow color

@@ -180,7 +180,8 @@ void PowerupBox::shake()
 	m_shakeFade = m_shakeDuration * 0.9f;
 }
 
-PowerupBox::PowerupBox() : GameObject(Identifier::GetClassID<PowerupBox>(), PhysicsType::Static)
+PowerupBox::PowerupBox(float maxHealth) : GameObject(Identifier::GetClassID<PowerupBox>(), PhysicsType::Static),
+	m_maxHealth(maxHealth), m_health(maxHealth)
 {
 	Taggable::attachTag(Tag::Tag_Hitable);
 	m_meshShell.load(m_meshFrameNamesShell[0]);

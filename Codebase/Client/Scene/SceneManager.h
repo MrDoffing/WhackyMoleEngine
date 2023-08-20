@@ -58,7 +58,7 @@ private:
 	//Generate a cave and place minerals, deposit stations and the player in it.
 	void generateCave(float scale, int nrOfPlayers, uint32_t seed, int id);
 	void generateHotSpot();
-	void generatePowerupBox(int id, PowerupType type);
+	void generatePowerupBox(int id, PowerupType type, float health);
 	void generatePowerup(float3 pos);
 	float3 calcDynamitePos();
 
@@ -106,13 +106,13 @@ public:
 	//Initialise cave
 	void createCave();
 
-	SceneManager();
-
 	void onEvent(const Event* e);
 
 	void orbitPlayer(int id);
 
 	void startBenchmark();
+
+	SceneManager();
 };
 
 class SceneManagerLoader : public SceneManager, public ThreadedResourceItem {
