@@ -148,6 +148,7 @@ void PlayerClient::onEvent(const Event* e)
 	if (Event_PowerupPickup_EnemyOnScanner::getEventID() == id)
 	{
 		m_powerupTimeEnemyOnScanner = m_powerupDurationEnemyOnScanner;
+		SceneItem::getScene()->m_mc->setScannerPowerupState(true);
 	}
 	if (PlayerNearDepositStationEvent::getEventID() == id)
 	{
@@ -1090,15 +1091,15 @@ void PlayerClient::sweepForEnemyPlayers()
 						EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
 						int id = tempEnemy->getServerId();
 
-						if(isPowerupActive(PowerupType::FastPick))
+						if (isPowerupActive(PowerupType::FastPick))
 						{
-							Client::getInstance()->dealDamageToPlayer(id, (m_pickaxeDamage/5)*2, Client::getInstance()->m_clientId, NetShared::DamageType::Pickaxe);
+							Client::getInstance()->dealDamageToPlayer(id, (m_pickaxeDamage / 5) * 2, Client::getInstance()->m_clientId, NetShared::DamageType::Pickaxe);
 						}
 						else
 						{
 							Client::getInstance()->dealDamageToPlayer(id, m_pickaxeDamage, Client::getInstance()->m_clientId, NetShared::DamageType::Pickaxe);
 						}
-						
+
 						tempEnemy->setHit(true);
 						RenderHitMarkerEvent event;
 						event.dispatch();
@@ -1248,5 +1249,9 @@ void PlayerClient::updatePowerupTimes(double dt)
 			m_grapplingHook.setInfiniteRange(false);
 	}
 
-	m_powerupTimeEnemyOnScanner -= dt;
+	if (m_powerupTimeEnemyOnScanner > 0.f) {
+		m_powerupTimeEnemyOnScanner -= dt;
+		if (m_powerupTimeEnemyOnScanner <= 0)
+			SceneItem::getScene()->m_mc->setScannerPowerupState(false);
+	}
 }

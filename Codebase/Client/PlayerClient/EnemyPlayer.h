@@ -110,4 +110,5 @@ public:
 	double m_quickPickTimer = 0.0;
 	double m_clusterBombTimer = 0.0;
 	double m_infiniteGrappleTimer = 0.0;
+	double m_enemyOnScannerTimer = 0.0;
 };

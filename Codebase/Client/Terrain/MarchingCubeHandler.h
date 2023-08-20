@@ -55,7 +55,9 @@ private:
 	} m_scanningState = Scan_Inactive;
 
 	ConstantBuffer<ScanningProperties>& m_cbuffer_scannerProperties;
-	float m_scannerMaxCooldown = 4.f;
+	const float m_scannerBaseMaxDistance = 7.0f;
+	const float m_scannerPowerupMaxDistance = 10.f;
+	float m_scannerMaxCooldown = 4.0f;
 	float m_scannerCooldown = 0;
 	bool m_waitForCooldown = false;
 	float m_scannerAlphaTimer = 0; // keeps track of alpha fade animation
@@ -65,8 +67,9 @@ private:
 	float m_scannerAnimationTimer = 0; // keeps track of animation
 	const float m_scannerAnimationLength = 1.5f; // how long the animation takes (in seconds)
 	const float m_scannerForwardFalloffDistance = 0.25f; // additional distance to fade hologram edge
-	const float m_scannerMaxDistance = 7; // scanner range
+	float m_scannerMaxDistance = m_scannerBaseMaxDistance; // scanner range
 	const float m_scannerAnimationPower = 4; // scanner speed
+	bool m_scannerUnlimitedCooldown = false;
 
 	std::vector<CaveCarver::StructurePoint> m_structurePoints;		// Structure points used in carving algorithm
 	std::vector<float3> m_playerSpawnPositions;						// The generated player spawn positions
@@ -186,6 +189,7 @@ public:
 	float getScannerCooldown() const;
 	bool isScannerActive() const;
 	bool isWaitingForScannerCooldown() const;
+	void setScannerPowerupState(bool state);
 
 	float3 getTerrainColor() const;
 	void relayColorToGraphics();

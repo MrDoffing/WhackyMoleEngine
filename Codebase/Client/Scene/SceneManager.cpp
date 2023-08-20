@@ -570,15 +570,19 @@ void SceneManager::updatePowerups()
 					{
 						if ((PowerupType)p.type == PowerupType::Cluster)
 						{
-							m_scene.m_enemyDummies.at(i)->m_clusterBombTimer = 20.0;
+							m_scene.m_enemyDummies.at(i)->m_clusterBombTimer = m_scene.m_player.getClusterDuration();
 						}
 						else if ((PowerupType)p.type == PowerupType::FastPick)
 						{
-							m_scene.m_enemyDummies.at(i)->m_quickPickTimer = 20.0;
+							m_scene.m_enemyDummies.at(i)->m_quickPickTimer = m_scene.m_player.getQuickPickDuration();
 						}
 						else if ((PowerupType)p.type == PowerupType::QuickGrapple)
 						{
-							m_scene.m_enemyDummies.at(i)->m_infiniteGrappleTimer = 20.0;
+							m_scene.m_enemyDummies.at(i)->m_infiniteGrappleTimer = m_scene.m_player.getQuickPickDuration();
+						}
+						else if ((PowerupType)p.type == PowerupType::EnemyOnScanner)
+						{
+							m_scene.m_enemyDummies.at(i)->m_enemyOnScannerTimer = m_scene.m_player.getEnemyOnScannerDuration();
 						}
 						break;
 					}

@@ -45,9 +45,9 @@ private:
 
 	// Powerups
 	double m_powerupDurationCluster = 20.f;
-	double m_powerupDurationQuickGrapple = 20.f;
+	double m_powerupDurationQuickGrapple = 30.f;
 	double m_powerupDurationQuickPick = 20.f;
-	double m_powerupDurationEnemyOnScanner = 20.f;
+	double m_powerupDurationEnemyOnScanner = 30.f;
 
 	double m_powerupTimeCluster = 0.f;
 	double m_powerupTimeQuickGrapple = 0.f;

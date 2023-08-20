@@ -239,7 +239,7 @@ void PlayState::drawLoadingScreen()
 	float anim = Map(fmod(m_loadingScreenAnimationTimer, animLoop), 0, animLoop, 0, 1);
 
 	float2 center = float2(clientSize.x - 150, clientSize.y - 100);
-	float2 pickaxePosition = center + float2(-40-20, 0);
+	float2 pickaxePosition = center + float2(-40 - 20, 0);
 	float2 mineralPosition = center + float2(20, 0);
 
 	float pickSpeed = 1.f;
@@ -552,9 +552,9 @@ void PlayState::update(double dt)
 		std::vector<ServerToClient::ScoreBoardData> sortedStats = playerStats;
 		qsort(sortedStats.data(), sortedStats.size(), sizeof(ServerToClient::ScoreBoardData), [](const void* a, const void* b) {
 			ServerToClient::ScoreBoardData* ta = (ServerToClient::ScoreBoardData*)a;
-			ServerToClient::ScoreBoardData* tb = (ServerToClient::ScoreBoardData*)b;
-			return (tb->bank + tb->inventory) - (ta->bank + ta->inventory);
-		});
+		ServerToClient::ScoreBoardData* tb = (ServerToClient::ScoreBoardData*)b;
+		return (tb->bank + tb->inventory) - (ta->bank + ta->inventory);
+			});
 
 		//If teams -> Divide into seperate vectors dependent on color. Otherwise, put them all at index=0
 		std::vector<ServerToClient::ScoreBoardData> sortedStatsGroupedByColor[8];
@@ -710,48 +710,44 @@ void PlayState::update(double dt)
 		{
 			m_bombCooldown->updateCooldown(float(m_clusterTimer / m_sceneManager->getScene().m_player.getClusterDuration()));
 			m_clusterTimer -= dt;
-		}
-		else
-		{
-			m_bombCooldown->setWidgetColor(0x8d8e9e);
-			m_bombCooldown->setOutlineColor(0xffffff);
-			m_bombCooldown->setIcon(L"bomb.svg");
+			if (m_clusterTimer < 0.f) {
+				m_bombCooldown->setWidgetColor(0x8d8e9e);
+				m_bombCooldown->setOutlineColor(0xffffff);
+				m_bombCooldown->setIcon(L"bomb.svg");
+			}
 		}
 
 		if (m_quickPickTimer >= 0.0)
 		{
 			m_pickaxeCooldown->updateCooldown(float(m_quickPickTimer / m_sceneManager->getScene().m_player.getQuickPickDuration()));
 			m_quickPickTimer -= dt;
-		}
-		else
-		{
-			m_pickaxeCooldown->setWidgetColor(0x8d8e9e);
-			m_pickaxeCooldown->setOutlineColor(0xffffff);
-			m_pickaxeCooldown->setIcon(L"pickaxe.svg");
+			if (m_quickPickTimer < 0.f) {
+				m_pickaxeCooldown->setWidgetColor(0x8d8e9e);
+				m_pickaxeCooldown->setOutlineColor(0xffffff);
+				m_pickaxeCooldown->setIcon(L"pickaxe.svg");
+			}
 		}
 
 		if (m_quickGrappleTimer >= 0.0)
 		{
 			m_grappleCooldown->updateCooldown(float(m_quickGrappleTimer / m_sceneManager->getScene().m_player.getQuickGrappleDuration()));
 			m_quickGrappleTimer -= dt;
-		}
-		else
-		{
-			m_grappleCooldown->setWidgetColor(0x8d8e9e);
-			m_grappleCooldown->setOutlineColor(0xffffff);
-			m_grappleCooldown->setIcon(L"grapple.svg");
+			if (m_quickGrappleTimer < 0.f) {
+				m_grappleCooldown->setWidgetColor(0x8d8e9e);
+				m_grappleCooldown->setOutlineColor(0xffffff);
+				m_grappleCooldown->setIcon(L"grapple.svg");
+			}
 		}
 
 		if (m_enemyOnScannerTimer >= 0.0)
 		{
 			m_scannerCooldown->updateCooldown(float(m_enemyOnScannerTimer / m_sceneManager->getScene().m_player.getEnemyOnScannerDuration()));
 			m_enemyOnScannerTimer -= dt;
-		}
-		else
-		{
-			m_scannerCooldown->setWidgetColor(0x8d8e9e);
-			m_scannerCooldown->setOutlineColor(0xffffff);
-			m_scannerCooldown->setIcon(L"scan.svg");
+			if (m_enemyOnScannerTimer < 0.f) {
+				m_scannerCooldown->setWidgetColor(0x8d8e9e);
+				m_scannerCooldown->setOutlineColor(0xffffff);
+				m_scannerCooldown->setIcon(L"scan.svg");
+			}
 		}
 	}
 
@@ -907,7 +903,7 @@ void PlayState::drawUI()
 
 				if ((m_quickPickTimer > m_sceneManager->getScene().m_player.getQuickPickDuration() - 2.0) ||
 					(m_clusterTimer > m_sceneManager->getScene().m_player.getClusterDuration() - 2.0) ||
-					(m_quickGrappleTimer > m_sceneManager->getScene().m_player.getQuickGrappleDuration() - 2.0) || 
+					(m_quickGrappleTimer > m_sceneManager->getScene().m_player.getQuickGrappleDuration() - 2.0) ||
 					(m_enemyOnScannerTimer > m_sceneManager->getScene().m_player.getEnemyOnScannerDuration() - 2.0))
 				{
 					m_powerUpText->render();

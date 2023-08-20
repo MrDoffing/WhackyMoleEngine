@@ -130,8 +130,8 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 	//ErrorLogger::log("Cells: " + std::to_string(count) + "/" + std::to_string(m_sizeX * m_sizeY * m_sizeZ));
 }
 
-MarchingCubeHandler::MarchingCubeHandler() : 
-	GameObject(Identifier::GetClassID<MarchingCubeHandler>(), PhysicsType::Static), 
+MarchingCubeHandler::MarchingCubeHandler() :
+	GameObject(Identifier::GetClassID<MarchingCubeHandler>(), PhysicsType::Static),
 	m_cbuffer_scannerProperties(Graphics::getInstance()->getScanningPropertiesBuffer())
 {
 	ObjectNode::setNodeName("MarchingCube");
@@ -294,7 +294,8 @@ void MarchingCubeHandler::_update(double dt)
 		}
 		break;
 	case MarchingCubeHandler::Scan_Active:
-		m_scannerCooldown = Clamp<float>(m_scannerCooldown + (float)dt, 0, m_scannerMaxCooldown);
+		if (!m_scannerUnlimitedCooldown)
+			m_scannerCooldown = Clamp<float>(m_scannerCooldown + (float)dt, 0, m_scannerMaxCooldown);
 		m_scannerActivationTimer = Clamp<float>(m_scannerActivationTimer + (float)dt, 0, m_scannerMinimumActivationTime);
 		if ((!Controls::controlDown(Controls::ControlFunction::SCAN) && m_scannerActivationTimer == m_scannerMinimumActivationTime) || m_waitForCooldown)
 		{
@@ -1332,6 +1333,13 @@ bool MarchingCubeHandler::isScannerActive() const
 bool MarchingCubeHandler::isWaitingForScannerCooldown() const
 {
 	return m_waitForCooldown;
+}
+
+void MarchingCubeHandler::setScannerPowerupState(bool state)
+{
+	m_scannerUnlimitedCooldown = state;
+	m_scannerCooldown = 0.f;
+	m_scannerMaxDistance = (state ? m_scannerPowerupMaxDistance : m_scannerBaseMaxDistance);
 }
 
 float3 MarchingCubeHandler::getTerrainColor() const

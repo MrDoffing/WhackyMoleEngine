@@ -538,17 +538,24 @@ void EnemyPlayer::update(double dt)
 		pauseQuickPickSound();
 
 	m_grapplingHook.update(dt);
+
 	//m_clusterBombTimer -= dt; //Prepared for the future
 	//if (m_clusterBombTimer > 0.0)
 	//	//Do something
 	//else
 	//	//Dont do something
+	
 	//m_infiniteGrappleTimer -= dt;
 	//if (m_infiniteGrappleTimer > 0.0)
 	//	//Do something
 	//else
 	//	//Dont do something
-
+	//m_enemyOnScannerTimer -= dt;
+	
+	//if(m_enemyOnScannerTimer > 0.f)
+	//	// do something
+	//else
+	//	// dont something
 
 }
 
