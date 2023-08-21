@@ -42,15 +42,32 @@ private:
 	int m_srandTimesCalled = 0;
 
 	// Powerup creation
-	int m_powerupBoxesSpawned = 0;
-	int m_powerupsSpawned = 0;
+	const std::array<float, (int)PowerupType::LENGTH> m_powerupsDuration = {
+		20.f,	// PowerupType::Cluster,
+		20.f,	// PowerupType::FastPick,
+		30.f,	// PowerupType::QuickGrapple,
+		30.f	// PowerupType::EnemyOnScanner
+	};
+	struct PowerupEffectInstance {
+		NetworkPowerup info;
+		float timer = 0;
+		// Returns true if effect duration has ended
+		bool update(double dt) {
+			timer = max(timer - (float)dt, 0);
+			return (timer <= 0.f);
+		}
+		PowerupEffectInstance(NetworkPowerup _info, float duration) : info(_info), timer(duration) {}
+	};
+	std::vector<PowerupEffectInstance> m_powerupEffectInstances;
+	//int m_powerupBoxesSpawned = 0;
+	//int m_powerupsSpawned = 0;
 	
 	void gameModeUpdate(IO* io, float dt);
 	void updateEnemies(double dt);
 	void updateBombs(double dt);
 	void updateMineralDrops(double dt);
 	void updateDrops();
-	void updatePowerups();
+	void updatePowerups(double dt);
 	void updateDecorDestruction();
 	void updateNetworkTerrainDamage();
 	void updateNetworkMinerals();

@@ -44,16 +44,7 @@ private:
 	const float m_regenRate = 100.f / 3.f;
 
 	// Powerups
-	double m_powerupDurationCluster = 20.f;
-	double m_powerupDurationQuickGrapple = 30.f;
-	double m_powerupDurationQuickPick = 20.f;
-	double m_powerupDurationEnemyOnScanner = 30.f;
-
-	double m_powerupTimeCluster = 0.f;
-	double m_powerupTimeQuickGrapple = 0.f;
-	double m_powerupTimeQuickPick = 0.f;
-	double m_powerupTimeEnemyOnScanner = 0.f;
-
+	std::bitset<(size_t)PowerupType::LENGTH> m_powerupStates; // true/false if powerups are active or not
 	const float m_quickPickMultiplier = 5;
 
 	// Camera
@@ -141,9 +132,6 @@ private:
 	//Health regen functions
 	void regenerateHealth(double dt);
 
-	// Powerups
-	void updatePowerupTimes(double dt);
-
 	// Tool bobbing
 	void updateToolBobbing(double dt);
 public:
@@ -186,12 +174,7 @@ public:
 
 	// Powerups
 	bool isPowerupActive(PowerupType type) const;
-	double getPowerupTimer(PowerupType type) const;
 
-	double getClusterDuration();
-	double getQuickGrappleDuration();
-	double getQuickPickDuration();
-	double getEnemyOnScannerDuration();
 	void changeAnimation( NetShared::AnimationEvent::AnimationType enumType, float speed = 1.f);
 	
 };

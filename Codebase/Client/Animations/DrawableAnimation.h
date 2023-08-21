@@ -89,7 +89,10 @@ public:
 	bool isOngoing() const;
 
 	void setAnimation(int id, float speed);
+	void setAnimationTime(float time);
+	float getAnimationTime() const;
 	void setAnimationSpeed(float speed);
+	float getAnimationSpeed() const;
 	void setNextAnimation(int id, float speed);
 	int getCurrentAnimationId();
 	int getMixAnimationId();

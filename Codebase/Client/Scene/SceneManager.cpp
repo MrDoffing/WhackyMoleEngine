@@ -478,7 +478,7 @@ void SceneManager::updateDrops()
 	}
 }
 
-void SceneManager::updatePowerups()
+void SceneManager::updatePowerups(double dt)
 {
 	// BOXES
 	std::shared_ptr<std::deque<NetworkPowerupBox>> boxes = Client::getInstance()->m_powerupBoxEvents;
@@ -514,85 +514,65 @@ void SceneManager::updatePowerups()
 	while (powerUps->size() > 0)
 	{
 		NetworkPowerup p = powerUps->front();
-
-		//Power up has not been claimed
-		if (p.claimId == -1)
-		{
-			std::shared_ptr<Powerup> pu = m_scene.createGameObject<Powerup>();
-			pu->setPowerupType((PowerupType)p.type);
-			pu->setPosition(p.position);
-			pu->setNetworkId(p.networkId);
-
-		}
-		else //Power up is claimed
-		{
-			const std::vector<std::shared_ptr<Powerup>>* vec = m_scene.getGameObjects<Powerup>();
-
-			//Remove the token from the map
-			for (int i = 0; i < vec->size(); i++)
+		if (p.type != -1) {
+			//Power up has not been claimed
+			if (p.claimId == -1)
 			{
-				if (vec->at(i)->getNetworkId() == p.networkId)
-				{
-					vec->at(i)->markForDeletion();
-					break;
-				}
+				std::shared_ptr<Powerup> pu = m_scene.createGameObject<Powerup>();
+				pu->setPowerupType((PowerupType)p.type);
+				pu->setPosition(p.position);
+				pu->setNetworkId(p.networkId);
+
 			}
+			else //Power up is claimed
+			{
+				const std::vector<std::shared_ptr<Powerup>>* vec = m_scene.getGameObjects<Powerup>();
 
-			//If this client was the claimer
-			if (p.claimId == Client::getInstance()->m_clientId)
-			{
-				if ((PowerupType)p.type == PowerupType::Cluster)
+				//Remove the token from the map
+				for (int i = 0; i < vec->size(); i++)
 				{
-					Event_PowerupPickup_Cluster e;
-					e.dispatch();
-				}
-				else if ((PowerupType)p.type == PowerupType::FastPick)
-				{
-					Event_PowerupPickup_QuickPick e;
-					e.dispatch();
-				}
-				else if ((PowerupType)p.type == PowerupType::QuickGrapple)
-				{
-					Event_PowerupPickup_QuickGrapple e;
-					e.dispatch();
-				}
-				else if ((PowerupType)p.type == PowerupType::EnemyOnScanner)
-				{
-					Event_PowerupPickup_EnemyOnScanner e;
-					e.dispatch();
-				}
-			}
-			else //enemy claimed the power up
-			{
-				for (size_t i = 0; i < m_scene.m_enemyDummies.size(); i++)
-				{
-					if (p.claimId == m_scene.m_enemyDummies.at(i)->getServerId())
+					if (vec->at(i)->getNetworkId() == p.networkId)
 					{
-						if ((PowerupType)p.type == PowerupType::Cluster)
-						{
-							m_scene.m_enemyDummies.at(i)->m_clusterBombTimer = m_scene.m_player.getClusterDuration();
-						}
-						else if ((PowerupType)p.type == PowerupType::FastPick)
-						{
-							m_scene.m_enemyDummies.at(i)->m_quickPickTimer = m_scene.m_player.getQuickPickDuration();
-						}
-						else if ((PowerupType)p.type == PowerupType::QuickGrapple)
-						{
-							m_scene.m_enemyDummies.at(i)->m_infiniteGrappleTimer = m_scene.m_player.getQuickPickDuration();
-						}
-						else if ((PowerupType)p.type == PowerupType::EnemyOnScanner)
-						{
-							m_scene.m_enemyDummies.at(i)->m_enemyOnScannerTimer = m_scene.m_player.getEnemyOnScannerDuration();
-						}
+						vec->at(i)->markForDeletion();
 						break;
 					}
 				}
+
+				// Create powerup effect instance
+				m_powerupEffectInstances.push_back(PowerupEffectInstance(p, m_powerupsDuration[p.type]));
+
+				// Dispatch event
+				Event_PowerupEffect powerupEvent;
+				powerupEvent.type = p.type;
+				powerupEvent.clientId = p.claimId;
+				powerupEvent.duration = m_powerupsDuration[p.type];
+				powerupEvent.isActivated = true;
+				powerupEvent.dispatch();
 			}
 		}
 
 		Client::getInstance()->m_powerupMutex->lock();
 		powerUps->pop_front();
 		Client::getInstance()->m_powerupMutex->unlock();
+	}
+
+	// Update powerup effect instances
+	for (size_t i = 0; i < m_powerupEffectInstances.size(); i++)
+	{
+		PowerupEffectInstance& instance = m_powerupEffectInstances[i];
+		if (instance.update(dt)) {
+			// dispatch event
+			Event_PowerupEffect powerupEvent;
+			powerupEvent.type = instance.info.type;
+			powerupEvent.clientId = instance.info.claimId;
+			powerupEvent.duration = m_powerupsDuration[instance.info.type];
+			powerupEvent.isActivated = false;
+			powerupEvent.dispatch();
+
+			// remove effect instance
+			m_powerupEffectInstances.erase(m_powerupEffectInstances.begin() + i);
+			i--;
+		}
 	}
 }
 
@@ -978,7 +958,7 @@ void SceneManager::update(double dt)
 	updateBombs(dt);
 	updateMineralDrops(dt);
 	updateDrops();
-	updatePowerups();
+	updatePowerups(dt);
 	updateNetworkTerrainDamage();
 	updateNetworkMinerals();
 	updateDecorDestruction();
@@ -1171,6 +1151,7 @@ SceneManager::SceneManager()
 	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	m_UI_hoveringPlayerName = std::make_shared<Text>(GridPosition(float2(), float2(400.f, 50.f)), titleTextFormat, L"TEMP");
 	attach<SpawnPowerUp>();
+	attach<PlayerDeadEvent>();
 
 	MeshRepository::getInstance()->waitForPreload();
 }
@@ -1182,6 +1163,20 @@ void SceneManager::onEvent(const Event* e)
 	{
 		const SpawnPowerUp* v = static_cast<const SpawnPowerUp*>(e);
 		generatePowerup(v->position);
+	}	
+	if (PlayerDeadEvent::getEventID() == id)
+	{
+		const PlayerDeadEvent* v = static_cast<const PlayerDeadEvent*>(e);
+		if (v->dead && v->timer <= 0) {
+			// clear all local client effects
+			for (size_t i = 0; i < m_powerupEffectInstances.size(); i++)
+			{
+				bool isLocalClient = (m_powerupEffectInstances[i].info.claimId == Client::getInstance()->m_clientId);
+				if (isLocalClient) {
+					m_powerupEffectInstances[i].timer = 0; // deletion and event dispatch will trigger next update call.
+				}
+			}
+		}
 	}
 
 }

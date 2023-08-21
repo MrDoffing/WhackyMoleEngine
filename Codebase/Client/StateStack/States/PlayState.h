@@ -33,10 +33,12 @@ private:
 	bool m_renderHud = true;
 
 	//Power-Up timers and text
-	double m_clusterTimer = 0.0;
-	double m_quickPickTimer = 0.0;
-	double m_quickGrappleTimer = 0.0;
-	double m_enemyOnScannerTimer = 0.0;
+	struct PowerupEffectUIInfo {
+		float timer = 0;
+		float duration = 0;
+		bool isActive() const { return timer > 0.f; }
+	};
+	std::array<PowerupEffectUIInfo, (size_t)PowerupType::LENGTH> m_powerupEffectStateList;
 	std::unique_ptr<Text> m_powerUpText;
 	
 	//Cooldown widgets
@@ -131,13 +133,12 @@ private:
 
 	std::vector<TeamEntry> m_scoreBoard;
 
-
-
-
 	void calculateTimeLimit(int seconds);
 	void onEvent(const Event* e) override;
 
 	void drawLoadingScreen();
+
+	void setPowerupUIProperties(PowerupType type, bool isActive);
 
 public:
 	PlayState();

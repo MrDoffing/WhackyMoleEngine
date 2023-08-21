@@ -35,10 +35,7 @@ PlayerClient::PlayerClient()
 	m_quickPickActive.createSound("ChainsawActive");
 	m_quickPickActive.setVolume(0.8f);
 
-	attach<Event_PowerupPickup_QuickPick>();
-	attach<Event_PowerupPickup_Cluster>();
-	attach<Event_PowerupPickup_QuickGrapple>();
-	attach<Event_PowerupPickup_EnemyOnScanner>();
+	attach<Event_PowerupEffect>();
 	attach<PlayerNearDepositStationEvent>();
 }
 
@@ -130,25 +127,51 @@ void PlayerClient::sendMineralsToHUD()
 void PlayerClient::onEvent(const Event* e)
 {
 	EventID id = e->getID();
-	if (Event_PowerupPickup_QuickPick::getEventID() == id)
+	if (Event_PowerupEffect::getEventID() == id)
 	{
-		m_powerupTimeQuickPick = m_powerupDurationQuickPick;
-		m_pickaxe.load("pickaxe_gold.fbx");
-	}
-	if (Event_PowerupPickup_Cluster::getEventID() == id)
-	{
-		m_powerupTimeCluster = m_powerupDurationCluster;
-	}
-	if (Event_PowerupPickup_QuickGrapple::getEventID() == id)
-	{
-		m_powerupTimeQuickGrapple = m_powerupDurationQuickGrapple;
-		m_grapplingHook.setInfiniteRange(true);
-		m_grapplingHook.setChangesToMax();
-	}
-	if (Event_PowerupPickup_EnemyOnScanner::getEventID() == id)
-	{
-		m_powerupTimeEnemyOnScanner = m_powerupDurationEnemyOnScanner;
-		SceneItem::getScene()->m_mc->setScannerPowerupState(true);
+		const Event_PowerupEffect* data = static_cast<const Event_PowerupEffect*>(e);
+		bool isLocalClient = (data->clientId == Client::getInstance()->m_clientId);
+		if (isLocalClient) {
+			// Handle powerup effect
+			PowerupType type = (PowerupType)data->type;
+			m_powerupStates[data->type] = data->isActivated;
+			switch (type)
+			{
+			case Cluster:
+				if (data->isActivated) {
+					// nothing
+				}
+				else {
+					// nothing
+				}
+				break;
+			case FastPick:
+				if (data->isActivated) {
+					m_pickaxe.load("pickaxe_gold.fbx");
+				}
+				else {
+					m_pickaxe.load("Pickaxe.fbx");
+				}
+				break;
+			case QuickGrapple:
+				if (data->isActivated) {
+					m_grapplingHook.setInfiniteRange(true);
+					m_grapplingHook.setChangesToMax();
+				}
+				else {
+					m_grapplingHook.setInfiniteRange(false);
+				}
+				break;
+			case EnemyOnScanner:
+				if (data->isActivated) {
+					SceneItem::getScene()->m_mc->setScannerPowerupState(true);
+				}
+				else {
+					SceneItem::getScene()->m_mc->setScannerPowerupState(false);
+				}
+				break;
+			}
+		}
 	}
 	if (PlayerNearDepositStationEvent::getEventID() == id)
 	{
@@ -447,11 +470,6 @@ void PlayerClient::update(double dt)
 
 			setPosition(float3(Client::getInstance()->m_lobbySettings.mapsize / 2, Client::getInstance()->m_lobbySettings.mapsize / 2, -5));
 			Graphics::getInstance()->getCamera(0).setRotation(DirectX::SimpleMath::Quaternion());
-
-			m_powerupTimeCluster = 0.0;
-			m_powerupTimeQuickPick = 0.0;
-			m_powerupTimeQuickGrapple = 0.0;
-			m_powerupTimeEnemyOnScanner = 0.0;
 		}
 	}
 
@@ -477,9 +495,6 @@ void PlayerClient::update(double dt)
 		}
 	}
 	m_grapplingHook.update(dt);
-
-	// Update Powerup durations
-	updatePowerupTimes(dt);
 
 	//Play quick pick sound
 	if (isPowerupActive(PowerupType::FastPick))
@@ -703,28 +718,7 @@ physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxO
 
 bool PlayerClient::isPowerupActive(PowerupType type) const
 {
-	return getPowerupTimer(type) > 0;
-}
-
-double PlayerClient::getPowerupTimer(PowerupType type) const
-{
-	switch (type)
-	{
-	case PowerupType::Cluster:
-		return m_powerupTimeCluster;
-		break;
-	case PowerupType::FastPick:
-		return m_powerupTimeQuickPick;
-		break;
-	case PowerupType::QuickGrapple:
-		return m_powerupTimeQuickGrapple;
-		break;
-	case PowerupType::EnemyOnScanner:
-		return m_powerupTimeEnemyOnScanner;
-		break;
-	}
-	std::cout << "warning: PlayerClient::getPowerupTimer: no type match\n";
-	return -1.0;
+	return m_powerupStates[(size_t)type];
 }
 
 void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enumType, float speed)
@@ -772,26 +766,6 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 		animation.animationSpeed = speed;
 		Client::getInstance()->m_currentAnimation = animation;
 	}
-}
-
-double PlayerClient::getClusterDuration()
-{
-	return m_powerupDurationCluster;
-}
-
-double PlayerClient::getQuickGrappleDuration()
-{
-	return m_powerupDurationQuickGrapple;
-}
-
-double PlayerClient::getQuickPickDuration()
-{
-	return m_powerupDurationQuickPick;
-}
-
-double PlayerClient::getEnemyOnScannerDuration()
-{
-	return m_powerupDurationEnemyOnScanner;
 }
 
 physx::PxRaycastBuffer PlayerClient::hitscanRay()
@@ -1229,29 +1203,5 @@ void PlayerClient::regenerateHealth(double dt)
 	if (!playSound)
 	{
 		m_regenHealthSound.pause();
-	}
-}
-
-void PlayerClient::updatePowerupTimes(double dt)
-{
-	m_powerupTimeCluster -= dt;
-	if (m_powerupTimeQuickPick >= 0)
-	{
-		m_powerupTimeQuickPick -= dt;
-		if (m_powerupTimeQuickPick < 0)
-			m_pickaxe.load("Pickaxe.fbx");
-	}
-
-	if (m_powerupTimeQuickGrapple >= 0.)
-	{
-		m_powerupTimeQuickGrapple -= dt;
-		if (m_powerupTimeQuickGrapple < 0.)
-			m_grapplingHook.setInfiniteRange(false);
-	}
-
-	if (m_powerupTimeEnemyOnScanner > 0.f) {
-		m_powerupTimeEnemyOnScanner -= dt;
-		if (m_powerupTimeEnemyOnScanner <= 0)
-			SceneItem::getScene()->m_mc->setScannerPowerupState(false);
 	}
 }

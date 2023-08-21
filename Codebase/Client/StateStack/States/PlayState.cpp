@@ -76,14 +76,12 @@ void PlayState::onEvent(const Event* e)
 		m_respawnCooldown = v->timer;
 
 		m_playerInformation->inventoryChange(-v->inventoryScore, v->timer);
-		if (m_clusterTimer > 0.0)
-			m_clusterTimer = 0.0;
-		if (m_quickPickTimer > 0.0)
-			m_quickPickTimer = 0.0;
-		if (m_quickGrappleTimer > 0.0)
-			m_quickGrappleTimer = 0.0;
-		if (m_enemyOnScannerTimer > 0.0)
-			m_enemyOnScannerTimer = 0.0;
+		for (size_t i = 0; i < m_powerupEffectStateList.size(); i++) {
+			PowerupEffectUIInfo& info = m_powerupEffectStateList[i];
+			if (info.isActive())
+				setPowerupUIProperties((PowerupType)i, false); // disable ui for powerup if it was active
+			info.timer = 0;
+		}
 	}
 	else if (GameTimeEvent::getEventID() == id)
 	{
@@ -104,7 +102,7 @@ void PlayState::onEvent(const Event* e)
 	{
 		const GrapplingCooldownEvent* v = static_cast<const GrapplingCooldownEvent*>(e);
 		m_crosshair.updateFeedback(v->percentage);
-		if (m_quickGrappleTimer <= 0.0)
+		if (!m_powerupEffectStateList[PowerupType::QuickGrapple].isActive())
 			m_grappleCooldown->updateCooldown(v->percentage);
 	}
 	else if (GrapplingChargeEvent::getEventID() == id)
@@ -135,7 +133,7 @@ void PlayState::onEvent(const Event* e)
 	else if (BombCooldownEvent::getEventID() == id)
 	{
 		const BombCooldownEvent* v = static_cast<const BombCooldownEvent*>(e);
-		if (m_clusterTimer <= 0.0)
+		if (!m_powerupEffectStateList[PowerupType::Cluster].isActive())
 			m_bombCooldown->updateCooldown(v->percentage);
 	}
 	else if (RenderHitMarkerEvent::getEventID() == id)
@@ -147,40 +145,19 @@ void PlayState::onEvent(const Event* e)
 		const UpdateKillfeedEvent* v = static_cast<const UpdateKillfeedEvent*>(e);
 		m_killfeed->addKill(v->murder, v->weapon, v->victim);
 	}
-	else  if (Event_PowerupPickup_QuickPick::getEventID() == id)
-	{
-		m_pickaxeCooldown->updateCooldown(1.0f);
-		m_quickPickTimer = m_sceneManager->getScene().m_player.getQuickPickDuration();
-		m_pickaxeCooldown->setWidgetColor(0xf9c22b);
-		m_pickaxeCooldown->setIcon(L"pickaxeSpeed.svg");
-		m_powerUpText->setText(L"Quick pickaxe picked up!");
-		AudioController::getInstance()->quickPlay("ChainsawStart");
-	}
-	else  if (Event_PowerupPickup_Cluster::getEventID() == id)
-	{
-		m_bombCooldown->updateCooldown(1.0f);
-		m_clusterTimer = m_sceneManager->getScene().m_player.getClusterDuration();
-		m_bombCooldown->setWidgetColor(0xf9c22b);
-		m_bombCooldown->setIcon(L"clusterBombs.svg");
-		m_powerUpText->setText(L"Cluster bombs picked up!");
-	}
-	else  if (Event_PowerupPickup_QuickGrapple::getEventID() == id)
-	{
-		m_grappleCooldown->updateCooldown(1.0f);
-		m_quickGrappleTimer = m_sceneManager->getScene().m_player.getQuickGrappleDuration();
-		m_grappleCooldown->setWidgetColor(0xf9c22b);
-		m_grappleCooldown->setIcon(L"grappleInfinity.svg");
-		m_powerUpText->setText(L"Infinite grapple picked up!");
-
-	}
-	else  if (Event_PowerupPickup_EnemyOnScanner::getEventID() == id)
-	{
-		m_scannerCooldown->updateCooldown(1.0f);
-		m_enemyOnScannerTimer = m_sceneManager->getScene().m_player.getEnemyOnScannerDuration();
-		m_scannerCooldown->setWidgetColor(0xf9c22b);
-		//m_scannerCooldown->setIcon(L"grappleInfinity.svg");
-		m_powerUpText->setText(L"Super scanner picked up!");
-
+	else if (Event_PowerupEffect::getEventID() == id) {
+		const Event_PowerupEffect* data = static_cast<const Event_PowerupEffect*>(e);
+		bool isLocalClient = (data->clientId == Client::getInstance()->m_clientId);
+		if (isLocalClient && data->isActivated) {
+			m_powerupEffectStateList[data->type].duration = data->duration;
+			m_powerupEffectStateList[data->type].timer = data->duration;
+			PowerupType type = (PowerupType)data->type;
+			/*
+			* Note that function only calls when powerup is activated.
+			* Powerups will be disabled in update when local timer reaches zero.
+			*/
+			setPowerupUIProperties((PowerupType)data->type, data->isActivated);
+		}
 	}
 	else if (BenchmarkEvent::getEventID() == id)
 	{
@@ -269,6 +246,66 @@ void PlayState::drawLoadingScreen()
 	m_mouse.render();
 }
 
+void PlayState::setPowerupUIProperties(PowerupType type, bool isActive)
+{
+	switch (type)
+	{
+	case Cluster:
+		if (isActive) {
+			m_bombCooldown->updateCooldown(1.0f);
+			m_bombCooldown->setWidgetColor(0xf9c22b);
+			m_bombCooldown->setIcon(L"clusterBombs.svg");
+			m_powerUpText->setText(L"Cluster bombs picked up!");
+		}
+		else {
+			m_bombCooldown->setWidgetColor(0x8d8e9e);
+			m_bombCooldown->setOutlineColor(0xffffff);
+			m_bombCooldown->setIcon(L"bomb.svg");
+		}
+		break;
+	case FastPick:
+		if (isActive) {
+			m_pickaxeCooldown->updateCooldown(1.0f);
+			m_pickaxeCooldown->setWidgetColor(0xf9c22b);
+			m_pickaxeCooldown->setIcon(L"pickaxeSpeed.svg");
+			m_powerUpText->setText(L"Quick pickaxe picked up!");
+			AudioController::getInstance()->quickPlay("ChainsawStart");
+		}
+		else {
+			m_pickaxeCooldown->setWidgetColor(0x8d8e9e);
+			m_pickaxeCooldown->setOutlineColor(0xffffff);
+			m_pickaxeCooldown->setIcon(L"pickaxe.svg");
+		}
+		break;
+	case QuickGrapple:
+		if (isActive) {
+			m_grappleCooldown->updateCooldown(1.0f);
+			m_grappleCooldown->setWidgetColor(0xf9c22b);
+			m_grappleCooldown->setIcon(L"grappleInfinity.svg");
+			m_powerUpText->setText(L"Infinite grapple picked up!");
+		}
+		else {
+			m_grappleCooldown->setWidgetColor(0x8d8e9e);
+			m_grappleCooldown->setOutlineColor(0xffffff);
+			m_grappleCooldown->setIcon(L"grapple.svg");
+		}
+		break;
+	case EnemyOnScanner:
+		if (isActive) {
+			m_scannerCooldown->updateCooldown(1.0f);
+			m_scannerCooldown->setWidgetColor(0xf9c22b);
+			//m_scannerCooldown->setIcon(L"grappleInfinity.svg");
+			m_powerUpText->setText(L"Heat scanner picked up!");
+		}
+		else {
+			m_scannerCooldown->setWidgetColor(0x8d8e9e);
+			m_scannerCooldown->setOutlineColor(0xffffff);
+			//m_scannerCooldown->setIcon(L"scan.svg");
+		}
+		break;
+	}
+}
+
 PlayState::PlayState() : StateItem("PlayState")
 {
 	m_sceneManager.load();
@@ -288,10 +325,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<RenderDamageFlashEvent>();
 	EventListener::attach<RenderHitMarkerEvent>();
 	EventListener::attach<UpdateKillfeedEvent>();
-	EventListener::attach<Event_PowerupPickup_QuickPick>();
-	EventListener::attach<Event_PowerupPickup_Cluster>();
-	EventListener::attach<Event_PowerupPickup_QuickGrapple>();
-	EventListener::attach<Event_PowerupPickup_EnemyOnScanner>();
+	EventListener::attach<Event_PowerupEffect>();
 	EventListener::attach<BenchmarkEvent>();
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
@@ -355,7 +389,6 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_scoreboardControl->setTranslation(screenSize - (edgeOffset + float2(50 + 20, 0)) - abilityStep * 5);
 
 	// These do not use cooldown
-	m_scannerCooldown->updateCooldown(0.0f);
 	m_pickaxeCooldown->updateCooldown(0.0f);
 	m_scoreboardCooldown->updateCooldown(0.0f);
 
@@ -505,7 +538,7 @@ void PlayState::update(double dt)
 		m_pickaxeControl->setText(Controls::getBinding(Controls::DIG));
 		m_scoreboardControl->setText(Controls::getBinding(Controls::SCOREBOARD));
 
-		if (m_enemyOnScannerTimer <= 0) {
+		if (!m_powerupEffectStateList[PowerupType::EnemyOnScanner].isActive()) {
 			m_scannerCooldown->updateCooldown(m_sceneManager->getScene().m_mc->getScannerCooldown());
 			m_scannerCooldown->setCooldownColor(m_sceneManager->getScene().m_mc->isWaitingForScannerCooldown() ? 0xae2334 : 0x8d8e9e);
 		}
@@ -706,47 +739,31 @@ void PlayState::update(double dt)
 		m_healthBar->updateAnimation(dt);
 
 		// Update cooldowns for powerups
-		if (m_clusterTimer >= 0.0)
-		{
-			m_bombCooldown->updateCooldown(float(m_clusterTimer / m_sceneManager->getScene().m_player.getClusterDuration()));
-			m_clusterTimer -= dt;
-			if (m_clusterTimer < 0.f) {
-				m_bombCooldown->setWidgetColor(0x8d8e9e);
-				m_bombCooldown->setOutlineColor(0xffffff);
-				m_bombCooldown->setIcon(L"bomb.svg");
-			}
-		}
+		for (size_t i = 0; i < m_powerupEffectStateList.size(); i++) {
+			PowerupEffectUIInfo& powerupInfo = m_powerupEffectStateList[i];
+			PowerupType type = (PowerupType)i;
+			if (powerupInfo.isActive()) {
+				powerupInfo.timer -= (float)dt;
+				float normCooldown = Clamp<float>(powerupInfo.timer / powerupInfo.duration, 0, 1);
+				switch (type)
+				{
+				case Cluster:
+					m_bombCooldown->updateCooldown(normCooldown);
+					break;
+				case FastPick:
+					m_pickaxeCooldown->updateCooldown(normCooldown);
+					break;
+				case QuickGrapple:
+					m_grappleCooldown->updateCooldown(normCooldown);
+					break;
+				case EnemyOnScanner:
+					m_scannerCooldown->updateCooldown(normCooldown);
+					break;
+				}
 
-		if (m_quickPickTimer >= 0.0)
-		{
-			m_pickaxeCooldown->updateCooldown(float(m_quickPickTimer / m_sceneManager->getScene().m_player.getQuickPickDuration()));
-			m_quickPickTimer -= dt;
-			if (m_quickPickTimer < 0.f) {
-				m_pickaxeCooldown->setWidgetColor(0x8d8e9e);
-				m_pickaxeCooldown->setOutlineColor(0xffffff);
-				m_pickaxeCooldown->setIcon(L"pickaxe.svg");
-			}
-		}
-
-		if (m_quickGrappleTimer >= 0.0)
-		{
-			m_grappleCooldown->updateCooldown(float(m_quickGrappleTimer / m_sceneManager->getScene().m_player.getQuickGrappleDuration()));
-			m_quickGrappleTimer -= dt;
-			if (m_quickGrappleTimer < 0.f) {
-				m_grappleCooldown->setWidgetColor(0x8d8e9e);
-				m_grappleCooldown->setOutlineColor(0xffffff);
-				m_grappleCooldown->setIcon(L"grapple.svg");
-			}
-		}
-
-		if (m_enemyOnScannerTimer >= 0.0)
-		{
-			m_scannerCooldown->updateCooldown(float(m_enemyOnScannerTimer / m_sceneManager->getScene().m_player.getEnemyOnScannerDuration()));
-			m_enemyOnScannerTimer -= dt;
-			if (m_enemyOnScannerTimer < 0.f) {
-				m_scannerCooldown->setWidgetColor(0x8d8e9e);
-				m_scannerCooldown->setOutlineColor(0xffffff);
-				m_scannerCooldown->setIcon(L"scan.svg");
+				if (!powerupInfo.isActive()) {
+					setPowerupUIProperties(type, false);
+				}
 			}
 		}
 	}
@@ -901,13 +918,13 @@ void PlayState::drawUI()
 					m_dead->render();
 				}
 
-				if ((m_quickPickTimer > m_sceneManager->getScene().m_player.getQuickPickDuration() - 2.0) ||
-					(m_clusterTimer > m_sceneManager->getScene().m_player.getClusterDuration() - 2.0) ||
-					(m_quickGrappleTimer > m_sceneManager->getScene().m_player.getQuickGrappleDuration() - 2.0) ||
-					(m_enemyOnScannerTimer > m_sceneManager->getScene().m_player.getEnemyOnScannerDuration() - 2.0))
-				{
-					m_powerUpText->render();
+				bool renderPowerupPopUpText = false;
+				for (auto& powerupInfo : m_powerupEffectStateList) {
+					if (powerupInfo.timer > powerupInfo.duration - 2.f)
+						renderPowerupPopUpText = true;
 				}
+				if (renderPowerupPopUpText)
+					m_powerUpText->render();
 
 				if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 				{

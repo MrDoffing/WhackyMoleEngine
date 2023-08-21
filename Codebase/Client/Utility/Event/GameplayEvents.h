@@ -28,23 +28,12 @@ struct SpawnPowerUp : TypedEvent<SpawnPowerUp>
 	SpawnPowerUp(float3 i) : position(i) { dispatch(); };
 };
 
-struct Event_PowerupPickup_QuickPick : TypedEvent<Event_PowerupPickup_QuickPick>
-{	
-};
-struct Event_PowerupPickup_Cluster : TypedEvent<Event_PowerupPickup_Cluster>
-{	
-};
-struct Event_PowerupPickup_QuickGrapple : TypedEvent<Event_PowerupPickup_QuickGrapple>
-{	
-};
-struct Event_PowerupPickup_EnemyOnScanner : TypedEvent<Event_PowerupPickup_EnemyOnScanner>
-{
-};
-
-struct Event_PowerupPickup : TypedEvent<Event_PowerupPickup>
+struct Event_PowerupEffect : TypedEvent<Event_PowerupEffect>
 {
 	int type = -1; //PowerupType 
+	int clientId = -1; // effect claimer
 	float duration = 0;
+	bool isActivated = true; // true = powerup activated, false = powerup duration ended.
 };
 
 struct BenchmarkEvent : TypedEvent<BenchmarkEvent>

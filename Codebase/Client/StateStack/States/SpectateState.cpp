@@ -157,9 +157,6 @@ SpectateState::SpectateState() : StateItem("SpectateState")
 	EventListener::attach<RenderDamageFlashEvent>();
 	EventListener::attach<RenderHitMarkerEvent>();
 	EventListener::attach<UpdateKillfeedEvent>();
-	EventListener::attach<Event_PowerupPickup_QuickPick>();
-	EventListener::attach<Event_PowerupPickup_Cluster>();
-	EventListener::attach<Event_PowerupPickup_QuickGrapple>();
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 

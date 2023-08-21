@@ -9,8 +9,9 @@
 #include "DrawableMesh.h"
 #include "DrawableAnimation.h"
 #include "MineralDepositEffect.h"
+#include "EventListener.h"
 
-class EnemyPlayer : public GameObject
+class EnemyPlayer : public GameObject, EventListener
 {
 private:
 	DrawableAnimation m_animated_character;
@@ -64,7 +65,12 @@ private:
 	std::map<NetShared::AnimationEvent::AnimationType, int> netAnimEnumToId;
 	void setUpAnimationIds();
 
+	//Power up timers
+	std::bitset<(size_t)PowerupType::LENGTH> m_powerupStates;
+
 	void initMineralBagParticleSystem();
+
+	void onEvent(const Event* e);
 
 public:
 	EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health);
@@ -105,10 +111,4 @@ public:
 	std::string getPlayerName() const;
 	int getServerId();
 	void setHit(bool hit);
-
-	//Power up timers
-	double m_quickPickTimer = 0.0;
-	double m_clusterBombTimer = 0.0;
-	double m_infiniteGrappleTimer = 0.0;
-	double m_enemyOnScannerTimer = 0.0;
 };

@@ -90,6 +90,7 @@ private:
 	void initLight();
 	void updateColor(float3 color);
 	void shake();
+
 public:
 	PowerupBox(float maxHealth = 1.f);
 	~PowerupBox();

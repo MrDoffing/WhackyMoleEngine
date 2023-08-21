@@ -71,7 +71,7 @@ void GrapplingHook::retractHook()
 	// release
 	m_hookState = HookState::Hook_Retract;
 	m_ignoreActivation = true;
-	
+
 	float remainingHookDist = (m_hookDest - m_hookStart).Length() * m_hookFactor;
 	float hookAnimDuration = remainingHookDist / abs(m_hookRetractSpeed);
 	m_hookAnim.setAnimation(HookAnimId::Return, 1.f / hookAnimDuration);
@@ -204,7 +204,7 @@ void GrapplingHook::update(double dt)
 		default:
 			break;
 		}
-		
+
 		// transform to player view
 		m_hookTransform.setPosition(ropeStart);
 		m_hookTransform.lookTo(forward);
@@ -232,10 +232,11 @@ void GrapplingHook::update(double dt)
 					m_hookHitSound.play();
 
 					// use charge 
-					if (m_grapplingCharges == m_grapplingMaxCharges)
-						m_hookCooldown = m_hookMaxCooldown; // reset cooldown
-					if (!m_infinitePowerupActive)
+					if (!m_infinitePowerupActive) {
+						if (m_grapplingCharges == m_grapplingMaxCharges)
+							m_hookCooldown = m_hookMaxCooldown; // Start cooldown when first charge is depleted. Will keep ticking until charges are full.
 						m_grapplingCharges--; // reduce hook charge
+					}
 				}
 				else
 				{
@@ -396,12 +397,14 @@ void GrapplingHook::setChangesToMax()
 
 void GrapplingHook::setInfiniteRange(bool active)
 {
+	int animId = m_hookAnim.getCurrentAnimationId();
+	float animSpeed = m_hookAnim.getAnimationSpeed();
+	float animTime = m_hookAnim.getAnimationTime();
 	if (active)
 	{
 		m_hookMaxDistance = 100.f;
 		m_hookThrowSpeed = m_hookBaseThrowSpeed * 5;
 		m_hookRetractSpeed = m_hookBaseRetractSpeed * 5;
-		//m_hookMaxVelocity = m_hookBaseMaxVelocity * 1.5f;
 		m_hookAnim.load("grapplingHookAnimated.fbx"); // TODO replace with gold
 	}
 	else
@@ -409,9 +412,11 @@ void GrapplingHook::setInfiniteRange(bool active)
 		m_hookMaxDistance = m_hookBaseMaxDistance;
 		m_hookThrowSpeed = m_hookBaseThrowSpeed;
 		m_hookRetractSpeed = m_hookBaseRetractSpeed;
-		//m_hookMaxVelocity = m_hookBaseMaxVelocity;
 		m_hookAnim.load("grapplingHookAnimated.fbx");
 	}
+	m_hookAnim.setAnimation(animId, animSpeed);
+	m_hookAnim.setAnimationTime(animTime);
+
 	m_infinitePowerupActive = active;
 }
 

@@ -96,7 +96,7 @@ struct NetworkPowerup
 	int networkId = -1;
 	int claimId = -1;
 	float3 position;
-	int type = 0;
+	int type = -1;
 };
 
 struct NetworkPowerupBox

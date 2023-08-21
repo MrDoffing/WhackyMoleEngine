@@ -71,6 +71,18 @@ void EnemyPlayer::initMineralBagParticleSystem()
 
 }
 
+void EnemyPlayer::onEvent(const Event* e)
+{
+	EventID id = e->getID();
+	if (Event_PowerupEffect::getEventID() == id) {
+		const Event_PowerupEffect* data = static_cast<const Event_PowerupEffect*>(e);
+		bool isEnemyClient = (getServerId() == data->clientId);
+		if (isEnemyClient) {
+			m_powerupStates[data->type] = data->isActivated;
+		}
+	}
+}
+
 
 EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
 {
@@ -117,6 +129,8 @@ EnemyPlayer::EnemyPlayer(int id, std::string name, float3 pos, DirectX::SimpleMa
 	m_deathSound.createSound("dogtoy");
 	m_quickPickDigSound.createSound("ChainsawActive");
 	m_quickPickIdleSound.createSound("ChainsawIdle");
+
+	EventListener::attach<Event_PowerupEffect>();
 }
 
 EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
@@ -531,8 +545,7 @@ void EnemyPlayer::update(double dt)
 	m_depositEffect.update(dt);
 
 	// Power up effects
-	m_quickPickTimer -= dt;
-	if (m_quickPickTimer > 0.0)
+	if (m_powerupStates[(size_t)PowerupType::FastPick])
 		playQuickPickSound(m_digging);
 	else
 		pauseQuickPickSound();

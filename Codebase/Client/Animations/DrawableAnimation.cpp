@@ -341,9 +341,28 @@ void DrawableAnimation::setAnimation(int id, float speed)
 
 }
 
+void DrawableAnimation::setAnimationTime(float time)
+{
+	if (m_currentAnimation->getKeyframes().size() == 0)
+		return;
+
+	m_currentAnimationTime = Clamp<float>(time, m_currentAnimation->getKeyframes().front().timestamp, m_currentAnimation->getKeyframes().back().timestamp);
+	m_currentKeyframeIndex = m_currentAnimation->getKeyframeIndex(m_currentAnimationTime);
+}
+
+float DrawableAnimation::getAnimationTime() const
+{
+	return m_currentAnimationTime;
+}
+
 void DrawableAnimation::setAnimationSpeed(float speed)
 {
 	m_animationSpeed = speed;
+}
+
+float DrawableAnimation::getAnimationSpeed() const
+{
+	return m_animationSpeed;
 }
 
 void DrawableAnimation::setNextAnimation(int id, float speed)
