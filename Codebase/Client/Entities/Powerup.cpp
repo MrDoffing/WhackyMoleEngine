@@ -4,7 +4,7 @@
 #include "Scene.h"
 #include "MineralPlacer.h" // for the colors
 
-const std::vector<std::string> Powerup::m_meshFrameNamesPowerup = { "powerup_cluster.fbx","powerup_quickpick.fbx","powerup_infGrapple.fbx", "Bank.fbx"};
+const std::vector<std::string> Powerup::m_meshFrameNamesPowerup = { "powerup_cluster.fbx","powerup_quickpick.fbx","powerup_infGrapple.fbx", "powerup_scanEnemy.fbx"};
 
 void Powerup::_draw(const float4x4& matrix)
 {
