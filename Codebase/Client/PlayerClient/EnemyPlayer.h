@@ -1,6 +1,5 @@
 #pragma once
 #include "GameObject.h"
-#include "Pickaxe.h"
 #include "GrapplingHook.h"
 #include "AudioController.h"
 #include "NetworkUtility.h"
