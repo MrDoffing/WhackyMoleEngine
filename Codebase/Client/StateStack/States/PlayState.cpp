@@ -920,7 +920,7 @@ void PlayState::drawUI()
 
 				bool renderPowerupPopUpText = false;
 				for (auto& powerupInfo : m_powerupEffectStateList) {
-					if (powerupInfo.timer > powerupInfo.duration - 2.f)
+					if (powerupInfo.isActive() && powerupInfo.timer > powerupInfo.duration - 2.f)
 						renderPowerupPopUpText = true;
 				}
 				if (renderPowerupPopUpText)

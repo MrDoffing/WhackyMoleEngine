@@ -53,9 +53,9 @@ void MeshRepository::meshPreloader()
 	std::vector<std::string> meshList;
 	
 	//Equipment
-	meshList.push_back("Pickaxe.fbx");
-	meshList.push_back("pickaxe_gold.fbx");
-	meshList.push_back("grapplingHook.fbx");
+	meshList.push_back("PickaxeAnimated.fbx");
+	meshList.push_back("PickaxeGoldAnimated.fbx");
+	meshList.push_back("grapplingHookAnimated.fbx");
 	meshList.push_back("rope.fbx");
 	meshList.push_back("grapplinghook_gold.fbx");
 	meshList.push_back("Bomb.fbx");

@@ -55,6 +55,9 @@ private:
 	DrawableAnimation m_grapplingHookTest;
 	DrawableMesh m_grapplingHookMeshTest;
 
+	DrawableAnimation m_pickaxeMeshTest;
+	DrawableAnimation m_pickaxeAnimatedTest;
+
 public:
 	TestingState();
 	~TestingState();

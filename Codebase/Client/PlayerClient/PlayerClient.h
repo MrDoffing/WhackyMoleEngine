@@ -1,7 +1,6 @@
 #pragma once
 #include "DrawableMesh.h"
 #include "Client.h"
-#include "Pickaxe.h"
 #include "Physics.h"
 #include "GrapplingHook.h"
 #include "SceneItem.h"
@@ -57,7 +56,17 @@ private:
 	MineralDepositEffect m_depositEffect;
 
 	// Tools
-	Pickaxe m_pickaxe;
+	struct MeleeWeaponSettings
+	{
+		float hitSphereRadius = 0.2f;
+		float offset = 0.05f;
+		float range = 0.6f;
+	} m_meleeWeaponSettings;
+	enum class PickaxeAnimationId {
+		Idle,
+		Dig
+	};
+	DrawableAnimation m_pickaxeAnimated;
 	const float m_pickaxeDamage = 30.f;
 	const float m_pickaxeRange = 0.84f; // used when raycasting against bugs
 	GrapplingHook m_grapplingHook;

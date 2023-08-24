@@ -130,7 +130,9 @@ void DrawableAnimation::update(double dt)
 		Keyframe currentFrame = m_currentAnimation->getKeyframes()[m_currentKeyframeIndex];
 		int index = m_currentAnimation->getKeyframeIndex(m_currentAnimationTime);
 		if (index != -1) {
-			Keyframe frame = m_currentAnimation->getKeyframes()[index];
+			Keyframe frame;
+			m_currentAnimation->getInterpolatedKeyframe(m_currentAnimationTime, frame);
+			//Keyframe frame = m_currentAnimation->getKeyframes()[index];
 			m_currentFrameTime = frame.timestamp;
 
 			//For the head movment 
@@ -187,7 +189,8 @@ void DrawableAnimation::update(double dt)
 		{
 			m_blendAnimationTime += (float)dt * m_animationSpeed;
 			int blendIndex = m_blendAnimation->getKeyframeIndex(m_blendAnimationTime);
-			if (blendIndex != -1) {
+			Keyframe currentBlendFrame;
+			if (m_blendAnimation->getInterpolatedKeyframe(m_blendAnimationTime, currentBlendFrame)) {
 				Keyframe* currentBlendFrame = &m_blendAnimation->getKeyframes()[blendIndex];
 				m_blendKeyframeIndex = blendIndex;
 

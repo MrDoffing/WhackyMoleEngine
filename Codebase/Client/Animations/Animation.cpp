@@ -24,6 +24,24 @@ int Animation::binaryKeyframeSearch(const std::vector<Keyframe>& keyframes, floa
 	}
 }
 
+float4x4 Animation::blendMatrix(const float4x4& a, const float4x4& b, float weight)
+{
+	float4x4 resultMat;
+	DirectX::SimpleMath::Matrix::Lerp(a, b, weight, resultMat);
+	return resultMat;
+}
+
+void Animation::blendAnimation(const Keyframe& currentFrame, const Keyframe& blendFrame, float weight, int nrOfBones, Keyframe& result)
+{
+	Keyframe resultingKeyframe;
+	float4x4 resultMat;
+	for (int i = 0; i < nrOfBones; i++)
+	{
+		resultMat = blendMatrix(currentFrame.transforms[i], blendFrame.transforms[i], weight);
+		result.transforms[i] = resultMat;
+	}
+}
+
 Animation::Animation()
 {
 }
@@ -67,6 +85,20 @@ const Keyframe* Animation::getKeyframe(float time)
 	if (keyframeIdx == -1)
 		return nullptr;
 	return &m_keyframes[keyframeIdx];
+}
+
+bool Animation::getInterpolatedKeyframe(float time, Keyframe& keyframe)
+{
+	int keyframeIdx = getKeyframeIndex(time);
+	if (keyframeIdx == -1)
+		return false;
+	if (keyframeIdx == m_keyframes.size() - 1) {
+		keyframe = m_keyframes[keyframeIdx];
+		return true;
+	}
+	float weight = (time - m_keyframes[keyframeIdx].timestamp) / (m_keyframes[keyframeIdx + 1].timestamp - m_keyframes[keyframeIdx].timestamp);
+	blendAnimation(m_keyframes[keyframeIdx], m_keyframes[keyframeIdx + 1], weight, 42, keyframe);
+	return true;
 }
 
 int Animation::getKeyframeIndex(float time)

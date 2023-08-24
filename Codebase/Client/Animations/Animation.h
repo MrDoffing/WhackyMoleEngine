@@ -24,6 +24,9 @@ private:
 	*/
 	static int binaryKeyframeSearch(const std::vector<Keyframe>& keyframes, float time, int idxStart, int idxEnd);
 
+	static float4x4 blendMatrix(const float4x4& a, const float4x4& b, float weight);
+	void blendAnimation(const Keyframe& currentFrame, const Keyframe& blendFrame, float weight, int nrOfBones, Keyframe& result);
+
 public:
 
 	Animation();
@@ -38,6 +41,7 @@ public:
 
 	Keyframe& getKeyframe(int index);
 	const Keyframe* getKeyframe(float time);
+	bool getInterpolatedKeyframe(float time, Keyframe& keyframe);
 	int getKeyframeIndex(float time);
 
 };
