@@ -16,7 +16,6 @@ PlayerClient::PlayerClient()
 	m_onGround = false;
 	m_landed = false;
 	m_dead = false;
-	m_haveAttacked = false;
 	m_maxHealth = 100.0f;
 	m_currentHealth = m_maxHealth;
 	m_respawnCooldown = 5.0f;
@@ -30,10 +29,6 @@ PlayerClient::PlayerClient()
 	m_regenHealthSound.createSound("regenHum");
 	m_regenHealthSound.setEffects(false);
 
-	m_quickPickIdle.createSound("ChainsawIdle");
-	m_quickPickActive.createSound("ChainsawActive");
-	m_quickPickActive.setVolume(0.8f);
-
 	attach<Event_PowerupEffect>();
 	attach<PlayerNearDepositStationEvent>();
 }
@@ -46,7 +41,7 @@ void PlayerClient::_draw(const float4x4& matrix)
 {
 	if (!m_dead && Client::getInstance()->m_gameState != ClientGameState::spectateGame)
 	{
-		m_pickaxeAnimated.draw();
+		m_pickaxe.draw();
 		m_grapplingHook.draw();
 		m_headlamp.draw();
 	}
@@ -145,12 +140,7 @@ void PlayerClient::onEvent(const Event* e)
 				}
 				break;
 			case FastPick:
-				if (data->isActivated) {
-					m_pickaxeAnimated.load("PickaxeGoldAnimated.fbx");
-				}
-				else {
-					m_pickaxeAnimated.load("PickaxeAnimated.fbx");
-				}
+				m_pickaxe.setPowerupState(data->isActivated);
 				break;
 			case QuickGrapple:
 				if (data->isActivated) {
@@ -194,9 +184,7 @@ void PlayerClient::initialize()
 	m_depositEffect.link(getScene());
 	m_depositEffect.init();
 
-	m_pickaxeAnimated.load("PickaxeAnimated.fbx");
-	m_pickaxeAnimated.setAnimation(0, 1.f);
-	m_pickaxeAnimated.setRenderingSpace(DrawableAnimation::RenderingSpace::WorldSpace | DrawableAnimation::RenderingSpace::ViewSpace);
+	m_pickaxe.init();
 }
 
 void PlayerClient::updateToolBobbing(double dt)
@@ -477,15 +465,9 @@ void PlayerClient::update(double dt)
 	}
 
 	// Pickaxe
-	float powerupMultiplier = isPowerupActive(PowerupType::FastPick) ? m_quickPickMultiplier : 1;
-
-	m_pickaxeAnimated.setPosition(camera.getPosition() + m_toolBobbingPosOffset);
-	m_pickaxeAnimated.setRotation(camera.getRotation());
-	if (!m_pickaxeAnimated.isOngoing() && m_pickaxeAnimated.getCurrentAnimationId() == (int)PickaxeAnimationId::Dig)
-		m_pickaxeAnimated.setAnimation((int)PickaxeAnimationId::Idle, 1.f);
-	m_pickaxeAnimated.setLooping(m_pickaxeAnimated.getCurrentAnimationId() == (int)PickaxeAnimationId::Idle);
-	m_pickaxeAnimated.setAnimationSpeed(m_pickaxeAnimated.getCurrentAnimationId() == (int)PickaxeAnimationId::Dig ? powerupMultiplier : 1.f);
-	m_pickaxeAnimated.update(dt);
+	m_pickaxe.setPosition(camera.getPosition() + m_toolBobbingPosOffset);
+	m_pickaxe.setRotation(camera.getRotation());
+	m_pickaxe.update(dt);
 	onPickaxeSwing();
 
 	// Grappling Hook
@@ -502,30 +484,6 @@ void PlayerClient::update(double dt)
 		}
 	}
 	m_grapplingHook.update(dt);
-
-	//Play quick pick sound
-	if (isPowerupActive(PowerupType::FastPick))
-	{
-		if (m_pickaxeAnimated.isOngoing() && m_pickaxeAnimated.getCurrentAnimationId() == (int)PickaxeAnimationId::Dig)
-		{
-			if (m_quickPickIdle.isPlaying())
-				m_quickPickIdle.pause();
-			m_quickPickActive.play(true);
-		}
-		else
-		{
-			if (m_quickPickActive.isPlaying())
-				m_quickPickActive.pause();
-			m_quickPickIdle.play(true);
-		}
-	}
-	else
-	{
-		if (m_quickPickIdle.isPlaying())
-			m_quickPickIdle.pause();
-		if (m_quickPickActive.isPlaying())
-			m_quickPickActive.pause();
-	}
 
 	// HUD information
 	sendHookCooldownToHUD();
@@ -786,11 +744,11 @@ physx::PxRaycastBuffer PlayerClient::hitscanRay()
 	physx::PxRaycastBuffer raycastHit(hitBuffer, 50);
 	float3 pos = this->getPosition();
 	float3 dir = camera.getForward();
-	float offset = m_meleeWeaponSettings.offset;
+	float offset = m_pickaxe.getStats().sweepOffset;
 	float3 offsetPos = pos + (dir * offset);
 	physx::PxVec3 startPos(physx::PxVec3(offsetPos.x, offsetPos.y, offsetPos.z));
 	physx::PxVec3 direction(dir.x, dir.y, dir.z);
-	float range = m_meleeWeaponSettings.range;
+	float range = m_pickaxe.getStats().sweepRange;
 	hit = scene->raycast(startPos, direction, range, raycastHit);
 
 	return raycastHit;
@@ -805,14 +763,14 @@ physx::PxSweepBuffer PlayerClient::hitscanSphere()
 
 	physx::PxSweepHit hitBuffer[50];
 	physx::PxSweepBuffer sweepHit(hitBuffer, 50);
-	physx::PxSphereGeometry sweepSphere(m_meleeWeaponSettings.hitSphereRadius);
+	physx::PxSphereGeometry sweepSphere(m_pickaxe.getStats().sweepHitSphereRadius);
 	float3 pos = this->getPosition();
 	float3 dir = camera.getForward();
-	float offset = m_meleeWeaponSettings.offset;
+	float offset = m_pickaxe.getStats().sweepOffset;
 	float3 offsetPos = pos + (dir * offset);
 	physx::PxTransform startPos(physx::PxVec3(offsetPos.x, offsetPos.y, offsetPos.z));
 	physx::PxVec3 direction(dir.x, dir.y, dir.z);
-	float range = m_meleeWeaponSettings.range;
+	float range = m_pickaxe.getStats().sweepRange;
 	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit);
 
 	return sweepHit;
@@ -839,12 +797,13 @@ physx::PxSweepBuffer PlayerClient::hitscanSphere(float radius, float offset, flo
 void PlayerClient::onPickaxeSwing()
 {
 	//Swing pickaxe
-	bool isDigAnimationPlaying = (m_pickaxeAnimated.isOngoing() && m_pickaxeAnimated.getCurrentAnimationId() == (int)PickaxeAnimationId::Dig);
-	if (Controls::controlDown(Controls::DIG) && !isDigAnimationPlaying && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
-	{
-		if (/*(m_pickaxeTimer > 0.5 || isPowerupActive(PowerupType::FastPick)) &&*/ m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
-		{
+	bool shouldDig = (Controls::controlDown(Controls::DIG) && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE);
+	m_pickaxe.setDigging(shouldDig);
 
+	if (shouldDig && m_pickaxe.getState() == Pickaxe::State::Digging)
+	{
+		if (m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
+		{
 			if (isPowerupActive(PowerupType::FastPick))
 			{
 				changeAnimation(NetShared::AnimationEvent::AnimationType::Dig, 7.f);
@@ -853,37 +812,23 @@ void PlayerClient::onPickaxeSwing()
 			{
 				changeAnimation(NetShared::AnimationEvent::AnimationType::Dig, 3.f);
 			}
-
 			m_pickaxeTimer = 0.f;
-
 		}
-		m_pickaxeAnimated.setAnimation((int)PickaxeAnimationId::Dig, 1.f);
 	}
 
-	float attackingFrameIndex = 10.f;
-	float normAttackingThreshold = attackingFrameIndex / 60.f; // values derived from blender file. 10:th frame is the hit frame and anim plays in 60 hz.
-	if (isDigAnimationPlaying && m_pickaxeAnimated.getAnimationTime() > normAttackingThreshold)
+	if (m_pickaxe.checkAttack())
 	{
-		if (!m_haveAttacked)
+		//Do a raycast to identify if minerals was hit
+		if (!raycastForHitables())
 		{
-			//Do a raycast to identiy if minerals was hit
-			if (!raycastForHitables())
-			{
-				pickaxeDestroyTerrain();
-			}
-
-			//Do a sweep for enemy hit detection
-			sweepForEnemyPlayers();
-
-			// damage worms
-			damageRayWorms();
-
-			m_haveAttacked = true;
+			pickaxeDestroyTerrain();
 		}
-	}
-	else
-	{
-		m_haveAttacked = false;
+
+		//Do a sweep for enemy hit detection
+		sweepForEnemyPlayers();
+
+		// damage worms
+		damageRayWorms();
 	}
 }
 
@@ -1075,14 +1020,7 @@ void PlayerClient::sweepForEnemyPlayers()
 						EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
 						int id = tempEnemy->getServerId();
 
-						if (isPowerupActive(PowerupType::FastPick))
-						{
-							Client::getInstance()->dealDamageToPlayer(id, (m_pickaxeDamage / 5) * 2, Client::getInstance()->m_clientId, NetShared::DamageType::Pickaxe);
-						}
-						else
-						{
-							Client::getInstance()->dealDamageToPlayer(id, m_pickaxeDamage, Client::getInstance()->m_clientId, NetShared::DamageType::Pickaxe);
-						}
+						Client::getInstance()->dealDamageToPlayer(id, m_pickaxe.getStats().damage, Client::getInstance()->m_clientId, NetShared::DamageType::Pickaxe);
 
 						tempEnemy->setHit(true);
 						RenderHitMarkerEvent event;
@@ -1131,9 +1069,9 @@ void PlayerClient::damageRayWorms()
 	const std::vector<std::shared_ptr<Worm>>& worms = *scene->getGameObjects<Worm>();
 	for (size_t i = 0; i < worms.size(); i++)
 	{
-		float distance = m_pickaxeRange; // pickaxe range
+		float distance = m_pickaxe.getStats().hitRange; // pickaxe range
 		float3 iPos, iNorm;
-		worms[i]->damageRay(pos, dir, distance, iPos, iNorm, m_pickaxeDamage, Client::getInstance()->m_clientId);
+		worms[i]->damageRay(pos, dir, distance, iPos, iNorm, m_pickaxe.getStats().damage, Client::getInstance()->m_clientId);
 	}
 }
 

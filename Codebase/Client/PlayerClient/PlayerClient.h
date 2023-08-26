@@ -9,6 +9,7 @@
 #include "EventListener.h"
 #include "Powerup.h"
 #include "MineralDepositEffect.h"
+#include "Pickaxe.h"
 
 class PlayerClient : public DrawableMesh, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public SceneItem, public EventListener
 {
@@ -27,7 +28,6 @@ private:
 	// Player states
 	bool m_dead;
 	bool m_respawned;
-	bool m_haveAttacked;
 	float m_respawnCooldown;
 	float3 m_respawnPoint;
 
@@ -44,7 +44,6 @@ private:
 
 	// Powerups
 	std::bitset<(size_t)PowerupType::LENGTH> m_powerupStates; // true/false if powerups are active or not
-	const float m_quickPickMultiplier = 5;
 
 	// Camera
 	const int m_linkedCameraIndex = 0;
@@ -56,19 +55,7 @@ private:
 	MineralDepositEffect m_depositEffect;
 
 	// Tools
-	struct MeleeWeaponSettings
-	{
-		float hitSphereRadius = 0.2f;
-		float offset = 0.05f;
-		float range = 0.6f;
-	} m_meleeWeaponSettings;
-	enum class PickaxeAnimationId {
-		Idle,
-		Dig
-	};
-	DrawableAnimation m_pickaxeAnimated;
-	const float m_pickaxeDamage = 30.f;
-	const float m_pickaxeRange = 0.84f; // used when raycasting against bugs
+	Pickaxe m_pickaxe;
 	GrapplingHook m_grapplingHook;
 
 	// Tool bobbing
@@ -111,9 +98,6 @@ private:
 	// Sounds
 	Sound m_takeDamageSound;
 	Sound m_regenHealthSound;
-
-	Sound m_quickPickIdle;
-	Sound m_quickPickActive;
 
 	// Private event functions
 	void sendHookReachabilityToHUD();

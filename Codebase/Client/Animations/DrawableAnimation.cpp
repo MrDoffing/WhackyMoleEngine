@@ -335,13 +335,16 @@ void DrawableAnimation::setPlayerSpecificImplementation(bool state)
 
 void DrawableAnimation::setAnimation(int id, float speed)
 {
+	m_animationSpeed = speed;
+	setAnimation(id);
+}
+
+void DrawableAnimation::setAnimation(int id)
+{
 	m_currentAnimation = m_meshAnimation->getAnimation(id);
 	m_currentAnimationTime = 0.f;
 	m_currentKeyframeIndex = 0;
-	m_animationSpeed = speed;
 	m_currentFrameTime = 0;
-	//m_currentKeyframes = m_currentAnimation->getKeyframes();
-
 }
 
 void DrawableAnimation::setAnimationTime(float time)
@@ -502,43 +505,19 @@ void DrawableAnimation::blendAnimation(const Keyframe& currentFrame, const Keyfr
 		resultMat = blendMatrix(currentFrame.transforms[i], blendFrame.transforms[i], weight);
 		result.transforms[i] = resultMat;
 	}
-	//m_meshAnimation->updateCBufferMatrices(resultingKeyframe, m_cbuffer_boneMatrices);
 }
 
 float4x4 DrawableAnimation::blendMatrix(const float4x4& a, const float4x4& b, float weight)
 {
 	float4x4 resultMat;
 	DirectX::SimpleMath::Matrix::Lerp(a, b, weight, resultMat);
-
-
-	//float3 scale;
-	//float3 pos;
-	//DirectX::SimpleMath::Quaternion rot;
-	//a.Decompose(scale, rot, pos);
-
-	//float3 scale2;
-	//float3 pos2;
-	//DirectX::SimpleMath::Quaternion rot2;
-	//b.Decompose(scale2, rot2, pos2);
-
-	//float3 scaleResult;
-	//float3 posResult;
-	//DirectX::SimpleMath::Quaternion rotResult;
-	//DirectX::SimpleMath::Vector3::Lerp(scale, scale2, weight, scaleResult);
-	//DirectX::SimpleMath::Vector3::Lerp(pos, pos2, weight, posResult);
-	//DirectX::SimpleMath::Quaternion::Slerp(rot, rot2, weight, rotResult);
-
-	//float4x4 scaleMat = float4x4::CreateScale(scaleResult);
-	//float4x4 rotMat = float4x4::CreateFromQuaternion(rotResult);
-	//float4x4 posMat = float4x4::CreateTranslation(posResult);
-	//
-	//float4x4 resultMat =  scaleMat * rotMat * posMat;
-
-	return   resultMat;
+	return resultMat;
 }
 
 int DrawableAnimation::getCurrentAnimationId()
 {
+	if (m_currentAnimation == nullptr)
+		return -1;
 	int id = m_currentAnimation->getId();
 	return id;
 }

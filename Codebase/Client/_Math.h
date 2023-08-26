@@ -1,6 +1,29 @@
 #pragma once
 #include <random>
 
+/* Modulus operation that also affects negative values */
+static float Mod(float v, float mod)
+{
+	v = fmod(v, mod);
+	if (v < 0)
+		v = mod + v;
+	return v;
+}
+static int Mod(int v, int mod)
+{
+	v = v % mod;
+	if (v < 0)
+		v = mod + v;
+	return v;
+}
+
+/* Generate a random int between low to high */
+static float RandomInt(int low, int high)
+{
+	int randomInt = low + Mod(rand(), (high - low + 1));
+	return randomInt;
+}
+
 /* Generate a random float between low to high */
 static float RandomFloat(float low = 0.f, float high = 1.f)
 {
@@ -31,22 +54,6 @@ template <typename TYPE> static TYPE Clamp(TYPE v, TYPE v_min, TYPE v_max)
 template <typename VARTYPE> static VARTYPE Lerp(VARTYPE t1, VARTYPE t2, float mix)
 {
 	return (VARTYPE)(t1 * (1 - mix) + t2 * mix);
-}
-
-/* Modulus operation that also affects negative values */
-static float Mod(float v, float mod)
-{
-	v = fmod(v, mod);
-	if (v < 0)
-		v = mod + v;
-	return v;
-}
-static int Mod(int v, int mod)
-{
-	v = v % mod;
-	if (v < 0)
-		v = mod + v;
-	return v;
 }
 
 static float RadianToDegree(float rad)
