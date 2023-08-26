@@ -551,6 +551,11 @@ bool PlayerClient::isAlive()
 	return !m_dead;
 }
 
+float3 PlayerClient::getCenterPosition() const
+{
+	return getPosition() + float3(0, 0.33f / 2, 0);
+}
+
 void PlayerClient::hideTools(bool hide)
 {
 	//m_pickaxe.setVisibility(!hide);

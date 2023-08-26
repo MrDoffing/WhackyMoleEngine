@@ -206,8 +206,8 @@ void Dynamite::explode()
 		}
 	}
 
-	// If player is within explosition radius
-	float bombDistanceToPlayer = DirectX::SimpleMath::Vector3::Distance(scene->m_player.getPosition(), explosionPosition);
+	// If player is within explosion radius
+	float bombDistanceToPlayer = DirectX::SimpleMath::Vector3::Distance(scene->m_player.getCenterPosition(), explosionPosition);
 	GP::getInstance()->startBombVibration(bombDistanceToPlayer);
 	if (bombDistanceToPlayer <= m_blastRadius)
 	{

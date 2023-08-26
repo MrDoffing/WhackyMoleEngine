@@ -156,6 +156,7 @@ public:
 
 	void move(float3 dir, float dt, physx::PxControllerFilters filter = physx::PxControllerFilters());
 	void setPosition(float3 position) override;
+	float3 getCenterPosition() const;
 
 	void onShapeHit(const physx::PxControllerShapeHit& hit) override;
 	void onControllerHit(const physx::PxControllersHit& hit) override;
