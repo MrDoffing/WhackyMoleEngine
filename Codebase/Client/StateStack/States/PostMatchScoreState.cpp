@@ -69,6 +69,20 @@ void PostMatchScoreState::initScoreboard(std::array<ServerToClient::ScoreBoardEn
 			}
 			offset += teamStep; // extra padding between teams
 		}
+		// set colors on moles (temp solution)
+		qsort(entries.data(), nrOfPlayers, sizeof(ServerToClient::ScoreBoardEntry), scoreboardEntryCompareFunction);
+		const std::vector<std::shared_ptr<AnimationObject>>* animatedObjects = m_rootScene->getGameObjects<AnimationObject>();
+		if (animatedObjects) {
+			int nrOfAnimationToColor = min(nrOfPlayers, animatedObjects->size());
+			std::vector<std::shared_ptr<AnimationObject>> animatedObjectsCopy = *animatedObjects;
+			for (int i = 0; i < animatedObjectsCopy.size(); i++) {
+				if (i < nrOfAnimationToColor)
+					animatedObjectsCopy[i]->getAnimation().setColor(entries[i].color);
+				else
+					animatedObjectsCopy[i]->detachFromParent();
+			}
+		}
+
 		sectionSize = float2(660.f + 20.f, ((int)teamEntries.size() + nrOfPlayers) * (50.f + itemStep) - itemStep + ((int)teamEntries.size() - 1) * teamStep);
 	}
 	else {
