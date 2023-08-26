@@ -107,6 +107,24 @@ void Mineral::updateConstantBuffer()
 	m_objectBuffer.updateBuffer();
 }
 
+void Mineral::read_sceneNode_internal(std::ifstream& file)
+{
+	fileRead<int>(file, m_editProperties.typeIdx);
+	fileRead<int>(file, m_editProperties.colorIdx);
+
+	if (m_editProperties.typeIdx != -1)
+		setModelDestructionSteps(s_mineralSets[m_editProperties.typeIdx]);
+	if (m_editProperties.colorIdx != -1)
+		setColor(s_mineralColors[m_editProperties.colorIdx]);
+	initLight();
+}
+
+void Mineral::write_sceneNode_internal(std::ofstream& file)
+{
+	fileWrite<int>(file, m_editProperties.typeIdx);
+	fileWrite<int>(file, m_editProperties.colorIdx);
+}
+
 DrawableMesh& Mineral::getMesh()
 {
 	return m_mesh;
@@ -334,5 +352,30 @@ void Mineral::shake()
 	m_shakeIntensity = 0.15f;
 	m_shakeDuration = 0.2f;
 	m_shakeFade = m_shakeDuration * 0.9f;
+}
+
+void Mineral::imgui_edit()
+{
+	if (ImGui::BeginTabBar("TabBar")) {
+		if (ImGui::BeginTabItem("Transform")) {
+			ObjectNode::imgui_properties();
+			ImGui::EndTabItem();
+		}
+		if (ImGui::BeginTabItem("Mineral")) {
+			if (ImGui::InputInt("Mineral Type", &m_editProperties.typeIdx)) {
+				m_editProperties.typeIdx = Clamp<int>(m_editProperties.typeIdx, 0, s_mineralSets.size() - 1);
+				setModelDestructionSteps(s_mineralSets[m_editProperties.typeIdx]);
+			}
+			if (ImGui::InputInt("Mineral Color", &m_editProperties.colorIdx)) {
+				m_editProperties.colorIdx = Clamp<int>(m_editProperties.colorIdx, 0, s_mineralColors.size() - 1);
+				setColor(s_mineralColors[m_editProperties.colorIdx]);
+			}
+			if (ImGui::Button("Init Light")) {
+				initLight();
+			}
+			ImGui::EndTabItem();
+		}
+		ImGui::EndTabBar();
+	}
 }
 

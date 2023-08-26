@@ -9,6 +9,7 @@
 #include "AnimationObject.h"
 #include "LightSourceObject.h"
 #include "ObjectBranch.h"
+#include "Mineral.h"
 
 std::shared_ptr<GameObject> EditorState::createObject(CreateObjectType type) const
 {
@@ -23,6 +24,9 @@ std::shared_ptr<GameObject> EditorState::createObject(CreateObjectType type) con
 		break;
 	case EditorState::CreateObjectType::Animation:
 		ret = std::make_shared<AnimationObject>();
+		break;
+	case EditorState::CreateObjectType::Mineral:
+		ret = std::make_shared<Mineral>();
 		break;
 	case EditorState::CreateObjectType::Branch:
 		ret = std::make_shared<ObjectBranch>();
@@ -179,7 +183,7 @@ void EditorState::pickFocusPoint()
 	}
 }
 
-void EditorState::placeObjectAtFocus(ObjectNode* node)
+void EditorState::placeObjectAtFocus(ObjectNode* node, bool applyPosition, bool applyRotation)
 {
 	if (node == nullptr)
 		return;
@@ -188,8 +192,10 @@ void EditorState::placeObjectAtFocus(ObjectNode* node)
 		return;
 	float4x4 matrix = parent->getHierarchyMatrix();
 	float4x4 invMatrix = matrix.Invert();
-	node->setPosition(float3::Transform(m_focusPoint.getPosition(), invMatrix));
-	//node->lookTo(float3::TransformNormal(m_focusPoint.getUp(), invMatrix)); // little bit annoying to work with
+	if (applyPosition)
+		node->setPosition(float3::Transform(m_focusPoint.getPosition(), invMatrix));
+	if (applyRotation)
+		node->lookTo(float3::TransformNormal(m_focusPoint.getUp(), invMatrix)); // little bit annoying to work with
 }
 
 void EditorState::resetTransformEdit()
@@ -305,7 +311,7 @@ void EditorState::imgui_editor()
 				m_objectRoot->addChild(obj); // add to root node
 			}
 			// place at focus point
-			placeObjectAtFocus(obj.get());
+			placeObjectAtFocus(obj.get(), true, false);
 		}
 		ImGui::Separator();
 		ObjectNode* selection = m_selectedObjectNode;
@@ -368,7 +374,10 @@ void EditorState::update(double dt)
 		if (m_selectedObjectNode != nullptr) {
 			// move selected object to focus pointer
 			if (IO::get()->keyPressed(DirectX::Keyboard::P)) {
-				placeObjectAtFocus(m_selectedObjectNode);
+				placeObjectAtFocus(m_selectedObjectNode, true, false);
+			}
+			if (IO::get()->keyPressed(DirectX::Keyboard::O)) {
+				placeObjectAtFocus(m_selectedObjectNode, false, true);
 			}
 
 			// delete selection on key press

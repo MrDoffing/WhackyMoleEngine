@@ -15,14 +15,20 @@ void AnimationObject::read_sceneNode_internal(std::ifstream& file)
 {
 	std::string animName = fileRead(file);
 	int animId = fileRead<int>(file);
+	float speed = fileRead<float>(file);
+	bool looping = fileRead<bool>(file);
 	m_animation.load(animName);
-	m_animation.setAnimation(animId, 1.f);
+	m_animation.setAnimation(animId);
+	m_animation.setAnimationSpeed(speed);
+	m_animation.setLooping(looping);
 }
 
 void AnimationObject::write_sceneNode_internal(std::ofstream& file)
 {
 	fileWrite(file, m_animation.getAnimationName());
 	fileWrite(file, m_animation.getCurrentAnimationId());
+	fileWrite(file, m_animation.getAnimationSpeed());
+	fileWrite(file, m_animation.isLooping());
 }
 
 DirectX::BoundingBox AnimationObject::getLocalBoundingBox() const

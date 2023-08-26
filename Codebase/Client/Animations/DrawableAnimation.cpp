@@ -494,6 +494,9 @@ void DrawableAnimation::imgui_properties()
 		}
 		ImGui::EndCombo();
 	}
+	ImGui::InputFloat("Speed", &m_animationSpeed);
+	ImGui::Checkbox("Looping", &m_looping);
+
 }
 
 void DrawableAnimation::blendAnimation(const Keyframe& currentFrame, const Keyframe& blendFrame, float weight, Keyframe& result)

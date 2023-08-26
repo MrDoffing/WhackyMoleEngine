@@ -44,10 +44,19 @@ private:
 	int m_networkId = 0;
 	int m_shardCount = 0;
 
+	struct ImGuiEditProperties {
+		int typeIdx = -1;
+		int colorIdx = -1;
+	} m_editProperties;
+
 private:
 	void fillPipelineInstances();
 	void initConstantBuffer();
 	void updateConstantBuffer();
+
+	void read_sceneNode_internal(std::ifstream& file) override;
+	void write_sceneNode_internal(std::ofstream& file) override;
+
 protected:
 	virtual void _draw(const float4x4& matrix) override;
 	void setMaxHealth(float health);
@@ -90,4 +99,6 @@ public:
 	bool mineralRaycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 
 	void shake();
+
+	void imgui_edit() override;
 };

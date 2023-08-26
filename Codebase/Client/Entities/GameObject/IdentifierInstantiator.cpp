@@ -1,11 +1,13 @@
 #include "pch.h"
 #include "IdentifierInstantiator.h"
 
+#include "ObjectRoot.h"
 #include "MeshObject.h"
 #include "AnimationObject.h"
 #include "MarchingCubeHandler.h"
 #include "LightSourceObject.h"
 #include "ObjectBranch.h"
+#include "Mineral.h"
 
 IdentifierInstantiator IdentifierInstantiator::m_this;
 
@@ -18,6 +20,8 @@ IdentifierInstantiator::IdentifierInstantiator()
 	registerClass<MarchingCubeHandler>();
 	registerClass<LightSourceObject>();
 	registerClass<ObjectBranch>();
+	registerClass<ObjectRoot>();
+	registerClass<Mineral>();
 }
 
 std::shared_ptr<GameObject> IdentifierInstantiator::Create(ClassID cid)

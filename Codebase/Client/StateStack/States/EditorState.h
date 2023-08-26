@@ -18,12 +18,13 @@ private:
 		MarchingCube,
 		Mesh,
 		Animation,
+		Mineral,
 		Branch,
 		LightSource,
 		LENGTH
 	};
 	const std::string CreateObjectTypeStrings[(uint8_t)CreateObjectType::LENGTH] = {
-		"MarchingCube", "Mesh", "Animation", "Branch", "LightSource"
+		"MarchingCube", "Mesh", "Animation", "Mineral", "Branch", "LightSource"
 	};
 
 	CreateObjectType m_selectedObjectType = CreateObjectType::Mesh;
@@ -77,7 +78,7 @@ private:
 	void pickObjectSelection();
 	void pickFocusPoint();
 
-	void placeObjectAtFocus(ObjectNode* node);
+	void placeObjectAtFocus(ObjectNode* node, bool applyPosition, bool applyRotation);
 
 	void resetTransformEdit();
 	void applyTransformEdit();
