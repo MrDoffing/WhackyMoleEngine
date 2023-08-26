@@ -91,6 +91,7 @@ void MeshRepository::meshPreloader()
 	meshList.push_back("powerup_cluster.fbx");
 	meshList.push_back("powerup_infGrapple.fbx");
 	meshList.push_back("powerup_quickpick.fbx");
+	meshList.push_back("powerup_scanEnemy.fbx");
 
 	//Decor
 	meshList.push_back("wallMush_0_0.fbx");
