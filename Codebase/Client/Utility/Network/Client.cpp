@@ -162,6 +162,15 @@ void Client::handlePackages()
 					m_powerupMutex->unlock();
 				}
 			}
+			else if(type == ServerToClient::packageType::ActivatePowerup) 
+			{
+				NetworkPowerup p;
+				incomingPacket >> p;
+
+				m_powerupMutex->lock();
+				m_powerupEvents->push_back(p);
+				m_powerupMutex->unlock();
+			}
 			else if (type == ServerToClient::packageType::PowerupBoxEvent)
 			{
 				std::vector<NetworkPowerupBox> vec;

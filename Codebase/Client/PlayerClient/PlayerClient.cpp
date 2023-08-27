@@ -738,6 +738,16 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 	}
 }
 
+void PlayerClient::setPowerupPickUp(bool state)
+{
+	m_isPickingUpPowerups = state;
+}
+
+bool PlayerClient::isPickingUpPowerups() const
+{
+	return m_isPickingUpPowerups;
+}
+
 physx::PxRaycastBuffer PlayerClient::hitscanRay()
 {
 	physx::PxScene* scene = Physics::get()->getScene();

@@ -14,6 +14,7 @@ Controls::Controls()
 	m_defaultBindings[ControlFunction::THROW].m_keyboardKey = DirectX::Keyboard::Keys(-1);
 	m_defaultBindings[ControlFunction::DIG].m_keyboardKey = DirectX::Keyboard::Keys(-1);
 	m_defaultBindings[ControlFunction::SCAN].m_keyboardKey = DirectX::Keyboard::Keys::Q;
+	m_defaultBindings[ControlFunction::ACTIVATEPOWERUP].m_keyboardKey = DirectX::Keyboard::Keys::R;
 	m_defaultBindings[ControlFunction::INTERACT].m_keyboardKey = DirectX::Keyboard::Keys::F;
 	m_defaultBindings[ControlFunction::PAUSE].m_keyboardKey = DirectX::Keyboard::Keys::Escape;
 	m_defaultBindings[ControlFunction::SCOREBOARD].m_keyboardKey = DirectX::Keyboard::Keys::Tab;
@@ -27,6 +28,7 @@ Controls::Controls()
 	m_defaultBindings[ControlFunction::THROW].m_mouseButton = IO::MouseButton::RIGHT;
 	m_defaultBindings[ControlFunction::DIG].m_mouseButton = IO::MouseButton::LEFT;
 	m_defaultBindings[ControlFunction::SCAN].m_mouseButton = IO::MouseButton(-1);
+	m_defaultBindings[ControlFunction::ACTIVATEPOWERUP].m_mouseButton = IO::MouseButton(-1);
 	m_defaultBindings[ControlFunction::INTERACT].m_mouseButton = IO::MouseButton(-1);
 	m_defaultBindings[ControlFunction::PAUSE].m_mouseButton = IO::MouseButton(-1);
 	m_defaultBindings[ControlFunction::SCOREBOARD].m_mouseButton = IO::MouseButton(-1);
@@ -40,6 +42,7 @@ Controls::Controls()
 	m_defaultBindings[ControlFunction::THROW].m_gamePadButton = GamePadButton::LT;
 	m_defaultBindings[ControlFunction::DIG].m_gamePadButton = GamePadButton::RT;
 	m_defaultBindings[ControlFunction::SCAN].m_gamePadButton = GamePadButton::RS;
+	m_defaultBindings[ControlFunction::ACTIVATEPOWERUP].m_gamePadButton = GamePadButton::RB;
 	m_defaultBindings[ControlFunction::INTERACT].m_gamePadButton = GamePadButton::X;
 	m_defaultBindings[ControlFunction::PAUSE].m_gamePadButton = GamePadButton::START;
 	m_defaultBindings[ControlFunction::SCOREBOARD].m_gamePadButton = GamePadButton::Y;

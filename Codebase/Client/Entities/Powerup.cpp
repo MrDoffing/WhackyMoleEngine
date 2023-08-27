@@ -27,12 +27,13 @@ void Powerup::update(double dt)
 	{
 		Scene* scene = getScene();
 		float distanceToPlayer = (scene->m_player.getPosition() - getPosition()).Length();
-		if (distanceToPlayer < m_grabDistance)
+		if (distanceToPlayer < m_grabDistance && scene->m_player.isPickingUpPowerups())
 		{
 			// player
 			AudioController::getInstance()->quickPlay("mineral_pickup", 1.0f, 0.7f); // todo: unikt ljud
 
 			NetworkPowerup p;
+			p.messageType = NetworkPowerup::MessageType::Claim;
 			p.claimId = Client::getInstance()->m_clientId;
 			p.networkId = m_networkId;
 			p.type = m_powerupType;

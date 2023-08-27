@@ -28,6 +28,12 @@ struct SpawnPowerUp : TypedEvent<SpawnPowerUp>
 	SpawnPowerUp(float3 i) : position(i) { dispatch(); };
 };
 
+struct Event_PickedUpPowerup : TypedEvent<Event_PickedUpPowerup>
+{
+	int type = -1; //PowerupType 
+	int clientId = -1; // player claimer
+};
+
 struct Event_PowerupEffect : TypedEvent<Event_PowerupEffect>
 {
 	int type = -1; //PowerupType 

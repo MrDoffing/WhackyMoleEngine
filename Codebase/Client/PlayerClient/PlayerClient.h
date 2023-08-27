@@ -22,6 +22,8 @@ private:
 	float m_currentHealth;
 	int m_tempSaveMineralValue = 0; // Used for saving the amount of minerals in inventory for deathevent to be printed in UI
 
+	bool m_isPickingUpPowerups = true;
+
 	// Offline/Sandbox variables
 	int m_sandboxInventory = 0;
 
@@ -170,5 +172,8 @@ public:
 	bool isPowerupActive(PowerupType type) const;
 
 	void changeAnimation( NetShared::AnimationEvent::AnimationType enumType, float speed = 1.f);
+
+	void setPowerupPickUp(bool state);
+	bool isPickingUpPowerups() const;
 	
 };

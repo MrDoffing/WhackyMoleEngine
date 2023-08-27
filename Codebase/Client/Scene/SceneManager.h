@@ -7,7 +7,7 @@
 
 /*
  Acts as an interface for a scene.
- Handles updating and drawing of the scene. 
+ Handles updating and drawing of the scene.
  This interface shall specifically handle behavior and rendering of 3D gameplay.
 */
 class SceneManager : public EventListener
@@ -53,15 +53,22 @@ private:
 		float timer = 0;
 		// Returns true if effect duration has ended
 		bool update(double dt) {
-			timer = max(timer - (float)dt, 0);
-			return (timer <= 0.f);
+			if (timer > 0.f) {
+				timer = max(timer - (float)dt, 0);
+				return (timer <= 0.f);
+			}
+			return false;
 		}
-		PowerupEffectInstance(NetworkPowerup _info, float duration) : info(_info), timer(duration) {}
+		PowerupEffectInstance(NetworkPowerup _info = NetworkPowerup(), float duration = 0.f) : info(_info), timer(duration) {}
 	};
-	std::vector<PowerupEffectInstance> m_powerupEffectInstances;
+	std::array<PowerupEffectInstance, (int)PowerupType::LENGTH> m_powerupEffectInstances;
+
+	const int m_powerupStorageCapacity = 2;
+	std::vector<NetworkPowerup> m_storedPowerups;
+
 	//int m_powerupBoxesSpawned = 0;
 	//int m_powerupsSpawned = 0;
-	
+
 	void gameModeUpdate(IO* io, float dt);
 	void updateEnemies(double dt);
 	void updateBombs(double dt);

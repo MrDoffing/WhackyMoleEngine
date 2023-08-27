@@ -383,6 +383,19 @@ void Lobby::handlePackages()
 				if (m_game->removePowerup(p))
 					m_powerUpEventQueue.push_back(p);
 			}
+			else if (type == ClientToServer::packageType::ActivatePowerUp)
+			{
+				NetworkPowerup p;
+				csm.packet >> p;
+
+				sf::Packet msg;
+				msg << ServerToClient::packageType::ActivatePowerup;
+				msg << p;
+				for (auto& iPlayer : *m_lobbyPlayers)
+					iPlayer->getClient()->sendPacket(msg);
+				for (auto& iSpectator : *m_spectators)
+					iSpectator->getClient()->sendPacket(msg);
+			}
 			else if (type == ClientToServer::packageType::DamagePowerupBox)
 			{
 				NetworkPowerupBox p;

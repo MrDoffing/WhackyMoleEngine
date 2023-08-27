@@ -93,6 +93,11 @@ struct TeamColors
 
 struct NetworkPowerup
 {
+	enum MessageType {
+		Spawn,
+		Claim,
+		Activate
+	} messageType = Spawn;
 	int networkId = -1;
 	int claimId = -1;
 	float3 position;
@@ -353,6 +358,7 @@ struct ClientToServer
 		DamagePowerupBox,
 		DamageDecor,
 		ClaimPowerUp,
+		ActivatePowerUp,
 		Animation,
 		LostUDP,
 		RegainUDP,
@@ -443,6 +449,7 @@ struct ServerToClient
 		KillfeedData,
 		PowerupBoxEvent,
 		PowerupEvent,
+		ActivatePowerup,
 		DamageDecorEvent,
 		Animation,
 		ShardClaimed,
@@ -925,6 +932,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::Header& data)
 //PowerupEvent
 inline sf::Packet& operator << (sf::Packet& packet, const NetworkPowerup& data)
 {
+	packet << (int)data.messageType;
 	packet << data.networkId;
 	packet << data.claimId;
 	packet << data.position;
@@ -933,6 +941,9 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetworkPowerup& data)
 }
 inline sf::Packet& operator >>(sf::Packet& packet, NetworkPowerup& data)
 {
+	int type;
+	packet >> type;
+	data.messageType = (NetworkPowerup::MessageType)type;
 	packet >> data.networkId;
 	packet >> data.claimId;
 	packet >> data.position;

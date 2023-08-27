@@ -13,6 +13,7 @@
 #include "PlayerInformation.h"
 #include "HotSpotEventNotice.h"
 #include "ThreadedResource.h"
+#include "PowerupSlots.h"
 
 class PlayState : public StateItem, public EventListener
 {
@@ -32,15 +33,22 @@ private:
 	bool m_inPauseMenu = false;
 	bool m_renderHud = true;
 
-	//Power-Up timers and text
+	//Power-Up timers
 	struct PowerupEffectUIInfo {
 		float timer = 0;
 		float duration = 0;
 		bool isActive() const { return timer > 0.f; }
 	};
 	std::array<PowerupEffectUIInfo, (size_t)PowerupType::LENGTH> m_powerupEffectStateList;
+
+	// Pop up text for powerup pick up
+	const float m_powerupPickUpPopupDuration = 2.f;
+	float m_powerupPickUpPopupTimer = 0.f;
 	std::unique_ptr<Text> m_powerUpText;
-	
+
+	// Powerup slot UI
+	std::unique_ptr<PowerupSlots> m_UIPowerupSlots;
+
 	//Cooldown widgets
 	std::unique_ptr<Cooldown> m_bombCooldown;
 	std::unique_ptr<Cooldown> m_grappleCooldown;

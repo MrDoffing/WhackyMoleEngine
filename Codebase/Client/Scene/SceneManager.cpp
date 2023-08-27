@@ -11,6 +11,7 @@
 #include "Powerup.h"
 #include "ClusterBomb.h"
 #include "Worm.h"
+#include "Controls.h"
 
 void SceneManager::gameModeUpdate(IO* io, float dt)
 {
@@ -515,16 +516,14 @@ void SceneManager::updatePowerups(double dt)
 	{
 		NetworkPowerup p = powerUps->front();
 		if (p.type != -1) {
-			//Power up has not been claimed
-			if (p.claimId == -1)
+			if (p.messageType == NetworkPowerup::MessageType::Spawn)
 			{
 				std::shared_ptr<Powerup> pu = m_scene.createGameObject<Powerup>();
 				pu->setPowerupType((PowerupType)p.type);
 				pu->setPosition(p.position);
 				pu->setNetworkId(p.networkId);
-
 			}
-			else //Power up is claimed
+			else if (p.messageType == NetworkPowerup::MessageType::Claim)
 			{
 				const std::vector<std::shared_ptr<Powerup>>* vec = m_scene.getGameObjects<Powerup>();
 
@@ -538,8 +537,25 @@ void SceneManager::updatePowerups(double dt)
 					}
 				}
 
+				// Store powerup
+				bool isLocalClient = (p.claimId == Client::getInstance()->m_clientId);
+				if (isLocalClient) {
+					if (m_storedPowerups.size() < m_powerupStorageCapacity) // if has capacity
+						m_storedPowerups.push_back(p);
+					bool hasCapacity = (m_storedPowerups.size() < m_powerupStorageCapacity);
+					m_scene.m_player.setPowerupPickUp(hasCapacity); // can only pickup powerups if have capacity
+				}
+
+				// dispatch event
+				Event_PickedUpPowerup pickUpPowerupEvent;
+				pickUpPowerupEvent.type = p.type;
+				pickUpPowerupEvent.clientId = p.claimId;
+				pickUpPowerupEvent.dispatch();
+
+			}
+			else if (p.messageType == NetworkPowerup::MessageType::Activate) {
 				// Create powerup effect instance
-				m_powerupEffectInstances.push_back(PowerupEffectInstance(p, m_powerupsDuration[p.type]));
+				m_powerupEffectInstances[p.type] = PowerupEffectInstance(p, m_powerupsDuration[p.type]);
 
 				// Dispatch event
 				Event_PowerupEffect powerupEvent;
@@ -556,6 +572,19 @@ void SceneManager::updatePowerups(double dt)
 		Client::getInstance()->m_powerupMutex->unlock();
 	}
 
+	// Activate stored powerup
+	if (Controls::controlPressed(Controls::ControlFunction::ACTIVATEPOWERUP) && m_storedPowerups.size() > 0) {
+		NetworkPowerup p = m_storedPowerups.front();
+		m_storedPowerups.erase(m_storedPowerups.begin());
+
+		p.messageType = NetworkPowerup::MessageType::Activate;
+
+		// send message to server
+		Client::getInstance()->sendTCPData(ClientToServer::packageType::ActivatePowerUp, p);
+
+		m_scene.m_player.setPowerupPickUp(true); // may pick up powerups
+	}
+
 	// Update powerup effect instances
 	for (size_t i = 0; i < m_powerupEffectInstances.size(); i++)
 	{
@@ -568,10 +597,6 @@ void SceneManager::updatePowerups(double dt)
 			powerupEvent.duration = m_powerupsDuration[instance.info.type];
 			powerupEvent.isActivated = false;
 			powerupEvent.dispatch();
-
-			// remove effect instance
-			m_powerupEffectInstances.erase(m_powerupEffectInstances.begin() + i);
-			i--;
 		}
 	}
 }
@@ -1139,8 +1164,8 @@ void SceneManager::createCave()
 
 		// Create Worms
 		createWorms(10);
-}
-}
+	}
+	}
 
 SceneManager::SceneManager()
 {
@@ -1163,7 +1188,7 @@ void SceneManager::onEvent(const Event* e)
 	{
 		const SpawnPowerUp* v = static_cast<const SpawnPowerUp*>(e);
 		generatePowerup(v->position);
-	}	
+	}
 	if (PlayerDeadEvent::getEventID() == id)
 	{
 		const PlayerDeadEvent* v = static_cast<const PlayerDeadEvent*>(e);

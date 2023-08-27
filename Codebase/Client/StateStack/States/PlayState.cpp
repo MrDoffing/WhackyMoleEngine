@@ -157,6 +157,33 @@ void PlayState::onEvent(const Event* e)
 			* Powerups will be disabled in update when local timer reaches zero.
 			*/
 			setPowerupUIProperties((PowerupType)data->type, data->isActivated);
+
+			m_UIPowerupSlots->popPowerup();
+		}
+	}
+	else if (Event_PickedUpPowerup::getEventID() == id) {
+		const Event_PickedUpPowerup* data = static_cast<const Event_PickedUpPowerup*>(e);
+		bool isLocalClient = (data->clientId == Client::getInstance()->m_clientId);
+		if (isLocalClient) {
+			PowerupType type = (PowerupType)data->type;
+			switch (type)
+			{
+			case Cluster:
+				m_powerUpText->setText(L"Cluster bombs picked up!");
+				break;
+			case FastPick:
+				m_powerUpText->setText(L"Quick pickaxe picked up!");
+				break;
+			case QuickGrapple:
+				m_powerUpText->setText(L"Infinite grapple picked up!");
+				break;
+			case EnemyOnScanner:
+				m_powerUpText->setText(L"Heat scanner picked up!");
+				break;
+			}
+			m_powerupPickUpPopupTimer = m_powerupPickUpPopupDuration; // reset timer
+
+			m_UIPowerupSlots->pushPowerup(type);
 		}
 	}
 	else if (BenchmarkEvent::getEventID() == id)
@@ -326,6 +353,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<RenderHitMarkerEvent>();
 	EventListener::attach<UpdateKillfeedEvent>();
 	EventListener::attach<Event_PowerupEffect>();
+	EventListener::attach<Event_PickedUpPowerup>();
 	EventListener::attach<BenchmarkEvent>();
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
@@ -454,6 +482,10 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_tipsLibrary.push_back(L"Moles' desire for minerals have always been one of the world's greatest mysteries");
 
 	m_tipsText->setText(m_tipsLibrary[rand() % m_tipsLibrary.size()]);
+
+	m_UIPowerupSlots = std::make_unique<PowerupSlots>();
+	m_UIPowerupSlots->setTranslation(150, 150);
+	m_UIPowerupSlots->setSkew(float2(0.f, 5.f));
 }
 
 void PlayState::init()
@@ -766,6 +798,9 @@ void PlayState::update(double dt)
 				}
 			}
 		}
+
+		// update powerup pickup popup timer
+		m_powerupPickUpPopupTimer = max(m_powerupPickUpPopupTimer - (float)dt, 0);
 	}
 
 	// update loading screen
@@ -918,12 +953,7 @@ void PlayState::drawUI()
 					m_dead->render();
 				}
 
-				bool renderPowerupPopUpText = false;
-				for (auto& powerupInfo : m_powerupEffectStateList) {
-					if (powerupInfo.isActive() && powerupInfo.timer > powerupInfo.duration - 2.f)
-						renderPowerupPopUpText = true;
-				}
-				if (renderPowerupPopUpText)
+				if (m_powerupPickUpPopupTimer > 0.f)
 					m_powerUpText->render();
 
 				if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
@@ -985,6 +1015,8 @@ void PlayState::drawUI()
 			Profiler::start("Hotspot");
 			m_hotspotNotice->render();
 			Profiler::stop();
+
+			m_UIPowerupSlots->render();
 		}
 		else
 		{
