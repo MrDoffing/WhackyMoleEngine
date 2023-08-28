@@ -564,6 +564,12 @@ void SceneManager::updatePowerups(double dt)
 				powerupEvent.duration = m_powerupsDuration[p.type];
 				powerupEvent.isActivated = true;
 				powerupEvent.dispatch();
+
+				// Play Sound
+				AudioController::getInstance()->quickPlay("mineral_pickup", 1.0f, 0.5f); // TODO: unikt ljud
+
+				// enable powerup pickup
+				m_scene.m_player.setPowerupPickUp(true);
 			}
 		}
 
@@ -581,8 +587,6 @@ void SceneManager::updatePowerups(double dt)
 
 		// send message to server
 		Client::getInstance()->sendTCPData(ClientToServer::packageType::ActivatePowerUp, p);
-
-		m_scene.m_player.setPowerupPickUp(true); // may pick up powerups
 	}
 
 	// Update powerup effect instances

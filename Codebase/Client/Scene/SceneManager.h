@@ -4,6 +4,7 @@
 #include "StationLocaliser.h"
 #include "BombWarningHandler.h"
 #include "ThreadedResource.h"
+#include "Sound.h"
 
 /*
  Acts as an interface for a scene.
@@ -51,15 +52,20 @@ private:
 	struct PowerupEffectInstance {
 		NetworkPowerup info;
 		float timer = 0;
+		bool active = false;
 		// Returns true if effect duration has ended
 		bool update(double dt) {
-			if (timer > 0.f) {
+			if (active) {
 				timer = max(timer - (float)dt, 0);
-				return (timer <= 0.f);
+				if (timer <= 0.f) {
+					active = false;
+					return true;
+				}
+				return false;
 			}
 			return false;
 		}
-		PowerupEffectInstance(NetworkPowerup _info = NetworkPowerup(), float duration = 0.f) : info(_info), timer(duration) {}
+		PowerupEffectInstance(NetworkPowerup _info = NetworkPowerup(), float duration = 0.f) : info(_info), timer(duration) { active = true; }
 	};
 	std::array<PowerupEffectInstance, (int)PowerupType::LENGTH> m_powerupEffectInstances;
 

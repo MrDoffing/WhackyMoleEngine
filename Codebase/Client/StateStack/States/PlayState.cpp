@@ -285,6 +285,7 @@ void PlayState::setPowerupUIProperties(PowerupType type, bool isActive)
 			m_powerUpText->setText(L"Cluster bombs picked up!");
 		}
 		else {
+			m_bombCooldown->updateCooldown(0.0f);
 			m_bombCooldown->setWidgetColor(0x8d8e9e);
 			m_bombCooldown->setOutlineColor(0xffffff);
 			m_bombCooldown->setIcon(L"bomb.svg");
@@ -299,6 +300,7 @@ void PlayState::setPowerupUIProperties(PowerupType type, bool isActive)
 			AudioController::getInstance()->quickPlay("ChainsawStart");
 		}
 		else {
+			m_pickaxeCooldown->updateCooldown(0.0f);
 			m_pickaxeCooldown->setWidgetColor(0x8d8e9e);
 			m_pickaxeCooldown->setOutlineColor(0xffffff);
 			m_pickaxeCooldown->setIcon(L"pickaxe.svg");
@@ -312,6 +314,7 @@ void PlayState::setPowerupUIProperties(PowerupType type, bool isActive)
 			m_powerUpText->setText(L"Infinite grapple picked up!");
 		}
 		else {
+			m_grappleCooldown->updateCooldown(0.0f);
 			m_grappleCooldown->setWidgetColor(0x8d8e9e);
 			m_grappleCooldown->setOutlineColor(0xffffff);
 			m_grappleCooldown->setIcon(L"grapple.svg");
@@ -325,6 +328,7 @@ void PlayState::setPowerupUIProperties(PowerupType type, bool isActive)
 			m_powerUpText->setText(L"Heat scanner picked up!");
 		}
 		else {
+			m_scannerCooldown->updateCooldown(0.0f);
 			m_scannerCooldown->setWidgetColor(0x8d8e9e);
 			m_scannerCooldown->setOutlineColor(0xffffff);
 			//m_scannerCooldown->setIcon(L"scan.svg");
@@ -484,8 +488,8 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_tipsText->setText(m_tipsLibrary[rand() % m_tipsLibrary.size()]);
 
 	m_UIPowerupSlots = std::make_unique<PowerupSlots>();
-	m_UIPowerupSlots->setTranslation(150, 150);
-	m_UIPowerupSlots->setSkew(float2(0.f, 5.f));
+	m_UIPowerupSlots->setTranslation(screenSize - float2(430, 75));
+	//m_UIPowerupSlots->setSkew(float2(0.f, 5.f));
 }
 
 void PlayState::init()
