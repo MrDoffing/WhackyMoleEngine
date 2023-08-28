@@ -11,7 +11,6 @@ private:
 	float m_radius = 50.f;
 	std::array<SVGLoader, (int)PowerupType::LENGTH> m_powerupSymbols;
 	std::vector<PowerupType> m_powerups;
-	Text m_text;
 	Text m_buttonText;
 
 	DynamicBrush m_radialBrush;

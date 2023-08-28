@@ -19,7 +19,6 @@ void PowerupSlots::draw(const D2D1::Matrix3x2F& transform)
 
 	drawSlot(D2D1::Matrix3x2F::Translation(offset_x, offset_y) * transform, r_sub, secondPowerup);
 
-	//m_text.render(transform);
 	m_buttonText.render(transform);
 }
 
@@ -71,10 +70,6 @@ PowerupSlots::PowerupSlots()
 		m_backgroundBrushes[i].createRadialGradient(float2(0, 0), float2(1, 1) * m_radius, float2(0, 0), innerCol, outerCol);
 	}
 	m_emptyBackgroundBrush.createRadialGradient(float2(0, 0), float2(1, 1) * m_radius, float2(0, 0), Color(0x333333, 0.75f), Color(0x111111, 0.75f));
-
-	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	m_text = Text(GridPosition(float2(), float2(250, 30), HorAlign::Left, VerAlign::Bottom), textFormat, L"Powerup Slots");
-	m_text.setTranslation(-m_radius * 2 - 10, -m_radius - 10);
 
 	std::shared_ptr<TextFormat> helpFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
 	std::wstring buttonHelperString = Controls::getInstance()->getKeyboardString(Controls::ControlFunction::ACTIVATEPOWERUP);
