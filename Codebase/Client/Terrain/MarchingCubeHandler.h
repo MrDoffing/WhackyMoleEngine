@@ -28,6 +28,8 @@ private:
 	static const int s_nrCubes = 16;
 	MarchingCube m_mcs[s_nrCubes][s_nrCubes][s_nrCubes];
 
+
+	std::bitset<s_nrCubes * s_nrCubes * s_nrCubes> m_marchingCubeQueueLookup; // quick way of checking if cube data is updated. Used together with queue.
 	std::vector<int3> m_marchingCubeQueue;
 	std::list<int3> m_oldIDs;	// last frame's active IDs
 
@@ -91,6 +93,10 @@ private:
 	float3 translateWorldToDataSpace(float3 worldPos) const;
 	float3 translateWorldToLocalSpace(float3 worldPos) const;
 
+	// Adds cube index to update queue.
+	// Returns true if not already added.
+	bool queueMarchingCube(int3 cubeIdx);
+
 	// override Drawable
 	void _draw(const float4x4& matrix) override;
 	void _update(double dt) override;
@@ -128,7 +134,7 @@ public:
 	*/
 	bool shortRaycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 	bool shortRaycast_localSpace(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
-	
+
 	bool raycast_localSpace(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal) override;
 
 	/* Returns information on latest raycast call */

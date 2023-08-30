@@ -65,7 +65,8 @@ private:
 			}
 			return false;
 		}
-		PowerupEffectInstance(NetworkPowerup _info = NetworkPowerup(), float duration = 0.f) : info(_info), timer(duration) { active = true; }
+		PowerupEffectInstance(NetworkPowerup _info, float duration) : info(_info), timer(duration) { active = true; }
+		PowerupEffectInstance() {}
 	};
 	std::array<PowerupEffectInstance, (int)PowerupType::LENGTH> m_powerupEffectInstances;
 
