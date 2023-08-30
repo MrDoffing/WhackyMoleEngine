@@ -49,6 +49,24 @@ void StationLocaliser::update(double dt)
 	else
 		m_timer = Clamp<float>(m_timer - (float)dt * (1.f / m_timeEndFade), 0, 1);
 	m_iconAlpha = Map(m_timer, 0, 1, 0, m_baseAlpha);
+
+	// Determine alpha of hotspot icons. Always show them when a new hotspot spawns
+	if (m_hotspotTimer < m_hotspotVisibilityDuration)
+	{
+		m_hotspotTimer += (float)dt;
+		if (m_hotspotTimer < m_hotspotVisibilityDuration - m_timeEndFade || scannerActive)
+			m_hotspotTimerFade = Clamp<float>(m_hotspotTimerFade + (float)dt * (1.f / m_timeStartFade), 0, 1);
+		else
+			m_hotspotTimerFade = Clamp<float>(m_hotspotTimerFade - (float)dt * (1.f / m_timeEndFade), 0, 1);
+		m_hotspotIconAlpha = Map(m_hotspotTimerFade, 0, 1, 0, m_baseAlpha);
+	}
+	else
+		m_hotspotIconAlpha = m_iconAlpha;
+}
+
+void StationLocaliser::showHotspots()
+{
+	m_hotspotTimer = 0.f;
 }
 
 void StationLocaliser::drawUI()
@@ -134,17 +152,17 @@ void StationLocaliser::drawUI()
 		float4 hPos;
 		if (camera.isPointInsideFrustum(position, hPos)) {
 			float2 uv = float2(Map(hPos.x, -1, 1, 0, 1), 1 - Map(hPos.y, -1, 1, 0, 1)); // transform [-1, 1] -> [0, 1]
-			drawIcon(m_icons[1], uv, 0, scale, m_iconAlpha);
+			drawIcon(m_icons[1], uv, 0, scale, m_hotspotIconAlpha);
 		}
 		else {
 			float angle = 0;
 			float2 uv = camera.getScreenEdgeCoordinateFromWorldPosition(position, 0.25f, angle);
-			drawIcon(m_icons[1], uv, 0, scale, m_iconAlpha);
+			drawIcon(m_icons[1], uv, 0, scale, m_hotspotIconAlpha);
 			drawIcon(m_arrow,
 				uv + float2(cos(-angle) / camera.projectionProperties().m_aspectRatio, sin(-angle)) * 400 * scale / clientSize,
 				angle,
 				scale * 0.5f,
-				m_iconAlpha);
+				m_hotspotIconAlpha);
 		}
 	}
 	Profiler::stop();

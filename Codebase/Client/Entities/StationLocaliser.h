@@ -9,13 +9,19 @@ private:
 	const float m_edgeOffset = 0.15f; // arrows offset to the edge
 	const float2 m_scaleDistanceRange = float2(1, 15); // distance units to scale from min to max for icons
 	const float2 m_stationIcon_scaleRange = float2(0.12f, 0.35f); // min max scale for station icons
-	const float m_baseAlpha = 0.65f; // maximum alpha value in animation
+	const float m_baseAlpha = 0.8f; // maximum alpha value in animation
 	const float m_timeStartFade = 0.2f; // fade in time in seconds
 	const float m_timeEndFade = 0.5f; // fade out time in seconds
 
 	// Animation Variables
 	float m_timer = 0; // tracks animation
 	float m_iconAlpha = 0.f; // tracks icons alpha
+
+	// Separate variables for hotspot icons to show them indepentendtly after new hotspot spawns
+	const float m_hotspotVisibilityDuration = 3.5f;
+	float m_hotspotIconAlpha = 0.f;
+	float m_hotspotTimerFade = 0.f;
+	float m_hotspotTimer = m_hotspotVisibilityDuration;
 
 	// Icons
 	SVGLoader m_arrow;
@@ -32,6 +38,7 @@ private:
 public:
 
 	void update(double dt);
+	void showHotspots();
 
 	void drawUI();
 

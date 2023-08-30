@@ -1071,6 +1071,7 @@ void SceneManager::update(double dt)
 	if (gameTimeLeft != gameTimeSetting && gameTimeLeft > 0.f && spawnInterval != 0)
 	{
 		int timeInMatch = gameTimeSetting - (int)std::ceil(gameTimeLeft);
+		timeInMatch -= 120; //No hotspots during first two minutes
 		if (m_nrOfHotSpotsPlaced < timeInMatch / spawnInterval)
 		{
 			m_nrOfHotSpotsPlaced++;
@@ -1079,6 +1080,7 @@ void SceneManager::update(double dt)
 
 			Client* networkClient = Client::getInstance();
 			generateHotSpot();
+			m_stationLocaliser.showHotspots();
 		}
 	}
 
