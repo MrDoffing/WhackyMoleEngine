@@ -774,6 +774,15 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 		std::shared_ptr<ImpenetrableBox> box = std::make_shared<ImpenetrableBox>((boxPositions[i] * 0.98f + float3(0.5f)) * m_scene.m_mc->getScale(), m_scene.m_mc->getScale());
 		m_scene.addGameObject(box);
 	}
+
+	// generate terrain meshes
+	if (m_scene.m_EnableTerrainCollision)
+		m_scene.m_mc->runAllMarchingCubes(*Physics::get());
+	else
+		m_scene.m_mc->runAllMarchingCubes();
+
+	// place decor
+	m_scene.m_mc->placeDecor();
 }
 
 void SceneManager::generateHotSpot()
@@ -978,6 +987,9 @@ void SceneManager::update(double dt)
 	IO* io = IO::get();
 	Physics* physics = Physics::get();
 
+	if (io->keyPressed(DirectX::Keyboard::K))
+		m_scene.m_mc->smoothTerrain();
+
 	Profiler::start("GameMode");
 	gameModeUpdate(io, (float)dt);
 	Profiler::stop();
@@ -1167,7 +1179,7 @@ void SceneManager::createCave()
 		m_syncedCaveCreated = false;
 
 		// Create Worms
-		createWorms(10);
+		//createWorms(10);
 	}
 	}
 

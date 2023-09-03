@@ -1,6 +1,12 @@
 #pragma once
 #include <random>
 
+/* Normalizes vector and returns it */
+static float3 Normalize(float3 v) {
+	v.Normalize();
+	return v;
+}
+
 /* Modulus operation that also affects negative values */
 static float Mod(float v, float mod)
 {

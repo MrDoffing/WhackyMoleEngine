@@ -26,10 +26,22 @@ public:
 	};
 private:
 	static const int s_nrCubes = 16;
+	static const int s_totalCubes = s_nrCubes * s_nrCubes * s_nrCubes;
 	MarchingCube m_mcs[s_nrCubes][s_nrCubes][s_nrCubes];
 
+	struct DecorCollection {
+		std::string m_name;
+		struct DecorInstance {
+			float4x4 matrix;
+			float3 color;
+		};
+		std::vector<DecorInstance> m_instances;
+		DecorCollection(std::string name) : m_name(name) {}
+	};
+	std::vector<DecorCollection> m_decor;
 
-	std::bitset<s_nrCubes * s_nrCubes * s_nrCubes> m_marchingCubeQueueLookup; // quick way of checking if cube data is updated. Used together with queue.
+
+	std::bitset<s_totalCubes> m_marchingCubeQueueLookup; // quick way of checking if cube data is updated. Used together with queue.
 	std::vector<int3> m_marchingCubeQueue;
 	std::list<int3> m_oldIDs;	// last frame's active IDs
 
@@ -94,8 +106,11 @@ private:
 	float3 translateWorldToLocalSpace(float3 worldPos) const;
 
 	// Adds cube index to update queue.
-	// Returns true if not already added.
+	// Returns true if added to queue.
 	bool queueMarchingCube(int3 cubeIdx);
+	// Adds pixel's cube index to update queue and aand adjacent cubes the pixel is edgeing.
+	// Returns true if added to queue.
+	bool queueMarchingCube_pixelIndex(int3 pixelIdx);
 
 	// override Drawable
 	void _draw(const float4x4& matrix) override;
@@ -103,6 +118,10 @@ private:
 
 	void read_sceneNode_internal(std::ifstream& file) override;
 	void write_sceneNode_internal(std::ofstream& file) override;
+
+	float3 getTerrainColorFromLocalPosition(float3 localPosition, float3 normal);
+
+	void eraseDecor_sphere(float3 worldPos, float radius);
 
 public:
 	MarchingCubeHandler();
@@ -114,6 +133,7 @@ public:
 	void initTerrainColorData();
 
 	float3 getDataFieldFlow(float3 worldPos, float localGridStepSize = 1.f); // gets normal based on neighboring data cells, based on central difference
+	float3 getDataFieldFlow(int3 pixelIdx, float localGridStepSize = 1.f); // gets normal based on neighboring data cells, based on central difference
 	void visualizeDataField();
 
 	// Octree
@@ -168,10 +188,13 @@ public:
 
 	void generateData_testCave(int nrOfPlayers = 2, unsigned int seed = rand());
 
+	void placeDecor();
+
 	// Destroy terrain in a sphere. Radius unit is in data cells
-	void destroySphere(float3 worldPos, float radius);
-	void damageSphere(float3 worldPos, float radius, TERRAINDATATYPE strength);
+	void destroySphere(float3 worldPos, float worldRadius);
+	void damageSphere(float3 worldPos, float worldRadius, TERRAINDATATYPE strength);
 	void damageCylinder(float3 worldPos, float radius = 0.5f, float height = 0.5f, TERRAINDATATYPE strength = 180);
+	void smoothTerrain();
 
 	// check terrain (maybe used for terrain interactions)
 	float getTerrainValue(float3 worldPos) const;

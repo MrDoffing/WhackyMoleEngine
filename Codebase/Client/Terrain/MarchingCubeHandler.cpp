@@ -84,12 +84,38 @@ float3 MarchingCubeHandler::translateWorldToLocalSpace(float3 worldPos) const
 bool MarchingCubeHandler::queueMarchingCube(int3 cubeIdx)
 {
 	const int linearIdx = cubeIdx.x + cubeIdx.y * s_nrCubes + cubeIdx.z * s_nrCubes * s_nrCubes;
+	if (linearIdx < 0 && linearIdx >= m_marchingCubeQueueLookup.size())
+		return false; // idx outside valid value
 	if (!m_marchingCubeQueueLookup[linearIdx]) {
 		m_marchingCubeQueueLookup[linearIdx] = true;
 		m_marchingCubeQueue.push_back(cubeIdx);
 		return true;
 	}
 	return false;
+}
+
+bool MarchingCubeHandler::queueMarchingCube_pixelIndex(int3 pixelIdx)
+{
+	const int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
+	int3 cubeIdx = pixelIdx / dataStride;
+	int3 restIdx = int3(pixelIdx.x % dataStride.x, pixelIdx.y % dataStride.y, pixelIdx.z % dataStride.z);
+	// add to queue
+	bool addedAnyCubeToQueue = queueMarchingCube(cubeIdx);
+	// check if adjacent
+	if (restIdx.x == 0)
+		addedAnyCubeToQueue |= queueMarchingCube(cubeIdx + int3(-1, 0, 0));
+	if (restIdx.y == 0)
+		addedAnyCubeToQueue |= queueMarchingCube(cubeIdx + int3(0, -1, 0));
+	if (restIdx.z == 0)
+		addedAnyCubeToQueue |= queueMarchingCube(cubeIdx + int3(0, 0, -1));
+	if (restIdx.x == m_sizeX - 1)
+		addedAnyCubeToQueue |= queueMarchingCube(cubeIdx + int3(1, 0, 0));
+	if (restIdx.y == m_sizeY - 1)
+		addedAnyCubeToQueue |= queueMarchingCube(cubeIdx + int3(0, 1, 0));
+	if (restIdx.z == m_sizeZ - 1)
+		addedAnyCubeToQueue |= queueMarchingCube(cubeIdx + int3(0, 0, 1));
+
+	return addedAnyCubeToQueue;
 }
 
 void MarchingCubeHandler::_draw(const float4x4& matrix)
@@ -118,6 +144,16 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 	std::shared_ptr<DrawableOctree<DrawableObject*>>* request = (std::shared_ptr<DrawableOctree<DrawableObject*>>*) & m_octree;
 	request->get()->m_matrix_renderingOrientation = matrix;
 	Graphics::getInstance()->pushDrawableOctree(*request);
+
+	// draw decor
+	for (size_t iColl = 0; iColl < m_decor.size(); iColl++)
+	{
+		const DecorCollection& collection = m_decor[iColl];
+		for (size_t iInstance = 0; iInstance < collection.m_instances.size(); iInstance++)
+		{
+			Graphics::getInstance()->debugDraw_model(collection.m_name, collection.m_instances[iInstance].matrix, collection.m_instances[iInstance].color);
+		}
+	}
 
 	//float3 cellSize = float3(1.f) / float3(m_sizeX, m_sizeY, m_sizeZ);
 	//float3 localPlayerPos = float3::Transform(getScene()->m_player.getPosition(), matrix.Invert());
@@ -382,12 +418,70 @@ void MarchingCubeHandler::write_sceneNode_internal(std::ofstream& file)
 	fileWrite(file, m_latestSeed);
 }
 
+float easeInCubic(float x)
+{
+	return x * x;
+}
+float3 MarchingCubeHandler::getTerrainColorFromLocalPosition(float3 localPosition, float3 normal)
+{
+	float4 retCol4;
+	const TerrainColor& data = m_cbuffer_terrainColor;
+
+	// set color while position and normal is in worldSpace
+	int colorIndex = Clamp<int>((int)(3 - floor(localPosition.y * 4)), 0, 3);
+	float angle = normal.Dot(float3::Up);
+	if (angle > data.colorLimits.x)
+		retCol4 = data.colorFloor[colorIndex];
+	else if (angle > data.colorLimits.y)
+	{
+		float inter = (angle - data.colorLimits.y) / (data.colorLimits.x - data.colorLimits.y);
+		if (inter < 0.5f)
+			retCol4 = Lerp<float4>(data.colorCeil[colorIndex], data.colorWall[colorIndex], Clamp<float>(easeInCubic(inter * 2), 0, 1));
+		else
+			retCol4 = Lerp<float4>(data.colorWall[colorIndex], data.colorFloor[colorIndex], Clamp<float>(easeInCubic(inter * 2 - 1), 0, 1));
+	}
+	else
+		retCol4 = data.colorCeil[colorIndex];
+
+	return float3(retCol4.x, retCol4.y, retCol4.z);
+}
+
+void MarchingCubeHandler::eraseDecor_sphere(float3 worldPos, float radius)
+{
+	float radiusSquared = radius * radius;
+	for (size_t iColl = 0; iColl < m_decor.size(); iColl++)
+	{
+		DecorCollection& collection = m_decor[iColl];
+		for (size_t iInstance = 0; iInstance < collection.m_instances.size(); iInstance++)
+		{
+			float3 instanceWPos = float3::Transform(float3::Zero, collection.m_instances[iInstance].matrix);
+			if ((instanceWPos - worldPos).LengthSquared() < radiusSquared) {
+				collection.m_instances.erase(collection.m_instances.begin() + iInstance);
+				iInstance--;
+			}
+		}
+	}
+}
+
 float3 MarchingCubeHandler::getDataFieldFlow(float3 worldPos, float localGridStepSize)
 {
 	// based on central difference ( df(x) = f(x+h)-f(x-h) )
 	// flow points to more air
 	float h = localGridStepSize;
 	float3 cellId = translateWorldToDataSpace(worldPos);
+	float3 flow;
+	flow.x = (float)((int)getTerrainPixel(cellId + float3(h, 0, 0)) - (int)getTerrainPixel(cellId - float3(h, 0, 0))) / 255;
+	flow.y = (float)((int)getTerrainPixel(cellId + float3(0, h, 0)) - (int)getTerrainPixel(cellId - float3(0, h, 0))) / 255;
+	flow.z = (float)((int)getTerrainPixel(cellId + float3(0, 0, h)) - (int)getTerrainPixel(cellId - float3(0, 0, h))) / 255;
+	return flow;
+}
+
+float3 MarchingCubeHandler::getDataFieldFlow(int3 pixelIdx, float localGridStepSize)
+{
+	// based on central difference ( df(x) = f(x+h)-f(x-h) )
+	// flow points to more air
+	float h = localGridStepSize;
+	float3 cellId = float3(pixelIdx.x, pixelIdx.y, pixelIdx.z);
 	float3 flow;
 	flow.x = (float)((int)getTerrainPixel(cellId + float3(h, 0, 0)) - (int)getTerrainPixel(cellId - float3(h, 0, 0))) / 255;
 	flow.y = (float)((int)getTerrainPixel(cellId + float3(0, h, 0)) - (int)getTerrainPixel(cellId - float3(0, h, 0))) / 255;
@@ -683,7 +777,7 @@ bool MarchingCubeHandler::raycast_localSpace(float3 rayPosition, float3 rayDirec
 	if (rayDirection.Length() < 0.00001f || distance < 0.00001f)
 		return false;
 
-	if (distance < 1.f)
+	if (distance <= 1.f / s_nrCubes)
 		return shortRaycast_localSpace(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
 	else
 		return longRaycast_localSpace(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
@@ -1041,6 +1135,10 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 	playerSpawnStructurePoints.insert(playerSpawnStructurePoints.end(), cc.getStructurePoints().begin(), cc.getStructurePoints().end());
 	cc.carveData(*this);
 
+	// smooth terrain with 4 iterations
+	for (size_t i = 0; i < 4; i++)
+		smoothTerrain();
+
 	for (size_t i = 0; i < nrOfPlayers; i++)
 	{
 		CaveCarver::StructurePoint nearestPoint = playerSpawnStructurePoints.at(0);
@@ -1059,13 +1157,76 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 	Profiler::stop();
 }
 
-void MarchingCubeHandler::destroySphere(float3 pos, float radius)
+void MarchingCubeHandler::placeDecor()
 {
-	pos = translateWorldToDataSpace(pos);
+	m_decor = {
+		DecorCollection("Particle1.fbx"),
+		DecorCollection("Particle2.fbx"),
+		DecorCollection("Particle3.fbx"),
+		DecorCollection("Particle4.fbx"),
+		DecorCollection("Particle5.fbx"),
+	};
+
+	float4x4 worldMatrix = getMatrix();
+
+	size_t decorCounterPlaced = 0;
+	for (int iz = 0; iz < m_sizeX; iz++)
+	{
+		for (int iy = 0; iy < m_sizeY; iy++)
+		{
+			for (int ix = 0; ix < m_sizeX; ix++)
+			{
+				int3 node = int3(ix, iy, iz);
+				if (isOnEdge(node)) {
+					//float3 normal = getDataFieldFlow(node, 1.f);
+					//normal.Normalize();
+					float3 intersectPos, intersectDir;
+					float3 rayPos = float3((float)ix / m_sizeX, (float)iy / m_sizeY, (float)iz / m_sizeZ);
+					//float3 rayDir = -normal;
+					float3 rayDir = Normalize(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
+					float distance = 1.f;
+					//float distance = 1.f / m_sizeX;
+
+					//float coneAngle = DegreeToRadian(90);
+					//float3::TransformNormal(
+					//	float3::TransformNormal(
+					//		rayDir,
+					//		float4x4::CreateFromQuaternion(DirectX::SimpleMath::Quaternion::CreateFromAxisAngle(
+					//			Normalize(rayDir.Cross(float3::Up)),
+					//			RandomFloat(-coneAngle, coneAngle)))),
+					//	float4x4::CreateFromQuaternion(DirectX::SimpleMath::Quaternion::CreateFromAxisAngle(normal, RandomFloat(0, DirectX::XM_2PI))));
+
+					if (raycast_localSpace(rayPos, rayDir, distance, intersectPos, intersectDir)) {
+						if (intersectDir.Dot(float3::Up) < 0.6f && RandomFloat(0, 1) > 0.2f)
+							continue;
+
+						DecorCollection& collection = m_decor[rand() % m_decor.size()];
+						Transformation transform;
+						transform.setPosition(float3::Transform(intersectPos, worldMatrix));
+						float3 randDir = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
+						randDir.Normalize();
+						transform.setRotation(DirectX::SimpleMath::Quaternion::CreateFromAxisAngle(randDir, RandomFloat(0, DirectX::XM_2PI)));
+						transform.setScale(RandomFloat(1.0f, 4.f));
+						float3 color = getTerrainColorFromLocalPosition(intersectPos, intersectDir);
+						DecorCollection::DecorInstance instance = { transform.getMatrix(), color };
+						collection.m_instances.push_back(instance);
+						decorCounterPlaced++;
+					}
+				}
+
+			}
+		}
+	}
+	std::cout << "Decor Placed: " << decorCounterPlaced << std::endl;
+}
+
+void MarchingCubeHandler::destroySphere(float3 worldPos, float worldRadius)
+{
+	float3 pos = translateWorldToDataSpace(worldPos);
 	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
 
 	float voxelLength = getScale().x / m_sizeX;
-	radius = radius / voxelLength;
+	float radius = worldRadius / voxelLength;
 
 	//raise destruction
 	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
@@ -1090,16 +1251,19 @@ void MarchingCubeHandler::destroySphere(float3 pos, float radius)
 			}
 		}
 	}
+
+	// destroy decor
+	eraseDecor_sphere(worldPos, worldRadius);
 }
 
-void MarchingCubeHandler::damageSphere(float3 pos, float radius, TERRAINDATATYPE strength)
+void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, TERRAINDATATYPE strength)
 {
 	Profiler::start("damageSphere");
-	pos = translateWorldToDataSpace(pos);
+	float3 pos = translateWorldToDataSpace(worldPos);
 	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
 
 	float voxelLength = getScale().x / m_sizeX;
-	radius = radius / voxelLength;
+	float radius = worldRadius / voxelLength;
 
 	//raise destruction
 	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
@@ -1127,6 +1291,9 @@ void MarchingCubeHandler::damageSphere(float3 pos, float radius, TERRAINDATATYPE
 		}
 	}
 	Profiler::stop();
+
+	// destroy decor
+	eraseDecor_sphere(worldPos, worldRadius);
 }
 
 void MarchingCubeHandler::damageCylinder(float3 pos, float radius, float height, TERRAINDATATYPE strength)
@@ -1164,6 +1331,57 @@ void MarchingCubeHandler::damageCylinder(float3 pos, float radius, float height,
 		}
 	}
 	Profiler::stop();
+}
+
+void MarchingCubeHandler::smoothTerrain()
+{
+	static const std::vector<int3> sampleOffsets = {
+		int3(1, 0, 0),
+		int3(-1, 0, 0),
+		int3(0, 1, 0),
+		int3(0, -1, 0),
+		int3(0, 0, 1),
+		int3(0, 0, -1),
+	};
+
+	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
+
+	for (int iz = 0; iz < m_sizeZ; iz++)
+	{
+		for (int iy = 0; iy < m_sizeY; iy++)
+		{
+			for (int ix = 0; ix < m_sizeX; ix++)
+			{
+				int3 point = int3(ix, iy, iz);
+				float3 normal = getDataFieldFlow(point, 1.f);
+				if (normal.Length() < 0.0001f)
+					continue;
+				normal.Normalize();
+				float tilt = normal.Dot(float3::Up);
+				if (tilt > 0.6f) {
+					unsigned char pointFill = getTerrainPixel(ix, iy, iz);
+
+					// collect samples
+					std::vector<unsigned char> samples;
+					samples.reserve(sampleOffsets.size() + 1);
+					for (size_t iSample = 0; iSample < sampleOffsets.size(); iSample++) {
+						int3 sampleIdx = point + sampleOffsets[iSample];
+						samples.push_back(getTerrainPixel(sampleIdx.x, sampleIdx.y, sampleIdx.z));
+					}
+					samples.push_back(pointFill);
+					// average samples
+					int avg = 0;
+					for (size_t i = 0; i < samples.size(); i++)
+						avg += samples[i];
+					avg /= samples.size();
+					setTerrainPixel(ix, iy, iz, (unsigned char)avg);
+
+					// enqueue 
+					queueMarchingCube_pixelIndex(point);
+				}
+			}
+		}
+	}
 }
 
 float MarchingCubeHandler::getTerrainValue(float3 worldPos) const
