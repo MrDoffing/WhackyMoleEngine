@@ -1178,6 +1178,8 @@ void MarchingCubeHandler::placeDecor()
 			{
 				int3 node = int3(ix, iy, iz);
 				if (isOnEdge(node)) {
+					if (RandomFloat(0, 1) > 0.2f)
+						continue;
 					//float3 normal = getDataFieldFlow(node, 1.f);
 					//normal.Normalize();
 					float3 intersectPos, intersectDir;
@@ -1197,7 +1199,7 @@ void MarchingCubeHandler::placeDecor()
 					//	float4x4::CreateFromQuaternion(DirectX::SimpleMath::Quaternion::CreateFromAxisAngle(normal, RandomFloat(0, DirectX::XM_2PI))));
 
 					if (raycast_localSpace(rayPos, rayDir, distance, intersectPos, intersectDir)) {
-						if (intersectDir.Dot(float3::Up) < 0.6f && RandomFloat(0, 1) > 0.2f)
+						if (intersectDir.Dot(float3::Up) < 0.6f)
 							continue;
 
 						DecorCollection& collection = m_decor[rand() % m_decor.size()];
