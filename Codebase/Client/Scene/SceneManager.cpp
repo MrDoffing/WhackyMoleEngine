@@ -565,11 +565,14 @@ void SceneManager::updatePowerups(double dt)
 				powerupEvent.isActivated = true;
 				powerupEvent.dispatch();
 
-				// Play Sound
-				AudioController::getInstance()->quickPlay("mineral_pickup", 1.0f, 0.5f); // TODO: unikt ljud
+				bool isLocalClient = (Client::getInstance()->m_clientId == p.claimId);
+				if (isLocalClient) {
+					// Play Sound
+					AudioController::getInstance()->quickPlay("mineral_pickup", 1.0f, 0.5f); // TODO: unikt ljud
 
-				// enable powerup pickup
-				m_scene.m_player.setPowerupPickUp(true);
+					// enable powerup pickup
+					m_scene.m_player.setPowerupPickUp(true);
+				}
 			}
 		}
 
