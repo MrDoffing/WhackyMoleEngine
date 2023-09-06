@@ -5,12 +5,25 @@ MeshRepository MeshRepository::m_this;
 
 bool MeshResource::_read(std::string path)
 {
-	return FbxLoader::load(*mesh.get(), path);
+	MeshRepository::getInstance()->lock();
+	bool success = FbxLoader::load(*mesh.get(), path);
+	MeshRepository::getInstance()->unlock();
+	return success;
 }
 
 MeshRepository* MeshRepository::getInstance()
 {
 	return &m_this;
+}
+
+void MeshRepository::lock()
+{
+	m_loadMutex.lock();
+}
+
+void MeshRepository::unlock()
+{
+	m_loadMutex.unlock();
 }
 
 void MeshRepository::preloadMeshes()
@@ -106,21 +119,21 @@ void MeshRepository::meshPreloader()
 	meshList.push_back("mush_1_2.fbx");
 
 	//Misc
-	MeshRepository::getInstance()->get("Particle1.fbx");
-	MeshRepository::getInstance()->get("Particle3.fbx");
-	MeshRepository::getInstance()->get("Particle5.fbx");
-	MeshRepository::getInstance()->get("Bank.fbx");
-	MeshRepository::getInstance()->get("BankSpotlight.fbx");
-	MeshRepository::getInstance()->get("chain.fbx");
-	MeshRepository::getInstance()->get("inventory_bag_0.fbx");
-	MeshRepository::getInstance()->get("inventory_bag_1.fbx");
-	MeshRepository::getInstance()->get("inventory_bag_2.fbx");
-	MeshRepository::getInstance()->get("Bag.fbx");
-	MeshRepository::getInstance()->get("cube.fbx");
-	MeshRepository::getInstance()->get("sphere.fbx");
+	meshList.push_back("Particle1.fbx");
+	meshList.push_back("Particle3.fbx");
+	meshList.push_back("Particle5.fbx");
+	meshList.push_back("Bank.fbx");
+	meshList.push_back("BankSpotlight.fbx");
+	meshList.push_back("chain.fbx");
+	meshList.push_back("inventory_bag_0.fbx");
+	meshList.push_back("inventory_bag_1.fbx");
+	meshList.push_back("inventory_bag_2.fbx");
+	meshList.push_back("Bag.fbx");
+	meshList.push_back("cube.fbx");
+	meshList.push_back("sphere.fbx");
 
 	// Bug
-	meshList.push_back("bugHead.fbx");
+	//meshList.push_back("bugHead.fbx"); // is animation
 	meshList.push_back("bugBody.fbx");
 	meshList.push_back("bugTail.fbx");
 	meshList.push_back("bugLeg.fbx");

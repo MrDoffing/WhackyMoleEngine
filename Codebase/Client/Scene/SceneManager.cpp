@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "SceneManager.h"
+#include "AnimationRepository.h"
 #include "Graphics.h"
 #include "Profiler.h"
 #include "Controls.h"
@@ -1186,6 +1187,7 @@ SceneManager::SceneManager()
 	attach<PlayerDeadEvent>();
 
 	MeshRepository::getInstance()->waitForPreload();
+	AnimationRepository::getInstance()->waitForPreload();
 }
 
 void SceneManager::onEvent(const Event* e)

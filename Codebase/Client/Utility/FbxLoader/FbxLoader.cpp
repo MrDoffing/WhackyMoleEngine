@@ -1,13 +1,14 @@
 #include "pch.h"
 #include "FbxLoader.h"
 #include "ErrorLogger.h"
-#include "MeshRepository.h"
+
+std::mutex FbxLoader::s_fbxMutex;
 
 bool FbxLoader::load(Mesh& mesh, std::string filepath)
 {
-	MeshRepository::getInstance()->m_loadMutex.lock();
+	s_fbxMutex.lock();
 	bool loaded = loadFbx(mesh, "ImporterDefault", filepath);
-	MeshRepository::getInstance()->m_loadMutex.unlock();
+	s_fbxMutex.unlock();
 
 	if (!loaded)
 		return false;
@@ -142,9 +143,9 @@ void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
 
 bool FbxLoader::loadAnimation(AnimatedModel& model, std::string filepath)
 {
-	MeshRepository::getInstance()->m_loadMutex.lock();
+	s_fbxMutex.lock();
 	bool loaded = loadFbxAnimation(model, "ImporterDefault", filepath);
-	MeshRepository::getInstance()->m_loadMutex.unlock();
+	s_fbxMutex.unlock();
 
 	if (!loaded)
 		return false;

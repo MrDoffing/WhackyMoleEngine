@@ -4,6 +4,7 @@
 #include "IOHandler.h"
 #include "GamePadHandler.h"
 #include "MeshRepository.h"
+#include "AnimationRepository.h"
 
 void MenuState::onEvent(const Event* e)
 {
@@ -28,6 +29,7 @@ MenuState::MenuState() : StateItem("MenuState")
 	m_menuMusic.createSound("in_game", SoundType::Music, true);
 
 	MeshRepository::getInstance()->preloadMeshes();
+	AnimationRepository::getInstance()->preloadMeshes();
 }
 
 MenuState::~MenuState()
