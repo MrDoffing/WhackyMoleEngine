@@ -86,6 +86,7 @@ RemapUIState::RemapUIState() : StateItem("RemapUIState")
 	m_remapButtons.push_back(ControlEntry(L"BOMB:", Controls::THROW, (int)m_remapButtons.size()));
 	m_remapButtons.push_back(ControlEntry(L"GRAPPLE:", Controls::GRAPPLE, (int)m_remapButtons.size()));
 	m_remapButtons.push_back(ControlEntry(L"SCAN:", Controls::SCAN, (int)m_remapButtons.size()));
+	m_remapButtons.push_back(ControlEntry(L"ACTIVATE POWER:", Controls::ACTIVATEPOWERUP, (int)m_remapButtons.size()));
 	m_remapButtons.push_back(ControlEntry(L"INTERACT:", Controls::INTERACT, (int)m_remapButtons.size()));
 	m_remapButtons.push_back(ControlEntry(L"SCOREBOARD:", Controls::SCOREBOARD, (int)m_remapButtons.size()));
 }
