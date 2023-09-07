@@ -1034,6 +1034,9 @@ void Worm::onDestruction()
 
 void Worm::aggroOnPlayer(int serverID)
 {
+	if (m_aggro && m_targetClientId == serverID)
+		return; // already hunting target
+
 	// check if host
 	if (Client::getInstance()->m_clientId == serverID)
 	{
