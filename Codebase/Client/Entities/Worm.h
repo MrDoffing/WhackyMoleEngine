@@ -106,7 +106,7 @@ private:
 	const float m_damageWiggleAngleIntensity = 3.1415f / 5;
 	const int m_damageWiggleWaves = 15;
 
-	const float m_maxHealth = 200;
+	const float m_maxHealth = 150;
 	float m_health = m_maxHealth;
 
 	enum WormState {
@@ -127,7 +127,7 @@ private:
 	const float m_deacceleration = 0.999f;
 	float3 m_velocity;
 
-	const float m_pathfinding_timeout = 1.5f; // pathfinding search will stop after 2 seconds and return blank
+	const float m_pathfinding_timeout = 1.5f; // pathfinding search will stop after X seconds and return blank
 	const float m_checkpointDistance = 0.1f; // distance needed to move to next pathfinding point
 	int m_activePointIndex = -1; // current active pathfinding point
 	std::vector<float3> m_pathfinding_active;

@@ -133,7 +133,7 @@ void MeshRepository::meshPreloader()
 	meshList.push_back("sphere.fbx");
 
 	// Bug
-	//meshList.push_back("bugHead.fbx"); // is animation
+	meshList.push_back("bugHead.fbx"); // TODO fix Worm class to not load fbx after death. (is animation)
 	meshList.push_back("bugBody.fbx");
 	meshList.push_back("bugTail.fbx");
 	meshList.push_back("bugLeg.fbx");
