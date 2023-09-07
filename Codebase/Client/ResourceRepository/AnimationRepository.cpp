@@ -19,6 +19,7 @@ void AnimationRepository::meshPreloader()
 
 	// Equipment
 	animationList.push_back("grapplingHookAnimated.fbx");
+	animationList.push_back("grapplingHookGoldAnimated.fbx");
 	animationList.push_back("PickaxeAnimated.fbx");
 	animationList.push_back("PickaxeGoldAnimated.fbx");
 
