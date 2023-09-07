@@ -465,7 +465,8 @@ void PlayerClient::update(double dt)
 	}
 
 	// Pickaxe
-	m_pickaxe.setPosition(camera.getPosition() + m_toolBobbingPosOffset);
+	float3 pickaxeToolBobbingOffset = (m_pickaxe.getState() == Pickaxe::State::Idle ? m_toolBobbingPosOffset : float3(0.f)); // bob if idle
+	m_pickaxe.setPosition(camera.getPosition() + pickaxeToolBobbingOffset);
 	m_pickaxe.setRotation(camera.getRotation());
 	m_pickaxe.update(dt);
 	onPickaxeSwing();
