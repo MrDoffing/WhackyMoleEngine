@@ -2,7 +2,7 @@
 #include "IOHandler.h"
 #include "GamePadHandler.h"
 
-#define NR_OF_CONTROL_BINDINGS 12
+#define NR_OF_CONTROL_BINDINGS 13
 
 // Use this class for user actions and remapable controls. For example "Controls::controlDown(FORWARD)" instead of "IO:keyDown(W)"
 class Controls {
