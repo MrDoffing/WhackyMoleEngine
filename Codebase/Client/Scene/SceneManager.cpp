@@ -140,6 +140,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 						m_scene.m_heldDynamite = m_scene.createGameObject<Dynamite>();
 
 					m_scene.m_heldDynamite->InitPhysics();
+					m_scene.m_heldDynamite->initPhysicsFilter();	// sets filter flag so don't collide with PlayerClient
 					m_scene.m_heldDynamite->physicsActive(false);
 					m_scene.m_heldDynamite->setRotation(camera.getRotation());
 					m_scene.m_heldDynamite->setPosition(dynamitePos);
