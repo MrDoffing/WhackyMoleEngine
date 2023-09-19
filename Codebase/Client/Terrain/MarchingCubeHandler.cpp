@@ -81,6 +81,17 @@ float3 MarchingCubeHandler::translateWorldToLocalSpace(float3 worldPos) const
 	return float3::Transform(worldPos, invWorldMat);
 }
 
+bool MarchingCubeHandler::queueMarchingCube(int3 cubeIdx)
+{
+	const int linearIdx = cubeIdx.x + cubeIdx.y * s_nrCubes + cubeIdx.z * s_nrCubes * s_nrCubes;
+	if (!m_marchingCubeQueueLookup[linearIdx]) {
+		m_marchingCubeQueueLookup[linearIdx] = true;
+		m_marchingCubeQueue.push_back(cubeIdx);
+		return true;
+	}
+	return false;
+}
+
 void MarchingCubeHandler::_draw(const float4x4& matrix)
 {
 	// fetch frustum planes
@@ -731,6 +742,7 @@ void MarchingCubeHandler::runAllMarchingCubes(Physics& physics)
 	}
 	tp->WaitForAll();
 	m_marchingCubeQueue.clear();
+	m_marchingCubeQueueLookup.reset();
 
 	initOctree();
 
@@ -742,25 +754,28 @@ void MarchingCubeHandler::runQueuedMarchingCubes(Physics& physics)
 	Profiler::start("RunQueuedMarchingCubes");
 
 	ThreadPool* tp = ThreadPool::getInstance();
-	size_t size = m_marchingCubeQueue.size();
-	for (size_t i = 0; i < size; i++)
-	{
-		int3 id = m_marchingCubeQueue[i];
-		// update terrain mesh
-		tp->queue([this, id, &physics] {
-			m_mcs[id.x][id.y][id.z].runMarchingCubes(physics, getMatrix(), getScale());
-			});
-	}
-	tp->WaitForAll();
-	m_marchingCubeQueue.clear();
+	bool anyTerrainUpdates = (m_marchingCubeQueue.size() > 0);
+	if (anyTerrainUpdates) {
+		for (size_t i = 0; i < m_marchingCubeQueue.size(); i++)
+		{
+			int3 id = m_marchingCubeQueue[i];
+			// update terrain mesh
+			tp->queue([this, id, &physics] {
+				m_mcs[id.x][id.y][id.z].runMarchingCubes(physics, getMatrix(), getScale());
+				});
+		}
+		tp->WaitForAll();
+		m_marchingCubeQueue.clear();
+		m_marchingCubeQueueLookup.reset();
 
-	initOctree();
+		initOctree();
+	}
 
 	Profiler::stop();
 	static bool toggle = false;
 	if (IO::keyPressed(DirectX::Keyboard::Keys::T))
 		toggle = !toggle;
-	if (size > 0 && toggle)
+	if (m_marchingCubeQueue.size() > 0 && toggle)
 		std::cout << "terrain is " << getTriangleMeshSize() / 1000000.f << "M bytes\n";
 }
 
@@ -784,6 +799,7 @@ void MarchingCubeHandler::runAllMarchingCubes()
 	}
 	tp->WaitForAll();
 	m_marchingCubeQueue.clear();
+	m_marchingCubeQueueLookup.reset();
 
 	initOctree();
 
@@ -795,22 +811,25 @@ void MarchingCubeHandler::runQueuedMarchingCubes()
 	Profiler::start("RunQueuedMarchingCubes");
 
 	ThreadPool* tp = ThreadPool::getInstance();
-	size_t size = m_marchingCubeQueue.size();
-	for (size_t i = 0; i < size; i++)
-	{
-		int3 id = m_marchingCubeQueue[i];
-		// update terrain mesh
-		tp->queue([this, id] {
-			m_mcs[id.x][id.y][id.z].runMarchingCubes();
-			});
-	}
-	tp->WaitForAll();
-	m_marchingCubeQueue.clear();
+	bool anyTerrainUpdates = (m_marchingCubeQueue.size() > 0);
+	if (anyTerrainUpdates) {
+		for (size_t i = 0; i < m_marchingCubeQueue.size(); i++)
+		{
+			int3 id = m_marchingCubeQueue[i];
+			// update terrain mesh
+			tp->queue([this, id] {
+				m_mcs[id.x][id.y][id.z].runMarchingCubes();
+				});
+		}
+		tp->WaitForAll();
+		m_marchingCubeQueue.clear();
+		m_marchingCubeQueueLookup.reset();
 
-	initOctree();
+		initOctree();
+	}
 
 	Profiler::stop();
-	//if (size > 0)
+	//if (m_marchingCubeQueue.size() > 0)
 		//std::cout << "terrain is " << getTriangleMeshSize() / 1000000.f << "M bytes\n";
 }
 
@@ -1066,8 +1085,7 @@ void MarchingCubeHandler::destroySphere(float3 pos, float radius)
 					// Find which marching cubes are affected and add them to the update queue if id isn't aleady there.
 					// This find will run unnecessarely often. Should look into alternative methods
 					int3 id = int3(ix / dataStride.x, iy / dataStride.y, iz / dataStride.z);
-					if (std::find(m_marchingCubeQueue.begin(), m_marchingCubeQueue.end(), id) == m_marchingCubeQueue.end())
-						m_marchingCubeQueue.push_back(id);
+					queueMarchingCube(id);
 				}
 			}
 		}
@@ -1103,8 +1121,7 @@ void MarchingCubeHandler::damageSphere(float3 pos, float radius, TERRAINDATATYPE
 					// Find which marching cubes are affected and add them to the update queue if id isn't aleady there.
 					// This find will run unnecessarely often. Should look into alternative methods
 					int3 id = int3(ix / dataStride.x, iy / dataStride.y, iz / dataStride.z);
-					if (std::find(m_marchingCubeQueue.begin(), m_marchingCubeQueue.end(), id) == m_marchingCubeQueue.end())
-						m_marchingCubeQueue.push_back(id);
+					queueMarchingCube(id);
 				}
 			}
 		}
@@ -1141,8 +1158,7 @@ void MarchingCubeHandler::damageCylinder(float3 pos, float radius, float height,
 					// Find which marching cubes are affected and add them to the update queue if id isn't aleady there.
 					// This find will run unnecessarely often. Should look into alternative methods
 					int3 id = int3(ix / dataStride.x, iy / dataStride.y, iz / dataStride.z);
-					if (std::find(m_marchingCubeQueue.begin(), m_marchingCubeQueue.end(), id) == m_marchingCubeQueue.end())
-						m_marchingCubeQueue.push_back(id);
+					queueMarchingCube(id);
 				}
 			}
 		}

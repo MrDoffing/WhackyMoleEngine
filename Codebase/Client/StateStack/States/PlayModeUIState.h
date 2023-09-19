@@ -3,6 +3,7 @@
 #include "_UIWidgets.h"
 #include "NetworkUtility.h"
 #include "CommonMenuFoundation.h"
+#include "GamePadHandler.h"
 
 class SelectionCard : public UIComponent
 {
@@ -35,7 +36,7 @@ public:
 		m_lockGroup->setVisibility(locked);
 	}
 	bool checkMouseClick() const {
-		return m_hover && !m_isLocked && IO::mousePressed(IO::LEFT);
+		return m_hover && !m_isLocked && (IO::mousePressed(IO::LEFT) || GP::getInstance()->gamePadPressed(GamePadButton::A));
 	}
 
 	void updateInteraction(double dt) {

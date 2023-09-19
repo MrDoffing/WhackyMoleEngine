@@ -49,8 +49,8 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_serverList.push_back(ServerItem(L"Simon", "109.228.159.236"));
 	m_serverList.push_back(ServerItem(L"Linus", "188.148.17.105"));
 	m_serverList.push_back(ServerItem(L"Elin", "158.174.92.229"));
-#if DEV_MODE
 	m_serverList.push_back(ServerItem(L"Nath", "89.160.68.6"));
+#if DEV_MODE
 	m_serverList.push_back(ServerItem(L"Localhost", "127.0.0.1"));
 #endif
 	m_serverList.push_back(ServerItem(L"Custom", "0.0.0.0"));

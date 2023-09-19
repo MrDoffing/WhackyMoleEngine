@@ -47,7 +47,7 @@ Controls::Controls()
 	m_defaultBindings[ControlFunction::PAUSE].m_gamePadButton = GamePadButton::START;
 	m_defaultBindings[ControlFunction::SCOREBOARD].m_gamePadButton = GamePadButton::Y;
 
-	for (int i = 0; i < NR_OF_CONTROL_BINDINGS; i++)
+	for (int i = 0; i < ControlFunction::NR_OF_CONTROLS; i++)
 	{
 		m_bindings[i].m_keyboardKey = m_defaultBindings[i].m_keyboardKey;
 		m_bindings[i].m_mouseButton = m_defaultBindings[i].m_mouseButton;
@@ -230,7 +230,7 @@ std::wstring Controls::getGamePadString(ControlFunction function)
 
 void Controls::resetDefaults()
 {
-	for (int i = 0; i < NR_OF_CONTROL_BINDINGS; i++)
+	for (int i = 0; i < ControlFunction::NR_OF_CONTROLS; i++)
 	{
 		m_this.m_bindings[i].m_keyboardKey = m_this.m_defaultBindings[i].m_keyboardKey;
 		m_this.m_bindings[i].m_mouseButton = m_this.m_defaultBindings[i].m_mouseButton;

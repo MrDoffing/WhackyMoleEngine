@@ -104,7 +104,7 @@ public:
 	void setDynamiteId(int id);
 	int getDynamiteId();
 
-	Dynamite(float blastForce = 700.0f, float blastRadius = 1.0f, int blastDamage = 90);
+	Dynamite(float blastForce = 700.0f, float blastRadius = 1.1f, int blastDamage = 90);
 	~Dynamite();
 };
 

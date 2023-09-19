@@ -525,23 +525,20 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 				slider_WormCount.sliderBoundaries = float2(0.f, 5.f);
 				slider_WormCount.defaultValue = (float)m_standardWormCount;
 				slider_WormCount.title = L"Larry Count";
-				slider_WormCount.description = L"Amount of Larrys that spawn for each player";
+				slider_WormCount.description = L"Number of Larrys that spawn for each player";
 				m_gameRuleSliders[WormCount]->set(slider_WormCount);
 			}
 			{ // flipThroughOptions
 				uint8_t spacing = 75;
-				for (size_t i = 0; i < FlipThroughTypes::FlipThroughTypesMax; i++) {
-					m_flipThroughOptions[i] = std::make_shared<FlipThroughOptions>();
-					setupTabContent->addChild(m_flipThroughOptions[i]);
-				}
-
-				m_flipThroughOptions[FlipThroughTypes::MineralDensity]->setExplaination(L"Amount of minerals placed on the map. Scales with number of players & map size", 185, 90);
-				m_flipThroughOptions[FlipThroughTypes::MapSize]->setExplaination(L"Size of map. Scales with number of players", 185, 50);
-				m_flipThroughOptions[FlipThroughTypes::HotSpotFreq]->setExplaination(L"Spawn rate of mineral hot spots", 185, 50);
-				m_flipThroughOptions[FlipThroughTypes::PowerUpFreq]->setExplaination(L"Spawn rate of power ups", 185, 25);
+				
+				m_flipThroughOptions[FlipThroughTypes::MineralDensity] = std::make_shared<FlipThroughOptions>(L"Amount of minerals placed on the map. Scales with number of players & map size", 185, 90);
+				m_flipThroughOptions[FlipThroughTypes::MapSize] = std::make_shared<FlipThroughOptions>(L"Size of map. Scales with number of players", 185, 50);
+				m_flipThroughOptions[FlipThroughTypes::HotSpotFreq] = std::make_shared<FlipThroughOptions>(L"Spawn rate of mineral hot spots", 185, 50);
+				m_flipThroughOptions[FlipThroughTypes::PowerUpFreq] = std::make_shared<FlipThroughOptions>(L"Spawn rate of power ups", 185, 25);
 
 				for (size_t i = 0; i < FlipThroughTypes::FlipThroughTypesMax; i++)
 				{
+					setupTabContent->addChild(m_flipThroughOptions[i]);
 					m_flipThroughOptions[i]->setTranslation(float2(0, 170 + spacing * (float)i));
 					//m_flipThroughOptions[i].move(settingsAlignmentX, sliderHeight - (spacing * (int(SliderMax) + int(i))));
 					for (size_t j = 0; j < DropDownOptionsMax; j++)

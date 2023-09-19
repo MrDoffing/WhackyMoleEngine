@@ -26,7 +26,7 @@ private:
 			m_keyboardButton = std::make_shared<Button>(GridPosition(GRID_X::X8, GRID_Y(5 + entryNr * 2), 140.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, Controls::getKeyboardString(function), 10.0f);
 			m_mouseButton = std::make_shared<Button>(GridPosition(GRID_X::X14, GRID_Y(5 + entryNr * 2), 140.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, Controls::getMouseString(function), 10.0f);
 			m_gamepadButton = std::make_shared<Button>(GridPosition(GRID_X::X20, GRID_Y(5 + entryNr * 2), 140.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, Controls::getGamePadString(function), 10.0f);
-			m_text = std::make_shared<Text>(GridPosition(GRID_X::XMIN, GRID_Y(5 + entryNr * 2), 180.0f, 45.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, title);
+			m_text = std::make_shared<Text>(GridPosition(GRID_X(-2), GRID_Y(5 + entryNr * 2), 250.0f, 45.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, title);
 			m_function = function;
 		}
 	};

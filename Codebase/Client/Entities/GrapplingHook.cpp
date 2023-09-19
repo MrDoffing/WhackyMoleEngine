@@ -380,7 +380,7 @@ GrapplingHook::GrapplingHook()
 {
 	m_hookTransform.setScale(m_hookBaseScale);
 
-	m_hookAnim.load("grapplingHookAnimated.fbx");
+	m_hookAnim.load(m_grapplingHookFbx_default);
 
 	m_hookHitSound.createSound("hook");
 	m_reelInSound.createSound("reel");
@@ -405,14 +405,14 @@ void GrapplingHook::setInfiniteRange(bool active)
 		m_hookMaxDistance = 100.f;
 		m_hookThrowSpeed = m_hookBaseThrowSpeed * 5;
 		m_hookRetractSpeed = m_hookBaseRetractSpeed * 5;
-		m_hookAnim.load("grapplingHookAnimated.fbx"); // TODO replace with gold
+		m_hookAnim.load(m_grapplingHookFbx_gold); // TODO replace with gold
 	}
 	else
 	{
 		m_hookMaxDistance = m_hookBaseMaxDistance;
 		m_hookThrowSpeed = m_hookBaseThrowSpeed;
 		m_hookRetractSpeed = m_hookBaseRetractSpeed;
-		m_hookAnim.load("grapplingHookAnimated.fbx");
+		m_hookAnim.load(m_grapplingHookFbx_default);
 	}
 	m_hookAnim.setAnimation(animId, animSpeed);
 	m_hookAnim.setAnimationTime(animTime);

@@ -2,8 +2,6 @@
 #include "IOHandler.h"
 #include "GamePadHandler.h"
 
-#define NR_OF_CONTROL_BINDINGS 12
-
 // Use this class for user actions and remapable controls. For example "Controls::controlDown(FORWARD)" instead of "IO:keyDown(W)"
 class Controls {
 private:
@@ -18,11 +16,6 @@ private:
 		IO::MouseButton m_mouseButton;
 		GamePadButton m_gamePadButton;
 	};
-
-	Function m_defaultBindings[NR_OF_CONTROL_BINDINGS];
-	Function m_bindings[NR_OF_CONTROL_BINDINGS];
-
-	bool m_usingGamePad = false;
 
 public:
 	// Singleton
@@ -42,7 +35,8 @@ public:
 		ACTIVATEPOWERUP,
 		INTERACT,
 		PAUSE,
-		SCOREBOARD
+		SCOREBOARD,
+		NR_OF_CONTROLS
 	};
 
 	static DirectX::Keyboard::Keys getKeyboardBinding(ControlFunction function);
@@ -77,6 +71,10 @@ public:
 	static void resetDefaults();
 
 private:
+	Function m_defaultBindings[ControlFunction::NR_OF_CONTROLS];
+	Function m_bindings[ControlFunction::NR_OF_CONTROLS];
+	bool m_usingGamePad = false;
+
 	// Lists describing all buttons on all controllers
 	std::wstring m_xboxButtons[GamePadButton::NR_OF_BUTTONS] = { L"A", L"B", L"X", L"Y", L"D-left", L"D-right", L"D-up", L"D-down", L"LB", L"RB", L"LT", L"RT", L"LS", L"RS", L"Start", L"View" };
 	std::wstring m_playstationButtons[GamePadButton::NR_OF_BUTTONS] = { L"X", L"Circle", L"Square", L"Triangle", L"D-left", L"D-right", L"D-up", L"D-down", L"L1", L"R1", L"L2", L"R2", L"L3", L"R3", L"Options", L"Share" };
