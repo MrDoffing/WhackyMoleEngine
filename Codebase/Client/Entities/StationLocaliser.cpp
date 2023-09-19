@@ -50,18 +50,16 @@ void StationLocaliser::update(double dt)
 		m_timer = Clamp<float>(m_timer - (float)dt * (1.f / m_timeEndFade), 0, 1);
 	m_iconAlpha = Map(m_timer, 0, 1, 0, m_baseAlpha);
 
-	// Determine alpha of hotspot icons. Always show them when a new hotspot spawns
+	// Separate alpha for latest hotspot icon. Always show when a new hotspot spawns
 	if (m_hotspotTimer < m_hotspotVisibilityDuration)
 	{
 		m_hotspotTimer += (float)dt;
-		if (m_hotspotTimer < m_hotspotVisibilityDuration - m_timeEndFade || scannerActive)
+		if (m_hotspotTimer < m_hotspotVisibilityDuration - m_timeEndFade)
 			m_hotspotTimerFade = Clamp<float>(m_hotspotTimerFade + (float)dt * (1.f / m_timeStartFade), 0, 1);
 		else
 			m_hotspotTimerFade = Clamp<float>(m_hotspotTimerFade - (float)dt * (1.f / m_timeEndFade), 0, 1);
 		m_hotspotIconAlpha = Map(m_hotspotTimerFade, 0, 1, 0, m_baseAlpha);
 	}
-	else
-		m_hotspotIconAlpha = m_iconAlpha;
 }
 
 void StationLocaliser::showHotspots()
@@ -148,21 +146,26 @@ void StationLocaliser::drawUI()
 		float scaleFactor = Map(distance, m_scaleDistanceRange.x, m_scaleDistanceRange.y, 1, 0);
 		scaleFactor = Clamp<float>(scaleFactor, 0, 1);
 		float scale = Lerp(m_stationIcon_scaleRange.x, m_stationIcon_scaleRange.y, scaleFactor);
+		float iconAlpha = m_iconAlpha;
+
+		//Only show the latest icon when a new hotspot spawns
+		if (i == minerals.size() - 1)
+			iconAlpha = max(m_hotspotIconAlpha, m_iconAlpha);
 
 		float4 hPos;
 		if (camera.isPointInsideFrustum(position, hPos)) {
 			float2 uv = float2(Map(hPos.x, -1, 1, 0, 1), 1 - Map(hPos.y, -1, 1, 0, 1)); // transform [-1, 1] -> [0, 1]
-			drawIcon(m_icons[1], uv, 0, scale, m_hotspotIconAlpha);
+			drawIcon(m_icons[1], uv, 0, scale, iconAlpha);
 		}
 		else {
 			float angle = 0;
 			float2 uv = camera.getScreenEdgeCoordinateFromWorldPosition(position, 0.25f, angle);
-			drawIcon(m_icons[1], uv, 0, scale, m_hotspotIconAlpha);
+			drawIcon(m_icons[1], uv, 0, scale, iconAlpha);
 			drawIcon(m_arrow,
 				uv + float2(cos(-angle) / camera.projectionProperties().m_aspectRatio, sin(-angle)) * 400 * scale / clientSize,
 				angle,
 				scale * 0.5f,
-				m_hotspotIconAlpha);
+				iconAlpha);
 		}
 	}
 	Profiler::stop();
