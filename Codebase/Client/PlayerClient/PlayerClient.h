@@ -129,6 +129,10 @@ private:
 
 	// Tool bobbing
 	void updateToolBobbing(double dt);
+
+	// Physics
+	void initPhysicsFilter();
+
 public:
 	PlayerClient();
 	~PlayerClient();

@@ -71,6 +71,7 @@ protected:
 	void setMeshName(std::string name);
 public:
 	void InitPhysics();
+	void initPhysicsFilter(); // Sets so player don't collide with own bomb.
 
 	void update(double dt) override;
 
@@ -100,7 +101,7 @@ public:
 	float getDetonationTime();
 
 	void setHeld(bool held);
-
+	
 	void setDynamiteId(int id);
 	int getDynamiteId();
 
