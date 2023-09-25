@@ -22,10 +22,13 @@ private:
 	float m_hotspotIconAlpha = 0.f;
 	float m_hotspotTimerFade = 0.f;
 	float m_hotspotTimer = m_hotspotVisibilityDuration;
+	float m_backgroundScaleFactor = 1.0f;
+	float m_backgroundAlphaFactor = 1.0f;
 
 	// Icons
 	SVGLoader m_arrow;
 	std::vector<SVGLoader> m_icons;
+	SVGLoader m_depositBackground;
 
 private:
 

@@ -59,6 +59,9 @@ void StationLocaliser::update(double dt)
 		else
 			m_hotspotTimerFade = Clamp<float>(m_hotspotTimerFade - (float)dt * (1.f / m_timeEndFade), 0, 1);
 		m_hotspotIconAlpha = Map(m_hotspotTimerFade, 0, 1, 0, m_baseAlpha);
+
+		m_backgroundScaleFactor = Map(fmod(m_hotspotTimer, 1.f), 0, 1, 1.5f, 3.f);
+		m_backgroundAlphaFactor = 1 - fmod(m_hotspotTimer, 1.f);
 	}
 }
 
@@ -156,11 +159,13 @@ void StationLocaliser::drawUI()
 		if (camera.isPointInsideFrustum(position, hPos)) {
 			float2 uv = float2(Map(hPos.x, -1, 1, 0, 1), 1 - Map(hPos.y, -1, 1, 0, 1)); // transform [-1, 1] -> [0, 1]
 			drawIcon(m_icons[1], uv, 0, scale, iconAlpha);
+			drawIcon(m_depositBackground, uv, 0, scale * m_backgroundScaleFactor, iconAlpha * m_backgroundAlphaFactor);
 		}
 		else {
 			float angle = 0;
 			float2 uv = camera.getScreenEdgeCoordinateFromWorldPosition(position, 0.25f, angle);
 			drawIcon(m_icons[1], uv, 0, scale, iconAlpha);
+			drawIcon(m_depositBackground, uv, 0, scale * m_backgroundScaleFactor, iconAlpha * m_backgroundAlphaFactor);
 			drawIcon(m_arrow,
 				uv + float2(cos(-angle) / camera.projectionProperties().m_aspectRatio, sin(-angle)) * 400 * scale / clientSize,
 				angle,
@@ -176,4 +181,5 @@ StationLocaliser::StationLocaliser()
 	m_icons.push_back(SVGLoader(GridPosition(float2(), float2(300.0f, 300.0f)), L"depositIconV2.svg"));
 	m_icons.push_back(SVGLoader(GridPosition(float2(), float2(300.0f, 300.0f)), L"minerals.svg"));
 	m_arrow = SVGLoader(GridPosition(float2(), float2(200.0f, 200.0f)), L"arrowV2.svg");
+	m_depositBackground = SVGLoader(GridPosition(float2(), float2(200.0f, 200.0f)), L"depositBackground.svg");
 }
