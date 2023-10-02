@@ -86,7 +86,7 @@ private:
 	const float m_movementSpeed = 1.6f; // speed of the player (units/seconds)
 	const float m_desiredSpeedInAir = m_movementSpeed; // speed in air is the same as movement speed
 	const float m_inAirAcceleration = 0.00001f; // how quickly the player reaches max velocity (0 = instantly, 1 = never)
-	const float m_slopeLimit = 0.4f; // slope angle when it is too steep (0 = wall, 1 = floor)
+	const float m_slopeLimit = 0.6f; // slope angle when it is too steep (0 = wall, 1 = floor)
 	float3 m_velocity;
 
 	float m_jumpMaxTime = 0.25f; // how long in seconds after the player leaves the ground that he can still jump

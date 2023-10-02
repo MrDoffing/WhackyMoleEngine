@@ -1159,15 +1159,22 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 
 void MarchingCubeHandler::placeDecor()
 {
+	const float4x4 worldMatrix = getMatrix();
+
+	const int DECOR_COUNT = 5;
+	const int MINERAL_COUNT = 1;
 	m_decor = {
 		DecorCollection("Particle1.fbx"),
 		DecorCollection("Particle2.fbx"),
 		DecorCollection("Particle3.fbx"),
 		DecorCollection("Particle4.fbx"),
 		DecorCollection("Particle5.fbx"),
-	};
 
-	float4x4 worldMatrix = getMatrix();
+		DecorCollection("Mineral_type0_particle.fbx"),
+		//DecorCollection("Mineral_type1_particle.fbx"),
+		//DecorCollection("Mineral_type2_particle.fbx"),
+		//DecorCollection("Mineral_type3_particle.fbx"),
+	};
 
 	size_t decorCounterPlaced = 0;
 	for (int iz = 0; iz < m_sizeX; iz++)
@@ -1180,29 +1187,17 @@ void MarchingCubeHandler::placeDecor()
 				if (isOnEdge(node)) {
 					if (RandomFloat(0, 1) > 0.2f)
 						continue;
-					//float3 normal = getDataFieldFlow(node, 1.f);
-					//normal.Normalize();
+
 					float3 intersectPos, intersectDir;
 					float3 rayPos = float3((float)ix / m_sizeX, (float)iy / m_sizeY, (float)iz / m_sizeZ);
-					//float3 rayDir = -normal;
 					float3 rayDir = Normalize(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
 					float distance = 1.f;
-					//float distance = 1.f / m_sizeX;
-
-					//float coneAngle = DegreeToRadian(90);
-					//float3::TransformNormal(
-					//	float3::TransformNormal(
-					//		rayDir,
-					//		float4x4::CreateFromQuaternion(DirectX::SimpleMath::Quaternion::CreateFromAxisAngle(
-					//			Normalize(rayDir.Cross(float3::Up)),
-					//			RandomFloat(-coneAngle, coneAngle)))),
-					//	float4x4::CreateFromQuaternion(DirectX::SimpleMath::Quaternion::CreateFromAxisAngle(normal, RandomFloat(0, DirectX::XM_2PI))));
 
 					if (raycast_localSpace(rayPos, rayDir, distance, intersectPos, intersectDir)) {
 						if (intersectDir.Dot(float3::Up) < 0.6f)
 							continue;
 
-						DecorCollection& collection = m_decor[rand() % m_decor.size()];
+						DecorCollection& collection = m_decor.at(rand() % DECOR_COUNT);
 						Transformation transform;
 						transform.setPosition(float3::Transform(intersectPos, worldMatrix));
 						float3 randDir = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
@@ -1215,11 +1210,63 @@ void MarchingCubeHandler::placeDecor()
 						decorCounterPlaced++;
 					}
 				}
-
 			}
 		}
 	}
 	std::cout << "Decor Placed: " << decorCounterPlaced << std::endl;
+
+
+	// mini mineral scraps
+	//{
+	//	size_t mineralCounterPlaced = 0;
+	//	Scene* scene = getScene();
+	//	if (scene != nullptr) {
+	//		const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
+	//		if (minerals != nullptr) {
+	//			for (size_t iMineral = 0; iMineral < minerals->size(); iMineral++)
+	//			{
+	//				const Mineral& mineral = *minerals->at(iMineral).get();
+	//				float3 position = mineral.getPosition();
+	//				float3 normal = mineral.getForward();
+	//				float3 color = mineral.getColor();
+
+	//				for (size_t iScraps = 0; iScraps < 30; iScraps++)
+	//				{
+	//					const float rayPointOffset = 0.5f;
+	//					float3 rayPos = position + normal * rayPointOffset;
+	//					float3 rayDir = -normal;
+	//					float rayDistance = rayPointOffset * 2;
+	//					float coneMaxAngle = DegreeToRadian(30);
+	//					float coneMinAngle = DegreeToRadian(15);
+	//					float rayAngle = RandomFloat(coneMinAngle, coneMaxAngle);
+	//					rayDir = CreateVectorFromCone(rayDir, rayAngle, RandomFloat(0, DirectX::XM_2PI));
+
+	//					float3 intersectPos, intersectDir;
+	//					if (raycast_worldSpace(rayPos, rayDir, rayDistance, intersectPos, intersectDir)) {
+
+	//						DecorCollection& collection = m_decor.at(RandomInt(DECOR_COUNT, DECOR_COUNT + MINERAL_COUNT - 1)); // random mineral
+	//						Transformation transform;
+	//						transform.setPosition(intersectPos);
+	//						float3 randDir = intersectDir;
+	//						float dirAngle = RandomFloat(0, 0);
+	//						randDir = CreateVectorFromCone(intersectDir, dirAngle, 0);
+	//						transform.setRotation(DirectX::SimpleMath::Quaternion::CreateFromRotationMatrix(float4x4::CreateLookAt(float3(0.f), randDir, float3::Up)));
+	//						//transform.rotateByAxis(Normalize(intersectDir.Cross(float3::Up)), DegreeToRadian(90));
+	//						//transform.rotateByAxis(intersectDir, RandomFloat(0, DirectX::XM_2PI));
+	//						float minScale = 0.2f;
+	//						float maxScale = 1.2f;
+	//						float scaleInterpolation = Map(rayAngle, coneMinAngle, coneMaxAngle, maxScale, minScale);
+	//						transform.setScale(scaleInterpolation);
+	//						DecorCollection::DecorInstance instance = { transform.getMatrix(), color };
+	//						collection.m_instances.push_back(instance);
+	//						mineralCounterPlaced++;
+	//					}
+	//				}
+	//			}
+	//		}
+	//	}
+	//	std::cout << "Minerals Placed: " << mineralCounterPlaced << std::endl;
+	//}
 }
 
 void MarchingCubeHandler::destroySphere(float3 worldPos, float worldRadius)

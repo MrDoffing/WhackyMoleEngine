@@ -411,8 +411,7 @@ void PlayerClient::update(double dt)
 		m_timeNotOnGround += (float)dt;
 		if (isOnGround())
 		{
-			m_velocity.x = 0;
-			m_velocity.z = 0;
+			m_velocity *= 0; // reset velocity
 			m_timeNotOnGround = 0;
 		}
 	}
@@ -622,8 +621,9 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 	// Check landing
 	bool flatGround = m_latestCollisionNormal.Dot(float3(0, 1, 0)) > m_slopeLimit; // is on flat ground
 	bool hookGrabbed = m_grapplingHook.getHookState() == GrapplingHook::HookState::Hook_Grabbed;
+	bool collidedWithGround = (flags & physx::PxControllerCollisionFlag::eCOLLISION_DOWN || flags & physx::PxControllerCollisionFlag::eCOLLISION_SIDES);
 
-	if ((flags & physx::PxControllerCollisionFlag::eCOLLISION_DOWN) && flatGround && !hookGrabbed)
+	if (collidedWithGround && flatGround && !hookGrabbed)
 	{
 		if (m_airTime > m_airTimeLimit)
 		{
@@ -641,7 +641,6 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 		m_onGround = false;
 	}
 
-	physx::PxControllerFilters();
 	physx::PxExtendedVec3 newPosition = m_characterController->getPosition();
 	Transformation::setPosition(float3((float)newPosition.x, (float)newPosition.y, (float)newPosition.z));
 }

@@ -71,6 +71,17 @@ static float DegreeToRadian(float deg)
 	return deg * (DirectX::XM_PI / 180.f);
 }
 
+static float3 CreateVectorFromCone(float3 coneDirection, float coneAngle, float forwardRotationAngle) {
+	float3 perpendicularVector = float3::Transform(float3(1, 0, 0), float4x4::CreateLookAt(float3(0.f), coneDirection, float3::Up));
+
+	float3 coneVector = float3::TransformNormal(
+		float3::TransformNormal(
+			coneDirection,
+			float4x4::CreateFromAxisAngle(perpendicularVector, coneAngle)),
+		float4x4::CreateFromAxisAngle(coneDirection, forwardRotationAngle));
+	return Normalize(coneVector);
+}
+
 // Taken from: https://en.wikipedia.org/wiki/Conversion_between_quaternions_and_Euler_angles
 // Returns x: pitch, y: yaw, z: roll
 static float3 ToEulerAngles(DirectX::SimpleMath::Quaternion q)
