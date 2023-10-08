@@ -19,7 +19,7 @@ std::string Network::prettyPrintBytes(float bytes)
 	std::vector<std::string> measurements = {
 		"B", "KB", "MB", "GB"
 	};
-	int maxSteps = measurements.size() - 1;
+	int maxSteps = (int)measurements.size() - 1;
 	int steps = 0;
 	while (bytes > 1024 && steps < maxSteps)
 	{
@@ -97,11 +97,8 @@ void Network::onNetConnectionStatusChanged(SteamNetConnectionStatusChangedCallba
 
 void Network::update(double dt)
 {
-	//// check for connection
-	//listenForConnections();
-
 	// remove disconnected clients
-	for (int i = m_clients.size() - 1; i >= 0; i--) // backwards loop
+	for (int i = (int)m_clients.size() - 1; i >= 0; i--) // backwards loop
 	{
 		if (!m_clients[i]->isConnected()) {
 			onDisconnect(m_clients[i]);
@@ -109,10 +106,6 @@ void Network::update(double dt)
 			m_clients.erase(m_clients.begin() + i);
 		}
 	}
-	//if (!m_udpConnection.isConnected()) {
-	//	m_udpConnection.disconnect();
-	//	std::cout << "UDP Socket disconnected!" << std::endl;
-	//}
 
 	// distribute messages
 	for (size_t i = 0; i < m_clients.size(); i++)

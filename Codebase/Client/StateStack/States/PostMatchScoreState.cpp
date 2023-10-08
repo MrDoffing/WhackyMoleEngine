@@ -29,12 +29,12 @@ void PostMatchScoreState::initScoreboard(std::array<ServerToClient::ScoreBoardEn
 			for (size_t iTeam = 0; iTeam < teamEntries.size(); iTeam++)
 			{
 				if (playerEntry.color == teamEntries[iTeam].color)
-					teamIdx = iTeam;
+					teamIdx = (int)iTeam;
 			}
 			if (teamIdx == -1) {
 				teamEntries.push_back(TeamEntry());
 				teamEntries.back().color = playerEntry.color;
-				teamIdx = teamEntries.size() - 1;
+				teamIdx = (int)teamEntries.size() - 1;
 			}
 			TeamEntry& team = teamEntries[teamIdx];
 			team.bankScore += playerEntry.bankedScore;
@@ -104,7 +104,7 @@ void PostMatchScoreState::initScoreboard(std::array<ServerToClient::ScoreBoardEn
 		// set colors on moles
 		const std::vector<std::shared_ptr<AnimationObject>>* animatedObjects = m_rootScene->getGameObjects<AnimationObject>();
 		if (animatedObjects) {
-			int nrOfAnimationToColor = min(nrOfPlayers, animatedObjects->size());
+			int nrOfAnimationToColor = min(nrOfPlayers, (int)animatedObjects->size());
 			std::vector<std::shared_ptr<AnimationObject>> animatedObjectsCopy = *animatedObjects;
 			for (int i = 0; i < animatedObjectsCopy.size(); i++) {
 				if (i < nrOfAnimationToColor)

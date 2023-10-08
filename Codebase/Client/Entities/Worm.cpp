@@ -147,7 +147,7 @@ void Worm::onAte()
 	}
 }
 
-void Worm::onAttack(int clientID, float damage)
+void Worm::onAttack(ClientId clientID, float damage)
 {
 	m_attackTimer = m_attackTime;
 	// play attack animation
@@ -264,7 +264,7 @@ void Worm::evaluateGoal()
 			true :
 			onReachablePosition(position, groundPosition));
 		if (validPosition) {
-			int sid = enemyPlayers[ipl]->getServerId();
+			ClientId sid = enemyPlayers[ipl]->getServerId();
 			int mineralCount = 0;
 			ServerToClient::ScoreBoardData playerStats;
 			if (Client::getInstance()->getPlayerStatsFromID(sid, playerStats))
@@ -646,7 +646,7 @@ void Worm::onMessage(int type, DataStream& message)
 		if (isHost()) {
 			float damage;
 			int bodyIndex;
-			int serverID;
+			ClientId serverID;
 			message >> damage >> bodyIndex >> serverID;
 			onBodyPickHit(bodyIndex);
 			doDamage(damage);
@@ -657,7 +657,7 @@ void Worm::onMessage(int type, DataStream& message)
 	case WormMessage::WM_DamageRay: {
 		float damage;
 		int bodyIndex;
-		int serverID;
+		ClientId serverID;
 		message >> damage >> bodyIndex >> serverID;
 		onBodyPickHit(bodyIndex);
 		break;
@@ -685,13 +685,13 @@ void Worm::onMessage(int type, DataStream& message)
 	}
 	case WormMessage::WM_Attacked: {
 		float damage;
-		int serverId;
+		ClientId serverId;
 		message >> damage >> serverId;
 		onAttack(serverId, damage);
 		break;
 	}
 	case WormMessage::WM_HuntingPlayer: {
-		int clientId;
+		ClientId clientId;
 		message >> clientId;
 		m_targetClientId = clientId;
 	}
@@ -814,7 +814,7 @@ void Worm::update(double dt)
 				{
 					if (mayAttack())
 					{
-						int clientID = 0;
+						ClientId clientID = 0;
 						if (m_state == HuntingPlayer)
 							clientID = m_targetPlayer->getServerId();
 						else if (m_state == HuntingHost)
@@ -853,7 +853,7 @@ void Worm::update(double dt)
 		}
 
 		// Request larry music
-		if (m_state == WormState::HuntingHost || m_state == WormState::HuntingPlayer && m_targetClientId != -1) {
+		if (m_state == WormState::HuntingHost || m_state == WormState::HuntingPlayer && m_targetClientId != 0) {
 			// if local player
 			if (Client::getInstance()->getClientId() == m_targetClientId) {
 				getScene()->m_musicManager.requestTrack_withTimer(TrackType::Larry, 1.5f); // request larry music
@@ -926,7 +926,7 @@ void Worm::update(double dt)
 	}
 }
 
-bool Worm::damageRay(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal, float damage, int serverID)
+bool Worm::damageRay(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal, float damage, ClientId serverID)
 {
 	if (m_playDeathAnimation)
 		return false;
@@ -962,7 +962,7 @@ bool Worm::damageRay(float3 rayPosition, float3 rayDirection, float& distance, f
 	return false;
 }
 
-bool Worm::damageSphere(float3 spherePosition, float sphereRadius, float damage, int serverID)
+bool Worm::damageSphere(float3 spherePosition, float sphereRadius, float damage, ClientId serverID)
 {
 	if (m_playDeathAnimation)
 		return false;
@@ -1032,7 +1032,7 @@ void Worm::onDestruction()
 	getScene()->m_pathfindingManager.deletePathRequest(m_pathRequestId);
 }
 
-void Worm::aggroOnPlayer(int serverID)
+void Worm::aggroOnPlayer(ClientId serverID)
 {
 	if (m_aggro && m_targetClientId == serverID)
 		return; // already hunting target

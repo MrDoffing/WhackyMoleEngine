@@ -116,7 +116,7 @@ public:
 	double getTimeEmpty() const;
 
 	//Ping
-	void receivePing(int clientId);
+	void receivePing(ClientId clientId);
 
 	//Check if the lobby is joinable;
 	bool joinable();

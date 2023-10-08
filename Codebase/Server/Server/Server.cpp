@@ -548,7 +548,7 @@ void Server::updateMatchmaking(double dt)
 					int idx = -1;
 					for (size_t i = 0; i < m_matchmaking_clients.size(); i++)
 					{
-						if (m_matchmaking_clients[i].id == item.id) {
+						if (m_matchmaking_clients[i].id == item.cid) {
 							idx = (int)i;
 							break;
 						}
@@ -574,7 +574,7 @@ void Server::updateMatchmaking(double dt)
 					int idx = -1;
 					for (size_t i = 0; i < m_matchmaking_groups.size(); i++)
 					{
-						if (m_matchmaking_groups[i].id == item.id) {
+						if (m_matchmaking_groups[i].id == item.gid) {
 							idx = (int)i;
 							break;
 						}

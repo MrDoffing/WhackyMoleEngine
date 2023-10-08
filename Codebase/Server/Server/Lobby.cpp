@@ -1093,7 +1093,7 @@ bool Lobby::clearPlayerList()
 	return result;
 }
 
-void Lobby::receivePing(int clientId)
+void Lobby::receivePing(ClientId clientId)
 {
 	//Set time of ping return
 	std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();

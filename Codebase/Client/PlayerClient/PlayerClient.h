@@ -16,7 +16,7 @@ class PlayerClient : public DrawableMesh, public physx::PxUserControllerHitRepor
 private:
 	// Player information
 	std::string m_name;
-	int m_playerId;
+	ClientId m_playerId;
 	int m_minerals;
 	float m_maxHealth;
 	float m_currentHealth;
@@ -142,7 +142,7 @@ public:
 	std::string getName();
 	float getMaxHealth() const;
 	float3 getVelocity() const;
-	int getId();
+	ClientId getId();
 	bool isOnGround();
 	bool isOnGroundContinuous(float time = 0.1f);	// isOnGround constantly fluctuates while on ground, even standing still. This hopes to be more reliable for continuous onGround behaviur
 	bool isAlive();
@@ -151,7 +151,7 @@ public:
 	void respawn();
 
 	void setName(std::string name = Client::getInstance()->m_name);
-	void takeDamage(float damage = 0, int sourceID = Client::getInstance()->getClientId(), int targetID = Client::getInstance()->getClientId(), NetShared::DamageType damageType = NetShared::DamageType::Max);
+	void takeDamage(float damage = 0, ClientId sourceID = Client::getInstance()->getClientId(), ClientId targetID = Client::getInstance()->getClientId(), NetShared::DamageType damageType = NetShared::DamageType::Max);
 	void setMinerals(int nrOfMinerals);
 	void addMinerals(int nrOfMinerals);
 	void setId();

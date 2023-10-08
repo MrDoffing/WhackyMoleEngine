@@ -247,7 +247,7 @@ void MineralShard::setDropId(int id)
 	m_dropId = id;
 }
 
-void MineralShard::setOwnerId(int id)
+void MineralShard::setOwnerId(ClientId id)
 {
 	m_ownerId = id;
 }
@@ -257,7 +257,7 @@ int MineralShard::getDropId() const
 	return m_dropId;
 }
 
-int MineralShard::getOwnerId() const
+ClientId MineralShard::getOwnerId() const
 {
 	return m_ownerId;
 }
