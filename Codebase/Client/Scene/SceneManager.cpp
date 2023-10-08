@@ -557,7 +557,7 @@ void SceneManager::updatePowerups(double dt)
 				powerupEvent.isActivated = true;
 				powerupEvent.dispatch();
 
-				bool isLocalClient = (Client::getInstance()->m_clientId == p.claimId);
+				bool isLocalClient = (Client::getInstance()->getClientId() == p.claimId);
 				if (isLocalClient) {
 					// Play Sound
 					AudioController::getInstance()->quickPlay("mineral_pickup", 1.0f, 0.5f); // TODO: unikt ljud
@@ -579,7 +579,7 @@ void SceneManager::updatePowerups(double dt)
 		p.messageType = NetworkPowerup::MessageType::Activate;
 
 		// send message to server
-		Client::getInstance()->sendTCPData(ClientToServer::packageType::ActivatePowerUp, p);
+		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::ActivatePowerUp, p);
 	}
 
 	// Update powerup effect instances
@@ -1201,7 +1201,7 @@ void SceneManager::onEvent(const Event* e)
 			// clear all local client effects
 			for (size_t i = 0; i < m_powerupEffectInstances.size(); i++)
 			{
-				bool isLocalClient = (m_powerupEffectInstances[i].info.claimId == Client::getInstance()->m_clientId);
+				bool isLocalClient = (m_powerupEffectInstances[i].info.claimId == Client::getInstance()->getClientId());
 				if (isLocalClient) {
 					m_powerupEffectInstances[i].timer = 0; // deletion and event dispatch will trigger next update call.
 				}

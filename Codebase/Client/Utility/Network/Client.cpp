@@ -1138,27 +1138,26 @@ void Client::onMessage(int id, sf::Packet receivedPacket)
 		std::vector<NetworkPowerup> vec;
 		receivedPacket >> vec;
 
-				for (int i = 0; i < vec.size(); i++)
-				{
-					//m_powerupMutex->lock();
-					m_powerupEvents->push_back(vec.at(i));
-					//m_powerupMutex->unlock();
-				}
-			}
-			else if(type == ServerToClient::packageType::ActivatePowerup) 
-			{
-				NetworkPowerup p;
-				incomingPacket >> p;
+		for (int i = 0; i < vec.size(); i++)
+		{
+			//m_powerupMutex->lock();
+			m_powerupEvents->push_back(vec.at(i));
+			//m_powerupMutex->unlock();
+		}
+	}
+	else if(type == ServerToClient::packageType::ActivatePowerup) 
+	{
+		NetworkPowerup p;
+		receivedPacket >> p;
 
-				//m_powerupMutex->lock();
-				m_powerupEvents->push_back(p);
-				//m_powerupMutex->unlock();
-			}
-			else if (type == ServerToClient::packageType::PowerupBoxEvent)
-			{
-				std::vector<NetworkPowerupBox> vec;
-				incomingPacket >> vec;
-
+		//m_powerupMutex->lock();
+		m_powerupEvents->push_back(p);
+		//m_powerupMutex->unlock();
+	}
+	else if (type == ServerToClient::packageType::PowerupBoxEvent)
+	{
+		std::vector<NetworkPowerupBox> vec;
+		receivedPacket >> vec;
 		for (int i = 0; i < vec.size(); i++)
 		{
 			//m_powerupBoxMutex->lock();

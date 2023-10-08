@@ -147,7 +147,7 @@ void PlayState::onEvent(const Event* e)
 	}
 	else if (Event_PowerupEffect::getEventID() == id) {
 		const Event_PowerupEffect* data = static_cast<const Event_PowerupEffect*>(e);
-		bool isLocalClient = (data->clientId == Client::getInstance()->m_clientId);
+		bool isLocalClient = (data->clientId == Client::getInstance()->getClientId());
 		if (isLocalClient && data->isActivated) {
 			m_powerupEffectStateList[data->type].duration = data->duration;
 			m_powerupEffectStateList[data->type].timer = data->duration;
@@ -163,7 +163,7 @@ void PlayState::onEvent(const Event* e)
 	}
 	else if (Event_PickedUpPowerup::getEventID() == id) {
 		const Event_PickedUpPowerup* data = static_cast<const Event_PickedUpPowerup*>(e);
-		bool isLocalClient = (data->clientId == Client::getInstance()->m_clientId);
+		bool isLocalClient = (data->clientId == Client::getInstance()->getClientId());
 		if (isLocalClient) {
 			PowerupType type = (PowerupType)data->type;
 			switch (type)

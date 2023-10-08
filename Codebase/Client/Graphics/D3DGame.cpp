@@ -140,7 +140,7 @@ int D3DGame::run()
 			Profiler::getInstance()->benchmarkStartTimeStamp("Game Loop");
 			m_timer.update();
 			double dt = m_timer.getDt();
-
+			
 			/* -- Update -- */
 			Profiler::start("Update");
 			Profiler::getInstance()->benchmarkStartTimeStamp("Update");

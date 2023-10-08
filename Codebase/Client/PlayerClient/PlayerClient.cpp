@@ -124,7 +124,7 @@ void PlayerClient::onEvent(const Event* e)
 	if (Event_PowerupEffect::getEventID() == id)
 	{
 		const Event_PowerupEffect* data = static_cast<const Event_PowerupEffect*>(e);
-		bool isLocalClient = (data->clientId == Client::getInstance()->m_clientId);
+		bool isLocalClient = (data->clientId == Client::getInstance()->getClientId());
 		if (isLocalClient) {
 			// Handle powerup effect
 			PowerupType type = (PowerupType)data->type;
@@ -1054,7 +1054,7 @@ void PlayerClient::sweepForEnemyPlayers()
 						EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
 						int id = tempEnemy->getServerId();
 
-						Client::getInstance()->dealDamageToPlayer(id, m_pickaxe.getStats().damage, Client::getInstance()->m_clientId, NetShared::DamageType::Pickaxe);
+						Client::getInstance()->dealDamageToPlayer(id, m_pickaxe.getStats().damage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe);
 
 						tempEnemy->setHit(true);
 						RenderHitMarkerEvent event;

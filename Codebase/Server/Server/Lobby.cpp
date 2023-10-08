@@ -1617,18 +1617,18 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 		if (m_game->removePowerup(p))
 			m_powerUpEventQueue.push_back(p);
 	}
-	else if (type == ClientToServer::packageType::ActivatePowerUp)
+	else if (type == ClientToServer::LobbyMessage::ActivatePowerUp)
 	{
 		NetworkPowerup p;
-		csm.packet >> p;
+		receivedPacket >> p;
 
 		sf::Packet msg;
 		msg << ServerToClient::packageType::ActivatePowerup;
 		msg << p;
 		for (auto& iPlayer : *m_lobbyPlayers)
-			iPlayer->getClient()->sendPacket(msg);
+			iPlayer->getClient()->getConnection()->send(msg);
 		for (auto& iSpectator : *m_spectators)
-			iSpectator->getClient()->sendPacket(msg);
+			iSpectator->getClient()->getConnection()->send(msg);
 	}
 	else if (type == ClientToServer::LobbyMessage::DamagePowerupBox)
 	{
