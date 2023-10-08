@@ -118,9 +118,9 @@ void Network::update(double dt)
 	for (size_t i = 0; i < m_clients.size(); i++)
 	{
 		int id;
-		sf::Packet packet;
+		DataStream packet;
 		while (m_clients[i]->receive(id, packet)) {
-			onMessage(m_clients[i], id, std::move(packet));
+			onMessage(m_clients[i], id, packet);
 		}
 	}
 
@@ -139,7 +139,7 @@ void Network::disconnectAll()
 bool Network::initialize()
 {
 	// SteamAPI setup
-	if (!SteamGameServer_Init(INADDR_ANY, _SERVER_PORT, _SERVER_PORT + 1, EServerMode::eServerModeAuthenticationAndSecure, SERVER_VERSION))
+	if (!SteamGameServer_Init(INADDR_ANY, SERVER_PORT, SERVER_PORT + 1, EServerMode::eServerModeAuthenticationAndSecure, SERVER_VERSION))
 	{
 		std::cout << "Fatal Error: Failed to initialize steam game server (SteamGameServer_Init() failed)." << std::endl;
 		return false;
@@ -180,7 +180,7 @@ bool Network::initialize()
 	}
 
 	SteamNetworkingIPAddr addr;
-	addr.SetIPv4(0x7f000001, _SERVER_PORT);
+	addr.SetIPv4(0x7f000001, SERVER_PORT);
 	m_hListener = SteamGameServerNetworkingSockets()->CreateListenSocketIP(addr, 0, nullptr);
 
 	return true;
@@ -207,15 +207,18 @@ void Network::imguiNetworkStats()
 			SteamNetConnectionRealTimeStatus_t rts;
 			EResult res = SteamGameServerNetworkingSockets()->GetConnectionRealTimeStatus(m_clients[i]->getConnectionHandle(), &rts, 0, nullptr);
 			if (res == EResult::k_EResultOK) {
-				ImGui::Text("State: %i", rts.m_eState);
-				ImGui::Text("Ping: %i", rts.m_nPing);
-				ImGui::Text("PacketsIn/s: %.2f", rts.m_flInPacketsPerSec);
-				ImGui::Text("BytesIn/s: %s", prettyPrintBytes(rts.m_flInBytesPerSec).c_str());
-				ImGui::Text("PacketsOut/s: %.2f", rts.m_flOutPacketsPerSec);
-				ImGui::Text("BytesOut/s: %s", prettyPrintBytes(rts.m_flOutBytesPerSec).c_str());
-				ImGui::Text("Estimated bytes/s: %s", prettyPrintBytes(rts.m_nSendRateBytesPerSecond).c_str());
-				ImGui::Text("Queue Time: %.2f sec", double(rts.m_usecQueueTime / 1000) / 1000.); // only works with one lane!
+				ImGui::Text("State                          : %i", rts.m_eState);
+				ImGui::Text("Ping                           : %i ms", rts.m_nPing);
+				ImGui::Text("Packets In (packets/s)         : %.2f", rts.m_flInPacketsPerSec);
+				ImGui::Text("Bytes In (B/s)                 : %s", prettyPrintBytes(rts.m_flInBytesPerSec).c_str());
+				ImGui::Text("Packets Out (packets/s)        : %.2f", rts.m_flOutPacketsPerSec);
+				ImGui::Text("Bytes Out (B/s)                : %s", prettyPrintBytes(rts.m_flOutBytesPerSec).c_str());
+				ImGui::Text("Max Send Rate (B/s)            : %s", prettyPrintBytes(rts.m_nSendRateBytesPerSecond).c_str());
+				ImGui::Text("Queue Time                     : %.2f sec", double(rts.m_usecQueueTime / 1000) / 1000.); // only works with one lane!
 				ImGui::Text("Pending (Unreliable + Reliable): %s + %s", prettyPrintBytes((float)rts.m_cbPendingUnreliable).c_str(), prettyPrintBytes((float)rts.m_cbPendingReliable).c_str());
+				ImGui::Text("Acknowledgement Queue          : %s", prettyPrintBytes(rts.m_cbSentUnackedReliable).c_str());
+				ImGui::Text("Connection Quality (Local)     : %i%%", int(rts.m_flConnectionQualityLocal * 100));
+				ImGui::Text("Connection Quality (Remote)    : %i%%", int(rts.m_flConnectionQualityRemote * 100));
 			}
 			else if (res == EResult::k_EResultNoConnection) {
 				ImGui::Text("No Connection!");

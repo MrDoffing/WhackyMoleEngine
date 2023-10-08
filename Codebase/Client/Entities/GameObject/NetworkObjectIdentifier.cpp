@@ -11,7 +11,7 @@ int NetworkObjectIdentifier::CreateNetworkID()
 
 ObjectPacket NetworkObjectIdentifier::createObjectMessage(int packetType) const
 {
-	sf::Packet packet = Client::getInstance()->createLobbyMessage(ClientToServer::LobbyMessage::GeneralBroadcast);
+	DataStream packet = Client::getInstance()->createLobbyMessage(ClientToServer::LobbyMessage::GeneralBroadcast);
 	packet << m_networkID;
 	packet << packetType;
 	return (ObjectPacket)packet;
@@ -49,12 +49,12 @@ void NetworkObjectIdentifier::collectMessages()
 {
 	if (m_networkID != -1) // if object linked to network
 	{
-		std::queue<sf::Packet>* messages = Client::getInstance()->getObjectMessageQueue(m_networkID);
+		std::queue<DataStream>* messages = Client::getInstance()->getObjectMessageQueue(m_networkID);
 		if (messages)
 		{
 			while (!messages->empty())
 			{
-				sf::Packet message = messages->front();
+				DataStream message = messages->front();
 				messages->pop();
 				int type;
 				message >> type;

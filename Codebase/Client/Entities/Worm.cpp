@@ -125,7 +125,7 @@ void Worm::onEat()
 	if (isHost())
 	{
 		// send eat message
-		sf::Packet message = createObjectMessage(WormMessage::WM_Eat);
+		DataStream message = createObjectMessage(WormMessage::WM_Eat);
 		broadcastMessage(message);
 	}
 }
@@ -135,7 +135,7 @@ void Worm::onAte()
 	m_mineralCount++;
 	if (isHost())
 	{
-		sf::Packet message = createObjectMessage(WM_Ate);
+		DataStream message = createObjectMessage(WM_Ate);
 		broadcastMessage(message);
 		// false claim mineral to make it dissappear
 		if (m_targetShard.get())
@@ -162,7 +162,7 @@ void Worm::onAttack(int clientID, float damage)
 	if (isHost())
 	{
 		// send attack message
-		sf::Packet message = createObjectMessage(WM_Attacked);
+		DataStream message = createObjectMessage(WM_Attacked);
 		message << damage;
 		message << clientID;
 		broadcastMessage(message);
@@ -177,7 +177,7 @@ void Worm::onTerrainDestruction(float3 position, float radius)
 	// sync destruction
 	if (isHost())
 	{
-		sf::Packet message = createObjectMessage(WormMessage::WM_TerrainDesctruction);
+		DataStream message = createObjectMessage(WormMessage::WM_TerrainDesctruction);
 		message << position;
 		message << radius;
 		broadcastMessage(message);
@@ -544,7 +544,7 @@ void Worm::changeState(WormState state)
 
 	if (isHost())
 	{
-		sf::Packet message = createObjectMessage(WM_StateChange);
+		DataStream message = createObjectMessage(WM_StateChange);
 		message << m_state;
 		broadcastMessage(message);
 	}
@@ -569,7 +569,7 @@ void Worm::changeState_host()
 	if (isHost())
 	{
 		m_targetClientId = Client::getInstance()->getClientId();
-		sf::Packet message = createObjectMessage(WM_HuntingPlayer);
+		DataStream message = createObjectMessage(WM_HuntingPlayer);
 		message << m_targetClientId;
 		broadcastMessage(message);
 	}
@@ -583,7 +583,7 @@ void Worm::changeState_player(std::shared_ptr<EnemyPlayer> player)
 	if (isHost())
 	{
 		m_targetClientId = m_targetPlayer->getServerId();
-		sf::Packet message = createObjectMessage(WM_HuntingPlayer);
+		DataStream message = createObjectMessage(WM_HuntingPlayer);
 		message << m_targetClientId;
 		broadcastMessage(message);
 	}
@@ -600,7 +600,7 @@ float Worm::calcScore(float3 position, int mineralValue)
 	return score;
 }
 
-void Worm::onMessage(int type, sf::Packet& message)
+void Worm::onMessage(int type, DataStream& message)
 {
 	WormMessage state = (WormMessage)type;
 	switch (state)
@@ -742,7 +742,7 @@ void Worm::update(double dt)
 						m_pathfinding_active.erase(m_pathfinding_active.begin(), m_pathfinding_active.begin() + m_activePointIndex); // erase traversed path
 					m_activePointIndex = 0;
 					// send message
-					sf::Packet message = createObjectMessage(WM_Path);
+					DataStream message = createObjectMessage(WM_Path);
 					message << m_pathfinding_active;
 					message << getPosition();
 					broadcastMessage(message);
@@ -942,7 +942,7 @@ bool Worm::damageRay(float3 rayPosition, float3 rayDirection, float& distance, f
 		{
 			doDamage(damage);
 			aggroOnPlayer(serverID);
-			sf::Packet message = createObjectMessage(WM_DamageRay);
+			DataStream message = createObjectMessage(WM_DamageRay);
 			message << damage;
 			message << bodyIndex;
 			message << serverID;
@@ -950,7 +950,7 @@ bool Worm::damageRay(float3 rayPosition, float3 rayDirection, float& distance, f
 		}
 		else
 		{
-			sf::Packet message = createObjectMessage(WM_ToHost_DamageRay);
+			DataStream message = createObjectMessage(WM_ToHost_DamageRay);
 			message << damage;
 			message << bodyIndex;
 			message << serverID;
@@ -991,7 +991,7 @@ bool Worm::damageSphere(float3 spherePosition, float sphereRadius, float damage,
 		if (isHost())
 		{
 			// send damage message
-			sf::Packet message = createObjectMessage(WM_DamageSphere);
+			DataStream message = createObjectMessage(WM_DamageSphere);
 			message << damageSum;
 			message << bodyHits;
 			message << serverID;
@@ -1001,7 +1001,7 @@ bool Worm::damageSphere(float3 spherePosition, float sphereRadius, float damage,
 			aggroOnPlayer(serverID);
 		}
 		else {
-			sf::Packet message = createObjectMessage(WM_ToHost_DamageSphere);
+			DataStream message = createObjectMessage(WM_ToHost_DamageSphere);
 			message << damageSum;
 			message << bodyHits;
 			message << serverID;
@@ -1022,7 +1022,7 @@ void Worm::doDamage(float damage)
 	{
 		m_playDeathAnimation = true;
 		// send death message
-		sf::Packet message = createObjectMessage(WM_Death);
+		DataStream message = createObjectMessage(WM_Death);
 		broadcastMessage(message);
 	}
 }

@@ -1,5 +1,5 @@
 #pragma once
-#include "NetworkUtil.h"
+#include "NetworkUtility.h"
 #include "isteamnetworkingsockets.h"
 
 class ClientConnection
@@ -17,12 +17,12 @@ public:
 
 	bool isConnected();
 
-	static sf::Packet createMessage(int id);
+	static DataStream createMessage(int id);
 	void send(int id, ProtocolMode mode = ProtocolMode::TCP);
-	void send(sf::Packet& packet, ProtocolMode mode = ProtocolMode::TCP);
+	void send(DataStream& packet, ProtocolMode mode = ProtocolMode::TCP);
 	template<typename STRUCT>
 	void send(int id, const STRUCT& data, ProtocolMode mode = ProtocolMode::TCP);
-	bool receive(int& id, sf::Packet& packet);
+	bool receive(int& id, DataStream& packet);
 
 	void disconnect();
 
@@ -32,7 +32,7 @@ public:
 template<typename STRUCT>
 inline void ClientConnection::send(int id, const STRUCT& data, ProtocolMode mode)
 {
-	sf::Packet packet = createMessage(id);
+	DataStream packet = createMessage(id);
 	packet.append((char*)&data, sizeof(STRUCT));
 	send(packet, mode);
 }

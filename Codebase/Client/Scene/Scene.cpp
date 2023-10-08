@@ -101,7 +101,7 @@ std::shared_ptr<GameObject> Scene::createObjectFromNetworkClass(NetworkObjectIde
 	return obj;
 }
 
-void Scene::onMessage(int type, sf::Packet& message)
+void Scene::onMessage(int type, DataStream& message)
 {
 	SceneMessageType t = (SceneMessageType)type;
 	switch (t)
@@ -156,7 +156,7 @@ std::shared_ptr<GameObject> Scene::createNetworkGameObject(NetworkObjectIdentifi
 		obj->setScale(scale);
 
 		// sync to other clients
-		sf::Packet message = NetworkObjectIdentifier::createObjectMessage(MT_CreateObject);
+		DataStream message = NetworkObjectIdentifier::createObjectMessage(MT_CreateObject);
 		message << obj->getNetworkID();
 		int netClass = (int)networkClass;
 		message << netClass;
