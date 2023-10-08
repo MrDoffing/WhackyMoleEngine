@@ -2,10 +2,9 @@
 #include "Game.h"
 #include "Mineral.h"
 
-Game::Game(std::shared_ptr<std::vector<std::shared_ptr<Player>>> playerList, std::shared_ptr<std::mutex> m)
+Game::Game(std::shared_ptr<std::vector<std::shared_ptr<Player>>> playerList)
 {
 	m_active = false;
-	m_playerMutex = m;
 	m_players = playerList;
 	m_timeLimit = 600.0f;
 }
@@ -21,12 +20,10 @@ void Game::startGame()
 	m_timeLimit = m_endCondition.timeLimit;
 	m_timer.reset();
 
-	m_playerMutex->lock();
 	for (int i = 0; i < m_players->size(); i++)
 	{
 		m_players->at(i)->clear();
 	}
-	m_playerMutex->unlock();
 }
 
 void Game::update()
@@ -42,7 +39,6 @@ void Game::setTeams(bool status)
 {
 	m_teams = status;
 
-	m_playerMutex->lock();
 	for (int i = 0; i < m_players->size(); i++)
 	{
 		if (m_teams)
@@ -57,7 +53,6 @@ void Game::setTeams(bool status)
 			m_players->at(i)->setColor(m_teamColors.m_colorList[i % 8]);
 		}
 	}
-	m_playerMutex->unlock();
 }
 
 bool Game::getTeams() const
@@ -77,7 +72,6 @@ bool Game::gameOver()
 	{
 		int teamScore[8] = {0};
 
-		m_playerMutex->lock();
 		for (int i = 0; i < m_players->size(); i++)
 		{
 			if (m_teams)
@@ -94,7 +88,6 @@ bool Game::gameOver()
 			else if (m_players->at(i)->getScoreInBank() >= m_endCondition.scoreInBank)
 				result = true;
 		}
-		m_playerMutex->unlock();
 	}
 
 	return result;
@@ -111,14 +104,12 @@ void Game::removeDrop(NetShared::PlayerDrop de)
 	{
 		if (m_drops.at(i).dropId == de.dropId)
 		{
-			m_playerMutex->lock();
 			for (int j = 0; j < m_players->size(); j++)
 			{
 				if(m_players->at(j)->getClient()->getId() == de.recieverId)
 					m_players->at(j)->addScoreToInventory(m_drops.at(i).score);
 			}
 			m_drops.erase(m_drops.begin() + i);
-			m_playerMutex->unlock();
 			break;
 		}
 	}
@@ -194,12 +185,10 @@ void Game::resetGame()
 {
 	m_active = false;
 	m_timeLimit = m_endCondition.timeLimit;
-	m_playerMutex->lock();
 	for (int i = 0; i < m_players->size(); i++)
 	{
 		m_players->at(i)->clear();
 	}
-	m_playerMutex->unlock();
 }
 
 void Game::setTimeLimit(float t)
