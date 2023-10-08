@@ -14,6 +14,26 @@ bool Network::findClient(CSteamID clientId, std::shared_ptr<ClientConnection>& c
 	return false;
 }
 
+std::string Network::prettyPrintBytes(float bytes)
+{
+	std::vector<std::string> measurements = {
+		"B", "KB", "MB", "GB"
+	};
+	int maxSteps = measurements.size() - 1;
+	int steps = 0;
+	while (bytes > 1024 && steps < maxSteps)
+	{
+		bytes /= 1024;
+		steps++;
+	}
+	char txt[256];
+	memset(txt, 0, 256);
+	int chCount = sprintf_s(txt, 256, "%.2f %s", bytes, measurements[steps].c_str());
+	if (chCount == -1)
+		return std::string();
+	return std::string(txt, chCount);
+}
+
 void Network::onServerConnected(SteamServersConnected_t* pCallback)
 {
 	std::cout << "Server connected to steam server" << std::endl;
@@ -65,7 +85,7 @@ void Network::onNetConnectionStatusChanged(SteamNetConnectionStatusChangedCallba
 		}
 	}
 	// Check if client has connected successfully
-	else if (eOldState == k_ESteamNetworkingConnectionState_Connecting && 
+	else if (eOldState == k_ESteamNetworkingConnectionState_Connecting &&
 		info.m_eState == k_ESteamNetworkingConnectionState_Connected)
 	{
 		CSteamID id = info.m_identityRemote.GetSteamID();
@@ -103,6 +123,11 @@ void Network::update(double dt)
 			onMessage(m_clients[i], id, std::move(packet));
 		}
 	}
+
+	if (ImGui::Begin("Network Stats")) {
+		imguiNetworkStats();
+	}
+	ImGui::End();
 }
 
 void Network::disconnectAll()
@@ -170,6 +195,34 @@ void Network::shutdown()
 
 	// Shutdown the SteamAPI
 	SteamGameServer_Shutdown();
+}
+
+void Network::imguiNetworkStats()
+{
+	ImGui::Text("Clients: %i", m_clients.size());
+	for (size_t i = 0; i < m_clients.size(); i++)
+	{
+		std::string cstr = "Client " + std::to_string(m_clients[i]->getId());
+		if (ImGui::TreeNodeEx(cstr.c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
+			SteamNetConnectionRealTimeStatus_t rts;
+			EResult res = SteamGameServerNetworkingSockets()->GetConnectionRealTimeStatus(m_clients[i]->getConnectionHandle(), &rts, 0, nullptr);
+			if (res == EResult::k_EResultOK) {
+				ImGui::Text("State: %i", rts.m_eState);
+				ImGui::Text("Ping: %i", rts.m_nPing);
+				ImGui::Text("PacketsIn/s: %.2f", rts.m_flInPacketsPerSec);
+				ImGui::Text("BytesIn/s: %s", prettyPrintBytes(rts.m_flInBytesPerSec).c_str());
+				ImGui::Text("PacketsOut/s: %.2f", rts.m_flOutPacketsPerSec);
+				ImGui::Text("BytesOut/s: %s", prettyPrintBytes(rts.m_flOutBytesPerSec).c_str());
+				ImGui::Text("Estimated bytes/s: %s", prettyPrintBytes(rts.m_nSendRateBytesPerSecond).c_str());
+				ImGui::Text("Queue Time: %.2f sec", double(rts.m_usecQueueTime / 1000) / 1000.); // only works with one lane!
+				ImGui::Text("Pending (Unreliable + Reliable): %s + %s", prettyPrintBytes((float)rts.m_cbPendingUnreliable).c_str(), prettyPrintBytes((float)rts.m_cbPendingReliable).c_str());
+			}
+			else if (res == EResult::k_EResultNoConnection) {
+				ImGui::Text("No Connection!");
+			}
+			ImGui::TreePop();
+		}
+	}
 }
 
 Network::Network()

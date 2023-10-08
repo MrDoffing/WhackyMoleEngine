@@ -13,6 +13,7 @@ public:
 
 public:
 	ClientId getId() const;
+	HSteamNetConnection getConnectionHandle() const;
 
 	bool isConnected();
 

@@ -167,6 +167,7 @@ public:
 	static ServerConnection* getServerConnection();
 
 	void imguiProperties();
+	void imguiNetworkStats();
 
 	// -- General network functions --
 

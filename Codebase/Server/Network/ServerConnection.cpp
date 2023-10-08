@@ -86,7 +86,7 @@ void ServerConnection::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 	// Triggered if our connection to the server succeeds
 	//-----------------------------------------------------------------------------
 	else if (eOldState == k_ESteamNetworkingConnectionState_Connecting &&
-		info.m_eState == k_ESteamNetworkingConnectionState_Connected) 
+		info.m_eState == k_ESteamNetworkingConnectionState_Connected)
 	{
 		m_clientId = SteamUser()->GetSteamID().ConvertToUint64();
 		m_isConnected = true;
@@ -99,14 +99,54 @@ bool ServerConnection::isConnected() const
 	return m_isConnected;
 }
 
+void ServerConnection::imguiNetworkStats()
+{
+	SteamNetConnectionRealTimeStatus_t rts;
+	EResult res = SteamNetworkingSockets()->GetConnectionRealTimeStatus(m_hServerConnection, &rts, 0, nullptr);
+	if (res == EResult::k_EResultOK) {
+		ImGui::Text("State: %i", rts.m_eState);
+		ImGui::Text("Ping: %i", rts.m_nPing);
+		ImGui::Text("Packets In (packets/s): %.2f", rts.m_flInPacketsPerSec);
+		ImGui::Text("Bytes In (B/s): %s", prettyPrintBytes(rts.m_flInBytesPerSec).c_str());
+		ImGui::Text("Packets Out (packets/s): %.2f", rts.m_flOutPacketsPerSec);
+		ImGui::Text("Bytes Out (B/s): %s", prettyPrintBytes(rts.m_flOutBytesPerSec).c_str());
+		ImGui::Text("Max Send Rate (B/s): %s", prettyPrintBytes(rts.m_nSendRateBytesPerSecond).c_str());
+		ImGui::Text("Queue Time: %.2f sec", double(rts.m_usecQueueTime / 1000) / 1000.); // only works with one lane!
+		ImGui::Text("Pending (Unreliable + Reliable): %s + %s", prettyPrintBytes((float)rts.m_cbPendingUnreliable).c_str(), prettyPrintBytes((float)rts.m_cbPendingReliable).c_str());
+	}
+	else if (res == EResult::k_EResultNoConnection) {
+		ImGui::Text("No Connection!");
+	}
+}
+
 ServerConnection::ServerConnection()
 {
-	
+
 }
 
 ServerConnection::~ServerConnection()
 {
 
+}
+
+std::string ServerConnection::prettyPrintBytes(float bytes)
+{
+	std::vector<std::string> measurements = {
+		"B", "KB", "MB", "GB"
+	};
+	int maxSteps = measurements.size() - 1;
+	int steps = 0;
+	while (bytes > 1024 && steps < maxSteps)
+	{
+		bytes /= 1024;
+		steps++;
+	}
+	char txt[256];
+	memset(txt, 0, 256);
+	int chCount = sprintf_s(txt, 256, "%.2f %s", bytes, measurements[steps].c_str());
+	if (chCount == -1)
+		return std::string();
+	return std::string(txt, chCount);
 }
 
 ClientId ServerConnection::getClientId() const
