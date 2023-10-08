@@ -82,18 +82,23 @@ float4 main(v2p ip) : SV_TARGET
     float3 albedo = tex_maps[0].Sample(smp, uv).xyz;
     float3 vnormal = tex_maps[1].Sample(smp, uv).xyz; // view space
     float4 specular = tex_maps[2].Sample(smp, uv);
-    float4 emission = tex_maps[3].Sample(smp, uv);
+    //float4 emission = tex_maps[3].Sample(smp, uv); // unused
     float3 vpos = tex_maps[4].Sample(smp, uv).xyz; // view space
     //float refraction = tex_maps[4].Sample(smp, uv).x; // not used currently
 
     float3 toCam = normalize(-vpos.xyz);
-    //albedo *= 2;
     float3 col = float3(0, 0, 0);
     for (int i = 0; i < cb_light_count; i++)
     {
-        float distanceToLight = length(vpos - cb_lights[i].position); // check distance to light
-        if (distanceToLight < cb_lights[i].radius) // skip light calculation if outside bounding sphere
-            col += lighting(cb_lights[i], vpos, albedo, vnormal, specular, toCam);
+        // Light Properties
+        float3 lightPosition = cb_lights[i].position;
+        float lightRadius = cb_lights[i].radius;
+        // Distance Check
+        float3 viewPosToLight = vpos - lightPosition;
+        float squaredDistanceToLight = dot(viewPosToLight, viewPosToLight);
+        float squaredLightRadius = lightRadius * lightRadius;
+        if (squaredDistanceToLight < squaredLightRadius) // skip light calculation if outside bounding sphere
+            col += lighting(cb_lights[i], vpos, albedo, vnormal, specular, toCam); // add light
     }
     col *= exp(-length(vpos.xyz) * cb_vls_absorbptionCoefficient_toEye);
     return float4(col, 1.0f);
