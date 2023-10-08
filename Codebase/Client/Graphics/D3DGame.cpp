@@ -16,6 +16,7 @@
 #include "Settings.h"
 #include "SoundLab.h"
 #include "AudioDebug.h"
+#include "steam_api.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
@@ -92,7 +93,7 @@ HWND D3DGame::getHandle() const
 	return m_hMainWnd;
 }
 
-void D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight)
+bool D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight)
 {
 	ErrorLogger::initilize();
 
@@ -105,6 +106,39 @@ void D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight
 	FontLoader::getInstance()->initilize();
 
 	Settings::loadAllSettings();
+
+	// SteamAPI setup
+	if (SteamAPI_RestartAppIfNecessary(k_uAppIdInvalid))
+	{
+		// if Steam is not running or the game wasn't started through Steam, SteamAPI_RestartAppIfNecessary starts the 
+		// local Steam client and also launches this game again.
+
+		// Once you get a public Steam AppID assigned for this game, you need to replace k_uAppIdInvalid with it and
+		// removed steam_appid.txt from the game depot.
+
+		return false;
+	}
+	if (!SteamAPI_Init())
+	{
+		std::cout << "Fatal Error: Steam must be running to play this game (SteamAPI_Init() failed)." << std::endl;
+		return false;
+	}
+	// Ensure that the user has logged into Steam. This will always return true if the game is launched
+	// from Steam, but if Steam is at the login prompt when you run your game from the debugger, it
+	// will return false.
+	if (!SteamUser()->BLoggedOn())
+	{
+		std::cout << "Fatal Error: Steam user must be logged in to play this game (SteamUser()->BLoggedOn() returned false)." << std::endl;
+		return false;
+	}
+
+	return true;
+}
+
+void D3DGame::shutdown()
+{
+	// Shutdown the SteamAPI
+	SteamAPI_Shutdown();
 }
 
 int D3DGame::run()
@@ -339,6 +373,8 @@ int D3DGame::run()
 	MeshRepository::getInstance()->abortPreload();
 	AnimationRepository::getInstance()->abortPreload();
 
+	shutdown();
+
 	return (int)msg.wParam;
 }
 
@@ -451,4 +487,7 @@ D3DGame::D3DGame()
 	EventListener::attach<WinAltEnterEvent>();
 }
 
-D3DGame::~D3DGame() { }
+D3DGame::~D3DGame() 
+{
+	
+}
