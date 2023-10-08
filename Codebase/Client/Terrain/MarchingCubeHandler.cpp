@@ -83,13 +83,17 @@ float3 MarchingCubeHandler::translateWorldToLocalSpace(float3 worldPos) const
 
 bool MarchingCubeHandler::queueMarchingCube(int3 cubeIdx)
 {
-	const int linearIdx = cubeIdx.x + cubeIdx.y * s_nrCubes + cubeIdx.z * s_nrCubes * s_nrCubes;
-	if (linearIdx < 0 && linearIdx >= m_marchingCubeQueueLookup.size())
-		return false; // idx outside valid value
-	if (!m_marchingCubeQueueLookup[linearIdx]) {
-		m_marchingCubeQueueLookup[linearIdx] = true;
-		m_marchingCubeQueue.push_back(cubeIdx);
-		return true;
+	if (cubeIdx.x >= 0 && cubeIdx.x < s_nrCubes && 
+		cubeIdx.y >= 0 && cubeIdx.y < s_nrCubes && 
+		cubeIdx.z >= 0 && cubeIdx.z < s_nrCubes) {
+		const int linearIdx = cubeIdx.x + cubeIdx.y * s_nrCubes + cubeIdx.z * s_nrCubes * s_nrCubes;
+		if (linearIdx < 0 && linearIdx >= m_marchingCubeQueueLookup.size())
+			return false; // idx outside valid value
+		if (!m_marchingCubeQueueLookup[linearIdx]) {
+			m_marchingCubeQueueLookup[linearIdx] = true;
+			m_marchingCubeQueue.push_back(cubeIdx);
+			return true;
+		}
 	}
 	return false;
 }
@@ -866,11 +870,6 @@ void MarchingCubeHandler::runQueuedMarchingCubes(Physics& physics)
 	}
 
 	Profiler::stop();
-	static bool toggle = false;
-	if (IO::keyPressed(DirectX::Keyboard::Keys::T))
-		toggle = !toggle;
-	if (m_marchingCubeQueue.size() > 0 && toggle)
-		std::cout << "terrain is " << getTriangleMeshSize() / 1000000.f << "M bytes\n";
 }
 
 void MarchingCubeHandler::runAllMarchingCubes()

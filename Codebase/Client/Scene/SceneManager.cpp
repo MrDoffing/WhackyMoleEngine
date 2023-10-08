@@ -987,9 +987,6 @@ void SceneManager::update(double dt)
 	IO* io = IO::get();
 	Physics* physics = Physics::get();
 
-	if (io->keyPressed(DirectX::Keyboard::K))
-		m_scene.m_mc->smoothTerrain();
-
 	Profiler::start("GameMode");
 	gameModeUpdate(io, (float)dt);
 	Profiler::stop();
