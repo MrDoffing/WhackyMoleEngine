@@ -17,8 +17,10 @@ bool ClientGroup::findClient(std::shared_ptr<GameClientConnection> client, int& 
 
 void ClientGroup::sendPacket(const sf::Packet& packet)
 {
-	for (size_t i = 0; i < m_clients.size(); i++)
-		m_clients[i]->getConnection()->send(packet);
+	for (size_t i = 0; i < m_clients.size(); i++) {
+		sf::Packet packetCopy = packet;
+		m_clients[i]->getConnection()->send(packetCopy);
+	}
 }
 
 void ClientGroup::notifyMembersOfInfo()

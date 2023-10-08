@@ -486,9 +486,9 @@ void Lobby::updateGameLogic()
 				std::cout << "Power ups " << m_lobbySettings.powerUpFrequency << std::endl;
 #endif
 				for (int i = 0; i < m_lobbyPlayers->size(); i++)
-					m_lobbyPlayers->at(i)->getClient()->getConnection()->send(ServerToClient::packageType::Loaded, sf::Packet());
+					m_lobbyPlayers->at(i)->getClient()->getConnection()->send(ServerToClient::packageType::Loaded);
 				for (int i = 0; i < m_spectators->size(); i++)
-					m_spectators->at(i)->getClient()->getConnection()->send(ServerToClient::packageType::Loaded, sf::Packet());
+					m_spectators->at(i)->getClient()->getConnection()->send(ServerToClient::packageType::Loaded);
 			}
 		}
 
@@ -1043,7 +1043,7 @@ void Lobby::sendDataToPlayers()
 			const std::shared_ptr<ClientConnection>& conn = m_lobbyPlayers->at(iPlayer)->getClient()->getConnection();
 			for (auto& packet : packetList)
 				conn->send(packet);
-			conn->send(udpPacket, ProtocolMode::TCP);
+			conn->send(udpPacket, ProtocolMode::UDP);
 		}
 		m_playerMutex->unlock();
 		// send tcp/udp data to all spectators
@@ -1053,7 +1053,7 @@ void Lobby::sendDataToPlayers()
 			const std::shared_ptr<ClientConnection>& conn = m_spectators->at(iSpectator)->getClient()->getConnection();
 			for (auto& packet : packetList)
 				conn->send(packet);
-			conn->send(udpPacket, ProtocolMode::TCP);
+			conn->send(udpPacket, ProtocolMode::UDP);
 		}
 		m_spectatorMutex->unlock();
 	}
@@ -1241,7 +1241,7 @@ bool Lobby::disconnect(std::shared_ptr<GameClientConnection> client)
 	removed |= removePlayer(client->getConnection()->getId());
 	removed |= removeSpectator(client->getConnection()->getId());
 	if (removed) {
-		client->getConnection()->send(ServerToClient::packageType::LeaveLobby, sf::Packet());
+		client->getConnection()->send(ServerToClient::packageType::LeaveLobby);
 
 		client->setConnectedLobbyId(-1);
 

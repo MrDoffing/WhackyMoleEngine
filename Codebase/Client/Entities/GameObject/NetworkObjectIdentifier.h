@@ -20,7 +20,7 @@ private:
 protected:
 	// Message methods
 	ObjectPacket createObjectMessage(int packetType) const;
-	void broadcastMessage(const ObjectPacket& packet);
+	void broadcastMessage(ObjectPacket& packet);
 
 	virtual void onMessage(int type, sf::Packet& message) = 0;
 
