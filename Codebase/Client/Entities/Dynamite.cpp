@@ -196,7 +196,7 @@ void Dynamite::explode()
 
 	if (m_owner == Client::getInstance()->m_clientId)
 	{
-		scene->m_mc->destroySphere(explosionPosition, m_blastRadius);
+		scene->m_mc->damageSphere(explosionPosition, m_blastRadius, 0.5f);
 
 		//Send the explosion to the server
 		NetShared::Explosion exp;

@@ -241,12 +241,12 @@ void CaveCarver::carveData(MarchingCubeHandler& mc)
 {
 	std::vector<StructurePoint>::iterator iter;
 	std::vector<StructurePoint>::iterator end;
-	const TERRAINDATATYPE damage = 180;
+	const float damageSmoothDistance = 0.5f;
 
 	// finaly, carve out terrain
 	for (size_t i = 0, size = m_structurePoints.size(); i < size; i++)
 	{
-		mc.damageSphere(m_structurePoints[i].pos + mc.getPosition(), m_structurePoints[i].radius, damage);
+		mc.damageSphere(m_structurePoints[i].pos + mc.getPosition(), m_structurePoints[i].radius, damageSmoothDistance);
 	}
 
 	m_structurePoints.clear();

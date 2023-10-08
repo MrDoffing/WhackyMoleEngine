@@ -83,8 +83,8 @@ float3 MarchingCubeHandler::translateWorldToLocalSpace(float3 worldPos) const
 
 bool MarchingCubeHandler::queueMarchingCube(int3 cubeIdx)
 {
-	if (cubeIdx.x >= 0 && cubeIdx.x < s_nrCubes && 
-		cubeIdx.y >= 0 && cubeIdx.y < s_nrCubes && 
+	if (cubeIdx.x >= 0 && cubeIdx.x < s_nrCubes &&
+		cubeIdx.y >= 0 && cubeIdx.y < s_nrCubes &&
 		cubeIdx.z >= 0 && cubeIdx.z < s_nrCubes) {
 		const int linearIdx = cubeIdx.x + cubeIdx.y * s_nrCubes + cubeIdx.z * s_nrCubes * s_nrCubes;
 		if (linearIdx < 0 && linearIdx >= m_marchingCubeQueueLookup.size())
@@ -1291,8 +1291,6 @@ void MarchingCubeHandler::destroySphere(float3 worldPos, float worldRadius)
 				}
 				if (length < radius + 2)
 				{
-					// Find which marching cubes are affected and add them to the update queue if id isn't aleady there.
-					// This find will run unnecessarely often. Should look into alternative methods
 					int3 id = int3(ix / dataStride.x, iy / dataStride.y, iz / dataStride.z);
 					queueMarchingCube(id);
 				}
@@ -1304,7 +1302,7 @@ void MarchingCubeHandler::destroySphere(float3 worldPos, float worldRadius)
 	eraseDecor_sphere(worldPos, worldRadius);
 }
 
-void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, TERRAINDATATYPE strength)
+void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float smoothingDataRange)
 {
 	Profiler::start("damageSphere");
 	float3 pos = translateWorldToDataSpace(worldPos);
@@ -1323,10 +1321,12 @@ void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, TERRA
 				float length = (pos - float3((float)ix, (float)iy, (float)iz)).Length();
 				if (length < radius)
 				{
-					float falloff = (radius - length * 0.4f) / radius;
-					float v = getTerrainPixel(ix, iy, iz);
-
-					setTerrainPixel(ix, iy, iz, (TERRAINDATATYPE)min(255, v + strength * falloff));
+					float falloff = Map(length, radius - smoothingDataRange, radius, 1, 0);
+					float pixelFade = Clamp<float>(Map(falloff, 0, 1, 0, 1), 0, 1);
+					float terrainMass = 1.f - (float)getTerrainPixel(ix, iy, iz) / 255.f; // 0 = no terrain, 1 = full terrain
+					float newMass = Clamp<float>(terrainMass - pixelFade, 0, 1);
+					float newPixelValue = Map(newMass, 0, 1, 255.f, 0.f);
+					setTerrainPixel(ix, iy, iz, (TERRAINDATATYPE)(newPixelValue));
 				}
 				if (length < radius + 2)
 				{

@@ -192,7 +192,7 @@ public:
 
 	// Destroy terrain in a sphere. Radius unit is in data cells
 	void destroySphere(float3 worldPos, float worldRadius);
-	void damageSphere(float3 worldPos, float worldRadius, TERRAINDATATYPE strength);
+	void damageSphere(float3 worldPos, float worldRadius, float smoothingDataRange = 1.f);
 	void damageCylinder(float3 worldPos, float radius = 0.5f, float height = 0.5f, TERRAINDATATYPE strength = 180);
 	void smoothTerrain();
 

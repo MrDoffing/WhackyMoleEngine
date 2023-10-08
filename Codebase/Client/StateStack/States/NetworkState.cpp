@@ -240,7 +240,7 @@ void NetworkState::updateBombs(double dt)
 			if ((*it)->getOwner() == Client::getInstance()->m_clientId)
 			{
 				m_mcUpdated = true;
-				m_mc.damageSphere(explosion.position, 1.0f, 180);
+				m_mc.damageSphere(explosion.position, 1.0f, 0.5f);
 
 				//Send the explosion to the server
 				NetShared::Explosion exp;
