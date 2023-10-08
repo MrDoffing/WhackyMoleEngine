@@ -174,7 +174,9 @@ int D3DGame::run()
 			Profiler::getInstance()->benchmarkStartTimeStamp("Game Loop");
 			m_timer.update();
 			double dt = m_timer.getDt();
-			
+
+			SteamAPI_RunCallbacks();
+
 			/* -- Update -- */
 			Profiler::start("Update");
 			Profiler::getInstance()->benchmarkStartTimeStamp("Update");

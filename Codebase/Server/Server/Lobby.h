@@ -80,8 +80,8 @@ private:
 
 	void addPlayer(std::shared_ptr<GameClientConnection> client);
 	void addSpectator(std::shared_ptr<GameClientConnection> client);
-	bool removePlayer(int idToRemove);
-	bool removeSpectator(int idToRemove);
+	bool removePlayer(ClientId idToRemove);
+	bool removeSpectator(ClientId idToRemove);
 
 public:
 	//The game instace that this lobby handles.
