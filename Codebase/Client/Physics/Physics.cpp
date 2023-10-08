@@ -5,6 +5,40 @@
 
 Physics Physics::m_this;
 
+// Filter experiment (taken from https://nvidia-omniverse.github.io/PhysX/physx/5.1.0/docs/RigidBodyCollision.html. 
+physx::PxFilterFlags CustomFilterShader(
+	physx::PxFilterObjectAttributes attributes0, physx::PxFilterData filterData0,
+	physx::PxFilterObjectAttributes attributes1, physx::PxFilterData filterData1,
+	physx::PxPairFlags& pairFlags, const void* constantBlock, physx::PxU32 constantBlockSize)
+{
+	// let triggers through
+	if (physx::PxFilterObjectIsTrigger(attributes0) || physx::PxFilterObjectIsTrigger(attributes1))
+	{
+		pairFlags = physx::PxPairFlag::eTRIGGER_DEFAULT;
+		return physx::PxFilterFlag::eDEFAULT;
+	}
+
+	// filter bombs and players. Added just this, dunno if the rest is same behaviour as default, since I can't find that source code	
+	// for now sets word2 to 1 on both PlayerClient and bomb. No need to account for which player, since we only simulate client's own bombs.
+	// 
+	// sigh bombs from the same player won't collide with each other. is that a problem? Don't think that's a problem. It won't be a problem. Surely
+	if (filterData0.word2 & filterData1.word2)
+	{
+		return physx::PxFilterFlag::eKILL;
+	}
+
+	// generate contacts for all that were not filtered above
+	pairFlags = physx::PxPairFlag::eCONTACT_DEFAULT;
+
+	// trigger the contact callback for pairs (A,B) where
+	// the filtermask of A contains the ID of B and vice versa.
+	if ((filterData0.word0 & filterData1.word1) && (filterData1.word0 & filterData0.word1))
+		pairFlags |= physx::PxPairFlag::eNOTIFY_TOUCH_FOUND;
+
+	return physx::PxFilterFlag::eDEFAULT;
+}
+
+
 Physics::Physics()
 {
 	double m_time = 0.0;
@@ -102,7 +136,7 @@ std::shared_ptr<SceneID> Physics::createScene(float3 gravity)
 	physx::PxSceneDesc sceneDesc(m_physicsBase->getTolerancesScale());
 	sceneDesc.gravity = physx::PxVec3(gravity.x, gravity.y, gravity.z);
 	sceneDesc.cpuDispatcher = m_cpuDispatcher;
-	sceneDesc.filterShader = physx::PxDefaultSimulationFilterShader;
+	sceneDesc.filterShader = CustomFilterShader; // physx::PxDefaultSimulationFilterShader;
 	sceneDesc.bounceThresholdVelocity = 1.0f;
 	physx::PxScene* scene = m_physicsBase->createScene(sceneDesc);
 

@@ -10,6 +10,7 @@
 #include "Profiler.h"
 #include "GPUProfiler.h"
 #include "MeshRepository.h"
+#include "AnimationRepository.h"
 #include "GPUProfiler.h"
 #include "GamePadHandler.h"
 #include "Settings.h"
@@ -322,6 +323,7 @@ int D3DGame::run()
 			if (m_stateStack.isEmpty()) 
 			{
 				MeshRepository::getInstance()->abortPreload();
+				AnimationRepository::getInstance()->abortPreload();
 				PostQuitMessage(0); // Push exit event to windows
 			}
 
@@ -333,6 +335,7 @@ int D3DGame::run()
 
 	// wait for threads to be ready for exit
 	MeshRepository::getInstance()->abortPreload();
+	AnimationRepository::getInstance()->abortPreload();
 
 	return (int)msg.wParam;
 }

@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "SceneManager.h"
+#include "AnimationRepository.h"
 #include "Graphics.h"
 #include "Profiler.h"
 #include "Controls.h"
@@ -140,6 +141,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 						m_scene.m_heldDynamite = m_scene.createGameObject<Dynamite>();
 
 					m_scene.m_heldDynamite->InitPhysics();
+					m_scene.m_heldDynamite->initPhysicsFilter();	// sets filter flag so don't collide with PlayerClient
 					m_scene.m_heldDynamite->physicsActive(false);
 					m_scene.m_heldDynamite->setRotation(camera.getRotation());
 					m_scene.m_heldDynamite->setPosition(dynamitePos);
@@ -565,11 +567,14 @@ void SceneManager::updatePowerups(double dt)
 				powerupEvent.isActivated = true;
 				powerupEvent.dispatch();
 
-				// Play Sound
-				AudioController::getInstance()->quickPlay("mineral_pickup", 1.0f, 0.5f); // TODO: unikt ljud
+				bool isLocalClient = (Client::getInstance()->m_clientId == p.claimId);
+				if (isLocalClient) {
+					// Play Sound
+					AudioController::getInstance()->quickPlay("mineral_pickup", 1.0f, 0.5f); // TODO: unikt ljud
 
-				// enable powerup pickup
-				m_scene.m_player.setPowerupPickUp(true);
+					// enable powerup pickup
+					m_scene.m_player.setPowerupPickUp(true);
+				}
 			}
 		}
 
@@ -1192,6 +1197,7 @@ SceneManager::SceneManager()
 	attach<PlayerDeadEvent>();
 
 	MeshRepository::getInstance()->waitForPreload();
+	AnimationRepository::getInstance()->waitForPreload();
 }
 
 void SceneManager::onEvent(const Event* e)

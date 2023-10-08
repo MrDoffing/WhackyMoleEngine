@@ -94,7 +94,7 @@ private:
 			rulesTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
 			float2 sliderSize(150.f, 20.f);
-			float2 explainerSize(160, 50);
+			float2 explainerSize(180, 50);
 			float2 descriptorSize(200, 20);
 			ruleSlider = std::make_shared<Slider>(GridPosition(float2(0, 0), sliderSize, HorAlign::Center, VerAlign::Center), optionsTextFormat, sliderFormat, L"");
 			ruleDescriptor = std::make_shared<Text>(GridPosition(float2(0, -sliderSize.y / 2 - 5), descriptorSize, HorAlign::Center, VerAlign::Bottom), titleTextFormat, L"");
@@ -167,13 +167,11 @@ private:
 		std::shared_ptr<Button> ruleExplainerButton;
 		std::shared_ptr<Text> ruleExplainer;
 		std::shared_ptr<PlainSquare> ruleExplainerBackground;
-		int explainerBackgroundWidth = 150;
-		int explainerBackgroundHeight = 50;
 
 		std::vector<std::wstring> optionStrings;
 		int vectorIndex = 0;
 
-		FlipThroughOptions()
+		FlipThroughOptions(std::wstring explainerText, int explainerBackgroundWidth, int explainerBackgroundHeight)
 		{
 			std::shared_ptr<TextFormat> optionsTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 18.0f);
 			std::shared_ptr<TextFormat> titleFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 21.0f);
@@ -201,7 +199,7 @@ private:
 			rightButton = std::make_shared<Button>(GridPosition(float2(width / 2 + 20, 0), float2(flipButtonSize.x + buttonPadding, flipButtonSize.y + buttonPadding)), buttonFormat, L"»");
 			ruleExplainerButton = std::make_shared<Button>(GridPosition(float2(0, -25), float2(width, height)), explainerTextFormat, L"", 10.0f);
 			ruleExplainerBackground = std::make_shared<PlainSquare>(GridPosition(float2(width / 2 + 20, -25), float2((float)explainerBackgroundWidth, (float)explainerBackgroundHeight), HorAlign::Left));
-			ruleExplainer = std::make_shared<Text>(GridPosition(float2(width / 2 + 20, -25), float2((float)explainerBackgroundWidth, (float)explainerBackgroundHeight), HorAlign::Left), explainerTextFormat, L"Explaination");
+			ruleExplainer = std::make_shared<Text>(GridPosition(float2(width / 2 + 20, -25), float2((float)explainerBackgroundWidth, (float)explainerBackgroundHeight), HorAlign::Left), explainerTextFormat, explainerText);
 
 			UINode::addChild(optionBackground);
 			UINode::addChild(optionText);
@@ -261,14 +259,6 @@ private:
 				changed = true;
 			}
 			return changed;
-		}
-
-		void setExplaination(std::wstring text, int width, int height)
-		{
-			ruleExplainer->setText(text);
-
-			explainerBackgroundWidth = width;
-			explainerBackgroundHeight = height;
 		}
 	};
 

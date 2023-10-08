@@ -170,9 +170,29 @@ void PlayerClient::onEvent(const Event* e)
 	}
 }
 
+void PlayerClient::initPhysicsFilter()
+{
+	physx::PxShape* shape;
+	auto actor = m_characterController->getActor();
+	const physx::PxU32 numShapes = actor->getNbShapes();	// Should be one, but not taking more chances
+	physx::PxShape** shapes = (physx::PxShape**)malloc(sizeof(physx::PxShape*) * numShapes);
+	actor->getShapes(shapes, numShapes);
+
+	physx::PxFilterData filterData;
+	filterData.word2 = 1;
+	for (int i = 0; i < numShapes; i++)
+	{
+		physx::PxShape* shape = shapes[i];
+
+		shape->setSimulationFilterData(filterData);
+	}
+	free(shapes);
+}
+
 void PlayerClient::initialize()
 {
 	m_characterController = Physics::get()->createCharacterController(this, this);
+	initPhysicsFilter();
 
 	m_grapplingHook.link(SceneItem::getScene());
 	m_characterController->getActor()->userData = nullptr;
@@ -464,7 +484,8 @@ void PlayerClient::update(double dt)
 	}
 
 	// Pickaxe
-	m_pickaxe.setPosition(camera.getPosition() + m_toolBobbingPosOffset);
+	float3 pickaxeToolBobbingOffset = (m_pickaxe.getState() == Pickaxe::State::Idle ? m_toolBobbingPosOffset : float3(0.f)); // bob if idle
+	m_pickaxe.setPosition(camera.getPosition() + pickaxeToolBobbingOffset);
 	m_pickaxe.setRotation(camera.getRotation());
 	m_pickaxe.update(dt);
 	onPickaxeSwing();

@@ -133,6 +133,23 @@ void Dynamite::InitPhysics()
 	setMass(100);
 }
 
+void Dynamite::initPhysicsFilter()
+{
+	const physx::PxU32 numShapes = getActor()->getNbShapes(); // should be one but not taking chances any more
+	physx::PxShape** shapes = (physx::PxShape**)malloc(sizeof(physx::PxShape*) * numShapes);
+	getActor()->getShapes(shapes, numShapes);
+
+	physx::PxFilterData filterData;
+	filterData.word2 = 1;
+	for (int i = 0; i < numShapes; i++)
+	{
+		physx::PxShape* shape = shapes[i];
+
+		shape->setSimulationFilterData(filterData);
+	}
+	free(shapes);
+}
+
 void Dynamite::setExplosionParticles()
 {
 	if (m_explosionParticles == nullptr)

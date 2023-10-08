@@ -14,6 +14,9 @@ public:
 		Hook_Retract = 3
 	};
 private:
+	const std::string m_grapplingHookFbx_default = "grapplingHookAnimated.fbx";
+	const std::string m_grapplingHookFbx_gold = "grapplingHookGoldAnimated.fbx";
+
 	GrapplingRope m_rope;
 	Transformation m_hookTransform;
 	DrawableAnimation m_hookAnim;

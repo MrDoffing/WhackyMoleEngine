@@ -11,6 +11,8 @@ Is a pure static class. (no constructor available, use static methods)
 class FbxLoader
 {
 private:
+	static std::mutex s_fbxMutex; // only one thread may use the fbx library
+
 	static bool loadFbxAnimation(AnimatedModel& animatedModel, std::string name, std::string filepath);
 	static void getBones(FbxNode* node, Bone* parentBone, AnimatedModel& model);
 	static void getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* scene);
