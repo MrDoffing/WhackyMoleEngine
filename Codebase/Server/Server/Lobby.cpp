@@ -880,7 +880,7 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 		NetworkPowerup p;
 		receivedPacket >> p;
 
-		sf::Packet msg;
+		DataStream msg;
 		msg << ServerToClient::packageType::ActivatePowerup;
 		msg << p;
 		for (auto& iPlayer : *m_lobbyPlayers)
