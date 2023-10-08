@@ -70,8 +70,8 @@ void Worm::onDeath()
 			force *= 2.f;
 			shard->addForce(force);
 
-			shard->setDropId(std::stoi(std::to_string(Client::getInstance()->m_clientId) + std::to_string(0) + std::to_string(NetworkObjectIdentifier::getNetworkID()) + std::to_string(i)));
-			shard->setOwnerId(Client::getInstance()->m_clientId);
+			shard->setDropId(std::stoi(std::to_string(Client::getInstance()->getClientId()) + std::to_string(0) + std::to_string(NetworkObjectIdentifier::getNetworkID()) + std::to_string(i)));
+			shard->setOwnerId(Client::getInstance()->getClientId());
 			Client::getInstance()->addToClientMineralDropStream(shard);
 		}
 	}
@@ -156,7 +156,7 @@ void Worm::onAttack(int clientID, float damage)
 	AudioController::getInstance()->quickPlay3D("BugAttack", m_armaturePoints[0].getPosition(), 1.f, RandomFloat(1.0f, 1.15f));
 
 	// do damage
-	if (clientID == Client::getInstance()->m_clientId) // if me
+	if (clientID == Client::getInstance()->getClientId()) // if me
 		getScene()->m_player.takeDamage(damage, clientID, clientID, NetShared::DamageType::Bug);
 
 	if (isHost())
@@ -568,7 +568,7 @@ void Worm::changeState_host()
 
 	if (isHost())
 	{
-		m_targetClientId = Client::getInstance()->m_clientId;
+		m_targetClientId = Client::getInstance()->getClientId();
 		sf::Packet message = createObjectMessage(WM_HuntingPlayer);
 		message << m_targetClientId;
 		broadcastMessage(message);
@@ -818,7 +818,7 @@ void Worm::update(double dt)
 						if (m_state == HuntingPlayer)
 							clientID = m_targetPlayer->getServerId();
 						else if (m_state == HuntingHost)
-							clientID = Client::getInstance()->m_clientId;
+							clientID = Client::getInstance()->getClientId();
 						// attack
 						onAttack(clientID, m_attackDamage);
 					}
@@ -855,7 +855,7 @@ void Worm::update(double dt)
 		// Request larry music
 		if (m_state == WormState::HuntingHost || m_state == WormState::HuntingPlayer && m_targetClientId != -1) {
 			// if local player
-			if (Client::getInstance()->m_clientId == m_targetClientId) {
+			if (Client::getInstance()->getClientId() == m_targetClientId) {
 				getScene()->m_musicManager.requestTrack_withTimer(TrackType::Larry, 1.5f); // request larry music
 			}
 		}
@@ -1038,7 +1038,7 @@ void Worm::aggroOnPlayer(int serverID)
 		return; // already hunting target
 
 	// check if host
-	if (Client::getInstance()->m_clientId == serverID)
+	if (Client::getInstance()->getClientId() == serverID)
 	{
 		changeState_host();
 		m_aggro = true;

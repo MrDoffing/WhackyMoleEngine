@@ -33,11 +33,10 @@ void Powerup::update(double dt)
 			AudioController::getInstance()->quickPlay("mineral_pickup", 1.0f, 0.7f); // todo: unikt ljud
 
 			NetworkPowerup p;
-			p.messageType = NetworkPowerup::MessageType::Claim;
-			p.claimId = Client::getInstance()->m_clientId;
+			p.claimId = Client::getInstance()->getClientId();
 			p.networkId = m_networkId;
 			p.type = m_powerupType;
-			Client::getInstance()->sendTCPData(ClientToServer::packageType::ClaimPowerUp, p);
+			Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::ClaimPowerUp, p);
 
 			markForDeletion();
 		}

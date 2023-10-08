@@ -589,7 +589,7 @@ void PlayerInformation::updateInformation(int id, int entryIndex, std::wstring n
 			m_scoreBoardInfo.at(i).ping.item.setText(std::to_wstring(ping) + L" ms");
 
 			// Update which entry the player is
-			if (id == Client::getInstance()->m_clientId)
+			if (id == Client::getInstance()->getClientId())
 				m_playerIndex = i;
 		}
 	}

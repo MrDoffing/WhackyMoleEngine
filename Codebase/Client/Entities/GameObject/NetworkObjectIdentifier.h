@@ -1,5 +1,7 @@
 #pragma once
 
+typedef sf::Packet ObjectPacket;
+
 class NetworkObjectIdentifier {
 public:
 	enum ReservedIdentifier {
@@ -17,8 +19,8 @@ private:
 
 protected:
 	// Message methods
-	sf::Packet createObjectMessage(int packetType) const;
-	void broadcastMessage(const sf::Packet& packet);
+	ObjectPacket createObjectMessage(int packetType) const;
+	void broadcastMessage(const ObjectPacket& packet);
 
 	virtual void onMessage(int type, sf::Packet& message) = 0;
 

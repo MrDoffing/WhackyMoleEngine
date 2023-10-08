@@ -1007,12 +1007,7 @@ void PlayState::drawUI()
 #if DEV_MODE
 			std::wstring wstr = L"offline";
 			if (Client::getInstance()->m_gameState != ClientGameState::offline)
-			{
-				if (Client::getInstance()->m_useUdp)
-					wstr = L"UDP";
-				else
-					wstr = L"TCP";
-			}
+				wstr = L"TCP/UDP";
 			m_protocolText->setText(wstr);
 			m_protocolText->render();
 #endif

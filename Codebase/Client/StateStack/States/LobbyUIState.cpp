@@ -610,7 +610,7 @@ void LobbyUIState::update(double dt)
 	int localPlayerIndex = -1;
 	for (size_t i = 0; i < playerReadys->size(); i++)
 	{
-		if (playerReadys->at(i).playerId == Client::getInstance()->m_clientId) {
+		if (playerReadys->at(i).playerId == Client::getInstance()->getClientId()) {
 			localPlayerIndex = (int)i;
 			break;
 		}
@@ -646,7 +646,7 @@ void LobbyUIState::update(double dt)
 			}
 		}
 
-		bool isLocalPlayer = (playerInfo.playerId == Client::getInstance()->m_clientId);
+		bool isLocalPlayer = (playerInfo.playerId == Client::getInstance()->getClientId());
 		if (isLocalPlayer)
 			m_readyButton->setText(playerInfo.readyState ? L"UNREADY" : L"READY");
 	}
@@ -678,7 +678,7 @@ void LobbyUIState::update(double dt)
 			{
 				if (firstEmpty == -1 && m_teamPlayers[iTeam][iPlayer].readySet.playerId == -1)
 					firstEmpty = (int)iPlayer;
-				if (m_teamPlayers[iTeam][iPlayer].readySet.playerId == Client::getInstance()->m_clientId)
+				if (m_teamPlayers[iTeam][iPlayer].readySet.playerId == Client::getInstance()->getClientId())
 					localPlayerInTeam = true;
 			}
 			if (firstEmpty != -1 && !localPlayerInTeam) {
@@ -702,7 +702,7 @@ void LobbyUIState::update(double dt)
 		m_readyButton->setVisibility(false);
 
 	// update local player background
-	updatePlayerBackground(Client::getInstance()->m_clientId);
+	updatePlayerBackground(Client::getInstance()->getClientId());
 
 	// update lobby spectators
 	m_playerQueue_scrollableList->updateInteraction();
@@ -722,7 +722,7 @@ void LobbyUIState::update(double dt)
 		SpectatorListItem* textElement = m_spectatorListItems[i].get();
 
 		const ServerToClient::LobbySpectator& spectator = spectators[i];
-		bool localspectator = (spectators[i].playerId == Client::getInstance()->m_clientId);
+		bool localspectator = (spectators[i].playerId == Client::getInstance()->getClientId());
 		textElement->setSelected(localspectator);
 		std::wstring str = std::to_wstring(i) + L". " + spectator.name;
 		textElement->setText(str);
@@ -733,8 +733,9 @@ void LobbyUIState::update(double dt)
 	{
 		using convert_type = std::codecvt_utf8<wchar_t>;
 		std::wstring_convert<convert_type, wchar_t> converter;
-		Client::getInstance()->sendTCPData(ClientToServer::packageType::SetName, converter.to_bytes(m_nameInput->getInput()));
-		Client::getInstance()->m_name = converter.to_bytes(m_nameInput->getInput());
+		std::string name = converter.to_bytes(m_nameInput->getInput());
+		Client::getInstance()->m_name = name;
+		Client::getInstance()->sendServerMessage(ClientToServer::ServerMessage::SetName, name);
 		Settings::saveAllSettings();
 	};
 
@@ -760,7 +761,7 @@ void LobbyUIState::update(double dt)
 			if (m_playerNames[localPlayerIndex].m_color->checkMouseClick()) {
 				showColorOptions = !showColorOptions;
 				if (showColorOptions)
-					setColorSelectionSectionPosition(Client::getInstance()->m_clientId);
+					setColorSelectionSectionPosition(Client::getInstance()->getClientId());
 			}
 		}
 		else {
@@ -768,11 +769,11 @@ void LobbyUIState::update(double dt)
 			{
 				for (size_t iPlayer = 0; iPlayer < m_teamPlayers[iTeam].size(); iPlayer++)
 				{
-					if (m_teamPlayers[iTeam][iPlayer].readySet.playerId == Client::getInstance()->m_clientId) {
+					if (m_teamPlayers[iTeam][iPlayer].readySet.playerId == Client::getInstance()->getClientId()) {
 						if (m_teamPlayers[iTeam][iPlayer].m_color->checkMouseClick()) {
 							showColorOptions = !showColorOptions;
 							if (showColorOptions)
-								setColorSelectionSectionPosition(Client::getInstance()->m_clientId);
+								setColorSelectionSectionPosition(Client::getInstance()->getClientId());
 						}
 					}
 				}
@@ -906,14 +907,14 @@ void LobbyUIState::update(double dt)
 				m_teamsCheck->setCheckedStatus(false);
 
 				//Stream settings TODO:: ADD POWER UPS AND HOTSPOTS
-				Client::getInstance()->sendTCPData(ClientToServer::SetGameTime, int(m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue()));
-				Client::getInstance()->sendTCPData(ClientToServer::SetPointsToWin, int(m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue()));
-				Client::getInstance()->sendTCPData(ClientToServer::SetWormCount, int(m_gameRuleSliders[WormCount]->ruleSlider->getSliderValue()));
-				Client::getInstance()->sendTCPData(ClientToServer::SetMineralDensity, m_currentFlipThroughSetOption[MineralDensity]);
-				Client::getInstance()->sendTCPData(ClientToServer::SetMapSize, float(m_currentFlipThroughSetOption[MapSize]));
-				Client::getInstance()->sendTCPData(ClientToServer::SetHotSpotFrequency, m_currentFlipThroughSetOption[HotSpotFreq]);
-				Client::getInstance()->sendTCPData(ClientToServer::SetPowerUpFrequency, m_currentFlipThroughSetOption[PowerUpFreq]);
-				Client::getInstance()->sendTCPData(ClientToServer::SetTeams, false);
+				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetGameTime, int(m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue()));
+				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetPointsToWin, int(m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue()));
+				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetWormCount, int(m_gameRuleSliders[WormCount]->ruleSlider->getSliderValue()));
+				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetMineralDensity, m_currentFlipThroughSetOption[MineralDensity]);
+				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetMapSize, float(m_currentFlipThroughSetOption[MapSize]));
+				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetHotSpotFrequency, m_currentFlipThroughSetOption[HotSpotFreq]);
+				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetPowerUpFrequency, m_currentFlipThroughSetOption[PowerUpFreq]);
+				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetTeams, false);
 
 				optionsChanged = true;
 			}
@@ -940,7 +941,7 @@ void LobbyUIState::update(double dt)
 
 					if (input > 0 && input <= MAXINT32)
 					{
-						Client::getInstance()->sendTCPData(ClientToServer::packageType::SetSeed, input);
+						Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetSeed, input);
 						optionsChanged = true;
 					}
 					else
@@ -957,21 +958,21 @@ void LobbyUIState::update(double dt)
 			//Game time
 			if (m_gameRuleSliders[GameTime]->ruleSlider->checkMouseHold())
 			{
-				Client::getInstance()->sendTCPData(ClientToServer::SetGameTime, int(m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue()));
+				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetGameTime, int(m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue()));
 				optionsChanged = true;
 			}
 
 			//Points to win
 			if (m_gameRuleSliders[PointsToWin]->ruleSlider->checkMouseHold())
 			{
-				Client::getInstance()->sendTCPData(ClientToServer::SetPointsToWin, int(m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue()));
+				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetPointsToWin, int(m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue()));
 				optionsChanged = true;
 			}
 
 			//Worm Count
 			if (m_gameRuleSliders[WormCount]->ruleSlider->checkMouseHold())
 			{
-				Client::getInstance()->sendTCPData(ClientToServer::SetWormCount, int(m_gameRuleSliders[WormCount]->ruleSlider->getSliderValue()));
+				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetWormCount, int(m_gameRuleSliders[WormCount]->ruleSlider->getSliderValue()));
 				optionsChanged = true;
 			}
 
@@ -979,13 +980,13 @@ void LobbyUIState::update(double dt)
 			if (m_teamsCheck->checkIfMouseChecked())
 			{
 				Client::getInstance()->m_teams = true;
-				Client::getInstance()->sendTCPData(ClientToServer::SetTeams, true);
+				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetTeams, true);
 				optionsChanged = true;
 			}
 			else if (m_teamsCheck->checkIfMouseUnchecked())
 			{
 				Client::getInstance()->m_teams = false;
-				Client::getInstance()->sendTCPData(ClientToServer::SetTeams, false);
+				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetTeams, false);
 				optionsChanged = true;
 			}
 
@@ -1003,16 +1004,16 @@ void LobbyUIState::update(double dt)
 					switch (i)
 					{
 					case MineralDensity:
-						Client::getInstance()->sendTCPData(ClientToServer::SetMineralDensity, m_currentFlipThroughSetOption[MineralDensity]);
+						Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetMineralDensity, m_currentFlipThroughSetOption[MineralDensity]);
 						break;
 					case MapSize:
-						Client::getInstance()->sendTCPData(ClientToServer::SetMapSize, float(m_currentFlipThroughSetOption[MapSize]));
+						Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetMapSize, float(m_currentFlipThroughSetOption[MapSize]));
 						break;
 					case HotSpotFreq:
-						Client::getInstance()->sendTCPData(ClientToServer::SetHotSpotFrequency, m_currentFlipThroughSetOption[HotSpotFreq]);
+						Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetHotSpotFrequency, m_currentFlipThroughSetOption[HotSpotFreq]);
 						break;
 					case PowerUpFreq:
-						Client::getInstance()->sendTCPData(ClientToServer::SetPowerUpFrequency, m_currentFlipThroughSetOption[PowerUpFreq]);
+						Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetPowerUpFrequency, m_currentFlipThroughSetOption[PowerUpFreq]);
 						break;
 					default:
 						break;
@@ -1024,7 +1025,7 @@ void LobbyUIState::update(double dt)
 		{
 			//Set upper limit for score goal
 			//m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(1.f, float(max(float(m_currentFlipThroughSetOption[MineralDensity] * m_currentFlipThroughSetOption[MapSize] / tempNrOfPlayers) * 1.2f, 10.f)));
-			Client::getInstance()->sendTCPData(ClientToServer::SetPointsToWin, int(m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue()));
+			Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetPointsToWin, int(m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue()));
 
 			//Smooths out setting settings
 			Client::getInstance()->setLobbySettings(
