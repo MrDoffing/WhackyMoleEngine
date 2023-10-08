@@ -23,31 +23,19 @@ DataStream ClientConnection::createMessage(int id)
 	return packet;
 }
 
-void ClientConnection::send(int id, ProtocolMode mode)
+void ClientConnection::send(int id, bool reliable)
 {
 	DataStream packet;
 	packet << id;
-	send(packet, mode);
+	send(packet, reliable);
 }
 
-void ClientConnection::send(DataStream& packet, ProtocolMode mode)
+void ClientConnection::send(DataStream& packet, bool reliable)
 {
 	if (m_hConn == k_HSteamNetConnection_Invalid)
 		return;
 
-	int flags = 0;
-	switch (mode)
-	{
-	case ProtocolMode::TCP:
-		flags = k_nSteamNetworkingSend_Reliable;
-		break;
-	case ProtocolMode::UDP:
-		flags = k_nSteamNetworkingSend_UnreliableNoDelay;
-		break;
-	default:
-		flags = k_nSteamNetworkingSend_Reliable;
-		break;
-	}
+	int flags = (reliable ? k_nSteamNetworkingSend_Reliable : k_nSteamNetworkingSend_UnreliableNoDelay);
 	EResult res = SteamGameServerNetworkingSockets()->SendMessageToConnection(m_hConn, packet.getDataPtr(), packet.getDataSize(), flags, nullptr);
 	switch (res)
 	{

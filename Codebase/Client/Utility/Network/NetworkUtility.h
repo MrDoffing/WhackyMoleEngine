@@ -16,11 +16,6 @@ typedef int GroupId; // Client Group Identifier
 // Not used in this file but other classes which includes this file needs it.
 typedef uint64_t ClientId;
 
-enum class ProtocolMode {
-	TCP,
-	UDP
-};
-
 // ----------  Structs ----------------------
 
 enum ClientGameState
