@@ -134,11 +134,11 @@ void Network::onNetConnectionStatusChanged(SteamNetConnectionStatusChangedCallba
 
 void Network::update(double dt)
 {
-	// remove disconnected clients
+	// Remove disconnected clients.
+	// Has already been reported as disconnected.
 	for (int i = (int)m_clients.size() - 1; i >= 0; i--) // backwards loop
 	{
 		if (!m_clients[i]->isConnected()) {
-			std::cout << "Client " << m_clients[i]->getId() << " disconnected!" << std::endl;
 			m_clients.erase(m_clients.begin() + i);
 		}
 	}

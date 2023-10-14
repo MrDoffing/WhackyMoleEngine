@@ -108,6 +108,7 @@ void ServerConnection::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 	else if (eOldState == k_ESteamNetworkingConnectionState_Connecting &&
 		info.m_eState == k_ESteamNetworkingConnectionState_Connected)
 	{
+		std::cout << "Connected To Server!" << std::endl;
 		m_clientId = SteamUser()->GetSteamID().ConvertToUint64();
 		m_isConnected = true;
 		onConnect();
