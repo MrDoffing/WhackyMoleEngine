@@ -265,7 +265,7 @@ void Client::createDrop(float3 pos, int score)
 		NetShared::PlayerDrop de;
 		de.active = true;
 		de.remove = false;
-		de.dropId = std::stoi(std::to_string(getClientId()) + std::to_string(m_dropCounter++));
+		de.dropId = generateNetworkId();
 		de.sourceId = getClientId();
 		de.position = pos;
 		de.score = score;

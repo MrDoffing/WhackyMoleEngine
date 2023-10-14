@@ -46,7 +46,7 @@ UINT64 NetworkIdGenerator::allocId()
 void NetworkIdGenerator::freeId(UINT64 id)
 {
 	assertInit();
-	if (id >= m_idMin && id <= m_idMax)
+	if (id != 0 && id >= m_idMin && id <= m_idMax)
 		m_freeIds.push(id);
 }
 

@@ -44,9 +44,6 @@ private:
 
 	// -- Game specific networking variables -- 
 
-	//drop ID
-	int m_dropCounter = 0;
-
 	// Network Id generator
 	NetworkIdGenerator m_netIdGen;
 

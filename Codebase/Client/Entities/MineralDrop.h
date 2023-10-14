@@ -9,7 +9,7 @@ private:
 	std::string m_modelName; 
 	int m_minerals = 0; 
 	virtual void _draw(const float4x4& matrix) override;
-	int m_id = NULL;
+	UINT64 m_id = NULL;
 	ClientId m_dropSource = 0;
 public:
 	MineralDrop(float3 pos, float scale, int minerals);
@@ -20,7 +20,7 @@ public:
 	void setMinerals(int nr);
 	void addMinerals(int nr);
 	void setSource(ClientId s);
-	void setId(int id);
+	void setId(UINT64 id);
 	int getDropId();
 	void setModelName(std::string name);
 	void setColor(float3 color);
