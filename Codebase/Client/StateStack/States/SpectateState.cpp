@@ -296,7 +296,7 @@ void SpectateState::update(double dt)
 			}
 			if (m_pauseMenu.backButtonPressed())
 			{
-				Client::getInstance()->resetClientInfo();
+				Client::getInstance()->disconnect();
 				pop_one(false);
 			}
 

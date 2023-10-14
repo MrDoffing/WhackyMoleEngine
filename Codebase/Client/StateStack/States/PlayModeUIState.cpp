@@ -83,7 +83,7 @@ void PlayModeUIState::update(double dt)
 
 	m_sandboxCard->updateInteraction(dt);
 	if (m_sandboxCard->checkMouseClick()) {
-		Client::getInstance()->resetClientInfo(); // disconnect client when launching sandbox mode. Will reconnect when returning to menu.
+		Client::getInstance()->disconnect(); // TODO: find a way to play in sandbox without disconnecting
 		StartGameEvent event;
 		event.dispatch();
 	}

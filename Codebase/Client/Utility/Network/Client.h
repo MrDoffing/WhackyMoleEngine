@@ -46,11 +46,10 @@ private:
 
 	// Network Id generator
 	NetworkIdGenerator m_netIdGen;
+	UINT64 m_netIdGen_local = 1; // id generator used when offline (in sandbox mode) (zero is considered invalid)
 
 	//Grappling hook data
 	GrappleData m_grappleData;
-
-	Timer m_highPingTimer;
 
 	// -- General network functions --
 
@@ -67,6 +66,10 @@ private:
 	//Reset score board
 	void resetScoreBoard();
 
+	//Reset player info, when getting disconnected and reconnecting
+	void resetClientInfo();
+
+	// Server Events
 	void onConnect() override;
 	void onConnectAttemptFailure() override;
 	void onDisconnect() override;
@@ -194,18 +197,12 @@ public:
 	ServerToClient::ScoreBoardData getPlayerStats(size_t idx);
 	size_t getPlayerStatCount();
 
-	//Reset player info, when getting disconnected and reconnecting
-	void resetClientInfo();
-
 	//Return true if the scoreBoard is empty
 	bool isScoreBoardEmpty() const;
 
 	void changecolor(float3 color);
 
 	bool isConnected() const;
-
-	uint64 createUniqueNetworkId();
-
 
 	// -- -- Public variables -- --
 	ClientGameState m_gameState = ClientGameState::offline;

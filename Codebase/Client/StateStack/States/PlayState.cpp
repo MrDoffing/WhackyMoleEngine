@@ -551,7 +551,7 @@ void PlayState::update(double dt)
 			}
 			if (m_pauseMenu.backButtonPressed())
 			{
-				Client::getInstance()->resetClientInfo();
+				Client::getInstance()->disconnect();
 				pop_one(false);
 				AudioController::getInstance()->flushSounds();
 			}
