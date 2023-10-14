@@ -36,7 +36,8 @@ void Powerup::update(double dt)
 			p.claimId = Client::getInstance()->getClientId();
 			p.networkId = m_networkId;
 			p.type = m_powerupType;
-			Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::ClaimPowerUp, p);
+			p.messageType = NetworkPowerup::MessageType::Claim;
+			Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::PowerUpEvent, p);
 
 			markForDeletion();
 		}

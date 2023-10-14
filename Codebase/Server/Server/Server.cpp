@@ -731,12 +731,24 @@ void Server::onConnect(std::shared_ptr<ClientConnection> client)
 {
 	std::shared_ptr<GameClientConnection> gameClient = std::make_shared<GameClientConnection>(client);
 	m_clients.push_back(gameClient);
+
+	{ // alloc network range id
+		UINT64 netRangeId = m_netIdSys.allocRangeId();
+		gameClient->setNetworkRangeId(netRangeId);
+		// send message
+		DataStream data;
+		data << ServerToClient::packageType::AllocNetworkRangeId << netRangeId;
+		gameClient->getConnection()->send(data);
+	}
 }
 
 void Server::onDisconnect(std::shared_ptr<ClientConnection> client)
 {
 	ClientId idToRemove = client->getId();
 	std::shared_ptr<GameClientConnection> gameClient = getClient(idToRemove);
+
+	// free network range id
+	m_netIdSys.freeRangeId(gameClient->getNetworkRangeId());
 
 	// remove from lobbies
 	for (size_t j = 0; j < m_lobbys.size(); j++)

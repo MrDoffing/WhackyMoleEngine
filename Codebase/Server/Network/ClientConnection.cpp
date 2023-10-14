@@ -40,6 +40,7 @@ void ClientConnection::send(DataStream& packet, bool reliable)
 	switch (res)
 	{
 	case k_EResultOK:
+		//std::cout << "Sent Packet, size: " << packet.getDataSize() << " | reliable: " << reliable << std::endl; // DEBUG
 	case k_EResultIgnored:
 		break;
 	case k_EResultInvalidParam:
@@ -50,6 +51,7 @@ void ClientConnection::send(DataStream& packet, bool reliable)
 		break;
 	case k_EResultNoConnection:
 		std::cout << ("Failed sending data to client: Connection has ended\n");
+		disconnect();
 		break;
 	case k_EResultLimitExceeded:
 		std::cout << ("Failed sending data to client: There was already too much data queued to be sent\n");

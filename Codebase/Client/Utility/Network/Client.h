@@ -4,6 +4,7 @@
 #include "Dynamite.h"
 #include "MineralShard.h"
 #include "ServerConnection.h"
+#include "NetworkIdSystem.h"
 
 #define CLIENT_TICK_RATE 60.0
 
@@ -45,6 +46,9 @@ private:
 
 	//drop ID
 	int m_dropCounter = 0;
+
+	// Network Id generator
+	NetworkIdGenerator m_netIdGen;
 
 	//Grappling hook data
 	GrappleData m_grappleData;
@@ -103,6 +107,9 @@ public:
 	bool isAttemptingToConnect() const;
 
 	ClientId getClientId() const;
+
+	UINT64 generateNetworkId();
+	void freeNetworkId(UINT64 networkId);
 
 	//Runs once every "gameloop"
 	void update(double dt);
@@ -199,6 +206,8 @@ public:
 	void changecolor(float3 color);
 
 	bool isConnected() const;
+
+	uint64 createUniqueNetworkId();
 
 
 	// -- -- Public variables -- --

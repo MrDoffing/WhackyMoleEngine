@@ -250,7 +250,8 @@ void Mineral::spawnShards(int count)
 		force *= 2.f;
 		shard->addForce(force);
 
-		shard->setDropId(std::stoi(std::to_string(Client::getInstance()->getClientId()) + std::to_string(m_networkId) + std::to_string(m_shardCount++)));
+		//shard->setDropId(std::stoi(std::to_string(Client::getInstance()->getClientId()) + std::to_string(m_networkId) + std::to_string(m_shardCount++)));
+		shard->setDropId(Client::getInstance()->generateNetworkId());
 		shard->setOwnerId(Client::getInstance()->getClientId());
 		Client::getInstance()->addToClientMineralDropStream(shard);
 	}

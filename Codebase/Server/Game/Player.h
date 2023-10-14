@@ -33,6 +33,8 @@ private:
 
 	float3 m_color = float3(1.f, 1.f, 1.f);
 
+	bool m_resyncReadyData = false;
+
 public:
 	std::shared_ptr<GameClientConnection> getClient() const;
 
@@ -82,6 +84,9 @@ public:
 	double getPing() const;
 	bool getDig();
 	GrappleData getGrappleData() const;
+	// Returns true if readySet data needs to be resynced. 
+	bool queryResyncReadySetData();
+	const ServerToClient::ReadySet& getReadySetData() const;
 
 	float getHealth() const;
 	int getScoreInInventory() const;

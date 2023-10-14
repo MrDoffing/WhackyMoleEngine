@@ -1131,7 +1131,8 @@ void PlayerClient::dropMinerals()
 		force *= 2.f;
 		shard->addForce(force);
 
-		shard->setDropId(std::stoi(std::to_string(Client::getInstance()->getClientId()) + "0" + std::to_string(i + m_droppedShardId++)));
+		//shard->setDropId(std::stoi(std::to_string(Client::getInstance()->getClientId()) + "0" + std::to_string(i + m_droppedShardId++)));
+		shard->setDropId(Client::getInstance()->generateNetworkId());
 		shard->setOwnerId(Client::getInstance()->getClientId());
 		Client::getInstance()->addToClientMineralDropStream(shard);
 	}

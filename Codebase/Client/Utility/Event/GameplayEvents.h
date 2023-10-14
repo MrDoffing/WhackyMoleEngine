@@ -31,13 +31,13 @@ struct SpawnPowerUp : TypedEvent<SpawnPowerUp>
 struct Event_PickedUpPowerup : TypedEvent<Event_PickedUpPowerup>
 {
 	int type = -1; //PowerupType 
-	int clientId = -1; // player claimer
+	uint64_t clientId = -1; // player claimer
 };
 
 struct Event_PowerupEffect : TypedEvent<Event_PowerupEffect>
 {
 	int type = -1; //PowerupType 
-	int clientId = -1; // effect claimer
+	uint64_t clientId = -1; // effect claimer
 	float duration = 0;
 	bool isActivated = true; // true = powerup activated, false = powerup duration ended.
 };

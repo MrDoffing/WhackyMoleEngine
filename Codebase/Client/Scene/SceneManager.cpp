@@ -148,7 +148,8 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 					m_scene.m_heldDynamite->setHeld(true);
 					m_scene.m_heldDynamite->setColor(Client::getInstance()->m_playerColor);
 					m_scene.m_heldDynamite->setOwner(Client::getInstance()->getClientId());
-					m_scene.m_heldDynamite->setDynamiteId(std::stoi(std::to_string(Client::getInstance()->getClientId()) + std::to_string(m_dynamiteCounter++)));
+					//m_scene.m_heldDynamite->setDynamiteId(std::stoi(std::to_string(Client::getInstance()->getClientId()) + std::to_string(m_dynamiteCounter++)));
+					m_scene.m_heldDynamite->setDynamiteNetworkId(Client::getInstance()->generateNetworkId());
 					m_scene.m_heldDynamite->igniteFuse(m_bombFuseTime);
 
 					Client::getInstance()->addToClientDynamites(m_scene.m_heldDynamite);
@@ -303,7 +304,7 @@ void SceneManager::updateBombs(double dt)
 				{
 					NetShared::PlayerBomb bomb = bombSnapshot.at(index);
 
-					if (activeBombs->at(i)->getDynamiteId() == bomb.bombId)
+					if (activeBombs->at(i)->getDynamiteNetworkId() == bomb.bombNetworkId)
 					{
 						existsInStream = true;
 						activeBombs->at(i)->lerpToPos(bomb.position);
@@ -329,7 +330,7 @@ void SceneManager::updateBombs(double dt)
 				bool existsInScene = false;
 
 				for (int i = 0; i < activeBombs->size(); i++)
-					if (bomb.bombId == activeBombs->at(i)->getDynamiteId())
+					if (bomb.bombNetworkId == activeBombs->at(i)->getDynamiteNetworkId())
 						existsInScene = true;
 
 				// It doesn't exist in the scene => Create it!
@@ -344,7 +345,7 @@ void SceneManager::updateBombs(double dt)
 					tempBomb->jumpToPos(bomb.position);
 					tempBomb->physicsActive(false);
 					tempBomb->setOwner(bomb.ownerId);
-					tempBomb->setDynamiteId(bomb.bombId);
+					tempBomb->setDynamiteNetworkId(bomb.bombNetworkId);
 					tempBomb->igniteFuse(bomb.fuseTime);
 					tempBomb->setScale(float3(1) * bomb.scale);
 				}
@@ -579,7 +580,7 @@ void SceneManager::updatePowerups(double dt)
 		p.messageType = NetworkPowerup::MessageType::Activate;
 
 		// send message to server
-		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::ActivatePowerUp, p);
+		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::PowerUpEvent, p);
 	}
 
 	// Update powerup effect instances

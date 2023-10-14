@@ -3,8 +3,9 @@
 #include "ClientGroup.h"
 #include "Matchmaking.h"
 #include "Network.h"
+#include "NetworkIdSystem.h"
 
-#define SERVER_TICK_RATE 60.0
+#define SERVER_TICK_RATE 30.0
 #define LOBBY_ERASE_DELAY 5.f // seconds for lobby until it is removed if empty.
 
 class Server : public Network
@@ -31,6 +32,9 @@ private:
 	GroupId newGroupId() const;
 	std::shared_ptr<ClientGroup> createGroup(std::shared_ptr<GameClientConnection> client);
 	bool removeGroup(GroupId gid);
+
+	/* Network Id Generator System */
+	NetworkIdSystem m_netIdSys;
 
 	/* Client Functions */
 	std::shared_ptr<GameClientConnection> getClient(ClientId clientId);

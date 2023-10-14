@@ -111,6 +111,12 @@ void Lobby::sendDataToPlayers()
 	{
 		m_timer.reset();
 
+		//printf(" --- Tick %2i --- \n", m_tickCounter); // DEBUG
+
+		/* Create the TCP packet and pack data. */
+		std::list<DataStream> packetList;
+
+		// Chat messages
 		std::string chatString;
 		size_t nrOfMessages = m_chatMessages.size();
 		for (size_t i = 0; i < nrOfMessages; i++)
@@ -119,13 +125,8 @@ void Lobby::sendDataToPlayers()
 			chatString.append("\n");
 			m_chatMessages.pop_front();
 		}
-
-		/* Create the TCP packet and pack data. */
-		std::list<DataStream> packetList;
-
-		packetList.push_back(DataStream() << ServerToClient::packageType::Chat << chatString);
-
-		packetList.push_back(DataStream() << ServerToClient::packageType::TimeLimit << m_game->getTimeRemaining());
+		if (nrOfMessages > 0)
+			packetList.push_back(DataStream() << ServerToClient::packageType::Chat << chatString);
 
 		if (m_explosionQueue.size() > 0)
 		{
@@ -200,6 +201,18 @@ void Lobby::sendDataToPlayers()
 			m_dropQueue.clear();
 		}
 
+		{ // player ready data resync
+			bool resyncReadySetData = false;
+			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+			{
+				std::shared_ptr<Player> player = m_lobbyPlayers->at(i);
+				resyncReadySetData |= player->queryResyncReadySetData();
+			}
+			if (resyncReadySetData) {
+				syncPlayerReadyData();
+			}
+		}
+
 		/*std::vector<NetShared::MineralDropData> vec;
 		for (int i = 0; i < m_lobbyPlayers->size(); i++)
 		{
@@ -208,15 +221,15 @@ void Lobby::sendDataToPlayers()
 		packet << ServerToClient::packageType::MineralDropStream;
 		packet << vec;*/
 
-		if (m_pingCounter++ > SERVER_TICK_RATE)
+		if (m_tickCounter++ > SERVER_TICK_RATE) // 1 sec has passed
 		{
-			m_pingCounter = 0;
+			m_tickCounter = 0;
+			// Game Limit
+			packetList.push_back(DataStream() << ServerToClient::packageType::TimeLimit << m_game->getTimeRemaining());
+			// Ping
 			packetList.push_back(DataStream() << ServerToClient::packageType::Ping);
-
 			for (unsigned int i = 0; i < m_lobbyPlayers->size(); i++)
-			{
 				m_lobbyPlayers->at(i)->setPingSendTime(std::chrono::steady_clock::now());
-			}
 		}
 
 		while (!m_killfeedQueue.empty())
@@ -267,22 +280,6 @@ void Lobby::sendDataToPlayers()
 				packetList.push_back(DataStream() << ServerToClient::packageType::ClientTypeTransfer << spectator->getClient()->getId() << (uint8_t)ClientPlayerType::Player);
 			}
 
-			// ready set
-			{
-				std::vector<ServerToClient::ReadySet> vec;
-				for (int i = 0; i < m_lobbyPlayers->size(); i++)
-				{
-					vec.push_back(ServerToClient::ReadySet(uint8_t(m_lobbyPlayers->at(i)->getClient()->getId()), m_lobbyPlayers->at(i)->getReadyStatus(), m_lobbyPlayers->at(i)->getClient()->getWideName(), m_lobbyPlayers->at(i)->getColor()));
-				}
-				packetList.push_back(DataStream() << ServerToClient::packageType::ReadyData << vec);
-			}
-			// lobby spectators
-			{
-				std::vector<ServerToClient::LobbySpectator> vec_spectators;
-				for (size_t i = 0; i < m_spectators->size(); i++)
-					vec_spectators.push_back(ServerToClient::LobbySpectator(m_spectators->at(i)->getClient()->getId(), m_spectators->at(i)->getClient()->getWideName()));
-				packetList.push_back(DataStream() << ServerToClient::packageType::LobbySpectators << vec_spectators);
-			}
 			// lobby settings
 			size_t connectedClientsInLobby = m_lobbyPlayers->size() + m_spectators->size();
 			if (m_oldLobbySettings != m_lobbySettings || m_oldNumberOfClients != connectedClientsInLobby)
@@ -437,6 +434,53 @@ bool Lobby::removeSpectator(ClientId idToRemove)
 	return result;
 }
 
+void Lobby::sendMessageToPlayers(DataStream& message, bool reliable)
+{
+	for (size_t iPlayer = 0; iPlayer < m_lobbyPlayers->size(); iPlayer++)
+	{
+		const std::shared_ptr<ClientConnection>& conn = m_lobbyPlayers->at(iPlayer)->getClient()->getConnection();
+		conn->send(message, reliable);
+	}
+}
+
+void Lobby::sendMessageToSpectators(DataStream& message, bool reliable)
+{
+	for (size_t iSpectator = 0; iSpectator < m_spectators->size(); iSpectator++)
+	{
+		const std::shared_ptr<ClientConnection>& conn = m_spectators->at(iSpectator)->getClient()->getConnection();
+		conn->send(message, reliable);
+	}
+}
+
+void Lobby::sendMessageToAll(DataStream& message, bool reliable)
+{
+	sendMessageToPlayers(message, reliable);
+	sendMessageToSpectators(message, reliable);
+}
+
+void Lobby::syncSpectatorData()
+{
+	std::vector<ServerToClient::LobbySpectator> vec_spectators;
+	vec_spectators.reserve(m_spectators->size());
+	for (size_t i = 0; i < m_spectators->size(); i++)
+		vec_spectators.push_back(ServerToClient::LobbySpectator(m_spectators->at(i)->getClient()->getId(), m_spectators->at(i)->getClient()->getWideName()));
+	// send message
+	DataStream data;
+	data << ServerToClient::packageType::LobbySpectators << vec_spectators;
+	sendMessageToAll(data);
+}
+
+void Lobby::syncPlayerReadyData()
+{
+	std::vector<ServerToClient::ReadySet> vec;
+	for (int i = 0; i < m_lobbyPlayers->size(); i++)
+		vec.push_back(ServerToClient::ReadySet(uint8_t(m_lobbyPlayers->at(i)->getClient()->getId()), m_lobbyPlayers->at(i)->getReadyStatus(), m_lobbyPlayers->at(i)->getClient()->getWideName(), m_lobbyPlayers->at(i)->getColor()));
+
+	DataStream data;
+	data << ServerToClient::packageType::ReadyData << vec;
+	sendMessageToAll(data);
+}
+
 bool Lobby::connect(std::shared_ptr<GameClientConnection> client)
 {
 	if (client == nullptr)
@@ -485,6 +529,10 @@ bool Lobby::connect(std::shared_ptr<GameClientConnection> client)
 		}
 	}
 	client->setConnectedLobbyId(getID());
+
+	syncPlayerReadyData();
+	syncSpectatorData();
+
 	return true;
 }
 
@@ -522,6 +570,9 @@ bool Lobby::disconnect(std::shared_ptr<GameClientConnection> client)
 		m_timer_empty.reset();
 
 		std::cout << "Disconnected client " << client->getConnection()->getId() << " from lobby " << getID() << std::endl;
+
+		syncPlayerReadyData();
+		syncSpectatorData();
 	}
 	else
 		std::cout << "Warning: Failed disconnecting client " << client->getConnection()->getId() << " from lobby " << getID() << std::endl;
@@ -867,26 +918,24 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 			spectator->getClient()->getConnection()->send(packet);
 		}
 	}
-	else if (type == ClientToServer::LobbyMessage::ClaimPowerUp)
+	else if (type == ClientToServer::LobbyMessage::PowerUpEvent)
 	{
 		NetworkPowerup p;
 		receivedPacket >> p;
 
-		if (m_game->removePowerup(p))
+		switch (p.messageType)
+		{
+		case NetworkPowerup::MessageType::Spawn:
+			// will not be sent from clients
+			break;
+		case NetworkPowerup::MessageType::Claim:
+			if (m_game->removePowerup(p))
+				m_powerUpEventQueue.push_back(p);
+			break;
+		case NetworkPowerup::MessageType::Activate:
 			m_powerUpEventQueue.push_back(p);
-	}
-	else if (type == ClientToServer::LobbyMessage::ActivatePowerUp)
-	{
-		NetworkPowerup p;
-		receivedPacket >> p;
-
-		DataStream msg;
-		msg << ServerToClient::packageType::ActivatePowerup;
-		msg << p;
-		for (auto& iPlayer : *m_lobbyPlayers)
-			iPlayer->getClient()->getConnection()->send(msg);
-		for (auto& iSpectator : *m_spectators)
-			iSpectator->getClient()->getConnection()->send(msg);
+			break;
+		}
 	}
 	else if (type == ClientToServer::LobbyMessage::DamagePowerupBox)
 	{
@@ -901,6 +950,7 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 			pow.networkId = m_powerupCounter++;
 			pow.position = p.position;
 			pow.type = p.type;
+			pow.messageType = NetworkPowerup::MessageType::Spawn;
 
 			m_game->addPowerUp(pow);
 			m_powerUpEventQueue.push_back(pow);

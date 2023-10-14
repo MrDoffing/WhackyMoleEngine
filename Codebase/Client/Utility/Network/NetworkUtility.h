@@ -152,7 +152,7 @@ struct NetShared
 
 	struct PlayerBomb
 	{
-		int bombId = -1;
+		UINT64 bombNetworkId = 0;
 		ClientId ownerId = 0;
 		float3 position = float3(0, 0, 0);
 		DirectX::SimpleMath::Quaternion rotation = DirectX::SimpleMath::Quaternion();
@@ -322,8 +322,7 @@ struct ClientToServer
 		Respawn,
 		DamagePowerupBox,
 		DamageDecor,
-		ClaimPowerUp,
-		ActivatePowerUp,
+		PowerUpEvent,
 		Animation,
 
 		GeneralBroadcast
@@ -368,6 +367,7 @@ struct ServerToClient
 	enum packageType : INT32
 	{
 		//IN_SERVER
+		AllocNetworkRangeId,
 		LobbyId,
 		SpectateLobby,
 		UpdateGroup, // join or update group
@@ -399,7 +399,6 @@ struct ServerToClient
 		KillfeedData,
 		PowerupBoxEvent,
 		PowerupEvent,
-		ActivatePowerup,
 		DamageDecorEvent,
 		Animation,
 		ShardClaimed,
@@ -666,7 +665,7 @@ inline DataStream& operator >>(DataStream& packet, NetShared::MineralDamage& dat
 //--PlayerBomb
 inline DataStream& operator << (DataStream& packet, const NetShared::PlayerBomb& data)
 {
-	packet << data.bombId;
+	packet << data.bombNetworkId;
 	packet << data.ownerId;
 	packet << data.position;
 	packet << data.rotation;
@@ -678,7 +677,7 @@ inline DataStream& operator << (DataStream& packet, const NetShared::PlayerBomb&
 }
 inline DataStream& operator >>(DataStream& packet, NetShared::PlayerBomb& data)
 {
-	packet >> data.bombId;
+	packet >> data.bombNetworkId;
 	packet >> data.ownerId;
 	packet >> data.position;
 	packet >> data.rotation;

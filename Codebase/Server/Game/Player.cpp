@@ -134,6 +134,7 @@ void Player::clear()
 void Player::setReadyStatus(bool status)
 {
 	m_ready = status;
+	m_resyncReadyData = true;
 }
 
 void Player::setLoaded(bool status)
@@ -180,6 +181,7 @@ void Player::setRot(DirectX::SimpleMath::Quaternion rot)
 void Player::setColor(float3 color)
 {
 	m_color = color;
+	m_resyncReadyData = true;
 }
 
 float3 Player::getColor() const
@@ -233,6 +235,23 @@ bool Player::getDig()
 GrappleData Player::getGrappleData() const
 {
 	return m_grapplingData;
+}
+
+const ServerToClient::ReadySet& Player::getReadySetData() const
+{
+	ServerToClient::ReadySet ret;
+	ret.playerId = getClient()->getId();
+	ret.name = getClient()->getWideName();
+	ret.readyState = getReadyStatus();
+	ret.color = getColor();
+	return ret;
+}
+
+bool Player::queryResyncReadySetData()
+{
+	bool state = m_resyncReadyData;
+	m_resyncReadyData = false;
+	return state;
 }
 
 float Player::getHealth() const
@@ -299,7 +318,7 @@ void Player::handleBombs(std::vector<NetShared::PlayerBomb> vec)
 		bool existsInLatestStream = false;
 		for (int j = 0; j < vec.size(); j++)
 		{
-			if (m_bombs->at(i).bombId == vec.at(j).bombId)
+			if (m_bombs->at(i).bombNetworkId == vec.at(j).bombNetworkId)
 			{
 				existsInLatestStream = true;
 				m_bombs->at(i).position = vec.at(j).position;
@@ -316,7 +335,7 @@ void Player::handleBombs(std::vector<NetShared::PlayerBomb> vec)
 	{
 		bool existsOnServer = false;
 		for (int j = 0; j < m_bombs->size(); j++)
-			if (vec.at(i).bombId == m_bombs->at(j).bombId)
+			if (vec.at(i).bombNetworkId == m_bombs->at(j).bombNetworkId)
 				existsOnServer = true;
 
 		if (!existsOnServer)

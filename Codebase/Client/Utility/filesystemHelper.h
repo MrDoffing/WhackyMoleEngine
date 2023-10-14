@@ -10,6 +10,8 @@ namespace SimpleFilesystem
 
 	static std::wstring str2wstr(const std::string& s)
 	{
+		if (s == "")
+			return std::wstring();
 		return std::wstring(s.begin(), s.end());
 	}
 

@@ -11,6 +11,7 @@ private:
 
 	int m_connectedLobbyId = -1; // lobby reference (can only be in one lobby at the time)
 	GroupId m_connectedGroupId = -1; // group reference (can only be in one group at the time)
+	UINT64 m_networkRangeId = 0;
 
 private:
 
@@ -26,6 +27,9 @@ public:
 
 	void setConnectedLobbyId(int lobbyId);
 	int getConnectedLobbyId() const;
+
+	void setNetworkRangeId(UINT64 networkRangeId);
+	UINT64 getNetworkRangeId() const;
 
 	GameClientConnection(std::shared_ptr<ClientConnection> connection);
 	~GameClientConnection();

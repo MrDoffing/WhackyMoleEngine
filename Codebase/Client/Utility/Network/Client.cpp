@@ -390,6 +390,11 @@ void Client::onMessage(int id, DataStream receivedPacket)
 	{
 		sendLobbyMessage(ClientToServer::LobbyMessage::Ping);
 	}
+	else if (type == ServerToClient::packageType::AllocNetworkRangeId) {
+		UINT64 networkRangeId;
+		receivedPacket >> networkRangeId;
+		m_netIdGen.initialize(networkRangeId);
+	}
 	else if (type == ServerToClient::packageType::TimeLimit)
 	{
 		receivedPacket >> m_gameTimeLimit;
@@ -433,15 +438,6 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		{
 			m_powerupEvents->push_back(vec.at(i));
 		}
-	}
-	else if(type == ServerToClient::packageType::ActivatePowerup) 
-	{
-		NetworkPowerup p;
-		receivedPacket >> p;
-
-		//m_powerupMutex->lock();
-		m_powerupEvents->push_back(p);
-		//m_powerupMutex->unlock();
 	}
 	else if (type == ServerToClient::packageType::PowerupBoxEvent)
 	{
@@ -755,6 +751,16 @@ ClientId Client::getClientId() const
 	return ServerConnection::getClientId();
 }
 
+UINT64 Client::generateNetworkId()
+{
+	return m_netIdGen.allocId();
+}
+
+void Client::freeNetworkId(UINT64 networkId)
+{
+	m_netIdGen.freeId(networkId);
+}
+
 void Client::update(double dt)
 {
 	if (m_gameState == ClientGameState::disconnected)
@@ -790,7 +796,7 @@ void Client::tick()
 				else
 				{
 					NetShared::PlayerBomb bomb;
-					bomb.bombId = m_clientDynamites.at(i)->getDynamiteId();
+					bomb.bombNetworkId = m_clientDynamites.at(i)->getDynamiteNetworkId();
 					bomb.ownerId = m_clientDynamites.at(i)->getOwner();
 					bomb.position = m_clientDynamites.at(i)->getPosition();
 					bomb.rotation = m_clientDynamites.at(i)->getRotation();
@@ -947,7 +953,7 @@ bool Client::claimMineralDrop(int id, int score)
 
 void Client::setReady(bool status)
 {
-	sendLobbyMessage(ClientToServer::LobbyMessage::SetReady, status);
+	sendLobbyMessage<bool>(ClientToServer::LobbyMessage::SetReady, status);
 }
 
 void Client::doneLoadingMap()

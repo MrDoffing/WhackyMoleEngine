@@ -36,6 +36,16 @@ int GameClientConnection::getConnectedLobbyId() const
 	return m_connectedLobbyId;
 }
 
+void GameClientConnection::setNetworkRangeId(UINT64 networkRangeId)
+{
+	m_networkRangeId = networkRangeId;
+}
+
+UINT64 GameClientConnection::getNetworkRangeId() const
+{
+	return m_networkRangeId;
+}
+
 std::string GameClientConnection::getName() const
 {
 	return m_name;

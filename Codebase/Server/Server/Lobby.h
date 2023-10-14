@@ -43,9 +43,6 @@ private:
 	//List of chat messages sent
 	std::list<std::string> m_chatMessages;
 
-	//Ping check counter
-	int m_pingCounter = 0;
-
 	//PowerupTimer
 	Timer m_powerupTimer;
 	int m_powerupCounter = 0;
@@ -53,6 +50,7 @@ private:
 	/* Timer used for server tickrate */
 	Timer m_timer;
 	double m_ticktime;
+	size_t m_tickCounter = 0;
 
 	//Update game logic
 	void updateGameLogic();
@@ -67,6 +65,14 @@ private:
 	void addSpectator(std::shared_ptr<GameClientConnection> client);
 	bool removePlayer(ClientId idToRemove);
 	bool removeSpectator(ClientId idToRemove);
+
+	// Network Methods
+	void sendMessageToPlayers(DataStream& message, bool reliable = true);
+	void sendMessageToSpectators(DataStream& message, bool reliable = true);
+	void sendMessageToAll(DataStream& message, bool reliable = true);
+
+	void syncSpectatorData();
+	void syncPlayerReadyData();
 
 public:
 	//The game instace that this lobby handles.

@@ -728,7 +728,7 @@ void LobbyUIState::update(double dt)
 		textElement->setText(str);
 	}
 
-	// Player uses widget to set thier name
+	// Player uses widget to set their name
 	if (m_nameInput->checkInput((float)dt))
 	{
 		using convert_type = std::codecvt_utf8<wchar_t>;
@@ -823,13 +823,9 @@ void LobbyUIState::update(double dt)
 	{
 		//Send ready check to internet
 		if (m_readyButton->getText() == L"READY")
-		{
 			Client::getInstance()->setReady(true);
-		}
 		else
-		{
 			Client::getInstance()->setReady(false);
-		}
 	}
 	if (Client::getInstance()->updateCountDown(dt)) {
 		m_number = int(std::ceil(Client::getInstance()->c_matchStartTimerStartValue + 1));

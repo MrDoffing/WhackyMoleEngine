@@ -11,9 +11,9 @@
 #include "Worm.h"
 #include "DecorationObject.h"
 
-void Dynamite::setDynamiteId(int id)
+void Dynamite::setDynamiteNetworkId(UINT64 id)
 {
-	m_dynamiteId = id;
+	m_dynamiteNetworkId = id;
 }
 
 void Dynamite::setHeld(bool held)
@@ -21,9 +21,9 @@ void Dynamite::setHeld(bool held)
 	m_held = held;
 }
 
-int Dynamite::getDynamiteId()
+UINT64 Dynamite::getDynamiteNetworkId()
 {
-	return m_dynamiteId;
+	return m_dynamiteNetworkId;
 }
 
 Dynamite::Dynamite(float blastForce, float blastRadius, int blastDamage) : GameObject(Identifier::GetClassID<Dynamite>(), PhysicsType::Dynamic)
@@ -73,6 +73,9 @@ Dynamite::~Dynamite()
 		m_fuseParticles->setEmitingState(false); // stop emitting
 		m_fuseParticles->markForDeletion();
 	}
+
+	if (m_dynamiteNetworkId != 0)
+		Client::getInstance()->freeNetworkId(m_dynamiteNetworkId);
 }
 
 void Dynamite::lerpToPos(float3 pos)

@@ -38,7 +38,8 @@ void ClusterBomb::explode()
 
 			bomb->setColor(Client::getInstance()->m_playerColor);
 			bomb->setOwner(Client::getInstance()->getClientId());
-			bomb->setDynamiteId(std::stoi(std::to_string(Client::getInstance()->getClientId()) + std::to_string(m_dynamiteId) + std::to_string(i)));
+			//bomb->setDynamiteId(std::stoi(std::to_string(Client::getInstance()->getClientId()) + std::to_string(m_dynamiteId) + std::to_string(i)));
+			bomb->setDynamiteNetworkId(Client::getInstance()->generateNetworkId());
 			Client::getInstance()->addToClientDynamites(bomb);
 		}
 	}

@@ -66,8 +66,8 @@ private:
 protected:
 	//Network ID of client throwing the bomb
 	ClientId m_owner = 0;
-	int m_dynamiteId = 0;
-
+	UINT64 m_dynamiteNetworkId = 0;
+	
 	virtual void explode();
 	void setMeshName(std::string name);
 public:
@@ -103,8 +103,8 @@ public:
 
 	void setHeld(bool held);
 	
-	void setDynamiteId(int id);
-	int getDynamiteId();
+	void setDynamiteNetworkId(UINT64 id);
+	UINT64 getDynamiteNetworkId();
 
 	Dynamite(float blastForce = 700.0f, float blastRadius = 1.1f, int blastDamage = 90);
 	~Dynamite();
