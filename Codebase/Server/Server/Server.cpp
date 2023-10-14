@@ -747,6 +747,11 @@ void Server::onDisconnect(std::shared_ptr<ClientConnection> client)
 	ClientId idToRemove = client->getId();
 	std::shared_ptr<GameClientConnection> gameClient = getClient(idToRemove);
 
+	if (gameClient.get() == nullptr) {
+		std::cout << "(Server::onDisconnect) Tried disconnecting non-existing game client!" << std::endl;
+		return;
+	}
+
 	// free network range id
 	m_netIdSys.freeRangeId(gameClient->getNetworkRangeId());
 

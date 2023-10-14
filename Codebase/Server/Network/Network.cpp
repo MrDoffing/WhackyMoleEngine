@@ -71,16 +71,52 @@ void Network::onNetConnectionStatusChanged(SteamNetConnectionStatusChangedCallba
 		EResult res = SteamGameServerNetworkingSockets()->AcceptConnection(hConn);
 		if (res != k_EResultOK)
 		{
+			std::cout << "Accept Connection Failed. Code: " << info.m_eEndReason << std::endl;
 			SteamGameServerNetworkingSockets()->CloseConnection(hConn, k_ESteamNetConnectionEnd_AppException_Generic, "Failed to accept connection", false);
 		}
 	}
 	// Check if a client has disconnected
-	else if ((eOldState == k_ESteamNetworkingConnectionState_Connecting || eOldState == k_ESteamNetworkingConnectionState_Connected) &&
+	else if (eOldState == k_ESteamNetworkingConnectionState_Connecting &&
 		info.m_eState == k_ESteamNetworkingConnectionState_ClosedByPeer)
 	{
 		// Handle disconnect
 		std::shared_ptr<ClientConnection> client;
 		if (findClient(info.m_identityRemote.GetSteamID(), client)) {
+			std::cout << "Client Connection Failed. Code: " << info.m_eEndReason << std::endl;
+			client->disconnect();
+		}
+	}
+	else if (eOldState == k_ESteamNetworkingConnectionState_Connected &&
+		info.m_eState == k_ESteamNetworkingConnectionState_ClosedByPeer)
+	{
+		// Handle disconnect
+		std::shared_ptr<ClientConnection> client;
+		if (findClient(info.m_identityRemote.GetSteamID(), client)) {
+			std::cout << "Client Connection Closed. Code: " << info.m_eEndReason << std::endl;
+			onDisconnect(client);
+			client->disconnect();
+		}
+	}
+	// Check if a client has disconnected
+	else if (eOldState == k_ESteamNetworkingConnectionState_Connecting &&
+		info.m_eState == k_ESteamNetworkingConnectionState_ProblemDetectedLocally)
+	{
+		// Handle disconnect
+		std::shared_ptr<ClientConnection> client;
+		if (findClient(info.m_identityRemote.GetSteamID(), client)) {
+			std::cout << "Client Connection Failed. Code: " << info.m_eEndReason << std::endl;
+			client->disconnect();
+		}
+	}
+	// Check if a client has disconnected
+	else if (eOldState == k_ESteamNetworkingConnectionState_Connected &&
+		info.m_eState == k_ESteamNetworkingConnectionState_ProblemDetectedLocally)
+	{
+		// Handle disconnect
+		std::shared_ptr<ClientConnection> client;
+		if (findClient(info.m_identityRemote.GetSteamID(), client)) {
+			std::cout << "Client Connection Closed. Code: " << info.m_eEndReason << std::endl;
+			onDisconnect(client);
 			client->disconnect();
 		}
 	}
@@ -91,6 +127,7 @@ void Network::onNetConnectionStatusChanged(SteamNetConnectionStatusChangedCallba
 		CSteamID id = info.m_identityRemote.GetSteamID();
 		std::shared_ptr<ClientConnection> client = std::make_shared<ClientConnection>(id, hConn);
 		m_clients.push_back(client);
+		std::cout << "Client Connected. SteamID: " << id.ConvertToUint64() << std::endl;
 		onConnect(client);
 	}
 }
@@ -101,7 +138,6 @@ void Network::update(double dt)
 	for (int i = (int)m_clients.size() - 1; i >= 0; i--) // backwards loop
 	{
 		if (!m_clients[i]->isConnected()) {
-			onDisconnect(m_clients[i]);
 			std::cout << "Client " << m_clients[i]->getId() << " disconnected!" << std::endl;
 			m_clients.erase(m_clients.begin() + i);
 		}
