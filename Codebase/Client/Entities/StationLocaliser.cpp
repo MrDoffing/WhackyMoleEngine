@@ -63,6 +63,8 @@ void StationLocaliser::update(double dt)
 		m_backgroundScaleFactor = Map(fmod(m_hotspotTimer, 1.f), 0, 1, 1.5f, 3.f);
 		m_backgroundAlphaFactor = 1 - fmod(m_hotspotTimer, 1.f);
 	}
+	else
+		m_backgroundAlphaFactor = 0;
 }
 
 void StationLocaliser::showHotspots()
@@ -150,22 +152,27 @@ void StationLocaliser::drawUI()
 		scaleFactor = Clamp<float>(scaleFactor, 0, 1);
 		float scale = Lerp(m_stationIcon_scaleRange.x, m_stationIcon_scaleRange.y, scaleFactor);
 		float iconAlpha = m_iconAlpha;
+		bool drawDepositBackground = false;
 
 		//Only show the latest icon when a new hotspot spawns
-		if (i == minerals.size() - 1)
+		if (i == minerals.size() - 1) {
 			iconAlpha = max(m_hotspotIconAlpha, m_iconAlpha);
+			drawDepositBackground = true;
+		}
 
 		float4 hPos;
 		if (camera.isPointInsideFrustum(position, hPos)) {
 			float2 uv = float2(Map(hPos.x, -1, 1, 0, 1), 1 - Map(hPos.y, -1, 1, 0, 1)); // transform [-1, 1] -> [0, 1]
+			if (drawDepositBackground)
+				drawIcon(m_depositBackground, uv, 0, scale * m_backgroundScaleFactor, iconAlpha * m_backgroundAlphaFactor);
 			drawIcon(m_icons[1], uv, 0, scale, iconAlpha);
-			drawIcon(m_depositBackground, uv, 0, scale * m_backgroundScaleFactor, iconAlpha * m_backgroundAlphaFactor);
 		}
 		else {
 			float angle = 0;
 			float2 uv = camera.getScreenEdgeCoordinateFromWorldPosition(position, 0.25f, angle);
+			if (drawDepositBackground)
+				drawIcon(m_depositBackground, uv, 0, scale * m_backgroundScaleFactor, iconAlpha * m_backgroundAlphaFactor);
 			drawIcon(m_icons[1], uv, 0, scale, iconAlpha);
-			drawIcon(m_depositBackground, uv, 0, scale * m_backgroundScaleFactor, iconAlpha * m_backgroundAlphaFactor);
 			drawIcon(m_arrow,
 				uv + float2(cos(-angle) / camera.projectionProperties().m_aspectRatio, sin(-angle)) * 400 * scale / clientSize,
 				angle,
