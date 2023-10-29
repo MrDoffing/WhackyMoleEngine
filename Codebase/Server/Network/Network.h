@@ -20,6 +20,7 @@ private:
 	virtual void onMessage(const std::shared_ptr<ClientConnection>& client, int id, DataStream packet) = 0;
 
 	bool findClient(CSteamID clientId, std::shared_ptr<ClientConnection>& client) const;
+	bool findClient(HSteamNetConnection hConnHandle, std::shared_ptr<ClientConnection>& client) const;
 
 
 	/* Triggered when calling SteamGameServer()->LogOnAnonymous() */

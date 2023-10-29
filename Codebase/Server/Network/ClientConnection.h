@@ -15,6 +15,7 @@ public:
 
 public:
 	ClientId getId() const;
+	CSteamID getSteamId() const;
 	HSteamNetConnection getConnectionHandle() const;
 
 	bool isConnected();

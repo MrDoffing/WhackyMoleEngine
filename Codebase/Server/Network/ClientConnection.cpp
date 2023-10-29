@@ -13,6 +13,11 @@ ClientId ClientConnection::getId() const
 	return m_clientId;
 }
 
+CSteamID ClientConnection::getSteamId() const
+{
+	return m_steamId;
+}
+
 bool ClientConnection::isConnected()
 {
 	return m_connected;
@@ -53,7 +58,6 @@ void ClientConnection::send(DataStream& packet, bool reliable)
 		break;
 	case k_EResultNoConnection:
 		std::cout << ("Failed sending data to client: Connection has ended\n");
-		disconnect();
 		break;
 	case k_EResultLimitExceeded:
 		std::cout << ("Failed sending data to client: There was already too much data queued to be sent\n");

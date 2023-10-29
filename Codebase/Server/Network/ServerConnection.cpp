@@ -69,27 +69,18 @@ void ServerConnection::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 	// Triggered when a server rejects our connection (when connecting)
 	//-----------------------------------------------------------------------------
 	if (eOldState == k_ESteamNetworkingConnectionState_Connecting &&
-		info.m_eState == k_ESteamNetworkingConnectionState_ClosedByPeer)
+		eNewState == k_ESteamNetworkingConnectionState_ClosedByPeer)
 	{
 		// close the connection with the server
 		SteamNetworkingSockets()->CloseConnection(hConn, info.m_eEndReason, nullptr, false);
 		std::cout << "Server Connection Closed" << std::endl;
 		onConnectAttemptFailure();
-		//switch (info.m_eEndReason)
-		//{
-		//case k_EDRServerReject:
-		//	OnReceiveServerAuthenticationResponse(false, 0);
-		//	break;
-		//case k_EDRServerFull:
-		//	OnReceiveServerFullResponse();
-		//	break;
-		//}
 	}
 	//-----------------------------------------------------------------------------
 	// Triggered when a server rejects our connection (when connected)
 	//-----------------------------------------------------------------------------
 	if (eOldState == k_ESteamNetworkingConnectionState_Connected &&
-		info.m_eState == k_ESteamNetworkingConnectionState_ClosedByPeer)
+		eNewState == k_ESteamNetworkingConnectionState_ClosedByPeer)
 	{
 		// failed, error out
 		SteamNetworkingSockets()->CloseConnection(hConn, info.m_eEndReason, nullptr, false);
@@ -102,25 +93,36 @@ void ServerConnection::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 	// Triggered if our connection to the server fails
 	//-----------------------------------------------------------------------------
 	else if ((eOldState == k_ESteamNetworkingConnectionState_Connecting || eOldState == k_ESteamNetworkingConnectionState_Connected) &&
-		info.m_eState == k_ESteamNetworkingConnectionState_ProblemDetectedLocally)
+		eNewState == k_ESteamNetworkingConnectionState_ProblemDetectedLocally)
 	{
 		// failed, error out
-		std::cout << "Server Connection Closed. Code: " << info.m_eEndReason << std::endl;
 		SteamNetworkingSockets()->CloseConnection(hConn, info.m_eEndReason, nullptr, false);
+		std::cout << "Server Connection Closed. Code: " << info.m_eEndReason << std::endl;
 		if (hConn == m_hServerConnection) // should always be true
 			m_hServerConnection = k_HSteamNetConnection_Invalid;
 		onDisconnect();
 	}
 	//-----------------------------------------------------------------------------
+	// Triggered if attempting connecting to server
+	//-----------------------------------------------------------------------------
+	if (info.m_hListenSocket &&
+		eOldState == k_ESteamNetworkingConnectionState_None &&
+		info.m_eState == k_ESteamNetworkingConnectionState_Connecting) {
+		// wait for response
+	}
+	//-----------------------------------------------------------------------------
 	// Triggered if our connection to the server succeeds
 	//-----------------------------------------------------------------------------
 	else if (eOldState == k_ESteamNetworkingConnectionState_Connecting &&
-		info.m_eState == k_ESteamNetworkingConnectionState_Connected)
+		eNewState == k_ESteamNetworkingConnectionState_Connected)
 	{
 		std::cout << "Connected To Server!" << std::endl;
 		m_steamId = SteamUser()->GetSteamID();
 		m_isConnected = true;
 		onConnect();
+	}
+	else if (eNewState == k_ESteamNetworkingConnectionState_None) {
+		// nothing important, ignore
 	}
 	else {
 		// Unhandled state change
@@ -226,7 +228,6 @@ void ServerConnection::send(DataStream& packet, bool reliable)
 		break;
 	case k_EResultNoConnection:
 		std::cout << ("Failed sending data to server: Connection has ended\n");
-		disconnect();
 		break;
 	case k_EResultLimitExceeded:
 		std::cout << ("Failed sending data to server: There was already too much data queued to be sent\n");

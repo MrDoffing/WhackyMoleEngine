@@ -7,7 +7,19 @@ bool Network::findClient(CSteamID clientId, std::shared_ptr<ClientConnection>& c
 	uint64_t targetClientId = clientId.ConvertToUint64();
 	for (size_t i = 0; i < m_clients.size(); i++)
 	{
-		if (m_clients[i]->getId() == targetClientId) {
+		if (m_clients[i]->getSteamId() == targetClientId) {
+			client = m_clients[i];
+			return true;
+		}
+	}
+	return false;
+}
+
+bool Network::findClient(HSteamNetConnection hConnHandle, std::shared_ptr<ClientConnection>& client) const
+{
+	for (size_t i = 0; i < m_clients.size(); i++)
+	{
+		if (m_clients[i]->getConnectionHandle() == hConnHandle) {
 			client = m_clients[i];
 			return true;
 		}
@@ -57,16 +69,14 @@ void Network::onNetConnectionStatusChanged(SteamNetConnectionStatusChangedCallba
 
 	/// Full connection info
 	SteamNetConnectionInfo_t info = pCallback->m_info;
-
 	/// Previous state.  (Current state is in m_info.m_eState)
 	ESteamNetworkingConnectionState eOldState = pCallback->m_eOldState;
-
 	ESteamNetworkingConnectionState eNewState = info.m_eState;
 
 	// Check if a client has connected
 	if (info.m_hListenSocket &&
 		eOldState == k_ESteamNetworkingConnectionState_None &&
-		info.m_eState == k_ESteamNetworkingConnectionState_Connecting) {
+		eNewState == k_ESteamNetworkingConnectionState_Connecting) {
 
 		// Found one.  "Accept" the connection.
 		EResult res = SteamGameServerNetworkingSockets()->AcceptConnection(hConn);
@@ -78,21 +88,21 @@ void Network::onNetConnectionStatusChanged(SteamNetConnectionStatusChangedCallba
 	}
 	// Check if a client has disconnected
 	else if (eOldState == k_ESteamNetworkingConnectionState_Connecting &&
-		info.m_eState == k_ESteamNetworkingConnectionState_ClosedByPeer)
+		eNewState == k_ESteamNetworkingConnectionState_ClosedByPeer)
 	{
 		// Handle disconnect
 		std::shared_ptr<ClientConnection> client;
-		if (findClient(info.m_identityRemote.GetSteamID(), client)) {
+		if (findClient(hConn, client)) {
 			std::cout << "Client Connection Failed. Code: " << info.m_eEndReason << std::endl;
 			client->disconnect();
 		}
 	}
 	else if (eOldState == k_ESteamNetworkingConnectionState_Connected &&
-		info.m_eState == k_ESteamNetworkingConnectionState_ClosedByPeer)
+		eNewState == k_ESteamNetworkingConnectionState_ClosedByPeer)
 	{
 		// Handle disconnect
 		std::shared_ptr<ClientConnection> client;
-		if (findClient(info.m_identityRemote.GetSteamID(), client)) {
+		if (findClient(hConn, client)) {
 			std::cout << "Client Connection Closed. Code: " << info.m_eEndReason << std::endl;
 			onDisconnect(client);
 			client->disconnect();
@@ -100,22 +110,22 @@ void Network::onNetConnectionStatusChanged(SteamNetConnectionStatusChangedCallba
 	}
 	// Check if a client has disconnected
 	else if (eOldState == k_ESteamNetworkingConnectionState_Connecting &&
-		info.m_eState == k_ESteamNetworkingConnectionState_ProblemDetectedLocally)
+		eNewState == k_ESteamNetworkingConnectionState_ProblemDetectedLocally)
 	{
 		// Handle disconnect
 		std::shared_ptr<ClientConnection> client;
-		if (findClient(info.m_identityRemote.GetSteamID(), client)) {
+		if (findClient(hConn, client)) {
 			std::cout << "Client Connection Failed. Code: " << info.m_eEndReason << std::endl;
 			client->disconnect();
 		}
 	}
 	// Check if a client has disconnected
 	else if (eOldState == k_ESteamNetworkingConnectionState_Connected &&
-		info.m_eState == k_ESteamNetworkingConnectionState_ProblemDetectedLocally)
+		eNewState == k_ESteamNetworkingConnectionState_ProblemDetectedLocally)
 	{
 		// Handle disconnect
 		std::shared_ptr<ClientConnection> client;
-		if (findClient(info.m_identityRemote.GetSteamID(), client)) {
+		if (findClient(hConn, client)) {
 			std::cout << "Client Connection Closed. Code: " << info.m_eEndReason << std::endl;
 			onDisconnect(client);
 			client->disconnect();
@@ -123,18 +133,22 @@ void Network::onNetConnectionStatusChanged(SteamNetConnectionStatusChangedCallba
 	}
 	// Check if client has connected successfully
 	else if (eOldState == k_ESteamNetworkingConnectionState_Connecting &&
-		info.m_eState == k_ESteamNetworkingConnectionState_Connected)
+		eNewState == k_ESteamNetworkingConnectionState_Connected)
 	{
 		CSteamID id = info.m_identityRemote.GetSteamID();
 		std::shared_ptr<ClientConnection> client = std::make_shared<ClientConnection>(id, hConn);
 		m_clients.push_back(client);
 		std::cout << "Client Connected. SteamID: " << id.ConvertToUint64() << " ClientID: " << client->getId() << std::endl;
 
+		// send client id to client
 		DataStream clientIdMessage;
-		clientIdMessage << int(-1) << client->getId();
+		clientIdMessage << int(-1) << client->getId(); // -1 is reserved for syncing client id to client
 		client->send(clientIdMessage);
 
 		onConnect(client);
+	}
+	else if (eNewState == k_ESteamNetworkingConnectionState_None) {
+		// nothing important, ignore
 	}
 	else {
 		// Unhandled state change
