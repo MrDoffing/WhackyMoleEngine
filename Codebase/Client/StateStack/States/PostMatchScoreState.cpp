@@ -9,7 +9,7 @@ void PostMatchScoreState::initScoreboard(std::array<ServerToClient::ScoreBoardEn
 	// count nr of players
 	int nrOfPlayers = 0;
 	for (size_t i = 0; i < entries.size(); i++) {
-		if (entries[i].id != -1)
+		if (entries[i].id != 0)
 			nrOfPlayers++;
 		else
 			break;
@@ -160,7 +160,7 @@ void PostMatchScoreState::setupBackgroundPanel(float2 size)
 std::shared_ptr<UIGroup> PostMatchScoreState::createPlayerEntry(const ServerToClient::ScoreBoardEntry& scoreEntry) const
 {
 	std::shared_ptr<UIGroup> group = std::make_shared<UIGroup>();
-	bool isPlayer = (scoreEntry.id != -1);
+	bool isPlayer = (scoreEntry.id != 0);
 
 	std::wstring texts[(uint8_t)ScoreboardElements::LENGTH] = {
 		std::wstring(scoreEntry.playerName.begin(), scoreEntry.playerName.end()),
