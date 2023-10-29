@@ -262,6 +262,10 @@ void Lobby::sendDataToPlayers()
 			m_game->resetGame();
 			m_lobbySettings.seed = rand();
 
+			// reset ready status
+			for (int i = 0; i < m_lobbyPlayers->size(); i++)
+				m_lobbyPlayers->at(i)->setReadyStatus(false);
+
 			packetList.push_back(DataStream() << ServerToClient::packageType::GameOver);
 			packetList.push_back(DataStream() << ServerToClient::packageType::ScoreBoard << tempScoreBoard);
 		}
@@ -346,6 +350,8 @@ void Lobby::attemptStartGame()
 {
 	if (m_lobbyPlayers->size() == 0)
 		return;
+	if (!m_inLobby)
+		return; // can only start game from lobby
 
 	bool allReady = true;
 	for (int i = 0; i < m_lobbyPlayers->size() && allReady; i++)
@@ -357,9 +363,6 @@ void Lobby::attemptStartGame()
 		//Start the match
 		m_inLobby = false;
 		m_game->startGame();
-
-		for (int i = 0; i < m_lobbyPlayers->size(); i++)
-			m_lobbyPlayers->at(i)->setReadyStatus(false);
 	}
 }
 
