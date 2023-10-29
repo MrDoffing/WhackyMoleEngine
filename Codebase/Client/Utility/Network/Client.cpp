@@ -871,6 +871,14 @@ void Client::changecolor(float3 color)
 	sendLobbyMessage(ClientToServer::LobbyMessage::SetColor, color);
 }
 
+void Client::changePlayerName(std::string name)
+{
+	if (name != "") {
+		m_name = name;
+		sendServerMessage(ClientToServer::ServerMessage::SetName, m_name);
+	}
+}
+
 bool Client::isConnected() const
 {
 	return m_gameState != ClientGameState::disconnected && m_gameState != ClientGameState::offline;

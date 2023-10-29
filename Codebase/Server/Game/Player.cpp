@@ -249,9 +249,22 @@ const ServerToClient::ReadySet& Player::getReadySetData() const
 
 bool Player::queryResyncReadySetData()
 {
-	bool state = m_resyncReadyData;
-	m_resyncReadyData = false;
-	return state;
+	bool resync = false;
+
+	// check resync var
+	if (m_resyncReadyData) {
+		resync = true;
+		m_resyncReadyData = false;
+	}
+
+	// check if name changed
+	std::string currName = (getClient() == nullptr ? "" : getClient()->getName());
+	if(m_previousName != getClient()->getName()) {
+		resync = true;
+		m_previousName = currName;
+	}
+
+	return resync;
 }
 
 float Player::getHealth() const
@@ -311,7 +324,7 @@ void Player::cleanBombs()
 
 void Player::handleBombs(std::vector<NetShared::PlayerBomb> vec)
 {
-	
+
 	// Check local bombs against stream => Modify/Delete
 	for (int i = 0; i < m_bombs->size(); i++)
 	{

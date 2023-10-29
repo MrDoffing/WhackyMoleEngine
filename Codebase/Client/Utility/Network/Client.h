@@ -201,6 +201,7 @@ public:
 	bool isScoreBoardEmpty() const;
 
 	void changecolor(float3 color);
+	void changePlayerName(std::string name);
 
 	bool isConnected() const;
 

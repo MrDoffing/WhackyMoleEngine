@@ -734,8 +734,7 @@ void LobbyUIState::update(double dt)
 		using convert_type = std::codecvt_utf8<wchar_t>;
 		std::wstring_convert<convert_type, wchar_t> converter;
 		std::string name = converter.to_bytes(m_nameInput->getInput());
-		Client::getInstance()->m_name = name;
-		Client::getInstance()->sendServerMessage(ClientToServer::ServerMessage::SetName, name);
+		Client::getInstance()->changePlayerName(name);
 		Settings::saveAllSettings();
 	};
 
@@ -910,7 +909,7 @@ void LobbyUIState::update(double dt)
 				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetMapSize, float(m_currentFlipThroughSetOption[MapSize]));
 				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetHotSpotFrequency, m_currentFlipThroughSetOption[HotSpotFreq]);
 				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetPowerUpFrequency, m_currentFlipThroughSetOption[PowerUpFreq]);
-				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetTeams, false);
+				Client::getInstance()->sendLobbyMessage<bool>(ClientToServer::LobbyMessage::SetTeams, false);
 
 				optionsChanged = true;
 			}
@@ -976,13 +975,13 @@ void LobbyUIState::update(double dt)
 			if (m_teamsCheck->checkIfMouseChecked())
 			{
 				Client::getInstance()->m_teams = true;
-				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetTeams, true);
+				Client::getInstance()->sendLobbyMessage<bool>(ClientToServer::LobbyMessage::SetTeams, true);
 				optionsChanged = true;
 			}
 			else if (m_teamsCheck->checkIfMouseUnchecked())
 			{
 				Client::getInstance()->m_teams = false;
-				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetTeams, false);
+				Client::getInstance()->sendLobbyMessage<bool>(ClientToServer::LobbyMessage::SetTeams, false);
 				optionsChanged = true;
 			}
 

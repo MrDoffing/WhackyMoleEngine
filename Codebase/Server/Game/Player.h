@@ -33,6 +33,7 @@ private:
 
 	float3 m_color = float3(1.f, 1.f, 1.f);
 
+	std::string m_previousName = ""; // used to check if name has been updated
 	bool m_resyncReadyData = false;
 
 public:

@@ -385,14 +385,14 @@ bool Input::checkInput(float dt)
 {
 	bool finishTyping = false;
 
-	// Player wants to interact with the field, process thier mouse input
+	// Player wants to interact with the field, process their mouse input
 	if (m_inputField->checkMouseClick())
 	{
 		this->processMouseInput();
 	}
 	else
 	{
-		if (!m_inputField->checkMouseHover() && IO::get()->mousePressed(IO::MouseButton::LEFT))
+		if (this->m_typing && !m_inputField->checkMouseHover() && IO::get()->mousePressed(IO::MouseButton::LEFT))
 		{
 			this->m_typing = false;
 
@@ -410,10 +410,10 @@ bool Input::checkInput(float dt)
 		}
 	}
 
-	// If player is already allowed to type, process thier input
+	// If player is already allowed to type, process their input
 	if (this->m_typing)
 	{
-		// Player finished typing by pressing enter, save and return thier input
+		// Player finished typing by pressing enter, save and return their input
 		if (IO::get()->keyPressed(DirectX::Keyboard::Enter))
 		{
 			this->turnOffMessageRender();
@@ -433,7 +433,7 @@ bool Input::checkInput(float dt)
 			}
 			finishTyping = true;
 		}
-		// Player was not done with thier input, process it 
+		// Player was not done with their input, process it 
 		else
 		{
 			this->processInput();
