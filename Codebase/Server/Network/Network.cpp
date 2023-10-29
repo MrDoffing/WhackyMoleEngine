@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "Network.h"
+#include "ErrorLogger.h"
 
 bool Network::findClient(CSteamID clientId, std::shared_ptr<ClientConnection>& client) const
 {
@@ -60,7 +61,7 @@ void Network::onNetConnectionStatusChanged(SteamNetConnectionStatusChangedCallba
 	/// Previous state.  (Current state is in m_info.m_eState)
 	ESteamNetworkingConnectionState eOldState = pCallback->m_eOldState;
 
-	ESteamNetworkingConnectionState state = info.m_eState;
+	ESteamNetworkingConnectionState eNewState = info.m_eState;
 
 	// Check if a client has connected
 	if (info.m_hListenSocket &&
@@ -127,8 +128,25 @@ void Network::onNetConnectionStatusChanged(SteamNetConnectionStatusChangedCallba
 		CSteamID id = info.m_identityRemote.GetSteamID();
 		std::shared_ptr<ClientConnection> client = std::make_shared<ClientConnection>(id, hConn);
 		m_clients.push_back(client);
-		std::cout << "Client Connected. SteamID: " << id.ConvertToUint64() << std::endl;
+		std::cout << "Client Connected. SteamID: " << id.ConvertToUint64() << " ClientID: " << client->getId() << std::endl;
+
+		DataStream clientIdMessage;
+		clientIdMessage << int(-1) << client->getId();
+		client->send(clientIdMessage);
+
 		onConnect(client);
+	}
+	else {
+		// Unhandled state change
+		static const std::string stateAsString[] = {
+			"None",
+			"Connecting",
+			"FindingRoute",
+			"Connected",
+			"ClosedByPeer",
+			"ProblemDetectedLocally"
+		};
+		ErrorLogger::logWarning("Unhandled Connection Status Change: " + stateAsString[(int)eOldState] + " -> " + stateAsString[(int)eNewState]);
 	}
 }
 

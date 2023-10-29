@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "ServerConnection.h"
 #include "isteamuser.h"
+#include "ErrorLogger.h"
 
 void ServerConnection::connect(uint32 ipAddress, unsigned short port, sf::Time timeout)
 {
@@ -29,16 +30,25 @@ void ServerConnection::update(double dt)
 	if (m_isConnected) {
 		SteamNetworkingMessage_t* msg = nullptr;
 		int maxMessages = 1;
-		if (SteamNetworkingSockets()->ReceiveMessagesOnConnection(m_hServerConnection, &msg, maxMessages) > 0) {
+		while (SteamNetworkingSockets()->ReceiveMessagesOnConnection(m_hServerConnection, &msg, maxMessages) > 0) {
 			DataStream packet;
 			packet.append(msg->GetData(), msg->GetSize());
 
 			int id;
 			packet >> id;
 
-			onMessage(id, std::move(packet));
+			if (id == -1) {
+				// id reserved for client id
+				// set client id
+				packet >> m_clientId;
+			}
+			else {
+				onMessage(id, std::move(packet));
+			}
 
+			// Release
 			msg->Release();
+			msg = nullptr;
 		}
 	}
 }
@@ -53,8 +63,7 @@ void ServerConnection::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 
 	/// Previous state.  (Current state is in m_info.m_eState)
 	ESteamNetworkingConnectionState eOldState = pCallback->m_eOldState;
-
-	ESteamNetworkingConnectionState state = info.m_eState;
+	ESteamNetworkingConnectionState eNewState = info.m_eState;
 
 	//-----------------------------------------------------------------------------
 	// Triggered when a server rejects our connection (when connecting)
@@ -109,9 +118,21 @@ void ServerConnection::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 		info.m_eState == k_ESteamNetworkingConnectionState_Connected)
 	{
 		std::cout << "Connected To Server!" << std::endl;
-		m_clientId = SteamUser()->GetSteamID().ConvertToUint64();
+		m_steamId = SteamUser()->GetSteamID();
 		m_isConnected = true;
 		onConnect();
+	}
+	else {
+		// Unhandled state change
+		static const std::string stateAsString[] = {
+			"None",
+			"Connecting",
+			"FindingRoute",
+			"Connected",
+			"ClosedByPeer",
+			"ProblemDetectedLocally"
+		};
+		ErrorLogger::logWarning("Unhandled Connection Status Change: " + stateAsString[(int)eOldState] + " -> " + stateAsString[(int)eNewState]);
 	}
 }
 
@@ -205,6 +226,7 @@ void ServerConnection::send(DataStream& packet, bool reliable)
 		break;
 	case k_EResultNoConnection:
 		std::cout << ("Failed sending data to server: Connection has ended\n");
+		disconnect();
 		break;
 	case k_EResultLimitExceeded:
 		std::cout << ("Failed sending data to server: There was already too much data queued to be sent\n");

@@ -167,18 +167,6 @@ EnemyPlayer::~EnemyPlayer()
 
 }
 
-void EnemyPlayer::setServerId(ClientId id)
-{
-	m_serverId = id;
-}
-
-void EnemyPlayer::setData(ClientId id, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color)
-{
-	m_serverId = id;
-	this->setPosition(pos);
-	this->setRotation(rot);
-}
-
 void EnemyPlayer::setDig(bool state)
 {
 	m_digging = state;

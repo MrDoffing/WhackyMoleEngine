@@ -6,6 +6,7 @@ class ServerConnection
 {
 private:
 	ClientId m_clientId = 0;
+	CSteamID m_steamId;
 	bool m_isConnected = false;
 
 	HSteamNetConnection m_hServerConnection = k_HSteamNetConnection_Invalid;

@@ -56,8 +56,8 @@ void NetworkIdGenerator::initialize(UINT64 networkRangeId)
 		return; // already initialized
 	m_initialized = true;
 	m_networkRangeId = networkRangeId;
-	m_idMax = networkRangeId * (NetworkIdSystem::SampleRange + 1) - 1;
 	m_idMin = networkRangeId * NetworkIdSystem::SampleRange;
+	m_idMax = (networkRangeId + 1) * NetworkIdSystem::SampleRange - 1;
 	m_idCounter = m_idMin;
 	if (networkRangeId == 0)
 		m_idCounter++; // not allowed to use zero as id. Zero is considered null.

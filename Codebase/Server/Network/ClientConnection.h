@@ -5,7 +5,9 @@
 class ClientConnection
 {
 private:
-	CSteamID m_clientId;
+	static uint64 m_clientIdCounter;
+	ClientId m_clientId;
+	CSteamID m_steamId;
 	HSteamNetConnection m_hConn;
 	bool m_connected = false;
 

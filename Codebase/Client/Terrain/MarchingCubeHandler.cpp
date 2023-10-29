@@ -1212,8 +1212,6 @@ void MarchingCubeHandler::placeDecor()
 			}
 		}
 	}
-	std::cout << "Decor Placed: " << decorCounterPlaced << std::endl;
-
 
 	// mini mineral scraps
 	//{

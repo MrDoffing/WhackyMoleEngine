@@ -76,9 +76,6 @@ public:
 	EnemyPlayer();
 	~EnemyPlayer();
 
-	void setServerId(ClientId id);
-	void setData(ClientId id, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color);
-
 	void setDig(bool state);
 	void startGrapple(bool state, float3 pos, float3 dir);
 	void stopGrapple(bool state);
