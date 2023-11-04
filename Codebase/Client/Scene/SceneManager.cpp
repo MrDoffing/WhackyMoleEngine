@@ -622,18 +622,20 @@ void SceneManager::updateDecorDestruction()
 
 void SceneManager::updateNetworkTerrainDamage()
 {
-	std::vector<NetShared::Explosion>* explosion = &Client::getInstance()->m_explosions;
+	std::vector<NetShared::Explosion>* explosions = &Client::getInstance()->m_explosions;
 
-	while (explosion->size() > 0)
+	while (explosions->size() > 0)
 	{
-		if (explosion->at(explosion->size() - 1).explosionId != Client::getInstance()->getClientId() || Client::getInstance()->m_gameState == ClientGameState::spectateGame)
+		const NetShared::Explosion& explosion = explosions->back();
+		bool isLocalExplosion = (explosion.explosionId != Client::getInstance()->getClientId());
+		if (isLocalExplosion || Client::getInstance()->m_gameState == ClientGameState::spectateGame)
 		{
-			m_scene.m_mc->destroySphere(explosion->at(explosion->size() - 1).position, explosion->at(explosion->size() - 1).radius);
-			float3 explosionPos = explosion->at(explosion->size() - 1).position;
+			m_scene.m_mc->damageSphere(explosion.position, explosion.radius, 0.5f);
+			float3 explosionPos = explosion.position;
 
 			AudioController::getInstance()->quickPlay3D("rock_hit", explosionPos, 1.0f, RandomFloat(0.8f, 1.2f));
 		}
-		explosion->pop_back();
+		explosions->pop_back();
 	}
 }
 

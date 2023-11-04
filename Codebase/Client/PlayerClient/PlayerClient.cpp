@@ -929,7 +929,7 @@ void PlayerClient::pickaxeDestroyTerrain()
 		GP::getInstance()->startDigVibration();
 
 		// Destroy the terrain
-		scene->m_mc->destroySphere(intersectionPoint, pickaxeDestruction.radius);
+		scene->m_mc->damageSphere(intersectionPoint, pickaxeDestruction.radius, 0.5f);
 
 		pickaxeDestruction.position = intersectionPoint;
 		Client::getInstance()->addExplosion(pickaxeDestruction);
