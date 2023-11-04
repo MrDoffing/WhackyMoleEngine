@@ -193,6 +193,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\SimpleTypes.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\ThreadPool\ThreadPool.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Timer\Timer.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\WStringConvertHelper.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\_DX11.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\_ImGui.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\_Math.h" />

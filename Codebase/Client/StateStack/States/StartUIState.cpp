@@ -214,7 +214,7 @@ void StartUIState::update(double dt)
 	if (m_drawIpInput && m_ipInput->checkInput(float(dt)))
 	{
 		std::wstring wStrIpAddress = m_ipInput->getInput();
-		std::string strIpAddress(wStrIpAddress.begin(), wStrIpAddress.end());
+		std::string strIpAddress = wstr2str(wStrIpAddress);
 		Client::getInstance()->m_serverIp = IpAddress(strIpAddress);
 		Client::getInstance()->m_serverName = L"Custom";
 	}

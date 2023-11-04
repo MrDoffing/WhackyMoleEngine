@@ -94,6 +94,7 @@ UINT64 NetworkIdSystem::allocRangeId()
 		// error, no ids left to reserve
 		ErrorLogger::logError("(NetworkIdSystem::allocRangeId) No more id to reserve!");
 		assert(false);
+		return (UINT64)0;
 	}
 }
 

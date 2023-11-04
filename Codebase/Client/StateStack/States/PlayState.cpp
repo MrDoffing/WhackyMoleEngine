@@ -1036,7 +1036,7 @@ void PlayState::play()
 	IO::get()->setMouseModeAbsolute();
 
 	if ((Client::getInstance()->m_teams || Client::getInstance()->m_gameState == ClientGameState::offline) && m_playerInformation->getSize() == 0)
-		m_playerInformation->createNewEntry(0, 0, SimpleFilesystem::str2wstr(Client::getInstance()->m_name), L"0", L"0", 0xffffff, 0);
+		m_playerInformation->createNewEntry(0, 0, str2wstr(Client::getInstance()->m_name), L"0", L"0", 0xffffff, 0);
 }
 
 void PlayState::pause()

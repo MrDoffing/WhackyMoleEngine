@@ -731,9 +731,7 @@ void LobbyUIState::update(double dt)
 	// Player uses widget to set their name
 	if (m_nameInput->checkInput((float)dt))
 	{
-		using convert_type = std::codecvt_utf8<wchar_t>;
-		std::wstring_convert<convert_type, wchar_t> converter;
-		std::string name = converter.to_bytes(m_nameInput->getInput());
+		std::string name = wstr2str(m_nameInput->getInput());
 		Client::getInstance()->changePlayerName(name);
 		Settings::saveAllSettings();
 	};
