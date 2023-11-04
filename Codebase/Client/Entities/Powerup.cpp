@@ -238,12 +238,12 @@ float3 PowerupBox::getCenterPosition() const
 	return getPosition() + getForward() * 0.27f * getScale().x;
 }
 
-int PowerupBox::getNetworkId()
+UINT64 PowerupBox::getNetworkId()
 {
 	return m_networkId;
 }
 
-void PowerupBox::setNetworkId(int id)
+void PowerupBox::setNetworkId(UINT64 id)
 {
 	m_networkId = id;
 }

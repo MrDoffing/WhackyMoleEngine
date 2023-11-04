@@ -31,11 +31,14 @@ private:
 
 	// General broadcast messages
 	struct ObjectMessages {
-		int m_networkID = -1;
+		UINT64 m_networkID = -1;
 		std::queue<DataStream> m_messageQueue;
-		ObjectMessages(int networkID = -1) : m_networkID(networkID) {}
+		ObjectMessages(UINT64 networkID = -1) : m_networkID(networkID) {}
 	};
 	std::vector<ObjectMessages> m_objectMessages;
+
+	// Scene Messages
+	std::queue<DataStream> m_sceneMessageQueue;
 
 	//Client tickrate variables
 	Timer m_timer;
@@ -119,17 +122,18 @@ public:
 
 	// -- Game specific network functions --
 
-	std::queue<DataStream>* getObjectMessageQueue(int networkID);
+	std::queue<DataStream>* getObjectMessageQueue(UINT64 networkID);
+	std::queue<DataStream>& getSceneMessageQueue();
 
 	//In-game events
 	void addScore(int score);
 	void startDigAnimation();
 	void dealDamageToPlayer(ClientId id, float dmg, ClientId sourceID, NetShared::DamageType damageType);
-	void dealDamageToMineral(int id, int dmg);
+	void dealDamageToMineral(UINT64 id, int dmg);
 	void addHealth(float health);
 	void depositMinerals(int nrOfMinerals);
 	void createDrop(float3 pos, int score);
-	void removeDrop(int id);
+	void removeDrop(UINT64 id);
 	void addExplosion(NetShared::Explosion exp);
 	void respawn();
 
@@ -143,7 +147,7 @@ public:
 	void startGrapple(bool state, float3 pos, float3 dir);
 	void stopGrapple(bool state);
 
-	bool claimMineralDrop(int id, int score);
+	bool claimMineralDrop(UINT64 id, int score);
 
 	// -- In-lobby functions --
 
@@ -311,7 +315,7 @@ public:
 	//Mineral drop data stream
 	std::vector<std::shared_ptr<MineralShard>> m_clientMineralStream;
 	std::shared_ptr<std::deque<std::vector<NetShared::MineralDropData>>> m_allMineralStream;
-	std::vector<int> m_claimedMineralShards;
+	std::vector<UINT64> m_claimedMineralShards;
 
 	//Enemy bomb data that the client recieves from the server
 	std::shared_ptr<std::deque<std::vector<NetShared::PlayerBomb>>> m_bombDataStream;

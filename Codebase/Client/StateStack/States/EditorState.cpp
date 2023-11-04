@@ -108,7 +108,7 @@ void EditorState::pickObjectSelection()
 		// pick mouse ray
 		DirectX::XMINT2 mousePos = IO::get()->getMouseCoordinates();
 		rayDir = getEditorCamera().getPickingVector(float2((float)mousePos.x / clientSize.x, (float)mousePos.y / clientSize.y));
-		mouseCoord = float2(mousePos.x, mousePos.y);
+		mouseCoord = float2((float)mousePos.x, (float)mousePos.y);
 	}
 
 	// raycast root node
@@ -423,7 +423,7 @@ void EditorState::update(double dt)
 			float4x4 worldToObjectSpace = objectToWorldSpace.Invert();
 
 			Camera& camera = getEditorCamera();
-			float2 mouseMovement = float2(IO::get()->getMouseMovement().x, IO::get()->getMouseMovement().y);
+			float2 mouseMovement = float2((float)IO::get()->getMouseMovement().x, (float)IO::get()->getMouseMovement().y);
 			m_editTransform_mouseMovement += mouseMovement;
 			float3 mouseVector = camera.getUp() * -m_editTransform_mouseMovement.y + camera.getRight() * m_editTransform_mouseMovement.x;
 
@@ -560,7 +560,7 @@ void EditorState::update(double dt)
 			}
 		}
 		else {
-			m_editorStateType == EditorStateType::Default;
+			m_editorStateType = EditorStateType::Default;
 		}
 	}
 }
@@ -602,7 +602,7 @@ void EditorState::drawUI()
 	{ // draw screen center
 		float thickness = 1.f;
 		float radius = 10.f;
-		Graphics2D::SetTransform(D2D1::Matrix3x2F::Translation(clientSize.x / 2, clientSize.y / 2));
+		Graphics2D::SetTransform(D2D1::Matrix3x2F::Translation((float)clientSize.x / 2.f, (float)clientSize.y / 2.f));
 		Graphics2D::DrawLine(D2D1::Point2F(-radius, 0), D2D1::Point2F(radius, 0), m_middlePointerBrush->getBrush(), thickness);
 		Graphics2D::DrawLine(D2D1::Point2F(0, -radius), D2D1::Point2F(0, radius), m_middlePointerBrush->getBrush(), thickness);
 		Graphics2D::SetTransform(D2D1::Matrix3x2F::Identity());

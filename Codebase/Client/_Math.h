@@ -24,7 +24,7 @@ static int Mod(int v, int mod)
 }
 
 /* Generate a random int between low to high */
-static float RandomInt(int low, int high)
+static int RandomInt(int low, int high)
 {
 	int randomInt = low + Mod(rand(), (high - low + 1));
 	return randomInt;

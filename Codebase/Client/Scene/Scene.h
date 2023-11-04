@@ -19,19 +19,28 @@
 #include "PathfindingManager.h"
 #include "MatchMusicManager.h"
 
-class Scene : public NetworkObjectIdentifier
+class Scene
 {
 private:
+	struct NetworkObjectData {
+		UINT64 networkId = 0;
+		int networkClass = -1;
+		float3 position;
+		DirectX::SimpleMath::Quaternion rotation;
+		float3 scale;
+	};
+
 	/* Removes gameobject at the specified index. Also removes all references. */
 	void removeGameObject(size_t idx);
 	void resizeClassIDList(size_t size);
 
 	static std::shared_ptr<GameObject> createObjectFromNetworkClass(NetworkObjectIdentifier::NetworkClass networkClass);
 
-	enum SceneMessageType {
+	enum SceneMessageType : INT32 {
 		MT_CreateObject
 	};
-	void onMessage(int type, DataStream& message) override;
+	void onMessage(int type, DataStream& message);
+	void collectMessages();
 
 public:
 	// GameObjects

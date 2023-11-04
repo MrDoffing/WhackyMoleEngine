@@ -714,7 +714,7 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 	}
 	else if (type == ClientToServer::LobbyMessage::ClaimMineralDrop)
 	{
-		int mineralId;
+		UINT64 mineralId;
 		int amount;
 		receivedPacket >> mineralId;
 		receivedPacket >> amount;
@@ -982,9 +982,24 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 		DataStream packetToSend;
 		packetToSend << ServerToClient::packageType::GeneralBroadcast;
 		const char* dataPtr = (const char*)receivedPacket.getDataPtr();
-		int headerByteSize = sizeof(int); // header only consist of id
-		dataPtr += headerByteSize; // offset to point at container data
-		packetToSend.append(dataPtr, receivedPacket.getDataSize() - headerByteSize);
+		dataPtr += receivedPacket.getReadCount(); // offset to remaining data
+		size_t remainingPacketSize = receivedPacket.getDataSize() - receivedPacket.getReadCount();
+		packetToSend.append(dataPtr, remainingPacketSize);
+		// Broadcast
+		for (int i = 0; i < m_lobbyPlayers->size(); i++)
+		{
+			if (m_lobbyPlayers->at(i)->getClient()->getId() != cid) // send to everyone except sender
+				m_lobbyPlayers->at(i)->getClient()->getConnection()->send(packetToSend);
+		}
+	}
+	else if (type == ClientToServer::LobbyMessage::SceneBroadcast)
+	{
+		DataStream packetToSend;
+		packetToSend << ServerToClient::packageType::SceneBroadcast;
+		const char* dataPtr = (const char*)receivedPacket.getDataPtr();
+		dataPtr += receivedPacket.getReadCount(); // offset to remaining data
+		size_t remainingPacketSize = receivedPacket.getDataSize() - receivedPacket.getReadCount();
+		packetToSend.append(dataPtr, remainingPacketSize);
 		// Broadcast
 		for (int i = 0; i < m_lobbyPlayers->size(); i++)
 		{

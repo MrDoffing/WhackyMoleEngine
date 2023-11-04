@@ -193,7 +193,7 @@ void Network::update(double dt)
 
 void Network::disconnectAll()
 {
-	for (int i = m_clients.size() - 1; i >= 0; i--) // backwards loop
+	for (int i = (int)m_clients.size() - 1; i >= 0; i--) // backwards loop
 		m_clients[i]->disconnect();
 }
 
@@ -274,10 +274,10 @@ void Network::imguiNetworkStats()
 				ImGui::Text("Bytes In (B/s)                 : %s", prettyPrintBytes(rts.m_flInBytesPerSec).c_str());
 				ImGui::Text("Packets Out (packets/s)        : %.2f", rts.m_flOutPacketsPerSec);
 				ImGui::Text("Bytes Out (B/s)                : %s", prettyPrintBytes(rts.m_flOutBytesPerSec).c_str());
-				ImGui::Text("Max Send Rate (B/s)            : %s", prettyPrintBytes(rts.m_nSendRateBytesPerSecond).c_str());
+				ImGui::Text("Max Send Rate (B/s)            : %s", prettyPrintBytes((float)rts.m_nSendRateBytesPerSecond).c_str());
 				ImGui::Text("Queue Time                     : %.2f sec", double(rts.m_usecQueueTime / 1000) / 1000.); // only works with one lane!
 				ImGui::Text("Pending (Unreliable + Reliable): %s + %s", prettyPrintBytes((float)rts.m_cbPendingUnreliable).c_str(), prettyPrintBytes((float)rts.m_cbPendingReliable).c_str());
-				ImGui::Text("Acknowledgement Queue          : %s", prettyPrintBytes(rts.m_cbSentUnackedReliable).c_str());
+				ImGui::Text("Acknowledgement Queue          : %s", prettyPrintBytes((float)rts.m_cbSentUnackedReliable).c_str());
 				ImGui::Text("Connection Quality (Local)     : %i%%", int(rts.m_flConnectionQualityLocal * 100));
 				ImGui::Text("Connection Quality (Remote)    : %i%%", int(rts.m_flConnectionQualityRemote * 100));
 			}

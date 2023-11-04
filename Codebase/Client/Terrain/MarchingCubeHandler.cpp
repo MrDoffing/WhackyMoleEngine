@@ -485,7 +485,7 @@ float3 MarchingCubeHandler::getDataFieldFlow(int3 pixelIdx, float localGridStepS
 	// based on central difference ( df(x) = f(x+h)-f(x-h) )
 	// flow points to more air
 	float h = localGridStepSize;
-	float3 cellId = float3(pixelIdx.x, pixelIdx.y, pixelIdx.z);
+	float3 cellId = float3((float)pixelIdx.x, (float)pixelIdx.y, (float)pixelIdx.z);
 	float3 flow;
 	flow.x = (float)((int)getTerrainPixel(cellId + float3(h, 0, 0)) - (int)getTerrainPixel(cellId - float3(h, 0, 0))) / 255;
 	flow.y = (float)((int)getTerrainPixel(cellId + float3(0, h, 0)) - (int)getTerrainPixel(cellId - float3(0, h, 0))) / 255;
@@ -1419,7 +1419,7 @@ void MarchingCubeHandler::smoothTerrain()
 					int avg = 0;
 					for (size_t i = 0; i < samples.size(); i++)
 						avg += samples[i];
-					avg /= samples.size();
+					avg /= (int)samples.size();
 					setTerrainPixel(ix, iy, iz, (unsigned char)avg);
 
 					// enqueue 

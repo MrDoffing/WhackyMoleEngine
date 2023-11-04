@@ -21,7 +21,7 @@ public:
 	void addMinerals(int nr);
 	void setSource(ClientId s);
 	void setId(UINT64 id);
-	int getDropId();
+	UINT64 getDropId();
 	void setModelName(std::string name);
 	void setColor(float3 color);
 	static void playPickupSound();

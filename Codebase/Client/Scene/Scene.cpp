@@ -107,24 +107,32 @@ void Scene::onMessage(int type, DataStream& message)
 	switch (t)
 	{
 	case Scene::MT_CreateObject: {
-		int netClass;
-		int networkID;
-		message >> networkID;
-		message >> netClass;
-		float3 position, scale;
-		DirectX::SimpleMath::Quaternion rotation;
-		message >> position;
-		message >> rotation;
-		message >> scale;
-		std::shared_ptr<GameObject> obj = createObjectFromNetworkClass((NetworkObjectIdentifier::NetworkClass)netClass);
-		obj->setClient(networkID);
+		NetworkObjectData objectData;
+		message >> objectData;
+		std::shared_ptr<GameObject> obj = createObjectFromNetworkClass((NetworkObjectIdentifier::NetworkClass)objectData.networkClass);
+		obj->setClient(objectData.networkId);
 		addGameObject(obj);
-		obj->setPosition(position);
-		obj->setRotation(rotation);
-		obj->setScale(scale);
+		obj->setPosition(objectData.position);
+		obj->setRotation(objectData.rotation);
+		obj->setScale(objectData.scale);
 		//ErrorLogger::log("(Scene::onMessage) Created network object [" + std::to_string(netClass) + "] with NetworkID(" + std::to_string(networkID) + ")"); // useful debug message
 		break;
 	}
+	}
+}
+
+void Scene::collectMessages()
+{
+	std::queue<DataStream>& queue = Client::getInstance()->getSceneMessageQueue();
+	while (!queue.empty())
+	{
+		DataStream& data = queue.front();
+		int messageType;
+		data >> messageType;
+		onMessage(messageType, data);
+
+		// release
+		queue.pop();
 	}
 }
 
@@ -156,14 +164,16 @@ std::shared_ptr<GameObject> Scene::createNetworkGameObject(NetworkObjectIdentifi
 		obj->setScale(scale);
 
 		// sync to other clients
-		DataStream message = NetworkObjectIdentifier::createObjectMessage(MT_CreateObject);
-		message << obj->getNetworkID();
-		int netClass = (int)networkClass;
-		message << netClass;
-		message << position;
-		message << rotation;
-		message << scale;
-		NetworkObjectIdentifier::broadcastMessage(message);
+		NetworkObjectData messageData;
+		messageData.networkId = obj->getNetworkID();
+		messageData.networkClass = (int)networkClass;
+		messageData.position = position;
+		messageData.rotation = rotation;
+		messageData.scale = scale;
+		LobbyPacket message = Client::getInstance()->createLobbyMessage(ClientToServer::LobbyMessage::SceneBroadcast);
+		message << Scene::SceneMessageType::MT_CreateObject;
+		message << messageData;
+		Client::getInstance()->sendLobbyMessage(message);
 
 		//ErrorLogger::log("(Scene::createNetworkGameObject) Created network object [" + std::to_string(networkClass) + "] with NetworkID(" + std::to_string(obj->getNetworkID()) + ")"); // useful debug message
 	}
@@ -264,7 +274,7 @@ std::shared_ptr<GameObject> Scene::raycast(float3 rayPosition, float3 rayDirecti
 	return obj;
 }
 
-Scene::Scene() : NetworkObjectIdentifier(NetworkObjectIdentifier::ReservedIdentifier::RI_Scene)
+Scene::Scene()
 {
 	m_gameObjects = std::make_shared<std::vector<std::shared_ptr<GameObject>>>();
 	for (size_t i = 0; i < Taggable::Tag::NrOfTags; i++)

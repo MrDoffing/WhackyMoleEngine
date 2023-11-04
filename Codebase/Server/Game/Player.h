@@ -42,7 +42,7 @@ public:
 	std::shared_ptr<std::vector<NetShared::PlayerBomb>> m_bombs;
 	std::vector<NetShared::MineralDropData> m_mineralShards;
 	void handleMineralShards(std::vector<NetShared::MineralDropData>);
-	bool claimMineralShard(int shardId);
+	bool claimMineralShard(UINT64 shardId);
 
 	NetShared::AnimationEvent m_currentAnimation;
 

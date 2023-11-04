@@ -39,7 +39,7 @@ void Player::handleMineralShards(std::vector<NetShared::MineralDropData> vec)
 	}
 }
 
-bool Player::claimMineralShard(int shardId)
+bool Player::claimMineralShard(UINT64 shardId)
 {
 	bool result = false;
 

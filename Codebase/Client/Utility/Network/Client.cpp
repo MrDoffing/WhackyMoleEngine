@@ -219,7 +219,7 @@ void Client::dealDamageToPlayer(ClientId id, float dmg, ClientId sourceID, NetSh
 	}
 }
 
-void Client::dealDamageToMineral(int id, int dmg)
+void Client::dealDamageToMineral(UINT64 id, int dmg)
 {
 	if (m_gameState != ClientGameState::offline)
 	{
@@ -232,12 +232,17 @@ void Client::dealDamageToMineral(int id, int dmg)
 	}
 }
 
-std::queue<DataStream>* Client::getObjectMessageQueue(int networkID)
+std::queue<DataStream>* Client::getObjectMessageQueue(UINT64 networkID)
 {
 	for (size_t i = 0; i < m_objectMessages.size(); i++)
 		if (m_objectMessages[i].m_networkID == networkID)
 			return &m_objectMessages[i].m_messageQueue;
 	return nullptr;
+}
+
+std::queue<DataStream>& Client::getSceneMessageQueue()
+{
+	return m_sceneMessageQueue;
 }
 
 void Client::addScore(int score)
@@ -264,7 +269,7 @@ void Client::createDrop(float3 pos, int score)
 	}
 }
 
-void Client::removeDrop(int id)
+void Client::removeDrop(UINT64 id)
 {
 	if (m_gameState != ClientGameState::offline)
 	{
@@ -657,7 +662,7 @@ void Client::onMessage(int id, DataStream receivedPacket)
 	}
 	else if (type == ServerToClient::packageType::ShardClaimed)
 	{
-		int id;
+		UINT64 id;
 		receivedPacket >> id;
 
 		for (int i = 0; i < m_clientMineralStream.size(); i++)
@@ -696,7 +701,7 @@ void Client::onMessage(int id, DataStream receivedPacket)
 	else if (type == ServerToClient::GeneralBroadcast)
 	{
 		// read packet
-		int networkID;
+		UINT64 networkID;
 		receivedPacket >> networkID;
 
 		// add message to storage
@@ -715,6 +720,11 @@ void Client::onMessage(int id, DataStream receivedPacket)
 			objMessages = &m_objectMessages.back();
 		}
 		objMessages->m_messageQueue.push(std::move(receivedPacket));
+	}
+	else if (type == ServerToClient::SceneBroadcast)
+	{
+		// store message
+		m_sceneMessageQueue.push(std::move(receivedPacket));
 	}
 }
 
@@ -932,7 +942,7 @@ void Client::addToClientMineralDropStream(std::shared_ptr<MineralShard> m)
 	}
 }
 
-bool Client::claimMineralDrop(int id, int score)
+bool Client::claimMineralDrop(UINT64 id, int score)
 {
 	bool canBeClaimed = true;
 	for (int i = 0; i < m_claimedMineralShards.size(); i++)

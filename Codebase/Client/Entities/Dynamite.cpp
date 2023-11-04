@@ -144,7 +144,7 @@ void Dynamite::initPhysicsFilter()
 
 	physx::PxFilterData filterData;
 	filterData.word2 = 1;
-	for (int i = 0; i < numShapes; i++)
+	for (unsigned int i = 0; i < numShapes; i++)
 	{
 		physx::PxShape* shape = shapes[i];
 

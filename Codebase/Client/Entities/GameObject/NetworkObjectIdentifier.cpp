@@ -2,11 +2,9 @@
 #include "NetworkObjectIdentifier.h"
 #include "Client.h"
 
-int NetworkObjectIdentifier::s_networkIdentifierCounter = ReservedIdentifier::RI_LENGTH;
-
-int NetworkObjectIdentifier::CreateNetworkID()
+UINT64 NetworkObjectIdentifier::CreateNetworkID()
 {
-	return s_networkIdentifierCounter++;
+	return Client::getInstance()->generateNetworkId();
 }
 
 ObjectPacket NetworkObjectIdentifier::createObjectMessage(int packetType) const
@@ -17,18 +15,18 @@ ObjectPacket NetworkObjectIdentifier::createObjectMessage(int packetType) const
 	return (ObjectPacket)packet;
 }
 
-int NetworkObjectIdentifier::getNetworkID() const
+UINT64 NetworkObjectIdentifier::getNetworkID() const
 {
 	return m_networkID;
 }
 
-void NetworkObjectIdentifier::setHost(int networkID)
+void NetworkObjectIdentifier::setHost(UINT64 networkID)
 {
 	m_isHost = true;
 	m_networkID = networkID;
 }
 
-void NetworkObjectIdentifier::setClient(int networkID)
+void NetworkObjectIdentifier::setClient(UINT64 networkID)
 {
 	m_isHost = false;
 	m_networkID = networkID;
@@ -47,7 +45,7 @@ bool NetworkObjectIdentifier::isHost() const
 
 void NetworkObjectIdentifier::collectMessages()
 {
-	if (m_networkID != -1) // if object linked to network
+	if (m_networkID != 0) // if object linked to network
 	{
 		std::queue<DataStream>* messages = Client::getInstance()->getObjectMessageQueue(m_networkID);
 		if (messages)
@@ -66,9 +64,4 @@ void NetworkObjectIdentifier::collectMessages()
 
 NetworkObjectIdentifier::NetworkObjectIdentifier()
 {
-}
-
-NetworkObjectIdentifier::NetworkObjectIdentifier(ReservedIdentifier reservedNetworkID)
-{
-	m_networkID = (int)reservedNetworkID;
 }

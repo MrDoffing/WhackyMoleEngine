@@ -13,6 +13,7 @@ private:
 public:
 	const byte* getDataPtr() const;
 	size_t getDataSize() const;
+	size_t getReadCount() const;
 
 	void append(const void* data, std::size_t sizeInBytes);
 	void clear();

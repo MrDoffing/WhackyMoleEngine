@@ -483,7 +483,7 @@ void SceneManager::updatePowerups(double dt)
 		NetworkPowerupBox b = boxes->front();
 		if (b.dmg == 0)
 		{
-			generatePowerupBox(b.networkId, (PowerupType)b.type, b.health);
+			generatePowerupBox(b.networkId, (PowerupType)b.type, (float)b.health);
 		}
 		else
 		{
@@ -795,7 +795,7 @@ void SceneManager::generateHotSpot()
 	MineralPlacer::placeHotspot(*m_scene.m_mc.get(), tempMinerals);
 }
 
-void SceneManager::generatePowerupBox(int id, PowerupType type, float health)
+void SceneManager::generatePowerupBox(UINT64 id, PowerupType type, float health)
 {
 	callSrand();
 	std::shared_ptr<PowerupBox> box = std::make_shared<PowerupBox>(health);

@@ -16,6 +16,11 @@ size_t DataStream::getDataSize() const
     return m_bytes.size();
 }
 
+size_t DataStream::getReadCount() const
+{
+    return m_readLoc;
+}
+
 void DataStream::append(const void* data, std::size_t sizeInBytes)
 {
     size_t offset = m_bytes.size();

@@ -67,7 +67,7 @@ struct NetworkPowerup
 
 struct NetworkPowerupBox
 {
-	int networkId = -1;
+	UINT64 networkId = 0;
 	int dmg = 0;
 	int health = 60;
 	float3 position = float3(0, 0, 0); // not used
@@ -129,7 +129,7 @@ struct NetShared
 	{
 		float3 position = float3(0, 0, 0);
 		int score = 0;
-		int dropId = 0;
+		UINT64 dropId = 0;
 		ClientId sourceId = 0;
 		ClientId recieverId = 0;
 		bool active = false;
@@ -146,7 +146,7 @@ struct NetShared
 	struct MineralDamage
 	{
 		ClientId playerId = 0;
-		int mineralId = 0;
+		UINT64 mineralId = 0;
 		int dmg = 0;
 	};
 
@@ -261,7 +261,7 @@ struct NetShared
 
 	struct MineralDropData
 	{
-		int mineralId = -1;
+		UINT64 mineralId = 0;
 		ClientId ownerId = 0;
 		std::string modelName = "";
 		float3 color = float3(1, 1, 1);
@@ -325,7 +325,8 @@ struct ClientToServer
 		PowerUpEvent,
 		Animation,
 
-		GeneralBroadcast
+		GeneralBroadcast,
+		SceneBroadcast
 	};
 
 	struct PlayerDamage
@@ -404,7 +405,8 @@ struct ServerToClient
 		ShardClaimed,
 		NotifyPlayerDamage,
 
-		GeneralBroadcast
+		GeneralBroadcast,
+		SceneBroadcast
 	};
 
 	struct ScoreBoardData

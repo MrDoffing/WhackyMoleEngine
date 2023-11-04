@@ -172,7 +172,6 @@ void PlayerClient::onEvent(const Event* e)
 
 void PlayerClient::initPhysicsFilter()
 {
-	physx::PxShape* shape;
 	auto actor = m_characterController->getActor();
 	const physx::PxU32 numShapes = actor->getNbShapes();	// Should be one, but not taking more chances
 	physx::PxShape** shapes = (physx::PxShape**)malloc(sizeof(physx::PxShape*) * numShapes);
@@ -180,10 +179,9 @@ void PlayerClient::initPhysicsFilter()
 
 	physx::PxFilterData filterData;
 	filterData.word2 = 1;
-	for (int i = 0; i < numShapes; i++)
+	for (unsigned int i = 0; i < numShapes; i++)
 	{
 		physx::PxShape* shape = shapes[i];
-
 		shape->setSimulationFilterData(filterData);
 	}
 	free(shapes);
@@ -1052,7 +1050,7 @@ void PlayerClient::sweepForEnemyPlayers()
 					if (temp->getClassID() == Identifier::GetClassID<EnemyPlayer>())
 					{
 						EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
-						int id = tempEnemy->getServerId();
+						ClientId id = tempEnemy->getServerId();
 
 						float pickaxeDamage = (isPowerupActive(PowerupType::FastPick) ? 
 							(m_pickaxe.getStats().damage / 5) * 2 : 

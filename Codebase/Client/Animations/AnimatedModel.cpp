@@ -77,7 +77,7 @@ Animation* AnimatedModel::getAnimation(int index)
 
 int AnimatedModel::getAnimationCount() const
 {
-	return m_animations.size();
+	return (int)m_animations.size();
 }
 
 void AnimatedModel::addAnimation(const std::vector<Keyframe>& keyframes, float length, std::string name)

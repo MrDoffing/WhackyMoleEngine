@@ -62,7 +62,7 @@ void MineralDrop::setId(UINT64 id)
 	m_id = id;
 }
 
-int MineralDrop::getDropId()
+UINT64 MineralDrop::getDropId()
 {
 	return m_id;
 }

@@ -604,7 +604,7 @@ float Worm::calcScore(float3 position, int mineralValue)
 void Worm::onMessage(int type, DataStream& message)
 {
 	WormMessage state = (WormMessage)type;
-	switch (state)
+	switch (state)	
 	{
 	case WormMessage::WM_StateChange: {
 		int state;
