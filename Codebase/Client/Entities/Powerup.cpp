@@ -33,11 +33,11 @@ void Powerup::update(double dt)
 			AudioController::getInstance()->quickPlay("mineral_pickup", 1.0f, 0.7f); // todo: unikt ljud
 
 			NetworkPowerup p;
-			p.messageType = NetworkPowerup::MessageType::Claim;
-			p.claimId = Client::getInstance()->m_clientId;
+			p.claimId = Client::getInstance()->getClientId();
 			p.networkId = m_networkId;
 			p.type = m_powerupType;
-			Client::getInstance()->sendTCPData(ClientToServer::packageType::ClaimPowerUp, p);
+			p.messageType = NetworkPowerup::MessageType::Claim;
+			Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::PowerUpEvent, p);
 
 			markForDeletion();
 		}
@@ -238,12 +238,12 @@ float3 PowerupBox::getCenterPosition() const
 	return getPosition() + getForward() * 0.27f * getScale().x;
 }
 
-int PowerupBox::getNetworkId()
+UINT64 PowerupBox::getNetworkId()
 {
 	return m_networkId;
 }
 
-void PowerupBox::setNetworkId(int id)
+void PowerupBox::setNetworkId(UINT64 id)
 {
 	m_networkId = id;
 }

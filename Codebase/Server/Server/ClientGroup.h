@@ -30,7 +30,7 @@ public:
 
 	bool findClient(std::shared_ptr<GameClientConnection> client, int& index) const;
 
-	void sendPacket(const sf::Packet& packet);
+	void sendPacket(const DataStream& packet);
 	void notifyMembersOfInfo();
 	void disconnectAllMembers(NetShared::LeaveGroupCause cause);
 

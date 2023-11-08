@@ -33,29 +33,23 @@ private:
 
 	float3 m_color = float3(1.f, 1.f, 1.f);
 
+	std::string m_previousName = ""; // used to check if name has been updated
+	bool m_resyncReadyData = false;
+
 public:
 	std::shared_ptr<GameClientConnection> getClient() const;
 
 	std::shared_ptr<std::vector<NetShared::PlayerBomb>> m_bombs;
 	std::vector<NetShared::MineralDropData> m_mineralShards;
 	void handleMineralShards(std::vector<NetShared::MineralDropData>);
-	bool claimMineralShard(int shardId);
+	bool claimMineralShard(UINT64 shardId);
 
 	NetShared::AnimationEvent m_currentAnimation;
 
 	//Constructor
 	Player(std::shared_ptr<GameClientConnection> client);
-	//Player();
-	//Player(std::shared_ptr<sf::TcpSocket> receiverSocket, std::shared_ptr<sf::TcpSocket> senderSocket, std::string name, int id);
-	//Player(std::shared_ptr<ServerClient> client);
 	//Destructor
 	~Player();
-
-	//Networking
-	//std::shared_ptr<std::queue<sf::Packet>> m_outGoingQueue;
-	//std::shared_ptr<std::mutex> m_outGoingMutex;
-	//std::shared_ptr<bool> m_threadAlive;
-	//std::shared_ptr<std::condition_variable> m_senderThreadFence;
 
 	//Returns true if player died
 	bool takeDamage(float dmg);
@@ -91,6 +85,9 @@ public:
 	double getPing() const;
 	bool getDig();
 	GrappleData getGrappleData() const;
+	// Returns true if readySet data needs to be resynced. 
+	bool queryResyncReadySetData();
+	const ServerToClient::ReadySet& getReadySetData() const;
 
 	float getHealth() const;
 	int getScoreInInventory() const;

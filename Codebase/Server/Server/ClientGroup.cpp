@@ -15,10 +15,12 @@ bool ClientGroup::findClient(std::shared_ptr<GameClientConnection> client, int& 
 	return false;
 }
 
-void ClientGroup::sendPacket(const sf::Packet& packet)
+void ClientGroup::sendPacket(const DataStream& packet)
 {
-	for (size_t i = 0; i < m_clients.size(); i++)
-		m_clients[i]->sendPacket(packet);
+	for (size_t i = 0; i < m_clients.size(); i++) {
+		DataStream packetCopy = packet;
+		m_clients[i]->getConnection()->send(packetCopy);
+	}
 }
 
 void ClientGroup::notifyMembersOfInfo()
@@ -26,12 +28,12 @@ void ClientGroup::notifyMembersOfInfo()
 	NetShared::GroupInfo info = getInfo();
 	for (size_t iMember = 0; iMember < m_clients.size(); iMember++)
 	{
-		sf::Packet packet;
+		DataStream packet;
 		bool isGroupHost = (m_clients[iMember] == getHost());
 		packet << ServerToClient::packageType::UpdateGroup;
 		packet << isGroupHost;
 		packet << info;
-		m_clients[iMember]->sendPacket(packet);
+		m_clients[iMember]->getConnection()->send(packet);
 	}
 }
 
@@ -39,10 +41,10 @@ void ClientGroup::disconnectAllMembers(NetShared::LeaveGroupCause cause)
 {
 	for (size_t i = 0; i < m_clients.size(); i++)
 	{
-		sf::Packet packet;
+		DataStream packet;
 		packet << ServerToClient::packageType::LeaveGroup;
 		packet << (uint8_t)cause;
-		m_clients[i]->sendPacket(packet);
+		m_clients[i]->getConnection()->send(packet);
 		removeClient(i);
 	}
 }
@@ -84,10 +86,9 @@ bool ClientGroup::disconnect(std::shared_ptr<GameClientConnection> client, NetSh
 		notifyMembersOfInfo();
 
 		// force member to leave
-		sf::Packet packet;
-		packet << ServerToClient::packageType::LeaveGroup;
+		DataStream packet = client->getConnection()->createMessage(ServerToClient::packageType::LeaveGroup);
 		packet << (uint8_t)cause;
-		client->sendPacket(packet);
+		client->getConnection()->send(packet);
 
 		std::cout << "Disconnected client " << client->getId() << " from group " << getId() << std::endl;
 

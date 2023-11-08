@@ -3005,6 +3005,7 @@ void Graphics::updatePipelineStates()
 	id = PipelineStateIdentifier::State_Mineral;
 	state = &m_pipelineStates[id];
 	{
+		// Render Views
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
@@ -3018,13 +3019,20 @@ void Graphics::updatePipelineStates()
 		state->m_blendStateResource.blendState = m_commonStates->Opaque();
 		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
 		state->m_depthState = m_DSS_DepthDefaultAndStencilWrite.Get();
-		// Shader
+		// Shaders
 		state->setShader(m_shaderCollection[id]);
+		// Sampler
+		state->setSamplerState(0, m_commonStates->PointWrap(), PipelineStage::Stage_Fragment);
 		// Topology
 		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// Resource Views
+		state->setShaderResourceView(0, m_deferredSRVs[Deferred_Refraction], PipelineStage::Stage_Fragment);
+		state->setShaderResourceView(1, m_deferredSRVs[Deferred_SmallDepth], PipelineStage::Stage_Fragment);
 		// ConstantBuffers
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+		state->setConstantBuffer(0, m_cbuffer_screenSize, PipelineStage::Stage_Fragment);
 		state->setConstantBuffer(3, m_cbuffer_volymetricLightSettings, PipelineStage::Stage_Fragment);
+		state->setConstantBuffer(4, m_cameras[m_activeCamera].getConstantBuffer_CameraProjectionProperties(), PipelineStage::Stage_Fragment);
 	}
 
 	// Animation State
@@ -3979,34 +3987,6 @@ void Graphics::drawDeferredRefraction()
 	lockDC();
 	m_bpostProcess->Process(m_deviceContext.Get());
 	unlockDC();
-
-	// Bind BackBuffer, DepthBuffer and viewport
-	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), m_depthBufferDSV.Get());
-	Graphics3D::RSSetViewports(1, &m_viewport);
-
-	// Bind States
-	float blendFactor[4] = { 0 };
-	Graphics3D::OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
-	Graphics3D::OMSetDepthStencilState(m_commonStates->DepthDefault(), 1);
-	Graphics3D::RSSetState(m_commonStates->CullCounterClockwise());
-
-	// Bind Shader (individual objects should handle this)
-	//m_shaderCollection[PipelineStateIdentifier::State_Mineral].bindShadersAndLayout();
-
-	// Bind Deferred Views
-	ID3D11ShaderResourceView* srvs[2] = { nullptr };
-	srvs[0] = m_deferredSRVs[Deferred_Refraction].Get();
-	srvs[1] = m_deferredSRVs[Deferred_SmallDepth].Get();
-	Graphics3D::PSSetShaderResources(0, 2, srvs);
-
-	Graphics3D::PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf());
-	Graphics3D::PSSetConstantBuffers(2, 1, getActiveCamera().getConstantBuffer_CameraMatrices().GetAddressOf());
-	//Graphics3D::PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf());
-	m_cbuffer_screenSize.bindPS(0);
-
-	// Set Sampler
-	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
-	Graphics3D::PSSetSamplers(0, 1, samplers);
 
 	// Draw minerals
 	drawPipelineInstances(m_pipelineInstances[RenderingSection::RefractionRendering]);

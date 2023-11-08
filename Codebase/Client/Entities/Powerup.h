@@ -77,7 +77,7 @@ private:
 	float m_shakeFade = 0;
 	float3 m_shake = float3(0, 0, 0);
 
-	int m_networkId = -1;
+	UINT64 m_networkId = 0;
 
 	PowerupType m_type = PowerupType::FastPick;
 
@@ -98,8 +98,8 @@ public:
 	void update(double dt) override;  // updates rainbow color
 
 	float3 getCenterPosition() const;
-	int getNetworkId();
-	void setNetworkId(int id);
+	UINT64 getNetworkId();
+	void setNetworkId(UINT64 id);
 
 	PowerupType getPowerupType();
 	void setType(PowerupType type);

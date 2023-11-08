@@ -2,6 +2,7 @@
 #include "D3DServer.h"
 #include "Graphics.h"
 #include "Profiler.h"
+#include "steam_gameserver.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK WindProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
@@ -96,6 +97,8 @@ int D3DServer::run()
 			IO::get()->update();
 			Profiler::getInstance()->update(dt);
 
+			SteamGameServer_RunCallbacks();
+
 			/* -- Update -- */
 			Profiler::start("Update");
 			// start imgui frame
@@ -130,7 +133,7 @@ int D3DServer::run()
 			Profiler::start("Clear resources");
 			Graphics::getInstance()->newFrameBasic();
 			Profiler::stop();
-
+			
 			/* -- Draw ImGui -- */
 			Profiler::start("Draw ImGui");
 			Graphics::getInstance()->bindBackAndDepthBuffer(); // setup imgui rendering
@@ -149,11 +152,16 @@ int D3DServer::run()
 			Profiler::stop();
 		}
 	}
+
+	shutdown();
+	
 	return (int)msg.wParam;
 }
 
-void D3DServer::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight)
+bool D3DServer::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight)
 {
+	bool success = true;
+
 	ErrorLogger::initilize();
 
 	m_hMainWnd = initWindow(hInstance, clientWidth, clientHeight);
@@ -162,6 +170,14 @@ void D3DServer::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeig
 	IO::get()->initilize(m_hMainWnd);
 	IO::get()->setShowMouse(true);
 	Graphics::getInstance()->initialiseBasic(m_hMainWnd);
+	success &= m_server.initialize();
+
+	return success;
+}
+
+void D3DServer::shutdown()
+{
+	m_server.shutdown();
 }
 
 D3DServer::D3DServer()

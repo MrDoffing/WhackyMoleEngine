@@ -8,6 +8,8 @@
 #include "StateStack.h"
 #include "ScreenMode.h"
 
+#include "steam_api.h"
+
 class D3DGame : EventListener
 {
 private:
@@ -32,6 +34,9 @@ private: // --- PRIVATE FUNCTIONS ---
 	/* Displays imgui window for changing window settings */
 	void imgui_properties();
 
+	// --- STEAM FUNCTIONS ---
+	STEAM_CALLBACK(D3DGame, OnGameOverlayActivated, GameOverlayActivated_t);
+
 public: // --- PUBLIC FUNTIONS ---
 
 	/* Returns window handle */
@@ -41,7 +46,8 @@ public: // --- PUBLIC FUNTIONS ---
 	int run();
 
 	/* Setup application window and other singeltons */
-	void initilize(HINSTANCE hInstance, UINT clientWidth = 1280, UINT clientHeight = 720);
+	bool initilize(HINSTANCE hInstance, UINT clientWidth = 1280, UINT clientHeight = 720);
+	void shutdown();
 
 	D3DGame();
 	~D3DGame();

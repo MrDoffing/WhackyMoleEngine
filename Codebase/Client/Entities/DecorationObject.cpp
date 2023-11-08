@@ -135,8 +135,7 @@ void DecorationObject::takeDamage(bool byBomb, bool networkDamage)
 		NetworkDecor packet;
 		packet.networkId = m_networkId;
 		packet.byBomb = byBomb;
-		Client::getInstance()->m_tcpPacket << ClientToServer::packageType::DamageDecor;
-		Client::getInstance()->m_tcpPacket << packet;
+		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::DamageDecor, packet);
 	}
 
 	// start shake animation

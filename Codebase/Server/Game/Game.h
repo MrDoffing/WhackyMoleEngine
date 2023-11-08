@@ -19,7 +19,6 @@ private:
 	TeamColors m_teamColors;
 
 	//List of connected clients. List shared with lobby class.
-	std::shared_ptr<std::mutex> m_playerMutex;
 	std::shared_ptr<std::vector<std::shared_ptr<Player>>> m_players;
 
 	//MineralDrops from dead players
@@ -40,7 +39,7 @@ private:
 public:
 
 	//Constructor
-	Game(std::shared_ptr<std::vector<std::shared_ptr<Player>>> playerList, std::shared_ptr<std::mutex> mutex);
+	Game(std::shared_ptr<std::vector<std::shared_ptr<Player>>> playerList);
 	//Destructor
 	~Game();
 

@@ -147,7 +147,7 @@ void PlayState::onEvent(const Event* e)
 	}
 	else if (Event_PowerupEffect::getEventID() == id) {
 		const Event_PowerupEffect* data = static_cast<const Event_PowerupEffect*>(e);
-		bool isLocalClient = (data->clientId == Client::getInstance()->m_clientId);
+		bool isLocalClient = (data->clientId == Client::getInstance()->getClientId());
 		if (isLocalClient && data->isActivated) {
 			m_powerupEffectStateList[data->type].duration = data->duration;
 			m_powerupEffectStateList[data->type].timer = data->duration;
@@ -163,7 +163,7 @@ void PlayState::onEvent(const Event* e)
 	}
 	else if (Event_PickedUpPowerup::getEventID() == id) {
 		const Event_PickedUpPowerup* data = static_cast<const Event_PickedUpPowerup*>(e);
-		bool isLocalClient = (data->clientId == Client::getInstance()->m_clientId);
+		bool isLocalClient = (data->clientId == Client::getInstance()->getClientId());
 		if (isLocalClient) {
 			PowerupType type = (PowerupType)data->type;
 			switch (type)
@@ -552,7 +552,7 @@ void PlayState::update(double dt)
 			}
 			if (m_pauseMenu.backButtonPressed())
 			{
-				Client::getInstance()->resetClientInfo();
+				Client::getInstance()->disconnect();
 				pop_one(false);
 				AudioController::getInstance()->flushSounds();
 			}
@@ -695,7 +695,7 @@ void PlayState::update(double dt)
 				stats.append("Inventory: " + std::to_string(sortedStatsGroupedByColor[col].at(i).inventory));
 
 				// Information for playerInformation widget
-				int id = sortedStatsGroupedByColor[col].at(i).id;
+				ClientId id = sortedStatsGroupedByColor[col].at(i).id;
 				std::wstring name = std::wstring(sortedStatsGroupedByColor[col].at(i).name.begin(), sortedStatsGroupedByColor[col].at(i).name.end());
 				std::wstring inventory = std::to_wstring(sortedStatsGroupedByColor[col].at(i).inventory);
 				std::wstring deposit = std::to_wstring(sortedStatsGroupedByColor[col].at(i).bank);
@@ -1008,12 +1008,7 @@ void PlayState::drawUI()
 #if DEV_MODE
 			std::wstring wstr = L"offline";
 			if (Client::getInstance()->m_gameState != ClientGameState::offline)
-			{
-				if (Client::getInstance()->m_useUdp)
-					wstr = L"UDP";
-				else
-					wstr = L"TCP";
-			}
+				wstr = L"TCP/UDP";
 			m_protocolText->setText(wstr);
 			m_protocolText->render();
 #endif
@@ -1042,7 +1037,7 @@ void PlayState::play()
 	IO::get()->setMouseModeAbsolute();
 
 	if ((Client::getInstance()->m_teams || Client::getInstance()->m_gameState == ClientGameState::offline) && m_playerInformation->getSize() == 0)
-		m_playerInformation->createNewEntry(0, 0, SimpleFilesystem::str2wstr(Client::getInstance()->m_name), L"0", L"0", 0xffffff, 0);
+		m_playerInformation->createNewEntry(0, 0, str2wstr(Client::getInstance()->m_name), L"0", L"0", 0xffffff, 0);
 }
 
 void PlayState::pause()

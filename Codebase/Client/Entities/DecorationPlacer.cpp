@@ -140,6 +140,12 @@ void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObject
 					outObjects[placedObjs].get()->turnTopTo(projection);
 					outObjects[placedObjs].get()->rotateByAxis(float3::Up, (float)random);
 				}
+				// hangplant
+				else if (modelName.find("hangplant") != std::string::npos)
+				{
+					outObjects[placedObjs].get()->turnTopTo(intersectNormal);
+					outObjects[placedObjs].get()->rotateByAxis(intersectNormal, RandomFloat(0, DirectX::XM_2PI));
+				}
 
 				placedObjs++;
 			}

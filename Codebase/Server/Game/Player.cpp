@@ -39,7 +39,7 @@ void Player::handleMineralShards(std::vector<NetShared::MineralDropData> vec)
 	}
 }
 
-bool Player::claimMineralShard(int shardId)
+bool Player::claimMineralShard(UINT64 shardId)
 {
 	bool result = false;
 
@@ -61,52 +61,10 @@ Player::Player(std::shared_ptr<GameClientConnection> client) : m_client(client)
 	m_bombs = std::make_shared<std::vector<NetShared::PlayerBomb>>();
 }
 
-//Player::Player()
-//{
-//	setId(0);
-//	setName("NO NAME");
-//	m_ready = false;
-//	m_bombs = std::make_shared<std::vector<NetShared::PlayerBomb>>();
-//}
-//
-//Player::Player(std::shared_ptr<sf::TcpSocket> receiverSocket, std::shared_ptr<sf::TcpSocket> senderSocket, std::string name, int id)
-//{
-//	setReceiverSocket(receiverSocket);
-//	setSenderSocket(senderSocket);
-//	setName(name);
-//	setId(id);
-//	m_ready = false;
-//	m_bombs = std::make_shared<std::vector<NetShared::PlayerBomb>>();
-//}
-//
-//Player::Player(std::shared_ptr<ServerClient> client)
-//{
-//	setReceiverSocket(client->cReceiverSocket);
-//	setSenderSocket(client->cSenderSocket);
-//	setName(client->cName);
-//	setId(client->clientId);
-//	setFence(client->cFence);
-//	m_ready = false;
-//	m_bombs = std::make_shared<std::vector<NetShared::PlayerBomb>>();
-//}
-
 Player::~Player()
 {
 
 }
-
-//sf::Packet Player::recieveMessage()
-//{
-//	sf::Packet packet;
-//	sf::Socket::Status status;
-//	status = m_receiverSocket->receive(packet);
-//	if (status != sf::Socket::Done)
-//	{
-//		std::cout << "Error recieving package" << std::endl;
-//		return sf::Packet();
-//	}
-//	return packet;
-//}
 
 bool Player::takeDamage(float dmg)
 {
@@ -176,6 +134,7 @@ void Player::clear()
 void Player::setReadyStatus(bool status)
 {
 	m_ready = status;
+	m_resyncReadyData = true;
 }
 
 void Player::setLoaded(bool status)
@@ -222,6 +181,7 @@ void Player::setRot(DirectX::SimpleMath::Quaternion rot)
 void Player::setColor(float3 color)
 {
 	m_color = color;
+	m_resyncReadyData = true;
 }
 
 float3 Player::getColor() const
@@ -275,6 +235,36 @@ bool Player::getDig()
 GrappleData Player::getGrappleData() const
 {
 	return m_grapplingData;
+}
+
+const ServerToClient::ReadySet& Player::getReadySetData() const
+{
+	ServerToClient::ReadySet ret;
+	ret.playerId = getClient()->getId();
+	ret.name = getClient()->getWideName();
+	ret.readyState = getReadyStatus();
+	ret.color = getColor();
+	return ret;
+}
+
+bool Player::queryResyncReadySetData()
+{
+	bool resync = false;
+
+	// check resync var
+	if (m_resyncReadyData) {
+		resync = true;
+		m_resyncReadyData = false;
+	}
+
+	// check if name changed
+	std::string currName = (getClient() == nullptr ? "" : getClient()->getName());
+	if(m_previousName != getClient()->getName()) {
+		resync = true;
+		m_previousName = currName;
+	}
+
+	return resync;
 }
 
 float Player::getHealth() const
@@ -334,14 +324,14 @@ void Player::cleanBombs()
 
 void Player::handleBombs(std::vector<NetShared::PlayerBomb> vec)
 {
-	
+
 	// Check local bombs against stream => Modify/Delete
 	for (int i = 0; i < m_bombs->size(); i++)
 	{
 		bool existsInLatestStream = false;
 		for (int j = 0; j < vec.size(); j++)
 		{
-			if (m_bombs->at(i).bombId == vec.at(j).bombId)
+			if (m_bombs->at(i).bombNetworkId == vec.at(j).bombNetworkId)
 			{
 				existsInLatestStream = true;
 				m_bombs->at(i).position = vec.at(j).position;
@@ -358,7 +348,7 @@ void Player::handleBombs(std::vector<NetShared::PlayerBomb> vec)
 	{
 		bool existsOnServer = false;
 		for (int j = 0; j < m_bombs->size(); j++)
-			if (vec.at(i).bombId == m_bombs->at(j).bombId)
+			if (vec.at(i).bombNetworkId == m_bombs->at(j).bombNetworkId)
 				existsOnServer = true;
 
 		if (!existsOnServer)

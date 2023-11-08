@@ -4,6 +4,7 @@
 #include "AudioController.h"
 #include "ParticleSystem.h"
 #include "Sound.h"
+#include "NetworkUtility.h"
 
 struct Explosion
 {
@@ -64,13 +65,14 @@ private:
 
 protected:
 	//Network ID of client throwing the bomb
-	int m_owner = 0;
-	int m_dynamiteId = 0;
-
+	ClientId m_owner = 0;
+	UINT64 m_dynamiteNetworkId = 0;
+	
 	virtual void explode();
 	void setMeshName(std::string name);
 public:
 	void InitPhysics();
+	void initPhysicsFilter(); // Sets so player don't collide with own bomb.
 
 	void update(double dt) override;
 
@@ -94,15 +96,15 @@ public:
 
 	virtual bool isClusterBomb() { return false; }
 
-	void setOwner(int id);
-	int getOwner() const;
+	void setOwner(ClientId id);
+	ClientId getOwner() const;
 
 	float getDetonationTime();
 
 	void setHeld(bool held);
-
-	void setDynamiteId(int id);
-	int getDynamiteId();
+	
+	void setDynamiteNetworkId(UINT64 id);
+	UINT64 getDynamiteNetworkId();
 
 	Dynamite(float blastForce = 700.0f, float blastRadius = 1.1f, int blastDamage = 90);
 	~Dynamite();

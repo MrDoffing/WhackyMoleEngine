@@ -22,11 +22,11 @@ Texture2D tex_vpos : register(t0);
 SamplerState smp;
 
 float3 interpolateFrustumCorners(float2 uv) {
-	float3 origin = cb_frustom_origin;
-	float3 topLeft = cb_frustom_topLeft - origin;
-	float3 topRight = cb_frustom_topRight - origin;
-	float3 bottomLeft = cb_frustom_bottomLeft - origin;
-	float3 bottomRight = cb_frustom_bottomRight - origin;
+	float3 origin = cb_frustom_origin.xyz;
+	float3 topLeft = cb_frustom_topLeft.xyz - origin;
+	float3 topRight = cb_frustom_topRight.xyz - origin;
+	float3 bottomLeft = cb_frustom_bottomLeft.xyz - origin;
+	float3 bottomRight = cb_frustom_bottomRight.xyz - origin;
 	float3 topLerp = lerp(topLeft, topRight, uv.x);
 	float3 bottomLerp = lerp(bottomLeft, bottomRight, uv.x);
 	float3 middleLerp = lerp(topLerp, bottomLerp, uv.y);
@@ -86,10 +86,10 @@ float4 main(v2p ip) : SV_TARGET
 	//return float4(vpos, 1.f);
 
 	float4 color = float4(0, 0, 0, 0);
-	color += raycastGrid(cb_frustom_origin, interpolateFrustumCorners(uv + float2(1, 0) * uvTexelStep), depth);
-	color += raycastGrid(cb_frustom_origin, interpolateFrustumCorners(uv + float2(-1, 0) * uvTexelStep), depth);
-	color += raycastGrid(cb_frustom_origin, interpolateFrustumCorners(uv + float2(0, 1) * uvTexelStep), depth);
-	color += raycastGrid(cb_frustom_origin, interpolateFrustumCorners(uv + float2(0, -1) * uvTexelStep), depth);
+	color += raycastGrid(cb_frustom_origin.xyz, interpolateFrustumCorners(uv + float2(1, 0) * uvTexelStep), depth);
+	color += raycastGrid(cb_frustom_origin.xyz, interpolateFrustumCorners(uv + float2(-1, 0) * uvTexelStep), depth);
+	color += raycastGrid(cb_frustom_origin.xyz, interpolateFrustumCorners(uv + float2(0, 1) * uvTexelStep), depth);
+	color += raycastGrid(cb_frustom_origin.xyz, interpolateFrustumCorners(uv + float2(0, -1) * uvTexelStep), depth);
 	color /= 4.f;
 
 	return color;

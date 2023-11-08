@@ -216,12 +216,12 @@ PointLight& Mineral::getLight()
 	return m_light;
 }
 
-void Mineral::setNetworkId(int id)
+void Mineral::setNetworkId(UINT64 id)
 {
 	m_networkId = id;
 }
 
-int Mineral::getNetworkId() const
+UINT64 Mineral::getNetworkId() const
 {
 	return m_networkId;
 }
@@ -250,8 +250,9 @@ void Mineral::spawnShards(int count)
 		force *= 2.f;
 		shard->addForce(force);
 
-		shard->setDropId(std::stoi(std::to_string(Client::getInstance()->m_clientId) + std::to_string(m_networkId) + std::to_string(m_shardCount++)));
-		shard->setOwnerId(Client::getInstance()->m_clientId);
+		//shard->setDropId(std::stoi(std::to_string(Client::getInstance()->getClientId()) + std::to_string(m_networkId) + std::to_string(m_shardCount++)));
+		shard->setDropId(Client::getInstance()->generateNetworkId());
+		shard->setOwnerId(Client::getInstance()->getClientId());
 		Client::getInstance()->addToClientMineralDropStream(shard);
 	}
 }
@@ -363,11 +364,11 @@ void Mineral::imgui_edit()
 		}
 		if (ImGui::BeginTabItem("Mineral")) {
 			if (ImGui::InputInt("Mineral Type", &m_editProperties.typeIdx)) {
-				m_editProperties.typeIdx = Clamp<int>(m_editProperties.typeIdx, 0, s_mineralSets.size() - 1);
+				m_editProperties.typeIdx = Clamp<int>(m_editProperties.typeIdx, 0, (int)s_mineralSets.size() - 1);
 				setModelDestructionSteps(s_mineralSets[m_editProperties.typeIdx]);
 			}
 			if (ImGui::InputInt("Mineral Color", &m_editProperties.colorIdx)) {
-				m_editProperties.colorIdx = Clamp<int>(m_editProperties.colorIdx, 0, s_mineralColors.size() - 1);
+				m_editProperties.colorIdx = Clamp<int>(m_editProperties.colorIdx, 0, (int)s_mineralColors.size() - 1);
 				setColor(s_mineralColors[m_editProperties.colorIdx]);
 			}
 			if (ImGui::Button("Init Light")) {

@@ -11,9 +11,9 @@
 #include "Worm.h"
 #include "DecorationObject.h"
 
-void Dynamite::setDynamiteId(int id)
+void Dynamite::setDynamiteNetworkId(UINT64 id)
 {
-	m_dynamiteId = id;
+	m_dynamiteNetworkId = id;
 }
 
 void Dynamite::setHeld(bool held)
@@ -21,9 +21,9 @@ void Dynamite::setHeld(bool held)
 	m_held = held;
 }
 
-int Dynamite::getDynamiteId()
+UINT64 Dynamite::getDynamiteNetworkId()
 {
-	return m_dynamiteId;
+	return m_dynamiteNetworkId;
 }
 
 Dynamite::Dynamite(float blastForce, float blastRadius, int blastDamage) : GameObject(Identifier::GetClassID<Dynamite>(), PhysicsType::Dynamic)
@@ -73,6 +73,9 @@ Dynamite::~Dynamite()
 		m_fuseParticles->setEmitingState(false); // stop emitting
 		m_fuseParticles->markForDeletion();
 	}
+
+	if (m_dynamiteNetworkId != 0)
+		Client::getInstance()->freeNetworkId(m_dynamiteNetworkId);
 }
 
 void Dynamite::lerpToPos(float3 pos)
@@ -133,6 +136,23 @@ void Dynamite::InitPhysics()
 	setMass(100);
 }
 
+void Dynamite::initPhysicsFilter()
+{
+	const physx::PxU32 numShapes = getActor()->getNbShapes(); // should be one but not taking chances any more
+	physx::PxShape** shapes = (physx::PxShape**)malloc(sizeof(physx::PxShape*) * numShapes);
+	getActor()->getShapes(shapes, numShapes);
+
+	physx::PxFilterData filterData;
+	filterData.word2 = 1;
+	for (unsigned int i = 0; i < numShapes; i++)
+	{
+		physx::PxShape* shape = shapes[i];
+
+		shape->setSimulationFilterData(filterData);
+	}
+	free(shapes);
+}
+
 void Dynamite::setExplosionParticles()
 {
 	if (m_explosionParticles == nullptr)
@@ -177,9 +197,9 @@ void Dynamite::explode()
 	expLight.m_expLight.setRadius(5.f);
 	scene->m_explodingLights.push_back(expLight);
 
-	if (m_owner == Client::getInstance()->m_clientId)
+	if (m_owner == Client::getInstance()->getClientId())
 	{
-		scene->m_mc->destroySphere(explosionPosition, m_blastRadius);
+		scene->m_mc->damageSphere(explosionPosition, m_blastRadius, 0.5f);
 
 		//Send the explosion to the server
 		NetShared::Explosion exp;
@@ -190,7 +210,7 @@ void Dynamite::explode()
 		// damage worms
 		const std::vector<std::shared_ptr<Worm>>& worms = *scene->getGameObjects<Worm>();
 		for (size_t i = 0; i < worms.size(); i++)
-			worms[i]->damageSphere(explosionPosition, m_blastRadius, (float)m_blastDamage, Client::getInstance()->m_clientId);
+			worms[i]->damageSphere(explosionPosition, m_blastRadius, (float)m_blastDamage, Client::getInstance()->getClientId());
 	}
 
 	// wake up mineral shards
@@ -223,12 +243,12 @@ void Dynamite::explode()
 		else if (bombDistanceToPlayer < radius_outer)
 			damage = m_blastDamage * m_blastDamage_light;
 
-		scene->m_player.takeDamage(damage, m_owner, Client::getInstance()->m_clientId, NetShared::DamageType::Dynamite);
+		scene->m_player.takeDamage(damage, m_owner, Client::getInstance()->getClientId(), NetShared::DamageType::Dynamite);
 		Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
 	}
 	//Check if any minerals are within blast radius
 	float mineralExplosionErrorPadding = 0.02f + 0.1f; // reduces range of explosion to reduce issues regarding mineralshards spawning outside of terrain
-	if (m_owner == Client::getInstance()->m_clientId)
+	if (m_owner == Client::getInstance()->getClientId())
 	{
 		Profiler::start("Check Minerals and bomb");
 		const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
@@ -267,8 +287,7 @@ void Dynamite::explode()
 				box.position = powerupBoxes->at(m)->getCenterPosition();
 				box.type = powerupBoxes->at(m)->getPowerupType();
 
-				Client::getInstance()->m_tcpPacket << ClientToServer::packageType::DamagePowerupBox;
-				Client::getInstance()->m_tcpPacket << box;
+				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::DamagePowerupBox, box);
 			}
 		}
 		Profiler::stop();
@@ -315,7 +334,7 @@ DirectX::BoundingBox Dynamite::getLocalBoundingBox() const
 
 void Dynamite::update(double dt)
 {
-	if (m_owner == Client::getInstance()->m_clientId)
+	if (m_owner == Client::getInstance()->getClientId())
 	{
 		if (isPhysicsActive())
 		{
@@ -395,12 +414,12 @@ float3 Dynamite::getColor() const
 	return m_color;
 }
 
-void Dynamite::setOwner(int id)
+void Dynamite::setOwner(ClientId id)
 {
 	m_owner = id;
 }
 
-int Dynamite::getOwner() const
+ClientId Dynamite::getOwner() const
 {
 	return m_owner;
 }
@@ -442,9 +461,9 @@ bool Dynamite::haveExploded() const
 void Dynamite::giveMineralToPlayer(int amount)
 {
 	Scene* scene = SceneItem::getScene();
-	int id = getOwner();
+	ClientId id = getOwner();
 
-	if (id == Client::getInstance()->m_clientId)
+	if (id == Client::getInstance()->getClientId())
 	{
 		Client::getInstance()->addScore(amount);
 	}

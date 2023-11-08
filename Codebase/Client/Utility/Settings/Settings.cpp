@@ -139,7 +139,7 @@ void Settings::loadAllSettings()
 			event.dispatch();
 		}
 
-		Client::getInstance()->m_serverName = SimpleFilesystem::str2wstr(getSetting(&file));
+		Client::getInstance()->m_serverName = str2wstr(getSetting(&file));
 
 		//Load control scheme
 		std::string in;

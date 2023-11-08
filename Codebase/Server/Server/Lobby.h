@@ -25,9 +25,6 @@ private:
 	std::wstring m_lobbyName;
 
 	/* Players and Spectators */
-	std::shared_ptr<std::mutex> m_playerMutex;
-	
-	std::shared_ptr<std::mutex> m_spectatorMutex;
 	std::shared_ptr<std::vector<std::shared_ptr<Spectator>>> m_spectators;
 
 	std::vector<std::shared_ptr<ClientGroup>> m_groups;
@@ -38,14 +35,6 @@ private:
 	std::vector<NetShared::MineralDamage> m_mineralEventHistory;
 	std::vector<int> m_playerDigAnimations;
 
-	//std::mutex m_mineralShardsMutex;
-
-	//Packets that are used for client-server communication.
-	std::deque<ClientToServer::CSM> m_packets;
-
-	//UDP socket for sending snapshots
-	std::shared_ptr<sf::UdpSocket> m_udpSocket;
-
 	/* Lobby Settings */
 	NetShared::LobbySettings m_lobbySettings;
 	NetShared::LobbySettings m_oldLobbySettings;
@@ -54,9 +43,6 @@ private:
 	//List of chat messages sent
 	std::list<std::string> m_chatMessages;
 
-	//Ping check counter
-	int m_pingCounter = 0;
-
 	//PowerupTimer
 	Timer m_powerupTimer;
 	int m_powerupCounter = 0;
@@ -64,26 +50,29 @@ private:
 	/* Timer used for server tickrate */
 	Timer m_timer;
 	double m_ticktime;
-
-	//Mutex for pushing back messages
-	std::mutex m_receiverMutex;
-
-	//Handle packages
-	void handlePackages();
+	size_t m_tickCounter = 0;
 
 	//Update game logic
 	void updateGameLogic();
 
 	//Send the snapshot
-	void sendTcpPackage();
+	void sendDataToPlayers();
 
 	//Attempt to start the game if all players are ready
 	void attemptStartGame();
 
 	void addPlayer(std::shared_ptr<GameClientConnection> client);
 	void addSpectator(std::shared_ptr<GameClientConnection> client);
-	bool removePlayer(int idToRemove);
-	bool removeSpectator(int idToRemove);
+	bool removePlayer(ClientId idToRemove);
+	bool removeSpectator(ClientId idToRemove);
+
+	// Network Methods
+	void sendMessageToPlayers(DataStream& message, bool reliable = true);
+	void sendMessageToSpectators(DataStream& message, bool reliable = true);
+	void sendMessageToAll(DataStream& message, bool reliable = true);
+
+	void syncSpectatorData();
+	void syncPlayerReadyData();
 
 public:
 	//The game instace that this lobby handles.
@@ -100,28 +89,27 @@ public:
 	std::queue<ServerToClient::Killfeed> m_killfeedQueue;
 	std::vector<NetShared::Explosion> m_explosionQueue;
 
-	Lobby(std::wstring name, int playerCapacity, bool lockedSettings, bool teams, bool isPrivate, int id, std::shared_ptr<sf::UdpSocket> udpSocket);
+	Lobby(std::wstring name, int playerCapacity, bool lockedSettings, bool teams, bool isPrivate, int id);
 	~Lobby();
 
 	//Handlers
 	bool clearPlayerList();
 	void endGame();
 
+	void onMessage(const std::shared_ptr<ClientConnection>& clientConnection, DataStream receivedPacket);
+
 	//List modifications
-	//void addPlayer(std::shared_ptr<sf::TcpSocket> socket, std::string name, int id); //Deprecated
 	bool connect(std::shared_ptr<GameClientConnection> client);
 	bool connect(std::shared_ptr<ClientGroup> group);
 	bool disconnect(std::shared_ptr<GameClientConnection> client);
 	bool disconnect(std::shared_ptr<ClientGroup> group);
 	void disconnectAll();
-	//void disconnectPlayer(int id);
-	//void disconnectSpectator(int id);
 
 	//Get-Set Functions
-	std::shared_ptr<Player> getPlayer(int id) const;
+	std::shared_ptr<Player> getPlayer(ClientId id) const;
 	std::shared_ptr<Player> getPlayerByIndex(size_t index) const;
-	std::shared_ptr<Spectator> getSpectator(int id) const;
-	std::shared_ptr<GameClientConnection> getClient(int id) const;
+	std::shared_ptr<Spectator> getSpectator(ClientId id) const;
+	std::shared_ptr<GameClientConnection> getClient(ClientId id) const;
 	std::shared_ptr<ClientGroup> getGroup(GroupId gid);
 	NetShared::LobbySettings getLobbySettings() const;
 	int getID() const;
@@ -133,11 +121,8 @@ public:
 	bool isPrivate() const;
 	double getTimeEmpty() const;
 
-	//Push packet to lobby queue
-	void pushBackPacket(ClientToServer::CSM);
-
 	//Ping
-	void receivePing(int clientId);
+	void receivePing(ClientId clientId);
 
 	//Check if the lobby is joinable;
 	bool joinable();

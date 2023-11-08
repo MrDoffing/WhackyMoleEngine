@@ -1,61 +1,22 @@
 #pragma once
-
 #include "Timer.h"
+#include "DataStream.h"
+#include "IpAddress.h"
 
 //Albin - 79.138.39.73 or 192.168.0.196
 //Filip - 192.168.0.14 or 188.148.27.120
 //Simon - 85.24.169.68 or 192.168.2.221/192.168.2.253/192.168.2.214 for private testing
 #define SERVER_PORT 25565
 #define	MAX_PLAYERS_LOBBY 8
+#define SERVER_VERSION "1.0.0.0"
 
 typedef int GroupId; // Client Group Identifier
 
+// Identifier for clients.
+// Not used in this file but other classes which includes this file needs it.
+typedef uint64_t ClientId;
+
 // ----------  Structs ----------------------
-
-struct ServerClient
-{
-	std::shared_ptr<sf::TcpSocket> cReceiverSocket;
-	std::shared_ptr<sf::TcpSocket> cSenderSocket;
-	//std::shared_ptr<sf::UdpSocket> cUdpSocket;
-	std::string cName = "Player";
-	int clientId = NULL;
-
-	std::shared_ptr<std::thread> cThread;
-	bool cConnected = false;
-
-	sf::SocketSelector m_selector;
-
-	//Queue with packets to send
-	std::shared_ptr<std::queue<sf::Packet>> cOutGoingQueue;
-	std::shared_ptr<std::mutex> cOutGoingMutex;
-	std::shared_ptr<std::thread> cSenderThread;
-	std::shared_ptr<bool> cThreadAlive;
-
-	//Thread management
-	std::shared_ptr<std::condition_variable> cFence;
-	std::mutex cWorkMutex;
-
-	void sendPacket(sf::Packet packet)
-	{
-		cOutGoingMutex->lock();
-		cOutGoingQueue->push(packet);
-		cOutGoingMutex->unlock();
-		cFence->notify_all();
-	}
-
-	ServerClient() //Oh boy, here we go again
-	{
-		cOutGoingQueue = std::make_shared<std::queue<sf::Packet>>();
-		cOutGoingMutex = std::make_shared<std::mutex>();
-		cThreadAlive = std::make_shared<bool>(true);
-		cFence = std::make_shared<std::condition_variable>();
-	}
-	~ServerClient()
-	{
-		*cThreadAlive = false;
-		cFence->notify_all();
-	}
-};
 
 enum ClientGameState
 {
@@ -99,14 +60,14 @@ struct NetworkPowerup
 		Activate
 	} messageType = Spawn;
 	int networkId = -1;
-	int claimId = -1;
+	ClientId claimId = -1;
 	float3 position;
 	int type = -1;
 };
 
 struct NetworkPowerupBox
 {
-	int networkId = -1;
+	UINT64 networkId = 0;
 	int dmg = 0;
 	int health = 60;
 	float3 position = float3(0, 0, 0); // not used
@@ -146,13 +107,13 @@ enum class MatchmakeGamemodeType : uint8_t {
 struct MatchmakingSearchInfo {
 	std::bitset<static_cast<uint8_t>(MatchmakeGamemodeType::LENGTH)> searchFlags;
 };
-inline sf::Packet& operator << (sf::Packet& packet, const MatchmakingSearchInfo& data)
+inline DataStream& operator << (DataStream& packet, const MatchmakingSearchInfo& data)
 {
 	for (size_t i = 0; i < data.searchFlags.size(); i++)
 		packet << data.searchFlags[i];
 	return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, MatchmakingSearchInfo& data)
+inline DataStream& operator >>(DataStream& packet, MatchmakingSearchInfo& data)
 {
 	for (size_t i = 0; i < data.searchFlags.size(); i++) {
 		bool bit;
@@ -168,31 +129,31 @@ struct NetShared
 	{
 		float3 position = float3(0, 0, 0);
 		int score = 0;
-		int dropId = 0;
-		int sourceId = 0;
-		int recieverId = 0;
+		UINT64 dropId = 0;
+		ClientId sourceId = 0;
+		ClientId recieverId = 0;
 		bool active = false;
 		bool remove = false;
 	};
 
 	struct Explosion
 	{
-		int explosionId = 0;
+		ClientId explosionId = 0;
 		float3 position;
 		float radius = 0.1f;
 	};
 
 	struct MineralDamage
 	{
-		int playerId = 0;
-		int mineralId = 0;
+		ClientId playerId = 0;
+		UINT64 mineralId = 0;
 		int dmg = 0;
 	};
 
 	struct PlayerBomb
 	{
-		int bombId = -1;
-		int ownerId = -1;
+		UINT64 bombNetworkId = 0;
+		ClientId ownerId = 0;
 		float3 position = float3(0, 0, 0);
 		DirectX::SimpleMath::Quaternion rotation = DirectX::SimpleMath::Quaternion();
 		bool exploded = false;
@@ -214,7 +175,7 @@ struct NetShared
 		LENGTH
 	};
 	struct GroupMember {
-		int clientId = -1;
+		ClientId clientId = 0;
 		std::wstring name;
 	};
 	struct GroupInfo {
@@ -271,7 +232,7 @@ struct NetShared
 
 	struct AnimationEvent
 	{
-		int playerId;
+		ClientId playerId;
 		float animationSpeed;
 		enum AnimationType
 		{
@@ -300,8 +261,8 @@ struct NetShared
 
 	struct MineralDropData
 	{
-		int mineralId = -1;
-		int ownerId = -1;
+		UINT64 mineralId = 0;
+		ClientId ownerId = 0;
 		std::string modelName = "";
 		float3 color = float3(1, 1, 1);
 		float3 position = float3(0, 0, 0);
@@ -312,11 +273,11 @@ struct NetShared
 
 struct ClientToServer
 {
-	enum packageType
+	enum class ServerMessage : INT32
 	{
 		//IN_SERVER
+		SetName,		//Sent when the player wants to change name.
 		JoinLobby,
-		LeaveLobby,
 		CreateLobby,
 		GetLobbyList,
 		JoinAsSpectator,
@@ -326,9 +287,12 @@ struct ClientToServer
 		FollowGroup,
 		JoinMatchmaking,
 		LeaveMatchmaking,
+		MessageToLobby,
+	};
+	enum class LobbyMessage : INT32 {
 		//IN_LOBBY
+		LeaveLobby,
 		SetReady,		//Ready check in lobby.
-		SetName,		//Sent when the player wants to change name.
 		SetColor,		//Sent when the player wants to change color.
 		Loaded,			//Sent when the player is done loading the map.
 		SetGameTime,
@@ -343,6 +307,7 @@ struct ClientToServer
 		GetHistory,
 		//IN_GAME
 		Chat,
+		PlayerData_UDP,
 		ExplosionEvent,
 		Damage,
 		Drop,
@@ -357,32 +322,18 @@ struct ClientToServer
 		Respawn,
 		DamagePowerupBox,
 		DamageDecor,
-		ClaimPowerUp,
-		ActivatePowerUp,
+		PowerUpEvent,
 		Animation,
-		LostUDP,
-		RegainUDP,
 
-		GeneralBroadcast
-	};
-
-	struct Header
-	{
-		uint8_t lobbyId = UINT8_MAX; //Lobby 255 = UINT8_MAX = Server
-		int clientId = 0;
-	};
-
-	struct CSM
-	{
-		Header header;
-		sf::Packet packet;
+		GeneralBroadcast,
+		SceneBroadcast
 	};
 
 	struct PlayerDamage
 	{
 		float dmg;
-		int targetID;
-		int damageSourceID;
+		ClientId targetID;
+		ClientId damageSourceID;
 		NetShared::DamageType damageType;
 	};
 
@@ -414,10 +365,10 @@ struct ClientToServer
 
 struct ServerToClient
 {
-	enum packageType
+	enum packageType : INT32
 	{
 		//IN_SERVER
-		ClientId,
+		AllocNetworkRangeId,
 		LobbyId,
 		SpectateLobby,
 		UpdateGroup, // join or update group
@@ -449,25 +400,13 @@ struct ServerToClient
 		KillfeedData,
 		PowerupBoxEvent,
 		PowerupEvent,
-		ActivatePowerup,
 		DamageDecorEvent,
 		Animation,
 		ShardClaimed,
 		NotifyPlayerDamage,
 
-		GeneralBroadcast
-	};
-
-	struct Header
-	{
-		uint8_t lobbyId = UINT8_MAX; //Lobby 255 = UINT8_MAX = Server
-		int clientId = 0;
-	};
-
-	struct SCM
-	{
-		Header header;
-		sf::Packet packet;
+		GeneralBroadcast,
+		SceneBroadcast
 	};
 
 	struct ScoreBoardData
@@ -477,17 +416,17 @@ struct ServerToClient
 		float ping;
 		int inventory;
 		int bank;
-		int id;
+		ClientId id;
 	};
 
 	struct ReadySet
 	{
-		int playerId;
+		ClientId playerId;
 		bool readyState;
 		std::wstring name;
 		float3 color;
 
-		ReadySet(int id = -1, bool _readyState = false, std::wstring _name = L"Player", float3 _color = float3(1.0f))
+		ReadySet(ClientId id = 0, bool _readyState = false, std::wstring _name = L"Player", float3 _color = float3(1.0f))
 		{
 			playerId = id;
 			readyState = _readyState;
@@ -496,10 +435,10 @@ struct ServerToClient
 		}
 	};
 	struct LobbySpectator {
-		int playerId;
+		ClientId playerId;
 		std::wstring name;
 
-		LobbySpectator(int id = NULL, std::wstring _name = L"Player")
+		LobbySpectator(ClientId id = 0, std::wstring _name = L"Player")
 		{
 			playerId = id;
 			name = _name;
@@ -511,7 +450,7 @@ struct ServerToClient
 		std::string playerName = "";
 		int bankedScore = -1;
 		int inventoryScore = -1; //Tie breaker
-		int id = -1;
+		ClientId id = 0;
 		float3 color;
 		int kills = -1;
 		int deaths = -1;
@@ -553,7 +492,7 @@ struct GrappleData
 struct PlayerData
 {
 public:
-	int playerId = 0;
+	ClientId playerId = 0;
 	std::string playerName;
 	float3 positions;
 	float3 directions;
@@ -574,7 +513,7 @@ public:
 struct ClientInformation
 {
 	uint8_t lobbyIndex = UINT8_MAX;
-	int clientId = 0;
+	ClientId clientId = 0;
 	float3 position;
 	DirectX::SimpleMath::Quaternion rotation;
 	float3 color;
@@ -584,7 +523,7 @@ struct ClientInformation
 //Other players
 struct Enemy
 {
-	int id = 0;
+	ClientId id = 0;
 	std::string name;
 	float health;
 	bool dead = false;
@@ -600,14 +539,14 @@ struct Enemy
 };
 
 //Operator for float3
-inline sf::Packet& operator <<(sf::Packet& packet, const float3& f3) { packet << f3.x << f3.y << f3.z; return packet; }
-inline sf::Packet& operator >>(sf::Packet& packet, float3& f3) { packet >> f3.x >> f3.y >> f3.z; return packet; }
-inline sf::Packet& operator <<(sf::Packet& packet, const DirectX::SimpleMath::Quaternion& q) { packet << q.x << q.y << q.z << q.w; return packet; }
-inline sf::Packet& operator >>(sf::Packet& packet, DirectX::SimpleMath::Quaternion& q) { packet >> q.x >> q.y >> q.z >> q.w; return packet; }
+inline DataStream& operator <<(DataStream& packet, const float3& f3) { packet << f3.x << f3.y << f3.z; return packet; }
+inline DataStream& operator >>(DataStream& packet, float3& f3) { packet >> f3.x >> f3.y >> f3.z; return packet; }
+inline DataStream& operator <<(DataStream& packet, const DirectX::SimpleMath::Quaternion& q) { packet << q.x << q.y << q.z << q.w; return packet; }
+inline DataStream& operator >>(DataStream& packet, DirectX::SimpleMath::Quaternion& q) { packet >> q.x >> q.y >> q.z >> q.w; return packet; }
 
 //Operator for packing vector in packets
 template<class T>
-inline sf::Packet& operator <<(sf::Packet& packet, const std::vector<T>& vector)
+inline DataStream& operator <<(DataStream& packet, const std::vector<T>& vector)
 {
 	size_t size = vector.size();
 	packet << size;
@@ -618,7 +557,7 @@ inline sf::Packet& operator <<(sf::Packet& packet, const std::vector<T>& vector)
 
 //Operator for unpacking vector from packets
 template<class T>
-inline sf::Packet& operator >>(sf::Packet& packet, std::vector<T>& vector)
+inline DataStream& operator >>(DataStream& packet, std::vector<T>& vector)
 {
 	size_t size;
 	packet >> size;
@@ -628,44 +567,42 @@ inline sf::Packet& operator >>(sf::Packet& packet, std::vector<T>& vector)
 	return packet;
 }
 
-//--Header
-inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::Header& data)
+//--TCP_ServerMessage
+inline DataStream& operator << (DataStream& packet, const ClientToServer::ServerMessage& data)
 {
-	packet << data.lobbyId;
-	packet << data.clientId;
+	packet << static_cast<int>(data);
 	return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::Header& data)
-{
-	packet >> data.lobbyId;
-	packet >> data.clientId;
-	return packet;
-}
-
-//--TCP_PackageType
-inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::packageType& data)
-{
-	int i = static_cast<int>(data);
-	packet << i;
-	return packet;
-}
-inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::packageType& data)
+inline DataStream& operator >>(DataStream& packet, ClientToServer::ServerMessage& data)
 {
 	int i;
 	packet >> i;
-	data = static_cast<ClientToServer::packageType>(i);
+	data = static_cast<ClientToServer::ServerMessage>(i);
+	return packet;
+}
+//--TCP_LobbyMessage
+inline DataStream& operator << (DataStream& packet, const ClientToServer::LobbyMessage& data)
+{
+	packet << static_cast<int>(data);
+	return packet;
+}
+inline DataStream& operator >>(DataStream& packet, ClientToServer::LobbyMessage& data)
+{
+	int i;
+	packet >> i;
+	data = static_cast<ClientToServer::LobbyMessage>(i);
 	return packet;
 }
 
 //--ExplosionData
-inline sf::Packet& operator << (sf::Packet& packet, const NetShared::Explosion& data)
+inline DataStream& operator << (DataStream& packet, const NetShared::Explosion& data)
 {
 	packet << data.explosionId;
 	packet << data.position;
 	packet << data.radius;
 	return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, NetShared::Explosion& data)
+inline DataStream& operator >>(DataStream& packet, NetShared::Explosion& data)
 {
 	packet >> data.explosionId;
 	packet >> data.position;
@@ -674,14 +611,14 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::Explosion& data)
 }
 
 //--AnimationEvent
-inline sf::Packet& operator << (sf::Packet& packet, const NetShared::AnimationEvent& data)
+inline DataStream& operator << (DataStream& packet, const NetShared::AnimationEvent& data)
 {
 	packet << data.playerId;
 	packet << data.animationSpeed;
 	packet << static_cast<int>(data.type);
 	return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, NetShared::AnimationEvent& data)
+inline DataStream& operator >>(DataStream& packet, NetShared::AnimationEvent& data)
 {
 	packet >> data.playerId;
 	packet >> data.animationSpeed;
@@ -692,7 +629,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::AnimationEvent& da
 }
 
 //--PlayerDamageEvent
-inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::PlayerDamage& data)
+inline DataStream& operator << (DataStream& packet, const ClientToServer::PlayerDamage& data)
 {
 	packet << data.dmg;
 	packet << data.targetID;
@@ -700,7 +637,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const ClientToServer::Player
 	packet << (UINT)data.damageType;
 	return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::PlayerDamage& data)
+inline DataStream& operator >>(DataStream& packet, ClientToServer::PlayerDamage& data)
 {
 	UINT temp;
 	packet >> data.dmg;
@@ -712,14 +649,14 @@ inline sf::Packet& operator >>(sf::Packet& packet, ClientToServer::PlayerDamage&
 }
 
 //--MineralDamageEvent
-inline sf::Packet& operator << (sf::Packet& packet, const NetShared::MineralDamage& data)
+inline DataStream& operator << (DataStream& packet, const NetShared::MineralDamage& data)
 {
 	packet << data.playerId;
 	packet << data.mineralId;
 	packet << data.dmg;
 	return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, NetShared::MineralDamage& data)
+inline DataStream& operator >>(DataStream& packet, NetShared::MineralDamage& data)
 {
 	packet >> data.playerId;
 	packet >> data.mineralId;
@@ -728,9 +665,9 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::MineralDamage& dat
 }
 
 //--PlayerBomb
-inline sf::Packet& operator << (sf::Packet& packet, const NetShared::PlayerBomb& data)
+inline DataStream& operator << (DataStream& packet, const NetShared::PlayerBomb& data)
 {
-	packet << data.bombId;
+	packet << data.bombNetworkId;
 	packet << data.ownerId;
 	packet << data.position;
 	packet << data.rotation;
@@ -740,9 +677,9 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetShared::PlayerBomb&
 	packet << data.cluster;
 	return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, NetShared::PlayerBomb& data)
+inline DataStream& operator >>(DataStream& packet, NetShared::PlayerBomb& data)
 {
-	packet >> data.bombId;
+	packet >> data.bombNetworkId;
 	packet >> data.ownerId;
 	packet >> data.position;
 	packet >> data.rotation;
@@ -753,7 +690,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::PlayerBomb& data)
 	return packet;
 }
 //--MineralDropStream
-inline sf::Packet& operator << (sf::Packet& packet, const NetShared::MineralDropData& data)
+inline DataStream& operator << (DataStream& packet, const NetShared::MineralDropData& data)
 {
 	packet << data.mineralId;
 	packet << data.ownerId;
@@ -764,7 +701,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetShared::MineralDrop
 	packet << data.claimed;
 	return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, NetShared::MineralDropData& data)
+inline DataStream& operator >>(DataStream& packet, NetShared::MineralDropData& data)
 {
 	packet >> data.mineralId;
 	packet >> data.ownerId;
@@ -776,7 +713,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::MineralDropData& d
 	return packet;
 }
 //--lobbySettings
-inline sf::Packet& operator << (sf::Packet& packet, const NetShared::LobbySettings& data)
+inline DataStream& operator << (DataStream& packet, const NetShared::LobbySettings& data)
 {
 	packet << data.lockedSettings;
 	packet << data.gameTime;
@@ -791,7 +728,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetShared::LobbySettin
 	packet << data.nrOfPlayers;
 	return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbySettings& data)
+inline DataStream& operator >>(DataStream& packet, NetShared::LobbySettings& data)
 {
 	packet >> data.lockedSettings;
 	packet >> data.gameTime;
@@ -826,20 +763,20 @@ inline bool operator!=(NetShared::LobbySettings& left, NetShared::LobbySettings&
 	return different;
 }
 // Group Member
-inline sf::Packet& operator<<(sf::Packet& packet, const NetShared::GroupMember& data)
+inline DataStream& operator<<(DataStream& packet, const NetShared::GroupMember& data)
 {
 	packet << data.clientId;
 	packet << data.name;
 	return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, NetShared::GroupMember& data)
+inline DataStream& operator >>(DataStream& packet, NetShared::GroupMember& data)
 {
 	packet >> data.clientId;
 	packet >> data.name;
 	return packet;
 }
 // Group Info
-inline sf::Packet& operator<<(sf::Packet& packet, const NetShared::GroupInfo& data)
+inline DataStream& operator<<(DataStream& packet, const NetShared::GroupInfo& data)
 {
 	packet << data.id;
 	packet << (uint8_t)data.status;
@@ -848,7 +785,7 @@ inline sf::Packet& operator<<(sf::Packet& packet, const NetShared::GroupInfo& da
 		packet << data.members[i];
 	return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, NetShared::GroupInfo& data)
+inline DataStream& operator >>(DataStream& packet, NetShared::GroupInfo& data)
 {
 	packet >> data.id;
 	uint8_t status;
@@ -860,7 +797,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::GroupInfo& data)
 	return packet;
 }
 //--DropEvent
-inline sf::Packet& operator << (sf::Packet& packet, const NetShared::PlayerDrop& data)
+inline DataStream& operator << (DataStream& packet, const NetShared::PlayerDrop& data)
 {
 	packet << data.position;
 	packet << data.score;
@@ -871,7 +808,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetShared::PlayerDrop&
 	packet << data.remove;
 	return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, NetShared::PlayerDrop& data)
+inline DataStream& operator >>(DataStream& packet, NetShared::PlayerDrop& data)
 {
 	packet >> data.position;
 	packet >> data.score;
@@ -883,14 +820,14 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::PlayerDrop& data)
 	return packet;
 }
 // MatchmakingClientInfo
-inline sf::Packet& operator<<(sf::Packet& packet, const ServerToClient::MatchmakingClientInfo& data)
+inline DataStream& operator<<(DataStream& packet, const ServerToClient::MatchmakingClientInfo& data)
 {
 	packet << data.timeInQueue;
 	packet << data.queuedPlayers;
 	packet << data.expectedQueueTime;
 	return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::MatchmakingClientInfo& data)
+inline DataStream& operator >>(DataStream& packet, ServerToClient::MatchmakingClientInfo& data)
 {
 	packet >> data.timeInQueue;
 	packet >> data.queuedPlayers;
@@ -901,13 +838,13 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::MatchmakingCl
 // ------ // ------ // ----- //
 
 //--SCM_PackageType
-inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::packageType& data)
+inline DataStream& operator << (DataStream& packet, const ServerToClient::packageType& data)
 {
 	int i = static_cast<int>(data);
 	packet << i;
 	return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::packageType& data)
+inline DataStream& operator >>(DataStream& packet, ServerToClient::packageType& data)
 {
 	int i;
 	packet >> i;
@@ -915,22 +852,8 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::packageType& 
 	return packet;
 }
 
-//--SCM_Header
-inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::Header& data)
-{
-	packet << data.lobbyId;
-	packet << data.clientId;
-	return packet;
-}
-inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::Header& data)
-{
-	packet >> data.lobbyId;
-	packet >> data.clientId;
-	return packet;
-}
-
 //PowerupEvent
-inline sf::Packet& operator << (sf::Packet& packet, const NetworkPowerup& data)
+inline DataStream& operator << (DataStream& packet, const NetworkPowerup& data)
 {
 	packet << (int)data.messageType;
 	packet << data.networkId;
@@ -939,7 +862,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetworkPowerup& data)
 	packet << static_cast<int>(data.type);
 	return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, NetworkPowerup& data)
+inline DataStream& operator >>(DataStream& packet, NetworkPowerup& data)
 {
 	int type;
 	packet >> type;
@@ -952,7 +875,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetworkPowerup& data)
 }
 
 //PowerupEventBox
-inline sf::Packet& operator << (sf::Packet& packet, const NetworkPowerupBox& data)
+inline DataStream& operator << (DataStream& packet, const NetworkPowerupBox& data)
 {
 	packet << data.networkId;
 	packet << data.dmg;
@@ -961,7 +884,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetworkPowerupBox& dat
 	packet << data.type;
 	return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, NetworkPowerupBox& data)
+inline DataStream& operator >>(DataStream& packet, NetworkPowerupBox& data)
 {
 	packet >> data.networkId;
 	packet >> data.dmg;
@@ -972,13 +895,13 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetworkPowerupBox& data)
 }
 
 //DecorEvent
-inline sf::Packet& operator << (sf::Packet& packet, const NetworkDecor& data)
+inline DataStream& operator << (DataStream& packet, const NetworkDecor& data)
 {
 	packet << data.networkId;
 	packet << data.byBomb;
 	return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, NetworkDecor& data)
+inline DataStream& operator >>(DataStream& packet, NetworkDecor& data)
 {
 	packet >> data.networkId;
 	packet >> data.byBomb;
@@ -986,7 +909,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetworkDecor& data)
 }
 
 //LobbyList
-inline sf::Packet& operator << (sf::Packet& packet, const NetShared::LobbyInfo& data)
+inline DataStream& operator << (DataStream& packet, const NetShared::LobbyInfo& data)
 {
 	packet << data.name;
 	packet << data.inLobby;
@@ -998,7 +921,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetShared::LobbyInfo& 
 	packet << (uint8_t)data.gamemode;
 	return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbyInfo& data)
+inline DataStream& operator >>(DataStream& packet, NetShared::LobbyInfo& data)
 {
 	packet >> data.name;
 	packet >> data.inLobby;
@@ -1025,7 +948,7 @@ inline bool operator==(const NetShared::LobbyInfo& left, const NetShared::LobbyI
 }
 
 // Lobby Creation Info
-inline sf::Packet& operator << (sf::Packet& packet, const NetShared::LobbyCreationInfo& data)
+inline DataStream& operator << (DataStream& packet, const NetShared::LobbyCreationInfo& data)
 {
 	packet << data.name;
 	packet << data.playerCapacity;
@@ -1034,7 +957,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const NetShared::LobbyCreati
 	packet << (uint8_t)data.gamemode;
 	return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbyCreationInfo& data)
+inline DataStream& operator >>(DataStream& packet, NetShared::LobbyCreationInfo& data)
 {
 	packet >> data.name;
 	packet >> data.playerCapacity;
@@ -1047,7 +970,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, NetShared::LobbyCreationInfo&
 }
 
 /*//ScoreBoard
-inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::ScoreBoardData& data)
+inline DataStream& operator << (DataStream& packet, const ServerToClient::ScoreBoardData& data)
 {
 	packet << data.name;
 	packet << data.color;
@@ -1056,7 +979,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::ScoreB
 	packet << data.bank;
 	return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::ScoreBoardData& data)
+inline DataStream& operator >>(DataStream& packet, ServerToClient::ScoreBoardData& data)
 {
 	packet >> data.name;
 	packet >> data.color;
@@ -1068,7 +991,7 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::ScoreBoardDat
 
 
 //ReadySet
-inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::ReadySet& data)
+inline DataStream& operator << (DataStream& packet, const ServerToClient::ReadySet& data)
 {
 	packet << data.playerId;
 	packet << data.readyState;
@@ -1076,7 +999,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::ReadyS
 	packet << data.color;
 	return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::ReadySet& data)
+inline DataStream& operator >>(DataStream& packet, ServerToClient::ReadySet& data)
 {
 	packet >> data.playerId;
 	packet >> data.readyState;
@@ -1086,13 +1009,13 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::ReadySet& dat
 }
 
 //LobbySpectator
-inline sf::Packet& operator<<(sf::Packet& packet, const ServerToClient::LobbySpectator& data)
+inline DataStream& operator<<(DataStream& packet, const ServerToClient::LobbySpectator& data)
 {
 	packet << data.playerId;
 	packet << data.name;
 	return packet;
 }
-inline sf::Packet& operator>>(sf::Packet& packet, ServerToClient::LobbySpectator& data)
+inline DataStream& operator>>(DataStream& packet, ServerToClient::LobbySpectator& data)
 {
 	packet >> data.playerId;
 	packet >> data.name;
@@ -1100,7 +1023,7 @@ inline sf::Packet& operator>>(sf::Packet& packet, ServerToClient::LobbySpectator
 }
 
 //ScoreBoardEntry
-inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::ScoreBoardEntry& data)
+inline DataStream& operator << (DataStream& packet, const ServerToClient::ScoreBoardEntry& data)
 {
 	packet << data.playerName;
 	packet << data.bankedScore;
@@ -1111,7 +1034,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::ScoreB
 	packet << data.deaths;
 	return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::ScoreBoardEntry& data)
+inline DataStream& operator >>(DataStream& packet, ServerToClient::ScoreBoardEntry& data)
 {
 	packet >> data.playerName;
 	packet >> data.bankedScore;
@@ -1140,7 +1063,7 @@ inline bool operator!=(ServerToClient::ScoreBoardEntry& left, ServerToClient::Sc
 }
 
 //Killfeed
-inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::Killfeed& data)
+inline DataStream& operator << (DataStream& packet, const ServerToClient::Killfeed& data)
 {
 	packet << data.killer;
 	packet << data.victim;
@@ -1148,7 +1071,7 @@ inline sf::Packet& operator << (sf::Packet& packet, const ServerToClient::Killfe
 	packet << data.mineralsDropped;
 	return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::Killfeed& data)
+inline DataStream& operator >>(DataStream& packet, ServerToClient::Killfeed& data)
 {
 	UINT temp;
 	packet >> data.killer;
@@ -1162,33 +1085,33 @@ inline sf::Packet& operator >>(sf::Packet& packet, ServerToClient::Killfeed& dat
 // ------------ UDP Operators -----------------------
 
 //Operator for grappleData
-inline sf::Packet& operator <<(sf::Packet& packet, const GrappleData& gd)
+inline DataStream& operator <<(DataStream& packet, const GrappleData& gd)
 {
 	return packet << gd.startGrapple << gd.stopGrapple << gd.grapplePos << gd.grappleDir;
 }
 
-inline sf::Packet& operator >>(sf::Packet& packet, GrappleData& gd)
+inline DataStream& operator >>(DataStream& packet, GrappleData& gd)
 {
 	return packet >> gd.startGrapple >> gd.stopGrapple >> gd.grapplePos >> gd.grappleDir;
 }
 
 //Operator for ClientInformation
-inline sf::Packet& operator <<(sf::Packet& packet, const ClientInformation& ci)
+inline DataStream& operator <<(DataStream& packet, const ClientInformation& ci)
 {
 	return packet << ci.lobbyIndex << ci.clientId << ci.position << ci.rotation << ci.color << ci.gd;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, ClientInformation& ci)
+inline DataStream& operator >>(DataStream& packet, ClientInformation& ci)
 {
 	return packet >> ci.lobbyIndex >> ci.clientId >> ci.position >> ci.rotation >> ci.color >> ci.gd;
 }
 
 //Operator for PlayerData
-inline sf::Packet& operator <<(sf::Packet& packet, const PlayerData& pd)
+inline DataStream& operator <<(DataStream& packet, const PlayerData& pd)
 {
 	packet << pd.playerId << pd.playerName << pd.positions << pd.directions << pd.rotation << pd.health << pd.dead << pd.scoreInventory << pd.scoreBank << pd.pingTime << pd.color << pd.gd << pd.bd << pd.shards << pd.anim;
 	return packet;
 }
-inline sf::Packet& operator >>(sf::Packet& packet, PlayerData& pd)
+inline DataStream& operator >>(DataStream& packet, PlayerData& pd)
 {
 	packet >> pd.playerId >> pd.playerName >> pd.positions >> pd.directions >> pd.rotation >> pd.health >> pd.dead >> pd.scoreInventory >> pd.scoreBank >> pd.pingTime >> pd.color >> pd.gd >> pd.bd >> pd.shards >> pd.anim;
 	return packet;

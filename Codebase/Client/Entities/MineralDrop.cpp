@@ -7,7 +7,7 @@ MineralDrop::MineralDrop(float3 pos, float scale, int minerals) : GameObject(Ide
 {
 	m_minerals = minerals;
 	m_id = NULL;
-	m_dropSource = NULL;
+	m_dropSource = 0;
 	m_modelName = "Bag.fbx";
 	m_color = float3(1000.f,1000.f,0.f);
 	this->setPosition(pos);
@@ -18,6 +18,8 @@ MineralDrop::MineralDrop(float3 pos, float scale, int minerals) : GameObject(Ide
 
 MineralDrop::~MineralDrop()
 {
+	if (m_id != 0)
+		Client::getInstance()->freeNetworkId(m_id);
 }
 
 void MineralDrop::_draw(const float4x4& matrix)
@@ -50,17 +52,17 @@ void MineralDrop::addMinerals(int nr)
 	m_minerals += nr;
 }
 
-void MineralDrop::setSource(int s)
+void MineralDrop::setSource(ClientId s)
 {
 	m_dropSource = s;
 }
 
-void MineralDrop::setId(int id)
+void MineralDrop::setId(UINT64 id)
 {
 	m_id = id;
 }
 
-int MineralDrop::getDropId()
+UINT64 MineralDrop::getDropId()
 {
 	return m_id;
 }

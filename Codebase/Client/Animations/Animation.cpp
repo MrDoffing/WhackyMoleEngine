@@ -108,10 +108,10 @@ int Animation::getKeyframeIndex(float time)
 	if (time < m_keyframes.front().timestamp)
 		return -1;
 	if (time >= m_keyframes.back().timestamp)
-		return m_keyframes.size() - 1;
+		return (int)m_keyframes.size() - 1;
 
 	int idxStart = 0;
-	int idxEnd = m_keyframes.size() - 1;
+	int idxEnd = (int)m_keyframes.size() - 1;
 	return binaryKeyframeSearch(m_keyframes, time, idxStart, idxEnd);
 }
 

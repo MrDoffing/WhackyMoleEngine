@@ -35,8 +35,8 @@ private:
 	bool m_useCollision = true;
 
 	std::string m_modelName = "";
-	int m_ownerId = -1;
-	int m_dropId = -1;
+	ClientId m_ownerId = 0;
+	UINT64 m_dropId = 0;
 
 	bool m_bugTarget = false;
 
@@ -76,10 +76,10 @@ public:
 
 	void setModel(std::string modelName);
 	void setColor(float3 color);
-	void setDropId(int id);
-	void setOwnerId(int id);
-	int getDropId() const;
-	int getOwnerId() const;
+	void setDropId(UINT64 id);
+	void setOwnerId(ClientId id);
+	UINT64 getDropId() const;
+	ClientId getOwnerId() const;
 	std::string getModelName() const;
 	float3 getColor() const;
 	void init(std::string modelName, float3 color);

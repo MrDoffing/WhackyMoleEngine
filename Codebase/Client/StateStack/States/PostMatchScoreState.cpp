@@ -9,7 +9,7 @@ void PostMatchScoreState::initScoreboard(std::array<ServerToClient::ScoreBoardEn
 	// count nr of players
 	int nrOfPlayers = 0;
 	for (size_t i = 0; i < entries.size(); i++) {
-		if (entries[i].id != -1)
+		if (entries[i].id != 0)
 			nrOfPlayers++;
 		else
 			break;
@@ -29,12 +29,12 @@ void PostMatchScoreState::initScoreboard(std::array<ServerToClient::ScoreBoardEn
 			for (size_t iTeam = 0; iTeam < teamEntries.size(); iTeam++)
 			{
 				if (playerEntry.color == teamEntries[iTeam].color)
-					teamIdx = iTeam;
+					teamIdx = (int)iTeam;
 			}
 			if (teamIdx == -1) {
 				teamEntries.push_back(TeamEntry());
 				teamEntries.back().color = playerEntry.color;
-				teamIdx = teamEntries.size() - 1;
+				teamIdx = (int)teamEntries.size() - 1;
 			}
 			TeamEntry& team = teamEntries[teamIdx];
 			team.bankScore += playerEntry.bankedScore;
@@ -73,7 +73,7 @@ void PostMatchScoreState::initScoreboard(std::array<ServerToClient::ScoreBoardEn
 		qsort(entries.data(), nrOfPlayers, sizeof(ServerToClient::ScoreBoardEntry), scoreboardEntryCompareFunction);
 		const std::vector<std::shared_ptr<AnimationObject>>* animatedObjects = m_rootScene->getGameObjects<AnimationObject>();
 		if (animatedObjects) {
-			int nrOfAnimationToColor = min(nrOfPlayers, animatedObjects->size());
+			int nrOfAnimationToColor = min(nrOfPlayers, (int)animatedObjects->size());
 			std::vector<std::shared_ptr<AnimationObject>> animatedObjectsCopy = *animatedObjects;
 			for (int i = 0; i < animatedObjectsCopy.size(); i++) {
 				if (i < nrOfAnimationToColor)
@@ -104,7 +104,7 @@ void PostMatchScoreState::initScoreboard(std::array<ServerToClient::ScoreBoardEn
 		// set colors on moles
 		const std::vector<std::shared_ptr<AnimationObject>>* animatedObjects = m_rootScene->getGameObjects<AnimationObject>();
 		if (animatedObjects) {
-			int nrOfAnimationToColor = min(nrOfPlayers, animatedObjects->size());
+			int nrOfAnimationToColor = min(nrOfPlayers, (int)animatedObjects->size());
 			std::vector<std::shared_ptr<AnimationObject>> animatedObjectsCopy = *animatedObjects;
 			for (int i = 0; i < animatedObjectsCopy.size(); i++) {
 				if (i < nrOfAnimationToColor)
@@ -160,7 +160,7 @@ void PostMatchScoreState::setupBackgroundPanel(float2 size)
 std::shared_ptr<UIGroup> PostMatchScoreState::createPlayerEntry(const ServerToClient::ScoreBoardEntry& scoreEntry) const
 {
 	std::shared_ptr<UIGroup> group = std::make_shared<UIGroup>();
-	bool isPlayer = (scoreEntry.id != -1);
+	bool isPlayer = (scoreEntry.id != 0);
 
 	std::wstring texts[(uint8_t)ScoreboardElements::LENGTH] = {
 		std::wstring(scoreEntry.playerName.begin(), scoreEntry.playerName.end()),

@@ -44,16 +44,16 @@ void StartUIState::updateTitleAnimation(double dt)
 
 StartUIState::StartUIState() : StateItem("StartUIState")
 {
-	m_serverList.push_back(ServerItem(L"Albin", "79.138.39.73"));
-	m_serverList.push_back(ServerItem(L"Filip", "188.148.29.55"));
-	m_serverList.push_back(ServerItem(L"Simon", "109.228.159.236"));
-	m_serverList.push_back(ServerItem(L"Linus", "188.148.17.105"));
-	m_serverList.push_back(ServerItem(L"Elin", "158.174.92.229"));
-	m_serverList.push_back(ServerItem(L"Nath", "89.160.68.6"));
+	m_serverList.push_back(ServerItem(L"Albin", IpAddress(79, 138, 39, 73)));
+	m_serverList.push_back(ServerItem(L"Filip", IpAddress(188, 148, 29, 55)));
+	m_serverList.push_back(ServerItem(L"Simon", IpAddress(109, 228, 159, 236)));
+	m_serverList.push_back(ServerItem(L"Linus", IpAddress(188, 148, 17, 105)));
+	m_serverList.push_back(ServerItem(L"Elin", IpAddress(158, 174, 92, 229)));
+	m_serverList.push_back(ServerItem(L"Nath", IpAddress(89, 160, 68, 6)));
 #if DEV_MODE
-	m_serverList.push_back(ServerItem(L"Localhost", "127.0.0.1"));
+	m_serverList.push_back(ServerItem(L"Localhost", IpAddress(127, 0, 0, 1)));
 #endif
-	m_serverList.push_back(ServerItem(L"Custom", "0.0.0.0"));
+	m_serverList.push_back(ServerItem(L"Custom", 0));
 
 	// Create the most common formats we will use
 	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
@@ -107,7 +107,8 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 		if (m_serverList.at(i).m_name == Client::getInstance()->m_serverName)
 		{
 			m_serverListDropDown->setSelectedOption(m_serverList.at(i).m_name);
-			Client::getInstance()->setServerIP(m_serverList.at(i).m_ip);
+			Client::getInstance()->m_serverIp = m_serverList.at(i).m_ip;
+			Client::getInstance()->m_serverName = m_serverList.at(i).m_name;
 		}
 	}
 	m_ipInput = std::make_unique<Input>(GridPosition(GRID_X::X12, GRID_Y::Y1, 250.0f, 50.0f, GRID_POSITION_TYPE::TOP_RIGHT), L"Input IP");
@@ -201,7 +202,7 @@ void StartUIState::update(double dt)
 			{
 				if (m_serverListDropDown->getSelectedTextOption() == m_serverList.at(i).m_name)
 				{
-					Client::getInstance()->setServerIP(m_serverList.at(i).m_ip);
+					Client::getInstance()->m_serverIp = m_serverList.at(i).m_ip;
 					Client::getInstance()->m_serverName = m_serverList.at(i).m_name;
 					Settings::saveAllSettings();
 				}
@@ -212,9 +213,9 @@ void StartUIState::update(double dt)
 	// Input widget
 	if (m_drawIpInput && m_ipInput->checkInput(float(dt)))
 	{
-		using convert_type = std::codecvt_utf8<wchar_t>;
-		std::wstring_convert<convert_type, wchar_t> converter;
-		Client::getInstance()->setServerIP(converter.to_bytes(m_ipInput->getInput()));
+		std::wstring wStrIpAddress = m_ipInput->getInput();
+		std::string strIpAddress = wstr2str(wStrIpAddress);
+		Client::getInstance()->m_serverIp = IpAddress(strIpAddress);
 		Client::getInstance()->m_serverName = L"Custom";
 	}
 

@@ -13,11 +13,11 @@ void MatchMusicManager::onEvent(const Event* e)
 		const PlayerDamagedEvent* info = static_cast<const PlayerDamagedEvent*>(e);
 		if (info->damage > 0.f) {
 			NetShared::DamageType dmgType = (NetShared::DamageType)info->damageType;
-			bool isDamagedByOtherPlayer = (info->targetId == Client::getInstance()->m_clientId &&
-				info->sourceId != Client::getInstance()->m_clientId &&
+			bool isDamagedByOtherPlayer = (info->targetId == Client::getInstance()->getClientId() &&
+				info->sourceId != Client::getInstance()->getClientId() &&
 				(dmgType == NetShared::DamageType::Dynamite || dmgType == NetShared::DamageType::Pickaxe));
-			bool damagedOtherPlayer = (info->targetId != Client::getInstance()->m_clientId &&
-				info->sourceId == Client::getInstance()->m_clientId &&
+			bool damagedOtherPlayer = (info->targetId != Client::getInstance()->getClientId() &&
+				info->sourceId == Client::getInstance()->getClientId() &&
 				(dmgType == NetShared::DamageType::Dynamite || dmgType == NetShared::DamageType::Pickaxe));
 			if (isDamagedByOtherPlayer || damagedOtherPlayer) {
 				requestTrack_withTimer(TrackType::Battle, 10.f);
@@ -105,14 +105,14 @@ void MatchMusicManager::update(double dt)
 				for (size_t iTeam = 0; iTeam < teamScores.size(); iTeam++)
 				{
 					if (playerStat.color == teamScores[iTeam].teamColor) {
-						teamIdx = iTeam;
+						teamIdx = (int)iTeam;
 						break;
 					}
 				}
 				if (teamIdx == -1) {
 					// add team
 					teamScores.push_back(TeamScore(playerStat.color));
-					teamIdx = teamScores.size() - 1;
+					teamIdx = (int)teamScores.size() - 1;
 				}
 				// accumulate score to team
 				TeamScore& team = teamScores[teamIdx];

@@ -70,8 +70,9 @@ void Worm::onDeath()
 			force *= 2.f;
 			shard->addForce(force);
 
-			shard->setDropId(std::stoi(std::to_string(Client::getInstance()->m_clientId) + std::to_string(0) + std::to_string(NetworkObjectIdentifier::getNetworkID()) + std::to_string(i)));
-			shard->setOwnerId(Client::getInstance()->m_clientId);
+			//shard->setDropId(std::stoi(std::to_string(Client::getInstance()->getClientId()) + std::to_string(0) + std::to_string(NetworkObjectIdentifier::getNetworkID()) + std::to_string(i)));
+			shard->setDropId(Client::getInstance()->generateNetworkId());
+			shard->setOwnerId(Client::getInstance()->getClientId());
 			Client::getInstance()->addToClientMineralDropStream(shard);
 		}
 	}
@@ -125,7 +126,7 @@ void Worm::onEat()
 	if (isHost())
 	{
 		// send eat message
-		sf::Packet message = createObjectMessage(WormMessage::WM_Eat);
+		DataStream message = createObjectMessage(WormMessage::WM_Eat);
 		broadcastMessage(message);
 	}
 }
@@ -135,7 +136,7 @@ void Worm::onAte()
 	m_mineralCount++;
 	if (isHost())
 	{
-		sf::Packet message = createObjectMessage(WM_Ate);
+		DataStream message = createObjectMessage(WM_Ate);
 		broadcastMessage(message);
 		// false claim mineral to make it dissappear
 		if (m_targetShard.get())
@@ -147,7 +148,7 @@ void Worm::onAte()
 	}
 }
 
-void Worm::onAttack(int clientID, float damage)
+void Worm::onAttack(ClientId clientID, float damage)
 {
 	m_attackTimer = m_attackTime;
 	// play attack animation
@@ -156,13 +157,13 @@ void Worm::onAttack(int clientID, float damage)
 	AudioController::getInstance()->quickPlay3D("BugAttack", m_armaturePoints[0].getPosition(), 1.f, RandomFloat(1.0f, 1.15f));
 
 	// do damage
-	if (clientID == Client::getInstance()->m_clientId) // if me
+	if (clientID == Client::getInstance()->getClientId()) // if me
 		getScene()->m_player.takeDamage(damage, clientID, clientID, NetShared::DamageType::Bug);
 
 	if (isHost())
 	{
 		// send attack message
-		sf::Packet message = createObjectMessage(WM_Attacked);
+		DataStream message = createObjectMessage(WM_Attacked);
 		message << damage;
 		message << clientID;
 		broadcastMessage(message);
@@ -177,7 +178,7 @@ void Worm::onTerrainDestruction(float3 position, float radius)
 	// sync destruction
 	if (isHost())
 	{
-		sf::Packet message = createObjectMessage(WormMessage::WM_TerrainDesctruction);
+		DataStream message = createObjectMessage(WormMessage::WM_TerrainDesctruction);
 		message << position;
 		message << radius;
 		broadcastMessage(message);
@@ -264,7 +265,7 @@ void Worm::evaluateGoal()
 			true :
 			onReachablePosition(position, groundPosition));
 		if (validPosition) {
-			int sid = enemyPlayers[ipl]->getServerId();
+			ClientId sid = enemyPlayers[ipl]->getServerId();
 			int mineralCount = 0;
 			ServerToClient::ScoreBoardData playerStats;
 			if (Client::getInstance()->getPlayerStatsFromID(sid, playerStats))
@@ -544,7 +545,7 @@ void Worm::changeState(WormState state)
 
 	if (isHost())
 	{
-		sf::Packet message = createObjectMessage(WM_StateChange);
+		DataStream message = createObjectMessage(WM_StateChange);
 		message << m_state;
 		broadcastMessage(message);
 	}
@@ -568,8 +569,8 @@ void Worm::changeState_host()
 
 	if (isHost())
 	{
-		m_targetClientId = Client::getInstance()->m_clientId;
-		sf::Packet message = createObjectMessage(WM_HuntingPlayer);
+		m_targetClientId = Client::getInstance()->getClientId();
+		DataStream message = createObjectMessage(WM_HuntingPlayer);
 		message << m_targetClientId;
 		broadcastMessage(message);
 	}
@@ -583,7 +584,7 @@ void Worm::changeState_player(std::shared_ptr<EnemyPlayer> player)
 	if (isHost())
 	{
 		m_targetClientId = m_targetPlayer->getServerId();
-		sf::Packet message = createObjectMessage(WM_HuntingPlayer);
+		DataStream message = createObjectMessage(WM_HuntingPlayer);
 		message << m_targetClientId;
 		broadcastMessage(message);
 	}
@@ -600,10 +601,10 @@ float Worm::calcScore(float3 position, int mineralValue)
 	return score;
 }
 
-void Worm::onMessage(int type, sf::Packet& message)
+void Worm::onMessage(int type, DataStream& message)
 {
 	WormMessage state = (WormMessage)type;
-	switch (state)
+	switch (state)	
 	{
 	case WormMessage::WM_StateChange: {
 		int state;
@@ -646,7 +647,7 @@ void Worm::onMessage(int type, sf::Packet& message)
 		if (isHost()) {
 			float damage;
 			int bodyIndex;
-			int serverID;
+			ClientId serverID;
 			message >> damage >> bodyIndex >> serverID;
 			onBodyPickHit(bodyIndex);
 			doDamage(damage);
@@ -657,7 +658,7 @@ void Worm::onMessage(int type, sf::Packet& message)
 	case WormMessage::WM_DamageRay: {
 		float damage;
 		int bodyIndex;
-		int serverID;
+		ClientId serverID;
 		message >> damage >> bodyIndex >> serverID;
 		onBodyPickHit(bodyIndex);
 		break;
@@ -685,13 +686,13 @@ void Worm::onMessage(int type, sf::Packet& message)
 	}
 	case WormMessage::WM_Attacked: {
 		float damage;
-		int serverId;
+		ClientId serverId;
 		message >> damage >> serverId;
 		onAttack(serverId, damage);
 		break;
 	}
 	case WormMessage::WM_HuntingPlayer: {
-		int clientId;
+		ClientId clientId;
 		message >> clientId;
 		m_targetClientId = clientId;
 	}
@@ -742,7 +743,7 @@ void Worm::update(double dt)
 						m_pathfinding_active.erase(m_pathfinding_active.begin(), m_pathfinding_active.begin() + m_activePointIndex); // erase traversed path
 					m_activePointIndex = 0;
 					// send message
-					sf::Packet message = createObjectMessage(WM_Path);
+					DataStream message = createObjectMessage(WM_Path);
 					message << m_pathfinding_active;
 					message << getPosition();
 					broadcastMessage(message);
@@ -814,11 +815,11 @@ void Worm::update(double dt)
 				{
 					if (mayAttack())
 					{
-						int clientID = 0;
+						ClientId clientID = 0;
 						if (m_state == HuntingPlayer)
 							clientID = m_targetPlayer->getServerId();
 						else if (m_state == HuntingHost)
-							clientID = Client::getInstance()->m_clientId;
+							clientID = Client::getInstance()->getClientId();
 						// attack
 						onAttack(clientID, m_attackDamage);
 					}
@@ -853,9 +854,9 @@ void Worm::update(double dt)
 		}
 
 		// Request larry music
-		if (m_state == WormState::HuntingHost || m_state == WormState::HuntingPlayer && m_targetClientId != -1) {
+		if (m_state == WormState::HuntingHost || m_state == WormState::HuntingPlayer && m_targetClientId != 0) {
 			// if local player
-			if (Client::getInstance()->m_clientId == m_targetClientId) {
+			if (Client::getInstance()->getClientId() == m_targetClientId) {
 				getScene()->m_musicManager.requestTrack_withTimer(TrackType::Larry, 1.5f); // request larry music
 			}
 		}
@@ -926,7 +927,7 @@ void Worm::update(double dt)
 	}
 }
 
-bool Worm::damageRay(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal, float damage, int serverID)
+bool Worm::damageRay(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal, float damage, ClientId serverID)
 {
 	if (m_playDeathAnimation)
 		return false;
@@ -942,7 +943,7 @@ bool Worm::damageRay(float3 rayPosition, float3 rayDirection, float& distance, f
 		{
 			doDamage(damage);
 			aggroOnPlayer(serverID);
-			sf::Packet message = createObjectMessage(WM_DamageRay);
+			DataStream message = createObjectMessage(WM_DamageRay);
 			message << damage;
 			message << bodyIndex;
 			message << serverID;
@@ -950,7 +951,7 @@ bool Worm::damageRay(float3 rayPosition, float3 rayDirection, float& distance, f
 		}
 		else
 		{
-			sf::Packet message = createObjectMessage(WM_ToHost_DamageRay);
+			DataStream message = createObjectMessage(WM_ToHost_DamageRay);
 			message << damage;
 			message << bodyIndex;
 			message << serverID;
@@ -962,7 +963,7 @@ bool Worm::damageRay(float3 rayPosition, float3 rayDirection, float& distance, f
 	return false;
 }
 
-bool Worm::damageSphere(float3 spherePosition, float sphereRadius, float damage, int serverID)
+bool Worm::damageSphere(float3 spherePosition, float sphereRadius, float damage, ClientId serverID)
 {
 	if (m_playDeathAnimation)
 		return false;
@@ -991,7 +992,7 @@ bool Worm::damageSphere(float3 spherePosition, float sphereRadius, float damage,
 		if (isHost())
 		{
 			// send damage message
-			sf::Packet message = createObjectMessage(WM_DamageSphere);
+			DataStream message = createObjectMessage(WM_DamageSphere);
 			message << damageSum;
 			message << bodyHits;
 			message << serverID;
@@ -1001,7 +1002,7 @@ bool Worm::damageSphere(float3 spherePosition, float sphereRadius, float damage,
 			aggroOnPlayer(serverID);
 		}
 		else {
-			sf::Packet message = createObjectMessage(WM_ToHost_DamageSphere);
+			DataStream message = createObjectMessage(WM_ToHost_DamageSphere);
 			message << damageSum;
 			message << bodyHits;
 			message << serverID;
@@ -1022,7 +1023,7 @@ void Worm::doDamage(float damage)
 	{
 		m_playDeathAnimation = true;
 		// send death message
-		sf::Packet message = createObjectMessage(WM_Death);
+		DataStream message = createObjectMessage(WM_Death);
 		broadcastMessage(message);
 	}
 }
@@ -1032,13 +1033,13 @@ void Worm::onDestruction()
 	getScene()->m_pathfindingManager.deletePathRequest(m_pathRequestId);
 }
 
-void Worm::aggroOnPlayer(int serverID)
+void Worm::aggroOnPlayer(ClientId serverID)
 {
 	if (m_aggro && m_targetClientId == serverID)
 		return; // already hunting target
 
 	// check if host
-	if (Client::getInstance()->m_clientId == serverID)
+	if (Client::getInstance()->getClientId() == serverID)
 	{
 		changeState_host();
 		m_aggro = true;

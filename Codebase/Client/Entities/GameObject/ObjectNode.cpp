@@ -100,7 +100,7 @@ void ObjectNode::detachFromParent()
 
 void ObjectNode::clearChildren()
 {
-	for (int i = m_nodes.size() - 1; i >= 0; i--)
+	for (int i = (int)m_nodes.size() - 1; i >= 0; i--)
 		removeChild(i);
 }
 

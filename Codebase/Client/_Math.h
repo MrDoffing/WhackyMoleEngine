@@ -1,6 +1,12 @@
 #pragma once
 #include <random>
 
+/* Normalizes vector and returns it */
+static float3 Normalize(float3 v) {
+	v.Normalize();
+	return v;
+}
+
 /* Modulus operation that also affects negative values */
 static float Mod(float v, float mod)
 {
@@ -18,7 +24,7 @@ static int Mod(int v, int mod)
 }
 
 /* Generate a random int between low to high */
-static float RandomInt(int low, int high)
+static int RandomInt(int low, int high)
 {
 	int randomInt = low + Mod(rand(), (high - low + 1));
 	return randomInt;
@@ -63,6 +69,17 @@ static float RadianToDegree(float rad)
 static float DegreeToRadian(float deg)
 {
 	return deg * (DirectX::XM_PI / 180.f);
+}
+
+static float3 CreateVectorFromCone(float3 coneDirection, float coneAngle, float forwardRotationAngle) {
+	float3 perpendicularVector = float3::Transform(float3(1, 0, 0), float4x4::CreateLookAt(float3(0.f), coneDirection, float3::Up));
+
+	float3 coneVector = float3::TransformNormal(
+		float3::TransformNormal(
+			coneDirection,
+			float4x4::CreateFromAxisAngle(perpendicularVector, coneAngle)),
+		float4x4::CreateFromAxisAngle(coneDirection, forwardRotationAngle));
+	return Normalize(coneVector);
 }
 
 // Taken from: https://en.wikipedia.org/wiki/Conversion_between_quaternions_and_Euler_angles

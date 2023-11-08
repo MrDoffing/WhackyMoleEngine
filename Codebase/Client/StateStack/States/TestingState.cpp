@@ -106,7 +106,7 @@ void TestingState::init()
 
 	m_grapplingHookMeshTest.load("grapplingHook.fbx");
 	m_grapplingHookMeshTest.setPosition(float3(3.5f, -1.f, 0.f));
-	m_grapplingHookMeshTest.setScale(0.03);
+	m_grapplingHookMeshTest.setScale(0.03f);
 
 	m_pickaxeMeshTest.load("PickaxeAnimated.fbx");
 	m_pickaxeMeshTest.setPosition(float3(4.5f, -1.f, 0.f));

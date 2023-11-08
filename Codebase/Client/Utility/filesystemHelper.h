@@ -4,14 +4,10 @@
 #include <Windows.h>
 #include <vector>
 #include <string>
+#include "WStringConvertHelper.h"
 
 namespace SimpleFilesystem
 {
-
-	static std::wstring str2wstr(const std::string& s)
-	{
-		return std::wstring(s.begin(), s.end());
-	}
 
 	static bool getFileDesc(std::string path, struct stat& desc)
 	{

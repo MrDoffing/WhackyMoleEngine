@@ -67,7 +67,7 @@ void PlayModeUIState::update(double dt)
 	// Back button
 	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
 	{
-		Client::getInstance()->resetClientInfo();
+		Client::getInstance()->disconnect();
 		pop_multi<StartUIState>(false);
 	}
 
@@ -83,7 +83,7 @@ void PlayModeUIState::update(double dt)
 
 	m_sandboxCard->updateInteraction(dt);
 	if (m_sandboxCard->checkMouseClick()) {
-		Client::getInstance()->resetClientInfo(); // disconnect client when launching sandbox mode. Will reconnect when returning to menu.
+		Client::getInstance()->disconnect(); // TODO: find a way to play in sandbox without disconnecting
 		StartGameEvent event;
 		event.dispatch();
 	}

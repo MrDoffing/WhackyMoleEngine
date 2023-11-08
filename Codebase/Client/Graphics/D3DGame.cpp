@@ -92,7 +92,7 @@ HWND D3DGame::getHandle() const
 	return m_hMainWnd;
 }
 
-void D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight)
+bool D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight)
 {
 	ErrorLogger::initilize();
 
@@ -105,6 +105,41 @@ void D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight
 	FontLoader::getInstance()->initilize();
 
 	Settings::loadAllSettings();
+
+	// SteamAPI setup
+	if (SteamAPI_RestartAppIfNecessary(k_uAppIdInvalid))
+	{
+		// if Steam is not running or the game wasn't started through Steam, SteamAPI_RestartAppIfNecessary starts the 
+		// local Steam client and also launches this game again.
+
+		// Once you get a public Steam AppID assigned for this game, you need to replace k_uAppIdInvalid with it and
+		// removed steam_appid.txt from the game depot.
+
+		return false;
+	}
+	if (!SteamAPI_Init())
+	{
+		std::cout << "Fatal Error: Steam must be running to play this game (SteamAPI_Init() failed)." << std::endl;
+		return false;
+	}
+	// Ensure that the user has logged into Steam. This will always return true if the game is launched
+	// from Steam, but if Steam is at the login prompt when you run your game from the debugger, it
+	// will return false.
+	if (!SteamUser()->BLoggedOn())
+	{
+		std::cout << "Fatal Error: Steam user must be logged in to play this game (SteamUser()->BLoggedOn() returned false)." << std::endl;
+		return false;
+	}
+
+	SteamNetworkingSockets()->InitAuthentication(); // needed to connect to server
+
+	return true;
+}
+
+void D3DGame::shutdown()
+{
+	// Shutdown the SteamAPI
+	SteamAPI_Shutdown();
 }
 
 int D3DGame::run()
@@ -118,6 +153,7 @@ int D3DGame::run()
 
 	bool showGraphs = false;
 	bool showTimings = false;
+	bool showNetworkStats = false;
 	bool showRendering = false;
 	bool showGamePadSettings = false;
 	bool showPvdConnctor = false;
@@ -140,6 +176,9 @@ int D3DGame::run()
 			Profiler::getInstance()->benchmarkStartTimeStamp("Game Loop");
 			m_timer.update();
 			double dt = m_timer.getDt();
+
+			//Steam API Callbacks
+			SteamAPI_RunCallbacks();
 
 			/* -- Update -- */
 			Profiler::start("Update");
@@ -187,6 +226,7 @@ int D3DGame::run()
 					{
 						ImGui::Checkbox("Profiler Graphs", &showGraphs);
 						ImGui::Checkbox("Profiler Timings", &showTimings);
+						ImGui::Checkbox("Profiler Network Stats", &showNetworkStats);
 						ImGui::Checkbox("Rendering", &showRendering);
 						ImGui::Checkbox("GamePad", &showGamePadSettings);
 						ImGui::Checkbox("Pvd Connector", &showPvdConnctor);
@@ -232,6 +272,12 @@ int D3DGame::run()
 				}
 				ImGui::End();
 			}
+			if (showNetworkStats) {
+				if (ImGui::Begin("Network Profiler")) {
+					Client::getInstance()->imguiNetworkStats();
+				}
+				ImGui::End();
+			}
 			if (showGamePadSettings)
 			{
 				if (ImGui::Begin("GamePad Settings", &showGamePadSettings, ImGuiWindowFlags_AlwaysAutoResize))
@@ -273,7 +319,9 @@ int D3DGame::run()
 			Profiler::getInstance()->benchmarkStopTimeStamp("Update");
 
 			//Update network client
+			Profiler::start("Client Network");
 			Client::getInstance()->update(dt);
+			Profiler::stop();
 
 			/* -- Draw -- */
 			GPUProfiler::start("Game Loop");
@@ -336,6 +384,8 @@ int D3DGame::run()
 	// wait for threads to be ready for exit
 	MeshRepository::getInstance()->abortPreload();
 	AnimationRepository::getInstance()->abortPreload();
+
+	shutdown();
 
 	return (int)msg.wParam;
 }
@@ -441,6 +491,14 @@ void D3DGame::imgui_properties()
 	}
 }
 
+void D3DGame::OnGameOverlayActivated(GameOverlayActivated_t* pCallback)
+{
+	if (pCallback->m_bActive)
+		printf("Steam overlay activated\n");
+	else
+		printf("Steam overlay disabled\n");
+}
+
 D3DGame::D3DGame()
 {
 	EventListener::attach<WinResizeEvent>();
@@ -449,4 +507,7 @@ D3DGame::D3DGame()
 	EventListener::attach<WinAltEnterEvent>();
 }
 
-D3DGame::~D3DGame() { }
+D3DGame::~D3DGame() 
+{
+	
+}

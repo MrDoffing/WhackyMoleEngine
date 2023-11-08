@@ -141,13 +141,15 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 						m_scene.m_heldDynamite = m_scene.createGameObject<Dynamite>();
 
 					m_scene.m_heldDynamite->InitPhysics();
+					m_scene.m_heldDynamite->initPhysicsFilter();	// sets filter flag so don't collide with PlayerClient
 					m_scene.m_heldDynamite->physicsActive(false);
 					m_scene.m_heldDynamite->setRotation(camera.getRotation());
 					m_scene.m_heldDynamite->setPosition(dynamitePos);
 					m_scene.m_heldDynamite->setHeld(true);
 					m_scene.m_heldDynamite->setColor(Client::getInstance()->m_playerColor);
-					m_scene.m_heldDynamite->setOwner(Client::getInstance()->m_clientId);
-					m_scene.m_heldDynamite->setDynamiteId(std::stoi(std::to_string(Client::getInstance()->m_clientId) + std::to_string(m_dynamiteCounter++)));
+					m_scene.m_heldDynamite->setOwner(Client::getInstance()->getClientId());
+					//m_scene.m_heldDynamite->setDynamiteId(std::stoi(std::to_string(Client::getInstance()->getClientId()) + std::to_string(m_dynamiteCounter++)));
+					m_scene.m_heldDynamite->setDynamiteNetworkId(Client::getInstance()->generateNetworkId());
 					m_scene.m_heldDynamite->igniteFuse(m_bombFuseTime);
 
 					Client::getInstance()->addToClientDynamites(m_scene.m_heldDynamite);
@@ -232,7 +234,7 @@ void SceneManager::updateEnemies(double dt)
 			}
 		}
 
-		if (!enemyExists && enemies->at(i).id != Client::getInstance()->m_clientId)
+		if (!enemyExists && enemies->at(i).id != Client::getInstance()->getClientId())
 		{
 			std::shared_ptr<EnemyPlayer> newEnemy = std::make_shared<EnemyPlayer>(enemies->at(i).id, enemies->at(i).name, enemies->at(i).pos, enemies->at(i).rot, enemies->at(i).dir, enemies->at(i).color, enemies->at(i).health);
 			m_scene.m_enemyDummies.push_back(newEnemy);
@@ -284,20 +286,17 @@ void SceneManager::updateBombs(double dt)
 {
 	const std::vector<std::shared_ptr<Dynamite>>* activeBombs = m_scene.getGameObjects<Dynamite>();
 	std::shared_ptr<std::deque<std::vector<NetShared::PlayerBomb>>> enemyBombs = Client::getInstance()->m_bombDataStream;
-	std::shared_ptr<std::mutex> bombMutex = Client::getInstance()->m_enemyBombMutex;
 
 	while (enemyBombs->size() > 0)
 	{
 		std::vector<NetShared::PlayerBomb> bombSnapshot = enemyBombs->front();
 
-		bombMutex->lock();
 		enemyBombs->pop_front();
-		bombMutex->unlock();
 
 		// Check if theres a bomb in the scene that weren't referred to => DELETE IT
 		for (int i = 0; i < activeBombs->size(); i++)
 		{
-			if (activeBombs->at(i)->getOwner() != Client::getInstance()->m_clientId)
+			if (activeBombs->at(i)->getOwner() != Client::getInstance()->getClientId())
 			{
 				bool existsInStream = false;
 
@@ -305,7 +304,7 @@ void SceneManager::updateBombs(double dt)
 				{
 					NetShared::PlayerBomb bomb = bombSnapshot.at(index);
 
-					if (activeBombs->at(i)->getDynamiteId() == bomb.bombId)
+					if (activeBombs->at(i)->getDynamiteNetworkId() == bomb.bombNetworkId)
 					{
 						existsInStream = true;
 						activeBombs->at(i)->lerpToPos(bomb.position);
@@ -326,12 +325,12 @@ void SceneManager::updateBombs(double dt)
 		{
 			NetShared::PlayerBomb bomb = bombSnapshot.at(index);
 
-			if (bomb.ownerId != Client::getInstance()->m_clientId)
+			if (bomb.ownerId != Client::getInstance()->getClientId())
 			{
 				bool existsInScene = false;
 
 				for (int i = 0; i < activeBombs->size(); i++)
-					if (bomb.bombId == activeBombs->at(i)->getDynamiteId())
+					if (bomb.bombNetworkId == activeBombs->at(i)->getDynamiteNetworkId())
 						existsInScene = true;
 
 				// It doesn't exist in the scene => Create it!
@@ -346,7 +345,7 @@ void SceneManager::updateBombs(double dt)
 					tempBomb->jumpToPos(bomb.position);
 					tempBomb->physicsActive(false);
 					tempBomb->setOwner(bomb.ownerId);
-					tempBomb->setDynamiteId(bomb.bombId);
+					tempBomb->setDynamiteNetworkId(bomb.bombNetworkId);
 					tempBomb->igniteFuse(bomb.fuseTime);
 					tempBomb->setScale(float3(1) * bomb.scale);
 				}
@@ -368,20 +367,17 @@ void SceneManager::updateMineralDrops(double dt)
 	const std::vector<std::shared_ptr<MineralShard>>* activeMineralShards = m_scene.getGameObjects<MineralShard>();
 
 	std::shared_ptr<std::deque<std::vector<NetShared::MineralDropData>>> allMineralDrops = Client::getInstance()->m_allMineralStream;
-	std::shared_ptr<std::mutex> mineralDropMutex = Client::getInstance()->m_allMineralDropMutex;
 
 	while (allMineralDrops->size() > 0)
 	{
 		std::vector<NetShared::MineralDropData> shardsSnapShot = allMineralDrops->front();
 
-		mineralDropMutex->lock();
 		allMineralDrops->pop_front();
-		mineralDropMutex->unlock();
 
 		// Check if theres a shard in the scene that weren't referred to => DELETE IT
 		for (int i = 0; i < activeMineralShards->size(); i++)
 		{
-			if (activeMineralShards->at(i)->getOwnerId() != Client::getInstance()->m_clientId)
+			if (activeMineralShards->at(i)->getOwnerId() != Client::getInstance()->getClientId())
 			{
 				bool existsInStream = false;
 
@@ -410,7 +406,7 @@ void SceneManager::updateMineralDrops(double dt)
 		{
 			NetShared::MineralDropData shard = shardsSnapShot.at(index);
 
-			if (shard.ownerId != Client::getInstance()->m_clientId)
+			if (shard.ownerId != Client::getInstance()->getClientId())
 			{
 				bool existsInScene = false;
 
@@ -474,9 +470,7 @@ void SceneManager::updateDrops()
 			}
 		}
 
-		Client::getInstance()->m_dropEventsMutex->lock();
 		dropEvents->pop_front();
-		Client::getInstance()->m_dropEventsMutex->unlock();
 	}
 }
 
@@ -489,7 +483,7 @@ void SceneManager::updatePowerups(double dt)
 		NetworkPowerupBox b = boxes->front();
 		if (b.dmg == 0)
 		{
-			generatePowerupBox(b.networkId, (PowerupType)b.type, b.health);
+			generatePowerupBox(b.networkId, (PowerupType)b.type, (float)b.health);
 		}
 		else
 		{
@@ -504,9 +498,7 @@ void SceneManager::updatePowerups(double dt)
 			}
 		}
 
-		Client::getInstance()->m_powerupBoxMutex->lock();
 		boxes->pop_front();
-		Client::getInstance()->m_powerupBoxMutex->unlock();
 	}
 
 
@@ -539,7 +531,7 @@ void SceneManager::updatePowerups(double dt)
 				}
 
 				// Store powerup
-				bool isLocalClient = (p.claimId == Client::getInstance()->m_clientId);
+				bool isLocalClient = (p.claimId == Client::getInstance()->getClientId());
 				if (isLocalClient) {
 					if (m_storedPowerups.size() < m_powerupStorageCapacity) // if has capacity
 						m_storedPowerups.push_back(p);
@@ -566,7 +558,7 @@ void SceneManager::updatePowerups(double dt)
 				powerupEvent.isActivated = true;
 				powerupEvent.dispatch();
 
-				bool isLocalClient = (Client::getInstance()->m_clientId == p.claimId);
+				bool isLocalClient = (Client::getInstance()->getClientId() == p.claimId);
 				if (isLocalClient) {
 					// Play Sound
 					AudioController::getInstance()->quickPlay("mineral_pickup", 1.0f, 0.5f); // TODO: unikt ljud
@@ -577,9 +569,7 @@ void SceneManager::updatePowerups(double dt)
 			}
 		}
 
-		Client::getInstance()->m_powerupMutex->lock();
 		powerUps->pop_front();
-		Client::getInstance()->m_powerupMutex->unlock();
 	}
 
 	// Activate stored powerup
@@ -590,7 +580,7 @@ void SceneManager::updatePowerups(double dt)
 		p.messageType = NetworkPowerup::MessageType::Activate;
 
 		// send message to server
-		Client::getInstance()->sendTCPData(ClientToServer::packageType::ActivatePowerUp, p);
+		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::PowerUpEvent, p);
 	}
 
 	// Update powerup effect instances
@@ -626,26 +616,26 @@ void SceneManager::updateDecorDestruction()
 			}
 		}
 
-		Client::getInstance()->m_decorDestructionMutex->lock();
 		netIds->pop_front();
-		Client::getInstance()->m_decorDestructionMutex->unlock();
 	}
 }
 
 void SceneManager::updateNetworkTerrainDamage()
 {
-	std::vector<NetShared::Explosion>* explosion = &Client::getInstance()->m_explosions;
+	std::vector<NetShared::Explosion>* explosions = &Client::getInstance()->m_explosions;
 
-	while (explosion->size() > 0)
+	while (explosions->size() > 0)
 	{
-		if (explosion->at(explosion->size() - 1).explosionId != Client::getInstance()->m_clientId || Client::getInstance()->m_gameState == ClientGameState::spectateGame)
+		const NetShared::Explosion& explosion = explosions->back();
+		bool isLocalExplosion = (explosion.explosionId != Client::getInstance()->getClientId());
+		if (isLocalExplosion || Client::getInstance()->m_gameState == ClientGameState::spectateGame)
 		{
-			m_scene.m_mc->destroySphere(explosion->at(explosion->size() - 1).position, explosion->at(explosion->size() - 1).radius);
-			float3 explosionPos = explosion->at(explosion->size() - 1).position;
+			m_scene.m_mc->damageSphere(explosion.position, explosion.radius, 0.5f);
+			float3 explosionPos = explosion.position;
 
 			AudioController::getInstance()->quickPlay3D("rock_hit", explosionPos, 1.0f, RandomFloat(0.8f, 1.2f));
 		}
-		explosion->pop_back();
+		explosions->pop_back();
 	}
 }
 
@@ -661,7 +651,7 @@ void SceneManager::updateNetworkMinerals()
 			for (int j = 0; j < mineralEvents->size(); j++)
 			{
 				if (minerals->at(i)->getNetworkId() == mineralEvents->at(j).mineralId
-					&& mineralEvents->at(j).playerId != Client::getInstance()->m_clientId)
+					&& mineralEvents->at(j).playerId != Client::getInstance()->getClientId())
 				{
 					minerals->at(i)->takeDamage(mineralEvents->at(j).dmg, true);
 				}
@@ -778,6 +768,15 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 		std::shared_ptr<ImpenetrableBox> box = std::make_shared<ImpenetrableBox>((boxPositions[i] * 0.98f + float3(0.5f)) * m_scene.m_mc->getScale(), m_scene.m_mc->getScale());
 		m_scene.addGameObject(box);
 	}
+
+	// generate terrain meshes
+	if (m_scene.m_EnableTerrainCollision)
+		m_scene.m_mc->runAllMarchingCubes(*Physics::get());
+	else
+		m_scene.m_mc->runAllMarchingCubes();
+
+	// place decor
+	m_scene.m_mc->placeDecor();
 }
 
 void SceneManager::generateHotSpot()
@@ -798,7 +797,7 @@ void SceneManager::generateHotSpot()
 	MineralPlacer::placeHotspot(*m_scene.m_mc.get(), tempMinerals);
 }
 
-void SceneManager::generatePowerupBox(int id, PowerupType type, float health)
+void SceneManager::generatePowerupBox(UINT64 id, PowerupType type, float health)
 {
 	callSrand();
 	std::shared_ptr<PowerupBox> box = std::make_shared<PowerupBox>(health);
@@ -1153,7 +1152,7 @@ void SceneManager::createCave()
 		generateCave(caveScale, networkClient->m_lobbySettings.nrOfPlayers, networkClient->m_lobbySettings.seed, networkClient->m_placeInVector);
 
 		// Create worms if host
-		if (Client::getInstance()->m_clientId == Client::getInstance()->getPlayerStats(0).id)
+		if (Client::getInstance()->m_playerStats.size() > 0 && Client::getInstance()->getClientId() == Client::getInstance()->getPlayerStats(0).id)
 			createWorms(Client::getInstance()->m_lobbySettings.wormCount * Client::getInstance()->getPlayerStatCount());
 
 		m_syncedCaveCreated = true;
@@ -1173,7 +1172,7 @@ void SceneManager::createCave()
 		m_syncedCaveCreated = false;
 
 		// Create Worms
-		createWorms(10);
+		//createWorms(10);
 	}
 	}
 
@@ -1207,7 +1206,7 @@ void SceneManager::onEvent(const Event* e)
 			// clear all local client effects
 			for (size_t i = 0; i < m_powerupEffectInstances.size(); i++)
 			{
-				bool isLocalClient = (m_powerupEffectInstances[i].info.claimId == Client::getInstance()->m_clientId);
+				bool isLocalClient = (m_powerupEffectInstances[i].info.claimId == Client::getInstance()->getClientId());
 				if (isLocalClient) {
 					m_powerupEffectInstances[i].timer = 0; // deletion and event dispatch will trigger next update call.
 				}

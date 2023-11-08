@@ -1,38 +1,34 @@
 #pragma once
+#include "DataStream.h"
+
+typedef DataStream ObjectPacket;
 
 class NetworkObjectIdentifier {
 public:
-	enum ReservedIdentifier {
-		RI_Scene,
-		RI_LENGTH
-	};
 	enum NetworkClass {
 		NOT_Worm
 	};
 private:
-	static int s_networkIdentifierCounter;
 
-	int m_networkID = -1;
+	UINT64 m_networkID = 0;
 	bool m_isHost = false;
 
 protected:
 	// Message methods
-	sf::Packet createObjectMessage(int packetType) const;
-	void broadcastMessage(const sf::Packet& packet);
+	ObjectPacket createObjectMessage(int packetType) const;
+	void broadcastMessage(ObjectPacket& packet);
 
-	virtual void onMessage(int type, sf::Packet& message) = 0;
+	virtual void onMessage(int type, DataStream& message) = 0;
 
 public:
-	static int CreateNetworkID();
+	static UINT64 CreateNetworkID();
 
-	int getNetworkID() const;
-	void setHost(int networkID);
-	void setClient(int networkID);
+	UINT64 getNetworkID() const;
+	void setHost(UINT64 networkID);
+	void setClient(UINT64 networkID);
 	bool isHost() const;
 
 	void collectMessages();
 
 	NetworkObjectIdentifier();
-	// Create network object identifier from reserved identifier
-	NetworkObjectIdentifier(ReservedIdentifier reservedNetworkID);
 };

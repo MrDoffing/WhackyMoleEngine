@@ -124,7 +124,7 @@ void PlayerClient::onEvent(const Event* e)
 	if (Event_PowerupEffect::getEventID() == id)
 	{
 		const Event_PowerupEffect* data = static_cast<const Event_PowerupEffect*>(e);
-		bool isLocalClient = (data->clientId == Client::getInstance()->m_clientId);
+		bool isLocalClient = (data->clientId == Client::getInstance()->getClientId());
 		if (isLocalClient) {
 			// Handle powerup effect
 			PowerupType type = (PowerupType)data->type;
@@ -170,9 +170,27 @@ void PlayerClient::onEvent(const Event* e)
 	}
 }
 
+void PlayerClient::initPhysicsFilter()
+{
+	auto actor = m_characterController->getActor();
+	const physx::PxU32 numShapes = actor->getNbShapes();	// Should be one, but not taking more chances
+	physx::PxShape** shapes = (physx::PxShape**)malloc(sizeof(physx::PxShape*) * numShapes);
+	actor->getShapes(shapes, numShapes);
+
+	physx::PxFilterData filterData;
+	filterData.word2 = 1;
+	for (unsigned int i = 0; i < numShapes; i++)
+	{
+		physx::PxShape* shape = shapes[i];
+		shape->setSimulationFilterData(filterData);
+	}
+	free(shapes);
+}
+
 void PlayerClient::initialize()
 {
 	m_characterController = Physics::get()->createCharacterController(this, this);
+	initPhysicsFilter();
 
 	m_grapplingHook.link(SceneItem::getScene());
 	m_characterController->getActor()->userData = nullptr;
@@ -411,8 +429,7 @@ void PlayerClient::update(double dt)
 		m_timeNotOnGround += (float)dt;
 		if (isOnGround())
 		{
-			m_velocity.x = 0;
-			m_velocity.z = 0;
+			m_velocity *= 0; // reset velocity
 			m_timeNotOnGround = 0;
 		}
 	}
@@ -527,7 +544,7 @@ float PlayerClient::getMaxHealth() const
 	return m_maxHealth;
 }
 
-int PlayerClient::getId()
+ClientId PlayerClient::getId()
 {
 	return m_playerId;
 }
@@ -577,9 +594,9 @@ void PlayerClient::respawn()
 	sendMineralsToHUD();
 }
 
-void PlayerClient::takeDamage(float damage, int source, int target, NetShared::DamageType damageType)
+void PlayerClient::takeDamage(float damage, ClientId source, ClientId target, NetShared::DamageType damageType)
 {
-	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->m_clientId, damage, source, damageType);
+	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getClientId(), damage, source, damageType);
 	sendHealthFeedback();
 }
 
@@ -604,7 +621,7 @@ void PlayerClient::addMinerals(int nrOfMinerals)
 
 void PlayerClient::setId()
 {
-	m_playerId = Client::getInstance()->m_clientId;
+	m_playerId = Client::getInstance()->getClientId();
 }
 
 void PlayerClient::setRespawnPoint(float3 p)
@@ -623,8 +640,9 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 	// Check landing
 	bool flatGround = m_latestCollisionNormal.Dot(float3(0, 1, 0)) > m_slopeLimit; // is on flat ground
 	bool hookGrabbed = m_grapplingHook.getHookState() == GrapplingHook::HookState::Hook_Grabbed;
+	bool collidedWithGround = (flags & physx::PxControllerCollisionFlag::eCOLLISION_DOWN || flags & physx::PxControllerCollisionFlag::eCOLLISION_SIDES);
 
-	if ((flags & physx::PxControllerCollisionFlag::eCOLLISION_DOWN) && flatGround && !hookGrabbed)
+	if (collidedWithGround && flatGround && !hookGrabbed)
 	{
 		if (m_airTime > m_airTimeLimit)
 		{
@@ -642,7 +660,6 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 		m_onGround = false;
 	}
 
-	physx::PxControllerFilters();
 	physx::PxExtendedVec3 newPosition = m_characterController->getPosition();
 	Transformation::setPosition(float3((float)newPosition.x, (float)newPosition.y, (float)newPosition.z));
 }
@@ -702,7 +719,7 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 		{
 			m_currentAnimation = NetShared::AnimationEvent::AnimationType::Idle;
 			NetShared::AnimationEvent animation;
-			animation.playerId = Client::getInstance()->m_clientId;
+			animation.playerId = Client::getInstance()->getClientId();
 			animation.type = enumType;
 			animation.animationSpeed = speed;
 			Client::getInstance()->m_currentAnimation = animation;
@@ -712,7 +729,7 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 		{
 			m_currentAnimation = enumType;
 			NetShared::AnimationEvent animation;
-			animation.playerId = Client::getInstance()->m_clientId;
+			animation.playerId = Client::getInstance()->getClientId();
 			animation.type = enumType;
 			animation.animationSpeed = speed;
 			Client::getInstance()->m_currentAnimation = animation;
@@ -722,7 +739,7 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 		{
 			m_currentAnimation = enumType;
 			NetShared::AnimationEvent animation;
-			animation.playerId = Client::getInstance()->m_clientId;
+			animation.playerId = Client::getInstance()->getClientId();
 			animation.type = enumType;//NetShared::AnimationEvent::AnimationType::Sprint;
 			animation.animationSpeed = speed;
 			Client::getInstance()->m_currentAnimation = animation;
@@ -732,7 +749,7 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 	{
 		m_currentAnimation = enumType;
 		NetShared::AnimationEvent animation;
-		animation.playerId = Client::getInstance()->m_clientId;
+		animation.playerId = Client::getInstance()->getClientId();
 		animation.type = enumType;
 		animation.animationSpeed = speed;
 		Client::getInstance()->m_currentAnimation = animation;
@@ -912,7 +929,7 @@ void PlayerClient::pickaxeDestroyTerrain()
 		GP::getInstance()->startDigVibration();
 
 		// Destroy the terrain
-		scene->m_mc->destroySphere(intersectionPoint, pickaxeDestruction.radius);
+		scene->m_mc->damageSphere(intersectionPoint, pickaxeDestruction.radius, 0.5f);
 
 		pickaxeDestruction.position = intersectionPoint;
 		Client::getInstance()->addExplosion(pickaxeDestruction);
@@ -985,8 +1002,7 @@ bool PlayerClient::raycastForHitables()
 			box.position = boxes->at(i)->getCenterPosition();
 			box.type = boxes->at(i)->getPowerupType();
 
-			Client::getInstance()->m_tcpPacket << ClientToServer::packageType::DamagePowerupBox;
-			Client::getInstance()->m_tcpPacket << box;
+			Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::DamagePowerupBox, box);
 
 			GP::getInstance()->startMineralVibration();
 		}
@@ -1034,9 +1050,12 @@ void PlayerClient::sweepForEnemyPlayers()
 					if (temp->getClassID() == Identifier::GetClassID<EnemyPlayer>())
 					{
 						EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
-						int id = tempEnemy->getServerId();
+						ClientId id = tempEnemy->getServerId();
 
-						Client::getInstance()->dealDamageToPlayer(id, m_pickaxe.getStats().damage, Client::getInstance()->m_clientId, NetShared::DamageType::Pickaxe);
+						float pickaxeDamage = (isPowerupActive(PowerupType::FastPick) ? 
+							(m_pickaxe.getStats().damage / 5) * 2 : 
+							m_pickaxe.getStats().damage);
+						Client::getInstance()->dealDamageToPlayer(id, pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe);
 
 						tempEnemy->setHit(true);
 						RenderHitMarkerEvent event;
@@ -1087,7 +1106,7 @@ void PlayerClient::damageRayWorms()
 	{
 		float distance = m_pickaxe.getStats().hitRange; // pickaxe range
 		float3 iPos, iNorm;
-		worms[i]->damageRay(pos, dir, distance, iPos, iNorm, m_pickaxe.getStats().damage, Client::getInstance()->m_clientId);
+		worms[i]->damageRay(pos, dir, distance, iPos, iNorm, m_pickaxe.getStats().damage, Client::getInstance()->getClientId());
 	}
 }
 
@@ -1110,8 +1129,9 @@ void PlayerClient::dropMinerals()
 		force *= 2.f;
 		shard->addForce(force);
 
-		shard->setDropId(std::stoi(std::to_string(Client::getInstance()->m_clientId) + "0" + std::to_string(i + m_droppedShardId++)));
-		shard->setOwnerId(Client::getInstance()->m_clientId);
+		//shard->setDropId(std::stoi(std::to_string(Client::getInstance()->getClientId()) + "0" + std::to_string(i + m_droppedShardId++)));
+		shard->setDropId(Client::getInstance()->generateNetworkId());
+		shard->setOwnerId(Client::getInstance()->getClientId());
 		Client::getInstance()->addToClientMineralDropStream(shard);
 	}
 
