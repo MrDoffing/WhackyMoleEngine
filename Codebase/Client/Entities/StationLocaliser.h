@@ -28,7 +28,7 @@ private:
 	// Icons
 	SVGLoader m_arrow;
 	std::vector<SVGLoader> m_icons;
-	SVGLoader m_depositBackground;
+	SVGLoader m_hotspotBackground;
 
 private:
 

@@ -60,8 +60,9 @@ void StationLocaliser::update(double dt)
 			m_hotspotTimerFade = Clamp<float>(m_hotspotTimerFade - (float)dt * (1.f / m_timeEndFade), 0, 1);
 		m_hotspotIconAlpha = Map(m_hotspotTimerFade, 0, 1, 0, m_baseAlpha);
 
-		m_backgroundScaleFactor = Map(fmod(m_hotspotTimer, 1.f), 0, 1, 1.5f, 3.f);
-		m_backgroundAlphaFactor = 1 - fmod(m_hotspotTimer, 1.f);
+		float timeFactor = Map(sinf(m_hotspotTimer * 4), -1, 1, 0, 1);
+		m_backgroundScaleFactor = Map(timeFactor, 0, 1, 1.8f, 3.6f);
+		m_backgroundAlphaFactor = timeFactor;
 	}
 	else
 		m_backgroundAlphaFactor = 0;
@@ -152,26 +153,26 @@ void StationLocaliser::drawUI()
 		scaleFactor = Clamp<float>(scaleFactor, 0, 1);
 		float scale = Lerp(m_stationIcon_scaleRange.x, m_stationIcon_scaleRange.y, scaleFactor);
 		float iconAlpha = m_iconAlpha;
-		bool drawDepositBackground = false;
+		bool drawHotspotBackground = false;
 
 		//Only show the latest icon when a new hotspot spawns
 		if (i == minerals.size() - 1) {
 			iconAlpha = max(m_hotspotIconAlpha, m_iconAlpha);
-			drawDepositBackground = true;
+			drawHotspotBackground = true;
 		}
 
 		float4 hPos;
 		if (camera.isPointInsideFrustum(position, hPos)) {
 			float2 uv = float2(Map(hPos.x, -1, 1, 0, 1), 1 - Map(hPos.y, -1, 1, 0, 1)); // transform [-1, 1] -> [0, 1]
-			if (drawDepositBackground)
-				drawIcon(m_depositBackground, uv, 0, scale * m_backgroundScaleFactor, iconAlpha * m_backgroundAlphaFactor);
+			if (drawHotspotBackground)
+				drawIcon(m_hotspotBackground, uv, 0, scale * m_backgroundScaleFactor, iconAlpha * m_backgroundAlphaFactor);
 			drawIcon(m_icons[1], uv, 0, scale, iconAlpha);
 		}
 		else {
 			float angle = 0;
 			float2 uv = camera.getScreenEdgeCoordinateFromWorldPosition(position, 0.25f, angle);
-			if (drawDepositBackground)
-				drawIcon(m_depositBackground, uv, 0, scale * m_backgroundScaleFactor, iconAlpha * m_backgroundAlphaFactor);
+			if (drawHotspotBackground)
+				drawIcon(m_hotspotBackground, uv, 0, scale * m_backgroundScaleFactor, iconAlpha * m_backgroundAlphaFactor);
 			drawIcon(m_icons[1], uv, 0, scale, iconAlpha);
 			drawIcon(m_arrow,
 				uv + float2(cos(-angle) / camera.projectionProperties().m_aspectRatio, sin(-angle)) * 400 * scale / clientSize,
@@ -188,5 +189,5 @@ StationLocaliser::StationLocaliser()
 	m_icons.push_back(SVGLoader(GridPosition(float2(), float2(300.0f, 300.0f)), L"depositIconV2.svg"));
 	m_icons.push_back(SVGLoader(GridPosition(float2(), float2(300.0f, 300.0f)), L"minerals.svg"));
 	m_arrow = SVGLoader(GridPosition(float2(), float2(200.0f, 200.0f)), L"arrowV2.svg");
-	m_depositBackground = SVGLoader(GridPosition(float2(), float2(200.0f, 200.0f)), L"depositBackground.svg");
+	m_hotspotBackground = SVGLoader(GridPosition(float2(), float2(200.0f, 200.0f)), L"hotspotBackground.svg");
 }
