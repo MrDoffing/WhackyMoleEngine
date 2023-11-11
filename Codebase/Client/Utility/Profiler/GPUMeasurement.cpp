@@ -46,17 +46,11 @@ size_t GPUMeasurement::getQueryQueueSize() const
 	return m_queries.size();
 }
 
-void GPUMeasurement::update(double dt)
+bool GPUMeasurement::attemptFetchingMeasurement()
 {
-	while (!m_queries.empty() && m_queries.front().ready)
+	if (!m_queries.empty() && m_queries.front().ready && !m_queries.front().fetched)
 	{
 		TimeMeasurement& measurement = m_queries.front();
-		if (measurement.disjointQuery.Get())
-		{
-			HRESULT hr = Graphics3D::GetData(measurement.disjointQuery.Get(), &measurement.disjointData, sizeof(D3D11_QUERY_DATA_TIMESTAMP_DISJOINT), 0);
-			if (hr == S_OK)
-				measurement.disjointQuery.Reset();
-		}
 		if (measurement.beforeQuery.Get())
 		{
 			HRESULT hr = Graphics3D::GetData(measurement.beforeQuery.Get(), &measurement.beforeData, sizeof(UINT64), 0);
@@ -70,38 +64,53 @@ void GPUMeasurement::update(double dt)
 				measurement.afterQuery.Reset();
 		}
 
-		if (measurement.disjointQuery.Get() == nullptr &&
+		if (/*measurement.disjointQuery.Get() == nullptr &&*/
 			measurement.beforeQuery.Get() == nullptr &&
 			measurement.afterQuery.Get() == nullptr)
 		{
-			// calc time
-			if (!measurement.disjointData.Disjoint) // if valid
-			{
-				double time = (double)(measurement.afterData - measurement.beforeData) / measurement.disjointData.Frequency; // microseconds
-
-				if (m_frameCount == 0)
-					m_highFrame = time, m_lowFrame = time;
-				else
-					m_highFrame = max(m_highFrame, time), m_lowFrame = min(m_lowFrame, time);
-				m_frameAccumulation += time;
-				m_frameCount++;
-			}
-			// remove
-			m_queries.pop();
+			measurement.fetched = true;
+			return true;
 		}
-		else
-			break; // stop checking queries
 	}
+	return false;
 }
 
-void GPUMeasurement::begin()
+bool GPUMeasurement::handleFrameQuery(UINT64 frameIdx, const D3D11_QUERY_DATA_TIMESTAMP_DISJOINT& frameMeasureInfo)
+{
+	if (m_queries.empty())
+		return true; // dont need to handle frame
+	TimeMeasurement& measurement = m_queries.front();
+	if (measurement.frameIdx != frameIdx)
+		return true; // front measurement not relevant to frame
+	if (!measurement.fetched)
+		return false; // not ready to handle measurement
+
+	// calc time
+	if (!frameMeasureInfo.Disjoint) // if valid
+	{
+		double time = (double)(measurement.afterData - measurement.beforeData) / frameMeasureInfo.Frequency; // microseconds
+
+		if (m_frameCount == 0)
+			m_highFrame = time, m_lowFrame = time;
+		else
+			m_highFrame = max(m_highFrame, time), m_lowFrame = min(m_lowFrame, time);
+		m_frameAccumulation += time;
+		m_frameCount++;
+	}
+	// remove
+	m_queries.pop();
+
+	return true; // handled frame measurement
+}
+
+void GPUMeasurement::begin(UINT64 _frameIdx)
 {
 	// create queries
 	m_queries.push(TimeMeasurement());
 	m_queries.back().create();
 
 	// begin measure
-	m_queries.back().begin();
+	m_queries.back().begin(_frameIdx);
 }
 
 void GPUMeasurement::end()
@@ -137,22 +146,23 @@ GPUMeasurement::GPUMeasurement(std::string _name)
 	m_identifier = _name;
 }
 
-void GPUMeasurement::TimeMeasurement::begin()
+void GPUMeasurement::TimeMeasurement::begin(UINT64 _frameIdx)
 {
-	Graphics3D::Begin(disjointQuery.Get());
+	frameIdx = _frameIdx;
+	//Graphics3D::Begin(disjointQuery.Get());
 	Graphics3D::End(beforeQuery.Get());
 }
 
 void GPUMeasurement::TimeMeasurement::end()
 {
 	Graphics3D::End(afterQuery.Get());
-	Graphics3D::End(disjointQuery.Get());
+	//Graphics3D::End(disjointQuery.Get());
 	ready = true;
 }
 
 void GPUMeasurement::TimeMeasurement::create()
 {
-	createTimestampQuery(disjointQuery.ReleaseAndGetAddressOf(), D3D11_QUERY::D3D11_QUERY_TIMESTAMP_DISJOINT);
+	//createTimestampQuery(disjointQuery.ReleaseAndGetAddressOf(), D3D11_QUERY::D3D11_QUERY_TIMESTAMP_DISJOINT);
 	createTimestampQuery(beforeQuery.ReleaseAndGetAddressOf(), D3D11_QUERY::D3D11_QUERY_TIMESTAMP);
 	createTimestampQuery(afterQuery.ReleaseAndGetAddressOf(), D3D11_QUERY::D3D11_QUERY_TIMESTAMP);
 }

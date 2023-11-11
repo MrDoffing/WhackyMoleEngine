@@ -25,6 +25,19 @@ private:
 	};
 	std::vector<MeasurementMetric> m_metrics;
 
+	struct DisjointFrameInfo {
+		// disjoint query for evaluating timestamp health and gpu frequency (should be called once per frame)
+		Microsoft::WRL::ComPtr<ID3D11Query> m_disjointQuery;
+		D3D11_QUERY_DATA_TIMESTAMP_DISJOINT m_disjointData;
+		bool m_disjointQueryActive = false;
+		bool m_fetched = false;
+		UINT64 m_frameIdx = 0;
+	};
+	std::list<DisjointFrameInfo> m_disjointFrameQueries; // contains all disjoint queries
+
+	bool m_disjointQueryActive = false; // is in middle of begin/end call of disjoint query
+	UINT64 m_frameCounter = 0;
+
 private: // PRIVATE FUNCTIONS
 
 	//... Secret function, no peeking
@@ -50,6 +63,9 @@ public:
 
 	//Enable or disable our profiling
 	void setRecording(bool);
+
+	void beginDisjointQuery();
+	void endDisjointQuery();
 
 	//Imgui
 	void imgui_profile();

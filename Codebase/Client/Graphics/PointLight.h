@@ -10,7 +10,7 @@ struct PointLightBufferData {
 	float4 m_diffuseColor = float4(1.f);
 	float4 m_specularColor = float4(0.5f);
 
-	float4 calcScreenUVRect(float4x4 viewMat, float4x4 projectionMat, float nearPlane) 
+	float4 calcScreenUVRect(const float4x4& viewMat, const float4x4& projectionMat, float nearPlane) 
 	{
 		// calc sphere corners
 		float3 pos = m_position;

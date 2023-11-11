@@ -14,7 +14,7 @@ struct SpotlightBufferData {
 	float padding = 0;
 	float4x4 viewMat;
 
-	float4 calcScreenUVRect(float4x4 viewMat, float4x4 projectionMat, float nearPlane)
+	float4 calcScreenUVRect(const float4x4& viewMat, const float4x4& projectionMat, float nearPlane)
 	{
 		// calc cone corners
 		float3 pos = m_position;

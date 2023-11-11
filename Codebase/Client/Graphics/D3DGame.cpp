@@ -324,6 +324,7 @@ int D3DGame::run()
 			Profiler::stop();
 
 			/* -- Draw -- */
+			GPUProfiler::getInstance()->beginDisjointQuery();
 			GPUProfiler::start("Game Loop");
 			Profiler::start("Draw");
 			Profiler::getInstance()->benchmarkStartTimeStamp("Draw");
@@ -378,6 +379,7 @@ int D3DGame::run()
 			Profiler::stop();
 			Profiler::getInstance()->benchmarkStopTimeStamp("Game Loop");
 			GPUProfiler::stop("Game Loop");
+			GPUProfiler::getInstance()->endDisjointQuery();
 		}
 	}
 
