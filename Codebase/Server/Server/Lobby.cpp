@@ -497,6 +497,9 @@ bool Lobby::connect(std::shared_ptr<GameClientConnection> client)
 		std::cout << "Warning: Client " << client->getId() << " is already in a lobby!" << std::endl;
 		return false;
 	}
+	std::shared_ptr<ClientConnection> clientConnection = client->getConnection();
+	if (clientConnection.get() == nullptr)
+		return false;
 
 	if (m_inGame) {
 		// join as spectator
@@ -504,10 +507,10 @@ bool Lobby::connect(std::shared_ptr<GameClientConnection> client)
 
 		std::cout << client->getName() << " (" << client->getId() << ") " << "has started spectating lobby " << getID() << std::endl;
 
-		DataStream packet = client->getConnection()->createMessage(ServerToClient::packageType::SpectateLobby);
+		DataStream packet = clientConnection->createMessage(ServerToClient::packageType::SpectateLobby);
 		packet << getID();
 		packet << getLobbySettings();
-		client->getConnection()->send(packet);
+		clientConnection->send(packet);
 	}
 	else {
 		// in lobby
@@ -518,10 +521,10 @@ bool Lobby::connect(std::shared_ptr<GameClientConnection> client)
 			std::cout << client->getName() << " (" << client->getId() << ") " << "has been transfered to lobby " << getID() << " as spectator" << std::endl;
 
 			// notify client
-			DataStream packet = client->getConnection()->createMessage(ServerToClient::packageType::LobbyId);
+			DataStream packet = clientConnection->createMessage(ServerToClient::packageType::LobbyId);
 			packet << getID();
 			packet << (uint8_t)ClientPlayerType::Spectator;
-			client->getConnection()->send(packet);
+			clientConnection->send(packet);
 		}
 		else {
 			// join as player
@@ -530,10 +533,10 @@ bool Lobby::connect(std::shared_ptr<GameClientConnection> client)
 			std::cout << client->getName() << " (" << client->getId() << ") " << "has been transfered to lobby " << getID() << std::endl;
 
 			// notify client
-			DataStream packet = client->getConnection()->createMessage(ServerToClient::packageType::LobbyId);
+			DataStream packet = clientConnection->createMessage(ServerToClient::packageType::LobbyId);
 			packet << getID();
 			packet << (uint8_t)ClientPlayerType::Player;
-			client->getConnection()->send(packet);
+			clientConnection->send(packet);
 		}
 	}
 	client->setConnectedLobbyId(getID());
