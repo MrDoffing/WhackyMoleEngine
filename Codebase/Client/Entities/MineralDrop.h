@@ -9,8 +9,8 @@ private:
 	std::string m_modelName; 
 	int m_minerals = 0; 
 	virtual void _draw(const float4x4& matrix) override;
-	UINT64 m_id = NULL;
-	ClientId m_dropSource = 0;
+	NetworkID m_id = NETWORK_ID_NULL;
+	ClientID m_dropSource = CLIENT_ID_NULL;
 public:
 	MineralDrop(float3 pos, float scale, int minerals);
 	~MineralDrop();
@@ -19,9 +19,9 @@ public:
 	int getMinerals();
 	void setMinerals(int nr);
 	void addMinerals(int nr);
-	void setSource(ClientId s);
-	void setId(UINT64 id);
-	UINT64 getDropId();
+	void setSource(ClientID s);
+	void setId(NetworkID id);
+	NetworkID getDropId();
 	void setModelName(std::string name);
 	void setColor(float3 color);
 	static void playPickupSound();

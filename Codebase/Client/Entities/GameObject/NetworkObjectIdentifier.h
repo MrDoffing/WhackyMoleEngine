@@ -1,5 +1,6 @@
 #pragma once
 #include "DataStream.h"
+#include "NetworkIdSystemDefines.h"
 
 typedef DataStream ObjectPacket;
 
@@ -10,7 +11,7 @@ public:
 	};
 private:
 
-	UINT64 m_networkID = 0;
+	NetworkID m_networkID = NETWORK_ID_NULL;
 	bool m_isHost = false;
 
 protected:
@@ -21,11 +22,11 @@ protected:
 	virtual void onMessage(int type, DataStream& message) = 0;
 
 public:
-	static UINT64 CreateNetworkID();
+	static NetworkID CreateNetworkID();
 
-	UINT64 getNetworkID() const;
-	void setHost(UINT64 networkID);
-	void setClient(UINT64 networkID);
+	NetworkID getNetworkID() const;
+	void setHost(NetworkID networkID);
+	void setClient(NetworkID networkID);
 	bool isHost() const;
 
 	void collectMessages();

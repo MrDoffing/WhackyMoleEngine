@@ -51,7 +51,7 @@ template<typename TYPE>
 inline const std::vector<std::shared_ptr<TYPE>>* ObjectRoot::getGameObjects()
 {
 	int cid = Identifier::GetClassID<TYPE>();
-	if (cid == -1)
+	if (cid == CLASS_ID_NULL)
 	{
 		ErrorLogger::logWarning("(ObjectRoot::getGameObjects) Failed fetching gameobject list of specific type! Has Invalid ClassID!");
 		return nullptr;

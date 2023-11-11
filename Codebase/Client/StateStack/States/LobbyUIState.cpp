@@ -55,9 +55,9 @@ bool LobbyUIState::isNumber(const std::wstring& str)
 	return isNumber;
 }
 
-void LobbyUIState::setColorSelectionSectionPosition(ClientId clientId)
+void LobbyUIState::setColorSelectionSectionPosition(ClientID clientId)
 {
-	if (clientId == 0)
+	if (clientId == CLIENT_ID_NULL)
 		return;
 
 	float itemHeight = 25;
@@ -87,7 +87,7 @@ void LobbyUIState::setColorSelectionSectionPosition(ClientId clientId)
 	}
 }
 
-void LobbyUIState::updatePlayerBackground(ClientId clientId)
+void LobbyUIState::updatePlayerBackground(ClientID clientId)
 {
 	// find index
 	const std::vector<ServerToClient::ReadySet>& players = Client::getInstance()->m_readySet;
@@ -1105,7 +1105,7 @@ void LobbyUIState::drawUI()
 
 void LobbyUIState::play()
 {
-	/*if (Client::getInstance()->m_lobbyId == UINT8_MAX)
+	/*if (Client::getInstance()->m_lobbyId == LOBBY_ID_NULL)
 	{
 		pop_one(false);
 	}*/

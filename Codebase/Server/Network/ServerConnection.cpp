@@ -196,7 +196,7 @@ std::string ServerConnection::prettyPrintBytes(float bytes)
 	return std::string(txt, chCount);
 }
 
-ClientId ServerConnection::getClientId() const
+ClientID ServerConnection::getClientId() const
 {
 	return m_clientId;
 }

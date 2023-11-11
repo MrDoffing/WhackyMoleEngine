@@ -41,7 +41,7 @@ private:
 	ConstantBuffer<ObjectBufferData> m_objectBuffer;
 
 	// Network sync
-	UINT64 m_networkId = 0;
+	NetworkID m_networkId = NETWORK_ID_NULL;
 	int m_shardCount = 0;
 
 	struct ImGuiEditProperties {
@@ -81,8 +81,8 @@ public:
 	void setParticleMesh(std::string meshName);
 	void setColor(float3 color);
 
-	void setNetworkId(UINT64 id);
-	UINT64 getNetworkId() const;
+	void setNetworkId(NetworkID id);
+	NetworkID getNetworkId() const;
 
 
 	void takeDamage(int damage, bool networkDamage = false);

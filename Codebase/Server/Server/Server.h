@@ -13,31 +13,33 @@ class Server : public Network
 private:
 	/* Vectors */
 	std::vector<std::shared_ptr<Lobby>> m_lobbys;
+	const size_t m_lobbiesCapacity = 128;
 	std::vector<std::shared_ptr<GameClientConnection>> m_clients;
 	std::vector<std::shared_ptr<ClientGroup>> m_clientGroups;
+	const size_t m_clientGroupsCapacity = 10000ull;
 
 	/* Matchmaking */
 	std::vector<Matchmaking::ClientItem> m_matchmaking_clients;
 	std::vector<Matchmaking::GroupItem> m_matchmaking_groups;
 
 	/* Lobby functions */
-	// Creates lobby and returns lobby id. Returns -1 if failed.
-	int createLobby(NetShared::LobbyCreationInfo lobbyCreationInfo = NetShared::LobbyCreationInfo());
-	bool removeLobby(int id);
-	std::shared_ptr<Lobby> getLobby(int lobbyId);
-	void handleJoinRequest(const std::shared_ptr<GameClientConnection>& client, int lobbyId);
+	// Creates lobby and returns lobby id. Returns LOBBY_ID_NULL if failed.
+	LobbyID createLobby(NetShared::LobbyCreationInfo lobbyCreationInfo = NetShared::LobbyCreationInfo());
+	bool removeLobby(LobbyID id);
+	std::shared_ptr<Lobby> getLobby(LobbyID lobbyId);
+	void handleJoinRequest(const std::shared_ptr<GameClientConnection>& client, LobbyID lobbyId);
 
 	/* Group Functions */
-	std::shared_ptr<ClientGroup> getGroup(GroupId gid) const;
-	GroupId newGroupId() const;
+	std::shared_ptr<ClientGroup> getGroup(GroupID gid) const;
+	GroupID newGroupId() const;
 	std::shared_ptr<ClientGroup> createGroup(std::shared_ptr<GameClientConnection> client);
-	bool removeGroup(GroupId gid);
+	bool removeGroup(GroupID gid);
 
 	/* Network Id Generator System */
 	NetworkIdSystem m_netIdSys;
 
 	/* Client Functions */
-	std::shared_ptr<GameClientConnection> getClient(ClientId clientId);
+	std::shared_ptr<GameClientConnection> getClient(ClientID clientId);
 
 	// Matchmaking
 	bool findMatchmakingClient(int& index, const std::shared_ptr<GameClientConnection>& client);

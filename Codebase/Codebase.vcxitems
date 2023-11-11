@@ -182,6 +182,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Network\GameClientConnection.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Network\IpAddress.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Network\NetworkIdSystem.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Network\NetworkIdSystemDefines.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Profiler\GPUMeasurement.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\ThreadedResource.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Network\Client.h" />

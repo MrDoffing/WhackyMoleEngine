@@ -128,11 +128,12 @@ void PlayerClient::onEvent(const Event* e)
 		if (isLocalClient) {
 			// Handle powerup effect
 			PowerupType type = (PowerupType)data->type;
-			m_powerupStates[data->type] = data->isActivated;
+			bool isActivated = data->isActivated;
+			m_powerupStates[data->type] = isActivated;
 			switch (type)
 			{
 			case Cluster:
-				if (data->isActivated) {
+				if (isActivated) {
 					// nothing
 				}
 				else {
@@ -140,10 +141,10 @@ void PlayerClient::onEvent(const Event* e)
 				}
 				break;
 			case FastPick:
-				m_pickaxe.setPowerupState(data->isActivated);
+				m_pickaxe.setPowerupState(isActivated);
 				break;
 			case QuickGrapple:
-				if (data->isActivated) {
+				if (isActivated) {
 					m_grapplingHook.setInfiniteRange(true);
 					m_grapplingHook.setChangesToMax();
 				}
@@ -152,7 +153,7 @@ void PlayerClient::onEvent(const Event* e)
 				}
 				break;
 			case EnemyOnScanner:
-				if (data->isActivated) {
+				if (isActivated) {
 					SceneItem::getScene()->m_mc->setScannerPowerupState(true);
 				}
 				else {
@@ -544,7 +545,7 @@ float PlayerClient::getMaxHealth() const
 	return m_maxHealth;
 }
 
-ClientId PlayerClient::getId()
+ClientID PlayerClient::getId()
 {
 	return m_playerId;
 }
@@ -594,7 +595,7 @@ void PlayerClient::respawn()
 	sendMineralsToHUD();
 }
 
-void PlayerClient::takeDamage(float damage, ClientId source, ClientId target, NetShared::DamageType damageType)
+void PlayerClient::takeDamage(float damage, ClientID source, ClientID target, NetShared::DamageType damageType)
 {
 	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getClientId(), damage, source, damageType);
 	sendHealthFeedback();
@@ -1018,10 +1019,10 @@ bool PlayerClient::raycastForHitables()
 		if (hit)
 		{
 			objectHit = true;
-			int networkId = -1;
+			int decorId = -1;
 
 			//Client::getInstance()->m_tcpPacket << ClientToServer::packageType::DamageDecor;
-			//Client::getInstance()->m_tcpPacket << networkId;
+			//Client::getInstance()->m_tcpPacket << decorId;
 
 			decor->at(i)->takeDamage(false);
 
@@ -1050,7 +1051,7 @@ void PlayerClient::sweepForEnemyPlayers()
 					if (temp->getClassID() == Identifier::GetClassID<EnemyPlayer>())
 					{
 						EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
-						ClientId id = tempEnemy->getServerId();
+						ClientID id = tempEnemy->getServerId();
 
 						float pickaxeDamage = (isPowerupActive(PowerupType::FastPick) ? 
 							(m_pickaxe.getStats().damage / 5) * 2 : 

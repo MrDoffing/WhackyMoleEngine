@@ -90,14 +90,14 @@ DecorationObject::~DecorationObject()
 {
 }
 
-int DecorationObject::getNetworkId() const
+int DecorationObject::getDecorId() const
 {
-	return m_networkId;
+	return m_decorId;
 }
 
-void DecorationObject::setNetworkId(int id)
+void DecorationObject::setDecorId(int id)
 {
-	m_networkId = id;
+	m_decorId = id;
 }
 
 std::string DecorationObject::getModelName() const
@@ -133,7 +133,7 @@ void DecorationObject::takeDamage(bool byBomb, bool networkDamage)
 	{
 		// send damage package
 		NetworkDecor packet;
-		packet.networkId = m_networkId;
+		packet.decorId = m_decorId;
 		packet.byBomb = byBomb;
 		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::DamageDecor, packet);
 	}

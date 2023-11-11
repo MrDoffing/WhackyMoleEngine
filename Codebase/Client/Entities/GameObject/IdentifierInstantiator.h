@@ -4,7 +4,7 @@
 
 class InstantiatorBase {
 public:
-	ClassID cid = -1;
+	ClassID cid = CLASS_ID_NULL;
 	virtual std::shared_ptr<GameObject> create() = 0;
 	virtual ~InstantiatorBase() = default;
 };

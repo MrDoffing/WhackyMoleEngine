@@ -2,7 +2,7 @@
 #include "NetworkObjectIdentifier.h"
 #include "Client.h"
 
-UINT64 NetworkObjectIdentifier::CreateNetworkID()
+NetworkID NetworkObjectIdentifier::CreateNetworkID()
 {
 	return Client::getInstance()->generateNetworkId();
 }
@@ -15,18 +15,18 @@ ObjectPacket NetworkObjectIdentifier::createObjectMessage(int packetType) const
 	return (ObjectPacket)packet;
 }
 
-UINT64 NetworkObjectIdentifier::getNetworkID() const
+NetworkID NetworkObjectIdentifier::getNetworkID() const
 {
 	return m_networkID;
 }
 
-void NetworkObjectIdentifier::setHost(UINT64 networkID)
+void NetworkObjectIdentifier::setHost(NetworkID networkID)
 {
 	m_isHost = true;
 	m_networkID = networkID;
 }
 
-void NetworkObjectIdentifier::setClient(UINT64 networkID)
+void NetworkObjectIdentifier::setClient(NetworkID networkID)
 {
 	m_isHost = false;
 	m_networkID = networkID;

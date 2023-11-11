@@ -53,7 +53,7 @@ bool ClientGroup::connect(std::shared_ptr<GameClientConnection> client)
 {
 	if (client == nullptr)
 		return false;
-	if (client->getConnectedGroupId() != -1) {
+	if (client->getConnectedGroupId() != GROUP_ID_NULL) {
 		std::cout << "Warning: Client " << client->getId() << " is already in group " << client->getConnectedGroupId() << std::endl;
 		return false;
 	}
@@ -76,7 +76,7 @@ bool ClientGroup::disconnect(std::shared_ptr<GameClientConnection> client, NetSh
 {
 	if (client == nullptr)
 		return false;
-	if (client->getConnectedGroupId() == -1) {
+	if (client->getConnectedGroupId() == GROUP_ID_NULL) {
 		std::cout << "Warning: Client " << client->getId() << " is not in a group!" << std::endl;
 		return false;
 	}
@@ -102,7 +102,7 @@ void ClientGroup::removeClient(size_t index)
 {
 	std::shared_ptr<GameClientConnection> client = m_clients[index];
 	bool isHostLeaving = (m_host == client);
-	client->setConnectedGroupId(-1);
+	client->setConnectedGroupId(GROUP_ID_NULL);
 	m_clients.erase(m_clients.begin() + index);
 	if (isHostLeaving) {
 		m_host.reset();
@@ -113,7 +113,7 @@ void ClientGroup::removeClient(size_t index)
 	}
 }
 
-GroupId ClientGroup::getId() const
+GroupID ClientGroup::getId() const
 {
 	return m_id;
 }
@@ -154,12 +154,12 @@ const std::vector<std::shared_ptr<GameClientConnection>>& ClientGroup::getClient
 	return m_clients;
 }
 
-void ClientGroup::setConnectedLobbyId(int lobbyId)
+void ClientGroup::setConnectedLobbyId(LobbyID lobbyId)
 {
 	m_connectedLobbyId = lobbyId;
 }
 
-int ClientGroup::getConnectedLobbyId() const
+LobbyID ClientGroup::getConnectedLobbyId() const
 {
 	return m_connectedLobbyId;
 }
@@ -188,7 +188,7 @@ bool ClientGroup::removeClient(std::shared_ptr<GameClientConnection> client)
 	return false;
 }
 
-ClientGroup::ClientGroup(GroupId id) :
+ClientGroup::ClientGroup(GroupID id) :
 	m_id(id)
 {
 

@@ -84,7 +84,7 @@ void EnemyPlayer::onEvent(const Event* e)
 }
 
 
-EnemyPlayer::EnemyPlayer(ClientId id, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
+EnemyPlayer::EnemyPlayer(ClientID id, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
 {
 	attachCapsule(float3(), DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(0, 0, DirectX::XM_PIDIV2), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
 	setMass(10.0f);
@@ -577,7 +577,7 @@ std::string EnemyPlayer::getPlayerName() const
 	return m_name;
 }
 
-ClientId EnemyPlayer::getServerId()
+ClientID EnemyPlayer::getServerId()
 {
 	return m_serverId;
 }

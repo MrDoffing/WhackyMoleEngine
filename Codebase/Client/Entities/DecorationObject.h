@@ -5,7 +5,7 @@
 class DecorationObject : public GameObject
 {
 private:
-	int m_networkId = -1;
+	int m_decorId = -1; // not generate from NetworkIdSystem
 
 	// shake variables
 	float m_shakeDuration = -1;
@@ -22,8 +22,8 @@ public:
 	DecorationObject();
 	~DecorationObject();
 
-	int getNetworkId() const;
-	void setNetworkId(int id);
+	int getDecorId() const;
+	void setDecorId(int id);
 
 	std::string getModelName() const;
 	void setModelName(std::string name);

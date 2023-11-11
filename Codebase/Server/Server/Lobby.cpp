@@ -3,7 +3,7 @@
 #include "Server.h"
 #include "Profiler.h"
 
-Lobby::Lobby(std::wstring name, int playerCapacity, bool lockedSettings, bool teams, bool isPrivate, int id)
+Lobby::Lobby(std::wstring name, int playerCapacity, bool lockedSettings, bool teams, bool isPrivate, LobbyID lobbyId)
 {
 	//Players and game
 	m_lobbyPlayers = std::make_shared<std::vector<std::shared_ptr<Player>>>();
@@ -30,7 +30,7 @@ Lobby::Lobby(std::wstring name, int playerCapacity, bool lockedSettings, bool te
 	//Lobby info
 	m_isPrivate = isPrivate;
 	m_lobbyName = name;
-	m_id = id;
+	m_lobbyId = lobbyId;
 
 	//Timer
 	m_ticktime = 1.0 / SERVER_TICK_RATE;
@@ -405,7 +405,7 @@ void Lobby::addSpectator(std::shared_ptr<GameClientConnection> client)
 	m_spectators->push_back(spec);
 }
 
-bool Lobby::removePlayer(ClientId idToRemove)
+bool Lobby::removePlayer(ClientID idToRemove)
 {
 	bool result = false;
 	for (int i = 0; i < m_lobbyPlayers->size(); i++)
@@ -421,7 +421,7 @@ bool Lobby::removePlayer(ClientId idToRemove)
 	return result;
 }
 
-bool Lobby::removeSpectator(ClientId idToRemove)
+bool Lobby::removeSpectator(ClientID idToRemove)
 {
 	bool result = false;
 	for (int i = 0; i < m_spectators->size(); i++)
@@ -488,7 +488,7 @@ bool Lobby::connect(std::shared_ptr<GameClientConnection> client)
 {
 	if (client == nullptr)
 		return false;
-	if (client->getConnectedLobbyId() != -1) {
+	if (client->getConnectedLobbyId() != LOBBY_ID_NULL) {
 		std::cout << "Warning: Client " << client->getId() << " is already in a lobby!" << std::endl;
 		return false;
 	}
@@ -515,7 +515,7 @@ bool Lobby::connect(std::shared_ptr<GameClientConnection> client)
 			// notify client
 			DataStream packet = client->getConnection()->createMessage(ServerToClient::packageType::LobbyId);
 			packet << getID();
-			packet << (int)ClientPlayerType::Spectator;
+			packet << (uint8_t)ClientPlayerType::Spectator;
 			client->getConnection()->send(packet);
 		}
 		else {
@@ -527,7 +527,7 @@ bool Lobby::connect(std::shared_ptr<GameClientConnection> client)
 			// notify client
 			DataStream packet = client->getConnection()->createMessage(ServerToClient::packageType::LobbyId);
 			packet << getID();
-			packet << (int)ClientPlayerType::Player;
+			packet << (uint8_t)ClientPlayerType::Player;
 			client->getConnection()->send(packet);
 		}
 	}
@@ -543,7 +543,7 @@ bool Lobby::connect(std::shared_ptr<ClientGroup> group)
 {
 	if (group == nullptr)
 		return false;
-	if (group->getConnectedLobbyId() != -1) {
+	if (group->getConnectedLobbyId() != LOBBY_ID_NULL) {
 		std::cout << "Warning: Group " << group->getId() << " is already in a lobby!" << std::endl;
 		return false;
 	}
@@ -568,7 +568,7 @@ bool Lobby::disconnect(std::shared_ptr<GameClientConnection> client)
 	if (removed) {
 		client->getConnection()->send(ServerToClient::packageType::LeaveLobby);
 
-		client->setConnectedLobbyId(-1);
+		client->setConnectedLobbyId(LOBBY_ID_NULL);
 
 		m_timer_empty.reset();
 
@@ -600,7 +600,7 @@ bool Lobby::disconnect(std::shared_ptr<ClientGroup> group)
 		for (size_t i = 0; i < group->getClients().size(); i++)
 			disconnect(group->getClients()[i]);
 		group->setStatus(NetShared::GroupStatus::Idling); // returns to lobby
-		group->setConnectedLobbyId(-1);
+		group->setConnectedLobbyId(LOBBY_ID_NULL);
 		m_groups.erase(m_groups.begin() + idx);
 		std::cout << "Disconnected group " << group->getId() << " from lobby " << getID() << std::endl;
 		return true;
@@ -619,7 +619,7 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 	int intType;
 	receivedPacket >> intType;
 	ClientToServer::LobbyMessage type = (ClientToServer::LobbyMessage)intType;
-	ClientId cid = clientConnection->getId();
+	ClientID cid = clientConnection->getId();
 
 	//Who the packet comes from
 	std::shared_ptr<GameClientConnection> client = getClient(cid);
@@ -714,7 +714,7 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 	}
 	else if (type == ClientToServer::LobbyMessage::ClaimMineralDrop)
 	{
-		UINT64 mineralId;
+		NetworkID mineralId;
 		int amount;
 		receivedPacket >> mineralId;
 		receivedPacket >> amount;
@@ -949,7 +949,7 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 		if (m_game->damagePowerupBox(p)) // True if it was destroyed
 		{
 			NetworkPowerup pow;
-			pow.claimId = -1;
+			pow.claimId = CLIENT_ID_NULL;
 			pow.networkId = m_powerupCounter++;
 			pow.position = p.position;
 			pow.type = p.type;
@@ -1023,9 +1023,9 @@ void Lobby::disconnectAll()
 		disconnect(m_spectators->at(i)->getClient());
 }
 
-std::shared_ptr<ClientGroup> Lobby::getGroup(GroupId gid)
+std::shared_ptr<ClientGroup> Lobby::getGroup(GroupID gid)
 {
-	if (gid != -1) {
+	if (gid != GROUP_ID_NULL) {
 		for (size_t i = 0; i < m_groups.size(); i++)
 		{
 			if (m_groups[i]->getId() == gid)
@@ -1054,7 +1054,7 @@ double Lobby::getTimeEmpty() const
 	return m_timer_empty.getTimePassed();
 }
 
-std::shared_ptr<Player> Lobby::getPlayer(ClientId id) const
+std::shared_ptr<Player> Lobby::getPlayer(ClientID id) const
 {
 	std::shared_ptr<Player> player;
 	for (int i = 0; i < m_lobbyPlayers->size(); i++)
@@ -1080,7 +1080,7 @@ std::shared_ptr<Player> Lobby::getPlayerByIndex(size_t index) const
 	}
 }
 
-std::shared_ptr<Spectator> Lobby::getSpectator(ClientId id) const
+std::shared_ptr<Spectator> Lobby::getSpectator(ClientID id) const
 {
 	std::shared_ptr<Spectator> spectator;
 	for (int i = 0; i < m_spectators->size(); i++)
@@ -1094,7 +1094,7 @@ std::shared_ptr<Spectator> Lobby::getSpectator(ClientId id) const
 	return spectator;
 }
 
-std::shared_ptr<GameClientConnection> Lobby::getClient(ClientId id) const
+std::shared_ptr<GameClientConnection> Lobby::getClient(ClientID id) const
 {
 	std::shared_ptr<Player> player = getPlayer(id);
 	if (player.get())
@@ -1108,9 +1108,9 @@ std::shared_ptr<GameClientConnection> Lobby::getClient(ClientId id) const
 	return std::shared_ptr<GameClientConnection>();
 }
 
-int Lobby::getID() const
+LobbyID Lobby::getID() const
 {
-	return m_id;
+	return m_lobbyId;
 }
 
 uint32_t Lobby::getSeed() const
@@ -1161,7 +1161,7 @@ bool Lobby::clearPlayerList()
 	return result;
 }
 
-void Lobby::receivePing(ClientId clientId)
+void Lobby::receivePing(ClientID clientId)
 {
 	//Set time of ping return
 	std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();

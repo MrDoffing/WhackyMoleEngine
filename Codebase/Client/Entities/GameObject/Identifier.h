@@ -1,7 +1,9 @@
 #pragma once
 
 typedef int InstanceID;
+#define INSTANCE_ID_NULL -1
 typedef int ClassID;
+#define CLASS_ID_NULL -1
 
 class Identifier
 {
@@ -9,7 +11,7 @@ private:
 	static int s_idCounter;
 	static int s_classIDCounter;
 
-	ClassID m_classID = (ClassID)-1; // -1 means invalid
+	ClassID m_classID = CLASS_ID_NULL; // -1 means invalid
 	InstanceID m_id;
 
 	static InstanceID CreateID();

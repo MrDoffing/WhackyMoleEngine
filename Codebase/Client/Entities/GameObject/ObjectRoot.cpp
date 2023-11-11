@@ -23,7 +23,7 @@ void ObjectRoot::removeGameObject(size_t idx)
 	//gobj->unlink();
 	// remove from class reference list
 	int cid = (int)gobj->getClassID();
-	if (cid != -1)
+	if (cid != CLASS_ID_NULL)
 	{
 		if (m_gameObjects_classIDReference.size() > cid)
 		{
@@ -78,7 +78,7 @@ void ObjectRoot::registerNode(std::shared_ptr<ObjectNode> node)
 		m_gameObjects->push_back(node);
 		// add to class id list
 		int cid = (int)gobj->getClassID();
-		if (cid != -1)
+		if (cid != CLASS_ID_NULL)
 		{
 			if (m_gameObjects_classIDReference.size() <= cid)
 				resizeClassIDList((size_t)cid + 1);

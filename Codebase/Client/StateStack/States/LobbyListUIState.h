@@ -311,7 +311,7 @@ private:
 						Client::getInstance()->createGroup();
 					}
 					if (m_joinGroupButton->checkMouseClick()) {
-						Client::getInstance()->joinGroup(m_groupInput->getInput());
+						Client::getInstance()->joinGroup((GroupID)m_groupInput->getInput());
 					}
 				}
 			}

@@ -165,7 +165,7 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 	}
 }
 
-bool Client::getPlayerStatsFromID(ClientId serverID, ServerToClient::ScoreBoardData& stats)
+bool Client::getPlayerStatsFromID(ClientID serverID, ServerToClient::ScoreBoardData& stats)
 {
 	bool found = false;
 	for (size_t ists = 0; ists < m_playerStats.size(); ists++)
@@ -205,7 +205,7 @@ void Client::sendClientInfoToServer() //UDP
 	sendLobbyMessage(ClientToServer::LobbyMessage::PlayerData_UDP, clientInfo, false);
 }
 
-void Client::dealDamageToPlayer(ClientId id, float dmg, ClientId sourceID, NetShared::DamageType damageType)
+void Client::dealDamageToPlayer(ClientID id, float dmg, ClientID sourceID, NetShared::DamageType damageType)
 {
 	if (m_gameState != ClientGameState::offline)
 	{
@@ -219,7 +219,7 @@ void Client::dealDamageToPlayer(ClientId id, float dmg, ClientId sourceID, NetSh
 	}
 }
 
-void Client::dealDamageToMineral(UINT64 id, int dmg)
+void Client::dealDamageToMineral(NetworkID id, int dmg)
 {
 	if (m_gameState != ClientGameState::offline)
 	{
@@ -232,7 +232,7 @@ void Client::dealDamageToMineral(UINT64 id, int dmg)
 	}
 }
 
-std::queue<DataStream>* Client::getObjectMessageQueue(UINT64 networkID)
+std::queue<DataStream>* Client::getObjectMessageQueue(NetworkID networkID)
 {
 	for (size_t i = 0; i < m_objectMessages.size(); i++)
 		if (m_objectMessages[i].m_networkID == networkID)
@@ -269,7 +269,7 @@ void Client::createDrop(float3 pos, int score)
 	}
 }
 
-void Client::removeDrop(UINT64 id)
+void Client::removeDrop(NetworkID id)
 {
 	if (m_gameState != ClientGameState::offline)
 	{
@@ -306,7 +306,7 @@ void Client::resetClientInfo()
 	std::cout << "resetClientInfo(): Disconnecting..." << std::endl;
 
 	m_networkActive = false;
-	m_lobbyId = UINT8_MAX;
+	m_lobbyId = LOBBY_ID_NULL;
 	m_gameState = ClientGameState::offline;
 	m_inGroup = false;
 	m_groupInfo = NetShared::GroupInfo();
@@ -333,7 +333,7 @@ ServerPacket Client::createServerMessage(ClientToServer::ServerMessage id)
 }
 void Client::sendServerMessage(ClientToServer::ServerMessage id, bool reliable)
 {
-	send((int)id, reliable);
+	send((INT32)id, reliable);
 }
 void Client::sendServerMessage(ServerPacket& packet, bool reliable)
 {
@@ -341,9 +341,9 @@ void Client::sendServerMessage(ServerPacket& packet, bool reliable)
 }
 LobbyPacket Client::createLobbyMessage(ClientToServer::LobbyMessage id)
 {
-	DataStream packet = ServerConnection::createMessage((int)ClientToServer::ServerMessage::MessageToLobby);
+	DataStream packet = ServerConnection::createMessage((INT32)ClientToServer::ServerMessage::MessageToLobby);
 	packet << m_lobbyId;
-	packet << (int)id;
+	packet << (INT32)id;
 	return packet;
 }
 void Client::sendLobbyMessage(ClientToServer::LobbyMessage id, bool reliable)
@@ -357,7 +357,7 @@ void Client::sendLobbyMessage(LobbyPacket& packet, bool reliable)
 }
 void Client::onConnect()
 {
-	m_lobbyId = UINT8_MAX;
+	m_lobbyId = LOBBY_ID_NULL;
 	m_chatText.append("Connected to server\n");
 	m_gameState = ClientGameState::lobbyList;
 	m_isAttemptingToConnect = false;
@@ -381,12 +381,12 @@ void Client::onDisconnect()
 void Client::onMessage(int id, DataStream receivedPacket)
 {
 	ServerToClient::packageType type = (ServerToClient::packageType)id;
-	if (type == ServerToClient::packageType::Ping && m_lobbyId != UINT8_MAX)
+	if (type == ServerToClient::packageType::Ping && m_lobbyId != LOBBY_ID_NULL)
 	{
 		sendLobbyMessage(ClientToServer::LobbyMessage::Ping);
 	}
 	else if (type == ServerToClient::packageType::AllocNetworkRangeId) {
-		UINT64 networkRangeId;
+		NetworkRangeID networkRangeId;
 		receivedPacket >> networkRangeId;
 		m_netIdGen.initialize(networkRangeId);
 	}
@@ -491,7 +491,7 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		m_gameState = ClientGameState::lobby;
 
 		receivedPacket >> m_lobbyId;
-		int clientType;
+		uint8_t clientType;
 		receivedPacket >> clientType;
 		m_clientType = (ClientPlayerType)clientType;
 
@@ -622,7 +622,7 @@ void Client::onMessage(int id, DataStream receivedPacket)
 	}
 	else if (type == ServerToClient::packageType::LeaveLobby)
 	{
-		m_lobbyId = UINT8_MAX;
+		m_lobbyId = LOBBY_ID_NULL;
 		m_readySet.clear();
 		m_gameState = ClientGameState::lobbyList;
 		m_gameTimeLimit = -1.0f;
@@ -662,7 +662,7 @@ void Client::onMessage(int id, DataStream receivedPacket)
 	}
 	else if (type == ServerToClient::packageType::ShardClaimed)
 	{
-		UINT64 id;
+		NetworkID id;
 		receivedPacket >> id;
 
 		for (int i = 0; i < m_clientMineralStream.size(); i++)
@@ -701,7 +701,7 @@ void Client::onMessage(int id, DataStream receivedPacket)
 	else if (type == ServerToClient::GeneralBroadcast)
 	{
 		// read packet
-		UINT64 networkID;
+		NetworkID networkID;
 		receivedPacket >> networkID;
 
 		// add message to storage
@@ -746,12 +746,12 @@ bool Client::isAttemptingToConnect() const
 	return m_isAttemptingToConnect;
 }
 
-ClientId Client::getClientId() const
+ClientID Client::getClientId() const
 {
 	return ServerConnection::getClientId();
 }
 
-UINT64 Client::generateNetworkId()
+NetworkID Client::generateNetworkId()
 {
 	if (m_networkActive)
 		return m_netIdGen.allocId();
@@ -759,7 +759,7 @@ UINT64 Client::generateNetworkId()
 		return m_netIdGen_local++;
 }
 
-void Client::freeNetworkId(UINT64 networkId)
+void Client::freeNetworkId(NetworkID networkId)
 {
 	if (m_networkActive)
 		m_netIdGen.freeId(networkId);
@@ -783,7 +783,7 @@ void Client::tick()
 		//TODO: Look into potential problems with += m_ticktime instead of using the actual time passed.
 		m_nextTick += m_ticktime;
 
-		if (m_lobbyId == UINT8_MAX)
+		if (m_lobbyId == LOBBY_ID_NULL)
 		{
 			sendServerMessage(ClientToServer::ServerMessage::GetLobbyList);
 		}
@@ -942,7 +942,7 @@ void Client::addToClientMineralDropStream(std::shared_ptr<MineralShard> m)
 	}
 }
 
-bool Client::claimMineralDrop(UINT64 id, int score)
+bool Client::claimMineralDrop(NetworkID id, int score)
 {
 	bool canBeClaimed = true;
 	for (int i = 0; i < m_claimedMineralShards.size(); i++)
@@ -1005,14 +1005,14 @@ bool Client::updateCountDown(double dt)
 	}
 }
 
-void Client::joinLobby(int id)
+void Client::joinLobby(LobbyID id)
 {
-	sendServerMessage(ClientToServer::ServerMessage::JoinLobby, id);
+	sendServerMessage<LobbyID>(ClientToServer::ServerMessage::JoinLobby, id);
 }
 
-void Client::spectateLobby(int id)
+void Client::spectateLobby(LobbyID id)
 {
-	sendServerMessage(ClientToServer::ServerMessage::JoinAsSpectator, id);
+	sendServerMessage<LobbyID>(ClientToServer::ServerMessage::JoinAsSpectator, id);
 }
 
 void Client::leaveLobby()
@@ -1033,9 +1033,9 @@ void Client::createGroup()
 	sendServerMessage(ClientToServer::ServerMessage::CreateGroup);
 }
 
-void Client::joinGroup(int groupId)
+void Client::joinGroup(GroupID groupId)
 {
-	sendServerMessage(ClientToServer::ServerMessage::JoinGroup, groupId);
+	sendServerMessage<GroupID>(ClientToServer::ServerMessage::JoinGroup, groupId);
 }
 
 void Client::leaveGroup()

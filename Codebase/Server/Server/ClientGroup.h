@@ -5,11 +5,11 @@
 class ClientGroup
 {
 private:
-	GroupId m_id = -1;
+	GroupID m_id = GROUP_ID_NULL;
 	NetShared::GroupStatus m_status = NetShared::GroupStatus::Idling;
 	std::vector<std::shared_ptr<GameClientConnection>> m_clients; // list of clients in group (includes host)
 	std::shared_ptr<GameClientConnection> m_host;
-	int m_connectedLobbyId = -1;
+	LobbyID m_connectedLobbyId = LOBBY_ID_NULL;
 private:
 	void removeClient(size_t index);
 
@@ -18,15 +18,15 @@ private:
 	// Remove client from group. Returns false if not in group. Might make new host.
 	bool removeClient(std::shared_ptr<GameClientConnection> client);
 public:
-	GroupId getId() const;
+	GroupID getId() const;
 	void setStatus(NetShared::GroupStatus status);
 	bool isEmpty() const;
 	NetShared::GroupInfo getInfo() const;
 	const std::shared_ptr<GameClientConnection>& getHost() const;
 	const std::vector<std::shared_ptr<GameClientConnection>>& getClients() const;
 
-	void setConnectedLobbyId(int lobbyId);
-	int getConnectedLobbyId() const;
+	void setConnectedLobbyId(LobbyID lobbyId);
+	LobbyID getConnectedLobbyId() const;
 
 	bool findClient(std::shared_ptr<GameClientConnection> client, int& index) const;
 
@@ -37,5 +37,5 @@ public:
 	bool connect(std::shared_ptr<GameClientConnection> client);
 	bool disconnect(std::shared_ptr<GameClientConnection> client, NetShared::LeaveGroupCause cause);
 
-	ClientGroup(GroupId id);
+	ClientGroup(GroupID id);
 };

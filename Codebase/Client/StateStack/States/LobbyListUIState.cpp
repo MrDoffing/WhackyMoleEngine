@@ -35,9 +35,9 @@ void LobbyListUIState::updateLobbyListItems()
 
 	// remember selected lobby id
 	int selectedLobbyIndex = m_serverList_scrollableList->getSelectedIndex();
-	int selectedLobbyId = -1;
+	LobbyID selectedLobbyId = LOBBY_ID_NULL;
 	if (selectedLobbyIndex != -1)
-		selectedLobbyId = m_lobbyListItems[selectedLobbyIndex]->getlobbyInfo().id;
+		selectedLobbyId = m_lobbyListItems[selectedLobbyIndex]->getlobbyInfo().lobbyId;
 
 	m_lobbyListItems.clear();
 	m_serverList_scrollableList->clearItems();
@@ -78,10 +78,10 @@ void LobbyListUIState::updateLobbyListItems()
 	}
 
 	// update list selection to point at previous lobby id
-	if (selectedLobbyId != -1) {
+	if (selectedLobbyId != LOBBY_ID_NULL) {
 		for (size_t i = 0; i < m_lobbyListItems.size(); i++)
 		{
-			if (m_lobbyListItems[i]->getlobbyInfo().id == selectedLobbyId) {
+			if (m_lobbyListItems[i]->getlobbyInfo().lobbyId == selectedLobbyId) {
 				m_serverList_scrollableList->setSelectedIndex((int)i);
 				break;
 			}
@@ -404,9 +404,9 @@ void LobbyListUIState::update(double dt)
 			if (lobbySelection != -1) {
 				NetShared::LobbyInfo lobby = m_lobbyListItems[lobbySelection]->getlobbyInfo();
 				if (lobby.inLobby)
-					Client::getInstance()->joinLobby(lobby.id);
+					Client::getInstance()->joinLobby(lobby.lobbyId);
 				else
-					Client::getInstance()->spectateLobby(lobby.id);
+					Client::getInstance()->spectateLobby(lobby.lobbyId);
 			}
 		}
 

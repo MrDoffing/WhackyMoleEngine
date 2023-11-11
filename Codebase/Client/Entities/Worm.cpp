@@ -148,7 +148,7 @@ void Worm::onAte()
 	}
 }
 
-void Worm::onAttack(ClientId clientID, float damage)
+void Worm::onAttack(ClientID clientID, float damage)
 {
 	m_attackTimer = m_attackTime;
 	// play attack animation
@@ -265,7 +265,7 @@ void Worm::evaluateGoal()
 			true :
 			onReachablePosition(position, groundPosition));
 		if (validPosition) {
-			ClientId sid = enemyPlayers[ipl]->getServerId();
+			ClientID sid = enemyPlayers[ipl]->getServerId();
 			int mineralCount = 0;
 			ServerToClient::ScoreBoardData playerStats;
 			if (Client::getInstance()->getPlayerStatsFromID(sid, playerStats))
@@ -647,7 +647,7 @@ void Worm::onMessage(int type, DataStream& message)
 		if (isHost()) {
 			float damage;
 			int bodyIndex;
-			ClientId serverID;
+			ClientID serverID;
 			message >> damage >> bodyIndex >> serverID;
 			onBodyPickHit(bodyIndex);
 			doDamage(damage);
@@ -658,7 +658,7 @@ void Worm::onMessage(int type, DataStream& message)
 	case WormMessage::WM_DamageRay: {
 		float damage;
 		int bodyIndex;
-		ClientId serverID;
+		ClientID serverID;
 		message >> damage >> bodyIndex >> serverID;
 		onBodyPickHit(bodyIndex);
 		break;
@@ -686,13 +686,13 @@ void Worm::onMessage(int type, DataStream& message)
 	}
 	case WormMessage::WM_Attacked: {
 		float damage;
-		ClientId serverId;
+		ClientID serverId;
 		message >> damage >> serverId;
 		onAttack(serverId, damage);
 		break;
 	}
 	case WormMessage::WM_HuntingPlayer: {
-		ClientId clientId;
+		ClientID clientId;
 		message >> clientId;
 		m_targetClientId = clientId;
 	}
@@ -815,7 +815,7 @@ void Worm::update(double dt)
 				{
 					if (mayAttack())
 					{
-						ClientId clientID = 0;
+						ClientID clientID = CLIENT_ID_NULL;
 						if (m_state == HuntingPlayer)
 							clientID = m_targetPlayer->getServerId();
 						else if (m_state == HuntingHost)
@@ -927,7 +927,7 @@ void Worm::update(double dt)
 	}
 }
 
-bool Worm::damageRay(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal, float damage, ClientId serverID)
+bool Worm::damageRay(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal, float damage, ClientID serverID)
 {
 	if (m_playDeathAnimation)
 		return false;
@@ -963,7 +963,7 @@ bool Worm::damageRay(float3 rayPosition, float3 rayDirection, float& distance, f
 	return false;
 }
 
-bool Worm::damageSphere(float3 spherePosition, float sphereRadius, float damage, ClientId serverID)
+bool Worm::damageSphere(float3 spherePosition, float sphereRadius, float damage, ClientID serverID)
 {
 	if (m_playDeathAnimation)
 		return false;
@@ -1033,7 +1033,7 @@ void Worm::onDestruction()
 	getScene()->m_pathfindingManager.deletePathRequest(m_pathRequestId);
 }
 
-void Worm::aggroOnPlayer(ClientId serverID)
+void Worm::aggroOnPlayer(ClientID serverID)
 {
 	if (m_aggro && m_targetClientId == serverID)
 		return; // already hunting target

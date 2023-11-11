@@ -16,7 +16,7 @@ private:
 	PowerupType m_powerupType = PowerupType::FastPick;
 	float3 m_color = float3(1.f, 1.f, 1.f);
 
-	int m_networkId = -1;
+	NetworkID m_networkId = NETWORK_ID_NULL;
 private:
 	void _draw(const float4x4& matrix) override;
 
@@ -27,8 +27,8 @@ public:
 	void update(double dt) override;  // updates rotation
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
-	int getNetworkId();
-	void setNetworkId(int id);
+	NetworkID getNetworkId();
+	void setNetworkId(NetworkID id);
 
 	void setPowerupType(PowerupType type);
 	PowerupType getPowerupType() const;
@@ -77,7 +77,7 @@ private:
 	float m_shakeFade = 0;
 	float3 m_shake = float3(0, 0, 0);
 
-	UINT64 m_networkId = 0;
+	NetworkID m_networkId = NETWORK_ID_NULL;
 
 	PowerupType m_type = PowerupType::FastPick;
 
@@ -98,8 +98,8 @@ public:
 	void update(double dt) override;  // updates rainbow color
 
 	float3 getCenterPosition() const;
-	UINT64 getNetworkId();
-	void setNetworkId(UINT64 id);
+	NetworkID getNetworkId();
+	void setNetworkId(NetworkID id);
 
 	PowerupType getPowerupType();
 	void setType(PowerupType type);

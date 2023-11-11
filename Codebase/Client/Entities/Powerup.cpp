@@ -55,12 +55,12 @@ void Powerup::setPowerupType(PowerupType type)
 	setColorByType();
 }
 
-int Powerup::getNetworkId()
+NetworkID Powerup::getNetworkId()
 {
 	return m_networkId;
 }
 
-void Powerup::setNetworkId(int id)
+void Powerup::setNetworkId(NetworkID id)
 {
 	m_networkId = id;
 }
@@ -238,12 +238,12 @@ float3 PowerupBox::getCenterPosition() const
 	return getPosition() + getForward() * 0.27f * getScale().x;
 }
 
-UINT64 PowerupBox::getNetworkId()
+NetworkID PowerupBox::getNetworkId()
 {
 	return m_networkId;
 }
 
-void PowerupBox::setNetworkId(UINT64 id)
+void PowerupBox::setNetworkId(NetworkID id)
 {
 	m_networkId = id;
 }

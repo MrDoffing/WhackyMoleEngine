@@ -13,11 +13,11 @@ Server::~Server()
 	disconnectAll();
 }
 
-int Server::createLobby(NetShared::LobbyCreationInfo lobbyCreationInfo)
+LobbyID Server::createLobby(NetShared::LobbyCreationInfo lobbyCreationInfo)
 {
-	int id = -1;
+	LobbyID id = LOBBY_ID_NULL;
 	//Find the lowest lobbyID we can use
-	for (int iterId = 0; iterId < 128; iterId++)
+	for (size_t iterId = 0; iterId < m_lobbiesCapacity; iterId++)
 	{
 		bool exists = false;
 		for (int iterLobby = 0; iterLobby < m_lobbys.size(); iterLobby++)
@@ -34,7 +34,7 @@ int Server::createLobby(NetShared::LobbyCreationInfo lobbyCreationInfo)
 		}
 	}
 
-	if (id != -1)
+	if (id != LOBBY_ID_NULL)
 	{
 		lobbyCreationInfo.name;
 		bool teams = (lobbyCreationInfo.gamemode == GameModeType::Teams);
@@ -51,7 +51,7 @@ int Server::createLobby(NetShared::LobbyCreationInfo lobbyCreationInfo)
 	return id;
 }
 
-bool Server::removeLobby(int id)
+bool Server::removeLobby(LobbyID id)
 {
 	bool result = false;
 	size_t nrOfLobbies = m_lobbys.size();
@@ -71,9 +71,9 @@ bool Server::removeLobby(int id)
 	return result;
 }
 
-std::shared_ptr<Lobby> Server::getLobby(int lobbyId)
+std::shared_ptr<Lobby> Server::getLobby(LobbyID lobbyId)
 {
-	if (lobbyId != -1) {
+	if (lobbyId != LOBBY_ID_NULL) {
 		for (size_t i = 0; i < m_lobbys.size(); i++)
 		{
 			if (m_lobbys.at(i)->getID() == lobbyId)
@@ -83,7 +83,7 @@ std::shared_ptr<Lobby> Server::getLobby(int lobbyId)
 	return std::shared_ptr<Lobby>();
 }
 
-void Server::handleJoinRequest(const std::shared_ptr<GameClientConnection>& client, int lobbyId)
+void Server::handleJoinRequest(const std::shared_ptr<GameClientConnection>& client, LobbyID lobbyId)
 {
 	if (client == nullptr)
 		return;
@@ -115,9 +115,9 @@ void Server::handleJoinRequest(const std::shared_ptr<GameClientConnection>& clie
 	}
 }
 
-std::shared_ptr<ClientGroup> Server::getGroup(GroupId gid) const
+std::shared_ptr<ClientGroup> Server::getGroup(GroupID gid) const
 {
-	if (gid != -1) {
+	if (gid != GROUP_ID_NULL) {
 		for (size_t i = 0; i < m_clientGroups.size(); i++)
 		{
 			if (m_clientGroups[i]->getId() == gid) {
@@ -128,13 +128,12 @@ std::shared_ptr<ClientGroup> Server::getGroup(GroupId gid) const
 	return std::shared_ptr<ClientGroup>();
 }
 
-GroupId Server::newGroupId() const
+GroupID Server::newGroupId() const
 {
-	int range = 10000;
-	if ((int)m_clientGroups.size() >= range)
-		return -1; // max groups reached, return invalid groupId
+	if ((int)m_clientGroups.size() >= m_clientGroupsCapacity)
+		return GROUP_ID_NULL; // max groups reached, return invalid groupId
 
-	int id = rand() % range; // generate random number
+	GroupID id = rand() % m_clientGroupsCapacity; // generate random number
 	// increment id until not found
 	bool safeId = false;
 	while (!safeId)
@@ -142,6 +141,9 @@ GroupId Server::newGroupId() const
 		std::shared_ptr<ClientGroup> group = getGroup(id);
 		if (group.get() == nullptr)
 			safeId = true; // didnt find id in existing groups. Considered safe group id.
+		else {
+			id = (id + 1) % m_clientGroupsCapacity;
+		}
 	}
 	return id;
 }
@@ -152,13 +154,13 @@ std::shared_ptr<ClientGroup> Server::createGroup(std::shared_ptr<GameClientConne
 		std::cout << "Client is nullptr!" << std::endl;
 		return std::shared_ptr<ClientGroup>();
 	}
-	if (client->getConnectedGroupId() != -1) {
+	if (client->getConnectedGroupId() != GROUP_ID_NULL) {
 		std::cout << "Warning: Client " << client->getConnection()->getId() << " is already in group " << client->getConnectedGroupId() << std::endl;
 		return std::shared_ptr<ClientGroup>();
 	}
 
-	GroupId gid = newGroupId();
-	if (gid != -1) {
+	GroupID gid = newGroupId();
+	if (gid != GROUP_ID_NULL) {
 		// create group with host
 		// host gets connected to group in construction
 		m_clientGroups.push_back(std::make_shared<ClientGroup>(gid));
@@ -172,7 +174,7 @@ std::shared_ptr<ClientGroup> Server::createGroup(std::shared_ptr<GameClientConne
 	}
 }
 
-bool Server::removeGroup(GroupId gid)
+bool Server::removeGroup(GroupID gid)
 {
 	// remove from group list
 	for (size_t i = 0; i < m_clientGroups.size(); i++)
@@ -199,7 +201,7 @@ bool Server::removeGroup(GroupId gid)
 	return false;
 }
 
-std::shared_ptr<GameClientConnection> Server::getClient(ClientId clientId)
+std::shared_ptr<GameClientConnection> Server::getClient(ClientID clientId)
 {
 	for (size_t i = 0; i < m_clients.size(); i++)
 	{
@@ -534,8 +536,8 @@ void Server::updateMatchmaking(double dt)
 
 		// create lobby
 		NetShared::LobbyCreationInfo lobbyInfo = createLobbyInfo(pickedBucket.type);
-		int lobbyId = createLobby(lobbyInfo);
-		if (lobbyId != -1) {
+		LobbyID lobbyId = createLobby(lobbyInfo);
+		if (lobbyId != LOBBY_ID_NULL) {
 			// handled matched clients/groups
 			bucketMatchesStarted[pickedBucketIdx]++;
 			for (size_t iItem = 0; iItem < pickedState.indexList.size(); iItem++)
@@ -733,7 +735,7 @@ void Server::onConnect(std::shared_ptr<ClientConnection> client)
 	m_clients.push_back(gameClient);
 
 	{ // alloc network range id
-		UINT64 netRangeId = m_netIdSys.allocRangeId();
+		NetworkRangeID netRangeId = m_netIdSys.allocRangeId();
 		gameClient->setNetworkRangeId(netRangeId);
 		// send message
 		DataStream data;
@@ -744,7 +746,7 @@ void Server::onConnect(std::shared_ptr<ClientConnection> client)
 
 void Server::onDisconnect(std::shared_ptr<ClientConnection> client)
 {
-	ClientId idToRemove = client->getId();
+	ClientID idToRemove = client->getId();
 	std::shared_ptr<GameClientConnection> gameClient = getClient(idToRemove);
 
 	if (gameClient.get() == nullptr) {
@@ -763,7 +765,7 @@ void Server::onDisconnect(std::shared_ptr<ClientConnection> client)
 	}
 
 	// remove from group
-	if (gameClient->getConnectedGroupId() != -1) {
+	if (gameClient->getConnectedGroupId() != GROUP_ID_NULL) {
 		std::shared_ptr<ClientGroup> group = getGroup(gameClient->getConnectedGroupId());
 		if (group != nullptr) {
 			group->disconnect(gameClient, NetShared::LeaveGroupCause::ServerKicked);
@@ -802,14 +804,14 @@ void Server::onMessage(const std::shared_ptr<ClientConnection>& clientConnection
 
 	if (type == ClientToServer::ServerMessage::JoinLobby)
 	{
-		int lobbyId;
+		LobbyID lobbyId;
 		receivedPacket >> lobbyId;
 
 		handleJoinRequest(client, lobbyId);
 	}
 	else if (type == ClientToServer::ServerMessage::JoinAsSpectator)
 	{
-		int lobbyId;
+		LobbyID lobbyId;
 		receivedPacket >> lobbyId;
 
 		std::cout << "Request from client: " << clientConnection->getId() << " to spectate lobby " << lobbyId << std::endl;
@@ -832,9 +834,10 @@ void Server::onMessage(const std::shared_ptr<ClientConnection>& clientConnection
 		NetShared::LobbyCreationInfo lobbyCreationInfo;
 		receivedPacket >> lobbyCreationInfo;
 		std::cout << "Request from client: " << clientConnection->getId() << " to create a lobby" << std::endl;
-		int lobbyId = createLobby(lobbyCreationInfo);
-		if (lobbyId != -1) {
+		LobbyID lobbyId = createLobby(lobbyCreationInfo);
+		if (lobbyId != LOBBY_ID_NULL) {
 			if (autoJoin && client != nullptr) {
+				handleJoinRequest(client, lobbyId);
 				handleJoinRequest(client, lobbyId);
 			}
 		}
@@ -844,7 +847,7 @@ void Server::onMessage(const std::shared_ptr<ClientConnection>& clientConnection
 		createGroup(client);
 	}
 	else if (type == ClientToServer::ServerMessage::JoinGroup) {
-		GroupId gid;
+		GroupID gid;
 		receivedPacket >> gid;
 
 		std::cout << "Request from client: " << clientConnection->getId() << " to join group " << gid << std::endl;
@@ -853,7 +856,7 @@ void Server::onMessage(const std::shared_ptr<ClientConnection>& clientConnection
 			groupToJoin->connect(client);
 	}
 	else if (type == ClientToServer::ServerMessage::LeaveGroup) {
-		GroupId gid = client->getConnectedGroupId();
+		GroupID gid = client->getConnectedGroupId();
 		std::cout << "Request from client: " << clientConnection->getId() << " to leave group " << gid << std::endl;
 		group->disconnect(client, NetShared::LeaveGroupCause::Voluntary);
 	}
@@ -898,7 +901,7 @@ void Server::onMessage(const std::shared_ptr<ClientConnection>& clientConnection
 		{
 			std::shared_ptr<Lobby> lobby = m_lobbys.at(i);
 			NetShared::LobbyInfo temp;
-			temp.id = lobby->getID();
+			temp.lobbyId = lobby->getID();
 			temp.name = lobby->getName();
 			temp.nrOfPlayers = (int)lobby->getNrOfPlayers();
 			temp.nrOfMaxPlayers = lobby->getSettings().playerCapacity;
@@ -915,7 +918,7 @@ void Server::onMessage(const std::shared_ptr<ClientConnection>& clientConnection
 		clientConnection->send(packet);
 	}
 	else if (type == ClientToServer::ServerMessage::MessageToLobby) {
-		int lobbyId;
+		LobbyID lobbyId;
 		receivedPacket >> lobbyId;
 		for (size_t i = 0; i < m_lobbys.size(); i++)
 		{

@@ -16,7 +16,7 @@ class PlayerClient : public DrawableMesh, public physx::PxUserControllerHitRepor
 private:
 	// Player information
 	std::string m_name;
-	ClientId m_playerId;
+	ClientID m_playerId = CLIENT_ID_NULL;
 	int m_minerals;
 	float m_maxHealth;
 	float m_currentHealth;
@@ -32,8 +32,6 @@ private:
 	bool m_respawned;
 	float m_respawnCooldown;
 	float3 m_respawnPoint;
-
-	int m_droppedShardId = 1;
 
 	NetShared::AnimationEvent::AnimationType m_currentAnimation = NetShared::AnimationEvent::AnimationType::Idle;
 	float m_landingTimer = 0.f;
@@ -142,7 +140,7 @@ public:
 	std::string getName();
 	float getMaxHealth() const;
 	float3 getVelocity() const;
-	ClientId getId();
+	ClientID getId();
 	bool isOnGround();
 	bool isOnGroundContinuous(float time = 0.1f);	// isOnGround constantly fluctuates while on ground, even standing still. This hopes to be more reliable for continuous onGround behaviur
 	bool isAlive();
@@ -151,7 +149,7 @@ public:
 	void respawn();
 
 	void setName(std::string name = Client::getInstance()->m_name);
-	void takeDamage(float damage = 0, ClientId sourceID = Client::getInstance()->getClientId(), ClientId targetID = Client::getInstance()->getClientId(), NetShared::DamageType damageType = NetShared::DamageType::Max);
+	void takeDamage(float damage = 0, ClientID sourceID = Client::getInstance()->getClientId(), ClientID targetID = Client::getInstance()->getClientId(), NetShared::DamageType damageType = NetShared::DamageType::Max);
 	void setMinerals(int nrOfMinerals);
 	void addMinerals(int nrOfMinerals);
 	void setId();

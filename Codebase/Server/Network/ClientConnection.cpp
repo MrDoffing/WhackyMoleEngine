@@ -8,7 +8,7 @@ HSteamNetConnection ClientConnection::getConnectionHandle() const
 	return m_hConn;
 }
 
-ClientId ClientConnection::getId() const
+ClientID ClientConnection::getId() const
 {
 	return m_clientId;
 }

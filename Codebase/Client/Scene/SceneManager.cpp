@@ -609,7 +609,7 @@ void SceneManager::updateDecorDestruction()
 		const std::vector<std::shared_ptr<DecorationObject>>* vec = m_scene.getGameObjects<DecorationObject>();
 		for (int i = 0; i < vec->size(); i++)
 		{
-			if (vec->at(i)->getNetworkId() == pack.networkId)
+			if (vec->at(i)->getDecorId() == pack.decorId)
 			{
 				vec->at(i)->takeDamage(pack.byBomb, true);
 				break;
@@ -749,7 +749,7 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 	for (int i = 0; i < nrOfDecors; i++)
 	{
 		tempDecors[i] = m_scene.createGameObject<DecorationObject>();
-		tempDecors[i]->setNetworkId(i);
+		tempDecors[i]->setDecorId(i);
 	}
 	DecorationPlacer::placeDecorObjects(m_scene.m_mc.get(), nrOfDecors, tempDecors);
 
@@ -797,7 +797,7 @@ void SceneManager::generateHotSpot()
 	MineralPlacer::placeHotspot(*m_scene.m_mc.get(), tempMinerals);
 }
 
-void SceneManager::generatePowerupBox(UINT64 id, PowerupType type, float health)
+void SceneManager::generatePowerupBox(NetworkID id, PowerupType type, float health)
 {
 	callSrand();
 	std::shared_ptr<PowerupBox> box = std::make_shared<PowerupBox>(health);

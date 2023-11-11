@@ -65,8 +65,8 @@ private:
 
 protected:
 	//Network ID of client throwing the bomb
-	ClientId m_owner = 0;
-	UINT64 m_dynamiteNetworkId = 0;
+	ClientID m_owner = CLIENT_ID_NULL;
+	NetworkID m_dynamiteNetworkId = NETWORK_ID_NULL;
 	
 	virtual void explode();
 	void setMeshName(std::string name);
@@ -96,15 +96,15 @@ public:
 
 	virtual bool isClusterBomb() { return false; }
 
-	void setOwner(ClientId id);
-	ClientId getOwner() const;
+	void setOwner(ClientID id);
+	ClientID getOwner() const;
 
 	float getDetonationTime();
 
 	void setHeld(bool held);
 	
-	void setDynamiteNetworkId(UINT64 id);
-	UINT64 getDynamiteNetworkId();
+	void setDynamiteNetworkId(NetworkID id);
+	NetworkID getDynamiteNetworkId();
 
 	Dynamite(float blastForce = 700.0f, float blastRadius = 1.1f, int blastDamage = 90);
 	~Dynamite();

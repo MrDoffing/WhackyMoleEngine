@@ -2,6 +2,7 @@
 #include "Timer.h"
 #include "DataStream.h"
 #include "IpAddress.h"
+#include "NetworkIdSystemDefines.h"
 
 //Albin - 79.138.39.73 or 192.168.0.196
 //Filip - 192.168.0.14 or 188.148.27.120
@@ -10,11 +11,16 @@
 #define	MAX_PLAYERS_LOBBY 8
 #define SERVER_VERSION "1.0.0.0"
 
-typedef int GroupId; // Client Group Identifier
+typedef uint64_t GroupID; // Client Group Identifier
+#define GROUP_ID_NULL UINT64_MAX
 
 // Identifier for clients.
 // Not used in this file but other classes which includes this file needs it.
-typedef uint64_t ClientId;
+typedef uint64_t ClientID;
+#define CLIENT_ID_NULL UINT64_MAX
+
+typedef uint64_t LobbyID;
+#define LOBBY_ID_NULL UINT64_MAX
 
 // ----------  Structs ----------------------
 
@@ -59,15 +65,15 @@ struct NetworkPowerup
 		Claim,
 		Activate
 	} messageType = Spawn;
-	int networkId = -1;
-	ClientId claimId = -1;
+	NetworkID networkId = NETWORK_ID_NULL;
+	ClientID claimId = CLIENT_ID_NULL;
 	float3 position;
 	int type = -1;
 };
 
 struct NetworkPowerupBox
 {
-	UINT64 networkId = 0;
+	NetworkID networkId = NETWORK_ID_NULL;
 	int dmg = 0;
 	int health = 60;
 	float3 position = float3(0, 0, 0); // not used
@@ -76,7 +82,7 @@ struct NetworkPowerupBox
 
 struct NetworkDecor
 {
-	int networkId = -1;
+	int decorId = -1; // not generated from NetworkIdSystem
 	bool byBomb = true; // what was it destroyed by? bomb or pick
 };
 
@@ -129,31 +135,31 @@ struct NetShared
 	{
 		float3 position = float3(0, 0, 0);
 		int score = 0;
-		UINT64 dropId = 0;
-		ClientId sourceId = 0;
-		ClientId recieverId = 0;
+		NetworkID dropId = NETWORK_ID_NULL;
+		ClientID sourceId = CLIENT_ID_NULL;
+		ClientID recieverId = CLIENT_ID_NULL;
 		bool active = false;
 		bool remove = false;
 	};
 
 	struct Explosion
 	{
-		ClientId explosionId = 0;
+		ClientID explosionId = CLIENT_ID_NULL;
 		float3 position;
 		float radius = 0.1f;
 	};
 
 	struct MineralDamage
 	{
-		ClientId playerId = 0;
-		UINT64 mineralId = 0;
+		ClientID playerId = CLIENT_ID_NULL;
+		NetworkID mineralId = NETWORK_ID_NULL;
 		int dmg = 0;
 	};
 
 	struct PlayerBomb
 	{
-		UINT64 bombNetworkId = 0;
-		ClientId ownerId = 0;
+		NetworkID bombNetworkId = NETWORK_ID_NULL;
+		ClientID ownerId = CLIENT_ID_NULL;
 		float3 position = float3(0, 0, 0);
 		DirectX::SimpleMath::Quaternion rotation = DirectX::SimpleMath::Quaternion();
 		bool exploded = false;
@@ -175,11 +181,11 @@ struct NetShared
 		LENGTH
 	};
 	struct GroupMember {
-		ClientId clientId = 0;
+		ClientID clientId = CLIENT_ID_NULL;
 		std::wstring name;
 	};
 	struct GroupInfo {
-		int id = -1;
+		GroupID id = GROUP_ID_NULL;
 		GroupStatus status = GroupStatus::Idling;
 		size_t nrOfMembers = 0;
 		GroupMember members[MAX_PLAYERS_LOBBY];
@@ -205,7 +211,7 @@ struct NetShared
 	{
 		std::wstring name;
 		bool inLobby = false;
-		int id = 0;
+		LobbyID lobbyId = LOBBY_ID_NULL;
 		int nrOfPlayers = 0;
 		int nrOfMaxPlayers = 0;
 		int nrOfSpectators = 0;
@@ -232,8 +238,8 @@ struct NetShared
 
 	struct AnimationEvent
 	{
-		ClientId playerId;
-		float animationSpeed;
+		ClientID playerId = CLIENT_ID_NULL;
+		float animationSpeed = 0;
 		enum AnimationType
 		{
 			OTPose,
@@ -261,8 +267,8 @@ struct NetShared
 
 	struct MineralDropData
 	{
-		UINT64 mineralId = 0;
-		ClientId ownerId = 0;
+		NetworkID mineralId = NETWORK_ID_NULL;
+		ClientID ownerId = CLIENT_ID_NULL;
 		std::string modelName = "";
 		float3 color = float3(1, 1, 1);
 		float3 position = float3(0, 0, 0);
@@ -331,9 +337,9 @@ struct ClientToServer
 
 	struct PlayerDamage
 	{
-		float dmg;
-		ClientId targetID;
-		ClientId damageSourceID;
+		float dmg = 0.f;
+		ClientID targetID = CLIENT_ID_NULL;
+		ClientID damageSourceID = CLIENT_ID_NULL;
 		NetShared::DamageType damageType;
 	};
 
@@ -416,17 +422,17 @@ struct ServerToClient
 		float ping;
 		int inventory;
 		int bank;
-		ClientId id;
+		ClientID id;
 	};
 
 	struct ReadySet
 	{
-		ClientId playerId;
+		ClientID playerId;
 		bool readyState;
 		std::wstring name;
 		float3 color;
 
-		ReadySet(ClientId id = 0, bool _readyState = false, std::wstring _name = L"Player", float3 _color = float3(1.0f))
+		ReadySet(ClientID id = CLIENT_ID_NULL, bool _readyState = false, std::wstring _name = L"Player", float3 _color = float3(1.0f))
 		{
 			playerId = id;
 			readyState = _readyState;
@@ -435,10 +441,10 @@ struct ServerToClient
 		}
 	};
 	struct LobbySpectator {
-		ClientId playerId;
+		ClientID playerId;
 		std::wstring name;
 
-		LobbySpectator(ClientId id = 0, std::wstring _name = L"Player")
+		LobbySpectator(ClientID id = CLIENT_ID_NULL, std::wstring _name = L"Player")
 		{
 			playerId = id;
 			name = _name;
@@ -450,7 +456,7 @@ struct ServerToClient
 		std::string playerName = "";
 		int bankedScore = -1;
 		int inventoryScore = -1; //Tie breaker
-		ClientId id = 0;
+		ClientID id = CLIENT_ID_NULL;
 		float3 color;
 		int kills = -1;
 		int deaths = -1;
@@ -492,7 +498,7 @@ struct GrappleData
 struct PlayerData
 {
 public:
-	ClientId playerId = 0;
+	ClientID playerId = CLIENT_ID_NULL;
 	std::string playerName;
 	float3 positions;
 	float3 directions;
@@ -512,8 +518,8 @@ public:
 
 struct ClientInformation
 {
-	uint8_t lobbyIndex = UINT8_MAX;
-	ClientId clientId = 0;
+	LobbyID lobbyIndex = LOBBY_ID_NULL;
+	ClientID clientId = CLIENT_ID_NULL;
 	float3 position;
 	DirectX::SimpleMath::Quaternion rotation;
 	float3 color;
@@ -523,7 +529,7 @@ struct ClientInformation
 //Other players
 struct Enemy
 {
-	ClientId id = 0;
+	ClientID id = CLIENT_ID_NULL;
 	std::string name;
 	float health;
 	bool dead = false;
@@ -897,13 +903,13 @@ inline DataStream& operator >>(DataStream& packet, NetworkPowerupBox& data)
 //DecorEvent
 inline DataStream& operator << (DataStream& packet, const NetworkDecor& data)
 {
-	packet << data.networkId;
+	packet << data.decorId;
 	packet << data.byBomb;
 	return packet;
 }
 inline DataStream& operator >>(DataStream& packet, NetworkDecor& data)
 {
-	packet >> data.networkId;
+	packet >> data.decorId;
 	packet >> data.byBomb;
 	return packet;
 }
@@ -913,7 +919,7 @@ inline DataStream& operator << (DataStream& packet, const NetShared::LobbyInfo& 
 {
 	packet << data.name;
 	packet << data.inLobby;
-	packet << data.id;
+	packet << data.lobbyId;
 	packet << data.nrOfPlayers;
 	packet << data.nrOfMaxPlayers;
 	packet << data.nrOfSpectators;
@@ -925,7 +931,7 @@ inline DataStream& operator >>(DataStream& packet, NetShared::LobbyInfo& data)
 {
 	packet >> data.name;
 	packet >> data.inLobby;
-	packet >> data.id;
+	packet >> data.lobbyId;
 	packet >> data.nrOfPlayers;
 	packet >> data.nrOfMaxPlayers;
 	packet >> data.nrOfSpectators;
@@ -939,7 +945,7 @@ inline bool operator==(const NetShared::LobbyInfo& left, const NetShared::LobbyI
 {
 	return (left.name == right.name &&
 		left.inLobby == right.inLobby &&
-		left.id == right.id &&
+		left.lobbyId == right.lobbyId &&
 		left.nrOfPlayers == right.nrOfPlayers &&
 		left.nrOfMaxPlayers == right.nrOfMaxPlayers &&
 		left.nrOfSpectators == right.nrOfSpectators &&

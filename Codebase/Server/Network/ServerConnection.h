@@ -5,7 +5,7 @@
 class ServerConnection
 {
 private:
-	ClientId m_clientId = 0;
+	ClientID m_clientId = CLIENT_ID_NULL;
 	CSteamID m_steamId;
 	bool m_isConnected = false;
 
@@ -30,7 +30,7 @@ public:
 	* Returns clientId given by server.
 	* Might return -1 if server's client id package hasnt arrived yet. (Refactor code if this becomes a problem)
 	*/
-	ClientId getClientId() const;
+	ClientID getClientId() const;
 	bool isConnected() const;
 
 	// Asynchrounous Call. Will call onConnect on success or onConnectAttemptFailure if failed.

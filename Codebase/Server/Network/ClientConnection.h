@@ -6,7 +6,7 @@ class ClientConnection
 {
 private:
 	static uint64 m_clientIdCounter;
-	ClientId m_clientId;
+	ClientID m_clientId;
 	CSteamID m_steamId;
 	HSteamNetConnection m_hConn;
 	bool m_connected = false;
@@ -14,7 +14,7 @@ private:
 public:
 
 public:
-	ClientId getId() const;
+	ClientID getId() const;
 	CSteamID getSteamId() const;
 	HSteamNetConnection getConnectionHandle() const;
 

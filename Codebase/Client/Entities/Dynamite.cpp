@@ -11,7 +11,7 @@
 #include "Worm.h"
 #include "DecorationObject.h"
 
-void Dynamite::setDynamiteNetworkId(UINT64 id)
+void Dynamite::setDynamiteNetworkId(NetworkID id)
 {
 	m_dynamiteNetworkId = id;
 }
@@ -21,7 +21,7 @@ void Dynamite::setHeld(bool held)
 	m_held = held;
 }
 
-UINT64 Dynamite::getDynamiteNetworkId()
+NetworkID Dynamite::getDynamiteNetworkId()
 {
 	return m_dynamiteNetworkId;
 }
@@ -414,12 +414,12 @@ float3 Dynamite::getColor() const
 	return m_color;
 }
 
-void Dynamite::setOwner(ClientId id)
+void Dynamite::setOwner(ClientID id)
 {
 	m_owner = id;
 }
 
-ClientId Dynamite::getOwner() const
+ClientID Dynamite::getOwner() const
 {
 	return m_owner;
 }
@@ -461,7 +461,7 @@ bool Dynamite::haveExploded() const
 void Dynamite::giveMineralToPlayer(int amount)
 {
 	Scene* scene = SceneItem::getScene();
-	ClientId id = getOwner();
+	ClientID id = getOwner();
 
 	if (id == Client::getInstance()->getClientId())
 	{

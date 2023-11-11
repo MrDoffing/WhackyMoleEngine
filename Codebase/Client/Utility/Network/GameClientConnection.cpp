@@ -6,7 +6,7 @@ std::shared_ptr<ClientConnection>& GameClientConnection::getConnection()
 	return m_connection;
 }
 
-ClientId GameClientConnection::getId() const
+ClientID GameClientConnection::getId() const
 {
 	return m_connection->getId();
 }
@@ -16,32 +16,32 @@ void GameClientConnection::setName(std::string name)
 	m_name = name;
 }
 
-void GameClientConnection::setConnectedGroupId(GroupId gid)
+void GameClientConnection::setConnectedGroupId(GroupID gid)
 {
 	m_connectedGroupId = gid;
 }
 
-GroupId GameClientConnection::getConnectedGroupId() const
+GroupID GameClientConnection::getConnectedGroupId() const
 {
 	return m_connectedGroupId;
 }
 
-void GameClientConnection::setConnectedLobbyId(int lobbyId)
+void GameClientConnection::setConnectedLobbyId(LobbyID lobbyId)
 {
 	m_connectedLobbyId = lobbyId;
 }
 
-int GameClientConnection::getConnectedLobbyId() const
+LobbyID GameClientConnection::getConnectedLobbyId() const
 {
 	return m_connectedLobbyId;
 }
 
-void GameClientConnection::setNetworkRangeId(UINT64 networkRangeId)
+void GameClientConnection::setNetworkRangeId(NetworkRangeID networkRangeId)
 {
 	m_networkRangeId = networkRangeId;
 }
 
-UINT64 GameClientConnection::getNetworkRangeId() const
+NetworkRangeID GameClientConnection::getNetworkRangeId() const
 {
 	return m_networkRangeId;
 }

@@ -216,12 +216,12 @@ PointLight& Mineral::getLight()
 	return m_light;
 }
 
-void Mineral::setNetworkId(UINT64 id)
+void Mineral::setNetworkId(NetworkID id)
 {
 	m_networkId = id;
 }
 
-UINT64 Mineral::getNetworkId() const
+NetworkID Mineral::getNetworkId() const
 {
 	return m_networkId;
 }

@@ -242,22 +242,22 @@ void MineralShard::setColor(float3 color)
 	m_light.setSpecularColor(color);
 }
 
-void MineralShard::setDropId(UINT64 id)
+void MineralShard::setDropId(NetworkID id)
 {
 	m_dropId = id;
 }
 
-void MineralShard::setOwnerId(ClientId id)
+void MineralShard::setOwnerId(ClientID id)
 {
 	m_ownerId = id;
 }
 
-UINT64 MineralShard::getDropId() const
+NetworkID MineralShard::getDropId() const
 {
 	return m_dropId;
 }
 
-ClientId MineralShard::getOwnerId() const
+ClientID MineralShard::getOwnerId() const
 {
 	return m_ownerId;
 }

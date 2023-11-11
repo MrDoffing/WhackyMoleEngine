@@ -21,7 +21,7 @@ private:
 	bool m_inLobby = true;
 	bool m_inGame = false;
 	LobbyState m_state = LobbyState::InLobby;
-	int m_id; //unique lobbyId
+	LobbyID m_lobbyId = LOBBY_ID_NULL; //unique lobbyId
 	std::wstring m_lobbyName;
 
 	/* Players and Spectators */
@@ -63,8 +63,8 @@ private:
 
 	void addPlayer(std::shared_ptr<GameClientConnection> client);
 	void addSpectator(std::shared_ptr<GameClientConnection> client);
-	bool removePlayer(ClientId idToRemove);
-	bool removeSpectator(ClientId idToRemove);
+	bool removePlayer(ClientID idToRemove);
+	bool removeSpectator(ClientID idToRemove);
 
 	// Network Methods
 	void sendMessageToPlayers(DataStream& message, bool reliable = true);
@@ -89,7 +89,7 @@ public:
 	std::queue<ServerToClient::Killfeed> m_killfeedQueue;
 	std::vector<NetShared::Explosion> m_explosionQueue;
 
-	Lobby(std::wstring name, int playerCapacity, bool lockedSettings, bool teams, bool isPrivate, int id);
+	Lobby(std::wstring name, int playerCapacity, bool lockedSettings, bool teams, bool isPrivate, LobbyID lobbyId);
 	~Lobby();
 
 	//Handlers
@@ -106,13 +106,13 @@ public:
 	void disconnectAll();
 
 	//Get-Set Functions
-	std::shared_ptr<Player> getPlayer(ClientId id) const;
+	std::shared_ptr<Player> getPlayer(ClientID id) const;
 	std::shared_ptr<Player> getPlayerByIndex(size_t index) const;
-	std::shared_ptr<Spectator> getSpectator(ClientId id) const;
-	std::shared_ptr<GameClientConnection> getClient(ClientId id) const;
-	std::shared_ptr<ClientGroup> getGroup(GroupId gid);
+	std::shared_ptr<Spectator> getSpectator(ClientID id) const;
+	std::shared_ptr<GameClientConnection> getClient(ClientID id) const;
+	std::shared_ptr<ClientGroup> getGroup(GroupID gid);
 	NetShared::LobbySettings getLobbySettings() const;
-	int getID() const;
+	LobbyID getID() const;
 	uint32_t getSeed() const;
 	size_t getNrOfPlayers() const;
 	size_t getNrOfSpectators() const;
@@ -122,7 +122,7 @@ public:
 	double getTimeEmpty() const;
 
 	//Ping
-	void receivePing(ClientId clientId);
+	void receivePing(ClientID clientId);
 
 	//Check if the lobby is joinable;
 	bool joinable();

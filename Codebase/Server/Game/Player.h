@@ -42,7 +42,7 @@ public:
 	std::shared_ptr<std::vector<NetShared::PlayerBomb>> m_bombs;
 	std::vector<NetShared::MineralDropData> m_mineralShards;
 	void handleMineralShards(std::vector<NetShared::MineralDropData>);
-	bool claimMineralShard(UINT64 shardId);
+	bool claimMineralShard(NetworkID shardId);
 
 	NetShared::AnimationEvent m_currentAnimation;
 
@@ -87,7 +87,6 @@ public:
 	GrappleData getGrappleData() const;
 	// Returns true if readySet data needs to be resynced. 
 	bool queryResyncReadySetData();
-	const ServerToClient::ReadySet& getReadySetData() const;
 
 	float getHealth() const;
 	int getScoreInInventory() const;

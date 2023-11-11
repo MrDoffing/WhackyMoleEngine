@@ -23,8 +23,8 @@ class Scene
 {
 private:
 	struct NetworkObjectData {
-		UINT64 networkId = 0;
-		int networkClass = -1;
+		NetworkID networkId = NETWORK_ID_NULL;
+		int networkClass = -1; // refers to NetworkObjectIdentifier::NetworkClass
 		float3 position;
 		DirectX::SimpleMath::Quaternion rotation;
 		float3 scale;
@@ -127,7 +127,7 @@ template<typename TYPE>
 inline const std::vector<std::shared_ptr<TYPE>>* Scene::getGameObjects()
 {
 	int cid = Identifier::GetClassID<TYPE>();
-	if (cid == -1)
+	if (cid == CLASS_ID_NULL)
 	{
 		ErrorLogger::logWarning("(Scene::getGameObjects) Failed fetching gameobject list of specific type! Has Invalid ClassID!");
 		return nullptr;

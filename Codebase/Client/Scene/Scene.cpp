@@ -16,7 +16,7 @@ void Scene::addGameObject(std::shared_ptr<GameObject> obj)
 		m_gameObjects->push_back(obj);
 		// add to class id list
 		int cid = (int)obj->getClassID();
-		if (cid != -1)
+		if (cid != CLASS_ID_NULL)
 		{
 			if (m_gameObjects_classIDReference.size() <= cid)
 				resizeClassIDList((size_t)cid + 1);
@@ -44,7 +44,7 @@ void Scene::removeGameObject(size_t idx)
 	obj->unlink();
 	// remove from class reference list
 	int cid = (int)obj->getClassID();
-	if (cid != -1)
+	if (cid != CLASS_ID_NULL)
 	{
 		if (m_gameObjects_classIDReference.size() > cid)
 		{

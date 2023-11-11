@@ -9,27 +9,27 @@ private:
 
 	std::string m_name;
 
-	int m_connectedLobbyId = -1; // lobby reference (can only be in one lobby at the time)
-	GroupId m_connectedGroupId = -1; // group reference (can only be in one group at the time)
-	UINT64 m_networkRangeId = 0;
+	LobbyID m_connectedLobbyId = LOBBY_ID_NULL; // lobby reference (can only be in one lobby at the time)
+	GroupID m_connectedGroupId = GROUP_ID_NULL; // group reference (can only be in one group at the time)
+	NetworkRangeID m_networkRangeId = NETWORK_RANGE_ID_NULL;
 
 private:
 
 public:
 	std::shared_ptr<ClientConnection>& getConnection();
-	ClientId getId() const;
+	ClientID getId() const;
 	void setName(std::string name);
 	std::string getName() const;
 	std::wstring getWideName() const;
 
-	void setConnectedGroupId(GroupId gid);
-	GroupId getConnectedGroupId() const;
+	void setConnectedGroupId(GroupID gid);
+	GroupID getConnectedGroupId() const;
 
-	void setConnectedLobbyId(int lobbyId);
-	int getConnectedLobbyId() const;
+	void setConnectedLobbyId(LobbyID lobbyId);
+	LobbyID getConnectedLobbyId() const;
 
-	void setNetworkRangeId(UINT64 networkRangeId);
-	UINT64 getNetworkRangeId() const;
+	void setNetworkRangeId(NetworkRangeID networkRangeId);
+	NetworkRangeID getNetworkRangeId() const;
 
 	GameClientConnection(std::shared_ptr<ClientConnection> connection);
 	~GameClientConnection();

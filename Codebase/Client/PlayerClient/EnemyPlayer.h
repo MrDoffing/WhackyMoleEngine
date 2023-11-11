@@ -17,7 +17,7 @@ private:
 	float lastY = 0.f;
 
 	//DrawableMesh m_mesh_character;
-	ClientId m_serverId;
+	ClientID m_serverId = CLIENT_ID_NULL;
 	std::string m_name = "NameUndefined"; // Holds enemy player name
 	float3 m_dir; //Dont think we need this here
 	float3 m_color;
@@ -72,7 +72,7 @@ private:
 	void onEvent(const Event* e);
 
 public:
-	EnemyPlayer(ClientId id, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health);
+	EnemyPlayer(ClientID id, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health);
 	EnemyPlayer();
 	~EnemyPlayer();
 
@@ -105,6 +105,6 @@ public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 	void setColor(float3 color);
 	std::string getPlayerName() const;
-	ClientId getServerId();
+	ClientID getServerId();
 	void setHit(bool hit);
 };

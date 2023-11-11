@@ -11,22 +11,22 @@ void NetworkIdGenerator::assertInit() const
 	}
 }
 
-UINT64 NetworkIdGenerator::getNetworkRangeId() const
+NetworkRangeID NetworkIdGenerator::getNetworkRangeId() const
 {
 	assertInit();
 	return m_networkRangeId;
 }
 
-UINT64 NetworkIdGenerator::allocId()
+NetworkID NetworkIdGenerator::allocId()
 {
 	assertInit();
 	if (!m_freeIds.empty()) { // prioritize free ids
-		UINT64 id = m_freeIds.back();
+		NetworkID id = m_freeIds.back();
 		m_freeIds.pop();
 		return id;
 	}
 	else if (!m_counterFull && m_idCounter <= m_idMax) {
-		UINT64 id = m_idCounter;
+		NetworkID id = m_idCounter;
 		if (m_idCounter == m_idMax) {
 			ErrorLogger::logWarning("(NetworkIdGenerator::reserveNetworkId) Id reservation limit reached!");
 			m_counterFull = true;
@@ -39,18 +39,18 @@ UINT64 NetworkIdGenerator::allocId()
 		// error, no ids left to reserve
 		ErrorLogger::logError("(NetworkIdGenerator::reserveNetworkId) No more id to reserve!");
 		assert(false);
-		return 0;
+		return NETWORK_ID_NULL;
 	}
 }
 
-void NetworkIdGenerator::freeId(UINT64 id)
+void NetworkIdGenerator::freeId(NetworkID id)
 {
 	assertInit();
-	if (id != 0 && id >= m_idMin && id <= m_idMax)
+	if (id != NETWORK_ID_NULL && id >= m_idMin && id <= m_idMax)
 		m_freeIds.push(id);
 }
 
-void NetworkIdGenerator::initialize(UINT64 networkRangeId)
+void NetworkIdGenerator::initialize(NetworkRangeID networkRangeId)
 {
 	if (m_initialized)
 		return; // already initialized
@@ -73,15 +73,15 @@ NetworkIdGenerator::NetworkIdGenerator()
 
 }
 
-UINT64 NetworkIdSystem::allocRangeId()
+NetworkRangeID NetworkIdSystem::allocRangeId()
 {
 	if (!m_freeRangeIds.empty()) { // prioritize free ids
-		UINT64 id = m_freeRangeIds.back();
+		NetworkRangeID id = m_freeRangeIds.back();
 		m_freeRangeIds.pop();
 		return id;
 	}
 	else if (!m_counterFull && m_rangeIdCounter <= MaxSamples) {
-		UINT64 id = m_rangeIdCounter;
+		NetworkRangeID id = m_rangeIdCounter;
 		if (m_rangeIdCounter == MaxSamples) {
 			ErrorLogger::logWarning("(NetworkIdGenerator::reserveNetworkId) Id reservation limit reached!");
 			m_counterFull = true;
@@ -94,11 +94,11 @@ UINT64 NetworkIdSystem::allocRangeId()
 		// error, no ids left to reserve
 		ErrorLogger::logError("(NetworkIdSystem::allocRangeId) No more id to reserve!");
 		assert(false);
-		return (UINT64)0;
+		return NETWORK_RANGE_ID_NULL;
 	}
 }
 
-void NetworkIdSystem::freeRangeId(UINT64 rangeId)
+void NetworkIdSystem::freeRangeId(NetworkRangeID rangeId)
 {
 	m_freeRangeIds.push(rangeId);
 }

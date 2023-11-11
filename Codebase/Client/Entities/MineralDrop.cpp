@@ -52,17 +52,17 @@ void MineralDrop::addMinerals(int nr)
 	m_minerals += nr;
 }
 
-void MineralDrop::setSource(ClientId s)
+void MineralDrop::setSource(ClientID s)
 {
 	m_dropSource = s;
 }
 
-void MineralDrop::setId(UINT64 id)
+void MineralDrop::setId(NetworkID id)
 {
 	m_id = id;
 }
 
-UINT64 MineralDrop::getDropId()
+NetworkID MineralDrop::getDropId()
 {
 	return m_id;
 }

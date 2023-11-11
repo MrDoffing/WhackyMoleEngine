@@ -39,7 +39,7 @@ void Player::handleMineralShards(std::vector<NetShared::MineralDropData> vec)
 	}
 }
 
-bool Player::claimMineralShard(UINT64 shardId)
+bool Player::claimMineralShard(NetworkID shardId)
 {
 	bool result = false;
 
@@ -235,16 +235,6 @@ bool Player::getDig()
 GrappleData Player::getGrappleData() const
 {
 	return m_grapplingData;
-}
-
-const ServerToClient::ReadySet& Player::getReadySetData() const
-{
-	ServerToClient::ReadySet ret;
-	ret.playerId = getClient()->getId();
-	ret.name = getClient()->getWideName();
-	ret.readyState = getReadyStatus();
-	ret.color = getColor();
-	return ret;
 }
 
 bool Player::queryResyncReadySetData()
