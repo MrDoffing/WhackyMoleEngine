@@ -262,7 +262,7 @@ struct NetShared
 			Throw,
 			Deposit
 
-		} type;
+		} type = OTPose;
 	};
 
 	struct MineralDropData
@@ -340,7 +340,7 @@ struct ClientToServer
 		float dmg = 0.f;
 		ClientID targetID = CLIENT_ID_NULL;
 		ClientID damageSourceID = CLIENT_ID_NULL;
-		NetShared::DamageType damageType;
+		NetShared::DamageType damageType = NetShared::DamageType::Pickaxe;
 	};
 
 	/*
@@ -387,6 +387,7 @@ struct ServerToClient
 		LobbySettings,
 		History,
 		LeaveLobby,
+		StartCountdown,
 		//IN_GAME
 		Chat,
 		TimeLimit,
@@ -419,10 +420,10 @@ struct ServerToClient
 	{
 		std::string name;
 		float3 color;
-		float ping;
-		int inventory;
-		int bank;
-		ClientID id;
+		float ping = 0.f;
+		int inventory = 0;
+		int bank = 0;
+		ClientID id = CLIENT_ID_NULL;
 	};
 
 	struct ReadySet
@@ -531,17 +532,17 @@ struct Enemy
 {
 	ClientID id = CLIENT_ID_NULL;
 	std::string name;
-	float health;
+	float health = 0.f;
 	bool dead = false;
-	int scoreInventory;
-	int scoreBank;
+	int scoreInventory = 0;
+	int scoreBank = 0;
 	float3 pos;
 	DirectX::SimpleMath::Quaternion rot;
 	float3 dir;
 	float3 color;
 	GrappleData gd;
 	NetShared::AnimationEvent animation;
-	double ping;
+	double ping = 0.;
 };
 
 //Operator for float3

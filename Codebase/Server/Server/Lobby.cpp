@@ -200,7 +200,7 @@ void Lobby::sendDataToPlayers()
 			packetList.push_back(DataStream() << ServerToClient::packageType::Drop << m_dropQueue);
 			m_dropQueue.clear();
 		}
-
+		
 		{ // player ready data resync
 			bool resyncReadySetData = false;
 			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
@@ -363,6 +363,11 @@ void Lobby::attemptStartGame()
 		//Start the match
 		m_inLobby = false;
 		m_game->startGame();
+
+		// send message to all players to countdown
+		DataStream message;
+		message << ServerToClient::packageType::StartCountdown;
+		sendMessageToAll(message);
 	}
 }
 

@@ -459,14 +459,10 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		receivedPacket >> vec;
 		m_readySet.clear();
 		m_readySet = vec;
-
-		//Check ready state
-		bool allReady = true;
-		for (size_t i = 0; i < vec.size(); i++)
-			allReady &= vec.at(i).readyState;
-
-		if (allReady && vec.size() > 0)
-			m_gameState = ClientGameState::countdown;
+	}
+	else if (type == ServerToClient::packageType::StartCountdown)
+	{
+		m_gameState = ClientGameState::countdown;
 	}
 	else if (type == ServerToClient::packageType::LobbySpectators) {
 		std::vector<ServerToClient::LobbySpectator> vec;
