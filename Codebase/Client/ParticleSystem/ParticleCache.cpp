@@ -126,7 +126,7 @@ void ParticleCache::updateParticle(Particle* p, double dt)
 			}
 			if (m_description.mapColorToLifetime && m_description.colors.size() > 0)
 			{
-				size_t interpolationSteps = (float)m_description.colors.size() - 1;
+				int interpolationSteps = (int)m_description.colors.size() - 1;
 				float f = lifetimeFactor * (float)interpolationSteps;
 				size_t interpolationIdx = Clamp<int>((int)f, 0, interpolationSteps - 1);
 				float rest = f - interpolationIdx;

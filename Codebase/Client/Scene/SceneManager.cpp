@@ -548,7 +548,7 @@ void SceneManager::updatePowerups(double dt)
 			}
 			else if (p.messageType == NetworkPowerup::MessageType::Activate) {
 				// Create powerup effect instance
-				m_powerupEffectInstances[p.type] = PowerupEffectInstance(p, m_powerupsDuration[p.type]);
+				m_powerupEffectInstances.push_back(PowerupEffectInstance(p, m_powerupsDuration[p.type]));
 
 				// Dispatch event
 				Event_PowerupEffect powerupEvent;
@@ -584,9 +584,11 @@ void SceneManager::updatePowerups(double dt)
 	}
 
 	// Update powerup effect instances
-	for (size_t i = 0; i < m_powerupEffectInstances.size(); i++)
+	std::list<PowerupEffectInstance>::iterator iter = m_powerupEffectInstances.begin();
+	while (iter != m_powerupEffectInstances.end())
 	{
-		PowerupEffectInstance& instance = m_powerupEffectInstances[i];
+		bool remove = false;
+		PowerupEffectInstance& instance = *iter;
 		if (instance.update(dt)) {
 			// dispatch event
 			Event_PowerupEffect powerupEvent;
@@ -595,7 +597,13 @@ void SceneManager::updatePowerups(double dt)
 			powerupEvent.duration = m_powerupsDuration[instance.info.type];
 			powerupEvent.isActivated = false;
 			powerupEvent.dispatch();
+			// remove powerup effect instance
+			remove = true;
 		}
+		if (remove)
+			iter = m_powerupEffectInstances.erase(iter); // dont need to increment if removing element in list
+		else
+			++iter;
 	}
 }
 
@@ -1202,11 +1210,11 @@ void SceneManager::onEvent(const Event* e)
 		const PlayerDeadEvent* v = static_cast<const PlayerDeadEvent*>(e);
 		if (v->dead && v->timer <= 0) {
 			// clear all local client effects
-			for (size_t i = 0; i < m_powerupEffectInstances.size(); i++)
-			{
-				bool isLocalClient = (m_powerupEffectInstances[i].info.claimId == Client::getInstance()->getClientId());
+			for (std::list<PowerupEffectInstance>::iterator iter = m_powerupEffectInstances.begin(); iter != m_powerupEffectInstances.end(); iter++) {
+				PowerupEffectInstance& instance = *iter;
+				bool isLocalClient = (instance.info.claimId == Client::getInstance()->getClientId());
 				if (isLocalClient) {
-					m_powerupEffectInstances[i].timer = 0; // deletion and event dispatch will trigger next update call.
+					instance.timer = 0; // deletion and event dispatch will trigger next update call.
 				}
 			}
 		}

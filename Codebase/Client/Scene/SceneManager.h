@@ -68,7 +68,7 @@ private:
 		PowerupEffectInstance(NetworkPowerup _info, float duration) : info(_info), timer(duration) { active = true; }
 		PowerupEffectInstance() {}
 	};
-	std::array<PowerupEffectInstance, (int)PowerupType::LENGTH> m_powerupEffectInstances;
+	std::list<PowerupEffectInstance> m_powerupEffectInstances;
 
 	const int m_powerupStorageCapacity = 2;
 	std::vector<NetworkPowerup> m_storedPowerups;
