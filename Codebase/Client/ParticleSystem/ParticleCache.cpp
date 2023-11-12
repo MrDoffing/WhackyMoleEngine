@@ -126,11 +126,11 @@ void ParticleCache::updateParticle(Particle* p, double dt)
 			}
 			if (m_description.mapColorToLifetime && m_description.colors.size() > 0)
 			{
-				float colCount = (float)m_description.colors.size() - 1;
-				float f = lifetimeFactor * colCount;
-				size_t colIdx = (int)f;
-				float rest = f - colIdx;
-				p->m_properties.color = Lerp<float3>(m_description.colors[colIdx], m_description.colors[colIdx + 1], rest);
+				size_t interpolationSteps = (float)m_description.colors.size() - 1;
+				float f = lifetimeFactor * (float)interpolationSteps;
+				size_t interpolationIdx = Clamp<int>((int)f, 0, interpolationSteps - 1);
+				float rest = f - interpolationIdx;
+				p->m_properties.color = Lerp<float3>(m_description.colors[interpolationIdx], m_description.colors[interpolationIdx + 1], rest);
 			}
 
 			// Rotation
