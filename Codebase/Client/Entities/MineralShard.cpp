@@ -177,7 +177,7 @@ void MineralShard::onInternalMessage(int type, DataStream& message)
 	case MessageType::Transform: { // UDP
 		float3 position;
 		message >> position;
-		setPosition(position);
+		m_syncPosition = position;
 		break;
 	}
 	case MessageType::Force: {
@@ -234,11 +234,16 @@ void MineralShard::update(double dt)
 		if (m_initialized) {
 			updatePhysics(dt);
 
-			{ // sync position
-				bool reliable = false;
-				ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage(MessageType::Transform, ClientToServer::Clients, reliable); // not reliable
-				msg << getPosition();
-				msg.send();
+			if(!m_sleeping) { // sync position
+				m_syncTimer += (float)dt;
+				if (m_syncTimer >= m_syncInterval) {
+					m_syncTimer -= m_syncInterval;
+
+					bool reliable = false;
+					ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage(MessageType::Transform, ClientToServer::Clients, reliable); // not reliable
+					msg << getPosition();
+					msg.send();
+				}
 			}
 
 			// Handle odd case when falling of world
@@ -266,6 +271,11 @@ void MineralShard::update(double dt)
 	}
 	else { // is client
 		if (m_initialized) { // note: gets initialized after calling NetworkObjectIdentifier::collectMessages()
+
+			// interpolate position
+			float3 desiredPosition = m_syncPosition;
+			float3 currentPosition = getPosition();
+			move((desiredPosition-currentPosition) * (1.f-(float)pow(0.000001f, dt)));
 
 			// Old position syncing
 			//float travelSpeed = 30.0f;
