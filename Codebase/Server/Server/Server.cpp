@@ -829,7 +829,6 @@ void Server::onMessage(const std::shared_ptr<ClientConnection>& clientConnection
 		if (lobbyId != LOBBY_ID_NULL) {
 			if (autoJoin && client != nullptr) {
 				handleJoinRequest(client, lobbyId);
-				handleJoinRequest(client, lobbyId);
 			}
 		}
 	}
