@@ -60,3 +60,9 @@ struct PlayerDamagedEvent : TypedEvent<PlayerDamagedEvent>
 	uint64_t targetId = UINT64_MAX; // ClientId
 	int damageType = -1; // NetShared::DamageType
 };
+
+struct Event_ClaimedPowerupShard : TypedEvent<Event_ClaimedPowerupShard>
+{
+	uint64_t clientId_claimer = UINT64_MAX; // ClientId
+	int nrOfMinerals = 0;
+};

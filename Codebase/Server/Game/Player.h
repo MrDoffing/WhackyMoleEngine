@@ -40,9 +40,6 @@ public:
 	std::shared_ptr<GameClientConnection> getClient() const;
 
 	std::shared_ptr<std::vector<NetShared::PlayerBomb>> m_bombs;
-	std::vector<NetShared::MineralDropData> m_mineralShards;
-	void handleMineralShards(std::vector<NetShared::MineralDropData>);
-	bool claimMineralShard(NetworkID shardId);
 
 	NetShared::AnimationEvent m_currentAnimation;
 

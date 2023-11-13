@@ -140,14 +140,9 @@ public:
 	//Atomic pushback of dynamites
 	void addToClientDynamites(std::shared_ptr<Dynamite> d);
 
-	//Automatic pushback of mineral drops
-	void addToClientMineralDropStream(std::shared_ptr<MineralShard> m);
-
 	//Grapple functions
 	void startGrapple(bool state, float3 pos, float3 dir);
 	void stopGrapple(bool state);
-
-	bool claimMineralDrop(NetworkID id, int score);
 
 	// -- In-lobby functions --
 
@@ -311,11 +306,6 @@ public:
 
 	//Local bomb data that the client is streaming to the server
 	std::vector<std::shared_ptr<Dynamite>> m_clientDynamites;
-
-	//Mineral drop data stream
-	std::vector<std::shared_ptr<MineralShard>> m_clientMineralStream;
-	std::shared_ptr<std::deque<std::vector<NetShared::MineralDropData>>> m_allMineralStream;
-	std::vector<NetworkID> m_claimedMineralShards;
 
 	//Enemy bomb data that the client recieves from the server
 	std::shared_ptr<std::deque<std::vector<NetShared::PlayerBomb>>> m_bombDataStream;

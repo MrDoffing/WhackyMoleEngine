@@ -6,55 +6,6 @@ std::shared_ptr<GameClientConnection> Player::getClient() const
 	return m_client;
 }
 
-void Player::handleMineralShards(std::vector<NetShared::MineralDropData> vec)
-{
-	// Check local minaralshard against stream => Modify/Delete
-	for (int i = 0; i < m_mineralShards.size(); i++)
-	{
-		bool existsInLatestStream = false;
-		for (int j = 0; j < vec.size(); j++)
-		{
-			if (m_mineralShards.at(i).mineralId == vec.at(j).mineralId)
-			{
-				existsInLatestStream = true;
-				m_mineralShards.at(i).position = vec.at(j).position;
-				m_mineralShards.at(i).rotation = vec.at(j).rotation;
-			}
-		}
-
-		if (!existsInLatestStream)
-			m_mineralShards.erase(m_mineralShards.begin() + i);
-	}
-
-	// Check stream against local => Create if not found
-	for (int i = 0; i < vec.size(); i++)
-	{
-		bool existsOnServer = false;
-		for (int j = 0; j < m_mineralShards.size(); j++)
-			if (vec.at(i).mineralId == m_mineralShards.at(j).mineralId)
-				existsOnServer = true;
-
-		if (!existsOnServer)
-			m_mineralShards.push_back(vec.at(i));
-	}
-}
-
-bool Player::claimMineralShard(NetworkID shardId)
-{
-	bool result = false;
-
-	for (int i = 0; i < m_mineralShards.size(); i++)
-	{
-		if (m_mineralShards.at(i).mineralId == shardId && !m_mineralShards.at(i).claimed)
-		{
-			m_mineralShards.at(i).claimed = true;
-			result = true;
-		}
-	}
-
-	return result;
-}
-
 Player::Player(std::shared_ptr<GameClientConnection> client) : m_client(client)
 {
 	m_ready = false;

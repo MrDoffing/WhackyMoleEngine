@@ -32,10 +32,10 @@ void NetworkObjectIdentifier::setClient(NetworkID networkID)
 	m_networkID = networkID;
 }
 
-void NetworkObjectIdentifier::broadcastMessage(ObjectPacket& packet)
+void NetworkObjectIdentifier::broadcastMessage(ObjectPacket& packet, bool reliable)
 {
 	if (Client::getInstance()->m_gameState != ClientGameState::offline)
-		Client::getServerConnection()->send(packet);
+		Client::getServerConnection()->send(packet, reliable);
 }
 
 bool NetworkObjectIdentifier::isHost() const
@@ -64,4 +64,10 @@ void NetworkObjectIdentifier::collectMessages()
 
 NetworkObjectIdentifier::NetworkObjectIdentifier()
 {
+}
+
+NetworkObjectIdentifier::~NetworkObjectIdentifier()
+{
+	if (isHost() && m_networkID != NETWORK_ID_NULL)
+		Client::getInstance()->freeNetworkId(m_networkID);
 }

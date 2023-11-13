@@ -362,75 +362,6 @@ void SceneManager::updateBombs(double dt)
 	}
 }
 
-void SceneManager::updateMineralDrops(double dt)
-{
-	const std::vector<std::shared_ptr<MineralShard>>* activeMineralShards = m_scene.getGameObjects<MineralShard>();
-
-	std::shared_ptr<std::deque<std::vector<NetShared::MineralDropData>>> allMineralDrops = Client::getInstance()->m_allMineralStream;
-
-	while (allMineralDrops->size() > 0)
-	{
-		std::vector<NetShared::MineralDropData> shardsSnapShot = allMineralDrops->front();
-
-		allMineralDrops->pop_front();
-
-		// Check if theres a shard in the scene that weren't referred to => DELETE IT
-		for (int i = 0; i < activeMineralShards->size(); i++)
-		{
-			if (activeMineralShards->at(i)->getOwnerId() != Client::getInstance()->getClientId())
-			{
-				bool existsInStream = false;
-
-				for (int index = 0; index < shardsSnapShot.size(); index++)
-				{
-					NetShared::MineralDropData shard = shardsSnapShot.at(index);
-
-					if (activeMineralShards->at(i)->getDropId() == shard.mineralId)
-					{
-						existsInStream = true;
-						activeMineralShards->at(i)->lerpToPos(shard.position);
-						activeMineralShards->at(i)->setRotation(shard.rotation);
-					}
-				}
-
-				// If it doesn't exist in stream => owner has stopped streaming => Delete
-				if (!existsInStream)
-				{
-					activeMineralShards->at(i)->markForDeletion();
-				}
-			}
-		}
-
-		// See if its a new shard => CREATE IT
-		for (int index = 0; index < shardsSnapShot.size(); index++)
-		{
-			NetShared::MineralDropData shard = shardsSnapShot.at(index);
-
-			if (shard.ownerId != Client::getInstance()->getClientId())
-			{
-				bool existsInScene = false;
-
-				for (int i = 0; i < activeMineralShards->size(); i++)
-					if (shard.mineralId == activeMineralShards->at(i)->getDropId())
-						existsInScene = true;
-
-				// It doesn't exist in the scene => Create it!
-				if (!existsInScene)
-				{
-					std::shared_ptr<MineralShard> tempShard = m_scene.createGameObject<MineralShard>();
-					tempShard->jumpToPos(shard.position);
-					tempShard->setRotation(shard.rotation);
-					tempShard->setOwnerId(shard.ownerId);
-					tempShard->setDropId(shard.mineralId);
-					tempShard->setScale(float3(1.f) * 1.5f);
-					tempShard->setColor(shard.color);
-					tempShard->init(shard.modelName, shard.color);
-				}
-			}
-		}
-	}
-}
-
 void SceneManager::updateDrops()
 {
 	std::shared_ptr<std::deque<NetShared::PlayerDrop>> dropEvents = Client::getInstance()->m_dropEvents;
@@ -996,7 +927,6 @@ void SceneManager::update(double dt)
 	Profiler::start("Update network objects");
 	updateEnemies(dt);
 	updateBombs(dt);
-	updateMineralDrops(dt);
 	updateDrops();
 	updatePowerups(dt);
 	updateNetworkTerrainDamage();
@@ -1192,6 +1122,7 @@ SceneManager::SceneManager()
 	m_UI_hoveringPlayerName = std::make_shared<Text>(GridPosition(float2(), float2(400.f, 50.f)), titleTextFormat, L"TEMP");
 	attach<SpawnPowerUp>();
 	attach<PlayerDeadEvent>();
+	attach<Event_ClaimedPowerupShard>();
 
 	MeshRepository::getInstance()->waitForPreload();
 	AnimationRepository::getInstance()->waitForPreload();
@@ -1217,6 +1148,19 @@ void SceneManager::onEvent(const Event* e)
 					instance.timer = 0; // deletion and event dispatch will trigger next update call.
 				}
 			}
+		}
+	}
+	if (Event_ClaimedPowerupShard::getEventID() == id) {
+		const Event_ClaimedPowerupShard* v = static_cast<const Event_ClaimedPowerupShard*>(e);
+		bool isLocalPlayer = (Client::getInstance()->getClientId() == v->clientId_claimer);
+		if (isLocalPlayer) {
+			// play pickup sound
+			AudioController::getInstance()->quickPlay("mineral_pickup");
+
+			// send score event
+			DropAmountEvent event;
+			event.minerals = v->nrOfMinerals;
+			event.dispatch();
 		}
 	}
 

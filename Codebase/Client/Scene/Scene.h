@@ -37,7 +37,8 @@ private:
 	static std::shared_ptr<GameObject> createObjectFromNetworkClass(NetworkObjectIdentifier::NetworkClass networkClass);
 
 	enum SceneMessageType : INT32 {
-		MT_CreateObject
+		MT_CreateObject,
+		MT_DeleteObject
 	};
 	void onMessage(int type, DataStream& message);
 	void collectMessages();
@@ -86,6 +87,8 @@ public:
 
 	/* Find (linear search) and return gameobject with specified instance id */
 	std::shared_ptr<GameObject> getGameObject(InstanceID id);
+	/* Find (linear search) and return gameobject with specified network id */
+	std::shared_ptr<GameObject> getGameObject(NetworkID id);
 	/* Fetch all gameobjects in the scene */
 	const std::vector<std::shared_ptr<GameObject>>* getGameObjects();
 	/* Fetch gameobjects with a specific tag in the scene */

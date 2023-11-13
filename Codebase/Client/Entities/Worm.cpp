@@ -58,22 +58,19 @@ void Worm::onDeath()
 		for (size_t i = 0; i < shardsToSpawn; i++)
 		{
 			// spawn mineral shard
-			std::shared_ptr<MineralShard> shard = getScene()->createGameObject<MineralShard>();
-			shard->setPosition(getPosition());
-			shard->lookTo(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
-			shard->setScale(float3(1.f) * 1.5f);
+			Transformation shardTransform;
+			shardTransform.setPosition(getPosition() + getForward() * 0.01f);
+			shardTransform.lookTo(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
+			shardTransform.setScale(float3(1.f) * 1.5f);
+			std::shared_ptr<GameObject> object = getScene()->createNetworkGameObject(NetworkObjectIdentifier::NOT_Shard, shardTransform.getPosition(), shardTransform.getRotation(), shardTransform.getScale());
+			MineralShard* shardPtr = static_cast<MineralShard*>(object.get());
 			std::string particleMeshName = Mineral::s_mineralParticles[rand() % Mineral::s_mineralParticles.size()];
 			float3 color = Mineral::s_mineralColors[rand() % Mineral::s_mineralColors.size()];
-			shard->init(particleMeshName, color);
+			shardPtr->init(particleMeshName, color);
 			float3 force = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
 			force.Normalize();
 			force *= 2.f;
-			shard->addForce(force);
-
-			//shard->setDropId(std::stoi(std::to_string(Client::getInstance()->getClientId()) + std::to_string(0) + std::to_string(NetworkObjectIdentifier::getNetworkID()) + std::to_string(i)));
-			shard->setDropId(Client::getInstance()->generateNetworkId());
-			shard->setOwnerId(Client::getInstance()->getClientId());
-			Client::getInstance()->addToClientMineralDropStream(shard);
+			shardPtr->addForce(force);
 		}
 	}
 
@@ -133,19 +130,23 @@ void Worm::onEat()
 
 void Worm::onAte()
 {
-	m_mineralCount++;
-	if (isHost())
-	{
-		DataStream message = createObjectMessage(WM_Ate);
-		broadcastMessage(message);
-		// false claim mineral to make it dissappear
-		if (m_targetShard.get())
-		{
-			Client::getInstance()->claimMineralDrop(m_targetShard->getDropId(), 0);
-			m_targetShard->markForDeletion();
-			m_targetShard.reset();
-		}
-	}
+	// Issue:
+	//	Cannot delete shard as only host to shard may delete it.
+	//	Worm cannot make the decision to take it :/
+
+	//m_mineralCount++;
+	//if (isHost())
+	//{
+	//	DataStream message = createObjectMessage(WM_Ate);
+	//	broadcastMessage(message);
+	//	// false claim mineral to make it dissappear
+	//	if (m_targetShard.get())
+	//	{
+	//		//Client::getInstance()->claimMineralDrop(m_targetShard->getDropId(), 0);
+	//		//m_targetShard->markForDeletion();
+	//		//m_targetShard.reset();
+	//	}
+	//}
 }
 
 void Worm::onAttack(ClientID clientID, float damage)

@@ -65,7 +65,6 @@ void Lobby::updateGameLogic()
 
 			if (allLoaded)
 			{
-				//m_mineralShards.clear();
 				m_game->setWinCondition(m_lobbySettings.pointsGoal);
 				m_game->setTimeLimit(float(m_lobbySettings.gameTime * 60));
 				m_game->startGame();
@@ -213,14 +212,6 @@ void Lobby::sendDataToPlayers()
 			}
 		}
 
-		/*std::vector<NetShared::MineralDropData> vec;
-		for (int i = 0; i < m_lobbyPlayers->size(); i++)
-		{
-			vec.insert(vec.end(), m_lobbyPlayers->at(i)->m_mineralShards.begin(), m_lobbyPlayers->at(i)->m_mineralShards.end());
-		}
-		packet << ServerToClient::packageType::MineralDropStream;
-		packet << vec;*/
-
 		if (m_tickCounter++ > SERVER_TICK_RATE) // 1 sec has passed
 		{
 			m_tickCounter = 0;
@@ -240,7 +231,6 @@ void Lobby::sendDataToPlayers()
 
 		if (m_game->gameOver())
 		{
-			//m_mineralShards.clear();
 			m_explosionHistory.clear();
 			m_mineralEventHistory.clear();
 
@@ -318,7 +308,6 @@ void Lobby::sendDataToPlayers()
 			pd.color = m_lobbyPlayers->at(i)->getColor();
 			pd.gd = m_lobbyPlayers->at(i)->getGrappleData();
 			pd.bd = *m_lobbyPlayers->at(i)->getBombs();
-			pd.shards = m_lobbyPlayers->at(i)->m_mineralShards;
 			pd.anim = m_lobbyPlayers->at(i)->m_currentAnimation;
 			pdVec.push_back(pd);
 			m_lobbyPlayers->at(i)->cleanBombs();
@@ -720,33 +709,20 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 			m_dropQueue.push_back(drop);
 		}
 	}
-	else if (type == ClientToServer::LobbyMessage::ClaimMineralDrop)
-	{
-		NetworkID mineralId;
-		int amount;
-		receivedPacket >> mineralId;
-		receivedPacket >> amount;
+	else if (type == ClientToServer::LobbyMessage::ClaimedMineralShard) {
+		NetShared::ClaimedMineralShard info;
+		receivedPacket >> info; // raw struct read!
 
-		if (player.get()) {
-			for (int i = 0; i < m_lobbyPlayers->size(); i++)
-			{
-				if (m_lobbyPlayers->at(i)->claimMineralShard(mineralId))
-				{
-					player->addScoreToInventory(amount);
+		std::shared_ptr<Player> targetPlayer = getPlayer(info.clientId_claimer);
+		if (targetPlayer.get()) {
+			targetPlayer->addScoreToInventory(info.nrOfMinerals);
 
-					// Notify the streamer to stop streaming shard.
-					m_lobbyPlayers->at(i)->getClient()->getConnection()->send(ServerToClient::packageType::ShardClaimed, mineralId);
-				}
-			}
+			// send message to all
+			DataStream msg;
+			msg << ServerToClient::packageType::ClaimedMineralShard;
+			msg << info; // resend copy of info
+			sendMessageToAll(msg);
 		}
-	}
-	else if (type == ClientToServer::LobbyMessage::MineralDrop)
-	{
-		std::vector<NetShared::MineralDropData> vec;
-		receivedPacket >> vec;
-
-		if (player.get())
-			player->handleMineralShards(vec);
 	}
 	else if (type == ClientToServer::LobbyMessage::ExplosionEvent)
 	{
