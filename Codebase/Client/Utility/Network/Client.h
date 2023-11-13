@@ -35,7 +35,7 @@ private:
 		std::queue<DataStream> m_messageQueue;
 		ObjectMessages(NetworkID networkID = NETWORK_ID_NULL) : m_networkID(networkID) {}
 	};
-	std::vector<ObjectMessages> m_objectMessages;
+	std::vector<std::unique_ptr<ObjectMessages>> m_objectMessages;
 
 	// Scene Messages
 	std::queue<DataStream> m_sceneMessageQueue;

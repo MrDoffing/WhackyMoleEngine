@@ -66,7 +66,8 @@ private:
 
 	void attemptToClaimForPlayer(ClientID clientId, float3 position);
 
-	void onMessage(int type, DataStream& message) override;
+	void onInternalMessage(int type, DataStream& message) override;
+	void onExternalMessage(int type, NetworkID networkId_sender, DataStream& message) override;
 
 public:
 	MineralShard(float3 pos = float3(0.f));

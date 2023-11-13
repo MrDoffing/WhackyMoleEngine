@@ -161,7 +161,7 @@ void MineralShard::attemptToClaimForPlayer(ClientID clientId, float3 position)
 	}
 }
 
-void MineralShard::onMessage(int type, DataStream& message)
+void MineralShard::onInternalMessage(int type, DataStream& message)
 {
 	MessageType state = (MessageType)type;
 	switch (state)
@@ -189,26 +189,56 @@ void MineralShard::onMessage(int type, DataStream& message)
 	}
 }
 
+void MineralShard::onExternalMessage(int type, NetworkID networkId_sender, DataStream& message)
+{
+	if (getScene() == nullptr)
+		return;
+
+	ExternalMessageTypes state = (ExternalMessageTypes)type;
+	switch (state)
+	{
+	case ExternalMessageTypes::RequestToClaimShard: {
+		std::shared_ptr<GameObject> objSender = getScene()->getGameObject(networkId_sender);
+		if (objSender.get()) {
+			bool claimResponse = false;
+			// claim if not claimed
+			if (!m_claimed) {
+				m_claimed = true;
+				markForDeletion();
+				claimResponse = true;
+			}
+			// send response
+			ObjectMessage msg = createExternalMessage(ExternalMessageTypes::RequestToClaimShardResponse, *objSender.get());
+			msg << claimResponse;
+			msg << (int)1; // claim amount
+			msg.send();
+		}
+		break;
+	}
+	}
+}
+
 DirectX::BoundingBox MineralShard::getLocalBoundingBox() const
 {
 	return DirectX::BoundingBox();
 }
 
-#include "IOHandler.h"
 void MineralShard::update(double dt)
 {
 	Scene* scene = getScene();
 	if (scene == nullptr)
 		return;
 
+	NetworkObjectIdentifier::collectMessages();
 	if (NetworkObjectIdentifier::isHost()) {
 		if (m_initialized) {
 			updatePhysics(dt);
 
 			{ // sync position
-				ObjectPacket msg = NetworkObjectIdentifier::createObjectMessage(MessageType::Transform);
+				bool reliable = false;
+				ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage(MessageType::Transform, ClientToServer::Clients, reliable); // not reliable
 				msg << getPosition();
-				NetworkObjectIdentifier::broadcastMessage(msg, false); // UDP Message
+				msg.send();
 			}
 
 			// Handle odd case when falling of world
@@ -235,9 +265,8 @@ void MineralShard::update(double dt)
 		}
 	}
 	else { // is client
-		NetworkObjectIdentifier::collectMessages();
 		if (m_initialized) { // note: gets initialized after calling NetworkObjectIdentifier::collectMessages()
-			
+
 			// Old position syncing
 			//float travelSpeed = 30.0f;
 			//float3 travelDir = m_targetPos - getPosition();
@@ -271,9 +300,9 @@ void MineralShard::addForce(float3 force)
 	wakeUp();
 
 	if (NetworkObjectIdentifier::isHost()) {
-		ObjectPacket msg = NetworkObjectIdentifier::createObjectMessage(MessageType::Force);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage(MessageType::Force, ClientToServer::Clients);
 		msg << force;
-		NetworkObjectIdentifier::broadcastMessage(msg);
+		msg.send();
 	}
 }
 
@@ -326,10 +355,10 @@ void MineralShard::init(std::string modelName, float3 color)
 	setColor(color);
 
 	if (NetworkObjectIdentifier::isHost()) {
-		ObjectPacket msg = NetworkObjectIdentifier::createObjectMessage(MessageType::Init);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage(MessageType::Init, ClientToServer::Clients);
 		msg << modelName;
 		msg << color;
-		NetworkObjectIdentifier::broadcastMessage(msg);
+		msg.send();
 	}
 }
 

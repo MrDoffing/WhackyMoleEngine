@@ -244,7 +244,7 @@ void Mineral::spawnShards(int count)
 		shardTransform.setPosition(getPosition() + getForward() * 0.01f);
 		shardTransform.lookTo(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
 		shardTransform.setScale(float3(1.f) * 1.5f);
-		std::shared_ptr<GameObject> object = getScene()->createNetworkGameObject(NetworkObjectIdentifier::NOT_Shard, shardTransform.getPosition(), shardTransform.getRotation(), shardTransform.getScale());
+		std::shared_ptr<GameObject> object = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Shard, shardTransform.getPosition(), shardTransform.getRotation(), shardTransform.getScale());
 		MineralShard* shardPtr = static_cast<MineralShard*>(object.get());
 		shardPtr->init(m_particleMeshName, m_color);
 		float3 force = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));

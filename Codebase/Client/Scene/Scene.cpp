@@ -98,15 +98,15 @@ void Scene::resizeClassIDList(size_t size)
 	}
 }
 
-std::shared_ptr<GameObject> Scene::createObjectFromNetworkClass(NetworkObjectIdentifier::NetworkClass networkClass)
+std::shared_ptr<GameObject> Scene::createObjectFromNetworkClass(NetworkClass networkClass)
 {
 	std::shared_ptr<GameObject> obj;
 	switch (networkClass)
 	{
-	case NetworkObjectIdentifier::NOT_Worm:
+	case NetworkClass::NOT_Worm:
 		obj = std::make_shared<Worm>();
 		break;
-	case NetworkObjectIdentifier::NOT_Shard:
+	case NetworkClass::NOT_Shard:
 		obj = std::make_shared<MineralShard>();
 	}
 	return obj;
@@ -120,7 +120,7 @@ void Scene::onMessage(int type, DataStream& message)
 	case Scene::MT_CreateObject: {
 		NetworkObjectData objectData;
 		message >> objectData;
-		std::shared_ptr<GameObject> obj = createObjectFromNetworkClass((NetworkObjectIdentifier::NetworkClass)objectData.networkClass);
+		std::shared_ptr<GameObject> obj = createObjectFromNetworkClass(objectData.networkClass);
 		obj->setClient(objectData.networkId);
 		addGameObject(obj);
 		obj->setPosition(objectData.position);
@@ -138,7 +138,7 @@ void Scene::onMessage(int type, DataStream& message)
 				object->markForDeletion();
 			}
 		}
-		ErrorLogger::log("(Scene::onMessage) Deleted network object with NetworkID(" + std::to_string(networkId) + ")"); // useful debug message
+		//ErrorLogger::log("(Scene::onMessage) Deleted network object with NetworkID(" + std::to_string(networkId) + ")"); // useful debug message
 		break;
 	}
 	}
@@ -173,7 +173,7 @@ bool Scene::removeGameObject(std::shared_ptr<GameObject> obj)
 	return false; // didnt find object
 }
 
-std::shared_ptr<GameObject> Scene::createNetworkGameObject(NetworkObjectIdentifier::NetworkClass networkClass, float3 position, DirectX::SimpleMath::Quaternion rotation, float3 scale)
+std::shared_ptr<GameObject> Scene::createNetworkGameObject(NetworkClass networkClass, float3 position, DirectX::SimpleMath::Quaternion rotation, float3 scale)
 {
 	std::shared_ptr<GameObject> obj = createObjectFromNetworkClass(networkClass);
 	if (obj.get())
@@ -189,7 +189,7 @@ std::shared_ptr<GameObject> Scene::createNetworkGameObject(NetworkObjectIdentifi
 		// sync to other clients
 		NetworkObjectData messageData;
 		messageData.networkId = obj->getNetworkID();
-		messageData.networkClass = (int)networkClass;
+		messageData.networkClass = networkClass;
 		messageData.position = position;
 		messageData.rotation = rotation;
 		messageData.scale = scale;
@@ -198,7 +198,7 @@ std::shared_ptr<GameObject> Scene::createNetworkGameObject(NetworkObjectIdentifi
 		message << messageData;
 		Client::getInstance()->sendLobbyMessage(message);
 
-		ErrorLogger::log("(Scene::createNetworkGameObject) Created network object [" + std::to_string(networkClass) + "] with NetworkID(" + std::to_string(obj->getNetworkID()) + ")"); // useful debug message
+		//ErrorLogger::log("(Scene::createNetworkGameObject) Created network object [" + std::to_string(networkClass) + "] with NetworkID(" + std::to_string(obj->getNetworkID()) + ")"); // useful debug message
 	}
 	return obj;
 }

@@ -830,7 +830,7 @@ void SceneManager::createWorms(size_t wormCount)
 			DirectX::SimpleMath::Quaternion rotation = DirectX::SimpleMath::Quaternion::CreateFromRotationMatrix(rotMat);
 			rotation = rotation * DirectX::SimpleMath::Quaternion::CreateFromAxisAngle(intersectionNormal, RandomFloat(0, DirectX::XM_2PI));
 
-			m_scene.createNetworkGameObject(NetworkObjectIdentifier::NetworkClass::NOT_Worm, intersectionPosition, rotation);
+			m_scene.createNetworkGameObject(Scene::NetworkClass::NOT_Worm, intersectionPosition, rotation);
 			wormCount--;
 		}
 	}

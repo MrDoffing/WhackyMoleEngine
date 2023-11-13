@@ -1124,7 +1124,7 @@ void PlayerClient::dropMinerals()
 		shardTransform.setPosition(getPosition() + getForward() * 0.01f);
 		shardTransform.lookTo(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
 		shardTransform.setScale(float3(1.f) * 1.5f);
-		std::shared_ptr<GameObject> object = getScene()->createNetworkGameObject(NetworkObjectIdentifier::NOT_Shard, shardTransform.getPosition(), shardTransform.getRotation(), shardTransform.getScale());
+		std::shared_ptr<GameObject> object = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Shard, shardTransform.getPosition(), shardTransform.getRotation(), shardTransform.getScale());
 		MineralShard* shardPtr = static_cast<MineralShard*>(object.get());
 		std::string particleMeshName = Mineral::s_mineralParticles[rand() % Mineral::s_mineralParticles.size()];
 		float3 color = Mineral::s_mineralColors[rand() % Mineral::s_mineralColors.size()];

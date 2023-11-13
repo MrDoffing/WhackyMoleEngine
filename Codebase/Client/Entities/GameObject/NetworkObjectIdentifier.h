@@ -1,26 +1,30 @@
 #pragma once
 #include "DataStream.h"
-#include "NetworkIdSystemDefines.h"
-
-typedef DataStream ObjectPacket;
+#include "NetworkUtility.h"
+#include "ObjectMessage.h"
 
 class NetworkObjectIdentifier {
-public:
-	enum NetworkClass {
-		NOT_Worm,
-		NOT_Shard
-	};
 private:
 
 	NetworkID m_networkID = NETWORK_ID_NULL;
 	bool m_isHost = false;
 
 protected:
-	// Message methods
-	ObjectPacket createObjectMessage(int packetType) const;
-	void broadcastMessage(ObjectPacket& packet, bool reliable = true);
+	/* Sends internal object message to destination. */
+	ObjectMessage createInternalMessage(int packetType, ClientToServer::NetworkMessageDestination destination, bool reliable = true) const;
+	/* Sends external object message to host. Used to send messages to other networked objects. Target networked object will receive it through onExternalMessage(). */
+	ObjectMessage createExternalMessage(int packetType, const NetworkObjectIdentifier& receiverObject, bool reliable = true) const;
 
-	virtual void onMessage(int type, DataStream& message) = 0;
+	/* Called when a message from internal host/client object is received */
+	virtual void onInternalMessage(int type, DataStream& message) = 0;
+	/* Called when a message from external network object is received */
+	virtual void onExternalMessage(int type, NetworkID networkId_sender, DataStream& message) = 0;
+
+	/*
+	* Fetches availables messages and calls onMessage/onRemoteMessage method.
+	* Use in update method of gameobject to fetch messages sent from host/client objects.
+	*/
+	void collectMessages();
 
 public:
 	/*
@@ -47,12 +51,6 @@ public:
 	* Client: remote object. (object is synced with remote object)
 	*/
 	bool isHost() const;
-
-	/* 
-	* Fetches availables messages and calls onMessage method.
-	* Use in update method of gameobject to fetch messages sent from remote object.
-	*/
-	void collectMessages();
 
 	NetworkObjectIdentifier();
 	virtual ~NetworkObjectIdentifier();

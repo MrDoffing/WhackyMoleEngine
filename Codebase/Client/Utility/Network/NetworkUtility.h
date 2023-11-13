@@ -24,6 +24,12 @@ typedef uint64_t LobbyID;
 
 // ----------  Structs ----------------------
 
+// enum is used as a global identifier for external messages produced through NetworkObjectIdentifier class.
+enum ExternalMessageTypes : int {
+	RequestToClaimShard,
+	RequestToClaimShardResponse
+};
+
 enum ClientGameState
 {
 	offline,		// sandbox/main menu
@@ -273,6 +279,13 @@ struct NetShared
 
 struct ClientToServer
 {
+	// This enum is used to fullfill functionality for NetworkObjectIdentifier class and the LobbyMessage::GeneralBroadcast network message.
+	enum NetworkMessageDestination : uint8_t {
+		Host, // message is delivered only to host of network object
+		Clients, // message is delivered only to clients of network object
+		All // message is delivered to everyone
+	};
+
 	enum class ServerMessage : INT32
 	{
 		//IN_SERVER

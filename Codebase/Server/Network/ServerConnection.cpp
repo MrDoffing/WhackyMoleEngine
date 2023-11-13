@@ -143,6 +143,22 @@ bool ServerConnection::isConnected() const
 	return m_isConnected;
 }
 
+void ServerConnection::onMessage_selfInvoke(DataStream packet)
+{
+	int id;
+	packet >> id;
+
+	if (id == -1) {
+		// id reserved for client id
+		// set client id
+		// ...
+		// Note: self invoke will not allow to overwrite client id!
+	}
+	else {
+		onMessage(id, std::move(packet));
+	}
+}
+
 void ServerConnection::imguiNetworkStats()
 {
 	SteamNetConnectionRealTimeStatus_t rts;

@@ -230,8 +230,8 @@ void Client::dealDamageToMineral(NetworkID id, int dmg)
 std::queue<DataStream>* Client::getObjectMessageQueue(NetworkID networkID)
 {
 	for (size_t i = 0; i < m_objectMessages.size(); i++)
-		if (m_objectMessages[i].m_networkID == networkID)
-			return &m_objectMessages[i].m_messageQueue;
+		if (m_objectMessages[i]->m_networkID == networkID)
+			return &m_objectMessages[i]->m_messageQueue;
 	return nullptr;
 }
 
@@ -668,16 +668,16 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		ObjectMessages* objMessages = nullptr;
 		for (size_t i = 0; i < m_objectMessages.size(); i++)
 		{
-			if (m_objectMessages[i].m_networkID == networkID)
+			if (m_objectMessages[i]->m_networkID == networkID)
 			{
-				objMessages = &m_objectMessages[i];
+				objMessages = m_objectMessages[i].get();
 				break;
 			}
 		}
 		if (objMessages == nullptr)
 		{
-			m_objectMessages.push_back(ObjectMessages(networkID));
-			objMessages = &m_objectMessages.back();
+			m_objectMessages.push_back(std::make_unique<ObjectMessages>(networkID));
+			objMessages = m_objectMessages.back().get();
 		}
 		objMessages->m_messageQueue.push(std::move(receivedPacket));
 	}

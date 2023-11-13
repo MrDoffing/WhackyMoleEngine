@@ -48,7 +48,7 @@ void Worm::onDeath()
 				DirectX::SimpleMath::Quaternion rotation = DirectX::SimpleMath::Quaternion::CreateFromRotationMatrix(rotMat);
 				rotation = rotation * DirectX::SimpleMath::Quaternion::CreateFromAxisAngle(intersectionNormal, RandomFloat(0, DirectX::XM_2PI));
 
-				getScene()->createNetworkGameObject(NetworkObjectIdentifier::NetworkClass::NOT_Worm, intersectionPosition, rotation);
+				getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Worm, intersectionPosition, rotation);
 				break;
 			}
 		}
@@ -62,7 +62,7 @@ void Worm::onDeath()
 			shardTransform.setPosition(getPosition() + getForward() * 0.01f);
 			shardTransform.lookTo(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
 			shardTransform.setScale(float3(1.f) * 1.5f);
-			std::shared_ptr<GameObject> object = getScene()->createNetworkGameObject(NetworkObjectIdentifier::NOT_Shard, shardTransform.getPosition(), shardTransform.getRotation(), shardTransform.getScale());
+			std::shared_ptr<GameObject> object = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Shard, shardTransform.getPosition(), shardTransform.getRotation(), shardTransform.getScale());
 			MineralShard* shardPtr = static_cast<MineralShard*>(object.get());
 			std::string particleMeshName = Mineral::s_mineralParticles[rand() % Mineral::s_mineralParticles.size()];
 			float3 color = Mineral::s_mineralColors[rand() % Mineral::s_mineralColors.size()];
@@ -123,30 +123,23 @@ void Worm::onEat()
 	if (isHost())
 	{
 		// send eat message
-		DataStream message = createObjectMessage(WormMessage::WM_Eat);
-		broadcastMessage(message);
+		createInternalMessage(WormMessage::WM_Eat, ClientToServer::Clients).send();
+
+		// request to eat shard
+		if (m_targetShard.get()) {
+			ObjectMessage msg = createExternalMessage(ExternalMessageTypes::RequestToClaimShard, *m_targetShard.get());
+			msg.send();
+		}
 	}
 }
 
 void Worm::onAte()
 {
-	// Issue:
-	//	Cannot delete shard as only host to shard may delete it.
-	//	Worm cannot make the decision to take it :/
-
-	//m_mineralCount++;
-	//if (isHost())
-	//{
-	//	DataStream message = createObjectMessage(WM_Ate);
-	//	broadcastMessage(message);
-	//	// false claim mineral to make it dissappear
-	//	if (m_targetShard.get())
-	//	{
-	//		//Client::getInstance()->claimMineralDrop(m_targetShard->getDropId(), 0);
-	//		//m_targetShard->markForDeletion();
-	//		//m_targetShard.reset();
-	//	}
-	//}
+	if (isHost()) {
+		// broadcast message
+		ObjectMessage msg = createInternalMessage(WM_Ate, ClientToServer::Clients);
+		msg.send();
+	} 
 }
 
 void Worm::onAttack(ClientID clientID, float damage)
@@ -164,10 +157,10 @@ void Worm::onAttack(ClientID clientID, float damage)
 	if (isHost())
 	{
 		// send attack message
-		DataStream message = createObjectMessage(WM_Attacked);
+		ObjectMessage message = createInternalMessage(WM_Attacked, ClientToServer::Clients);
 		message << damage;
 		message << clientID;
-		broadcastMessage(message);
+		message.send();
 	}
 }
 
@@ -179,10 +172,10 @@ void Worm::onTerrainDestruction(float3 position, float radius)
 	// sync destruction
 	if (isHost())
 	{
-		DataStream message = createObjectMessage(WormMessage::WM_TerrainDesctruction);
+		ObjectMessage message = createInternalMessage(WormMessage::WM_TerrainDestruction, ClientToServer::Clients);
 		message << position;
 		message << radius;
-		broadcastMessage(message);
+		message.send();
 	}
 }
 
@@ -230,6 +223,9 @@ void Worm::evaluateGoal()
 		else
 			m_aggro = false; // stop being aggro
 	}
+
+	if (m_state == WormState::EatingShard)
+		return; // wait until finished eating shard (or if aggro)
 
 	WormState desiredWormState = Idle;
 	std::shared_ptr<EnemyPlayer> targetPlayer;
@@ -543,12 +539,13 @@ void Worm::changeState(WormState state)
 
 	m_outOfReachTimer = 0;
 	m_attackTimer = 0;
+	m_eatingTimer = 0;
 
 	if (isHost())
 	{
-		DataStream message = createObjectMessage(WM_StateChange);
+		ObjectMessage message = createInternalMessage(WM_StateChange, ClientToServer::Clients);
 		message << m_state;
-		broadcastMessage(message);
+		message.send();
 	}
 }
 
@@ -571,9 +568,9 @@ void Worm::changeState_host()
 	if (isHost())
 	{
 		m_targetClientId = Client::getInstance()->getClientId();
-		DataStream message = createObjectMessage(WM_HuntingPlayer);
+		ObjectMessage message = createInternalMessage(WM_HuntingPlayer, ClientToServer::Clients);
 		message << m_targetClientId;
-		broadcastMessage(message);
+		message.send();
 	}
 }
 
@@ -585,9 +582,9 @@ void Worm::changeState_player(std::shared_ptr<EnemyPlayer> player)
 	if (isHost())
 	{
 		m_targetClientId = m_targetPlayer->getServerId();
-		DataStream message = createObjectMessage(WM_HuntingPlayer);
+		ObjectMessage message = createInternalMessage(WM_HuntingPlayer, ClientToServer::Clients);
 		message << m_targetClientId;
-		broadcastMessage(message);
+		message.send();
 	}
 }
 
@@ -602,10 +599,10 @@ float Worm::calcScore(float3 position, int mineralValue)
 	return score;
 }
 
-void Worm::onMessage(int type, DataStream& message)
+void Worm::onInternalMessage(int type, DataStream& message)
 {
 	WormMessage state = (WormMessage)type;
-	switch (state)	
+	switch (state)
 	{
 	case WormMessage::WM_StateChange: {
 		int state;
@@ -637,7 +634,13 @@ void Worm::onMessage(int type, DataStream& message)
 		onAte();
 		break;
 	}
-	case WormMessage::WM_TerrainDesctruction: {
+	case WormMessage::WM_Grow: {
+		int shardAmount;
+		message >> shardAmount;
+		m_mineralCount += shardAmount;
+		break;
+	}
+	case WormMessage::WM_TerrainDestruction: {
 		float3 position;
 		float radius;
 		message >> position >> radius;
@@ -700,6 +703,34 @@ void Worm::onMessage(int type, DataStream& message)
 	}
 }
 
+void Worm::onExternalMessage(int type, NetworkID networkId_sender, DataStream& message)
+{
+	if (getScene() == nullptr)
+		return;
+	if (!isHost())
+		return; // expects to be host
+
+	ExternalMessageTypes msgType = (ExternalMessageTypes)type;
+	switch (msgType)
+	{
+	case RequestToClaimShardResponse: {
+		bool claimResponse;
+		message >> claimResponse;
+		int shardAmount;
+		message >> shardAmount;
+		if (claimResponse) {
+			m_mineralCount += shardAmount; // grow if request accepted
+
+			// broadcast grow message
+			ObjectMessage msg = createInternalMessage(WormMessage::WM_Grow, ClientToServer::Clients);
+			msg << shardAmount;
+			msg.send();
+		}
+		break;
+	}
+	}
+}
+
 DirectX::BoundingBox Worm::getLocalBoundingBox() const
 {
 	return DirectX::BoundingBox();
@@ -744,10 +775,10 @@ void Worm::update(double dt)
 						m_pathfinding_active.erase(m_pathfinding_active.begin(), m_pathfinding_active.begin() + m_activePointIndex); // erase traversed path
 					m_activePointIndex = 0;
 					// send message
-					DataStream message = createObjectMessage(WM_Path);
+					ObjectMessage message = createInternalMessage(WM_Path, ClientToServer::Clients);
 					message << m_pathfinding_active;
 					message << getPosition();
-					broadcastMessage(message);
+					message.send();
 				}
 			}
 
@@ -789,21 +820,24 @@ void Worm::update(double dt)
 				{
 					bool withinRange = ((target - getPosition()).Length() < m_eatingRange);
 					if (withinRange) {
-						// eat
-						if (m_eatingTimer == 0) // on start eating
-							onEat();
-						m_eatingTimer += (float)dt;
-						if (m_eatingTimer >= m_eatTime) {
-							static_cast<HeadPiece*>(m_wormPieces[0].get())->mesh.setAnimation((size_t)HeadPiece::BugAnimation::Idle, 1);
-							m_eatingTimer = 0;
-							onAte();
-							changeState_idle(); // finished eating
-						}
+						onEat(); // need to call onEat here as need targetShard data.
+						// change state to eating and wait until finished
+						changeState(WormState::EatingShard);
 					}
 					else {
 						// find
 						calcPath(getPosition(), target);
 					}
+				}
+				break;
+			}
+			case Worm::EatingShard: {
+				m_eatingTimer += (float)dt;
+				if (m_eatingTimer >= m_eatTime) {
+					static_cast<HeadPiece*>(m_wormPieces[0].get())->mesh.setAnimation((size_t)HeadPiece::BugAnimation::Idle, 1);
+					m_eatingTimer = 0;
+					onAte();
+					changeState_idle(); // finished eating
 				}
 				break;
 			}
@@ -944,19 +978,19 @@ bool Worm::damageRay(float3 rayPosition, float3 rayDirection, float& distance, f
 		{
 			doDamage(damage);
 			aggroOnPlayer(serverID);
-			DataStream message = createObjectMessage(WM_DamageRay);
+			ObjectMessage message = createInternalMessage(WM_DamageRay, ClientToServer::Clients);
 			message << damage;
 			message << bodyIndex;
 			message << serverID;
-			broadcastMessage(message);
+			message.send();
 		}
 		else
 		{
-			DataStream message = createObjectMessage(WM_ToHost_DamageRay);
+			ObjectMessage message = createInternalMessage(WM_ToHost_DamageRay, ClientToServer::Host);
 			message << damage;
 			message << bodyIndex;
 			message << serverID;
-			broadcastMessage(message);
+			message.send();
 		}
 
 		return true;
@@ -993,21 +1027,21 @@ bool Worm::damageSphere(float3 spherePosition, float sphereRadius, float damage,
 		if (isHost())
 		{
 			// send damage message
-			DataStream message = createObjectMessage(WM_DamageSphere);
+			ObjectMessage message = createInternalMessage(WM_DamageSphere, ClientToServer::Clients);
 			message << damageSum;
 			message << bodyHits;
 			message << serverID;
-			broadcastMessage(message);
+			message.send();
 			// do damage and send death message if died
 			doDamage(damageSum);
 			aggroOnPlayer(serverID);
 		}
 		else {
-			DataStream message = createObjectMessage(WM_ToHost_DamageSphere);
+			ObjectMessage message = createInternalMessage(WM_ToHost_DamageSphere, ClientToServer::Host);
 			message << damageSum;
 			message << bodyHits;
 			message << serverID;
-			broadcastMessage(message);
+			message.send();
 		}
 		return true;
 	}
@@ -1024,8 +1058,7 @@ void Worm::doDamage(float damage)
 	{
 		m_playDeathAnimation = true;
 		// send death message
-		DataStream message = createObjectMessage(WM_Death);
-		broadcastMessage(message);
+		createInternalMessage(WM_Death, ClientToServer::Clients).send();
 	}
 }
 
