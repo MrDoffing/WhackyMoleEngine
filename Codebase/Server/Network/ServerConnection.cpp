@@ -79,7 +79,7 @@ void ServerConnection::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 	//-----------------------------------------------------------------------------
 	// Triggered when a server rejects our connection (when connected)
 	//-----------------------------------------------------------------------------
-	if (eOldState == k_ESteamNetworkingConnectionState_Connected &&
+	else if (eOldState == k_ESteamNetworkingConnectionState_Connected &&
 		eNewState == k_ESteamNetworkingConnectionState_ClosedByPeer)
 	{
 		// failed, error out
@@ -105,8 +105,7 @@ void ServerConnection::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 	//-----------------------------------------------------------------------------
 	// Triggered if attempting connecting to server
 	//-----------------------------------------------------------------------------
-	if (info.m_hListenSocket &&
-		eOldState == k_ESteamNetworkingConnectionState_None &&
+	else if (eOldState == k_ESteamNetworkingConnectionState_None &&
 		info.m_eState == k_ESteamNetworkingConnectionState_Connecting) {
 		// wait for response
 	}
