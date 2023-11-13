@@ -676,7 +676,7 @@ void LobbyUIState::update(double dt)
 			bool localPlayerInTeam = false;
 			for (size_t iPlayer = 0; iPlayer < m_teamPlayers[iTeam].size(); iPlayer++)
 			{
-				if (firstEmpty == -1 && m_teamPlayers[iTeam][iPlayer].readySet.playerId == 0)
+				if (firstEmpty == -1 && m_teamPlayers[iTeam][iPlayer].readySet.playerId == CLIENT_ID_NULL)
 					firstEmpty = (int)iPlayer;
 				if (m_teamPlayers[iTeam][iPlayer].readySet.playerId == Client::getInstance()->getClientId())
 					localPlayerInTeam = true;
