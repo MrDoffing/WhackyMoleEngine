@@ -83,6 +83,7 @@ public:
 	bool isTeammate() const;
 	void setDepositing(bool state);
 	void setDepositTarget(float3 target);
+	ClientID getClientID() const;
 
 	void playQuickPickSound(bool digging);
 	void pauseQuickPickSound();

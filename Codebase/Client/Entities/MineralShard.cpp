@@ -26,6 +26,9 @@ void MineralShard::onDestruction()
 
 void MineralShard::_draw(const float4x4& matrix)
 {
+	if (!m_initialized)
+		return; // dont draw if not initialized
+
 	Transformation transform;
 	if (m_targetAquired)
 	{
@@ -45,9 +48,6 @@ void MineralShard::_draw(const float4x4& matrix)
 	float dist = float3::DistanceSquared(Graphics::getInstance()->getActiveCamera().getPosition(), getPosition());
 	Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance, -dist, RenderingSection::RefractionRendering);
 
-
-	m_light.setRadius(Map(cos((m_lightTimer + m_lightTimerOffset) * DirectX::XM_2PI * m_lightWavesPerSec), -1, 1, m_lightRadiusRange.x, m_lightRadiusRange.y));
-	m_light.setPosition(getPosition() + float3(0, 0.1f, 0));
 	m_light.draw();
 }
 
@@ -81,15 +81,141 @@ bool MineralShard::raycastWorld(float3 rayPosition, float3 rayDirection, float& 
 	return collision;
 }
 
-void MineralShard::lerpToPos(float3 pos)
+void MineralShard::updatePhysics(double dt)
 {
-	m_targetPos = pos;
+	if (!m_sleeping)
+	{
+		m_velocity += float3(0, -1, 0) * m_gravity * (float)dt;
+
+		m_dtAccumulation += dt;
+		if ((m_velocity * (float)m_dtAccumulation).Length() > 0.001f)
+		{
+			// collision
+			float3 rayDir = m_velocity * (float)m_dtAccumulation;
+			float rayDistance = rayDir.Length();
+			rayDir.Normalize();
+			float3 rayPos = getPosition();
+			int tests = 10;
+			float3 intersectionPoint, intersectionNormal;
+			while (raycastWorld(rayPos, rayDir, rayDistance, intersectionPoint, intersectionNormal))
+			{
+				// slide with friction
+				float3 gravityDir(0, -1, 0);
+				float frictionForce = max(intersectionNormal.Dot(-gravityDir), 0) * m_gravity * m_friction;
+				float3 bounce = m_velocity.Dot(intersectionNormal) * intersectionNormal;
+				float3 horVel = m_velocity - bounce;
+				float3 horDir = horVel;
+				horDir.Normalize();
+				if (horVel.Length() < frictionForce * dt) {
+					horVel *= 0; // friction greater than current force, stop all movement
+					m_sleeping = true;
+				}
+				else
+					horVel += -horDir * frictionForce * (float)dt;
+
+				// update velocity
+				m_velocity = horVel + intersectionNormal * 0.01f;
+
+				// update ray
+				rayDir = m_velocity * (float)m_dtAccumulation;
+				rayDistance = rayDir.Length();
+				rayDir.Normalize();
+
+				// abort if to many iterations
+				if (tests == 0) {
+					m_velocity *= 0;
+					break;
+				}
+				else
+					tests--;
+			}
+
+			//movement
+			move(m_velocity * (float)m_dtAccumulation);
+			m_velocity -= m_velocity * (1 - (float)pow(m_slowdown, dt));
+
+			m_dtAccumulation = 0; // reset
+		}
+	}
 }
 
-void MineralShard::jumpToPos(float3 pos)
+void MineralShard::attemptToClaimForPlayer(ClientID clientId, float3 position)
 {
-	m_targetPos = pos;
-	this->setPosition(pos);
+	if (m_claimed)
+		return; // already claimed (waiting to be deleted)
+
+	float distanceToPlayer = (position - getPosition()).Length();
+	if (distanceToPlayer < m_grabDistance)
+	{
+		// send message to server
+		NetShared::ClaimedMineralShard info;
+		info.clientId_claimer = clientId;
+		info.nrOfMinerals = 1;
+		Client::getInstance()->sendRawLobbyMessage<NetShared::ClaimedMineralShard>(ClientToServer::LobbyMessage::ClaimedMineralShard, info);
+
+		// Delete shard after pickup
+		markForDeletion();
+
+		// mark as claimed
+		m_claimed = true;
+	}
+}
+
+void MineralShard::onInternalMessage(int type, DataStream& message)
+{
+	MessageType state = (MessageType)type;
+	switch (state)
+	{
+	case MessageType::Init: {
+		std::string modelName;
+		float3 color;
+		message >> modelName;
+		message >> color;
+		init(modelName, color);
+		break;
+	}
+	case MessageType::Transform: { // UDP
+		float3 position;
+		message >> position;
+		m_syncPosition = position;
+		break;
+	}
+	case MessageType::Force: {
+		float3 force;
+		message >> force;
+		addForce(force);
+		break;
+	}
+	}
+}
+
+void MineralShard::onExternalMessage(int type, NetworkID networkId_sender, DataStream& message)
+{
+	if (getScene() == nullptr)
+		return;
+
+	ExternalMessageTypes state = (ExternalMessageTypes)type;
+	switch (state)
+	{
+	case ExternalMessageTypes::RequestToClaimShard: {
+		std::shared_ptr<GameObject> objSender = getScene()->getGameObject(networkId_sender);
+		if (objSender.get()) {
+			bool claimResponse = false;
+			// claim if not claimed
+			if (!m_claimed) {
+				m_claimed = true;
+				markForDeletion();
+				claimResponse = true;
+			}
+			// send response
+			ObjectMessage msg = createExternalMessage(ExternalMessageTypes::RequestToClaimShardResponse, *objSender.get());
+			msg << claimResponse;
+			msg << (int)1; // claim amount
+			msg.send();
+		}
+		break;
+	}
+	}
 }
 
 DirectX::BoundingBox MineralShard::getLocalBoundingBox() const
@@ -97,121 +223,84 @@ DirectX::BoundingBox MineralShard::getLocalBoundingBox() const
 	return DirectX::BoundingBox();
 }
 
-#include "IOHandler.h"
 void MineralShard::update(double dt)
 {
-	if (m_ownerId != Client::getInstance()->getClientId())
-		m_useCollision = false;
-
 	Scene* scene = getScene();
 	if (scene == nullptr)
 		return;
 
-	if (m_sparkle.get()) {
-		m_sparkle->setPosition(getPosition());
-		m_sparkle->setRotation(getRotation());
-		m_sparkle->setScale(getScale());
-	}
+	NetworkObjectIdentifier::collectMessages();
+	if (NetworkObjectIdentifier::isHost()) {
+		if (m_initialized) {
+			updatePhysics(dt);
 
-	m_lightTimer += (float)dt;
+			if(!m_sleeping) { // sync position
+				m_syncTimer += (float)dt;
+				if (m_syncTimer >= m_syncInterval) {
+					m_syncTimer -= m_syncInterval;
 
-	if (m_ownerId == Client::getInstance()->getClientId())
-	{
-
-		if (!m_sleeping)
-		{
-			m_velocity += float3(0, -1, 0) * m_gravity * (float)dt;
-
-			m_dtAccumulation += dt;
-			if ((m_velocity * (float)m_dtAccumulation).Length() > 0.001f)
-			{
-				// collision
-				if (m_useCollision) {
-					float3 rayDir = m_velocity * (float)m_dtAccumulation;
-					float rayDistance = rayDir.Length();
-					rayDir.Normalize();
-					float3 rayPos = getPosition();
-					int tests = 10;
-					float3 intersectionPoint, intersectionNormal;
-					while (raycastWorld(rayPos, rayDir, rayDistance, intersectionPoint, intersectionNormal))
-					{
-						// slide with friction
-						float3 gravityDir(0, -1, 0);
-						float frictionForce = max(intersectionPoint.Dot(-gravityDir), 0) * m_gravity * m_friction;
-						float3 bounce = m_velocity.Dot(intersectionNormal) * intersectionNormal;
-						float3 horVel = m_velocity - bounce;
-						m_velocity -= bounce;
-						float3 horDir = horVel;
-						horDir.Normalize();
-						if (horVel.Length() < frictionForce * dt) {
-							horVel *= 0; // friction greater than current force, stop all movement
-							m_sleeping = true;
-						}
-						else
-							horVel += -horDir * frictionForce * (float)dt;
-
-						// update velocity
-						m_velocity = horVel + intersectionNormal * 0.01f;
-
-						// update ray
-						rayDir = m_velocity * (float)m_dtAccumulation;
-						rayDistance = rayDir.Length();
-						rayDir.Normalize();
-
-						// abort if to many iterations
-						if (tests == 0) {
-							m_velocity *= 0;
-							break;
-						}
-						else
-							tests--;
-					}
+					bool reliable = false;
+					ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage(MessageType::Transform, ClientToServer::Clients, reliable); // not reliable
+					msg << getPosition();
+					msg.send();
 				}
+			}
 
-				//movement
-				move(m_velocity * (float)m_dtAccumulation);
-				m_velocity -= m_velocity * (1 - (float)pow(m_slowdown, dt));
+			// Handle odd case when falling of world
+			if (getPosition().y < 0)
+			{
+				markForDeletion(); // delete if below terrain
+				ErrorLogger::logWarning("Mineral fell below ground!");
+			}
 
-				m_dtAccumulation = 0; // reset
+			// Handle claim logic
+			{
+				// logic for remote player
+				//const std::vector<std::shared_ptr<EnemyPlayer>>* enemyPlayers = getScene()->getGameObjects<EnemyPlayer>();
+				const std::vector<std::shared_ptr<EnemyPlayer>>& enemyPlayers = getScene()->m_enemyDummies;
+				for (size_t i = 0; i < enemyPlayers.size(); i++)
+				{
+					std::shared_ptr<EnemyPlayer> enemyPlayer = enemyPlayers.at(i);
+					attemptToClaimForPlayer(enemyPlayer->getClientID(), enemyPlayer->getPosition()); // sends message to server on success.
+				}
+				// logic for local player
+				const PlayerClient& localPlayer = getScene()->m_player;
+				attemptToClaimForPlayer(Client::getInstance()->getClientId(), localPlayer.getPosition()); // sends message to server on success.
 			}
 		}
-
 	}
-	else
-	{
-		float travelSpeed = 30.0f;
-		float3 travelDir = m_targetPos - getPosition();
-		float dist = travelDir.Length();
-		travelDir.Normalize();
-		if (dist < 5)
-			setPosition(getPosition() + travelDir * dist * travelSpeed * (float)dt);
-		else
-			setPosition(m_targetPos);
-	}
+	else { // is client
+		if (m_initialized) { // note: gets initialized after calling NetworkObjectIdentifier::collectMessages()
 
-	float distanceToPlayer = (scene->m_player.getPosition() - getPosition()).Length();
-	if (distanceToPlayer < m_grabDistance && Client::getInstance()->m_gameState != ClientGameState::spectateGame)
-	{
-		if (Client::getInstance()->claimMineralDrop(m_dropId, 1))
-		{
-			// player
-			AudioController::getInstance()->quickPlay("mineral_pickup");
+			// interpolate position
+			float3 desiredPosition = m_syncPosition;
+			float3 currentPosition = getPosition();
+			move((desiredPosition-currentPosition) * (1.f-(float)pow(0.000001f, dt)));
 
-			// give player score
-			int score = 1;
-			// send score event
-			DropAmountEvent event;
-			event.minerals = score;
-			event.dispatch();
+			// Old position syncing
+			//float travelSpeed = 30.0f;
+			//float3 travelDir = m_targetPos - getPosition();
+			//float dist = travelDir.Length();
+			//travelDir.Normalize();
+			//if (dist < 5)
+			//	setPosition(getPosition() + travelDir * dist * travelSpeed * (float)dt);
+			//else
+			//	setPosition(m_targetPos);
+
 		}
-		markForDeletion();
 	}
+	if (m_initialized) {
+		// update sparkle effect
+		if (m_sparkle.get()) {
+			m_sparkle->setPosition(getPosition());
+			m_sparkle->setRotation(getRotation());
+			m_sparkle->setScale(getScale());
+		}
 
-	if (getPosition().y < 0)
-	{
-		Client::getInstance()->claimMineralDrop(m_dropId, 0);
-		markForDeletion(); // delete if below terrain
-		ErrorLogger::logWarning("Mineral fell below ground!");
+		// update light params
+		m_lightTimer += (float)dt;
+		m_light.setRadius(Map(cos((m_lightTimer + m_lightTimerOffset) * DirectX::XM_2PI * m_lightWavesPerSec), -1, 1, m_lightRadiusRange.x, m_lightRadiusRange.y));
+		m_light.setPosition(getPosition() + float3(0, 0.1f, 0));
 	}
 }
 
@@ -219,6 +308,12 @@ void MineralShard::addForce(float3 force)
 {
 	m_velocity += force;
 	wakeUp();
+
+	if (NetworkObjectIdentifier::isHost()) {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage(MessageType::Force, ClientToServer::Clients);
+		msg << force;
+		msg.send();
+	}
 }
 
 void MineralShard::setVelocity(float3 velocity)
@@ -242,26 +337,6 @@ void MineralShard::setColor(float3 color)
 	m_light.setSpecularColor(color);
 }
 
-void MineralShard::setDropId(NetworkID id)
-{
-	m_dropId = id;
-}
-
-void MineralShard::setOwnerId(ClientID id)
-{
-	m_ownerId = id;
-}
-
-NetworkID MineralShard::getDropId() const
-{
-	return m_dropId;
-}
-
-ClientID MineralShard::getOwnerId() const
-{
-	return m_ownerId;
-}
-
 std::string MineralShard::getModelName() const
 {
 	return m_modelName;
@@ -274,8 +349,8 @@ float3 MineralShard::getColor() const
 
 void MineralShard::init(std::string modelName, float3 color)
 {
+	m_initialized = true;
 	m_modelName = modelName;
-
 
 	m_sparkle = getScene()->createGameObject<ParticleSystem>();
 	m_sparkle->loadPreset("mineralSparkle");
@@ -286,10 +361,15 @@ void MineralShard::init(std::string modelName, float3 color)
 		cache->getDescription().meshShape.load(modelName);
 	}
 
-
-
 	setModel(modelName);
 	setColor(color);
+
+	if (NetworkObjectIdentifier::isHost()) {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage(MessageType::Init, ClientToServer::Clients);
+		msg << modelName;
+		msg << color;
+		msg.send();
+	}
 }
 
 void MineralShard::wakeUp()

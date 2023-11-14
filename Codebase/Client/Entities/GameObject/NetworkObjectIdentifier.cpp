@@ -7,12 +7,18 @@ NetworkID NetworkObjectIdentifier::CreateNetworkID()
 	return Client::getInstance()->generateNetworkId();
 }
 
-ObjectPacket NetworkObjectIdentifier::createObjectMessage(int packetType) const
+ObjectMessage NetworkObjectIdentifier::createInternalMessage(int packetType, ClientToServer::NetworkMessageDestination destination, bool reliable) const
 {
 	DataStream packet = Client::getInstance()->createLobbyMessage(ClientToServer::LobbyMessage::GeneralBroadcast);
-	packet << m_networkID;
-	packet << packetType;
-	return (ObjectPacket)packet;
+	ObjectMessage msg(packet, reliable, m_networkID, m_networkID, destination, packetType, isHost());
+	return msg;
+}
+
+ObjectMessage NetworkObjectIdentifier::createExternalMessage(int packetType, const NetworkObjectIdentifier& receiverObject, bool reliable) const
+{
+	DataStream packet = Client::getInstance()->createLobbyMessage(ClientToServer::LobbyMessage::GeneralBroadcast);
+	ObjectMessage msg(packet, reliable, m_networkID, receiverObject.getNetworkID(), ClientToServer::NetworkMessageDestination::Host, packetType, receiverObject.isHost());
+	return msg;
 }
 
 NetworkID NetworkObjectIdentifier::getNetworkID() const
@@ -32,12 +38,6 @@ void NetworkObjectIdentifier::setClient(NetworkID networkID)
 	m_networkID = networkID;
 }
 
-void NetworkObjectIdentifier::broadcastMessage(ObjectPacket& packet)
-{
-	if (Client::getInstance()->m_gameState != ClientGameState::offline)
-		Client::getServerConnection()->send(packet);
-}
-
 bool NetworkObjectIdentifier::isHost() const
 {
 	return m_isHost;
@@ -52,11 +52,28 @@ void NetworkObjectIdentifier::collectMessages()
 		{
 			while (!messages->empty())
 			{
-				DataStream message = messages->front();
+				DataStream& message = messages->front();
+				// read sender
+				NetworkID networkId_sender;
+				message >> networkId_sender;
+				bool isInternalMessage = (networkId_sender == getNetworkID());
+				// read destination
+				uint8_t uint8_destination;
+				message >> uint8_destination;
+				ClientToServer::NetworkMessageDestination destination = (ClientToServer::NetworkMessageDestination)uint8_destination;
+				bool isCorrectDestination = (destination == ClientToServer::NetworkMessageDestination::All || (isHost() ? destination == ClientToServer::NetworkMessageDestination::Host : destination == ClientToServer::NetworkMessageDestination::Clients));
+				if (isCorrectDestination) {
+					// read message type
+					int type;
+					message >> type;
+					// forward message
+					if (isInternalMessage)
+						onInternalMessage(type, message);
+					else
+						onExternalMessage(type, networkId_sender, message);
+
+				}
 				messages->pop();
-				int type;
-				message >> type;
-				onMessage(type, message);
 			}
 		}
 	}
@@ -64,4 +81,10 @@ void NetworkObjectIdentifier::collectMessages()
 
 NetworkObjectIdentifier::NetworkObjectIdentifier()
 {
+}
+
+NetworkObjectIdentifier::~NetworkObjectIdentifier()
+{
+	if (isHost() && m_networkID != NETWORK_ID_NULL)
+		Client::getInstance()->freeNetworkId(m_networkID);
 }

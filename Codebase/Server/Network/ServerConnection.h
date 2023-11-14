@@ -45,6 +45,12 @@ public:
 	template<typename STRUCT>
 	void send(int id, const STRUCT& data, bool reliable = true);
 
+	/*
+	* Simulates receiving message from server.
+	* Use when message is designated to local client.
+	 */
+	void onMessage_selfInvoke(DataStream packet);
+
 	void imguiNetworkStats();
 
 	ServerConnection();

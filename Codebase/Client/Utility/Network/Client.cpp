@@ -22,7 +22,6 @@ Client::Client()
 	m_playerColor = float3(0.8f, 0.8f, 0.8f);
 
 	m_bombDataStream = std::make_shared<std::deque<std::vector<NetShared::PlayerBomb>>>();
-	m_allMineralStream = std::make_shared<std::deque<std::vector<NetShared::MineralDropData>>>();
 	m_dropEvents = std::make_shared<std::deque<NetShared::PlayerDrop>>();
 	m_powerupEvents = std::make_shared<std::deque<NetworkPowerup>>();
 	m_powerupBoxEvents = std::make_shared<std::deque<NetworkPowerupBox>>();
@@ -84,12 +83,10 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 	}
 
 	std::vector<NetShared::PlayerBomb> activeBombs;
-	std::vector<NetShared::MineralDropData> activeMineralShards;
 	//Update or create enemy players
 	for (int i = 0; i < playerData.size(); i++)
 	{
 		activeBombs.insert(activeBombs.end(), playerData.at(i).bd.begin(), playerData.at(i).bd.end());
-		activeMineralShards.insert(activeMineralShards.end(), playerData.at(i).shards.begin(), playerData.at(i).shards.end());
 
 		if (playerData.at(i).playerId != getClientId())
 		{
@@ -145,8 +142,6 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 			m_placeInVector = i;
 		}
 	}
-
-	m_allMineralStream->push_back(activeMineralShards);
 
 	m_bombDataStream->push_back(activeBombs);
 
@@ -235,8 +230,8 @@ void Client::dealDamageToMineral(NetworkID id, int dmg)
 std::queue<DataStream>* Client::getObjectMessageQueue(NetworkID networkID)
 {
 	for (size_t i = 0; i < m_objectMessages.size(); i++)
-		if (m_objectMessages[i].m_networkID == networkID)
-			return &m_objectMessages[i].m_messageQueue;
+		if (m_objectMessages[i]->m_networkID == networkID)
+			return &m_objectMessages[i]->m_messageQueue;
 	return nullptr;
 }
 
@@ -313,10 +308,6 @@ void Client::resetClientInfo()
 	m_isGroupHost = false;
 
 	m_isAttemptingToConnect = false;
-
-	m_clientMineralStream.clear();
-
-	m_allMineralStream->clear();
 
 	m_playerStats.clear();
 	m_enemies.clear();
@@ -545,12 +536,6 @@ void Client::onMessage(int id, DataStream receivedPacket)
 	{
 		resetReadySet();
 		m_gameState = ClientGameState::scoreboard;
-
-		m_clientMineralStream.clear();
-
-		m_allMineralStream->clear();
-
-		m_claimedMineralShards.clear();
 	}
 	else if (type == ServerToClient::packageType::ScoreBoard)
 	{
@@ -564,10 +549,6 @@ void Client::onMessage(int id, DataStream receivedPacket)
 	}
 	else if (type == ServerToClient::packageType::Loaded)
 	{
-		m_clientMineralStream.clear();
-
-		m_allMineralStream->clear();
-
 		if (m_gameState != ClientGameState::spectateGame)
 			m_gameState = ClientGameState::inGame;
 	}
@@ -644,32 +625,15 @@ void Client::onMessage(int id, DataStream receivedPacket)
 			event.weapon = L"crown.svg";
 		event.dispatch();
 	}
-	else if (type == ServerToClient::packageType::MineralDropStream)
-	{
-		/*
-		std::vector<NetShared::MineralDropData> vec;
-			receivedPacket >> temp;
-			receivedPacket >> vec;
+	else if (type == ServerToClient::packageType::ClaimedMineralShard) {
+		NetShared::ClaimedMineralShard info;
+		receivedPacket >> info; // raw struct read!
 
-			m_allMineralDropMutex->lock();
-			m_allMineralStream->push_back(vec);
-			m_allMineralDropMutex->unlock();
-		*/
-	}
-	else if (type == ServerToClient::packageType::ShardClaimed)
-	{
-		NetworkID id;
-		receivedPacket >> id;
-
-		for (int i = 0; i < m_clientMineralStream.size(); i++)
-		{
-			if (m_clientMineralStream.at(i)->getDropId() == id)
-			{
-				m_clientMineralStream.at(i)->markForDeletion();
-				m_clientMineralStream.erase(m_clientMineralStream.begin() + i);
-				break;
-			}
-		}
+		// dispatch event
+		Event_ClaimedPowerupShard claimEvent;
+		claimEvent.clientId_claimer = info.clientId_claimer;
+		claimEvent.nrOfMinerals = info.nrOfMinerals;
+		claimEvent.dispatch();
 	}
 	/*else if (type == ServerToClient::packageType::Animation)
 	{
@@ -704,16 +668,16 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		ObjectMessages* objMessages = nullptr;
 		for (size_t i = 0; i < m_objectMessages.size(); i++)
 		{
-			if (m_objectMessages[i].m_networkID == networkID)
+			if (m_objectMessages[i]->m_networkID == networkID)
 			{
-				objMessages = &m_objectMessages[i];
+				objMessages = m_objectMessages[i].get();
 				break;
 			}
 		}
 		if (objMessages == nullptr)
 		{
-			m_objectMessages.push_back(ObjectMessages(networkID));
-			objMessages = &m_objectMessages.back();
+			m_objectMessages.push_back(std::make_unique<ObjectMessages>(networkID));
+			objMessages = m_objectMessages.back().get();
 		}
 		objMessages->m_messageQueue.push(std::move(receivedPacket));
 	}
@@ -812,33 +776,6 @@ void Client::tick()
 
 			sendLobbyMessage(ClientToServer::LobbyMessage::Animation, m_currentAnimation);
 
-			if (m_clientMineralStream.size() > 0) //Clean the vector
-			{
-				for (int i = 0; i < m_clientMineralStream.size(); i++)
-				{
-					if (m_clientMineralStream.at(i)->isMarkedForDeletion())
-					{
-						m_clientMineralStream.erase(m_clientMineralStream.begin() + i);
-					}
-				}
-			}
-
-			std::vector<NetShared::MineralDropData> vec;
-			for (int i = 0; i < m_clientMineralStream.size(); i++)
-			{
-				NetShared::MineralDropData shard;
-				shard.mineralId = m_clientMineralStream.at(i)->getDropId();
-				shard.ownerId = m_clientMineralStream.at(i)->getOwnerId();;
-				shard.modelName = m_clientMineralStream.at(i)->getModelName();
-				shard.color = m_clientMineralStream.at(i)->getColor();
-				shard.position = m_clientMineralStream.at(i)->getPosition();
-				shard.rotation = m_clientMineralStream.at(i)->getRotation();
-
-				vec.push_back(shard);
-			}
-
-			sendLobbyMessage(ClientToServer::LobbyMessage::MineralDrop, vec);
-
 			//--UDP--
 			sendClientInfoToServer();
 		}
@@ -928,35 +865,6 @@ void Client::addToClientDynamites(std::shared_ptr<Dynamite> d)
 	{
 		m_clientDynamites.push_back(d);
 	}
-}
-
-void Client::addToClientMineralDropStream(std::shared_ptr<MineralShard> m)
-{
-	if (m_gameState != ClientGameState::offline)
-	{
-		m_clientMineralStream.push_back(m);
-	}
-}
-
-bool Client::claimMineralDrop(NetworkID id, int score)
-{
-	bool canBeClaimed = true;
-	for (int i = 0; i < m_claimedMineralShards.size(); i++)
-		if (m_claimedMineralShards.at(i) == id)
-			canBeClaimed = false;
-
-	if (canBeClaimed)
-	{
-		LobbyPacket packet = createLobbyMessage(ClientToServer::LobbyMessage::ClaimMineralDrop);
-		packet << id;
-		packet << score;
-		send(packet);
-
-		m_claimedMineralShards.push_back(id);
-	}
-
-	return canBeClaimed;
-
 }
 
 void Client::setReady(bool status)

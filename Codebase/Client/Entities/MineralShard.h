@@ -9,6 +9,13 @@
 class MineralShard : public GameObject
 {
 private:
+	enum MessageType {
+		Init,
+		Transform,
+		Force
+	};
+	bool m_initialized = false;
+	bool m_claimed = false; // determines if shard is claimed by player (locally)
 	bool m_static = false;
 	float3 m_velocity;
 	float m_gravity = 5;// 9.81
@@ -18,9 +25,7 @@ private:
 	float m_lightTimer = 0;
 	float m_lightWavesPerSec = 1.f;
 
-	float3 m_targetPos = float3(0, 0, 0);
-
-	const float m_friction = 0.8f;
+	const float m_friction = 0.8f; // friction coefficient
 	float m_slowdown = 1.f;
 	double m_dtAccumulation = 0;
 
@@ -32,17 +37,20 @@ private:
 	bool m_targetAquired = false;
 
 	bool m_sleeping = false;
-	bool m_useCollision = true;
 
 	std::string m_modelName = "";
-	ClientID m_ownerId = CLIENT_ID_NULL;
-	NetworkID m_dropId = NETWORK_ID_NULL;
 
 	bool m_bugTarget = false;
+
+	float3 m_syncPosition; // position received from network (will interpolate to position)
 
 	std::shared_ptr<ParticleSystem> m_sparkle;
 
 	DrawableMesh m_mesh;
+
+	// network syncing params
+	float m_syncTimer = 0.f;
+	const float m_syncInterval = 1.f / 15.f;
 
 	// Graphics
 	struct ObjectBufferData
@@ -60,28 +68,28 @@ private:
 
 	bool raycastWorld(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 
+	void updatePhysics(double dt);
+
+	void attemptToClaimForPlayer(ClientID clientId, float3 position);
+
+	void onInternalMessage(int type, DataStream& message) override;
+	void onExternalMessage(int type, NetworkID networkId_sender, DataStream& message) override;
+
 public:
 	MineralShard(float3 pos = float3(0.f));
+	DirectX::BoundingBox getLocalBoundingBox() const override;
 	void onDestruction() override;
 
 	void update(double dt) override;
-
-	void lerpToPos(float3 pos);
-	void jumpToPos(float3 pos);
-
-	DirectX::BoundingBox getLocalBoundingBox() const override;
 
 	void addForce(float3 force);
 	void setVelocity(float3 velocity);
 
 	void setModel(std::string modelName);
 	void setColor(float3 color);
-	void setDropId(NetworkID id);
-	void setOwnerId(ClientID id);
-	NetworkID getDropId() const;
-	ClientID getOwnerId() const;
 	std::string getModelName() const;
 	float3 getColor() const;
+
 	void init(std::string modelName, float3 color);
 
 	void wakeUp();

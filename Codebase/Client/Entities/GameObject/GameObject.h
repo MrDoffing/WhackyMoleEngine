@@ -24,7 +24,8 @@ private:
 	virtual void _draw(const float4x4& matrix) override = 0;
 	virtual void _update(double dt) {};
 
-	virtual void onMessage(int type, DataStream& message) override;
+	virtual void onInternalMessage(int type, DataStream& message) override;
+	virtual void onExternalMessage(int type, NetworkID networkId_sender, DataStream& message) override;
 
 	virtual void read_sceneNode_internal(std::ifstream& file) {}
 	virtual void write_sceneNode_internal(std::ofstream& file) {}

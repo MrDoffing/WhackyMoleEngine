@@ -21,8 +21,8 @@ NetworkID NetworkIdGenerator::allocId()
 {
 	assertInit();
 	if (!m_freeIds.empty()) { // prioritize free ids
-		NetworkID id = m_freeIds.back();
-		m_freeIds.pop();
+		NetworkID id = m_freeIds.front();
+		m_freeIds.pop(); // remove front element
 		return id;
 	}
 	else if (!m_counterFull && m_idCounter <= m_idMax) {

@@ -21,10 +21,15 @@
 
 class Scene
 {
+public:
+	enum NetworkClass : uint8_t {
+		NOT_Worm,
+		NOT_Shard
+	};
 private:
 	struct NetworkObjectData {
 		NetworkID networkId = NETWORK_ID_NULL;
-		int networkClass = -1; // refers to NetworkObjectIdentifier::NetworkClass
+		NetworkClass networkClass = (NetworkClass)-1;
 		float3 position;
 		DirectX::SimpleMath::Quaternion rotation;
 		float3 scale;
@@ -34,10 +39,11 @@ private:
 	void removeGameObject(size_t idx);
 	void resizeClassIDList(size_t size);
 
-	static std::shared_ptr<GameObject> createObjectFromNetworkClass(NetworkObjectIdentifier::NetworkClass networkClass);
+	static std::shared_ptr<GameObject> createObjectFromNetworkClass(NetworkClass networkClass);
 
 	enum SceneMessageType : INT32 {
-		MT_CreateObject
+		MT_CreateObject,
+		MT_DeleteObject
 	};
 	void onMessage(int type, DataStream& message);
 	void collectMessages();
@@ -82,10 +88,12 @@ public:
 	/* Creates gameobject and adds it to scene list and links object to scene. Returns gameobject reference. */
 	template<typename TYPE>
 	std::shared_ptr<TYPE> createGameObject();
-	std::shared_ptr<GameObject> createNetworkGameObject(NetworkObjectIdentifier::NetworkClass networkClass, float3 position = float3(), DirectX::SimpleMath::Quaternion rotation = DirectX::SimpleMath::Quaternion(), float3 scale = float3(1.f));
+	std::shared_ptr<GameObject> createNetworkGameObject(NetworkClass networkClass, float3 position = float3(), DirectX::SimpleMath::Quaternion rotation = DirectX::SimpleMath::Quaternion(), float3 scale = float3(1.f));
 
 	/* Find (linear search) and return gameobject with specified instance id */
 	std::shared_ptr<GameObject> getGameObject(InstanceID id);
+	/* Find (linear search) and return gameobject with specified network id */
+	std::shared_ptr<GameObject> getGameObject(NetworkID id);
 	/* Fetch all gameobjects in the scene */
 	const std::vector<std::shared_ptr<GameObject>>* getGameObjects();
 	/* Fetch gameobjects with a specific tag in the scene */

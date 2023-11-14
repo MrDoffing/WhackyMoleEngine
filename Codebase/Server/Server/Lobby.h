@@ -79,13 +79,11 @@ public:
 	std::shared_ptr<Game> m_game;
 	std::shared_ptr<std::vector<std::shared_ptr<Player>>> m_lobbyPlayers;
 
-	//std::vector<NetShared::MineralDropData> m_mineralShards;
 	std::vector<NetworkPowerup> m_powerUpEventQueue;
 	std::vector<NetworkPowerupBox> m_powerUpBoxEventQueue;
 	std::vector<NetworkDecor> m_decorDestructionEventQueue;
 	//std::vector<NetShared::AnimationEvent> m_animationQueue;
 	std::vector<NetShared::PlayerDrop> m_dropQueue;
-	std::vector<NetShared::MineralDropData> m_mineralDrops;
 	std::queue<ServerToClient::Killfeed> m_killfeedQueue;
 	std::vector<NetShared::Explosion> m_explosionQueue;
 

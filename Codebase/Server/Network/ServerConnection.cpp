@@ -79,7 +79,7 @@ void ServerConnection::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 	//-----------------------------------------------------------------------------
 	// Triggered when a server rejects our connection (when connected)
 	//-----------------------------------------------------------------------------
-	if (eOldState == k_ESteamNetworkingConnectionState_Connected &&
+	else if (eOldState == k_ESteamNetworkingConnectionState_Connected &&
 		eNewState == k_ESteamNetworkingConnectionState_ClosedByPeer)
 	{
 		// failed, error out
@@ -105,8 +105,7 @@ void ServerConnection::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 	//-----------------------------------------------------------------------------
 	// Triggered if attempting connecting to server
 	//-----------------------------------------------------------------------------
-	if (info.m_hListenSocket &&
-		eOldState == k_ESteamNetworkingConnectionState_None &&
+	else if (eOldState == k_ESteamNetworkingConnectionState_None &&
 		info.m_eState == k_ESteamNetworkingConnectionState_Connecting) {
 		// wait for response
 	}
@@ -141,6 +140,22 @@ void ServerConnection::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 bool ServerConnection::isConnected() const
 {
 	return m_isConnected;
+}
+
+void ServerConnection::onMessage_selfInvoke(DataStream packet)
+{
+	int id;
+	packet >> id;
+
+	if (id == -1) {
+		// id reserved for client id
+		// set client id
+		// ...
+		// Note: self invoke will not allow to overwrite client id!
+	}
+	else {
+		onMessage(id, std::move(packet));
+	}
 }
 
 void ServerConnection::imguiNetworkStats()

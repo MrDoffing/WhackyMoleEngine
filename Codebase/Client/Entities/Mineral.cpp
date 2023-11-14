@@ -240,20 +240,17 @@ void Mineral::spawnShards(int count)
 	for (size_t i = 0; i < shardsToSpawn; i++)
 	{
 		// spawn mineral shard
-		std::shared_ptr<MineralShard> shard = getScene()->createGameObject<MineralShard>();
-		shard->setPosition(getPosition() + getForward() * 0.01f);
-		shard->lookTo(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
-		shard->setScale(float3(1.f) * 1.5f);
-		shard->init(m_particleMeshName, m_color);
+		Transformation shardTransform;
+		shardTransform.setPosition(getPosition() + getForward() * 0.01f);
+		shardTransform.lookTo(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
+		shardTransform.setScale(float3(1.f) * 1.5f);
+		std::shared_ptr<GameObject> object = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Shard, shardTransform.getPosition(), shardTransform.getRotation(), shardTransform.getScale());
+		MineralShard* shardPtr = static_cast<MineralShard*>(object.get());
+		shardPtr->init(m_particleMeshName, m_color);
 		float3 force = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
 		force.Normalize();
 		force *= 2.f;
-		shard->addForce(force);
-
-		//shard->setDropId(std::stoi(std::to_string(Client::getInstance()->getClientId()) + std::to_string(m_networkId) + std::to_string(m_shardCount++)));
-		shard->setDropId(Client::getInstance()->generateNetworkId());
-		shard->setOwnerId(Client::getInstance()->getClientId());
-		Client::getInstance()->addToClientMineralDropStream(shard);
+		shardPtr->addForce(force);
 	}
 }
 

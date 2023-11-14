@@ -230,6 +230,11 @@ void EnemyPlayer::pauseQuickPickSound()
 		m_quickPickDigSound.pause();
 }
 
+ClientID EnemyPlayer::getClientID() const
+{
+	return m_serverId;
+}
+
 void EnemyPlayer::setTeammate(bool state)
 {
 	if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)

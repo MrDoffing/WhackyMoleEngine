@@ -23,7 +23,8 @@ private:
 		WM_Attacked,
 		WM_Eat,
 		WM_Ate,
-		WM_TerrainDesctruction,
+		WM_Grow,
+		WM_TerrainDestruction,
 		WM_StateChange,
 		WM_HuntingPlayer
 	};
@@ -113,7 +114,8 @@ private:
 		Idle,
 		HuntingShard,
 		HuntingPlayer,
-		HuntingHost
+		HuntingHost,
+		EatingShard
 	} m_state = Idle;
 	bool m_playDeathAnimation = false;
 	float m_deathAnimationTimer = 0;
@@ -150,7 +152,6 @@ private:
 	bool m_aggro = false;
 
 	std::shared_ptr<MineralShard> m_targetShard;
-	float3 m_targetShard_client;
 	std::shared_ptr<EnemyPlayer> m_targetPlayer;
 	ClientID m_targetClientId = CLIENT_ID_NULL;
 
@@ -161,7 +162,8 @@ private:
 	void _draw(const float4x4& matrix) override;
 
 	void onInitilization() override;
-	void onMessage(int type, DataStream& message) override;
+	void onInternalMessage(int type, DataStream& message) override;
+	void onExternalMessage(int type, NetworkID networkId_sender, DataStream& message) override;
 
 	// Bug events
 	void onDeath();
