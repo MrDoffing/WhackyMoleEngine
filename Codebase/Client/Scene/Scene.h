@@ -11,6 +11,7 @@
 #include "Physics.h"
 #include "GrapplingRope.h"
 #include "EnemyPlayer.h"
+#include "BotPlayer.h"
 #include "Client.h"
 #include "Mineral.h"
 #include "MineralShard.h"

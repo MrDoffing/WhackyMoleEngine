@@ -6,6 +6,12 @@
 #include "Scene.h"
 #include "AnimatedModel.h"
 
+#include "Mineral.h"
+#include "MineralShard.h"
+#include "DepositStation.h"
+
+#include "IOHandler.h" // DEBUG
+
 void EnemyPlayer::setUpAnimationIds()
 {
 	////Mole mapping 
@@ -52,7 +58,7 @@ void EnemyPlayer::initMineralBagParticleSystem()
 {
 	if (!isLinked())
 	{
-		ErrorLogger::logError("Enemy not not linked to scene");
+		ErrorLogger::logError("Enemy not linked to scene");
 		return;
 	}
 	m_mineralBagParticleSystem = SceneItem::getScene()->createGameObject<ParticleSystem>();
@@ -435,10 +441,9 @@ void EnemyPlayer::update(double dt)
 		}
 	}
 
-	{ // interpolate to target position
-		float3 position = getPosition() + (m_targetPos - getPosition()) * (1.f - pow(0.000001f, (float)dt)); // move towards target (smooth and non-linear transition)
-		setPosition(position);
-	}
+	// interpolate to target position
+	float3 position = getPosition() + (m_targetPos - getPosition()) * (1.f - pow(0.000001f, (float)dt)); // move towards target (smooth and non-linear transition)
+	setPosition(position);
 
 	m_animated_character.setPosition(this->getPosition() + float3(0, -0.33f, 0));
 	float3 euler = VectorToEulerAngles(getForward());
@@ -550,14 +555,14 @@ void EnemyPlayer::update(double dt)
 	//	//Do something
 	//else
 	//	//Dont do something
-	
+
 	//m_infiniteGrappleTimer -= dt;
 	//if (m_infiniteGrappleTimer > 0.0)
 	//	//Do something
 	//else
 	//	//Dont do something
 	//m_enemyOnScannerTimer -= dt;
-	
+
 	//if(m_enemyOnScannerTimer > 0.f)
 	//	// do something
 	//else

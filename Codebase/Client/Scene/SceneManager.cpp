@@ -141,7 +141,6 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 						m_scene.m_heldDynamite = m_scene.createGameObject<Dynamite>();
 
 					m_scene.m_heldDynamite->InitPhysics();
-					m_scene.m_heldDynamite->initPhysicsFilter();	// sets filter flag so don't collide with PlayerClient
 					m_scene.m_heldDynamite->physicsActive(false);
 					m_scene.m_heldDynamite->setRotation(camera.getRotation());
 					m_scene.m_heldDynamite->setPosition(dynamitePos);
@@ -704,7 +703,7 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 	};
 	for (size_t i = 0; i < 6; i++)
 	{
-		std::shared_ptr<ImpenetrableBox> box = std::make_shared<ImpenetrableBox>((boxPositions[i] * 0.98f + float3(0.5f)) * m_scene.m_mc->getScale(), m_scene.m_mc->getScale());
+		std::shared_ptr<ImpenetrableBox> box = std::make_shared<ImpenetrableBox>((boxPositions[i] * 0.999999f + float3(0.5f)) * m_scene.m_mc->getScale(), m_scene.m_mc->getScale());
 		m_scene.addGameObject(box);
 	}
 
@@ -1104,6 +1103,10 @@ void SceneManager::createCave()
 			srand((unsigned int)time(NULL));
 
 		generateCave(caveScale, 8, rand(), 0);
+
+		std::shared_ptr<BotPlayer> bot = m_scene.createGameObject<BotPlayer>();
+		bot->setPosition(m_scene.m_player.getPosition());
+
 		m_caveCreated = true;
 		m_syncedCaveCreated = false;
 

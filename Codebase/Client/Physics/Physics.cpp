@@ -15,16 +15,6 @@ physx::PxFilterFlags CustomFilterShader(
 	if (physx::PxFilterObjectIsTrigger(attributes0) || physx::PxFilterObjectIsTrigger(attributes1))
 	{
 		pairFlags = physx::PxPairFlag::eTRIGGER_DEFAULT;
-		return physx::PxFilterFlag::eDEFAULT;
-	}
-
-	// filter bombs and players. Added just this, dunno if the rest is same behaviour as default, since I can't find that source code	
-	// for now sets word2 to 1 on both PlayerClient and bomb. No need to account for which player, since we only simulate client's own bombs.
-	// 
-	// sigh bombs from the same player won't collide with each other. is that a problem? Don't think that's a problem. It won't be a problem. Surely
-	if (filterData0.word2 & filterData1.word2)
-	{
-		return physx::PxFilterFlag::eKILL;
 	}
 
 	// generate contacts for all that were not filtered above
@@ -35,7 +25,13 @@ physx::PxFilterFlags CustomFilterShader(
 	if ((filterData0.word0 & filterData1.word1) && (filterData1.word0 & filterData0.word1))
 		pairFlags |= physx::PxPairFlag::eNOTIFY_TOUCH_FOUND;
 
-	return physx::PxFilterFlag::eDEFAULT;
+	if (filterData0.word0 & filterData1.word0 ||
+		filterData0.word1 & filterData1.word1 ||
+		filterData0.word2 & filterData1.word2 ||
+		filterData0.word3 & filterData1.word3)
+		return physx::PxFilterFlag::eDEFAULT;
+	else
+		return physx::PxFilterFlag::eSUPPRESS;
 }
 
 
@@ -432,6 +428,8 @@ physx::PxRigidDynamic* Physics::generateTriangleMeshCollider(const std::vector<f
 	physx::PxMaterial* mat = m_physicsBase->createMaterial(material.x, material.y, Clamp<float>(material.z, 0, 1));
 	physx::PxTriangleMeshGeometry meshGeo(triangleMesh, physx::PxMeshScale(physx::PxVec3(scale.x, scale.y, scale.z)));
 	physx::PxShape* meshShape = m_physicsBase->createShape(meshGeo, *mat);
+	meshShape->setSimulationFilterData(physx::PxFilterData(FilterGroups::ALL, 0, 0, 0));
+	meshShape->setQueryFilterData(physx::PxFilterData(FilterGroups::ALL, 0, 0, 0));
 	mat->release();
 	// These flags are on by dafault
 	//meshShape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, true);	// Needed for simulation with bombs and other dynamic shapes

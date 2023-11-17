@@ -201,7 +201,7 @@ void Worm::calcPath(float3 startPosition, float3 endPosition)
 {
 	if (m_pathRequestId != 0)
 		getScene()->m_pathfindingManager.deletePathRequest(m_pathRequestId);
-	m_pathRequestId = getScene()->m_pathfindingManager.pushPathRequest(startPosition, endPosition, m_pathfinding_timeout);
+	m_pathRequestId = getScene()->m_pathfindingManager.pushPathRequest(startPosition, endPosition, m_pathfindingParameters);
 }
 
 void Worm::evaluateGoal()

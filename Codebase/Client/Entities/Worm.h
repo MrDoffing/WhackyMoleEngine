@@ -129,7 +129,14 @@ private:
 	const float m_deacceleration = 0.999f;
 	float3 m_velocity;
 
-	const float m_pathfinding_timeout = 1.5f; // pathfinding search will stop after X seconds and return blank
+	const PathSearchParams m_pathfindingParameters = { // parameters used when searching for path
+		PathSearchParams::SearchMode::Edge, // search mode
+		1.5f,	// timeout
+		40,		// open space weight
+		10,		// filled space weight
+		1,		// edge space weight
+		5		// destination weigth
+	}; 
 	const float m_checkpointDistance = 0.1f; // distance needed to move to next pathfinding point
 	int m_activePointIndex = -1; // current active pathfinding point
 	std::vector<float3> m_pathfinding_active;

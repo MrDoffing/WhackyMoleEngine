@@ -423,8 +423,11 @@ void PlayerClient::update(double dt)
 		}
 
 		// apply velocity to movement
-		if (!m_dead)
-			move(m_velocity * (float)dt, (float)dt);
+		if (!m_dead) {
+			physx::PxFilterData queryFilterData(FilterGroups::GROUP0 | FilterGroups::GROUP2, 0, 0, 0);
+			physx::PxControllerFilters filters(&queryFilterData);
+			move(m_velocity * (float)dt, (float)dt, filters);
+		}
 
 		camera.setPosition(getPosition() + float3(0, 0.1f, 0));
 		m_timeNotOnGround += (float)dt;
@@ -1053,8 +1056,8 @@ void PlayerClient::sweepForEnemyPlayers()
 						EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
 						ClientID id = tempEnemy->getServerId();
 
-						float pickaxeDamage = (isPowerupActive(PowerupType::FastPick) ? 
-							(m_pickaxe.getStats().damage / 5) * 2 : 
+						float pickaxeDamage = (isPowerupActive(PowerupType::FastPick) ?
+							(m_pickaxe.getStats().damage / 5) * 2 :
 							m_pickaxe.getStats().damage);
 						Client::getInstance()->dealDamageToPlayer(id, pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe);
 

@@ -253,25 +253,25 @@ struct NetShared
 		float animationSpeed = 0;
 		enum AnimationType
 		{
-			OTPose,
-			Die,
-			Falling,
-			Grapple,
-			Idle,
-			IdleNoseScratch,
-			Jump,
-			Landing,
-			JumpStart,
-			Dig,
-			No,
-			Yes,
-			Pose,
-			Sprint,
-			TakeDamage,
-			Wave,
-			Dance,
-			Throw,
-			Deposit
+			OTPose,			// 0
+			Die,			// 1
+			Falling,		// 2
+			Grapple,		// 3
+			Idle,			// 4
+			IdleNoseScratch,// 5
+			Jump,			// 6
+			Landing,		// 7
+			JumpStart,		// 8
+			Dig,			// 9
+			No,				// 10
+			Yes,			// 11
+			Pose,			// 12
+			Sprint,			// 13
+			TakeDamage,		// 14
+			Wave,			// 15
+			Dance,			// 16
+			Throw,			// 17
+			Deposit			// 18
 
 		} type = OTPose;
 	};

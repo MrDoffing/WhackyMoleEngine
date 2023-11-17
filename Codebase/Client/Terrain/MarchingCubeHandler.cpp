@@ -422,6 +422,20 @@ void MarchingCubeHandler::write_sceneNode_internal(std::ofstream& file)
 	fileWrite(file, m_latestSeed);
 }
 
+float3 MarchingCubeHandler::translateDataToWorldSpace(int3 dataIdx) const
+{
+	float3 dataSizes((float)m_sizeX, (float)m_sizeY, (float)m_sizeZ);
+	float3 localSpace = float3((float)dataIdx.x, (float)dataIdx.y, (float)dataIdx.z) / dataSizes;
+	float3 worldSpace = translateLocalToWorldSpace(localSpace);
+	return worldSpace;
+}
+
+float3 MarchingCubeHandler::translateLocalToWorldSpace(float3 localPos) const
+{
+	float4x4 worldMat = (getScalingMatrix() * getRotationMatrix() * getTranslateMatrix());
+	return float3::Transform(localPos, worldMat);
+}
+
 float easeInCubic(float x)
 {
 	return x * x;
@@ -1646,6 +1660,79 @@ void MarchingCubeHandler::relayColorToGraphics()
 	}
 
 	Graphics::getInstance()->setFogColor(float3(color.x, color.y, color.z));
+}
+
+bool MarchingCubeHandler::findWalkablePosInArea(float3 worldPosition, float worldRadius, float angleThreshold, float3& walkablePos)
+{
+	float3 pos = translateWorldToDataSpace(worldPosition);
+	float3 dataSizes((float)m_sizeX, (float)m_sizeY, (float)m_sizeZ);
+
+	float voxelLength = getScale().x / m_sizeX;
+	float radius = worldRadius / voxelLength;
+
+	// find walkable pos
+	float closestDistSquared = -1;
+	bool foundPos = false;
+	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
+	{
+		for (int iy = (int)max(0, floorf(pos.y - radius)); iy < (int)min(ceilf(pos.y + radius), m_sizeY - 1); iy++)
+		{
+			for (int ix = (int)max(0, floorf(pos.x - radius)); ix < (int)min(ceilf(pos.x + radius), m_sizeX - 1); ix++)
+			{
+				float length = (pos - float3((float)ix, (float)iy, (float)iz)).Length();
+				if (length < radius)
+				{
+					int3 pixelIdx(ix, iy, iz);
+					if (isOnEdge(pixelIdx)) {
+						float3 rayPos = float3((float)ix, (float)iy, (float)iz) / dataSizes; // to local space
+						float3 rayDir = float3::Down;
+						float rayDist = 1.f / m_sizeX;
+						float3 intersectPos, intersectNormal;
+						if (shortRaycast_localSpace(rayPos, rayDir, rayDist, intersectPos, intersectNormal)) {
+							float3 pos = translateLocalToWorldSpace(intersectPos);
+							float distSquared = (pos - worldPosition).LengthSquared();
+							if (closestDistSquared == -1 || distSquared < closestDistSquared) {
+								foundPos = true;
+								walkablePos = pos;
+								closestDistSquared = distSquared;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	return foundPos;
+}
+
+float MarchingCubeHandler::getAvgNormTerrainValueInArea(float3 worldPos, float worldRadius)
+{
+	float3 pos = translateWorldToDataSpace(worldPos);
+	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
+
+	float voxelLength = getScale().x / m_sizeX;
+	float radius = worldRadius / voxelLength;
+
+	// collect average node value in area
+	float avgNodeValue = 0;
+	int nodeSamples = 0;
+	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
+	{
+		for (int iy = (int)max(0, floorf(pos.y - radius)); iy < (int)min(ceilf(pos.y + radius), m_sizeY - 1); iy++)
+		{
+			for (int ix = (int)max(0, floorf(pos.x - radius)); ix < (int)min(ceilf(pos.x + radius), m_sizeX - 1); ix++)
+			{
+				float length = (pos - float3((float)ix, (float)iy, (float)iz)).Length();
+				if (length < radius)
+				{
+					float terrainMass = 1.f - (float)getTerrainPixel(ix, iy, iz) / 255.f; // 0 = no terrain, 1 = full terrain
+					avgNodeValue += terrainMass;
+					nodeSamples++;
+				}
+			}
+		}
+	}
+	return avgNodeValue / nodeSamples;
 }
 
 MarchingCubeHandler::CubeRayCastInfo MarchingCubeHandler::getRayCastInfo() const

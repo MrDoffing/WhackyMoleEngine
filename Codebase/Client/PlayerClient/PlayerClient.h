@@ -130,6 +130,13 @@ private:
 
 	// Physics
 	void initPhysicsFilter();
+	void move(float3 dir, float dt, physx::PxControllerFilters filter = physx::PxControllerFilters());
+	void onShapeHit(const physx::PxControllerShapeHit& hit) override;
+	void onControllerHit(const physx::PxControllersHit& hit) override;
+	void onObstacleHit(const physx::PxControllerObstacleHit& hit) override;
+	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxShape& shape, const physx::PxActor& actor) override;
+	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxController& controller) override;
+	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxObstacle& obstacle) override;
 
 public:
 	PlayerClient();
@@ -158,17 +165,8 @@ public:
 	void applyForce(float3 force);
 	void setVelocity(float3 force);
 
-	void move(float3 dir, float dt, physx::PxControllerFilters filter = physx::PxControllerFilters());
 	void setPosition(float3 position) override;
 	float3 getCenterPosition() const;
-
-	void onShapeHit(const physx::PxControllerShapeHit& hit) override;
-	void onControllerHit(const physx::PxControllersHit& hit) override;
-	void onObstacleHit(const physx::PxControllerObstacleHit& hit) override;
-
-	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxShape& shape, const physx::PxActor& actor) override;
-	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxController& controller) override;
-	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxObstacle& obstacle) override;
 
 	// Powerups
 	bool isPowerupActive(PowerupType type) const;

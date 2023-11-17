@@ -72,7 +72,6 @@ protected:
 	void setMeshName(std::string name);
 public:
 	void InitPhysics();
-	void initPhysicsFilter(); // Sets so player don't collide with own bomb.
 
 	void update(double dt) override;
 

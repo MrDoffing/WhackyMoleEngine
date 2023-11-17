@@ -132,25 +132,10 @@ int Dynamite::getBlastDamage() const
 void Dynamite::InitPhysics()
 {
 	float3 material(5, 5, 0.7f);
-	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), m_scale * 0.1f, material, false, true);
+	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
+	physx::PxFilterData queryFilterData(FilterGroups::GROUP1 | FilterGroups::GROUP3, 0, 0, 0);
+	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), m_scale * 0.1f, material, false, true, filterData, queryFilterData);
 	setMass(100);
-}
-
-void Dynamite::initPhysicsFilter()
-{
-	const physx::PxU32 numShapes = getActor()->getNbShapes(); // should be one but not taking chances any more
-	physx::PxShape** shapes = (physx::PxShape**)malloc(sizeof(physx::PxShape*) * numShapes);
-	getActor()->getShapes(shapes, numShapes);
-
-	physx::PxFilterData filterData;
-	filterData.word2 = 1;
-	for (unsigned int i = 0; i < numShapes; i++)
-	{
-		physx::PxShape* shape = shapes[i];
-
-		shape->setSimulationFilterData(filterData);
-	}
-	free(shapes);
 }
 
 void Dynamite::setExplosionParticles()

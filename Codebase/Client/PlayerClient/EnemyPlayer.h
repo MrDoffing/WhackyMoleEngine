@@ -39,6 +39,7 @@ private:
 	bool m_grappling = false;
 	GrappleData m_grapplingData;
 
+	// Teammate params
 	bool m_isTeammate; // (Default: false)
 	float3 m_teammateOutlineColor = float3(1, 1, 1);
 
@@ -58,7 +59,9 @@ private:
 	const std::string m_headlampLightCookie = "lightCookie.jpg";
 	Spotlight m_headlamp = Spotlight(float3(), float3(1.f), 5, DirectX::XM_PI / 5, 10, float3(1.f), float3(1.f));
 
+	// Drawing
 	void _draw(const float4x4& matrix)override;
+	void initMineralBagParticleSystem();
 
 	//AnimationMapping 
 	std::map<NetShared::AnimationEvent::AnimationType, int> netAnimEnumToId;
@@ -67,8 +70,7 @@ private:
 	//Power up timers
 	std::bitset<(size_t)PowerupType::LENGTH> m_powerupStates;
 
-	void initMineralBagParticleSystem();
-
+	// Event System
 	void onEvent(const Event* e);
 
 public:
