@@ -46,5 +46,6 @@
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_editorGrid.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_ModelScanning.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_pointLight.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_gammaCorrection.hlsl" />
   </ItemGroup>
 </Project>

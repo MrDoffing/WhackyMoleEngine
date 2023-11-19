@@ -805,6 +805,7 @@ void Graphics::updateResources(double dt)
 	m_shader_pasteSRV.updateResources(dt);
 	m_shader_pasteColor.updateResources(dt);
 	m_shader_FXAA.updateResources(dt);
+	m_shader_gammaCorrection.updateResources(dt);
 	m_shader_glowHorizontal.updateResources(dt);
 	m_shader_glowVertical.updateResources(dt);
 	m_shader_shadow.updateResources(dt);
@@ -911,6 +912,8 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 		DXGI_FORMAT_R8G8B8A8_UNORM, // VolymetricLightBlurred
 		DXGI_FORMAT_R16_FLOAT, // VolymetricLightDepth
 		DXGI_FORMAT_R8G8B8A8_UNORM, // Summarize
+		DXGI_FORMAT_R8G8B8A8_UNORM, // Summarize FXAA
+		DXGI_FORMAT_R8G8B8A8_UNORM, // Summarize Gamme Correction
 	};
 
 	DirectX::XMINT2 sizes[DeferredResource::NrOfDeferredViews] = {
@@ -930,6 +933,8 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 		DirectX::XMINT2(scd.Width, scd.Height), // VolymetricLightBlurred
 		DirectX::XMINT2(scd.Width / 4, scd.Height / 4), // VolymetricLightDepth
 		DirectX::XMINT2(scd.Width, scd.Height), // Summarize
+		DirectX::XMINT2(scd.Width, scd.Height), // Summarize FXAA
+		DirectX::XMINT2(scd.Width, scd.Height), // Summarize Gamma Correction
 	};
 
 	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews; i++)
@@ -1194,6 +1199,7 @@ void Graphics::imgui_properties_settings()
 		{
 			ImGui::Checkbox("VSync", &m_vsync);
 			ImGui::Checkbox("FXAA", &m_enableFXAA);
+			ImGui::Checkbox("Gamma Correction", &m_enableGammaCorrection);
 			ImGui::Checkbox("Bloom", &m_bloomEnabled);
 			ImGui::SameLine();
 			if (ImGui::TreeNode("##bloom"))
@@ -2488,7 +2494,7 @@ void Graphics::createShaders()
 
 	m_shaderCollection[PipelineStateIdentifier::State_Model].createShaders(
 		"VertexShader_Model.hlsl", "", "PixelShader_Model.hlsl", inputLayout_Model,
-		7);	
+		7);
 	m_shaderCollection[PipelineStateIdentifier::State_ModelScanning].createShaders(
 		"VertexShader_Model.hlsl", "", "PixelShader_ModelScanning.hlsl", inputLayout_Model,
 		7);
@@ -3454,11 +3460,20 @@ void Graphics::drawPipelineStates()
 	if (m_enableFXAA)
 		drawDeferredFXAA();
 	else
-		drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise], m_backbufferRTV);
+		drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise], m_deferredRTVs[DeferredResource::Deferred_Summarise_FXAA]);
 	GPUProfiler::stop("FXAA");
+
+	GPUProfiler::start("Gamma Correction");
+	if (m_enableGammaCorrection)
+		drawDeferredGammaCorrection();
+	else
+		drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise_FXAA], m_deferredRTVs[DeferredResource::Deferred_Summarise_Gamma]);
+	GPUProfiler::stop("Gamma Correction");
 
 	if (m_renderingOverview != -1)
 		drawViewOnRenderTarget(m_deferredSRVs[m_renderingOverview], m_backbufferRTV);
+	else
+		drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise_Gamma], m_backbufferRTV); // Render to screen
 }
 
 void Graphics::createResources()
@@ -3509,6 +3524,9 @@ void Graphics::createResources()
 		2);
 	m_shader_FXAA.createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_FXAA.hlsl", inputLayout_pasteSRV,
+		2);
+	m_shader_gammaCorrection.createShaders(
+		"VertexShader_quad.hlsl", "", "PixelShader_gammaCorrection.hlsl", inputLayout_pasteSRV,
 		2);
 
 	m_shader_glowHorizontal.createShaders(
@@ -3643,7 +3661,7 @@ void Graphics::drawEditorBackground()
 
 	// Bind Deferred Views
 	// ...
-	
+
 	// Bind Vertex Data
 	m_vbuffer_quad.bind(0);
 	Graphics3D::IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
@@ -3810,7 +3828,7 @@ void Graphics::drawDeferredSSAO()
 void Graphics::drawDeferredFXAA()
 {
 	// Bind BackBuffer, DepthBuffer and viewport
-	Graphics3D::OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), nullptr);
+	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise_FXAA].GetAddressOf(), nullptr);
 	Graphics3D::RSSetViewports(1, &m_viewport);
 
 	// Bind States
@@ -3841,6 +3859,45 @@ void Graphics::drawDeferredFXAA()
 
 	// Draw
 	Graphics3D::Draw(6, 0);
+}
+
+void Graphics::drawDeferredGammaCorrection()
+{
+	// Bind BackBuffer, DepthBuffer and viewport
+	//Graphics3D::OMSetRenderTargets(1, m_backbufferRTV.GetAddressOf(), nullptr);
+	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise_Gamma].GetAddressOf(), nullptr);
+	Graphics3D::RSSetViewports(1, &m_viewport);
+
+	// Bind States
+	float blendFactor[4] = { 0 };
+	Graphics3D::OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
+	Graphics3D::OMSetDepthStencilState(m_commonStates->DepthNone(), 1);
+	Graphics3D::RSSetState(m_commonStates->CullCounterClockwise());
+
+	// Bind Shader
+	m_shader_gammaCorrection.bindShadersAndLayout();
+
+	// Bind Deferred Views
+	Graphics3D::PSSetShaderResources(0, 1, m_deferredSRVs[DeferredResource::Deferred_Summarise_FXAA].GetAddressOf());
+
+	// Bind Vertex Data
+	m_vbuffer_quad.bind(0);
+	Graphics3D::IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	// Bind Constant Buffers
+	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
+	m_cbuffer_screenCoords.updateBuffer();
+	m_cbuffer_screenCoords.bindVS(0);
+	m_cbuffer_screenSize.bindPS(0);
+
+	// Set Sampler
+	ID3D11SamplerState* samplers[] = { m_commonStates->AnisotropicClamp() };
+	Graphics3D::PSSetSamplers(0, 1, samplers);
+
+	// Draw
+	Graphics3D::Draw(6, 0);
+
+	// Render back to backbuffer
 }
 
 void Graphics::drawDeferredSmallDepth()
@@ -4410,7 +4467,7 @@ void Graphics::createDepthStencilStates()
 		if (FAILED(hr))
 			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state!", hr);
 	}
-	}
+}
 
 HRESULT Graphics::createDirect2DContext()
 {
@@ -4452,7 +4509,9 @@ std::string Graphics::toString(DeferredResource dr)
 		"VolumetricLight",
 		"VolumetricLightBlurred",
 		"VolumetricLightDepth",
-		"Summarise"
+		"Summarise",
+		"FXAA",
+		"GammaCorrection"
 	};
 	return strs[(int)dr];
 }

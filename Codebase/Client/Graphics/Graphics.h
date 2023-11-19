@@ -81,6 +81,8 @@ private: // --- PRIVATE VARIABLES ---
 		Deferred_VolumetricLightBlurred,
 		Deferred_VolumetricLightDepth,
 		Deferred_Summarise,
+		Deferred_Summarise_FXAA,
+		Deferred_Summarise_Gamma,
 		NrOfDeferredViews,
 	};
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_deferredSRVs[DeferredResource::NrOfDeferredViews];
@@ -208,6 +210,10 @@ private: // --- PRIVATE VARIABLES ---
 	bool m_enableFXAA = true;
 	ShaderSet m_shader_FXAA;
 
+	// Gamma Correction Resources
+	bool m_enableGammaCorrection = true;
+	ShaderSet m_shader_gammaCorrection;
+
 	// Scanning Effect Resources
 	ConstantBuffer<ScanningProperties> m_cbuffer_scannerProperties;
 
@@ -255,6 +261,7 @@ private:
 	void drawEditorGrid();
 	void drawDeferredSSAO();
 	void drawDeferredFXAA();
+	void drawDeferredGammaCorrection();
 	void drawDeferredBloom();
 	void drawDeferredGlow();
 	void drawDeferredSmallDepth();
