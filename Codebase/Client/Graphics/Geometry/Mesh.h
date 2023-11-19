@@ -17,7 +17,8 @@ public:
 	struct Material
 	{
 		float4 color;
-		float4 specular;
+		float roughness = 0.f;
+		float metallicness = 0.f;
 		float4 emission;
 	};
 	/* Set of vertices that forms a triangle */

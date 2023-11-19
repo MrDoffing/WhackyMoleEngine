@@ -80,6 +80,7 @@ public:
 	void setModelDestructionSteps(std::vector<std::string> meshNames);
 	void setParticleMesh(std::string meshName);
 	void setColor(float3 color);
+	void setLightColor(float3 color);
 
 	void setNetworkId(NetworkID id);
 	NetworkID getNetworkId() const;

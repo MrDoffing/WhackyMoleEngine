@@ -51,11 +51,15 @@ cbuffer VolymetricLightSettings : register(b5)
     float4 cb_vls_fogColor;
 };
 
-Texture2D tex_maps[5] : register(t0);
+/* Deferred Textures
+* [0] Albedo, [1] Normal, [2] Roughness, [3] Metallicness, [4] Emission, [5] ViewPosition, [6] Refraction
+*/
+Texture2D tex_maps[7] : register(t0);
 Texture2D tex_cookie : register(t10);
 Texture2D tex_shadow : register(t11);
 SamplerState smp : register(s0);
 
+#define PI 3.14159265359f
 #define HalfPI 1.570796327f
 #define SHADOW_BIAS 0.01f
 
@@ -76,37 +80,80 @@ float linearizeDepth(float depth)
     return (f * n) / (f + depth * (n - f));
 }
 
-float3 lighting(Spotlight light, float3 pos, float3 albedo, float3 normal, float4 specularReflectionAndIntensity, float3 toCam)
+float3 surfaceReflectionAtZeroIncidence(float3 albedo, float metallicness) {
+    float3 F0 = float3(1, 1, 1) * 0.04f;
+    return lerp(F0, albedo, float3(1, 1, 1) * metallicness);
+}
+float3 fresnelSchlick(float cosTheta, float3 F0)
 {
-    float3 toLight = light.position - pos;
-    float toLightDistance = length(toLight);
-    toLight /= toLightDistance; // normalize
+    return F0 + (1.0f - F0) * pow(saturate(1.0f - cosTheta), 5.0f);
+}
+// Normal distribution function
+float DistributionGGX(float3 normal, float3 halfwayVec, float roughness)
+{
+    float a = roughness * roughness;
+    float a2 = a * a;
+    float NdotH = max(dot(normal, halfwayVec), 0.0f);
+    float NdotH2 = NdotH * NdotH;
 
-    // distance
-    float distanceFactor = saturate(toLightDistance / light.radius);
-    //distanceFactor = 1 - distanceFactor * distanceFactor;
-    distanceFactor = 1 - sqrt(sin(distanceFactor * HalfPI)); // light falloff (attenuation)
-    
-    // diffuse
-    float3 diffuseColor = light.diffuseColor.rgb;
-    float diffuseFactor = saturate(dot(toLight, normal));
+    float num = a2;
+    float denom = (NdotH2 * (a2 - 1.0f) + 1.0f);
+    denom = PI * denom * denom;
 
-    // specular
-    float3 specularColor = light.specularColor.rgb;
-    float3 specularFactor = 0;
-    if (diffuseFactor > 0)
-    {
-        float3 reflectedLight = reflect(-toLight, normal);
-        specularFactor = saturate(dot(reflectedLight, toCam)); // Falloff
-        specularFactor = pow(specularFactor, specularReflectionAndIntensity.w * 256); // Clamp
-    }
-    
-    // lighting (diffuse and specular)
-    float3 col = float3(0, 0, 0);
-    col += albedo * diffuseColor * diffuseFactor; // diffuse
-    col += specularColor * specularReflectionAndIntensity.rgb * specularFactor; //specular
-    col *= distanceFactor;
-    return col;
+    return num / denom;
+}
+
+float GeometrySchlickGGX(float NdotV, float roughness)
+{
+    float r = (roughness + 1.0f);
+    float k = (r * r) / 8.0f;
+
+    float num = NdotV;
+    float denom = NdotV * (1.0f - k) + k;
+
+    return num / denom;
+}
+// Geometry function
+float GeometrySmith(float3 normal, float3 viewVec, float3 lightVec, float roughness)
+{
+    float NdotV = max(dot(normal, viewVec), 0.0f);
+    float NdotL = max(dot(normal, lightVec), 0.0f);
+    float ggx2 = GeometrySchlickGGX(NdotV, roughness);
+    float ggx1 = GeometrySchlickGGX(NdotL, roughness);
+    return ggx1 * ggx2;
+}
+float3 lighting_PBR(Spotlight light, float3 position, float3 normal, float3 albedo, float roughness, float metallicness) {
+    float3 cameraPosition = float3(0, 0, 0);
+    float3 lightVec = normalize(light.position.xyz - position); // L, wi (light vector)
+    float3 viewVec = normalize(cameraPosition - position); // V, w0 (view vector) // <--- optimize out
+    float3 halfwayVec = normalize(viewVec + lightVec); // H (halfway vector)
+    float NdotL = max(dot(normal, lightVec), 0.0);
+    float NdotV = max(dot(normal, viewVec), 0.0); // <--- optimize out
+    float HdotV = max(dot(halfwayVec, viewVec), 0.0);
+
+    // light radiance
+    float distanceToLight = length(light.position.xyz - position);
+    float attenuation = 1.0f - sqrt(sin(saturate(distanceToLight / light.radius) * HalfPI));
+    float angleToLight = acos(dot(-lightVec, light.direction));
+    float falloffFactor = 1 - pow(abs(angleToLight / light.angle), light.falloffPower); // smooth light
+    float3 radiance = light.diffuseColor.xyz * attenuation * falloffFactor;
+
+    // cook-torrance brdf
+    float NDF = DistributionGGX(normal, halfwayVec, roughness);
+    float G = GeometrySmith(normal, viewVec, lightVec, roughness);
+    float3 F0 = surfaceReflectionAtZeroIncidence(albedo, metallicness); // <--- optimize out
+    float3 F = fresnelSchlick(HdotV, F0);
+
+    float3 kS = F;
+    float3 kD = float3(1, 1, 1) - kS;
+    kD *= 1.0f - metallicness;
+
+    float3 numerator = NDF * G * F;
+    float denominator = 4.0f * NdotV * NdotL + 0.0001f;
+    float3 specular = numerator / denominator;
+
+    float3 outgoingRadiance = (kD * albedo / PI + specular) * radiance * NdotL;
+    return outgoingRadiance;
 }
 
 float4 main(v2p ip) : SV_TARGET
@@ -115,10 +162,11 @@ float4 main(v2p ip) : SV_TARGET
 	// deferred maps
     float3 albedo = tex_maps[0].Sample(smp, uv).xyz;
     float3 vnormal = tex_maps[1].Sample(smp, uv).xyz;
-    float4 specular = tex_maps[2].Sample(smp, uv);
-    //float4 emission = tex_maps[3].Sample(smp, uv);
-    float3 vpos = tex_maps[4].Sample(smp, uv).xyz;
-    //float refraction = tex_maps[4].Sample(smp, uv).x; // not used currently
+    float roughness = tex_maps[2].Sample(smp, uv);
+    float metallicness = tex_maps[3].Sample(smp, uv);
+    //float4 emission = tex_maps[4].Sample(smp, uv);
+    float3 vpos = tex_maps[5].Sample(smp, uv).xyz;
+    //float refraction = tex_maps[6].Sample(smp, uv).x; // not used currently
 
     float3 toCam = normalize(-vpos.xyz);
 
@@ -162,8 +210,7 @@ float4 main(v2p ip) : SV_TARGET
         cookieUV.y = 1 - cookieUV.y; // flip Y
         float cookieFactor = tex_cookie.Sample(smp, cookieUV).x;
                 
-        float falloffFactor = 1 - pow(abs(angle / light.angle), light.falloffPower); // smooth light
-        col += lighting(light, vpos, albedo, vnormal, specular, toCam) * falloffFactor * cookieFactor * soft;
+        col += lighting_PBR(light, vpos, vnormal, albedo, roughness, metallicness) * cookieFactor * soft;
     }
     col *= exp(-length(vpos.xyz) * cb_vls_absorbptionCoefficient_toEye);
     return float4(col, 1);

@@ -11,7 +11,6 @@
     <FxCompile Include="Source\Shaders\hlsl\GeometryShader_Outline.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_ambient.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_copyDepth.hlsl" />
-    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_pointLight.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlight.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlightWithCookie.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_ssao.hlsl" />
@@ -46,5 +45,6 @@
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_editorBackground.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_editorGrid.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_ModelScanning.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_pointLight.hlsl" />
   </ItemGroup>
 </Project>

@@ -452,10 +452,7 @@ void Graphics::drawDeferredPointLights_volumetric()
 	m_shader_deferredPointLight_volumetric.bindShadersAndLayout();
 
 	// Bind Deferred Views
-	ID3D11ShaderResourceView* srvs[DeferredResource::NrOfDeferredViews] = { nullptr };
-	for (size_t i = 0; i < DeferredResource::NrOfDeferredViews; i++)
-		srvs[i] = m_deferredSRVs[i].Get();
-	Graphics3D::PSSetShaderResources(0, DeferredResource::NrOfDeferredViews, srvs);
+	Graphics3D::PSSetShaderResources(0, 1, m_deferredSRVs[DeferredResource::Deferred_ViewPosition].GetAddressOf());
 
 	// Bind Vertex Data
 	m_vbuffer_quad.bind(0);
@@ -900,7 +897,8 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 	DXGI_FORMAT formats[DeferredResource::NrOfDeferredViews] = {
 		DXGI_FORMAT_R8G8B8A8_UNORM, // Albedo
 		DXGI_FORMAT_R16G16B16A16_SNORM, // Normal
-		DXGI_FORMAT_R8G8B8A8_UNORM, // Specular
+		DXGI_FORMAT_R8_UNORM, // Roughness
+		DXGI_FORMAT_R8_UNORM, // Metallicness
 		DXGI_FORMAT_R16G16B16A16_FLOAT, // Emission
 		DXGI_FORMAT_R16G16B16A16_FLOAT, // ViewPosition
 		DXGI_FORMAT_R8G8B8A8_UNORM, // Refraction
@@ -918,7 +916,8 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 	DirectX::XMINT2 sizes[DeferredResource::NrOfDeferredViews] = {
 		DirectX::XMINT2(scd.Width, scd.Height), // Albedo
 		DirectX::XMINT2(scd.Width, scd.Height), // Normal
-		DirectX::XMINT2(scd.Width, scd.Height), // Specular
+		DirectX::XMINT2(scd.Width, scd.Height), // Roughness
+		DirectX::XMINT2(scd.Width, scd.Height), // Metallicness
 		DirectX::XMINT2(scd.Width, scd.Height), // Emission
 		DirectX::XMINT2(scd.Width, scd.Height), // ViewPosition
 		DirectX::XMINT2(scd.Width, scd.Height), // Refraction
@@ -1575,7 +1574,7 @@ void Graphics::drawSpotlights_batch()
 				float4 lightUVRect = m_spotlights_screenRect[iLight];
 				bool insideChunk = (lightUVRect.x < uvRect.z&& lightUVRect.y < uvRect.w&& lightUVRect.z > uvRect.x&& lightUVRect.w > uvRect.y);
 				bool correctTexture = (m_spotlights[iLight]->m_srv_lightCookie.Get() == nullptr);
-				bool useShadowMap = m_useShadowMapping & m_spotlights[iLight]->m_useShadowMapping;
+				bool useShadowMap = m_useShadowMapping && m_spotlights[iLight]->m_useShadowMapping;
 				if (insideChunk && correctTexture && !useShadowMap)
 				{
 					// Transform to view space
@@ -1661,7 +1660,7 @@ void Graphics::drawSpotlights_batch_cookie()
 					float4 lightUVRect = m_spotlights_screenRect[iLight];
 					bool insideChunk = (lightUVRect.x < uvRect.z&& lightUVRect.y < uvRect.w&& lightUVRect.z > uvRect.x&& lightUVRect.w > uvRect.y);
 					bool correctTexture = (m_spotlights[iLight]->m_srv_lightCookie.Get() == m_spotlight_cookieCollection[iTexture].Get());
-					bool useShadowMap = m_useShadowMapping & m_spotlights[iLight]->m_useShadowMapping;
+					bool useShadowMap = m_useShadowMapping && m_spotlights[iLight]->m_useShadowMapping;
 					if (insideChunk && correctTexture && !useShadowMap)
 					{
 						// Transform to view space
@@ -1758,7 +1757,7 @@ void Graphics::drawSpotlights_batch_volymetric()
 				float4 lightUVRect = m_spotlights_screenRect[iLight];
 				bool insideChunk = (lightUVRect.x < uvRect.z&& lightUVRect.y < uvRect.w&& lightUVRect.z > uvRect.x&& lightUVRect.w > uvRect.y);
 				bool usingVolymetricLight = m_spotlights[iLight]->m_useVolymetricLight;
-				bool useShadowMap = m_useShadowMapping & m_spotlights[iLight]->m_useShadowMapping;
+				bool useShadowMap = m_useShadowMapping && m_spotlights[iLight]->m_useShadowMapping;
 				if (insideChunk && usingVolymetricLight && !useShadowMap)
 				{
 					// Transform to view space
@@ -1841,7 +1840,7 @@ void Graphics::drawSpotlights_shadowMap()
 					float4 lightUVRect = m_spotlights_screenRect[iLight];
 					bool insideChunk = (lightUVRect.x < uvRect.z&& lightUVRect.y < uvRect.w&& lightUVRect.z > uvRect.x&& lightUVRect.w > uvRect.y);
 					bool correctTexture = (m_spotlights[iLight]->m_srv_lightCookie.Get() == nullptr);
-					bool useShadowMap = m_useShadowMapping & m_spotlights[iLight]->m_useShadowMapping;
+					bool useShadowMap = m_useShadowMapping && m_spotlights[iLight]->m_useShadowMapping;
 					if (insideChunk && correctTexture && useShadowMap)
 					{
 						// bind texture
@@ -1928,7 +1927,7 @@ void Graphics::drawSpotlights_shadowMap_cookie()
 					float4 lightUVRect = m_spotlights_screenRect[iLight];
 					bool insideChunk = (lightUVRect.x < uvRect.z&& lightUVRect.y < uvRect.w&& lightUVRect.z > uvRect.x&& lightUVRect.w > uvRect.y);
 					bool correctTexture = (m_spotlights[iLight]->m_srv_lightCookie.Get() != nullptr);
-					bool useShadowMap = m_useShadowMapping & m_spotlights[iLight]->m_useShadowMapping;
+					bool useShadowMap = m_useShadowMapping && m_spotlights[iLight]->m_useShadowMapping;
 					if (insideChunk && correctTexture && useShadowMap)
 					{
 						// bind texture
@@ -2022,7 +2021,7 @@ void Graphics::drawSpotlights_shadowMap_volymetric()
 				float4 lightUVRect = m_spotlights_screenRect[iLight];
 				bool insideChunk = (lightUVRect.x < uvRect.z&& lightUVRect.y < uvRect.w&& lightUVRect.z > uvRect.x&& lightUVRect.w > uvRect.y);
 				bool usingVolymetricLight = m_spotlights[iLight]->m_useVolymetricLight;
-				bool useShadowMap = m_useShadowMapping & m_spotlights[iLight]->m_useShadowMapping;
+				bool useShadowMap = m_useShadowMapping && m_spotlights[iLight]->m_useShadowMapping;
 				if (insideChunk && usingVolymetricLight && useShadowMap)
 				{
 					// bind texture
@@ -2422,23 +2421,27 @@ void Graphics::createShaders()
 	// MarchingCubes Material
 	D3D11_INPUT_ELEMENT_DESC inputLayout_MarchingCubes[] = {
 		{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
-		{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 }
+		{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"COLOR", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"ROUGHNESS", 0, DXGI_FORMAT_R32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"METALLICNESS", 0, DXGI_FORMAT_R32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 }
 	};
 
 	m_shaderCollection[PipelineStateIdentifier::State_MarchingCubes].createShaders(
 		"VertexShader_MarchingCube.hlsl", "", "PixelShader_MarchingCube.hlsl", inputLayout_MarchingCubes,
-		2);
+		ARRAYSIZE(inputLayout_MarchingCubes));
 
 	m_shaderCollection[PipelineStateIdentifier::State_MarchingCubeScanning].createShaders(
 		"VertexShader_MarchingCube.hlsl", "", "PixelShader_Scanning.hlsl", inputLayout_MarchingCubes,
-		2);
+		ARRAYSIZE(inputLayout_MarchingCubes));
 
 	D3D11_INPUT_ELEMENT_DESC inputLayout_Animation[] = {
 		{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		{"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		{"DIFFUSE", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
-		{"SPECULAR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"ROUGHNESS", 0, DXGI_FORMAT_R32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"METALLICNESS", 0, DXGI_FORMAT_R32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		{"EMISSION", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
 
 		{"BONEINDEX", 0, DXGI_FORMAT_R32_SINT, 2, 0 , D3D11_INPUT_PER_VERTEX_DATA, 0 },
@@ -2454,13 +2457,13 @@ void Graphics::createShaders()
 
 	m_shaderCollection[PipelineStateIdentifier::State_Animation].createShaders(
 		"VertexShader_Animation.hlsl", "", "PixelShader_Model.hlsl", inputLayout_Animation,
-		14);
+		ARRAYSIZE(inputLayout_Animation));
 	m_shaderCollection[PipelineStateIdentifier::State_AnimationInViewspace].createShaders(
 		"VertexShader_Animation.hlsl", "", "PixelShader_Model.hlsl", inputLayout_Animation,
-		14);
+		ARRAYSIZE(inputLayout_Animation));
 	m_shaderCollection[PipelineStateIdentifier::State_AnimationScanning].createShaders(
 		"VertexShader_Animation.hlsl", "", "PixelShader_ModelScanning.hlsl", inputLayout_Animation,
-		14);
+		ARRAYSIZE(inputLayout_Animation));
 
 	// Model Material
 	D3D11_INPUT_ELEMENT_DESC inputLayout_Model[] = {
@@ -2468,7 +2471,8 @@ void Graphics::createShaders()
 		{"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		{"DIFFUSE", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
-		{"SPECULAR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"ROUGHNESS", 0, DXGI_FORMAT_R32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"METALLICNESS", 0, DXGI_FORMAT_R32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		{"EMISSION", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
 
 		{"WORLD", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, 0 , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
@@ -2484,45 +2488,45 @@ void Graphics::createShaders()
 
 	m_shaderCollection[PipelineStateIdentifier::State_Model].createShaders(
 		"VertexShader_Model.hlsl", "", "PixelShader_Model.hlsl", inputLayout_Model,
-		6);	
+		7);	
 	m_shaderCollection[PipelineStateIdentifier::State_ModelScanning].createShaders(
 		"VertexShader_Model.hlsl", "", "PixelShader_ModelScanning.hlsl", inputLayout_Model,
-		6);
+		7);
 
 	m_shaderCollection[PipelineStateIdentifier::State_PreOutline_Cropped].createShaders(
 		"VertexShader_Model.hlsl", "", "", inputLayout_Model,
-		6);
+		7);
 	m_shaderCollection[PipelineStateIdentifier::State_PreOutline_Filled].createShaders(
 		"VertexShader_Model.hlsl", "", "", inputLayout_Model,
-		6);
+		7);
 	m_shaderCollection[PipelineStateIdentifier::State_PreAnimatedOutline_Cropped].createShaders(
 		"VertexShader_Animation.hlsl", "", "", inputLayout_Animation,
-		14);
+		ARRAYSIZE(inputLayout_Animation));
 	m_shaderCollection[PipelineStateIdentifier::State_PreAnimatedOutline_Filled].createShaders(
 		"VertexShader_Animation.hlsl", "", "", inputLayout_Animation,
-		14);
+		ARRAYSIZE(inputLayout_Animation));
 
 	m_shaderCollection[PipelineStateIdentifier::State_Outline_DepthOn].createShaders(
 		"VertexShader_Model.hlsl", "GeometryShader_Outline.hlsl", "PixelShader_pasteColor.hlsl", inputLayout_Model,
-		6);
+		7);
 	m_shaderCollection[PipelineStateIdentifier::State_Outline_DepthOff].createShaders(
 		"VertexShader_Model.hlsl", "GeometryShader_Outline.hlsl", "PixelShader_pasteColor.hlsl", inputLayout_Model,
-		6);
+		7);
 	m_shaderCollection[PipelineStateIdentifier::State_AnimatedOutline_DepthOn].createShaders(
 		"VertexShader_Animation.hlsl", "GeometryShader_Outline.hlsl", "PixelShader_pasteColor.hlsl", inputLayout_Animation,
-		14);
+		ARRAYSIZE(inputLayout_Animation));
 	m_shaderCollection[PipelineStateIdentifier::State_AnimatedOutline_DepthOff].createShaders(
 		"VertexShader_Animation.hlsl", "GeometryShader_Outline.hlsl", "PixelShader_pasteColor.hlsl", inputLayout_Animation,
-		14);
+		ARRAYSIZE(inputLayout_Animation));
 
 	m_shaderCollection[PipelineStateIdentifier::State_ModelInViewspace].createShaders(
 		"VertexShader_Model.hlsl", "", "PixelShader_Model.hlsl", inputLayout_Model,
-		6);
+		7);
 
 	// Model Instancing
 	m_shaderCollection[PipelineStateIdentifier::State_ModelInstancing].createShaders(
 		"VertexShader_ModelInstancing.hlsl", "", "PixelShader_ModelInstancing.hlsl", inputLayout_Model,
-		15);
+		16);
 
 	// Line 
 	D3D11_INPUT_ELEMENT_DESC inputLayout_lines[] = {
@@ -2572,7 +2576,8 @@ void Graphics::createShaders()
 		{"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		{"DIFFUSE", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
-		{"SPECULAR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"ROUGHNESS", 0, DXGI_FORMAT_R32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"METALLICNESS", 0, DXGI_FORMAT_R32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		{"EMISSION", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
 
 		{"WORLD", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, 0 , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
@@ -2583,12 +2588,12 @@ void Graphics::createShaders()
 	};
 	m_shaderCollection[PipelineStateIdentifier::State_Particles].createShaders(
 		"VertexShader_Particles.hlsl", "", "PixelShader_Particles.hlsl", inputLayout_particles,
-		11);
+		12);
 
 	// Minerals
 	m_shaderCollection[PipelineStateIdentifier::State_Mineral].createShaders(
 		"VertexShader_mineral.hlsl", "", "PixelShader_mineral.hlsl", inputLayout_Model,
-		6);
+		7);
 }
 
 void Graphics::updatePipelineStates()
@@ -2610,7 +2615,8 @@ void Graphics::updatePipelineStates()
 		// Render View
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Roughness]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Metallicness]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Emission]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
 		// Depth View
@@ -2706,7 +2712,8 @@ void Graphics::updatePipelineStates()
 		// Render View
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Roughness]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Metallicness]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Emission]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
 		// Depth View
@@ -2732,7 +2739,8 @@ void Graphics::updatePipelineStates()
 		// Render View
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Roughness]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Metallicness]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Emission]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
 		// Depth View
@@ -2802,7 +2810,8 @@ void Graphics::updatePipelineStates()
 		// Render View
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Roughness]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Metallicness]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Emission]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
 		// Depth View
@@ -3009,7 +3018,8 @@ void Graphics::updatePipelineStates()
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Roughness]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Metallicness]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Emission]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
 		state->setDepthStencilView(m_depthBufferDSV);
@@ -3042,7 +3052,8 @@ void Graphics::updatePipelineStates()
 		// Render View
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Roughness]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Metallicness]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Emission]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
 		// Depth View
@@ -3068,7 +3079,8 @@ void Graphics::updatePipelineStates()
 		// Render View
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Specular]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Roughness]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Metallicness]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Emission]);
 		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
 		// Depth View
@@ -4427,7 +4439,8 @@ std::string Graphics::toString(DeferredResource dr)
 	static std::string strs[DeferredResource::NrOfDeferredViews] = {
 		"Albedo",
 		"Normal",
-		"Specular",
+		"Roughness",
+		"Metallicness",
 		"Emission",
 		"ViewPosition",
 		"Refraction",

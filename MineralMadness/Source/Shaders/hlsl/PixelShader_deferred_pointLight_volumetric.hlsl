@@ -37,7 +37,7 @@ cbuffer VolymetricLightSettings : register(b3)
     float4 cb_vls_fogColor;
 };
 
-Texture2D tex_maps[6] : register(t0);
+Texture2D tex_view : register(t0);
 SamplerState smp;
 
 // Source: https://viclw17.github.io/2018/07/16/raytracing-ray-sphere-intersection/ 
@@ -87,7 +87,7 @@ float4 main(v2p ip) : SV_TARGET
     float2 uv = ip.hPos.xy / cb_size.xy;
 
 	// deferred maps
-    float3 vpos = tex_maps[4].Sample(smp, uv).xyz; // view space
+    float3 vpos = tex_view.Sample(smp, uv).xyz; // view space
 
     float distanceToCam = length(vpos);
     float3 toCam = normalize(-vpos.xyz);

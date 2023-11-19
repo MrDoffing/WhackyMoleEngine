@@ -192,6 +192,12 @@ void Mineral::setColor(float3 color)
 	m_mesh.setColor(m_color);
 }
 
+void Mineral::setLightColor(float3 color)
+{
+	m_light.setDiffuseColor(color);
+	m_light.setSpecularColor(color * 0.25f);
+}
+
 void Mineral::setParticleMesh(std::string meshName)
 {
 	m_particleMeshName = meshName;
@@ -202,8 +208,7 @@ void Mineral::initLight()
 	m_light.setPosition(getPosition() + getForward() * 0.28f);
 	m_light.setRadius(RandomFloat(2, 4));
 	float3 color = getColor();
-	m_light.setDiffuseColor(color);
-	m_light.setSpecularColor(color * 0.5f);
+	setLightColor(color);
 }
 
 float3 Mineral::getColor() const

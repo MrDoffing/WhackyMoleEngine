@@ -194,6 +194,8 @@ MarchingCubeHandler::MarchingCubeHandler() :
 
 	m_surfaceValue = 126.f;
 	m_destroyValue = 255.f;
+
+	setupVoronoiColoring();
 }
 
 MarchingCubeHandler::~MarchingCubeHandler()
@@ -274,6 +276,15 @@ void MarchingCubeHandler::_update(double dt)
 {
 	if (!isLinked())
 		return;
+
+	if (ImGui::Begin("Voronoi Coloring")) {
+		ImGui::InputInt("NrOfPalettePoints", &m_voronoiColoringParams.nrOfPalettePoints);
+		ImGui::InputInt("NrOfVoronoiPoints", &m_voronoiColoringParams.nrOfVoronoiPoints);
+		ImGui::InputFloat("PaletteBlurExponent", &m_voronoiColoringParams.paletteBlurExponent);
+		if (ImGui::Button("Update"))
+			updateVoronoiColoring();
+	}
+	ImGui::End();
 
 	//initTerrainColorData();
 	// Scanner imgui properties
@@ -686,6 +697,43 @@ bool MarchingCubeHandler::longRaycast_localSpace(float3 rayPosition, float3 rayD
 		return false; // miss
 }
 
+void MarchingCubeHandler::setupVoronoiColoring() {
+	
+	std::vector<VoronoiPoint> perlinPoints;
+	perlinPoints.resize(m_voronoiColoringParams.nrOfPalettePoints);
+	for (size_t i = 0; i < perlinPoints.size(); i++)
+	{
+		perlinPoints[i].pos = float3(RandomFloat(), RandomFloat(), RandomFloat());
+		int colCount = (int)Mineral::s_mineralColors.size() / 2; // Note: list contains 2 similar color variation for each unique color. Only pick the unique colors and not their slight variations.
+		int colIdx = (i % colCount) * 2;
+		float3 color = Mineral::s_mineralColors[colIdx];
+		perlinPoints[i].color = color;
+	}
+
+	m_voronoiPoints.resize(m_voronoiColoringParams.nrOfVoronoiPoints);
+	for (size_t i = 0; i < m_voronoiPoints.size(); i++)
+	{
+		m_voronoiPoints[i].pos = float3(RandomFloat(), RandomFloat(), RandomFloat());
+		float3 color;
+		float factorSum = 0.f;
+		for (size_t ip = 0; ip < perlinPoints.size(); ip++)
+		{
+			float dist = (m_voronoiPoints[i].pos - perlinPoints[ip].pos).Length();
+			float factor = pow(m_voronoiColoringParams.paletteBlurExponent, -dist);
+			factorSum += factor;
+			color += factor * perlinPoints[ip].color;
+		}
+		color /= factorSum;
+		m_voronoiPoints[i].color = color;
+	}
+}
+
+void MarchingCubeHandler::updateVoronoiColoring()
+{
+	setupVoronoiColoring();
+	runAllMarchingCubes();
+}
+
 bool MarchingCubeHandler::shortRaycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
 {
 	if (rayDirection.Length() < 0.00001f || distance < 0.00001f)
@@ -815,9 +863,33 @@ void MarchingCubeHandler::initCubes()
 				m_mcs[x][y][z].setDataSizes(dataStride);
 
 				m_mcs[x][y][z].bindColorBuffer(m_cbuffer_terrainColor);
+
+				m_mcs[x][y][z].setVoronoiPoints(&m_voronoiPoints);
 			}
 		}
 	}
+}
+
+float3 MarchingCubeHandler::sampleTerrainColor(float3 worldPosition)
+{
+	float3 localPosition =	float3::Transform(worldPosition, getMatrix().Invert());
+	return sampleTerrainColor_localSpace(localPosition);
+}
+
+float3 MarchingCubeHandler::sampleTerrainColor_localSpace(float3 localPosition) 
+{
+	float closestVoiPoint = 0;
+	VoronoiPoint pickedVoiPoint;
+	for (size_t iv = 0; iv < m_voronoiPoints.size(); iv++)
+	{
+		float dist = (m_voronoiPoints[iv].pos - localPosition).Length();
+		if (iv == 0 || dist < closestVoiPoint) {
+			closestVoiPoint = dist;
+			pickedVoiPoint = m_voronoiPoints[iv];
+		}
+	}
+
+	return pickedVoiPoint.color;
 }
 
 void MarchingCubeHandler::runAllMarchingCubes(Physics& physics)
@@ -1203,7 +1275,8 @@ void MarchingCubeHandler::placeDecor()
 						randDir.Normalize();
 						transform.setRotation(DirectX::SimpleMath::Quaternion::CreateFromAxisAngle(randDir, RandomFloat(0, DirectX::XM_2PI)));
 						transform.setScale(RandomFloat(1.0f, 4.f));
-						float3 color = getTerrainColorFromLocalPosition(intersectPos, intersectDir);
+						//float3 color = getTerrainColorFromLocalPosition(intersectPos, intersectDir);
+						float3 color = sampleTerrainColor_localSpace(intersectPos);
 						DecorCollection::DecorInstance instance = { transform.getMatrix(), color };
 						collection.m_instances.push_back(instance);
 						decorCounterPlaced++;

@@ -67,7 +67,8 @@ private: // --- PRIVATE VARIABLES ---
 	{
 		Deferred_Albedo,
 		Deferred_Normal,
-		Deferred_Specular,
+		Deferred_Roughness,
+		Deferred_Metallicness,
 		Deferred_Emission,
 		Deferred_ViewPosition,
 		Deferred_Refraction,
