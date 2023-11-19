@@ -11,6 +11,10 @@ cbuffer ClientSize : register(b0)
 {
     float4 cb_screenSize;
 };
+cbuffer ClientSize : register(b1)
+{
+    float4 cb_gamma;
+};
 
 float4 main(v2p input) : SV_TARGET
 {
@@ -21,7 +25,7 @@ float4 main(v2p input) : SV_TARGET
     float3 tex_col = objTexture.Sample(objSamplerState, texCoords).rgb;
 
     // Invert monitor gamma
-    float gamma = 2.2f; // monitor gamma (varies depending on monitor)
+    float gamma = cb_gamma.x; // monitor gamma (varies depending on monitor)
     float3 gammaCorrectedColor = pow(abs(tex_col), float3(1, 1, 1) * (1.f / gamma));
 
     return float4(gammaCorrectedColor, 1.f);

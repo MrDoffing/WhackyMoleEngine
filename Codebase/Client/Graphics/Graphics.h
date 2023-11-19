@@ -168,6 +168,7 @@ private: // --- PRIVATE VARIABLES ---
 
 	// Other Resources
 	ConstantBuffer<float4> m_cbuffer_screenSize;
+	ConstantBuffer<float4> m_cbuffer_gamma;
 	ConstantBuffer<float4> m_cbuffer_ambient;
 	ConstantBuffer<float4> m_cbuffer_screenCoords; // xy coord top left, zw coord bottom right
 	ConstantBuffer<float4> m_cbuffer_color;
@@ -211,6 +212,7 @@ private: // --- PRIVATE VARIABLES ---
 	ShaderSet m_shader_FXAA;
 
 	// Gamma Correction Resources
+	float m_gamma = 2.2;
 	bool m_enableGammaCorrection = false;
 	ShaderSet m_shader_gammaCorrection;
 

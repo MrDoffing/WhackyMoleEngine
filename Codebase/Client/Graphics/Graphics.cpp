@@ -1192,6 +1192,11 @@ void Graphics::imgui_properties_settings()
 				m_cbuffer_ambient.set(ambient);
 				m_cbuffer_ambient.updateBuffer();
 			}
+			if (ImGui::InputFloat("Gamma (Correction)", &m_gamma))
+			{
+				m_cbuffer_ambient.set(float4(m_gamma, 0, 0, 0));
+				m_cbuffer_ambient.updateBuffer();
+			}
 			ImGui::EndTabItem();
 		}
 
@@ -3573,6 +3578,9 @@ void Graphics::createResources()
 	float4 ambient = float4(1, 1, 1, 0.5f); // white, 50%
 	m_cbuffer_ambient.set(ambient);
 	m_cbuffer_ambient.init();
+	// gamma
+	m_cbuffer_gamma.set(float4(m_gamma, 0, 0, 0));
+	m_cbuffer_gamma.init();
 	// SSAO
 	m_ssao.init();
 	// Glow
@@ -3894,6 +3902,7 @@ void Graphics::drawDeferredGammaCorrection()
 	m_cbuffer_screenCoords.updateBuffer();
 	m_cbuffer_screenCoords.bindVS(0);
 	m_cbuffer_screenSize.bindPS(0);
+	m_cbuffer_gamma.bindPS(1);
 
 	// Set Sampler
 	ID3D11SamplerState* samplers[] = { m_commonStates->AnisotropicClamp() };
