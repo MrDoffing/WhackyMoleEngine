@@ -22,7 +22,7 @@ float4 main(v2p input) : SV_TARGET
 
     // Invert monitor gamma
     float gamma = 2.2f; // monitor gamma (varies depending on monitor)
-    float3 gammaCorrectedColor = pow(tex_col, float3(1, 1, 1) * (1.f / gamma));
+    float3 gammaCorrectedColor = pow(abs(tex_col), float3(1, 1, 1) * (1.f / gamma));
 
     return float4(gammaCorrectedColor, 1.f);
 }
