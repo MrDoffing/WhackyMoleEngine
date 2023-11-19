@@ -14,8 +14,8 @@ struct PointLight
 {
 	float3 position;
 	float radius;
-	float4 diffuseColor;
-	float4 specularColor;
+	float3 color;
+	float intensity;
 };
 cbuffer LightData : register(b2)
 {
@@ -44,6 +44,22 @@ SamplerState smp;
 
 #define PI 3.14159265359f
 #define HalfPI 1.570796327f
+
+// Realistic light attenuation. Problem with this is that it has infinite brightness at close ranges and reaches infinitely long ranges.
+float3 lightRadiance_simplistic(float distanceToLight, float intensity, float3 color) {
+	float attenuation = 1.f / distanceToLight;
+	float3 radiance = color * attenuation * intensity;
+	return radiance;
+}
+// Attentuation is an optimization of the attenuation func (1/x). Has limited range and brightness. Generally lower brightness.
+// Note: Radius of light depends on light's intensity.
+float3 lightRadiance_limited(float distanceToLight, float intensity, float3 color) {
+	// Note: variable 'convertedLightIntensity' is also the range of the light.
+	float convertedLightIntensity = sqrt(intensity) * 3.2f; // converts light intensity to approximate brightness of attenuation func 1/x.
+	float attenuation = 1.0f - sqrt(sin(saturate(distanceToLight / convertedLightIntensity) * HalfPI));
+	float3 radiance = color * attenuation * convertedLightIntensity;
+	return radiance;
+}
 
 float3 surfaceReflectionAtZeroIncidence(float3 albedo, float metallicness) {
 	float3 F0 = float3(1, 1, 1) * 0.04f;
@@ -98,8 +114,7 @@ float3 lighting_PBR(PointLight light, float3 position, float3 normal, float3 alb
 
 	// light radiance
 	float distanceToLight = length(light.position.xyz - position);
-	float attenuation = 1.0f - sqrt(sin(saturate(distanceToLight / light.radius) * HalfPI));
-	float3 radiance = light.diffuseColor.xyz * attenuation;
+	float3 radiance = lightRadiance_limited(distanceToLight, light.intensity, light.color);
 
 	// cook-torrance brdf
 	float NDF = DistributionGGX(normal, halfwayVec, roughness);
@@ -126,8 +141,8 @@ float4 main(v2p ip) : SV_TARGET
 	// deferred maps
 	float3 albedo = tex_maps[0].Sample(smp, uv).xyz;
 	float3 vnormal = tex_maps[1].Sample(smp, uv).xyz; // view space
-	float roughness = tex_maps[2].Sample(smp, uv);
-	float metallicness = tex_maps[3].Sample(smp, uv);
+	float roughness = tex_maps[2].Sample(smp, uv).x;
+	float metallicness = tex_maps[3].Sample(smp, uv).x;
 	//float4 emission = tex_maps[4].Sample(smp, uv); // unused
 	float3 vpos = tex_maps[5].Sample(smp, uv).xyz; // view space
 	//float refraction = tex_maps[6].Sample(smp, uv).x; // unused

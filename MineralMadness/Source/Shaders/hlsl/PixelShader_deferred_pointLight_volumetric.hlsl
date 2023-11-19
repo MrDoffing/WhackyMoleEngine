@@ -14,8 +14,8 @@ struct PointLight
 {
     float3 position;
     float radius;
-    float4 diffuseColor;
-    float4 specularColor;
+    float3 color;
+    float intensity;
 };
 cbuffer LightData : register(b2)
 {
@@ -109,7 +109,7 @@ float4 main(v2p ip) : SV_TARGET
             float stepLength = length(rayStep);
             for (int s = 0; s < samples; s++)
             {
-                float3 volLight = cb_lights[i].diffuseColor.rgb;
+                float3 volLight = cb_lights[i].color * cb_lights[i].intensity;
                 float lightDistNorm = saturate(length(cb_lights[i].position - rayPos) / cb_lights[i].radius);
                 float scatteringPropNorm = saturate(length(rayPos) * cb_vls_scatteringDeltaDistance / cb_lights[i].radius);
                 volLight *= exp(-lightDistNorm * cb_vls_pointlight_absorbptionCoefficient) * (1 - lightDistNorm); // amount that reaches ray point

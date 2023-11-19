@@ -908,12 +908,12 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 		DXGI_FORMAT_R16G16B16A16_FLOAT, // Glow Horizontal
 		DXGI_FORMAT_R16G16B16A16_FLOAT, // Glow Vertical
 		DXGI_FORMAT_R32_FLOAT, // Small Depth
-		DXGI_FORMAT_R8G8B8A8_UNORM, // VolumetricLight
-		DXGI_FORMAT_R8G8B8A8_UNORM, // VolymetricLightBlurred
+		DXGI_FORMAT_R32G32B32A32_FLOAT, // VolumetricLight
+		DXGI_FORMAT_R32G32B32A32_FLOAT, // VolymetricLightBlurred
 		DXGI_FORMAT_R16_FLOAT, // VolymetricLightDepth
-		DXGI_FORMAT_R8G8B8A8_UNORM, // Summarize
-		DXGI_FORMAT_R8G8B8A8_UNORM, // Summarize FXAA
-		DXGI_FORMAT_R8G8B8A8_UNORM, // Summarize Gamme Correction
+		DXGI_FORMAT_R32G32B32A32_FLOAT, // Summarize
+		DXGI_FORMAT_R32G32B32A32_FLOAT, // Summarize FXAA
+		DXGI_FORMAT_R32G32B32A32_FLOAT, // Summarize Gamme Correction
 	};
 
 	DirectX::XMINT2 sizes[DeferredResource::NrOfDeferredViews] = {
@@ -2671,7 +2671,12 @@ void Graphics::updatePipelineStates()
 	state = &m_pipelineStates[id];
 	{
 		// Render View
-		state->addRenderTargetView(m_backbufferRTV);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Roughness]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Metallicness]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Emission]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
 		// Depth View
 		state->setDepthStencilView(m_depthBufferDSV);
 		// Viewport

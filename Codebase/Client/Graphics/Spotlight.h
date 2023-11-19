@@ -8,12 +8,18 @@ struct SpotlightBufferData {
 	float m_radius = 0;
 	float3 m_direction = float3(0, 0, 1);
 	float m_angle = 0;
-	float3 m_diffuseColor = float3(1.f);
+	float3 m_color = float3(1.f);
 	float m_falloffPower = 1; // default linear
-	float3 m_specularColor = float3(0.5f);
-	float padding = 0;
 	float4x4 viewMat;
+	float m_intensity = 0.f;
+	float3 padding;
 
+	static float calcIntensityFromRadius(float radius) {
+		return pow(radius / 3.2f, 2.f); // larger radius has greater intensity. Mapped to match brightness of attenuation 1/x.
+	}
+	static float calcRadiusFromIntensity(float intensity) {
+		return sqrt(intensity) * 3.2f; // greater intensities reaches further. Mapped to match brightness of attenuation 1/x.
+	}
 	float4 calcScreenUVRect(const float4x4& viewMat, const float4x4& projectionMat, float nearPlane)
 	{
 		// calc cone corners
@@ -113,13 +119,16 @@ private:
 
 public:
 	Spotlight();
-	Spotlight(float3 position, float3 direction, float radius, float angle, float falloffPower, float3 diffuseColor, float3 specularColor);
+	Spotlight(float3 position, float intensity, float3 color, float3 direction, float angle, float falloffPower);
 
 	void setPosition(float3 position);
 	float3 getPosition() const;
 
 	void setRadius(float radius);
 	float getRadius() const;
+
+	void setIntensity(float intensity);
+	float getIntensity() const;
 
 	void setDirection(float3 direction);
 	float3 getDirection() const;
@@ -130,11 +139,8 @@ public:
 	void setFalloffPower(float power);
 	float getFalloffPower() const;
 
-	void setDiffuseColor(float3 color);
-	float3 getDiffuseColor() const;
-
-	void setSpecularColor(float3 color);
-	float3 getSpecularColor() const;
+	void setColor(float3 color);
+	float3 getColor() const;
 
 	void setLightCookie(std::string textureName);
 

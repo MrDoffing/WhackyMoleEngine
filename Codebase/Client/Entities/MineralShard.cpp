@@ -333,8 +333,8 @@ void MineralShard::setColor(float3 color)
 {
 	m_mesh.setColor(color);
 
-	m_light.setDiffuseColor(color);
-	m_light.setSpecularColor(color);
+	m_light.setColor(color);
+	m_light.setIntensity(3.2f);
 }
 
 std::string MineralShard::getModelName() const

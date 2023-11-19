@@ -119,6 +119,44 @@ void TestingState::init()
 
 	aThing.load("Dumbell.fbx");
 	aThing.setScale(0.001f);
+
+	std::shared_ptr<Mesh> matTestmesh = std::make_shared<Mesh>();
+	FbxLoader::load(*matTestmesh, "Assets/Models/smoothSphere.fbx");
+	int matTestCount = m_matTestWidth * m_matTestWidth;
+	m_materialTestSpheres.resize(matTestCount);
+	for (int i = 0; i < matTestCount; i++)
+	{
+		int ix = (i % m_matTestWidth);
+		int iy = (int)floor((float)i / m_matTestWidth);
+		float x = (float)ix / (m_matTestWidth - 1);
+		float y = (float)iy / (m_matTestWidth - 1);
+		// create mesh
+		std::shared_ptr<Mesh> mesh = std::make_shared<Mesh>();
+		mesh->setVertices(matTestmesh->getVertexBuffer());
+		mesh->setMaterials(matTestmesh->getMaterialVertexBuffer());
+		m_materialTestSpheres[i].setMesh(mesh);
+		m_materialTestSpheres[i].setColor(float3(1.f));
+		// set scale
+		m_materialTestSpheres[i].setScale(0.25f);
+		// set position
+		float3 pos = float3(0, 0, -5);
+		pos += float3(0.6f * ix, 0.6f * iy, 0.f);
+		m_materialTestSpheres[i].setPosition(pos);
+		// set material
+		VertexBuffer<Mesh::Material>& materialBuffer = mesh->getMaterialVertexBuffer();
+		for (size_t i = 0; i < materialBuffer.size(); i++)
+		{
+			materialBuffer[i].color = float4(207.f / 255.f, 23.f / 255.f, 50.f / 255.f, 1.f);
+			materialBuffer[i].roughness = Map(x, 0, 1, 0.2f, 1.f);
+			materialBuffer[i].metallicness = y;
+		}
+		mesh->setupFromData();
+	}
+
+	m_matTestLights.push_back(PointLight(float3(0, 0, -3.5f) + float3(0.6f * (3 + (float)m_matTestWidth / 2), 0.6f * (3 + (float)m_matTestWidth / 2), 0), 5, float3(1.f)));
+	m_matTestLights.push_back(PointLight(float3(0, 0, -3.5f) + float3(0.6f * (-3 + (float)m_matTestWidth / 2), 0.6f * (3 + (float)m_matTestWidth / 2), 0), 5, float3(1.f)));
+	m_matTestLights.push_back(PointLight(float3(0, 0, -3.5f) + float3(0.6f * (3 + (float)m_matTestWidth / 2), 0.6f * (-3 + (float)m_matTestWidth / 2), 0), 5, float3(1.f)));
+	m_matTestLights.push_back(PointLight(float3(0, 0, -3.5f) + float3(0.6f * (-3 + (float)m_matTestWidth / 2), 0.6f * (-3 + (float)m_matTestWidth / 2), 0), 5, float3(1.f)));
 }
 
 void TestingState::update(double dt)
@@ -188,9 +226,8 @@ void TestingState::update(double dt)
 	float3 natnatArtPos(0, 0, 10);
 	{
 		m_light.setPosition(natnatArtPos + 0.8f * float3((float)cos(m_timeTotal * 2), (float)sin(m_timeTotal * 2), (float)cos(m_timeTotal * 3)));
-		m_light.setDiffuseColor(float3(1.f, 0.2f, 0.2f));
-		m_light.setSpecularColor(float3(1.f, 0.2f, 0.2f));
-		m_light.setRadius(10);
+		m_light.setColor(float3(1.f, 0.2f, 0.2f));
+		m_light.setIntensity(3.2f);
 
 		Graphics::getInstance()->debugDraw_model(
 			"cube.fbx",
@@ -242,8 +279,10 @@ void TestingState::update(double dt)
 	if (io->keyPressed(DirectX::Keyboard::Keys::Tab))
 	{
 		size_t activeCamera = Graphics::getInstance()->getActiveCameraIndex();
-		activeCamera = !activeCamera;
-		Graphics::getInstance()->setActiveCameraIndex((int)activeCamera);
+		if (activeCamera == 0)
+			Graphics::getInstance()->setActiveCameraIndex(1);
+		else
+			Graphics::getInstance()->setActiveCameraIndex(0);
 	}
 	// update camera movement
 	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
@@ -438,6 +477,11 @@ void TestingState::draw()
 			ImGui::Text(str.c_str());
 	}
 	ImGui::End();
+
+	for (size_t i = 0; i < m_materialTestSpheres.size(); i++)
+		m_materialTestSpheres[i].draw();
+	for (size_t i = 0; i < m_matTestLights.size(); i++)
+		m_matTestLights[i].draw();
 }
 
 void TestingState::drawUI()

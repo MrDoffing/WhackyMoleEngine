@@ -90,6 +90,8 @@ void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
 		XMMesh->setMappingSize(mesh->GetControlPointsCount());
 
 		//Pick out the data for each vertex and push to mesh
+		XMMesh->getVertexBuffer().reserve(XMMesh->getVertexBuffer().size() + nrOfIndices);
+		XMMesh->getMaterialVertexBuffer().reserve(XMMesh->getMaterialVertexBuffer().size() + nrOfIndices);
 		for (int i = 0; i < nrOfIndices; i++)
 		{
 			//Maps controllpoint indices to the index of the vertexBuffer. 

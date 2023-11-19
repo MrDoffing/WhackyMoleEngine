@@ -139,7 +139,7 @@ private: // --- PRIVATE VARIABLES ---
 		float absorbptionCoefficient_toEye = 0.2f;
 		float absorbptionCoefficient_pointlight = 8.f;
 		float absorbptionCoefficient_spotlight = 8.f;
-		float scatteringDeltaDistance = 0.075f;
+		float scatteringDeltaDistance = 0.05f;
 		float4 fogColor = float4(1, 1, 1, 1);
 	};
 	ConstantBuffer<VolymetricLightSettings> m_cbuffer_volymetricLightSettings;
@@ -211,7 +211,7 @@ private: // --- PRIVATE VARIABLES ---
 	ShaderSet m_shader_FXAA;
 
 	// Gamma Correction Resources
-	bool m_enableGammaCorrection = true;
+	bool m_enableGammaCorrection = false;
 	ShaderSet m_shader_gammaCorrection;
 
 	// Scanning Effect Resources

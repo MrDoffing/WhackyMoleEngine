@@ -69,7 +69,7 @@ private:
 	float m_rainbowInterpValue = 0.f;
 	float m_rainbowSpeed = 2.f;
 	UINT m_rainbowInterpSource = 0;
-	const float c_lightRadiusOrigin = 1.f;
+	const float c_lightIntensityOrigin = 7.f;
 
 	// box shake variables
 	float m_shakeDuration = 0;

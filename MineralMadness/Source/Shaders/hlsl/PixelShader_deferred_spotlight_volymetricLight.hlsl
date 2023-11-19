@@ -16,11 +16,11 @@ struct Spotlight
     float radius;
     float3 direction;
     float angle;
-    float3 diffuseColor;
+    float3 color;
     float falloffPower;
-    float3 specularColor;
-    int useTexture;
     float4x4 viewMat;
+    float intensity;
+    float3 padding;
 };
 cbuffer LightData : register(b2)
 {
@@ -157,7 +157,7 @@ float4 main(v2p ip) : SV_TARGET
                     float lightDistNorm = saturate(length(light.position - rayPos) / light.radius);
                     float scatteringPropNorm = distanceToRayPoint * cb_vls_scatteringDeltaDistance / light.radius;
                     
-                    float3 volLight = light.diffuseColor.rgb;
+                    float3 volLight = light.color * light.intensity;
                     volLight *= exp(-lightDistNorm * cb_vls_spotlight_absorbptionCoefficient) * (1 - lightDistNorm); // amount that reaches ray point
                     volLight *= 1.f - exp(-scatteringPropNorm * cb_vls_spotlight_absorbptionCoefficient) * (1 - scatteringPropNorm); // amount that scatters from fog
                     volLight *= exp(-distanceToRayPoint * 0.3f); // amount that reaches eye

@@ -154,10 +154,9 @@ void PowerupBox::initConstantBuffer()
 void PowerupBox::initLight()
 {
 	m_light.setPosition(getCenterPosition());
-	m_light.setRadius(c_lightRadiusOrigin);
+	m_light.setIntensity(c_lightIntensityOrigin);
 	float3 color = Mineral::s_mineralColors[0];
-	m_light.setDiffuseColor(color);
-	m_light.setSpecularColor(color * 0.5f);
+	m_light.setColor(color);
 }
 
 void PowerupBox::updateColor(float3 color)
@@ -169,9 +168,7 @@ void PowerupBox::updateColor(float3 color)
 	m_objectBuffer.updateBuffer();
 
 	// update light
-	const float intensity = 5;
-	m_light.setDiffuseColor(color * intensity);
-	m_light.setSpecularColor(color * intensity);
+	m_light.setColor(color);
 }
 
 void PowerupBox::shake()
@@ -284,7 +281,7 @@ void PowerupBox::takeDamage(int damage, bool networkDamage)
 		m_meshMineral.load(m_meshFrameNamesMineral[meshIdx]);
 		fillPipeLineInstances();
 
-		m_light.setRadius(c_lightRadiusOrigin + (meshIdx * 0.3f));	// make light stronger as shell breaks
+		m_light.setRadius(c_lightIntensityOrigin * (1.f + meshIdx * 0.3f * 3.2f)); // make light stronger as shell breaks
 	}
 
 	// On death

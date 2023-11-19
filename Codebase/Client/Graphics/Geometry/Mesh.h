@@ -64,11 +64,14 @@ public:
 	Octree<Triangle>& getMeshOctree();
 	bool getRandomPointOnMesh(float3& position, float3& normal) const;
 	VertexBuffer<Mesh::Material>& getMaterialVertexBuffer();
+	VertexBuffer<Mesh::Vertex>& getVertexBuffer();
 
 	/* Appends vertex data point to vertex list */
 	void addVertex(const Vertex& vert);
+	void setVertices(const std::vector<Vertex>& vertices);
 	/* Appends material data point to material vertex list */
 	void addMatertial(const Mesh::Material& material);
+	void setMaterials(const std::vector<Mesh::Material>& materials);
 	/* Initilizes mesh structure from vertex data */
 	virtual void setupFromData();
 

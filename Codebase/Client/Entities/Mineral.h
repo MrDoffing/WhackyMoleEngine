@@ -34,6 +34,7 @@ private:
 	float m_shakeFade = 0;
 	float3 m_shake = float3(0, 0, 0);
 
+	float m_lightIntensity = 0.f;
 	PointLight m_light;
 
 	// Graphics
