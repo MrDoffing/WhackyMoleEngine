@@ -812,9 +812,12 @@ void SceneManager::callSrand()
 
 void SceneManager::createWorms(size_t wormCount)
 {
-	while (wormCount > 0)
+	size_t wormCounter = wormCount;
+	const std::vector<CaveCarver::StructurePoint> structurePoints = m_scene.m_mc->getStructurePoints();
+	size_t iterationLimit = wormCount * 2;
+	while (structurePoints.size() > 0 && wormCounter > 0 && iterationLimit > 0)
 	{
-		float3 rPos = RandomFloat3() * m_scene.m_mc->getScale();
+		float3 rPos = structurePoints[rand() % structurePoints.size()].pos; // pick random structure point
 		float3 rDir = RandomFloat3(-1, 1);
 		rDir.Normalize();
 		float distance = 100;
@@ -830,8 +833,13 @@ void SceneManager::createWorms(size_t wormCount)
 			rotation = rotation * DirectX::SimpleMath::Quaternion::CreateFromAxisAngle(intersectionNormal, RandomFloat(0, DirectX::XM_2PI));
 
 			m_scene.createNetworkGameObject(Scene::NetworkClass::NOT_Worm, intersectionPosition, rotation);
-			wormCount--;
+			wormCounter--;
 		}
+		iterationLimit--; // will abort while loop if taking too many attempts
+	}
+	if (wormCounter > 0) {
+		// failed placing all worms
+		ErrorLogger::logWarning("(SceneManager::createWorms) Failed creating all worms. Placed (" + std::to_string(wormCounter) + "/" + std::to_string(wormCount) + ").");
 	}
 }
 
@@ -1104,16 +1112,15 @@ void SceneManager::createCave()
 
 		generateCave(caveScale, 8, rand(), 0);
 
-		std::shared_ptr<BotPlayer> bot = m_scene.createGameObject<BotPlayer>();
-		bot->setPosition(m_scene.m_player.getPosition());
-
-		m_caveCreated = true;
-		m_syncedCaveCreated = false;
+		createBots(1);
 
 		// Create Worms
 		//createWorms(10);
-	}
-	}
+
+		m_caveCreated = true;
+		m_syncedCaveCreated = false;
+}
+}
 
 SceneManager::SceneManager()
 {
@@ -1199,6 +1206,16 @@ void SceneManager::startBenchmark()
 		m_benchmarkCameraSteps.push_back(float3(15.9f, 4.2f, 5.5f));
 		m_benchmarkCameraSteps.push_back(float3(17.3f, 2.8f, 4.2f));
 		m_benchmarkCameraSteps.push_back(float3(16.8f, 1.9f, 2.4f));
+	}
+}
+
+void SceneManager::createBots(size_t count)
+{
+	for (size_t i = 0; i < count; i++)
+	{
+		std::shared_ptr<BotPlayer> bot = m_scene.createGameObject<BotPlayer>();
+		bot->setPosition(m_scene.m_mc->getPlayerSpawnPositions()[rand() % m_scene.m_mc->getPlayerSpawnPositions().size()]); // pick random spawn location
+		//bot->setPosition(m_scene.m_player.getPosition());
 	}
 }
 

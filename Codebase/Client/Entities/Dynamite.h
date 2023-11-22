@@ -68,6 +68,7 @@ protected:
 	ClientID m_owner = CLIENT_ID_NULL;
 	NetworkID m_dynamiteNetworkId = NETWORK_ID_NULL;
 	
+	float getExplosionDamageByDistance(float distanceToExplosion) const;
 	virtual void explode();
 	void setMeshName(std::string name);
 public:

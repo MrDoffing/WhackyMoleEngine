@@ -28,8 +28,10 @@ private:
 private:
 	DrawableAnimation m_animated_character;
 	bool m_waitForAnimation = false;
+	NetShared::AnimationEvent::AnimationType m_animation = NetShared::AnimationEvent::AnimationType::Idle;
 	// Player Variables
-	float m_health = 100.f;
+	const float m_maxHealth = 100.f;
+	float m_health = m_maxHealth;
 	float3 m_color;
 	int m_bagScore = 0; // number of shards in bag
 	int m_bankScore = 0; // number of shards in bank
@@ -40,7 +42,8 @@ private:
 	float m_respawnTime = 5.0f; // seconds
 
 	// Bot decision logic parameters
-	bool m_botEnabled = false;
+	bool m_showDebugInfo = false;
+	bool m_botEnabled = true;
 	BotState m_state = BotState::Idle;
 	float m_goalEvaluationTimer = 0.f;
 	const float m_goalEvaluationInterval = 1.f;
@@ -98,7 +101,7 @@ private:
 	const float m_stuckLogic_minMoveThreshold = 0.3f;
 	float m_stuckLogic_movement = 0.f;
 
-	float m_centreToFeetOffset = 0.03f; // centre position to feet of mole
+	float m_centreToFeetOffset = 0.03f; // centre position to feet offset
 	float m_capsuleOffset = (0.3f + 0.1f * 2) / 2.f; // capsule offset to set capsule bottom to feet of mole (capsule origin is its centre)
 	float m_bodyCentreOffset = 0.22f; // feet to centre body offset
 	float m_headCentreOffset = 0.4f; // feet to head offset
@@ -195,7 +198,10 @@ private:
 	void digArea(float3 position);
 	void jump();
 	void setAnimation(NetShared::AnimationEvent::AnimationType anim, bool looping, float speed = 1.f);
+	void forceAnimation(NetShared::AnimationEvent::AnimationType anim, bool looping, float speed = 1.f);
 	void respawn();
+
+	void onDeath();
 
 	// Physics
 	void onShapeHit(const physx::PxControllerShapeHit& hit) override;

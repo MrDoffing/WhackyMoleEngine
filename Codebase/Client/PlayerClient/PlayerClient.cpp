@@ -708,6 +708,34 @@ physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxO
 	return physx::PxControllerBehaviorFlags();
 }
 
+physx::PxQueryHitType::Enum PlayerClient::preFilter(const physx::PxFilterData& filterData, const physx::PxShape* shape, const physx::PxRigidActor* actor, physx::PxHitFlags& queryFlags)
+{
+	physx::PxFilterData targetFilterData = shape->getQueryFilterData();
+	if (filterData.word0 & targetFilterData.word0 ||
+		filterData.word1 & targetFilterData.word1 ||
+		filterData.word2 & targetFilterData.word2 ||
+		filterData.word3 & targetFilterData.word3)
+		return physx::PxQueryHitType::Enum::eTOUCH;
+	else
+		return physx::PxQueryHitType::Enum::eNONE;
+
+	return physx::PxQueryHitType::Enum::eBLOCK; // Default
+}
+
+physx::PxQueryHitType::Enum PlayerClient::postFilter(const physx::PxFilterData& filterData, const physx::PxQueryHit& hit)
+{
+	physx::PxFilterData targetFilterData = hit.shape->getQueryFilterData();
+	if (filterData.word0 & targetFilterData.word0 ||
+		filterData.word1 & targetFilterData.word1 ||
+		filterData.word2 & targetFilterData.word2 ||
+		filterData.word3 & targetFilterData.word3)
+		return physx::PxQueryHitType::Enum::eTOUCH;
+	else
+		return physx::PxQueryHitType::Enum::eNONE;
+
+	return physx::PxQueryHitType::Enum::eBLOCK; // Default
+}
+
 bool PlayerClient::isPowerupActive(PowerupType type) const
 {
 	return m_powerupStates[(size_t)type];
@@ -808,7 +836,8 @@ physx::PxSweepBuffer PlayerClient::hitscanSphere()
 	physx::PxTransform startPos(physx::PxVec3(offsetPos.x, offsetPos.y, offsetPos.z));
 	physx::PxVec3 direction(dir.x, dir.y, dir.z);
 	float range = m_pickaxe.getStats().sweepRange;
-	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit);
+	physx::PxQueryFilterData queryFilterData(physx::PxFilterData(0, FilterGroups::ALL, 0, 0), physx::PxQueryFlag::eDYNAMIC | physx::PxQueryFlag::eSTATIC | physx::PxQueryFlag::ePOSTFILTER | physx::PxQueryFlag::ePREFILTER);
+	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit, physx::PxHitFlag::eDEFAULT, queryFilterData, this);
 
 	return sweepHit;
 }
@@ -826,7 +855,8 @@ physx::PxSweepBuffer PlayerClient::hitscanSphere(float radius, float offset, flo
 	float3 offsetPos = pos + (dir * offset);
 	physx::PxTransform startPos(physx::PxVec3(offsetPos.x, offsetPos.y, offsetPos.z));
 	physx::PxVec3 direction(dir.x, dir.y, dir.z);
-	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit);
+	physx::PxQueryFilterData queryFilterData(physx::PxFilterData(0, FilterGroups::ALL, 0, 0), physx::PxQueryFlag::eDYNAMIC | physx::PxQueryFlag::eSTATIC | physx::PxQueryFlag::ePOSTFILTER | physx::PxQueryFlag::ePREFILTER);
+	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit, physx::PxHitFlag::eDEFAULT, queryFilterData, this);
 
 	return sweepHit;
 }
@@ -1055,16 +1085,32 @@ void PlayerClient::sweepForEnemyPlayers()
 					{
 						EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
 						ClientID id = tempEnemy->getServerId();
-
+						// Deal damage
 						float pickaxeDamage = (isPowerupActive(PowerupType::FastPick) ?
 							(m_pickaxe.getStats().damage / 5) * 2 :
 							m_pickaxe.getStats().damage);
 						Client::getInstance()->dealDamageToPlayer(id, pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe);
-
 						tempEnemy->setHit(true);
+						// Dispatch hitmarker event
 						RenderHitMarkerEvent event;
 						event.dispatch();
+						// Play hit sound
+						AudioController::getInstance()->quickPlay("bonk");
 
+						break;
+					}
+					else if (temp->getClassID() == Identifier::GetClassID<BotPlayer>())
+					{
+						BotPlayer* tempBot = (BotPlayer*)actor->userData;
+						// Deal damage
+						float pickaxeDamage = (isPowerupActive(PowerupType::FastPick) ?
+							(m_pickaxe.getStats().damage / 5) * 2 :
+							m_pickaxe.getStats().damage);
+						tempBot->takeDamage(pickaxeDamage);
+						// Dispatch hitmarker event
+						RenderHitMarkerEvent event;
+						event.dispatch();
+						// Play hit sound
 						AudioController::getInstance()->quickPlay("bonk");
 
 						break;

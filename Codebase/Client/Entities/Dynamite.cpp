@@ -163,6 +163,21 @@ void Dynamite::_draw(const float4x4& matrix)
 
 }
 
+float Dynamite::getExplosionDamageByDistance(float distanceToExplosion) const
+{
+	float radius_inner = m_blastRadius * 0.5f;
+	float radius_middle = m_blastRadius * 0.75f;
+	float radius_outer = m_blastRadius * 1.f;
+	float damage = 0;
+	if (distanceToExplosion < radius_inner)
+		damage = m_blastDamage * m_blastDamage_fatal;
+	else if (distanceToExplosion < radius_middle)
+		damage = m_blastDamage * m_blastDamage_heavy;
+	else if (distanceToExplosion < radius_outer)
+		damage = m_blastDamage * m_blastDamage_light;
+	return damage;
+}
+
 void Dynamite::explode()
 {
 	m_ignited = false;
@@ -217,17 +232,7 @@ void Dynamite::explode()
 	if (bombDistanceToPlayer <= m_blastRadius)
 	{
 		// Player takes damage based on how close they where to the bomb
-		float radius_inner = m_blastRadius * 0.5f;
-		float radius_middle = m_blastRadius * 0.75f;
-		float radius_outer = m_blastRadius * 1.f;
-		float damage = 0;
-		if (bombDistanceToPlayer < radius_inner)
-			damage = m_blastDamage * m_blastDamage_fatal;
-		else if (bombDistanceToPlayer < radius_middle)
-			damage = m_blastDamage * m_blastDamage_heavy;
-		else if (bombDistanceToPlayer < radius_outer)
-			damage = m_blastDamage * m_blastDamage_light;
-
+		float damage = getExplosionDamageByDistance(bombDistanceToPlayer);
 		scene->m_player.takeDamage(damage, m_owner, Client::getInstance()->getClientId(), NetShared::DamageType::Dynamite);
 		Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
 	}
@@ -289,6 +294,18 @@ void Dynamite::explode()
 		}
 	}
 	Profiler::stop();
+
+	{ // Check for bot players
+		const std::vector<std::shared_ptr<BotPlayer>>* botPlayers = getScene()->getGameObjects<BotPlayer>();
+		for (size_t i = 0; i < botPlayers->size(); i++)
+		{
+			std::shared_ptr<BotPlayer> bot = botPlayers->at(i);
+			// Player takes damage based on how close they where to the bomb
+			float distToExplosion = (bot->getBodyPosition() - explosionPosition).Length();
+			float damage = getExplosionDamageByDistance(distToExplosion);
+			bot->takeDamage(damage);
+		}
+	}
 
 	float3 explosionDir;
 	const std::vector<std::shared_ptr<Dynamite>>* dynamites = scene->getGameObjects<Dynamite>();

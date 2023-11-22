@@ -1133,7 +1133,7 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 	for (size_t i = 0; i < nrOfPlayers; i++)
 	{
 		// Define the logic of the spawn point
-		float3 pos = m_playerSpawnPositions.at(i) * getScale() + getPosition();
+		float3 pos = float3::Transform(m_playerSpawnPositions.at(i), getMatrix());
 		float3 dir = float3(RandomFloat(-1.f, 1.f), RandomFloat(-0.1f, 0.1f), RandomFloat(-1.f, 1.f));
 		str = ls.runSentence("K", 2);
 

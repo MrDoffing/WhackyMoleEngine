@@ -122,6 +122,7 @@ private:
 	void updateBenchmark(float dt);
 
 	void createWorms(size_t wormCount);
+	void createBots(size_t count);
 
 public:
 	Scene& getScene();
