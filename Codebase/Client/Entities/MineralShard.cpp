@@ -158,6 +158,19 @@ void MineralShard::attemptToClaimForPlayer(ClientID clientId, float3 position)
 
 		// mark as claimed
 		m_claimed = true;
+
+		{ // offline logic
+			bool isOffline = (Client::getInstance()->m_gameState == ClientGameState::offline);
+			bool isLocalPlayer = (clientId == Client::getInstance()->getClientId());
+			if (isLocalPlayer && isOffline) { // is local player
+				getScene()->m_player.addMinerals(1);
+				// dispatch event
+				Event_ClaimedPowerupShard claimEvent;
+				claimEvent.clientId_claimer = Client::getInstance()->getClientId();
+				claimEvent.nrOfMinerals = 1;
+				claimEvent.dispatch();
+			}
+		}
 	}
 }
 
