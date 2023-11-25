@@ -11,10 +11,10 @@ struct PointLightBufferData {
 	float m_intensity = 0.f; // how strong the light source is. (increases brightness and radius of light)
 
 	static float calcIntensityFromRadius(float radius) {
-		return pow(radius / 3.2f, 2.f); // larger radius has greater intensity. Mapped to match brightness of attenuation 1/x.
+		return pow(radius / 3.1953f, 4.f); // larger radius has greater intensity. Mapped to match brightness of attenuation 1/x^2.
 	}
 	static float calcRadiusFromIntensity(float intensity) {
-		return sqrt(intensity) * 3.2f; // greater intensities reaches further. Mapped to match brightness of attenuation 1/x.
+		return pow(intensity, 0.25f) * 3.1953f; // greater intensities reaches further. Mapped to match brightness of attenuation 1/x^2.
 	}
 	float4 calcScreenUVRect(const float4x4& viewMat, const float4x4& projectionMat, float nearPlane) 
 	{

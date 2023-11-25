@@ -1194,8 +1194,8 @@ void Graphics::imgui_properties_settings()
 			}
 			if (ImGui::InputFloat("Gamma (Correction)", &m_gamma))
 			{
-				m_cbuffer_ambient.set(float4(m_gamma, 0, 0, 0));
-				m_cbuffer_ambient.updateBuffer();
+				m_cbuffer_gamma.set(float4(m_gamma, 0, 0, 0));
+				m_cbuffer_gamma.updateBuffer();
 			}
 			ImGui::EndTabItem();
 		}
@@ -3473,6 +3473,10 @@ void Graphics::drawPipelineStates()
 		drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise], m_deferredRTVs[DeferredResource::Deferred_Summarise_FXAA]);
 	GPUProfiler::stop("FXAA");
 
+	if (m_renderingOverview != -1) {
+		drawViewOnRenderTarget(m_deferredSRVs[m_renderingOverview], m_deferredRTVs[DeferredResource::Deferred_Summarise_FXAA]); // overwrite texture
+	}
+
 	GPUProfiler::start("Gamma Correction");
 	if (m_enableGammaCorrection)
 		drawDeferredGammaCorrection();
@@ -3480,10 +3484,8 @@ void Graphics::drawPipelineStates()
 		drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise_FXAA], m_deferredRTVs[DeferredResource::Deferred_Summarise_Gamma]);
 	GPUProfiler::stop("Gamma Correction");
 
-	if (m_renderingOverview != -1)
-		drawViewOnRenderTarget(m_deferredSRVs[m_renderingOverview], m_backbufferRTV);
-	else
-		drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise_Gamma], m_backbufferRTV); // Render to screen
+	 // final step
+	drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise_Gamma], m_backbufferRTV); // Render to screen
 }
 
 void Graphics::createResources()
@@ -3575,7 +3577,7 @@ void Graphics::createResources()
 	// light
 	m_cbuffer_lightBatch.updateBuffer();
 	// ambient
-	float4 ambient = float4(1, 1, 1, 0.5f); // white, 50%
+	float4 ambient = float4(1, 1, 1, 0.02f);
 	m_cbuffer_ambient.set(ambient);
 	m_cbuffer_ambient.init();
 	// gamma

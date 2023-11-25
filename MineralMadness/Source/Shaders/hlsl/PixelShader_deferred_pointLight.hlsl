@@ -51,6 +51,11 @@ float3 lightRadiance_simplistic(float distanceToLight, float intensity, float3 c
 	float3 radiance = color * attenuation * intensity;
 	return radiance;
 }
+float3 lightRadiance_squaredDistance(float distanceToLight, float intensity, float3 color) {
+	float attenuation = 1.f / (distanceToLight * distanceToLight);
+	float3 radiance = color * attenuation * intensity;
+	return radiance;
+}
 // Attentuation is an optimization of the attenuation func (1/x). Has limited range and brightness. Generally lower brightness.
 // Note: Radius of light depends on light's intensity.
 float3 lightRadiance_limited(float distanceToLight, float intensity, float3 color) {
@@ -58,6 +63,14 @@ float3 lightRadiance_limited(float distanceToLight, float intensity, float3 colo
 	float convertedLightIntensity = sqrt(intensity) * 3.2f; // converts light intensity to approximate brightness of attenuation func 1/x.
 	float attenuation = 1.0f - sqrt(sin(saturate(distanceToLight / convertedLightIntensity) * HalfPI));
 	float3 radiance = color * attenuation * convertedLightIntensity;
+	return radiance;
+}
+float3 lightRadiance_limitedSquared(float distanceToLight, float intensity, float3 color) {
+	// Note: variable 'convertedLightIntensity' is also the range of the light.
+	float convertedLightIntensity = pow(intensity, 0.25f) * 3.1953f; // converts light intensity to approximate brightness of attenuation func 1/x^2.
+	float attenuation = (1.0f - sqrt(sin(saturate(distanceToLight / convertedLightIntensity) * HalfPI))) * convertedLightIntensity; // linear limited attenuation, needs to be squared.
+	float squaredAttenuation = attenuation * attenuation;
+	float3 radiance = color * squaredAttenuation;
 	return radiance;
 }
 
@@ -114,7 +127,7 @@ float3 lighting_PBR(PointLight light, float3 position, float3 normal, float3 alb
 
 	// light radiance
 	float distanceToLight = length(light.position.xyz - position);
-	float3 radiance = lightRadiance_limited(distanceToLight, light.intensity, light.color);
+	float3 radiance = lightRadiance_limitedSquared(distanceToLight, light.intensity, light.color);
 
 	// cook-torrance brdf
 	float NDF = DistributionGGX(normal, halfwayVec, roughness);

@@ -482,6 +482,21 @@ void TestingState::draw()
 		m_materialTestSpheres[i].draw();
 	for (size_t i = 0; i < m_matTestLights.size(); i++)
 		m_matTestLights[i].draw();
+
+	for (size_t i = 0; i < 11; i++)
+	{
+		float f = float(i) / (11 - 1);
+		float gamma = 2.2f;
+		float3 col = float3(219.f / 255.f, 71.f / 255.f, 55.f / 255.f);
+		float3 linCol = col * f;
+		float3 gcCol = col * pow(f, 1.f / gamma);
+		float3 gcInvCol = col * pow(f, gamma);
+		float3 bPos = float3(1, 1, 0);
+		float scale = 0.2f;
+		Graphics::getInstance()->debugDraw_model("cube.fbx", bPos + float3((float)i, 2, 0) * scale, DirectX::SimpleMath::Quaternion::Identity, float3(1.f) * scale, gcInvCol);
+		Graphics::getInstance()->debugDraw_model("cube.fbx", bPos + float3((float)i, 1, 0) * scale, DirectX::SimpleMath::Quaternion::Identity, float3(1.f) * scale, linCol);
+		Graphics::getInstance()->debugDraw_model("cube.fbx", bPos + float3((float)i, 0, 0) * scale, DirectX::SimpleMath::Quaternion::Identity, float3(1.f) * scale, gcCol);
+	}
 }
 
 void TestingState::drawUI()

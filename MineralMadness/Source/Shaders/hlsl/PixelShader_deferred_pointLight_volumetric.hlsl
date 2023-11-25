@@ -40,6 +40,17 @@ cbuffer VolymetricLightSettings : register(b3)
 Texture2D tex_view : register(t0);
 SamplerState smp;
 
+// Attentuation is an optimization of the attenuation func (1/x^2). Has limited range and brightness. Generally lower brightness.
+// Note: Radius of light depends on light's intensity.
+float3 lightRadiance_limitedSquared(float distanceToLight, float intensity, float3 color) {
+    // Note: variable 'convertedLightIntensity' is also the range of the light.
+    float convertedLightIntensity = pow(intensity, 0.25f) * 3.1953f; // converts light intensity to approximate brightness of attenuation func 1/x^2.
+    float attenuation = (1.0f - sqrt(sin(saturate(distanceToLight / convertedLightIntensity) * 1.570796327f))) * convertedLightIntensity; // linear limited attenuation, needs to be squared.
+    float squaredAttenuation = attenuation * attenuation;
+    float3 radiance = color * squaredAttenuation;
+    return radiance;
+}
+
 // Source: https://viclw17.github.io/2018/07/16/raytracing-ray-sphere-intersection/ 
 bool intersectSphere(float3 rayPoint, float3 rayDir, float3 spherePoint, float sphereRadius, out float2 t)
 {
@@ -109,11 +120,16 @@ float4 main(v2p ip) : SV_TARGET
             float stepLength = length(rayStep);
             for (int s = 0; s < samples; s++)
             {
-                float3 volLight = cb_lights[i].color * cb_lights[i].intensity;
-                float lightDistNorm = saturate(length(cb_lights[i].position - rayPos) / cb_lights[i].radius);
-                float scatteringPropNorm = saturate(length(rayPos) * cb_vls_scatteringDeltaDistance / cb_lights[i].radius);
-                volLight *= exp(-lightDistNorm * cb_vls_pointlight_absorbptionCoefficient) * (1 - lightDistNorm); // amount that reaches ray point
-                volLight *= 1.f - exp(-scatteringPropNorm * cb_vls_pointlight_absorbptionCoefficient) * (1 - scatteringPropNorm); // amount that scatters from fog
+                //float3 volLight = cb_lights[i].color * cb_lights[i].intensity;
+                //float lightDistNorm = (length(cb_lights[i].position - rayPos) / cb_lights[i].radius);
+                //float scatteringPropNorm = (length(rayPos) * cb_vls_scatteringDeltaDistance / cb_lights[i].radius);
+                //volLight *= exp(-lightDistNorm * cb_vls_pointlight_absorbptionCoefficient) * (1 - lightDistNorm); // amount that reaches ray point
+                //volLight *= 1.f - exp(-scatteringPropNorm * cb_vls_pointlight_absorbptionCoefficient) * (1 - scatteringPropNorm); // amount that scatters from fog
+                //volLight *= exp(-length(rayPos) * cb_vls_absorbptionCoefficient_toEye); // amount that reaches eye
+                //volumetricFogCol += volLight * stepLength;
+
+                float distToLight = length(cb_lights[i].position - rayPos);
+                float3 volLight = lightRadiance_limitedSquared(distToLight, cb_lights[i].intensity, cb_lights[i].color);
                 volLight *= exp(-length(rayPos) * cb_vls_absorbptionCoefficient_toEye); // amount that reaches eye
                 volumetricFogCol += volLight * stepLength;
             

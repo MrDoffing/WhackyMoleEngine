@@ -134,12 +134,12 @@ private: // --- PRIVATE VARIABLES ---
 	struct VolymetricLightSettings {
 		int pointlight_samples = 6;
 		int spotlight_samples = 10;
-		float pointlight_fogIntensity = 1.f;
-		float spotlight_fogIntensity = 5.f;
+		float pointlight_fogIntensity = 0.01f;
+		float spotlight_fogIntensity = 0.03f;
 		float absorbptionCoefficient_toEye = 0.2f;
-		float absorbptionCoefficient_pointlight = 8.f;
+		float absorbptionCoefficient_pointlight = 20.f;
 		float absorbptionCoefficient_spotlight = 8.f;
-		float scatteringDeltaDistance = 0.05f;
+		float scatteringDeltaDistance = 1.f;
 		float4 fogColor = float4(1, 1, 1, 1);
 	};
 	ConstantBuffer<VolymetricLightSettings> m_cbuffer_volymetricLightSettings;
@@ -212,8 +212,8 @@ private: // --- PRIVATE VARIABLES ---
 	ShaderSet m_shader_FXAA;
 
 	// Gamma Correction Resources
-	float m_gamma = 2.2;
-	bool m_enableGammaCorrection = false;
+	float m_gamma = 2.2f;
+	bool m_enableGammaCorrection = true;
 	ShaderSet m_shader_gammaCorrection;
 
 	// Scanning Effect Resources

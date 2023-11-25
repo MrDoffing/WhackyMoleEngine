@@ -82,6 +82,7 @@ public:
 	void setParticleMesh(std::string meshName);
 	void setColor(float3 color);
 	void setLightColor(float3 color);
+	void setLightIntensity(float intensity);
 
 	void setNetworkId(NetworkID id);
 	NetworkID getNetworkId() const;

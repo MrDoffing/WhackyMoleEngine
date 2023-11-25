@@ -662,7 +662,7 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 	{
 		nrOfMinerals = Client::getInstance()->m_lobbySettings.mineralDensity * int(Client::getInstance()->m_lobbySettings.mapsize);
 	}
-	
+
 	std::vector<std::shared_ptr<Mineral>> tempMinerals(nrOfMinerals);
 	for (int i = 0; i < nrOfMinerals; i++)
 	{
@@ -683,7 +683,7 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 		tempMinerals[i]->setColor(mineralColor);
 		tempMinerals[i]->setLightColor(lightColor);
 		//tempMinerals[i]->setColor(m_scene.m_mc->sampleTerrainColor(tempMinerals[i]->getPosition()));
-		
+
 	}
 
 	// decorative objects generation and placement
@@ -931,6 +931,25 @@ void SceneManager::update(double dt)
 {
 	if ((Client::getInstance()->m_networkActive && Client::getInstance()->m_gameState == ClientGameState::offline))
 		return;
+
+	// DEBUG change intensity of all minerals
+	//if (ImGui::Begin("Light Debug")) {
+	//	static float2 lightIntensityRange;
+	//	ImGui::InputFloat2("Intensity Range", (float*)&lightIntensityRange);
+	//	if (ImGui::Button("Update Lights")) {
+	//		const std::vector<std::shared_ptr<Mineral>>* minerals = m_scene.getGameObjects<Mineral>();
+	//		if (minerals) {
+	//			for (size_t i = 0; i < minerals->size(); i++)
+	//			{
+	//				std::shared_ptr<Mineral> mineral = minerals->at(i);
+	//				mineral->setLightColor(mineral->getColor());
+	//				mineral->setLightIntensity(RandomFloat(lightIntensityRange.x, lightIntensityRange.y));
+	//			}
+	//		}
+	//	}
+	//}
+	//ImGui::End();
+
 
 	IO* io = IO::get();
 	Physics* physics = Physics::get();
