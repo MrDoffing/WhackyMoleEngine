@@ -36,9 +36,6 @@ private:
 	const float m_maxGain = 2.0f;
 	const float m_minGain = 0.0f;
 
-	static const unsigned int numOfBuffers = 4;
-	static const unsigned int bufferSize = 65536;
-
 	float m_masterVolume = 1.0f;
 	float m_musicVolume = 0.5f;
 	float m_effectsVolume = 0.5f;
@@ -53,13 +50,11 @@ private:
 	// -- Private Functions --
 	int findID(SoundID id) const;
 	int findEffect(std::string sound) const;
-	std::weak_ptr<SoundData> createSoundData(std::string sound, SoundType type = SoundType::Effect, bool streamAudio = false);
+	std::weak_ptr<SoundData> createSoundData(std::string sound, SoundType type = SoundType::Effect);
 	void deleteSoundData(unsigned int index);
 	void pushSoundEvent(std::shared_ptr<SoundEvent> soundEvent);
 
 	bool load(std::string sound);
-	unsigned int loadStream(sf::InputSoundFile& file, ALuint buffer, bool loop);
-	void updateStream(std::shared_ptr<SoundData> soundData);
 	ALuint readFile(const std::string& path);
 	void setTimeOffset(SoundID id, float time);
 
