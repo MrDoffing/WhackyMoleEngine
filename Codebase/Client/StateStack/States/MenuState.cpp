@@ -26,7 +26,7 @@ MenuState::MenuState() : StateItem("MenuState")
 	// Push UI state to local state stack
 	m_UIstateStack.push<StartUIState>();
 
-	m_menuMusic.createSound("in_game", SoundType::Music, true);
+	m_menuMusic.createSound("in_game", SoundType::Music);
 
 	MeshRepository::getInstance()->preloadMeshes();
 	AnimationRepository::getInstance()->preloadMeshes();
