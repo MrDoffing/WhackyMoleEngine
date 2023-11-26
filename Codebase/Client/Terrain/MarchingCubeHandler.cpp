@@ -277,14 +277,15 @@ void MarchingCubeHandler::_update(double dt)
 	if (!isLinked())
 		return;
 
-	if (ImGui::Begin("Voronoi Coloring")) {
-		ImGui::InputInt("NrOfPalettePoints", &m_voronoiColoringParams.nrOfPalettePoints);
-		ImGui::InputInt("NrOfVoronoiPoints", &m_voronoiColoringParams.nrOfVoronoiPoints);
-		ImGui::InputFloat("PaletteBlurExponent", &m_voronoiColoringParams.paletteBlurExponent);
-		if (ImGui::Button("Update"))
-			updateVoronoiColoring();
-	}
-	ImGui::End();
+	// DEBUG voronoi terrain coloring
+	//if (ImGui::Begin("Voronoi Coloring")) {
+	//	ImGui::InputInt("NrOfPalettePoints", &m_voronoiColoringParams.nrOfPalettePoints);
+	//	ImGui::InputInt("NrOfVoronoiPoints", &m_voronoiColoringParams.nrOfVoronoiPoints);
+	//	ImGui::InputFloat("PaletteBlurExponent", &m_voronoiColoringParams.paletteBlurExponent);
+	//	if (ImGui::Button("Update"))
+	//		updateVoronoiColoring();
+	//}
+	//ImGui::End();
 
 	//initTerrainColorData();
 	// Scanner imgui properties

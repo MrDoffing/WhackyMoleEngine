@@ -46,21 +46,21 @@ void PlayerClient::_draw(const float4x4& matrix)
 		m_headlamp.draw();
 	}
 	/* ImGui window to test headlamp properties (DEBUG) */
-	if (ImGui::Begin("Headlamp"))
-	{
-		float angle = m_headlamp.getAngle();
-		if (ImGui::SliderAngle("Angle", &angle, 0, 90))
-			m_headlamp.setAngle(angle);
+	//if (ImGui::Begin("Headlamp"))
+	//{
+	//	float angle = m_headlamp.getAngle();
+	//	if (ImGui::SliderAngle("Angle", &angle, 0, 90))
+	//		m_headlamp.setAngle(angle);
 
-		float falloff = m_headlamp.getFalloffPower();
-		if (ImGui::SliderFloat("Falloff", &falloff, 0, 10))
-			m_headlamp.setFalloffPower(falloff);
+	//	float falloff = m_headlamp.getFalloffPower();
+	//	if (ImGui::SliderFloat("Falloff", &falloff, 0, 10))
+	//		m_headlamp.setFalloffPower(falloff);
 
-		float intensity = m_headlamp.getIntensity();
-		if (ImGui::SliderFloat("Intensity", &intensity, 0, 20))
-			m_headlamp.setIntensity(intensity);
-	}
-	ImGui::End();
+	//	float intensity = m_headlamp.getIntensity();
+	//	if (ImGui::SliderFloat("Intensity", &intensity, 0, 20))
+	//		m_headlamp.setIntensity(intensity);
+	//}
+	//ImGui::End();
 }
 
 void PlayerClient::sendHookReachabilityToHUD()
