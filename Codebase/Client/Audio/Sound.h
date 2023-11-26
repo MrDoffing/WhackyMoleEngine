@@ -7,11 +7,11 @@ private:
 	std::weak_ptr<SoundData> m_data;
 
 public:
-	Sound(std::string sound, SoundType type = SoundType::Effect, bool streamAudio = false);
+	Sound(std::string sound, SoundType type = SoundType::Effect);
 	Sound();
 	~Sound();
 
-	void createSound(std::string sound, SoundType type = SoundType::Effect, bool streamAudio = false);
+	void createSound(std::string sound, SoundType type = SoundType::Effect);
 
 	void play(bool loop = false);
 	void pause();

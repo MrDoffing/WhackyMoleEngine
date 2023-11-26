@@ -3,7 +3,7 @@
 #include "AudioController.h"
 #include "ErrorLogger.h"
 
-Sound::Sound(std::string sound, SoundType type, bool streamAudio)
+Sound::Sound(std::string sound, SoundType type)
 {
 	AudioController* ac = AudioController::getInstance();
 	std::shared_ptr<SoundData> data = ac->createSoundData(sound, type).lock();
@@ -33,7 +33,7 @@ Sound::~Sound()
 
 }
 
-void Sound::createSound(std::string sound, SoundType type, bool streamAudio)
+void Sound::createSound(std::string sound, SoundType type)
 {
 	AudioController* ac = AudioController::getInstance();
 	std::shared_ptr<SoundData> data = ac->createSoundData(sound, type).lock();
