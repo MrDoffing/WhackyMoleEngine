@@ -467,6 +467,7 @@ void Graphics::drawDeferredPointLights_volumetric()
 	m_cbuffer_targetSize.bindPS(0);
 	m_cbuffer_lightBatch.bindPS(2); // light
 	m_cbuffer_volymetricLightSettings.bindPS(3);
+	Graphics3D::PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf());
 
 	// Set Sampler
 	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
@@ -1743,6 +1744,7 @@ void Graphics::drawSpotlights_batch_volymetric()
 	m_cbuffer_targetSize.bindPS(0);
 	m_cbuffer_spotlightBatch.bindPS(2);
 	m_cbuffer_volymetricLightSettings.bindPS(3);
+	Graphics3D::PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf());
 
 	// Bind Shader
 	m_shader_deferredSpotlight_volymetricLight.bindShadersAndLayout();
@@ -2007,6 +2009,7 @@ void Graphics::drawSpotlights_shadowMap_volymetric()
 	m_cbuffer_targetSize.bindPS(0);
 	m_cbuffer_spotlight.bindPS(2);
 	m_cbuffer_volymetricLightSettings.bindPS(3);
+	Graphics3D::PSSetConstantBuffers(6, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf());
 
 	// Bind Shader
 	m_shader_deferredSpotlight_volymetricLight_shadowMap.bindShadersAndLayout();

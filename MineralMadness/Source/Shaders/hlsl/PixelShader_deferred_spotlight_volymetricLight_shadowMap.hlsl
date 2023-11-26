@@ -32,12 +32,12 @@ cbuffer camBuffer : register(b4)
     float4x4 cb_projMatrix;
     float4x4 cb_viewProjMatrix;
 };
-cbuffer ProjectionProperties : register(b5)
+cbuffer ShadowMapProjectionProperties : register(b5)
 {
-    float cb_fieldOfView;
-    float cb_aspectRatio;
-    float cb_nearPlane;
-    float cb_farPlane;
+    float cb_sm_fieldOfView;
+    float cb_sm_aspectRatio;
+    float cb_sm_nearPlane;
+    float cb_sm_farPlane;
 };
 
 cbuffer VolymetricLightSettings : register(b3)
@@ -53,12 +53,25 @@ cbuffer VolymetricLightSettings : register(b3)
     float4 cb_vls_fogColor;
 };
 
+cbuffer ProjectionProperties : register(b6)
+{
+    float cb_fieldOfView;
+    float cb_aspectRatio;
+    float cb_nearPlane;
+    float cb_farPlane;
+};
+
 Texture2D tex_view : register(t0);
 Texture2D tex_shadow : register(t11);
 SamplerState smp : register(s0);
 
 #define HalfPI 1.570796327f
 #define SHADOW_BIAS 0.00f
+
+float map(float x, float min, float max, float newMin, float newMax) {
+    float norm = (x - min) / (max - min);
+    return newMin + norm * (newMax - newMin);
+}
 
 // Attentuation is an optimization of the attenuation func (1/x^2). Has limited range and brightness. Generally lower brightness.
 // Note: Radius of light depends on light's intensity.
@@ -71,10 +84,11 @@ float3 lightRadiance_limitedSquared(float distanceToLight, float intensity, floa
     return radiance;
 }
 
+// Linearize depth from shadow map camera
 float linearizeDepth(float depth)
 {
-    float n = cb_nearPlane; // camera z near
-    float f = cb_farPlane; // camera z far    
+    float n = cb_sm_nearPlane; // camera z near
+    float f = cb_sm_farPlane; // camera z far    
     return (f * n) / (f + depth * (n - f));
 }
 
@@ -174,6 +188,7 @@ float3 RayMarchFog(float3 p1, float3 p2, int samples, Spotlight light)
     float width = length(p2 - p1);
     float3 rayStep = (p2 - p1) / samples;
     float stepLength = length(rayStep);
+    float texelStep = sin(cb_fieldOfView / cb_size.y); // texel height per distance unit (volume of texel increase by distance from camera)
     float3 rayPos = p1;
     float3 inScatteredLight = 0;
     [unroll(9)]
@@ -182,24 +197,47 @@ float3 RayMarchFog(float3 p1, float3 p2, int samples, Spotlight light)
         bool visible = sampleInLight(rayPos, light);
         if (visible)
         {
+            // Spotlight falloff
             float p_angle = acos(dot(normalize(rayPos - light.position), light.direction));
-            //float angleFalloff = saturate(1 - pow(abs(p_angle / light.angle), light.falloffPower)); // smooth light
-            float angleFalloff = saturate(1 - pow(abs(p_angle / light.angle), 2)); // smooth light
+            float angleFalloff = saturate(1 - pow(abs(p_angle / light.angle), light.falloffPower)); // smooth light
 
-            //float distanceToRayPoint = length(rayPos);
-            //float lightDistNorm = saturate(length(light.position - rayPos) / light.radius);
-            //float scatteringPropNorm = distanceToRayPoint * cb_vls_scatteringDeltaDistance / light.radius;
-            //        
-            //float3 volLight = light.color * light.intensity;
-            //volLight *= exp(-lightDistNorm * cb_vls_spotlight_absorbptionCoefficient) * (1 - lightDistNorm); // amount that reaches ray point
-            //volLight *= 1.f - exp(-scatteringPropNorm * cb_vls_spotlight_absorbptionCoefficient) * (1 - scatteringPropNorm); // amount that scatters from fog
-            //volLight *= exp(-distanceToRayPoint * cb_vls_absorbptionCoefficient_toEye); // amount that reaches eye
-            //inScatteredLight += volLight * stepLength * angleFalloff;
+            // Vector parameters
+            float3 deltaLinePos = rayPos + rayStep / 2.f;
+            float3 deltaLineToEye = -deltaLinePos;
+            float deltaLineToEyeLength = length(deltaLineToEye);
+            deltaLineToEye /= deltaLineToEyeLength; // normalize
+            float3 deltaLineToLight = light.position - rayPos;
+            float deltaLineToLightLength = length(deltaLineToLight);
+            deltaLineToLight /= deltaLineToLightLength;
 
-            float distToLight = length(light.position - rayPos);
-            float3 volLight = lightRadiance_limitedSquared(distToLight, light.intensity, light.color);
-            volLight *= exp(-length(rayPos) * cb_vls_absorbptionCoefficient_toEye); // amount that reaches eye
-            inScatteredLight += volLight * stepLength * angleFalloff;
+            // base strength
+            float3 volLight = light.intensity * light.color;
+
+            // Factor of light on delta line
+            float3 p1 = rayPos; // start pos on delta line
+            float3 p2 = rayPos + rayStep; // end pos on delta line
+            float angleBetweenDeltaLinePoints = acos(clamp(dot(normalize(p1 - light.position), normalize(p2 - light.position)), -1, 1)); // angle between delta line points
+            volLight *= angleBetweenDeltaLinePoints / (3.1415f * 2.f); // delta line factor
+
+            // Amount of light that reaches delta line
+            float lightDistNorm = saturate(deltaLineToLightLength / light.radius); // normalize by radius
+            volLight *= exp(-lightDistNorm * cb_vls_spotlight_absorbptionCoefficient) * (1 - lightDistNorm);
+
+            // Amount of light that scatter along delta line
+            float scatterDeltaDist = texelStep * deltaLineToEyeLength; // delta line thickness
+            float scatterDeltaNormDist = saturate(scatterDeltaDist / light.radius); // normalize dist by light radius
+            float scatterRadiance = 1.0f - exp(-scatterDeltaNormDist * cb_vls_spotlight_absorbptionCoefficient) * (1.0f - scatterDeltaNormDist); // amount that scatter along delta line.
+
+            // Amount of scattered light that get reflected back to eye
+            float scatterDotToEye = dot(normalize(light.position - deltaLinePos), normalize(-deltaLinePos));
+            float scatterAngleCoefficient = map(pow(saturate(scatterDotToEye), 1), 0, 1, 0.3f, 1); // Mie Scattering
+            volLight *= scatterRadiance * scatterAngleCoefficient;
+
+            // Amount of reflected light that reaches eye
+            volLight *= exp(-deltaLineToEyeLength * cb_vls_absorbptionCoefficient_toEye);
+
+            // Accumulate light
+            inScatteredLight += volLight * angleFalloff;
         }
         rayPos += rayStep;
     }

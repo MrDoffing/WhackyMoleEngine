@@ -37,8 +37,21 @@ cbuffer VolymetricLightSettings : register(b3)
     float4 cb_vls_fogColor;
 };
 
+cbuffer ProjectionProperties : register(b4)
+{
+    float cb_fieldOfView;
+    float cb_aspectRatio;
+    float cb_nearPlane;
+    float cb_farPlane;
+};
+
 Texture2D tex_view : register(t0);
 SamplerState smp;
+
+float map(float x, float min, float max, float newMin, float newMax) {
+    float norm = (x - min) / (max - min);
+    return newMin + norm * (newMax - newMin);
+}
 
 // Attentuation is an optimization of the attenuation func (1/x^2). Has limited range and brightness. Generally lower brightness.
 // Note: Radius of light depends on light's intensity.
@@ -102,15 +115,18 @@ float4 main(v2p ip) : SV_TARGET
 
     float distanceToCam = length(vpos);
     float3 toCam = normalize(-vpos.xyz);
+    float texelStep = sin(cb_fieldOfView / cb_size.y); // texel height per distance unit (volume of texel increase by distance from camera)
     
     float3 volumetricFogCol = float3(0, 0, 0);
     for (int i = 0; i < cb_light_count; i++)
     {
+        PointLight light = cb_lights[i];
+
         float3 rayPos = float3(0, 0, 0);
         float3 rayDir = normalize(-toCam);
         
         float2 t = float2(0, 0);
-        if (intersectSphere_volumetric(rayPos, rayDir, cb_lights[i].position, cb_lights[i].radius, t) && t.x < distanceToCam)
+        if (intersectSphere_volumetric(rayPos, rayDir, light.position, light.radius, t) && t.x < distanceToCam)
         {
             t.y = min(distanceToCam, t.y);
             
@@ -120,18 +136,51 @@ float4 main(v2p ip) : SV_TARGET
             float stepLength = length(rayStep);
             for (int s = 0; s < samples; s++)
             {
-                //float3 volLight = cb_lights[i].color * cb_lights[i].intensity;
-                //float lightDistNorm = (length(cb_lights[i].position - rayPos) / cb_lights[i].radius);
-                //float scatteringPropNorm = (length(rayPos) * cb_vls_scatteringDeltaDistance / cb_lights[i].radius);
+                //float3 volLight = light.color * light.intensity;
+                //float lightDistNorm = (length(light.position - rayPos) / light.radius);
+                //float scatteringPropNorm = (length(rayPos) * cb_vls_scatteringDeltaDistance / light.radius);
                 //volLight *= exp(-lightDistNorm * cb_vls_pointlight_absorbptionCoefficient) * (1 - lightDistNorm); // amount that reaches ray point
                 //volLight *= 1.f - exp(-scatteringPropNorm * cb_vls_pointlight_absorbptionCoefficient) * (1 - scatteringPropNorm); // amount that scatters from fog
                 //volLight *= exp(-length(rayPos) * cb_vls_absorbptionCoefficient_toEye); // amount that reaches eye
                 //volumetricFogCol += volLight * stepLength;
 
-                float distToLight = length(cb_lights[i].position - rayPos);
-                float3 volLight = lightRadiance_limitedSquared(distToLight, cb_lights[i].intensity, cb_lights[i].color);
-                volLight *= exp(-length(rayPos) * cb_vls_absorbptionCoefficient_toEye); // amount that reaches eye
-                volumetricFogCol += volLight * stepLength;
+                // Vector parameters
+                float3 deltaLinePos = rayPos + rayStep / 2.f;
+                float3 deltaLineToEye = -deltaLinePos;
+                float deltaLineToEyeLength = length(deltaLineToEye);
+                deltaLineToEye /= deltaLineToEyeLength; // normalize
+                float3 deltaLineToLight = light.position - rayPos;
+                float deltaLineToLightLength = length(deltaLineToLight);
+                deltaLineToLight /= deltaLineToLightLength;
+
+                // base strength
+                float3 volLight = light.intensity * light.color;
+
+                // Factor of light on delta line
+                float3 p1 = rayPos; // start pos on delta line
+                float3 p2 = rayPos + rayStep; // end pos on delta line
+                float angleBetweenDeltaLinePoints = acos(clamp(dot(normalize(p1 - light.position), normalize(p2 - light.position)), -1, 1)); // angle between delta line points
+                volLight *= angleBetweenDeltaLinePoints / (3.1415f * 2.f); // delta line factor
+
+                // Amount of light that reaches delta line
+                float lightDistNorm = saturate(deltaLineToLightLength / light.radius); // normalize by radius
+                volLight *= exp(-lightDistNorm * cb_vls_pointlight_absorbptionCoefficient) * (1 - lightDistNorm);
+
+                // Amount of light that scatter along delta line
+                float scatterDeltaDist = texelStep * deltaLineToEyeLength; // delta line thickness
+                float scatterDeltaNormDist = saturate(scatterDeltaDist / light.radius); // normalize dist by light radius
+                float scatterRadiance = 1.0f - exp(-scatterDeltaNormDist * cb_vls_pointlight_absorbptionCoefficient) * (1.0f - scatterDeltaNormDist); // amount that scatter along delta line.
+
+                // Amount of scattered light that get reflected back to eye
+                float scatterDotToEye = dot(normalize(light.position - deltaLinePos), normalize(-deltaLinePos));
+                float scatterAngleCoefficient = map(pow(saturate(scatterDotToEye), 1), 0, 1, 0.3f, 1); // Mie Scattering
+                volLight *= scatterRadiance * scatterAngleCoefficient;
+
+                // Amount of reflected light that reaches eye
+                volLight *= exp(-deltaLineToEyeLength * cb_vls_absorbptionCoefficient_toEye);
+
+                // Accumulate light
+                volumetricFogCol += volLight;
             
                 rayPos += rayStep;
             }
