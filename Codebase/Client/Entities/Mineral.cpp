@@ -212,7 +212,7 @@ void Mineral::initLight()
 {
 	m_light.setPosition(getPosition() + getForward() * 0.28f);
 	setLightColor(getColor());
-	setLightIntensity(RandomFloat(0.2, 0.3));
+	setLightIntensity(RandomFloat(0.2f, 0.3f));
 }
 
 float3 Mineral::getColor() const
