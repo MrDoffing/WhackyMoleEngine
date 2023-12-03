@@ -2,39 +2,26 @@
 #include "AudioFileManager.h"
 #include "ErrorLogger.h"
 
+// DR_WAV_IMPLEMENTATION needs to be defined in a c/cpp file once.
 #define DR_WAV_IMPLEMENTATION
 #include "dr_wav.h"
 
 
-ALenum AudioFileManager::getALFormat(int numChannels, int bitDepth)
+ALenum AudioFileManager::getAlFormat(int numChannels)
 {
-	ALenum format;
+	ALenum format = AL_NONE;
 
-	if (numChannels == 1)
+	switch (numChannels)
 	{
-		//ErrorLogger::log("(AudioFileManager) One channel "/* + path*/);
-
-		if (bitDepth == 8)
-			format = AL_FORMAT_MONO8;
-		else
-			format = AL_FORMAT_MONO16;
-
-		//format = AL_FORMAT_MONO16;
-	}
-	else if (numChannels == 2)
-	{
-		//ErrorLogger::log("(AudioFileManager) Two channels "/* + path*/);
-
-		if (bitDepth == 8)
-			format = AL_FORMAT_STEREO8;
-		else
-			format = AL_FORMAT_STEREO16;
-
-		//format = AL_FORMAT_STEREO16;
-	}
-	else
-	{
-		ErrorLogger::logError("(AudioFileManager) Unsuported sound format for file: "/* + path*/);
+	case 1:
+		format = AL_FORMAT_MONO16;
+		break;
+	case 2:
+		format = AL_FORMAT_STEREO16;
+		break;
+	default:
+		ErrorLogger::logError("(AudioFileManager) " + std::to_string(numChannels) + " channels is an unsuported format");
+		break;
 	}
 
 	return format;
@@ -49,50 +36,46 @@ AudioFileManager::~AudioFileManager()
 }
 
 
-ALuint AudioFileManager::readFile(const std::string& sound)
+ALuint AudioFileManager::readFile(const std::string& path)
 {
-	//std::string path = m_pre_path + sound + m_formats[0];		// Change later
-	std::string path = sound;									// Change later
-
-	//AudioFile<double> audioFile;
-	//audioFile.shouldLogErrorsToConsole(false);
+	WavData audioData;
 	ALuint buffer = 0;
 	
-	//if (audioFile.load(path))
-	//{
-	//	ALenum format;
+	drwav_int16* pSampleData = drwav_open_file_and_read_pcm_frames_s16(path.c_str(), &audioData.channels, &audioData.sampleRate, &audioData.totalPCMFrameCount, nullptr);
+	if (pSampleData != NULL)
+	{
+		audioData.pcmData.resize(size_t(audioData.getTotalSamples()));
+		std::memcpy(audioData.pcmData.data(), pSampleData, audioData.pcmData.size() * 2 /*twobytes_in_s16*/);
 
-	//	audioFile.printSummary();
+		ALenum format = getAlFormat(audioData.channels);
 
-	//	if (audioFile.isMono())
-	//	{
-	//		format = AL_FORMAT_MONO16;
-	//	}
-	//	else if (audioFile.isStereo())
-	//	{
-	//		format = AL_FORMAT_STEREO16;
-	//	}
-	//	else
-	//	{
-	//		ErrorLogger::logError("(AudioFileManager) Unsuported sound format for file: " + path);
-	//		return buffer;
-	//	}
-	//	
-	//	std::vector<double> rawData;
-	//	getRawData(audioFile, rawData);
+		alCall(alGenBuffers, 1, &buffer);
+		alCall(alBufferData, buffer, format, audioData.pcmData.data(), audioData.pcmData.size() * 2 /*two bytes per sample*/, audioData.sampleRate);
+	}
 
-	//	unsigned int numOfBytes = (unsigned int)(rawData.size()) * sizeof(double);
-	//	//unsigned int numOfBytes = (unsigned int)(audioFile.getNumSamplesPerChannel() * audioFile.getNumChannels()) * sizeof(int);
-	//	//unsigned int numOfBytes = (unsigned int)(audioFile.getNumSamplesPerChannel()) * 2;
-
-	//	alCall(alGenBuffers, 1, &buffer);
-	//	alCall(alBufferData, buffer, format, rawData.data(), numOfBytes, audioFile.getSampleRate());
-	//}
-	//else
-	//{
-	//	ErrorLogger::logError("(AudioFileManager) Unable to load file: " + path);
-	//	return 0;
-	//}
-
+	drwav_free(pSampleData, nullptr);
 	return buffer;
 }
+
+//bool AudioFileManager::load(std::string sound)
+//{
+//	bool audioLoaded = false;
+//
+//	std::string path = m_folderPath + sound + m_fileEnding;
+//	ALuint buffer = readFile(path);
+//
+//	if (buffer == 0)
+//	{
+//		ErrorLogger::logError("(AudioFileManager) Failed to load audio file: " + path);
+//	}
+//	else
+//	{
+//		ErrorLogger::log("Loaded Resource(Audio): " + path);
+//		m_library.resize(m_library.size() + 1);
+//		m_library[m_library.size() - 1].buffer = buffer;
+//		m_library[m_library.size() - 1].name = sound;
+//		audioLoaded = true;
+//	}
+//	
+//	return audioLoaded;
+//}

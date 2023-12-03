@@ -18,7 +18,7 @@ private:
 		std::string name;
 	};
 
-private:
+
 	// -- Private Variables --
 	static AudioController m_this;
 	EffectMixer* m_effectMixer = nullptr;
@@ -58,7 +58,6 @@ private:
 	void pushSoundEvent(std::shared_ptr<SoundEvent> soundEvent);
 
 	bool load(std::string sound);
-	//ALuint readFile(const std::string& path);
 	void setTimeOffset(SoundID id, float time);
 
 	void resetModifiedValues(std::shared_ptr<SoundData> data);

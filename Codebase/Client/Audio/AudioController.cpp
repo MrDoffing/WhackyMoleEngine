@@ -106,7 +106,7 @@ bool AudioController::load(std::string sound)
 		}
 		else
 		{
-			ErrorLogger::log("Loaded file " + path + ", buffer " + std::to_string(buffer) + " created.");
+			ErrorLogger::log("Loaded Resource(Audio): " + path);
 			m_library.resize(m_library.size() + 1);
 			m_library[m_library.size() - 1].buffer = buffer;
 			m_library[m_library.size() - 1].name = sound;
@@ -115,49 +115,6 @@ bool AudioController::load(std::string sound)
 	}
 	return audioLoaded;
 }
-
-//ALuint AudioController::readFile(const std::string& path)
-//{
-//
-//	/*sf::InputSoundFile file;
-//	if (!file.openFromFile(path))
-//	{
-//		ErrorLogger::logError("(AudioController) Unable to load file: " + path);
-//		return 0;
-//	}
-//
-//	const sf::Uint64 chunkSize = 1024;
-//	std::vector<sf::Int16> soundData;
-//	sf::Uint64 count = 0, readData = 0;
-//	do
-//	{
-//		soundData.resize(readData + chunkSize);
-//
-//		count = file.read(&soundData.data()[readData], chunkSize);
-//		readData += count;
-//
-//	} while (count == chunkSize);
-//
-//	soundData.resize(readData);
-//
-//	ALenum format;
-//	if (file.getChannelCount() == 1)
-//		format = AL_FORMAT_MONO16;
-//	else if (file.getChannelCount() == 2)
-//		format = AL_FORMAT_STEREO16;
-//	else
-//	{
-//		ErrorLogger::logError("(AudioController) Unsuported sound format for file: " + path);
-//		return 0;
-//	}*/
-//
-//	ALuint buffer = 0;
-//	/*unsigned int numOfBytes = (unsigned int)soundData.size() * sizeof(sf::Int16);
-//	alCall(alGenBuffers, 1, &buffer);
-//	alCall(alBufferData, buffer, format, soundData.data(), numOfBytes, file.getSampleRate());*/
-//
-//	return buffer;
-//}
 
 void AudioController::setTimeOffset(SoundID id, float time)
 {

@@ -49,6 +49,8 @@
 #include <wrl.h>
 #include <WRL/client.h>
 
+// dr_libs
+#include "dr_wav.h"
 
 // OpenAL
 #include <AL/al.h>
