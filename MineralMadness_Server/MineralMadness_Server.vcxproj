@@ -137,7 +137,7 @@
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>$(SolutionDir)Libraries\AudioFile\include;$(SolutionDir)Libraries\SteamAPI\include;$(SolutionDir)Libraries\FBXLib\include;$(SolutionDir)Libraries\PhysX\include;$(SolutionDir)Libraries\OpenAL\include;$(SolutionDir)Libraries\GamePad;$(SolutionDir)Codebase</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)Libraries\dr_libs\include;$(SolutionDir)Libraries\SteamAPI\include;$(SolutionDir)Libraries\FBXLib\include;$(SolutionDir)Libraries\PhysX\include;$(SolutionDir)Libraries\OpenAL\include;$(SolutionDir)Libraries\GamePad;$(SolutionDir)Codebase</AdditionalIncludeDirectories>
       <DisableSpecificWarnings>26812</DisableSpecificWarnings>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
@@ -161,7 +161,7 @@
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>$(SolutionDir)Libraries\AudioFile\include;$(SolutionDir)Libraries\SteamAPI\include;$(SolutionDir)Libraries\FBXLib\include;$(SolutionDir)Libraries\PhysX\include;$(SolutionDir)Libraries\OpenAL\include;$(SolutionDir)Libraries\GamePad;$(SolutionDir)Codebase</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)Libraries\dr_libs\include;$(SolutionDir)Libraries\SteamAPI\include;$(SolutionDir)Libraries\FBXLib\include;$(SolutionDir)Libraries\PhysX\include;$(SolutionDir)Libraries\OpenAL\include;$(SolutionDir)Libraries\GamePad;$(SolutionDir)Codebase</AdditionalIncludeDirectories>
       <DisableSpecificWarnings>26812</DisableSpecificWarnings>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>

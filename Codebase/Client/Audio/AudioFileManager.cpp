@@ -2,6 +2,9 @@
 #include "AudioFileManager.h"
 #include "ErrorLogger.h"
 
+#define DR_WAV_IMPLEMENTATION
+#include "dr_wav.h"
+
 
 ALenum AudioFileManager::getALFormat(int numChannels, int bitDepth)
 {
