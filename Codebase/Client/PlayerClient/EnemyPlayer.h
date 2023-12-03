@@ -108,4 +108,6 @@ public:
 	std::string getPlayerName() const;
 	ClientID getServerId();
 	void setHit(bool hit);
+
+	float getHealth() const;
 };

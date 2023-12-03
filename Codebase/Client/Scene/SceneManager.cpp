@@ -964,6 +964,7 @@ void SceneManager::update(double dt)
 
 	m_stationLocaliser.update(dt);
 	m_bombWarnings.update(dt);
+	m_enemyHealthBars.update(dt);
 	Profiler::stop();
 
 #if DEV_MODE
@@ -1066,6 +1067,9 @@ void SceneManager::drawUI()
 	Profiler::start("NameAboveHeads");
 	drawUI_textAboveHeads();
 	Profiler::stop();
+	Profiler::start("EnemyHealthBars");
+	m_enemyHealthBars.draw();
+	Profiler::stop();
 }
 
 void SceneManager::load(std::string sceneName)
@@ -1116,6 +1120,7 @@ SceneManager::SceneManager()
 {
 	m_stationLocaliser.link(&m_scene);
 	m_bombWarnings.link(&m_scene);
+	m_enemyHealthBars.link(&m_scene);
 
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
 	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);

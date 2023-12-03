@@ -3,6 +3,7 @@
 #include "IOHandler.h"
 #include "StationLocaliser.h"
 #include "BombWarningHandler.h"
+#include "EnemyHealthbar.h"
 #include "ThreadedResource.h"
 #include "Sound.h"
 
@@ -18,6 +19,7 @@ private:
 
 	StationLocaliser m_stationLocaliser;
 	BombWarningHandler m_bombWarnings;
+	EnemyHealthbarRenderer m_enemyHealthBars;
 
 	// Camera Properties
 	float m_cameraMovementSpeed = 3.f;
