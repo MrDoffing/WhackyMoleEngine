@@ -16,54 +16,36 @@ int AudioController::findID(SoundID id) const
 	return -1;
 }
 
-int AudioController::findEffect(std::string sound) const
-{
-	for (int i = 0; i < m_library.size(); i++)
-	{
-		if (m_library[i].name == sound)
-			return i;
-	}
-	return -1;
-}
-
 std::weak_ptr<SoundData> AudioController::createSoundData(std::string sound, SoundType type)
 {
 	m_mtx.lock();
 
-	std::shared_ptr<SoundData> soundData = std::make_shared<SoundData>();
+	std::shared_ptr<SoundData> soundData;
+	ALuint buffer = m_audioFileManager.getSoundBuffer(sound);
 
-	int effectIndex = findEffect(sound);
-
-	if (effectIndex == -1)
+	if (buffer != 0)
 	{
-		// not found in library
-		if (load(sound) == false)
-		{
-			m_mtx.unlock();
-			return soundData; // failed
-		}
+		soundData = std::make_shared<SoundData>();
 
-		effectIndex = (int)m_library.size() - 1;
+		alCall(alGenSources, 1, &soundData->source);
+		alCall(alSourcei, soundData->source, AL_BUFFER, buffer);
+
+		soundData->id = genID();
+		soundData->type = type;
+
+		alCall(alSourcei, soundData->source, AL_SOURCE_RELATIVE, true);
+		alCall(alSourcef, soundData->source, AL_MAX_GAIN, m_maxGain);
+		alCall(alSourcef, soundData->source, AL_MIN_GAIN, m_minGain);
+		float volume = m_masterVolume;
+		if (soundData->type == SoundType::Effect)
+			volume *= m_effectsVolume;
+		else
+			volume *= m_musicVolume;
+
+		float gain = Map(volume, 0.0f, 1.0f, m_minGain, m_maxGain);
+		alCall(alSourcef, soundData->source, AL_GAIN, gain);
+		m_playlist.push_back(soundData);
 	}
-
-	alCall(alGenSources, 1, &soundData->source);
-	alCall(alSourcei, soundData->source, AL_BUFFER, m_library[effectIndex].buffer);
-
-	soundData->id = genID();
-	soundData->type = type;
-
-	alCall(alSourcei, soundData->source, AL_SOURCE_RELATIVE, true);
-	alCall(alSourcef, soundData->source, AL_MAX_GAIN, m_maxGain);
-	alCall(alSourcef, soundData->source, AL_MIN_GAIN, m_minGain);
-	float volume = m_masterVolume;
-	if (soundData->type == SoundType::Effect)
-		volume *= m_effectsVolume;
-	else
-		volume *= m_musicVolume;
-
-	float gain = Map(volume, 0.0f, 1.0f, m_minGain, m_maxGain);
-	alCall(alSourcef, soundData->source, AL_GAIN, gain);
-	m_playlist.push_back(soundData);
 
 	m_mtx.unlock();
 	return soundData;
@@ -89,31 +71,6 @@ void AudioController::pushSoundEvent(std::shared_ptr<SoundEvent> soundEvent)
 	m_mtx.lock();
 	m_eventQueue.push_back(soundEvent);
 	m_mtx.unlock();
-}
-
-bool AudioController::load(std::string sound)
-{
-	bool audioLoaded = false;
-
-	if (m_audioDevice != nullptr && alcGetCurrentContext() != nullptr)
-	{
-		std::string path = m_pre_path + sound + m_fileEnding;
-		ALuint buffer = m_audioFileManager.readFile(path);
-
-		if (buffer == 0) //failed loading
-		{
-			ErrorLogger::logError("(AudioController) failed loading sound: " + path);
-		}
-		else
-		{
-			ErrorLogger::log("Loaded Resource(Audio): " + path);
-			m_library.resize(m_library.size() + 1);
-			m_library[m_library.size() - 1].buffer = buffer;
-			m_library[m_library.size() - 1].name = sound;
-			audioLoaded = true;
-		}
-	}
-	return audioLoaded;
 }
 
 void AudioController::setTimeOffset(SoundID id, float time)
@@ -230,8 +187,7 @@ AudioController::~AudioController()
 	alCall(alDeleteEffects, 1, &m_effect);
 	alCall(alDeleteAuxiliaryEffectSlots, 1, &m_effectSlot);
 
-	for (unsigned int i = 0; i < m_library.size(); i++)
-		alCall(alDeleteBuffers, 1, &m_library[i].buffer);
+	m_audioFileManager.clearSoundLibrary();
 
 	alcCall(m_audioDevice, alcMakeContextCurrent, nullptr);
 	alcCall(m_audioDevice, alcDestroyContext, m_audioContext);
@@ -497,34 +453,26 @@ void AudioController::quickPlay(std::string sound, float volume, float pitch)
 {
 	m_mtx.lock();
 
-	std::shared_ptr<SoundData> soundData = std::make_shared<SoundData>();
+	ALuint buffer = m_audioFileManager.getSoundBuffer(sound);
 
-	int effectIndex = findEffect(sound);
-	if (effectIndex == -1)
+	if (buffer != 0)
 	{
-		// not found in library
-		if (load(sound) == false)
-		{
-			m_mtx.unlock();
-			return; // failed
-		}
+		std::shared_ptr<SoundData> soundData = std::make_shared<SoundData>();
 
-		effectIndex = (int)m_library.size() - 1;
+		alCall(alGenSources, 1, &soundData->source);
+		alCall(alSourcei, soundData->source, AL_BUFFER, buffer);
+
+		soundData->id = genID();
+		soundData->startPlaying = true;
+		soundData->instanceVolume = volume;
+		soundData->instancePitch = pitch;
+		soundData->effectsEnabled = false;
+
+		alCall(alSourcei, soundData->source, AL_SOURCE_RELATIVE, true);
+		alCall(alSourcef, soundData->source, AL_MAX_GAIN, m_maxGain);
+		alCall(alSourcef, soundData->source, AL_MIN_GAIN, m_minGain);
+		m_playlist.push_back(soundData);
 	}
-
-	alCall(alGenSources, 1, &soundData->source);
-	alCall(alSourcei, soundData->source, AL_BUFFER, m_library[effectIndex].buffer);
-
-	soundData->id = genID();
-	soundData->startPlaying = true;
-	soundData->instanceVolume = volume;
-	soundData->instancePitch = pitch;
-	soundData->effectsEnabled = false;
-
-	alCall(alSourcei, soundData->source, AL_SOURCE_RELATIVE, true);
-	alCall(alSourcef, soundData->source, AL_MAX_GAIN, m_maxGain);
-	alCall(alSourcef, soundData->source, AL_MIN_GAIN, m_minGain);
-	m_playlist.push_back(soundData);
 
 	m_mtx.unlock();
 }
@@ -533,35 +481,26 @@ void AudioController::quickPlay3D(std::string sound, float3 position, float volu
 {
 	m_mtx.lock();
 
-	std::shared_ptr<SoundData> soundData = std::make_shared<SoundData>();
+	ALuint buffer = m_audioFileManager.getSoundBuffer(sound);
 
-	int effectIndex = findEffect(sound);
-	if (effectIndex == -1)
+	if (buffer != 0)
 	{
-		// not found in library
-		if (load(sound) == false)
-		{
-			m_mtx.unlock();
-			return; // failed
-		}
+		std::shared_ptr<SoundData> soundData = std::make_shared<SoundData>();
 
-		effectIndex = (int)m_library.size() - 1;
+		alCall(alGenSources, 1, &soundData->source);
+		alCall(alSourcei, soundData->source, AL_BUFFER, buffer);
+
+		soundData->id = genID();
+		soundData->startPlaying = true;
+		soundData->instanceVolume = volume;
+		soundData->instancePitch = pitch;
+
+		alCall(alSourcei, soundData->source, AL_SOURCE_RELATIVE, false);
+		alCall(alSource3f, soundData->source, AL_POSITION, position.x, position.y, -position.z);
+		alCall(alSourcef, soundData->source, AL_MAX_GAIN, m_maxGain);
+		alCall(alSourcef, soundData->source, AL_MIN_GAIN, m_minGain);
+		m_playlist.push_back(soundData);
 	}
-
-	alCall(alGenSources, 1, &soundData->source);
-	alCall(alSourcei, soundData->source, AL_BUFFER, m_library[effectIndex].buffer);
-
-
-	soundData->id = genID();
-	soundData->startPlaying = true;
-	soundData->instanceVolume = volume;
-	soundData->instancePitch = pitch;
-
-	alCall(alSourcei, soundData->source, AL_SOURCE_RELATIVE, false);
-	alCall(alSource3f, soundData->source, AL_POSITION, position.x, position.y, -position.z);
-	alCall(alSourcef, soundData->source, AL_MAX_GAIN, m_maxGain);
-	alCall(alSourcef, soundData->source, AL_MIN_GAIN, m_minGain);
-	m_playlist.push_back(soundData);
 
 	m_mtx.unlock();
 }

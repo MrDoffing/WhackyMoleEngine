@@ -11,23 +11,12 @@ class AudioController
 private:
 	friend class Sound;
 
-	// -- Private Structs --
-	struct SoundTemplate
-	{
-		ALuint buffer = 0;
-		std::string name;
-	};
-
-
 	// -- Private Variables --
 	static AudioController m_this;
-	EffectMixer* m_effectMixer = nullptr;
 	SoundID m_idBank = 0;
 	std::mutex m_mtx;
 
-	const std::string m_pre_path = "Assets/Sounds/";
-	const std::string m_fileEnding = ".wav";
-
+	EffectMixer* m_effectMixer = nullptr;
 	AudioFileManager m_audioFileManager;
 
 	ALCdevice* m_audioDevice;
@@ -43,7 +32,6 @@ private:
 	float m_musicVolume = 0.5f;
 	float m_effectsVolume = 0.5f;
 
-	std::vector<SoundTemplate> m_library;
 	std::vector<std::shared_ptr<SoundData>> m_playlist;
 	std::vector<std::shared_ptr<SoundEvent>> m_eventQueue;
 
@@ -52,12 +40,11 @@ private:
 
 	// -- Private Functions --
 	int findID(SoundID id) const;
-	int findEffect(std::string sound) const;
+	
 	std::weak_ptr<SoundData> createSoundData(std::string sound, SoundType type = SoundType::Effect);
 	void deleteSoundData(unsigned int index);
 	void pushSoundEvent(std::shared_ptr<SoundEvent> soundEvent);
 
-	bool load(std::string sound);
 	void setTimeOffset(SoundID id, float time);
 
 	void resetModifiedValues(std::shared_ptr<SoundData> data);

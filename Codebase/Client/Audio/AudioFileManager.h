@@ -15,34 +15,35 @@ private:
 		drwav_uint64 getTotalSamples() { return totalPCMFrameCount * channels; }
 	};
 
-	/*struct SoundTemplate
+	struct SoundBuffer
 	{
 		ALuint buffer = 0;
 		std::string name;
-	};*/
+	};
 
 
-
+	// -- Private Variables --
 	const std::string m_folderPath = "Assets/Sounds/";
-	const std::string m_SuportedFileFormats[3] = {
+	const std::string m_fileEnding = ".wav";
+	/*const std::string m_SuportedFileFormats[3] = {  // Migth add suport for these later
 		".wav",
 		".mp3",
 		".flac"
-	};
+	};*/
 
-	//std::vector<SoundTemplate> m_library;
+	std::vector<SoundBuffer> m_library;
 
 
+	// -- Private Functions --
+	int findSoundBuffer(const std::string& sound) const;
 	ALenum getAlFormat(int numChannels);
-	//ALuint readFile(const std::string& sound);
-
-	//ALuint readFile(const std::string& path);
-	//bool load(std::string sound);
+	ALuint readFile(const std::string& path);
+	int load(const std::string& sound);
 
 public:
 	AudioFileManager();
 	~AudioFileManager();
 
-	ALuint readFile(const std::string& path);
-	//bool load(std::string sound);
+	void clearSoundLibrary();
+	ALuint getSoundBuffer(const std::string& sound);
 };
