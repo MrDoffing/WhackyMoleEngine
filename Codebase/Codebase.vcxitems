@@ -14,6 +14,7 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\AudioFileManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\AudioDebug.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\EffectMixer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\AttenuationFunctions.h" />
@@ -241,6 +242,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\SoundLab.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\AudioFileManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\AudioDebug.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\EffectMixer.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\AttenuationFunctions.cpp" />

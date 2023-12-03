@@ -4,6 +4,7 @@
 #include "SoundData.h"
 #include "EffectMixer.h"
 #include "AudioDebug.h"
+#include "AudioFileManager.h"
 
 class AudioController 
 {
@@ -26,6 +27,8 @@ private:
 
 	const std::string m_pre_path = "Assets/Sounds/";
 	const std::string m_fileEnding = ".wav";
+
+	AudioFileManager m_audioFileManager;
 
 	ALCdevice* m_audioDevice;
 	ALCcontext* m_audioContext;
@@ -55,7 +58,7 @@ private:
 	void pushSoundEvent(std::shared_ptr<SoundEvent> soundEvent);
 
 	bool load(std::string sound);
-	ALuint readFile(const std::string& path);
+	//ALuint readFile(const std::string& path);
 	void setTimeOffset(SoundID id, float time);
 
 	void resetModifiedValues(std::shared_ptr<SoundData> data);

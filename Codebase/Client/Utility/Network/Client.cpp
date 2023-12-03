@@ -692,7 +692,7 @@ void Client::attemptConnection()
 {
 	if (m_serverIp == 0)
 		return;
-	ServerConnection::connect(m_serverIp, SERVER_PORT, sf::seconds(5));
+	ServerConnection::connect(m_serverIp, SERVER_PORT);
 	m_isAttemptingToConnect = true;
 }
 
