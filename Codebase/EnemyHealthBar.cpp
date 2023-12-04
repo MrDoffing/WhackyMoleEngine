@@ -10,8 +10,8 @@ EnemyHealthBar::EnemyHealthBar()
 	m_backgroundColor = { 0x2e222f, 0.5f };
 	m_healthColor = { 0xae2334, 1.f };
 	m_oldHealthColor = { 0xffeeee, 1.f };
-
-	m_backgroundBar = D2D1::RectF(-120, -15, 120, 15); 
+	
+	m_backgroundBar = D2D1::RectF(-120, 20, 120, 40); 
 	m_healthBar = m_backgroundBar;
 	m_oldHealthBar = m_backgroundBar;
 	m_oldHealthBar.right = getBarPosition(1);
@@ -37,6 +37,26 @@ void EnemyHealthBar::updateAnimation(float dt)
 
 void EnemyHealthBar::draw(const D2D1::Matrix3x2F& transform)
 {
+	if (ImGui::BeginMainMenuBar())		// to try out bar size. remember to comment out when merging
+	{
+		if (ImGui::BeginMenu("Health bar"))
+		{
+			static bool cosumisation = false;
+			ImGui::Checkbox("Enable cosumization", &cosumisation);
+			if (cosumisation)
+			{
+				ImGui::DragFloat("left", &m_backgroundBar.left);
+				ImGui::DragFloat("right", &m_backgroundBar.right);
+				ImGui::DragFloat("top", &m_backgroundBar.top);
+				ImGui::DragFloat("bottom", &m_backgroundBar.bottom);
+				updateBarSizes();
+			}
+			ImGui::EndMenu();
+		}
+		ImGui::EndMainMenuBar();
+	}
+
+
 	Graphics2D::SetTransform(transform);
 
 	setBrush(m_backgroundColor);
@@ -70,6 +90,19 @@ void EnemyHealthBar::setHealth(float healthPercentage)
 
 	m_currentHealthPercentage = healthPercentage;
 	m_healthBar.left = getBarPosition(healthPercentage);
+}
+
+// temp
+void EnemyHealthBar::updateBarSizes()
+{
+	m_healthBar = m_backgroundBar;
+	m_healthBar.left = getBarPosition(m_currentHealthPercentage);
+
+	m_oldHealthBar = D2D1::RectF(
+		getBarPosition(m_oldHealthPercentage),
+		m_backgroundBar.top,
+		getBarPosition(m_currentHealthPercentage),
+		m_backgroundBar.bottom);
 }
 
 float EnemyHealthBar::getBarPosition(float percentage)
@@ -169,7 +202,8 @@ void EnemyHealthbarRenderer::draw()
 		float4 hPos;
 		if (camera.isPointInsideFrustum(position, hPos))
 		{
-			float3 drawPosition = position + float3::Transform(float3(0, 0.21f, 0), enemy->getRotationMatrix());
+			const float3 m_hoveringText_offset = float3(0, 0.17f, 0); // taken from SceneManager::drawTextAboveEnemy
+			float3 drawPosition = position + float3::Transform(m_hoveringText_offset, enemy->getRotationMatrix());
 			camera.isPointInsideFrustum(drawPosition, hPos);
 
 			float2 uv = float2(Map(hPos.x, -1, 1, 0, 1), 1 - Map(hPos.y, -1, 1, 0, 1)); // transform [-1, 1] -> [0, 1]
@@ -182,5 +216,7 @@ void EnemyHealthbarRenderer::draw()
 			m_healthBars[id]->render();
 		}
 	}
+
+
 }
 

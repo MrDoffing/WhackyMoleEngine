@@ -24,6 +24,7 @@ public:
 	EnemyHealthBar();
 	void updateAnimation(float dt);
 	void setHealth(float healthPercentage);
+	void updateBarSizes();
 };
 
 class EnemyHealthbarRenderer : public SceneItem
