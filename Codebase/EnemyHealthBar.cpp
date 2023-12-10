@@ -11,7 +11,7 @@ EnemyHealthBar::EnemyHealthBar()
 	m_healthColor = { 0xae2334, 1.f };
 	m_oldHealthColor = { 0xffeeee, 1.f };
 	
-	m_backgroundBar = D2D1::RectF(-120, 20, 120, 40); 
+	m_backgroundBar = D2D1::RectF(-200, 40, 200, 80); 
 	m_healthBar = m_backgroundBar;
 	m_oldHealthBar = m_backgroundBar;
 	m_oldHealthBar.right = getBarPosition(1);
@@ -56,6 +56,8 @@ void EnemyHealthBar::draw(const D2D1::Matrix3x2F& transform)
 		ImGui::EndMainMenuBar();
 	}
 
+	if (m_currentHealthPercentage <= 0)
+		return;
 
 	Graphics2D::SetTransform(transform);
 
@@ -138,6 +140,21 @@ void EnemyHealthbarRenderer::updateHealthBars()
 	}
 }
 
+bool EnemyHealthbarRenderer::isOccluded(float3 position)
+{
+	Camera& camera = Graphics::getInstance()->getActiveCamera();
+
+	float distance = (position - camera.getPosition()).Length();
+	float3 rayPoint = camera.getPosition();
+	float3 rayDir = position - rayPoint;
+	rayDir.Normalize();
+	float3 intersectionPoint, intersectionNormal;
+	float rayLength = distance;
+	bool occluded = getScene()->m_mc->raycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal) && rayLength < distance;
+
+	return occluded;
+}
+
 
 EnemyHealthbarRenderer::EnemyHealthbarRenderer()
 {
@@ -197,22 +214,31 @@ void EnemyHealthbarRenderer::draw()
 	for (std::shared_ptr<EnemyPlayer> enemy : scene->m_enemyDummies)
 	{
 		float3 position = enemy->getPosition();
-		//player->
 		int id = (int)enemy->getClientID();
 		float4 hPos;
-		if (camera.isPointInsideFrustum(position, hPos))
+		
+
+		if (!isOccluded(position) && camera.isPointInsideFrustum(position, hPos))
 		{
+			// Calc where on screen to draw
 			const float3 m_hoveringText_offset = float3(0, 0.17f, 0); // taken from SceneManager::drawTextAboveEnemy
 			float3 drawPosition = position + float3::Transform(m_hoveringText_offset, enemy->getRotationMatrix());
-			camera.isPointInsideFrustum(drawPosition, hPos);
+			camera.isPointInsideFrustum(drawPosition, hPos);	// get screenpos of position above enemy head
 
 			float2 uv = float2(Map(hPos.x, -1, 1, 0, 1), 1 - Map(hPos.y, -1, 1, 0, 1)); // transform [-1, 1] -> [0, 1]
 			float2 fSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 			float2 screenCoord = uv * fSize;
-
 			m_healthBars[id]->setTranslation(screenCoord);
-			// todo range
-			// todo scale
+
+			// Calc how big 
+			const float2 m_hoveringText_scaleRange = float2(0.28f, 0.456f);
+			const float2 m_hoveringText_distanceRange = float2(1.f, 10.f);
+
+			float distance = (camera.getPosition() - position).Length();
+			float scale = Clamp<float>(distance, m_hoveringText_distanceRange.x, m_hoveringText_distanceRange.y);
+			scale = Map(scale, m_hoveringText_distanceRange.x, m_hoveringText_distanceRange.y, m_hoveringText_scaleRange.y, m_hoveringText_scaleRange.x);
+			m_healthBars[id]->setScale(scale);
+
 			m_healthBars[id]->render();
 		}
 	}

@@ -33,6 +33,7 @@ private:
 	std::map<int /* clientId */, std::shared_ptr<EnemyHealthBar>> m_healthBars;	// map in case event based updates later
 
 	void updateHealthBars();
+	bool isOccluded(float3 position);
 public:
 	EnemyHealthbarRenderer();
 
