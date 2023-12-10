@@ -191,10 +191,9 @@ void Dynamite::explode()
 	float3 explosionPosition = getPosition();
 
 	Scene::ExplodingLight expLight;
-	expLight.m_expLight.setDiffuseColor(getColor() * 2.0f);
-	expLight.m_expLight.setSpecularColor(float3(1.f, 1.f, 1.f));
+	expLight.m_expLight.setColor(getColor());
+	expLight.m_expLight.setIntensity(3.2f * 2.f);
 	expLight.m_expLight.setPosition(explosionPosition);
-	expLight.m_expLight.setRadius(5.f);
 	scene->m_explodingLights.push_back(expLight);
 
 	if (m_owner == Client::getInstance()->getClientId())

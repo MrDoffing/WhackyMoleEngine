@@ -108,6 +108,15 @@ private:
 		float scale = 10.f;
 	} editInfo;
 
+	struct VoronoiColoringParams {
+		int nrOfPalettePoints = 7;
+		int nrOfVoronoiPoints = 2000;
+		float paletteBlurExponent = 10000.f;
+	} m_voronoiColoringParams;
+	std::vector<VoronoiPoint> m_voronoiPoints;
+	void setupVoronoiColoring();
+	void updateVoronoiColoring();
+
 private:
 
 	void initDataTexture(int sizeX, int sizeY, int sizeZ);
@@ -148,6 +157,9 @@ public:
 	float3 getDataFieldFlow(float3 worldPos, float localGridStepSize = 1.f); // gets normal based on neighboring data cells, based on central difference
 	float3 getDataFieldFlow(int3 pixelIdx, float localGridStepSize = 1.f); // gets normal based on neighboring data cells, based on central difference
 	void visualizeDataField();
+
+	float3 sampleTerrainColor(float3 worldPosition);
+	float3 sampleTerrainColor_localSpace(float3 localPosition);
 
 	// Octree
 	void initOctree();

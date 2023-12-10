@@ -310,7 +310,7 @@ void MineralShard::update(double dt)
 
 		// update light params
 		m_lightTimer += (float)dt;
-		m_light.setRadius(Map(cos((m_lightTimer + m_lightTimerOffset) * DirectX::XM_2PI * m_lightWavesPerSec), -1, 1, m_lightRadiusRange.x, m_lightRadiusRange.y));
+		m_light.setIntensity(Map(cos((m_lightTimer + m_lightTimerOffset) * DirectX::XM_2PI * m_lightWavesPerSec), -1, 1, m_lightIntensityRange.x, m_lightIntensityRange.y));
 		m_light.setPosition(getPosition() + float3(0, 0.1f, 0));
 	}
 
@@ -346,8 +346,7 @@ void MineralShard::setColor(float3 color)
 {
 	m_mesh.setColor(color);
 
-	m_light.setDiffuseColor(color);
-	m_light.setSpecularColor(color);
+	m_light.setColor(color);
 }
 
 std::string MineralShard::getModelName() const

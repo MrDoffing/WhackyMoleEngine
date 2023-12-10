@@ -96,10 +96,49 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 
 		VertexData vertexData;
 
+		// Sample terrain color
+		float3 triAvgPos = float3::Transform((tri[0] + tri[1] + tri[2]) / 3, getMatrix());
+		float closestVoiPoint = 0;
+		VoronoiPoint pickedVoiPoint;
+		for (size_t iv = 0; iv < m_voronoiPointsPtr->size(); iv++)
+		{
+			float dist = (m_voronoiPointsPtr->at(iv).pos - triAvgPos).Length();
+			if (iv == 0 || dist < closestVoiPoint) {
+				closestVoiPoint = dist;
+				pickedVoiPoint = m_voronoiPointsPtr->at(iv);
+			}
+		}
+
+		// Color
+		float3 floorColor = pickedVoiPoint.color * 1.3f;
+		float3 wallColor = pickedVoiPoint.color * 1.0f;
+		float3 ceilColor = pickedVoiPoint.color * 0.85f;
+		float dotUp = norm.Dot(float3::Up); // 1=floor, 0=wall, -1=ceiling
+		float3 color;
+		float floorDotThreshold = 0.6f;
+		float ceilingDotThreshold = -0.6f;
+		if (dotUp > 0) {
+			float mix = Clamp<float>(Map(dotUp, floorDotThreshold - 0.1f, floorDotThreshold + 0.1f, 0, 1), 0, 1);
+			color = Lerp<float3>(wallColor, floorColor, mix);
+		}
+		else {
+			float mix = Clamp<float>(Map(dotUp, ceilingDotThreshold - 0.1f, ceilingDotThreshold + 0.1f, 0, 1), 0, 1);
+			color = Lerp<float3>(ceilColor, wallColor, mix);
+		}
+		color *= RandomFloat(0.98f, 1.02f); // slight bump to color
+		// Roughness
+		float floorRoughness = 1.0f;
+		float wallAndCeilRoughness = 0.5f;
+		float roughness = (dotUp > floorDotThreshold ? floorRoughness : wallAndCeilRoughness);
+
+		// Set triangle data
 		for (int ip = 0; ip < 3; ip++)
 		{
 			vertexData.position = tri[ip];
 			vertexData.normal = norm;
+			vertexData.color = color;
+			vertexData.roughness = roughness;
+			vertexData.metallicness = 0.f;
 
 			m_vertexBuffer.push_back(vertexData);
 		}

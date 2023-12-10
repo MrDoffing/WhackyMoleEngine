@@ -47,7 +47,7 @@ private:
 	DrawableMesh m_rayTestMesh;
 	float3 ray_pos, ray_dir = float3(0, 0, 1);
 
-	Spotlight m_spotlight = Spotlight(float3(5, 5, 5), float3(0, 0, 1), 10, DirectX::XM_PI / 5, 1, float3(1.f), float3(1.f));
+	Spotlight m_spotlight = Spotlight(float3(5, 5, 5), 32.f, float3(1.f), float3(0, 0, 1), DirectX::XM_PI / 5, 1);
 
 	DrawableAnimation m_animation;
 	DrawableAnimation m_animation2;
@@ -57,6 +57,10 @@ private:
 
 	DrawableAnimation m_pickaxeMeshTest;
 	DrawableAnimation m_pickaxeAnimatedTest;
+
+	static const int m_matTestWidth = 8;
+	std::vector<DrawableMesh> m_materialTestSpheres;
+	std::vector<PointLight> m_matTestLights;
 
 public:
 	TestingState();

@@ -124,9 +124,21 @@ void Mesh::addVertex(const Mesh::Vertex& vert)
 	m_vertexBuffer.push_back(vert);
 }
 
+void Mesh::setVertices(const std::vector<Vertex>& vertices)
+{
+	m_vertexBuffer.resize(vertices.size());
+	memcpy(m_vertexBuffer.data(), vertices.data(), sizeof(Vertex) * vertices.size());
+}
+
 void Mesh::addMatertial(const Mesh::Material& newMaterial)
 {
 	m_materialsVertexBuffer.push_back(newMaterial);
+}
+
+void Mesh::setMaterials(const std::vector<Mesh::Material>& materials)
+{
+	m_materialsVertexBuffer.resize(materials.size());
+	memcpy(m_materialsVertexBuffer.data(), materials.data(), sizeof(Mesh::Material) * materials.size());
 }
 
 void Mesh::setupFromData()
@@ -239,4 +251,9 @@ bool Mesh::getRandomPointOnMesh(float3& position, float3& normal) const
 VertexBuffer<Mesh::Material>& Mesh::getMaterialVertexBuffer()
 {
 	return m_materialsVertexBuffer;
+}
+
+VertexBuffer<Mesh::Vertex>& Mesh::getVertexBuffer()
+{
+	return m_vertexBuffer;
 }

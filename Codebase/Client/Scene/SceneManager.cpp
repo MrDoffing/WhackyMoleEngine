@@ -670,6 +670,21 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 		tempMinerals[i]->setNetworkId(m_mineralNetIDCount++);
 	}
 	MineralPlacer::placeMinerals(*m_scene.m_mc.get(), nrOfMinerals, tempMinerals);
+	for (int i = 0; i < tempMinerals.size(); i++)
+	{
+		//float3 rgbColor = 1.25f * Normalize(m_scene.m_mc->sampleTerrainColor(tempMinerals[i]->getPosition()));
+		float3 rgbColor = m_scene.m_mc->sampleTerrainColor(tempMinerals[i]->getPosition());
+		rgbColor.x = Clamp<float>(rgbColor.x, 0, 1);
+		rgbColor.y = Clamp<float>(rgbColor.y, 0, 1);
+		rgbColor.z = Clamp<float>(rgbColor.z, 0, 1);
+		float3 hsvColor = rgb2hsv(rgbColor);
+		float3 mineralColor = hsv2rgb(float3(hsvColor.x, 0.9f, hsvColor.z));
+		float3 lightColor = hsv2rgb(float3(hsvColor.x, 0.6f, hsvColor.z));
+		tempMinerals[i]->setColor(mineralColor);
+		tempMinerals[i]->setLightColor(lightColor);
+		//tempMinerals[i]->setColor(m_scene.m_mc->sampleTerrainColor(tempMinerals[i]->getPosition()));
+
+	}
 
 	// decorative objects generation and placement
 	const std::vector<std::shared_ptr<DecorationObject>>* decor = m_scene.getGameObjects<DecorationObject>();
@@ -928,6 +943,25 @@ void SceneManager::update(double dt)
 {
 	if ((Client::getInstance()->m_networkActive && Client::getInstance()->m_gameState == ClientGameState::offline))
 		return;
+
+	// DEBUG change intensity of all minerals
+	//if (ImGui::Begin("Light Debug")) {
+	//	static float2 lightIntensityRange;
+	//	ImGui::InputFloat2("Intensity Range", (float*)&lightIntensityRange);
+	//	if (ImGui::Button("Update Lights")) {
+	//		const std::vector<std::shared_ptr<Mineral>>* minerals = m_scene.getGameObjects<Mineral>();
+	//		if (minerals) {
+	//			for (size_t i = 0; i < minerals->size(); i++)
+	//			{
+	//				std::shared_ptr<Mineral> mineral = minerals->at(i);
+	//				mineral->setLightColor(mineral->getColor());
+	//				mineral->setLightIntensity(RandomFloat(lightIntensityRange.x, lightIntensityRange.y));
+	//			}
+	//		}
+	//	}
+	//}
+	//ImGui::End();
+
 
 	IO* io = IO::get();
 	Physics* physics = Physics::get();

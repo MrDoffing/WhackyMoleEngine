@@ -67,7 +67,8 @@ private: // --- PRIVATE VARIABLES ---
 	{
 		Deferred_Albedo,
 		Deferred_Normal,
-		Deferred_Specular,
+		Deferred_Roughness,
+		Deferred_Metallicness,
 		Deferred_Emission,
 		Deferred_ViewPosition,
 		Deferred_Refraction,
@@ -80,6 +81,8 @@ private: // --- PRIVATE VARIABLES ---
 		Deferred_VolumetricLightBlurred,
 		Deferred_VolumetricLightDepth,
 		Deferred_Summarise,
+		Deferred_Summarise_FXAA,
+		Deferred_Summarise_Gamma,
 		NrOfDeferredViews,
 	};
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_deferredSRVs[DeferredResource::NrOfDeferredViews];
@@ -131,12 +134,12 @@ private: // --- PRIVATE VARIABLES ---
 	struct VolymetricLightSettings {
 		int pointlight_samples = 6;
 		int spotlight_samples = 10;
-		float pointlight_fogIntensity = 1.f;
-		float spotlight_fogIntensity = 5.f;
+		float pointlight_fogIntensity = 20.f;
+		float spotlight_fogIntensity = 100.f;
 		float absorbptionCoefficient_toEye = 0.2f;
-		float absorbptionCoefficient_pointlight = 8.f;
-		float absorbptionCoefficient_spotlight = 8.f;
-		float scatteringDeltaDistance = 0.075f;
+		float absorbptionCoefficient_pointlight = 1.f;
+		float absorbptionCoefficient_spotlight = 1.f;
+		float scatteringDeltaDistance = 1.f;
 		float4 fogColor = float4(1, 1, 1, 1);
 	};
 	ConstantBuffer<VolymetricLightSettings> m_cbuffer_volymetricLightSettings;
@@ -165,6 +168,7 @@ private: // --- PRIVATE VARIABLES ---
 
 	// Other Resources
 	ConstantBuffer<float4> m_cbuffer_screenSize;
+	ConstantBuffer<float4> m_cbuffer_gamma;
 	ConstantBuffer<float4> m_cbuffer_ambient;
 	ConstantBuffer<float4> m_cbuffer_screenCoords; // xy coord top left, zw coord bottom right
 	ConstantBuffer<float4> m_cbuffer_color;
@@ -206,6 +210,11 @@ private: // --- PRIVATE VARIABLES ---
 	// FXAA resources
 	bool m_enableFXAA = true;
 	ShaderSet m_shader_FXAA;
+
+	// Gamma Correction Resources
+	float m_gamma = 2.2f;
+	bool m_enableGammaCorrection = true;
+	ShaderSet m_shader_gammaCorrection;
 
 	// Scanning Effect Resources
 	ConstantBuffer<ScanningProperties> m_cbuffer_scannerProperties;
@@ -254,6 +263,7 @@ private:
 	void drawEditorGrid();
 	void drawDeferredSSAO();
 	void drawDeferredFXAA();
+	void drawDeferredGammaCorrection();
 	void drawDeferredBloom();
 	void drawDeferredGlow();
 	void drawDeferredSmallDepth();

@@ -8,7 +8,8 @@ struct input
 struct materialColor
 {
     float4 color : DIFFUSE;
-    float4 specular : SPECULAR;
+    float roughness : ROUGHNESS;
+    float metallicness : METALLICNESS;
     float4 emission : EMISSION;
 };
 
@@ -26,7 +27,8 @@ struct v2p
     float2 uv : TEXCOORD;
     float3 vNormal : NORMAL;
     float4 color : DIFFUSE;
-    float4 specular : SPECULAR;
+    float roughness : ROUGHNESS;
+    float metallicness : METALLICNESS;
     float4 emission : EMISSION;
 };
 
@@ -80,7 +82,8 @@ v2p main(input ip, materialColor mc, BoneData bd)
     output.vNormal = mul(float4(output.vNormal, 0), cb_viewMatrix).xyz; // view space
     output.vNormal = normalize(output.vNormal.xyz);
     output.color = mc.color;
-    output.specular = mc.specular;
+    output.roughness = mc.roughness;
+    output.metallicness = mc.metallicness;
     output.emission = mc.emission;
 
     return output;
