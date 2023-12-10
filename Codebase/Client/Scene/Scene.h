@@ -18,6 +18,7 @@
 #include "EnvironmentalAudioManager.h"
 #include "PathfindingManager.h"
 #include "MatchMusicManager.h"
+#include "CullingTrees.h"
 
 class Scene
 {
@@ -66,6 +67,9 @@ public:
 	// Player
 	PlayerClient m_player;
 	std::shared_ptr<SceneID> m_sceneId;
+
+	// Octree
+	Octree<std::shared_ptr<GameObject>> m_octree;
 
 	PathfindingManager m_pathfindingManager;
 

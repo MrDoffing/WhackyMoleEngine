@@ -1575,7 +1575,7 @@ void Graphics::drawSpotlights_batch()
 				float4 lightUVRect = m_spotlights_screenRect[iLight];
 				bool insideChunk = (lightUVRect.x < uvRect.z&& lightUVRect.y < uvRect.w&& lightUVRect.z > uvRect.x&& lightUVRect.w > uvRect.y);
 				bool correctTexture = (m_spotlights[iLight]->m_srv_lightCookie.Get() == nullptr);
-				bool useShadowMap = m_useShadowMapping & m_spotlights[iLight]->m_useShadowMapping;
+				bool useShadowMap = m_useShadowMapping && m_spotlights[iLight]->m_useShadowMapping;
 				if (insideChunk && correctTexture && !useShadowMap)
 				{
 					// Transform to view space
@@ -1661,7 +1661,7 @@ void Graphics::drawSpotlights_batch_cookie()
 					float4 lightUVRect = m_spotlights_screenRect[iLight];
 					bool insideChunk = (lightUVRect.x < uvRect.z&& lightUVRect.y < uvRect.w&& lightUVRect.z > uvRect.x&& lightUVRect.w > uvRect.y);
 					bool correctTexture = (m_spotlights[iLight]->m_srv_lightCookie.Get() == m_spotlight_cookieCollection[iTexture].Get());
-					bool useShadowMap = m_useShadowMapping & m_spotlights[iLight]->m_useShadowMapping;
+					bool useShadowMap = m_useShadowMapping && m_spotlights[iLight]->m_useShadowMapping;
 					if (insideChunk && correctTexture && !useShadowMap)
 					{
 						// Transform to view space
@@ -1758,7 +1758,7 @@ void Graphics::drawSpotlights_batch_volymetric()
 				float4 lightUVRect = m_spotlights_screenRect[iLight];
 				bool insideChunk = (lightUVRect.x < uvRect.z&& lightUVRect.y < uvRect.w&& lightUVRect.z > uvRect.x&& lightUVRect.w > uvRect.y);
 				bool usingVolymetricLight = m_spotlights[iLight]->m_useVolymetricLight;
-				bool useShadowMap = m_useShadowMapping & m_spotlights[iLight]->m_useShadowMapping;
+				bool useShadowMap = m_useShadowMapping && m_spotlights[iLight]->m_useShadowMapping;
 				if (insideChunk && usingVolymetricLight && !useShadowMap)
 				{
 					// Transform to view space
@@ -1841,7 +1841,7 @@ void Graphics::drawSpotlights_shadowMap()
 					float4 lightUVRect = m_spotlights_screenRect[iLight];
 					bool insideChunk = (lightUVRect.x < uvRect.z&& lightUVRect.y < uvRect.w&& lightUVRect.z > uvRect.x&& lightUVRect.w > uvRect.y);
 					bool correctTexture = (m_spotlights[iLight]->m_srv_lightCookie.Get() == nullptr);
-					bool useShadowMap = m_useShadowMapping & m_spotlights[iLight]->m_useShadowMapping;
+					bool useShadowMap = m_useShadowMapping && m_spotlights[iLight]->m_useShadowMapping;
 					if (insideChunk && correctTexture && useShadowMap)
 					{
 						// bind texture
@@ -1928,7 +1928,7 @@ void Graphics::drawSpotlights_shadowMap_cookie()
 					float4 lightUVRect = m_spotlights_screenRect[iLight];
 					bool insideChunk = (lightUVRect.x < uvRect.z&& lightUVRect.y < uvRect.w&& lightUVRect.z > uvRect.x&& lightUVRect.w > uvRect.y);
 					bool correctTexture = (m_spotlights[iLight]->m_srv_lightCookie.Get() != nullptr);
-					bool useShadowMap = m_useShadowMapping & m_spotlights[iLight]->m_useShadowMapping;
+					bool useShadowMap = m_useShadowMapping && m_spotlights[iLight]->m_useShadowMapping;
 					if (insideChunk && correctTexture && useShadowMap)
 					{
 						// bind texture
@@ -2022,7 +2022,7 @@ void Graphics::drawSpotlights_shadowMap_volymetric()
 				float4 lightUVRect = m_spotlights_screenRect[iLight];
 				bool insideChunk = (lightUVRect.x < uvRect.z&& lightUVRect.y < uvRect.w&& lightUVRect.z > uvRect.x&& lightUVRect.w > uvRect.y);
 				bool usingVolymetricLight = m_spotlights[iLight]->m_useVolymetricLight;
-				bool useShadowMap = m_useShadowMapping & m_spotlights[iLight]->m_useShadowMapping;
+				bool useShadowMap = m_useShadowMapping && m_spotlights[iLight]->m_useShadowMapping;
 				if (insideChunk && usingVolymetricLight && useShadowMap)
 				{
 					// bind texture

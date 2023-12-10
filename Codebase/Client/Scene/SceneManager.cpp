@@ -702,9 +702,21 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 		float3(0,-1,0),
 		float3(0,0,-1),
 	};
+	float boxWallWidth = 0.001f;
+	float3 boxScales[6] = {
+		float3(boxWallWidth,1,1),
+		float3(1,boxWallWidth,1),
+		float3(1,1,boxWallWidth),
+		float3(boxWallWidth,1,1),
+		float3(1,boxWallWidth,1),
+		float3(1,1,boxWallWidth),
+	};
+	float4x4 mcMatrix =	m_scene.m_mc->getMatrix();
 	for (size_t i = 0; i < 6; i++)
 	{
-		std::shared_ptr<ImpenetrableBox> box = std::make_shared<ImpenetrableBox>((boxPositions[i] * 0.98f + float3(0.5f)) * m_scene.m_mc->getScale(), m_scene.m_mc->getScale());
+		float3 pos = float3::Transform(float3(0.5f) + boxPositions[i] * 0.5f, mcMatrix);
+		float3 scale = boxScales[i] * m_scene.m_mc->getScale();
+		std::shared_ptr<ImpenetrableBox> box = std::make_shared<ImpenetrableBox>(pos, scale);
 		m_scene.addGameObject(box);
 	}
 
@@ -959,12 +971,12 @@ void SceneManager::update(double dt)
 	Profiler::stop();
 
 	// Update all gameobjects in scene
-	Profiler::start("GameObjects");
+	Profiler::start("Update Scene");
 	m_scene.update(dt);
+	Profiler::stop();
 
 	m_stationLocaliser.update(dt);
 	m_bombWarnings.update(dt);
-	Profiler::stop();
 
 #if DEV_MODE
 	static bool showSceneProperties = false;
@@ -1048,11 +1060,28 @@ void SceneManager::draw()
 	for (size_t i = 0; i < m_scene.m_explodingLights.size(); i++)
 		m_scene.m_explodingLights.at(i).m_expLight.draw();
 
-	// Draw all gameobjects in scene
-	Profiler::start("GameObjects");
-	for (size_t i = 0; i < m_scene.m_gameObjects->size(); i++)
-		m_scene.m_gameObjects->at(i)->draw();
-	Profiler::stop();
+	{ // Draw gameobjects in scene
+		// get camera
+		Camera& camera = Graphics::getInstance()->getActiveCamera();
+		// cull octree
+		std::vector<std::shared_ptr<GameObject>*> objects;
+		Profiler::start("Scene Culling");
+		m_scene.m_octree.cullElements(camera.getBoundingFrustum(), objects);
+		Profiler::stop();
+		// draw game objects
+		Profiler::start("GameObjects Draw");
+		if (!IO::keyDown(DirectX::Keyboard::L)) {
+			for (size_t i = 0; i < objects.size(); i++)
+				objects[i]->get()->draw();
+		}
+		else {
+			for (size_t i = 0; i < m_scene.m_gameObjects->size(); i++)
+				m_scene.m_gameObjects->at(i)->draw();
+		}
+		Profiler::stop();
+		Graphics::getInstance()->debugDraw_cullingTree(&m_scene.m_octree.getBaseNode(), camera.getBoundingFrustum());
+		
+	}
 }
 
 void SceneManager::drawUI()
@@ -1110,7 +1139,7 @@ void SceneManager::createCave()
 		// Create Worms
 		//createWorms(10);
 	}
-	}
+}
 
 SceneManager::SceneManager()
 {

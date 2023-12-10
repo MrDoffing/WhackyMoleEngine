@@ -96,10 +96,7 @@ void DepositStation::_draw(const float4x4& matrix)
 	m_pileAnimation.draw(matrix);
 
 	for (size_t i = 0; i < 2; i++)
-	{
-		m_spotLight[i].draw();
 		m_spotLightMesh[i].draw();
-	}
 
 	// draw chain	
 	Transformation t;
@@ -141,7 +138,7 @@ DepositStation::~DepositStation()
 
 DirectX::BoundingBox DepositStation::getLocalBoundingBox() const
 {
-	return DirectX::BoundingBox();
+	return m_mesh.getLocalBoundingBox();
 }
 
 void DepositStation::update(double dt)
@@ -229,6 +226,9 @@ void DepositStation::update(double dt)
 
 	// Update pile animation
 	updatePileAnimation(dt);
+
+	for (size_t i = 0; i < 2; i++)
+		m_spotLight[i].draw();
 }
 
 int DepositStation::getMineralAmount() const

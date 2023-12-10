@@ -242,7 +242,7 @@ void TestingState::update(double dt)
 	if (io->keyPressed(DirectX::Keyboard::Keys::Tab))
 	{
 		size_t activeCamera = Graphics::getInstance()->getActiveCameraIndex();
-		activeCamera = !activeCamera;
+		activeCamera = (size_t)!bool(activeCamera);
 		Graphics::getInstance()->setActiveCameraIndex((int)activeCamera);
 	}
 	// update camera movement

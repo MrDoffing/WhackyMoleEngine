@@ -20,7 +20,9 @@ Inherit this class for game entities.
 class GameObject : public Identifier, public DrawableObject, public SceneItem, public Taggable, public PhysicsObject, public NetworkObjectIdentifier
 {
 private:
+	friend class Scene;
 	bool m_markedForDeletion = false;
+	bool m_updateOctree = true; // lets scene class know this object need to update its octree item.
 	virtual void _draw(const float4x4& matrix) override = 0;
 	virtual void _update(double dt) {};
 
@@ -29,6 +31,9 @@ private:
 
 	virtual void read_sceneNode_internal(std::ifstream& file) {}
 	virtual void write_sceneNode_internal(std::ofstream& file) {}
+
+	void onTransformChange() override;
+	virtual void _onTransformChange() {}
 
 protected:
 

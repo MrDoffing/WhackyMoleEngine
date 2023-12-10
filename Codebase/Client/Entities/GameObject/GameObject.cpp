@@ -14,6 +14,12 @@ void GameObject::onExternalMessage(int type, NetworkID networkId_sender, DataStr
 {
 }
 
+void GameObject::onTransformChange()
+{
+	m_updateOctree = true;
+	_onTransformChange();
+}
+
 void GameObject::update(double dt)
 {
 	_update(dt);

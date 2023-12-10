@@ -13,6 +13,8 @@ private:
 private:
 	void setParent(ObjectNode* node);
 
+	virtual void onTransformChange() override {}
+
 protected:
 	bool m_isRoot = false;
 

@@ -47,8 +47,6 @@ void MineralShard::_draw(const float4x4& matrix)
 
 	float dist = float3::DistanceSquared(Graphics::getInstance()->getActiveCamera().getPosition(), getPosition());
 	Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance, -dist, RenderingSection::RefractionRendering);
-
-	m_light.draw();
 }
 
 void MineralShard::fillPipelineInstances()
@@ -233,7 +231,7 @@ void MineralShard::onExternalMessage(int type, NetworkID networkId_sender, DataS
 
 DirectX::BoundingBox MineralShard::getLocalBoundingBox() const
 {
-	return DirectX::BoundingBox();
+	return m_mesh.getLocalBoundingBox();
 }
 
 void MineralShard::update(double dt)
@@ -260,7 +258,7 @@ void MineralShard::update(double dt)
 			}
 
 			// Handle odd case when falling of world
-			if (getPosition().y < 0)
+			if (getPosition().y < -1.0f)
 			{
 				markForDeletion(); // delete if below terrain
 				ErrorLogger::logWarning("Mineral fell below ground!");
@@ -315,6 +313,8 @@ void MineralShard::update(double dt)
 		m_light.setRadius(Map(cos((m_lightTimer + m_lightTimerOffset) * DirectX::XM_2PI * m_lightWavesPerSec), -1, 1, m_lightRadiusRange.x, m_lightRadiusRange.y));
 		m_light.setPosition(getPosition() + float3(0, 0.1f, 0));
 	}
+
+	m_light.draw();
 }
 
 void MineralShard::addForce(float3 force)

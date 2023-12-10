@@ -6,6 +6,7 @@
 #include "ImpenetrableBox.h"
 #include "Mineral.h"
 #include "Worm.h"
+#include "Profiler.h"
 
 void Scene::addGameObject(std::shared_ptr<GameObject> obj)
 {
@@ -31,6 +32,8 @@ void Scene::addGameObject(std::shared_ptr<GameObject> obj)
 			if (obj->hasTag((Taggable::Tag)i))
 				m_gameObjects_tagReference[i]->push_back(obj);
 		}
+		// add to octree
+		m_octree.add(obj->getBoundingBox(), obj, true);
 
 		obj->onInitilization();
 	}
@@ -86,6 +89,8 @@ void Scene::removeGameObject(size_t idx)
 	}
 	// remove from list
 	m_gameObjects->erase(m_gameObjects->begin() + idx);
+	// remove from octree
+	m_octree.remove(obj);
 }
 
 void Scene::resizeClassIDList(size_t size)
@@ -244,11 +249,23 @@ void Scene::init()
 
 void Scene::update(double dt)
 {
+	// update game objects
+	Profiler::start("Update GameObjects");
 	for (size_t i = 0; i < m_gameObjects->size(); i++)
 		m_gameObjects->at(i)->update(dt);
+	Profiler::stop();
 	cleanGameObjectList(); // remove all gameobject marked for deletion
 	collectMessages();
-	
+	// update octree
+	Profiler::start("Update Octree");
+	for (size_t i = 0; i < m_octree.size(); i++) {
+		if (m_octree[i]->m_updateOctree) {
+			m_octree[i]->m_updateOctree = false;
+			m_octree.updateElement(i, m_octree[i]->getBoundingBox(), true);
+		}
+	}
+	Profiler::stop();
+
 	m_pathfindingManager.update(dt);
 
 	m_musicManager.update(dt);
@@ -309,6 +326,8 @@ std::shared_ptr<GameObject> Scene::raycast(float3 rayPosition, float3 rayDirecti
 
 Scene::Scene()
 {
+	m_octree.initilize(DirectX::BoundingBox(float3(0, 0, 0), float3(0, 0, 0)), 4, 5, 0);
+
 	m_gameObjects = std::make_shared<std::vector<std::shared_ptr<GameObject>>>();
 	for (size_t i = 0; i < Taggable::Tag::NrOfTags; i++)
 		m_gameObjects_tagReference[i] = std::make_shared<std::vector<std::shared_ptr<GameObject>>>();

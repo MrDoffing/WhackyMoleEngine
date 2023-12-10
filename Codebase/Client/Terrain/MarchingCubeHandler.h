@@ -5,6 +5,7 @@
 #include "CaveCarver.h"
 #include "GameObject.h"
 #include "Graphics.h"
+#include "MeshRepository.h"
 
 // forward decarations
 class Physics;
@@ -31,21 +32,33 @@ private:
 
 	struct DecorCollection {
 		std::string m_name;
+		std::shared_ptr<MeshResource> resource = nullptr;
 		struct DecorInstance {
 			float4x4 matrix;
 			float3 color;
+			bool drawed = false; // keeps track if instance has been drawed during frame
+			bool visibility = true; // determines if instance is visible
 		};
 		std::vector<DecorInstance> m_instances;
-		DecorCollection(std::string name) : m_name(name) {}
+		DecorCollection(std::string name = "") : m_name(name) {
+			resource = MeshRepository::getInstance()->get(name);
+		}
 	};
 	std::vector<DecorCollection> m_decor;
-
 
 	std::bitset<s_totalCubes> m_marchingCubeQueueLookup; // quick way of checking if cube data is updated. Used together with queue.
 	std::vector<int3> m_marchingCubeQueue;
 	std::list<int3> m_oldIDs;	// last frame's active IDs
 
-	std::shared_ptr<DrawableOctree<MarchingCube*>> m_octree = std::make_shared<DrawableOctree<MarchingCube*>>(); // contains references to marching cube chunks
+	struct OctreeItem {
+		MarchingCube* mcPtr = nullptr;
+		struct DecorRef {
+			size_t decorCollIdx = 0;
+			size_t decorInstIdx = 0;
+		};
+		std::vector<DecorRef> decorRefs;
+	};
+	std::shared_ptr<DrawableOctree<OctreeItem>> m_octree = std::make_shared<DrawableOctree<OctreeItem>>(); // contains references to marching cube chunks
 	CubeRayCastInfo m_rayInfo = { 0 };
 
 	std::shared_ptr<TERRAINDATATYPE[]> m_terrainData;	// Basicly a 3D texture
