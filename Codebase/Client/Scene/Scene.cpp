@@ -33,7 +33,10 @@ void Scene::addGameObject(std::shared_ptr<GameObject> obj)
 				m_gameObjects_tagReference[i]->push_back(obj);
 		}
 		// add to octree
-		m_octree.add(obj->getBoundingBox(), obj, true);
+		if (obj->m_useOctree)
+			m_octree.add(obj->getBoundingBox(), obj, true);
+		else
+			m_nonCulledObjects.push_back(obj);
 
 		obj->onInitilization();
 	}
@@ -90,7 +93,17 @@ void Scene::removeGameObject(size_t idx)
 	// remove from list
 	m_gameObjects->erase(m_gameObjects->begin() + idx);
 	// remove from octree
-	m_octree.remove(obj);
+	if (obj->m_useOctree)
+		m_octree.remove(obj);
+	else {
+		for (size_t i = 0; i < m_nonCulledObjects.size(); i++)
+		{
+			if (m_nonCulledObjects[i] == obj) {
+				m_nonCulledObjects.erase(m_nonCulledObjects.begin() + i);
+				break;
+			}
+		}
+	}
 }
 
 void Scene::resizeClassIDList(size_t size)
@@ -249,6 +262,7 @@ void Scene::init()
 
 void Scene::update(double dt)
 {
+	Profiler::start("Update Scene");
 	// update game objects
 	Profiler::start("Update GameObjects");
 	for (size_t i = 0; i < m_gameObjects->size(); i++)
@@ -269,11 +283,54 @@ void Scene::update(double dt)
 	m_pathfindingManager.update(dt);
 
 	m_musicManager.update(dt);
+
+	Profiler::stop(); // update scene
+}
+
+void Scene::draw()
+{
+	Profiler::start("Scene Draw");
+	Profiler::start("MarchingCube");
+	m_mc->draw();
+	Profiler::stop(); // MarchingCube
+	m_player.draw();
+
+	if (m_heldDynamite != nullptr)
+		m_heldDynamite->draw();
+
+	for (size_t i = 0; i < m_enemyDummies.size(); i++)
+		m_enemyDummies[i]->draw();
+	for (size_t i = 0; i < m_explodingLights.size(); i++)
+		m_explodingLights.at(i).m_expLight.draw();
+
+	{ // Draw gameobjects in scene
+		// get camera
+		Camera& camera = Graphics::getInstance()->getActiveCamera();
+		// cull octree
+		std::vector<std::shared_ptr<GameObject>*> objects;
+		Profiler::start("Octree Culling");
+		m_octree.cullElements(camera.getBoundingFrustum(), objects);
+		Profiler::stop();
+		// draw game objects
+		Profiler::start("Draw Calls");
+		for (size_t i = 0; i < objects.size(); i++)
+			objects[i]->get()->draw();
+		Profiler::stop();
+		if (m_showOctree)
+			Graphics::getInstance()->debugDraw_cullingTree(&m_octree.getBaseNode(), camera.getBoundingFrustum());
+		// Draw non culled game objects
+		for (size_t i = 0; i < m_nonCulledObjects.size(); i++)
+			m_nonCulledObjects[i]->draw();
+
+	}
+	Profiler::stop(); // Scene Draw
 }
 
 void Scene::imgui_properties()
 {
 	ImGui::Text("GameObjects: %i", m_gameObjects->size());
+	ImGui::Text("Culled/Unculled Object Count: %i / %i", m_gameObjects->size()-m_nonCulledObjects.size(), m_nonCulledObjects.size());
+	ImGui::Checkbox("Show Octree", &m_showOctree);
 	if (ImGui::TreeNode("ClassID References"))
 	{
 		for (size_t i = 0; i < m_gameObjects_classIDReference.size(); i++)

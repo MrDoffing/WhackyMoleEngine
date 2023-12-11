@@ -23,6 +23,7 @@ private:
 	friend class Scene;
 	bool m_markedForDeletion = false;
 	bool m_updateOctree = true; // lets scene class know this object need to update its octree item.
+	bool m_useOctree = true;
 	virtual void _draw(const float4x4& matrix) override = 0;
 	virtual void _update(double dt) {};
 
@@ -64,6 +65,10 @@ public:
 	void read_sceneNode(std::ifstream& file);
 	void write_sceneNode(std::ofstream& file);
 
-	GameObject(ClassID classID, PhysicsType type);
+	// Parameters
+	//  - ClassID classID: The class identifier for this object. Ex. Identifier::GetClassID<YOUR_CLASS_HERE>().
+	//  - PhysicsType type: Enum defining if it is a static or dynamic physx object.
+	//  - bool useOctree: Determines if the object will be placed in the scene's octree structure and be culled by the camera frustum before it is drawn. Note, requires the getLocalBoundingBox() method to be properly implemented.
+	GameObject(ClassID classID, PhysicsType type, bool useOctree = true);
 };
 

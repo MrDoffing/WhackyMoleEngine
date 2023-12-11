@@ -158,6 +158,7 @@ void GameObject::write_sceneNode(std::ofstream& file)
 	}
 }
 
-GameObject::GameObject(ClassID classID, PhysicsType type) : Identifier(classID), PhysicsObject(type, this)
+GameObject::GameObject(ClassID classID, PhysicsType type, bool useOctree) : Identifier(classID), PhysicsObject(type, this)
 {
+	m_useOctree = useOctree;
 }

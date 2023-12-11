@@ -70,6 +70,8 @@ public:
 
 	// Octree
 	Octree<std::shared_ptr<GameObject>> m_octree;
+	std::vector<std::shared_ptr<GameObject>> m_nonCulledObjects; // objects not placed in octree and are not culled against camera frustum.
+	bool m_showOctree = false;
 
 	PathfindingManager m_pathfindingManager;
 
@@ -120,6 +122,8 @@ public:
 	void init();
 
 	void update(double dt);
+
+	void draw();
 
 	void imgui_properties();
 

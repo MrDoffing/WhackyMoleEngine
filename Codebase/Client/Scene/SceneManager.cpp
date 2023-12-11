@@ -1005,9 +1005,7 @@ void SceneManager::update(double dt)
 	Profiler::stop();
 
 	// Update all gameobjects in scene
-	Profiler::start("Update Scene");
 	m_scene.update(dt);
-	Profiler::stop();
 
 	m_stationLocaliser.update(dt);
 	m_bombWarnings.update(dt);
@@ -1081,41 +1079,7 @@ void SceneManager::update(double dt)
 
 void SceneManager::draw()
 {
-	Profiler::start("MarchingCube");
-	m_scene.m_mc->draw();
-	Profiler::stop();
-	m_scene.m_player.draw();
-
-	if (m_scene.m_heldDynamite != nullptr)
-		m_scene.m_heldDynamite->draw();
-
-	for (size_t i = 0; i < m_scene.m_enemyDummies.size(); i++)
-		m_scene.m_enemyDummies[i]->draw();
-	for (size_t i = 0; i < m_scene.m_explodingLights.size(); i++)
-		m_scene.m_explodingLights.at(i).m_expLight.draw();
-
-	{ // Draw gameobjects in scene
-		// get camera
-		Camera& camera = Graphics::getInstance()->getActiveCamera();
-		// cull octree
-		std::vector<std::shared_ptr<GameObject>*> objects;
-		Profiler::start("Scene Culling");
-		m_scene.m_octree.cullElements(camera.getBoundingFrustum(), objects);
-		Profiler::stop();
-		// draw game objects
-		Profiler::start("GameObjects Draw");
-		if (!IO::keyDown(DirectX::Keyboard::L)) {
-			for (size_t i = 0; i < objects.size(); i++)
-				objects[i]->get()->draw();
-		}
-		else {
-			for (size_t i = 0; i < m_scene.m_gameObjects->size(); i++)
-				m_scene.m_gameObjects->at(i)->draw();
-		}
-		Profiler::stop();
-		Graphics::getInstance()->debugDraw_cullingTree(&m_scene.m_octree.getBaseNode(), camera.getBoundingFrustum());
-		
-	}
+	m_scene.draw();
 }
 
 void SceneManager::drawUI()
