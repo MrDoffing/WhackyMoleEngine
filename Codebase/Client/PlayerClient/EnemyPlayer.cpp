@@ -94,7 +94,7 @@ EnemyPlayer::EnemyPlayer(ClientID id, std::string name, float3 pos, DirectX::Sim
 {
 	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
 	physx::PxFilterData queryFilterData(FilterGroups::ALL, FilterGroups::GROUP0, 0, 0);
-	attachCapsule(float3(), DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(0, 0, DirectX::XM_PIDIV2), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
+	attachCapsule(float3(), DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(0, 0, DirectX::XM_PIDIV2), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f), filterData, queryFilterData);
 	setMass(10.0f);
 	setActorName("EnemyPlayer");
 	physicsActive(false);
