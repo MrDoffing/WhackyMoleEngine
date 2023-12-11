@@ -19,7 +19,7 @@ DirectX::BoundingBox ImpenetrableBox::getLocalBoundingBox() const
 
 bool ImpenetrableBox::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
 {
-	return m_mesh.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
+	return m_mesh.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal, getMatrix());
 }
 
 ImpenetrableBox::ImpenetrableBox(float3 position, float3 scale) : GameObject(Identifier::GetClassID<ImpenetrableBox>(), PhysicsType::Static)

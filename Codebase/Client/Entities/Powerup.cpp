@@ -105,11 +105,12 @@ float3 Powerup::getColorByType(PowerupType type)
 
 void PowerupBox::_draw(const float4x4& matrix)
 {
-	DrawableObject::updateMatrixBuffer(matrix);
+	float4x4 matrix_shake = float4x4::CreateTranslation(m_shake) * matrix; // apply shake
+	DrawableObject::updateMatrixBuffer(matrix_shake);
 
 	// simple draw 
-	m_meshShell.draw(matrix);
-	m_meshPowerup.draw(matrix);
+	m_meshShell.draw(matrix_shake);
+	m_meshPowerup.draw(matrix_shake);
 
 	// draw Mineral
 	float dist = float3::DistanceSquared(Graphics::getInstance()->getActiveCamera().getPosition(), getPosition());
@@ -168,7 +169,7 @@ void PowerupBox::shake()
 }
 
 PowerupBox::PowerupBox(float maxHealth) : GameObject(Identifier::GetClassID<PowerupBox>(), PhysicsType::Static),
-	m_maxHealth(maxHealth), m_health(maxHealth)
+m_maxHealth(maxHealth), m_health(maxHealth)
 {
 	Taggable::attachTag(Tag::Tag_Hitable);
 	m_meshShell.load(m_meshFrameNamesShell[0]);
@@ -214,8 +215,6 @@ void PowerupBox::update(double dt)
 		m_shakeDuration -= (float)dt;
 		m_shakeFade = m_shakeDuration * 0.9f;
 	}
-	m_meshShell.setPosition(m_shake);
-	m_meshMineral.setPosition(m_shake);
 
 	// light
 	m_light.setPosition(getCenterPosition());
@@ -296,8 +295,8 @@ DirectX::BoundingBox PowerupBox::getLocalBoundingBox() const
 
 bool PowerupBox::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
 {
-	return m_meshMineral.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal) ||
-		m_meshMineral.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
+	return m_meshMineral.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal, getMatrix()) ||
+		m_meshShell.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal, getMatrix());
 }
 
 
