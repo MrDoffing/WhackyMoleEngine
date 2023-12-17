@@ -4,14 +4,19 @@
 class Sound
 {
 private:
-	std::weak_ptr<SoundData> m_data;
+	AudioController* ac;
+
+	SoundData m_data;
+	SoundID id = 0;
+
+	void createSound();
 
 public:
 	Sound(std::string sound, SoundType type = SoundType::Effect);
 	Sound();
 	~Sound();
 
-	void createSound(std::string sound, SoundType type = SoundType::Effect);
+	void setSound(std::string sound, SoundType type = SoundType::Effect);
 
 	void play(bool loop = false);
 	void pause();
@@ -39,7 +44,7 @@ public:
 
 	// This function sets how the volume should change based on the distance between the sound and 
 	// the listener. Calling this function also enables sound effects
-	void setSoundAttenuation(AttenuationModel model);
+	void setAttenuation(const AttenuationModel& model);
 	// This function sets how the volume should change based on the distance between the sound and 
 	// the listener. Calling this function also enables sound effects
 	void setSoundAttenuation(AttenuationFunction function, float rolloff, float offset, bool clamp = false, float maxClamp = 1.0f, float minClamp = 0.0f, float maxClampEnd = 0.0f, float minClampStart = 100.0f);
@@ -49,8 +54,8 @@ public:
 	// Set true or false if the sound should be effected by sound attenuation 
 	// and the environment (reverb/occlusion)
 	void setEffects(bool enable);
-	void fadeIn(double time);
-	void fadeOut(double time);
+	//void fadeIn(double time);
+	//void fadeOut(double time);
 
 	bool isPlaying() const;
 	bool isLooping() const;

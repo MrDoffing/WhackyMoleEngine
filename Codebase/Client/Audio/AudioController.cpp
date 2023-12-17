@@ -10,45 +10,41 @@ int AudioController::findID(SoundID id) const
 {
 	for (int i = 0; i < m_playlist.size(); i++)
 	{
-		if (m_playlist[i]->id == id)
+		if (m_playlist[i].m_id == id)
 			return i;
 	}
 	return -1;
 }
 
-std::weak_ptr<SoundData> AudioController::createSoundData(std::string sound, SoundType type)
+SoundID AudioController::createSoundInstance(const SoundData& data)
 {
 	m_mtx.lock();
 
-	std::shared_ptr<SoundData> soundData;
-	ALuint buffer = m_audioFileManager.getSoundBuffer(sound);
+	SoundID id = 0;
+	ALuint buffer = m_audioFileManager.getSoundBuffer(data.sound);
 
 	if (buffer != 0)
 	{
-		soundData = std::make_shared<SoundData>();
+		id = genID();
+		SoundInstance instance(data, buffer, id);
 
-		alCall(alGenSources, 1, &soundData->source);
-		alCall(alSourcei, soundData->source, AL_BUFFER, buffer);
 
-		soundData->id = genID();
-		soundData->type = type;
-
-		alCall(alSourcei, soundData->source, AL_SOURCE_RELATIVE, true);
-		alCall(alSourcef, soundData->source, AL_MAX_GAIN, m_maxGain);
-		alCall(alSourcef, soundData->source, AL_MIN_GAIN, m_minGain);
-		float volume = m_masterVolume;
-		if (soundData->type == SoundType::Effect)
+		///////////////////////// Move to a function? //////////////////////
+		float volume = m_masterVolume;						// Include "normal" volume?
+		if (instance.m_data.type == SoundType::Effect)
 			volume *= m_effectsVolume;
 		else
 			volume *= m_musicVolume;
 
 		float gain = Map(volume, 0.0f, 1.0f, m_minGain, m_maxGain);
-		alCall(alSourcef, soundData->source, AL_GAIN, gain);
-		m_playlist.push_back(soundData);
+		alCall(alSourcef, instance.m_source, AL_GAIN, gain);
+		////////////////////////////////////////////////////////////////////
+
+		m_playlist.push_back(instance);
 	}
 
 	m_mtx.unlock();
-	return soundData;
+	return id;
 }
 
 void AudioController::deleteSoundData(unsigned int index)
@@ -57,11 +53,6 @@ void AudioController::deleteSoundData(unsigned int index)
 		ErrorLogger::logWarning("(AudioController) deleteSoundData recived invalid index");
 	else
 	{
-		alCall(alSourceStop, m_playlist[index]->source);
-		alCall(alSource3i, m_playlist[index]->source, AL_AUXILIARY_SEND_FILTER, 1, 0, NULL);
-		alCall(alSourcei, m_playlist[index]->source, AL_BUFFER, 0);
-		alCall(alDeleteSources, 1, &m_playlist[index]->source);
-
 		m_playlist.erase(m_playlist.begin() + index);
 	}
 }
@@ -71,73 +62,6 @@ void AudioController::pushSoundEvent(std::shared_ptr<SoundEvent> soundEvent)
 	m_mtx.lock();
 	m_eventQueue.push_back(soundEvent);
 	m_mtx.unlock();
-}
-
-void AudioController::setTimeOffset(SoundID id, float time)
-{
-	int index = findID(id);
-
-	if (index < 0)
-	{
-		ErrorLogger::logWarning("(AudioController) setTimeOffset recived invalid index");
-	}
-	else
-	{
-		alCall(alSourcef, m_playlist[index]->source, AL_SEC_OFFSET, time);
-	}
-}
-
-void AudioController::resetModifiedValues(std::shared_ptr<SoundData> data)
-{
-	float volume = data->instanceVolume * m_masterVolume;
-
-	if (data->type == SoundType::Effect)
-		volume *= m_effectsVolume;
-	else
-		volume *= m_musicVolume;
-
-	data->volume = volume;
-	data->pitch = data->instancePitch;
-}
-
-void AudioController::setSoundAttenuation(std::shared_ptr<SoundData> data)
-{
-	// Measure the distance between the sound source position and the listeners position
-	float3 sourcePos, listenerPos;
-	alCall(alGetSource3f, data->source, AL_POSITION, &sourcePos.x, &sourcePos.y, &sourcePos.z);
-	sourcePos.z = -sourcePos.z;
-
-	ALint relative = 0;
-	alCall(alGetSourcei, data->source, AL_SOURCE_RELATIVE, &relative);
-
-	if (!relative)
-		listenerPos = getListenerPosition();
-
-	float distance = float3(listenerPos - sourcePos).Length();
-
-	// Use the attenuation model to calculate how the volume should be adjusted based on the distance
-	AttenuationModel* model = &data->soundAttenuation;
-	float attenuationVolume = model->function(distance, model->rolloff, model->offset);
-
-	if (model->clamp)
-	{
-		if (distance <= model->clampMaxEnd)
-			attenuationVolume = model->clampMax;
-		else if (distance >= model->clampMinStart)
-			attenuationVolume = model->clampMin;
-	}
-
-	data->volume *= attenuationVolume;
-}
-
-void AudioController::setMuffle(std::shared_ptr<SoundData> data)
-{
-	float obstruction = Clamp<float>(data->obstruction, 0.0f, m_maxObstructionDistance);
-	float pitch = 1.0f - Map(obstruction, 0.0f, m_maxObstructionDistance, 0.0f, 1.0f - data->minObstructionPitch);
-	float volumeDecrease = 1.0f - Map(obstruction, 0.0f, m_maxObstructionDistance, 0.0f, 1.0f - data->minObstructionPitch);
-
-	data->volume *= volumeDecrease;
-	data->pitch *= pitch;
 }
 
 SoundID AudioController::genID()
@@ -173,12 +97,15 @@ AudioController::AudioController()
 	alGenEffects(1, &m_effect);
 	alGetError();
 
+	alListenerf(AL_MAX_GAIN, m_maxGain);
+	alListenerf(AL_MIN_GAIN, m_minGain);
+	alGetError();
 }
 
 AudioController::~AudioController()
 {
 	flush();
-
+	
 	LPALDELETEAUXILIARYEFFECTSLOTS alDeleteAuxiliaryEffectSlots = (LPALDELETEAUXILIARYEFFECTSLOTS)alCallReturn(alGetProcAddress, "alDeleteAuxiliaryEffectSlots");
 	LPALAUXILIARYEFFECTSLOTI alAuxiliaryEffectSloti = (LPALAUXILIARYEFFECTSLOTI)alCallReturn(alGetProcAddress, "alAuxiliaryEffectSloti");
 	LPALDELETEEFFECTS alDeleteEffects = (LPALDELETEEFFECTS)alCallReturn(alGetProcAddress, "alDeleteEffects");
@@ -247,29 +174,29 @@ float3 AudioController::getListenerPosition() const
 
 float3 AudioController::getListenerForward() const
 {
-	float orentation[6];
+	float orientation[6];
 	float3 forward;
 
-	alCall(alGetListenerfv, AL_ORIENTATION, orentation);
-	forward.x = orentation[0];
-	forward.y = orentation[1];
-	forward.z = -orentation[2];
+	alCall(alGetListenerfv, AL_ORIENTATION, orientation);
+	forward.x = orientation[0];
+	forward.y = orientation[1];
+	forward.z = -orientation[2];
 
 	return forward;
 }
 
 float3 AudioController::getListenerRigth() const
 {
-	float orentation[6];
+	float orientation[6];
 	float3 forward, up, rigth;
 
-	alCall(alGetListenerfv, AL_ORIENTATION, orentation);
-	forward.x = orentation[0];
-	forward.y = orentation[1];
-	forward.z = -orentation[2];
-	up.x = orentation[3];
-	up.y = orentation[4];
-	up.z = -orentation[5];
+	alCall(alGetListenerfv, AL_ORIENTATION, orientation);
+	forward.x = orientation[0];
+	forward.y = orientation[1];
+	forward.z = -orientation[2];
+	up.x = orientation[3];
+	up.y = orientation[4];
+	up.z = -orientation[5];
 
 	forward.Cross(up, rigth);
 
@@ -278,13 +205,13 @@ float3 AudioController::getListenerRigth() const
 
 float3 AudioController::getListenerUp() const
 {
-	float orentation[6];
+	float orientation[6];
 	float3 up;
 
-	alCall(alGetListenerfv, AL_ORIENTATION, orentation);
-	up.x = orentation[3];
-	up.y = orentation[4];
-	up.z = -orentation[5];
+	alCall(alGetListenerfv, AL_ORIENTATION, orientation);
+	up.x = orientation[3];
+	up.y = orientation[4];
+	up.z = -orientation[5];
 
 	return up;
 }
@@ -308,9 +235,9 @@ void AudioController::update(double dt)
 	ALenum state;
 	for (unsigned int i = 0; i < m_playlist.size(); i++)
 	{
-		alCall(alGetSourcei, m_playlist[i]->source, AL_SOURCE_STATE, &state);
+		alCall(alGetSourcei, m_playlist[i].m_source, AL_SOURCE_STATE, &state);
 
-		if (!m_playlist[i]->connectedToSound && state != AL_PLAYING && !m_playlist[i]->startPlaying)
+		if (state == AL_STOPPED)
 		{
 			deleteSoundData(i);
 			i--;
@@ -327,24 +254,24 @@ void AudioController::update(double dt)
 	Profiler::start("Update Sounds");
 	for (unsigned int i = 0; i < m_playlist.size(); i++)
 	{
-		alCall(alGetSourcei, m_playlist[i]->source, AL_SOURCE_STATE, &state);
+		alCall(alGetSourcei, m_playlist[i].m_source, AL_SOURCE_STATE, &state);
 
 
 		// Only update sounds that are actually playing
-		if (state == AL_PLAYING || m_playlist[i]->startPlaying)
+		if (state == AL_PLAYING)
 		{
 			// Reset the effects applied on the sound data from the previous frame
-			resetModifiedValues(m_playlist[i]);
+			m_playlist[i].clearModifiers(m_masterVolume, m_effectsVolume, m_musicVolume);
 
-			if (m_playlist[i]->effectsEnabled)
+			if (m_playlist[i].m_data.effectsEnabled)
 			{
 				// Sets volume based on distance from the sound to the listener
-				setSoundAttenuation(m_playlist[i]);
+				m_playlist[i].applyAttenuation(position);
 
 				// Muffles the sound based on how much wall is between the sound
 				// and the listener
-				if (m_playlist[i]->obstruction > 0.0f)
-					setMuffle(m_playlist[i]);
+				if (m_playlist[i].m_obstruction > 0.0f)
+					m_playlist[i].applyMuffle(m_maxObstructionDistance);
 			}
 		}
 	}
@@ -363,27 +290,11 @@ void AudioController::update(double dt)
 	// and sound events.
 	for (unsigned int i = 0; i < m_playlist.size(); i++)
 	{
-		float gain = Map(m_playlist[i]->volume, 0.0f, 1.0f, m_minGain, m_maxGain);
-		alCall(alSourcef, m_playlist[i]->source, AL_GAIN, gain);
-		alCall(alSourcef, m_playlist[i]->source, AL_PITCH, m_playlist[i]->pitch);
+		float gain = Map(m_playlist[i].m_instanceVolume, 0.0f, 1.0f, m_minGain, m_maxGain);
+		alCall(alSourcef, m_playlist[i].m_source, AL_GAIN, gain);
+		alCall(alSourcef, m_playlist[i].m_source, AL_PITCH, m_playlist[i].m_instancePitch);
 	}
 
-	Profiler::stop();
-
-	Profiler::start("Start playing sounds");
-	for (unsigned int i = 0; i < m_playlist.size(); i++)
-	{
-		if (m_playlist[i]->startPlaying)
-		{
-			if (m_playlist[i]->looping)
-			{
-				alCall(alSourcei, m_playlist[i]->source, AL_LOOPING, true);
-			}
-
-			alCall(alSourcePlay, m_playlist[i]->source);
-			m_playlist[i]->startPlaying = false;
-		}
-	}
 	Profiler::stop();
 
 	m_mtx.unlock();
@@ -393,47 +304,21 @@ void AudioController::flush()
 {
 	m_mtx.lock();
 
-	for (int i = 0; i < m_playlist.size(); i++)
-	{
-		if (m_playlist[i]->connectedToSound)
-		{
-			m_playlist[i]->startPlaying = false;
-			alCall(alSourcePause, m_playlist[i]->source);
-
-			setTimeOffset(m_playlist[i]->id, 0.0f);
-		}
-		else
-		{
-			deleteSoundData(i);
-			i--;
-		}
-	}
 	m_playlist.clear();
 
 	m_mtx.unlock();
 }
 
-void AudioController::flushSounds()
+void AudioController::flush(SoundType type)
 {
 	m_mtx.lock();
 
 	for (int i = 0; i < m_playlist.size(); i++)
 	{
-
-		if (m_playlist[i]->type == SoundType::Effect)
+		if (m_playlist[i].m_data.type == type)
 		{
-			if (m_playlist[i]->connectedToSound)
-			{
-				m_playlist[i]->startPlaying = false;
-				alCall(alSourcePause, m_playlist[i]->source);
-
-				setTimeOffset(m_playlist[i]->id, 0.0f);
-			}
-			else
-			{
-				deleteSoundData(i);
-				i--;
-			}
+			deleteSoundData(i);
+			i--;
 		}
 	}
 
@@ -457,21 +342,15 @@ void AudioController::quickPlay(std::string sound, float volume, float pitch)
 
 	if (buffer != 0)
 	{
-		std::shared_ptr<SoundData> soundData = std::make_shared<SoundData>();
+		SoundData data;
+		data.sound = sound;
+		data.volume = volume;
+		data.pitch = pitch;
+		data.effectsEnabled = false;
+		
+		SoundInstance instance(data, buffer, genID());
 
-		alCall(alGenSources, 1, &soundData->source);
-		alCall(alSourcei, soundData->source, AL_BUFFER, buffer);
-
-		soundData->id = genID();
-		soundData->startPlaying = true;
-		soundData->instanceVolume = volume;
-		soundData->instancePitch = pitch;
-		soundData->effectsEnabled = false;
-
-		alCall(alSourcei, soundData->source, AL_SOURCE_RELATIVE, true);
-		alCall(alSourcef, soundData->source, AL_MAX_GAIN, m_maxGain);
-		alCall(alSourcef, soundData->source, AL_MIN_GAIN, m_minGain);
-		m_playlist.push_back(soundData);
+		m_playlist.push_back(instance);
 	}
 
 	m_mtx.unlock();
@@ -485,21 +364,19 @@ void AudioController::quickPlay3D(std::string sound, float3 position, float volu
 
 	if (buffer != 0)
 	{
-		std::shared_ptr<SoundData> soundData = std::make_shared<SoundData>();
+		SoundData data;
+		data.sound = sound;
+		data.volume = volume;
+		data.pitch = pitch;
 
-		alCall(alGenSources, 1, &soundData->source);
-		alCall(alSourcei, soundData->source, AL_BUFFER, buffer);
+		SoundInstance instance(data, buffer, genID());
+		
+		///////////////////// Change or make function for setting position? /////////////////////
+		alCall(alSourcei, instance.m_source, AL_SOURCE_RELATIVE, false);
+		alCall(alSource3f, instance.m_source, AL_POSITION, position.x, position.y, -position.z);
+		/////////////////////////////////////////////////////////////////////////////////////////
 
-		soundData->id = genID();
-		soundData->startPlaying = true;
-		soundData->instanceVolume = volume;
-		soundData->instancePitch = pitch;
-
-		alCall(alSourcei, soundData->source, AL_SOURCE_RELATIVE, false);
-		alCall(alSource3f, soundData->source, AL_POSITION, position.x, position.y, -position.z);
-		alCall(alSourcef, soundData->source, AL_MAX_GAIN, m_maxGain);
-		alCall(alSourcef, soundData->source, AL_MIN_GAIN, m_minGain);
-		m_playlist.push_back(soundData);
+		m_playlist.push_back(instance);
 	}
 
 	m_mtx.unlock();

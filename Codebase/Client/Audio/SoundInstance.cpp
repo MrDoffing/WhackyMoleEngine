@@ -1,0 +1,191 @@
+#include "pch.h"
+#include "SoundInstance.h"
+#include "AudioDebug.h"
+
+SoundInstance::SoundInstance(const SoundData& data, ALuint buffer, SoundID id)
+{
+	alCall(alGenSources, 1, &m_source);
+	alCall(alSourcei, m_source, AL_BUFFER, buffer);
+
+	alCall(alSourcei, m_source, AL_SOURCE_RELATIVE, true);	// Should be false?
+}
+
+void SoundInstance::clearModifiers(float masterVolume, float effectsVolume, float musicVolume)
+{
+	float volume = m_data.volume * masterVolume;
+
+	if (m_data.type == SoundType::Effect)
+		volume *= effectsVolume;
+	else
+		volume *= musicVolume;
+
+	m_instanceVolume = volume;
+	m_instancePitch = m_data.pitch;
+}
+
+void SoundInstance::applyAttenuation(const float3& listenerPosition)
+{
+	// Measure the distance between the sound source position and the listeners position
+	float3 sourcePos, listenerPos;
+	alCall(alGetSource3f, m_source, AL_POSITION, &sourcePos.x, &sourcePos.y, &sourcePos.z);
+	sourcePos.z = -sourcePos.z;
+
+	ALint relative = 0;
+	alCall(alGetSourcei, m_source, AL_SOURCE_RELATIVE, &relative);
+
+	if (!relative)
+		listenerPos = listenerPosition;
+
+	float distance = float3(listenerPos - sourcePos).Length();
+
+	// Use the attenuation model to calculate how the volume should be adjusted based on the distance
+	AttenuationModel* model = &m_data.soundAttenuation;
+	float attenuationVolume = model->function(distance, model->rolloff, model->offset);
+
+	if (model->clamp)
+	{
+		if (distance <= model->clampMaxEnd)
+			attenuationVolume = model->clampMax;
+		else if (distance >= model->clampMinStart)
+			attenuationVolume = model->clampMin;
+	}
+
+	m_instanceVolume *= attenuationVolume;
+}
+
+void SoundInstance::applyMuffle(float maxObstructionDistance)
+{
+	float obstruction = Clamp<float>(m_obstruction, 0.0f, maxObstructionDistance);
+	float pitch = 1.0f - Map(obstruction, 0.0f, maxObstructionDistance, 0.0f, 1.0f - m_data.minObstructionPitch);
+	float volumeDecrease = 1.0f - Map(obstruction, 0.0f, maxObstructionDistance, 0.0f, 1.0f - m_data.minObstructionPitch);
+
+	m_instanceVolume *= volumeDecrease;
+	m_instancePitch *= pitch;
+}
+
+SoundInstance::~SoundInstance()
+{
+	if (m_source != 0)
+	{
+		alCall(alSourceStop, m_source);
+		alCall(alSource3i, m_source, AL_AUXILIARY_SEND_FILTER, 1, 0, NULL);
+		alCall(alSourcei, m_source, AL_BUFFER, 0);
+		alCall(alDeleteSources, 1, &m_source);
+	}
+}
+
+void SoundInstance::play()
+{
+	alCall(alSourcePlay, m_source);
+}
+
+void SoundInstance::pause()
+{
+	alCall(alSourcePause, m_source);
+}
+
+ALuint SoundInstance::getSource() const
+{
+	return m_source;
+}
+
+void SoundInstance::setLooping(bool looping)
+{
+	m_data.looping = looping;
+	alCall(alSourcei, m_source, AL_LOOPING, looping);
+}
+
+void SoundInstance::setTimeOffset(float time)
+{
+	alCall(alSourcef, m_source, AL_SEC_OFFSET, time);
+}
+
+float SoundInstance::getTimeOffset() const
+{
+	float time = 0.0;
+	alCall(alGetSourcef, m_source, AL_SEC_OFFSET, &time);
+	return time;
+}
+
+void SoundInstance::setVolume(float volume)
+{
+	m_data.volume = volume;
+}
+
+float SoundInstance::getVolume() const
+{
+	return m_data.volume;
+}
+
+void SoundInstance::setPitch(float pitch)
+{
+	m_data.pitch = pitch;
+}
+
+float SoundInstance::getpitch() const
+{
+	return m_data.pitch;
+}
+
+void SoundInstance::setPosition(float3 position, bool relative)
+{
+	m_data.position = position;
+	m_data.relative = relative;
+
+	alCall(alSourcei, m_source, AL_SOURCE_RELATIVE, relative);
+	alCall(alSource3f, m_source, AL_POSITION, position.x, position.y, -position.z);
+}
+
+float3 SoundInstance::getPosition() const
+{
+	float3 position;
+
+	alCall(alGetSource3f, m_source, AL_POSITION, &position.x, &position.y, &position.z);
+	position.z = -position.z;
+
+	return position;
+}
+
+void SoundInstance::setAttenuation(const AttenuationModel& model)
+{
+	m_data.soundAttenuation = model;
+	m_data.effectsEnabled = true;
+}
+
+void SoundInstance::setOcclusionMuffle(float minVolume, float minPitch)
+{
+	m_data.minObstructionVolume = minVolume;
+	m_data.minObstructionPitch = minPitch;
+	m_data.effectsEnabled = true;
+}
+
+void SoundInstance::setEffects(bool enable)
+{
+	m_data.effectsEnabled = true;
+}
+
+bool SoundInstance::isPlaying() const
+{
+	bool playing = false;
+	ALint state;
+
+	alCall(alGetSourcei, m_source, AL_SOURCE_STATE, &state);
+
+	if (state == AL_PLAYING)
+		playing = true;
+
+	return playing;
+}
+
+bool SoundInstance::isLooping() const
+{
+	return m_data.looping;	// Change this function and use al call to get is looping?
+}
+
+bool SoundInstance::isRelative() const
+{
+	ALuint relative = 0;
+	alCall(alGetSourcei, m_source, AL_SOURCE_RELATIVE, &relative);
+
+	return (bool)relative;
+}

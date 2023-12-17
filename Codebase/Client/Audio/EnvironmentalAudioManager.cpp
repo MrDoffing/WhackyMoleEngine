@@ -149,7 +149,7 @@ EnvironmentalAudioManager::~EnvironmentalAudioManager()
 	AudioController::getInstance()->setEffectMixer(nullptr);
 }
 
-void EnvironmentalAudioManager::update(double dt, std::vector<std::shared_ptr<SoundData>>& playlist)
+void EnvironmentalAudioManager::update(double dt, std::vector<std::shared_ptr<SoundInstance>>& playlist)
 {
 	if (m_scene == nullptr)
 		return;

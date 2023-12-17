@@ -12,17 +12,16 @@ enum SoundType
 struct SoundData
 {
 	// General
-	SoundID id = 0;
-	ALuint source = 0;
+	std::string sound;
 	SoundType type = SoundType::Effect;
-	float instanceVolume = 1.0f, volume = 1.0f;
-	float instancePitch = 1.0f, pitch = 1.0f;
-	bool startPlaying = false, looping = false;
-	bool connectedToSound = false;
+	float3 position;
+	float volume = 1.0f;
+	float pitch = 1.0f;
+	bool looping = false;
+	bool relative = false;
 	bool effectsEnabled = true;
 
 	// Sound occlusion
-	float obstruction = 0.0f;
 	float minObstructionPitch = 1.0f;
 	float minObstructionVolume = 5.0f;
 

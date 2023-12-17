@@ -5,6 +5,7 @@
 #include "EffectMixer.h"
 #include "AudioDebug.h"
 #include "AudioFileManager.h"
+#include "SoundInstance.h"
 
 class AudioController 
 {
@@ -32,7 +33,7 @@ private:
 	float m_musicVolume = 0.5f;
 	float m_effectsVolume = 0.5f;
 
-	std::vector<std::shared_ptr<SoundData>> m_playlist;
+	std::vector<SoundInstance> m_playlist;
 	std::vector<std::shared_ptr<SoundEvent>> m_eventQueue;
 
 	// Obstruction
@@ -41,15 +42,9 @@ private:
 	// -- Private Functions --
 	int findID(SoundID id) const;
 	
-	std::weak_ptr<SoundData> createSoundData(std::string sound, SoundType type = SoundType::Effect);
+	SoundID createSoundInstance(const SoundData& data);
 	void deleteSoundData(unsigned int index);
 	void pushSoundEvent(std::shared_ptr<SoundEvent> soundEvent);
-
-	void setTimeOffset(SoundID id, float time);
-
-	void resetModifiedValues(std::shared_ptr<SoundData> data);
-	void setSoundAttenuation(std::shared_ptr<SoundData> data);
-	void setMuffle(std::shared_ptr<SoundData> data);
 
 	SoundID genID();
 
@@ -74,10 +69,10 @@ public:
 
 	void update(double dt);
 
-	// Clears playlist
+	// Clears all sounds
 	void flush();
-	// Clears all the sound but not the music
-	void flushSounds();
+	// Clears all sounds of a specific sound type
+	void flush(SoundType type);
 
 	void setEffectMixer(EffectMixer* effectMixer);
 
