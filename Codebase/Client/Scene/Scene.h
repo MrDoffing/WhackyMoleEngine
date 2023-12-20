@@ -26,7 +26,6 @@ public:
 		NOT_Worm,
 		NOT_Shard
 	};
-private:
 	struct NetworkObjectData {
 		NetworkID networkId = NETWORK_ID_NULL;
 		NetworkClass networkClass = (NetworkClass)-1;
@@ -34,6 +33,7 @@ private:
 		DirectX::SimpleMath::Quaternion rotation;
 		float3 scale;
 	};
+private:
 
 	/* Removes gameobject at the specified index. Also removes all references. */
 	void removeGameObject(size_t idx);
@@ -145,4 +145,23 @@ inline const std::vector<std::shared_ptr<TYPE>>* Scene::getGameObjects()
 		resizeClassIDList((size_t)cid + 1);
 
 	return (std::vector<std::shared_ptr<TYPE>>*)m_gameObjects_classIDReference[cid].get(); // succesful fetch
+}
+
+inline DataStream& operator << (DataStream& packet, const Scene::NetworkObjectData& data)
+{
+	packet << data.networkId;
+	packet << data.networkClass;
+	packet << data.position;
+	packet << data.rotation;
+	packet << data.scale;
+	return packet;
+}
+inline DataStream& operator >>(DataStream& packet, Scene::NetworkObjectData& data)
+{
+	packet >> data.networkId;
+	packet.extract((void*)&data.networkClass, sizeof(uint8_t));
+	packet >> data.position;
+	packet >> data.rotation;
+	packet >> data.scale;
+	return packet;
 }

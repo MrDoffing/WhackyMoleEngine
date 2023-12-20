@@ -61,6 +61,6 @@ template<typename STRUCT>
 inline void ServerConnection::send(int id, const STRUCT& data, bool reliable)
 {
 	DataStream packet = createMessage(id);
-	packet.append((char*)&data, sizeof(STRUCT));
+	packet << data;
 	send(packet, reliable);
 }

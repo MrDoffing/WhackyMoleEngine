@@ -135,12 +135,25 @@ inline DataStream& operator >>(DataStream& packet, MatchmakingSearchInfo& data)
 	return packet;
 }
 
-struct NetShared
+namespace NetShared
 {
 	struct ClaimedMineralShard {
 		ClientID clientId_claimer = CLIENT_ID_NULL; // player that picked up mineral
 		int nrOfMinerals = 0; // value received from pickup
 	};
+	inline DataStream& operator << (DataStream& packet, const NetShared::ClaimedMineralShard& data)
+	{
+		packet << data.clientId_claimer;
+		packet << data.nrOfMinerals;
+		return packet;
+	}
+	inline DataStream& operator >>(DataStream& packet, NetShared::ClaimedMineralShard& data)
+	{
+		packet >> data.clientId_claimer;
+		packet >> data.nrOfMinerals;
+		return packet;
+	}
+
 
 	struct PlayerDrop
 	{
@@ -228,6 +241,17 @@ struct NetShared
 		int nrOfSpectators = 0;
 		bool lockedSettings = false;
 		GameModeType gamemode = GameModeType::None;
+
+		bool operator==(const LobbyInfo& data) {
+			return (name == data.name &&
+				inLobby == data.inLobby &&
+				lobbyId == data.lobbyId &&
+				nrOfPlayers == data.nrOfPlayers &&
+				nrOfMaxPlayers == data.nrOfMaxPlayers &&
+				nrOfSpectators == data.nrOfSpectators &&
+				lockedSettings == data.lockedSettings &&
+				gamemode == data.gamemode);
+		}
 	};
 
 	struct LobbyCreationInfo
