@@ -93,15 +93,11 @@ public:
 	void sendServerMessage(ClientToServer::ServerMessage id, bool reliable = true);
 	void sendServerMessage(ServerPacket& packet, bool reliable = true);
 	template<typename STRUCT>
-	void sendRawServerMessage(ClientToServer::ServerMessage id, const STRUCT& data, bool reliable = true);
-	template<typename STRUCT>
 	void sendServerMessage(ClientToServer::ServerMessage id, const STRUCT& data, bool reliable = true);
 	// Lobby Message Functions
 	LobbyPacket createLobbyMessage(ClientToServer::LobbyMessage id);
 	void sendLobbyMessage(ClientToServer::LobbyMessage id, bool reliable = true);
 	void sendLobbyMessage(LobbyPacket& packet, bool reliable = true);
-	template<typename STRUCT>
-	void sendRawLobbyMessage(ClientToServer::LobbyMessage id, const STRUCT& data, bool reliable = true);
 	template<typename STRUCT>
 	void sendLobbyMessage(ClientToServer::LobbyMessage id, const STRUCT& data, bool reliable = true);
 
@@ -315,24 +311,10 @@ public:
 };
 
 template<typename STRUCT>
-inline void Client::sendRawServerMessage(ClientToServer::ServerMessage id, const STRUCT& data, bool reliable)
-{
-	ServerConnection::send<STRUCT>(id, data, reliable);
-}
-
-template<typename STRUCT>
 inline void Client::sendServerMessage(ClientToServer::ServerMessage id, const STRUCT& data, bool reliable)
 {
 	DataStream packet = createServerMessage(id);
 	packet << data;
-	ServerConnection::send(packet, reliable);
-}
-
-template<typename STRUCT>
-inline void Client::sendRawLobbyMessage(ClientToServer::LobbyMessage id, const STRUCT& data, bool reliable)
-{
-	DataStream packet = createLobbyMessage(id);
-	packet.append((char*)&data, sizeof(STRUCT));
 	ServerConnection::send(packet, reliable);
 }
 

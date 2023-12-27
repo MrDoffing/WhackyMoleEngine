@@ -151,7 +151,7 @@ void MineralShard::attemptToClaimForPlayer(ClientID clientId, float3 position)
 		NetShared::ClaimedMineralShard info;
 		info.clientId_claimer = clientId;
 		info.nrOfMinerals = 1;
-		Client::getInstance()->sendRawLobbyMessage<NetShared::ClaimedMineralShard>(ClientToServer::LobbyMessage::ClaimedMineralShard, info);
+		Client::getInstance()->sendLobbyMessage<NetShared::ClaimedMineralShard>(ClientToServer::LobbyMessage::ClaimedMineralShard, info);
 
 		// Delete shard after pickup
 		markForDeletion();

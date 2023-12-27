@@ -4,28 +4,20 @@
 #include "SoundData.h"
 #include "EffectMixer.h"
 #include "AudioDebug.h"
+#include "AudioFileManager.h"
 
 class AudioController 
 {
 private:
 	friend class Sound;
 
-	// -- Private Structs --
-	struct SoundTemplate
-	{
-		ALuint buffer = 0;
-		std::string name;
-	};
-
-private:
 	// -- Private Variables --
 	static AudioController m_this;
-	EffectMixer* m_effectMixer = nullptr;
 	SoundID m_idBank = 0;
 	std::mutex m_mtx;
 
-	const std::string m_pre_path = "Assets/Sounds/";
-	const std::string m_fileEnding = ".wav";
+	EffectMixer* m_effectMixer = nullptr;
+	AudioFileManager m_audioFileManager;
 
 	ALCdevice* m_audioDevice;
 	ALCcontext* m_audioContext;
@@ -36,14 +28,10 @@ private:
 	const float m_maxGain = 2.0f;
 	const float m_minGain = 0.0f;
 
-	static const unsigned int numOfBuffers = 4;
-	static const unsigned int bufferSize = 65536;
-
 	float m_masterVolume = 1.0f;
 	float m_musicVolume = 0.5f;
 	float m_effectsVolume = 0.5f;
 
-	std::vector<SoundTemplate> m_library;
 	std::vector<std::shared_ptr<SoundData>> m_playlist;
 	std::vector<std::shared_ptr<SoundEvent>> m_eventQueue;
 
@@ -52,15 +40,11 @@ private:
 
 	// -- Private Functions --
 	int findID(SoundID id) const;
-	int findEffect(std::string sound) const;
-	std::weak_ptr<SoundData> createSoundData(std::string sound, SoundType type = SoundType::Effect, bool streamAudio = false);
+	
+	std::weak_ptr<SoundData> createSoundData(std::string sound, SoundType type = SoundType::Effect);
 	void deleteSoundData(unsigned int index);
 	void pushSoundEvent(std::shared_ptr<SoundEvent> soundEvent);
 
-	bool load(std::string sound);
-	unsigned int loadStream(sf::InputSoundFile& file, ALuint buffer, bool loop);
-	void updateStream(std::shared_ptr<SoundData> soundData);
-	ALuint readFile(const std::string& path);
 	void setTimeOffset(SoundID id, float time);
 
 	void resetModifiedValues(std::shared_ptr<SoundData> data);

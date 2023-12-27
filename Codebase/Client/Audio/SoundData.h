@@ -21,12 +21,6 @@ struct SoundData
 	bool connectedToSound = false;
 	bool effectsEnabled = true;
 
-	// Streaming buffers
-	bool streamingData = false;
-	bool streamActive = false;
-	sf::InputSoundFile fileStream;
-	std::vector<ALuint> buffers;
-
 	// Sound occlusion
 	float obstruction = 0.0f;
 	float minObstructionPitch = 1.0f;

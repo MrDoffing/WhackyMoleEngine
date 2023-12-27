@@ -3,10 +3,10 @@
 #include "AudioController.h"
 #include "ErrorLogger.h"
 
-Sound::Sound(std::string sound, SoundType type, bool streamAudio)
+Sound::Sound(std::string sound, SoundType type)
 {
 	AudioController* ac = AudioController::getInstance();
-	std::shared_ptr<SoundData> data = ac->createSoundData(sound, type, streamAudio).lock();
+	std::shared_ptr<SoundData> data = ac->createSoundData(sound, type).lock();
 	if (data)
 	{
 		data->connectedToSound = true;
@@ -25,8 +25,7 @@ Sound::~Sound()
 	std::shared_ptr<SoundData> data = m_data.lock();
 	if (data)
 	{
-		if (!data->streamingData)
-			alCall(alSourcei, data->source, AL_LOOPING, false);
+		alCall(alSourcei, data->source, AL_LOOPING, false);
 		data->looping = false;
 
 		data->connectedToSound = false;
@@ -34,10 +33,10 @@ Sound::~Sound()
 
 }
 
-void Sound::createSound(std::string sound, SoundType type, bool streamAudio)
+void Sound::createSound(std::string sound, SoundType type)
 {
 	AudioController* ac = AudioController::getInstance();
-	std::shared_ptr<SoundData> data = ac->createSoundData(sound, type, streamAudio).lock();
+	std::shared_ptr<SoundData> data = ac->createSoundData(sound, type).lock();
 	if (data)
 	{
 		if (!m_data.expired())
@@ -87,42 +86,7 @@ void Sound::setTimeOffset(float time)
 	std::shared_ptr<SoundData> data = m_data.lock();
 	if (data)
 	{
-		if (!data->streamingData)
-		{
-			alCall(alSourcef, data->source, AL_SEC_OFFSET, time);
-		}
-		else
-		{
-			bool streamActive = data->streamActive, startPlaying = data->startPlaying;
-
-			/*
-			** This might be a problem if a a reading thread sets streamingActive to
-			** false.
-			*/
-
-			data->streamActive = false;
-			data->startPlaying = false;
-
-			/*
-			** In the future, somthing more might need to be done to tell the streaming
-			** thread to stop filling the buffers before emptying them.
-			*/
-
-			// Stop the music and clear the buffers
-			alCall(alSourceStop, data->source);
-			alCall(alSourcei, data->source, AL_BUFFER, 0);
-
-			// Forward the file reader to the right offset
-			sf::Time sfTime = sf::seconds(time);
-			data->fileStream.seek(sfTime);
-
-			// Rewind back the read cursor to the first buffer
-			alCall(alSourceRewind, data->source);
-
-
-			data->streamActive = streamActive;
-			data->startPlaying = startPlaying;
-		}
+		alCall(alSourcef, data->source, AL_SEC_OFFSET, time);
 	}
 	else
 		ErrorLogger::logWarning("(Sound) setTimeOffset was called but no valid SoundData is attached");
@@ -135,15 +99,7 @@ float Sound::getTimeOffset() const
 	std::shared_ptr<SoundData> data = m_data.lock();
 	if (data)
 	{
-		if (!data->streamingData)
-		{
-			alCall(alGetSourcef, data->source, AL_SEC_OFFSET, &time);
-		}
-		else
-		{
-			sf::Time sfTime = data->fileStream.getTimeOffset();
-			time = sfTime.asSeconds();
-		}
+		alCall(alGetSourcef, data->source, AL_SEC_OFFSET, &time);
 	}
 	else
 		ErrorLogger::logWarning("(Sound) getTimeOffset was called but no valid SoundData is attached");

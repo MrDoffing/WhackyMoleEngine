@@ -1,6 +1,4 @@
 #pragma once
-#include <SFML/Network.hpp>
-#include <iostream>
 #include "NetworkUtility.h"
 #include "GameClientConnection.h"
 
