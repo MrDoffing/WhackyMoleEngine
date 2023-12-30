@@ -57,8 +57,11 @@ void BotPlayer::_draw(const float4x4& matrix)
 			float3 feetPos = getPosition();
 			float3 bodyCentrePos = feetPos + float3(0, m_bodyCentreOffset, 0);
 			float3 targetPos = bodyCentrePos;
-			if (m_targetGoal.target.get())
-				targetPos = m_targetGoal.target->getPosition();
+			if (m_targetGoal.targetInstanceId != INSTANCE_ID_NULL) {
+				std::shared_ptr<GameObject> target = getScene()->getGameObject(m_targetGoal.targetInstanceId);
+				if (target.get())
+					targetPos = target->getPosition();
+			}
 			Graphics::getInstance()->debugDraw_line(targetPos + float3(0.5f, 0, 0), targetPos + float3(-0.5f, 0, 0), float3(0, 1, 1));
 			Graphics::getInstance()->debugDraw_line(targetPos + float3(0, 0.5f, 0), targetPos + float3(0, -0.5f, 0), float3(0, 1, 1));
 			Graphics::getInstance()->debugDraw_line(targetPos + float3(0, 0, 0.5f), targetPos + float3(0, 0, -0.5f), float3(0, 1, 1));
@@ -97,7 +100,17 @@ void BotPlayer::calcPath(float3 endPosition)
 	float3 startPosition = getPosition();
 	if (m_pathfinding_points.size() > 0)
 		startPosition = m_pathfinding_points.back();
-	m_pathRequestId = getScene()->m_pathfindingManager.pushPathRequest(startPosition, endPosition, m_pathfindingParams);
+	m_pathRequestId = getScene()->m_pathfindingManager.pushPathRequest(startPosition, endPosition, m_pathfindingParams_goto);
+}
+
+void BotPlayer::calcPath_fleeFrom(float3 avoidPosition)
+{
+	if (m_pathRequestId != 0)
+		getScene()->m_pathfindingManager.deletePathRequest(m_pathRequestId);
+	float3 startPosition = getPosition();
+	if (m_pathfinding_points.size() > 0)
+		startPosition = m_pathfinding_points.back();
+	m_pathRequestId = getScene()->m_pathfindingManager.pushPathRequest(startPosition, avoidPosition, m_pathfindingParams_fleeFrom);
 }
 
 void BotPlayer::clearPath()
@@ -133,76 +146,134 @@ void BotPlayer::evaluateGoal()
 	const float scoreParam_mineralDistFactor = 3.f; // mineral score based on distance to player
 	const float scoreParam_shardDistFactor = 5.f; // shard score based on distance to player
 	const float scoreParam_stationDistFactor = 1.f; // station score based on distance to player
+	const float scoreParam_enemyDistFactor = 1.f; // station score based on distance to player
 	const float scoreParam_bagFactor = 0.6f; // bag score multiplier (before power)
 	const float scoreParam_bagPower = 1.2f; // bag^x, non linear bag value
 	const float scoreParam_distExp = 1.5f; // x^distToTarget, increasing distance have decreasing value
 
-	{ // Evaluate - Mining mineral
-		const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
-		for (size_t i = 0; i < minerals->size(); i++)
-		{
-			std::shared_ptr<Mineral> mineral = minerals->at(i);
-			TargetValueModification* targetModifier = getTargetModification(mineral->getID());
-			float distToObj = (mineral->getPosition() - getPosition()).Length();
-			float score = scoreParam_mineralDistFactor * pow(scoreParam_distExp, -distToObj); // negative exponential value (less score the further away it is)
-			if (targetModifier)
-				score *= targetModifier->scoreMultiplier;
-
-			GoalOption option;
-			option.state = BotState::SearchingMineral;
-			option.score = score;
-			option.target = mineral;
-			evaluateOption(option, goalOptions);
-		}
-	}
-
-	{ // Evaluate - Picking up shard
-		const std::vector<std::shared_ptr<MineralShard>>* shards = scene->getGameObjects<MineralShard>();
-		for (size_t i = 0; i < shards->size(); i++)
-		{
-			std::shared_ptr<MineralShard> shard = shards->at(i);
-			TargetValueModification* targetModifier = getTargetModification(shard->getID());
-			bool isSleeping = shard->isSleeping(); // only evaluate sleeping shards (difficult to catch moving shards)
-			if (isSleeping) {
-				float distToObj = (shard->getPosition() - getPosition()).Length();
-				float score = scoreParam_shardDistFactor * pow(scoreParam_distExp, -distToObj); // negative exponential value (less score the further away it is)
+	if (!m_flightOrFight_mode) { // dont mine/deposit if in flight or fight mode
+		{ // Evaluate - Mining mineral
+			const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
+			for (size_t i = 0; i < minerals->size(); i++)
+			{
+				std::shared_ptr<Mineral> mineral = minerals->at(i);
+				TargetValueModification* targetModifier = getTargetModification(mineral->getID());
+				float distToObj = (mineral->getPosition() - getPosition()).Length();
+				float score = scoreParam_mineralDistFactor * pow(scoreParam_distExp, -distToObj); // negative exponential value (less score the further away it is)
 				if (targetModifier)
 					score *= targetModifier->scoreMultiplier;
 
 				GoalOption option;
-				option.state = BotState::SearchingShard;
+				option.state = BotState::SearchingMineral;
 				option.score = score;
-				option.target = shard;
+				option.targetInstanceId = mineral->getID();
+				evaluateOption(option, goalOptions);
+			}
+		}
+
+		{ // Evaluate - Picking up shard
+			const std::vector<std::shared_ptr<MineralShard>>* shards = scene->getGameObjects<MineralShard>();
+			for (size_t i = 0; i < shards->size(); i++)
+			{
+				std::shared_ptr<MineralShard> shard = shards->at(i);
+				TargetValueModification* targetModifier = getTargetModification(shard->getID());
+				bool isSleeping = shard->isSleeping(); // only evaluate sleeping shards (difficult to catch moving shards)
+				if (isSleeping) {
+					float distToObj = (shard->getPosition() - getPosition()).Length();
+					float score = scoreParam_shardDistFactor * pow(scoreParam_distExp, -distToObj); // negative exponential value (less score the further away it is)
+					if (targetModifier)
+						score *= targetModifier->scoreMultiplier;
+
+					GoalOption option;
+					option.state = BotState::SearchingShard;
+					option.score = score;
+					option.targetInstanceId = shard->getID();
+					evaluateOption(option, goalOptions);
+				}
+			}
+		}
+
+		{ // Evaluate - Depositing at station
+			float bagScore = pow(scoreParam_bagFactor * float(m_bagScore), scoreParam_bagPower);
+			const std::vector<std::shared_ptr<DepositStation>>* stations = scene->getGameObjects<DepositStation>();
+			for (size_t i = 0; i < stations->size(); i++)
+			{
+				std::shared_ptr<DepositStation> station = stations->at(i);
+				TargetValueModification* targetModifier = getTargetModification(station->getID());
+				float distToObj = (station->getPosition() - getPosition()).Length();
+				float stationScore = scoreParam_stationDistFactor * pow(scoreParam_distExp, -distToObj); // negative exponential value (less score the further away it is)
+				float score = bagScore * stationScore; // value of depositing is based on distance to station and is inreased with bag amount
+				if (targetModifier)
+					score *= targetModifier->scoreMultiplier;
+
+				GoalOption option;
+				option.state = BotState::SearchingDepositStation;
+				option.score = score;
+				option.targetInstanceId = station->getID();
 				evaluateOption(option, goalOptions);
 			}
 		}
 	}
 
-	{ // Evaluate - Depositing at station
-		float bagScore = pow(scoreParam_bagFactor * float(m_bagScore), scoreParam_bagPower);
-		const std::vector<std::shared_ptr<DepositStation>>* stations = scene->getGameObjects<DepositStation>();
-		for (size_t i = 0; i < stations->size(); i++)
-		{
-			std::shared_ptr<DepositStation> station = stations->at(i);
-			TargetValueModification* targetModifier = getTargetModification(station->getID());
-			float distToObj = (station->getPosition() - getPosition()).Length();
-			float stationScore = scoreParam_stationDistFactor * pow(scoreParam_distExp, -distToObj); // negative exponential value (less score the further away it is)
-			float score = bagScore * stationScore; // value of depositing is based on distance to station and is inreased with bag amount
-			if (targetModifier)
-				score *= targetModifier->scoreMultiplier;
+	{ // Evaluate - Hunt/Flee Player
+		// dependent on
+		// - distance to enemy
+		// - mineral on enemy 
+		// - healh on enemy
+		// - mineral on bot
+		// - health on bot
 
-			GoalOption option;
-			option.state = BotState::SearchingDepositStation;
-			option.score = score;
-			option.target = station;
-			evaluateOption(option, goalOptions);
+		// Enemy classes: BotPlayer, EnemyPlayer, PlayerClient
+
+		std::vector<IPlayer*> players = getEnemyPlayers();
+		for (size_t i = 0; i < players.size(); i++)
+		{
+			IPlayer* player = players[i];
+			float distance = (player->getObject()->getPosition() - getBodyPosition()).Length();
+			float botHealthNorm = m_health / m_maxHealth;
+			int botBagScore = m_bagScore;
+			float enemyHealthNorm = player->getHealth() / player->getMaxHealth();
+			int enemyBagScore = player->getBagScore();
+
+			float distanceFactor = scoreParam_enemyDistFactor * pow(scoreParam_distExp, -distance); // negative exponential value (less score the further away it is)
+
+			// Score for engaging player
+			float healthDiff = Clamp<float>(botHealthNorm - enemyHealthNorm, -1.f, 1.f); // range: [-1, 1]
+			float fightSuccess = 0.f; // range: [0, 1] // based on health diff, see https://www.desmos.com/calculator/b3lnbcgm3y
+			if(healthDiff > 0)
+				fightSuccess = pow(sin(abs(healthDiff) * DirectX::XM_PIDIV2), 1.f / 2.f) * 0.5f + 0.5f;
+			else
+				fightSuccess = 1.f - (pow(sin(abs(healthDiff) * DirectX::XM_PIDIV2), 1.f / 2.f) * 0.5f + 0.5f);
+			float fightScore = enemyBagScore * fightSuccess * distanceFactor; // what gain
+			float fleeScore = botBagScore * (1.0f - fightSuccess) * distanceFactor; // what loss
+
+			// Note: 
+			// Score is divided into two different scores. It might be both beneficial to flee and to fight player but the bot needs to choose one.
+			// Alt approach: 
+			// Combine scores and take positive score as fight option and negative score as flee option.
+			// This will better represent the value of a player engagment but if the score result in zero than the bot will choose neither.
+			// It is better for the bot to evaluate both option seperately, than to cancel out the severity of the options by combining them.
+			{ // evaluate fight option
+				GoalOption fightOption;
+				fightOption.state = BotState::HuntingPlayer;
+				fightOption.score = fightScore;
+				fightOption.targetInstanceId = player->getObject()->getID();
+				evaluateOption(fightOption, goalOptions);
+			}
+			{ // evaluate flee option
+				GoalOption fleeOption;
+				fleeOption.state = BotState::FleePlayer;
+				fleeOption.score = fleeScore;
+				fleeOption.targetInstanceId = player->getObject()->getID();
+				evaluateOption(fleeOption, goalOptions);
+			}
 		}
 	}
 
 	/* Choose Goal Option */
 	bool currentGoalIsInOptions = false;
 	for (const GoalOption& option : goalOptions) {
-		if (m_targetGoal.state == option.state && m_targetGoal.target == option.target)
+		if (m_targetGoal.state == option.state && m_targetGoal.targetInstanceId == option.targetInstanceId)
 			currentGoalIsInOptions = true; // current goal is already in goal options. Dont change goal.
 	}
 	if (!currentGoalIsInOptions) {
@@ -231,8 +302,9 @@ void BotPlayer::evaluateGoal()
 void BotPlayer::updateState(double dt)
 {
 	m_timeInState += (float)dt;
-	std::shared_ptr<GameObject> target = m_targetGoal.target;
-	bool targetExists = (target.get() && !target->isMarkedForDeletion() && target->isLinked());
+	GameObject* target = getScene()->getGameObject(m_targetGoal.targetInstanceId).get();
+	bool targetExists = (target && !target->isMarkedForDeletion() && target->isLinked());
+	// update state
 	switch (m_state)
 	{
 	case BotState::Idle: {
@@ -256,7 +328,7 @@ void BotPlayer::updateState(double dt)
 					digArea(intersectPos);
 				}
 				else { // may deposit
-					DepositStation* station = static_cast<DepositStation*>(target.get());
+					DepositStation* station = static_cast<DepositStation*>(target);
 					// handle deposit
 					if (m_bagScore > 0) {
 						isDepositing = true;
@@ -297,7 +369,6 @@ void BotPlayer::updateState(double dt)
 	}
 	case BotState::SearchingMineral: {
 		if (targetExists) {
-
 			float distToTarget = (target->getPosition() - getBodyPosition()).Length();
 			if (distToTarget < m_digReach) {
 				// close enough to mine
@@ -313,7 +384,7 @@ void BotPlayer::updateState(double dt)
 						digArea(intersectPos);
 					}
 					else {
-						Mineral* mineral = static_cast<Mineral*>(target.get());
+						Mineral* mineral = static_cast<Mineral*>(target);
 						// calc score gained
 						int shardPre = mineral->getRemainingShards();
 						mineral->takeDamage(m_pickaxeDamageToMineral);
@@ -367,6 +438,99 @@ void BotPlayer::updateState(double dt)
 		}
 		else
 			changeState_idle();
+		break;
+	}
+	case BotState::HuntingPlayer: {
+		IPlayer* playerTarget = getIPlayer(m_targetGoal.targetInstanceId);
+		target = (playerTarget ? playerTarget->getObject() : nullptr);
+		if (playerTarget == nullptr)
+			changeState_idle();
+		else {
+			float3 targetPosition = target->getPosition();
+			float distToTarget = (targetPosition - getBodyPosition()).Length();
+			if (distToTarget < m_attackReach) {
+				// close enough to attack
+				if (mayUsePickaxe()) {
+					// check if target is visible
+					float3 rayPos = getHeadPosition();
+					float3 rayTarget = targetPosition; // might need to adjust location
+					float3 rayDir = rayTarget - getHeadPosition();
+					float rayDist = rayDir.Length();
+					rayDir /= rayDist;
+					float3 intersectPos, intersectNormal;
+					if (getScene()->m_mc->raycast(rayPos, rayDir, rayDist, intersectPos, intersectNormal)) {
+						digArea(intersectPos);
+					}
+					else {
+						// damage player
+						playerTarget->dealDamage(m_pickaxeDamage, CLIENT_ID_NULL, NetShared::DamageType::Pickaxe);
+						// use pickaxe
+						usePickaxe();
+					}
+				}
+			}
+			else {
+				float surroundingRadius = 0.45f; // radius around mole
+				float surroundingVolume = getScene()->m_mc->getAvgNormTerrainValueInArea(getBodyPosition(), surroundingRadius);
+				bool isInTightSpace = (surroundingVolume > 0.35f);
+
+				bool isBombHeld = (m_heldBomb != nullptr);
+				if (isBombHeld) {
+					float timeUntilExplosion = m_heldBomb->getFuseTimer();
+					float3 throwLocation = m_heldBomb->getPosition();
+					float3 throwImpulse;
+					float timeUntilCollision = 0.f;
+					if (calcThrowToTarget(throwLocation, targetPosition, m_bombThrowStrength, throwImpulse, timeUntilCollision) && checkThrowObstruction(throwLocation, throwImpulse, timeUntilCollision)) {
+						bool collisionTimeWithinLimits = (timeUntilCollision > m_minThrowTimeLimit && timeUntilCollision < m_maxThrowTimeLimit);
+						if (!collisionTimeWithinLimits || timeUntilExplosion <= timeUntilCollision) {
+							throwHeldBomb(throwImpulse);
+						}
+					}
+					if (timeUntilExplosion <= m_minThrowTimeLimit) {
+						// cant reach target!
+						// need to discard bomb!
+						discardHeldBomb();
+					}
+				}
+				else if (mayUseBomb()) {
+					float3 throwLocation = getBodyPosition();
+					float3 throwImpulse;
+					float timeUntilCollision = 0.f;
+					if (!isInTightSpace && calcThrowToTarget(throwLocation, targetPosition, m_bombThrowStrength, throwImpulse, timeUntilCollision) && checkThrowObstruction(throwLocation, throwImpulse, timeUntilCollision)) {
+						bool collisionTimeWithinLimits = (timeUntilCollision > m_minThrowTimeLimit && timeUntilCollision < m_maxThrowTimeLimit);
+						if (collisionTimeWithinLimits) {
+							cookBomb();
+						}
+					}
+				}
+			}
+			if (m_pathfinding_index == -1 && m_pathRequestId == 0) {
+				// move to target
+				float checkRadius = 0.8f;
+				float3 targetPosition = target->getPosition();
+				float3 walkablePos;
+				float angleThreshold = acos(0.6f);
+				if (getScene()->m_mc->findWalkablePosInArea(targetPosition, checkRadius, angleThreshold, walkablePos)) {
+					calcPath(walkablePos);
+				}
+				else {
+					// abort state
+					changeState_idle();
+				}
+			}
+		}
+		break;
+	}
+	case BotState::FleePlayer: {
+		IPlayer* playerTarget = getIPlayer(m_targetGoal.targetInstanceId);
+		target = (playerTarget ? playerTarget->getObject() : nullptr);
+		if (playerTarget == nullptr)
+			changeState_idle();
+		else {
+			if (m_pathfinding_index == -1 && m_pathRequestId == 0) {
+				calcPath_fleeFrom(target->getPosition());
+			}
+		}
 		break;
 	}
 	}
@@ -541,6 +705,8 @@ void BotPlayer::changeState(const GoalOption& goal)
 	m_depositLogic.reset();
 
 	m_timeInState = 0.f;
+
+	discardHeldBomb();
 }
 
 void BotPlayer::changeState_idle() {
@@ -551,15 +717,14 @@ void BotPlayer::changeState_idle() {
 
 void BotPlayer::failedState()
 {
-	std::shared_ptr<GameObject> target = m_targetGoal.target;
-	if (target.get()) {
-		TargetValueModification* targetMod = getTargetModification(target->getID());
+	if (m_targetGoal.targetInstanceId != INSTANCE_ID_NULL) {
+		TargetValueModification* targetMod = getTargetModification(m_targetGoal.targetInstanceId);
 		if (targetMod) {
 			targetMod->scoreMultiplier *= 0.5f;
 		}
 		else {
 			TargetValueModification newModifier;
-			newModifier.id = target->getID();
+			newModifier.id = m_targetGoal.targetInstanceId;
 			newModifier.scoreMultiplier *= 0.5f;
 			m_targetModifications.push_back(newModifier);
 		}
@@ -579,9 +744,21 @@ BotPlayer::TargetValueModification* BotPlayer::getTargetModification(InstanceID 
 	return nullptr;
 }
 
+void BotPlayer::triggerFlightOrFight()
+{
+	m_flightOrFight_mode = true;
+	m_flightOrFight_timer = m_flightOrFight_duration;
+	evaluateGoal(); // reevaluate goal
+}
+
 bool BotPlayer::mayUsePickaxe() const
 {
 	return m_pickaxeTimer == 0.f;
+}
+
+bool BotPlayer::mayUseBomb() const
+{
+	return m_bombCooldownTimer == 0.f;
 }
 
 void BotPlayer::usePickaxe()
@@ -589,6 +766,51 @@ void BotPlayer::usePickaxe()
 	m_pickaxeTimer = m_pickaxeInterval;
 	setAnimation(NetShared::AnimationEvent::AnimationType::Dig, false, 3.2f);
 	m_waitForAnimation = true;
+}
+
+void BotPlayer::cookBomb()
+{
+	std::shared_ptr<Dynamite> bomb = getScene()->createGameObject<Dynamite>();
+	bomb->InitPhysics();
+	bomb->physicsActive(false);
+	bomb->setHeld(true);
+	bomb->setOwner(Client::getInstance()->getClientId());
+	bomb->igniteFuse(m_bombFuseTime);
+
+	m_heldBomb = bomb;
+	m_bombCooldownTimer = m_bombCooldown; // start cooldown (doesnt decrease until thrown)
+}
+
+void BotPlayer::throwHeldBomb(float3 throwVelocity)
+{
+	if (m_heldBomb == nullptr)
+		return;
+
+	m_heldBomb->physicsActive(true);
+	m_heldBomb->setHeld(false);
+	m_heldBomb->addForce(throwVelocity, physx::PxForceMode::eVELOCITY_CHANGE); // ignores mass of object
+
+	m_heldBomb.reset();
+}
+
+void BotPlayer::discardHeldBomb()
+{
+	if (m_heldBomb.get() == nullptr)
+		return;
+
+	// throw at random direction.
+	float3 throwLocation = m_heldBomb->getPosition();
+	size_t attempts = 5;
+	for (size_t i = 0; i < attempts; i++)
+	{
+		float3 randomThrow = Normalize(RandomFloat3(-1.f, 1.f));
+		randomThrow *= m_bombThrowStrength;
+		bool isLastAttempt = (i == attempts - 1);
+		if (isLastAttempt || checkThrowObstruction(throwLocation, randomThrow, m_minThrowTimeLimit)) {
+			throwHeldBomb(randomThrow);
+			break;
+		}
+	}
 }
 
 void BotPlayer::digArea(float3 position)
@@ -613,7 +835,7 @@ void BotPlayer::setAnimation(NetShared::AnimationEvent::AnimationType anim, bool
 	if (m_animation != anim) {
 		m_animation = anim;
 		m_animated_character.setNextAnimation((int)anim, speed);
-		std::cout << "set anim " << anim << std::endl; // DEBUG
+		//std::cout << "set anim " << anim << std::endl; // DEBUG
 	}
 	m_animated_character.setAnimationSpeed(speed);
 	m_animated_character.setLooping(looping);
@@ -624,7 +846,7 @@ void BotPlayer::forceAnimation(NetShared::AnimationEvent::AnimationType anim, bo
 	if (m_animation != anim) {
 		m_animation = anim;
 		m_animated_character.setNextAnimation((int)anim, speed);
-		std::cout << "set anim " << anim << std::endl;
+		//std::cout << "set anim " << anim << std::endl;
 	}
 	m_animated_character.setAnimationSpeed(speed);
 	m_animated_character.setLooping(looping);
@@ -637,6 +859,40 @@ void BotPlayer::respawn()
 	setPosition(randomPoint);
 	m_dead = false;
 	m_health = m_maxHealth;
+}
+
+void BotPlayer::takeDamage(float damage)
+{
+	if (m_dead)
+		return; // cant take damage when dead
+	if (m_showDebugInfo)
+		std::cout << "Took " << damage << "damage!" << std::endl;
+	AudioController* ac = AudioController::getInstance();
+	Scene* scene = getScene();
+	// Take damage
+	m_health = max(m_health - damage, 0.f);
+
+	bool died = (m_health <= 0.f);
+	if (died)
+	{
+		onDeath();
+	}
+	else
+	{
+		m_takeDamageSound.setPosition(getBodyPosition());
+		m_takeDamageSound.play();
+		setAnimation(NetShared::AnimationEvent::AnimationType::TakeDamage, false);
+		m_waitForAnimation = true;
+
+		triggerFlightOrFight();
+	}
+
+	//Create damage particles (should work in theory)
+	std::shared_ptr<ParticleSystem> damageParticles = getScene()->createGameObject<ParticleSystem>();
+	damageParticles->setPosition(this->getBodyPosition());
+	damageParticles->loadPreset("playerDamage");
+	damageParticles->burst();
+	damageParticles->markForDeletion();
 }
 
 void BotPlayer::onDeath()
@@ -724,41 +980,145 @@ void BotPlayer::move(float3 dir, float dt, physx::PxControllerFilters filter)
 	setPosition(newPosition);
 }
 
+std::vector<IPlayer*> BotPlayer::getEnemyPlayers() const
+{
+	std::vector<IPlayer*> players;
+	const std::vector<std::shared_ptr<EnemyPlayer>>& enemyPlayers = getScene()->m_enemyDummies;
+	const std::vector<std::shared_ptr<BotPlayer>>& botPlayers = *getScene()->getGameObjects<BotPlayer>();
+	players.reserve(enemyPlayers.size() + botPlayers.size() + 1);
+	players.push_back(&getScene()->m_player);
+	for (size_t i = 0; i < enemyPlayers.size(); i++)
+		players.push_back(enemyPlayers[i].get());
+	for (size_t i = 0; i < botPlayers.size(); i++) {
+		if (botPlayers[i].get() != this) // dont include itself
+			players.push_back(botPlayers[i].get());
+	}
+	return players;
+}
+
+IPlayer* BotPlayer::getIPlayer(InstanceID instanceId)
+{
+	Scene* scene = getScene();
+	if (scene->m_player.getID() == instanceId)
+		return &scene->m_player;
+	const std::vector<std::shared_ptr<EnemyPlayer>>& enemyPlayers = getScene()->m_enemyDummies;
+	for (size_t i = 0; i < enemyPlayers.size(); i++) {
+		if (enemyPlayers[i]->getID() == instanceId)
+			return enemyPlayers[i].get();
+	}
+	const std::vector<std::shared_ptr<BotPlayer>>& botPlayers = *getScene()->getGameObjects<BotPlayer>();
+	for (size_t i = 0; i < botPlayers.size(); i++) {
+		if (botPlayers[i]->getID() == instanceId)
+			return botPlayers[i].get();
+	}
+
+	return nullptr; // didnt find player
+}
+
+bool BotPlayer::calcThrowToTarget(float3 sourcePosition, float3 targetPosition, float impulse, float3& velocity_out, float& time_out)
+{
+	// For calculations see, https://www.desmos.com/calculator/n8hrisx0p6 
+	// Its difficult to interpret, sorry. It was a complicated issue.
+
+	float3 startPos = sourcePosition;
+	float3 endPos = targetPosition;
+	float3 diff = endPos - startPos;
+	float2 horDiff = float2(diff.x, diff.z);
+	float2 P1 = float2(0, startPos.y);
+	float2 P2 = float2(horDiff.Length(), endPos.y);
+	float G = -9.82f;
+	float F = impulse;
+	if (F == 0.f || G == 0.f)
+		return false; // invalid parameters
+
+	auto PyEq = [&](float x) {
+		return P1.y + sin(acos((P2.x - P1.x) / (F * x))) * F * x + G * (x * x) / 2;
+	};
+	auto PyEqSolver = [&](float minX, float maxX, float targetY, size_t iterations) {
+		float midX = minX;
+		for (size_t i = 0; i < iterations; i++)
+		{
+			midX = (minX + maxX) / 2;
+			float y = PyEq(midX);
+			if (y >= targetY)
+				maxX = midX;
+			else
+				minX = midX;
+		}
+		return midX;
+	};
+
+	float PXD = P2.x - P1.x;
+	float PXD2 = PXD * PXD;
+	float F2 = F * F;
+	float G2 = G * G;
+
+	float startX = abs(PXD) / F;
+	float endX = sqrt(PXD2 / F2 + F2 / G2);
+	bool flipVelocity = false;
+	if (PyEq(endX) < P2.y)
+		return false; // target is too high up, no solution exists
+	else if (PyEq(startX) > P2.y) {
+		endX = -startX; // switch to other side of graph
+
+		startX = endX;
+		size_t counter = 0;
+		while (PyEq(startX) > P2.y || counter > 10) {
+			startX *= 2;
+			counter++;
+		}
+		if (counter > 10)
+			return false; // failed to find solution
+		flipVelocity = true;
+	}
+
+	size_t iterations = 10; // additional interations improves accuracy but is more expensive.
+	float dt = PyEqSolver(startX, endX, P2.y, iterations); // solves which dt is required for throw
+	float R = acos(PXD / (F * dt)); // calc throw rotation angle
+
+	float2 planeVelocity = float2(cos(R), sin(R)) * F;
+
+	float2 horDir = horDiff;
+	horDir.Normalize();
+	horDir *= planeVelocity.x;
+	velocity_out.y = planeVelocity.y;
+	velocity_out.x = horDir.x;
+	velocity_out.z = horDir.y;
+	time_out = dt;
+	if (flipVelocity) { // is thrown backwards
+		velocity_out *= -1;
+		time_out *= -1;
+	}
+
+	return true;
+}
+
+bool BotPlayer::checkThrowObstruction(float3 position, float3 velocity, float collisionTime) const
+{
+	Scene* scene = getScene();
+
+	//const float bombSphereRadius = 0.06f; // see attached physx collision sphere in Dynamite class.
+	//const float checkRadius = bombSphereRadius + 0.05f; // Increase check radius with constant amount for safety reasons.
+	const size_t steps = 15;
+	float timeStepSize = collisionTime / (steps - 1);
+	float3 G(0, -9.82f, 0);
+	for (size_t i = 0; i < steps; i++)
+	{
+		float t = timeStepSize * i;
+		float3 pos = position + velocity * t + G * t * t * 0.5f;
+		float terrainVolumeNorm = scene->m_mc->getTerrainValue(pos);
+		//float terrainVolumeNorm = scene->m_mc->getAvgNormTerrainValueInArea(pos, checkRadius);
+		if (terrainVolumeNorm > 0.25f) {
+			return false; // terrain is in the throw path.
+		}
+	}
+
+	return true; // path is clear.
+}
+
 void BotPlayer::giveShardScore(int amount)
 {
 	m_bagScore += amount;
-}
-
-void BotPlayer::takeDamage(float damage)
-{
-	if (m_dead)
-		return; // cant take damage when dead
-	if (m_showDebugInfo)
-		std::cout << "Took " << damage << "damage!" << std::endl;
-	AudioController* ac = AudioController::getInstance();
-	Scene* scene = getScene();
-	// Take damage
-	m_health = max(m_health - damage, 0.f);
-
-	bool died = (m_health <= 0.f);
-	if (died)
-	{
-		onDeath();
-	}
-	else
-	{
-		m_takeDamageSound.setPosition(getBodyPosition());
-		m_takeDamageSound.play();
-		setAnimation(NetShared::AnimationEvent::AnimationType::TakeDamage, false);
-		m_waitForAnimation = true;
-	}
-
-	//Create damage particles (should work in theory)
-	std::shared_ptr<ParticleSystem> damageParticles = getScene()->createGameObject<ParticleSystem>();
-	damageParticles->setPosition(this->getBodyPosition());
-	damageParticles->loadPreset("playerDamage");
-	damageParticles->burst();
-	damageParticles->markForDeletion();
 }
 
 void BotPlayer::setPosition(float3 position)
@@ -871,7 +1231,27 @@ void BotPlayer::update(double dt)
 		}
 
 		{ // handle pickaxe cooldown
-			m_pickaxeTimer = max(m_pickaxeTimer - (float)dt, 0);
+			m_pickaxeTimer = max(m_pickaxeTimer - (float)dt, 0.f);
+		}
+
+		{ // handle bomb cooldown
+			bool isBombHeld = (m_heldBomb != nullptr);
+			if (!isBombHeld)
+				m_bombCooldownTimer = max(m_bombCooldownTimer - (float)dt, 0.f); // decrease timer when not cooking bomb
+			else {
+				// set bomb position
+				//float3 pos = getBodyPosition() + getForward() * 0.291f;
+				float3 pos = getBodyPosition();
+				m_heldBomb->setPosition(pos);
+			}
+		}
+
+		// handle flight or fight
+		if (m_flightOrFight_mode) {
+			m_flightOrFight_timer = max(m_flightOrFight_timer - (float)dt, 0);
+			if (m_flightOrFight_timer == 0.f) {
+				m_flightOrFight_mode = false;
+			}
 		}
 
 		// set looking direction
@@ -904,11 +1284,6 @@ void BotPlayer::update(double dt)
 			}
 		}
 	}
-
-	if (ImGui::Begin("Mole Bot")) {
-		imgui_properties();
-	}
-	ImGui::End();
 
 	// movement system
 	{
@@ -1017,32 +1392,73 @@ void BotPlayer::update(double dt)
 
 void BotPlayer::imgui_properties()
 {
-	float3 position = getFeetPosition();
-	if (ImGui::Button("Change to idle"))
-		changeState_idle();
-	ImGui::Checkbox("Bot Enabled", &m_botEnabled);
-	ImGui::Text("Dead: %i", m_dead);
-	ImGui::Checkbox("Show Debug Info", &m_showDebugInfo);
 	ImGui::Text("State: %i", m_state);
-	ImGui::InputFloat3("Feet_Position", (float*)&position, 2, ImGuiInputTextFlags_ReadOnly);
-	ImGui::InputFloat3("Velocity", (float*)&m_velocity, 2, ImGuiInputTextFlags_ReadOnly);
-	float distToTarget = -1;
-	if (m_pathfinding_index != -1)
-		distToTarget = (getPosition() - m_pathfinding_points[m_pathfinding_index]).Length();
-	ImGui::Text("Dist Threshold: %.3f", m_pathfinding_pathingDistThreshold);
-	ImGui::Text("Dist To Target: %.3f", distToTarget);
-	ImGui::Text("Movement State: %i", (int)m_movementState);
-	ImGui::Text("Path Index: %i", m_pathfinding_index);
-	ImGui::Text("Path Request: %i", m_pathRequestId);
-	ImGui::Checkbox("Pathing Enabled", &m_pathfinding_enabled);
-	ImGui::InputFloat("DigAreaCheck_Dist", &m_digAreaCheck_dist);
-	ImGui::InputFloat("DigAreaCheck_Rad", &m_digAreaCheck_radius);
-	ImGui::InputFloat("DigAreaCheck_Threshold", &m_digAreaCheck_digThreshold);
-	ImGui::Checkbox("ShowDigAreaCheck", &m_digAreaCheck_showSphere);
+	ImGui::Text("Dead: %i", m_dead);
+	ImGui::Text("Health: %i/%i", (int)m_health, (int)m_maxHealth);
 	ImGui::Text("BagScore: %i", m_bagScore);
 	ImGui::Text("BankScore: %i", m_bankScore);
-	//ImGui::InputFloat("Feet Offset", &m_centreToFeetOffset);
-	//ImGui::InputFloat("Body Centre Offset", &m_bodyCentreOffset);
+	if (ImGui::TreeNode("Details")) {
+		if (ImGui::Button("Go To Bot")) {
+			// force player/camera to position
+			Graphics::getInstance()->getActiveCamera().setPosition(getBodyPosition());
+			getScene()->m_player.setPosition(getBodyPosition());
+		}
+		if (ImGui::Button("Change to idle"))
+			changeState_idle();
+		ImGui::Checkbox("Bot Enabled", &m_botEnabled);
+		ImGui::Checkbox("Show Debug Info", &m_showDebugInfo);
+		float3 position = getFeetPosition();
+		ImGui::InputFloat3("Feet_Position", (float*)&position, 2, ImGuiInputTextFlags_ReadOnly);
+		ImGui::InputFloat3("Velocity", (float*)&m_velocity, 2, ImGuiInputTextFlags_ReadOnly);
+		ImGui::Text("FightOrFlight Mode: %i", m_flightOrFight_mode);
+		ImGui::Text("FightOrFlight Timer: %.1f", m_flightOrFight_timer);
+		
+		float distToTarget = -1;
+		if (m_pathfinding_index != -1)
+			distToTarget = (getPosition() - m_pathfinding_points[m_pathfinding_index]).Length();
+		ImGui::Text("Dist Threshold: %.3f", m_pathfinding_pathingDistThreshold);
+		ImGui::Text("Dist To Target: %.3f", distToTarget);
+		ImGui::Text("Movement State: %i", (int)m_movementState);
+		ImGui::Text("Path Index: %i", m_pathfinding_index);
+		ImGui::Text("Path Request: %i", m_pathRequestId);
+		ImGui::Checkbox("Pathing Enabled", &m_pathfinding_enabled);
+		ImGui::InputFloat("DigAreaCheck_Dist", &m_digAreaCheck_dist);
+		ImGui::InputFloat("DigAreaCheck_Rad", &m_digAreaCheck_radius);
+		ImGui::InputFloat("DigAreaCheck_Threshold", &m_digAreaCheck_digThreshold);
+		ImGui::Checkbox("ShowDigAreaCheck", &m_digAreaCheck_showSphere);
+
+		ImGui::TreePop();
+	}
+}
+
+GameObject* BotPlayer::getObject()
+{
+	return static_cast<GameObject*>(this);
+}
+
+float BotPlayer::getMaxHealth() const
+{
+	return m_maxHealth;
+}
+
+float BotPlayer::getHealth() const
+{
+	return m_health;
+}
+
+int BotPlayer::getBagScore() const
+{
+	return m_bagScore;
+}
+
+int BotPlayer::getBankScore() const
+{
+	return m_bankScore;
+}
+
+void BotPlayer::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType)
+{
+	takeDamage(damage);
 }
 
 BotPlayer::BotPlayer() : GameObject(Identifier::GetClassID<BotPlayer>(), PhysicsType::Dynamic)

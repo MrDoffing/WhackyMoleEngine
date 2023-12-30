@@ -1447,12 +1447,12 @@ void MarchingCubeHandler::smoothTerrain()
 float MarchingCubeHandler::getTerrainValue(float3 worldPos) const
 {
 	float3 pos = translateWorldToDataSpace(worldPos);
-	return getTerrainPixel((int)pos.x, (int)pos.y, (int)pos.z);
+	return 1.f - (float)getTerrainPixel(pos) / 255.f;
 }
 
 bool MarchingCubeHandler::isInGround(float3 worldPos)
 {
-	return getTerrainValue(worldPos) < m_surfaceValue;
+	return getTerrainValue(worldPos) > (1.f - m_surfaceValue / 255.f);
 }
 
 bool MarchingCubeHandler::isOnEdge(int3 nodeIndex) const
@@ -1732,7 +1732,10 @@ float MarchingCubeHandler::getAvgNormTerrainValueInArea(float3 worldPos, float w
 			}
 		}
 	}
-	return avgNodeValue / nodeSamples;
+	if (nodeSamples == 0)
+		return 0; // no samples, assume no terrain.
+	else
+		return avgNodeValue / nodeSamples;
 }
 
 MarchingCubeHandler::CubeRayCastInfo MarchingCubeHandler::getRayCastInfo() const

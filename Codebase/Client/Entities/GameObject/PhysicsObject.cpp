@@ -148,10 +148,15 @@ void PhysicsObject::destroyActor()
 
 void PhysicsObject::addForce(float3 force)
 {
+	addForce(force, physx::PxForceMode::eIMPULSE);
+}
+
+void PhysicsObject::addForce(float3 force, physx::PxForceMode::Enum mode)
+{
 	if (m_actor->getType() == physx::PxActorType::Enum::eRIGID_DYNAMIC && m_physicsActive)
 	{
 		physx::PxVec3 pxForce(force.x, force.y, force.z);
-		static_cast<physx::PxRigidDynamic*>(m_actor)->addForce(pxForce, physx::PxForceMode::eIMPULSE);
+		static_cast<physx::PxRigidDynamic*>(m_actor)->addForce(pxForce, mode);
 	}
 }
 

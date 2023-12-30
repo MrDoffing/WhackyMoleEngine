@@ -1,4 +1,6 @@
 #pragma once
+#include "GameObject.h"
+#include "IPlayer.h"
 #include "DrawableMesh.h"
 #include "Client.h"
 #include "Physics.h"
@@ -11,7 +13,7 @@
 #include "MineralDepositEffect.h"
 #include "Pickaxe.h"
 
-class PlayerClient : public DrawableMesh, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public SceneItem, public EventListener, physx::PxQueryFilterCallback
+class PlayerClient : public GameObject, public IPlayer, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener, physx::PxQueryFilterCallback
 {
 private:
 	// Player information
@@ -140,6 +142,8 @@ private:
 	physx::PxQueryHitType::Enum preFilter(const physx::PxFilterData& filterData, const physx::PxShape* shape, const physx::PxRigidActor* actor, physx::PxHitFlags& queryFlags) override;
 	physx::PxQueryHitType::Enum postFilter(const physx::PxFilterData& filterData, const physx::PxQueryHit& hit) override;
 
+	DirectX::BoundingBox getLocalBoundingBox() const override;
+
 public:
 	PlayerClient();
 	~PlayerClient();
@@ -147,7 +151,6 @@ public:
 	void initialize();
 	void update(double dt);
 	std::string getName();
-	float getMaxHealth() const;
 	float3 getVelocity() const;
 	ClientID getId();
 	bool isOnGround();
@@ -158,7 +161,6 @@ public:
 	void respawn();
 
 	void setName(std::string name = Client::getInstance()->m_name);
-	void takeDamage(float damage = 0, ClientID sourceID = Client::getInstance()->getClientId(), ClientID targetID = Client::getInstance()->getClientId(), NetShared::DamageType damageType = NetShared::DamageType::Max);
 	void setMinerals(int nrOfMinerals);
 	void addMinerals(int nrOfMinerals);
 	void setId();
@@ -177,5 +179,12 @@ public:
 
 	void setPowerupPickUp(bool state);
 	bool isPickingUpPowerups() const;
-	
+
+	// Player Interface
+	GameObject* getObject() override;
+	float getMaxHealth() const override;
+	float getHealth() const override;
+	int getBagScore() const override;
+	int getBankScore() const override;
+	void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType) override;
 };

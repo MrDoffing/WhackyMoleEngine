@@ -199,6 +199,7 @@ public:
 	void smoothTerrain();
 
 	// check terrain (maybe used for terrain interactions)
+	// Returns normalized value of estimated terrain on point between [0, 1].
 	float getTerrainValue(float3 worldPos) const;
 	bool isInGround(float3 worldPos);
 	bool isOnEdge(int3 nodeIndex) const;

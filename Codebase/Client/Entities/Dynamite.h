@@ -82,6 +82,7 @@ public:
 	void jumpToPos(float3 pos);
 
 	void igniteFuse(double detonationTime);
+	float getFuseTimer() const;
 	bool haveExploded(Explosion& explosion);
 	bool haveExploded() const;
 	void setColor(float3 c);

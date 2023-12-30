@@ -969,6 +969,21 @@ void SceneManager::update(double dt)
 	Profiler::start("GameObjects");
 	m_scene.update(dt);
 
+	if (ImGui::Begin("Bots")) {
+		const std::vector<std::shared_ptr<BotPlayer>>* botPlayers = m_scene.getGameObjects<BotPlayer>();
+		if (botPlayers != nullptr) {
+			ImGui::Text("Bot Count: %i", botPlayers->size());
+			for (size_t i = 0; i < botPlayers->size(); i++)
+			{
+				std::string label = "Bot #" + std::to_string(i);
+				if (ImGui::TreeNodeEx(label.c_str())) {
+					botPlayers->at(i)->imgui_properties();
+					ImGui::TreePop();
+				}
+			}
+		}
+	}
+
 	m_stationLocaliser.update(dt);
 	m_bombWarnings.update(dt);
 	Profiler::stop();
@@ -1112,7 +1127,7 @@ void SceneManager::createCave()
 
 		generateCave(caveScale, 8, rand(), 0);
 
-		createBots(1);
+		createBots(3);
 
 		// Create Worms
 		//createWorms(10);

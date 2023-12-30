@@ -8,7 +8,8 @@ struct PathSearchParams {
 	enum SearchMode {
 		Simple,
 		Edge,
-		AIBot
+		AIBot_GoTo,
+		AIBot_FleeFrom
 	} searchMode = SearchMode::Simple;
 	float timeout = -1; // seconds until search cancels. Use -1 for no timeout.
 	int openSpaceWeight = 40; // weight for open terrain 
@@ -47,22 +48,30 @@ private:
 		return (gridIndex.x + gridIndex.y * gridSize.x + gridIndex.z * gridSize.x * gridSize.y);
 	}
 	static int calcCellDistanceCost(int3 begin, int3 end) {
+		/*
+		* This is a confusing method, i know.
+		* It calculates the cost from A to B by adding the cost of each step.
+		* Diagonal steps costs more than straight ones as seen in the 'costs' variable.
+		* The smallest value of x, y and z is the number of diagonal steps (1, 1, 1).
+		* The middle value minus the smallest value is the number of partial diagonal steps (1, 1, 0) or (1, 0, 1) or (0, 1, 1).
+		* The higest value minus the middle and smallest value is the number of straight steps (1, 0, 0) or (0, 1, 0) or (0, 0, 1).
+		*/
 		int3 diff = end - begin;
 		diff.x = abs(diff.x);
 		diff.y = abs(diff.y);
 		diff.z = abs(diff.z);
 
 		std::vector<int> sortedValues = { diff.x, diff.y, diff.z };
-		qsort(sortedValues.data(), sortedValues.size(), sizeof(int), compare);
+		qsort(sortedValues.data(), sortedValues.size(), sizeof(int), compare); // lowest to highest
 
 		int cost = 0;
 		static const std::vector<int> costs = { 17, 14, 10 };
-		int acc = 0;
+		int takenSteps = 0; // steps accumulated
 		for (size_t i = 0; i < sortedValues.size(); i++)
 		{
-			int value = sortedValues[i] - acc;
-			cost += value * costs[i];
-			acc += value;
+			int steps = sortedValues[i] - takenSteps;
+			cost += steps * costs[i];
+			takenSteps += steps;
 		}
 		return cost;
 	}
@@ -108,7 +117,8 @@ public:
 
 	std::vector<int3> pathfind_simple(int3 start, int3 end, PathSearchParams searchParams) const;
 	std::vector<int3> pathfind_edge(int3 start, int3 end, PathSearchParams searchParams) const;
-	std::vector<int3> pathfind_aibot(int3 start, int3 end, PathSearchParams searchParams) const;
+	std::vector<int3> pathfind_aibot_goTo(int3 start, int3 end, PathSearchParams searchParams) const;
+	std::vector<int3> pathfind_aibot_fleeFrom(int3 start, int3 end, PathSearchParams searchParams) const;
 
 	PathRequestIdentifier pushPathRequest(float3 start, float3 end, PathSearchParams searchParams);
 	bool popPathRequest(PathRequestIdentifier id, std::vector<float3>& points);

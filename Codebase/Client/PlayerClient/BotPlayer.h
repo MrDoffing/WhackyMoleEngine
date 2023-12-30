@@ -1,5 +1,6 @@
 #pragma once
 #include "GameObject.h"
+#include "IPlayer.h"
 #include "AudioController.h"
 #include "Sound.h"
 #include "NetworkUtility.h"
@@ -10,19 +11,22 @@
 #include "MineralDepositEffect.h"
 #include "EventListener.h"
 #include "PathfindingManager.h"
+#include "Dynamite.h"
 
-class BotPlayer : public GameObject, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, EventListener
+class BotPlayer : public GameObject, public IPlayer, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, EventListener
 {
 private:
 	enum class BotState {
 		Idle,
 		SearchingDepositStation,
 		SearchingMineral,
-		SearchingShard
+		SearchingShard,
+		HuntingPlayer,
+		FleePlayer
 	};
 	struct GoalOption {
 		BotState state = BotState::Idle;
-		std::shared_ptr<GameObject> target;
+		InstanceID targetInstanceId = INSTANCE_ID_NULL;
 		float score = 0.f;
 	};
 private:
@@ -56,13 +60,21 @@ private:
 	};
 	std::list<TargetValueModification> m_targetModifications;
 	// Pathfinding
-	PathSearchParams m_pathfindingParams = {
-		PathSearchParams::SearchMode::AIBot,
+	PathSearchParams m_pathfindingParams_goto = {
+		PathSearchParams::SearchMode::AIBot_GoTo,
 		7.f, // timeout
 		40, // open weight
 		6, // filled weight
 		1, // edge weight. Replaced with walkable and unwalkable weights
 		5 // destination weight
+	};
+	PathSearchParams m_pathfindingParams_fleeFrom = {
+		PathSearchParams::SearchMode::AIBot_FleeFrom,
+		1.f, // timeout
+		40, // open weight
+		4, // filled weight
+		1, // edge weight. Replaced with walkable and unwalkable weights
+		7 // destination weight
 	};
 	std::vector<float3> m_pathfinding_points;
 	int m_pathfinding_index = -1;
@@ -111,6 +123,22 @@ private:
 	int m_pickaxeDamageToMineral = 11;
 	float m_digReach = 1.f; // player can reach 0.8. Bot is stupid so need little bit more.
 	const float m_digRadius = 0.4f; // destruction radius when damaging terrain
+
+	const float m_pickaxeDamage = 30.f;
+	const float m_attackReach = 0.8f; // player and bot can reach 0.8 units with pickaxe.
+	const float m_bombThrowStrength = 5.f; // amount of velocity applied when thrown.
+	const float m_bombFuseTime = 1.5f; // ignite time until explosion.
+	const float m_bombCooldown = 1.f; // time until bomb is available after throw.
+	float m_bombCooldownTimer = 0.f; // timer when bomb becomes available.
+	std::shared_ptr<Dynamite> m_heldBomb;
+	const float m_bombBlastRadius = 1.1f; // see bomb explosion radius
+	const float m_minThrowTimeLimit = m_bombBlastRadius / m_bombThrowStrength * 1.5f; // minimum duration of bomb throw (dont want to throw too close to itself)
+	const float m_maxThrowTimeLimit = m_bombFuseTime; // maximum duration of bomb throw (no point in throwing beyong this point)
+
+	// Fight or Flight Mode (if true, forces bot to fight or flee from players)
+	bool m_flightOrFight_mode = false; // determines if in flight or fight.
+	const float m_flightOrFight_duration = 7.f; // maximum duration of flight or fight.
+	float m_flightOrFight_timer = 0.f; // timer of how long flight or fight is enabled.
 
 	// Goal evaluation params
 	const int m_maxGoalOptions = 5;
@@ -183,6 +211,7 @@ private:
 
 	// Bot Methods
 	void calcPath(float3 endPosition);
+	void calcPath_fleeFrom(float3 avoidPosition);
 	void clearPath();
 	void evaluateGoal();
 	void updateState(double dt);
@@ -191,16 +220,22 @@ private:
 	void changeState_idle();
 	void failedState();
 	TargetValueModification* getTargetModification(InstanceID id);
+	void triggerFlightOrFight();
 
 	// Bot Actions
 	bool mayUsePickaxe() const;
+	bool mayUseBomb() const;
 	void usePickaxe();
+	void cookBomb();
+	void throwHeldBomb(float3 throwVelocity);
+	void discardHeldBomb();
 	void digArea(float3 position);
 	void jump();
 	void setAnimation(NetShared::AnimationEvent::AnimationType anim, bool looping, float speed = 1.f);
 	void forceAnimation(NetShared::AnimationEvent::AnimationType anim, bool looping, float speed = 1.f);
 	void respawn();
 
+	void takeDamage(float damage);
 	void onDeath();
 
 	// Physics
@@ -212,10 +247,18 @@ private:
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxObstacle& obstacle) override;
 	void move(float3 dir, float dt, physx::PxControllerFilters filter = physx::PxControllerFilters());
 
+	// returns list with all enemy players.
+	// Does not not care about teams currently.
+	std::vector<IPlayer*> getEnemyPlayers() const;
+	IPlayer* getIPlayer(InstanceID instanceId);
+
+	// bomb throw sim
+	static bool calcThrowToTarget(float3 sourcePosition, float3 targetPosition, float impulse, float3& velocity_out, float& time_out);
+	// Checks if any terrain is obstructing the throw path. Returns true if path is clear.
+	bool checkThrowObstruction(float3 position, float3 velocity, float collisionTime) const;
 
 public:
 	void giveShardScore(int amount);
-	void takeDamage(float damage);
 
 	void setPosition(float3 position) override;
 	float3 getBodyPosition() const;
@@ -230,6 +273,14 @@ public:
 	void update(double dt) override;
 
 	void imgui_properties();
+
+	// Player Interface
+	GameObject* getObject() override;
+	float getMaxHealth() const override;
+	float getHealth() const override;
+	int getBagScore() const override;
+	int getBankScore() const override;
+	void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType) override;
 
 	BotPlayer();
 };

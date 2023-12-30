@@ -145,7 +145,7 @@ inline const std::vector<std::shared_ptr<TYPE>>* Scene::getGameObjects()
 	if (cid >= m_gameObjects_classIDReference.size())
 		resizeClassIDList((size_t)cid + 1);
 
-	return (std::vector<std::shared_ptr<TYPE>>*)m_gameObjects_classIDReference[cid].get(); // succesful fetch
+	return (const std::vector<std::shared_ptr<TYPE>>*)m_gameObjects_classIDReference[cid].get(); // succesful fetch
 }
 
 inline DataStream& operator << (DataStream& packet, const Scene::NetworkObjectData& data)

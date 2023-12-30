@@ -599,6 +599,36 @@ void EnemyPlayer::setHit(bool hit)
 	m_hit = hit;
 }
 
+GameObject* EnemyPlayer::getObject()
+{
+	return static_cast<GameObject*>(this);
+}
+
+float EnemyPlayer::getMaxHealth() const
+{
+	return 100.0f;
+}
+
+float EnemyPlayer::getHealth() const
+{
+	return m_health;
+}
+
+int EnemyPlayer::getBagScore() const
+{
+	return m_scoreInv;
+}
+
+int EnemyPlayer::getBankScore() const
+{
+	return 0;
+}
+
+void EnemyPlayer::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType)
+{
+	Client::getInstance()->dealDamageToPlayer(getServerId(), damage, sourceID, damageType);
+}
+
 void EnemyPlayer::setScoreInv(int score)
 {
 	if (m_scoreInv > score)

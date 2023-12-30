@@ -158,9 +158,20 @@ void Dynamite::_draw(const float4x4& matrix)
 
 	m_fuse.draw(matrix);
 
-	if (m_fuseParticles.get())
-		m_fuseParticles->draw();
-
+	//{ // DEBUG draw expected path
+	//	physx::PxVec3 ph_velocity = static_cast<physx::PxRigidDynamic*>(getActor())->getLinearVelocity();
+	//	float3 velocity(ph_velocity.x, ph_velocity.y, ph_velocity.z);
+	//	float mass = static_cast<physx::PxRigidDynamic*>(getActor())->getMass();
+	//	float3 simPoses[60 * 3];
+	//	float dt = 1.f / 60.f;
+	//	float time = 0.f;
+	//	for (size_t i = 0; i < 60 * 3; i++) {
+	//		simPoses[i] = getPosition() + velocity * time + float3(0, -9.82f, 0) * (time * time) / 2.f;
+	//		time += dt;
+	//	}
+	//	for (size_t i = 0; i < 60 * 3 - 1; i++)
+	//		Graphics::getInstance()->debugDraw_line(simPoses[i], simPoses[i + 1], float3(1, 1, 1));
+	//}
 }
 
 float Dynamite::getExplosionDamageByDistance(float distanceToExplosion) const
@@ -233,7 +244,7 @@ void Dynamite::explode()
 	{
 		// Player takes damage based on how close they where to the bomb
 		float damage = getExplosionDamageByDistance(bombDistanceToPlayer);
-		scene->m_player.takeDamage(damage, m_owner, Client::getInstance()->getClientId(), NetShared::DamageType::Dynamite);
+		scene->m_player.dealDamage(damage, m_owner, NetShared::DamageType::Dynamite);
 		Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
 	}
 	//Check if any minerals are within blast radius
@@ -303,7 +314,7 @@ void Dynamite::explode()
 			// Player takes damage based on how close they where to the bomb
 			float distToExplosion = (bot->getBodyPosition() - explosionPosition).Length();
 			float damage = getExplosionDamageByDistance(distToExplosion);
-			bot->takeDamage(damage);
+			bot->dealDamage(damage, m_owner, NetShared::DamageType::Dynamite);
 		}
 	}
 
@@ -400,7 +411,6 @@ void Dynamite::update(double dt)
 			fuseTipNormal.Normalize();
 			m_fuseParticles->setPosition(fuseTipPosition);
 			m_fuseParticles->lookTo(fuseTipNormal);
-			m_fuseParticles->update(dt);
 		}
 	}
 }
@@ -441,6 +451,11 @@ void Dynamite::igniteFuse(double detonationTime)
 
 	m_fuseParticles = getScene()->createGameObject<ParticleSystem>();
 	m_fuseParticles->loadPreset("bombFuse");
+}
+
+float Dynamite::getFuseTimer() const
+{
+	return (float)m_detonationCountDown;
 }
 
 bool Dynamite::haveExploded(Explosion& explosion)

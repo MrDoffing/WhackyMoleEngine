@@ -1,5 +1,6 @@
 #pragma once
 #include "GameObject.h"
+#include "IPlayer.h"
 #include "GrapplingHook.h"
 #include "AudioController.h"
 #include "NetworkUtility.h"
@@ -10,7 +11,7 @@
 #include "MineralDepositEffect.h"
 #include "EventListener.h"
 
-class EnemyPlayer : public GameObject, EventListener
+class EnemyPlayer : public GameObject, public IPlayer, EventListener
 {
 private:
 	DrawableAnimation m_animated_character;
@@ -110,4 +111,12 @@ public:
 	std::string getPlayerName() const;
 	ClientID getServerId();
 	void setHit(bool hit);
+
+	// Player Interface
+	GameObject* getObject() override;
+	float getMaxHealth() const override;
+	float getHealth() const override;
+	int getBagScore() const override;
+	int getBankScore() const override;
+	void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType) override;
 };

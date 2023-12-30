@@ -11,7 +11,7 @@
 #include "DecorationObject.h"
 #include "Profiler.h"
 
-PlayerClient::PlayerClient()
+PlayerClient::PlayerClient() : GameObject(Identifier::GetClassID<PlayerClient>(), PhysicsType::Static)
 {
 	m_onGround = false;
 	m_landed = false;
@@ -543,9 +543,38 @@ std::string PlayerClient::getName()
 	return m_name;
 }
 
+GameObject* PlayerClient::getObject()
+{
+	return static_cast<GameObject*>(this);
+}
+
 float PlayerClient::getMaxHealth() const
 {
 	return m_maxHealth;
+}
+
+float PlayerClient::getHealth() const
+{
+	return Client::getInstance()->m_playerHealth;
+}
+
+int PlayerClient::getBagScore() const
+{
+	if (Client::getInstance()->m_gameState == ClientGameState::offline)
+		return m_sandboxInventory;
+	else
+		return Client::getInstance()->m_playerScoreInventory;
+}
+
+int PlayerClient::getBankScore() const
+{
+	return Client::getInstance()->m_playerScoreBank;
+}
+
+void PlayerClient::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType)
+{
+	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getClientId(), damage, sourceID, damageType);
+	sendHealthFeedback();
 }
 
 ClientID PlayerClient::getId()
@@ -596,12 +625,6 @@ void PlayerClient::respawn()
 
 	sendHealthFeedback();
 	sendMineralsToHUD();
-}
-
-void PlayerClient::takeDamage(float damage, ClientID source, ClientID target, NetShared::DamageType damageType)
-{
-	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getClientId(), damage, source, damageType);
-	sendHealthFeedback();
 }
 
 void PlayerClient::setName(std::string name)
@@ -734,6 +757,11 @@ physx::PxQueryHitType::Enum PlayerClient::postFilter(const physx::PxFilterData& 
 		return physx::PxQueryHitType::Enum::eNONE;
 
 	return physx::PxQueryHitType::Enum::eBLOCK; // Default
+}
+
+DirectX::BoundingBox PlayerClient::getLocalBoundingBox() const
+{
+	return DirectX::BoundingBox();
 }
 
 bool PlayerClient::isPowerupActive(PowerupType type) const
@@ -1084,12 +1112,11 @@ void PlayerClient::sweepForEnemyPlayers()
 					if (temp->getClassID() == Identifier::GetClassID<EnemyPlayer>())
 					{
 						EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
-						ClientID id = tempEnemy->getServerId();
 						// Deal damage
 						float pickaxeDamage = (isPowerupActive(PowerupType::FastPick) ?
 							(m_pickaxe.getStats().damage / 5) * 2 :
 							m_pickaxe.getStats().damage);
-						Client::getInstance()->dealDamageToPlayer(id, pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe);
+						tempEnemy->dealDamage(pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe);
 						tempEnemy->setHit(true);
 						// Dispatch hitmarker event
 						RenderHitMarkerEvent event;
@@ -1106,7 +1133,7 @@ void PlayerClient::sweepForEnemyPlayers()
 						float pickaxeDamage = (isPowerupActive(PowerupType::FastPick) ?
 							(m_pickaxe.getStats().damage / 5) * 2 :
 							m_pickaxe.getStats().damage);
-						tempBot->takeDamage(pickaxeDamage);
+						tempBot->dealDamage(pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe);
 						// Dispatch hitmarker event
 						RenderHitMarkerEvent event;
 						event.dispatch();

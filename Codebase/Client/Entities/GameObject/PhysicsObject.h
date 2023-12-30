@@ -44,6 +44,7 @@ protected:
 public:
 
 	virtual void addForce(float3 force);
+	virtual void addForce(float3 force, physx::PxForceMode::Enum mode);
 	virtual void addTorque(float3 tourque);
 	virtual void setMass(float mass);
 	virtual float getMass() const;

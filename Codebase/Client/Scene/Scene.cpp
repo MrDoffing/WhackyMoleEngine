@@ -325,8 +325,7 @@ Scene::Scene()
 
 	m_player.link(this);
 	m_player.initialize();
-	m_player.setScale(0.25f);
-	m_player.load("sphere.fbx");
+	m_player.setScale(float3::One * 0.25f);
 
 	m_pathfindingManager.link(this);
 
