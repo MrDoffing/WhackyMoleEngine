@@ -770,13 +770,13 @@ void BotPlayer::usePickaxe()
 
 void BotPlayer::cookBomb()
 {
-	std::shared_ptr<Dynamite> bomb = getScene()->createGameObject<Dynamite>();
-	bomb->InitPhysics();
+	Dynamite* bomb = static_cast<Dynamite*>(getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Bomb).get());
+	bomb->init(Client::getInstance()->getClientId(), Dynamite::BombType::Bomb);
 	bomb->physicsActive(false);
 	bomb->setHeld(true);
-	bomb->setOwner(Client::getInstance()->getClientId());
-	bomb->igniteFuse(m_bombFuseTime);
+	bomb->ignite(m_bombFuseTime);
 
+	m_heldBombInstanceId = bomb->getID();
 	m_heldBomb = bomb;
 	m_bombCooldownTimer = m_bombCooldown; // start cooldown (doesnt decrease until thrown)
 }
@@ -790,12 +790,13 @@ void BotPlayer::throwHeldBomb(float3 throwVelocity)
 	m_heldBomb->setHeld(false);
 	m_heldBomb->addForce(throwVelocity, physx::PxForceMode::eVELOCITY_CHANGE); // ignores mass of object
 
-	m_heldBomb.reset();
+	m_heldBomb = nullptr;
+	m_heldBombInstanceId = INSTANCE_ID_NULL;
 }
 
 void BotPlayer::discardHeldBomb()
 {
-	if (m_heldBomb.get() == nullptr)
+	if (m_heldBomb == nullptr)
 		return;
 
 	// throw at random direction.
@@ -1212,6 +1213,12 @@ void BotPlayer::update(double dt)
 {
 	if (!isLinked())
 		return;
+
+	if (m_heldBomb && getScene()->getGameObject(m_heldBombInstanceId).get() == nullptr) {
+		// held bomb was removed from scene
+		m_heldBomb = nullptr;
+		m_heldBombInstanceId = INSTANCE_ID_NULL;
+	}
 
 	if (m_dead) {
 		m_respawnTimer = max(m_respawnTimer - (float)dt, 0.f);

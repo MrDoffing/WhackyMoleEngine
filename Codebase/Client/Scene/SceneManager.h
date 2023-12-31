@@ -31,7 +31,7 @@ private:
 
 	//Bomb cooldown
 	float m_bombCoolDown = 1.0f;
-	double m_bombFuseTime = 1.5;
+	float m_bombFuseTime = 1.5;
 	float m_bombTimer = 0.0f;
 	float m_bombCoolDownPercentage = 0.0f;
 
@@ -78,11 +78,9 @@ private:
 
 	void gameModeUpdate(IO* io, float dt);
 	void updateEnemies(double dt);
-	void updateBombs(double dt);
 	void updateDrops();
 	void updatePowerups(double dt);
 	void updateDecorDestruction();
-	void updateNetworkTerrainDamage();
 	void updateNetworkMinerals();
 
 	//Generate a cave and place minerals, deposit stations and the player in it.

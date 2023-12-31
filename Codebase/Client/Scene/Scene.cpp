@@ -6,6 +6,7 @@
 #include "ImpenetrableBox.h"
 #include "Mineral.h"
 #include "Worm.h"
+#include "ClusterBomb.h"
 
 void Scene::addGameObject(std::shared_ptr<GameObject> obj)
 {
@@ -108,6 +109,13 @@ std::shared_ptr<GameObject> Scene::createObjectFromNetworkClass(NetworkClass net
 		break;
 	case NetworkClass::NOT_Shard:
 		obj = std::make_shared<MineralShard>();
+		break;
+	case NetworkClass::NOT_Bomb:
+		obj = std::make_shared<Dynamite>();
+		break;
+	case NetworkClass::NOT_ClusterBomb:
+		obj = std::make_shared<ClusterBomb>();
+		break;
 	}
 	return obj;
 }
@@ -126,7 +134,7 @@ void Scene::onMessage(int type, DataStream& message)
 		obj->setPosition(objectData.position);
 		obj->setRotation(objectData.rotation);
 		obj->setScale(objectData.scale);
-		//ErrorLogger::log("(Scene::onMessage) Created network object [" + std::to_string(netClass) + "] with NetworkID(" + std::to_string(networkID) + ")"); // useful debug message
+		//ErrorLogger::log("(Scene::onMessage) Created network object [" + std::to_string(objectData.networkClass) + "] with NetworkID(" + std::to_string(objectData.networkId) + ")"); // useful debug message
 		break;
 	}
 	case Scene::MT_DeleteObject: {

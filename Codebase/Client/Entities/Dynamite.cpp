@@ -11,26 +11,20 @@
 #include "Worm.h"
 #include "DecorationObject.h"
 
-void Dynamite::setDynamiteNetworkId(NetworkID id)
-{
-	m_dynamiteNetworkId = id;
-}
-
 void Dynamite::setHeld(bool held)
 {
 	m_held = held;
+
+	if (isHost()) {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::IsHeld, ClientToServer::Clients);
+		msg << held;
+		msg.send();
+	}
 }
 
-NetworkID Dynamite::getDynamiteNetworkId()
+Dynamite::Dynamite() : GameObject(Identifier::GetClassID<Dynamite>(), PhysicsType::Dynamic)
 {
-	return m_dynamiteNetworkId;
-}
-
-Dynamite::Dynamite(float blastForce, float blastRadius, int blastDamage) : GameObject(Identifier::GetClassID<Dynamite>(), PhysicsType::Dynamic)
-{
-	m_blastForce = blastForce;
-	m_blastRadius = blastRadius;
-	m_blastDamage = blastDamage;
+	InitPhysics();
 
 	m_explosionParticles = nullptr;
 
@@ -44,9 +38,12 @@ Dynamite::Dynamite(float blastForce, float blastRadius, int blastDamage) : GameO
 	m_flashTime = 0.15f;
 	m_curFlashTime = 0.0f;
 
-	m_modelName = "Bomb.fbx";
+	m_mesh.load("Bomb.fbx");
+	m_mesh.setScale(m_scale);
+
 	m_fuse.load("Bomb_fuse.fbx");
 	m_fuse.setPosition(m_fuseOffset);
+	m_fuse.setScale(m_scale);
 
 	m_explosionSound.createSound("small_explosion");
 	m_explosionSound.setOcclusionMuffle(0.5f, 0.5f);
@@ -58,8 +55,6 @@ Dynamite::Dynamite(float blastForce, float blastRadius, int blastDamage) : GameO
 	m_color = float3(1);
 	m_currentColor = m_color;
 	m_flashColor = float3(1.0f, 0.25f, 0.25f);
-
-	setScale(float3(m_scale));
 
 	Taggable::attachTag(Tag::Tag_Pushable);
 }
@@ -73,25 +68,11 @@ Dynamite::~Dynamite()
 		m_fuseParticles->setEmitingState(false); // stop emitting
 		m_fuseParticles->markForDeletion();
 	}
-
-	if (m_dynamiteNetworkId != 0)
-		Client::getInstance()->freeNetworkId(m_dynamiteNetworkId);
-}
-
-void Dynamite::lerpToPos(float3 pos)
-{
-	m_targetPos = pos;
-}
-
-void Dynamite::jumpToPos(float3 pos)
-{
-	m_targetPos = pos;
-	this->setPosition(pos);
 }
 
 void Dynamite::setMeshName(std::string name)
 {
-	m_modelName = name;
+	m_mesh.load(name);
 }
 
 void Dynamite::setParticleName(std::string name)
@@ -99,42 +80,12 @@ void Dynamite::setParticleName(std::string name)
 	m_particleName = name;
 }
 
-void Dynamite::setBlastRadius(float blastRadius)
-{
-	m_blastRadius = blastRadius;
-}
-
-void Dynamite::setBlastForce(float blastForce)
-{
-	m_blastForce = blastForce;
-}
-
-void Dynamite::setBlastDamage(int blastDamage)
-{
-	m_blastDamage = (int)blastDamage;
-}
-
-float Dynamite::getBlastRadius() const
-{
-	return m_blastRadius;
-}
-
-float Dynamite::getBlastForce() const
-{
-	return m_blastForce;
-}
-
-int Dynamite::getBlastDamage() const
-{
-	return m_blastDamage;
-}
-
 void Dynamite::InitPhysics()
 {
 	float3 material(5, 5, 0.7f);
 	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
 	physx::PxFilterData queryFilterData(FilterGroups::GROUP1 | FilterGroups::GROUP3, 0, 0, 0);
-	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), m_scale * 0.1f, material, false, true, filterData, queryFilterData);
+	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), m_scale * m_meshRadius, material, false, true, filterData, queryFilterData);
 	setMass(100);
 }
 
@@ -151,10 +102,7 @@ void Dynamite::setExplosionParticles()
 
 void Dynamite::_draw(const float4x4& matrix)
 {
-	Graphics::getInstance()->debugDraw_model(
-		m_modelName,
-		matrix,
-		m_currentColor);
+	m_mesh.draw(matrix);
 
 	m_fuse.draw(matrix);
 
@@ -201,23 +149,23 @@ void Dynamite::explode()
 
 	float3 explosionPosition = getPosition();
 
-	Scene::ExplodingLight expLight;
-	expLight.m_expLight.setDiffuseColor(getColor() * 2.0f);
-	expLight.m_expLight.setSpecularColor(float3(1.f, 1.f, 1.f));
-	expLight.m_expLight.setPosition(explosionPosition);
-	expLight.m_expLight.setRadius(5.f);
-	scene->m_explodingLights.push_back(expLight);
+	scene->m_mc->damageSphere(explosionPosition, m_blastRadius, 0.5f);
 
-	if (m_owner == Client::getInstance()->getClientId())
+	//Scene::ExplodingLight expLight;
+	//expLight.m_expLight.setDiffuseColor(getColor() * 2.0f);
+	//expLight.m_expLight.setSpecularColor(float3(1.f, 1.f, 1.f));
+	//expLight.m_expLight.setPosition(explosionPosition);
+	//expLight.m_expLight.setRadius(5.f);
+	//scene->m_explodingLights.push_back(expLight);
+
+	if (isHost()) {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Explode, ClientToServer::Clients);
+		msg << explosionPosition;
+		msg.send();
+	}
+
+	if (isHost())
 	{
-		scene->m_mc->damageSphere(explosionPosition, m_blastRadius, 0.5f);
-
-		//Send the explosion to the server
-		NetShared::Explosion exp;
-		exp.position = explosionPosition;
-		exp.radius = m_blastRadius;
-		Client::getInstance()->addExplosion(exp);
-
 		// damage worms
 		const std::vector<std::shared_ptr<Worm>>& worms = *scene->getGameObjects<Worm>();
 		for (size_t i = 0; i < worms.size(); i++)
@@ -248,10 +196,10 @@ void Dynamite::explode()
 		Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
 	}
 	//Check if any minerals are within blast radius
-	float mineralExplosionErrorPadding = 0.02f + 0.1f; // reduces range of explosion to reduce issues regarding mineralshards spawning outside of terrain
-	if (m_owner == Client::getInstance()->getClientId())
+	if (isHost())
 	{
 		Profiler::start("Check Minerals and bomb");
+		float mineralExplosionErrorPadding = 0.02f + 0.1f; // reduces range of explosion to reduce issues regarding mineralshards spawning outside of terrain
 		const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
 		for (int m = 0; m < minerals->size(); m++)
 		{
@@ -318,18 +266,20 @@ void Dynamite::explode()
 		}
 	}
 
-	float3 explosionDir;
-	const std::vector<std::shared_ptr<Dynamite>>* dynamites = scene->getGameObjects<Dynamite>();
-	for (size_t iDyn = 0; iDyn < dynamites->size(); iDyn++)
-	{
-		Dynamite* dynamite = dynamites->at(iDyn).get();
-		if (dynamite == this || dynamite->isMarkedForDeletion() || dynamite->getOwner() != m_owner)
-			continue; // skip
-		explosionDir = dynamite->getPosition() - getPosition();
-		if (explosionDir.Length() <= m_blastRadius)
+	if (isHost()) {
+		float3 explosionDir;
+		const std::vector<std::shared_ptr<Dynamite>>* dynamites = scene->getGameObjects<Dynamite>();
+		for (size_t iDyn = 0; iDyn < dynamites->size(); iDyn++)
 		{
-			explosionDir.Normalize();
-			dynamite->addForce(explosionDir * m_blastForce);
+			Dynamite* dynamite = dynamites->at(iDyn).get();
+			if (dynamite == this || dynamite->isMarkedForDeletion() || dynamite->getOwner() != m_owner)
+				continue; // skip
+			explosionDir = dynamite->getPosition() - getPosition();
+			if (explosionDir.Length() <= m_blastRadius)
+			{
+				explosionDir.Normalize();
+				dynamite->addForce(explosionDir * m_blastForce);
+			}
 		}
 	}
 
@@ -345,37 +295,114 @@ DirectX::BoundingBox Dynamite::getLocalBoundingBox() const
 	return DirectX::BoundingBox();
 }
 
+void Dynamite::init(ClientID clientIdOwner, BombType type)
+{
+	m_owner = clientIdOwner;
+
+	switch (type)
+	{
+	case BombType::Bomb:
+		m_blastForce = 700.f;
+		m_blastRadius = 1.1f;
+		m_blastDamage = 90;
+		break;
+	case BombType::Cluster:
+		m_blastForce = 70.f;
+		m_blastRadius = 1.0f;
+		m_blastDamage = 90;
+		setMeshName("bomb_cluster.fbx");
+		setParticleName("explosion_cluster");
+		break;
+	case BombType::ClusterChild:
+		m_blastForce = 700.f * 0.5f;
+		m_blastRadius = 1.1f;
+		m_blastDamage = 90 / 2;
+		setParticleName("explosion_clusterOffShoots");
+		break;
+	}
+
+	if (isHost()) {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Init, ClientToServer::Clients);
+		msg << clientIdOwner;
+		msg << (int)type;
+		msg.send();
+	}
+}
+
+void Dynamite::ignite(float detonationTime)
+{
+	m_detonationTime = detonationTime;
+	m_detonationCountDown = detonationTime;
+	m_ignited = true;
+
+	m_fuseSound.play();
+
+	m_fuseParticles = getScene()->createGameObject<ParticleSystem>();
+	m_fuseParticles->loadPreset("bombFuse");
+
+	if (isHost()) {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Ignite, ClientToServer::Clients);
+		msg << detonationTime;
+		msg.send();
+	}
+}
+
 void Dynamite::update(double dt)
 {
-	if (m_owner == Client::getInstance()->getClientId())
+	NetworkObjectIdentifier::collectMessages();
+	if (isHost())
 	{
 		if (isPhysicsActive())
 		{
 			Transformation::setPosition(getActorPosition());
 			Transformation::setRotation(getActorRotation());
 		}
+
+		{ // sync transform
+			m_syncTimer += (float)dt;
+			if (m_syncTimer >= m_syncInterval) {
+				m_syncTimer -= m_syncInterval;
+
+				bool reliable = false;
+				ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Transform, ClientToServer::Clients, reliable); // not reliable
+				msg << getPosition();
+				msg << getRotation();
+				msg.send();
+			}
+		}
 	}
 	else
 	{
-		float travelSpeed = 30.0f;
-		float3 travelDir = m_targetPos - getPosition();
-		float dist = travelDir.Length();
-		travelDir.Normalize();
-		if (dist < 5)
-			setPosition(getPosition() + travelDir * dist * travelSpeed * (float)dt);
-		else
-			setPosition(m_targetPos);
+		if (m_syncMessageReceived) {
+			// interpolate position
+			float3 desiredPosition = m_syncPosition;
+			float3 currentPosition = getPosition();
+			move((desiredPosition - currentPosition) * (1.f - (float)pow(0.000001f, dt)));
+
+			// interpolate rotation
+			setRotation(DirectX::SimpleMath::Quaternion::Lerp(getRotation(), m_syncRotation, 1.f - (float)pow(0.000001f, dt)));
+		}
+
+		// old interpolation
+		//float travelSpeed = 30.0f;
+		//float3 travelDir = m_targetPos - getPosition();
+		//float dist = travelDir.Length();
+		//travelDir.Normalize();
+		//if (dist < 5)
+		//	setPosition(getPosition() + travelDir * dist * travelSpeed * (float)dt);
+		//else
+		//	setPosition(m_targetPos);
 	}
 
 	if (m_ignited)
 	{
 		m_fuseSound.setPosition(getPosition());
 
-		m_detonationCountDown -= dt;
+		m_detonationCountDown = max(m_detonationCountDown - (float)dt, 0.f);
 
 		if (m_flashingWarningColor)
 		{
-			m_curFlashTime += dt;
+			m_curFlashTime += (float)dt;
 
 			if (m_curFlashTime >= m_flashTime)
 			{
@@ -394,8 +421,9 @@ void Dynamite::update(double dt)
 			if (m_held)
 				GP::getInstance()->startBombFuseVibration();
 		}
+		m_mesh.setColor(m_currentColor);
 
-		if (m_detonationCountDown <= 0.0)
+		if (isHost() && m_detonationCountDown <= 0.0) // only host is allowed to explode by logic. Explode method will send message to clients to explode.
 			explode();
 
 		// fuse updating
@@ -426,11 +454,6 @@ float3 Dynamite::getColor() const
 	return m_color;
 }
 
-void Dynamite::setOwner(ClientID id)
-{
-	m_owner = id;
-}
-
 ClientID Dynamite::getOwner() const
 {
 	return m_owner;
@@ -441,33 +464,9 @@ float Dynamite::getDetonationTime()
 	return (float)m_detonationTime;
 }
 
-void Dynamite::igniteFuse(double detonationTime)
-{
-	m_detonationTime = detonationTime;
-	m_detonationCountDown = detonationTime;
-	m_ignited = true;
-
-	m_fuseSound.play();
-
-	m_fuseParticles = getScene()->createGameObject<ParticleSystem>();
-	m_fuseParticles->loadPreset("bombFuse");
-}
-
 float Dynamite::getFuseTimer() const
 {
 	return (float)m_detonationCountDown;
-}
-
-bool Dynamite::haveExploded(Explosion& explosion)
-{
-	if (m_haveExploded)
-	{
-		explosion.position = getPosition();
-		explosion.blastRadius = m_blastRadius;
-		explosion.blastForce = m_blastForce;
-	}
-
-	return m_haveExploded;
 }
 
 bool Dynamite::haveExploded() const
@@ -483,6 +482,45 @@ void Dynamite::giveMineralToPlayer(int amount)
 	if (id == Client::getInstance()->getClientId())
 	{
 		Client::getInstance()->addScore(amount);
+	}
+}
+
+void Dynamite::onInternalMessage(int type, DataStream& message)
+{
+	InternalMessage msgType = static_cast<InternalMessage>(type);
+	switch (msgType)
+	{
+	case InternalMessage::Init: {
+		ClientID clientIdOwner;
+		int type;
+		message >> clientIdOwner >> type;
+		init(clientIdOwner, (BombType)type);
+		break;
+	}
+	case InternalMessage::Ignite: {
+		float detonationTime;
+		message >> detonationTime;
+		ignite(detonationTime);
+		break;
+	}
+	case InternalMessage::Transform: {
+		message >> m_syncPosition >> m_syncRotation;
+		m_syncMessageReceived = true;
+		break;
+	}
+	case InternalMessage::IsHeld: {
+		bool isHeld;
+		message >> isHeld;
+		setHeld(isHeld);
+		break;
+	}
+	case InternalMessage::Explode: {
+		float3 explosionPosition;
+		message >> explosionPosition;
+		setPosition(explosionPosition);
+		explode();
+		break;
+	}
 	}
 }
 

@@ -130,7 +130,8 @@ private:
 	const float m_bombFuseTime = 1.5f; // ignite time until explosion.
 	const float m_bombCooldown = 1.f; // time until bomb is available after throw.
 	float m_bombCooldownTimer = 0.f; // timer when bomb becomes available.
-	std::shared_ptr<Dynamite> m_heldBomb;
+	Dynamite* m_heldBomb = nullptr;
+	InstanceID m_heldBombInstanceId = INSTANCE_ID_NULL;
 	const float m_bombBlastRadius = 1.1f; // see bomb explosion radius
 	const float m_minThrowTimeLimit = m_bombBlastRadius / m_bombThrowStrength * 1.5f; // minimum duration of bomb throw (dont want to throw too close to itself)
 	const float m_maxThrowTimeLimit = m_bombFuseTime; // maximum duration of bomb throw (no point in throwing beyong this point)

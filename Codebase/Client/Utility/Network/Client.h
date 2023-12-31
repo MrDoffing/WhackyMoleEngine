@@ -130,11 +130,7 @@ public:
 	void depositMinerals(int nrOfMinerals);
 	void createDrop(float3 pos, int score);
 	void removeDrop(NetworkID id);
-	void addExplosion(NetShared::Explosion exp);
 	void respawn();
-
-	//Atomic pushback of dynamites
-	void addToClientDynamites(std::shared_ptr<Dynamite> d);
 
 	//Grapple functions
 	void startGrapple(bool state, float3 pos, float3 dir);
@@ -291,20 +287,11 @@ public:
 
 	NetShared::AnimationEvent m_currentAnimation;
 
-	//Vector of positions of explosions
-	std::vector<NetShared::Explosion> m_explosions;
-
 	//Deque of animations to be played
 	//std::shared_ptr<std::deque<NetShared::AnimationEvent>> m_animationEvents;
 
 	//Vector with information about minerals that have taken damage
 	std::vector<NetShared::MineralDamage> m_receivedMineralDamage;
-
-	//Local bomb data that the client is streaming to the server
-	std::vector<std::shared_ptr<Dynamite>> m_clientDynamites;
-
-	//Enemy bomb data that the client recieves from the server
-	std::shared_ptr<std::deque<std::vector<NetShared::PlayerBomb>>> m_bombDataStream;
 
 	//If the game has teams in it
 	bool m_teams = false;

@@ -37,8 +37,6 @@ private:
 public:
 	std::shared_ptr<GameClientConnection> getClient() const;
 
-	std::shared_ptr<std::vector<NetShared::PlayerBomb>> m_bombs;
-
 	NetShared::AnimationEvent m_currentAnimation;
 
 	//Constructor
@@ -91,8 +89,4 @@ public:
 	ServerToClient::ScoreBoardEntry getScoreboardStats() const;
 
 	std::chrono::time_point<std::chrono::steady_clock> getPingSendTime() const;
-
-	std::shared_ptr<std::vector<NetShared::PlayerBomb>> getBombs() const;
-	void cleanBombs();
-	void handleBombs(std::vector<NetShared::PlayerBomb> bd);
 };

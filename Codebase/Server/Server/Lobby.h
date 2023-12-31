@@ -30,7 +30,6 @@ private:
 	std::vector<std::shared_ptr<ClientGroup>> m_groups;
 
 	/* Game Data */
-	std::vector<NetShared::Explosion> m_explosionHistory;
 	std::vector<NetShared::MineralDamage> m_mineralEventQueue;
 	std::vector<NetShared::MineralDamage> m_mineralEventHistory;
 	std::vector<int> m_playerDigAnimations;
@@ -85,7 +84,6 @@ public:
 	//std::vector<NetShared::AnimationEvent> m_animationQueue;
 	std::vector<NetShared::PlayerDrop> m_dropQueue;
 	std::queue<ServerToClient::Killfeed> m_killfeedQueue;
-	std::vector<NetShared::Explosion> m_explosionQueue;
 
 	Lobby(std::wstring name, int playerCapacity, bool lockedSettings, bool teams, bool isPrivate, LobbyID lobbyId);
 	~Lobby();

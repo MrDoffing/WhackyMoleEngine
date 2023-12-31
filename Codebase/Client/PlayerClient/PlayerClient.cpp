@@ -936,37 +936,36 @@ void PlayerClient::pickaxeDestroyTerrain()
 	Camera& camera = Graphics::getInstance()->getActiveCamera();
 
 	// Set destruction data
-	NetShared::Explosion pickaxeDestruction;
-	pickaxeDestruction.position = camera.getPosition() + camera.getForward() * 0.3f;
-	pickaxeDestruction.position += camera.getUp() * 0.15f;
-	pickaxeDestruction.radius = 0.4f;
-
+	const MeleeWeaponSettings& pickaxeParams = m_pickaxe.getStats();
+	const float maxRayDist = pickaxeParams.hitRange;
+	const float destructionRadius = 0.4f;
+	
 	// raycast variables
-	float3 rayPoint = camera.getPosition();
-	float3 rayDirection = camera.getForward();
+	const float3 rayPoint = camera.getPosition();
+	const float3 rayDirection = camera.getForward();
+	float rayDistance = maxRayDist;
+	float3 intersectionPoint, intersectionNormal;
+
+	// Closest ray cast variables
 	int closestType = 0;
 	float closestDistance = -1;
 
 	// raycast borders
-	float borderRayDistance = pickaxeDestruction.radius * 2.0f;
-	float3 borderIntersectionPoint, borderIntersectionNormal;
 	const std::vector<std::shared_ptr<ImpenetrableBox>>& borders = *scene->getGameObjects<ImpenetrableBox>();
 	for (size_t i = 0; i < borders.size(); i++)
 	{
-		if (borders[i]->raycast(rayPoint, rayDirection, borderRayDistance, borderIntersectionPoint, borderIntersectionNormal))
+		if (borders[i]->raycast(rayPoint, rayDirection, rayDistance, intersectionPoint, intersectionNormal))
 		{
-			if (closestDistance == -1 || borderRayDistance < closestDistance)
+			if (closestDistance == -1 || rayDistance < closestDistance)
 			{
-				closestDistance = borderRayDistance;
+				closestDistance = rayDistance;
 				closestType = 2;
 			}
 		}
 	}
 
 	// If player is hitting the terrain
-	float rayDistance = pickaxeDestruction.radius * 2.0f;
-	float3 intersectionPoint, intersectionNormal;
-	if (scene->m_mc->raycast(rayPoint, rayDirection, rayDistance, intersectionPoint, intersectionNormal) && rayDistance < borderRayDistance)
+	if (scene->m_mc->raycast(rayPoint, rayDirection, rayDistance, intersectionPoint, intersectionNormal))
 	{
 		if (closestDistance == -1 || rayDistance < closestDistance)
 		{
@@ -991,10 +990,7 @@ void PlayerClient::pickaxeDestroyTerrain()
 		GP::getInstance()->startDigVibration();
 
 		// Destroy the terrain
-		scene->m_mc->damageSphere(intersectionPoint, pickaxeDestruction.radius, 0.5f);
-
-		pickaxeDestruction.position = intersectionPoint;
-		Client::getInstance()->addExplosion(pickaxeDestruction);
+		scene->m_mc->damageSphere(intersectionPoint, destructionRadius, 0.5f);
 		break;
 	}
 	case 2: // border
@@ -1004,9 +1000,7 @@ void PlayerClient::pickaxeDestroyTerrain()
 		break;
 	}
 	default:
-	{
 		break;
-	}
 	}
 }
 

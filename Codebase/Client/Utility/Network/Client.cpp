@@ -21,7 +21,6 @@ Client::Client()
 
 	m_playerColor = float3(0.8f, 0.8f, 0.8f);
 
-	m_bombDataStream = std::make_shared<std::deque<std::vector<NetShared::PlayerBomb>>>();
 	m_dropEvents = std::make_shared<std::deque<NetShared::PlayerDrop>>();
 	m_powerupEvents = std::make_shared<std::deque<NetworkPowerup>>();
 	m_powerupBoxEvents = std::make_shared<std::deque<NetworkPowerupBox>>();
@@ -82,12 +81,9 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 		m_playerStats.push_back(sbd);
 	}
 
-	std::vector<NetShared::PlayerBomb> activeBombs;
 	//Update or create enemy players
 	for (int i = 0; i < playerData.size(); i++)
 	{
-		activeBombs.insert(activeBombs.end(), playerData.at(i).bd.begin(), playerData.at(i).bd.end());
-
 		if (playerData.at(i).playerId != getClientId())
 		{
 
@@ -142,8 +138,6 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 			m_placeInVector = i;
 		}
 	}
-
-	m_bombDataStream->push_back(activeBombs);
 
 	//Remove players not in lobby
 	for (int i = 0; i < m_enemies.size(); i++)
@@ -278,16 +272,6 @@ void Client::removeDrop(NetworkID id)
 	}
 }
 
-void Client::addExplosion(NetShared::Explosion exp)
-{
-	if (m_gameState != ClientGameState::offline)
-	{
-		exp.explosionId = getClientId();
-
-		sendLobbyMessage(ClientToServer::LobbyMessage::ExplosionEvent, exp);
-	}
-}
-
 void Client::respawn()
 {
 	if (m_gameState != ClientGameState::offline)
@@ -311,6 +295,8 @@ void Client::resetClientInfo()
 
 	m_playerStats.clear();
 	m_enemies.clear();
+
+	m_netIdGen.reset();
 }
 
 void Client::resetScoreBoard()
@@ -384,16 +370,6 @@ void Client::onMessage(int id, DataStream receivedPacket)
 	else if (type == ServerToClient::packageType::TimeLimit)
 	{
 		receivedPacket >> m_gameTimeLimit;
-	}
-	else if (type == ServerToClient::packageType::Explosion)
-	{
-		std::vector<NetShared::Explosion> vec;
-		receivedPacket >> vec;
-
-		for (int i = 0; i < vec.size(); i++)
-		{
-			m_explosions.push_back(vec.at(i));
-		}
 	}
 	else if (type == ServerToClient::packageType::Mineral)
 	{
@@ -586,13 +562,8 @@ void Client::onMessage(int id, DataStream receivedPacket)
 	else if (type == ServerToClient::packageType::History)
 	{
 		std::cout << "History\n";
-		std::vector<NetShared::Explosion> expVec;
 		std::vector<NetShared::MineralDamage> minVec;
-		receivedPacket >> expVec;
 		receivedPacket >> minVec;
-
-		for (int i = 0; i < expVec.size(); i++)
-			m_explosions.push_back(expVec.at(i));
 
 		for (int i = 0; i < minVec.size(); i++)
 			m_receivedMineralDamage.push_back(minVec.at(i));
@@ -750,30 +721,6 @@ void Client::tick()
 
 		if (m_gameState == ClientGameState::inGame)
 		{
-			std::vector<NetShared::PlayerBomb> myBombs;
-			for (int i = 0; i < m_clientDynamites.size(); i++)
-			{
-				if (m_clientDynamites.at(i)->haveExploded())
-				{
-					m_clientDynamites.erase(m_clientDynamites.begin() + i);
-				}
-				else
-				{
-					NetShared::PlayerBomb bomb;
-					bomb.bombNetworkId = m_clientDynamites.at(i)->getDynamiteNetworkId();
-					bomb.ownerId = m_clientDynamites.at(i)->getOwner();
-					bomb.position = m_clientDynamites.at(i)->getPosition();
-					bomb.rotation = m_clientDynamites.at(i)->getRotation();
-					bomb.exploded = m_clientDynamites.at(i)->haveExploded();
-					bomb.scale = m_clientDynamites.at(i)->getScale().x;
-					bomb.fuseTime = m_clientDynamites.at(i)->getDetonationTime();
-					bomb.cluster = m_clientDynamites.at(i)->isClusterBomb();
-					myBombs.push_back(bomb);
-				}
-			}
-
-			sendLobbyMessage(ClientToServer::LobbyMessage::Bomb, myBombs);
-
 			sendLobbyMessage(ClientToServer::LobbyMessage::Animation, m_currentAnimation);
 
 			//--UDP--
@@ -857,14 +804,6 @@ void Client::stopGrapple(bool state)
 	m_grappleData.stopGrapple = true;
 	m_grappleData.grapplePos = float3(0, 0, 0);
 	m_grappleData.grappleDir = float3(0, 0, 0);
-}
-
-void Client::addToClientDynamites(std::shared_ptr<Dynamite> d)
-{
-	if (m_gameState != ClientGameState::offline)
-	{
-		m_clientDynamites.push_back(d);
-	}
 }
 
 void Client::setReady(bool status)

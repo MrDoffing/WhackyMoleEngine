@@ -25,7 +25,9 @@ class Scene
 public:
 	enum NetworkClass : uint8_t {
 		NOT_Worm,
-		NOT_Shard
+		NOT_Shard,
+		NOT_Bomb,
+		NOT_ClusterBomb
 	};
 	struct NetworkObjectData {
 		NetworkID networkId = NETWORK_ID_NULL;
@@ -72,15 +74,9 @@ public:
 
 	bool m_EnableTerrainCollision = true;
 
-	std::shared_ptr<Dynamite> m_heldDynamite;
+	Dynamite* m_heldDynamite = nullptr;
+	InstanceID m_heldDynamiteInstanceId = INSTANCE_ID_NULL;
 	std::vector<std::shared_ptr<EnemyPlayer>> m_enemyDummies;
-
-	struct ExplodingLight
-	{
-		PointLight m_expLight;
-		double m_expTimer = 0.1;
-	};
-	std::vector<ExplodingLight> m_explodingLights;
 
 public:
 

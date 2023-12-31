@@ -127,12 +127,6 @@ void Lobby::sendDataToPlayers()
 		if (nrOfMessages > 0)
 			packetList.push_back(DataStream() << ServerToClient::packageType::Chat << chatString);
 
-		if (m_explosionQueue.size() > 0)
-		{
-			packetList.push_back(DataStream() << ServerToClient::packageType::Explosion << m_explosionQueue);
-			m_explosionQueue.clear();
-		}
-
 		if (m_powerUpEventQueue.size() > 0)
 		{
 			packetList.push_back(DataStream() << ServerToClient::packageType::PowerupEvent << m_powerUpEventQueue);
@@ -231,7 +225,6 @@ void Lobby::sendDataToPlayers()
 
 		if (m_game->gameOver())
 		{
-			m_explosionHistory.clear();
 			m_mineralEventHistory.clear();
 
 			std::vector<ServerToClient::ScoreBoardEntry> tempScoreBoard;
@@ -307,10 +300,8 @@ void Lobby::sendDataToPlayers()
 			pd.pingTime = m_lobbyPlayers->at(i)->getPing();
 			pd.color = m_lobbyPlayers->at(i)->getColor();
 			pd.gd = m_lobbyPlayers->at(i)->getGrappleData();
-			pd.bd = *m_lobbyPlayers->at(i)->getBombs();
 			pd.anim = m_lobbyPlayers->at(i)->m_currentAnimation;
 			pdVec.push_back(pd);
-			m_lobbyPlayers->at(i)->cleanBombs();
 		}
 
 		DataStream udpPacket = ClientConnection::createMessage(ServerToClient::packageType::PlayerData);
@@ -640,13 +631,6 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 			m_chatMessages.push_back(chatMsg);
 		}
 	}
-	else if (type == ClientToServer::LobbyMessage::Bomb)
-	{
-		std::vector<NetShared::PlayerBomb> bombs;
-		receivedPacket >> bombs;
-
-		player->handleBombs(bombs);
-	}
 	else if (type == ClientToServer::LobbyMessage::Damage)
 	{
 		ClientToServer::PlayerDamage damageInfo;
@@ -723,13 +707,6 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 			msg << info; // resend copy of info
 			sendMessageToAll(msg);
 		}
-	}
-	else if (type == ClientToServer::LobbyMessage::ExplosionEvent)
-	{
-		NetShared::Explosion exp;
-		receivedPacket >> exp;
-		m_explosionQueue.push_back(exp);
-		m_explosionHistory.push_back(exp);
 	}
 	else if (type == ClientToServer::LobbyMessage::Mineral)
 	{
@@ -900,7 +877,6 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 		std::shared_ptr<Spectator> spectator = getSpectator(cid);
 		if (spectator.get()) {
 			DataStream packet = spectator->getClient()->getConnection()->createMessage(ServerToClient::packageType::History);
-			packet << m_explosionHistory;
 			packet << m_mineralEventHistory;
 			spectator->getClient()->getConnection()->send(packet);
 		}
