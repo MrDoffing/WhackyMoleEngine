@@ -68,7 +68,7 @@ private:
 	const float3 m_fuseOffset = float3(0, 0.135f, 0) * m_scale;
 	const float3 m_fuseOffset2 = float3(0, 0.028f, 0) * m_scale;
 	const DirectX::SimpleMath::Quaternion m_fuseRotOffset = DirectX::SimpleMath::Quaternion::CreateFromAxisAngle(float3(0, 0, 1), 54.5f / 180.f * float(M_PI));
-	const float3 m_fuseTipOffset = float3(0.0895f, 0.195f, 0.01f) * m_scale - m_fuseOffset;
+	const float3 m_fuseTipOffset = float3(0.0895f, 0.195f, 0.01f) - m_fuseOffset / m_scale;
 
 	// Sounds
 	Sound m_explosionSound;

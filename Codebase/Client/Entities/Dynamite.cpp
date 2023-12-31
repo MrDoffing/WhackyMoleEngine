@@ -433,7 +433,7 @@ void Dynamite::update(double dt)
 
 		// fuse particles
 		if (m_fuseParticles.get()) {
-			float4x4 fuseTipMatrix = float4x4::CreateScale(0.02f) * float4x4::CreateTranslation(m_fuseTipOffset) * m_fuse.getMatrix() * getMatrix();
+			float4x4 fuseTipMatrix = float4x4::CreateTranslation(m_fuseTipOffset) * m_fuse.getMatrix() * getMatrix();
 			float3 fuseTipPosition = float3::Transform(float3::Zero, fuseTipMatrix);
 			float3 fuseTipNormal = float3::TransformNormal(float3(1, 0, 0), fuseTipMatrix.Transpose().Invert());
 			fuseTipNormal.Normalize();
