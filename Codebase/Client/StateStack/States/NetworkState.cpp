@@ -47,9 +47,8 @@ void NetworkState::update(double dt)
 
 
 	m_light.setPosition(float3(0.f, 3.0f, 0.f));
-	m_light.setDiffuseColor(float3(0.5f, 0.5f, 0.5f));
-	m_light.setSpecularColor(float3(1.f, 1.0f, 1.0f));
-	m_light.setRadius(10);
+	m_light.setColor(float3(0.5f, 0.5f, 0.5f));
+	m_light.setIntensity(3.2f);
 
 	/*Graphics::getInstance()->debugDraw_model(
 		"sphere.fbx",

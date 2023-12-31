@@ -42,15 +42,14 @@ Spotlight::Spotlight()
 {
 }
 
-Spotlight::Spotlight(float3 position, float3 direction, float radius, float angle, float falloffPower, float3 diffuseColor, float3 specularColor)
+Spotlight::Spotlight(float3 position, float intensity, float3 color, float3 direction, float angle, float falloffPower)
 {
 	setPosition(position);
+	setIntensity(intensity);
+	setColor(color);
 	setDirection(direction);
-	setRadius(radius);
 	setAngle(angle);
 	setFalloffPower(falloffPower);
-	setDiffuseColor(diffuseColor);
-	setSpecularColor(specularColor);
 }
 
 void Spotlight::setPosition(float3 position)
@@ -67,6 +66,7 @@ float3 Spotlight::getPosition() const
 void Spotlight::setRadius(float radius)
 {
 	m_light->m_data.m_radius = radius;
+	m_light->m_data.m_intensity = SpotlightBufferData::calcIntensityFromRadius(radius);
 	m_light->m_camera.projectionProperties().m_farPlane = radius;
 	m_light->m_camera.projectionProperties().m_nearPlane = 0.1f;
 }
@@ -74,6 +74,19 @@ void Spotlight::setRadius(float radius)
 float Spotlight::getRadius() const
 {
 	return m_light->m_data.m_radius;
+}
+
+void Spotlight::setIntensity(float intensity)
+{
+	m_light->m_data.m_intensity = intensity;
+	m_light->m_data.m_radius = SpotlightBufferData::calcRadiusFromIntensity(intensity);
+	m_light->m_camera.projectionProperties().m_farPlane = m_light->m_data.m_radius;
+	m_light->m_camera.projectionProperties().m_nearPlane = 0.1f;
+}
+
+float Spotlight::getIntensity() const
+{
+	return m_light->m_data.m_intensity;
 }
 
 void Spotlight::setDirection(float3 direction)
@@ -109,32 +122,14 @@ float Spotlight::getFalloffPower() const
 	return m_light->m_data.m_falloffPower;
 }
 
-void Spotlight::setDiffuseColor(float3 color)
+void Spotlight::setColor(float3 color)
 {
-	m_light->m_data.m_diffuseColor = color;
+	m_light->m_data.m_color = color;
 }
 
-float3 Spotlight::getDiffuseColor() const
+float3 Spotlight::getColor() const
 {
-	float3 color = float3(
-		m_light->m_data.m_diffuseColor.x,
-		m_light->m_data.m_diffuseColor.y,
-		m_light->m_data.m_diffuseColor.z);
-	return color;
-}
-
-void Spotlight::setSpecularColor(float3 color)
-{
-	m_light->m_data.m_specularColor = color;
-}
-
-float3 Spotlight::getSpecularColor() const
-{
-	float3 color = float3(
-		m_light->m_data.m_specularColor.x,
-		m_light->m_data.m_specularColor.y,
-		m_light->m_data.m_specularColor.z);
-	return color;
+	return m_light->m_data.m_color;
 }
 
 void Spotlight::setLightCookie(std::string textureName)

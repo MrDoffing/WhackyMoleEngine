@@ -5,7 +5,8 @@ struct v2p
 	float2 uv : TEXCOORD;
 	float3 vNormal : NORMAL;
 	float4 color : DIFFUSE;
-	float4 specular : SPECULAR;
+	float roughness : ROUGHNESS;
+	float metallicness : METALLICNESS;
 	float4 emission : EMISSION;
 };
 

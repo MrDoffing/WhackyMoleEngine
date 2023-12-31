@@ -3,9 +3,10 @@ struct DeferredViews
     float4 finalColor : SV_TARGET0;
     float4 albedo : SV_TARGET1;
     float4 vnormal : SV_TARGET2;
-    float4 specular : SV_TARGET3;
-    float4 emission : SV_TARGET4;
-    float4 vposition : SV_TARGET5;
+    float4 roughness : SV_TARGET3;
+    float4 metallicness : SV_TARGET4;
+    float4 emission : SV_TARGET5;
+    float4 vposition : SV_TARGET6;
 };
 
 struct v2p
@@ -15,7 +16,8 @@ struct v2p
     float2 uv : TEXCOORD;
     float3 vNormal : NORMAL;
     float4 color : DIFFUSE;
-    float4 specular : SPECULAR;
+    float roughness : ROUGHNESS;
+    float metallicness : METALLICNESS;
 };
 
 cbuffer screenSize : register(b0)
@@ -86,7 +88,8 @@ DeferredViews main(v2p ip)
     output.finalColor = float4(color, 1.f);
     output.albedo = float4(modelColor, 1.f);
     output.vnormal = float4(ip.vNormal, 1.f);
-    output.specular = float4(0, 0, 0, 0);
+    output.roughness = 0.0f;
+    output.metallicness = 0.0f;
     output.emission = float4(0, 0, 0, 0);
     output.vposition = ip.vPos;
     

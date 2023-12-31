@@ -9,10 +9,10 @@ void DrawableMesh::_draw(const float4x4& matrix)
 	{
 		bool updateMatrix = false;
 
-		if (m_renderingSpace & RenderingSpace::WorldSpace)
+		if (m_renderingSpace & RenderingSpace::WorldSpace && m_fbxName != "") {
 			Graphics::getInstance()->debugDraw_model(m_fbxName, matrix, getColor());
-		if (m_renderingSpace & RenderingSpace::ViewSpace)
-		{
+		}
+		else if (m_renderingSpace & RenderingSpace::WorldSpace) {
 			m_cbuffer_color.init(); // create color buffer if null
 			updateMatrix = true;
 
@@ -20,7 +20,18 @@ void DrawableMesh::_draw(const float4x4& matrix)
 
 			m_instance->setConstantBuffer(0, m_cbuffer_color, PipelineStage::Stage_Fragment);
 			m_instance->setConstantBuffer(0, DrawableObject::getMatrixBuffer(), PipelineStage::Stage_Vertex);
-			Graphics::getInstance()->pushPipelineInstance(m_instance, RenderingSection::ViewspaceRendering);
+			Graphics::getInstance()->pushPipelineInstance(m_instance, RenderingSection::OpaqueRendering);
+		}
+		else if (m_renderingSpace & RenderingSpace::ViewSpace)
+		{
+			m_cbuffer_color.init(); // create color buffer if null
+			updateMatrix = true;
+
+			m_mesh->fillPipelineInstance(*m_instance_view.get());
+
+			m_instance_view->setConstantBuffer(0, m_cbuffer_color, PipelineStage::Stage_Fragment);
+			m_instance_view->setConstantBuffer(0, DrawableObject::getMatrixBuffer(), PipelineStage::Stage_Vertex);
+			Graphics::getInstance()->pushPipelineInstance(m_instance_view, RenderingSection::ViewspaceRendering);
 		}
 		if (m_renderingSpace & RenderingSpace::ScanningSpace) {
 			updateMatrix = true;
@@ -28,13 +39,13 @@ void DrawableMesh::_draw(const float4x4& matrix)
 			m_instance_scanning->setConstantBuffer(0, DrawableObject::getMatrixBuffer(), PipelineStage::Stage_Vertex);
 			Graphics::getInstance()->pushPipelineInstance(m_instance_scanning, RenderingSection::PostDeferredRendering);
 		}
-		if(m_renderOutline)
+		if (m_renderOutline)
 		{
 			updateMatrix = true;
 			m_request->fillPipelineInstances_mesh(DrawableObject::getMatrixBuffer());
 			Graphics::getInstance()->pushOutlineRequest(m_request);
 		}
-		if(updateMatrix)
+		if (updateMatrix)
 			DrawableObject::updateMatrixBuffer(matrix);
 	}
 }
@@ -70,6 +81,13 @@ std::shared_ptr<Mesh> DrawableMesh::getMesh() const
 std::string DrawableMesh::getMeshName() const
 {
 	return m_fbxName;
+}
+
+void DrawableMesh::setMesh(std::shared_ptr<Mesh> mesh)
+{
+	m_mesh = mesh;
+	m_fbxName = "";
+	m_request->setMesh(m_mesh); // outline
 }
 
 void DrawableMesh::setRenderingSpace(UINT space)

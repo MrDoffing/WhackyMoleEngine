@@ -29,9 +29,8 @@ void MineralHotspot::initLight()
 	getLight().setPosition(getPosition() + getForward() * 0.28f * 2);
 	getLight().setRadius(RandomFloat(3, 5));
 	float3 color = getColor();
-	getLight().setDiffuseColor(color);
-	getLight().setSpecularColor(color * 0.5f);
-	scaleLightIntensity(3.f);
+	getLight().setColor(color);
+	scaleLightIntensity(3.2f * 3.f);
 }
 
 void MineralHotspot::_draw(const float4x4& matrix)

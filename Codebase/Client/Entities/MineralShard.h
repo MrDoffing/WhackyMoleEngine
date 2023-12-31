@@ -20,7 +20,7 @@ private:
 	float3 m_velocity;
 	float m_gravity = 5;// 9.81
 	PointLight m_light;
-	float2 m_lightRadiusRange = float2(0.4f, 0.7f);
+	float2 m_lightIntensityRange = float2(0.1f, 0.15f);
 	float m_lightTimerOffset = RandomFloat();
 	float m_lightTimer = 0;
 	float m_lightWavesPerSec = 1.f;
