@@ -30,6 +30,10 @@ private:
 		float score = 0.f;
 	};
 private:
+
+	ClientID m_clientId = CLIENT_ID_NULL;
+	std::string m_name;
+
 	DrawableAnimation m_animated_character;
 	bool m_waitForAnimation = false;
 	NetShared::AnimationEvent::AnimationType m_animation = NetShared::AnimationEvent::AnimationType::Idle;
@@ -44,6 +48,7 @@ private:
 	bool m_dead = false;
 	float m_respawnTimer = 0;
 	float m_respawnTime = 5.0f; // seconds
+	bool m_sentRespawnMessage = false;
 
 	// Bot decision logic parameters
 	bool m_showDebugInfo = false;
@@ -259,7 +264,13 @@ private:
 	bool checkThrowObstruction(float3 position, float3 velocity, float collisionTime) const;
 
 public:
-	void giveShardScore(int amount);
+	ClientID getClientId() const;
+	std::string getName() const;
+	float3 getColor() const;
+
+	void giveBagScore(int amount);
+
+	bool isDead() const;
 
 	void setPosition(float3 position) override;
 	float3 getBodyPosition() const;
@@ -275,6 +286,8 @@ public:
 
 	void imgui_properties();
 
+	void updateFromEnemyData(const Enemy& data);
+
 	// Player Interface
 	GameObject* getObject() override;
 	float getMaxHealth() const override;
@@ -283,5 +296,5 @@ public:
 	int getBankScore() const override;
 	void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType) override;
 
-	BotPlayer();
+	BotPlayer(ClientID clientId = CLIENT_ID_NULL, std::string name = "", float3 color = float3::One);
 };

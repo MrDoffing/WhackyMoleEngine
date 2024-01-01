@@ -6,6 +6,7 @@ class Player
 {
 private:
 	std::shared_ptr<GameClientConnection> m_client;
+	bool m_isBot = false;
 
 	//General variables
 	bool m_ready; //Used for ready check in lobby before game start.
@@ -43,6 +44,9 @@ public:
 	Player(std::shared_ptr<GameClientConnection> client);
 	//Destructor
 	~Player();
+
+	void setBot(bool isBot);
+	bool isBot() const;
 
 	//Returns true if player died
 	bool takeDamage(float dmg);

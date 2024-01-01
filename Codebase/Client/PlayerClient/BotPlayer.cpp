@@ -240,7 +240,7 @@ void BotPlayer::evaluateGoal()
 			// Score for engaging player
 			float healthDiff = Clamp<float>(botHealthNorm - enemyHealthNorm, -1.f, 1.f); // range: [-1, 1]
 			float fightSuccess = 0.f; // range: [0, 1] // based on health diff, see https://www.desmos.com/calculator/b3lnbcgm3y
-			if(healthDiff > 0)
+			if (healthDiff > 0)
 				fightSuccess = pow(sin(abs(healthDiff) * DirectX::XM_PIDIV2), 1.f / 2.f) * 0.5f + 0.5f;
 			else
 				fightSuccess = 1.f - (pow(sin(abs(healthDiff) * DirectX::XM_PIDIV2), 1.f / 2.f) * 0.5f + 0.5f);
@@ -337,8 +337,13 @@ void BotPlayer::updateState(double dt)
 							// store mineral
 							int count = 1;
 							station->storeMinerals(count);
-							m_bankScore += count;
-							m_bagScore -= count;
+							if (Client::getInstance()->m_gameState == ClientGameState::offline) {
+								m_bankScore += count;
+								m_bagScore -= count;
+							}
+							else {
+								Client::getInstance()->depositMinerals(getClientId(), count);
+							}
 						}
 					}
 					else {
@@ -390,7 +395,8 @@ void BotPlayer::updateState(double dt)
 						mineral->takeDamage(m_pickaxeDamageToMineral);
 						int shardPost = mineral->getRemainingShards();
 						int score = shardPre - shardPost;
-						m_bagScore += score;
+						giveBagScore(score);
+
 						// use pickaxe
 						usePickaxe();
 						bool mineralDepleted = (shardPost == 0);
@@ -463,7 +469,7 @@ void BotPlayer::updateState(double dt)
 					}
 					else {
 						// damage player
-						playerTarget->dealDamage(m_pickaxeDamage, CLIENT_ID_NULL, NetShared::DamageType::Pickaxe);
+						playerTarget->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe);
 						// use pickaxe
 						usePickaxe();
 					}
@@ -771,7 +777,7 @@ void BotPlayer::usePickaxe()
 void BotPlayer::cookBomb()
 {
 	Dynamite* bomb = static_cast<Dynamite*>(getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Bomb).get());
-	bomb->init(Client::getInstance()->getClientId(), Dynamite::BombType::Bomb);
+	bomb->init(getClientId(), Dynamite::BombType::Bomb);
 	bomb->physicsActive(false);
 	bomb->setHeld(true);
 	bomb->ignite(m_bombFuseTime);
@@ -816,7 +822,8 @@ void BotPlayer::discardHeldBomb()
 
 void BotPlayer::digArea(float3 position)
 {
-	getScene()->m_mc->damageSphere(position, m_digRadius, 1.f);
+	getScene()->m_mc->damageSphere(position, m_digRadius, 0.5f);
+	Client::getInstance()->syncTerrainDestruction(position, m_digRadius);
 	usePickaxe();
 }
 
@@ -859,7 +866,9 @@ void BotPlayer::respawn()
 	float3 randomPoint = points[rand() % (int)points.size()].pos;
 	setPosition(randomPoint);
 	m_dead = false;
-	m_health = m_maxHealth;
+	m_sentRespawnMessage = false; // reset
+	if (Client::getInstance()->m_gameState == ClientGameState::offline)
+		m_health = m_maxHealth;
 }
 
 void BotPlayer::takeDamage(float damage)
@@ -900,8 +909,6 @@ void BotPlayer::onDeath()
 {
 	m_dead = true;
 	m_respawnTimer = m_respawnTime;
-	// reset inv
-	m_bagScore = 0;
 	// abort depositing
 	m_depositEffect.setIfDepositing(false);
 	m_depositLogic.reset();
@@ -911,6 +918,38 @@ void BotPlayer::onDeath()
 	// play animation
 	forceAnimation(NetShared::AnimationEvent::AnimationType::Die, false);
 	m_waitForAnimation = true;
+
+	// Spawn shards
+	int score = Client::getInstance()->m_playerScoreInventory;
+
+	for (size_t i = 0; i < 5; i++)
+	{
+		// spawn mineral shard
+		Transformation shardTransform;
+		shardTransform.setPosition(getPosition() + getForward() * 0.01f);
+		shardTransform.lookTo(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
+		shardTransform.setScale(float3(1.f) * 1.5f);
+		std::shared_ptr<GameObject> object = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Shard, shardTransform.getPosition(), shardTransform.getRotation(), shardTransform.getScale());
+		MineralShard* shardPtr = static_cast<MineralShard*>(object.get());
+		std::string particleMeshName = Mineral::s_mineralParticles[rand() % Mineral::s_mineralParticles.size()];
+		float3 color = Mineral::s_mineralColors[rand() % Mineral::s_mineralColors.size()];
+		shardPtr->init(particleMeshName, color);
+		float3 force = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
+		force.Normalize();
+		force *= 2.f;
+		shardPtr->addForce(force);
+	}
+	// create drop and loose bag score
+	if (m_bagScore > 0)
+	{
+		if (Client::getInstance()->m_gameState == ClientGameState::offline) {
+			m_bagScore = 0;
+		}
+		else {
+			Client::getInstance()->createDrop(getClientId(), getBodyPosition(), m_bagScore);
+			Client::getInstance()->addScore(getClientId(), -m_bagScore); // remove bag score
+		}
+	}
 }
 
 void BotPlayer::onShapeHit(const physx::PxControllerShapeHit& hit)
@@ -987,11 +1026,16 @@ std::vector<IPlayer*> BotPlayer::getEnemyPlayers() const
 	const std::vector<std::shared_ptr<EnemyPlayer>>& enemyPlayers = getScene()->m_enemyDummies;
 	const std::vector<std::shared_ptr<BotPlayer>>& botPlayers = *getScene()->getGameObjects<BotPlayer>();
 	players.reserve(enemyPlayers.size() + botPlayers.size() + 1);
-	players.push_back(&getScene()->m_player);
-	for (size_t i = 0; i < enemyPlayers.size(); i++)
-		players.push_back(enemyPlayers[i].get());
+	if (Client::getInstance()->m_playerColor != m_color) // if not same team
+		players.push_back(&getScene()->m_player);
+	for (size_t i = 0; i < enemyPlayers.size(); i++) {
+		if(enemyPlayers[i]->getColor() != m_color) // if not same team
+			players.push_back(enemyPlayers[i].get());
+	}
 	for (size_t i = 0; i < botPlayers.size(); i++) {
-		if (botPlayers[i].get() != this) // dont include itself
+		if (botPlayers[i].get() == this) // ignore self
+			continue;
+		if (botPlayers[i]->getColor() != m_color) // if not same team
 			players.push_back(botPlayers[i].get());
 	}
 	return players;
@@ -1117,9 +1161,34 @@ bool BotPlayer::checkThrowObstruction(float3 position, float3 velocity, float co
 	return true; // path is clear.
 }
 
-void BotPlayer::giveShardScore(int amount)
+ClientID BotPlayer::getClientId() const
 {
-	m_bagScore += amount;
+	return m_clientId;
+}
+
+std::string BotPlayer::getName() const
+{
+	return m_name;
+}
+
+float3 BotPlayer::getColor() const
+{
+	return m_color;
+}
+
+void BotPlayer::giveBagScore(int amount)
+{
+	if (Client::getInstance()->m_gameState == ClientGameState::offline) {
+		m_bagScore += amount;
+	}
+	else {
+		Client::getInstance()->addScore(getClientId(), amount);
+	}
+}
+
+bool BotPlayer::isDead() const
+{
+	return m_dead;
 }
 
 void BotPlayer::setPosition(float3 position)
@@ -1222,8 +1291,9 @@ void BotPlayer::update(double dt)
 
 	if (m_dead) {
 		m_respawnTimer = max(m_respawnTimer - (float)dt, 0.f);
-		if (m_respawnTimer <= 0.f) {
-			respawn();
+		if (m_respawnTimer <= 0.f && !m_sentRespawnMessage) {
+			Client::getInstance()->respawn(getClientId()); // request respawn (will set back health to 100%)
+			m_sentRespawnMessage = true;
 		}
 	}
 	else {
@@ -1395,6 +1465,22 @@ void BotPlayer::update(double dt)
 		m_depositEffect.setPosition(depositEffectPos);
 		m_depositEffect.update(dt);
 	}
+
+	{ // network sync
+		ClientInformation clientInfo;
+		clientInfo.lobbyIndex = Client::getInstance()->m_lobbyId;
+		clientInfo.clientId = getClientId();
+		clientInfo.color = m_color;
+		//clientInfo.gd = m_grappleData; // not implemented
+		clientInfo.position = getHeadPosition();
+		clientInfo.rotation = getRotation();
+		clientInfo.animation.type = m_animation;
+		clientInfo.animation.playerId = getClientId();
+		clientInfo.animation.animationSpeed = m_animated_character.getAnimationSpeed();
+
+		bool reliable = false;
+		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::PlayerData_UDP, clientInfo, reliable); // not reliable
+	}
 }
 
 void BotPlayer::imgui_properties()
@@ -1419,7 +1505,7 @@ void BotPlayer::imgui_properties()
 		ImGui::InputFloat3("Velocity", (float*)&m_velocity, 2, ImGuiInputTextFlags_ReadOnly);
 		ImGui::Text("FightOrFlight Mode: %i", m_flightOrFight_mode);
 		ImGui::Text("FightOrFlight Timer: %.1f", m_flightOrFight_timer);
-		
+
 		float distToTarget = -1;
 		if (m_pathfinding_index != -1)
 			distToTarget = (getPosition() - m_pathfinding_points[m_pathfinding_index]).Length();
@@ -1436,6 +1522,26 @@ void BotPlayer::imgui_properties()
 
 		ImGui::TreePop();
 	}
+}
+
+void BotPlayer::updateFromEnemyData(const Enemy& data)
+{
+	if (isHost())
+		return; // only host should run this
+	// update health
+	float healthDiff = data.health - m_health;
+	if (healthDiff < 0)
+		takeDamage(abs(healthDiff));
+
+	// respawn logic
+	if (m_dead && data.health > 0.f) {
+		respawn();
+		m_health = data.health;
+	}
+
+	// update bag/bank score
+	m_bagScore = data.scoreInventory;
+	m_bankScore = data.scoreBank;
 }
 
 GameObject* BotPlayer::getObject()
@@ -1465,11 +1571,18 @@ int BotPlayer::getBankScore() const
 
 void BotPlayer::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType)
 {
-	takeDamage(damage);
+	if (Client::getInstance()->m_gameState == ClientGameState::offline)
+		takeDamage(damage);
+	else
+		Client::getInstance()->dealDamageToPlayer(getClientId(), damage, sourceID, damageType);
 }
 
-BotPlayer::BotPlayer() : GameObject(Identifier::GetClassID<BotPlayer>(), PhysicsType::Dynamic)
+BotPlayer::BotPlayer(ClientID clientId, std::string name, float3 color) : GameObject(Identifier::GetClassID<BotPlayer>(), PhysicsType::Dynamic)
 {
+	m_clientId = clientId;
+	m_name = name;
+	m_color = color;
+	m_animated_character.setColor(m_color);
 	// Setup hitbox (used for sweeps when hitting with pickaxe)
 	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
 	physx::PxFilterData queryFilterData(0, FilterGroups::GROUP0, 0, 0);

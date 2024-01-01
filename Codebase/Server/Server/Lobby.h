@@ -15,6 +15,9 @@ private:
 		InGame
 	};
 
+	std::vector<std::string> createBotNameList();
+	const std::vector<std::string> m_botNames = createBotNameList();
+
 	/* Lobby Information */
 	Timer m_timer_empty; // handles how long lobby has been empty
 	bool m_isPrivate;
@@ -73,6 +76,8 @@ private:
 	void syncSpectatorData();
 	void syncPlayerReadyData();
 
+	std::string getRandomBotName() const;
+
 public:
 	//The game instace that this lobby handles.
 	std::shared_ptr<Game> m_game;
@@ -110,6 +115,7 @@ public:
 	NetShared::LobbySettings getLobbySettings() const;
 	LobbyID getID() const;
 	uint32_t getSeed() const;
+	size_t getNrOfRealPlayers() const;
 	size_t getNrOfPlayers() const;
 	size_t getNrOfSpectators() const;
 	std::wstring getName() const;

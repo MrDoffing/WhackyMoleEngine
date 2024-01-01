@@ -46,6 +46,50 @@ NetShared::LobbySettings Lobby::getLobbySettings() const
 	return m_lobbySettings;
 }
 
+std::vector<std::string> Lobby::createBotNameList()
+{
+	std::vector<char> firstLetters = {
+		//'A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z'
+		'B','C','D','F','G','H','J','K','L','M','N','P','R','S','T','V','W','Z'
+	};
+	std::vector<char> middleLetters = {
+		//'a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z'
+		'b','d','f','g','l','m','n','p','r','s','t','z'
+	};
+	std::vector<std::string> banList = { // might add inappriopriate names here :)
+		"Larry"
+	};
+	std::vector<std::string> uniqueNames = {
+		"Yrral"
+	};
+	std::vector<std::string> names;
+	names.reserve(firstLetters.size() * middleLetters.size() + uniqueNames.size() - banList.size());
+	// generate names from pattern
+	for (size_t iF = 0; iF < firstLetters.size(); iF++)
+	{
+		for (size_t iM = 0; iM < middleLetters.size(); iM++)
+		{
+			std::string name = firstLetters[iF] + std::string("a") + middleLetters[iM] + middleLetters[iM] + std::string("y");
+			// check if in ban list
+			bool inBanList = false;
+			for (size_t iB = 0; iB < banList.size(); iB++)
+			{
+				if (banList[iB] == name) {
+					inBanList = true;
+					break;
+				}
+			}
+			if (!inBanList)
+				names.push_back(name);
+		}
+	}
+	// add unique names
+	for (size_t i = 0; i < uniqueNames.size(); i++)
+		names.push_back(uniqueNames[i]);
+
+	return names;
+}
+
 void Lobby::updateGameLogic()
 {
 	if (!m_inLobby)
@@ -193,7 +237,7 @@ void Lobby::sendDataToPlayers()
 			packetList.push_back(DataStream() << ServerToClient::packageType::Drop << m_dropQueue);
 			m_dropQueue.clear();
 		}
-		
+
 		{ // player ready data resync
 			bool resyncReadySetData = false;
 			for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
@@ -290,6 +334,7 @@ void Lobby::sendDataToPlayers()
 		{
 			PlayerData pd;
 			pd.playerId = m_lobbyPlayers->at(i)->getClient()->getId();
+			pd.isBot = m_lobbyPlayers->at(i)->isBot();
 			pd.positions = m_lobbyPlayers->at(i)->getPos();
 			pd.health = m_lobbyPlayers->at(i)->getHealth();
 			pd.scoreInventory = m_lobbyPlayers->at(i)->getScoreInInventory();
@@ -310,6 +355,8 @@ void Lobby::sendDataToPlayers()
 		// send tcp/udp data to all players
 		for (size_t iPlayer = 0; iPlayer < m_lobbyPlayers->size(); iPlayer++)
 		{
+			if (m_lobbyPlayers->at(iPlayer)->isBot())
+				continue;
 			const std::shared_ptr<ClientConnection>& conn = m_lobbyPlayers->at(iPlayer)->getClient()->getConnection();
 			for (auto& packet : packetList)
 				conn->send(packet);
@@ -467,6 +514,36 @@ void Lobby::syncPlayerReadyData()
 	DataStream data;
 	data << ServerToClient::packageType::ReadyData << vec;
 	sendMessageToAll(data);
+}
+
+std::string Lobby::getRandomBotName() const
+{
+	size_t nrOfBots = getNrOfPlayers() - getNrOfRealPlayers();
+	std::string retName = "BOT" + std::to_string(nrOfBots); // default name if failed finding name
+	std::vector<std::string> botNames = m_botNames;
+	while (botNames.size() > 0)
+	{
+		size_t randIdx = rand() % botNames.size(); // random index in list
+		std::string name = botNames[randIdx];
+		bool found = false;
+		for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+		{
+			if (m_lobbyPlayers->at(i)->isBot() && name == m_lobbyPlayers->at(i)->getClient()->getName()) {
+				found = true;
+				break;
+			}
+		}
+		if (!found) {
+			// name not taken, use it
+			retName = name;
+			break;
+		}
+		else {
+			// name already taken
+			botNames.erase(botNames.begin() + randIdx); // remove name from list.
+		}
+	}
+	return retName;
 }
 
 bool Lobby::connect(std::shared_ptr<GameClientConnection> client)
@@ -660,9 +737,11 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 	}
 	else if (type == ClientToServer::LobbyMessage::Deposit)
 	{
-		int amount;
-		receivedPacket >> amount;
-		player->addScoreToBank(amount);
+		NetShared::DepositBankScore data;
+		receivedPacket >> data;
+		std::shared_ptr<Player> targetPlayer = getPlayer(data.clientId_claimer);
+		if (targetPlayer.get())
+			targetPlayer->addScoreToBank(data.score);
 	}
 	else if (type == ClientToServer::LobbyMessage::Dig)
 	{
@@ -672,7 +751,11 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 	}
 	else if (type == ClientToServer::LobbyMessage::Respawn)
 	{
-		player->respawn();
+		ClientID targetClientId;
+		receivedPacket >> targetClientId;
+		std::shared_ptr<Player> targetPlayer = getPlayer(targetClientId);
+		if (targetPlayer.get())
+			targetPlayer->respawn();
 	}
 	else if (type == ClientToServer::LobbyMessage::Drop)
 	{
@@ -695,7 +778,7 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 	}
 	else if (type == ClientToServer::LobbyMessage::ClaimedMineralShard) {
 		NetShared::ClaimedMineralShard info;
-		receivedPacket >> info; // raw struct read!
+		receivedPacket >> info;
 
 		std::shared_ptr<Player> targetPlayer = getPlayer(info.clientId_claimer);
 		if (targetPlayer.get()) {
@@ -715,14 +798,6 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 		m_mineralEventQueue.push_back(mineral);
 		m_mineralEventHistory.push_back(mineral);
 	}
-	else if (type == ClientToServer::LobbyMessage::Animation)
-	{
-		NetShared::AnimationEvent event;
-		receivedPacket >> event;
-
-		if (player.get())
-			player->m_currentAnimation = event;
-	}
 	else if (type == ClientToServer::LobbyMessage::Ping)
 	{
 		receivePing(cid);
@@ -736,9 +811,12 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 	}
 	else if (type == ClientToServer::LobbyMessage::Score)
 	{
-		int score;
-		receivedPacket >> score;
-		player->addScoreToInventory(score);
+		NetShared::ClaimedBagScore data;
+		receivedPacket >> data;
+		std::shared_ptr<Player> targetPlayer = getPlayer(data.clientId_claimer);
+		if (targetPlayer.get()) {
+			targetPlayer->addScoreToInventory(data.score);
+		}
 	}
 	else if (type == ClientToServer::LobbyMessage::SetColor)
 	{
@@ -881,6 +959,25 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 			spectator->getClient()->getConnection()->send(packet);
 		}
 	}
+	else if (type == ClientToServer::LobbyMessage::AddBot)
+	{
+		std::shared_ptr<Player> hostPlayer = m_lobbyPlayers->at(0);
+		std::shared_ptr<ClientConnection> newConnection = std::make_shared<ClientConnection>(CSteamID(), k_HSteamNetConnection_Invalid);
+		ClientID clientId_bot = newConnection->getId();
+		std::shared_ptr<GameClientConnection> newGameClient = std::make_shared<GameClientConnection>(newConnection);
+		// set random name
+		newGameClient->setName(getRandomBotName());
+		// connect to lobby
+		if (connect(newGameClient)) {
+			removeSpectator(clientId_bot); // bot not allowed to be a spectator!
+			std::shared_ptr<Player> newBot = getPlayer(clientId_bot);
+			if (newBot.get()) {
+				newBot->setBot(true);
+			}
+		}
+		syncPlayerReadyData();
+		syncSpectatorData();
+	}
 	else if (type == ClientToServer::LobbyMessage::PowerUpEvent)
 	{
 		NetworkPowerup p;
@@ -935,6 +1032,24 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 			targetPlayer->setRot(clientInfo.rotation);
 			targetPlayer->startGrapple(clientInfo.gd.startGrapple, clientInfo.gd.grapplePos, clientInfo.gd.grappleDir);
 			targetPlayer->stopGrapple(clientInfo.gd.stopGrapple);
+			targetPlayer->m_currentAnimation = clientInfo.animation;
+		}
+	}
+	else if (type == ClientToServer::LobbyMessage::TerrainDestruction) {
+		NetShared::TerrainDestruction data;
+		receivedPacket >> data;
+		DataStream packet;
+		packet << ServerToClient::packageType::TerrainDestruction;
+		packet << data;
+		for (int i = 0; i < m_lobbyPlayers->size(); i++)
+		{
+			if (m_lobbyPlayers->at(i)->getClient()->getId() != cid) // send to everyone except sender
+				m_lobbyPlayers->at(i)->getClient()->getConnection()->send(packet);
+		}
+		for (int i = 0; i < m_spectators->size(); i++)
+		{
+			if (m_spectators->at(i)->getClient()->getId() != cid) // send to everyone except sender
+				m_spectators->at(i)->getClient()->getConnection()->send(packet);
 		}
 	}
 	else if (type == ClientToServer::LobbyMessage::GeneralBroadcast)
@@ -997,7 +1112,7 @@ std::shared_ptr<ClientGroup> Lobby::getGroup(GroupID gid)
 
 void Lobby::run()
 {
-	if (getNrOfPlayers() == 0)
+	if (getNrOfRealPlayers() == 0)
 		m_timer_empty.update();
 
 	Profiler::start("updateGameLogic");
@@ -1076,6 +1191,17 @@ LobbyID Lobby::getID() const
 uint32_t Lobby::getSeed() const
 {
 	return m_lobbySettings.seed;
+}
+
+size_t Lobby::getNrOfRealPlayers() const
+{
+	size_t count = 0;
+	for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+	{
+		if (!m_lobbyPlayers->at(i)->isBot())
+			count++;
+	}
+	return count;
 }
 
 size_t Lobby::getNrOfPlayers() const

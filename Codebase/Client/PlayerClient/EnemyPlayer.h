@@ -108,6 +108,7 @@ public:
 	void update(double dt) override;
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 	void setColor(float3 color);
+	float3 getColor() const;
 	std::string getPlayerName() const;
 	ClientID getServerId();
 	void setHit(bool hit);

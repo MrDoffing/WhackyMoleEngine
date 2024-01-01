@@ -337,6 +337,7 @@ private:
 	std::shared_ptr<UIGroup> m_setupTabContent;
 	std::shared_ptr<Button> m_setupTabButton;
 
+	std::shared_ptr<Button> m_addBotButton;
 	std::shared_ptr<Checkbox> m_teamsCheck;
 
 	std::shared_ptr<Text> m_seedOption;

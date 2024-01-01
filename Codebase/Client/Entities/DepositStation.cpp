@@ -187,7 +187,7 @@ void DepositStation::update(double dt)
 				storeMinerals(1);
 				this->sendInteractUIEvent();
 				AudioController::getInstance()->quickPlay("deposit");
-				Client::getInstance()->depositMinerals(1);
+				Client::getInstance()->depositMinerals(Client::getInstance()->getClientId(), 1);
 			}
 
 			if (m_depositNumber > m_originalInventory)

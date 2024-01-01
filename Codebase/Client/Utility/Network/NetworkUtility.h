@@ -154,6 +154,45 @@ namespace NetShared
 		return packet;
 	}
 
+	struct ClaimedBagScore {
+		ClientID clientId_claimer = CLIENT_ID_NULL;
+		int score = 0;
+	};
+	inline DataStream& operator << (DataStream& packet, const NetShared::ClaimedBagScore& data)
+	{
+		packet << data.clientId_claimer;
+		packet << data.score;
+		return packet;
+	}
+	inline DataStream& operator >>(DataStream& packet, NetShared::ClaimedBagScore& data)
+	{
+		packet >> data.clientId_claimer;
+		packet >> data.score;
+		return packet;
+	}
+
+	struct DepositBankScore {
+		ClientID clientId_claimer = CLIENT_ID_NULL;
+		int score = 0;
+	};
+	inline DataStream& operator << (DataStream& packet, const NetShared::DepositBankScore& data)
+	{
+		packet << data.clientId_claimer;
+		packet << data.score;
+		return packet;
+	}
+	inline DataStream& operator >>(DataStream& packet, NetShared::DepositBankScore& data)
+	{
+		packet >> data.clientId_claimer;
+		packet >> data.score;
+		return packet;
+	}
+
+	struct TerrainDestruction {
+		float3 position;
+		float radius = 0;
+	};
+
 
 	struct PlayerDrop
 	{
@@ -323,6 +362,7 @@ struct ClientToServer
 		SetPowerUpFrequency,
 		SetHotSpotFrequency,
 		GetHistory,
+		AddBot,
 		//IN_GAME
 		Chat,
 		PlayerData_UDP,
@@ -337,8 +377,8 @@ struct ClientToServer
 		DamagePowerupBox,
 		DamageDecor,
 		PowerUpEvent,
-		Animation,
 		ClaimedMineralShard,
+		TerrainDestruction,
 
 		GeneralBroadcast,
 		SceneBroadcast
@@ -411,6 +451,7 @@ struct ServerToClient
 		LobbySpectators,
 		PlayerData,
 		Dig,
+		TerrainDestruction,
 		KillfeedData,
 		PowerupBoxEvent,
 		PowerupEvent,
@@ -507,6 +548,7 @@ struct PlayerData
 {
 public:
 	ClientID playerId = CLIENT_ID_NULL;
+	bool isBot = false;
 	std::string playerName;
 	float3 positions;
 	float3 directions;
@@ -530,12 +572,14 @@ struct ClientInformation
 	DirectX::SimpleMath::Quaternion rotation;
 	float3 color;
 	GrappleData gd;
+	NetShared::AnimationEvent animation;
 };
 
 //Other players
 struct Enemy
 {
 	ClientID id = CLIENT_ID_NULL;
+	bool isBot = false;
 	std::string name;
 	float health = 0.f;
 	bool dead = false;
@@ -742,6 +786,19 @@ inline DataStream& operator >>(DataStream& packet, NetShared::GroupInfo& data)
 	packet >> data.nrOfMembers;
 	for (size_t i = 0; i < ARRAYSIZE(data.members); i++)
 		packet >> data.members[i];
+	return packet;
+}
+//--TerrainDestruction
+inline DataStream& operator << (DataStream& packet, const NetShared::TerrainDestruction& data)
+{
+	packet << data.position;
+	packet << data.radius;
+	return packet;
+}
+inline DataStream& operator >>(DataStream& packet, NetShared::TerrainDestruction& data)
+{
+	packet >> data.position;
+	packet >> data.radius;
 	return packet;
 }
 //--DropEvent
@@ -1046,21 +1103,21 @@ inline DataStream& operator >>(DataStream& packet, GrappleData& gd)
 //Operator for ClientInformation
 inline DataStream& operator <<(DataStream& packet, const ClientInformation& ci)
 {
-	return packet << ci.lobbyIndex << ci.clientId << ci.position << ci.rotation << ci.color << ci.gd;
+	return packet << ci.lobbyIndex << ci.clientId << ci.position << ci.rotation << ci.color << ci.gd << ci.animation;
 }
 inline DataStream& operator >>(DataStream& packet, ClientInformation& ci)
 {
-	return packet >> ci.lobbyIndex >> ci.clientId >> ci.position >> ci.rotation >> ci.color >> ci.gd;
+	return packet >> ci.lobbyIndex >> ci.clientId >> ci.position >> ci.rotation >> ci.color >> ci.gd >> ci.animation;
 }
 
 //Operator for PlayerData
 inline DataStream& operator <<(DataStream& packet, const PlayerData& pd)
 {
-	packet << pd.playerId << pd.playerName << pd.positions << pd.directions << pd.rotation << pd.health << pd.dead << pd.scoreInventory << pd.scoreBank << pd.pingTime << pd.color << pd.gd << pd.anim;
+	packet << pd.playerId << pd.isBot << pd.playerName << pd.positions << pd.directions << pd.rotation << pd.health << pd.dead << pd.scoreInventory << pd.scoreBank << pd.pingTime << pd.color << pd.gd << pd.anim;
 	return packet;
 }
 inline DataStream& operator >>(DataStream& packet, PlayerData& pd)
 {
-	packet >> pd.playerId >> pd.playerName >> pd.positions >> pd.directions >> pd.rotation >> pd.health >> pd.dead >> pd.scoreInventory >> pd.scoreBank >> pd.pingTime >> pd.color >> pd.gd >> pd.anim;
+	packet >> pd.playerId >> pd.isBot >> pd.playerName >> pd.positions >> pd.directions >> pd.rotation >> pd.health >> pd.dead >> pd.scoreInventory >> pd.scoreBank >> pd.pingTime >> pd.color >> pd.gd >> pd.anim;
 	return packet;
 }

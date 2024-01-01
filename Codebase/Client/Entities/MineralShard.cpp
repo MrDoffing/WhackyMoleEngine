@@ -159,17 +159,27 @@ void MineralShard::attemptToClaimForPlayer(ClientID clientId, float3 position)
 		// mark as claimed
 		m_claimed = true;
 
-		{ // offline logic
-			bool isOffline = (Client::getInstance()->m_gameState == ClientGameState::offline);
+		bool isOffline = (Client::getInstance()->m_gameState == ClientGameState::offline);
+		if (isOffline) { // offline logic
+			const std::vector<std::shared_ptr<BotPlayer>>* botPlayers = getScene()->getGameObjects<BotPlayer>();
 			bool isLocalPlayer = (clientId == Client::getInstance()->getClientId());
-			if (isLocalPlayer && isOffline) { // is local player
+			if (isLocalPlayer) { // is local player
 				getScene()->m_player.addMinerals(1);
-				// dispatch event
-				Event_ClaimedPowerupShard claimEvent;
-				claimEvent.clientId_claimer = Client::getInstance()->getClientId();
-				claimEvent.nrOfMinerals = 1;
-				claimEvent.dispatch();
 			}
+			else if (botPlayers != nullptr) { // is a bot
+				for (size_t i = 0; i < botPlayers->size(); i++)
+				{
+					if (botPlayers->at(i)->getClientId() == clientId) {
+						botPlayers->at(i)->giveBagScore(1);
+						break;
+					}
+				}
+			}
+			// dispatch event
+			Event_ClaimedPowerupShard claimEvent;
+			claimEvent.clientId_claimer = clientId;
+			claimEvent.nrOfMinerals = 1;
+			claimEvent.dispatch();
 		}
 	}
 }
@@ -280,16 +290,8 @@ void MineralShard::update(double dt)
 				for (size_t i = 0; i < botPlayers.size(); i++)
 				{
 					std::shared_ptr<BotPlayer> botPlayer = botPlayers.at(i);
-					float distanceToPlayer = (botPlayer->getPosition() - getPosition()).Length();
-					if (distanceToPlayer < m_grabDistance)
-					{
-						botPlayer->giveShardScore(1);
-						// Delete shard after pickup
-						markForDeletion();
-						// mark as claimed
-						m_claimed = true;
-						break;
-					}
+					if (!botPlayer->isDead())
+						attemptToClaimForPlayer(botPlayer->getClientId(), botPlayer->getPosition()); // sends message to server on success.
 				}
 				// logic for local player
 				const PlayerClient& localPlayer = getScene()->m_player;

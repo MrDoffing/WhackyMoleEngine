@@ -231,7 +231,7 @@ void Server::run(double dt)
 	for (size_t i = 0; i < m_lobbys.size(); i++)
 	{
 		Lobby& lobby = *m_lobbys[i].get();
-		if (lobby.getNrOfPlayers() == 0 && lobby.getTimeEmpty() > LOBBY_ERASE_DELAY) {
+		if (lobby.getNrOfRealPlayers() == 0 && lobby.getTimeEmpty() > LOBBY_ERASE_DELAY) {
 			removeLobby(lobby.getID());
 		}
 	}
@@ -885,7 +885,7 @@ void Server::onMessage(const std::shared_ptr<ClientConnection>& clientConnection
 			NetShared::LobbyInfo temp;
 			temp.lobbyId = lobby->getID();
 			temp.name = lobby->getName();
-			temp.nrOfPlayers = (int)lobby->getNrOfPlayers();
+			temp.nrOfPlayers = (int)lobby->getNrOfRealPlayers();
 			temp.nrOfMaxPlayers = lobby->getSettings().playerCapacity;
 			temp.nrOfSpectators = (int)lobby->getNrOfSpectators();
 			temp.inLobby = lobby->inLobby();

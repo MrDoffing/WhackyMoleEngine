@@ -206,45 +206,72 @@ void SceneManager::updateEnemies(double dt)
 	bool enemyExists = false;
 	for (int i = 0; i < enemies->size(); i++)
 	{
+		const Enemy& enemyData = enemies->at(i);
+
 		//Removed for now. Might be refined and readded later.
 		//enemies->at(i).pos += enemies->at(i).dir * 60.f * (float)dt;
 
-		enemyExists = false;
-		for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
-		{
-			if (m_scene.m_enemyDummies.at(j)->getServerId() == enemies->at(i).id)
-			{
-				enemyExists = true;
-
-				if (enemies->at(i).pos.z >= 0)// To keep the animated model on the death-spot for death animation
+		bool isHostOfLobby = (Client::getInstance()->m_playerStats.size() > 0 && Client::getInstance()->getClientId() == Client::getInstance()->getPlayerStats(0).id);
+		if (isHostOfLobby && enemies->at(i).isBot) {
+			const std::vector<std::shared_ptr<BotPlayer>>* botPlayers = m_scene.getGameObjects<BotPlayer>();
+			if (botPlayers) {
+				std::shared_ptr<BotPlayer> bot;
+				for (size_t iBot = 0; iBot < botPlayers->size(); iBot++)
 				{
-
-					m_scene.m_enemyDummies.at(j)->lerpToPos(enemies->at(i).pos);
-					m_scene.m_enemyDummies.at(j)->setRotation(enemies->at(i).rot);
-					m_scene.m_enemyDummies.at(j)->setColor(enemies->at(i).color);
+					if (botPlayers->at(iBot)->getClientId() == enemyData.id) {
+						bot = botPlayers->at(iBot);
+						break;
+					}
 				}
-
-				m_scene.m_enemyDummies.at(j)->startGrapple(enemies->at(i).gd.startGrapple, enemies->at(i).gd.grapplePos, enemies->at(i).gd.grappleDir);
-				m_scene.m_enemyDummies.at(j)->stopGrapple(enemies->at(i).gd.stopGrapple);
-				m_scene.m_enemyDummies.at(j)->takeDamage(enemies->at(i).health, DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), enemies->at(i).pos));
-				m_scene.m_enemyDummies.at(j)->update(dt);
-				m_scene.m_enemyDummies.at(j)->setAnimation(enemies->at(i).animation);
-				m_scene.m_enemyDummies.at(j)->setScoreInv(enemies->at(i).scoreInventory);
-				if (enemies->at(i).animation.type == NetShared::AnimationEvent::Dig)
-					m_scene.m_enemyDummies.at(j)->setDig(true);
-				else
-					m_scene.m_enemyDummies.at(j)->setDig(false);
+				if (bot.get() == nullptr) { // bot doesnt exist
+					// create bot
+					bot = std::make_shared<BotPlayer>(enemyData.id, enemyData.name, enemyData.color);
+					m_scene.addGameObject(bot);
+					bot->setPosition(m_scene.m_mc->getPlayerSpawnPositions()[rand() % m_scene.m_mc->getPlayerSpawnPositions().size()]); // pick random spawn location
+				}
+				else { // bot exists.
+					bot->updateFromEnemyData(enemyData);
+				}
 			}
 		}
+		else {
+			enemyExists = false;
+			for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
+			{
+				if (m_scene.m_enemyDummies.at(j)->getServerId() == enemyData.id)
+				{
+					enemyExists = true;
 
-		if (!enemyExists && enemies->at(i).id != Client::getInstance()->getClientId())
-		{
-			std::shared_ptr<EnemyPlayer> newEnemy = std::make_shared<EnemyPlayer>(enemies->at(i).id, enemies->at(i).name, enemies->at(i).pos, enemies->at(i).rot, enemies->at(i).dir, enemies->at(i).color, enemies->at(i).health);
-			m_scene.m_enemyDummies.push_back(newEnemy);
-			m_scene.m_enemyDummies.back()->link(&m_scene);
-			m_scene.m_enemyDummies.back()->jumpToPos(enemies->at(i).pos);
-			m_scene.m_enemyDummies.back()->initialize(&m_scene);
+					if (enemyData.pos.z >= 0)// To keep the animated model on the death-spot for death animation
+					{
 
+						m_scene.m_enemyDummies.at(j)->lerpToPos(enemyData.pos);
+						m_scene.m_enemyDummies.at(j)->setRotation(enemyData.rot);
+						m_scene.m_enemyDummies.at(j)->setColor(enemyData.color);
+					}
+
+					m_scene.m_enemyDummies.at(j)->startGrapple(enemyData.gd.startGrapple, enemyData.gd.grapplePos, enemyData.gd.grappleDir);
+					m_scene.m_enemyDummies.at(j)->stopGrapple(enemyData.gd.stopGrapple);
+					m_scene.m_enemyDummies.at(j)->takeDamage(enemyData.health, DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), enemyData.pos));
+					m_scene.m_enemyDummies.at(j)->update(dt);
+					m_scene.m_enemyDummies.at(j)->setAnimation(enemyData.animation);
+					m_scene.m_enemyDummies.at(j)->setScoreInv(enemyData.scoreInventory);
+					if (enemyData.animation.type == NetShared::AnimationEvent::Dig)
+						m_scene.m_enemyDummies.at(j)->setDig(true);
+					else
+						m_scene.m_enemyDummies.at(j)->setDig(false);
+				}
+			}
+
+			if (!enemyExists && enemyData.id != Client::getInstance()->getClientId())
+			{
+				std::shared_ptr<EnemyPlayer> newEnemy = std::make_shared<EnemyPlayer>(enemyData.id, enemyData.name, enemyData.pos, enemyData.rot, enemyData.dir, enemyData.color, enemyData.health);
+				m_scene.m_enemyDummies.push_back(newEnemy);
+				m_scene.m_enemyDummies.back()->link(&m_scene);
+				m_scene.m_enemyDummies.back()->jumpToPos(enemyData.pos);
+				m_scene.m_enemyDummies.back()->initialize(&m_scene);
+
+			}
 		}
 	}
 
@@ -1083,6 +1110,7 @@ SceneManager::SceneManager()
 	attach<SpawnPowerUp>();
 	attach<PlayerDeadEvent>();
 	attach<Event_ClaimedPowerupShard>();
+	attach<Event_TerrainDestruction>();
 
 	MeshRepository::getInstance()->waitForPreload();
 	AnimationRepository::getInstance()->waitForPreload();
@@ -1123,7 +1151,10 @@ void SceneManager::onEvent(const Event* e)
 			event.dispatch();
 		}
 	}
-
+	if (Event_TerrainDestruction::getEventID() == id) {
+		const Event_TerrainDestruction* data = static_cast<const Event_TerrainDestruction*>(e);
+		m_scene.m_mc->damageSphere(data->position, data->radius, 0.5f);
+	}
 }
 
 void SceneManager::orbitPlayer(int id)

@@ -474,17 +474,6 @@ bool Dynamite::haveExploded() const
 	return m_haveExploded;
 }
 
-void Dynamite::giveMineralToPlayer(int amount)
-{
-	Scene* scene = SceneItem::getScene();
-	ClientID id = getOwner();
-
-	if (id == Client::getInstance()->getClientId())
-	{
-		Client::getInstance()->addScore(amount);
-	}
-}
-
 void Dynamite::onInternalMessage(int type, DataStream& message)
 {
 	InternalMessage msgType = static_cast<InternalMessage>(type);

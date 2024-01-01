@@ -615,7 +615,7 @@ void PlayerClient::hideTools(bool hide)
 
 void PlayerClient::respawn()
 {
-	Client::getInstance()->respawn();
+	Client::getInstance()->respawn(Client::getInstance()->getClientId());
 	setPosition(m_respawnPoint);
 
 	PlayerDeadEvent event;
@@ -642,7 +642,7 @@ void PlayerClient::addMinerals(int nrOfMinerals)
 	if (Client::getInstance()->m_gameState == ClientGameState::offline)
 		m_sandboxInventory += nrOfMinerals;
 	else
-		Client::getInstance()->addScore(nrOfMinerals);
+		Client::getInstance()->addScore(Client::getInstance()->getClientId(), nrOfMinerals);
 	sendMineralsToHUD();
 }
 
@@ -991,6 +991,7 @@ void PlayerClient::pickaxeDestroyTerrain()
 
 		// Destroy the terrain
 		scene->m_mc->damageSphere(intersectionPoint, destructionRadius, 0.5f);
+		Client::getInstance()->syncTerrainDestruction(intersectionPoint, destructionRadius);
 		break;
 	}
 	case 2: // border
@@ -1207,8 +1208,8 @@ void PlayerClient::dropMinerals()
 
 	if (score > 0)
 	{
-		Client::getInstance()->createDrop(pos, Client::getInstance()->m_playerScoreInventory);
-		Client::getInstance()->addScore(-Client::getInstance()->m_playerScoreInventory);
+		Client::getInstance()->createDrop(Client::getInstance()->getClientId(), pos, Client::getInstance()->m_playerScoreInventory);
+		Client::getInstance()->addScore(Client::getInstance()->getClientId(), -Client::getInstance()->m_playerScoreInventory); // remove bag score
 	}
 }
 

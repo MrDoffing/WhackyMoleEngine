@@ -122,15 +122,15 @@ public:
 	std::queue<DataStream>& getSceneMessageQueue();
 
 	//In-game events
-	void addScore(int score);
+	void addScore(ClientID clientIdClaimer, int score);
 	void startDigAnimation();
 	void dealDamageToPlayer(ClientID id, float dmg, ClientID sourceID, NetShared::DamageType damageType);
 	void dealDamageToMineral(NetworkID id, int dmg);
 	void addHealth(float health);
-	void depositMinerals(int nrOfMinerals);
-	void createDrop(float3 pos, int score);
+	void depositMinerals(ClientID cidClaimer, int nrOfMinerals);
+	void createDrop(ClientID clientId, float3 pos, int score);
 	void removeDrop(NetworkID id);
-	void respawn();
+	void respawn(ClientID clientId);
 
 	//Grapple functions
 	void startGrapple(bool state, float3 pos, float3 dir);
@@ -187,6 +187,8 @@ public:
 	bool getPlayerStatsFromID(ClientID serverID, ServerToClient::ScoreBoardData& stats);
 	ServerToClient::ScoreBoardData getPlayerStats(size_t idx);
 	size_t getPlayerStatCount();
+
+	void syncTerrainDestruction(float3 position, float radius);
 
 	//Return true if the scoreBoard is empty
 	bool isScoreBoardEmpty() const;

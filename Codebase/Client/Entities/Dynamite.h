@@ -76,7 +76,6 @@ private:
 
 	void setExplosionParticles();
 	void _draw(const float4x4& matrix) override;
-	void giveMineralToPlayer(int amount);
 
 	void onInternalMessage(int type, DataStream& message) override;
 

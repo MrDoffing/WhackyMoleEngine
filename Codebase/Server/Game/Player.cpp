@@ -16,6 +16,16 @@ Player::~Player()
 
 }
 
+void Player::setBot(bool isBot)
+{
+	m_isBot = isBot;
+}
+
+bool Player::isBot() const
+{
+	return m_isBot;
+}
+
 bool Player::takeDamage(float dmg)
 {
 	if (!m_dead)
@@ -58,8 +68,9 @@ void Player::addScoreToInventory(int score)
 
 void Player::addScoreToBank(int amount)
 {
-	m_scoreBank += amount;
-	m_scoreInventory -= amount;
+	int depositAmount = min(m_scoreInventory, amount); // ensure it doesnt deposit more than is available
+	m_scoreBank += depositAmount;
+	m_scoreInventory -= depositAmount;
 }
 
 void Player::addScoreToKill(int amount)
@@ -94,12 +105,12 @@ void Player::setLoaded(bool status)
 
 bool Player::getReadyStatus() const
 {
-	return m_ready;
+	return m_ready || m_isBot; // bot is always ready
 }
 
 bool Player::getLoaded() const
 {
-	return m_loaded;
+	return m_loaded || m_isBot; // bot has always loaded
 }
 
 float3 Player::getPos() const

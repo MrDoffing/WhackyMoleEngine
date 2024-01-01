@@ -584,6 +584,11 @@ void EnemyPlayer::setColor(float3 color)
 	m_animated_character.getOutline()->setColor(isTeammate() ? m_teammateOutlineColor : color);
 }
 
+float3 EnemyPlayer::getColor() const
+{
+	return m_color;
+}
+
 std::string EnemyPlayer::getPlayerName() const
 {
 	return m_name;
