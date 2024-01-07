@@ -238,14 +238,14 @@ void SpectateState::update(double dt)
 		if (Client::getInstance()->m_gameState == ClientGameState::scoreboard) {
 			pop_one(false);
 			Client::getInstance()->resetReadySet();
-			AudioController::getInstance()->flushSounds();
+			AudioController::getInstance()->flush(SoundType::Effect);
 		}
 		if (Client::getInstance()->m_gameState == ClientGameState::disconnected // Disconnected from server
 			|| Client::getInstance()->m_gameState == ClientGameState::offline) // Left by choice
 		{
 			Client::getInstance()->leaveLobby();
 			pop_one(false);
-			AudioController::getInstance()->flushSounds();
+			AudioController::getInstance()->flush(SoundType::Effect);
 		}
 
 		IO* io = IO::get();

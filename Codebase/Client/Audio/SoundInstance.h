@@ -8,7 +8,7 @@ private:
 
 	SoundData m_data;
 
-	SoundID m_id = 0;
+	SoundID m_id = 0;		// not needed, only need source?
 	ALuint m_source = 0;
 	float m_instanceVolume = 1.0f;
 	float m_instancePitch = 1.0f;
@@ -46,5 +46,8 @@ public:
 	bool isPlaying() const;
 	bool isLooping() const;
 	bool isRelative() const;
+	bool isEffectsEnabled() const;
+
+	void setObstruction(float obstruction); // make private and EnvironmentalAudioManager frien of SoundInstance?
 };
 

@@ -5,21 +5,21 @@
 #include "Scene.h"
 #include "ImpenetrableBox.h"
 
-void EnvironmentalAudioManager::updateObstruction(std::shared_ptr<SoundData> data)
+void EnvironmentalAudioManager::updateObstruction(SoundInstance& instance)
 {
 	float3 listenerPos, soundPos;
 	listenerPos = AudioController::getInstance()->getListenerPosition();
-	alCall(alGetSource3f, data->source, AL_POSITION, &soundPos.x, &soundPos.y, &soundPos.z);
+	alCall(alGetSource3f, instance.getSource(), AL_POSITION, &soundPos.x, &soundPos.y, &soundPos.z);
 	soundPos.z = -soundPos.z;
 
 	ALint relative = 0;
-	alCall(alGetSourcei, data->source, AL_SOURCE_RELATIVE, &relative);
+	alCall(alGetSourcei, instance.getSource(), AL_SOURCE_RELATIVE, &relative);
 
 	if (relative)
 		soundPos += listenerPos;
 
 	float obstruction = m_scene->m_mc->measureWallThickness(listenerPos, soundPos);
-	data->obstruction = obstruction;
+	instance.setObstruction(obstruction);
 }
 
 float EnvironmentalAudioManager::getMean(const std::vector<float>& data)
@@ -149,7 +149,7 @@ EnvironmentalAudioManager::~EnvironmentalAudioManager()
 	AudioController::getInstance()->setEffectMixer(nullptr);
 }
 
-void EnvironmentalAudioManager::update(double dt, std::vector<std::shared_ptr<SoundInstance>>& playlist)
+void EnvironmentalAudioManager::update(double dt, std::vector<SoundInstance>& playlist)
 {
 	if (m_scene == nullptr)
 		return;
@@ -172,12 +172,12 @@ void EnvironmentalAudioManager::update(double dt, std::vector<std::shared_ptr<So
 	ALenum state;
 	for (unsigned int i = 0; i < playlist.size(); i++)
 	{
-		alCall(alGetSourcei, playlist[i]->source, AL_SOURCE_STATE, &state);
+		alCall(alGetSourcei, playlist[i].getSource(), AL_SOURCE_STATE, &state);
 
-		if (playlist[i]->effectsEnabled && (state == AL_PLAYING || playlist[i]->startPlaying))
+		if (playlist[i].isEffectsEnabled() && state == AL_PLAYING)
 		{
 			updateObstruction(playlist[i]);
-			setSoundOutput(playlist[i]->source, 0, 0);
+			setSoundOutput(playlist[i].getSource(), 0, 0);
 		}
 	}
 	Profiler::stop();

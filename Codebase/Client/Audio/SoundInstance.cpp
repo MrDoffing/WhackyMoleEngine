@@ -2,12 +2,22 @@
 #include "SoundInstance.h"
 #include "AudioDebug.h"
 
+#include "ErrorLogger.h"		// Temp
+
 SoundInstance::SoundInstance(const SoundData& data, ALuint buffer, SoundID id)
 {
+	m_data = data;
+	m_id = id;
+
 	alCall(alGenSources, 1, &m_source);
-	alCall(alSourcei, m_source, AL_BUFFER, buffer);
+	alCall(alSourcei, m_source, AL_BUFFER, (ALint)buffer);
 
 	alCall(alSourcei, m_source, AL_SOURCE_RELATIVE, true);	// Should be false?
+
+
+	ErrorLogger::log("Sound name: " + data.sound);
+	ErrorLogger::log("Buffer " + std::to_string(buffer));
+	ErrorLogger::log("Source: " + std::to_string(m_source));
 }
 
 void SoundInstance::clearModifiers(float masterVolume, float effectsVolume, float musicVolume)
@@ -184,8 +194,18 @@ bool SoundInstance::isLooping() const
 
 bool SoundInstance::isRelative() const
 {
-	ALuint relative = 0;
+	ALint relative = 0;
 	alCall(alGetSourcei, m_source, AL_SOURCE_RELATIVE, &relative);
 
 	return (bool)relative;
+}
+
+bool SoundInstance::isEffectsEnabled() const
+{
+	return m_data.effectsEnabled;
+}
+
+void SoundInstance::setObstruction(float obstruction)
+{
+	m_obstruction = obstruction;
 }

@@ -1,7 +1,9 @@
 #include "pch.h"
 #include "Sound.h"
-#include "AudioController.h"
-#include "ErrorLogger.h"
+
+
+#include "ErrorLogger.h"	// Remove?
+
 
 void Sound::createSound()
 {
@@ -40,16 +42,25 @@ void Sound::setSound(std::string sound, SoundType type)
 
 void Sound::play(bool loop)
 {
+
+
+	ErrorLogger::log("!!!!!!!!!!!!!!!! " + m_data.sound + " should START PLAYING now !!!!!!!!!!!!!!!!");
+
+
 	m_data.looping = loop;
 
 	int index = ac->findID(id);
 	if (index >= 0)
 	{
+		ErrorLogger::log("!!!!!!!!!!!!!!!! " + m_data.sound + " ID found sound EXIST !!!!!!!!!!!!!!!!");
+
 		ac->m_playlist[index].play();
 		ac->m_playlist[index].setLooping(loop);
 	}
 	else
 	{
+		ErrorLogger::log("!!!!!!!!!!!!!!!! " + m_data.sound + " ID NOT found sound DO NOT exist !!!!!!!!!!!!!!!!");
+
 		createSound();
 		ac->m_playlist.back().play();
 		ac->m_playlist.back().setLooping(loop);
@@ -203,7 +214,17 @@ void Sound::setEffects(bool enable)
 //	else
 //		ErrorLogger::logWarning("(Sound) fadeIn was called but no valid SoundData is attached");
 //}
-//
+
+void Sound::fadeIn(double time)		// temp
+{
+
+}
+
+void Sound::fadeOut(double time)		// temp
+{
+
+}
+
 //void Sound::fadeOut(double time)
 //{
 //	std::shared_ptr<SoundData> data = m_data.lock();
@@ -237,5 +258,10 @@ bool Sound::isLooping() const
 bool Sound::isRelative() const
 {
 	return m_data.relative;
+}
+
+bool Sound::isEffectsEnabled() const
+{
+	return m_data.effectsEnabled;
 }
 

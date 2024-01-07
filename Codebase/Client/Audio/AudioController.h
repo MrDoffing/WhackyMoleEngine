@@ -83,4 +83,6 @@ public:
 	// values set for sound and obstruction attenuation. Position is also an absolute position in the
 	// world and not relative to the listener. For more control and complexity use the Sound class.
 	void quickPlay3D(std::string sound, float3 position, float volume = 1.0f, float pitch = 1.0f);
+
+	void imGuiProperties();
 };

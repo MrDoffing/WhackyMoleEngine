@@ -505,7 +505,7 @@ void PlayState::update(double dt)
 		{
 			push<PostMatchScoreState>();
 			Client::getInstance()->resetReadySet();
-			AudioController::getInstance()->flushSounds();
+			AudioController::getInstance()->flush(SoundType::Effect);
 		}
 		// This check is not necessary as PostMatchScoreState pops to MenuState
 		// But it remains to improve application stability.
@@ -513,13 +513,13 @@ void PlayState::update(double dt)
 		{
 			pop_one(false);
 			Client::getInstance()->resetReadySet();
-			AudioController::getInstance()->flushSounds();
+			AudioController::getInstance()->flush(SoundType::Effect);
 		}
 
 		if (Client::getInstance()->m_gameState == ClientGameState::disconnected)
 		{
 			pop_one(false);
-			AudioController::getInstance()->flushSounds();
+			AudioController::getInstance()->flush(SoundType::Effect);
 		}
 
 		if (m_inPauseMenu)
@@ -553,7 +553,7 @@ void PlayState::update(double dt)
 			{
 				Client::getInstance()->disconnect();
 				pop_one(false);
-				AudioController::getInstance()->flushSounds();
+				AudioController::getInstance()->flush(SoundType::Effect);
 			}
 
 			if (GP::getInstance()->gamePadPressed(GamePadButton::B))
@@ -596,7 +596,7 @@ void PlayState::update(double dt)
 		if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
 		{
 			pop_one(false);
-			AudioController::getInstance()->flushSounds();
+			AudioController::getInstance()->flush(SoundType::Effect);
 		}
 #endif
 

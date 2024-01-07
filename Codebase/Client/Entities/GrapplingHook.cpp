@@ -382,8 +382,8 @@ GrapplingHook::GrapplingHook()
 
 	m_hookAnim.load(m_grapplingHookFbx_default);
 
-	m_hookHitSound.createSound("hook");
-	m_reelInSound.createSound("reel");
+	m_hookHitSound.setSound("hook");
+	m_reelInSound.setSound("reel");
 	m_hookHitSound.setSoundAttenuation(exponentialAttenuation, 0.27f, 0.0f, true, 1.0f, 0.0f, 0.0f, 10.0f);
 	m_reelInSound.setSoundAttenuation(exponentialAttenuation, 0.65f, 0.0f);
 

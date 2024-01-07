@@ -125,10 +125,10 @@ EnemyPlayer::EnemyPlayer(ClientID id, std::string name, float3 pos, DirectX::Sim
 	else
 		setTeammate(false);
 
-	m_takeDamageSound.createSound("squeak");
-	m_deathSound.createSound("dogtoy");
-	m_quickPickDigSound.createSound("ChainsawActive");
-	m_quickPickIdleSound.createSound("ChainsawIdle");
+	m_takeDamageSound.setSound("squeak");
+	m_deathSound.setSound("dogtoy");
+	m_quickPickDigSound.setSound("ChainsawActive");
+	m_quickPickIdleSound.setSound("ChainsawIdle");
 
 	EventListener::attach<Event_PowerupEffect>();
 }
@@ -152,10 +152,10 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 	m_mesh_character.renderOutline(true);*/
 	setTeammate(false);
 
-	m_takeDamageSound.createSound("squeak");
-	m_deathSound.createSound("dogtoy");
-	m_quickPickDigSound.createSound("ChainsawActive");
-	m_quickPickIdleSound.createSound("ChainsawIdle");
+	m_takeDamageSound.setSound("squeak");
+	m_deathSound.setSound("dogtoy");
+	m_quickPickDigSound.setSound("ChainsawActive");
+	m_quickPickIdleSound.setSound("ChainsawIdle");
 
 	m_targetPos = this->getPosition();
 }

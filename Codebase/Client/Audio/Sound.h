@@ -1,5 +1,6 @@
 #pragma once
 #include "SoundData.h"
+#include "AudioController.h"
 
 class Sound
 {
@@ -20,6 +21,9 @@ public:
 
 	void play(bool loop = false);
 	void pause();
+
+	void fadeIn(double time);		// temp
+	void fadeOut(double time);		// temp
 
 	// This function sets an offset from 0 which defines the time (in seconds) where the audio 
 	// will start playing from
@@ -61,5 +65,6 @@ public:
 	bool isLooping() const;
 	// Returns true or false based on whether the position of the sound is set relative to the player
 	bool isRelative() const;
+	bool isEffectsEnabled() const;
 };
 

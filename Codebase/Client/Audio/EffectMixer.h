@@ -1,5 +1,6 @@
 #pragma once
 #include "SoundData.h"
+#include "SoundInstance.h"
 
 // This class abstract OpenAL extension effect code
 // and to prevent circular dependencies between
@@ -88,6 +89,6 @@ public:
 	void setReverbVariable(float value, int variableIndex);
 	void updateReverbEffect();
 
-	virtual void update(double dt, std::vector<std::shared_ptr<SoundInstance>>& playlist) = 0;
+	virtual void update(double dt, std::vector<SoundInstance>& playlist) = 0;
 };
 
