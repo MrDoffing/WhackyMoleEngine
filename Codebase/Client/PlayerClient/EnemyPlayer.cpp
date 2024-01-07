@@ -256,7 +256,7 @@ void EnemyPlayer::setTeammate(bool state)
 	else
 	{
 		m_isTeammate = state;
-		m_animated_character.getOutline()->setColor(state ? m_teammateOutlineColor : m_color);
+		m_animated_character.getOutline()->setColor(m_color);
 		m_animated_character.getOutline()->setThickness(0.005f);
 		m_animated_character.getOutline()->hideBehindDepth(!state);
 		m_animated_character.getOutline()->setFilledState(false);
@@ -384,11 +384,6 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 
 	if (getPosition().z >= 0)
 	{
-		if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
-			m_animated_character.getOutline()->setColor(m_color);
-		else
-			m_animated_character.getOutline()->setColor(m_isTeammate ? m_teammateOutlineColor : m_color);
-
 		m_animated_character.getOutline()->setColor(m_color);
 		m_animated_character.draw();
 
@@ -581,7 +576,7 @@ void EnemyPlayer::setColor(float3 color)
 {
 	m_color = color;
 	m_animated_character.setColor(color);
-	m_animated_character.getOutline()->setColor(isTeammate() ? m_teammateOutlineColor : color);
+	m_animated_character.getOutline()->setColor(color);
 }
 
 float3 EnemyPlayer::getColor() const
@@ -627,6 +622,11 @@ int EnemyPlayer::getBagScore() const
 int EnemyPlayer::getBankScore() const
 {
 	return 0;
+}
+
+bool EnemyPlayer::isAlive() const
+{
+	return m_health > 0.f;
 }
 
 void EnemyPlayer::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType)

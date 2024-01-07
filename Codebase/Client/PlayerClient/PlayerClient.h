@@ -12,8 +12,9 @@
 #include "Powerup.h"
 #include "MineralDepositEffect.h"
 #include "Pickaxe.h"
+#include "CharacterController.h"
 
-class PlayerClient : public GameObject, public IPlayer, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener, physx::PxQueryFilterCallback
+class PlayerClient : public GameObject, public IPlayer, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener, physx::PxQueryFilterCallback
 {
 private:
 	// Player information
@@ -87,7 +88,6 @@ private:
 	const float m_desiredSpeedInAir = m_movementSpeed; // speed in air is the same as movement speed
 	const float m_inAirAcceleration = 0.00001f; // how quickly the player reaches max velocity (0 = instantly, 1 = never)
 	const float m_slopeLimit = 0.6f; // slope angle when it is too steep (0 = wall, 1 = floor)
-	float3 m_velocity;
 
 	float m_jumpMaxTime = 0.25f; // how long in seconds after the player leaves the ground that he can still jump
 	float m_jumpTimer = m_jumpMaxTime; // countdown timer for the jump
@@ -144,6 +144,7 @@ private:
 
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
+
 public:
 	PlayerClient();
 	~PlayerClient();
@@ -151,7 +152,6 @@ public:
 	void initialize();
 	void update(double dt);
 	std::string getName();
-	float3 getVelocity() const;
 	ClientID getId();
 	bool isOnGround();
 	bool isOnGroundContinuous(float time = 0.1f);	// isOnGround constantly fluctuates while on ground, even standing still. This hopes to be more reliable for continuous onGround behaviur
@@ -165,9 +165,6 @@ public:
 	void addMinerals(int nrOfMinerals);
 	void setId();
 	void setRespawnPoint(float3 p);
-
-	void applyForce(float3 force);
-	void setVelocity(float3 force);
 
 	void setPosition(float3 position) override;
 	float3 getCenterPosition() const;
@@ -186,5 +183,6 @@ public:
 	float getHealth() const override;
 	int getBagScore() const override;
 	int getBankScore() const override;
+	bool isAlive() const override;
 	void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType) override;
 };

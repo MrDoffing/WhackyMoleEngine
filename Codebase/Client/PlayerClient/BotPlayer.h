@@ -12,8 +12,10 @@
 #include "EventListener.h"
 #include "PathfindingManager.h"
 #include "Dynamite.h"
+#include "CharacterController.h"
+#include "GrapplingHook.h"
 
-class BotPlayer : public GameObject, public IPlayer, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, EventListener
+class BotPlayer : public GameObject, public IPlayer, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, EventListener
 {
 private:
 	enum class BotState {
@@ -21,6 +23,7 @@ private:
 		SearchingDepositStation,
 		SearchingMineral,
 		SearchingShard,
+		SearchingDrop,
 		HuntingPlayer,
 		FleePlayer
 	};
@@ -38,7 +41,7 @@ private:
 	bool m_waitForAnimation = false;
 	NetShared::AnimationEvent::AnimationType m_animation = NetShared::AnimationEvent::AnimationType::Idle;
 	// Player Variables
-	const float m_maxHealth = 100.f;
+	const float m_maxHealth = 100.f; // only used in offline mode
 	float m_health = m_maxHealth;
 	float3 m_color;
 	int m_bagScore = 0; // number of shards in bag
@@ -91,7 +94,6 @@ private:
 	float m_pathfinding_stuckTime = 5.f; // number of seconds until is considered stuck
 	// Physics
 	physx::PxController* m_characterController = nullptr;
-	float3 m_velocity;
 	float m_gravity = 9.82f;
 	enum MovementState {
 		Ground,
@@ -141,6 +143,13 @@ private:
 	const float m_minThrowTimeLimit = m_bombBlastRadius / m_bombThrowStrength * 1.5f; // minimum duration of bomb throw (dont want to throw too close to itself)
 	const float m_maxThrowTimeLimit = m_bombFuseTime; // maximum duration of bomb throw (no point in throwing beyong this point)
 
+	// Bomb Throw params
+	bool m_bombThrow_hasTarget = false; // defines if the bot has a target to throw bomb at.
+	float3 m_bombThrow_targetPosition; // target position to throw bomb.
+	bool m_bombThrow_hasPath = false; // defines if bomb throw has a clear path.
+	void setBombThrowLocation(float3 position);
+	void clearBombThrowLocation();
+
 	// Fight or Flight Mode (if true, forces bot to fight or flee from players)
 	bool m_flightOrFight_mode = false; // determines if in flight or fight.
 	const float m_flightOrFight_duration = 7.f; // maximum duration of flight or fight.
@@ -188,7 +197,6 @@ private:
 
 	// Teammate params
 	bool m_isTeammate = false;
-	float3 m_teammateOutlineColor = float3(1, 1, 1);
 
 	// Sounds
 	Sound m_takeDamageSound;
@@ -234,7 +242,8 @@ private:
 	void usePickaxe();
 	void cookBomb();
 	void throwHeldBomb(float3 throwVelocity);
-	void discardHeldBomb();
+	// Throw away held bomb at random direction. Returns true if actually discarded a bomb.
+	bool discardHeldBomb();
 	void digArea(float3 position);
 	void jump();
 	void setAnimation(NetShared::AnimationEvent::AnimationType anim, bool looping, float speed = 1.f);
@@ -262,6 +271,8 @@ private:
 	static bool calcThrowToTarget(float3 sourcePosition, float3 targetPosition, float impulse, float3& velocity_out, float& time_out);
 	// Checks if any terrain is obstructing the throw path. Returns true if path is clear.
 	bool checkThrowObstruction(float3 position, float3 velocity, float collisionTime) const;
+	// Updates logic of throwing bomb at target (if defined)
+	void updateBombThrowAtTarget();
 
 public:
 	ClientID getClientId() const;
@@ -294,6 +305,7 @@ public:
 	float getHealth() const override;
 	int getBagScore() const override;
 	int getBankScore() const override;
+	bool isAlive() const override;
 	void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType) override;
 
 	BotPlayer(ClientID clientId = CLIENT_ID_NULL, std::string name = "", float3 color = float3::One);

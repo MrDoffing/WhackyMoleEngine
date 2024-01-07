@@ -492,7 +492,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			{ // add bot button
 				float2 size(160, 50);
 				float2 pos = float2(0, -300);
-				m_addBotButton = std::make_shared<Button>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), colorTextFormat, L"Add Bot");
+				m_addBotButton = std::make_shared<Button>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), m_buttonFormat, L"Add Bot");
 				setupTabContent->addChild(m_addBotButton);
 			}
 			{ // teams checkbox

@@ -42,7 +42,6 @@ private:
 
 	// Teammate params
 	bool m_isTeammate; // (Default: false)
-	float3 m_teammateOutlineColor = float3(1, 1, 1);
 
 	// Sounds
 	Sound m_takeDamageSound;
@@ -119,5 +118,6 @@ public:
 	float getHealth() const override;
 	int getBagScore() const override;
 	int getBankScore() const override;
+	bool isAlive() const override;
 	void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType) override;
 };

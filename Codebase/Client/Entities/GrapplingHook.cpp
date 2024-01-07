@@ -61,6 +61,11 @@ bool GrapplingHook::getHookGrabability() const
 	return m_hookGrabability;
 }
 
+float3 GrapplingHook::getHookDestination() const
+{
+	return m_hookDest;
+}
+
 void GrapplingHook::activate()
 {
 	m_activated = true;
@@ -91,8 +96,6 @@ void GrapplingHook::update(double dt)
 		m_ignoreActivation = false;
 	m_previousActivation = m_activated;
 	m_activated = false; // reset
-
-	PlayerClient* player = &scene->m_player;
 
 	float4x4 viewMatrix = getMatrix();
 	float3 position = getPosition();
@@ -269,25 +272,27 @@ void GrapplingHook::update(double dt)
 		}
 		else
 		{
-			//Pitch sound for reeling in the hook
-			float pitch = Map(player->getVelocity().Length() / m_hookMaxVelocity, 0.0f, 1.0f, 0.5f, 1.0f);
-			m_reelInSound.setPitch(pitch);
-			m_reelInSound.setPosition(this->getPosition());
+			if (m_controller != nullptr) {
+				//Pitch sound for reeling in the hook
+				float pitch = Map(m_controller->getVelocity().Length() / m_hookMaxVelocity, 0.0f, 1.0f, 0.5f, 1.0f);
+				m_reelInSound.setPitch(pitch);
+				m_reelInSound.setPosition(this->getPosition());
 
-			// throw player
-			if (m_applyForce)
-			{
-				float3 hookDesiredVelocity = m_hookDest - position;
-				float hookLength = hookDesiredVelocity.Length();
-				hookDesiredVelocity.Normalize();
-				hookDesiredVelocity *= m_hookMaxVelocity;
-				float3 playerVelocity = player->getVelocity();
-				float3 velDiff = hookDesiredVelocity - playerVelocity;
-				float falloff = m_hookForceFalloffDistance;
-				if (hookLength > m_hookRopeMinLength + falloff)
-					player->applyForce(velDiff * (float)(1 - pow(m_pullAcceleration, dt))); // full force
-				else if (hookLength > m_hookRopeMinLength)
-					player->applyForce(((hookLength - m_hookRopeMinLength) / falloff) * velDiff * (1 - (float)pow(m_pullAcceleration, dt))); // smooth force
+				// throw player
+				if (m_applyForce)
+				{
+					float3 hookDesiredVelocity = m_hookDest - position;
+					float hookLength = hookDesiredVelocity.Length();
+					hookDesiredVelocity.Normalize();
+					hookDesiredVelocity *= m_hookMaxVelocity;
+					float3 playerVelocity = m_controller->getVelocity();
+					float3 velDiff = hookDesiredVelocity - playerVelocity;
+					float falloff = m_hookForceFalloffDistance;
+					if (hookLength > m_hookRopeMinLength + falloff)
+						m_controller->addForce(velDiff * (float)(1 - pow(m_pullAcceleration, dt))); // full force
+					else if (hookLength > m_hookRopeMinLength)
+						m_controller->addForce(((hookLength - m_hookRopeMinLength) / falloff) * velDiff * (1 - (float)pow(m_pullAcceleration, dt))); // smooth force
+				}
 			}
 
 			// transform to fit grabbed location
@@ -376,8 +381,10 @@ void GrapplingHook::setStartData(float3 pos, float3 dir)
 	m_startDir = dir;
 }
 
-GrapplingHook::GrapplingHook()
+GrapplingHook::GrapplingHook(CharacterController* controller)
 {
+	m_controller = controller;
+
 	m_hookTransform.setScale(m_hookBaseScale);
 
 	m_hookAnim.load(m_grapplingHookFbx_default);

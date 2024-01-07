@@ -273,7 +273,7 @@ void Client::createDrop(ClientID clientId, float3 pos, int score)
 	}
 }
 
-void Client::removeDrop(NetworkID id)
+void Client::removeDrop(ClientID cidReceiver, NetworkID id)
 {
 	if (m_gameState != ClientGameState::offline)
 	{
@@ -281,7 +281,7 @@ void Client::removeDrop(NetworkID id)
 		de.active = true;
 		de.remove = true;
 		de.dropId = id;
-		de.recieverId = getClientId();
+		de.recieverId = cidReceiver;
 
 		sendLobbyMessage(ClientToServer::LobbyMessage::Drop, de);
 	}

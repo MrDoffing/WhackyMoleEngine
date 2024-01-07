@@ -1089,7 +1089,7 @@ void SceneManager::createCave()
 
 		generateCave(caveScale, 8, rand(), 0);
 
-		createBots(3);
+		createBots(1);
 
 		// Create Worms
 		//createWorms(10);

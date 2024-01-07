@@ -11,7 +11,9 @@
 #include "DecorationObject.h"
 #include "Profiler.h"
 
-PlayerClient::PlayerClient() : GameObject(Identifier::GetClassID<PlayerClient>(), PhysicsType::Static)
+PlayerClient::PlayerClient() : 
+	GameObject(Identifier::GetClassID<PlayerClient>(), PhysicsType::Static),
+	m_grapplingHook(this)
 {
 	m_onGround = false;
 	m_landed = false;
@@ -330,13 +332,15 @@ void PlayerClient::update(double dt)
 		if (isOnGround())
 		{
 			// horizontal movement
-			m_velocity += forward * horizontalMovement.z * m_movementSpeed +
-				right * horizontalMovement.x * m_movementSpeed;
+			CharacterController::addForce(forward * horizontalMovement.z * m_movementSpeed +
+				right * horizontalMovement.x * m_movementSpeed);
 
 			// jumping
 			if (jump)
 			{
-				m_velocity.y = m_jumpForce;
+				float3 velocity = getVelocity();
+				velocity.y = m_jumpForce;
+				setVelocity(velocity);
 			}
 
 			m_jumpTimer = m_jumpMaxTime; // reset jump timer
@@ -352,13 +356,13 @@ void PlayerClient::update(double dt)
 
 			if (desiredVelocity.Length() > 0)
 			{
-				float speedInDir = m_velocity.Dot(desiredDirection);
-				float3 flatVelocity = m_velocity - speedInDir * desiredDirection;
+				float speedInDir = getVelocity().Dot(desiredDirection);
+				float3 flatVelocity = getVelocity() - speedInDir * desiredDirection;
 				if (speedInDir < m_desiredSpeedInAir)
 				{
 					float speedDiff = m_desiredSpeedInAir - speedInDir;
 					float newSpeed = speedInDir + speedDiff * (1 - (float)pow(m_inAirAcceleration, dt));
-					m_velocity = flatVelocity + newSpeed * desiredDirection;
+					setVelocity(flatVelocity + newSpeed * desiredDirection);
 				}
 			}
 
@@ -366,7 +370,9 @@ void PlayerClient::update(double dt)
 			if (m_jumpTimer > 0 && jump)
 			{
 				m_jumpTimer = 0; // nullify jump timer after jump
-				m_velocity.y = m_jumpForce; // set jump force
+				float3 velocity = getVelocity();
+				velocity.y = m_jumpForce; // set jump force
+				setVelocity(velocity);
 
 			}
 			m_jumpTimer = Clamp<float>(m_jumpTimer - (float)dt, 0, 1); // reduce jump timer when in air
@@ -384,18 +390,21 @@ void PlayerClient::update(double dt)
 				m_grapplingHook.retractHook(); // force to retract hook
 				float3 jumpDirection = forward * horizontalMovement.z + right * horizontalMovement.x + float3(0, 1, 0) * 1.f;
 				jumpDirection.Normalize();
-				float currForceInJumpDir = m_velocity.Dot(jumpDirection);
+				float currForceInJumpDir = getVelocity().Dot(jumpDirection);
 				// dash if current force isnt greater than dash force
 				if (currForceInJumpDir < m_dashForce)
 				{
-					m_velocity -= jumpDirection * currForceInJumpDir; // remove current force in direction
-					m_velocity += jumpDirection * m_dashForce; // add force in direction (dash)
+					CharacterController::addForce(-jumpDirection * currForceInJumpDir); // remove current force in direction
+					CharacterController::addForce(jumpDirection * m_dashForce); // add force in direction (dash)
 				}
 			}
 
-			// apply gravity
-			float gravity = 9.82f;
-			m_velocity.y -= gravity * (float)dt;
+			{ // apply gravity
+				float gravity = 9.82f;
+				float3 velocity = getVelocity();
+				velocity.y -= gravity * (float)dt;
+				setVelocity(velocity);
+			}
 
 		}
 
@@ -403,9 +412,10 @@ void PlayerClient::update(double dt)
 		m_pickaxeTimer += (float)dt;
 		if (/*!m_pickaxe.isAnimationPlaying()*/ m_pickaxeTimer > 0.1 && !m_dead)
 		{
-			if ((abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05) && isOnGroundContinuous())
+			float3 velocity = getVelocity();
+			if ((abs(velocity.x) >= 0.05 || abs(velocity.z) >= 0.05) && isOnGroundContinuous())
 			{
-				changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint, m_velocity.Length());
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint, velocity.Length());
 			}
 			else if (isOnGroundContinuous() && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dance
 				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Pose
@@ -426,14 +436,14 @@ void PlayerClient::update(double dt)
 		if (!m_dead) {
 			physx::PxFilterData queryFilterData(FilterGroups::GROUP0 | FilterGroups::GROUP2, 0, 0, 0);
 			physx::PxControllerFilters filters(&queryFilterData);
-			move(m_velocity * (float)dt, (float)dt, filters);
+			move(getVelocity() * (float)dt, (float)dt, filters);
 		}
 
 		camera.setPosition(getPosition() + float3(0, 0.1f, 0));
 		m_timeNotOnGround += (float)dt;
 		if (isOnGround())
 		{
-			m_velocity *= 0; // reset velocity
+			setVelocity(float3::Zero); // reset velocity
 			m_timeNotOnGround = 0;
 		}
 	}
@@ -528,16 +538,6 @@ void PlayerClient::update(double dt)
 
 }
 
-void PlayerClient::applyForce(float3 force)
-{
-	m_velocity += force;
-}
-
-void PlayerClient::setVelocity(float3 force)
-{
-	m_velocity = force;
-}
-
 std::string PlayerClient::getName()
 {
 	return m_name;
@@ -571,6 +571,11 @@ int PlayerClient::getBankScore() const
 	return Client::getInstance()->m_playerScoreBank;
 }
 
+bool PlayerClient::isAlive() const
+{
+	return !m_dead;
+}
+
 void PlayerClient::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType)
 {
 	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getClientId(), damage, sourceID, damageType);
@@ -580,11 +585,6 @@ void PlayerClient::dealDamage(float damage, ClientID sourceID, NetShared::Damage
 ClientID PlayerClient::getId()
 {
 	return m_playerId;
-}
-
-float3 PlayerClient::getVelocity() const
-{
-	return m_velocity;
 }
 
 bool PlayerClient::isOnGround()
@@ -701,7 +701,7 @@ void PlayerClient::onShapeHit(const physx::PxControllerShapeHit& hit)
 {
 	// remove velocity force against normal
 	float3 normal = float3(hit.worldNormal.x, hit.worldNormal.y, hit.worldNormal.z);
-	m_velocity -= normal * m_velocity.Dot(normal);
+	CharacterController::addForce(-normal * getVelocity().Dot(normal));
 
 	// store information on collision
 	m_collisionsOnMove = true; // collided in move
@@ -939,7 +939,7 @@ void PlayerClient::pickaxeDestroyTerrain()
 	const MeleeWeaponSettings& pickaxeParams = m_pickaxe.getStats();
 	const float maxRayDist = pickaxeParams.hitRange;
 	const float destructionRadius = 0.4f;
-	
+
 	// raycast variables
 	const float3 rayPoint = camera.getPosition();
 	const float3 rayDirection = camera.getForward();
@@ -1219,14 +1219,14 @@ void PlayerClient::checkForMineralDrop()
 	const std::vector<std::shared_ptr<MineralDrop>>* mineraldrop = scene->getGameObjects<MineralDrop>();
 	for (int m = 0; m < mineraldrop->size(); m++)
 	{
-		float distanceToDrop = DirectX::SimpleMath::Vector3::Distance(mineraldrop->at(m)->getPosition(), this->getPosition());
+		float distanceToDrop = float3::Distance(mineraldrop->at(m)->getPosition(), this->getPosition());
 		if (distanceToDrop <= 1 && !mineraldrop->at(m)->isMarkedForDeletion())
 		{
 			MineralDrop::playPickupSound();
 			DropAmountEvent event;
 			event.minerals = mineraldrop->at(m)->getMinerals();
 			event.dispatch();
-			Client::getInstance()->removeDrop(mineraldrop->at(m)->getDropId());
+			Client::getInstance()->removeDrop(Client::getInstance()->getClientId(), mineraldrop->at(m)->getDropId());
 			mineraldrop->at(m)->markForDeletion();
 		}
 	}

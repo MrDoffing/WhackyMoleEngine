@@ -12,6 +12,7 @@ public:
 	virtual float getHealth() const = 0;
 	virtual int getBagScore() const = 0;
 	virtual int getBankScore() const = 0;
+	virtual bool isAlive() const = 0;
 
 	virtual void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType) = 0;
 };

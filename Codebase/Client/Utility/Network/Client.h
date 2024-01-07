@@ -129,7 +129,7 @@ public:
 	void addHealth(float health);
 	void depositMinerals(ClientID cidClaimer, int nrOfMinerals);
 	void createDrop(ClientID clientId, float3 pos, int score);
-	void removeDrop(NetworkID id);
+	void removeDrop(ClientID cidReceiver, NetworkID id);
 	void respawn(ClientID clientId);
 
 	//Grapple functions

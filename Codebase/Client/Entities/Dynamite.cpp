@@ -261,8 +261,10 @@ void Dynamite::explode()
 			std::shared_ptr<BotPlayer> bot = botPlayers->at(i);
 			// Player takes damage based on how close they where to the bomb
 			float distToExplosion = (bot->getBodyPosition() - explosionPosition).Length();
-			float damage = getExplosionDamageByDistance(distToExplosion);
-			bot->dealDamage(damage, m_owner, NetShared::DamageType::Dynamite);
+			if (distToExplosion <= m_blastRadius) {
+				float damage = getExplosionDamageByDistance(distToExplosion);
+				bot->dealDamage(damage, m_owner, NetShared::DamageType::Dynamite);
+			}
 		}
 	}
 
