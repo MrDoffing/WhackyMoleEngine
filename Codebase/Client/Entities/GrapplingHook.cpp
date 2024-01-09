@@ -31,6 +31,23 @@ bool GrapplingHook::raycastWorld(float3 rayPosition, float3 rayDirection, float&
 	return collision;
 }
 
+void GrapplingHook::decreaseHookCooldown(double dt)
+{
+	// update hook cooldown
+	if (m_grapplingCharges < m_grapplingMaxCharges)
+	{
+		m_hookCooldown -= (float)dt; // decrease cooldown timer
+		if (m_hookCooldown <= 0)
+		{
+			// gain charge
+			m_grapplingCharges++;
+			if (m_grapplingCharges < m_grapplingMaxCharges)
+				m_hookCooldown += m_hookMaxCooldown;
+		}
+		m_hookCooldown = Clamp<float>(m_hookCooldown, 0, m_hookMaxCooldown);
+	}
+}
+
 void GrapplingHook::_draw(const float4x4& matrix)
 {
 	m_rope.draw();
@@ -162,18 +179,7 @@ void GrapplingHook::update(double dt)
 		else
 		{
 			// update hook cooldown
-			if (m_grapplingCharges < m_grapplingMaxCharges)
-			{
-				m_hookCooldown -= (float)dt; // decrease cooldown timer
-				if (m_hookCooldown <= 0)
-				{
-					// gain charge
-					m_grapplingCharges++;
-					if (m_grapplingCharges < m_grapplingMaxCharges)
-						m_hookCooldown += m_hookMaxCooldown;
-				}
-				m_hookCooldown = Clamp<float>(m_hookCooldown, 0, m_hookMaxCooldown);
-			}
+			decreaseHookCooldown(dt);
 		}
 
 		bool canGrab = (m_hookGrabability && m_grapplingCharges > 0);
@@ -297,6 +303,9 @@ void GrapplingHook::update(double dt)
 
 			if (!m_enemy)
 				GP::getInstance()->startGrappleVibration();
+
+			// update hook cooldown
+			decreaseHookCooldown(dt);
 		}
 		break;
 	}

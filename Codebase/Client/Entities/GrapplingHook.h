@@ -37,7 +37,7 @@ private:
 
 	// Grappling Hook Settings
 	// Base settings
-	const float m_hookBaseMaxDistance = 5.f; // hook grab distance reset value // 6.5f
+	const float m_hookBaseMaxDistance = 6.f; // hook grab distance reset value // previous: 5.f
 	const float m_hookBaseThrowSpeed = 20; // velocity of hook when throwing
 	const float m_hookBaseRetractSpeed = -10; // velocity of hook when retracting
 	const float m_hookBaseMaxVelocity = 7; // maximum velocity of target
@@ -53,7 +53,7 @@ private:
 	float m_hookRopeMinLength = 0.5f; // minimum distance until no force is applied to target
 	float m_hookForceFalloffDistance = 1.f; // distance between full force and no force (used to smooth rope pull force when at minimum rope length)
 	float m_hookAgainstWallOffset = 0.1f; // distance away from grabbed terrain (hook has small offset so that it isnt inside the terrain)
-	float m_hookMaxCooldown = 1.5f; // time in seconds of cooldown for using the grappling hook
+	float m_hookMaxCooldown = 1.75f; // time in seconds of cooldown for using the grappling hook
 
 	// Behavior Variables
 	float m_hookFactor = 0; // animation factor [0, 1]
@@ -89,6 +89,8 @@ private:
 
 private:
 	bool raycastWorld(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPoint, float3& intersectionNormal);
+
+	void decreaseHookCooldown(double dt);
 
 	void _draw(const float4x4& matrix);
 
