@@ -195,9 +195,9 @@ private: // --- PRIVATE VARIABLES ---
 	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_bloomRTV[2];
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_bloomSRV[2];
 	float m_bloomExtractParameter = 0.2f;
-	float m_bloomBlurSize = 1.0f;
-	float m_bloomEffect = 4.5f;
-	float m_bloomSaturation = 3.2f;
+	float m_bloomBlurSize = 4.0f;
+	float m_bloomEffect = 0.5f;
+	float m_bloomSaturation = 0.4f;
 	std::function<void()> m_setBlendStateFunction = [this]() {
 		float blendFactor[4] = { 0 };
 		m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
