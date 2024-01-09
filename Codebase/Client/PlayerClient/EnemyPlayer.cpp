@@ -592,6 +592,11 @@ void EnemyPlayer::setHit(bool hit)
 	m_hit = hit;
 }
 
+float EnemyPlayer::getHealth() const
+{
+	return m_health;
+}
+
 void EnemyPlayer::setScoreInv(int score)
 {
 	if (m_scoreInv > score)
