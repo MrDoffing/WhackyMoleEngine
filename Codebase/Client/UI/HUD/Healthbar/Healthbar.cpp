@@ -98,12 +98,12 @@ void Healthbar::onTakeDamage()
 
 void Healthbar::onFullHealth()
 {
-	m_regenTimer = 0.f;
+	m_regenTimer = 0.0;
 }
 
 void Healthbar::onDeath()
 {
-	m_regenTimer = 0.f;
+	m_regenTimer = 0.0;
 }
 
 void Healthbar::updateAnimation(double dt)
@@ -133,7 +133,7 @@ void Healthbar::updateAnimation(double dt)
 	if (m_currentPercentage < 1.f)
 	{
 		m_regenTimer -= dt;
-		m_regenBar.left = Lerp(m_bottomBar.right, m_bottomBar.left, m_regenTimer / m_regenCooldown);
+		m_regenBar.left = Lerp(m_bottomBar.right, m_bottomBar.left, float(m_regenTimer / m_regenCooldown));
 	}
 }
 

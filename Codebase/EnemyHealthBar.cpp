@@ -178,7 +178,7 @@ void EnemyHealthbarRenderer::initHealthBars()
 	}
 }
 
-void EnemyHealthbarRenderer::update(float dt)
+void EnemyHealthbarRenderer::update(double dt)
 {
 	updateHealthBars();
 
@@ -186,7 +186,7 @@ void EnemyHealthbarRenderer::update(float dt)
 	{
 		std::shared_ptr<EnemyHealthBar> healthBar = pair.second;
 
-		healthBar->updateAnimation(dt);
+		healthBar->updateAnimation((float)dt);
 	}
 }
 
