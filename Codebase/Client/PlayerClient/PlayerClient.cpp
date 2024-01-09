@@ -56,9 +56,9 @@ void PlayerClient::_draw(const float4x4& matrix)
 	//	if (ImGui::SliderFloat("Falloff", &falloff, 0, 10))
 	//		m_headlamp.setFalloffPower(falloff);
 
-	//	float radius = m_headlamp.getRadius();
-	//	if (ImGui::SliderFloat("Radius", &radius, 0, 10))
-	//		m_headlamp.setRadius(radius);
+	//	float intensity = m_headlamp.getIntensity();
+	//	if (ImGui::SliderFloat("Intensity", &intensity, 0, 20))
+	//		m_headlamp.setIntensity(intensity);
 	//}
 	//ImGui::End();
 }

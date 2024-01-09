@@ -11,6 +11,135 @@ static float3 UINT32ToRGB(UINT32 uIntCol) {
 	return rgbCol;
 }
 
+// Reference: https://stackoverflow.com/questions/3018313/algorithm-to-convert-rgb-to-hsv-and-hsv-to-rgb-in-range-0-255-for-both
+// Source doesn't specify any copyright.
+/* RGB to HSV converter
+* HSV parameters:
+* Hue        => [0, 360] (represented in angles)
+* Saturation => [0, 1]
+* Value      => [0, 1]
+* 
+* RGB parameters:
+* Red   => [0, 1]
+* Green => [0, 1]
+* Blue  => [0, 1]
+*/
+static float3 rgb2hsv(float3 in)
+{
+    float3 out;
+    float min, max, delta;
+
+    min = in.x < in.y ? in.x : in.y;
+    min = min < in.z ? min : in.z;
+
+    max = in.x > in.y ? in.x : in.y;
+    max = max > in.z ? max : in.z;
+
+    out.z = max;                                // v
+    delta = max - min;
+    if (delta < 0.00001f)
+    {
+        out.y = 0.0f;
+        out.x = 0.0f; // undefined, maybe nan?
+        return out;
+    }
+    if (max > 0.0f) { // NOTE: if Max is == 0, this divide would cause a crash
+        out.y = (delta / max);                  // s
+    }
+    else {
+        // if max is 0, then r = g = b = 0              
+        // s = 0, h is undefined
+        out.y = 0.0f;
+        out.x = NAN;                            // its now undefined
+        return out;
+    }
+    if (in.x >= max)                           // > is bogus, just keeps compilor happy
+        out.x = (in.y - in.z) / delta;        // between yellow & magenta
+    else
+        if (in.y >= max)
+            out.x = 2.0f + (in.z - in.x) / delta;  // between cyan & yellow
+        else
+            out.x = 4.0f + (in.x - in.y) / delta;  // between magenta & cyan
+
+    out.x *= 60.0f;                              // degrees
+
+    if (out.x < 0.0f)
+        out.x += 360.0f;
+
+    return out;
+}
+
+// Reference: https://stackoverflow.com/questions/3018313/algorithm-to-convert-rgb-to-hsv-and-hsv-to-rgb-in-range-0-255-for-both
+// Source doesn't specify any copyright.
+/* HSV to RGB converted
+* HSV parameters:
+* Hue        => [0, 360] (represented in angles)
+* Saturation => [0, 1]
+* Value      => [0, 1]
+*
+* RGB parameters:
+* Red   => [0, 1]
+* Green => [0, 1]
+* Blue  => [0, 1]
+*/
+static float3 hsv2rgb(float3 in)
+{
+    float hh, p, q, t, ff;
+    long i;
+    float3 out;
+
+    if (in.y <= 0.0f) {       // < is bogus, just shuts up warnings
+        out.x = in.z;
+        out.y = in.z;
+        out.z = in.z;
+        return out;
+    }
+    hh = in.x;
+    if (hh >= 360.0f) hh = 0.0f;
+    hh /= 60.0f;
+    i = (long)hh;
+    ff = hh - i;
+    p = in.z * (1.0f - in.y);
+    q = in.z * (1.0f - (in.y * ff));
+    t = in.z * (1.0f - (in.y * (1.0f - ff)));
+
+    switch (i) {
+    case 0:
+        out.x = in.z;
+        out.y = t;
+        out.z = p;
+        break;
+    case 1:
+        out.x = q;
+        out.y = in.z;
+        out.z = p;
+        break;
+    case 2:
+        out.x = p;
+        out.y = in.z;
+        out.z = t;
+        break;
+
+    case 3:
+        out.x = p;
+        out.y = q;
+        out.z = in.z;
+        break;
+    case 4:
+        out.x = t;
+        out.y = p;
+        out.z = in.z;
+        break;
+    case 5:
+    default:
+        out.x = in.z;
+        out.y = p;
+        out.z = q;
+        break;
+    }
+    return out;
+}
+
 // In majority of the objects there will exist a base color, hover color and click color. 
 // To make widgets less cluttered these classes and structs will manage all of the color storage.
 struct Color

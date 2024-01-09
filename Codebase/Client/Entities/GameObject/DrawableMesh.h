@@ -13,7 +13,8 @@ public:
 	};
 private:
 	std::shared_ptr<PipelineInstance> m_instance_scanning = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_ModelScanning);
-	std::shared_ptr<PipelineInstance> m_instance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_ModelInViewspace);
+	std::shared_ptr<PipelineInstance> m_instance_view = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_ModelInViewspace);
+	std::shared_ptr<PipelineInstance> m_instance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Model);
 	std::shared_ptr<OutlineRequest> m_request = std::make_shared<OutlineRequest>();
 	bool m_renderOutline = false;
 	UINT m_renderingSpace = WorldSpace;
@@ -30,6 +31,12 @@ public:
 	float3 getColor() const;
 	std::shared_ptr<Mesh> getMesh() const;
 	std::string getMeshName() const;
+	/*
+	* Sets mesh to given parameter.
+	* Prefer to use load() instead of this!
+	*/
+	void setMesh(std::shared_ptr<Mesh> mesh);
+
 	/*
 	Defines what space the geometry will be drawn in.
 	Use enum DrawableMesh::RenderingSpace to set space.

@@ -2,6 +2,9 @@ struct input
 {
     float3 pos : POSITION;
     float3 norm : NORMAL;
+    float3 color : COLOR;
+    float roughness : ROUGHNESS;
+    float metallicness : METALLICNESS;
 };
 
 struct v2p
@@ -10,6 +13,8 @@ struct v2p
     float4 vPos : VIEW_POSITION;
     float3 vNormal : NORMAL;
     float3 color : COLOR0;
+    float roughness : ROUGHNESS;
+    float metallicness : METALLICNESS;
 };
 
 cbuffer matrixBuffer : register(b0)
@@ -49,35 +54,35 @@ v2p main(input ip)
     v2p output;
     output.vPos = mul(float4(ip.pos, 1), cb_worldMatrix); // world space
     output.vNormal = mul(float4(ip.norm, 0), cb_worldInvTransMatrix).xyz; // world space
+    output.color = ip.color;
+    output.roughness = ip.roughness;
+    output.metallicness = ip.metallicness;
 
-    // set color while position and normal is in worldSpace
-    int colorIndex = 3 - floor(output.vPos.y * cb_terrainHightInv * 4);
-    float angle = dot(float3(0, 1, 0), output.vNormal);
-    if (angle > cb_colorLimits.x)
-    {
-        output.color = cb_colorFloor[colorIndex].xyz;
-    }
-    else if (angle > cb_colorLimits.y)
-    {
-        float inter = (angle - cb_colorLimits.y) / (cb_colorLimits.x - cb_colorLimits.y);
-        if (inter < 0.5f)
-            output.color = lerp(cb_colorCeil[colorIndex], cb_colorWall[colorIndex], easeInCubic(inter * 2)).xyz;
-        else
-            output.color = lerp(cb_colorWall[colorIndex], cb_colorFloor[colorIndex], easeInCubic(inter * 2 - 1)).xyz;
-            
-        //output.color = cb_colorWall,xyz;  // without interpolating
-    }
-    else
-    {
-        output.color = cb_colorCeil[colorIndex].xyz;
-    }
+    //// set color while position and normal is in worldSpace
+    //int colorIndex = 3 - floor(output.vPos.y * cb_terrainHightInv * 4);
+    //float angle = dot(float3(0, 1, 0), output.vNormal);
+    //if (angle > cb_colorLimits.x)
+    //{
+    //    output.color = cb_colorFloor[colorIndex].xyz;
+    //}
+    //else if (angle > cb_colorLimits.y)
+    //{
+    //    float inter = (angle - cb_colorLimits.y) / (cb_colorLimits.x - cb_colorLimits.y);
+    //    if (inter < 0.5f)
+    //        output.color = lerp(cb_colorCeil[colorIndex], cb_colorWall[colorIndex], easeInCubic(inter * 2)).xyz;
+    //    else
+    //        output.color = lerp(cb_colorWall[colorIndex], cb_colorFloor[colorIndex], easeInCubic(inter * 2 - 1)).xyz;
+    //        
+    //    //output.color = cb_colorWall,xyz;  // without interpolating
+    //}
+    //else
+    //{
+    //    output.color = cb_colorCeil[colorIndex].xyz;
+    //}
     
     
     output.vPos = mul(output.vPos, cb_viewMatrix); // view space
     output.hPos = mul(output.vPos, cb_projMatrix); // homogenous space
-    
-    
-
     
     output.vNormal = mul(float4(output.vNormal, 0), cb_viewMatrix).xyz; // view space
     output.vNormal = normalize(output.vNormal);

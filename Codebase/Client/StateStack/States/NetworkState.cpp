@@ -47,9 +47,8 @@ void NetworkState::update(double dt)
 
 
 	m_light.setPosition(float3(0.f, 3.0f, 0.f));
-	m_light.setDiffuseColor(float3(0.5f, 0.5f, 0.5f));
-	m_light.setSpecularColor(float3(1.f, 1.0f, 1.0f));
-	m_light.setRadius(10);
+	m_light.setColor(float3(0.5f, 0.5f, 0.5f));
+	m_light.setIntensity(3.2f);
 
 	/*Graphics::getInstance()->debugDraw_model(
 		"sphere.fbx",
@@ -231,10 +230,9 @@ void NetworkState::updateBombs(double dt)
 		if ((*it)->haveExploded(explosion))
 		{
 			explodingLight expLight;
-			expLight.m_expLight.setDiffuseColor((*it)->getColor() * 2.0f);
-			expLight.m_expLight.setSpecularColor(float3(1.f, 1.f, 1.f));
+			expLight.m_expLight.setColor((*it)->getColor() * 2.0f);
+			expLight.m_expLight.setIntensity(3.2f * 2.0f);
 			expLight.m_expLight.setPosition(explosion.position);
-			expLight.m_expLight.setRadius(5.f);
 			m_explodingLights.push_back(expLight);
 
 			if ((*it)->getOwner() == Client::getInstance()->getClientId())

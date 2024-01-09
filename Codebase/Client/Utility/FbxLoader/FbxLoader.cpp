@@ -24,7 +24,7 @@ bool FbxLoader::loadFbx(Mesh& mesh, const std::string name, const std::string fi
 	FbxManager* fbxManager = FbxManager::Create();
 	FbxScene* scene = FbxScene::Create(fbxManager, "");
 	FbxImporter* fbxImporter = FbxImporter::Create(fbxManager, name.c_str());
-	
+
 	//Import the data from the fbx file and store in the scene
 	bool importStatus;
 	fbxImporter->Initialize(filepath.c_str());
@@ -90,6 +90,8 @@ void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
 		XMMesh->setMappingSize(mesh->GetControlPointsCount());
 
 		//Pick out the data for each vertex and push to mesh
+		XMMesh->getVertexBuffer().reserve(XMMesh->getVertexBuffer().size() + nrOfIndices);
+		XMMesh->getMaterialVertexBuffer().reserve(XMMesh->getMaterialVertexBuffer().size() + nrOfIndices);
 		for (int i = 0; i < nrOfIndices; i++)
 		{
 			//Maps controllpoint indices to the index of the vertexBuffer. 
@@ -113,22 +115,30 @@ void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
 			FbxSurfaceMaterial* material = mesh->GetNode()->GetMaterial(materialIndex);
 			if (material->GetClassId().Is(FbxSurfacePhong::ClassId))
 			{
-				fbxsdk::FbxDouble3 color = ((FbxSurfacePhong*)material)->Diffuse;
+				FbxSurfacePhong* material_phong = static_cast<FbxSurfacePhong*>(material);
+
+				fbxsdk::FbxDouble3 color = material_phong->Diffuse;
 				currentMaterial.color = DirectX::XMFLOAT4((float)color[0], (float)color[1], (float)color[2], 1.f);
 
-				fbxsdk::FbxDouble3 specular = ((FbxSurfacePhong*)material)->Specular;
-				currentMaterial.specular = DirectX::XMFLOAT4((float)specular[0], (float)specular[1], (float)specular[2], 1.f);
-				fbxsdk::FbxDouble3 emissionF3 = ((FbxSurfacePhong*)material)->Emissive;
-				fbxsdk::FbxDouble emissionF = ((FbxSurfacePhong*)material)->EmissiveFactor;
+				//fbxsdk::FbxDouble3 specular = material_phong->Specular;
+				//currentMaterial.specular = DirectX::XMFLOAT4((float)specular[0], (float)specular[1], (float)specular[2], 1.f);
+				fbxsdk::FbxDouble shininess = material_phong->Shininess;
+				currentMaterial.roughness = (float)shininess; // i dont know if they mean roughness with this
+				currentMaterial.metallicness = 0.f;
+				fbxsdk::FbxDouble3 emissionF3 = material_phong->Emissive;
+				fbxsdk::FbxDouble emissionF = material_phong->EmissiveFactor;
 				currentMaterial.emission = DirectX::XMFLOAT4((float)emissionF3[0] * (float)emissionF, (float)emissionF3[1] * (float)emissionF, (float)emissionF3[2] * (float)emissionF, 1.f);
 
 				XMMesh->addMatertial(currentMaterial);
 			}
 			else if (material->GetClassId().Is(FbxSurfaceLambert::ClassId))
 			{
-				fbxsdk::FbxDouble3 color = ((FbxSurfaceLambert*)material)->Diffuse;
+				FbxSurfaceLambert* material_lambert = static_cast<FbxSurfaceLambert*>(material);
+				fbxsdk::FbxDouble3 color = material_lambert->Diffuse;
 				currentMaterial.color = DirectX::XMFLOAT4((float)color[0], (float)color[1], (float)color[2], 1);
-				currentMaterial.specular = DirectX::XMFLOAT4(0.f, 0.f, 0.f, 1.f);//What value to put?
+				currentMaterial.roughness = 0.5f;
+				currentMaterial.metallicness = 0.f;
+				currentMaterial.emission = float4(0, 0, 0, 0);
 				XMMesh->addMatertial(currentMaterial);
 			}
 		}
@@ -255,7 +265,7 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* 
 		const FbxVector4 lR = mesh->GetNode()->GetGeometricRotation(FbxNode::eSourcePivot);
 		const FbxVector4 lS = mesh->GetNode()->GetGeometricScaling(FbxNode::eSourcePivot);
 		FbxAMatrix geometryTransform = FbxAMatrix(lT, lR, lS); //Global transform in the fbx scene 
-		
+
 		model->reserveBoneVertexBuffer(mesh->GetPolygonVertexCount());
 
 		//Deformer- Bound to act on the geometry changing its shape

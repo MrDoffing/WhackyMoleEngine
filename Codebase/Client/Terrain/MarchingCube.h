@@ -11,6 +11,11 @@ class Physics;
 #define TERRAINTYPE_NAME(X) STR_VALUE(X)
 #define TERRAINDATATYPESTR TERRAINTYPE_NAME(TERRAINDATATYPE)
 
+struct VoronoiPoint {
+	float3 pos;
+	float3 color;
+};
+
 struct TerrainColor
 {
 	float4 colorFloor[4];
@@ -26,6 +31,9 @@ class MarchingCube : public DrawableObject
 	struct VertexData {
 		float3 position;
 		float3 normal;
+		float3 color;
+		float roughness = 0.f;
+		float metallicness = 0.f;
 	};
 	/* Set of vertices that forms a triangle */
 	struct Triangle {
@@ -42,9 +50,9 @@ private:
 	// Terrain data
 	static std::shared_ptr<TERRAINDATATYPE[]> s_terrainData;	// Basicly a 3D texture. This is a reference to the one in the handler
 	int m_sizeX;	// How many data cells this marching cube uses
-	int m_sizeY;	
-	int m_sizeZ;	
-		
+	int m_sizeY;
+	int m_sizeZ;
+
 	// Marching stuff
 	float m_surfaceValue;		// At what density value a surface will be rendered
 	float m_destroyValue;		// Set value to this after when destroyed
@@ -66,6 +74,8 @@ private:
 	bool m_simulationActive;
 	physx::PxRigidDynamic* m_actor;
 
+	std::vector<VoronoiPoint>* m_voronoiPointsPtr = nullptr;
+
 
 private:
 	TERRAINDATATYPE getTerrainPixel(int x, int y, int z) const;
@@ -85,6 +95,8 @@ public:
 	MarchingCube();
 	~MarchingCube();
 
+	void setVoronoiPoints(std::vector<VoronoiPoint>* points) { m_voronoiPointsPtr = points; }
+
 	// mesh generation
 	void runMarchingCubes(Physics& physics, const float4x4& matrix, const float3& scale);
 	void runMarchingCubes();
@@ -101,7 +113,7 @@ public:
 	std::vector<float3> getVertexPositions();
 	void clearVertexData();
 	int getTriangleDataSize();
-	void setPhysicsActive(bool active); 
+	void setPhysicsActive(bool active);
 	// override parents
 	DirectX::BoundingBox getLocalBoundingBox() const override; // empty
 

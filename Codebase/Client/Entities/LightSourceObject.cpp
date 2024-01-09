@@ -33,16 +33,16 @@ void LightSourceObject::read_sceneNode_internal(std::ifstream& file)
 	// Pointlight
 	m_pointlight.setPosition(fileRead<float3>(file));
 	m_pointlight.setRadius(fileRead<float>(file));
-	m_pointlight.setDiffuseColor(fileRead<float3>(file));
-	m_pointlight.setSpecularColor(fileRead<float3>(file));
+	m_pointlight.setIntensity(fileRead<float>(file));
+	m_pointlight.setColor(fileRead<float3>(file));
 	// Spotlight
 	m_spotlight.setPosition(fileRead<float3>(file));
 	m_spotlight.setRadius(fileRead<float>(file));
+	m_spotlight.setIntensity(fileRead<float>(file));
+	m_spotlight.setColor(fileRead<float3>(file));
 	m_spotlight.setAngle(fileRead<float>(file));
 	m_spotlight.setDirection(fileRead<float3>(file));
 	m_spotlight.setFalloffPower(fileRead<float>(file));
-	m_spotlight.setDiffuseColor(fileRead<float3>(file));
-	m_spotlight.setSpecularColor(fileRead<float3>(file));
 }
 
 void LightSourceObject::write_sceneNode_internal(std::ofstream& file)
@@ -52,16 +52,16 @@ void LightSourceObject::write_sceneNode_internal(std::ofstream& file)
 	// Pointlight
 	fileWrite(file, m_pointlight.getPosition());
 	fileWrite(file, m_pointlight.getRadius());
-	fileWrite(file, m_pointlight.getDiffuseColor());
-	fileWrite(file, m_pointlight.getSpecularColor());
+	fileWrite(file, m_pointlight.getIntensity());
+	fileWrite(file, m_pointlight.getColor());
 	// Spotlight
 	fileWrite(file, m_spotlight.getPosition());
 	fileWrite(file, m_spotlight.getRadius());
+	fileWrite(file, m_spotlight.getIntensity());
+	fileWrite(file, m_spotlight.getColor());
 	fileWrite(file, m_spotlight.getAngle());
 	fileWrite(file, m_spotlight.getDirection());
 	fileWrite(file, m_spotlight.getFalloffPower());
-	fileWrite(file, m_spotlight.getDiffuseColor());
-	fileWrite(file, m_spotlight.getSpecularColor());
 }
 
 DirectX::BoundingBox LightSourceObject::getLocalBoundingBox() const
@@ -91,23 +91,23 @@ void LightSourceObject::imgui_edit()
 				float radius = m_pointlight.getRadius();
 				if (ImGui::SliderFloat("Radius", &radius, 0, 20))
 					m_pointlight.setRadius(radius);
-				float3 diffuse = m_pointlight.getDiffuseColor();
-				if (ImGui::ColorEdit3("Diffuse", (float*)(&diffuse)))
-					m_pointlight.setDiffuseColor(diffuse);
-				float3 specular = m_pointlight.getSpecularColor();
-				if (ImGui::ColorEdit3("Specular", (float*)(&specular)))
-					m_pointlight.setSpecularColor(specular);
+				float intensity = m_pointlight.getIntensity();
+				if (ImGui::SliderFloat("Intensity", &intensity, 0, 30))
+					m_pointlight.setIntensity(intensity);
+				float3 color = m_pointlight.getColor();
+				if (ImGui::ColorEdit3("Color", (float*)(&color)))
+					m_pointlight.setColor(color);
 			}
 			else if (m_type == LightSourceType::Spotlight) {
 				float radius = m_spotlight.getRadius();
 				if (ImGui::SliderFloat("Radius", &radius, 0, 20))
 					m_spotlight.setRadius(radius);
-				float3 diffuse = m_spotlight.getDiffuseColor();
-				if (ImGui::ColorEdit3("Diffuse", (float*)(&diffuse)))
-					m_spotlight.setDiffuseColor(diffuse);
-				float3 specular = m_spotlight.getSpecularColor();
-				if (ImGui::ColorEdit3("Specular", (float*)(&specular)))
-					m_spotlight.setSpecularColor(specular);
+				float intensity = m_pointlight.getIntensity();
+				if (ImGui::SliderFloat("Intensity", &intensity, 0, 50))
+					m_pointlight.setIntensity(intensity);
+				float3 color = m_pointlight.getColor();
+				if (ImGui::ColorEdit3("Color", (float*)(&color)))
+					m_pointlight.setColor(color);
 				//float angle = RadianToDegree(m_spotlight.getAngle());
 				//if (ImGui::SliderAngle("Angle", &angle, 0, 179))
 				//	m_spotlight.setAngle(DegreeToRadian(angle));'

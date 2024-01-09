@@ -91,9 +91,10 @@ void ParticleCache::refreshParticle(size_t idx, const ParticleProperties& partic
 		if (p->m_light.get() == nullptr)
 			p->m_light = std::make_shared<DrawablePointLight>(); // create light
 		// set light parameters
-		p->m_light->m_data.m_diffuseColor = float4(p->m_properties.color);
+		p->m_light->m_data.m_color = p->m_properties.color;
 		p->m_light->m_data.m_position = p->m_properties.position;
-		p->m_light->m_data.m_radius = p->m_properties.scale * m_description.lightScale;
+		p->m_light->m_data.m_intensity = p->m_properties.scale * m_description.lightScale;
+		p->m_light->m_data.m_radius = PointLightBufferData::calcRadiusFromIntensity(p->m_light->m_data.m_intensity);
 	}
 	else {
 		if (p->m_light.get())
@@ -191,10 +192,10 @@ void ParticleCache::updateParticle(Particle* p, double dt)
 			// lights
 			if (m_description.useLights && p->m_light.get())
 			{
-				p->m_light->m_data.m_diffuseColor = float4(p->m_properties.color);
-				p->m_light->m_data.m_specularColor = float4(p->m_properties.color);
+				p->m_light->m_data.m_color = p->m_properties.color;
 				p->m_light->m_data.m_position = p->m_properties.position;
-				p->m_light->m_data.m_radius = p->m_properties.scale * m_description.lightScale;
+				p->m_light->m_data.m_intensity = p->m_properties.scale * m_description.lightScale;
+				p->m_light->m_data.m_radius = PointLightBufferData::calcRadiusFromIntensity(p->m_light->m_data.m_intensity);
 			}
 
 			// update emitters
