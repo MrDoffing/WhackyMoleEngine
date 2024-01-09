@@ -376,7 +376,8 @@ PlayState::PlayState() : StateItem("PlayState")
 
 	std::shared_ptr<TextFormat> textFPS = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
 	std::shared_ptr<TextFormat> textNetworkProtocol = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
-	std::shared_ptr<TextFormat> textHotspotSpawnNotice = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	std::shared_ptr<TextFormat> textHotspotSpawnNotice = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 40.0f);
+	std::shared_ptr<TextFormat> textPowerupPickup = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	std::shared_ptr<TextFormat> textControlsFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
 
 	textIconFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
@@ -444,13 +445,13 @@ PlayState::PlayState() : StateItem("PlayState")
 	// Top of the HUD
 	m_timeLimitText = std::make_unique<Text>(GridPosition(GRID_X::X13, GRID_Y::Y1, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP), textTimeLimit, L"Time Left:");
 	m_timeLimitIcon = std::make_unique<SVGLoader>(GridPosition(GRID_X::X7, GRID_Y::Y1, 40.0f, 40.0f, GRID_POSITION_TYPE::TOP), L"time8_8.svg");
-	m_hotspotNotice = std::make_unique<HotspotEventNotice>(GridPosition(GRID_X::X10, GRID_Y::Y5, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP), textHotspotSpawnNotice, L"A hotspot has spawned!");
+	m_hotspotNotice = std::make_unique<HotspotEventNotice>(GridPosition(GRID_X::X10, GRID_Y::Y7, 800.0f, 80.0f, GRID_POSITION_TYPE::TOP), textHotspotSpawnNotice, L"A hotspot has spawned!");
 	m_objectiveText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y3, 250.0f, 50.0f, GRID_POSITION_TYPE::TOP), textObjective, L"Objective:");
 	m_larryWarning = std::make_unique<SVGLoader>(GridPosition(float2(), float2(80.0f, 80.0f)), L"LarryWarning.svg");
 	m_larryWarning->setTranslation(float2(screenSize.x / 2, 250));
 
 	// Botton of the HUD
-	m_powerUpText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y3, 500.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM), textHotspotSpawnNotice, L":");
+	m_powerUpText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y3, 500.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM), textPowerupPickup, L":");
 
 	// Top left of the HUD, currently server information
 	m_fpsText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textFPS, L"FPS");
