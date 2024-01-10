@@ -161,7 +161,7 @@ void DepositStation::update(double dt)
 			this->sendInteractUIEvent();
 		}
 
-		if (Controls::controlDown(Controls::INTERACT))
+		//if (Controls::controlDown(Controls::INTERACT))
 		{
 			if (!m_depositing && mineralsInventory > 0)
 			{
@@ -199,7 +199,7 @@ void DepositStation::update(double dt)
 			}
 		}
 
-		if (Controls::controlReleased(Controls::INTERACT))
+		/*if (Controls::controlReleased(Controls::INTERACT))
 		{
 			m_depositing = false;
 			m_depositTimer = 0.0;
@@ -212,7 +212,7 @@ void DepositStation::update(double dt)
 		{
 			// Player could not deposit
 			m_depositDeniedSound.play();
-		}
+		}*/
 	}
 	else
 	{
@@ -220,6 +220,9 @@ void DepositStation::update(double dt)
 		{
 			m_withinDistance = false;
 			m_depositing = false;
+			m_depositTimer = 0.0;
+			m_depositNumber = 0;
+			m_originalInventory = 0;
 			sendInteractUIEvent();
 		}
 	}
