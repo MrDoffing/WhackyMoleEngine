@@ -22,6 +22,7 @@ private:
 
 	Color m_circleColor;
 	Color m_lineColor;
+	Color m_hitmarkerColor;
 	bool m_canReach;
 
 	int m_maxCharges = 3;
