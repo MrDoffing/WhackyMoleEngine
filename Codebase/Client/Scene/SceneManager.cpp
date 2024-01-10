@@ -988,26 +988,11 @@ void SceneManager::update(double dt)
 	m_scene.m_mc->updateCubesPhysicsActive();
 	Profiler::stop();
 
-	if (ImGui::Begin("Bots")) {
-		const std::vector<std::shared_ptr<BotPlayer>>* botPlayers = m_scene.getGameObjects<BotPlayer>();
-		if (botPlayers != nullptr) {
-			ImGui::Text("Bot Count: %i", botPlayers->size());
-			for (size_t i = 0; i < botPlayers->size(); i++)
-			{
-				std::string label = "Bot #" + std::to_string(i);
-				if (ImGui::TreeNodeEx(label.c_str())) {
-					botPlayers->at(i)->imgui_properties();
-					ImGui::TreePop();
-				}
-			}
-		}
-	}
-	ImGui::End();
-
 #if DEV_MODE
 	static bool showSceneProperties = false;
 	static bool showReverbSettings = false;
 	static bool showTerrainFlow = false;
+	static bool showBotMenu = false;
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{
 		if (ImGui::BeginMainMenuBar())
@@ -1017,6 +1002,7 @@ void SceneManager::update(double dt)
 				ImGui::Checkbox("Show Scene Properties", &showSceneProperties);
 				ImGui::Checkbox("Show Reverb Settings", &showReverbSettings);
 				ImGui::Checkbox("Show Terrain flow settings", &showTerrainFlow);
+				ImGui::Checkbox("Show Bot settings", &showBotMenu);
 				ImGui::EndMenu();
 			}
 			ImGui::EndMainMenuBar();
@@ -1036,6 +1022,24 @@ void SceneManager::update(double dt)
 	}
 	if (showTerrainFlow)
 		m_scene.m_mc->visualizeDataField();
+	if (showBotMenu)
+	{
+		if (ImGui::Begin("Bots")) {
+			const std::vector<std::shared_ptr<BotPlayer>>* botPlayers = m_scene.getGameObjects<BotPlayer>();
+			if (botPlayers != nullptr) {
+				ImGui::Text("Bot Count: %i", botPlayers->size());
+				for (size_t i = 0; i < botPlayers->size(); i++)
+				{
+					std::string label = "Bot #" + std::to_string(i);
+					if (ImGui::TreeNodeEx(label.c_str())) {
+						botPlayers->at(i)->imgui_properties();
+						ImGui::TreePop();
+					}
+				}
+			}
+		}
+		ImGui::End();
+	}
 #endif
 
 	float gameTimeLeft = Client::getInstance()->m_gameTimeLimit;
