@@ -840,6 +840,33 @@ void SceneManager::drawUI_textAboveHeads()
 				drawTextAboveEnemy(enemies->at(i));
 		}
 	}
+
+	// bot player within radius
+	const std::vector<std::shared_ptr<BotPlayer>>* bots = m_scene.getGameObjects<BotPlayer>();
+	for (size_t i = 0; i < bots->size(); i++)
+	{
+		if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
+		{
+			drawTextAboveBot(bots->at(i));
+		}
+		else
+		{
+			float distance = (bots->at(i)->getPosition() - camera.getPosition()).Length();
+			float3 rayPoint = camera.getPosition();
+			float3 rayDir = bots->at(i)->getPosition() - rayPoint;
+			rayDir.Normalize();
+			float3 intersectionPoint, intersectionNormal;
+			float rayLength = distance;
+			bool occluded = m_scene.m_mc->raycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal) && rayLength < distance;
+			if (occluded)
+				continue;
+			if (distance < m_hoveringText_visibleRadius) // is withing radius and not occluded
+				drawTextAboveBot(bots->at(i));
+			float planeMappedDistance = tan(acos(rayDir.Dot(camera.getForward()))) * distance; // distance to target on plane
+			if (planeMappedDistance < m_hoveringText_lookAtVisibilityThreshold) // is looking at 
+				drawTextAboveBot(bots->at(i));
+		}
+	}
 }
 
 void SceneManager::drawTextAboveEnemy(std::shared_ptr<EnemyPlayer> enemy)
@@ -862,6 +889,30 @@ void SceneManager::drawTextAboveEnemy(std::shared_ptr<EnemyPlayer> enemy)
 		scale = Map(scale, m_hoveringText_distanceRange.x, m_hoveringText_distanceRange.y, m_hoveringText_scaleRange.y, m_hoveringText_scaleRange.x);
 		m_UI_hoveringPlayerName->setScale(scale);
 		m_UI_hoveringPlayerName->setText(toWideString(enemy->getPlayerName()));
+		m_UI_hoveringPlayerName->render();
+	}
+}
+
+void SceneManager::drawTextAboveBot(std::shared_ptr<BotPlayer> bot)
+{
+	Camera& camera = Graphics::getInstance()->getActiveCamera();
+	float3 position = bot->getPosition() + float3::Transform(m_hoveringText_offset_bot, bot->getRotationMatrix()) * 1;
+	float distance = (position - camera.getPosition()).Length();
+	// transform to screen coord
+	float4x4 viewMat = Graphics::getInstance()->getActiveCamera().getViewMatrix();
+	float4x4 perspectiveMat = Graphics::getInstance()->getActiveCamera().getPerspectiveMatrix();
+	float4 hPos = float4::Transform(float4(position.x, position.y, position.z, 1), perspectiveMat);
+	if (hPos.w > 0)
+	{
+		hPos /= hPos.w;
+		float2 uv = float2(Map(hPos.x, -1, 1, 0, 1), 1 - Map(hPos.y, -1, 1, 0, 1)); // transform [-1, 1] -> [0, 1]
+		float2 fSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
+		float2 screenCoord = uv * fSize;
+		m_UI_hoveringPlayerName->setTranslation(screenCoord.x, screenCoord.y);
+		float scale = Clamp<float>(distance, m_hoveringText_distanceRange.x, m_hoveringText_distanceRange.y);
+		scale = Map(scale, m_hoveringText_distanceRange.x, m_hoveringText_distanceRange.y, m_hoveringText_scaleRange.y, m_hoveringText_scaleRange.x);
+		m_UI_hoveringPlayerName->setScale(scale);
+		m_UI_hoveringPlayerName->setText(toWideString(bot->getName()));
 		m_UI_hoveringPlayerName->render();
 	}
 }

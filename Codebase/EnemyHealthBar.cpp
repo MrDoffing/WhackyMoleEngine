@@ -138,6 +138,19 @@ void EnemyHealthbarRenderer::updateHealthBars()
 
 		m_healthBars[id]->setHealth(health);
 	}
+
+	for (std::shared_ptr<BotPlayer> botPlayer : *scene->getGameObjects<BotPlayer>())
+	{
+		int id = (int)botPlayer->getClientId();
+		if (!m_healthBars.count(id))	// first access, init
+		{
+			m_healthBars[id] = std::make_shared<EnemyHealthBar>();
+		}
+
+		float health = botPlayer->getHealth() / 100.f; // todo update if max hp change
+
+		m_healthBars[id]->setHealth(health);
+	}
 }
 
 bool EnemyHealthbarRenderer::isOccluded(float3 position)
@@ -216,7 +229,6 @@ void EnemyHealthbarRenderer::draw()
 		float3 position = enemy->getPosition();
 		int id = (int)enemy->getClientID();
 		float4 hPos;
-		
 
 		if (!isOccluded(position) && camera.isPointInsideFrustum(position, hPos))
 		{
@@ -243,6 +255,35 @@ void EnemyHealthbarRenderer::draw()
 		}
 	}
 
+	for (std::shared_ptr<BotPlayer> bot : *scene->getGameObjects<BotPlayer>())
+	{
+		float3 position = bot->getPosition();
+		int id = (int)bot->getClientId();
+		float4 hPos;
 
+		if (!isOccluded(position) && camera.isPointInsideFrustum(position, hPos))
+		{
+			// Calc where on screen to draw
+			const float3 m_hoveringText_offset = float3(0, 0.57f, 0); // taken from SceneManager::drawTextAboveEnemy
+			float3 drawPosition = position + float3::Transform(m_hoveringText_offset, bot->getRotationMatrix());
+			camera.isPointInsideFrustum(drawPosition, hPos);	// get screenpos of position above enemy head
+
+			float2 uv = float2(Map(hPos.x, -1, 1, 0, 1), 1 - Map(hPos.y, -1, 1, 0, 1)); // transform [-1, 1] -> [0, 1]
+			float2 fSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
+			float2 screenCoord = uv * fSize;
+			m_healthBars[id]->setTranslation(screenCoord);
+
+			// Calc how big 
+			const float2 m_hoveringText_scaleRange = float2(0.28f, 0.456f);
+			const float2 m_hoveringText_distanceRange = float2(1.f, 10.f);
+
+			float distance = (camera.getPosition() - position).Length();
+			float scale = Clamp<float>(distance, m_hoveringText_distanceRange.x, m_hoveringText_distanceRange.y);
+			scale = Map(scale, m_hoveringText_distanceRange.x, m_hoveringText_distanceRange.y, m_hoveringText_scaleRange.y, m_hoveringText_scaleRange.x);
+			m_healthBars[id]->setScale(scale);
+
+			m_healthBars[id]->render();
+		}
+	}
 }
 

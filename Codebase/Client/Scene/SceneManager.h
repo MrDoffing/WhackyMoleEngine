@@ -94,6 +94,7 @@ private:
 
 	void drawUI_textAboveHeads();
 	void drawTextAboveEnemy(std::shared_ptr<EnemyPlayer> enemy);
+	void drawTextAboveBot(std::shared_ptr<BotPlayer> enemy);
 
 	int m_dynamiteCounter = 0;
 
@@ -107,6 +108,7 @@ private:
 	float2 m_hoveringText_scaleRange = float2(0.28f, 0.456f);
 	float2 m_hoveringText_distanceRange = float2(1.f, 10.f);
 	float3 m_hoveringText_offset = float3(0, 0.17f, 0);
+	float3 m_hoveringText_offset_bot = float3(0, 0.57f, 0);
 	float m_hoveringText_visibleRadius = 3.f;
 	float m_hoveringText_lookAtVisibilityThreshold = 1.f;
 
