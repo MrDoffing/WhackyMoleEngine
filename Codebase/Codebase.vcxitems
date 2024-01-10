@@ -77,7 +77,10 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ParticleSystem\ParticleCache.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ParticleSystem\ParticleSystem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Physics\Physics.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\PlayerClient\BotPlayer.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\PlayerClient\CharacterController.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\PlayerClient\EnemyPlayer.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\PlayerClient\IPlayer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\PlayerClient\PlayerClient.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\AnimationRepository.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\MeshRepository.h" />
@@ -305,7 +308,10 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\ParticleSystem\ParticleCache.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\ParticleSystem\ParticleSystem.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Physics\Physics.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\PlayerClient\BotPlayer.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\PlayerClient\CharacterController.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\PlayerClient\EnemyPlayer.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\PlayerClient\IPlayer.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\PlayerClient\PlayerClient.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\AnimationRepository.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\MeshRepository.cpp" />

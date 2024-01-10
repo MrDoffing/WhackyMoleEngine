@@ -2,7 +2,9 @@
 #include "PhysicsObject.h"
 #include "Physics.h"
 
-void PhysicsObject::attachSphere(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float radius, float3 material, bool queryShape, bool simulation)
+const physx::PxFilterData PhysicsObject::DefaultFilter = physx::PxFilterData(FilterGroups::ALL, 0, 0, 0);
+
+void PhysicsObject::attachSphere(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float radius, float3 material, bool queryShape, bool simulation, physx::PxFilterData filterData, physx::PxFilterData queryFilterData)
 {
 	physx::PxShape* shape = Physics::get()->createSphere(radius, material);
 	physx::PxVec3 pxLocalPos(localPos.x, localPos.y, localPos.z);
@@ -10,8 +12,10 @@ void PhysicsObject::attachSphere(float3 localPos, DirectX::SimpleMath::Quaternio
 	physx::PxTransform pxLocalTran(pxLocalPos, pxLocalRotation);
 
 	shape->setLocalPose(pxLocalTran);
-	shape->setFlag(physx::PxShapeFlag::eSCENE_QUERY_SHAPE, queryShape); 
-	shape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, simulation); 
+	shape->setFlag(physx::PxShapeFlag::eSCENE_QUERY_SHAPE, queryShape);
+	shape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, simulation);
+	shape->setSimulationFilterData(filterData);
+	shape->setQueryFilterData(queryFilterData);
 
 	m_actor->attachShape(*shape);
 	shape->release();
@@ -19,7 +23,7 @@ void PhysicsObject::attachSphere(float3 localPos, DirectX::SimpleMath::Quaternio
 
 
 
-void PhysicsObject::attachCapsule(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float radius, float halfHeight, float3 material)
+void PhysicsObject::attachCapsule(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float radius, float halfHeight, float3 material, physx::PxFilterData filterData, physx::PxFilterData queryFilterData)
 {
 	physx::PxShape* shape = Physics::get()->createCapsule(radius, halfHeight, material);
 
@@ -28,12 +32,14 @@ void PhysicsObject::attachCapsule(float3 localPos, DirectX::SimpleMath::Quaterni
 	physx::PxTransform pxLocalTran(pxLocalPos, pxLocalRotation);
 
 	shape->setLocalPose(pxLocalTran);
+	shape->setSimulationFilterData(filterData);
+	shape->setQueryFilterData(queryFilterData);
 
 	m_actor->attachShape(*shape);
 	shape->release();
 }
 
-void PhysicsObject::attachBox(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float3 halfWidths, float3 material)
+void PhysicsObject::attachBox(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float3 halfWidths, float3 material, physx::PxFilterData filterData, physx::PxFilterData queryFilterData)
 {
 	physx::PxShape* shape = Physics::get()->createBox(halfWidths, material);
 
@@ -42,12 +48,14 @@ void PhysicsObject::attachBox(float3 localPos, DirectX::SimpleMath::Quaternion l
 	physx::PxTransform pxLocalTran(pxLocalPos, pxLocalRotation);
 
 	shape->setLocalPose(pxLocalTran);
+	shape->setSimulationFilterData(filterData);
+	shape->setQueryFilterData(queryFilterData);
 
 	m_actor->attachShape(*shape);
 	shape->release();
 }
 
-void PhysicsObject::attachPlane(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float4 planeDef, float3 material)
+void PhysicsObject::attachPlane(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float4 planeDef, float3 material, physx::PxFilterData filterData, physx::PxFilterData queryFilterData)
 {
 	physx::PxShape* shape = Physics::get()->createPlane(planeDef, material);
 
@@ -56,6 +64,8 @@ void PhysicsObject::attachPlane(float3 localPos, DirectX::SimpleMath::Quaternion
 	physx::PxTransform pxLocalTran(pxLocalPos, pxLocalRotation);
 
 	shape->setLocalPose(pxLocalTran);
+	shape->setSimulationFilterData(filterData);
+	shape->setQueryFilterData(queryFilterData);
 
 	m_actor->attachShape(*shape);
 	shape->release();
@@ -138,10 +148,15 @@ void PhysicsObject::destroyActor()
 
 void PhysicsObject::addForce(float3 force)
 {
+	addForce(force, physx::PxForceMode::eIMPULSE);
+}
+
+void PhysicsObject::addForce(float3 force, physx::PxForceMode::Enum mode)
+{
 	if (m_actor->getType() == physx::PxActorType::Enum::eRIGID_DYNAMIC && m_physicsActive)
 	{
 		physx::PxVec3 pxForce(force.x, force.y, force.z);
-		static_cast<physx::PxRigidDynamic*>(m_actor)->addForce(pxForce, physx::PxForceMode::eIMPULSE);
+		static_cast<physx::PxRigidDynamic*>(m_actor)->addForce(pxForce, mode);
 	}
 }
 

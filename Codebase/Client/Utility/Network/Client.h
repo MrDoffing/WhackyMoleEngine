@@ -122,19 +122,15 @@ public:
 	std::queue<DataStream>& getSceneMessageQueue();
 
 	//In-game events
-	void addScore(int score);
+	void addScore(ClientID clientIdClaimer, int score);
 	void startDigAnimation();
 	void dealDamageToPlayer(ClientID id, float dmg, ClientID sourceID, NetShared::DamageType damageType);
 	void dealDamageToMineral(NetworkID id, int dmg);
 	void addHealth(float health);
-	void depositMinerals(int nrOfMinerals);
-	void createDrop(float3 pos, int score);
-	void removeDrop(NetworkID id);
-	void addExplosion(NetShared::Explosion exp);
-	void respawn();
-
-	//Atomic pushback of dynamites
-	void addToClientDynamites(std::shared_ptr<Dynamite> d);
+	void depositMinerals(ClientID cidClaimer, int nrOfMinerals);
+	void createDrop(ClientID clientId, float3 pos, int score);
+	void removeDrop(ClientID cidReceiver, NetworkID id);
+	void respawn(ClientID clientId);
 
 	//Grapple functions
 	void startGrapple(bool state, float3 pos, float3 dir);
@@ -191,6 +187,8 @@ public:
 	bool getPlayerStatsFromID(ClientID serverID, ServerToClient::ScoreBoardData& stats);
 	ServerToClient::ScoreBoardData getPlayerStats(size_t idx);
 	size_t getPlayerStatCount();
+
+	void syncTerrainDestruction(float3 position, float radius);
 
 	//Return true if the scoreBoard is empty
 	bool isScoreBoardEmpty() const;
@@ -291,20 +289,11 @@ public:
 
 	NetShared::AnimationEvent m_currentAnimation;
 
-	//Vector of positions of explosions
-	std::vector<NetShared::Explosion> m_explosions;
-
 	//Deque of animations to be played
 	//std::shared_ptr<std::deque<NetShared::AnimationEvent>> m_animationEvents;
 
 	//Vector with information about minerals that have taken damage
 	std::vector<NetShared::MineralDamage> m_receivedMineralDamage;
-
-	//Local bomb data that the client is streaming to the server
-	std::vector<std::shared_ptr<Dynamite>> m_clientDynamites;
-
-	//Enemy bomb data that the client recieves from the server
-	std::shared_ptr<std::deque<std::vector<NetShared::PlayerBomb>>> m_bombDataStream;
 
 	//If the game has teams in it
 	bool m_teams = false;

@@ -9,12 +9,21 @@ std::shared_ptr<GameClientConnection> Player::getClient() const
 Player::Player(std::shared_ptr<GameClientConnection> client) : m_client(client)
 {
 	m_ready = false;
-	m_bombs = std::make_shared<std::vector<NetShared::PlayerBomb>>();
 }
 
 Player::~Player()
 {
 
+}
+
+void Player::setBot(bool isBot)
+{
+	m_isBot = isBot;
+}
+
+bool Player::isBot() const
+{
+	return m_isBot;
 }
 
 bool Player::takeDamage(float dmg)
@@ -59,8 +68,9 @@ void Player::addScoreToInventory(int score)
 
 void Player::addScoreToBank(int amount)
 {
-	m_scoreBank += amount;
-	m_scoreInventory -= amount;
+	int depositAmount = min(m_scoreInventory, amount); // ensure it doesnt deposit more than is available
+	m_scoreBank += depositAmount;
+	m_scoreInventory -= depositAmount;
 }
 
 void Player::addScoreToKill(int amount)
@@ -95,12 +105,12 @@ void Player::setLoaded(bool status)
 
 bool Player::getReadyStatus() const
 {
-	return m_ready;
+	return m_ready || m_isBot; // bot is always ready
 }
 
 bool Player::getLoaded() const
 {
-	return m_loaded;
+	return m_loaded || m_isBot; // bot has always loaded
 }
 
 float3 Player::getPos() const
@@ -245,54 +255,4 @@ ServerToClient::ScoreBoardEntry Player::getScoreboardStats() const
 std::chrono::time_point<std::chrono::steady_clock> Player::getPingSendTime() const
 {
 	return m_sendTime;
-}
-
-std::shared_ptr<std::vector<NetShared::PlayerBomb>> Player::getBombs() const
-{
-	return m_bombs;
-}
-
-void Player::cleanBombs()
-{
-	for (int i = 0; i < m_bombs->size(); i++)
-	{
-		if (m_bombs->at(i).exploded)
-		{
-			m_bombs->erase(m_bombs->begin() + i);
-		}
-	}
-}
-
-void Player::handleBombs(std::vector<NetShared::PlayerBomb> vec)
-{
-
-	// Check local bombs against stream => Modify/Delete
-	for (int i = 0; i < m_bombs->size(); i++)
-	{
-		bool existsInLatestStream = false;
-		for (int j = 0; j < vec.size(); j++)
-		{
-			if (m_bombs->at(i).bombNetworkId == vec.at(j).bombNetworkId)
-			{
-				existsInLatestStream = true;
-				m_bombs->at(i).position = vec.at(j).position;
-				m_bombs->at(i).rotation = vec.at(j).rotation;
-			}
-		}
-
-		if (!existsInLatestStream)
-			m_bombs->erase(m_bombs->begin() + i);
-	}
-
-	// Check stream against local => Create if not found
-	for (int i = 0; i < vec.size(); i++)
-	{
-		bool existsOnServer = false;
-		for (int j = 0; j < m_bombs->size(); j++)
-			if (vec.at(i).bombNetworkId == m_bombs->at(j).bombNetworkId)
-				existsOnServer = true;
-
-		if (!existsOnServer)
-			m_bombs->push_back(vec.at(i));
-	}
 }

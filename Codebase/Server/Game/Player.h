@@ -6,6 +6,7 @@ class Player
 {
 private:
 	std::shared_ptr<GameClientConnection> m_client;
+	bool m_isBot = false;
 
 	//General variables
 	bool m_ready; //Used for ready check in lobby before game start.
@@ -37,14 +38,15 @@ private:
 public:
 	std::shared_ptr<GameClientConnection> getClient() const;
 
-	std::shared_ptr<std::vector<NetShared::PlayerBomb>> m_bombs;
-
 	NetShared::AnimationEvent m_currentAnimation;
 
 	//Constructor
 	Player(std::shared_ptr<GameClientConnection> client);
 	//Destructor
 	~Player();
+
+	void setBot(bool isBot);
+	bool isBot() const;
 
 	//Returns true if player died
 	bool takeDamage(float dmg);
@@ -91,8 +93,4 @@ public:
 	ServerToClient::ScoreBoardEntry getScoreboardStats() const;
 
 	std::chrono::time_point<std::chrono::steady_clock> getPingSendTime() const;
-
-	std::shared_ptr<std::vector<NetShared::PlayerBomb>> getBombs() const;
-	void cleanBombs();
-	void handleBombs(std::vector<NetShared::PlayerBomb> bd);
 };

@@ -3,6 +3,7 @@
 #include "SceneItem.h"
 #include "DrawableAnimation.h"
 #include "Sound.h"
+#include "CharacterController.h"
 
 class GrapplingHook : public DrawableObject, public SceneItem
 {
@@ -14,6 +15,8 @@ public:
 		Hook_Retract = 3
 	};
 private:
+	CharacterController* m_controller = nullptr;
+
 	const std::string m_grapplingHookFbx_default = "grapplingHookAnimated.fbx";
 	const std::string m_grapplingHookFbx_gold = "grapplingHookGoldAnimated.fbx";
 
@@ -104,6 +107,8 @@ public:
 	/* Returns true or false depending on if hook can reach a surface */
 	bool getHookGrabability() const;
 
+	float3 getHookDestination() const;
+
 	/* Update the grappling hook behavior */
 	void update(double dt);
 
@@ -133,7 +138,7 @@ public:
 	void setInfiniteRange(bool active);
 
 	//void load(std::string meshName);
-	GrapplingHook();
+	GrapplingHook(CharacterController* controller = nullptr);
 	~GrapplingHook();
 };
 

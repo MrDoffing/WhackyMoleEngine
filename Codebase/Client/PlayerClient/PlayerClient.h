@@ -1,4 +1,6 @@
 #pragma once
+#include "GameObject.h"
+#include "IPlayer.h"
 #include "DrawableMesh.h"
 #include "Client.h"
 #include "Physics.h"
@@ -10,8 +12,9 @@
 #include "Powerup.h"
 #include "MineralDepositEffect.h"
 #include "Pickaxe.h"
+#include "CharacterController.h"
 
-class PlayerClient : public DrawableMesh, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public SceneItem, public EventListener
+class PlayerClient : public GameObject, public IPlayer, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener, physx::PxQueryFilterCallback
 {
 private:
 	// Player information
@@ -85,7 +88,6 @@ private:
 	const float m_desiredSpeedInAir = m_movementSpeed; // speed in air is the same as movement speed
 	const float m_inAirAcceleration = 0.00001f; // how quickly the player reaches max velocity (0 = instantly, 1 = never)
 	const float m_slopeLimit = 0.6f; // slope angle when it is too steep (0 = wall, 1 = floor)
-	float3 m_velocity;
 
 	float m_jumpMaxTime = 0.25f; // how long in seconds after the player leaves the ground that he can still jump
 	float m_jumpTimer = m_jumpMaxTime; // countdown timer for the jump
@@ -130,6 +132,18 @@ private:
 
 	// Physics
 	void initPhysicsFilter();
+	void move(float3 dir, float dt, physx::PxControllerFilters filter = physx::PxControllerFilters());
+	void onShapeHit(const physx::PxControllerShapeHit& hit) override;
+	void onControllerHit(const physx::PxControllersHit& hit) override;
+	void onObstacleHit(const physx::PxControllerObstacleHit& hit) override;
+	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxShape& shape, const physx::PxActor& actor) override;
+	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxController& controller) override;
+	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxObstacle& obstacle) override;
+	physx::PxQueryHitType::Enum preFilter(const physx::PxFilterData& filterData, const physx::PxShape* shape, const physx::PxRigidActor* actor, physx::PxHitFlags& queryFlags) override;
+	physx::PxQueryHitType::Enum postFilter(const physx::PxFilterData& filterData, const physx::PxQueryHit& hit) override;
+
+	DirectX::BoundingBox getLocalBoundingBox() const override;
+
 
 public:
 	PlayerClient();
@@ -138,8 +152,6 @@ public:
 	void initialize();
 	void update(double dt);
 	std::string getName();
-	float getMaxHealth() const;
-	float3 getVelocity() const;
 	ClientID getId();
 	bool isOnGround();
 	bool isOnGroundContinuous(float time = 0.1f);	// isOnGround constantly fluctuates while on ground, even standing still. This hopes to be more reliable for continuous onGround behaviur
@@ -149,26 +161,13 @@ public:
 	void respawn();
 
 	void setName(std::string name = Client::getInstance()->m_name);
-	void takeDamage(float damage = 0, ClientID sourceID = Client::getInstance()->getClientId(), ClientID targetID = Client::getInstance()->getClientId(), NetShared::DamageType damageType = NetShared::DamageType::Max);
 	void setMinerals(int nrOfMinerals);
 	void addMinerals(int nrOfMinerals);
 	void setId();
 	void setRespawnPoint(float3 p);
 
-	void applyForce(float3 force);
-	void setVelocity(float3 force);
-
-	void move(float3 dir, float dt, physx::PxControllerFilters filter = physx::PxControllerFilters());
 	void setPosition(float3 position) override;
 	float3 getCenterPosition() const;
-
-	void onShapeHit(const physx::PxControllerShapeHit& hit) override;
-	void onControllerHit(const physx::PxControllersHit& hit) override;
-	void onObstacleHit(const physx::PxControllerObstacleHit& hit) override;
-
-	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxShape& shape, const physx::PxActor& actor) override;
-	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxController& controller) override;
-	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxObstacle& obstacle) override;
 
 	// Powerups
 	bool isPowerupActive(PowerupType type) const;
@@ -177,5 +176,13 @@ public:
 
 	void setPowerupPickUp(bool state);
 	bool isPickingUpPowerups() const;
-	
+
+	// Player Interface
+	GameObject* getObject() override;
+	float getMaxHealth() const override;
+	float getHealth() const override;
+	int getBagScore() const override;
+	int getBankScore() const override;
+	bool isAlive() const override;
+	void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType) override;
 };

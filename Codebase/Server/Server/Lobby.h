@@ -15,6 +15,9 @@ private:
 		InGame
 	};
 
+	std::vector<std::string> createBotNameList();
+	const std::vector<std::string> m_botNames = createBotNameList();
+
 	/* Lobby Information */
 	Timer m_timer_empty; // handles how long lobby has been empty
 	bool m_isPrivate;
@@ -30,7 +33,6 @@ private:
 	std::vector<std::shared_ptr<ClientGroup>> m_groups;
 
 	/* Game Data */
-	std::vector<NetShared::Explosion> m_explosionHistory;
 	std::vector<NetShared::MineralDamage> m_mineralEventQueue;
 	std::vector<NetShared::MineralDamage> m_mineralEventHistory;
 	std::vector<int> m_playerDigAnimations;
@@ -74,6 +76,8 @@ private:
 	void syncSpectatorData();
 	void syncPlayerReadyData();
 
+	std::string getRandomBotName() const;
+
 public:
 	//The game instace that this lobby handles.
 	std::shared_ptr<Game> m_game;
@@ -85,7 +89,6 @@ public:
 	//std::vector<NetShared::AnimationEvent> m_animationQueue;
 	std::vector<NetShared::PlayerDrop> m_dropQueue;
 	std::queue<ServerToClient::Killfeed> m_killfeedQueue;
-	std::vector<NetShared::Explosion> m_explosionQueue;
 
 	Lobby(std::wstring name, int playerCapacity, bool lockedSettings, bool teams, bool isPrivate, LobbyID lobbyId);
 	~Lobby();
@@ -112,6 +115,7 @@ public:
 	NetShared::LobbySettings getLobbySettings() const;
 	LobbyID getID() const;
 	uint32_t getSeed() const;
+	size_t getNrOfRealPlayers() const;
 	size_t getNrOfPlayers() const;
 	size_t getNrOfSpectators() const;
 	std::wstring getName() const;

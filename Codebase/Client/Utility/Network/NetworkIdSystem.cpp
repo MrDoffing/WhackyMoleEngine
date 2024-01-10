@@ -68,6 +68,18 @@ bool NetworkIdGenerator::isInitialized() const
 	return m_initialized;
 }
 
+void NetworkIdGenerator::reset()
+{
+	m_initialized = false;
+	m_networkRangeId = 0;
+	m_idMax = 0;
+	m_idMin = 0;
+	m_idCounter = 0;
+	m_counterFull = false;
+	while (!m_freeIds.empty())
+		m_freeIds.pop();
+}
+
 NetworkIdGenerator::NetworkIdGenerator()
 {
 
@@ -76,7 +88,7 @@ NetworkIdGenerator::NetworkIdGenerator()
 NetworkRangeID NetworkIdSystem::allocRangeId()
 {
 	if (!m_freeRangeIds.empty()) { // prioritize free ids
-		NetworkRangeID id = m_freeRangeIds.back();
+		NetworkRangeID id = m_freeRangeIds.front();
 		m_freeRangeIds.pop();
 		return id;
 	}

@@ -130,7 +130,9 @@ DepositStation::DepositStation(float3 position, float mapHeight) : GameObject(Id
 	m_animationTime = 0.f;
 	this->setPosition(position);
 	initSpotLights();
-	attachBox(float3(0.0f, 0.14f, 0.0f), DirectX::SimpleMath::Quaternion(), float3(0.15f, 0.17f, 0.15f), float3(0.5f, 0.5f, 0.1f));
+	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
+	physx::PxFilterData queryFilterData(FilterGroups::GROUP0 | FilterGroups::GROUP1, 0, 0, 0);
+	attachBox(float3(0.0f, 0.14f, 0.0f), DirectX::SimpleMath::Quaternion(), float3(0.15f, 0.17f, 0.15f), float3(0.5f, 0.5f, 0.1f), filterData, queryFilterData);
 
 	m_mapHeight = mapHeight;
 }
@@ -185,7 +187,7 @@ void DepositStation::update(double dt)
 				storeMinerals(1);
 				this->sendInteractUIEvent();
 				AudioController::getInstance()->quickPlay("deposit");
-				Client::getInstance()->depositMinerals(1);
+				Client::getInstance()->depositMinerals(Client::getInstance()->getClientId(), 1);
 			}
 
 			if (m_depositNumber > m_originalInventory)
