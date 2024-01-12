@@ -19,7 +19,7 @@ Lobby::Lobby(std::wstring name, int playerCapacity, bool lockedSettings, bool te
 	m_lobbySettings.lockedSettings = lockedSettings;
 	m_lobbySettings.gameTime = 10;
 	m_lobbySettings.pointsGoal = 100;
-	m_lobbySettings.mineralDensity = 16;
+	m_lobbySettings.mineralDensity = 12;
 	m_lobbySettings.hotSpotFrequency = 60;
 	m_lobbySettings.powerUpFrequency = 8;
 	m_lobbySettings.mapsize = 20.f;
