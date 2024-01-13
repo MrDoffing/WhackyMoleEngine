@@ -37,5 +37,7 @@ public:
 	void initialize(NetworkRangeID networkRangeId);
 	bool isInitialized() const;
 
+	void reset();
+
 	NetworkIdGenerator();
 };

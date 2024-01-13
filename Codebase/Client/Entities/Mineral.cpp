@@ -147,7 +147,7 @@ float Mineral::getMaxHealth() const
 
 void Mineral::scaleLightIntensity(float scale)
 {
-	m_light.setDiffuseColor(m_light.getDiffuseColor() * scale);
+	m_light.setIntensity(scale);
 }
 
 DirectX::BoundingBox Mineral::getLocalBoundingBox() const
@@ -175,7 +175,9 @@ void Mineral::setHitbox()
 	float3 up = this->getForward(); //It should be up but is acutally forward because blender :')
 	position += (up * 0.10f);
 
-	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), 0.14f, float3(0.5f, 0.5f, 0.5f));
+	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
+	physx::PxFilterData queryFilterData(FilterGroups::GROUP0 | FilterGroups::GROUP1, 0, 0, 0);
+	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), 0.14f, float3(0.5f, 0.5f, 0.5f), true, true, filterData, queryFilterData);
 	setActorPosition(position);
 }
 
@@ -192,6 +194,17 @@ void Mineral::setColor(float3 color)
 	m_mesh.setColor(m_color);
 }
 
+void Mineral::setLightIntensity(float intensity)
+{
+	m_lightIntensity = intensity;
+	m_light.setIntensity(intensity);
+}
+
+void Mineral::setLightColor(float3 color)
+{
+	m_light.setColor(color);
+}
+
 void Mineral::setParticleMesh(std::string meshName)
 {
 	m_particleMeshName = meshName;
@@ -200,10 +213,8 @@ void Mineral::setParticleMesh(std::string meshName)
 void Mineral::initLight()
 {
 	m_light.setPosition(getPosition() + getForward() * 0.28f);
-	m_light.setRadius(RandomFloat(2, 4));
-	float3 color = getColor();
-	m_light.setDiffuseColor(color);
-	m_light.setSpecularColor(color * 0.5f);
+	setLightColor(getColor());
+	setLightIntensity(RandomFloat(0.2f, 0.3f));
 }
 
 float3 Mineral::getColor() const
@@ -270,7 +281,7 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 
 	float healthFactor = (float)m_health / m_maxHealth;
 	m_mesh.setColor(m_color * Map(healthFactor, 0, 1, 0.3f, 1));
-	scaleLightIntensity(Map(healthFactor, 0, 1, 0.3f, 1));
+	scaleLightIntensity(Map(healthFactor, 0, 1, 0.3f, 1) * m_lightIntensity);
 	if (m_meshFrameNames.size() > 0) {
 		int nrOfFrames = (int)m_meshFrameNames.size();
 		int meshIdx = Clamp<int>((int)((1 - healthFactor) * nrOfFrames), 0, nrOfFrames - 1);

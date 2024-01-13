@@ -1,5 +1,6 @@
 #pragma once
 #include "GameObject.h"
+#include "IPlayer.h"
 #include "GrapplingHook.h"
 #include "AudioController.h"
 #include "NetworkUtility.h"
@@ -10,7 +11,7 @@
 #include "MineralDepositEffect.h"
 #include "EventListener.h"
 
-class EnemyPlayer : public GameObject, EventListener
+class EnemyPlayer : public GameObject, public IPlayer, EventListener
 {
 private:
 	DrawableAnimation m_animated_character;
@@ -39,8 +40,8 @@ private:
 	bool m_grappling = false;
 	GrappleData m_grapplingData;
 
+	// Teammate params
 	bool m_isTeammate; // (Default: false)
-	float3 m_teammateOutlineColor = float3(1, 1, 1);
 
 	// Sounds
 	Sound m_takeDamageSound;
@@ -56,9 +57,11 @@ private:
 
 	// Headlamp
 	const std::string m_headlampLightCookie = "lightCookie.jpg";
-	Spotlight m_headlamp = Spotlight(float3(), float3(1.f), 5, DirectX::XM_PI / 5, 10, float3(1.f), float3(1.f));
+	Spotlight m_headlamp = Spotlight(float3(), 6.f, float3(1.f), float3(1.f), DegreeToRadian(30.f), 2);
 
+	// Drawing
 	void _draw(const float4x4& matrix)override;
+	void initMineralBagParticleSystem();
 
 	//AnimationMapping 
 	std::map<NetShared::AnimationEvent::AnimationType, int> netAnimEnumToId;
@@ -67,8 +70,7 @@ private:
 	//Power up timers
 	std::bitset<(size_t)PowerupType::LENGTH> m_powerupStates;
 
-	void initMineralBagParticleSystem();
-
+	// Event System
 	void onEvent(const Event* e);
 
 public:
@@ -105,7 +107,17 @@ public:
 	void update(double dt) override;
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 	void setColor(float3 color);
+	float3 getColor() const;
 	std::string getPlayerName() const;
 	ClientID getServerId();
 	void setHit(bool hit);
+
+	// Player Interface
+	GameObject* getObject() override;
+	float getMaxHealth() const override;
+	float getHealth() const override;
+	int getBagScore() const override;
+	int getBankScore() const override;
+	bool isAlive() const override;
+	void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType) override;
 };

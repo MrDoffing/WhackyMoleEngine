@@ -489,6 +489,12 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			setupTabContent->setTranslation(sectionSize / 2);
 			m_setupTabContent = setupTabContent;
 			m_setupTabSection->addChild(setupTabContent);
+			{ // add bot button
+				float2 size(160, 50);
+				float2 pos = float2(0, -300);
+				m_addBotButton = std::make_shared<Button>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), m_buttonFormat, L"Add Bot");
+				setupTabContent->addChild(m_addBotButton);
+			}
 			{ // teams checkbox
 				float textOffset = 110;
 				float2 size(30, 30);
@@ -969,6 +975,12 @@ void LobbyUIState::update(double dt)
 				optionsChanged = true;
 			}
 
+			// Add Bot Button
+			if (m_addBotButton->checkMouseClick()) {
+				LobbyPacket message = Client::getInstance()->createLobbyMessage(ClientToServer::LobbyMessage::AddBot);
+				Client::getInstance()->sendServerMessage(message);
+			}
+				
 			//Teams toggle
 			if (m_teamsCheck->checkIfMouseChecked())
 			{

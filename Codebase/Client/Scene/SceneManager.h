@@ -3,6 +3,7 @@
 #include "IOHandler.h"
 #include "StationLocaliser.h"
 #include "BombWarningHandler.h"
+#include "EnemyHealthbar.h"
 #include "ThreadedResource.h"
 #include "Sound.h"
 
@@ -18,6 +19,7 @@ private:
 
 	StationLocaliser m_stationLocaliser;
 	BombWarningHandler m_bombWarnings;
+	EnemyHealthbarRenderer m_enemyHealthBars;
 
 	// Camera Properties
 	float m_cameraMovementSpeed = 3.f;
@@ -31,7 +33,7 @@ private:
 
 	//Bomb cooldown
 	float m_bombCoolDown = 1.0f;
-	double m_bombFuseTime = 1.5;
+	float m_bombFuseTime = 1.5;
 	float m_bombTimer = 0.0f;
 	float m_bombCoolDownPercentage = 0.0f;
 
@@ -78,11 +80,9 @@ private:
 
 	void gameModeUpdate(IO* io, float dt);
 	void updateEnemies(double dt);
-	void updateBombs(double dt);
 	void updateDrops();
 	void updatePowerups(double dt);
 	void updateDecorDestruction();
-	void updateNetworkTerrainDamage();
 	void updateNetworkMinerals();
 
 	//Generate a cave and place minerals, deposit stations and the player in it.
@@ -94,6 +94,7 @@ private:
 
 	void drawUI_textAboveHeads();
 	void drawTextAboveEnemy(std::shared_ptr<EnemyPlayer> enemy);
+	void drawTextAboveBot(std::shared_ptr<BotPlayer> enemy);
 
 	int m_dynamiteCounter = 0;
 
@@ -107,6 +108,7 @@ private:
 	float2 m_hoveringText_scaleRange = float2(0.28f, 0.456f);
 	float2 m_hoveringText_distanceRange = float2(1.f, 10.f);
 	float3 m_hoveringText_offset = float3(0, 0.17f, 0);
+	float3 m_hoveringText_offset_bot = float3(0, 0.57f, 0);
 	float m_hoveringText_visibleRadius = 3.f;
 	float m_hoveringText_lookAtVisibilityThreshold = 1.f;
 
@@ -122,6 +124,7 @@ private:
 	void updateBenchmark(float dt);
 
 	void createWorms(size_t wormCount);
+	void createBots(size_t count);
 
 public:
 	Scene& getScene();

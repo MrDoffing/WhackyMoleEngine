@@ -231,7 +231,7 @@ void Server::run(double dt)
 	for (size_t i = 0; i < m_lobbys.size(); i++)
 	{
 		Lobby& lobby = *m_lobbys[i].get();
-		if (lobby.getNrOfPlayers() == 0 && lobby.getTimeEmpty() > LOBBY_ERASE_DELAY) {
+		if (lobby.getNrOfRealPlayers() == 0 && lobby.getTimeEmpty() > LOBBY_ERASE_DELAY) {
 			removeLobby(lobby.getID());
 		}
 	}
@@ -275,14 +275,7 @@ void Server::imguiProperties()
 
 			ImGui::Indent(15.0f);
 			ImGui::BulletText(lobbyInfo.c_str());
-			int nrBombs = 0;
-			for (int j = 0; j < m_lobbys.at(i)->getNrOfPlayers(); j++)
-			{
-				nrBombs += (int)m_lobbys.at(i)->m_lobbyPlayers->at(j)->getBombs()->size();
-			}
-			std::string temp = "m_bombs: " + std::to_string(nrBombs);
-			ImGui::BulletText(temp.c_str());
-			temp = "m_powerUpEventQueue: " + std::to_string(m_lobbys.at(i)->m_powerUpEventQueue.size());
+			std::string temp = "m_powerUpEventQueue: " + std::to_string(m_lobbys.at(i)->m_powerUpEventQueue.size());
 			ImGui::BulletText(temp.c_str());
 			temp = "m_powerUpBoxEventQueue: " + std::to_string(m_lobbys.at(i)->m_powerUpBoxEventQueue.size());
 			ImGui::BulletText(temp.c_str());
@@ -291,8 +284,6 @@ void Server::imguiProperties()
 			temp = "m_dropQueue: " + std::to_string(m_lobbys.at(i)->m_dropQueue.size());
 			ImGui::BulletText(temp.c_str());
 			temp = "m_killfeedQueue: " + std::to_string(m_lobbys.at(i)->m_killfeedQueue.size());
-			ImGui::BulletText(temp.c_str());
-			temp = "m_explosionQueue: " + std::to_string(m_lobbys.at(i)->m_explosionQueue.size());
 			ImGui::BulletText(temp.c_str());
 			if (ImGui::Button("Kill"))
 			{
@@ -728,6 +719,7 @@ void Server::onConnect(std::shared_ptr<ClientConnection> client)
 	{ // alloc network range id
 		NetworkRangeID netRangeId = m_netIdSys.allocRangeId();
 		gameClient->setNetworkRangeId(netRangeId);
+		std::cout << "Client: " << gameClient->getId() << " Network Range Id: " << netRangeId << std::endl;
 		// send message
 		DataStream data;
 		data << ServerToClient::packageType::AllocNetworkRangeId << netRangeId;
@@ -893,7 +885,7 @@ void Server::onMessage(const std::shared_ptr<ClientConnection>& clientConnection
 			NetShared::LobbyInfo temp;
 			temp.lobbyId = lobby->getID();
 			temp.name = lobby->getName();
-			temp.nrOfPlayers = (int)lobby->getNrOfPlayers();
+			temp.nrOfPlayers = (int)lobby->getNrOfRealPlayers();
 			temp.nrOfMaxPlayers = lobby->getSettings().playerCapacity;
 			temp.nrOfSpectators = (int)lobby->getNrOfSpectators();
 			temp.inLobby = lobby->inLobby();

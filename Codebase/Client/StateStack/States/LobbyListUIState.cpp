@@ -388,8 +388,23 @@ void LobbyListUIState::update(double dt)
 	// update server list
 	{
 		const std::vector<NetShared::LobbyInfo>& lobbyInfo = Client::getInstance()->m_lobbies;
-		bool lobbiesChanged = (lobbyInfo != m_preLobbies);
-		m_preLobbies = lobbyInfo;
+		// check if lobbyInfo has changed
+		bool lobbiesChanged = false;
+		if (lobbyInfo.size() == m_preLobbies.size()) {
+			for (size_t i = 0; i < lobbyInfo.size(); i++)
+			{
+				if (!(lobbyInfo[i] == m_preLobbies[i])) {
+					lobbiesChanged = true;
+					break;
+				}
+			}
+		}
+		else {
+			lobbiesChanged = true;
+		}
+		// update local lobby info if changed
+		if (lobbiesChanged)
+			m_preLobbies = lobbyInfo;
 
 		// update lobby list items
 		if (lobbiesChanged || m_lobbyFilterSettingsUpdated) {

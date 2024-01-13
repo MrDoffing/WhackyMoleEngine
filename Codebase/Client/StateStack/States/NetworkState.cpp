@@ -47,9 +47,8 @@ void NetworkState::update(double dt)
 
 
 	m_light.setPosition(float3(0.f, 3.0f, 0.f));
-	m_light.setDiffuseColor(float3(0.5f, 0.5f, 0.5f));
-	m_light.setSpecularColor(float3(1.f, 1.0f, 1.0f));
-	m_light.setRadius(10);
+	m_light.setColor(float3(0.5f, 0.5f, 0.5f));
+	m_light.setIntensity(3.2f);
 
 	/*Graphics::getInstance()->debugDraw_model(
 		"sphere.fbx",
@@ -119,7 +118,6 @@ void NetworkState::update(double dt)
 
 	updateEnemies(dt);
 	updateBombs(dt);
-	updateMC();
 
 	if (m_backButton->checkMouseClick())
 	{
@@ -223,48 +221,42 @@ void NetworkState::updateBombs(double dt)
 	}*/
 
 
-	Explosion explosion;
-	auto it = m_dynamites.begin();
-	while (it != m_dynamites.end())
-	{
-		(*it)->update(dt);
-		if ((*it)->haveExploded(explosion))
-		{
-			explodingLight expLight;
-			expLight.m_expLight.setDiffuseColor((*it)->getColor() * 2.0f);
-			expLight.m_expLight.setSpecularColor(float3(1.f, 1.f, 1.f));
-			expLight.m_expLight.setPosition(explosion.position);
-			expLight.m_expLight.setRadius(5.f);
-			m_explodingLights.push_back(expLight);
+	//Explosion explosion;
+	//auto it = m_dynamites.begin();
+	//while (it != m_dynamites.end())
+	//{
+	//	(*it)->update(dt);
+	//	if ((*it)->haveExploded(explosion))
+	//	{
+	//		explodingLight expLight;
+	//		expLight.m_expLight.setDiffuseColor((*it)->getColor() * 2.0f);
+	//		expLight.m_expLight.setSpecularColor(float3(1.f, 1.f, 1.f));
+	//		expLight.m_expLight.setPosition(explosion.position);
+	//		expLight.m_expLight.setRadius(5.f);
+	//		m_explodingLights.push_back(expLight);
 
-			if ((*it)->getOwner() == Client::getInstance()->getClientId())
-			{
-				m_mcUpdated = true;
-				m_mc.damageSphere(explosion.position, 1.0f, 0.5f);
+	//		if ((*it)->getOwner() == Client::getInstance()->getClientId())
+	//		{
+	//			m_mcUpdated = true;
+	//			m_mc.damageSphere(explosion.position, 1.0f, 0.5f);
+	//		}
 
-				//Send the explosion to the server
-				NetShared::Explosion exp;
-				exp.position = explosion.position;
-				exp.radius = 1.0f;
-				Client::getInstance()->addExplosion(exp);
-			}
+	//		it = m_dynamites.erase(it);
 
-			it = m_dynamites.erase(it);
-
-			float3 explosionDir;
-			for (unsigned int i = 0; i < m_dynamites.size(); i++)
-			{
-				explosionDir = m_dynamites[i]->getPosition() - explosion.position;
-				if (explosionDir.Length() <= explosion.blastRadius)
-				{
-					explosionDir.Normalize();
-					m_dynamites[i]->addForce(explosionDir * explosion.blastForce);
-				}
-			}
-		}
-		else
-			++it;
-	}
+	//		float3 explosionDir;
+	//		for (unsigned int i = 0; i < m_dynamites.size(); i++)
+	//		{
+	//			explosionDir = m_dynamites[i]->getPosition() - explosion.position;
+	//			if (explosionDir.Length() <= explosion.blastRadius)
+	//			{
+	//				explosionDir.Normalize();
+	//				m_dynamites[i]->addForce(explosionDir * explosion.blastForce);
+	//			}
+	//		}
+	//	}
+	//	else
+	//		++it;
+	//}
 
 	for (size_t i = 0; i < m_explodingLights.size(); i++)
 	{
@@ -274,31 +266,5 @@ void NetworkState::updateBombs(double dt)
 		{
 			m_explodingLights.erase(m_explodingLights.begin() + i);
 		}
-	}
-}
-
-void NetworkState::updateMC()
-{
-	std::vector<NetShared::Explosion>* explosion = &Client::getInstance()->m_explosions;
-
-	//bool updated = false;
-	int k = 0;
-	while (explosion->size() > 0)
-	{
-		m_mcUpdated = true;
-		m_mc.destroySphere(explosion->at(explosion->size() - 1).position, explosion->at(explosion->size() - 1).radius);
-		explosion->pop_back();
-
-		k++;
-		if (k > 50)
-		{
-			ErrorLogger::logWarning("Warning! Testing State -> updateMC(), Too many iterations from while loop! Clearing vector.");
-			explosion->clear();
-			break;
-		}
-	}
-	if (m_mcUpdated)
-	{
-		m_mc.runQueuedMarchingCubes();
 	}
 }

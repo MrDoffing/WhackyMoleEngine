@@ -330,7 +330,7 @@ DrawableAnimation::DrawableAnimation()
 
 void DrawableAnimation::setPlayerSpecificImplementation(bool state)
 {
-	m_playerSpecificImplementation = true;
+	m_playerSpecificImplementation = state;
 }
 
 void DrawableAnimation::setAnimation(int id, float speed)

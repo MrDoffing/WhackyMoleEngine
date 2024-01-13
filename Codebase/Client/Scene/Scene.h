@@ -11,6 +11,7 @@
 #include "Physics.h"
 #include "GrapplingRope.h"
 #include "EnemyPlayer.h"
+#include "BotPlayer.h"
 #include "Client.h"
 #include "Mineral.h"
 #include "MineralShard.h"
@@ -24,9 +25,10 @@ class Scene
 public:
 	enum NetworkClass : uint8_t {
 		NOT_Worm,
-		NOT_Shard
+		NOT_Shard,
+		NOT_Bomb,
+		NOT_ClusterBomb
 	};
-private:
 	struct NetworkObjectData {
 		NetworkID networkId = NETWORK_ID_NULL;
 		NetworkClass networkClass = (NetworkClass)-1;
@@ -34,6 +36,7 @@ private:
 		DirectX::SimpleMath::Quaternion rotation;
 		float3 scale;
 	};
+private:
 
 	/* Removes gameobject at the specified index. Also removes all references. */
 	void removeGameObject(size_t idx);
@@ -71,15 +74,9 @@ public:
 
 	bool m_EnableTerrainCollision = true;
 
-	std::shared_ptr<Dynamite> m_heldDynamite;
+	Dynamite* m_heldDynamite = nullptr;
+	InstanceID m_heldDynamiteInstanceId = INSTANCE_ID_NULL;
 	std::vector<std::shared_ptr<EnemyPlayer>> m_enemyDummies;
-
-	struct ExplodingLight
-	{
-		PointLight m_expLight;
-		double m_expTimer = 0.1;
-	};
-	std::vector<ExplodingLight> m_explodingLights;
 
 public:
 
@@ -144,5 +141,24 @@ inline const std::vector<std::shared_ptr<TYPE>>* Scene::getGameObjects()
 	if (cid >= m_gameObjects_classIDReference.size())
 		resizeClassIDList((size_t)cid + 1);
 
-	return (std::vector<std::shared_ptr<TYPE>>*)m_gameObjects_classIDReference[cid].get(); // succesful fetch
+	return (const std::vector<std::shared_ptr<TYPE>>*)m_gameObjects_classIDReference[cid].get(); // succesful fetch
+}
+
+inline DataStream& operator << (DataStream& packet, const Scene::NetworkObjectData& data)
+{
+	packet << data.networkId;
+	packet << data.networkClass;
+	packet << data.position;
+	packet << data.rotation;
+	packet << data.scale;
+	return packet;
+}
+inline DataStream& operator >>(DataStream& packet, Scene::NetworkObjectData& data)
+{
+	packet >> data.networkId;
+	packet.extract((void*)&data.networkClass, sizeof(uint8_t));
+	packet >> data.position;
+	packet >> data.rotation;
+	packet >> data.scale;
+	return packet;
 }

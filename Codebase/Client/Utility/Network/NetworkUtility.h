@@ -135,12 +135,64 @@ inline DataStream& operator >>(DataStream& packet, MatchmakingSearchInfo& data)
 	return packet;
 }
 
-struct NetShared
+namespace NetShared
 {
 	struct ClaimedMineralShard {
 		ClientID clientId_claimer = CLIENT_ID_NULL; // player that picked up mineral
 		int nrOfMinerals = 0; // value received from pickup
 	};
+	inline DataStream& operator << (DataStream& packet, const NetShared::ClaimedMineralShard& data)
+	{
+		packet << data.clientId_claimer;
+		packet << data.nrOfMinerals;
+		return packet;
+	}
+	inline DataStream& operator >>(DataStream& packet, NetShared::ClaimedMineralShard& data)
+	{
+		packet >> data.clientId_claimer;
+		packet >> data.nrOfMinerals;
+		return packet;
+	}
+
+	struct ClaimedBagScore {
+		ClientID clientId_claimer = CLIENT_ID_NULL;
+		int score = 0;
+	};
+	inline DataStream& operator << (DataStream& packet, const NetShared::ClaimedBagScore& data)
+	{
+		packet << data.clientId_claimer;
+		packet << data.score;
+		return packet;
+	}
+	inline DataStream& operator >>(DataStream& packet, NetShared::ClaimedBagScore& data)
+	{
+		packet >> data.clientId_claimer;
+		packet >> data.score;
+		return packet;
+	}
+
+	struct DepositBankScore {
+		ClientID clientId_claimer = CLIENT_ID_NULL;
+		int score = 0;
+	};
+	inline DataStream& operator << (DataStream& packet, const NetShared::DepositBankScore& data)
+	{
+		packet << data.clientId_claimer;
+		packet << data.score;
+		return packet;
+	}
+	inline DataStream& operator >>(DataStream& packet, NetShared::DepositBankScore& data)
+	{
+		packet >> data.clientId_claimer;
+		packet >> data.score;
+		return packet;
+	}
+
+	struct TerrainDestruction {
+		float3 position;
+		float radius = 0;
+	};
+
 
 	struct PlayerDrop
 	{
@@ -153,30 +205,11 @@ struct NetShared
 		bool remove = false;
 	};
 
-	struct Explosion
-	{
-		ClientID explosionId = CLIENT_ID_NULL;
-		float3 position;
-		float radius = 0.1f;
-	};
-
 	struct MineralDamage
 	{
 		ClientID playerId = CLIENT_ID_NULL;
 		NetworkID mineralId = NETWORK_ID_NULL;
 		int dmg = 0;
-	};
-
-	struct PlayerBomb
-	{
-		NetworkID bombNetworkId = NETWORK_ID_NULL;
-		ClientID ownerId = CLIENT_ID_NULL;
-		float3 position = float3(0, 0, 0);
-		DirectX::SimpleMath::Quaternion rotation = DirectX::SimpleMath::Quaternion();
-		bool exploded = false;
-		float scale = 1;
-		float fuseTime = 0;
-		bool cluster = false;
 	};
 
 	enum class LeaveGroupCause : uint8_t {
@@ -228,6 +261,17 @@ struct NetShared
 		int nrOfSpectators = 0;
 		bool lockedSettings = false;
 		GameModeType gamemode = GameModeType::None;
+
+		bool operator==(const LobbyInfo& data) {
+			return (name == data.name &&
+				inLobby == data.inLobby &&
+				lobbyId == data.lobbyId &&
+				nrOfPlayers == data.nrOfPlayers &&
+				nrOfMaxPlayers == data.nrOfMaxPlayers &&
+				nrOfSpectators == data.nrOfSpectators &&
+				lockedSettings == data.lockedSettings &&
+				gamemode == data.gamemode);
+		}
 	};
 
 	struct LobbyCreationInfo
@@ -253,25 +297,25 @@ struct NetShared
 		float animationSpeed = 0;
 		enum AnimationType
 		{
-			OTPose,
-			Die,
-			Falling,
-			Grapple,
-			Idle,
-			IdleNoseScratch,
-			Jump,
-			Landing,
-			JumpStart,
-			Dig,
-			No,
-			Yes,
-			Pose,
-			Sprint,
-			TakeDamage,
-			Wave,
-			Dance,
-			Throw,
-			Deposit
+			OTPose,			// 0
+			Die,			// 1
+			Falling,		// 2
+			Grapple,		// 3
+			Idle,			// 4
+			IdleNoseScratch,// 5
+			Jump,			// 6
+			Landing,		// 7
+			JumpStart,		// 8
+			Dig,			// 9
+			No,				// 10
+			Yes,			// 11
+			Pose,			// 12
+			Sprint,			// 13
+			TakeDamage,		// 14
+			Wave,			// 15
+			Dance,			// 16
+			Throw,			// 17
+			Deposit			// 18
 
 		} type = OTPose;
 	};
@@ -318,24 +362,23 @@ struct ClientToServer
 		SetPowerUpFrequency,
 		SetHotSpotFrequency,
 		GetHistory,
+		AddBot,
 		//IN_GAME
 		Chat,
 		PlayerData_UDP,
-		ExplosionEvent,
 		Damage,
 		Drop,
 		Mineral,
 		Ping,
 		Score,
 		Deposit,
-		Bomb,
 		Dig,
 		Respawn,
 		DamagePowerupBox,
 		DamageDecor,
 		PowerUpEvent,
-		Animation,
 		ClaimedMineralShard,
+		TerrainDestruction,
 
 		GeneralBroadcast,
 		SceneBroadcast
@@ -397,7 +440,6 @@ struct ServerToClient
 		//IN_GAME
 		Chat,
 		TimeLimit,
-		Explosion,
 		Mineral,
 		GameOver,
 		ScoreBoard,
@@ -409,6 +451,7 @@ struct ServerToClient
 		LobbySpectators,
 		PlayerData,
 		Dig,
+		TerrainDestruction,
 		KillfeedData,
 		PowerupBoxEvent,
 		PowerupEvent,
@@ -505,6 +548,7 @@ struct PlayerData
 {
 public:
 	ClientID playerId = CLIENT_ID_NULL;
+	bool isBot = false;
 	std::string playerName;
 	float3 positions;
 	float3 directions;
@@ -517,7 +561,6 @@ public:
 	float3 color;
 
 	GrappleData gd;
-	std::vector<NetShared::PlayerBomb> bd;
 	NetShared::AnimationEvent anim;
 };
 
@@ -529,12 +572,14 @@ struct ClientInformation
 	DirectX::SimpleMath::Quaternion rotation;
 	float3 color;
 	GrappleData gd;
+	NetShared::AnimationEvent animation;
 };
 
 //Other players
 struct Enemy
 {
 	ClientID id = CLIENT_ID_NULL;
+	bool isBot = false;
 	std::string name;
 	float health = 0.f;
 	bool dead = false;
@@ -605,22 +650,6 @@ inline DataStream& operator >>(DataStream& packet, ClientToServer::LobbyMessage&
 	return packet;
 }
 
-//--ExplosionData
-inline DataStream& operator << (DataStream& packet, const NetShared::Explosion& data)
-{
-	packet << data.explosionId;
-	packet << data.position;
-	packet << data.radius;
-	return packet;
-}
-inline DataStream& operator >>(DataStream& packet, NetShared::Explosion& data)
-{
-	packet >> data.explosionId;
-	packet >> data.position;
-	packet >> data.radius;
-	return packet;
-}
-
 //--AnimationEvent
 inline DataStream& operator << (DataStream& packet, const NetShared::AnimationEvent& data)
 {
@@ -675,31 +704,6 @@ inline DataStream& operator >>(DataStream& packet, NetShared::MineralDamage& dat
 	return packet;
 }
 
-//--PlayerBomb
-inline DataStream& operator << (DataStream& packet, const NetShared::PlayerBomb& data)
-{
-	packet << data.bombNetworkId;
-	packet << data.ownerId;
-	packet << data.position;
-	packet << data.rotation;
-	packet << data.exploded;
-	packet << data.scale;
-	packet << data.fuseTime;
-	packet << data.cluster;
-	return packet;
-}
-inline DataStream& operator >>(DataStream& packet, NetShared::PlayerBomb& data)
-{
-	packet >> data.bombNetworkId;
-	packet >> data.ownerId;
-	packet >> data.position;
-	packet >> data.rotation;
-	packet >> data.exploded;
-	packet >> data.scale;
-	packet >> data.fuseTime;
-	packet >> data.cluster;
-	return packet;
-}
 //--lobbySettings
 inline DataStream& operator << (DataStream& packet, const NetShared::LobbySettings& data)
 {
@@ -782,6 +786,19 @@ inline DataStream& operator >>(DataStream& packet, NetShared::GroupInfo& data)
 	packet >> data.nrOfMembers;
 	for (size_t i = 0; i < ARRAYSIZE(data.members); i++)
 		packet >> data.members[i];
+	return packet;
+}
+//--TerrainDestruction
+inline DataStream& operator << (DataStream& packet, const NetShared::TerrainDestruction& data)
+{
+	packet << data.position;
+	packet << data.radius;
+	return packet;
+}
+inline DataStream& operator >>(DataStream& packet, NetShared::TerrainDestruction& data)
+{
+	packet >> data.position;
+	packet >> data.radius;
 	return packet;
 }
 //--DropEvent
@@ -1086,21 +1103,21 @@ inline DataStream& operator >>(DataStream& packet, GrappleData& gd)
 //Operator for ClientInformation
 inline DataStream& operator <<(DataStream& packet, const ClientInformation& ci)
 {
-	return packet << ci.lobbyIndex << ci.clientId << ci.position << ci.rotation << ci.color << ci.gd;
+	return packet << ci.lobbyIndex << ci.clientId << ci.position << ci.rotation << ci.color << ci.gd << ci.animation;
 }
 inline DataStream& operator >>(DataStream& packet, ClientInformation& ci)
 {
-	return packet >> ci.lobbyIndex >> ci.clientId >> ci.position >> ci.rotation >> ci.color >> ci.gd;
+	return packet >> ci.lobbyIndex >> ci.clientId >> ci.position >> ci.rotation >> ci.color >> ci.gd >> ci.animation;
 }
 
 //Operator for PlayerData
 inline DataStream& operator <<(DataStream& packet, const PlayerData& pd)
 {
-	packet << pd.playerId << pd.playerName << pd.positions << pd.directions << pd.rotation << pd.health << pd.dead << pd.scoreInventory << pd.scoreBank << pd.pingTime << pd.color << pd.gd << pd.bd << pd.anim;
+	packet << pd.playerId << pd.isBot << pd.playerName << pd.positions << pd.directions << pd.rotation << pd.health << pd.dead << pd.scoreInventory << pd.scoreBank << pd.pingTime << pd.color << pd.gd << pd.anim;
 	return packet;
 }
 inline DataStream& operator >>(DataStream& packet, PlayerData& pd)
 {
-	packet >> pd.playerId >> pd.playerName >> pd.positions >> pd.directions >> pd.rotation >> pd.health >> pd.dead >> pd.scoreInventory >> pd.scoreBank >> pd.pingTime >> pd.color >> pd.gd >> pd.bd >> pd.anim;
+	packet >> pd.playerId >> pd.isBot >> pd.playerName >> pd.positions >> pd.directions >> pd.rotation >> pd.health >> pd.dead >> pd.scoreInventory >> pd.scoreBank >> pd.pingTime >> pd.color >> pd.gd >> pd.anim;
 	return packet;
 }

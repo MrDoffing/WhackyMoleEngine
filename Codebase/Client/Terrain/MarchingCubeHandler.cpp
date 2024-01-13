@@ -194,6 +194,8 @@ MarchingCubeHandler::MarchingCubeHandler() :
 
 	m_surfaceValue = 126.f;
 	m_destroyValue = 255.f;
+
+	setupVoronoiColoring();
 }
 
 MarchingCubeHandler::~MarchingCubeHandler()
@@ -274,6 +276,16 @@ void MarchingCubeHandler::_update(double dt)
 {
 	if (!isLinked())
 		return;
+
+	// DEBUG voronoi terrain coloring
+	//if (ImGui::Begin("Voronoi Coloring")) {
+	//	ImGui::InputInt("NrOfPalettePoints", &m_voronoiColoringParams.nrOfPalettePoints);
+	//	ImGui::InputInt("NrOfVoronoiPoints", &m_voronoiColoringParams.nrOfVoronoiPoints);
+	//	ImGui::InputFloat("PaletteBlurExponent", &m_voronoiColoringParams.paletteBlurExponent);
+	//	if (ImGui::Button("Update"))
+	//		updateVoronoiColoring();
+	//}
+	//ImGui::End();
 
 	//initTerrainColorData();
 	// Scanner imgui properties
@@ -420,6 +432,20 @@ void MarchingCubeHandler::write_sceneNode_internal(std::ofstream& file)
 	fileWrite(file, m_sizeZ);
 	fileWrite(file, getScale().x);
 	fileWrite(file, m_latestSeed);
+}
+
+float3 MarchingCubeHandler::translateDataToWorldSpace(int3 dataIdx) const
+{
+	float3 dataSizes((float)m_sizeX, (float)m_sizeY, (float)m_sizeZ);
+	float3 localSpace = float3((float)dataIdx.x, (float)dataIdx.y, (float)dataIdx.z) / dataSizes;
+	float3 worldSpace = translateLocalToWorldSpace(localSpace);
+	return worldSpace;
+}
+
+float3 MarchingCubeHandler::translateLocalToWorldSpace(float3 localPos) const
+{
+	float4x4 worldMat = (getScalingMatrix() * getRotationMatrix() * getTranslateMatrix());
+	return float3::Transform(localPos, worldMat);
 }
 
 float easeInCubic(float x)
@@ -686,6 +712,43 @@ bool MarchingCubeHandler::longRaycast_localSpace(float3 rayPosition, float3 rayD
 		return false; // miss
 }
 
+void MarchingCubeHandler::setupVoronoiColoring() {
+	
+	std::vector<VoronoiPoint> perlinPoints;
+	perlinPoints.resize(m_voronoiColoringParams.nrOfPalettePoints);
+	for (size_t i = 0; i < perlinPoints.size(); i++)
+	{
+		perlinPoints[i].pos = float3(RandomFloat(), RandomFloat(), RandomFloat());
+		int colCount = (int)Mineral::s_mineralColors.size() / 2; // Note: list contains 2 similar color variation for each unique color. Only pick the unique colors and not their slight variations.
+		int colIdx = (i % colCount) * 2;
+		float3 color = Mineral::s_mineralColors[colIdx];
+		perlinPoints[i].color = color;
+	}
+
+	m_voronoiPoints.resize(m_voronoiColoringParams.nrOfVoronoiPoints);
+	for (size_t i = 0; i < m_voronoiPoints.size(); i++)
+	{
+		m_voronoiPoints[i].pos = float3(RandomFloat(), RandomFloat(), RandomFloat());
+		float3 color;
+		float factorSum = 0.f;
+		for (size_t ip = 0; ip < perlinPoints.size(); ip++)
+		{
+			float dist = (m_voronoiPoints[i].pos - perlinPoints[ip].pos).Length();
+			float factor = pow(m_voronoiColoringParams.paletteBlurExponent, -dist);
+			factorSum += factor;
+			color += factor * perlinPoints[ip].color;
+		}
+		color /= factorSum;
+		m_voronoiPoints[i].color = color;
+	}
+}
+
+void MarchingCubeHandler::updateVoronoiColoring()
+{
+	setupVoronoiColoring();
+	runAllMarchingCubes();
+}
+
 bool MarchingCubeHandler::shortRaycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
 {
 	if (rayDirection.Length() < 0.00001f || distance < 0.00001f)
@@ -815,9 +878,33 @@ void MarchingCubeHandler::initCubes()
 				m_mcs[x][y][z].setDataSizes(dataStride);
 
 				m_mcs[x][y][z].bindColorBuffer(m_cbuffer_terrainColor);
+
+				m_mcs[x][y][z].setVoronoiPoints(&m_voronoiPoints);
 			}
 		}
 	}
+}
+
+float3 MarchingCubeHandler::sampleTerrainColor(float3 worldPosition)
+{
+	float3 localPosition =	float3::Transform(worldPosition, getMatrix().Invert());
+	return sampleTerrainColor_localSpace(localPosition);
+}
+
+float3 MarchingCubeHandler::sampleTerrainColor_localSpace(float3 localPosition) 
+{
+	float closestVoiPoint = 0;
+	VoronoiPoint pickedVoiPoint;
+	for (size_t iv = 0; iv < m_voronoiPoints.size(); iv++)
+	{
+		float dist = (m_voronoiPoints[iv].pos - localPosition).Length();
+		if (iv == 0 || dist < closestVoiPoint) {
+			closestVoiPoint = dist;
+			pickedVoiPoint = m_voronoiPoints[iv];
+		}
+	}
+
+	return pickedVoiPoint.color;
 }
 
 void MarchingCubeHandler::runAllMarchingCubes(Physics& physics)
@@ -1119,7 +1206,7 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 	for (size_t i = 0; i < nrOfPlayers; i++)
 	{
 		// Define the logic of the spawn point
-		float3 pos = m_playerSpawnPositions.at(i) * getScale() + getPosition();
+		float3 pos = float3::Transform(m_playerSpawnPositions.at(i), getMatrix());
 		float3 dir = float3(RandomFloat(-1.f, 1.f), RandomFloat(-0.1f, 0.1f), RandomFloat(-1.f, 1.f));
 		str = ls.runSentence("K", 2);
 
@@ -1203,7 +1290,8 @@ void MarchingCubeHandler::placeDecor()
 						randDir.Normalize();
 						transform.setRotation(DirectX::SimpleMath::Quaternion::CreateFromAxisAngle(randDir, RandomFloat(0, DirectX::XM_2PI)));
 						transform.setScale(RandomFloat(1.0f, 4.f));
-						float3 color = getTerrainColorFromLocalPosition(intersectPos, intersectDir);
+						//float3 color = getTerrainColorFromLocalPosition(intersectPos, intersectDir);
+						float3 color = sampleTerrainColor_localSpace(intersectPos);
 						DecorCollection::DecorInstance instance = { transform.getMatrix(), color };
 						collection.m_instances.push_back(instance);
 						decorCounterPlaced++;
@@ -1433,12 +1521,12 @@ void MarchingCubeHandler::smoothTerrain()
 float MarchingCubeHandler::getTerrainValue(float3 worldPos) const
 {
 	float3 pos = translateWorldToDataSpace(worldPos);
-	return getTerrainPixel((int)pos.x, (int)pos.y, (int)pos.z);
+	return 1.f - (float)getTerrainPixel(pos) / 255.f;
 }
 
 bool MarchingCubeHandler::isInGround(float3 worldPos)
 {
-	return getTerrainValue(worldPos) < m_surfaceValue;
+	return getTerrainValue(worldPos) > (1.f - m_surfaceValue / 255.f);
 }
 
 bool MarchingCubeHandler::isOnEdge(int3 nodeIndex) const
@@ -1646,6 +1734,82 @@ void MarchingCubeHandler::relayColorToGraphics()
 	}
 
 	Graphics::getInstance()->setFogColor(float3(color.x, color.y, color.z));
+}
+
+bool MarchingCubeHandler::findWalkablePosInArea(float3 worldPosition, float worldRadius, float angleThreshold, float3& walkablePos)
+{
+	float3 pos = translateWorldToDataSpace(worldPosition);
+	float3 dataSizes((float)m_sizeX, (float)m_sizeY, (float)m_sizeZ);
+
+	float voxelLength = getScale().x / m_sizeX;
+	float radius = worldRadius / voxelLength;
+
+	// find walkable pos
+	float closestDistSquared = -1;
+	bool foundPos = false;
+	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
+	{
+		for (int iy = (int)max(0, floorf(pos.y - radius)); iy < (int)min(ceilf(pos.y + radius), m_sizeY - 1); iy++)
+		{
+			for (int ix = (int)max(0, floorf(pos.x - radius)); ix < (int)min(ceilf(pos.x + radius), m_sizeX - 1); ix++)
+			{
+				float length = (pos - float3((float)ix, (float)iy, (float)iz)).Length();
+				if (length < radius)
+				{
+					int3 pixelIdx(ix, iy, iz);
+					if (isOnEdge(pixelIdx)) {
+						float3 rayPos = float3((float)ix, (float)iy, (float)iz) / dataSizes; // to local space
+						float3 rayDir = float3::Down;
+						float rayDist = 1.f / m_sizeX;
+						float3 intersectPos, intersectNormal;
+						if (shortRaycast_localSpace(rayPos, rayDir, rayDist, intersectPos, intersectNormal)) {
+							float3 pos = translateLocalToWorldSpace(intersectPos);
+							float distSquared = (pos - worldPosition).LengthSquared();
+							if (closestDistSquared == -1 || distSquared < closestDistSquared) {
+								foundPos = true;
+								walkablePos = pos;
+								closestDistSquared = distSquared;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	return foundPos;
+}
+
+float MarchingCubeHandler::getAvgNormTerrainValueInArea(float3 worldPos, float worldRadius)
+{
+	float3 pos = translateWorldToDataSpace(worldPos);
+	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
+
+	float voxelLength = getScale().x / m_sizeX;
+	float radius = worldRadius / voxelLength;
+
+	// collect average node value in area
+	float avgNodeValue = 0;
+	int nodeSamples = 0;
+	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
+	{
+		for (int iy = (int)max(0, floorf(pos.y - radius)); iy < (int)min(ceilf(pos.y + radius), m_sizeY - 1); iy++)
+		{
+			for (int ix = (int)max(0, floorf(pos.x - radius)); ix < (int)min(ceilf(pos.x + radius), m_sizeX - 1); ix++)
+			{
+				float length = (pos - float3((float)ix, (float)iy, (float)iz)).Length();
+				if (length < radius)
+				{
+					float terrainMass = 1.f - (float)getTerrainPixel(ix, iy, iz) / 255.f; // 0 = no terrain, 1 = full terrain
+					avgNodeValue += terrainMass;
+					nodeSamples++;
+				}
+			}
+		}
+	}
+	if (nodeSamples == 0)
+		return 0; // no samples, assume no terrain.
+	else
+		return avgNodeValue / nodeSamples;
 }
 
 MarchingCubeHandler::CubeRayCastInfo MarchingCubeHandler::getRayCastInfo() const

@@ -13,7 +13,7 @@ void DepositStation::initSpotLights()
 		float3 pos = float3::Transform(float3(powf(-1, (float)i) * 0.1f, 0.53f, 0.f), getMatrix());
 		float3 dir = float3::TransformNormal(float3(powf(-1, (float)i), 1.f, 0.f), getRotationMatrix());
 
-		m_spotLight[i] = Spotlight(pos, dir, 5, DirectX::XM_PI / 5, 10, float3(1.f, 1.f, 0.5f), float3(1.f, 1.f, 0.5f));
+		m_spotLight[i] = Spotlight(pos, 5, float3(1.f, 1.f, 0.75f), dir, DirectX::XM_PI / 5, 2);
 		m_spotLight[i].setLightCookie("mine-wagon.png");
 		m_spotLight[i].setShadowMapping();
 		m_spotLight[i].setVolymetricLight(true);
@@ -130,7 +130,9 @@ DepositStation::DepositStation(float3 position, float mapHeight) : GameObject(Id
 	m_animationTime = 0.f;
 	this->setPosition(position);
 	initSpotLights();
-	attachBox(float3(0.0f, 0.14f, 0.0f), DirectX::SimpleMath::Quaternion(), float3(0.15f, 0.17f, 0.15f), float3(0.5f, 0.5f, 0.1f));
+	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
+	physx::PxFilterData queryFilterData(FilterGroups::GROUP0 | FilterGroups::GROUP1, 0, 0, 0);
+	attachBox(float3(0.0f, 0.14f, 0.0f), DirectX::SimpleMath::Quaternion(), float3(0.15f, 0.17f, 0.15f), float3(0.5f, 0.5f, 0.1f), filterData, queryFilterData);
 
 	m_mapHeight = mapHeight;
 }
@@ -161,7 +163,7 @@ void DepositStation::update(double dt)
 			this->sendInteractUIEvent();
 		}
 
-		if (Controls::controlDown(Controls::INTERACT))
+		//if (Controls::controlDown(Controls::INTERACT))
 		{
 			if (!m_depositing && mineralsInventory > 0)
 			{
@@ -185,7 +187,7 @@ void DepositStation::update(double dt)
 				storeMinerals(1);
 				this->sendInteractUIEvent();
 				AudioController::getInstance()->quickPlay("deposit");
-				Client::getInstance()->depositMinerals(1);
+				Client::getInstance()->depositMinerals(Client::getInstance()->getClientId(), 1);
 			}
 
 			if (m_depositNumber > m_originalInventory)
@@ -199,7 +201,7 @@ void DepositStation::update(double dt)
 			}
 		}
 
-		if (Controls::controlReleased(Controls::INTERACT))
+		/*if (Controls::controlReleased(Controls::INTERACT))
 		{
 			m_depositing = false;
 			m_depositTimer = 0.0;
@@ -212,7 +214,7 @@ void DepositStation::update(double dt)
 		{
 			// Player could not deposit
 			m_depositDeniedSound.play();
-		}
+		}*/
 	}
 	else
 	{
@@ -220,6 +222,9 @@ void DepositStation::update(double dt)
 		{
 			m_withinDistance = false;
 			m_depositing = false;
+			m_depositTimer = 0.0;
+			m_depositNumber = 0;
+			m_originalInventory = 0;
 			sendInteractUIEvent();
 		}
 	}

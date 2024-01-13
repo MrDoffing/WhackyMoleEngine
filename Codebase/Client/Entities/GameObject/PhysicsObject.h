@@ -16,15 +16,18 @@ private:
 
 	float m_scale = 1.0f;
 
+	static const physx::PxFilterData DefaultFilter; // collides with everything
+
 protected:
 	/*
 	 @param queryShape Enable query type physics, such as ray casting. Character controller interacts using this instead of simulations, so set this to false to disable obj vs player collisions
 	 @param simulation Enable simulation type physics.
 	 */
-	void attachSphere(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float radius, float3 material, bool queryShape = true, bool simulation = true);
-	void attachCapsule(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float radius, float halfHeight, float3 material);
-	void attachBox(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float3 halfWidths, float3 material);
-	void attachPlane(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float4 planeDef, float3 material);
+	void attachSphere(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float radius, float3 material, bool queryShape = true, bool simulation = true, physx::PxFilterData filterData = DefaultFilter, physx::PxFilterData queryFilterData = DefaultFilter);
+	void attachCapsule(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float radius, float halfHeight, float3 material, physx::PxFilterData filterData = DefaultFilter, physx::PxFilterData queryFilterData = DefaultFilter);
+	void attachBox(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float3 halfWidths, float3 material, physx::PxFilterData filterData = DefaultFilter, physx::PxFilterData queryFilterData = DefaultFilter);
+	void attachPlane(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float4 planeDef, float3 material, physx::PxFilterData filterData = DefaultFilter, physx::PxFilterData queryFilterData = DefaultFilter);
+	
 	//void attachConvexShape(float3 localPos, float3 localRot, std::shared_ptr<Mesh> mesh, float3 material, float3 scale = float3(1.0f, 1.0f, 1.0f));
 	void attachTriangulatedShape(float3 localPos, DirectX::SimpleMath::Quaternion localRot, const std::vector<float3>& vertexData, float3 material, float3 scale = float3(1.0f, 1.0f, 1.0f));
 
@@ -41,6 +44,7 @@ protected:
 public:
 
 	virtual void addForce(float3 force);
+	virtual void addForce(float3 force, physx::PxForceMode::Enum mode);
 	virtual void addTorque(float3 tourque);
 	virtual void setMass(float mass);
 	virtual float getMass() const;

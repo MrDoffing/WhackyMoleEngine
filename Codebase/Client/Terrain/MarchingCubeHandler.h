@@ -95,6 +95,15 @@ private:
 		float scale = 10.f;
 	} editInfo;
 
+	struct VoronoiColoringParams {
+		int nrOfPalettePoints = 7;
+		int nrOfVoronoiPoints = 2000;
+		float paletteBlurExponent = 10000.f;
+	} m_voronoiColoringParams;
+	std::vector<VoronoiPoint> m_voronoiPoints;
+	void setupVoronoiColoring();
+	void updateVoronoiColoring();
+
 private:
 
 	void initDataTexture(int sizeX, int sizeY, int sizeZ);
@@ -104,6 +113,8 @@ private:
 
 	float3 translateWorldToDataSpace(float3 worldPos) const;
 	float3 translateWorldToLocalSpace(float3 worldPos) const;
+	float3 translateDataToWorldSpace(int3 dataIdx) const;
+	float3 translateLocalToWorldSpace(float3 localPos) const;
 
 	// Adds cube index to update queue.
 	// Returns true if added to queue.
@@ -135,6 +146,9 @@ public:
 	float3 getDataFieldFlow(float3 worldPos, float localGridStepSize = 1.f); // gets normal based on neighboring data cells, based on central difference
 	float3 getDataFieldFlow(int3 pixelIdx, float localGridStepSize = 1.f); // gets normal based on neighboring data cells, based on central difference
 	void visualizeDataField();
+
+	float3 sampleTerrainColor(float3 worldPosition);
+	float3 sampleTerrainColor_localSpace(float3 localPosition);
 
 	// Octree
 	void initOctree();
@@ -197,10 +211,14 @@ public:
 	void smoothTerrain();
 
 	// check terrain (maybe used for terrain interactions)
+	// Returns normalized value of estimated terrain on point between [0, 1].
 	float getTerrainValue(float3 worldPos) const;
 	bool isInGround(float3 worldPos);
 	bool isOnEdge(int3 nodeIndex) const;
 	bool isOnEdge(float3 worldPos) const;
+	// returns average normalized node value in sphere area
+	float getAvgNormTerrainValueInArea(float3 worldPos, float worldRadius);
+	bool findWalkablePosInArea(float3 worldPosition, float worldRadius, float angleThreshold, float3& walkablePos);
 
 	float getTriangleMeshSize();
 	float getTerrainDataSize();

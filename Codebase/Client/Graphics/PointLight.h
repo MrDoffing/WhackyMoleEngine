@@ -6,10 +6,16 @@
 /* Buffer light struct used in the deferred step two shader */
 struct PointLightBufferData {
 	float3 m_position;
-	float m_radius = 0;
-	float4 m_diffuseColor = float4(1.f);
-	float4 m_specularColor = float4(0.5f);
+	float m_radius = 0.f; // Cuts of light beyond radius. Radius is calculated by light intensity. 
+	float3 m_color; // Diffuse color (specular depends on material metallicness) (ambient is always white)
+	float m_intensity = 0.f; // how strong the light source is. (increases brightness and radius of light)
 
+	static float calcIntensityFromRadius(float radius) {
+		return pow(radius / 3.1953f, 4.f); // larger radius has greater intensity. Mapped to match brightness of attenuation 1/x^2.
+	}
+	static float calcRadiusFromIntensity(float intensity) {
+		return pow(intensity, 0.25f) * 3.1953f; // greater intensities reaches further. Mapped to match brightness of attenuation 1/x^2.
+	}
 	float4 calcScreenUVRect(const float4x4& viewMat, const float4x4& projectionMat, float nearPlane) 
 	{
 		// calc sphere corners
@@ -77,7 +83,7 @@ private:
 	std::shared_ptr<DrawablePointLight> m_light = std::make_shared<DrawablePointLight>();
 public:
 	PointLight();
-	PointLight(float3 position, float radius, float3 diffuseColor, float3 specularColor);
+	PointLight(float3 position, float intensity, float3 color);
 
 	void setPosition(float3 position);
 	float3 getPosition() const;
@@ -85,11 +91,11 @@ public:
 	void setRadius(float radius);
 	float getRadius() const;
 
-	void setDiffuseColor(float3 color);
-	float3 getDiffuseColor() const;
+	void setIntensity(float intensity);
+	float getIntensity() const;
 
-	void setSpecularColor(float3 color);
-	float3 getSpecularColor() const;
+	void setColor(float3 color);
+	float3 getColor() const;
 
 	void draw();
 
