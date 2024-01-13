@@ -52,8 +52,12 @@ void AudioController::deleteSound(unsigned int index)
 		ErrorLogger::logWarning("(AudioController) deleteSound recived invalid index");
 	else
 	{
+#if DEV_MODE
+		m_deletedSounds.push_back(m_playlist[index]);
+#endif
+
 		m_playlist[index].release();
-		
+
 		if (index != m_playlist.size() - 1)
 		{
 			m_playlist[index] = m_playlist.back();
@@ -303,6 +307,22 @@ void AudioController::update(double dt)
 
 	Profiler::stop();
 
+#if DEV_MODE
+	Profiler::start("Clearing debug playlist");
+	for (unsigned int i = 0; i < m_deletedSounds.size(); i++)
+	{
+		if (m_deletedSounds[i].updateDeleteTimer(dt))
+		{
+			if (i != m_deletedSounds.size() - 1)
+			{
+				m_deletedSounds[i] = m_deletedSounds.back();
+			}
+			m_deletedSounds.pop_back();
+		}
+	}
+	Profiler::stop();
+#endif
+
 	m_mtx.unlock();
 }
 
@@ -393,14 +413,30 @@ void AudioController::quickPlay3D(std::string sound, float3 position, float volu
 	m_mtx.unlock();
 }
 
-void AudioController::imGuiProperties()
+void AudioController::imGuiProperties(float dt)
 {
 	std::string header = "Sounds: " + std::to_string(m_playlist.size());
 	ImGui::Text(header.c_str());
 
+	if (ImGui::TreeNode("Live Sounds")) {
 
-	for (unsigned int i = 0; i < m_playlist.size(); i++)
-	{
-		m_playlist[i].printImGuiText();
+		for (unsigned int i = 0; i < m_playlist.size(); i++)
+		{
+			if (m_playlist[i].m_data.type == SoundType::Effect)
+				m_playlist[i].printImGuiText(false);
+		}
+
+		ImGui::TreePop();
 	}
+
+	if (ImGui::TreeNode("Deleted Sounds")) {
+		
+		for (unsigned int i = 0; i < m_deletedSounds.size(); i++)
+		{
+			m_deletedSounds[i].printImGuiText(true);
+		}
+
+		ImGui::TreePop();
+	}
+
 }

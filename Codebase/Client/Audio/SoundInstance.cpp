@@ -40,13 +40,14 @@ void SoundInstance::applyAttenuation(const float3& listenerPosition)
 	alCall(alGetSource3f, m_source, AL_POSITION, &sourcePos.x, &sourcePos.y, &sourcePos.z);
 	sourcePos.z = -sourcePos.z;
 
-	ALint relative = 0;
-	alCall(alGetSourcei, m_source, AL_SOURCE_RELATIVE, &relative);
-
-	if (!relative)
+	if (!isRelative())
 		listenerPos = listenerPosition;
 
 	float distance = float3(listenerPos - sourcePos).Length();
+
+
+	m_distance = distance; // Temp
+
 
 	// Use the attenuation model to calculate how the volume should be adjusted based on the distance
 	AttenuationModel* model = &m_data.soundAttenuation;
@@ -73,15 +74,25 @@ void SoundInstance::applyMuffle(float maxObstructionDistance)
 	m_instancePitch *= pitch;
 }
 
-void SoundInstance::printImGuiText()
+void SoundInstance::printImGuiText(bool deleted)
 {
+	// TODO: Add a kill button
+	// TODO: Don't make a million strings inside the function?
+
 	std::string soundName_str = m_data.sound;
 	std::string source_str = "     Source: " + std::to_string(m_source);
 	std::string id_str = "     ID: " + std::to_string(m_id);
 	std::string state_str = "     State: ";
 	std::string instVolume_str = "     Instance Volume: " + std::to_string(m_instanceVolume);
-	std::string instPitch_str = "     Pitch Volume: " + std::to_string(m_instancePitch);
+	std::string instPitch_str = "     Instance Pitch: " + std::to_string(m_instancePitch);
 	std::string looping_str = "     Looping: ";
+	std::string distance_str = "     Distance: " + std::to_string(m_distance);
+	std::string obstruction_str = "     Obstruction: " + std::to_string(m_obstruction);
+	std::string time_str = "     Time: ";
+
+	if (!deleted)
+		m_currentTimeOffset = getTimeOffset();
+	time_str += std::to_string(m_currentTimeOffset);
 
 	if (isLooping())
 		looping_str += "True";
@@ -113,13 +124,35 @@ void SoundInstance::printImGuiText()
 		state_str += "Uknown, " + std::to_string(state);
 	}
 
+	//if (ImGui::TreeNode(soundName_str.c_str())) {
+
 	ImGui::Text(soundName_str.c_str());
-	ImGui::Text(source_str.c_str());
-	ImGui::Text(id_str.c_str());
-	ImGui::Text(state_str.c_str());
+	//ImGui::Text(source_str.c_str());
+	//ImGui::Text(id_str.c_str());
+	if (!deleted)
+		ImGui::Text(state_str.c_str());
 	ImGui::Text(instVolume_str.c_str());
 	ImGui::Text(instPitch_str.c_str());
-	ImGui::Text(looping_str.c_str());
+	//ImGui::Text(looping_str.c_str());
+	ImGui::Text(obstruction_str.c_str());
+	ImGui::Text(distance_str.c_str());
+	ImGui::Text(time_str.c_str());
+
+		//ImGui::TreePop();
+	//}
+}
+
+bool SoundInstance::updateDeleteTimer(float dt)
+{
+	bool timerFinished = false;
+
+	m_debugDeleteTimer -= dt;
+	if (m_debugDeleteTimer <= 0.0f)
+	{
+		timerFinished = true;
+	}
+
+	return timerFinished;
 }
 
 SoundInstance::~SoundInstance()
@@ -135,6 +168,8 @@ void SoundInstance::release()
 		alCall(alSource3i, m_source, AL_AUXILIARY_SEND_FILTER, 1, 0, NULL);
 		alCall(alSourcei, m_source, AL_BUFFER, 0);
 		alCall(alDeleteSources, 1, &m_source);
+
+		m_source = 0;
 	}
 }
 

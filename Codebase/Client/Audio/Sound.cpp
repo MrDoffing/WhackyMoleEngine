@@ -26,12 +26,11 @@ Sound::~Sound()
 	int index = ac->findID(id);
 	if (index >= 0)
 	{
-		// Make and call function set looping
 		ac->m_playlist[index].setLooping(false);
 		m_data.looping = false;
 
 		ALenum state = ac->m_playlist[index].getState();
-		if (state == AL_PAUSED)
+		if (state == AL_PAUSED || state == AL_INITIAL)
 		{
 			ac->m_playlist[index].stop();
 		}
@@ -39,7 +38,7 @@ Sound::~Sound()
 
 }
 
-void Sound::setSound(std::string sound, SoundType type)
+void Sound::setSound(std::string sound, SoundType type) 	// TODO: make function change buffer etc
 {
 	// Need to load new buffer etc? Maybe remove this function?
 	m_data.sound = sound;

@@ -160,7 +160,7 @@ int D3DGame::run()
 	bool showNetwork = false;
 	bool showSoundLab = false;
 	bool showAudioLogger = false;
-	bool showAudioTracker = false;
+	bool showAudioSystem = false;
 
 	while (msg.message != WM_QUIT)
 	{
@@ -234,7 +234,7 @@ int D3DGame::run()
 						ImGui::Checkbox("Networking", &showNetwork);
 						ImGui::Checkbox("SoundLab", &showSoundLab);
 						ImGui::Checkbox("Audio Logger", &showAudioLogger);
-						ImGui::Checkbox("Audio Tracker", &showAudioTracker);
+						ImGui::Checkbox("Audio System", &showAudioSystem);
 						ImGui::EndMenu();
 					}
 					ImGui::EndMainMenuBar();
@@ -315,11 +315,11 @@ int D3DGame::run()
 				}
 				ImGui::End();
 			}
-			if (showAudioTracker)
+			if (showAudioSystem)
 			{
-				if (ImGui::Begin("Audio Tracker", &showAudioTracker, ImGuiWindowFlags_AlwaysAutoResize))
+				if (ImGui::Begin("Audio System", &showAudioSystem, ImGuiWindowFlags_AlwaysAutoResize))
 				{
-					AudioController::getInstance()->imGuiProperties();
+					AudioController::getInstance()->imGuiProperties(dt);
 				}
 				ImGui::End();
 			}

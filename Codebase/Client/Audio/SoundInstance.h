@@ -15,13 +15,18 @@ private:
 
 	float m_obstruction = 0.0f;
 
+	float m_debugDeleteTimer = 5.0f; // Used for debuging
+	float m_distance = 0.0f; // Temp
+	float m_currentTimeOffset = 0.0f; // Temp?
+
 	SoundInstance(const SoundData& data, ALuint buffer, SoundID id);
 
 	void clearModifiers(float masterVolume, float effectsVolume, float musicVolume);
 	void applyAttenuation(const float3& listenerPosition);
 	void applyMuffle(float maxObstructionDistance);
 
-	void printImGuiText();
+	void printImGuiText(bool deleted);
+	bool updateDeleteTimer(float dt);
 
 public:
 
@@ -54,5 +59,6 @@ public:
 	bool isEffectsEnabled() const;
 
 	void setObstruction(float obstruction); // make private and EnvironmentalAudioManager frien of SoundInstance?
+
 };
 

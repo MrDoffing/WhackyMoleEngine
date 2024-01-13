@@ -29,11 +29,12 @@ private:
 	const float m_maxGain = 2.0f;
 	const float m_minGain = 0.0f;
 
-	float m_masterVolume = 1.0f;
-	float m_musicVolume = 0.5f;
-	float m_effectsVolume = 0.5f;
+	float m_masterVolume = 0.5f;
+	float m_musicVolume = 1.0f;
+	float m_effectsVolume = 1.0f;
 
 	std::vector<SoundInstance> m_playlist;
+	std::vector<SoundInstance> m_deletedSounds;   // Used for debuging in ImGui 
 	std::vector<std::shared_ptr<SoundEvent>> m_eventQueue;
 
 	// Obstruction
@@ -84,5 +85,5 @@ public:
 	// world and not relative to the listener. For more control and complexity use the Sound class.
 	void quickPlay3D(std::string sound, float3 position, float volume = 1.0f, float pitch = 1.0f);
 
-	void imGuiProperties();
+	void imGuiProperties(float dt);
 };
