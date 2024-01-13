@@ -29,6 +29,12 @@ Sound::~Sound()
 		// Make and call function set looping
 		ac->m_playlist[index].setLooping(false);
 		m_data.looping = false;
+
+		ALenum state = ac->m_playlist[index].getState();
+		if (state == AL_PAUSED)
+		{
+			ac->m_playlist[index].stop();
+		}
 	}
 
 }
@@ -42,25 +48,16 @@ void Sound::setSound(std::string sound, SoundType type)
 
 void Sound::play(bool loop)
 {
-
-
-	ErrorLogger::log("!!!!!!!!!!!!!!!! " + m_data.sound + " should START PLAYING now !!!!!!!!!!!!!!!!");
-
-
 	m_data.looping = loop;
 
 	int index = ac->findID(id);
 	if (index >= 0)
 	{
-		ErrorLogger::log("!!!!!!!!!!!!!!!! " + m_data.sound + " ID found sound EXIST !!!!!!!!!!!!!!!!");
-
 		ac->m_playlist[index].play();
 		ac->m_playlist[index].setLooping(loop);
 	}
 	else
 	{
-		ErrorLogger::log("!!!!!!!!!!!!!!!! " + m_data.sound + " ID NOT found sound DO NOT exist !!!!!!!!!!!!!!!!");
-
 		createSound();
 		ac->m_playlist.back().play();
 		ac->m_playlist.back().setLooping(loop);
@@ -73,6 +70,15 @@ void Sound::pause()
 	if (index >= 0)
 	{
 		ac->m_playlist[index].pause();
+	}
+}
+
+void Sound::stop()
+{
+	int index = ac->findID(id);
+	if (index >= 0)
+	{
+		ac->m_playlist[index].stop();
 	}
 }
 

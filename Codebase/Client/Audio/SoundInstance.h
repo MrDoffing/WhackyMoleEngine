@@ -21,13 +21,18 @@ private:
 	void applyAttenuation(const float3& listenerPosition);
 	void applyMuffle(float maxObstructionDistance);
 
+	void printImGuiText();
+
 public:
 
 	~SoundInstance();
+	void release();
 
 	void play();
 	void pause();
+	void stop();
 	ALuint getSource() const;
+	ALenum getState() const;
 	void setLooping(bool looping);
 	void setTimeOffset(float time);
 	float getTimeOffset() const;

@@ -20,20 +20,13 @@ SoundID AudioController::createSoundInstance(const SoundData& data)
 {
 	m_mtx.lock();
 
-
-	ErrorLogger::log("!!!!!!!!!!!!!!!! " + data.sound + " SHOULD now be created !!!!!!!!!!!!!!!!");
-
-
 	SoundID id = 0;
 	ALuint buffer = m_audioFileManager.getSoundBuffer(data.sound);
 
 	if (buffer != 0)
 	{
-		ErrorLogger::log("!!!!!!!!!!!!!!!! " + data.sound + " HAVE NOW BEEN CREATED !!!!!!!!!!!!!!!!");
-
 		id = genID();
 		SoundInstance instance(data, buffer, id);
-
 
 		///////////////////////// Move to a function? //////////////////////
 		float volume = m_masterVolume;						// Include "normal" volume?
@@ -53,13 +46,20 @@ SoundID AudioController::createSoundInstance(const SoundData& data)
 	return id;
 }
 
-void AudioController::deleteSoundData(unsigned int index)
+void AudioController::deleteSound(unsigned int index)
 {
 	if (index >= m_playlist.size())
-		ErrorLogger::logWarning("(AudioController) deleteSoundData recived invalid index");
+		ErrorLogger::logWarning("(AudioController) deleteSound recived invalid index");
 	else
 	{
-		m_playlist.erase(m_playlist.begin() + index);
+		m_playlist[index].release();
+		
+		if (index != m_playlist.size() - 1)
+		{
+			m_playlist[index] = m_playlist.back();
+		}
+
+		m_playlist.pop_back();
 	}
 }
 
@@ -237,7 +237,7 @@ void AudioController::update(double dt)
 	alCall(alListenerfv, AL_ORIENTATION, data);
 
 	Profiler::start("Clear playlist");
-	// Delete sounds that have stopped playing and are not connected to a Sound object
+	// Delete sounds that have stopped playing
 	ALenum state;
 	for (unsigned int i = 0; i < m_playlist.size(); i++)
 	{
@@ -245,7 +245,7 @@ void AudioController::update(double dt)
 
 		if (state == AL_STOPPED)
 		{
-			deleteSoundData(i);
+			deleteSound(i);
 			i--;
 		}
 	}
@@ -310,7 +310,10 @@ void AudioController::flush()
 {
 	m_mtx.lock();
 
-	m_playlist.clear();
+	while (!m_playlist.empty())
+	{
+		deleteSound(m_playlist.size() - 1);
+	}
 
 	m_mtx.unlock();
 }
@@ -323,7 +326,7 @@ void AudioController::flush(SoundType type)
 	{
 		if (m_playlist[i].m_data.type == type)
 		{
-			deleteSoundData(i);
+			deleteSound(i);
 			i--;
 		}
 	}
@@ -357,6 +360,7 @@ void AudioController::quickPlay(std::string sound, float volume, float pitch)
 		SoundInstance instance(data, buffer, genID());
 
 		m_playlist.push_back(instance);
+		m_playlist.back().play();
 	}
 
 	m_mtx.unlock();
@@ -383,6 +387,7 @@ void AudioController::quickPlay3D(std::string sound, float3 position, float volu
 		/////////////////////////////////////////////////////////////////////////////////////////
 
 		m_playlist.push_back(instance);
+		m_playlist.back().play();
 	}
 
 	m_mtx.unlock();
@@ -393,17 +398,9 @@ void AudioController::imGuiProperties()
 	std::string header = "Sounds: " + std::to_string(m_playlist.size());
 	ImGui::Text(header.c_str());
 
-	std::string soundName;
-	std::string source;
-	std::string id;
+
 	for (unsigned int i = 0; i < m_playlist.size(); i++)
 	{
-		soundName = m_playlist[i].m_data.sound;
-		source = "     Source: " + std::to_string(m_playlist[i].m_source);
-		id = "     ID: " + std::to_string(m_playlist[i].m_id);
-
-		ImGui::Text(soundName.c_str());
-		ImGui::Text(source.c_str());
-		ImGui::Text(id.c_str());
+		m_playlist[i].printImGuiText();
 	}
 }

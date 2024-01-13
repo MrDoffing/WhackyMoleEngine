@@ -19,8 +19,9 @@ public:
 
 	void setSound(std::string sound, SoundType type = SoundType::Effect);
 
-	void play(bool loop = false);
+	void play(bool loop = false);	// TODO: make looping it's own function
 	void pause();
+	void stop();
 
 	void fadeIn(double time);		// temp
 	void fadeOut(double time);		// temp

@@ -43,7 +43,7 @@ private:
 	int findID(SoundID id) const;
 	
 	SoundID createSoundInstance(const SoundData& data);
-	void deleteSoundData(unsigned int index);
+	void deleteSound(unsigned int index);
 	void pushSoundEvent(std::shared_ptr<SoundEvent> soundEvent);
 
 	SoundID genID();

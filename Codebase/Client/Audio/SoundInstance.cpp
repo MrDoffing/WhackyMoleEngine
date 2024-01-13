@@ -15,9 +15,9 @@ SoundInstance::SoundInstance(const SoundData& data, ALuint buffer, SoundID id)
 	alCall(alSourcei, m_source, AL_SOURCE_RELATIVE, true);	// Should be false?
 
 
-	ErrorLogger::log("Sound name: " + data.sound);
-	ErrorLogger::log("Buffer " + std::to_string(buffer));
-	ErrorLogger::log("Source: " + std::to_string(m_source));
+	//ErrorLogger::log("Sound name: " + data.sound);
+	//ErrorLogger::log("Buffer " + std::to_string(buffer));
+	//ErrorLogger::log("Source: " + std::to_string(m_source));
 }
 
 void SoundInstance::clearModifiers(float masterVolume, float effectsVolume, float musicVolume)
@@ -73,7 +73,61 @@ void SoundInstance::applyMuffle(float maxObstructionDistance)
 	m_instancePitch *= pitch;
 }
 
+void SoundInstance::printImGuiText()
+{
+	std::string soundName_str = m_data.sound;
+	std::string source_str = "     Source: " + std::to_string(m_source);
+	std::string id_str = "     ID: " + std::to_string(m_id);
+	std::string state_str = "     State: ";
+	std::string instVolume_str = "     Instance Volume: " + std::to_string(m_instanceVolume);
+	std::string instPitch_str = "     Pitch Volume: " + std::to_string(m_instancePitch);
+	std::string looping_str = "     Looping: ";
+
+	if (isLooping())
+		looping_str += "True";
+	else
+		looping_str += "False";
+
+	ALenum state;
+	alCall(alGetSourcei, m_source, AL_SOURCE_STATE, &state);
+
+	switch (state)
+	{
+	case AL_INITIAL:
+		state_str += "Initial, " + std::to_string(state);
+		break;
+
+	case AL_PLAYING:
+		state_str += "Playing, " + std::to_string(state);
+		break;
+
+	case AL_PAUSED:
+		state_str += "Paused, " + std::to_string(state);
+		break;
+
+	case AL_STOPPED:
+		state_str += "Stopped, " + std::to_string(state);
+		break;
+
+	default:
+		state_str += "Uknown, " + std::to_string(state);
+	}
+
+	ImGui::Text(soundName_str.c_str());
+	ImGui::Text(source_str.c_str());
+	ImGui::Text(id_str.c_str());
+	ImGui::Text(state_str.c_str());
+	ImGui::Text(instVolume_str.c_str());
+	ImGui::Text(instPitch_str.c_str());
+	ImGui::Text(looping_str.c_str());
+}
+
 SoundInstance::~SoundInstance()
+{
+	
+}
+
+void SoundInstance::release()
 {
 	if (m_source != 0)
 	{
@@ -94,9 +148,22 @@ void SoundInstance::pause()
 	alCall(alSourcePause, m_source);
 }
 
+void SoundInstance::stop()
+{
+	alCall(alSourceStop, m_source);
+}
+
 ALuint SoundInstance::getSource() const
 {
 	return m_source;
+}
+
+ALenum SoundInstance::getState() const
+{
+	ALenum state;
+	alCall(alGetSourcei, m_source, AL_SOURCE_STATE, &state);
+
+	return state;
 }
 
 void SoundInstance::setLooping(bool looping)
