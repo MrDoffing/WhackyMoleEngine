@@ -19,7 +19,7 @@ struct SoundData
 	float pitch = 1.0f;
 	bool looping = false;
 	bool relative = false;
-	bool effectsEnabled = true;
+	bool effectsEnabled = false;
 
 	// Sound occlusion
 	float minObstructionPitch = 1.0f;

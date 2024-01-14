@@ -398,6 +398,7 @@ void AudioController::quickPlay3D(std::string sound, float3 position, float volu
 		data.sound = sound;
 		data.volume = volume;
 		data.pitch = pitch;
+		data.effectsEnabled = true;
 
 		SoundInstance instance(data, buffer, genID());
 		
