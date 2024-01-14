@@ -580,6 +580,10 @@ void PlayerClient::dealDamage(float damage, ClientID sourceID, NetShared::Damage
 {
 	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getClientId(), damage, sourceID, damageType);
 	sendHealthFeedback();
+
+	RenderHitMarkerEvent hitmark;
+	hitmark.weapontype = damageType;
+	hitmark.dispatch();
 }
 
 ClientID PlayerClient::getId()

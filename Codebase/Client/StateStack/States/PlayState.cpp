@@ -138,7 +138,10 @@ void PlayState::onEvent(const Event* e)
 	}
 	else if (RenderHitMarkerEvent::getEventID() == id)
 	{
+		const RenderHitMarkerEvent* v = static_cast<const RenderHitMarkerEvent*>(e);
+		m_crosshair.setCrosshairType(v->weapontype);
 		m_crosshair.resetHitmarker();
+
 	}
 	else if (UpdateKillfeedEvent::getEventID() == id)
 	{
