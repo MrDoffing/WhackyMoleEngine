@@ -580,10 +580,6 @@ void PlayerClient::dealDamage(float damage, ClientID sourceID, NetShared::Damage
 {
 	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getClientId(), damage, sourceID, damageType);
 	sendHealthFeedback();
-
-	RenderHitMarkerEvent hitmark;
-	hitmark.weapontype = damageType;
-	hitmark.dispatch();
 }
 
 ClientID PlayerClient::getId()
@@ -1119,6 +1115,7 @@ void PlayerClient::sweepForEnemyPlayers()
 						tempEnemy->setHit(true);
 						// Dispatch hitmarker event
 						RenderHitMarkerEvent event;
+						event.weapontype = NetShared::DamageType::Pickaxe;
 						event.dispatch();
 						// Play hit sound
 						AudioController::getInstance()->quickPlay("bonk");
