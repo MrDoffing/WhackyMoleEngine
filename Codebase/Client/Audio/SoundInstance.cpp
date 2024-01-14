@@ -89,6 +89,12 @@ void SoundInstance::printImGuiText(bool deleted)
 	std::string distance_str = "     Distance: " + std::to_string(m_distance);
 	std::string obstruction_str = "     Obstruction: " + std::to_string(m_obstruction);
 	std::string time_str = "     Time: ";
+	std::string effect_str = "     Effects enabled: ";
+
+	if (m_data.effectsEnabled)
+		effect_str += "True";
+	else
+		effect_str += "False";
 
 	if (!deleted)
 		m_currentTimeOffset = getTimeOffset();
@@ -127,7 +133,7 @@ void SoundInstance::printImGuiText(bool deleted)
 	//if (ImGui::TreeNode(soundName_str.c_str())) {
 
 	ImGui::Text(soundName_str.c_str());
-	//ImGui::Text(source_str.c_str());
+	ImGui::Text(source_str.c_str());
 	//ImGui::Text(id_str.c_str());
 	if (!deleted)
 		ImGui::Text(state_str.c_str());
@@ -135,8 +141,9 @@ void SoundInstance::printImGuiText(bool deleted)
 	ImGui::Text(instPitch_str.c_str());
 	//ImGui::Text(looping_str.c_str());
 	ImGui::Text(obstruction_str.c_str());
-	ImGui::Text(distance_str.c_str());
+	ImGui::Text(distance_str.c_str()); 
 	ImGui::Text(time_str.c_str());
+	ImGui::Text(effect_str.c_str());
 
 		//ImGui::TreePop();
 	//}

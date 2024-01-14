@@ -90,7 +90,7 @@ bool AlErrorCheck(const char* filePath, int line)
 		}
 
 		// log the error message
-		AudioLogger::getInstance()->log("AL error acurred: " + errorMessage + ", in file: " + file + ", line: " + std::to_string(line));
+		AudioLogger::getInstance()->log("AL error occurred: " + errorMessage + ", in file: " + file + ", line: " + std::to_string(line));
 	}
 
 	return (bool)AlCode;
@@ -114,7 +114,7 @@ bool AlcErrorCheck(const char* filePath, int line, ALCdevice* device)
 		}
 
 		// log the error message
-		AudioLogger::getInstance()->log("ALC error acurred: " + errorMessage + ", in file: " + file + ", line: " + std::to_string(line));
+		AudioLogger::getInstance()->log("ALC error occurred: " + errorMessage + ", in file: " + file + ", line: " + std::to_string(line));
 	}
 
 	return (bool)AlcCode;

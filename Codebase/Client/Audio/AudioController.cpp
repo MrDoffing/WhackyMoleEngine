@@ -29,6 +29,9 @@ SoundID AudioController::createSoundInstance(const SoundData& data)
 		SoundInstance instance(data, buffer, id);
 
 		///////////////////////// Move to a function? //////////////////////
+		alCall(alSourcef, instance.m_source, AL_MAX_GAIN, m_maxGain);
+		alCall(alSourcef, instance.m_source, AL_MIN_GAIN, m_minGain);
+
 		float volume = m_masterVolume;						// Include "normal" volume?
 		if (instance.m_data.type == SoundType::Effect)
 			volume *= m_effectsVolume;
@@ -81,38 +84,10 @@ SoundID AudioController::genID()
 
 AudioController::AudioController()
 {
-	m_audioDevice = alcOpenDevice(nullptr);
-	if (!m_audioDevice)
-	{
-		// Handle error
-	}
-
-	m_audioContext = alcCreateContext(m_audioDevice, nullptr);
-	if (!m_audioContext)
-	{
-		// Handle error
-	}
-
-	if (!alcMakeContextCurrent(m_audioContext))
-	{
-		// Handle error
-	}
-
-	alDistanceModel(AL_NONE);
-
-	LPALGENEFFECTS alGenEffects = (LPALGENEFFECTS)alGetProcAddress("alGenEffects");
-	LPALGENAUXILIARYEFFECTSLOTS alGenAuxiliaryEffectSlots = (LPALGENAUXILIARYEFFECTSLOTS)alGetProcAddress("alGenAuxiliaryEffectSlots");
-
-	alGenAuxiliaryEffectSlots(1, &m_effectSlot);
-	alGenEffects(1, &m_effect);
-	alGetError();
-
-	alListenerf(AL_MAX_GAIN, m_maxGain);
-	alListenerf(AL_MIN_GAIN, m_minGain);
-	alGetError();
+	
 }
 
-AudioController::~AudioController()
+AudioController::~AudioController()			// TODO: Change this? There is no garante that AudioDebug is runing when AudioController exits?
 {
 	flush();
 	
@@ -134,6 +109,37 @@ AudioController::~AudioController()
 AudioController* AudioController::getInstance()
 {
 	return &m_this;
+}
+
+void AudioController::initilize()
+{
+	m_audioDevice = alcOpenDevice(nullptr);
+	if (!m_audioDevice)
+	{
+		// Handle error
+		ErrorLogger::logError("(AudioController) initilized failed to find a audio device");
+	}
+
+	m_audioContext = alcCreateContext(m_audioDevice, nullptr);
+	if (!m_audioContext)
+	{
+		// Handle error
+		ErrorLogger::logError("(AudioController) initilized failed to create an audio context");
+	}
+
+	if (!alcMakeContextCurrent(m_audioContext))
+	{
+		// Handle error
+		ErrorLogger::logError("(AudioController) initilized failed to set audio context current");
+	}
+
+	alCall(alDistanceModel, AL_NONE);
+
+	LPALGENEFFECTS alGenEffects = (LPALGENEFFECTS)alCallReturn(alGetProcAddress, "alGenEffects");
+	LPALGENAUXILIARYEFFECTSLOTS alGenAuxiliaryEffectSlots = (LPALGENAUXILIARYEFFECTSLOTS)alCallReturn(alGetProcAddress, "alGenAuxiliaryEffectSlots");
+
+	alCall(alGenAuxiliaryEffectSlots, 1, &m_effectSlot);
+	alCall(alGenEffects, 1, &m_effect);
 }
 
 void AudioController::setMasterVolume(float value)
@@ -301,7 +307,21 @@ void AudioController::update(double dt)
 	for (unsigned int i = 0; i < m_playlist.size(); i++)
 	{
 		float gain = Map(m_playlist[i].m_instanceVolume, 0.0f, 1.0f, m_minGain, m_maxGain);
+
+		
+
 		alCall(alSourcef, m_playlist[i].m_source, AL_GAIN, gain);
+
+
+
+		float currentGain = 0.0f;
+		alCall(alGetSourcef, m_playlist[i].m_source, AL_GAIN, &currentGain);
+
+		if (m_playlist[i].m_data.type != SoundType::Music)
+			ErrorLogger::log(m_playlist[i].m_data.sound + " calculated gain: " + std::to_string(gain) + ", current gain: " + std::to_string(gain));
+
+
+
 		alCall(alSourcef, m_playlist[i].m_source, AL_PITCH, m_playlist[i].m_instancePitch);
 	}
 
@@ -379,6 +399,20 @@ void AudioController::quickPlay(std::string sound, float volume, float pitch)
 		
 		SoundInstance instance(data, buffer, genID());
 
+		///////////////////// Change or make function for setting position? /////////////////////
+		alCall(alSourcef, instance.m_source, AL_MAX_GAIN, m_maxGain);
+		alCall(alSourcef, instance.m_source, AL_MIN_GAIN, m_minGain);
+
+		float instanceVolume = m_masterVolume * volume;
+		if (instance.m_data.type == SoundType::Effect)
+			instanceVolume *= m_effectsVolume;
+		else
+			instanceVolume *= m_musicVolume;
+
+		float gain = Map(instanceVolume, 0.0f, 1.0f, m_minGain, m_maxGain);
+		alCall(alSourcef, instance.m_source, AL_GAIN, gain);
+		/////////////////////////////////////////////////////////////////////////////////////////
+
 		m_playlist.push_back(instance);
 		m_playlist.back().play();
 	}
@@ -405,6 +439,14 @@ void AudioController::quickPlay3D(std::string sound, float3 position, float volu
 		///////////////////// Change or make function for setting position? /////////////////////
 		alCall(alSourcei, instance.m_source, AL_SOURCE_RELATIVE, false);
 		alCall(alSource3f, instance.m_source, AL_POSITION, position.x, position.y, -position.z);
+		alCall(alSourcef, instance.m_source, AL_MAX_GAIN, m_maxGain);
+		alCall(alSourcef, instance.m_source, AL_MIN_GAIN, m_minGain);
+
+		instance.clearModifiers(m_masterVolume, m_effectsVolume, m_musicVolume);
+		instance.applyAttenuation(getListenerPosition());
+
+		float gain = Map(instance.m_instanceVolume, 0.0f, 1.0f, m_minGain, m_maxGain);
+		alCall(alSourcef, instance.m_source, AL_GAIN, gain);
 		/////////////////////////////////////////////////////////////////////////////////////////
 
 		m_playlist.push_back(instance);

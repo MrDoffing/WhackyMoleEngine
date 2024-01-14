@@ -56,6 +56,8 @@ public:
 
 	static AudioController* getInstance();
 
+	void initilize();
+
 	void setMasterVolume(float value);
 	float getMasterVolume() const;
 	void setMusicVolume(float value);

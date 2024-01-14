@@ -103,6 +103,7 @@ bool D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight
 	GP::getInstance()->initialize();
 	Graphics::getInstance()->initilize(m_hMainWnd);
 	FontLoader::getInstance()->initilize();
+	AudioController::getInstance()->initilize();
 
 	Settings::loadAllSettings();
 
