@@ -1208,8 +1208,8 @@ void PlayerClient::dropMinerals()
 
 	if (score > 0)
 	{
-		Client::getInstance()->createDrop(Client::getInstance()->getClientId(), pos, Client::getInstance()->m_playerScoreInventory);
-		Client::getInstance()->addScore(Client::getInstance()->getClientId(), -Client::getInstance()->m_playerScoreInventory); // remove bag score
+		Client::getInstance()->createDrop(Client::getInstance()->getClientId(), pos, Client::getInstance()->m_playerScoreInventory / 2);
+		Client::getInstance()->addScore(Client::getInstance()->getClientId(), -Client::getInstance()->m_playerScoreInventory / 2); // remove bag score
 	}
 }
 
