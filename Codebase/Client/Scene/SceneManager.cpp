@@ -555,7 +555,7 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 		depos->at(i)->markForDeletion();
 
 	// Create the deposit stations
-	int nrOfStations = nrOfPlayers;// nrOfPlayers > 3 ? 2 : 1;
+	int nrOfStations = nrOfPlayers > 3 ? 2 : 1;
 	for (size_t i = 0; i < nrOfStations; i++)
 		m_scene.addGameObject(std::make_shared<DepositStation>(float3(-5.0f), m_scene.m_mc->getScale().y));
 

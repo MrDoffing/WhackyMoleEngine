@@ -14,7 +14,7 @@ private:
 
 	int m_storedMinerals = 0;	// Total amount of minerals stored in station. Used for pile animation
 	int m_stationInventory = 0;
-	int m_stationCapacity = 20;
+	int m_stationCapacity = 40;
 	float m_stationRadius;
 
 	const float m_minDepositRate = 0.4f; // Inital interval between deposits in seconds
@@ -26,7 +26,7 @@ private:
 	bool m_depositing = false;
 
 	bool m_active = false;
-	const double m_inactiveDuration = 20.0;
+	const double m_inactiveDuration = 30.0;
 	double m_inactiveTimer = 0.0;
 
 	Sound m_depositDeniedSound;

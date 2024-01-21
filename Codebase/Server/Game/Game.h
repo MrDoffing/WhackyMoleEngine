@@ -36,7 +36,7 @@ private:
 	std::vector<NetworkPowerupBox> m_powerupBox;
 
 	//Banks
-	const int m_bankCapacity = 20;
+	const int m_bankCapacity = 40;
 	std::vector<ServerBank> m_banks;
 
 	//Game Timer
