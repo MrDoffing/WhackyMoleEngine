@@ -72,6 +72,7 @@ private:
 	void sendMessageToPlayers(DataStream& message, bool reliable = true);
 	void sendMessageToSpectators(DataStream& message, bool reliable = true);
 	void sendMessageToAll(DataStream& message, bool reliable = true);
+	void sendBankInfo();
 
 	void syncSpectatorData();
 	void syncPlayerReadyData();

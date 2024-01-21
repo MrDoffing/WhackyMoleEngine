@@ -25,6 +25,32 @@ void DepositStation::initSpotLights()
 	updateSpotlightAnimationDirections();
 }
 
+void DepositStation::closeStation()
+{
+	m_active = false;
+	m_inactiveTimer = 0.0;
+	this->setPosition(float3(-5.0f));
+
+	if (m_withinDistance)
+		AudioController::getInstance()->quickPlay("closeDeposit");
+}
+
+void DepositStation::updateInventory(int inventory, int capacity)
+{
+	m_stationInventory = inventory;
+	m_stationCapacity = capacity;
+}
+
+std::wstring DepositStation::getInventory()
+{
+	return std::to_wstring(m_stationInventory) + L"/" + std::to_wstring(m_stationCapacity);
+}
+
+bool DepositStation::getActive() const
+{
+	return m_active;
+}
+
 void DepositStation::updateSpotlightAnimationDirections()
 {
 	float x[] = { RandomFloat(0.1f,1.f), RandomFloat(-1.f,-0.1f) };
@@ -62,8 +88,8 @@ void DepositStation::updatePileAnimation(double dt)
 
 	float totalFrameTime = m_pileAnimation.getCurrentAnimationLastFrameTime();
 	float currentFrameTime = m_pileAnimation.getFrameTime();
-	
-	float gemsDiff = m_storedMinerals - m_depositedAmountTotalAnimated;
+
+	float gemsDiff = m_stationInventory - m_depositedAmountTotalAnimated;
 
 	float increaseThisFrame = (float)dt * gemsDiff;
 	float partOfWhole = increaseThisFrame / (float)maxGems;
@@ -87,36 +113,40 @@ void DepositStation::sendInteractUIEvent()
 
 void DepositStation::_draw(const float4x4& matrix)
 {
-	m_mesh.setPosition(getPosition());
-	m_mesh.setRotation(getRotation());
-	m_mesh.setScale(getScale());
-	m_mesh.setColor(m_color);
-	m_mesh.draw();
-
-	m_pileAnimation.draw(matrix);
-
-	for (size_t i = 0; i < 2; i++)
+	if (m_active)
 	{
-		m_spotLight[i].draw();
-		m_spotLightMesh[i].draw();
-	}
+		m_mesh.setPosition(getPosition());
+		m_mesh.setRotation(getRotation());
+		m_mesh.setScale(getScale());
+		m_mesh.setColor(m_color);
+		m_mesh.draw();
 
-	// draw chain	
-	Transformation t;
-	t.setPosition(getPosition() + float3(0, 0.74f, 0));
-	float chainStep = 0.078f;
-	int nrChains = (int)ceilf((m_mapHeight - t.getPosition().y) / chainStep);
+		m_pileAnimation.draw(matrix);
 
-	for (size_t i = 0; i < nrChains; i++)
-	{
-		Graphics::getInstance()->Graphics::debugDraw_model("chain.fbx", t.getMatrix(), float3(1.f));
-		t.move(float3(0.f, chainStep, 0.f));
+		for (size_t i = 0; i < 2; i++)
+		{
+			m_spotLight[i].draw();
+			m_spotLightMesh[i].draw();
+		}
+
+		// draw chain	
+		Transformation t;
+		t.setPosition(getPosition() + float3(0, 0.74f, 0));
+		float chainStep = 0.078f;
+		int nrChains = (int)ceilf((m_mapHeight - t.getPosition().y) / chainStep);
+
+		for (size_t i = 0; i < nrChains; i++)
+		{
+			Graphics::getInstance()->Graphics::debugDraw_model("chain.fbx", t.getMatrix(), float3(1.f));
+			t.move(float3(0.f, chainStep, 0.f));
+		}
 	}
 }
 
 DepositStation::DepositStation(float3 position, float mapHeight) : GameObject(Identifier::GetClassID<DepositStation>(), PhysicsType::Static)
 {
 	Taggable::attachTag(Tag_IconDrawable);
+
 	m_withinDistance = false;
 	m_mesh.load("Bank.fbx");
 	m_color = float3(0.49f, 0.44f, 0.54f);
@@ -124,6 +154,9 @@ DepositStation::DepositStation(float3 position, float mapHeight) : GameObject(Id
 
 	m_depositDeniedSound.createSound("deposit_denied");
 	m_depositDeniedSound.setEffects(false);
+
+	m_depositAvailableSound.createSound("deposit_available");
+	m_depositAvailableSound.setEffects(false);
 
 	m_storedMinerals = 0;
 	m_stationRadius = 1.0f;
@@ -148,13 +181,30 @@ DirectX::BoundingBox DepositStation::getLocalBoundingBox() const
 
 void DepositStation::update(double dt)
 {
+	if (!m_active)
+	{
+		m_inactiveTimer += dt;
+
+		if (m_inactiveTimer > m_inactiveDuration)
+		{
+			m_active = true;
+			MoveDepositStation ev;
+			ev.stationId = this->getID();
+			ev.dispatch();
+			m_depositAvailableSound.play();
+
+			/*DepositActiveEvent UIevent;
+			UIevent.active = true;
+			UIevent.dispatch();*/
+		}
+	}
 	// Once game object has been improved with physics then we will update here to make sure that the deposit stations have gravity!
 
 	// Calculate distance from player to deposit
 	float depositDistance = DirectX::SimpleMath::Vector3::Distance(SceneItem::getScene()->m_player.getPosition(), this->getPosition());
 	int mineralsInventory = Client::getInstance()->m_playerScoreInventory;
 
-	if (depositDistance <= m_stationRadius)
+	if (m_active && depositDistance <= m_stationRadius)
 	{
 		// If player is within range send out UI event
 		if (!m_withinDistance)
@@ -184,10 +234,9 @@ void DepositStation::update(double dt)
 			{
 				m_depositTimer = 0.0;
 				m_depositNumber++;
-				storeMinerals(1);
 				this->sendInteractUIEvent();
 				AudioController::getInstance()->quickPlay("deposit");
-				Client::getInstance()->depositMinerals(Client::getInstance()->getClientId(), 1);
+				Client::getInstance()->depositMinerals(Client::getInstance()->getClientId(), this->getID(), 1);
 			}
 
 			if (m_depositNumber > m_originalInventory)
@@ -234,16 +283,6 @@ void DepositStation::update(double dt)
 
 	// Update pile animation
 	updatePileAnimation(dt);
-}
-
-int DepositStation::getMineralAmount() const
-{
-	return m_storedMinerals;
-}
-
-void DepositStation::storeMinerals(int amount)
-{
-	m_storedMinerals = m_storedMinerals + amount;
 }
 
 bool DepositStation::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)

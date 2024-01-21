@@ -369,19 +369,18 @@ void BotPlayer::updateState(double dt)
 				else { // may deposit
 					DepositStation* station = static_cast<DepositStation*>(target);
 					// handle deposit
-					if (m_bagScore > 0) {
+					if (m_bagScore > 0 && station->getActive()) {
 						isDepositing = true;
 						m_depositEffect.setTarget(station->getPosition() + float3(0, 0.2f, 0));
 						if (m_depositLogic.update(dt)) {
 							// store mineral
 							int count = 1;
-							station->storeMinerals(count);
 							if (Client::getInstance()->m_gameState == ClientGameState::offline) {
 								m_bankScore += count;
 								m_bagScore -= count;
 							}
 							else {
-								Client::getInstance()->depositMinerals(getClientId(), count);
+								Client::getInstance()->depositMinerals(getClientId(), station->getID(), count);
 							}
 						}
 					}

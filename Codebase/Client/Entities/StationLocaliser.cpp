@@ -66,11 +66,46 @@ void StationLocaliser::update(double dt)
 	}
 	else
 		m_backgroundAlphaFactor = 0;
+
+	// Separate alpha for deposit icon. Always show when a new deposit spawns
+	for (auto &sf : m_stationIcons)
+	{
+		if (sf.second.timer < m_stationVisibilityDuration)
+		{
+			sf.second.timer += (float)dt;
+			if (sf.second.timer < m_stationVisibilityDuration - m_timeEndFade)
+				sf.second.timerFade = Clamp<float>(sf.second.timerFade + (float)dt * (1.f / m_timeStartFade), 0, 1);
+			else
+				sf.second.timerFade = Clamp<float>(sf.second.timerFade - (float)dt * (1.f / m_timeEndFade), 0, 1);
+			sf.second.iconAlpha = Map(sf.second.timerFade, 0, 1, 0, m_baseAlpha);
+
+			float timeFactor = Map(sinf(sf.second.timer * 4), -1, 1, 0, 1);
+			sf.second.backgroundScaleFactor = Map(timeFactor, 0, 1, 1.8f, 3.6f);
+			sf.second.backgroundAlphaFactor = timeFactor;
+		}
+		else
+			sf.second.backgroundAlphaFactor = 0;
+	}
 }
 
 void StationLocaliser::showHotspots()
 {
 	m_hotspotTimer = 0.f;
+}
+
+void StationLocaliser::showStation(int stationId)
+{
+	if (!m_stationIcons.count(stationId))
+	{
+		m_stationIcons[stationId] = StationFlash();
+
+		std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
+		titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+		m_stationIcons[stationId].inventoryText = std::make_shared<Text>(GridPosition(float2(), float2(400.f, 50.f)), titleTextFormat, L"TEMP");
+		m_stationIcons[stationId].inventoryText->setScale(0.3f);
+	}
+
+	m_stationIcons[stationId].timer = 0.0f;
 }
 
 void StationLocaliser::drawUI()
@@ -84,14 +119,15 @@ void StationLocaliser::drawUI()
 	float2 clientSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().x);
 
 	// filter icons types
+	const std::vector<std::shared_ptr<DepositStation>>& stations = *scene->getGameObjects<DepositStation>();
 	const std::vector<std::shared_ptr<GameObject>>& locations = *scene->getGameObjects(Taggable::Tag::Tag_IconDrawable);
-	std::vector<std::shared_ptr<GameObject>> stations, minerals;
+	std::vector<std::shared_ptr<GameObject>>minerals;
 	for (size_t i = 0; i < locations.size(); i++)
 	{
 		ClassID classID = locations[i]->getClassID();
-		if (classID == Identifier::GetClassID<DepositStation>())
-			stations.push_back(locations[i]);
-		else if (classID == Identifier::GetClassID<Mineral>())
+		/*if (classID == Identifier::GetClassID<DepositStation>())
+			stations.push_back(locations[i]);*/
+		if (classID == Identifier::GetClassID<Mineral>())
 			minerals.push_back(locations[i]);
 	}
 
@@ -101,7 +137,7 @@ void StationLocaliser::drawUI()
 	for (int i = 0; i < stations.size(); i++)
 	{
 		float distance = (camera.getPosition() - stations[i]->getPosition()).Length();
-		if (closestStationDistance == -1 || distance < closestStationDistance)
+		if (stations[i]->getActive() && (closestStationDistance == -1 || distance < closestStationDistance))
 		{
 			closestStationIndex = i;
 			closestStationDistance = distance;
@@ -112,32 +148,48 @@ void StationLocaliser::drawUI()
 	Profiler::start("Draw Station Icons");
 	for (size_t i = 0; i < stations.size(); i++)
 	{
+		if (!stations[i]->getActive())
+			continue;
+
 		float3 position = stations[i]->getPosition();
 
 		float distance = (scene->m_player.getPosition() - position).Length();
 		float scaleFactor = Map(distance, m_scaleDistanceRange.x, m_scaleDistanceRange.y, 1, 0);
 		scaleFactor = Clamp<float>(scaleFactor, 0, 1);
 		float scale = Lerp(m_stationIcon_scaleRange.x, m_stationIcon_scaleRange.y, scaleFactor);
+		float iconAlpha = max(m_iconAlpha, m_stationIcons[stations[i]->getID()].iconAlpha);
+		float stationBackgroundScaleFactor = m_stationIcons[stations[i]->getID()].backgroundScaleFactor;
+		float stationBackgroundAlphaFactor = m_stationIcons[stations[i]->getID()].backgroundAlphaFactor;
+		bool highlightedStation = (closestStationIndex == i || m_stationIcons[stations[i]->getID()].timer < m_stationVisibilityDuration); //Closest station or new station
 
 		float4 hPos;
 		if (camera.isPointInsideFrustum(position, hPos))
 		{
 			float2 uv = float2(Map(hPos.x, -1, 1, 0, 1), 1 - Map(hPos.y, -1, 1, 0, 1)); // transform [-1, 1] -> [0, 1]
-			if (closestStationIndex == i)
-				drawIcon(m_icons[0], uv, 0, scale, m_iconAlpha * 2.f);
+			drawIcon(m_iconBackground, uv, 0, scale * stationBackgroundScaleFactor, iconAlpha * stationBackgroundAlphaFactor);
+			if (highlightedStation)
+				drawIcon(m_icons[0], uv, 0, scale, iconAlpha * 2.f);
 			else
-				drawIcon(m_icons[0], uv, 0, scale, m_iconAlpha);
+				drawIcon(m_icons[0], uv, 0, scale, iconAlpha);
+
+			float2 fSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
+			float2 screenCoord = uv * fSize + float2(0.f, 150.f * scale);
+			m_stationIcons[stations[i]->getID()].inventoryText->setTranslation(screenCoord);
+			m_stationIcons[stations[i]->getID()].inventoryText->setOpacity(iconAlpha);
+			m_stationIcons[stations[i]->getID()].inventoryText->setText(stations[i]->getInventory());
+			m_stationIcons[stations[i]->getID()].inventoryText->render();
 		}
-		else if (closestStationIndex == i)
+		else if (highlightedStation)
 		{
 			float angle = 0;
 			float2 uv = camera.getScreenEdgeCoordinateFromWorldPosition(position, 0.25f, angle);
-			drawIcon(m_icons[0], uv, 0, scale, m_iconAlpha * 2.f);
+			drawIcon(m_iconBackground, uv, 0, scale * stationBackgroundScaleFactor, iconAlpha * stationBackgroundAlphaFactor);
+			drawIcon(m_icons[0], uv, 0, scale, iconAlpha * 2.f);
 			drawIcon(m_arrow,
 				uv + float2(cos(-angle) / camera.projectionProperties().m_aspectRatio, sin(-angle)) * 400 * scale / clientSize,
 				angle,
 				scale * 0.5f,
-				m_iconAlpha * 2.f);
+				iconAlpha * 2.f);
 		}
 	}
 	Profiler::stop();
@@ -165,14 +217,14 @@ void StationLocaliser::drawUI()
 		if (camera.isPointInsideFrustum(position, hPos)) {
 			float2 uv = float2(Map(hPos.x, -1, 1, 0, 1), 1 - Map(hPos.y, -1, 1, 0, 1)); // transform [-1, 1] -> [0, 1]
 			if (drawHotspotBackground)
-				drawIcon(m_hotspotBackground, uv, 0, scale * m_backgroundScaleFactor, iconAlpha * m_backgroundAlphaFactor);
+				drawIcon(m_iconBackground, uv, 0, scale * m_backgroundScaleFactor, iconAlpha * m_backgroundAlphaFactor);
 			drawIcon(m_icons[1], uv, 0, scale, iconAlpha);
 		}
 		else {
 			float angle = 0;
 			float2 uv = camera.getScreenEdgeCoordinateFromWorldPosition(position, 0.25f, angle);
 			if (drawHotspotBackground)
-				drawIcon(m_hotspotBackground, uv, 0, scale * m_backgroundScaleFactor, iconAlpha * m_backgroundAlphaFactor);
+				drawIcon(m_iconBackground, uv, 0, scale * m_backgroundScaleFactor, iconAlpha * m_backgroundAlphaFactor);
 			drawIcon(m_icons[1], uv, 0, scale, iconAlpha);
 			drawIcon(m_arrow,
 				uv + float2(cos(-angle) / camera.projectionProperties().m_aspectRatio, sin(-angle)) * 400 * scale / clientSize,
@@ -189,5 +241,7 @@ StationLocaliser::StationLocaliser()
 	m_icons.push_back(SVGLoader(GridPosition(float2(), float2(300.0f, 300.0f)), L"depositIconV2.svg"));
 	m_icons.push_back(SVGLoader(GridPosition(float2(), float2(300.0f, 300.0f)), L"minerals.svg"));
 	m_arrow = SVGLoader(GridPosition(float2(), float2(200.0f, 200.0f)), L"arrowV2.svg");
-	m_hotspotBackground = SVGLoader(GridPosition(float2(), float2(200.0f, 200.0f)), L"hotspotBackground.svg");
+	m_iconBackground = SVGLoader(GridPosition(float2(), float2(200.0f, 200.0f)), L"hotspotBackground.svg");
+
+	
 }

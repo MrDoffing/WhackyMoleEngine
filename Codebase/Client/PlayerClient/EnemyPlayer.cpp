@@ -650,9 +650,6 @@ void EnemyPlayer::setScoreInv(int score)
 		}
 		m_depositEffect.setTarget(stations->at(closest)->getPosition() + float3(0, 0.2f, 0));
 		m_depositEffect.setIfDepositing(true);
-
-		// Store minerals in deposit for pile animation.
-		stations->at(closest)->storeMinerals(m_scoreInv - score);
 	}
 
 	m_scoreInv = score;

@@ -653,6 +653,27 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		ev.radius = data.radius;
 		ev.dispatch();
 	}
+	else if (type == ServerToClient::packageType::MoveBank)
+	{
+		int bankId;
+		receivedPacket >> bankId;
+
+		CloseDepositStation ev;
+		ev.stationId = bankId;
+		ev.dispatch();
+	}
+	else if (type == ServerToClient::packageType::BankInventory)
+	{
+		ServerToClient::BankInfo bankInfo;
+		receivedPacket >> bankInfo;
+
+		DepositInfoEvent event;
+		event.stationId = bankInfo.bankId;
+		event.stationInventory = bankInfo.bankInventory;
+		event.stationCapacity = bankInfo.bankCapacity;
+		event.dispatch();
+		std::cout << "Inventory: " << bankInfo.bankInventory << " - Capacity: " << bankInfo.bankCapacity << " - ID: " << bankInfo.bankId << "\n";
+	}
 	else if (type == ServerToClient::GeneralBroadcast)
 	{
 		// read packet
@@ -756,10 +777,11 @@ void Client::addHealth(float health)
 	dealDamageToPlayer(getClientId(), -health, getClientId(), NetShared::DamageType::Max);
 }
 
-void Client::depositMinerals(ClientID cidClaimer, int nrOfMinerals)
+void Client::depositMinerals(ClientID cidClaimer, int bankId, int nrOfMinerals)
 {
 	NetShared::DepositBankScore data;
 	data.clientId_claimer = cidClaimer;
+	data.bankId = bankId;
 	data.score = nrOfMinerals;
 	sendLobbyMessage(ClientToServer::LobbyMessage::Deposit, data);
 
