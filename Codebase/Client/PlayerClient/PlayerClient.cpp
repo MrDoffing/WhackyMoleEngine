@@ -1118,7 +1118,7 @@ void PlayerClient::sweepForEnemyPlayers()
 						event.weapontype = NetShared::DamageType::Pickaxe;
 						event.dispatch();
 						// Play hit sound
-						AudioController::getInstance()->quickPlay("hitmarker_pickaxe.wav");
+						AudioController::getInstance()->quickPlay("hitmarker_pickaxe");
 
 						break;
 					}
@@ -1134,7 +1134,7 @@ void PlayerClient::sweepForEnemyPlayers()
 						RenderHitMarkerEvent event;
 						event.dispatch();
 						// Play hit sound
-						AudioController::getInstance()->quickPlay("hitmarker_pickaxe.wav");
+						AudioController::getInstance()->quickPlay("hitmarker_pickaxe");
 
 						break;
 					}
@@ -1161,7 +1161,7 @@ void PlayerClient::sweepForEnemyPlayers()
 			event.dispatch();
 
 			AudioController* ac = AudioController::getInstance();
-			SoundID enemyHitSound = ac->createSound("hitmarker_pickaxe.wav");
+			SoundID enemyHitSound = ac->createSound("hitmarker_pickaxe");
 			ac->play(enemyHitSound);
 		}
 	}	*/
