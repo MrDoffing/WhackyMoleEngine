@@ -1108,9 +1108,7 @@ void PlayerClient::sweepForEnemyPlayers()
 					{
 						EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
 						// Deal damage
-						float pickaxeDamage = (isPowerupActive(PowerupType::FastPick) ?
-							(m_pickaxe.getStats().damage / 5) * 2 :
-							m_pickaxe.getStats().damage);
+						float pickaxeDamage = m_pickaxe.getStats().damage;
 						tempEnemy->dealDamage(pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe);
 						tempEnemy->setHit(true);
 						// Dispatch hitmarker event
@@ -1126,9 +1124,7 @@ void PlayerClient::sweepForEnemyPlayers()
 					{
 						BotPlayer* tempBot = (BotPlayer*)actor->userData;
 						// Deal damage
-						float pickaxeDamage = (isPowerupActive(PowerupType::FastPick) ?
-							(m_pickaxe.getStats().damage / 5) * 2 :
-							m_pickaxe.getStats().damage);
+						float pickaxeDamage = m_pickaxe.getStats().damage;
 						tempBot->dealDamage(pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe);
 						// Dispatch hitmarker event
 						RenderHitMarkerEvent event;
