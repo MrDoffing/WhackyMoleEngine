@@ -1,5 +1,6 @@
 #pragma once
 #include "TypedEvent.h"
+#include "NetworkUtility.h"
 
 // This header file is where all UI related events will be stored.
 // Examples include: UI button clicks and forwarding of information to the UI.
@@ -78,6 +79,7 @@ struct RenderDamageFlashEvent : TypedEvent<RenderDamageFlashEvent>
 
 struct RenderHitMarkerEvent : TypedEvent<RenderHitMarkerEvent>
 {
+	NetShared::DamageType weapontype;
 };
 
 struct UpdateKillfeedEvent : TypedEvent<UpdateKillfeedEvent>

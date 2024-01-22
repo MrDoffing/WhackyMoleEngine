@@ -643,6 +643,13 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		playerDamagedEvent.targetId = damageInfo.targetID;
 		playerDamagedEvent.damageType = damageInfo.damageType;
 		playerDamagedEvent.dispatch();
+
+		if (damageInfo.damageType == NetShared::DamageType::Dynamite || NetShared::DamageType::Pickaxe)
+		{
+			RenderHitMarkerEvent hitmark;
+			hitmark.weapontype = damageInfo.damageType;
+			hitmark.dispatch();
+		}
 	}
 	else if (type == ServerToClient::packageType::TerrainDestruction)
 	{
