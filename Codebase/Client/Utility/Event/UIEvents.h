@@ -21,6 +21,8 @@ struct PlayerNearDepositStationEvent : TypedEvent<PlayerNearDepositStationEvent>
 	int depositNumber = 0;
 	float3 depositStationPosition;
 	float speed = 0;
+	int stationInventory = 0;
+	int stationCapacity = 1;
 };
 
 struct GrapplingCooldownEvent : TypedEvent<GrapplingCooldownEvent>

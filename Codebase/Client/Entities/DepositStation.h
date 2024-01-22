@@ -12,9 +12,8 @@ private:
 	DrawableMesh m_mesh;
 	float3 m_color;
 
-	int m_storedMinerals = 0;	// Total amount of minerals stored in station. Used for pile animation
 	int m_stationInventory = 0;
-	int m_stationCapacity = 40;
+	int m_stationCapacity = 40; //Will be overwritten by server at first deposit.
 	float m_stationRadius;
 
 	const float m_minDepositRate = 0.4f; // Inital interval between deposits in seconds

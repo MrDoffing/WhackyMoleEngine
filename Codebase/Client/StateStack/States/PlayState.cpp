@@ -65,9 +65,9 @@ void PlayState::onEvent(const Event* e)
 		const PlayerNearDepositStationEvent* v = static_cast<const PlayerNearDepositStationEvent*>(e);
 		m_renderNearDeposit = v->nearby;
 		if (v->depositing)
-			m_nearDeposit->setText(L"Depositing - " + std::to_wstring(v->depositNumber));
+			m_nearDeposit->setText(L"Depositing - " + std::to_wstring(v->depositNumber) + L"\n(" + std::to_wstring(100 * v->stationInventory / v->stationCapacity) + L"%)");
 		else
-			m_nearDeposit->setText(/*Controls::getBinding(Controls::INTERACT) + L" store minerals"*/ L"Collect minerals to deposit");
+			m_nearDeposit->setText(L"Collect minerals to deposit\n(" + std::to_wstring(100 * v->stationInventory / v->stationCapacity) + L"%)");
 	}
 	else if (PlayerDeadEvent::getEventID() == id)
 	{
@@ -461,7 +461,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_killfeed = std::make_unique<Killfeed>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 450.0f, 80.0f, GRID_POSITION_TYPE::TOP_RIGHT));
 
 	// Event text at the center
-	m_nearDeposit = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y15, 200.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textBodyFormat, L"Collect minerals to deposit");
+	m_nearDeposit = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y15, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textBodyFormat, L"Collect minerals to deposit");
 	m_dead = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textDeadMessage, L"You are dead!");
 
 	// Waiting for players

@@ -43,7 +43,7 @@ void DepositStation::updateInventory(int inventory, int capacity)
 
 std::wstring DepositStation::getInventory()
 {
-	return std::to_wstring(m_stationInventory) + L"/" + std::to_wstring(m_stationCapacity);
+	return std::to_wstring(100 * m_stationInventory / m_stationCapacity) + L"%";
 }
 
 bool DepositStation::getActive() const
@@ -84,7 +84,7 @@ void DepositStation::updateSpotlights(double dt)
 
 void DepositStation::updatePileAnimation(double dt)
 {
-	int maxGems = 60; // figure out better
+	int maxGems = m_stationCapacity;
 
 	float totalFrameTime = m_pileAnimation.getCurrentAnimationLastFrameTime();
 	float currentFrameTime = m_pileAnimation.getFrameTime();
@@ -108,6 +108,8 @@ void DepositStation::sendInteractUIEvent()
 	event.depositNumber = m_depositNumber;
 	event.depositStationPosition = getPosition();
 	event.speed = Map(m_depositRate, m_minDepositRate, m_maxDepositRate, 0, 1); // value between [0, 1], 0 = min speed, 1 = max speed
+	event.stationInventory = m_stationInventory;
+	event.stationCapacity = m_stationCapacity;
 	event.dispatch();
 }
 
@@ -158,7 +160,6 @@ DepositStation::DepositStation(float3 position, float mapHeight) : GameObject(Id
 	m_depositAvailableSound.createSound("deposit_available");
 	m_depositAvailableSound.setEffects(false);
 
-	m_storedMinerals = 0;
 	m_stationRadius = 1.0f;
 	m_animationTime = 0.f;
 	this->setPosition(position);
