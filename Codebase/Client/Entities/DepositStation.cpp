@@ -33,6 +33,11 @@ void DepositStation::closeStation()
 
 	if (m_withinDistance)
 		AudioController::getInstance()->quickPlay("closeDeposit");
+
+	DepositActiveEvent UIevent;
+	UIevent.active = false;
+	UIevent.inactiveDuration = m_inactiveDuration;
+	UIevent.dispatch();
 }
 
 void DepositStation::updateInventory(int inventory, int capacity)
@@ -41,7 +46,7 @@ void DepositStation::updateInventory(int inventory, int capacity)
 	m_stationCapacity = capacity;
 }
 
-std::wstring DepositStation::getInventory()
+std::wstring DepositStation::getInventoryPercentage()
 {
 	return std::to_wstring(100 * m_stationInventory / m_stationCapacity) + L"%";
 }
@@ -194,9 +199,9 @@ void DepositStation::update(double dt)
 			ev.dispatch();
 			m_depositAvailableSound.play();
 
-			/*DepositActiveEvent UIevent;
+			DepositActiveEvent UIevent;
 			UIevent.active = true;
-			UIevent.dispatch();*/
+			UIevent.dispatch();
 		}
 	}
 	// Once game object has been improved with physics then we will update here to make sure that the deposit stations have gravity!

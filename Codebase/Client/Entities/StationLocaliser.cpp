@@ -176,7 +176,7 @@ void StationLocaliser::drawUI()
 			float2 screenCoord = uv * fSize + float2(0.f, 150.f * scale);
 			m_stationIcons[stations[i]->getID()].inventoryText->setTranslation(screenCoord);
 			m_stationIcons[stations[i]->getID()].inventoryText->setOpacity(iconAlpha);
-			m_stationIcons[stations[i]->getID()].inventoryText->setText(stations[i]->getInventory());
+			m_stationIcons[stations[i]->getID()].inventoryText->setText(stations[i]->getInventoryPercentage());
 			m_stationIcons[stations[i]->getID()].inventoryText->render();
 		}
 		else if (highlightedStation)

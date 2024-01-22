@@ -25,6 +25,7 @@ private:
 	bool m_depositing = false;
 
 	bool m_active = false;
+	bool m_activeEventSent = false;
 	const double m_inactiveDuration = 30.0;
 	double m_inactiveTimer = 0.0;
 
@@ -60,7 +61,7 @@ public:
 	bool getActive() const;
 	void closeStation();
 	void updateInventory(int inventory, int capacity);
-	std::wstring getInventory();
+	std::wstring getInventoryPercentage();
 
 	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 

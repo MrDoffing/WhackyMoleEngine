@@ -90,3 +90,9 @@ struct UpdateKillfeedEvent : TypedEvent<UpdateKillfeedEvent>
 struct HotspotSpawnedEvent : TypedEvent<HotspotSpawnedEvent>
 {
 };
+
+struct DepositActiveEvent : TypedEvent<DepositActiveEvent>
+{
+	bool active = false;
+	double inactiveDuration = 1.0;
+};
