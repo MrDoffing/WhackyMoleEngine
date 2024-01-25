@@ -644,7 +644,9 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		playerDamagedEvent.damageType = damageInfo.damageType;
 		playerDamagedEvent.dispatch();
 
-		if (damageInfo.damageType == NetShared::DamageType::Dynamite || NetShared::DamageType::Pickaxe)
+		if (damageInfo.damageSourceID == getClientId() && 
+			damageInfo.damageSourceID != damageInfo.targetID &&
+			(damageInfo.damageType == NetShared::DamageType::Dynamite || NetShared::DamageType::Pickaxe))
 		{
 			RenderHitMarkerEvent hitmark;
 			hitmark.weapontype = damageInfo.damageType;
