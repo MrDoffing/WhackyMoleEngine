@@ -2,22 +2,13 @@
 #include "SoundInstance.h"
 #include "AudioDebug.h"
 
-#include "ErrorLogger.h"		// Temp
-
-SoundInstance::SoundInstance(const SoundData& data, ALuint buffer, SoundID id)
+SoundInstance::SoundInstance(const SoundData& data, ALuint buffer, std::shared_ptr<SoundID> id)
 {
 	m_data = data;
 	m_id = id;
 
 	alCall(alGenSources, 1, &m_source);
 	alCall(alSourcei, m_source, AL_BUFFER, (ALint)buffer);
-
-	alCall(alSourcei, m_source, AL_SOURCE_RELATIVE, true);	// Should be false?
-
-
-	//ErrorLogger::log("Sound name: " + data.sound);
-	//ErrorLogger::log("Buffer " + std::to_string(buffer));
-	//ErrorLogger::log("Source: " + std::to_string(m_source));
 }
 
 void SoundInstance::clearModifiers(float masterVolume, float effectsVolume, float musicVolume)
@@ -74,79 +65,84 @@ void SoundInstance::applyMuffle(float maxObstructionDistance)
 	m_instancePitch *= pitch;
 }
 
-void SoundInstance::printImGuiText(bool deleted)
+void SoundInstance::printImGuiText(ImGuiMessageData& imGuiDebugPrint, bool simpleView, bool deleted)
 {
-	// TODO: Add a kill button
-	// TODO: Don't make a million strings inside the function?
-
-	std::string soundName_str = m_data.sound;
-	std::string source_str = "     Source: " + std::to_string(m_source);
-	std::string id_str = "     ID: " + std::to_string(m_id);
-	std::string state_str = "     State: ";
-	std::string instVolume_str = "     Instance Volume: " + std::to_string(m_instanceVolume);
-	std::string instPitch_str = "     Instance Pitch: " + std::to_string(m_instancePitch);
-	std::string looping_str = "     Looping: ";
-	std::string distance_str = "     Distance: " + std::to_string(m_distance);
-	std::string obstruction_str = "     Obstruction: " + std::to_string(m_obstruction);
-	std::string time_str = "     Time: ";
-	std::string effect_str = "     Effects enabled: ";
+	imGuiDebugPrint.soundName = m_data.sound;
+	imGuiDebugPrint.source =		"     Source: " + std::to_string(m_source);
+	imGuiDebugPrint.id =			"     Index: " + std::to_string(*m_id);
+	imGuiDebugPrint.state =			"     State: ";
+	imGuiDebugPrint.instVolume =	"     Instance Volume: " + std::to_string(m_instanceVolume);
+	imGuiDebugPrint.instPitch =		"     Instance Pitch: " + std::to_string(m_instancePitch);
+	imGuiDebugPrint.looping =		"     Looping: ";
+	imGuiDebugPrint.distance =		"     Distance: " + std::to_string(m_distance);
+	imGuiDebugPrint.position =		"     Position: (" + std::to_string(m_data.position.x) + ", " + std::to_string(m_data.position.y) + ", " + std::to_string(m_data.position.z) + ")";
+	imGuiDebugPrint.obstruction =	"     Obstruction: " + std::to_string(m_obstruction);
+	imGuiDebugPrint.time =			"     Time: ";
+	imGuiDebugPrint.effect =		"     Effects enabled: ";
 
 	if (m_data.effectsEnabled)
-		effect_str += "True";
+		imGuiDebugPrint.effect += "True";
 	else
-		effect_str += "False";
+		imGuiDebugPrint.effect += "False";
 
 	if (!deleted)
 		m_currentTimeOffset = getTimeOffset();
-	time_str += std::to_string(m_currentTimeOffset);
+	imGuiDebugPrint.time += std::to_string(m_currentTimeOffset);
 
-	if (isLooping())
-		looping_str += "True";
+	if (!deleted && isLooping())
+		imGuiDebugPrint.looping += "True";
 	else
-		looping_str += "False";
+		imGuiDebugPrint.looping += "False";
 
 	ALenum state;
-	alCall(alGetSourcei, m_source, AL_SOURCE_STATE, &state);
-
-	switch (state)
+	if (deleted)
 	{
-	case AL_INITIAL:
-		state_str += "Initial, " + std::to_string(state);
-		break;
+		imGuiDebugPrint.state += "Deleted";
+	}
+	else
+	{
+		alCall(alGetSourcei, m_source, AL_SOURCE_STATE, &state);
 
-	case AL_PLAYING:
-		state_str += "Playing, " + std::to_string(state);
-		break;
+		switch (state)
+		{
+		case AL_INITIAL:
+			imGuiDebugPrint.state += "Initial";
+			break;
 
-	case AL_PAUSED:
-		state_str += "Paused, " + std::to_string(state);
-		break;
+		case AL_PLAYING:
+			imGuiDebugPrint.state += "Playing";
+			break;
 
-	case AL_STOPPED:
-		state_str += "Stopped, " + std::to_string(state);
-		break;
+		case AL_PAUSED:
+			imGuiDebugPrint.state += "Paused";
+			break;
 
-	default:
-		state_str += "Uknown, " + std::to_string(state);
+		case AL_STOPPED:
+			imGuiDebugPrint.state += "Stopped";
+			break;
+
+		default:
+			imGuiDebugPrint.state += "Unkown";
+		}
 	}
 
-	//if (ImGui::TreeNode(soundName_str.c_str())) {
+	ImGui::Text(imGuiDebugPrint.soundName.c_str());
 
-	ImGui::Text(soundName_str.c_str());
-	ImGui::Text(source_str.c_str());
-	//ImGui::Text(id_str.c_str());
-	if (!deleted)
-		ImGui::Text(state_str.c_str());
-	ImGui::Text(instVolume_str.c_str());
-	ImGui::Text(instPitch_str.c_str());
-	//ImGui::Text(looping_str.c_str());
-	ImGui::Text(obstruction_str.c_str());
-	ImGui::Text(distance_str.c_str()); 
-	ImGui::Text(time_str.c_str());
-	ImGui::Text(effect_str.c_str());
+	if (!simpleView)
+	{
+		ImGui::Text(imGuiDebugPrint.source.c_str());
+		ImGui::Text(imGuiDebugPrint.id.c_str());
+		ImGui::Text(imGuiDebugPrint.state.c_str());
+		ImGui::Text(imGuiDebugPrint.looping.c_str());
+		ImGui::Text(imGuiDebugPrint.instVolume.c_str());
+		ImGui::Text(imGuiDebugPrint.instPitch.c_str());
+		ImGui::Text(imGuiDebugPrint.obstruction.c_str());
+		ImGui::Text(imGuiDebugPrint.distance.c_str());
+		ImGui::Text(imGuiDebugPrint.position.c_str());
+		ImGui::Text(imGuiDebugPrint.time.c_str());
+		ImGui::Text(imGuiDebugPrint.effect.c_str());
+	}
 
-		//ImGui::TreePop();
-	//}
 }
 
 bool SoundInstance::updateDeleteTimer(float dt)
@@ -177,6 +173,7 @@ void SoundInstance::release()
 		alCall(alDeleteSources, 1, &m_source);
 
 		m_source = 0;
+		*m_id = -1;
 	}
 }
 

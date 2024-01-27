@@ -2,37 +2,35 @@
 #include "Sound.h"
 
 
-#include "ErrorLogger.h"	// Remove?
-
-
 void Sound::createSound()
 {
-	id = ac->createSoundInstance(m_data);
+	m_id = m_ac->createSoundInstance(m_data);
 }
 
 Sound::Sound(std::string sound, SoundType type)
 {
-	ac = AudioController::getInstance();
+	m_ac = AudioController::getInstance();
 	setSound(sound, type);
 }
 
-Sound::Sound()	// Remove this constructor?
+Sound::Sound()
 {
-	ac = AudioController::getInstance();
+	m_ac = AudioController::getInstance();
+	m_id = std::make_shared<SoundID>(-1);
 }
 
 Sound::~Sound()
 {
-	int index = ac->findID(id);
+	int index = *m_id;
 	if (index >= 0)
 	{
-		ac->m_playlist[index].setLooping(false);
+		m_ac->m_playlist[index].setLooping(false);
 		m_data.looping = false;
 
-		ALenum state = ac->m_playlist[index].getState();
+		ALenum state = m_ac->m_playlist[index].getState();
 		if (state == AL_PAUSED || state == AL_INITIAL)
 		{
-			ac->m_playlist[index].stop();
+			m_ac->m_playlist[index].stop();
 		}
 	}
 
@@ -49,49 +47,49 @@ void Sound::play(bool loop)
 {
 	m_data.looping = loop;
 
-	int index = ac->findID(id);
+	int index = *m_id;
 	if (index >= 0)
 	{
-		ac->m_playlist[index].play();
-		ac->m_playlist[index].setLooping(loop);
+		m_ac->m_playlist[index].play();
+		m_ac->m_playlist[index].setLooping(loop);
 	}
 	else
 	{
 		createSound();
-		ac->m_playlist.back().play();
-		ac->m_playlist.back().setLooping(loop);
+		m_ac->m_playlist.back().play();
+		m_ac->m_playlist.back().setLooping(loop);
 	}
 }
 
 void Sound::pause()
 {
-	int index = ac->findID(id);
+	int index = *m_id;
 	if (index >= 0)
 	{
-		ac->m_playlist[index].pause();
+		m_ac->m_playlist[index].pause();
 	}
 }
 
 void Sound::stop()
 {
-	int index = ac->findID(id);
+	int index = *m_id;
 	if (index >= 0)
 	{
-		ac->m_playlist[index].stop();
+		m_ac->m_playlist[index].stop();
 	}
 }
 
 void Sound::setTimeOffset(float time)
 {
-	int index = ac->findID(id);
+	int index = *m_id;
 	if (index >= 0)
 	{
-		ac->m_playlist[index].setTimeOffset(time);
+		m_ac->m_playlist[index].setTimeOffset(time);
 	}
 	else
 	{
 		createSound();
-		ac->m_playlist.back().setTimeOffset(time);
+		m_ac->m_playlist.back().setTimeOffset(time);
 	}
 }
 
@@ -99,10 +97,10 @@ float Sound::getTimeOffset() const
 {
 	float time = 0.0;
 
-	int index = ac->findID(id);
+	int index = *m_id;
 	if (index >= 0)
 	{
-		time = ac->m_playlist[index].getTimeOffset();
+		time = m_ac->m_playlist[index].getTimeOffset();
 	}
 
 	return time;
@@ -112,10 +110,10 @@ void Sound::setVolume(float volume)
 {
 	m_data.volume = volume;
 
-	int index = ac->findID(id);
+	int index = *m_id;
 	if (index >= 0)
 	{
-		ac->m_playlist[index].setVolume(volume);
+		m_ac->m_playlist[index].setVolume(volume);
 	}
 }
 
@@ -128,10 +126,10 @@ void Sound::setPitch(float pitch)
 {
 	m_data.pitch = pitch;
 
-	int index = ac->findID(id);
+	int index = *m_id;
 	if (index >= 0)
 	{
-		ac->m_playlist[index].setPitch(pitch);
+		m_ac->m_playlist[index].setPitch(pitch);
 	}
 }
 
@@ -145,10 +143,10 @@ void Sound::setPosition(float3 position, bool relative)
 	m_data.position = position;
 	m_data.relative = relative;
 
-	int index = ac->findID(id);
+	int index = *m_id;
 	if (index >= 0)
 	{
-		ac->m_playlist[index].setPosition(position, relative);
+		m_ac->m_playlist[index].setPosition(position, relative);
 	}
 }
 
@@ -162,10 +160,10 @@ void Sound::setAttenuation(const AttenuationModel& model)
 	m_data.soundAttenuation = model;
 	m_data.effectsEnabled = true;
 
-	int index = ac->findID(id);
+	int index = *m_id;
 	if (index >= 0)
 	{
-		ac->m_playlist[index].setAttenuation(model);
+		m_ac->m_playlist[index].setAttenuation(model);
 	}
 }
 
@@ -190,10 +188,10 @@ void Sound::setOcclusionMuffle(float minVolume, float minPitch)
 	m_data.minObstructionVolume = minVolume;
 	m_data.minObstructionPitch = minPitch;
 
-	int index = ac->findID(id);
+	int index = *m_id;
 	if (index >= 0)
 	{
-		ac->m_playlist[index].setOcclusionMuffle(minVolume, minPitch);
+		m_ac->m_playlist[index].setOcclusionMuffle(minVolume, minPitch);
 	}
 }
 
@@ -201,10 +199,10 @@ void Sound::setEffects(bool enable)
 {
 	m_data.effectsEnabled = enable;
 
-	int index = ac->findID(id);
+	int index = *m_id;
 	if (index >= 0)
 	{
-		ac->m_playlist[index].setEffects(enable);
+		m_ac->m_playlist[index].setEffects(enable);
 	}
 }
 
@@ -246,10 +244,10 @@ bool Sound::isPlaying() const
 {
 	bool playing = false;
 
-	int index = ac->findID(id);
+	int index = *m_id;
 	if (index >= 0)
 	{
-		playing = ac->m_playlist[index].isPlaying();
+		playing = m_ac->m_playlist[index].isPlaying();
 	}
 
 	return playing;

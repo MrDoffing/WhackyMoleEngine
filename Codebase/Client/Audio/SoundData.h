@@ -1,7 +1,7 @@
 #pragma once
 #include "AttenuationFunctions.h"
 
-typedef size_t SoundID;
+typedef int SoundID;
 
 enum SoundType
 {

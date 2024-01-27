@@ -6,9 +6,25 @@ class SoundInstance
 private:
 	friend class AudioController;
 
+	struct ImGuiMessageData
+	{
+		std::string soundName;
+		std::string source =		"     Source: ";
+		std::string id =			"     ID: ";
+		std::string state =			"     State: ";
+		std::string instVolume =	"     Instance Volume: ";
+		std::string instPitch =		"     Instance Pitch: ";
+		std::string looping =		"     Looping: ";
+		std::string distance =		"     Distance: ";
+		std::string position =		"     Position: ";
+		std::string obstruction =	"     Obstruction: ";
+		std::string time =			"     Time: ";
+		std::string effect =		"     Effects enabled: ";
+	};
+
 	SoundData m_data;
 
-	SoundID m_id = 0;		// not needed, only need source?
+	std::shared_ptr<SoundID> m_id;
 	ALuint m_source = 0;
 	float m_instanceVolume = 1.0f;
 	float m_instancePitch = 1.0f;
@@ -19,13 +35,13 @@ private:
 	float m_distance = 0.0f; // Temp
 	float m_currentTimeOffset = 0.0f; // Temp?
 
-	SoundInstance(const SoundData& data, ALuint buffer, SoundID id);
+	SoundInstance(const SoundData& data, ALuint buffer, std::shared_ptr<SoundID> id);
 
 	void clearModifiers(float masterVolume, float effectsVolume, float musicVolume);
 	void applyAttenuation(const float3& listenerPosition);
 	void applyMuffle(float maxObstructionDistance);
 
-	void printImGuiText(bool deleted);
+	void printImGuiText(ImGuiMessageData& imGuiDebugPrint, bool simpleView, bool deleted);
 	bool updateDeleteTimer(float dt);
 
 public:

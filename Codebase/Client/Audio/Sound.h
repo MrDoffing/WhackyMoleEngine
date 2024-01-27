@@ -5,10 +5,10 @@
 class Sound
 {
 private:
-	AudioController* ac;
+	AudioController* m_ac;
 
 	SoundData m_data;
-	SoundID id = 0;
+	std::shared_ptr<SoundID> m_id;
 
 	void createSound();
 
@@ -19,7 +19,7 @@ public:
 
 	void setSound(std::string sound, SoundType type = SoundType::Effect);
 
-	void play(bool loop = false);	// TODO: make looping it's own function
+	void play(bool loop = false);	// TODO: make looping it's own function?
 	void pause();
 	void stop();
 

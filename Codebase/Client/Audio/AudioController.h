@@ -14,14 +14,13 @@ private:
 
 	// -- Private Variables --
 	static AudioController m_this;
-	SoundID m_idBank = 0;
 	std::mutex m_mtx;
 
 	EffectMixer* m_effectMixer = nullptr;
 	AudioFileManager m_audioFileManager;
 
-	ALCdevice* m_audioDevice;
-	ALCcontext* m_audioContext;
+	ALCdevice* m_audioDevice = nullptr;
+	ALCcontext* m_audioContext = nullptr;
 
 	ALuint m_effectSlot = 0;
 	ALuint m_effect = 0;
@@ -34,20 +33,19 @@ private:
 	float m_effectsVolume = 1.0f;
 
 	std::vector<SoundInstance> m_playlist;
-	std::vector<SoundInstance> m_deletedSounds;   // Used for debuging in ImGui 
+	std::vector<SoundInstance> m_deletedSounds;   // Used for debuging in ImGui
 	std::vector<std::shared_ptr<SoundEvent>> m_eventQueue;
 
 	// Obstruction
 	float m_maxObstructionDistance = 5.0f;
 
 	// -- Private Functions --
-	int findID(SoundID id) const;
-	
-	SoundID createSoundInstance(const SoundData& data);
+	std::shared_ptr <SoundID> createSoundInstance(const SoundData& data);
 	void deleteSound(unsigned int index);
 	void pushSoundEvent(std::shared_ptr<SoundEvent> soundEvent);
+	void getPresentationOrder(const std::vector<SoundInstance>& instances, std::vector<int>& presentationOrder);
 
-	SoundID genID();
+	SoundID generateID();
 
 	AudioController();
 

@@ -285,7 +285,7 @@ void Dynamite::explode()
 		}
 	}
 
-	m_fuseSound.pause();
+	m_fuseSound.stop();
 	m_explosionSound.setPosition(getPosition());
 	m_explosionSound.play();
 

@@ -6,26 +6,16 @@
 
 AudioController AudioController::m_this;
 
-int AudioController::findID(SoundID id) const
-{
-	for (int i = 0; i < m_playlist.size(); i++)
-	{
-		if (m_playlist[i].m_id == id)
-			return i;
-	}
-	return -1;
-}
-
-SoundID AudioController::createSoundInstance(const SoundData& data)
+std::shared_ptr<SoundID> AudioController::createSoundInstance(const SoundData& data)
 {
 	m_mtx.lock();
 
-	SoundID id = 0;
+	std::shared_ptr<SoundID> id = std::make_shared<SoundID>(-1);
 	ALuint buffer = m_audioFileManager.getSoundBuffer(data.sound);
 
 	if (buffer != 0)
 	{
-		id = genID();
+		*id = generateID();
 		SoundInstance instance(data, buffer, id);
 
 		///////////////////////// Move to a function? //////////////////////
@@ -41,6 +31,8 @@ SoundID AudioController::createSoundInstance(const SoundData& data)
 		float gain = Map(volume, 0.0f, 1.0f, m_minGain, m_maxGain);
 		alCall(alSourcef, instance.m_source, AL_GAIN, gain);
 		////////////////////////////////////////////////////////////////////
+
+		instance.setPosition(data.position, false);
 
 		m_playlist.push_back(instance);
 	}
@@ -64,6 +56,7 @@ void AudioController::deleteSound(unsigned int index)
 		if (index != m_playlist.size() - 1)
 		{
 			m_playlist[index] = m_playlist.back();
+			*m_playlist[index].m_id = index;
 		}
 
 		m_playlist.pop_back();
@@ -77,9 +70,34 @@ void AudioController::pushSoundEvent(std::shared_ptr<SoundEvent> soundEvent)
 	m_mtx.unlock();
 }
 
-SoundID AudioController::genID()
+void AudioController::getPresentationOrder(const std::vector<SoundInstance>& instances, std::vector<int>& presentationOrder)
 {
-	return ++m_idBank;
+	bool foundPosition = false;
+
+	for (unsigned int i = 0; i < instances.size(); i++)
+	{
+		foundPosition = false;
+
+		for (unsigned int j = 0; j < presentationOrder.size(); j++)
+		{
+			if (instances[i].getSource() < instances[ presentationOrder[j] ].getSource())
+			{
+				presentationOrder.insert(std::begin(presentationOrder) + j, i);
+				foundPosition = true;
+				break;
+			}
+		}
+
+		if (!foundPosition)
+		{
+			presentationOrder.push_back(i);
+		}
+	}
+}
+
+SoundID AudioController::generateID()
+{
+	return m_playlist.size();
 }
 
 AudioController::AudioController()
@@ -270,8 +288,7 @@ void AudioController::update(double dt)
 	Profiler::start("Update Sounds");
 	for (unsigned int i = 0; i < m_playlist.size(); i++)
 	{
-		alCall(alGetSourcei, m_playlist[i].m_source, AL_SOURCE_STATE, &state);
-
+		state = m_playlist[i].getState();
 
 		// Only update sounds that are actually playing
 		if (state == AL_PLAYING)
@@ -314,11 +331,11 @@ void AudioController::update(double dt)
 
 
 
-		float currentGain = 0.0f;
+		/*float currentGain = 0.0f;
 		alCall(alGetSourcef, m_playlist[i].m_source, AL_GAIN, &currentGain);
 
 		if (m_playlist[i].m_data.type != SoundType::Music)
-			ErrorLogger::log(m_playlist[i].m_data.sound + " calculated gain: " + std::to_string(gain) + ", current gain: " + std::to_string(gain));
+			ErrorLogger::log(m_playlist[i].m_data.sound + " calculated gain: " + std::to_string(gain) + ", current gain: " + std::to_string(gain));*/
 
 
 
@@ -387,6 +404,7 @@ void AudioController::quickPlay(std::string sound, float volume, float pitch)
 {
 	m_mtx.lock();
 
+	std::shared_ptr<SoundID> id = std::make_shared<SoundID>(-1);
 	ALuint buffer = m_audioFileManager.getSoundBuffer(sound);
 
 	if (buffer != 0)
@@ -397,7 +415,8 @@ void AudioController::quickPlay(std::string sound, float volume, float pitch)
 		data.pitch = pitch;
 		data.effectsEnabled = false;
 		
-		SoundInstance instance(data, buffer, genID());
+		*id = generateID();
+		SoundInstance instance(data, buffer, id);
 
 		///////////////////// Change or make function for setting position? /////////////////////
 		alCall(alSourcef, instance.m_source, AL_MAX_GAIN, m_maxGain);
@@ -424,6 +443,7 @@ void AudioController::quickPlay3D(std::string sound, float3 position, float volu
 {
 	m_mtx.lock();
 
+	std::shared_ptr<SoundID> id = std::make_shared<SoundID>(-1);
 	ALuint buffer = m_audioFileManager.getSoundBuffer(sound);
 
 	if (buffer != 0)
@@ -434,7 +454,8 @@ void AudioController::quickPlay3D(std::string sound, float3 position, float volu
 		data.pitch = pitch;
 		data.effectsEnabled = true;
 
-		SoundInstance instance(data, buffer, genID());
+		*id = generateID();
+		SoundInstance instance(data, buffer, id);
 		
 		///////////////////// Change or make function for setting position? /////////////////////
 		alCall(alSourcei, instance.m_source, AL_SOURCE_RELATIVE, false);
@@ -458,25 +479,98 @@ void AudioController::quickPlay3D(std::string sound, float3 position, float volu
 
 void AudioController::imGuiProperties(float dt)
 {
-	std::string header = "Sounds: " + std::to_string(m_playlist.size());
+	static SoundInstance::ImGuiMessageData imGuiDebugPrint;
+	static std::string searchString;
+	static bool showMusic = true, showEffect = true;
+	static bool simpleView = false;
+
+	std::vector<int> presentationOrderSounds;
+	std::vector<int> presentationOrderDeleted;
+	unsigned int index = 0;
+
+	getPresentationOrder(m_playlist, presentationOrderSounds);
+	getPresentationOrder(m_deletedSounds, presentationOrderDeleted);
+
+	ImGui::InputText("Search sound", &searchString);
+	ImGui::Text("Filter sound types");
+	ImGui::Checkbox("Show music", &showMusic);
+	ImGui::SameLine();
+	ImGui::Checkbox("Show SFX", &showEffect);
+
+	std::string header = "Number of Live Sound Instances: " + std::to_string(m_playlist.size());
+	ImGui::Text("                                                                        ");
 	ImGui::Text(header.c_str());
+	ImGui::Checkbox("Simple view", &simpleView);
+
+	ImGui::BeginColumns("Sounds", 2);
+
+	if (ImGui::Button("Flush all sounds"))
+	{
+		flush();
+		presentationOrderSounds.clear();
+	}
 
 	if (ImGui::TreeNode("Live Sounds")) {
 
-		for (unsigned int i = 0; i < m_playlist.size(); i++)
+		for (unsigned int i = 0; i < presentationOrderSounds.size(); i++)
 		{
-			if (m_playlist[i].m_data.type == SoundType::Effect)
-				m_playlist[i].printImGuiText(false);
+			index = presentationOrderSounds[i];
+
+			if ((showMusic  && m_playlist[index].m_data.type == SoundType::Music) || 
+				(showEffect && m_playlist[index].m_data.type == SoundType::Effect))
+			{
+				if (m_playlist[index].m_data.sound.find(searchString) != std::string::npos)
+				{
+					m_playlist[index].printImGuiText(imGuiDebugPrint, simpleView, false);
+
+					if (simpleView)
+					{
+						ImGui::SameLine();
+					}
+
+					if (ImGui::Button("Stop"))
+					{
+						m_playlist[index].stop();
+					}
+				}
+			}
 		}
 
 		ImGui::TreePop();
 	}
 
+	ImGui::NextColumn();
+
+	if (ImGui::Button("Clear all deleted sounds"))
+	{
+		m_deletedSounds.clear();
+		presentationOrderDeleted.clear();
+	}
+
 	if (ImGui::TreeNode("Deleted Sounds")) {
-		
-		for (unsigned int i = 0; i < m_deletedSounds.size(); i++)
+
+		for (unsigned int i = 0; i < presentationOrderDeleted.size(); i++)
 		{
-			m_deletedSounds[i].printImGuiText(true);
+			index = presentationOrderDeleted[i];
+
+			if ((showMusic  && m_deletedSounds[index].m_data.type == SoundType::Music) || 
+				(showEffect && m_deletedSounds[index].m_data.type == SoundType::Effect))
+			{
+				if (m_deletedSounds[index].m_data.sound.find(searchString) != std::string::npos)
+				{
+					m_deletedSounds[index].printImGuiText(imGuiDebugPrint, simpleView, true);
+
+					if (simpleView)
+					{
+						ImGui::SameLine();
+					}
+
+					if (ImGui::Button("Clear"))
+					{
+						m_deletedSounds[index].m_debugDeleteTimer = 0.0f;
+					}
+				}
+			}
 		}
 
 		ImGui::TreePop();
