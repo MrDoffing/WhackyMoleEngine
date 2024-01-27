@@ -206,39 +206,23 @@ void Sound::setEffects(bool enable)
 	}
 }
 
-//void Sound::fadeIn(double time)
-//{
-//	std::shared_ptr<SoundData> data = m_data.lock();
-//	if (data)
-//	{
-//		std::shared_ptr<SoundEvent> fadeInEv = std::make_shared<FadeIn>(m_data, time);
-//		AudioController::getInstance()->pushSoundEvent(fadeInEv);
-//	}
-//	else
-//		ErrorLogger::logWarning("(Sound) fadeIn was called but no valid SoundData is attached");
-//}
-
-void Sound::fadeIn(double time)		// temp
+void Sound::fadeIn(double time)
 {
-
+	int index = *m_id;
+	if (index >= 0)
+	{
+		m_ac->m_playlist[index].startFadeIn(time);
+	}
 }
 
-void Sound::fadeOut(double time)		// temp
+void Sound::fadeOut(double time)
 {
-
+	int index = *m_id;
+	if (index >= 0)
+	{
+		m_ac->m_playlist[index].startFadeOut(time);
+	}
 }
-
-//void Sound::fadeOut(double time)
-//{
-//	std::shared_ptr<SoundData> data = m_data.lock();
-//	if (data)
-//	{
-//		std::shared_ptr<SoundEvent> fadeOutEv = std::make_shared<FadeOut>(m_data, time);
-//		AudioController::getInstance()->pushSoundEvent(fadeOutEv);
-//	}
-//	else
-//		ErrorLogger::logWarning("(Sound) fadeOut was called but no valid SoundData is attached");
-//}
 
 bool Sound::isPlaying() const
 {

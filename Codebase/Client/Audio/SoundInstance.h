@@ -31,18 +31,24 @@ private:
 
 	float m_obstruction = 0.0f;
 
-	float m_debugDeleteTimer = 5.0f; // Used for debuging
+	double m_debugDeleteTimer = 5.0f; // Used for debuging
 	float m_distance = 0.0f; // Temp
 	float m_currentTimeOffset = 0.0f; // Temp?
+
+	double m_currentFadeInTime = 0.0f;
+	double m_maxFadeInTime = 0.0f;
+	double m_currentFadeOutTime = 0.0f;
+	double m_maxFadeOutTime = 0.0f;
 
 	SoundInstance(const SoundData& data, ALuint buffer, std::shared_ptr<SoundID> id);
 
 	void clearModifiers(float masterVolume, float effectsVolume, float musicVolume);
 	void applyAttenuation(const float3& listenerPosition);
 	void applyMuffle(float maxObstructionDistance);
+	void updateFadeInOut(double dt);
 
 	void printImGuiText(ImGuiMessageData& imGuiDebugPrint, bool simpleView, bool deleted);
-	bool updateDeleteTimer(float dt);
+	bool updateDeleteTimer(double dt);
 
 public:
 
@@ -67,12 +73,13 @@ public:
 	void setAttenuation(const AttenuationModel& model);
 	void setOcclusionMuffle(float minVolume, float minPitch);
 	void setEffects(bool enable);
-	//void fadeIn(double time);
-	//void fadeOut(double time);
 	bool isPlaying() const;
 	bool isLooping() const;
 	bool isRelative() const;
 	bool isEffectsEnabled() const;
+
+	void startFadeIn(double time);
+	void startFadeOut(double time);
 
 	void setObstruction(float obstruction); // make private and EnvironmentalAudioManager frien of SoundInstance?
 

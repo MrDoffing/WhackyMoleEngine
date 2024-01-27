@@ -63,13 +63,6 @@ void AudioController::deleteSound(unsigned int index)
 	}
 }
 
-void AudioController::pushSoundEvent(std::shared_ptr<SoundEvent> soundEvent)
-{
-	m_mtx.lock();
-	m_eventQueue.push_back(soundEvent);
-	m_mtx.unlock();
-}
-
 void AudioController::getPresentationOrder(const std::vector<SoundInstance>& instances, std::vector<int>& presentationOrder)
 {
 	bool foundPosition = false;
@@ -306,42 +299,16 @@ void AudioController::update(double dt)
 				if (m_playlist[i].m_obstruction > 0.0f)
 					m_playlist[i].applyMuffle(m_maxObstructionDistance);
 			}
+
+			m_playlist[i].updateFadeInOut(dt);
+
+			// Update volume and pitch based on the result from attenuation, muffle 
+			// and sound events.
+			float gain = Map(m_playlist[i].m_instanceVolume, 0.0f, 1.0f, m_minGain, m_maxGain);
+			alCall(alSourcef, m_playlist[i].m_source, AL_GAIN, gain);								// TODO: Make into some sort of function?
+			alCall(alSourcef, m_playlist[i].m_source, AL_PITCH, m_playlist[i].m_instancePitch);		// TODO: Make into some sort of function?
 		}
 	}
-
-	// Handle sound events
-	for (unsigned int i = 0; i < m_eventQueue.size(); i++)
-	{
-		if (m_eventQueue[i]->update(dt))
-		{
-			m_eventQueue.erase(m_eventQueue.begin() + i);
-			i--;
-		}
-	}
-
-	// Update volume and pitch based on the result from attenuation, muffle 
-	// and sound events.
-	for (unsigned int i = 0; i < m_playlist.size(); i++)
-	{
-		float gain = Map(m_playlist[i].m_instanceVolume, 0.0f, 1.0f, m_minGain, m_maxGain);
-
-		
-
-		alCall(alSourcef, m_playlist[i].m_source, AL_GAIN, gain);
-
-
-
-		/*float currentGain = 0.0f;
-		alCall(alGetSourcef, m_playlist[i].m_source, AL_GAIN, &currentGain);
-
-		if (m_playlist[i].m_data.type != SoundType::Music)
-			ErrorLogger::log(m_playlist[i].m_data.sound + " calculated gain: " + std::to_string(gain) + ", current gain: " + std::to_string(gain));*/
-
-
-
-		alCall(alSourcef, m_playlist[i].m_source, AL_PITCH, m_playlist[i].m_instancePitch);
-	}
-
 	Profiler::stop();
 
 #if DEV_MODE

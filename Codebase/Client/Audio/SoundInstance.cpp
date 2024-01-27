@@ -65,6 +65,35 @@ void SoundInstance::applyMuffle(float maxObstructionDistance)
 	m_instancePitch *= pitch;
 }
 
+void SoundInstance::updateFadeInOut(double dt)
+{
+	if (m_maxFadeInTime > 0.0)
+	{
+		m_currentFadeInTime = Clamp<double>(m_currentFadeInTime - dt, 0, m_maxFadeInTime);
+		float fadeVolume = 1 - (float)(m_currentFadeInTime / m_maxFadeInTime);
+		m_instanceVolume *= fadeVolume;
+
+		if (m_currentFadeInTime <= 0.0)
+		{
+			m_currentFadeInTime = 0.0;
+			m_maxFadeInTime = 0.0;
+		}
+	}
+
+	if (m_maxFadeOutTime > 0.0)
+	{
+		m_currentFadeOutTime = Clamp<double>(m_currentFadeOutTime - dt, 0, m_maxFadeOutTime);
+		float fadeVolume = (float)(m_currentFadeOutTime / m_maxFadeOutTime);
+		m_instanceVolume *= fadeVolume;
+
+		if (m_currentFadeOutTime <= 0.0)
+		{
+			m_currentFadeOutTime = 0.0;
+			m_maxFadeOutTime = 0.0;
+		}
+	}
+}
+
 void SoundInstance::printImGuiText(ImGuiMessageData& imGuiDebugPrint, bool simpleView, bool deleted)
 {
 	imGuiDebugPrint.soundName = m_data.sound;
@@ -145,12 +174,12 @@ void SoundInstance::printImGuiText(ImGuiMessageData& imGuiDebugPrint, bool simpl
 
 }
 
-bool SoundInstance::updateDeleteTimer(float dt)
+bool SoundInstance::updateDeleteTimer(double dt)
 {
 	bool timerFinished = false;
 
 	m_debugDeleteTimer -= dt;
-	if (m_debugDeleteTimer <= 0.0f)
+	if (m_debugDeleteTimer <= 0.0)
 	{
 		timerFinished = true;
 	}
@@ -309,6 +338,18 @@ bool SoundInstance::isRelative() const
 bool SoundInstance::isEffectsEnabled() const
 {
 	return m_data.effectsEnabled;
+}
+
+void SoundInstance::startFadeIn(double time)
+{
+	m_maxFadeInTime = time;
+	m_currentFadeInTime = time;
+}
+
+void SoundInstance::startFadeOut(double time)
+{
+	m_maxFadeOutTime = time;
+	m_currentFadeOutTime = time;
 }
 
 void SoundInstance::setObstruction(float obstruction)

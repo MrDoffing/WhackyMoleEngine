@@ -242,7 +242,6 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\SSAO.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\Sound.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\EnvironmentalAudioManager.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\SoundEvents.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\SoundLab.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\SoundInstance.h" />
   </ItemGroup>
@@ -494,7 +493,6 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\SSAO.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\Sound.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\EnvironmentalAudioManager.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\SoundEvents.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\SoundLab.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\SoundInstance.cpp" />
   </ItemGroup>

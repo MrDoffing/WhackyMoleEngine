@@ -1,6 +1,5 @@
 #pragma once
 #include "AttenuationFunctions.h"
-#include "SoundEvents.h"
 #include "SoundData.h"
 #include "EffectMixer.h"
 #include "AudioDebug.h"
@@ -34,7 +33,6 @@ private:
 
 	std::vector<SoundInstance> m_playlist;
 	std::vector<SoundInstance> m_deletedSounds;   // Used for debuging in ImGui
-	std::vector<std::shared_ptr<SoundEvent>> m_eventQueue;
 
 	// Obstruction
 	float m_maxObstructionDistance = 5.0f;
@@ -42,7 +40,6 @@ private:
 	// -- Private Functions --
 	std::shared_ptr <SoundID> createSoundInstance(const SoundData& data);
 	void deleteSound(unsigned int index);
-	void pushSoundEvent(std::shared_ptr<SoundEvent> soundEvent);
 	void getPresentationOrder(const std::vector<SoundInstance>& instances, std::vector<int>& presentationOrder);
 
 	SoundID generateID();
