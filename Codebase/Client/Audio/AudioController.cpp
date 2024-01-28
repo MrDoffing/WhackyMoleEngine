@@ -466,17 +466,17 @@ void AudioController::imGuiProperties(float dt)
 	
 	ImGui::Text("                                                                        ");
 	ImGui::Text("Print values:");
-	ImGui::Checkbox("	Show source id", &imGuiDebugPrint.source.show);
-	ImGui::Checkbox("	Show index", &imGuiDebugPrint.id.show);
-	ImGui::Checkbox("	Show state", &imGuiDebugPrint.state.show);
-	ImGui::Checkbox("	Show looping", &imGuiDebugPrint.looping.show);
-	ImGui::Checkbox("	Show instance volume", &imGuiDebugPrint.instVolume.show);
-	ImGui::Checkbox("	Show instance pitch", &imGuiDebugPrint.instPitch.show);
-	ImGui::Checkbox("	Show distance", &imGuiDebugPrint.distance.show);
-	ImGui::Checkbox("	Show position", &imGuiDebugPrint.position.show);
-	ImGui::Checkbox("	Show obstruction", &imGuiDebugPrint.obstruction.show);
-	ImGui::Checkbox("	Show effect", &imGuiDebugPrint.effect.show);
-	ImGui::Checkbox("	Show time", &imGuiDebugPrint.time.show);
+	ImGui::Checkbox("Show source id", &imGuiDebugPrint.source.show);
+	ImGui::Checkbox("Show index", &imGuiDebugPrint.id.show);
+	ImGui::Checkbox("Show state", &imGuiDebugPrint.state.show);
+	ImGui::Checkbox("Show looping", &imGuiDebugPrint.looping.show);
+	ImGui::Checkbox("Show instance volume", &imGuiDebugPrint.instVolume.show);
+	ImGui::Checkbox("Show instance pitch", &imGuiDebugPrint.instPitch.show);
+	ImGui::Checkbox("Show distance", &imGuiDebugPrint.distance.show);
+	ImGui::Checkbox("Show position", &imGuiDebugPrint.position.show);
+	ImGui::Checkbox("Show obstruction", &imGuiDebugPrint.obstruction.show);
+	ImGui::Checkbox("Show effect", &imGuiDebugPrint.effect.show);
+	ImGui::Checkbox("Show time", &imGuiDebugPrint.time.show);
 
 	ImGui::Text("");
 	std::string numOfSounds = "Number of Live Sound Instances: " + std::to_string(m_playlist.size());
