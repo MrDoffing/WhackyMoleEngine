@@ -6,20 +6,26 @@ class SoundInstance
 private:
 	friend class AudioController;
 
+	struct PrintEntry
+	{
+		bool show = true;
+		std::string label;
+	};
+
 	struct ImGuiMessageData
 	{
 		std::string soundName;
-		std::string source =		"     Source: ";
-		std::string id =			"     ID: ";
-		std::string state =			"     State: ";
-		std::string instVolume =	"     Instance Volume: ";
-		std::string instPitch =		"     Instance Pitch: ";
-		std::string looping =		"     Looping: ";
-		std::string distance =		"     Distance: ";
-		std::string position =		"     Position: ";
-		std::string obstruction =	"     Obstruction: ";
-		std::string time =			"     Time: ";
-		std::string effect =		"     Effects enabled: ";
+		PrintEntry source;
+		PrintEntry id;
+		PrintEntry state;
+		PrintEntry instVolume;
+		PrintEntry instPitch;
+		PrintEntry looping;
+		PrintEntry distance;
+		PrintEntry position;
+		PrintEntry obstruction;
+		PrintEntry time;
+		PrintEntry effect;
 	};
 
 	SoundData m_data;
@@ -47,7 +53,7 @@ private:
 	void applyMuffle(float maxObstructionDistance);
 	void updateFadeInOut(double dt);
 
-	void printImGuiText(ImGuiMessageData& imGuiDebugPrint, bool simpleView, bool deleted);
+	bool printImGuiText(ImGuiMessageData& imGuiDebugPrint, bool deleted);
 	bool updateDeleteTimer(double dt);
 
 public:

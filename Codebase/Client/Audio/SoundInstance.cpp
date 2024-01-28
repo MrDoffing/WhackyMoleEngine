@@ -94,39 +94,41 @@ void SoundInstance::updateFadeInOut(double dt)
 	}
 }
 
-void SoundInstance::printImGuiText(ImGuiMessageData& imGuiDebugPrint, bool simpleView, bool deleted)
+bool SoundInstance::printImGuiText(ImGuiMessageData& imGuiDebugPrint, bool deleted)
 {
+	bool removeSound = false;
+
 	imGuiDebugPrint.soundName = m_data.sound;
-	imGuiDebugPrint.source =		"     Source: " + std::to_string(m_source);
-	imGuiDebugPrint.id =			"     Index: " + std::to_string(*m_id);
-	imGuiDebugPrint.state =			"     State: ";
-	imGuiDebugPrint.instVolume =	"     Instance Volume: " + std::to_string(m_instanceVolume);
-	imGuiDebugPrint.instPitch =		"     Instance Pitch: " + std::to_string(m_instancePitch);
-	imGuiDebugPrint.looping =		"     Looping: ";
-	imGuiDebugPrint.distance =		"     Distance: " + std::to_string(m_distance);
-	imGuiDebugPrint.position =		"     Position: (" + std::to_string(m_data.position.x) + ", " + std::to_string(m_data.position.y) + ", " + std::to_string(m_data.position.z) + ")";
-	imGuiDebugPrint.obstruction =	"     Obstruction: " + std::to_string(m_obstruction);
-	imGuiDebugPrint.time =			"     Time: ";
-	imGuiDebugPrint.effect =		"     Effects enabled: ";
+	imGuiDebugPrint.source.label =		"     Source: " + std::to_string(m_source);
+	imGuiDebugPrint.id.label =			"     Index: " + std::to_string(*m_id);
+	imGuiDebugPrint.state.label =		"     State: ";
+	imGuiDebugPrint.instVolume.label =	"     Instance Volume: " + std::to_string(m_instanceVolume);
+	imGuiDebugPrint.instPitch.label =	"     Instance Pitch: " + std::to_string(m_instancePitch);
+	imGuiDebugPrint.looping.label =		"     Looping: ";
+	imGuiDebugPrint.distance.label =	"     Distance: " + std::to_string(m_distance);
+	imGuiDebugPrint.position.label =	"     Position: (" + std::to_string(m_data.position.x) + ", " + std::to_string(m_data.position.y) + ", " + std::to_string(m_data.position.z) + ")";
+	imGuiDebugPrint.obstruction.label =	"     Obstruction: " + std::to_string(m_obstruction);
+	imGuiDebugPrint.time.label =		"     Time: ";
+	imGuiDebugPrint.effect.label =		"     Effects enabled: ";
 
 	if (m_data.effectsEnabled)
-		imGuiDebugPrint.effect += "True";
+		imGuiDebugPrint.effect.label += "True";
 	else
-		imGuiDebugPrint.effect += "False";
+		imGuiDebugPrint.effect.label += "False";
 
 	if (!deleted)
 		m_currentTimeOffset = getTimeOffset();
-	imGuiDebugPrint.time += std::to_string(m_currentTimeOffset);
+	imGuiDebugPrint.time.label += std::to_string(m_currentTimeOffset);
 
 	if (!deleted && isLooping())
-		imGuiDebugPrint.looping += "True";
+		imGuiDebugPrint.looping.label += "True";
 	else
-		imGuiDebugPrint.looping += "False";
+		imGuiDebugPrint.looping.label += "False";
 
 	ALenum state;
 	if (deleted)
 	{
-		imGuiDebugPrint.state += "Deleted";
+		imGuiDebugPrint.state.label += "Deleted";
 	}
 	else
 	{
@@ -135,43 +137,58 @@ void SoundInstance::printImGuiText(ImGuiMessageData& imGuiDebugPrint, bool simpl
 		switch (state)
 		{
 		case AL_INITIAL:
-			imGuiDebugPrint.state += "Initial";
+			imGuiDebugPrint.state.label += "Initial";
 			break;
 
 		case AL_PLAYING:
-			imGuiDebugPrint.state += "Playing";
+			imGuiDebugPrint.state.label += "Playing";
 			break;
 
 		case AL_PAUSED:
-			imGuiDebugPrint.state += "Paused";
+			imGuiDebugPrint.state.label += "Paused";
 			break;
 
 		case AL_STOPPED:
-			imGuiDebugPrint.state += "Stopped";
+			imGuiDebugPrint.state.label += "Stopped";
 			break;
 
 		default:
-			imGuiDebugPrint.state += "Unkown";
+			imGuiDebugPrint.state.label += "Unkown";
 		}
 	}
 
+
+	if (ImGui::Button("Remove"))
+	{
+		removeSound = true;
+	}
+	ImGui::SameLine();
 	ImGui::Text(imGuiDebugPrint.soundName.c_str());
 
-	if (!simpleView)
-	{
-		ImGui::Text(imGuiDebugPrint.source.c_str());
-		ImGui::Text(imGuiDebugPrint.id.c_str());
-		ImGui::Text(imGuiDebugPrint.state.c_str());
-		ImGui::Text(imGuiDebugPrint.looping.c_str());
-		ImGui::Text(imGuiDebugPrint.instVolume.c_str());
-		ImGui::Text(imGuiDebugPrint.instPitch.c_str());
-		ImGui::Text(imGuiDebugPrint.obstruction.c_str());
-		ImGui::Text(imGuiDebugPrint.distance.c_str());
-		ImGui::Text(imGuiDebugPrint.position.c_str());
-		ImGui::Text(imGuiDebugPrint.time.c_str());
-		ImGui::Text(imGuiDebugPrint.effect.c_str());
-	}
+	if (imGuiDebugPrint.source.show)
+		ImGui::Text(imGuiDebugPrint.source.label.c_str());
+	if (imGuiDebugPrint.id.show)
+		ImGui::Text(imGuiDebugPrint.id.label.c_str());
+	if (imGuiDebugPrint.state.show)
+		ImGui::Text(imGuiDebugPrint.state.label.c_str());
+	if (imGuiDebugPrint.looping.show)
+		ImGui::Text(imGuiDebugPrint.looping.label.c_str());
+	if (imGuiDebugPrint.instVolume.show)
+		ImGui::Text(imGuiDebugPrint.instVolume.label.c_str());
+	if (imGuiDebugPrint.instPitch.show)
+		ImGui::Text(imGuiDebugPrint.instPitch.label.c_str());
+	if (imGuiDebugPrint.obstruction.show)
+		ImGui::Text(imGuiDebugPrint.obstruction.label.c_str());
+	if (imGuiDebugPrint.distance.show)
+		ImGui::Text(imGuiDebugPrint.distance.label.c_str());
+	if (imGuiDebugPrint.position.show)
+		ImGui::Text(imGuiDebugPrint.position.label.c_str());
+	if (imGuiDebugPrint.effect.show)
+		ImGui::Text(imGuiDebugPrint.effect.label.c_str());
+	if (imGuiDebugPrint.time.show)
+		ImGui::Text(imGuiDebugPrint.time.label.c_str());
 
+	return removeSound;
 }
 
 bool SoundInstance::updateDeleteTimer(double dt)

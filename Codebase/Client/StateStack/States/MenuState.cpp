@@ -97,7 +97,7 @@ void MenuState::play()
 
 void MenuState::pause()
 {
-	m_menuMusic.pause();
+	m_menuMusic.stop();
 }
 
 void MenuState::restart()

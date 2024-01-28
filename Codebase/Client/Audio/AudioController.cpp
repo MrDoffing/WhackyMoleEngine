@@ -22,7 +22,7 @@ std::shared_ptr<SoundID> AudioController::createSoundInstance(const SoundData& d
 		alCall(alSourcef, instance.m_source, AL_MAX_GAIN, m_maxGain);
 		alCall(alSourcef, instance.m_source, AL_MIN_GAIN, m_minGain);
 
-		float volume = m_masterVolume;						// Include "normal" volume?
+		float volume = m_masterVolume * data.volume;
 		if (instance.m_data.type == SoundType::Effect)
 			volume *= m_effectsVolume;
 		else
@@ -449,7 +449,6 @@ void AudioController::imGuiProperties(float dt)
 	static SoundInstance::ImGuiMessageData imGuiDebugPrint;
 	static std::string searchString;
 	static bool showMusic = true, showEffect = true;
-	static bool simpleView = false;
 
 	std::vector<int> presentationOrderSounds;
 	std::vector<int> presentationOrderDeleted;
@@ -464,10 +463,24 @@ void AudioController::imGuiProperties(float dt)
 	ImGui::SameLine();
 	ImGui::Checkbox("Show SFX", &showEffect);
 
-	std::string header = "Number of Live Sound Instances: " + std::to_string(m_playlist.size());
+	
 	ImGui::Text("                                                                        ");
-	ImGui::Text(header.c_str());
-	ImGui::Checkbox("Simple view", &simpleView);
+	ImGui::Text("Print values:");
+	ImGui::Checkbox("	Show source id", &imGuiDebugPrint.source.show);
+	ImGui::Checkbox("	Show index", &imGuiDebugPrint.id.show);
+	ImGui::Checkbox("	Show state", &imGuiDebugPrint.state.show);
+	ImGui::Checkbox("	Show looping", &imGuiDebugPrint.looping.show);
+	ImGui::Checkbox("	Show instance volume", &imGuiDebugPrint.instVolume.show);
+	ImGui::Checkbox("	Show instance pitch", &imGuiDebugPrint.instPitch.show);
+	ImGui::Checkbox("	Show distance", &imGuiDebugPrint.distance.show);
+	ImGui::Checkbox("	Show position", &imGuiDebugPrint.position.show);
+	ImGui::Checkbox("	Show obstruction", &imGuiDebugPrint.obstruction.show);
+	ImGui::Checkbox("	Show effect", &imGuiDebugPrint.effect.show);
+	ImGui::Checkbox("	Show time", &imGuiDebugPrint.time.show);
+
+	ImGui::Text("");
+	std::string numOfSounds = "Number of Live Sound Instances: " + std::to_string(m_playlist.size());
+	ImGui::Text(numOfSounds.c_str());
 
 	ImGui::BeginColumns("Sounds", 2);
 
@@ -488,14 +501,7 @@ void AudioController::imGuiProperties(float dt)
 			{
 				if (m_playlist[index].m_data.sound.find(searchString) != std::string::npos)
 				{
-					m_playlist[index].printImGuiText(imGuiDebugPrint, simpleView, false);
-
-					if (simpleView)
-					{
-						ImGui::SameLine();
-					}
-
-					if (ImGui::Button("Stop"))
+					if (m_playlist[index].printImGuiText(imGuiDebugPrint, false))
 					{
 						m_playlist[index].stop();
 					}
@@ -525,14 +531,7 @@ void AudioController::imGuiProperties(float dt)
 			{
 				if (m_deletedSounds[index].m_data.sound.find(searchString) != std::string::npos)
 				{
-					m_deletedSounds[index].printImGuiText(imGuiDebugPrint, simpleView, true);
-
-					if (simpleView)
-					{
-						ImGui::SameLine();
-					}
-
-					if (ImGui::Button("Clear"))
+					if (m_deletedSounds[index].printImGuiText(imGuiDebugPrint, true))
 					{
 						m_deletedSounds[index].m_debugDeleteTimer = 0.0f;
 					}
