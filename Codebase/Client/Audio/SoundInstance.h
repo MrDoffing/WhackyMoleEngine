@@ -12,9 +12,10 @@ private:
 		std::string label;
 	};
 
-	struct ImGuiMessageData
+	struct DebugPrintData
 	{
 		std::string soundName;
+		PrintEntry type;
 		PrintEntry source;
 		PrintEntry id;
 		PrintEntry state;
@@ -23,6 +24,7 @@ private:
 		PrintEntry looping;
 		PrintEntry distance;
 		PrintEntry position;
+		PrintEntry relative;
 		PrintEntry obstruction;
 		PrintEntry time;
 		PrintEntry effect;
@@ -38,8 +40,8 @@ private:
 	float m_obstruction = 0.0f;
 
 	double m_debugDeleteTimer = 5.0f; // Used for debuging
-	float m_distance = 0.0f; // Temp
-	float m_currentTimeOffset = 0.0f; // Temp?
+	float m_distance = 0.0f;
+	float m_currentTimeOffset = 0.0f;
 
 	double m_currentFadeInTime = 0.0f;
 	double m_maxFadeInTime = 0.0f;
@@ -48,28 +50,38 @@ private:
 
 	SoundInstance(const SoundData& data, ALuint buffer, std::shared_ptr<SoundID> id);
 
-	void clearModifiers(float masterVolume, float effectsVolume, float musicVolume);
-	void applyAttenuation(const float3& listenerPosition);
-	void applyMuffle(float maxObstructionDistance);
-	void updateFadeInOut(double dt);
-
-	bool printImGuiText(ImGuiMessageData& imGuiDebugPrint, bool deleted);
-	bool updateDeleteTimer(double dt);
-
 public:
 
 	~SoundInstance();
 	void release();
 
+	void startFadeIn(double time);
+	void startFadeOut(double time);
+	void clearModifiers(float masterVolume, float effectsVolume, float musicVolume);
+	void applyAttenuation(const float3& listenerPosition);
+	void applyMuffle(float maxObstructionDistance);
+	void updateFadeInOut(double dt);
+	bool printImGuiText(DebugPrintData& imGuiDebugData, bool deleted);
+	bool updateDeleteTimer(double dt);
+
+	// OpenAL calls
 	void play();
 	void pause();
 	void stop();
-	ALuint getSource() const;
 	ALenum getState() const;
-	void setLooping(bool looping);
 	void setTimeOffset(float time);
 	float getTimeOffset() const;
+	void setBuffer(ALuint buffer);
+	ALuint getBuffer() const;
+	void setLooping(bool looping);
+	bool isLooping() const;
+	bool isPlaying() const;
+	bool isRelative() const;
 
+	// SoundData and member variables
+	ALuint getSource() const;
+	void setType(SoundType type);
+	SoundType getType() const;
 	void setVolume(float volume);
 	float getVolume() const;
 	void setPitch(float pitch);
@@ -78,16 +90,8 @@ public:
 	float3 getPosition() const;
 	void setAttenuation(const AttenuationModel& model);
 	void setOcclusionMuffle(float minVolume, float minPitch);
+	void setObstruction(float obstruction);
 	void setEffects(bool enable);
-	bool isPlaying() const;
-	bool isLooping() const;
-	bool isRelative() const;
 	bool isEffectsEnabled() const;
-
-	void startFadeIn(double time);
-	void startFadeOut(double time);
-
-	void setObstruction(float obstruction); // make private and EnvironmentalAudioManager frien of SoundInstance?
-
 };
 

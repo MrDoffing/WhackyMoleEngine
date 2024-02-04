@@ -32,7 +32,7 @@ std::shared_ptr<SoundID> AudioController::createSoundInstance(const SoundData& d
 		alCall(alSourcef, instance.m_source, AL_GAIN, gain);
 		////////////////////////////////////////////////////////////////////
 
-		instance.setPosition(data.position, false);
+		instance.setPosition(data.position, data.relative);
 
 		m_playlist.push_back(instance);
 	}
@@ -302,8 +302,7 @@ void AudioController::update(double dt)
 
 			m_playlist[i].updateFadeInOut(dt);
 
-			// Update volume and pitch based on the result from attenuation, muffle 
-			// and sound events.
+			// Update volume and pitch based on the result from attenuation, muffle, and fade.
 			float gain = Map(m_playlist[i].m_instanceVolume, 0.0f, 1.0f, m_minGain, m_maxGain);
 			alCall(alSourcef, m_playlist[i].m_source, AL_GAIN, gain);								// TODO: Make into some sort of function?
 			alCall(alSourcef, m_playlist[i].m_source, AL_PITCH, m_playlist[i].m_instancePitch);		// TODO: Make into some sort of function?
@@ -380,12 +379,14 @@ void AudioController::quickPlay(std::string sound, float volume, float pitch)
 		data.sound = sound;
 		data.volume = volume;
 		data.pitch = pitch;
+		data.relative = true;
 		data.effectsEnabled = false;
 		
 		*id = generateID();
 		SoundInstance instance(data, buffer, id);
 
 		///////////////////// Change or make function for setting position? /////////////////////
+		alCall(alSourcei, instance.m_source, AL_SOURCE_RELATIVE, data.relative);
 		alCall(alSourcef, instance.m_source, AL_MAX_GAIN, m_maxGain);
 		alCall(alSourcef, instance.m_source, AL_MIN_GAIN, m_minGain);
 
@@ -419,13 +420,14 @@ void AudioController::quickPlay3D(std::string sound, float3 position, float volu
 		data.sound = sound;
 		data.volume = volume;
 		data.pitch = pitch;
+		data.relative = false;
 		data.effectsEnabled = true;
 
 		*id = generateID();
 		SoundInstance instance(data, buffer, id);
 		
 		///////////////////// Change or make function for setting position? /////////////////////
-		alCall(alSourcei, instance.m_source, AL_SOURCE_RELATIVE, false);
+		alCall(alSourcei, instance.m_source, AL_SOURCE_RELATIVE, data.relative);
 		alCall(alSource3f, instance.m_source, AL_POSITION, position.x, position.y, -position.z);
 		alCall(alSourcef, instance.m_source, AL_MAX_GAIN, m_maxGain);
 		alCall(alSourcef, instance.m_source, AL_MIN_GAIN, m_minGain);
@@ -446,7 +448,7 @@ void AudioController::quickPlay3D(std::string sound, float3 position, float volu
 
 void AudioController::imGuiProperties(float dt)
 {
-	static SoundInstance::ImGuiMessageData imGuiDebugPrint;
+	static SoundInstance::DebugPrintData imGuiDebugData;
 	static std::string searchString;
 	static bool showMusic = true, showEffect = true;
 
@@ -465,18 +467,22 @@ void AudioController::imGuiProperties(float dt)
 
 	
 	ImGui::Text("                                                                        ");
-	ImGui::Text("Print values:");
-	ImGui::Checkbox("Show source id", &imGuiDebugPrint.source.show);
-	ImGui::Checkbox("Show index", &imGuiDebugPrint.id.show);
-	ImGui::Checkbox("Show state", &imGuiDebugPrint.state.show);
-	ImGui::Checkbox("Show looping", &imGuiDebugPrint.looping.show);
-	ImGui::Checkbox("Show instance volume", &imGuiDebugPrint.instVolume.show);
-	ImGui::Checkbox("Show instance pitch", &imGuiDebugPrint.instPitch.show);
-	ImGui::Checkbox("Show distance", &imGuiDebugPrint.distance.show);
-	ImGui::Checkbox("Show position", &imGuiDebugPrint.position.show);
-	ImGui::Checkbox("Show obstruction", &imGuiDebugPrint.obstruction.show);
-	ImGui::Checkbox("Show effect", &imGuiDebugPrint.effect.show);
-	ImGui::Checkbox("Show time", &imGuiDebugPrint.time.show);
+	if (ImGui::TreeNode("Print values")) {
+		ImGui::Checkbox("Show type", &imGuiDebugData.type.show);
+		ImGui::Checkbox("Show source id", &imGuiDebugData.source.show);
+		ImGui::Checkbox("Show index", &imGuiDebugData.id.show);
+		ImGui::Checkbox("Show state", &imGuiDebugData.state.show);
+		ImGui::Checkbox("Show looping", &imGuiDebugData.looping.show);
+		ImGui::Checkbox("Show instance volume", &imGuiDebugData.instVolume.show);
+		ImGui::Checkbox("Show instance pitch", &imGuiDebugData.instPitch.show);
+		ImGui::Checkbox("Show distance", &imGuiDebugData.distance.show);
+		ImGui::Checkbox("Show position", &imGuiDebugData.position.show);
+		ImGui::Checkbox("Show relative", &imGuiDebugData.relative.show);
+		ImGui::Checkbox("Show obstruction", &imGuiDebugData.obstruction.show);
+		ImGui::Checkbox("Show effect", &imGuiDebugData.effect.show);
+		ImGui::Checkbox("Show time", &imGuiDebugData.time.show);
+		ImGui::TreePop();
+	}
 
 	ImGui::Text("");
 	std::string numOfSounds = "Number of Live Sound Instances: " + std::to_string(m_playlist.size());
@@ -501,7 +507,7 @@ void AudioController::imGuiProperties(float dt)
 			{
 				if (m_playlist[index].m_data.sound.find(searchString) != std::string::npos)
 				{
-					if (m_playlist[index].printImGuiText(imGuiDebugPrint, false))
+					if (m_playlist[index].printImGuiText(imGuiDebugData, false))
 					{
 						m_playlist[index].stop();
 					}
@@ -531,7 +537,7 @@ void AudioController::imGuiProperties(float dt)
 			{
 				if (m_deletedSounds[index].m_data.sound.find(searchString) != std::string::npos)
 				{
-					if (m_deletedSounds[index].printImGuiText(imGuiDebugPrint, true))
+					if (m_deletedSounds[index].printImGuiText(imGuiDebugData, true))
 					{
 						m_deletedSounds[index].m_debugDeleteTimer = 0.0f;
 					}

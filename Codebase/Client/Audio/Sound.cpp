@@ -7,16 +7,21 @@ void Sound::createSound()
 	m_id = m_ac->createSoundInstance(m_data);
 }
 
-Sound::Sound(std::string sound, SoundType type)
+void Sound::initialize()
 {
 	m_ac = AudioController::getInstance();
+	m_id = std::make_shared<SoundID>(-1);
+}
+
+Sound::Sound(std::string sound, SoundType type)
+{
+	initialize();
 	setSound(sound, type);
 }
 
 Sound::Sound()
 {
-	m_ac = AudioController::getInstance();
-	m_id = std::make_shared<SoundID>(-1);
+	initialize();
 }
 
 Sound::~Sound()
@@ -25,7 +30,6 @@ Sound::~Sound()
 	if (index >= 0)
 	{
 		m_ac->m_playlist[index].setLooping(false);
-		m_data.looping = false;
 
 		ALenum state = m_ac->m_playlist[index].getState();
 		if (state == AL_PAUSED || state == AL_INITIAL)
@@ -36,16 +40,26 @@ Sound::~Sound()
 
 }
 
-void Sound::setSound(std::string sound, SoundType type) 	// TODO: make function change buffer etc
+void Sound::setSound(std::string sound, SoundType type)
 {
-	// Need to load new buffer etc? Maybe remove this function?
 	m_data.sound = sound;
 	m_data.type = type;
+
+	int index = *m_id;
+	if (index >= 0)
+	{
+		ALuint buffer = m_ac->m_audioFileManager.getSoundBuffer(sound);
+
+		if (buffer != 0)
+		{
+			m_ac->m_playlist[index].setBuffer(buffer);
+		}
+		m_ac->m_playlist[index].setType(type);
+	}
 }
 
 void Sound::play(bool loop)
 {
-	m_data.looping = loop;
 
 	int index = *m_id;
 	if (index >= 0)
@@ -239,7 +253,15 @@ bool Sound::isPlaying() const
 
 bool Sound::isLooping() const
 {
-	return m_data.looping;
+	bool looping = false;
+
+	int index = *m_id;
+	if (index >= 0)
+	{
+		looping = m_ac->m_playlist[index].isLooping();
+	}
+
+	return looping;
 }
 
 bool Sound::isRelative() const

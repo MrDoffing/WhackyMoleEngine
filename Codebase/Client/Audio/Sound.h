@@ -11,6 +11,7 @@ private:
 	std::shared_ptr<SoundID> m_id;
 
 	void createSound();
+	void initialize();
 
 public:
 	Sound(std::string sound, SoundType type = SoundType::Effect);
@@ -19,8 +20,12 @@ public:
 
 	void setSound(std::string sound, SoundType type = SoundType::Effect);
 
-	void play(bool loop = false);	// TODO: make looping it's own function?
+	void play(bool loop = false);
+	// Will pause the sound and can be resumed at current time by using play. Idealy use
+	// the stop function if resume playing at current time is not relavent.
 	void pause();
+	// Will stop the sound from playing, remove the sound instance, and rewind time offset 
+	// back to zero.
 	void stop();
 
 	// Will fade in the volume of the sound over a specified time. The sounds needs to be

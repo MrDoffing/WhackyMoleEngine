@@ -8,7 +8,44 @@ SoundInstance::SoundInstance(const SoundData& data, ALuint buffer, std::shared_p
 	m_id = id;
 
 	alCall(alGenSources, 1, &m_source);
-	alCall(alSourcei, m_source, AL_BUFFER, (ALint)buffer);
+	setBuffer(buffer);
+}
+
+
+
+
+SoundInstance::~SoundInstance()
+{
+
+}
+
+void SoundInstance::release()
+{
+	if (m_source != 0)
+	{
+		alCall(alSourceStop, m_source);
+		alCall(alSource3i, m_source, AL_AUXILIARY_SEND_FILTER, 1, 0, NULL);
+		alCall(alSourcei, m_source, AL_BUFFER, 0);
+		alCall(alDeleteSources, 1, &m_source);
+
+		m_source = 0;
+		*m_id = -1;
+	}
+}
+
+
+
+
+void SoundInstance::startFadeIn(double time)
+{
+	m_maxFadeInTime = time;
+	m_currentFadeInTime = time;
+}
+
+void SoundInstance::startFadeOut(double time)
+{
+	m_maxFadeOutTime = time;
+	m_currentFadeOutTime = time;
 }
 
 void SoundInstance::clearModifiers(float masterVolume, float effectsVolume, float musicVolume)
@@ -94,41 +131,61 @@ void SoundInstance::updateFadeInOut(double dt)
 	}
 }
 
-bool SoundInstance::printImGuiText(ImGuiMessageData& imGuiDebugPrint, bool deleted)
+bool SoundInstance::printImGuiText(DebugPrintData& imGuiDebugData, bool deleted)
 {
 	bool removeSound = false;
 
-	imGuiDebugPrint.soundName = m_data.sound;
-	imGuiDebugPrint.source.label =		"     Source: " + std::to_string(m_source);
-	imGuiDebugPrint.id.label =			"     Index: " + std::to_string(*m_id);
-	imGuiDebugPrint.state.label =		"     State: ";
-	imGuiDebugPrint.instVolume.label =	"     Instance Volume: " + std::to_string(m_instanceVolume);
-	imGuiDebugPrint.instPitch.label =	"     Instance Pitch: " + std::to_string(m_instancePitch);
-	imGuiDebugPrint.looping.label =		"     Looping: ";
-	imGuiDebugPrint.distance.label =	"     Distance: " + std::to_string(m_distance);
-	imGuiDebugPrint.position.label =	"     Position: (" + std::to_string(m_data.position.x) + ", " + std::to_string(m_data.position.y) + ", " + std::to_string(m_data.position.z) + ")";
-	imGuiDebugPrint.obstruction.label =	"     Obstruction: " + std::to_string(m_obstruction);
-	imGuiDebugPrint.time.label =		"     Time: ";
-	imGuiDebugPrint.effect.label =		"     Effects enabled: ";
+	imGuiDebugData.soundName = m_data.sound;
+	imGuiDebugData.type.label =			"     Type: ";
+	imGuiDebugData.source.label =		"     Source: " + std::to_string(m_source);
+	imGuiDebugData.id.label =			"     Index: " + std::to_string(*m_id);
+	imGuiDebugData.state.label =		"     State: ";
+	imGuiDebugData.instVolume.label =	"     Instance Volume: " + std::to_string(m_instanceVolume);
+	imGuiDebugData.instPitch.label =	"     Instance Pitch: " + std::to_string(m_instancePitch);
+	imGuiDebugData.looping.label =		"     Looping: ";
+	imGuiDebugData.distance.label =		"     Distance: " + std::to_string(m_distance);
+	imGuiDebugData.position.label =		"     Position: (" + std::to_string(m_data.position.x) + ", " + std::to_string(m_data.position.y) + ", " + std::to_string(m_data.position.z) + ")";
+	imGuiDebugData.relative.label =		"     Relative position: ";
+	imGuiDebugData.obstruction.label =	"     Obstruction: " + std::to_string(m_obstruction);
+	imGuiDebugData.time.label =			"     Time: ";
+	imGuiDebugData.effect.label =		"     Effects enabled: ";
 
 	if (m_data.effectsEnabled)
-		imGuiDebugPrint.effect.label += "True";
+		imGuiDebugData.effect.label += "True";
 	else
-		imGuiDebugPrint.effect.label += "False";
+		imGuiDebugData.effect.label += "False";
 
 	if (!deleted)
 		m_currentTimeOffset = getTimeOffset();
-	imGuiDebugPrint.time.label += std::to_string(m_currentTimeOffset);
+	imGuiDebugData.time.label += std::to_string(m_currentTimeOffset);
 
 	if (!deleted && isLooping())
-		imGuiDebugPrint.looping.label += "True";
+		imGuiDebugData.looping.label += "True";
 	else
-		imGuiDebugPrint.looping.label += "False";
+		imGuiDebugData.looping.label += "False";
+
+	if (m_data.relative)
+		imGuiDebugData.relative.label += "True";
+	else
+		imGuiDebugData.relative.label += "False";
+
+	switch (m_data.type)
+	{
+	case SoundType::Effect:
+		imGuiDebugData.type.label += "Effect";
+		break;
+	case SoundType::Music:
+		imGuiDebugData.type.label += "Music";
+			break;
+	default:
+		imGuiDebugData.type.label += "Unkown";
+		break;
+	}
 
 	ALenum state;
 	if (deleted)
 	{
-		imGuiDebugPrint.state.label += "Deleted";
+		imGuiDebugData.state.label += "Deleted";
 	}
 	else
 	{
@@ -137,23 +194,23 @@ bool SoundInstance::printImGuiText(ImGuiMessageData& imGuiDebugPrint, bool delet
 		switch (state)
 		{
 		case AL_INITIAL:
-			imGuiDebugPrint.state.label += "Initial";
+			imGuiDebugData.state.label += "Initial";
 			break;
 
 		case AL_PLAYING:
-			imGuiDebugPrint.state.label += "Playing";
+			imGuiDebugData.state.label += "Playing";
 			break;
 
 		case AL_PAUSED:
-			imGuiDebugPrint.state.label += "Paused";
+			imGuiDebugData.state.label += "Paused";
 			break;
 
 		case AL_STOPPED:
-			imGuiDebugPrint.state.label += "Stopped";
+			imGuiDebugData.state.label += "Stopped";
 			break;
 
 		default:
-			imGuiDebugPrint.state.label += "Unkown";
+			imGuiDebugData.state.label += "Unkown";
 		}
 	}
 
@@ -163,30 +220,34 @@ bool SoundInstance::printImGuiText(ImGuiMessageData& imGuiDebugPrint, bool delet
 		removeSound = true;
 	}
 	ImGui::SameLine();
-	ImGui::Text(imGuiDebugPrint.soundName.c_str());
+	ImGui::Text(imGuiDebugData.soundName.c_str());
 
-	if (imGuiDebugPrint.source.show)
-		ImGui::Text(imGuiDebugPrint.source.label.c_str());
-	if (imGuiDebugPrint.id.show)
-		ImGui::Text(imGuiDebugPrint.id.label.c_str());
-	if (imGuiDebugPrint.state.show)
-		ImGui::Text(imGuiDebugPrint.state.label.c_str());
-	if (imGuiDebugPrint.looping.show)
-		ImGui::Text(imGuiDebugPrint.looping.label.c_str());
-	if (imGuiDebugPrint.instVolume.show)
-		ImGui::Text(imGuiDebugPrint.instVolume.label.c_str());
-	if (imGuiDebugPrint.instPitch.show)
-		ImGui::Text(imGuiDebugPrint.instPitch.label.c_str());
-	if (imGuiDebugPrint.obstruction.show)
-		ImGui::Text(imGuiDebugPrint.obstruction.label.c_str());
-	if (imGuiDebugPrint.distance.show)
-		ImGui::Text(imGuiDebugPrint.distance.label.c_str());
-	if (imGuiDebugPrint.position.show)
-		ImGui::Text(imGuiDebugPrint.position.label.c_str());
-	if (imGuiDebugPrint.effect.show)
-		ImGui::Text(imGuiDebugPrint.effect.label.c_str());
-	if (imGuiDebugPrint.time.show)
-		ImGui::Text(imGuiDebugPrint.time.label.c_str());
+	if (imGuiDebugData.type.show)
+		ImGui::Text(imGuiDebugData.type.label.c_str());
+	if (imGuiDebugData.source.show)
+		ImGui::Text(imGuiDebugData.source.label.c_str());
+	if (imGuiDebugData.id.show)
+		ImGui::Text(imGuiDebugData.id.label.c_str());
+	if (imGuiDebugData.state.show)
+		ImGui::Text(imGuiDebugData.state.label.c_str());
+	if (imGuiDebugData.looping.show)
+		ImGui::Text(imGuiDebugData.looping.label.c_str());
+	if (imGuiDebugData.instVolume.show)
+		ImGui::Text(imGuiDebugData.instVolume.label.c_str());
+	if (imGuiDebugData.instPitch.show)
+		ImGui::Text(imGuiDebugData.instPitch.label.c_str());
+	if (imGuiDebugData.obstruction.show)
+		ImGui::Text(imGuiDebugData.obstruction.label.c_str());
+	if (imGuiDebugData.distance.show)
+		ImGui::Text(imGuiDebugData.distance.label.c_str());
+	if (imGuiDebugData.position.show)
+		ImGui::Text(imGuiDebugData.position.label.c_str());
+	if (imGuiDebugData.relative.show)
+		ImGui::Text(imGuiDebugData.relative.label.c_str());
+	if (imGuiDebugData.effect.show)
+		ImGui::Text(imGuiDebugData.effect.label.c_str());
+	if (imGuiDebugData.time.show)
+		ImGui::Text(imGuiDebugData.time.label.c_str());
 
 	return removeSound;
 }
@@ -204,25 +265,6 @@ bool SoundInstance::updateDeleteTimer(double dt)
 	return timerFinished;
 }
 
-SoundInstance::~SoundInstance()
-{
-	
-}
-
-void SoundInstance::release()
-{
-	if (m_source != 0)
-	{
-		alCall(alSourceStop, m_source);
-		alCall(alSource3i, m_source, AL_AUXILIARY_SEND_FILTER, 1, 0, NULL);
-		alCall(alSourcei, m_source, AL_BUFFER, 0);
-		alCall(alDeleteSources, 1, &m_source);
-
-		m_source = 0;
-		*m_id = -1;
-	}
-}
-
 void SoundInstance::play()
 {
 	alCall(alSourcePlay, m_source);
@@ -238,23 +280,12 @@ void SoundInstance::stop()
 	alCall(alSourceStop, m_source);
 }
 
-ALuint SoundInstance::getSource() const
-{
-	return m_source;
-}
-
 ALenum SoundInstance::getState() const
 {
 	ALenum state;
 	alCall(alGetSourcei, m_source, AL_SOURCE_STATE, &state);
 
 	return state;
-}
-
-void SoundInstance::setLooping(bool looping)
-{
-	m_data.looping = looping;
-	alCall(alSourcei, m_source, AL_LOOPING, looping);
 }
 
 void SoundInstance::setTimeOffset(float time)
@@ -267,6 +298,70 @@ float SoundInstance::getTimeOffset() const
 	float time = 0.0;
 	alCall(alGetSourcef, m_source, AL_SEC_OFFSET, &time);
 	return time;
+}
+
+void SoundInstance::setBuffer(ALuint buffer)
+{
+	alCall(alSourcei, m_source, AL_BUFFER, (ALint)buffer);
+}
+
+ALuint SoundInstance::getBuffer() const
+{
+	ALint buffer = 0;
+	alCall(alGetSourcei, m_source, AL_BUFFER, &buffer);
+	return (ALuint)buffer;
+}
+
+void SoundInstance::setLooping(bool looping)
+{
+	alCall(alSourcei, m_source, AL_LOOPING, looping);
+}
+
+bool SoundInstance::isLooping() const
+{
+	ALint looping = false;
+	alCall(alGetSourcei, m_source, AL_LOOPING, &looping);
+	return (bool)looping;
+}
+
+bool SoundInstance::isPlaying() const
+{
+	bool playing = false;
+	ALint state;
+
+	alCall(alGetSourcei, m_source, AL_SOURCE_STATE, &state);
+
+	if (state == AL_PLAYING)
+		playing = true;
+
+	return playing;
+}
+
+bool SoundInstance::isRelative() const
+{
+	ALint relative = 0;
+	alCall(alGetSourcei, m_source, AL_SOURCE_RELATIVE, &relative);
+
+	return (bool)relative;
+}
+
+
+
+
+ALuint SoundInstance::getSource() const
+{
+	return m_source;
+}
+
+
+void SoundInstance::setType(SoundType type)
+{
+	m_data.type = type;
+}
+
+SoundType SoundInstance::getType() const
+{
+	return m_data.type;
 }
 
 void SoundInstance::setVolume(float volume)
@@ -300,13 +395,9 @@ void SoundInstance::setPosition(float3 position, bool relative)
 
 float3 SoundInstance::getPosition() const
 {
-	float3 position;
-
-	alCall(alGetSource3f, m_source, AL_POSITION, &position.x, &position.y, &position.z);
-	position.z = -position.z;
-
-	return position;
+	return m_data.position;
 }
+
 
 void SoundInstance::setAttenuation(const AttenuationModel& model)
 {
@@ -321,55 +412,17 @@ void SoundInstance::setOcclusionMuffle(float minVolume, float minPitch)
 	m_data.effectsEnabled = true;
 }
 
+void SoundInstance::setObstruction(float obstruction)
+{
+	m_obstruction = obstruction;
+}
+
 void SoundInstance::setEffects(bool enable)
 {
 	m_data.effectsEnabled = true;
 }
 
-bool SoundInstance::isPlaying() const
-{
-	bool playing = false;
-	ALint state;
-
-	alCall(alGetSourcei, m_source, AL_SOURCE_STATE, &state);
-
-	if (state == AL_PLAYING)
-		playing = true;
-
-	return playing;
-}
-
-bool SoundInstance::isLooping() const
-{
-	return m_data.looping;	// Change this function and use al call to get is looping?
-}
-
-bool SoundInstance::isRelative() const
-{
-	ALint relative = 0;
-	alCall(alGetSourcei, m_source, AL_SOURCE_RELATIVE, &relative);
-
-	return (bool)relative;
-}
-
 bool SoundInstance::isEffectsEnabled() const
 {
 	return m_data.effectsEnabled;
-}
-
-void SoundInstance::startFadeIn(double time)
-{
-	m_maxFadeInTime = time;
-	m_currentFadeInTime = time;
-}
-
-void SoundInstance::startFadeOut(double time)
-{
-	m_maxFadeOutTime = time;
-	m_currentFadeOutTime = time;
-}
-
-void SoundInstance::setObstruction(float obstruction)
-{
-	m_obstruction = obstruction;
 }
