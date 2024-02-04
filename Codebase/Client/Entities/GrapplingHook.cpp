@@ -316,7 +316,7 @@ void GrapplingHook::update(double dt)
 	}
 	case HookState::Hook_Retract:
 	{
-		m_reelInSound.pause();
+		m_reelInSound.stop();
 		m_hookFactor = Clamp<float>(m_hookFactor + (m_hookRetractSpeed / hookDistance) * (float)dt, 0, 1); // update animation
 		if (m_hookFactor == 0)
 		{

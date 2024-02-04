@@ -225,7 +225,7 @@ float3 AudioController::getListenerRigth() const
 	up.y = orientation[4];
 	up.z = -orientation[5];
 
-	forward.Cross(up, rigth);
+	up.Cross(forward, rigth);
 
 	return rigth;
 }
@@ -456,11 +456,31 @@ void AudioController::imGuiProperties(float dt)
 	std::vector<int> presentationOrderDeleted;
 	unsigned int index = 0;
 
+	if (ImGui::TreeNode("Listener")) {
+		float3 listenerPos = getListenerPosition();
+		float3 listenerForward = getListenerForward();
+		float3 listenerUp = getListenerUp();
+		float3 listenerRigth = getListenerRigth();
+
+		std::string listenerPosStr =     "Position: (" + std::to_string(listenerPos.x) + ", " + std::to_string(listenerPos.y) + ", " + std::to_string(listenerPos.z) + ")";
+		std::string listenerForwardStr = "Forward:  (" + std::to_string(listenerForward.x) + ", " + std::to_string(listenerForward.y) + ", " + std::to_string(listenerForward.z) + ")";
+		std::string listenerUpStr =	     "Up:       (" + std::to_string(listenerUp.x) + ", " + std::to_string(listenerUp.y) + ", " + std::to_string(listenerUp.z) + ")";
+		std::string listenerRigthStr =   "Rigth:    (" + std::to_string(listenerRigth.x) + ", " + std::to_string(listenerRigth.y) + ", " + std::to_string(listenerRigth.z) + ")";
+
+		ImGui::Text(listenerPosStr.c_str());
+		ImGui::Text(listenerForwardStr.c_str());
+		ImGui::Text(listenerUpStr.c_str());
+		ImGui::Text(listenerRigthStr.c_str());
+
+		ImGui::TreePop();
+	}
+
 	getPresentationOrder(m_playlist, presentationOrderSounds);
 	getPresentationOrder(m_deletedSounds, presentationOrderDeleted);
 
+	ImGui::Text("");
 	ImGui::InputText("Search sound", &searchString);
-	ImGui::Text("Filter sound types");
+	ImGui::Text("Sound type filters");
 	ImGui::Checkbox("Show music", &showMusic);
 	ImGui::SameLine();
 	ImGui::Checkbox("Show SFX", &showEffect);

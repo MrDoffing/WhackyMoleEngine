@@ -217,13 +217,13 @@ void EnemyPlayer::playQuickPickSound(bool digging)
 {
 	if (digging)
 	{
-		m_quickPickIdleSound.pause();
+		m_quickPickIdleSound.stop();
 		m_quickPickDigSound.play(true);
 		m_quickPickDigSound.setPosition(getPosition());
 	}
 	else
 	{
-		m_quickPickDigSound.pause();
+		m_quickPickDigSound.stop();
 		m_quickPickIdleSound.play(true);
 		m_quickPickIdleSound.setPosition(getPosition());
 	}
@@ -232,10 +232,10 @@ void EnemyPlayer::playQuickPickSound(bool digging)
 void EnemyPlayer::pauseQuickPickSound()
 {
 	if (m_quickPickIdleSound.isPlaying())
-		m_quickPickIdleSound.pause();
+		m_quickPickIdleSound.stop();
 
 	if (m_quickPickDigSound.isPlaying())
-		m_quickPickDigSound.pause();
+		m_quickPickDigSound.stop();
 }
 
 ClientID EnemyPlayer::getClientID() const

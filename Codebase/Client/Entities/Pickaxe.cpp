@@ -94,20 +94,20 @@ void Pickaxe::update(double dt)
 	if (m_hasPowerup) {
 		if (m_state == State::Digging) {
 			if (m_quickPickIdle.isPlaying())
-				m_quickPickIdle.pause();
+				m_quickPickIdle.stop();
 			m_quickPickActive.play(true);
 		}
 		else {
 			if (m_quickPickActive.isPlaying())
-				m_quickPickActive.pause();
+				m_quickPickActive.stop();
 			m_quickPickIdle.play(true);
 		}
 	}
 	else {
 		if (m_quickPickIdle.isPlaying())
-			m_quickPickIdle.pause();
+			m_quickPickIdle.stop();
 		if (m_quickPickActive.isPlaying())
-			m_quickPickActive.pause();
+			m_quickPickActive.stop();
 	}
 
 	// update strike state

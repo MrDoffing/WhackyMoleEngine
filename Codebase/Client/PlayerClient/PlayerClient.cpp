@@ -1257,6 +1257,6 @@ void PlayerClient::regenerateHealth(double dt)
 	}
 	if (!playSound)
 	{
-		m_regenHealthSound.pause();
+		m_regenHealthSound.stop();
 	}
 }
