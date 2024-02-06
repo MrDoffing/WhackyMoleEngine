@@ -8,7 +8,7 @@ private:
 
 	struct PrintEntry
 	{
-		bool show = true;
+		bool show = false;
 		std::string label;
 	};
 
@@ -48,6 +48,12 @@ private:
 	double m_currentFadeOutTime = 0.0f;
 	double m_maxFadeOutTime = 0.0f;
 
+	void clearModifiers(float masterVolume, float effectsVolume, float musicVolume);
+	void applyAttenuation(const float3& listenerPosition);
+	void applyMuffle(float maxObstructionDistance);
+	void updateFadeInOut(double dt);
+	bool updateDeleteTimer(double dt);
+
 	SoundInstance(const SoundData& data, ALuint buffer, std::shared_ptr<SoundID> id);
 
 public:
@@ -55,14 +61,8 @@ public:
 	~SoundInstance();
 	void release();
 
-	void startFadeIn(double time);
-	void startFadeOut(double time);
-	void clearModifiers(float masterVolume, float effectsVolume, float musicVolume);
-	void applyAttenuation(const float3& listenerPosition);
-	void applyMuffle(float maxObstructionDistance);
-	void updateFadeInOut(double dt);
+	void update(double dt, const float3& listenerPos, float masterVolume, float effectsVolume, float musicVolume);
 	bool printImGuiText(DebugPrintData& imGuiDebugData, bool deleted);
-	bool updateDeleteTimer(double dt);
 
 	// OpenAL calls
 	void play();
@@ -77,6 +77,9 @@ public:
 	bool isLooping() const;
 	bool isPlaying() const;
 	bool isRelative() const;
+	void setGainRange(float minGain, float maxGain);
+	float getMinGain() const;
+	float getMaxGain() const;
 
 	// SoundData and member variables
 	ALuint getSource() const;
@@ -93,5 +96,7 @@ public:
 	void setObstruction(float obstruction);
 	void setEffects(bool enable);
 	bool isEffectsEnabled() const;
+	void startFadeIn(double time);
+	void startFadeOut(double time);
 };
 

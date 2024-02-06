@@ -18,6 +18,22 @@ std::shared_ptr<SoundID> AudioController::createSoundInstance(const SoundData& d
 		*id = generateID();
 		SoundInstance instance(data, buffer, id);
 
+		/*
+		instance.setPosition(data.position, data.relative);
+		instance.setGainRange(m_minGain, m_maxGain);
+
+		// TODO: Make update function and call it here instead?
+		instance.clearModifiers(m_masterVolume, m_effectsVolume, m_musicVolume);
+		if (data.effectsEnabled)
+		{
+			instance.applyAttenuation(getListenerPosition());
+		}
+
+		float gain = Map(instance.m_instanceVolume, 0.0f, 1.0f, m_minGain, m_maxGain);
+		alCall(alSourcef, instance.m_source, AL_GAIN, gain);
+		alCall(alSourcef, instance.m_source, AL_PITCH, data.pitch);
+		*/
+
 		///////////////////////// Move to a function? //////////////////////
 		alCall(alSourcef, instance.m_source, AL_MAX_GAIN, m_maxGain);
 		alCall(alSourcef, instance.m_source, AL_MIN_GAIN, m_minGain);
@@ -30,6 +46,7 @@ std::shared_ptr<SoundID> AudioController::createSoundInstance(const SoundData& d
 
 		float gain = Map(volume, 0.0f, 1.0f, m_minGain, m_maxGain);
 		alCall(alSourcef, instance.m_source, AL_GAIN, gain);
+		alCall(alSourcef, instance.m_source, AL_PITCH, data.pitch);
 		////////////////////////////////////////////////////////////////////
 
 		instance.setPosition(data.position, data.relative);
@@ -286,26 +303,7 @@ void AudioController::update(double dt)
 		// Only update sounds that are actually playing
 		if (state == AL_PLAYING)
 		{
-			// Reset the effects applied on the sound data from the previous frame
-			m_playlist[i].clearModifiers(m_masterVolume, m_effectsVolume, m_musicVolume);
-
-			if (m_playlist[i].m_data.effectsEnabled)
-			{
-				// Sets volume based on distance from the sound to the listener
-				m_playlist[i].applyAttenuation(position);
-
-				// Muffles the sound based on how much wall is between the sound
-				// and the listener
-				if (m_playlist[i].m_obstruction > 0.0f)
-					m_playlist[i].applyMuffle(m_maxObstructionDistance);
-			}
-
-			m_playlist[i].updateFadeInOut(dt);
-
-			// Update volume and pitch based on the result from attenuation, muffle, and fade.
-			float gain = Map(m_playlist[i].m_instanceVolume, 0.0f, 1.0f, m_minGain, m_maxGain);
-			alCall(alSourcef, m_playlist[i].m_source, AL_GAIN, gain);								// TODO: Make into some sort of function?
-			alCall(alSourcef, m_playlist[i].m_source, AL_PITCH, m_playlist[i].m_instancePitch);		// TODO: Make into some sort of function?
+			m_playlist[i].update(dt, position, m_masterVolume, m_effectsVolume, m_musicVolume);
 		}
 	}
 	Profiler::stop();
@@ -398,6 +396,7 @@ void AudioController::quickPlay(std::string sound, float volume, float pitch)
 
 		float gain = Map(instanceVolume, 0.0f, 1.0f, m_minGain, m_maxGain);
 		alCall(alSourcef, instance.m_source, AL_GAIN, gain);
+		alCall(alSourcef, instance.m_source, AL_PITCH, data.pitch);
 		/////////////////////////////////////////////////////////////////////////////////////////
 
 		m_playlist.push_back(instance);
@@ -437,6 +436,7 @@ void AudioController::quickPlay3D(std::string sound, float3 position, float volu
 
 		float gain = Map(instance.m_instanceVolume, 0.0f, 1.0f, m_minGain, m_maxGain);
 		alCall(alSourcef, instance.m_source, AL_GAIN, gain);
+		alCall(alSourcef, instance.m_source, AL_PITCH, data.pitch);
 		/////////////////////////////////////////////////////////////////////////////////////////
 
 		m_playlist.push_back(instance);
@@ -448,6 +448,8 @@ void AudioController::quickPlay3D(std::string sound, float3 position, float volu
 
 void AudioController::imGuiProperties(float dt)
 {
+	m_mtx.lock();
+
 	static SoundInstance::DebugPrintData imGuiDebugData;
 	static std::string searchString;
 	static bool showMusic = true, showEffect = true;
@@ -512,7 +514,9 @@ void AudioController::imGuiProperties(float dt)
 
 	if (ImGui::Button("Flush all sounds"))
 	{
+		m_mtx.unlock();
 		flush();
+		m_mtx.lock();
 		presentationOrderSounds.clear();
 	}
 
@@ -568,4 +572,5 @@ void AudioController::imGuiProperties(float dt)
 		ImGui::TreePop();
 	}
 
+	m_mtx.unlock();
 }

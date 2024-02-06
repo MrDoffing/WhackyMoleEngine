@@ -14,40 +14,6 @@ SoundInstance::SoundInstance(const SoundData& data, ALuint buffer, std::shared_p
 
 
 
-SoundInstance::~SoundInstance()
-{
-
-}
-
-void SoundInstance::release()
-{
-	if (m_source != 0)
-	{
-		alCall(alSourceStop, m_source);
-		alCall(alSource3i, m_source, AL_AUXILIARY_SEND_FILTER, 1, 0, NULL);
-		alCall(alSourcei, m_source, AL_BUFFER, 0);
-		alCall(alDeleteSources, 1, &m_source);
-
-		m_source = 0;
-		*m_id = -1;
-	}
-}
-
-
-
-
-void SoundInstance::startFadeIn(double time)
-{
-	m_maxFadeInTime = time;
-	m_currentFadeInTime = time;
-}
-
-void SoundInstance::startFadeOut(double time)
-{
-	m_maxFadeOutTime = time;
-	m_currentFadeOutTime = time;
-}
-
 void SoundInstance::clearModifiers(float masterVolume, float effectsVolume, float musicVolume)
 {
 	float volume = m_data.volume * masterVolume;
@@ -131,24 +97,86 @@ void SoundInstance::updateFadeInOut(double dt)
 	}
 }
 
+bool SoundInstance::updateDeleteTimer(double dt)
+{
+	bool timerFinished = false;
+
+	m_debugDeleteTimer -= dt;
+	if (m_debugDeleteTimer <= 0.0)
+	{
+		timerFinished = true;
+	}
+
+	return timerFinished;
+}
+
+
+
+
+SoundInstance::~SoundInstance()
+{
+
+}
+
+void SoundInstance::release()
+{
+	if (m_source != 0)
+	{
+		alCall(alSourceStop, m_source);
+		alCall(alSource3i, m_source, AL_AUXILIARY_SEND_FILTER, 1, 0, NULL);
+		alCall(alSourcei, m_source, AL_BUFFER, 0);
+		alCall(alDeleteSources, 1, &m_source);
+
+		m_source = 0;
+		*m_id = -1;
+	}
+}
+
+
+
+
+void SoundInstance::update(double dt, const float3& listenerPos, float masterVolume, float effectsVolume, float musicVolume)
+{
+	// Reset the effects applied on the sound data from the previous frame
+	clearModifiers(masterVolume, effectsVolume, musicVolume);
+
+	if (m_data.effectsEnabled)
+	{
+		// Sets volume based on distance from the sound to the listener
+		applyAttenuation(listenerPos);
+
+		// Muffles the sound based on how much wall is between the sound
+		// and the listener
+		if (m_obstruction > 0.0f)
+			applyMuffle(m_obstruction);
+	}
+
+	updateFadeInOut(dt);
+
+	// Update volume and pitch based on the result from attenuation, muffle, and fade.
+	float gain = Map(m_instanceVolume, 0.0f, 1.0f, getMinGain(), getMaxGain());
+	alCall(alSourcef, m_source, AL_GAIN, gain);
+	alCall(alSourcef, m_source, AL_PITCH, m_instancePitch);
+}
+
 bool SoundInstance::printImGuiText(DebugPrintData& imGuiDebugData, bool deleted)
 {
 	bool removeSound = false;
 
 	imGuiDebugData.soundName = m_data.sound;
-	imGuiDebugData.type.label =			"     Type: ";
-	imGuiDebugData.source.label =		"     Source: " + std::to_string(m_source);
-	imGuiDebugData.id.label =			"     Index: " + std::to_string(*m_id);
-	imGuiDebugData.state.label =		"     State: ";
-	imGuiDebugData.instVolume.label =	"     Instance Volume: " + std::to_string(m_instanceVolume);
-	imGuiDebugData.instPitch.label =	"     Instance Pitch: " + std::to_string(m_instancePitch);
-	imGuiDebugData.looping.label =		"     Looping: ";
-	imGuiDebugData.distance.label =		"     Distance: " + std::to_string(m_distance);
-	imGuiDebugData.position.label =		"     Position: (" + std::to_string(m_data.position.x) + ", " + std::to_string(m_data.position.y) + ", " + std::to_string(m_data.position.z) + ")";
-	imGuiDebugData.relative.label =		"     Relative position: ";
-	imGuiDebugData.obstruction.label =	"     Obstruction: " + std::to_string(m_obstruction);
-	imGuiDebugData.time.label =			"     Time: ";
-	imGuiDebugData.effect.label =		"     Effects enabled: ";
+	imGuiDebugData.type.label = "     Type: ";
+	imGuiDebugData.source.label = "     Source: " + std::to_string(m_source);
+	imGuiDebugData.id.label = "     Index: " + std::to_string(*m_id);
+	imGuiDebugData.state.label = "     State: ";
+	imGuiDebugData.instVolume.label = "     Instance Volume: " + std::to_string(m_instanceVolume);
+	imGuiDebugData.instPitch.label = "     Instance Pitch: " + std::to_string(m_instancePitch);
+	imGuiDebugData.looping.label = "     Looping: ";
+	imGuiDebugData.distance.label = "     Distance: " + std::to_string(m_distance);
+	imGuiDebugData.position.label = "     Position: (" + std::to_string(m_data.position.x) + ", " + std::to_string(m_data.position.y) + ", " + std::to_string(m_data.position.z) + ")";
+	imGuiDebugData.relative.label = "     Relative position: ";
+	imGuiDebugData.obstruction.label = "     Obstruction: " + std::to_string(m_obstruction);
+	imGuiDebugData.time.label = "     Time: ";
+	imGuiDebugData.effect.label = "     Effects enabled: ";
 
 	if (m_data.effectsEnabled)
 		imGuiDebugData.effect.label += "True";
@@ -176,7 +204,7 @@ bool SoundInstance::printImGuiText(DebugPrintData& imGuiDebugData, bool deleted)
 		break;
 	case SoundType::Music:
 		imGuiDebugData.type.label += "Music";
-			break;
+		break;
 	default:
 		imGuiDebugData.type.label += "Unkown";
 		break;
@@ -252,18 +280,8 @@ bool SoundInstance::printImGuiText(DebugPrintData& imGuiDebugData, bool deleted)
 	return removeSound;
 }
 
-bool SoundInstance::updateDeleteTimer(double dt)
-{
-	bool timerFinished = false;
 
-	m_debugDeleteTimer -= dt;
-	if (m_debugDeleteTimer <= 0.0)
-	{
-		timerFinished = true;
-	}
 
-	return timerFinished;
-}
 
 void SoundInstance::play()
 {
@@ -343,6 +361,26 @@ bool SoundInstance::isRelative() const
 	alCall(alGetSourcei, m_source, AL_SOURCE_RELATIVE, &relative);
 
 	return (bool)relative;
+}
+
+void SoundInstance::setGainRange(float minGain, float maxGain)
+{
+	alCall(alSourcef, m_source, AL_MAX_GAIN, maxGain);
+	alCall(alSourcef, m_source, AL_MIN_GAIN, minGain);
+}
+
+float SoundInstance::getMinGain() const
+{
+	ALfloat minGain = 0.0f;
+	alCall(alGetSourcef, m_source, AL_MIN_GAIN, &minGain);
+	return (float)minGain;
+}
+
+float SoundInstance::getMaxGain() const
+{
+	ALfloat maxGain = 2.0f;
+	alCall(alGetSourcef, m_source, AL_MAX_GAIN, &maxGain);
+	return (float)maxGain;
 }
 
 
@@ -425,4 +463,16 @@ void SoundInstance::setEffects(bool enable)
 bool SoundInstance::isEffectsEnabled() const
 {
 	return m_data.effectsEnabled;
+}
+
+void SoundInstance::startFadeIn(double time)
+{
+	m_maxFadeInTime = time;
+	m_currentFadeInTime = time;
+}
+
+void SoundInstance::startFadeOut(double time)
+{
+	m_maxFadeOutTime = time;
+	m_currentFadeOutTime = time;
 }
