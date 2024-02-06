@@ -95,6 +95,7 @@ struct HotspotSpawnedEvent : TypedEvent<HotspotSpawnedEvent>
 
 struct DepositActiveEvent : TypedEvent<DepositActiveEvent>
 {
+	int stationId = -1;
 	bool active = false;
 	double inactiveDuration = 1.0;
 };

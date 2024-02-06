@@ -450,6 +450,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_timeLimitIcon = std::make_unique<SVGLoader>(GridPosition(GRID_X::X7, GRID_Y::Y1, 40.0f, 40.0f, GRID_POSITION_TYPE::TOP), L"time8_8.svg");
 	m_hotspotNotice = std::make_unique<HotspotEventNotice>(GridPosition(GRID_X::X10, GRID_Y::Y7, 800.0f, 80.0f, GRID_POSITION_TYPE::TOP), textHotspotSpawnNotice, L"A hotspot has spawned!");
 	m_objectiveText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y3, 250.0f, 50.0f, GRID_POSITION_TYPE::TOP), textObjective, L"Objective:");
+	m_depositInfo = std::make_unique<DepositInfo>();
 	m_larryWarning = std::make_unique<SVGLoader>(GridPosition(float2(), float2(80.0f, 80.0f)), L"LarryWarning.svg");
 	m_larryWarning->setTranslation(float2(screenSize.x / 2, 250));
 
@@ -775,6 +776,7 @@ void PlayState::update(double dt)
 		// Update UI animation and feedback
 		m_crosshair.updateHitmarker(dt);
 		m_hotspotNotice->update(dt);
+		m_depositInfo->update(dt);
 		m_killfeed->updateKillfeed(dt);
 		m_healthBar->updateAnimation(dt);
 
@@ -1019,6 +1021,7 @@ void PlayState::drawUI()
 			m_hotspotNotice->render();
 			Profiler::stop();
 
+			m_depositInfo->render();
 			m_UIPowerupSlots->render();
 		}
 		else

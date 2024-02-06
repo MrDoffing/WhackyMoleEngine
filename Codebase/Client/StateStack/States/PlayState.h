@@ -14,6 +14,7 @@
 #include "HotSpotEventNotice.h"
 #include "ThreadedResource.h"
 #include "PowerupSlots.h"
+#include "DepositInfo.h"
 
 class PlayState : public StateItem, public EventListener
 {
@@ -69,6 +70,7 @@ private:
 	std::unique_ptr<Image> m_minerals;
 	std::unique_ptr<Text> m_mineralsAmount;
 	std::unique_ptr<Healthbar> m_healthBar;
+	std::unique_ptr<DepositInfo> m_depositInfo;
 
 	//Larry warning
 	std::unique_ptr<SVGLoader> m_larryWarning;

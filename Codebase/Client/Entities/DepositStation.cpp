@@ -35,6 +35,7 @@ void DepositStation::closeStation()
 		AudioController::getInstance()->quickPlay("closeDeposit");
 
 	DepositActiveEvent UIevent;
+	UIevent.stationId = this->getID();
 	UIevent.active = false;
 	UIevent.inactiveDuration = m_inactiveDuration;
 	UIevent.dispatch();
@@ -174,6 +175,12 @@ DepositStation::DepositStation(float3 position, float mapHeight) : GameObject(Id
 	attachBox(float3(0.0f, 0.14f, 0.0f), DirectX::SimpleMath::Quaternion(), float3(0.15f, 0.17f, 0.15f), float3(0.5f, 0.5f, 0.1f), filterData, queryFilterData);
 
 	m_mapHeight = mapHeight;
+
+	DepositActiveEvent UIevent;
+	UIevent.stationId = this->getID();
+	UIevent.active = false;
+	UIevent.inactiveDuration = m_inactiveDuration;
+	UIevent.dispatch();
 }
 
 DepositStation::~DepositStation()
@@ -200,6 +207,7 @@ void DepositStation::update(double dt)
 			m_depositAvailableSound.play();
 
 			DepositActiveEvent UIevent;
+			UIevent.stationId = this->getID();
 			UIevent.active = true;
 			UIevent.dispatch();
 		}
