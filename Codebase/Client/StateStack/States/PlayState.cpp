@@ -75,7 +75,7 @@ void PlayState::onEvent(const Event* e)
 		m_playerDead = v->dead;
 		m_respawnCooldown = v->timer;
 
-		m_playerInformation->inventoryChange(-v->inventoryScore, v->timer);
+		m_playerInformation->inventoryChange(-v->inventoryScore / 2, v->timer);
 		for (size_t i = 0; i < m_powerupEffectStateList.size(); i++) {
 			PowerupEffectUIInfo& info = m_powerupEffectStateList[i];
 			if (info.isActive())
