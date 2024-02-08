@@ -8,11 +8,11 @@ void DepositInfo::checkStationId(int id)
 		m_stationIcons[id] = StationInfo();
 		m_nrOfStations++;
 
-		m_stationIcons[id].stationIcon = std::make_shared<SVGLoader>(GridPosition(GRID_X(16 + m_nrOfStations * 3), GRID_Y::YMIN, 60.0f, 60.0f, GRID_POSITION_TYPE::TOP), L"depositIconV2.svg");
+		m_stationIcons[id].stationIcon = std::make_shared<SVGLoader>(GridPosition(GRID_X(18 + m_nrOfStations * 3), GRID_Y::YMIN, 60.0f, 60.0f, GRID_POSITION_TYPE::TOP), L"depositIconV2.svg");
 
 		std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
 		titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-		m_stationIcons[id].inventoryText = std::make_shared<Text>(GridPosition(GRID_X(16 + m_nrOfStations * 3), GRID_Y::Y2, 60.0f, 60.0f, GRID_POSITION_TYPE::TOP), titleTextFormat, L"TEMP");
+		m_stationIcons[id].inventoryText = std::make_shared<Text>(GridPosition(GRID_X(18 + m_nrOfStations * 3), GRID_Y::Y2, 60.0f, 60.0f, GRID_POSITION_TYPE::TOP), titleTextFormat, L"TEMP");
 	}
 }
 
