@@ -38,6 +38,7 @@ private:
 	float m_instancePitch = 1.0f;
 
 	float m_obstruction = 0.0f;
+	float m_maxObstructionDistance = 5.0f;
 
 	double m_debugDeleteTimer = 5.0f; // Used for debuging
 	float m_distance = 0.0f;
@@ -50,7 +51,7 @@ private:
 
 	void clearModifiers(float masterVolume, float effectsVolume, float musicVolume);
 	void applyAttenuation(const float3& listenerPosition);
-	void applyMuffle(float maxObstructionDistance);
+	void applyMuffle();
 	void updateFadeInOut(double dt);
 	bool updateDeleteTimer(double dt);
 

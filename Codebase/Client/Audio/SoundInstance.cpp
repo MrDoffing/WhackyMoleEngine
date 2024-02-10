@@ -53,11 +53,11 @@ void SoundInstance::applyAttenuation(const float3& listenerPosition)
 	m_instanceVolume *= attenuationVolume;
 }
 
-void SoundInstance::applyMuffle(float maxObstructionDistance)
+void SoundInstance::applyMuffle()
 {
-	float obstruction = Clamp<float>(m_obstruction, 0.0f, maxObstructionDistance);
-	float pitch = 1.0f - Map(obstruction, 0.0f, maxObstructionDistance, 0.0f, 1.0f - m_data.minObstructionPitch);
-	float volumeDecrease = 1.0f - Map(obstruction, 0.0f, maxObstructionDistance, 0.0f, 1.0f - m_data.minObstructionPitch);
+	float obstruction = Clamp<float>(m_obstruction, 0.0f, m_maxObstructionDistance);
+	float pitch = 1.0f - Map(obstruction, 0.0f, m_maxObstructionDistance, 0.0f, 1.0f - m_data.minObstructionPitch);
+	float volumeDecrease = 1.0f - Map(obstruction, 0.0f, m_maxObstructionDistance, 0.0f, 1.0f - m_data.minObstructionPitch);
 
 	m_instanceVolume *= volumeDecrease;
 	m_instancePitch *= pitch;
@@ -143,7 +143,7 @@ void SoundInstance::update(double dt, const float3& listenerPos, float masterVol
 		// Muffles the sound based on how much wall is between the sound
 		// and the listener
 		if (m_obstruction > 0.0f)
-			applyMuffle(m_obstruction);
+			applyMuffle();
 	}
 
 	updateFadeInOut(dt);

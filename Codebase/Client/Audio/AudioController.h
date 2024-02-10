@@ -34,9 +34,6 @@ private:
 	std::vector<SoundInstance> m_playlist;
 	std::vector<SoundInstance> m_deletedSounds;   // Used for debuging in ImGui
 
-	// Obstruction
-	float m_maxObstructionDistance = 5.0f;
-
 	// -- Private Functions --
 	std::shared_ptr<SoundID> createSoundInstance(const SoundData& data);
 	void deleteSound(unsigned int index);
