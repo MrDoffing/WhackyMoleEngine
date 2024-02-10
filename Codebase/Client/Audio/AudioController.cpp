@@ -90,7 +90,7 @@ AudioController::AudioController()
 	
 }
 
-AudioController::~AudioController()			// TODO: Change this? There is no garante that AudioDebug is runing when AudioController exits?
+AudioController::~AudioController()
 {
 	flush();
 	
