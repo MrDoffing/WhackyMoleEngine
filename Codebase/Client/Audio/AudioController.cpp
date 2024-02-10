@@ -94,18 +94,18 @@ AudioController::~AudioController()			// TODO: Change this? There is no garante 
 {
 	flush();
 	
-	LPALDELETEAUXILIARYEFFECTSLOTS alDeleteAuxiliaryEffectSlots = (LPALDELETEAUXILIARYEFFECTSLOTS)alCallReturn(alGetProcAddress, "alDeleteAuxiliaryEffectSlots");
-	LPALAUXILIARYEFFECTSLOTI alAuxiliaryEffectSloti = (LPALAUXILIARYEFFECTSLOTI)alCallReturn(alGetProcAddress, "alAuxiliaryEffectSloti");
-	LPALDELETEEFFECTS alDeleteEffects = (LPALDELETEEFFECTS)alCallReturn(alGetProcAddress, "alDeleteEffects");
+	LPALDELETEAUXILIARYEFFECTSLOTS alDeleteAuxiliaryEffectSlots = (LPALDELETEAUXILIARYEFFECTSLOTS)alGetProcAddress("alDeleteAuxiliaryEffectSlots");
+	LPALAUXILIARYEFFECTSLOTI alAuxiliaryEffectSloti = (LPALAUXILIARYEFFECTSLOTI)alGetProcAddress("alAuxiliaryEffectSloti");
+	LPALDELETEEFFECTS alDeleteEffects = (LPALDELETEEFFECTS)alGetProcAddress("alDeleteEffects");
 
-	alCall(alAuxiliaryEffectSloti, m_effectSlot, AL_EFFECTSLOT_EFFECT, NULL);
-	alCall(alDeleteEffects, 1, &m_effect);
-	alCall(alDeleteAuxiliaryEffectSlots, 1, &m_effectSlot);
+	alAuxiliaryEffectSloti(m_effectSlot, AL_EFFECTSLOT_EFFECT, NULL);
+	alDeleteEffects(1, &m_effect);
+	alDeleteAuxiliaryEffectSlots(1, &m_effectSlot);
 
 	m_audioFileManager.clearSoundLibrary();
 
-	alcCall(m_audioDevice, alcMakeContextCurrent, nullptr);
-	alcCall(m_audioDevice, alcDestroyContext, m_audioContext);
+	alcMakeContextCurrent(nullptr);
+	alcDestroyContext(m_audioContext);
 	alcCloseDevice(m_audioDevice);
 }
 
