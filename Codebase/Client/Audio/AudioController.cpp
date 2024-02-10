@@ -18,38 +18,13 @@ std::shared_ptr<SoundID> AudioController::createSoundInstance(const SoundData& d
 		*id = generateID();
 		SoundInstance instance(data, buffer, id);
 
-		/*
 		instance.setPosition(data.position, data.relative);
 		instance.setGainRange(m_minGain, m_maxGain);
 
-		// TODO: Make update function and call it here instead?
-		instance.clearModifiers(m_masterVolume, m_effectsVolume, m_musicVolume);
-		if (data.effectsEnabled)
-		{
-			instance.applyAttenuation(getListenerPosition());
-		}
-
-		float gain = Map(instance.m_instanceVolume, 0.0f, 1.0f, m_minGain, m_maxGain);
-		alCall(alSourcef, instance.m_source, AL_GAIN, gain);
-		alCall(alSourcef, instance.m_source, AL_PITCH, data.pitch);
-		*/
-
-		///////////////////////// Move to a function? //////////////////////
-		alCall(alSourcef, instance.m_source, AL_MAX_GAIN, m_maxGain);
-		alCall(alSourcef, instance.m_source, AL_MIN_GAIN, m_minGain);
-
-		float volume = m_masterVolume * data.volume;
-		if (instance.m_data.type == SoundType::Effect)
-			volume *= m_effectsVolume;
-		else
-			volume *= m_musicVolume;
-
-		float gain = Map(volume, 0.0f, 1.0f, m_minGain, m_maxGain);
-		alCall(alSourcef, instance.m_source, AL_GAIN, gain);
-		alCall(alSourcef, instance.m_source, AL_PITCH, data.pitch);
-		////////////////////////////////////////////////////////////////////
-
-		instance.setPosition(data.position, data.relative);
+		m_mtx.unlock();
+		float3 position = getListenerPosition();
+		m_mtx.lock();
+		instance.update(0.0f, position, m_masterVolume, m_effectsVolume, m_musicVolume);
 
 		m_playlist.push_back(instance);
 	}
@@ -366,83 +341,42 @@ void AudioController::setEffectMixer(EffectMixer* effectMixer)
 
 void AudioController::quickPlay(std::string sound, float volume, float pitch)
 {
+	SoundData data;
+	data.sound = sound;
+	data.volume = volume;
+	data.pitch = pitch;
+	data.relative = true;
+	data.effectsEnabled = false;
+
+	std::shared_ptr <SoundID> id = createSoundInstance(data);
+
 	m_mtx.lock();
-
-	std::shared_ptr<SoundID> id = std::make_shared<SoundID>(-1);
-	ALuint buffer = m_audioFileManager.getSoundBuffer(sound);
-
-	if (buffer != 0)
+	int index = *id;
+	if (index >= 0)
 	{
-		SoundData data;
-		data.sound = sound;
-		data.volume = volume;
-		data.pitch = pitch;
-		data.relative = true;
-		data.effectsEnabled = false;
-		
-		*id = generateID();
-		SoundInstance instance(data, buffer, id);
-
-		///////////////////// Change or make function for setting position? /////////////////////
-		alCall(alSourcei, instance.m_source, AL_SOURCE_RELATIVE, data.relative);
-		alCall(alSourcef, instance.m_source, AL_MAX_GAIN, m_maxGain);
-		alCall(alSourcef, instance.m_source, AL_MIN_GAIN, m_minGain);
-
-		float instanceVolume = m_masterVolume * volume;
-		if (instance.m_data.type == SoundType::Effect)
-			instanceVolume *= m_effectsVolume;
-		else
-			instanceVolume *= m_musicVolume;
-
-		float gain = Map(instanceVolume, 0.0f, 1.0f, m_minGain, m_maxGain);
-		alCall(alSourcef, instance.m_source, AL_GAIN, gain);
-		alCall(alSourcef, instance.m_source, AL_PITCH, data.pitch);
-		/////////////////////////////////////////////////////////////////////////////////////////
-
-		m_playlist.push_back(instance);
-		m_playlist.back().play();
+		m_playlist[index].play();
 	}
-
 	m_mtx.unlock();
 }
 
 void AudioController::quickPlay3D(std::string sound, float3 position, float volume, float pitch)
 {
+	SoundData data;
+	data.sound = sound;
+	data.position = position;
+	data.volume = volume;
+	data.pitch = pitch;
+	data.relative = false;
+	data.effectsEnabled = true;
+
+	std::shared_ptr<SoundID> id = createSoundInstance(data);
+
 	m_mtx.lock();
-
-	std::shared_ptr<SoundID> id = std::make_shared<SoundID>(-1);
-	ALuint buffer = m_audioFileManager.getSoundBuffer(sound);
-
-	if (buffer != 0)
+	int index = *id;
+	if (index >= 0)
 	{
-		SoundData data;
-		data.sound = sound;
-		data.volume = volume;
-		data.pitch = pitch;
-		data.relative = false;
-		data.effectsEnabled = true;
-
-		*id = generateID();
-		SoundInstance instance(data, buffer, id);
-		
-		///////////////////// Change or make function for setting position? /////////////////////
-		alCall(alSourcei, instance.m_source, AL_SOURCE_RELATIVE, data.relative);
-		alCall(alSource3f, instance.m_source, AL_POSITION, position.x, position.y, -position.z);
-		alCall(alSourcef, instance.m_source, AL_MAX_GAIN, m_maxGain);
-		alCall(alSourcef, instance.m_source, AL_MIN_GAIN, m_minGain);
-
-		instance.clearModifiers(m_masterVolume, m_effectsVolume, m_musicVolume);
-		instance.applyAttenuation(getListenerPosition());
-
-		float gain = Map(instance.m_instanceVolume, 0.0f, 1.0f, m_minGain, m_maxGain);
-		alCall(alSourcef, instance.m_source, AL_GAIN, gain);
-		alCall(alSourcef, instance.m_source, AL_PITCH, data.pitch);
-		/////////////////////////////////////////////////////////////////////////////////////////
-
-		m_playlist.push_back(instance);
-		m_playlist.back().play();
+		m_playlist[index].play();
 	}
-
 	m_mtx.unlock();
 }
 
@@ -550,7 +484,8 @@ void AudioController::imGuiProperties(float dt)
 		presentationOrderDeleted.clear();
 	}
 
-	if (ImGui::TreeNode("Deleted Sounds")) {
+	if (ImGui::TreeNode("Deleted Sounds")) 
+	{
 
 		for (unsigned int i = 0; i < presentationOrderDeleted.size(); i++)
 		{

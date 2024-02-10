@@ -38,7 +38,7 @@ private:
 	float m_maxObstructionDistance = 5.0f;
 
 	// -- Private Functions --
-	std::shared_ptr <SoundID> createSoundInstance(const SoundData& data);
+	std::shared_ptr<SoundID> createSoundInstance(const SoundData& data);
 	void deleteSound(unsigned int index);
 	void getPresentationOrder(const std::vector<SoundInstance>& instances, std::vector<int>& presentationOrder);
 

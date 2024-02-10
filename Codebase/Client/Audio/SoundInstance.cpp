@@ -31,27 +31,22 @@ void SoundInstance::applyAttenuation(const float3& listenerPosition)
 {
 	// Measure the distance between the sound source position and the listeners position
 	float3 sourcePos, listenerPos;
-	alCall(alGetSource3f, m_source, AL_POSITION, &sourcePos.x, &sourcePos.y, &sourcePos.z);
-	sourcePos.z = -sourcePos.z;
+	sourcePos = getPosition();
 
 	if (!isRelative())
 		listenerPos = listenerPosition;
 
-	float distance = float3(listenerPos - sourcePos).Length();
-
-
-	m_distance = distance; // Temp
-
+	m_distance = float3(listenerPos - sourcePos).Length();
 
 	// Use the attenuation model to calculate how the volume should be adjusted based on the distance
 	AttenuationModel* model = &m_data.soundAttenuation;
-	float attenuationVolume = model->function(distance, model->rolloff, model->offset);
+	float attenuationVolume = model->function(m_distance, model->rolloff, model->offset);
 
 	if (model->clamp)
 	{
-		if (distance <= model->clampMaxEnd)
+		if (m_distance <= model->clampMaxEnd)
 			attenuationVolume = model->clampMax;
-		else if (distance >= model->clampMinStart)
+		else if (m_distance >= model->clampMinStart)
 			attenuationVolume = model->clampMin;
 	}
 
