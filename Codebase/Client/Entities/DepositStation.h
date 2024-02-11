@@ -68,6 +68,7 @@ public:
 
 	void update(double dt) override;
 	void initSpotLights();
+	void updateSpotLightsPosition();
 	
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 	

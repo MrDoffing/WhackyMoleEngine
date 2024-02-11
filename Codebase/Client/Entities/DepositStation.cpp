@@ -25,6 +25,16 @@ void DepositStation::initSpotLights()
 	updateSpotlightAnimationDirections();
 }
 
+void DepositStation::updateSpotLightsPosition()
+{
+	for (size_t i = 0; i < 2; i++)
+	{
+		float3 pos = float3::Transform(float3(powf(-1, (float)i) * 0.1f, 0.53f, 0.f), getMatrix());
+		m_spotLightMesh[i].setPosition(pos);
+		m_spotLight[i].setPosition(pos);
+	}
+}
+
 void DepositStation::closeStation()
 {
 	m_active = false;
@@ -184,6 +194,8 @@ void DepositStation::updateAnimation(float dt)
 	float offset = Lerp(amp, 0.f, easeBounceDetail(lerpVal));
 	pos.y += offset;
 	setPosition(pos);
+
+	updateSpotLightsPosition();
 }
 
 void DepositStation::_draw(const float4x4& matrix)
