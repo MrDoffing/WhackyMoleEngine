@@ -29,7 +29,8 @@ void DepositStation::closeStation()
 {
 	m_active = false;
 	m_inactiveTimer = 0.0;
-	this->setPosition(float3(-5.0f));
+	//this->setPosition(float3(-5.0f));
+	startInactiveAnimation(); 
 
 	if (m_withinDistance)
 		AudioController::getInstance()->quickPlay("closeDeposit");
@@ -49,6 +50,12 @@ void DepositStation::updateInventory(int inventory, int capacity)
 std::wstring DepositStation::getInventoryPercentage()
 {
 	return std::to_wstring(100 * m_stationInventory / m_stationCapacity) + L"%";
+}
+
+void DepositStation::setTargetPosition(float3 target)
+{
+	m_targetPosition = target;
+	m_activeAnimationStartPosition = target + m_activeAnimationStartOffset;
 }
 
 bool DepositStation::getActive() const
@@ -118,6 +125,70 @@ void DepositStation::sendInteractUIEvent()
 	event.dispatch();
 }
 
+void DepositStation::startActiveAnimation()
+{
+	m_activeAnimationTimer = 0.f;
+	m_animationState = Descending;
+}
+
+void DepositStation::startInactiveAnimation()
+{
+	m_activeAnimationTimer = 0.f;
+	m_animationState = Ascending;
+}
+
+void DepositStation::updateAnimation(float dt)
+{
+	if (m_animationState == AnimationStateEnum::Idle)
+		return;
+	m_activeAnimationTimer += dt;
+	if (m_activeAnimationTimer > m_activeAnimationDuration)
+	{
+		m_animationState = AnimationStateEnum::Idle;
+		return;
+	}
+
+	auto easeInOutCubic = [](float x) 
+		{
+			return x < 0.5 ?
+				4 * x * x * x :
+				1 - pow(-2 * x + 2, 3) / 2;
+		};
+
+	auto easeBounceMain = [](float x)
+		{
+			return 1 - pow(2, -10 * x);
+		};
+	
+	auto easeBounceDetail = [easeInOutCubic, easeBounceMain](float x)
+		{
+			// visualize https://www.desmos.com/calculator/nkajspdh4h 
+
+			float a = 13.3f, b = -4.1f, s = 5.f;
+			float y = easeBounceMain(x);
+			return y + sin(a * x + b) * (1 - y) * s * easeInOutCubic(x);
+		};
+
+
+	if (m_animationState == AnimationStateEnum::Descending)
+	{
+		float lerpVal = m_activeAnimationTimer / m_activeAnimationDuration;
+
+		// Get overall movement
+		float3 pos = Lerp(m_activeAnimationStartPosition, m_targetPosition, easeBounceMain(lerpVal));
+
+		// Add "detail" with bumps. Want to add and not multiply since I wanted the bounce to be a set size and not dependent on the start offset
+		const float amp = 3.f;
+		float offset = Lerp(amp, 0.f, easeBounceDetail(lerpVal));
+		pos.y += offset;
+		setPosition(pos);		
+	}
+	else if (m_animationState == AnimationStateEnum::Ascending)
+	{
+
+	}
+}
+
 void DepositStation::_draw(const float4x4& matrix)
 {
 	if (m_active)
@@ -139,10 +210,9 @@ void DepositStation::_draw(const float4x4& matrix)
 		// draw chain	
 		Transformation t;
 		t.setPosition(getPosition() + float3(0, 0.74f, 0));
-		float chainStep = 0.078f;
+		const float chainStep = 0.078f;
 		int nrChains = (int)ceilf((m_mapHeight - t.getPosition().y) / chainStep);
-
-		for (size_t i = 0; i < nrChains; i++)
+		for (int i = 0; i < nrChains; i++)
 		{
 			Graphics::getInstance()->Graphics::debugDraw_model("chain.fbx", t.getMatrix(), float3(1.f));
 			t.move(float3(0.f, chainStep, 0.f));
@@ -202,8 +272,13 @@ void DepositStation::update(double dt)
 			DepositActiveEvent UIevent;
 			UIevent.active = true;
 			UIevent.dispatch();
+
+			startActiveAnimation();
 		}
 	}
+
+	updateAnimation(dt);
+
 	// Once game object has been improved with physics then we will update here to make sure that the deposit stations have gravity!
 
 	// Calculate distance from player to deposit

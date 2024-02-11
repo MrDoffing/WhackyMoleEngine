@@ -827,7 +827,7 @@ void SceneManager::moveDepositStation(int stationId)
 			else
 				ErrorLogger::logWarning("Could not place deposit station on ground");
 
-			d->setPosition(pos - float3(0, 0.09f, 0));
+			d->setTargetPosition(pos - float3(0, 0.09f, 0));
 			d->initSpotLights();
 			m_scene.m_mc->damageCylinder(pos - float3(0, 0.1f, 0), 1, 1);
 		}
