@@ -30,7 +30,7 @@ void DepositStation::closeStation()
 	m_active = false;
 	m_inactiveTimer = 0.0;
 	//this->setPosition(float3(-5.0f));
-	startInactiveAnimation(); 
+	startInactiveAnimation();
 
 	if (m_withinDistance)
 		AudioController::getInstance()->quickPlay("closeDeposit");
@@ -148,7 +148,7 @@ void DepositStation::updateAnimation(float dt)
 		return;
 	}
 
-	auto easeInOutCubic = [](float x) 
+	auto easeInOutCubic = [](float x)
 		{
 			return x < 0.5 ?
 				4 * x * x * x :
@@ -159,7 +159,7 @@ void DepositStation::updateAnimation(float dt)
 		{
 			return 1 - pow(2, -10 * x);
 		};
-	
+
 	auto easeBounceDetail = [easeInOutCubic, easeBounceMain](float x)
 		{
 			// visualize https://www.desmos.com/calculator/nkajspdh4h 
@@ -170,28 +170,25 @@ void DepositStation::updateAnimation(float dt)
 		};
 
 
-	if (m_animationState == AnimationStateEnum::Descending)
-	{
-		float lerpVal = m_activeAnimationTimer / m_activeAnimationDuration;
 
-		// Get overall movement
-		float3 pos = Lerp(m_activeAnimationStartPosition, m_targetPosition, easeBounceMain(lerpVal));
+	float lerpVal = m_activeAnimationTimer / m_activeAnimationDuration;
 
-		// Add "detail" with bumps. Want to add and not multiply since I wanted the bounce to be a set size and not dependent on the start offset
-		const float amp = 3.f;
-		float offset = Lerp(amp, 0.f, easeBounceDetail(lerpVal));
-		pos.y += offset;
-		setPosition(pos);		
-	}
-	else if (m_animationState == AnimationStateEnum::Ascending)
-	{
+	if (m_animationState == AnimationStateEnum::Ascending)
+		lerpVal = 1 - lerpVal;
 
-	}
+	// Get overall movement
+	float3 pos = Lerp(m_activeAnimationStartPosition, m_targetPosition, easeBounceMain(lerpVal));
+
+	// Add "detail" with bumps. Want to add and not multiply since I wanted the bounce to be a set size and not dependent on the start offset
+	const float amp = 3.f;
+	float offset = Lerp(amp, 0.f, easeBounceDetail(lerpVal));
+	pos.y += offset;
+	setPosition(pos);
 }
 
 void DepositStation::_draw(const float4x4& matrix)
 {
-	if (m_active)
+	if (m_active || m_animationState != AnimationStateEnum::Idle)
 	{
 		m_mesh.setPosition(getPosition());
 		m_mesh.setRotation(getRotation());
