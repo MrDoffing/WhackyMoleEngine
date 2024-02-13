@@ -149,12 +149,20 @@ void DepositStation::startInactiveAnimation()
 
 void DepositStation::updateAnimation(float dt)
 {
-	if (m_animationState == AnimationStateEnum::Idle)
+	if (m_animationState == AnimationStateEnum::Idle || m_animationState == AnimationStateEnum::Inactive)
 		return;
 	m_activeAnimationTimer += dt;
 	if (m_activeAnimationTimer > m_activeAnimationDuration)
 	{
-		m_animationState = AnimationStateEnum::Idle;
+		switch (m_animationState)
+		{
+		case AnimationStateEnum::Descending:
+			m_animationState = AnimationStateEnum::Idle;
+			break;
+		case AnimationStateEnum::Ascending:
+			m_animationState = AnimationStateEnum::Inactive;
+			break;
+		}
 		return;
 	}
 
@@ -176,23 +184,75 @@ void DepositStation::updateAnimation(float dt)
 
 			float a = 13.3f, b = -4.1f, s = 5.f;
 			float y = easeBounceMain(x);
-			return y + sin(a * x + b) * (1 - y) * s * easeInOutCubic(x);
+			std::cout << "ease: " << easeInOutCubic(x) << "\n";
+			return (y + sin(a * x + b) * (1 - y) * s) * easeInOutCubic(x);
 		};
 
 
+	// idea: will linearly ascend/descend untill 10 m over target, then smoother curved animation will play.
+	float middleOffset = 10; //over target
+	float3 middlePos = m_targetPosition + float3(0, middleOffset, 0);
+	float middleTime = 2.f;
 
-	float lerpVal = m_activeAnimationTimer / m_activeAnimationDuration;
+	float3 pos = float3(-1,-1,-1);
 
-	if (m_animationState == AnimationStateEnum::Ascending)
-		lerpVal = 1 - lerpVal;
+	if (m_animationState == Descending)
+	{
+		if (m_activeAnimationTimer < middleTime)
+		{
+			// linear
+			float lerpVal = m_activeAnimationTimer / middleTime;
+			pos = Lerp(m_activeAnimationStartPosition, middlePos, lerpVal);
+		}
+		else
+		{
+			// curve
 
-	// Get overall movement
-	float3 pos = Lerp(m_activeAnimationStartPosition, m_targetPosition, easeBounceMain(lerpVal));
+			// Get overall movement
 
-	// Add "detail" with bumps. Want to add and not multiply since I wanted the bounce to be a set size and not dependent on the start offset
-	const float amp = 3.f;
-	float offset = Lerp(amp, 0.f, easeBounceDetail(lerpVal));
-	pos.y += offset;
+			float lerpVal = (m_activeAnimationTimer - middleTime) / (m_activeAnimationDuration - middleTime);
+			pos = Lerp(middlePos, m_targetPosition, easeBounceMain(lerpVal));
+
+			// Add "detail" with bumps. Want to add and not multiply since I wanted the bounce to be a set size and not dependent on the start offset
+			const float amp = 3.f;
+			float offset = Lerp(amp, 0.f, easeBounceDetail(lerpVal));
+			//std::cout << "offset: " << offset << "\n ";
+
+			pos.y += offset;
+		}
+
+	}
+
+	else if (m_animationState == Ascending)
+	{
+		middleTime = m_activeAnimationDuration - middleTime;
+
+		if (m_activeAnimationTimer < middleTime)
+		{
+			// curve
+
+			// Get overall movement
+
+			float lerpVal = m_activeAnimationTimer / middleTime;
+			lerpVal = 1 - lerpVal;
+			pos = Lerp(middlePos, m_targetPosition, easeBounceMain(lerpVal));
+
+			// Add "detail" with bumps. Want to add and not multiply since I wanted the bounce to be a set size and not dependent on the start offset
+			const float amp = 3.f;
+			float offset = Lerp(amp, 0.f, easeBounceDetail(lerpVal));
+			//std::cout << "offset up: " << offset << "\n ";
+
+			pos.y += offset;
+		}
+		else
+		{
+			// linear
+			float lerpVal = (m_activeAnimationTimer - middleTime) / (m_activeAnimationDuration - middleTime);
+			pos = Lerp(middlePos, m_activeAnimationStartPosition, lerpVal);
+		}
+	}
+
+
 	setPosition(pos);
 
 	updateSpotLightsPosition();
@@ -200,7 +260,7 @@ void DepositStation::updateAnimation(float dt)
 
 void DepositStation::_draw(const float4x4& matrix)
 {
-	if (m_active || m_animationState != AnimationStateEnum::Idle)
+	if (m_active || m_animationState != AnimationStateEnum::Inactive)
 	{
 		m_mesh.setPosition(getPosition());
 		m_mesh.setRotation(getRotation());

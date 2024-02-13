@@ -44,14 +44,15 @@ private:
 	float m_depositedAmountTotalAnimated = 0.f;	// The amount of minerals that has been animated. Trails after m_storedMinerals for softer animation
 
 	float3 m_targetPosition; // set by scenemanager when bacoming active. Target for lowering animation.
-	float3 m_activeAnimationStartOffset = float3(0, 10, 0);
+	float3 m_activeAnimationStartOffset = float3(0, 30, 0);
 	float3 m_activeAnimationStartPosition;
 	float m_activeAnimationTimer = 0.f;
-	float m_activeAnimationDuration = 4.f; // 
+	float m_activeAnimationDuration = 6.f; // 
 	enum AnimationStateEnum {
-		Descending,
-		Idle,
-		Ascending
+		Descending = 0,
+		Idle = 1,
+		Ascending = 2,
+		Inactive = 3
 	} m_animationState = Idle;
 	
 	void updateSpotlightAnimationDirections();
