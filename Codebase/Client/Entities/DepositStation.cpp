@@ -151,6 +151,7 @@ void DepositStation::updateAnimation(float dt)
 {
 	if (m_animationState == AnimationStateEnum::Idle || m_animationState == AnimationStateEnum::Inactive)
 		return;
+
 	m_activeAnimationTimer += dt;
 	if (m_activeAnimationTimer > m_activeAnimationDuration)
 	{
@@ -178,14 +179,13 @@ void DepositStation::updateAnimation(float dt)
 			return 1 - pow(2, -10 * x);
 		};
 
-	auto easeBounceDetail = [easeInOutCubic, easeBounceMain](float x)
+	auto bounceDetail = [easeInOutCubic, easeBounceMain](float x)
 		{
-			// visualize https://www.desmos.com/calculator/nkajspdh4h 
+			// visualize https://www.desmos.com/calculator/nkajspdh4h (not totaly acturate anymore may adjust when done)
 
-			float a = 13.3f, b = -4.1f, s = 5.f;
+			const float a = 13.3f, b = -4.1f, s = 15.f;
 			float y = easeBounceMain(x);
-			std::cout << "ease: " << easeInOutCubic(x) << "\n";
-			return (y + sin(a * x + b) * (1 - y) * s) * easeInOutCubic(x);
+			return (sin(a * x + b) * (1 - y) * s) * easeInOutCubic(x);
 		};
 
 
@@ -215,8 +215,7 @@ void DepositStation::updateAnimation(float dt)
 
 			// Add "detail" with bumps. Want to add and not multiply since I wanted the bounce to be a set size and not dependent on the start offset
 			const float amp = 3.f;
-			float offset = Lerp(amp, 0.f, easeBounceDetail(lerpVal));
-			//std::cout << "offset: " << offset << "\n ";
+			float offset = bounceDetail(lerpVal);
 
 			pos.y += offset;
 		}
@@ -239,8 +238,7 @@ void DepositStation::updateAnimation(float dt)
 
 			// Add "detail" with bumps. Want to add and not multiply since I wanted the bounce to be a set size and not dependent on the start offset
 			const float amp = 3.f;
-			float offset = Lerp(amp, 0.f, easeBounceDetail(lerpVal));
-			//std::cout << "offset up: " << offset << "\n ";
+			float offset = bounceDetail(lerpVal);
 
 			pos.y += offset;
 		}
@@ -251,7 +249,6 @@ void DepositStation::updateAnimation(float dt)
 			pos = Lerp(middlePos, m_activeAnimationStartPosition, lerpVal);
 		}
 	}
-
 
 	setPosition(pos);
 
