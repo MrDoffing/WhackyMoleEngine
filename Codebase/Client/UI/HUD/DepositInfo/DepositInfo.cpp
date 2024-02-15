@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "DepositInfo.h"
+#include "Client.h"
 
 void DepositInfo::checkStationId(int id)
 {
@@ -30,7 +31,7 @@ void DepositInfo::update(double dt)
 {
 	for (auto &si : m_stationIcons)
 	{
-		if (si.second.inactiveTimer > 0.0)
+		if (si.second.inactiveTimer > 0.0 && Client::getInstance()->m_gameState == ClientGameState::inGame)
 		{
 			si.second.inactiveTimer -= dt;
 			si.second.inventoryText->setText(std::to_wstring(int(ceil(si.second.inactiveTimer))));
