@@ -1017,8 +1017,8 @@ void BotPlayer::onDeath()
 			m_bagScore = 0;
 		}
 		else {
-			Client::getInstance()->createDrop(getClientId(), getBodyPosition(), m_bagScore);
-			Client::getInstance()->addScore(getClientId(), -m_bagScore); // remove bag score
+			Client::getInstance()->createDrop(getClientId(), getBodyPosition(), m_bagScore / 2);
+			Client::getInstance()->addScore(getClientId(), -m_bagScore / 2); // remove bag score
 		}
 	}
 }
