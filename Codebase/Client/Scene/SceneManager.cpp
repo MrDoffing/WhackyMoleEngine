@@ -557,7 +557,7 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 	// Create the deposit stations
 	int nrOfStations = nrOfPlayers > 3 ? 2 : 1;
 	for (size_t i = 0; i < nrOfStations; i++)
-		m_scene.addGameObject(std::make_shared<DepositStation>(float3(-5.0f), m_scene.m_mc->getScale().y));
+		m_scene.addGameObject(std::make_shared<DepositStation>(float3(-5.0f), m_scene.m_mc->getScale().y, i));
 
 	m_scene.m_player.setPosition(m_scene.m_mc->getPlayerSpawnPositions().at(id % nrOfPlayers));
 
@@ -804,7 +804,7 @@ void SceneManager::moveDepositStation(int stationId)
 
 	for (std::shared_ptr<DepositStation> d : *depos)
 	{
-		if (d->getID() == stationId)
+		if (d->getStationId() == stationId)
 		{		
 			// Find position in cave
 			float3 pos;
@@ -1250,7 +1250,7 @@ void SceneManager::onEvent(const Event* e)
 
 		for (std::shared_ptr<DepositStation> d : *depos)
 		{
-			if (d->getID() == data->stationId)
+			if (d->getStationId() == data->stationId)
 				d->closeStation();
 		}
 	}
@@ -1267,7 +1267,7 @@ void SceneManager::onEvent(const Event* e)
 
 		for (std::shared_ptr<DepositStation> d : *depos)
 		{
-			if (d->getID() == data->stationId)
+			if (d->getStationId() == data->stationId)
 				d->updateInventory(data->stationInventory, data->stationCapacity);
 		}
 	}

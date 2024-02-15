@@ -380,7 +380,7 @@ void BotPlayer::updateState(double dt)
 								m_bagScore -= count;
 							}
 							else {
-								Client::getInstance()->depositMinerals(getClientId(), station->getID(), count);
+								Client::getInstance()->depositMinerals(getClientId(), station->getStationId(), count);
 							}
 						}
 					}

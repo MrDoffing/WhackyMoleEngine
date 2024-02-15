@@ -12,6 +12,8 @@ private:
 	DrawableMesh m_mesh;
 	float3 m_color;
 
+	int m_stationId = -1; // Unique ID for each bank in a match. Used for network stuff.
+
 	int m_stationInventory = 0;
 	int m_stationCapacity = 40; //Will be overwritten by server at first deposit.
 	float m_stationRadius;
@@ -50,7 +52,7 @@ private:
 	void sendInteractUIEvent();
 	void _draw(const float4x4& matrix) override;
 public:
-	DepositStation(float3 position = float3(0.0f, 0.0f, 0.0f), float levelHeight = 20.f);
+	DepositStation(float3 position = float3(0.0f, 0.0f, 0.0f), float levelHeight = 20.f, int stationId = -1);
 	~DepositStation();
 
 	void update(double dt) override;
@@ -59,6 +61,8 @@ public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 	
 	bool getActive() const;
+	int getStationId() const;
+
 	void closeStation();
 	void updateInventory(int inventory, int capacity);
 	std::wstring getInventoryPercentage();

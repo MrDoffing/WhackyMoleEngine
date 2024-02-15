@@ -35,7 +35,7 @@ void DepositStation::closeStation()
 		AudioController::getInstance()->quickPlay("closeDeposit");
 
 	DepositActiveEvent UIevent;
-	UIevent.stationId = this->getID();
+	UIevent.stationId = this->getStationId();
 	UIevent.active = false;
 	UIevent.inactiveDuration = m_inactiveDuration;
 	UIevent.dispatch();
@@ -55,6 +55,11 @@ std::wstring DepositStation::getInventoryPercentage()
 bool DepositStation::getActive() const
 {
 	return m_active;
+}
+
+int DepositStation::getStationId() const
+{
+	return m_stationId;
 }
 
 void DepositStation::updateSpotlightAnimationDirections()
@@ -151,7 +156,7 @@ void DepositStation::_draw(const float4x4& matrix)
 	}
 }
 
-DepositStation::DepositStation(float3 position, float mapHeight) : GameObject(Identifier::GetClassID<DepositStation>(), PhysicsType::Static)
+DepositStation::DepositStation(float3 position, float mapHeight, int stationId) : GameObject(Identifier::GetClassID<DepositStation>(), PhysicsType::Static)
 {
 	Taggable::attachTag(Tag_IconDrawable);
 
@@ -175,9 +180,10 @@ DepositStation::DepositStation(float3 position, float mapHeight) : GameObject(Id
 	attachBox(float3(0.0f, 0.14f, 0.0f), DirectX::SimpleMath::Quaternion(), float3(0.15f, 0.17f, 0.15f), float3(0.5f, 0.5f, 0.1f), filterData, queryFilterData);
 
 	m_mapHeight = mapHeight;
+	m_stationId = stationId;
 
 	DepositActiveEvent UIevent;
-	UIevent.stationId = this->getID();
+	UIevent.stationId = this->getStationId();
 	UIevent.active = false;
 	UIevent.inactiveDuration = m_inactiveDuration;
 	UIevent.dispatch();
@@ -202,12 +208,12 @@ void DepositStation::update(double dt)
 		{
 			m_active = true;
 			MoveDepositStation ev;
-			ev.stationId = this->getID();
+			ev.stationId = this->getStationId();
 			ev.dispatch();
 			m_depositAvailableSound.play();
 
 			DepositActiveEvent UIevent;
-			UIevent.stationId = this->getID();
+			UIevent.stationId = this->getStationId();
 			UIevent.active = true;
 			UIevent.dispatch();
 		}
@@ -250,7 +256,7 @@ void DepositStation::update(double dt)
 				m_depositNumber++;
 				this->sendInteractUIEvent();
 				AudioController::getInstance()->quickPlay("deposit");
-				Client::getInstance()->depositMinerals(Client::getInstance()->getClientId(), this->getID(), 1);
+				Client::getInstance()->depositMinerals(Client::getInstance()->getClientId(), this->getStationId(), 1);
 			}
 
 			if (m_depositNumber > m_originalInventory)

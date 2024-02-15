@@ -157,10 +157,10 @@ void StationLocaliser::drawUI()
 		float scaleFactor = Map(distance, m_scaleDistanceRange.x, m_scaleDistanceRange.y, 1, 0);
 		scaleFactor = Clamp<float>(scaleFactor, 0, 1);
 		float scale = Lerp(m_stationIcon_scaleRange.x, m_stationIcon_scaleRange.y, scaleFactor);
-		float iconAlpha = max(m_iconAlpha, m_stationIcons[stations[i]->getID()].iconAlpha);
-		float stationBackgroundScaleFactor = m_stationIcons[stations[i]->getID()].backgroundScaleFactor;
-		float stationBackgroundAlphaFactor = m_stationIcons[stations[i]->getID()].backgroundAlphaFactor;
-		bool highlightedStation = (closestStationIndex == i || m_stationIcons[stations[i]->getID()].timer < m_stationVisibilityDuration); //Closest station or new station
+		float iconAlpha = max(m_iconAlpha, m_stationIcons[stations[i]->getStationId()].iconAlpha);
+		float stationBackgroundScaleFactor = m_stationIcons[stations[i]->getStationId()].backgroundScaleFactor;
+		float stationBackgroundAlphaFactor = m_stationIcons[stations[i]->getStationId()].backgroundAlphaFactor;
+		bool highlightedStation = (closestStationIndex == i || m_stationIcons[stations[i]->getStationId()].timer < m_stationVisibilityDuration); //Closest station or new station
 
 		float4 hPos;
 		if (camera.isPointInsideFrustum(position, hPos))
@@ -174,10 +174,10 @@ void StationLocaliser::drawUI()
 
 			float2 fSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 			float2 screenCoord = uv * fSize + float2(0.f, 150.f * scale);
-			m_stationIcons[stations[i]->getID()].inventoryText->setTranslation(screenCoord);
-			m_stationIcons[stations[i]->getID()].inventoryText->setOpacity(iconAlpha);
-			m_stationIcons[stations[i]->getID()].inventoryText->setText(stations[i]->getInventoryPercentage());
-			m_stationIcons[stations[i]->getID()].inventoryText->render();
+			m_stationIcons[stations[i]->getStationId()].inventoryText->setTranslation(screenCoord);
+			m_stationIcons[stations[i]->getStationId()].inventoryText->setOpacity(iconAlpha);
+			m_stationIcons[stations[i]->getStationId()].inventoryText->setText(stations[i]->getInventoryPercentage());
+			m_stationIcons[stations[i]->getStationId()].inventoryText->render();
 		}
 		else if (highlightedStation)
 		{
