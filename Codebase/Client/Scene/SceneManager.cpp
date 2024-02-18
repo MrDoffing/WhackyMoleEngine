@@ -227,7 +227,8 @@ void SceneManager::updateEnemies(double dt)
 					// create bot
 					bot = std::make_shared<BotPlayer>(enemyData.id, enemyData.name, enemyData.color);
 					m_scene.addGameObject(bot);
-					bot->setPosition(m_scene.m_mc->getPlayerSpawnPositions()[rand() % m_scene.m_mc->getPlayerSpawnPositions().size()]); // pick random spawn location
+					
+					bot->setPosition(m_scene.m_mc->getPlayerSpawnPositions()[i % m_scene.m_mc->getPlayerSpawnPositions().size()]); // pick random spawn location
 				}
 				else { // bot exists.
 					bot->updateFromEnemyData(enemyData);
