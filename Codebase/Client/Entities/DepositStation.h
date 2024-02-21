@@ -31,6 +31,8 @@ private:
 	const double m_inactiveDuration = 30.0;
 	double m_inactiveTimer = 0.0;
 
+	bool m_dropMineralShards = false; // Sets if station should spawn shards on ascension
+
 	Sound m_depositDeniedSound;
 	Sound m_depositAvailableSound;
 
@@ -50,6 +52,7 @@ private:
 	void updateSpotlights(double dt);
 	void updatePileAnimation(double dt);
 	void sendInteractUIEvent();
+	void dropMineralShards();
 	void _draw(const float4x4& matrix) override;
 public:
 	DepositStation(float3 position = float3(0.0f, 0.0f, 0.0f), float levelHeight = 20.f, int stationId = -1);

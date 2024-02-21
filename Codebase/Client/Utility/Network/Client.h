@@ -198,6 +198,9 @@ public:
 
 	bool isConnected() const;
 
+	// Return true if client is lobby host
+	bool isHost() const;
+
 	// -- -- Public variables -- --
 	ClientGameState m_gameState = ClientGameState::offline;
 
