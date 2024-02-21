@@ -37,24 +37,24 @@ void EnemyHealthBar::updateAnimation(float dt)
 
 void EnemyHealthBar::draw(const D2D1::Matrix3x2F& transform)
 {
-	if (ImGui::BeginMainMenuBar())		// to try out bar size. remember to comment out when merging
-	{
-		if (ImGui::BeginMenu("Health bar"))
-		{
-			static bool cosumisation = false;
-			ImGui::Checkbox("Enable cosumization", &cosumisation);
-			if (cosumisation)
-			{
-				ImGui::DragFloat("left", &m_backgroundBar.left);
-				ImGui::DragFloat("right", &m_backgroundBar.right);
-				ImGui::DragFloat("top", &m_backgroundBar.top);
-				ImGui::DragFloat("bottom", &m_backgroundBar.bottom);
-				updateBarSizes();
-			}
-			ImGui::EndMenu();
-		}
-		ImGui::EndMainMenuBar();
-	}
+	//if (ImGui::BeginMainMenuBar())		// to try out bar size. remember to comment out when merging
+	//{
+	//	if (ImGui::BeginMenu("Health bar"))
+	//	{
+	//		static bool cosumisation = false;
+	//		ImGui::Checkbox("Enable cosumization", &cosumisation);
+	//		if (cosumisation)
+	//		{
+	//			ImGui::DragFloat("left", &m_backgroundBar.left);
+	//			ImGui::DragFloat("right", &m_backgroundBar.right);
+	//			ImGui::DragFloat("top", &m_backgroundBar.top);
+	//			ImGui::DragFloat("bottom", &m_backgroundBar.bottom);
+	//			updateBarSizes();
+	//		}
+	//		ImGui::EndMenu();
+	//	}
+	//	ImGui::EndMainMenuBar();
+	//}
 
 	if (m_currentHealthPercentage <= 0)
 		return;

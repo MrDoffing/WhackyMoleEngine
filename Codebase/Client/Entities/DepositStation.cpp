@@ -25,11 +25,22 @@ void DepositStation::initSpotLights()
 	updateSpotlightAnimationDirections();
 }
 
+void DepositStation::updateSpotLightsPosition()
+{
+	for (size_t i = 0; i < 2; i++)
+	{
+		float3 pos = float3::Transform(float3(powf(-1, (float)i) * 0.1f, 0.53f, 0.f), getMatrix());
+		m_spotLightMesh[i].setPosition(pos);
+		m_spotLight[i].setPosition(pos);
+	}
+}
+
 void DepositStation::closeStation()
 {
 	m_active = false;
 	m_inactiveTimer = 0.0;
-	this->setPosition(float3(-5.0f));
+	//this->setPosition(float3(-5.0f));
+	startInactiveAnimation();
 
 	if (m_withinDistance)
 		AudioController::getInstance()->quickPlay("closeDeposit");
@@ -53,6 +64,12 @@ void DepositStation::updateInventory(int inventory, int capacity)
 std::wstring DepositStation::getInventoryPercentage()
 {
 	return std::to_wstring(100 * m_stationInventory / m_stationCapacity) + L"%";
+}
+
+void DepositStation::setTargetPosition(float3 target)
+{
+	m_targetPosition = target;
+	m_activeAnimationStartPosition = target + m_activeAnimationStartOffset;
 }
 
 bool DepositStation::getActive() const
@@ -127,6 +144,38 @@ void DepositStation::sendInteractUIEvent()
 	event.dispatch();
 }
 
+void DepositStation::startActiveAnimation()
+{
+	m_activeAnimationTimer = 0.f;
+	m_animationState = Descending;
+}
+
+void DepositStation::startInactiveAnimation()
+{
+	m_activeAnimationTimer = 0.f;
+	m_animationState = Ascending;
+}
+
+void DepositStation::updateAnimation(float dt)
+{
+	if (m_animationState == AnimationStateEnum::Idle || m_animationState == AnimationStateEnum::Inactive)
+		return;
+
+	m_activeAnimationTimer += dt;
+	if (m_activeAnimationTimer > m_activeAnimationDuration)
+	{
+		switch (m_animationState)
+		{
+		case AnimationStateEnum::Descending:
+			m_animationState = AnimationStateEnum::Idle;
+			break;
+		case AnimationStateEnum::Ascending:
+			m_animationState = AnimationStateEnum::Inactive;
+			break;
+		}
+		return;
+	}
+
 void DepositStation::dropMineralShards()
 {
 	m_dropMineralShards = false;
@@ -150,9 +199,97 @@ void DepositStation::dropMineralShards()
 	}
 }
 
+	auto easeInOutCubic = [](float x)
+		{
+			return x < 0.5 ?
+				4 * x * x * x :
+				1 - pow(-2 * x + 2, 3) / 2;
+		};
+
+	auto easeBounceMain = [](float x)
+		{
+			return 1 - pow(2, -10 * x);
+		};
+
+	auto bounceDetail = [easeInOutCubic, easeBounceMain](float x)
+		{
+			// visualize https://www.desmos.com/calculator/nkajspdh4h (not totaly acturate anymore may adjust when done)
+
+			const float a = 13.3f, b = -4.1f, s = 15.f;
+			float y = easeBounceMain(x);
+			return (sin(a * x + b) * (1 - y) * s) * easeInOutCubic(x);
+		};
+
+
+	// idea: will linearly ascend/descend untill 10 m over target, then smoother curved animation will play.
+	float middleOffset = 10; //over target
+	float3 middlePos = m_targetPosition + float3(0, middleOffset, 0);
+	float middleTime = 2.f;
+
+	float3 pos = float3(-1,-1,-1);
+
+	if (m_animationState == Descending)
+	{
+		if (m_activeAnimationTimer < middleTime)
+		{
+			// linear
+			float lerpVal = m_activeAnimationTimer / middleTime;
+			pos = Lerp(m_activeAnimationStartPosition, middlePos, lerpVal);
+		}
+		else
+		{
+			// curve
+
+			// Get overall movement
+
+			float lerpVal = (m_activeAnimationTimer - middleTime) / (m_activeAnimationDuration - middleTime);
+			pos = Lerp(middlePos, m_targetPosition, easeBounceMain(lerpVal));
+
+			// Add "detail" with bumps. Want to add and not multiply since I wanted the bounce to be a set size and not dependent on the start offset
+			const float amp = 3.f;
+			float offset = bounceDetail(lerpVal);
+
+			pos.y += offset;
+		}
+
+	}
+
+	else if (m_animationState == Ascending)
+	{
+		middleTime = m_activeAnimationDuration - middleTime;
+
+		if (m_activeAnimationTimer < middleTime)
+		{
+			// curve
+
+			// Get overall movement
+
+			float lerpVal = m_activeAnimationTimer / middleTime;
+			lerpVal = 1 - lerpVal;
+			pos = Lerp(middlePos, m_targetPosition, easeBounceMain(lerpVal));
+
+			// Add "detail" with bumps. Want to add and not multiply since I wanted the bounce to be a set size and not dependent on the start offset
+			const float amp = 3.f;
+			float offset = bounceDetail(lerpVal);
+
+			pos.y += offset;
+		}
+		else
+		{
+			// linear
+			float lerpVal = (m_activeAnimationTimer - middleTime) / (m_activeAnimationDuration - middleTime);
+			pos = Lerp(middlePos, m_activeAnimationStartPosition, lerpVal);
+		}
+	}
+
+	setPosition(pos);
+
+	updateSpotLightsPosition();
+}
+
 void DepositStation::_draw(const float4x4& matrix)
 {
-	if (m_active)
+	if (m_active || m_animationState != AnimationStateEnum::Inactive)
 	{
 		m_mesh.setPosition(getPosition());
 		m_mesh.setRotation(getRotation());
@@ -171,10 +308,9 @@ void DepositStation::_draw(const float4x4& matrix)
 		// draw chain	
 		Transformation t;
 		t.setPosition(getPosition() + float3(0, 0.74f, 0));
-		float chainStep = 0.078f;
+		const float chainStep = 0.078f;
 		int nrChains = (int)ceilf((m_mapHeight - t.getPosition().y) / chainStep);
-
-		for (size_t i = 0; i < nrChains; i++)
+		for (int i = 0; i < nrChains; i++)
 		{
 			Graphics::getInstance()->Graphics::debugDraw_model("chain.fbx", t.getMatrix(), float3(1.f));
 			t.move(float3(0.f, chainStep, 0.f));
@@ -245,8 +381,13 @@ void DepositStation::update(double dt)
 			UIevent.stationId = this->getStationId();
 			UIevent.active = true;
 			UIevent.dispatch();
+
+			startActiveAnimation();
 		}
 	}
+
+	updateAnimation(dt);
+
 	// Once game object has been improved with physics then we will update here to make sure that the deposit stations have gravity!
 
 	// Calculate distance from player to deposit

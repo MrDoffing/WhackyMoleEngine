@@ -47,11 +47,25 @@ private:
 	DrawableAnimation m_pileAnimation;
 	float m_depositedAmountTotalAnimated = 0.f;	// The amount of minerals that has been animated. Trails after m_storedMinerals for softer animation
 
+	float3 m_targetPosition; // set by scenemanager when bacoming active. Target for lowering animation.
+	float3 m_activeAnimationStartOffset = float3(0, 30, 0);
+	float3 m_activeAnimationStartPosition;
+	float m_activeAnimationTimer = 0.f;
+	float m_activeAnimationDuration = 6.f; // 
+	enum AnimationStateEnum {
+		Descending = 0,
+		Idle = 1,
+		Ascending = 2,
+		Inactive = 3
+	} m_animationState = Idle;
 	
 	void updateSpotlightAnimationDirections();
 	void updateSpotlights(double dt);
 	void updatePileAnimation(double dt);
 	void sendInteractUIEvent();
+	void startActiveAnimation();
+	void startInactiveAnimation();
+	void updateAnimation(float dt);
 	void dropMineralShards();
 	void _draw(const float4x4& matrix) override;
 public:
@@ -60,6 +74,7 @@ public:
 
 	void update(double dt) override;
 	void initSpotLights();
+	void updateSpotLightsPosition();
 	
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 	
@@ -69,6 +84,7 @@ public:
 	void closeStation();
 	void updateInventory(int inventory, int capacity);
 	std::wstring getInventoryPercentage();
+	void setTargetPosition(float3 target);
 
 	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 
