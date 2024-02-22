@@ -32,6 +32,9 @@ void Game::update()
 	{
 		m_timer.update();
 		m_timeLimit -= (float)m_timer.getDt();
+
+		for (int i = 0; i < m_banks.size(); i++)
+			m_banks.at(i).updated = false;
 	}
 }
 
@@ -160,6 +163,60 @@ bool Game::damagePowerupBox(NetworkPowerupBox p)
 	return destroyed;
 }
 
+void Game::addToBank(int bankId, int amount)
+{
+	bool foundBank = false;
+	for (int i = 0; i < m_banks.size(); i++)
+	{
+		if (m_banks.at(i).id == bankId)
+		{
+			foundBank = true;
+			m_banks.at(i).inventory += amount;
+			m_banks.at(i).updated = true;
+		}
+	}
+
+	if (!foundBank)
+	{
+		ServerBank d;
+		d.id = bankId;
+		d.inventory = amount;
+		d.capacity = m_bankCapacity;
+		d.updated = true;
+		m_banks.push_back(d);
+	}
+}
+
+std::vector<int> Game::getFullBanks()
+{
+	std::vector<int> fullBanks;
+	
+	for (int i = 0; i < m_banks.size(); i++)
+	{
+		if (m_banks.at(i).inventory >= m_bankCapacity)
+		{
+			fullBanks.push_back(m_banks.at(i).id);
+			m_banks.at(i).inventory = 0;
+		}
+	}
+	return fullBanks;
+}
+
+bool Game::bankUpdated()
+{
+	bool bankUpdated = false;
+	for (int i = 0; i < m_banks.size(); i++)
+	{
+		if (m_banks.at(i).updated)
+			bankUpdated = true;
+	}
+	return bankUpdated;
+}
+
+std::vector<ServerBank> Game::getBanks()
+{
+	return m_banks;
+}
 
 bool Game::isActive() const
 {
@@ -189,6 +246,7 @@ void Game::resetGame()
 	{
 		m_players->at(i)->clear();
 	}
+	m_banks.clear();
 }
 
 void Game::setTimeLimit(float t)

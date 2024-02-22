@@ -92,6 +92,8 @@ private:
 	void generatePowerup(float3 pos);
 	float3 calcDynamitePos();
 
+	void moveDepositStation(int stationId);
+
 	void drawUI_textAboveHeads();
 	void drawTextAboveEnemy(std::shared_ptr<EnemyPlayer> enemy);
 	void drawTextAboveBot(std::shared_ptr<BotPlayer> enemy);

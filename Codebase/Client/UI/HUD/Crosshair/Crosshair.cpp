@@ -313,53 +313,94 @@ void Crosshair::renderHitmarker()
 	float distance = 30;
 	float length = 10;
 
-	// Top
-	Graphics2D::DrawLine(
-		D2D1::Point2F(
-			this->m_screenCenter.x + distance,
-			this->m_screenCenter.y - distance),
-		D2D1::Point2F(
-			this->m_screenCenter.x + distance + length,
-			this->m_screenCenter.y - distance - length),
-		m_brush.Get(),
-		this->m_hitmarkerSize
-	);
+	if (m_crosshairType == NetShared::DamageType::Dynamite)
+	{
+		// Top
+		Graphics2D::DrawLine(
+			D2D1::Point2F(
+				this->m_screenCenter.x + distance,
+				this->m_screenCenter.y - distance),
+			D2D1::Point2F(
+				this->m_screenCenter.x + distance + length,
+				this->m_screenCenter.y - distance - length),
+			m_brush.Get(),
+			this->m_hitmarkerSize
+		);
 
-	// Left
-	Graphics2D::DrawLine(
-		D2D1::Point2F(
-			this->m_screenCenter.x - distance,
-			this->m_screenCenter.y - distance),
-		D2D1::Point2F(
-			this->m_screenCenter.x - distance - length,
-			this->m_screenCenter.y - distance - length),
-		m_brush.Get(),
-		this->m_hitmarkerSize
-	);
+		// Left
+		Graphics2D::DrawLine(
+			D2D1::Point2F(
+				this->m_screenCenter.x - distance,
+				this->m_screenCenter.y - distance),
+			D2D1::Point2F(
+				this->m_screenCenter.x - distance - length,
+				this->m_screenCenter.y - distance - length),
+			m_brush.Get(),
+			this->m_hitmarkerSize
+		);
 
-	// Right
-	Graphics2D::DrawLine(
-		D2D1::Point2F(
-			this->m_screenCenter.x + distance,
-			this->m_screenCenter.y + distance),
-		D2D1::Point2F(
-			this->m_screenCenter.x + distance + length,
-			this->m_screenCenter.y + distance + length),
-		m_brush.Get(),
-		this->m_hitmarkerSize
-	);
+		// Bottom
+		Graphics2D::DrawLine(
+			D2D1::Point2F(
+				this->m_screenCenter.x,
+				this->m_screenCenter.y + distance),
+			D2D1::Point2F(
+				this->m_screenCenter.x,
+				this->m_screenCenter.y + length),
+			m_brush.Get(),
+			this->m_hitmarkerSize
+		);
+	}
+	else 
+	{
+		// Top
+		Graphics2D::DrawLine(
+			D2D1::Point2F(
+				this->m_screenCenter.x + distance,
+				this->m_screenCenter.y - distance),
+			D2D1::Point2F(
+				this->m_screenCenter.x + distance + length,
+				this->m_screenCenter.y - distance - length),
+			m_brush.Get(),
+			this->m_hitmarkerSize
+		);
 
-	// Bottom
-	Graphics2D::DrawLine(
-		D2D1::Point2F(
-			this->m_screenCenter.x - distance,
-			this->m_screenCenter.y + distance),
-		D2D1::Point2F(
-			this->m_screenCenter.x - distance - length,
-			this->m_screenCenter.y + distance + length),
-		m_brush.Get(),
-		this->m_hitmarkerSize
-	);
+		// Left
+		Graphics2D::DrawLine(
+			D2D1::Point2F(
+				this->m_screenCenter.x - distance,
+				this->m_screenCenter.y - distance),
+			D2D1::Point2F(
+				this->m_screenCenter.x - distance - length,
+				this->m_screenCenter.y - distance - length),
+			m_brush.Get(),
+			this->m_hitmarkerSize
+		);
+
+		// Right
+		Graphics2D::DrawLine(
+			D2D1::Point2F(
+				this->m_screenCenter.x + distance,
+				this->m_screenCenter.y + distance),
+			D2D1::Point2F(
+				this->m_screenCenter.x + distance + length,
+				this->m_screenCenter.y + distance + length),
+			m_brush.Get(),
+			this->m_hitmarkerSize
+		);
+
+		// Bottom
+		Graphics2D::DrawLine(
+			D2D1::Point2F(
+				this->m_screenCenter.x - distance,
+				this->m_screenCenter.y + distance),
+			D2D1::Point2F(
+				this->m_screenCenter.x - distance - length,
+				this->m_screenCenter.y + distance + length),
+			m_brush.Get(),
+			this->m_hitmarkerSize
+		);
+	}
 
 	//// Top
 	//Graphics2D::DrawLine(
@@ -408,4 +449,9 @@ void Crosshair::renderHitmarker()
 	//	m_brush.Get(),
 	//	this->m_hitmarkerSize
 	//);
+}
+
+void Crosshair::setCrosshairType(NetShared::DamageType type)
+{
+	m_crosshairType = type;
 }
