@@ -1280,7 +1280,54 @@ void SceneManager::orbitPlayer(int id)
 
 void SceneManager::startBenchmark()
 {
-	generateCave(20.f, 8, 26500, 0);
+	m_scene.m_mc->generateData_testCave(8, 26500);
+	const std::vector<std::shared_ptr<Mineral>>* mineral = m_scene.getGameObjects<Mineral>();
+	for (size_t i = 0; i < mineral->size(); i++)
+		mineral->at(i)->markForDeletion();
+
+	const std::vector<std::shared_ptr<MineralShard>>* mineralShards = m_scene.getGameObjects<MineralShard>();
+	for (size_t i = 0; i < mineralShards->size(); i++)
+		mineralShards->at(i)->markForDeletion();
+
+	int nrOfMinerals = 8 * NR_OF_MINERALS_PER_PLAYER;
+	std::vector<std::shared_ptr<Mineral>> tempMinerals(nrOfMinerals);
+	for (int i = 0; i < nrOfMinerals; i++)
+	{
+		tempMinerals[i] = m_scene.createGameObject<Mineral>();
+		tempMinerals[i]->setNetworkId(m_mineralNetIDCount++);
+	}
+	MineralPlacer::placeMinerals(*m_scene.m_mc.get(), nrOfMinerals, tempMinerals);
+	for (int i = 0; i < tempMinerals.size(); i++)
+	{
+		//float3 rgbColor = 1.25f * Normalize(m_scene.m_mc->sampleTerrainColor(tempMinerals[i]->getPosition()));
+		float3 rgbColor = m_scene.m_mc->sampleTerrainColor(tempMinerals[i]->getPosition());
+		rgbColor.x = Clamp<float>(rgbColor.x, 0, 1);
+		rgbColor.y = Clamp<float>(rgbColor.y, 0, 1);
+		rgbColor.z = Clamp<float>(rgbColor.z, 0, 1);
+		float3 hsvColor = rgb2hsv(rgbColor);
+		float3 mineralColor = hsv2rgb(float3(hsvColor.x, 0.9f, hsvColor.z));
+		float3 lightColor = hsv2rgb(float3(hsvColor.x, 0.6f, hsvColor.z));
+		tempMinerals[i]->setColor(mineralColor);
+		tempMinerals[i]->setLightColor(lightColor);
+		//tempMinerals[i]->setColor(m_scene.m_mc->sampleTerrainColor(tempMinerals[i]->getPosition()));
+
+	}
+
+	// decorative objects generation and placement
+	const std::vector<std::shared_ptr<DecorationObject>>* decor = m_scene.getGameObjects<DecorationObject>();
+	for (size_t i = 0; i < decor->size(); i++)
+		decor->at(i)->markForDeletion();
+
+	float decorMul = 3.f;
+	int nrOfDecors = (int)(NR_OF_MINERALS_PER_PLAYER * decorMul);
+	std::vector<std::shared_ptr<DecorationObject>> tempDecors(nrOfDecors);
+	for (int i = 0; i < nrOfDecors; i++)
+	{
+		tempDecors[i] = m_scene.createGameObject<DecorationObject>();
+		tempDecors[i]->setDecorId(i);
+	}
+	DecorationPlacer::placeDecorObjects(m_scene.m_mc.get(), nrOfDecors, tempDecors);
+
 	m_godMode = true;
 	m_benchmark = true;
 	m_benchmarkIndex = 0;
