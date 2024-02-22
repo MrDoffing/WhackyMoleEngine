@@ -156,12 +156,12 @@ void DepositStation::startInactiveAnimation()
 	m_animationState = Ascending;
 }
 
-void DepositStation::updateAnimation(float dt)
+void DepositStation::updateAnimation(double dt)
 {
 	if (m_animationState == AnimationStateEnum::Idle || m_animationState == AnimationStateEnum::Inactive)
 		return;
 
-	m_activeAnimationTimer += dt;
+	m_activeAnimationTimer += (float)dt;
 	if (m_activeAnimationTimer > m_activeAnimationDuration)
 	{
 		switch (m_animationState)
@@ -180,12 +180,12 @@ void DepositStation::updateAnimation(float dt)
 		{
 			return x < 0.5 ?
 				4 * x * x * x :
-				1 - pow(-2 * x + 2, 3) / 2;
+				float(1 - pow(-2 * x + 2, 3) / 2);
 		};
 
 	auto easeBounceMain = [](float x)
 		{
-			return 1 - pow(2, -10 * x);
+			return float(1 - pow(2, -10 * x));
 		};
 
 	auto bounceDetail = [easeInOutCubic, easeBounceMain](float x)

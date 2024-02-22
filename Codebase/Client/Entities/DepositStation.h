@@ -67,7 +67,7 @@ private:
 	void sendInteractUIEvent();
 	void startActiveAnimation();
 	void startInactiveAnimation();
-	void updateAnimation(float dt);
+	void updateAnimation(double dt);
 	void dropMineralShards();
 	void _draw(const float4x4& matrix) override;
 public:
