@@ -31,7 +31,9 @@ private:
 	const double m_inactiveDuration = 30.0;
 	double m_inactiveTimer = 0.0;
 
-	bool m_dropMineralShards = false; // Sets if station should spawn shards on ascension
+	
+	const int m_shardsToDrop = 8; 
+	int m_nrOfDroppedShards = m_shardsToDrop; // Controls if station should spawn shards on ascension
 
 	Sound m_depositDeniedSound;
 	Sound m_depositAvailableSound;

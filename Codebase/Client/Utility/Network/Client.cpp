@@ -681,7 +681,6 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		event.stationInventory = bankInfo.bankInventory;
 		event.stationCapacity = bankInfo.bankCapacity;
 		event.dispatch();
-		std::cout << "Inventory: " << bankInfo.bankInventory << " - Capacity: " << bankInfo.bankCapacity << " - ID: " << bankInfo.bankId << "\n";
 	}
 	else if (type == ServerToClient::GeneralBroadcast)
 	{

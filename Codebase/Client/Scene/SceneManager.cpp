@@ -808,13 +808,11 @@ void SceneManager::moveDepositStation(int stationId)
 		{		
 			// Find position in cave
 			float3 pos;
-			float3 dir = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
-			dir.Normalize();
 			float3 scale = m_scene.m_mc->getScale();
 			do
 			{
-				pos = RandomFloat3(0.f, 1.f) * scale;
-			} while (m_scene.m_mc->isInGround(pos) || pos.y < 1.0f);
+				pos = RandomFloat3(0.1f, 0.9f) * scale;
+			} while (m_scene.m_mc->isInGround(pos));
 
 
 			float3 forward = float3(0.f, -1.f, 0.f);
