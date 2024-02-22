@@ -77,6 +77,10 @@ struct RenderDamageFlashEvent : TypedEvent<RenderDamageFlashEvent>
 {
 };
 
+struct HealingEvent : TypedEvent<HealingEvent>
+{
+};
+
 struct RenderHitMarkerEvent : TypedEvent<RenderHitMarkerEvent>
 {
 	NetShared::DamageType weapontype;

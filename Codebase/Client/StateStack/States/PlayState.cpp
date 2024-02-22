@@ -38,8 +38,8 @@ void PlayState::onEvent(const Event* e)
 		const DelegatePlayerHealthEvent* v = static_cast<const DelegatePlayerHealthEvent*>(e);
 		float percentage = v->currentHealth / v->maxHealth;
 
-		if (percentage < 0.5f)
-			m_damageEffect.setOpactiy((1.0f - percentage * 2.0f) * 0.75f);
+		if (percentage < 1.0f)
+			m_damageEffect.setOpactiy((1.0f - percentage));
 		else
 			m_damageEffect.setOpactiy(0.0f);
 
@@ -127,8 +127,15 @@ void PlayState::onEvent(const Event* e)
 		if (Client::getInstance()->m_playerHealth < 100.f)
 		{
 			m_flashCooldown = 1.0f;
+			m_damageFlash.setHealing(false);
 			m_damageFlash.setOpactiy(m_flashCooldown);
 		}
+	}
+	else if (HealingEvent::getEventID() == id)
+	{
+		m_flashCooldown = 1.0f;
+		m_damageFlash.setHealing(true);
+		m_damageFlash.setOpactiy(m_flashCooldown);
 	}
 	else if (BombCooldownEvent::getEventID() == id)
 	{
@@ -357,6 +364,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<NetworkProtocolEvent>();
 	EventListener::attach<DropAmountEvent>();
 	EventListener::attach<RenderDamageFlashEvent>();
+	EventListener::attach<HealingEvent>();
 	EventListener::attach<RenderHitMarkerEvent>();
 	EventListener::attach<UpdateKillfeedEvent>();
 	EventListener::attach<Event_PowerupEffect>();
