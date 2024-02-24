@@ -64,7 +64,10 @@ void Sound::play(bool loop)
 	int index = *m_id;
 	if (index >= 0)
 	{
-		m_ac->m_playlist[index].play();
+		if (!m_ac->m_playlist[index].isPlaying())
+		{
+			m_ac->m_playlist[index].play();
+		}
 		m_ac->m_playlist[index].setLooping(loop);
 	}
 	else
