@@ -161,8 +161,8 @@ private:
 
 	// Deposit Effect
 	struct DepositLogic {
-		const float m_minDepositRate = 0.3f; // Inital interval between deposits in seconds
-		const float m_maxDepositRate = 0.1f; // Interval between deposits in seconds
+		const float m_minDepositRate = 0.4f; // Inital interval between deposits in seconds
+		const float m_maxDepositRate = 0.12f; // Interval between deposits in seconds
 		float m_depositRate = m_minDepositRate; //Interval between deposits. Decreases when large number of minerals are deposited
 		float m_depositTimer = 0.0f;
 		int m_depositNumber = 0; //Number of minerals deposited in current deposit session

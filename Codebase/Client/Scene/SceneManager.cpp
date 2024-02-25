@@ -554,25 +554,10 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 	for (size_t i = 0; i < depos->size(); i++)
 		depos->at(i)->markForDeletion();
 
-	// Create and place the deposit stations
-	for (size_t i = 0; i < nrOfPlayers; i++)
-	{
-		float3 position = m_scene.m_mc->getPlayerSpawnPositions().at(i) + float3(0.5f, 0.0f, 0.0f);
-		float3 forward = float3(0.f, -1.f, 0.f);
-		float rayDistance = 10.f;
-		float3 intersectionPoint, intersectionNormal;
-
-		bool groundSpotFound = m_scene.m_mc->raycast(position, forward, rayDistance, intersectionPoint, intersectionNormal);
-		if (groundSpotFound)
-		{
-			m_scene.addGameObject(std::make_shared<DepositStation>(intersectionPoint - float3(0, 0.09f, 0), m_scene.m_mc->getScale().y));
-			m_scene.m_mc->damageCylinder(intersectionPoint - float3(0, 0.1f, 0), 1, 1);
-		}
-		else
-		{
-			ErrorLogger::logWarning("Could not place deposit station");
-		}
-	}
+	// Create the deposit stations
+	int nrOfStations = nrOfPlayers > 3 ? 2 : 1;
+	for (size_t i = 0; i < nrOfStations; i++)
+		m_scene.addGameObject(std::make_shared<DepositStation>(float3(-5.0f), m_scene.m_mc->getScale().y, i));
 
 	m_scene.m_player.setPosition(m_scene.m_mc->getPlayerSpawnPositions().at(id % nrOfPlayers));
 
@@ -809,6 +794,42 @@ float3 SceneManager::calcDynamitePos()
 		dynamitePos += camera.getForward() * (dynamiteHoldRange - 0.01f);
 	}
 	return dynamitePos;
+}
+
+void SceneManager::moveDepositStation(int stationId)
+{
+	callSrand();
+
+	const std::vector<std::shared_ptr<DepositStation>>* depos = m_scene.getGameObjects<DepositStation>();
+
+	for (std::shared_ptr<DepositStation> d : *depos)
+	{
+		if (d->getStationId() == stationId)
+		{		
+			// Find position in cave
+			float3 pos;
+			float3 scale = m_scene.m_mc->getScale();
+			do
+			{
+				pos = RandomFloat3(0.1f, 0.9f) * scale;
+			} while (m_scene.m_mc->isInGround(pos));
+
+
+			float3 forward = float3(0.f, -1.f, 0.f);
+			float rayDistance = 10.f;
+			float3 intersectionPoint, intersectionNormal;
+
+			bool groundSpotFound = m_scene.m_mc->raycast(pos, forward, rayDistance, intersectionPoint, intersectionNormal);
+			if (groundSpotFound)
+				pos = intersectionPoint;
+			else
+				ErrorLogger::logWarning("Could not place deposit station on ground");
+
+			d->setTargetPosition(pos - float3(0, 0.09f, 0));
+			d->initSpotLights();
+			m_scene.m_mc->damageCylinder(pos - float3(0, 0.1f, 0), 1, 1);
+		}
+	}
 }
 
 void SceneManager::drawUI_textAboveHeads()
@@ -1133,7 +1154,7 @@ void SceneManager::createCave()
 		generateCave(caveScale, networkClient->m_lobbySettings.nrOfPlayers, networkClient->m_lobbySettings.seed, networkClient->m_placeInVector);
 
 		// Create worms if host
-		if (Client::getInstance()->m_playerStats.size() > 0 && Client::getInstance()->getClientId() == Client::getInstance()->getPlayerStats(0).id)
+		if (Client::getInstance()->isHost())
 			createWorms(Client::getInstance()->m_lobbySettings.wormCount * Client::getInstance()->getPlayerStatCount());
 
 		m_syncedCaveCreated = true;
@@ -1173,6 +1194,9 @@ SceneManager::SceneManager()
 	attach<PlayerDeadEvent>();
 	attach<Event_ClaimedPowerupShard>();
 	attach<Event_TerrainDestruction>();
+	attach<CloseDepositStation>();
+	attach<MoveDepositStation>();
+	attach<DepositInfoEvent>();
 
 	MeshRepository::getInstance()->waitForPreload();
 	AnimationRepository::getInstance()->waitForPreload();
@@ -1217,6 +1241,34 @@ void SceneManager::onEvent(const Event* e)
 		const Event_TerrainDestruction* data = static_cast<const Event_TerrainDestruction*>(e);
 		m_scene.m_mc->damageSphere(data->position, data->radius, 0.5f);
 	}
+	if (CloseDepositStation::getEventID() == id)
+	{
+		const CloseDepositStation* data = static_cast<const CloseDepositStation*>(e);
+		const std::vector<std::shared_ptr<DepositStation>>* depos = m_scene.getGameObjects<DepositStation>();
+
+		for (std::shared_ptr<DepositStation> d : *depos)
+		{
+			if (d->getStationId() == data->stationId)
+				d->closeStation();
+		}
+	}
+	if (MoveDepositStation::getEventID() == id)
+	{
+		const MoveDepositStation* data = static_cast<const MoveDepositStation*>(e);
+		moveDepositStation(data->stationId);
+		m_stationLocaliser.showStation(data->stationId);
+	}
+	if (DepositInfoEvent::getEventID() == id)
+	{
+		const DepositInfoEvent* data = static_cast<const DepositInfoEvent*>(e);
+		const std::vector<std::shared_ptr<DepositStation>>* depos = m_scene.getGameObjects<DepositStation>();
+
+		for (std::shared_ptr<DepositStation> d : *depos)
+		{
+			if (d->getStationId() == data->stationId)
+				d->updateInventory(data->stationInventory, data->stationCapacity);
+		}
+	}
 }
 
 void SceneManager::orbitPlayer(int id)
@@ -1228,7 +1280,54 @@ void SceneManager::orbitPlayer(int id)
 
 void SceneManager::startBenchmark()
 {
-	generateCave(20.f, 8, 26500, 0);
+	m_scene.m_mc->generateData_testCave(8, 26500);
+	const std::vector<std::shared_ptr<Mineral>>* mineral = m_scene.getGameObjects<Mineral>();
+	for (size_t i = 0; i < mineral->size(); i++)
+		mineral->at(i)->markForDeletion();
+
+	const std::vector<std::shared_ptr<MineralShard>>* mineralShards = m_scene.getGameObjects<MineralShard>();
+	for (size_t i = 0; i < mineralShards->size(); i++)
+		mineralShards->at(i)->markForDeletion();
+
+	int nrOfMinerals = 8 * NR_OF_MINERALS_PER_PLAYER;
+	std::vector<std::shared_ptr<Mineral>> tempMinerals(nrOfMinerals);
+	for (int i = 0; i < nrOfMinerals; i++)
+	{
+		tempMinerals[i] = m_scene.createGameObject<Mineral>();
+		tempMinerals[i]->setNetworkId(m_mineralNetIDCount++);
+	}
+	MineralPlacer::placeMinerals(*m_scene.m_mc.get(), nrOfMinerals, tempMinerals);
+	for (int i = 0; i < tempMinerals.size(); i++)
+	{
+		//float3 rgbColor = 1.25f * Normalize(m_scene.m_mc->sampleTerrainColor(tempMinerals[i]->getPosition()));
+		float3 rgbColor = m_scene.m_mc->sampleTerrainColor(tempMinerals[i]->getPosition());
+		rgbColor.x = Clamp<float>(rgbColor.x, 0, 1);
+		rgbColor.y = Clamp<float>(rgbColor.y, 0, 1);
+		rgbColor.z = Clamp<float>(rgbColor.z, 0, 1);
+		float3 hsvColor = rgb2hsv(rgbColor);
+		float3 mineralColor = hsv2rgb(float3(hsvColor.x, 0.9f, hsvColor.z));
+		float3 lightColor = hsv2rgb(float3(hsvColor.x, 0.6f, hsvColor.z));
+		tempMinerals[i]->setColor(mineralColor);
+		tempMinerals[i]->setLightColor(lightColor);
+		//tempMinerals[i]->setColor(m_scene.m_mc->sampleTerrainColor(tempMinerals[i]->getPosition()));
+
+	}
+
+	// decorative objects generation and placement
+	const std::vector<std::shared_ptr<DecorationObject>>* decor = m_scene.getGameObjects<DecorationObject>();
+	for (size_t i = 0; i < decor->size(); i++)
+		decor->at(i)->markForDeletion();
+
+	float decorMul = 3.f;
+	int nrOfDecors = (int)(NR_OF_MINERALS_PER_PLAYER * decorMul);
+	std::vector<std::shared_ptr<DecorationObject>> tempDecors(nrOfDecors);
+	for (int i = 0; i < nrOfDecors; i++)
+	{
+		tempDecors[i] = m_scene.createGameObject<DecorationObject>();
+		tempDecors[i]->setDecorId(i);
+	}
+	DecorationPlacer::placeDecorObjects(m_scene.m_mc.get(), nrOfDecors, tempDecors);
+
 	m_godMode = true;
 	m_benchmark = true;
 	m_benchmarkIndex = 0;

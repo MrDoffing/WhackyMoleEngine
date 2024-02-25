@@ -1,5 +1,6 @@
 #pragma once
 #include "TypedEvent.h"
+#include "NetworkUtility.h"
 
 // This header file is where all UI related events will be stored.
 // Examples include: UI button clicks and forwarding of information to the UI.
@@ -21,6 +22,8 @@ struct PlayerNearDepositStationEvent : TypedEvent<PlayerNearDepositStationEvent>
 	int depositNumber = 0;
 	float3 depositStationPosition;
 	float speed = 0;
+	int stationInventory = 0;
+	int stationCapacity = 1;
 };
 
 struct GrapplingCooldownEvent : TypedEvent<GrapplingCooldownEvent>
@@ -74,8 +77,13 @@ struct RenderDamageFlashEvent : TypedEvent<RenderDamageFlashEvent>
 {
 };
 
+struct HealingEvent : TypedEvent<HealingEvent>
+{
+};
+
 struct RenderHitMarkerEvent : TypedEvent<RenderHitMarkerEvent>
 {
+	NetShared::DamageType weapontype;
 };
 
 struct UpdateKillfeedEvent : TypedEvent<UpdateKillfeedEvent>
@@ -87,4 +95,11 @@ struct UpdateKillfeedEvent : TypedEvent<UpdateKillfeedEvent>
 
 struct HotspotSpawnedEvent : TypedEvent<HotspotSpawnedEvent>
 {
+};
+
+struct DepositActiveEvent : TypedEvent<DepositActiveEvent>
+{
+	int stationId = -1;
+	bool active = false;
+	double inactiveDuration = 1.0;
 };

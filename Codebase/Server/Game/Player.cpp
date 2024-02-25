@@ -90,6 +90,7 @@ void Player::clear()
 	m_kills = 0;
 	m_deaths = 0;
 	m_health = 100;
+	m_dead = false;
 }
 
 void Player::setReadyStatus(bool status)

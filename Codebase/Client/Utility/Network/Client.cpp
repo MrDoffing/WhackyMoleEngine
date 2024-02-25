@@ -643,6 +643,15 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		playerDamagedEvent.targetId = damageInfo.targetID;
 		playerDamagedEvent.damageType = damageInfo.damageType;
 		playerDamagedEvent.dispatch();
+
+		if (damageInfo.damageSourceID == getClientId() && 
+			damageInfo.damageSourceID != damageInfo.targetID &&
+			(damageInfo.damageType == NetShared::DamageType::Dynamite || NetShared::DamageType::Pickaxe))
+		{
+			RenderHitMarkerEvent hitmark;
+			hitmark.weapontype = damageInfo.damageType;
+			hitmark.dispatch();
+		}
 	}
 	else if (type == ServerToClient::packageType::TerrainDestruction)
 	{
@@ -652,6 +661,26 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		ev.position = data.position;
 		ev.radius = data.radius;
 		ev.dispatch();
+	}
+	else if (type == ServerToClient::packageType::MoveBank)
+	{
+		int bankId;
+		receivedPacket >> bankId;
+
+		CloseDepositStation ev;
+		ev.stationId = bankId;
+		ev.dispatch();
+	}
+	else if (type == ServerToClient::packageType::BankInventory)
+	{
+		ServerToClient::BankInfo bankInfo;
+		receivedPacket >> bankInfo;
+
+		DepositInfoEvent event;
+		event.stationId = bankInfo.bankId;
+		event.stationInventory = bankInfo.bankInventory;
+		event.stationCapacity = bankInfo.bankCapacity;
+		event.dispatch();
 	}
 	else if (type == ServerToClient::GeneralBroadcast)
 	{
@@ -756,10 +785,11 @@ void Client::addHealth(float health)
 	dealDamageToPlayer(getClientId(), -health, getClientId(), NetShared::DamageType::Max);
 }
 
-void Client::depositMinerals(ClientID cidClaimer, int nrOfMinerals)
+void Client::depositMinerals(ClientID cidClaimer, int bankId, int nrOfMinerals)
 {
 	NetShared::DepositBankScore data;
 	data.clientId_claimer = cidClaimer;
+	data.bankId = bankId;
 	data.score = nrOfMinerals;
 	sendLobbyMessage(ClientToServer::LobbyMessage::Deposit, data);
 
@@ -797,6 +827,11 @@ void Client::changePlayerName(std::string name)
 bool Client::isConnected() const
 {
 	return m_gameState != ClientGameState::disconnected && m_gameState != ClientGameState::offline;
+}
+
+bool Client::isHost() const
+{
+	return m_playerStats.size() > 0 && getClientId() == m_playerStats[0].id;
 }
 
 void Client::setLobbySettings(int gameTime, int pointsGoal, int wormCount, int mineralDensity, float mapsize, uint32_t seed, bool teams)

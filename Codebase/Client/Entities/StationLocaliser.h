@@ -25,10 +25,26 @@ private:
 	float m_backgroundScaleFactor = 1.0f;
 	float m_backgroundAlphaFactor = 1.0f;
 
+	// Station flash
+	const float m_stationVisibilityDuration = 3.5f;
+	struct StationFlash {
+		//int stationId = -1;
+		float iconAlpha = 0.f;
+		float timerFade = 0.f;
+		float timer = 0.f;
+		float backgroundScaleFactor = 1.0f;
+		float backgroundAlphaFactor = 1.0f;
+		std::shared_ptr<Text> inventoryText;
+	};
+	//std::vector<StationFlash> m_stationIcons;
+	std::map<int, StationFlash> m_stationIcons;
+
+	
+	
 	// Icons
 	SVGLoader m_arrow;
 	std::vector<SVGLoader> m_icons;
-	SVGLoader m_hotspotBackground;
+	SVGLoader m_iconBackground;
 
 private:
 
@@ -42,6 +58,7 @@ public:
 
 	void update(double dt);
 	void showHotspots();
+	void showStation(int stationId);
 
 	void drawUI();
 

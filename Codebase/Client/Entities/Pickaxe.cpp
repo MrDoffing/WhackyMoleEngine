@@ -57,7 +57,7 @@ void Pickaxe::init()
 	m_quickPickActive.setVolume(0.8f);
 
 	float defaultDamage = m_meleeWeaponSettings_default.damage;
-	m_meleeWeaponSettings_fastPickaxe.damage = 2.f * (defaultDamage / 5); // double damage per sec
+	m_meleeWeaponSettings_fastPickaxe.damage = 1.5f * (defaultDamage / 5); // double damage per sec
 	m_meleeWeaponSettings_fastPickaxe.speed = 5.f;
 }
 
