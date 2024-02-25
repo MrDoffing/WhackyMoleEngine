@@ -335,7 +335,7 @@ DepositStation::DepositStation(float3 position, float mapHeight, int stationId) 
 	m_depositDeniedSound.setSound("deposit_denied");
 	m_depositDeniedSound.setEffects(false);
 
-	m_depositAvailableSound.createSound("deposit_available");
+	m_depositAvailableSound.setSound("deposit_available");
 	m_depositAvailableSound.setEffects(false);
 
 	m_stationRadius = 1.0f;
