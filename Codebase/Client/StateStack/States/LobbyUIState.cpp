@@ -165,10 +165,10 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_optionsTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	m_rulesTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
-	m_countDownSound.createSound("countdown");
+	m_countDownSound.setSound("countdown");
 	m_countDownSound.setEffects(false);
 
-	m_countDownEndSound.createSound("dogtoy");
+	m_countDownEndSound.setSound("dogtoy");
 	m_countDownEndSound.setEffects(false);
 
 	// Create button

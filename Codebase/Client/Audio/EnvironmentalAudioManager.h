@@ -8,7 +8,7 @@ private:
 	
 	Scene* m_scene = nullptr;
 
-	void updateObstruction(std::shared_ptr<SoundData> data);
+	void updateObstruction(SoundInstance& instance);
 	float getMean(const std::vector<float>& data);
 	void omitSamplers(std::vector<float>& distances, std::vector<float3>& lines, std::vector<float3>& omittedLines, float mean);
 	void createSampelingSphere(unsigned int nrOfSamplers);
@@ -30,7 +30,8 @@ public:
 	EnvironmentalAudioManager();
 	~EnvironmentalAudioManager();
 
-	void update(double dt, std::vector<std::shared_ptr<SoundData>>& playlist) override;
+	void update(double dt) override;
+	void updateEnviormentData(SoundInstance& instance) override;
 	void setScene(Scene* scene);
 
 	void imgui_properties();

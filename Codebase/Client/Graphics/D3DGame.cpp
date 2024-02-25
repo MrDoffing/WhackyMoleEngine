@@ -103,6 +103,7 @@ bool D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight
 	GP::getInstance()->initialize();
 	Graphics::getInstance()->initilize(m_hMainWnd);
 	FontLoader::getInstance()->initilize();
+	AudioController::getInstance()->initilize();
 
 	Settings::loadAllSettings();
 
@@ -160,6 +161,7 @@ int D3DGame::run()
 	bool showNetwork = false;
 	bool showSoundLab = false;
 	bool showAudioLogger = false;
+	bool showAudioSystem = false;
 
 	while (msg.message != WM_QUIT)
 	{
@@ -233,6 +235,7 @@ int D3DGame::run()
 						ImGui::Checkbox("Networking", &showNetwork);
 						ImGui::Checkbox("SoundLab", &showSoundLab);
 						ImGui::Checkbox("Audio Logger", &showAudioLogger);
+						ImGui::Checkbox("Audio System", &showAudioSystem);
 						ImGui::EndMenu();
 					}
 					ImGui::EndMainMenuBar();
@@ -310,6 +313,14 @@ int D3DGame::run()
 				if (ImGui::Begin("Audio Logger", &showAudioLogger, ImGuiWindowFlags_AlwaysAutoResize))
 				{
 					AudioLogger::getInstance()->imGuiProperties();
+				}
+				ImGui::End();
+			}
+			if (showAudioSystem)
+			{
+				if (ImGui::Begin("Audio System", &showAudioSystem, ImGuiWindowFlags_AlwaysAutoResize))
+				{
+					AudioController::getInstance()->imGuiProperties(dt);
 				}
 				ImGui::End();
 			}

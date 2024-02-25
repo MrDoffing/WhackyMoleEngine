@@ -332,10 +332,10 @@ DepositStation::DepositStation(float3 position, float mapHeight, int stationId) 
 	m_color = float3(0.49f, 0.44f, 0.54f);
 	m_pileAnimation.load("treasurePile.fbx");
 
-	m_depositDeniedSound.createSound("deposit_denied");
+	m_depositDeniedSound.setSound("deposit_denied");
 	m_depositDeniedSound.setEffects(false);
 
-	m_depositAvailableSound.createSound("deposit_available");
+	m_depositAvailableSound.setSound("deposit_available");
 	m_depositAvailableSound.setEffects(false);
 
 	m_stationRadius = 1.0f;

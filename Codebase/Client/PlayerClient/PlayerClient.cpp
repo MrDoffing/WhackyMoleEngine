@@ -27,8 +27,8 @@ PlayerClient::PlayerClient() :
 
 	m_headlamp.setLightCookie(m_headlampLightCookie);
 
-	m_takeDamageSound.createSound("squeak");
-	m_regenHealthSound.createSound("regenHum");
+	m_takeDamageSound.setSound("squeak");
+	m_regenHealthSound.setSound("regenHum");
 	m_regenHealthSound.setEffects(false);
 
 	attach<Event_PowerupEffect>();
@@ -1262,6 +1262,6 @@ void PlayerClient::regenerateHealth(double dt)
 	}
 	if (!playSound)
 	{
-		m_regenHealthSound.pause();
+		m_regenHealthSound.stop();
 	}
 }

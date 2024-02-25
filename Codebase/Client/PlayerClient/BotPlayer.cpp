@@ -1390,10 +1390,10 @@ void BotPlayer::onInitilization()
 	setTeammate(isTeammate);
 
 	// Sounds
-	m_takeDamageSound.createSound("squeak");
-	m_deathSound.createSound("dogtoy");
-	m_quickPickDigSound.createSound("ChainsawActive");
-	m_quickPickIdleSound.createSound("ChainsawIdle");
+	m_takeDamageSound.setSound("squeak");
+	m_deathSound.setSound("dogtoy");
+	m_quickPickDigSound.setSound("ChainsawActive");
+	m_quickPickIdleSound.setSound("ChainsawIdle");
 }
 
 void BotPlayer::update(double dt)

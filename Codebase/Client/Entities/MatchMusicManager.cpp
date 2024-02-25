@@ -205,9 +205,9 @@ void MatchMusicManager::init()
 	};
 	// load tracks
 	for (size_t i = 0; i < m_tracks.size(); i++) {
-		m_tracks[i].mainTrack.createSound(mainTrackNames[i], SoundType::Music);
+		m_tracks[i].mainTrack.setSound(mainTrackNames[i], SoundType::Music);
 		m_tracks[i].mainTrack.setVolume(0.f);
-		m_tracks[i].hurryTrack.createSound(hurryTrackNames[i], SoundType::Music);
+		m_tracks[i].hurryTrack.setSound(hurryTrackNames[i], SoundType::Music);
 		m_tracks[i].hurryTrack.setVolume(0.f);
 	}
 	// switch to default track
@@ -229,7 +229,7 @@ MatchMusicManager::MatchMusicManager() : GameObject(Identifier::GetClassID<Match
 MatchMusicManager::~MatchMusicManager()
 {
 	for (size_t i = 0; i < m_tracks.size(); i++) {
-		m_tracks[i].mainTrack.pause();
-		m_tracks[i].hurryTrack.pause();
+		m_tracks[i].mainTrack.stop();
+		m_tracks[i].hurryTrack.stop();
 	}
 }

@@ -316,7 +316,7 @@ void GrapplingHook::update(double dt)
 	}
 	case HookState::Hook_Retract:
 	{
-		m_reelInSound.pause();
+		m_reelInSound.stop();
 		m_hookFactor = Clamp<float>(m_hookFactor + (m_hookRetractSpeed / hookDistance) * (float)dt, 0, 1); // update animation
 		if (m_hookFactor == 0)
 		{
@@ -398,8 +398,8 @@ GrapplingHook::GrapplingHook(CharacterController* controller)
 
 	m_hookAnim.load(m_grapplingHookFbx_default);
 
-	m_hookHitSound.createSound("hook");
-	m_reelInSound.createSound("reel");
+	m_hookHitSound.setSound("hook");
+	m_reelInSound.setSound("reel");
 	m_hookHitSound.setSoundAttenuation(exponentialAttenuation, 0.27f, 0.0f, true, 1.0f, 0.0f, 0.0f, 10.0f);
 	m_reelInSound.setSoundAttenuation(exponentialAttenuation, 0.65f, 0.0f);
 
