@@ -33,7 +33,6 @@ private:
 protected:
 
 public:
-	virtual ~GameObject() {};
 	virtual DirectX::BoundingBox getLocalBoundingBox() const override = 0;
 
 	virtual void update(double dt);
@@ -60,5 +59,6 @@ public:
 	void write_sceneNode(std::ofstream& file);
 
 	GameObject(ClassID classID, PhysicsType type);
+	virtual ~GameObject() {};
 };
 

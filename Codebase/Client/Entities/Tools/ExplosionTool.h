@@ -29,6 +29,7 @@ public:
 	virtual void reset() = 0;
 
 	ExplosionTool(ExplosionToolType toolType);
+	virtual ~ExplosionTool() {}
 };
 
 std::unique_ptr<ExplosionTool> CreateExplosionTool(ExplosionToolType toolType);
