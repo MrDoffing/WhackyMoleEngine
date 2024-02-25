@@ -11,7 +11,7 @@
 #include "DecorationObject.h"
 #include "Profiler.h"
 
-PlayerClient::PlayerClient() : 
+PlayerClient::PlayerClient() :
 	GameObject(Identifier::GetClassID<PlayerClient>(), PhysicsType::Static),
 	m_grapplingHook(this)
 {
@@ -206,6 +206,9 @@ void PlayerClient::initialize()
 	m_depositEffect.init();
 
 	m_pickaxe.init();
+
+	m_explosionTool = CreateExplosionTool(ExplosionToolType::DetonableSticky);
+	m_explosionTool->link(getScene());
 }
 
 void PlayerClient::updateToolBobbing(double dt)
@@ -452,6 +455,16 @@ void PlayerClient::update(double dt)
 	sendMineralsToHUD();
 	regenerateHealth(dt);
 
+	// Update Explosion Tool
+	if (m_explosionTool.get()) {
+		m_explosionTool->setPosition(camera.getPosition());
+		m_explosionTool->setRotation(camera.getRotation());
+
+		if (!m_dead)
+			m_explosionTool->updateInteraction(dt);
+		m_explosionTool->update(dt);
+	}
+
 	if (Client::getInstance()->m_playerHealth > 0)
 	{
 		m_respawned = false;
@@ -466,6 +479,9 @@ void PlayerClient::update(double dt)
 		m_respawnCooldown = 5.0f;
 		setRespawnPoint(scene->m_mc->getStructurePoints().at(rand() % scene->m_mc->getStructurePoints().size()).pos);
 		changeAnimation(NetShared::AnimationEvent::AnimationType::Die, 0.8f);
+		// Handle Explosion Tool on Death
+		if (m_explosionTool.get())
+			m_explosionTool->reset(); // reset on death
 	}
 
 	if (m_dead)

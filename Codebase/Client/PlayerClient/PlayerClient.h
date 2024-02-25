@@ -13,6 +13,7 @@
 #include "MineralDepositEffect.h"
 #include "Pickaxe.h"
 #include "CharacterController.h"
+#include "ExplosionTool.h"
 
 class PlayerClient : public GameObject, public IPlayer, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener, physx::PxQueryFilterCallback
 {
@@ -60,6 +61,7 @@ private:
 	// Tools
 	Pickaxe m_pickaxe;
 	GrapplingHook m_grapplingHook;
+	std::unique_ptr<ExplosionTool> m_explosionTool;
 
 	// Tool bobbing
 	float3 m_toolBobbingPosOffset = float3(0.f);

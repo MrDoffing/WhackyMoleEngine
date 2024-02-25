@@ -32,6 +32,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Camera\Camera.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\AnimationObject.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\DepositStation.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\DetonableSticky.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Dynamite.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Drawable.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\DrawableMesh.h" />
@@ -47,8 +48,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\SceneItem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Taggable.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Transformation.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GrapplingHook.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GrapplingRope.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\DynamiteThrower.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\GrapplingHook.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\GrapplingRope.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\ImpenetrableBox.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MatchMusicManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MeshObject.h" />
@@ -59,6 +61,8 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\PathfindingManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Pickaxe.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\StationLocaliser.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\ExplosionTool.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\StickyThrower.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Worm.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\D3DGame.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\DrawableOctree.h" />
@@ -263,6 +267,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Camera\Camera.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\AnimationObject.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\DepositStation.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\DetonableSticky.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Dynamite.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Drawable.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\DrawableMesh.cpp" />
@@ -278,8 +283,9 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\SceneItem.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Taggable.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Transformation.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GrapplingHook.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GrapplingRope.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\DynamiteThrower.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\GrapplingHook.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\GrapplingRope.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\ImpenetrableBox.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MatchMusicManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MeshObject.cpp" />
@@ -290,6 +296,8 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\PathfindingManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Pickaxe.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\StationLocaliser.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\ExplosionTool.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\StickyThrower.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Worm.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\D3DGame.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\DrawableOctree.cpp" />

@@ -19,13 +19,6 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 	Physics* physics = Physics::get();
 	GP* gp = GP::getInstance();
 
-	if (m_scene.m_heldDynamiteInstanceId == INSTANCE_ID_NULL || m_scene.getGameObject(m_scene.m_heldDynamiteInstanceId) == nullptr || m_scene.m_heldDynamite->haveExploded())
-	{
-		m_scene.m_heldDynamite = nullptr;
-		m_scene.m_heldDynamiteInstanceId = INSTANCE_ID_NULL;
-		m_bombCoolDownPercentage = 0.0f;
-	}
-
 	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 	{
 		Camera& camera = Graphics::getInstance()->getCamera(0);
@@ -121,75 +114,6 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				//Player movment - Player model moves after camera atm
 				m_scene.m_player.setPosition(camera.getPosition());
 			}
-		}
-
-		if (Client::getInstance()->m_gameState != ClientGameState::spectateGame)
-		{
-			// Create dynamite
-			if (m_bombTimer > 0.0f)
-			{
-				m_bombTimer -= dt;
-				m_bombCoolDownPercentage = m_bombTimer / m_bombCoolDown;
-			}
-			else
-			{
-				if (Controls::controlPressed(Controls::THROW) && Client::getInstance()->m_playerHealth > 0.0f)
-				{
-					float3 dynamitePos = calcDynamitePos();
-					if (m_scene.m_player.isPowerupActive(PowerupType::Cluster)) {
-						std::shared_ptr<GameObject> bombPtr = m_scene.createNetworkGameObject(Scene::NetworkClass::NOT_ClusterBomb, dynamitePos);
-						m_scene.m_heldDynamiteInstanceId = bombPtr->getID();
-						m_scene.m_heldDynamite = static_cast<Dynamite*>(bombPtr.get());
-						m_scene.m_heldDynamite->init(Client::getInstance()->getClientId(), Dynamite::BombType::Cluster);
-					}
-					else {
-						std::shared_ptr<GameObject> bombPtr = m_scene.createNetworkGameObject(Scene::NetworkClass::NOT_Bomb, dynamitePos);
-						m_scene.m_heldDynamiteInstanceId = bombPtr->getID();
-						m_scene.m_heldDynamite = static_cast<Dynamite*>(bombPtr.get());
-						m_scene.m_heldDynamite->init(Client::getInstance()->getClientId(), Dynamite::BombType::Bomb);
-					}
-
-					m_scene.m_heldDynamite->physicsActive(false);
-					m_scene.m_heldDynamite->setRotation(camera.getRotation());
-					m_scene.m_heldDynamite->setPosition(dynamitePos);
-					m_scene.m_heldDynamite->setHeld(true);
-					m_scene.m_heldDynamite->setColor(Client::getInstance()->m_playerColor);
-					m_scene.m_heldDynamite->ignite(m_bombFuseTime);
-
-				}
-				// Cook dynamite
-				else if (m_scene.m_heldDynamite != nullptr && Controls::controlDown(Controls::THROW))
-				{
-					m_bombCoolDownPercentage = 1.0f;
-					float3 dynamitePos = calcDynamitePos();
-
-					m_scene.m_heldDynamite->setRotation(camera.getRotation());
-					m_scene.m_heldDynamite->setPosition(dynamitePos);
-				}
-				// Throw dynamite
-				if (m_scene.m_heldDynamite != nullptr && (Controls::controlReleased(Controls::THROW) || Client::getInstance()->m_playerHealth <= 0.0f))
-				{
-					m_bombTimer = m_bombCoolDown;
-					float3 dynamitePos = calcDynamitePos();
-					float3 throwVec = camera.getForward() + float3(0.0f, 0.4f, 0.0f);
-					throwVec.Normalize();
-
-					m_scene.m_heldDynamite->physicsActive(true);
-					m_scene.m_heldDynamite->setHeld(false);
-					m_scene.m_heldDynamite->setRotation(camera.getRotation());
-					m_scene.m_heldDynamite->setPosition(dynamitePos);
-
-					m_scene.m_heldDynamite->addForce(throwVec * 500.0f);
-
-					// clear held dynamite
-					m_scene.m_heldDynamite = nullptr;
-					m_scene.m_heldDynamiteInstanceId = INSTANCE_ID_NULL;
-
-				}
-			}
-			BombCooldownEvent event;
-			event.percentage = m_bombCoolDownPercentage;
-			event.dispatch();
 		}
 	}
 
@@ -1084,9 +1008,6 @@ void SceneManager::draw()
 	Profiler::stop();
 	m_scene.m_player.draw();
 
-	if (m_scene.m_heldDynamite != nullptr)
-		m_scene.m_heldDynamite->draw();
-
 	for (size_t i = 0; i < m_scene.m_enemyDummies.size(); i++)
 		m_scene.m_enemyDummies[i]->draw();
 
@@ -1304,15 +1225,14 @@ void SceneManager::updateBenchmark(float dt)
 			float3 dynamitePos = calcDynamitePos();
 			float3 throwVec = camera.getForward() + float3(0.0f, 0.4f, 0.0f);
 			throwVec.Normalize();
-			m_scene.m_heldDynamite = m_scene.createGameObject<Dynamite>().get();
-			m_scene.m_heldDynamite->init(CLIENT_ID_NULL, Dynamite::BombType::Bomb);
-			m_scene.m_heldDynamite->physicsActive(true);
-			m_scene.m_heldDynamite->ignite(m_bombFuseTime);
-			m_scene.m_heldDynamite->setHeld(false);
-			m_scene.m_heldDynamite->setRotation(camera.getRotation());
-			m_scene.m_heldDynamite->setPosition(dynamitePos);
-			m_scene.m_heldDynamite->addForce(throwVec * 500.0f);
-			m_scene.m_heldDynamite = nullptr;
+			std::shared_ptr<Dynamite> dynamite = m_scene.createGameObject<Dynamite>();
+			dynamite->init(CLIENT_ID_NULL, Dynamite::BombType::Bomb);
+			dynamite->physicsActive(true);
+			dynamite->ignite(1.5f);
+			dynamite->setHeld(false);
+			dynamite->setRotation(camera.getRotation());
+			dynamite->setPosition(dynamitePos);
+			dynamite->addForce(throwVec * 500.0f);
 		}
 	}
 }

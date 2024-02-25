@@ -27,7 +27,8 @@ public:
 		NOT_Worm,
 		NOT_Shard,
 		NOT_Bomb,
-		NOT_ClusterBomb
+		NOT_ClusterBomb,
+		NOT_DetonableSticky
 	};
 	struct NetworkObjectData {
 		NetworkID networkId = NETWORK_ID_NULL;
@@ -74,8 +75,6 @@ public:
 
 	bool m_EnableTerrainCollision = true;
 
-	Dynamite* m_heldDynamite = nullptr;
-	InstanceID m_heldDynamiteInstanceId = INSTANCE_ID_NULL;
 	std::vector<std::shared_ptr<EnemyPlayer>> m_enemyDummies;
 
 public:

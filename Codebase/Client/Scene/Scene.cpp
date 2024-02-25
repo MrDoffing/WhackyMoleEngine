@@ -7,6 +7,7 @@
 #include "Mineral.h"
 #include "Worm.h"
 #include "ClusterBomb.h"
+#include "DetonableSticky.h"
 
 void Scene::addGameObject(std::shared_ptr<GameObject> obj)
 {
@@ -115,6 +116,9 @@ std::shared_ptr<GameObject> Scene::createObjectFromNetworkClass(NetworkClass net
 		break;
 	case NetworkClass::NOT_ClusterBomb:
 		obj = std::make_shared<ClusterBomb>();
+		break;
+	case NetworkClass::NOT_DetonableSticky:
+		obj = std::make_shared<DetonableSticky>();
 		break;
 	}
 	return obj;
@@ -320,8 +324,6 @@ Scene::Scene()
 	m_gameObjects = std::make_shared<std::vector<std::shared_ptr<GameObject>>>();
 	for (size_t i = 0; i < Taggable::Tag::NrOfTags; i++)
 		m_gameObjects_tagReference[i] = std::make_shared<std::vector<std::shared_ptr<GameObject>>>();
-
-	m_heldDynamite = nullptr;
 
 	Physics* physics = Physics::get();
 	m_sceneId = Physics::get()->createScene();
