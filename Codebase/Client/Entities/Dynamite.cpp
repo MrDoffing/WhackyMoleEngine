@@ -337,6 +337,7 @@ void Dynamite::ignite(float detonationTime)
 	m_detonationCountDown = detonationTime;
 	m_ignited = true;
 
+	m_fuseSound.setPosition(getPosition());
 	m_fuseSound.play();
 
 	m_fuseParticles = getScene()->createGameObject<ParticleSystem>();

@@ -18,7 +18,7 @@ struct SoundData
 	float volume = 1.0f;
 	float pitch = 1.0f;
 	bool relative = true;
-	bool effectsEnabled = false;
+	bool effectsEnabled = true;
 
 	// Sound occlusion
 	float minObstructionPitch = 1.0f;

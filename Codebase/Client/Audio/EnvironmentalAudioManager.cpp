@@ -5,15 +5,15 @@
 #include "Scene.h"
 #include "ImpenetrableBox.h"
 
+
+
 void EnvironmentalAudioManager::updateObstruction(SoundInstance& instance)
 {
 	float3 listenerPos, soundPos;
 	listenerPos = AudioController::getInstance()->getListenerPosition();
-	alCall(alGetSource3f, instance.getSource(), AL_POSITION, &soundPos.x, &soundPos.y, &soundPos.z);
-	soundPos.z = -soundPos.z;
+	soundPos = instance.getPosition();
 
-	ALint relative = 0;
-	alCall(alGetSourcei, instance.getSource(), AL_SOURCE_RELATIVE, &relative);
+	bool relative = instance.isRelative();
 
 	if (relative)
 		soundPos += listenerPos;
@@ -149,7 +149,7 @@ EnvironmentalAudioManager::~EnvironmentalAudioManager()
 	AudioController::getInstance()->setEffectMixer(nullptr);
 }
 
-void EnvironmentalAudioManager::update(double dt, std::vector<SoundInstance>& playlist)
+void EnvironmentalAudioManager::update(double dt)
 {
 	if (m_scene == nullptr)
 		return;
@@ -168,19 +168,12 @@ void EnvironmentalAudioManager::update(double dt, std::vector<SoundInstance>& pl
 	for (unsigned int i = 0; i < m_omittedLines.size(); i++)
 		Graphics::getInstance()->debugDraw_line(m_listenerPos, m_omittedLines[i], float3(1.0f, 0.0f, 0.0f));
 
-	Profiler::start("Update Obstruction");
-	ALenum state;
-	for (unsigned int i = 0; i < playlist.size(); i++)
-	{
-		alCall(alGetSourcei, playlist[i].getSource(), AL_SOURCE_STATE, &state);
+}
 
-		if (playlist[i].isEffectsEnabled() && state == AL_PLAYING)
-		{
-			updateObstruction(playlist[i]);
-			setSoundOutput(playlist[i].getSource(), 0, 0);
-		}
-	}
-	Profiler::stop();
+void EnvironmentalAudioManager::updateEnviormentData(SoundInstance& instance)
+{
+	updateObstruction(instance);
+	setSoundOutput(instance.getSource(), 0, 0);
 }
 
 void EnvironmentalAudioManager::setScene(Scene* scene)

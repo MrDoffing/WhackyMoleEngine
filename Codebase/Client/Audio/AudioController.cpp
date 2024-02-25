@@ -24,6 +24,11 @@ std::shared_ptr<SoundID> AudioController::createSoundInstance(const SoundData& d
 		m_mtx.unlock();
 		float3 position = getListenerPosition();
 		m_mtx.lock();
+
+		if (instance.isEffectsEnabled() && m_effectMixer != nullptr)
+		{
+			m_effectMixer->updateEnviormentData(instance);
+		}
 		instance.update(0.0f, position, m_masterVolume, m_effectsVolume, m_musicVolume);
 
 		m_playlist.push_back(instance);
@@ -267,7 +272,19 @@ void AudioController::update(double dt)
 	Profiler::start("Calculate Environmental Sound");
 	// Updates variables in the sounds based on the terrain 
 	if (m_effectMixer != nullptr)
-		m_effectMixer->update(dt, m_playlist);
+	{
+		m_effectMixer->update(dt);
+
+		Profiler::start("Update Obstruction");
+		for (unsigned int i = 0; i < m_playlist.size(); i++)
+		{
+			if (m_playlist[i].isEffectsEnabled())
+			{
+				m_effectMixer->updateEnviormentData(m_playlist[i]);
+			}
+		}
+		Profiler::stop();
+	}
 	Profiler::stop();
 
 	Profiler::start("Update Sounds");

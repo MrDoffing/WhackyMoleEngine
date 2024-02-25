@@ -92,6 +92,7 @@ public:
 	float getpitch() const;
 	void setPosition(float3 position, bool relative);
 	float3 getPosition() const;
+	std::string getSoundName();
 	void setAttenuation(const AttenuationModel& model);
 	void setOcclusionMuffle(float minVolume, float minPitch);
 	void setObstruction(float obstruction);

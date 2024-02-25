@@ -30,7 +30,8 @@ public:
 	EnvironmentalAudioManager();
 	~EnvironmentalAudioManager();
 
-	void update(double dt, std::vector<SoundInstance>& playlist) override;
+	void update(double dt) override;
+	void updateEnviormentData(SoundInstance& instance) override;
 	void setScene(Scene* scene);
 
 	void imgui_properties();

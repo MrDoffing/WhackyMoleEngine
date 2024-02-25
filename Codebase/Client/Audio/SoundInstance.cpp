@@ -431,6 +431,11 @@ float3 SoundInstance::getPosition() const
 	return m_data.position;
 }
 
+std::string SoundInstance::getSoundName()
+{
+	return m_data.sound;
+}
+
 
 void SoundInstance::setAttenuation(const AttenuationModel& model)
 {

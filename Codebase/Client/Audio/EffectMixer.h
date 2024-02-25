@@ -89,6 +89,7 @@ public:
 	void setReverbVariable(float value, int variableIndex);
 	void updateReverbEffect();
 
-	virtual void update(double dt, std::vector<SoundInstance>& playlist) = 0;
+	virtual void update(double dt) = 0;
+	virtual void updateEnviormentData(SoundInstance& instance) = 0;
 };
 
