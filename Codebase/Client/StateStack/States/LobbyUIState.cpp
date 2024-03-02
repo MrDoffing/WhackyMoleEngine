@@ -148,18 +148,200 @@ void LobbyUIState::resetLobbyPlayer(LobbyPlayer& lobbyPlayer)
 	lobbyPlayer.m_color->setButtonOutlineColor(Color(0xffffff, 0.2f), Color(0xffffff, 1.f), Color(0xffffff, 1.f));
 }
 
+void LobbyUIState::updateSetupTab_matchSettings(double dt)
+{
+	bool optionsChanged = false;
+
+	//Reset button
+	if (m_resetOption->checkMouseClick())
+	{
+		//Set standard settings
+		for (size_t i = 0; i < FlipThroughTypesMax; i++)
+		{
+			m_currentFlipThroughSetOption[i] = m_options[i][2];
+			syncFlipThroughSetting(FlipThroughTypes(i), m_currentFlipThroughSetOption[i]);
+		}
+
+		m_gameRuleSliders[GameTime]->ruleSlider->setCurrentValue(m_standardGameTime);
+		m_gameRuleSliders[PointsToWin]->ruleSlider->setCurrentValue(m_standardPointsToWin);
+		m_gameRuleSliders[WormCount]->ruleSlider->setCurrentValue((float)m_standardWormCount);
+		m_teamsCheck->setCheckedStatus(false);
+
+		//Stream settings TODO:: ADD POWER UPS AND HOTSPOTS
+		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetGameTime, int(m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue()));
+		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetPointsToWin, int(m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue()));
+		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetWormCount, int(m_gameRuleSliders[WormCount]->ruleSlider->getSliderValue()));
+		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetMineralDensity, m_currentFlipThroughSetOption[MineralDensity]);
+		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetMapSize, float(m_currentFlipThroughSetOption[MapSize]));
+		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetHotSpotFrequency, m_currentFlipThroughSetOption[HotSpotFreq]);
+		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetPowerUpFrequency, m_currentFlipThroughSetOption[PowerUpFreq]);
+		Client::getInstance()->sendLobbyMessage<bool>(ClientToServer::LobbyMessage::SetTeams, false);
+
+		optionsChanged = true;
+	}
+
+	//Seed input
+	if (m_seedInput->checkInput((float)dt))
+	{
+
+		if (isNumber(m_seedInput->getInput()))
+		{
+			int input = -1;
+			try
+			{
+				throw stoi(m_seedInput->getInput());
+			}
+			catch (const std::exception&)
+			{
+				m_seedInput->setError(L"Invalid number");
+			}
+			catch (int i)
+			{
+				input = i;
+			}
+
+			if (input > 0 && input <= MAXINT32)
+			{
+				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetSeed, input);
+				optionsChanged = true;
+			}
+			else
+			{
+				m_seedInput->setError(L"Invalid number");
+			}
+		}
+		else
+		{
+			m_seedInput->setError(L"Please enter a number");
+		}
+	};
+
+	//Game time
+	if (m_gameRuleSliders[GameTime]->ruleSlider->checkMouseHold())
+	{
+		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetGameTime, int(m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue()));
+		optionsChanged = true;
+	}
+
+	//Points to win
+	if (m_gameRuleSliders[PointsToWin]->ruleSlider->checkMouseHold())
+	{
+		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetPointsToWin, int(m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue()));
+		optionsChanged = true;
+	}
+
+	//Worm Count
+	if (m_gameRuleSliders[WormCount]->ruleSlider->checkMouseHold())
+	{
+		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetWormCount, int(m_gameRuleSliders[WormCount]->ruleSlider->getSliderValue()));
+		optionsChanged = true;
+	}
+
+	// Add Bot Button
+	if (m_addBotButton->checkMouseClick()) {
+		LobbyPacket message = Client::getInstance()->createLobbyMessage(ClientToServer::LobbyMessage::AddBot);
+		Client::getInstance()->sendServerMessage(message);
+	}
+
+	//Teams toggle
+	if (m_teamsCheck->checkIfMouseChecked())
+	{
+		Client::getInstance()->m_teams = true;
+		Client::getInstance()->sendLobbyMessage<bool>(ClientToServer::LobbyMessage::SetTeams, true);
+		optionsChanged = true;
+	}
+	else if (m_teamsCheck->checkIfMouseUnchecked())
+	{
+		Client::getInstance()->m_teams = false;
+		Client::getInstance()->sendLobbyMessage<bool>(ClientToServer::LobbyMessage::SetTeams, false);
+		optionsChanged = true;
+	}
+
+	for (size_t i = 0; i < GameRuleSliderTypes::SliderMax; i++)
+		m_gameRuleSliders[i]->updateInteraction();
+
+	// Update flip through
+	for (size_t i = 0; i < FlipThroughTypesMax; i++)
+	{
+		if (m_flipThroughOptions[i]->updateInteraction())
+		{
+			optionsChanged = true;
+			m_currentFlipThroughSetOption[i] = m_options[i][m_flipThroughOptions[i]->vectorIndex];
+
+			switch (i)
+			{
+			case MineralDensity:
+				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetMineralDensity, m_currentFlipThroughSetOption[MineralDensity]);
+				break;
+			case MapSize:
+				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetMapSize, float(m_currentFlipThroughSetOption[MapSize]));
+				break;
+			case HotSpotFreq:
+				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetHotSpotFrequency, m_currentFlipThroughSetOption[HotSpotFreq]);
+				break;
+			case PowerUpFreq:
+				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetPowerUpFrequency, m_currentFlipThroughSetOption[PowerUpFreq]);
+				break;
+			default:
+				break;
+			}
+		}
+	}
+	if (optionsChanged)
+	{
+		//Set upper limit for score goal
+		//m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(1.f, float(max(float(m_currentFlipThroughSetOption[MineralDensity] * m_currentFlipThroughSetOption[MapSize] / tempNrOfPlayers) * 1.2f, 10.f)));
+		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetPointsToWin, int(m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue()));
+
+		//Smooths out setting settings
+		Client::getInstance()->setLobbySettings(
+			(int)m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue(),
+			(int)m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue(),
+			(int)m_gameRuleSliders[WormCount]->ruleSlider->getSliderValue(),
+			m_currentFlipThroughSetOption[MineralDensity],
+			(float)m_currentFlipThroughSetOption[MapSize],
+			Client::getInstance()->m_lobbySettings.seed,
+			Client::getInstance()->m_lobbySettings.teams
+		);
+	}
+
+	m_gameRuleSliders[GameTime]->ruleDescriptor->setText(L"Game time: " + std::to_wstring((UINT)m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue()) + L" min");
+	m_gameRuleSliders[PointsToWin]->ruleDescriptor->setText(L"Points to win: " + std::to_wstring((UINT)m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue()));
+	m_gameRuleSliders[WormCount]->ruleDescriptor->setText(L"Larry Count: " + std::to_wstring((UINT)m_gameRuleSliders[WormCount]->ruleSlider->getSliderValue()));
+}
+
+void LobbyUIState::updateSetupTab_loadout(double dt)
+{
+	PlayerLoadoutInfo& info = Client::getInstance()->getPlayerLoadoutInfo();
+	size_t selectionIndex = 0; // Note: reused for all tools
+	if (updateToolSelectors(m_toolSelectors_explosion, selectionIndex)) {
+		info.m_explosionToolType = (ExplosionToolType)selectionIndex;
+	}
+	if (updateToolSelectors(m_toolSelectors_melee, selectionIndex)) {
+		info.m_meleeToolType = (MeleeToolType)selectionIndex;
+	}
+	if (updateToolSelectors(m_toolSelectors_movement, selectionIndex)) {
+		info.m_movementToolType = (MovementToolType)selectionIndex;
+	}
+	if (updateToolSelectors(m_toolSelectors_scanner, selectionIndex)) {
+		info.m_scannerToolType = (ScannerToolType)selectionIndex;
+	}
+}
+
 LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 {
 	// Create the most common formats we will use
 	m_buttonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	m_titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
 	m_generalTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
+	m_generalLargeTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	m_listTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
 	m_optionsTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
 	m_rulesTextFormat = std::make_shared<TextFormat>(L"Blogger Sans", 18.0f);
 	m_sliderFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 10.0f);
 	m_titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	m_generalTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	m_generalLargeTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	m_listTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	m_listTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 	m_optionsTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
@@ -472,6 +654,17 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			m_setupTabSection->addChild(shape);
 			m_setupTabButton = shape;
 		}
+		{ // tab button (loadout)
+			float2 size(160, 30 + 20);
+			float2 pos(sectionSize.x, 105.f + size.y + 20.f);
+			std::shared_ptr<Button> shape = std::make_shared<Button>(GridPosition(float2(), size, HorAlign::Left, VerAlign::Center), m_buttonFormat, L"Loadout");
+			shape->setTranslation(pos);
+			shape->setButtonColor(UIPalette::Purple, UIPalette::Purple, UIPalette::Purple);
+			shape->setButtonOutlineColor(UIPalette::White, UIPalette::White, UIPalette::CarrotOrange);
+			shape->setButtonOutlineThickness(2.5f);
+			m_setupTabSection->addChild(shape);
+			m_loadoutTabButton = shape;
+		}
 		{ // background edge
 			float2 size(10, sectionSize.y + 10);
 			float2 pos(sectionSize.x, 0);
@@ -536,7 +729,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			}
 			{ // flipThroughOptions
 				uint8_t spacing = 75;
-				
+
 				m_flipThroughOptions[FlipThroughTypes::MineralDensity] = std::make_shared<FlipThroughOptions>(L"Amount of minerals placed on the map. Scales with number of players & map size", 185, 90);
 				m_flipThroughOptions[FlipThroughTypes::MapSize] = std::make_shared<FlipThroughOptions>(L"Size of map. Scales with number of players", 185, 50);
 				m_flipThroughOptions[FlipThroughTypes::HotSpotFreq] = std::make_shared<FlipThroughOptions>(L"Spawn rate of mineral hot spots", 185, 50);
@@ -582,6 +775,124 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 				setupTabContent->addChild(m_resetOption);
 			}
 		}
+
+		{ // loadout tab content
+			std::shared_ptr<UIGroup> loadoutTab_content = std::make_shared<UIGroup>();
+			loadoutTab_content->setTranslation(sectionSize.x / 2, 0);
+			m_loadoutTabContent = loadoutTab_content;
+			m_setupTabSection->addChild(loadoutTab_content);
+			{ // Title
+				float2 size(200, 50);
+				float2 pos = float2(0, 25 + 50 / 2);
+				std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), m_titleTextFormat, L"Loadout");
+				loadoutTab_content->addChild(text);
+			}
+			{ // Title Underline
+				float2 size(sectionSize.x - 50.f, 5.f);
+				float2 pos = float2(0, 25 + 50 + 5);
+				std::shared_ptr<PlainSquare> shape = std::make_shared<PlainSquare>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center));
+				loadoutTab_content->addChild(shape);
+				shape->setColor(Color(float3::One, 1.f));
+			}
+			{ // Loadout tools
+				{ // Explosion Tool
+					std::shared_ptr<UIGroup> toolGroup = std::make_shared<UIGroup>();
+					toolGroup->setTranslation(-sectionSize.x / 2 + 25.f, 120);
+					loadoutTab_content->addChild(toolGroup);
+					{ // Title
+						float2 size(270, 30);
+						float2 pos = float2(0, 0);
+						std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, L"Explosion Tool");
+						toolGroup->addChild(text);
+					}
+					// Tools
+					auto& selectors = m_toolSelectors_explosion;
+					std::wstring toolNames[(UINT8)ExplosionToolType::LENGTH] = {
+						L"Dynamite", L"Detonable", L"Rocket"
+					};
+					for (size_t i = 0; i < selectors.size(); i++)
+					{
+						float2 pos(110 * (float)i, 30 + 10);
+						float2 size(100, 75);
+						std::shared_ptr<ToolSelector> toolShape = std::make_shared<ToolSelector>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), toolNames[i]);
+						selectors[i] = toolShape;
+						toolGroup->addChild(toolShape);
+					}
+				}
+				{ // Melee Tool
+					std::shared_ptr<UIGroup> toolGroup = std::make_shared<UIGroup>();
+					toolGroup->setTranslation(-sectionSize.x / 2 + 25.f, 120 + (115 + 30) * 1);
+					loadoutTab_content->addChild(toolGroup);
+					{ // Title
+						float2 size(270, 30);
+						float2 pos = float2(0, 0);
+						std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, L"Melee Tool");
+						toolGroup->addChild(text);
+					}
+					// Tools
+					auto& selectors = m_toolSelectors_melee;
+					std::wstring toolNames[(UINT8)MeleeToolType::LENGTH] = {
+						L"Pickaxe", L"Shovel", L"Drill"
+					};
+					for (size_t i = 0; i < selectors.size(); i++)
+					{
+						float2 pos(110 * (float)i, 30 + 10);
+						float2 size(100, 75);
+						std::shared_ptr<ToolSelector> toolShape = std::make_shared<ToolSelector>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), toolNames[i]);
+						selectors[i] = toolShape;
+						toolGroup->addChild(toolShape);
+					}
+				}
+				{ // Movement Tool
+					std::shared_ptr<UIGroup> toolGroup = std::make_shared<UIGroup>();
+					toolGroup->setTranslation(-sectionSize.x / 2 + 25.f, 120 + (115 + 30) * 2);
+					loadoutTab_content->addChild(toolGroup);
+					{ // Title
+						float2 size(270, 30);
+						float2 pos = float2(0, 0);
+						std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, L"Movement Tool");
+						toolGroup->addChild(text);
+					}
+					// Tools
+					auto& selectors = m_toolSelectors_movement;
+					std::wstring toolNames[(UINT8)MovementToolType::LENGTH] = {
+						L"Grapple", L"Jetpack", L"RocketJump"
+					};
+					for (size_t i = 0; i < selectors.size(); i++)
+					{
+						float2 pos(110 * (float)i, 30 + 10);
+						float2 size(100, 75);
+						std::shared_ptr<ToolSelector> toolShape = std::make_shared<ToolSelector>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), toolNames[i]);
+						selectors[i] = toolShape;
+						toolGroup->addChild(toolShape);
+					}
+				}
+				{ // Scanner Tool
+					std::shared_ptr<UIGroup> toolGroup = std::make_shared<UIGroup>();
+					toolGroup->setTranslation(-sectionSize.x / 2 + 25.f, 120 + (115 + 30) * 3);
+					loadoutTab_content->addChild(toolGroup);
+					{ // Title
+						float2 size(270, 30);
+						float2 pos = float2(0, 0);
+						std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, L"Scanner Tool");
+						toolGroup->addChild(text);
+					}
+					// Tools
+					auto& selectors = m_toolSelectors_scanner;
+					std::wstring toolNames[(UINT8)ScannerToolType::LENGTH] = {
+						L"Terrain"
+					};
+					for (size_t i = 0; i < selectors.size(); i++)
+					{
+						float2 pos(110 * (float)i, 30 + 10);
+						float2 size(100, 75);
+						std::shared_ptr<ToolSelector> toolShape = std::make_shared<ToolSelector>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), toolNames[i]);
+						selectors[i] = toolShape;
+						toolGroup->addChild(toolShape);
+					}
+				}
+			}
+		}
 	}
 }
 
@@ -601,7 +912,7 @@ void LobbyUIState::update(double dt)
 		// Or client will disconnect and pop.
 	}
 
-	if (Client::getInstance()->m_gameState == ClientGameState::disconnected || 
+	if (Client::getInstance()->m_gameState == ClientGameState::disconnected ||
 		Client::getInstance()->m_gameState == ClientGameState::offline ||
 		Client::getInstance()->m_gameState == ClientGameState::lobbyList)
 		pop_one(false);
@@ -862,198 +1173,57 @@ void LobbyUIState::update(double dt)
 	}
 
 	// -- Options --
-	bool openSettings = !Client::getInstance()->m_lobbySettings.lockedSettings;
-	m_setupTabContent->setVisibility(openSettings);
-	if (openSettings) {
-		bool optionsChanged = false;
+	// setup tab interaction and animation
+	{
+		float2 mp((float)IO::get()->getMouseCoordinates().x, (float)IO::get()->getMouseCoordinates().y);
+		float triggerRegionWidth = m_setupTabSectionSize.x + 160.f;
+		m_setupTab_isOpen = (mp.x > 0 && mp.x < triggerRegionWidth); // if mouse within setting region
 
+		m_setupTab_anim_timer = Clamp(m_setupTab_anim_timer + (float)dt * (m_setupTab_isOpen ? 1.0f : -1.0f), 0.0f, m_setupTab_anim_duration);
+		float anim = m_setupTab_anim_timer / m_setupTab_anim_duration;
+		float intensity = 1.5f;
+		float anim_f = 1 - pow(cos((anim + 1) * 3.1415f * 0.5f) + 1, intensity);
+		float2 pos = m_setupTabSection->getTranslation();
+		pos.x = Map(anim_f, 0, 1, -m_setupTabSectionSize.x, 0);
+		m_setupTabSection->setTranslation(pos);
+	}
+
+	bool openSettings = !Client::getInstance()->m_lobbySettings.lockedSettings;
+	if (openSettings) {
+		// settings open
 		float2 size(160, 30 + 20);
 		m_setupTabButton->setGridPosition(GridPosition(float2(), size, HorAlign::Left, VerAlign::Center));
 		m_setupTabButton->setText(L"Settings");
-
-		// setup tab interaction and animation
-		{
-			float2 mp((float)IO::get()->getMouseCoordinates().x, (float)IO::get()->getMouseCoordinates().y);
-			m_setupTab_isOpen = (mp.x > 0 && mp.x < m_setupTabSectionSize.x); // if mouse within setting region
-			//if (m_setupTabButton->checkMouseClick())
-			//	m_setupTab_isOpen = !m_setupTab_isOpen;
-
-			m_setupTab_anim_timer = Clamp(m_setupTab_anim_timer + (float)dt * (m_setupTab_isOpen ? 1.0f : -1.0f), 0.0f, m_setupTab_anim_duration);
-			float anim = m_setupTab_anim_timer / m_setupTab_anim_duration;
-			float intensity = 1.5f;
-			float anim_f = 1 - pow(cos((anim + 1) * 3.1415f * 0.5f) + 1, intensity);
-			float2 pos = m_setupTabSection->getTranslation();
-			pos.x = Map(anim_f, 0, 1, -400, 0);
-			m_setupTabSection->setTranslation(pos);
-		}
-
-		//Cant change options after count down started
-		if (Client::getInstance()->m_gameState == ClientGameState::lobby)
-		{
-			//Reset button
-			if (m_resetOption->checkMouseClick())
-			{
-				//Set standard settings
-				for (size_t i = 0; i < FlipThroughTypesMax; i++)
-				{
-					m_currentFlipThroughSetOption[i] = m_options[i][2];
-					syncFlipThroughSetting(FlipThroughTypes(i), m_currentFlipThroughSetOption[i]);
-				}
-
-				m_gameRuleSliders[GameTime]->ruleSlider->setCurrentValue(m_standardGameTime);
-				m_gameRuleSliders[PointsToWin]->ruleSlider->setCurrentValue(m_standardPointsToWin);
-				m_gameRuleSliders[WormCount]->ruleSlider->setCurrentValue((float)m_standardWormCount);
-				m_teamsCheck->setCheckedStatus(false);
-
-				//Stream settings TODO:: ADD POWER UPS AND HOTSPOTS
-				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetGameTime, int(m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue()));
-				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetPointsToWin, int(m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue()));
-				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetWormCount, int(m_gameRuleSliders[WormCount]->ruleSlider->getSliderValue()));
-				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetMineralDensity, m_currentFlipThroughSetOption[MineralDensity]);
-				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetMapSize, float(m_currentFlipThroughSetOption[MapSize]));
-				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetHotSpotFrequency, m_currentFlipThroughSetOption[HotSpotFreq]);
-				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetPowerUpFrequency, m_currentFlipThroughSetOption[PowerUpFreq]);
-				Client::getInstance()->sendLobbyMessage<bool>(ClientToServer::LobbyMessage::SetTeams, false);
-
-				optionsChanged = true;
-			}
-
-			//Seed input
-			if (m_seedInput->checkInput((float)dt))
-			{
-
-				if (isNumber(m_seedInput->getInput()))
-				{
-					int input = -1;
-					try
-					{
-						throw stoi(m_seedInput->getInput());
-					}
-					catch (const std::exception&)
-					{
-						m_seedInput->setError(L"Invalid number");
-					}
-					catch (int i)
-					{
-						input = i;
-					}
-
-					if (input > 0 && input <= MAXINT32)
-					{
-						Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetSeed, input);
-						optionsChanged = true;
-					}
-					else
-					{
-						m_seedInput->setError(L"Invalid number");
-					}
-				}
-				else
-				{
-					m_seedInput->setError(L"Please enter a number");
-				}
-			};
-
-			//Game time
-			if (m_gameRuleSliders[GameTime]->ruleSlider->checkMouseHold())
-			{
-				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetGameTime, int(m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue()));
-				optionsChanged = true;
-			}
-
-			//Points to win
-			if (m_gameRuleSliders[PointsToWin]->ruleSlider->checkMouseHold())
-			{
-				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetPointsToWin, int(m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue()));
-				optionsChanged = true;
-			}
-
-			//Worm Count
-			if (m_gameRuleSliders[WormCount]->ruleSlider->checkMouseHold())
-			{
-				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetWormCount, int(m_gameRuleSliders[WormCount]->ruleSlider->getSliderValue()));
-				optionsChanged = true;
-			}
-
-			// Add Bot Button
-			if (m_addBotButton->checkMouseClick()) {
-				LobbyPacket message = Client::getInstance()->createLobbyMessage(ClientToServer::LobbyMessage::AddBot);
-				Client::getInstance()->sendServerMessage(message);
-			}
-				
-			//Teams toggle
-			if (m_teamsCheck->checkIfMouseChecked())
-			{
-				Client::getInstance()->m_teams = true;
-				Client::getInstance()->sendLobbyMessage<bool>(ClientToServer::LobbyMessage::SetTeams, true);
-				optionsChanged = true;
-			}
-			else if (m_teamsCheck->checkIfMouseUnchecked())
-			{
-				Client::getInstance()->m_teams = false;
-				Client::getInstance()->sendLobbyMessage<bool>(ClientToServer::LobbyMessage::SetTeams, false);
-				optionsChanged = true;
-			}
-
-			for (size_t i = 0; i < GameRuleSliderTypes::SliderMax; i++)
-				m_gameRuleSliders[i]->updateInteraction();
-
-			// Update flip through
-			for (size_t i = 0; i < FlipThroughTypesMax; i++)
-			{
-				if (m_flipThroughOptions[i]->updateInteraction())
-				{
-					optionsChanged = true;
-					m_currentFlipThroughSetOption[i] = m_options[i][m_flipThroughOptions[i]->vectorIndex];
-
-					switch (i)
-					{
-					case MineralDensity:
-						Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetMineralDensity, m_currentFlipThroughSetOption[MineralDensity]);
-						break;
-					case MapSize:
-						Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetMapSize, float(m_currentFlipThroughSetOption[MapSize]));
-						break;
-					case HotSpotFreq:
-						Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetHotSpotFrequency, m_currentFlipThroughSetOption[HotSpotFreq]);
-						break;
-					case PowerUpFreq:
-						Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetPowerUpFrequency, m_currentFlipThroughSetOption[PowerUpFreq]);
-						break;
-					default:
-						break;
-					}
-				}
-			}
-		}
-		if (optionsChanged)
-		{
-			//Set upper limit for score goal
-			//m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(1.f, float(max(float(m_currentFlipThroughSetOption[MineralDensity] * m_currentFlipThroughSetOption[MapSize] / tempNrOfPlayers) * 1.2f, 10.f)));
-			Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetPointsToWin, int(m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue()));
-
-			//Smooths out setting settings
-			Client::getInstance()->setLobbySettings(
-				(int)m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue(),
-				(int)m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue(),
-				(int)m_gameRuleSliders[WormCount]->ruleSlider->getSliderValue(),
-				m_currentFlipThroughSetOption[MineralDensity],
-				(float)m_currentFlipThroughSetOption[MapSize],
-				Client::getInstance()->m_lobbySettings.seed,
-				Client::getInstance()->m_lobbySettings.teams
-			);
-		}
-
-		m_gameRuleSliders[GameTime]->ruleDescriptor->setText(L"Game time: " + std::to_wstring((UINT)m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue()) + L" min");
-		m_gameRuleSliders[PointsToWin]->ruleDescriptor->setText(L"Points to win: " + std::to_wstring((UINT)m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue()));
-		m_gameRuleSliders[WormCount]->ruleDescriptor->setText(L"Larry Count: " + std::to_wstring((UINT)m_gameRuleSliders[WormCount]->ruleSlider->getSliderValue()));
 	}
 	else {
 		// settings locked
-
 		float2 size(160, 30 * 2 + 20);
 		m_setupTabButton->setGridPosition(GridPosition(float2(), size, HorAlign::Left, VerAlign::Center));
 		m_setupTabButton->setText(L"Settings (LOCKED)");
+	}
+
+	if (m_setupTabButton->checkMouseClick()) {
+		m_setupTabSelection = SetupTabSelection::MatchSettings;
+	}
+	if (m_loadoutTabButton->checkMouseClick()) {
+		m_setupTabSelection = SetupTabSelection::Loadout;
+	}
+
+	if (Client::getInstance()->m_gameState == ClientGameState::lobby) {
+
+		m_setupTabContent->setVisibility(false);
+		m_loadoutTabContent->setVisibility(false);
+		switch (m_setupTabSelection)
+		{
+		case LobbyUIState::SetupTabSelection::MatchSettings:
+			m_setupTabContent->setVisibility(true);
+			updateSetupTab_matchSettings(dt);
+			break;
+		case LobbyUIState::SetupTabSelection::Loadout:
+			m_loadoutTabContent->setVisibility(true);
+			updateSetupTab_loadout(dt);
+			break;
+		}
 	}
 }
 
@@ -1129,6 +1299,14 @@ void LobbyUIState::play()
 	{
 		push<ScoreUIState>();
 	}*/
+
+	{ // Setup tool selection
+		PlayerLoadoutInfo& info = Client::getInstance()->getPlayerLoadoutInfo();
+		selectInSelectors(m_toolSelectors_explosion, (UINT8)info.m_explosionToolType);
+		selectInSelectors(m_toolSelectors_melee, (UINT8)info.m_meleeToolType);
+		selectInSelectors(m_toolSelectors_movement, (UINT8)info.m_movementToolType);
+		selectInSelectors(m_toolSelectors_scanner, (UINT8)info.m_scannerToolType);
+	}
 }
 
 void LobbyUIState::pause()

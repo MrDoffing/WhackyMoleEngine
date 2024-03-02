@@ -63,6 +63,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\StationLocaliser.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\ExplosionTool.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\StickyThrower.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\ToolTypes.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Worm.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\D3DGame.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\DrawableOctree.h" />

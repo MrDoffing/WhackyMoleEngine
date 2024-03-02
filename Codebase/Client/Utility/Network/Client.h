@@ -54,6 +54,9 @@ private:
 	//Grappling hook data
 	GrappleData m_grappleData;
 
+	// Loadout data
+	PlayerLoadoutInfo m_playerLoadoutInfo;
+
 	// -- General network functions --
 
 	bool m_isAttemptingToConnect = false;
@@ -135,6 +138,10 @@ public:
 	//Grapple functions
 	void startGrapple(bool state, float3 pos, float3 dir);
 	void stopGrapple(bool state);
+
+	// Player Loadout Info
+	const PlayerLoadoutInfo& getPlayerLoadoutInfo() const;
+	PlayerLoadoutInfo& getPlayerLoadoutInfo();
 
 	// -- In-lobby functions --
 

@@ -207,7 +207,8 @@ void PlayerClient::initialize()
 
 	m_pickaxe.init();
 
-	m_explosionTool = CreateExplosionTool(ExplosionToolType::DetonableSticky);
+	PlayerLoadoutInfo& loadoutInfo = Client::getInstance()->getPlayerLoadoutInfo();
+	m_explosionTool = CreateExplosionTool(loadoutInfo.m_explosionToolType);
 	m_explosionTool->link(getScene());
 }
 

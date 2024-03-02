@@ -831,6 +831,16 @@ void Client::stopGrapple(bool state)
 	m_grappleData.grappleDir = float3(0, 0, 0);
 }
 
+const PlayerLoadoutInfo& Client::getPlayerLoadoutInfo() const
+{
+	return m_playerLoadoutInfo;
+}
+
+PlayerLoadoutInfo& Client::getPlayerLoadoutInfo()
+{
+	return m_playerLoadoutInfo;
+}
+
 void Client::setReady(bool status)
 {
 	sendLobbyMessage<bool>(ClientToServer::LobbyMessage::SetReady, status);

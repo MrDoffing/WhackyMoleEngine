@@ -3,6 +3,7 @@
 #include "DataStream.h"
 #include "IpAddress.h"
 #include "NetworkIdSystemDefines.h"
+#include "ToolTypes.h"
 
 //Albin - 79.138.39.73 or 192.168.0.196
 //Filip - 192.168.0.14 or 188.148.27.120
@@ -62,6 +63,13 @@ struct TeamColors
 	float3 purple = float3(.66f, .52f, .95f);
 	float3 m_colorList[nrOfColors] = { red, green, blue, yellow, cyan, orange, pink, purple, };
 	std::string m_teamNames[nrOfColors] = { "TEAM RED", "TEAM GREEN", "TEAM BLUE", "TEAM YELLOW", "TEAM CYAN", "TEAM ORANGE", "TEAM PINK", "TEAM PURPLE" };
+};
+
+struct PlayerLoadoutInfo {
+	ExplosionToolType m_explosionToolType;
+	MeleeToolType m_meleeToolType;
+	MovementToolType m_movementToolType;
+	ScannerToolType m_scannerToolType;
 };
 
 struct NetworkPowerup
@@ -1084,6 +1092,24 @@ inline DataStream& operator >>(DataStream& packet, ServerToClient::Killfeed& dat
 	packet >> temp;
 	data.damageType = (NetShared::DamageType)temp;
 	packet >> data.mineralsDropped;
+	return packet;
+}
+
+// PlayerLoadoutInfo
+inline DataStream& operator << (DataStream& packet, const PlayerLoadoutInfo& data)
+{
+	packet.append(data.m_explosionToolType);
+	packet.append(data.m_meleeToolType);
+	packet.append(data.m_movementToolType);
+	packet.append(data.m_scannerToolType);
+	return packet;
+}
+inline DataStream& operator >>(DataStream& packet, PlayerLoadoutInfo& data)
+{
+	packet.extract(data.m_explosionToolType);
+	packet.extract(data.m_meleeToolType);
+	packet.extract(data.m_movementToolType);
+	packet.extract(data.m_scannerToolType);
 	return packet;
 }
 

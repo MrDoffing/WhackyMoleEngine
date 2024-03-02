@@ -1,11 +1,7 @@
 #pragma once
 #include "SceneItem.h"
 #include "GameObject.h"
-
-enum class ExplosionToolType : UINT8 {
-	Dynamite,
-	DetonableSticky,
-};
+#include "ToolTypes.h"
 
 /* Interface Class */
 class ExplosionTool : public GameObject {

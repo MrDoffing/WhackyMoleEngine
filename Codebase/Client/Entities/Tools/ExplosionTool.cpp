@@ -16,7 +16,7 @@ ExplosionToolType ExplosionTool::getToolType() const
 }
 
 ExplosionTool::ExplosionTool(ExplosionToolType toolType)
-	: GameObject(Identifier::GetClassID<ExplosionTool>(), PhysicsType::Static), 
+	: GameObject(Identifier::GetClassID<ExplosionTool>(), PhysicsType::Static),
 	m_toolType(toolType)
 {
 }
@@ -26,14 +26,14 @@ std::unique_ptr<ExplosionTool> CreateExplosionTool(ExplosionToolType toolType)
 	std::unique_ptr<ExplosionTool> toolPtr;
 	switch (toolType)
 	{
+	default:
+		LOG_WARNING("Tool (" + std::to_string((UINT8)toolType) + ") not implemented! Creating default instead.");
+		// Fall through
 	case ExplosionToolType::Dynamite:
 		toolPtr = std::make_unique<DynamiteThrower>();
 		break;
 	case ExplosionToolType::DetonableSticky:
 		toolPtr = std::make_unique<StickyThrower>();
-		break;
-	default:
-		LOG_WARNING("Failed creating tool. Invalid tool type!");
 		break;
 	}
 
