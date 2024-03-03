@@ -111,9 +111,9 @@ private:
 	float m_loadingScreenAnimationTimer = 0;
 
 	// Pop up color when player takes damage
-	bool m_renderDamageFlash = false;
 	float m_flashCooldown = 0.0f;
 	DamageFlash m_damageFlash;		// The flash when you take damage
+	DamageFlash m_healingFlash;		// The flash when you heal
 	DamageFlash m_damageEffect;		// The permanent effect when are low on HP
 
 	// Pop up text if player is near deposit

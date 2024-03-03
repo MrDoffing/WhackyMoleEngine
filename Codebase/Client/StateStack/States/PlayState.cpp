@@ -127,15 +127,13 @@ void PlayState::onEvent(const Event* e)
 		if (Client::getInstance()->m_playerHealth < 100.f)
 		{
 			m_flashCooldown = 1.0f;
-			m_damageFlash.setHealing(false);
 			m_damageFlash.setOpactiy(m_flashCooldown);
 		}
 	}
 	else if (HealingEvent::getEventID() == id)
 	{
-		m_flashCooldown = 1.0f;
-		m_damageFlash.setHealing(true);
-		m_damageFlash.setOpactiy(m_flashCooldown);
+		const HealingEvent* v = static_cast<const HealingEvent*>(e);
+		m_healingFlash.setOpactiy(1.2f - v->healthPercentage * 1.25f);
 	}
 	else if (BombCooldownEvent::getEventID() == id)
 	{
@@ -503,6 +501,9 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_UIPowerupSlots = std::make_unique<PowerupSlots>();
 	m_UIPowerupSlots->setTranslation(screenSize - float2(430, 75));
 	//m_UIPowerupSlots->setSkew(float2(0.f, 5.f));
+
+	m_healingFlash.setHealing(true);
+	m_healingFlash.setVisibility(false);
 }
 
 void PlayState::init()
@@ -749,15 +750,10 @@ void PlayState::update(double dt)
 		Profiler::stop();
 
 		// Should the damage flash be rendered
-		if (m_flashCooldown <= 0.0f)
-		{
-			m_renderDamageFlash = false;
-		}
-		else
+		if (m_flashCooldown >= 0.0f)
 		{
 			m_flashCooldown -= (float)dt;
 			m_damageFlash.setOpactiy(m_flashCooldown);
-			m_renderDamageFlash = true;
 		}
 
 		//Larry warning
@@ -926,10 +922,8 @@ void PlayState::drawUI()
 
 			Profiler::start("Damage Effect");
 			m_damageEffect.render();
-			if (m_renderDamageFlash)
-			{
-				m_damageFlash.render();
-			}
+			m_damageFlash.render();
+			m_healingFlash.render();
 			Profiler::stop();
 
 			Profiler::start("Cooldowns");
