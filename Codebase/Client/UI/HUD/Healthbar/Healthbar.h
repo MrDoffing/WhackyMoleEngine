@@ -27,7 +27,7 @@ private:
 	// Regen timer	
 	D2D1_RECT_F m_regenBar;		// Represents cooldown for HP to start regen
 	double m_regenTimer = 0.f;
-	const double m_regenCooldown = 6.f; // For prototype. Consider setting value from player client to get accurate value if changed.	todo	
+	const double m_regenCooldown = 8.f; // For prototype. Consider setting value from player client to get accurate value if changed.	todo	
 
 	// The color
 	Color m_healthColor;

@@ -133,10 +133,10 @@ EnemyPlayer::EnemyPlayer(ClientID id, std::string name, float3 pos, DirectX::Sim
 	else
 		setTeammate(false);
 
-	m_takeDamageSound.createSound("squeak");
-	m_deathSound.createSound("dogtoy");
-	m_quickPickDigSound.createSound("ChainsawActive");
-	m_quickPickIdleSound.createSound("ChainsawIdle");
+	m_takeDamageSound.setSound("squeak");
+	m_deathSound.setSound("dogtoy");
+	m_quickPickDigSound.setSound("ChainsawActive");
+	m_quickPickIdleSound.setSound("ChainsawIdle");
 
 	EventListener::attach<Event_PowerupEffect>();
 }
@@ -160,10 +160,10 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 	m_mesh_character.renderOutline(true);*/
 	setTeammate(false);
 
-	m_takeDamageSound.createSound("squeak");
-	m_deathSound.createSound("dogtoy");
-	m_quickPickDigSound.createSound("ChainsawActive");
-	m_quickPickIdleSound.createSound("ChainsawIdle");
+	m_takeDamageSound.setSound("squeak");
+	m_deathSound.setSound("dogtoy");
+	m_quickPickDigSound.setSound("ChainsawActive");
+	m_quickPickIdleSound.setSound("ChainsawIdle");
 
 	m_targetPos = this->getPosition();
 }
@@ -217,13 +217,13 @@ void EnemyPlayer::playQuickPickSound(bool digging)
 {
 	if (digging)
 	{
-		m_quickPickIdleSound.pause();
+		m_quickPickIdleSound.stop();
 		m_quickPickDigSound.play(true);
 		m_quickPickDigSound.setPosition(getPosition());
 	}
 	else
 	{
-		m_quickPickDigSound.pause();
+		m_quickPickDigSound.stop();
 		m_quickPickIdleSound.play(true);
 		m_quickPickIdleSound.setPosition(getPosition());
 	}
@@ -232,10 +232,10 @@ void EnemyPlayer::playQuickPickSound(bool digging)
 void EnemyPlayer::pauseQuickPickSound()
 {
 	if (m_quickPickIdleSound.isPlaying())
-		m_quickPickIdleSound.pause();
+		m_quickPickIdleSound.stop();
 
 	if (m_quickPickDigSound.isPlaying())
-		m_quickPickDigSound.pause();
+		m_quickPickDigSound.stop();
 }
 
 ClientID EnemyPlayer::getClientID() const
@@ -650,9 +650,6 @@ void EnemyPlayer::setScoreInv(int score)
 		}
 		m_depositEffect.setTarget(stations->at(closest)->getPosition() + float3(0, 0.2f, 0));
 		m_depositEffect.setIfDepositing(true);
-
-		// Store minerals in deposit for pile animation.
-		stations->at(closest)->storeMinerals(m_scoreInv - score);
 	}
 
 	m_scoreInv = score;

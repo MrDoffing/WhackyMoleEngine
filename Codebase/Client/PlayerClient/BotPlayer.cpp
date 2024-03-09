@@ -369,19 +369,18 @@ void BotPlayer::updateState(double dt)
 				else { // may deposit
 					DepositStation* station = static_cast<DepositStation*>(target);
 					// handle deposit
-					if (m_bagScore > 0) {
+					if (m_bagScore > 0 && station->getActive()) {
 						isDepositing = true;
 						m_depositEffect.setTarget(station->getPosition() + float3(0, 0.2f, 0));
 						if (m_depositLogic.update(dt)) {
 							// store mineral
 							int count = 1;
-							station->storeMinerals(count);
 							if (Client::getInstance()->m_gameState == ClientGameState::offline) {
 								m_bankScore += count;
 								m_bagScore -= count;
 							}
 							else {
-								Client::getInstance()->depositMinerals(getClientId(), count);
+								Client::getInstance()->depositMinerals(getClientId(), station->getStationId(), count);
 							}
 						}
 					}
@@ -1018,8 +1017,8 @@ void BotPlayer::onDeath()
 			m_bagScore = 0;
 		}
 		else {
-			Client::getInstance()->createDrop(getClientId(), getBodyPosition(), m_bagScore);
-			Client::getInstance()->addScore(getClientId(), -m_bagScore); // remove bag score
+			Client::getInstance()->createDrop(getClientId(), getBodyPosition(), m_bagScore / 2);
+			Client::getInstance()->addScore(getClientId(), -m_bagScore / 2); // remove bag score
 		}
 	}
 }
@@ -1391,10 +1390,10 @@ void BotPlayer::onInitilization()
 	setTeammate(isTeammate);
 
 	// Sounds
-	m_takeDamageSound.createSound("squeak");
-	m_deathSound.createSound("dogtoy");
-	m_quickPickDigSound.createSound("ChainsawActive");
-	m_quickPickIdleSound.createSound("ChainsawIdle");
+	m_takeDamageSound.setSound("squeak");
+	m_deathSound.setSound("dogtoy");
+	m_quickPickDigSound.setSound("ChainsawActive");
+	m_quickPickIdleSound.setSound("ChainsawIdle");
 }
 
 void BotPlayer::update(double dt)

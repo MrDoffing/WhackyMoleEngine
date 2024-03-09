@@ -128,7 +128,7 @@ void EnemyHealthbarRenderer::updateHealthBars()
 	
 	for (std::shared_ptr<EnemyPlayer> player : scene->m_enemyDummies)
 	{
-		int id = (int)player->getClientID();
+		ClientID id = player->getClientID();
 		if (!m_healthBars.count(id))	// first access, init
 		{
 			m_healthBars[id] = std::make_shared<EnemyHealthBar>();
@@ -141,7 +141,7 @@ void EnemyHealthbarRenderer::updateHealthBars()
 
 	for (std::shared_ptr<BotPlayer> botPlayer : *scene->getGameObjects<BotPlayer>())
 	{
-		int id = (int)botPlayer->getClientId();
+		ClientID id = botPlayer->getClientId();
 		if (!m_healthBars.count(id))	// first access, init
 		{
 			m_healthBars[id] = std::make_shared<EnemyHealthBar>();
@@ -187,7 +187,7 @@ void EnemyHealthbarRenderer::initHealthBars()
 
 	for (std::shared_ptr<EnemyPlayer> player : scene->m_enemyDummies)
 	{
-		m_healthBars[(int)player->getClientID()] = std::make_shared<EnemyHealthBar>();
+		m_healthBars[player->getClientID()] = std::make_shared<EnemyHealthBar>();
 	}
 }
 
@@ -227,7 +227,7 @@ void EnemyHealthbarRenderer::draw()
 	for (std::shared_ptr<EnemyPlayer> enemy : scene->m_enemyDummies)
 	{
 		float3 position = enemy->getPosition();
-		int id = (int)enemy->getClientID();
+		ClientID id = enemy->getClientID();
 		float4 hPos;
 
 		if (!isOccluded(position) && camera.isPointInsideFrustum(position, hPos))
@@ -258,7 +258,7 @@ void EnemyHealthbarRenderer::draw()
 	for (std::shared_ptr<BotPlayer> bot : *scene->getGameObjects<BotPlayer>())
 	{
 		float3 position = bot->getPosition();
-		int id = (int)bot->getClientId();
+		ClientID id = bot->getClientId();
 		float4 hPos;
 
 		if (!isOccluded(position) && camera.isPointInsideFrustum(position, hPos))

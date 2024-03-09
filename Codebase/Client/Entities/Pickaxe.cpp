@@ -52,12 +52,12 @@ void Pickaxe::init()
 		DrawableAnimation::RenderingSpace::WorldSpace |
 		DrawableAnimation::RenderingSpace::ViewSpace);
 
-	m_quickPickIdle.createSound("ChainsawIdle");
-	m_quickPickActive.createSound("ChainsawActive");
+	m_quickPickIdle.setSound("ChainsawIdle");
+	m_quickPickActive.setSound("ChainsawActive");
 	m_quickPickActive.setVolume(0.8f);
 
 	float defaultDamage = m_meleeWeaponSettings_default.damage;
-	m_meleeWeaponSettings_fastPickaxe.damage = 2.f * (defaultDamage / 5); // double damage per sec
+	m_meleeWeaponSettings_fastPickaxe.damage = 1.5f * (defaultDamage / 5); // double damage per sec
 	m_meleeWeaponSettings_fastPickaxe.speed = 5.f;
 }
 
@@ -94,20 +94,20 @@ void Pickaxe::update(double dt)
 	if (m_hasPowerup) {
 		if (m_state == State::Digging) {
 			if (m_quickPickIdle.isPlaying())
-				m_quickPickIdle.pause();
+				m_quickPickIdle.stop();
 			m_quickPickActive.play(true);
 		}
 		else {
 			if (m_quickPickActive.isPlaying())
-				m_quickPickActive.pause();
+				m_quickPickActive.stop();
 			m_quickPickIdle.play(true);
 		}
 	}
 	else {
 		if (m_quickPickIdle.isPlaying())
-			m_quickPickIdle.pause();
+			m_quickPickIdle.stop();
 		if (m_quickPickActive.isPlaying())
-			m_quickPickActive.pause();
+			m_quickPickActive.stop();
 	}
 
 	// update strike state

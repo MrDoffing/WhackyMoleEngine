@@ -45,9 +45,9 @@ Dynamite::Dynamite() : GameObject(Identifier::GetClassID<Dynamite>(), PhysicsTyp
 	m_fuse.setPosition(m_fuseOffset);
 	m_fuse.setScale(m_scale);
 
-	m_explosionSound.createSound("small_explosion");
+	m_explosionSound.setSound("small_explosion");
 	m_explosionSound.setOcclusionMuffle(0.5f, 0.5f);
-	m_fuseSound.createSound("fuse");
+	m_fuseSound.setSound("fuse");
 	m_fuseSound.setVolume(0.25f);
 	m_explosionSound.setSoundAttenuation(negativeExponentialAttenuation, 0.0f, 0.0f, true, 1.0f, 0.0f, 1.0f, 15.0f);
 	m_fuseSound.setSoundAttenuation(exponentialAttenuation, 0.57f, 1.0f, true, 1.0f, 0.0f, 0.0f, 15.0f);
@@ -285,7 +285,7 @@ void Dynamite::explode()
 		}
 	}
 
-	m_fuseSound.pause();
+	m_fuseSound.stop();
 	m_explosionSound.setPosition(getPosition());
 	m_explosionSound.play();
 
@@ -337,6 +337,7 @@ void Dynamite::ignite(float detonationTime)
 	m_detonationCountDown = detonationTime;
 	m_ignited = true;
 
+	m_fuseSound.setPosition(getPosition());
 	m_fuseSound.play();
 
 	m_fuseParticles = getScene()->createGameObject<ParticleSystem>();

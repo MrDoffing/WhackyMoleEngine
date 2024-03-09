@@ -43,7 +43,7 @@ private:
 
 	//Health regen
 	double m_regenTimer = 0.0;
-	const double m_regenTimerThreshold = 6.0;
+	const double m_regenTimerThreshold = 8.0;
 	const float m_regenRate = 100.f / 3.f;
 
 	// Powerups

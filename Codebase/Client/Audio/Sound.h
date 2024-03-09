@@ -1,20 +1,39 @@
 #pragma once
 #include "SoundData.h"
+#include "AudioController.h"
 
 class Sound
 {
 private:
-	std::weak_ptr<SoundData> m_data;
+	AudioController* m_ac;
+
+	SoundData m_data;
+	std::shared_ptr<SoundID> m_id;
+
+	void createSound();
+	void initialize();
 
 public:
 	Sound(std::string sound, SoundType type = SoundType::Effect);
 	Sound();
 	~Sound();
 
-	void createSound(std::string sound, SoundType type = SoundType::Effect);
+	void setSound(std::string sound, SoundType type = SoundType::Effect);
 
 	void play(bool loop = false);
+	// Will pause the sound and can be resumed at current time by using play. Idealy use
+	// the stop function if resume playing at current time is not relavent.
 	void pause();
+	// Will stop the sound from playing, remove the sound instance, and rewind time offset 
+	// back to zero.
+	void stop();
+
+	// Will fade in the volume of the sound over a specified time. The sounds needs to be
+	// playing or paused for the fade in to take effect.
+	void fadeIn(double time);
+	// Will fade out the volume of the sound over a specified time. The sounds needs to be
+	// playing or paused for the fade out to take effect.
+	void fadeOut(double time);
 
 	// This function sets an offset from 0 which defines the time (in seconds) where the audio 
 	// will start playing from
@@ -39,7 +58,7 @@ public:
 
 	// This function sets how the volume should change based on the distance between the sound and 
 	// the listener. Calling this function also enables sound effects
-	void setSoundAttenuation(AttenuationModel model);
+	void setAttenuation(const AttenuationModel& model);
 	// This function sets how the volume should change based on the distance between the sound and 
 	// the listener. Calling this function also enables sound effects
 	void setSoundAttenuation(AttenuationFunction function, float rolloff, float offset, bool clamp = false, float maxClamp = 1.0f, float minClamp = 0.0f, float maxClampEnd = 0.0f, float minClampStart = 100.0f);
@@ -49,12 +68,13 @@ public:
 	// Set true or false if the sound should be effected by sound attenuation 
 	// and the environment (reverb/occlusion)
 	void setEffects(bool enable);
-	void fadeIn(double time);
-	void fadeOut(double time);
+	//void fadeIn(double time);
+	//void fadeOut(double time);
 
 	bool isPlaying() const;
 	bool isLooping() const;
 	// Returns true or false based on whether the position of the sound is set relative to the player
 	bool isRelative() const;
+	bool isEffectsEnabled() const;
 };
 

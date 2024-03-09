@@ -181,17 +181,20 @@ namespace NetShared
 
 	struct DepositBankScore {
 		ClientID clientId_claimer = CLIENT_ID_NULL;
+		int bankId = 0;
 		int score = 0;
 	};
 	inline DataStream& operator << (DataStream& packet, const NetShared::DepositBankScore& data)
 	{
 		packet << data.clientId_claimer;
+		packet << data.bankId;
 		packet << data.score;
 		return packet;
 	}
 	inline DataStream& operator >>(DataStream& packet, NetShared::DepositBankScore& data)
 	{
 		packet >> data.clientId_claimer;
+		packet >> data.bankId;
 		packet >> data.score;
 		return packet;
 	}
@@ -467,6 +470,8 @@ struct ServerToClient
 		Animation,
 		NotifyPlayerDamage,
 		ClaimedMineralShard,
+		MoveBank,
+		BankInventory,
 
 		GeneralBroadcast,
 		SceneBroadcast
@@ -539,6 +544,12 @@ struct ServerToClient
 		float timeInQueue = 0;
 		size_t queuedPlayers = 0;
 		float expectedQueueTime = 0;
+	};
+
+	struct BankInfo {
+		int bankId = -1;
+		int bankInventory = -1;
+		int bankCapacity = -1;
 	};
 };
 
@@ -845,6 +856,22 @@ inline DataStream& operator >>(DataStream& packet, ServerToClient::MatchmakingCl
 	packet >> data.timeInQueue;
 	packet >> data.queuedPlayers;
 	packet >> data.expectedQueueTime;
+	return packet;
+}
+
+// BankInfo
+inline DataStream& operator<<(DataStream& packet, const ServerToClient::BankInfo& data)
+{
+	packet << data.bankId;
+	packet << data.bankInventory;
+	packet << data.bankCapacity;
+	return packet;
+}
+inline DataStream& operator >>(DataStream& packet, ServerToClient::BankInfo& data)
+{
+	packet >> data.bankId;
+	packet >> data.bankInventory;
+	packet >> data.bankCapacity;
 	return packet;
 }
 

@@ -14,6 +14,7 @@
 #include "HotSpotEventNotice.h"
 #include "ThreadedResource.h"
 #include "PowerupSlots.h"
+#include "DepositInfo.h"
 
 class PlayState : public StateItem, public EventListener
 {
@@ -69,6 +70,7 @@ private:
 	std::unique_ptr<Image> m_minerals;
 	std::unique_ptr<Text> m_mineralsAmount;
 	std::unique_ptr<Healthbar> m_healthBar;
+	std::unique_ptr<DepositInfo> m_depositInfo;
 
 	//Larry warning
 	std::unique_ptr<SVGLoader> m_larryWarning;
@@ -109,9 +111,9 @@ private:
 	float m_loadingScreenAnimationTimer = 0;
 
 	// Pop up color when player takes damage
-	bool m_renderDamageFlash = false;
 	float m_flashCooldown = 0.0f;
 	DamageFlash m_damageFlash;		// The flash when you take damage
+	DamageFlash m_healingFlash;		// The flash when you heal
 	DamageFlash m_damageEffect;		// The permanent effect when are low on HP
 
 	// Pop up text if player is near deposit

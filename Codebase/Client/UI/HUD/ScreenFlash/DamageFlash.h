@@ -9,6 +9,8 @@ private:
 	D2D1_RECT_F m_position;
 	float m_opacity;
 
+	bool m_healing = false;	//Render green flash instead of red
+
 	bool setGradientProperties();
 	void createGradientBrush();
 	void scale() override;
@@ -19,4 +21,5 @@ public:
 	virtual ~DamageFlash() = default;
 
 	void setOpactiy(float alpha);
+	void setHealing(bool heal);
 };

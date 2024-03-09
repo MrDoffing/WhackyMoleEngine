@@ -27,8 +27,8 @@ PlayerClient::PlayerClient() :
 
 	m_headlamp.setLightCookie(m_headlampLightCookie);
 
-	m_takeDamageSound.createSound("squeak");
-	m_regenHealthSound.createSound("regenHum");
+	m_takeDamageSound.setSound("squeak");
+	m_regenHealthSound.setSound("regenHum");
 	m_regenHealthSound.setEffects(false);
 
 	attach<Event_PowerupEffect>();
@@ -1125,16 +1125,15 @@ void PlayerClient::sweepForEnemyPlayers()
 					{
 						EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
 						// Deal damage
-						float pickaxeDamage = (isPowerupActive(PowerupType::FastPick) ?
-							(m_pickaxe.getStats().damage / 5) * 2 :
-							m_pickaxe.getStats().damage);
+						float pickaxeDamage = m_pickaxe.getStats().damage;
 						tempEnemy->dealDamage(pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe);
 						tempEnemy->setHit(true);
 						// Dispatch hitmarker event
 						RenderHitMarkerEvent event;
+						event.weapontype = NetShared::DamageType::Pickaxe;
 						event.dispatch();
 						// Play hit sound
-						AudioController::getInstance()->quickPlay("bonk");
+						AudioController::getInstance()->quickPlay("hitmarker_pickaxe");
 
 						break;
 					}
@@ -1142,15 +1141,13 @@ void PlayerClient::sweepForEnemyPlayers()
 					{
 						BotPlayer* tempBot = (BotPlayer*)actor->userData;
 						// Deal damage
-						float pickaxeDamage = (isPowerupActive(PowerupType::FastPick) ?
-							(m_pickaxe.getStats().damage / 5) * 2 :
-							m_pickaxe.getStats().damage);
+						float pickaxeDamage = m_pickaxe.getStats().damage;
 						tempBot->dealDamage(pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe);
 						// Dispatch hitmarker event
 						RenderHitMarkerEvent event;
 						event.dispatch();
 						// Play hit sound
-						AudioController::getInstance()->quickPlay("bonk");
+						AudioController::getInstance()->quickPlay("hitmarker_pickaxe");
 
 						break;
 					}
@@ -1177,7 +1174,7 @@ void PlayerClient::sweepForEnemyPlayers()
 			event.dispatch();
 
 			AudioController* ac = AudioController::getInstance();
-			SoundID enemyHitSound = ac->createSound("bonk");
+			SoundID enemyHitSound = ac->createSound("hitmarker_pickaxe");
 			ac->play(enemyHitSound);
 		}
 	}	*/
@@ -1225,8 +1222,8 @@ void PlayerClient::dropMinerals()
 
 	if (score > 0)
 	{
-		Client::getInstance()->createDrop(Client::getInstance()->getClientId(), pos, Client::getInstance()->m_playerScoreInventory);
-		Client::getInstance()->addScore(Client::getInstance()->getClientId(), -Client::getInstance()->m_playerScoreInventory); // remove bag score
+		Client::getInstance()->createDrop(Client::getInstance()->getClientId(), pos, Client::getInstance()->m_playerScoreInventory / 2);
+		Client::getInstance()->addScore(Client::getInstance()->getClientId(), -Client::getInstance()->m_playerScoreInventory / 2); // remove bag score
 	}
 }
 
@@ -1260,6 +1257,10 @@ void PlayerClient::regenerateHealth(double dt)
 			//Start regenerating health
 			if (m_currentHealth < m_maxHealth)
 			{
+				HealingEvent event;
+				event.healthPercentage = m_currentHealth / m_maxHealth;
+				event.dispatch();
+
 				playSound = true;
 				Client::getInstance()->addHealth(float(m_regenRate * dt));
 
@@ -1274,6 +1275,6 @@ void PlayerClient::regenerateHealth(double dt)
 	}
 	if (!playSound)
 	{
-		m_regenHealthSound.pause();
+		m_regenHealthSound.stop();
 	}
 }

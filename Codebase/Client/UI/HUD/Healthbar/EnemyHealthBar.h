@@ -30,7 +30,7 @@ public:
 class EnemyHealthbarRenderer : public SceneItem
 {
 private:
-	std::map<int /* clientId */, std::shared_ptr<EnemyHealthBar>> m_healthBars;	// map in case event based updates later
+	std::map<ClientID /* clientId */, std::shared_ptr<EnemyHealthBar>> m_healthBars;	// map in case event based updates later
 
 	void updateHealthBars();
 	bool isOccluded(float3 position);

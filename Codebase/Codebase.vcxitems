@@ -127,6 +127,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\L_System.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\BombWarningHandler.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Abilities\Cooldown.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\DepositInfo\DepositInfo.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Killfeed\Killfeed.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\PowerupSlots.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\Color.h" />
@@ -215,7 +216,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\ClusterBomb.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\DecorationObject.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\DecorationPlacer.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)EnemyHealthBar.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Healthbar\EnemyHealthBar.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imconfig.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imgui.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imgui_impl_dx11.h" />
@@ -247,8 +248,8 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\SSAO.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\Sound.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\EnvironmentalAudioManager.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\SoundEvents.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\SoundLab.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\SoundInstance.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\AudioFileManager.cpp" />
@@ -359,6 +360,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\L_System.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\BombWarningHandler.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Abilities\Cooldown.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\DepositInfo\DepositInfo.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Killfeed\KIllfeed.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\PowerupSlots.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\Color.cpp" />
@@ -429,7 +431,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\ClusterBomb.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\DecorationObject.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\DecorationPlacer.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)EnemyHealthBar.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Healthbar\EnemyHealthBar.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)ImGui\imgui.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
@@ -502,7 +504,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\SSAO.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\Sound.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\EnvironmentalAudioManager.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\SoundEvents.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\SoundLab.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\SoundInstance.cpp" />
   </ItemGroup>
 </Project>

@@ -10,6 +10,13 @@ struct EndCondition
 	int scoreInBank;
 };
 
+struct ServerBank {
+	int id;
+	int inventory;
+	int capacity;
+	bool updated;
+};
+
 class Game
 {
 private:
@@ -28,6 +35,9 @@ private:
 	std::vector<NetworkPowerup> m_powerups;
 	std::vector<NetworkPowerupBox> m_powerupBox;
 
+	//Banks
+	const int m_bankCapacity = 40;
+	std::vector<ServerBank> m_banks;
 
 	//Game Timer
 	Timer m_timer;
@@ -65,6 +75,12 @@ public:
 	bool removePowerup(NetworkPowerup p);
 	void addPowerUpBox(NetworkPowerupBox p);
 	bool damagePowerupBox(NetworkPowerupBox p);
+
+	//Banks
+	void addToBank(int bankId, int amount);
+	bool bankUpdated();
+	std::vector<int> getFullBanks();
+	std::vector<ServerBank> getBanks();
 
 	//Active check
 	bool isActive() const;

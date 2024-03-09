@@ -38,8 +38,8 @@ void PlayState::onEvent(const Event* e)
 		const DelegatePlayerHealthEvent* v = static_cast<const DelegatePlayerHealthEvent*>(e);
 		float percentage = v->currentHealth / v->maxHealth;
 
-		if (percentage < 0.5f)
-			m_damageEffect.setOpactiy((1.0f - percentage * 2.0f) * 0.75f);
+		if (percentage < 1.0f)
+			m_damageEffect.setOpactiy((1.0f - percentage));
 		else
 			m_damageEffect.setOpactiy(0.0f);
 
@@ -65,9 +65,9 @@ void PlayState::onEvent(const Event* e)
 		const PlayerNearDepositStationEvent* v = static_cast<const PlayerNearDepositStationEvent*>(e);
 		m_renderNearDeposit = v->nearby;
 		if (v->depositing)
-			m_nearDeposit->setText(L"Depositing - " + std::to_wstring(v->depositNumber));
+			m_nearDeposit->setText(L"Depositing - " + std::to_wstring(v->depositNumber) + L"\n(" + std::to_wstring(100 * v->stationInventory / v->stationCapacity) + L"%)");
 		else
-			m_nearDeposit->setText(/*Controls::getBinding(Controls::INTERACT) + L" store minerals"*/ L"Collect minerals to deposit");
+			m_nearDeposit->setText(L"Collect minerals to deposit\n(" + std::to_wstring(100 * v->stationInventory / v->stationCapacity) + L"%)");
 	}
 	else if (PlayerDeadEvent::getEventID() == id)
 	{
@@ -75,7 +75,7 @@ void PlayState::onEvent(const Event* e)
 		m_playerDead = v->dead;
 		m_respawnCooldown = v->timer;
 
-		m_playerInformation->inventoryChange(-v->inventoryScore, v->timer);
+		m_playerInformation->inventoryChange(-v->inventoryScore / 2, v->timer);
 		for (size_t i = 0; i < m_powerupEffectStateList.size(); i++) {
 			PowerupEffectUIInfo& info = m_powerupEffectStateList[i];
 			if (info.isActive())
@@ -130,6 +130,11 @@ void PlayState::onEvent(const Event* e)
 			m_damageFlash.setOpactiy(m_flashCooldown);
 		}
 	}
+	else if (HealingEvent::getEventID() == id)
+	{
+		const HealingEvent* v = static_cast<const HealingEvent*>(e);
+		m_healingFlash.setOpactiy(1.2f - v->healthPercentage * 1.25f);
+	}
 	else if (BombCooldownEvent::getEventID() == id)
 	{
 		const BombCooldownEvent* v = static_cast<const BombCooldownEvent*>(e);
@@ -138,7 +143,10 @@ void PlayState::onEvent(const Event* e)
 	}
 	else if (RenderHitMarkerEvent::getEventID() == id)
 	{
+		const RenderHitMarkerEvent* v = static_cast<const RenderHitMarkerEvent*>(e);
+		m_crosshair.setCrosshairType(v->weapontype);
 		m_crosshair.resetHitmarker();
+
 	}
 	else if (UpdateKillfeedEvent::getEventID() == id)
 	{
@@ -354,6 +362,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<NetworkProtocolEvent>();
 	EventListener::attach<DropAmountEvent>();
 	EventListener::attach<RenderDamageFlashEvent>();
+	EventListener::attach<HealingEvent>();
 	EventListener::attach<RenderHitMarkerEvent>();
 	EventListener::attach<UpdateKillfeedEvent>();
 	EventListener::attach<Event_PowerupEffect>();
@@ -447,6 +456,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_timeLimitIcon = std::make_unique<SVGLoader>(GridPosition(GRID_X::X7, GRID_Y::Y1, 40.0f, 40.0f, GRID_POSITION_TYPE::TOP), L"time8_8.svg");
 	m_hotspotNotice = std::make_unique<HotspotEventNotice>(GridPosition(GRID_X::X10, GRID_Y::Y7, 800.0f, 80.0f, GRID_POSITION_TYPE::TOP), textHotspotSpawnNotice, L"A hotspot has spawned!");
 	m_objectiveText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y3, 250.0f, 50.0f, GRID_POSITION_TYPE::TOP), textObjective, L"Objective:");
+	m_depositInfo = std::make_unique<DepositInfo>();
 	m_larryWarning = std::make_unique<SVGLoader>(GridPosition(float2(), float2(80.0f, 80.0f)), L"LarryWarning.svg");
 	m_larryWarning->setTranslation(float2(screenSize.x / 2, 250));
 
@@ -461,7 +471,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_killfeed = std::make_unique<Killfeed>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 450.0f, 80.0f, GRID_POSITION_TYPE::TOP_RIGHT));
 
 	// Event text at the center
-	m_nearDeposit = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y15, 200.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textBodyFormat, L"Collect minerals to deposit");
+	m_nearDeposit = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y15, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textBodyFormat, L"Collect minerals to deposit");
 	m_dead = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textDeadMessage, L"You are dead!");
 
 	// Waiting for players
@@ -491,6 +501,9 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_UIPowerupSlots = std::make_unique<PowerupSlots>();
 	m_UIPowerupSlots->setTranslation(screenSize - float2(430, 75));
 	//m_UIPowerupSlots->setSkew(float2(0.f, 5.f));
+
+	m_healingFlash.setHealing(true);
+	m_healingFlash.setVisibility(false);
 }
 
 void PlayState::init()
@@ -506,7 +519,7 @@ void PlayState::update(double dt)
 		{
 			push<PostMatchScoreState>();
 			Client::getInstance()->resetReadySet();
-			AudioController::getInstance()->flushSounds();
+			AudioController::getInstance()->flush(SoundType::Effect);
 		}
 		// This check is not necessary as PostMatchScoreState pops to MenuState
 		// But it remains to improve application stability.
@@ -514,13 +527,13 @@ void PlayState::update(double dt)
 		{
 			pop_one(false);
 			Client::getInstance()->resetReadySet();
-			AudioController::getInstance()->flushSounds();
+			AudioController::getInstance()->flush(SoundType::Effect);
 		}
 
 		if (Client::getInstance()->m_gameState == ClientGameState::disconnected)
 		{
 			pop_one(false);
-			AudioController::getInstance()->flushSounds();
+			AudioController::getInstance()->flush(SoundType::Effect);
 		}
 
 		if (m_inPauseMenu)
@@ -554,7 +567,7 @@ void PlayState::update(double dt)
 			{
 				Client::getInstance()->disconnect();
 				pop_one(false);
-				AudioController::getInstance()->flushSounds();
+				AudioController::getInstance()->flush(SoundType::Effect);
 			}
 
 			if (GP::getInstance()->gamePadPressed(GamePadButton::B))
@@ -597,7 +610,7 @@ void PlayState::update(double dt)
 		if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
 		{
 			pop_one(false);
-			AudioController::getInstance()->flushSounds();
+			AudioController::getInstance()->flush(SoundType::Effect);
 		}
 #endif
 
@@ -737,15 +750,10 @@ void PlayState::update(double dt)
 		Profiler::stop();
 
 		// Should the damage flash be rendered
-		if (m_flashCooldown <= 0.0f)
-		{
-			m_renderDamageFlash = false;
-		}
-		else
+		if (m_flashCooldown >= 0.0f)
 		{
 			m_flashCooldown -= (float)dt;
 			m_damageFlash.setOpactiy(m_flashCooldown);
-			m_renderDamageFlash = true;
 		}
 
 		//Larry warning
@@ -772,6 +780,7 @@ void PlayState::update(double dt)
 		// Update UI animation and feedback
 		m_crosshair.updateHitmarker(dt);
 		m_hotspotNotice->update(dt);
+		m_depositInfo->update(dt);
 		m_killfeed->updateKillfeed(dt);
 		m_healthBar->updateAnimation(dt);
 
@@ -913,10 +922,8 @@ void PlayState::drawUI()
 
 			Profiler::start("Damage Effect");
 			m_damageEffect.render();
-			if (m_renderDamageFlash)
-			{
-				m_damageFlash.render();
-			}
+			m_damageFlash.render();
+			m_healingFlash.render();
 			Profiler::stop();
 
 			Profiler::start("Cooldowns");
@@ -1016,6 +1023,7 @@ void PlayState::drawUI()
 			m_hotspotNotice->render();
 			Profiler::stop();
 
+			m_depositInfo->render();
 			m_UIPowerupSlots->render();
 		}
 		else

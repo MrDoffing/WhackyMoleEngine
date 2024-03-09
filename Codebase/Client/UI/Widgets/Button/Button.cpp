@@ -15,12 +15,12 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 
 	if (m_hover.get() == nullptr) {
 		m_hover = std::make_unique<Sound>();
-		m_hover->createSound("hover");
+		m_hover->setSound("hover");
 		m_hover->setEffects(false);
 	}
 	if (m_click.get() == nullptr) {
 		m_click = std::make_unique<Sound>();
-		m_click->createSound("click");
+		m_click->setSound("click");
 		m_click->setEffects(false);
 	}
 

@@ -141,6 +141,29 @@ void Lobby::updateGameLogic()
 			if (m_lobbyPlayers->empty())
 				m_game->setTimeRemaining(0.0); //Fake game over
 
+
+			if (m_game->bankUpdated())
+				sendBankInfo();
+
+			// Send ID of banks to move
+			std::vector<int> movingBanks = m_game->getFullBanks();
+			if (movingBanks.size() > 0)
+			{
+				for (int id : movingBanks)
+				{
+					DataStream packet;
+					packet << ServerToClient::packageType::MoveBank;
+					packet << id;
+
+					for (int i = 0; i < m_lobbyPlayers->size(); i++)
+						m_lobbyPlayers->at(i)->getClient()->getConnection()->send(packet);
+					for (int i = 0; i < m_spectators->size(); i++)
+						m_spectators->at(i)->getClient()->getConnection()->send(packet);
+				}
+
+				sendBankInfo();
+			}
+
 			m_game->update();
 		}
 	}
@@ -493,6 +516,31 @@ void Lobby::sendMessageToAll(DataStream& message, bool reliable)
 	sendMessageToSpectators(message, reliable);
 }
 
+void Lobby::sendBankInfo()
+{
+	std::vector<ServerBank> banks = m_game->getBanks();
+
+	for (int i = 0; i < banks.size(); i++)
+	{
+		if (banks.at(i).updated)
+		{
+			DataStream packet;
+			packet << ServerToClient::packageType::BankInventory;
+
+			ServerToClient::BankInfo bankInfo;
+			bankInfo.bankId = banks.at(i).id;
+			bankInfo.bankInventory = banks.at(i).inventory;
+			bankInfo.bankCapacity = banks.at(i).capacity;
+			packet << bankInfo;
+
+			for (int i = 0; i < m_lobbyPlayers->size(); i++)
+				m_lobbyPlayers->at(i)->getClient()->getConnection()->send(packet);
+			for (int i = 0; i < m_spectators->size(); i++)
+				m_spectators->at(i)->getClient()->getConnection()->send(packet);
+		}
+	}	
+}
+
 void Lobby::syncSpectatorData()
 {
 	std::vector<ServerToClient::LobbySpectator> vec_spectators;
@@ -742,6 +790,8 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 		std::shared_ptr<Player> targetPlayer = getPlayer(data.clientId_claimer);
 		if (targetPlayer.get())
 			targetPlayer->addScoreToBank(data.score);
+
+		m_game->addToBank(data.bankId, data.score);
 	}
 	else if (type == ClientToServer::LobbyMessage::Dig)
 	{
