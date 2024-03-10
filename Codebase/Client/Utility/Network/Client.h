@@ -127,7 +127,7 @@ public:
 	//In-game events
 	void addScore(ClientID clientIdClaimer, int score);
 	void startDigAnimation();
-	void dealDamageToPlayer(ClientID id, float dmg, ClientID sourceID, NetShared::DamageType damageType);
+	void dealDamageToPlayer(ClientID id, float dmg, ClientID sourceID, NetShared::DamageType damageType, float3 damageDirection);
 	void dealDamageToMineral(NetworkID id, int dmg);
 	void addHealth(float health);
 	void depositMinerals(ClientID cidClaimer, int bankId, int nrOfMinerals);

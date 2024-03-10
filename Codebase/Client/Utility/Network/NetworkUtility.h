@@ -401,6 +401,7 @@ struct ClientToServer
 		ClientID targetID = CLIENT_ID_NULL;
 		ClientID damageSourceID = CLIENT_ID_NULL;
 		NetShared::DamageType damageType = NetShared::DamageType::Pickaxe;
+		float3 damageDirection;
 	};
 
 	/*
@@ -694,6 +695,7 @@ inline DataStream& operator << (DataStream& packet, const ClientToServer::Player
 	packet << data.targetID;
 	packet << data.damageSourceID;
 	packet << (UINT)data.damageType;
+	packet << data.damageDirection;
 	return packet;
 }
 inline DataStream& operator >>(DataStream& packet, ClientToServer::PlayerDamage& data)
@@ -703,6 +705,7 @@ inline DataStream& operator >>(DataStream& packet, ClientToServer::PlayerDamage&
 	packet >> data.targetID;
 	packet >> data.damageSourceID;
 	packet >> temp;
+	packet >> data.damageDirection;
 	data.damageType = (NetShared::DamageType)temp;
 	return packet;
 }

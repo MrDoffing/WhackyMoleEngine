@@ -152,7 +152,7 @@ void Worm::onAttack(ClientID clientID, float damage)
 
 	// do damage
 	if (clientID == Client::getInstance()->getClientId()) // if me
-		getScene()->m_player.dealDamage(damage, clientID, NetShared::DamageType::Bug);
+		getScene()->m_player.dealDamage(damage, clientID, NetShared::DamageType::Bug, float3(0, 0, 0)); //KNOCKBACK WIP
 
 	if (isHost())
 	{

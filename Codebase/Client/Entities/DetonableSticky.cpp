@@ -183,7 +183,9 @@ void DetonableSticky::explode()
 	{
 		// Player takes damage based on how close they where to the bomb
 		float damage = getExplosionDamageByDistance(bombDistanceToPlayer);
-		scene->m_player.dealDamage(damage, m_owner, NetShared::DamageType::Dynamite);
+		float3 damageDirection = scene->m_player.getCenterPosition() - explosionPosition;
+		damageDirection.Normalize();
+		scene->m_player.dealDamage(damage, m_owner, NetShared::DamageType::Dynamite, damageDirection);
 		Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
 	}
 	//Check if any minerals are within blast radius
@@ -254,7 +256,9 @@ void DetonableSticky::explode()
 			float distToExplosion = (bot->getBodyPosition() - explosionPosition).Length();
 			if (distToExplosion <= m_blastRadius) {
 				float damage = getExplosionDamageByDistance(distToExplosion);
-				bot->dealDamage(damage, m_owner, NetShared::DamageType::Dynamite);
+				float3 damageDirection = bot->getBodyPosition() - explosionPosition;
+				damageDirection.Normalize();
+				bot->dealDamage(damage, m_owner, NetShared::DamageType::Dynamite, damageDirection);
 			}
 		}
 	}

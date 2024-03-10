@@ -89,3 +89,14 @@ struct DepositInfoEvent : TypedEvent<DepositInfoEvent>
 	int stationInventory = -1;
 	int stationCapacity = -1;
 };
+
+struct KnockBackEvent : TypedEvent<KnockBackEvent>
+{
+	float3 damageDirection;
+};
+
+struct BotKnockBackEvent : TypedEvent<BotKnockBackEvent>
+{
+	uint64_t botID = UINT64_MAX;
+	float3 damageDirection;
+};

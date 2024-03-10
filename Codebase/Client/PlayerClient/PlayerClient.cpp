@@ -33,6 +33,7 @@ PlayerClient::PlayerClient() :
 
 	attach<Event_PowerupEffect>();
 	attach<PlayerNearDepositStationEvent>();
+	attach<KnockBackEvent>();
 }
 
 PlayerClient::~PlayerClient()
@@ -170,6 +171,14 @@ void PlayerClient::onEvent(const Event* e)
 		const PlayerNearDepositStationEvent* v = static_cast<const PlayerNearDepositStationEvent*>(e);
 		m_depositEffect.setIfDepositing(v->depositing);
 		m_depositEffect.setTarget(v->depositStationPosition + float3(0, 0.2f, 0));
+	}
+	if (KnockBackEvent::getEventID() == id)
+	{
+		const KnockBackEvent* data = static_cast<const KnockBackEvent*>(e);
+		float knockBackStrength = 3.0f;
+		std::cout << "Knockback, Strength: " << data->damageDirection.Length() * knockBackStrength << " ";
+		ErrorLogger::logFloat3("Direction", data->damageDirection);
+		CharacterController::addForce(data->damageDirection * knockBackStrength);
 	}
 }
 
@@ -593,9 +602,9 @@ bool PlayerClient::isAlive() const
 	return !m_dead;
 }
 
-void PlayerClient::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType)
+void PlayerClient::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 damageDirection)
 {
-	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getClientId(), damage, sourceID, damageType);
+	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getClientId(), damage, sourceID, damageType, damageDirection);
 	sendHealthFeedback();
 }
 
@@ -1126,7 +1135,9 @@ void PlayerClient::sweepForEnemyPlayers()
 						EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
 						// Deal damage
 						float pickaxeDamage = m_pickaxe.getStats().damage;
-						tempEnemy->dealDamage(pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe);
+						float3 damageDirection = tempEnemy->getPosition() - this->getPosition();
+						damageDirection.Normalize();
+						tempEnemy->dealDamage(pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, damageDirection);
 						tempEnemy->setHit(true);
 						// Dispatch hitmarker event
 						RenderHitMarkerEvent event;
@@ -1142,7 +1153,9 @@ void PlayerClient::sweepForEnemyPlayers()
 						BotPlayer* tempBot = (BotPlayer*)actor->userData;
 						// Deal damage
 						float pickaxeDamage = m_pickaxe.getStats().damage;
-						tempBot->dealDamage(pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe);
+						float3 damageDirection = tempBot->getPosition() - this->getPosition();
+						damageDirection.Normalize();
+						tempBot->dealDamage(pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, damageDirection);
 						// Dispatch hitmarker event
 						RenderHitMarkerEvent event;
 						event.dispatch();

@@ -103,6 +103,19 @@ void BotPlayer::initMineralBagParticleSystem()
 
 void BotPlayer::onEvent(const Event* e)
 {
+	EventID id = e->getID();
+	if (BotKnockBackEvent::getEventID() == id)
+	{
+		const BotKnockBackEvent* data = static_cast<const BotKnockBackEvent*>(e);
+
+		if (data->botID == m_clientId)
+		{
+			float knockBackStrength = 3.0f;
+			std::cout << "Bot Knockback, Strength: " << data->damageDirection.Length() * knockBackStrength << " ";
+			ErrorLogger::logFloat3("Direction", data->damageDirection);
+			CharacterController::addForce(data->damageDirection * knockBackStrength);
+		}
+	}
 }
 
 void BotPlayer::calcPath(float3 endPosition)
@@ -532,7 +545,9 @@ void BotPlayer::updateState(double dt)
 					}
 					else {
 						// damage player
-						playerTarget->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe);
+						float3 damageDirection = targetPosition - getPosition();
+						damageDirection.Normalize();
+						playerTarget->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe, damageDirection);
 						// use pickaxe
 						usePickaxe();
 					}
@@ -584,7 +599,9 @@ void BotPlayer::updateState(double dt)
 					}
 					else {
 						// damage player
-						playerTarget->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe);
+						float3 damageDirection = targetPosition - getPosition();
+						damageDirection.Normalize();
+						playerTarget->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe, damageDirection);
 						// use pickaxe
 						usePickaxe();
 					}
@@ -1717,12 +1734,12 @@ bool BotPlayer::isAlive() const
 	return !m_dead;
 }
 
-void BotPlayer::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType)
+void BotPlayer::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 damageDirection)
 {
 	if (Client::getInstance()->m_gameState == ClientGameState::offline)
 		takeDamage(damage);
 	else
-		Client::getInstance()->dealDamageToPlayer(getClientId(), damage, sourceID, damageType);
+		Client::getInstance()->dealDamageToPlayer(getClientId(), damage, sourceID, damageType, damageDirection);
 }
 
 BotPlayer::BotPlayer(ClientID clientId, std::string name, float3 color) :
@@ -1739,4 +1756,6 @@ BotPlayer::BotPlayer(ClientID clientId, std::string name, float3 color) :
 	setMass(10.0f);
 	setActorName("BotPlayer");
 	physicsActive(false);
+
+	attach<BotKnockBackEvent>();
 }
