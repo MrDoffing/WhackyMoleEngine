@@ -108,10 +108,7 @@ AudioController::~AudioController()
 	alDeleteAuxiliaryEffectSlots(1, &m_effectSlot);
 
 	m_audioFileManager.clearSoundLibrary();
-
-	alcMakeContextCurrent(nullptr);
-	alcDestroyContext(m_audioContext);
-	alcCloseDevice(m_audioDevice);
+	m_audioDevice.release();
 }
 
 AudioController* AudioController::getInstance()
@@ -121,25 +118,7 @@ AudioController* AudioController::getInstance()
 
 void AudioController::initilize()
 {
-	m_audioDevice = alcOpenDevice(nullptr);
-	if (!m_audioDevice)
-	{
-		// Handle error
-		ErrorLogger::logError("(AudioController) initilized failed to find a audio device");
-	}
-
-	m_audioContext = alcCreateContext(m_audioDevice, nullptr);
-	if (!m_audioContext)
-	{
-		// Handle error
-		ErrorLogger::logError("(AudioController) initilized failed to create an audio context");
-	}
-
-	if (!alcMakeContextCurrent(m_audioContext))
-	{
-		// Handle error
-		ErrorLogger::logError("(AudioController) initilized failed to set audio context current");
-	}
+	m_audioDevice.initilize();
 
 	alCall(alDistanceModel, AL_NONE);
 
@@ -254,6 +233,15 @@ void AudioController::update(double dt)
 	float data[6] = { at.x, at.y, -at.z, up.x, up.y, -up.z };
 	alCall(alListenerfv, AL_ORIENTATION, data);
 
+	Profiler::start("Check Audio Device");
+	if (m_audioDevice.update(dt))
+	{
+		//m_mtx.unlock();
+		//flush();
+		//m_mtx.lock();
+	}
+	Profiler::stop();
+
 	Profiler::start("Clear playlist");
 	// Delete sounds that have stopped playing
 	ALenum state;
@@ -352,7 +340,7 @@ void AudioController::setEffectMixer(EffectMixer* effectMixer)
 	m_mtx.lock();
 	m_effectMixer = effectMixer;
 	if (m_effectMixer != nullptr)
-		m_effectMixer->init(m_audioDevice, m_effectSlot, m_effect);
+		m_effectMixer->init(m_audioDevice.getALCdevice(), m_effectSlot, m_effect);
 	m_mtx.unlock();
 }
 
@@ -408,6 +396,9 @@ void AudioController::imGuiProperties(float dt)
 	std::vector<int> presentationOrderSounds;
 	std::vector<int> presentationOrderDeleted;
 	unsigned int index = 0;
+
+	m_audioDevice.ImGuiProperties();
+	ImGui::Text("");
 
 	if (ImGui::TreeNode("Listener")) {
 		float3 listenerPos = getListenerPosition();
