@@ -175,7 +175,7 @@ void PlayerClient::onEvent(const Event* e)
 	if (KnockBackEvent::getEventID() == id)
 	{
 		const KnockBackEvent* data = static_cast<const KnockBackEvent*>(e);
-		float knockBackStrength = 3.0f;
+		float knockBackStrength = 30.0f;
 		std::cout << "Knockback, Strength: " << data->damageDirection.Length() * knockBackStrength << " ";
 		ErrorLogger::logFloat3("Direction", data->damageDirection);
 		CharacterController::addForce(data->damageDirection * knockBackStrength);

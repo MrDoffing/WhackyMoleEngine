@@ -110,7 +110,7 @@ void BotPlayer::onEvent(const Event* e)
 
 		if (data->botID == m_clientId)
 		{
-			float knockBackStrength = 3.0f;
+			float knockBackStrength = 30.0f;
 			std::cout << "Bot Knockback, Strength: " << data->damageDirection.Length() * knockBackStrength << " ";
 			ErrorLogger::logFloat3("Direction", data->damageDirection);
 			CharacterController::addForce(data->damageDirection * knockBackStrength);
