@@ -82,6 +82,7 @@ void PlayState::onEvent(const Event* e)
 				setPowerupUIProperties((PowerupType)i, false); // disable ui for powerup if it was active
 			info.timer = 0;
 		}
+		m_healingFlash.setOpactiy(0.0f);
 	}
 	else if (GameTimeEvent::getEventID() == id)
 	{
