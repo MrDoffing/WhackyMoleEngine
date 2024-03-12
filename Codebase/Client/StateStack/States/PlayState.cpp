@@ -566,7 +566,8 @@ void PlayState::update(double dt)
 			}
 			if (m_pauseMenu.backButtonPressed())
 			{
-				Client::getInstance()->disconnect();
+				if (Client::getInstance()->m_steamConnected)
+					Client::getInstance()->disconnect();
 				pop_one(false);
 				AudioController::getInstance()->flush(SoundType::Effect);
 			}
