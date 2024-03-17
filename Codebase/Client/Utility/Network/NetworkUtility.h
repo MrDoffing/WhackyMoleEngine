@@ -199,9 +199,14 @@ namespace NetShared
 		return packet;
 	}
 
+	enum class TerrainDestructionCause : UINT8 {
+		Pickaxe,
+		Explosion
+	};
 	struct TerrainDestruction {
 		float3 position;
 		float radius = 0;
+		TerrainDestructionCause destructionCause;
 	};
 
 
@@ -812,12 +817,16 @@ inline DataStream& operator << (DataStream& packet, const NetShared::TerrainDest
 {
 	packet << data.position;
 	packet << data.radius;
+	packet << (UINT8)data.destructionCause;
 	return packet;
 }
 inline DataStream& operator >>(DataStream& packet, NetShared::TerrainDestruction& data)
 {
 	packet >> data.position;
 	packet >> data.radius;
+	UINT8 type;
+	packet >> type;
+	data.destructionCause = (NetShared::TerrainDestructionCause)type;
 	return packet;
 }
 //--DropEvent

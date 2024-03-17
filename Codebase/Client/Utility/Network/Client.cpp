@@ -183,11 +183,12 @@ size_t Client::getPlayerStatCount()
 	return count;
 }
 
-void Client::syncTerrainDestruction(float3 position, float radius)
+void Client::syncTerrainDestruction(float3 position, float radius, NetShared::TerrainDestructionCause cause)
 {
 	NetShared::TerrainDestruction data;
 	data.position = position;
 	data.radius = radius;
+	data.destructionCause = cause;
 	sendLobbyMessage(ClientToServer::LobbyMessage::TerrainDestruction, data);
 }
 
@@ -660,6 +661,7 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		Event_TerrainDestruction ev;
 		ev.position = data.position;
 		ev.radius = data.radius;
+		ev.destructionCause = (UINT8)data.destructionCause;
 		ev.dispatch();
 	}
 	else if (type == ServerToClient::packageType::MoveBank)

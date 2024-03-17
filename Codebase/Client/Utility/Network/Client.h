@@ -195,7 +195,7 @@ public:
 	ServerToClient::ScoreBoardData getPlayerStats(size_t idx);
 	size_t getPlayerStatCount();
 
-	void syncTerrainDestruction(float3 position, float radius);
+	void syncTerrainDestruction(float3 position, float radius, NetShared::TerrainDestructionCause cause);
 
 	//Return true if the scoreBoard is empty
 	bool isScoreBoardEmpty() const;

@@ -10,6 +10,7 @@
 #include "Worm.h"
 #include "DecorationObject.h"
 #include "Profiler.h"
+#include "Color.h"
 
 PlayerClient::PlayerClient() :
 	GameObject(Identifier::GetClassID<PlayerClient>(), PhysicsType::Kinematic),
@@ -1013,8 +1014,16 @@ void PlayerClient::pickaxeDestroyTerrain()
 		// Place and start digging particles
 		ac->quickPlay3D("rock_hit", intersectionPoint, 1.0f, RandomFloat(0.8f, 1.2f));
 
+		float3 sampledColor = getScene()->m_mc->sampleTerrainColor(intersectionPoint);
+		float3 terrainHSV = rgb2hsv(sampledColor);
+		if (m_diggingParticles->getCacheCount() > 0) {
+			std::vector<float3>& particleColors = m_diggingParticles->getCache(0)->getDescription().colors;
+			particleColors.clear();
+			particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 1)));
+			particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 1.2f)));
+			particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 0.8f)));
+		}
 		m_diggingParticles->setPosition(intersectionPoint);
-		m_diggingParticles->lookTo(intersectionNormal);
 		m_diggingParticles->burst();
 
 		//GamePad vibration
@@ -1022,7 +1031,7 @@ void PlayerClient::pickaxeDestroyTerrain()
 
 		// Destroy the terrain
 		scene->m_mc->damageSphere(intersectionPoint, destructionRadius, 0.5f);
-		Client::getInstance()->syncTerrainDestruction(intersectionPoint, destructionRadius);
+		Client::getInstance()->syncTerrainDestruction(intersectionPoint, destructionRadius, NetShared::TerrainDestructionCause::Pickaxe);
 		break;
 	}
 	case 2: // border
