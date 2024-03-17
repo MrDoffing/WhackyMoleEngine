@@ -1726,7 +1726,7 @@ void BotPlayer::dealDamage(float damage, ClientID sourceID, NetShared::DamageTyp
 }
 
 BotPlayer::BotPlayer(ClientID clientId, std::string name, float3 color) :
-	GameObject(Identifier::GetClassID<BotPlayer>(), PhysicsType::Dynamic)
+	GameObject(Identifier::GetClassID<BotPlayer>(), PhysicsType::Kinematic)
 {
 	m_clientId = clientId;
 	m_name = name;
@@ -1738,5 +1738,5 @@ BotPlayer::BotPlayer(ClientID clientId, std::string name, float3 color) :
 	attachCapsule(float3(), DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(0, 0, DirectX::XM_PIDIV2), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f), filterData, queryFilterData);
 	setMass(10.0f);
 	setActorName("BotPlayer");
-	physicsActive(false);
+	physicsActive(true);
 }
