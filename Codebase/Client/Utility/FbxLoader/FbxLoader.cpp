@@ -21,10 +21,10 @@ bool FbxLoader::loadFbx(Mesh& mesh, const std::string name, const std::string fi
 	mesh.clear();
 
 	//Create manager, empty scene and importer - Change to smart pointers?
-	FbxManager* fbxManager = FbxManager::Create();
-	FbxScene* scene = FbxScene::Create(fbxManager, "");
-	FbxImporter* fbxImporter = FbxImporter::Create(fbxManager, name.c_str());
+	static FbxManager* fbxManager = FbxManager::Create();
+	static FbxScene* scene = FbxScene::Create(fbxManager, "");		// creating new ones took a lot of performance (about 60% as much as the import function) Tried reusing just one and that seems to work so far. If causes problems, just remove "static"
 
+	FbxImporter* fbxImporter = FbxImporter::Create(fbxManager, name.c_str());
 	//Import the data from the fbx file and store in the scene
 	bool importStatus;
 	fbxImporter->Initialize(filepath.c_str());
@@ -38,9 +38,20 @@ bool FbxLoader::loadFbx(Mesh& mesh, const std::string name, const std::string fi
 	//Clean up
 	fbxImporter->Destroy();
 
-	//Make sure there is no quads
-	FbxGeometryConverter geometryConverter(fbxManager);
-	geometryConverter.Triangulate(scene, true);
+	//{
+		////Make sure there is no quads								// runtime triangulation took up about 60% of previous total load time. (about 260% as much as the importing itself)
+		//FbxGeometryConverter geometryConverter(fbxManager);		// We now triangulate before exporting from blender. 
+		//geometryConverter.Triangulate(scene, true);				// Below in case we need to triangulate a lot of files again
+
+		//// set some IOSettings options										
+		//FbxIOSettings* ios = FbxIOSettings::Create(fbxManager, IOSROOT);
+		//ios->SetBoolProp(EXP_FBX_MATERIAL, true);
+		//ios->SetBoolProp(EXP_FBX_TEXTURE, true);
+		//FbxExporter* fbxExporter = FbxExporter::Create(fbxManager, ("tri_"+name).c_str());
+		//bool exportStatus = fbxExporter->Initialize(filepath.c_str(), -1, ios);
+		//fbxExporter->Export(scene);
+		//fbxExporter->Destroy();
+	//}
 
 	//Pick out the data 
 	FbxNode* rootNode = scene->GetRootNode();
@@ -166,8 +177,8 @@ bool FbxLoader::loadAnimation(AnimatedModel& model, std::string filepath)
 bool FbxLoader::loadFbxAnimation(AnimatedModel& model, std::string name, std::string filepath)
 {
 	//Create manager, empty scene and importer - Change to smart pointers?
-	FbxManager* fbxManager = FbxManager::Create();
-	FbxScene* scene = FbxScene::Create(fbxManager, "");
+	static FbxManager* fbxManager = FbxManager::Create();
+	static FbxScene* scene = FbxScene::Create(fbxManager, "");
 	FbxImporter* fbxImporter = FbxImporter::Create(fbxManager, name.c_str());
 
 	//Import the data from the fbx file and store in the scene
@@ -182,9 +193,6 @@ bool FbxLoader::loadFbxAnimation(AnimatedModel& model, std::string name, std::st
 	//Clean up
 	fbxImporter->Destroy();
 
-	//Make sure there is no quads
-	FbxGeometryConverter geometryConverter(fbxManager);
-	geometryConverter.Triangulate(scene, true);
 	//Pick out the data 
 	FbxNode* rootNode = scene->GetRootNode();
 	if (rootNode)
