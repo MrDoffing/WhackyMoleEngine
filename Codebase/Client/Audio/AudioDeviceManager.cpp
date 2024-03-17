@@ -54,6 +54,22 @@ void AudioDeviceManager::updateAvailableDevices()
 	}
 }
 
+bool AudioDeviceManager::setDevice(const std::string& deviceName)
+{
+	bool deviceChanged = alcReopenDeviceSOFT(m_audioDevice, deviceName.c_str(), nullptr);
+	if (deviceChanged)
+	{
+		ErrorLogger::log("Changed audio output device: \"" + RemoveOpenAlPrefix(m_deviceName) + "\" -> \"" + RemoveOpenAlPrefix(deviceName) + "\"");
+		m_deviceName = deviceName;
+	}
+	else
+	{
+		ErrorLogger::logWarning("(AudioDeviceManager) Failed to change audio output device");
+	}
+
+	return deviceChanged;
+}
+
 
 
 AudioDeviceManager::AudioDeviceManager()
@@ -110,14 +126,9 @@ bool AudioDeviceManager::update(double dt)
 		m_currentTime -= m_updateTime;
 
 		updateAvailableDevices();
-		if (!m_availableDevices.empty() && m_availableDevices[0] != m_deviceName)
+		if (m_defaultDevice && !m_availableDevices.empty() && m_availableDevices[0] != m_deviceName)
 		{
-			if (alcReopenDeviceSOFT(m_audioDevice, m_availableDevices[0].c_str(), nullptr))
-			{
-				ErrorLogger::log("Changed audio output device: \"" + RemoveOpenAlPrefix(m_deviceName) + "\" -> \"" + m_deviceDisplayNames[0] + "\"");
-				m_deviceName = m_availableDevices[0];
-				deviceChanged = true;
-			}
+			deviceChanged = setDevice(m_availableDevices[0].c_str());
 		}
 	}
 
@@ -147,9 +158,10 @@ std::vector<std::string> AudioDeviceManager::getAvailableDevices() const
 
 void AudioDeviceManager::ImGuiProperties()
 {
-	static std::string currentItem = RemoveOpenAlPrefix(m_deviceName);
+	static const std::string defaultDevice = "Default";
+	static std::string currentItem = defaultDevice; //RemoveOpenAlPrefix(m_deviceName);
 	std::vector<std::string> items = m_deviceDisplayNames;
-	items.push_back("Default");
+	items.push_back(defaultDevice);
 
 	if (ImGui::BeginCombo("Audio output devices", currentItem.c_str()))
 	{
@@ -159,10 +171,16 @@ void AudioDeviceManager::ImGuiProperties()
 			if (ImGui::Selectable(items[i].c_str(), selected))
 			{
 				currentItem = items[i];
-				if (selected)
+
+				if (currentItem != defaultDevice)
+				{
+					setDevice(m_availableDevices[i]);
+				}
+
+				/*if (selected)
 				{
 					ImGui::SetItemDefaultFocus();
-				}
+				}*/
 			}
 		}
 		ImGui::EndCombo();
@@ -170,4 +188,19 @@ void AudioDeviceManager::ImGuiProperties()
 
 	std::string deviceText = "Current audio output device: " + m_deviceName;
 	ImGui::Text(deviceText.c_str());
+
+	m_defaultDevice = (currentItem == defaultDevice);
+
+
+
+	if (ImGui::Button("Print devices"))
+	{
+		updateAvailableDevices();
+		for (unsigned int i = 0; i < m_availableDevices.size(); i++)
+		{
+			ErrorLogger::log(m_availableDevices[i]);
+		}
+	}
+
+
 }

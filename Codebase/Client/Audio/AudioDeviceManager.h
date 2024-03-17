@@ -3,11 +3,12 @@
 class AudioDeviceManager
 {
 private:
-	LPALCREOPENDEVICESOFT alcReopenDeviceSOFT;
+	LPALCREOPENDEVICESOFT alcReopenDeviceSOFT = nullptr;
 
 	std::vector<std::string> m_availableDevices;
 	std::vector<std::string> m_deviceDisplayNames;
 
+	bool m_defaultDevice = true;
 	std::string m_deviceName;
 	ALCdevice* m_audioDevice = nullptr;
 	ALCcontext* m_audioContext = nullptr;
@@ -18,6 +19,7 @@ private:
 	std::vector<std::string> ParseDeviceList(const ALCchar* deviceStringList);
 	std::string RemoveOpenAlPrefix(const std::string& deviceName);
 	void updateAvailableDevices();
+	bool setDevice(const std::string& deviceName);
 
 public:
 	AudioDeviceManager();

@@ -42,7 +42,10 @@ private:
 
 	double m_debugDeleteTimer = 5.0f; // Used for debuging
 	float m_distance = 0.0f;
+	
 	float m_currentTimeOffset = 0.0f;
+	bool m_looping = false;
+	ALenum m_state;
 
 	double m_currentFadeInTime = 0.0f;
 	double m_maxFadeInTime = 0.0f;

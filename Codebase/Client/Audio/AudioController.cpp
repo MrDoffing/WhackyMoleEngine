@@ -60,6 +60,61 @@ void AudioController::deleteSound(unsigned int index)
 	}
 }
 
+void AudioController::reinstantiateSounds()
+{
+	/*ErrorLogger::log("Sound Instances: " + std::to_string(m_playlist.size()));
+	for (int i = 0; i < m_playlist.size(); i++)
+	{
+		switch (m_playlist[i].getState())
+		{
+		case AL_PLAYING:
+			ErrorLogger::log("PLAYING");
+			break;
+		case AL_PAUSED:
+			ErrorLogger::log("PAUSED");
+			break;
+		case AL_INITIAL:
+			ErrorLogger::log("INITIAL");
+			break;
+		case AL_STOPPED:
+			ErrorLogger::log("STOPPED");
+			break;
+		default:
+			ErrorLogger::log("UNKOWN");
+		}
+	}*/
+
+
+	/*************************************************/
+
+
+	std::vector<SoundInstance> m_sounds = m_playlist;
+	m_mtx.unlock();
+	flush();
+	m_mtx.lock();
+
+	for (unsigned int i = 0; i < m_sounds.size(); i++)
+	{
+		createSoundInstance(m_sounds[i].m_data);
+		m_playlist.back().setTimeOffset(m_sounds[i].m_currentTimeOffset);
+		m_playlist.back().setLooping(m_sounds[i].m_looping);
+		switch (m_sounds[i].m_state)
+		{
+		case AL_PLAYING:
+			m_playlist.back().play();
+			break;
+		case AL_PAUSED:
+		case AL_INITIAL:
+			m_playlist.back().pause();
+			break;
+		case AL_STOPPED:
+		default:
+			m_playlist.back().stop();
+		}
+	}
+
+}
+
 void AudioController::getPresentationOrder(const std::vector<SoundInstance>& instances, std::vector<int>& presentationOrder)
 {
 	bool foundPosition = false;
@@ -236,9 +291,7 @@ void AudioController::update(double dt)
 	Profiler::start("Check Audio Device");
 	if (m_audioDevice.update(dt))
 	{
-		//m_mtx.unlock();
-		//flush();
-		//m_mtx.lock();
+		reinstantiateSounds();
 	}
 	Profiler::stop();
 

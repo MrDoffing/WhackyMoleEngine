@@ -36,6 +36,7 @@ private:
 	// -- Private Functions --
 	std::shared_ptr<SoundID> createSoundInstance(const SoundData& data);
 	void deleteSound(unsigned int index);
+	void reinstantiateSounds();
 	void getPresentationOrder(const std::vector<SoundInstance>& instances, std::vector<int>& presentationOrder);
 
 	SoundID generateID();
