@@ -113,7 +113,7 @@ void Rocket::initParams(float flyPathArcOffset)
 
 	m_blastForce = 600.f;
 	m_blastRadius = 0.85f;
-	m_blastDamage = 70;
+	m_blastDamage = 60;
 
 	if (m_trailParticles.get() == nullptr)
 	{
