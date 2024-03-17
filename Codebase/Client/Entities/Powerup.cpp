@@ -11,7 +11,7 @@ void Powerup::_draw(const float4x4& matrix)
 	Graphics::getInstance()->debugDraw_model(m_meshFrameNamesPowerup[m_powerupType], matrix, float3(1.f));
 }
 
-Powerup::Powerup() : GameObject(Identifier::GetClassID<Powerup>(), PhysicsType::Static)
+Powerup::Powerup() : GameObject(Identifier::GetClassID<Powerup>(), PhysicsType::None)
 {
 }
 

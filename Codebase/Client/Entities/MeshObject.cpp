@@ -56,7 +56,7 @@ const DrawableMesh& MeshObject::getDrawableMesh() const
 	return m_mesh;
 }
 
-MeshObject::MeshObject() : GameObject(Identifier::GetClassID<MeshObject>(), PhysicsType::Static)
+MeshObject::MeshObject() : GameObject(Identifier::GetClassID<MeshObject>(), PhysicsType::None)
 {
 	ObjectNode::setNodeName("Mesh");
 }

@@ -130,7 +130,7 @@ void LightSourceObject::imgui_edit()
 	}
 }
 
-LightSourceObject::LightSourceObject() : GameObject(Identifier::GetClassID<LightSourceObject>(), PhysicsType::Static)
+LightSourceObject::LightSourceObject() : GameObject(Identifier::GetClassID<LightSourceObject>(), PhysicsType::None)
 {
 	ObjectNode::setNodeName("Light");
 }

@@ -81,7 +81,7 @@ void DecorationObject::spawnParticlesDestruction()
 
 }
 
-DecorationObject::DecorationObject() : GameObject(Identifier::GetClassID<DecorationObject>(), PhysicsType::Static)
+DecorationObject::DecorationObject() : GameObject(Identifier::GetClassID<DecorationObject>(), PhysicsType::None)
 {
 	Taggable::attachTag(Tag::Tag_Hitable);
 }
