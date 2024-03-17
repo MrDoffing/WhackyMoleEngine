@@ -153,7 +153,7 @@ void StationLocaliser::drawUI()
 
 		float3 position = stations[i]->getPosition();
 
-		float distance = (scene->m_player.getPosition() - position).Length();
+		float distance = (scene->getPlayer().getPosition() - position).Length();
 		float scaleFactor = Map(distance, m_scaleDistanceRange.x, m_scaleDistanceRange.y, 1, 0);
 		scaleFactor = Clamp<float>(scaleFactor, 0, 1);
 		float scale = Lerp(m_stationIcon_scaleRange.x, m_stationIcon_scaleRange.y, scaleFactor);
@@ -200,7 +200,7 @@ void StationLocaliser::drawUI()
 	{
 		float3 position = minerals[i]->getPosition();
 
-		float distance = (scene->m_player.getPosition() - position).Length();
+		float distance = (scene->getPlayer().getPosition() - position).Length();
 		float scaleFactor = Map(distance, m_scaleDistanceRange.x, m_scaleDistanceRange.y, 1, 0);
 		scaleFactor = Clamp<float>(scaleFactor, 0, 1);
 		float scale = Lerp(m_stationIcon_scaleRange.x, m_stationIcon_scaleRange.y, scaleFactor);

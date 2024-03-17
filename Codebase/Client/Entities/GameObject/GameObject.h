@@ -34,6 +34,7 @@ protected:
 
 public:
 	virtual DirectX::BoundingBox getLocalBoundingBox() const override = 0;
+	virtual void onCollision(GameObject* object) {};
 
 	virtual void update(double dt);
 
@@ -58,7 +59,7 @@ public:
 	void read_sceneNode(std::ifstream& file);
 	void write_sceneNode(std::ofstream& file);
 
-	GameObject(ClassID classID, PhysicsType type);
+	GameObject(ClassID classID, PhysicsType type = PhysicsType::None);
 	virtual ~GameObject() {};
 };
 

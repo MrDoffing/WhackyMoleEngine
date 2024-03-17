@@ -26,8 +26,8 @@ void Powerup::update(double dt)
 	if (Client::getInstance()->m_gameState != ClientGameState::spectateGame)
 	{
 		Scene* scene = getScene();
-		float distanceToPlayer = (scene->m_player.getPosition() - getPosition()).Length();
-		if (distanceToPlayer < m_grabDistance && scene->m_player.isPickingUpPowerups())
+		float distanceToPlayer = (scene->getPlayer().getPosition() - getPosition()).Length();
+		if (distanceToPlayer < m_grabDistance && scene->getPlayer().isPickingUpPowerups())
 		{
 			// player
 			AudioController::getInstance()->quickPlay("mineral_pickup", 1.0f, 0.7f); // todo: unikt ljud

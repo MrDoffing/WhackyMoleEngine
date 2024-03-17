@@ -177,13 +177,13 @@ void DetonableSticky::explode()
 	}
 
 	// If player is within explosion radius
-	float bombDistanceToPlayer = DirectX::SimpleMath::Vector3::Distance(scene->m_player.getCenterPosition(), explosionPosition);
+	float bombDistanceToPlayer = DirectX::SimpleMath::Vector3::Distance(scene->getPlayer().getCenterPosition(), explosionPosition);
 	GP::getInstance()->startBombVibration(bombDistanceToPlayer);
 	if (bombDistanceToPlayer <= m_blastRadius)
 	{
 		// Player takes damage based on how close they where to the bomb
 		float damage = getExplosionDamageByDistance(bombDistanceToPlayer);
-		scene->m_player.dealDamage(damage, m_owner, NetShared::DamageType::Dynamite);
+		scene->getPlayer().dealDamage(damage, m_owner, NetShared::DamageType::Dynamite);
 		Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
 	}
 	//Check if any minerals are within blast radius

@@ -29,8 +29,8 @@ void ParticleCreationState::update(double dt)
 	{
 		if (ImGui::Button("Move To Player"))
 		{
-			m_ps->setPosition(m_sceneManager.getScene().m_player.getPosition());
-			m_ps->setRotation(m_sceneManager.getScene().m_player.getRotation());
+			m_ps->setPosition(m_sceneManager.getScene().getPlayer().getPosition());
+			m_ps->setRotation(m_sceneManager.getScene().getPlayer().getRotation());
 		}
 		ImGui::Separator();
 		m_ps->imgui_properties();

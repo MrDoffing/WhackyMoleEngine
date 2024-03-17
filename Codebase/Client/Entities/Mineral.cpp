@@ -296,7 +296,7 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 			cache->getDescription().meshName = m_particleMeshName;
 			cache->reloadMeshFromDescription();
 			cache->getDescription().meshShape.load(m_mesh.getMeshName());
-			cache->getDescription().orbitOrigin = getScene()->m_player.getPosition();
+			cache->getDescription().orbitOrigin = getScene()->getPlayer().getPosition();
 		}
 		destructionParticles->setPosition(getPosition());
 		destructionParticles->setRotation(getRotation());

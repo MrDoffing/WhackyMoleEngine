@@ -28,7 +28,8 @@ public:
 		NOT_Shard,
 		NOT_Bomb,
 		NOT_ClusterBomb,
-		NOT_DetonableSticky
+		NOT_DetonableSticky,
+		NOT_Rocket
 	};
 	struct NetworkObjectData {
 		NetworkID networkId = NETWORK_ID_NULL;
@@ -59,16 +60,16 @@ public:
 	std::shared_ptr<std::vector<std::shared_ptr<GameObject>>> m_gameObjects_tagReference[Taggable::Tag::NrOfTags];
 
 	// MarchingCube
-	std::shared_ptr<MarchingCubeHandler> m_mc = std::make_shared<MarchingCubeHandler>();
+	std::shared_ptr<MarchingCubeHandler> m_mc;
 
 	// EnvironmentalAudioManager
-	std::shared_ptr<EnvironmentalAudioManager> m_eam = std::make_shared<EnvironmentalAudioManager>();
+	std::shared_ptr<EnvironmentalAudioManager> m_eam;
 
 	// Match Music Manager
 	MatchMusicManager m_musicManager;
 
 	// Player
-	PlayerClient m_player;
+	std::shared_ptr<PlayerClient> m_player;
 	std::shared_ptr<SceneID> m_sceneId;
 
 	PathfindingManager m_pathfindingManager;
@@ -114,6 +115,8 @@ public:
 	void update(double dt);
 
 	void imgui_properties();
+
+	PlayerClient& getPlayer() const;
 
 	Scene();
 	~Scene();

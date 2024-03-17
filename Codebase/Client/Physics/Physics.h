@@ -58,7 +58,7 @@ enum FilterGroups : UINT32 {
 	ALL = 0xffffffff
 };
 
-class Physics
+class Physics : public physx::PxSimulationEventCallback
 {
 private:
 	static Physics m_this;
@@ -118,4 +118,13 @@ public:
 
 	physx::PxRigidDynamic* generateTriangleMeshCollider(const std::vector<float3> &vertexData, float3 position, float3 scale, float3 material);
 	physx::PxController* createCharacterController(physx::PxUserControllerHitReport* hit, physx::PxControllerBehaviorCallback* behavior, float3 pos = float3(0, 0, 0));
+
+	/* PxSimulationEventCallback interface */ 
+	void onConstraintBreak(physx::PxConstraintInfo* constraints, physx::PxU32 count) override {};
+	void onWake(physx::PxActor** actors, physx::PxU32 count) override {};
+	void onSleep(physx::PxActor** actors, physx::PxU32 count) override {};
+	void onContact(const physx::PxContactPairHeader& pairHeader, const physx::PxContactPair* pairs, physx::PxU32 nbPairs) override;
+	void onTrigger(physx::PxTriggerPair* pairs, physx::PxU32 count) override;
+	void onAdvance(const physx::PxRigidBody* const* bodyBuffer, const physx::PxTransform* poseBuffer, const physx::PxU32 count) override {};
+
 };

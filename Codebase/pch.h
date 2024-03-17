@@ -101,6 +101,7 @@
 
 
 #include "_SimpleMath.h"
+using DirectX::SimpleMath::Quaternion; // Rationale: Rotation is commonly used and this is too long to ref.
 #include <WICTextureLoader.h>
 #include <DirectXCollision.h>
 #include "SimpleTypes.h"

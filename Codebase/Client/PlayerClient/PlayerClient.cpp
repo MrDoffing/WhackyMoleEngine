@@ -12,9 +12,23 @@
 #include "Profiler.h"
 
 PlayerClient::PlayerClient() :
-	GameObject(Identifier::GetClassID<PlayerClient>(), PhysicsType::Static),
+	GameObject(Identifier::GetClassID<PlayerClient>(), PhysicsType::Kinematic),
 	m_grapplingHook(this)
 {
+	// Setup trigger shape. Simulation shader/callbacks dont trigger on character controller shape.
+	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
+	physx::PxFilterData queryFilterData(0, 0, 0, 0); // shall not collide with character controller
+	attachCapsule(
+		float3(),													  // position
+		Quaternion::CreateFromYawPitchRoll(0, 0, DirectX::XM_PIDIV2), // rotation
+		0.1f,														  // capsule radius
+		0.15f,														  // capsule half height
+		float3(0.5f, 0.5f, 0.6f),									  // material
+		filterData,													  // filter data
+		queryFilterData,											  // query filter data
+		true);														  // is trigger shape
+	setActorName("PlayerClient");
+
 	m_onGround = false;
 	m_landed = false;
 	m_dead = false;
@@ -705,12 +719,12 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 	}
 
 	physx::PxExtendedVec3 newPosition = m_characterController->getPosition();
-	Transformation::setPosition(float3((float)newPosition.x, (float)newPosition.y, (float)newPosition.z));
+	GameObject::setPosition(float3((float)newPosition.x, (float)newPosition.y, (float)newPosition.z));
 }
 
 void PlayerClient::setPosition(float3 position)
 {
-	Transformation::setPosition(position);
+	GameObject::setPosition(position);
 	m_characterController->setPosition(physx::PxExtendedVec3(position.x, position.y, position.z));
 }
 

@@ -43,7 +43,7 @@ void BotPlayer::_draw(const float4x4& matrix)
 {
 	Scene* scene = SceneItem::getScene();
 	UINT renderingSpace = DrawableAnimation::RenderingSpace::WorldSpace;
-	if (scene->m_mc->isScannerActive() && scene->m_player.isPowerupActive(PowerupType::EnemyOnScanner) && !m_isTeammate)
+	if (scene->m_mc->isScannerActive() && scene->getPlayer().isPowerupActive(PowerupType::EnemyOnScanner) && !m_isTeammate)
 		renderingSpace |= DrawableAnimation::RenderingSpace::ScanningSpace;
 	m_animated_character.setRenderingSpace(renderingSpace);
 
@@ -1098,7 +1098,7 @@ std::vector<IPlayer*> BotPlayer::getEnemyPlayers() const
 	const std::vector<std::shared_ptr<BotPlayer>>& botPlayers = *getScene()->getGameObjects<BotPlayer>();
 	players.reserve(enemyPlayers.size() + botPlayers.size() + 1);
 	if (Client::getInstance()->m_playerColor != m_color) // if not same team
-		players.push_back(&getScene()->m_player);
+		players.push_back(getScene()->m_player.get());
 	for (size_t i = 0; i < enemyPlayers.size(); i++) {
 		if (enemyPlayers[i]->getColor() != m_color) // if not same team
 			players.push_back(enemyPlayers[i].get());
@@ -1115,8 +1115,8 @@ std::vector<IPlayer*> BotPlayer::getEnemyPlayers() const
 IPlayer* BotPlayer::getIPlayer(InstanceID instanceId)
 {
 	Scene* scene = getScene();
-	if (scene->m_player.getID() == instanceId)
-		return &scene->m_player;
+	if (scene->getPlayer().getID() == instanceId)
+		return scene->m_player.get();
 	const std::vector<std::shared_ptr<EnemyPlayer>>& enemyPlayers = getScene()->m_enemyDummies;
 	for (size_t i = 0; i < enemyPlayers.size(); i++) {
 		if (enemyPlayers[i]->getID() == instanceId)
@@ -1636,7 +1636,7 @@ void BotPlayer::imgui_properties()
 		if (ImGui::Button("Go To Bot")) {
 			// force player/camera to position
 			Graphics::getInstance()->getActiveCamera().setPosition(getBodyPosition());
-			getScene()->m_player.setPosition(getBodyPosition());
+			getScene()->getPlayer().setPosition(getBodyPosition());
 		}
 		if (ImGui::Button("Change to idle"))
 			changeState_idle();

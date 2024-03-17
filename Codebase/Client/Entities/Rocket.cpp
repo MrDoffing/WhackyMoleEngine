@@ -1,0 +1,359 @@
+#include "pch.h"
+#include "Rocket.h"
+#include "Scene.h"
+#include "Worm.h"
+#include "GamePadHandler.h"
+#include "Profiler.h"
+#include "DecorationObject.h"
+
+void Rocket::onInternalMessage(int type, DataStream& message)
+{
+	InternalMessage msgType = static_cast<InternalMessage>(type);
+	switch (msgType)
+	{
+	case InternalMessage::Init: {
+		// read message payload
+		ClientID clientIdOwner;
+		float flyPathArcOffset;
+		message >> clientIdOwner;
+		message >> flyPathArcOffset;
+		// init object
+		init(clientIdOwner);
+		initParams(flyPathArcOffset);
+		break;
+	}
+	case InternalMessage::Transform: {
+		message >> m_syncPosition >> m_syncRotation;
+		m_syncMessageReceived = true;
+		break;
+	}
+	case InternalMessage::Explode: {
+		float3 explosionPosition;
+		message >> explosionPosition;
+		setPosition(explosionPosition);
+		explode();
+		break;
+	}
+	}
+}
+
+void Rocket::_draw(const float4x4& matrix)
+{
+	m_mesh.draw(matrix);
+}
+
+void Rocket::_update(double dt)
+{
+	if (!SceneItem::isLinked())
+		return;
+	Scene& scene = *getScene();
+
+	bool isInitialized = (m_owner != CLIENT_ID_NULL); // owner is set after init
+
+	NetworkObjectIdentifier::collectMessages();
+	if (isHost())
+	{
+		// Explosion Trigger
+		if (m_explodeEventReceived) {
+			m_explodeEventReceived = false;
+			explode();
+		}
+	}
+	else {
+		if (m_syncMessageReceived) {
+			// interpolate position
+			float3 desiredPosition = m_syncPosition;
+			float3 currentPosition = getPosition();
+			move((desiredPosition - currentPosition) * (1.f - (float)pow(0.000001f, dt)));
+
+			// interpolate rotation
+			setRotation(Quaternion::Lerp(getRotation(), m_syncRotation, 1.f - (float)pow(0.000001f, dt)));
+		}
+	}
+
+	// Movement
+	if (isInitialized)
+		updateMovement(dt);
+
+	// Trail Particles
+	if (m_trailParticles.get()) {
+		m_trailParticles->setPosition(getPosition());
+	}
+
+	// Light
+	m_light.setPosition(getPosition());
+	m_light.draw();
+}
+
+void Rocket::InitPhysics()
+{
+	float3 material(5, 5, 0.7f);
+	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
+	physx::PxFilterData queryFilterData(FilterGroups::GROUP1 | FilterGroups::GROUP3, 0, 0, 0);
+	attachCapsule(
+		float3(),															// pos
+		Quaternion::CreateFromAxisAngle(float3(0, 1, 0), DirectX::XM_PIDIV2),// rot
+		m_rocketRadius,														// capsule radius 
+		m_rocketLength / 2.f,												// capsule height
+		material,															// material
+		filterData,															// filter data
+		queryFilterData,													// query filter data
+		true);																// is trigger shape
+	setMass(m_mass);
+}
+
+void Rocket::initParams(float flyPathArcOffset)
+{
+	m_startPos = getPosition();
+	m_startDir = getForward();
+	m_flyPathArcOffset = flyPathArcOffset;
+
+	m_light.setIntensity(m_lightIntensity);
+	m_light.setColor(m_lightColor);
+
+	m_blastForce = 600.f;
+	m_blastRadius = 0.85f;
+	m_blastDamage = 80;
+
+	if (m_trailParticles.get() == nullptr)
+	{
+		m_trailParticles = SceneItem::getScene()->createGameObject<ParticleSystem>();
+		m_trailParticles->loadPreset(m_particleTrailName);
+	}
+}
+
+void Rocket::updateMovement(double dt)
+{
+	// Movement
+	m_flyPathAcc += (float)dt;
+	float4x4 pathMat = float4x4::CreateWorld(m_startPos, -m_startDir, float3::Up); // Note: Strange behaviour. Func inverts forward param.
+	float3 localPath = calcLocalPath(m_flyPathAcc);
+	float3 worldPathPos = float3::Transform(localPath, pathMat);
+	setPosition(worldPathPos);
+	// Rotation
+	float3 localPathNext = calcLocalPath(m_flyPathAcc + (float)dt);
+	float3 worldPathPosNext = float3::Transform(localPathNext, pathMat);
+	float3 rotForward = (dt == 0.0 ?
+		m_startDir :
+		Normalize(worldPathPosNext - worldPathPos));
+	lookTo(rotForward);
+}
+
+float Rocket::getExplosionDamageByDistance(float distanceToExplosion) const
+{
+	float radius_inner = m_blastRadius * 0.5f;
+	float radius_middle = m_blastRadius * 0.75f;
+	float radius_outer = m_blastRadius * 1.f;
+	float damage = 0;
+	if (distanceToExplosion < radius_inner)
+		damage = m_blastDamage * m_blastDamage_fatal;
+	else if (distanceToExplosion < radius_middle)
+		damage = m_blastDamage * m_blastDamage_heavy;
+	else if (distanceToExplosion < radius_outer)
+		damage = m_blastDamage * m_blastDamage_light;
+	return damage;
+}
+
+void Rocket::createExplosionParticles()
+{
+	if (m_explosionParticles.get() == nullptr)
+	{
+		m_explosionParticles = SceneItem::getScene()->createGameObject<ParticleSystem>();
+		m_explosionParticles->loadPreset(m_particleName);
+	}
+	m_explosionParticles->setPosition(getPosition());
+	m_explosionParticles->burst();
+}
+
+void Rocket::explode()
+{
+	markForDeletion(); // delete object
+
+	if (!SceneItem::isLinked())
+		return;
+	Scene* scene = SceneItem::getScene();
+
+	// Destroy terrain
+	float3 explosionPosition = getPosition();
+	scene->m_mc->damageSphere(explosionPosition, m_blastRadius, 0.5f);
+
+	// sync event
+	if (isHost()) {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Explode, ClientToServer::Clients);
+		msg << explosionPosition;
+		msg.send();
+	}
+
+	if (isHost())
+	{
+		// damage worms
+		const std::vector<std::shared_ptr<Worm>>& worms = *scene->getGameObjects<Worm>();
+		for (size_t i = 0; i < worms.size(); i++)
+			worms[i]->damageSphere(explosionPosition, m_blastRadius, (float)m_blastDamage, Client::getInstance()->getClientId());
+	}
+
+	// wake up mineral shards
+	const std::vector<std::shared_ptr<MineralShard>>& shards = *scene->getGameObjects<MineralShard>();
+	for (size_t i = 0; i < shards.size(); i++)
+	{
+		float3 toShard = shards[i]->getPosition() - explosionPosition;
+		float distance = toShard.Length();
+		toShard.Normalize();
+		if (distance < m_blastRadius * 2.f) {
+			shards[i]->wakeUp();
+			//shards[i]->setVelocity(toShard * 1.f);
+		}
+	}
+
+	// If player is within explosion radius
+	float bombDistanceToPlayer = DirectX::SimpleMath::Vector3::Distance(scene->getPlayer().getCenterPosition(), explosionPosition);
+	GP::getInstance()->startBombVibration(bombDistanceToPlayer);
+	if (bombDistanceToPlayer <= m_blastRadius)
+	{
+		// Player takes damage based on how close they where to the bomb
+		float damage = getExplosionDamageByDistance(bombDistanceToPlayer);
+		scene->getPlayer().dealDamage(damage, m_owner, NetShared::DamageType::Dynamite);
+		Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
+	}
+	//Check if any minerals are within blast radius
+	if (isHost())
+	{
+		Profiler::start("Check Minerals and bomb");
+		float mineralExplosionErrorPadding = 0.02f + 0.1f; // reduces range of explosion to reduce issues regarding mineralshards spawning outside of terrain
+		const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
+		for (int m = 0; m < minerals->size(); m++)
+		{
+			float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(minerals->at(m)->getPosition(), explosionPosition);
+			if (bombDistanceToMineral <= m_blastRadius - mineralExplosionErrorPadding)
+			{
+				//giveMineralToPlayer(3);
+
+				//int nrMinerals = (int)ceil(minerals->at(m)->getHealth() / 10.0f);
+				//Client::getInstance()->createDrop(minerals->at(m)->getPosition(), nrMinerals);
+				//minerals->at(m)->takeDamage(40);
+
+				int nrMinerals = minerals->at(m)->getRemainingShards();
+				minerals->at(m)->spawnShards(min(nrMinerals, 5));
+				//Client::getInstance()->createDrop(minerals->at(m)->getPosition(), nrMinerals); // TODO: replace to spawn mineral shards
+				//minerals->at(m)->takeDamage((int)ceil(minerals->at(m)->getHealth())); // kill
+				minerals->at(m)->takeDamage(50); // kill
+			}
+		}
+		Profiler::stop();
+
+		Profiler::start("Check powerup boxes");
+		const std::vector<std::shared_ptr<PowerupBox>>* powerupBoxes = scene->getGameObjects<PowerupBox>();
+		for (int m = 0; m < powerupBoxes->size(); m++)
+		{
+			float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(powerupBoxes->at(m)->getPosition(), explosionPosition);
+			if (bombDistanceToMineral <= m_blastRadius)
+			{
+				//powerupBoxes->at(m)->takeDamage(m_blastDamage);
+
+				NetworkPowerupBox box;
+				box.networkId = powerupBoxes->at(m)->getNetworkId();
+				box.dmg = 50; // hardcoded damage
+				box.position = powerupBoxes->at(m)->getCenterPosition();
+				box.type = powerupBoxes->at(m)->getPowerupType();
+
+				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::DamagePowerupBox, box);
+			}
+		}
+		Profiler::stop();
+	}
+
+	Profiler::start("Check decor objects");
+	const std::vector<std::shared_ptr<DecorationObject>>* decor = scene->getGameObjects<DecorationObject>();
+	for (int m = 0; m < decor->size(); m++)
+	{
+		float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(decor->at(m)->getPosition(), explosionPosition);
+		if (bombDistanceToMineral <= m_blastRadius)
+		{
+			decor->at(m)->takeDamage(true);
+		}
+	}
+	Profiler::stop();
+
+	{ // Check for bot players
+		const std::vector<std::shared_ptr<BotPlayer>>* botPlayers = getScene()->getGameObjects<BotPlayer>();
+		for (size_t i = 0; i < botPlayers->size(); i++)
+		{
+			std::shared_ptr<BotPlayer> bot = botPlayers->at(i);
+			// Player takes damage based on how close they where to the bomb
+			float distToExplosion = (bot->getBodyPosition() - explosionPosition).Length();
+			if (distToExplosion <= m_blastRadius) {
+				float damage = getExplosionDamageByDistance(distToExplosion);
+				bot->dealDamage(damage, m_owner, NetShared::DamageType::Dynamite);
+			}
+		}
+	}
+
+	m_explosionSound.setPosition(getPosition());
+	m_explosionSound.play();
+
+	createExplosionParticles();
+}
+
+void Rocket::onCollision(GameObject* object)
+{
+	m_explodeEventReceived = true;
+}
+
+float3 Rocket::calcLocalPath(float t) const
+{
+	float3 localPos = float3(
+		m_flyArcRadius * cos(m_flyArcSporadity * (t + m_flyPathArcOffset) * 7), // X
+		m_flyArcRadius * sin(m_flyArcSporadity * (t + m_flyPathArcOffset) * 5), // Y
+		t * m_velocitySpeed  // Z
+	);
+	// Fade sporadity
+	float sporadityFadeIn = 1.f - pow(1.f / (t + 1), m_flyArcSporadityFadeInPower);
+	localPos.x *= sporadityFadeIn;
+	localPos.y *= sporadityFadeIn;
+	return localPos;
+}
+
+DirectX::BoundingBox Rocket::getLocalBoundingBox() const
+{
+	return DirectX::BoundingBox();
+}
+
+void Rocket::init(ClientID clientIdOwner)
+{
+	m_owner = clientIdOwner;
+
+	if (isHost()) {
+		// Note: client shall call initParams during internal init message.
+		float flyPathArcOffset = RandomFloat(0, 10);
+		initParams(flyPathArcOffset);
+		// Dispatch internal message
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Init, ClientToServer::Clients);
+		msg << clientIdOwner;
+		msg << m_flyPathArcOffset;
+		msg.send();
+	}
+}
+
+Rocket::Rocket() : GameObject(Identifier::GetClassID<Rocket>(), PhysicsType::Kinematic)
+{
+	InitPhysics();
+
+	m_mesh.load(m_meshName);
+	//m_mesh.setScale(float3(m_rocketRadius, m_rocketRadius, m_rocketLength)); // for cube
+	m_mesh.setScale(0.0003f);
+	m_mesh.rotateByAxis(float3::Right, DirectX::XM_PI / 2.f);
+
+	m_explosionSound.setSound("small_explosion");
+	m_explosionSound.setOcclusionMuffle(0.5f, 0.5f);
+	m_explosionSound.setSoundAttenuation(negativeExponentialAttenuation, 0.0f, 0.0f, true, 1.0f, 0.0f, 1.0f, 15.0f);
+}
+
+Rocket::~Rocket()
+{
+	if (m_explosionParticles.get())
+		m_explosionParticles->markForDeletion();
+	if (m_trailParticles.get()) {
+		m_trailParticles->setEmitingState(false); // will be removed when no particle remains.
+		m_trailParticles->markForDeletion();
+	}
+}
