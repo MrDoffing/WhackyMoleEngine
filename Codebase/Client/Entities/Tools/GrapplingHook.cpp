@@ -143,12 +143,6 @@ void GrapplingHook::update(double dt)
 				position = m_startPos;
 				forward = m_startDir;
 			}
-			else
-			{
-				//If not an enemy, set start postitions for sending event to server
-				m_startPos = position;
-				m_startDir = forward;
-			}
 
 			m_reelInSound.fadeIn(0.238);
 			m_reelInSound.setTimeOffset(0.0f);
@@ -158,6 +152,32 @@ void GrapplingHook::update(double dt)
 			m_hookFactor = 0; // reset animation
 			m_hookState = HookState::Hook_Throw; // change state
 
+			if (!m_hookGrabability && !m_enemy) {
+				// find alternative hook point
+				// search cone
+				const float coneAngle = 10.f * (DirectX::XM_PI / 180.f);
+				const int samples = 25;
+				float shortestAngle = coneAngle;
+				float3 sampleBaseForward = forward;
+				for (size_t i = 0; i < samples; i++)
+				{
+					float angleRot = sqrt(RandomFloat(0, 1)) * coneAngle; // sqrt is to spread out the points. Otherwise they will be tight to the middle of cone.
+					float3 sampleRayRight = Normalize(sampleBaseForward.Cross(float3::Up));
+					float3 sampleRayForwardTilted = float3::Transform(forward, float4x4::CreateFromAxisAngle(sampleRayRight, angleRot));
+					float3 sampleRayForward = float3::Transform(sampleRayForwardTilted, float4x4::CreateFromAxisAngle(forward, RandomFloat(0, DirectX::XM_2PI)));
+					float3 altPos = position;
+					float3 altDir = sampleRayForward;
+					float altDist = m_hookMaxDistance;
+					float3 altIntersectPos, altIntersectNormal;
+					if (raycastWorld(altPos, altDir, altDist, altIntersectPos, altIntersectNormal)) {
+						if (angleRot < shortestAngle) {
+							intersectionPoint = altIntersectPos;
+							intersectionNormal = altIntersectNormal;
+							m_hookGrabability = true;
+						}
+					}
+				}
+			}
 			if (m_hookGrabability)
 			{
 				// terrain hit
@@ -175,6 +195,12 @@ void GrapplingHook::update(double dt)
 			}
 			m_hookForward = m_hookDest - m_hookStart;
 			m_hookForward.Normalize();
+
+			if (!m_enemy) {
+				//If not an enemy, set start postitions for sending event to server
+				m_startPos = position;
+				m_startDir = Normalize(m_hookDest - position);
+			}
 
 			float hookAnimDuration = (m_hookDest - m_hookStart).Length() / m_hookThrowSpeed;
 			m_hookAnim.setAnimation(HookAnimId::Throw, 1.f / hookAnimDuration);
