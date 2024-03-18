@@ -44,7 +44,6 @@ private:
 	double m_regenTimer = 0.0;
 	const double m_regenTimerThreshold = 8.0;
 	const float m_regenRate = 100.f / 3.f;
-	bool m_healingEventSent = false;
 
 	// Powerups
 	std::bitset<(size_t)PowerupType::LENGTH> m_powerupStates; // true/false if powerups are active or not

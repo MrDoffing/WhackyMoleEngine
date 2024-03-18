@@ -92,8 +92,6 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_editorStateButton = std::make_unique<Button>(GridPosition(float2(20.f, screenSize.y - 20.f), float2(300, 45), HorAlign::Left, VerAlign::Bottom), buttonTextFormat, L"EDITOR STATE", 10.0f);
 #endif
 
-
-
 	std::shared_ptr<TextFormat> dropDownTitleFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 24.0f);
 	dropDownTitleFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 	std::shared_ptr<TextFormat> dropDownBodyFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 18.0f);
@@ -114,7 +112,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_ipInput = std::make_unique<Input>(GridPosition(GRID_X::X12, GRID_Y::Y1, 250.0f, 50.0f, GRID_POSITION_TYPE::TOP_RIGHT), L"Input IP");
 	m_ipInput->setInputLimit(14);
 
-	disconnectedPopup = std::make_shared<Tutorial>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 200.0f, 100.0f, GRID_POSITION_TYPE::TOP_LEFT), L"Error", L"Connection to server was lost.", 0.0f);
+	disconnectedPopup = std::make_shared<Tutorial>(GridPosition(GRID_X::X1, GRID_Y::Y1, 200.0f, 100.0f, GRID_POSITION_TYPE::TOP_LEFT), L"Error", L"Connection to server was lost.", 0.0f);
 }
 
 StartUIState::~StartUIState()
@@ -132,8 +130,16 @@ void StartUIState::update(double dt)
 
 	if (m_playButton->checkMouseClick())
 	{
-		// For lobby
-		push<ConnectingUIState>();
+		if (Client::getInstance()->m_steamConnected)
+		{
+			// For lobby
+			push<ConnectingUIState>();
+		}
+		else
+		{
+			disconnectedPopup->setText(L"Steam not connected.");
+			disconnectedPopup->setTimeVisiable(3.0f);
+		}
 	}
 
 	if (m_loadSandbox)
@@ -163,6 +169,7 @@ void StartUIState::update(double dt)
 	if (Client::getInstance()->m_gameState == ClientGameState::disconnected)
 	{
 		Client::getInstance()->m_gameState = ClientGameState::offline;
+		disconnectedPopup->setText(L"Connection to server was lost.");
 		disconnectedPopup->setTimeVisiable(3.0f);
 	}
 

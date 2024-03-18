@@ -79,6 +79,7 @@ struct RenderDamageFlashEvent : TypedEvent<RenderDamageFlashEvent>
 
 struct HealingEvent : TypedEvent<HealingEvent>
 {
+	float healthPercentage = 1.0f;
 };
 
 struct RenderHitMarkerEvent : TypedEvent<RenderHitMarkerEvent>

@@ -14,9 +14,9 @@ bool DamageFlash::setGradientProperties()
 
 	if (m_healing)
 	{
-		gradientStops[0].color = D2D1::ColorF(0x8ddb35, 0.0f);
-		gradientStops[1].color = D2D1::ColorF(0x8ddb35, 0.0f);
-		gradientStops[2].color = D2D1::ColorF(0x6dae23, 0.75f * this->m_opacity);
+		gradientStops[0].color = D2D1::ColorF(0x589429, 0.0f);
+		gradientStops[1].color = D2D1::ColorF(0x589429, 0.0f);
+		gradientStops[2].color = D2D1::ColorF(0x3c7d22, 0.75f * this->m_opacity);
 	}
 
 	HRESULT check = Graphics2D::CreateGradientStopCollection(gradientStops, 3, D2D1_GAMMA_1_0, D2D1_EXTEND_MODE_CLAMP, &this->m_gradientStops);
@@ -85,6 +85,11 @@ DamageFlash::DamageFlash() noexcept
 
 void DamageFlash::setOpactiy(float alpha)
 {
+	if (alpha <= 0.0f)
+		this->setVisibility(false);
+	else
+		this->setVisibility(true);
+
 	this->m_opacity = alpha;
 	this->createGradientBrush();
 }

@@ -1045,7 +1045,10 @@ void SceneManager::update(double dt)
 		m_scene.m_mc->visualizeDataField();
 	if (showBotMenu)
 	{
-		if (ImGui::Begin("Bots")) {
+		if (ImGui::Begin("Bots", &showBotMenu, ImGuiWindowFlags_AlwaysAutoResize)) {
+			if (ImGui::Button("Add bot"))
+				createBots(1);
+
 			const std::vector<std::shared_ptr<BotPlayer>>* botPlayers = m_scene.getGameObjects<BotPlayer>();
 			if (botPlayers != nullptr) {
 				ImGui::Text("Bot Count: %i", botPlayers->size());

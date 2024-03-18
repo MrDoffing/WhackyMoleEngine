@@ -11,7 +11,7 @@
 #include "DecorationObject.h"
 #include "Profiler.h"
 
-PlayerClient::PlayerClient() : 
+PlayerClient::PlayerClient() :
 	GameObject(Identifier::GetClassID<PlayerClient>(), PhysicsType::Static),
 	m_grapplingHook(this)
 {
@@ -97,7 +97,6 @@ void PlayerClient::sendHealthFeedback()
 		event.dispatch();
 
 		m_regenTimer = 0.0;
-		m_healingEventSent = false;
 	}
 	// Set health and send event to update the HUD
 	this->m_currentHealth = Client::getInstance()->m_playerHealth;
@@ -1241,12 +1240,9 @@ void PlayerClient::regenerateHealth(double dt)
 			//Start regenerating health
 			if (m_currentHealth < m_maxHealth)
 			{
-				if (!m_healingEventSent)
-				{
-					m_healingEventSent = true;
-					HealingEvent event;
-					event.dispatch();
-				}
+				HealingEvent event;
+				event.healthPercentage = m_currentHealth / m_maxHealth;
+				event.dispatch();
 
 				playSound = true;
 				Client::getInstance()->addHealth(float(m_regenRate * dt));
