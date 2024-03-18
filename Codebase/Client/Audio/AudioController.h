@@ -18,7 +18,7 @@ private:
 
 	EffectMixer* m_effectMixer = nullptr;
 	AudioFileManager m_audioFileManager;
-	AudioDeviceManager m_audioDevice;
+	AudioDeviceManager m_audioDeviceManager;
 
 	ALuint m_effectSlot = 0;
 	ALuint m_effect = 0;
@@ -36,7 +36,6 @@ private:
 	// -- Private Functions --
 	std::shared_ptr<SoundID> createSoundInstance(const SoundData& data);
 	void deleteSound(unsigned int index);
-	void reinstantiateSounds();
 	void getPresentationOrder(const std::vector<SoundInstance>& instances, std::vector<int>& presentationOrder);
 
 	SoundID generateID();
@@ -78,6 +77,9 @@ public:
 	// values set for sound and obstruction attenuation. Position is also an absolute position in the
 	// world and not relative to the listener. For more control and complexity use the Sound class.
 	void quickPlay3D(std::string sound, float3 position, float volume = 1.0f, float pitch = 1.0f);
+
+	void setAudioDevice(const std::string& deviceName);
+	std::vector<std::string> getAvailableDevices() const;
 
 	void imGuiProperties(float dt);
 };

@@ -60,61 +60,6 @@ void AudioController::deleteSound(unsigned int index)
 	}
 }
 
-void AudioController::reinstantiateSounds()
-{
-	/*ErrorLogger::log("Sound Instances: " + std::to_string(m_playlist.size()));
-	for (int i = 0; i < m_playlist.size(); i++)
-	{
-		switch (m_playlist[i].getState())
-		{
-		case AL_PLAYING:
-			ErrorLogger::log("PLAYING");
-			break;
-		case AL_PAUSED:
-			ErrorLogger::log("PAUSED");
-			break;
-		case AL_INITIAL:
-			ErrorLogger::log("INITIAL");
-			break;
-		case AL_STOPPED:
-			ErrorLogger::log("STOPPED");
-			break;
-		default:
-			ErrorLogger::log("UNKOWN");
-		}
-	}*/
-
-
-	/*************************************************/
-
-
-	std::vector<SoundInstance> m_sounds = m_playlist;
-	m_mtx.unlock();
-	flush();
-	m_mtx.lock();
-
-	for (unsigned int i = 0; i < m_sounds.size(); i++)
-	{
-		createSoundInstance(m_sounds[i].m_data);
-		m_playlist.back().setTimeOffset(m_sounds[i].m_currentTimeOffset);
-		m_playlist.back().setLooping(m_sounds[i].m_looping);
-		switch (m_sounds[i].m_state)
-		{
-		case AL_PLAYING:
-			m_playlist.back().play();
-			break;
-		case AL_PAUSED:
-		case AL_INITIAL:
-			m_playlist.back().pause();
-			break;
-		case AL_STOPPED:
-		default:
-			m_playlist.back().stop();
-		}
-	}
-
-}
-
 void AudioController::getPresentationOrder(const std::vector<SoundInstance>& instances, std::vector<int>& presentationOrder)
 {
 	bool foundPosition = false;
@@ -163,7 +108,7 @@ AudioController::~AudioController()
 	alDeleteAuxiliaryEffectSlots(1, &m_effectSlot);
 
 	m_audioFileManager.clearSoundLibrary();
-	m_audioDevice.release();
+	m_audioDeviceManager.release();
 }
 
 AudioController* AudioController::getInstance()
@@ -173,7 +118,7 @@ AudioController* AudioController::getInstance()
 
 void AudioController::initilize()
 {
-	m_audioDevice.initilize();
+	m_audioDeviceManager.initilize();
 
 	alCall(alDistanceModel, AL_NONE);
 
@@ -288,13 +233,6 @@ void AudioController::update(double dt)
 	float data[6] = { at.x, at.y, -at.z, up.x, up.y, -up.z };
 	alCall(alListenerfv, AL_ORIENTATION, data);
 
-	Profiler::start("Check Audio Device");
-	if (m_audioDevice.update(dt))
-	{
-		reinstantiateSounds();
-	}
-	Profiler::stop();
-
 	Profiler::start("Clear playlist");
 	// Delete sounds that have stopped playing
 	ALenum state;
@@ -393,7 +331,7 @@ void AudioController::setEffectMixer(EffectMixer* effectMixer)
 	m_mtx.lock();
 	m_effectMixer = effectMixer;
 	if (m_effectMixer != nullptr)
-		m_effectMixer->init(m_audioDevice.getALCdevice(), m_effectSlot, m_effect);
+		m_effectMixer->init(m_audioDeviceManager.getALCdevice(), m_effectSlot, m_effect);
 	m_mtx.unlock();
 }
 
@@ -438,6 +376,20 @@ void AudioController::quickPlay3D(std::string sound, float3 position, float volu
 	m_mtx.unlock();
 }
 
+
+
+void AudioController::setAudioDevice(const std::string& deviceName)
+{
+	m_audioDeviceManager.setDevice(deviceName);
+}
+
+std::vector<std::string> AudioController::getAvailableDevices() const
+{
+	return m_audioDeviceManager.getAvailableDevices();
+}
+
+
+
 void AudioController::imGuiProperties(float dt)
 {
 	m_mtx.lock();
@@ -450,7 +402,7 @@ void AudioController::imGuiProperties(float dt)
 	std::vector<int> presentationOrderDeleted;
 	unsigned int index = 0;
 
-	m_audioDevice.ImGuiProperties();
+	m_audioDeviceManager.ImGuiProperties();
 	ImGui::Text("");
 
 	if (ImGui::TreeNode("Listener")) {

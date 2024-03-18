@@ -1,4 +1,4 @@
-#include "pch.h"
+﻿#include "pch.h"
 #include "AudioDeviceManager.h"
 #include "ErrorLogger.h"
 #include "AudioDebug.h"
@@ -44,13 +44,11 @@ std::string AudioDeviceManager::RemoveOpenAlPrefix(const std::string& deviceName
 void AudioDeviceManager::updateAvailableDevices()
 {
 	m_availableDevices.clear();
-	m_deviceDisplayNames.clear();
-
 	m_availableDevices = ParseDeviceList(alcGetString(NULL, ALC_ALL_DEVICES_SPECIFIER));
 
 	for (unsigned int i = 0; i < m_availableDevices.size(); i++)
 	{
-		m_deviceDisplayNames.push_back(RemoveOpenAlPrefix(m_availableDevices[i]));
+		m_availableDevices[i] = RemoveOpenAlPrefix(m_availableDevices[i]);
 	}
 }
 
@@ -59,8 +57,8 @@ bool AudioDeviceManager::setDevice(const std::string& deviceName)
 	bool deviceChanged = alcReopenDeviceSOFT(m_audioDevice, deviceName.c_str(), nullptr);
 	if (deviceChanged)
 	{
-		ErrorLogger::log("Changed audio output device: \"" + RemoveOpenAlPrefix(m_deviceName) + "\" -> \"" + RemoveOpenAlPrefix(deviceName) + "\"");
-		m_deviceName = deviceName;
+		ErrorLogger::log("Changed audio output device: \"" + m_selectedDeviceName + "\" -> \"" + deviceName + "\"");
+		m_selectedDeviceName = deviceName;
 	}
 	else
 	{
@@ -91,8 +89,8 @@ void AudioDeviceManager::initilize()
 	}
 	else
 	{
-		m_deviceName = alcGetString(NULL, ALC_ALL_DEVICES_SPECIFIER);
 		updateAvailableDevices();
+		m_selectedDeviceName = m_availableDevices[0];
 	}
 
 	m_audioContext = alcCreateContext(m_audioDevice, nullptr);
@@ -116,25 +114,6 @@ void AudioDeviceManager::release()
 	alcCloseDevice(m_audioDevice);
 }
 
-bool AudioDeviceManager::update(double dt)
-{
-	bool deviceChanged = false;
-
-	m_currentTime += dt;
-	if (m_currentTime >= m_updateTime)
-	{
-		m_currentTime -= m_updateTime;
-
-		updateAvailableDevices();
-		if (m_defaultDevice && !m_availableDevices.empty() && m_availableDevices[0] != m_deviceName)
-		{
-			deviceChanged = setDevice(m_availableDevices[0].c_str());
-		}
-	}
-
-	return deviceChanged;
-}
-
 
 
 ALCdevice* AudioDeviceManager::getALCdevice()
@@ -151,56 +130,32 @@ ALCcontext* AudioDeviceManager::getALCcontext()
 
 std::vector<std::string> AudioDeviceManager::getAvailableDevices() const
 {
-	return m_deviceDisplayNames;
+	return m_availableDevices;
 }
 
 
 
 void AudioDeviceManager::ImGuiProperties()
 {
-	static const std::string defaultDevice = "Default";
-	static std::string currentItem = defaultDevice; //RemoveOpenAlPrefix(m_deviceName);
-	std::vector<std::string> items = m_deviceDisplayNames;
-	items.push_back(defaultDevice);
+	static std::string currentItem = m_selectedDeviceName;
+	bool selected = false;
 
 	if (ImGui::BeginCombo("Audio output devices", currentItem.c_str()))
 	{
-		for (unsigned int i = 0; i < items.size(); i++)
+		for (unsigned int i = 0; i < m_availableDevices.size(); i++)
 		{
-			bool selected = (currentItem == items[i]);
-			if (ImGui::Selectable(items[i].c_str(), selected))
+			selected = (currentItem == m_availableDevices[i]);
+			if (ImGui::Selectable(m_availableDevices[i].c_str(), selected))
 			{
-				currentItem = items[i];
-
-				if (currentItem != defaultDevice)
-				{
-					setDevice(m_availableDevices[i]);
-				}
-
-				/*if (selected)
-				{
-					ImGui::SetItemDefaultFocus();
-				}*/
+				currentItem = m_availableDevices[i];
+				setDevice(m_availableDevices[i]);
 			}
 		}
 		ImGui::EndCombo();
 	}
 
-	std::string deviceText = "Current audio output device: " + m_deviceName;
+	m_selectedDeviceName = currentItem;
+
+	std::string deviceText = "Current audio output device: " + m_selectedDeviceName;
 	ImGui::Text(deviceText.c_str());
-
-	m_defaultDevice = (currentItem == defaultDevice);
-
-
-
-	if (ImGui::Button("Print devices"))
-	{
-		updateAvailableDevices();
-		for (unsigned int i = 0; i < m_availableDevices.size(); i++)
-		{
-			ErrorLogger::log(m_availableDevices[i]);
-		}
-	}
-
-
 }
