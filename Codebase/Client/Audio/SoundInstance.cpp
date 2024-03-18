@@ -133,8 +133,6 @@ void SoundInstance::release()
 void SoundInstance::update(double dt, const float3& listenerPos, float masterVolume, float effectsVolume, float musicVolume)
 {
 	m_currentTimeOffset = getTimeOffset();
-	m_looping = isLooping();
-	m_state = getState();
 
 	// Reset the effects applied on the sound data from the previous frame
 	clearModifiers(masterVolume, effectsVolume, musicVolume);
