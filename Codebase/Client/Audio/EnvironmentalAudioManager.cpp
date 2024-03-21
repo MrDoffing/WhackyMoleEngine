@@ -18,8 +18,18 @@ void EnvironmentalAudioManager::updateObstruction(SoundInstance& instance)
 	if (relative)
 		soundPos += listenerPos;
 
-	float obstruction = m_scene->m_mc->measureWallThickness(listenerPos, soundPos);
-	instance.setObstruction(obstruction);
+	float3 rayDir = float3(soundPos - listenerPos);
+	float distance = rayDir.Length();
+	rayDir.Normalize();
+	float3 intersectionPos, intersectionNormal;
+	float3 obstruction;
+
+	if (m_scene->m_mc->raycast(listenerPos, rayDir, distance, intersectionPos, intersectionNormal))
+	{
+		obstruction = intersectionPos - soundPos;	
+	}
+
+	instance.setObstruction(obstruction.Length());
 }
 
 float EnvironmentalAudioManager::getMean(const std::vector<float>& data)

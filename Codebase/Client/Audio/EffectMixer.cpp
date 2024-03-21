@@ -82,3 +82,13 @@ void EffectMixer::setReverbProperties()
 
 	alCall(alAuxiliaryEffectSloti, m_effectSlot, AL_EFFECTSLOT_EFFECT, m_effect);
 }
+
+
+
+void EffectMixer::update(double dt)
+{
+}
+
+void EffectMixer::updateEnviormentData(SoundInstance& instance)
+{
+}
