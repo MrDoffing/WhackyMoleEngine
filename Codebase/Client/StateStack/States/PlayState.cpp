@@ -62,12 +62,15 @@ void PlayState::onEvent(const Event* e)
 	}
 	else if (PlayerNearDepositStationEvent::getEventID() == id)
 	{
-		const PlayerNearDepositStationEvent* v = static_cast<const PlayerNearDepositStationEvent*>(e);
-		m_renderNearDeposit = v->nearby;
-		if (v->depositing)
-			m_nearDeposit->setText(L"Depositing - " + std::to_wstring(v->depositNumber) + L"\n(" + std::to_wstring(100 * v->stationInventory / v->stationCapacity) + L"%)");
-		else
-			m_nearDeposit->setText(L"Collect minerals to deposit\n(" + std::to_wstring(100 * v->stationInventory / v->stationCapacity) + L"%)");
+		if (!m_gameWon)
+		{
+			const PlayerNearDepositStationEvent* v = static_cast<const PlayerNearDepositStationEvent*>(e);
+			m_renderNearDeposit = v->nearby;
+			if (v->depositing)
+				m_nearDeposit->setText(L"Depositing - " + std::to_wstring(v->depositNumber) + L"\n(" + std::to_wstring(100 * v->stationInventory / v->stationCapacity) + L"%)");
+			else
+				m_nearDeposit->setText(L"Collect minerals to deposit\n(" + std::to_wstring(100 * v->stationInventory / v->stationCapacity) + L"%)");
+		}
 	}
 	else if (PlayerDeadEvent::getEventID() == id)
 	{
@@ -509,7 +512,7 @@ PlayState::PlayState() : StateItem("PlayState")
 
 void PlayState::init()
 {
-
+	m_gameWon = false;
 }
 
 void PlayState::update(double dt)
@@ -517,10 +520,25 @@ void PlayState::update(double dt)
 	if (m_sceneManager.isLoaded())
 	{
 		if (Client::getInstance()->m_gameState == ClientGameState::scoreboard)
-		{
-			push<PostMatchScoreState>();
-			Client::getInstance()->resetReadySet();
-			AudioController::getInstance()->flush(SoundType::Effect);
+		{	
+			//Game pauses before pushing scoreboard but it freezed. Fade out or blur screen and show game won victory text. 
+			if (!m_gameWon)
+			{
+				m_gameWon = true;
+				m_postMatchDelayTimer = 5.f;
+			}
+			else
+			{
+				m_postMatchDelayTimer -= dt;
+				printf("Delay: %d", m_postMatchDelayTimer);
+			}
+
+			if (m_postMatchDelayTimer <= 0)
+			{
+				push<PostMatchScoreState>();
+				Client::getInstance()->resetReadySet();
+				AudioController::getInstance()->flush(SoundType::Effect);
+			}
 		}
 		// This check is not necessary as PostMatchScoreState pops to MenuState
 		// But it remains to improve application stability.

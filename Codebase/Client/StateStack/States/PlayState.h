@@ -143,6 +143,9 @@ private:
 
 	std::vector<TeamEntry> m_scoreBoard;
 
+	bool m_gameWon = false;
+	float m_postMatchDelayTimer = 0.f;
+
 	void calculateTimeLimit(int seconds);
 	void onEvent(const Event* e) override;
 
