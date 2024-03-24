@@ -166,10 +166,10 @@ void EnvironmentalAudioManager::update(double dt)
 
 	Profiler::start("Update dynamic reverb");
 	m_reverbUpdateTimer += dt;
-	if (m_reverbUpdateTimer > m_updateTime)
+	if (m_reverbUpdateTimer > m_reverbUpdateTime)
 	{
 		updateReverb();
-		m_reverbUpdateTimer -= m_updateTime;
+		m_reverbUpdateTimer -= m_reverbUpdateTime;
 	}
 	Profiler::stop();
 
@@ -182,7 +182,11 @@ void EnvironmentalAudioManager::update(double dt)
 
 void EnvironmentalAudioManager::updateEnviormentData(SoundInstance& instance)
 {
-	updateObstruction(instance);
+	if (instance.getOcclusionTimer() <= 0.0)
+	{
+		instance.setOcclusionTimer(m_occlusionUpdateTime);
+		updateObstruction(instance);
+	}
 	setSoundOutput(instance.getSource(), 0, 0);
 }
 
@@ -194,12 +198,12 @@ void EnvironmentalAudioManager::setScene(Scene* scene)
 void EnvironmentalAudioManager::imgui_properties()
 {
 	static int nrOfSamplers = m_nrOfSamplers;
-	static double inputUpdateTime = m_updateTime;
+	static double inputUpdateTime = m_reverbUpdateTime;
 
 	ImGui::Text("Mean Distance: %f, old Mean Distance: %f", m_meanDistance, m_oldMeanDistance);
 
 	if (ImGui::InputDouble("Reverb update timer", &inputUpdateTime, 0.01, 0.1))
-		m_updateTime = Clamp<double>(inputUpdateTime, 0.0, 5.0);
+		m_reverbUpdateTime = Clamp<double>(inputUpdateTime, 0.0, 5.0);
 
 	if (ImGui::InputInt("Number of samples", &nrOfSamplers, 1, 10))
 		m_nrOfSamplers = Clamp<int>(nrOfSamplers, 0, 100);

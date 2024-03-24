@@ -14,6 +14,12 @@ SoundInstance::SoundInstance(const SoundData& data, ALuint buffer, std::shared_p
 
 
 
+void SoundInstance::startPlaying()
+{
+	m_startPlaying = false;
+	alCall(alSourcePlay, m_source);
+}
+
 void SoundInstance::clearModifiers(float masterVolume, float effectsVolume, float musicVolume)
 {
 	float volume = m_data.volume * masterVolume;
@@ -27,7 +33,7 @@ void SoundInstance::clearModifiers(float masterVolume, float effectsVolume, floa
 	m_instancePitch = m_data.pitch;
 }
 
-void SoundInstance::applyAttenuation(const float3& listenerPosition)
+float SoundInstance::getAttenuation(const float3& listenerPosition)
 {
 	// Measure the distance between the sound source position and the listeners position
 	float3 sourcePos, listenerPos;
@@ -50,17 +56,14 @@ void SoundInstance::applyAttenuation(const float3& listenerPosition)
 			attenuationVolume = model->clampMin;
 	}
 
-	m_instanceVolume *= attenuationVolume;
+	return attenuationVolume;
 }
 
-void SoundInstance::applyMuffle()
+void SoundInstance::applyMuffle(float& volume, float& pitch)
 {
 	float obstruction = Clamp<float>(m_obstruction, 0.0f, m_maxObstructionDistance);
-	float pitch = 1.0f - Map(obstruction, 0.0f, m_maxObstructionDistance, 0.0f, 1.0f - m_data.minObstructionPitch);
-	float volumeDecrease = 1.0f - Map(obstruction, 0.0f, m_maxObstructionDistance, 0.0f, 1.0f - m_data.minObstructionPitch);
-
-	m_instanceVolume *= volumeDecrease;
-	m_instancePitch *= pitch;
+	pitch *= 1.0f - Map(obstruction, 0.0f, m_maxObstructionDistance, 0.0f, 1.0f - m_data.minObstructionPitch);
+	volume *= 1.0f - Map(obstruction, 0.0f, m_maxObstructionDistance, 0.0f, 1.0f - m_data.minObstructionPitch);
 }
 
 void SoundInstance::updateFadeInOut(double dt)
@@ -134,18 +137,36 @@ void SoundInstance::update(double dt, const float3& listenerPos, float masterVol
 {
 	m_currentTimeOffset = getTimeOffset();
 
+	if (m_occlusionUpdateTimer > 0.0f)
+	{
+		m_occlusionUpdateTimer -= dt;
+	}
+
 	// Reset the effects applied on the sound data from the previous frame
 	clearModifiers(masterVolume, effectsVolume, musicVolume);
 
 	if (m_data.effectsEnabled)
 	{
+		float environmentEffectVolume = 1.0f, environmentEffectPitch = 1.0f;
+
 		// Sets volume based on distance from the sound to the listener
-		applyAttenuation(listenerPos);
+		environmentEffectVolume *= getAttenuation(listenerPos);
 
 		// Muffles the sound based on how much wall is between the sound
 		// and the listener
 		if (m_obstruction > 0.0f)
-			applyMuffle();
+		{
+			applyMuffle(environmentEffectVolume, environmentEffectPitch);
+		}
+
+		if (m_data.cullingEnabled && environmentEffectVolume < m_data.cullingThreshold)
+		{
+			stop();
+			m_haveBeenCulled = true;
+		}
+
+		m_instanceVolume *= environmentEffectVolume;
+		m_instancePitch *= environmentEffectPitch;
 	}
 
 	updateFadeInOut(dt);
@@ -154,6 +175,11 @@ void SoundInstance::update(double dt, const float3& listenerPos, float masterVol
 	float gain = Map(m_instanceVolume, 0.0f, 1.0f, getMinGain(), getMaxGain());
 	alCall(alSourcef, m_source, AL_GAIN, gain);
 	alCall(alSourcef, m_source, AL_PITCH, m_instancePitch);
+	
+	if (m_startPlaying)
+	{
+		startPlaying();
+	}
 }
 
 bool SoundInstance::printImGuiText(DebugPrintData& imGuiDebugData, bool deleted)
@@ -174,6 +200,12 @@ bool SoundInstance::printImGuiText(DebugPrintData& imGuiDebugData, bool deleted)
 	imGuiDebugData.obstruction.label = "     Obstruction: " + std::to_string(m_obstruction);
 	imGuiDebugData.time.label = "     Time: ";
 	imGuiDebugData.effect.label = "     Effects enabled: ";
+	imGuiDebugData.culled.label = "     Culled: ";
+
+	if (m_haveBeenCulled)
+		imGuiDebugData.culled.label += "True";
+	else
+		imGuiDebugData.culled.label += "False";
 
 	if (m_data.effectsEnabled)
 		imGuiDebugData.effect.label += "True";
@@ -271,25 +303,23 @@ bool SoundInstance::printImGuiText(DebugPrintData& imGuiDebugData, bool deleted)
 		ImGui::Text(imGuiDebugData.effect.label.c_str());
 	if (imGuiDebugData.time.show)
 		ImGui::Text(imGuiDebugData.time.label.c_str());
+	if (imGuiDebugData.culled.show)
+		ImGui::Text(imGuiDebugData.culled.label.c_str());
 
 	return removeSound;
 }
 
 
 
-
-void SoundInstance::play()
-{
-	alCall(alSourcePlay, m_source);
-}
-
 void SoundInstance::pause()
 {
+	m_startPlaying = false;
 	alCall(alSourcePause, m_source);
 }
 
 void SoundInstance::stop()
 {
+	m_startPlaying = false;
 	alCall(alSourceStop, m_source);
 }
 
@@ -380,6 +410,10 @@ float SoundInstance::getMaxGain() const
 
 
 
+void SoundInstance::play()
+{
+	m_startPlaying = true;
+}
 
 ALuint SoundInstance::getSource() const
 {
@@ -465,6 +499,36 @@ bool SoundInstance::isEffectsEnabled() const
 	return m_data.effectsEnabled;
 }
 
+void SoundInstance::setCulling(bool enable)
+{
+	m_data.cullingEnabled = enable;
+}
+
+bool SoundInstance::isCullingEnabled() const
+{
+	return m_data.cullingEnabled;
+}
+
+void SoundInstance::setCullingThreshold(float threshold)
+{
+	m_data.cullingThreshold = threshold;
+}
+
+float SoundInstance::getCullingThreshold() const
+{
+	return m_data.cullingThreshold;
+}
+
+void SoundInstance::setOcclusionTimer(double time)
+{
+	m_occlusionUpdateTimer = time;
+}
+
+double SoundInstance::getOcclusionTimer() const
+{
+	return m_occlusionUpdateTimer;
+}
+
 void SoundInstance::startFadeIn(double time)
 {
 	m_maxFadeInTime = time;
@@ -476,3 +540,11 @@ void SoundInstance::startFadeOut(double time)
 	m_maxFadeOutTime = time;
 	m_currentFadeOutTime = time;
 }
+
+bool SoundInstance::removeSound() const
+{
+	ALenum state = getState();
+	return state == AL_STOPPED || (!m_startPlaying && state == AL_INITIAL) || m_haveBeenCulled;
+}
+
+

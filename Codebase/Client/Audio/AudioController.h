@@ -78,7 +78,10 @@ public:
 	// world and not relative to the listener. For more control and complexity use the Sound class.
 	void quickPlay3D(std::string sound, float3 position, float volume = 1.0f, float pitch = 1.0f);
 
+	// Sets the named device to current audio output device. To get available devices by name, use 
+	// the function getAvailableDevices
 	void setAudioDevice(const std::string& deviceName);
+	// Gets a vector containing the names of the available audio output devices
 	std::vector<std::string> getAvailableDevices() const;
 
 	void imGuiProperties(float dt);
