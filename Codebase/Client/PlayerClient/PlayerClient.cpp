@@ -14,7 +14,7 @@
 
 PlayerClient::PlayerClient() :
 	GameObject(Identifier::GetClassID<PlayerClient>(), PhysicsType::Kinematic),
-	m_grapplingHook(this)
+	CharacterController(*static_cast<GameObject*>(this))
 {
 	// Setup trigger shape. Simulation shader/callbacks dont trigger on character controller shape.
 	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
@@ -59,8 +59,11 @@ void PlayerClient::_draw(const float4x4& matrix)
 	if (!m_dead && Client::getInstance()->m_gameState != ClientGameState::spectateGame)
 	{
 		m_pickaxe.draw();
-		m_grapplingHook.draw();
 		m_headlamp.draw();
+		if (m_explosionTool)
+			m_explosionTool->draw();
+		if (m_movementTool)
+			m_movementTool->draw();
 	}
 	/* ImGui window to test headlamp properties (DEBUG) */
 	//if (ImGui::Begin("Headlamp"))
@@ -78,27 +81,6 @@ void PlayerClient::_draw(const float4x4& matrix)
 	//		m_headlamp.setIntensity(intensity);
 	//}
 	//ImGui::End();
-}
-
-void PlayerClient::sendHookReachabilityToHUD()
-{
-	GrapplingReachabilityEvent event;
-	event.reachability = m_grapplingHook.getHookGrabability();
-	event.dispatch();
-}
-
-void PlayerClient::sendHookCooldownToHUD()
-{
-	GrapplingCooldownEvent event;
-	event.percentage = m_grapplingHook.getCooldown();
-	event.dispatch();
-}
-
-void PlayerClient::sendHookChargesToHUD()
-{
-	GrapplingChargeEvent event;
-	event.chargesRemaining = m_grapplingHook.getRemainingCharges();
-	event.dispatch();
 }
 
 // Whenever player health gets changed we have to send out that information 
@@ -162,11 +144,11 @@ void PlayerClient::onEvent(const Event* e)
 				break;
 			case QuickGrapple:
 				if (isActivated) {
-					m_grapplingHook.setInfiniteRange(true);
-					m_grapplingHook.setChangesToMax();
+					//m_grapplingHook.setInfiniteRange(true);
+					//m_grapplingHook.setChangesToMax();
 				}
 				else {
-					m_grapplingHook.setInfiniteRange(false);
+					//m_grapplingHook.setInfiniteRange(false);
 				}
 				break;
 			case EnemyOnScanner:
@@ -210,7 +192,6 @@ void PlayerClient::initialize()
 	m_characterController = Physics::get()->createCharacterController(this, this);
 	initPhysicsFilter();
 
-	m_grapplingHook.link(SceneItem::getScene());
 	m_characterController->getActor()->userData = nullptr;
 	m_characterController->getActor()->setName("Player");
 
@@ -225,6 +206,8 @@ void PlayerClient::initialize()
 	PlayerLoadoutInfo& loadoutInfo = Client::getInstance()->getPlayerLoadoutInfo();
 	m_explosionTool = CreateExplosionTool(loadoutInfo.m_explosionToolType);
 	m_explosionTool->link(getScene());
+	m_movementTool = CreateMovementTool(loadoutInfo.m_movementToolType, *this);
+	m_movementTool->link(getScene());
 }
 
 void PlayerClient::updateToolBobbing(double dt)
@@ -297,18 +280,7 @@ void PlayerClient::update(double dt)
 		// Only update input if mousemode is relative (i.e. not in pause menu)
 		if (io->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
 		{
-			horizontalMovement = float3(
-				float(Controls::controlDown(Controls::RIGHT) - Controls::controlDown(Controls::LEFT)),
-				0,
-				float(Controls::controlDown(Controls::FORWARD) - Controls::controlDown(Controls::BACKWARD)));
-
-			horizontalMovement.Normalize();
-
-			if (gp->leftStickX() != 0.0f || gp->leftStickY() != 0.0f)
-			{
-				Controls::setUsingGamePad(true);
-				horizontalMovement = float3(gp->leftStickX(), 0, gp->leftStickY());
-			}
+			horizontalMovement = Controls::getHorizontalMovementInput();
 
 			jump = Controls::controlDown(Controls::JUMP);
 
@@ -400,24 +372,6 @@ void PlayerClient::update(double dt)
 				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Die)
 				changeAnimation(NetShared::AnimationEvent::AnimationType::Falling, 1.0f);
 
-
-			// Hook Dash
-			bool hookGrabbed = m_grapplingHook.getHookState() == GrapplingHook::HookState::Hook_Grabbed;
-			if (hookGrabbed && Controls::controlPressed(Controls::JUMP))
-			{
-
-				m_grapplingHook.retractHook(); // force to retract hook
-				float3 jumpDirection = forward * horizontalMovement.z + right * horizontalMovement.x + float3(0, 1, 0) * 1.f;
-				jumpDirection.Normalize();
-				float currForceInJumpDir = getVelocity().Dot(jumpDirection);
-				// dash if current force isnt greater than dash force
-				if (currForceInJumpDir < m_dashForce)
-				{
-					CharacterController::addForce(-jumpDirection * currForceInJumpDir); // remove current force in direction
-					CharacterController::addForce(jumpDirection * m_dashForce); // add force in direction (dash)
-				}
-			}
-
 			{ // apply gravity
 				float gravity = 9.82f;
 				float3 velocity = getVelocity();
@@ -480,6 +434,23 @@ void PlayerClient::update(double dt)
 			m_explosionTool->updateInteraction(dt);
 		m_explosionTool->update(dt);
 	}
+	// Update Movement Tool
+	if (m_movementTool.get()) {
+		m_movementTool->setPosition(camera.getPosition() + m_toolBobbingPosOffset);
+		m_movementTool->setRotation(camera.getRotation());
+
+		if (!m_dead)
+			m_movementTool->updateInteraction(dt);
+		m_movementTool->update(dt);
+
+		// Handle animation for grapple
+		if (m_movementTool->isMovementActive() && m_movementTool->getToolType() == MovementToolType::Grapple) {
+			if (m_pickaxeTimer > 0.1 && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Grapple && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
+			{
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Grapple, 1.0f);
+			}
+		}
+	}
 
 	if (Client::getInstance()->m_playerHealth > 0)
 	{
@@ -534,25 +505,7 @@ void PlayerClient::update(double dt)
 	m_pickaxe.update(dt);
 	onPickaxeSwing();
 
-	// Grappling Hook
-	m_grapplingHook.setPosition(camera.getPosition() + m_toolBobbingPosOffset);
-	m_grapplingHook.setRotation(camera.getRotation());
-	if (Controls::getInstance()->controlDown(Controls::ControlFunction::GRAPPLE) && io->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
-	{
-		m_grapplingHook.activate();
-		if (m_pickaxeTimer > 0.1 && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Grapple && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
-		{
-
-			changeAnimation(NetShared::AnimationEvent::AnimationType::Grapple, 1.0f);
-
-		}
-	}
-	m_grapplingHook.update(dt);
-
 	// HUD information
-	sendHookCooldownToHUD();
-	sendHookChargesToHUD();
-	sendHookReachabilityToHUD();
 	checkForMineralDrop();
 	m_headlamp.setPosition(camera.getPosition());
 	m_headlamp.setDirection(camera.getForward());
@@ -698,10 +651,10 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 
 	// Check landing
 	bool flatGround = m_latestCollisionNormal.Dot(float3(0, 1, 0)) > m_slopeLimit; // is on flat ground
-	bool hookGrabbed = m_grapplingHook.getHookState() == GrapplingHook::HookState::Hook_Grabbed;
+	bool hasControlOfMovement = (m_movementTool.get() == nullptr || !m_movementTool->isMovementActive()); // player will slide if movement tool is active
 	bool collidedWithGround = (flags & physx::PxControllerCollisionFlag::eCOLLISION_DOWN || flags & physx::PxControllerCollisionFlag::eCOLLISION_SIDES);
 
-	if (collidedWithGround && flatGround && !hookGrabbed)
+	if (collidedWithGround && flatGround && hasControlOfMovement)
 	{
 		if (m_airTime > m_airTimeLimit)
 		{

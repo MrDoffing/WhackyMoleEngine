@@ -1,0 +1,57 @@
+#include "pch.h"
+#include "MovementTool.h"
+
+// Tools
+ #include "GrappleTool.h"
+// #include "<Jetpack>"
+// #include "<RocketJump>"
+
+DirectX::BoundingBox MovementTool::getLocalBoundingBox() const
+{
+	return DirectX::BoundingBox();
+}
+
+MovementToolType MovementTool::getToolType() const
+{
+	return m_toolType;
+}
+
+CharacterController& MovementTool::getController() const
+{
+	return m_controller;
+}
+
+GameObject& MovementTool::getObject() const
+{
+	return m_controller.getObject();
+}
+
+MovementTool::MovementTool(MovementToolType toolType, CharacterController& controller)
+	: GameObject(Identifier::GetClassID<MovementTool>(), PhysicsType::Static),
+	m_toolType(toolType),
+	m_controller(controller)
+{
+
+}
+
+std::unique_ptr<MovementTool> CreateMovementTool(MovementToolType toolType, CharacterController& controller)
+{
+	std::unique_ptr<MovementTool> toolPtr;
+	switch (toolType)
+	{
+	default:
+		LOG_WARNING("Movement Tool (" + std::to_string((UINT8)toolType) + ") not implemented! Creating default instead.");
+		// Fall through
+	case MovementToolType::Grapple:
+		toolPtr = std::make_unique<GrappleTool>(controller);
+		break;
+	case MovementToolType::Jetpack:
+		toolPtr = std::make_unique<GrappleTool>(controller);
+		break;
+	case MovementToolType::RocketJump:
+		toolPtr = std::make_unique<GrappleTool>(controller);
+		break;
+	}
+
+	return toolPtr;
+}
