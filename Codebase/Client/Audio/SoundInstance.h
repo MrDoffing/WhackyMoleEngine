@@ -68,6 +68,7 @@ public:
 	void release();
 
 	void update(double dt, const float3& listenerPos, float masterVolume, float effectsVolume, float musicVolume);
+	bool removeSound() const;
 	bool printImGuiText(DebugPrintData& imGuiDebugData, bool deleted);
 
 	// OpenAL calls
@@ -111,6 +112,5 @@ public:
 	double getOcclusionTimer() const;
 	void startFadeIn(double time);
 	void startFadeOut(double time);
-	bool removeSound() const;
 };
 

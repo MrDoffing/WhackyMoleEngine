@@ -76,7 +76,7 @@ public:
 	// This function is used to quickly and easily play a simple 3D sound once with some basic default
 	// values set for sound and obstruction attenuation. Position is also an absolute position in the
 	// world and not relative to the listener. For more control and complexity use the Sound class.
-	void quickPlay3D(std::string sound, float3 position, float volume = 1.0f, float pitch = 1.0f);
+	void quickPlay3D(std::string sound, float3 position, float volume = 1.0f, float pitch = 1.0f, float cullingThreshold = 0.01f);
 
 	// Sets the named device to current audio output device. To get available devices by name, use 
 	// the function getAvailableDevices

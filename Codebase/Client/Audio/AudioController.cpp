@@ -17,21 +17,8 @@ std::shared_ptr<SoundID> AudioController::createSoundInstance(const SoundData& d
 	{
 		*id = generateID();
 		SoundInstance instance(data, buffer, id);
-
 		instance.setPosition(data.position, data.relative);
 		instance.setGainRange(m_minGain, m_maxGain);
-
-
-		//m_mtx.unlock();
-		//float3 position = getListenerPosition();
-		//m_mtx.lock();
-
-		//if (instance.isEffectsEnabled() && m_effectMixer != nullptr)
-		//{
-		//	m_effectMixer->updateEnviormentData(instance);
-		//}
-		//instance.update(0.0f, position, m_masterVolume, m_effectsVolume, m_musicVolume);
-
 
 		m_playlist.push_back(instance);
 	}
@@ -337,6 +324,7 @@ void AudioController::quickPlay(std::string sound, float volume, float pitch)
 	data.relative = true;
 	data.effectsEnabled = false;
 	data.cullingEnabled = false;
+	data.cullingThreshold = 0.0f;
 
 	std::shared_ptr <SoundID> id = createSoundInstance(data);
 
@@ -349,7 +337,7 @@ void AudioController::quickPlay(std::string sound, float volume, float pitch)
 	m_mtx.unlock();
 }
 
-void AudioController::quickPlay3D(std::string sound, float3 position, float volume, float pitch)
+void AudioController::quickPlay3D(std::string sound, float3 position, float volume, float pitch, float cullingThreshold)
 {
 	SoundData data;
 	data.sound = sound;
@@ -359,6 +347,7 @@ void AudioController::quickPlay3D(std::string sound, float3 position, float volu
 	data.relative = false;
 	data.effectsEnabled = true;
 	data.cullingEnabled = true;
+	data.cullingThreshold = cullingThreshold;
 
 	std::shared_ptr<SoundID> id = createSoundInstance(data);
 

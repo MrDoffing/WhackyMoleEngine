@@ -182,6 +182,12 @@ void SoundInstance::update(double dt, const float3& listenerPos, float masterVol
 	}
 }
 
+bool SoundInstance::removeSound() const
+{
+	ALenum state = getState();
+	return state == AL_STOPPED || (!m_startPlaying && state == AL_INITIAL) || m_haveBeenCulled;
+}
+
 bool SoundInstance::printImGuiText(DebugPrintData& imGuiDebugData, bool deleted)
 {
 	bool removeSound = false;
@@ -540,11 +546,3 @@ void SoundInstance::startFadeOut(double time)
 	m_maxFadeOutTime = time;
 	m_currentFadeOutTime = time;
 }
-
-bool SoundInstance::removeSound() const
-{
-	ALenum state = getState();
-	return state == AL_STOPPED || (!m_startPlaying && state == AL_INITIAL) || m_haveBeenCulled;
-}
-
-
