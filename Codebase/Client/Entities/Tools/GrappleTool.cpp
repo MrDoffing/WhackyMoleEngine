@@ -72,6 +72,7 @@ void GrappleTool::updateInteraction(double dt)
 
 void GrappleTool::reset()
 {
+	m_grapple.reset();
 }
 
 bool GrappleTool::isMovementActive() const

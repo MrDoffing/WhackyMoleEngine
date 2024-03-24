@@ -64,6 +64,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Pickaxe.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\StationLocaliser.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\ExplosionTool.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\JetpackTool.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\MovementTool.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\RocketThrower.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\StickyThrower.h" />
@@ -305,6 +306,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Pickaxe.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\StationLocaliser.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\ExplosionTool.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\JetpackTool.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\MovementTool.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\RocketThrower.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\StickyThrower.cpp" />

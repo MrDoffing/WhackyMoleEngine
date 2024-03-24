@@ -3,7 +3,7 @@
 
 // Tools
  #include "GrappleTool.h"
-// #include "<Jetpack>"
+ #include "JetpackTool.h"
 // #include "<RocketJump>"
 
 DirectX::BoundingBox MovementTool::getLocalBoundingBox() const
@@ -46,7 +46,7 @@ std::unique_ptr<MovementTool> CreateMovementTool(MovementToolType toolType, Char
 		toolPtr = std::make_unique<GrappleTool>(controller);
 		break;
 	case MovementToolType::Jetpack:
-		toolPtr = std::make_unique<GrappleTool>(controller);
+		toolPtr = std::make_unique<JetpackTool>(controller);
 		break;
 	case MovementToolType::RocketJump:
 		toolPtr = std::make_unique<GrappleTool>(controller);
