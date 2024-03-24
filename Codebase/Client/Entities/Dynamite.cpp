@@ -268,7 +268,7 @@ void Dynamite::explode()
 				float damage = getExplosionDamageByDistance(distToExplosion);
 				float3 knockback = bot->getBodyPosition() - explosionPosition;
 				knockback.Normalize();
-				bot->dealDamage(damage, m_owner, NetShared::DamageType::Dynamite, knockback);
+				bot->dealDamage(damage, m_owner, NetShared::DamageType::Dynamite, knockback * 20.f);
 			}
 		}
 	}
