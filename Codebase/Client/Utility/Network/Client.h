@@ -307,6 +307,9 @@ public:
 
 	//If the game has teams in it
 	bool m_teams = false;
+
+	//True if Steam connection was succesful
+	bool m_steamConnected = false;
 };
 
 template<typename STRUCT>
