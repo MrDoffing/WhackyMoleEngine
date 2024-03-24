@@ -186,5 +186,5 @@ public:
 	int getBagScore() const override;
 	int getBankScore() const override;
 	bool isAlive() const override;
-	void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 damageDirection) override;
+	void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback) override;
 };

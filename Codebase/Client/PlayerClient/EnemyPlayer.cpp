@@ -629,9 +629,9 @@ bool EnemyPlayer::isAlive() const
 	return m_health > 0.f;
 }
 
-void EnemyPlayer::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 damageDirection)
+void EnemyPlayer::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback)
 {
-	Client::getInstance()->dealDamageToPlayer(getServerId(), damage, sourceID, damageType, damageDirection);
+	Client::getInstance()->dealDamageToPlayer(getServerId(), damage, sourceID, damageType, knockback);
 }
 
 void EnemyPlayer::setScoreInv(int score)

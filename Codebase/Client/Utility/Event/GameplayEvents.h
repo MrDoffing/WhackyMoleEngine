@@ -93,11 +93,11 @@ struct DepositInfoEvent : TypedEvent<DepositInfoEvent>
 
 struct KnockBackEvent : TypedEvent<KnockBackEvent>
 {
-	float3 damageDirection;
+	float3 knockback;
 };
 
 struct BotKnockBackEvent : TypedEvent<BotKnockBackEvent>
 {
 	uint64_t botID = UINT64_MAX;
-	float3 damageDirection;
+	float3 knockback;
 };

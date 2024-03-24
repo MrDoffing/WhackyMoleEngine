@@ -110,10 +110,9 @@ void BotPlayer::onEvent(const Event* e)
 
 		if (data->botID == m_clientId)
 		{
-			float knockBackStrength = 30.0f;
-			std::cout << "Bot Knockback, Strength: " << data->damageDirection.Length() * knockBackStrength << " ";
-			ErrorLogger::logFloat3("Direction", data->damageDirection);
-			CharacterController::addForce(data->damageDirection * knockBackStrength);
+			std::cout << "Bot Knockback, Strength: " << data->knockback.Length() << " ";
+			ErrorLogger::logFloat3("Direction", data->knockback);
+			CharacterController::addForce(data->knockback);
 		}
 	}
 }
@@ -545,9 +544,9 @@ void BotPlayer::updateState(double dt)
 					}
 					else {
 						// damage player
-						float3 damageDirection = targetPosition - getPosition();
-						damageDirection.Normalize();
-						playerTarget->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe, damageDirection);
+						float3 knockback = targetPosition - getPosition();
+						knockback.Normalize();
+						playerTarget->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe, knockback);
 						// use pickaxe
 						usePickaxe();
 					}
@@ -599,9 +598,9 @@ void BotPlayer::updateState(double dt)
 					}
 					else {
 						// damage player
-						float3 damageDirection = targetPosition - getPosition();
-						damageDirection.Normalize();
-						playerTarget->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe, damageDirection);
+						float3 knockback = targetPosition - getPosition();
+						knockback.Normalize();
+						playerTarget->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe, knockback);
 						// use pickaxe
 						usePickaxe();
 					}
@@ -1734,12 +1733,12 @@ bool BotPlayer::isAlive() const
 	return !m_dead;
 }
 
-void BotPlayer::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 damageDirection)
+void BotPlayer::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback)
 {
 	if (Client::getInstance()->m_gameState == ClientGameState::offline)
 		takeDamage(damage);
 	else
-		Client::getInstance()->dealDamageToPlayer(getClientId(), damage, sourceID, damageType, damageDirection);
+		Client::getInstance()->dealDamageToPlayer(getClientId(), damage, sourceID, damageType, knockback);
 }
 
 BotPlayer::BotPlayer(ClientID clientId, std::string name, float3 color) :

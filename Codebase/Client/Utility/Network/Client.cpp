@@ -207,7 +207,7 @@ void Client::sendClientInfoToServer() //UDP
 	sendLobbyMessage(ClientToServer::LobbyMessage::PlayerData_UDP, clientInfo, reliable); // not reliable
 }
 
-void Client::dealDamageToPlayer(ClientID id, float dmg, ClientID sourceID, NetShared::DamageType damageType, float3 damageDirection)
+void Client::dealDamageToPlayer(ClientID id, float dmg, ClientID sourceID, NetShared::DamageType damageType, float3 knockback)
 {
 	if (m_gameState != ClientGameState::offline)
 	{
@@ -216,7 +216,7 @@ void Client::dealDamageToPlayer(ClientID id, float dmg, ClientID sourceID, NetSh
 		de.targetID = id;
 		de.damageSourceID = sourceID;
 		de.damageType = damageType;
-		de.damageDirection = damageDirection;
+		de.knockback = knockback;
 
 		sendLobbyMessage(ClientToServer::LobbyMessage::Damage, de);
 	}
@@ -658,14 +658,14 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		if (damageInfo.targetID == getClientId())
 		{
 			KnockBackEvent knockBack;
-			knockBack.damageDirection = damageInfo.damageDirection;
+			knockBack.knockback = damageInfo.knockback;
 			knockBack.dispatch();
 		}
 		if (isHost())
 		{
 			BotKnockBackEvent botKnockBack;
 			botKnockBack.botID = damageInfo.targetID;
-			botKnockBack.damageDirection = damageInfo.damageDirection;
+			botKnockBack.knockback = damageInfo.knockback;
 			botKnockBack.dispatch();
 		}
 	}

@@ -190,10 +190,9 @@ void PlayerClient::onEvent(const Event* e)
 	if (KnockBackEvent::getEventID() == id)
 	{
 		const KnockBackEvent* data = static_cast<const KnockBackEvent*>(e);
-		float knockBackStrength = 30.0f;
-		std::cout << "Knockback, Strength: " << data->damageDirection.Length() * knockBackStrength << " ";
-		ErrorLogger::logFloat3("Direction", data->damageDirection);
-		CharacterController::addForce(data->damageDirection * knockBackStrength);
+		std::cout << "Knockback, Strength: " << data->knockback.Length() << " ";
+		ErrorLogger::logFloat3("Direction", data->knockback);
+		CharacterController::addForce(data->knockback);
 	}
 }
 
@@ -617,9 +616,9 @@ bool PlayerClient::isAlive() const
 	return !m_dead;
 }
 
-void PlayerClient::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 damageDirection)
+void PlayerClient::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback)
 {
-	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getClientId(), damage, sourceID, damageType, damageDirection);
+	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getClientId(), damage, sourceID, damageType, knockback);
 	sendHealthFeedback();
 }
 
@@ -1158,9 +1157,9 @@ void PlayerClient::sweepForEnemyPlayers()
 						EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
 						// Deal damage
 						float pickaxeDamage = m_pickaxe.getStats().damage;
-						float3 damageDirection = tempEnemy->getPosition() - this->getPosition();
-						damageDirection.Normalize();
-						tempEnemy->dealDamage(pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, damageDirection);
+						float3 knockback = tempEnemy->getPosition() - this->getPosition();
+						knockback.Normalize();
+						tempEnemy->dealDamage(pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, knockback * 5.f);
 						tempEnemy->setHit(true);
 						// Dispatch hitmarker event
 						RenderHitMarkerEvent event;
@@ -1176,9 +1175,9 @@ void PlayerClient::sweepForEnemyPlayers()
 						BotPlayer* tempBot = (BotPlayer*)actor->userData;
 						// Deal damage
 						float pickaxeDamage = m_pickaxe.getStats().damage;
-						float3 damageDirection = tempBot->getPosition() - this->getPosition();
-						damageDirection.Normalize();
-						tempBot->dealDamage(pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, damageDirection);
+						float3 knockback = tempBot->getBodyPosition() - this->getPosition();
+						knockback.Normalize();
+						tempBot->dealDamage(pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, knockback * 5.f);
 						// Dispatch hitmarker event
 						RenderHitMarkerEvent event;
 						event.dispatch();

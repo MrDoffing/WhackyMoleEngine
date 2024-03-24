@@ -212,7 +212,9 @@ void Rocket::explode()
 	{
 		// Player takes damage based on how close they where to the bomb
 		float damage = getExplosionDamageByDistance(bombDistanceToPlayer);
-		scene->getPlayer().dealDamage(damage, m_owner, NetShared::DamageType::Dynamite, float3(0,0,0));
+		float3 knockback = scene->getPlayer().getCenterPosition() - explosionPosition;
+		knockback.Normalize();
+		scene->getPlayer().dealDamage(damage, m_owner, NetShared::DamageType::Dynamite, knockback);
 		Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
 	}
 	//Check if any minerals are within blast radius
@@ -283,7 +285,9 @@ void Rocket::explode()
 			float distToExplosion = (bot->getBodyPosition() - explosionPosition).Length();
 			if (distToExplosion <= m_blastRadius) {
 				float damage = getExplosionDamageByDistance(distToExplosion);
-				bot->dealDamage(damage, m_owner, NetShared::DamageType::Dynamite, float3(0,0,0));
+				float3 knockback = bot->getBodyPosition() - explosionPosition;
+				knockback.Normalize();
+				bot->dealDamage(damage, m_owner, NetShared::DamageType::Dynamite, knockback * 5.f);
 			}
 		}
 	}
