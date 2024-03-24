@@ -408,7 +408,7 @@ private:
 	enum class SetupTabSelection {
 		MatchSettings,
 		Loadout
-	} m_setupTabSelection = SetupTabSelection::MatchSettings;
+	} m_setupTabSelection = SetupTabSelection::Loadout;
 	bool m_setupTab_isOpen = false;
 	float m_setupTab_anim_timer = 0;
 	float m_setupTab_anim_duration = 0.4f;

@@ -9,6 +9,7 @@
 #include "Controls.h"
 #include "AudioController.h"
 #include "DetonableSticky.h"
+#include "Rocket.h"
 
 void MarchingCubeHandler::initDataTexture(int sizeX, int sizeY, int sizeZ)
 {
@@ -183,7 +184,7 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 }
 
 MarchingCubeHandler::MarchingCubeHandler() :
-	GameObject(Identifier::GetClassID<MarchingCubeHandler>(), PhysicsType::Static),
+	GameObject(Identifier::GetClassID<MarchingCubeHandler>(), PhysicsType::None),
 	m_cbuffer_scannerProperties(Graphics::getInstance()->getScanningPropertiesBuffer())
 {
 	ObjectNode::setNodeName("MarchingCube");
@@ -1587,11 +1588,14 @@ void MarchingCubeHandler::updateCubesPhysicsActive()
 	// Gather dynamite positions
 	const std::vector<std::shared_ptr<Dynamite>>* dynamites = getScene()->getGameObjects<Dynamite>();
 	const std::vector<std::shared_ptr<DetonableSticky>>* detonableStickies = getScene()->getGameObjects<DetonableSticky>();
-	std::vector<float3> dynamitePositions(dynamites->size() + detonableStickies->size());
+	const std::vector<std::shared_ptr<Rocket>>* rockets = getScene()->getGameObjects<Rocket>();
+	std::vector<float3> dynamitePositions(dynamites->size() + detonableStickies->size() + rockets->size());
 	for (size_t i = 0; i < dynamites->size(); i++)
 		dynamitePositions[i] = dynamites->at(i)->getPosition();
 	for (size_t i = 0; i < detonableStickies->size(); i++)
 		dynamitePositions[i] = detonableStickies->at(i)->getPosition();
+	for (size_t i = 0; i < rockets->size(); i++)
+		dynamitePositions[i] = rockets->at(i)->getPosition();
 
 	std::list<int3> newIDs;			// this frame's active IDs
 	static float bombScale = 0.6f;

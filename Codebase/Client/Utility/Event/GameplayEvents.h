@@ -71,6 +71,7 @@ struct Event_TerrainDestruction : TypedEvent<Event_TerrainDestruction>
 {
 	float3 position;
 	float radius = 0;
+	UINT8 destructionCause = 0; // enum NetShared::TerrainDestructionCause;
 };
 
 struct CloseDepositStation : TypedEvent<CloseDepositStation>

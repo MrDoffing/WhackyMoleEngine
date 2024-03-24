@@ -6,7 +6,7 @@
 #include "AudioController.h"
 #include "ImpenetrableBox.h"
 
-MineralShard::MineralShard(float3 pos) : GameObject(Identifier::GetClassID<MineralShard>(), PhysicsType::Dynamic)
+MineralShard::MineralShard(float3 pos) : GameObject(Identifier::GetClassID<MineralShard>(), PhysicsType::None)
 {
 	//attachBox(float3(), float3(), float3(0.05f / 2, 0.05f / 2, 0.05f / 2), float3(0.5f, 0.5f, 0.5f));
 	//setMass(5.0f);
@@ -32,7 +32,7 @@ void MineralShard::_draw(const float4x4& matrix)
 	Transformation transform;
 	if (m_targetAquired)
 	{
-		float3 targetPosition = (m_clientPlayerLocked ? getScene()->m_player.getPosition() : m_targetEnemyPlayer->getPosition());
+		float3 targetPosition = (m_clientPlayerLocked ? getScene()->getPlayer().getPosition() : m_targetEnemyPlayer->getPosition());
 		float distance = (getPosition() - targetPosition).Length();
 		float linScaleFactor = Clamp<float>(Map(distance, m_grabDistance, m_pullDistance, 1, 0), 0, 1);
 		float mappedScaleFactor = 1 - (float)pow(linScaleFactor, 2);
@@ -164,7 +164,7 @@ void MineralShard::attemptToClaimForPlayer(ClientID clientId, float3 position)
 			const std::vector<std::shared_ptr<BotPlayer>>* botPlayers = getScene()->getGameObjects<BotPlayer>();
 			bool isLocalPlayer = (clientId == Client::getInstance()->getClientId());
 			if (isLocalPlayer) { // is local player
-				getScene()->m_player.addMinerals(1);
+				getScene()->getPlayer().addMinerals(1);
 			}
 			else if (botPlayers != nullptr) { // is a bot
 				for (size_t i = 0; i < botPlayers->size(); i++)
@@ -294,7 +294,7 @@ void MineralShard::update(double dt)
 						attemptToClaimForPlayer(botPlayer->getClientId(), botPlayer->getPosition()); // sends message to server on success.
 				}
 				// logic for local player
-				const PlayerClient& localPlayer = getScene()->m_player;
+				const PlayerClient& localPlayer = getScene()->getPlayer();
 				attemptToClaimForPlayer(Client::getInstance()->getClientId(), localPlayer.getPosition()); // sends message to server on success.
 			}
 		}

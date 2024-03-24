@@ -10,11 +10,26 @@
 #include "Worm.h"
 #include "DecorationObject.h"
 #include "Profiler.h"
+#include "Color.h"
 
 PlayerClient::PlayerClient() :
-	GameObject(Identifier::GetClassID<PlayerClient>(), PhysicsType::Static),
+	GameObject(Identifier::GetClassID<PlayerClient>(), PhysicsType::Kinematic),
 	m_grapplingHook(this)
 {
+	// Setup trigger shape. Simulation shader/callbacks dont trigger on character controller shape.
+	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
+	physx::PxFilterData queryFilterData(0, 0, 0, 0); // shall not collide with character controller
+	attachCapsule(
+		float3(),													  // position
+		Quaternion::CreateFromYawPitchRoll(0, 0, DirectX::XM_PIDIV2), // rotation
+		0.1f,														  // capsule radius
+		0.15f,														  // capsule half height
+		float3(0.5f, 0.5f, 0.6f),									  // material
+		filterData,													  // filter data
+		queryFilterData,											  // query filter data
+		true);														  // is trigger shape
+	setActorName("PlayerClient");
+
 	m_onGround = false;
 	m_landed = false;
 	m_dead = false;
@@ -714,12 +729,12 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 	}
 
 	physx::PxExtendedVec3 newPosition = m_characterController->getPosition();
-	Transformation::setPosition(float3((float)newPosition.x, (float)newPosition.y, (float)newPosition.z));
+	GameObject::setPosition(float3((float)newPosition.x, (float)newPosition.y, (float)newPosition.z));
 }
 
 void PlayerClient::setPosition(float3 position)
 {
-	Transformation::setPosition(position);
+	GameObject::setPosition(position);
 	m_characterController->setPosition(physx::PxExtendedVec3(position.x, position.y, position.z));
 }
 
@@ -1008,8 +1023,16 @@ void PlayerClient::pickaxeDestroyTerrain()
 		// Place and start digging particles
 		ac->quickPlay3D("rock_hit", intersectionPoint, 1.0f, RandomFloat(0.8f, 1.2f));
 
+		float3 sampledColor = getScene()->m_mc->sampleTerrainColor(intersectionPoint);
+		float3 terrainHSV = rgb2hsv(sampledColor);
+		if (m_diggingParticles->getCacheCount() > 0) {
+			std::vector<float3>& particleColors = m_diggingParticles->getCache(0)->getDescription().colors;
+			particleColors.clear();
+			particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 1)));
+			particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 1.2f)));
+			particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 0.8f)));
+		}
 		m_diggingParticles->setPosition(intersectionPoint);
-		m_diggingParticles->lookTo(intersectionNormal);
 		m_diggingParticles->burst();
 
 		//GamePad vibration
@@ -1017,7 +1040,7 @@ void PlayerClient::pickaxeDestroyTerrain()
 
 		// Destroy the terrain
 		scene->m_mc->damageSphere(intersectionPoint, destructionRadius, 0.5f);
-		Client::getInstance()->syncTerrainDestruction(intersectionPoint, destructionRadius);
+		Client::getInstance()->syncTerrainDestruction(intersectionPoint, destructionRadius, NetShared::TerrainDestructionCause::Pickaxe);
 		break;
 	}
 	case 2: // border

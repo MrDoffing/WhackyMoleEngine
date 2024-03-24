@@ -1,0 +1,3 @@
+Non-triangulated models are easier to modify in blender. I wanted to keep the originals somewhere 
+before I triangulated all the models we use in-game, just in case we want to reuse some of the models in blender.
+/Linus

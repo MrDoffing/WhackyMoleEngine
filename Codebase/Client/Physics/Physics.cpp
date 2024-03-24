@@ -16,20 +16,18 @@ physx::PxFilterFlags CustomFilterShader(
 	{
 		pairFlags = physx::PxPairFlag::eTRIGGER_DEFAULT;
 	}
-
-	// generate contacts for all that were not filtered above
-	pairFlags = physx::PxPairFlag::eCONTACT_DEFAULT;
-
-	// trigger the contact callback for pairs (A,B) where
-	// the filtermask of A contains the ID of B and vice versa.
-	if ((filterData0.word0 & filterData1.word1) && (filterData1.word0 & filterData0.word1))
-		pairFlags |= physx::PxPairFlag::eNOTIFY_TOUCH_FOUND;
+	else {
+		// generate contacts for all that were not filtered above
+		pairFlags = physx::PxPairFlag::eCONTACT_DEFAULT;
+	}
 
 	if (filterData0.word0 & filterData1.word0 ||
 		filterData0.word1 & filterData1.word1 ||
 		filterData0.word2 & filterData1.word2 ||
-		filterData0.word3 & filterData1.word3)
+		filterData0.word3 & filterData1.word3) {
+		pairFlags |= physx::PxPairFlag::eNOTIFY_TOUCH_FOUND; // Call contact/trigger callbacks
 		return physx::PxFilterFlag::eDEFAULT;
+	}
 	else
 		return physx::PxFilterFlag::eSUPPRESS;
 }
@@ -53,8 +51,8 @@ Physics::Physics()
 
 	//Physics
 	physx::PxTolerancesScale scale;
-	scale.length = 100;        // typical length of an object
-	scale.speed = 981;         // typical speed of an object, gravity*1s is a reasonable choice
+	scale.length = 0.5f;        // typical length of an object
+	scale.speed = 9.81f;         // typical speed of an object, gravity*1s is a reasonable choice
 	m_physicsBase = PxCreatePhysics(PX_PHYSICS_VERSION, *m_foundation, scale, false, m_pvdConnector.getPvd());
 	if (!m_physicsBase)
 	{
@@ -134,6 +132,7 @@ std::shared_ptr<SceneID> Physics::createScene(float3 gravity)
 	sceneDesc.cpuDispatcher = m_cpuDispatcher;
 	sceneDesc.filterShader = CustomFilterShader; // physx::PxDefaultSimulationFilterShader;
 	sceneDesc.bounceThresholdVelocity = 1.0f;
+	sceneDesc.simulationEventCallback = this;
 	physx::PxScene* scene = m_physicsBase->createScene(sceneDesc);
 
 	if (scene == nullptr)
@@ -485,4 +484,46 @@ physx::PxController* Physics::createCharacterController(physx::PxUserControllerH
 	}
 
 	return controller;
+}
+
+void Physics::onContact(const physx::PxContactPairHeader& pairHeader, const physx::PxContactPair* pairs, physx::PxU32 nbPairs)
+{
+	/*
+	This doesnt work correctly as it triggers too early.
+	It looks like it triggers when two objects gets close too each other but not when touching.
+	Need to investigate behaviour but dont know where to start.
+	Note: onTrigger version of this works as expected.
+	*/
+	//GameObject* object1 = static_cast<GameObject*>(pairHeader.actors[0]->userData);
+	//GameObject* object2 = static_cast<GameObject*>(pairHeader.actors[1]->userData);
+	//for (size_t i = 0; i < nbPairs; i++)
+	//{
+	//	const physx::PxContactPair& cp = pairs[i];
+	//	if (cp.events & physx::PxPairFlag::eNOTIFY_TOUCH_FOUND) {
+	//		if (object1 != nullptr) {
+	//			object1->onCollision(object2);
+	//		}
+	//		if (object2 != nullptr) {
+	//			object2->onCollision(object1);
+	//		}
+	//	}
+	//}
+}
+
+void Physics::onTrigger(physx::PxTriggerPair* pairs, physx::PxU32 count)
+{
+	for (size_t i = 0; i < count; i++)
+	{
+		const physx::PxTriggerPair& tp = pairs[i];
+		GameObject* object1 = static_cast<GameObject*>(tp.triggerActor->userData);
+		GameObject* object2 = static_cast<GameObject*>(tp.otherActor->userData);
+		if (tp.status & physx::PxPairFlag::eNOTIFY_TOUCH_FOUND) {
+			if (object1 != nullptr) {
+				object1->onCollision(object2);
+			}
+			if (object2 != nullptr) {
+				object2->onCollision(object1);
+			}
+		}
+	}
 }

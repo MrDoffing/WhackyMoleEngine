@@ -8,6 +8,7 @@
 #include "Worm.h"
 #include "ClusterBomb.h"
 #include "DetonableSticky.h"
+#include "Rocket.h"
 
 void Scene::addGameObject(std::shared_ptr<GameObject> obj)
 {
@@ -119,6 +120,9 @@ std::shared_ptr<GameObject> Scene::createObjectFromNetworkClass(NetworkClass net
 		break;
 	case NetworkClass::NOT_DetonableSticky:
 		obj = std::make_shared<DetonableSticky>();
+		break;
+	case NetworkClass::NOT_Rocket:
+		obj = std::make_shared<Rocket>();
 		break;
 	}
 	return obj;
@@ -283,6 +287,11 @@ void Scene::imgui_properties()
 	}
 }
 
+PlayerClient& Scene::getPlayer() const
+{
+	return *m_player;
+}
+
 void Scene::cleanGameObjectList()
 {
 	for (int iObj = (int)m_gameObjects->size() - 1; iObj >= 0; iObj--)
@@ -329,13 +338,16 @@ Scene::Scene()
 	m_sceneId = Physics::get()->createScene();
 	Physics::get()->setActiveScene(m_sceneId);
 
+	m_mc = std::make_shared<MarchingCubeHandler>();
 	m_mc->link(this);
 
+	m_eam = std::make_shared<EnvironmentalAudioManager>();
 	m_eam->setScene(this);
 
-	m_player.link(this);
-	m_player.initialize();
-	m_player.setScale(float3::One * 0.25f);
+	m_player = std::make_shared<PlayerClient>();
+	m_player->link(this);
+	m_player->initialize();
+	m_player->setScale(float3::One * 0.25f);
 
 	m_pathfindingManager.link(this);
 

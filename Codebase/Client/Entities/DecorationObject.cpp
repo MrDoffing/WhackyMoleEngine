@@ -34,7 +34,7 @@ void DecorationObject::spawnParticlesHit()
 	if (cache.get()) {
 		cache->getDescription().colors = colors;
 		cache->getDescription().meshShape.load(m_mesh.getMeshName());
-		cache->getDescription().orbitOrigin = getScene()->m_player.getPosition();
+		cache->getDescription().orbitOrigin = getScene()->getPlayer().getPosition();
 	}
 	
 	destructionParticles->setPosition(getPosition());
@@ -65,13 +65,13 @@ void DecorationObject::spawnParticlesDestruction()
 	if (cache.get()) {
 		cache->getDescription().colors = colors;
 		cache->getDescription().meshShape.load(m_mesh.getMeshName());
-		cache->getDescription().orbitOrigin = getScene()->m_player.getPosition();
+		cache->getDescription().orbitOrigin = getScene()->getPlayer().getPosition();
 	}
 	cache = destructionParticles->getCache("Cache1");
 	if (cache.get()) {
 		cache->getDescription().colors = colors;
 		cache->getDescription().meshShape.load(m_mesh.getMeshName());
-		cache->getDescription().orbitOrigin = getScene()->m_player.getPosition();
+		cache->getDescription().orbitOrigin = getScene()->getPlayer().getPosition();
 	}
 	destructionParticles->setPosition(getPosition());
 	destructionParticles->setRotation(getRotation());
@@ -81,7 +81,7 @@ void DecorationObject::spawnParticlesDestruction()
 
 }
 
-DecorationObject::DecorationObject() : GameObject(Identifier::GetClassID<DecorationObject>(), PhysicsType::Static)
+DecorationObject::DecorationObject() : GameObject(Identifier::GetClassID<DecorationObject>(), PhysicsType::None)
 {
 	Taggable::attachTag(Tag::Tag_Hitable);
 }

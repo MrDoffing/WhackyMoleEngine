@@ -219,7 +219,7 @@ void MatchMusicManager::init()
 	}
 }
 
-MatchMusicManager::MatchMusicManager() : GameObject(Identifier::GetClassID<MatchMusicManager>(), PhysicsType::Static)
+MatchMusicManager::MatchMusicManager() : GameObject(Identifier::GetClassID<MatchMusicManager>(), PhysicsType::None)
 {
 	EventListener::attach<PlayerDamagedEvent>();
 	EventListener::attach<PlayerDeadEvent>();

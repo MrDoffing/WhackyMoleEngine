@@ -320,7 +320,7 @@ int D3DGame::run()
 			{
 				if (ImGui::Begin("Audio System", &showAudioSystem, ImGuiWindowFlags_AlwaysAutoResize))
 				{
-					AudioController::getInstance()->imGuiProperties(dt);
+					AudioController::getInstance()->imGuiProperties((float)dt);
 				}
 				ImGui::End();
 			}

@@ -152,7 +152,7 @@ void Worm::onAttack(ClientID clientID, float damage)
 
 	// do damage
 	if (clientID == Client::getInstance()->getClientId()) // if me
-		getScene()->m_player.dealDamage(damage, clientID, NetShared::DamageType::Bug, float3(0, 0, 0)); //KNOCKBACK WIP
+		getScene()->getPlayer().dealDamage(damage, clientID, NetShared::DamageType::Bug, float3(0, 0, 0));
 
 	if (isHost())
 	{
@@ -212,7 +212,7 @@ void Worm::evaluateGoal()
 		// get hunted player position
 		float3 position;
 		if (m_state == WormState::HuntingHost)
-			position = getScene()->m_player.getPosition();
+			position = getScene()->getPlayer().getPosition();
 		else if (m_state == WormState::HuntingPlayer && m_targetPlayer.get())
 			position = m_targetPlayer->getPosition();
 		else
@@ -233,7 +233,7 @@ void Worm::evaluateGoal()
 	float bestScore = 0;
 	// host player
 	{
-		float3 position = getScene()->m_player.getPosition();
+		float3 position = getScene()->getPlayer().getPosition();
 		float distance = (position - getPosition()).Length();
 		float3 groundPosition;
 		bool validPosition = (m_state == WormState::HuntingHost || m_state == WormState::HuntingPlayer ?
@@ -843,7 +843,7 @@ void Worm::update(double dt)
 			}
 			case Worm::HuntingPlayer:
 			case Worm::HuntingHost: {
-				float3 target = (m_state == HuntingPlayer ? m_targetPlayer->getPosition() : getScene()->m_player.getPosition());
+				float3 target = (m_state == HuntingPlayer ? m_targetPlayer->getPosition() : getScene()->getPlayer().getPosition());
 				float distance = (target - getPosition()).Length();
 				bool withinAttackRange = (distance < m_attackingRange);
 				if (withinAttackRange)
@@ -1093,7 +1093,7 @@ void Worm::aggroOnPlayer(ClientID serverID)
 	}
 }
 
-Worm::Worm() : GameObject(Identifier::GetClassID<Worm>(), PhysicsType::Static)
+Worm::Worm() : GameObject(Identifier::GetClassID<Worm>(), PhysicsType::None)
 {
 
 }
@@ -1132,7 +1132,7 @@ void Worm::HeadPiece::draw()
 	Scene* scene = SceneItem::getScene();
 	if (scene != nullptr) {
 		UINT renderingSpace = DrawableAnimation::RenderingSpace::WorldSpace;
-		if (scene->m_mc->isScannerActive() && scene->m_player.isPowerupActive(PowerupType::EnemyOnScanner))
+		if (scene->m_mc->isScannerActive() && scene->getPlayer().isPowerupActive(PowerupType::EnemyOnScanner))
 			renderingSpace |= DrawableAnimation::RenderingSpace::ScanningSpace;
 		mesh.setRenderingSpace(renderingSpace);
 	}
@@ -1298,7 +1298,7 @@ void Worm::BodyPiece::draw()
 	Scene* scene = SceneItem::getScene();
 	if (scene != nullptr) {
 		UINT renderingSpace = DrawableAnimation::RenderingSpace::WorldSpace;
-		if (scene->m_mc->isScannerActive() && scene->m_player.isPowerupActive(PowerupType::EnemyOnScanner))
+		if (scene->m_mc->isScannerActive() && scene->getPlayer().isPowerupActive(PowerupType::EnemyOnScanner))
 			renderingSpace |= DrawableAnimation::RenderingSpace::ScanningSpace;
 		mesh.setRenderingSpace(renderingSpace);
 		legs[0].leg.setRenderingSpace(renderingSpace);
@@ -1383,7 +1383,7 @@ void Worm::TailPiece::draw()
 	Scene* scene = SceneItem::getScene();
 	if (scene != nullptr) {
 		UINT renderingSpace = DrawableAnimation::RenderingSpace::WorldSpace;
-		if (scene->m_mc->isScannerActive() && scene->m_player.isPowerupActive(PowerupType::EnemyOnScanner))
+		if (scene->m_mc->isScannerActive() && scene->getPlayer().isPowerupActive(PowerupType::EnemyOnScanner))
 			renderingSpace |= DrawableAnimation::RenderingSpace::ScanningSpace;
 		mesh.setRenderingSpace(renderingSpace);
 	}

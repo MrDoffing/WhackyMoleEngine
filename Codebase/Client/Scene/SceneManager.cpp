@@ -27,7 +27,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 		if (IO::keyPressed(DirectX::Keyboard::G) || gp->gamePadPressed(GamePadButton::LS))
 		{
 			m_godMode = !m_godMode;
-			m_scene.m_player.hideTools(m_godMode);
+			m_scene.getPlayer().hideTools(m_godMode);
 		}
 #endif
 
@@ -112,13 +112,13 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
 
 				//Player movment - Player model moves after camera atm
-				m_scene.m_player.setPosition(camera.getPosition());
+				m_scene.getPlayer().setPosition(camera.getPosition());
 			}
 		}
 	}
 
 	if (!m_godMode)
-		m_scene.m_player.update(dt);
+		m_scene.getPlayer().update(dt);
 
 	m_scene.m_mc->update(dt);
 }
@@ -176,7 +176,7 @@ void SceneManager::updateEnemies(double dt)
 
 					m_scene.m_enemyDummies.at(j)->startGrapple(enemyData.gd.startGrapple, enemyData.gd.grapplePos, enemyData.gd.grappleDir);
 					m_scene.m_enemyDummies.at(j)->stopGrapple(enemyData.gd.stopGrapple);
-					m_scene.m_enemyDummies.at(j)->takeDamage(enemyData.health, DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), enemyData.pos));
+					m_scene.m_enemyDummies.at(j)->takeDamage(enemyData.health, DirectX::SimpleMath::Vector3::Distance(m_scene.getPlayer().getPosition(), enemyData.pos));
 					m_scene.m_enemyDummies.at(j)->update(dt);
 					m_scene.m_enemyDummies.at(j)->setAnimation(enemyData.animation);
 					m_scene.m_enemyDummies.at(j)->setScoreInv(enemyData.scoreInventory);
@@ -341,7 +341,7 @@ void SceneManager::updatePowerups(double dt)
 					if (m_storedPowerups.size() < m_powerupStorageCapacity) // if has capacity
 						m_storedPowerups.push_back(p);
 					bool hasCapacity = (m_storedPowerups.size() < m_powerupStorageCapacity);
-					m_scene.m_player.setPowerupPickUp(hasCapacity); // can only pickup powerups if have capacity
+					m_scene.getPlayer().setPowerupPickUp(hasCapacity); // can only pickup powerups if have capacity
 				}
 
 				// dispatch event
@@ -369,7 +369,7 @@ void SceneManager::updatePowerups(double dt)
 					AudioController::getInstance()->quickPlay("mineral_pickup", 1.0f, 0.5f); // TODO: unikt ljud
 
 					// enable powerup pickup
-					m_scene.m_player.setPowerupPickUp(true);
+					m_scene.getPlayer().setPowerupPickUp(true);
 				}
 			}
 		}
@@ -481,9 +481,9 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 	// Create the deposit stations
 	int nrOfStations = nrOfPlayers > 3 ? 2 : 1;
 	for (size_t i = 0; i < nrOfStations; i++)
-		m_scene.addGameObject(std::make_shared<DepositStation>(float3(-5.0f), m_scene.m_mc->getScale().y, i));
+		m_scene.addGameObject(std::make_shared<DepositStation>(float3(-5.0f), m_scene.m_mc->getScale().y, (int)i));
 
-	m_scene.m_player.setPosition(m_scene.m_mc->getPlayerSpawnPositions().at(id % nrOfPlayers));
+	m_scene.getPlayer().setPosition(m_scene.m_mc->getPlayerSpawnPositions().at(id % nrOfPlayers));
 
 	if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
 		Graphics::getInstance()->getCamera(0).setPosition(float3(Client::getInstance()->m_lobbySettings.mapsize * 0.5f, Client::getInstance()->m_lobbySettings.mapsize * 0.5f, -5));
@@ -1027,7 +1027,7 @@ void SceneManager::draw()
 	Profiler::start("MarchingCube");
 	m_scene.m_mc->draw();
 	Profiler::stop();
-	m_scene.m_player.draw();
+	m_scene.getPlayer().draw();
 
 	for (size_t i = 0; i < m_scene.m_enemyDummies.size(); i++)
 		m_scene.m_enemyDummies[i]->draw();
@@ -1161,6 +1161,23 @@ void SceneManager::onEvent(const Event* e)
 	if (Event_TerrainDestruction::getEventID() == id) {
 		const Event_TerrainDestruction* data = static_cast<const Event_TerrainDestruction*>(e);
 		m_scene.m_mc->damageSphere(data->position, data->radius, 0.5f);
+		// spawn particles
+		if ((NetShared::TerrainDestructionCause)data->destructionCause == NetShared::TerrainDestructionCause::Pickaxe) {
+			std::shared_ptr<ParticleSystem> particleSystem = m_scene.createGameObject<ParticleSystem>();
+			particleSystem->loadPreset("digging");
+			particleSystem->markForDeletion();
+			float3 sampledColor = m_scene.m_mc->sampleTerrainColor(data->position);
+			float3 terrainHSV = rgb2hsv(sampledColor);
+			if (particleSystem->getCacheCount() > 0) {
+				std::vector<float3>& particleColors = particleSystem->getCache(0)->getDescription().colors;
+				particleColors.clear();
+				particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 1)));
+				particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 1.2f)));
+				particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 0.8f)));
+				particleSystem->setPosition(data->position);
+				particleSystem->burst();
+			}
+		}
 	}
 	if (CloseDepositStation::getEventID() == id)
 	{
@@ -1253,7 +1270,7 @@ void SceneManager::startBenchmark()
 	m_benchmark = true;
 	m_benchmarkIndex = 0;
 
-	m_scene.m_player.hideTools(true);
+	m_scene.getPlayer().hideTools(true);
 	Graphics::getInstance()->getCamera(0).setPosition(float3(16.0f, 9.0f, 8.6f));
 
 	float3 rotation = VectorToEulerAngles(float3(0.2f, 0.2f, 1.0f));
@@ -1278,7 +1295,7 @@ void SceneManager::createBots(size_t count)
 	{
 		std::shared_ptr<BotPlayer> bot = m_scene.createGameObject<BotPlayer>();
 		bot->setPosition(m_scene.m_mc->getPlayerSpawnPositions()[rand() % m_scene.m_mc->getPlayerSpawnPositions().size()]); // pick random spawn location
-		//bot->setPosition(m_scene.m_player.getPosition());
+		//bot->setPosition(m_scene.getPlayer().getPosition());
 	}
 }
 

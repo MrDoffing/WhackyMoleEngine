@@ -48,6 +48,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\SceneItem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Taggable.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Transformation.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Rocket.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\DynamiteThrower.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\GrapplingHook.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\GrapplingRope.h" />
@@ -62,6 +63,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Pickaxe.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\StationLocaliser.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\ExplosionTool.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\RocketThrower.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\StickyThrower.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\ToolTypes.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Worm.h" />
@@ -285,6 +287,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\SceneItem.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Taggable.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Transformation.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Rocket.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\DynamiteThrower.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\GrapplingHook.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\GrapplingRope.cpp" />
@@ -299,6 +302,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Pickaxe.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\StationLocaliser.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\ExplosionTool.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\RocketThrower.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\StickyThrower.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Worm.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\D3DGame.cpp" />
