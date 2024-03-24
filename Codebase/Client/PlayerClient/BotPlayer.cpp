@@ -1409,7 +1409,9 @@ void BotPlayer::onInitilization()
 	m_takeDamageSound.setSound("squeak");
 	m_deathSound.setSound("dogtoy");
 	m_quickPickDigSound.setSound("ChainsawActive");
+	m_quickPickDigSound.setCulling(false);
 	m_quickPickIdleSound.setSound("ChainsawIdle");
+	m_quickPickIdleSound.setCulling(false);
 }
 
 void BotPlayer::update(double dt)

@@ -17,19 +17,8 @@ std::shared_ptr<SoundID> AudioController::createSoundInstance(const SoundData& d
 	{
 		*id = generateID();
 		SoundInstance instance(data, buffer, id);
-
 		instance.setPosition(data.position, data.relative);
 		instance.setGainRange(m_minGain, m_maxGain);
-
-		m_mtx.unlock();
-		float3 position = getListenerPosition();
-		m_mtx.lock();
-
-		if (instance.isEffectsEnabled() && m_effectMixer != nullptr)
-		{
-			m_effectMixer->updateEnviormentData(instance);
-		}
-		instance.update(0.0f, position, m_masterVolume, m_effectsVolume, m_musicVolume);
 
 		m_playlist.push_back(instance);
 	}
@@ -108,10 +97,7 @@ AudioController::~AudioController()
 	alDeleteAuxiliaryEffectSlots(1, &m_effectSlot);
 
 	m_audioFileManager.clearSoundLibrary();
-
-	alcMakeContextCurrent(nullptr);
-	alcDestroyContext(m_audioContext);
-	alcCloseDevice(m_audioDevice);
+	m_audioDeviceManager.release();
 }
 
 AudioController* AudioController::getInstance()
@@ -121,25 +107,7 @@ AudioController* AudioController::getInstance()
 
 void AudioController::initilize()
 {
-	m_audioDevice = alcOpenDevice(nullptr);
-	if (!m_audioDevice)
-	{
-		// Handle error
-		ErrorLogger::logError("(AudioController) initilized failed to find a audio device");
-	}
-
-	m_audioContext = alcCreateContext(m_audioDevice, nullptr);
-	if (!m_audioContext)
-	{
-		// Handle error
-		ErrorLogger::logError("(AudioController) initilized failed to create an audio context");
-	}
-
-	if (!alcMakeContextCurrent(m_audioContext))
-	{
-		// Handle error
-		ErrorLogger::logError("(AudioController) initilized failed to set audio context current");
-	}
+	m_audioDeviceManager.initilize();
 
 	alCall(alDistanceModel, AL_NONE);
 
@@ -256,12 +224,9 @@ void AudioController::update(double dt)
 
 	Profiler::start("Clear playlist");
 	// Delete sounds that have stopped playing
-	ALenum state;
 	for (unsigned int i = 0; i < m_playlist.size(); i++)
 	{
-		alCall(alGetSourcei, m_playlist[i].m_source, AL_SOURCE_STATE, &state);
-
-		if (state == AL_STOPPED)
+		if (m_playlist[i].removeSound())
 		{
 			deleteSound(i);
 			i--;
@@ -290,13 +255,7 @@ void AudioController::update(double dt)
 	Profiler::start("Update Sounds");
 	for (unsigned int i = 0; i < m_playlist.size(); i++)
 	{
-		state = m_playlist[i].getState();
-
-		// Only update sounds that are actually playing
-		if (state == AL_PLAYING)
-		{
-			m_playlist[i].update(dt, position, m_masterVolume, m_effectsVolume, m_musicVolume);
-		}
+		m_playlist[i].update(dt, position, m_masterVolume, m_effectsVolume, m_musicVolume);
 	}
 	Profiler::stop();
 
@@ -352,7 +311,7 @@ void AudioController::setEffectMixer(EffectMixer* effectMixer)
 	m_mtx.lock();
 	m_effectMixer = effectMixer;
 	if (m_effectMixer != nullptr)
-		m_effectMixer->init(m_audioDevice, m_effectSlot, m_effect);
+		m_effectMixer->init(m_audioDeviceManager.getALCdevice(), m_effectSlot, m_effect);
 	m_mtx.unlock();
 }
 
@@ -364,6 +323,8 @@ void AudioController::quickPlay(std::string sound, float volume, float pitch)
 	data.pitch = pitch;
 	data.relative = true;
 	data.effectsEnabled = false;
+	data.cullingEnabled = false;
+	data.cullingThreshold = 0.0f;
 
 	std::shared_ptr <SoundID> id = createSoundInstance(data);
 
@@ -376,7 +337,7 @@ void AudioController::quickPlay(std::string sound, float volume, float pitch)
 	m_mtx.unlock();
 }
 
-void AudioController::quickPlay3D(std::string sound, float3 position, float volume, float pitch)
+void AudioController::quickPlay3D(std::string sound, float3 position, float volume, float pitch, float cullingThreshold)
 {
 	SoundData data;
 	data.sound = sound;
@@ -385,6 +346,8 @@ void AudioController::quickPlay3D(std::string sound, float3 position, float volu
 	data.pitch = pitch;
 	data.relative = false;
 	data.effectsEnabled = true;
+	data.cullingEnabled = true;
+	data.cullingThreshold = cullingThreshold;
 
 	std::shared_ptr<SoundID> id = createSoundInstance(data);
 
@@ -397,6 +360,20 @@ void AudioController::quickPlay3D(std::string sound, float3 position, float volu
 	m_mtx.unlock();
 }
 
+
+
+void AudioController::setAudioDevice(const std::string& deviceName)
+{
+	m_audioDeviceManager.setDevice(deviceName);
+}
+
+std::vector<std::string> AudioController::getAvailableDevices() const
+{
+	return m_audioDeviceManager.getAvailableDevices();
+}
+
+
+
 void AudioController::imGuiProperties(float dt)
 {
 	m_mtx.lock();
@@ -408,6 +385,9 @@ void AudioController::imGuiProperties(float dt)
 	std::vector<int> presentationOrderSounds;
 	std::vector<int> presentationOrderDeleted;
 	unsigned int index = 0;
+
+	m_audioDeviceManager.ImGuiProperties();
+	ImGui::Text("");
 
 	if (ImGui::TreeNode("Listener")) {
 		float3 listenerPos = getListenerPosition();
@@ -454,6 +434,7 @@ void AudioController::imGuiProperties(float dt)
 		ImGui::Checkbox("Show obstruction", &imGuiDebugData.obstruction.show);
 		ImGui::Checkbox("Show effect", &imGuiDebugData.effect.show);
 		ImGui::Checkbox("Show time", &imGuiDebugData.time.show);
+		ImGui::Checkbox("Show if culled", &imGuiDebugData.culled.show);
 		ImGui::TreePop();
 	}
 

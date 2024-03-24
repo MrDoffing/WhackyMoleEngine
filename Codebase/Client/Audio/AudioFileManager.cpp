@@ -101,6 +101,8 @@ void AudioFileManager::clearSoundLibrary()
 {
 	for (unsigned int i = 0; i < m_library.size(); i++)
 		alCall(alDeleteBuffers, 1, &m_library[i].buffer);
+
+	m_library.clear();
 }
 
 ALuint AudioFileManager::getSoundBuffer(const std::string& sound)

@@ -15,7 +15,8 @@ private:
 	void updateReverb();
 
 	unsigned int m_nrOfSamplers = 25;
-	double m_reverbUpdateTimer = 0.0, m_updateTime = 0.25;
+	double m_reverbUpdateTimer = 0.0, m_reverbUpdateTime = 0.25;
+	double m_occlusionUpdateTime = 0.5;
 	std::vector<float3> m_samplingVectors;
 
 	// Debug draw and ImGui
