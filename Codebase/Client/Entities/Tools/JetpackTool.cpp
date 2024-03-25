@@ -9,16 +9,6 @@ void JetpackTool::_draw(const float4x4& matrix)
 
 void JetpackTool::_update(double dt)
 {
-	if (m_waitForDelay) {
-		m_chargeDelayTimer += (float)dt;
-		if (m_chargeDelayTimer >= m_chargeDelayDuration) {
-			// reset
-			m_waitForDelay = false;
-			m_chargeDelayTimer = 0.f;
-		}
-	}
-	LOG_MESSAGE(std::to_string(m_chargeDelayTimer));
-
 	if (m_active) {
 		bool mayUse = (m_charge > 0);
 		if (mayUse && Controls::controlDown(Controls::JUMP)) {
@@ -35,14 +25,23 @@ void JetpackTool::_update(double dt)
 				getController().addForce(float3::Up * m_force * (float)dt);
 		}
 		else {
+			// stopped using thruster
 			m_active = false;
-			m_waitForDelay = true;
+			m_chargeDelayTimer = m_chargeDelayDuration;
 			m_thrusterSound.stop();
 		}
 	}
+	else {
+		m_chargeDelayTimer = max(m_chargeDelayTimer - (float)dt, 0.f);
+	}
 
-	if (!m_active && !m_waitForDelay) {
+	if (!m_active && m_chargeDelayTimer == 0.f) {
 		m_charge = min(m_charge + (float)dt, m_maxCharge);
+	}
+
+	if (m_dashTimer > 0) {
+		m_dashTimer = max(m_dashTimer - (float)dt, 0.f);
+		getController().setVelocity(m_dashForceDir * Lerp<float>(1.f, 0.5f, 1.f - m_dashTimer / m_dashDuration));
 	}
 
 	{ // sendHookCooldownToHUD
@@ -59,13 +58,22 @@ void JetpackTool::updateInteraction(double dt)
 		m_active = true;
 		m_thrusterSound.play();
 	}
-	//float3 horMov = Controls::getHorizontalMovementInput();
-	//if (IO::keyPressed(DirectX::Keyboard::LeftShift)) {
-	//	if (m_dashChargeCost <= m_charge) {
-	//		m_charge -= m_dashChargeCost;
-	//		getController().addForce(horMov * m_dashForce);
-	//	}
-	//}
+	float3 horMov = Controls::getHorizontalMovementInput();
+	if (IO::keyPressed(DirectX::Keyboard::LeftShift)) {
+		if (m_dashChargeCost <= m_charge) {
+			m_charge -= m_dashChargeCost;
+
+			float3 dashForce = float3::Up;
+			if (horMov.LengthSquared() > 0.f) {
+				float3 forward = Normalize(getForward() * float3(1, 0, 1));
+				float3 right = getRight();
+				dashForce = forward * horMov.z + right * horMov.x;
+			}
+			dashForce *= m_dashForce;
+			m_dashTimer = m_dashDuration;
+			m_dashForceDir = dashForce;
+		}
+	}
 }
 
 void JetpackTool::reset()

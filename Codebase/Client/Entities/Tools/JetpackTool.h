@@ -8,13 +8,16 @@ private:
 	const float m_maxCharge = 3.f; // seconds of use time before needing to recharge
 	float m_charge = m_maxCharge;
 	const float m_force = 25.f;
-	const float m_dashForce = 4.f;
-	const float m_dashChargeCost = 0.5f;
 	const float m_desiredVelY = 2.5f;
 
-	bool m_waitForDelay = false;
 	const float m_chargeDelayDuration = 2.f;
 	float m_chargeDelayTimer = 0.f;
+
+	const float m_dashForce = 7.f;
+	const float m_dashChargeCost = m_maxCharge / 4.f;
+	const float m_dashDuration = 0.35f;
+	float m_dashTimer = 0.f;
+	float3 m_dashForceDir;
 
 	Sound m_thrusterSound;
 
