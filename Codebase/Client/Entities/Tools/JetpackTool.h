@@ -1,5 +1,6 @@
 #pragma once
 #include "MovementTool.h"
+#include "Sound.h"
 
 class JetpackTool : public MovementTool {
 private:
@@ -14,6 +15,8 @@ private:
 	bool m_waitForDelay = false;
 	const float m_chargeDelayDuration = 2.f;
 	float m_chargeDelayTimer = 0.f;
+
+	Sound m_thrusterSound;
 
 private:
 	void _draw(const float4x4& matrix) override;
