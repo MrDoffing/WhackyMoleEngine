@@ -1,5 +1,4 @@
 #pragma once
-#include "SceneItem.h"
 #include "GameObject.h"
 #include "ToolTypes.h"
 
@@ -12,7 +11,7 @@ protected:
 	virtual void _draw(const float4x4& matrix) override = 0;
 
 public:
-	DirectX::BoundingBox getLocalBoundingBox() const override;
+	virtual DirectX::BoundingBox getLocalBoundingBox() const override;
 
 	ExplosionToolType getToolType() const;
 	// handles activation/deactivation of tool

@@ -1,0 +1,36 @@
+#pragma once
+#include "MovementTool.h"
+#include "Sound.h"
+
+class JetpackTool : public MovementTool {
+private:
+	bool m_active = false;
+	const float m_maxCharge = 3.f; // seconds of use time before needing to recharge
+	float m_charge = m_maxCharge;
+	const float m_force = 25.f;
+	const float m_desiredVelY = 2.5f;
+
+	const float m_chargeDelayDuration = 2.f;
+	float m_chargeDelayTimer = 0.f;
+
+	const float m_dashForce = 7.f;
+	const float m_dashChargeCost = m_maxCharge / 4.f;
+	const float m_dashDuration = 0.35f;
+	float m_dashTimer = 0.f;
+	float3 m_dashForceDir;
+
+	Sound m_thrusterSound;
+
+private:
+	void _draw(const float4x4& matrix) override;
+	void _update(double dt) override;
+
+public:
+	/* Public MovementTool Interface */
+	void updateInteraction(double dt) override;
+	void reset() override;
+	bool isMovementActive() const override;
+	/* ------------------------------ */
+
+	JetpackTool(CharacterController& controller);
+};

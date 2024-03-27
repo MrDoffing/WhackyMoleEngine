@@ -14,6 +14,7 @@
 #include "Pickaxe.h"
 #include "CharacterController.h"
 #include "ExplosionTool.h"
+#include "MovementTool.h"
 
 class PlayerClient : public GameObject, public IPlayer, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener, physx::PxQueryFilterCallback
 {
@@ -60,8 +61,8 @@ private:
 
 	// Tools
 	Pickaxe m_pickaxe;
-	GrapplingHook m_grapplingHook;
 	std::unique_ptr<ExplosionTool> m_explosionTool;
+	std::unique_ptr<MovementTool> m_movementTool;
 
 	// Tool bobbing
 	float3 m_toolBobbingPosOffset = float3(0.f);
@@ -94,7 +95,6 @@ private:
 	float m_jumpMaxTime = 0.25f; // how long in seconds after the player leaves the ground that he can still jump
 	float m_jumpTimer = m_jumpMaxTime; // countdown timer for the jump
 	const float m_jumpForce = 4.f;
-	const float m_dashForce = 4.f;
 
 	bool m_collisionsOnMove = false; // any collisions in controller::move 
 	float3 m_latestCollisionNormal; // latest collision normal in controller::move 
@@ -104,9 +104,6 @@ private:
 	Sound m_regenHealthSound;
 
 	// Private event functions
-	void sendHookReachabilityToHUD();
-	void sendHookCooldownToHUD();
-	void sendHookChargesToHUD();
 	void sendHealthFeedback();
 	void sendMineralsToHUD();
 	void onEvent(const Event* e);

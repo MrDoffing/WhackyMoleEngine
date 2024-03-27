@@ -238,3 +238,22 @@ void Controls::resetDefaults()
 	}
 }
 
+float3 Controls::getHorizontalMovementInput()
+{
+	GP* gp = GP::getInstance();
+	float3 horizontalMovement;
+	horizontalMovement = float3(
+		float(Controls::controlDown(Controls::RIGHT) - Controls::controlDown(Controls::LEFT)),
+		0,
+		float(Controls::controlDown(Controls::FORWARD) - Controls::controlDown(Controls::BACKWARD)));
+	if (horizontalMovement.Length() > 0.f) {
+		// Note: Dont need to set 'm_usingGamePad' as it will be handled in Controls::controlDown func.
+		horizontalMovement.Normalize();
+	}
+	else if (gp->leftStickX() != 0.0f || gp->leftStickY() != 0.0f) {
+		m_this.m_usingGamePad = true;
+		horizontalMovement = float3(gp->leftStickX(), 0, gp->leftStickY());
+	}
+	return horizontalMovement;
+}
+

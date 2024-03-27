@@ -1744,7 +1744,8 @@ void BotPlayer::dealDamage(float damage, ClientID sourceID, NetShared::DamageTyp
 }
 
 BotPlayer::BotPlayer(ClientID clientId, std::string name, float3 color) :
-	GameObject(Identifier::GetClassID<BotPlayer>(), PhysicsType::Kinematic)
+	GameObject(Identifier::GetClassID<BotPlayer>(), PhysicsType::Kinematic),
+	CharacterController(*this)
 {
 	m_clientId = clientId;
 	m_name = name;

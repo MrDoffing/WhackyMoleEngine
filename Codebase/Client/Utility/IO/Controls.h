@@ -70,6 +70,9 @@ public:
 	// Reset default bindings
 	static void resetDefaults();
 
+	// Returns normalized X and Z movement (Y is always zero) either from keyboard, gamepad stick or gamepad button input. 
+	static float3 getHorizontalMovementInput();
+
 private:
 	Function m_defaultBindings[ControlFunction::NR_OF_CONTROLS];
 	Function m_bindings[ControlFunction::NR_OF_CONTROLS];
