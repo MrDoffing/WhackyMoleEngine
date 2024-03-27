@@ -29,6 +29,8 @@ private:
 	const float m_blastDamage_heavy = 2.f / 3;
 	const float m_blastDamage_light = 1.f / 3;
 
+	const float m_knockbackStrength = 2.0f; // Knockback force (multiplied with normalized direction)
+
 	const float m_rocketRadius = 0.1f; // radius of rocket
 	const float m_rocketLength = 0.3f; // length of rocket
 

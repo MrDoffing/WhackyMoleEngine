@@ -110,9 +110,11 @@ void BotPlayer::onEvent(const Event* e)
 
 		if (data->botID == m_clientId)
 		{
-			std::cout << "Bot Knockback, Strength: " << data->knockback.Length() << " ";
-			ErrorLogger::logFloat3("Direction", data->knockback);
 			CharacterController::addForce(data->knockback);
+			m_knockbackFrictionTimer = m_knockbackNoFrictionTime;
+
+			/*std::cout << "Bot Knockback, Strength: " << data->knockback.Length() << " ";
+			ErrorLogger::logFloat3("Direction", data->knockback);*/
 		}
 	}
 }
@@ -546,7 +548,7 @@ void BotPlayer::updateState(double dt)
 						// damage player
 						float3 knockback = targetPosition - getPosition();
 						knockback.Normalize();
-						playerTarget->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe, knockback);
+						playerTarget->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe, knockback * m_pickaxeKnockBackStrength);
 						// use pickaxe
 						usePickaxe();
 					}
@@ -600,7 +602,7 @@ void BotPlayer::updateState(double dt)
 						// damage player
 						float3 knockback = targetPosition - getPosition();
 						knockback.Normalize();
-						playerTarget->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe, knockback);
+						playerTarget->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe, knockback * m_pickaxeKnockBackStrength);
 						// use pickaxe
 						usePickaxe();
 					}
@@ -1084,7 +1086,7 @@ void BotPlayer::move(float3 dir, float dt, physx::PxControllerFilters filter)
 	bool flatGround = m_latestCollisionNormal.Dot(float3(0, 1, 0)) > m_slopeLimit; // is on flat ground
 	bool collidedWithGround = (flags & physx::PxControllerCollisionFlag::eCOLLISION_DOWN || flags & physx::PxControllerCollisionFlag::eCOLLISION_SIDES);
 
-	if (collidedWithGround)
+	if (collidedWithGround && m_knockbackFrictionTimer <= 0.0f)
 	{
 		m_timeInAir = 0.f;
 		if (flatGround) {
@@ -1100,6 +1102,9 @@ void BotPlayer::move(float3 dir, float dt, physx::PxControllerFilters filter)
 		m_movementState = MovementState::Air;
 		m_timeInAir += (float)dt;
 	}
+
+	if (m_knockbackFrictionTimer > 0.0f)
+		m_knockbackFrictionTimer -= dt;
 
 	physx::PxExtendedVec3 characterPosition = m_characterController->getPosition();
 	characterPosition.y -= m_capsuleOffset; // offset to bottom of capsule

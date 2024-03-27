@@ -172,9 +172,11 @@ void PlayerClient::onEvent(const Event* e)
 	if (KnockBackEvent::getEventID() == id)
 	{
 		const KnockBackEvent* data = static_cast<const KnockBackEvent*>(e);
-		std::cout << "Knockback, Strength: " << data->knockback.Length() << " ";
-		ErrorLogger::logFloat3("Direction", data->knockback);
 		CharacterController::addForce(data->knockback);
+		m_knockbackFrictionTimer = m_knockbackNoFrictionTime;
+
+		/*std::cout << "Knockback, Strength: " << data->knockback.Length() << " ";
+		ErrorLogger::logFloat3("Direction", data->knockback);*/
 	}
 }
 
@@ -477,6 +479,7 @@ void PlayerClient::update(double dt)
 		// Handle Explosion Tool on Death
 		if (m_explosionTool.get())
 			m_explosionTool->reset(); // reset on death
+		m_knockbackFrictionTimer = 0.0f;
 	}
 
 	if (m_dead)
@@ -659,7 +662,7 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 
 	// Check landing
 	bool flatGround = m_latestCollisionNormal.Dot(float3(0, 1, 0)) > m_slopeLimit; // is on flat ground
-	bool hasControlOfMovement = (m_movementTool.get() == nullptr || !m_movementTool->isMovementActive()); // player will slide if movement tool is active
+	bool hasControlOfMovement = ((m_movementTool.get() == nullptr || !m_movementTool->isMovementActive()) && m_knockbackFrictionTimer <= 0.0f); // player will slide if movement tool is active
 	bool collidedWithGround = (flags & physx::PxControllerCollisionFlag::eCOLLISION_DOWN || flags & physx::PxControllerCollisionFlag::eCOLLISION_SIDES);
 
 	if (collidedWithGround && flatGround && hasControlOfMovement)
@@ -679,6 +682,9 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 		m_airTime += dt;
 		m_onGround = false;
 	}
+
+	if (m_knockbackFrictionTimer > 0.0f)
+		m_knockbackFrictionTimer -= dt;
 
 	physx::PxExtendedVec3 newPosition = m_characterController->getPosition();
 	GameObject::setPosition(float3((float)newPosition.x, (float)newPosition.y, (float)newPosition.z));
@@ -1112,7 +1118,7 @@ void PlayerClient::sweepForEnemyPlayers()
 						float pickaxeDamage = m_pickaxe.getStats().damage;
 						float3 knockback = tempEnemy->getPosition() - this->getPosition();
 						knockback.Normalize();
-						tempEnemy->dealDamage(pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, knockback * 5.f);
+						tempEnemy->dealDamage(pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, knockback * m_pickaxeKnockBackStrength);
 						tempEnemy->setHit(true);
 						// Dispatch hitmarker event
 						RenderHitMarkerEvent event;
@@ -1130,7 +1136,7 @@ void PlayerClient::sweepForEnemyPlayers()
 						float pickaxeDamage = m_pickaxe.getStats().damage;
 						float3 knockback = tempBot->getBodyPosition() - this->getPosition();
 						knockback.Normalize();
-						tempBot->dealDamage(pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, knockback * 5.f);
+						tempBot->dealDamage(pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, knockback * m_pickaxeKnockBackStrength);
 						// Dispatch hitmarker event
 						RenderHitMarkerEvent event;
 						event.dispatch();

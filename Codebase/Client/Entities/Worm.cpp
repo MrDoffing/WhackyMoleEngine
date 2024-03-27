@@ -152,7 +152,11 @@ void Worm::onAttack(ClientID clientID, float damage)
 
 	// do damage
 	if (clientID == Client::getInstance()->getClientId()) // if me
-		getScene()->getPlayer().dealDamage(damage, clientID, NetShared::DamageType::Bug, float3(0, 0, 0));
+	{
+		float3 knockback = getScene()->getPlayer().getPosition() - m_armaturePoints[0].getPosition();
+		knockback.Normalize();
+		getScene()->getPlayer().dealDamage(damage, clientID, NetShared::DamageType::Bug, knockback * m_knockbackStrength);
+	}
 
 	if (isHost())
 	{

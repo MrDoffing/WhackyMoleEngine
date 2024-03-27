@@ -655,13 +655,13 @@ void Client::onMessage(int id, DataStream receivedPacket)
 			hitmark.dispatch();
 		}
 
-		if (damageInfo.targetID == getClientId())
+		if (damageInfo.targetID == getClientId() && damageInfo.dmg > 0.0f)
 		{
 			KnockBackEvent knockBack;
 			knockBack.knockback = damageInfo.knockback;
 			knockBack.dispatch();
 		}
-		if (isHost())
+		else if (isHost() && damageInfo.dmg > 0.0f)
 		{
 			BotKnockBackEvent botKnockBack;
 			botKnockBack.botID = damageInfo.targetID;
