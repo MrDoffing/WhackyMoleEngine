@@ -106,6 +106,14 @@ bool intersectSphere_volumetric(float3 rayPoint, float3 rayDir, float3 spherePoi
         return false;
 }
 
+#define INTEGRAL_STEPS 5
+float sampleRadianceOnPoint(float x, float y, float lightRadius, float attenuationFactor) {
+    float distToOrigin = length(float2(x, y));
+    float normDist = distToOrigin / lightRadius;
+    float radiance = exp(-normDist * attenuationFactor) * (1.f - normDist);
+    return radiance;
+}
+
 float4 main(v2p ip) : SV_TARGET
 {
     float2 uv = ip.hPos.xy / cb_size.xy;
@@ -128,61 +136,93 @@ float4 main(v2p ip) : SV_TARGET
         float2 t = float2(0, 0);
         if (intersectSphere_volumetric(rayPos, rayDir, light.position, light.radius, t) && t.x < distanceToCam)
         {
+            float collBeginT = t.x;
+            float collEndT = t.y;
             t.y = min(distanceToCam, t.y);
             
-            int samples = cb_vls_pointlight_samples;
-            rayPos = rayDir * t.x;
-            float3 rayStep = rayDir * (t.y - t.x) / (samples - 1);
-            float stepLength = length(rayStep);
-            for (int s = 0; s < samples; s++)
-            {
-                //float3 volLight = light.color * light.intensity;
-                //float lightDistNorm = (length(light.position - rayPos) / light.radius);
-                //float scatteringPropNorm = (length(rayPos) * cb_vls_scatteringDeltaDistance / light.radius);
-                //volLight *= exp(-lightDistNorm * cb_vls_pointlight_absorbptionCoefficient) * (1 - lightDistNorm); // amount that reaches ray point
-                //volLight *= 1.f - exp(-scatteringPropNorm * cb_vls_pointlight_absorbptionCoefficient) * (1 - scatteringPropNorm); // amount that scatters from fog
-                //volLight *= exp(-length(rayPos) * cb_vls_absorbptionCoefficient_toEye); // amount that reaches eye
-                //volumetricFogCol += volLight * stepLength;
+            /* Cheapest algorithm but doesnt consider background geometry and therefore produce ugly results if there is any occluding geometry. */
+            //if (0) { // analytical approximation algorithm (calcs radiance along entire sphere collision)
+            //    float3 shortestDistToLight = length(light.position - (collBeginT + collEndT) / 2.f * rayDir + rayPos);
+            //    float approxInput = shortestDistToLight / light.radius;
+            //    float constantW = 1.7f;
+            //    float constantH = 0.735758882343f;
+            //    float normApproxRadiance = exp(-approxInput * approxInput * constantW * constantW) * constantH * (1.f - approxInput * approxInput);
+            //    float radiance = normApproxRadiance * light.radius; // scales linearly with radius
+            //    float perpTexelWidth = texelStep * length(light.position);
+            //    float lightAttenuation = exp(-length(light.position) * cb_vls_absorbptionCoefficient_toEye);
+            //    float marchingCubeAlgRadianceTransformFactor = 0.021f; // factor to get same effect as marching cube algorithm
+            //    volumetricFogCol += light.color * radiance * (perpTexelWidth / light.radius) * lightAttenuation * marchingCubeAlgRadianceTransformFactor;
+            //}
+            if (1) { // analytical algorithm with riemann sum apporximation (calcs radiance from collision entry to collision exit (or background geometry if closer))
+                float midT = (collBeginT + collEndT) / 2.f;
+                float shortestDistToLight = length(light.position - midT * rayDir + rayPos);
+                float integralBegin = t.x - midT;
+                float integralEnd = t.y - midT;
+                float integralLength = integralEnd - integralBegin;
+                float integralStep = integralLength / float(INTEGRAL_STEPS - 1);
+                float integralSamples[INTEGRAL_STEPS];
+                for (int i = 0; i < INTEGRAL_STEPS; i++) {
+                    integralSamples[i] = sampleRadianceOnPoint(integralBegin + integralStep * i, shortestDistToLight, light.radius, 1.f /*cb_vls_pointlight_absorbptionCoefficient*/);
+                }
+                float radianceRiemannSum = 0.f;
+                for (int i = 0; i < INTEGRAL_STEPS - 1; i++) {
+                    float minSample = min(integralSamples[i + 0], integralSamples[i + 1]);
+                    float maxSample = max(integralSamples[i + 0], integralSamples[i + 1]);
+                    radianceRiemannSum += minSample + (maxSample - minSample) * 0.5f;
+                }
+                float perpTexelWidth = texelStep * length(light.position);
+                float lightAttenuation = exp(-length(light.position) * cb_vls_absorbptionCoefficient_toEye);
+                float radiance = integralStep * radianceRiemannSum;
+                float marchingCubeAlgRadianceTransformFactor = 0.021f; // factor to get same effect as marching cube algorithm
+                volumetricFogCol += light.color * radiance * (perpTexelWidth / light.radius) * lightAttenuation * marchingCubeAlgRadianceTransformFactor;
+            }
+            if (0) { // marching cube algorithm
+                int samples = cb_vls_pointlight_samples;
+                rayPos = rayDir * t.x;
+                float3 rayStep = rayDir * (t.y - t.x) / (samples - 1);
+                float stepLength = length(rayStep);
+                for (int s = 0; s < samples; s++)
+                {
+                    // Vector parameters
+                    float3 deltaLinePos = rayPos + rayStep / 2.f;
+                    float3 deltaLineToEye = -deltaLinePos;
+                    float deltaLineToEyeLength = length(deltaLineToEye);
+                    deltaLineToEye /= deltaLineToEyeLength; // normalize
+                    float3 deltaLineToLight = light.position - rayPos;
+                    float deltaLineToLightLength = length(deltaLineToLight);
+                    deltaLineToLight /= deltaLineToLightLength;
 
-                // Vector parameters
-                float3 deltaLinePos = rayPos + rayStep / 2.f;
-                float3 deltaLineToEye = -deltaLinePos;
-                float deltaLineToEyeLength = length(deltaLineToEye);
-                deltaLineToEye /= deltaLineToEyeLength; // normalize
-                float3 deltaLineToLight = light.position - rayPos;
-                float deltaLineToLightLength = length(deltaLineToLight);
-                deltaLineToLight /= deltaLineToLightLength;
+                    // base strength
+                    float3 volLight = light.intensity * light.color;
 
-                // base strength
-                float3 volLight = light.intensity * light.color;
+                    // Factor of light on delta line
+                    float3 p1 = rayPos; // start pos on delta line
+                    float3 p2 = rayPos + rayStep; // end pos on delta line
+                    float angleBetweenDeltaLinePoints = acos(clamp(dot(normalize(p1 - light.position), normalize(p2 - light.position)), -1, 1)); // angle between delta line points
+                    volLight *= angleBetweenDeltaLinePoints / (3.1415f * 2.f); // delta line factor
 
-                // Factor of light on delta line
-                float3 p1 = rayPos; // start pos on delta line
-                float3 p2 = rayPos + rayStep; // end pos on delta line
-                float angleBetweenDeltaLinePoints = acos(clamp(dot(normalize(p1 - light.position), normalize(p2 - light.position)), -1, 1)); // angle between delta line points
-                volLight *= angleBetweenDeltaLinePoints / (3.1415f * 2.f); // delta line factor
+                    // Amount of light that reaches delta line
+                    float lightDistNorm = saturate(deltaLineToLightLength / light.radius); // normalize by radius
+                    volLight *= exp(-lightDistNorm * cb_vls_pointlight_absorbptionCoefficient) * (1 - lightDistNorm);
 
-                // Amount of light that reaches delta line
-                float lightDistNorm = saturate(deltaLineToLightLength / light.radius); // normalize by radius
-                volLight *= exp(-lightDistNorm * cb_vls_pointlight_absorbptionCoefficient) * (1 - lightDistNorm);
+                    // Amount of light that scatter along delta line
+                    float scatterDeltaDist = texelStep * deltaLineToEyeLength; // delta line thickness
+                    float scatterDeltaNormDist = saturate(scatterDeltaDist / light.radius); // normalize dist by light radius
+                    float scatterRadiance = 1.0f - exp(-scatterDeltaNormDist * cb_vls_pointlight_absorbptionCoefficient) * (1.0f - scatterDeltaNormDist); // amount that scatter along delta line.
 
-                // Amount of light that scatter along delta line
-                float scatterDeltaDist = texelStep * deltaLineToEyeLength; // delta line thickness
-                float scatterDeltaNormDist = saturate(scatterDeltaDist / light.radius); // normalize dist by light radius
-                float scatterRadiance = 1.0f - exp(-scatterDeltaNormDist * cb_vls_pointlight_absorbptionCoefficient) * (1.0f - scatterDeltaNormDist); // amount that scatter along delta line.
+                    // Amount of scattered light that get reflected back to eye
+                    float scatterDotToEye = dot(normalize(light.position - deltaLinePos), normalize(-deltaLinePos));
+                    float scatterAngleCoefficient = map(pow(saturate(scatterDotToEye), 1), 0, 1, 0.3f, 1); // Mie Scattering
+                    volLight *= scatterRadiance * scatterAngleCoefficient;
 
-                // Amount of scattered light that get reflected back to eye
-                float scatterDotToEye = dot(normalize(light.position - deltaLinePos), normalize(-deltaLinePos));
-                float scatterAngleCoefficient = map(pow(saturate(scatterDotToEye), 1), 0, 1, 0.3f, 1); // Mie Scattering
-                volLight *= scatterRadiance * scatterAngleCoefficient;
+                    // Amount of reflected light that reaches eye
+                    volLight *= exp(-deltaLineToEyeLength * cb_vls_absorbptionCoefficient_toEye);
 
-                // Amount of reflected light that reaches eye
-                volLight *= exp(-deltaLineToEyeLength * cb_vls_absorbptionCoefficient_toEye);
+                    // Accumulate light
+                    volumetricFogCol += volLight;
 
-                // Accumulate light
-                volumetricFogCol += volLight;
-            
-                rayPos += rayStep;
+                    rayPos += rayStep;
+                }
             }
         }
     }
