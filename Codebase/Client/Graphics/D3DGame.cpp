@@ -118,21 +118,23 @@ bool D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight
 
 		return false;
 	}
-	if (!SteamAPI_Init())
-	{
-		std::cout << "Fatal Error: Steam must be running to play this game (SteamAPI_Init() failed)." << std::endl;
-		return false;
-	}
-	// Ensure that the user has logged into Steam. This will always return true if the game is launched
-	// from Steam, but if Steam is at the login prompt when you run your game from the debugger, it
-	// will return false.
-	if (!SteamUser()->BLoggedOn())
-	{
-		std::cout << "Fatal Error: Steam user must be logged in to play this game (SteamUser()->BLoggedOn() returned false)." << std::endl;
-		return false;
-	}
 
-	SteamNetworkingSockets()->InitAuthentication(); // needed to connect to server
+	if (SteamAPI_Init())
+	{
+		// Ensure that the user has logged into Steam. This will always return true if the game is launched
+		// from Steam, but if Steam is at the login prompt when you run your game from the debugger, it
+		// will return false.
+		if (SteamUser()->BLoggedOn())
+		{
+			SteamNetworkingSockets()->InitAuthentication(); // needed to connect to server
+			Client::getInstance()->m_steamConnected = true;
+		}	
+		else
+			ErrorLogger::logError("Fatal Error: Steam user must be logged in to play this game (SteamUser()->BLoggedOn() returned false).");
+	}
+	else
+		ErrorLogger::logError("Fatal Error: Steam must be running to play this game (SteamAPI_Init() failed).");
+	
 
 	return true;
 }

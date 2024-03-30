@@ -99,6 +99,10 @@ private:
 	bool m_collisionsOnMove = false; // any collisions in controller::move 
 	float3 m_latestCollisionNormal; // latest collision normal in controller::move 
 
+	const float m_pickaxeKnockBackStrength = 2.0f; // Knockback force (multiplied with normalized direction)
+	const float m_knockbackNoFrictionTime = 0.3f; // Total duration without friction after knockback event
+	float m_knockbackFrictionTimer = 0.0f;
+
 	// Sounds
 	Sound m_takeDamageSound;
 	Sound m_regenHealthSound;
@@ -183,5 +187,5 @@ public:
 	int getBagScore() const override;
 	int getBankScore() const override;
 	bool isAlive() const override;
-	void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType) override;
+	void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback) override;
 };

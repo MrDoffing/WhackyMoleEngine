@@ -14,5 +14,5 @@ public:
 	virtual int getBankScore() const = 0;
 	virtual bool isAlive() const = 0;
 
-	virtual void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType) = 0;
+	virtual void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback) = 0;
 };

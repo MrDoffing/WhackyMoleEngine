@@ -36,6 +36,8 @@ private:
 	const float m_blastDamage_heavy = 2.f / 3;
 	const float m_blastDamage_light = 1.f / 3;
 
+	const float m_knockbackStrength = 5.0f; // Knockback force (multiplied with normalized direction)
+
 	// network syncing params
 	float3 m_syncPosition; // position received from network (will interpolate)
 	DirectX::SimpleMath::Quaternion m_syncRotation; // rotation received from network (will interpolate)

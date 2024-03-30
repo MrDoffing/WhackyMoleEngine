@@ -103,6 +103,20 @@ void BotPlayer::initMineralBagParticleSystem()
 
 void BotPlayer::onEvent(const Event* e)
 {
+	EventID id = e->getID();
+	if (BotKnockBackEvent::getEventID() == id)
+	{
+		const BotKnockBackEvent* data = static_cast<const BotKnockBackEvent*>(e);
+
+		if (data->botID == m_clientId)
+		{
+			CharacterController::addForce(data->knockback);
+			m_knockbackFrictionTimer = m_knockbackNoFrictionTime;
+
+			/*std::cout << "Bot Knockback, Strength: " << data->knockback.Length() << " ";
+			ErrorLogger::logFloat3("Direction", data->knockback);*/
+		}
+	}
 }
 
 void BotPlayer::calcPath(float3 endPosition)
@@ -532,7 +546,9 @@ void BotPlayer::updateState(double dt)
 					}
 					else {
 						// damage player
-						playerTarget->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe);
+						float3 knockback = targetPosition - getPosition();
+						knockback.Normalize();
+						playerTarget->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe, knockback * m_pickaxeKnockBackStrength);
 						// use pickaxe
 						usePickaxe();
 					}
@@ -584,7 +600,9 @@ void BotPlayer::updateState(double dt)
 					}
 					else {
 						// damage player
-						playerTarget->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe);
+						float3 knockback = targetPosition - getPosition();
+						knockback.Normalize();
+						playerTarget->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe, knockback * m_pickaxeKnockBackStrength);
 						// use pickaxe
 						usePickaxe();
 					}
@@ -1068,7 +1086,7 @@ void BotPlayer::move(float3 dir, float dt, physx::PxControllerFilters filter)
 	bool flatGround = m_latestCollisionNormal.Dot(float3(0, 1, 0)) > m_slopeLimit; // is on flat ground
 	bool collidedWithGround = (flags & physx::PxControllerCollisionFlag::eCOLLISION_DOWN || flags & physx::PxControllerCollisionFlag::eCOLLISION_SIDES);
 
-	if (collidedWithGround)
+	if (collidedWithGround && m_knockbackFrictionTimer <= 0.0f)
 	{
 		m_timeInAir = 0.f;
 		if (flatGround) {
@@ -1084,6 +1102,9 @@ void BotPlayer::move(float3 dir, float dt, physx::PxControllerFilters filter)
 		m_movementState = MovementState::Air;
 		m_timeInAir += (float)dt;
 	}
+
+	if (m_knockbackFrictionTimer > 0.0f)
+		m_knockbackFrictionTimer -= dt;
 
 	physx::PxExtendedVec3 characterPosition = m_characterController->getPosition();
 	characterPosition.y -= m_capsuleOffset; // offset to bottom of capsule
@@ -1393,7 +1414,9 @@ void BotPlayer::onInitilization()
 	m_takeDamageSound.setSound("squeak");
 	m_deathSound.setSound("dogtoy");
 	m_quickPickDigSound.setSound("ChainsawActive");
+	m_quickPickDigSound.setCulling(false);
 	m_quickPickIdleSound.setSound("ChainsawIdle");
+	m_quickPickIdleSound.setCulling(false);
 }
 
 void BotPlayer::update(double dt)
@@ -1717,12 +1740,12 @@ bool BotPlayer::isAlive() const
 	return !m_dead;
 }
 
-void BotPlayer::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType)
+void BotPlayer::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback)
 {
 	if (Client::getInstance()->m_gameState == ClientGameState::offline)
 		takeDamage(damage);
 	else
-		Client::getInstance()->dealDamageToPlayer(getClientId(), damage, sourceID, damageType);
+		Client::getInstance()->dealDamageToPlayer(getClientId(), damage, sourceID, damageType, knockback);
 }
 
 BotPlayer::BotPlayer(ClientID clientId, std::string name, float3 color) :
@@ -1740,4 +1763,6 @@ BotPlayer::BotPlayer(ClientID clientId, std::string name, float3 color) :
 	setMass(10.0f);
 	setActorName("BotPlayer");
 	physicsActive(true);
+
+	attach<BotKnockBackEvent>();
 }

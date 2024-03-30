@@ -32,7 +32,7 @@ Sound::~Sound()
 		m_ac->m_playlist[index].setLooping(false);
 
 		ALenum state = m_ac->m_playlist[index].getState();
-		if (state == AL_PAUSED || state == AL_INITIAL)
+		if (state == AL_PAUSED)
 		{
 			m_ac->m_playlist[index].stop();
 		}
@@ -221,6 +221,38 @@ void Sound::setEffects(bool enable)
 	{
 		m_ac->m_playlist[index].setEffects(enable);
 	}
+}
+
+void Sound::setCulling(bool enable)
+{
+	m_data.cullingEnabled = enable;
+
+	int index = *m_id;
+	if (index >= 0)
+	{
+		m_ac->m_playlist[index].setCulling(enable);
+	}
+}
+
+bool Sound::isCullingEnabled() const
+{
+	return m_data.cullingEnabled;
+}
+
+void Sound::setCullingThreshold(float threshold)
+{
+	m_data.cullingThreshold = threshold;
+
+	int index = *m_id;
+	if (index >= 0)
+	{
+		m_ac->m_playlist[index].setCullingThreshold(threshold);
+	}
+}
+
+float Sound::getCullingThreshold() const
+{
+	return m_data.cullingThreshold;
 }
 
 void Sound::fadeIn(double time)

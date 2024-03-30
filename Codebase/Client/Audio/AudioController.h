@@ -4,6 +4,7 @@
 #include "EffectMixer.h"
 #include "AudioDebug.h"
 #include "AudioFileManager.h"
+#include "AudioDeviceManager.h"
 #include "SoundInstance.h"
 
 class AudioController 
@@ -17,9 +18,7 @@ private:
 
 	EffectMixer* m_effectMixer = nullptr;
 	AudioFileManager m_audioFileManager;
-
-	ALCdevice* m_audioDevice = nullptr;
-	ALCcontext* m_audioContext = nullptr;
+	AudioDeviceManager m_audioDeviceManager;
 
 	ALuint m_effectSlot = 0;
 	ALuint m_effect = 0;
@@ -77,7 +76,13 @@ public:
 	// This function is used to quickly and easily play a simple 3D sound once with some basic default
 	// values set for sound and obstruction attenuation. Position is also an absolute position in the
 	// world and not relative to the listener. For more control and complexity use the Sound class.
-	void quickPlay3D(std::string sound, float3 position, float volume = 1.0f, float pitch = 1.0f);
+	void quickPlay3D(std::string sound, float3 position, float volume = 1.0f, float pitch = 1.0f, float cullingThreshold = 0.01f);
+
+	// Sets the named device to current audio output device. To get available devices by name, use 
+	// the function getAvailableDevices
+	void setAudioDevice(const std::string& deviceName);
+	// Gets a vector containing the names of the available audio output devices
+	std::vector<std::string> getAvailableDevices() const;
 
 	void imGuiProperties(float dt);
 };

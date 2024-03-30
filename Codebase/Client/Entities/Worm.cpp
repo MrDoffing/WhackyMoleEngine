@@ -152,7 +152,11 @@ void Worm::onAttack(ClientID clientID, float damage)
 
 	// do damage
 	if (clientID == Client::getInstance()->getClientId()) // if me
-		getScene()->getPlayer().dealDamage(damage, clientID, NetShared::DamageType::Bug);
+	{
+		float3 knockback = getScene()->getPlayer().getPosition() - m_armaturePoints[0].getPosition();
+		knockback.Normalize();
+		getScene()->getPlayer().dealDamage(damage, clientID, NetShared::DamageType::Bug, knockback * m_knockbackStrength);
+	}
 
 	if (isHost())
 	{
@@ -1221,7 +1225,7 @@ void Worm::BodyPiece::update(const std::vector<Transformation>& skeleton, size_t
 			// play step sound
 			float stepPitch = RandomFloat(0.9f, 1.1f); // pitch variation
 			stepPitch *= Map(parentObject->m_desiredVelocity, parentObject->m_desiredVelocity_idle, parentObject->m_desiredVelocity_huntPlayer, 0.8f, 1.f); // pitch on speed
-			AudioController::getInstance()->quickPlay3D("BugStep", leg.desiredTarget, 1.f, stepPitch);
+			AudioController::getInstance()->quickPlay3D("BugStep", leg.desiredTarget, 1.f, stepPitch, 0.1f);
 		}
 
 		// render raycast start/end points (DEBUGGING)

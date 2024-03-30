@@ -49,6 +49,7 @@ Dynamite::Dynamite() : GameObject(Identifier::GetClassID<Dynamite>(), PhysicsTyp
 	m_explosionSound.setOcclusionMuffle(0.5f, 0.5f);
 	m_fuseSound.setSound("fuse");
 	m_fuseSound.setVolume(0.25f);
+	m_fuseSound.setCulling(false);
 	m_explosionSound.setSoundAttenuation(negativeExponentialAttenuation, 0.0f, 0.0f, true, 1.0f, 0.0f, 1.0f, 15.0f);
 	m_fuseSound.setSoundAttenuation(exponentialAttenuation, 0.57f, 1.0f, true, 1.0f, 0.0f, 0.0f, 15.0f);
 
@@ -192,7 +193,9 @@ void Dynamite::explode()
 	{
 		// Player takes damage based on how close they where to the bomb
 		float damage = getExplosionDamageByDistance(bombDistanceToPlayer);
-		scene->getPlayer().dealDamage(damage, m_owner, NetShared::DamageType::Dynamite);
+		float3 knockback = scene->getPlayer().getCenterPosition() - explosionPosition;
+		knockback.Normalize();
+		scene->getPlayer().dealDamage(damage, m_owner, NetShared::DamageType::Dynamite, knockback * m_knockbackStrength);
 		Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
 	}
 	//Check if any minerals are within blast radius
@@ -263,7 +266,9 @@ void Dynamite::explode()
 			float distToExplosion = (bot->getBodyPosition() - explosionPosition).Length();
 			if (distToExplosion <= m_blastRadius) {
 				float damage = getExplosionDamageByDistance(distToExplosion);
-				bot->dealDamage(damage, m_owner, NetShared::DamageType::Dynamite);
+				float3 knockback = bot->getBodyPosition() - explosionPosition;
+				knockback.Normalize();
+				bot->dealDamage(damage, m_owner, NetShared::DamageType::Dynamite, knockback * m_knockbackStrength);
 			}
 		}
 	}

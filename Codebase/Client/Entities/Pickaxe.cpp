@@ -53,7 +53,9 @@ void Pickaxe::init()
 		DrawableAnimation::RenderingSpace::ViewSpace);
 
 	m_quickPickIdle.setSound("ChainsawIdle");
+	m_quickPickIdle.setCulling(false);
 	m_quickPickActive.setSound("ChainsawActive");
+	m_quickPickActive.setCulling(false);
 	m_quickPickActive.setVolume(0.8f);
 
 	float defaultDamage = m_meleeWeaponSettings_default.damage;

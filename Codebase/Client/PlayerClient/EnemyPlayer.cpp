@@ -136,7 +136,9 @@ EnemyPlayer::EnemyPlayer(ClientID id, std::string name, float3 pos, DirectX::Sim
 	m_takeDamageSound.setSound("squeak");
 	m_deathSound.setSound("dogtoy");
 	m_quickPickDigSound.setSound("ChainsawActive");
+	m_quickPickDigSound.setCulling(false);
 	m_quickPickIdleSound.setSound("ChainsawIdle");
+	m_quickPickIdleSound.setCulling(false);
 
 	EventListener::attach<Event_PowerupEffect>();
 }
@@ -163,7 +165,9 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 	m_takeDamageSound.setSound("squeak");
 	m_deathSound.setSound("dogtoy");
 	m_quickPickDigSound.setSound("ChainsawActive");
+	m_quickPickDigSound.setCulling(false);
 	m_quickPickIdleSound.setSound("ChainsawIdle");
+	m_quickPickIdleSound.setCulling(false);
 
 	m_targetPos = this->getPosition();
 }
@@ -629,9 +633,9 @@ bool EnemyPlayer::isAlive() const
 	return m_health > 0.f;
 }
 
-void EnemyPlayer::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType)
+void EnemyPlayer::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback)
 {
-	Client::getInstance()->dealDamageToPlayer(getServerId(), damage, sourceID, damageType);
+	Client::getInstance()->dealDamageToPlayer(getServerId(), damage, sourceID, damageType, knockback);
 }
 
 void EnemyPlayer::setScoreInv(int score)

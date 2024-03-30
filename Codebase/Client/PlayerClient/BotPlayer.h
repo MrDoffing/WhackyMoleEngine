@@ -110,6 +110,9 @@ private:
 	float3 m_latestCollisionNormal; // temporary variable for catching collision event data generated from PxController::move.
 	bool m_waitForGround = false; //  sometimes gets stuck on slopes and therefore should do nothing until touched ground
 
+	const float m_knockbackNoFrictionTime = 0.3f; // Total duration without friction after knockback event
+	float m_knockbackFrictionTimer = 0.0f;
+
 	float m_digAreaCheck_dist = 0.25f;
 	float m_digAreaCheck_radius = 0.2f;
 	float m_digAreaCheck_digThreshold = 0.5f;
@@ -132,6 +135,7 @@ private:
 	const float m_digRadius = 0.4f; // destruction radius when damaging terrain
 
 	const float m_pickaxeDamage = 30.f;
+	const float m_pickaxeKnockBackStrength = 2.0f; // Knockback force (multiplied with normalized direction)
 	const float m_attackReach = 0.8f; // player and bot can reach 0.8 units with pickaxe.
 	const float m_bombThrowStrength = 5.f; // amount of velocity applied when thrown.
 	const float m_bombFuseTime = 1.5f; // ignite time until explosion.
@@ -306,7 +310,7 @@ public:
 	int getBagScore() const override;
 	int getBankScore() const override;
 	bool isAlive() const override;
-	void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType) override;
+	void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback) override;
 
 	BotPlayer(ClientID clientId = CLIENT_ID_NULL, std::string name = "", float3 color = float3::One);
 };

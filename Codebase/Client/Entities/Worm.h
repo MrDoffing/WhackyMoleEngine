@@ -154,6 +154,8 @@ private:
 	const float m_attackTime = 0.5f; // time between attacks
 	const float m_submissionTime = 3.f; // seconds until bug gives up on hunting player
 
+	const float m_knockbackStrength = 1.0f; // Knockback force (multiplied with normalized direction)
+
 	float m_attackTimer = 0; // attack cooldown timer
 	float m_outOfReachTimer = 0; // bug will give up on hunting player if it cant reach him
 	bool m_aggro = false;

@@ -28,6 +28,7 @@ private:
 		PrintEntry obstruction;
 		PrintEntry time;
 		PrintEntry effect;
+		PrintEntry culled;
 	};
 
 	SoundData m_data;
@@ -36,22 +37,26 @@ private:
 	ALuint m_source = 0;
 	float m_instanceVolume = 1.0f;
 	float m_instancePitch = 1.0f;
+	bool m_startPlaying = false;
 
 	float m_obstruction = 0.0f;
-	float m_maxObstructionDistance = 5.0f;
+	float m_maxObstructionDistance = 8.0f;
 
-	double m_debugDeleteTimer = 5.0f; // Used for debuging
+	double m_occlusionUpdateTimer = 0.0;
+	double m_debugDeleteTimer = 5.0;
 	float m_distance = 0.0f;
 	float m_currentTimeOffset = 0.0f;
+	bool m_haveBeenCulled = false;
 
 	double m_currentFadeInTime = 0.0f;
 	double m_maxFadeInTime = 0.0f;
 	double m_currentFadeOutTime = 0.0f;
 	double m_maxFadeOutTime = 0.0f;
 
+	void startPlaying();
 	void clearModifiers(float masterVolume, float effectsVolume, float musicVolume);
-	void applyAttenuation(const float3& listenerPosition);
-	void applyMuffle();
+	float getAttenuation(const float3& listenerPosition);
+	void applyMuffle(float& volume, float& pitch);
 	void updateFadeInOut(double dt);
 	bool updateDeleteTimer(double dt);
 
@@ -63,10 +68,10 @@ public:
 	void release();
 
 	void update(double dt, const float3& listenerPos, float masterVolume, float effectsVolume, float musicVolume);
+	bool removeSound() const;
 	bool printImGuiText(DebugPrintData& imGuiDebugData, bool deleted);
 
 	// OpenAL calls
-	void play();
 	void pause();
 	void stop();
 	ALenum getState() const;
@@ -83,6 +88,7 @@ public:
 	float getMaxGain() const;
 
 	// SoundData and member variables
+	void play();
 	ALuint getSource() const;
 	void setType(SoundType type);
 	SoundType getType() const;
@@ -98,6 +104,12 @@ public:
 	void setObstruction(float obstruction);
 	void setEffects(bool enable);
 	bool isEffectsEnabled() const;
+	void setCulling(bool enable);
+	bool isCullingEnabled() const;
+	void setCullingThreshold(float threshold);
+	float getCullingThreshold() const;
+	void setOcclusionTimer(double time);
+	double getOcclusionTimer() const;
 	void startFadeIn(double time);
 	void startFadeOut(double time);
 };

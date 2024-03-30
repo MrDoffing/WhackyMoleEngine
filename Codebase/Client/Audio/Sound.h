@@ -68,8 +68,14 @@ public:
 	// Set true or false if the sound should be effected by sound attenuation 
 	// and the environment (reverb/occlusion)
 	void setEffects(bool enable);
-	//void fadeIn(double time);
-	//void fadeOut(double time);
+	// Set true or false if the sound should be culled away when going below certain volume 
+	// threshold. This threshold is set with function setCullingThreshold.
+	void setCulling(bool enable);
+	bool isCullingEnabled() const;
+	// Sets a volume threshold (between 0 to 1) for modefiers like sound attenuation and occlusion which if a sound 
+	// goes below gets culled.
+	void setCullingThreshold(float threshold);
+	float getCullingThreshold() const;
 
 	bool isPlaying() const;
 	bool isLooping() const;

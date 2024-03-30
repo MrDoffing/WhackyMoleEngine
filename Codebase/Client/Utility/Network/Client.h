@@ -127,7 +127,7 @@ public:
 	//In-game events
 	void addScore(ClientID clientIdClaimer, int score);
 	void startDigAnimation();
-	void dealDamageToPlayer(ClientID id, float dmg, ClientID sourceID, NetShared::DamageType damageType);
+	void dealDamageToPlayer(ClientID id, float dmg, ClientID sourceID, NetShared::DamageType damageType, float3 knockback);
 	void dealDamageToMineral(NetworkID id, int dmg);
 	void addHealth(float health);
 	void depositMinerals(ClientID cidClaimer, int bankId, int nrOfMinerals);
@@ -307,6 +307,9 @@ public:
 
 	//If the game has teams in it
 	bool m_teams = false;
+
+	//True if Steam connection was succesful
+	bool m_steamConnected = false;
 };
 
 template<typename STRUCT>
