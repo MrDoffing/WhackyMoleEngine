@@ -116,7 +116,7 @@ EnemyPlayer::EnemyPlayer(ClientID id, std::string name, float3 pos, DirectX::Sim
 	m_grapplingHook.setEnemy();
 
 	m_headlamp.setLightCookie(m_headlampLightCookie);
-	m_headlamp.setShadowMapping();
+	m_headlamp.enableShadowMapping();
 	m_headlamp.setVolymetricLight(true);
 
 	m_animated_character.load("Mole.fbx");

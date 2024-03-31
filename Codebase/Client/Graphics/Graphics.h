@@ -134,7 +134,7 @@ private: // --- PRIVATE VARIABLES ---
 	struct VolymetricLightSettings {
 		int pointlight_samples = 6;
 		int spotlight_samples = 10;
-		float pointlight_fogIntensity = 20.f;
+		float pointlight_fogIntensity = 1.f;
 		float spotlight_fogIntensity = 100.f;
 		float absorbptionCoefficient_toEye = 0.2f;
 		float absorbptionCoefficient_pointlight = 1.f;
