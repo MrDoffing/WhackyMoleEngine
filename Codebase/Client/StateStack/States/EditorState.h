@@ -86,7 +86,6 @@ private:
 
 public:
 	EditorState();
-	~EditorState();
 
 	void init() override;
 	void update(double dt) override;

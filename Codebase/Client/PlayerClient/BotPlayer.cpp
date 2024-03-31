@@ -1398,7 +1398,7 @@ void BotPlayer::onInitilization()
 
 	// Headlamp
 	m_headlamp.setLightCookie(m_headlampLightCookie);
-	m_headlamp.enableShadowMapping();
+	m_headlamp.setShadowMapping();
 	m_headlamp.setVolymetricLight(true);
 
 	// Mole

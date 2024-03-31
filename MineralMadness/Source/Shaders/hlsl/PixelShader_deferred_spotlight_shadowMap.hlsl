@@ -185,8 +185,9 @@ float4 main(v2p ip) : SV_TARGET
         shadowMapUV.y = 1 - shadowMapUV.y; // flip Y uv
         float pixelDepth = lightViewPos.z;
         float shadowMapDepth = linearizeDepth(tex_shadow.Sample(smp, shadowMapUV).x) + SHADOW_BIAS;
-        if(pixelDepth < shadowMapDepth)
-            col += lighting_PBR(light, vpos, vnormal, albedo, roughness, metallicness);
+        float shadowColorFactor = pixelDepth < shadowMapDepth;
+                
+        col += lighting_PBR(light, vpos, vnormal, albedo, roughness, metallicness) * shadowColorFactor;
     }
     col *= exp(-length(vpos.xyz) * cb_vls_absorbptionCoefficient_toEye);
     return float4(col, 1);

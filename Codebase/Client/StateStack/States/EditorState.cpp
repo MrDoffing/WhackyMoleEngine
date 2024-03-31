@@ -336,11 +336,6 @@ EditorState::EditorState() : StateItem("EditorState")
 {
 }
 
-EditorState::~EditorState()
-{
-	Graphics::getInstance()->setEditorBackgroundAndGrid(false);
-}
-
 void EditorState::init()
 {
 	getEditorCamera().setPosition(float3(0, 1, 0));
@@ -627,7 +622,7 @@ void EditorState::play()
 
 void EditorState::pause()
 {
-	
+	Graphics::getInstance()->setEditorBackgroundAndGrid(false);
 }
 
 void EditorState::restart()

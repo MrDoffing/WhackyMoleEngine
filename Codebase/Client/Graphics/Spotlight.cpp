@@ -67,7 +67,7 @@ void Spotlight::setRadius(float radius)
 {
 	m_light->m_data.m_radius = radius;
 	m_light->m_data.m_intensity = SpotlightBufferData::calcIntensityFromRadius(radius);
-	m_light->m_camera.projectionProperties().m_farPlane = max(0.1f, radius);
+	m_light->m_camera.projectionProperties().m_farPlane = radius;
 	m_light->m_camera.projectionProperties().m_nearPlane = 0.1f;
 }
 
@@ -80,7 +80,7 @@ void Spotlight::setIntensity(float intensity)
 {
 	m_light->m_data.m_intensity = intensity;
 	m_light->m_data.m_radius = SpotlightBufferData::calcRadiusFromIntensity(intensity);
-	m_light->m_camera.projectionProperties().m_farPlane = max(1.f, m_light->m_data.m_radius);
+	m_light->m_camera.projectionProperties().m_farPlane = m_light->m_data.m_radius;
 	m_light->m_camera.projectionProperties().m_nearPlane = 0.1f;
 }
 
@@ -151,23 +151,11 @@ bool Spotlight::getVolymetricLight() const
 	return m_light->m_useVolymetricLight;
 }
 
-void Spotlight::enableShadowMapping(DirectX::XMINT2 depthViewSize)
+void Spotlight::setShadowMapping(DirectX::XMINT2 depthViewSize)
 {
 	createDSV(depthViewSize);
 	m_light->m_camera.projectionProperties().m_aspectRatio = (float)depthViewSize.x / depthViewSize.y;
 	m_light->m_useShadowMapping = true;
-}
-
-void Spotlight::disableShadowMapping() 
-{
-	m_light->m_useShadowMapping = false;
-	m_light->m_dsv_shadowMap.Reset();
-	m_light->m_srv_shadowMap.Reset();
-}
-
-bool Spotlight::usingShadowMapping() const 
-{
-	return m_light->m_useShadowMapping;
 }
 
 void Spotlight::draw()

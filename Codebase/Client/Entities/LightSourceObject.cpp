@@ -88,49 +88,40 @@ void LightSourceObject::imgui_edit()
 			SimpleImGui::ComboSelector("Type", m_type, LightSourceTypeStrings);
 			ImGui::Checkbox("Debug Lines", &m_showDebugLines);
 			if (m_type == LightSourceType::Pointlight) {
-				PointLight& light = m_pointlight;
-				float radius = light.getRadius();
+				float radius = m_pointlight.getRadius();
 				if (ImGui::SliderFloat("Radius", &radius, 0, 20))
-					light.setRadius(radius);
-				float intensity = light.getIntensity();
+					m_pointlight.setRadius(radius);
+				float intensity = m_pointlight.getIntensity();
 				if (ImGui::SliderFloat("Intensity", &intensity, 0, 30))
-					light.setIntensity(intensity);
-				float3 color = light.getColor();
+					m_pointlight.setIntensity(intensity);
+				float3 color = m_pointlight.getColor();
 				if (ImGui::ColorEdit3("Color", (float*)(&color)))
-					light.setColor(color);
+					m_pointlight.setColor(color);
 			}
 			else if (m_type == LightSourceType::Spotlight) {
-				Spotlight& light = m_spotlight;
-				float radius = light.getRadius();
+				float radius = m_spotlight.getRadius();
 				if (ImGui::SliderFloat("Radius", &radius, 0, 20))
-					light.setRadius(radius);
-				float intensity = light.getIntensity();
+					m_spotlight.setRadius(radius);
+				float intensity = m_pointlight.getIntensity();
 				if (ImGui::SliderFloat("Intensity", &intensity, 0, 50))
-					light.setIntensity(intensity);
-				float3 color = light.getColor();
+					m_pointlight.setIntensity(intensity);
+				float3 color = m_pointlight.getColor();
 				if (ImGui::ColorEdit3("Color", (float*)(&color)))
-					light.setColor(color);
-				//float angle = RadianToDegree(light.getAngle());
+					m_pointlight.setColor(color);
+				//float angle = RadianToDegree(m_spotlight.getAngle());
 				//if (ImGui::SliderAngle("Angle", &angle, 0, 179))
-				//	light.setAngle(DegreeToRadian(angle));'
-				float angle = (light.getAngle());
+				//	m_spotlight.setAngle(DegreeToRadian(angle));'
+				float angle = (m_spotlight.getAngle());
 				if (ImGui::SliderAngle("Angle", &angle, 0, 179))
-					light.setAngle((angle));
-				float falloff = light.getFalloffPower();
+					m_spotlight.setAngle((angle));
+				float falloff = m_spotlight.getFalloffPower();
 				if (ImGui::SliderFloat("Falloff", &falloff, 0, 20))
-					light.setFalloffPower(falloff);
-				bool volumetricLight = light.getVolymetricLight();
+					m_spotlight.setFalloffPower(falloff);
+				bool volumetricLight = m_spotlight.getVolymetricLight();
 				if (ImGui::Checkbox("Volumetric Light", &volumetricLight))
-					light.setVolymetricLight(volumetricLight);
+					m_spotlight.setVolymetricLight(volumetricLight);
 				if (ImGui::InputText("Light Cookie", &m_lightCookie, ImGuiInputTextFlags_EnterReturnsTrue))
-					light.setLightCookie(m_lightCookie);
-				bool useShadowMapping = light.usingShadowMapping();
-				if (ImGui::Checkbox("Shadow Mapping", &useShadowMapping)) {
-					if (useShadowMapping)
-						light.enableShadowMapping();
-					else
-						light.disableShadowMapping();
-				}
+					m_spotlight.setLightCookie(m_lightCookie);
 			}
 
 			ImGui::EndTabItem();

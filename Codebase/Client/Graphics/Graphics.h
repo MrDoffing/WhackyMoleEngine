@@ -77,6 +77,9 @@ private: // --- PRIVATE VARIABLES ---
 		Deferred_GlowHorizontal,
 		Deferred_GlowVertical,
 		Deferred_SmallDepth,
+		Deferred_VolumetricLight,
+		Deferred_VolumetricLightBlurred,
+		Deferred_VolumetricLightDepth,
 		Deferred_Summarise,
 		Deferred_Summarise_FXAA,
 		Deferred_Summarise_Gamma,
@@ -109,6 +112,8 @@ private: // --- PRIVATE VARIABLES ---
 	ShaderSet m_shader_deferredAmbient;
 	ShaderSet m_shader_deferredPointLight;
 	ShaderSet m_shader_deferredPointLight_volumetric;
+	ShaderSet m_shader_deferred_volumetricDepth;
+	ShaderSet m_shader_deferred_volumetricBlurring;
 	ShaderSet m_shader_deferredSpotlight;
 	ShaderSet m_shader_deferredCookieSpotlight;
 	ShaderSet m_shader_deferredSpotlight_volymetricLight;
@@ -129,8 +134,8 @@ private: // --- PRIVATE VARIABLES ---
 	struct VolymetricLightSettings {
 		int pointlight_samples = 6;
 		int spotlight_samples = 10;
-		float pointlight_fogIntensity = 0.35f;
-		float spotlight_fogIntensity = 5.f;
+		float pointlight_fogIntensity = 20.f;
+		float spotlight_fogIntensity = 100.f;
 		float absorbptionCoefficient_toEye = 0.2f;
 		float absorbptionCoefficient_pointlight = 1.f;
 		float absorbptionCoefficient_spotlight = 1.f;
@@ -286,6 +291,8 @@ private:
 	void drawDeferredPointLights_volumetric();
 	void drawDeferredSpotlights();
 	void drawDeferredVolumetricFog();
+	void drawDeferredVolumetricBlurring();
+	void drawDeferredVolumetricDepth();
 	void drawDeferredPointLightHeatmap();
 	void drawDeferredSpotlightHeatmap();
 

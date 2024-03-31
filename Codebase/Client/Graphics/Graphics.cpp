@@ -431,8 +431,8 @@ void Graphics::drawDeferredPointLights()
 void Graphics::drawDeferredPointLights_volumetric()
 {
 	// Bind BackBuffer, DepthBuffer and viewport
-	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), m_depthBufferDSV.Get());
-	D3D11_TEXTURE2D_DESC tex2D_desc = Graphics3D::getTexture2DDescription(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
+	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_VolumetricLight].GetAddressOf(), m_depthBufferDSV.Get());
+	D3D11_TEXTURE2D_DESC tex2D_desc = Graphics3D::getTexture2DDescription(m_deferredRTVs[DeferredResource::Deferred_VolumetricLight]);
 	D3D11_VIEWPORT viewport;
 	viewport.Width = (FLOAT)tex2D_desc.Width;
 	viewport.Height = (FLOAT)tex2D_desc.Height;
@@ -515,6 +515,89 @@ void Graphics::drawDeferredPointLights_volumetric()
 	}
 }
 
+void Graphics::drawDeferredVolumetricBlurring()
+{
+	// Bind BackBuffer, DepthBuffer and viewport
+	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_VolumetricLightBlurred].GetAddressOf(), m_depthBufferDSV.Get());
+	Graphics3D::RSSetViewports(1, &m_viewport);
+
+	// Bind States
+	float blendFactor[4] = { 0 };
+	Graphics3D::OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
+	Graphics3D::OMSetDepthStencilState(m_commonStates->DepthNone(), 1);
+	Graphics3D::RSSetState(m_commonStates->CullCounterClockwise());
+
+	// Bind Shader
+	m_shader_deferred_volumetricBlurring.bindShadersAndLayout();
+
+	// Bind Deferred Views
+	Graphics3D::PSSetShaderResources(0, 1, m_deferredSRVs[DeferredResource::Deferred_VolumetricLight].GetAddressOf());
+	Graphics3D::PSSetShaderResources(1, 1, m_deferredSRVs[DeferredResource::Deferred_ViewPosition].GetAddressOf());
+	Graphics3D::PSSetShaderResources(2, 1, m_deferredSRVs[DeferredResource::Deferred_VolumetricLightDepth].GetAddressOf());
+
+	// Bind Vertex Data
+	m_vbuffer_quad.bind(0);
+	Graphics3D::IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	// Bind Constant Buffers
+	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
+	m_cbuffer_screenCoords.updateBuffer();
+	m_cbuffer_screenCoords.bindVS(0);
+	m_cbuffer_screenSize.bindPS(0);
+	// Set Sampler
+	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
+	Graphics3D::PSSetSamplers(0, 1, samplers);
+
+	// Draw
+	Graphics3D::Draw(6, 0);
+}
+
+void Graphics::drawDeferredVolumetricDepth()
+{
+	// Bind BackBuffer, DepthBuffer and viewport
+	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_VolumetricLightDepth].GetAddressOf(), m_depthBufferDSV.Get());
+	D3D11_TEXTURE2D_DESC tex2D_desc = Graphics3D::getTexture2DDescription(m_deferredRTVs[DeferredResource::Deferred_VolumetricLightDepth]);
+	D3D11_VIEWPORT viewport;
+	viewport.Width = (FLOAT)tex2D_desc.Width;
+	viewport.Height = (FLOAT)tex2D_desc.Height;
+	viewport.MinDepth = 0.0f;
+	viewport.MaxDepth = 1.0f;
+	viewport.TopLeftX = 0;
+	viewport.TopLeftY = 0;
+	Graphics3D::RSSetViewports(1, &viewport);
+
+	// Bind States
+	float blendFactor[4] = { 0 };
+	Graphics3D::OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
+	Graphics3D::OMSetDepthStencilState(m_commonStates->DepthNone(), 1);
+	Graphics3D::RSSetState(m_commonStates->CullCounterClockwise());
+
+	// Bind Shader
+	m_shader_deferred_volumetricDepth.bindShadersAndLayout();
+
+	// Bind Deferred Views
+	Graphics3D::PSSetShaderResources(1, 1, m_deferredSRVs[DeferredResource::Deferred_ViewPosition].GetAddressOf());
+
+	// Bind Vertex Data
+	m_vbuffer_quad.bind(0);
+	Graphics3D::IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	// Bind Constant Buffers
+	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
+	m_cbuffer_screenCoords.updateBuffer();
+	m_cbuffer_screenCoords.bindVS(0);
+	m_cbuffer_targetSize.set(float4((float)tex2D_desc.Width, (float)tex2D_desc.Height, 0, 0));
+	m_cbuffer_targetSize.updateBuffer();
+	m_cbuffer_targetSize.bindPS(0);
+
+	// Set Sampler
+	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
+	Graphics3D::PSSetSamplers(0, 1, samplers);
+
+	// Draw
+	Graphics3D::Draw(6, 0);
+}
+
 void Graphics::drawDeferredSpotlights()
 {
 	// Draw spotlights with cookies
@@ -550,6 +633,15 @@ void Graphics::drawDeferredVolumetricFog()
 		if (m_useShadowMapping)
 			drawSpotlights_shadowMap_volymetric();
 		GPUProfiler::stop("Volumetric Fog - Spotlight (ShadowMapping)");
+
+		// refine edges
+		GPUProfiler::start("Volumetric Fog - Edge Blurring");
+		drawDeferredVolumetricDepth();
+		drawDeferredVolumetricBlurring();
+		GPUProfiler::stop("Volumetric Fog - Edge Blurring");
+
+		// draw to backbuffer
+		drawViewOnRenderTarget_Additive(m_deferredSRVs[DeferredResource::Deferred_VolumetricLightBlurred], m_deferredRTVs[DeferredResource::Deferred_Summarise]);
 	}
 }
 
@@ -817,6 +909,9 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 		DXGI_FORMAT_R16G16B16A16_FLOAT, // Glow Horizontal
 		DXGI_FORMAT_R16G16B16A16_FLOAT, // Glow Vertical
 		DXGI_FORMAT_R32_FLOAT, // Small Depth
+		DXGI_FORMAT_R32G32B32A32_FLOAT, // VolumetricLight
+		DXGI_FORMAT_R32G32B32A32_FLOAT, // VolymetricLightBlurred
+		DXGI_FORMAT_R16_FLOAT, // VolymetricLightDepth
 		DXGI_FORMAT_R32G32B32A32_FLOAT, // Summarize
 		DXGI_FORMAT_R32G32B32A32_FLOAT, // Summarize FXAA
 		DXGI_FORMAT_R32G32B32A32_FLOAT, // Summarize Gamme Correction
@@ -835,6 +930,9 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 		DirectX::XMINT2(scd.Width / 4, scd.Height / 4), // Glow Horizontal
 		DirectX::XMINT2(scd.Width / 4, scd.Height / 4), // Glow Vertical
 		DirectX::XMINT2(scd.Width / SMALLDEPTHSIZE, scd.Height / SMALLDEPTHSIZE), // Small Depth
+		DirectX::XMINT2(scd.Width / 4, scd.Height / 4), // VolumetricLight
+		DirectX::XMINT2(scd.Width, scd.Height), // VolymetricLightBlurred
+		DirectX::XMINT2(scd.Width / 4, scd.Height / 4), // VolymetricLightDepth
 		DirectX::XMINT2(scd.Width, scd.Height), // Summarize
 		DirectX::XMINT2(scd.Width, scd.Height), // Summarize FXAA
 		DirectX::XMINT2(scd.Width, scd.Height), // Summarize Gamma Correction
@@ -1501,9 +1599,7 @@ void Graphics::drawSpotlights_batch()
 					m_cbuffer_spotlightBatch.m_lightCount++;
 				}
 				// draw if batch is full or if last light
-				bool isBufferFull = m_cbuffer_spotlightBatch.m_lightCount == LIGHTBATCH_COUNT;
-				bool isLastLightAndBufferNotEmpty = (m_cbuffer_spotlightBatch.m_lightCount > 0 && iLight == m_spotlights.size() - 1);
-				if (isBufferFull || isLastLightAndBufferNotEmpty)
+				if (m_cbuffer_spotlightBatch.m_lightCount == LIGHTBATCH_COUNT || iLight == m_spotlights.size() - 1)
 				{
 					// update lightbatch buffer
 					m_cbuffer_spotlightBatch.updateBuffer();
@@ -1596,9 +1692,7 @@ void Graphics::drawSpotlights_batch_cookie()
 						m_cbuffer_spotlightBatch.m_lightCount++;
 					}
 					// draw if batch is full or if last light
-					bool isBufferFull = m_cbuffer_spotlightBatch.m_lightCount == LIGHTBATCH_COUNT;
-					bool isLastLightAndBufferNotEmpty = (m_cbuffer_spotlightBatch.m_lightCount > 0 && iLight == m_spotlights.size() - 1);
-					if (isBufferFull || isLastLightAndBufferNotEmpty)
+					if (m_cbuffer_spotlightBatch.m_lightCount == LIGHTBATCH_COUNT || iLight == m_spotlights.size() - 1)
 					{
 						// update lightbatch buffer
 						m_cbuffer_spotlightBatch.updateBuffer();
@@ -1619,8 +1713,8 @@ void Graphics::drawSpotlights_batch_cookie()
 void Graphics::drawSpotlights_batch_volymetric()
 {
 	// Bind BackBuffer, DepthBuffer and viewport
-	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), nullptr);
-	D3D11_TEXTURE2D_DESC tex2D_desc = Graphics3D::getTexture2DDescription(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
+	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_VolumetricLight].GetAddressOf(), nullptr);
+	D3D11_TEXTURE2D_DESC tex2D_desc = Graphics3D::getTexture2DDescription(m_deferredRTVs[DeferredResource::Deferred_VolumetricLight]);
 	D3D11_VIEWPORT viewport;
 	viewport.Width = (FLOAT)tex2D_desc.Width;
 	viewport.Height = (FLOAT)tex2D_desc.Height;
@@ -1683,22 +1777,13 @@ void Graphics::drawSpotlights_batch_volymetric()
 					SpotlightBufferData data = m_spotlights[iLight]->m_data;
 					data.m_position = float3::Transform(data.m_position, viewMat);
 					data.m_direction = float3::TransformNormal(data.m_direction, invTraViewMat);
-					data.m_direction.Normalize();
-					float3 lightUp = float3::TransformNormal(float3(0, 1, 0), invTraViewMat);
-					lightUp.Normalize();
-					data.viewMat = float4x4(DirectX::XMMatrixLookToLH(
-						data.m_position,
-						data.m_direction,
-						lightUp)).Transpose();
 
 					// Set buffers
 					m_cbuffer_spotlightBatch.m_lights[m_cbuffer_spotlightBatch.m_lightCount] = data;
 					m_cbuffer_spotlightBatch.m_lightCount++;
 				}
 				// draw if batch is full or if last light
-				bool isBufferFull = m_cbuffer_spotlightBatch.m_lightCount == LIGHTBATCH_COUNT;
-				bool isLastLightAndBufferNotEmpty = (m_cbuffer_spotlightBatch.m_lightCount > 0 && iLight == m_spotlights.size() - 1);
-				if (isBufferFull || isLastLightAndBufferNotEmpty)
+				if (m_cbuffer_spotlightBatch.m_lightCount == LIGHTBATCH_COUNT || iLight == m_spotlights.size() - 1)
 				{
 					// update lightbatch buffer
 					m_cbuffer_spotlightBatch.updateBuffer();
@@ -1892,8 +1977,8 @@ void Graphics::drawSpotlights_shadowMap_cookie()
 void Graphics::drawSpotlights_shadowMap_volymetric()
 {
 	// Bind BackBuffer, DepthBuffer and viewport
-	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Summarise].GetAddressOf(), nullptr);
-	D3D11_TEXTURE2D_DESC tex2D_desc = Graphics3D::getTexture2DDescription(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
+	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_VolumetricLight].GetAddressOf(), nullptr);
+	D3D11_TEXTURE2D_DESC tex2D_desc = Graphics3D::getTexture2DDescription(m_deferredRTVs[DeferredResource::Deferred_VolumetricLight]);
 	D3D11_VIEWPORT viewport;
 	viewport.Width = (FLOAT)tex2D_desc.Width;
 	viewport.Height = (FLOAT)tex2D_desc.Height;
@@ -3402,7 +3487,7 @@ void Graphics::drawPipelineStates()
 		drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise_FXAA], m_deferredRTVs[DeferredResource::Deferred_Summarise_Gamma]);
 	GPUProfiler::stop("Gamma Correction");
 
-	// final step
+	 // final step
 	drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise_Gamma], m_backbufferRTV); // Render to screen
 }
 
@@ -3427,6 +3512,12 @@ void Graphics::createResources()
 		2);
 	m_shader_deferredPointLight_volumetric.createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_deferred_pointLight_volumetric.hlsl", inputLayout_pasteSRV,
+		2);
+	m_shader_deferred_volumetricBlurring.createShaders(
+		"VertexShader_quad.hlsl", "", "PixelShader_deferred_volumetricBlurring.hlsl", inputLayout_pasteSRV,
+		2);
+	m_shader_deferred_volumetricDepth.createShaders(
+		"VertexShader_quad.hlsl", "", "PixelShader_deferred_volumetricDepth.hlsl", inputLayout_pasteSRV,
 		2);
 	m_shader_deferredSpotlight.createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_deferred_spotlight.hlsl", inputLayout_pasteSRV,
@@ -4434,6 +4525,9 @@ std::string Graphics::toString(DeferredResource dr)
 		"GlowHorizontal",
 		"GlowVertical",
 		"SmallDepth",
+		"VolumetricLight",
+		"VolumetricLightBlurred",
+		"VolumetricLightDepth",
 		"Summarise",
 		"FXAA",
 		"GammaCorrection"
