@@ -1599,7 +1599,9 @@ void Graphics::drawSpotlights_batch()
 					m_cbuffer_spotlightBatch.m_lightCount++;
 				}
 				// draw if batch is full or if last light
-				if (m_cbuffer_spotlightBatch.m_lightCount == LIGHTBATCH_COUNT || iLight == m_spotlights.size() - 1)
+				bool isBufferFull = m_cbuffer_spotlightBatch.m_lightCount == LIGHTBATCH_COUNT;
+				bool isLastLightAndBufferNotEmpty = (m_cbuffer_spotlightBatch.m_lightCount > 0 && iLight == m_spotlights.size() - 1);
+				if (isBufferFull || isLastLightAndBufferNotEmpty)
 				{
 					// update lightbatch buffer
 					m_cbuffer_spotlightBatch.updateBuffer();
@@ -1692,7 +1694,9 @@ void Graphics::drawSpotlights_batch_cookie()
 						m_cbuffer_spotlightBatch.m_lightCount++;
 					}
 					// draw if batch is full or if last light
-					if (m_cbuffer_spotlightBatch.m_lightCount == LIGHTBATCH_COUNT || iLight == m_spotlights.size() - 1)
+					bool isBufferFull = m_cbuffer_spotlightBatch.m_lightCount == LIGHTBATCH_COUNT;
+					bool isLastLightAndBufferNotEmpty = (m_cbuffer_spotlightBatch.m_lightCount > 0 && iLight == m_spotlights.size() - 1);
+					if (isBufferFull || isLastLightAndBufferNotEmpty)
 					{
 						// update lightbatch buffer
 						m_cbuffer_spotlightBatch.updateBuffer();
@@ -1777,13 +1781,22 @@ void Graphics::drawSpotlights_batch_volymetric()
 					SpotlightBufferData data = m_spotlights[iLight]->m_data;
 					data.m_position = float3::Transform(data.m_position, viewMat);
 					data.m_direction = float3::TransformNormal(data.m_direction, invTraViewMat);
+					data.m_direction.Normalize();
+					float3 lightUp = float3::TransformNormal(float3(0, 1, 0), invTraViewMat);
+					lightUp.Normalize();
+					data.viewMat = float4x4(DirectX::XMMatrixLookToLH(
+						data.m_position,
+						data.m_direction,
+						lightUp)).Transpose();
 
 					// Set buffers
 					m_cbuffer_spotlightBatch.m_lights[m_cbuffer_spotlightBatch.m_lightCount] = data;
 					m_cbuffer_spotlightBatch.m_lightCount++;
 				}
 				// draw if batch is full or if last light
-				if (m_cbuffer_spotlightBatch.m_lightCount == LIGHTBATCH_COUNT || iLight == m_spotlights.size() - 1)
+				bool isBufferFull = m_cbuffer_spotlightBatch.m_lightCount == LIGHTBATCH_COUNT;
+				bool isLastLightAndBufferNotEmpty = (m_cbuffer_spotlightBatch.m_lightCount > 0 && iLight == m_spotlights.size() - 1);
+				if (isBufferFull || isLastLightAndBufferNotEmpty)
 				{
 					// update lightbatch buffer
 					m_cbuffer_spotlightBatch.updateBuffer();
@@ -3487,7 +3500,7 @@ void Graphics::drawPipelineStates()
 		drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise_FXAA], m_deferredRTVs[DeferredResource::Deferred_Summarise_Gamma]);
 	GPUProfiler::stop("Gamma Correction");
 
-	 // final step
+	// final step
 	drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise_Gamma], m_backbufferRTV); // Render to screen
 }
 
