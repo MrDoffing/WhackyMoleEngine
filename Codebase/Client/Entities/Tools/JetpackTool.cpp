@@ -53,11 +53,22 @@ void JetpackTool::_update(double dt)
 
 void JetpackTool::updateInteraction(double dt)
 {
-	bool mayUse = (m_charge > 0);
-	if (mayUse && Controls::controlPressed(Controls::JUMP)) {
+	// jetpack shall not be usable after player has jumped for a short duration
+	if (getController().isJumping()) {
+		m_jumpDelayTimer = m_jumpDelayDuration;
+	}
+	else {
+		m_jumpDelayTimer = max(m_jumpDelayTimer - (float)dt, 0.f);
+	}
+
+	// Jetpack activation logic
+	bool mayUse = (m_charge > 0 && m_jumpDelayTimer == 0.f);
+	if (!m_active && mayUse && Controls::controlDown(Controls::JUMP)) {
 		m_active = true;
 		m_thrusterSound.play();
 	}
+
+	// Dash logic
 	float3 horMov = Controls::getHorizontalMovementInput();
 	if (IO::keyPressed(DirectX::Keyboard::LeftShift)) {
 		if (m_dashChargeCost <= m_charge) {
@@ -72,6 +83,10 @@ void JetpackTool::updateInteraction(double dt)
 			dashForce *= m_dashForce;
 			m_dashTimer = m_dashDuration;
 			m_dashForceDir = dashForce;
+
+			// Activate
+			m_active = true;
+			m_thrusterSound.play();
 		}
 	}
 }

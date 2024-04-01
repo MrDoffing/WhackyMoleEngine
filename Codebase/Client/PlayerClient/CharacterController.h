@@ -11,6 +11,7 @@ public:
 	virtual float3 getVelocity() const;
 	virtual void setVelocity(float3 velocity);
 	virtual void addForce(float3 force);
+	virtual bool isJumping() const { return false; }
 
 	CharacterController(GameObject& gameobject);
 };

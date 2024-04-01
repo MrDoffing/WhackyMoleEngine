@@ -342,6 +342,10 @@ void PlayerClient::update(double dt)
 				float3 velocity = getVelocity();
 				velocity.y = m_jumpForce;
 				setVelocity(velocity);
+				m_jumpedDuringFrame = true;
+			}
+			else {
+				m_jumpedDuringFrame = false;
 			}
 
 			m_jumpTimer = m_jumpMaxTime; // reset jump timer
@@ -374,7 +378,10 @@ void PlayerClient::update(double dt)
 				float3 velocity = getVelocity();
 				velocity.y = m_jumpForce; // set jump force
 				setVelocity(velocity);
-
+				m_jumpedDuringFrame = true;
+			}
+			else {
+				m_jumpedDuringFrame = false;
 			}
 			m_jumpTimer = Clamp<float>(m_jumpTimer - (float)dt, 0, 1); // reduce jump timer when in air
 			if (m_pickaxeTimer > 0.1 && !isOnGroundContinuous(0.3f) && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Landing && m_currentAnimation != NetShared::AnimationEvent::AnimationType::JumpStart
@@ -823,6 +830,11 @@ void PlayerClient::setPowerupPickUp(bool state)
 bool PlayerClient::isPickingUpPowerups() const
 {
 	return m_isPickingUpPowerups;
+}
+
+bool PlayerClient::isJumping() const
+{
+	return m_jumpedDuringFrame;
 }
 
 physx::PxRaycastBuffer PlayerClient::hitscanRay()

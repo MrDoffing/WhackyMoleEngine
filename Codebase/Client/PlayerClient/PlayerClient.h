@@ -95,6 +95,7 @@ private:
 	float m_jumpMaxTime = 0.25f; // how long in seconds after the player leaves the ground that he can still jump
 	float m_jumpTimer = m_jumpMaxTime; // countdown timer for the jump
 	const float m_jumpForce = 4.f;
+	bool m_jumpedDuringFrame = false;
 
 	bool m_collisionsOnMove = false; // any collisions in controller::move 
 	float3 m_latestCollisionNormal; // latest collision normal in controller::move 
@@ -179,6 +180,9 @@ public:
 
 	void setPowerupPickUp(bool state);
 	bool isPickingUpPowerups() const;
+
+	// Character Controller Interface
+	bool isJumping() const override; // Returns true if jumped current frame, false otherwise.
 
 	// Player Interface
 	GameObject* getObject() override;

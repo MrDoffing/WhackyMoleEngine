@@ -19,6 +19,10 @@ private:
 	float m_dashTimer = 0.f;
 	float3 m_dashForceDir;
 
+	// Jump delay params
+	const float m_jumpDelayDuration = 0.4f;
+	float m_jumpDelayTimer = 0.f; // jetpack shall not be usable after player has jumped for a short duration
+
 	Sound m_thrusterSound;
 
 private:
