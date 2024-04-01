@@ -134,6 +134,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\BombWarningHandler.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Abilities\Cooldown.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\DepositInfo\DepositInfo.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\JetpackUI.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Killfeed\Killfeed.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\PowerupSlots.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\Color.h" />
@@ -373,6 +374,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\BombWarningHandler.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Abilities\Cooldown.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\DepositInfo\DepositInfo.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\JetpackUI.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Killfeed\KIllfeed.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\PowerupSlots.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\Color.cpp" />

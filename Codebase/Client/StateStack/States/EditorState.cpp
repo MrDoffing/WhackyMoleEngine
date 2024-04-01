@@ -10,6 +10,7 @@
 #include "LightSourceObject.h"
 #include "ObjectBranch.h"
 #include "Mineral.h"
+#include "ParticleSystem.h"
 
 std::shared_ptr<GameObject> EditorState::createObject(CreateObjectType type) const
 {
@@ -33,6 +34,9 @@ std::shared_ptr<GameObject> EditorState::createObject(CreateObjectType type) con
 		break;
 	case EditorState::CreateObjectType::LightSource:
 		ret = std::make_shared<LightSourceObject>();
+		break;
+	case EditorState::CreateObjectType::ParticleSystem:
+		ret = std::make_shared<ParticleSystem>();
 		break;
 	}
 	return ret;

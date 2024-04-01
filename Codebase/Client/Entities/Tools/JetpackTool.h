@@ -1,6 +1,7 @@
 #pragma once
 #include "MovementTool.h"
 #include "Sound.h"
+#include "ParticleSystem.h"
 
 class JetpackTool : public MovementTool {
 private:
@@ -24,6 +25,9 @@ private:
 	float m_jumpDelayTimer = 0.f; // jetpack shall not be usable after player has jumped for a short duration
 
 	Sound m_thrusterSound;
+
+	ParticleSystem m_system_leftThruster;
+	ParticleSystem m_system_rightThruster;
 
 private:
 	void _draw(const float4x4& matrix) override;

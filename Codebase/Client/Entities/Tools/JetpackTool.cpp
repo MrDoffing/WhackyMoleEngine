@@ -5,10 +5,25 @@
 
 void JetpackTool::_draw(const float4x4& matrix)
 {
+	m_system_leftThruster.draw();
+	m_system_rightThruster.draw();
 }
 
 void JetpackTool::_update(double dt)
 {
+	if (!m_system_leftThruster.isLinked() && SceneItem::isLinked()) {
+		m_system_leftThruster.link(SceneItem::getScene());
+		m_system_leftThruster.loadPreset("jetpackThruster");
+		m_system_leftThruster.lookTo(float3::Down);
+		m_system_leftThruster.setEmitingState(false);
+	}
+	if (!m_system_rightThruster.isLinked() && SceneItem::isLinked()) {
+		m_system_rightThruster.link(SceneItem::getScene());
+		m_system_rightThruster.loadPreset("jetpackThruster");
+		m_system_rightThruster.lookTo(float3::Down);
+		m_system_rightThruster.setEmitingState(false);
+	}
+
 	if (m_active) {
 		bool mayUse = (m_charge > 0);
 		if (mayUse && Controls::controlDown(Controls::JUMP)) {
@@ -29,6 +44,8 @@ void JetpackTool::_update(double dt)
 			m_active = false;
 			m_chargeDelayTimer = m_chargeDelayDuration;
 			m_thrusterSound.stop();
+			m_system_leftThruster.setEmitingState(false);
+			m_system_rightThruster.setEmitingState(false);
 		}
 	}
 	else {
@@ -44,9 +61,24 @@ void JetpackTool::_update(double dt)
 		getController().setVelocity(m_dashForceDir * Lerp<float>(1.f, 0.5f, 1.f - m_dashTimer / m_dashDuration));
 	}
 
-	{ // sendHookCooldownToHUD
-		GrapplingCooldownEvent event;
-		event.percentage = 1.f - m_charge / m_maxCharge;
+	{ // Particle system update
+		float3 horForward = Normalize(getForward() * float3(1, 0, 1));
+		float3 horRight = getRight();
+		float3 horUp = float3::Up;
+		float4x4 objectMat(horRight, horUp, horForward);
+		const float3 thrusterLocalOffsetLeft(-0.1f, -0.1f, -0.1f);
+		const float3 thrusterLocalOffsetRight(0.1f, -0.1f, -0.1f);
+		const float3 thrusterOffsetLeft = float3::Transform(thrusterLocalOffsetLeft, objectMat);
+		const float3 thrusterOffsetRight = float3::Transform(thrusterLocalOffsetRight, objectMat);
+		m_system_leftThruster.setPosition(getPosition() + thrusterOffsetLeft);
+		m_system_rightThruster.setPosition(getPosition() + thrusterOffsetRight);
+		m_system_leftThruster.update(dt);
+		m_system_rightThruster.update(dt);
+	}
+
+	{ // send JetpackChargeEvent to HUD
+		JetpackChargeEvent event;
+		event.percentage = m_charge / m_maxCharge;
 		event.dispatch();
 	}
 }
@@ -66,6 +98,8 @@ void JetpackTool::updateInteraction(double dt)
 	if (!m_active && mayUse && Controls::controlDown(Controls::JUMP)) {
 		m_active = true;
 		m_thrusterSound.play();
+		m_system_leftThruster.setEmitingState(true);
+		m_system_rightThruster.setEmitingState(true);
 	}
 
 	// Dash logic
@@ -87,6 +121,8 @@ void JetpackTool::updateInteraction(double dt)
 			// Activate
 			m_active = true;
 			m_thrusterSound.play();
+			m_system_leftThruster.setEmitingState(true);
+			m_system_rightThruster.setEmitingState(true);
 		}
 	}
 }

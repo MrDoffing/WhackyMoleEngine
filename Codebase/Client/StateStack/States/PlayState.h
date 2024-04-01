@@ -15,6 +15,7 @@
 #include "ThreadedResource.h"
 #include "PowerupSlots.h"
 #include "DepositInfo.h"
+#include "JetpackUI.h"
 
 class PlayState : public StateItem, public EventListener
 {
@@ -26,6 +27,7 @@ private:
 	// General UI components for the HUD
 	Cursor m_mouse;
 	Crosshair m_crosshair;
+	std::unique_ptr<JetpackUI> m_jetpackUI;
 
 	std::unique_ptr<Killfeed> m_killfeed;
 	std::unique_ptr<PlayerInformation> m_playerInformation;

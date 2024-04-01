@@ -130,6 +130,20 @@ void ParticleSystem::write(std::ofstream& file)
 		m_caches[i]->write(file);
 }
 
+void ParticleSystem::read_sceneNode_internal(std::ifstream& file)
+{
+	std::string presetName;
+	fileRead(file, presetName);
+	if (presetName != "") {
+		loadPreset(presetName);
+	}
+}
+
+void ParticleSystem::write_sceneNode_internal(std::ofstream& file)
+{
+	fileWrite(file, m_loadedPreset);
+}
+
 void ParticleSystem::_draw(const float4x4& matrix)
 {
 	for (size_t i = 0; i < m_caches.size(); i++)
@@ -358,6 +372,22 @@ void ParticleSystem::imgui_properties()
 	ImGui::EndGroup();
 }
 
+void ParticleSystem::imgui_edit()
+{
+	if (ImGui::BeginTabBar("TabBar")) {
+		if (ImGui::BeginTabItem("Transform")) {
+			ObjectNode::imgui_properties(false, false, false);
+			ImGui::EndTabItem();
+		}
+		if (ImGui::BeginTabItem("Description")) {
+			imgui_properties();
+
+			ImGui::EndTabItem();
+		}
+		ImGui::EndTabBar();
+	}
+}
+
 void ParticleSystem::clear()
 {
 	m_selectedCache = -1;
@@ -411,4 +441,5 @@ void ParticleSystem::markForDeletion()
 
 ParticleSystem::ParticleSystem() : GameObject(Identifier::GetClassID<ParticleSystem>(), PhysicsType::Static)
 {
+	ObjectNode::setNodeName("ParticleSystem");
 }
