@@ -25,7 +25,7 @@ protected:
 	 @param queryShape Enable query type physics, such as ray casting. Character controller interacts using this instead of simulations, so set this to false to disable obj vs player collisions
 	 @param simulation Enable simulation type physics.
 	 */
-	void attachSphere(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float radius, float3 material, bool queryShape = true, bool simulation = true, physx::PxFilterData filterData = DefaultFilter, physx::PxFilterData queryFilterData = DefaultFilter);
+	void attachSphere(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float radius, float3 material, bool queryShape = true, bool simulation = true, bool isTriggerShape = false, physx::PxFilterData filterData = DefaultFilter, physx::PxFilterData queryFilterData = DefaultFilter);
 	void attachCapsule(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float radius, float halfHeight, float3 material, physx::PxFilterData filterData = DefaultFilter, physx::PxFilterData queryFilterData = DefaultFilter, bool isTriggerShape = false);
 	void attachBox(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float3 halfWidths, float3 material, physx::PxFilterData filterData = DefaultFilter, physx::PxFilterData queryFilterData = DefaultFilter);
 	void attachPlane(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float4 planeDef, float3 material, physx::PxFilterData filterData = DefaultFilter, physx::PxFilterData queryFilterData = DefaultFilter);

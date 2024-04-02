@@ -47,35 +47,37 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 		{
 			if (m_orbit)
 			{
-				const std::vector<std::shared_ptr<EnemyPlayer>>* enemies = &m_scene.m_enemyDummies;
-				if (m_orbitTarget >= enemies->size()
-					|| io->keyDown(DirectX::Keyboard::W)
-					|| io->keyDown(DirectX::Keyboard::A)
-					|| io->keyDown(DirectX::Keyboard::S)
-					|| io->keyDown(DirectX::Keyboard::D)
-					|| io->keyDown(DirectX::Keyboard::Space)
-					|| io->keyDown(DirectX::Keyboard::LeftShift))
-				{
-					m_orbit = false;
-				}
-				else
-				{
-					float travelSpeed = 5.0f;
-					float3 targetPoint = enemies->at(m_orbitTarget)->getPosition();
-					float3 travelDir = targetPoint - m_orbitPoint;
-					float dist = travelDir.Length();
-					travelDir.Normalize();
-					m_orbitPoint += travelDir * dist * travelSpeed * dt;
+				const std::vector<std::shared_ptr<EnemyPlayer>>* enemies = m_scene.getGameObjects<EnemyPlayer>();
+				if (enemies) {
+					if (m_orbitTarget >= enemies->size()
+						|| io->keyDown(DirectX::Keyboard::W)
+						|| io->keyDown(DirectX::Keyboard::A)
+						|| io->keyDown(DirectX::Keyboard::S)
+						|| io->keyDown(DirectX::Keyboard::D)
+						|| io->keyDown(DirectX::Keyboard::Space)
+						|| io->keyDown(DirectX::Keyboard::LeftShift))
+					{
+						m_orbit = false;
+					}
+					else
+					{
+						float travelSpeed = 5.0f;
+						float3 targetPoint = enemies->at(m_orbitTarget)->getPosition();
+						float3 travelDir = targetPoint - m_orbitPoint;
+						float dist = travelDir.Length();
+						travelDir.Normalize();
+						m_orbitPoint += travelDir * dist * travelSpeed * dt;
 
-					DirectX::XMINT2 mouseMovement = io->getMouseMovement();
-					float3 rotation = VectorToEulerAngles(camera.getForward());
-					float controllerRotationSpeed = float(dt) * 6.0f * gp->getControllerSensitivity();
-					rotation.y += (mouseMovement.x * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickX() * controllerRotationSpeed);
-					rotation.x += (mouseMovement.y * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickY() * -controllerRotationSpeed);
-					rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
-					camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
+						DirectX::XMINT2 mouseMovement = io->getMouseMovement();
+						float3 rotation = VectorToEulerAngles(camera.getForward());
+						float controllerRotationSpeed = float(dt) * 6.0f * gp->getControllerSensitivity();
+						rotation.y += (mouseMovement.x * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickX() * controllerRotationSpeed);
+						rotation.x += (mouseMovement.y * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickY() * -controllerRotationSpeed);
+						rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
+						camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
 
-					camera.setPosition(m_orbitPoint - camera.getForward() * m_orbitDistance);
+						camera.setPosition(m_orbitPoint - camera.getForward() * m_orbitDistance);
+					}
 				}
 			}
 			else if (m_benchmark)
@@ -126,6 +128,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 void SceneManager::updateEnemies(double dt)
 {
 	std::vector<Enemy>* enemies = &Client::getInstance()->m_enemies;
+	const std::vector<std::shared_ptr<EnemyPlayer>>* dummies = m_scene.getGameObjects<EnemyPlayer>();
 
 	bool enemyExists = false;
 	for (int i = 0; i < enemies->size(); i++)
@@ -160,58 +163,61 @@ void SceneManager::updateEnemies(double dt)
 		}
 		else {
 			enemyExists = false;
-			for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
-			{
-				if (m_scene.m_enemyDummies.at(j)->getServerId() == enemyData.id)
+			if (dummies) {
+				for (int j = 0; j < dummies->size(); j++)
 				{
-					enemyExists = true;
-
-					if (enemyData.pos.z >= 0)// To keep the animated model on the death-spot for death animation
+					if (dummies->at(j)->getServerId() == enemyData.id)
 					{
+						enemyExists = true;
 
-						m_scene.m_enemyDummies.at(j)->lerpToPos(enemyData.pos);
-						m_scene.m_enemyDummies.at(j)->setRotation(enemyData.rot);
-						m_scene.m_enemyDummies.at(j)->setColor(enemyData.color);
+						if (enemyData.pos.z >= 0)// To keep the animated model on the death-spot for death animation
+						{
+
+							dummies->at(j)->lerpToPos(enemyData.pos);
+							dummies->at(j)->setTargetRotation(enemyData.rot);
+							dummies->at(j)->setColor(enemyData.color);
+						}
+
+						dummies->at(j)->startGrapple(enemyData.gd.startGrapple, enemyData.gd.grapplePos, enemyData.gd.grappleDir);
+						dummies->at(j)->stopGrapple(enemyData.gd.stopGrapple);
+						dummies->at(j)->takeDamage(enemyData.health, DirectX::SimpleMath::Vector3::Distance(m_scene.getPlayer().getPosition(), enemyData.pos));
+						//dummies->at(j)->update(dt);
+						dummies->at(j)->setAnimation(enemyData.animation);
+						dummies->at(j)->setScoreInv(enemyData.scoreInventory);
+						if (enemyData.animation.type == NetShared::AnimationEvent::Dig)
+							dummies->at(j)->setDig(true);
+						else
+							dummies->at(j)->setDig(false);
 					}
-
-					m_scene.m_enemyDummies.at(j)->startGrapple(enemyData.gd.startGrapple, enemyData.gd.grapplePos, enemyData.gd.grappleDir);
-					m_scene.m_enemyDummies.at(j)->stopGrapple(enemyData.gd.stopGrapple);
-					m_scene.m_enemyDummies.at(j)->takeDamage(enemyData.health, DirectX::SimpleMath::Vector3::Distance(m_scene.getPlayer().getPosition(), enemyData.pos));
-					m_scene.m_enemyDummies.at(j)->update(dt);
-					m_scene.m_enemyDummies.at(j)->setAnimation(enemyData.animation);
-					m_scene.m_enemyDummies.at(j)->setScoreInv(enemyData.scoreInventory);
-					if (enemyData.animation.type == NetShared::AnimationEvent::Dig)
-						m_scene.m_enemyDummies.at(j)->setDig(true);
-					else
-						m_scene.m_enemyDummies.at(j)->setDig(false);
 				}
 			}
 
 			if (!enemyExists && enemyData.id != Client::getInstance()->getClientId())
 			{
 				std::shared_ptr<EnemyPlayer> newEnemy = std::make_shared<EnemyPlayer>(enemyData.id, enemyData.name, enemyData.pos, enemyData.rot, enemyData.dir, enemyData.color, enemyData.health);
-				m_scene.m_enemyDummies.push_back(newEnemy);
-				m_scene.m_enemyDummies.back()->link(&m_scene);
-				m_scene.m_enemyDummies.back()->jumpToPos(enemyData.pos);
-				m_scene.m_enemyDummies.back()->initialize(&m_scene);
+				m_scene.addGameObject(newEnemy);
+				newEnemy->jumpToPos(enemyData.pos);
+				newEnemy->initialize(&m_scene);
 
 			}
 		}
 	}
 
 	//Remove any disconnected enemies
-	for (int i = 0; i < m_scene.m_enemyDummies.size(); i++)
-	{
-		bool exists = false;
-		for (int j = 0; j < enemies->size(); j++)
+	if (dummies) {
+		for (size_t i = 0; i < dummies->size(); i++)
 		{
-			if (m_scene.m_enemyDummies.at(i)->getServerId() == enemies->at(j).id)
+			bool exists = false;
+			for (int j = 0; j < enemies->size(); j++)
 			{
-				exists = true;
+				if (dummies->at(i)->getServerId() == enemies->at(j).id)
+				{
+					exists = true;
+				}
 			}
+			if (!exists)
+				m_scene.removeGameObject(dummies->at(i));
 		}
-		if (!exists)
-			m_scene.m_enemyDummies.erase(m_scene.m_enemyDummies.begin() + i);
 	}
 
 
@@ -729,7 +735,7 @@ void SceneManager::moveDepositStation(int stationId)
 	for (std::shared_ptr<DepositStation> d : *depos)
 	{
 		if (d->getStationId() == stationId)
-		{		
+		{
 			// Find position in cave
 			float3 pos;
 			float3 scale = m_scene.m_mc->getScale();
@@ -760,29 +766,31 @@ void SceneManager::drawUI_textAboveHeads()
 {
 	Camera& camera = Graphics::getInstance()->getActiveCamera();
 	// enemy player within radius
-	const std::vector<std::shared_ptr<EnemyPlayer>>* enemies = &m_scene.m_enemyDummies;
-	for (size_t i = 0; i < enemies->size(); i++)
-	{
-		if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
+	const std::vector<std::shared_ptr<EnemyPlayer>>* enemies = m_scene.getGameObjects<EnemyPlayer>();
+	if (enemies) {
+		for (size_t i = 0; i < enemies->size(); i++)
 		{
-			drawTextAboveEnemy(enemies->at(i));
-		}
-		else
-		{
-			float distance = (enemies->at(i)->getPosition() - camera.getPosition()).Length();
-			float3 rayPoint = camera.getPosition();
-			float3 rayDir = enemies->at(i)->getPosition() - rayPoint;
-			rayDir.Normalize();
-			float3 intersectionPoint, intersectionNormal;
-			float rayLength = distance;
-			bool occluded = m_scene.m_mc->raycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal) && rayLength < distance;
-			if (occluded)
-				continue;
-			if (distance < m_hoveringText_visibleRadius) // is withing radius and not occluded
+			if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
+			{
 				drawTextAboveEnemy(enemies->at(i));
-			float planeMappedDistance = tan(acos(rayDir.Dot(camera.getForward()))) * distance; // distance to target on plane
-			if (planeMappedDistance < m_hoveringText_lookAtVisibilityThreshold) // is looking at 
-				drawTextAboveEnemy(enemies->at(i));
+			}
+			else
+			{
+				float distance = (enemies->at(i)->getPosition() - camera.getPosition()).Length();
+				float3 rayPoint = camera.getPosition();
+				float3 rayDir = enemies->at(i)->getPosition() - rayPoint;
+				rayDir.Normalize();
+				float3 intersectionPoint, intersectionNormal;
+				float rayLength = distance;
+				bool occluded = m_scene.m_mc->raycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal) && rayLength < distance;
+				if (occluded)
+					continue;
+				if (distance < m_hoveringText_visibleRadius) // is withing radius and not occluded
+					drawTextAboveEnemy(enemies->at(i));
+				float planeMappedDistance = tan(acos(rayDir.Dot(camera.getForward()))) * distance; // distance to target on plane
+				if (planeMappedDistance < m_hoveringText_lookAtVisibilityThreshold) // is looking at 
+					drawTextAboveEnemy(enemies->at(i));
+			}
 		}
 	}
 
@@ -1032,9 +1040,6 @@ void SceneManager::draw()
 	Profiler::stop();
 	m_scene.getPlayer().draw();
 
-	for (size_t i = 0; i < m_scene.m_enemyDummies.size(); i++)
-		m_scene.m_enemyDummies[i]->draw();
-
 	// Draw all gameobjects in scene
 	Profiler::start("GameObjects");
 	for (size_t i = 0; i < m_scene.m_gameObjects->size(); i++)
@@ -1102,7 +1107,7 @@ void SceneManager::createCave()
 
 		m_caveCreated = true;
 		m_syncedCaveCreated = false;
-	}
+}
 }
 
 SceneManager::SceneManager()

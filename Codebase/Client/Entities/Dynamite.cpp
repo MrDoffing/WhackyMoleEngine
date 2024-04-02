@@ -86,7 +86,7 @@ void Dynamite::InitPhysics()
 	float3 material(5, 5, 0.7f);
 	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
 	physx::PxFilterData queryFilterData(FilterGroups::GROUP1 | FilterGroups::GROUP3, 0, 0, 0);
-	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), m_scale * m_meshRadius, material, false, true, filterData, queryFilterData);
+	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), m_scale * m_meshRadius, material, false, true, false, filterData, queryFilterData);
 	setMass(100);
 }
 

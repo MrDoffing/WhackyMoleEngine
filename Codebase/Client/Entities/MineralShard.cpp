@@ -279,7 +279,7 @@ void MineralShard::update(double dt)
 			// Handle claim logic
 			{
 				// logic for remote player
-				const std::vector<std::shared_ptr<EnemyPlayer>>& enemyPlayers = getScene()->m_enemyDummies;
+				const std::vector<std::shared_ptr<EnemyPlayer>>& enemyPlayers = *getScene()->getGameObjects<EnemyPlayer>();
 				for (size_t i = 0; i < enemyPlayers.size(); i++)
 				{
 					std::shared_ptr<EnemyPlayer> enemyPlayer = enemyPlayers.at(i);

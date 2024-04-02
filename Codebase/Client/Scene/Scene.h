@@ -76,8 +76,6 @@ public:
 
 	bool m_EnableTerrainCollision = true;
 
-	std::vector<std::shared_ptr<EnemyPlayer>> m_enemyDummies;
-
 public:
 
 	/* Add gameobject to scene list. Links gameobject to scene. */

@@ -4,7 +4,7 @@
 
 const physx::PxFilterData PhysicsObject::DefaultFilter = physx::PxFilterData(FilterGroups::ALL, 0, 0, 0);
 
-void PhysicsObject::attachSphere(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float radius, float3 material, bool queryShape, bool simulation, physx::PxFilterData filterData, physx::PxFilterData queryFilterData)
+void PhysicsObject::attachSphere(float3 localPos, DirectX::SimpleMath::Quaternion localRot, float radius, float3 material, bool queryShape, bool simulation, bool isTriggerShape, physx::PxFilterData filterData, physx::PxFilterData queryFilterData)
 {
 	if (m_actor == nullptr)
 		return;
@@ -12,10 +12,13 @@ void PhysicsObject::attachSphere(float3 localPos, DirectX::SimpleMath::Quaternio
 	physx::PxVec3 pxLocalPos(localPos.x, localPos.y, localPos.z);
 	physx::PxQuat pxLocalRotation(localRot.x, localRot.y, localRot.z, localRot.w);
 	physx::PxTransform pxLocalTran(pxLocalPos, pxLocalRotation);
-
 	shape->setLocalPose(pxLocalTran);
 	shape->setFlag(physx::PxShapeFlag::eSCENE_QUERY_SHAPE, queryShape);
 	shape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, simulation);
+	if (isTriggerShape) {
+		shape->setFlag(physx::PxShapeFlag::eSIMULATION_SHAPE, false); // trigger shapes cant be simulation shapes simultainously
+		shape->setFlag(physx::PxShapeFlag::eTRIGGER_SHAPE, true);
+	}
 	shape->setSimulationFilterData(filterData);
 	shape->setQueryFilterData(queryFilterData);
 

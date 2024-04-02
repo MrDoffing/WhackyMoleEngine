@@ -26,12 +26,6 @@ DetonableSticky::DetonableSticky() : GameObject(Identifier::GetClassID<Detonable
 {
 	InitPhysics();
 
-	m_explosionParticles = nullptr;
-
-	m_ignited = false;
-	m_haveExploded = false;
-	m_held = false;
-
 	m_mesh.load("Bomb.fbx");
 	m_mesh.setScale(m_scale);
 
@@ -77,7 +71,8 @@ void DetonableSticky::InitPhysics()
 	float3 material(5, 5, 0.7f);
 	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
 	physx::PxFilterData queryFilterData(FilterGroups::GROUP1 | FilterGroups::GROUP3, 0, 0, 0);
-	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), m_scale * m_meshRadius, material, false, true, filterData, queryFilterData);
+	bool isTriggerShape = true;
+	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), m_scale * m_meshRadius, material, false, false, isTriggerShape, filterData, queryFilterData);
 	setMass(100);
 }
 
@@ -292,6 +287,27 @@ DirectX::BoundingBox DetonableSticky::getLocalBoundingBox() const
 	return DirectX::BoundingBox();
 }
 
+void DetonableSticky::onCollision(GameObject* object)
+{
+	if (!isHost())
+		return; // only host shall apply behaviour
+	if (m_isAttached)
+		return;
+
+	if (object != nullptr) {
+		m_isAttached = true;
+		m_attachedToTarget = object->getID();
+
+		float4x4 invMatrix = object->getMatrix().Invert();
+		m_attachedLocalPosition = float3::Transform(getPosition(), invMatrix);
+		m_attachedLocalRotation = getRotation() * Quaternion::CreateFromRotationMatrix(invMatrix);
+	}
+	else {
+		m_isAttached = true;
+		m_attachedToTarget = INSTANCE_ID_NULL; // unknown object
+	}
+}
+
 void DetonableSticky::init(ClientID clientIdOwner)
 {
 	m_owner = clientIdOwner;
@@ -327,10 +343,41 @@ void DetonableSticky::update(double dt)
 	NetworkObjectIdentifier::collectMessages();
 	if (isHost())
 	{
+		if (!m_held) {
+			if (m_isAttached && isPhysicsActive())
+				physicsActive(false); // disable physics (cant be done during collision event)
+			else if (!m_isAttached && !isPhysicsActive())
+				physicsActive(true);
+		}
+
 		if (isPhysicsActive())
 		{
 			Transformation::setPosition(getActorPosition());
 			Transformation::setRotation(getActorRotation());
+		}
+		else if (m_isAttached) {
+			// if attached to object then physics shouldnt be active
+			if (m_attachedToTarget != INSTANCE_ID_NULL) {
+				GameObject* attachedTarget = getScene()->getGameObject(m_attachedToTarget).get();
+				if (attachedTarget != nullptr) {
+					// set position to attached target
+					float4x4 targetMatrix = attachedTarget->getMatrix();
+					float3 position = float3::Transform(m_attachedLocalPosition, targetMatrix);
+					Quaternion rotation = m_attachedLocalRotation * Quaternion::CreateFromRotationMatrix(targetMatrix);
+					setPosition(position);
+					setRotation(rotation);
+				}
+				else {
+					// Attached object was deleted from scene.
+					// detach from object and activate physics.
+					physicsActive(true);
+					m_isAttached = false;
+				}
+			}
+			else {
+				// attached to unknown object.
+				// keep attached state.
+			}
 		}
 
 		{ // sync transform

@@ -32,6 +32,7 @@ private:
 	float m_timeSinceDeposit = 99.0f;
 
 	float3 m_targetPos = float3(0, 0, 0);
+	Quaternion m_targetRot;
 
 	//Pickaxe m_pickaxe;
 	GrapplingHook m_grapplingHook;
@@ -75,7 +76,6 @@ private:
 
 public:
 	EnemyPlayer(ClientID id, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health);
-	EnemyPlayer();
 	~EnemyPlayer();
 
 	void setDig(bool state);
@@ -91,6 +91,7 @@ public:
 	void pauseQuickPickSound();
 
 	void lerpToPos(float3 pos);
+	void setTargetRotation(Quaternion rotation);
 	void jumpToPos(float3 pos);
 
 	void setScoreInv(int score);

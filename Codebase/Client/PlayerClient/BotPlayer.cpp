@@ -1115,7 +1115,7 @@ void BotPlayer::move(float3 dir, float dt, physx::PxControllerFilters filter)
 std::vector<IPlayer*> BotPlayer::getEnemyPlayers() const
 {
 	std::vector<IPlayer*> players;
-	const std::vector<std::shared_ptr<EnemyPlayer>>& enemyPlayers = getScene()->m_enemyDummies;
+	const std::vector<std::shared_ptr<EnemyPlayer>>& enemyPlayers = *getScene()->getGameObjects<EnemyPlayer>();
 	const std::vector<std::shared_ptr<BotPlayer>>& botPlayers = *getScene()->getGameObjects<BotPlayer>();
 	players.reserve(enemyPlayers.size() + botPlayers.size() + 1);
 	if (Client::getInstance()->m_playerColor != m_color) // if not same team
@@ -1138,7 +1138,7 @@ IPlayer* BotPlayer::getIPlayer(InstanceID instanceId)
 	Scene* scene = getScene();
 	if (scene->getPlayer().getID() == instanceId)
 		return scene->m_player.get();
-	const std::vector<std::shared_ptr<EnemyPlayer>>& enemyPlayers = getScene()->m_enemyDummies;
+	const std::vector<std::shared_ptr<EnemyPlayer>>& enemyPlayers = *getScene()->getGameObjects<EnemyPlayer>();
 	for (size_t i = 0; i < enemyPlayers.size(); i++) {
 		if (enemyPlayers[i]->getID() == instanceId)
 			return enemyPlayers[i].get();

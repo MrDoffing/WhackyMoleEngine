@@ -25,9 +25,14 @@ private:
 
 	float3 m_targetPos = float3(0, 0, 0);
 
-	bool m_ignited;
-	bool m_haveExploded;
-	bool m_held;
+	bool m_ignited = false;
+	bool m_haveExploded = false;
+	bool m_held = false;
+
+	bool m_isAttached = false;
+	InstanceID m_attachedToTarget = INSTANCE_ID_NULL;
+	float3 m_attachedLocalPosition;
+	Quaternion m_attachedLocalRotation;
 
 	float m_blastRadius = 0.f;
 	float m_blastForce = 0.f;
@@ -79,6 +84,7 @@ protected:
 
 public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
+	void onCollision(GameObject* object) override;
 
 	void explode();
 

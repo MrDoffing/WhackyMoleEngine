@@ -143,40 +143,12 @@ EnemyPlayer::EnemyPlayer(ClientID id, std::string name, float3 pos, DirectX::Sim
 	EventListener::attach<Event_PowerupEffect>();
 }
 
-EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
-{
-	attachCapsule(float3(), DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(0.0f, 0.0f, DirectX::XM_PIDIV2), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
-	setMass(10.0f);
-	setActorName("EnemyPlayer");
-	physicsActive(false);
-
-	m_color = float3(1.f, 1.f, 1.f);
-	m_scale = 0.5f;
-
-	//m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
-	//m_pickaxe.setEnemy();
-	m_grapplingHook.setEnemy();
-
-	m_animated_character.renderOutline(true);
-	/*m_mesh_character.load("PlayerNeutral.fbx");
-	m_mesh_character.renderOutline(true);*/
-	setTeammate(false);
-
-	m_takeDamageSound.setSound("squeak");
-	m_deathSound.setSound("dogtoy");
-	m_quickPickDigSound.setSound("ChainsawActive");
-	m_quickPickDigSound.setCulling(false);
-	m_quickPickIdleSound.setSound("ChainsawIdle");
-	m_quickPickIdleSound.setCulling(false);
-
-	m_targetPos = this->getPosition();
-}
-
 EnemyPlayer::~EnemyPlayer()
 {
-	if (m_mineralBagParticleSystem.get())
-		getScene()->removeGameObject(m_mineralBagParticleSystem);
-
+	if (m_mineralBagParticleSystem.get()) {
+		m_mineralBagParticleSystem->setEmitingState(false);
+		m_mineralBagParticleSystem->markForDeletion();
+	}
 }
 
 void EnemyPlayer::setDig(bool state)
@@ -215,6 +187,11 @@ void EnemyPlayer::jumpToPos(float3 pos)
 {
 	m_targetPos = pos;
 	this->setPosition(pos);
+}
+
+void EnemyPlayer::setTargetRotation(Quaternion rotation)
+{
+	m_targetRot = rotation;
 }
 
 void EnemyPlayer::playQuickPickSound(bool digging)
@@ -446,8 +423,13 @@ void EnemyPlayer::update(double dt)
 	float3 position = getPosition() + (m_targetPos - getPosition()) * (1.f - pow(0.000001f, (float)dt)); // move towards target (smooth and non-linear transition)
 	setPosition(position);
 
+	// update target rotation
+	setRotation(m_targetRot);
+	float3 viewForward = Normalize(float3::Transform(float3(0, 0, 1), float4x4::CreateFromQuaternion(m_targetRot)));
+	lookTo(Normalize(viewForward * float3(1, 0, 1))); // look to horizontal forward
+
 	m_animated_character.setPosition(this->getPosition() + float3(0, -0.33f, 0));
-	float3 euler = VectorToEulerAngles(getForward());
+	float3 euler = VectorToEulerAngles(viewForward);
 	float limitXRotation = 0.30f;
 	euler.x = Clamp(euler.x, limitXRotation * -DirectX::XM_PI / 2, limitXRotation * DirectX::XM_PI / 2);
 

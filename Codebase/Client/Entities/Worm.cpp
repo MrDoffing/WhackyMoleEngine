@@ -255,7 +255,7 @@ void Worm::evaluateGoal()
 		}
 	}
 	// Enemy players
-	const std::vector<std::shared_ptr<EnemyPlayer>>& enemyPlayers = getScene()->m_enemyDummies;
+	const std::vector<std::shared_ptr<EnemyPlayer>>& enemyPlayers = *getScene()->getGameObjects<EnemyPlayer>();
 	const std::vector<ServerToClient::ScoreBoardData>& playerStats = Client::getInstance()->m_playerStats;
 	for (size_t ipl = 0; ipl < enemyPlayers.size(); ipl++)
 	{
@@ -1085,7 +1085,7 @@ void Worm::aggroOnPlayer(ClientID serverID)
 	}
 
 	// check enemies
-	const std::vector<std::shared_ptr<EnemyPlayer>>& enemies = getScene()->m_enemyDummies;
+	const std::vector<std::shared_ptr<EnemyPlayer>>& enemies = *getScene()->getGameObjects<EnemyPlayer>();
 	for (size_t i = 0; i < enemies.size(); i++)
 	{
 		if (enemies[i]->getServerId() == serverID)
