@@ -436,38 +436,38 @@ void PlayerClient::update(double dt)
 			setVelocity(float3::Zero); // reset velocity
 			m_timeNotOnGround = 0;
 		}
+
+		// Update Explosion Tool
+		if (m_explosionTool.get()) {
+			m_explosionTool->setPosition(camera.getPosition());
+			m_explosionTool->setRotation(camera.getRotation());
+
+			if (!m_dead)
+				m_explosionTool->updateInteraction(dt);
+			m_explosionTool->update(dt);
+		}
+		// Update Movement Tool
+		if (m_movementTool.get()) {
+			m_movementTool->setPosition(camera.getPosition() + m_toolBobbingPosOffset);
+			m_movementTool->setRotation(camera.getRotation());
+
+			if (!m_dead)
+				m_movementTool->updateInteraction(dt);
+			m_movementTool->update(dt);
+
+			// Handle animation for grapple
+			if (m_movementTool->isMovementActive() && m_movementTool->getToolType() == MovementToolType::Grapple) {
+				if (m_pickaxeTimer > 0.1 && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Grapple && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
+				{
+					changeAnimation(NetShared::AnimationEvent::AnimationType::Grapple, 1.0f);
+				}
+			}
+		}
 	}
 
 	sendHealthFeedback();
 	sendMineralsToHUD();
 	regenerateHealth(dt);
-
-	// Update Explosion Tool
-	if (m_explosionTool.get()) {
-		m_explosionTool->setPosition(camera.getPosition());
-		m_explosionTool->setRotation(camera.getRotation());
-
-		if (!m_dead)
-			m_explosionTool->updateInteraction(dt);
-		m_explosionTool->update(dt);
-	}
-	// Update Movement Tool
-	if (m_movementTool.get()) {
-		m_movementTool->setPosition(camera.getPosition() + m_toolBobbingPosOffset);
-		m_movementTool->setRotation(camera.getRotation());
-
-		if (!m_dead)
-			m_movementTool->updateInteraction(dt);
-		m_movementTool->update(dt);
-
-		// Handle animation for grapple
-		if (m_movementTool->isMovementActive() && m_movementTool->getToolType() == MovementToolType::Grapple) {
-			if (m_pickaxeTimer > 0.1 && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Grapple && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
-			{
-				changeAnimation(NetShared::AnimationEvent::AnimationType::Grapple, 1.0f);
-			}
-		}
-	}
 
 	if (Client::getInstance()->m_playerHealth > 0)
 	{
@@ -525,9 +525,14 @@ void PlayerClient::update(double dt)
 
 	// HUD information
 	checkForMineralDrop();
-	m_headlamp.setPosition(camera.getPosition());
-	m_headlamp.setDirection(camera.getForward());
 
+	{ // update headlamp
+		m_headlamp.setPosition(camera.getPosition());
+		m_headlamp.setDirection(camera.getForward());
+		float interpolationSign = (getScene()->m_mc->isScannerActive() ? -1.f : 1.f);
+		m_headlampFadeTimer = Clamp<float>(m_headlampFadeTimer + (float)dt * interpolationSign, 0.f, m_headlampFadeDuration);
+		m_headlamp.setIntensity(m_headlampIntensity * (m_headlampFadeTimer / m_headlampFadeDuration));
+	}
 
 	if (m_onGround && m_landed)
 	{

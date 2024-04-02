@@ -77,7 +77,10 @@ private:
 
 	// Headlamp
 	const std::string m_headlampLightCookie = "lightCookie.jpg";
-	Spotlight m_headlamp = Spotlight(float3(), 6.f, float3(1.f), float3(1.f), DegreeToRadian(30.f), 2);
+	const float m_headlampIntensity = 6.f;
+	Spotlight m_headlamp = Spotlight(float3(), m_headlampIntensity, float3(1.f), float3(1.f), DegreeToRadian(30.f), 2);
+	const float m_headlampFadeDuration = 0.3f;
+	float m_headlampFadeTimer = m_headlampFadeDuration;
 
 	// Physics
 	physx::PxController* m_characterController;
