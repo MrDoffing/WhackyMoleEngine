@@ -29,6 +29,9 @@ private:
 	ParticleSystem m_system_leftThruster;
 	ParticleSystem m_system_rightThruster;
 
+	ParticleSystem m_system_leftThrusterDash;
+	ParticleSystem m_system_rightThrusterDash;
+
 private:
 	void _draw(const float4x4& matrix) override;
 	void _update(double dt) override;

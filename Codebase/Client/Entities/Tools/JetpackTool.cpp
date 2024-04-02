@@ -7,6 +7,8 @@ void JetpackTool::_draw(const float4x4& matrix)
 {
 	m_system_leftThruster.draw();
 	m_system_rightThruster.draw();
+	m_system_leftThrusterDash.draw();
+	m_system_rightThrusterDash.draw();
 }
 
 void JetpackTool::_update(double dt)
@@ -22,6 +24,16 @@ void JetpackTool::_update(double dt)
 		m_system_rightThruster.loadPreset("jetpackThruster");
 		m_system_rightThruster.lookTo(float3::Down);
 		m_system_rightThruster.setEmitingState(false);
+	}
+	if (!m_system_leftThrusterDash.isLinked() && SceneItem::isLinked()) {
+		m_system_leftThrusterDash.link(SceneItem::getScene());
+		m_system_leftThrusterDash.loadPreset("jetpackThrusterDash");
+		m_system_leftThrusterDash.lookTo(float3::Down);
+	}
+	if (!m_system_rightThrusterDash.isLinked() && SceneItem::isLinked()) {
+		m_system_rightThrusterDash.link(SceneItem::getScene());
+		m_system_rightThrusterDash.loadPreset("jetpackThrusterDash");
+		m_system_rightThrusterDash.lookTo(float3::Down);
 	}
 
 	if (m_active) {
@@ -74,6 +86,10 @@ void JetpackTool::_update(double dt)
 		m_system_rightThruster.setPosition(getPosition() + thrusterOffsetRight);
 		m_system_leftThruster.update(dt);
 		m_system_rightThruster.update(dt);
+		m_system_leftThrusterDash.setPosition(getPosition() + thrusterOffsetLeft);
+		m_system_rightThrusterDash.setPosition(getPosition() + thrusterOffsetRight);
+		m_system_leftThrusterDash.update(dt);
+		m_system_rightThrusterDash.update(dt);
 	}
 
 	{ // send JetpackChargeEvent to HUD
@@ -101,7 +117,6 @@ void JetpackTool::updateInteraction(double dt)
 		m_system_leftThruster.setEmitingState(true);
 		m_system_rightThruster.setEmitingState(true);
 	}
-
 	// Dash logic
 	float3 horMov = Controls::getHorizontalMovementInput();
 	if (IO::keyPressed(DirectX::Keyboard::LeftShift)) {
@@ -117,6 +132,15 @@ void JetpackTool::updateInteraction(double dt)
 			dashForce *= m_dashForce;
 			m_dashTimer = m_dashDuration;
 			m_dashForceDir = dashForce;
+
+			// burst dash particles
+			m_system_leftThrusterDash.lookTo(Normalize(-m_dashForceDir));
+			m_system_leftThrusterDash.burst();
+			m_system_rightThrusterDash.lookTo(Normalize(-m_dashForceDir));
+			m_system_rightThrusterDash.burst();
+
+			// play dash sound
+			AudioController::getInstance()->quickPlay("thrusterDash", 5.f, 3.f);
 
 			// Activate
 			m_active = true;
