@@ -151,5 +151,9 @@ JetpackUI::JetpackUI()
 	//std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(float2(0, 0), float2(10, 10), HorAlign::Center, VerAlign::Center));
 	//m_group->addChild(shape);
 
+	updateSegments();
+	updateBackgroundSegments();
+	updateOpacity();
+
 	UINode::addChild(m_group);
 }

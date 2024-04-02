@@ -28,7 +28,7 @@ private:
 
 	float m_normalizedJetpackCharge = 0.f; // normalized jetpack charge. 0 = no charge, 1 = full charge.
 
-	const float m_hideDelayTime = 2.f; // delay until fade starts to kick in
+	const float m_hideDelayTime = 1.f; // delay until fade starts to kick in
 	float m_hideTimer = 0.f;
 	const float m_fadeInDuration = 0.1f;
 	const float m_fadeOutDuration = 0.5f;
