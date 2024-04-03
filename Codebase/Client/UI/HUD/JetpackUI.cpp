@@ -4,6 +4,9 @@
 
 void JetpackUI::draw(const D2D1::Matrix3x2F& transform)
 {
+	if (!m_enabled)
+		return;
+
 	m_group->render(transform);
 }
 
@@ -59,6 +62,8 @@ void JetpackUI::updateOpacity()
 
 void JetpackUI::setCharge(float charge)
 {
+	m_enabled = true; // enabled UI
+
 	if (m_normalizedJetpackCharge != charge) {
 		m_normalizedJetpackCharge = Clamp<float>(charge, 0.f, 1.f);
 		updateSegments();
@@ -71,6 +76,9 @@ void JetpackUI::setCharge(float charge)
 
 void JetpackUI::update(double dt)
 {
+	if (!m_enabled)
+		return;
+
 	// update hide timer
 	m_hideTimer = max(m_hideTimer - (float)dt, 0.f);
 	// update flash

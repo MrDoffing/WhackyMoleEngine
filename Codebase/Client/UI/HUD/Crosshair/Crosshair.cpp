@@ -230,11 +230,13 @@ void Crosshair::resetHitmarker()
 
 void Crosshair::showCanReachFeedback(bool reach)
 {
+	m_grappleUIEnabled = true; // enable grapple UI
 	this->m_canReach = reach;
 }
 
 void Crosshair::updateFeedback(float percentage)
 {
+	m_grappleUIEnabled = true; // enable grapple UI
 	m_charge = (1.f - percentage);
 	this->m_currentCircleSize = this->m_maxCircleSize * (1.0f - percentage);
 
@@ -256,6 +258,7 @@ void Crosshair::updateFeedback(float percentage)
 
 void Crosshair::setGrappleCharges(int charges)
 {
+	m_grappleUIEnabled = true; // enable grapple UI
 	m_remainingCharges = charges;
 }
 
@@ -293,12 +296,14 @@ void Crosshair::draw(const D2D1::Matrix3x2F& transform)
 {
 	this->setBrush(this->m_circleColor.m_color, this->m_circleColor.m_opacity);
 	Graphics2D::FillEllipse(this->m_crosshairDot, this->m_brush.Get());
-	Graphics2D::DrawEllipse(this->m_crosshairCooldownCircle, this->m_brush.Get());
+	if (m_grappleUIEnabled)
+		Graphics2D::DrawEllipse(this->m_crosshairCooldownCircle, this->m_brush.Get());
 	Graphics2D::DrawEllipse(this->m_crosshairCircle, this->m_brush.Get());
 
-	renderGrappleCharges(transform);
+	if (m_grappleUIEnabled)
+		renderGrappleCharges(transform);
 
-	if (this->m_canReach)
+	if (m_grappleUIEnabled && this->m_canReach)
 	{
 		this->setBrush(this->m_lineColor.m_color, this->m_lineColor.m_opacity);
 		this->renderLines();
@@ -351,7 +356,7 @@ void Crosshair::renderHitmarker()
 			this->m_hitmarkerSize
 		);
 	}
-	else 
+	else
 	{
 		// Top
 		Graphics2D::DrawLine(

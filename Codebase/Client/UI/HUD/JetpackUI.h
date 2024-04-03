@@ -6,6 +6,8 @@
 class JetpackUI : public UIComponent
 {
 private:
+	bool m_enabled = false;
+
 	static const int SEGMENT_COLOR_COUNT = 4;
 	static const int SEGMENT_COUNT = 20;
 	const float m_totalHeight = 300.f;

@@ -5,6 +5,8 @@
 class Crosshair : public UIComponent
 {
 private:
+	bool m_grappleUIEnabled = false;
+
 	float m_lineSize;
 	float m_lineLength;
 	float m_linePadding;
