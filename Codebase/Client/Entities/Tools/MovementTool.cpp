@@ -26,15 +26,21 @@ GameObject& MovementTool::getObject() const
 	return m_controller.getObject();
 }
 
-MovementTool::MovementTool(MovementToolType toolType, CharacterController& controller)
+PlayerState& MovementTool::getPlayerState() const
+{
+	return m_playerState;
+}
+
+MovementTool::MovementTool(MovementToolType toolType, CharacterController& controller, PlayerState& playerState)
 	: GameObject(Identifier::GetClassID<MovementTool>(), PhysicsType::Static),
 	m_toolType(toolType),
-	m_controller(controller)
+	m_controller(controller),
+	m_playerState(playerState)
 {
 
 }
 
-std::unique_ptr<MovementTool> CreateMovementTool(MovementToolType toolType, CharacterController& controller)
+std::unique_ptr<MovementTool> CreateMovementTool(MovementToolType toolType, CharacterController& controller, PlayerState& playerState)
 {
 	std::unique_ptr<MovementTool> toolPtr;
 	switch (toolType)
@@ -43,13 +49,13 @@ std::unique_ptr<MovementTool> CreateMovementTool(MovementToolType toolType, Char
 		LOG_WARNING("Movement Tool (" + std::to_string((UINT8)toolType) + ") not implemented! Creating default instead.");
 		// Fall through
 	case MovementToolType::Grapple:
-		toolPtr = std::make_unique<GrappleTool>(controller);
+		toolPtr = std::make_unique<GrappleTool>(controller, playerState);
 		break;
 	case MovementToolType::Jetpack:
-		toolPtr = std::make_unique<JetpackTool>(controller);
+		toolPtr = std::make_unique<JetpackTool>(controller, playerState);
 		break;
 	case MovementToolType::RocketJump:
-		toolPtr = std::make_unique<GrappleTool>(controller);
+		toolPtr = std::make_unique<GrappleTool>(controller, playerState);
 		break;
 	}
 

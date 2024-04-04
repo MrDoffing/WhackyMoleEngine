@@ -24,6 +24,7 @@ class Scene
 {
 public:
 	enum NetworkClass : uint8_t {
+		NOT_PlayerState,
 		NOT_Worm,
 		NOT_Shard,
 		NOT_Bomb,

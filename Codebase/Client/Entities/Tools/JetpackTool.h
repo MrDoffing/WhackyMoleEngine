@@ -43,5 +43,5 @@ public:
 	bool isMovementActive() const override;
 	/* ------------------------------ */
 
-	JetpackTool(CharacterController& controller);
+	JetpackTool(CharacterController& controller, PlayerState& playerState);
 };

@@ -1384,6 +1384,11 @@ DirectX::BoundingBox BotPlayer::getLocalBoundingBox() const
 
 void BotPlayer::onInitilization()
 {
+	// initialize player state
+	std::shared_ptr<GameObject> playerState = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_PlayerState);
+	m_playerState = static_cast<PlayerState*>(playerState.get());
+	m_playerState->initialize(m_clientId, this);
+
 	// mineral deposit effect
 	m_depositEffect.link(getScene());
 	m_depositEffect.init();

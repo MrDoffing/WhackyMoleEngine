@@ -80,8 +80,8 @@ bool GrappleTool::isMovementActive() const
 	return m_grapple.getHookState() == GrapplingHook::Hook_Grabbed;
 }
 
-GrappleTool::GrappleTool(CharacterController& controller)
-	: MovementTool(MovementToolType::Grapple, controller),
+GrappleTool::GrappleTool(CharacterController& controller, PlayerState& playerState)
+	: MovementTool(MovementToolType::Grapple, controller, playerState),
 	m_grapple(&controller)
 {
 }

@@ -9,6 +9,7 @@
 #include "ClusterBomb.h"
 #include "DetonableSticky.h"
 #include "Rocket.h"
+#include "PlayerState.h"
 
 void Scene::addGameObject(std::shared_ptr<GameObject> obj)
 {
@@ -106,6 +107,9 @@ std::shared_ptr<GameObject> Scene::createObjectFromNetworkClass(NetworkClass net
 	std::shared_ptr<GameObject> obj;
 	switch (networkClass)
 	{
+	case NetworkClass::NOT_PlayerState:
+		obj = std::make_shared<PlayerState>();
+		break;
 	case NetworkClass::NOT_Worm:
 		obj = std::make_shared<Worm>();
 		break;

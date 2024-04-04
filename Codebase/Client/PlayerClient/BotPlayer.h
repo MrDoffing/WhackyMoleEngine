@@ -14,6 +14,7 @@
 #include "Dynamite.h"
 #include "CharacterController.h"
 #include "GrapplingHook.h"
+#include "PlayerState.h"
 
 class BotPlayer : public GameObject, public IPlayer, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, EventListener
 {
@@ -34,6 +35,7 @@ private:
 	};
 private:
 
+	PlayerState* m_playerState = nullptr;
 	ClientID m_clientId = CLIENT_ID_NULL;
 	std::string m_name;
 

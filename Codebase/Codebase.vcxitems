@@ -93,6 +93,8 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\PlayerClient\EnemyPlayer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\PlayerClient\IPlayer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\PlayerClient\PlayerClient.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\PlayerClient\PlayerState.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\PlayerClient\PlayerStateMessages.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\AnimationRepository.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\MeshRepository.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\ResourceRepository.h" />
@@ -336,6 +338,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\PlayerClient\EnemyPlayer.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\PlayerClient\IPlayer.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\PlayerClient\PlayerClient.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\PlayerClient\PlayerState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\AnimationRepository.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\MeshRepository.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\ResourceRepository.cpp" />

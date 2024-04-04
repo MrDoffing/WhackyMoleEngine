@@ -129,6 +129,7 @@ void SceneManager::updateEnemies(double dt)
 {
 	std::vector<Enemy>* enemies = &Client::getInstance()->m_enemies;
 	const std::vector<std::shared_ptr<EnemyPlayer>>* dummies = m_scene.getGameObjects<EnemyPlayer>();
+	const std::vector<std::shared_ptr<BotPlayer>>* botPlayers = m_scene.getGameObjects<BotPlayer>();
 
 	bool enemyExists = false;
 	for (int i = 0; i < enemies->size(); i++)
@@ -1107,7 +1108,7 @@ void SceneManager::createCave()
 
 		m_caveCreated = true;
 		m_syncedCaveCreated = false;
-}
+	}
 }
 
 SceneManager::SceneManager()

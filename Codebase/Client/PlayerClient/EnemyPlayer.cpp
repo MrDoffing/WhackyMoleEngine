@@ -151,6 +151,31 @@ EnemyPlayer::~EnemyPlayer()
 	}
 }
 
+void EnemyPlayer::onPlayerStateMessage(PlayerStateMessage messageType, DataStream& message) {
+	switch (messageType)
+	{
+	case PlayerStateMessage::JetpackThruster:
+		bool active;
+		message >> active;
+		m_system_leftThruster.setEmitingState(active);
+		m_system_rightThruster.setEmitingState(active);
+		if (active)
+			m_sound_jetpackThruster.play(true);
+		else
+			m_sound_jetpackThruster.stop();
+		break;
+	case PlayerStateMessage::JetpackDash:
+		float3 direction;
+		message >> direction;
+		m_system_leftThrusterDash.lookTo(-direction);
+		m_system_leftThrusterDash.burst();
+		m_system_rightThrusterDash.lookTo(-direction);
+		m_system_rightThrusterDash.burst();
+		m_sound_jetpackDash.play();
+		break;
+	}
+}
+
 void EnemyPlayer::setDig(bool state)
 {
 	m_digging = state;
@@ -379,6 +404,13 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 		m_animated_character.draw(); // To keep drawing the model on the death spot
 
 	}
+
+	{ // Jetpack: particles
+		m_system_leftThruster.draw();
+		m_system_rightThruster.draw();
+		m_system_leftThrusterDash.draw();
+		m_system_rightThrusterDash.draw();
+	}
 }
 
 void EnemyPlayer::initialize(Scene* sc)
@@ -391,6 +423,34 @@ void EnemyPlayer::initialize(Scene* sc)
 
 	initMineralBagParticleSystem();
 
+	// init jetpack
+	if (!m_system_leftThruster.isLinked() && SceneItem::isLinked()) {
+		m_system_leftThruster.link(SceneItem::getScene());
+		m_system_leftThruster.loadPreset("jetpackThruster");
+		m_system_leftThruster.lookTo(float3::Down);
+		m_system_leftThruster.setEmitingState(false);
+	}
+	if (!m_system_rightThruster.isLinked() && SceneItem::isLinked()) {
+		m_system_rightThruster.link(SceneItem::getScene());
+		m_system_rightThruster.loadPreset("jetpackThruster");
+		m_system_rightThruster.lookTo(float3::Down);
+		m_system_rightThruster.setEmitingState(false);
+	}
+	if (!m_system_leftThrusterDash.isLinked() && SceneItem::isLinked()) {
+		m_system_leftThrusterDash.link(SceneItem::getScene());
+		m_system_leftThrusterDash.loadPreset("jetpackThrusterDash");
+		m_system_leftThrusterDash.lookTo(float3::Down);
+	}
+	if (!m_system_rightThrusterDash.isLinked() && SceneItem::isLinked()) {
+		m_system_rightThrusterDash.link(SceneItem::getScene());
+		m_system_rightThrusterDash.loadPreset("jetpackThrusterDash");
+		m_system_rightThrusterDash.lookTo(float3::Down);
+	}
+	m_sound_jetpackThruster.setSound("thruster");
+	m_sound_jetpackThruster.setVolume(1.2f);
+	m_sound_jetpackDash.setSound("thrusterDash");
+	m_sound_jetpackDash.setVolume(5.f);
+	m_sound_jetpackDash.setPitch(3.f);
 }
 
 void EnemyPlayer::update(double dt)
@@ -464,6 +524,30 @@ void EnemyPlayer::update(double dt)
 		m_grapplingHook.activate();
 	}
 
+	{ // Jetpack
+		{ // particles
+			float3 horForward = getForward();
+			float3 horRight = getRight();
+			float3 horUp = getUp();
+			float4x4 objectMat(horRight, horUp, horForward);
+			const float3 thrusterLocalOffsetLeft(-0.1f, -0.1f, -0.1f);
+			const float3 thrusterLocalOffsetRight(0.1f, -0.1f, -0.1f);
+			const float3 thrusterOffsetLeft = float3::Transform(thrusterLocalOffsetLeft, objectMat);
+			const float3 thrusterOffsetRight = float3::Transform(thrusterLocalOffsetRight, objectMat);
+			m_system_leftThruster.setPosition(getPosition() + thrusterOffsetLeft);
+			m_system_leftThruster.update(dt);
+			m_system_rightThruster.setPosition(getPosition() + thrusterOffsetRight);
+			m_system_rightThruster.update(dt);
+			m_system_leftThrusterDash.setPosition(getPosition() + thrusterOffsetLeft);
+			m_system_leftThrusterDash.update(dt);
+			m_system_rightThrusterDash.setPosition(getPosition() + thrusterOffsetRight);
+			m_system_rightThrusterDash.update(dt);
+		}
+		{ // sound
+			m_sound_jetpackThruster.setPosition(getPosition());
+			m_sound_jetpackDash.setPosition(getPosition());
+		}
+	}
 
 	// Headlamp
 	float4x4 headMatrix = m_animated_character.getBoneMatrix(4);

@@ -58,6 +58,7 @@ void JetpackTool::_update(double dt)
 			m_thrusterSound.stop();
 			m_system_leftThruster.setEmitingState(false);
 			m_system_rightThruster.setEmitingState(false);
+			getPlayerState().jetpackThruster(false);
 		}
 	}
 	else {
@@ -116,6 +117,7 @@ void JetpackTool::updateInteraction(double dt)
 		m_thrusterSound.play();
 		m_system_leftThruster.setEmitingState(true);
 		m_system_rightThruster.setEmitingState(true);
+		getPlayerState().jetpackThruster(true);
 	}
 	// Dash logic
 	float3 horMov = Controls::getHorizontalMovementInput();
@@ -144,9 +146,10 @@ void JetpackTool::updateInteraction(double dt)
 
 			// Activate
 			m_active = true;
-			m_thrusterSound.play();
+			m_thrusterSound.play(true);
 			m_system_leftThruster.setEmitingState(true);
 			m_system_rightThruster.setEmitingState(true);
+			getPlayerState().jetpackDash(Normalize(m_dashForceDir));
 		}
 	}
 }
@@ -160,8 +163,8 @@ bool JetpackTool::isMovementActive() const
 	return m_active;
 }
 
-JetpackTool::JetpackTool(CharacterController& controller) :
-	MovementTool(MovementToolType::Jetpack, controller)
+JetpackTool::JetpackTool(CharacterController& controller, PlayerState& playerState) :
+	MovementTool(MovementToolType::Jetpack, controller, playerState)
 {
 	m_thrusterSound.setSound("thruster");
 	m_thrusterSound.setVolume(1.2f);

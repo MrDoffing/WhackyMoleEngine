@@ -15,11 +15,13 @@
 #include "CharacterController.h"
 #include "ExplosionTool.h"
 #include "MovementTool.h"
+#include "PlayerState.h"
 
 class PlayerClient : public GameObject, public IPlayer, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener, physx::PxQueryFilterCallback
 {
 private:
 	// Player information
+	PlayerState* m_playerState = nullptr;
 	std::string m_name;
 	ClientID m_playerId = CLIENT_ID_NULL;
 	int m_minerals;

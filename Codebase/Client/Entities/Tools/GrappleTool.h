@@ -19,5 +19,5 @@ public:
 	bool isMovementActive() const override;
 	/* ------------------------------ */
 
-	GrappleTool(CharacterController& controller);
+	GrappleTool(CharacterController& controller, PlayerState& playerState);
 };

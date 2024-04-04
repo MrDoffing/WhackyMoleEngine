@@ -199,6 +199,10 @@ void PlayerClient::initPhysicsFilter()
 
 void PlayerClient::initialize()
 {
+	std::shared_ptr<GameObject> playerState = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_PlayerState);
+	m_playerState = static_cast<PlayerState*>(playerState.get());
+	m_playerState->initialize(Client::getInstance()->getClientId(), this);
+
 	m_characterController = Physics::get()->createCharacterController(this, this);
 	initPhysicsFilter();
 
@@ -216,7 +220,7 @@ void PlayerClient::initialize()
 	PlayerLoadoutInfo& loadoutInfo = Client::getInstance()->getPlayerLoadoutInfo();
 	m_explosionTool = CreateExplosionTool(loadoutInfo.m_explosionToolType);
 	m_explosionTool->link(getScene());
-	m_movementTool = CreateMovementTool(loadoutInfo.m_movementToolType, *this);
+	m_movementTool = CreateMovementTool(loadoutInfo.m_movementToolType, *this, *m_playerState);
 	m_movementTool->link(getScene());
 }
 
