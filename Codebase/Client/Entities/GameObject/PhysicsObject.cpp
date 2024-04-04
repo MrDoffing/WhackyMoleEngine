@@ -233,10 +233,13 @@ void PhysicsObject::physicsActive(bool active)
 
 	m_physicsActive = active;
 
-	if (active)
+	if (active) {
 		m_actor->setActorFlag(physx::PxActorFlag::Enum::eDISABLE_SIMULATION, false);
-	else
+		getRigidBody()->wakeUp(); // is sleeping after enabling simulation.
+	}
+	else {
 		m_actor->setActorFlag(physx::PxActorFlag::Enum::eDISABLE_SIMULATION, true);
+	}
 }
 
 bool PhysicsObject::isPhysicsActive() const
