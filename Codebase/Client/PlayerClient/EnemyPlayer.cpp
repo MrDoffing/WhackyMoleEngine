@@ -635,6 +635,13 @@ void EnemyPlayer::update(double dt)
 	//else
 	//	// dont something
 
+	// Dead bodies shall not be sticky
+	if (m_health <= 0.f && !Taggable::hasTag(Taggable::Tag_NotSticky)) {
+		Taggable::attachTag(Taggable::Tag_NotSticky);
+	}
+	else if (Taggable::hasTag(Taggable::Tag_NotSticky)) {
+		Taggable::removeTag(Taggable::Tag_NotSticky);
+	}
 }
 
 DirectX::BoundingBox EnemyPlayer::getLocalBoundingBox() const

@@ -7,6 +7,7 @@ public:
 		Tag_Pushable,
 		Tag_Hitable,
 		Tag_IconDrawable,
+		Tag_NotSticky,
 		NrOfTags
 	};
 private:
@@ -14,6 +15,7 @@ private:
 
 public:
 	void attachTag(Tag tag);
+	void removeTag(Tag tag);
 	bool hasTag(Tag tag) const;
 
 	Taggable();

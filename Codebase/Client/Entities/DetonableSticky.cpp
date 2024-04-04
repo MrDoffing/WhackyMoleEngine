@@ -293,8 +293,10 @@ void DetonableSticky::onCollision(GameObject* object)
 		return; // only host shall apply behaviour
 	if (m_isAttached)
 		return;
+	if (object && object->hasTag(Taggable::Tag_NotSticky))
+		return; // objects with tag NotSticky shall be ignored.
 
-	if (object != nullptr) {
+	if (object) {
 		m_isAttached = true;
 		m_attachedToTarget = object->getID();
 
@@ -359,7 +361,8 @@ void DetonableSticky::update(double dt)
 			// if attached to object then physics shouldnt be active
 			if (m_attachedToTarget != INSTANCE_ID_NULL) {
 				GameObject* attachedTarget = getScene()->getGameObject(m_attachedToTarget).get();
-				if (attachedTarget != nullptr) {
+				bool isStickyObject = (attachedTarget && !attachedTarget->hasTag(Taggable::Tag_NotSticky));
+				if (isStickyObject) {
 					// set position to attached target
 					float4x4 targetMatrix = attachedTarget->getMatrix();
 					float3 position = float3::Transform(m_attachedLocalPosition, targetMatrix);
