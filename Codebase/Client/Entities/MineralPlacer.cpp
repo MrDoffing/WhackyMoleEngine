@@ -271,7 +271,7 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 			outObjects[i]->setColor(Mineral::s_mineralColors[colorIndex]);
 			if (mc.isInGround(pos))
 			{
-				mc.destroySphere(pos, 0.6f);
+				mc.damageSphere(pos, 0.6f, 0.5f);
 			}
 
 			outObjects[i]->setPosition(pos);
@@ -376,7 +376,7 @@ void MineralPlacer::placeHotspot(MarchingCubeHandler& mc, std::vector<std::share
 	}
 
 	// Destroy area
-	mc.destroySphere(bestPos, 1.5f);
+	mc.damageSphere(bestPos, 1.5f, 1.f);
 	mc.runQueuedMarchingCubes(*Physics::get());
 	int random;
 	int colorIndex;
@@ -402,7 +402,7 @@ void MineralPlacer::placeHotspot(MarchingCubeHandler& mc, std::vector<std::share
 
 	if (mc.isInGround(bestPos))
 	{
-		mc.destroySphere(bestPos, 0.8f);
+		mc.damageSphere(bestPos, 0.8f, 1.f);
 	}
 
 	// Set minerals on cave

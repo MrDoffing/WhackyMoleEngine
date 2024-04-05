@@ -170,7 +170,7 @@ void Worm::onAttack(ClientID clientID, float damage)
 
 void Worm::onTerrainDestruction(float3 position, float radius)
 {
-	getScene()->m_mc->destroySphere(position, radius);
+	getScene()->m_mc->damageSphere(position, radius, 0.5f);
 	// play dig sound
 	AudioController::getInstance()->quickPlay3D("BugDig", position, 1.5f, RandomFloat(0.9f, 1.0f));
 	// sync destruction

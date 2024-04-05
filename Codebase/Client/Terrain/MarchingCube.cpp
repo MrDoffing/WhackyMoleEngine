@@ -4,10 +4,11 @@
 #include "Graphics.h"
 #include "Physics.h"
 // init statics 
+const MCVoxel MCVoxel::Empty; // empty as default
 int MarchingCube::s_nrCubes = 10;
-std::shared_ptr<TERRAINDATATYPE[]> MarchingCube::s_terrainData = nullptr;
+std::shared_ptr<MCVoxel[]> MarchingCube::s_terrainData = nullptr;
 
-TERRAINDATATYPE MarchingCube::getTerrainPixel(int x, int y, int z) const
+MCVoxel MarchingCube::getTerrainPixel(int x, int y, int z) const
 {
 	int3 totalSizes(m_sizeX * s_nrCubes, m_sizeY * s_nrCubes, m_sizeZ * s_nrCubes);
 	int totalTotal = totalSizes.x * totalSizes.y * totalSizes.z;
@@ -19,7 +20,7 @@ TERRAINDATATYPE MarchingCube::getTerrainPixel(int x, int y, int z) const
 	if (0 <= index && index < totalTotal)
 		return s_terrainData[index];
 	else
-		return (TERRAINDATATYPE)255;
+		return MCVoxel::Empty;
 }
 
 // Not sure if works since hanlder update. maybe
@@ -41,6 +42,7 @@ float3 MarchingCube::translateWorldToDataSpace(float3 pos)
 void MarchingCube::singleMarchCube(int x, int y, int z)
 {
 	float4 cubeCorners[8];	// corner with position in xyz and density value in w.
+	MCVoxel voxelCorners[8];
 	float tx, ty, tz;			// temp position coordinates
 	float3 cubeLengths = float3(1 / (float)m_sizeX, 1 / (float)m_sizeY, 1 / (float)m_sizeZ);
 
@@ -49,10 +51,11 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 		tx = x + MarchingCubeData::vertexOffset[i][0];
 		ty = y + MarchingCubeData::vertexOffset[i][1];
 		tz = z + MarchingCubeData::vertexOffset[i][2];
-		TERRAINDATATYPE value = getTerrainPixel((int)tx, (int)ty, (int)tz);
+		MCVoxel value = getTerrainPixel((int)tx, (int)ty, (int)tz);
+		voxelCorners[i] = value;
 
 		// Positions are scaled to make the whole marching cube unit length.
-		cubeCorners[i] = DirectX::SimpleMath::Vector4(tx * cubeLengths.x, ty * cubeLengths.y, tz * cubeLengths.z, (float)value);
+		cubeCorners[i] = DirectX::SimpleMath::Vector4(tx * cubeLengths.x, ty * cubeLengths.y, tz * cubeLengths.z, 255.f - (float)value.mass);
 	}
 
 	// create index flag that identifies which corners are "inside" the surface
@@ -89,6 +92,15 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 		tri[1] = MarchingCubeData::pointLerp(cubeCorners[a0], cubeCorners[b0], m_surfaceValue);
 		tri[2] = MarchingCubeData::pointLerp(cubeCorners[a2], cubeCorners[b2], m_surfaceValue);
 
+		float lerpingFactor_tri0 = MarchingCubeData::lerpFactor(cubeCorners[a1].w, cubeCorners[b1].w, m_surfaceValue);
+		float lerpingFactor_tri1 = MarchingCubeData::lerpFactor(cubeCorners[a0].w, cubeCorners[b0].w, m_surfaceValue);
+		float lerpingFactor_tri2 = MarchingCubeData::lerpFactor(cubeCorners[a2].w, cubeCorners[b2].w, m_surfaceValue);
+		MCVoxel triBlendedVoxels[3] = {
+			MCVoxel::Blend(voxelCorners[a1], voxelCorners[b1], lerpingFactor_tri0),
+			MCVoxel::Blend(voxelCorners[a0], voxelCorners[b0], lerpingFactor_tri1),
+			MCVoxel::Blend(voxelCorners[a2], voxelCorners[b2], lerpingFactor_tri2)
+		};
+
 		float3 norm = MarchingCubeData::getNormal(tri[0], tri[1], tri[2]);
 		// if all points are in the same position (happens when middle point equals the surface value)
 		if (norm == float3(0, 0, 0))
@@ -96,48 +108,46 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 
 		VertexData vertexData;
 
-		// Sample terrain color
-		float3 triAvgPos = float3::Transform((tri[0] + tri[1] + tri[2]) / 3, getMatrix());
-		float closestVoiPoint = 0;
-		VoronoiPoint pickedVoiPoint;
-		for (size_t iv = 0; iv < m_voronoiPointsPtr->size(); iv++)
-		{
-			float dist = (m_voronoiPointsPtr->at(iv).pos - triAvgPos).Length();
-			if (iv == 0 || dist < closestVoiPoint) {
-				closestVoiPoint = dist;
-				pickedVoiPoint = m_voronoiPointsPtr->at(iv);
-			}
-		}
-
-		// Color
-		float3 floorColor = pickedVoiPoint.color * 1.3f;
-		float3 wallColor = pickedVoiPoint.color * 1.0f;
-		float3 ceilColor = pickedVoiPoint.color * 0.85f;
-		float dotUp = norm.Dot(float3::Up); // 1=floor, 0=wall, -1=ceiling
-		float3 color;
-		float floorDotThreshold = 0.6f;
-		float ceilingDotThreshold = -0.6f;
-		if (dotUp > 0) {
-			float mix = Clamp<float>(Map(dotUp, floorDotThreshold - 0.1f, floorDotThreshold + 0.1f, 0, 1), 0, 1);
-			color = Lerp<float3>(wallColor, floorColor, mix);
-		}
-		else {
-			float mix = Clamp<float>(Map(dotUp, ceilingDotThreshold - 0.1f, ceilingDotThreshold + 0.1f, 0, 1), 0, 1);
-			color = Lerp<float3>(ceilColor, wallColor, mix);
-		}
-		color *= RandomFloat(0.98f, 1.02f); // slight bump to color
-		// Roughness
-		float floorRoughness = 1.0f;
-		float wallAndCeilRoughness = 0.5f;
-		float roughness = (dotUp > floorDotThreshold ? floorRoughness : wallAndCeilRoughness);
+		// Calc materials (Per triangle coloring)
+		float3 triPos = (tri[0] + tri[1] + tri[2]) / 3.f;
+		float3 componentColor[(UINT8)VoxelSubType::LENGTH];
+		float componentRoughness[(UINT8)VoxelSubType::LENGTH];
+		calcDirtMaterial(triPos, norm,
+			componentColor[(UINT8)VoxelSubType::Dirt],
+			componentRoughness[(UINT8)VoxelSubType::Dirt]);
+		calcBedrockMaterial(triPos, norm,
+			componentColor[(UINT8)VoxelSubType::Bedrock],
+			componentRoughness[(UINT8)VoxelSubType::Bedrock]);
 
 		// Set triangle data
 		for (int ip = 0; ip < 3; ip++)
 		{
-			vertexData.position = tri[ip];
+			const float3& triPos = tri[ip];
+			const MCVoxel& triVox = triBlendedVoxels[ip];
+			/* Per vertex coloring. */
+			//// Calc materials
+			//float3 componentColor[(UINT8)VoxelSubType::LENGTH];
+			//float componentRoughness[(UINT8)VoxelSubType::LENGTH];
+			//calcDirtMaterial(triPos, norm,
+			//	componentColor[(UINT8)VoxelSubType::Dirt],
+			//	componentRoughness[(UINT8)VoxelSubType::Dirt]);
+			//calcBedrockMaterial(triPos, norm,
+			//	componentColor[(UINT8)VoxelSubType::Bedrock],
+			//	componentRoughness[(UINT8)VoxelSubType::Bedrock]);
+			// Blend materials
+			float3 voxelColor;
+			float voxelRougness = 0.f;
+			for (size_t iSub = 0; iSub < (UINT8)VoxelSubType::LENGTH; iSub++)
+			{
+				float subContribution = (float)triVox.components[iSub] / triVox.mass;
+				voxelColor += componentColor[iSub] * subContribution / (float)VoxelSubType::LENGTH;
+				voxelRougness += componentRoughness[iSub] * subContribution / (float)VoxelSubType::LENGTH;
+			}
+
+			vertexData.position = triPos;
 			vertexData.normal = norm;
-			vertexData.color = color;
-			vertexData.roughness = roughness;
+			vertexData.color = voxelColor;
+			vertexData.roughness = voxelRougness;
 			vertexData.metallicness = 0.f;
 
 			m_vertexBuffer.push_back(vertexData);
@@ -219,13 +229,62 @@ std::vector<std::shared_ptr<PipelineInstanceBase>> MarchingCube::_getShadowInsta
 	return instances;
 }
 
+void MarchingCube::calcDirtMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness) {
+	// Sample terrain color
+	float3 triAvgPos = float3::Transform(tri, getMatrix());
+	float closestVoiPoint = 0;
+	VoronoiPoint pickedVoiPoint;
+	for (size_t iv = 0; iv < m_voronoiPointsPtr->size(); iv++)
+	{
+		float dist = (m_voronoiPointsPtr->at(iv).pos - triAvgPos).Length();
+		if (iv == 0 || dist < closestVoiPoint) {
+			closestVoiPoint = dist;
+			pickedVoiPoint = m_voronoiPointsPtr->at(iv);
+		}
+	}
+
+	// Color
+	float3 floorColor = pickedVoiPoint.color * 1.3f;
+	float3 wallColor = pickedVoiPoint.color * 1.0f;
+	float3 ceilColor = pickedVoiPoint.color * 0.85f;
+	float dotUp = normal.Dot(float3::Up); // 1=floor, 0=wall, -1=ceiling
+	float3 color;
+	float floorDotThreshold = 0.6f;
+	float ceilingDotThreshold = -0.6f;
+	if (dotUp > 0) {
+		float mix = Clamp<float>(Map(dotUp, floorDotThreshold - 0.1f, floorDotThreshold + 0.1f, 0, 1), 0, 1);
+		color = Lerp<float3>(wallColor, floorColor, mix);
+	}
+	else {
+		float mix = Clamp<float>(Map(dotUp, ceilingDotThreshold - 0.1f, ceilingDotThreshold + 0.1f, 0, 1), 0, 1);
+		color = Lerp<float3>(ceilColor, wallColor, mix);
+	}
+	color *= RandomFloat(0.98f, 1.02f); // slight bump to color
+	// Roughness
+	float floorRoughness = 1.0f;
+	float wallAndCeilRoughness = 0.5f;
+	float roughness = (dotUp > floorDotThreshold ? floorRoughness : wallAndCeilRoughness);
+
+	outColor = color;
+	outRoughness = roughness;
+}
+
+void MarchingCube::calcBedrockMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness) {
+	float3 color = float3::One * 0.2f;
+	color *= RandomFloat(0.98f, 1.02f); // slight bump to color
+	float roughness = 0.3f;
+
+	outColor = color;
+	outRoughness = roughness;
+}
+
 MarchingCube::MarchingCube()
 {
 	m_sizeX = 0;
 	m_sizeY = 0;
 	m_sizeZ = 0;
-	m_surfaceValue = 126.f;
-	m_destroyValue = 255.f;
+	m_surfaceValue = 129.f;
+	m_destroyValue = 0.f;
 	m_startDataPos = int3(0, 0, 0);
 	m_actor = nullptr;
 	m_simulationActive = false;
@@ -326,7 +385,7 @@ void MarchingCube::setStartDataPos(int3 pos)
 	m_startDataPos = pos;
 }
 
-void MarchingCube::setTerrainData(std::shared_ptr<TERRAINDATATYPE[]> data)
+void MarchingCube::setTerrainData(std::shared_ptr<MCVoxel[]> data)
 {
 	s_terrainData = data;
 }

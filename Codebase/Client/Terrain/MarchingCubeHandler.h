@@ -48,7 +48,7 @@ private:
 	std::shared_ptr<DrawableOctree<MarchingCube*>> m_octree = std::make_shared<DrawableOctree<MarchingCube*>>(); // contains references to marching cube chunks
 	CubeRayCastInfo m_rayInfo = { 0 };
 
-	std::shared_ptr<TERRAINDATATYPE[]> m_terrainData;	// Basicly a 3D texture
+	std::shared_ptr<MCVoxel[]> m_terrainData;	// Basicly a 3D texture
 	int m_sizeX;
 	int m_sizeY;
 	int m_sizeZ;
@@ -107,9 +107,9 @@ private:
 private:
 
 	void initDataTexture(int sizeX, int sizeY, int sizeZ);
-	void setTerrainPixel(int x, int y, int z, TERRAINDATATYPE value);
-	TERRAINDATATYPE getTerrainPixel(int x, int y, int z) const;
-	TERRAINDATATYPE getTerrainPixel(float3 pos) const;
+	void setTerrainPixel(int x, int y, int z, MCVoxel value);
+	MCVoxel getTerrainPixel(int x, int y, int z) const;
+	MCVoxel getTerrainPixel(float3 pos) const;
 
 	float3 translateWorldToDataSpace(float3 worldPos) const;
 	float3 translateWorldToLocalSpace(float3 worldPos) const;
@@ -187,8 +187,8 @@ public:
 	void runQueuedMarchingCubes();
 
 	// data reading
-	void setTerrainData(int sizeX, int sizeY, int sizeZ, TERRAINDATATYPE arr[]);
-	void setTerrainData(int sizeX, int sizeY, int sizeZ, std::shared_ptr<TERRAINDATATYPE[]> sp);
+	void setTerrainData(int sizeX, int sizeY, int sizeZ, MCVoxel arr[]);
+	void setTerrainData(int sizeX, int sizeY, int sizeZ, std::shared_ptr<MCVoxel[]> sp);
 
 	const std::vector<CaveCarver::StructurePoint>& getStructurePoints() const;
 	const std::vector<float3>& getPlayerSpawnPositions() const;
@@ -196,7 +196,6 @@ public:
 	void drawStructurePoints();
 
 	// Generates data. 
-	void generateData_sphere();
 	void generateData_cheese();
 	void generateData_fill();
 
@@ -204,10 +203,9 @@ public:
 
 	void placeDecor();
 
-	// Destroy terrain in a sphere. Radius unit is in data cells
-	void destroySphere(float3 worldPos, float worldRadius);
+	// Destroy terrain in a sphere
 	void damageSphere(float3 worldPos, float worldRadius, float smoothingDataRange = 1.f);
-	void damageCylinder(float3 worldPos, float radius = 0.5f, float height = 0.5f, TERRAINDATATYPE strength = 180);
+	void damageCylinder(float3 worldPos, float radius = 0.5f, float height = 0.5f, UINT8 strength = 180);
 	void smoothTerrain();
 
 	// check terrain (maybe used for terrain interactions)

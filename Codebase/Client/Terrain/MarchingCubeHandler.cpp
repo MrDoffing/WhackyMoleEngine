@@ -19,14 +19,14 @@ void MarchingCubeHandler::initDataTexture(int sizeX, int sizeY, int sizeZ)
 	m_sizeZ = sizeZ - (sizeZ % s_nrCubes);
 	m_totalSize = m_sizeX * m_sizeY * m_sizeZ;
 
-	std::shared_ptr<TERRAINDATATYPE[]> sp(new TERRAINDATATYPE[m_totalSize]);
+	std::shared_ptr<MCVoxel[]> sp(new MCVoxel[m_totalSize]);
 	m_terrainData.swap(sp);
 
 	float longest = (float)max(max(m_sizeX, m_sizeY), m_sizeZ);
 	rescale(float3(m_sizeX / longest, m_sizeY / longest, m_sizeZ / longest));
 }
 
-void MarchingCubeHandler::setTerrainPixel(int x, int y, int z, TERRAINDATATYPE value)
+void MarchingCubeHandler::setTerrainPixel(int x, int y, int z, MCVoxel value)
 {
 	int index = x + y * m_sizeX + z * m_sizeX * m_sizeY;
 	if (0 <= index && index < m_totalSize) {
@@ -34,35 +34,35 @@ void MarchingCubeHandler::setTerrainPixel(int x, int y, int z, TERRAINDATATYPE v
 	}
 }
 
-TERRAINDATATYPE MarchingCubeHandler::getTerrainPixel(int x, int y, int z) const
+MCVoxel MarchingCubeHandler::getTerrainPixel(int x, int y, int z) const
 {
 	int index = x + y * m_sizeX + z * m_sizeX * m_sizeY;
 	if (0 <= index && index < m_totalSize)
 		return m_terrainData[index];
 	else
-		return 100;
+		return MCVoxel::Empty;
 }
 
-TERRAINDATATYPE MarchingCubeHandler::getTerrainPixel(float3 pos) const
+MCVoxel MarchingCubeHandler::getTerrainPixel(float3 pos) const
 {
 	int3 nodeIndex(pos.x, pos.y, pos.z);
 	float3 frac(pos.x - nodeIndex.x, pos.y - nodeIndex.y, pos.z - nodeIndex.z);
-	TERRAINDATATYPE edgeValue[2][2][2];
+	MCVoxel edgeValue[2][2][2];
 	for (int ix = 0; ix < 2; ix++)
 		for (int iy = 0; iy < 2; iy++)
 			for (int iz = 0; iz < 2; iz++)
 				edgeValue[ix][iy][iz] = getTerrainPixel(nodeIndex.x + ix, nodeIndex.y + iy, nodeIndex.z + iz);
 
 	// bottom plane
-	TERRAINDATATYPE botx0 = Lerp(edgeValue[0][0][0], edgeValue[1][0][0], frac.x);
-	TERRAINDATATYPE botx1 = Lerp(edgeValue[0][0][1], edgeValue[1][0][1], frac.x);
-	TERRAINDATATYPE botz = Lerp(botx0, botx1, frac.z);
+	MCVoxel botx0 = MCVoxel::Blend(edgeValue[0][0][0], edgeValue[1][0][0], frac.x);
+	MCVoxel botx1 = MCVoxel::Blend(edgeValue[0][0][1], edgeValue[1][0][1], frac.x);
+	MCVoxel botz = MCVoxel::Blend(botx0, botx1, frac.z);
 	// top plane
-	TERRAINDATATYPE topx0 = Lerp(edgeValue[0][1][0], edgeValue[1][1][0], frac.x);
-	TERRAINDATATYPE topx1 = Lerp(edgeValue[0][1][1], edgeValue[1][1][1], frac.x);
-	TERRAINDATATYPE topz = Lerp(topx0, topx1, frac.z);
+	MCVoxel topx0 = MCVoxel::Blend(edgeValue[0][1][0], edgeValue[1][1][0], frac.x);
+	MCVoxel topx1 = MCVoxel::Blend(edgeValue[0][1][1], edgeValue[1][1][1], frac.x);
+	MCVoxel topz = MCVoxel::Blend(topx0, topx1, frac.z);
 	// center
-	TERRAINDATATYPE midy = Lerp(botz, topz, frac.y);
+	MCVoxel midy = MCVoxel::Blend(botz, topz, frac.y);
 	return midy;
 }
 
@@ -194,8 +194,8 @@ MarchingCubeHandler::MarchingCubeHandler() :
 	m_sizeZ = 0;
 	m_totalSize = 0;
 
-	m_surfaceValue = 126.f;
-	m_destroyValue = 255.f;
+	m_surfaceValue = 129.f;
+	m_destroyValue = 0.f;
 
 	setupVoronoiColoring();
 }
@@ -502,10 +502,10 @@ float3 MarchingCubeHandler::getDataFieldFlow(float3 worldPos, float localGridSte
 	float h = localGridStepSize;
 	float3 cellId = translateWorldToDataSpace(worldPos);
 	float3 flow;
-	flow.x = (float)((int)getTerrainPixel(cellId + float3(h, 0, 0)) - (int)getTerrainPixel(cellId - float3(h, 0, 0))) / 255;
-	flow.y = (float)((int)getTerrainPixel(cellId + float3(0, h, 0)) - (int)getTerrainPixel(cellId - float3(0, h, 0))) / 255;
-	flow.z = (float)((int)getTerrainPixel(cellId + float3(0, 0, h)) - (int)getTerrainPixel(cellId - float3(0, 0, h))) / 255;
-	return flow;
+	flow.x = (float)((int)getTerrainPixel(cellId + float3(h, 0, 0)).mass - (int)getTerrainPixel(cellId - float3(h, 0, 0)).mass) / 255;
+	flow.y = (float)((int)getTerrainPixel(cellId + float3(0, h, 0)).mass - (int)getTerrainPixel(cellId - float3(0, h, 0)).mass) / 255;
+	flow.z = (float)((int)getTerrainPixel(cellId + float3(0, 0, h)).mass - (int)getTerrainPixel(cellId - float3(0, 0, h)).mass) / 255;
+	return -flow; // invert flow to point against empty space
 }
 
 float3 MarchingCubeHandler::getDataFieldFlow(int3 pixelIdx, float localGridStepSize)
@@ -515,10 +515,10 @@ float3 MarchingCubeHandler::getDataFieldFlow(int3 pixelIdx, float localGridStepS
 	float h = localGridStepSize;
 	float3 cellId = float3((float)pixelIdx.x, (float)pixelIdx.y, (float)pixelIdx.z);
 	float3 flow;
-	flow.x = (float)((int)getTerrainPixel(cellId + float3(h, 0, 0)) - (int)getTerrainPixel(cellId - float3(h, 0, 0))) / 255;
-	flow.y = (float)((int)getTerrainPixel(cellId + float3(0, h, 0)) - (int)getTerrainPixel(cellId - float3(0, h, 0))) / 255;
-	flow.z = (float)((int)getTerrainPixel(cellId + float3(0, 0, h)) - (int)getTerrainPixel(cellId - float3(0, 0, h))) / 255;
-	return flow;
+	flow.x = (float)((int)getTerrainPixel(cellId + float3(h, 0, 0)).mass - (int)getTerrainPixel(cellId - float3(h, 0, 0)).mass) / 255;
+	flow.y = (float)((int)getTerrainPixel(cellId + float3(0, h, 0)).mass - (int)getTerrainPixel(cellId - float3(0, h, 0)).mass) / 255;
+	flow.z = (float)((int)getTerrainPixel(cellId + float3(0, 0, h)).mass - (int)getTerrainPixel(cellId - float3(0, 0, h)).mass) / 255;
+	return -flow; // invert flow to point against empty space
 }
 
 void MarchingCubeHandler::visualizeDataField()
@@ -560,8 +560,10 @@ void MarchingCubeHandler::visualizeDataField()
 					float3 flow = getDataFieldFlow(pos, offset);
 					t.lookTo(flow);
 					float3 color = float3(1) * flow.Length();
-					if (flow.Length() > filterValue)
+					if (flow.Length() > filterValue) {
+						Graphics::getInstance()->debugDraw_model("cube.fbx", pos - t.getForward() * 0.05f, t.getRotation(), float3(0.02f, 0.02f, 0.02f), color);
 						Graphics::getInstance()->debugDraw_model("cube.fbx", pos, t.getRotation(), float3(0.01f, 0.01f, 0.05f), color);
+					}
 				}
 			}
 		}
@@ -715,7 +717,7 @@ bool MarchingCubeHandler::longRaycast_localSpace(float3 rayPosition, float3 rayD
 }
 
 void MarchingCubeHandler::setupVoronoiColoring() {
-	
+
 	std::vector<VoronoiPoint> perlinPoints;
 	perlinPoints.resize(m_voronoiColoringParams.nrOfPalettePoints);
 	for (size_t i = 0; i < perlinPoints.size(); i++)
@@ -889,11 +891,11 @@ void MarchingCubeHandler::initCubes()
 
 float3 MarchingCubeHandler::sampleTerrainColor(float3 worldPosition)
 {
-	float3 localPosition =	float3::Transform(worldPosition, getMatrix().Invert());
+	float3 localPosition = float3::Transform(worldPosition, getMatrix().Invert());
 	return sampleTerrainColor_localSpace(localPosition);
 }
 
-float3 MarchingCubeHandler::sampleTerrainColor_localSpace(float3 localPosition) 
+float3 MarchingCubeHandler::sampleTerrainColor_localSpace(float3 localPosition)
 {
 	float closestVoiPoint = 0;
 	VoronoiPoint pickedVoiPoint;
@@ -1015,18 +1017,18 @@ void MarchingCubeHandler::runQueuedMarchingCubes()
 		//std::cout << "terrain is " << getTriangleMeshSize() / 1000000.f << "M bytes\n";
 }
 
-void MarchingCubeHandler::setTerrainData(int sizeX, int sizeY, int sizeZ, TERRAINDATATYPE arr[])
+void MarchingCubeHandler::setTerrainData(int sizeX, int sizeY, int sizeZ, MCVoxel arr[])
 {
 	m_sizeX = sizeX;
 	m_sizeY = sizeY;
 	m_sizeZ = sizeZ;
 	m_totalSize = m_sizeX * m_sizeY * m_sizeZ;
 
-	std::shared_ptr<TERRAINDATATYPE[]> sp(arr);
+	std::shared_ptr<MCVoxel[]> sp(arr);
 	m_terrainData.swap(sp);
 }
 
-void MarchingCubeHandler::setTerrainData(int sizeX, int sizeY, int sizeZ, std::shared_ptr<TERRAINDATATYPE[]> sp)
+void MarchingCubeHandler::setTerrainData(int sizeX, int sizeY, int sizeZ, std::shared_ptr<MCVoxel[]> sp)
 {
 	m_sizeX = sizeX;
 	m_sizeY = sizeY;
@@ -1057,34 +1059,6 @@ void MarchingCubeHandler::drawStructurePoints()
 	}
 }
 
-void MarchingCubeHandler::generateData_sphere()
-{
-	float boundSize = 10;
-	float planetRadius = 4;
-	float3 id;
-	float3 dataSizeMinusOne((float)m_sizeX - 1, (float)m_sizeY - 1, (float)m_sizeZ - 1);
-
-	for (int iz = 0; iz < m_sizeZ; iz++)
-	{
-		id.z = (float)iz;
-		for (int iy = 0; iy < m_sizeY; iy++)
-		{
-			id.y = (float)iy;
-			for (int ix = 0; ix < m_sizeX; ix++)
-			{
-				id.x = (float)ix;
-
-				// Sphere
-				float3 worldPos = ((id / dataSizeMinusOne) - float3(0.5, 0.5, 0.5)) * boundSize;
-				float distFromCentre = worldPos.Length();
-				float mapValue = distFromCentre - planetRadius;
-				setTerrainPixel(ix, iy, iz, (TERRAINDATATYPE)mapValue);
-
-			}
-		}
-	}
-}
-
 void MarchingCubeHandler::generateData_cheese()
 {
 	for (float iz = 0; iz < m_sizeZ; iz++)
@@ -1102,12 +1076,12 @@ void MarchingCubeHandler::generateData_cheese()
 				one.Normalize();
 
 				if (pos.Length() < radius && posNorm.Dot(one) > angle)
-					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), 0);
+					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), MCVoxel::Fill(VoxelSubType::Dirt));
 				else
-					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), (TERRAINDATATYPE)m_destroyValue);
+					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), MCVoxel::Empty);
 
 				if (iy == 0 || (m_sizeY * 0.6) < iy)
-					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), (TERRAINDATATYPE)m_destroyValue);
+					setTerrainPixel((int)roundf(ix), (int)roundf(iy), (int)roundf(iz), MCVoxel::Empty);
 			}
 		}
 	}
@@ -1119,13 +1093,34 @@ void MarchingCubeHandler::generateData_cheese()
 		float y = RandomFloat(0.0f, getScale().y);
 		float z = RandomFloat(0.0f, getScale().z);
 		float radius = RandomFloat(getScale().x * 0.01f, getScale().x * 0.07f);;
-		destroySphere(float3(x, y, z), radius);
+		damageSphere(float3(x, y, z), radius, 1.f);
 	}
 }
 
 void MarchingCubeHandler::generateData_fill()
 {
-	memset(m_terrainData.get(), 0, m_totalSize);
+	for (int iz = 0; iz < m_sizeZ; iz++)
+	{
+		for (int iy = 0; iy < m_sizeY; iy++)
+		{
+			for (int ix = 0; ix < m_sizeX; ix++)
+			{
+				float xc = (float)ix / m_sizeX;
+				float zc = (float)iz / m_sizeZ;
+				float y = Map(sin(xc * 20) * cos(zc * 20), -1, 1, m_sizeY * 0.1f, m_sizeY * 0.2);
+				float lerpF = Clamp<float>(Map(float(iy) - y, 0, 4, 1, 0), 0, 1);
+				MCVoxel vox;
+				vox.setComponent(VoxelSubType::Bedrock, UINT8(lerpF * 255.f));
+				vox.setComponent(VoxelSubType::Dirt, UINT8((1.f - lerpF) * 255.f));
+				vox.updateMassFromComponents();
+				setTerrainPixel(ix, iy, iz, vox);
+				//if (iy < y)
+				//	setTerrainPixel(ix, iy, iz, MCVoxel::Fill(VoxelSubType::Bedrock));
+				//else
+				//	setTerrainPixel(ix, iy, iz, MCVoxel::Fill(VoxelSubType::Dirt));
+			}
+		}
+	}
 
 	// comment out in final release. Draws a boundry around the cube
 
@@ -1356,40 +1351,6 @@ void MarchingCubeHandler::placeDecor()
 	//}
 }
 
-void MarchingCubeHandler::destroySphere(float3 worldPos, float worldRadius)
-{
-	float3 pos = translateWorldToDataSpace(worldPos);
-	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
-
-	float voxelLength = getScale().x / m_sizeX;
-	float radius = worldRadius / voxelLength;
-
-	//raise destruction
-	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
-	{
-		for (int iy = (int)max(0, floorf(pos.y - radius)); iy < (int)min(ceilf(pos.y + radius), m_sizeY - 1); iy++)
-		{
-			for (int ix = (int)max(0, floorf(pos.x - radius)); ix < (int)min(ceilf(pos.x + radius), m_sizeX - 1); ix++)
-			{
-				float length = (pos - float3((float)ix, (float)iy, (float)iz)).Length();
-				if (length < radius)
-				{
-					float falloff = (radius - length * 0.9f) / radius;
-					setTerrainPixel(ix, iy, iz, (TERRAINDATATYPE)(m_destroyValue * falloff * 0.5f + m_surfaceValue));
-				}
-				if (length < radius + 2)
-				{
-					int3 id = int3(ix / dataStride.x, iy / dataStride.y, iz / dataStride.z);
-					queueMarchingCube(id);
-				}
-			}
-		}
-	}
-
-	// destroy decor
-	eraseDecor_sphere(worldPos, worldRadius);
-}
-
 void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float smoothingDataRange)
 {
 	Profiler::start("damageSphere");
@@ -1410,11 +1371,11 @@ void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float
 				if (length < radius)
 				{
 					float falloff = Map(length, radius - smoothingDataRange, radius, 1, 0);
-					float pixelFade = Clamp<float>(Map(falloff, 0, 1, 0, 1), 0, 1);
-					float terrainMass = 1.f - (float)getTerrainPixel(ix, iy, iz) / 255.f; // 0 = no terrain, 1 = full terrain
-					float newMass = Clamp<float>(terrainMass - pixelFade, 0, 1);
-					float newPixelValue = Map(newMass, 0, 1, 255.f, 0.f);
-					setTerrainPixel(ix, iy, iz, (TERRAINDATATYPE)(newPixelValue));
+					float pixelFade = Clamp<float>(falloff, 0, 1);
+					UINT8 voxelDamage = UINT8(pixelFade * 255.f);
+					MCVoxel pix = getTerrainPixel(ix, iy, iz);
+					pix.destroy(voxelDamage);
+					setTerrainPixel(ix, iy, iz, pix);
 				}
 				if (length < radius + 2)
 				{
@@ -1432,7 +1393,7 @@ void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float
 	eraseDecor_sphere(worldPos, worldRadius);
 }
 
-void MarchingCubeHandler::damageCylinder(float3 pos, float radius, float height, TERRAINDATATYPE strength)
+void MarchingCubeHandler::damageCylinder(float3 pos, float radius, float height, UINT8 strength)
 {
 	Profiler::start("damageCylinder");
 	pos = translateWorldToDataSpace(pos);
@@ -1452,9 +1413,10 @@ void MarchingCubeHandler::damageCylinder(float3 pos, float radius, float height,
 				if (length < radius && (pos.y <= iy && iy < pos.y + height + 1))
 				{
 					float falloff = (radius - length * 0.4f) / radius;
-					float v = getTerrainPixel(ix, iy, iz);
-
-					setTerrainPixel(ix, iy, iz, (TERRAINDATATYPE)min(255, v + strength * falloff));
+					MCVoxel v = getTerrainPixel(ix, iy, iz);
+					UINT8 newValue = (UINT8)round(max(float(v.mass) - strength * falloff, 0.f));
+					v.setAndKeepProportions(newValue);
+					setTerrainPixel(ix, iy, iz, v);
 				}
 				if (length < radius + 2)
 				{
@@ -1495,10 +1457,10 @@ void MarchingCubeHandler::smoothTerrain()
 				normal.Normalize();
 				float tilt = normal.Dot(float3::Up);
 				if (tilt > 0.6f) {
-					unsigned char pointFill = getTerrainPixel(ix, iy, iz);
+					MCVoxel pointFill = getTerrainPixel(ix, iy, iz);
 
 					// collect samples
-					std::vector<unsigned char> samples;
+					std::vector<MCVoxel> samples;
 					samples.reserve(sampleOffsets.size() + 1);
 					for (size_t iSample = 0; iSample < sampleOffsets.size(); iSample++) {
 						int3 sampleIdx = point + sampleOffsets[iSample];
@@ -1506,11 +1468,16 @@ void MarchingCubeHandler::smoothTerrain()
 					}
 					samples.push_back(pointFill);
 					// average samples
-					int avg = 0;
-					for (size_t i = 0; i < samples.size(); i++)
-						avg += samples[i];
-					avg /= (int)samples.size();
-					setTerrainPixel(ix, iy, iz, (unsigned char)avg);
+					MCVoxel smoothedSample;
+					for (size_t iComponent = 0; iComponent < (UINT8)VoxelSubType::LENGTH; iComponent++)
+					{
+						int avg = 0;
+						for (size_t iSample = 0; iSample < samples.size(); iSample++)
+							avg += samples[iSample].components[iComponent];
+						smoothedSample.components[iComponent] = avg / (int)samples.size();
+					}
+					smoothedSample.updateMassFromComponents();
+					setTerrainPixel(ix, iy, iz, smoothedSample);
 
 					// enqueue 
 					queueMarchingCube_pixelIndex(point);
@@ -1523,7 +1490,7 @@ void MarchingCubeHandler::smoothTerrain()
 float MarchingCubeHandler::getTerrainValue(float3 worldPos) const
 {
 	float3 pos = translateWorldToDataSpace(worldPos);
-	return 1.f - (float)getTerrainPixel(pos) / 255.f;
+	return (float)getTerrainPixel(pos).mass / 255.f;
 }
 
 bool MarchingCubeHandler::isInGround(float3 worldPos)
@@ -1533,7 +1500,7 @@ bool MarchingCubeHandler::isInGround(float3 worldPos)
 
 bool MarchingCubeHandler::isOnEdge(int3 nodeIndex) const
 {
-	if (getTerrainPixel(nodeIndex.x, nodeIndex.y, nodeIndex.z) > m_surfaceValue)
+	if (getTerrainPixel(nodeIndex.x, nodeIndex.y, nodeIndex.z).mass <= m_surfaceValue)
 	{
 		for (int ix = -1; ix <= 1; ix++)
 		{
@@ -1546,7 +1513,7 @@ bool MarchingCubeHandler::isOnEdge(int3 nodeIndex) const
 					int3 adjacentIndex = nodeIndex + int3(ix, iy, iz);
 					if (adjacentIndex.x < 0 || adjacentIndex.x >= m_sizeX || adjacentIndex.y < 0 || adjacentIndex.y >= m_sizeY || adjacentIndex.z < 0 || adjacentIndex.z >= m_sizeZ)
 						continue; // skip adjacent node, it is outside grid
-					if (getTerrainPixel(adjacentIndex.x, adjacentIndex.y, adjacentIndex.z) < m_surfaceValue)
+					if (getTerrainPixel(adjacentIndex.x, adjacentIndex.y, adjacentIndex.z).mass > m_surfaceValue)
 						return true;
 				}
 			}
@@ -1580,7 +1547,7 @@ float MarchingCubeHandler::getTriangleMeshSize()
 
 float MarchingCubeHandler::getTerrainDataSize()
 {
-	return (float)m_totalSize * sizeof(TERRAINDATATYPE);
+	return (float)m_totalSize * sizeof(MCVoxel);
 }
 
 void MarchingCubeHandler::updateCubesPhysicsActive()
@@ -1805,7 +1772,7 @@ float MarchingCubeHandler::getAvgNormTerrainValueInArea(float3 worldPos, float w
 				float length = (pos - float3((float)ix, (float)iy, (float)iz)).Length();
 				if (length < radius)
 				{
-					float terrainMass = 1.f - (float)getTerrainPixel(ix, iy, iz) / 255.f; // 0 = no terrain, 1 = full terrain
+					float terrainMass = (float)getTerrainPixel(ix, iy, iz).mass / 255.f; // 0 = no terrain, 1 = full terrain
 					avgNodeValue += terrainMass;
 					nodeSamples++;
 				}
