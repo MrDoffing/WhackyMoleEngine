@@ -1266,8 +1266,8 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 	cc.carveData(*this);
 
 	// smooth terrain with 4 iterations
-	//for (size_t i = 0; i < 4; i++)
-	//	smoothTerrain();
+	for (size_t i = 0; i < 4; i++)
+		smoothTerrain();
 
 	for (size_t i = 0; i < nrOfPlayers; i++)
 	{
@@ -1515,14 +1515,11 @@ void MarchingCubeHandler::smoothTerrain()
 					}
 					samples.push_back(pointFill);
 					// average samples
-					MCVoxel smoothedSample;
-					for (size_t iComponent = 0; iComponent < (UINT8)VoxelSubType::LENGTH; iComponent++)
-					{
-						int avg = 0;
-						for (size_t iSample = 0; iSample < samples.size(); iSample++)
-							avg += samples[iSample].components[iComponent];
-						smoothedSample.components[iComponent] = avg / (int)samples.size();
-					}
+					MCVoxel smoothedSample = pointFill;
+					int avg = 0;
+					for (size_t iSample = 0; iSample < samples.size(); iSample++)
+						avg += samples[iSample].getComponent(VoxelSubType::Dirt);
+					smoothedSample.setComponent(VoxelSubType::Dirt, avg / (int)samples.size());
 					smoothedSample.updateMassFromComponents();
 					setTerrainPixel(ix, iy, iz, smoothedSample);
 
