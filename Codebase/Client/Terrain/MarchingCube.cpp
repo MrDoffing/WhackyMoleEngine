@@ -271,7 +271,7 @@ void MarchingCube::calcDirtMaterial(float3 tri, float3 normal, float3& outColor,
 
 void MarchingCube::calcBedrockMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness) {
 	float3 color = float3::One * 0.2f;
-	color *= RandomFloat(0.98f, 1.02f); // slight bump to color
+	color *= RandomFloat(0.9f, 1.1f); // slight bump to color
 	float roughness = 0.3f;
 
 	outColor = color;

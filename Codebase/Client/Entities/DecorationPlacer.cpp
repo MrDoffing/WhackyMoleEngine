@@ -67,7 +67,9 @@ void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObject
 	float rayDist;
 	int placedObjs = 0;
 
-	while (placedObjs < nrOfObjects)
+	size_t maxAttempts = nrOfObjects * 10.f;
+	size_t failedAttempts = 0;
+	while (placedObjs < nrOfObjects && failedAttempts < maxAttempts)
 	{
 		// get cluster size
 		clusterSize = min((int)RandomFloat(3, 5), nrOfObjects - placedObjs);
@@ -149,8 +151,11 @@ void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObject
 
 				placedObjs++;
 			}
-			// else 
-			//	don't worry about it :)
+			else
+				failedAttempts++;
 		}
+	}
+	if (failedAttempts >= maxAttempts) {
+		LOG_WARNING("Failed placing all decorative objects!")
 	}
 }

@@ -1097,27 +1097,74 @@ void MarchingCubeHandler::generateData_cheese()
 	}
 }
 
+float samplePerlin(const std::vector<float3>& perlinPoints, float2 point) {
+	double perlin = 0.f;
+	double factorSum = 0.f;
+	for (size_t i = 0; i < perlinPoints.size(); i++)
+	{
+		float2 perlinPoint(perlinPoints[i].x, perlinPoints[i].y);
+		double perlinStrength = perlinPoints[i].z;
+		double dist = (double)(point - perlinPoint).Length();
+		double factor = pow(pow(10., 70.), -dist);
+		factorSum += factor;
+		perlin += factor * perlinStrength;
+	}
+	perlin /= factorSum;
+	return (float)perlin;
+}
 void MarchingCubeHandler::generateData_fill()
 {
+	std::vector<float3> perlinNoisePoints;
+	float volume = getScale().x * getScale().x * 1.f;
+	int points = (int)round(volume);
+	for (size_t i = 0; i < points; i++)
+		perlinNoisePoints.push_back(float3(RandomFloat(), RandomFloat(), RandomFloat()));
+
+	std::vector<std::vector<float>> perlinTexture;
+	perlinTexture.resize(m_sizeX);
+	for (size_t ix = 0; ix < perlinTexture.size(); ix++)
+	{
+		perlinTexture[ix].resize(m_sizeY);
+		for (size_t iy = 0; iy < perlinTexture[ix].size(); iy++)
+		{
+			perlinTexture[ix][iy] = samplePerlin(perlinNoisePoints, float2((float)ix / m_sizeX, (float)iy / m_sizeY));
+		}
+	}
+
+	float scale = getScale().x;
 	for (int iz = 0; iz < m_sizeZ; iz++)
 	{
 		for (int iy = 0; iy < m_sizeY; iy++)
 		{
 			for (int ix = 0; ix < m_sizeX; ix++)
 			{
-				float xc = (float)ix / m_sizeX;
-				float zc = (float)iz / m_sizeZ;
-				float y = Map(sin(xc * 20) * cos(zc * 20), -1, 1, m_sizeY * 0.1f, m_sizeY * 0.2);
-				float lerpF = Clamp<float>(Map(float(iy) - y, 0, 4, 1, 0), 0, 1);
+				float3 np = float3((float)ix, (float)iy, (float)iz) / float3((float)m_sizeX, (float)m_sizeY, (float)m_sizeZ);
+				float3 wp = np * scale;
+
+				float perlinX = perlinTexture[iy][iz];
+				float perlinY = perlinTexture[ix][iz];
+				float perlinZ = perlinTexture[ix][iy];
+
+				float waveMin = 0.f;
+				float waveMax = 0.6f;
+				float smoothDist = 0.4f;
+				float waveFX = Map(perlinX, 0, 1, waveMin, waveMax);
+				float waveFY = Map(perlinY, 0, 1, waveMin, waveMax);
+				float waveFZ = Map(perlinZ, 0, 1, waveMin, waveMax);
+				float lerpFX1 = Clamp<float>(Map(wp.x - waveFX, 0, smoothDist, 1, 0), 0, 1);
+				float lerpFX2 = Clamp<float>(Map(abs(wp.x - scale) - waveFX, 0, smoothDist, 1, 0), 0, 1);
+				float lerpFY1 = Clamp<float>(Map(wp.y - waveFY, 0, smoothDist, 1, 0), 0, 1);
+				float lerpFY2 = Clamp<float>(Map(abs(wp.y - scale) - waveFY, 0, smoothDist, 1, 0), 0, 1);
+				float lerpFZ1 = Clamp<float>(Map(wp.z - waveFZ, 0, smoothDist, 1, 0), 0, 1);
+				float lerpFZ2 = Clamp<float>(Map(abs(wp.z - scale) - waveFZ, 0, smoothDist, 1, 0), 0, 1);
+				float lerpF = 0.f;
+				for (float v : {lerpFX1, lerpFX2, lerpFY1, lerpFY2, lerpFZ1, lerpFZ2})
+					lerpF = max(lerpF, v);
 				MCVoxel vox;
 				vox.setComponent(VoxelSubType::Bedrock, UINT8(lerpF * 255.f));
 				vox.setComponent(VoxelSubType::Dirt, UINT8((1.f - lerpF) * 255.f));
 				vox.updateMassFromComponents();
 				setTerrainPixel(ix, iy, iz, vox);
-				//if (iy < y)
-				//	setTerrainPixel(ix, iy, iz, MCVoxel::Fill(VoxelSubType::Bedrock));
-				//else
-				//	setTerrainPixel(ix, iy, iz, MCVoxel::Fill(VoxelSubType::Dirt));
 			}
 		}
 	}
@@ -1219,8 +1266,8 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 	cc.carveData(*this);
 
 	// smooth terrain with 4 iterations
-	for (size_t i = 0; i < 4; i++)
-		smoothTerrain();
+	//for (size_t i = 0; i < 4; i++)
+	//	smoothTerrain();
 
 	for (size_t i = 0; i < nrOfPlayers; i++)
 	{
