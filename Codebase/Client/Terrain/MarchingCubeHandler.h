@@ -205,6 +205,7 @@ public:
 
 	// Destroy terrain in a sphere
 	void damageSphere(float3 worldPos, float worldRadius, float smoothingDataRange = 1.f);
+	void damageSphere(float3 worldPos, float worldRadius, float smoothingDataRange, std::array<float, (UINT8)VoxelSubType::LENGTH>& destroyedComponents);
 	void damageCylinder(float3 worldPos, float radius = 0.5f, float height = 0.5f, UINT8 strength = 180);
 	void smoothTerrain();
 

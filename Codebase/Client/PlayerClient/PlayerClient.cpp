@@ -1018,7 +1018,17 @@ void PlayerClient::pickaxeDestroyTerrain()
 		GP::getInstance()->startDigVibration();
 
 		// Destroy the terrain
-		scene->m_mc->damageSphere(intersectionPoint, destructionRadius, 0.5f);
+		std::array<float, (UINT8)VoxelSubType::LENGTH> destruction;
+		scene->m_mc->damageSphere(intersectionPoint, destructionRadius, 0.5f, destruction);
+		m_mineralCollection += 0.1f * destruction[(UINT8)VoxelSubType::Mineral] / 255.f;
+		int mineralValue = (int)floor(m_mineralCollection);
+		if (mineralValue != 0) {
+			m_mineralCollection -= mineralValue;
+			addMinerals(mineralValue);
+			DropAmountEvent event;
+			event.minerals = mineralValue;
+			event.dispatch();
+		}
 		Client::getInstance()->syncTerrainDestruction(intersectionPoint, destructionRadius, NetShared::TerrainDestructionCause::Pickaxe);
 		break;
 	}

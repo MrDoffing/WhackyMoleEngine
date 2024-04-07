@@ -3,6 +3,7 @@
 #include "MarchingCubeData.h"
 #include "Graphics.h"
 #include "Physics.h"
+#include "Mineral.h"
 // init statics 
 const MCVoxel MCVoxel::Empty; // empty as default
 int MarchingCube::s_nrCubes = 10;
@@ -118,6 +119,9 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 		calcBedrockMaterial(triPos, norm,
 			componentColor[(UINT8)VoxelSubType::Bedrock],
 			componentRoughness[(UINT8)VoxelSubType::Bedrock]);
+		calcMineralMaterial(triPos, norm,
+			componentColor[(UINT8)VoxelSubType::Mineral],
+			componentRoughness[(UINT8)VoxelSubType::Mineral]);
 
 		// Set triangle data
 		for (int ip = 0; ip < 3; ip++)
@@ -151,6 +155,32 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 			vertexData.metallicness = 0.f;
 
 			m_vertexBuffer.push_back(vertexData);
+		}
+		float avgMineralProc = 0.f;
+		for (size_t iTri = 0; iTri < 3; iTri++)
+		{
+			avgMineralProc += ((float)triBlendedVoxels[iTri].getComponent(VoxelSubType::Mineral) / triBlendedVoxels[iTri].mass);
+		}
+		avgMineralProc /= 3.f;
+		if (avgMineralProc > 0.5f) {
+			// create decorative shards
+			float3 vec1 = tri[1] - tri[0];
+			float3 vec2 = tri[2] - tri[0];
+			float triArea = vec1.Length() * vec2.Length() * 0.5f;
+			triArea *= 20.f; // MC scale
+			float decPerAreaUnit = 2.5f;
+			int decCount = (int)round(decPerAreaUnit * triArea);
+			for (size_t iDec = 0; iDec < decCount; iDec++)
+			{
+				int idx = RandomInt(0, m_mineralCollections.size() - 1);
+				Transformation t;
+				float3 pos = tri[0] + vec1 * RandomFloat() + vec2 * RandomFloat();
+				t.setPosition(pos);
+				t.lookTo(Normalize(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1))));
+				t.setScale(RandomFloat(0.3f, 0.7f));
+				int colIdx = rand() % Mineral::s_mineralColors.size();
+				m_mineralCollections[idx].add(t.getMatrix(), Mineral::s_mineralColors[colIdx]);
+			}
 		}
 	}
 }
@@ -217,6 +247,7 @@ void MarchingCube::_draw(const float4x4& matrix)
 		if (m_drawScanner)
 			Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance_scanning, RenderingSection::PostDeferredRendering);
 	}
+	drawMineralCollections(matrix);
 }
 
 std::vector<std::shared_ptr<PipelineInstanceBase>> MarchingCube::_getShadowInstances(const float4x4 matrix)
@@ -278,6 +309,15 @@ void MarchingCube::calcBedrockMaterial(float3 tri, float3 normal, float3& outCol
 	outRoughness = roughness;
 }
 
+void MarchingCube::calcMineralMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness) {
+	float3 color = float3(0, 0, 1.f);
+	color *= RandomFloat(0.9f, 1.1f); // slight bump to color
+	float roughness = 0.3f;
+
+	outColor = color;
+	outRoughness = roughness;
+}
+
 MarchingCube::MarchingCube()
 {
 	m_sizeX = 0;
@@ -288,6 +328,11 @@ MarchingCube::MarchingCube()
 	m_startDataPos = int3(0, 0, 0);
 	m_actor = nullptr;
 	m_simulationActive = false;
+
+	m_mineralCollections.push_back(MineralCollection("Mineral_type0_particle.fbx"));
+	m_mineralCollections.push_back(MineralCollection("Mineral_type1_particle.fbx"));
+	m_mineralCollections.push_back(MineralCollection("Mineral_type2_particle.fbx"));
+	m_mineralCollections.push_back(MineralCollection("Mineral_type3_particle.fbx"));
 }
 
 MarchingCube::~MarchingCube()
@@ -305,6 +350,8 @@ void MarchingCube::runMarchingCubes(Physics& physics, const float4x4& matrix, co
 		m_actor->release();
 	m_actor = nullptr;
 	mutex.unlock();
+
+	clearMineralCollections();
 
 	// generate new data
 	for (int iz = 0; iz < m_sizeX; iz++)
@@ -343,20 +390,11 @@ void MarchingCube::runMarchingCubes(Physics& physics, const float4x4& matrix, co
 
 void MarchingCube::runMarchingCubes()
 {
-	// Marching cube
-	for (int iz = 0; iz < m_sizeX; iz++)
-	{
-		for (int iy = 0; iy < m_sizeY; iy++)
-		{
-			for (int ix = 0; ix < m_sizeZ; ix++)
-			{
-				singleMarchCube(ix, iy, iz);
-			}
-		}
-	}
+	clearMineralCollections();
 
 	m_vertexBuffer.clear();		// empty buffer so things can disapear when destroyed
 
+	// Marching cube
 	for (int iz = 0; iz < m_sizeZ; iz++)
 	{
 		for (int iy = 0; iy < m_sizeY; iy++)

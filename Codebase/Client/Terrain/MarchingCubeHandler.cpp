@@ -1131,6 +1131,12 @@ void MarchingCubeHandler::generateData_fill()
 		}
 	}
 
+	std::vector<float3> mineralLocations;
+	for (size_t i = 0; i < 20; i++)
+	{
+		mineralLocations.push_back(float3(RandomFloat(), RandomFloat(), RandomFloat()));
+	}
+
 	float scale = getScale().x;
 	for (int iz = 0; iz < m_sizeZ; iz++)
 	{
@@ -1163,6 +1169,17 @@ void MarchingCubeHandler::generateData_fill()
 				MCVoxel vox;
 				vox.setComponent(VoxelSubType::Bedrock, UINT8(lerpF * 255.f));
 				vox.setComponent(VoxelSubType::Dirt, UINT8((1.f - lerpF) * 255.f));
+
+				for (size_t i = 0; i < mineralLocations.size(); i++)
+				{
+					float dist = (np - mineralLocations[i]).Length();
+					if (dist < 0.05f) {
+						vox.setComponent(VoxelSubType::Bedrock, 0);
+						vox.setComponent(VoxelSubType::Dirt, 0);
+						vox.setComponent(VoxelSubType::Mineral, 255);
+					}
+				}
+
 				vox.updateMassFromComponents();
 				setTerrainPixel(ix, iy, iz, vox);
 			}
@@ -1423,6 +1440,57 @@ void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float
 					MCVoxel pix = getTerrainPixel(ix, iy, iz);
 					pix.destroy(voxelDamage);
 					setTerrainPixel(ix, iy, iz, pix);
+				}
+				if (length < radius + 2)
+				{
+					// Find which marching cubes are affected and add them to the update queue if id isn't aleady there.
+					// This find will run unnecessarely often. Should look into alternative methods
+					int3 id = int3(ix / dataStride.x, iy / dataStride.y, iz / dataStride.z);
+					queueMarchingCube(id);
+				}
+			}
+		}
+	}
+	Profiler::stop();
+
+	// destroy decor
+	eraseDecor_sphere(worldPos, worldRadius);
+}
+
+void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float smoothingDataRange, std::array<float, (UINT8)VoxelSubType::LENGTH>& destroyedComponents)
+{
+	Profiler::start("damageSphere");
+	float3 pos = translateWorldToDataSpace(worldPos);
+	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
+
+	float voxelLength = getScale().x / m_sizeX;
+	float radius = worldRadius / voxelLength;
+
+	//raise destruction
+	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
+	{
+		for (int iy = (int)max(0, floorf(pos.y - radius)); iy < (int)min(ceilf(pos.y + radius), m_sizeY - 1); iy++)
+		{
+			for (int ix = (int)max(0, floorf(pos.x - radius)); ix < (int)min(ceilf(pos.x + radius), m_sizeX - 1); ix++)
+			{
+				float length = (pos - float3((float)ix, (float)iy, (float)iz)).Length();
+				if (length < radius)
+				{
+					float falloff = Map(length, radius - smoothingDataRange, radius, 1, 0);
+					float pixelFade = Clamp<float>(falloff, 0, 1);
+					UINT8 voxelDamage = UINT8(pixelFade * 255.f);
+					MCVoxel pix = getTerrainPixel(ix, iy, iz);
+					MCVoxel pixCopy = pix;
+					pix.destroy(voxelDamage);
+					setTerrainPixel(ix, iy, iz, pix);
+
+					//for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++) {
+					//	if (pixCopy.components[i] > 0 && pix.components[i] == 0)
+					//		destroyedComponents[i]++;
+					//}
+					for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++) {
+						destroyedComponents[i] += pixCopy.components[i] - pix.components[i];
+					}
 				}
 				if (length < radius + 2)
 				{

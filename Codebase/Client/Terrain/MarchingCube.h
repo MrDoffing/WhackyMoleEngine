@@ -3,12 +3,16 @@
 #include "PipelineState.h"
 #include "CullingTrees.h"
 #include "SimpleTypes.h"
+#include "MeshRepository.h"
+#include "TextureRepository.h"
+#include "Graphics.h"
 
 class Physics;
 
 enum class VoxelSubType : UINT8 {
 	Bedrock, // indestructable
 	Dirt,
+	Mineral,
 	LENGTH
 };
 struct MCVoxel {
@@ -138,6 +142,72 @@ private:
 
 	std::vector<VoronoiPoint>* m_voronoiPointsPtr = nullptr;
 
+	struct MineralCollection {
+		std::string m_meshName;
+		std::shared_ptr<Mesh> m_mesh;
+		struct MineralInstance {
+			struct ObjectBufferData
+			{
+				float4 cb_color;
+				float4 cb_refractionSetting;
+			};
+			struct ModelMatrix
+			{
+				float4x4 matWorld, matInvTraWorld;
+			};
+			ConstantBuffer<ModelMatrix> m_cbuffer_matrix;
+			std::shared_ptr<PipelineInstance> m_pipelineInstance;
+			ConstantBuffer<ObjectBufferData> m_objectBuffer;
+			std::shared_ptr<TextureResource> m_resource = TextureRepository::getInstance()->get("Crystal_normal_map.png");
+			float4x4 m_matrix;
+			float3 m_color;
+			void init(std::shared_ptr<Mesh>& mesh) {
+				m_cbuffer_matrix.init();
+				m_objectBuffer.cb_refractionSetting = float4(0.2f, 0.f, 0.f, 0.f);
+				m_objectBuffer.cb_color = float4(m_color.x, m_color.y, m_color.z, 1.f);
+				m_objectBuffer.updateBuffer();
+				m_pipelineInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Mineral);
+				m_pipelineInstance->setConstantBuffer(0, m_cbuffer_matrix, PipelineStage::Stage_Vertex);
+				m_pipelineInstance->setConstantBuffer(2, m_objectBuffer, PipelineStage::Stage_Fragment);
+				mesh->fillPipelineInstance(*m_pipelineInstance);
+				m_pipelineInstance->setShaderResourceView(4, m_resource->m_texture.getSRV(), PipelineStage::Stage_Fragment);
+			}
+			void draw(const float4x4& matrix) {
+				//float dist = float3::DistanceSquared(Graphics::getInstance()->getActiveCamera().getPosition(), getPosition());
+				float4x4 mat = m_matrix * matrix;
+				m_cbuffer_matrix.matWorld = mat.Transpose();
+				m_cbuffer_matrix.matInvTraWorld = mat.Invert(); // double transposes negates each other
+				m_cbuffer_matrix.updateBuffer();
+				Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance, 0, RenderingSection::RefractionRendering);
+			}
+		};
+		std::vector<MineralInstance> m_instances;
+		void add(float4x4 matrix, float3 color) {
+			MineralInstance inst;
+			inst.m_matrix = matrix;
+			inst.m_color = color;
+			inst.init(m_mesh);
+			m_instances.push_back(inst);
+		}
+		void draw(const float4x4& matrix) {
+			for (size_t i = 0; i < m_instances.size(); i++)
+				m_instances[i].draw(matrix);
+		}
+		MineralCollection(std::string name = "") : m_meshName(name) {
+			m_mesh = MeshRepository::getInstance()->get(m_meshName)->mesh;
+		}
+	};
+	std::vector<MineralCollection> m_mineralCollections;
+	void clearMineralCollections() {
+		for (size_t i = 0; i < m_mineralCollections.size(); i++)
+		{
+			m_mineralCollections[i].m_instances.clear();
+		}
+	}
+	void drawMineralCollections(const float4x4& matrix) {
+		for (size_t i = 0; i < m_mineralCollections.size(); i++)
+			m_mineralCollections[i].draw(matrix);
+	}
 
 private:
 	MCVoxel getTerrainPixel(int x, int y, int z) const;
@@ -156,6 +226,7 @@ private:
 
 	void calcDirtMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness);
 	void calcBedrockMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness);
+	void calcMineralMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness);
 
 public:
 	MarchingCube();
