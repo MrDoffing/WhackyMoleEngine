@@ -140,8 +140,8 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 			for (size_t iSub = 0; iSub < (UINT8)VoxelSubType::LENGTH; iSub++)
 			{
 				float subContribution = (float)triVox.components[iSub] / triVox.mass;
-				voxelColor += componentColor[iSub] * subContribution / (float)VoxelSubType::LENGTH;
-				voxelRougness += componentRoughness[iSub] * subContribution / (float)VoxelSubType::LENGTH;
+				voxelColor += componentColor[iSub] * subContribution;
+				voxelRougness += componentRoughness[iSub] * subContribution;
 			}
 
 			vertexData.position = triPos;
