@@ -177,25 +177,25 @@ void DepositStation::updateAnimation(double dt)
 	}
 
 	auto easeInOutCubic = [](float x)
-		{
-			return x < 0.5 ?
-				4 * x * x * x :
-				float(1 - pow(-2 * x + 2, 3) / 2);
-		};
+	{
+		return x < 0.5 ?
+			4 * x * x * x :
+			float(1 - pow(-2 * x + 2, 3) / 2);
+	};
 
 	auto easeBounceMain = [](float x)
-		{
-			return float(1 - pow(2, -10 * x));
-		};
+	{
+		return float(1 - pow(2, -10 * x));
+	};
 
 	auto bounceDetail = [easeInOutCubic, easeBounceMain](float x)
-		{
-			// visualize https://www.desmos.com/calculator/nkajspdh4h (not totaly acturate anymore may adjust when done)
+	{
+		// visualize https://www.desmos.com/calculator/nkajspdh4h (not totaly acturate anymore may adjust when done)
 
-			const float a = 13.3f, b = -4.1f, s = 15.f;
-			float y = easeBounceMain(x);
-			return (sin(a * x + b) * (1 - y) * s) * easeInOutCubic(x);
-		};
+		const float a = 13.3f, b = -4.1f, s = 15.f;
+		float y = easeBounceMain(x);
+		return (sin(a * x + b) * (1 - y) * s) * easeInOutCubic(x);
+	};
 
 
 	// idea: will linearly ascend/descend untill 10 m over target, then smoother curved animation will play.
@@ -203,7 +203,7 @@ void DepositStation::updateAnimation(double dt)
 	float3 middlePos = m_targetPosition + float3(0, middleOffset, 0);
 	float middleTime = 2.f;
 
-	float3 pos = float3(-1,-1,-1);
+	float3 pos = float3(-1, -1, -1);
 
 	if (m_animationState == Descending)
 	{
@@ -323,8 +323,20 @@ void DepositStation::_draw(const float4x4& matrix)
 	}
 }
 
+void DepositStation::onEvent(const Event* e)
+{
+	EventID id = e->getID();
+	if (GameOverEvent::getEventID() == id)
+	{
+		if (m_active)
+			closeStation();
+	}
+}
+
 DepositStation::DepositStation(float3 position, float mapHeight, int stationId) : GameObject(Identifier::GetClassID<DepositStation>(), PhysicsType::Static)
 {
+	EventListener::attach<GameOverEvent>();
+
 	Taggable::attachTag(Tag_IconDrawable);
 
 	m_withinDistance = false;

@@ -205,7 +205,7 @@ void PlayState::onEvent(const Event* e)
 	else if (GameOverEvent::getEventID() == id)
 	{
 		m_gameWon = true;
-		m_postMatchDelayTimer = 10.f;
+		m_postMatchDelayTimer = 5.f;
 		m_gameWonText->setVisibility(true);
 	}
 }
