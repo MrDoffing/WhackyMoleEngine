@@ -202,6 +202,12 @@ void PlayState::onEvent(const Event* e)
 	{
 		pop_one(false);
 	}
+	else if (GameOverEvent::getEventID() == id)
+	{
+		m_gameWon = true;
+		m_postMatchDelayTimer = 10.f;
+		m_gameWonText->setVisibility(true);
+	}
 }
 
 void PlayState::drawLoadingScreen()
@@ -372,6 +378,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<Event_PowerupEffect>();
 	EventListener::attach<Event_PickedUpPowerup>();
 	EventListener::attach<BenchmarkEvent>();
+	EventListener::attach<GameOverEvent>();
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
@@ -508,6 +515,9 @@ PlayState::PlayState() : StateItem("PlayState")
 
 	m_healingFlash.setHealing(true);
 	m_healingFlash.setVisibility(false);
+
+	m_gameWonText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y15, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP), textTimeLimit, L"GAME OVER");
+	m_gameWonText->setVisibility(false);
 }
 
 void PlayState::init()
@@ -520,25 +530,10 @@ void PlayState::update(double dt)
 	if (m_sceneManager.isLoaded())
 	{
 		if (Client::getInstance()->m_gameState == ClientGameState::scoreboard)
-		{	
-			//Game pauses before pushing scoreboard but it freezed. Fade out or blur screen and show game won victory text. 
-			if (!m_gameWon)
-			{
-				m_gameWon = true;
-				m_postMatchDelayTimer = 5.f;
-			}
-			else
-			{
-				m_postMatchDelayTimer -= dt;
-				printf("Delay: %d", m_postMatchDelayTimer);
-			}
-
-			if (m_postMatchDelayTimer <= 0)
-			{
-				push<PostMatchScoreState>();
-				Client::getInstance()->resetReadySet();
-				AudioController::getInstance()->flush(SoundType::Effect);
-			}
+		{
+			push<PostMatchScoreState>();
+			Client::getInstance()->resetReadySet();
+			AudioController::getInstance()->flush(SoundType::Effect);
 		}
 		// This check is not necessary as PostMatchScoreState pops to MenuState
 		// But it remains to improve application stability.
@@ -646,6 +641,16 @@ void PlayState::update(double dt)
 			Profiler::start("SceneManager");
 			m_sceneManager->update(dt);
 			Profiler::stop();
+		}
+
+		if (m_gameWon)
+		{
+			m_postMatchDelayTimer -= dt;
+
+			if (m_postMatchDelayTimer <= 0)
+			{
+				Client::getInstance()->m_gameState = ClientGameState::scoreboard;
+			}
 		}
 
 		Profiler::start("Update scoreboard");
@@ -936,6 +941,7 @@ void PlayState::drawUI()
 	{
 		if ((Client::getInstance()->m_gameState == ClientGameState::inGame || !Client::getInstance()->m_networkActive) && m_renderHud)
 		{
+			m_gameWonText->render();
 			Profiler::start("SceneManager");
 			m_sceneManager->drawUI();
 			Profiler::stop();

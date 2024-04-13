@@ -145,6 +145,7 @@ private:
 
 	bool m_gameWon = false;
 	float m_postMatchDelayTimer = 0.f;
+	std::unique_ptr<Text> m_gameWonText;
 
 	void calculateTimeLimit(int seconds);
 	void onEvent(const Event* e) override;
