@@ -6,6 +6,8 @@
 #include "GameObject.h"
 #include "Graphics.h"
 
+#define MINERALS_PER_VOLUME_UNIT 20.f
+
 // forward decarations
 class Physics;
 class PathfindingManager;
@@ -202,6 +204,13 @@ public:
 	void generateData_testCave(int nrOfPlayers = 2, unsigned int seed = rand());
 
 	void placeDecor();
+
+	// Updates each voxel in sphere volume based on lambda. Will regenerate affected MC cubes.
+	void forEachVoxelInVolume(float3 worldPos, float worldRadius, std::function<void(MCVoxel& voxel, float distanceFromCenter)> func);
+	// Reads each voxel in sphere volume.
+	void forEachVoxelInVolume(float3 worldPos, float worldRadius, std::function<void(MCVoxel voxel, float distanceFromCenter)> func);
+	// return world size of one voxel.
+	float3 getVoxelSize() const;
 
 	// Destroy terrain in a sphere
 	void damageSphere(float3 worldPos, float worldRadius, float smoothingDataRange = 1.f);

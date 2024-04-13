@@ -67,7 +67,7 @@ void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObject
 	float rayDist;
 	int placedObjs = 0;
 
-	size_t maxAttempts = nrOfObjects * 10.f;
+	size_t maxAttempts = nrOfObjects * 10;
 	size_t failedAttempts = 0;
 	while (placedObjs < nrOfObjects && failedAttempts < maxAttempts)
 	{

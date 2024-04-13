@@ -583,19 +583,8 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 void SceneManager::generateHotSpot()
 {
 	callSrand();
-	int nrExtraMinerals = 8; // Maybe base on Client::getInstance()->m_lobbySettings.mineralDensity somehow
-	int nrOfMinerals = 1 + nrExtraMinerals;
 
-	std::vector<std::shared_ptr<Mineral>> tempMinerals(nrOfMinerals);
-	tempMinerals[0] = m_scene.createGameObject<MineralHotspot>();
-	tempMinerals[0]->setNetworkId(m_mineralNetIDCount++);
-
-	for (int i = 1; i < nrOfMinerals; i++)
-	{
-		tempMinerals[i] = m_scene.createGameObject<Mineral>();
-		tempMinerals[i]->setNetworkId(m_mineralNetIDCount++);
-	}
-	MineralPlacer::placeHotspot(*m_scene.m_mc.get(), tempMinerals);
+	std::shared_ptr<MineralHotspot> hotspotObj = MineralPlacer::placeHotspot(m_scene);
 }
 
 void SceneManager::generatePowerupBox(NetworkID id, PowerupType type, float health)

@@ -38,6 +38,8 @@ PlayerClient::PlayerClient() :
 	m_respawnCooldown = 5.0f;
 	m_characterController = nullptr;
 
+	m_mineralsPerVolumeUnit = MINERALS_PER_VOLUME_UNIT;
+
 	setId();
 
 	m_headlamp.setLightCookie(m_headlampLightCookie);
@@ -1020,7 +1022,10 @@ void PlayerClient::pickaxeDestroyTerrain()
 		// Destroy the terrain
 		std::array<float, (UINT8)VoxelSubType::LENGTH> destruction;
 		scene->m_mc->damageSphere(intersectionPoint, destructionRadius, 0.5f, destruction);
-		m_mineralCollection += 0.1f * destruction[(UINT8)VoxelSubType::Mineral] / 255.f;
+		float3 voxelSize = scene->m_mc->getVoxelSize();
+		float voxelVolume = voxelSize.x * voxelSize.y * voxelSize.z;
+		float mineralVolumeDestruction = voxelVolume * destruction[(UINT8)VoxelSubType::Mineral] / 255.f;
+		m_mineralCollection += mineralVolumeDestruction * m_mineralsPerVolumeUnit;
 		int mineralValue = (int)floor(m_mineralCollection);
 		if (mineralValue != 0) {
 			m_mineralCollection -= mineralValue;

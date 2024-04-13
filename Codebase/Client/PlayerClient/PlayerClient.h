@@ -113,6 +113,7 @@ private:
 	Sound m_takeDamageSound;
 	Sound m_regenHealthSound;
 
+	float m_mineralsPerVolumeUnit;
 	float m_mineralCollection = 0.f;
 
 	// Private event functions

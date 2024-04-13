@@ -1131,12 +1131,6 @@ void MarchingCubeHandler::generateData_fill()
 		}
 	}
 
-	std::vector<float3> mineralLocations;
-	for (size_t i = 0; i < 20; i++)
-	{
-		mineralLocations.push_back(float3(RandomFloat(), RandomFloat(), RandomFloat()));
-	}
-
 	float scale = getScale().x;
 	for (int iz = 0; iz < m_sizeZ; iz++)
 	{
@@ -1169,19 +1163,6 @@ void MarchingCubeHandler::generateData_fill()
 				MCVoxel vox;
 				vox.setComponent(VoxelSubType::Bedrock, UINT8(lerpF * 255.f));
 				vox.setComponent(VoxelSubType::Dirt, UINT8((1.f - lerpF) * 255.f));
-				// Place Mineral Spheres
-				for (size_t i = 0; i < mineralLocations.size(); i++)
-				{
-					float dist = (np - mineralLocations[i]).Length();
-					if (dist < 0.05f) {
-						UINT8 bedrock = vox.getComponent(VoxelSubType::Bedrock);
-						UINT8 remainingMass = vox.getMass() - bedrock;
-						vox.clear();
-						vox.setComponent(VoxelSubType::Bedrock, bedrock);
-						vox.setComponent(VoxelSubType::Mineral, remainingMass);
-						break;
-					}
-				}
 				// set terrain data
 				setTerrainPixel(ix, iy, iz, vox);
 			}
@@ -1415,6 +1396,71 @@ void MarchingCubeHandler::placeDecor()
 	//	}
 	//	std::cout << "Minerals Placed: " << mineralCounterPlaced << std::endl;
 	//}
+}
+
+void MarchingCubeHandler::forEachVoxelInVolume(float3 worldPos, float worldRadius, std::function<void(MCVoxel& voxel, float distanceFromCenter)> func)
+{
+	float3 pos = translateWorldToDataSpace(worldPos);
+	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
+
+	float voxelLength = getScale().x / m_sizeX;
+	float radius = worldRadius / voxelLength;
+
+	// for each voxel in sphere
+	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
+	{
+		for (int iy = (int)max(0, floorf(pos.y - radius)); iy < (int)min(ceilf(pos.y + radius), m_sizeY - 1); iy++)
+		{
+			for (int ix = (int)max(0, floorf(pos.x - radius)); ix < (int)min(ceilf(pos.x + radius), m_sizeX - 1); ix++)
+			{
+				float length = (pos - float3((float)ix, (float)iy, (float)iz)).Length();
+				if (length < radius)
+				{
+					MCVoxel voxel = getTerrainPixel(ix, iy, iz);
+					func(voxel, length * voxelLength);
+					setTerrainPixel(ix, iy, iz, voxel);
+				}
+				if (length < radius + 2)
+				{
+					// Find which marching cubes are affected and add them to the update queue if id isn't aleady there.
+					// This find will run unnecessarely often. Should look into alternative methods
+					int3 id = int3(ix / dataStride.x, iy / dataStride.y, iz / dataStride.z);
+					queueMarchingCube(id);
+				}
+			}
+		}
+	}
+}
+
+void MarchingCubeHandler::forEachVoxelInVolume(float3 worldPos, float worldRadius, std::function<void(MCVoxel voxel, float distanceFromCenter)> func)
+{
+	float3 pos = translateWorldToDataSpace(worldPos);
+	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
+
+	float voxelLength = getScale().x / m_sizeX;
+	float radius = worldRadius / voxelLength;
+
+	// for each voxel in sphere
+	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
+	{
+		for (int iy = (int)max(0, floorf(pos.y - radius)); iy < (int)min(ceilf(pos.y + radius), m_sizeY - 1); iy++)
+		{
+			for (int ix = (int)max(0, floorf(pos.x - radius)); ix < (int)min(ceilf(pos.x + radius), m_sizeX - 1); ix++)
+			{
+				float length = (pos - float3((float)ix, (float)iy, (float)iz)).Length();
+				if (length < radius)
+				{
+					MCVoxel voxel = getTerrainPixel(ix, iy, iz);
+					func(voxel, length * voxelLength);
+				}
+			}
+		}
+	}
+}
+
+float3 MarchingCubeHandler::getVoxelSize() const
+{
+	return getScale() / float3((float)m_sizeX, (float)m_sizeY, (float)m_sizeZ);
 }
 
 void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float smoothingDataRange)
