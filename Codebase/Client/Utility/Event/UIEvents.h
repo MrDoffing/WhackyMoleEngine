@@ -89,7 +89,7 @@ struct HealingEvent : TypedEvent<HealingEvent>
 
 struct RenderHitMarkerEvent : TypedEvent<RenderHitMarkerEvent>
 {
-	NetShared::DamageType weapontype;
+	NetShared::DamageType weapontype = NetShared::DamageType::Pickaxe;
 };
 
 struct UpdateKillfeedEvent : TypedEvent<UpdateKillfeedEvent>
