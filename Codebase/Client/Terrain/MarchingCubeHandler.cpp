@@ -502,9 +502,9 @@ float3 MarchingCubeHandler::getDataFieldFlow(float3 worldPos, float localGridSte
 	float h = localGridStepSize;
 	float3 cellId = translateWorldToDataSpace(worldPos);
 	float3 flow;
-	flow.x = (float)((int)getTerrainPixel(cellId + float3(h, 0, 0)).mass - (int)getTerrainPixel(cellId - float3(h, 0, 0)).mass) / 255;
-	flow.y = (float)((int)getTerrainPixel(cellId + float3(0, h, 0)).mass - (int)getTerrainPixel(cellId - float3(0, h, 0)).mass) / 255;
-	flow.z = (float)((int)getTerrainPixel(cellId + float3(0, 0, h)).mass - (int)getTerrainPixel(cellId - float3(0, 0, h)).mass) / 255;
+	flow.x = (float)((int)getTerrainPixel(cellId + float3(h, 0, 0)).getMass() - (int)getTerrainPixel(cellId - float3(h, 0, 0)).getMass()) / 255;
+	flow.y = (float)((int)getTerrainPixel(cellId + float3(0, h, 0)).getMass() - (int)getTerrainPixel(cellId - float3(0, h, 0)).getMass()) / 255;
+	flow.z = (float)((int)getTerrainPixel(cellId + float3(0, 0, h)).getMass() - (int)getTerrainPixel(cellId - float3(0, 0, h)).getMass()) / 255;
 	return -flow; // invert flow to point against empty space
 }
 
@@ -515,9 +515,9 @@ float3 MarchingCubeHandler::getDataFieldFlow(int3 pixelIdx, float localGridStepS
 	float h = localGridStepSize;
 	float3 cellId = float3((float)pixelIdx.x, (float)pixelIdx.y, (float)pixelIdx.z);
 	float3 flow;
-	flow.x = (float)((int)getTerrainPixel(cellId + float3(h, 0, 0)).mass - (int)getTerrainPixel(cellId - float3(h, 0, 0)).mass) / 255;
-	flow.y = (float)((int)getTerrainPixel(cellId + float3(0, h, 0)).mass - (int)getTerrainPixel(cellId - float3(0, h, 0)).mass) / 255;
-	flow.z = (float)((int)getTerrainPixel(cellId + float3(0, 0, h)).mass - (int)getTerrainPixel(cellId - float3(0, 0, h)).mass) / 255;
+	flow.x = (float)((int)getTerrainPixel(cellId + float3(h, 0, 0)).getMass() - (int)getTerrainPixel(cellId - float3(h, 0, 0)).getMass()) / 255;
+	flow.y = (float)((int)getTerrainPixel(cellId + float3(0, h, 0)).getMass() - (int)getTerrainPixel(cellId - float3(0, h, 0)).getMass()) / 255;
+	flow.z = (float)((int)getTerrainPixel(cellId + float3(0, 0, h)).getMass() - (int)getTerrainPixel(cellId - float3(0, 0, h)).getMass()) / 255;
 	return -flow; // invert flow to point against empty space
 }
 
@@ -1169,18 +1169,20 @@ void MarchingCubeHandler::generateData_fill()
 				MCVoxel vox;
 				vox.setComponent(VoxelSubType::Bedrock, UINT8(lerpF * 255.f));
 				vox.setComponent(VoxelSubType::Dirt, UINT8((1.f - lerpF) * 255.f));
-
+				// Place Mineral Spheres
 				for (size_t i = 0; i < mineralLocations.size(); i++)
 				{
 					float dist = (np - mineralLocations[i]).Length();
 					if (dist < 0.05f) {
-						vox.setComponent(VoxelSubType::Bedrock, 0);
-						vox.setComponent(VoxelSubType::Dirt, 0);
-						vox.setComponent(VoxelSubType::Mineral, 255);
+						UINT8 bedrock = vox.getComponent(VoxelSubType::Bedrock);
+						UINT8 remainingMass = vox.getMass() - bedrock;
+						vox.clear();
+						vox.setComponent(VoxelSubType::Bedrock, bedrock);
+						vox.setComponent(VoxelSubType::Mineral, remainingMass);
+						break;
 					}
 				}
-
-				vox.updateMassFromComponents();
+				// set terrain data
 				setTerrainPixel(ix, iy, iz, vox);
 			}
 		}
@@ -1489,7 +1491,7 @@ void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float
 					//		destroyedComponents[i]++;
 					//}
 					for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++) {
-						destroyedComponents[i] += pixCopy.components[i] - pix.components[i];
+						destroyedComponents[i] += pixCopy.getComponent((VoxelSubType)i) - pix.getComponent((VoxelSubType)i);
 					}
 				}
 				if (length < radius + 2)
@@ -1529,8 +1531,8 @@ void MarchingCubeHandler::damageCylinder(float3 pos, float radius, float height,
 				{
 					float falloff = (radius - length * 0.4f) / radius;
 					MCVoxel v = getTerrainPixel(ix, iy, iz);
-					UINT8 newValue = (UINT8)round(max(float(v.mass) - strength * falloff, 0.f));
-					v.setAndKeepProportions(newValue);
+					UINT8 newValue = (UINT8)round(max(float(v.getMass()) - strength * falloff, 0.f));
+					v.setMassAndKeepProportions(newValue);
 					setTerrainPixel(ix, iy, iz, v);
 				}
 				if (length < radius + 2)
@@ -1588,7 +1590,6 @@ void MarchingCubeHandler::smoothTerrain()
 					for (size_t iSample = 0; iSample < samples.size(); iSample++)
 						avg += samples[iSample].getComponent(VoxelSubType::Dirt);
 					smoothedSample.setComponent(VoxelSubType::Dirt, avg / (int)samples.size());
-					smoothedSample.updateMassFromComponents();
 					setTerrainPixel(ix, iy, iz, smoothedSample);
 
 					// enqueue 
@@ -1602,7 +1603,7 @@ void MarchingCubeHandler::smoothTerrain()
 float MarchingCubeHandler::getTerrainValue(float3 worldPos) const
 {
 	float3 pos = translateWorldToDataSpace(worldPos);
-	return (float)getTerrainPixel(pos).mass / 255.f;
+	return (float)getTerrainPixel(pos).getMass() / 255.f;
 }
 
 bool MarchingCubeHandler::isInGround(float3 worldPos)
@@ -1612,7 +1613,7 @@ bool MarchingCubeHandler::isInGround(float3 worldPos)
 
 bool MarchingCubeHandler::isOnEdge(int3 nodeIndex) const
 {
-	if (getTerrainPixel(nodeIndex.x, nodeIndex.y, nodeIndex.z).mass <= m_surfaceValue)
+	if (getTerrainPixel(nodeIndex.x, nodeIndex.y, nodeIndex.z).getMass() <= m_surfaceValue)
 	{
 		for (int ix = -1; ix <= 1; ix++)
 		{
@@ -1625,7 +1626,7 @@ bool MarchingCubeHandler::isOnEdge(int3 nodeIndex) const
 					int3 adjacentIndex = nodeIndex + int3(ix, iy, iz);
 					if (adjacentIndex.x < 0 || adjacentIndex.x >= m_sizeX || adjacentIndex.y < 0 || adjacentIndex.y >= m_sizeY || adjacentIndex.z < 0 || adjacentIndex.z >= m_sizeZ)
 						continue; // skip adjacent node, it is outside grid
-					if (getTerrainPixel(adjacentIndex.x, adjacentIndex.y, adjacentIndex.z).mass > m_surfaceValue)
+					if (getTerrainPixel(adjacentIndex.x, adjacentIndex.y, adjacentIndex.z).getMass() > m_surfaceValue)
 						return true;
 				}
 			}
@@ -1884,7 +1885,7 @@ float MarchingCubeHandler::getAvgNormTerrainValueInArea(float3 worldPos, float w
 				float length = (pos - float3((float)ix, (float)iy, (float)iz)).Length();
 				if (length < radius)
 				{
-					float terrainMass = (float)getTerrainPixel(ix, iy, iz).mass / 255.f; // 0 = no terrain, 1 = full terrain
+					float terrainMass = (float)getTerrainPixel(ix, iy, iz).getMass() / 255.f; // 0 = no terrain, 1 = full terrain
 					avgNodeValue += terrainMass;
 					nodeSamples++;
 				}

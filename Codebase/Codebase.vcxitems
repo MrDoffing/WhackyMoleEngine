@@ -131,6 +131,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\MarchingCube.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\MarchingCubeData.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\MarchingCubeHandler.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\MCVoxel.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\CaveCarver.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\L_System.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\BombWarningHandler.h" />
@@ -372,6 +373,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\MarchingCube.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\MarchingCubeData.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\MarchingCubeHandler.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\MCVoxel.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\CaveCarver.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\L_System.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\BombWarningHandler.cpp" />

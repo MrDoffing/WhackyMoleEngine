@@ -68,7 +68,7 @@ std::vector<int3> PathfindingManager::pathfind_simple(int3 start, int3 end, Path
 			GridCell& gridCell = grid[linearizeGridIndex(adjacentIndex, gridSize)];
 			if (!gridCell.searched) // expand
 			{
-				int terrainPathCost = (mc.getTerrainPixel(adjacentIndex.x, adjacentIndex.y, adjacentIndex.z).mass > mc.m_surfaceValue ? searchParams.filledSpaceWeight : searchParams.openSpaceWeight);
+				int terrainPathCost = (mc.getTerrainPixel(adjacentIndex.x, adjacentIndex.y, adjacentIndex.z).getMass() > mc.m_surfaceValue ? searchParams.filledSpaceWeight : searchParams.openSpaceWeight);
 				int cost = currentNode.cell->beginCost + adjacentCosts[i] * terrainPathCost;
 				if (adjacentIndex == end)
 					cost = 0;
@@ -77,7 +77,7 @@ std::vector<int3> PathfindingManager::pathfind_simple(int3 start, int3 end, Path
 			}
 			else // optimise path
 			{
-				int terrainPathCost = (mc.getTerrainPixel(adjacentIndex.x, adjacentIndex.y, adjacentIndex.z).mass > mc.m_surfaceValue ? searchParams.filledSpaceWeight : searchParams.openSpaceWeight);
+				int terrainPathCost = (mc.getTerrainPixel(adjacentIndex.x, adjacentIndex.y, adjacentIndex.z).getMass() > mc.m_surfaceValue ? searchParams.filledSpaceWeight : searchParams.openSpaceWeight);
 				int newBeginCost = grid[linearizeGridIndex(currentNode.gridIndex, gridSize)].beginCost + adjacentCosts[i] * terrainPathCost;
 				if (newBeginCost < gridCell.beginCost)
 				{
@@ -156,7 +156,7 @@ std::vector<int3> PathfindingManager::pathfind_edge(int3 start, int3 end, PathSe
 				int weight = searchParams.openSpaceWeight; // default (open space)
 				if (mc.isOnEdge(adjacentIndex))
 					weight = searchParams.edgeSpaceWeight; // on edge
-				else if (mc.getTerrainPixel(adjacentIndex.x, adjacentIndex.y, adjacentIndex.z).mass > mc.m_surfaceValue)
+				else if (mc.getTerrainPixel(adjacentIndex.x, adjacentIndex.y, adjacentIndex.z).getMass() > mc.m_surfaceValue)
 					weight = searchParams.filledSpaceWeight; // in terrain
 				// calc cost
 				int cost = currentNode.cell->beginCost + adjacentCosts[i] * weight;
@@ -168,7 +168,7 @@ std::vector<int3> PathfindingManager::pathfind_edge(int3 start, int3 end, PathSe
 			}
 			else // optimise path
 			{
-				int terrainPathCost = (mc.getTerrainPixel(adjacentIndex.x, adjacentIndex.y, adjacentIndex.z).mass > mc.m_surfaceValue ? searchParams.filledSpaceWeight : searchParams.openSpaceWeight);
+				int terrainPathCost = (mc.getTerrainPixel(adjacentIndex.x, adjacentIndex.y, adjacentIndex.z).getMass() > mc.m_surfaceValue ? searchParams.filledSpaceWeight : searchParams.openSpaceWeight);
 				int newBeginCost = grid[linearizeGridIndex(currentNode.gridIndex, gridSize)].beginCost + adjacentCosts[i] * terrainPathCost;
 				if (newBeginCost < gridCell.beginCost)
 				{
@@ -255,7 +255,7 @@ std::vector<int3> PathfindingManager::pathfind_aibot_goTo(int3 start, int3 end, 
 			bool flatTerrainBelow = (intersectNormal.Dot(float3::Up) > 0.7f);
 
 			int weight = 0;
-			bool isNodeFilled = (mc.getTerrainPixel(adjacentIndex.x, adjacentIndex.y, adjacentIndex.z).mass > mc.m_surfaceValue);
+			bool isNodeFilled = (mc.getTerrainPixel(adjacentIndex.x, adjacentIndex.y, adjacentIndex.z).getMass() > mc.m_surfaceValue);
 			if (isNodeFilled) {
 				// dig space
 				const GridCell& currentGridCell = grid[linearizeGridIndex(currentNode.gridIndex, gridSize)];
@@ -407,7 +407,7 @@ std::vector<int3> PathfindingManager::pathfind_aibot_fleeFrom(int3 start, int3 e
 			bool flatTerrainBelow = (intersectNormal.Dot(float3::Up) > 0.7f);
 
 			int weight = 0;
-			bool isNodeFilled = (mc.getTerrainPixel(adjacentIndex.x, adjacentIndex.y, adjacentIndex.z).mass > mc.m_surfaceValue);
+			bool isNodeFilled = (mc.getTerrainPixel(adjacentIndex.x, adjacentIndex.y, adjacentIndex.z).getMass() > mc.m_surfaceValue);
 			if (isNodeFilled) {
 				// dig space
 				const GridCell& currentGridCell = grid[linearizeGridIndex(currentNode.gridIndex, gridSize)];

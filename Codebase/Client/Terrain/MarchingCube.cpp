@@ -56,7 +56,7 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 		voxelCorners[i] = value;
 
 		// Positions are scaled to make the whole marching cube unit length.
-		cubeCorners[i] = DirectX::SimpleMath::Vector4(tx * cubeLengths.x, ty * cubeLengths.y, tz * cubeLengths.z, 255.f - (float)value.mass);
+		cubeCorners[i] = DirectX::SimpleMath::Vector4(tx * cubeLengths.x, ty * cubeLengths.y, tz * cubeLengths.z, 255.f - (float)value.getMass());
 	}
 
 	// create index flag that identifies which corners are "inside" the surface
@@ -143,7 +143,7 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 			float voxelRougness = 0.f;
 			for (size_t iSub = 0; iSub < (UINT8)VoxelSubType::LENGTH; iSub++)
 			{
-				float subContribution = (float)triVox.components[iSub] / triVox.mass;
+				float subContribution = (float)triVox.getComponent((VoxelSubType)iSub) / triVox.getMass();
 				voxelColor += componentColor[iSub] * subContribution;
 				voxelRougness += componentRoughness[iSub] * subContribution;
 			}
@@ -159,7 +159,7 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 		float avgMineralProc = 0.f;
 		for (size_t iTri = 0; iTri < 3; iTri++)
 		{
-			avgMineralProc += ((float)triBlendedVoxels[iTri].getComponent(VoxelSubType::Mineral) / triBlendedVoxels[iTri].mass);
+			avgMineralProc += ((float)triBlendedVoxels[iTri].getComponent(VoxelSubType::Mineral) / triBlendedVoxels[iTri].getMass());
 		}
 		avgMineralProc /= 3.f;
 		if (avgMineralProc > 0.5f) {
@@ -172,7 +172,7 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 			int decCount = (int)round(decPerAreaUnit * triArea);
 			for (size_t iDec = 0; iDec < decCount; iDec++)
 			{
-				int idx = RandomInt(0, m_mineralCollections.size() - 1);
+				int idx = RandomInt(0, (int)m_mineralCollections.size() - 1);
 				Transformation t;
 				float3 pos = tri[0] + vec1 * RandomFloat() + vec2 * RandomFloat();
 				t.setPosition(pos);

@@ -6,76 +6,9 @@
 #include "MeshRepository.h"
 #include "TextureRepository.h"
 #include "Graphics.h"
+#include "MCVoxel.h"
 
 class Physics;
-
-enum class VoxelSubType : UINT8 {
-	Bedrock, // indestructable
-	Dirt,
-	Mineral,
-	LENGTH
-};
-struct MCVoxel {
-public:
-	UINT8 mass; // sum of sub-components
-	UINT8 components[(UINT8)VoxelSubType::LENGTH];
-	UINT8 getComponent(VoxelSubType type) const { return components[(UINT8)type]; }
-	void setComponent(VoxelSubType type, UINT8 value) { components[(UINT8)type] = value; }
-
-public:
-	void updateMassFromComponents() {
-		UINT8 m = 0;
-		for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++) {
-			UINT8 n = components[i];
-			m = (n <= 255 - m ? m + n : 255); // dont overflow
-		}
-		mass = m;
-	}
-	static MCVoxel Fill(VoxelSubType type) {
-		MCVoxel ret;
-		ret.setComponent(type, 255);
-		ret.updateMassFromComponents();
-		return ret;
-	}
-	static MCVoxel Blend(const MCVoxel& v1, const MCVoxel& v2, float f) {
-		MCVoxel ret;
-		for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++)
-			ret.components[i] = Lerp<UINT8>(v1.components[i], v2.components[i], f);
-		ret.updateMassFromComponents();
-		return ret;
-	}
-	void setAndKeepProportions(UINT8 value) {
-		if (mass != 0) {
-			float modifier = (float)value / mass;
-			for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++)
-				components[i] = Clamp<UINT8>((UINT8)round(components[i] * modifier), 0u, 255u);
-		}
-		else {
-			// empty voxel gets filled by dirt
-			components[(UINT8)VoxelSubType::Dirt] = value;
-		}
-		updateMassFromComponents();
-	}
-	void destroy(UINT8 value) {
-
-		for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++) {
-			if (i != (UINT8)VoxelSubType::Bedrock) {
-				UINT8 dmg = value / ((UINT8)VoxelSubType::LENGTH - 1); // damage per sub component
-				components[i] = (dmg <= components[i] ? components[i] - dmg : 0); // subtract but dont go below zero
-			}
-		}
-		updateMassFromComponents();
-	}
-
-	static const MCVoxel Empty;
-
-	MCVoxel() {
-		// Empty as default
-		mass = 0;
-		for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++)
-			components[i] = 0;
-	}
-};
 
 struct VoronoiPoint {
 	float3 pos;
