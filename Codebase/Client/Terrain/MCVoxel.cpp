@@ -65,13 +65,16 @@ void MCVoxel::setMassAndKeepProportions(UINT8 value)
 
 void MCVoxel::destroy(UINT8 value)
 {
-	for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++) {
-		if (i != (UINT8)VoxelSubType::Bedrock) {
-			UINT8 dmg = value / ((UINT8)VoxelSubType::LENGTH - 1); // damage per sub component
-			components[i] = (dmg <= components[i] ? components[i] - dmg : 0); // subtract but dont go below zero
+	UINT8 destructableMass = getMass() - getComponent(VoxelSubType::Bedrock);
+	if (destructableMass != 0) {
+		UINT8 destructedMass = (value <= destructableMass ? destructableMass - value : 0); // subtract but clamp at zero.
+		float modifier = (float)destructedMass / destructableMass;
+		for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++) {
+			if (i != (UINT8)VoxelSubType::Bedrock) {
+				setComponent((VoxelSubType)i, Clamp<UINT8>((UINT8)round(components[i] * modifier), 0u, 255u));
+			}
 		}
 	}
-	updateMassFromComponents();
 }
 
 MCVoxel::MCVoxel()
