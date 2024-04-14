@@ -62,12 +62,15 @@ void PlayState::onEvent(const Event* e)
 	}
 	else if (PlayerNearDepositStationEvent::getEventID() == id)
 	{
-		const PlayerNearDepositStationEvent* v = static_cast<const PlayerNearDepositStationEvent*>(e);
-		m_renderNearDeposit = v->nearby;
-		if (v->depositing)
-			m_nearDeposit->setText(L"Depositing - " + std::to_wstring(v->depositNumber) + L"\n(" + std::to_wstring(100 * v->stationInventory / v->stationCapacity) + L"%)");
-		else
-			m_nearDeposit->setText(L"Collect minerals to deposit\n(" + std::to_wstring(100 * v->stationInventory / v->stationCapacity) + L"%)");
+		if (!m_gameWon)
+		{
+			const PlayerNearDepositStationEvent* v = static_cast<const PlayerNearDepositStationEvent*>(e);
+			m_renderNearDeposit = v->nearby;
+			if (v->depositing)
+				m_nearDeposit->setText(L"Depositing - " + std::to_wstring(v->depositNumber) + L"\n(" + std::to_wstring(100 * v->stationInventory / v->stationCapacity) + L"%)");
+			else
+				m_nearDeposit->setText(L"Collect minerals to deposit\n(" + std::to_wstring(100 * v->stationInventory / v->stationCapacity) + L"%)");
+		}
 	}
 	else if (PlayerDeadEvent::getEventID() == id)
 	{
@@ -203,6 +206,12 @@ void PlayState::onEvent(const Event* e)
 	else if (BenchmarkEvent::getEventID() == id)
 	{
 		pop_one(false);
+	}
+	else if (GameOverEvent::getEventID() == id)
+	{
+		m_gameWon = true;
+		m_postMatchDelayTimer = 5.f;
+		m_gameWonText->setVisibility(true);
 	}
 }
 
@@ -375,6 +384,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<Event_PowerupEffect>();
 	EventListener::attach<Event_PickedUpPowerup>();
 	EventListener::attach<BenchmarkEvent>();
+	EventListener::attach<GameOverEvent>();
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
@@ -516,11 +526,14 @@ PlayState::PlayState() : StateItem("PlayState")
 		m_jetpackUI = std::make_unique<JetpackUI>();
 		m_jetpackUI->setTranslation(float2(screenSize.x / 4.f, screenSize.y / 2.f));
 	}
+
+	m_gameWonText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y15, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP), textTimeLimit, L"GAME OVER");
+	m_gameWonText->setVisibility(false);
 }
 
 void PlayState::init()
 {
-
+	m_gameWon = false;
 }
 
 void PlayState::update(double dt)
@@ -639,6 +652,16 @@ void PlayState::update(double dt)
 			Profiler::start("SceneManager");
 			m_sceneManager->update(dt);
 			Profiler::stop();
+		}
+
+		if (m_gameWon)
+		{
+			m_postMatchDelayTimer -= dt;
+
+			if (m_postMatchDelayTimer <= 0)
+			{
+				Client::getInstance()->m_gameState = ClientGameState::scoreboard;
+			}
 		}
 
 		Profiler::start("Update scoreboard");
@@ -930,6 +953,7 @@ void PlayState::drawUI()
 	{
 		if ((Client::getInstance()->m_gameState == ClientGameState::inGame || !Client::getInstance()->m_networkActive) && m_renderHud)
 		{
+			m_gameWonText->render();
 			Profiler::start("SceneManager");
 			m_sceneManager->drawUI();
 			Profiler::stop();

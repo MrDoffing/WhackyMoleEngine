@@ -323,8 +323,20 @@ void DepositStation::_draw(const float4x4& matrix)
 	}
 }
 
+void DepositStation::onEvent(const Event* e)
+{
+	EventID id = e->getID();
+	if (GameOverEvent::getEventID() == id)
+	{
+		if (m_active)
+			closeStation();
+	}
+}
+
 DepositStation::DepositStation(float3 position, float mapHeight, int stationId) : GameObject(Identifier::GetClassID<DepositStation>(), PhysicsType::Static)
 {
+	EventListener::attach<GameOverEvent>();
+
 	Taggable::attachTag(Tag_IconDrawable);
 
 	m_withinDistance = false;

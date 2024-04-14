@@ -4,8 +4,9 @@
 #include "DrawableMesh.h"
 #include "DrawableAnimation.h"
 #include "Sound.h"
+#include "EventListener.h"
 
-class DepositStation : public GameObject
+class DepositStation : public GameObject , public EventListener
 {
 private:
 	bool m_withinDistance;
@@ -70,6 +71,7 @@ private:
 	void updateAnimation(double dt);
 	void dropMineralShards();
 	void _draw(const float4x4& matrix) override;
+	void onEvent(const Event* e);
 public:
 	DepositStation(float3 position = float3(0.0f, 0.0f, 0.0f), float levelHeight = 20.f, int stationId = -1);
 	~DepositStation();

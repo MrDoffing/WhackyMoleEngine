@@ -63,6 +63,10 @@ struct GameTimeEvent : TypedEvent<GameTimeEvent>
 	float timeLeft = 0.0f;
 };
 
+struct GameOverEvent : TypedEvent<GameOverEvent>
+{
+};
+
 struct FPSEvent : TypedEvent<FPSEvent>
 {
 	int fps = 0;

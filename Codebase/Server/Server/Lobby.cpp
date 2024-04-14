@@ -309,7 +309,7 @@ void Lobby::sendDataToPlayers()
 
 			m_inLobby = true;
 			m_inGame = false;
-			m_game->resetGame();
+			m_game->endGame();
 			m_lobbySettings.seed = rand();
 
 			// reset ready status

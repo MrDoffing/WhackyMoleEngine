@@ -16,14 +16,10 @@ Game::~Game()
 
 void Game::startGame()
 {
+	resetGame();
 	m_active = true;
 	m_timeLimit = m_endCondition.timeLimit;
 	m_timer.reset();
-
-	for (int i = 0; i < m_players->size(); i++)
-	{
-		m_players->at(i)->clear();
-	}
 }
 
 void Game::update()
@@ -66,6 +62,9 @@ bool Game::getTeams() const
 bool Game::gameOver()
 {
 	bool result = false;
+
+	if (!m_active)
+		return false;
 
 	if (m_timeLimit <= 0.0)
 	{
@@ -257,4 +256,11 @@ void Game::setTimeLimit(float t)
 void Game::setTimeRemaining(double t)
 {
 	m_timeLimit = t;
+}
+
+void Game::endGame()
+{
+	m_active = false;
+	m_timeLimit = m_endCondition.timeLimit;
+
 }
