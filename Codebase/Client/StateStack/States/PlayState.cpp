@@ -207,6 +207,21 @@ void PlayState::onEvent(const Event* e)
 		m_gameWon = true;
 		m_postMatchDelayTimer = 5.f;
 		m_gameWonText->setVisibility(true);
+
+		//Determine who is the winner
+		int winner = 0;
+		for (int i = 0; i < Client::getInstance()->m_scoreBoard.size(); i++)
+		{
+			if (Client::getInstance()->m_scoreBoard[winner].bankedScore < Client::getInstance()->m_scoreBoard[i].bankedScore)
+			{
+				winner = Client::getInstance()->m_scoreBoard[i].id;
+			}
+		}
+
+		if (winner == Client::getInstance()->getClientId())
+		{
+			m_gameWonText->setText("VICTORY");
+		}
 	}
 }
 
@@ -516,8 +531,9 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_healingFlash.setHealing(true);
 	m_healingFlash.setVisibility(false);
 
-	m_gameWonText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y15, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP), textTimeLimit, L"GAME OVER");
+	m_gameWonText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y15, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP), textTimeLimit, L"DEFEAT");
 	m_gameWonText->setVisibility(false);
+
 }
 
 void PlayState::init()
@@ -527,7 +543,19 @@ void PlayState::init()
 
 void PlayState::update(double dt)
 {
-	//Client::getInstance()-> //Get scoreboard stuff to determine who is winner and loser and write it out
+
+	int myID = Client::getInstance()->getClientId();
+	int winner = myID;
+	for (int i = 0; i < Client::getInstance()->m_scoreBoard.size(); i++)
+	{
+		if (Client::getInstance()->m_scoreBoard[winner].bankedScore < Client::getInstance()->m_scoreBoard[i].bankedScore)
+		{
+			winner = Client::getInstance()->m_scoreBoard[0].id;
+		}
+	}
+	//Teams, go by color and se who won; Post match score state check there for code
+	
+	//Get scoreboard stuff to determine who is winner and loser and write it out
 	if (m_sceneManager.isLoaded())
 	{
 		if (Client::getInstance()->m_gameState == ClientGameState::scoreboard)

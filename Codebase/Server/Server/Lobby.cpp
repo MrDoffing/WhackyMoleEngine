@@ -316,8 +316,9 @@ void Lobby::sendDataToPlayers()
 			for (int i = 0; i < m_lobbyPlayers->size(); i++)
 				m_lobbyPlayers->at(i)->setReadyStatus(false);
 
-			packetList.push_back(DataStream() << ServerToClient::packageType::GameOver);
 			packetList.push_back(DataStream() << ServerToClient::packageType::ScoreBoard << tempScoreBoard);
+			packetList.push_back(DataStream() << ServerToClient::packageType::GameOver);
+			
 		}
 
 		if (m_inLobby)
