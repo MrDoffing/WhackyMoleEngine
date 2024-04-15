@@ -527,6 +527,7 @@ void PlayState::init()
 
 void PlayState::update(double dt)
 {
+	//Client::getInstance()-> //Get scoreboard stuff to determine who is winner and loser and write it out
 	if (m_sceneManager.isLoaded())
 	{
 		if (Client::getInstance()->m_gameState == ClientGameState::scoreboard)
@@ -939,43 +940,44 @@ void PlayState::drawUI()
 	}
 	else if (m_sceneManager.isLoaded())
 	{
-		if ((Client::getInstance()->m_gameState == ClientGameState::inGame || !Client::getInstance()->m_networkActive) && m_renderHud)
+		if (!m_gameWon)
 		{
-			m_gameWonText->render();
-			Profiler::start("SceneManager");
-			m_sceneManager->drawUI();
-			Profiler::stop();
+			if ((Client::getInstance()->m_gameState == ClientGameState::inGame || !Client::getInstance()->m_networkActive) && m_renderHud)
+			{
+				Profiler::start("SceneManager");
+				m_sceneManager->drawUI();
+				Profiler::stop();
 
-			Profiler::start("Damage Effect");
-			m_damageEffect.render();
-			m_damageFlash.render();
-			m_healingFlash.render();
-			Profiler::stop();
+				Profiler::start("Damage Effect");
+				m_damageEffect.render();
+				m_damageFlash.render();
+				m_healingFlash.render();
+				Profiler::stop();
 
-			Profiler::start("Cooldowns");
-			m_bombCooldown->render();
-			m_grappleCooldown->render();
-			m_pickaxeCooldown->render();
-			m_scannerCooldown->render();
+				Profiler::start("Cooldowns");
+				m_bombCooldown->render();
+				m_grappleCooldown->render();
+				m_pickaxeCooldown->render();
+				m_scannerCooldown->render();
 
-			m_bombControl->render();
-			m_grappleControl->render();
-			m_scannerControl->render();
-			m_pickaxeControl->render();
-			Profiler::stop();
+				m_bombControl->render();
+				m_grappleControl->render();
+				m_scannerControl->render();
+				m_pickaxeControl->render();
+				Profiler::stop();
 
-			Profiler::start("HealthBar");
-			m_healthBar->render();
-			Profiler::stop();
+				Profiler::start("HealthBar");
+				m_healthBar->render();
+				Profiler::stop();
 
-			Profiler::start("Leaderboard");
-			m_playerInformation->render();
-			Profiler::stop();
+				Profiler::start("Leaderboard");
+				m_playerInformation->render();
+				Profiler::stop();
 
-			Profiler::start("LarryWarning");
-			if (m_showLarryWarning)
-				m_larryWarning->render();
-			Profiler::stop();
+				Profiler::start("LarryWarning");
+				if (m_showLarryWarning)
+					m_larryWarning->render();
+				Profiler::stop();
 
 			if (Client::getInstance()->m_gameState != ClientGameState::offline)
 			{
@@ -983,82 +985,87 @@ void PlayState::drawUI()
 				m_scoreboardControl->render();
 				m_killfeed->render();
 
-				if (m_playerDead)
-				{
-					int timer = (int)std::ceil(m_respawnCooldown);
-					std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring((int)std::ceil(timer));
-					m_dead->setText(message);
-					m_dead->render();
+					if (m_playerDead)
+					{
+						int timer = (int)std::ceil(m_respawnCooldown);
+						std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring((int)std::ceil(timer));
+						m_dead->setText(message);
+						m_dead->render();
+					}
+
+					if (m_powerupPickUpPopupTimer > 0.f)
+						m_powerUpText->render();
+
+					if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
+					{
+						if (m_renderNearDeposit)
+						{
+							m_nearDeposit->render();
+						}
+					}
 				}
 
-				if (m_powerupPickUpPopupTimer > 0.f)
-					m_powerUpText->render();
+				if (Client::getInstance()->m_gameState != ClientGameState::offline)
+				{
+					calculateTimeLimit((int)std::ceil(Client::getInstance()->m_gameTimeLimit));
+					m_timeLimitText->render();
+					m_timeLimitIcon->render();
+					m_objectiveText->render();
+
+					if (Controls::controlDown(Controls::SCOREBOARD) && Client::getInstance()->m_teams)
+					{
+						for (int i = 0; i < m_scoreBoard.size(); i++)
+						{
+							m_scoreBoard.at(i).background->render();
+							m_scoreBoard.at(i).text->render();
+						}
+					}
+				}
 
 				if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 				{
-					if (m_renderNearDeposit)
-					{
-						m_nearDeposit->render();
-					}
+					Profiler::start("Crosshair");
+					if (!m_playerDead)
+						m_crosshair.render();
+					Profiler::stop();
 				}
-			}
-
-			if (Client::getInstance()->m_gameState != ClientGameState::offline)
-			{
-				calculateTimeLimit((int)std::ceil(Client::getInstance()->m_gameTimeLimit));
-				m_timeLimitText->render();
-				m_timeLimitIcon->render();
-				m_objectiveText->render();
-
-				if (Controls::controlDown(Controls::SCOREBOARD) && Client::getInstance()->m_teams)
+				else
 				{
-					for (int i = 0; i < m_scoreBoard.size(); i++)
-					{
-						m_scoreBoard.at(i).background->render();
-						m_scoreBoard.at(i).text->render();
-					}
+					m_pauseMenu.drawUI();
+					m_mouse.render();
 				}
-			}
 
-			if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
-			{
-				Profiler::start("Crosshair");
-				if (!m_playerDead)
-					m_crosshair.render();
+				Profiler::start("FPS");
+				m_fpsText->setText(L"FPS: " + std::to_wstring((int)std::ceil(m_fps)));
+				m_fpsText->render();
 				Profiler::stop();
+
+#if DEV_MODE
+				std::wstring wstr = L"offline";
+				if (Client::getInstance()->m_gameState != ClientGameState::offline)
+					wstr = L"TCP/UDP";
+				m_protocolText->setText(wstr);
+				m_protocolText->render();
+#endif
+				Profiler::start("Hotspot");
+				m_hotspotNotice->render();
+				Profiler::stop();
+
+				m_depositInfo->render();
+				m_UIPowerupSlots->render();
 			}
 			else
 			{
-				m_pauseMenu.drawUI();
-				m_mouse.render();
+				if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+				{
+					m_pauseMenu.drawUI();
+					m_mouse.render();
+				}
 			}
-
-			Profiler::start("FPS");
-			m_fpsText->setText(L"FPS: " + std::to_wstring((int)std::ceil(m_fps)));
-			m_fpsText->render();
-			Profiler::stop();
-
-#if DEV_MODE
-			std::wstring wstr = L"offline";
-			if (Client::getInstance()->m_gameState != ClientGameState::offline)
-				wstr = L"TCP/UDP";
-			m_protocolText->setText(wstr);
-			m_protocolText->render();
-#endif
-			Profiler::start("Hotspot");
-			m_hotspotNotice->render();
-			Profiler::stop();
-
-			m_depositInfo->render();
-			m_UIPowerupSlots->render();
 		}
 		else
 		{
-			if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
-			{
-				m_pauseMenu.drawUI();
-				m_mouse.render();
-			}
+			m_gameWonText->render();
 		}
 	}
 	Profiler::start("End 2D Draw");
