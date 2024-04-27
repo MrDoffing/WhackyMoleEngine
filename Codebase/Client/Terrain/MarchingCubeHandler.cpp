@@ -1646,6 +1646,53 @@ void MarchingCubeHandler::smoothTerrain()
 	}
 }
 
+void MarchingCubeHandler::addFoamPlatform(float3 worldPos, float radius, float height, UINT8 strength)
+{
+	Profiler::start("addFoamPlatform");
+	float3 pos = translateWorldToDataSpace(worldPos);
+	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
+
+	float voxelLength = getScale().x / m_sizeX;
+	radius = radius / voxelLength;
+	height = height / voxelLength;
+	//raise destruction
+	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
+	{
+		for (int iy = (int)max(0, floorf(pos.y - 1)); iy < (int)min(ceilf(pos.y + height + 1), m_sizeY - 1); iy++)
+		{
+			for (int ix = (int)max(0, floorf(pos.x - radius)); ix < (int)min(ceilf(pos.x + radius), m_sizeX - 1); ix++)
+			{
+				float length = (pos - float3((float)ix, pos.y, (float)iz)).Length();
+				if (length < radius && (pos.y <= iy && iy < pos.y + height + 1))
+				{
+					float falloff = (radius - length * 0.4f) / radius;
+					MCVoxel v = getTerrainPixel(ix, iy, iz);
+					
+					UINT8 newValue = (UINT8)round(min(float(v.getComponent(VoxelSubType::Foam)) + strength * falloff, 255.f));
+					
+					// clamp value to not get too neat surface.
+					const float foamThreshold = 130.f;
+					const float foamMax = 180.f;
+					if (v.getComponent(VoxelSubType::Foam) > foamThreshold)
+						continue;
+					newValue = min(newValue, foamMax);
+
+					v.setComponent(VoxelSubType::Foam, newValue);
+					setTerrainPixel(ix, iy, iz, v);
+				}
+				if (length < radius + 2)
+				{
+					// Find which marching cubes are affected and add them to the update queue if id isn't aleady there.
+					// This find will run unnecessarely often. Should look into alternative methods
+					int3 id = int3(ix / dataStride.x, iy / dataStride.y, iz / dataStride.z);
+					queueMarchingCube(id);
+				}
+			}
+		}
+	}
+	Profiler::stop();
+}
+
 float MarchingCubeHandler::getTerrainValue(float3 worldPos) const
 {
 	float3 pos = translateWorldToDataSpace(worldPos);

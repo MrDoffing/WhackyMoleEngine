@@ -218,6 +218,8 @@ public:
 	void damageCylinder(float3 worldPos, float radius = 0.5f, float height = 0.5f, UINT8 strength = 180);
 	void smoothTerrain();
 
+	void addFoamPlatform(float3 worldPos, float radius, float height, UINT8 strength = 180);
+
 	// check terrain (maybe used for terrain interactions)
 	// Returns normalized value of estimated terrain on point between [0, 1].
 	float getTerrainValue(float3 worldPos) const;

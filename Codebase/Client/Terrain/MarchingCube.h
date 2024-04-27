@@ -160,6 +160,7 @@ private:
 	void calcDirtMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness);
 	void calcBedrockMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness);
 	void calcMineralMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness);
+	void calcFoamMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness);
 
 public:
 	MarchingCube();

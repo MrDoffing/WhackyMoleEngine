@@ -168,6 +168,7 @@ void DepositStation::updateAnimation(double dt)
 		{
 		case AnimationStateEnum::Descending:
 			m_animationState = AnimationStateEnum::Idle;
+			spawnPlatform();
 			break;
 		case AnimationStateEnum::Ascending:
 			m_animationState = AnimationStateEnum::Inactive;
@@ -177,25 +178,25 @@ void DepositStation::updateAnimation(double dt)
 	}
 
 	auto easeInOutCubic = [](float x)
-	{
-		return x < 0.5 ?
-			4 * x * x * x :
-			float(1 - pow(-2 * x + 2, 3) / 2);
-	};
+		{
+			return x < 0.5 ?
+				4 * x * x * x :
+				float(1 - pow(-2 * x + 2, 3) / 2);
+		};
 
 	auto easeBounceMain = [](float x)
-	{
-		return float(1 - pow(2, -10 * x));
-	};
+		{
+			return float(1 - pow(2, -10 * x));
+		};
 
 	auto bounceDetail = [easeInOutCubic, easeBounceMain](float x)
-	{
-		// visualize https://www.desmos.com/calculator/nkajspdh4h (not totaly acturate anymore may adjust when done)
+		{
+			// visualize https://www.desmos.com/calculator/nkajspdh4h (not totaly acturate anymore may adjust when done)
 
-		const float a = 13.3f, b = -4.1f, s = 15.f;
-		float y = easeBounceMain(x);
-		return (sin(a * x + b) * (1 - y) * s) * easeInOutCubic(x);
-	};
+			const float a = 13.3f, b = -4.1f, s = 15.f;
+			float y = easeBounceMain(x);
+			return (sin(a * x + b) * (1 - y) * s) * easeInOutCubic(x);
+		};
 
 
 	// idea: will linearly ascend/descend untill 10 m over target, then smoother curved animation will play.
@@ -267,6 +268,11 @@ void DepositStation::updateAnimation(double dt)
 	setPosition(pos);
 
 	updateSpotLightsPosition();
+}
+
+void DepositStation::spawnPlatform()
+{
+	getScene()->m_mc->addFoamPlatform(getPosition() + float3(0.f, m_foamOffset, 0.f), m_foamWidth, m_foamHeight, m_foamStrength);
 }
 
 void DepositStation::dropMineralShards()
@@ -399,6 +405,35 @@ void DepositStation::update(double dt)
 			startActiveAnimation();
 		}
 	}
+
+	//if (ImGui::Begin("foam settings"))
+	//{
+	//	ImGui::InputFloat("offset", &foamOffset, 0.01f);
+	//	ImGui::InputFloat("width", &foamWidth, 0.01f);
+	//	ImGui::InputFloat("height", &foamHeight, 0.01f);
+
+	//	float str = foamStrength;
+	//	if (ImGui::InputFloat("str", &str, 5))
+	//	{
+	//		foamStrength = str;
+	//	}
+	//	if (ImGui::Button("reset"))
+	//	{
+	//		foamOffset = 0.1f;
+	//		foamWidth = 1.5f;
+	//		foamHeight = 0.15f;
+	//		foamStrength = 100u;
+	//	}
+	//	if (ImGui::Button("add foam"))
+	//	{
+	//		spawnPlatform();
+	//	}
+	//	if (ImGui::Button("destroy"))
+	//	{
+	//		getScene()->m_mc->damageSphere(getPosition(), 3.f);
+	//	}
+	//}
+
 
 	updateAnimation(dt);
 
