@@ -65,8 +65,11 @@ private:
 	// platform
 	float m_foamOffset = -0.25f;
 	float m_foamWidth = 1.5f;
-	float m_foamHeight = 0.15f;
-	UINT8 m_foamStrength = 180u;
+	float m_foamHeight = 0.1f;
+	UINT8 m_foamStrength = 20u; //180u;
+	float m_foamUpdateTimer = 0.f;
+	float m_foamUpdateTickrate = 0.25f;
+	bool m_foamActive = false;
 
 	void updateSpotlightAnimationDirections();
 	void updateSpotlights(double dt);
@@ -75,6 +78,7 @@ private:
 	void startActiveAnimation();
 	void startInactiveAnimation();
 	void updateAnimation(double dt);
+	void updateFoam(double dt);
 	void dropMineralShards();
 	void _draw(const float4x4& matrix) override;
 	void onEvent(const Event* e);

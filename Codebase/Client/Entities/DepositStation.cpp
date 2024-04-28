@@ -168,10 +168,11 @@ void DepositStation::updateAnimation(double dt)
 		{
 		case AnimationStateEnum::Descending:
 			m_animationState = AnimationStateEnum::Idle;
-			spawnPlatform();
+			m_foamActive = true;
 			break;
 		case AnimationStateEnum::Ascending:
 			m_animationState = AnimationStateEnum::Inactive;
+			m_foamActive = false;
 			break;
 		}
 		return;
@@ -268,6 +269,20 @@ void DepositStation::updateAnimation(double dt)
 	setPosition(pos);
 
 	updateSpotLightsPosition();
+}
+
+void DepositStation::updateFoam(double dt)
+{
+	if (m_foamActive)
+	{
+		m_foamUpdateTimer += dt;
+		if (m_foamUpdateTimer > m_foamUpdateTickrate)
+		{
+			m_foamUpdateTimer -= m_foamUpdateTickrate;
+
+			getScene()->m_mc->addFoamPlatform(getPosition() + float3(0.f, m_foamOffset, 0.f), m_foamWidth, m_foamHeight, m_foamStrength);
+		}
+	}
 }
 
 void DepositStation::spawnPlatform()
@@ -436,6 +451,7 @@ void DepositStation::update(double dt)
 
 
 	updateAnimation(dt);
+	updateFoam(dt);
 
 	// Once game object has been improved with physics then we will update here to make sure that the deposit stations have gravity!
 
