@@ -154,6 +154,8 @@ void DepositStation::startInactiveAnimation()
 {
 	m_activeAnimationTimer = 0.f;
 	m_animationState = Ascending;
+
+	m_foamActive = false;
 }
 
 void DepositStation::updateAnimation(double dt)
@@ -172,7 +174,6 @@ void DepositStation::updateAnimation(double dt)
 			break;
 		case AnimationStateEnum::Ascending:
 			m_animationState = AnimationStateEnum::Inactive;
-			m_foamActive = false;
 			break;
 		}
 		return;

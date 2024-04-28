@@ -125,7 +125,7 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 		calcFoamMaterial(triPos, norm,
 			componentColor[(UINT8)VoxelSubType::Foam],
 			componentRoughness[(UINT8)VoxelSubType::Foam]);
-
+		
 		// Set triangle data
 		for (int ip = 0; ip < 3; ip++)
 		{
@@ -323,7 +323,7 @@ void MarchingCube::calcMineralMaterial(float3 tri, float3 normal, float3& outCol
 
 void MarchingCube::calcFoamMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness) {
 	float3 color = float3(0.9f, 0.8f, 0.f);
-	color *= RandomFloat(0.9f, 1.1f); // slight bump to color
+	//color *= RandomFloat(0.9f, 1.1f); // slight bump to color
 	float roughness = 0.3f;
 
 	outColor = color;
