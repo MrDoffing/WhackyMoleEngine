@@ -1677,6 +1677,10 @@ void MarchingCubeHandler::addFoamPlatform(float3 worldPos, float radius, float h
 						continue;
 					newValue = min(newValue, foamMax);
 
+					// clamp outer radius to make more round
+					float maxValueFalloff = falloff; // might experiment with spacially modified fallof for a slightly more bumpy perimiter
+					newValue = min(newValue, foamMax * falloff);
+
 					v.setComponent(VoxelSubType::Foam, newValue);
 					setTerrainPixel(ix, iy, iz, v);
 				}
