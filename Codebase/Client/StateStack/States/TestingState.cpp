@@ -19,6 +19,8 @@ TestingState::~TestingState()
 {
 	Physics::get()->setActiveScene(m_sceneId);
 	Physics::get()->destroyScene(m_sceneId);
+
+	Graphics::getInstance()->setEditorBackgroundAndGrid(false);
 }
 
 void TestingState::init()
@@ -518,10 +520,13 @@ void TestingState::play()
 {
 	IO::get()->setMouseModeAbsolute();
 	Physics::get()->setActiveScene(m_sceneId);
+
+	Graphics::getInstance()->setEditorBackgroundAndGrid(true);
 }
 
 void TestingState::pause()
 {
+	Graphics::getInstance()->setEditorBackgroundAndGrid(false);
 }
 
 void TestingState::restart()

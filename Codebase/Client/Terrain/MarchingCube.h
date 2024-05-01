@@ -30,6 +30,8 @@ class MarchingCube : public DrawableObject
 	struct VertexData {
 		float3 position;
 		float3 normal;
+	};
+	struct MaterialData {
 		float3 color;
 		float roughness = 0.f;
 		float metallicness = 0.f;
@@ -58,11 +60,16 @@ private:
 
 	// Graphics
 	std::shared_ptr< PipelineInstance> m_pipelineInstance_terrain = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_MarchingCubes);
+	std::shared_ptr< PipelineInstance> m_pipelineInstance_mineral = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_MarchingCubesMineral);
 	std::shared_ptr< PipelineInstance> m_pipelineInstance_shadow = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_MarchingCubes);
 	std::shared_ptr< PipelineInstance> m_pipelineInstance_scanning = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_MarchingCubeScanning);
 	bool m_drawScanner = false;
 
 	VertexBuffer<VertexData> m_vertexBuffer;
+	VertexBuffer<VertexData> m_vertexBuffer_mineral; // only contains vertices with mineral material
+	VertexBuffer<MaterialData> m_materialBuffer;
+
+	std::shared_ptr<TextureResource> m_tex_crystalNormalMap = TextureRepository::getInstance()->get("Crystal_normal_map.png");
 
 	Octree<Triangle> m_octreeMesh;
 
@@ -157,9 +164,9 @@ private:
 	void _draw(const float4x4& matrix) override;
 	std::vector<std::shared_ptr<PipelineInstanceBase>> _getShadowInstances(const float4x4 matrix) override;
 
-	void calcDirtMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness);
-	void calcBedrockMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness);
-	void calcMineralMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness);
+	void calcDirtMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness, float& metallicness);
+	void calcBedrockMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness, float& metallicness);
+	void calcMineralMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness, float& metallicness);
 
 public:
 	MarchingCube();
@@ -181,7 +188,6 @@ public:
 
 
 	std::vector<float3> getVertexPositions();
-	void clearVertexData();
 	int getTriangleDataSize();
 	void setPhysicsActive(bool active);
 	// override parents

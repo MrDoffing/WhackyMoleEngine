@@ -116,7 +116,7 @@ void DebugDrawLineBatch::draw()
 	m_pipeInstance->setVertexBuffer(0, m_vbuffer_lines);
 	m_pipeInstance->setVertexDrawCall((UINT)m_lineCount * 2, 0);
 	// Push draw instance
-	Graphics::getInstance()->pushPipelineInstance(m_pipeInstance, RenderingSection::PostDeferredRendering);
+	Graphics::getInstance()->pushPipelineInstance(m_pipeInstance, RenderingSection::LateRendering);
 
 	// Reset
 	m_lineCount = 0;

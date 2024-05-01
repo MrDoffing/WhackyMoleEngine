@@ -39,7 +39,7 @@ void DrawableAnimation::_draw(const float4x4& matrix)
 	if (m_renderingSpace & RenderingSpace::ViewSpace)
 		Graphics::getInstance()->pushPipelineInstance(m_pipeInstance_inViewspace, RenderingSection::ViewspaceRendering);
 	if(m_renderingSpace & RenderingSpace::ScanningSpace)
-		Graphics::getInstance()->pushPipelineInstance(m_pipeInstance_scanning, RenderingSection::PostDeferredRendering);
+		Graphics::getInstance()->pushPipelineInstance(m_pipeInstance_scanning, RenderingSection::LateRendering);
 
 }
 

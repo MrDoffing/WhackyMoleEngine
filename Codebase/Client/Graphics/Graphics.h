@@ -72,6 +72,7 @@ private: // --- PRIVATE VARIABLES ---
 		Deferred_Emission,
 		Deferred_ViewPosition,
 		Deferred_Refraction,
+		Deferred_Reflections,
 		Deferred_AmbientOcclusionBlurred,
 		Deferred_AmbientOcclusion,
 		Deferred_GlowHorizontal,
@@ -109,6 +110,7 @@ private: // --- PRIVATE VARIABLES ---
 	std::vector<std::shared_ptr<DrawableOctree<DrawableObject*>>> m_shadowRendering_octreeList;
 
 	// Deferred Rendering shaders
+	ShaderSet m_shader_deferredReflections;
 	ShaderSet m_shader_deferredAmbient;
 	ShaderSet m_shader_deferredPointLight;
 	ShaderSet m_shader_deferredPointLight_volumetric;
@@ -263,6 +265,7 @@ private:
 	void drawEditorGrid();
 	void drawDeferredSSAO();
 	void drawDeferredFXAA();
+	void drawDeferredReflections();
 	void drawDeferredGammaCorrection();
 	void drawDeferredBloom();
 	void drawDeferredGlow();

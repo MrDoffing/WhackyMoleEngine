@@ -2,7 +2,9 @@ struct v2p
 {
     float4 hPos : SV_Position;
     float4 vPos : VIEW_POSITION;
+    float4 wPos : WORLD_POSITION;
     float3 vNormal : NORMAL;
+    float3 wNormal : WORLD_NORMAL;
 };
 
 cbuffer CameraProperties : register(b0)

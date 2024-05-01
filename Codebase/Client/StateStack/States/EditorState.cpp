@@ -631,7 +631,7 @@ void EditorState::play()
 
 void EditorState::pause()
 {
-	
+	Graphics::getInstance()->setEditorBackgroundAndGrid(false);
 }
 
 void EditorState::restart()

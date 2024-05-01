@@ -47,5 +47,8 @@
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_ModelScanning.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_pointLight.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_gammaCorrection.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_MarchingCubeMineral.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\VertexShader_MarchingCubeSimple.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_reflections.hlsl" />
   </ItemGroup>
 </Project>

@@ -107,21 +107,28 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 		if (norm == float3(0, 0, 0))
 			continue;
 
-		VertexData vertexData;
-
 		// Calc materials (Per triangle coloring)
 		float3 triPos = (tri[0] + tri[1] + tri[2]) / 3.f;
 		float3 componentColor[(UINT8)VoxelSubType::LENGTH];
 		float componentRoughness[(UINT8)VoxelSubType::LENGTH];
+		float componentMetallicness[(UINT8)VoxelSubType::LENGTH];
 		calcDirtMaterial(triPos, norm,
 			componentColor[(UINT8)VoxelSubType::Dirt],
-			componentRoughness[(UINT8)VoxelSubType::Dirt]);
+			componentRoughness[(UINT8)VoxelSubType::Dirt],
+			componentMetallicness[(UINT8)VoxelSubType::Dirt]);
 		calcBedrockMaterial(triPos, norm,
 			componentColor[(UINT8)VoxelSubType::Bedrock],
-			componentRoughness[(UINT8)VoxelSubType::Bedrock]);
+			componentRoughness[(UINT8)VoxelSubType::Bedrock],
+			componentMetallicness[(UINT8)VoxelSubType::Bedrock]);
 		calcMineralMaterial(triPos, norm,
 			componentColor[(UINT8)VoxelSubType::Mineral],
-			componentRoughness[(UINT8)VoxelSubType::Mineral]);
+			componentRoughness[(UINT8)VoxelSubType::Mineral],
+			componentMetallicness[(UINT8)VoxelSubType::Mineral]);
+
+		bool triHasMineralMaterial =
+			triBlendedVoxels[0].getComponent(VoxelSubType::Mineral) > 0 ||
+			triBlendedVoxels[1].getComponent(VoxelSubType::Mineral) > 0 ||
+			triBlendedVoxels[2].getComponent(VoxelSubType::Mineral) > 0;
 
 		// Set triangle data
 		for (int ip = 0; ip < 3; ip++)
@@ -141,47 +148,57 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 			// Blend materials
 			float3 voxelColor;
 			float voxelRougness = 0.f;
+			float voxelMetallincess = 0.f;
 			for (size_t iSub = 0; iSub < (UINT8)VoxelSubType::LENGTH; iSub++)
 			{
 				float subContribution = (float)triVox.getComponent((VoxelSubType)iSub) / triVox.getMass();
 				voxelColor += componentColor[iSub] * subContribution;
 				voxelRougness += componentRoughness[iSub] * subContribution;
+				voxelMetallincess += componentMetallicness[iSub] * subContribution;
 			}
 
+			// set vertex
+			VertexData vertexData;
 			vertexData.position = triPos;
 			vertexData.normal = norm;
-			vertexData.color = voxelColor;
-			vertexData.roughness = voxelRougness;
-			vertexData.metallicness = 0.f;
+			// set material
+			MaterialData materialData;
+			materialData.color = voxelColor;
+			materialData.roughness = voxelRougness;
+			materialData.metallicness = voxelMetallincess;
 
 			m_vertexBuffer.push_back(vertexData);
+			m_materialBuffer.push_back(materialData);
+			//if (triHasMineralMaterial)
+			//	m_vertexBuffer_mineral.push_back(vertexData);
 		}
-		float avgMineralProc = 0.f;
-		for (size_t iTri = 0; iTri < 3; iTri++)
-		{
-			avgMineralProc += ((float)triBlendedVoxels[iTri].getComponent(VoxelSubType::Mineral) / triBlendedVoxels[iTri].getMass());
-		}
-		avgMineralProc /= 3.f;
-		if (avgMineralProc > 0.5f) {
-			// create decorative shards
-			float3 vec1 = tri[1] - tri[0];
-			float3 vec2 = tri[2] - tri[0];
-			float triArea = vec1.Length() * vec2.Length() * 0.5f;
-			triArea *= 20.f; // MC scale
-			float decPerAreaUnit = 2.5f;
-			int decCount = (int)round(decPerAreaUnit * triArea);
-			for (size_t iDec = 0; iDec < decCount; iDec++)
-			{
-				int idx = RandomInt(0, (int)m_mineralCollections.size() - 1);
-				Transformation t;
-				float3 pos = tri[0] + vec1 * RandomFloat() + vec2 * RandomFloat();
-				t.setPosition(pos);
-				t.lookTo(Normalize(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1))));
-				t.setScale(RandomFloat(0.3f, 0.7f));
-				int colIdx = rand() % Mineral::s_mineralColors.size();
-				m_mineralCollections[idx].add(t.getMatrix(), Mineral::s_mineralColors[colIdx]);
-			}
-		}
+		// Mineral Decorations
+		//float avgMineralProc = 0.f;
+		//for (size_t iTri = 0; iTri < 3; iTri++)
+		//{
+		//	avgMineralProc += ((float)triBlendedVoxels[iTri].getComponent(VoxelSubType::Mineral) / triBlendedVoxels[iTri].getMass());
+		//}
+		//avgMineralProc /= 3.f;
+		//if (avgMineralProc > 0.5f) {
+		//	// create decorative shards
+		//	float3 vec1 = tri[1] - tri[0];
+		//	float3 vec2 = tri[2] - tri[0];
+		//	float triArea = vec1.Length() * vec2.Length() * 0.5f;
+		//	triArea *= 20.f; // MC scale
+		//	float decPerAreaUnit = 2.5f;
+		//	int decCount = (int)round(decPerAreaUnit * triArea);
+		//	for (size_t iDec = 0; iDec < decCount; iDec++)
+		//	{
+		//		int idx = RandomInt(0, (int)m_mineralCollections.size() - 1);
+		//		Transformation t;
+		//		float3 pos = tri[0] + vec1 * RandomFloat() + vec2 * RandomFloat();
+		//		t.setPosition(pos);
+		//		t.lookTo(Normalize(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1))));
+		//		t.setScale(RandomFloat(0.3f, 0.7f));
+		//		int colIdx = rand() % Mineral::s_mineralColors.size();
+		//		m_mineralCollections[idx].add(t.getMatrix(), Mineral::s_mineralColors[colIdx]);
+		//	}
+		//}
 	}
 }
 
@@ -216,9 +233,16 @@ void MarchingCube::fillPipelineInstances()
 {
 	// Terrain
 	m_pipelineInstance_terrain->setVertexBuffer(0, m_vertexBuffer);
+	m_pipelineInstance_terrain->setVertexBuffer(1, m_materialBuffer);
 
 	m_pipelineInstance_terrain->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
 	m_pipelineInstance_terrain->setVertexDrawCall((UINT)m_vertexBuffer.getBufferElementCapacity());
+
+	// Mineral
+	m_pipelineInstance_mineral->setVertexBuffer(0, m_vertexBuffer_mineral);
+	m_pipelineInstance_mineral->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
+	m_pipelineInstance_mineral->setVertexDrawCall((UINT)m_vertexBuffer_mineral.getBufferElementCapacity());
+	m_pipelineInstance_mineral->setShaderResourceView(0, m_tex_crystalNormalMap->m_texture.getSRV(), PipelineStage::Stage_Fragment);
 
 	// Shadow
 	m_pipelineInstance_shadow->setVertexBuffer(0, m_vertexBuffer);
@@ -229,7 +253,6 @@ void MarchingCube::fillPipelineInstances()
 	m_pipelineInstance_scanning->setVertexBuffer(0, m_vertexBuffer);
 	m_pipelineInstance_scanning->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
 	m_pipelineInstance_scanning->setVertexDrawCall((UINT)m_vertexBuffer.getBufferElementCapacity());
-	//m_pipelineInstance_scanning->setConstantBuffer(1, m_cbuffer_scannerProperties, PipelineStage::Stage_Fragment);
 }
 
 void MarchingCube::bindColorBuffer(ConstantBuffer<TerrainColor>& cbuffer)
@@ -245,7 +268,11 @@ void MarchingCube::_draw(const float4x4& matrix)
 		Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance_terrain, RenderingSection::OpaqueRendering);
 		// Scanner
 		if (m_drawScanner)
-			Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance_scanning, RenderingSection::PostDeferredRendering);
+			Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance_scanning, RenderingSection::LateRendering);
+	}
+	if (m_vertexBuffer_mineral.getBufferElementCapacity() > 0) {
+		// mineral
+		Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance_mineral, RenderingSection::PostDeferredRendering);
 	}
 	drawMineralCollections(matrix);
 }
@@ -260,7 +287,7 @@ std::vector<std::shared_ptr<PipelineInstanceBase>> MarchingCube::_getShadowInsta
 	return instances;
 }
 
-void MarchingCube::calcDirtMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness) {
+void MarchingCube::calcDirtMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness, float& metallicness) {
 	// Sample terrain color
 	float3 triAvgPos = float3::Transform(tri, getMatrix());
 	float closestVoiPoint = 0;
@@ -298,24 +325,27 @@ void MarchingCube::calcDirtMaterial(float3 tri, float3 normal, float3& outColor,
 
 	outColor = color;
 	outRoughness = roughness;
+	metallicness = 0.f;
 }
 
-void MarchingCube::calcBedrockMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness) {
+void MarchingCube::calcBedrockMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness, float& metallicness) {
 	float3 color = float3::One * 0.2f;
 	color *= RandomFloat(0.9f, 1.1f); // slight bump to color
 	float roughness = 0.3f;
 
 	outColor = color;
 	outRoughness = roughness;
+	metallicness = 0.f;
 }
 
-void MarchingCube::calcMineralMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness) {
+void MarchingCube::calcMineralMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness, float& metallicness) {
 	float3 color = float3(0, 0, 1.f);
 	color *= RandomFloat(0.9f, 1.1f); // slight bump to color
 	float roughness = 0.3f;
 
 	outColor = color;
 	outRoughness = roughness;
+	metallicness = 1.f;
 }
 
 MarchingCube::MarchingCube()
@@ -344,6 +374,8 @@ void MarchingCube::runMarchingCubes(Physics& physics, const float4x4& matrix, co
 	// clear former data
 	static std::mutex mutex;
 	m_vertexBuffer.clear();		// empty buffer so things can disapear when destroyed
+	m_materialBuffer.clear();
+	m_vertexBuffer_mineral.clear();
 	mutex.lock();
 	physics.removeActor(m_actor);
 	if (m_actor)
@@ -365,12 +397,16 @@ void MarchingCube::runMarchingCubes(Physics& physics, const float4x4& matrix, co
 		}
 	}
 	m_vertexBuffer.shrink_to_fit(); // shrink capacity to be equal list size (it is very important as vram data is created based capacity)
+	m_materialBuffer.shrink_to_fit(); // shrink capacity to be equal list size (it is very important as vram data is created based capacity)
+	m_vertexBuffer_mineral.shrink_to_fit(); // shrink capacity to be equal list size (it is very important as vram data is created based capacity)
 
 	// fill octree
 	fillOctree(m_vertexBuffer);
 
 	// setup rendering
 	m_vertexBuffer.updateBuffer();
+	m_materialBuffer.updateBuffer();
+	m_vertexBuffer_mineral.updateBuffer();
 
 	if (m_vertexBuffer.size() > 0)
 	{
@@ -386,6 +422,8 @@ void MarchingCube::runMarchingCubes(Physics& physics, const float4x4& matrix, co
 	}
 	fillPipelineInstances();
 	m_vertexBuffer.clear();
+	m_materialBuffer.clear();
+	m_vertexBuffer_mineral.clear();
 }
 
 void MarchingCube::runMarchingCubes()
@@ -393,6 +431,8 @@ void MarchingCube::runMarchingCubes()
 	clearMineralCollections();
 
 	m_vertexBuffer.clear();		// empty buffer so things can disapear when destroyed
+	m_materialBuffer.clear();		// empty buffer so things can disapear when destroyed
+	m_vertexBuffer_mineral.clear();		// empty buffer so things can disapear when destroyed
 
 	// Marching cube
 	for (int iz = 0; iz < m_sizeZ; iz++)
@@ -406,16 +446,22 @@ void MarchingCube::runMarchingCubes()
 		}
 	}
 	m_vertexBuffer.shrink_to_fit(); // shrink capacity to be equal list size (it is very important as vram data is created based capacity)
+	m_materialBuffer.shrink_to_fit(); // shrink capacity to be equal list size (it is very important as vram data is created based capacity)
+	m_vertexBuffer_mineral.shrink_to_fit(); // shrink capacity to be equal list size (it is very important as vram data is created based capacity)
 
 	// fill octree
 	fillOctree(m_vertexBuffer);
 
 	// setup rendering
 	m_vertexBuffer.updateBuffer();
+	m_materialBuffer.updateBuffer();
+	m_vertexBuffer_mineral.updateBuffer();
 	//m_vertexBuffer.clear(); // May not clear vertex data yet as it is needed to create physX collision data
 	fillPipelineInstances();
 
 	m_vertexBuffer.clear();
+	m_materialBuffer.clear();
+	m_vertexBuffer_mineral.clear();
 }
 
 void MarchingCube::setStartDataPos(int3 pos)
@@ -477,11 +523,6 @@ void MarchingCube::setPhysicsActive(bool active)
 		m_simulationActive = active;
 		m_actor->setActorFlag(physx::PxActorFlag::eDISABLE_SIMULATION, !active);
 	}
-}
-
-void MarchingCube::clearVertexData()
-{
-	m_vertexBuffer.clear();
 }
 
 DirectX::BoundingBox MarchingCube::getLocalBoundingBox() const

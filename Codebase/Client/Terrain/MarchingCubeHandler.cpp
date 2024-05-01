@@ -1163,6 +1163,10 @@ void MarchingCubeHandler::generateData_fill()
 				MCVoxel vox;
 				vox.setComponent(VoxelSubType::Bedrock, UINT8(lerpF * 255.f));
 				vox.setComponent(VoxelSubType::Dirt, UINT8((1.f - lerpF) * 255.f));
+				if (np.y > 0.2f && np.y < 0.3f) {
+					vox.setComponent(VoxelSubType::Dirt, 0);
+					vox.setComponent(VoxelSubType::Mineral, 255);
+				}
 				// set terrain data
 				setTerrainPixel(ix, iy, iz, vox);
 			}

@@ -341,7 +341,7 @@ void Graphics::drawDeferredAmbient()
 	m_cbuffer_volymetricLightSettings.bindPS(3);
 
 	// Set Sampler
-	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
+	ID3D11SamplerState* samplers[] = { m_commonStates->PointClamp() };
 	Graphics3D::PSSetSamplers(0, 1, samplers);
 
 	// Draw
@@ -382,7 +382,7 @@ void Graphics::drawDeferredPointLights()
 	m_cbuffer_volymetricLightSettings.bindPS(3);
 
 	// Set Sampler
-	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
+	ID3D11SamplerState* samplers[] = { m_commonStates->PointClamp() };
 	Graphics3D::PSSetSamplers(0, 1, samplers);
 
 	// Draw light passes
@@ -470,7 +470,7 @@ void Graphics::drawDeferredPointLights_volumetric()
 	Graphics3D::PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf());
 
 	// Set Sampler
-	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
+	ID3D11SamplerState* samplers[] = { m_commonStates->PointClamp() };
 	Graphics3D::PSSetSamplers(0, 1, samplers);
 
 	// Draw light passes
@@ -545,7 +545,7 @@ void Graphics::drawDeferredVolumetricBlurring()
 	m_cbuffer_screenCoords.bindVS(0);
 	m_cbuffer_screenSize.bindPS(0);
 	// Set Sampler
-	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
+	ID3D11SamplerState* samplers[] = { m_commonStates->PointClamp() };
 	Graphics3D::PSSetSamplers(0, 1, samplers);
 
 	// Draw
@@ -591,7 +591,7 @@ void Graphics::drawDeferredVolumetricDepth()
 	m_cbuffer_targetSize.bindPS(0);
 
 	// Set Sampler
-	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
+	ID3D11SamplerState* samplers[] = { m_commonStates->PointClamp() };
 	Graphics3D::PSSetSamplers(0, 1, samplers);
 
 	// Draw
@@ -795,6 +795,7 @@ void Graphics::updateResources(double dt)
 	for (size_t i = 0; i < PipelineStateIdentifier::NrOfStates; i++)
 		if (m_shaderCollection->updateResources(dt))
 			m_updatePipelineStates = true;
+	m_shader_deferredReflections.updateResources(dt);
 	m_shader_deferredAmbient.updateResources(dt);
 	m_shader_deferredPointLight.updateResources(dt);
 	m_shader_deferredSpotlight.updateResources(dt);
@@ -904,6 +905,7 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 		DXGI_FORMAT_R16G16B16A16_FLOAT, // Emission
 		DXGI_FORMAT_R16G16B16A16_FLOAT, // ViewPosition
 		DXGI_FORMAT_R8G8B8A8_UNORM, // Refraction
+		DXGI_FORMAT_R32G32B32A32_FLOAT, // Reflections
 		DXGI_FORMAT_R8_UNORM, // AmbientOcclusionBlurred
 		DXGI_FORMAT_R8_UNORM, // AmbientOcclusion
 		DXGI_FORMAT_R16G16B16A16_FLOAT, // Glow Horizontal
@@ -925,6 +927,7 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 		DirectX::XMINT2(scd.Width, scd.Height), // Emission
 		DirectX::XMINT2(scd.Width, scd.Height), // ViewPosition
 		DirectX::XMINT2(scd.Width, scd.Height), // Refraction
+		DirectX::XMINT2(scd.Width / 2, scd.Height / 2), // Reflections
 		DirectX::XMINT2(scd.Width, scd.Height), // AmbientOcclusionBlurred
 		DirectX::XMINT2(scd.Width, scd.Height), // AmbientOcclusion
 		DirectX::XMINT2(scd.Width / 4, scd.Height / 4), // Glow Horizontal
@@ -1563,7 +1566,7 @@ void Graphics::drawSpotlights_batch()
 	m_cbuffer_volymetricLightSettings.bindPS(3);
 
 	// Set Sampler
-	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
+	ID3D11SamplerState* samplers[] = { m_commonStates->PointClamp() };
 	Graphics3D::PSSetSamplers(0, 1, samplers);
 
 	// Bind Shader
@@ -1649,7 +1652,7 @@ void Graphics::drawSpotlights_batch_cookie()
 	m_shader_deferredCookieSpotlight.bindShadersAndLayout();
 
 	// Set Sampler
-	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
+	ID3D11SamplerState* samplers[] = { m_commonStates->PointClamp() };
 	Graphics3D::PSSetSamplers(0, 1, samplers);
 
 	// Draw spotlights with cookies
@@ -1754,7 +1757,7 @@ void Graphics::drawSpotlights_batch_volymetric()
 	m_shader_deferredSpotlight_volymetricLight.bindShadersAndLayout();
 
 	// Set Sampler
-	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
+	ID3D11SamplerState* samplers[] = { m_commonStates->PointClamp() };
 	Graphics3D::PSSetSamplers(0, 1, samplers);
 
 	// Draw spotlight volymetric light
@@ -1846,7 +1849,7 @@ void Graphics::drawSpotlights_shadowMap()
 		m_shader_deferredSpotlight_shadowMap.bindShadersAndLayout();
 
 		// Set Sampler
-		ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
+		ID3D11SamplerState* samplers[] = { m_commonStates->PointClamp() };
 		Graphics3D::PSSetSamplers(0, 1, samplers);
 
 		// Draw spotlights with cookies
@@ -1933,7 +1936,7 @@ void Graphics::drawSpotlights_shadowMap_cookie()
 		m_shader_deferredCookieSpotlight_shadowMap.bindShadersAndLayout();
 
 		// Set Sampler
-		ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
+		ID3D11SamplerState* samplers[] = { m_commonStates->PointClamp() };
 		Graphics3D::PSSetSamplers(0, 1, samplers);
 
 		// Draw spotlights with cookies
@@ -2028,7 +2031,7 @@ void Graphics::drawSpotlights_shadowMap_volymetric()
 	m_shader_deferredSpotlight_volymetricLight_shadowMap.bindShadersAndLayout();
 
 	// Set Sampler
-	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
+	ID3D11SamplerState* samplers[] = { m_commonStates->PointClamp() };
 	Graphics3D::PSSetSamplers(0, 1, samplers);
 
 	// Draw spotlight volymetric light
@@ -2449,18 +2452,22 @@ void Graphics::createShaders()
 	D3D11_INPUT_ELEMENT_DESC inputLayout_MarchingCubes[] = {
 		{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		{"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
-		{"COLOR", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
-		{"ROUGHNESS", 0, DXGI_FORMAT_R32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
-		{"METALLICNESS", 0, DXGI_FORMAT_R32_FLOAT, 0, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 }
+		{"COLOR", 0, DXGI_FORMAT_R32G32B32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"ROUGHNESS", 0, DXGI_FORMAT_R32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"METALLICNESS", 0, DXGI_FORMAT_R32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 }
 	};
 
 	m_shaderCollection[PipelineStateIdentifier::State_MarchingCubes].createShaders(
 		"VertexShader_MarchingCube.hlsl", "", "PixelShader_MarchingCube.hlsl", inputLayout_MarchingCubes,
 		ARRAYSIZE(inputLayout_MarchingCubes));
 
+	m_shaderCollection[PipelineStateIdentifier::State_MarchingCubesMineral].createShaders(
+		"VertexShader_MarchingCubeSimple.hlsl", "", "PixelShader_MarchingCubeMineral.hlsl", inputLayout_MarchingCubes,
+		2);
+
 	m_shaderCollection[PipelineStateIdentifier::State_MarchingCubeScanning].createShaders(
-		"VertexShader_MarchingCube.hlsl", "", "PixelShader_Scanning.hlsl", inputLayout_MarchingCubes,
-		ARRAYSIZE(inputLayout_MarchingCubes));
+		"VertexShader_MarchingCubeSimple.hlsl", "", "PixelShader_Scanning.hlsl", inputLayout_MarchingCubes,
+		2);
 
 	D3D11_INPUT_ELEMENT_DESC inputLayout_Animation[] = {
 		{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
@@ -2553,7 +2560,7 @@ void Graphics::createShaders()
 	// Model Instancing
 	m_shaderCollection[PipelineStateIdentifier::State_ModelInstancing].createShaders(
 		"VertexShader_ModelInstancing.hlsl", "", "PixelShader_ModelInstancing.hlsl", inputLayout_Model,
-		16);
+		ARRAYSIZE(inputLayout_Model));
 
 	// Line 
 	D3D11_INPUT_ELEMENT_DESC inputLayout_lines[] = {
@@ -2562,7 +2569,7 @@ void Graphics::createShaders()
 	};
 	m_shaderCollection[PipelineStateIdentifier::State_LineBatch].createShaders(
 		"VertexShader_lines.hlsl", "", "PixelShader_lines.hlsl", inputLayout_lines,
-		2);
+		ARRAYSIZE(inputLayout_lines));
 
 	// Paste SRV
 	D3D11_INPUT_ELEMENT_DESC inputLayout_pasteSRV[] = {
@@ -2571,31 +2578,31 @@ void Graphics::createShaders()
 	};
 	m_shaderCollection[PipelineStateIdentifier::State_PasteSRV].createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_pasteSRV.hlsl", inputLayout_pasteSRV,
-		2);
+		ARRAYSIZE(inputLayout_pasteSRV));
 
 
 	// SSAO
 	m_shaderCollection[PipelineStateIdentifier::State_SSAO].createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_deferred_ssao.hlsl", inputLayout_pasteSRV,
-		2);
+		ARRAYSIZE(inputLayout_pasteSRV));
 
 	// Copy texture
 	m_shaderCollection[PipelineStateIdentifier::State_CopyDepth].createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_deferred_copyDepth.hlsl", inputLayout_pasteSRV,
-		2);
+		ARRAYSIZE(inputLayout_pasteSRV));
 
 	// Fog
 	m_shaderCollection[PipelineStateIdentifier::State_Fog].createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_deferred_addFog.hlsl", inputLayout_pasteSRV,
-		2);
+		ARRAYSIZE(inputLayout_pasteSRV));
 
 	// Editor Background
 	m_shaderCollection[PipelineStateIdentifier::State_EditorBackground].createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_editorBackground.hlsl", inputLayout_pasteSRV,
-		2);
+		ARRAYSIZE(inputLayout_pasteSRV));
 	m_shaderCollection[PipelineStateIdentifier::State_EditorGrid].createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_editorGrid.hlsl", inputLayout_pasteSRV,
-		2);
+		ARRAYSIZE(inputLayout_pasteSRV));
 
 	// Particles
 	D3D11_INPUT_ELEMENT_DESC inputLayout_particles[] = {
@@ -2615,7 +2622,7 @@ void Graphics::createShaders()
 	};
 	m_shaderCollection[PipelineStateIdentifier::State_Particles].createShaders(
 		"VertexShader_Particles.hlsl", "", "PixelShader_Particles.hlsl", inputLayout_particles,
-		12);
+		ARRAYSIZE(inputLayout_particles));
 
 	// Minerals
 	m_shaderCollection[PipelineStateIdentifier::State_Mineral].createShaders(
@@ -2656,6 +2663,31 @@ void Graphics::updatePipelineStates()
 		state->m_depthState = m_DSS_DepthDefaultAndStencilWrite.Get();
 		// Shader
 		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Geometry);
+	}
+
+	// MarchingCubeMineral State
+	id = PipelineStateIdentifier::State_MarchingCubesMineral;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Opaque();
+		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		state->m_depthState = m_DSS_DepthDefaultAndStencilWrite.Get();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Sampler
+		state->setSamplerState(0, m_commonStates->PointClamp(), PipelineStage::Stage_Fragment);
 		// Topology
 		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		// ConstantBuffers
@@ -3064,7 +3096,7 @@ void Graphics::updatePipelineStates()
 		// Shaders
 		state->setShader(m_shaderCollection[id]);
 		// Sampler
-		state->setSamplerState(0, m_commonStates->PointWrap(), PipelineStage::Stage_Fragment);
+		state->setSamplerState(0, m_commonStates->PointClamp(), PipelineStage::Stage_Fragment);
 		// Topology
 		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		// Resource Views
@@ -3412,9 +3444,20 @@ void Graphics::drawPipelineStates()
 	drawEditorBackground();
 	GPUProfiler::stop("EditorBackground");
 
+	GPUProfiler::start("Reflections");
+	Profiler::start("Draw Reflections");
+	drawDeferredReflections();
+	Profiler::stop();
+	GPUProfiler::stop("Reflections");
+
 	/* --- SECONDS DEFERRED STEP --- */
 	Profiler::start("Deferred 2nd Step");
 	drawDeferredStepTwo();
+	Profiler::stop();
+
+	// Bind and Call (Post Deferred)
+	Profiler::start("Draw Post");
+	drawPipelineInstances(m_pipelineInstances[RenderingSection::PostDeferredRendering]);
 	Profiler::stop();
 
 	// Refraction
@@ -3436,14 +3479,6 @@ void Graphics::drawPipelineStates()
 	Profiler::stop();
 	GPUProfiler::stop("Volumetric Fog");
 
-	// distance fog
-	//GPUProfiler::start("Fog");
-	//Profiler::start("Fog");
-	//if (m_fogEnabled)
-	//	drawDeferredDistanceFog();
-	//Profiler::stop();
-	//GPUProfiler::stop("Fog");
-
 	// Bloom
 	GPUProfiler::start("Bloom");
 	Profiler::start("Bloom");
@@ -3452,20 +3487,11 @@ void Graphics::drawPipelineStates()
 	Profiler::stop();
 	GPUProfiler::stop("Bloom");
 
-	// Draw Deferred result to backbuffer
-	drawViewOnRenderTarget(m_deferredSRVs[DeferredResource::Deferred_Summarise], m_backbufferRTV);
-
 	// Glow
 	GPUProfiler::start("Glow");
 	if (m_enableGlow)
 		drawDeferredGlow();
 	GPUProfiler::stop("Glow");
-
-	// Bind and Call (Post Deferred)
-	Profiler::start("Draw Post");
-	drawPipelineInstances(m_pipelineInstances[RenderingSection::PostDeferredRendering]);
-	Profiler::stop();
-
 
 	// Bind and Call (Late)
 	Profiler::start("Draw late");
@@ -3516,6 +3542,9 @@ void Graphics::createResources()
 		2);
 	m_shader_pasteColor.createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_pasteColor.hlsl", inputLayout_pasteSRV,
+		2);
+	m_shader_deferredReflections.createShaders(
+		"VertexShader_quad.hlsl", "", "PixelShader_deferred_reflections.hlsl", inputLayout_pasteSRV,
 		2);
 	m_shader_deferredAmbient.createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_deferred_ambient.hlsl", inputLayout_pasteSRV,
@@ -3817,7 +3846,7 @@ void Graphics::drawDeferredSSAO()
 	Graphics3D::PSSetConstantBuffers(4, 1, getActiveCamera().getConstantBuffer_CameraProjectionProperties().GetAddressOf());
 
 	// Set Sampler
-	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
+	ID3D11SamplerState* samplers[] = { m_commonStates->PointClamp() };
 	Graphics3D::PSSetSamplers(0, 1, samplers);
 
 	// Draw
@@ -3886,6 +3915,53 @@ void Graphics::drawDeferredFXAA()
 
 	// Set Sampler
 	ID3D11SamplerState* samplers[] = { m_commonStates->AnisotropicClamp() };
+	Graphics3D::PSSetSamplers(0, 1, samplers);
+
+	// Draw
+	Graphics3D::Draw(6, 0);
+}
+
+void Graphics::drawDeferredReflections()
+{
+	// Bind BackBuffer, DepthBuffer and viewport
+	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Reflections].GetAddressOf(), m_depthBufferDSV.Get());
+	D3D11_TEXTURE2D_DESC tex2D_desc = Graphics3D::getTexture2DDescription(m_deferredRTVs[DeferredResource::Deferred_Reflections]);
+	D3D11_VIEWPORT viewport = m_viewport;
+	viewport.Width = (FLOAT)tex2D_desc.Width;
+	viewport.Height = (FLOAT)tex2D_desc.Height;
+	Graphics3D::RSSetViewports(1, &viewport);
+
+	// Bind States
+	float blendFactor[4] = { 0 };
+	Graphics3D::OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
+	Graphics3D::OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
+	Graphics3D::RSSetState(m_commonStates->CullCounterClockwise());
+
+	// Bind Shader
+	m_shader_deferredReflections.bindShadersAndLayout();
+
+	// Bind Deferred Views
+	Graphics3D::PSSetShaderResources(0, 1, m_deferredSRVs[DeferredResource::Deferred_Roughness].GetAddressOf());
+	Graphics3D::PSSetShaderResources(1, 1, m_deferredSRVs[DeferredResource::Deferred_Metallicness].GetAddressOf());
+	Graphics3D::PSSetShaderResources(2, 1, m_deferredSRVs[DeferredResource::Deferred_Normal].GetAddressOf());
+	Graphics3D::PSSetShaderResources(3, 1, m_deferredSRVs[DeferredResource::Deferred_ViewPosition].GetAddressOf());
+	Graphics3D::PSSetShaderResources(4, 1, m_deferredSRVs[DeferredResource::Deferred_Summarise].GetAddressOf());
+
+	// Bind Vertex Data
+	m_vbuffer_quad.bind(0);
+	Graphics3D::IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+	// Bind Constant Buffers
+	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
+	m_cbuffer_screenCoords.updateBuffer();
+	m_cbuffer_screenCoords.bindVS(0);
+	m_cbuffer_screenSize.bindPS(0);
+	Graphics3D::PSSetConstantBuffers(1, 1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices().GetAddressOf());
+	Graphics3D::PSSetConstantBuffers(2, 1, m_cameras[m_activeCamera].getConstantBuffer_CameraProjectionProperties().GetAddressOf());
+	m_cbuffer_volymetricLightSettings.bindPS(3);
+
+	// Set Sampler
+	ID3D11SamplerState* samplers[] = { m_commonStates->PointClamp() };
 	Graphics3D::PSSetSamplers(0, 1, samplers);
 
 	// Draw
@@ -4179,7 +4255,7 @@ void Graphics::drawDeferredDistanceFog()
 	m_fogCbuffer.bindPS(0);
 
 	// Set Sampler
-	ID3D11SamplerState* samplers[] = { m_commonStates->PointWrap() };
+	ID3D11SamplerState* samplers[] = { m_commonStates->PointClamp() };
 	Graphics3D::PSSetSamplers(0, 1, samplers);
 
 	// Draw
@@ -4533,6 +4609,7 @@ std::string Graphics::toString(DeferredResource dr)
 		"Emission",
 		"ViewPosition",
 		"Refraction",
+		"Reflections",
 		"SSAO_blurred",
 		"SSAO_blurred_minus_1",
 		"GlowHorizontal",

@@ -1000,7 +1000,7 @@ void SceneManager::update(double dt)
 	if (gameTimeLeft != gameTimeSetting && gameTimeLeft > 0.f && spawnInterval != 0)
 	{
 		int timeInMatch = gameTimeSetting - (int)std::ceil(gameTimeLeft);
-		timeInMatch -= 120; //No hotspots during first two minutes
+		//timeInMatch -= 120; //No hotspots during first two minutes
 		if (m_nrOfHotSpotsPlaced < timeInMatch / spawnInterval)
 		{
 			m_nrOfHotSpotsPlaced++;
@@ -1090,7 +1090,7 @@ void SceneManager::createCave()
 
 		generateCave(caveScale, 8, rand(), 0);
 
-		createBots(1);
+		//createBots(1);
 
 		// Create Worms
 		//createWorms(10);

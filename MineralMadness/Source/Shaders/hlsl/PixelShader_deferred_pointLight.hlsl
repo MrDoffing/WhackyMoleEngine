@@ -37,9 +37,9 @@ cbuffer VolymetricLightSettings : register(b3)
 };
 
 /* Deferred Textures
-* [0] Albedo, [1] Normal, [2] Roughness, [3] Metallicness, [4] Emission, [5] ViewPosition, [6] Refraction
+* [0] Albedo, [1] Normal, [2] Roughness, [3] Metallicness, [4] Emission, [5] ViewPosition, [6] Refraction, [7] Reflections
 */
-Texture2D tex_maps[7] : register(t0);
+Texture2D tex_maps[8] : register(t0);
 SamplerState smp;
 
 #define PI 3.14159265359f
@@ -116,7 +116,7 @@ float GeometrySmith(float3 normal, float3 viewVec, float3 lightVec, float roughn
 	float ggx1 = GeometrySchlickGGX(NdotL, roughness);
 	return ggx1 * ggx2;
 }
-float3 lighting_PBR(PointLight light, float3 position, float3 normal, float3 albedo, float roughness, float metallicness) {
+float3 lighting_PBR(PointLight light, float3 position, float3 normal, float3 albedo, float roughness, float metallicness, float3 reflectionColor) {
 	float3 cameraPosition = float3(0, 0, 0);
 	float3 lightVec = normalize(light.position.xyz - position); // L, wi (light vector)
 	float3 viewVec = normalize(cameraPosition - position); // V, w0 (view vector) // <--- optimize out
@@ -134,14 +134,19 @@ float3 lighting_PBR(PointLight light, float3 position, float3 normal, float3 alb
 	float G = GeometrySmith(normal, viewVec, lightVec, roughness);
 	float3 F0 = surfaceReflectionAtZeroIncidence(albedo, metallicness); // <--- optimize out
 	float3 F = fresnelSchlick(HdotV, F0);
+	float3 F2 = fresnelSchlick(saturate(dot(normal, viewVec)), F0);
 
 	float3 kS = F;
-	float3 kD = float3(1, 1, 1) - kS;
+	float3 kD = float3(1, 1, 1) * 1.f - kS;
 	kD *= 1.0f - metallicness;
 
 	float3 numerator = NDF * G * F;
 	float denominator = 4.0f * NdotV * NdotL + 0.0001f;
 	float3 specular = numerator / denominator;
+
+	//return fresnelSchlick(saturate(dot(normal, viewVec)), surfaceReflectionAtZeroIncidence(float3(0,0,0), metallicness));
+	//return pow(saturate(dot(reflect(-viewVec, normal), lightVec)), 99);
+	//return radiance * NdotL * F / denominator;
 
 	float3 outgoingRadiance = (kD * albedo / PI + specular) * radiance * NdotL;
 	return outgoingRadiance;
@@ -159,6 +164,10 @@ float4 main(v2p ip) : SV_TARGET
 	//float4 emission = tex_maps[4].Sample(smp, uv); // unused
 	float3 vpos = tex_maps[5].Sample(smp, uv).xyz; // view space
 	//float refraction = tex_maps[6].Sample(smp, uv).x; // unused
+	float3 reflectionUVF = tex_maps[7].Sample(smp, uv).xyz; // (U, V, Fade), uv coords and fade factor.
+	float3 reflectionColor = float3(1,1,1);
+	if(reflectionUVF.z > 0.0001f)
+		reflectionColor = tex_maps[0].Sample(smp, reflectionUVF.xy).xyz * reflectionUVF.z; // albedo reflection
 
 	float3 col = float3(0, 0, 0);
 	for (int i = 0; i < cb_light_count; i++)
@@ -171,7 +180,7 @@ float4 main(v2p ip) : SV_TARGET
 		float squaredDistanceToLight = dot(viewPosToLight, viewPosToLight);
 		float squaredLightRadius = lightRadius * lightRadius;
 		if (squaredDistanceToLight < squaredLightRadius) // skip light calculation if outside bounding sphere
-			col += lighting_PBR(cb_lights[i], vpos, vnormal, albedo, roughness, metallicness);
+			col += lighting_PBR(cb_lights[i], vpos, vnormal, albedo, roughness, metallicness, reflectionColor);
 	}
 	col *= exp(-length(vpos.xyz) * cb_vls_absorbptionCoefficient_toEye);
 	return float4(col, 1.0f);

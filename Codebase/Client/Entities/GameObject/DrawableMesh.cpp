@@ -37,7 +37,7 @@ void DrawableMesh::_draw(const float4x4& matrix)
 			updateMatrix = true;
 			m_mesh->fillPipelineInstance(*m_instance_scanning.get());
 			m_instance_scanning->setConstantBuffer(0, DrawableObject::getMatrixBuffer(), PipelineStage::Stage_Vertex);
-			Graphics::getInstance()->pushPipelineInstance(m_instance_scanning, RenderingSection::PostDeferredRendering);
+			Graphics::getInstance()->pushPipelineInstance(m_instance_scanning, RenderingSection::LateRendering);
 		}
 		if (m_renderOutline)
 		{

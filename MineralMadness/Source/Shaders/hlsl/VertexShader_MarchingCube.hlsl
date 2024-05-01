@@ -1,7 +1,10 @@
-struct input
+struct VertexInput 
 {
     float3 pos : POSITION;
     float3 norm : NORMAL;
+};
+struct MaterialInput 
+{
     float3 color : COLOR;
     float roughness : ROUGHNESS;
     float metallicness : METALLICNESS;
@@ -49,14 +52,14 @@ float easeOutCubic(float x)
     return 1 - pow(1 - x, 3);
 }
 
-v2p main(input ip)
+v2p main(VertexInput vertex, MaterialInput material)
 {
     v2p output;
-    output.vPos = mul(float4(ip.pos, 1), cb_worldMatrix); // world space
-    output.vNormal = mul(float4(ip.norm, 0), cb_worldInvTransMatrix).xyz; // world space
-    output.color = ip.color;
-    output.roughness = ip.roughness;
-    output.metallicness = ip.metallicness;
+    output.vPos = mul(float4(vertex.pos, 1), cb_worldMatrix); // world space
+    output.vNormal = mul(float4(vertex.norm, 0), cb_worldInvTransMatrix).xyz; // world space
+    output.color = material.color;
+    output.roughness = material.roughness;
+    output.metallicness = material.metallicness;
 
     //// set color while position and normal is in worldSpace
     //int colorIndex = 3 - floor(output.vPos.y * cb_terrainHightInv * 4);
