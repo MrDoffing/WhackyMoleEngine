@@ -218,7 +218,8 @@ void PlayerClient::initialize()
 	m_pickaxe.init();
 
 	PlayerLoadoutInfo& loadoutInfo = Client::getInstance()->getPlayerLoadoutInfo();
-	m_explosionTool = CreateExplosionTool(loadoutInfo.m_explosionToolType);
+	//m_explosionTool = CreateExplosionTool(loadoutInfo.m_explosionToolType);
+	m_explosionTool = CreateExplosionTool(ExplosionToolType::RocketLauncher);
 	m_explosionTool->link(getScene());
 	m_movementTool = CreateMovementTool(loadoutInfo.m_movementToolType, *this, *m_playerState);
 	m_movementTool->link(getScene());
