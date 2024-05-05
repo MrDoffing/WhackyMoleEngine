@@ -636,10 +636,10 @@ void EnemyPlayer::update(double dt)
 	//	// dont something
 
 	// Dead bodies shall not be sticky
-	if (m_health <= 0.f && !Taggable::hasTag(Taggable::Tag_NotSticky)) {
+	if (m_health <= 0.f) {
 		Taggable::attachTag(Taggable::Tag_NotSticky);
 	}
-	else if (Taggable::hasTag(Taggable::Tag_NotSticky)) {
+	else {
 		Taggable::removeTag(Taggable::Tag_NotSticky);
 	}
 }
