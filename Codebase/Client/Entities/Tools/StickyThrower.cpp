@@ -44,7 +44,6 @@ InstanceID StickyThrower::createDynamite() const
 	heldDynamitePtr->setPosition(dynamitePos);
 	heldDynamitePtr->setHeld(true);
 	heldDynamitePtr->setColor(Client::getInstance()->m_playerColor);
-	heldDynamitePtr->ignite();
 
 	return heldDynamitePtr->getID();
 }
@@ -74,6 +73,7 @@ void StickyThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite) con
 	heldDynamitePtr->setRotation(getRotation());
 	heldDynamitePtr->setPosition(dynamitePos);
 	heldDynamitePtr->addForce(throwVec * 500.0f);
+	heldDynamitePtr->ignite();
 }
 
 void StickyThrower::explodeDynamite(std::shared_ptr<GameObject>& heldDynamite) const
@@ -155,7 +155,8 @@ void StickyThrower::reset()
 	if (m_heldDynamiteInstanceID != INSTANCE_ID_NULL) {
 		std::shared_ptr<GameObject> heldDynamite = scene.getGameObject(m_heldDynamiteInstanceID);
 		if (heldDynamite.get()) {
-			explodeDynamite(heldDynamite);
+			//explodeDynamite(heldDynamite);
+			heldDynamite->markForDeletion();
 		}
 	}
 	m_state = BombState::Inactive;

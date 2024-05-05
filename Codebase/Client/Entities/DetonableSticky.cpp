@@ -109,18 +109,18 @@ void DetonableSticky::_draw(const float4x4& matrix)
 	//}
 }
 
-float DetonableSticky::getExplosionDamageByDistance(float distanceToExplosion) const
+float DetonableSticky::getExplosionDamageByDistance(float blastDamage, float blastRadius, float distanceToExplosion) const
 {
-	float radius_inner = m_blastRadius * 0.5f;
-	float radius_middle = m_blastRadius * 0.75f;
+	float radius_inner = blastRadius * 0.5f;
+	float radius_middle = blastRadius * 0.75f;
 	float radius_outer = m_blastRadius * 1.f;
 	float damage = 0;
 	if (distanceToExplosion < radius_inner)
-		damage = m_blastDamage * m_blastDamage_fatal;
+		damage = blastDamage * m_blastDamage_fatal;
 	else if (distanceToExplosion < radius_middle)
-		damage = m_blastDamage * m_blastDamage_heavy;
+		damage = blastDamage * m_blastDamage_heavy;
 	else if (distanceToExplosion < radius_outer)
-		damage = m_blastDamage * m_blastDamage_light;
+		damage = blastDamage * m_blastDamage_light;
 	return damage;
 }
 
@@ -135,7 +135,13 @@ void DetonableSticky::explode()
 
 	float3 explosionPosition = getPosition();
 
-	scene->m_mc->damageSphere(explosionPosition, m_blastRadius, 0.5f);
+	float blastPerc = Lerp<float>(m_blastDamage_minProc, 1.f, Clamp<float>(m_blastBuildupTimer / m_blastBuildupDuration, 0, 1));
+	float blastDamage = m_blastDamage * blastPerc;
+	float blastRadius = m_blastRadius * blastPerc;
+	float blastForce = m_blastForce * blastPerc;
+	float blastKnockback = m_knockbackStrength * blastPerc;
+
+	scene->m_mc->damageSphere(explosionPosition, blastRadius, 0.5f);
 
 	//Scene::ExplodingLight expLight;
 	//expLight.m_expLight.setDiffuseColor(getColor() * 2.0f);
@@ -155,7 +161,7 @@ void DetonableSticky::explode()
 		// damage worms
 		const std::vector<std::shared_ptr<Worm>>& worms = *scene->getGameObjects<Worm>();
 		for (size_t i = 0; i < worms.size(); i++)
-			worms[i]->damageSphere(explosionPosition, m_blastRadius, (float)m_blastDamage, Client::getInstance()->getClientId());
+			worms[i]->damageSphere(explosionPosition, blastRadius, (float)blastDamage, Client::getInstance()->getClientId());
 	}
 
 	// wake up mineral shards
@@ -165,7 +171,7 @@ void DetonableSticky::explode()
 		float3 toShard = shards[i]->getPosition() - explosionPosition;
 		float distance = toShard.Length();
 		toShard.Normalize();
-		if (distance < m_blastRadius * 2.f) {
+		if (distance < blastRadius * 2.f) {
 			shards[i]->wakeUp();
 			//shards[i]->setVelocity(toShard * 1.f);
 		}
@@ -174,13 +180,12 @@ void DetonableSticky::explode()
 	// If player is within explosion radius
 	float bombDistanceToPlayer = DirectX::SimpleMath::Vector3::Distance(scene->getPlayer().getCenterPosition(), explosionPosition);
 	GP::getInstance()->startBombVibration(bombDistanceToPlayer);
-	if (bombDistanceToPlayer <= m_blastRadius)
+	if (bombDistanceToPlayer <= blastRadius)
 	{
 		// Player takes damage based on how close they where to the bomb
-		float damage = getExplosionDamageByDistance(bombDistanceToPlayer);
-		float3 knockback = scene->getPlayer().getCenterPosition() - explosionPosition;
-		knockback.Normalize();
-		scene->getPlayer().dealDamage(damage, m_owner, NetShared::DamageType::Dynamite, knockback * m_knockbackStrength);
+		float damage = getExplosionDamageByDistance(blastDamage, blastRadius, bombDistanceToPlayer);
+		float3 knockbackDir = Normalize(scene->getPlayer().getCenterPosition() - explosionPosition);
+		scene->getPlayer().dealDamage(damage, m_owner, NetShared::DamageType::Dynamite, knockbackDir * blastKnockback);
 		Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
 	}
 	//Check if any minerals are within blast radius
@@ -192,7 +197,7 @@ void DetonableSticky::explode()
 		for (int m = 0; m < minerals->size(); m++)
 		{
 			float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(minerals->at(m)->getPosition(), explosionPosition);
-			if (bombDistanceToMineral <= m_blastRadius - mineralExplosionErrorPadding)
+			if (bombDistanceToMineral <= blastRadius - mineralExplosionErrorPadding)
 			{
 				//giveMineralToPlayer(3);
 
@@ -214,7 +219,7 @@ void DetonableSticky::explode()
 		for (int m = 0; m < powerupBoxes->size(); m++)
 		{
 			float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(powerupBoxes->at(m)->getPosition(), explosionPosition);
-			if (bombDistanceToMineral <= m_blastRadius)
+			if (bombDistanceToMineral <= blastRadius)
 			{
 				//powerupBoxes->at(m)->takeDamage(m_blastDamage);
 
@@ -235,7 +240,7 @@ void DetonableSticky::explode()
 	for (int m = 0; m < decor->size(); m++)
 	{
 		float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(decor->at(m)->getPosition(), explosionPosition);
-		if (bombDistanceToMineral <= m_blastRadius)
+		if (bombDistanceToMineral <= blastRadius)
 		{
 			decor->at(m)->takeDamage(true);
 		}
@@ -249,8 +254,8 @@ void DetonableSticky::explode()
 			std::shared_ptr<BotPlayer> bot = botPlayers->at(i);
 			// Player takes damage based on how close they where to the bomb
 			float distToExplosion = (bot->getBodyPosition() - explosionPosition).Length();
-			if (distToExplosion <= m_blastRadius) {
-				float damage = getExplosionDamageByDistance(distToExplosion);
+			if (distToExplosion <= blastRadius) {
+				float damage = getExplosionDamageByDistance(blastDamage, blastRadius, distToExplosion);
 				float3 knockback = bot->getBodyPosition() - explosionPosition;
 				knockback.Normalize();
 				bot->dealDamage(damage, m_owner, NetShared::DamageType::Dynamite, knockback * m_knockbackStrength);
@@ -267,10 +272,10 @@ void DetonableSticky::explode()
 			if (dynamite == this || dynamite->isMarkedForDeletion() || dynamite->getOwner() != m_owner)
 				continue; // skip
 			explosionDir = dynamite->getPosition() - getPosition();
-			if (explosionDir.Length() <= m_blastRadius)
+			if (explosionDir.Length() <= blastRadius)
 			{
 				explosionDir.Normalize();
-				dynamite->addForce(explosionDir * m_blastForce);
+				dynamite->addForce(explosionDir * blastForce);
 			}
 		}
 	}
@@ -314,9 +319,13 @@ void DetonableSticky::init(ClientID clientIdOwner)
 {
 	m_owner = clientIdOwner;
 
-	m_blastForce = 600.f;
-	m_blastRadius = 0.85f;
-	m_blastDamage = 80;
+	//m_blastForce = 600.f;
+	//m_blastRadius = 0.85f;
+	//m_blastDamage = 80;
+
+	m_blastForce = 900.f;
+	m_blastRadius = 1.3f;
+	m_blastDamage = 120;
 
 	if (isHost()) {
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Init, ClientToServer::Clients);
@@ -328,6 +337,8 @@ void DetonableSticky::init(ClientID clientIdOwner)
 void DetonableSticky::ignite()
 {
 	m_ignited = true;
+
+	m_blastBuildupTimer = 0.f; // reset
 
 	m_fuseSound.play();
 
@@ -435,6 +446,44 @@ void DetonableSticky::update(double dt)
 			fuseTipNormal.Normalize();
 			m_fuseParticles->setPosition(fuseTipPosition);
 			m_fuseParticles->lookTo(fuseTipNormal);
+		}
+
+		{ // update buildup
+			m_blastBuildupTimer += (float)dt;
+			float blastProc = m_blastBuildupTimer / m_blastBuildupDuration;
+
+			/*
+			* Animation: pulse buildup
+			* Animation will build up a pulse effect for the duration of 'm_blastBuildupDuration'. After the duration the animation will pulse at the same rate.
+			* Note: Need to calculate pulse speed and pulse offset to match with the pulse buildup when switching.
+			* Desmos: https://www.desmos.com/calculator/dvgtbxvepy
+			*/
+			const float buildup = 3.6f; // determines how fast the pulses builds up in speed. 1 => no buildup.
+			const float spacing = 4.f; // determines the spacing between each pulse. 1 => smooth cos curve, high value => spikes.
+			auto animFuncB = [](float X, float I) { return pow(X + 1.f, I); }; // buildup equation
+			auto animFuncC = [](float X, float I, float Offset) { return X * I * pow(1.f + 1.f, I - 1.f) + Offset; }; // constant equation (linear)
+			auto animFunc = [](float X, float S) { return pow(0.5f - cos(X * 3.1415f * 2.f) * 0.5f, S); }; // pulse equation
+			// Buildup anim
+			float animBX = animFuncB(blastProc, buildup);
+			float animB = animFunc(animBX, spacing);
+			// Constant anim
+			float animCOffset = animFuncB(1, buildup) - animFuncC(1, buildup, 0.f);
+			float animCX = animFuncC(blastProc, buildup, animCOffset);
+			float animC = animFunc(animCX, spacing);
+
+			float anim = (blastProc < 1.f ? animB : animC); // switch between buildup and constant pulse
+			if (blastProc < 1.f) {
+				// buildup
+				m_mesh.setScale(m_scale * Lerp<float>(1.f, 1.2f, anim));
+				m_mesh.setColor(float3::One * Lerp<float>(1.f, 20.f, anim)); // white flash
+				m_fuse.setScale(m_scale * Lerp<float>(1.f, 1.2f, anim));
+			}
+			else {
+				// constant
+				m_mesh.setScale(m_scale * Lerp<float>(1.f, 1.25f, anim));
+				m_mesh.setColor(Lerp<float3>(float3::One, float3(10, 0, 0), anim)); // red flash
+				m_fuse.setScale(m_scale * Lerp<float>(1.f, 1.25f, anim));
+			}
 		}
 	}
 }
