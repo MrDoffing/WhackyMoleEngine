@@ -10,6 +10,7 @@
 #include "Powerup.h"
 #include "Worm.h"
 #include "DecorationObject.h"
+#include "AudioController.h"
 
 void DetonableSticky::setHeld(bool held)
 {
@@ -39,6 +40,9 @@ DetonableSticky::DetonableSticky() : GameObject(Identifier::GetClassID<Detonable
 	m_fuseSound.setVolume(0.25f);
 	m_explosionSound.setSoundAttenuation(negativeExponentialAttenuation, 0.0f, 0.0f, true, 1.0f, 0.0f, 1.0f, 15.0f);
 	m_fuseSound.setSoundAttenuation(exponentialAttenuation, 0.57f, 1.0f, true, 1.0f, 0.0f, 0.0f, 15.0f);
+	m_tickingSound.setSound("ticking");
+	m_tickingSound.setVolume(1.f);
+	m_tickingSound.setSoundAttenuation(exponentialAttenuation, 0.57f, 1.0f, true, 1.0f, 0.0f, 0.0f, 15.0f);
 
 	m_color = float3(1);
 
@@ -129,17 +133,20 @@ void DetonableSticky::explode()
 	m_ignited = false;
 	m_haveExploded = true;
 
+	m_tickingSound.stop();
+
 	markForDeletion(); // delete object
 
 	Scene* scene = SceneItem::getScene();
 
-	float3 explosionPosition = getPosition();
-
-	float blastPerc = Lerp<float>(m_blastDamage_minProc, 1.f, Clamp<float>(m_blastBuildupTimer / m_blastBuildupDuration, 0, 1));
-	float blastDamage = m_blastDamage * blastPerc;
-	float blastRadius = m_blastRadius * blastPerc;
-	float blastForce = m_blastForce * blastPerc;
-	float blastKnockback = m_knockbackStrength * blastPerc;
+	// explosion parameters
+	const float3 explosionPosition = getPosition();
+	const float blastPerc = Lerp<float>(m_blastDamage_minProc, 1.f, Clamp<float>(m_blastBuildupTimer / m_blastBuildupDuration, 0, 1));
+	const float blastDamage = m_blastDamage * blastPerc;
+	const float maxBlastVolume = (4.f / 3.f) * 3.1415f * pow(m_blastRadius, 3.f); // sphere volume equation
+	const float blastRadius = pow(maxBlastVolume * blastPerc * (3.f / 4.f) / 3.1425f, 1.f / 3.f); // invert sphere volume equation
+	const float blastForce = m_blastForce * blastPerc;
+	const float blastKnockback = m_knockbackStrength * blastPerc;
 
 	scene->m_mc->damageSphere(explosionPosition, blastRadius, 0.5f);
 
@@ -339,6 +346,7 @@ void DetonableSticky::ignite()
 	m_ignited = true;
 
 	m_blastBuildupTimer = 0.f; // reset
+	m_tickingSound.play(true);
 
 	m_fuseSound.play();
 
@@ -472,6 +480,7 @@ void DetonableSticky::update(double dt)
 			float animC = animFunc(animCX, spacing);
 
 			float anim = (blastProc < 1.f ? animB : animC); // switch between buildup and constant pulse
+			float animX = (blastProc < 1.f ? animBX : animCX);
 			if (blastProc < 1.f) {
 				// buildup
 				m_mesh.setScale(m_scale * Lerp<float>(1.f, 1.2f, anim));
@@ -483,6 +492,20 @@ void DetonableSticky::update(double dt)
 				m_mesh.setScale(m_scale * Lerp<float>(1.f, 1.25f, anim));
 				m_mesh.setColor(Lerp<float3>(float3::One, float3(10, 0, 0), anim)); // red flash
 				m_fuse.setScale(m_scale * Lerp<float>(1.f, 1.25f, anim));
+			}
+
+			if (int(animX) - int(m_preAnimX) >= 1) {
+				m_preAnimX = animX;
+				std::string tickSound = (m_tickFlipBit ? "ticking1" : "ticking2");
+				float tickPitch = Lerp<float>(0.5f, 2.f, Clamp<float>(blastProc, 0, 1));
+				float tickVolume = Lerp<float>(2.f, 4.f, Clamp<float>(blastProc, 0, 1));
+				if (isHost()) {
+					AudioController::getInstance()->quickPlay(tickSound, tickVolume, tickPitch);
+				}
+				else {
+					AudioController::getInstance()->quickPlay3D(tickSound, getPosition(), tickVolume, tickPitch);
+				}
+				m_tickFlipBit = !m_tickFlipBit;
 			}
 		}
 	}

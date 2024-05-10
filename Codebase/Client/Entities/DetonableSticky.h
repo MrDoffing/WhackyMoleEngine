@@ -43,6 +43,8 @@ private:
 	const float m_blastDamage_minProc = 0.2f; // procent of damage & radius & knockback at start of lifetime
 	const float m_blastBuildupDuration = 4.f; // time until full blast effect
 	float m_blastBuildupTimer = 0.f;
+	float m_preAnimX = 0.f;
+	bool m_tickFlipBit = false;
 
 	const float m_knockbackStrength = 7.5f; // Knockback force (multiplied with normalized direction)
 
@@ -68,6 +70,7 @@ private:
 	// Sounds
 	Sound m_explosionSound;
 	Sound m_fuseSound;
+	Sound m_tickingSound;
 
 	void setExplosionParticles();
 	void _draw(const float4x4& matrix) override;
