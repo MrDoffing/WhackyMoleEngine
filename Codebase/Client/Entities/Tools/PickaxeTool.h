@@ -34,6 +34,7 @@ private:
 public:
 
 	/* Public ExplosionTool Interface */
+	bool isActive() const override;
 	void updateInteraction(double dt) override;
 	void reset() override;
 	/* ------------------------------ */

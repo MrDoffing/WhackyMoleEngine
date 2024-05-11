@@ -224,7 +224,8 @@ void PlayerClient::initialize()
 	m_movementTool = CreateMovementTool(loadoutInfo.m_movementToolType, *this, *m_playerState);
 	m_movementTool->link(getScene());
 	m_movementTool->onInitilization();
-	m_meleeTool = CreateMeleeTool(loadoutInfo.m_meleeToolType);
+	//m_meleeTool = CreateMeleeTool(loadoutInfo.m_meleeToolType);
+	m_meleeTool = CreateMeleeTool(MeleeToolType::Shovel);
 	m_meleeTool->link(getScene());
 	m_meleeTool->onInitilization();
 }
@@ -474,7 +475,11 @@ void PlayerClient::update(double dt)
 		}
 		// Update Melee Tool
 		if (m_meleeTool.get()) {
-			m_meleeTool->setPosition(camera.getPosition());
+			float3 bobbingOffset;
+			if (!m_meleeTool->isActive()) {
+				bobbingOffset = m_toolBobbingPosOffset; // apply bobbing if idle
+			}
+			m_meleeTool->setPosition(camera.getPosition() + bobbingOffset);
 			m_meleeTool->setRotation(camera.getRotation());
 
 			if (!m_dead)
@@ -537,12 +542,6 @@ void PlayerClient::update(double dt)
 			Graphics::getInstance()->getCamera(0).setRotation(DirectX::SimpleMath::Quaternion());
 		}
 	}
-
-	// Pickaxe
-	//float3 pickaxeToolBobbingOffset = (m_pickaxe.getState() == Pickaxe::State::Idle ? m_toolBobbingPosOffset : float3(0.f)); // bob if idle
-	//m_pickaxe.setPosition(camera.getPosition() + pickaxeToolBobbingOffset);
-	//m_pickaxe.setRotation(camera.getRotation());
-	//m_pickaxe.update(dt);
 
 	// HUD information
 	checkForMineralDrop();

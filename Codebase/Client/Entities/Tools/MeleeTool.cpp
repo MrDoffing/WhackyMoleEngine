@@ -10,6 +10,7 @@
 
 // Tools
  #include "PickaxeTool.h"
+ #include "ShovelTool.h"
 
 physx::PxSweepBuffer MeleeTool::hitscanSphere()
 {
@@ -365,7 +366,7 @@ std::unique_ptr<MeleeTool> CreateMeleeTool(MeleeToolType toolType)
 		toolPtr = std::make_unique<PickaxeTool>();
 		break;
 	case MeleeToolType::Shovel:
-		toolPtr = std::make_unique<PickaxeTool>();
+		toolPtr = std::make_unique<ShovelTool>();
 		break;
 	case MeleeToolType::Drill:
 		toolPtr = std::make_unique<PickaxeTool>();

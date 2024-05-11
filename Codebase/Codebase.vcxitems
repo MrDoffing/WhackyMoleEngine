@@ -69,6 +69,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\MovementTool.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\PickaxeTool.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\RocketThrower.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\ShovelTool.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\StickyThrower.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\ToolTypes.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Worm.h" />
@@ -316,6 +317,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\MovementTool.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\PickaxeTool.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\RocketThrower.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\ShovelTool.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\StickyThrower.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Worm.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\D3DGame.cpp" />

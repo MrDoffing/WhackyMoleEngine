@@ -71,6 +71,11 @@ void PickaxeTool::setState(State state)
 	setAnimation(getAnimationIdFromState(state));
 }
 
+bool PickaxeTool::isActive() const
+{
+	return m_state != State::Idle;
+}
+
 void PickaxeTool::updateInteraction(double dt)
 {
 	m_digActionPressed = (Controls::controlDown(Controls::DIG) && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE);

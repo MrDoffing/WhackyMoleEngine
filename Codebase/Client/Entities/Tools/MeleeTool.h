@@ -47,6 +47,8 @@ public:
 	const MeleeToolSettings& getStats() const;
 
 	MeleeToolType getToolType() const;
+	// returns true if melee tool is activated. False if tool is idle.
+	virtual bool isActive() const = 0;
 	// handles activation/deactivation of tool
 	virtual void updateInteraction(double dt) = 0;
 	// handles updating of tool
