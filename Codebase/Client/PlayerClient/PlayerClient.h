@@ -11,13 +11,13 @@
 #include "EventListener.h"
 #include "Powerup.h"
 #include "MineralDepositEffect.h"
-#include "Pickaxe.h"
 #include "CharacterController.h"
 #include "ExplosionTool.h"
 #include "MovementTool.h"
+#include "MeleeTool.h"
 #include "PlayerState.h"
 
-class PlayerClient : public GameObject, public IPlayer, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener, physx::PxQueryFilterCallback
+class PlayerClient : public GameObject, public IPlayer, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener
 {
 private:
 	// Player information
@@ -62,7 +62,7 @@ private:
 	MineralDepositEffect m_depositEffect;
 
 	// Tools
-	Pickaxe m_pickaxe;
+	std::unique_ptr<MeleeTool> m_meleeTool;
 	std::unique_ptr<ExplosionTool> m_explosionTool;
 	std::unique_ptr<MovementTool> m_movementTool;
 
@@ -120,16 +120,7 @@ private:
 
 	void _draw(const float4x4& matrix) override;
 
-	physx::PxRaycastBuffer hitscanRay();
-	physx::PxSweepBuffer hitscanSphere();
-	physx::PxSweepBuffer hitscanSphere(float radius, float offset, float range);
-
-	//Pickaxe swing functions
-	void onPickaxeSwing();
-	void pickaxeDestroyTerrain();
-	bool raycastForHitables();
-	void sweepForEnemyPlayers();
-	void damageRayWorms();
+	// Mineral funcs
 	void dropMinerals();
 	void checkForMineralDrop();
 
@@ -148,8 +139,6 @@ private:
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxShape& shape, const physx::PxActor& actor) override;
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxController& controller) override;
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxObstacle& obstacle) override;
-	physx::PxQueryHitType::Enum preFilter(const physx::PxFilterData& filterData, const physx::PxShape* shape, const physx::PxRigidActor* actor, physx::PxHitFlags& queryFlags) override;
-	physx::PxQueryHitType::Enum postFilter(const physx::PxFilterData& filterData, const physx::PxQueryHit& hit) override;
 
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
