@@ -128,7 +128,7 @@ DrillTool::DrillTool()
 	toolSettings.sweepHitSphereRadius = 0.2f; // sweep sphere radius
 	toolSettings.sweepOffset = 0.05f; // sweep offset from origin position
 	toolSettings.sweepRange = 0.6f; // sweep distance
-	toolSettings.damage = 12.f; // damage per hit
+	toolSettings.damage = 10.f; // damage per hit
 	toolSettings.hitRange = 0.84f; // max raycast distance (used when raycasting against bugs)
 	toolSettings.speed = 1.f; // animation speed
 	toolSettings.digRadius = 0.4f; // terrain destruction radius
