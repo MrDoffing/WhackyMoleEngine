@@ -154,6 +154,7 @@ bool MeleeTool::raycastForHitables(bool onlyCheck)
 
 				// add score
 				//addMinerals(score);
+				getScene()->m_player->addMinerals(score);
 				// send score event
 				DropAmountEvent event;
 				event.minerals = score;
