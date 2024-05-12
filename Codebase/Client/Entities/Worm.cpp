@@ -976,25 +976,27 @@ bool Worm::damageRay(float3 rayPosition, float3 rayDirection, float& distance, f
 		if (m_wormPieces[i]->raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal))
 			bodyIndex = (int)i;
 	if (bodyIndex != -1) {
-		onBodyPickHit(bodyIndex);
+		if (damage > 0) {
+			onBodyPickHit(bodyIndex);
 
-		if (isHost())
-		{
-			doDamage(damage);
-			aggroOnPlayer(serverID);
-			ObjectMessage message = createInternalMessage(WM_DamageRay, ClientToServer::Clients);
-			message << damage;
-			message << bodyIndex;
-			message << serverID;
-			message.send();
-		}
-		else
-		{
-			ObjectMessage message = createInternalMessage(WM_ToHost_DamageRay, ClientToServer::Host);
-			message << damage;
-			message << bodyIndex;
-			message << serverID;
-			message.send();
+			if (isHost())
+			{
+				doDamage(damage);
+				aggroOnPlayer(serverID);
+				ObjectMessage message = createInternalMessage(WM_DamageRay, ClientToServer::Clients);
+				message << damage;
+				message << bodyIndex;
+				message << serverID;
+				message.send();
+			}
+			else
+			{
+				ObjectMessage message = createInternalMessage(WM_ToHost_DamageRay, ClientToServer::Host);
+				message << damage;
+				message << bodyIndex;
+				message << serverID;
+				message.send();
+			}
 		}
 
 		return true;

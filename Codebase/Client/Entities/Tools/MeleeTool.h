@@ -30,11 +30,11 @@ protected:
 
 	physx::PxSweepBuffer hitscanSphere();
 
-	bool pickaxeDestroyTerrain();
-	bool raycastForHitables();
-	bool sweepForEnemyPlayers();
-	bool damageRayWorms();
-	bool hitWorld();
+	bool pickaxeDestroyTerrain(bool onlyCheck = false);
+	bool raycastForHitables(bool onlyCheck = false);
+	bool sweepForEnemyPlayers(bool onlyCheck = false);
+	bool damageRayWorms(bool onlyCheck = false);
+	bool hitWorld(bool onlyCheck = false);
 
 	// PxQueryFilterCallback: Sweep Callbacks
 	physx::PxQueryHitType::Enum preFilter(const physx::PxFilterData& filterData, const physx::PxShape* shape, const physx::PxRigidActor* actor, physx::PxHitFlags& queryFlags) override;

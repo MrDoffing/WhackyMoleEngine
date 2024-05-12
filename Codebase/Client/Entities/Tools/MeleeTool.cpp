@@ -9,8 +9,9 @@
 #include "Controls.h"
 
 // Tools
- #include "PickaxeTool.h"
- #include "ShovelTool.h"
+#include "PickaxeTool.h"
+#include "ShovelTool.h"
+#include "DrillTool.h"
 
 physx::PxSweepBuffer MeleeTool::hitscanSphere()
 {
@@ -34,7 +35,7 @@ physx::PxSweepBuffer MeleeTool::hitscanSphere()
 	return sweepHit;
 }
 
-bool MeleeTool::pickaxeDestroyTerrain()
+bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
 {
 	AudioController* ac = AudioController::getInstance();
 	Scene* scene = SceneItem::getScene();
@@ -84,33 +85,37 @@ bool MeleeTool::pickaxeDestroyTerrain()
 	{
 	case 1: // terrain
 	{
-		// Place and start digging particles
-		ac->quickPlay3D("rock_hit", intersectionPoint, 1.0f, RandomFloat(0.8f, 1.2f));
+		if (!onlyCheck) {
+			// Place and start digging particles
+			ac->quickPlay3D("rock_hit", intersectionPoint, 1.0f, RandomFloat(0.8f, 1.2f));
 
-		float3 sampledColor = getScene()->m_mc->sampleTerrainColor(intersectionPoint);
-		float3 terrainHSV = rgb2hsv(sampledColor);
-		if (m_diggingParticles->getCacheCount() > 0) {
-			std::vector<float3>& particleColors = m_diggingParticles->getCache(0)->getDescription().colors;
-			particleColors.clear();
-			particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 1)));
-			particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 1.2f)));
-			particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 0.8f)));
+			float3 sampledColor = getScene()->m_mc->sampleTerrainColor(intersectionPoint);
+			float3 terrainHSV = rgb2hsv(sampledColor);
+			if (m_diggingParticles->getCacheCount() > 0) {
+				std::vector<float3>& particleColors = m_diggingParticles->getCache(0)->getDescription().colors;
+				particleColors.clear();
+				particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 1)));
+				particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 1.2f)));
+				particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 0.8f)));
+			}
+			m_diggingParticles->setPosition(intersectionPoint);
+			m_diggingParticles->burst();
+
+			//GamePad vibration
+			GP::getInstance()->startDigVibration();
+
+			// Destroy the terrain
+			scene->m_mc->damageSphere(intersectionPoint, destructionRadius, 0.5f);
+			Client::getInstance()->syncTerrainDestruction(intersectionPoint, destructionRadius, NetShared::TerrainDestructionCause::Pickaxe);
 		}
-		m_diggingParticles->setPosition(intersectionPoint);
-		m_diggingParticles->burst();
-
-		//GamePad vibration
-		GP::getInstance()->startDigVibration();
-
-		// Destroy the terrain
-		scene->m_mc->damageSphere(intersectionPoint, destructionRadius, 0.5f);
-		Client::getInstance()->syncTerrainDestruction(intersectionPoint, destructionRadius, NetShared::TerrainDestructionCause::Pickaxe);
 		break;
 	}
 	case 2: // border
 	{
-		float pitch = RandomFloat(0.8f, 1.0f);
-		ac->quickPlay3D("metal_hit", intersectionPoint, 1.0f, pitch);
+		if (onlyCheck) {
+			float pitch = RandomFloat(0.8f, 1.0f);
+			ac->quickPlay3D("metal_hit", intersectionPoint, 1.0f, pitch);
+		}
 		break;
 	}
 	default:
@@ -120,7 +125,7 @@ bool MeleeTool::pickaxeDestroyTerrain()
 	return hitAnything;
 }
 
-bool MeleeTool::raycastForHitables()
+bool MeleeTool::raycastForHitables(bool onlyCheck)
 {
 	Camera& camera = Graphics::getInstance()->getCamera(0);
 	float3 pos = camera.getPosition();
@@ -140,21 +145,22 @@ bool MeleeTool::raycastForHitables()
 		if (hit)
 		{
 			objectHit = true;
+			if (!onlyCheck) {
+				// calc score gained
+				int shardPre = minerals->at(m)->getRemainingShards();
+				minerals->at(m)->takeDamage(11);
+				int shardPost = minerals->at(m)->getRemainingShards();
+				int score = shardPre - shardPost;
 
-			// calc score gained
-			int shardPre = minerals->at(m)->getRemainingShards();
-			minerals->at(m)->takeDamage(11);
-			int shardPost = minerals->at(m)->getRemainingShards();
-			int score = shardPre - shardPost;
+				// add score
+				//addMinerals(score);
+				// send score event
+				DropAmountEvent event;
+				event.minerals = score;
+				event.dispatch();
 
-			// add score
-			//addMinerals(score);
-			// send score event
-			DropAmountEvent event;
-			event.minerals = score;
-			event.dispatch();
-
-			GP::getInstance()->startMineralVibration();
+				GP::getInstance()->startMineralVibration();
+			}
 		}
 	}
 	const std::vector<std::shared_ptr<PowerupBox>>* boxes = scene->getGameObjects<PowerupBox>();
@@ -164,16 +170,17 @@ bool MeleeTool::raycastForHitables()
 		if (hit)
 		{
 			objectHit = true;
+			if (!onlyCheck) {
+				NetworkPowerupBox box;
+				box.networkId = boxes->at(i)->getNetworkId();
+				box.dmg = 11;
+				box.position = boxes->at(i)->getCenterPosition();
+				box.type = boxes->at(i)->getPowerupType();
 
-			NetworkPowerupBox box;
-			box.networkId = boxes->at(i)->getNetworkId();
-			box.dmg = 11;
-			box.position = boxes->at(i)->getCenterPosition();
-			box.type = boxes->at(i)->getPowerupType();
+				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::DamagePowerupBox, box);
 
-			Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::DamagePowerupBox, box);
-
-			GP::getInstance()->startMineralVibration();
+				GP::getInstance()->startMineralVibration();
+			}
 		}
 	}
 
@@ -185,18 +192,20 @@ bool MeleeTool::raycastForHitables()
 		if (hit)
 		{
 			objectHit = true;
-			int decorId = -1;
+			if (!onlyCheck) {
+				int decorId = -1;
 
-			decor->at(i)->takeDamage(false);
+				decor->at(i)->takeDamage(false);
 
-			GP::getInstance()->startMineralVibration();
+				GP::getInstance()->startMineralVibration();
+			}
 		}
 	}
 
 	return objectHit;
 }
 
-bool MeleeTool::sweepForEnemyPlayers()
+bool MeleeTool::sweepForEnemyPlayers(bool onlyCheck)
 {
 	bool hitAnything = false;
 	physx::PxSweepBuffer hitInfo = hitscanSphere();
@@ -215,35 +224,37 @@ bool MeleeTool::sweepForEnemyPlayers()
 					if (temp->getClassID() == Identifier::GetClassID<EnemyPlayer>())
 					{
 						EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
-						// Deal damage
-						float toolDamage = getStats().damage;
-						float toolKnockback = getStats().knockbackStrength;
-						float3 knockbackDir = Normalize(tempEnemy->getPosition() - this->getPosition());
-						tempEnemy->dealDamage(toolDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, knockbackDir * toolKnockback);
-						tempEnemy->setHit(true);
-						// Dispatch hitmarker event
-						RenderHitMarkerEvent event;
-						event.weapontype = NetShared::DamageType::Pickaxe;
-						event.dispatch();
-						// Play hit sound
-						AudioController::getInstance()->quickPlay("hitmarker_pickaxe");
-
+						if (!onlyCheck) {
+							// Deal damage
+							float toolDamage = getStats().damage;
+							float toolKnockback = getStats().knockbackStrength;
+							float3 knockbackDir = Normalize(tempEnemy->getPosition() - this->getPosition());
+							tempEnemy->dealDamage(toolDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, knockbackDir * toolKnockback);
+							tempEnemy->setHit(true);
+							// Dispatch hitmarker event
+							RenderHitMarkerEvent event;
+							event.weapontype = NetShared::DamageType::Pickaxe;
+							event.dispatch();
+							// Play hit sound
+							AudioController::getInstance()->quickPlay("hitmarker_pickaxe");
+						}
 						break;
 					}
 					else if (temp->getClassID() == Identifier::GetClassID<BotPlayer>())
 					{
 						BotPlayer* tempBot = (BotPlayer*)actor->userData;
-						// Deal damage
-						float toolDamage = getStats().damage;
-						float toolKnockback = getStats().knockbackStrength;
-						float3 knockbackDir = Normalize(tempBot->getBodyPosition() - this->getPosition());
-						tempBot->dealDamage(toolDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, knockbackDir * toolKnockback);
-						// Dispatch hitmarker event
-						RenderHitMarkerEvent event;
-						event.dispatch();
-						// Play hit sound
-						AudioController::getInstance()->quickPlay("hitmarker_pickaxe");
-
+						if (!onlyCheck) {
+							// Deal damage
+							float toolDamage = getStats().damage;
+							float toolKnockback = getStats().knockbackStrength;
+							float3 knockbackDir = Normalize(tempBot->getBodyPosition() - this->getPosition());
+							tempBot->dealDamage(toolDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, knockbackDir * toolKnockback);
+							// Dispatch hitmarker event
+							RenderHitMarkerEvent event;
+							event.dispatch();
+							// Play hit sound
+							AudioController::getInstance()->quickPlay("hitmarker_pickaxe");
+						}
 						break;
 					}
 					else {
@@ -256,7 +267,7 @@ bool MeleeTool::sweepForEnemyPlayers()
 	return hitAnything;
 }
 
-bool MeleeTool::damageRayWorms()
+bool MeleeTool::damageRayWorms(bool onlyCheck)
 {
 	bool anyHits = false;
 
@@ -269,27 +280,48 @@ bool MeleeTool::damageRayWorms()
 	{
 		float distance = getStats().hitRange; // pickaxe range
 		float3 iPos, iNorm;
-		anyHits |= worms[i]->damageRay(pos, dir, distance, iPos, iNorm, getStats().damage, Client::getInstance()->getClientId());
+		if (onlyCheck) {
+			float damage = 0.f; // no damage
+			anyHits |= worms[i]->damageRay(pos, dir, distance, iPos, iNorm, damage, Client::getInstance()->getClientId());
+		}
+		else {
+			anyHits |= worms[i]->damageRay(pos, dir, distance, iPos, iNorm, getStats().damage, Client::getInstance()->getClientId());
+		}
 	}
 	return anyHits;
 }
 
-bool MeleeTool::hitWorld()
+bool MeleeTool::hitWorld(bool onlyCheck)
 {
 	bool hit = false;
+	if (onlyCheck) {
+		//Do a raycast to identify if minerals was hit
+		if (!hit)
+			hit |= raycastForHitables(onlyCheck);
+		//Do a sweep for enemy hit detection
+		if (!hit)
+			hit |= sweepForEnemyPlayers(onlyCheck);
+		// damage worms
+		if (!hit)
+			hit |= damageRayWorms(onlyCheck);
+		// destroy terrain
+		if (!hit)
+			hit |= pickaxeDestroyTerrain(onlyCheck);
+	}
+	else {
+		//Do a raycast to identify if minerals was hit
+		hit |= raycastForHitables(onlyCheck);
 
-	//Do a raycast to identify if minerals was hit
-	hit |= raycastForHitables();
+		//Do a sweep for enemy hit detection
+		hit |= sweepForEnemyPlayers(onlyCheck);
 
-	//Do a sweep for enemy hit detection
-	hit |= sweepForEnemyPlayers();
+		// damage worms
+		hit |= damageRayWorms(onlyCheck);
 
-	// damage worms
-	hit |= damageRayWorms();
-
-	// destroy terrain
-	if (!hit)
-		hit |= pickaxeDestroyTerrain();
+		// destroy terrain
+		if (!hit)
+			hit |= pickaxeDestroyTerrain(onlyCheck);
+	}
 
 	return hit;
 }
@@ -369,7 +401,7 @@ std::unique_ptr<MeleeTool> CreateMeleeTool(MeleeToolType toolType)
 		toolPtr = std::make_unique<ShovelTool>();
 		break;
 	case MeleeToolType::Drill:
-		toolPtr = std::make_unique<PickaxeTool>();
+		toolPtr = std::make_unique<DrillTool>();
 		break;
 	}
 

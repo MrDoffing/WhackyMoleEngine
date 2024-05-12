@@ -50,6 +50,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Taggable.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Transformation.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Rocket.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\DrillTool.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\DynamiteThrower.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\GrappleTool.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\GrapplingHook.h" />
@@ -298,6 +299,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Taggable.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Transformation.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Rocket.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\DrillTool.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\DynamiteThrower.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\GrappleTool.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\GrapplingHook.cpp" />

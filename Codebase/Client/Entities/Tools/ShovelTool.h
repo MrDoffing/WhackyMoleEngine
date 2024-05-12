@@ -13,7 +13,7 @@ private:
 		Hit,
 		Idle,
 		Miss,
-		Dig, // unused
+		Dig,
 		LENGTH
 	};
 	State m_state = State::Idle;
