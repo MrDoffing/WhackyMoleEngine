@@ -68,6 +68,13 @@ std::wstring DepositStation::getInventoryPercentage()
 
 void DepositStation::setTargetPosition(float3 target)
 {
+	// align height with voxel. This keeps the foam platforms equal height.
+	auto mc = getScene()->m_mc;
+	float voxelLength = mc->getVoxelSize().y;
+	target.y = target.y / voxelLength;
+	target.y = ceilf(target.y);
+	target.y = target.y * voxelLength;
+
 	m_targetPosition = target;
 	m_activeAnimationStartPosition = target + m_activeAnimationStartOffset;
 }
@@ -276,7 +283,7 @@ void DepositStation::updateFoam(double dt)
 {
 	if (m_foamActive)
 	{
-		m_foamUpdateTimer += dt;
+		m_foamUpdateTimer += (float)dt;
 		if (m_foamUpdateTimer > m_foamUpdateTickrate)
 		{
 			m_foamUpdateTimer -= m_foamUpdateTickrate;
@@ -422,28 +429,22 @@ void DepositStation::update(double dt)
 		}
 	}
 
-	//if (ImGui::Begin("foam settings"))
+	//if (ImGui::Begin("foam"))
 	//{
-	//	ImGui::InputFloat("offset", &foamOffset, 0.01f);
-	//	ImGui::InputFloat("width", &foamWidth, 0.01f);
-	//	ImGui::InputFloat("height", &foamHeight, 0.01f);
+	//	ImGui::InputFloat("offset", &m_foamOffset, 0.01f);
+	//	ImGui::InputFloat("width", &m_foamWidth, 0.01f);
+	//	if (ImGui::InputFloat("height", &m_foamHeight, 0.01f))
+	//	{
+	//		m_foamOffset = -0.15f - m_foamHeight;
+	//	}
 
-	//	float str = foamStrength;
+
+	//	float str = m_foamStrength;
 	//	if (ImGui::InputFloat("str", &str, 5))
 	//	{
-	//		foamStrength = str;
+	//		m_foamStrength = str;
 	//	}
-	//	if (ImGui::Button("reset"))
-	//	{
-	//		foamOffset = 0.1f;
-	//		foamWidth = 1.5f;
-	//		foamHeight = 0.15f;
-	//		foamStrength = 100u;
-	//	}
-	//	if (ImGui::Button("add foam"))
-	//	{
-	//		spawnPlatform();
-	//	}
+
 	//	if (ImGui::Button("destroy"))
 	//	{
 	//		getScene()->m_mc->damageSphere(getPosition(), 3.f);

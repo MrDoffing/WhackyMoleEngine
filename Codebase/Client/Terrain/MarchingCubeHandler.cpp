@@ -1651,6 +1651,9 @@ void MarchingCubeHandler::addFoamPlatform(float3 worldPos, float radius, float h
 	Profiler::start("addFoamPlatform");
 	float3 pos = translateWorldToDataSpace(worldPos);
 	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
+	auto heightFalloffCalc = [this](float x) {
+		return sin(x * 0.9f + 1.3f);
+		};
 
 	float voxelLength = getScale().x / m_sizeX;
 	radius = radius / voxelLength;
@@ -1660,16 +1663,19 @@ void MarchingCubeHandler::addFoamPlatform(float3 worldPos, float radius, float h
 	{
 		for (int iy = (int)max(0, floorf(pos.y - 1)); iy < (int)min(ceilf(pos.y + height + 1), m_sizeY - 1); iy++)
 		{
+			float heightDiff = abs(pos.y - iy);
+			float heightCoeff = 1.f - Clamp(heightDiff / height, 0.f, 1.f);
 			for (int ix = (int)max(0, floorf(pos.x - radius)); ix < (int)min(ceilf(pos.x + radius), m_sizeX - 1); ix++)
 			{
 				float length = (pos - float3((float)ix, pos.y, (float)iz)).Length();
 				if (length < radius && (pos.y <= iy && iy < pos.y + height + 1))
 				{
 					float falloff = (radius - length * 0.4f) / radius;
+					falloff *= heightFalloffCalc(heightCoeff);
 					MCVoxel v = getTerrainPixel(ix, iy, iz);
-					
+
 					UINT8 newValue = (UINT8)round(min(float(v.getComponent(VoxelSubType::Foam)) + strength * falloff, 255.f));
-					
+
 					// clamp value to not get too neat surface.
 					const float foamThreshold = 130.f;
 					const float foamMax = 180.f;

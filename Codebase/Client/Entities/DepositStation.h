@@ -63,9 +63,9 @@ private:
 	} m_animationState = Idle;
 
 	// platform
-	float m_foamOffset = -0.25f;
-	float m_foamWidth = 1.5f;
-	float m_foamHeight = 0.1f;
+	float m_foamWidth = 1.6f;
+	float m_foamHeight = 0.22f;
+	float m_foamOffset = -0.15f - m_foamHeight;
 	UINT8 m_foamStrength = 5u; //180u;
 	float m_foamUpdateTimer = 0.f;
 	float m_foamUpdateTickrate = 0.25f/4;
