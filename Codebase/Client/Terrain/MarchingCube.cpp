@@ -355,6 +355,11 @@ void MarchingCube::setScannerState(bool state)
 	m_drawScanner = state;
 }
 
+const Octree<MarchingCube::Triangle>& MarchingCube::getOctreeMesh() const
+{
+	return m_octreeMesh;
+}
+
 std::vector<float3> MarchingCube::getVertexPositions()
 {
 	std::vector<float3> vec;

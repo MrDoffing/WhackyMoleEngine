@@ -28,6 +28,7 @@ struct TerrainColor
 
 class MarchingCube : public DrawableObject
 {
+public:
 	struct VertexData {
 		float3 position;
 		float3 normal;
@@ -109,7 +110,7 @@ public:
 	void setScannerState(bool state);
 	void bindColorBuffer(ConstantBuffer<TerrainColor>& cbuffer);
 
-
+	const Octree<Triangle>& getOctreeMesh() const;
 	std::vector<float3> getVertexPositions();
 	void clearVertexData();
 	int getTriangleDataSize();

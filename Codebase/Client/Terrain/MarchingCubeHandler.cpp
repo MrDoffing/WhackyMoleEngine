@@ -150,17 +150,23 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 	Graphics::getInstance()->pushDrawableOctree(*request);
 
 	// draw decor
+	float3 localCamPos = camera.getPosition();
+	localCamPos = translateWorldToLocalSpace(localCamPos);
 	for (size_t iCube = 0; iCube < cubes.size(); iCube++)
 	{
-		const std::vector<OctreeItem::DecorRef>& refs = (*cubes[iCube]).decorRefs;
-		for (size_t iRef = 0; iRef < refs.size(); iRef++)
-		{
-			const OctreeItem::DecorRef& ref = refs[iRef];
-			DecorCollection& collection = m_decor[ref.decorCollIdx];
-			DecorCollection::DecorInstance& instance = collection.m_instances[ref.decorInstIdx];
-			if (!instance.drawed && instance.visibility) {
-				instance.drawed = true;
-				Graphics::getInstance()->debugDraw_model(collection.m_name, instance.matrix, instance.color);
+		float3 localCubePos = float3::Transform(localCamPos, (*cubes[iCube]).mcPtr->getMatrix().Invert());
+		float distToCube = (localCubePos - float3(0.5f)).Length(); 
+		if (distToCube < 4) {
+			const std::vector<OctreeItem::DecorRef>& refs = (*cubes[iCube]).decorRefs;
+			for (size_t iRef = 0; iRef < refs.size(); iRef++)
+			{
+				const OctreeItem::DecorRef& ref = refs[iRef];
+				DecorCollection& collection = m_decor[ref.decorCollIdx];
+				DecorCollection::DecorInstance& instance = collection.m_instances[ref.decorInstIdx];
+				if (!instance.drawed && instance.visibility) {
+					instance.drawed = true;
+					Graphics::getInstance()->debugDraw_model(collection.m_name, instance.matrix, instance.color);
+				}
 			}
 		}
 	}
@@ -740,7 +746,7 @@ bool MarchingCubeHandler::longRaycast_localSpace(float3 rayPosition, float3 rayD
 }
 
 void MarchingCubeHandler::setupVoronoiColoring() {
-	
+
 	std::vector<VoronoiPoint> perlinPoints;
 	perlinPoints.resize(m_voronoiColoringParams.nrOfPalettePoints);
 	for (size_t i = 0; i < perlinPoints.size(); i++)
@@ -914,11 +920,11 @@ void MarchingCubeHandler::initCubes()
 
 float3 MarchingCubeHandler::sampleTerrainColor(float3 worldPosition)
 {
-	float3 localPosition =	float3::Transform(worldPosition, getMatrix().Invert());
+	float3 localPosition = float3::Transform(worldPosition, getMatrix().Invert());
 	return sampleTerrainColor_localSpace(localPosition);
 }
 
-float3 MarchingCubeHandler::sampleTerrainColor_localSpace(float3 localPosition) 
+float3 MarchingCubeHandler::sampleTerrainColor_localSpace(float3 localPosition)
 {
 	float closestVoiPoint = 0;
 	VoronoiPoint pickedVoiPoint;
@@ -1276,6 +1282,8 @@ void MarchingCubeHandler::placeDecor()
 		DecorCollection("Particle4.fbx"),
 		DecorCollection("Particle5.fbx"),
 
+		DecorCollection("Grass_V1_L.fbx"),
+
 		//DecorCollection("Mineral_type0_particle.fbx"),
 		//DecorCollection("Mineral_type1_particle.fbx"),
 		//DecorCollection("Mineral_type2_particle.fbx"),
@@ -1314,6 +1322,73 @@ void MarchingCubeHandler::placeDecor()
 						//float3 color = getTerrainColorFromLocalPosition(intersectPos, intersectDir);
 						float3 color = sampleTerrainColor_localSpace(intersectPos);
 						DecorCollection::DecorInstance instance = { transform.getMatrix(), color };
+						collection.m_instances.push_back(instance);
+						decorCounterPlaced++;
+
+						{ // insert ref in octree item
+							DirectX::BoundingBox bb = collection.resource.get()->mesh->getLocalBoundingBox();
+							bb.Transform(bb, transform.getMatrix()); // to world space
+							bb.Transform(bb, invWorldMatrix); // to local terrain space
+
+							OctreeItem::DecorRef ref;
+							ref.decorCollIdx = decorCollIdx;
+							ref.decorInstIdx = collection.m_instances.size() - 1;
+
+							std::vector<OctreeItem*> cubes;
+							m_octree->cullElements(bb, cubes);
+							for (size_t i = 0; i < cubes.size(); i++)
+							{
+								cubes[i]->decorRefs.push_back(ref);
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	// grass
+	for (size_t ix = 0; ix < s_nrCubes; ix++)
+	{
+		for (size_t iy = 0; iy < s_nrCubes; iy++)
+		{
+			for (size_t iz = 0; iz < s_nrCubes; iz++)
+			{
+				MarchingCube& mc = m_mcs[ix][iy][iz];
+				const Octree<MarchingCube::Triangle>& octreeMesh = mc.getOctreeMesh();
+				for (size_t iTriangle = 0; iTriangle < octreeMesh.size(); iTriangle++)
+				{
+					const MarchingCube::Triangle& triangle = octreeMesh[iTriangle];
+					float3 normal = triangle.calcFlatNormal();
+					if (normal.Dot(float3::Up) < 0.83)
+						continue;
+					float3 vec1 = triangle.points[1].position - triangle.points[0].position;
+					float3 vec2 = triangle.points[2].position - triangle.points[0].position;
+					float triangleArea = (vec1.Length() * vec2.Length()) / 2;
+					float tufCountFloat = 100 * triangleArea * mc.getScale().x * getScale().x;
+					int tufCount = (int)floor(tufCountFloat);
+					tufCount += (RandomFloat() < tufCountFloat - floor(tufCountFloat) ? 1 : 0);
+					for (size_t iTuf = 0; iTuf < tufCount; iTuf++)
+					{
+						float r1 = RandomFloat();
+						float r2 = RandomFloat();
+						if (r1 + r2 >= 1.f) {
+							// flip orientation
+							r1 = 1 - r1;
+							r2 = 1 - r2;
+						}
+						float3 randomPointOnTriangle = triangle.points[0].position + r1 * vec1 + r2 * vec2;
+						float3 worldPos = float3::Transform(randomPointOnTriangle, mc.getMatrix() * worldMatrix);
+						float3 worldNormal = Normalize(float3::TransformNormal(normal, mc.getMatrix() * worldMatrix));
+						Transformation transform;
+						transform.setPosition(worldPos);
+						transform.lookTo(worldNormal);
+						transform.rotateByAxis(transform.getForward(), RandomFloat() * DirectX::XM_2PI);
+						transform.setScale(RandomFloat(0.10f, 0.3f));
+
+						size_t decorCollIdx = 5; // grass
+						DecorCollection& collection = m_decor.at(decorCollIdx);
+						DecorCollection::DecorInstance instance = { transform.getMatrix(), float3::One };
 						collection.m_instances.push_back(instance);
 						decorCounterPlaced++;
 

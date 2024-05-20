@@ -2768,7 +2768,8 @@ void Graphics::updatePipelineStates()
 		state->setViewport(m_viewport);
 		// States
 		state->m_blendStateResource.blendState = m_commonStates->Opaque();
-		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		//state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		state->m_rasterizerState = m_commonStates->CullNone();
 		state->m_depthState = m_DSS_DepthDefaultAndStencilWrite.Get();
 		// Shader
 		state->setShader(m_shaderCollection[id]);
