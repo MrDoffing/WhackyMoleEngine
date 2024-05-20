@@ -12,18 +12,31 @@ private:
 	DrawableMesh m_mesh;
 	float3 m_color;
 
-	int m_storedMinerals = 0;	// Total amount of minerals stored in station. Used for pile animation
+	int m_stationId = -1; // Unique ID for each bank in a match. Used for network stuff.
+
+	int m_stationInventory = 0;
+	int m_stationCapacity = 40; //Will be overwritten by server at first deposit.
 	float m_stationRadius;
 
-	const float m_minDepositRate = 0.3f; // Inital interval between deposits in seconds
-	const float m_maxDepositRate = 0.1f; // Interval between deposits in seconds
+	const float m_minDepositRate = 0.4f; // Inital interval between deposits in seconds
+	const float m_maxDepositRate = 0.12f; // Interval between deposits in seconds
 	float m_depositRate = m_minDepositRate; //Interval between deposits. Decreases when large number of minerals are deposited
 	float m_depositTimer = 0.0f;
 	int m_originalInventory = 0; //Inventory when the player started to deposit
 	int m_depositNumber = 0; //Number of minerals deposited in current deposit session
 	bool m_depositing = false;
 
+	bool m_active = false;
+	bool m_activeEventSent = false;
+	const double m_inactiveDuration = 30.0;
+	double m_inactiveTimer = 0.0;
+
+	
+	const int m_shardsToDrop = 8; 
+	int m_nrOfDroppedShards = m_shardsToDrop; // Controls if station should spawn shards on ascension
+
 	Sound m_depositDeniedSound;
+	Sound m_depositAvailableSound;
 
 	DrawableMesh m_spotLightMesh[2];
 	Spotlight m_spotLight[2]; 
@@ -36,23 +49,44 @@ private:
 	DrawableAnimation m_pileAnimation;
 	float m_depositedAmountTotalAnimated = 0.f;	// The amount of minerals that has been animated. Trails after m_storedMinerals for softer animation
 
-	void initSpotLights();
+	float3 m_targetPosition; // set by scenemanager when bacoming active. Target for lowering animation.
+	float3 m_activeAnimationStartOffset = float3(0, 30, 0);
+	float3 m_activeAnimationStartPosition;
+	float m_activeAnimationTimer = 0.f;
+	float m_activeAnimationDuration = 6.f; // 
+	enum AnimationStateEnum {
+		Descending = 0,
+		Idle = 1,
+		Ascending = 2,
+		Inactive = 3
+	} m_animationState = Idle;
+	
 	void updateSpotlightAnimationDirections();
 	void updateSpotlights(double dt);
 	void updatePileAnimation(double dt);
 	void sendInteractUIEvent();
+	void startActiveAnimation();
+	void startInactiveAnimation();
+	void updateAnimation(double dt);
+	void dropMineralShards();
 	void _draw(const float4x4& matrix) override;
 public:
-	DepositStation(float3 position = float3(0.0f, 0.0f, 0.0f), float levelHeight = 20.f);
+	DepositStation(float3 position = float3(0.0f, 0.0f, 0.0f), float levelHeight = 20.f, int stationId = -1);
 	~DepositStation();
 
 	void update(double dt) override;
-
+	void initSpotLights();
+	void updateSpotLightsPosition();
+	
 	DirectX::BoundingBox getLocalBoundingBox() const override;
+	
+	bool getActive() const;
+	int getStationId() const;
 
-	int getMineralAmount() const;
-
-	void storeMinerals(int amount);
+	void closeStation();
+	void updateInventory(int inventory, int capacity);
+	std::wstring getInventoryPercentage();
+	void setTargetPosition(float3 target);
 
 	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 

@@ -1,7 +1,7 @@
 #pragma once
 #include "AttenuationFunctions.h"
 
-typedef size_t SoundID;
+typedef int SoundID;
 
 enum SoundType
 {
@@ -12,17 +12,17 @@ enum SoundType
 struct SoundData
 {
 	// General
-	SoundID id = 0;
-	ALuint source = 0;
+	std::string sound;
 	SoundType type = SoundType::Effect;
-	float instanceVolume = 1.0f, volume = 1.0f;
-	float instancePitch = 1.0f, pitch = 1.0f;
-	bool startPlaying = false, looping = false;
-	bool connectedToSound = false;
+	float3 position;
+	float volume = 1.0f;
+	float pitch = 1.0f;
+	bool relative = true;
 	bool effectsEnabled = true;
+	bool cullingEnabled = true;
+	float cullingThreshold = 0.01f;
 
 	// Sound occlusion
-	float obstruction = 0.0f;
 	float minObstructionPitch = 1.0f;
 	float minObstructionVolume = 5.0f;
 

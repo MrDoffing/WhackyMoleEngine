@@ -42,13 +42,13 @@ private:
 
 	bool m_bugTarget = false;
 
-	float3 m_syncPosition; // position received from network (will interpolate to position)
 
 	std::shared_ptr<ParticleSystem> m_sparkle;
 
 	DrawableMesh m_mesh;
 
 	// network syncing params
+	float3 m_syncPosition; // position received from network (will interpolate to position)
 	float m_syncTimer = 0.f;
 	const float m_syncInterval = 1.f / 15.f;
 

@@ -34,7 +34,7 @@ public:
 	bool isConnected() const;
 
 	// Asynchrounous Call. Will call onConnect on success or onConnectAttemptFailure if failed.
-	void connect(uint32 ipAddress, unsigned short port, sf::Time timeout = sf::Time::Zero);
+	void connect(uint32 ipAddress, unsigned short port);
 	void disconnect();
 
 	void update(double dt);
@@ -61,6 +61,6 @@ template<typename STRUCT>
 inline void ServerConnection::send(int id, const STRUCT& data, bool reliable)
 {
 	DataStream packet = createMessage(id);
-	packet.append((char*)&data, sizeof(STRUCT));
+	packet << data;
 	send(packet, reliable);
 }

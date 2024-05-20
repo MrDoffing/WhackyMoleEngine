@@ -2,6 +2,7 @@
 #include "MineralDrop.h"
 #include "Physics.h"
 #include "Graphics.h"
+#include "Scene.h"
 
 MineralDrop::MineralDrop(float3 pos, float scale, int minerals) : GameObject(Identifier::GetClassID<MineralDrop>(), PhysicsType::Static)
 {

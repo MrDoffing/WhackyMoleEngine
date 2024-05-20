@@ -126,6 +126,8 @@ private:
 
 	float3 translateWorldToDataSpace(float3 worldPos) const;
 	float3 translateWorldToLocalSpace(float3 worldPos) const;
+	float3 translateDataToWorldSpace(int3 dataIdx) const;
+	float3 translateLocalToWorldSpace(float3 localPos) const;
 
 	// Adds cube index to update queue.
 	// Returns true if added to queue.
@@ -222,10 +224,14 @@ public:
 	void smoothTerrain();
 
 	// check terrain (maybe used for terrain interactions)
+	// Returns normalized value of estimated terrain on point between [0, 1].
 	float getTerrainValue(float3 worldPos) const;
 	bool isInGround(float3 worldPos);
 	bool isOnEdge(int3 nodeIndex) const;
 	bool isOnEdge(float3 worldPos) const;
+	// returns average normalized node value in sphere area
+	float getAvgNormTerrainValueInArea(float3 worldPos, float worldRadius);
+	bool findWalkablePosInArea(float3 worldPosition, float worldRadius, float angleThreshold, float3& walkablePos);
 
 	float getTriangleMeshSize();
 	float getTerrainDataSize();

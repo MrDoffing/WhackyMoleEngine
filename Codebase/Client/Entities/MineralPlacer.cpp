@@ -283,6 +283,8 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 	}
 	mc.runQueuedMarchingCubes(*Physics::get());
 
+	int totalMineralValue = 0;
+
 	// Set minerals on cave
 	for (size_t i = 0; i < nrOfObjects; i++)
 	{
@@ -302,8 +304,19 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 			outObjects[i]->setScale(float3(1.f));
 			outObjects[i]->setHitbox();
 			outObjects[i]->initLight();
+
+			//Damage some minerals
+			float damageRoll = RandomFloat();
+			if (damageRoll <= 0.25f)
+				outObjects[i]->damageMineralModel(22);
+			else if (damageRoll <= 0.5f)
+				outObjects[i]->damageMineralModel(11);
+
+			totalMineralValue += (int)ceil(outObjects[i]->getHealth() / 10.0);
 		}
 	}
+
+	std::cout << "Total mineral value: " << totalMineralValue << "\n";
 }
 
 void MineralPlacer::placeMinerals(MarchingCubeHandler& mc, int nrOfObjects, std::vector<std::shared_ptr<Mineral>>& outObjects)

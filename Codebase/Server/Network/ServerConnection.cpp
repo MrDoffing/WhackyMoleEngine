@@ -3,7 +3,7 @@
 #include "isteamuser.h"
 #include "ErrorLogger.h"
 
-void ServerConnection::connect(uint32 ipAddress, unsigned short port, sf::Time timeout)
+void ServerConnection::connect(uint32 ipAddress, unsigned short port)
 {
 	if (m_isConnected || m_connectThread.get() != nullptr)
 		return; // already connected or trying to connect. Skip call.

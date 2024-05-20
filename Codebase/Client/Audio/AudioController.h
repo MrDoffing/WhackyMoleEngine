@@ -1,34 +1,24 @@
 #pragma once
 #include "AttenuationFunctions.h"
-#include "SoundEvents.h"
 #include "SoundData.h"
 #include "EffectMixer.h"
 #include "AudioDebug.h"
+#include "AudioFileManager.h"
+#include "AudioDeviceManager.h"
+#include "SoundInstance.h"
 
 class AudioController 
 {
 private:
 	friend class Sound;
 
-	// -- Private Structs --
-	struct SoundTemplate
-	{
-		ALuint buffer = 0;
-		std::string name;
-	};
-
-private:
 	// -- Private Variables --
 	static AudioController m_this;
-	EffectMixer* m_effectMixer = nullptr;
-	SoundID m_idBank = 0;
 	std::mutex m_mtx;
 
-	const std::string m_pre_path = "Assets/Sounds/";
-	const std::string m_fileEnding = ".wav";
-
-	ALCdevice* m_audioDevice;
-	ALCcontext* m_audioContext;
+	EffectMixer* m_effectMixer = nullptr;
+	AudioFileManager m_audioFileManager;
+	AudioDeviceManager m_audioDeviceManager;
 
 	ALuint m_effectSlot = 0;
 	ALuint m_effect = 0;
@@ -36,33 +26,19 @@ private:
 	const float m_maxGain = 2.0f;
 	const float m_minGain = 0.0f;
 
-	float m_masterVolume = 1.0f;
-	float m_musicVolume = 0.5f;
-	float m_effectsVolume = 0.5f;
+	float m_masterVolume = 0.5f;
+	float m_musicVolume = 1.0f;
+	float m_effectsVolume = 1.0f;
 
-	std::vector<SoundTemplate> m_library;
-	std::vector<std::shared_ptr<SoundData>> m_playlist;
-	std::vector<std::shared_ptr<SoundEvent>> m_eventQueue;
-
-	// Obstruction
-	float m_maxObstructionDistance = 5.0f;
+	std::vector<SoundInstance> m_playlist;
+	std::vector<SoundInstance> m_deletedSounds;   // Used for debuging in ImGui
 
 	// -- Private Functions --
-	int findID(SoundID id) const;
-	int findEffect(std::string sound) const;
-	std::weak_ptr<SoundData> createSoundData(std::string sound, SoundType type = SoundType::Effect);
-	void deleteSoundData(unsigned int index);
-	void pushSoundEvent(std::shared_ptr<SoundEvent> soundEvent);
+	std::shared_ptr<SoundID> createSoundInstance(const SoundData& data);
+	void deleteSound(unsigned int index);
+	void getPresentationOrder(const std::vector<SoundInstance>& instances, std::vector<int>& presentationOrder);
 
-	bool load(std::string sound);
-	ALuint readFile(const std::string& path);
-	void setTimeOffset(SoundID id, float time);
-
-	void resetModifiedValues(std::shared_ptr<SoundData> data);
-	void setSoundAttenuation(std::shared_ptr<SoundData> data);
-	void setMuffle(std::shared_ptr<SoundData> data);
-
-	SoundID genID();
+	SoundID generateID();
 
 	AudioController();
 
@@ -70,6 +46,8 @@ public:
 	~AudioController();
 
 	static AudioController* getInstance();
+
+	void initilize();
 
 	void setMasterVolume(float value);
 	float getMasterVolume() const;
@@ -85,10 +63,10 @@ public:
 
 	void update(double dt);
 
-	// Clears playlist
+	// Clears all sounds
 	void flush();
-	// Clears all the sound but not the music
-	void flushSounds();
+	// Clears all sounds of a specific sound type
+	void flush(SoundType type);
 
 	void setEffectMixer(EffectMixer* effectMixer);
 
@@ -98,5 +76,13 @@ public:
 	// This function is used to quickly and easily play a simple 3D sound once with some basic default
 	// values set for sound and obstruction attenuation. Position is also an absolute position in the
 	// world and not relative to the listener. For more control and complexity use the Sound class.
-	void quickPlay3D(std::string sound, float3 position, float volume = 1.0f, float pitch = 1.0f);
+	void quickPlay3D(std::string sound, float3 position, float volume = 1.0f, float pitch = 1.0f, float cullingThreshold = 0.01f);
+
+	// Sets the named device to current audio output device. To get available devices by name, use 
+	// the function getAvailableDevices
+	void setAudioDevice(const std::string& deviceName);
+	// Gets a vector containing the names of the available audio output devices
+	std::vector<std::string> getAvailableDevices() const;
+
+	void imGuiProperties(float dt);
 };

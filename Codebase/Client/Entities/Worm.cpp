@@ -152,7 +152,7 @@ void Worm::onAttack(ClientID clientID, float damage)
 
 	// do damage
 	if (clientID == Client::getInstance()->getClientId()) // if me
-		getScene()->m_player.takeDamage(damage, clientID, clientID, NetShared::DamageType::Bug);
+		getScene()->m_player.dealDamage(damage, clientID, NetShared::DamageType::Bug);
 
 	if (isHost())
 	{
@@ -201,7 +201,7 @@ void Worm::calcPath(float3 startPosition, float3 endPosition)
 {
 	if (m_pathRequestId != 0)
 		getScene()->m_pathfindingManager.deletePathRequest(m_pathRequestId);
-	m_pathRequestId = getScene()->m_pathfindingManager.pushPathRequest(startPosition, endPosition, m_pathfinding_timeout);
+	m_pathRequestId = getScene()->m_pathfindingManager.pushPathRequest(startPosition, endPosition, m_pathfindingParameters);
 }
 
 void Worm::evaluateGoal()
@@ -1221,7 +1221,7 @@ void Worm::BodyPiece::update(const std::vector<Transformation>& skeleton, size_t
 			// play step sound
 			float stepPitch = RandomFloat(0.9f, 1.1f); // pitch variation
 			stepPitch *= Map(parentObject->m_desiredVelocity, parentObject->m_desiredVelocity_idle, parentObject->m_desiredVelocity_huntPlayer, 0.8f, 1.f); // pitch on speed
-			AudioController::getInstance()->quickPlay3D("BugStep", leg.desiredTarget, 1.f, stepPitch);
+			AudioController::getInstance()->quickPlay3D("BugStep", leg.desiredTarget, 1.f, stepPitch, 0.1f);
 		}
 
 		// render raycast start/end points (DEBUGGING)

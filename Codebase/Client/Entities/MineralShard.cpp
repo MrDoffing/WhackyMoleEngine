@@ -149,7 +149,7 @@ void MineralShard::attemptToClaimForPlayer(ClientID clientId, float3 position)
 		NetShared::ClaimedMineralShard info;
 		info.clientId_claimer = clientId;
 		info.nrOfMinerals = 1;
-		Client::getInstance()->sendRawLobbyMessage<NetShared::ClaimedMineralShard>(ClientToServer::LobbyMessage::ClaimedMineralShard, info);
+		Client::getInstance()->sendLobbyMessage<NetShared::ClaimedMineralShard>(ClientToServer::LobbyMessage::ClaimedMineralShard, info);
 
 		// Delete shard after pickup
 		markForDeletion();
@@ -157,17 +157,27 @@ void MineralShard::attemptToClaimForPlayer(ClientID clientId, float3 position)
 		// mark as claimed
 		m_claimed = true;
 
-		{ // offline logic
-			bool isOffline = (Client::getInstance()->m_gameState == ClientGameState::offline);
+		bool isOffline = (Client::getInstance()->m_gameState == ClientGameState::offline);
+		if (isOffline) { // offline logic
+			const std::vector<std::shared_ptr<BotPlayer>>* botPlayers = getScene()->getGameObjects<BotPlayer>();
 			bool isLocalPlayer = (clientId == Client::getInstance()->getClientId());
-			if (isLocalPlayer && isOffline) { // is local player
+			if (isLocalPlayer) { // is local player
 				getScene()->m_player.addMinerals(1);
-				// dispatch event
-				Event_ClaimedPowerupShard claimEvent;
-				claimEvent.clientId_claimer = Client::getInstance()->getClientId();
-				claimEvent.nrOfMinerals = 1;
-				claimEvent.dispatch();
 			}
+			else if (botPlayers != nullptr) { // is a bot
+				for (size_t i = 0; i < botPlayers->size(); i++)
+				{
+					if (botPlayers->at(i)->getClientId() == clientId) {
+						botPlayers->at(i)->giveBagScore(1);
+						break;
+					}
+				}
+			}
+			// dispatch event
+			Event_ClaimedPowerupShard claimEvent;
+			claimEvent.clientId_claimer = clientId;
+			claimEvent.nrOfMinerals = 1;
+			claimEvent.dispatch();
 		}
 	}
 }
@@ -245,7 +255,7 @@ void MineralShard::update(double dt)
 		if (m_initialized) {
 			updatePhysics(dt);
 
-			if(!m_sleeping) { // sync position
+			if (!m_sleeping) { // sync position
 				m_syncTimer += (float)dt;
 				if (m_syncTimer >= m_syncInterval) {
 					m_syncTimer -= m_syncInterval;
@@ -267,12 +277,19 @@ void MineralShard::update(double dt)
 			// Handle claim logic
 			{
 				// logic for remote player
-				//const std::vector<std::shared_ptr<EnemyPlayer>>* enemyPlayers = getScene()->getGameObjects<EnemyPlayer>();
 				const std::vector<std::shared_ptr<EnemyPlayer>>& enemyPlayers = getScene()->m_enemyDummies;
 				for (size_t i = 0; i < enemyPlayers.size(); i++)
 				{
 					std::shared_ptr<EnemyPlayer> enemyPlayer = enemyPlayers.at(i);
 					attemptToClaimForPlayer(enemyPlayer->getClientID(), enemyPlayer->getPosition()); // sends message to server on success.
+				}
+				// logic for bot
+				const std::vector<std::shared_ptr<BotPlayer>>& botPlayers = *getScene()->getGameObjects<BotPlayer>();
+				for (size_t i = 0; i < botPlayers.size(); i++)
+				{
+					std::shared_ptr<BotPlayer> botPlayer = botPlayers.at(i);
+					if (!botPlayer->isDead())
+						attemptToClaimForPlayer(botPlayer->getClientId(), botPlayer->getPosition()); // sends message to server on success.
 				}
 				// logic for local player
 				const PlayerClient& localPlayer = getScene()->m_player;
@@ -286,7 +303,7 @@ void MineralShard::update(double dt)
 			// interpolate position
 			float3 desiredPosition = m_syncPosition;
 			float3 currentPosition = getPosition();
-			move((desiredPosition-currentPosition) * (1.f-(float)pow(0.000001f, dt)));
+			move((desiredPosition - currentPosition) * (1.f - (float)pow(0.000001f, dt)));
 
 			// Old position syncing
 			//float travelSpeed = 30.0f;

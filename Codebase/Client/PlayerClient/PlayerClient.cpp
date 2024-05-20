@@ -11,7 +11,9 @@
 #include "DecorationObject.h"
 #include "Profiler.h"
 
-PlayerClient::PlayerClient()
+PlayerClient::PlayerClient() :
+	GameObject(Identifier::GetClassID<PlayerClient>(), PhysicsType::Static),
+	m_grapplingHook(this)
 {
 	m_onGround = false;
 	m_landed = false;
@@ -25,8 +27,8 @@ PlayerClient::PlayerClient()
 
 	m_headlamp.setLightCookie(m_headlampLightCookie);
 
-	m_takeDamageSound.createSound("squeak");
-	m_regenHealthSound.createSound("regenHum");
+	m_takeDamageSound.setSound("squeak");
+	m_regenHealthSound.setSound("regenHum");
 	m_regenHealthSound.setEffects(false);
 
 	attach<Event_PowerupEffect>();
@@ -330,13 +332,15 @@ void PlayerClient::update(double dt)
 		if (isOnGround())
 		{
 			// horizontal movement
-			m_velocity += forward * horizontalMovement.z * m_movementSpeed +
-				right * horizontalMovement.x * m_movementSpeed;
+			CharacterController::addForce(forward * horizontalMovement.z * m_movementSpeed +
+				right * horizontalMovement.x * m_movementSpeed);
 
 			// jumping
 			if (jump)
 			{
-				m_velocity.y = m_jumpForce;
+				float3 velocity = getVelocity();
+				velocity.y = m_jumpForce;
+				setVelocity(velocity);
 			}
 
 			m_jumpTimer = m_jumpMaxTime; // reset jump timer
@@ -352,13 +356,13 @@ void PlayerClient::update(double dt)
 
 			if (desiredVelocity.Length() > 0)
 			{
-				float speedInDir = m_velocity.Dot(desiredDirection);
-				float3 flatVelocity = m_velocity - speedInDir * desiredDirection;
+				float speedInDir = getVelocity().Dot(desiredDirection);
+				float3 flatVelocity = getVelocity() - speedInDir * desiredDirection;
 				if (speedInDir < m_desiredSpeedInAir)
 				{
 					float speedDiff = m_desiredSpeedInAir - speedInDir;
 					float newSpeed = speedInDir + speedDiff * (1 - (float)pow(m_inAirAcceleration, dt));
-					m_velocity = flatVelocity + newSpeed * desiredDirection;
+					setVelocity(flatVelocity + newSpeed * desiredDirection);
 				}
 			}
 
@@ -366,7 +370,9 @@ void PlayerClient::update(double dt)
 			if (m_jumpTimer > 0 && jump)
 			{
 				m_jumpTimer = 0; // nullify jump timer after jump
-				m_velocity.y = m_jumpForce; // set jump force
+				float3 velocity = getVelocity();
+				velocity.y = m_jumpForce; // set jump force
+				setVelocity(velocity);
 
 			}
 			m_jumpTimer = Clamp<float>(m_jumpTimer - (float)dt, 0, 1); // reduce jump timer when in air
@@ -384,18 +390,21 @@ void PlayerClient::update(double dt)
 				m_grapplingHook.retractHook(); // force to retract hook
 				float3 jumpDirection = forward * horizontalMovement.z + right * horizontalMovement.x + float3(0, 1, 0) * 1.f;
 				jumpDirection.Normalize();
-				float currForceInJumpDir = m_velocity.Dot(jumpDirection);
+				float currForceInJumpDir = getVelocity().Dot(jumpDirection);
 				// dash if current force isnt greater than dash force
 				if (currForceInJumpDir < m_dashForce)
 				{
-					m_velocity -= jumpDirection * currForceInJumpDir; // remove current force in direction
-					m_velocity += jumpDirection * m_dashForce; // add force in direction (dash)
+					CharacterController::addForce(-jumpDirection * currForceInJumpDir); // remove current force in direction
+					CharacterController::addForce(jumpDirection * m_dashForce); // add force in direction (dash)
 				}
 			}
 
-			// apply gravity
-			float gravity = 9.82f;
-			m_velocity.y -= gravity * (float)dt;
+			{ // apply gravity
+				float gravity = 9.82f;
+				float3 velocity = getVelocity();
+				velocity.y -= gravity * (float)dt;
+				setVelocity(velocity);
+			}
 
 		}
 
@@ -403,9 +412,10 @@ void PlayerClient::update(double dt)
 		m_pickaxeTimer += (float)dt;
 		if (/*!m_pickaxe.isAnimationPlaying()*/ m_pickaxeTimer > 0.1 && !m_dead)
 		{
-			if ((abs(m_velocity.x) >= 0.05 || abs(m_velocity.z) >= 0.05) && isOnGroundContinuous())
+			float3 velocity = getVelocity();
+			if ((abs(velocity.x) >= 0.05 || abs(velocity.z) >= 0.05) && isOnGroundContinuous())
 			{
-				changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint, m_velocity.Length());
+				changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint, velocity.Length());
 			}
 			else if (isOnGroundContinuous() && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dance
 				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Pose
@@ -423,14 +433,17 @@ void PlayerClient::update(double dt)
 		}
 
 		// apply velocity to movement
-		if (!m_dead)
-			move(m_velocity * (float)dt, (float)dt);
+		if (!m_dead) {
+			physx::PxFilterData queryFilterData(FilterGroups::GROUP0 | FilterGroups::GROUP2, 0, 0, 0);
+			physx::PxControllerFilters filters(&queryFilterData);
+			move(getVelocity() * (float)dt, (float)dt, filters);
+		}
 
 		camera.setPosition(getPosition() + float3(0, 0.1f, 0));
 		m_timeNotOnGround += (float)dt;
 		if (isOnGround())
 		{
-			m_velocity *= 0; // reset velocity
+			setVelocity(float3::Zero); // reset velocity
 			m_timeNotOnGround = 0;
 		}
 	}
@@ -525,19 +538,14 @@ void PlayerClient::update(double dt)
 
 }
 
-void PlayerClient::applyForce(float3 force)
-{
-	m_velocity += force;
-}
-
-void PlayerClient::setVelocity(float3 force)
-{
-	m_velocity = force;
-}
-
 std::string PlayerClient::getName()
 {
 	return m_name;
+}
+
+GameObject* PlayerClient::getObject()
+{
+	return static_cast<GameObject*>(this);
 }
 
 float PlayerClient::getMaxHealth() const
@@ -545,14 +553,38 @@ float PlayerClient::getMaxHealth() const
 	return m_maxHealth;
 }
 
+float PlayerClient::getHealth() const
+{
+	return Client::getInstance()->m_playerHealth;
+}
+
+int PlayerClient::getBagScore() const
+{
+	if (Client::getInstance()->m_gameState == ClientGameState::offline)
+		return m_sandboxInventory;
+	else
+		return Client::getInstance()->m_playerScoreInventory;
+}
+
+int PlayerClient::getBankScore() const
+{
+	return Client::getInstance()->m_playerScoreBank;
+}
+
+bool PlayerClient::isAlive() const
+{
+	return !m_dead;
+}
+
+void PlayerClient::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType)
+{
+	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getClientId(), damage, sourceID, damageType);
+	sendHealthFeedback();
+}
+
 ClientID PlayerClient::getId()
 {
 	return m_playerId;
-}
-
-float3 PlayerClient::getVelocity() const
-{
-	return m_velocity;
 }
 
 bool PlayerClient::isOnGround()
@@ -583,7 +615,7 @@ void PlayerClient::hideTools(bool hide)
 
 void PlayerClient::respawn()
 {
-	Client::getInstance()->respawn();
+	Client::getInstance()->respawn(Client::getInstance()->getClientId());
 	setPosition(m_respawnPoint);
 
 	PlayerDeadEvent event;
@@ -593,12 +625,6 @@ void PlayerClient::respawn()
 
 	sendHealthFeedback();
 	sendMineralsToHUD();
-}
-
-void PlayerClient::takeDamage(float damage, ClientID source, ClientID target, NetShared::DamageType damageType)
-{
-	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getClientId(), damage, source, damageType);
-	sendHealthFeedback();
 }
 
 void PlayerClient::setName(std::string name)
@@ -616,7 +642,7 @@ void PlayerClient::addMinerals(int nrOfMinerals)
 	if (Client::getInstance()->m_gameState == ClientGameState::offline)
 		m_sandboxInventory += nrOfMinerals;
 	else
-		Client::getInstance()->addScore(nrOfMinerals);
+		Client::getInstance()->addScore(Client::getInstance()->getClientId(), nrOfMinerals);
 	sendMineralsToHUD();
 }
 
@@ -675,7 +701,7 @@ void PlayerClient::onShapeHit(const physx::PxControllerShapeHit& hit)
 {
 	// remove velocity force against normal
 	float3 normal = float3(hit.worldNormal.x, hit.worldNormal.y, hit.worldNormal.z);
-	m_velocity -= normal * m_velocity.Dot(normal);
+	CharacterController::addForce(-normal * getVelocity().Dot(normal));
 
 	// store information on collision
 	m_collisionsOnMove = true; // collided in move
@@ -703,6 +729,39 @@ physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxC
 physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxObstacle& obstacle)
 {
 	return physx::PxControllerBehaviorFlags();
+}
+
+physx::PxQueryHitType::Enum PlayerClient::preFilter(const physx::PxFilterData& filterData, const physx::PxShape* shape, const physx::PxRigidActor* actor, physx::PxHitFlags& queryFlags)
+{
+	physx::PxFilterData targetFilterData = shape->getQueryFilterData();
+	if (filterData.word0 & targetFilterData.word0 ||
+		filterData.word1 & targetFilterData.word1 ||
+		filterData.word2 & targetFilterData.word2 ||
+		filterData.word3 & targetFilterData.word3)
+		return physx::PxQueryHitType::Enum::eTOUCH;
+	else
+		return physx::PxQueryHitType::Enum::eNONE;
+
+	return physx::PxQueryHitType::Enum::eBLOCK; // Default
+}
+
+physx::PxQueryHitType::Enum PlayerClient::postFilter(const physx::PxFilterData& filterData, const physx::PxQueryHit& hit)
+{
+	physx::PxFilterData targetFilterData = hit.shape->getQueryFilterData();
+	if (filterData.word0 & targetFilterData.word0 ||
+		filterData.word1 & targetFilterData.word1 ||
+		filterData.word2 & targetFilterData.word2 ||
+		filterData.word3 & targetFilterData.word3)
+		return physx::PxQueryHitType::Enum::eTOUCH;
+	else
+		return physx::PxQueryHitType::Enum::eNONE;
+
+	return physx::PxQueryHitType::Enum::eBLOCK; // Default
+}
+
+DirectX::BoundingBox PlayerClient::getLocalBoundingBox() const
+{
+	return DirectX::BoundingBox();
 }
 
 bool PlayerClient::isPowerupActive(PowerupType type) const
@@ -805,7 +864,8 @@ physx::PxSweepBuffer PlayerClient::hitscanSphere()
 	physx::PxTransform startPos(physx::PxVec3(offsetPos.x, offsetPos.y, offsetPos.z));
 	physx::PxVec3 direction(dir.x, dir.y, dir.z);
 	float range = m_pickaxe.getStats().sweepRange;
-	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit);
+	physx::PxQueryFilterData queryFilterData(physx::PxFilterData(0, FilterGroups::ALL, 0, 0), physx::PxQueryFlag::eDYNAMIC | physx::PxQueryFlag::eSTATIC | physx::PxQueryFlag::ePOSTFILTER | physx::PxQueryFlag::ePREFILTER);
+	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit, physx::PxHitFlag::eDEFAULT, queryFilterData, this);
 
 	return sweepHit;
 }
@@ -823,7 +883,8 @@ physx::PxSweepBuffer PlayerClient::hitscanSphere(float radius, float offset, flo
 	float3 offsetPos = pos + (dir * offset);
 	physx::PxTransform startPos(physx::PxVec3(offsetPos.x, offsetPos.y, offsetPos.z));
 	physx::PxVec3 direction(dir.x, dir.y, dir.z);
-	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit);
+	physx::PxQueryFilterData queryFilterData(physx::PxFilterData(0, FilterGroups::ALL, 0, 0), physx::PxQueryFlag::eDYNAMIC | physx::PxQueryFlag::eSTATIC | physx::PxQueryFlag::ePOSTFILTER | physx::PxQueryFlag::ePREFILTER);
+	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit, physx::PxHitFlag::eDEFAULT, queryFilterData, this);
 
 	return sweepHit;
 }
@@ -875,37 +936,36 @@ void PlayerClient::pickaxeDestroyTerrain()
 	Camera& camera = Graphics::getInstance()->getActiveCamera();
 
 	// Set destruction data
-	NetShared::Explosion pickaxeDestruction;
-	pickaxeDestruction.position = camera.getPosition() + camera.getForward() * 0.3f;
-	pickaxeDestruction.position += camera.getUp() * 0.15f;
-	pickaxeDestruction.radius = 0.4f;
+	const MeleeWeaponSettings& pickaxeParams = m_pickaxe.getStats();
+	const float maxRayDist = pickaxeParams.hitRange;
+	const float destructionRadius = 0.4f;
 
 	// raycast variables
-	float3 rayPoint = camera.getPosition();
-	float3 rayDirection = camera.getForward();
+	const float3 rayPoint = camera.getPosition();
+	const float3 rayDirection = camera.getForward();
+	float rayDistance = maxRayDist;
+	float3 intersectionPoint, intersectionNormal;
+
+	// Closest ray cast variables
 	int closestType = 0;
 	float closestDistance = -1;
 
 	// raycast borders
-	float borderRayDistance = pickaxeDestruction.radius * 2.0f;
-	float3 borderIntersectionPoint, borderIntersectionNormal;
 	const std::vector<std::shared_ptr<ImpenetrableBox>>& borders = *scene->getGameObjects<ImpenetrableBox>();
 	for (size_t i = 0; i < borders.size(); i++)
 	{
-		if (borders[i]->raycast(rayPoint, rayDirection, borderRayDistance, borderIntersectionPoint, borderIntersectionNormal))
+		if (borders[i]->raycast(rayPoint, rayDirection, rayDistance, intersectionPoint, intersectionNormal))
 		{
-			if (closestDistance == -1 || borderRayDistance < closestDistance)
+			if (closestDistance == -1 || rayDistance < closestDistance)
 			{
-				closestDistance = borderRayDistance;
+				closestDistance = rayDistance;
 				closestType = 2;
 			}
 		}
 	}
 
 	// If player is hitting the terrain
-	float rayDistance = pickaxeDestruction.radius * 2.0f;
-	float3 intersectionPoint, intersectionNormal;
-	if (scene->m_mc->raycast(rayPoint, rayDirection, rayDistance, intersectionPoint, intersectionNormal) && rayDistance < borderRayDistance)
+	if (scene->m_mc->raycast(rayPoint, rayDirection, rayDistance, intersectionPoint, intersectionNormal))
 	{
 		if (closestDistance == -1 || rayDistance < closestDistance)
 		{
@@ -930,10 +990,8 @@ void PlayerClient::pickaxeDestroyTerrain()
 		GP::getInstance()->startDigVibration();
 
 		// Destroy the terrain
-		scene->m_mc->damageSphere(intersectionPoint, pickaxeDestruction.radius, 0.5f);
-
-		pickaxeDestruction.position = intersectionPoint;
-		Client::getInstance()->addExplosion(pickaxeDestruction);
+		scene->m_mc->damageSphere(intersectionPoint, destructionRadius, 0.5f);
+		Client::getInstance()->syncTerrainDestruction(intersectionPoint, destructionRadius);
 		break;
 	}
 	case 2: // border
@@ -943,9 +1001,7 @@ void PlayerClient::pickaxeDestroyTerrain()
 		break;
 	}
 	default:
-	{
 		break;
-	}
 	}
 }
 
@@ -1051,18 +1107,30 @@ void PlayerClient::sweepForEnemyPlayers()
 					if (temp->getClassID() == Identifier::GetClassID<EnemyPlayer>())
 					{
 						EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
-						ClientID id = tempEnemy->getServerId();
-
-						float pickaxeDamage = (isPowerupActive(PowerupType::FastPick) ? 
-							(m_pickaxe.getStats().damage / 5) * 2 : 
-							m_pickaxe.getStats().damage);
-						Client::getInstance()->dealDamageToPlayer(id, pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe);
-
+						// Deal damage
+						float pickaxeDamage = m_pickaxe.getStats().damage;
+						tempEnemy->dealDamage(pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe);
 						tempEnemy->setHit(true);
+						// Dispatch hitmarker event
+						RenderHitMarkerEvent event;
+						event.weapontype = NetShared::DamageType::Pickaxe;
+						event.dispatch();
+						// Play hit sound
+						AudioController::getInstance()->quickPlay("hitmarker_pickaxe");
+
+						break;
+					}
+					else if (temp->getClassID() == Identifier::GetClassID<BotPlayer>())
+					{
+						BotPlayer* tempBot = (BotPlayer*)actor->userData;
+						// Deal damage
+						float pickaxeDamage = m_pickaxe.getStats().damage;
+						tempBot->dealDamage(pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe);
+						// Dispatch hitmarker event
 						RenderHitMarkerEvent event;
 						event.dispatch();
-
-						AudioController::getInstance()->quickPlay("bonk");
+						// Play hit sound
+						AudioController::getInstance()->quickPlay("hitmarker_pickaxe");
 
 						break;
 					}
@@ -1089,7 +1157,7 @@ void PlayerClient::sweepForEnemyPlayers()
 			event.dispatch();
 
 			AudioController* ac = AudioController::getInstance();
-			SoundID enemyHitSound = ac->createSound("bonk");
+			SoundID enemyHitSound = ac->createSound("hitmarker_pickaxe");
 			ac->play(enemyHitSound);
 		}
 	}	*/
@@ -1137,8 +1205,8 @@ void PlayerClient::dropMinerals()
 
 	if (score > 0)
 	{
-		Client::getInstance()->createDrop(pos, Client::getInstance()->m_playerScoreInventory);
-		Client::getInstance()->addScore(-Client::getInstance()->m_playerScoreInventory);
+		Client::getInstance()->createDrop(Client::getInstance()->getClientId(), pos, Client::getInstance()->m_playerScoreInventory / 2);
+		Client::getInstance()->addScore(Client::getInstance()->getClientId(), -Client::getInstance()->m_playerScoreInventory / 2); // remove bag score
 	}
 }
 
@@ -1148,14 +1216,14 @@ void PlayerClient::checkForMineralDrop()
 	const std::vector<std::shared_ptr<MineralDrop>>* mineraldrop = scene->getGameObjects<MineralDrop>();
 	for (int m = 0; m < mineraldrop->size(); m++)
 	{
-		float distanceToDrop = DirectX::SimpleMath::Vector3::Distance(mineraldrop->at(m)->getPosition(), this->getPosition());
+		float distanceToDrop = float3::Distance(mineraldrop->at(m)->getPosition(), this->getPosition());
 		if (distanceToDrop <= 1 && !mineraldrop->at(m)->isMarkedForDeletion())
 		{
 			MineralDrop::playPickupSound();
 			DropAmountEvent event;
 			event.minerals = mineraldrop->at(m)->getMinerals();
 			event.dispatch();
-			Client::getInstance()->removeDrop(mineraldrop->at(m)->getDropId());
+			Client::getInstance()->removeDrop(Client::getInstance()->getClientId(), mineraldrop->at(m)->getDropId());
 			mineraldrop->at(m)->markForDeletion();
 		}
 	}
@@ -1172,6 +1240,10 @@ void PlayerClient::regenerateHealth(double dt)
 			//Start regenerating health
 			if (m_currentHealth < m_maxHealth)
 			{
+				HealingEvent event;
+				event.healthPercentage = m_currentHealth / m_maxHealth;
+				event.dispatch();
+
 				playSound = true;
 				Client::getInstance()->addHealth(float(m_regenRate * dt));
 
@@ -1186,6 +1258,6 @@ void PlayerClient::regenerateHealth(double dt)
 	}
 	if (!playSound)
 	{
-		m_regenHealthSound.pause();
+		m_regenHealthSound.stop();
 	}
 }

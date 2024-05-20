@@ -49,8 +49,8 @@
 #include <wrl.h>
 #include <WRL/client.h>
 
-// SFML
-#include <SFML/Audio/InputSoundFile.hpp>
+// dr_libs
+#include "dr_wav.h"
 
 // OpenAL
 #include <AL/al.h>

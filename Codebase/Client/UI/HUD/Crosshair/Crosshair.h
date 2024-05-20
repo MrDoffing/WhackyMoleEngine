@@ -1,5 +1,6 @@
 #pragma once
 #include "UIComponent.h"
+#include "NetworkUtility.h"
 
 class Crosshair : public UIComponent
 {
@@ -22,11 +23,14 @@ private:
 
 	Color m_circleColor;
 	Color m_lineColor;
+	Color m_hitmarkerColor;
 	bool m_canReach;
 
 	int m_maxCharges = 3;
 	int m_remainingCharges = 3;
 	float m_charge = 0.f;
+
+	NetShared::DamageType m_crosshairType;
 
 
 	void scale() override;
@@ -46,4 +50,5 @@ public:
 	void updateFeedback(float percentage);
 
 	void setGrappleCharges(int charges);
+	void setCrosshairType(NetShared::DamageType type);
 };

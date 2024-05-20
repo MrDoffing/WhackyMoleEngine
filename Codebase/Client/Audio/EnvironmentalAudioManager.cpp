@@ -5,21 +5,31 @@
 #include "Scene.h"
 #include "ImpenetrableBox.h"
 
-void EnvironmentalAudioManager::updateObstruction(std::shared_ptr<SoundData> data)
+
+
+void EnvironmentalAudioManager::updateObstruction(SoundInstance& instance)
 {
 	float3 listenerPos, soundPos;
 	listenerPos = AudioController::getInstance()->getListenerPosition();
-	alCall(alGetSource3f, data->source, AL_POSITION, &soundPos.x, &soundPos.y, &soundPos.z);
-	soundPos.z = -soundPos.z;
+	soundPos = instance.getPosition();
 
-	ALint relative = 0;
-	alCall(alGetSourcei, data->source, AL_SOURCE_RELATIVE, &relative);
+	bool relative = instance.isRelative();
 
 	if (relative)
 		soundPos += listenerPos;
 
-	float obstruction = m_scene->m_mc->measureWallThickness(listenerPos, soundPos);
-	data->obstruction = obstruction;
+	float3 rayDir = float3(soundPos - listenerPos);
+	float distance = rayDir.Length();
+	rayDir.Normalize();
+	float3 intersectionPos, intersectionNormal;
+	float3 obstruction;
+
+	if (m_scene->m_mc->raycast(listenerPos, rayDir, distance, intersectionPos, intersectionNormal))
+	{
+		obstruction = intersectionPos - soundPos;	
+	}
+
+	instance.setObstruction(obstruction.Length());
 }
 
 float EnvironmentalAudioManager::getMean(const std::vector<float>& data)
@@ -149,17 +159,17 @@ EnvironmentalAudioManager::~EnvironmentalAudioManager()
 	AudioController::getInstance()->setEffectMixer(nullptr);
 }
 
-void EnvironmentalAudioManager::update(double dt, std::vector<std::shared_ptr<SoundData>>& playlist)
+void EnvironmentalAudioManager::update(double dt)
 {
 	if (m_scene == nullptr)
 		return;
 
 	Profiler::start("Update dynamic reverb");
 	m_reverbUpdateTimer += dt;
-	if (m_reverbUpdateTimer > m_updateTime)
+	if (m_reverbUpdateTimer > m_reverbUpdateTime)
 	{
 		updateReverb();
-		m_reverbUpdateTimer -= m_updateTime;
+		m_reverbUpdateTimer -= m_reverbUpdateTime;
 	}
 	Profiler::stop();
 
@@ -168,19 +178,16 @@ void EnvironmentalAudioManager::update(double dt, std::vector<std::shared_ptr<So
 	for (unsigned int i = 0; i < m_omittedLines.size(); i++)
 		Graphics::getInstance()->debugDraw_line(m_listenerPos, m_omittedLines[i], float3(1.0f, 0.0f, 0.0f));
 
-	Profiler::start("Update Obstruction");
-	ALenum state;
-	for (unsigned int i = 0; i < playlist.size(); i++)
-	{
-		alCall(alGetSourcei, playlist[i]->source, AL_SOURCE_STATE, &state);
+}
 
-		if (playlist[i]->effectsEnabled && (state == AL_PLAYING || playlist[i]->startPlaying))
-		{
-			updateObstruction(playlist[i]);
-			setSoundOutput(playlist[i]->source, 0, 0);
-		}
+void EnvironmentalAudioManager::updateEnviormentData(SoundInstance& instance)
+{
+	if (instance.getOcclusionTimer() <= 0.0)
+	{
+		instance.setOcclusionTimer(m_occlusionUpdateTime);
+		updateObstruction(instance);
 	}
-	Profiler::stop();
+	setSoundOutput(instance.getSource(), 0, 0);
 }
 
 void EnvironmentalAudioManager::setScene(Scene* scene)
@@ -191,12 +198,12 @@ void EnvironmentalAudioManager::setScene(Scene* scene)
 void EnvironmentalAudioManager::imgui_properties()
 {
 	static int nrOfSamplers = m_nrOfSamplers;
-	static double inputUpdateTime = m_updateTime;
+	static double inputUpdateTime = m_reverbUpdateTime;
 
 	ImGui::Text("Mean Distance: %f, old Mean Distance: %f", m_meanDistance, m_oldMeanDistance);
 
 	if (ImGui::InputDouble("Reverb update timer", &inputUpdateTime, 0.01, 0.1))
-		m_updateTime = Clamp<double>(inputUpdateTime, 0.0, 5.0);
+		m_reverbUpdateTime = Clamp<double>(inputUpdateTime, 0.0, 5.0);
 
 	if (ImGui::InputInt("Number of samples", &nrOfSamplers, 1, 10))
 		m_nrOfSamplers = Clamp<int>(nrOfSamplers, 0, 100);

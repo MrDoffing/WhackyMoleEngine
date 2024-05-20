@@ -10,7 +10,7 @@ private:
 	double m_timeTotal = 0;
 	PointLight m_light;
 	
-	physx::PxRigidActor* m_box;
+	physx::PxRigidActor* m_box = nullptr;
 
 	std::shared_ptr<SceneID> m_sceneId;
 
@@ -53,5 +53,4 @@ public:
 
 	void updateEnemies(double dt);
 	void updateBombs(double dt);
-	void updateMC();
 };

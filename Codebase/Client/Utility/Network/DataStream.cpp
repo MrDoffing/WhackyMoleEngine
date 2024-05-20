@@ -28,16 +28,39 @@ void DataStream::append(const void* data, std::size_t sizeInBytes)
     memcpy(m_bytes.data() + offset, data, sizeInBytes);
 }
 
+void DataStream::extract(void* data, std::size_t sizeInBytes)
+{
+    size_t readCount = sizeInBytes;
+    assertReadSize(readCount);
+    memcpy(data, m_bytes.data() + m_readLoc, readCount);
+    m_readLoc += readCount;
+}
+
 void DataStream::clear()
 {
     m_bytes.clear();
     m_readLoc = 0;
 }
 
+DataStream& DataStream::operator<<(const bool& val)
+{
+    BYTE b = (BYTE)val;
+    append<BYTE>(val);
+    return *this;
+}
+
+DataStream& DataStream::operator>>(bool& val)
+{
+    BYTE b;
+    extract<BYTE>(b);
+    val = (bool)b;
+    return *this;
+}
+
 DataStream& DataStream::operator<<(const std::string& val)
 {
     size_t count = val.length();
-    operator<<<size_t>(count);
+    append<size_t>(count);
     append(val.c_str(), count * sizeof(char));
     return *this;
 }
@@ -45,7 +68,7 @@ DataStream& DataStream::operator<<(const std::string& val)
 DataStream& DataStream::operator>>(std::string& val)
 {
     size_t count = 0;
-    operator>><size_t>(count);
+    extract<size_t>(count);
     size_t bytes = count * sizeof(char);
     assertReadSize(bytes);
     val.clear();
@@ -58,7 +81,7 @@ DataStream& DataStream::operator>>(std::string& val)
 DataStream& DataStream::operator<<(const std::wstring& val)
 {
     size_t count = val.length();
-    operator<<<size_t>(count);
+    append<size_t>(count);
     append(val.c_str(), count * sizeof(wchar_t));
     return *this;
 }
@@ -66,7 +89,7 @@ DataStream& DataStream::operator<<(const std::wstring& val)
 DataStream& DataStream::operator>>(std::wstring& val)
 {
     size_t count = 0;
-    operator>><size_t>(count);
+    extract<size_t>(count);
     size_t bytes = count * sizeof(wchar_t);
     assertReadSize(bytes);
     val.clear();

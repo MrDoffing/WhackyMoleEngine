@@ -174,7 +174,9 @@ void Mineral::setHitbox()
 	float3 up = this->getForward(); //It should be up but is acutally forward because blender :')
 	position += (up * 0.10f);
 
-	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), 0.14f, float3(0.5f, 0.5f, 0.5f));
+	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
+	physx::PxFilterData queryFilterData(FilterGroups::GROUP0 | FilterGroups::GROUP1, 0, 0, 0);
+	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), 0.14f, float3(0.5f, 0.5f, 0.5f), true, true, filterData, queryFilterData);
 	setActorPosition(position);
 }
 
@@ -262,6 +264,7 @@ void Mineral::spawnShards(int count)
 	}
 }
 
+//Full damage procedure including sound, particles and model
 void Mineral::takeDamage(int damage, bool networkDamage)
 {
 	float previousHealthFactor = (float)m_health / m_maxHealth;
@@ -273,19 +276,8 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 		AudioController::getInstance()->quickPlay3D(m_soundNames[soundIdx], getPosition());
 	}
 
-	m_health = Clamp<float>(m_health - damage, 0, m_maxHealth); // reduce health
 	shake();
-
-	float healthFactor = (float)m_health / m_maxHealth;
-	m_mesh.setColor(m_color * Map(healthFactor, 0, 1, 0.3f, 1));
-	scaleLightIntensity(Map(healthFactor, 0, 1, 0.3f, 1) * m_lightIntensity);
-	if (m_meshFrameNames.size() > 0) {
-		int nrOfFrames = (int)m_meshFrameNames.size();
-		int meshIdx = Clamp<int>((int)((1 - healthFactor) * nrOfFrames), 0, nrOfFrames - 1);
-		m_mesh.load(m_meshFrameNames[meshIdx]);
-
-		fillPipelineInstances();
-	}
+	damageMineralModel(damage);
 
 	if (!networkDamage)
 		Client::getInstance()->dealDamageToMineral(m_networkId, damage);
@@ -327,6 +319,22 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 		hitParticles->setScale(getScale());
 		hitParticles->burst();
 		hitParticles->markForDeletion(); // remove when done
+	}
+}
+
+//Only applies damage and updates model. 
+void Mineral::damageMineralModel(int damage)
+{
+	m_health = Clamp<float>(m_health - damage, 0, m_maxHealth); // reduce health
+	float healthFactor = (float)m_health / m_maxHealth;
+	m_mesh.setColor(m_color * Map(healthFactor, 0, 1, 0.3f, 1));
+	scaleLightIntensity(Map(healthFactor, 0, 1, 0.3f, 1) * m_lightIntensity);
+	if (m_meshFrameNames.size() > 0) {
+		int nrOfFrames = (int)m_meshFrameNames.size();
+		int meshIdx = Clamp<int>((int)((1 - healthFactor) * nrOfFrames), 0, nrOfFrames - 1);
+		m_mesh.load(m_meshFrameNames[meshIdx]);
+
+		fillPipelineInstances();
 	}
 }
 

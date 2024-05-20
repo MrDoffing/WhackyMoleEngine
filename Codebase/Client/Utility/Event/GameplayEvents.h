@@ -66,3 +66,26 @@ struct Event_ClaimedPowerupShard : TypedEvent<Event_ClaimedPowerupShard>
 	uint64_t clientId_claimer = UINT64_MAX; // ClientId
 	int nrOfMinerals = 0;
 };
+
+struct Event_TerrainDestruction : TypedEvent<Event_TerrainDestruction>
+{
+	float3 position;
+	float radius = 0;
+};
+
+struct CloseDepositStation : TypedEvent<CloseDepositStation>
+{
+	int stationId = -1;
+};
+
+struct MoveDepositStation : TypedEvent<MoveDepositStation>
+{
+	int stationId = -1;
+};
+
+struct DepositInfoEvent : TypedEvent<DepositInfoEvent>
+{
+	int stationId = -1;
+	int stationInventory = -1;
+	int stationCapacity = -1;
+};

@@ -103,6 +103,7 @@ bool D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight
 	GP::getInstance()->initialize();
 	Graphics::getInstance()->initilize(m_hMainWnd);
 	FontLoader::getInstance()->initilize();
+	AudioController::getInstance()->initilize();
 
 	Settings::loadAllSettings();
 
@@ -117,21 +118,23 @@ bool D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight
 
 		return false;
 	}
-	if (!SteamAPI_Init())
-	{
-		std::cout << "Fatal Error: Steam must be running to play this game (SteamAPI_Init() failed)." << std::endl;
-		return false;
-	}
-	// Ensure that the user has logged into Steam. This will always return true if the game is launched
-	// from Steam, but if Steam is at the login prompt when you run your game from the debugger, it
-	// will return false.
-	if (!SteamUser()->BLoggedOn())
-	{
-		std::cout << "Fatal Error: Steam user must be logged in to play this game (SteamUser()->BLoggedOn() returned false)." << std::endl;
-		return false;
-	}
 
-	SteamNetworkingSockets()->InitAuthentication(); // needed to connect to server
+	if (SteamAPI_Init())
+	{
+		// Ensure that the user has logged into Steam. This will always return true if the game is launched
+		// from Steam, but if Steam is at the login prompt when you run your game from the debugger, it
+		// will return false.
+		if (SteamUser()->BLoggedOn())
+		{
+			SteamNetworkingSockets()->InitAuthentication(); // needed to connect to server
+			Client::getInstance()->m_steamConnected = true;
+		}	
+		else
+			ErrorLogger::logError("Fatal Error: Steam user must be logged in to play this game (SteamUser()->BLoggedOn() returned false).");
+	}
+	else
+		ErrorLogger::logError("Fatal Error: Steam must be running to play this game (SteamAPI_Init() failed).");
+	
 
 	return true;
 }
@@ -160,6 +163,7 @@ int D3DGame::run()
 	bool showNetwork = false;
 	bool showSoundLab = false;
 	bool showAudioLogger = false;
+	bool showAudioSystem = false;
 
 	while (msg.message != WM_QUIT)
 	{
@@ -233,6 +237,7 @@ int D3DGame::run()
 						ImGui::Checkbox("Networking", &showNetwork);
 						ImGui::Checkbox("SoundLab", &showSoundLab);
 						ImGui::Checkbox("Audio Logger", &showAudioLogger);
+						ImGui::Checkbox("Audio System", &showAudioSystem);
 						ImGui::EndMenu();
 					}
 					ImGui::EndMainMenuBar();
@@ -310,6 +315,14 @@ int D3DGame::run()
 				if (ImGui::Begin("Audio Logger", &showAudioLogger, ImGuiWindowFlags_AlwaysAutoResize))
 				{
 					AudioLogger::getInstance()->imGuiProperties();
+				}
+				ImGui::End();
+			}
+			if (showAudioSystem)
+			{
+				if (ImGui::Begin("Audio System", &showAudioSystem, ImGuiWindowFlags_AlwaysAutoResize))
+				{
+					AudioController::getInstance()->imGuiProperties(dt);
 				}
 				ImGui::End();
 			}

@@ -145,7 +145,7 @@ private:
 	std::wstring m_dropDownTypeOptions[FlipThroughTypesMax][DropDownOptionsMax];
 
 	const int m_options[FlipThroughTypesMax][DropDownOptionsMax] = {
-	0,	8,	16,	32,	64, //Mineral density
+	0,	6,	12,	24,	48, //Mineral density
 	3,	10,	20,	30,	40, //Map size
 	0,	300,60,	30,	15, //Hot spot frequency (interval)
 	0,	60,	8,	2,	1 // Power up frequency (threshold)
@@ -337,6 +337,7 @@ private:
 	std::shared_ptr<UIGroup> m_setupTabContent;
 	std::shared_ptr<Button> m_setupTabButton;
 
+	std::shared_ptr<Button> m_addBotButton;
 	std::shared_ptr<Checkbox> m_teamsCheck;
 
 	std::shared_ptr<Text> m_seedOption;

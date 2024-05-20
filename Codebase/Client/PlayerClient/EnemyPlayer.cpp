@@ -6,6 +6,12 @@
 #include "Scene.h"
 #include "AnimatedModel.h"
 
+#include "Mineral.h"
+#include "MineralShard.h"
+#include "DepositStation.h"
+
+#include "IOHandler.h" // DEBUG
+
 void EnemyPlayer::setUpAnimationIds()
 {
 	////Mole mapping 
@@ -52,7 +58,7 @@ void EnemyPlayer::initMineralBagParticleSystem()
 {
 	if (!isLinked())
 	{
-		ErrorLogger::logError("Enemy not not linked to scene");
+		ErrorLogger::logError("Enemy not linked to scene");
 		return;
 	}
 	m_mineralBagParticleSystem = SceneItem::getScene()->createGameObject<ParticleSystem>();
@@ -86,7 +92,9 @@ void EnemyPlayer::onEvent(const Event* e)
 
 EnemyPlayer::EnemyPlayer(ClientID id, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
 {
-	attachCapsule(float3(), DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(0, 0, DirectX::XM_PIDIV2), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
+	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
+	physx::PxFilterData queryFilterData(FilterGroups::ALL, FilterGroups::GROUP0, 0, 0);
+	attachCapsule(float3(), DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(0, 0, DirectX::XM_PIDIV2), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f), filterData, queryFilterData);
 	setMass(10.0f);
 	setActorName("EnemyPlayer");
 	physicsActive(false);
@@ -125,10 +133,12 @@ EnemyPlayer::EnemyPlayer(ClientID id, std::string name, float3 pos, DirectX::Sim
 	else
 		setTeammate(false);
 
-	m_takeDamageSound.createSound("squeak");
-	m_deathSound.createSound("dogtoy");
-	m_quickPickDigSound.createSound("ChainsawActive");
-	m_quickPickIdleSound.createSound("ChainsawIdle");
+	m_takeDamageSound.setSound("squeak");
+	m_deathSound.setSound("dogtoy");
+	m_quickPickDigSound.setSound("ChainsawActive");
+	m_quickPickDigSound.setCulling(false);
+	m_quickPickIdleSound.setSound("ChainsawIdle");
+	m_quickPickIdleSound.setCulling(false);
 
 	EventListener::attach<Event_PowerupEffect>();
 }
@@ -152,10 +162,12 @@ EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), P
 	m_mesh_character.renderOutline(true);*/
 	setTeammate(false);
 
-	m_takeDamageSound.createSound("squeak");
-	m_deathSound.createSound("dogtoy");
-	m_quickPickDigSound.createSound("ChainsawActive");
-	m_quickPickIdleSound.createSound("ChainsawIdle");
+	m_takeDamageSound.setSound("squeak");
+	m_deathSound.setSound("dogtoy");
+	m_quickPickDigSound.setSound("ChainsawActive");
+	m_quickPickDigSound.setCulling(false);
+	m_quickPickIdleSound.setSound("ChainsawIdle");
+	m_quickPickIdleSound.setCulling(false);
 
 	m_targetPos = this->getPosition();
 }
@@ -209,13 +221,13 @@ void EnemyPlayer::playQuickPickSound(bool digging)
 {
 	if (digging)
 	{
-		m_quickPickIdleSound.pause();
+		m_quickPickIdleSound.stop();
 		m_quickPickDigSound.play(true);
 		m_quickPickDigSound.setPosition(getPosition());
 	}
 	else
 	{
-		m_quickPickDigSound.pause();
+		m_quickPickDigSound.stop();
 		m_quickPickIdleSound.play(true);
 		m_quickPickIdleSound.setPosition(getPosition());
 	}
@@ -224,10 +236,10 @@ void EnemyPlayer::playQuickPickSound(bool digging)
 void EnemyPlayer::pauseQuickPickSound()
 {
 	if (m_quickPickIdleSound.isPlaying())
-		m_quickPickIdleSound.pause();
+		m_quickPickIdleSound.stop();
 
 	if (m_quickPickDigSound.isPlaying())
-		m_quickPickDigSound.pause();
+		m_quickPickDigSound.stop();
 }
 
 ClientID EnemyPlayer::getClientID() const
@@ -248,7 +260,7 @@ void EnemyPlayer::setTeammate(bool state)
 	else
 	{
 		m_isTeammate = state;
-		m_animated_character.getOutline()->setColor(state ? m_teammateOutlineColor : m_color);
+		m_animated_character.getOutline()->setColor(m_color);
 		m_animated_character.getOutline()->setThickness(0.005f);
 		m_animated_character.getOutline()->hideBehindDepth(!state);
 		m_animated_character.getOutline()->setFilledState(false);
@@ -376,11 +388,6 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 
 	if (getPosition().z >= 0)
 	{
-		if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
-			m_animated_character.getOutline()->setColor(m_color);
-		else
-			m_animated_character.getOutline()->setColor(m_isTeammate ? m_teammateOutlineColor : m_color);
-
 		m_animated_character.getOutline()->setColor(m_color);
 		m_animated_character.draw();
 
@@ -434,10 +441,9 @@ void EnemyPlayer::update(double dt)
 		}
 	}
 
-	{ // interpolate to target position
-		float3 position = getPosition() + (m_targetPos - getPosition()) * (1.f - pow(0.000001f, (float)dt)); // move towards target (smooth and non-linear transition)
-		setPosition(position);
-	}
+	// interpolate to target position
+	float3 position = getPosition() + (m_targetPos - getPosition()) * (1.f - pow(0.000001f, (float)dt)); // move towards target (smooth and non-linear transition)
+	setPosition(position);
 
 	m_animated_character.setPosition(this->getPosition() + float3(0, -0.33f, 0));
 	float3 euler = VectorToEulerAngles(getForward());
@@ -552,14 +558,14 @@ void EnemyPlayer::update(double dt)
 	//	//Do something
 	//else
 	//	//Dont do something
-	
+
 	//m_infiniteGrappleTimer -= dt;
 	//if (m_infiniteGrappleTimer > 0.0)
 	//	//Do something
 	//else
 	//	//Dont do something
 	//m_enemyOnScannerTimer -= dt;
-	
+
 	//if(m_enemyOnScannerTimer > 0.f)
 	//	// do something
 	//else
@@ -576,7 +582,12 @@ void EnemyPlayer::setColor(float3 color)
 {
 	m_color = color;
 	m_animated_character.setColor(color);
-	m_animated_character.getOutline()->setColor(isTeammate() ? m_teammateOutlineColor : color);
+	m_animated_character.getOutline()->setColor(color);
+}
+
+float3 EnemyPlayer::getColor() const
+{
+	return m_color;
 }
 
 std::string EnemyPlayer::getPlayerName() const
@@ -592,6 +603,41 @@ ClientID EnemyPlayer::getServerId()
 void EnemyPlayer::setHit(bool hit)
 {
 	m_hit = hit;
+}
+
+GameObject* EnemyPlayer::getObject()
+{
+	return static_cast<GameObject*>(this);
+}
+
+float EnemyPlayer::getMaxHealth() const
+{
+	return 100.0f;
+}
+
+float EnemyPlayer::getHealth() const
+{
+	return m_health;
+}
+
+int EnemyPlayer::getBagScore() const
+{
+	return m_scoreInv;
+}
+
+int EnemyPlayer::getBankScore() const
+{
+	return 0;
+}
+
+bool EnemyPlayer::isAlive() const
+{
+	return m_health > 0.f;
+}
+
+void EnemyPlayer::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType)
+{
+	Client::getInstance()->dealDamageToPlayer(getServerId(), damage, sourceID, damageType);
 }
 
 void EnemyPlayer::setScoreInv(int score)
@@ -610,9 +656,6 @@ void EnemyPlayer::setScoreInv(int score)
 		}
 		m_depositEffect.setTarget(stations->at(closest)->getPosition() + float3(0, 0.2f, 0));
 		m_depositEffect.setIfDepositing(true);
-
-		// Store minerals in deposit for pile animation.
-		stations->at(closest)->storeMinerals(m_scoreInv - score);
 	}
 
 	m_scoreInv = score;
