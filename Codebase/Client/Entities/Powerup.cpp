@@ -273,7 +273,7 @@ void PowerupBox::takeDamage(int damage, bool networkDamage)
 		m_meshMineral.load(m_meshFrameNamesMineral[meshIdx]);
 		fillPipeLineInstances();
 
-		m_light.setRadius(c_lightIntensityOrigin * (1.f + meshIdx * 0.3f)); // make light stronger as shell breaks
+		m_light.setIntensity(c_lightIntensityOrigin * (1.f + meshIdx * 0.3f)); // make light stronger as shell breaks
 	}
 
 	// On death
