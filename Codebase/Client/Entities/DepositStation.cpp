@@ -320,7 +320,7 @@ void DepositStation::_draw(const float4x4& matrix)
 	}
 }
 
-DepositStation::DepositStation(float3 position, float mapHeight, int stationId) : GameObject(Identifier::GetClassID<DepositStation>(), PhysicsType::Static)
+DepositStation::DepositStation(float3 position, float mapHeight, int stationId) : GameObject(Identifier::GetClassID<DepositStation>(), PhysicsType::Static, false)
 {
 	Taggable::attachTag(Tag_IconDrawable);
 
