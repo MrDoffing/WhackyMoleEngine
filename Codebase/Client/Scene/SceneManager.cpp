@@ -1021,12 +1021,6 @@ void SceneManager::update(double dt)
 	m_scene.m_mc->updateCubesPhysicsActive();
 	Profiler::stop();
 
-	// Update all gameobjects in scene
-	m_scene.update(dt);
-
-	m_stationLocaliser.update(dt);
-	m_bombWarnings.update(dt);
-
 #if DEV_MODE
 	static bool showSceneProperties = false;
 	static bool showReverbSettings = false;

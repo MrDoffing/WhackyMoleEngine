@@ -308,8 +308,6 @@ void Scene::draw()
 
 	for (size_t i = 0; i < m_enemyDummies.size(); i++)
 		m_enemyDummies[i]->draw();
-	for (size_t i = 0; i < m_explodingLights.size(); i++)
-		m_explodingLights.at(i).m_expLight.draw();
 
 	{ // Draw gameobjects in scene
 		// get camera
