@@ -125,7 +125,7 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 		calcFoamMaterial(triPos, norm,
 			componentColor[(UINT8)VoxelSubType::Foam],
 			componentRoughness[(UINT8)VoxelSubType::Foam]);
-		
+
 		// Set triangle data
 		for (int ip = 0; ip < 3; ip++)
 		{
@@ -293,7 +293,7 @@ void MarchingCube::calcDirtMaterial(float3 tri, float3 normal, float3& outColor,
 		float mix = Clamp<float>(Map(dotUp, ceilingDotThreshold - 0.1f, ceilingDotThreshold + 0.1f, 0, 1), 0, 1);
 		color = Lerp<float3>(ceilColor, wallColor, mix);
 	}
-	color *= RandomFloat(0.98f, 1.02f); // slight bump to color
+	//color *= RandomFloat(0.98f, 1.02f); // slight bump to color
 	// Roughness
 	float floorRoughness = 1.0f;
 	float wallAndCeilRoughness = 0.5f;
@@ -305,7 +305,7 @@ void MarchingCube::calcDirtMaterial(float3 tri, float3 normal, float3& outColor,
 
 void MarchingCube::calcBedrockMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness) {
 	float3 color = float3::One * 0.2f;
-	color *= RandomFloat(0.9f, 1.1f); // slight bump to color
+	//color *= RandomFloat(0.9f, 1.1f); // slight bump to color
 	float roughness = 0.3f;
 
 	outColor = color;
@@ -314,7 +314,7 @@ void MarchingCube::calcBedrockMaterial(float3 tri, float3 normal, float3& outCol
 
 void MarchingCube::calcMineralMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness) {
 	float3 color = float3(0, 0, 1.f);
-	color *= RandomFloat(0.9f, 1.1f); // slight bump to color
+	//color *= RandomFloat(0.9f, 1.1f); // slight bump to color
 	float roughness = 0.3f;
 
 	outColor = color;
@@ -324,7 +324,7 @@ void MarchingCube::calcMineralMaterial(float3 tri, float3 normal, float3& outCol
 void MarchingCube::calcFoamMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness) {
 	float3 color = float3(0.9f, 0.8f, 0.f);
 	//color *= RandomFloat(0.9f, 1.1f); // slight bump to color
-	float roughness = 0.3f;
+	float roughness = -1100.3f;			// tillfällig fullösning deluxe. bestämmer shading funktion i marchingcube pixelshader. 
 
 	outColor = color;
 	outRoughness = roughness;

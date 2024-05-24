@@ -11,6 +11,8 @@ struct v2p
 {
     float4 hPos : SV_Position;
     float4 vPos : VIEW_POSITION;
+    float4 wPos : WORLD_POSITION;
+    float3 wNormal : WORLD_NORMAL;
     float3 vNormal : NORMAL;
     float3 color : COLOR0;
     float roughness : ROUGHNESS;
@@ -52,8 +54,9 @@ float easeOutCubic(float x)
 v2p main(input ip)
 {
     v2p output;
-    output.vPos = mul(float4(ip.pos, 1), cb_worldMatrix); // world space
-    output.vNormal = mul(float4(ip.norm, 0), cb_worldInvTransMatrix).xyz; // world space
+    
+    output.wPos = mul(float4(ip.pos, 1), cb_worldMatrix); // world space
+    output.wNormal = mul(float4(ip.norm, 0), cb_worldInvTransMatrix).xyz; // world space
     output.color = ip.color;
     output.roughness = ip.roughness;
     output.metallicness = ip.metallicness;
@@ -81,10 +84,10 @@ v2p main(input ip)
     //}
     
     
-    output.vPos = mul(output.vPos, cb_viewMatrix); // view space
+    output.vPos = mul(output.wPos, cb_viewMatrix); // view space
     output.hPos = mul(output.vPos, cb_projMatrix); // homogenous space
     
-    output.vNormal = mul(float4(output.vNormal, 0), cb_viewMatrix).xyz; // view space
+    output.vNormal = mul(float4(output.wNormal, 0), cb_viewMatrix).xyz; // view space
     output.vNormal = normalize(output.vNormal);
     
     return output;
