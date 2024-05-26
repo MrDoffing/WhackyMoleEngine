@@ -31,3 +31,8 @@ void GlobalCBuffer::setMapHeight(float mapHeight)
 {
 	m_cb.mapHeight = mapHeight;
 }
+
+float4& GlobalCBuffer::getTest()
+{
+	return m_cb.test;
+}

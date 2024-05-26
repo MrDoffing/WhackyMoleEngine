@@ -39,6 +39,8 @@ cbuffer GlobalBuffer : register(b13)
     float cb_time;
     float cb_mapHeight;
     float2 padding;
+    
+    float4 cb_test;     // good to use with prototyping through ImGui tab
 }
 
 float noise(float3 p)
@@ -123,9 +125,11 @@ ColorCalcOutut colorCalcRock(v2p ip)
     float3 scaledPos = fragPos * noiseScale;
     float rockTexture = fbm(scaledPos * rockScale);
     float mossTexture = fbm(scaledPos * mossScale);
-    
+        
     mossTexture = stepify(mossTexture, 10);
     rockTexture = stepify(rockTexture, 4);
+    
+    rockTexture = lerp(rockTexture, 1.f, 0.3f); // make brighter
     
     //float mossFactor = mossTexture;
     float mossFactor = step(mossThreshold, mossTexture);
