@@ -17,6 +17,7 @@ struct v2p
     float metallicness : METALLICNESS;
     float4 wPos : WORLD_POSITION;
     float3 wNormal : WORLD_NORMAL;
+    float drawMoss : DRAWMOSS;
 };
 
 cbuffer matrixBuffer : register(b0)
@@ -39,6 +40,8 @@ cbuffer terrainColor : register(b2)
     float2 cb_colorLimits;
     float cb_terrainHightInv;
     float cb_padding;
+    
+    float4 cb_diggHoles[20];
 }
 
 float easeInCubic(float x)
@@ -49,6 +52,32 @@ float easeInCubic(float x)
 float easeOutCubic(float x)
 {
     return 1 - pow(1 - x, 3);
+}
+
+float pointInSphere(float3 p, float3 sphereCenter, float sphereRadius)
+{
+    // Calculate the distance from the point to the center of the sphere
+    float distanceToCenter = length(p - sphereCenter);
+
+    // Check if the point is within the sphere
+    if (distanceToCenter > sphereRadius)
+    {
+        // Point is outside the sphere
+        return 1.0;
+    }
+
+    // Compute the normalized distance to the border
+    float normalizedDistance = distanceToCenter / sphereRadius;
+
+    return normalizedDistance;
+}
+
+float stepify(float value, int steps)
+{
+    value = steps * value;
+    value = round(value);
+    value /= steps;
+    return value;
 }
 
 v2p main(input ip)
@@ -89,6 +118,19 @@ v2p main(input ip)
     
     output.vNormal = mul(float4(output.wNormal, 0), cb_viewMatrix).xyz; // view space
     output.vNormal = normalize(output.vNormal);
+    
+    float drawMoss = 1.f;
+    for (int i = 0; i < 20; i++)
+    {
+        if (cb_diggHoles[i].w == 0)
+            continue;
+        
+        float v = pointInSphere(output.wPos.xyz, cb_diggHoles[i].xyz, cb_diggHoles[i].w);
+        v = pow(v, 3);        
+
+        drawMoss = min(drawMoss, v);
+    }
+    output.drawMoss = drawMoss;
     
     return output;
 }

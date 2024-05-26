@@ -1,3 +1,5 @@
+float NR_DIGGHOLES = 20;
+
 struct DeferredViews
 {
     float4 albedo : SV_TARGET0;
@@ -17,7 +19,20 @@ struct v2p
     float metallicness : METALLICNESS;
     float4 wPos : WORLD_POSITION;
     float3 wNormal : WORLD_NORMAL;
+    float drawMoss : DRAWMOSS;
 };
+
+cbuffer terrainColor : register(b2)
+{
+    float4 cb_colorFloor[4];
+    float4 cb_colorWall[4];
+    float4 cb_colorCeil[4];
+    float2 cb_colorLimits;
+    float cb_terrainHightInv;
+    float cb_padding;
+    
+    float4 cb_diggHoles[20];
+}
 
 cbuffer GlobalBuffer : register(b13)
 {
@@ -114,7 +129,9 @@ ColorCalcOutut colorCalcRock(v2p ip)
     
     //float mossFactor = mossTexture;
     float mossFactor = step(mossThreshold, mossTexture);
+    mossFactor *= ip.drawMoss;
     mossFactor = stepify(mossFactor, 4);
+    
     float3 finalColor = lerp(rockColor * rockTexture, mossColor * mossTexture, mossFactor);
     
     ColorCalcOutut op;

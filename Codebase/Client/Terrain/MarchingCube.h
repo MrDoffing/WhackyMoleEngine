@@ -9,7 +9,7 @@
 #include "MCVoxel.h"
 
 class Physics;
-
+#define NR_DIGGHOLES 20
 struct VoronoiPoint {
 	float3 pos;
 	float3 color;
@@ -23,6 +23,8 @@ struct TerrainColor
 	float2 colorLimits;
 	float  terrainHightInverted = 0;
 	float  padding = 0;
+
+	float4 diggHoles[NR_DIGGHOLES];
 };
 
 class MarchingCube : public DrawableObject

@@ -269,6 +269,11 @@ void MarchingCubeHandler::initTerrainColorData()
 	m_terrainColorData.colorLimits = float2(0.663f, 0.461f);
 	m_terrainColorData.terrainHightInverted = 1 / getScale().y;
 
+	for (int i = 0; i < NR_DIGGHOLES; i++)
+	{
+		m_cbuffer_terrainColor.diggHoles[i] = float4(0.f);
+	}
+
 	m_cbuffer_terrainColor.set(m_terrainColorData);
 	m_cbuffer_terrainColor.updateBuffer();
 
@@ -405,6 +410,12 @@ void MarchingCubeHandler::_update(double dt)
 		m_cbuffer_scannerProperties.transparency = alpha;
 	}
 	m_cbuffer_scannerProperties.timer += (float)dt;
+
+	for (int i = 0; i < NR_DIGGHOLES; i++)
+	{
+		m_cbuffer_terrainColor.diggHoles[i].w = max(m_cbuffer_terrainColor.diggHoles[i].w - dt * m_diggHoleTimeModifier, 0.f);
+	}
+	m_cbuffer_terrainColor.updateBuffer();
 }
 
 void MarchingCubeHandler::read_sceneNode_internal(std::ifstream& file)
@@ -493,6 +504,14 @@ void MarchingCubeHandler::eraseDecor_sphere(float3 worldPos, float radius)
 			}
 		}
 	}
+}
+
+void MarchingCubeHandler::addDiggHole(float3 worldPos, float radius)
+{
+	m_cbuffer_terrainColor.diggHoles[m_diggHoleIndex] = float4(worldPos.x, worldPos.y, worldPos.z, radius * m_diggHoleRadiusModifier);
+
+	m_diggHoleIndex++;
+	m_diggHoleIndex %= NR_DIGGHOLES;
 }
 
 float3 MarchingCubeHandler::getDataFieldFlow(float3 worldPos, float localGridStepSize)
@@ -1503,6 +1522,7 @@ void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float
 
 	// destroy decor
 	eraseDecor_sphere(worldPos, worldRadius);
+	addDiggHole(worldPos, worldRadius);
 }
 
 void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float smoothingDataRange, std::array<float, (UINT8)VoxelSubType::LENGTH>& destroyedComponents)
@@ -1554,6 +1574,7 @@ void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float
 
 	// destroy decor
 	eraseDecor_sphere(worldPos, worldRadius);
+	addDiggHole(worldPos, worldRadius);
 }
 
 void MarchingCubeHandler::damageCylinder(float3 pos, float radius, float height, UINT8 strength)

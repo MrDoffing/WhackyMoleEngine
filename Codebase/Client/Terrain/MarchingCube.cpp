@@ -238,6 +238,7 @@ void MarchingCube::fillPipelineInstances()
 void MarchingCube::bindColorBuffer(ConstantBuffer<TerrainColor>& cbuffer)
 {
 	m_pipelineInstance_terrain->setConstantBuffer(2, cbuffer, PipelineStage::Stage_Vertex);
+	m_pipelineInstance_terrain->setConstantBuffer(2, cbuffer, PipelineStage::Stage_Fragment);
 }
 
 void MarchingCube::_draw(const float4x4& matrix)
@@ -324,7 +325,7 @@ void MarchingCube::calcMineralMaterial(float3 tri, float3 normal, float3& outCol
 void MarchingCube::calcFoamMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness) {
 	float3 color = float3(0.9f, 0.8f, 0.f);
 	//color *= RandomFloat(0.9f, 1.1f); // slight bump to color
-	float roughness = -1100.3f;			// tillfällig fullösning deluxe. bestämmer shading funktion i marchingcube pixelshader. 
+	float roughness = -1.f;			// tillfällig fullösning deluxe. bestämmer shading funktion i marchingcube pixelshader. 
 
 	outColor = color;
 	outRoughness = roughness;

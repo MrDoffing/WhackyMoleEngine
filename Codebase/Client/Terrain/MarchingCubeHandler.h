@@ -62,6 +62,9 @@ private:
 	// Colors	(depricated since Nathanael's voronoi colors in vertices)
 	ConstantBuffer<TerrainColor> m_cbuffer_terrainColor;
 	TerrainColor m_terrainColorData;
+	float m_diggHoleRadiusModifier = 2.f;
+	float m_diggHoleTimeModifier = 0.05f;
+	int m_diggHoleIndex = 0;
 
 	// Scanner
 	enum ScannerState {
@@ -135,6 +138,7 @@ private:
 	float3 getTerrainColorFromLocalPosition(float3 localPosition, float3 normal);
 
 	void eraseDecor_sphere(float3 worldPos, float radius);
+	void addDiggHole(float3 worldPos, float radius);
 
 public:
 	MarchingCubeHandler();
