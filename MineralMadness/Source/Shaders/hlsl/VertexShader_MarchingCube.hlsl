@@ -11,12 +11,12 @@ struct v2p
 {
     float4 hPos : SV_Position;
     float4 vPos : VIEW_POSITION;
-    float4 wPos : WORLD_POSITION;
-    float3 wNormal : WORLD_NORMAL;
     float3 vNormal : NORMAL;
     float3 color : COLOR0;
     float roughness : ROUGHNESS;
     float metallicness : METALLICNESS;
+    float4 wPos : WORLD_POSITION;
+    float3 wNormal : WORLD_NORMAL;
 };
 
 cbuffer matrixBuffer : register(b0)

@@ -6,6 +6,7 @@
 #include "EnemyHealthbar.h"
 #include "ThreadedResource.h"
 #include "Sound.h"
+#include "GlobalCBuffer.h"
 
 /*
  Acts as an interface for a scene.
@@ -71,6 +72,8 @@ private:
 
 	//int m_powerupBoxesSpawned = 0;
 	//int m_powerupsSpawned = 0;
+
+	GlobalCBuffer m_globalCBuffer;
 
 	void gameModeUpdate(IO* io, float dt);
 	void updateEnemies(double dt);

@@ -1013,6 +1013,8 @@ void SceneManager::update(double dt)
 		}
 	}
 
+	m_globalCBuffer.update(dt);
+
 	// Uncomment to test pickups
 	//static double time = 0;
 	//time += dt;
@@ -1098,6 +1100,8 @@ void SceneManager::createCave()
 		m_caveCreated = true;
 		m_syncedCaveCreated = false;
 	}
+
+	m_globalCBuffer.setMapHeight(caveScale);
 }
 
 SceneManager::SceneManager()

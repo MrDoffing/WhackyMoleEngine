@@ -11,14 +11,20 @@ struct v2p
 {
     float4 hPos : SV_Position;
     float4 vPos : VIEW_POSITION;
-    float4 wPos : WORLD_POSITION;
-    float3 wNormal : WORLD_NORMAL;
     float3 vNormal : NORMAL;
     float3 color : COLOR0;
     float roughness : ROUGHNESS;
     float metallicness : METALLICNESS;
+    float4 wPos : WORLD_POSITION;
+    float3 wNormal : WORLD_NORMAL;
 };
 
+cbuffer GlobalBuffer : register(b13)
+{
+    float cb_time;
+    float cb_mapHeight;
+    float2 padding;
+}
 
 float noise(float3 p)
 {
@@ -91,7 +97,7 @@ ColorCalcOutut colorCalcRock(v2p ip)
     float rockScale = 1.5f; // Scale of the rock pattern
     
     float mossThreshold = 0.5f; // Threshold to determine moss coverage
-    float heightValue = ip.wPos.y / 20;
+    float heightValue = ip.wPos.y / cb_mapHeight;
     mossThreshold = lerp(.6f, .4f, heightValue);
     float angleValue = dot(float3(0, 1, 0), ip.wNormal);
     angleValue = angleValue * 0.5f + 0.5f; // map from [-1,1] to [0,1]
@@ -124,6 +130,7 @@ ColorCalcOutut colorCalcFoam(v2p ip)
     float3 foamColor = float3(0.9f, 0.2f, 0.f);
     
     float3 scaledPos = ip.wPos * noiseScale;
+    scaledPos.y += cb_time * 0.2f;
     float foamTexture = fbm(scaledPos);
     
     int steps = 4;
