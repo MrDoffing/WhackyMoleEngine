@@ -1,0 +1,45 @@
+#pragma once
+#include "MeleeTool.h"
+#include "DrawableAnimation.h"
+
+class PickaxeTool : public MeleeTool
+{
+private:
+	enum class State {
+		Idle,
+		Digging
+	};
+	enum class AnimationId {
+		Idle,
+		Dig1,
+		Dig2,
+		Dig3,
+		LENGTH
+	};
+	State m_state = State::Idle;
+	AnimationId m_animId = AnimationId::Idle;
+
+	bool m_digActionPressed = false;
+	DrawableAnimation m_animation;
+	float m_hitThresholdForAnimation = 10.f / 60.f; // hit is on 10:th frame. Animation is 60 hz.
+
+private:
+	AnimationId getAnimationIdFromState(State state) const;
+	void setAnimation(AnimationId id);
+	void setState(State state);
+
+	void _draw(const float4x4& matrix) override;
+	void _update(double dt) override;
+
+public:
+
+	/* Public ExplosionTool Interface */
+	bool isActive() const override;
+	void updateInteraction(double dt) override;
+	void reset() override;
+	/* ------------------------------ */
+
+	void onInitilization() override;
+
+	PickaxeTool();
+};

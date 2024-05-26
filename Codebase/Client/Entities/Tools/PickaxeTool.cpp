@@ -1,0 +1,112 @@
+#include "pch.h"
+#include "PickaxeTool.h"
+#include "Scene.h"
+#include "Controls.h"
+
+void PickaxeTool::_draw(const float4x4& matrix)
+{
+	m_animation.draw(matrix);
+}
+
+void PickaxeTool::_update(double dt)
+{
+	// update state
+	switch (m_state)
+	{
+	case State::Idle:
+		if (m_digActionPressed) {
+			setState(State::Digging);
+		}
+		else if (!m_animation.isOngoing()) {
+			setAnimation(getAnimationIdFromState(m_state));
+		}
+		break;
+	case State::Digging:
+		if (!m_animation.isOngoing()) {
+			if (m_digActionPressed) {
+				setAnimation(getAnimationIdFromState(m_state));
+			}
+			else {
+				setState(State::Idle);
+			}
+		}
+		break;
+	}
+
+	// update animation
+	float preAnimationTime = m_animation.getAnimationTime();
+	m_animation.setAnimationSpeed(getStats().speed);
+	m_animation.update(dt);
+
+	// update strike state
+	if (m_state == State::Digging && preAnimationTime < m_hitThresholdForAnimation && m_animation.getAnimationTime() >= m_hitThresholdForAnimation) {
+		// hit world
+		hitWorld();
+	}
+}
+
+PickaxeTool::AnimationId PickaxeTool::getAnimationIdFromState(State state) const
+{
+	switch (state)
+	{
+	case State::Idle:
+		return AnimationId::Idle;
+		break;
+	case State::Digging:
+		return (AnimationId)RandomInt((int)AnimationId::Dig1, (int)AnimationId::LENGTH - 1);
+		break;
+	}
+	return AnimationId::Idle;
+}
+
+void PickaxeTool::setAnimation(AnimationId id)
+{
+	m_animId = id;
+	m_animation.setAnimation((int)id, 1.f);
+}
+
+void PickaxeTool::setState(State state)
+{
+	m_state = state;
+	setAnimation(getAnimationIdFromState(state));
+}
+
+bool PickaxeTool::isActive() const
+{
+	return m_state != State::Idle;
+}
+
+void PickaxeTool::updateInteraction(double dt)
+{
+	m_digActionPressed = (Controls::controlDown(Controls::DIG) && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE);
+}
+
+void PickaxeTool::reset()
+{
+}
+
+void PickaxeTool::onInitilization()
+{
+	MeleeTool::onInitilization();
+
+	m_animation.load("PickaxeAnimated.fbx");
+	m_animation.setAnimation(0);
+	m_animation.setRenderingSpace(
+		DrawableAnimation::RenderingSpace::WorldSpace |
+		DrawableAnimation::RenderingSpace::ViewSpace);
+}
+
+PickaxeTool::PickaxeTool()
+	: MeleeTool(MeleeToolType::Pickaxe)
+{
+	MeleeToolSettings toolSettings;
+	toolSettings.sweepHitSphereRadius = 0.2f; // sweep sphere radius
+	toolSettings.sweepOffset = 0.05f; // sweep offset from origin position
+	toolSettings.sweepRange = 0.6f; // sweep distance
+	toolSettings.damage = 30.f; // damage per hit
+	toolSettings.hitRange = 0.84f; // max raycast distance (used when raycasting against bugs)
+	toolSettings.speed = 1.f; // animation speed
+	toolSettings.digRadius = 0.4f; // terrain destruction radius
+	toolSettings.knockbackStrength = 2.f;
+	MeleeTool::setStats(toolSettings);
+}
