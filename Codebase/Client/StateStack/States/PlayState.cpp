@@ -656,7 +656,7 @@ void PlayState::update(double dt)
 
 		if (m_gameWon)
 		{
-			m_postMatchDelayTimer -= dt;
+			m_postMatchDelayTimer -= (float)dt;
 
 			if (m_postMatchDelayTimer <= 0)
 			{

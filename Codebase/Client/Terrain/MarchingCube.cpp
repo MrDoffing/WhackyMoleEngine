@@ -111,8 +111,8 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 
 		// Calc materials (Per triangle coloring)
 		float3 triPos = (tri[0] + tri[1] + tri[2]) / 3.f;
-		float3 componentColor[(UINT8)VoxelSubType::LENGTH];
-		float componentRoughness[(UINT8)VoxelSubType::LENGTH];
+		float3 componentColor[(UINT8)VoxelSubType::LENGTH] = {float3(1.f, 0.f, 1.f)};
+		float componentRoughness[(UINT8)VoxelSubType::LENGTH] = {0.f};
 		calcDirtMaterial(triPos, norm,
 			componentColor[(UINT8)VoxelSubType::Dirt],
 			componentRoughness[(UINT8)VoxelSubType::Dirt]);

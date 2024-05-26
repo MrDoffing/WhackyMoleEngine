@@ -59,7 +59,7 @@ private:
 	float m_surfaceValue; // is right now hardcoded both here and in MarchingCube
 	float m_destroyValue; // is right now hardcoded both here and in MarchingCube
 
-	// Colors
+	// Colors	(depricated since Nathanael's voronoi colors in vertices)
 	ConstantBuffer<TerrainColor> m_cbuffer_terrainColor;
 	TerrainColor m_terrainColorData;
 
@@ -223,7 +223,7 @@ public:
 	// check terrain (maybe used for terrain interactions)
 	// Returns normalized value of estimated terrain on point between [0, 1].
 	float getTerrainValue(float3 worldPos) const;
-	bool isInGround(float3 worldPos);
+	bool isInGround(float3 worldPos) const;
 	bool isOnEdge(int3 nodeIndex) const;
 	bool isOnEdge(float3 worldPos) const;
 	// returns average normalized node value in sphere area
@@ -231,7 +231,7 @@ public:
 	bool findWalkablePosInArea(float3 worldPosition, float worldRadius, float angleThreshold, float3& walkablePos);
 
 	float getTriangleMeshSize();
-	float getTerrainDataSize();
+	float getTerrainDataSize() const;
 
 	// Sets the physics of cubes near bombs active. 
 	void updateCubesPhysicsActive();
@@ -248,7 +248,6 @@ public:
 	bool isWaitingForScannerCooldown() const;
 	void setScannerPowerupState(bool state);
 
-	float3 getTerrainColor() const;
 	void relayColorToGraphics();
 };
 

@@ -857,7 +857,7 @@ bool MarchingCubeHandler::raycast_localSpace(float3 rayPosition, float3 rayDirec
 void MarchingCubeHandler::initCubes()
 {
 	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
-	int3 startDataPos;
+	int3 startDataPos(0);
 
 	float3 worldStride(float3(1, 1, 1) / s_nrCubes);
 
@@ -1681,11 +1681,11 @@ void MarchingCubeHandler::addFoamPlatform(float3 worldPos, float radius, float h
 					const float foamMax = 180.f;
 					if (v.getComponent(VoxelSubType::Foam) > foamThreshold)
 						continue;
-					newValue = min(newValue, foamMax);
+					newValue = min(newValue, (UINT8)foamMax);
 
 					// clamp outer radius to make more round
 					float maxValueFalloff = falloff; // might experiment with spacially modified fallof for a slightly more bumpy perimiter
-					newValue = min(newValue, foamMax * falloff);
+					newValue = min(newValue, (UINT8)(foamMax * falloff));
 
 					v.setComponent(VoxelSubType::Foam, newValue);
 					setTerrainPixel(ix, iy, iz, v);
@@ -1709,7 +1709,7 @@ float MarchingCubeHandler::getTerrainValue(float3 worldPos) const
 	return (float)getTerrainPixel(pos).getMass() / 255.f;
 }
 
-bool MarchingCubeHandler::isInGround(float3 worldPos)
+bool MarchingCubeHandler::isInGround(float3 worldPos) const
 {
 	return getTerrainValue(worldPos) > (1.f - m_surfaceValue / 255.f);
 }
@@ -1761,7 +1761,7 @@ float MarchingCubeHandler::getTriangleMeshSize()
 	return size * sizeof(float3) * 2;
 }
 
-float MarchingCubeHandler::getTerrainDataSize()
+float MarchingCubeHandler::getTerrainDataSize() const
 {
 	return (float)m_totalSize * sizeof(MCVoxel);
 }
@@ -1897,11 +1897,6 @@ void MarchingCubeHandler::setScannerPowerupState(bool state)
 	m_scannerUnlimitedCooldown = state;
 	m_scannerCooldown = 0.f;
 	m_scannerMaxDistance = (state ? m_scannerPowerupMaxDistance : m_scannerBaseMaxDistance);
-}
-
-float3 MarchingCubeHandler::getTerrainColor() const
-{
-	return float3(m_cbuffer_terrainColor.colorCeil->x, m_cbuffer_terrainColor.colorCeil->y, m_cbuffer_terrainColor.colorCeil->z);
 }
 
 void MarchingCubeHandler::relayColorToGraphics()
