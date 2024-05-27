@@ -313,13 +313,7 @@ void Scene::draw()
 	Profiler::start("MarchingCube");
 	m_mc->draw();
 	Profiler::stop(); // MarchingCube
-	m_player.draw();
-
-	if (m_heldDynamite != nullptr)
-		m_heldDynamite->draw();
-
-	for (size_t i = 0; i < m_enemyDummies.size(); i++)
-		m_enemyDummies[i]->draw();
+	m_player->draw();
 
 	{ // Draw gameobjects in scene
 		// get camera
