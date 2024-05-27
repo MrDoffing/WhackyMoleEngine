@@ -526,7 +526,8 @@ void Client::onMessage(int id, DataStream receivedPacket)
 	else if (type == ServerToClient::packageType::GameOver)
 	{
 		resetReadySet();
-		m_gameState = ClientGameState::scoreboard;
+		GameOverEvent e;
+		e.dispatch();
 	}
 	else if (type == ServerToClient::packageType::ScoreBoard)
 	{

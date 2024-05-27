@@ -91,4 +91,6 @@ public:
 	void setTimeLimit(float t);
 	void setTimeRemaining(double t);
 
+	void endGame();
+
 };

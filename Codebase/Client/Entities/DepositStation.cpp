@@ -304,8 +304,11 @@ void DepositStation::_draw(const float4x4& matrix)
 
 		m_pileAnimation.draw(matrix);
 
-	for (size_t i = 0; i < 2; i++)
-		m_spotLightMesh[i].draw();
+		for (size_t i = 0; i < 2; i++)
+		{
+			m_spotLight[i].draw();
+			m_spotLightMesh[i].draw();
+		}
 
 		// draw chain	
 		Transformation t;
@@ -322,6 +325,8 @@ void DepositStation::_draw(const float4x4& matrix)
 
 DepositStation::DepositStation(float3 position, float mapHeight, int stationId) : GameObject(Identifier::GetClassID<DepositStation>(), PhysicsType::Static, false)
 {
+	EventListener::attach<GameOverEvent>();
+
 	Taggable::attachTag(Tag_IconDrawable);
 
 	m_withinDistance = false;
@@ -483,4 +488,14 @@ bool DepositStation::raycast(float3 rayPosition, float3 rayDirection, float& dis
 	m_mesh.setRotation(getRotation());
 	m_mesh.setScale(getScale());
 	return m_mesh.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
+}
+
+void DepositStation::onEvent(const Event* e)
+{
+	EventID id = e->getID();
+	if (GameOverEvent::getEventID() == id)
+	{
+		if (m_active)
+			closeStation();
+	}
 }

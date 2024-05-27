@@ -309,15 +309,16 @@ void Lobby::sendDataToPlayers()
 
 			m_inLobby = true;
 			m_inGame = false;
-			m_game->resetGame();
+			m_game->endGame();
 			m_lobbySettings.seed = rand();
 
 			// reset ready status
 			for (int i = 0; i < m_lobbyPlayers->size(); i++)
 				m_lobbyPlayers->at(i)->setReadyStatus(false);
 
-			packetList.push_back(DataStream() << ServerToClient::packageType::GameOver);
 			packetList.push_back(DataStream() << ServerToClient::packageType::ScoreBoard << tempScoreBoard);
+			packetList.push_back(DataStream() << ServerToClient::packageType::GameOver);
+			
 		}
 
 		if (m_inLobby)
