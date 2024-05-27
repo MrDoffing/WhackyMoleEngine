@@ -8,6 +8,7 @@
 #include "LightSourceObject.h"
 #include "ObjectBranch.h"
 #include "Mineral.h"
+#include "ParticleSystem.h"
 
 IdentifierInstantiator IdentifierInstantiator::m_this;
 
@@ -22,6 +23,7 @@ IdentifierInstantiator::IdentifierInstantiator()
 	registerClass<ObjectBranch>();
 	registerClass<ObjectRoot>();
 	registerClass<Mineral>();
+	registerClass<ParticleSystem>();
 }
 
 std::shared_ptr<GameObject> IdentifierInstantiator::Create(ClassID cid)

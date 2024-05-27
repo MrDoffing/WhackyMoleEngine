@@ -104,7 +104,7 @@ void ParticleCache::refreshParticle(size_t idx, const ParticleProperties& partic
 
 void ParticleCache::updateParticle(Particle* p, double dt)
 {
-	Scene* scene = SceneItem::getScene();
+	Scene* scene = (SceneItem::isLinked() ? SceneItem::getScene() : nullptr);
 
 	if (p->isAlive())
 	{
@@ -152,7 +152,7 @@ void ParticleCache::updateParticle(Particle* p, double dt)
 			}
 
 			// intersection
-			if (m_description.collideWithTerrain)
+			if (m_description.collideWithTerrain && scene != nullptr)
 			{
 				float3 rayPoint = p->m_properties.position, rayDir = p->m_properties.velocity;
 				rayDir.Normalize();
@@ -240,8 +240,6 @@ void ParticleCache::fillBuffer()
 
 void ParticleCache::updateParticles(double dt)
 {
-	Scene* scene = SceneItem::getScene();
-
 	//size_t threads = ThreadPool::getInstance()->nrOfWorkerThreads();
 	//size_t perThread = (int)m_particles.size() / threads;
 	//size_t rest = (int)m_particles.size() % threads;

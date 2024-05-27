@@ -10,6 +10,7 @@
 #include "LightSourceObject.h"
 #include "ObjectBranch.h"
 #include "Mineral.h"
+#include "ParticleSystem.h"
 
 std::shared_ptr<GameObject> EditorState::createObject(CreateObjectType type) const
 {
@@ -33,6 +34,9 @@ std::shared_ptr<GameObject> EditorState::createObject(CreateObjectType type) con
 		break;
 	case EditorState::CreateObjectType::LightSource:
 		ret = std::make_shared<LightSourceObject>();
+		break;
+	case EditorState::CreateObjectType::ParticleSystem:
+		ret = std::make_shared<ParticleSystem>();
 		break;
 	}
 	return ret;
@@ -336,6 +340,11 @@ EditorState::EditorState() : StateItem("EditorState")
 {
 }
 
+EditorState::~EditorState()
+{
+	Graphics::getInstance()->setEditorBackgroundAndGrid(false);
+}
+
 void EditorState::init()
 {
 	getEditorCamera().setPosition(float3(0, 1, 0));
@@ -622,7 +631,7 @@ void EditorState::play()
 
 void EditorState::pause()
 {
-	Graphics::getInstance()->setEditorBackgroundAndGrid(false);
+	
 }
 
 void EditorState::restart()

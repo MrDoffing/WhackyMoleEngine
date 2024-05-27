@@ -43,7 +43,7 @@ void BotPlayer::_draw(const float4x4& matrix)
 {
 	Scene* scene = SceneItem::getScene();
 	UINT renderingSpace = DrawableAnimation::RenderingSpace::WorldSpace;
-	if (scene->m_mc->isScannerActive() && scene->m_player.isPowerupActive(PowerupType::EnemyOnScanner) && !m_isTeammate)
+	if (scene->m_mc->isScannerActive() && scene->getPlayer().isPowerupActive(PowerupType::EnemyOnScanner) && !m_isTeammate)
 		renderingSpace |= DrawableAnimation::RenderingSpace::ScanningSpace;
 	m_animated_character.setRenderingSpace(renderingSpace);
 
@@ -103,6 +103,20 @@ void BotPlayer::initMineralBagParticleSystem()
 
 void BotPlayer::onEvent(const Event* e)
 {
+	EventID id = e->getID();
+	if (BotKnockBackEvent::getEventID() == id)
+	{
+		const BotKnockBackEvent* data = static_cast<const BotKnockBackEvent*>(e);
+
+		if (data->botID == m_clientId)
+		{
+			CharacterController::addForce(data->knockback);
+			m_knockbackFrictionTimer = m_knockbackNoFrictionTime;
+
+			/*std::cout << "Bot Knockback, Strength: " << data->knockback.Length() << " ";
+			ErrorLogger::logFloat3("Direction", data->knockback);*/
+		}
+	}
 }
 
 void BotPlayer::calcPath(float3 endPosition)
@@ -532,7 +546,9 @@ void BotPlayer::updateState(double dt)
 					}
 					else {
 						// damage player
-						playerTarget->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe);
+						float3 knockback = targetPosition - getPosition();
+						knockback.Normalize();
+						playerTarget->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe, knockback * m_pickaxeKnockBackStrength);
 						// use pickaxe
 						usePickaxe();
 					}
@@ -584,7 +600,9 @@ void BotPlayer::updateState(double dt)
 					}
 					else {
 						// damage player
-						playerTarget->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe);
+						float3 knockback = targetPosition - getPosition();
+						knockback.Normalize();
+						playerTarget->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe, knockback * m_pickaxeKnockBackStrength);
 						// use pickaxe
 						usePickaxe();
 					}
@@ -890,7 +908,7 @@ bool BotPlayer::discardHeldBomb()
 void BotPlayer::digArea(float3 position)
 {
 	getScene()->m_mc->damageSphere(position, m_digRadius, 0.5f);
-	Client::getInstance()->syncTerrainDestruction(position, m_digRadius);
+	Client::getInstance()->syncTerrainDestruction(position, m_digRadius, NetShared::TerrainDestructionCause::Pickaxe);
 	usePickaxe();
 }
 
@@ -1068,7 +1086,7 @@ void BotPlayer::move(float3 dir, float dt, physx::PxControllerFilters filter)
 	bool flatGround = m_latestCollisionNormal.Dot(float3(0, 1, 0)) > m_slopeLimit; // is on flat ground
 	bool collidedWithGround = (flags & physx::PxControllerCollisionFlag::eCOLLISION_DOWN || flags & physx::PxControllerCollisionFlag::eCOLLISION_SIDES);
 
-	if (collidedWithGround)
+	if (collidedWithGround && m_knockbackFrictionTimer <= 0.0f)
 	{
 		m_timeInAir = 0.f;
 		if (flatGround) {
@@ -1085,6 +1103,9 @@ void BotPlayer::move(float3 dir, float dt, physx::PxControllerFilters filter)
 		m_timeInAir += (float)dt;
 	}
 
+	if (m_knockbackFrictionTimer > 0.0f)
+		m_knockbackFrictionTimer -= dt;
+
 	physx::PxExtendedVec3 characterPosition = m_characterController->getPosition();
 	characterPosition.y -= m_capsuleOffset; // offset to bottom of capsule
 	float3 newPosition((float)characterPosition.x, (float)characterPosition.y, (float)characterPosition.z);
@@ -1094,11 +1115,11 @@ void BotPlayer::move(float3 dir, float dt, physx::PxControllerFilters filter)
 std::vector<IPlayer*> BotPlayer::getEnemyPlayers() const
 {
 	std::vector<IPlayer*> players;
-	const std::vector<std::shared_ptr<EnemyPlayer>>& enemyPlayers = getScene()->m_enemyDummies;
+	const std::vector<std::shared_ptr<EnemyPlayer>>& enemyPlayers = *getScene()->getGameObjects<EnemyPlayer>();
 	const std::vector<std::shared_ptr<BotPlayer>>& botPlayers = *getScene()->getGameObjects<BotPlayer>();
 	players.reserve(enemyPlayers.size() + botPlayers.size() + 1);
 	if (Client::getInstance()->m_playerColor != m_color) // if not same team
-		players.push_back(&getScene()->m_player);
+		players.push_back(getScene()->m_player.get());
 	for (size_t i = 0; i < enemyPlayers.size(); i++) {
 		if (enemyPlayers[i]->getColor() != m_color) // if not same team
 			players.push_back(enemyPlayers[i].get());
@@ -1115,9 +1136,9 @@ std::vector<IPlayer*> BotPlayer::getEnemyPlayers() const
 IPlayer* BotPlayer::getIPlayer(InstanceID instanceId)
 {
 	Scene* scene = getScene();
-	if (scene->m_player.getID() == instanceId)
-		return &scene->m_player;
-	const std::vector<std::shared_ptr<EnemyPlayer>>& enemyPlayers = getScene()->m_enemyDummies;
+	if (scene->getPlayer().getID() == instanceId)
+		return scene->m_player.get();
+	const std::vector<std::shared_ptr<EnemyPlayer>>& enemyPlayers = *getScene()->getGameObjects<EnemyPlayer>();
 	for (size_t i = 0; i < enemyPlayers.size(); i++) {
 		if (enemyPlayers[i]->getID() == instanceId)
 			return enemyPlayers[i].get();
@@ -1363,6 +1384,11 @@ DirectX::BoundingBox BotPlayer::getLocalBoundingBox() const
 
 void BotPlayer::onInitilization()
 {
+	// initialize player state
+	std::shared_ptr<GameObject> playerState = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_PlayerState);
+	m_playerState = static_cast<PlayerState*>(playerState.get());
+	m_playerState->initialize(m_clientId, this);
+
 	// mineral deposit effect
 	m_depositEffect.link(getScene());
 	m_depositEffect.init();
@@ -1377,7 +1403,7 @@ void BotPlayer::onInitilization()
 
 	// Headlamp
 	m_headlamp.setLightCookie(m_headlampLightCookie);
-	m_headlamp.setShadowMapping();
+	m_headlamp.enableShadowMapping();
 	m_headlamp.setVolymetricLight(true);
 
 	// Mole
@@ -1623,6 +1649,14 @@ void BotPlayer::update(double dt)
 			}
 		}
 	}
+
+	// Dead bodies shall not be sticky
+	if (m_dead) {
+		Taggable::attachTag(Taggable::Tag_NotSticky);
+	}
+	else {
+		Taggable::removeTag(Taggable::Tag_NotSticky);
+	}
 }
 
 void BotPlayer::imgui_properties()
@@ -1638,7 +1672,7 @@ void BotPlayer::imgui_properties()
 		if (ImGui::Button("Go To Bot")) {
 			// force player/camera to position
 			Graphics::getInstance()->getActiveCamera().setPosition(getBodyPosition());
-			getScene()->m_player.setPosition(getBodyPosition());
+			getScene()->getPlayer().setPosition(getBodyPosition());
 		}
 		if (ImGui::Button("Change to idle"))
 			changeState_idle();
@@ -1719,16 +1753,17 @@ bool BotPlayer::isAlive() const
 	return !m_dead;
 }
 
-void BotPlayer::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType)
+void BotPlayer::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback)
 {
 	if (Client::getInstance()->m_gameState == ClientGameState::offline)
 		takeDamage(damage);
 	else
-		Client::getInstance()->dealDamageToPlayer(getClientId(), damage, sourceID, damageType);
+		Client::getInstance()->dealDamageToPlayer(getClientId(), damage, sourceID, damageType, knockback);
 }
 
 BotPlayer::BotPlayer(ClientID clientId, std::string name, float3 color) :
-	GameObject(Identifier::GetClassID<BotPlayer>(), PhysicsType::Dynamic)
+	GameObject(Identifier::GetClassID<BotPlayer>(), PhysicsType::Kinematic),
+	CharacterController(*this)
 {
 	m_clientId = clientId;
 	m_name = name;
@@ -1740,5 +1775,7 @@ BotPlayer::BotPlayer(ClientID clientId, std::string name, float3 color) :
 	attachCapsule(float3(), DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(0, 0, DirectX::XM_PIDIV2), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f), filterData, queryFilterData);
 	setMass(10.0f);
 	setActorName("BotPlayer");
-	physicsActive(false);
+	physicsActive(true);
+
+	attach<BotKnockBackEvent>();
 }

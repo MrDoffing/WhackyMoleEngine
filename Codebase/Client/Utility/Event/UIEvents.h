@@ -41,6 +41,11 @@ struct GrapplingReachabilityEvent : TypedEvent<GrapplingReachabilityEvent>
 	bool reachability = false;
 };
 
+struct JetpackChargeEvent : TypedEvent<JetpackChargeEvent>
+{
+	float percentage = 1.0f;
+};
+
 struct BombCooldownEvent : TypedEvent<BombCooldownEvent>
 {
 	float percentage = 1.0f;

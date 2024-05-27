@@ -66,6 +66,6 @@ void AnimationObject::imgui_edit()
 	}
 }
 
-AnimationObject::AnimationObject() : GameObject(Identifier::GetClassID<AnimationObject>(), PhysicsType::Static)
+AnimationObject::AnimationObject() : GameObject(Identifier::GetClassID<AnimationObject>(), PhysicsType::None)
 {
 }

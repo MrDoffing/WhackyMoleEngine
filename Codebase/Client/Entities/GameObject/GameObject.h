@@ -39,8 +39,8 @@ private:
 protected:
 
 public:
-	virtual ~GameObject() {};
 	virtual DirectX::BoundingBox getLocalBoundingBox() const override = 0;
+	virtual void onCollision(GameObject* object) {};
 
 	virtual void update(double dt);
 
@@ -69,6 +69,7 @@ public:
 	//  - ClassID classID: The class identifier for this object. Ex. Identifier::GetClassID<YOUR_CLASS_HERE>().
 	//  - PhysicsType type: Enum defining if it is a static or dynamic physx object.
 	//  - bool useOctree: Determines if the object will be placed in the scene's octree structure and be culled by the camera frustum before it is drawn. Note, requires the getLocalBoundingBox() method to be properly implemented.
-	GameObject(ClassID classID, PhysicsType type, bool useOctree = true);
+	GameObject(ClassID classID, PhysicsType type = PhysicsType::None, bool useOctree = true);
+	virtual ~GameObject() {};
 };
 

@@ -71,6 +71,7 @@ struct Event_TerrainDestruction : TypedEvent<Event_TerrainDestruction>
 {
 	float3 position;
 	float radius = 0;
+	UINT8 destructionCause = 0; // enum NetShared::TerrainDestructionCause;
 };
 
 struct CloseDepositStation : TypedEvent<CloseDepositStation>
@@ -88,4 +89,15 @@ struct DepositInfoEvent : TypedEvent<DepositInfoEvent>
 	int stationId = -1;
 	int stationInventory = -1;
 	int stationCapacity = -1;
+};
+
+struct KnockBackEvent : TypedEvent<KnockBackEvent>
+{
+	float3 knockback;
+};
+
+struct BotKnockBackEvent : TypedEvent<BotKnockBackEvent>
+{
+	uint64_t botID = UINT64_MAX;
+	float3 knockback;
 };

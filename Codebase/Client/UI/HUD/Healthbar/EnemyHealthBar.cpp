@@ -10,8 +10,8 @@ EnemyHealthBar::EnemyHealthBar()
 	m_backgroundColor = { 0x2e222f, 0.5f };
 	m_healthColor = { 0xae2334, 1.f };
 	m_oldHealthColor = { 0xffeeee, 1.f };
-	
-	m_backgroundBar = D2D1::RectF(-200, 40, 200, 80); 
+
+	m_backgroundBar = D2D1::RectF(-200, 40, 200, 80);
 	m_healthBar = m_backgroundBar;
 	m_oldHealthBar = m_backgroundBar;
 	m_oldHealthBar.right = getBarPosition(1);
@@ -71,7 +71,7 @@ void EnemyHealthBar::draw(const D2D1::Matrix3x2F& transform)
 	{
 		setBrush(m_oldHealthColor);
 		Graphics2D::FillRectangle(m_oldHealthBar, m_brush.Get());
-	}	
+	}
 }
 
 void EnemyHealthBar::setHealth(float healthPercentage)
@@ -80,7 +80,7 @@ void EnemyHealthBar::setHealth(float healthPercentage)
 	{
 		m_oldHealthPercentage = m_currentHealthPercentage;
 
-		m_animationTimer = 0.f;	
+		m_animationTimer = 0.f;
 		m_oldHealthColor.m_opacity = 1.f;
 
 		m_oldHealthBar = D2D1::RectF(
@@ -125,8 +125,9 @@ void EnemyHealthbarRenderer::updateHealthBars()
 		ErrorLogger::logError("scene unavailable in EnemyHealthbarRenderer::initHealthBars.");
 		return;
 	}
-	
-	for (std::shared_ptr<EnemyPlayer> player : scene->m_enemyDummies)
+
+	const std::vector<std::shared_ptr<EnemyPlayer>>& enemies = *getScene()->getGameObjects<EnemyPlayer>();
+	for (std::shared_ptr<EnemyPlayer> player : enemies)
 	{
 		ClientID id = player->getClientID();
 		if (!m_healthBars.count(id))	// first access, init
@@ -183,9 +184,10 @@ void EnemyHealthbarRenderer::initHealthBars()
 		return;
 	}
 
-	m_healthBars.clear();	
+	m_healthBars.clear();
 
-	for (std::shared_ptr<EnemyPlayer> player : scene->m_enemyDummies)
+	const std::vector<std::shared_ptr<EnemyPlayer>>& enemies = *scene->getGameObjects<EnemyPlayer>();
+	for (std::shared_ptr<EnemyPlayer> player : enemies)
 	{
 		m_healthBars[player->getClientID()] = std::make_shared<EnemyHealthBar>();
 	}
@@ -195,7 +197,7 @@ void EnemyHealthbarRenderer::update(double dt)
 {
 	updateHealthBars();
 
-	for (auto & pair : m_healthBars)
+	for (auto& pair : m_healthBars)
 	{
 		std::shared_ptr<EnemyHealthBar> healthBar = pair.second;
 
@@ -216,7 +218,7 @@ void EnemyHealthbarRenderer::draw()
 
 	/*
 	get position
-	check frustum		
+	check frustum
 		todo: check occlution
 
 	get distance
@@ -224,7 +226,8 @@ void EnemyHealthbarRenderer::draw()
 
 	*/
 
-	for (std::shared_ptr<EnemyPlayer> enemy : scene->m_enemyDummies)
+	const std::vector<std::shared_ptr<EnemyPlayer>>& enemies = *scene->getGameObjects<EnemyPlayer>();
+	for (std::shared_ptr<EnemyPlayer> enemy : enemies)
 	{
 		float3 position = enemy->getPosition();
 		ClientID id = enemy->getClientID();

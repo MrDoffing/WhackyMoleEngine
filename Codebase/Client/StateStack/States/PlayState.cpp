@@ -120,6 +120,11 @@ void PlayState::onEvent(const Event* e)
 		const GrapplingReachabilityEvent* v = static_cast<const GrapplingReachabilityEvent*>(e);
 		m_crosshair.showCanReachFeedback(v->reachability);
 	}
+	else if (JetpackChargeEvent::getEventID() == id)
+	{
+		const JetpackChargeEvent* v = static_cast<const JetpackChargeEvent*>(e);
+		m_jetpackUI->setCharge(v->percentage);
+	}
 	else if (DropAmountEvent::getEventID() == id)
 	{
 		const DropAmountEvent* v = static_cast<const DropAmountEvent*>(e);
@@ -380,6 +385,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<GrapplingCooldownEvent>();
 	EventListener::attach<GrapplingChargeEvent>();
 	EventListener::attach<GrapplingReachabilityEvent>();
+	EventListener::attach<JetpackChargeEvent>();
 	EventListener::attach<BombCooldownEvent>();
 	EventListener::attach<PlayerDeadEvent>();
 	EventListener::attach<GameTimeEvent>();
@@ -534,6 +540,10 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_gameWonText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y15, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP), textTimeLimit, L"DEFEAT");
 	m_gameWonText->setVisibility(false);
 
+	{ // jetpack UI
+		m_jetpackUI = std::make_unique<JetpackUI>();
+		m_jetpackUI->setTranslation(float2(screenSize.x / 4.f, screenSize.y / 2.f));
+	}
 }
 
 void PlayState::init()
@@ -837,6 +847,7 @@ void PlayState::update(double dt)
 		m_depositInfo->update(dt);
 		m_killfeed->updateKillfeed(dt);
 		m_healthBar->updateAnimation(dt);
+		m_jetpackUI->update(dt);
 
 		// Update cooldowns for powerups
 		for (size_t i = 0; i < m_powerupEffectStateList.size(); i++) {
@@ -1006,6 +1017,10 @@ void PlayState::drawUI()
 				if (m_showLarryWarning)
 					m_larryWarning->render();
 				Profiler::stop();
+
+			Profiler::start("Jetpack UI");
+			m_jetpackUI->render();
+			Profiler::stop();
 
 			if (Client::getInstance()->m_gameState != ClientGameState::offline)
 			{

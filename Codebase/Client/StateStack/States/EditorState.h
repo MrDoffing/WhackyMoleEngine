@@ -21,10 +21,11 @@ private:
 		Mineral,
 		Branch,
 		LightSource,
+		ParticleSystem,
 		LENGTH
 	};
 	const std::string CreateObjectTypeStrings[(uint8_t)CreateObjectType::LENGTH] = {
-		"MarchingCube", "Mesh", "Animation", "Mineral", "Branch", "LightSource"
+		"MarchingCube", "Mesh", "Animation", "Mineral", "Branch", "LightSource", "ParticleSystem"
 	};
 
 	CreateObjectType m_selectedObjectType = CreateObjectType::Mesh;
@@ -86,6 +87,7 @@ private:
 
 public:
 	EditorState();
+	~EditorState();
 
 	void init() override;
 	void update(double dt) override;

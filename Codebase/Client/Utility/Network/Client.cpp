@@ -183,11 +183,12 @@ size_t Client::getPlayerStatCount()
 	return count;
 }
 
-void Client::syncTerrainDestruction(float3 position, float radius)
+void Client::syncTerrainDestruction(float3 position, float radius, NetShared::TerrainDestructionCause cause)
 {
 	NetShared::TerrainDestruction data;
 	data.position = position;
 	data.radius = radius;
+	data.destructionCause = cause;
 	sendLobbyMessage(ClientToServer::LobbyMessage::TerrainDestruction, data);
 }
 
@@ -206,7 +207,7 @@ void Client::sendClientInfoToServer() //UDP
 	sendLobbyMessage(ClientToServer::LobbyMessage::PlayerData_UDP, clientInfo, reliable); // not reliable
 }
 
-void Client::dealDamageToPlayer(ClientID id, float dmg, ClientID sourceID, NetShared::DamageType damageType)
+void Client::dealDamageToPlayer(ClientID id, float dmg, ClientID sourceID, NetShared::DamageType damageType, float3 knockback)
 {
 	if (m_gameState != ClientGameState::offline)
 	{
@@ -215,6 +216,7 @@ void Client::dealDamageToPlayer(ClientID id, float dmg, ClientID sourceID, NetSh
 		de.targetID = id;
 		de.damageSourceID = sourceID;
 		de.damageType = damageType;
+		de.knockback = knockback;
 
 		sendLobbyMessage(ClientToServer::LobbyMessage::Damage, de);
 	}
@@ -653,6 +655,20 @@ void Client::onMessage(int id, DataStream receivedPacket)
 			hitmark.weapontype = damageInfo.damageType;
 			hitmark.dispatch();
 		}
+
+		if (damageInfo.targetID == getClientId() && damageInfo.dmg > 0.0f)
+		{
+			KnockBackEvent knockBack;
+			knockBack.knockback = damageInfo.knockback;
+			knockBack.dispatch();
+		}
+		else if (isHost() && damageInfo.dmg > 0.0f)
+		{
+			BotKnockBackEvent botKnockBack;
+			botKnockBack.botID = damageInfo.targetID;
+			botKnockBack.knockback = damageInfo.knockback;
+			botKnockBack.dispatch();
+		}
 	}
 	else if (type == ServerToClient::packageType::TerrainDestruction)
 	{
@@ -661,6 +677,7 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		Event_TerrainDestruction ev;
 		ev.position = data.position;
 		ev.radius = data.radius;
+		ev.destructionCause = (UINT8)data.destructionCause;
 		ev.dispatch();
 	}
 	else if (type == ServerToClient::packageType::MoveBank)
@@ -783,7 +800,7 @@ void Client::tick()
 
 void Client::addHealth(float health)
 {
-	dealDamageToPlayer(getClientId(), -health, getClientId(), NetShared::DamageType::Max);
+	dealDamageToPlayer(getClientId(), -health, getClientId(), NetShared::DamageType::Max, float3(0,0,0));
 }
 
 void Client::depositMinerals(ClientID cidClaimer, int bankId, int nrOfMinerals)
@@ -865,6 +882,16 @@ void Client::stopGrapple(bool state)
 	m_grappleData.stopGrapple = true;
 	m_grappleData.grapplePos = float3(0, 0, 0);
 	m_grappleData.grappleDir = float3(0, 0, 0);
+}
+
+const PlayerLoadoutInfo& Client::getPlayerLoadoutInfo() const
+{
+	return m_playerLoadoutInfo;
+}
+
+PlayerLoadoutInfo& Client::getPlayerLoadoutInfo()
+{
+	return m_playerLoadoutInfo;
 }
 
 void Client::setReady(bool status)

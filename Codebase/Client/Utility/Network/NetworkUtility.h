@@ -3,6 +3,7 @@
 #include "DataStream.h"
 #include "IpAddress.h"
 #include "NetworkIdSystemDefines.h"
+#include "ToolTypes.h"
 
 //Albin - 79.138.39.73 or 192.168.0.196
 //Filip - 192.168.0.14 or 188.148.27.120
@@ -62,6 +63,13 @@ struct TeamColors
 	float3 purple = float3(.66f, .52f, .95f);
 	float3 m_colorList[nrOfColors] = { red, green, blue, yellow, cyan, orange, pink, purple, };
 	std::string m_teamNames[nrOfColors] = { "TEAM RED", "TEAM GREEN", "TEAM BLUE", "TEAM YELLOW", "TEAM CYAN", "TEAM ORANGE", "TEAM PINK", "TEAM PURPLE" };
+};
+
+struct PlayerLoadoutInfo {
+	ExplosionToolType m_explosionToolType;
+	MeleeToolType m_meleeToolType;
+	MovementToolType m_movementToolType;
+	ScannerToolType m_scannerToolType;
 };
 
 struct NetworkPowerup
@@ -191,9 +199,14 @@ namespace NetShared
 		return packet;
 	}
 
+	enum class TerrainDestructionCause : UINT8 {
+		Pickaxe,
+		Explosion
+	};
 	struct TerrainDestruction {
 		float3 position;
 		float radius = 0;
+		TerrainDestructionCause destructionCause;
 	};
 
 
@@ -393,6 +406,7 @@ struct ClientToServer
 		ClientID targetID = CLIENT_ID_NULL;
 		ClientID damageSourceID = CLIENT_ID_NULL;
 		NetShared::DamageType damageType = NetShared::DamageType::Pickaxe;
+		float3 knockback;
 	};
 
 	/*
@@ -686,6 +700,7 @@ inline DataStream& operator << (DataStream& packet, const ClientToServer::Player
 	packet << data.targetID;
 	packet << data.damageSourceID;
 	packet << (UINT)data.damageType;
+	packet << data.knockback;
 	return packet;
 }
 inline DataStream& operator >>(DataStream& packet, ClientToServer::PlayerDamage& data)
@@ -695,6 +710,7 @@ inline DataStream& operator >>(DataStream& packet, ClientToServer::PlayerDamage&
 	packet >> data.targetID;
 	packet >> data.damageSourceID;
 	packet >> temp;
+	packet >> data.knockback;
 	data.damageType = (NetShared::DamageType)temp;
 	return packet;
 }
@@ -804,12 +820,16 @@ inline DataStream& operator << (DataStream& packet, const NetShared::TerrainDest
 {
 	packet << data.position;
 	packet << data.radius;
+	packet << (UINT8)data.destructionCause;
 	return packet;
 }
 inline DataStream& operator >>(DataStream& packet, NetShared::TerrainDestruction& data)
 {
 	packet >> data.position;
 	packet >> data.radius;
+	UINT8 type;
+	packet >> type;
+	data.destructionCause = (NetShared::TerrainDestructionCause)type;
 	return packet;
 }
 //--DropEvent
@@ -1111,6 +1131,24 @@ inline DataStream& operator >>(DataStream& packet, ServerToClient::Killfeed& dat
 	packet >> temp;
 	data.damageType = (NetShared::DamageType)temp;
 	packet >> data.mineralsDropped;
+	return packet;
+}
+
+// PlayerLoadoutInfo
+inline DataStream& operator << (DataStream& packet, const PlayerLoadoutInfo& data)
+{
+	packet.append(data.m_explosionToolType);
+	packet.append(data.m_meleeToolType);
+	packet.append(data.m_movementToolType);
+	packet.append(data.m_scannerToolType);
+	return packet;
+}
+inline DataStream& operator >>(DataStream& packet, PlayerLoadoutInfo& data)
+{
+	packet.extract(data.m_explosionToolType);
+	packet.extract(data.m_meleeToolType);
+	packet.extract(data.m_movementToolType);
+	packet.extract(data.m_scannerToolType);
 	return packet;
 }
 

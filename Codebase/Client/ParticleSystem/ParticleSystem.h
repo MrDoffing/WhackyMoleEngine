@@ -35,8 +35,12 @@ private:
 	/* Remove cache and all emitter referring to the cache */
 	void deleteCache(size_t idx);
 
+	// Particle system preset read/write
 	void read(std::ifstream& file);
 	void write(std::ofstream& file);
+	// Scene node read/write
+	void read_sceneNode_internal(std::ifstream& file) override;
+	void write_sceneNode_internal(std::ofstream& file) override;
 
 	void _draw(const float4x4& matrix) override;
 
@@ -59,6 +63,7 @@ public:
 	void burst();
 
 	void imgui_properties();
+	void imgui_edit() override;
 
 	void clear();
 

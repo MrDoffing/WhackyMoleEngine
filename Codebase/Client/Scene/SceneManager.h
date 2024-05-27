@@ -31,12 +31,6 @@ private:
 	float m_orbitDistance = 1.5f;
 	int m_scrollStep = 0;
 
-	//Bomb cooldown
-	float m_bombCoolDown = 1.0f;
-	float m_bombFuseTime = 1.5;
-	float m_bombTimer = 0.0f;
-	float m_bombCoolDownPercentage = 0.0f;
-
 	//Cave creation
 	bool m_syncedCaveCreated = false;
 	bool m_caveCreated = false;
@@ -97,8 +91,6 @@ private:
 	void drawUI_textAboveHeads();
 	void drawTextAboveEnemy(std::shared_ptr<EnemyPlayer> enemy);
 	void drawTextAboveBot(std::shared_ptr<BotPlayer> enemy);
-
-	int m_dynamiteCounter = 0;
 
 	physx::PxRigidActor* m_ground = nullptr;
 

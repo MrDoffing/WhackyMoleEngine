@@ -86,7 +86,7 @@ void Dynamite::InitPhysics()
 	float3 material(5, 5, 0.7f);
 	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
 	physx::PxFilterData queryFilterData(FilterGroups::GROUP1 | FilterGroups::GROUP3, 0, 0, 0);
-	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), m_scale * m_meshRadius, material, false, true, filterData, queryFilterData);
+	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), m_scale * m_meshRadius, material, false, true, false, filterData, queryFilterData);
 	setMass(100);
 }
 
@@ -187,13 +187,15 @@ void Dynamite::explode()
 	}
 
 	// If player is within explosion radius
-	float bombDistanceToPlayer = DirectX::SimpleMath::Vector3::Distance(scene->m_player.getCenterPosition(), explosionPosition);
+	float bombDistanceToPlayer = DirectX::SimpleMath::Vector3::Distance(scene->getPlayer().getCenterPosition(), explosionPosition);
 	GP::getInstance()->startBombVibration(bombDistanceToPlayer);
 	if (bombDistanceToPlayer <= m_blastRadius)
 	{
 		// Player takes damage based on how close they where to the bomb
 		float damage = getExplosionDamageByDistance(bombDistanceToPlayer);
-		scene->m_player.dealDamage(damage, m_owner, NetShared::DamageType::Dynamite);
+		float3 knockback = scene->getPlayer().getCenterPosition() - explosionPosition;
+		knockback.Normalize();
+		scene->getPlayer().dealDamage(damage, m_owner, NetShared::DamageType::Dynamite, knockback * m_knockbackStrength);
 		Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
 	}
 	//Check if any minerals are within blast radius
@@ -264,7 +266,9 @@ void Dynamite::explode()
 			float distToExplosion = (bot->getBodyPosition() - explosionPosition).Length();
 			if (distToExplosion <= m_blastRadius) {
 				float damage = getExplosionDamageByDistance(distToExplosion);
-				bot->dealDamage(damage, m_owner, NetShared::DamageType::Dynamite);
+				float3 knockback = bot->getBodyPosition() - explosionPosition;
+				knockback.Normalize();
+				bot->dealDamage(damage, m_owner, NetShared::DamageType::Dynamite, knockback * m_knockbackStrength);
 			}
 		}
 	}

@@ -1,5 +1,11 @@
 #include "pch.h"
 #include "CharacterController.h"
+#include "GameObject.h"
+
+GameObject& CharacterController::getObject() const
+{
+	return m_gameobject;
+}
 
 float3 CharacterController::getVelocity() const
 {
@@ -14,4 +20,9 @@ void CharacterController::setVelocity(float3 velocity)
 void CharacterController::addForce(float3 force)
 {
 	m_velocity += force;
+}
+
+CharacterController::CharacterController(GameObject& gameobject) : 
+	m_gameobject(gameobject)
+{
 }

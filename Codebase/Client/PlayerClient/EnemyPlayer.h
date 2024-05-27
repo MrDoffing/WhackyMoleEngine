@@ -10,6 +10,7 @@
 #include "DrawableAnimation.h"
 #include "MineralDepositEffect.h"
 #include "EventListener.h"
+#include "PlayerStateMessages.h"
 
 class EnemyPlayer : public GameObject, public IPlayer, EventListener
 {
@@ -32,6 +33,7 @@ private:
 	float m_timeSinceDeposit = 99.0f;
 
 	float3 m_targetPos = float3(0, 0, 0);
+	Quaternion m_targetRot;
 
 	//Pickaxe m_pickaxe;
 	GrapplingHook m_grapplingHook;
@@ -59,6 +61,14 @@ private:
 	const std::string m_headlampLightCookie = "lightCookie.jpg";
 	Spotlight m_headlamp = Spotlight(float3(), 6.f, float3(1.f), float3(1.f), DegreeToRadian(30.f), 2);
 
+	// Jetpack
+	ParticleSystem m_system_leftThruster;
+	ParticleSystem m_system_rightThruster;
+	ParticleSystem m_system_leftThrusterDash;
+	ParticleSystem m_system_rightThrusterDash;
+	Sound m_sound_jetpackThruster;
+	Sound m_sound_jetpackDash;
+
 	// Drawing
 	void _draw(const float4x4& matrix)override;
 	void initMineralBagParticleSystem();
@@ -75,8 +85,9 @@ private:
 
 public:
 	EnemyPlayer(ClientID id, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health);
-	EnemyPlayer();
 	~EnemyPlayer();
+
+	void onPlayerStateMessage(PlayerStateMessage messageType, DataStream& message);
 
 	void setDig(bool state);
 	void startGrapple(bool state, float3 pos, float3 dir);
@@ -91,6 +102,7 @@ public:
 	void pauseQuickPickSound();
 
 	void lerpToPos(float3 pos);
+	void setTargetRotation(Quaternion rotation);
 	void jumpToPos(float3 pos);
 
 	void setScoreInv(int score);
@@ -119,5 +131,5 @@ public:
 	int getBagScore() const override;
 	int getBankScore() const override;
 	bool isAlive() const override;
-	void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType) override;
+	void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback) override;
 };

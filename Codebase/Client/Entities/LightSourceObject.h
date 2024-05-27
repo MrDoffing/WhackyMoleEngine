@@ -32,7 +32,7 @@ public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 	LightSourceType getLightSourceType() const;
 
-	virtual void imgui_edit();
+	void imgui_edit() override;
 
 	LightSourceObject();
 };

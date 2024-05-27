@@ -19,13 +19,6 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 	Physics* physics = Physics::get();
 	GP* gp = GP::getInstance();
 
-	if (m_scene.m_heldDynamiteInstanceId == INSTANCE_ID_NULL || m_scene.getGameObject(m_scene.m_heldDynamiteInstanceId) == nullptr || m_scene.m_heldDynamite->haveExploded())
-	{
-		m_scene.m_heldDynamite = nullptr;
-		m_scene.m_heldDynamiteInstanceId = INSTANCE_ID_NULL;
-		m_bombCoolDownPercentage = 0.0f;
-	}
-
 	if (io->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
 	{
 		Camera& camera = Graphics::getInstance()->getCamera(0);
@@ -34,7 +27,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 		if (IO::keyPressed(DirectX::Keyboard::G) || gp->gamePadPressed(GamePadButton::LS))
 		{
 			m_godMode = !m_godMode;
-			m_scene.m_player.hideTools(m_godMode);
+			m_scene.getPlayer().hideTools(m_godMode);
 		}
 #endif
 
@@ -54,35 +47,37 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 		{
 			if (m_orbit)
 			{
-				const std::vector<std::shared_ptr<EnemyPlayer>>* enemies = &m_scene.m_enemyDummies;
-				if (m_orbitTarget >= enemies->size()
-					|| io->keyDown(DirectX::Keyboard::W)
-					|| io->keyDown(DirectX::Keyboard::A)
-					|| io->keyDown(DirectX::Keyboard::S)
-					|| io->keyDown(DirectX::Keyboard::D)
-					|| io->keyDown(DirectX::Keyboard::Space)
-					|| io->keyDown(DirectX::Keyboard::LeftShift))
-				{
-					m_orbit = false;
-				}
-				else
-				{
-					float travelSpeed = 5.0f;
-					float3 targetPoint = enemies->at(m_orbitTarget)->getPosition();
-					float3 travelDir = targetPoint - m_orbitPoint;
-					float dist = travelDir.Length();
-					travelDir.Normalize();
-					m_orbitPoint += travelDir * dist * travelSpeed * dt;
+				const std::vector<std::shared_ptr<EnemyPlayer>>* enemies = m_scene.getGameObjects<EnemyPlayer>();
+				if (enemies) {
+					if (m_orbitTarget >= enemies->size()
+						|| io->keyDown(DirectX::Keyboard::W)
+						|| io->keyDown(DirectX::Keyboard::A)
+						|| io->keyDown(DirectX::Keyboard::S)
+						|| io->keyDown(DirectX::Keyboard::D)
+						|| io->keyDown(DirectX::Keyboard::Space)
+						|| io->keyDown(DirectX::Keyboard::LeftShift))
+					{
+						m_orbit = false;
+					}
+					else
+					{
+						float travelSpeed = 5.0f;
+						float3 targetPoint = enemies->at(m_orbitTarget)->getPosition();
+						float3 travelDir = targetPoint - m_orbitPoint;
+						float dist = travelDir.Length();
+						travelDir.Normalize();
+						m_orbitPoint += travelDir * dist * travelSpeed * dt;
 
-					DirectX::XMINT2 mouseMovement = io->getMouseMovement();
-					float3 rotation = VectorToEulerAngles(camera.getForward());
-					float controllerRotationSpeed = float(dt) * 6.0f * gp->getControllerSensitivity();
-					rotation.y += (mouseMovement.x * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickX() * controllerRotationSpeed);
-					rotation.x += (mouseMovement.y * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickY() * -controllerRotationSpeed);
-					rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
-					camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
+						DirectX::XMINT2 mouseMovement = io->getMouseMovement();
+						float3 rotation = VectorToEulerAngles(camera.getForward());
+						float controllerRotationSpeed = float(dt) * 6.0f * gp->getControllerSensitivity();
+						rotation.y += (mouseMovement.x * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickX() * controllerRotationSpeed);
+						rotation.x += (mouseMovement.y * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickY() * -controllerRotationSpeed);
+						rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
+						camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
 
-					camera.setPosition(m_orbitPoint - camera.getForward() * m_orbitDistance);
+						camera.setPosition(m_orbitPoint - camera.getForward() * m_orbitDistance);
+					}
 				}
 			}
 			else if (m_benchmark)
@@ -119,82 +114,13 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
 
 				//Player movment - Player model moves after camera atm
-				m_scene.m_player.setPosition(camera.getPosition());
+				m_scene.getPlayer().setPosition(camera.getPosition());
 			}
-		}
-
-		if (Client::getInstance()->m_gameState != ClientGameState::spectateGame)
-		{
-			// Create dynamite
-			if (m_bombTimer > 0.0f)
-			{
-				m_bombTimer -= dt;
-				m_bombCoolDownPercentage = m_bombTimer / m_bombCoolDown;
-			}
-			else
-			{
-				if (Controls::controlPressed(Controls::THROW) && Client::getInstance()->m_playerHealth > 0.0f)
-				{
-					float3 dynamitePos = calcDynamitePos();
-					if (m_scene.m_player.isPowerupActive(PowerupType::Cluster)) {
-						std::shared_ptr<GameObject> bombPtr = m_scene.createNetworkGameObject(Scene::NetworkClass::NOT_ClusterBomb, dynamitePos);
-						m_scene.m_heldDynamiteInstanceId = bombPtr->getID();
-						m_scene.m_heldDynamite = static_cast<Dynamite*>(bombPtr.get());
-						m_scene.m_heldDynamite->init(Client::getInstance()->getClientId(), Dynamite::BombType::Cluster);
-					}
-					else {
-						std::shared_ptr<GameObject> bombPtr = m_scene.createNetworkGameObject(Scene::NetworkClass::NOT_Bomb, dynamitePos);
-						m_scene.m_heldDynamiteInstanceId = bombPtr->getID();
-						m_scene.m_heldDynamite = static_cast<Dynamite*>(bombPtr.get());
-						m_scene.m_heldDynamite->init(Client::getInstance()->getClientId(), Dynamite::BombType::Bomb);
-					}
-
-					m_scene.m_heldDynamite->physicsActive(false);
-					m_scene.m_heldDynamite->setRotation(camera.getRotation());
-					m_scene.m_heldDynamite->setPosition(dynamitePos);
-					m_scene.m_heldDynamite->setHeld(true);
-					m_scene.m_heldDynamite->setColor(Client::getInstance()->m_playerColor);
-					m_scene.m_heldDynamite->ignite(m_bombFuseTime);
-
-				}
-				// Cook dynamite
-				else if (m_scene.m_heldDynamite != nullptr && Controls::controlDown(Controls::THROW))
-				{
-					m_bombCoolDownPercentage = 1.0f;
-					float3 dynamitePos = calcDynamitePos();
-
-					m_scene.m_heldDynamite->setRotation(camera.getRotation());
-					m_scene.m_heldDynamite->setPosition(dynamitePos);
-				}
-				// Throw dynamite
-				if (m_scene.m_heldDynamite != nullptr && (Controls::controlReleased(Controls::THROW) || Client::getInstance()->m_playerHealth <= 0.0f))
-				{
-					m_bombTimer = m_bombCoolDown;
-					float3 dynamitePos = calcDynamitePos();
-					float3 throwVec = camera.getForward() + float3(0.0f, 0.4f, 0.0f);
-					throwVec.Normalize();
-
-					m_scene.m_heldDynamite->physicsActive(true);
-					m_scene.m_heldDynamite->setHeld(false);
-					m_scene.m_heldDynamite->setRotation(camera.getRotation());
-					m_scene.m_heldDynamite->setPosition(dynamitePos);
-
-					m_scene.m_heldDynamite->addForce(throwVec * 500.0f);
-
-					// clear held dynamite
-					m_scene.m_heldDynamite = nullptr;
-					m_scene.m_heldDynamiteInstanceId = INSTANCE_ID_NULL;
-
-				}
-			}
-			BombCooldownEvent event;
-			event.percentage = m_bombCoolDownPercentage;
-			event.dispatch();
 		}
 	}
 
 	if (!m_godMode)
-		m_scene.m_player.update(dt);
+		m_scene.getPlayer().update(dt);
 
 	m_scene.m_mc->update(dt);
 }
@@ -202,6 +128,8 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 void SceneManager::updateEnemies(double dt)
 {
 	std::vector<Enemy>* enemies = &Client::getInstance()->m_enemies;
+	const std::vector<std::shared_ptr<EnemyPlayer>>* dummies = m_scene.getGameObjects<EnemyPlayer>();
+	const std::vector<std::shared_ptr<BotPlayer>>* botPlayers = m_scene.getGameObjects<BotPlayer>();
 
 	bool enemyExists = false;
 	for (int i = 0; i < enemies->size(); i++)
@@ -236,58 +164,61 @@ void SceneManager::updateEnemies(double dt)
 		}
 		else {
 			enemyExists = false;
-			for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
-			{
-				if (m_scene.m_enemyDummies.at(j)->getServerId() == enemyData.id)
+			if (dummies) {
+				for (int j = 0; j < dummies->size(); j++)
 				{
-					enemyExists = true;
-
-					if (enemyData.pos.z >= 0)// To keep the animated model on the death-spot for death animation
+					if (dummies->at(j)->getServerId() == enemyData.id)
 					{
+						enemyExists = true;
 
-						m_scene.m_enemyDummies.at(j)->lerpToPos(enemyData.pos);
-						m_scene.m_enemyDummies.at(j)->setRotation(enemyData.rot);
-						m_scene.m_enemyDummies.at(j)->setColor(enemyData.color);
+						if (enemyData.pos.z >= 0)// To keep the animated model on the death-spot for death animation
+						{
+
+							dummies->at(j)->lerpToPos(enemyData.pos);
+							dummies->at(j)->setTargetRotation(enemyData.rot);
+							dummies->at(j)->setColor(enemyData.color);
+						}
+
+						dummies->at(j)->startGrapple(enemyData.gd.startGrapple, enemyData.gd.grapplePos, enemyData.gd.grappleDir);
+						dummies->at(j)->stopGrapple(enemyData.gd.stopGrapple);
+						dummies->at(j)->takeDamage(enemyData.health, DirectX::SimpleMath::Vector3::Distance(m_scene.getPlayer().getPosition(), enemyData.pos));
+						//dummies->at(j)->update(dt);
+						dummies->at(j)->setAnimation(enemyData.animation);
+						dummies->at(j)->setScoreInv(enemyData.scoreInventory);
+						if (enemyData.animation.type == NetShared::AnimationEvent::Dig)
+							dummies->at(j)->setDig(true);
+						else
+							dummies->at(j)->setDig(false);
 					}
-
-					m_scene.m_enemyDummies.at(j)->startGrapple(enemyData.gd.startGrapple, enemyData.gd.grapplePos, enemyData.gd.grappleDir);
-					m_scene.m_enemyDummies.at(j)->stopGrapple(enemyData.gd.stopGrapple);
-					m_scene.m_enemyDummies.at(j)->takeDamage(enemyData.health, DirectX::SimpleMath::Vector3::Distance(m_scene.m_player.getPosition(), enemyData.pos));
-					m_scene.m_enemyDummies.at(j)->update(dt);
-					m_scene.m_enemyDummies.at(j)->setAnimation(enemyData.animation);
-					m_scene.m_enemyDummies.at(j)->setScoreInv(enemyData.scoreInventory);
-					if (enemyData.animation.type == NetShared::AnimationEvent::Dig)
-						m_scene.m_enemyDummies.at(j)->setDig(true);
-					else
-						m_scene.m_enemyDummies.at(j)->setDig(false);
 				}
 			}
 
 			if (!enemyExists && enemyData.id != Client::getInstance()->getClientId())
 			{
 				std::shared_ptr<EnemyPlayer> newEnemy = std::make_shared<EnemyPlayer>(enemyData.id, enemyData.name, enemyData.pos, enemyData.rot, enemyData.dir, enemyData.color, enemyData.health);
-				m_scene.m_enemyDummies.push_back(newEnemy);
-				m_scene.m_enemyDummies.back()->link(&m_scene);
-				m_scene.m_enemyDummies.back()->jumpToPos(enemyData.pos);
-				m_scene.m_enemyDummies.back()->initialize(&m_scene);
+				m_scene.addGameObject(newEnemy);
+				newEnemy->jumpToPos(enemyData.pos);
+				newEnemy->initialize(&m_scene);
 
 			}
 		}
 	}
 
 	//Remove any disconnected enemies
-	for (int i = 0; i < m_scene.m_enemyDummies.size(); i++)
-	{
-		bool exists = false;
-		for (int j = 0; j < enemies->size(); j++)
+	if (dummies) {
+		for (size_t i = 0; i < dummies->size(); i++)
 		{
-			if (m_scene.m_enemyDummies.at(i)->getServerId() == enemies->at(j).id)
+			bool exists = false;
+			for (int j = 0; j < enemies->size(); j++)
 			{
-				exists = true;
+				if (dummies->at(i)->getServerId() == enemies->at(j).id)
+				{
+					exists = true;
+				}
 			}
+			if (!exists)
+				m_scene.removeGameObject(dummies->at(i));
 		}
-		if (!exists)
-			m_scene.m_enemyDummies.erase(m_scene.m_enemyDummies.begin() + i);
 	}
 
 
@@ -417,7 +348,7 @@ void SceneManager::updatePowerups(double dt)
 					if (m_storedPowerups.size() < m_powerupStorageCapacity) // if has capacity
 						m_storedPowerups.push_back(p);
 					bool hasCapacity = (m_storedPowerups.size() < m_powerupStorageCapacity);
-					m_scene.m_player.setPowerupPickUp(hasCapacity); // can only pickup powerups if have capacity
+					m_scene.getPlayer().setPowerupPickUp(hasCapacity); // can only pickup powerups if have capacity
 				}
 
 				// dispatch event
@@ -445,7 +376,7 @@ void SceneManager::updatePowerups(double dt)
 					AudioController::getInstance()->quickPlay("mineral_pickup", 1.0f, 0.5f); // TODO: unikt ljud
 
 					// enable powerup pickup
-					m_scene.m_player.setPowerupPickUp(true);
+					m_scene.getPlayer().setPowerupPickUp(true);
 				}
 			}
 		}
@@ -557,9 +488,9 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 	// Create the deposit stations
 	int nrOfStations = nrOfPlayers > 3 ? 2 : 1;
 	for (size_t i = 0; i < nrOfStations; i++)
-		m_scene.addGameObject(std::make_shared<DepositStation>(float3(-5.0f), m_scene.m_mc->getScale().y, i));
+		m_scene.addGameObject(std::make_shared<DepositStation>(float3(-5.0f), m_scene.m_mc->getScale().y, (int)i));
 
-	m_scene.m_player.setPosition(m_scene.m_mc->getPlayerSpawnPositions().at(id % nrOfPlayers));
+	m_scene.getPlayer().setPosition(m_scene.m_mc->getPlayerSpawnPositions().at(id % nrOfPlayers));
 
 	if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
 		Graphics::getInstance()->getCamera(0).setPosition(float3(Client::getInstance()->m_lobbySettings.mapsize * 0.5f, Client::getInstance()->m_lobbySettings.mapsize * 0.5f, -5));
@@ -817,7 +748,7 @@ void SceneManager::moveDepositStation(int stationId)
 	for (std::shared_ptr<DepositStation> d : *depos)
 	{
 		if (d->getStationId() == stationId)
-		{		
+		{
 			// Find position in cave
 			float3 pos;
 			float3 scale = m_scene.m_mc->getScale();
@@ -848,29 +779,31 @@ void SceneManager::drawUI_textAboveHeads()
 {
 	Camera& camera = Graphics::getInstance()->getActiveCamera();
 	// enemy player within radius
-	const std::vector<std::shared_ptr<EnemyPlayer>>* enemies = &m_scene.m_enemyDummies;
-	for (size_t i = 0; i < enemies->size(); i++)
-	{
-		if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
+	const std::vector<std::shared_ptr<EnemyPlayer>>* enemies = m_scene.getGameObjects<EnemyPlayer>();
+	if (enemies) {
+		for (size_t i = 0; i < enemies->size(); i++)
 		{
-			drawTextAboveEnemy(enemies->at(i));
-		}
-		else
-		{
-			float distance = (enemies->at(i)->getPosition() - camera.getPosition()).Length();
-			float3 rayPoint = camera.getPosition();
-			float3 rayDir = enemies->at(i)->getPosition() - rayPoint;
-			rayDir.Normalize();
-			float3 intersectionPoint, intersectionNormal;
-			float rayLength = distance;
-			bool occluded = m_scene.m_mc->raycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal) && rayLength < distance;
-			if (occluded)
-				continue;
-			if (distance < m_hoveringText_visibleRadius) // is withing radius and not occluded
+			if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
+			{
 				drawTextAboveEnemy(enemies->at(i));
-			float planeMappedDistance = tan(acos(rayDir.Dot(camera.getForward()))) * distance; // distance to target on plane
-			if (planeMappedDistance < m_hoveringText_lookAtVisibilityThreshold) // is looking at 
-				drawTextAboveEnemy(enemies->at(i));
+			}
+			else
+			{
+				float distance = (enemies->at(i)->getPosition() - camera.getPosition()).Length();
+				float3 rayPoint = camera.getPosition();
+				float3 rayDir = enemies->at(i)->getPosition() - rayPoint;
+				rayDir.Normalize();
+				float3 intersectionPoint, intersectionNormal;
+				float rayLength = distance;
+				bool occluded = m_scene.m_mc->raycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal) && rayLength < distance;
+				if (occluded)
+					continue;
+				if (distance < m_hoveringText_visibleRadius) // is withing radius and not occluded
+					drawTextAboveEnemy(enemies->at(i));
+				float planeMappedDistance = tan(acos(rayDir.Dot(camera.getForward()))) * distance; // distance to target on plane
+				if (planeMappedDistance < m_hoveringText_lookAtVisibilityThreshold) // is looking at 
+					drawTextAboveEnemy(enemies->at(i));
+			}
 		}
 	}
 
@@ -1171,7 +1104,7 @@ void SceneManager::createCave()
 
 		generateCave(caveScale, 8, rand(), 0);
 
-		createBots(1);
+		createBots(4);
 
 		// Create Worms
 		//createWorms(10);
@@ -1240,6 +1173,23 @@ void SceneManager::onEvent(const Event* e)
 	if (Event_TerrainDestruction::getEventID() == id) {
 		const Event_TerrainDestruction* data = static_cast<const Event_TerrainDestruction*>(e);
 		m_scene.m_mc->damageSphere(data->position, data->radius, 0.5f);
+		// spawn particles
+		if ((NetShared::TerrainDestructionCause)data->destructionCause == NetShared::TerrainDestructionCause::Pickaxe) {
+			std::shared_ptr<ParticleSystem> particleSystem = m_scene.createGameObject<ParticleSystem>();
+			particleSystem->loadPreset("digging");
+			particleSystem->markForDeletion();
+			float3 sampledColor = m_scene.m_mc->sampleTerrainColor(data->position);
+			float3 terrainHSV = rgb2hsv(sampledColor);
+			if (particleSystem->getCacheCount() > 0) {
+				std::vector<float3>& particleColors = particleSystem->getCache(0)->getDescription().colors;
+				particleColors.clear();
+				particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 1)));
+				particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 1.2f)));
+				particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 0.8f)));
+				particleSystem->setPosition(data->position);
+				particleSystem->burst();
+			}
+		}
 	}
 	if (CloseDepositStation::getEventID() == id)
 	{
@@ -1332,7 +1282,7 @@ void SceneManager::startBenchmark()
 	m_benchmark = true;
 	m_benchmarkIndex = 0;
 
-	m_scene.m_player.hideTools(true);
+	m_scene.getPlayer().hideTools(true);
 	Graphics::getInstance()->getCamera(0).setPosition(float3(16.0f, 9.0f, 8.6f));
 
 	float3 rotation = VectorToEulerAngles(float3(0.2f, 0.2f, 1.0f));
@@ -1357,7 +1307,7 @@ void SceneManager::createBots(size_t count)
 	{
 		std::shared_ptr<BotPlayer> bot = m_scene.createGameObject<BotPlayer>();
 		bot->setPosition(m_scene.m_mc->getPlayerSpawnPositions()[rand() % m_scene.m_mc->getPlayerSpawnPositions().size()]); // pick random spawn location
-		//bot->setPosition(m_scene.m_player.getPosition());
+		//bot->setPosition(m_scene.getPlayer().getPosition());
 	}
 }
 
@@ -1403,15 +1353,14 @@ void SceneManager::updateBenchmark(float dt)
 			float3 dynamitePos = calcDynamitePos();
 			float3 throwVec = camera.getForward() + float3(0.0f, 0.4f, 0.0f);
 			throwVec.Normalize();
-			m_scene.m_heldDynamite = m_scene.createGameObject<Dynamite>().get();
-			m_scene.m_heldDynamite->init(CLIENT_ID_NULL, Dynamite::BombType::Bomb);
-			m_scene.m_heldDynamite->physicsActive(true);
-			m_scene.m_heldDynamite->ignite(m_bombFuseTime);
-			m_scene.m_heldDynamite->setHeld(false);
-			m_scene.m_heldDynamite->setRotation(camera.getRotation());
-			m_scene.m_heldDynamite->setPosition(dynamitePos);
-			m_scene.m_heldDynamite->addForce(throwVec * 500.0f);
-			m_scene.m_heldDynamite = nullptr;
+			std::shared_ptr<Dynamite> dynamite = m_scene.createGameObject<Dynamite>();
+			dynamite->init(CLIENT_ID_NULL, Dynamite::BombType::Bomb);
+			dynamite->physicsActive(true);
+			dynamite->ignite(1.5f);
+			dynamite->setHeld(false);
+			dynamite->setRotation(camera.getRotation());
+			dynamite->setPosition(dynamitePos);
+			dynamite->addForce(throwVec * 500.0f);
 		}
 	}
 }

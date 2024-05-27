@@ -17,7 +17,7 @@ void BombWarningHandler::drawUI()
 	for (size_t i = 0; i < bombs.size(); i++)
 	{
 		float3 position = bombs[i]->getPosition();
-		float distance = (position - scene->m_player.getPosition()).Length();
+		float distance = (position - scene->getPlayer().getPosition()).Length();
 		if (distance < m_warningDistance + m_warningFadeOutDistance) {
 			bool inside = false;
 			float4 hPos;

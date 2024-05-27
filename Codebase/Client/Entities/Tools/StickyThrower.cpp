@@ -1,0 +1,170 @@
+#include "pch.h"
+#include "StickyThrower.h"
+#include "DetonableSticky.h"
+#include "Controls.h"
+#include "Scene.h"
+
+float3 StickyThrower::calcThrowPos() const
+{
+	float3 dynamitePos = getPosition() + getUp() * -0.12f;
+	float3 intersectionPoint;
+	float3 intersectionNormal;
+	float dynamiteHoldRange = 0.301f;
+	float dist = dynamiteHoldRange;
+	if (getScene())
+		getScene()->m_mc->raycast(dynamitePos, getForward(), dist, intersectionPoint, intersectionNormal);
+	if (dist <= dynamiteHoldRange)
+	{
+		dynamitePos += getForward() * (dist - 0.1f);
+	}
+	else
+	{
+		dynamitePos += getForward() * (dynamiteHoldRange - 0.01f);
+	}
+	return dynamitePos;
+}
+
+bool StickyThrower::mayThrow() const
+{
+	return m_throwTimer == 0.f;
+}
+
+InstanceID StickyThrower::createDynamite() const
+{
+	if (!SceneItem::isLinked())
+		return INSTANCE_ID_NULL;
+
+	float3 dynamitePos = calcThrowPos();
+	std::shared_ptr<GameObject> bombPtr = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_DetonableSticky, dynamitePos);
+	DetonableSticky* heldDynamitePtr = static_cast<DetonableSticky*>(bombPtr.get());
+	heldDynamitePtr->init(Client::getInstance()->getClientId());
+
+	heldDynamitePtr->physicsActive(false);
+	heldDynamitePtr->setRotation(getRotation());
+	heldDynamitePtr->setPosition(dynamitePos);
+	heldDynamitePtr->setHeld(true);
+	heldDynamitePtr->setColor(Client::getInstance()->m_playerColor);
+
+	return heldDynamitePtr->getID();
+}
+
+void StickyThrower::updateHeldDynamite(std::shared_ptr<GameObject>& heldDynamite) const
+{
+	if (heldDynamite.get() == nullptr)
+		return;
+
+	float3 dynamitePos = calcThrowPos();
+	heldDynamite->setRotation(getRotation());
+	heldDynamite->setPosition(dynamitePos);
+}
+
+void StickyThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite) const
+{
+	if (heldDynamite.get() == nullptr)
+		return;
+
+	float3 dynamitePos = calcThrowPos();
+	float3 throwVec = getForward() + float3(0.0f, 0.4f, 0.0f);
+	throwVec.Normalize();
+
+	DetonableSticky* heldDynamitePtr = static_cast<DetonableSticky*>(heldDynamite.get());
+	heldDynamitePtr->physicsActive(true);
+	heldDynamitePtr->setHeld(false);
+	heldDynamitePtr->setRotation(getRotation());
+	heldDynamitePtr->setPosition(dynamitePos);
+	heldDynamitePtr->addForce(throwVec * 500.0f);
+	heldDynamitePtr->ignite();
+}
+
+void StickyThrower::explodeDynamite(std::shared_ptr<GameObject>& heldDynamite) const
+{
+	if (heldDynamite.get() == nullptr)
+		return;
+
+	DetonableSticky* heldDynamitePtr = static_cast<DetonableSticky*>(heldDynamite.get());
+	heldDynamitePtr->explode();
+}
+
+void StickyThrower::_draw(const float4x4& matrix)
+{
+}
+
+void StickyThrower::_update(double dt)
+{	
+	// Update throw timer
+	if (m_throwTimer > 0.0f)
+	{
+		m_throwTimer = max(m_throwTimer - (float)dt, 0.f);
+	}
+
+	// Dispatch throw cooldown
+	const bool bombActive = (m_state != BombState::Inactive);
+	BombCooldownEvent event;
+	event.percentage = (bombActive ? 1.f : m_throwTimer / m_throwCooldown);
+	event.dispatch();
+}
+
+void StickyThrower::updateInteraction(double dt)
+{
+	if (!SceneItem::isLinked())
+		return;
+	Scene& scene = *getScene();
+
+	std::shared_ptr<GameObject> heldDynamite = scene.getGameObject(m_heldDynamiteInstanceID);
+	bool explodedBeforeThrow = (m_heldDynamiteInstanceID != INSTANCE_ID_NULL && heldDynamite.get() == nullptr);
+
+	switch (m_state)
+	{
+	case StickyThrower::BombState::Inactive:	
+		// Initiate throw
+		if (mayThrow() && Controls::controlPressed(Controls::THROW)) {
+			m_heldDynamiteInstanceID = createDynamite();
+			m_state = BombState::Held;
+		}
+		break;
+	case StickyThrower::BombState::Held:
+		// Cook dynamite
+		updateHeldDynamite(heldDynamite);
+		if (!Controls::controlDown(Controls::THROW))
+		{
+			// Throw dynamite
+			throwDynamite(heldDynamite);
+			m_state = BombState::Alive;
+		}
+		break;
+	case StickyThrower::BombState::Alive:
+		// Detonate dynamite
+		if (Controls::controlDown(Controls::THROW))
+		{
+			m_throwTimer = m_throwCooldown; // start cooldown
+			explodeDynamite(heldDynamite);
+			// reset state
+			m_heldDynamiteInstanceID = INSTANCE_ID_NULL;
+			m_state = BombState::Inactive;
+		}
+		break;
+	}
+}
+
+void StickyThrower::reset()
+{
+	if (!SceneItem::isLinked())
+		return;
+	Scene& scene = *getScene();
+
+	if (m_heldDynamiteInstanceID != INSTANCE_ID_NULL) {
+		std::shared_ptr<GameObject> heldDynamite = scene.getGameObject(m_heldDynamiteInstanceID);
+		if (heldDynamite.get()) {
+			//explodeDynamite(heldDynamite);
+			heldDynamite->markForDeletion();
+		}
+	}
+	m_state = BombState::Inactive;
+	m_heldDynamiteInstanceID = INSTANCE_ID_NULL;
+	m_throwTimer = 0.f;
+}
+
+StickyThrower::StickyThrower()
+	: ExplosionTool(ExplosionToolType::DetonableSticky)
+{
+}

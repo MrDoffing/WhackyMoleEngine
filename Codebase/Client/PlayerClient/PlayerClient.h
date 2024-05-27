@@ -11,13 +11,17 @@
 #include "EventListener.h"
 #include "Powerup.h"
 #include "MineralDepositEffect.h"
-#include "Pickaxe.h"
 #include "CharacterController.h"
+#include "ExplosionTool.h"
+#include "MovementTool.h"
+#include "MeleeTool.h"
+#include "PlayerState.h"
 
-class PlayerClient : public GameObject, public IPlayer, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener, physx::PxQueryFilterCallback
+class PlayerClient : public GameObject, public IPlayer, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener
 {
 private:
 	// Player information
+	PlayerState* m_playerState = nullptr;
 	std::string m_name;
 	ClientID m_playerId = CLIENT_ID_NULL;
 	int m_minerals;
@@ -58,8 +62,9 @@ private:
 	MineralDepositEffect m_depositEffect;
 
 	// Tools
-	Pickaxe m_pickaxe;
-	GrapplingHook m_grapplingHook;
+	std::unique_ptr<MeleeTool> m_meleeTool;
+	std::unique_ptr<ExplosionTool> m_explosionTool;
+	std::unique_ptr<MovementTool> m_movementTool;
 
 	// Tool bobbing
 	float3 m_toolBobbingPosOffset = float3(0.f);
@@ -74,7 +79,10 @@ private:
 
 	// Headlamp
 	const std::string m_headlampLightCookie = "lightCookie.jpg";
-	Spotlight m_headlamp = Spotlight(float3(), 6.f, float3(1.f), float3(1.f), DegreeToRadian(30.f), 2);
+	const float m_headlampIntensity = 6.f;
+	Spotlight m_headlamp = Spotlight(float3(), m_headlampIntensity, float3(1.f), float3(1.f), DegreeToRadian(30.f), 2);
+	const float m_headlampFadeDuration = 0.3f;
+	float m_headlampFadeTimer = m_headlampFadeDuration;
 
 	// Physics
 	physx::PxController* m_characterController;
@@ -92,35 +100,27 @@ private:
 	float m_jumpMaxTime = 0.25f; // how long in seconds after the player leaves the ground that he can still jump
 	float m_jumpTimer = m_jumpMaxTime; // countdown timer for the jump
 	const float m_jumpForce = 4.f;
-	const float m_dashForce = 4.f;
+	bool m_jumpedDuringFrame = false;
 
 	bool m_collisionsOnMove = false; // any collisions in controller::move 
 	float3 m_latestCollisionNormal; // latest collision normal in controller::move 
+
+	const float m_pickaxeKnockBackStrength = 2.0f; // Knockback force (multiplied with normalized direction)
+	const float m_knockbackNoFrictionTime = 0.3f; // Total duration without friction after knockback event
+	float m_knockbackFrictionTimer = 0.0f;
 
 	// Sounds
 	Sound m_takeDamageSound;
 	Sound m_regenHealthSound;
 
 	// Private event functions
-	void sendHookReachabilityToHUD();
-	void sendHookCooldownToHUD();
-	void sendHookChargesToHUD();
 	void sendHealthFeedback();
 	void sendMineralsToHUD();
 	void onEvent(const Event* e);
 
 	void _draw(const float4x4& matrix) override;
 
-	physx::PxRaycastBuffer hitscanRay();
-	physx::PxSweepBuffer hitscanSphere();
-	physx::PxSweepBuffer hitscanSphere(float radius, float offset, float range);
-
-	//Pickaxe swing functions
-	void onPickaxeSwing();
-	void pickaxeDestroyTerrain();
-	bool raycastForHitables();
-	void sweepForEnemyPlayers();
-	void damageRayWorms();
+	// Mineral funcs
 	void dropMinerals();
 	void checkForMineralDrop();
 
@@ -139,8 +139,6 @@ private:
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxShape& shape, const physx::PxActor& actor) override;
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxController& controller) override;
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxObstacle& obstacle) override;
-	physx::PxQueryHitType::Enum preFilter(const physx::PxFilterData& filterData, const physx::PxShape* shape, const physx::PxRigidActor* actor, physx::PxHitFlags& queryFlags) override;
-	physx::PxQueryHitType::Enum postFilter(const physx::PxFilterData& filterData, const physx::PxQueryHit& hit) override;
 
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
@@ -177,6 +175,9 @@ public:
 	void setPowerupPickUp(bool state);
 	bool isPickingUpPowerups() const;
 
+	// Character Controller Interface
+	bool isJumping() const override; // Returns true if jumped current frame, false otherwise.
+
 	// Player Interface
 	GameObject* getObject() override;
 	float getMaxHealth() const override;
@@ -184,5 +185,5 @@ public:
 	int getBagScore() const override;
 	int getBankScore() const override;
 	bool isAlive() const override;
-	void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType) override;
+	void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback) override;
 };

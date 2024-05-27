@@ -10,11 +10,26 @@
 #include "Worm.h"
 #include "DecorationObject.h"
 #include "Profiler.h"
+#include "Color.h"
 
 PlayerClient::PlayerClient() :
-	GameObject(Identifier::GetClassID<PlayerClient>(), PhysicsType::Static),
-	m_grapplingHook(this)
+	GameObject(Identifier::GetClassID<PlayerClient>(), PhysicsType::Kinematic),
+	CharacterController(*static_cast<GameObject*>(this))
 {
+	// Setup trigger shape. Simulation shader/callbacks dont trigger on character controller shape.
+	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
+	physx::PxFilterData queryFilterData(0, 0, 0, 0); // shall not collide with character controller
+	attachCapsule(
+		float3(),													  // position
+		Quaternion::CreateFromYawPitchRoll(0, 0, DirectX::XM_PIDIV2), // rotation
+		0.1f,														  // capsule radius
+		0.15f,														  // capsule half height
+		float3(0.5f, 0.5f, 0.6f),									  // material
+		filterData,													  // filter data
+		queryFilterData,											  // query filter data
+		true);														  // is trigger shape
+	setActorName("PlayerClient");
+
 	m_onGround = false;
 	m_landed = false;
 	m_dead = false;
@@ -33,6 +48,7 @@ PlayerClient::PlayerClient() :
 
 	attach<Event_PowerupEffect>();
 	attach<PlayerNearDepositStationEvent>();
+	attach<KnockBackEvent>();
 }
 
 PlayerClient::~PlayerClient()
@@ -43,9 +59,14 @@ void PlayerClient::_draw(const float4x4& matrix)
 {
 	if (!m_dead && Client::getInstance()->m_gameState != ClientGameState::spectateGame)
 	{
-		m_pickaxe.draw();
-		m_grapplingHook.draw();
+		//m_pickaxe.draw();
 		m_headlamp.draw();
+		if (m_explosionTool)
+			m_explosionTool->draw();
+		if (m_movementTool)
+			m_movementTool->draw();
+		if (m_meleeTool)
+			m_meleeTool->draw();
 	}
 	/* ImGui window to test headlamp properties (DEBUG) */
 	//if (ImGui::Begin("Headlamp"))
@@ -63,27 +84,6 @@ void PlayerClient::_draw(const float4x4& matrix)
 	//		m_headlamp.setIntensity(intensity);
 	//}
 	//ImGui::End();
-}
-
-void PlayerClient::sendHookReachabilityToHUD()
-{
-	GrapplingReachabilityEvent event;
-	event.reachability = m_grapplingHook.getHookGrabability();
-	event.dispatch();
-}
-
-void PlayerClient::sendHookCooldownToHUD()
-{
-	GrapplingCooldownEvent event;
-	event.percentage = m_grapplingHook.getCooldown();
-	event.dispatch();
-}
-
-void PlayerClient::sendHookChargesToHUD()
-{
-	GrapplingChargeEvent event;
-	event.chargesRemaining = m_grapplingHook.getRemainingCharges();
-	event.dispatch();
 }
 
 // Whenever player health gets changed we have to send out that information 
@@ -143,15 +143,15 @@ void PlayerClient::onEvent(const Event* e)
 				}
 				break;
 			case FastPick:
-				m_pickaxe.setPowerupState(isActivated);
+				// nothing
 				break;
 			case QuickGrapple:
 				if (isActivated) {
-					m_grapplingHook.setInfiniteRange(true);
-					m_grapplingHook.setChangesToMax();
+					//m_grapplingHook.setInfiniteRange(true);
+					//m_grapplingHook.setChangesToMax();
 				}
 				else {
-					m_grapplingHook.setInfiniteRange(false);
+					//m_grapplingHook.setInfiniteRange(false);
 				}
 				break;
 			case EnemyOnScanner:
@@ -170,6 +170,15 @@ void PlayerClient::onEvent(const Event* e)
 		const PlayerNearDepositStationEvent* v = static_cast<const PlayerNearDepositStationEvent*>(e);
 		m_depositEffect.setIfDepositing(v->depositing);
 		m_depositEffect.setTarget(v->depositStationPosition + float3(0, 0.2f, 0));
+	}
+	if (KnockBackEvent::getEventID() == id)
+	{
+		const KnockBackEvent* data = static_cast<const KnockBackEvent*>(e);
+		CharacterController::addForce(data->knockback);
+		m_knockbackFrictionTimer = m_knockbackNoFrictionTime;
+
+		/*std::cout << "Knockback, Strength: " << data->knockback.Length() << " ";
+		ErrorLogger::logFloat3("Direction", data->knockback);*/
 	}
 }
 
@@ -192,10 +201,13 @@ void PlayerClient::initPhysicsFilter()
 
 void PlayerClient::initialize()
 {
+	std::shared_ptr<GameObject> playerState = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_PlayerState);
+	m_playerState = static_cast<PlayerState*>(playerState.get());
+	m_playerState->initialize(Client::getInstance()->getClientId(), this);
+
 	m_characterController = Physics::get()->createCharacterController(this, this);
 	initPhysicsFilter();
 
-	m_grapplingHook.link(SceneItem::getScene());
 	m_characterController->getActor()->userData = nullptr;
 	m_characterController->getActor()->setName("Player");
 
@@ -205,7 +217,17 @@ void PlayerClient::initialize()
 	m_depositEffect.link(getScene());
 	m_depositEffect.init();
 
-	m_pickaxe.init();
+	PlayerLoadoutInfo& loadoutInfo = Client::getInstance()->getPlayerLoadoutInfo();
+	m_explosionTool = CreateExplosionTool(loadoutInfo.m_explosionToolType);
+	m_explosionTool->link(getScene());
+	m_explosionTool->onInitilization();
+	m_movementTool = CreateMovementTool(loadoutInfo.m_movementToolType, *this, *m_playerState);
+	m_movementTool->link(getScene());
+	m_movementTool->onInitilization();
+	m_meleeTool = CreateMeleeTool(loadoutInfo.m_meleeToolType);
+	//m_meleeTool = CreateMeleeTool(MeleeToolType::Drill);
+	m_meleeTool->link(getScene());
+	m_meleeTool->onInitilization();
 }
 
 void PlayerClient::updateToolBobbing(double dt)
@@ -278,18 +300,7 @@ void PlayerClient::update(double dt)
 		// Only update input if mousemode is relative (i.e. not in pause menu)
 		if (io->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
 		{
-			horizontalMovement = float3(
-				float(Controls::controlDown(Controls::RIGHT) - Controls::controlDown(Controls::LEFT)),
-				0,
-				float(Controls::controlDown(Controls::FORWARD) - Controls::controlDown(Controls::BACKWARD)));
-
-			horizontalMovement.Normalize();
-
-			if (gp->leftStickX() != 0.0f || gp->leftStickY() != 0.0f)
-			{
-				Controls::setUsingGamePad(true);
-				horizontalMovement = float3(gp->leftStickX(), 0, gp->leftStickY());
-			}
+			horizontalMovement = Controls::getHorizontalMovementInput();
 
 			jump = Controls::controlDown(Controls::JUMP);
 
@@ -341,6 +352,10 @@ void PlayerClient::update(double dt)
 				float3 velocity = getVelocity();
 				velocity.y = m_jumpForce;
 				setVelocity(velocity);
+				m_jumpedDuringFrame = true;
+			}
+			else {
+				m_jumpedDuringFrame = false;
 			}
 
 			m_jumpTimer = m_jumpMaxTime; // reset jump timer
@@ -373,31 +388,16 @@ void PlayerClient::update(double dt)
 				float3 velocity = getVelocity();
 				velocity.y = m_jumpForce; // set jump force
 				setVelocity(velocity);
-
+				m_jumpedDuringFrame = true;
+			}
+			else {
+				m_jumpedDuringFrame = false;
 			}
 			m_jumpTimer = Clamp<float>(m_jumpTimer - (float)dt, 0, 1); // reduce jump timer when in air
 			if (m_pickaxeTimer > 0.1 && !isOnGroundContinuous(0.3f) && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Landing && m_currentAnimation != NetShared::AnimationEvent::AnimationType::JumpStart
 				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Falling
 				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Die)
 				changeAnimation(NetShared::AnimationEvent::AnimationType::Falling, 1.0f);
-
-
-			// Hook Dash
-			bool hookGrabbed = m_grapplingHook.getHookState() == GrapplingHook::HookState::Hook_Grabbed;
-			if (hookGrabbed && Controls::controlPressed(Controls::JUMP))
-			{
-
-				m_grapplingHook.retractHook(); // force to retract hook
-				float3 jumpDirection = forward * horizontalMovement.z + right * horizontalMovement.x + float3(0, 1, 0) * 1.f;
-				jumpDirection.Normalize();
-				float currForceInJumpDir = getVelocity().Dot(jumpDirection);
-				// dash if current force isnt greater than dash force
-				if (currForceInJumpDir < m_dashForce)
-				{
-					CharacterController::addForce(-jumpDirection * currForceInJumpDir); // remove current force in direction
-					CharacterController::addForce(jumpDirection * m_dashForce); // add force in direction (dash)
-				}
-			}
 
 			{ // apply gravity
 				float gravity = 9.82f;
@@ -446,6 +446,46 @@ void PlayerClient::update(double dt)
 			setVelocity(float3::Zero); // reset velocity
 			m_timeNotOnGround = 0;
 		}
+
+		// Update Explosion Tool
+		if (m_explosionTool.get()) {
+			m_explosionTool->setPosition(camera.getPosition());
+			m_explosionTool->setRotation(camera.getRotation());
+
+			if (!m_dead)
+				m_explosionTool->updateInteraction(dt);
+			m_explosionTool->update(dt);
+		}
+		// Update Movement Tool
+		if (m_movementTool.get()) {
+			m_movementTool->setPosition(camera.getPosition() + m_toolBobbingPosOffset);
+			m_movementTool->setRotation(camera.getRotation());
+
+			if (!m_dead)
+				m_movementTool->updateInteraction(dt);
+			m_movementTool->update(dt);
+
+			// Handle animation for grapple
+			if (m_movementTool->isMovementActive() && m_movementTool->getToolType() == MovementToolType::Grapple) {
+				if (m_pickaxeTimer > 0.1 && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Grapple && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
+				{
+					changeAnimation(NetShared::AnimationEvent::AnimationType::Grapple, 1.0f);
+				}
+			}
+		}
+		// Update Melee Tool
+		if (m_meleeTool.get()) {
+			float3 bobbingOffset;
+			if (!m_meleeTool->isActive()) {
+				bobbingOffset = m_toolBobbingPosOffset; // apply bobbing if idle
+			}
+			m_meleeTool->setPosition(camera.getPosition() + bobbingOffset);
+			m_meleeTool->setRotation(camera.getRotation());
+
+			if (!m_dead)
+				m_meleeTool->updateInteraction(dt);
+			m_meleeTool->update(dt);
+		}
 	}
 
 	sendHealthFeedback();
@@ -466,6 +506,14 @@ void PlayerClient::update(double dt)
 		m_respawnCooldown = 5.0f;
 		setRespawnPoint(scene->m_mc->getStructurePoints().at(rand() % scene->m_mc->getStructurePoints().size()).pos);
 		changeAnimation(NetShared::AnimationEvent::AnimationType::Die, 0.8f);
+		// Handle Explosion Tool on Death
+		if (m_explosionTool.get())
+			m_explosionTool->reset(); // reset on death
+		if (m_movementTool.get())
+			m_movementTool->reset(); // reset on death
+		if (m_meleeTool.get())
+			m_meleeTool->reset(); // reset on death
+		m_knockbackFrictionTimer = 0.0f;
 	}
 
 	if (m_dead)
@@ -495,36 +543,16 @@ void PlayerClient::update(double dt)
 		}
 	}
 
-	// Pickaxe
-	float3 pickaxeToolBobbingOffset = (m_pickaxe.getState() == Pickaxe::State::Idle ? m_toolBobbingPosOffset : float3(0.f)); // bob if idle
-	m_pickaxe.setPosition(camera.getPosition() + pickaxeToolBobbingOffset);
-	m_pickaxe.setRotation(camera.getRotation());
-	m_pickaxe.update(dt);
-	onPickaxeSwing();
-
-	// Grappling Hook
-	m_grapplingHook.setPosition(camera.getPosition() + m_toolBobbingPosOffset);
-	m_grapplingHook.setRotation(camera.getRotation());
-	if (Controls::getInstance()->controlDown(Controls::ControlFunction::GRAPPLE) && io->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
-	{
-		m_grapplingHook.activate();
-		if (m_pickaxeTimer > 0.1 && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Grapple && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
-		{
-
-			changeAnimation(NetShared::AnimationEvent::AnimationType::Grapple, 1.0f);
-
-		}
-	}
-	m_grapplingHook.update(dt);
-
 	// HUD information
-	sendHookCooldownToHUD();
-	sendHookChargesToHUD();
-	sendHookReachabilityToHUD();
 	checkForMineralDrop();
-	m_headlamp.setPosition(camera.getPosition());
-	m_headlamp.setDirection(camera.getForward());
 
+	{ // update headlamp
+		m_headlamp.setPosition(camera.getPosition());
+		m_headlamp.setDirection(camera.getForward());
+		float interpolationSign = (getScene()->m_mc->isScannerActive() ? -1.f : 1.f);
+		m_headlampFadeTimer = Clamp<float>(m_headlampFadeTimer + (float)dt * interpolationSign, 0.f, m_headlampFadeDuration);
+		m_headlamp.setIntensity(m_headlampIntensity * (m_headlampFadeTimer / m_headlampFadeDuration));
+	}
 
 	if (m_onGround && m_landed)
 	{
@@ -576,9 +604,9 @@ bool PlayerClient::isAlive() const
 	return !m_dead;
 }
 
-void PlayerClient::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType)
+void PlayerClient::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback)
 {
-	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getClientId(), damage, sourceID, damageType);
+	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getClientId(), damage, sourceID, damageType, knockback);
 	sendHealthFeedback();
 }
 
@@ -666,10 +694,10 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 
 	// Check landing
 	bool flatGround = m_latestCollisionNormal.Dot(float3(0, 1, 0)) > m_slopeLimit; // is on flat ground
-	bool hookGrabbed = m_grapplingHook.getHookState() == GrapplingHook::HookState::Hook_Grabbed;
+	bool hasControlOfMovement = ((m_movementTool.get() == nullptr || !m_movementTool->isMovementActive()) && m_knockbackFrictionTimer <= 0.0f); // player will slide if movement tool is active
 	bool collidedWithGround = (flags & physx::PxControllerCollisionFlag::eCOLLISION_DOWN || flags & physx::PxControllerCollisionFlag::eCOLLISION_SIDES);
 
-	if (collidedWithGround && flatGround && !hookGrabbed)
+	if (collidedWithGround && flatGround && hasControlOfMovement)
 	{
 		if (m_airTime > m_airTimeLimit)
 		{
@@ -687,13 +715,16 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 		m_onGround = false;
 	}
 
+	if (m_knockbackFrictionTimer > 0.0f)
+		m_knockbackFrictionTimer -= dt;
+
 	physx::PxExtendedVec3 newPosition = m_characterController->getPosition();
-	Transformation::setPosition(float3((float)newPosition.x, (float)newPosition.y, (float)newPosition.z));
+	GameObject::setPosition(float3((float)newPosition.x, (float)newPosition.y, (float)newPosition.z));
 }
 
 void PlayerClient::setPosition(float3 position)
 {
-	Transformation::setPosition(position);
+	GameObject::setPosition(position);
 	m_characterController->setPosition(physx::PxExtendedVec3(position.x, position.y, position.z));
 }
 
@@ -729,34 +760,6 @@ physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxC
 physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxObstacle& obstacle)
 {
 	return physx::PxControllerBehaviorFlags();
-}
-
-physx::PxQueryHitType::Enum PlayerClient::preFilter(const physx::PxFilterData& filterData, const physx::PxShape* shape, const physx::PxRigidActor* actor, physx::PxHitFlags& queryFlags)
-{
-	physx::PxFilterData targetFilterData = shape->getQueryFilterData();
-	if (filterData.word0 & targetFilterData.word0 ||
-		filterData.word1 & targetFilterData.word1 ||
-		filterData.word2 & targetFilterData.word2 ||
-		filterData.word3 & targetFilterData.word3)
-		return physx::PxQueryHitType::Enum::eTOUCH;
-	else
-		return physx::PxQueryHitType::Enum::eNONE;
-
-	return physx::PxQueryHitType::Enum::eBLOCK; // Default
-}
-
-physx::PxQueryHitType::Enum PlayerClient::postFilter(const physx::PxFilterData& filterData, const physx::PxQueryHit& hit)
-{
-	physx::PxFilterData targetFilterData = hit.shape->getQueryFilterData();
-	if (filterData.word0 & targetFilterData.word0 ||
-		filterData.word1 & targetFilterData.word1 ||
-		filterData.word2 & targetFilterData.word2 ||
-		filterData.word3 & targetFilterData.word3)
-		return physx::PxQueryHitType::Enum::eTOUCH;
-	else
-		return physx::PxQueryHitType::Enum::eNONE;
-
-	return physx::PxQueryHitType::Enum::eBLOCK; // Default
 }
 
 DirectX::BoundingBox PlayerClient::getLocalBoundingBox() const
@@ -826,357 +829,9 @@ bool PlayerClient::isPickingUpPowerups() const
 	return m_isPickingUpPowerups;
 }
 
-physx::PxRaycastBuffer PlayerClient::hitscanRay()
+bool PlayerClient::isJumping() const
 {
-	physx::PxScene* scene = Physics::get()->getScene();
-
-	Camera& camera = Graphics::getInstance()->getCamera(0);
-	bool hit;
-
-	physx::PxRaycastHit hitBuffer[50];
-	physx::PxRaycastBuffer raycastHit(hitBuffer, 50);
-	float3 pos = this->getPosition();
-	float3 dir = camera.getForward();
-	float offset = m_pickaxe.getStats().sweepOffset;
-	float3 offsetPos = pos + (dir * offset);
-	physx::PxVec3 startPos(physx::PxVec3(offsetPos.x, offsetPos.y, offsetPos.z));
-	physx::PxVec3 direction(dir.x, dir.y, dir.z);
-	float range = m_pickaxe.getStats().sweepRange;
-	hit = scene->raycast(startPos, direction, range, raycastHit);
-
-	return raycastHit;
-}
-
-physx::PxSweepBuffer PlayerClient::hitscanSphere()
-{
-	physx::PxScene* scene = Physics::get()->getScene();
-
-	Camera& camera = Graphics::getInstance()->getCamera(0);
-	bool hit;
-
-	physx::PxSweepHit hitBuffer[50];
-	physx::PxSweepBuffer sweepHit(hitBuffer, 50);
-	physx::PxSphereGeometry sweepSphere(m_pickaxe.getStats().sweepHitSphereRadius);
-	float3 pos = this->getPosition();
-	float3 dir = camera.getForward();
-	float offset = m_pickaxe.getStats().sweepOffset;
-	float3 offsetPos = pos + (dir * offset);
-	physx::PxTransform startPos(physx::PxVec3(offsetPos.x, offsetPos.y, offsetPos.z));
-	physx::PxVec3 direction(dir.x, dir.y, dir.z);
-	float range = m_pickaxe.getStats().sweepRange;
-	physx::PxQueryFilterData queryFilterData(physx::PxFilterData(0, FilterGroups::ALL, 0, 0), physx::PxQueryFlag::eDYNAMIC | physx::PxQueryFlag::eSTATIC | physx::PxQueryFlag::ePOSTFILTER | physx::PxQueryFlag::ePREFILTER);
-	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit, physx::PxHitFlag::eDEFAULT, queryFilterData, this);
-
-	return sweepHit;
-}
-
-physx::PxSweepBuffer PlayerClient::hitscanSphere(float radius, float offset, float range)
-{
-	physx::PxScene* scene = Physics::get()->getScene();
-	Camera& camera = Graphics::getInstance()->getCamera(0);
-	bool hit;
-
-	physx::PxSweepBuffer sweepHit;
-	physx::PxSphereGeometry sweepSphere(radius);
-	float3 pos = this->getPosition();
-	float3 dir = camera.getForward();
-	float3 offsetPos = pos + (dir * offset);
-	physx::PxTransform startPos(physx::PxVec3(offsetPos.x, offsetPos.y, offsetPos.z));
-	physx::PxVec3 direction(dir.x, dir.y, dir.z);
-	physx::PxQueryFilterData queryFilterData(physx::PxFilterData(0, FilterGroups::ALL, 0, 0), physx::PxQueryFlag::eDYNAMIC | physx::PxQueryFlag::eSTATIC | physx::PxQueryFlag::ePOSTFILTER | physx::PxQueryFlag::ePREFILTER);
-	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit, physx::PxHitFlag::eDEFAULT, queryFilterData, this);
-
-	return sweepHit;
-}
-
-void PlayerClient::onPickaxeSwing()
-{
-	//Swing pickaxe
-	bool shouldDig = (Controls::controlDown(Controls::DIG) && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE);
-	m_pickaxe.setDigging(shouldDig);
-
-	if (shouldDig && m_pickaxe.getState() == Pickaxe::State::Digging)
-	{
-		if (m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
-		{
-			if (isPowerupActive(PowerupType::FastPick))
-			{
-				changeAnimation(NetShared::AnimationEvent::AnimationType::Dig, 7.f);
-			}
-			else
-			{
-				changeAnimation(NetShared::AnimationEvent::AnimationType::Dig, 3.f);
-			}
-			m_pickaxeTimer = 0.f;
-		}
-	}
-
-	if (m_pickaxe.checkAttack())
-	{
-		//Do a raycast to identify if minerals was hit
-		if (!raycastForHitables())
-		{
-			pickaxeDestroyTerrain();
-		}
-
-		//Do a sweep for enemy hit detection
-		sweepForEnemyPlayers();
-
-		// damage worms
-		damageRayWorms();
-	}
-}
-
-// Right now we just call a destruction sphere whenever the player swings, no matter if it hit someting or not
-// This function should propably be redone a bit to only run whenever the player hits something
-void PlayerClient::pickaxeDestroyTerrain()
-{
-	AudioController* ac = AudioController::getInstance();
-	Scene* scene = SceneItem::getScene();
-	Camera& camera = Graphics::getInstance()->getActiveCamera();
-
-	// Set destruction data
-	const MeleeWeaponSettings& pickaxeParams = m_pickaxe.getStats();
-	const float maxRayDist = pickaxeParams.hitRange;
-	const float destructionRadius = 0.4f;
-
-	// raycast variables
-	const float3 rayPoint = camera.getPosition();
-	const float3 rayDirection = camera.getForward();
-	float rayDistance = maxRayDist;
-	float3 intersectionPoint, intersectionNormal;
-
-	// Closest ray cast variables
-	int closestType = 0;
-	float closestDistance = -1;
-
-	// raycast borders
-	const std::vector<std::shared_ptr<ImpenetrableBox>>& borders = *scene->getGameObjects<ImpenetrableBox>();
-	for (size_t i = 0; i < borders.size(); i++)
-	{
-		if (borders[i]->raycast(rayPoint, rayDirection, rayDistance, intersectionPoint, intersectionNormal))
-		{
-			if (closestDistance == -1 || rayDistance < closestDistance)
-			{
-				closestDistance = rayDistance;
-				closestType = 2;
-			}
-		}
-	}
-
-	// If player is hitting the terrain
-	if (scene->m_mc->raycast(rayPoint, rayDirection, rayDistance, intersectionPoint, intersectionNormal))
-	{
-		if (closestDistance == -1 || rayDistance < closestDistance)
-		{
-			closestDistance = rayDistance;
-			closestType = 1;
-		}
-	}
-
-	// do behavior depending on closest raycast
-	switch (closestType)
-	{
-	case 1: // terrain
-	{
-		// Place and start digging particles
-		ac->quickPlay3D("rock_hit", intersectionPoint, 1.0f, RandomFloat(0.8f, 1.2f));
-
-		m_diggingParticles->setPosition(intersectionPoint);
-		m_diggingParticles->lookTo(intersectionNormal);
-		m_diggingParticles->burst();
-
-		//GamePad vibration
-		GP::getInstance()->startDigVibration();
-
-		// Destroy the terrain
-		scene->m_mc->damageSphere(intersectionPoint, destructionRadius, 0.5f);
-		Client::getInstance()->syncTerrainDestruction(intersectionPoint, destructionRadius);
-		break;
-	}
-	case 2: // border
-	{
-		float pitch = RandomFloat(0.8f, 1.0f);
-		ac->quickPlay3D("metal_hit", intersectionPoint, 1.0f, pitch);
-		break;
-	}
-	default:
-		break;
-	}
-}
-
-bool PlayerClient::raycastForHitables()
-{
-	Camera& camera = Graphics::getInstance()->getCamera(0);
-	float3 pos = camera.getPosition();
-	float3 dir = camera.getForward();
-
-	float distance = 0.84f;
-	float3 intersectionPos;
-	float3 intersectionNorm;
-
-	bool objectHit = false;
-
-	Scene* scene = SceneItem::getScene();
-	Profiler::start("ray - mineral");
-	const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
-	for (int m = 0; m < minerals->size(); m++)
-	{
-		bool hit = minerals->at(m)->mineralRaycast(pos, dir, distance, intersectionPos, intersectionNorm);
-		if (hit)
-		{
-			objectHit = true;
-
-			// calc score gained
-			int shardPre = minerals->at(m)->getRemainingShards();
-			minerals->at(m)->takeDamage(11);
-			int shardPost = minerals->at(m)->getRemainingShards();
-			int score = shardPre - shardPost;
-
-			// add score
-			addMinerals(score);
-			// send score event
-			DropAmountEvent event;
-			event.minerals = score;
-			event.dispatch();
-
-			GP::getInstance()->startMineralVibration();
-		}
-	}
-	Profiler::stop();
-	Profiler::start("ray - mineralbox");
-	const std::vector<std::shared_ptr<PowerupBox>>* boxes = scene->getGameObjects<PowerupBox>();
-	for (size_t i = 0; i < boxes->size(); i++)
-	{
-		bool hit = boxes->at(i)->raycast(pos, dir, distance, intersectionPos, intersectionNorm);
-		if (hit)
-		{
-			objectHit = true;
-
-			NetworkPowerupBox box;
-			box.networkId = boxes->at(i)->getNetworkId();
-			box.dmg = 11;
-			box.position = boxes->at(i)->getCenterPosition();
-			box.type = boxes->at(i)->getPowerupType();
-
-			Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::DamagePowerupBox, box);
-
-			GP::getInstance()->startMineralVibration();
-		}
-	}
-	Profiler::stop();
-
-	Profiler::start("ray - decorations");
-	// Decor
-	const std::vector<std::shared_ptr<DecorationObject>>* decor = scene->getGameObjects<DecorationObject>();
-	for (size_t i = 0; i < decor->size(); i++)
-	{
-		bool hit = decor->at(i)->raycast(pos, dir, distance, intersectionPos, intersectionNorm);
-		if (hit)
-		{
-			objectHit = true;
-			int decorId = -1;
-
-			//Client::getInstance()->m_tcpPacket << ClientToServer::packageType::DamageDecor;
-			//Client::getInstance()->m_tcpPacket << decorId;
-
-			decor->at(i)->takeDamage(false);
-
-			GP::getInstance()->startMineralVibration();
-		}
-	}
-	Profiler::stop();
-
-	return objectHit;
-}
-
-void PlayerClient::sweepForEnemyPlayers()
-{
-	physx::PxSweepBuffer hitInfo = hitscanSphere();
-	if (hitInfo.hasAnyHits())// If anything was hit
-	{
-		for (unsigned int i = 0; i < hitInfo.getNbTouches(); i++) //Go through all the hits
-		{
-			auto* actor = hitInfo.getTouch(i).actor; //Maybe we can skip this check and only check if userdata is nullptr
-			if (actor != nullptr)
-			{
-				void* data = actor->userData;
-				if (data != nullptr) // If nullptr, actor is not a gameObjet
-				{
-					GameObject* temp = reinterpret_cast<GameObject*>(data);
-					if (temp->getClassID() == Identifier::GetClassID<EnemyPlayer>())
-					{
-						EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
-						// Deal damage
-						float pickaxeDamage = m_pickaxe.getStats().damage;
-						tempEnemy->dealDamage(pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe);
-						tempEnemy->setHit(true);
-						// Dispatch hitmarker event
-						RenderHitMarkerEvent event;
-						event.weapontype = NetShared::DamageType::Pickaxe;
-						event.dispatch();
-						// Play hit sound
-						AudioController::getInstance()->quickPlay("hitmarker_pickaxe");
-
-						break;
-					}
-					else if (temp->getClassID() == Identifier::GetClassID<BotPlayer>())
-					{
-						BotPlayer* tempBot = (BotPlayer*)actor->userData;
-						// Deal damage
-						float pickaxeDamage = m_pickaxe.getStats().damage;
-						tempBot->dealDamage(pickaxeDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe);
-						// Dispatch hitmarker event
-						RenderHitMarkerEvent event;
-						event.dispatch();
-						// Play hit sound
-						AudioController::getInstance()->quickPlay("hitmarker_pickaxe");
-
-						break;
-					}
-				}
-			}
-		}
-	}
-	/*Camera& camera = Graphics::getInstance()->getActiveCamera();
-	Scene* scene = SceneItem::getScene();
-	float3 rayPoint = camera.getPosition();
-	float3 rayDirection = camera.getForward();
-	float distance = 10.f;
-	float3 intersectionPos;
-	float3 intersectionNorm;
-
-	for (int i = 0; i < scene->m_enemyDummies.size(); i++)
-	{
-		if (scene->m_enemyDummies[i]->m_animated_character.m_meshAnimation->raycast(rayPoint, rayDirection, distance, intersectionPos, intersectionNorm))
-		{
-			int id = scene->m_enemyDummies[i]->getServerId();
-			Client::getInstance()->dealDamageToPlayer(id, 15, Client::getInstance()->m_clientId, NetShared::DamageType::Pickaxe);
-			scene->m_enemyDummies[i]->setHit(true);
-			RenderHitMarkerEvent event;
-			event.dispatch();
-
-			AudioController* ac = AudioController::getInstance();
-			SoundID enemyHitSound = ac->createSound("hitmarker_pickaxe");
-			ac->play(enemyHitSound);
-		}
-	}	*/
-}
-
-void PlayerClient::damageRayWorms()
-{
-	Camera& camera = Graphics::getInstance()->getCamera(m_linkedCameraIndex);
-	float3 pos = camera.getPosition();
-	float3 dir = camera.getForward();
-
-	Scene* scene = SceneItem::getScene();
-	const std::vector<std::shared_ptr<Worm>>& worms = *scene->getGameObjects<Worm>();
-	for (size_t i = 0; i < worms.size(); i++)
-	{
-		float distance = m_pickaxe.getStats().hitRange; // pickaxe range
-		float3 iPos, iNorm;
-		worms[i]->damageRay(pos, dir, distance, iPos, iNorm, m_pickaxe.getStats().damage, Client::getInstance()->getClientId());
-	}
+	return m_jumpedDuringFrame;
 }
 
 void PlayerClient::dropMinerals()

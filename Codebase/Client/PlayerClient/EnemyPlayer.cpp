@@ -90,14 +90,14 @@ void EnemyPlayer::onEvent(const Event* e)
 }
 
 
-EnemyPlayer::EnemyPlayer(ClientID id, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
+EnemyPlayer::EnemyPlayer(ClientID id, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Kinematic)
 {
 	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
 	physx::PxFilterData queryFilterData(FilterGroups::ALL, FilterGroups::GROUP0, 0, 0);
 	attachCapsule(float3(), DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(0, 0, DirectX::XM_PIDIV2), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f), filterData, queryFilterData);
 	setMass(10.0f);
 	setActorName("EnemyPlayer");
-	physicsActive(false);
+	physicsActive(true);
 
 	m_serverId = id;
 	m_name = name;
@@ -116,7 +116,7 @@ EnemyPlayer::EnemyPlayer(ClientID id, std::string name, float3 pos, DirectX::Sim
 	m_grapplingHook.setEnemy();
 
 	m_headlamp.setLightCookie(m_headlampLightCookie);
-	m_headlamp.setShadowMapping();
+	m_headlamp.enableShadowMapping();
 	m_headlamp.setVolymetricLight(true);
 
 	m_animated_character.load("Mole.fbx");
@@ -143,40 +143,37 @@ EnemyPlayer::EnemyPlayer(ClientID id, std::string name, float3 pos, DirectX::Sim
 	EventListener::attach<Event_PowerupEffect>();
 }
 
-EnemyPlayer::EnemyPlayer() : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Dynamic)
-{
-	attachCapsule(float3(), DirectX::SimpleMath::Quaternion::CreateFromYawPitchRoll(0.0f, 0.0f, DirectX::XM_PIDIV2), 0.1f, 0.15f, float3(0.5f, 0.5f, 0.6f));
-	setMass(10.0f);
-	setActorName("EnemyPlayer");
-	physicsActive(false);
-
-	m_color = float3(1.f, 1.f, 1.f);
-	m_scale = 0.5f;
-
-	//m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
-	//m_pickaxe.setEnemy();
-	m_grapplingHook.setEnemy();
-
-	m_animated_character.renderOutline(true);
-	/*m_mesh_character.load("PlayerNeutral.fbx");
-	m_mesh_character.renderOutline(true);*/
-	setTeammate(false);
-
-	m_takeDamageSound.setSound("squeak");
-	m_deathSound.setSound("dogtoy");
-	m_quickPickDigSound.setSound("ChainsawActive");
-	m_quickPickDigSound.setCulling(false);
-	m_quickPickIdleSound.setSound("ChainsawIdle");
-	m_quickPickIdleSound.setCulling(false);
-
-	m_targetPos = this->getPosition();
-}
-
 EnemyPlayer::~EnemyPlayer()
 {
-	if (m_mineralBagParticleSystem.get())
-		getScene()->removeGameObject(m_mineralBagParticleSystem);
+	if (m_mineralBagParticleSystem.get()) {
+		m_mineralBagParticleSystem->setEmitingState(false);
+		m_mineralBagParticleSystem->markForDeletion();
+	}
+}
 
+void EnemyPlayer::onPlayerStateMessage(PlayerStateMessage messageType, DataStream& message) {
+	switch (messageType)
+	{
+	case PlayerStateMessage::JetpackThruster:
+		bool active;
+		message >> active;
+		m_system_leftThruster.setEmitingState(active);
+		m_system_rightThruster.setEmitingState(active);
+		if (active)
+			m_sound_jetpackThruster.play(true);
+		else
+			m_sound_jetpackThruster.stop();
+		break;
+	case PlayerStateMessage::JetpackDash:
+		float3 direction;
+		message >> direction;
+		m_system_leftThrusterDash.lookTo(-direction);
+		m_system_leftThrusterDash.burst();
+		m_system_rightThrusterDash.lookTo(-direction);
+		m_system_rightThrusterDash.burst();
+		m_sound_jetpackDash.play();
+		break;
+	}
 }
 
 void EnemyPlayer::setDig(bool state)
@@ -215,6 +212,11 @@ void EnemyPlayer::jumpToPos(float3 pos)
 {
 	m_targetPos = pos;
 	this->setPosition(pos);
+}
+
+void EnemyPlayer::setTargetRotation(Quaternion rotation)
+{
+	m_targetRot = rotation;
 }
 
 void EnemyPlayer::playQuickPickSound(bool digging)
@@ -382,7 +384,7 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 {
 	Scene* scene = SceneItem::getScene();
 	UINT renderingSpace = DrawableAnimation::RenderingSpace::WorldSpace;
-	if (scene->m_mc->isScannerActive() && scene->m_player.isPowerupActive(PowerupType::EnemyOnScanner) && !m_isTeammate)
+	if (scene->m_mc->isScannerActive() && scene->getPlayer().isPowerupActive(PowerupType::EnemyOnScanner) && !m_isTeammate)
 		renderingSpace |= DrawableAnimation::RenderingSpace::ScanningSpace;
 	m_animated_character.setRenderingSpace(renderingSpace);
 
@@ -401,6 +403,13 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 		m_animated_character.draw(); // To keep drawing the model on the death spot
 
 	}
+
+	{ // Jetpack: particles
+		m_system_leftThruster.draw();
+		m_system_rightThruster.draw();
+		m_system_leftThrusterDash.draw();
+		m_system_rightThrusterDash.draw();
+	}
 }
 
 void EnemyPlayer::initialize(Scene* sc)
@@ -413,6 +422,34 @@ void EnemyPlayer::initialize(Scene* sc)
 
 	initMineralBagParticleSystem();
 
+	// init jetpack
+	if (!m_system_leftThruster.isLinked() && SceneItem::isLinked()) {
+		m_system_leftThruster.link(SceneItem::getScene());
+		m_system_leftThruster.loadPreset("jetpackThruster");
+		m_system_leftThruster.lookTo(float3::Down);
+		m_system_leftThruster.setEmitingState(false);
+	}
+	if (!m_system_rightThruster.isLinked() && SceneItem::isLinked()) {
+		m_system_rightThruster.link(SceneItem::getScene());
+		m_system_rightThruster.loadPreset("jetpackThruster");
+		m_system_rightThruster.lookTo(float3::Down);
+		m_system_rightThruster.setEmitingState(false);
+	}
+	if (!m_system_leftThrusterDash.isLinked() && SceneItem::isLinked()) {
+		m_system_leftThrusterDash.link(SceneItem::getScene());
+		m_system_leftThrusterDash.loadPreset("jetpackThrusterDash");
+		m_system_leftThrusterDash.lookTo(float3::Down);
+	}
+	if (!m_system_rightThrusterDash.isLinked() && SceneItem::isLinked()) {
+		m_system_rightThrusterDash.link(SceneItem::getScene());
+		m_system_rightThrusterDash.loadPreset("jetpackThrusterDash");
+		m_system_rightThrusterDash.lookTo(float3::Down);
+	}
+	m_sound_jetpackThruster.setSound("thruster");
+	m_sound_jetpackThruster.setVolume(1.2f);
+	m_sound_jetpackDash.setSound("thrusterDash");
+	m_sound_jetpackDash.setVolume(5.f);
+	m_sound_jetpackDash.setPitch(3.f);
 }
 
 void EnemyPlayer::update(double dt)
@@ -445,8 +482,13 @@ void EnemyPlayer::update(double dt)
 	float3 position = getPosition() + (m_targetPos - getPosition()) * (1.f - pow(0.000001f, (float)dt)); // move towards target (smooth and non-linear transition)
 	setPosition(position);
 
+	// update target rotation
+	setRotation(m_targetRot);
+	float3 viewForward = Normalize(float3::Transform(float3(0, 0, 1), float4x4::CreateFromQuaternion(m_targetRot)));
+	lookTo(Normalize(viewForward * float3(1, 0, 1))); // look to horizontal forward
+
 	m_animated_character.setPosition(this->getPosition() + float3(0, -0.33f, 0));
-	float3 euler = VectorToEulerAngles(getForward());
+	float3 euler = VectorToEulerAngles(viewForward);
 	float limitXRotation = 0.30f;
 	euler.x = Clamp(euler.x, limitXRotation * -DirectX::XM_PI / 2, limitXRotation * DirectX::XM_PI / 2);
 
@@ -484,6 +526,30 @@ void EnemyPlayer::update(double dt)
 		m_grapplingHook.activate();
 	}
 
+	{ // Jetpack
+		{ // particles
+			float3 horForward = getForward();
+			float3 horRight = getRight();
+			float3 horUp = getUp();
+			float4x4 objectMat(horRight, horUp, horForward);
+			const float3 thrusterLocalOffsetLeft(-0.1f, -0.1f, -0.1f);
+			const float3 thrusterLocalOffsetRight(0.1f, -0.1f, -0.1f);
+			const float3 thrusterOffsetLeft = float3::Transform(thrusterLocalOffsetLeft, objectMat);
+			const float3 thrusterOffsetRight = float3::Transform(thrusterLocalOffsetRight, objectMat);
+			m_system_leftThruster.setPosition(getPosition() + thrusterOffsetLeft);
+			m_system_leftThruster.update(dt);
+			m_system_rightThruster.setPosition(getPosition() + thrusterOffsetRight);
+			m_system_rightThruster.update(dt);
+			m_system_leftThrusterDash.setPosition(getPosition() + thrusterOffsetLeft);
+			m_system_leftThrusterDash.update(dt);
+			m_system_rightThrusterDash.setPosition(getPosition() + thrusterOffsetRight);
+			m_system_rightThrusterDash.update(dt);
+		}
+		{ // sound
+			m_sound_jetpackThruster.setPosition(getPosition());
+			m_sound_jetpackDash.setPosition(getPosition());
+		}
+	}
 
 	// Headlamp
 	float4x4 headMatrix = m_animated_character.getBoneMatrix(4);
@@ -571,6 +637,13 @@ void EnemyPlayer::update(double dt)
 	//else
 	//	// dont something
 
+	// Dead bodies shall not be sticky
+	if (m_health <= 0.f) {
+		Taggable::attachTag(Taggable::Tag_NotSticky);
+	}
+	else {
+		Taggable::removeTag(Taggable::Tag_NotSticky);
+	}
 }
 
 DirectX::BoundingBox EnemyPlayer::getLocalBoundingBox() const
@@ -635,9 +708,9 @@ bool EnemyPlayer::isAlive() const
 	return m_health > 0.f;
 }
 
-void EnemyPlayer::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType)
+void EnemyPlayer::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback)
 {
-	Client::getInstance()->dealDamageToPlayer(getServerId(), damage, sourceID, damageType);
+	Client::getInstance()->dealDamageToPlayer(getServerId(), damage, sourceID, damageType, knockback);
 }
 
 void EnemyPlayer::setScoreInv(int score)

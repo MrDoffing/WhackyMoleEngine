@@ -54,6 +54,9 @@ private:
 	//Grappling hook data
 	GrappleData m_grappleData;
 
+	// Loadout data
+	PlayerLoadoutInfo m_playerLoadoutInfo;
+
 	// -- General network functions --
 
 	bool m_isAttemptingToConnect = false;
@@ -124,7 +127,7 @@ public:
 	//In-game events
 	void addScore(ClientID clientIdClaimer, int score);
 	void startDigAnimation();
-	void dealDamageToPlayer(ClientID id, float dmg, ClientID sourceID, NetShared::DamageType damageType);
+	void dealDamageToPlayer(ClientID id, float dmg, ClientID sourceID, NetShared::DamageType damageType, float3 knockback);
 	void dealDamageToMineral(NetworkID id, int dmg);
 	void addHealth(float health);
 	void depositMinerals(ClientID cidClaimer, int bankId, int nrOfMinerals);
@@ -135,6 +138,10 @@ public:
 	//Grapple functions
 	void startGrapple(bool state, float3 pos, float3 dir);
 	void stopGrapple(bool state);
+
+	// Player Loadout Info
+	const PlayerLoadoutInfo& getPlayerLoadoutInfo() const;
+	PlayerLoadoutInfo& getPlayerLoadoutInfo();
 
 	// -- In-lobby functions --
 
@@ -188,7 +195,7 @@ public:
 	ServerToClient::ScoreBoardData getPlayerStats(size_t idx);
 	size_t getPlayerStatCount();
 
-	void syncTerrainDestruction(float3 position, float radius);
+	void syncTerrainDestruction(float3 position, float radius, NetShared::TerrainDestructionCause cause);
 
 	//Return true if the scoreBoard is empty
 	bool isScoreBoardEmpty() const;

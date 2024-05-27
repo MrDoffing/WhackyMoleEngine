@@ -76,7 +76,7 @@ void AudioController::getPresentationOrder(const std::vector<SoundInstance>& ins
 
 SoundID AudioController::generateID()
 {
-	return m_playlist.size();
+	return (SoundID)m_playlist.size();
 }
 
 AudioController::AudioController()
@@ -284,7 +284,7 @@ void AudioController::flush()
 
 	while (!m_playlist.empty())
 	{
-		deleteSound(m_playlist.size() - 1);
+		deleteSound((unsigned int)m_playlist.size() - 1);
 	}
 
 	m_mtx.unlock();

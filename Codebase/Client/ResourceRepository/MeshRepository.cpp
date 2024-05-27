@@ -74,6 +74,7 @@ void MeshRepository::meshPreloader()
 	meshList.push_back("Bomb.fbx");
 	meshList.push_back("Bomb_fuse.fbx");
 	meshList.push_back("bomb_cluster.fbx");
+	meshList.push_back("Firework.fbx");
 
 	//Minerals
 	std::vector<std::vector<std::string>> mineralSets = {
