@@ -161,9 +161,9 @@ void Graphics::createDepthBuffer(IDXGISwapChain1* swapChain)
 	viewDesc.ViewDimension = D3D11_DSV_DIMENSION::D3D11_DSV_DIMENSION_TEXTURE2D;
 	viewDesc.Flags = 0;
 	viewDesc.Texture2D.MipSlice = 0;
-	HRESULT hr2 = m_device->CreateDepthStencilView(tex.Get(), &viewDesc, m_depthBufferDSV.ReleaseAndGetAddressOf());
-	if (FAILED(hr2))
-		ErrorLogger::logError("(Graphics::createDepthBuffer) Failed creating depth stencil view!", hr2);
+	res = m_device->CreateDepthStencilView(tex.Get(), &viewDesc, m_depthBufferDSV.ReleaseAndGetAddressOf());
+	if (FAILED(res))
+		ErrorLogger::logError("(Graphics::createDepthBuffer) Failed creating depth stencil view!", res);
 
 	D3D11_SHADER_RESOURCE_VIEW_DESC shaderResourceViewDesc;
 	ZeroMemory(&shaderResourceViewDesc, sizeof(D3D11_SHADER_RESOURCE_VIEW_DESC));
@@ -171,9 +171,9 @@ void Graphics::createDepthBuffer(IDXGISwapChain1* swapChain)
 	shaderResourceViewDesc.Format = DXGI_FORMAT_R24_UNORM_X8_TYPELESS;
 	shaderResourceViewDesc.Texture2D.MipLevels = 1;
 
-	HRESULT hr3 = m_device->CreateShaderResourceView(tex.Get(), &shaderResourceViewDesc, m_depthBufferSRV.ReleaseAndGetAddressOf());
-	if (FAILED(hr3))
-		ErrorLogger::logError("(Graphics::createDepthBuffer) Failed creating depth shader resource view!", hr3);
+	res = m_device->CreateShaderResourceView(tex.Get(), &shaderResourceViewDesc, m_depthBufferSRV.ReleaseAndGetAddressOf());
+	if (FAILED(res))
+		ErrorLogger::logError("(Graphics::createDepthBuffer) Failed creating depth shader resource view!", res);
 
 	tex.Reset();
 
@@ -193,9 +193,9 @@ void Graphics::createDepthBuffer(IDXGISwapChain1* swapChain)
 	dsvDesc_viewspace.ViewDimension = D3D11_DSV_DIMENSION::D3D11_DSV_DIMENSION_TEXTURE2D;
 	dsvDesc_viewspace.Flags = 0;
 	dsvDesc_viewspace.Texture2D.MipSlice = 0;
-	hr2 = m_device->CreateDepthStencilView(tex2D.Get(), &dsvDesc_viewspace, m_DSV_viewspace.ReleaseAndGetAddressOf());
-	if (FAILED(hr2))
-		ErrorLogger::logError("(Graphics::createDepthBuffer) Failed creating depth stencil view (for viewspace rendering)!", hr2);
+	res = m_device->CreateDepthStencilView(tex2D.Get(), &dsvDesc_viewspace, m_DSV_viewspace.ReleaseAndGetAddressOf());
+	if (FAILED(res))
+		ErrorLogger::logError("(Graphics::createDepthBuffer) Failed creating depth stencil view (for viewspace rendering)!", res);
 }
 
 void Graphics::initImGui(HWND handle)
@@ -445,7 +445,7 @@ void Graphics::drawDeferredPointLights_volumetric()
 	// Bind States
 	float blendFactor[4] = { 0 };
 	Graphics3D::OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
-	Graphics3D::OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
+	Graphics3D::OMSetDepthStencilState(m_commonStates->DepthNone(), 1);
 	Graphics3D::RSSetState(m_commonStates->CullCounterClockwise());
 
 	// Bind Shader
@@ -906,6 +906,8 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 		DXGI_FORMAT_R16G16B16A16_FLOAT, // ViewPosition
 		DXGI_FORMAT_R8G8B8A8_UNORM, // Refraction
 		DXGI_FORMAT_R32G32B32A32_FLOAT, // Reflections
+		DXGI_FORMAT_R32G32B32A32_FLOAT, // WorldPosition
+		DXGI_FORMAT_R32G32B32A32_FLOAT, // WorldNormal
 		DXGI_FORMAT_R8_UNORM, // AmbientOcclusionBlurred
 		DXGI_FORMAT_R8_UNORM, // AmbientOcclusion
 		DXGI_FORMAT_R16G16B16A16_FLOAT, // Glow Horizontal
@@ -928,6 +930,8 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 		DirectX::XMINT2(scd.Width, scd.Height), // ViewPosition
 		DirectX::XMINT2(scd.Width, scd.Height), // Refraction
 		DirectX::XMINT2(scd.Width / 2, scd.Height / 2), // Reflections
+		DirectX::XMINT2(scd.Width, scd.Height), // WorldPosition
+		DirectX::XMINT2(scd.Width, scd.Height), // WorldNormal
 		DirectX::XMINT2(scd.Width, scd.Height), // AmbientOcclusionBlurred
 		DirectX::XMINT2(scd.Width, scd.Height), // AmbientOcclusion
 		DirectX::XMINT2(scd.Width / 4, scd.Height / 4), // Glow Horizontal
@@ -1229,6 +1233,25 @@ void Graphics::imgui_properties_settings()
 					m_cbuffer_glowIntensity.updateBuffer();
 				if (ImGui::SliderFloat("Glow Deviation: ", &m_cbuffer_glowIntensity.gaussianDeviation, 0, 1))
 					m_cbuffer_glowIntensity.updateBuffer();
+				ImGui::PopItemWidth();
+				ImGui::TreePop();
+			}
+			if (ImGui::TreeNode("TerrainMineralProperties")) {
+				ImGui::PushItemWidth(150);
+				bool update = false;
+				update |= ImGui::ColorPicker3("Color", (float*)&m_cbuffer_terrainMineralProperties.color);
+				update |= ImGui::SliderFloat("Depth Radiance: ", &m_cbuffer_terrainMineralProperties.depthRadiance, 0.f, 500.f);
+				update |= ImGui::SliderInt("Sample Steps: ", &m_cbuffer_terrainMineralProperties.sampleSteps, 1, 10);
+				if (ImGui::TreeNode("Voronoi")) {
+					update |= ImGui::SliderFloat("Grid Resolution: ", &m_cbuffer_terrainMineralProperties.voronoi_gridResolution, 1.f, 10.f);
+					update |= ImGui::SliderInt("Level: ", &m_cbuffer_terrainMineralProperties.voronoi_level, 1, 10);
+					update |= ImGui::SliderFloat("Scale: ", &m_cbuffer_terrainMineralProperties.voronoi_scale, 0.5f, 2.f);
+					update |= ImGui::SliderFloat("Degree: ", &m_cbuffer_terrainMineralProperties.voronoi_degree, 0.f, 360.f);
+					update |= ImGui::SliderFloat("Power: ", &m_cbuffer_terrainMineralProperties.voronoi_power, 1.f, 10.f);
+					ImGui::TreePop();
+				}
+				if (update)
+					m_cbuffer_terrainMineralProperties.updateBuffer();
 				ImGui::PopItemWidth();
 				ImGui::TreePop();
 			}
@@ -2628,6 +2651,20 @@ void Graphics::createShaders()
 	m_shaderCollection[PipelineStateIdentifier::State_Mineral].createShaders(
 		"VertexShader_mineral.hlsl", "", "PixelShader_mineral.hlsl", inputLayout_Model,
 		7);
+
+	// Terrain Mineral
+	m_shaderCollection[PipelineStateIdentifier::State_TerrainMineralAmbient].createShaders(
+		"VertexShader_quad.hlsl", "", "PixelShader_TerrainMineral_Ambient.hlsl", inputLayout_pasteSRV,
+		ARRAYSIZE(inputLayout_pasteSRV));
+	m_shaderCollection[PipelineStateIdentifier::State_TerrainMineralPointLights].createShaders(
+		"VertexShader_quad.hlsl", "", "PixelShader_TerrainMineral_PointLights.hlsl", inputLayout_pasteSRV,
+		ARRAYSIZE(inputLayout_pasteSRV));
+	m_shaderCollection[PipelineStateIdentifier::State_TerrainMineralSpotlights].createShaders(
+		"VertexShader_quad.hlsl", "", "PixelShader_TerrainMineral_Spotlights.hlsl", inputLayout_pasteSRV,
+		ARRAYSIZE(inputLayout_pasteSRV));
+	m_shaderCollection[PipelineStateIdentifier::State_TerrainMineralSpotlightsWithCookie].createShaders(
+		"VertexShader_quad.hlsl", "", "PixelShader_TerrainMineral_SpotlightsWithCookie.hlsl", inputLayout_pasteSRV,
+		ARRAYSIZE(inputLayout_pasteSRV));
 }
 
 void Graphics::updatePipelineStates()
@@ -2675,7 +2712,8 @@ void Graphics::updatePipelineStates()
 	state = &m_pipelineStates[id];
 	{
 		// Render View
-		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_WorldPosition]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_WorldNormal]);
 		// Depth View
 		state->setDepthStencilView(m_depthBufferDSV);
 		// Viewport
@@ -2684,15 +2722,17 @@ void Graphics::updatePipelineStates()
 		state->m_blendStateResource.blendState = m_commonStates->Opaque();
 		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
 		state->m_depthState = m_DSS_DepthDefaultAndStencilWrite.Get();
+		state->setStencilRef(2); // write second bit
 		// Shader
 		state->setShader(m_shaderCollection[id]);
 		// Sampler
 		state->setSamplerState(0, m_commonStates->PointClamp(), PipelineStage::Stage_Fragment);
 		// Topology
 		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// Shader Resource Views
+		// ...
 		// ConstantBuffers
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
-		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Geometry);
 	}
 
 	// MarchingCube Scanning
@@ -3185,6 +3225,136 @@ void Graphics::updatePipelineStates()
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
 		state->setConstantBuffer(1, m_cbuffer_scannerProperties, PipelineStage::Stage_Fragment);
 	}
+
+	// Terrain Mineral Ambient State
+	id = PipelineStateIdentifier::State_TerrainMineralAmbient;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Opaque();
+		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		state->m_depthState = m_DSS_DepthNoneAndStencilRead;
+		state->setStencilRef(2); // read only second bit
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Sampler
+		state->setSamplerState(0, m_commonStates->PointClamp(), PipelineStage::Stage_Fragment);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// Shader Resource Views
+		state->setShaderResourceView(0, m_deferredSRVs[DeferredResource::Deferred_WorldPosition], PipelineStage::Stage_Fragment);
+		state->setShaderResourceView(1, m_deferredSRVs[DeferredResource::Deferred_WorldNormal], PipelineStage::Stage_Fragment);
+		state->setShaderResourceView(2, m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusionBlurred], PipelineStage::Stage_Fragment);
+		// ConstantBuffers
+		// vertex shader slot 0: screen coord buffer
+		state->setConstantBuffer(3, m_cbuffer_volymetricLightSettings, PipelineStage::Stage_Fragment);
+		state->setConstantBuffer(4, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties(), PipelineStage::Stage_Fragment);
+		state->setConstantBuffer(5, m_cbuffer_terrainMineralProperties, PipelineStage::Stage_Fragment);
+		state->setConstantBuffer(6, m_cbuffer_ambient, PipelineStage::Stage_Fragment);
+	}
+
+	// Terrain Mineral Pointlight State
+	id = PipelineStateIdentifier::State_TerrainMineralPointLights;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Additive();
+		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		state->m_depthState = m_DSS_DepthNoneAndStencilRead.Get();
+		state->setStencilRef(2); // read only second bit
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Sampler
+		state->setSamplerState(0, m_commonStates->PointClamp(), PipelineStage::Stage_Fragment);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// Shader Resource Views
+		state->setShaderResourceView(0, m_deferredSRVs[DeferredResource::Deferred_WorldPosition], PipelineStage::Stage_Fragment);
+		state->setShaderResourceView(1, m_deferredSRVs[DeferredResource::Deferred_WorldNormal], PipelineStage::Stage_Fragment);
+		// ConstantBuffers
+		state->setConstantBuffer(0, m_cbuffer_screenSize, PipelineStage::Stage_Fragment);
+		state->setConstantBuffer(2, m_cbuffer_lightBatch, PipelineStage::Stage_Fragment);
+		state->setConstantBuffer(3, m_cbuffer_volymetricLightSettings, PipelineStage::Stage_Fragment);
+		state->setConstantBuffer(4, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties(), PipelineStage::Stage_Fragment);
+		state->setConstantBuffer(5, m_cbuffer_terrainMineralProperties, PipelineStage::Stage_Fragment);
+	}
+
+	// Terrain Mineral Spotlight State
+	id = PipelineStateIdentifier::State_TerrainMineralSpotlights;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Additive();
+		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		state->m_depthState = m_DSS_DepthNoneAndStencilRead.Get();
+		state->setStencilRef(2); // read only second bit
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Sampler
+		state->setSamplerState(0, m_commonStates->PointClamp(), PipelineStage::Stage_Fragment);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// Shader Resource Views
+		state->setShaderResourceView(0, m_deferredSRVs[DeferredResource::Deferred_WorldPosition], PipelineStage::Stage_Fragment);
+		state->setShaderResourceView(1, m_deferredSRVs[DeferredResource::Deferred_WorldNormal], PipelineStage::Stage_Fragment);
+		// ConstantBuffers
+		state->setConstantBuffer(0, m_cbuffer_screenSize, PipelineStage::Stage_Fragment);
+		state->setConstantBuffer(2, m_cbuffer_spotlightBatch, PipelineStage::Stage_Fragment);
+		state->setConstantBuffer(3, m_cbuffer_volymetricLightSettings, PipelineStage::Stage_Fragment);
+		state->setConstantBuffer(4, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties(), PipelineStage::Stage_Fragment);
+		state->setConstantBuffer(5, m_cbuffer_terrainMineralProperties, PipelineStage::Stage_Fragment);
+	}
+
+	// Terrain Mineral Spotlight with cookie State
+	id = PipelineStateIdentifier::State_TerrainMineralSpotlightsWithCookie;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Summarise]);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Additive();
+		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		state->m_depthState = m_DSS_DepthNoneAndStencilRead.Get();
+		state->setStencilRef(2); // read only second bit
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Sampler
+		state->setSamplerState(0, m_commonStates->PointClamp(), PipelineStage::Stage_Fragment);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// Shader Resource Views
+		state->setShaderResourceView(0, m_deferredSRVs[DeferredResource::Deferred_WorldPosition], PipelineStage::Stage_Fragment);
+		state->setShaderResourceView(1, m_deferredSRVs[DeferredResource::Deferred_WorldNormal], PipelineStage::Stage_Fragment);
+		// Fragment Shader, slot 2: Spotlight cookie texture
+		// ConstantBuffers
+		state->setConstantBuffer(0, m_cbuffer_screenSize, PipelineStage::Stage_Fragment);
+		state->setConstantBuffer(2, m_cbuffer_spotlightBatch, PipelineStage::Stage_Fragment);
+		state->setConstantBuffer(3, m_cbuffer_volymetricLightSettings, PipelineStage::Stage_Fragment);
+		state->setConstantBuffer(4, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties(), PipelineStage::Stage_Fragment);
+		state->setConstantBuffer(5, m_cbuffer_terrainMineralProperties, PipelineStage::Stage_Fragment);
+	}
 }
 
 void Graphics::clearPipelineStates()
@@ -3425,6 +3595,11 @@ void Graphics::drawPipelineStates()
 	drawDeferredSmallDepth();
 	GPUProfiler::stop("SmallDepth");
 
+	// Bind and Call (Post First Deferred Step)
+	Profiler::start("Draw Post First Deferred");
+	drawPipelineInstances(m_pipelineInstances[RenderingSection::PostFirstDeferredRendering]);
+	Profiler::stop();
+
 	// Bind and Call (Viewspace opaque)
 	GPUProfiler::start("Viewspace Rendering");
 	drawPipelineInstances(m_pipelineInstances[RenderingSection::ViewspaceRendering]); // Opaque
@@ -3455,10 +3630,12 @@ void Graphics::drawPipelineStates()
 	drawDeferredStepTwo();
 	Profiler::stop();
 
-	// Bind and Call (Post Deferred)
-	Profiler::start("Draw Post");
-	drawPipelineInstances(m_pipelineInstances[RenderingSection::PostDeferredRendering]);
+	// Terrain Mineral
+	GPUProfiler::start("Terrain Mineral");
+	Profiler::start("Terrain Mineral");
+	drawTerrainMineral();
 	Profiler::stop();
+	GPUProfiler::stop("Terrain Mineral");
 
 	// Refraction
 	GPUProfiler::start("Refraction");
@@ -3466,6 +3643,11 @@ void Graphics::drawPipelineStates()
 	drawDeferredRefraction();
 	Profiler::stop();
 	GPUProfiler::stop("Refraction");
+
+	// Bind and Call (Post Deferred)
+	Profiler::start("Draw Post");
+	drawPipelineInstances(m_pipelineInstances[RenderingSection::PostDeferredRendering]);
+	Profiler::stop();
 
 	// Editor Grid
 	GPUProfiler::start("EditorGrid");
@@ -3636,6 +3818,8 @@ void Graphics::createResources()
 	m_cbuffer_volymetricLightSettings.init();
 	// Scanning Effect Properties Buffer
 	m_cbuffer_scannerProperties.init();
+	// Terrain Mineral
+	m_cbuffer_terrainMineralProperties.init();
 	// setup camera
 	for (size_t i = 0; i < CAMERA_COUNT; i++)
 	{
@@ -3966,6 +4150,211 @@ void Graphics::drawDeferredReflections()
 
 	// Draw
 	Graphics3D::Draw(6, 0);
+}
+
+void Graphics::drawTerrainMineral()
+{
+	GPUProfiler::start("Terrain Mineral Ambient");
+	drawTerrainMineralAmbient();
+	GPUProfiler::stop("Terrain Mineral Ambient");
+	GPUProfiler::start("Terrain Mineral PointLights");
+	drawTerrainMineralPointLights();
+	GPUProfiler::stop("Terrain Mineral PointLights");
+	GPUProfiler::start("Terrain Mineral Spotlights");
+	drawTerrainMineralSpotlights();
+	GPUProfiler::stop("Terrain Mineral Spotlights");
+	GPUProfiler::start("Terrain Mineral Spotlights w cookies");
+	drawTerrainMineralSpotlightsWithCookie();
+	GPUProfiler::stop("Terrain Mineral Spotlights w cookies");
+}
+
+void Graphics::drawTerrainMineralAmbient()
+{
+	m_pipelineStates[PipelineStateIdentifier::State_TerrainMineralAmbient].bind();
+
+	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
+	m_cbuffer_screenCoords.updateBuffer();
+
+	PipelineInstance pipeInstance(PipelineStateIdentifier::State_TerrainMineralAmbient);
+	pipeInstance.setConstantBuffer(0, m_cbuffer_screenCoords, PipelineStage::Stage_Vertex);
+	pipeInstance.setVertexBuffer(0, m_vbuffer_quad);
+	pipeInstance.setVertexDrawCall(6, 0);
+	pipeInstance.bind();
+	pipeInstance.call();
+}
+
+void Graphics::drawTerrainMineralPointLights()
+{
+	m_pipelineStates[PipelineStateIdentifier::State_TerrainMineralPointLights].bind();
+
+	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
+	m_cbuffer_screenCoords.updateBuffer();
+
+	PipelineInstance pipeInstance(PipelineStateIdentifier::State_TerrainMineralPointLights);
+	pipeInstance.setConstantBuffer(0, m_cbuffer_screenCoords, PipelineStage::Stage_Vertex);
+	pipeInstance.setVertexBuffer(0, m_vbuffer_quad);
+	pipeInstance.setVertexDrawCall(6, 0);
+	pipeInstance.bind();
+
+	// Draw light passes
+	Profiler::start("LightPasses");
+	for (size_t x = 0; x < m_lightRectPasses.size(); x++)
+	{
+		for (size_t y = 0; y < m_lightRectPasses[x].size(); y++)
+		{
+			float4 uvRect = m_lightRectPasses[x][y];
+			m_cbuffer_screenCoords.set(uvRect);
+			m_cbuffer_screenCoords.updateBuffer();
+
+			m_cbuffer_lightBatch.m_lightCount = 0; // reset lightBatch
+
+			for (size_t i = 0; i < m_pointlights_screenRect.size(); i++)
+			{
+				float4 lightUVRect = m_pointlights_screenRect[i];
+				// check intersection
+				if (lightUVRect.x < uvRect.z && lightUVRect.y < uvRect.w && lightUVRect.z > uvRect.x && lightUVRect.w > uvRect.y)
+				{
+					// draw light
+					PointLightBufferData data = m_pointLights[i]->m_data;
+					m_cbuffer_lightBatch.m_lights[m_cbuffer_lightBatch.m_lightCount] = data;
+					m_cbuffer_lightBatch.m_lightCount++;
+				}
+				// if batch is full or if last light
+				if (m_cbuffer_lightBatch.m_lightCount == LIGHTBATCH_COUNT || i == m_pointLights.size() - 1)
+				{
+					// update lightbatch buffer
+					m_cbuffer_lightBatch.updateBuffer();
+					// Draw Call
+					pipeInstance.call();
+
+					// reset light batch
+					m_cbuffer_lightBatch.m_lightCount = 0;
+				}
+			}
+		}
+	}
+	Profiler::stop();
+}
+
+void Graphics::drawTerrainMineralSpotlights()
+{
+	m_pipelineStates[PipelineStateIdentifier::State_TerrainMineralSpotlights].bind();
+
+	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
+	m_cbuffer_screenCoords.updateBuffer();
+
+	PipelineInstance pipeInstance(PipelineStateIdentifier::State_TerrainMineralSpotlights);
+	pipeInstance.setConstantBuffer(0, m_cbuffer_screenCoords, PipelineStage::Stage_Vertex);
+	pipeInstance.setVertexBuffer(0, m_vbuffer_quad);
+	pipeInstance.setVertexDrawCall(6, 0);
+	pipeInstance.bind();
+
+	// Draw spotlights
+	for (size_t x = 0; x < m_lightRectPasses.size(); x++)
+	{
+		for (size_t y = 0; y < m_lightRectPasses[x].size(); y++)
+		{
+			float4 uvRect = m_lightRectPasses[x][y];
+			m_cbuffer_screenCoords.set(uvRect);
+			m_cbuffer_screenCoords.updateBuffer();
+
+			m_cbuffer_spotlightBatch.m_lightCount = 0;
+			for (size_t iLight = 0; iLight < m_spotlights.size(); iLight++)
+			{
+				float4 lightUVRect = m_spotlights_screenRect[iLight];
+				bool insideChunk = (lightUVRect.x < uvRect.z&& lightUVRect.y < uvRect.w&& lightUVRect.z > uvRect.x&& lightUVRect.w > uvRect.y);
+				bool correctTexture = (m_spotlights[iLight]->m_srv_lightCookie.Get() == nullptr);
+				if (insideChunk && correctTexture)
+				{
+					// Transform to view space
+					SpotlightBufferData data = m_spotlights[iLight]->m_data;
+
+					// Set buffers
+					m_cbuffer_spotlightBatch.m_lights[m_cbuffer_spotlightBatch.m_lightCount] = data;
+					m_cbuffer_spotlightBatch.m_lightCount++;
+				}
+				// draw if batch is full or if last light
+				bool isBufferFull = (m_cbuffer_spotlightBatch.m_lightCount == LIGHTBATCH_COUNT);
+				bool isLastLightAndBufferNotEmpty = (m_cbuffer_spotlightBatch.m_lightCount > 0 && iLight == m_spotlights.size() - 1);
+				if (isBufferFull || isLastLightAndBufferNotEmpty)
+				{
+					// update lightbatch buffer
+					m_cbuffer_spotlightBatch.updateBuffer();
+					// Draw
+					Graphics3D::Draw(6, 0);
+
+					// reset light batch
+					m_cbuffer_spotlightBatch.m_lightCount = 0;
+				}
+			}
+		}
+	}
+}
+
+void Graphics::drawTerrainMineralSpotlightsWithCookie()
+{
+	m_pipelineStates[PipelineStateIdentifier::State_TerrainMineralSpotlightsWithCookie].bind();
+
+	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
+	m_cbuffer_screenCoords.updateBuffer();
+
+	PipelineInstance pipeInstance(PipelineStateIdentifier::State_TerrainMineralSpotlightsWithCookie);
+	pipeInstance.setConstantBuffer(0, m_cbuffer_screenCoords, PipelineStage::Stage_Vertex);
+	pipeInstance.setVertexBuffer(0, m_vbuffer_quad);
+	pipeInstance.setVertexDrawCall(6, 0);
+	pipeInstance.bind();
+
+	// Draw spotlights with cookies
+	for (size_t x = 0; x < m_lightRectPasses.size(); x++)
+	{
+		for (size_t y = 0; y < m_lightRectPasses[x].size(); y++)
+		{
+			float4 uvRect = m_lightRectPasses[x][y];
+			m_cbuffer_screenCoords.set(uvRect);
+			m_cbuffer_screenCoords.updateBuffer();
+
+			for (size_t iTexture = 0; iTexture < m_spotlight_cookieCollection.size(); iTexture++)
+			{
+				// bind texture
+				Graphics3D::PSSetShaderResources(2, 1, m_spotlight_cookieCollection[iTexture].GetAddressOf());
+				// draw batch
+				m_cbuffer_spotlightBatch.m_lightCount = 0;
+				for (size_t iLight = 0; iLight < m_spotlights.size(); iLight++)
+				{
+					float4 lightUVRect = m_spotlights_screenRect[iLight];
+					bool insideChunk = (lightUVRect.x < uvRect.z&& lightUVRect.y < uvRect.w&& lightUVRect.z > uvRect.x&& lightUVRect.w > uvRect.y);
+					bool correctTexture = (m_spotlights[iLight]->m_srv_lightCookie.Get() == m_spotlight_cookieCollection[iTexture].Get());
+					if (insideChunk && correctTexture)
+					{
+						// Transform to view space
+						SpotlightBufferData data = m_spotlights[iLight]->m_data;
+						data.viewMat = float4x4(DirectX::XMMatrixLookToLH(
+							data.m_position,
+							data.m_direction,
+							float3::Up)).Transpose();
+
+						// Set buffers
+						m_cbuffer_spotlightBatch.m_lights[m_cbuffer_spotlightBatch.m_lightCount] = data;
+						m_cbuffer_spotlightBatch.m_lightCount++;
+					}
+					// draw if batch is full or if last light
+					bool isBufferFull = m_cbuffer_spotlightBatch.m_lightCount == LIGHTBATCH_COUNT;
+					bool isLastLightAndBufferNotEmpty = (m_cbuffer_spotlightBatch.m_lightCount > 0 && iLight == m_spotlights.size() - 1);
+					if (isBufferFull || isLastLightAndBufferNotEmpty)
+					{
+						// update lightbatch buffer
+						m_cbuffer_spotlightBatch.updateBuffer();
+						// Draw
+						Graphics3D::Draw(6, 0);
+
+						// reset light batch
+						m_cbuffer_spotlightBatch.m_lightCount = 0;
+					}
+				}
+			}
+
+		}
+	}
 }
 
 void Graphics::drawDeferredGammaCorrection()
@@ -4443,7 +4832,7 @@ void Graphics::createDepthStencilStates()
 
 		HRESULT hr = m_device->CreateDepthStencilState(&desc, m_DSS_DepthDefaultAndStencilWrite.ReleaseAndGetAddressOf());
 		if (FAILED(hr))
-			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state!", hr);
+			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state! (Depth Default and Stencil Write)", hr);
 	}
 
 	// Pre Outline (filled)
@@ -4469,7 +4858,7 @@ void Graphics::createDepthStencilStates()
 
 		HRESULT hr = m_device->CreateDepthStencilState(&desc, m_DSS_PreOutline_Filled.ReleaseAndGetAddressOf());
 		if (FAILED(hr))
-			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state!", hr);
+			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state! (Pre Outline, filled)", hr);
 	}
 
 	// Pre Outline (cropped)
@@ -4495,7 +4884,7 @@ void Graphics::createDepthStencilStates()
 
 		HRESULT hr = m_device->CreateDepthStencilState(&desc, m_DSS_PreOutline_Cropped.ReleaseAndGetAddressOf());
 		if (FAILED(hr))
-			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state!", hr);
+			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state! (Pre Outline, cropped)", hr);
 	}
 
 	// Depth None and Stencil Read
@@ -4521,7 +4910,7 @@ void Graphics::createDepthStencilStates()
 
 		HRESULT hr = m_device->CreateDepthStencilState(&desc, m_DSS_DepthNoneAndStencilRead.ReleaseAndGetAddressOf());
 		if (FAILED(hr))
-			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state!", hr);
+			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state! (Depth None and Stencil Read)", hr);
 	}
 
 	// outline (always visible)
@@ -4547,7 +4936,7 @@ void Graphics::createDepthStencilStates()
 
 		HRESULT hr = m_device->CreateDepthStencilState(&desc, m_DSS_Outline_DepthOff.ReleaseAndGetAddressOf());
 		if (FAILED(hr))
-			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state!", hr);
+			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state! (outline, always visible)", hr);
 	}
 
 	// outline (hide in depth)
@@ -4573,7 +4962,7 @@ void Graphics::createDepthStencilStates()
 
 		HRESULT hr = m_device->CreateDepthStencilState(&desc, m_DSS_Outline_DepthOn.ReleaseAndGetAddressOf());
 		if (FAILED(hr))
-			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state!", hr);
+			ErrorLogger::logError("(Graphics::createDepthStencilStates) Failed creating depth stencil state! (outline, hide in depth)", hr);
 	}
 }
 
@@ -4610,6 +4999,8 @@ std::string Graphics::toString(DeferredResource dr)
 		"ViewPosition",
 		"Refraction",
 		"Reflections",
+		"WorldPosition",
+		"WorldNormal",
 		"SSAO_blurred",
 		"SSAO_blurred_minus_1",
 		"GlowHorizontal",

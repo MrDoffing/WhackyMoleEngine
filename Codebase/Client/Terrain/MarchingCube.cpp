@@ -169,8 +169,8 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 
 			m_vertexBuffer.push_back(vertexData);
 			m_materialBuffer.push_back(materialData);
-			//if (triHasMineralMaterial)
-			//	m_vertexBuffer_mineral.push_back(vertexData);
+			if (triHasMineralMaterial)
+				m_vertexBuffer_mineral.push_back(vertexData);
 		}
 		// Mineral Decorations
 		//float avgMineralProc = 0.f;
@@ -272,7 +272,7 @@ void MarchingCube::_draw(const float4x4& matrix)
 	}
 	if (m_vertexBuffer_mineral.getBufferElementCapacity() > 0) {
 		// mineral
-		Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance_mineral, RenderingSection::PostDeferredRendering);
+		Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance_mineral, RenderingSection::PostFirstDeferredRendering);
 	}
 	drawMineralCollections(matrix);
 }

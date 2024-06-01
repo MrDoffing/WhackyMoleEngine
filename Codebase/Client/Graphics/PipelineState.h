@@ -34,6 +34,7 @@ public:
 enum RenderingSection
 {
 	OpaqueRendering,
+	PostFirstDeferredRendering,
 	ViewspaceRendering,
 	RefractionRendering,
 	PostDeferredRendering,
@@ -88,6 +89,10 @@ enum PipelineStateIdentifier
 	State_Fog,
 	State_EditorBackground,
 	State_EditorGrid,
+	State_TerrainMineralAmbient,
+	State_TerrainMineralPointLights,
+	State_TerrainMineralSpotlights,
+	State_TerrainMineralSpotlightsWithCookie,
 	NrOfStates
 };
 
@@ -173,6 +178,7 @@ public:
 
 	// Depth Stencil View
 	Microsoft::WRL::ComPtr<ID3D11DepthStencilView> m_depthStencilView;
+	UINT m_stencilRef = 1u;
 
 	// Viewport
 	D3D11_VIEWPORT m_viewport = D3D11_VIEWPORT();
@@ -254,6 +260,8 @@ public:
 		UINT sampleMask = 0xffffffff);
 
 	void setDepthState(Microsoft::WRL::ComPtr<ID3D11DepthStencilState> depthState);
+
+	void setStencilRef(UINT stencilRef = 1u);
 
 	void setRasterizerState(Microsoft::WRL::ComPtr<ID3D11RasterizerState> rasterizerState);
 

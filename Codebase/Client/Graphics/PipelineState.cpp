@@ -106,6 +106,11 @@ void PipelineState::setDepthState(Microsoft::WRL::ComPtr<ID3D11DepthStencilState
 	m_depthState = depthState;
 }
 
+void PipelineState::setStencilRef(UINT stencilRef)
+{
+	m_stencilRef = stencilRef;
+}
+
 void PipelineState::setRasterizerState(
 	Microsoft::WRL::ComPtr<ID3D11RasterizerState> rasterizerState)
 {
@@ -174,7 +179,7 @@ void PipelineState::bind()
 		m_blendStateResource.blendFactor, m_blendStateResource.sampleMask);
 
 	// Depth State
-	deviceContext->OMSetDepthStencilState(m_depthState.Get(), 1);
+	deviceContext->OMSetDepthStencilState(m_depthState.Get(), m_stencilRef);
 
 	// Rasterizer State
 	deviceContext->RSSetState(m_rasterizerState.Get());
@@ -245,7 +250,7 @@ void PipelineState::bind(PipelineState* previousState)
 
 	// Depth State
 	if (m_depthState.Get() != previousState->m_depthState.Get())
-		deviceContext->OMSetDepthStencilState(m_depthState.Get(), 1);
+		deviceContext->OMSetDepthStencilState(m_depthState.Get(), m_stencilRef);
 
 	// Rasterizer State
 	if (m_rasterizerState.Get() != previousState->m_rasterizerState.Get())
