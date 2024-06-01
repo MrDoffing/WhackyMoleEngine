@@ -4,10 +4,7 @@
 
 void ImpenetrableBox::_draw(const float4x4& matrix)
 {
-	m_mesh.setPosition(getPosition());
-	m_mesh.setRotation(getRotation());
-	m_mesh.setScale(getScale());
-	m_mesh.draw();
+	m_mesh.draw(matrix);
 }
 
 void ImpenetrableBox::createCollisionShape(float3 scale)
@@ -17,15 +14,12 @@ void ImpenetrableBox::createCollisionShape(float3 scale)
 
 DirectX::BoundingBox ImpenetrableBox::getLocalBoundingBox() const
 {
-	return DirectX::BoundingBox(float3(0.f), float3(0.5f));
+	return m_mesh.getLocalBoundingBox();
 }
 
 bool ImpenetrableBox::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
 {
-	m_mesh.setPosition(getPosition());
-	m_mesh.setRotation(getRotation());
-	m_mesh.setScale(getScale());
-	return m_mesh.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
+	return m_mesh.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal, getMatrix());
 }
 
 ImpenetrableBox::ImpenetrableBox(float3 position, float3 scale) : GameObject(Identifier::GetClassID<ImpenetrableBox>(), PhysicsType::Static)

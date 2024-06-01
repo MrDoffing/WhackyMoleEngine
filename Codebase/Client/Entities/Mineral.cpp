@@ -70,17 +70,14 @@ void Mineral::_draw(const float4x4& matrix)
 		return;
 	}
 
-	float4x4 mat = getMatrix();
+	float4x4 mat = matrix;
 	mat = mat * float4x4::CreateTranslation(m_shake);
 	// don't use m_mesh.draw(). That will call debug_draw which uses standard model shader. Here we want to use fancy mineralshader
 	DrawableObject::updateMatrixBuffer(mat);
 	updateConstantBuffer();
-	//Graphics::getInstance()->pushPipelineInstance(m_pipelin eInstance, RenderingSection::OpaqueRendering);
+	//Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance, RenderingSection::OpaqueRendering);
 	float dist = float3::DistanceSquared(Graphics::getInstance()->getActiveCamera().getPosition(), getPosition());
 	Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance, -dist, RenderingSection::RefractionRendering);
-
-
-	m_light.draw();
 }
 
 void Mineral::fillPipelineInstances()
@@ -165,6 +162,8 @@ void Mineral::update(double dt)
 		m_shakeDuration -= (float)dt;
 		m_shakeFade = m_shakeDuration * 0.9f;
 	}
+
+	m_light.draw();
 }
 
 // Temporary function to set hitbox to correct place untile Euler to Quaternian convertion is fixed.

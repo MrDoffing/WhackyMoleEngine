@@ -55,7 +55,7 @@ public:
 	*/
 	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 	// Can use parent's worldmatrix, without having to set children to the same position
-	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal, float4x4 worldMatrix); 
+	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal, float4x4 parentMatrix);
 
 	bool load(std::string fbxName);
 

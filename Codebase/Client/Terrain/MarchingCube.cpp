@@ -243,8 +243,8 @@ void MarchingCube::bindColorBuffer(ConstantBuffer<TerrainColor>& cbuffer)
 
 void MarchingCube::_draw(const float4x4& matrix)
 {
-	DrawableObject::updateMatrixBuffer(matrix);
 	if (m_vertexBuffer.getBufferElementCapacity() > 0) {
+		DrawableObject::updateMatrixBuffer(matrix);
 		// terrain
 		Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance_terrain, RenderingSection::OpaqueRendering);
 		// Scanner

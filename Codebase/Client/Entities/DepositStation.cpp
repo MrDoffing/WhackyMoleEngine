@@ -352,17 +352,7 @@ void DepositStation::_draw(const float4x4& matrix)
 	}
 }
 
-void DepositStation::onEvent(const Event* e)
-{
-	EventID id = e->getID();
-	if (GameOverEvent::getEventID() == id)
-	{
-		if (m_active)
-			closeStation();
-	}
-}
-
-DepositStation::DepositStation(float3 position, float mapHeight, int stationId) : GameObject(Identifier::GetClassID<DepositStation>(), PhysicsType::Static)
+DepositStation::DepositStation(float3 position, float mapHeight, int stationId) : GameObject(Identifier::GetClassID<DepositStation>(), PhysicsType::Static, false)
 {
 	EventListener::attach<GameOverEvent>();
 
@@ -403,7 +393,7 @@ DepositStation::~DepositStation()
 
 DirectX::BoundingBox DepositStation::getLocalBoundingBox() const
 {
-	return DirectX::BoundingBox();
+	return m_mesh.getLocalBoundingBox();
 }
 
 void DepositStation::update(double dt)
@@ -541,6 +531,9 @@ void DepositStation::update(double dt)
 	// Update pile animation
 	updatePileAnimation(dt);
 
+	for (size_t i = 0; i < 2; i++)
+		m_spotLight[i].draw();
+
 	// Set Sticky Tag
 	if (m_active)
 		Taggable::removeTag(Tag::Tag_NotSticky);
@@ -554,4 +547,14 @@ bool DepositStation::raycast(float3 rayPosition, float3 rayDirection, float& dis
 	m_mesh.setRotation(getRotation());
 	m_mesh.setScale(getScale());
 	return m_mesh.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
+}
+
+void DepositStation::onEvent(const Event* e)
+{
+	EventID id = e->getID();
+	if (GameOverEvent::getEventID() == id)
+	{
+		if (m_active)
+			closeStation();
+	}
 }

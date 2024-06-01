@@ -55,7 +55,7 @@ SamplerState smp : register(s0);
 // Note: Radius of light depends on light's intensity.
 float3 lightRadiance_limitedSquared(float distanceToLight, float intensity, float3 color) {
     // Note: variable 'convertedLightIntensity' is also the range of the light.
-    float convertedLightIntensity = pow(intensity, 0.25f) * 3.1953f; // converts light intensity to approximate brightness of attenuation func 1/x^2.
+    float convertedLightIntensity = pow(abs(intensity), 0.25f) * 3.1953f; // converts light intensity to approximate brightness of attenuation func 1/x^2.
     float attenuation = (1.0f - sqrt(sin(saturate(distanceToLight / convertedLightIntensity) * HalfPI))) * convertedLightIntensity; // linear limited attenuation, needs to be squared.
     float squaredAttenuation = attenuation * attenuation;
     float3 radiance = color * squaredAttenuation;

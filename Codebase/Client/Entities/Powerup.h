@@ -15,6 +15,7 @@ private:
 	const float m_grabDistance = 0.6f;
 	PowerupType m_powerupType = PowerupType::FastPick;
 	float3 m_color = float3(1.f, 1.f, 1.f);
+	DrawableMesh m_mesh;
 
 	NetworkID m_networkId = NETWORK_ID_NULL;
 private:

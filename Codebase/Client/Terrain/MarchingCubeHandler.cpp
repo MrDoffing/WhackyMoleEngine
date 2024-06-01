@@ -132,7 +132,7 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 	// transform to local space
 	fp.Transform(getMatrix().Invert()); // transform frustum planes to local space
 	// cull octree
-	std::vector<MarchingCube**> cubes;
+	std::vector<OctreeItem*> cubes;
 	Profiler::start("MC Culling");
 	m_octree->cullElements(fp, cubes);
 	Profiler::stop();
@@ -141,8 +141,8 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 	Profiler::start("MC Draw");
 	for (size_t i = 0; i < cubes.size(); i++)
 	{
-		(*cubes[i])->setScannerState(scannerActive);
-		(*cubes[i])->draw(matrix);
+		(*cubes[i]).mcPtr->setScannerState(scannerActive);
+		(*cubes[i]).mcPtr->draw(matrix);
 	}
 	Profiler::stop();
 
@@ -152,12 +152,26 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 	Graphics::getInstance()->pushDrawableOctree(*request);
 
 	// draw decor
-	for (size_t iColl = 0; iColl < m_decor.size(); iColl++)
+	for (size_t iCube = 0; iCube < cubes.size(); iCube++)
 	{
-		const DecorCollection& collection = m_decor[iColl];
-		for (size_t iInstance = 0; iInstance < collection.m_instances.size(); iInstance++)
+		const std::vector<OctreeItem::DecorRef>& refs = (*cubes[iCube]).decorRefs;
+		for (size_t iRef = 0; iRef < refs.size(); iRef++)
 		{
-			Graphics::getInstance()->debugDraw_model(collection.m_name, collection.m_instances[iInstance].matrix, collection.m_instances[iInstance].color);
+			const OctreeItem::DecorRef& ref = refs[iRef];
+			DecorCollection& collection = m_decor[ref.decorCollIdx];
+			DecorCollection::DecorInstance& instance = collection.m_instances[ref.decorInstIdx];
+			if (!instance.drawed && instance.visibility) {
+				instance.drawed = true;
+				Graphics::getInstance()->debugDraw_model(collection.m_name, instance.matrix, instance.color);
+			}
+		}
+	}
+	// reset drawed state
+	for (size_t iCol = 0; iCol < m_decor.size(); iCol++)
+	{
+		for (size_t iInst = 0; iInst < m_decor[iCol].m_instances.size(); iInst++)
+		{
+			m_decor[iCol].m_instances[iInst].drawed = false;
 		}
 	}
 
@@ -491,16 +505,27 @@ float3 MarchingCubeHandler::getTerrainColorFromLocalPosition(float3 localPositio
 
 void MarchingCubeHandler::eraseDecor_sphere(float3 worldPos, float radius)
 {
+	float3 localPos = translateWorldToLocalSpace(worldPos);
+	float localRadius = radius / getScale().x;
+	std::vector<OctreeItem*> cubes;
+	m_octree->cullElements(DirectX::BoundingBox(localPos, float3(localRadius)), cubes);
+
 	float radiusSquared = radius * radius;
-	for (size_t iColl = 0; iColl < m_decor.size(); iColl++)
+	for (size_t iCubes = 0; iCubes < cubes.size(); iCubes++)
 	{
-		DecorCollection& collection = m_decor[iColl];
-		for (size_t iInstance = 0; iInstance < collection.m_instances.size(); iInstance++)
+		std::vector<OctreeItem::DecorRef>& refs = cubes[iCubes]->decorRefs;
+		for (size_t iRef = 0; iRef < refs.size(); iRef++)
 		{
-			float3 instanceWPos = float3::Transform(float3::Zero, collection.m_instances[iInstance].matrix);
+			OctreeItem::DecorRef& ref = refs[iRef];
+			DecorCollection& collection = m_decor[ref.decorCollIdx];
+			DecorCollection::DecorInstance& instance = collection.m_instances[ref.decorInstIdx];
+			float3 instanceWPos = float3::Transform(float3::Zero, instance.matrix);
 			if ((instanceWPos - worldPos).LengthSquared() < radiusSquared) {
-				collection.m_instances.erase(collection.m_instances.begin() + iInstance);
-				iInstance--;
+				// set to invisible
+				instance.visibility = false;
+				// remove ref (might exist in other cube as ref)
+				refs.erase(refs.begin() + iRef);
+				iRef--;
 			}
 		}
 	}
@@ -593,7 +618,7 @@ void MarchingCubeHandler::initOctree()
 {
 	float3 worldStride(float3(1, 1, 1) / s_nrCubes); // local chunk size
 	size_t cap = (size_t)pow(s_nrCubes, 3); // element count
-	int branching = max((int)floor(log2(s_nrCubes)) - 1, 1); // optimal branching steps
+	int branching = max((int)floor(log2(s_nrCubes)), 1); // optimal branching steps
 	m_octree->initilize(DirectX::BoundingBox(float3(0.5f), float3(0.5f)), branching, 1, cap);
 	for (size_t x = 0; x < s_nrCubes; x++)
 	{
@@ -601,12 +626,14 @@ void MarchingCubeHandler::initOctree()
 		{
 			for (size_t z = 0; z < s_nrCubes; z++)
 			{
-				if (m_mcs[x][y][z].getTriangleDataSize() <= 0)
-					continue;
+				//if (m_mcs[x][y][z].getTriangleDataSize() <= 0)
+				//	continue;
 				float3 pos = float3((float)x, (float)y, (float)z) * worldStride;
 				float3 size = worldStride;
-				DirectX::BoundingBox bb(pos + size * 0.5f, size * 0.5f);
-				m_octree->add(bb, &m_mcs[x][y][z], false);
+				DirectX::BoundingBox bb(pos + size * 0.5f, size * 0.49f);
+				m_octree->add(bb, OctreeItem(), false);
+				OctreeItem& item = m_octree->operator[](m_octree->size() - 1);
+				item.mcPtr = &m_mcs[x][y][z];
 			}
 		}
 	}
@@ -663,7 +690,7 @@ bool MarchingCubeHandler::longRaycast_localSpace(float3 rayPosition, float3 rayD
 		return false;
 
 	// cull octree
-	std::vector<MarchingCube**> cubes;
+	std::vector<OctreeItem*> cubes;
 	float octreeDistance = distance;
 	m_octree->cullElements(rayPosition, rayDirection, octreeDistance, cubes);
 	m_rayInfo.totalCubes = (size_t)pow(s_nrCubes, 3);
@@ -675,13 +702,13 @@ bool MarchingCubeHandler::longRaycast_localSpace(float3 rayPosition, float3 rayD
 	for (size_t i = 0; i < cubes.size(); i++)
 	{
 		float cubeDistance = 0;
-		DirectX::BoundingBox cubeBB = (*cubes[i])->getBoundingBox();
+		DirectX::BoundingBox cubeBB = (*cubes[i]).mcPtr->getBoundingBox();
 		if (cubeBB.Contains(rayPosition) || (cubeBB.Intersects(rayPosition, rayDirection, cubeDistance) && cubeDistance < distance))
 		{
 			if (cubeDistance <= distance)
 			{
 				CubeIntersection cubeTest;
-				cubeTest.cube = *cubes[i];
+				cubeTest.cube = cubes[i]->mcPtr;
 				cubeTest.distance = cubeDistance;
 				intersectedCubes.push_back(cubeTest);
 			}
@@ -952,8 +979,6 @@ void MarchingCubeHandler::runAllMarchingCubes(Physics& physics)
 	m_marchingCubeQueue.clear();
 	m_marchingCubeQueueLookup.reset();
 
-	initOctree();
-
 	Profiler::stop();
 }
 
@@ -975,8 +1000,6 @@ void MarchingCubeHandler::runQueuedMarchingCubes(Physics& physics)
 		tp->WaitForAll();
 		m_marchingCubeQueue.clear();
 		m_marchingCubeQueueLookup.reset();
-
-		initOctree();
 	}
 
 	Profiler::stop();
@@ -1004,8 +1027,6 @@ void MarchingCubeHandler::runAllMarchingCubes()
 	m_marchingCubeQueue.clear();
 	m_marchingCubeQueueLookup.reset();
 
-	initOctree();
-
 	Profiler::stop();
 }
 
@@ -1027,8 +1048,6 @@ void MarchingCubeHandler::runQueuedMarchingCubes()
 		tp->WaitForAll();
 		m_marchingCubeQueue.clear();
 		m_marchingCubeQueueLookup.reset();
-
-		initOctree();
 	}
 
 	Profiler::stop();
@@ -1309,6 +1328,7 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 void MarchingCubeHandler::placeDecor()
 {
 	const float4x4 worldMatrix = getMatrix();
+	const float4x4 invWorldMatrix = getMatrix().Invert();
 
 	const int DECOR_COUNT = 5;
 	const int MINERAL_COUNT = 1;
@@ -1319,7 +1339,7 @@ void MarchingCubeHandler::placeDecor()
 		DecorCollection("Particle4.fbx"),
 		DecorCollection("Particle5.fbx"),
 
-		DecorCollection("Mineral_type0_particle.fbx"),
+		//DecorCollection("Mineral_type0_particle.fbx"),
 		//DecorCollection("Mineral_type1_particle.fbx"),
 		//DecorCollection("Mineral_type2_particle.fbx"),
 		//DecorCollection("Mineral_type3_particle.fbx"),
@@ -1346,7 +1366,8 @@ void MarchingCubeHandler::placeDecor()
 						if (intersectDir.Dot(float3::Up) < 0.6f)
 							continue;
 
-						DecorCollection& collection = m_decor.at(rand() % DECOR_COUNT);
+						size_t decorCollIdx = size_t(rand() % DECOR_COUNT);
+						DecorCollection& collection = m_decor.at(decorCollIdx);
 						Transformation transform;
 						transform.setPosition(float3::Transform(intersectPos, worldMatrix));
 						float3 randDir = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
@@ -1358,6 +1379,23 @@ void MarchingCubeHandler::placeDecor()
 						DecorCollection::DecorInstance instance = { transform.getMatrix(), color };
 						collection.m_instances.push_back(instance);
 						decorCounterPlaced++;
+
+						{ // insert ref in octree item
+							DirectX::BoundingBox bb = collection.resource.get()->mesh->getLocalBoundingBox();
+							bb.Transform(bb, transform.getMatrix()); // to world space
+							bb.Transform(bb, invWorldMatrix); // to local terrain space
+
+							OctreeItem::DecorRef ref;
+							ref.decorCollIdx = decorCollIdx;
+							ref.decorInstIdx = collection.m_instances.size() - 1;
+
+							std::vector<OctreeItem*> cubes;
+							m_octree->cullElements(bb, cubes);
+							for (size_t i = 0; i < cubes.size(); i++)
+							{
+								cubes[i]->decorRefs.push_back(ref);
+							}
+						}
 					}
 				}
 			}

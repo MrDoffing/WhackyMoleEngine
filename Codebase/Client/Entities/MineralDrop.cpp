@@ -9,8 +9,8 @@ MineralDrop::MineralDrop(float3 pos, float scale, int minerals) : GameObject(Ide
 	m_minerals = minerals;
 	m_id = NULL;
 	m_dropSource = 0;
-	m_modelName = "Bag.fbx";
-	m_color = float3(1000.f,1000.f,0.f);
+	setModelName("Bag.fbx");
+	setColor(float3(1000.f, 1000.f, 0.f));
 	this->setPosition(pos);
 	this->setScale(float3(scale, scale, scale));
 	attachBox(float3(), DirectX::SimpleMath::Quaternion(), float3(0.3f, 0.3f, 0.3f), float3(0.5f, 0.5f, 0.5f));
@@ -25,17 +25,12 @@ MineralDrop::~MineralDrop()
 
 void MineralDrop::_draw(const float4x4& matrix)
 {
-	Graphics::getInstance()->debugDraw_model(
-		m_modelName,
-		this->getPosition(),
-		this->getRotation(),
-		this->getScale(),
-		m_color);
+	m_mesh.draw(matrix);
 }
 
 DirectX::BoundingBox MineralDrop::getLocalBoundingBox() const
 {
-	return DirectX::BoundingBox();
+	return m_mesh.getLocalBoundingBox();
 }
 
 int MineralDrop::getMinerals()
@@ -70,12 +65,12 @@ NetworkID MineralDrop::getDropId()
 
 void MineralDrop::setModelName(std::string name)
 {
-	m_modelName = name;
+	m_mesh.load(name);
 }
 
 void MineralDrop::setColor(float3 color)
 {
-	m_color = color;
+	m_mesh.setColor(color);
 }
 
 void MineralDrop::playPickupSound()

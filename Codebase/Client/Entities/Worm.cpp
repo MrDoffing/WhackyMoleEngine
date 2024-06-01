@@ -1099,7 +1099,7 @@ void Worm::aggroOnPlayer(ClientID serverID)
 	}
 }
 
-Worm::Worm() : GameObject(Identifier::GetClassID<Worm>(), PhysicsType::None)
+Worm::Worm() : GameObject(Identifier::GetClassID<Worm>(), PhysicsType::None, false)
 {
 
 }

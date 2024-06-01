@@ -141,7 +141,7 @@ bool DrawableMesh::raycast(float3 rayPosition, float3 rayDirection, float& dista
 	return false; // no mesh
 }
 
-bool DrawableMesh::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal, float4x4 worldMatrix)
+bool DrawableMesh::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal, float4x4 parentMatrix)
 {
 	if (m_mesh.get())
 	{
@@ -149,7 +149,7 @@ bool DrawableMesh::raycast(float3 rayPosition, float3 rayDirection, float& dista
 			return false;
 
 		// Get matrices
-		float4x4 mWorld = worldMatrix;
+		float4x4 mWorld = getMatrix() * parentMatrix;
 		float4x4 mInvWorld = mWorld.Invert();
 		float4x4 mInvTraWorld = mInvWorld.Transpose();
 		// Transform to local space
