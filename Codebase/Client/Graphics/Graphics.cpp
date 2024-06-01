@@ -795,7 +795,6 @@ void Graphics::updateResources(double dt)
 	for (size_t i = 0; i < PipelineStateIdentifier::NrOfStates; i++)
 		if (m_shaderCollection->updateResources(dt))
 			m_updatePipelineStates = true;
-	m_shader_deferredReflections.updateResources(dt);
 	m_shader_deferredAmbient.updateResources(dt);
 	m_shader_deferredPointLight.updateResources(dt);
 	m_shader_deferredSpotlight.updateResources(dt);
@@ -905,7 +904,6 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 		DXGI_FORMAT_R16G16B16A16_FLOAT, // Emission
 		DXGI_FORMAT_R16G16B16A16_FLOAT, // ViewPosition
 		DXGI_FORMAT_R8G8B8A8_UNORM, // Refraction
-		DXGI_FORMAT_R32G32B32A32_FLOAT, // Reflections
 		DXGI_FORMAT_R32G32B32A32_FLOAT, // WorldPosition
 		DXGI_FORMAT_R32G32B32A32_FLOAT, // WorldNormal
 		DXGI_FORMAT_R8_UNORM, // AmbientOcclusionBlurred
@@ -929,7 +927,6 @@ void Graphics::createDeferredViews(IDXGISwapChain1* swapChain)
 		DirectX::XMINT2(scd.Width, scd.Height), // Emission
 		DirectX::XMINT2(scd.Width, scd.Height), // ViewPosition
 		DirectX::XMINT2(scd.Width, scd.Height), // Refraction
-		DirectX::XMINT2(scd.Width / 2, scd.Height / 2), // Reflections
 		DirectX::XMINT2(scd.Width, scd.Height), // WorldPosition
 		DirectX::XMINT2(scd.Width, scd.Height), // WorldNormal
 		DirectX::XMINT2(scd.Width, scd.Height), // AmbientOcclusionBlurred
@@ -3619,12 +3616,6 @@ void Graphics::drawPipelineStates()
 	drawEditorBackground();
 	GPUProfiler::stop("EditorBackground");
 
-	GPUProfiler::start("Reflections");
-	Profiler::start("Draw Reflections");
-	drawDeferredReflections();
-	Profiler::stop();
-	GPUProfiler::stop("Reflections");
-
 	/* --- SECONDS DEFERRED STEP --- */
 	Profiler::start("Deferred 2nd Step");
 	drawDeferredStepTwo();
@@ -3724,9 +3715,6 @@ void Graphics::createResources()
 		2);
 	m_shader_pasteColor.createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_pasteColor.hlsl", inputLayout_pasteSRV,
-		2);
-	m_shader_deferredReflections.createShaders(
-		"VertexShader_quad.hlsl", "", "PixelShader_deferred_reflections.hlsl", inputLayout_pasteSRV,
 		2);
 	m_shader_deferredAmbient.createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_deferred_ambient.hlsl", inputLayout_pasteSRV,
@@ -4099,53 +4087,6 @@ void Graphics::drawDeferredFXAA()
 
 	// Set Sampler
 	ID3D11SamplerState* samplers[] = { m_commonStates->AnisotropicClamp() };
-	Graphics3D::PSSetSamplers(0, 1, samplers);
-
-	// Draw
-	Graphics3D::Draw(6, 0);
-}
-
-void Graphics::drawDeferredReflections()
-{
-	// Bind BackBuffer, DepthBuffer and viewport
-	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_Reflections].GetAddressOf(), m_depthBufferDSV.Get());
-	D3D11_TEXTURE2D_DESC tex2D_desc = Graphics3D::getTexture2DDescription(m_deferredRTVs[DeferredResource::Deferred_Reflections]);
-	D3D11_VIEWPORT viewport = m_viewport;
-	viewport.Width = (FLOAT)tex2D_desc.Width;
-	viewport.Height = (FLOAT)tex2D_desc.Height;
-	Graphics3D::RSSetViewports(1, &viewport);
-
-	// Bind States
-	float blendFactor[4] = { 0 };
-	Graphics3D::OMSetBlendState(m_commonStates->Opaque(), blendFactor, 0xffffffff);
-	Graphics3D::OMSetDepthStencilState(m_DSS_DepthNoneAndStencilRead.Get(), 1);
-	Graphics3D::RSSetState(m_commonStates->CullCounterClockwise());
-
-	// Bind Shader
-	m_shader_deferredReflections.bindShadersAndLayout();
-
-	// Bind Deferred Views
-	Graphics3D::PSSetShaderResources(0, 1, m_deferredSRVs[DeferredResource::Deferred_Roughness].GetAddressOf());
-	Graphics3D::PSSetShaderResources(1, 1, m_deferredSRVs[DeferredResource::Deferred_Metallicness].GetAddressOf());
-	Graphics3D::PSSetShaderResources(2, 1, m_deferredSRVs[DeferredResource::Deferred_Normal].GetAddressOf());
-	Graphics3D::PSSetShaderResources(3, 1, m_deferredSRVs[DeferredResource::Deferred_ViewPosition].GetAddressOf());
-	Graphics3D::PSSetShaderResources(4, 1, m_deferredSRVs[DeferredResource::Deferred_Summarise].GetAddressOf());
-
-	// Bind Vertex Data
-	m_vbuffer_quad.bind(0);
-	Graphics3D::IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-
-	// Bind Constant Buffers
-	m_cbuffer_screenCoords.set(float4(0, 0, 1, 1));
-	m_cbuffer_screenCoords.updateBuffer();
-	m_cbuffer_screenCoords.bindVS(0);
-	m_cbuffer_screenSize.bindPS(0);
-	Graphics3D::PSSetConstantBuffers(1, 1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices().GetAddressOf());
-	Graphics3D::PSSetConstantBuffers(2, 1, m_cameras[m_activeCamera].getConstantBuffer_CameraProjectionProperties().GetAddressOf());
-	m_cbuffer_volymetricLightSettings.bindPS(3);
-
-	// Set Sampler
-	ID3D11SamplerState* samplers[] = { m_commonStates->PointClamp() };
 	Graphics3D::PSSetSamplers(0, 1, samplers);
 
 	// Draw
@@ -4998,7 +4939,6 @@ std::string Graphics::toString(DeferredResource dr)
 		"Emission",
 		"ViewPosition",
 		"Refraction",
-		"Reflections",
 		"WorldPosition",
 		"WorldNormal",
 		"SSAO_blurred",
