@@ -160,7 +160,7 @@ void Dynamite::explode()
 		float voxelVolume = voxelSize.x * voxelSize.y * voxelSize.z;
 		float mineralVolumeDestruction = voxelVolume * destruction[(UINT8)VoxelSubType::Mineral] / 255.f;
 		float mineralUnits = mineralVolumeDestruction * MINERALS_PER_VOLUME_UNIT;
-		int mineralValue = (int)floor(mineralUnits);
+		int mineralValue = (int)round(mineralUnits);
 		if (mineralValue != 0) {
 			// Spawn Shards
 			int shardsToSpawn = mineralValue;
@@ -168,7 +168,8 @@ void Dynamite::explode()
 			{
 				// spawn mineral shard
 				Transformation shardTransform;
-				shardTransform.setPosition(explosionPosition + Normalize(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1))) * m_blastRadius);
+				float spawnRadius = m_blastRadius - 0.5f;
+				shardTransform.setPosition(explosionPosition + Normalize(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1))) * spawnRadius);
 				shardTransform.lookTo(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
 				shardTransform.setScale(float3(1.f) * 1.5f);
 				std::shared_ptr<GameObject> object = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Shard, shardTransform.getPosition(), shardTransform.getRotation(), shardTransform.getScale());
