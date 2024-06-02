@@ -38,6 +38,8 @@ PlayerClient::PlayerClient() :
 	m_respawnCooldown = 5.0f;
 	m_characterController = nullptr;
 
+	m_mineralsPerVolumeUnit = MINERALS_PER_VOLUME_UNIT;
+
 	setId();
 
 	m_headlamp.setLightCookie(m_headlampLightCookie);

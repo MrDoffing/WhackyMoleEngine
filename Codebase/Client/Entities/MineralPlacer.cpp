@@ -4,6 +4,7 @@
 //#include "DrawableMesh.h"
 #include "MarchingCubeHandler.h"
 #include "Physics.h"
+#include "Scene.h"
 
 vec3D<float> takeAverage(vec3D<float>& map)
 {
@@ -271,7 +272,7 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 			outObjects[i]->setColor(Mineral::s_mineralColors[colorIndex]);
 			if (mc.isInGround(pos))
 			{
-				mc.destroySphere(pos, 0.6f);
+				mc.damageSphere(pos, 0.6f, 0.5f);
 			}
 
 			outObjects[i]->setPosition(pos);
@@ -335,9 +336,9 @@ void MineralPlacer::placeMinerals(MarchingCubeHandler& mc, int nrOfObjects, std:
 	MineralPlacer::placeObjectsFromData(mc, nrOfObjects, outObjects, vecCombo);
 }
 
-void MineralPlacer::placeHotspot(MarchingCubeHandler& mc, std::vector<std::shared_ptr<Mineral>>& outObjects)
+std::shared_ptr<MineralHotspot> MineralPlacer::placeHotspot(Scene& scene)
 {
-	int nrof = (int)outObjects.size();
+	MarchingCubeHandler& mc = *scene.m_mc.get();
 
 	// Find place in ground
 	float3 pos;
@@ -373,63 +374,17 @@ void MineralPlacer::placeHotspot(MarchingCubeHandler& mc, std::vector<std::share
 		}
 	}
 
-	// Destroy area
-	mc.destroySphere(bestPos, 1.5f);
-	mc.runQueuedMarchingCubes(*Physics::get());
-	int random;
-	int colorIndex;
-	int mineralsPerPos = 3;
-	int nrOfSets = (int)Mineral::s_mineralSets.size();
-	// place minerals
-	for (size_t i = 0; i < nrof; i++)
-	{
-		if (i % mineralsPerPos == 0)
-		{
-			random = rand();
-			colorIndex = random % Mineral::s_mineralColors.size();
-			mineralsPerPos = (int)floorf(RandomFloat(2, 4));
+	// Calc hotspot radius
+	const float mineralsPerVolumeUnit = MINERALS_PER_VOLUME_UNIT;
+	const int mineralsInHotspot = 30;
+	float hotspotVolume = mineralsInHotspot / mineralsPerVolumeUnit;
+	float hotspotRadius = pow((hotspotVolume * 3.f) / (4.f * DirectX::XM_PI), 1.f / 3.f); // inverse of sphere volume equation: V = (4/3)*pi*r^3 => r = ((V*3)/(4*pi))^(1/3)
 
-		}
-		outObjects[i]->setModelDestructionSteps(Mineral::s_mineralSets[random % nrOfSets]);
-		outObjects[i]->setParticleMesh(Mineral::s_mineralParticles[random % nrOfSets]);
-		outObjects[i]->setColor(Mineral::s_mineralColors[colorIndex]);
-		outObjects[i]->setScale(float3(1.f));
-	}
-	// scale hotspot
-	outObjects[0]->setScale(float3(3.f));
-
-	if (mc.isInGround(bestPos))
-	{
-		mc.destroySphere(bestPos, 0.8f);
-	}
-
-	// Set minerals on cave
-	bool first = true;
-	for (size_t i = 0; i < nrof; i++)
-	{
-		float dist = 10;
-		float3 intersectPosition, intersectNormal;
-		float3 rayDir = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
-		if (first)
-		{
-			rayDir = float3(RandomFloat(-1, 1), RandomFloat(-1, -0.5), RandomFloat(-1, 1));
-			first = false;
-		}
-		rayDir.Normalize();
-		float3 placePos;
-		random = rand();
-		if (mc.raycast(bestPos, rayDir, dist, intersectPosition, intersectNormal))
-		{
-			placePos = intersectPosition;
-
-			outObjects[i]->lookTo(intersectNormal);
-			outObjects[i]->rotateByAxis(float3(0, 0, 1), (float)random);
-			outObjects[i]->setPosition(placePos);
-
-			outObjects[i]->setHitbox();
-			outObjects[i]->initLight();
-		}
-	}
+	// Place hotspot object
+	std::shared_ptr<MineralHotspot> hotspotObj = scene.createGameObject<MineralHotspot>();
+	hotspotObj->setPosition(bestPos);
+	hotspotObj->init(hotspotRadius); // replaces terrain with minerals
+	return hotspotObj;
 }
 
 void MineralPlacer::placeMineralsWithImgui(MarchingCubeHandler& mc, int nrOfObjects, std::vector<std::shared_ptr<Mineral>>& outObjects)

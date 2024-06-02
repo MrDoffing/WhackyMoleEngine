@@ -16,6 +16,8 @@ public:
 
 	// Interpolates to a point between the input points based on surfacevlue and the inputpoints "height" value in their w.
 	static float3 pointLerp(float4 v1, float4 v2, float surfaceValue);
+	// Calculates a normalized lerping value for the input points based on surfaceValue and cube corner weights.
+	static float lerpFactor(float weight1, float weight2, float surfaceValue);
 
 	// Get a triangle's normal from its vertices.
 	static float3 getNormal(float3 v1, float3 v2, float3 v3);

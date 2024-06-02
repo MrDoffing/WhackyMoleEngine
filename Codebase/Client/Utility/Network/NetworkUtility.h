@@ -206,7 +206,7 @@ namespace NetShared
 	struct TerrainDestruction {
 		float3 position;
 		float radius = 0;
-		TerrainDestructionCause destructionCause;
+		TerrainDestructionCause destructionCause = TerrainDestructionCause::Explosion;
 	};
 
 

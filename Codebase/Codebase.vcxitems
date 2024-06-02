@@ -134,6 +134,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\MarchingCube.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\MarchingCubeData.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\MarchingCubeHandler.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\MCVoxel.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\CaveCarver.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\L_System.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\BombWarningHandler.h" />
@@ -229,6 +230,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\DecorationObject.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\DecorationPlacer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Healthbar\EnemyHealthBar.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\GlobalCBuffer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imconfig.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imgui.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imgui_impl_dx11.h" />
@@ -378,6 +380,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\MarchingCube.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\MarchingCubeData.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\MarchingCubeHandler.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\MCVoxel.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\CaveCarver.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Terrain\TerrainGeneration\L_System.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\BombWarningHandler.cpp" />
@@ -455,6 +458,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\DecorationObject.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\DecorationPlacer.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Healthbar\EnemyHealthBar.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\GlobalCBuffer.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)ImGui\imgui.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>

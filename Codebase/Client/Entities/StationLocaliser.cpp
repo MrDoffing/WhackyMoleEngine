@@ -2,6 +2,7 @@
 #include "StationLocaliser.h"
 #include "Scene.h"
 #include "DepositStation.h"
+#include "MineralHotspot.h"
 #include "Graphics.h"
 #include "Profiler.h"
 
@@ -120,16 +121,7 @@ void StationLocaliser::drawUI()
 
 	// filter icons types
 	const std::vector<std::shared_ptr<DepositStation>>& stations = *scene->getGameObjects<DepositStation>();
-	const std::vector<std::shared_ptr<GameObject>>& locations = *scene->getGameObjects(Taggable::Tag::Tag_IconDrawable);
-	std::vector<std::shared_ptr<GameObject>>minerals;
-	for (size_t i = 0; i < locations.size(); i++)
-	{
-		ClassID classID = locations[i]->getClassID();
-		/*if (classID == Identifier::GetClassID<DepositStation>())
-			stations.push_back(locations[i]);*/
-		if (classID == Identifier::GetClassID<Mineral>())
-			minerals.push_back(locations[i]);
-	}
+	const std::vector<std::shared_ptr<MineralHotspot>>& minerals = *scene->getGameObjects<MineralHotspot>();
 
 	// closest deposit station
 	int closestStationIndex = -1;

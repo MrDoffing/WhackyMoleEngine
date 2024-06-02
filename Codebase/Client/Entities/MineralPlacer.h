@@ -2,7 +2,10 @@
 #include "SimpleTypes.h"
 #include "CaveCarver.h"
 #include "Mineral.h"
+#include "MineralHotspot.h"
 //forward declaration
+
+class Scene; // included in cpp
 
 class MineralPlacer
 {
@@ -22,7 +25,7 @@ public:
 	static void placeMinerals(MarchingCubeHandler& mc, int nrOfObjects, std::vector<std::shared_ptr<Mineral>>& outObjects);
 
 	// Function fills outobjects with minerals. First one is hotspot
-	static void placeHotspot(MarchingCubeHandler& mc, std::vector<std::shared_ptr<Mineral>>& outObjects);
+	static std::shared_ptr<MineralHotspot> placeHotspot(Scene& scene);
 
 	// Only for development. Values can be shifted and placement can be reseeded with imgui. Needs to be called repeatedly like an update.
 	// Warning: clears outObjects

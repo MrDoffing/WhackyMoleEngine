@@ -19,6 +19,10 @@ float3 MarchingCubeData::pointLerp(float4 v1, float4 v2, float surfaceValue)
 
 }
 
+float MarchingCubeData::lerpFactor(float weight1, float weight2, float surfaceValue) {
+	return (surfaceValue - weight1) / (weight2 - weight1);
+}
+
 float3 MarchingCubeData::getNormal(float3 v1, float3 v2, float3 v3)
 {
 	float3 normal;

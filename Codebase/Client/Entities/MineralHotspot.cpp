@@ -1,42 +1,55 @@
 #include "pch.h"
 #include "MineralHotspot.h"
-
-MineralHotspot::MineralHotspot()
-{
-	Taggable::attachTag(Tag_IconDrawable);
-	float health = 150.f;
-	setMaxHealth(health);
-	setHealth(getMaxHealth());
-	setMineralShardDropCount((int)health / 10);
-}
-
-MineralHotspot::~MineralHotspot()
-{
-}
-
-void MineralHotspot::setHitbox()
-{
-	float3 position = getPosition();
-	float3 up = this->getForward(); //It should be up but is acutally forward because blender :')
-	position += (up * 0.10f);
-
-	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), 0.14f*3, float3(0.5f, 0.5f, 0.5f));
-	setActorPosition(position);
-}
-
-void MineralHotspot::initLight()
-{
-	getLight().setPosition(getPosition() + getForward() * 0.28f * 2);
-	getLight().setRadius(RandomFloat(3, 5));
-	float3 color = getColor();
-	getLight().setColor(color);
-	scaleLightIntensity(3.2f * 3.f);
-}
+#include "Scene.h"
 
 void MineralHotspot::_draw(const float4x4& matrix)
 {
-	Mineral::_draw(matrix);
-
-	// todo:: draw icon
 }
 
+void MineralHotspot::_update(double dt)
+{
+	if (SceneItem::isLinked()) {
+		Scene& scene = *getScene();
+		// Check hotspot integrity
+		float mineralQuantity = 0;
+		std::function<void(MCVoxel, float)> func = [&](MCVoxel voxel, float distanceFromCenter)
+		{
+			mineralQuantity += voxel.getComponent(VoxelSubType::Mineral) / 255.f;
+		};
+		scene.m_mc->forEachVoxelInVolume(getPosition(), m_radius, func);
+		// delete if too few minerals
+		float minimumMinerals = round(m_mineralQuantityFromStart * m_minimumQuantityPerc);
+		if (mineralQuantity < minimumMinerals)
+			markForDeletion();
+	}
+}
+
+DirectX::BoundingBox MineralHotspot::getLocalBoundingBox() const
+{
+	return DirectX::BoundingBox();
+}
+
+void MineralHotspot::init(float radius)
+{
+	m_radius = radius;
+	if (SceneItem::isLinked()) {
+		Scene& scene = *getScene();
+		// Replace area with minerals
+		m_mineralQuantityFromStart = 0.f; // keeps track of how many voxel that have minerals
+		std::function<void(MCVoxel&, float)> func = [&](MCVoxel& voxel, float distanceFromCenter)
+		{
+			UINT8 bedrock = voxel.getComponent(VoxelSubType::Bedrock);
+			UINT8 remainingMass = voxel.getMass() - bedrock;
+			voxel.clear();
+			voxel.setComponent(VoxelSubType::Bedrock, bedrock); // keep bedrock
+			voxel.setComponent(VoxelSubType::Mineral, remainingMass); // replace all other types to minerals.
+			m_mineralQuantityFromStart += remainingMass / 255.f;
+		};
+		scene.m_mc->forEachVoxelInVolume(getPosition(), m_radius, func);
+	}
+}
+
+MineralHotspot::MineralHotspot() : GameObject(Identifier::GetClassID<MineralHotspot>(), PhysicsType::None)
+{
+
+}

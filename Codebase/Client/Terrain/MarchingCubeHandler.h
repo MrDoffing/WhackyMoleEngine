@@ -7,6 +7,8 @@
 #include "Graphics.h"
 #include "MeshRepository.h"
 
+#define MINERALS_PER_VOLUME_UNIT 20.f
+
 // forward decarations
 class Physics;
 class PathfindingManager;
@@ -61,7 +63,7 @@ private:
 	std::shared_ptr<DrawableOctree<OctreeItem>> m_octree = std::make_shared<DrawableOctree<OctreeItem>>(); // contains references to marching cube chunks
 	CubeRayCastInfo m_rayInfo = { 0 };
 
-	std::shared_ptr<TERRAINDATATYPE[]> m_terrainData;	// Basicly a 3D texture
+	std::shared_ptr<MCVoxel[]> m_terrainData;	// Basicly a 3D texture
 	int m_sizeX;
 	int m_sizeY;
 	int m_sizeZ;
@@ -70,9 +72,12 @@ private:
 	float m_surfaceValue; // is right now hardcoded both here and in MarchingCube
 	float m_destroyValue; // is right now hardcoded both here and in MarchingCube
 
-	// Colors
+	// Colors	(depricated since Nathanael's voronoi colors in vertices)
 	ConstantBuffer<TerrainColor> m_cbuffer_terrainColor;
 	TerrainColor m_terrainColorData;
+	float m_diggHoleRadiusModifier = 2.f;
+	float m_diggHoleTimeModifier = 0.05f;
+	int m_diggHoleIndex = 0;
 
 	// Scanner
 	enum ScannerState {
@@ -120,9 +125,9 @@ private:
 private:
 
 	void initDataTexture(int sizeX, int sizeY, int sizeZ);
-	void setTerrainPixel(int x, int y, int z, TERRAINDATATYPE value);
-	TERRAINDATATYPE getTerrainPixel(int x, int y, int z) const;
-	TERRAINDATATYPE getTerrainPixel(float3 pos) const;
+	void setTerrainPixel(int x, int y, int z, MCVoxel value);
+	MCVoxel getTerrainPixel(int x, int y, int z) const;
+	MCVoxel getTerrainPixel(float3 pos) const;
 
 	float3 translateWorldToDataSpace(float3 worldPos) const;
 	float3 translateWorldToLocalSpace(float3 worldPos) const;
@@ -146,6 +151,7 @@ private:
 	float3 getTerrainColorFromLocalPosition(float3 localPosition, float3 normal);
 
 	void eraseDecor_sphere(float3 worldPos, float radius);
+	void addDiggHole(float3 worldPos, float radius);
 
 public:
 	MarchingCubeHandler();
@@ -200,8 +206,8 @@ public:
 	void runQueuedMarchingCubes();
 
 	// data reading
-	void setTerrainData(int sizeX, int sizeY, int sizeZ, TERRAINDATATYPE arr[]);
-	void setTerrainData(int sizeX, int sizeY, int sizeZ, std::shared_ptr<TERRAINDATATYPE[]> sp);
+	void setTerrainData(int sizeX, int sizeY, int sizeZ, MCVoxel arr[]);
+	void setTerrainData(int sizeX, int sizeY, int sizeZ, std::shared_ptr<MCVoxel[]> sp);
 
 	const std::vector<CaveCarver::StructurePoint>& getStructurePoints() const;
 	const std::vector<float3>& getPlayerSpawnPositions() const;
@@ -209,7 +215,6 @@ public:
 	void drawStructurePoints();
 
 	// Generates data. 
-	void generateData_sphere();
 	void generateData_cheese();
 	void generateData_fill();
 
@@ -217,16 +222,25 @@ public:
 
 	void placeDecor();
 
-	// Destroy terrain in a sphere. Radius unit is in data cells
-	void destroySphere(float3 worldPos, float worldRadius);
+	// Updates each voxel in sphere volume based on lambda. Will regenerate affected MC cubes.
+	void forEachVoxelInVolume(float3 worldPos, float worldRadius, std::function<void(MCVoxel& voxel, float distanceFromCenter)> func);
+	// Reads each voxel in sphere volume.
+	void forEachVoxelInVolume(float3 worldPos, float worldRadius, std::function<void(MCVoxel voxel, float distanceFromCenter)> func);
+	// return world size of one voxel.
+	float3 getVoxelSize() const;
+
+	// Destroy terrain in a sphere
 	void damageSphere(float3 worldPos, float worldRadius, float smoothingDataRange = 1.f);
-	void damageCylinder(float3 worldPos, float radius = 0.5f, float height = 0.5f, TERRAINDATATYPE strength = 180);
+	void damageSphere(float3 worldPos, float worldRadius, float smoothingDataRange, std::array<float, (UINT8)VoxelSubType::LENGTH>& destroyedComponents);
+	void damageCylinder(float3 worldPos, float radius = 0.5f, float height = 0.5f, UINT8 strength = 180);
 	void smoothTerrain();
+
+	void addFoamPlatform(float3 worldPos, float radius, float height, UINT8 strength = 180);
 
 	// check terrain (maybe used for terrain interactions)
 	// Returns normalized value of estimated terrain on point between [0, 1].
 	float getTerrainValue(float3 worldPos) const;
-	bool isInGround(float3 worldPos);
+	bool isInGround(float3 worldPos) const;
 	bool isOnEdge(int3 nodeIndex) const;
 	bool isOnEdge(float3 worldPos) const;
 	// returns average normalized node value in sphere area
@@ -234,7 +248,7 @@ public:
 	bool findWalkablePosInArea(float3 worldPosition, float worldRadius, float angleThreshold, float3& walkablePos);
 
 	float getTriangleMeshSize();
-	float getTerrainDataSize();
+	float getTerrainDataSize() const;
 
 	// Sets the physics of cubes near bombs active. 
 	void updateCubesPhysicsActive();
@@ -251,7 +265,6 @@ public:
 	bool isWaitingForScannerCooldown() const;
 	void setScannerPowerupState(bool state);
 
-	float3 getTerrainColor() const;
 	void relayColorToGraphics();
 };
 

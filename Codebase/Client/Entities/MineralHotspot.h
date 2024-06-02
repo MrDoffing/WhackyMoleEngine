@@ -1,15 +1,21 @@
 #pragma once
-#include "Mineral.h"
-//forward declaration
+#include "GameObject.h"
 
-class MineralHotspot : public Mineral
+class MineralHotspot : public GameObject
 {
 private:
+	float m_radius = 0;
+	float m_mineralQuantityFromStart = 0.f;
+	const float m_minimumQuantityPerc = 0.2f; // percentage of voxels that needs to have minerals for object to persist.
+
+private:
 	void _draw(const float4x4& matrix) override;
+	void _update(double dt) override;
 	
 public:
+	virtual DirectX::BoundingBox getLocalBoundingBox() const override;
+
+	void init(float radius);
+
 	MineralHotspot();
-	~MineralHotspot();
-	void setHitbox() override;
-	void initLight() override;
 };
