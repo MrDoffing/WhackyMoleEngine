@@ -1,4 +1,6 @@
-float NR_DIGGHOLES = 20;
+#define NR_DIGGHOLES = 20;
+#define NR_VOXEL_COMPONENTS 4
+
 
 struct DeferredViews
 {
@@ -20,6 +22,7 @@ struct v2p
     float4 wPos : WORLD_POSITION;
     float3 wNormal : WORLD_NORMAL;
     float drawMoss : DRAWMOSS;
+    float terrainComponents[NR_VOXEL_COMPONENTS] : VOXELCOMPONENT; // size = nr voxel component
 };
 
 cbuffer terrainColor : register(b2)
@@ -91,10 +94,26 @@ float fbm(float3 p)
 //    float mossScale; // Scale of the moss patches
 //};
 
-struct ColorCalcOutut
+struct ColorCalcOutput
 {
     float3 albedo;
     float roughness;
+    
+    ColorCalcOutput mul(float x)
+    {
+        ColorCalcOutput o;
+        o.albedo = albedo * x;
+        o.roughness = roughness * x;
+        return o;
+    }
+    
+    ColorCalcOutput add(ColorCalcOutput x)
+    {
+        ColorCalcOutput o;
+        o.albedo = albedo + x.albedo;
+        o.roughness = roughness + x.roughness;
+        return o;
+    }
 };
 
 float stepify(float value, int steps)
@@ -105,7 +124,7 @@ float stepify(float value, int steps)
     return value;
 }
 
-ColorCalcOutut colorCalcRock(v2p ip)
+ColorCalcOutput colorCalcRock(v2p ip)
 {
     float3 rockColor = float3(ip.color); // Base color for the rocks
     float3 mossColor = float3(0.1f, 0.6f, 0.05f); // Color for the moss
@@ -138,13 +157,13 @@ ColorCalcOutut colorCalcRock(v2p ip)
     
     float3 finalColor = lerp(rockColor * rockTexture, mossColor * mossTexture, mossFactor);
     
-    ColorCalcOutut op;
+    ColorCalcOutput op;
     op.albedo = float4(finalColor, 1.f);
-    op.roughness = 0.95f;
+    op.roughness = lerp(ip.roughness, 0.95, mossFactor);
     return op;
 }
 
-ColorCalcOutut colorCalcFoam(v2p ip)
+ColorCalcOutput colorCalcFoam(v2p ip)
 {
     float noiseScale = 5.f;
     float3 baseColor = float3(0.8f, 0.8f, 0.f);
@@ -159,12 +178,26 @@ ColorCalcOutut colorCalcFoam(v2p ip)
     
     float3 finalColor = lerp(baseColor, foamColor, foamTexture);
     
-    ColorCalcOutut op;
+    ColorCalcOutput op;
     op.albedo = finalColor;
     op.roughness = 0.9f;
     return op;
 }
 
+float map(float value, float min1, float max1, float min2, float max2)
+{
+    return min2 + (value - min1) * (max2 - min2) / (max1 - min1);
+}
+
+//enum
+//class VoxelSubType : UINT8
+//{
+//	Bedrock, // indestructable
+//	Dirt,
+//	Mineral,    // mineral handeled in other shader
+//	Foam,
+//	LENGTH
+//};
 
 DeferredViews main(v2p ip)
 {
@@ -177,20 +210,12 @@ DeferredViews main(v2p ip)
     views.vposition = ip.vPos;
     
     
-    ColorCalcOutut colorStuff;
-    if (ip.roughness < 0)   // other end of fullösning deluxe.
-    {
-        colorStuff = colorCalcFoam(ip);        
-    }
-    else
-    {
-        colorStuff = colorCalcRock(ip);
-    }
+    ColorCalcOutput material = (ColorCalcOutput) 0;
     
-    views.albedo = float4(colorStuff.albedo, 1.f);
-    views.roughness = colorStuff.roughness;
-    //views.vposition += float4(ip.vNormal, 0.f) * mossFactor * 1.f;
+    material = material.add(colorCalcFoam(ip).mul(ip.terrainComponents[3]));
+    material = material.add(colorCalcRock(ip).mul(ip.terrainComponents[0] + ip.terrainComponents[1]));
     
-
+    views.albedo = float4(material.albedo, 1.f);
+    views.roughness = material.roughness;
     return views;
 }

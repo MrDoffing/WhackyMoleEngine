@@ -37,7 +37,7 @@ class MarchingCube : public DrawableObject
 		float3 color;
 		float roughness = 0.f;
 		float metallicness = 0.f;
-		//float4 voxelComponents = float4(0.f);
+		float4 voxelComponents = float4(0.f);
 	};
 
 	/* Set of vertices that forms a triangle */

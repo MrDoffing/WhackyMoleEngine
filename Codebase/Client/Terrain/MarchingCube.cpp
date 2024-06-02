@@ -115,6 +115,7 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 		float3 componentColor[(UINT8)VoxelSubType::LENGTH] = { float3(1.f, 0.f, 1.f) };
 		float componentRoughness[(UINT8)VoxelSubType::LENGTH] = { 0.f };
 		//std::pair<float /*weight*/, int /*index*/> componentWeight[(UINT8)VoxelSubType::LENGTH];
+		std::vector<std::pair<float, int>> componentWeight;
 
 		calcDirtMaterial(triPos, norm,
 			componentColor[(UINT8)VoxelSubType::Dirt],
@@ -139,20 +140,26 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 			// Blend materials
 			float3 voxelColor;
 			float voxelRougness = 0.f;
+			componentWeight.clear();
+
 			for (size_t iSub = 0; iSub < (UINT8)VoxelSubType::LENGTH; iSub++)
 			{
 				float subContribution = (float)triVox.getComponent((VoxelSubType)iSub) / triVox.getMass();
 				voxelColor += componentColor[iSub] * subContribution;
 				voxelRougness += componentRoughness[iSub] * subContribution;
-				//componentWeight[i] = std::pair<int, float>(subContribution, i);
+				componentWeight.push_back(std::pair<float, int>(subContribution, iSub));
+
 			}
 
 			// Sort component weights
-			//std::sort(std::begin(componentWeight), std::end(componentWeight));
-			//vertexDataMat.voxelComponents.x = (float)componentWeight[0].second + Clamp(componentWeight[0].first, 0.f, 0.99f);	// don't want to something with 1.f weight to jump to the next type
-			//vertexDataMat.voxelComponents.y = (float)componentWeight[1].second + Clamp(componentWeight[1].first, 0.f, 0.99f);
-			//vertexDataMat.voxelComponents.z = (float)componentWeight[2].second + Clamp(componentWeight[2].first, 0.f, 0.99f);
-			//vertexDataMat.voxelComponents.w = (float)componentWeight[3].second + Clamp(componentWeight[3].first, 0.f, 0.99f);
+			std::sort(std::begin(componentWeight), std::end(componentWeight), 
+				[](std::pair<float, int> a, std::pair<float, int> b) {return a.first > b.first; });
+
+			vertexDataMat.voxelComponents.x = (float)componentWeight[0].second + Clamp(componentWeight[0].first, 0.f, 0.99f);	// don't want to something with 1.f weight to jump to the next type
+			vertexDataMat.voxelComponents.y = (float)componentWeight[1].second + Clamp(componentWeight[1].first, 0.f, 0.99f);
+			vertexDataMat.voxelComponents.z = (float)componentWeight[2].second + Clamp(componentWeight[2].first, 0.f, 0.99f);
+			vertexDataMat.voxelComponents.w = (float)componentWeight[3].second + Clamp(componentWeight[3].first, 0.f, 0.99f);
+
 
 			vertexData.position = triPos;
 			vertexData.normal = norm;

@@ -1,3 +1,5 @@
+#define NR_VOXEL_COMPONENTS 4
+
 struct input
 {
     float3 pos : POSITION;
@@ -10,7 +12,7 @@ struct inputMat
     float3 color : COLOR;
     float roughness : ROUGHNESS;
     float metallicness : METALLICNESS;
-    //float4 voxelComponents : VOXELCOMPONENT;
+    float4 voxelComponents : VOXELCOMPONENT;
 };
 
 
@@ -25,6 +27,7 @@ struct v2p
     float4 wPos : WORLD_POSITION;
     float3 wNormal : WORLD_NORMAL;
     float drawMoss : DRAWMOSS;
+    float voxelComponents[NR_VOXEL_COMPONENTS] : VOXELCOMPONENT; // size = nr voxel component
 };
 
 cbuffer matrixBuffer : register(b0)
@@ -87,6 +90,22 @@ float stepify(float value, int steps)
     return value;
 }
 
+float getElement(float4 v, int el)
+{
+    switch (el)
+    {
+        case 0:
+            return v.x;
+        case 1:
+            return v.y;
+        case 2:
+            return v.z;
+        case 3:
+            return v.w;        
+    }
+    return 0.f;
+}
+
 v2p main(input ip, inputMat ipM)
 {
     v2p output;
@@ -97,27 +116,6 @@ v2p main(input ip, inputMat ipM)
     output.roughness = ipM.roughness;
     output.metallicness = ipM.metallicness;
 
-    //// set color while position and normal is in worldSpace
-    //int colorIndex = 3 - floor(output.vPos.y * cb_terrainHightInv * 4);
-    //float angle = dot(float3(0, 1, 0), output.vNormal);
-    //if (angle > cb_colorLimits.x)
-    //{
-    //    output.color = cb_colorFloor[colorIndex].xyz;
-    //}
-    //else if (angle > cb_colorLimits.y)
-    //{
-    //    float inter = (angle - cb_colorLimits.y) / (cb_colorLimits.x - cb_colorLimits.y);
-    //    if (inter < 0.5f)
-    //        output.color = lerp(cb_colorCeil[colorIndex], cb_colorWall[colorIndex], easeInCubic(inter * 2)).xyz;
-    //    else
-    //        output.color = lerp(cb_colorWall[colorIndex], cb_colorFloor[colorIndex], easeInCubic(inter * 2 - 1)).xyz;
-    //        
-    //    //output.color = cb_colorWall,xyz;  // without interpolating
-    //}
-    //else
-    //{
-    //    output.color = cb_colorCeil[colorIndex].xyz;
-    //}
     
     
     output.vPos = mul(output.wPos, cb_viewMatrix); // view space
@@ -139,7 +137,38 @@ v2p main(input ip, inputMat ipM)
     }
     output.drawMoss = drawMoss;
     
-    //output.color += ipM.voxelComponents.w;
     
+    for (int i = 0; i < NR_VOXEL_COMPONENTS; i++)
+        output.voxelComponents[i] = 0;
+    
+    int index;
+    float weight;
+    
+    for (int i = 0; i < NR_VOXEL_COMPONENTS; i++)
+    {
+        float val = getElement(ipM.voxelComponents, i);
+        index = floor(val);
+        weight = frac(val);
+        
+        switch (index) // equivalent to output.voxelComponents[index] = weight, but fixes stupid l-value restriction
+        {
+            case 0:
+                output.voxelComponents[0] = weight;
+                break;
+            case 1:
+                output.voxelComponents[1] = weight;
+                break;
+            case 2:
+                output.voxelComponents[2] = weight;
+                break;
+            case 3:
+                output.voxelComponents[3] = weight;
+                break;
+            // Add more cases if you have more components
+            default:
+                // Handle unexpected indices
+                break;
+        }
+    }
     return output;
 }
