@@ -57,9 +57,5 @@
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_gammaCorrection.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_MarchingCubeMineral.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_MarchingCubeSimple.hlsl" />
-    <FxCompile Include="Source\Shaders\hlsl\PixelShader_TerrainMineral_Ambient.hlsl" />
-    <FxCompile Include="Source\Shaders\hlsl\PixelShader_TerrainMineral_PointLights.hlsl" />
-    <FxCompile Include="Source\Shaders\hlsl\PixelShader_TerrainMineral_Spotlights.hlsl" />
-    <FxCompile Include="Source\Shaders\hlsl\PixelShader_TerrainMineral_SpotlightsWithCookie.hlsl" />
   </ItemGroup>
 </Project>

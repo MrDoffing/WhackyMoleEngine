@@ -1,4 +1,5 @@
 #include "Headers/Math.hlsli"
+#include "Headers/TerrainMineral.hlsli"
 
 struct v2p
 {
@@ -9,16 +10,25 @@ struct v2p
 	float3 wNormal : WORLD_NORMAL;
 };
 
+cbuffer TerrainMineralProperties : register(b5)
+{
+	TerrainMineralProperties cb_terrainMineralProperties;
+}
+
 Texture2D tex_crystalMap : register(t0); // crystal normal map
 SamplerState smp : register(s0);
 
 struct DeferredViews
 {
-	float4 wposition : SV_TARGET0; // WORLD POSITION
-	float4 wnormal : SV_TARGET1; // WORLD NORMAL
+	float4 albedo : SV_TARGET0;
+	float4 vnormal : SV_TARGET1;
+	float roughness : SV_TARGET2;
+	float metallicness : SV_TARGET3;
+	float4 emission : SV_TARGET4;
+	float4 vposition : SV_TARGET5;
 };
 
-DeferredViews main(v2p ip) : SV_TARGET
+DeferredViews main(v2p ip)
 {
 	float3 fragWorldPos = ip.wPos.xyz;
 	float3 fragWorldNormal = ip.wNormal;
@@ -33,10 +43,15 @@ DeferredViews main(v2p ip) : SV_TARGET
 	float dotYAxis = abs(dot(fragWorldNormal, float3(0, 1, 0)));
 	float dotZAxis = abs(dot(fragWorldNormal, float3(0, 0, 1)));
 	float3 blendedBump = normalize(uvBumpXAxis * dotXAxis + uvBumpYAxis * dotYAxis + uvBumpZAxis * dotZAxis);
-	float3 bumpedWorldNormal = normalMapping(fragWorldNormal, blendedBump);
 
 	DeferredViews views;
-	views.wposition = float4(fragWorldPos.xyz, 1.f);
-	views.wnormal = float4(bumpedWorldNormal.xyz, 1.f);
+	float3 color = cb_terrainMineralProperties.color;
+	views.albedo = float4(color, 1.f);
+	views.vnormal = float4(normalMapping(ip.vNormal, blendedBump), 1.f);
+	views.roughness = 1.f;
+	views.metallicness = 0.f;
+	views.emission = 0.f;
+	views.vposition = ip.vPos;
+
 	return views;
 }

@@ -89,10 +89,6 @@ enum PipelineStateIdentifier
 	State_Fog,
 	State_EditorBackground,
 	State_EditorGrid,
-	State_TerrainMineralAmbient,
-	State_TerrainMineralPointLights,
-	State_TerrainMineralSpotlights,
-	State_TerrainMineralSpotlightsWithCookie,
 	NrOfStates
 };
 

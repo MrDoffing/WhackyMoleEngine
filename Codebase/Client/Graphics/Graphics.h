@@ -72,8 +72,6 @@ private: // --- PRIVATE VARIABLES ---
 		Deferred_Emission,
 		Deferred_ViewPosition,
 		Deferred_Refraction,
-		Deferred_WorldPosition, // used only for terrain mineral
-		Deferred_WorldNormal,  // used only for terrain mineral
 		Deferred_AmbientOcclusionBlurred,
 		Deferred_AmbientOcclusion,
 		Deferred_GlowHorizontal,
@@ -185,14 +183,7 @@ private: // --- PRIVATE VARIABLES ---
 	// Terrain Mineral
 	struct TerrainMineralProperties {
 		float3 color = float3(0.1f, 0.6f, 1.0f); // base color
-		float depthRadiance = 100.f; // intensity of volumetric lighting
-		INT32 sampleSteps = 10; // number of ray marching steps for volumetric lighting
-		float voronoi_gridResolution = 3.f;
-		INT32 voronoi_level = 4;
-		float voronoi_scale = 1.07f;
-		float voronoi_degree = 33.f;
-		float voronoi_power = 7.f;
-		float2 padding;
+		float padding;
 	};
 	ConstantBuffer<TerrainMineralProperties> m_cbuffer_terrainMineralProperties;
 
@@ -279,11 +270,6 @@ private:
 	void drawEditorGrid();
 	void drawDeferredSSAO();
 	void drawDeferredFXAA();
-	void drawTerrainMineral();
-	void drawTerrainMineralAmbient();
-	void drawTerrainMineralPointLights();
-	void drawTerrainMineralSpotlights();
-	void drawTerrainMineralSpotlightsWithCookie();
 	void drawDeferredGammaCorrection();
 	void drawDeferredBloom();
 	void drawDeferredGlow();
