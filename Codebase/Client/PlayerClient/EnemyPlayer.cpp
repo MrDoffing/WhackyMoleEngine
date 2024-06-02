@@ -396,7 +396,6 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 		//m_pickaxe.draw();
 		if (m_grapplingHook.getHookState() != GrapplingHook::HookState::Hook_Inactive)
 			m_grapplingHook.draw();
-		m_headlamp.draw();
 		m_meshMineralBag.draw(m_animated_character.getMatrix());
 	}
 	else
@@ -502,6 +501,9 @@ void EnemyPlayer::update(double dt)
 	lastY = euler.x;
 	m_animated_character.setYawPitchRoll(euler.y, 0, euler.z);
 	m_animated_character.setScale(m_scale);
+
+	// Headlamp
+	m_headlamp.draw();
 
 	// Grappling Hook
 	float3 grapplingPosition = m_animated_character.getBonePosition(8);
@@ -636,10 +638,10 @@ void EnemyPlayer::update(double dt)
 	//	// dont something
 
 	// Dead bodies shall not be sticky
-	if (m_health <= 0.f && !Taggable::hasTag(Taggable::Tag_NotSticky)) {
+	if (m_health <= 0.f) {
 		Taggable::attachTag(Taggable::Tag_NotSticky);
 	}
-	else if (Taggable::hasTag(Taggable::Tag_NotSticky)) {
+	else {
 		Taggable::removeTag(Taggable::Tag_NotSticky);
 	}
 }

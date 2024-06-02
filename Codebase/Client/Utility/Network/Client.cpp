@@ -530,7 +530,6 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		resetReadySet();
 		GameOverEvent e;
 		e.dispatch();
-		//m_gameState = ClientGameState::scoreboard;
 	}
 	else if (type == ServerToClient::packageType::ScoreBoard)
 	{

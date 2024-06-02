@@ -18,7 +18,7 @@ private:
 
 	virtual void _draw(const float4x4& matrix) = 0;
 	virtual std::vector<std::shared_ptr<PipelineInstanceBase>> _getShadowInstances(const float4x4 matrix);
-
+	virtual void onTransformChange() override {}
 protected:
 	DrawableObject();
 

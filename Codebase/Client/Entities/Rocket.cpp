@@ -23,8 +23,7 @@ void Rocket::onInternalMessage(int type, DataStream& message)
 		break;
 	}
 	case InternalMessage::Transform: {
-		message >> m_syncPosition >> m_syncRotation;
-		m_syncMessageReceived = true;
+		message >> m_pathPosition >> m_startDir;
 		break;
 	}
 	case InternalMessage::Explode: {
@@ -48,8 +47,6 @@ void Rocket::_update(double dt)
 		return;
 	Scene& scene = *getScene();
 
-	bool isInitialized = (m_owner != CLIENT_ID_NULL); // owner is set after init
-
 	NetworkObjectIdentifier::collectMessages();
 	if (isHost())
 	{
@@ -60,19 +57,11 @@ void Rocket::_update(double dt)
 		}
 	}
 	else {
-		if (m_syncMessageReceived) {
-			// interpolate position
-			float3 desiredPosition = m_syncPosition;
-			float3 currentPosition = getPosition();
-			move((desiredPosition - currentPosition) * (1.f - (float)pow(0.000001f, dt)));
-
-			// interpolate rotation
-			setRotation(Quaternion::Lerp(getRotation(), m_syncRotation, 1.f - (float)pow(0.000001f, dt)));
-		}
+		
 	}
 
 	// Movement
-	if (isInitialized)
+	if (m_isInitialized)
 		updateMovement(dt);
 
 	// Trail Particles
@@ -105,6 +94,7 @@ void Rocket::InitPhysics()
 void Rocket::initParams(float flyPathArcOffset)
 {
 	m_startPos = getPosition();
+	m_pathPosition = getPosition();
 	m_startDir = getForward();
 	m_flyPathArcOffset = flyPathArcOffset;
 
@@ -124,19 +114,69 @@ void Rocket::initParams(float flyPathArcOffset)
 
 void Rocket::updateMovement(double dt)
 {
+	if (isHost()) {
+		// homing towards enemies
+		const std::vector<std::shared_ptr<BotPlayer>>& bots = *getScene()->getGameObjects<BotPlayer>();
+		const std::vector<std::shared_ptr<EnemyPlayer>>& enemies = *getScene()->getGameObjects<EnemyPlayer>();
+		std::vector<GameObject*> candidates;
+		for (size_t i = 0; i < bots.size(); i++)
+			candidates.push_back(bots[i].get());
+		for (size_t i = 0; i < enemies.size(); i++)
+			candidates.push_back(enemies[i].get());
+		// find optimal target
+		float targetScore = 0.f;
+		GameObject* target = nullptr;
+		for (size_t i = 0; i < candidates.size(); i++)
+		{
+			GameObject* enemy = candidates[i];
+			float3 srcPos = getPosition();
+			float3 srcDir = m_startDir;
+			const float3 feetToBodyOffset(0, 0.22f, 0);
+			float3 trgPos = enemy->getPosition() + feetToBodyOffset;
+
+			float3 toTarget = trgPos - srcPos;
+			float targetDist = toTarget.Length();
+			toTarget /= targetDist;
+			float targetAngle = acos(srcDir.Dot(toTarget));
+			if (targetDist < m_homingParam_locking_maxDist && targetAngle < m_homingParam_locking_maxAngle) {
+				float score = targetDist * m_homingParam_targeting_distFactor + (targetAngle / m_homingParam_locking_maxAngle) * m_homingParam_targeting_angleFactor;
+				if (target == nullptr || score < targetScore) {
+					float3 interPos, interDir;
+					if (!getScene()->m_mc->raycast(srcPos, toTarget, targetDist, interPos, interDir)) { // if free path to target
+						targetScore = score;
+						target = enemy;
+					}
+				}
+			}
+		}
+		if (target) {
+			float3 toTarget = Normalize(target->getPosition() - getPosition());
+			// angle towards target
+			float3 perpDir = Normalize(m_startDir.Cross(toTarget));
+			m_startDir = float3::TransformNormal(m_startDir, float4x4::CreateFromAxisAngle(perpDir, m_homingParam_steeringAngle * (float)dt));
+		}
+	}
+
+	float3 previousPosition = getPosition();
 	// Movement
 	m_flyPathAcc += (float)dt;
-	float4x4 pathMat = float4x4::CreateWorld(m_startPos, -m_startDir, float3::Up); // Note: Strange behaviour. Func inverts forward param.
+	float4x4 pathMat = float4x4::CreateWorld(float3::Zero, -m_startDir, float3::Up); // Note: Strange behaviour. Func inverts forward param.
 	float3 localPath = calcLocalPath(m_flyPathAcc);
-	float3 worldPathPos = float3::Transform(localPath, pathMat);
-	setPosition(worldPathPos);
+	float3 worldWigglePos = float3::Transform(localPath, pathMat);
+	m_pathPosition += m_startDir * m_velocitySpeed * (float)dt;
+	setPosition(m_pathPosition + worldWigglePos);
 	// Rotation
-	float3 localPathNext = calcLocalPath(m_flyPathAcc + (float)dt);
-	float3 worldPathPosNext = float3::Transform(localPathNext, pathMat);
 	float3 rotForward = (dt == 0.0 ?
 		m_startDir :
-		Normalize(worldPathPosNext - worldPathPos));
+		Normalize(getPosition() - previousPosition));
 	lookTo(rotForward);
+
+	// sync
+	if (isHost()) {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Transform, ClientToServer::Clients, false);
+		msg << m_pathPosition << m_startDir;
+		msg.send();
+	}
 }
 
 float Rocket::getExplosionDamageByDistance(float distanceToExplosion) const
@@ -308,12 +348,11 @@ float3 Rocket::calcLocalPath(float t) const
 	float3 localPos = float3(
 		m_flyArcRadius * cos(m_flyArcSporadity * (t + m_flyPathArcOffset) * 7), // X
 		m_flyArcRadius * sin(m_flyArcSporadity * (t + m_flyPathArcOffset) * 5), // Y
-		t * m_velocitySpeed  // Z
+		0
 	);
 	// Fade sporadity
 	float sporadityFadeIn = 1.f - pow(1.f / (t + 1), m_flyArcSporadityFadeInPower);
-	localPos.x *= sporadityFadeIn;
-	localPos.y *= sporadityFadeIn;
+	localPos *= sporadityFadeIn;
 	return localPos;
 }
 
@@ -324,6 +363,7 @@ DirectX::BoundingBox Rocket::getLocalBoundingBox() const
 
 void Rocket::init(ClientID clientIdOwner)
 {
+	m_isInitialized = true;
 	m_owner = clientIdOwner;
 
 	if (isHost()) {

@@ -50,6 +50,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Taggable.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Transformation.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Rocket.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\DrillTool.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\DynamiteThrower.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\GrappleTool.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\GrapplingHook.h" />
@@ -62,12 +63,14 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MineralDrop.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MineralShard.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\PathfindingManager.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Pickaxe.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\StationLocaliser.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\ExplosionTool.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\JetpackTool.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\MeleeTool.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\MovementTool.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\PickaxeTool.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\RocketThrower.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\ShovelTool.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\StickyThrower.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\ToolTypes.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Worm.h" />
@@ -298,6 +301,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Taggable.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\Transformation.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Rocket.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\DrillTool.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\DynamiteThrower.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\GrappleTool.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\GrapplingHook.cpp" />
@@ -310,12 +314,14 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MineralDrop.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MineralShard.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\PathfindingManager.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Pickaxe.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\StationLocaliser.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\ExplosionTool.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\JetpackTool.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\MeleeTool.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\MovementTool.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\PickaxeTool.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\RocketThrower.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\ShovelTool.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\StickyThrower.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Worm.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\D3DGame.cpp" />

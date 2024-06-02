@@ -1,12 +1,13 @@
 #pragma once
 #include "GameObject.h"
 #include "NetworkUtility.h"
+#include "DrawableMesh.h"
 
 class MineralDrop: public GameObject
 {
 private:
 	float3 m_color = float3();
-	std::string m_modelName; 
+	DrawableMesh m_mesh;
 	int m_minerals = 0; 
 	virtual void _draw(const float4x4& matrix) override;
 	NetworkID m_id = NETWORK_ID_NULL;

@@ -316,8 +316,6 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 			totalMineralValue += (int)ceil(outObjects[i]->getHealth() / 10.0);
 		}
 	}
-
-	std::cout << "Total mineral value: " << totalMineralValue << "\n";
 }
 
 void MineralPlacer::placeMinerals(MarchingCubeHandler& mc, int nrOfObjects, std::vector<std::shared_ptr<Mineral>>& outObjects)

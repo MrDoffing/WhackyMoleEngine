@@ -1649,6 +1649,14 @@ void BotPlayer::update(double dt)
 			}
 		}
 	}
+
+	// Dead bodies shall not be sticky
+	if (m_dead) {
+		Taggable::attachTag(Taggable::Tag_NotSticky);
+	}
+	else {
+		Taggable::removeTag(Taggable::Tag_NotSticky);
+	}
 }
 
 void BotPlayer::imgui_properties()

@@ -4,11 +4,11 @@
 #include "Scene.h"
 #include "MineralPlacer.h" // for the colors
 
-const std::vector<std::string> Powerup::m_meshFrameNamesPowerup = { "powerup_cluster.fbx","powerup_quickpick.fbx","powerup_infGrapple.fbx", "powerup_scanEnemy.fbx"};
+const std::vector<std::string> Powerup::m_meshFrameNamesPowerup = { "powerup_cluster.fbx","powerup_quickpick.fbx","powerup_infGrapple.fbx", "powerup_scanEnemy.fbx" };
 
 void Powerup::_draw(const float4x4& matrix)
 {
-	Graphics::getInstance()->debugDraw_model(m_meshFrameNamesPowerup[m_powerupType], matrix, float3(1.f));
+	m_mesh.draw(matrix);
 }
 
 Powerup::Powerup() : GameObject(Identifier::GetClassID<Powerup>(), PhysicsType::None)
@@ -21,7 +21,7 @@ Powerup::~Powerup()
 
 void Powerup::update(double dt)
 {
-	rotateByAxis(float3(0, 1, 0), (float)dt);
+	m_mesh.rotateByAxis(float3(0, 1, 0), (float)dt);
 
 	if (Client::getInstance()->m_gameState != ClientGameState::spectateGame)
 	{
@@ -52,6 +52,7 @@ DirectX::BoundingBox Powerup::getLocalBoundingBox() const
 void Powerup::setPowerupType(PowerupType type)
 {
 	m_powerupType = type;
+	m_mesh.load(m_meshFrameNamesPowerup[m_powerupType]);
 	setColorByType();
 }
 
@@ -104,12 +105,12 @@ float3 Powerup::getColorByType(PowerupType type)
 
 void PowerupBox::_draw(const float4x4& matrix)
 {
-	DrawableObject::updateMatrixBuffer(m_meshShell.getMatrix());
+	float4x4 matrix_shake = float4x4::CreateTranslation(m_shake) * matrix; // apply shake
+	DrawableObject::updateMatrixBuffer(matrix_shake);
 
 	// simple draw 
-	m_meshShell.draw();
-	m_meshPowerup.draw(matrix);
-	m_light.draw();
+	m_meshShell.draw(matrix_shake);
+	m_meshPowerup.draw(matrix_shake);
 
 	// draw Mineral
 	float dist = float3::DistanceSquared(Graphics::getInstance()->getActiveCamera().getPosition(), getPosition());
@@ -118,17 +119,7 @@ void PowerupBox::_draw(const float4x4& matrix)
 
 void PowerupBox::onTransformChange()
 {
-	float3 position = getPosition();
-	m_meshShell.setPosition(position);
-	m_meshShell.setScale(getScale());
-	m_meshShell.setRotation(getRotation());
-
-	m_meshMineral.setPosition(position);
-	m_meshMineral.setScale(getScale());
-	m_meshMineral.setRotation(getRotation());
-
 	float3 center = getCenterPosition();
-	m_light.setPosition(center);
 	setActorPosition(center);
 }
 
@@ -153,7 +144,6 @@ void PowerupBox::initConstantBuffer()
 
 void PowerupBox::initLight()
 {
-	m_light.setPosition(getCenterPosition());
 	m_light.setIntensity(c_lightIntensityOrigin);
 	float3 color = Mineral::s_mineralColors[0];
 	m_light.setColor(color);
@@ -179,7 +169,7 @@ void PowerupBox::shake()
 }
 
 PowerupBox::PowerupBox(float maxHealth) : GameObject(Identifier::GetClassID<PowerupBox>(), PhysicsType::Static),
-	m_maxHealth(maxHealth), m_health(maxHealth)
+m_maxHealth(maxHealth), m_health(maxHealth)
 {
 	Taggable::attachTag(Tag::Tag_Hitable);
 	m_meshShell.load(m_meshFrameNamesShell[0]);
@@ -194,7 +184,7 @@ PowerupBox::PowerupBox(float maxHealth) : GameObject(Identifier::GetClassID<Powe
 	fillPipeLineInstances();
 	initLight();
 
-	m_meshPowerup.setPosition(getCenterPosition() - getPosition());
+	m_meshPowerup.setPosition(float3(0, 0, 1) * 0.27f);
 }
 
 PowerupBox::~PowerupBox()
@@ -225,8 +215,10 @@ void PowerupBox::update(double dt)
 		m_shakeDuration -= (float)dt;
 		m_shakeFade = m_shakeDuration * 0.9f;
 	}
-	m_meshShell.setPosition(getPosition() + m_shake);
-	m_meshMineral.setPosition(getPosition() + m_shake);
+
+	// light
+	m_light.setPosition(getCenterPosition());
+	m_light.draw();
 }
 
 
@@ -281,7 +273,7 @@ void PowerupBox::takeDamage(int damage, bool networkDamage)
 		m_meshMineral.load(m_meshFrameNamesMineral[meshIdx]);
 		fillPipeLineInstances();
 
-		m_light.setRadius(c_lightIntensityOrigin * (1.f + meshIdx * 0.3f)); // make light stronger as shell breaks
+		m_light.setIntensity(c_lightIntensityOrigin * (1.f + meshIdx * 0.3f)); // make light stronger as shell breaks
 	}
 
 	// On death
@@ -303,8 +295,8 @@ DirectX::BoundingBox PowerupBox::getLocalBoundingBox() const
 
 bool PowerupBox::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
 {
-	return m_meshMineral.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal) ||
-		m_meshMineral.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
+	return m_meshMineral.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal, getMatrix()) ||
+		m_meshShell.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal, getMatrix());
 }
 
 

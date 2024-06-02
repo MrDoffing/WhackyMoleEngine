@@ -16,6 +16,7 @@ private:
 		Explode
 	};
 
+	bool m_isInitialized = false;
 	ClientID m_owner = CLIENT_ID_NULL;
 
 	const std::string m_meshName = "Firework.fbx";
@@ -42,9 +43,6 @@ private:
 	Sound m_explosionSound;
 
 	// network syncing params
-	float3 m_syncPosition; // position received from network (will interpolate)
-	DirectX::SimpleMath::Quaternion m_syncRotation; // rotation received from network (will interpolate)
-	bool m_syncMessageReceived = false; // true if any transform messages has been received.
 	float m_syncTimer = 0.f;
 	const float m_syncInterval = 1.f / 15.f;
 
@@ -59,12 +57,20 @@ private:
 	const float m_velocitySpeed = 7.f;
 	const float m_mass = 100.f;
 	float3 m_startPos;
+	float3 m_pathPosition;
 	float3 m_startDir;
 	float m_flyPathAcc = 0.f;
 	float m_flyPathArcOffset = 0.f; // offset path func timer to produce random paths (not on forward axis).
 	const float m_flyArcSporadity = 2.8f; // path pattern speed
 	const float m_flyArcRadius = 0.12f; // path pattern radius
 	const float m_flyArcSporadityFadeInPower = 2.f; // how quickly arc goes from zero to full sporadity
+
+	/* HOMING PARAMETERS */
+	const float m_homingParam_locking_maxDist = 10.f;
+	const float m_homingParam_locking_maxAngle = DegreeToRadian(30.f);
+	const float m_homingParam_steeringAngle = DegreeToRadian(35.f); // angle per seconds
+	const float m_homingParam_targeting_distFactor = 1.f;
+	const float m_homingParam_targeting_angleFactor = 10.f;
 
 private:
 	void onInternalMessage(int type, DataStream& message) override;

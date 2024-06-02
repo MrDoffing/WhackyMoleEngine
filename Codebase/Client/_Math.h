@@ -64,11 +64,13 @@ template <typename VARTYPE> static VARTYPE Lerp(VARTYPE t1, VARTYPE t2, float mi
 
 static float RadianToDegree(float rad)
 {
-	return rad * (180.f / DirectX::XM_PI);
+	static const float RadToDeg = (180.f / DirectX::XM_PI);
+	return rad * RadToDeg;
 }
 static float DegreeToRadian(float deg)
 {
-	return deg * (DirectX::XM_PI / 180.f);
+	static const float RadToDeg = (DirectX::XM_PI / 180.f);
+	return deg * RadToDeg;
 }
 
 static float3 CreateVectorFromCone(float3 coneDirection, float coneAngle, float forwardRotationAngle) {

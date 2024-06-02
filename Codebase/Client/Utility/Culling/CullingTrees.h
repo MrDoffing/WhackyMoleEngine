@@ -37,6 +37,13 @@ template <typename ElementPart> struct ElementBB
 	ElementBB() {}
 };
 
+enum class CullResult {
+	None,			// Do nothing (disjoint)
+	CullDeeper,		// Cull deeper into nodes (intersects, expandable)
+	Insert,			// insert all elements (contains)
+	CullElements	// cull each element (intersects, non-expandable)
+};
+
 /*
 Base class for a node in a culling tree.
 Is an abstract class, use QuadNode or OctNode that defines the specific behavior.
@@ -53,8 +60,7 @@ protected:
 	std::vector<std::shared_ptr<ElementBB<Element>>> m_elements;
 
 	// --- Private Functions ---
-	/* Handles intersection result for node. Returns true if node need to check its branches aswell. */
-	bool manageCullIntersection(DirectX::ContainmentType intersectionState, std::vector<Element*>& elements);
+	CullResult getCullResult(DirectX::ContainmentType intersectionState);
 
 	/* Defines the split behavior */
 	virtual void _split() = 0;
@@ -203,6 +209,7 @@ public:
 	May force expand tree structure if updated element is outside tree structure
 	*/
 	bool updateElement(size_t idx, const DirectX::BoundingBox& bb, bool forceExpand);
+	bool updateElement(const Element& element, const DirectX::BoundingBox& bb, bool forceExpand);
 
 	/*
 	Changes size of the tree structure.
@@ -253,38 +260,23 @@ public:
 };
 
 template <typename Element>
-inline bool BaseNode<Element>::manageCullIntersection(
-	DirectX::ContainmentType intersectionState, std::vector<Element*>& elements)
+inline CullResult BaseNode<Element>::getCullResult(
+	DirectX::ContainmentType intersectionState)
 {
-	bool append = false;
-	bool cullDeeper = false;
 	switch (intersectionState)
 	{
 	case DirectX::ContainmentType::CONTAINS:
-		append = true;
-		break;
+		return CullResult::Insert;
 	case DirectX::ContainmentType::INTERSECTS:
 		if (isExpanded())
-			cullDeeper = true;
+			return CullResult::CullDeeper;
 		else
-			append = true;
-		break;
+			return CullResult::CullElements;
 	case DirectX::ContainmentType::DISJOINT:
-		break;
+		return CullResult::None;
+	default:
+		return CullResult::None;
 	}
-	if (append)
-	{
-		// add all elements to the list
-		for (size_t i = 0; i < m_elements.size(); i++)
-		{
-			if (!m_elements[i]->m_fetched)
-			{
-				m_elements[i]->m_fetched = true;
-				elements.push_back(&m_elements[i]->m_element);
-			}
-		}
-	}
-	return cullDeeper;
 }
 
 template <typename Element> inline bool BaseNode<Element>::isExpanded() const
@@ -360,6 +352,10 @@ inline bool BaseNode<Element>::remove(const std::shared_ptr<ElementBB<Element>>&
 		{
 			// remove
 			m_elements.erase(m_elements.begin() + i);
+			// check capacity
+			if (isExpanded() && m_elements.size() < m_capacity) {
+				m_branches.clear(); // remove sub branches
+			}
 			// remove from children
 			for (size_t j = 0; j < m_branches.size(); j++)
 				m_branches[j]->remove(elementBB);
@@ -375,11 +371,34 @@ inline size_t BaseNode<Element>::cullElements(
 {
 	size_t count = 1;
 	DirectX::ContainmentType cType = frustum.Contains(m_boundingBox);
-	if (manageCullIntersection(cType, elements))
+	CullResult cullResult = getCullResult(cType);
+	switch (cullResult)
 	{
-		// cull deeper
+	case CullResult::CullDeeper:
 		for (size_t i = 0; i < m_branches.size(); i++)
 			count += m_branches[i]->cullElements(frustum, elements);
+		break;
+	case CullResult::Insert:
+		for (size_t i = 0; i < m_elements.size(); i++)
+		{
+			if (!m_elements[i]->m_fetched)
+			{
+				m_elements[i]->m_fetched = true;
+				elements.push_back(&m_elements[i]->m_element);
+			}
+		}
+		break;
+	case CullResult::CullElements:
+		for (size_t i = 0; i < m_elements.size(); i++)
+		{
+			bool intersected = frustum.Contains(m_elements[i]->m_boundingBox);
+			if (!m_elements[i]->m_fetched && intersected)
+			{
+				m_elements[i]->m_fetched = true;
+				elements.push_back(&m_elements[i]->m_element);
+			}
+		}
+		break;
 	}
 	return count;
 }
@@ -390,11 +409,34 @@ inline size_t BaseNode<Element>::cullElements(
 {
 	size_t count = 1;
 	DirectX::ContainmentType cType = frustum.Contains(m_boundingBox);
-	if (manageCullIntersection(cType, elements))
+	CullResult cullResult = getCullResult(cType);
+	switch (cullResult)
 	{
-		// cull deeper
+	case CullResult::CullDeeper:
 		for (size_t i = 0; i < m_branches.size(); i++)
 			count += m_branches[i]->cullElements(frustum, elements);
+		break;
+	case CullResult::Insert:
+		for (size_t i = 0; i < m_elements.size(); i++)
+		{
+			if (!m_elements[i]->m_fetched)
+			{
+				m_elements[i]->m_fetched = true;
+				elements.push_back(&m_elements[i]->m_element);
+			}
+		}
+		break;
+	case CullResult::CullElements:
+		for (size_t i = 0; i < m_elements.size(); i++)
+		{
+			bool intersected = frustum.Contains(m_elements[i]->m_boundingBox);
+			if (!m_elements[i]->m_fetched && intersected)
+			{
+				m_elements[i]->m_fetched = true;
+				elements.push_back(&m_elements[i]->m_element);
+			}
+		}
+		break;
 	}
 	return count;
 }
@@ -404,11 +446,34 @@ inline size_t BaseNode<Element>::cullElements(const DirectX::BoundingBox& bb, st
 {
 	size_t count = 1;
 	DirectX::ContainmentType cType = bb.Contains(m_boundingBox);
-	if (manageCullIntersection(cType, elements))
+	CullResult cullResult = getCullResult(cType);
+	switch (cullResult)
 	{
-		// cull deeper
+	case CullResult::CullDeeper:
 		for (size_t i = 0; i < m_branches.size(); i++)
 			count += m_branches[i]->cullElements(bb, elements);
+		break;
+	case CullResult::Insert:
+		for (size_t i = 0; i < m_elements.size(); i++)
+		{
+			if (!m_elements[i]->m_fetched)
+			{
+				m_elements[i]->m_fetched = true;
+				elements.push_back(&m_elements[i]->m_element);
+			}
+		}
+		break;
+	case CullResult::CullElements:
+		for (size_t i = 0; i < m_elements.size(); i++)
+		{
+			bool intersected = bb.Contains(m_elements[i]->m_boundingBox);
+			if (!m_elements[i]->m_fetched && intersected)
+			{
+				m_elements[i]->m_fetched = true;
+				elements.push_back(&m_elements[i]->m_element);
+			}
+		}
+		break;
 	}
 	return count;
 }
@@ -419,11 +484,34 @@ inline size_t BaseNode<Element>::cullElements(
 {
 	size_t count = 1;
 	DirectX::ContainmentType cType = obb.Contains(m_boundingBox);
-	if (manageCullIntersection(cType, elements))
+	CullResult cullResult = getCullResult(cType);
+	switch (cullResult)
 	{
-		// cull deeper
+	case CullResult::CullDeeper:
 		for (size_t i = 0; i < m_branches.size(); i++)
 			count += m_branches[i]->cullElements(obb, elements);
+		break;
+	case CullResult::Insert:
+		for (size_t i = 0; i < m_elements.size(); i++)
+		{
+			if (!m_elements[i]->m_fetched)
+			{
+				m_elements[i]->m_fetched = true;
+				elements.push_back(&m_elements[i]->m_element);
+			}
+		}
+		break;
+	case CullResult::CullElements:
+		for (size_t i = 0; i < m_elements.size(); i++)
+		{
+			bool intersected = obb.Contains(m_elements[i]->m_boundingBox);
+			if (!m_elements[i]->m_fetched && intersected)
+			{
+				m_elements[i]->m_fetched = true;
+				elements.push_back(&m_elements[i]->m_element);
+			}
+		}
+		break;
 	}
 	return count;
 }
@@ -436,11 +524,34 @@ inline size_t BaseNode<Element>::cullElements(float3 ray_point, float3 ray_direc
 	DirectX::ContainmentType cType = m_boundingBox.Intersects(ray_point, ray_direction, distance)
 		? DirectX::ContainmentType::INTERSECTS
 		: DirectX::ContainmentType::DISJOINT;
-	if (manageCullIntersection(cType, elements))
+	CullResult cullResult = getCullResult(cType);
+	switch (cullResult)
 	{
-		// cull deeper
+	case CullResult::CullDeeper:
 		for (size_t i = 0; i < m_branches.size(); i++)
 			count += m_branches[i]->cullElements(ray_point, ray_direction, elements);
+		break;
+	case CullResult::Insert:
+		for (size_t i = 0; i < m_elements.size(); i++)
+		{
+			if (!m_elements[i]->m_fetched)
+			{
+				m_elements[i]->m_fetched = true;
+				elements.push_back(&m_elements[i]->m_element);
+			}
+		}
+		break;
+	case CullResult::CullElements:
+		for (size_t i = 0; i < m_elements.size(); i++)
+		{
+			bool intersected = m_elements[i]->m_boundingBox.Intersects(ray_point, ray_direction, distance);
+			if (!m_elements[i]->m_fetched && intersected)
+			{
+				m_elements[i]->m_fetched = true;
+				elements.push_back(&m_elements[i]->m_element);
+			}
+		}
+		break;
 	}
 	return count;
 }
@@ -452,15 +563,38 @@ inline size_t BaseNode<Element>::cullElements(float3 ray_point, float3 ray_direc
 	if (ray_distance < 1e-21)
 		return 0;
 	float bbRayDistance = 0;
-	DirectX::ContainmentType cType = m_boundingBox.Contains(ray_point) || (m_boundingBox.Intersects(ray_point, ray_direction, bbRayDistance) && bbRayDistance <= ray_distance)
+	DirectX::ContainmentType cType = (m_boundingBox.Contains(ray_point) || (m_boundingBox.Intersects(ray_point, ray_direction, bbRayDistance) && bbRayDistance <= ray_distance))
 		? DirectX::ContainmentType::INTERSECTS
 		: DirectX::ContainmentType::DISJOINT;
 
-	if (manageCullIntersection(cType, elements))
+	CullResult cullResult = getCullResult(cType);
+	switch (cullResult)
 	{
-		// cull deeper
+	case CullResult::CullDeeper:
 		for (size_t i = 0; i < m_branches.size(); i++)
 			count += m_branches[i]->cullElements(ray_point, ray_direction, ray_distance, elements);
+		break;
+	case CullResult::Insert:
+		for (size_t i = 0; i < m_elements.size(); i++)
+		{
+			if (!m_elements[i]->m_fetched)
+			{
+				m_elements[i]->m_fetched = true;
+				elements.push_back(&m_elements[i]->m_element);
+			}
+		}
+		break;
+	case CullResult::CullElements:
+		for (size_t i = 0; i < m_elements.size(); i++)
+		{
+			bool intersected = (m_elements[i]->m_boundingBox.Contains(ray_point) || (m_elements[i]->m_boundingBox.Intersects(ray_point, ray_direction, bbRayDistance) && bbRayDistance <= ray_distance));
+			if (!m_elements[i]->m_fetched && intersected)
+			{
+				m_elements[i]->m_fetched = true;
+				elements.push_back(&m_elements[i]->m_element);
+			}
+		}
+		break;
 	}
 	return count;
 }
@@ -601,6 +735,19 @@ inline bool CullingTree<Element, Node>::updateElement(size_t idx, const DirectX:
 		updated = true; // no update required
 	m_threadLock.unlock();
 	return updated;
+}
+
+template<typename Element, typename Node>
+inline bool CullingTree<Element, Node>::updateElement(const Element& element, const DirectX::BoundingBox& bb, bool forceExpand)
+{
+	for (size_t i = 0; i < m_treeElements.size(); i++)
+	{
+		if (m_treeElements[i]->m_element == element)
+		{
+			return updateElement(i, bb, forceExpand);
+		}
+	}
+	return false;
 }
 
 template <typename Element, typename Node>

@@ -439,7 +439,7 @@ void ParticleSystem::markForDeletion()
 	m_localMarkForDeletion = true;
 }
 
-ParticleSystem::ParticleSystem() : GameObject(Identifier::GetClassID<ParticleSystem>(), PhysicsType::Static)
+ParticleSystem::ParticleSystem() : GameObject(Identifier::GetClassID<ParticleSystem>(), PhysicsType::Static, false)
 {
 	ObjectNode::setNodeName("ParticleSystem");
 }

@@ -19,6 +19,7 @@
 #include "EnvironmentalAudioManager.h"
 #include "PathfindingManager.h"
 #include "MatchMusicManager.h"
+#include "CullingTrees.h"
 
 class Scene
 {
@@ -73,6 +74,11 @@ public:
 	std::shared_ptr<PlayerClient> m_player;
 	std::shared_ptr<SceneID> m_sceneId;
 
+	// Octree
+	Octree<std::shared_ptr<GameObject>> m_octree;
+	std::vector<std::shared_ptr<GameObject>> m_nonCulledObjects; // objects not placed in octree and are not culled against camera frustum.
+	bool m_showOctree = false;
+
 	PathfindingManager m_pathfindingManager;
 
 	bool m_EnableTerrainCollision = true;
@@ -112,6 +118,8 @@ public:
 	void init();
 
 	void update(double dt);
+
+	void draw();
 
 	void imgui_properties();
 
