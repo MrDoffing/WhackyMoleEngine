@@ -1031,7 +1031,19 @@ void SceneManager::update(double dt)
 
 			}
 			ImGui::Checkbox("Show settings", &showSettings);
-			m_globalCBuffer.getTest() = float4(cb_testArr[0], cb_testArr[1], cb_testArr[2], cb_testArr[03]);
+			static bool showMaterials = true;
+			if (ImGui::Checkbox("Show pretty materials", &showMaterials))
+			{
+				if (showMaterials)
+				{
+					cb_testArr[3] = 1.f;
+				}
+				else 
+				{
+					cb_testArr[3] = 0.f;
+				}
+			}
+			m_globalCBuffer.getTest() = float4(cb_testArr[0], cb_testArr[1], cb_testArr[2], cb_testArr[3]);
 		}
 	}
 #endif

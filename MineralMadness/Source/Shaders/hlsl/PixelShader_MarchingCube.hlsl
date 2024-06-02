@@ -209,6 +209,10 @@ DeferredViews main(v2p ip)
     views.emission = float4(0, 0, 0, 1.f);
     views.vposition = ip.vPos;
     
+    if (cb_test.w == 0.f)
+    {
+        return views;
+    }
     
     ColorCalcOutput material = (ColorCalcOutput) 0;
     
