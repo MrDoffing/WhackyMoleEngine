@@ -214,7 +214,7 @@ void PlayState::onEvent(const Event* e)
 		m_gameWonText->setVisibility(true);
 
 		//Determine who is the winner
-		int winner = 0;
+		ClientID winner = 0;
 		for (int i = 0; i < Client::getInstance()->m_scoreBoard.size(); i++)
 		{
 			if (Client::getInstance()->m_scoreBoard[winner].bankedScore < Client::getInstance()->m_scoreBoard[i].bankedScore)
@@ -554,8 +554,8 @@ void PlayState::init()
 void PlayState::update(double dt)
 {
 
-	int myID = Client::getInstance()->getClientId();
-	int winner = myID;
+	ClientID myID = Client::getInstance()->getClientId();
+	ClientID winner = myID;
 	for (int i = 0; i < Client::getInstance()->m_scoreBoard.size(); i++)
 	{
 		if (Client::getInstance()->m_scoreBoard[winner].bankedScore < Client::getInstance()->m_scoreBoard[i].bankedScore)

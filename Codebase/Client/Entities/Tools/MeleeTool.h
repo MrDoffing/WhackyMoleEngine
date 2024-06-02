@@ -22,6 +22,9 @@ private:
 	const MeleeToolType m_toolType;
 	MeleeToolSettings m_toolSettings;
 
+	float m_mineralsPerVolumeUnit;
+	float m_mineralCollection = 0.f;
+
 	// Particles
 	std::shared_ptr<ParticleSystem> m_diggingParticles;
 

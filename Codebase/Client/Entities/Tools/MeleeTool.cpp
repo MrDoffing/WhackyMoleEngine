@@ -107,6 +107,24 @@ bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
 			// Destroy the terrain
 			scene->m_mc->damageSphere(intersectionPoint, destructionRadius, 0.5f);
 			Client::getInstance()->syncTerrainDestruction(intersectionPoint, destructionRadius, NetShared::TerrainDestructionCause::Pickaxe);
+			
+			// Destroy the terrain
+			std::array<float, (UINT8)VoxelSubType::LENGTH> destruction;
+			scene->m_mc->damageSphere(intersectionPoint, destructionRadius, 0.5f, destruction);
+			float3 voxelSize = scene->m_mc->getVoxelSize();
+			float voxelVolume = voxelSize.x * voxelSize.y * voxelSize.z;
+			float mineralVolumeDestruction = voxelVolume * destruction[(UINT8)VoxelSubType::Mineral] / 255.f;
+			m_mineralCollection += mineralVolumeDestruction * m_mineralsPerVolumeUnit;
+			int mineralValue = (int)floor(m_mineralCollection);
+			if (mineralValue != 0) {
+				m_mineralCollection -= mineralValue;
+				scene->m_player->addMinerals(mineralValue);
+				DropAmountEvent event;
+				event.minerals = mineralValue;
+				event.dispatch();
+			}
+			Client::getInstance()->syncTerrainDestruction(intersectionPoint, destructionRadius, NetShared::TerrainDestructionCause::Pickaxe);
+
 		}
 		break;
 	}
@@ -153,7 +171,6 @@ bool MeleeTool::raycastForHitables(bool onlyCheck)
 				int score = shardPre - shardPost;
 
 				// add score
-				//addMinerals(score);
 				getScene()->m_player->addMinerals(score);
 				// send score event
 				DropAmountEvent event;
@@ -385,6 +402,7 @@ MeleeTool::MeleeTool(MeleeToolType toolType)
 	: GameObject(Identifier::GetClassID<MeleeTool>(), PhysicsType::Static),
 	m_toolType(toolType)
 {
+	m_mineralsPerVolumeUnit = MINERALS_PER_VOLUME_UNIT;
 }
 
 std::unique_ptr<MeleeTool> CreateMeleeTool(MeleeToolType toolType)
