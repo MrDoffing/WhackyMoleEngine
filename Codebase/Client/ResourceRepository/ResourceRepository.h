@@ -25,6 +25,7 @@ private:
 	std::string m_resourceName = "";
 	std::string m_path = ""; // path (excluding filename)
 	std::vector<std::shared_ptr<STRUCT>> m_resources;
+	std::shared_ptr<std::mutex> m_mutex;
 
 	const double m_timeReset = 1.f; // in seconds
 	double m_timer = 0;
@@ -74,12 +75,15 @@ inline int ResourceRepository<STRUCT>::find(std::string filename)
 template<typename STRUCT>
 inline void ResourceRepository<STRUCT>::setPath(std::string path)
 {
+	m_mutex->lock();
 	m_path = path;
+	m_mutex->unlock();
 }
 
 template<typename STRUCT>
 inline bool ResourceRepository<STRUCT>::update(double dt)
 {
+	m_mutex->lock();
 	bool anyUpdates = false;
 
 	m_timer += dt;
@@ -96,12 +100,16 @@ inline bool ResourceRepository<STRUCT>::update(double dt)
 			}
 		}
 	}
+	m_mutex->unlock();
 	return anyUpdates;
 }
 
 template<typename STRUCT>
 inline const std::shared_ptr<STRUCT> ResourceRepository<STRUCT>::get(std::string filename)
 {
+	std::shared_ptr<STRUCT> resourceOut;
+	m_mutex->lock();
+
 	// set as lowercase
 	for (char& c : filename)
 		c = ::tolower(c);
@@ -109,24 +117,29 @@ inline const std::shared_ptr<STRUCT> ResourceRepository<STRUCT>::get(std::string
 	// find resource
 	int idx = find(filename);
 	if (idx != -1)
-		return m_resources[idx]; // return found resource
-	// Resource doesn't exists in repository.
-	// Load and add resource.
-	if (loadAndAppend(filename))
-	{
-		// success
-		return m_resources.back(); // return resource
+		resourceOut = m_resources[idx]; // return found resource
+	else {
+		// Resource doesn't exists in repository.
+		// Load and add resource.
+		if (loadAndAppend(filename))
+		{
+			// success
+			resourceOut = m_resources.back(); // return resource
+		}
+		else
+		{
+			// failure
+			resourceOut = std::shared_ptr<STRUCT>(); // return nullptr
+		}
 	}
-	else
-	{
-		// failure
-		return std::shared_ptr<STRUCT>(); // return nullptr
-	}
+	m_mutex->unlock();
+	return resourceOut;
 }
 
 template<typename STRUCT>
 inline ResourceRepository<STRUCT>::ResourceRepository(std::string resourceName, std::string path)
 {
+	m_mutex = std::make_shared<std::mutex>();
 	m_resourceName = resourceName;
 	setPath(path);
 }

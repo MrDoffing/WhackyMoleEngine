@@ -38,7 +38,7 @@ void Scene::addGameObject(std::shared_ptr<GameObject> obj)
 		}
 		// add to octree
 		if (obj->m_useOctree)
-			m_octree.add(obj->getBoundingBox(), obj, true);
+			m_octree.add(obj->getBoundingBox(), obj, false);
 		else
 			m_nonCulledObjects.push_back(obj);
 
@@ -275,9 +275,9 @@ void Scene::reset()
 {
 }
 
-void Scene::init()
+void Scene::init(DirectX::BoundingBox sceneArea)
 {
-
+	m_octree.changeBoundingBox(sceneArea);
 }
 
 void Scene::update(double dt)
@@ -295,7 +295,7 @@ void Scene::update(double dt)
 	for (size_t i = 0; i < m_octree.size(); i++) {
 		if (m_octree[i]->m_updateOctree) {
 			m_octree[i]->m_updateOctree = false;
-			m_octree.updateElement(i, m_octree[i]->getBoundingBox(), true);
+			m_octree.updateElement(i, m_octree[i]->getBoundingBox(), false);
 		}
 	}
 	Profiler::stop();

@@ -1069,6 +1069,9 @@ void SceneManager::createCave()
 	m_srandTimesCalled = 0;
 
 	float caveScale = 20.f;
+	float3 sceneSize = float3::One * caveScale;
+	DirectX::BoundingBox sceneArea = DirectX::BoundingBox(sceneSize / 2.f, sceneSize / 2.f);
+	m_scene.init(sceneArea);
 	if (networkClient->m_networkActive && !m_syncedCaveCreated && networkClient->m_lobbySettings.seed != NULL)
 	{
 		if (Client::getInstance()->m_networkActive && Client::getInstance()->m_gameState != ClientGameState::offline)

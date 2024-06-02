@@ -5,25 +5,12 @@ MeshRepository MeshRepository::m_this;
 
 bool MeshResource::_read(std::string path)
 {
-	MeshRepository::getInstance()->lock();
-	bool success = FbxLoader::load(*mesh.get(), path);
-	MeshRepository::getInstance()->unlock();
-	return success;
+	return FbxLoader::load(*mesh.get(), path);
 }
 
 MeshRepository* MeshRepository::getInstance()
 {
 	return &m_this;
-}
-
-void MeshRepository::lock()
-{
-	m_loadMutex.lock();
-}
-
-void MeshRepository::unlock()
-{
-	m_loadMutex.unlock();
 }
 
 void MeshRepository::preloadMeshes()

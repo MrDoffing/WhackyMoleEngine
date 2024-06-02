@@ -22,7 +22,6 @@ class MeshRepository : public ResourceRepository<MeshResource>
 private:
 	static MeshRepository m_this;
 
-	std::mutex m_loadMutex;
 	std::shared_ptr<std::thread> m_preloadThread = nullptr;
 	bool m_runPreloadThread = true;
 

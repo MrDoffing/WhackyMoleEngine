@@ -115,7 +115,7 @@ public:
 	/* Restarts game scene back to original state */
 	void reset();
 
-	void init();
+	void init(DirectX::BoundingBox sceneArea);
 
 	void update(double dt);
 

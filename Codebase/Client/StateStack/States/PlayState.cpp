@@ -552,20 +552,7 @@ void PlayState::init()
 }
 
 void PlayState::update(double dt)
-{
-
-	ClientID myID = Client::getInstance()->getClientId();
-	ClientID winner = myID;
-	for (int i = 0; i < Client::getInstance()->m_scoreBoard.size(); i++)
-	{
-		if (Client::getInstance()->m_scoreBoard[winner].bankedScore < Client::getInstance()->m_scoreBoard[i].bankedScore)
-		{
-			winner = Client::getInstance()->m_scoreBoard[0].id;
-		}
-	}
-	//Teams, go by color and se who won; Post match score state check there for code
-	
-	//Get scoreboard stuff to determine who is winner and loser and write it out
+{	
 	if (m_sceneManager.isLoaded())
 	{
 		if (Client::getInstance()->m_gameState == ClientGameState::scoreboard)

@@ -213,9 +213,39 @@ void Rocket::explode()
 		return;
 	Scene* scene = SceneItem::getScene();
 
-	// Destroy terrain
 	float3 explosionPosition = getPosition();
-	scene->m_mc->damageSphere(explosionPosition, m_blastRadius, 0.5f);
+
+	// Destroy the terrain
+	std::array<float, (UINT8)VoxelSubType::LENGTH> destruction = { 0 };
+	scene->m_mc->damageSphere(explosionPosition, m_blastRadius, 0.5f, destruction);
+	if (isHost()) {
+		float3 voxelSize = scene->m_mc->getVoxelSize();
+		float voxelVolume = voxelSize.x * voxelSize.y * voxelSize.z;
+		float mineralVolumeDestruction = voxelVolume * destruction[(UINT8)VoxelSubType::Mineral] / 255.f;
+		float mineralUnits = mineralVolumeDestruction * MINERALS_PER_VOLUME_UNIT;
+		int mineralValue = (int)floor(mineralUnits);
+		if (mineralValue != 0) {
+			// Spawn Shards
+			int shardsToSpawn = mineralValue;
+			for (size_t i = 0; i < shardsToSpawn; i++)
+			{
+				// spawn mineral shard
+				Transformation shardTransform;
+				shardTransform.setPosition(explosionPosition + Normalize(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1))) * m_blastRadius);
+				shardTransform.lookTo(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
+				shardTransform.setScale(float3(1.f) * 1.5f);
+				std::shared_ptr<GameObject> object = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Shard, shardTransform.getPosition(), shardTransform.getRotation(), shardTransform.getScale());
+				MineralShard* shardPtr = static_cast<MineralShard*>(object.get());
+				float3 color = Mineral::s_mineralColors[rand() % Mineral::s_mineralColors.size()];
+				std::string particleMeshName = Mineral::s_mineralParticles[rand() % Mineral::s_mineralParticles.size()];
+				shardPtr->init(particleMeshName, color);
+				float3 force = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
+				force.Normalize();
+				force *= 2.f;
+				shardPtr->addForce(force);
+			}
+		}
+	}
 
 	// sync event
 	if (isHost()) {

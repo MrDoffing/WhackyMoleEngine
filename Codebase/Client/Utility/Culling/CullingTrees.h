@@ -185,7 +185,7 @@ protected:
 	Node m_node;
 
 	std::vector<std::shared_ptr<ElementBB<Element>>> m_treeElements;
-	std::mutex m_threadLock; // cullElement methods are thread safe
+	std::recursive_mutex m_threadLock; // cullElement methods are thread safe
 
 	/* Clears fetching memory */
 	void resetFetchState();
@@ -668,8 +668,7 @@ inline bool CullingTree<Element, Node>::add(const DirectX::BoundingBox& bb, cons
 	std::shared_ptr<ElementBB<Element>> part = std::make_shared<ElementBB<Element>>(bb, element);
 	// insert into tree
 	bool anyHit = m_node.add(part);
-	if (anyHit)
-		m_treeElements.push_back(part); // add to list
+	m_treeElements.push_back(part); // add to list
 	m_threadLock.unlock();
 	return anyHit;
 }
@@ -677,15 +676,23 @@ inline bool CullingTree<Element, Node>::add(const DirectX::BoundingBox& bb, cons
 template <typename Element, typename Node>
 inline bool CullingTree<Element, Node>::remove(const Element& element)
 {
+	m_threadLock.lock();
+	size_t idx = 0;
+	bool foundIdx = false;
 	for (size_t i = 0; i < m_treeElements.size(); i++)
 	{
 		if (m_treeElements[i]->m_element == element)
 		{
-			remove(i);
-			return true;
+			idx = i;
+			foundIdx = true;
+			break;
 		}
 	}
-	return false;
+	m_threadLock.unlock();
+	if (foundIdx) {
+		remove(idx);
+	}
+	return foundIdx;
 }
 
 template <typename Element, typename Node>
@@ -701,6 +708,8 @@ template <typename Element, typename Node>
 inline bool CullingTree<Element, Node>::updateElement(size_t idx, const DirectX::BoundingBox& bb, bool forceExpand)
 {
 	m_threadLock.lock();
+	if (idx >= m_treeElements.size())
+		return false; // out of limits
 	DirectX::BoundingBox elementBB = m_treeElements[idx]->m_boundingBox;
 	bool equal = (float3(elementBB.Center) == bb.Center && float3(elementBB.Extents) == bb.Extents);
 	bool updated = false;
@@ -709,6 +718,7 @@ inline bool CullingTree<Element, Node>::updateElement(size_t idx, const DirectX:
 		m_treeElements[idx]->m_boundingBox = bb; // overwrite bounding box
 
 		// expand bounding box if desired and necessary
+		bool expanded = false;
 		if (forceExpand)
 		{
 			DirectX::BoundingBox fullBB = m_node.getBoundingBox();
@@ -719,17 +729,18 @@ inline bool CullingTree<Element, Node>::updateElement(size_t idx, const DirectX:
 				DirectX::BoundingBox expandedBB;
 				DirectX::BoundingBox::CreateMerged(expandedBB, m_node.getBoundingBox(), bb);
 				changeBoundingBox(expandedBB);
+				expanded = true;
+				updated = true;
 			}
 		}
+		if (!expanded) {
+			// clear it from tree
+			m_node.remove(m_treeElements[idx]);
 
-		// clear it from tree
-		m_node.remove(m_treeElements[idx]);
-
-		// insert into tree
-		bool anyHit = m_node.add(m_treeElements[idx]);
-		if (!anyHit)
-			m_treeElements.erase(m_treeElements.begin() + idx); // remove from list
-		updated = anyHit;
+			// insert into tree
+			bool anyHit = m_node.add(m_treeElements[idx]);
+			updated = anyHit;
+		}
 	}
 	else
 		updated = true; // no update required
@@ -740,12 +751,21 @@ inline bool CullingTree<Element, Node>::updateElement(size_t idx, const DirectX:
 template<typename Element, typename Node>
 inline bool CullingTree<Element, Node>::updateElement(const Element& element, const DirectX::BoundingBox& bb, bool forceExpand)
 {
+	m_threadLock.lock();
+	size_t idx = 0;
+	bool foundIdx = false;
 	for (size_t i = 0; i < m_treeElements.size(); i++)
 	{
 		if (m_treeElements[i]->m_element == element)
 		{
-			return updateElement(i, bb, forceExpand);
+			foundIdx = true;
+			idx = i;
+			break;
 		}
+	}
+	m_threadLock.unlock();
+	if (foundIdx) {
+		return updateElement(idx, bb, forceExpand);
 	}
 	return false;
 }
@@ -753,17 +773,12 @@ inline bool CullingTree<Element, Node>::updateElement(const Element& element, co
 template <typename Element, typename Node>
 inline void CullingTree<Element, Node>::changeBoundingBox(const DirectX::BoundingBox& bb)
 {
+	m_threadLock.lock();
 	m_node.initilize(bb, m_node.getLayerMax(), m_node.getLayerIndex(), m_node.getCapacity(), m_treeElements.size());
 
 	for (size_t i = 0; i < m_treeElements.size(); i++)
-	{
-		bool inserted = m_node.add(m_treeElements[i]);
-		if (!inserted)
-		{
-			m_treeElements.erase(m_treeElements.begin() + i);
-			i--;
-		}
-	}
+		m_node.add(m_treeElements[i]);
+	m_threadLock.unlock();
 }
 
 template <typename Element, typename Node>
@@ -867,9 +882,11 @@ inline const Element& CullingTree<Element, Node>::operator[](const size_t& index
 
 template <typename Element, typename Node> inline void CullingTree<Element, Node>::reset()
 {
+	m_threadLock.lock();
 	m_treeElements.clear();
 	m_node.initilize(m_node.getBoundingBox(), m_node.getLayerMax(), m_node.getLayerIndex(),
 		m_node.getCapacity(), 0);
+	m_threadLock.unlock();
 }
 
 template <typename Element, typename Node> inline void CullingTree<Element, Node>::clear()
