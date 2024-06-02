@@ -3132,7 +3132,7 @@ void Graphics::updatePipelineStates()
 		// Shaders
 		state->setShader(m_shaderCollection[id]);
 		// Sampler
-		state->setSamplerState(0, m_commonStates->PointClamp(), PipelineStage::Stage_Fragment);
+		state->setSamplerState(0, m_commonStates->PointWrap(), PipelineStage::Stage_Fragment);
 		// Topology
 		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		// Resource Views
