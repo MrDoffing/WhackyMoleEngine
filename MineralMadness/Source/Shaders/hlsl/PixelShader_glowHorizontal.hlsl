@@ -1,3 +1,5 @@
+#include "Headers/Math.hlsli"
+
 struct v2p
 {
     float4 posH : SV_POSITION;
@@ -12,15 +14,6 @@ cbuffer GlowProperties : register(b1)
 
 Texture2D tex_source : TEXTURE : register(t0);
 SamplerState samp : SAMPLER : register(s0);
-
-#define E 2.71828182846
-#define PI 3.14159265359
-float gaussian(float x, float dev)
-{
-    float f1 = 1.f / (dev * sqrt(2 * PI));
-    float f2 = -0.5f * pow(x / dev, 2);
-    return f1 * pow(E, f2);
-}
 
 float4 main(v2p ip) : SV_TARGET
 {

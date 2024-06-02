@@ -1,3 +1,5 @@
+#include "Headers/Common.hlsli"
+
 struct VertexInput
 {
     float3 pos : POSITION;
@@ -15,28 +17,25 @@ struct v2p
 
 cbuffer matrixBuffer : register(b0)
 {
-    float4x4 cb_worldMatrix;
-    float4x4 cb_worldInvTransMatrix;
+    ObjectMatrices cb_objMatrices;
 };
 
 cbuffer camBuffer : register(b1)
 {
-    float4x4 cb_viewMatrix;
-    float4x4 cb_projMatrix;
-    float4x4 cb_viewProjMatrix;
+    CameraMatrices cb_camMatrices;
 };
 
 v2p main(VertexInput vertex)
 {
     v2p output;
-    output.wPos = mul(float4(vertex.pos, 1), cb_worldMatrix); // world space
-    output.wNormal = mul(float4(vertex.norm, 0), cb_worldInvTransMatrix).xyz; // world space
+    output.wPos = mul(float4(vertex.pos, 1), cb_objMatrices.worldMatrix); // world space
+    output.wNormal = mul(float4(vertex.norm, 0), cb_objMatrices.worldInvTransMatrix).xyz; // world space
 
-    output.vPos = mul(output.wPos, cb_viewMatrix); // view space
-    output.hPos = mul(output.vPos, cb_projMatrix); // homogenous space
+    output.vPos = mul(output.wPos, cb_camMatrices.viewMatrix); // view space
+    output.hPos = mul(output.vPos, cb_camMatrices.projMatrix); // homogenous space
     output.hPos.z -= 0.000001f;
 
-    output.vNormal = mul(float4(output.wNormal, 0), cb_viewMatrix).xyz; // view space
+    output.vNormal = mul(float4(output.wNormal, 0), cb_camMatrices.viewMatrix).xyz; // view space
     output.vNormal = normalize(output.vNormal);
 
     return output;

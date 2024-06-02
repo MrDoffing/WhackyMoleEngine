@@ -7,21 +7,6 @@ struct v2p
     float3 wNormal : WORLD_NORMAL;
 };
 
-cbuffer CameraProperties : register(b0)
-{
-    float4 cb_cam_position;
-    float4 cb_cam_forward;
-    float4 cb_cam_up;
-    float4 cb_cam_right;
-}
-cbuffer ProjectionProperties : register(b4)
-{
-    float cb_fieldOfView;
-    float cb_aspectRatio;
-    float cb_nearPlane;
-    float cb_farPlane;
-};
-
 cbuffer ScanningProperties : register(b1)
 {
     float3 cb_origin;

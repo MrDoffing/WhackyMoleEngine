@@ -1,3 +1,5 @@
+#include "Headers/Common.hlsli"
+
 struct v2p
 {
     float4 hPos : SV_POSITION;
@@ -17,10 +19,7 @@ cbuffer ProjectionProperties : register(b4)
 };
 cbuffer camMatrixBuffer : register(b2)
 {
-    float4x4 cb_viewMatrix;
-    float4x4 cb_projMatrix;
-    float4x4 cb_viewProjMatrix;
-    float4x4 cb_invProjMatrix;
+    CameraMatrices cb_camMatrices;
 };
 
 cbuffer SSAOBuffer : register(b3)
@@ -65,7 +64,7 @@ float getOcclusion(float radius, float3 origin, float3x3 tbn)
         
         // project sample position to screen coord
         offset = float4(sample, 1.f);
-        offset = mul(offset, cb_projMatrix);
+        offset = mul(offset, cb_camMatrices.projMatrix);
         offset.xy /= offset.w;
         changedUV = float2(offset.x * 0.5f + 0.5f, 0.5f - (offset.y * 0.5f));
         

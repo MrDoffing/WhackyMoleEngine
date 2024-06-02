@@ -1,3 +1,5 @@
+#include "Headers/Common.hlsli"
+
 struct Vertex
 {
     float3 pos : POSITION;
@@ -34,20 +36,18 @@ struct v2p
 
 cbuffer camBuffer : register(b1)
 {
-    float4x4 cb_viewMatrix;
-    float4x4 cb_projMatrix;
-    float4x4 cb_viewProjMatrix;
+    CameraMatrices cb_camMatrices;
 };
 
 v2p main(Vertex ip, Material mc, PerInstance instanceData)
 {
     v2p output;
     output.vPos = mul(float4(ip.pos, 1), instanceData.worldMatrix); // world space
-    output.vPos = mul(output.vPos, cb_viewMatrix); // view space
-    output.hPos = mul(output.vPos, cb_projMatrix); // homogenous space
+    output.vPos = mul(output.vPos, cb_camMatrices.viewMatrix); // view space
+    output.hPos = mul(output.vPos, cb_camMatrices.projMatrix); // homogenous space
     output.uv = ip.uv;
     output.vNormal = mul(float4(ip.norm, 0), instanceData.invTraWorldMatrix).xyz; // world space
-    output.vNormal = mul(float4(output.vNormal, 0), cb_viewMatrix).xyz; // view space
+    output.vNormal = mul(float4(output.vNormal, 0), cb_camMatrices.viewMatrix).xyz; // view space
     output.vNormal = normalize(output.vNormal.xyz);
     output.color = mc.color * float4(instanceData.color, 1);
     output.roughness = mc.roughness;

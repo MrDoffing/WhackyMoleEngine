@@ -336,7 +336,6 @@ void Graphics::drawDeferredAmbient()
 	m_cbuffer_screenCoords.updateBuffer();
 	m_cbuffer_screenCoords.bindVS(0);
 	m_cbuffer_screenSize.bindPS(0);
-	Graphics3D::PSSetConstantBuffers(1, 1, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties().GetAddressOf());
 	m_cbuffer_ambient.bindPS(2); // ambient
 	m_cbuffer_volymetricLightSettings.bindPS(3);
 

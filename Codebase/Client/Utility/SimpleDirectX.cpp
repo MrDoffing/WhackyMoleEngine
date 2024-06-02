@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "SimpleDirectX.h"
 #include "Graphics.h"
+#include "FrameworkInclude.h"
 #include "ErrorLogger.h"
 
 void lockDC()
@@ -147,16 +148,18 @@ HRESULT CreateVertexShader(Microsoft::WRL::ComPtr<ID3D11VertexShader>& shader, s
 	ID3DBlob* pVS = nullptr;
 	ID3DBlob* errorBlob = nullptr;
 
+	FrameworkInclude frameworkInclude;
+
 	// https://msdn.microsoft.com/en-us/library/windows/desktop/hh968107(v=vs.85).aspx
-	HRESULT result = D3DCompileFromFile(wstr, // filename
-		nullptr,								  // optional macros
-		nullptr,								  // optional include files
-		entryPoint.c_str(),						  // entry point
-		"vs_5_0",								  // shader model (target)
-		D3DCOMPILE_DEBUG,						  // shader compile options (DEBUGGING)
-		0,										  // IGNORE...DEPRECATED.
-		blob.GetAddressOf(),						// double pointer to ID3DBlob
-		&errorBlob								  // pointer for Error Blob messages.
+	HRESULT result = D3DCompileFromFile(wstr,	// filename
+		nullptr,								// optional macros
+		&frameworkInclude,						// optional include files
+		entryPoint.c_str(),						// entry point
+		"vs_5_0",								// shader model (target)
+		D3DCOMPILE_DEBUG,						// shader compile options (DEBUGGING)
+		0,										// IGNORE...DEPRECATED.
+		blob.GetAddressOf(),					// double pointer to ID3DBlob
+		&errorBlob								// pointer for Error Blob messages.
 	);
 	if (FAILED(result))
 	{
@@ -208,8 +211,18 @@ HRESULT CreateGeometryShader(Microsoft::WRL::ComPtr<ID3D11GeometryShader>& shade
 	ID3DBlob* pGS = nullptr;
 	ID3DBlob* errorBlob = nullptr;
 
-	HRESULT result = D3DCompileFromFile(
-		wstr, nullptr, nullptr, entryPoint.c_str(), "gs_5_0", D3DCOMPILE_DEBUG, 0, &pGS, &errorBlob);
+	FrameworkInclude frameworkInclude;
+
+	HRESULT result = D3DCompileFromFile(wstr,	// filename
+		nullptr,								// optional macros
+		&frameworkInclude,						// optional include files
+		entryPoint.c_str(),						// entry point
+		"gs_5_0",								// shader model (target)
+		D3DCOMPILE_DEBUG,						// shader compile options
+		0,										// effect compile options
+		&pGS,									// double pointer to ID3DBlob
+		&errorBlob								// pointer for Error Blob messages.
+	);
 
 	if (FAILED(result))
 	{
@@ -264,15 +277,17 @@ HRESULT CreateFragmentShader(Microsoft::WRL::ComPtr<ID3D11PixelShader>& shader, 
 	ID3DBlob* pPS = nullptr;
 	ID3DBlob* errorBlob = nullptr;
 
-	HRESULT result = D3DCompileFromFile(wstr, // filename
-		nullptr,								  // optional macros
-		nullptr,								  // optional include files
-		entryPoint.c_str(),						  // entry point
-		"ps_5_0",								  // shader model (target)
-		D3DCOMPILE_DEBUG,						  // shader compile options
-		0,										  // effect compile options
-		&pPS,									  // double pointer to ID3DBlob
-		&errorBlob								  // pointer for Error Blob messages.
+	FrameworkInclude frameworkInclude;
+
+	HRESULT result = D3DCompileFromFile(wstr,	// filename
+		nullptr,								// optional macros
+		&frameworkInclude,						// optional include files
+		entryPoint.c_str(),						// entry point
+		"ps_5_0",								// shader model (target)
+		D3DCOMPILE_DEBUG,						// shader compile options
+		0,										// effect compile options
+		&pPS,									// double pointer to ID3DBlob
+		&errorBlob								// pointer for Error Blob messages.
 	);
 
 	if (FAILED(result))

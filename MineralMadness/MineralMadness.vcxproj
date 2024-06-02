@@ -186,6 +186,23 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <None Include="packages.config" />
+    <None Include="Source\Shaders\hlsl\Headers\Common.hlsli" />
+    <None Include="Source\Shaders\hlsl\Headers\IntersectionTests.hlsli" />
+    <None Include="Source\Shaders\hlsl\Headers\LightRendering.hlsli" />
+    <None Include="Source\Shaders\hlsl\Headers\Math.hlsli" />
+    <None Include="Source\Shaders\hlsl\Headers\ShadowMapping.hlsli">
+      <FileType>Document</FileType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Library</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Library</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">5.0</ShaderModel>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Library</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Library</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+    </None>
+    <None Include="Source\Shaders\hlsl\Headers\TerrainMineral.hlsli" />
+    <None Include="Source\Shaders\hlsl\Headers\VolumetricLighting.hlsli" />
+    <None Include="Source\Shaders\hlsl\LightRendering.hlsli" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\main.cpp" />

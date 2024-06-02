@@ -1,3 +1,6 @@
+#include "Headers/Common.hlsli"
+#include "Headers/Math.hlsli"
+
 struct DeferredViews
 {
     float4 finalColor : SV_TARGET0;
@@ -31,43 +34,16 @@ cbuffer objectBuffer : register(b2)
 }
 cbuffer VolymetricLightSettings : register(b3)
 {
-    int cb_vls_pointlight_samples;
-    int cb_vls_spotlight_samples;
-    float cb_vls_pointlight_fogIntensity;
-    float cb_vls_spotlight_fogIntensity;
-    float cb_vls_absorbptionCoefficient_toEye;
-    float cb_vls_pointlight_absorbptionCoefficient;
-    float cb_vls_spotlight_absorbptionCoefficient;
-    float cb_vls_scatteringDeltaDistance;
-    float4 cb_vls_fogColor;
+    VolymetricLightSettings cb_vls;
 };
 cbuffer ProjectionProperties : register(b4)
 {
-    float cb_fieldOfView;
-    float cb_aspectRatio;
-    float cb_nearPlane;
-    float cb_farPlane;
+    FrustumProperties cb_frustum;
 };
 
 Texture2D tex_maps[2] : register(t0); // 0: summarise color, 1: small depth
 Texture2D tex_crystalMap : register(t4); // crystal normal map
 SamplerState smp : register(s0);
-
-float linearizeDepth(float depth)
-{
-    float n = cb_nearPlane; // camera z near
-    float f = cb_farPlane; // camera z far    
-    return (f * n) / (f + depth * (n - f));
-}
-
-float3 normalMapping(float3 normal, float3 mappedNormal)
-{
-    // create change of basis matrix to transform the normal
-    float3 tangent = normalize(mappedNormal - normal * dot(mappedNormal, normal));
-    float3 bitangent = cross(normal, tangent);
-    float3x3 tbn = float3x3(tangent, bitangent, normal);
-    return mul(mappedNormal, tbn);
-}
 
 DeferredViews main(v2p ip)
 {
@@ -76,14 +52,14 @@ DeferredViews main(v2p ip)
     float2 uv = ip.hPos.xy / cb_screenSizes.xy; // Get screen uv
     float3 uvBump = tex_crystalMap.Sample(smp, ip.uv * 2).xyz * 2 - 0.5; // Sample from normal map
     uvBump = normalize(uvBump) * cb_refracSetting.x;
-    if (ip.vPos.z < linearizeDepth(tex_maps[1].Sample(smp, uv + uvBump.xy).x))  // if sample offset is behind origin, it's safe to use
+    if (ip.vPos.z < linearizeDepth(tex_maps[1].Sample(smp, uv + uvBump.xy).x, cb_frustum))  // if sample offset is behind origin, it's safe to use
         uv += uvBump.xy;
     
     float3 color = tex_maps[0].Sample(smp, uv).xyz * 2;
     float3 modelColor = cb_color.xyz * ip.color.xyz * 1.65f;
     float lerpValue = dot(normalize(-ip.vPos.xyz), normalMapping(ip.vNormal.xyz, normalize(uvBump)));
     color = lerp(modelColor, lerp(modelColor * color, color, 0.2f), lerpValue * lerpValue * 0.75f);
-    color *= exp(-length(ip.vPos.xyz) * cb_vls_absorbptionCoefficient_toEye);
+    color *= exp(-length(ip.vPos.xyz) * cb_vls.absorbptionCoefficient_toEye);
     
     output.finalColor = float4(color, 1.f);
     output.albedo = float4(modelColor, 1.f);

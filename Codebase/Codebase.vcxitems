@@ -73,6 +73,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Worm.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\D3DGame.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\DrawableOctree.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\FrameworkInclude.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Graphics2D.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Graphics2DFactory.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Graphics\Graphics3D.h" />
@@ -319,6 +320,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Worm.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\D3DGame.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\DrawableOctree.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\FrameworkInclude.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Graphics2D.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Graphics2DFactory.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Graphics\Graphics3D.cpp" />

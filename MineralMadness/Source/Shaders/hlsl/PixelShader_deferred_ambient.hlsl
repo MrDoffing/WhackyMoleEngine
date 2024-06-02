@@ -1,3 +1,5 @@
+#include "Headers/Common.hlsli"
+
 struct v2p
 {
     float4 hPos : SV_POSITION;
@@ -8,28 +10,13 @@ cbuffer ClientSize : register(b0)
 {
     float4 cb_size;
 };
-cbuffer CameraProperties : register(b1)
-{
-    float4 cb_cam_position;
-    float4 cb_cam_forward;
-    float4 cb_cam_up;
-    float4 cb_cam_right;
-}
 cbuffer AmbientBuffer : register(b2)
 {
     float4 cb_ambient; // xyz color, w factor
 }
 cbuffer VolymetricLightSettings : register(b3)
 {
-    int cb_vls_pointlight_samples;
-    int cb_vls_spotlight_samples;
-    float cb_vls_pointlight_fogIntensity;
-    float cb_vls_spotlight_fogIntensity;
-    float cb_vls_absorbptionCoefficient_toEye;
-    float cb_vls_pointlight_absorbptionCoefficient;
-    float cb_vls_spotlight_absorbptionCoefficient;
-    float cb_vls_scatteringDeltaDistance;
-    float4 cb_vls_fogColor;
+    VolymetricLightSettings cb_vls;
 };
 
 Texture2D tex_albedo : register(t0);
@@ -59,7 +46,7 @@ float4 main(v2p ip) : SV_TARGET
     // Emission
     col += emission;
     
-    col *= exp(-length(vpos) * cb_vls_absorbptionCoefficient_toEye);
+    col *= exp(-length(vpos) * cb_vls.absorbptionCoefficient_toEye);
     
     return float4(col, 1.0f);
 }

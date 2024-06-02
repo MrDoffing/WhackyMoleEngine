@@ -1,3 +1,5 @@
+#include "Headers/Math.hlsli"
+
 struct v2p
 {
 	float4 hPos : SV_Position;
@@ -7,14 +9,6 @@ struct v2p
 	float3 wNormal : WORLD_NORMAL;
 };
 
-cbuffer CameraProperties : register(b0)
-{
-	float4 cb_cam_position;
-	float4 cb_cam_forward;
-	float4 cb_cam_up;
-	float4 cb_cam_right;
-}
-
 Texture2D tex_crystalMap : register(t0); // crystal normal map
 SamplerState smp : register(s0);
 
@@ -23,15 +17,6 @@ struct DeferredViews
 	float4 wposition : SV_TARGET0; // WORLD POSITION
 	float4 wnormal : SV_TARGET1; // WORLD NORMAL
 };
-
-float3 normalMapping(float3 normal, float3 mappedNormal)
-{
-	// create change of basis matrix to transform the normal
-	float3 tangent = normalize(mappedNormal - normal * dot(mappedNormal, normal));
-	float3 bitangent = cross(normal, tangent);
-	float3x3 tbn = float3x3(tangent, bitangent, normal);
-	return mul(mappedNormal, tbn);
-}
 
 DeferredViews main(v2p ip) : SV_TARGET
 {

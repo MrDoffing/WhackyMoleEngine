@@ -1,3 +1,5 @@
+#include "Headers/Common.hlsli"
+
 struct input
 {
     float3 pos : POSITION;
@@ -34,15 +36,12 @@ struct v2p
 
 cbuffer matrixBuffer : register(b0)
 {
-    float4x4 cb_worldMatrix;
-    float4x4 cb_worldInvTransMatrix;
+    ObjectMatrices cb_objMatrices;
 };
 
 cbuffer camBuffer : register(b1)
 {
-    float4x4 cb_viewMatrix;
-    float4x4 cb_projMatrix;
-    float4x4 cb_viewProjMatrix;
+    CameraMatrices cb_camMatrices;
 };
 #define MAX_BONE_MATRICES 64
 cbuffer BoneMatricesBuffer : register(b2)
@@ -74,12 +73,12 @@ v2p main(input ip, materialColor mc, BoneData bd)
     finalPos = mul(float4(ip.pos, 1.0f), finalTransform);
     finalNormal = mul(float4(ip.norm, 0.0f), finalTransform);
 
-    output.vPos = mul(finalPos, cb_worldMatrix); // world space
-    output.vPos = mul(output.vPos, cb_viewMatrix); // view space
-    output.hPos = mul(output.vPos, cb_projMatrix);
+    output.vPos = mul(finalPos, cb_objMatrices.worldMatrix); // world space
+    output.vPos = mul(output.vPos, cb_camMatrices.viewMatrix); // view space
+    output.hPos = mul(output.vPos, cb_camMatrices.projMatrix);
     output.uv = ip.uv;
-    output.vNormal = mul(finalNormal, cb_worldInvTransMatrix).xyz; // world space
-    output.vNormal = mul(float4(output.vNormal, 0), cb_viewMatrix).xyz; // view space
+    output.vNormal = mul(finalNormal, cb_objMatrices.worldInvTransMatrix).xyz; // world space
+    output.vNormal = mul(float4(output.vNormal, 0), cb_camMatrices.viewMatrix).xyz; // view space
     output.vNormal = normalize(output.vNormal.xyz);
     output.color = mc.color;
     output.roughness = mc.roughness;

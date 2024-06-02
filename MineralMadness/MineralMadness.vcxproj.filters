@@ -2,6 +2,14 @@
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <None Include="packages.config" />
+    <None Include="Source\Shaders\hlsl\LightRendering.hlsli" />
+    <None Include="Source\Shaders\hlsl\Headers\LightRendering.hlsli" />
+    <None Include="Source\Shaders\hlsl\Headers\Common.hlsli" />
+    <None Include="Source\Shaders\hlsl\Headers\ShadowMapping.hlsli" />
+    <None Include="Source\Shaders\hlsl\Headers\Math.hlsli" />
+    <None Include="Source\Shaders\hlsl\Headers\TerrainMineral.hlsli" />
+    <None Include="Source\Shaders\hlsl\Headers\IntersectionTests.hlsli" />
+    <None Include="Source\Shaders\hlsl\Headers\VolumetricLighting.hlsli" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\main.cpp" />
@@ -49,7 +57,6 @@
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_gammaCorrection.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_MarchingCubeMineral.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_MarchingCubeSimple.hlsl" />
-    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_reflections.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_TerrainMineral_Ambient.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_TerrainMineral_PointLights.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_TerrainMineral_Spotlights.hlsl" />
