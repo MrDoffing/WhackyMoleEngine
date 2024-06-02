@@ -2268,7 +2268,7 @@ void Graphics::drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderR
 	Graphics3D::PSSetShaderResources(0, 1, srv.GetAddressOf());
 
 	// Set Sampler
-	ID3D11SamplerState* samplers[] = { m_commonStates->LinearWrap() };
+	ID3D11SamplerState* samplers[] = { m_commonStates->LinearClamp() };
 	Graphics3D::PSSetSamplers(0, 1, samplers);
 
 	// Draw
@@ -2319,7 +2319,7 @@ void Graphics::drawViewOnRenderTarget_Additive(const Microsoft::WRL::ComPtr<ID3D
 	Graphics3D::PSSetShaderResources(0, 1, srv.GetAddressOf());
 
 	// Set Sampler
-	ID3D11SamplerState* samplers[] = { m_commonStates->LinearWrap() };
+	ID3D11SamplerState* samplers[] = { m_commonStates->LinearClamp() };
 	Graphics3D::PSSetSamplers(0, 1, samplers);
 
 	// Draw
