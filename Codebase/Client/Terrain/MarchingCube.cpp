@@ -108,11 +108,14 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 			continue;
 
 		VertexData vertexData;
+		VertexDataMaterial vertexDataMat;
 
 		// Calc materials (Per triangle coloring)
 		float3 triPos = (tri[0] + tri[1] + tri[2]) / 3.f;
-		float3 componentColor[(UINT8)VoxelSubType::LENGTH] = {float3(1.f, 0.f, 1.f)};
-		float componentRoughness[(UINT8)VoxelSubType::LENGTH] = {0.f};
+		float3 componentColor[(UINT8)VoxelSubType::LENGTH] = { float3(1.f, 0.f, 1.f) };
+		float componentRoughness[(UINT8)VoxelSubType::LENGTH] = { 0.f };
+		//std::pair<float /*weight*/, int /*index*/> componentWeight[(UINT8)VoxelSubType::LENGTH];
+
 		calcDirtMaterial(triPos, norm,
 			componentColor[(UINT8)VoxelSubType::Dirt],
 			componentRoughness[(UINT8)VoxelSubType::Dirt]);
@@ -132,15 +135,7 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 			const float3& triPos = tri[ip];
 			const MCVoxel& triVox = triBlendedVoxels[ip];
 			/* Per vertex coloring. */
-			//// Calc materials
-			//float3 componentColor[(UINT8)VoxelSubType::LENGTH];
-			//float componentRoughness[(UINT8)VoxelSubType::LENGTH];
-			//calcDirtMaterial(triPos, norm,
-			//	componentColor[(UINT8)VoxelSubType::Dirt],
-			//	componentRoughness[(UINT8)VoxelSubType::Dirt]);
-			//calcBedrockMaterial(triPos, norm,
-			//	componentColor[(UINT8)VoxelSubType::Bedrock],
-			//	componentRoughness[(UINT8)VoxelSubType::Bedrock]);
+			
 			// Blend materials
 			float3 voxelColor;
 			float voxelRougness = 0.f;
@@ -149,15 +144,24 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 				float subContribution = (float)triVox.getComponent((VoxelSubType)iSub) / triVox.getMass();
 				voxelColor += componentColor[iSub] * subContribution;
 				voxelRougness += componentRoughness[iSub] * subContribution;
+				//componentWeight[i] = std::pair<int, float>(subContribution, i);
 			}
+
+			// Sort component weights
+			//std::sort(std::begin(componentWeight), std::end(componentWeight));
+			//vertexDataMat.voxelComponents.x = (float)componentWeight[0].second + Clamp(componentWeight[0].first, 0.f, 0.99f);	// don't want to something with 1.f weight to jump to the next type
+			//vertexDataMat.voxelComponents.y = (float)componentWeight[1].second + Clamp(componentWeight[1].first, 0.f, 0.99f);
+			//vertexDataMat.voxelComponents.z = (float)componentWeight[2].second + Clamp(componentWeight[2].first, 0.f, 0.99f);
+			//vertexDataMat.voxelComponents.w = (float)componentWeight[3].second + Clamp(componentWeight[3].first, 0.f, 0.99f);
 
 			vertexData.position = triPos;
 			vertexData.normal = norm;
-			vertexData.color = voxelColor;
-			vertexData.roughness = voxelRougness;
-			vertexData.metallicness = 0.f;
+			vertexDataMat.color = voxelColor;
+			vertexDataMat.roughness = voxelRougness;
+			vertexDataMat.metallicness = 0.f;
 
 			m_vertexBuffer.push_back(vertexData);
+			m_vertexBufferMat.push_back(vertexDataMat);
 		}
 		float avgMineralProc = 0.f;
 		for (size_t iTri = 0; iTri < 3; iTri++)
@@ -219,6 +223,7 @@ void MarchingCube::fillPipelineInstances()
 {
 	// Terrain
 	m_pipelineInstance_terrain->setVertexBuffer(0, m_vertexBuffer);
+	m_pipelineInstance_terrain->setVertexBuffer(1, m_vertexBufferMat);
 
 	m_pipelineInstance_terrain->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
 	m_pipelineInstance_terrain->setVertexDrawCall((UINT)m_vertexBuffer.getBufferElementCapacity());
@@ -325,7 +330,7 @@ void MarchingCube::calcMineralMaterial(float3 tri, float3 normal, float3& outCol
 void MarchingCube::calcFoamMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness) {
 	float3 color = float3(0.9f, 0.8f, 0.f);
 	//color *= RandomFloat(0.9f, 1.1f); // slight bump to color
-	float roughness = -1.f;			// tillfällig fullösning deluxe. bestämmer shading funktion i marchingcube pixelshader. 
+	float roughness = 0.9f;			// tillfällig fullösning deluxe. bestämmer shading funktion i marchingcube pixelshader. 
 
 	outColor = color;
 	outRoughness = roughness;
@@ -356,7 +361,8 @@ void MarchingCube::runMarchingCubes(Physics& physics, const float4x4& matrix, co
 {
 	// clear former data
 	static std::mutex mutex;
-	m_vertexBuffer.clear();		// empty buffer so things can disapear when destroyed
+	clearVertexData();		// empty buffer so things can disapear when destroyed
+
 	mutex.lock();
 	physics.removeActor(m_actor);
 	if (m_actor)
@@ -378,12 +384,14 @@ void MarchingCube::runMarchingCubes(Physics& physics, const float4x4& matrix, co
 		}
 	}
 	m_vertexBuffer.shrink_to_fit(); // shrink capacity to be equal list size (it is very important as vram data is created based capacity)
+	m_vertexBufferMat.shrink_to_fit(); // shrink capacity to be equal list size (it is very important as vram data is created based capacity)
 
 	// fill octree
 	fillOctree(m_vertexBuffer);
 
 	// setup rendering
 	m_vertexBuffer.updateBuffer();
+	m_vertexBufferMat.updateBuffer();
 
 	if (m_vertexBuffer.size() > 0)
 	{
@@ -398,14 +406,14 @@ void MarchingCube::runMarchingCubes(Physics& physics, const float4x4& matrix, co
 		mutex.unlock();
 	}
 	fillPipelineInstances();
-	m_vertexBuffer.clear();
+	clearVertexData();
 }
 
 void MarchingCube::runMarchingCubes()
 {
 	clearMineralCollections();
 
-	m_vertexBuffer.clear();		// empty buffer so things can disapear when destroyed
+	clearVertexData();		// empty buffer so things can disapear when destroyed
 
 	// Marching cube
 	for (int iz = 0; iz < m_sizeZ; iz++)
@@ -419,6 +427,7 @@ void MarchingCube::runMarchingCubes()
 		}
 	}
 	m_vertexBuffer.shrink_to_fit(); // shrink capacity to be equal list size (it is very important as vram data is created based capacity)
+	m_vertexBufferMat.shrink_to_fit();
 
 	// fill octree
 	fillOctree(m_vertexBuffer);
@@ -428,7 +437,7 @@ void MarchingCube::runMarchingCubes()
 	//m_vertexBuffer.clear(); // May not clear vertex data yet as it is needed to create physX collision data
 	fillPipelineInstances();
 
-	m_vertexBuffer.clear();
+	clearVertexData();
 }
 
 void MarchingCube::setStartDataPos(int3 pos)
@@ -495,6 +504,9 @@ void MarchingCube::setPhysicsActive(bool active)
 void MarchingCube::clearVertexData()
 {
 	m_vertexBuffer.clear();
+	//m_vertexBuffer.Reset();
+	m_vertexBufferMat.clear();
+	//m_vertexBufferMat.Reset();
 }
 
 DirectX::BoundingBox MarchingCube::getLocalBoundingBox() const

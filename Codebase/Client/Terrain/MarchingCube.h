@@ -32,10 +32,14 @@ class MarchingCube : public DrawableObject
 	struct VertexData {
 		float3 position;
 		float3 normal;
+	};
+	struct VertexDataMaterial {
 		float3 color;
 		float roughness = 0.f;
 		float metallicness = 0.f;
+		//float4 voxelComponents = float4(0.f);
 	};
+
 	/* Set of vertices that forms a triangle */
 	struct Triangle {
 		VertexData points[3];
@@ -65,6 +69,7 @@ private:
 	bool m_drawScanner = false;
 
 	VertexBuffer<VertexData> m_vertexBuffer;
+	VertexBuffer<VertexDataMaterial> m_vertexBufferMat;
 
 	Octree<Triangle> m_octreeMesh;
 

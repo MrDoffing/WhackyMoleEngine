@@ -2,10 +2,17 @@ struct input
 {
     float3 pos : POSITION;
     float3 norm : NORMAL;
+
+};
+
+struct inputMat
+{
     float3 color : COLOR;
     float roughness : ROUGHNESS;
     float metallicness : METALLICNESS;
+    //float4 voxelComponents : VOXELCOMPONENT;
 };
+
 
 struct v2p
 {
@@ -80,15 +87,15 @@ float stepify(float value, int steps)
     return value;
 }
 
-v2p main(input ip)
+v2p main(input ip, inputMat ipM)
 {
     v2p output;
     
     output.wPos = mul(float4(ip.pos, 1), cb_worldMatrix); // world space
     output.wNormal = mul(float4(ip.norm, 0), cb_worldInvTransMatrix).xyz; // world space
-    output.color = ip.color;
-    output.roughness = ip.roughness;
-    output.metallicness = ip.metallicness;
+    output.color = ipM.color;
+    output.roughness = ipM.roughness;
+    output.metallicness = ipM.metallicness;
 
     //// set color while position and normal is in worldSpace
     //int colorIndex = 3 - floor(output.vPos.y * cb_terrainHightInv * 4);
@@ -131,6 +138,8 @@ v2p main(input ip)
         drawMoss = min(drawMoss, v);
     }
     output.drawMoss = drawMoss;
+    
+    //output.color += ipM.voxelComponents.w;
     
     return output;
 }
