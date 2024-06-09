@@ -388,6 +388,9 @@ float DrawableAnimation::getAnimationSpeed() const
 
 void DrawableAnimation::setNextAnimation(int id, float speed)
 {
+	if (!m_meshAnimation.isLoaded())
+		return;
+
 	if (m_playerSpecificImplementation) {
 		if (m_timer > 0.1 && m_mixAnimation == nullptr && id == 9)//Pickaxe/Dig
 		{
@@ -445,6 +448,8 @@ void DrawableAnimation::setNextAnimation(int id, float speed)
 
 int DrawableAnimation::interpolateAnimation(const Keyframe& currentFrame, const Keyframe& blendFrame, float weight, Keyframe& result)
 {
+	if (!m_meshAnimation.isLoaded())
+		return 0;
 
 	Keyframe resultingKeyframe;
 	float4x4 resultMat;
@@ -516,6 +521,9 @@ void DrawableAnimation::imgui_properties()
 
 void DrawableAnimation::blendAnimation(const Keyframe& currentFrame, const Keyframe& blendFrame, float weight, Keyframe& result)
 {
+	if (!m_meshAnimation.isLoaded())
+		return;
+
 	Keyframe resultingKeyframe;
 	float4x4 resultMat;
 	for (int i = 0; i < m_meshAnimation.get().getBoneCount(); i++)
@@ -554,6 +562,9 @@ int DrawableAnimation::getMixAnimationId()
 
 void DrawableAnimation::moveBone(int index, float4x4 matrix)
 {
+	if (!m_meshAnimation.isLoaded())
+		return;
+
 	if (m_childIndexes.size() > 0)
 	{
 		m_childIndexes.clear();
@@ -623,6 +634,9 @@ float DrawableAnimation::getFrameTime() const
 
 void DrawableAnimation::setAnimationOnBone(int boneIndex, int animationIndex)
 {
+	if (!m_meshAnimation.isLoaded())
+		return;
+
 	Animation* boneAnimation = m_meshAnimation.get().getAnimation(animationIndex);
 	std::vector <Keyframe> boneKeyframes = boneAnimation->getKeyframes();
 
@@ -682,6 +696,8 @@ void DrawableAnimation::printMatrix(std::string name, float4x4 matrix)
 
 float4x4 DrawableAnimation::getBoneMatrix(int boneId)
 {
+	if (!m_meshAnimation.isLoaded())
+		return float4x4::Identity;
 	Bone* root = m_meshAnimation.get().getRootBone();
 	Bone* bone = getBone(root, boneId);
 	int index = bone->getIndex();
