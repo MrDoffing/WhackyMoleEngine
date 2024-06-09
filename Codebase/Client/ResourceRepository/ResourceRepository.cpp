@@ -3,15 +3,16 @@
 
 bool ResourceRepository::loadAndAppend(std::string filename, bool asynchronous)
 {
+	bool success = false;
 	I_ResourceRepository* ptr = this;
 	std::shared_ptr<HotReloadResource> resource = std::make_shared<HotReloadResource>(ptr);
 	if (resource->read(m_path + filename, asynchronous))
 	{
 		m_resources.push_back(resource);
-		ErrorLogger::log("Loaded Resource(" + m_resourceName + "): " + resource->getPath());
-		return true;
+		success = true;
 	}
-	return false;
+	pushToPrintQueue(resource.get());
+	return success;
 }
 
 bool ResourceRepository::loadAndAppend(std::string filename, const ResourcePtr data)
@@ -20,7 +21,7 @@ bool ResourceRepository::loadAndAppend(std::string filename, const ResourcePtr d
 	std::shared_ptr<HotReloadResource> resource = std::make_shared<HotReloadResource>(ptr);
 	resource->setResource(m_path + filename, data);
 	m_resources.push_back(resource);
-	ErrorLogger::log("Loaded Resource(" + m_resourceName + "): " + resource->getPath());
+	pushToPrintQueue(resource.get());
 	return true;
 }
 
@@ -32,6 +33,15 @@ int ResourceRepository::find(std::string filename)
 			return i;
 	}
 	return -1; // didnt find resource
+}
+
+void ResourceRepository::pushToPrintQueue(HotReloadResource* resource)
+{
+	bool printed = resource->checkResult(); // check if already done
+	if (!printed) {
+		// push to queue to check later
+		m_printQueue.push_back(resource);
+	}
 }
 
 time_t ResourceRepository::readAgeOfFile(std::string path) const
@@ -57,6 +67,20 @@ void ResourceRepository::setPath(std::string path)
 bool ResourceRepository::update(double dt)
 {
 	m_mutex->lock();
+
+	// print resource result
+	auto iter = m_printQueue.begin();
+	while (iter != m_printQueue.end())
+	{
+		if ((*iter)->checkResult()) {
+			iter = m_printQueue.erase(iter); // remove
+		}
+		else {
+			iter++;
+		}
+	}
+
+	// update resources
 	bool anyUpdates = false;
 
 	m_timer += dt;
@@ -68,7 +92,7 @@ bool ResourceRepository::update(double dt)
 		{
 			if (m_resources[i]->readIfOld())
 			{
-				ErrorLogger::log("Updated Resource(" + m_resourceName + "): " + m_resources[i]->getPath());
+				pushToPrintQueue(m_resources[i].get());
 				anyUpdates = true;
 			}
 		}

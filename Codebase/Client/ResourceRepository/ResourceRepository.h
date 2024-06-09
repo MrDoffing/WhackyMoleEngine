@@ -11,6 +11,7 @@ private:
 	std::string m_resourceName = "";
 	std::string m_path = ""; // path (excluding filename)
 	std::vector<std::shared_ptr<HotReloadResource>> m_resources;
+	std::list<HotReloadResource*> m_printQueue;
 	std::shared_ptr<std::mutex> m_mutex;
 
 	const double m_timeReset = 1.f; // in seconds
@@ -21,6 +22,8 @@ private:
 	bool loadAndAppend(std::string filename, const ResourcePtr data);
 	/* searches for filename in repository. Returns index of resource if found or -1 wasn't. */
 	int find(std::string filename);
+
+	void pushToPrintQueue(HotReloadResource* resource);
 
 protected:
 	virtual time_t readAgeOfFile(std::string path) const override;

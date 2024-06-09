@@ -199,6 +199,8 @@ int D3DGame::run()
 #endif
 
 			MeshRepository::getInstance()->update(dt);
+			AnimationRepository::getInstance()->update(dt);
+			TextureRepository::getInstance()->update(dt);
 
 			// start imgui frame
 			Profiler::start("Start ImGui frame");

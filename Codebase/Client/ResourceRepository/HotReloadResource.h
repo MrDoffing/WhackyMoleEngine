@@ -13,8 +13,6 @@ public:
 	ResourceItem(std::string path, I_ResourceRepository* repositoryPtr) {
 		m_data = repositoryPtr->loadResource(path);
 		m_success = (m_data != nullptr);
-		if (!m_success)
-			LOG_ERROR("Failed Loading Resource(" + repositoryPtr->getResourceName() + "): " + path);
 	}
 	ResourceItem(const ResourcePtr data) {
 		m_data = data;
@@ -73,6 +71,16 @@ public:
 			return read(m_path, true);
 		else
 			return false;
+	}
+	bool checkResult() {
+		if (!m_resource.isEmpty() && m_resource.isLoaded()) {
+			if (m_resource->m_success)
+				ErrorLogger::log("Loaded Resource(" + m_repositoryPtr->getResourceName() + "): " + m_path);
+			else
+				ErrorLogger::logError("Failed Loading Resource(" + m_repositoryPtr->getResourceName() + "): " + m_path);
+			return true;
+		}
+		return false;
 	}
 	HotReloadResource(I_ResourceRepository* repositoryPtr) : m_repositoryPtr(repositoryPtr) {}
 };
