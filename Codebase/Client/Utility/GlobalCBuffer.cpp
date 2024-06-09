@@ -21,9 +21,9 @@ void GlobalCBuffer::setTime(float time)
 	m_cb.time = time;	
 }
 
-void GlobalCBuffer::update(float dt)
+void GlobalCBuffer::update(double dt)
 {
-	m_cb.time += dt;
+	m_cb.time += (float)dt;
 	updateBuffer();
 }
 

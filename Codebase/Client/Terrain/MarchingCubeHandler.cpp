@@ -427,7 +427,7 @@ void MarchingCubeHandler::_update(double dt)
 
 	for (int i = 0; i < NR_DIGGHOLES; i++)
 	{
-		m_cbuffer_terrainColor.diggHoles[i].w = max(m_cbuffer_terrainColor.diggHoles[i].w - dt * m_diggHoleTimeModifier, 0.f);
+		m_cbuffer_terrainColor.diggHoles[i].w = max(m_cbuffer_terrainColor.diggHoles[i].w - (float)dt * m_diggHoleTimeModifier, 0.f);
 	}
 	m_cbuffer_terrainColor.updateBuffer();
 }

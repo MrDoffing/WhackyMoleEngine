@@ -158,7 +158,7 @@ ColorCalcOutput colorCalcRock(v2p ip)
     float3 finalColor = lerp(rockColor * rockTexture, mossColor * mossTexture, mossFactor);
     
     ColorCalcOutput op;
-    op.albedo = float4(finalColor, 1.f);
+    op.albedo = finalColor;
     op.roughness = lerp(ip.roughness, 0.95, mossFactor);
     return op;
 }
@@ -169,7 +169,7 @@ ColorCalcOutput colorCalcFoam(v2p ip)
     float3 baseColor = float3(0.8f, 0.8f, 0.f);
     float3 foamColor = float3(0.9f, 0.2f, 0.f);
     
-    float3 scaledPos = ip.wPos * noiseScale;
+    float3 scaledPos = (ip.wPos * noiseScale).xyz;
     scaledPos.y += cb_time * 0.2f;
     float foamTexture = fbm(scaledPos);
     

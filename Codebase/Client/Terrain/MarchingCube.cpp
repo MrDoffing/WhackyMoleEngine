@@ -157,7 +157,6 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 				componentWeight.push_back(std::pair<float, int>(subContribution, iSub));
 			}
 
-
 			// set vertex
 			VertexData vertexData;
 			vertexData.position = triPos;
@@ -172,10 +171,10 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 			std::sort(std::begin(componentWeight), std::end(componentWeight),
 				[](std::pair<float, int> a, std::pair<float, int> b) {return a.first > b.first; });
 
-			vertexDataMat.voxelComponents.x = (float)componentWeight[0].second + Clamp(componentWeight[0].first, 0.f, 0.99f);	// don't want to something with 1.f weight to jump to the next type
-			vertexDataMat.voxelComponents.y = (float)componentWeight[1].second + Clamp(componentWeight[1].first, 0.f, 0.99f);
-			vertexDataMat.voxelComponents.z = (float)componentWeight[2].second + Clamp(componentWeight[2].first, 0.f, 0.99f);
-			vertexDataMat.voxelComponents.w = (float)componentWeight[3].second + Clamp(componentWeight[3].first, 0.f, 0.99f);
+			materialData.voxelComponents.x = (float)componentWeight[0].second + Clamp(componentWeight[0].first, 0.f, 0.99f);	// don't want to something with 1.f weight to jump to the next type
+			materialData.voxelComponents.y = (float)componentWeight[1].second + Clamp(componentWeight[1].first, 0.f, 0.99f);
+			materialData.voxelComponents.z = (float)componentWeight[2].second + Clamp(componentWeight[2].first, 0.f, 0.99f);
+			materialData.voxelComponents.w = (float)componentWeight[3].second + Clamp(componentWeight[3].first, 0.f, 0.99f);
 
 			m_vertexBuffer.push_back(vertexData);
 			m_materialBuffer.push_back(materialData);

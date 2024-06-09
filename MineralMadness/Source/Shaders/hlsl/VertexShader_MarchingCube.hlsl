@@ -99,20 +99,21 @@ float getElement(float4 v, int el)
         case 2:
             return v.z;
         case 3:
-            return v.w;        
+            return v.w;   
+        default:
+            return 0.f;
     }
-    return 0.f;
 }
 
 v2p main(VertexInput vertex, MaterialInput material)
 {
     v2p output;
     
-    output.wPos = mul(float4(ip.pos, 1), cb_objMatrices.worldMatrix); // world space
-    output.wNormal = mul(float4(ip.norm, 0), cb_objMatrices.worldInvTransMatrix).xyz; // world space
-    output.color = ipM.color;
-    output.roughness = ipM.roughness;
-    output.metallicness = ipM.metallicness;
+    output.wPos = mul(float4(vertex.pos, 1), cb_objMatrices.worldMatrix); // world space
+    output.wNormal = mul(float4(vertex.norm, 0), cb_objMatrices.worldInvTransMatrix).xyz; // world space
+    output.color = material.color;
+    output.roughness = material.roughness;
+    output.metallicness = material.metallicness;
 
     
     
@@ -136,15 +137,15 @@ v2p main(VertexInput vertex, MaterialInput material)
     output.drawMoss = drawMoss;
     
     
-    for (int i = 0; i < NR_VOXEL_COMPONENTS; i++)
-        output.voxelComponents[i] = 0;
+    for (int j = 0; j < NR_VOXEL_COMPONENTS; j++)
+        output.voxelComponents[j] = 0;
     
     int index;
     float weight;
     
-    for (int i = 0; i < NR_VOXEL_COMPONENTS; i++)
+    for (int k = 0; k < NR_VOXEL_COMPONENTS; k++)
     {
-        float val = getElement(ipM.voxelComponents, i);
+        float val = getElement(material.voxelComponents, k);
         index = floor(val);
         weight = frac(val);
         

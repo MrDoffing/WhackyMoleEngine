@@ -20,7 +20,7 @@ private:
 public:
 	GlobalCBuffer();
 	void setTime(float time);
-	void update(float dt);
+	void update(double dt);
 	void setMapHeight(float MapHeight);
 	float4& getTest();
 };
