@@ -283,6 +283,11 @@ void MarchingCubeHandler::initTerrainColorData()
 	m_terrainColorData.colorLimits = float2(0.663f, 0.461f);
 	m_terrainColorData.terrainHightInverted = 1 / getScale().y;
 
+	for (int i = 0; i < NR_DIGGHOLES; i++)
+	{
+		m_cbuffer_terrainColor.diggHoles[i] = float4(0.f);
+	}
+
 	m_cbuffer_terrainColor.set(m_terrainColorData);
 	m_cbuffer_terrainColor.updateBuffer();
 
@@ -419,6 +424,12 @@ void MarchingCubeHandler::_update(double dt)
 		m_cbuffer_scannerProperties.transparency = alpha;
 	}
 	m_cbuffer_scannerProperties.timer += (float)dt;
+
+	for (int i = 0; i < NR_DIGGHOLES; i++)
+	{
+		m_cbuffer_terrainColor.diggHoles[i].w = max(m_cbuffer_terrainColor.diggHoles[i].w - dt * m_diggHoleTimeModifier, 0.f);
+	}
+	m_cbuffer_terrainColor.updateBuffer();
 }
 
 void MarchingCubeHandler::read_sceneNode_internal(std::ifstream& file)
@@ -518,6 +529,14 @@ void MarchingCubeHandler::eraseDecor_sphere(float3 worldPos, float radius)
 			}
 		}
 	}
+}
+
+void MarchingCubeHandler::addDiggHole(float3 worldPos, float radius)
+{
+	m_cbuffer_terrainColor.diggHoles[m_diggHoleIndex] = float4(worldPos.x, worldPos.y, worldPos.z, radius * m_diggHoleRadiusModifier);
+
+	m_diggHoleIndex++;
+	m_diggHoleIndex %= NR_DIGGHOLES;
 }
 
 float3 MarchingCubeHandler::getDataFieldFlow(float3 worldPos, float localGridStepSize)
@@ -884,7 +903,7 @@ bool MarchingCubeHandler::raycast_localSpace(float3 rayPosition, float3 rayDirec
 void MarchingCubeHandler::initCubes()
 {
 	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
-	int3 startDataPos;
+	int3 startDataPos(0);
 
 	float3 worldStride(float3(1, 1, 1) / s_nrCubes);
 
@@ -1541,6 +1560,7 @@ void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float
 
 	// destroy decor
 	eraseDecor_sphere(worldPos, worldRadius);
+	addDiggHole(worldPos, worldRadius);
 }
 
 void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float smoothingDataRange, std::array<float, (UINT8)VoxelSubType::LENGTH>& destroyedComponents)
@@ -1592,6 +1612,7 @@ void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float
 
 	// destroy decor
 	eraseDecor_sphere(worldPos, worldRadius);
+	addDiggHole(worldPos, worldRadius);
 }
 
 void MarchingCubeHandler::damageCylinder(float3 pos, float radius, float height, UINT8 strength)
@@ -1684,13 +1705,70 @@ void MarchingCubeHandler::smoothTerrain()
 	}
 }
 
+void MarchingCubeHandler::addFoamPlatform(float3 worldPos, float radius, float height, UINT8 strength)
+{
+	Profiler::start("addFoamPlatform");
+	float3 pos = translateWorldToDataSpace(worldPos);
+	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
+	auto heightFalloffCalc = [this](float x) {
+		return sin(x * 0.9f + 1.3f);
+		};
+
+	float voxelLength = getScale().x / m_sizeX;
+	radius = radius / voxelLength;
+	height = height / voxelLength;
+	//raise destruction
+	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
+	{
+		for (int iy = (int)max(0, floorf(pos.y - 1)); iy < (int)min(ceilf(pos.y + height + 1), m_sizeY - 1); iy++)
+		{
+			float heightDiff = abs(pos.y - iy);
+			float heightCoeff = 1.f - Clamp(heightDiff / height, 0.f, 1.f);
+			for (int ix = (int)max(0, floorf(pos.x - radius)); ix < (int)min(ceilf(pos.x + radius), m_sizeX - 1); ix++)
+			{
+				float length = (pos - float3((float)ix, pos.y, (float)iz)).Length();
+				if (length < radius && (pos.y <= iy && iy < pos.y + height + 1))
+				{
+					float falloff = (radius - length * 0.4f) / radius;
+					falloff *= heightFalloffCalc(heightCoeff);
+					MCVoxel v = getTerrainPixel(ix, iy, iz);
+
+					UINT8 newValue = (UINT8)round(min(float(v.getComponent(VoxelSubType::Foam)) + strength * falloff, 255.f));
+
+					// clamp value to not get too neat surface.
+					const float foamThreshold = 130.f;
+					const float foamMax = 180.f;
+					if (v.getComponent(VoxelSubType::Foam) > foamThreshold)
+						continue;
+					newValue = min(newValue, (UINT8)foamMax);
+
+					// clamp outer radius to make more round
+					float maxValueFalloff = falloff; // might experiment with spacially modified fallof for a slightly more bumpy perimiter
+					newValue = min(newValue, (UINT8)(foamMax * falloff));
+
+					v.setComponent(VoxelSubType::Foam, newValue);
+					setTerrainPixel(ix, iy, iz, v);
+				}
+				if (length < radius + 2)
+				{
+					// Find which marching cubes are affected and add them to the update queue if id isn't aleady there.
+					// This find will run unnecessarely often. Should look into alternative methods
+					int3 id = int3(ix / dataStride.x, iy / dataStride.y, iz / dataStride.z);
+					queueMarchingCube(id);
+				}
+			}
+		}
+	}
+	Profiler::stop();
+}
+
 float MarchingCubeHandler::getTerrainValue(float3 worldPos) const
 {
 	float3 pos = translateWorldToDataSpace(worldPos);
 	return (float)getTerrainPixel(pos).getMass() / 255.f;
 }
 
-bool MarchingCubeHandler::isInGround(float3 worldPos)
+bool MarchingCubeHandler::isInGround(float3 worldPos) const
 {
 	return getTerrainValue(worldPos) > (1.f - m_surfaceValue / 255.f);
 }
@@ -1742,7 +1820,7 @@ float MarchingCubeHandler::getTriangleMeshSize()
 	return size * sizeof(float3) * 2;
 }
 
-float MarchingCubeHandler::getTerrainDataSize()
+float MarchingCubeHandler::getTerrainDataSize() const
 {
 	return (float)m_totalSize * sizeof(MCVoxel);
 }
@@ -1878,11 +1956,6 @@ void MarchingCubeHandler::setScannerPowerupState(bool state)
 	m_scannerUnlimitedCooldown = state;
 	m_scannerCooldown = 0.f;
 	m_scannerMaxDistance = (state ? m_scannerPowerupMaxDistance : m_scannerBaseMaxDistance);
-}
-
-float3 MarchingCubeHandler::getTerrainColor() const
-{
-	return float3(m_cbuffer_terrainColor.colorCeil->x, m_cbuffer_terrainColor.colorCeil->y, m_cbuffer_terrainColor.colorCeil->z);
 }
 
 void MarchingCubeHandler::relayColorToGraphics()

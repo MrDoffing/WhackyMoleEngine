@@ -4,6 +4,7 @@ enum class VoxelSubType : UINT8 {
 	Bedrock, // indestructable
 	Dirt,
 	Mineral,
+	Foam,
 	LENGTH
 };
 struct MCVoxel {

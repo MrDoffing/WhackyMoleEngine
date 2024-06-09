@@ -109,9 +109,12 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 
 		// Calc materials (Per triangle coloring)
 		float3 triPos = (tri[0] + tri[1] + tri[2]) / 3.f;
-		float3 componentColor[(UINT8)VoxelSubType::LENGTH];
-		float componentRoughness[(UINT8)VoxelSubType::LENGTH];
-		float componentMetallicness[(UINT8)VoxelSubType::LENGTH];
+		float3 componentColor[(UINT8)VoxelSubType::LENGTH] = { float3(1.f, 0.f, 1.f) };
+		float componentRoughness[(UINT8)VoxelSubType::LENGTH] = { 0.f };
+		float componentMetallicness[(UINT8)VoxelSubType::LENGTH] = { 0.f };
+		//std::pair<float /*weight*/, int /*index*/> componentWeight[(UINT8)VoxelSubType::LENGTH];
+		std::vector<std::pair<float, int>> componentWeight;
+
 		calcDirtMaterial(triPos, norm,
 			componentColor[(UINT8)VoxelSubType::Dirt],
 			componentRoughness[(UINT8)VoxelSubType::Dirt],
@@ -124,6 +127,9 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 			componentColor[(UINT8)VoxelSubType::Mineral],
 			componentRoughness[(UINT8)VoxelSubType::Mineral],
 			componentMetallicness[(UINT8)VoxelSubType::Mineral]);
+		calcFoamMaterial(triPos, norm,
+			componentColor[(UINT8)VoxelSubType::Foam],
+			componentRoughness[(UINT8)VoxelSubType::Foam]);
 
 		bool triHasMineralMaterial =
 			triBlendedVoxels[0].getComponent(VoxelSubType::Mineral) > 0 ||
@@ -136,26 +142,21 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 			const float3& triPos = tri[ip];
 			const MCVoxel& triVox = triBlendedVoxels[ip];
 			/* Per vertex coloring. */
-			//// Calc materials
-			//float3 componentColor[(UINT8)VoxelSubType::LENGTH];
-			//float componentRoughness[(UINT8)VoxelSubType::LENGTH];
-			//calcDirtMaterial(triPos, norm,
-			//	componentColor[(UINT8)VoxelSubType::Dirt],
-			//	componentRoughness[(UINT8)VoxelSubType::Dirt]);
-			//calcBedrockMaterial(triPos, norm,
-			//	componentColor[(UINT8)VoxelSubType::Bedrock],
-			//	componentRoughness[(UINT8)VoxelSubType::Bedrock]);
+			
 			// Blend materials
 			float3 voxelColor;
 			float voxelRougness = 0.f;
 			float voxelMetallincess = 0.f;
+			componentWeight.clear();
 			for (size_t iSub = 0; iSub < (UINT8)VoxelSubType::LENGTH; iSub++)
 			{
 				float subContribution = (float)triVox.getComponent((VoxelSubType)iSub) / triVox.getMass();
 				voxelColor += componentColor[iSub] * subContribution;
 				voxelRougness += componentRoughness[iSub] * subContribution;
 				voxelMetallincess += componentMetallicness[iSub] * subContribution;
+				componentWeight.push_back(std::pair<float, int>(subContribution, iSub));
 			}
+
 
 			// set vertex
 			VertexData vertexData;
@@ -166,6 +167,15 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 			materialData.color = voxelColor;
 			materialData.roughness = voxelRougness;
 			materialData.metallicness = voxelMetallincess;
+
+			// Sort component weights
+			std::sort(std::begin(componentWeight), std::end(componentWeight),
+				[](std::pair<float, int> a, std::pair<float, int> b) {return a.first > b.first; });
+
+			vertexDataMat.voxelComponents.x = (float)componentWeight[0].second + Clamp(componentWeight[0].first, 0.f, 0.99f);	// don't want to something with 1.f weight to jump to the next type
+			vertexDataMat.voxelComponents.y = (float)componentWeight[1].second + Clamp(componentWeight[1].first, 0.f, 0.99f);
+			vertexDataMat.voxelComponents.z = (float)componentWeight[2].second + Clamp(componentWeight[2].first, 0.f, 0.99f);
+			vertexDataMat.voxelComponents.w = (float)componentWeight[3].second + Clamp(componentWeight[3].first, 0.f, 0.99f);
 
 			m_vertexBuffer.push_back(vertexData);
 			m_materialBuffer.push_back(materialData);
@@ -231,6 +241,7 @@ void MarchingCube::fillPipelineInstances()
 void MarchingCube::bindColorBuffer(ConstantBuffer<TerrainColor>& cbuffer)
 {
 	m_pipelineInstance_terrain->setConstantBuffer(2, cbuffer, PipelineStage::Stage_Vertex);
+	m_pipelineInstance_terrain->setConstantBuffer(2, cbuffer, PipelineStage::Stage_Fragment);
 }
 
 void MarchingCube::_draw(const float4x4& matrix)
@@ -289,7 +300,7 @@ void MarchingCube::calcDirtMaterial(float3 tri, float3 normal, float3& outColor,
 		float mix = Clamp<float>(Map(dotUp, ceilingDotThreshold - 0.1f, ceilingDotThreshold + 0.1f, 0, 1), 0, 1);
 		color = Lerp<float3>(ceilColor, wallColor, mix);
 	}
-	color *= RandomFloat(0.98f, 1.02f); // slight bump to color
+	//color *= RandomFloat(0.98f, 1.02f); // slight bump to color
 	// Roughness
 	float floorRoughness = 1.0f;
 	float wallAndCeilRoughness = 0.5f;
@@ -302,7 +313,7 @@ void MarchingCube::calcDirtMaterial(float3 tri, float3 normal, float3& outColor,
 
 void MarchingCube::calcBedrockMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness, float& metallicness) {
 	float3 color = float3::One * 0.2f;
-	color *= RandomFloat(0.9f, 1.1f); // slight bump to color
+	//color *= RandomFloat(0.9f, 1.1f); // slight bump to color
 	float roughness = 0.3f;
 
 	outColor = color;
@@ -312,12 +323,21 @@ void MarchingCube::calcBedrockMaterial(float3 tri, float3 normal, float3& outCol
 
 void MarchingCube::calcMineralMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness, float& metallicness) {
 	float3 color = float3(0, 0, 1.f);
-	color *= RandomFloat(0.9f, 1.1f); // slight bump to color
+	//color *= RandomFloat(0.9f, 1.1f); // slight bump to color
 	float roughness = 0.3f;
 
 	outColor = color;
 	outRoughness = roughness;
 	metallicness = 1.f;
+}
+
+void MarchingCube::calcFoamMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness) {
+	float3 color = float3(0.9f, 0.8f, 0.f);
+	//color *= RandomFloat(0.9f, 1.1f); // slight bump to color
+	float roughness = 0.9f;			// tillfällig fullösning deluxe. bestämmer shading funktion i marchingcube pixelshader. 
+
+	outColor = color;
+	outRoughness = roughness;
 }
 
 MarchingCube::MarchingCube()

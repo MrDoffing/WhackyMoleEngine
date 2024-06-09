@@ -61,7 +61,16 @@ private:
 		Ascending = 2,
 		Inactive = 3
 	} m_animationState = Idle;
-	
+
+	// platform
+	float m_foamWidth = 1.6f;
+	float m_foamHeight = 0.22f;
+	float m_foamOffset = -0.15f - m_foamHeight;
+	UINT8 m_foamStrength = 5u; //180u;
+	float m_foamUpdateTimer = 0.f;
+	float m_foamUpdateTickrate = 0.25f/4;
+	bool m_foamActive = false;
+
 	void updateSpotlightAnimationDirections();
 	void updateSpotlights(double dt);
 	void updatePileAnimation(double dt);
@@ -69,9 +78,11 @@ private:
 	void startActiveAnimation();
 	void startInactiveAnimation();
 	void updateAnimation(double dt);
+	void updateFoam(double dt);
 	void dropMineralShards();
 	void _draw(const float4x4& matrix) override;
 	void onEvent(const Event* e);
+	void spawnPlatform();
 public:
 	DepositStation(float3 position = float3(0.0f, 0.0f, 0.0f), float levelHeight = 20.f, int stationId = -1);
 	~DepositStation();

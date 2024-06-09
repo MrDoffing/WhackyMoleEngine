@@ -9,7 +9,7 @@
 #include "MCVoxel.h"
 
 class Physics;
-
+#define NR_DIGGHOLES 20
 struct VoronoiPoint {
 	float3 pos;
 	float3 color;
@@ -23,6 +23,8 @@ struct TerrainColor
 	float2 colorLimits;
 	float  terrainHightInverted = 0;
 	float  padding = 0;
+
+	float4 diggHoles[NR_DIGGHOLES];
 };
 
 class MarchingCube : public DrawableObject
@@ -35,7 +37,9 @@ class MarchingCube : public DrawableObject
 		float3 color;
 		float roughness = 0.f;
 		float metallicness = 0.f;
+		float4 voxelComponents = float4(0.f);
 	};
+
 	/* Set of vertices that forms a triangle */
 	struct Triangle {
 		VertexData points[3];
@@ -100,6 +104,7 @@ private:
 	void calcDirtMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness, float& metallicness);
 	void calcBedrockMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness, float& metallicness);
 	void calcMineralMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness, float& metallicness);
+	void calcFoamMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness);
 
 public:
 	MarchingCube();

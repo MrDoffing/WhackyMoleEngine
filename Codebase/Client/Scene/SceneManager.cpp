@@ -948,6 +948,7 @@ void SceneManager::update(double dt)
 	static bool showReverbSettings = false;
 	static bool showTerrainFlow = false;
 	static bool showBotMenu = false;
+	static bool showGlobalBuffer = false;
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{
 		if (ImGui::BeginMainMenuBar())
@@ -958,6 +959,7 @@ void SceneManager::update(double dt)
 				ImGui::Checkbox("Show Reverb Settings", &showReverbSettings);
 				ImGui::Checkbox("Show Terrain flow settings", &showTerrainFlow);
 				ImGui::Checkbox("Show Bot settings", &showBotMenu);
+				ImGui::Checkbox("Show global cbuffer settings", &showGlobalBuffer);
 				ImGui::EndMenu();
 			}
 			ImGui::EndMainMenuBar();
@@ -998,6 +1000,52 @@ void SceneManager::update(double dt)
 		}
 		ImGui::End();
 	}
+	if (showGlobalBuffer)
+	{
+		if (ImGui::Begin("GlobalCBuffer", &showGlobalBuffer, ImGuiWindowFlags_AlwaysAutoResize))
+		{
+			float4 cb_test = m_globalCBuffer.getTest();
+			float cb_testArr[4] = { cb_test.x,cb_test.y,cb_test.z,cb_test.w };
+			static float minVal[4] = { 0.f };
+			static float maxVal[4] = { 1.f };
+			std::string strArr[4] = { "x", "y", "z", "w" };
+			static bool showSettings = false;
+
+			for (int i = 0; i < 4; i++)
+			{
+				float speed = (maxVal[i] - minVal[i]) / 200.f;
+				ImGui::DragFloat(("test_" + strArr[i]).c_str(), &cb_testArr[i], speed, minVal[i], maxVal[i]);
+				if (showSettings)
+				{
+					ImGui::SameLine();
+					if (ImGui::DragFloat(("min" + strArr[i]).c_str(), &minVal[i]))
+					{
+						minVal[i] = min(minVal[i], maxVal[i]);
+					}
+					ImGui::SameLine();
+					if (ImGui::DragFloat(("max" + strArr[i]).c_str(), &maxVal[i]))
+					{
+						maxVal[i] = max(minVal[i], maxVal[i]);
+					}
+				}
+
+			}
+			ImGui::Checkbox("Show settings", &showSettings);
+			static bool showMaterials = true;
+			if (ImGui::Checkbox("Show pretty materials", &showMaterials))
+			{
+				if (showMaterials)
+				{
+					cb_testArr[3] = 1.f;
+				}
+				else 
+				{
+					cb_testArr[3] = 0.f;
+				}
+			}
+			m_globalCBuffer.getTest() = float4(cb_testArr[0], cb_testArr[1], cb_testArr[2], cb_testArr[3]);
+		}
+	}
 #endif
 
 	float gameTimeLeft = Client::getInstance()->m_gameTimeLimit;
@@ -1024,6 +1072,8 @@ void SceneManager::update(double dt)
 			m_stationLocaliser.showHotspots();
 		}
 	}
+
+	m_globalCBuffer.update(dt);
 
 	// Uncomment to test pickups
 	//static double time = 0;
@@ -1104,6 +1154,8 @@ void SceneManager::createCave()
 		m_caveCreated = true;
 		m_syncedCaveCreated = false;
 	}
+
+	m_globalCBuffer.setMapHeight(caveScale);
 }
 
 SceneManager::SceneManager()
