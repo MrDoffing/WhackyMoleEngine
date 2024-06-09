@@ -1366,7 +1366,7 @@ void MarchingCubeHandler::placeDecor()
 						decorCounterPlaced++;
 
 						{ // insert ref in octree item
-							DirectX::BoundingBox bb = collection.resource.get()->mesh->getLocalBoundingBox();
+							DirectX::BoundingBox bb = collection.resource.get().getLocalBoundingBox();
 							bb.Transform(bb, transform.getMatrix()); // to world space
 							bb.Transform(bb, invWorldMatrix); // to local terrain space
 

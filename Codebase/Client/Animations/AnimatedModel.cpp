@@ -161,7 +161,7 @@ bool AnimatedModel::load(std::string& fbxAnimationMeshName)
 	return false;
 }
 
-void AnimatedModel::fillPipelineInstance(PipelineInstance& instance)
+void AnimatedModel::fillPipelineInstance(PipelineInstance& instance) const
 {
 	instance.setVertexBuffer(2, m_boneVertexBuffer);
 

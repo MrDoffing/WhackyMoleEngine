@@ -1123,8 +1123,8 @@ SceneManager::SceneManager()
 	attach<MoveDepositStation>();
 	attach<DepositInfoEvent>();
 
-	MeshRepository::getInstance()->waitForPreload();
-	AnimationRepository::getInstance()->waitForPreload();
+	MeshRepository::waitForPreload();
+	AnimationRepository::waitForPreload();
 }
 
 void SceneManager::onEvent(const Event* e)

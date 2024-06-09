@@ -77,16 +77,18 @@ void Mineral::_draw(const float4x4& matrix)
 	updateConstantBuffer();
 	//Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance, RenderingSection::OpaqueRendering);
 	float dist = float3::DistanceSquared(Graphics::getInstance()->getActiveCamera().getPosition(), getPosition());
+	fillPipelineInstances();
 	Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance, -dist, RenderingSection::RefractionRendering);
 }
 
 void Mineral::fillPipelineInstances()
 {
-	m_pipelineInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Mineral);
 	m_pipelineInstance->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
 	m_pipelineInstance->setConstantBuffer(2, m_objectBuffer, PipelineStage::Stage_Fragment);
-	m_mesh.getMesh()->fillPipelineInstance(*m_pipelineInstance);
-	m_pipelineInstance->setShaderResourceView(4, m_resource->m_texture.getSRV(), PipelineStage::Stage_Fragment);
+	Mesh* mesh = m_mesh.getMesh();
+	if (mesh)
+		mesh->fillPipelineInstance(*m_pipelineInstance);
+	m_pipelineInstance->setShaderResourceView(4, m_texResource.get().getSRV(), PipelineStage::Stage_Fragment);
 }
 
 void Mineral::initConstantBuffer()
@@ -184,7 +186,6 @@ void Mineral::setModelDestructionSteps(std::vector<std::string> meshNames)
 {
 	m_meshFrameNames = meshNames;
 	m_mesh.load(m_meshFrameNames[0]);
-	fillPipelineInstances();
 }
 
 void Mineral::setColor(float3 color)
@@ -333,8 +334,6 @@ void Mineral::damageMineralModel(int damage)
 		int nrOfFrames = (int)m_meshFrameNames.size();
 		int meshIdx = Clamp<int>((int)((1 - healthFactor) * nrOfFrames), 0, nrOfFrames - 1);
 		m_mesh.load(m_meshFrameNames[meshIdx]);
-
-		fillPipelineInstances();
 	}
 }
 

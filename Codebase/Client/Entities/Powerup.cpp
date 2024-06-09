@@ -129,7 +129,7 @@ void PowerupBox::fillPipeLineInstances()
 	m_pipelineInstance->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
 	m_pipelineInstance->setConstantBuffer(2, m_objectBuffer, PipelineStage::Stage_Fragment);
 	m_meshMineral.getMesh()->fillPipelineInstance(*m_pipelineInstance);
-	m_pipelineInstance->setShaderResourceView(4, m_resource->m_texture.getSRV(), PipelineStage::Stage_Fragment);
+	m_pipelineInstance->setShaderResourceView(4, m_texResource.get().getSRV(), PipelineStage::Stage_Fragment);
 }
 
 void PowerupBox::initConstantBuffer()

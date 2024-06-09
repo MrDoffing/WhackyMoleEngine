@@ -57,7 +57,7 @@ public:
 	bool load(std::string& fbxAnimationMeshName);
 	void updateCBufferMatrices(Keyframe& keyframe, ConstantBuffer<AnimatedModel::BoneBuffer>& cbuffer_boneMatrices);
 	void setupFromData() override;
-	void fillPipelineInstance(PipelineInstance& instance);
+	void fillPipelineInstance(PipelineInstance& instance) const;
 
 	float4x4 blendMatrix(float4x4& a, float4x4& b, float weight);
 

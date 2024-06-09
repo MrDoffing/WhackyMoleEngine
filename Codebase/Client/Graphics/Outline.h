@@ -1,7 +1,7 @@
 #pragma once
 #include "PipelineState.h"
-#include "Mesh.h"
-#include "AnimatedModel.h"
+#include "MeshRepository.h"
+#include "AnimationRepository.h"
 
 class OutlineRequest : public RenderBase {
 public:
@@ -15,8 +15,8 @@ private:
 	bool m_hideBehindDepth = false;
 	ConstantBuffer<float4> m_cbuffer_thickness;
 	ConstantBuffer<float4> m_cbuffer_color;
-	std::shared_ptr<Mesh> m_mesh;
-	std::shared_ptr<AnimatedModel> m_animatedMesh;
+	Resource<Mesh> m_mesh;
+	Resource<AnimatedModel> m_animatedMesh;
 	PipelineInstance m_instance_outline = PipelineInstance(PipelineStateIdentifier::State_Outline_DepthOn);
 	PipelineInstance m_instance_preOutline = PipelineInstance(PipelineStateIdentifier::State_PreOutline_Filled);
 public:
@@ -30,8 +30,8 @@ public:
 	void hideBehindDepth(bool state);
 	bool isHidingBehindDepth() const;
 
-	void setMesh(std::shared_ptr<Mesh> mesh);
-	void setMesh(std::shared_ptr<AnimatedModel> animatedMesh);
+	void setMesh(Resource<Mesh> mesh);
+	void setMesh(Resource<AnimatedModel> animatedMesh);
 	OutlineMeshType getMeshType() const;
 
 	void fillPipelineInstances_mesh(Microsoft::WRL::ComPtr<ID3D11Buffer> worldMatrix);

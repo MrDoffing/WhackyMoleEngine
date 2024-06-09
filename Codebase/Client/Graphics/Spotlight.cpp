@@ -1,7 +1,6 @@
 #include "pch.h"
 #include "Spotlight.h"
 #include "Graphics.h"
-#include "TextureRepository.h"
 
 void Spotlight::createDSV(DirectX::XMINT2 size)
 {
@@ -134,11 +133,10 @@ float3 Spotlight::getColor() const
 
 void Spotlight::setLightCookie(std::string textureName)
 {
-	std::shared_ptr<TextureResource> resource = TextureRepository::getInstance()->get(textureName);
-	if (resource.get())
-		m_light->m_srv_lightCookie = resource->m_texture.getSRV();
+	if (textureName == "")
+		m_tex_lightCookie = Resource<Texture>(); // reset
 	else
-		m_light->m_srv_lightCookie.Reset();
+		m_tex_lightCookie = TextureRepository::getInstance()->get(textureName, true);
 }
 
 void Spotlight::setVolymetricLight(bool state)
@@ -158,20 +156,24 @@ void Spotlight::enableShadowMapping(DirectX::XMINT2 depthViewSize)
 	m_light->m_useShadowMapping = true;
 }
 
-void Spotlight::disableShadowMapping() 
+void Spotlight::disableShadowMapping()
 {
 	m_light->m_useShadowMapping = false;
 	m_light->m_dsv_shadowMap.Reset();
 	m_light->m_srv_shadowMap.Reset();
 }
 
-bool Spotlight::usingShadowMapping() const 
+bool Spotlight::usingShadowMapping() const
 {
 	return m_light->m_useShadowMapping;
 }
 
 void Spotlight::draw()
 {
+	if (m_tex_lightCookie.isLoaded())
+		m_light->m_srv_lightCookie = m_tex_lightCookie.get().getSRV();
+	else
+		m_light->m_srv_lightCookie.Reset();
 	Graphics::getInstance()->pushLight(m_light);
 }
 

@@ -12,14 +12,14 @@ private:
 	std::unique_ptr<STRUCT> m_data;
 	bool m_loaded = false; // specifies if done loading
 	bool m_empty = true; // specifies if data is empty
-	std::mutex m_mtx;
+	mutable std::mutex m_mtx;
 
 private:
 	template<typename... Args>
 	void threadLoad(Args... args);
 
 public:
-	bool isLoaded();
+	bool isLoaded() const;
 
 	template<typename... Args>
 	void load(Args... args);
@@ -29,11 +29,13 @@ public:
 	bool isEmpty() const;
 
 	STRUCT* operator->();
+	STRUCT* operator->() const;
 	STRUCT& operator*();
+	STRUCT& operator*() const;
 };
 
 template<typename STRUCT>
-inline bool ThreadedResource<STRUCT>::isLoaded()
+inline bool ThreadedResource<STRUCT>::isLoaded() const
 {
 	bool loaded = false;
 	m_mtx.lock();
@@ -49,7 +51,19 @@ inline STRUCT* ThreadedResource<STRUCT>::operator->()
 }
 
 template<typename STRUCT>
+inline STRUCT* ThreadedResource<STRUCT>::operator->() const
+{
+	return m_data.get();
+}
+
+template<typename STRUCT>
 inline STRUCT& ThreadedResource<STRUCT>::operator*()
+{
+	return *m_data;
+}
+
+template<typename STRUCT>
+inline STRUCT& ThreadedResource<STRUCT>::operator*() const
 {
 	return *m_data;
 }
@@ -72,23 +86,19 @@ template<typename STRUCT>
 template<typename ...Args>
 inline void ThreadedResource<STRUCT>::load(Args ...args)
 {
-	if (!isLoaded())
-	{
-		m_empty = false;
-		std::thread thd(&ThreadedResource::threadLoad<Args...>, this, args...);
-		thd.detach();
-	}
+	clear();
+	m_empty = false;
+	std::thread thd(&ThreadedResource::threadLoad<Args...>, this, args...);
+	thd.detach();
 }
 
 template<typename STRUCT>
 template<typename ...Args>
 inline void ThreadedResource<STRUCT>::loadAsynchronous(Args ...args)
 {
-	if (!isLoaded())
-	{
-		m_empty = false;
-		ThreadedResource::threadLoad<Args...>(args...);
-	}
+	clear();
+	m_empty = false;
+	ThreadedResource::threadLoad<Args...>(args...);
 }
 
 template<typename STRUCT>

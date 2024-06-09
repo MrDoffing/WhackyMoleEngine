@@ -1,6 +1,7 @@
 #pragma once
 #include "PipelineState.h"
 #include "Camera.h"
+#include "TextureRepository.h"
 
 /* Buffer light struct used in the deferred step two shader */
 struct SpotlightBufferData {
@@ -113,6 +114,7 @@ This is the preferred class to use when creating lights.
 class Spotlight
 {
 private:
+	Resource<Texture> m_tex_lightCookie;
 	std::shared_ptr<DrawableSpotlight> m_light = std::make_shared<DrawableSpotlight>();
 
 	void createDSV(DirectX::XMINT2 size);

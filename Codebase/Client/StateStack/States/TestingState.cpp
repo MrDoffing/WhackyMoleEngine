@@ -49,8 +49,6 @@ void TestingState::init()
 		m_octree.add(model.getBoundingBox(), model, true);
 	}
 
-	m_texture_doge = TextureRepository::getInstance()->get("doge.png");
-
 	m_rayTestMesh.load("dumbell.fbx");
 	m_rayTestMesh.setScale(0.025f);
 	m_rayTestMesh.setRotation(DirectX::SimpleMath::Quaternion());
@@ -133,17 +131,9 @@ void TestingState::init()
 		float x = (float)ix / (m_matTestWidth - 1);
 		float y = (float)iy / (m_matTestWidth - 1);
 		// create mesh
-		std::shared_ptr<Mesh> mesh = std::make_shared<Mesh>();
+		Mesh* mesh = new Mesh();
 		mesh->setVertices(matTestmesh->getVertexBuffer());
 		mesh->setMaterials(matTestmesh->getMaterialVertexBuffer());
-		m_materialTestSpheres[i].setMesh(mesh);
-		m_materialTestSpheres[i].setColor(float3(1.f));
-		// set scale
-		m_materialTestSpheres[i].setScale(0.25f);
-		// set position
-		float3 pos = float3(0, 0, -5);
-		pos += float3(0.6f * ix, 0.6f * iy, 0.f);
-		m_materialTestSpheres[i].setPosition(pos);
 		// set material
 		VertexBuffer<Mesh::Material>& materialBuffer = mesh->getMaterialVertexBuffer();
 		for (size_t i = 0; i < materialBuffer.size(); i++)
@@ -153,6 +143,18 @@ void TestingState::init()
 			materialBuffer[i].metallicness = y;
 		}
 		mesh->setupFromData();
+
+		std::string meshName = "PBR_MaterialTest" + std::to_string(i);
+		MeshRepository::getInstance()->create(meshName, mesh);
+
+		m_materialTestSpheres[i].load(meshName);
+		m_materialTestSpheres[i].setColor(float3(1.f));
+		// set scale
+		m_materialTestSpheres[i].setScale(0.25f);
+		// set position
+		float3 pos = float3(0, 0, -5);
+		pos += float3(0.6f * ix, 0.6f * iy, 0.f);
+		m_materialTestSpheres[i].setPosition(pos);
 	}
 
 	m_matTestLights.push_back(PointLight(float3(0, 0, -3.5f) + float3(0.6f * (3 + (float)m_matTestWidth / 2), 0.6f * (3 + (float)m_matTestWidth / 2), 0), 5, float3(1.f)));
@@ -414,7 +416,8 @@ void TestingState::draw()
 	Graphics::getInstance()->debugDraw_model("sphere.fbx", ray_pos, DirectX::SimpleMath::Quaternion(), float3(0.1f), float3(1, 0, 0));
 	Graphics::getInstance()->debugDraw_line(ray_pos, ray_pos + ray_dir * 1.f, float3(1, 0, 0));
 
-	Graphics::getInstance()->debugDraw_srv(m_texture_doge->m_texture.getSRV(), float2(0.9f), float2(1.f));
+	if (m_texture_doge.isLoaded())
+		Graphics::getInstance()->debugDraw_srv(m_texture_doge.get().getSRV(), float2(0.9f), float2(1.f));
 
 	// draw cam#1 frustum
 	Camera& camera = Graphics::getInstance()->getCamera(1);

@@ -10,17 +10,13 @@ size_t DebugDrawModelBatch::getCapacity() const
 
 std::string DebugDrawModelBatch::getMeshName() const
 {
-	return name;
+	return m_name;
 }
 
 bool DebugDrawModelBatch::load(std::string fbxName)
 {
-	std::shared_ptr<MeshResource> meshResource = MeshRepository::getInstance()->get(fbxName);
-	if (meshResource.get() == nullptr)
-		return false; // failed to find mesh
-
-	name = fbxName;
-	mesh = meshResource->mesh;
+	m_meshResource = MeshRepository::getInstance()->get(fbxName, false);
+	m_name = fbxName;
 
 	return true;
 }
@@ -48,7 +44,6 @@ void DebugDrawModelBatch::add(const float4x4& worldMatrix, float3 color)
 		// create new instance
 		m_vbuffer_instancing.resize(m_vbuffer_instancing.size() + 1);
 		instanceBuffer = &m_vbuffer_instancing.back();
-		mesh->fillPipelineInstance(*m_pipeInstance_instancing.get());
 	}
 	// increment call count
 	drawCalls++;
@@ -60,6 +55,9 @@ void DebugDrawModelBatch::add(const float4x4& worldMatrix, float3 color)
 
 void DebugDrawModelBatch::draw()
 {
+	if (!m_meshResource.isLoaded())
+		return;
+
 	// shrink to fit
 	if (m_vbuffer_instancing.size() != drawCalls)
 		m_vbuffer_instancing.resize(drawCalls);
@@ -67,7 +65,7 @@ void DebugDrawModelBatch::draw()
 	// Fill draw instance
 	m_vbuffer_instancing.updateBuffer();
 	m_pipeInstance_instancing->m_vbufferResources.clear();
-	mesh->fillPipelineInstance(*m_pipeInstance_instancing.get());
+	m_meshResource.get().fillPipelineInstance(*m_pipeInstance_instancing.get());
 	m_pipeInstance_instancing->setVertexBuffer(2, m_vbuffer_instancing);
 	m_pipeInstance_instancing->m_instanceCount = (UINT)drawCalls;
 	m_pipeInstance_instancing->m_startInstanceLocation = 0;
@@ -79,7 +77,7 @@ void DebugDrawModelBatch::draw()
 
 bool DebugDrawModelBatch::operator==(const std::string& str) const
 {
-	return name == str;
+	return m_name == str;
 }
 
 size_t DebugDrawLineBatch::getCapacity() const

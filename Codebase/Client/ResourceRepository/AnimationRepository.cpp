@@ -1,84 +1,28 @@
 #include "pch.h"
 #include "AnimationRepository.h"
+#include "AnimationRepositoryImplementation.h"
 
-AnimationRepository AnimationRepository::m_this;
-
-AnimationRepository::AnimationRepository() : ResourceRepository<AnimationResource>("Animation", ANIMATION_PATH) {
-
-}
-
-AnimationRepository::~AnimationRepository()
+namespace AnimationRepository
 {
-	if (m_preloadThread != nullptr)
-		m_preloadThread->detach();
-}
-
-void AnimationRepository::meshPreloader()
-{
-	std::vector<std::string> animationList;
-
-	// Equipment
-	animationList.push_back("grapplingHookAnimated.fbx");
-	animationList.push_back("grapplingHookGoldAnimated.fbx");
-	animationList.push_back("PickaxeAnimated.fbx");
-	animationList.push_back("PickaxeGoldAnimated.fbx");
-
-	// Mole
-	animationList.push_back("Mole.fbx");
-
-	// Centipede
-	animationList.push_back("bughead.fbx");
-
-
-	for (int i = 0; i < animationList.size() && m_runPreloadThread; i++)
+	AnimationRepositoryImplementation g_repository;
+	Repository<AnimatedModel> g_repository_wrapper = Repository<AnimatedModel>(&g_repository);
+	Repository<AnimatedModel>* getInstance()
 	{
-		AnimationRepository::getInstance()->get(animationList[i]);
+		return &g_repository_wrapper;
 	}
-}
 
-AnimationRepository* AnimationRepository::getInstance()
-{
-	return &m_this;
-}
-
-void AnimationRepository::lock()
-{
-	m_loadMutex.lock();
-}
-
-void AnimationRepository::unlock()
-{
-	m_loadMutex.unlock();
-}
-
-void AnimationRepository::preloadMeshes()
-{
-	m_preloadThread = std::make_shared<std::thread>(&AnimationRepository::meshPreloader, this);
-}
-
-void AnimationRepository::waitForPreload()
-{
-	if (m_preloadThread != nullptr)
+	void preloadMeshes()
 	{
-		m_preloadThread->join();
-		m_preloadThread.reset();
+		g_repository.preloadMeshes();
 	}
-}
 
-void AnimationRepository::abortPreload()
-{
-	m_runPreloadThread = false;
-	if (m_preloadThread != nullptr)
+	void waitForPreload()
 	{
-		m_preloadThread->join();
-		m_preloadThread.reset();
+		g_repository.waitForPreload();
 	}
-}
 
-bool AnimationResource::_read(std::string path)
-{
-	AnimationRepository::getInstance()->lock();
-	bool success = animation->load(path);
-	AnimationRepository::getInstance()->unlock();
-	return success;
+	void abortPreload()
+	{
+		g_repository.abortPreload();
+	}
 }

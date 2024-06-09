@@ -1,5 +1,4 @@
 #pragma once
-#include "pch.h"
 
 // 3D Vector; 32 bit signed integer components
 // taken from DirextXMath.h (XMINT3) to add equals operator

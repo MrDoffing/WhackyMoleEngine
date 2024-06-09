@@ -76,8 +76,8 @@ public:
 	virtual void setupFromData();
 
 	/* Fills pipeline instance with mesh buffers */
-	void fillPipelineInstance(PipelineInstance& instance);
-	void fillPipelineInstance(PipelineInstancingInstance& instance);
+	void fillPipelineInstance(PipelineInstance& instance) const;
+	void fillPipelineInstance(PipelineInstancingInstance& instance) const;
 
 	/*
 	Raycast against triangle mesh (local space).

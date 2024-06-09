@@ -1,5 +1,5 @@
 #pragma once
-#include "AnimatedModel.h"
+#include "AnimationRepository.h"
 #include "Drawable.h"
 #include "PipelineState.h"
 #include "Outline.h"
@@ -14,8 +14,9 @@ public:
 	};
 private:
 	std::string m_fbxName = "";
-	std::shared_ptr<AnimatedModel> m_meshAnimation = std::make_shared<AnimatedModel>();
+	Resource<AnimatedModel> m_meshAnimation;
 	
+	bool m_renderingResourcesInitialized = false;
 	ConstantBuffer<float4> m_cbuffer_color;
 	std::shared_ptr<PipelineInstance> m_pipeInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Animation);
 	std::shared_ptr<PipelineInstance> m_pipeInstance_inViewspace = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_AnimationInViewspace);

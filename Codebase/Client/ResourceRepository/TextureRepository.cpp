@@ -1,13 +1,14 @@
 #include "pch.h"
 #include "TextureRepository.h"
+#include "TextureRepositoryImplementation.h"
 
-TextureRepository TextureRepository::m_this;
-
-TextureRepository::TextureRepository() : ResourceRepository<TextureResource>("Texture", TEXTURE_PATH)
+namespace TextureRepository 
 {
-}
+	TextureRepositoryImplementation g_repository;
+	Repository<Texture> g_repository_wrapper = Repository<Texture>(&g_repository);
 
-TextureRepository* TextureRepository::getInstance()
-{
-	return &m_this;
+	Repository<Texture>* TextureRepository::getInstance()
+	{
+		return &g_repository_wrapper;
+	}
 }

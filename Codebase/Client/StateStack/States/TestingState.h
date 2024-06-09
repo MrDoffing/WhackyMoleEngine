@@ -6,6 +6,7 @@
 #include "_UIWidgets.h"
 #include "CullingTrees.h"
 #include "TextureRepository.h"
+#include "MeshRepository.h"
 #include "Spotlight.h"
 #include "DrawableAnimation.h"
 
@@ -36,7 +37,7 @@ private:
 
 	Octree<DrawableMesh> m_octree;
 
-	std::shared_ptr<TextureResource> m_texture_doge;
+	Resource<Texture> m_texture_doge = TextureRepository::getInstance()->get("doge.png", false);
 
 	MarchingCubeHandler m_mc;
 	std::vector<PointLight> m_terrainLights;

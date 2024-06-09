@@ -6,27 +6,37 @@
 
 void DrawableAnimation::fillPipelineInstance()
 {
-	m_cbuffer_color.init();
-	m_cbuffer_boneMatrices.init();
+	if (!m_renderingResourcesInitialized) {
+		m_renderingResourcesInitialized = true;
+		m_cbuffer_color.init();
+		m_cbuffer_boneMatrices.init();
 
-	m_pipeInstance->setConstantBuffer(0, DrawableObject::getMatrixBuffer(), PipelineStage::Stage_Vertex);
-	m_pipeInstance->setConstantBuffer(0, m_cbuffer_color, PipelineStage::Stage_Fragment);
-	m_pipeInstance->setConstantBuffer(2, m_cbuffer_boneMatrices, PipelineStage::Stage_Vertex);
-	m_meshAnimation->fillPipelineInstance(*m_pipeInstance.get());
+		m_pipeInstance->setConstantBuffer(0, DrawableObject::getMatrixBuffer(), PipelineStage::Stage_Vertex);
+		m_pipeInstance->setConstantBuffer(0, m_cbuffer_color, PipelineStage::Stage_Fragment);
+		m_pipeInstance->setConstantBuffer(2, m_cbuffer_boneMatrices, PipelineStage::Stage_Vertex);
 
-	m_pipeInstance_inViewspace->setConstantBuffer(0, DrawableObject::getMatrixBuffer(), PipelineStage::Stage_Vertex);
-	m_pipeInstance_inViewspace->setConstantBuffer(0, m_cbuffer_color, PipelineStage::Stage_Fragment);
-	m_pipeInstance_inViewspace->setConstantBuffer(2, m_cbuffer_boneMatrices, PipelineStage::Stage_Vertex);
-	m_meshAnimation->fillPipelineInstance(*m_pipeInstance_inViewspace.get());
+		m_pipeInstance_inViewspace->setConstantBuffer(0, DrawableObject::getMatrixBuffer(), PipelineStage::Stage_Vertex);
+		m_pipeInstance_inViewspace->setConstantBuffer(0, m_cbuffer_color, PipelineStage::Stage_Fragment);
+		m_pipeInstance_inViewspace->setConstantBuffer(2, m_cbuffer_boneMatrices, PipelineStage::Stage_Vertex);
 
-	m_pipeInstance_scanning->setConstantBuffer(0, DrawableObject::getMatrixBuffer(), PipelineStage::Stage_Vertex);
-	m_pipeInstance_scanning->setConstantBuffer(2, m_cbuffer_boneMatrices, PipelineStage::Stage_Vertex);
-	m_meshAnimation->fillPipelineInstance(*m_pipeInstance_scanning.get());
+		m_pipeInstance_scanning->setConstantBuffer(0, DrawableObject::getMatrixBuffer(), PipelineStage::Stage_Vertex);
+		m_pipeInstance_scanning->setConstantBuffer(2, m_cbuffer_boneMatrices, PipelineStage::Stage_Vertex);
+	}
+
+	if (m_meshAnimation.isLoaded()) {
+		m_meshAnimation.get().fillPipelineInstance(*m_pipeInstance.get());
+
+		m_meshAnimation.get().fillPipelineInstance(*m_pipeInstance_inViewspace.get());
+
+		m_meshAnimation.get().fillPipelineInstance(*m_pipeInstance_scanning.get());
+	}
 }
 
 void DrawableAnimation::_draw(const float4x4& matrix)
 {
 	DrawableObject::updateMatrixBuffer(matrix);
+
+	fillPipelineInstance();
 
 	if (m_renderOutline)
 	{
@@ -38,7 +48,7 @@ void DrawableAnimation::_draw(const float4x4& matrix)
 		Graphics::getInstance()->pushPipelineInstance(m_pipeInstance, RenderingSection::OpaqueRendering);
 	if (m_renderingSpace & RenderingSpace::ViewSpace)
 		Graphics::getInstance()->pushPipelineInstance(m_pipeInstance_inViewspace, RenderingSection::ViewspaceRendering);
-	if(m_renderingSpace & RenderingSpace::ScanningSpace)
+	if (m_renderingSpace & RenderingSpace::ScanningSpace)
 		Graphics::getInstance()->pushPipelineInstance(m_pipeInstance_scanning, RenderingSection::LateRendering);
 
 }
@@ -66,6 +76,12 @@ void DrawableAnimation::setRenderingSpace(UINT space)
 
 void DrawableAnimation::update(double dt)
 {
+	if (!m_meshAnimation.isLoaded())
+		return;
+
+	if (m_currentAnimation == nullptr)
+		setAnimation(0, 1.0f); // init current animation
+
 	m_timer += (float)dt;
 
 	//Animator
@@ -103,7 +119,7 @@ void DrawableAnimation::update(double dt)
 				else if (m_currentAnimation->getId() == 1) //Dead animation, freeze animation on last frame
 				{
 					m_currentAnimationTime -= (float)dt * m_animationSpeed;
-					Animation* anim = m_meshAnimation.get()->getAnimation(NetShared::AnimationEvent::AnimationType::Die);
+					Animation* anim = m_meshAnimation.get().getAnimation(NetShared::AnimationEvent::AnimationType::Die);
 					m_currentKeyframeIndex = (int)anim->getKeyframes().size() - 1;
 					//m_currentKeyframeIndex--;
 
@@ -139,11 +155,11 @@ void DrawableAnimation::update(double dt)
 			bool first = false;
 			for (int j : m_childIndexes)
 			{
-				Bone* currentBone = m_meshAnimation.get()->getRootBone()->searchChild(j, m_meshAnimation.get()->getRootBone());
+				Bone* currentBone = m_meshAnimation.get().getRootBone()->searchChild(j, m_meshAnimation.get().getRootBone());
 				if (currentBone != nullptr)
 				{
 					//Need to get the inverse bind transform for each child
-					float4x4 inverseBindTransform = m_meshAnimation.get()->m_inverseBinds[j];
+					float4x4 inverseBindTransform = m_meshAnimation.get().m_inverseBinds[j];
 
 					if (first == false)
 					{
@@ -207,7 +223,7 @@ void DrawableAnimation::update(double dt)
 					m_blendKeyframeIndex = 0;
 				}
 			}
-		}	
+		}
 		//------ If no blend needed, just update current animation -----------------------------------
 		else if (m_currentKeyframeIndex != index)
 		{
@@ -257,38 +273,43 @@ void DrawableAnimation::update(double dt)
 			}
 		}
 
-		m_meshAnimation->updateCBufferMatrices(m_result, m_cbuffer_boneMatrices);
+		m_meshAnimation.get().updateCBufferMatrices(m_result, m_cbuffer_boneMatrices);
 	}
 }
 
 void DrawableAnimation::updateSimple(double dt)
 {
+	if (!m_meshAnimation.isLoaded())
+		return;
+
 	if (m_currentAnimation == nullptr)
-		return;
+		setAnimation(0, 1.0f); // init current animation
 
-	//------------------- Update animation time ------------------------------------------------
-	float deltaDiff = (float)dt * m_animationSpeed;
-	if (deltaDiff == 0.f)
-		return;
-	m_currentAnimationTime += deltaDiff;
+	if (m_currentAnimation != nullptr) {
+		//------------------- Update animation time ------------------------------------------------
+		float deltaDiff = (float)dt * m_animationSpeed;
+		if (deltaDiff == 0.f)
+			return;
+		m_currentAnimationTime += deltaDiff;
 
-	std::vector<Keyframe>& keyframes = m_currentAnimation->getKeyframes();
-	if (isLooping()) {
-		if (m_currentAnimationTime > keyframes.back().timestamp)
-			m_currentAnimationTime -= keyframes.back().timestamp;
-		else if (m_currentAnimationTime < keyframes.front().timestamp)
-			m_currentAnimationTime += keyframes.back().timestamp;
-	}
-	else {
-		m_currentAnimationTime = Clamp(m_currentAnimationTime, 0.f, keyframes.back().timestamp);
-	}
+		std::vector<Keyframe>& keyframes = m_currentAnimation->getKeyframes();
+		if (isLooping()) {
+			if (m_currentAnimationTime > keyframes.back().timestamp)
+				m_currentAnimationTime -= keyframes.back().timestamp;
+			else if (m_currentAnimationTime < keyframes.front().timestamp)
+				m_currentAnimationTime += keyframes.back().timestamp;
+		}
+		else {
+			m_currentAnimationTime = Clamp(m_currentAnimationTime, 0.f, keyframes.back().timestamp);
+		}
 
-	// find keyframe index
-	const Keyframe* targetKeyframe = m_currentAnimation->getKeyframe(m_currentAnimationTime);
-	if (targetKeyframe != nullptr) {
-		m_currentFrameTime = targetKeyframe->timestamp;
-		m_result = *targetKeyframe;
-		m_meshAnimation->updateCBufferMatrices(m_result, m_cbuffer_boneMatrices);
+		// find keyframe index
+		const Keyframe* targetKeyframe = m_currentAnimation->getKeyframe(m_currentAnimationTime);
+		if (targetKeyframe != nullptr) {
+			m_currentFrameTime = targetKeyframe->timestamp;
+			m_result = *targetKeyframe;
+			m_meshAnimation.get().updateCBufferMatrices(m_result, m_cbuffer_boneMatrices);
+		}
 	}
 }
 
@@ -299,20 +320,12 @@ std::string DrawableAnimation::getAnimationName() const
 
 bool DrawableAnimation::load(std::string fbxAnimationMeshName)
 {
-	std::shared_ptr<AnimationResource> resource = AnimationRepository::getInstance()->get(fbxAnimationMeshName);
-	if (resource.get() != nullptr)
-	{
-		m_fbxName = fbxAnimationMeshName;
-		m_meshAnimation = resource->animation;
-		setAnimation(0, 1.0);
-		fillPipelineInstance();
-
-		m_outlineRequest->setMesh(m_meshAnimation);
-
-		return true;
-	}
-	else
-		return false;
+	m_renderingResourcesInitialized = false;
+	m_fbxName = fbxAnimationMeshName;
+	bool asynchronous = false;
+	m_meshAnimation = AnimationRepository::getInstance()->get(fbxAnimationMeshName, asynchronous);
+	m_outlineRequest->setMesh(m_meshAnimation);
+	return true;
 }
 
 bool DrawableAnimation::isOngoing() const
@@ -341,10 +354,12 @@ void DrawableAnimation::setAnimation(int id, float speed)
 
 void DrawableAnimation::setAnimation(int id)
 {
-	m_currentAnimation = m_meshAnimation->getAnimation(id);
-	m_currentAnimationTime = 0.f;
-	m_currentKeyframeIndex = 0;
-	m_currentFrameTime = 0;
+	if (m_meshAnimation.isLoaded()) {
+		m_currentAnimation = m_meshAnimation.get().getAnimation(id);
+		m_currentAnimationTime = 0.f;
+		m_currentKeyframeIndex = 0;
+		m_currentFrameTime = 0;
+	}
 }
 
 void DrawableAnimation::setAnimationTime(float time)
@@ -376,7 +391,7 @@ void DrawableAnimation::setNextAnimation(int id, float speed)
 	if (m_playerSpecificImplementation) {
 		if (m_timer > 0.1 && m_mixAnimation == nullptr && id == 9)//Pickaxe/Dig
 		{
-			m_mixAnimation = m_meshAnimation->getAnimation(id);
+			m_mixAnimation = m_meshAnimation.get().getAnimation(id);
 			m_mixAnimationTime = 0.f;
 			m_mixKeyframeIndex = 0;
 			m_timer = 0.f;
@@ -400,7 +415,7 @@ void DrawableAnimation::setNextAnimation(int id, float speed)
 				m_animationSpeed = speed;
 			}
 			// set new blend animation
-			m_blendAnimation = m_meshAnimation->getAnimation(id);
+			m_blendAnimation = m_meshAnimation.get().getAnimation(id);
 			m_blendAnimationTime = 0.0f;
 			m_blendKeyframeIndex = 0;
 			m_animationSpeed = speed;
@@ -420,7 +435,7 @@ void DrawableAnimation::setNextAnimation(int id, float speed)
 			m_animationSpeed = speed;
 		}
 		// set new blend animation
-		m_blendAnimation = m_meshAnimation->getAnimation(id);
+		m_blendAnimation = m_meshAnimation.get().getAnimation(id);
 		m_blendAnimationTime = 0.0f;
 		m_blendKeyframeIndex = 0;
 		m_animationSpeed = speed;
@@ -433,7 +448,7 @@ int DrawableAnimation::interpolateAnimation(const Keyframe& currentFrame, const 
 
 	Keyframe resultingKeyframe;
 	float4x4 resultMat;
-	for (int i = 0; i < m_meshAnimation->getBoneCount(); i++)
+	for (int i = 0; i < m_meshAnimation.get().getBoneCount(); i++)
 	{
 		bool match = false;
 		for (int j : m_childIndexes) //Ignore head bones/transforms
@@ -455,14 +470,14 @@ int DrawableAnimation::interpolateAnimation(const Keyframe& currentFrame, const 
 
 void DrawableAnimation::imgui_properties()
 {
-	if (m_meshAnimation.get() == nullptr)
+	if (!m_meshAnimation.isLoaded())
 		return;
 	// animations (read only)
-	int animCount = m_meshAnimation->getAnimationCount();
+	int animCount = m_meshAnimation.get().getAnimationCount();
 	if (ImGui::TreeNode("Animations")) {
 		for (size_t i = 0; i < animCount; i++)
 		{
-			Animation* anim = m_meshAnimation->getAnimation((int)i);
+			Animation* anim = m_meshAnimation.get().getAnimation((int)i);
 			if (anim != nullptr) {
 				std::string idStr = (i < 10 ? "0" : "") + std::to_string(i);
 				std::string animStr = "[" + idStr + "]";
@@ -484,7 +499,7 @@ void DrawableAnimation::imgui_properties()
 	if (ImGui::BeginCombo("Animation", previewStr.c_str())) {
 		for (size_t i = 0; i < animCount; i++)
 		{
-			Animation* anim = m_meshAnimation->getAnimation((int)i);
+			Animation* anim = m_meshAnimation.get().getAnimation((int)i);
 			if (anim != nullptr) {
 				bool selectable = false;
 				if (ImGui::Selectable(anim->getName().c_str(), &selectable)) {
@@ -503,7 +518,7 @@ void DrawableAnimation::blendAnimation(const Keyframe& currentFrame, const Keyfr
 {
 	Keyframe resultingKeyframe;
 	float4x4 resultMat;
-	for (int i = 0; i < m_meshAnimation->getBoneCount(); i++)
+	for (int i = 0; i < m_meshAnimation.get().getBoneCount(); i++)
 	{
 		resultMat = blendMatrix(currentFrame.transforms[i], blendFrame.transforms[i], weight);
 		result.transforms[i] = resultMat;
@@ -545,7 +560,7 @@ void DrawableAnimation::moveBone(int index, float4x4 matrix)
 	}
 
 
-	Bone* currentBone = getBone(m_meshAnimation->getRootBone(), index);
+	Bone* currentBone = getBone(m_meshAnimation.get().getRootBone(), index);
 	float4x4 bindMatrix = currentBone->getInverseBindTransform();
 
 	float4x4 transform = matrix;
@@ -595,7 +610,10 @@ void DrawableAnimation::getChildIndices(Bone* parentBone, std::vector<int>& inde
 
 float DrawableAnimation::getCurrentAnimationLastFrameTime() const
 {
-	return m_currentAnimation->getKeyframes().back().timestamp;
+	if (m_currentAnimation)
+		return m_currentAnimation->getKeyframes().back().timestamp;
+	else
+		return 0.f;
 }
 
 float DrawableAnimation::getFrameTime() const
@@ -605,10 +623,10 @@ float DrawableAnimation::getFrameTime() const
 
 void DrawableAnimation::setAnimationOnBone(int boneIndex, int animationIndex)
 {
-	Animation* boneAnimation = m_meshAnimation->getAnimation(animationIndex);
+	Animation* boneAnimation = m_meshAnimation.get().getAnimation(animationIndex);
 	std::vector <Keyframe> boneKeyframes = boneAnimation->getKeyframes();
 
-	Bone* currentBone = getBone(m_meshAnimation->getRootBone(), boneIndex);
+	Bone* currentBone = getBone(m_meshAnimation.get().getRootBone(), boneIndex);
 	std::vector<int> childIndexes;
 
 	getChildIndices(currentBone, childIndexes);
@@ -664,7 +682,7 @@ void DrawableAnimation::printMatrix(std::string name, float4x4 matrix)
 
 float4x4 DrawableAnimation::getBoneMatrix(int boneId)
 {
-	Bone* root = m_meshAnimation.get()->getRootBone();
+	Bone* root = m_meshAnimation.get().getRootBone();
 	Bone* bone = getBone(root, boneId);
 	int index = bone->getIndex();
 	float4x4 inverseBind = bone->getInverseBindTransform();

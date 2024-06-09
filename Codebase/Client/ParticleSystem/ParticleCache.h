@@ -83,28 +83,26 @@ struct ParticleDescription {
 	private:
 		std::string m_tempName = "";
 		std::string m_loadedMeshName = "";
-		std::shared_ptr<Mesh> m_mesh;
+		Resource<Mesh> m_mesh;
 	public:
-		void load(std::string mesh) 
+		void load(std::string mesh)
 		{
-			if (mesh != "") 
+			if (mesh != "")
 			{
-				std::shared_ptr<MeshResource> resource = MeshRepository::getInstance()->get(mesh);
-				if (resource.get()) 
-				{
-					m_loadedMeshName = m_tempName;
-					m_mesh = resource->mesh;
-				}
+				bool asynchronous = false;
+				m_mesh = MeshRepository::getInstance()->get(mesh, asynchronous);
+				m_loadedMeshName = m_tempName;
 			}
 		}
 	private:
 		std::string getName() const override { return "Mesh"; }
 		float3 _getSpawn() const
 		{
-			float3 position, normal;
-			if (m_mesh.get())
-				if (!m_mesh->getRandomPointOnMesh(position, normal))
-					position = float3(0.f); // if failed to fetch position
+			float3 position = float3(0, 0, 0);
+			if (m_mesh.isLoaded()) {
+				float3 normal; // unused
+				m_mesh.get().getRandomPointOnMesh(position, normal);
+			}
 			return position;
 		}
 		void _imgui_properties()
@@ -189,7 +187,7 @@ private:
 
 	std::vector<Emitter> m_emitters; // template emitter list (particles will get these emitters when created)
 
-	std::shared_ptr<Mesh> m_mesh; // mesh used for the particles
+	Resource<Mesh> m_meshResource; // mesh used for the particles
 	ParticleDescription m_description; // particle behavior description
 
 	std::mutex m_mlock;

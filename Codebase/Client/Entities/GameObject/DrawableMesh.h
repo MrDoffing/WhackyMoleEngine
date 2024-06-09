@@ -2,6 +2,7 @@
 #include "Drawable.h"
 #include "FbxLoader.h"
 #include "Outline.h"
+#include "MeshRepository.h"
 
 class DrawableMesh : public DrawableObject
 {
@@ -20,7 +21,7 @@ private:
 	UINT m_renderingSpace = WorldSpace;
 
 	std::string m_fbxName = "";
-	std::shared_ptr<Mesh> m_mesh;
+	Resource<Mesh> m_meshResource;
 	ConstantBuffer<float4> m_cbuffer_color;
 
 	virtual void _draw(const float4x4& matrix) override;
@@ -29,13 +30,13 @@ public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 	void setColor(float3 color);
 	float3 getColor() const;
-	std::shared_ptr<Mesh> getMesh() const;
+	Mesh* getMesh() const;
 	std::string getMeshName() const;
 	/*
 	* Sets mesh to given parameter.
 	* Prefer to use load() instead of this!
 	*/
-	void setMesh(std::shared_ptr<Mesh> mesh);
+	//void setMesh(std::shared_ptr<Mesh> mesh);
 
 	/*
 	Defines what space the geometry will be drawn in.

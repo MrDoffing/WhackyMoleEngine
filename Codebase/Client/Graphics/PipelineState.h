@@ -1,6 +1,7 @@
 #pragma once
-#include "ShaderSet.h"
 #include "SimpleDirectX.h"
+
+class ShaderSet;
 
 /* Class for managing bounded dx11 resources */
 template <typename STRUCT> struct ResourceRegister
@@ -332,7 +333,7 @@ public:
 	template <typename STRUCT>
 	void setVertexBuffer(UINT slot, Microsoft::WRL::ComPtr<ID3D11Buffer> vbuffer, UINT offset = 0);
 	template <typename STRUCT>
-	void setVertexBuffer(UINT slot, VertexBuffer<STRUCT>& vbufferClass, UINT offset = 0);
+	void setVertexBuffer(UINT slot, const VertexBuffer<STRUCT>& vbufferClass, UINT offset = 0);
 
 	void bind();
 	void bind(PipelineInstanceBase* previousState);
@@ -417,7 +418,7 @@ inline void PipelineInstanceBase::setVertexBuffer(
 
 template <typename STRUCT>
 inline void PipelineInstanceBase::setVertexBuffer(
-	UINT slot, VertexBuffer<STRUCT>& vbufferClass, UINT offset)
+	UINT slot, const VertexBuffer<STRUCT>& vbufferClass, UINT offset)
 {
 	VertexResource res;
 	res.vbuffer = vbufferClass;

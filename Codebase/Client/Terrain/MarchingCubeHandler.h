@@ -34,7 +34,7 @@ private:
 
 	struct DecorCollection {
 		std::string m_name;
-		std::shared_ptr<MeshResource> resource = nullptr;
+		Resource<Mesh> resource;
 		struct DecorInstance {
 			float4x4 matrix;
 			float3 color;
@@ -43,7 +43,7 @@ private:
 		};
 		std::vector<DecorInstance> m_instances;
 		DecorCollection(std::string name = "") : m_name(name) {
-			resource = MeshRepository::getInstance()->get(name);
+			resource = MeshRepository::getInstance()->get(name, true);
 		}
 	};
 	std::vector<DecorCollection> m_decor;

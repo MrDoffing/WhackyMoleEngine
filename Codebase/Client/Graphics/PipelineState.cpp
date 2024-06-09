@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "PipelineState.h"
 #include "ErrorLogger.h"
+#include "ShaderSet.h"
 
 PipelineState::PipelineState()
 {

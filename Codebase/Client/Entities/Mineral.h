@@ -25,8 +25,7 @@ private:
 	std::string m_particleMeshName;
 	float3 m_color = float3(1.f);
 	std::vector<std::string> m_soundNames = { "mineral_hit_1" ,"mineral_hit_2" ,"mineral_hit_3" };
-	std::shared_ptr<TextureResource> m_resource = TextureRepository::getInstance()->get("Crystal_normal_map.png");
-
+	Resource<Texture> m_texResource = TextureRepository::getInstance()->get("Crystal_normal_map.png", false);
 
 	// Mineral shake variables
 	float m_shakeDuration = 0;
@@ -38,7 +37,7 @@ private:
 	PointLight m_light;
 
 	// Graphics
-	std::shared_ptr<PipelineInstance> m_pipelineInstance;
+	std::shared_ptr<PipelineInstance> m_pipelineInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Mineral);
 	ConstantBuffer<ObjectBufferData> m_objectBuffer;
 
 	// Network sync

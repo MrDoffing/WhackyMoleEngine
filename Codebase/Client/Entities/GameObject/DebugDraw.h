@@ -1,12 +1,13 @@
 #pragma once
 #include "Mesh.h"
+#include "MeshRepository.h"
 #include "Drawable.h"
 
 /* Holds several gameobjects and renders them with specified mesh */
 struct DebugDrawModelBatch {
 private:
-	std::string name; // name of fbx file
-	std::shared_ptr<Mesh> mesh; // shared mesh resource
+	std::string m_name; // name of fbx file
+	Resource<Mesh> m_meshResource; // shared mesh resource
 	struct ModelInstanceBuffer {
 		float4x4 worldMatrix;
 		float4x4 invTraWorldMatrix;

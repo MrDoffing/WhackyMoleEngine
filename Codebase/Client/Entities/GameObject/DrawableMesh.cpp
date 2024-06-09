@@ -1,11 +1,10 @@
 #include "pch.h"
 #include "DrawableMesh.h"
 #include "Graphics.h"
-#include "MeshRepository.h"
 
 void DrawableMesh::_draw(const float4x4& matrix)
 {
-	if (m_mesh.get() != nullptr)
+	if (m_meshResource.isLoaded())
 	{
 		bool updateMatrix = false;
 
@@ -16,7 +15,7 @@ void DrawableMesh::_draw(const float4x4& matrix)
 			m_cbuffer_color.init(); // create color buffer if null
 			updateMatrix = true;
 
-			m_mesh->fillPipelineInstance(*m_instance.get());
+			m_meshResource.get().fillPipelineInstance(*m_instance.get());
 
 			m_instance->setConstantBuffer(0, m_cbuffer_color, PipelineStage::Stage_Fragment);
 			m_instance->setConstantBuffer(0, DrawableObject::getMatrixBuffer(), PipelineStage::Stage_Vertex);
@@ -27,7 +26,7 @@ void DrawableMesh::_draw(const float4x4& matrix)
 			m_cbuffer_color.init(); // create color buffer if null
 			updateMatrix = true;
 
-			m_mesh->fillPipelineInstance(*m_instance_view.get());
+			m_meshResource.get().fillPipelineInstance(*m_instance_view.get());
 
 			m_instance_view->setConstantBuffer(0, m_cbuffer_color, PipelineStage::Stage_Fragment);
 			m_instance_view->setConstantBuffer(0, DrawableObject::getMatrixBuffer(), PipelineStage::Stage_Vertex);
@@ -35,7 +34,7 @@ void DrawableMesh::_draw(const float4x4& matrix)
 		}
 		if (m_renderingSpace & RenderingSpace::ScanningSpace) {
 			updateMatrix = true;
-			m_mesh->fillPipelineInstance(*m_instance_scanning.get());
+			m_meshResource.get().fillPipelineInstance(*m_instance_scanning.get());
 			m_instance_scanning->setConstantBuffer(0, DrawableObject::getMatrixBuffer(), PipelineStage::Stage_Vertex);
 			Graphics::getInstance()->pushPipelineInstance(m_instance_scanning, RenderingSection::LateRendering);
 		}
@@ -52,8 +51,8 @@ void DrawableMesh::_draw(const float4x4& matrix)
 
 DirectX::BoundingBox DrawableMesh::getLocalBoundingBox() const
 {
-	if (m_mesh.get())
-		return m_mesh->getLocalBoundingBox();
+	if (m_meshResource.isLoaded())
+		return m_meshResource.get().getLocalBoundingBox();
 	else
 	{
 		DirectX::BoundingBox bb;
@@ -73,9 +72,11 @@ float3 DrawableMesh::getColor() const
 	return float3(c.x, c.y, c.z);
 }
 
-std::shared_ptr<Mesh> DrawableMesh::getMesh() const
+Mesh* DrawableMesh::getMesh() const
 {
-	return m_mesh;
+	if (m_meshResource.isLoaded())
+		return &m_meshResource.get();
+	return nullptr;
 }
 
 std::string DrawableMesh::getMeshName() const
@@ -83,12 +84,12 @@ std::string DrawableMesh::getMeshName() const
 	return m_fbxName;
 }
 
-void DrawableMesh::setMesh(std::shared_ptr<Mesh> mesh)
-{
-	m_mesh = mesh;
-	m_fbxName = "";
-	m_request->setMesh(m_mesh); // outline
-}
+//void DrawableMesh::setMesh(std::shared_ptr<Mesh> mesh)
+//{
+//	m_mesh = mesh;
+//	m_fbxName = "";
+//	m_request->setMesh(m_mesh); // outline
+//}
 
 void DrawableMesh::setRenderingSpace(UINT space)
 {
@@ -107,7 +108,7 @@ void DrawableMesh::renderOutline(bool state)
 
 bool DrawableMesh::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
 {
-	if (m_mesh.get())
+	if (m_meshResource.isLoaded())
 	{
 		if (rayDirection.Length() < 0.00001f || distance < 0.00001f)
 			return false;
@@ -124,7 +125,7 @@ bool DrawableMesh::raycast(float3 rayPosition, float3 rayDirection, float& dista
 		lrayDir /= lrayDistance;
 		// local raycast
 		float3 lIntersectionPosition, lIntersectionNormal;
-		if (m_mesh->raycast(lrayPos, lrayDir, lrayDistance, lIntersectionPosition, lIntersectionNormal))
+		if (m_meshResource.get().raycast(lrayPos, lrayDir, lrayDistance, lIntersectionPosition, lIntersectionNormal))
 		{
 			// position
 			intersectionPosition = float3::Transform(lIntersectionPosition, mWorld);
@@ -143,7 +144,7 @@ bool DrawableMesh::raycast(float3 rayPosition, float3 rayDirection, float& dista
 
 bool DrawableMesh::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal, float4x4 parentMatrix)
 {
-	if (m_mesh.get())
+	if (m_meshResource.isLoaded())
 	{
 		if (rayDirection.Length() < 0.00001f || distance < 0.00001f)
 			return false;
@@ -160,7 +161,7 @@ bool DrawableMesh::raycast(float3 rayPosition, float3 rayDirection, float& dista
 		lrayDir /= lrayDistance;
 		// local raycast
 		float3 lIntersectionPosition, lIntersectionNormal;
-		if (m_mesh->raycast(lrayPos, lrayDir, lrayDistance, lIntersectionPosition, lIntersectionNormal))
+		if (m_meshResource.get().raycast(lrayPos, lrayDir, lrayDistance, lIntersectionPosition, lIntersectionNormal))
 		{
 			// position
 			intersectionPosition = float3::Transform(lIntersectionPosition, mWorld);
@@ -179,13 +180,9 @@ bool DrawableMesh::raycast(float3 rayPosition, float3 rayDirection, float& dista
 
 bool DrawableMesh::load(std::string fbxName)
 {
-	std::shared_ptr<MeshResource> meshResource = MeshRepository::getInstance()->get(fbxName);
-	if (meshResource.get() == nullptr)
-		return false;
-	m_mesh = meshResource->mesh;
 	m_fbxName = fbxName;
-
-	m_request->setMesh(m_mesh);
+	m_meshResource = MeshRepository::getInstance()->get(fbxName, false);
+	m_request->setMesh(m_meshResource);
 
 	return true;
 }

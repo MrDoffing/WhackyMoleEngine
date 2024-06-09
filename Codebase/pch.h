@@ -133,6 +133,7 @@ using DirectX::SimpleMath::Quaternion; // Rationale: Rotation is commonly used a
 
 #include "ThreadPool.h"
 
+#include "WStringConvertHelper.h"
 
 template<typename CLASS>
 class MutexProtected {

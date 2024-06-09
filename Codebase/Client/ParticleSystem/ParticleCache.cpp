@@ -298,10 +298,7 @@ void ParticleCache::reloadMeshFromDescription()
 {
 	if (m_description.meshName != "")
 	{
-		std::shared_ptr<MeshResource> resource = MeshRepository::getInstance()->get(m_description.meshName);
-		m_mesh = nullptr;
-		if (resource.get())
-			m_mesh = resource->mesh;
+		m_meshResource = MeshRepository::getInstance()->get(m_description.meshName, false);
 	}
 }
 
@@ -362,12 +359,12 @@ void ParticleCache::draw()
 {
 	if (m_activeParticles > 0)
 	{
-		if (m_mesh.get())
+		if (m_meshResource.isLoaded())
 		{
 			fillBuffer();
 
 			// Fill draw instance
-			m_mesh->fillPipelineInstance(*m_pipelineInstance.get());
+			m_meshResource.get().fillPipelineInstance(*m_pipelineInstance.get());
 			m_pipelineInstance->setVertexBuffer(2, m_vbuffer_particles);
 			m_pipelineInstance->m_instanceCount = (UINT)m_activeParticles;
 			m_pipelineInstance->m_startInstanceLocation = 0;
@@ -408,7 +405,6 @@ void ParticleCache::clear()
 	m_vbuffer_particles.Reset();
 	m_activeParticles = 0;
 	m_emitters.clear();
-	m_mesh.reset();
 	m_description = ParticleDescription();
 }
 

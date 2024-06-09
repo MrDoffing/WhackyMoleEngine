@@ -384,8 +384,8 @@ int D3DGame::run()
 
 			if (m_stateStack.isEmpty()) 
 			{
-				MeshRepository::getInstance()->abortPreload();
-				AnimationRepository::getInstance()->abortPreload();
+				MeshRepository::abortPreload();
+				AnimationRepository::abortPreload();
 				PostQuitMessage(0); // Push exit event to windows
 			}
 
@@ -397,8 +397,8 @@ int D3DGame::run()
 	}
 
 	// wait for threads to be ready for exit
-	MeshRepository::getInstance()->abortPreload();
-	AnimationRepository::getInstance()->abortPreload();
+	MeshRepository::abortPreload();
+	AnimationRepository::abortPreload();
 
 	shutdown();
 
