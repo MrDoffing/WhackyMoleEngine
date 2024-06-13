@@ -43,7 +43,6 @@ void DrillTool::_update(double dt)
 			m_drillTimer += (float)dt;
 			if (m_drillTimer > m_drillDestructionDuration) {
 				m_drillTimer -= m_drillDestructionDuration;
-				std::cout << "dig" << std::endl;
 				hitWorld();
 			}
 			// shake

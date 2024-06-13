@@ -40,9 +40,6 @@ DetonableSticky::DetonableSticky() : GameObject(Identifier::GetClassID<Detonable
 	m_fuseSound.setVolume(0.25f);
 	m_explosionSound.setSoundAttenuation(negativeExponentialAttenuation, 0.0f, 0.0f, true, 1.0f, 0.0f, 1.0f, 15.0f);
 	m_fuseSound.setSoundAttenuation(exponentialAttenuation, 0.57f, 1.0f, true, 1.0f, 0.0f, 0.0f, 15.0f);
-	m_tickingSound.setSound("ticking");
-	m_tickingSound.setVolume(1.f);
-	m_tickingSound.setSoundAttenuation(exponentialAttenuation, 0.57f, 1.0f, true, 1.0f, 0.0f, 0.0f, 15.0f);
 
 	m_color = float3(1);
 
@@ -132,8 +129,6 @@ void DetonableSticky::explode()
 {
 	m_ignited = false;
 	m_haveExploded = true;
-
-	m_tickingSound.stop();
 
 	markForDeletion(); // delete object
 
@@ -377,7 +372,6 @@ void DetonableSticky::ignite()
 	m_ignited = true;
 
 	m_blastBuildupTimer = 0.f; // reset
-	m_tickingSound.play(true);
 
 	m_fuseSound.play();
 

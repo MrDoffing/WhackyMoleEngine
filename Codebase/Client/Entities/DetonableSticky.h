@@ -70,7 +70,6 @@ private:
 	// Sounds
 	Sound m_explosionSound;
 	Sound m_fuseSound;
-	Sound m_tickingSound;
 
 	void setExplosionParticles();
 	void _draw(const float4x4& matrix) override;
