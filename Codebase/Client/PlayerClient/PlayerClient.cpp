@@ -243,7 +243,7 @@ void PlayerClient::updateToolBobbing(double dt)
 		m_toolBobbingPosAnimationValue += (float)dt * m_toolBobbingPosAnimationSpeed * walkingSpeed;
 		float3 offset = float3(cosf(m_toolBobbingPosAnimationValue + (float)M_PI * 0.5f), sinf(m_toolBobbingPosAnimationValue) * 0.1f, 0.f);
 		offset.y -= abs(offset.x);
-		offset *= 0.03f * min(1, walkingSpeed);
+		offset *= 0.03f;
 
 		// position offset
 		m_toolBobbingPosOffset = float3::Transform(offset, getRotationMatrix());
