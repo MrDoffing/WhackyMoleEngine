@@ -1712,7 +1712,7 @@ void MarchingCubeHandler::addFoamPlatform(float3 worldPos, float radius, float h
 	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
 	auto heightFalloffCalc = [this](float x) {
 		return sin(x * 0.9f + 1.3f);
-		};
+	};
 
 	float voxelLength = getScale().x / m_sizeX;
 	radius = radius / voxelLength;
@@ -1726,6 +1726,7 @@ void MarchingCubeHandler::addFoamPlatform(float3 worldPos, float radius, float h
 			float heightCoeff = 1.f - Clamp(heightDiff / height, 0.f, 1.f);
 			for (int ix = (int)max(0, floorf(pos.x - radius)); ix < (int)min(ceilf(pos.x + radius), m_sizeX - 1); ix++)
 			{
+				bool updatedVoxel = false;
 				float length = (pos - float3((float)ix, pos.y, (float)iz)).Length();
 				if (length < radius && (pos.y <= iy && iy < pos.y + height + 1))
 				{
@@ -1733,12 +1734,13 @@ void MarchingCubeHandler::addFoamPlatform(float3 worldPos, float radius, float h
 					falloff *= heightFalloffCalc(heightCoeff);
 					MCVoxel v = getTerrainPixel(ix, iy, iz);
 
+					UINT8 oldValue = v.getComponent(VoxelSubType::Foam);
 					UINT8 newValue = (UINT8)round(min(float(v.getComponent(VoxelSubType::Foam)) + strength * falloff, 255.f));
 
 					// clamp value to not get too neat surface.
 					const float foamThreshold = 130.f;
 					const float foamMax = 180.f;
-					if (v.getComponent(VoxelSubType::Foam) > foamThreshold)
+					if (oldValue > foamThreshold)
 						continue;
 					newValue = min(newValue, (UINT8)foamMax);
 
@@ -1747,9 +1749,13 @@ void MarchingCubeHandler::addFoamPlatform(float3 worldPos, float radius, float h
 					newValue = min(newValue, (UINT8)(foamMax * falloff));
 
 					v.setComponent(VoxelSubType::Foam, newValue);
-					setTerrainPixel(ix, iy, iz, v);
+					UINT8 actualValue = v.getComponent(VoxelSubType::Foam); // more robust to check value after set.
+					if (oldValue != actualValue) {
+						updatedVoxel = true;
+						setTerrainPixel(ix, iy, iz, v);
+					}
 				}
-				if (length < radius + 2)
+				if (updatedVoxel && length < radius + 2)
 				{
 					// Find which marching cubes are affected and add them to the update queue if id isn't aleady there.
 					// This find will run unnecessarely often. Should look into alternative methods
