@@ -1,4 +1,5 @@
 #include "Headers/Terrain.hlsli"
+#include "Headers/Math.hlsli"
 
 struct DeferredViews
 {
@@ -79,14 +80,56 @@ float fbm(float3 p)
     return value;
 }
 
-//cbuffer Constants : register(b0)
-//{
-//    float3 rockColor; // Base color for the rocks
-//    float3 mossColor; // Color for the moss
-//    float mossThreshold; // Threshold to determine moss coverage
-//    float noiseScale; // Scale of the noise
-//    float mossScale; // Scale of the moss patches
-//};
+// creates a sphere grid of the squared distance to the center
+float sphereGrid(float3 uv)
+{
+    float3 squaregrid = frac(uv) - .5; //rectangular grid with center in the middle
+    float spheregrid = dot(squaregrid, squaregrid); //squared distance form scenter
+    return spheregrid;
+}
+
+int hash(float3 x)
+{
+    return x.x * 17 + x.y * 37 + x.z;
+}
+
+// makes a tiling cell pattern. Returns {voronoi value, (pseudo) cell index}
+float cellTiling3D(float3 uvw, float degree, int level)
+{
+    float c = sphereGrid(uvw); // first grid
+    
+    // choose a deg/scale and calculate it here desmos.com/calculator/refsu6mvlj
+    float rad = (PI * degree) / 180.; //degree to radians   
+    // This is rotation matrix X * Z, because symtery no 3. rot needed
+    float3x3 m = float3x3(cos(rad), -cos(rad) * sin(rad), pow(sin(rad), 2.),
+                 sin(rad), pow(cos(rad), 2.), -cos(rad) * sin(rad),
+                 0., sin(rad), cos(rad));
+    
+    //If you want two indepented seperate rotations for X,Z use this
+    /*mat3 mZ = mat3(cos(rad), -sin(rad), 0.,
+                  sin(rad), cos(rad), 0.,
+                  0., 0., 1.); // rotation matric Z Axis
+    mat3 mX = mat3(1., 0., 0.,
+                   0., cos(rad), -sin(rad),
+                   0., sin(rad), cos(rad)); // rotation matric X Axis                                      
+    mat3 m = mX * mZ * scale; //scale and rotate. */
+    
+    // precalculate the m*m for perfromance
+    float ret = 0.f;
+    for (int i = 0; i < level - 1; i++)
+    {
+        uvw = mul(uvw, m); //each iteration gets rotated and scaled one addional time
+        float cn = sphereGrid(uvw);
+        if (cn < c)
+        {
+            c = cn; // blending the voronoi with 
+            ret = hash(floor(uvw) - .5);
+        }
+    }
+    
+    return ret;
+}
+
 
 struct ColorCalcOutput
 {
@@ -136,11 +179,19 @@ ColorCalcOutput colorCalcRock(v2p ip)
     
     float3 fragPos = ip.wPos.xyz;
     float3 scaledPos = fragPos * noiseScale;
-    float rockTexture = fbm(scaledPos * rockScale);
+    
+    const float degree = 33.; // default values for preview
+    const int level = 4;
+    float rockTexture = cellTiling3D(scaledPos * rockScale * float3(0.3f,1.f,0.3f), degree, level);
+    const int modulu = 5;
+    rockTexture %= modulu;
+    rockTexture = map(rockTexture, 0, modulu - 1, 0.6f, 1.f);
+    
+    
     float mossTexture = fbm(scaledPos * mossScale);
         
     mossTexture = stepify(mossTexture, 10);
-    rockTexture = stepify(rockTexture, 4);
+    //rockTexture = stepify(rockTexture, 4);
     
     rockTexture = lerp(rockTexture, 1.f, 0.3f); // make brighter
     
@@ -176,11 +227,6 @@ ColorCalcOutput colorCalcFoam(v2p ip)
     op.albedo = finalColor;
     op.roughness = 0.9f;
     return op;
-}
-
-float map(float value, float min1, float max1, float min2, float max2)
-{
-    return min2 + (value - min1) * (max2 - min2) / (max1 - min1);
 }
 
 //enum
