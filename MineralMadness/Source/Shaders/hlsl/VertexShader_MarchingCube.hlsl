@@ -1,6 +1,4 @@
-#include "Headers/Common.hlsli"
-
-#define NR_VOXEL_COMPONENTS 4
+#include "Headers/Terrain.hlsli"
 
 struct VertexInput 
 {

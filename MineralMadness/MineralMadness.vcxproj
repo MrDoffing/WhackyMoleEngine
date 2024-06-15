@@ -200,6 +200,7 @@
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Library</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </None>
+    <None Include="Source\Shaders\hlsl\Headers\Terrain.hlsli" />
     <None Include="Source\Shaders\hlsl\Headers\TerrainMineral.hlsli" />
     <None Include="Source\Shaders\hlsl\Headers\VolumetricLighting.hlsli" />
     <None Include="Source\Shaders\hlsl\LightRendering.hlsli" />

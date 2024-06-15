@@ -1,6 +1,4 @@
-#define NR_DIGGHOLES = 20;
-#define NR_VOXEL_COMPONENTS 4
-
+#include "Headers/Terrain.hlsli"
 
 struct DeferredViews
 {
@@ -37,13 +35,9 @@ cbuffer terrainColor : register(b2)
     float4 cb_diggHoles[20];
 }
 
-cbuffer GlobalBuffer : register(b13)
+cbuffer globalBuffer : register(b13)
 {
-    float cb_time;
-    float cb_mapHeight;
-    float2 padding;
-    
-    float4 cb_test;     // good to use with prototyping through ImGui tab
+    GlobalBuffer cb_global;
 }
 
 float noise(float3 p)
@@ -133,7 +127,7 @@ ColorCalcOutput colorCalcRock(v2p ip)
     float rockScale = 1.5f; // Scale of the rock pattern
     
     float mossThreshold = 0.5f; // Threshold to determine moss coverage
-    float heightValue = ip.wPos.y / cb_mapHeight;
+    float heightValue = ip.wPos.y / cb_global.mapHeight;
     mossThreshold = lerp(.6f, .4f, heightValue);
     float angleValue = dot(float3(0, 1, 0), ip.wNormal);
     angleValue = angleValue * 0.5f + 0.5f; // map from [-1,1] to [0,1]
@@ -170,7 +164,7 @@ ColorCalcOutput colorCalcFoam(v2p ip)
     float3 foamColor = float3(0.9f, 0.2f, 0.f);
     
     float3 scaledPos = (ip.wPos * noiseScale).xyz;
-    scaledPos.y += cb_time * 0.2f;
+    scaledPos.y += cb_global.time * 0.2f;
     float foamTexture = fbm(scaledPos);
     
     int steps = 4;
@@ -209,7 +203,7 @@ DeferredViews main(v2p ip)
     views.emission = float4(0, 0, 0, 1.f);
     views.vposition = ip.vPos;
     
-    if (cb_test.w == 0.f)
+    if (cb_global.test.w == 0.f)
     {
         return views;
     }
