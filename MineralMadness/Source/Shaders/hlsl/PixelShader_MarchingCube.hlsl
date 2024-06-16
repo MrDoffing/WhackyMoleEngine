@@ -21,7 +21,8 @@ struct v2p
     float4 wPos : WORLD_POSITION;
     float3 wNormal : WORLD_NORMAL;
     float drawMoss : DRAWMOSS;
-    float terrainComponents[NR_VOXEL_COMPONENTS] : VOXELCOMPONENT; // size = nr voxel component
+    float voxelComponents[NR_VOXEL_COMPONENTS] : VOXELCOMPONENT; // size = nr voxel component
+    float layer : LAYER;
 };
 
 cbuffer terrainColor : register(b2)
@@ -199,6 +200,8 @@ ColorCalcOutput colorCalcRock(v2p ip)
     float mossFactor = step(mossThreshold, mossTexture);
     mossFactor *= ip.drawMoss;
     mossFactor = stepify(mossFactor, 4);
+    if(ip.layer > 0)
+        clip(mossFactor - (0.25f * ip.layer));
     
     float3 finalColor = lerp(rockColor * rockTexture, mossColor * mossTexture, mossFactor);
     
@@ -255,9 +258,8 @@ DeferredViews main(v2p ip)
     }
     
     ColorCalcOutput material = (ColorCalcOutput) 0;
-    
-    material = material.add(colorCalcFoam(ip).mul(ip.terrainComponents[3]));
-    material = material.add(colorCalcRock(ip).mul(ip.terrainComponents[0] + ip.terrainComponents[1]));
+    material = material.add(colorCalcFoam(ip).mul(ip.voxelComponents[3]));
+    material = material.add(colorCalcRock(ip).mul(ip.voxelComponents[0] + ip.voxelComponents[1]));
     
     views.albedo = float4(material.albedo, 1.f);
     views.roughness = material.roughness;

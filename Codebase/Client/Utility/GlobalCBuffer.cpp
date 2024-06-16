@@ -13,6 +13,7 @@ GlobalCBuffer::GlobalCBuffer()
 	m_cb.time = 0.f;
 
 	m_cb.bindVS(13); // bind to last cbuffer slot
+	m_cb.bindGS(13); // bind to last cbuffer slot
 	m_cb.bindPS(13); // bind to last cbuffer slot
 }
 

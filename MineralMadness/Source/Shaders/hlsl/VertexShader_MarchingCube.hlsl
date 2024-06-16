@@ -105,7 +105,7 @@ float getElement(float4 v, int el)
 
 v2p main(VertexInput vertex, MaterialInput material)
 {
-    v2p output;
+    v2p output = (v2p)0;
     
     output.wPos = mul(float4(vertex.pos, 1), cb_objMatrices.worldMatrix); // world space
     output.wNormal = mul(float4(vertex.norm, 0), cb_objMatrices.worldInvTransMatrix).xyz; // world space
@@ -135,17 +135,11 @@ v2p main(VertexInput vertex, MaterialInput material)
     output.drawMoss = drawMoss;
     
     
-    for (int j = 0; j < NR_VOXEL_COMPONENTS; j++)
-        output.voxelComponents[j] = 0;
-    
-    int index;
-    float weight;
-    
     for (int k = 0; k < NR_VOXEL_COMPONENTS; k++)
     {
-        float val = getElement(material.voxelComponents, k);
-        index = floor(val);
-        weight = frac(val);
+        const float val = getElement(material.voxelComponents, k);
+        const int index = floor(val);
+        const float weight = frac(val);
         
         switch (index) // equivalent to output.voxelComponents[index] = weight, but fixes stupid l-value restriction
         {
