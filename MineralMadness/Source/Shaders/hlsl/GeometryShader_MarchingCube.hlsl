@@ -66,8 +66,6 @@ cbuffer GlobalBuffer : register(b13)
     float4 cb_test; // good to use with prototyping through ImGui tab
 }
 
-#define NR_LAYERS 5
-
 [maxvertexcount(3 * NR_LAYERS)]
 void main(
 	triangle v2g input[3] : SV_POSITION,
@@ -87,7 +85,7 @@ void main(
         for (uint iTri = 0; iTri < 3; iTri++)
         {            
             g2p vertex = makeVertex(input[iTri]);
-            float layerDistance = 0.012f;
+            float layerDistance = 0.02f;
             vertex.wPos += float4(vertex.wNormal * layerDistance * iLayer, 0.f);
             vertex.vPos = mul(vertex.wPos, cb_camMatrices.viewMatrix);
             vertex.hPos = mul(vertex.vPos, cb_camMatrices.projMatrix); // homogenous space

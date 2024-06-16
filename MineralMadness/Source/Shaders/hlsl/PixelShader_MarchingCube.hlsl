@@ -187,21 +187,28 @@ ColorCalcOutput colorCalcRock(v2p ip)
     const int modulu = 5;
     rockTexture %= modulu;
     rockTexture = map(rockTexture, 0, modulu - 1, 0.6f, 1.f);
+    rockTexture = lerp(rockTexture, 1.f, 0.3f); // make brighter
     
-    
+
+    float layerInfluence = ip.layer;
     float mossTexture = fbm(scaledPos * mossScale);
         
     mossTexture = stepify(mossTexture, 10);
     //rockTexture = stepify(rockTexture, 4);
     
-    rockTexture = lerp(rockTexture, 1.f, 0.3f); // make brighter
     
     //float mossFactor = mossTexture;
+    float thresholdLeft = 1 - mossThreshold;
+    //thresholdLeft / NR_LAYERS * (ip.layer)
+    mossThreshold += (ip.layer) / 5;
     float mossFactor = step(mossThreshold, mossTexture);
     mossFactor *= ip.drawMoss;
-    mossFactor = stepify(mossFactor, 4);
     if(ip.layer > 0)
-        clip(mossFactor - (0.25f * ip.layer));
+    {
+        
+        clip(mossTexture - mossThreshold);
+        //clip(-1);
+    }
     
     float3 finalColor = lerp(rockColor * rockTexture, mossColor * mossTexture, mossFactor);
     
