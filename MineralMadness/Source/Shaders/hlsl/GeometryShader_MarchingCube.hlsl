@@ -57,21 +57,44 @@ cbuffer camBuffer : register(b1)
     CameraMatrices cb_camMatrices;
 };
 
-cbuffer GlobalBuffer : register(b13)
+cbuffer globalBuffer : register(b13)
 {
-    float cb_time;
-    float cb_mapHeight;
-    float2 padding;
-    
-    float4 cb_test; // good to use with prototyping through ImGui tab
+    GlobalBuffer cb_global;
 }
 
-[maxvertexcount(3 * NR_LAYERS)]
+[maxvertexcount(3 * MAX_LAYERS)]
 void main(
 	triangle v2g input[3] : SV_POSITION,
 	inout TriangleStream<g2p> output
 )
 {
+    if (cb_global.test.w != 0)
+    {    
+        uint nrLayers = clamp((uint) cb_global.test.x, 1, MAX_LAYERS);
+        // reverse order to render top layer first, small optimization
+        for (uint iLayer = nrLayers - 1; iLayer > 0; iLayer--)
+        {
+            for (uint iTri = 0; iTri < 3; iTri++)
+            {
+                g2p vertex = makeVertex(input[iTri]);
+                float layerDistance = 0.05f / nrLayers;
+                layerDistance *= cb_global.test.y;
+                
+                //layerDistance += abs(sin(cb_global.time * 6)) * 0.01; // partey
+                vertex.wPos += float4(vertex.wNormal * layerDistance * iLayer, 0.f);
+                vertex.vPos = mul(vertex.wPos, cb_camMatrices.viewMatrix);
+                
+                vertex.hPos = mul(vertex.vPos, cb_camMatrices.projMatrix); // homogenous space
+
+                vertex.layer = iLayer;
+
+                output.Append(vertex);
+
+            }
+            output.RestartStrip();
+        }
+    }
+    
     // throughput the normal terrain
     for (uint i = 0; i < 3; i++)
     {
@@ -79,22 +102,4 @@ void main(
         vertex.layer = 0;
         output.Append(vertex);
     }
-    
-    for (uint iLayer = 1; iLayer <= NR_LAYERS; iLayer++)
-    {
-        for (uint iTri = 0; iTri < 3; iTri++)
-        {            
-            g2p vertex = makeVertex(input[iTri]);
-            float layerDistance = 0.02f;
-            vertex.wPos += float4(vertex.wNormal * layerDistance * iLayer, 0.f);
-            vertex.vPos = mul(vertex.wPos, cb_camMatrices.viewMatrix);
-            vertex.hPos = mul(vertex.vPos, cb_camMatrices.projMatrix); // homogenous space
-
-            //vertex.hPos += float4(vertex.wNormal * abs(sin(cb_time * 5)) * 0.01, 0);
-            vertex.layer = iTri;
-        
-            output.Append(vertex);
-        }
-    }
-    
 }

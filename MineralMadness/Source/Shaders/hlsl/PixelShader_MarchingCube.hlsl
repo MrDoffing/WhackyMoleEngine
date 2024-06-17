@@ -67,12 +67,12 @@ float smoothNoise(float3 p)
                 lerp(lerp(n001, n101, u.x), lerp(n011, n111, u.x), u.y), u.z);
 }
 
-float fbm(float3 p)
+float fbm(float3 p, int levels = 5)
 {
     float value = 0.0;
     float amplitude = 0.5;
     float3 shift = float3(100.0, 100.0, 100.0);
-    for (int i = 0; i < 5; ++i)
+    for (int i = 0; i < levels; ++i)
     {
         value += amplitude * smoothNoise(p);
         p = p * 2.0 + shift;
@@ -167,12 +167,12 @@ ColorCalcOutput colorCalcRock(v2p ip)
     float3 rockColor = float3(ip.color); // Base color for the rocks
     float3 mossColor = float3(0.1f, 0.6f, 0.05f); // Color for the moss
     float noiseScale = 3.f; // Scale of the noise
-    float mossScale = 2.f; // Scale of the moss patches
+    float mossScale = 1.5f; // Scale of the moss patches
     float rockScale = 1.5f; // Scale of the rock pattern
     
     float mossThreshold = 0.5f; // Threshold to determine moss coverage
     float heightValue = ip.wPos.y / cb_global.mapHeight;
-    mossThreshold = lerp(.6f, .4f, heightValue);
+    mossThreshold = lerp(.5f, .4f, heightValue);
     float angleValue = dot(float3(0, 1, 0), ip.wNormal);
     angleValue = angleValue * 0.5f + 0.5f; // map from [-1,1] to [0,1]
     mossThreshold = lerp(0.7f, mossThreshold, angleValue);
@@ -180,35 +180,48 @@ ColorCalcOutput colorCalcRock(v2p ip)
     
     float3 fragPos = ip.wPos.xyz;
     float3 scaledPos = fragPos * noiseScale;
+
+    float layerInfluence = ip.layer / cb_global.test.x;
+    float mossTexture = fbm(scaledPos * mossScale);
     
+    float thresholdLeft = 1 - mossThreshold;
+    float mossFactor = step(mossThreshold, mossTexture);
+    mossFactor *= ip.drawMoss;
+    if (ip.layer > 0)
+    {
+        // if large patch of moss, generate noisier fuzz
+        if (mossTexture - mossThreshold > 0)
+        {
+            const float fuzzScale = 20;
+            float fuzz = smoothNoise(scaledPos * mossScale * fuzzScale);
+            const float layerDropoff = 0.25f;
+            if (fuzz < 0.5 + layerInfluence * layerDropoff * cb_global.test.z)
+            {
+                clip(-1);
+            }
+
+            // slightly larger patches of color
+            fuzz = smoothNoise(scaledPos * mossScale * 3);
+            fuzz = stepify(fuzz, 8);
+            fuzz = lerp(fuzz, 1, 0.2);
+            mossTexture = lerp(mossTexture, stepify(fuzz, 8), 0.9);
+        }
+        else
+        {
+            clip(-1);
+        }
+    }
+    mossTexture = lerp(mossTexture, float3(1, 1, 1), 0.1);  // brighten.
+    //mossTexture = stepify(mossTexture, 6);
+    
+    // calc rock (maybe move to function    
     const float degree = 33.; // default values for preview
     const int level = 4;
-    float rockTexture = cellTiling3D(scaledPos * rockScale * float3(0.3f,1.f,0.3f), degree, level);
+    float rockTexture = cellTiling3D(scaledPos * rockScale * float3(0.3f, 1.f, 0.3f), degree, level);
     const int modulu = 5;
     rockTexture %= modulu;
     rockTexture = map(rockTexture, 0, modulu - 1, 0.6f, 1.f);
     rockTexture = lerp(rockTexture, 1.f, 0.3f); // make brighter
-    
-
-    float layerInfluence = ip.layer;
-    float mossTexture = fbm(scaledPos * mossScale);
-        
-    mossTexture = stepify(mossTexture, 10);
-    //rockTexture = stepify(rockTexture, 4);
-    
-    
-    //float mossFactor = mossTexture;
-    float thresholdLeft = 1 - mossThreshold;
-    //thresholdLeft / NR_LAYERS * (ip.layer)
-    mossThreshold += (ip.layer) / 5;
-    float mossFactor = step(mossThreshold, mossTexture);
-    mossFactor *= ip.drawMoss;
-    if(ip.layer > 0)
-    {
-        
-        clip(mossTexture - mossThreshold);
-        //clip(-1);
-    }
     
     float3 finalColor = lerp(rockColor * rockTexture, mossColor * mossTexture, mossFactor);
     

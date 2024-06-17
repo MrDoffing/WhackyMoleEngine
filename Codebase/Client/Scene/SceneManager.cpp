@@ -1007,7 +1007,7 @@ void SceneManager::update(double dt)
 			float4 cb_test = m_globalCBuffer.getTest();
 			float cb_testArr[4] = { cb_test.x,cb_test.y,cb_test.z,cb_test.w };
 			static float minVal[4] = { 0.f };
-			static float maxVal[4] = { 1.f };
+			static float maxVal[4] = { 10.f, 3.f, 3.f, 1 };
 			std::string strArr[4] = { "x", "y", "z", "w" };
 			static bool showSettings = false;
 

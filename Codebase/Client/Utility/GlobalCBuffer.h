@@ -9,6 +9,12 @@ struct GlobalCBufferData
 	float mapHeight = 0;
 	float2 padding = float2(0.f);
 	float4 test = float4(1.f);		// Easy prototyping with ImGui in Scene->showGlobalBuffer
+	GlobalCBufferData()
+	{
+		// temp values goes here:
+		test.x = 10;	// nr moss layers [1, 20]
+		test.w = 1;		// toggle material (0 or 1)
+	}
 };
 
 class GlobalCBuffer
