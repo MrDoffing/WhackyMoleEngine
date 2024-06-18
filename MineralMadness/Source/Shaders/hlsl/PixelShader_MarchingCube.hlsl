@@ -185,12 +185,11 @@ ColorCalcOutput colorCalcRock(v2p ip)
     float mossTexture = fbm(scaledPos * mossScale);
     
     float thresholdLeft = 1 - mossThreshold;
-    float mossFactor = step(mossThreshold, mossTexture);
-    mossFactor *= ip.drawMoss;
+    float mossFactor = step(mossThreshold, mossTexture * ip.drawMoss);
     if (ip.layer > 0)
     {
         // if large patch of moss, generate noisier fuzz
-        if (mossTexture - mossThreshold > 0)
+        if (mossFactor > 0)
         {
             const float fuzzScale = 20;
             float fuzz = smoothNoise(scaledPos * mossScale * fuzzScale);
@@ -255,10 +254,10 @@ ColorCalcOutput colorCalcFoam(v2p ip)
 //enum
 //class VoxelSubType : UINT8
 //{
-//	Bedrock, // indestructable
-//	Dirt,
-//	Mineral,    // mineral handeled in other shader
-//	Foam,
+//	Bedrock = 0,    // indestructable
+//	Dirt    = 1,
+//	Mineral = 2,    // mineral handeled in other shader
+//	Foam    = 3,
 //	LENGTH
 //};
 
@@ -278,8 +277,9 @@ DeferredViews main(v2p ip)
     }
     
     ColorCalcOutput material = (ColorCalcOutput) 0;
+    ip.drawMoss *= ip.voxelComponents[0] + ip.voxelComponents[1];       // scale with suitable components. This also makes sure no extra layers are present in other materials. IF we want extra layers in another material this might need change...
+    material = material.add(colorCalcRock(ip).mul(ip.voxelComponents[0] + ip.voxelComponents[1]));  // Extra layer clipping is done here. Keep this first to save some work.
     material = material.add(colorCalcFoam(ip).mul(ip.voxelComponents[3]));
-    material = material.add(colorCalcRock(ip).mul(ip.voxelComponents[0] + ip.voxelComponents[1]));
     
     views.albedo = float4(material.albedo, 1.f);
     views.roughness = material.roughness;
