@@ -590,6 +590,8 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 
 	// place decor
 	m_scene.m_mc->placeDecor();
+
+	m_scene.m_mc->clearDiggHoles();
 }
 
 void SceneManager::generateHotSpot()

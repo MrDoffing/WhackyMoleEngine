@@ -9,7 +9,7 @@
 #include "MCVoxel.h"
 
 class Physics;
-#define NR_DIGGHOLES 20
+#define NR_DIGGHOLES 60	// Must be same or greater than in Terrain.hlsli
 struct VoronoiPoint {
 	float3 pos;
 	float3 color;

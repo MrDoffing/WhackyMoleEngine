@@ -427,7 +427,8 @@ void MarchingCubeHandler::_update(double dt)
 
 	for (int i = 0; i < NR_DIGGHOLES; i++)
 	{
-		m_cbuffer_terrainColor.diggHoles[i].w = max(m_cbuffer_terrainColor.diggHoles[i].w - (float)dt * m_diggHoleTimeModifier, 0.f);
+		m_cbuffer_terrainColor.diggHoles[i].w = max(m_cbuffer_terrainColor.diggHoles[i].w - (float)dt * m_diggHoleRecoverySpeed, 0.f);
+		m_cbuffer_terrainColor.diggHoles[i].y += (float)dt * m_diggHoleRecoverySpeed * 0.5f;  // Make moss regrowth more interesting. Less risk of all moss appearing at once.
 	}
 	m_cbuffer_terrainColor.updateBuffer();
 }
@@ -533,10 +534,47 @@ void MarchingCubeHandler::eraseDecor_sphere(float3 worldPos, float radius)
 
 void MarchingCubeHandler::addDiggHole(float3 worldPos, float radius)
 {
-	m_cbuffer_terrainColor.diggHoles[m_diggHoleIndex] = float4(worldPos.x, worldPos.y, worldPos.z, radius * m_diggHoleRadiusModifier);
+	/*
+	/	insert sorted /
+	/	Idea is that bigger holes are more interesting to keep,
+	/	before, they had a high chance of suddenly dissapearing if dugg alot.
+	/	Especially with lots of Larrys going around.
+	*/
 
-	m_diggHoleIndex++;
-	m_diggHoleIndex %= NR_DIGGHOLES;
+	/*
+		Idea for future:
+		Could keep a much larger array on cpu side,
+		then cull and only send over as needed to gpu, along with a counter 
+
+		Would help if want the regrowth to be much slower.
+	*/
+
+	radius += m_diggHoleRadiusModifier;
+	auto arr = m_cbuffer_terrainColor.diggHoles;
+	if (radius < arr[NR_DIGGHOLES - 1].w)
+		return;
+
+	// find first where new radius is greater
+	int iInsert = 0;
+	while (radius < arr[iInsert].w)
+	{
+		iInsert++;
+	}
+
+	// move back rest
+	for (int i = NR_DIGGHOLES - 1; i > iInsert; i--)
+	{
+		arr[i] = arr[i - 1];
+	}
+
+	// insert
+	arr[iInsert] = float4(worldPos.x, worldPos.y, worldPos.z, radius);
+}
+
+void MarchingCubeHandler::clearDiggHoles()
+{
+	for (int i = 0; i < NR_DIGGHOLES; i++)
+		m_cbuffer_terrainColor.diggHoles[i].w = 0.f;
 }
 
 float3 MarchingCubeHandler::getDataFieldFlow(float3 worldPos, float localGridStepSize)
@@ -1712,7 +1750,7 @@ void MarchingCubeHandler::addFoamPlatform(float3 worldPos, float radius, float h
 	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
 	auto heightFalloffCalc = [this](float x) {
 		return sin(x * 0.9f + 1.3f);
-	};
+		};
 
 	float voxelLength = getScale().x / m_sizeX;
 	radius = radius / voxelLength;

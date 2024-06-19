@@ -72,12 +72,11 @@ private:
 	float m_surfaceValue; // is right now hardcoded both here and in MarchingCube
 	float m_destroyValue; // is right now hardcoded both here and in MarchingCube
 
-	// Colors	(depricated since Nathanael's voronoi colors in vertices)
+	// Colors	
 	ConstantBuffer<TerrainColor> m_cbuffer_terrainColor;
 	TerrainColor m_terrainColorData;
-	float m_diggHoleRadiusModifier = 2.f;
-	float m_diggHoleTimeModifier = 0.05f;
-	int m_diggHoleIndex = 0;
+	const float m_diggHoleRecoverySpeed = 0.02f;
+	const float m_diggHoleRadiusModifier = m_diggHoleRecoverySpeed * 8.f;
 
 	// Scanner
 	enum ScannerState {
@@ -161,6 +160,7 @@ public:
 
 	void init(int sizeX, int sizeY, int sizeZ, float scale);
 	void initTerrainColorData();
+	void clearDiggHoles();
 
 	float3 getDataFieldFlow(float3 worldPos, float localGridStepSize = 1.f); // gets normal based on neighboring data cells, based on central difference
 	float3 getDataFieldFlow(int3 pixelIdx, float localGridStepSize = 1.f); // gets normal based on neighboring data cells, based on central difference

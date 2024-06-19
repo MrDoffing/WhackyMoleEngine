@@ -47,7 +47,7 @@ cbuffer terrainColor : register(b2)
     float cb_terrainHightInv;
     float cb_padding;
     
-    float4 cb_diggHoles[20];
+    float4 cb_diggHoles[NR_DIGGHOLES];
 }
 
 float easeInCubic(float x)
@@ -122,16 +122,16 @@ v2p main(VertexInput vertex, MaterialInput material)
     output.vNormal = normalize(output.vNormal);
     
     float drawMoss = 1.f;
-    for (int i = 0; i < 20; i++)
+    for (int i = 0; i < NR_DIGGHOLES; i++)
     {
         if (cb_diggHoles[i].w == 0)
             continue;
         
         float v = pointInSphere(output.wPos.xyz, cb_diggHoles[i].xyz, cb_diggHoles[i].w);
-        v = pow(v, 3);        
+        v = pow(v, 3);
 
         drawMoss = min(drawMoss, v);
-    }
+    }   
     output.drawMoss = drawMoss;
     
     
