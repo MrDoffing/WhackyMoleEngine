@@ -62,6 +62,25 @@ cbuffer globalBuffer : register(b13)
     GlobalBuffer cb_global;
 }
 
+float getNrLayers(float distance, float layerSettings)
+{
+    // Define the thresholds and corresponding layer values
+    float layers1 = min(layerSettings, 10.f);
+    float layers2 = min(layerSettings, 5.f);
+    float layers3 = min(layerSettings, 3.f);
+    float layers4 = 1.0f;
+    
+    // Use smoothstep to create transitions. Change for for distance adjustments
+    float t1 = smoothstep(0.0f, 1.0f, distance);
+    float t2 = smoothstep(1.0f, 3.0f, distance);
+    float t3 = smoothstep(3.0f, 5.0f, distance);
+
+    // Interpolate between the layers based on distance
+    float nrLayers = layers1 * (1.0f - t1) + layers2 * t1 * (1.0f - t2) + layers3 * t2 * (1.0f - t3) + layers4 * t3;
+
+    return nrLayers;
+}
+
 [maxvertexcount(3 * MAX_LAYERS)]
 void main(
 	triangle v2g input[3] : SV_POSITION,
@@ -69,8 +88,16 @@ void main(
 )
 {
     if (cb_global.test.w != 0)
-    {    
+    {
         uint nrLayers = clamp((uint) cb_global.test.x, 1, MAX_LAYERS);
+        // LoD
+        if (nrLayers > 1.f)
+        {
+            const float distance = input[0].vPos.z;
+            nrLayers = round(getNrLayers(distance, nrLayers));
+            nrLayers = clamp(nrLayers, 1, MAX_LAYERS);
+        }
+        
         // reverse order to render top layer first, small optimization
         for (uint iLayer = nrLayers - 1; iLayer > 0; iLayer--)
         {
@@ -95,7 +122,7 @@ void main(
         }
     }
     
-    // throughput the normal terrain
+    // throughput the normal terrain. Set afterwards since usually under layers
     for (uint i = 0; i < 3; i++)
     {
         g2p vertex = makeVertex(input[i]);
