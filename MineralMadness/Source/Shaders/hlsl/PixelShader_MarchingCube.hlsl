@@ -162,10 +162,115 @@ float stepify(float value, int steps)
     return value;
 }
 
+
+float3 RGBtoHSV(float3 rgb)
+{
+    float cmax = max(rgb.r, max(rgb.g, rgb.b));
+    float cmin = min(rgb.r, min(rgb.g, rgb.b));
+    float delta = cmax - cmin;
+    
+    float h = 0.0;
+    if (delta > 0.0)
+    {
+        if (cmax == rgb.r)
+            h = fmod((rgb.g - rgb.b) / delta, 6.0);
+        else if (cmax == rgb.g)
+            h = (rgb.b - rgb.r) / delta + 2.0;
+        else
+            h = (rgb.r - rgb.g) / delta + 4.0;
+        h /= 6.0;
+        if (h < 0.0)
+            h += 1.0;
+    }
+
+    float s = (cmax == 0.0) ? 0.0 : (delta / cmax);
+    float v = cmax;
+
+    return float3(h, s, v);
+}
+
+float3 HSVtoRGB(float3 hsv)
+{
+    float h = hsv.x * 6.0;
+    float s = hsv.y;
+    float v = hsv.z;
+    
+    int i = floor(h);
+    float f = h - i;
+    float p = v * (1.0 - s);
+    float q = v * (1.0 - f * s);
+    float t = v * (1.0 - (1.0 - f) * s);
+
+    if (i == 0)
+        return float3(v, t, p);
+    if (i == 1)
+        return float3(q, v, p);
+    if (i == 2)
+        return float3(p, v, t);
+    if (i == 3)
+        return float3(p, q, v);
+    if (i == 4)
+        return float3(t, p, v);
+    
+    return float3(v, p, q);
+}
+float3 ComplementaryColor(float3 color)
+{
+    float3 hsv = RGBtoHSV(color.rgb);
+    //hsv.x = fmod( hsv.x + 0.5, 1.); // Add 180 degro the hue
+    hsv.x = fmod(hsv.x - 0.618033988749895, 1.0); // Add golden ratio conjugate for a vibrant match. (don't even know what this means but it's something
+    
+    hsv.y = min(hsv.y + 0.4, 0.8); // Increase saturation for vibrancy
+    hsv.z = min(hsv.z + 0.1, 1.0); // Increase value slightly
+    
+    float3 complementaryRgb = HSVtoRGB(hsv);
+    return complementaryRgb;
+}
+
+void pickColorOption(inout float3 color, in float3 otherColor, in int option)
+{
+    if (option == 1)
+    {
+        // complement? prone to alien colors. 
+        color = ComplementaryColor(otherColor); // experimental
+    }
+    if (option == 2)
+    {
+        // complement? prone to alien colors. dampen b seems to work. Though now we get black when it wanted just blue
+        color = ComplementaryColor(otherColor); // experimental
+        color.b *= 0.3;
+    }
+    if (option == 3)
+    {
+        // complement? try to move blue to other colors. just ugly. green becomes too saturated. 
+        color = ComplementaryColor(otherColor); // experimental
+        color.r += color.b / 2.f;
+        color.g += color.b / 2.f;
+        color.b *= 0.3;
+    }
+    if (option == 4)
+    {
+        // complement? try to move blue to other colors. 
+        color = ComplementaryColor(otherColor); // experimental
+        color.r += color.b / 2.f;
+        //color.r /= 2.f;
+        color.b *= 0.3;
+    }
+    if (option == 5)
+    {
+        // very simple. don't think it works well in the blueish area
+        color.r = otherColor.r;
+    }
+    saturate(color);
+}
+
 ColorCalcOutput colorCalcRock(v2p ip)
 {
     float3 rockColor = float3(ip.color); // Base color for the rocks
     float3 mossColor = float3(0.1f, 0.6f, 0.05f); // Color for the moss
+    // color experiments
+    pickColorOption(mossColor, rockColor, 2);   // comment out or set option 0 to disable
+    
     float noiseScale = 3.f; // Scale of the noise
     float mossScale = 1.5f; // Scale of the moss patches
     float rockScale = 1.5f; // Scale of the rock pattern
