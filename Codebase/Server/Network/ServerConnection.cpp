@@ -3,14 +3,14 @@
 #include "isteamuser.h"
 #include "ErrorLogger.h"
 
-void ServerConnection::connect(uint32 ipAddress, unsigned short port)
+void ServerConnection::connect(CSteamID steamId)
 {
 	if (m_isConnected || m_connectThread.get() != nullptr)
 		return; // already connected or trying to connect. Skip call.
 
-	SteamNetworkingIPAddr addr;
-	addr.SetIPv4(ipAddress, port);
-	m_hServerConnection = SteamNetworkingSockets()->ConnectByIPAddress(addr, 0, nullptr);
+	SteamNetworkingIdentity hostIdentity;
+	hostIdentity.SetSteamID(steamId);
+	m_hServerConnection = SteamNetworkingSockets()->ConnectP2P(hostIdentity, 0, 0, nullptr);
 }
 
 void ServerConnection::disconnect()
@@ -64,6 +64,8 @@ void ServerConnection::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 	/// Previous state.  (Current state is in m_info.m_eState)
 	ESteamNetworkingConnectionState eOldState = pCallback->m_eOldState;
 	ESteamNetworkingConnectionState eNewState = info.m_eState;
+
+	ErrorLogger::log("(ServerConnection::onNetConnectionStatusChanged) Connection " + std::to_string(pCallback->m_hConn) + " changed to state " + std::to_string(eNewState));
 
 	//-----------------------------------------------------------------------------
 	// Triggered when a server rejects our connection (when connecting)

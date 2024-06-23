@@ -54,15 +54,9 @@ void PlayModeUIState::init()
 void PlayModeUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
-	if (!Client::getInstance()->isConnected())
-	{
-		m_lobbyListCard->setLocked(true);
-		m_quickplayCard->setLocked(true);
-	}
-	else {
-		m_lobbyListCard->setLocked(false);
-		m_quickplayCard->setLocked(false);
-	}
+	bool multiplayerCardsLocked = !Client::getInstance()->m_steamConnected;
+	m_lobbyListCard->setLocked(multiplayerCardsLocked);
+	m_quickplayCard->setLocked(multiplayerCardsLocked);
 
 	// Back button
 	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))

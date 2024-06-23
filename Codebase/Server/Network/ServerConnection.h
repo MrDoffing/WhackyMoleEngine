@@ -34,7 +34,7 @@ public:
 	bool isConnected() const;
 
 	// Asynchrounous Call. Will call onConnect on success or onConnectAttemptFailure if failed.
-	void connect(uint32 ipAddress, unsigned short port);
+	void connect(CSteamID steamId);
 	void disconnect();
 
 	void update(double dt);

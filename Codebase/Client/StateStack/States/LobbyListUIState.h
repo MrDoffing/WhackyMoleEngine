@@ -4,6 +4,8 @@
 #include "NetworkUtility.h"
 #include "Client.h"
 #include "CommonMenuFoundation.h"
+#include "LobbyListManager.h"
+#include "isteamfriends.h"
 
 class LobbyListUIState : public StateItem, public CommonMenuFoundation
 {
@@ -16,10 +18,26 @@ private:
 	std::shared_ptr<Text> m_title;
 	std::shared_ptr<Button> m_backButton;
 
+	LobbyListManager m_lobbyListManager;
+
+	struct LobbyInfo
+	{
+		std::wstring name;
+		bool inLobby = true;
+		CLobbyID lobbyId = k_steamIDNil;
+		int nrOfPlayers = 0;
+		int nrOfMaxPlayers = 0;
+		//int nrOfSpectators = 0;
+		bool lockedSettings = false;
+		GameModeType gamemode = GameModeType::None;
+	};
+	static LobbyInfo createLobbyInfo(const LobbyListManager::LobbyInfo& lobbyInfo);
+	std::vector<LobbyListManager::LobbyInfo> m_preLobbies; // used to check if new lobbies have changed anything
+
 	class LobbyListItem : public UIComponent
 	{
 	private:
-		NetShared::LobbyInfo m_lobbyInfo;
+		LobbyListUIState::LobbyInfo m_lobbyInfo;
 		std::shared_ptr<UIGroup> m_group;
 		std::shared_ptr<Text> m_text_name;
 		std::shared_ptr<Text> m_text_players;
@@ -35,15 +53,15 @@ private:
 		void draw(const D2D1::Matrix3x2F& transform) override {}
 	public:
 
-		void set(const NetShared::LobbyInfo& lobbyInfo) {
+		void set(const LobbyListUIState::LobbyInfo& lobbyInfo) {
 			m_lobbyInfo = lobbyInfo;
 
 			std::wstring wname = std::wstring(lobbyInfo.name.begin(), lobbyInfo.name.end());
 			m_text_name->setText(wname);
 			std::wstring wstr_players;
 			wstr_players += std::to_wstring(lobbyInfo.nrOfPlayers) + L" / " + std::to_wstring(lobbyInfo.nrOfMaxPlayers);
-			if (lobbyInfo.nrOfSpectators > 0)
-				wstr_players += L" (" + std::to_wstring(lobbyInfo.nrOfSpectators) + L" Queued)";
+			//if (lobbyInfo.nrOfSpectators > 0)
+			//	wstr_players += L" (" + std::to_wstring(lobbyInfo.nrOfSpectators) + L" Queued)";
 			m_text_players->setText(wstr_players);
 			std::wstring wstr_status;
 			if (!lobbyInfo.inLobby)
@@ -61,7 +79,7 @@ private:
 				wstr_gamemode = L"Teams";
 			m_text_gamemode->setText(wstr_gamemode);
 		}
-		const NetShared::LobbyInfo& getlobbyInfo() const {
+		const LobbyListUIState::LobbyInfo& getlobbyInfo() const {
 			return m_lobbyInfo;
 		}
 
@@ -452,8 +470,6 @@ private:
 	};
 
 	std::shared_ptr<PlayerGroupWidget> m_groupManager;
-
-	std::vector<NetShared::LobbyInfo> m_preLobbies; // used to check if new lobbies have changed anything
 
 	// Returns true if main string contains sub string.
 	static bool checkForSubString(std::wstring mainStr, std::wstring subStr, bool caseSensitive);

@@ -212,7 +212,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\IO\JoyShock.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Network\DataStream.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Network\GameClientConnection.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Network\GameServer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Network\IpAddress.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Network\LobbyListManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Network\NetworkIdSystem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Network\NetworkIdSystemDefines.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Network\ObjectMessage.h" />
@@ -262,6 +264,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Network\ClientConnection.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Network\Network.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Network\ServerConnection.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Server\Network\ServerManagerP2P.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Server\ClientGroup.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Server\Lobby.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Server\Game\Mineral.h" />
@@ -454,7 +457,9 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\IO\JoyShock.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Network\DataStream.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Network\GameClientConnection.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Network\GameServer.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Network\IpAddress.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Network\LobbyListManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Network\NetworkIdSystem.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Network\ObjectMessage.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Profiler\GPUMeasurement.cpp" />
@@ -537,6 +542,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Network\ClientConnection.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Network\Network.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Network\ServerConnection.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Server\Network\ServerManagerP2P.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Server\ClientGroup.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Server\Lobby.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Server\Game\Player.cpp" />

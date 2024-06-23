@@ -5,6 +5,19 @@
 #include "GamePadHandler.h"
 #include <algorithm> // transform wstring to lowercase
 
+LobbyListUIState::LobbyInfo LobbyListUIState::createLobbyInfo(const LobbyListManager::LobbyInfo& lobbyInfo)
+{
+	LobbyInfo out;
+	out.lobbyId = lobbyInfo.gameServer;
+	out.nrOfMaxPlayers = lobbyInfo.playerCapacity;
+	out.nrOfPlayers = lobbyInfo.playerCount;
+	out.name = str2wstr(lobbyInfo.getLobbyDataWithKey("name"));
+	out.gamemode = (GameModeType)lobbyInfo.getLobbyDataWithKey_asInt("gamemode", (int)GameModeType::FreeForAll);
+	bool isCustom = lobbyInfo.getLobbyDataWithKey_asBool("isCustom", true);
+	out.lockedSettings = !isCustom; // unlocked if custom
+	return out;
+}
+
 bool LobbyListUIState::checkForSubString(std::wstring mainStr, std::wstring subStr, bool caseSensitive)
 {
 	if (subStr.length() == 0 || mainStr.length() == 0)
@@ -31,11 +44,11 @@ bool LobbyListUIState::checkForSubString(std::wstring mainStr, std::wstring subS
 
 void LobbyListUIState::updateLobbyListItems()
 {
-	const std::vector<NetShared::LobbyInfo>& lobbiesInfo = Client::getInstance()->m_lobbies;
+	const std::vector<LobbyListManager::LobbyInfo>& lobbiesInfo = m_lobbyListManager.getLobbies();
 
 	// remember selected lobby id
 	int selectedLobbyIndex = m_serverList_scrollableList->getSelectedIndex();
-	LobbyID selectedLobbyId = LOBBY_ID_NULL;
+	CLobbyID selectedLobbyId = k_steamIDNil;
 	if (selectedLobbyIndex != -1)
 		selectedLobbyId = m_lobbyListItems[selectedLobbyIndex]->getlobbyInfo().lobbyId;
 
@@ -44,7 +57,7 @@ void LobbyListUIState::updateLobbyListItems()
 	m_lobbyListItems.reserve(lobbiesInfo.size());
 
 	for (size_t i = 0; i < lobbiesInfo.size(); i++) {
-		const NetShared::LobbyInfo& lobbyInfo = lobbiesInfo[i];
+		const LobbyListUIState::LobbyInfo lobbyInfo = createLobbyInfo(lobbiesInfo[i]);
 		// Check filter
 		bool add = true;
 		// check name (if search string is not empty -> only show matched server names)
@@ -387,29 +400,20 @@ void LobbyListUIState::update(double dt)
 
 	// update server list
 	{
-		const std::vector<NetShared::LobbyInfo>& lobbyInfo = Client::getInstance()->m_lobbies;
-		// check if lobbyInfo has changed
-		bool lobbiesChanged = false;
-		if (lobbyInfo.size() == m_preLobbies.size()) {
-			for (size_t i = 0; i < lobbyInfo.size(); i++)
-			{
-				if (!(lobbyInfo[i] == m_preLobbies[i])) {
-					lobbiesChanged = true;
-					break;
-				}
+		//const std::vector<NetShared::LobbyInfo>& lobbyInfo = Client::getInstance()->m_lobbies;
+		if (!m_lobbyListManager.isSearchingForLobbies()) {
+			if (IO::keyPressed(DirectX::Keyboard::M)) {
+				m_lobbyListManager.findLobbies();
+				m_preLobbies.clear();
 			}
-		}
-		else {
-			lobbiesChanged = true;
-		}
-		// update local lobby info if changed
-		if (lobbiesChanged)
-			m_preLobbies = lobbyInfo;
-
-		// update lobby list items
-		if (lobbiesChanged || m_lobbyFilterSettingsUpdated) {
-			m_lobbyFilterSettingsUpdated = false;
-			updateLobbyListItems();
+			const std::vector<LobbyListManager::LobbyInfo>& lobbiesData = m_lobbyListManager.getLobbies();
+			bool lobbiesCreated = (m_preLobbies.size() == 0 && lobbiesData.size() != 0);
+			bool filterUpdated = (lobbiesData.size() > 0 && m_lobbyFilterSettingsUpdated);
+			if (lobbiesCreated || filterUpdated) {
+				m_lobbyFilterSettingsUpdated = false;
+				updateLobbyListItems();
+				m_preLobbies = lobbiesData;
+			}
 		}
 
 		// update join button
@@ -417,11 +421,12 @@ void LobbyListUIState::update(double dt)
 		m_serverList_joinButton->setVisibility(lobbySelection != -1);
 		if (m_serverList_joinButton->checkMouseClick()) {
 			if (lobbySelection != -1) {
-				NetShared::LobbyInfo lobby = m_lobbyListItems[lobbySelection]->getlobbyInfo();
-				if (lobby.inLobby)
-					Client::getInstance()->joinLobby(lobby.lobbyId);
-				else
-					Client::getInstance()->spectateLobby(lobby.lobbyId);
+				LobbyListUIState::LobbyInfo lobby = m_lobbyListItems[lobbySelection]->getlobbyInfo();
+				Client::getInstance()->joinLobby(lobby.lobbyId);
+				//if (lobby.inLobby)
+				//	Client::getInstance()->joinLobby(lobby.lobbyId);
+				//else
+				//	Client::getInstance()->spectateLobby(lobby.lobbyId);
 			}
 		}
 
@@ -556,6 +561,7 @@ void LobbyListUIState::play()
 {
 	IO::get()->setMouseModeAbsolute();
 	Client::getInstance()->m_networkActive = true;
+	m_lobbyListManager.findLobbies();
 }
 
 void LobbyListUIState::pause()

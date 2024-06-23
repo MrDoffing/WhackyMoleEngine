@@ -133,7 +133,8 @@ void StartUIState::update(double dt)
 		if (Client::getInstance()->m_steamConnected)
 		{
 			// For lobby
-			push<ConnectingUIState>();
+			Client::getInstance()->m_gameState = ClientGameState::lobbyList;
+			push<PlayModeUIState>();
 		}
 		else
 		{
