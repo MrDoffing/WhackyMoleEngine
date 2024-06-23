@@ -74,7 +74,6 @@ private:
 
 	// Colors	
 	ConstantBuffer<TerrainColor> m_cbuffer_terrainColor;
-	TerrainColor m_terrainColorData;
 	const float m_diggHoleRecoverySpeed = 0.02f;
 	const float m_diggHoleRadiusModifier = m_diggHoleRecoverySpeed * 8.f;
 
@@ -147,8 +146,6 @@ private:
 	void read_sceneNode_internal(std::ifstream& file) override;
 	void write_sceneNode_internal(std::ofstream& file) override;
 
-	float3 getTerrainColorFromLocalPosition(float3 localPosition, float3 normal);
-
 	void eraseDecor_sphere(float3 worldPos, float radius);
 	void addDiggHole(float3 worldPos, float radius);
 
@@ -161,6 +158,7 @@ public:
 	void init(int sizeX, int sizeY, int sizeZ, float scale);
 	void initTerrainColorData();
 	void clearDiggHoles();
+	void displayImguiShaderSettings();
 
 	float3 getDataFieldFlow(float3 worldPos, float localGridStepSize = 1.f); // gets normal based on neighboring data cells, based on central difference
 	float3 getDataFieldFlow(int3 pixelIdx, float localGridStepSize = 1.f); // gets normal based on neighboring data cells, based on central difference
@@ -265,6 +263,6 @@ public:
 	bool isWaitingForScannerCooldown() const;
 	void setScannerPowerupState(bool state);
 
-	void relayColorToGraphics();
+	void relayColorToGraphics();	// depricated
 };
 

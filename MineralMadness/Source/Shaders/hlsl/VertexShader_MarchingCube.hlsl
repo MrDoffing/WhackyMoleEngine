@@ -40,14 +40,7 @@ cbuffer camBuffer : register(b1)
 
 cbuffer terrainColor : register(b2)
 {
-    float4 cb_colorFloor[4];
-    float4 cb_colorWall[4];
-    float4 cb_colorCeil[4];
-    float2 cb_colorLimits;
-    float cb_terrainHightInv;
-    float cb_padding;
-    
-    float4 cb_diggHoles[NR_DIGGHOLES];
+    TerrainInfo cb_terrain;
 }
 
 float easeInCubic(float x)
@@ -124,10 +117,10 @@ v2p main(VertexInput vertex, MaterialInput material)
     float drawMoss = 1.f;
     for (int i = 0; i < NR_DIGGHOLES; i++)
     {
-        if (cb_diggHoles[i].w == 0)
+        if (cb_terrain.diggHoles[i].w == 0)
             continue;
         
-        float v = pointInSphere(output.wPos.xyz, cb_diggHoles[i].xyz, cb_diggHoles[i].w);
+        float v = pointInSphere(output.wPos.xyz, cb_terrain.diggHoles[i].xyz, cb_terrain.diggHoles[i].w);
         v = pow(v, 3);
 
         drawMoss = min(drawMoss, v);

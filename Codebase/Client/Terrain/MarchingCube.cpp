@@ -240,6 +240,7 @@ void MarchingCube::fillPipelineInstances()
 void MarchingCube::bindColorBuffer(ConstantBuffer<TerrainColor>& cbuffer)
 {
 	m_pipelineInstance_terrain->setConstantBuffer(2, cbuffer, PipelineStage::Stage_Vertex);
+	m_pipelineInstance_terrain->setConstantBuffer(2, cbuffer, PipelineStage::Stage_Geometry);
 	m_pipelineInstance_terrain->setConstantBuffer(2, cbuffer, PipelineStage::Stage_Fragment);
 }
 

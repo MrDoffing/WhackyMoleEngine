@@ -17,14 +17,13 @@ struct VoronoiPoint {
 
 struct TerrainColor
 {
-	float4 colorFloor[4];
-	float4 colorWall[4];
-	float4 colorCeil[4];
-	float2 colorLimits;
-	float  terrainHightInverted = 0;
-	float  padding = 0;
-
 	float4 diggHoles[NR_DIGGHOLES];
+	float mapHeight;
+	float maxLayers;
+	float detailSetting;    // 1: on, 0: off.
+	float coloringSetting;  // temp debug
+
+	//float padding;
 };
 
 class MarchingCube : public DrawableObject

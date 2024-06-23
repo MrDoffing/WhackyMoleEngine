@@ -1006,46 +1006,10 @@ void SceneManager::update(double dt)
 	{
 		if (ImGui::Begin("GlobalCBuffer", &showGlobalBuffer, ImGuiWindowFlags_AlwaysAutoResize))
 		{
-			float4 cb_test = m_globalCBuffer.getTest();
-			float cb_testArr[4] = { cb_test.x,cb_test.y,cb_test.z,cb_test.w };
-			static float minVal[4] = { 0.f };
-			static float maxVal[4] = { 10.f, 3.f, 3.f, 1 };
-			std::string strArr[4] = { "x", "y", "z", "w" };
-			static bool showSettings = false;
+			m_globalCBuffer.displayImGuiSettings();
 
-			for (int i = 0; i < 4; i++)
-			{
-				float speed = (maxVal[i] - minVal[i]) / 200.f;
-				ImGui::DragFloat(("test_" + strArr[i]).c_str(), &cb_testArr[i], speed, minVal[i], maxVal[i]);
-				if (showSettings)
-				{
-					ImGui::SameLine();
-					if (ImGui::DragFloat(("min" + strArr[i]).c_str(), &minVal[i]))
-					{
-						minVal[i] = min(minVal[i], maxVal[i]);
-					}
-					ImGui::SameLine();
-					if (ImGui::DragFloat(("max" + strArr[i]).c_str(), &maxVal[i]))
-					{
-						maxVal[i] = max(minVal[i], maxVal[i]);
-					}
-				}
+			m_scene.m_mc->displayImguiShaderSettings();
 
-			}
-			ImGui::Checkbox("Show settings", &showSettings);
-			static bool showMaterials = true;
-			if (ImGui::Checkbox("Show pretty materials", &showMaterials))
-			{
-				if (showMaterials)
-				{
-					cb_testArr[3] = 1.f;
-				}
-				else 
-				{
-					cb_testArr[3] = 0.f;
-				}
-			}
-			m_globalCBuffer.getTest() = float4(cb_testArr[0], cb_testArr[1], cb_testArr[2], cb_testArr[3]);
 		}
 	}
 #endif
@@ -1156,8 +1120,6 @@ void SceneManager::createCave()
 		m_caveCreated = true;
 		m_syncedCaveCreated = false;
 	}
-
-	m_globalCBuffer.setMapHeight(caveScale);
 }
 
 SceneManager::SceneManager()

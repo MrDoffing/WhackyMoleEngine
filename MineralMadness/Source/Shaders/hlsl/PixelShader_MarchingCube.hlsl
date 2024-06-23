@@ -22,19 +22,14 @@ struct v2p
     float3 wNormal : WORLD_NORMAL;
     float drawMoss : DRAWMOSS;
     float voxelComponents[NR_VOXEL_COMPONENTS] : VOXELCOMPONENT; // size = nr voxel component
-    float layer : LAYER;
+    int layer : LAYER;
+    int nrLayers : NR_LAYERS;
+
 };
 
 cbuffer terrainColor : register(b2)
 {
-    float4 cb_colorFloor[4];
-    float4 cb_colorWall[4];
-    float4 cb_colorCeil[4];
-    float2 cb_colorLimits;
-    float cb_terrainHightInv;
-    float cb_padding;
-    
-    float4 cb_diggHoles[20];
+    TerrainInfo cb_terrain;
 }
 
 cbuffer globalBuffer : register(b13)
@@ -214,11 +209,11 @@ float3 HSVtoRGB(float3 hsv)
     
     return float3(v, p, q);
 }
-float3 ComplementaryColor(float3 color)
+float3 ComplementaryColor(float3 color, float angle = 0.618033988749895)
 {
     float3 hsv = RGBtoHSV(color.rgb);
     //hsv.x = fmod( hsv.x + 0.5, 1.); // Add 180 degro the hue
-    hsv.x = fmod(hsv.x - 0.618033988749895, 1.0); // Add golden ratio conjugate for a vibrant match. (don't even know what this means but it's something
+    hsv.x = fmod(hsv.x - angle, 1.0); // Add golden ratio conjugate for a vibrant match. (don't even know what this means but it's something
     
     hsv.y = min(hsv.y + 0.4, 0.8); // Increase saturation for vibrancy
     hsv.z = min(hsv.z + 0.1, 1.0); // Increase value slightly
@@ -261,6 +256,27 @@ void pickColorOption(inout float3 color, in float3 otherColor, in int option)
         // very simple. don't think it works well in the blueish area
         color.r = otherColor.r;
     }
+    if (option == 6)
+    {
+        // complement? tried lerping with green. risk of gray :(
+        color = lerp(color, ComplementaryColor(otherColor), 0.7);
+        //color.b *= 0.3;
+    }
+    if (option == 7)
+    {
+        // very simple. works better in the blue area than 5
+        color.r = max(otherColor.r, otherColor.b);
+    }
+    
+    if (option == 8)
+    {
+        // very simple. works better in the blue area than 5
+        color = ComplementaryColor(otherColor); 
+        float3 color2 = ComplementaryColor(otherColor, -0.618033988749895); 
+        if (color.b > color2.b)
+            color = color2;
+    }
+    
     saturate(color);
 }
 
@@ -269,14 +285,14 @@ ColorCalcOutput colorCalcRock(v2p ip)
     float3 rockColor = float3(ip.color); // Base color for the rocks
     float3 mossColor = float3(0.1f, 0.6f, 0.05f); // Color for the moss
     // color experiments
-    pickColorOption(mossColor, rockColor, 2);   // comment out or set option 0 to disable
+    pickColorOption(mossColor, rockColor, (int)cb_terrain.coloringSetting); // comment out or set option 0 to disable
     
     float noiseScale = 3.f; // Scale of the noise
     float mossScale = 1.5f; // Scale of the moss patches
     float rockScale = 1.5f; // Scale of the rock pattern
     
     float mossThreshold = 0.5f; // Threshold to determine moss coverage
-    float heightValue = ip.wPos.y / cb_global.mapHeight;
+    float heightValue = ip.wPos.y / cb_terrain.mapHeight;
     mossThreshold = lerp(.5f, .4f, heightValue);
     float angleValue = dot(float3(0, 1, 0), ip.wNormal);
     angleValue = angleValue * 0.5f + 0.5f; // map from [-1,1] to [0,1]
@@ -286,7 +302,7 @@ ColorCalcOutput colorCalcRock(v2p ip)
     float3 fragPos = ip.wPos.xyz;
     float3 scaledPos = fragPos * noiseScale;
 
-    float layerInfluence = ip.layer / cb_global.test.x;
+    const float layerInfluence = ip.layer / cb_terrain.maxLayers;
     float mossTexture = fbm(scaledPos * mossScale);
     
     float thresholdLeft = 1 - mossThreshold;
@@ -299,7 +315,7 @@ ColorCalcOutput colorCalcRock(v2p ip)
             const float fuzzScale = 20;
             float fuzz = smoothNoise(scaledPos * mossScale * fuzzScale);
             const float layerDropoff = 0.25f;
-            if (fuzz < 0.5 + layerInfluence * layerDropoff * cb_global.test.z)
+            if (fuzz < 0.5 + layerInfluence * layerDropoff)
             {
                 clip(-1);
             }
@@ -315,7 +331,7 @@ ColorCalcOutput colorCalcRock(v2p ip)
             clip(-1);
         }
     }
-    mossTexture = lerp(mossTexture, float3(1, 1, 1), 0.1);  // brighten.
+    mossTexture = lerp(mossTexture, float3(1, 1, 1), 0.1); // brighten.
     //mossTexture = stepify(mossTexture, 6);
     
     // calc rock (maybe move to function    
@@ -376,17 +392,20 @@ DeferredViews main(v2p ip)
     views.emission = float4(0, 0, 0, 1.f);
     views.vposition = ip.vPos;
     
-    if (cb_global.test.w == 0.f)
+    
+    if (cb_terrain.detailSetting == 0.f)
     {
         return views;
     }
-    
+        
     ColorCalcOutput material = (ColorCalcOutput) 0;
-    ip.drawMoss *= ip.voxelComponents[0] + ip.voxelComponents[1];       // scale with suitable components. This also makes sure no extra layers are present in other materials. IF we want extra layers in another material this might need change...
-    material = material.add(colorCalcRock(ip).mul(ip.voxelComponents[0] + ip.voxelComponents[1]));  // Extra layer clipping is done here. Keep this first to save some work.
+    ip.drawMoss *= ip.voxelComponents[0] + ip.voxelComponents[1]; // scale with suitable components. This also makes sure no extra layers are present in other materials. IF we want extra layers in another material this might need change...
+    material = material.add(colorCalcRock(ip).mul(ip.voxelComponents[0] + ip.voxelComponents[1])); // Extra layer clipping is done here. Keep this first to save some work.
     material = material.add(colorCalcFoam(ip).mul(ip.voxelComponents[3]));
     
     views.albedo = float4(material.albedo, 1.f);
     views.roughness = material.roughness;
+    //if (ip.layer == ip.nrLayers-1)
+        //views.emission = views.albedo * 0.2;
     return views;
 }

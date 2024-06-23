@@ -27,10 +27,8 @@ struct g2p
     float3 wNormal : WORLD_NORMAL;
     float drawMoss : DRAWMOSS;
     float voxelComponents[NR_VOXEL_COMPONENTS] : VOXELCOMPONENT; // size = nr voxel component
-    float layer : LAYER;
-    //float3 hNormal : SCREEN_NORMAL;
-    
-
+    int layer : LAYER;
+    int nrLayers : NR_LAYERS;
 };
 g2p makeVertex(v2g other)
 {
@@ -56,6 +54,11 @@ cbuffer camBuffer : register(b1)
 {
     CameraMatrices cb_camMatrices;
 };
+
+cbuffer terrainBuffer : register(b2)
+{
+    TerrainInfo cb_terrain;
+}
 
 cbuffer globalBuffer : register(b13)
 {
@@ -87,9 +90,9 @@ void main(
 	inout TriangleStream<g2p> output
 )
 {
-    if (cb_global.test.w != 0)
+    if (cb_terrain.detailSetting == 1)
     {
-        uint nrLayers = clamp((uint) cb_global.test.x, 1, MAX_LAYERS);
+        uint nrLayers = clamp((uint) cb_terrain.maxLayers, 1, MAX_LAYERS);
         // LoD
         if (nrLayers > 1.f)
         {
@@ -104,17 +107,16 @@ void main(
             for (uint iTri = 0; iTri < 3; iTri++)
             {
                 g2p vertex = makeVertex(input[iTri]);
-                float layerDistance = 0.05f / nrLayers;
-                layerDistance *= cb_global.test.y;
+                float layerDistance = 0.05f / (float)nrLayers;
+                //layerDistance *= cb_global.test.y;
                 
                 //layerDistance += abs(sin(cb_global.time * 6)) * 0.01; // partey
                 vertex.wPos += float4(vertex.wNormal * layerDistance * iLayer, 0.f);
-                vertex.vPos = mul(vertex.wPos, cb_camMatrices.viewMatrix);
-                
+                vertex.vPos = mul(vertex.wPos, cb_camMatrices.viewMatrix);                
                 vertex.hPos = mul(vertex.vPos, cb_camMatrices.projMatrix); // homogenous space
 
                 vertex.layer = iLayer;
-
+                vertex.nrLayers = nrLayers;
                 output.Append(vertex);
 
             }
@@ -127,6 +129,7 @@ void main(
     {
         g2p vertex = makeVertex(input[i]);
         vertex.layer = 0;
+        vertex.nrLayers = 0;
         output.Append(vertex);
     }
 }

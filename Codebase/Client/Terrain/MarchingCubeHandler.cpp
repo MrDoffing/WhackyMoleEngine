@@ -260,37 +260,16 @@ void MarchingCubeHandler::init(int sizeX, int sizeY, int sizeZ, float scale)
 
 void MarchingCubeHandler::initTerrainColorData()
 {
-	m_terrainColorData.colorFloor[0] = float4(171.f / 255.f, 148.f / 255.f, 122.f / 255.f, 1);
-	m_terrainColorData.colorWall[0] = float4(150.f / 255.f, 108.f / 255.f, 100.f / 255.f, 1);
-	m_terrainColorData.colorCeil[0] = float4(98.f / 255.f, 85.f / 255.f, 101.f / 255.f, 1);
-	static float bonusColor[3][4] = { 251.f / 255.f, 185.f / 255.f, 84.f / 255.f, 1,
-									  190.f / 255.f, 173.f / 255.f, 224.f / 255.f, 1,
-									  240.f / 255.f, 79.f / 255.f, 120.f / 255.f, 1 };
-	static float interpValue = 0.75f;
-
-	float4 colorFloat4[3];
-	for (size_t i = 0; i < 3; i++)
-	{
-		colorFloat4[i] = float4(bonusColor[i][0], bonusColor[i][1], bonusColor[i][2], 1);
-	}
-
-	for (size_t i = 0; i < 3; i++)
-	{
-		m_terrainColorData.colorFloor[i + 1] = m_terrainColorData.colorFloor[0] * Lerp(float4(1, 1, 1, 1), colorFloat4[i], interpValue);
-		m_terrainColorData.colorWall[i + 1] = m_terrainColorData.colorWall[0] * Lerp(float4(1, 1, 1, 1), colorFloat4[i], interpValue);
-		m_terrainColorData.colorCeil[i + 1] = m_terrainColorData.colorCeil[0] * Lerp(float4(1, 1, 1, 1), colorFloat4[i], interpValue);
-	}
-	m_terrainColorData.colorLimits = float2(0.663f, 0.461f);
-	m_terrainColorData.terrainHightInverted = 1 / getScale().y;
-
+	m_cbuffer_terrainColor.mapHeight = getScale().y;
+	m_cbuffer_terrainColor.maxLayers = 10;		// todo: set in settings
+	m_cbuffer_terrainColor.detailSetting = 1;	// todo: set in settings
+	m_cbuffer_terrainColor.coloringSetting = 7; // temp?
 	for (int i = 0; i < NR_DIGGHOLES; i++)
 	{
 		m_cbuffer_terrainColor.diggHoles[i] = float4(0.f);
 	}
 
-	m_cbuffer_terrainColor.set(m_terrainColorData);
 	m_cbuffer_terrainColor.updateBuffer();
-
 }
 
 void MarchingCubeHandler::_update(double dt)
@@ -360,8 +339,6 @@ void MarchingCubeHandler::_update(double dt)
 	//		}
 	//	}
 	//}
-
-	relayColorToGraphics();
 
 	switch (m_scanningState)
 	{
@@ -480,29 +457,6 @@ float easeInCubic(float x)
 {
 	return x * x;
 }
-float3 MarchingCubeHandler::getTerrainColorFromLocalPosition(float3 localPosition, float3 normal)
-{
-	float4 retCol4;
-	const TerrainColor& data = m_cbuffer_terrainColor;
-
-	// set color while position and normal is in worldSpace
-	int colorIndex = Clamp<int>((int)(3 - floor(localPosition.y * 4)), 0, 3);
-	float angle = normal.Dot(float3::Up);
-	if (angle > data.colorLimits.x)
-		retCol4 = data.colorFloor[colorIndex];
-	else if (angle > data.colorLimits.y)
-	{
-		float inter = (angle - data.colorLimits.y) / (data.colorLimits.x - data.colorLimits.y);
-		if (inter < 0.5f)
-			retCol4 = Lerp<float4>(data.colorCeil[colorIndex], data.colorWall[colorIndex], Clamp<float>(easeInCubic(inter * 2), 0, 1));
-		else
-			retCol4 = Lerp<float4>(data.colorWall[colorIndex], data.colorFloor[colorIndex], Clamp<float>(easeInCubic(inter * 2 - 1), 0, 1));
-	}
-	else
-		retCol4 = data.colorCeil[colorIndex];
-
-	return float3(retCol4.x, retCol4.y, retCol4.z);
-}
 
 void MarchingCubeHandler::eraseDecor_sphere(float3 worldPos, float radius)
 {
@@ -575,6 +529,25 @@ void MarchingCubeHandler::clearDiggHoles()
 {
 	for (int i = 0; i < NR_DIGGHOLES; i++)
 		m_cbuffer_terrainColor.diggHoles[i].w = 0.f;
+}
+
+void MarchingCubeHandler::displayImguiShaderSettings()
+{
+	bool detailSetting = m_cbuffer_terrainColor.detailSetting == 1.f;
+	if (ImGui::Checkbox("", &detailSetting))
+	{
+		m_cbuffer_terrainColor.detailSetting = detailSetting ? 1.f : 0.f;
+	}
+
+	ImGui::SameLine();
+	if (ImGui::TreeNode("Fancy Terrain"))
+	{
+		ImGui::PushItemWidth(150);
+		ImGui::DragFloat("Max layers", &m_cbuffer_terrainColor.maxLayers, 1, 1, 10);
+		ImGui::DragFloat("Color setting", &m_cbuffer_terrainColor.coloringSetting, 1, 1, 10);	
+		ImGui::PopItemWidth();
+		ImGui::TreePop();
+	}
 }
 
 float3 MarchingCubeHandler::getDataFieldFlow(float3 worldPos, float localGridStepSize)
@@ -2007,19 +1980,19 @@ void MarchingCubeHandler::relayColorToGraphics()
 	float4 color;
 	float height = getScale().y;
 	float cameraHeight = Graphics::getInstance()->getActiveCamera().getPosition().y;
-	float portion = cameraHeight / height;
+	/*float portion = cameraHeight / height;
 	portion = Clamp(portion * 4, 0.f, 3.99f);
 
 	int index = 3 - (int)portion;
-	float rest = 1 - fmodf(portion, 1);
+	float rest = 1 - fmodf(portion, 1);*/
 
-	if (rest < 0.8f || index == 3)
-		color = m_terrainColorData.colorCeil[index];
-	else
-	{
-		color = Lerp(m_terrainColorData.colorCeil[index], m_terrainColorData.colorCeil[index + 1], Map(rest, 0.8f, 1.f, 0.f, 1.f));
-	}
-
+	//if (rest < 0.8f || index == 3)
+	//	color = m_terrainColorData.colorCeil[index];
+	//else
+	//{
+	//	color = Lerp(m_terrainColorData.colorCeil[index], m_terrainColorData.colorCeil[index + 1], Map(rest, 0.8f, 1.f, 0.f, 1.f));
+	//}
+	color = float4(1, 0, 1, 0);
 	Graphics::getInstance()->setFogColor(float3(color.x, color.y, color.z));
 }
 
