@@ -7,14 +7,12 @@
 #include "NetworkIdSystem.h"
 #include "GameServer.h"
 
-#include "isteammatchmaking.h"
+#include "LobbyManager.h"
 
 #define CLIENT_TICK_RATE 60.0
 
 typedef DataStream ServerPacket;
 typedef DataStream LobbyPacket;
-
-typedef CSteamID CLobbyID;
 
 class Client : ServerConnection {
 public:
@@ -26,16 +24,7 @@ private:
 	Client();
 	~Client();
 
-	std::unique_ptr<GameServer> m_gameServer;
-
-	/* Lobby */
-	SteamAPICall_t m_steamCall_joinLobby = k_uAPICallInvalid;
-	static const uint64 INVALID_LOBBY_ID = 0u;
-	NetShared::LobbyCreationInfo m_activeLobbyCreationInfo;
-	CLobbyID m_activeLobbyId; // steam lobby id of joined lobby
-	STEAM_CALLBACK(Client, OnLobbyCreated,  LobbyCreated_t);
-	STEAM_CALLBACK(Client, OnLobbyEnter,  LobbyEnter_t);
-	STEAM_CALLBACK(Client, OnLobbyDataUpdate, LobbyDataUpdate_t);
+	LobbyManager m_lobbyManager;
 
 	// -- General networking variables -
 
@@ -104,8 +93,6 @@ public:
 
 	void imguiProperties();
 	void imguiNetworkStats();
-
-	void startGameServer();
 
 	// -- General network functions --
 

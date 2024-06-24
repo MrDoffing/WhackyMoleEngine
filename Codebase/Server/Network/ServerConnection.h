@@ -23,7 +23,7 @@ private:
 
 	// client connection state
 	// All connection changes are handled through this callback
-	STEAM_CALLBACK(ServerConnection, onNetConnectionStatusChanged, SteamNetConnectionStatusChangedCallback_t);
+	//STEAM_CALLBACK(ServerConnection, onNetConnectionStatusChanged, SteamNetConnectionStatusChangedCallback_t);
 
 public:
 	/*

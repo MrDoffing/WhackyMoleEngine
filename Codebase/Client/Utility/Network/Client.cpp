@@ -31,76 +31,6 @@ Client::~Client()
 {
 }
 
-void Client::OnLobbyCreated(LobbyCreated_t* pCallback)
-{
-	CLobbyID lobbyId = CSteamID(pCallback->m_ulSteamIDLobby);
-	switch (pCallback->m_eResult)
-	{
-	case EResult::k_EResultOK:
-		ErrorLogger::log("(Client::OnLobbyCreated) Lobby created. LobbyId: " + std::to_string(pCallback->m_ulSteamIDLobby));
-		startGameServer();
-		SteamMatchmaking()->SetLobbyGameServer(lobbyId, INADDR_ANY, SERVER_PORT, lobbyId);
-		SteamMatchmaking()->SetLobbyData(lobbyId, "name", wstr2str(m_activeLobbyCreationInfo.name).c_str()); // string
-		SteamMatchmaking()->SetLobbyData(lobbyId, "gamemode", std::to_string((int)m_activeLobbyCreationInfo.gamemode).c_str()); // int
-		SteamMatchmaking()->SetLobbyData(lobbyId, "isCustom", std::to_string((int)m_activeLobbyCreationInfo.isCustom).c_str()); // bool
-		break;
-	case EResult::k_EResultNoConnection:
-		ErrorLogger::logWarning("(Client::OnLobbyCreated) Returned with failure (No Connection)!");
-		break;
-	case EResult::k_EResultTimeout:
-		ErrorLogger::logWarning("(Client::OnLobbyCreated) Returned with failure (Timeout)!");
-		break;
-	case EResult::k_EResultFail:
-		ErrorLogger::logWarning("(Client::OnLobbyCreated) Returned with failure (Fail)!");
-		break;
-	case EResult::k_EResultAccessDenied:
-		ErrorLogger::logWarning("(Client::OnLobbyCreated) Returned with failure (Denied)!");
-		break;
-	case EResult::k_EResultLimitExceeded:
-		ErrorLogger::logWarning("(Client::OnLobbyCreated) Returned with failure (Limit Exceeded)!");
-		break;
-	default:
-		break;
-	}
-}
-
-void Client::OnLobbyEnter(LobbyEnter_t* pCallback)
-{
-	bool isServerHost = (m_gameServer.get() != nullptr);
-	switch (pCallback->m_EChatRoomEnterResponse)
-	{
-	case k_EChatRoomEnterResponseSuccess:
-		m_gameState = ClientGameState::lobby;
-		m_activeLobbyId = pCallback->m_ulSteamIDLobby;
-		// Need to set if player or spectator.
-		// m_clientType = ?
-
-		if (!isServerHost) {
-			// Connect to game server
-			CSteamID lobbyOwnerSteamId = SteamMatchmaking()->GetLobbyOwner(pCallback->m_ulSteamIDLobby);
-			ServerConnection::connect(lobbyOwnerSteamId);
-		}
-
-		break;
-	case k_EChatRoomEnterResponseError:
-		ErrorLogger::logWarning("(Client::onLobbyEnter) Failed entering lobby!");
-		break;
-	default:
-		LOG_ERROR("LobbyEnter_t callback returned invalid enter response!");
-		break;
-	}
-}
-
-void Client::OnLobbyDataUpdate(LobbyDataUpdate_t* pCallback)
-{
-	if (pCallback->m_bSuccess) {
-		ErrorLogger::log("(Client::OnLobbyDataUpdate) Lobby data update received. LobbyId: " + std::to_string(pCallback->m_ulSteamIDLobby) + " MemberId: " + std::to_string(pCallback->m_ulSteamIDMember));
-	}
-	else {
-		ErrorLogger::logWarning("(Client::OnLobbyDataUpdate) Lobby data update is invalid!");
-	}
-}
-
 void Client::clearReadySet()
 {
 	for (size_t i = 0; i < m_readySet.size(); i++)
@@ -398,10 +328,6 @@ ServerPacket Client::createServerMessage(ClientToServer::ServerMessage id)
 void Client::sendServerMessage(ClientToServer::ServerMessage id, bool reliable)
 {
 	send((INT32)id, reliable);
-}
-void Client::startGameServer()
-{
-	m_gameServer = std::make_unique<GameServer>();
 }
 
 void Client::sendServerMessage(ServerPacket& packet, bool reliable)
@@ -1013,13 +939,7 @@ bool Client::updateCountDown(double dt)
 
 void Client::joinLobby(CLobbyID lobbyId)
 {
-	if (lobbyId.IsValid() && lobbyId.IsLobby()) {
-		SteamMatchmaking()->JoinLobby(lobbyId);
-		ErrorLogger::log("(Client::joinLobby) joining lobby: " + std::to_string(lobbyId.ConvertToUint64()));
-	}
-	else {
-		ErrorLogger::log("(Client::joinLobby) Lobby Id invalid: " + std::to_string(lobbyId.ConvertToUint64()));
-	}
+	m_lobbyManager.joinLobby(lobbyId);
 
 	/* OLD NETWORKING CODE */
 	//sendServerMessage<LobbyID>(ClientToServer::ServerMessage::JoinLobby, id);
@@ -1033,17 +953,7 @@ void Client::spectateLobby(LobbyID id)
 
 void Client::leaveLobby()
 {
-	CLobbyID lobbyId = m_activeLobbyId;
-	if (lobbyId.IsValid() && lobbyId.IsLobby()) {
-		ErrorLogger::log("(Client::leaveLobby) Leaving lobby: " + std::to_string(lobbyId.ConvertToUint64()));
-		SteamMatchmaking()->LeaveLobby(lobbyId);
-		lobbyId = k_steamIDNil;
-		if (m_gameState == ClientGameState::lobby)
-			m_gameState = ClientGameState::lobbyList; // go back to lobby list
-	}
-	else {
-		ErrorLogger::log("(Client::leaveLobby) Lobby Id invalid: " + std::to_string(lobbyId.ConvertToUint64()));
-	}
+	m_lobbyManager.leaveLobby();
 
 	/* OLD NETWORKING CODE */
 	//sendLobbyMessage(ClientToServer::LobbyMessage::LeaveLobby);
@@ -1051,9 +961,7 @@ void Client::leaveLobby()
 
 void Client::createLobby(NetShared::LobbyCreationInfo lobbyCreationInfo, bool autoJoin/*UNUSED*/)
 {
-	m_activeLobbyCreationInfo = lobbyCreationInfo;
-	ELobbyType lobbyType = (lobbyCreationInfo.isPrivate ? ELobbyType::k_ELobbyTypePrivate : ELobbyType::k_ELobbyTypePublic);
-	SteamAPICall_t call = SteamMatchmaking()->CreateLobby(lobbyType, (int)lobbyCreationInfo.playerCapacity);
+	m_lobbyManager.createLobby(lobbyCreationInfo);
 
 	/* OLD NETWORKING CODE */
 	//ServerPacket packet = createServerMessage(ClientToServer::ServerMessage::CreateLobby);
