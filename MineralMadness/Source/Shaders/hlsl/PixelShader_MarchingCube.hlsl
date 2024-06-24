@@ -22,7 +22,7 @@ struct v2p
     float3 wNormal : WORLD_NORMAL;
     float drawMoss : DRAWMOSS;
     float voxelComponents[NR_VOXEL_COMPONENTS] : VOXELCOMPONENT; // size = nr voxel component
-    float displacement : DISPLACEMENT;
+    float4 displacement : DISPLACEMENT;
     int layer : LAYER;
     int nrLayers : NR_LAYERS;
 
@@ -279,7 +279,7 @@ ColorCalcOutput colorCalcRock(v2p ip)
     float3 mossColor = float3(0.1f, 0.6f, 0.05f); // Color for the moss
     // color experiments
     pickColorOption(mossColor, rockColor, (int)cb_terrain.coloringSetting); // comment out or set option 0 to disable
-    mossColor *= clamp(ip.displacement, 0.3, 1);
+    mossColor *= clamp(ip.displacement.w, 0.5, 1); 
     
     float noiseScale = 3.f; // Scale of the noise
     float mossScale = 1.5f; // Scale of the moss patches
@@ -293,7 +293,7 @@ ColorCalcOutput colorCalcRock(v2p ip)
     mossThreshold = lerp(0.7f, mossThreshold, angleValue);
     //mossScale = lerp(5.f, 1.5f, heightValue);
     
-    float3 fragPos = ip.wPos.xyz;
+    float3 fragPos = ip.wPos.xyz - ip.displacement.xyz;  // so that the "same" moss is moved.
     float3 scaledPos = fragPos * noiseScale;
 
     const float layerInfluence = ip.layer / cb_terrain.maxLayers;

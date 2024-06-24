@@ -27,7 +27,7 @@ struct g2p
     float3 wNormal : WORLD_NORMAL;
     float drawMoss : DRAWMOSS;
     float voxelComponents[NR_VOXEL_COMPONENTS] : VOXELCOMPONENT; // size = nr voxel component
-    float displacement : DISPLACEMENT;
+    float4 displacement : DISPLACEMENT;
     int layer : LAYER;
     int nrLayers : NR_LAYERS;
 };
@@ -87,6 +87,36 @@ float getNrLayers(float distance, float layerSettings)
     return nrLayers;
 }
 
+float4 calcDisplacement(float3 vertexPos, float3 vertexNorm)
+{
+    float4 displacement = float4(0, 0, 0, 1);
+    for (int i = 0; i < 20; i++)
+    {
+        float4 sphere = cb_terrain.displaceSpheres[i];
+
+        float dist = pointInSphere(vertexPos.xyz, sphere.xyz, sphere.w);
+        float power = 0.5;
+        if (i == 0)             // excagerate for own player.
+            power = 2.f;
+        dist = pow(dist, power); // TBD
+        if (dist < displacement.w)
+        {
+            displacement.xyz = vertexPos.xyz - sphere.xyz;
+            displacement.xyz = normalize(displacement.xyz);
+            displacement.w = dist;
+        }
+    }
+    if (displacement.w < 1)
+    {
+        float3 temp = cross(vertexNorm, displacement.xyz);
+        temp = -cross(vertexNorm, temp);
+        temp *= 3.5;
+        displacement.xyz = temp * 1.5;
+        displacement.xyz *= 0.8;
+    }
+    return displacement;
+}
+
 [maxvertexcount(3 * MAX_LAYERS)]
 void main(
 	triangle v2g input[3] : SV_POSITION,
@@ -104,15 +134,6 @@ void main(
             nrLayers = clamp(nrLayers, 1, MAX_LAYERS);
         }
         
-        float4 averagePos = (input[0].wPos + input[0].wPos + input[0].wPos) / 3.f;
-        float3 displacement = float3(1, 0, 0);
-        for (int i = 0; i < 20; i++)
-        {
-            const float4 sphere = cb_terrain.displaceSpheres[i];
-            float dist = pointInSphere(averagePos.xyz, sphere.xyz, sphere.w * 1.);
-            dist = pow(dist, 0.5); // TBD
-            displacement.x = min(displacement.x, dist);
-        }
         
         // reverse order to render top layer first, small optimization
         for (uint iLayer = nrLayers - 1; iLayer > 0; iLayer--)
@@ -121,17 +142,21 @@ void main(
             {
                 g2p vertex = makeVertex(input[iTri]);
                 float layerDistance = 0.07f / (float) nrLayers;
-                layerDistance *= displacement.x;
-                //layerDistance *= cb_global.test.y;
+                float4 displacement = calcDisplacement(vertex.wPos.xyz, vertex.wNormal);
                 
+                displacement.xyz -= vertex.wNormal * (0.1) * iLayer * (1 - displacement.w);
+                displacement.xyz *= layerDistance * iLayer * (1 - displacement.w);
                 //layerDistance += abs(sin(cb_global.time * 6)) * 0.01; // partey
+                
                 vertex.wPos += float4(vertex.wNormal * layerDistance * iLayer, 0.f);
+                vertex.wPos.xyz += displacement.xyz;
+                
                 vertex.vPos = mul(vertex.wPos, cb_camMatrices.viewMatrix);
                 vertex.hPos = mul(vertex.vPos, cb_camMatrices.projMatrix); // homogenous space
 
                 vertex.layer = iLayer;
                 vertex.nrLayers = nrLayers;
-                vertex.displacement = displacement.x;
+                vertex.displacement = displacement;
                 output.Append(vertex);
 
             }
@@ -145,7 +170,7 @@ void main(
         g2p vertex = makeVertex(input[i]);
         vertex.layer = 0;
         vertex.nrLayers = 0;
-        vertex.displacement = 1;
+        vertex.displacement = float4(0, 0, 0, 1);
 
         output.Append(vertex);
     }

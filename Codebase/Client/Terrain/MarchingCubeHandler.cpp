@@ -529,20 +529,20 @@ void MarchingCubeHandler::addDiggHole(float3 worldPos, float radius)
 void MarchingCubeHandler::updateMossDisplacements()
 {
 	std::vector<float4> places;
-	float3 player = getScene()->getPlayer().getCenterPosition();
-	places.push_back(float4(player.x, player.y, player.z, 1.));
-
-	const std::vector<std::shared_ptr<BotPlayer>>* botPlayers = getScene()->getGameObjects<BotPlayer>();
-	for (auto& item : *botPlayers)
-		places.push_back(float4(item->getPosition().x, item->getPosition().y, item->getPosition().z, 0.5));
+	float3 player = getScene()->getPlayer().getPosition();
+	places.push_back(float4(player.x, player.y - 0.2f, player.z, 0.35));
 
 	const std::vector<std::shared_ptr<EnemyPlayer>>* enemies = getScene()->getGameObjects<EnemyPlayer>();
 	for (auto& item : *enemies)
-		places.push_back(float4(item->getPosition().x, item->getPosition().y, item->getPosition().z, 0.5));
+		places.push_back(float4(item->getPosition().x, item->getPosition().y - 0.2f, item->getPosition().z, 0.35));
+
+	const std::vector<std::shared_ptr<BotPlayer>>* botPlayers = getScene()->getGameObjects<BotPlayer>();
+	for (auto& item : *botPlayers)
+		places.push_back(float4(item->getPosition().x, item->getPosition().y - 0.2f, item->getPosition().z, 0.35));
 
 	const std::vector<std::shared_ptr<Dynamite>>* dynamites = getScene()->getGameObjects<Dynamite>();
 	for (auto& item : *dynamites)
-		places.push_back(float4(item->getPosition().x, item->getPosition().y, item->getPosition().z, 0.4));
+		places.push_back(float4(item->getPosition().x, item->getPosition().y, item->getPosition().z, 0.3));
 
 
 
