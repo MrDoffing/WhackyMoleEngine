@@ -24,7 +24,7 @@ private:
 
 	// client connection state
 	// All connection changes are handled through this callback
-	STEAM_GAMESERVER_CALLBACK(ServerManagerP2P, onNetConnectionStatusChanged, SteamNetConnectionStatusChangedCallback_t);
+	STEAM_CALLBACK(ServerManagerP2P, onNetConnectionStatusChanged, SteamNetConnectionStatusChangedCallback_t);
 
 public:
 	static std::string prettyPrintBytes(float bytes);

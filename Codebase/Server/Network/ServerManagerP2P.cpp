@@ -1,6 +1,5 @@
 #include "pch.h"
 #include "ServerManagerP2P.h"
-#include "ErrorLogger.h"
 
 bool ServerManagerP2P::findClient(CSteamID clientId, std::shared_ptr<ClientConnection>& client) const
 {
@@ -58,7 +57,7 @@ void ServerManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 	ESteamNetworkingConnectionState eOldState = pCallback->m_eOldState;
 	ESteamNetworkingConnectionState eNewState = info.m_eState;
 
-	ErrorLogger::log("(ServerManagerP2P::onNetConnectionStatusChanged) Connection " + std::to_string(pCallback->m_hConn) + " changed to state " + std::to_string(eNewState));
+	LOG_MESSAGE("Connection " + std::to_string(pCallback->m_hConn) + " changed to state " + std::to_string(eNewState));
 
 	// Check if a client has connected
 	if (info.m_hListenSocket &&
@@ -69,7 +68,7 @@ void ServerManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 		EResult res = SteamNetworkingSockets()->AcceptConnection(hConn);
 		if (res != k_EResultOK)
 		{
-			std::cout << "Accept Connection Failed. Code: " << info.m_eEndReason << std::endl;
+			LOG_WARNING("Accept connection failed. Code: " + std::to_string(info.m_eEndReason));
 			SteamNetworkingSockets()->CloseConnection(hConn, k_ESteamNetConnectionEnd_AppException_Generic, "Failed to accept connection", false);
 		}
 	}
@@ -80,7 +79,7 @@ void ServerManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 		// Handle disconnect
 		std::shared_ptr<ClientConnection> client;
 		if (findClient(hConn, client)) {
-			std::cout << "Client Connection Failed. Code: " << info.m_eEndReason << std::endl;
+			LOG_MESSAGE("Client connection failed. Code: " + std::to_string(info.m_eEndReason));
 			client->disconnect();
 		}
 	}
@@ -90,7 +89,7 @@ void ServerManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 		// Handle disconnect
 		std::shared_ptr<ClientConnection> client;
 		if (findClient(hConn, client)) {
-			std::cout << "Client Connection Closed. Code: " << info.m_eEndReason << std::endl;
+			LOG_MESSAGE("Client connection closed. Code: " + std::to_string(info.m_eEndReason));
 			onDisconnect(client);
 			client->disconnect();
 		}
@@ -102,7 +101,7 @@ void ServerManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 		// Handle disconnect
 		std::shared_ptr<ClientConnection> client;
 		if (findClient(hConn, client)) {
-			std::cout << "Client Connection Failed. Code: " << info.m_eEndReason << std::endl;
+			LOG_WARNING("Client connection failed. Code: " + std::to_string(info.m_eEndReason));
 			client->disconnect();
 		}
 	}
@@ -113,19 +112,19 @@ void ServerManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 		// Handle disconnect
 		std::shared_ptr<ClientConnection> client;
 		if (findClient(hConn, client)) {
-			std::cout << "Client Connection Closed. Code: " << info.m_eEndReason << std::endl;
+			LOG_WARNING("Client connection closed. Code: " + std::to_string(info.m_eEndReason));
 			onDisconnect(client);
 			client->disconnect();
 		}
 	}
 	// Check if client has connected successfully
-	else if (eOldState == k_ESteamNetworkingConnectionState_Connecting &&
+	else if ((eOldState == k_ESteamNetworkingConnectionState_Connecting || eOldState == k_ESteamNetworkingConnectionState_FindingRoute) &&
 		eNewState == k_ESteamNetworkingConnectionState_Connected)
 	{
 		CSteamID id = info.m_identityRemote.GetSteamID();
 		std::shared_ptr<ClientConnection> client = std::make_shared<ClientConnection>(id, hConn);
 		m_clients.push_back(client);
-		std::cout << "Client Connected. SteamID: " << id.ConvertToUint64() << " ClientID: " << client->getId() << std::endl;
+		LOG_MESSAGE("Client connected. SteamID: " + std::to_string(id.ConvertToUint64()) + " ClientID: " + std::to_string(client->getId()));
 
 		// send client id to client
 		DataStream clientIdMessage;
@@ -147,7 +146,7 @@ void ServerManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 			"ClosedByPeer",
 			"ProblemDetectedLocally"
 		};
-		ErrorLogger::logWarning("Unhandled Connection Status Change: " + stateAsString[(int)eOldState] + " -> " + stateAsString[(int)eNewState]);
+		LOG_WARNING("Unhandled Connection Status Change: " + stateAsString[(int)eOldState] + " -> " + stateAsString[(int)eNewState]);
 	}
 }
 

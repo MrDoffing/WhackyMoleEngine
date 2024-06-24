@@ -84,54 +84,43 @@ void ClientManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 	LOG_MESSAGE("Connection " + std::to_string(pCallback->m_hConn) + " changed to state " + std::to_string(eNewState));
 
 	//-----------------------------------------------------------------------------
-	// Triggered when a server rejects our connection (when connecting)
+	// Triggered when a server rejects our connection (when connecting or connected)
 	//-----------------------------------------------------------------------------
-	if (eOldState == k_ESteamNetworkingConnectionState_Connecting &&
-		eNewState == k_ESteamNetworkingConnectionState_ClosedByPeer)
+	if (eNewState == k_ESteamNetworkingConnectionState_ClosedByPeer)
 	{
 		// close the connection with the server
 		SteamNetworkingSockets()->CloseConnection(hConn, info.m_eEndReason, nullptr, false);
-		LOG_MESSAGE("Server connection closed while connecting (ClosedByPeer). Code: " + std::to_string(info.m_eEndReason));
-		onConnectAttemptFailure();
-	}
-	//-----------------------------------------------------------------------------
-	// Triggered when a server rejects our connection (when connected)
-	//-----------------------------------------------------------------------------
-	else if (eOldState == k_ESteamNetworkingConnectionState_Connected &&
-		eNewState == k_ESteamNetworkingConnectionState_ClosedByPeer)
-	{
-		// failed, error out
-		SteamNetworkingSockets()->CloseConnection(hConn, info.m_eEndReason, nullptr, false);
-		LOG_MESSAGE("Server connection closed when connected (ClosedByPeer). Code: " + std::to_string(info.m_eEndReason));
-		if (hConn == m_hServerConnection) // should always be true
-			m_hServerConnection = k_HSteamNetConnection_Invalid;
-		onDisconnect();
+		LOG_MESSAGE("Server connection closed (ClosedByPeer). Code: " + std::to_string(info.m_eEndReason));
+		if (eOldState == k_ESteamNetworkingConnectionState_Connected)
+			onDisconnect();
+		else if (eOldState == k_ESteamNetworkingConnectionState_Connecting || eOldState == k_ESteamNetworkingConnectionState_FindingRoute)
+			onConnectAttemptFailure();
 	}
 	//-----------------------------------------------------------------------------
 	// Triggered if our connection to the server fails
 	//-----------------------------------------------------------------------------
-	else if ((eOldState == k_ESteamNetworkingConnectionState_Connecting || eOldState == k_ESteamNetworkingConnectionState_Connected) &&
-		eNewState == k_ESteamNetworkingConnectionState_ProblemDetectedLocally)
+	else if (eNewState == k_ESteamNetworkingConnectionState_ProblemDetectedLocally)
 	{
 		// failed, error out
 		SteamNetworkingSockets()->CloseConnection(hConn, info.m_eEndReason, nullptr, false);
 		LOG_MESSAGE("Server connection closed (ProblemDetectedLocally). Code: " + std::to_string(info.m_eEndReason));
 		if (hConn == m_hServerConnection) // should always be true
 			m_hServerConnection = k_HSteamNetConnection_Invalid;
-		onDisconnect();
+		if (eOldState == k_ESteamNetworkingConnectionState_Connected)
+			onDisconnect();
+		else if (eOldState == k_ESteamNetworkingConnectionState_Connecting || eOldState == k_ESteamNetworkingConnectionState_FindingRoute)
+			onConnectAttemptFailure();
 	}
 	//-----------------------------------------------------------------------------
 	// Triggered if attempting connecting to server
 	//-----------------------------------------------------------------------------
-	else if (eOldState == k_ESteamNetworkingConnectionState_None &&
-		info.m_eState == k_ESteamNetworkingConnectionState_Connecting) {
+	else if (eNewState == k_ESteamNetworkingConnectionState_Connecting || eNewState == k_ESteamNetworkingConnectionState_FindingRoute) {
 		// wait for response
 	}
 	//-----------------------------------------------------------------------------
 	// Triggered if our connection to the server succeeds
 	//-----------------------------------------------------------------------------
-	else if (eOldState == k_ESteamNetworkingConnectionState_Connecting &&
-		eNewState == k_ESteamNetworkingConnectionState_Connected)
+	else if (eNewState == k_ESteamNetworkingConnectionState_Connected)
 	{
 		LOG_MESSAGE("Connected to server!");
 		m_steamId = SteamUser()->GetSteamID();
@@ -140,18 +129,6 @@ void ClientManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 	}
 	else if (eNewState == k_ESteamNetworkingConnectionState_None) {
 		// nothing important, ignore
-	}
-	else {
-		// Unhandled state change
-		static const std::string stateAsString[] = {
-			"None",
-			"Connecting",
-			"FindingRoute",
-			"Connected",
-			"ClosedByPeer",
-			"ProblemDetectedLocally"
-		};
-		LOG_WARNING("Unhandled Connection Status Change: " + stateAsString[(int)eOldState] + " -> " + stateAsString[(int)eNewState]);
 	}
 }
 
