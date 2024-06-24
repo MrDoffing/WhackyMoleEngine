@@ -141,7 +141,7 @@ void main(
             for (uint iTri = 0; iTri < 3; iTri++)
             {
                 g2p vertex = makeVertex(input[iTri]);
-                float layerDistance = 0.07f / (float) nrLayers;
+                float layerDistance = 0.06f / (float) nrLayers;
                 float4 displacement = calcDisplacement(vertex.wPos.xyz, vertex.wNormal);
                 
                 displacement.xyz -= vertex.wNormal * (0.1) * iLayer * (1 - displacement.w);

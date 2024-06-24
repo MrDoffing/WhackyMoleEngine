@@ -292,8 +292,15 @@ ColorCalcOutput colorCalcRock(v2p ip)
     angleValue = angleValue * 0.5f + 0.5f; // map from [-1,1] to [0,1]
     mossThreshold = lerp(0.7f, mossThreshold, angleValue);
     //mossScale = lerp(5.f, 1.5f, heightValue);
-    
-    float3 fragPos = ip.wPos.xyz - ip.displacement.xyz;  // so that the "same" moss is moved.
+
+    float layerDistance = 0.06f / (float) ip.nrLayers;
+    float3 fragPos = ip.wPos.xyz;
+    if (ip.layer > 0)
+    {
+        const float mossStraightness = 0.75; //[0, 1]    0: first moss version, 1: straight cylinders, 0.9-ish more like Genshin
+        fragPos -= ip.wNormal * layerDistance * mossStraightness * ip.layer; // bring to original. idea more oval shape
+    }
+    fragPos -= ip.displacement.xyz; // so that the "same" moss is moved.
     float3 scaledPos = fragPos * noiseScale;
 
     const float layerInfluence = ip.layer / cb_terrain.maxLayers;
@@ -306,7 +313,7 @@ ColorCalcOutput colorCalcRock(v2p ip)
         // if large patch of moss, generate noisier fuzz
         if (mossFactor > 0)
         {
-            const float fuzzScale = 20;
+            const float fuzzScale = 26;
             float fuzz = smoothNoise(scaledPos * mossScale * fuzzScale);
             const float layerDropoff = 0.25f;
             if (fuzz < 0.5 + layerInfluence * layerDropoff)
