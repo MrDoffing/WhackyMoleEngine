@@ -407,6 +407,7 @@ void MarchingCubeHandler::_update(double dt)
 		m_cbuffer_terrainColor.diggHoles[i].w = max(m_cbuffer_terrainColor.diggHoles[i].w - (float)dt * m_diggHoleRecoverySpeed, 0.f);
 		m_cbuffer_terrainColor.diggHoles[i].y += (float)dt * m_diggHoleRecoverySpeed * 0.5f;  // Make moss regrowth more interesting. Less risk of all moss appearing at once.
 	}
+	updateMossDisplacements();
 	m_cbuffer_terrainColor.updateBuffer();
 }
 
@@ -498,7 +499,7 @@ void MarchingCubeHandler::addDiggHole(float3 worldPos, float radius)
 	/*
 		Idea for future:
 		Could keep a much larger array on cpu side,
-		then cull and only send over as needed to gpu, along with a counter 
+		then cull and only send over as needed to gpu, along with a counter
 
 		Would help if want the regrowth to be much slower.
 	*/
@@ -525,6 +526,34 @@ void MarchingCubeHandler::addDiggHole(float3 worldPos, float radius)
 	arr[iInsert] = float4(worldPos.x, worldPos.y, worldPos.z, radius);
 }
 
+void MarchingCubeHandler::updateMossDisplacements()
+{
+	std::vector<float4> places;
+	float3 player = getScene()->getPlayer().getCenterPosition();
+	places.push_back(float4(player.x, player.y, player.z, 1.));
+
+	const std::vector<std::shared_ptr<BotPlayer>>* botPlayers = getScene()->getGameObjects<BotPlayer>();
+	for (auto& item : *botPlayers)
+		places.push_back(float4(item->getPosition().x, item->getPosition().y, item->getPosition().z, 0.5));
+
+	const std::vector<std::shared_ptr<EnemyPlayer>>* enemies = getScene()->getGameObjects<EnemyPlayer>();
+	for (auto& item : *enemies)
+		places.push_back(float4(item->getPosition().x, item->getPosition().y, item->getPosition().z, 0.5));
+
+	const std::vector<std::shared_ptr<Dynamite>>* dynamites = getScene()->getGameObjects<Dynamite>();
+	for (auto& item : *dynamites)
+		places.push_back(float4(item->getPosition().x, item->getPosition().y, item->getPosition().z, 0.4));
+
+
+
+	for (int i = 0; i < 20 && i < places.size(); i++)
+		m_cbuffer_terrainColor.displaceSpheres[i] = places[i];
+
+	for (int i = places.size(); i < 20; i++)
+		m_cbuffer_terrainColor.displaceSpheres[i] = float4(0.f);
+
+}
+
 void MarchingCubeHandler::clearDiggHoles()
 {
 	for (int i = 0; i < NR_DIGGHOLES; i++)
@@ -544,7 +573,7 @@ void MarchingCubeHandler::displayImguiShaderSettings()
 	{
 		ImGui::PushItemWidth(150);
 		ImGui::DragFloat("Max layers", &m_cbuffer_terrainColor.maxLayers, 1, 1, 10);
-		ImGui::DragFloat("Color setting", &m_cbuffer_terrainColor.coloringSetting, 1, 1, 10);	
+		ImGui::DragFloat("Color setting", &m_cbuffer_terrainColor.coloringSetting, 1, 1, 10);
 		ImGui::PopItemWidth();
 		ImGui::TreePop();
 	}

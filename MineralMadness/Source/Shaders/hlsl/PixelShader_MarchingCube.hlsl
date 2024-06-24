@@ -22,6 +22,7 @@ struct v2p
     float3 wNormal : WORLD_NORMAL;
     float drawMoss : DRAWMOSS;
     float voxelComponents[NR_VOXEL_COMPONENTS] : VOXELCOMPONENT; // size = nr voxel component
+    float displacement : DISPLACEMENT;
     int layer : LAYER;
     int nrLayers : NR_LAYERS;
 
@@ -149,15 +150,6 @@ struct ColorCalcOutput
     }
 };
 
-float stepify(float value, int steps)
-{
-    value = steps * value;
-    value = round(value);
-    value /= steps;
-    return value;
-}
-
-
 float3 RGBtoHSV(float3 rgb)
 {
     float cmax = max(rgb.r, max(rgb.g, rgb.b));
@@ -224,15 +216,16 @@ float3 ComplementaryColor(float3 color, float angle = 0.618033988749895)
 
 void pickColorOption(inout float3 color, in float3 otherColor, in int option)
 {
+    float angle = cb_global.test.x /*+ cb_global.time / 10*/;
     if (option == 1)
     {
         // complement? prone to alien colors. 
-        color = ComplementaryColor(otherColor); // experimental
+        color = ComplementaryColor(otherColor, angle); // experimental
     }
     if (option == 2)
     {
         // complement? prone to alien colors. dampen b seems to work. Though now we get black when it wanted just blue
-        color = ComplementaryColor(otherColor); // experimental
+        color = ComplementaryColor(otherColor, angle); // experimental
         color.b *= 0.3;
     }
     if (option == 3)
@@ -286,6 +279,7 @@ ColorCalcOutput colorCalcRock(v2p ip)
     float3 mossColor = float3(0.1f, 0.6f, 0.05f); // Color for the moss
     // color experiments
     pickColorOption(mossColor, rockColor, (int)cb_terrain.coloringSetting); // comment out or set option 0 to disable
+    mossColor *= clamp(ip.displacement, 0.3, 1);
     
     float noiseScale = 3.f; // Scale of the noise
     float mossScale = 1.5f; // Scale of the moss patches
@@ -331,6 +325,7 @@ ColorCalcOutput colorCalcRock(v2p ip)
             clip(-1);
         }
     }
+    // todo: test choosing 2 colors and interpolating based on layer?
     mossTexture = lerp(mossTexture, float3(1, 1, 1), 0.1); // brighten.
     //mossTexture = stepify(mossTexture, 6);
     

@@ -53,32 +53,6 @@ float easeOutCubic(float x)
     return 1 - pow(1 - x, 3);
 }
 
-float pointInSphere(float3 p, float3 sphereCenter, float sphereRadius)
-{
-    // Calculate the distance from the point to the center of the sphere
-    float distanceToCenter = length(p - sphereCenter);
-
-    // Check if the point is within the sphere
-    if (distanceToCenter > sphereRadius)
-    {
-        // Point is outside the sphere
-        return 1.0;
-    }
-
-    // Compute the normalized distance to the border
-    float normalizedDistance = distanceToCenter / sphereRadius;
-
-    return normalizedDistance;
-}
-
-float stepify(float value, int steps)
-{
-    value = steps * value;
-    value = round(value);
-    value /= steps;
-    return value;
-}
-
 float getElement(float4 v, int el)
 {
     switch (el)

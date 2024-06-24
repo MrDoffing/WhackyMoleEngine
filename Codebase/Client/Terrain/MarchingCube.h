@@ -22,6 +22,7 @@ struct TerrainColor
 	float maxLayers;
 	float detailSetting;    // 1: on, 0: off.
 	float coloringSetting;  // temp debug
+	float4 displaceSpheres[20]; // players and bombs. xyz: pos, w: size
 
 	//float padding;
 };
@@ -104,7 +105,7 @@ private:
 	void calcBedrockMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness, float& metallicness);
 	void calcMineralMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness, float& metallicness);
 	void calcFoamMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness);
-
+	
 public:
 	MarchingCube();
 	~MarchingCube();

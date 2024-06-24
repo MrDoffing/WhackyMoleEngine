@@ -148,7 +148,7 @@ private:
 
 	void eraseDecor_sphere(float3 worldPos, float radius);
 	void addDiggHole(float3 worldPos, float radius);
-
+	void updateMossDisplacements();
 public:
 	MarchingCubeHandler();
 	~MarchingCubeHandler();
