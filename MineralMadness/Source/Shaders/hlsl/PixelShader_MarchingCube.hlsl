@@ -205,7 +205,7 @@ float3 ComplementaryColor(float3 color, float angle = 0.618033988749895)
 {
     float3 hsv = RGBtoHSV(color.rgb);
     //hsv.x = fmod( hsv.x + 0.5, 1.); // Add 180 degro the hue
-    hsv.x = fmod(hsv.x - angle, 1.0); // Add golden ratio conjugate for a vibrant match. (don't even know what this means but it's something
+    hsv.x = fmod(hsv.x - angle, 360.0); // Add golden ratio conjugate for a vibrant match. (don't even know what this means but it's something
     
     hsv.y = min(hsv.y + 0.4, 0.8); // Increase saturation for vibrancy
     hsv.z = min(hsv.z + 0.1, 1.0); // Increase value slightly
@@ -214,24 +214,34 @@ float3 ComplementaryColor(float3 color, float angle = 0.618033988749895)
     return complementaryRgb;
 }
 
+float3 colorLerp(float3 c1, float3 c2, float val)
+{
+    val = clamp(val, 0, 1);
+    float3 hsv1 = RGBtoHSV(c1);
+    float3 hsv2 = RGBtoHSV(c2);
+    hsv1 = lerp(hsv1, hsv2, val);
+    
+    return HSVtoRGB(hsv1);
+}
+
 void pickColorOption(inout float3 color, in float3 otherColor, in int option)
 {
-    float angle = cb_global.test.x /*+ cb_global.time / 10*/;
+    //float angle = cb_global.test.x /*+ cb_global.time / 10*/;
     if (option == 1)
     {
         // complement? prone to alien colors. 
-        color = ComplementaryColor(otherColor, angle); // experimental
+        color = ComplementaryColor(otherColor); // 
     }
     if (option == 2)
     {
         // complement? prone to alien colors. dampen b seems to work. Though now we get black when it wanted just blue
-        color = ComplementaryColor(otherColor, angle); // experimental
+        color = ComplementaryColor(otherColor); // 
         color.b *= 0.3;
     }
     if (option == 3)
     {
         // complement? try to move blue to other colors. just ugly. green becomes too saturated. 
-        color = ComplementaryColor(otherColor); // experimental
+        color = ComplementaryColor(otherColor); // 
         color.r += color.b / 2.f;
         color.g += color.b / 2.f;
         color.b *= 0.3;
@@ -239,7 +249,7 @@ void pickColorOption(inout float3 color, in float3 otherColor, in int option)
     if (option == 4)
     {
         // complement? try to move blue to other colors. 
-        color = ComplementaryColor(otherColor); // experimental
+        color = ComplementaryColor(otherColor); // 
         color.r += color.b / 2.f;
         //color.r /= 2.f;
         color.b *= 0.3;
@@ -263,9 +273,9 @@ void pickColorOption(inout float3 color, in float3 otherColor, in int option)
     
     if (option == 8)
     {
-        // very simple. works better in the blue area than 5
-        color = ComplementaryColor(otherColor); 
-        float3 color2 = ComplementaryColor(otherColor, -0.618033988749895); 
+        // 
+        color = ComplementaryColor(otherColor);
+        float3 color2 = ComplementaryColor(otherColor, -0.618033988749895);
         if (color.b > color2.b)
             color = color2;
     }
@@ -276,10 +286,12 @@ void pickColorOption(inout float3 color, in float3 otherColor, in int option)
 ColorCalcOutput colorCalcRock(v2p ip)
 {
     float3 rockColor = float3(ip.color); // Base color for the rocks
-    float3 mossColor = float3(0.1f, 0.6f, 0.05f); // Color for the moss
+    float3 mossColor = float3(0.1f, 0.6f, 0.15f); // default color for the moss         
+    float3 mossColor2 = float3(0.5, 0.7f, 0.05f); // default color for the moss tip
     // color experiments
-    pickColorOption(mossColor, rockColor, (int)cb_terrain.coloringSetting); // comment out or set option 0 to disable
-    mossColor *= clamp(ip.displacement.w, 0.5, 1); 
+    pickColorOption(mossColor, rockColor, (int) cb_terrain.coloringSetting); // comment out or set option 0 to disable
+    mossColor *= clamp(ip.displacement.w, 0.5, 1);
+    mossColor2 = ComplementaryColor(mossColor, -0.1);       // set to close color
     
     float noiseScale = 3.f; // Scale of the noise
     float mossScale = 1.5f; // Scale of the moss patches
@@ -297,7 +309,7 @@ ColorCalcOutput colorCalcRock(v2p ip)
     float3 fragPos = ip.wPos.xyz;
     if (ip.layer > 0)
     {
-        const float mossStraightness = 0.75; //[0, 1]    0: first moss version, 1: straight cylinders, 0.9-ish more like Genshin
+        const float mossStraightness = true ? 0.75 : cb_global.test.x; //[0, 1]    0: first moss version, 1: straight cylinders, 0.9-ish more like Genshin
         fragPos -= ip.wNormal * layerDistance * mossStraightness * ip.layer; // bring to original. idea more oval shape
     }
     fragPos -= ip.displacement.xyz; // so that the "same" moss is moved.
@@ -325,7 +337,8 @@ ColorCalcOutput colorCalcRock(v2p ip)
             fuzz = smoothNoise(scaledPos * mossScale * 3);
             fuzz = stepify(fuzz, 8);
             fuzz = lerp(fuzz, 1, 0.2);
-            mossTexture = lerp(mossTexture, stepify(fuzz, 8), 0.9);
+            mossTexture = lerp(mossTexture, map(stepify(fuzz, 8), 0, 1, 0.3, 1), 0.9);  // less dark spots. looked worse with brighter/different tip color
+            mossColor = colorLerp(mossColor, mossColor2, ip.layer / (float) ip.nrLayers);
         }
         else
         {
@@ -333,10 +346,10 @@ ColorCalcOutput colorCalcRock(v2p ip)
         }
     }
     // todo: test choosing 2 colors and interpolating based on layer?
-    mossTexture = lerp(mossTexture, float3(1, 1, 1), 0.1); // brighten.
+    mossTexture = lerp(mossTexture, 1, 0.1); // brighten.        
     //mossTexture = stepify(mossTexture, 6);
     
-    // calc rock (maybe move to function    
+    // calc rock (maybe move to function     
     const float degree = 33.; // default values for preview
     const int level = 4;
     float rockTexture = cellTiling3D(scaledPos * rockScale * float3(0.3f, 1.f, 0.3f), degree, level);
