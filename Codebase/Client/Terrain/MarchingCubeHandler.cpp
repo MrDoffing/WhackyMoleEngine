@@ -402,12 +402,7 @@ void MarchingCubeHandler::_update(double dt)
 	}
 	m_cbuffer_scannerProperties.timer += (float)dt;
 
-	for (int i = 0; i < NR_DIGGHOLES; i++)
-	{
-		m_cbuffer_terrainColor.diggHoles[i].w = max(m_cbuffer_terrainColor.diggHoles[i].w - (float)dt * m_diggHoleRecoverySpeed, 0.f);
-		m_cbuffer_terrainColor.diggHoles[i].y += (float)dt * m_diggHoleRecoverySpeed * 0.5f;  // Make moss regrowth more interesting. Less risk of all moss appearing at once.
-	}
-	updateMossDisplacements();
+	updateMoss(dt);
 	m_cbuffer_terrainColor.updateBuffer();
 }
 
@@ -503,28 +498,45 @@ void MarchingCubeHandler::addDiggHole(float3 worldPos, float radius)
 
 		Would help if want the regrowth to be much slower.
 	*/
-
 	radius += m_diggHoleRadiusModifier;
-	auto arr = m_cbuffer_terrainColor.diggHoles;
-	if (radius < arr[NR_DIGGHOLES - 1].w)
-		return;
+	float4 newHole = float4(worldPos.x, worldPos.y, worldPos.z, radius);
 
-	// find first where new radius is greater
-	int iInsert = 0;
-	while (radius < arr[iInsert].w)
+
+	// sorted insert
 	{
-		iInsert++;
+		// Searching the insertion point
+		auto pred = [](const float4& a, const float4& b) {return a.w > b.w; };
+		auto const insertion_point =
+			std::upper_bound(m_diggHoles.begin(), m_diggHoles.end(), newHole, pred);
+		m_diggHoles.insert(insertion_point, newHole);
 	}
 
-	// move back rest
-	for (int i = NR_DIGGHOLES - 1; i > iInsert; i--)
-	{
-		arr[i] = arr[i - 1];
-	}
 
-	// insert
-	arr[iInsert] = float4(worldPos.x, worldPos.y, worldPos.z, radius);
+
+
+
+	//radius += m_diggHoleRadiusModifier;
+	//auto arr = m_cbuffer_terrainColor.diggHoles;
+	//if (radius < arr[NR_DIGGHOLES - 1].w)
+	//	return;
+
+	//// find first where new radius is greater
+	//int iInsert = 0;
+	//while (radius < arr[iInsert].w)
+	//{
+	//	iInsert++;
+	//}
+
+	//// move back rest
+	//for (int i = NR_DIGGHOLES - 1; i > iInsert; i--)
+	//{
+	//	arr[i] = arr[i - 1];
+	//}
+
+	//// insert
+	//arr[iInsert] = float4(worldPos.x, worldPos.y, worldPos.z, radius);
 }
+
 
 void MarchingCubeHandler::updateMossDisplacements()
 {
@@ -554,10 +566,51 @@ void MarchingCubeHandler::updateMossDisplacements()
 
 }
 
+void MarchingCubeHandler::updateMoss(float dt)
+{
+	Profiler::start("updateMoss");	// around 20 micro seconds
+	// update diggholes
+	for (float4& hole : m_diggHoles)
+	{
+		hole.w = max(hole.w - (float)dt * m_diggHoleRecoverySpeed, 0.f);
+		hole.y += (float)dt * m_diggHoleRecoverySpeed * 0.5f;  // Make moss regrowth more interesting. Less risk of all moss appearing at once.
+	}
+
+	// remove filled holes
+	auto newBack = std::remove_if(m_diggHoles.begin(), m_diggHoles.end(), [](float4& element) {return element.w <= 0.f; });
+	m_diggHoles.erase(newBack, m_diggHoles.end());
+
+	// frustumcull to new array
+	Camera& camera = Graphics::getInstance()->getActiveCamera();
+	FrustumPlanes fp(camera.getBoundingFrustum());
+
+	std::vector<float4> culledHoles;
+	culledHoles.reserve(NR_DIGGHOLES);
+
+	for (const float4 hole : m_diggHoles)
+	{
+		DirectX::BoundingSphere h(float3(hole.x, hole.y, hole.z), hole.w);
+		DirectX::ContainmentType containType = fp.Contains(h);
+		if (containType == DirectX::ContainmentType::CONTAINS || containType == DirectX::ContainmentType::INTERSECTS)
+		{
+			culledHoles.push_back(hole);
+			if (culledHoles.size() == NR_DIGGHOLES)
+				break;
+		}
+	}
+
+	// if less than NR_DIGGHOLES, add 0:s to clear old array when copy
+	culledHoles.resize(NR_DIGGHOLES, float4(0.f));
+	// copy to cb
+	std::copy(culledHoles.begin(), culledHoles.end(), m_cbuffer_terrainColor.diggHoles);
+
+	updateMossDisplacements();
+	Profiler::stop();
+}
+
 void MarchingCubeHandler::clearDiggHoles()
 {
-	for (int i = 0; i < NR_DIGGHOLES; i++)
-		m_cbuffer_terrainColor.diggHoles[i].w = 0.f;
+	m_diggHoles.clear();
 }
 
 void MarchingCubeHandler::displayImguiShaderSettings()

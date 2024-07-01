@@ -76,6 +76,7 @@ private:
 	ConstantBuffer<TerrainColor> m_cbuffer_terrainColor;
 	const float m_diggHoleRecoverySpeed = 0.02f;
 	const float m_diggHoleRadiusModifier = m_diggHoleRecoverySpeed * 8.f;
+	std::vector<float4> m_diggHoles;	// diggholes. xyz: pos, w: radius.  // purpose: lots of slots on cpu, frustumcull and send to gpu. Will allow for more destructive tools such as lasercanon, and slower regrowth if we want.
 
 	// Scanner
 	enum ScannerState {
@@ -149,6 +150,7 @@ private:
 	void eraseDecor_sphere(float3 worldPos, float radius);
 	void addDiggHole(float3 worldPos, float radius);
 	void updateMossDisplacements();
+	void updateMoss(float dt);
 public:
 	MarchingCubeHandler();
 	~MarchingCubeHandler();
