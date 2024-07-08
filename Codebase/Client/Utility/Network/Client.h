@@ -172,6 +172,9 @@ public:
 	// Create a lobby. Calling client will automatically join the lobby if autoJoin param is true.
 	void createLobby(NetShared::LobbyCreationInfo lobbyCreationInfo, bool autoJoin = true);
 
+	LobbyManager& getLobbyManager() { return m_lobbyManager; }
+	const LobbyManager& getLobbyManager() const { return m_lobbyManager; }
+
 	// Group functions
 	void createGroup();
 	void joinGroup(GroupID groupId);

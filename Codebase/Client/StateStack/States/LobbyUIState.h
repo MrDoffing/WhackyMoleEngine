@@ -5,6 +5,7 @@
 #include "NetworkUtility.h"
 #include "CommonMenuFoundation.h"
 #include "GamePadHandler.h"
+#include "LobbyManager.h"
 
 #define MAX_PLAYER_COUNT 8
 
@@ -448,6 +449,7 @@ private:
 
 	// Handle Lobby Player
 	void updateLobbyPlayer(LobbyPlayer& lobbyPlayer, const ServerToClient::ReadySet& playerInfo, bool localPlayer);
+	void updateLobbyPlayer(LobbyPlayer& lobbyPlayer, const LobbyManager::PlayerInfo& playerInfo, bool localPlayer);
 	void resetLobbyPlayer(LobbyPlayer& lobbyPlayer);
 
 	// Handle Setup Tabs

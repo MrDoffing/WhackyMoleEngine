@@ -12,7 +12,9 @@ class LobbyManager
 public:
 	struct PlayerInfo {
 		CSteamID m_steamId;
-		std::string name;
+		std::string m_name;
+		bool m_readyState = false;
+		float3 m_color;
 		PlayerInfo(CSteamID steamId = k_steamIDNil) : m_steamId(steamId) {}
 	};
 
@@ -39,8 +41,10 @@ private:
 	void updateLobbyMembers();
 
 public:
-	
 	bool isInLobby() const;
+	const std::vector<PlayerInfo>& getPlayers() const;
+
+	CSteamID getLocalSteamID() const;
 
 	void createLobby(const NetShared::LobbyCreationInfo& lobbyCreationInfo);
 	void joinLobby(CLobbyID lobbyId);

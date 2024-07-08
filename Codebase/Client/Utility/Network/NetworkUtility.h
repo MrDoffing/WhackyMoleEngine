@@ -4,6 +4,7 @@
 #include "IpAddress.h"
 #include "NetworkIdSystemDefines.h"
 #include "ToolTypes.h"
+#include "steamnetworkingtypes.h"
 
 //Albin - 79.138.39.73 or 192.168.0.196
 //Filip - 192.168.0.14 or 188.148.27.120
@@ -22,6 +23,27 @@ typedef uint64_t ClientID;
 
 typedef uint64_t LobbyID;
 #define LOBBY_ID_NULL UINT64_MAX
+
+inline std::string asString(ESteamNetworkingConnectionState state)
+{
+	// See ESteamNetworkingConnectionState enum
+	const int STATE_COUNT = 6;
+	static const std::string NetworkingConnectionStateAsString[STATE_COUNT] = {
+		"None",
+		"Connecting",
+		"FindingRoute",
+		"Connected",
+		"ClosedByPeer",
+		"ProblemDetectedLocally",
+	};
+	int stateAsInt = (int)state;
+	if (stateAsInt >= 0 && stateAsInt < STATE_COUNT) {
+		return NetworkingConnectionStateAsString[(int)state];
+	}
+	else {
+		return std::to_string(stateAsInt);
+	}
+}
 
 // ----------  Structs ----------------------
 

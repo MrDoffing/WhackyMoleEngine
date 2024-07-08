@@ -55,22 +55,6 @@ void ClientManagerP2P::update(double dt)
 
 void ClientManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChangedCallback_t* pCallback)
 {
-	/*
-	enum ESteamNetworkingConnectionState
-	{
-		k_ESteamNetworkingConnectionState_None = 0,
-		k_ESteamNetworkingConnectionState_Connecting = 1,
-		k_ESteamNetworkingConnectionState_FindingRoute = 2,
-		k_ESteamNetworkingConnectionState_Connected = 3,
-		k_ESteamNetworkingConnectionState_ClosedByPeer = 4,
-		k_ESteamNetworkingConnectionState_ProblemDetectedLocally = 5,
-		k_ESteamNetworkingConnectionState_FinWait = -1,
-		k_ESteamNetworkingConnectionState_Linger = -2,
-		k_ESteamNetworkingConnectionState_Dead = -3,
-		k_ESteamNetworkingConnectionState__Force32Bit = 0x7fffffff
-	};
-	*/
-
 	/// Connection handle
 	HSteamNetConnection hConn = pCallback->m_hConn;
 
@@ -81,7 +65,7 @@ void ClientManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 	ESteamNetworkingConnectionState eOldState = pCallback->m_eOldState;
 	ESteamNetworkingConnectionState eNewState = info.m_eState;
 
-	LOG_MESSAGE("Connection " + std::to_string(pCallback->m_hConn) + " changed to state " + std::to_string(eNewState));
+	LOG_MESSAGE("Connection " + std::to_string(pCallback->m_hConn) + " changed to state " + asString(eNewState));
 
 	//-----------------------------------------------------------------------------
 	// Triggered when a server rejects our connection (when connecting or connected)

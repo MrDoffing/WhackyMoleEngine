@@ -43,7 +43,7 @@ void ClientConnection::send(DataStream& packet, bool reliable)
 		return;
 
 	int flags = (reliable ? k_nSteamNetworkingSend_Reliable : k_nSteamNetworkingSend_UnreliableNoDelay);
-	EResult res = SteamGameServerNetworkingSockets()->SendMessageToConnection(m_hConn, packet.getDataPtr(), (uint32)packet.getDataSize(), flags, nullptr);
+	EResult res = SteamNetworkingSockets()->SendMessageToConnection(m_hConn, packet.getDataPtr(), (uint32)packet.getDataSize(), flags, nullptr);
 	switch (res)
 	{
 	case k_EResultOK:
@@ -75,7 +75,7 @@ bool ClientConnection::receive(int& id, DataStream& packet)
 
 	SteamNetworkingMessage_t* msg = nullptr;
 	int maxMessages = 1;
-	if (SteamGameServerNetworkingSockets()->ReceiveMessagesOnConnection(m_hConn, &msg, maxMessages) > 0) {
+	if (SteamNetworkingSockets()->ReceiveMessagesOnConnection(m_hConn, &msg, maxMessages) > 0) {
 		packet.clear();
 		packet.append(msg->GetData(), msg->GetSize());
 
@@ -92,7 +92,7 @@ void ClientConnection::disconnect()
 	if (m_connected) {
 		m_connected = false;
 		if (m_hConn != k_HSteamNetConnection_Invalid) {
-			SteamGameServerNetworkingSockets()->CloseConnection(m_hConn, k_ESteamNetConnectionEnd_AppException_Generic, "Lost Connection", false);
+			SteamNetworkingSockets()->CloseConnection(m_hConn, k_ESteamNetConnectionEnd_AppException_Generic, "Lost Connection", false);
 			m_hConn = k_HSteamNetConnection_Invalid;
 		}
 		//m_clientId.Clear(); // should clear it but might cause problem if code reads id before onDisconnect message is thrown.

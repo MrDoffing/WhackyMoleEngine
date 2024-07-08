@@ -57,7 +57,7 @@ void ServerManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 	ESteamNetworkingConnectionState eOldState = pCallback->m_eOldState;
 	ESteamNetworkingConnectionState eNewState = info.m_eState;
 
-	LOG_MESSAGE("Connection " + std::to_string(pCallback->m_hConn) + " changed to state " + std::to_string(eNewState));
+	LOG_MESSAGE("Connection " + std::to_string(pCallback->m_hConn) + " changed to state " + asString(eNewState));
 
 	// Check if a client has connected
 	if (info.m_hListenSocket &&
@@ -73,7 +73,7 @@ void ServerManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 		}
 	}
 	// Check if a client has disconnected
-	else if (eOldState == k_ESteamNetworkingConnectionState_Connecting &&
+	else if ((eOldState == k_ESteamNetworkingConnectionState_Connecting || eOldState == k_ESteamNetworkingConnectionState_FindingRoute) &&
 		eNewState == k_ESteamNetworkingConnectionState_ClosedByPeer)
 	{
 		// Handle disconnect
@@ -95,7 +95,7 @@ void ServerManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 		}
 	}
 	// Check if a client has disconnected
-	else if (eOldState == k_ESteamNetworkingConnectionState_Connecting &&
+	else if ((eOldState == k_ESteamNetworkingConnectionState_Connecting || eOldState == k_ESteamNetworkingConnectionState_FindingRoute) &&
 		eNewState == k_ESteamNetworkingConnectionState_ProblemDetectedLocally)
 	{
 		// Handle disconnect
@@ -138,15 +138,7 @@ void ServerManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 	}
 	else {
 		// Unhandled state change
-		static const std::string stateAsString[] = {
-			"None",
-			"Connecting",
-			"FindingRoute",
-			"Connected",
-			"ClosedByPeer",
-			"ProblemDetectedLocally"
-		};
-		LOG_WARNING("Unhandled Connection Status Change: " + stateAsString[(int)eOldState] + " -> " + stateAsString[(int)eNewState]);
+		LOG_WARNING("Unhandled Connection Status Change: " + asString(eOldState) + " -> " + asString(eNewState));
 	}
 }
 

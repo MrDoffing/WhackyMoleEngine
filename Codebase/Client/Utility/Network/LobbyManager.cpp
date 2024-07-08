@@ -191,12 +191,16 @@ void LobbyManager::updateLobbyMembers()
 		PlayerInfo* player = getPlayer(memberId);
 		if (player == nullptr) {
 			// create player
-			newPlayerList.push_back(PlayerInfo(memberId));
+			PlayerInfo newPlayer(memberId);
 			// update info
-			//bool waitForCallback = SteamFriends()->RequestUserInformation(memberId, true); // might create callback (PersonaStateChange)
-			//if (!waitForCallback) {
-			//	SteamFriends()->GetFriendPersonaName(memberId);
-			//}
+			bool waitForCallback = SteamFriends()->RequestUserInformation(memberId, true); // might create callback (PersonaStateChange)
+			if (!waitForCallback) {
+				std::string personaName = SteamFriends()->GetFriendPersonaName(memberId);
+				newPlayer.m_name = personaName;
+				LOG_MESSAGE("Received Persona Name (" + personaName+") for steamId: " + std::to_string(memberId.ConvertToUint64()));
+			}
+			// add player to list
+			newPlayerList.push_back(newPlayer);
 		}
 		else {
 			// already exist, preserve player
@@ -211,6 +215,16 @@ void LobbyManager::updateLobbyMembers()
 bool LobbyManager::isInLobby() const
 {
 	return m_activeLobbyId != k_steamIDNil;
+}
+
+const std::vector<LobbyManager::PlayerInfo>& LobbyManager::getPlayers() const
+{
+	return m_players;
+}
+
+CSteamID LobbyManager::getLocalSteamID() const
+{
+	return SteamUser()->GetSteamID();
 }
 
 void LobbyManager::createLobby(const NetShared::LobbyCreationInfo& lobbyCreationInfo)
