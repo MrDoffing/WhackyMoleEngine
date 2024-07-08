@@ -776,6 +776,13 @@ void Client::update(double dt)
 	ServerConnection::update(dt);
 
 	tick();
+
+	if (m_gameState == ClientGameState::lobbyList) {
+		bool inLobby = m_lobbyManager.isInLobby();
+		if (inLobby) {
+			m_gameState = ClientGameState::lobby;
+		}
+	}
 }
 
 void Client::tick()

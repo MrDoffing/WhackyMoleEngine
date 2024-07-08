@@ -39,11 +39,10 @@ void LobbyManager::OnLobbyEnter(LobbyEnter_t* pCallback)
 	bool isServerHost = (m_gameServer.get() != nullptr);
 	switch (pCallback->m_EChatRoomEnterResponse)
 	{
-	case k_EChatRoomEnterResponseSuccess:
-		//m_gameState = ClientGameState::lobby;
+	case k_EChatRoomEnterResponseSuccess: {
 		m_activeLobbyId = pCallback->m_ulSteamIDLobby;
 
-		LOG_MESSAGE("Entered Lobby. LobbyId: " + std::to_string(pCallback->m_ulSteamIDLobby));
+		LOG_MESSAGE("Entered Lobby. LobbyId: " + std::to_string(m_activeLobbyId.ConvertToUint64()));
 
 		if (isServerHost) {
 			// Game server aleady created
@@ -52,11 +51,15 @@ void LobbyManager::OnLobbyEnter(LobbyEnter_t* pCallback)
 			// Create GameClient
 			m_gameClient = std::make_unique<GameClient>();
 			// Connect to game server
-			CSteamID lobbyOwnerSteamId = SteamMatchmaking()->GetLobbyOwner(pCallback->m_ulSteamIDLobby);
+			CSteamID lobbyOwnerSteamId = SteamMatchmaking()->GetLobbyOwner(m_activeLobbyId);
 			m_gameClient->connect(lobbyOwnerSteamId);
 		}
 
+		// fetch lobby members info
+		updateLobbyMembers();
+
 		break;
+	}
 	case k_EChatRoomEnterResponseError:
 		LOG_WARNING("Failed entering lobby! (ResponseError)");
 		break;
@@ -69,11 +72,145 @@ void LobbyManager::OnLobbyEnter(LobbyEnter_t* pCallback)
 void LobbyManager::OnLobbyDataUpdate(LobbyDataUpdate_t* pCallback)
 {
 	if (pCallback->m_bSuccess) {
-		LOG_MESSAGE("Lobby data update received. LobbyId: " + std::to_string(pCallback->m_ulSteamIDLobby) + " MemberId: " + std::to_string(pCallback->m_ulSteamIDMember));
+		if (pCallback->m_ulSteamIDMember == pCallback->m_ulSteamIDLobby) {
+			// lobby received update
+			LOG_MESSAGE("LobbyDataUpdate received. Lobby Updated.");
+			updateLobbyMembers();
+		}
+		else {
+			// member received update
+			LOG_MESSAGE("LobbyDataUpdate received. Member Updated: " + std::to_string(pCallback->m_ulSteamIDMember));
+			CSteamID memberId = pCallback->m_ulSteamIDMember;
+			
+		}		
 	}
 	else {
 		LOG_WARNING("Lobby data update failed!");
 	}
+}
+
+void LobbyManager::OnPersonaStateChange(PersonaStateChange_t* pCallback)
+{
+	LOG_MESSAGE("Persona state update received. SteamID: " + std::to_string(pCallback->m_ulSteamID));
+	int flags = pCallback->m_nChangeFlags; 
+	EPersonaChange flagBit = EPersonaChange::k_EPersonaChangeName;
+	if (flags & flagBit) {
+		flags -= flagBit;
+		LOG_MESSAGE(" - ChangeName");
+	}
+	flagBit = EPersonaChange::k_EPersonaChangeStatus;
+	if (flags & flagBit) {
+		flags -= flagBit;
+		LOG_MESSAGE(" - ChangeStatus");
+	}
+	flagBit = EPersonaChange::k_EPersonaChangeComeOnline;
+	if (flags & flagBit) {
+		flags -= flagBit;
+		LOG_MESSAGE(" - ComeOnline");
+	}
+	flagBit = EPersonaChange::k_EPersonaChangeGoneOffline;
+	if (flags & flagBit) {
+		flags -= flagBit;
+		LOG_MESSAGE(" - GoneOffline");
+	}
+	flagBit = EPersonaChange::k_EPersonaChangeGamePlayed;
+	if (flags & flagBit) {
+		flags -= flagBit;
+		LOG_MESSAGE(" - GamePlayed");
+	}
+	flagBit = EPersonaChange::k_EPersonaChangeGameServer;
+	if (flags & flagBit) {
+		flags -= flagBit;
+		LOG_MESSAGE(" - GameServer");
+	}
+	flagBit = EPersonaChange::k_EPersonaChangeAvatar;
+	if (flags & flagBit) {
+		flags -= flagBit;
+		LOG_MESSAGE(" - Avatar");
+	}
+	flagBit = EPersonaChange::k_EPersonaChangeJoinedSource;
+	if (flags & flagBit) {
+		flags -= flagBit;
+		LOG_MESSAGE(" - JoinedSource");
+	}
+	flagBit = EPersonaChange::k_EPersonaChangeLeftSource;
+	if (flags & flagBit) {
+		flags -= flagBit;
+		LOG_MESSAGE(" - LeftSource");
+	}
+	flagBit = EPersonaChange::k_EPersonaChangeRelationshipChanged;
+	if (flags & flagBit) {
+		flags -= flagBit;
+		LOG_MESSAGE(" - RelationshipChanged");
+	}
+	flagBit = EPersonaChange::k_EPersonaChangeNameFirstSet;
+	if (flags & flagBit) {
+		flags -= flagBit;
+		LOG_MESSAGE(" - FirstSet");
+	}
+	//if (flags & EPersonaChange::k_EPersonaChangeFacebookInfo) { // not available
+
+	//}
+	flagBit = EPersonaChange::k_EPersonaChangeNickname;
+	if (flags & flagBit) {
+		flags -= flagBit;
+		LOG_MESSAGE(" - Nickname");
+	}
+	flagBit = EPersonaChange::k_EPersonaChangeSteamLevel;
+	if (flags & flagBit) {
+		flags -= flagBit;
+		LOG_MESSAGE(" - SteamLevel");
+	}
+	if (flags) {
+		LOG_MESSAGE("Unhandled persona change flags: " + std::to_string(flags));
+	}
+}
+
+LobbyManager::PlayerInfo* LobbyManager::getPlayer(CSteamID steamId)
+{
+	for (size_t i = 0; i < m_players.size(); i++)
+	{
+		if(m_players[i].m_steamId == steamId)
+		{
+			return &m_players[i];
+		}
+	}
+	return nullptr;
+}
+
+void LobbyManager::updateLobbyMembers()
+{
+	std::vector<PlayerInfo> newPlayerList;
+
+	// fetch lobby members info
+	int memberCount = SteamMatchmaking()->GetNumLobbyMembers(m_activeLobbyId);
+	newPlayerList.reserve(memberCount);
+	for (int i = 0; i < memberCount; i++)
+	{
+		CSteamID memberId = SteamMatchmaking()->GetLobbyMemberByIndex(m_activeLobbyId, i);
+		PlayerInfo* player = getPlayer(memberId);
+		if (player == nullptr) {
+			// create player
+			newPlayerList.push_back(PlayerInfo(memberId));
+			// update info
+			//bool waitForCallback = SteamFriends()->RequestUserInformation(memberId, true); // might create callback (PersonaStateChange)
+			//if (!waitForCallback) {
+			//	SteamFriends()->GetFriendPersonaName(memberId);
+			//}
+		}
+		else {
+			// already exist, preserve player
+			newPlayerList.push_back(*player);
+		}
+	}
+
+	// Replace player list
+	m_players = newPlayerList;
+}
+
+bool LobbyManager::isInLobby() const
+{
+	return m_activeLobbyId != k_steamIDNil;
 }
 
 void LobbyManager::createLobby(const NetShared::LobbyCreationInfo& lobbyCreationInfo)

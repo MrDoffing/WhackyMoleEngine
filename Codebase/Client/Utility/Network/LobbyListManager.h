@@ -9,6 +9,7 @@ public:
 		std::string value;
 	};
 	struct MemberInfo {
+		CSteamID memberId;
 		std::vector<DataPair> data;
 	};
 	struct LobbyInfo {
@@ -17,7 +18,6 @@ public:
 		int playerCapacity = 0;
 		CSteamID gameServer = k_steamIDNil;
 		std::vector<DataPair> data;
-		std::vector<MemberInfo> members;
 
 		std::string getLobbyDataWithKey(std::string key) const {
 			for (size_t i = 0; i < data.size(); i++)

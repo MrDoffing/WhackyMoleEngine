@@ -54,6 +54,14 @@ void LobbyListManager::extractLobbyInfo(CSteamID lobbyId, LobbyInfo& lobbyInfo) 
 	}
 	{ // get member count
 		lobbyInfo.playerCount = SteamMatchmaking()->GetNumLobbyMembers(lobbyId);
+		//lobbyInfo.members.resize(lobbyInfo.playerCount);
+		//for (int i = 0; i < lobbyInfo.playerCount; i++)
+		//{
+		//	MemberInfo& member = lobbyInfo.members[i];
+		//	member.memberId = SteamMatchmaking()->GetLobbyMemberByIndex(lobbyId, i);
+		//	SteamFriends()->RequestUserInformation(member.memberId, true);
+		//	extractMemberData(member.data);
+		//}
 	}
 	{ // get lobby owner
 		lobbyInfo.owner = SteamMatchmaking()->GetLobbyOwner(lobbyId);
