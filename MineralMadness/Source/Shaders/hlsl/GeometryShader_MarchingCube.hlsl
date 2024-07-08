@@ -80,7 +80,7 @@ float getNrLayers(float distance, float layerSettings)
     float t1 = smoothstep(0.0f, 1.0f, distance);
     float t2 = smoothstep(1.0f, 3.0f, distance);
     float t3 = smoothstep(3.0f, 5.0f, distance);
-
+    
     // Interpolate between the layers based on distance
     float nrLayers = layers1 * (1.0f - t1) + layers2 * t1 * (1.0f - t2) + layers3 * t2 * (1.0f - t3) + layers4 * t3;
 
@@ -123,7 +123,7 @@ void main(
 	inout TriangleStream<g2p> output
 )
 {
-    if (cb_terrain.detailSetting == 1)
+    if (cb_terrain.detailSetting == 1) 
     {
         uint nrLayers = clamp((uint) cb_terrain.maxLayers, 1, MAX_LAYERS);
         // LoD
@@ -133,7 +133,6 @@ void main(
             nrLayers = round(getNrLayers(distance, nrLayers));
             nrLayers = clamp(nrLayers, 1, MAX_LAYERS);
         }
-        
         
         // reverse order to render top layer first, small optimization
         for (uint iLayer = nrLayers - 1; iLayer > 0; iLayer--)
@@ -147,7 +146,7 @@ void main(
                 displacement.xyz -= vertex.wNormal * (0.1) * iLayer * (1 - displacement.w);
                 displacement.xyz *= layerDistance * iLayer * (1 - displacement.w);
                 //layerDistance += abs(sin(cb_global.time * 6)) * 0.01; // partey
-                
+                //vertex.wPos.xyz += (vertex.wPos.xyz - averagePos) * .2f;  // scale triangle. less gap on convex surface, more costs more though
                 vertex.wPos += float4(vertex.wNormal * layerDistance * iLayer, 0.f);
                 vertex.wPos.xyz += displacement.xyz;
                 

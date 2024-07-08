@@ -96,11 +96,13 @@ float cellTiling3D(float3 uvw, float degree, int level)
     float c = sphereGrid(uvw); // first grid
     
     // choose a deg/scale and calculate it here desmos.com/calculator/refsu6mvlj
-    float rad = (PI * degree) / 180.; //degree to radians   
+    const float rad = (PI * degree) / 180.; //degree to radians   
+    const float cosR = cos(rad);
+    const float sinR = sin(rad);
     // This is rotation matrix X * Z, because symtery no 3. rot needed
-    float3x3 m = float3x3(cos(rad), -cos(rad) * sin(rad), pow(sin(rad), 2.),
-                 sin(rad), pow(cos(rad), 2.), -cos(rad) * sin(rad),
-                 0., sin(rad), cos(rad));
+    float3x3 m = float3x3(cosR, -cosR * sinR, pow(sinR, 2.),
+                 sinR, pow(cosR, 2.), -cosR * sinR,
+                 0., sinR, cosR);
     
     //If you want two indepented seperate rotations for X,Z use this
     /*mat3 mZ = mat3(cos(rad), -sin(rad), 0.,
@@ -313,7 +315,7 @@ ColorCalcOutput colorCalcRock(v2p ip)
         fragPos -= ip.wNormal * layerDistance * mossStraightness * ip.layer; // bring to original. idea more oval shape
     }
     fragPos -= ip.displacement.xyz; // so that the "same" moss is moved.
-    float3 scaledPos = fragPos * noiseScale;
+    float3 scaledPos = fragPos * noiseScale; 
 
     const float layerInfluence = ip.layer / cb_terrain.maxLayers;
     float mossTexture = fbm(scaledPos * mossScale);
@@ -322,30 +324,21 @@ ColorCalcOutput colorCalcRock(v2p ip)
     float mossFactor = step(mossThreshold, mossTexture * ip.drawMoss);
     if (ip.layer > 0)
     {
+        clip(mossFactor - 0.5f); // clip removes if negative
+        
         // if large patch of moss, generate noisier fuzz
-        if (mossFactor > 0)
-        {
-            const float fuzzScale = 26;
-            float fuzz = smoothNoise(scaledPos * mossScale * fuzzScale);
-            const float layerDropoff = 0.25f;
-            if (fuzz < 0.5 + layerInfluence * layerDropoff)
-            {
-                clip(-1);
-            }
+        const float fuzzScale = 26;
+        float fuzz = smoothNoise(scaledPos * mossScale * fuzzScale);
+        const float layerDropoff = 0.25f;
+        clip(fuzz -(0.5 + layerInfluence * layerDropoff));
 
             // slightly larger patches of color
-            fuzz = smoothNoise(scaledPos * mossScale * 3);
-            fuzz = stepify(fuzz, 8);
-            fuzz = lerp(fuzz, 1, 0.2);
-            mossTexture = lerp(mossTexture, map(stepify(fuzz, 8), 0, 1, 0.3, 1), 0.9);  // less dark spots. looked worse with brighter/different tip color
-            mossColor = colorLerp(mossColor, mossColor2, ip.layer / (float) ip.nrLayers);
-        }
-        else
-        {
-            clip(-1);
-        }
+        fuzz = smoothNoise(scaledPos * mossScale * 3);
+        fuzz = stepify(fuzz, 8);
+        fuzz = lerp(fuzz, 1, 0.2);
+        mossTexture = lerp(mossTexture, map(stepify(fuzz, 8), 0, 1, 0.3, 1), 0.9); // less dark spots. looked worse with brighter/different tip color
+        mossColor = colorLerp(mossColor, mossColor2, ip.layer / (float) ip.nrLayers);
     }
-    // todo: test choosing 2 colors and interpolating based on layer?
     mossTexture = lerp(mossTexture, 1, 0.1); // brighten.        
     //mossTexture = stepify(mossTexture, 6);
     
@@ -414,13 +407,17 @@ DeferredViews main(v2p ip)
     }
         
     ColorCalcOutput material = (ColorCalcOutput) 0;
-    ip.drawMoss *= ip.voxelComponents[0] + ip.voxelComponents[1]; // scale with suitable components. This also makes sure no extra layers are present in other materials. IF we want extra layers in another material this might need change...
-    material = material.add(colorCalcRock(ip).mul(ip.voxelComponents[0] + ip.voxelComponents[1])); // Extra layer clipping is done here. Keep this first to save some work.
-    material = material.add(colorCalcFoam(ip).mul(ip.voxelComponents[3]));
+    const float comp[2] = { ip.voxelComponents[0] + ip.voxelComponents[1], 
+                            ip.voxelComponents[3] };
+    ip.drawMoss *= comp[0]; // scale with suitable components. This also makes sure no extra layers are present in other materials. IF we want extra layers in another material this might need change...
+    if (comp[0])
+        material = material.add(colorCalcRock(ip).mul(comp[0])); // Extra layer clipping is done here. Keep this first to save some work.
+    else
+        clip(-ip.layer);
     
+    if (comp[1])
+        material = material.add(colorCalcFoam(ip).mul(comp[1]));
     views.albedo = float4(material.albedo, 1.f);
     views.roughness = material.roughness;
-    //if (ip.layer == ip.nrLayers-1)
-        //views.emission = views.albedo * 0.2;
     return views;
-}
+}                                      
