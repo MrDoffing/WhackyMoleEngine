@@ -46,7 +46,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 {
 	m_serverList.push_back(ServerItem(L"Albin", IpAddress(79, 138, 39, 73)));
 	m_serverList.push_back(ServerItem(L"Filip", IpAddress(188, 148, 29, 55)));
-	m_serverList.push_back(ServerItem(L"Simon", IpAddress(158, 174, 223, 55)));
+	m_serverList.push_back(ServerItem(L"Simon", IpAddress(158, 174, 62, 187)));
 	m_serverList.push_back(ServerItem(L"Linus", IpAddress(78, 73, 12, 19)));
 	m_serverList.push_back(ServerItem(L"Elin", IpAddress(158, 174, 92, 229)));
 	m_serverList.push_back(ServerItem(L"Nath", IpAddress(89, 160, 68, 6)));
