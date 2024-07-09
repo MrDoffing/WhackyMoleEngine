@@ -141,6 +141,8 @@ EnemyPlayer::EnemyPlayer(ClientID id, std::string name, float3 pos, DirectX::Sim
 	m_quickPickIdleSound.setCulling(false);
 
 	EventListener::attach<Event_PowerupEffect>();
+
+	ECS_Entity::addComponent(static_cast<IPlayer*>(this));
 }
 
 EnemyPlayer::~EnemyPlayer()
@@ -676,11 +678,6 @@ ClientID EnemyPlayer::getServerId()
 void EnemyPlayer::setHit(bool hit)
 {
 	m_hit = hit;
-}
-
-GameObject* EnemyPlayer::getObject()
-{
-	return static_cast<GameObject*>(this);
 }
 
 float EnemyPlayer::getMaxHealth() const

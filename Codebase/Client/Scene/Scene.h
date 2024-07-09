@@ -20,6 +20,7 @@
 #include "PathfindingManager.h"
 #include "MatchMusicManager.h"
 #include "CullingTrees.h"
+#include "ECS_Entity.h"
 
 class Scene
 {
@@ -45,6 +46,7 @@ private:
 	/* Removes gameobject at the specified index. Also removes all references. */
 	void removeGameObject(size_t idx);
 	void resizeClassIDList(size_t size);
+	void resizeECSList(size_t size);
 
 	static std::shared_ptr<GameObject> createObjectFromNetworkClass(NetworkClass networkClass);
 
@@ -60,6 +62,7 @@ public:
 	std::shared_ptr<std::vector<std::shared_ptr<GameObject>>> m_gameObjects;
 	std::vector<std::shared_ptr<std::vector<std::shared_ptr<GameObject>>>> m_gameObjects_classIDReference;
 	std::shared_ptr<std::vector<std::shared_ptr<GameObject>>> m_gameObjects_tagReference[Taggable::Tag::NrOfTags];
+	std::vector<std::shared_ptr<std::vector<ECS_Entity*>>> m_gameObjects_ECSComponents;
 
 	// MarchingCube
 	std::shared_ptr<MarchingCubeHandler> m_mc;
@@ -103,6 +106,9 @@ public:
 	/* Fetch gameobjects with a specific class in the scene */
 	template<typename TYPE>
 	const std::vector<std::shared_ptr<TYPE>>* getGameObjects();
+	/* Fetch gameobjects with a specific class in the scene */
+	template<typename COMPONENT>
+	const std::vector<ECS_Entity*>& getECSEntitiesWithComponent();
 
 	/* Removes gameobject from scene. Important to call method as it deletes references as well. */
 	bool removeGameObject(std::shared_ptr<GameObject> obj);
@@ -150,7 +156,18 @@ inline const std::vector<std::shared_ptr<TYPE>>* Scene::getGameObjects()
 	if (cid >= m_gameObjects_classIDReference.size())
 		resizeClassIDList((size_t)cid + 1);
 
-	return (const std::vector<std::shared_ptr<TYPE>>*)m_gameObjects_classIDReference[cid].get(); // succesful fetch
+	return (const std::vector<std::shared_ptr<TYPE>>*)m_gameObjects_classIDReference[cid].get(); // successful fetch
+}
+
+template<typename COMPONENT>
+inline const std::vector<ECS_Entity*>& Scene::getECSEntitiesWithComponent()
+{
+	ECS_ID id = ECS_Entity::GetID<COMPONENT>();
+	// resize if to small
+	if (id >= m_gameObjects_ECSComponents.size())
+		resizeECSList(id + 1);
+
+	return *(const std::vector<ECS_Entity*>*)m_gameObjects_ECSComponents[id].get(); // successful fetch
 }
 
 inline DataStream& operator << (DataStream& packet, const Scene::NetworkObjectData& data)

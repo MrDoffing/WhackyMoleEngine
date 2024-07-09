@@ -268,10 +268,7 @@ private:
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxObstacle& obstacle) override;
 	void move(float3 dir, float dt, physx::PxControllerFilters filter = physx::PxControllerFilters());
 
-	// returns list with all enemy players.
-	// Does not not care about teams currently.
-	std::vector<IPlayer*> getEnemyPlayers() const;
-	IPlayer* getIPlayer(InstanceID instanceId);
+	ECS_Entity* getECSEntity(InstanceID instanceId);
 
 	// bomb throw sim
 	static bool calcThrowToTarget(float3 sourcePosition, float3 targetPosition, float impulse, float3& velocity_out, float& time_out);
@@ -306,7 +303,6 @@ public:
 	void updateFromEnemyData(const Enemy& data);
 
 	// Player Interface
-	GameObject* getObject() override;
 	float getMaxHealth() const override;
 	float getHealth() const override;
 	int getBagScore() const override;

@@ -114,6 +114,8 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Scene\Outline.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Scene\Scene.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Scene\SceneManager.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Scene\ECS_Components.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Scene\ECS_Entity.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ScreenMode.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\StateItem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States.h" />
@@ -365,6 +367,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\ShaderRepository.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\ShaderRepositoryImplementation.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\TextureRepository.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Scene\ECS_Entity.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Scene\Scene.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Scene\SceneManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\StateItem.cpp" />

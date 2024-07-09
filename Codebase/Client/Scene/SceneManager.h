@@ -25,7 +25,6 @@ private:
 	// Camera Properties
 	float m_cameraMovementSpeed = 3.f;
 	float m_cameraRotationSpeed = 0.0025f;
-	bool m_godMode = false;
 	bool m_orbit = true;
 	int m_orbitTarget = 0;
 	float3 m_orbitPoint = float3(0, 0, 0);

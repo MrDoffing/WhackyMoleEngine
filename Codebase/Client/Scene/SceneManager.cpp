@@ -26,8 +26,8 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 #if DEV_MODE
 		if (IO::keyPressed(DirectX::Keyboard::G) || gp->gamePadPressed(GamePadButton::LS))
 		{
-			m_godMode = !m_godMode;
-			m_scene.getPlayer().hideTools(m_godMode);
+			bool godMode = m_scene.getPlayer().getGodMode();
+			m_scene.getPlayer().setGodMode(!godMode);
 		}
 #endif
 
@@ -39,11 +39,11 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				m_orbitDistance -= 7.0f * dt;
 			m_scrollStep = io->scrollWheel();
 
-			m_godMode = true;
+			m_scene.getPlayer().setGodMode(true);
 			m_orbitPoint = camera.getPosition() + camera.getForward() * m_orbitDistance;
 		}
 
-		if (m_godMode)
+		if (m_scene.getPlayer().getGodMode())
 		{
 			if (m_orbit)
 			{
@@ -118,9 +118,6 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			}
 		}
 	}
-
-	if (!m_godMode)
-		m_scene.getPlayer().update(dt);
 
 	m_scene.m_mc->update(dt);
 }
@@ -1286,11 +1283,10 @@ void SceneManager::startBenchmark()
 	}
 	DecorationPlacer::placeDecorObjects(m_scene.m_mc.get(), nrOfDecors, tempDecors);
 
-	m_godMode = true;
+	m_scene.getPlayer().setGodMode(true);
 	m_benchmark = true;
 	m_benchmarkIndex = 0;
 
-	m_scene.getPlayer().hideTools(true);
 	Graphics::getInstance()->getCamera(0).setPosition(float3(16.0f, 9.0f, 8.6f));
 
 	float3 rotation = VectorToEulerAngles(float3(0.2f, 0.2f, 1.0f));

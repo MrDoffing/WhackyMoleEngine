@@ -125,7 +125,6 @@ public:
 	void setHit(bool hit);
 
 	// Player Interface
-	GameObject* getObject() override;
 	float getMaxHealth() const override;
 	float getHealth() const override;
 	int getBagScore() const override;

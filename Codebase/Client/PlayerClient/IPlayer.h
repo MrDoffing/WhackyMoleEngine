@@ -7,7 +7,6 @@ private:
 protected:
 
 public:
-	virtual GameObject* getObject() = 0;
 	virtual float getMaxHealth() const = 0;
 	virtual float getHealth() const = 0;
 	virtual int getBagScore() const = 0;

@@ -36,6 +36,16 @@ void Scene::addGameObject(std::shared_ptr<GameObject> obj)
 			if (obj->hasTag((Taggable::Tag)i))
 				m_gameObjects_tagReference[i]->push_back(obj);
 		}
+		// add to ECS list
+		ECS_Entity* ECSEntity = obj.get();
+		for (size_t i = 0; i < ECSEntity->m_components.size(); i++)
+		{
+			ECS_ID ecs_id = ECSEntity->m_components[i].id;
+			if (m_gameObjects_ECSComponents.size() <= ecs_id)
+				resizeECSList(ecs_id + 1);
+			m_gameObjects_ECSComponents[ecs_id]->push_back(ECSEntity);
+		}
+		
 		// add to octree
 		if (obj->m_useOctree)
 			m_octree.add(obj->getBoundingBox(), obj, false);
@@ -94,6 +104,22 @@ void Scene::removeGameObject(size_t idx)
 			}
 		}
 	}
+	// remove from ECS list
+	ECS_Entity* ECSEntity = obj.get();
+	for (size_t iComponent = 0; iComponent < ECSEntity->m_components.size(); iComponent++)
+	{
+		ECS_ID ecs_id = ECSEntity->m_components[iComponent].id;
+		if (m_gameObjects_ECSComponents.size() > ecs_id) {
+			// erase ref to component
+			for (size_t iEntity = 0; iEntity < m_gameObjects_ECSComponents[ecs_id]->size(); iEntity++)
+			{
+				if (ECSEntity == m_gameObjects_ECSComponents[ecs_id]->at(iEntity)) {
+					m_gameObjects_ECSComponents[ecs_id]->erase(m_gameObjects_ECSComponents[ecs_id]->begin() + iEntity);
+					break;
+				}
+			}
+		}
+	}
 	// remove from list
 	m_gameObjects->erase(m_gameObjects->begin() + idx);
 	// remove from octree
@@ -117,6 +143,16 @@ void Scene::resizeClassIDList(size_t size)
 	{
 		if (m_gameObjects_classIDReference[i].get() == nullptr)
 			m_gameObjects_classIDReference[i] = std::make_shared<std::vector<std::shared_ptr<GameObject>>>();
+	}
+}
+
+void Scene::resizeECSList(size_t size)
+{
+	m_gameObjects_ECSComponents.resize(size);
+	for (size_t i = 0; i < m_gameObjects_ECSComponents.size(); i++)
+	{
+		if (m_gameObjects_ECSComponents[i].get() == nullptr)
+			m_gameObjects_ECSComponents[i] = std::make_shared<std::vector<ECS_Entity*>>();
 	}
 }
 
@@ -313,7 +349,6 @@ void Scene::draw()
 	Profiler::start("MarchingCube");
 	m_mc->draw();
 	Profiler::stop(); // MarchingCube
-	m_player->draw();
 
 	{ // Draw gameobjects in scene
 		// get camera
@@ -417,8 +452,7 @@ Scene::Scene()
 	m_eam->setScene(this);
 
 	m_player = std::make_shared<PlayerClient>();
-	m_player->link(this);
-	m_player->initialize();
+	addGameObject(m_player);
 	m_player->setScale(float3::One * 0.25f);
 
 	m_pathfindingManager.link(this);
