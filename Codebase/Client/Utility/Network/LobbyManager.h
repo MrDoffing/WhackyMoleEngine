@@ -50,4 +50,6 @@ public:
 	void joinLobby(CLobbyID lobbyId);
 	void leaveLobby();
 
+	void update(double dt);
+
 };

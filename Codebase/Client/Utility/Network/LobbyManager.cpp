@@ -81,8 +81,8 @@ void LobbyManager::OnLobbyDataUpdate(LobbyDataUpdate_t* pCallback)
 			// member received update
 			LOG_MESSAGE("LobbyDataUpdate received. Member Updated: " + std::to_string(pCallback->m_ulSteamIDMember));
 			CSteamID memberId = pCallback->m_ulSteamIDMember;
-			
-		}		
+
+		}
 	}
 	else {
 		LOG_WARNING("Lobby data update failed!");
@@ -92,7 +92,7 @@ void LobbyManager::OnLobbyDataUpdate(LobbyDataUpdate_t* pCallback)
 void LobbyManager::OnPersonaStateChange(PersonaStateChange_t* pCallback)
 {
 	LOG_MESSAGE("Persona state update received. SteamID: " + std::to_string(pCallback->m_ulSteamID));
-	int flags = pCallback->m_nChangeFlags; 
+	int flags = pCallback->m_nChangeFlags;
 	EPersonaChange flagBit = EPersonaChange::k_EPersonaChangeName;
 	if (flags & flagBit) {
 		flags -= flagBit;
@@ -170,7 +170,7 @@ LobbyManager::PlayerInfo* LobbyManager::getPlayer(CSteamID steamId)
 {
 	for (size_t i = 0; i < m_players.size(); i++)
 	{
-		if(m_players[i].m_steamId == steamId)
+		if (m_players[i].m_steamId == steamId)
 		{
 			return &m_players[i];
 		}
@@ -197,7 +197,7 @@ void LobbyManager::updateLobbyMembers()
 			if (!waitForCallback) {
 				std::string personaName = SteamFriends()->GetFriendPersonaName(memberId);
 				newPlayer.m_name = personaName;
-				LOG_MESSAGE("Received Persona Name (" + personaName+") for steamId: " + std::to_string(memberId.ConvertToUint64()));
+				LOG_MESSAGE("Received Persona Name (" + personaName + ") for steamId: " + std::to_string(memberId.ConvertToUint64()));
 			}
 			// add player to list
 			newPlayerList.push_back(newPlayer);
@@ -255,5 +255,12 @@ void LobbyManager::leaveLobby()
 	}
 	else {
 		LOG_MESSAGE("Failed leaving lobby: Lobby Id invalid: " + std::to_string(lobbyId.ConvertToUint64()));
+	}
+}
+
+void LobbyManager::update(double dt)
+{
+	if (isInLobby()) {
+		updateLobbyMembers();
 	}
 }

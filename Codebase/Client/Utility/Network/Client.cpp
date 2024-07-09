@@ -777,6 +777,7 @@ void Client::update(double dt)
 
 	tick();
 
+	m_lobbyManager.update(dt);
 	if (m_gameState == ClientGameState::lobbyList) {
 		bool inLobby = m_lobbyManager.isInLobby();
 		if (inLobby) {
