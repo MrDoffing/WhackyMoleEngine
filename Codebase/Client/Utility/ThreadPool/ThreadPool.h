@@ -39,7 +39,7 @@ public:
 	static ThreadPool* getInstance();
 
 	//Add work to work queue
-	template<class F, class R = std::result_of_t<F& ()>>
+	template<class F, class R = std::invoke_result_t<F&>>
 	std::future<R> queue(F&& f)
 	{
 		// wrap the function object into a packaged task, splitting

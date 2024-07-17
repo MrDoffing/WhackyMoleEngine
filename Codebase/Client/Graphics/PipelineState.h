@@ -199,7 +199,7 @@ public:
 		Microsoft::WRL::ComPtr<ID3D11BlendState> blendState;
 		float blendFactor[4] = { 0 };
 		UINT sampleMask = 0xffffffff;
-		bool operator==(const BlendStateResource& other)
+		bool operator==(const BlendStateResource& other) const
 		{
 			return (blendState.Get() == other.blendState.Get() &&
 				(memcmp(blendFactor, other.blendFactor, sizeof(float) * 4) == 0) &&
@@ -313,7 +313,7 @@ public:
 		Microsoft::WRL::ComPtr<ID3D11Buffer> ibuffer;
 		DXGI_FORMAT format = DXGI_FORMAT_R32_UINT;
 		UINT offset = 0;
-		bool operator==(const IndexBufferResource& other)
+		bool operator==(const IndexBufferResource& other) const
 		{
 			return (ibuffer.Get() == other.ibuffer.Get() && format == other.format &&
 				offset == other.offset);

@@ -186,9 +186,7 @@ void Settings::saveAllSettings()
 		file << "ResolutionX\t" << Graphics::getInstance()->getScreenSize().x << "\n";
 		file << "ResolutionY\t" << Graphics::getInstance()->getScreenSize().y << "\n";
 
-		using convert_typeX = std::codecvt_utf8<wchar_t>;
-		std::wstring_convert<convert_typeX, wchar_t> converterX;
-		file << "Server\t" << converterX.to_bytes(Client::getInstance()->m_serverName);
+		file << "Server\t" << wstr2str(Client::getInstance()->m_serverName);
 
 		file << "\nControls:\n";
 		file << "Jump\t" << (int)Controls::getKeyboardBinding(Controls::JUMP) << "\t" << Controls::getMouseBinding(Controls::JUMP) << "\t" << Controls::getGamePadBinding(Controls::JUMP) << "\n";
