@@ -14,46 +14,46 @@
 
 void Scene::addGameObject(std::shared_ptr<GameObject> obj)
 {
-	if (obj.get())
+	if (!obj.get())
+		return;
+
+	obj->link(this);
+	// add to list
+	m_gameObjects->push_back(obj);
+	// add to class id list
+	int cid = (int)obj->getClassID();
+	if (cid != CLASS_ID_NULL)
 	{
-		obj->link(this);
-		// add to list
-		m_gameObjects->push_back(obj);
-		// add to class id list
-		int cid = (int)obj->getClassID();
-		if (cid != CLASS_ID_NULL)
-		{
-			if (m_gameObjects_classIDReference.size() <= cid)
-				resizeClassIDList((size_t)cid + 1);
+		if (m_gameObjects_classIDReference.size() <= cid)
+			resizeClassIDList((size_t)cid + 1);
 
-			m_gameObjects_classIDReference[cid]->push_back(obj);
-		}
-		else
-			ErrorLogger::logWarning("(Scene::addGameObject) Failed adding gameobject to class reference list! ClassID was invalid!");
-		// add to reference lists
-		for (size_t i = 0; i < Taggable::NrOfTags; i++)
-		{
-			if (obj->hasTag((Taggable::Tag)i))
-				m_gameObjects_tagReference[i]->push_back(obj);
-		}
-		// add to ECS list
-		ECS_Entity* ECSEntity = obj.get();
-		for (size_t i = 0; i < ECSEntity->m_components.size(); i++)
-		{
-			ECS_ID ecs_id = ECSEntity->m_components[i].id;
-			if (m_gameObjects_ECSComponents.size() <= ecs_id)
-				resizeECSList(ecs_id + 1);
-			m_gameObjects_ECSComponents[ecs_id]->push_back(ECSEntity);
-		}
-		
-		// add to octree
-		if (obj->m_useOctree)
-			m_octree.add(obj->getBoundingBox(), obj, false);
-		else
-			m_nonCulledObjects.push_back(obj);
-
-		obj->onInitilization();
+		m_gameObjects_classIDReference[cid]->push_back(obj);
 	}
+	else
+		ErrorLogger::logWarning("(Scene::addGameObject) Failed adding gameobject to class reference list! ClassID was invalid!");
+	// add to reference lists
+	for (size_t i = 0; i < Taggable::NrOfTags; i++)
+	{
+		if (obj->hasTag((Taggable::Tag)i))
+			m_gameObjects_tagReference[i]->push_back(obj);
+	}
+	// add to ECS list
+	ECS_Entity* ECSEntity = obj.get();
+	for (size_t i = 0; i < ECSEntity->m_components.size(); i++)
+	{
+		ECS_ID ecs_id = ECSEntity->m_components[i].id;
+		if (m_gameObjects_ECSComponents.size() <= ecs_id)
+			resizeECSList(ecs_id + 1);
+		m_gameObjects_ECSComponents[ecs_id]->push_back(ECSEntity);
+	}
+
+	// add to octree
+	if (obj->m_useOctree)
+		m_octree.add(obj->getBoundingBox(), obj, false);
+	else
+		m_nonCulledObjects.push_back(obj);
+
+	obj->onInitilization();
 }
 
 void Scene::removeGameObject(size_t idx)
@@ -61,7 +61,8 @@ void Scene::removeGameObject(size_t idx)
 	std::shared_ptr<GameObject> obj = m_gameObjects->at(idx);
 
 	// sync to other clients if destroyed a networked connected host object 
-	if (obj->getNetworkID() != NETWORK_ID_NULL && obj->isHost()) {
+	if (obj->getNetworkID() != NETWORK_ID_NULL && obj->isHost()) 
+	{
 		LobbyPacket message = Client::getInstance()->createLobbyMessage(ClientToServer::LobbyMessage::SceneBroadcast);
 		message << Scene::SceneMessageType::MT_DeleteObject;
 		message << obj->getNetworkID();
@@ -77,14 +78,7 @@ void Scene::removeGameObject(size_t idx)
 	{
 		if (m_gameObjects_classIDReference.size() > cid)
 		{
-			for (int iClassRef = (int)m_gameObjects_classIDReference[cid]->size() - 1; iClassRef >= 0; iClassRef--)
-			{
-				if (obj == m_gameObjects_classIDReference[cid]->at(iClassRef))
-				{
-					m_gameObjects_classIDReference[cid]->erase(m_gameObjects_classIDReference[cid]->begin() + iClassRef);
-					break;
-				}
-			}
+			std::erase(*m_gameObjects_classIDReference[cid], obj);
 		}
 	}
 	else
@@ -94,14 +88,7 @@ void Scene::removeGameObject(size_t idx)
 	{
 		if (obj->hasTag((Taggable::Tag)iTag))
 		{
-			for (int iRef = (int)m_gameObjects_tagReference[iTag]->size() - 1; iRef >= 0; iRef--)
-			{
-				if (obj == m_gameObjects_tagReference[iTag]->at(iRef))
-				{
-					m_gameObjects_tagReference[iTag]->erase(m_gameObjects_tagReference[iTag]->begin() + iRef);
-					break;
-				}
-			}
+			std::erase(*m_gameObjects_tagReference[iTag], obj);
 		}
 	}
 	// remove from ECS list
@@ -109,15 +96,9 @@ void Scene::removeGameObject(size_t idx)
 	for (size_t iComponent = 0; iComponent < ECSEntity->m_components.size(); iComponent++)
 	{
 		ECS_ID ecs_id = ECSEntity->m_components[iComponent].id;
-		if (m_gameObjects_ECSComponents.size() > ecs_id) {
-			// erase ref to component
-			for (size_t iEntity = 0; iEntity < m_gameObjects_ECSComponents[ecs_id]->size(); iEntity++)
-			{
-				if (ECSEntity == m_gameObjects_ECSComponents[ecs_id]->at(iEntity)) {
-					m_gameObjects_ECSComponents[ecs_id]->erase(m_gameObjects_ECSComponents[ecs_id]->begin() + iEntity);
-					break;
-				}
-			}
+		if (m_gameObjects_ECSComponents.size() > ecs_id) 
+		{
+			std::erase(*m_gameObjects_ECSComponents[ecs_id], ECSEntity);
 		}
 	}
 	// remove from list
@@ -125,14 +106,9 @@ void Scene::removeGameObject(size_t idx)
 	// remove from octree
 	if (obj->m_useOctree)
 		m_octree.remove(obj);
-	else {
-		for (size_t i = 0; i < m_nonCulledObjects.size(); i++)
-		{
-			if (m_nonCulledObjects[i] == obj) {
-				m_nonCulledObjects.erase(m_nonCulledObjects.begin() + i);
-				break;
-			}
-		}
+	else 
+	{
+		std::erase(m_nonCulledObjects, obj);
 	}
 }
 
@@ -279,21 +255,19 @@ std::shared_ptr<GameObject> Scene::createNetworkGameObject(NetworkClass networkC
 
 std::shared_ptr<GameObject> Scene::getGameObject(InstanceID id)
 {
-	for (size_t i = 0; i < m_gameObjects->size(); i++)
-	{
-		if (m_gameObjects->at(i)->getID() == id)
-			return m_gameObjects->at(i);
-	}
+	auto found = std::ranges::find(*m_gameObjects, id, [](const std::shared_ptr<GameObject>& obj) {return obj->getID(); });
+	if (found != m_gameObjects->end())
+		return *found;
+
 	return std::shared_ptr<GameObject>();
 }
 
 std::shared_ptr<GameObject> Scene::getGameObject(NetworkID id)
 {
-	for (size_t i = 0; i < m_gameObjects->size(); i++)
-	{
-		if (m_gameObjects->at(i)->getNetworkID() == id)
-			return m_gameObjects->at(i);
-	}
+	auto found = std::ranges::find(*m_gameObjects, id, [](const std::shared_ptr<GameObject>& obj) {return obj->getNetworkID(); });
+	if (found != m_gameObjects->end())
+		return *found;
+
 	return std::shared_ptr<GameObject>();
 }
 
@@ -376,7 +350,7 @@ void Scene::draw()
 void Scene::imgui_properties()
 {
 	ImGui::Text("GameObjects: %i", m_gameObjects->size());
-	ImGui::Text("Culled/Unculled Object Count: %i / %i", m_gameObjects->size()-m_nonCulledObjects.size(), m_nonCulledObjects.size());
+	ImGui::Text("Culled/Unculled Object Count: %i / %i", m_gameObjects->size() - m_nonCulledObjects.size(), m_nonCulledObjects.size());
 	ImGui::Checkbox("Show Octree", &m_showOctree);
 	if (ImGui::TreeNode("ClassID References"))
 	{
