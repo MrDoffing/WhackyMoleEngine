@@ -1,0 +1,42 @@
+#pragma once
+#include "Sound.h"
+#include "SoundEntityRepository.h"
+
+class SoundEntityManager;
+
+class SoundEntity {
+private:
+	friend SoundEntityManager;
+
+	time_t m_latestRead = 0;
+	Resource<SoundEntityDesc> m_soundDescription;
+
+	std::vector<std::vector<Sound>> m_soundItems;
+	int m_activeSoundItems = -1;
+
+	float3 m_position;
+
+private:
+	void reset();
+	void updateSoundItems();
+
+	void updateSound(Sound& sound, int itemIndex) const;
+
+	void update(double dt);
+
+public:
+
+	void setSound(std::string soundEntityDescriptionIdentifier);
+
+	void play();
+	//void pause();
+	void stop();
+
+	bool isPlaying() const;
+
+	void setPosition(float3 position);
+	float3 getPosition() const;
+
+	SoundEntity();
+	~SoundEntity();
+};

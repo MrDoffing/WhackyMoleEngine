@@ -298,7 +298,7 @@ void ParticleCache::reloadMeshFromDescription()
 {
 	if (m_description.meshName != "")
 	{
-		m_meshResource = MeshRepository::getInstance()->get(m_description.meshName, false);
+		m_meshResource = MeshRepository::getInstance()->get(m_description.meshName, true);
 	}
 }
 

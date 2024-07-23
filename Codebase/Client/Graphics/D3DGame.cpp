@@ -16,6 +16,7 @@
 #include "Settings.h"
 #include "SoundLab.h"
 #include "AudioDebug.h"
+#include "SoundEntityManager.h"
 
 extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
@@ -164,6 +165,7 @@ int D3DGame::run()
 	bool showSoundLab = false;
 	bool showAudioLogger = false;
 	bool showAudioSystem = false;
+	bool showSoundEntityEditor = false;
 
 	while (msg.message != WM_QUIT)
 	{
@@ -187,6 +189,9 @@ int D3DGame::run()
 			/* -- Update -- */
 			Profiler::start("Update");
 			Profiler::getInstance()->benchmarkStartTimeStamp("Update");
+			Profiler::start("Sound Entity Manager");
+			SoundEntityManager::update(dt);
+			Profiler::stop(); // Sound Entity Manager
 			Profiler::start("Audio Controller update");
 			AudioController::getInstance()->update(dt);
 			Profiler::stop();
@@ -201,6 +206,7 @@ int D3DGame::run()
 			MeshRepository::getInstance()->update(dt);
 			AnimationRepository::getInstance()->update(dt);
 			TextureRepository::getInstance()->update(dt);
+			SoundEntityRepository::getInstance()->update(dt);
 
 			// start imgui frame
 			Profiler::start("Start ImGui frame");
@@ -240,6 +246,7 @@ int D3DGame::run()
 						ImGui::Checkbox("SoundLab", &showSoundLab);
 						ImGui::Checkbox("Audio Logger", &showAudioLogger);
 						ImGui::Checkbox("Audio System", &showAudioSystem);
+						ImGui::Checkbox("Sound Entity Editor", &showSoundEntityEditor);
 						ImGui::EndMenu();
 					}
 					ImGui::EndMainMenuBar();
@@ -325,6 +332,13 @@ int D3DGame::run()
 				if (ImGui::Begin("Audio System", &showAudioSystem, ImGuiWindowFlags_AlwaysAutoResize))
 				{
 					AudioController::getInstance()->imGuiProperties((float)dt);
+				}
+				ImGui::End();
+			}
+			if (showSoundEntityEditor) {
+				if (ImGui::Begin("Sound Entity Editor", &showSoundEntityEditor, ImGuiWindowFlags_AlwaysAutoResize))
+				{
+					SoundEntityManager::getInstance().imgui_soundEntityEditor();
 				}
 				ImGui::End();
 			}

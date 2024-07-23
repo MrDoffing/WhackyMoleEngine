@@ -87,7 +87,9 @@ bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
 	{
 		if (!onlyCheck) {
 			// Place and start digging particles
-			ac->quickPlay3D("rock_hit", intersectionPoint, 1.0f, RandomFloat(0.8f, 1.2f));
+			m_sound_hit.setPosition(intersectionPoint);
+			m_sound_hit.play();
+			//ac->quickPlay3D("rock_hit", intersectionPoint, 1.0f, RandomFloat(0.8f, 1.2f));
 
 			float3 sampledColor = getScene()->m_mc->sampleTerrainColor(intersectionPoint);
 			float3 terrainHSV = rgb2hsv(sampledColor);
@@ -396,6 +398,8 @@ void MeleeTool::onInitilization()
 {
 	m_diggingParticles = SceneItem::getScene()->createGameObject<ParticleSystem>();
 	m_diggingParticles->loadPreset("digging");
+
+	m_sound_hit.setSound("hitRock");
 }
 
 MeleeTool::MeleeTool(MeleeToolType toolType)

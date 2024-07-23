@@ -33,4 +33,16 @@ struct AttenuationModel
 	float rolloff = 0.4f, offset = 0.0f;
 	bool clamp = true;
 	float clampMax = 1.0f, clampMaxEnd = 0.0f, clampMin = 0.0f, clampMinStart = 8.0f;
+
+	float calc(float x) {
+		float y = function(x, rolloff, offset);
+		if (clamp)
+		{
+			if (x <= clampMaxEnd)
+				y = clampMax;
+			else if (x >= clampMinStart)
+				y = clampMin;
+		}
+		return y;
+	}
 };

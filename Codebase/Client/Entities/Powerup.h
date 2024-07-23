@@ -58,7 +58,7 @@ private:
 	std::vector<std::string> m_meshFrameNamesMineral = { "Geode_mineral_0.fbx","Geode_mineral_0.fbx","Geode_mineral_0.fbx" };
 
 	// Graphics
-	Resource<Texture> m_texResource = TextureRepository::getInstance()->get("Crystal_normal_map.png", false);
+	Resource<Texture> m_texResource = TextureRepository::getInstance()->get("Crystal_normal_map.png", true);
 	std::shared_ptr<PipelineInstance> m_pipelineInstance;
 	ConstantBuffer<ObjectBufferData> m_objectBuffer;
 

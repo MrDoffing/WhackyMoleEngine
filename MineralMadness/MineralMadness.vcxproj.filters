@@ -10,6 +10,7 @@
     <None Include="Source\Shaders\hlsl\Headers\TerrainMineral.hlsli" />
     <None Include="Source\Shaders\hlsl\Headers\IntersectionTests.hlsli" />
     <None Include="Source\Shaders\hlsl\Headers\VolumetricLighting.hlsli" />
+    <None Include="Source\Shaders\hlsl\Headers\Terrain.hlsli" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\main.cpp" />

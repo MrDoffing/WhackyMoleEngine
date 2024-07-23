@@ -73,7 +73,7 @@ private:
 	VertexBuffer<VertexData> m_vertexBuffer_mineral; // only contains vertices with mineral material
 	VertexBuffer<MaterialData> m_materialBuffer;
 
-	Resource<Texture> m_tex_crystalNormalMap = TextureRepository::getInstance()->get("Crystal_normal_map.png", false);
+	Resource<Texture> m_tex_crystalNormalMap = TextureRepository::getInstance()->get("Crystal_normal_map.png", true);
 
 	Octree<Triangle> m_octreeMesh;
 

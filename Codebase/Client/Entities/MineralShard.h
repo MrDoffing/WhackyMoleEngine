@@ -60,7 +60,7 @@ private:
 	};
 	std::shared_ptr<PipelineInstance> m_pipelineInstance;
 	ConstantBuffer<ObjectBufferData> m_objectBuffer;
-	Resource<Texture> m_texResource = TextureRepository::getInstance()->get("Crystal_normal_map.png", false);
+	Resource<Texture> m_texResource = TextureRepository::getInstance()->get("Crystal_normal_map.png", true);
 
 	void _draw(const float4x4& matrix) override;
 

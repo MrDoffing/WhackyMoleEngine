@@ -30,7 +30,7 @@ void AnimationRepositoryImplementation::meshPreloader()
 
 	for (int i = 0; i < animationList.size() && m_runPreloadThread; i++)
 	{
-		get(animationList[i], false);
+		get(animationList[i], true);
 	}
 }
 

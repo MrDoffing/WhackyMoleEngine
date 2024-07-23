@@ -322,7 +322,7 @@ bool DrawableAnimation::load(std::string fbxAnimationMeshName)
 {
 	m_renderingResourcesInitialized = false;
 	m_fbxName = fbxAnimationMeshName;
-	bool asynchronous = false;
+	bool asynchronous = true;
 	m_meshAnimation = AnimationRepository::getInstance()->get(fbxAnimationMeshName, asynchronous);
 	m_outlineRequest->setMesh(m_meshAnimation);
 	return true;
