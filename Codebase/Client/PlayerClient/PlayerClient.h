@@ -16,6 +16,7 @@
 #include "MovementTool.h"
 #include "MeleeTool.h"
 #include "PlayerState.h"
+#include "SoundEntity.h"
 
 class PlayerClient : public GameObject, public IPlayer, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener
 {
@@ -111,7 +112,7 @@ private:
 	float m_knockbackFrictionTimer = 0.0f;
 
 	// Sounds
-	Sound m_takeDamageSound;
+	SoundEntity m_takeDamageSound;
 	Sound m_regenHealthSound;
 
 	float m_mineralsPerVolumeUnit;

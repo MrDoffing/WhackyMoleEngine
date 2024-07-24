@@ -1,7 +1,7 @@
 #pragma once
 #include "StateItem.h"
 #include "_UIWidgets.h"
-#include "Sound.h"
+#include "SoundEntity.h"
 #include "NetworkUtility.h"
 #include "CommonMenuFoundation.h"
 #include "GamePadHandler.h"
@@ -38,8 +38,8 @@ private:
 	std::unique_ptr<Input> m_nameInput;
 
 	std::shared_ptr<Text> m_countDown;
-	Sound m_countDownSound;
-	Sound m_countDownEndSound;
+	SoundEntity m_countDownSound;
+	SoundEntity m_countDownEndSound;
 	int m_number = 10;
 
 	std::unique_ptr<Image> m_loadingImage;

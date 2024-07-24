@@ -47,7 +47,7 @@ void SoundEntityDesc::read(std::ifstream& file)
 	{
 		SoundEntityDesc::Item& item = m_items[i];
 		const Json::Value& node_item = node_items[i];
-		item.m_soundPath = node_item.get("rel_path", item.m_soundPath).asString();
+		item.m_soundPath = node_item.get("sound", item.m_soundPath).asString();
 		const Json::Value& node_item_pitch = node_item["pitch"];
 		if (node_item_pitch.isObject()) { // range pitch
 			item.m_pitchRange.x = node_item_pitch.get("min", item.m_pitchRange.x).asFloat();
@@ -130,7 +130,7 @@ std::string SoundEntityDesc::asJsonString() const
 	for (size_t i = 0; i < m_items.size(); i++)
 	{
 		Json::Value node_item;
-		node_item["rel_path"] = m_items[i].m_soundPath;
+		node_item["sound"] = m_items[i].m_soundPath;
 		bool isPitchRange = (m_items[i].m_pitchRange.x != m_items[i].m_pitchRange.y);
 		if (isPitchRange) { // pitch range
 			Json::Value node_item_pitchRange;

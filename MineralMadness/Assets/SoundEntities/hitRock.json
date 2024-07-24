@@ -22,38 +22,11 @@
 	"items" : 
 	[
 		{
-			"pitch" : 1.0,
-			"rel_path" : "new_Pickaxe_Rock_01",
-			"volume" : 1.0
-		},
-		{
-			"pitch" : 1.0,
-			"rel_path" : "new_Pickaxe_Rock_02",
-			"volume" : 1.0
-		},
-		{
-			"pitch" : 1.0,
-			"rel_path" : "new_Pickaxe_Rock_03",
-			"volume" : 1.0
-		},
-		{
-			"pitch" : 1.0,
-			"rel_path" : "new_Pickaxe_Rock_04",
-			"volume" : 1.0
-		},
-		{
-			"pitch" : 1.0,
-			"rel_path" : "new_Pickaxe_Rock_05",
-			"volume" : 1.0
-		},
-		{
-			"pitch" : 1.0,
-			"rel_path" : "new_Pickaxe_Rock_06",
-			"volume" : 1.0
-		},
-		{
-			"pitch" : 1.0,
-			"rel_path" : "new_Pickaxe_Rock_07",
+			"pitch": {
+				"min": 0.8,
+				"max": 1.2
+			},
+			"sound" : "rock_hit",
 			"volume" : 1.0
 		}
 	],

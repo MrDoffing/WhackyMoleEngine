@@ -67,6 +67,9 @@ void SoundEntity::updateSound(Sound& sound, int itemIndex) const
 	}
 	// Time Offset
 	sound.setTimeOffset(soundDesc.m_timeOffset);
+
+	// Position
+	sound.setPosition(m_position);
 }
 
 void SoundEntity::update(double dt)
@@ -181,6 +184,15 @@ bool SoundEntity::isPlaying() const
 
 void SoundEntity::setPosition(float3 position)
 {
+	// set position of all existing sounds
+	for (size_t iItem = 0; iItem < m_soundItems.size(); iItem++)
+	{
+		for (size_t iSound = 0; iSound < m_soundItems[iItem].size(); iSound++)
+		{
+			m_soundItems[iItem][iSound].setPosition(position);
+		}
+	}
+
 	m_position = position;
 }
 

@@ -1,0 +1,17 @@
+{
+	"culling" : 
+	{
+		"threshold" : 0.0099999997764825821
+	},
+	"effect" : null,
+	"isLooping" : false,
+	"items" : 
+	[
+		{
+			"pitch": 1.0,
+			"sound": "deposit_available",
+			"volume": 1.0
+		}
+	],
+	"timeOffset" : 0.0
+}

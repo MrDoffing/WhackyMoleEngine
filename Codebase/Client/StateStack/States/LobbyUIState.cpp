@@ -347,11 +347,8 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_optionsTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	m_rulesTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
-	m_countDownSound.setSound("countdown");
-	m_countDownSound.setEffects(false);
-
-	m_countDownEndSound.setSound("dogtoy");
-	m_countDownEndSound.setEffects(false);
+	m_countDownSound.setSound("lobbyCountdown");
+	m_countDownEndSound.setSound("lobbyCountdownEnd");
 
 	// Create button
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), m_buttonFormat, L"BACK", 10.0f);

@@ -3,7 +3,7 @@
 #include "SpotLight.h"
 #include "DrawableMesh.h"
 #include "DrawableAnimation.h"
-#include "Sound.h"
+#include "SoundEntity.h"
 #include "EventListener.h"
 
 class DepositStation : public GameObject , public EventListener
@@ -37,7 +37,7 @@ private:
 	int m_nrOfDroppedShards = m_shardsToDrop; // Controls if station should spawn shards on ascension
 
 	Sound m_depositDeniedSound;
-	Sound m_depositAvailableSound;
+	SoundEntity m_depositAvailableSound;
 
 	DrawableMesh m_spotLightMesh[2];
 	Spotlight m_spotLight[2]; 

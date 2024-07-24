@@ -418,9 +418,7 @@ Rocket::Rocket() : GameObject(Identifier::GetClassID<Rocket>(), PhysicsType::Kin
 	m_mesh.setScale(0.0003f);
 	m_mesh.rotateByAxis(float3::Right, DirectX::XM_PI / 2.f);
 
-	m_explosionSound.setSound("small_explosion");
-	m_explosionSound.setOcclusionMuffle(0.5f, 0.5f);
-	m_explosionSound.setSoundAttenuation(negativeExponentialAttenuation, 0.0f, 0.0f, true, 1.0f, 0.0f, 1.0f, 15.0f);
+	m_explosionSound.setSound("explosion");
 }
 
 Rocket::~Rocket()

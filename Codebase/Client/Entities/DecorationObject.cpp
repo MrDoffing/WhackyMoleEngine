@@ -83,6 +83,8 @@ void DecorationObject::spawnParticlesDestruction()
 
 DecorationObject::DecorationObject() : GameObject(Identifier::GetClassID<DecorationObject>(), PhysicsType::None)
 {
+	m_destructionSound.setSound("decorationDestruction");
+
 	Taggable::attachTag(Tag::Tag_Hitable);
 }
 
@@ -142,11 +144,12 @@ void DecorationObject::takeDamage(bool byBomb, bool networkDamage)
 	shake();
 
 	//play sound
-	float pitch = RandomFloat(1.5f, 3.f);
-	float volume = RandomFloat(0.8f, 1.2f);
-	if (byBomb)	// so blowing up a bunch of object doesn't overpower the explosion sound
-		volume *= 0.2f;
-	AudioController::getInstance()->quickPlay3D("rock_hit", getPosition(), volume, pitch);
+	//float pitch = RandomFloat(1.5f, 3.f);
+	//float volume = RandomFloat(0.8f, 1.2f);
+	//if (byBomb)	// so blowing up a bunch of object doesn't overpower the explosion sound
+	//	volume *= 0.2f;
+	m_destructionSound.setPosition(getPosition());
+	m_destructionSound.play();
 
 	// spew some particles. idea: try to sample random points of the mesh for materials
 	spawnParticlesHit();

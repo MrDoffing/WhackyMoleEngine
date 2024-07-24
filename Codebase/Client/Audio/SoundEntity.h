@@ -29,7 +29,9 @@ public:
 	void setSound(std::string soundEntityDescriptionIdentifier);
 
 	void play();
-	//void pause();
+
+	//void pause(); // no use case for pause
+
 	void stop();
 
 	bool isPlaying() const;

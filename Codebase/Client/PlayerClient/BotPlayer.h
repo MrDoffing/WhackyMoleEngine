@@ -205,10 +205,8 @@ private:
 	bool m_isTeammate = false;
 
 	// Sounds
-	Sound m_takeDamageSound;
-	Sound m_deathSound;
-	Sound m_quickPickDigSound;
-	Sound m_quickPickIdleSound;
+	SoundEntity m_takeDamageSound;
+	SoundEntity m_deathSound;
 
 	// MineralBag
 	DrawableMesh m_meshMineralBag; // probably replace with animated later

@@ -44,7 +44,7 @@ PlayerClient::PlayerClient() :
 
 	m_headlamp.setLightCookie(m_headlampLightCookie);
 
-	m_takeDamageSound.setSound("squeak");
+	m_takeDamageSound.setSound("takeDamage");
 	m_regenHealthSound.setSound("regenHum");
 	m_regenHealthSound.setEffects(false);
 

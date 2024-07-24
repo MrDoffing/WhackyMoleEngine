@@ -27,6 +27,7 @@ private:
 	float m_mineralCollection = 0.f;
 
 	SoundEntity m_sound_hit;
+	SoundEntity m_sound_hitIndestructable;
 
 	// Particles
 	std::shared_ptr<ParticleSystem> m_diggingParticles;
