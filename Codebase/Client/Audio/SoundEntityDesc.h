@@ -74,4 +74,5 @@ struct SoundEntityDesc {
 	std::string asJsonString() const;
 
 	void imgui_edit();
+
 };

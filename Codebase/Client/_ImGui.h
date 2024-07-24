@@ -13,6 +13,18 @@
 
 namespace SimpleImGui {
 
+	inline void HelpMarker(const char* desc)
+	{
+		ImGui::TextDisabled("(?)");
+		if (ImGui::IsItemHovered()) {
+			ImGui::BeginTooltip();
+			ImGui::PushTextWrapPos(ImGui::GetFontSize() * 35.0f);
+			ImGui::TextUnformatted(desc);
+			ImGui::PopTextWrapPos();
+			ImGui::EndTooltip();
+		}
+	}
+
 	template<typename ENUM, int LENGTH>
 	inline void ComboSelector(const char* label, ENUM& selectedEnum, std::array<std::string, LENGTH> enumStrings)
 	{

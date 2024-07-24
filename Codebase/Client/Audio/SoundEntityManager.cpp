@@ -37,7 +37,7 @@ void SoundEntityManager::imgui_soundEntityEditor()
 	std::string assetEndian = SOUND_ENTITY_ENDIAN;
 	ImGui::Text("Entities: %i", m_entityRefs.size());
 	ImGui::SameLine();
-	HelpMarker("Number of references to sound entity objects");
+	SimpleImGui::HelpMarker("Number of existing sound entity objects");
 	ImGui::Separator();
 	static std::string inputField;
 	static std::string activeEntityName;
