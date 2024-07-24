@@ -39,6 +39,7 @@ AudioBuffer::AudioBuffer(WavData& data, const std::string& soundName)
 AudioBuffer::~AudioBuffer()
 {
 	//release();
+	ErrorLogger::logWarning("AudioBuffer resource destroyed");
 }
 
 
