@@ -1,6 +1,6 @@
 #include "pch.h"
 #include "Sound.h"
-
+#include "AudioRepository.h"
 
 void Sound::createSound()
 {
@@ -48,7 +48,8 @@ void Sound::setSound(std::string sound, SoundType type)
 	int index = *m_id;
 	if (index >= 0)
 	{
-		ALuint buffer = m_ac->m_audioFileManager.getSoundBuffer(sound);
+		Resource<AudioBuffer> bufferResource = AudioRepository::getInstance()->get(sound, false);
+		ALuint buffer = bufferResource.get().getBuffer();
 
 		if (buffer != 0)
 		{
