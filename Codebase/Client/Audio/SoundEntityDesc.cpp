@@ -53,7 +53,7 @@ void SoundEntityDesc::read(std::ifstream& file)
 			item.m_pitchRange.x = node_item_pitch.get("min", item.m_pitchRange.x).asFloat();
 			item.m_pitchRange.y = node_item_pitch.get("max", item.m_pitchRange.y).asFloat();
 		}
-		else if (!node_item_pitch.type() == Json::ValueType::realValue) { // fixed pitch
+		else if (node_item_pitch.type() == Json::ValueType::realValue) { // fixed pitch
 			float pitch = node_item_pitch.asFloat();
 			item.m_pitchRange = float2(pitch, pitch);
 		}
