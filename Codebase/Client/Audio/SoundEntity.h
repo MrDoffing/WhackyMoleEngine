@@ -9,6 +9,7 @@ private:
 	friend SoundEntityManager;
 
 	time_t m_latestRead = 0;
+	std::string m_loadedIdentifier;
 	Resource<SoundEntityDesc> m_soundDescription;
 
 	std::vector<std::vector<Sound>> m_soundItems;
@@ -27,6 +28,7 @@ private:
 public:
 
 	void setSound(std::string soundEntityDescriptionIdentifier);
+	std::string getSound() const;
 
 	void play();
 

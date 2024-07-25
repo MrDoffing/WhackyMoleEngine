@@ -92,10 +92,16 @@ void SoundEntity::update(double dt)
 
 void SoundEntity::setSound(std::string soundEntityDescriptionIdentifier)
 {
+	m_loadedIdentifier = soundEntityDescriptionIdentifier;
 	std::string path = soundEntityDescriptionIdentifier + "." + std::string(SOUND_ENTITY_ENDIAN);
 	m_soundDescription = SoundEntityRepository::getInstance()->get(path);
 	if (m_soundDescription.isLoaded())
 		updateSoundItems();
+}
+
+std::string SoundEntity::getSound() const
+{
+	return m_loadedIdentifier;
 }
 
 void SoundEntity::play()

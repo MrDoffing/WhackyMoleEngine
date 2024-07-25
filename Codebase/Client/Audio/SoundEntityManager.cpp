@@ -5,7 +5,7 @@
 
 SoundEntityManager SoundEntityManager::m_this;
 
-std::string SoundEntityManager::asFullPath(std::string sedName) const
+std::string SoundEntityManager::asFullPath(std::string sedName)
 {
 	const std::string assetPath = SoundEntityRepository::getInstance()->getPath();
 	const std::string assetEndian = SOUND_ENTITY_ENDIAN;
@@ -22,6 +22,47 @@ std::string SoundEntityManager::findDuplicationName(std::string filename) const
 		tmpName = filename + "(" + std::to_string(counter) + ")";
 	}
 	return tmpName;
+}
+
+void SoundEntityManager::updateSEDEditor(SEDEditor& editor, bool& requestClose)
+{
+	std::string windowTitle = "SED: " + editor.soundEntityName;
+	bool winOpen = true;
+	if (ImGui::Begin(windowTitle.c_str(), &winOpen, ImGuiWindowFlags_AlwaysAutoResize)) {
+		// Description editor
+		std::string pre_jsonString = editor.description.asJsonString();
+		editor.description.imgui_edit();
+		std::string cur_jsonString = editor.description.asJsonString();
+		bool jsonDifference = (pre_jsonString != cur_jsonString);
+		if (jsonDifference && editor.soundEntityName != "") { // Auto save
+			std::string path = asFullPath(editor.soundEntityName);
+			editor.description.write(path);
+		}
+		// Button tester
+		if (ImGui::Button("Play")) {
+			editor.tester.play();
+		}
+		ImGui::SameLine();
+		if (ImGui::Button("Stop")) {
+			editor.tester.stop();
+		}
+		if (editor.tester.isPlaying()) {
+			ImGui::SameLine();
+			ImGui::Text("Is Playing!");
+		}
+		// Preview
+		if (ImGui::TreeNode("Preview JSON")) {
+			ImGui::InputTextMultiline("##PreviewMultiInput", &cur_jsonString, ImVec2(500, 300), ImGuiInputTextFlags_ReadOnly);
+			ImGui::TreePop();
+		}
+	}
+	ImGui::End();
+	if (!winOpen) {
+		requestClose = true;
+	}
+	else {
+		requestClose = false;
+	}
 }
 
 SoundEntityManager& SoundEntityManager::getInstance()
@@ -59,10 +100,6 @@ void SoundEntityManager::imgui_soundEntityEditor()
 	SimpleImGui::HelpMarker("Number of existing sound entity objects");
 	ImGui::Separator();
 
-	static std::string inputField;
-	static std::string activeEntityName;
-	static SoundEntityDesc activeEntityDesc;
-	
 	if (!m_tex_init) {
 		m_tex_init = true;
 		m_tex = TextureRepository::getInstance()->get("document.png");
@@ -89,15 +126,17 @@ void SoundEntityManager::imgui_soundEntityEditor()
 			{
 				std::string fullFilename = files[i];
 				std::string filename = files[i];
-				ImVec2 textSize = ImGui::CalcTextSize(filename.c_str());
-				ImVec2 windowSize(iconSize.x + 50, iconSize.y + 30);
-				std::string tempFilename = filename;
-				while (textSize.x > windowSize.x - 10 && tempFilename.length() > 0)
-				{
-					tempFilename = tempFilename.substr(0, tempFilename.length() - 1);
-					filename = tempFilename + "...";
-					textSize = ImGui::CalcTextSize(filename.c_str());
-				}
+				ImVec2 windowSize(iconSize.x + 50, iconSize.y + 45);
+				ImVec2 textSize = ImGui::CalcTextSize(filename.c_str(), nullptr, false, windowSize.x - 10);
+				/* Used to shorten name with ... to fit in frame */
+				//std::string tempFilename = filename;
+				//while (textSize.x > windowSize.x - 10 && tempFilename.length() > 0)
+				//{
+				//	tempFilename = tempFilename.substr(0, tempFilename.length() - 1);
+				//	filename = tempFilename + "...";
+				//	textSize = ImGui::CalcTextSize(filename.c_str());
+				//}
+
 				bool isHovered = (hoveringFileIndex == i);
 				bool isSelected = (selectedFileIndex == i);
 				int stylePopCount = 0;
@@ -124,7 +163,7 @@ void SoundEntityManager::imgui_soundEntityEditor()
 					ImGui::SetCursorPosX((windowSize.x - iconSize.x) * 0.5f);
 					ImGui::Image(tex.getSRV().Get(), iconSize);
 					ImGui::SetCursorPosX((windowSize.x - textSize.x) * 0.5f);
-					ImGui::Text(filename.c_str());
+					ImGui::TextWrapped(filename.c_str());
 					if (ImGui::IsItemHovered()) {
 						ImGui::BeginTooltip();
 						ImGui::Text(fullFilename.c_str());
@@ -147,6 +186,7 @@ void SoundEntityManager::imgui_soundEntityEditor()
 
 		bool file_del = false;
 		bool file_rename = false;
+		static std::string fileRenameInput;
 		if (selectedFileIndex != -1 && IO::get()->keyReleased(DirectX::Keyboard::Delete)) {
 			file_del = true;
 		}
@@ -154,11 +194,11 @@ void SoundEntityManager::imgui_soundEntityEditor()
 			ImGui::OpenPopup("ContextMenu");
 		if (ImGui::BeginPopup("ContextMenu")) {
 			if (ImGui::MenuItem("Edit")) {
-				activeEntityName = files[selectedFileIndex];
-				activeEntityDesc.read(asFullPath(activeEntityName));
+				m_sedEditors.push_back(SEDEditor(files[selectedFileIndex]));
 			}
 			if (ImGui::MenuItem("Rename")) {
 				file_rename = true;
+				fileRenameInput = files[selectedFileIndex];
 			}
 			if (ImGui::MenuItem("Duplicate")) {
 				std::string duplicatedFileName = findDuplicationName(files[selectedFileIndex]);
@@ -185,7 +225,6 @@ void SoundEntityManager::imgui_soundEntityEditor()
 				ImGui::CloseCurrentPopup();
 			ImGui::EndPopup();
 		}
-		static std::string fileRenameInput;
 		if (file_rename) {
 			fileRenameInput = files[selectedFileIndex];
 			ImGui::OpenPopup("FileRename");
@@ -207,28 +246,14 @@ void SoundEntityManager::imgui_soundEntityEditor()
 		}
 	}
 
-	// SED Editor
-	if (activeEntityName != "") {
-		std::string windowTitle = "SED: " + activeEntityName;
-		bool winOpen = true;
-		if (ImGui::Begin(windowTitle.c_str(), &winOpen, ImGuiWindowFlags_AlwaysAutoResize)) {
-			std::string pre_jsonString = activeEntityDesc.asJsonString();
-			activeEntityDesc.imgui_edit();
-			std::string cur_jsonString = activeEntityDesc.asJsonString();
-			bool jsonDifference = (pre_jsonString != cur_jsonString);
-			if (jsonDifference && activeEntityName != "") { // Auto save
-				std::string path = asFullPath(activeEntityName);
-				activeEntityDesc.write(path);
-			}
-			if (ImGui::TreeNode("Preview JSON")) {
-				ImGui::InputTextMultiline("##PreviewMultiInput", &cur_jsonString, ImVec2(500, 300), ImGuiInputTextFlags_ReadOnly);
-				ImGui::TreePop();
-			}
-		}
-		ImGui::End();
-		if (!winOpen) {
-			activeEntityName = "";
-			activeEntityDesc = SoundEntityDesc();
+	for (size_t i = 0; i < m_sedEditors.size(); i++)
+	{
+		SEDEditor& editor = m_sedEditors[i];
+		bool requestDelete = false;
+		updateSEDEditor(editor, requestDelete);
+		if (requestDelete) {
+			m_sedEditors.erase(m_sedEditors.begin() + i);
+			i--;
 		}
 	}
 }
