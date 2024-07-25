@@ -3,7 +3,6 @@
 #include "SoundData.h"
 #include "EffectMixer.h"
 #include "AudioDebug.h"
-#include "AudioFileManager.h"
 #include "AudioDeviceManager.h"
 #include "SoundInstance.h"
 
@@ -17,7 +16,6 @@ private:
 	std::mutex m_mtx;
 
 	EffectMixer* m_effectMixer = nullptr;
-	AudioFileManager m_audioFileManager;
 	AudioDeviceManager m_audioDeviceManager;
 
 	ALuint m_effectSlot = 0;

@@ -14,8 +14,10 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\AudioRepository.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\AudioBuffer.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\AudioRepositoryImplementation.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\AudioDeviceManager.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\AudioFileManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\AudioDebug.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\EffectMixer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\AttenuationFunctions.h" />
@@ -293,8 +295,10 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\SoundInstance.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\AudioRepository.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\AudioBuffer.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\AudioRepositoryImplementation.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\AudioDeviceManager.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\AudioFileManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\AudioDebug.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\EffectMixer.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\AttenuationFunctions.cpp" />
