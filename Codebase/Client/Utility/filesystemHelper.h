@@ -113,4 +113,24 @@ namespace SimpleFilesystem
 			paths[i] = cutEnding(paths[i]);
 	}
 
+	static bool copyFile(std::string sourcePath, std::string destinationPath) {
+		char buf[BUFSIZ];
+		size_t size;
+
+		FILE* source = fopen(sourcePath.c_str(), "rb");
+		FILE* dest = fopen(destinationPath.c_str(), "wb");
+
+		if (source == nullptr || dest == nullptr)
+			return false; // failed
+
+		while (size = fread(buf, 1, BUFSIZ, source)) {
+			fwrite(buf, 1, size, dest);
+		}
+
+		fclose(source);
+		fclose(dest);
+
+		return true;
+	}
+
 }

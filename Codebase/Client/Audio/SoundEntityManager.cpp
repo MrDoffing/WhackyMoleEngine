@@ -1,8 +1,16 @@
 #include "pch.h"
 #include "SoundEntityManager.h"
 #include "filesystemHelper.h"
+#include "IOHandler.h"
 
 SoundEntityManager SoundEntityManager::m_this;
+
+std::string SoundEntityManager::asFullPath(std::string sedName) const
+{
+	const std::string assetPath = SoundEntityRepository::getInstance()->getPath();
+	const std::string assetEndian = SOUND_ENTITY_ENDIAN;
+	return assetPath + sedName + "." + assetEndian;
+}
 
 SoundEntityManager& SoundEntityManager::getInstance()
 {
@@ -33,59 +41,178 @@ void SoundEntityManager::delRef(SoundEntity* ref)
 
 void SoundEntityManager::imgui_soundEntityEditor()
 {
-	std::string assetPath = SoundEntityRepository::getInstance()->getPath();
-	std::string assetEndian = SOUND_ENTITY_ENDIAN;
+	const std::string assetPath = SoundEntityRepository::getInstance()->getPath();
 	ImGui::Text("Entities: %i", m_entityRefs.size());
 	ImGui::SameLine();
 	SimpleImGui::HelpMarker("Number of existing sound entity objects");
 	ImGui::Separator();
+
 	static std::string inputField;
 	static std::string activeEntityName;
-	static std::string activeEntityPath;
 	static SoundEntityDesc activeEntityDesc;
-	if (ImGui::InputText("##InputField", &inputField, ImGuiInputTextFlags_EnterReturnsTrue)) {
-		activeEntityName = inputField;
-		activeEntityPath = assetPath + inputField;
-		activeEntityDesc.read(activeEntityPath);
+	
+	if (!m_tex_init) {
+		m_tex_init = true;
+		m_tex = TextureRepository::getInstance()->get("document.png");
 	}
-	ImGui::SameLine();
-	if (ImGui::BeginCombo("Browse", nullptr, ImGuiComboFlags_NoPreview)) {
+	if (m_tex.isLoaded()) {
+		// Texture
+		Texture& tex = m_tex.get();
+		float texAspectRatio = (float)tex.getSize().y / tex.getSize().x;
+
 		// fetch SED list
 		std::vector<std::string> files;
 		SimpleFilesystem::readDirectory(assetPath, files);
+		SimpleFilesystem::filterByEnding(files, std::string(SOUND_ENTITY_ENDIAN));
 		SimpleFilesystem::cutEnding(files);
 
-		// imgui list of SEDs
-		for (size_t i = 0; i < files.size(); i++)
-		{
-			bool isSelected = (files[i] == inputField);
-			if (ImGui::Selectable(files[i].c_str(), isSelected)) {
-				inputField = files[i];
-
-				activeEntityName = inputField;
-				activeEntityPath = assetPath + inputField + "." + assetEndian;
-				activeEntityDesc.read(activeEntityPath);
+		const float iconWidth = 50;
+		ImVec2 iconSize(iconWidth, iconWidth * texAspectRatio);
+		static int hoveringFileIndex = -1;
+		static int selectedFileIndex = -1;
+		bool isAnyHovered = false;
+		bool openPopup = false;
+		if (ImGui::BeginChild("ItemWindow", ImVec2(550, 400), true)) {
+			for (size_t i = 0; i < files.size(); i++)
+			{
+				std::string fullFilename = files[i];
+				std::string filename = files[i];
+				ImVec2 textSize = ImGui::CalcTextSize(filename.c_str());
+				ImVec2 windowSize(iconSize.x + 50, iconSize.y + 30);
+				std::string tempFilename = filename;
+				while (textSize.x > windowSize.x - 10 && tempFilename.length() > 0)
+				{
+					tempFilename = tempFilename.substr(0, tempFilename.length() - 1);
+					filename = tempFilename + "...";
+					textSize = ImGui::CalcTextSize(filename.c_str());
+				}
+				bool isHovered = (hoveringFileIndex == i);
+				bool isSelected = (selectedFileIndex == i);
+				int stylePopCount = 0;
+				if (isHovered) {
+					ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.3f, 0.3f, 0.3f, 1.f));
+					stylePopCount++;
+				}
+				if (!isSelected) {
+					ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(1, 1, 1, 0.f));
+					stylePopCount++;
+				}
+				if (ImGui::BeginChild(std::to_string(i).c_str(), windowSize, true, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse)) {
+					if (ImGui::IsWindowHovered()) {
+						isAnyHovered = true;
+						hoveringFileIndex = i;
+						if (ImGui::IsMouseReleased(ImGuiMouseButton_Left)) {
+							selectedFileIndex = (isSelected ? -1 : i);
+						}
+						if (ImGui::IsMouseReleased(ImGuiMouseButton_Right)) {
+							selectedFileIndex = i;
+							openPopup = true;
+						}
+					}
+					ImGui::SetCursorPosX((windowSize.x - iconSize.x) * 0.5f);
+					ImGui::Image(tex.getSRV().Get(), iconSize);
+					ImGui::SetCursorPosX((windowSize.x - textSize.x) * 0.5f);
+					ImGui::Text(filename.c_str());
+					if (ImGui::IsItemHovered()) {
+						ImGui::BeginTooltip();
+						ImGui::Text(fullFilename.c_str());
+						ImGui::EndTooltip();
+					}
+				}
+				ImGui::EndChild();
+				ImGui::PopStyleColor(stylePopCount);
+				bool isLast = (i == files.size() - 1);
+				bool isFifth = ((i + 1) % 5 == 0);
+				bool newRow = (isFifth && !isLast);
+				if (!newRow)
+					ImGui::SameLine();
 			}
 		}
-		ImGui::EndCombo();
+		ImGui::EndChild();
+		if (!isAnyHovered) {
+			hoveringFileIndex = -1;
+		}
+
+		bool file_del = false;
+		bool file_rename = false;
+		if (selectedFileIndex != -1 && IO::get()->keyReleased(DirectX::Keyboard::Delete)) {
+			file_del = true;
+		}
+		if (openPopup)
+			ImGui::OpenPopup("ContextMenu");
+		if (ImGui::BeginPopup("ContextMenu")) {
+			if (ImGui::MenuItem("Edit")) {
+				activeEntityName = files[selectedFileIndex];
+				activeEntityDesc.read(asFullPath(activeEntityName));
+			}
+			if (ImGui::MenuItem("Rename")) {
+				file_rename = true;
+			}
+			if (ImGui::MenuItem("Duplicate")) {
+
+			}
+			if (ImGui::MenuItem("Delete")) {
+				file_del = true;
+			}
+			ImGui::EndPopup();
+		}
+		if (file_del)
+			ImGui::OpenPopup("FileDelete");
+		if (ImGui::BeginPopupModal("FileDelete", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+			ImGui::Text("Are you sure you want to delete \"%s\"?", files[selectedFileIndex].c_str());
+			if (ImGui::Button("Yes!")) {
+				std::string filePath = asFullPath(files[selectedFileIndex]);
+				std::remove(filePath.c_str());
+				ImGui::CloseCurrentPopup();
+			}
+			if (ImGui::Button("No!"))
+				ImGui::CloseCurrentPopup();
+			ImGui::EndPopup();
+		}
+		static std::string fileRenameInput;
+		if (file_rename) {
+			fileRenameInput = files[selectedFileIndex];
+			ImGui::OpenPopup("FileRename");
+		}
+		if (ImGui::BeginPopupModal("FileRename", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+			ImGui::Text("Rename File: %s", files[selectedFileIndex].c_str());
+			if (ImGui::InputText("Name", &fileRenameInput, ImGuiInputTextFlags_EnterReturnsTrue)) {
+				if (fileRenameInput != "") {
+					std::string oldFilePath = asFullPath(files[selectedFileIndex]);
+					std::string newFilePath = asFullPath(fileRenameInput);
+					if (std::rename(oldFilePath.c_str(), newFilePath.c_str()) != 0)
+						LOG_WARNING("Failed renaming file: " + oldFilePath);
+				}
+				ImGui::CloseCurrentPopup();
+			}
+			if (ImGui::Button("Close"))
+				ImGui::CloseCurrentPopup();
+			ImGui::EndPopup();
+		}
 	}
-	if (ImGui::Button("Create New")) {
-		SoundEntityDesc desc;
-		std::string path = assetPath + inputField + "." + assetEndian;
-		desc.write(path);
-	}
-	ImGui::Separator();
-	ImGui::Text("SED: %s", activeEntityName.c_str());
-	std::string pre_jsonString = activeEntityDesc.asJsonString();
-	activeEntityDesc.imgui_edit();
-	std::string cur_jsonString = activeEntityDesc.asJsonString();
-	bool jsonDifference = (pre_jsonString != cur_jsonString);
-	if(jsonDifference && activeEntityName != "") { // Auto save
-		std::string path = assetPath + activeEntityName + "." + assetEndian;
-		activeEntityDesc.write(path);
-	}
-	if (ImGui::TreeNode("Preview JSON")) {
-		ImGui::InputTextMultiline("##PreviewMultiInput", &cur_jsonString, ImVec2(500, 300), ImGuiInputTextFlags_ReadOnly);
-		ImGui::TreePop();
+
+	// SED Editor
+	if (activeEntityName != "") {
+		std::string windowTitle = "SED: " + activeEntityName;
+		bool winOpen = true;
+		if (ImGui::Begin(windowTitle.c_str(), &winOpen, ImGuiWindowFlags_AlwaysAutoResize)) {
+			std::string pre_jsonString = activeEntityDesc.asJsonString();
+			activeEntityDesc.imgui_edit();
+			std::string cur_jsonString = activeEntityDesc.asJsonString();
+			bool jsonDifference = (pre_jsonString != cur_jsonString);
+			if (jsonDifference && activeEntityName != "") { // Auto save
+				std::string path = asFullPath(activeEntityName);
+				activeEntityDesc.write(path);
+			}
+			if (ImGui::TreeNode("Preview JSON")) {
+				ImGui::InputTextMultiline("##PreviewMultiInput", &cur_jsonString, ImVec2(500, 300), ImGuiInputTextFlags_ReadOnly);
+				ImGui::TreePop();
+			}
+		}
+		ImGui::End();
+		if (!winOpen) {
+			activeEntityName = "";
+			activeEntityDesc = SoundEntityDesc();
+		}
 	}
 }
