@@ -14,6 +14,7 @@ private:
 
 private:
 	std::string asFullPath(std::string sedName) const;
+	std::string findDuplicationName(std::string filename) const;
 
 public:
 	static SoundEntityManager& getInstance();

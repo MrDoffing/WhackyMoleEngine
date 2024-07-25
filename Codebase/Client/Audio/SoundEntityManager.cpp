@@ -12,6 +12,18 @@ std::string SoundEntityManager::asFullPath(std::string sedName) const
 	return assetPath + sedName + "." + assetEndian;
 }
 
+std::string SoundEntityManager::findDuplicationName(std::string filename) const
+{
+	std::string tmpName = filename;
+	int counter = 0;
+	while (std::filesystem::exists(asFullPath(tmpName)))
+	{
+		counter++;
+		tmpName = filename + "(" + std::to_string(counter) + ")";
+	}
+	return tmpName;
+}
+
 SoundEntityManager& SoundEntityManager::getInstance()
 {
 	return m_this;
@@ -149,7 +161,11 @@ void SoundEntityManager::imgui_soundEntityEditor()
 				file_rename = true;
 			}
 			if (ImGui::MenuItem("Duplicate")) {
-
+				std::string duplicatedFileName = findDuplicationName(files[selectedFileIndex]);
+				std::string sourcePath = asFullPath(files[selectedFileIndex]);
+				std::string targetPath = asFullPath(duplicatedFileName);
+				if (!std::filesystem::copy_file(sourcePath, targetPath))
+					LOG_WARNING("Failed copying file: " + sourcePath);
 			}
 			if (ImGui::MenuItem("Delete")) {
 				file_del = true;

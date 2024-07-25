@@ -50,6 +50,7 @@
 #include <windowsx.h>
 #include <wrl.h>
 #include <WRL/client.h>
+#include <filesystem>
 
 // dr_libs
 #include "dr_wav.h"
