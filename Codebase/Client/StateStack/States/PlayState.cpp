@@ -335,7 +335,6 @@ void PlayState::setPowerupUIProperties(PowerupType type, bool isActive)
 			m_pickaxeCooldown->setWidgetColor(0xf9c22b);
 			m_pickaxeCooldown->setIcon(L"pickaxeSpeed.svg");
 			m_powerUpText->setText(L"Quick pickaxe picked up!");
-			AudioController::getInstance()->quickPlay("ChainsawStart");
 		}
 		else {
 			m_pickaxeCooldown->updateCooldown(0.0f);

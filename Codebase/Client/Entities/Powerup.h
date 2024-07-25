@@ -5,6 +5,7 @@
 #include "NetworkUtility.h"
 #include "TextureRepository.h"
 #include "PointLight.h"
+#include "SoundEntity.h"
 
 class Powerup : public GameObject
 {
@@ -18,6 +19,9 @@ private:
 	DrawableMesh m_mesh;
 
 	NetworkID m_networkId = NETWORK_ID_NULL;
+
+	SoundEntity m_sound_pickup;
+
 private:
 	void _draw(const float4x4& matrix) override;
 

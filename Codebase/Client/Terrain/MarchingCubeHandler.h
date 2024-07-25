@@ -6,6 +6,7 @@
 #include "GameObject.h"
 #include "Graphics.h"
 #include "MeshRepository.h"
+#include "SoundEntity.h"
 
 #define MINERALS_PER_VOLUME_UNIT 20.f
 
@@ -101,6 +102,7 @@ private:
 	float m_scannerMaxDistance = m_scannerBaseMaxDistance; // scanner range
 	const float m_scannerAnimationPower = 4; // scanner speed
 	bool m_scannerUnlimitedCooldown = false;
+	SoundEntity m_sound_scanning;
 
 	std::vector<CaveCarver::StructurePoint> m_structurePoints;		// Structure points used in carving algorithm
 	std::vector<float3> m_playerSpawnPositions;						// The generated player spawn positions

@@ -13,6 +13,7 @@ void Powerup::_draw(const float4x4& matrix)
 
 Powerup::Powerup() : GameObject(Identifier::GetClassID<Powerup>(), PhysicsType::None)
 {
+	m_sound_pickup.setSound("powerupPickup");
 }
 
 Powerup::~Powerup()
@@ -30,7 +31,7 @@ void Powerup::update(double dt)
 		if (distanceToPlayer < m_grabDistance && scene->getPlayer().isPickingUpPowerups())
 		{
 			// player
-			AudioController::getInstance()->quickPlay("mineral_pickup", 1.0f, 0.7f); // todo: unikt ljud
+			m_sound_pickup.play();
 
 			NetworkPowerup p;
 			p.claimId = Client::getInstance()->getClientId();

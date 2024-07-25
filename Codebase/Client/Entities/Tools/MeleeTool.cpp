@@ -255,7 +255,7 @@ bool MeleeTool::sweepForEnemyPlayers(bool onlyCheck)
 							event.weapontype = NetShared::DamageType::Pickaxe;
 							event.dispatch();
 							// Play hit sound
-							AudioController::getInstance()->quickPlay("hitmarker_pickaxe");
+							m_sound_hitmarker.play();
 						}
 						break;
 					}
@@ -272,7 +272,7 @@ bool MeleeTool::sweepForEnemyPlayers(bool onlyCheck)
 							RenderHitMarkerEvent event;
 							event.dispatch();
 							// Play hit sound
-							AudioController::getInstance()->quickPlay("hitmarker_pickaxe");
+							m_sound_hitmarker.play();
 						}
 						break;
 					}
@@ -399,6 +399,7 @@ void MeleeTool::onInitilization()
 	m_diggingParticles->loadPreset("digging");
 
 	m_sound_hit.setSound("hitRock");
+	m_sound_hitmarker.setSound("hitmarker");
 	m_sound_hitIndestructable.setSound("hitIndestructable");
 }
 

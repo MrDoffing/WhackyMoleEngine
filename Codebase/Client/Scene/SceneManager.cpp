@@ -356,7 +356,7 @@ void SceneManager::updatePowerups(double dt)
 				bool isLocalClient = (Client::getInstance()->getClientId() == p.claimId);
 				if (isLocalClient) {
 					// Play Sound
-					AudioController::getInstance()->quickPlay("mineral_pickup", 1.0f, 0.5f); // TODO: unikt ljud
+					m_sound_powerupActivate.play();
 
 					// enable powerup pickup
 					m_scene.getPlayer().setPowerupPickUp(true);
@@ -1098,6 +1098,9 @@ SceneManager::SceneManager()
 	m_bombWarnings.link(&m_scene);
 	m_enemyHealthBars.link(&m_scene);
 
+	m_sound_powerupActivate.setSound("powerupActivate");
+	m_sound_mineralPickup.setSound("mineralPickup");
+
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
 	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	m_UI_hoveringPlayerName = std::make_shared<Text>(GridPosition(float2(), float2(400.f, 50.f)), titleTextFormat, L"TEMP");
@@ -1139,8 +1142,8 @@ void SceneManager::onEvent(const Event* e)
 		const Event_ClaimedPowerupShard* v = static_cast<const Event_ClaimedPowerupShard*>(e);
 		bool isLocalPlayer = (Client::getInstance()->getClientId() == v->clientId_claimer);
 		if (isLocalPlayer) {
-			// play pickup sound
-			AudioController::getInstance()->quickPlay("mineral_pickup");
+			// play sound
+			m_sound_mineralPickup.play();
 
 			// send score event
 			DropAmountEvent event;

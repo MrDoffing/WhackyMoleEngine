@@ -212,6 +212,8 @@ MarchingCubeHandler::MarchingCubeHandler() :
 	m_destroyValue = 0.f;
 
 	setupVoronoiColoring();
+
+	m_sound_scanning.setSound("scanning");
 }
 
 MarchingCubeHandler::~MarchingCubeHandler()
@@ -348,7 +350,8 @@ void MarchingCubeHandler::_update(double dt)
 			m_cbuffer_scannerProperties.transparency = 1;
 			m_scannerAnimationTimer = 0;
 			m_scannerActivationTimer = 0;
-			AudioController::getInstance()->quickPlay("scan");
+			// Play sound
+			m_sound_scanning.play();
 		}
 		break;
 	case MarchingCubeHandler::Scan_Active:

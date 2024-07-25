@@ -5,7 +5,7 @@
 #include "BombWarningHandler.h"
 #include "EnemyHealthbar.h"
 #include "ThreadedResource.h"
-#include "Sound.h"
+#include "SoundEntity.h"
 #include "GlobalCBuffer.h"
 
 /*
@@ -68,6 +68,9 @@ private:
 
 	const int m_powerupStorageCapacity = 2;
 	std::vector<NetworkPowerup> m_storedPowerups;
+
+	SoundEntity m_sound_powerupActivate;
+	SoundEntity m_sound_mineralPickup;
 
 	//int m_powerupBoxesSpawned = 0;
 	//int m_powerupsSpawned = 0;

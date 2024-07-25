@@ -38,6 +38,8 @@ private:
 
 	Sound m_depositDeniedSound;
 	SoundEntity m_depositAvailableSound;
+	SoundEntity m_depositCloseSound;
+	SoundEntity m_depositPointSound;
 
 	DrawableMesh m_spotLightMesh[2];
 	Spotlight m_spotLight[2]; 

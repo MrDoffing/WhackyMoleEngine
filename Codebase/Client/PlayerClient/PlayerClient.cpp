@@ -880,7 +880,7 @@ void PlayerClient::checkForMineralDrop()
 		float distanceToDrop = float3::Distance(mineraldrop->at(m)->getPosition(), this->getPosition());
 		if (distanceToDrop <= 1 && !mineraldrop->at(m)->isMarkedForDeletion())
 		{
-			MineralDrop::playPickupSound();
+			mineraldrop->at(m)->playPickupSound();
 			DropAmountEvent event;
 			event.minerals = mineraldrop->at(m)->getMinerals();
 			event.dispatch();
