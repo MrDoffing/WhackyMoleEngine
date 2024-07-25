@@ -5,12 +5,16 @@
 	},
 	"effect" : 
 	{
-		"attenuation" : 
-		{
-			"clamp" : null,
-			"func" : "NegativeExponential",
-			"offset" : 0.0,
-			"rolloff" : 0.0
+		"attenuation": {
+			"clamp": {
+				"max": 1.0,
+				"maxEnd": 0.0,
+				"min": 0.0,
+				"minStart": 10.0
+			},
+			"func": "NegativeExponential",
+			"offset": 0.0,
+			"rolloff": 0.27
 		},
 		"muffle" : 
 		{

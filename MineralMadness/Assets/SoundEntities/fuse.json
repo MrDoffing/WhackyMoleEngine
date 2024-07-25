@@ -6,8 +6,8 @@
     "attenuation": {
       "clamp": {
         "max": 1.0,
-        "min": 0.0,
         "maxEnd": 0.0,
+        "min": 0.0,
         "minStart": 15.0
       },
       "func": "Exponential",

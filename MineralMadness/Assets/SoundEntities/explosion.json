@@ -7,11 +7,12 @@
 	{
 		"attenuation" : 
 		{
-			"clamp": {
-				"max": 1.0,
-				"min": 0.0,
-				"maxEnd": 1.0,
-				"minStart": 15.0
+			"clamp" : 
+			{
+				"max" : 1.0,
+				"maxEnd" : 1.0,
+				"min" : 0.0,
+				"minStart" : 15.0
 			},
 			"func" : "NegativeExponential",
 			"offset" : 0.0,
@@ -27,9 +28,9 @@
 	"items" : 
 	[
 		{
-			"pitch": 1.0,
-			"sound": "small_explosion",
-			"volume": 1.0
+			"pitch" : 1.0,
+			"sound" : "small_explosion",
+			"volume" : 1.0
 		}
 	],
 	"timeOffset" : 0.0

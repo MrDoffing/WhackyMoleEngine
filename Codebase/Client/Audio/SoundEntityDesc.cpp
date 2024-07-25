@@ -10,7 +10,7 @@ void SoundEntityDesc::read(std::ifstream& file)
 	// Looping
 	m_looping = node_root.get("isLooping", m_looping).asBool();
 	// Effect
-	const Json::Value& node_effect = node_root["culling"];
+	const Json::Value& node_effect = node_root["effect"];
 	m_effect.m_enabled = !node_effect.isNull();
 	if (m_effect.m_enabled) {
 		// Attenuation
@@ -25,7 +25,7 @@ void SoundEntityDesc::read(std::ifstream& file)
 			m_effect.m_attenuation.m_clamp.m_max = node_effect_attenuation_clamp.get("max", m_effect.m_attenuation.m_clamp.m_max).asFloat();
 			m_effect.m_attenuation.m_clamp.m_min = node_effect_attenuation_clamp.get("min", m_effect.m_attenuation.m_clamp.m_min).asFloat();
 			m_effect.m_attenuation.m_clamp.m_maxEnd = node_effect_attenuation_clamp.get("maxEnd", m_effect.m_attenuation.m_clamp.m_maxEnd).asFloat();
-			m_effect.m_attenuation.m_clamp.m_minStart = node_effect_attenuation_clamp.get("maxStart", m_effect.m_attenuation.m_clamp.m_minStart).asFloat();
+			m_effect.m_attenuation.m_clamp.m_minStart = node_effect_attenuation_clamp.get("minStart", m_effect.m_attenuation.m_clamp.m_minStart).asFloat();
 		}
 		// Muffle
 		const Json::Value& node_effect_muffle = node_effect["muffle"];
