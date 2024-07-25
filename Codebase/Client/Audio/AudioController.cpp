@@ -12,10 +12,12 @@ std::shared_ptr<SoundID> AudioController::createSoundInstance(const SoundData& d
 	m_mtx.lock();
 
 	std::shared_ptr<SoundID> id = std::make_shared<SoundID>(-1);
-	Resource<AudioBuffer> bufferResource = AudioRepository::getInstance()->get(data.sound + ".wav", true);
-	ALuint buffer = bufferResource.get().getBuffer();
+	Resource<AudioBuffer> bufferResource = AudioRepository::getInstance()->get(data.sound + ".wav", false);
+	ALuint buffer = 0;
+	if(bufferResource.isLoaded())
+		buffer = bufferResource.get().getBuffer();
 
-	if (/*bufferResource.isLoaded() &&*/ buffer != 0)
+	if (buffer != 0)
 	{
 		*id = generateID();
 		SoundInstance instance(data, buffer, id);

@@ -49,7 +49,9 @@ void Sound::setSound(std::string sound, SoundType type)
 	if (index >= 0)
 	{
 		Resource<AudioBuffer> bufferResource = AudioRepository::getInstance()->get(sound, false);
-		ALuint buffer = bufferResource.get().getBuffer();
+		ALuint buffer = 0;
+		if (bufferResource.isLoaded())
+			buffer = bufferResource.get().getBuffer();
 
 		if (buffer != 0)
 		{
