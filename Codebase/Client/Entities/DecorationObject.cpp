@@ -115,6 +115,11 @@ void DecorationObject::setModelName(std::string name)
 	}
 }
 
+void DecorationObject::setDestructionSoundName(std::string name)
+{
+	m_destructionSound.setSound(name);
+}
+
 DirectX::BoundingBox DecorationObject::getLocalBoundingBox() const
 {
 	return m_mesh.getLocalBoundingBox();

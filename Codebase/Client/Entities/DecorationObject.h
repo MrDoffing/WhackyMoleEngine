@@ -30,6 +30,7 @@ public:
 
 	std::string getModelName() const;
 	void setModelName(std::string name);
+	void setDestructionSoundName(std::string name);
 	virtual DirectX::BoundingBox getLocalBoundingBox() const override;
 	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 	void takeDamage(bool byBomb, bool networkDamage = false);

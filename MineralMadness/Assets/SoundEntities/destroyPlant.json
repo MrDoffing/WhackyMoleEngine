@@ -1,0 +1,40 @@
+{
+	"culling" : 
+	{
+		"threshold" : 0.0099999997764825821
+	},
+	"effect" : 
+	{
+		"attenuation" : 
+		{
+			"clamp" : null,
+			"func" : "NegativeExponential",
+			"offset" : 0.0,
+			"rolloff" : 0.0
+		},
+		"muffle" : 
+		{
+			"minPitch" : 0.0,
+			"minVolume" : 0.0
+		}
+	},
+	"isLooping" : false,
+	"items": [
+		{
+			"pitch": 1.0,
+			"sound": "new_destroy_flower_1",
+			"volume": 0.7
+		},
+		{
+			"pitch": 1.0,
+			"sound": "new_destroy_flower_2",
+			"volume": 0.7
+		},
+		{
+			"pitch": 1.0,
+			"sound": "new_destroy_flower_3",
+			"volume": 0.7
+		}
+	],
+	"timeOffset" : 0.0
+}

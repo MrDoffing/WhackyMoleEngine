@@ -25,6 +25,18 @@ const std::vector<std::vector<std::string>> DecorationPlacer::s_decorationObject
 
 	}
 };
+const std::vector<std::string> DecorationPlacer::s_decorationObjectSoundEntities[3] = {
+	{
+		"destroyShroom", // mush_0
+		"destroyShroom", // mush_1
+	},
+	{
+		"destroyShroom" // wallMush_0
+	},
+	{
+		"destroyPlant" // hangplant
+	}
+};
 
 void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObjects, std::vector<std::shared_ptr<DecorationObject>>& outObjects)
 {
@@ -116,8 +128,10 @@ void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObject
 				clusterType = clusterTypeSeed % s_decorationObjectNames[category].size();
 				modelIndexInCluster = random % s_decorationObjectNames[category][clusterType].size();
 				std::string modelName = s_decorationObjectNames[category][clusterType][modelIndexInCluster];
+				std::string soundEntityName = s_decorationObjectSoundEntities[category][clusterType];
 
 				outObjects[placedObjs].get()->setModelName(modelName);
+				outObjects[placedObjs].get()->setDestructionSoundName(soundEntityName);
 
 
 				/* ugly temp hard coding incoming */
