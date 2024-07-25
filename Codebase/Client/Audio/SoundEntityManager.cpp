@@ -102,7 +102,7 @@ void SoundEntityManager::imgui_soundEntityEditor()
 
 	if (!m_tex_init) {
 		m_tex_init = true;
-		m_tex = TextureRepository::getInstance()->get("document.png");
+		m_tex = TextureRepository::getInstance()->get("documentIcon.png");
 	}
 	if (m_tex.isLoaded()) {
 		// Texture
@@ -115,7 +115,7 @@ void SoundEntityManager::imgui_soundEntityEditor()
 		SimpleFilesystem::filterByEnding(files, std::string(SOUND_ENTITY_ENDIAN));
 		SimpleFilesystem::cutEnding(files);
 
-		const float iconWidth = 50;
+		const float iconWidth = 40;
 		ImVec2 iconSize(iconWidth, iconWidth * texAspectRatio);
 		static int hoveringFileIndex = -1;
 		static int selectedFileIndex = -1;
@@ -126,7 +126,7 @@ void SoundEntityManager::imgui_soundEntityEditor()
 			{
 				std::string fullFilename = files[i];
 				std::string filename = files[i];
-				ImVec2 windowSize(iconSize.x + 50, iconSize.y + 45);
+				ImVec2 windowSize(iconSize.x + 60, iconSize.y + 45);
 				ImVec2 textSize = ImGui::CalcTextSize(filename.c_str(), nullptr, false, windowSize.x - 10);
 				/* Used to shorten name with ... to fit in frame */
 				//std::string tempFilename = filename;
