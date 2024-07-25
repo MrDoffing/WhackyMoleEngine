@@ -15,6 +15,7 @@ private:
 	std::vector<std::vector<Sound>> m_soundItems;
 	int m_activeSoundItems = -1;
 
+	bool m_usingPosition = false;
 	float3 m_position;
 
 private:
