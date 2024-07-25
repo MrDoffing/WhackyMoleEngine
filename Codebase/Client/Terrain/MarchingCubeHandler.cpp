@@ -10,6 +10,8 @@
 #include "AudioController.h"
 #include "DetonableSticky.h"
 #include "Rocket.h"
+#include <span>
+#include <numeric>
 
 void MarchingCubeHandler::initDataTexture(int sizeX, int sizeY, int sizeZ)
 {
@@ -139,10 +141,10 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 	// draw chunks
 	bool scannerActive = (m_scanningState != Scan_Inactive);
 	Profiler::start("MC Draw");
-	for (size_t i = 0; i < cubes.size(); i++)
+	for (const auto& cube : cubes)
 	{
-		(*cubes[i]).mcPtr->setScannerState(scannerActive);
-		(*cubes[i]).mcPtr->draw(matrix);
+		cube->mcPtr->setScannerState(scannerActive);
+		cube->mcPtr->draw(matrix);
 	}
 	Profiler::stop();
 
@@ -152,14 +154,12 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 	Graphics::getInstance()->pushDrawableOctree(*request);
 
 	// draw decor
-	for (size_t iCube = 0; iCube < cubes.size(); iCube++)
+	for (const auto& cube : cubes)
 	{
-		const std::vector<OctreeItem::DecorRef>& refs = (*cubes[iCube]).decorRefs;
-		for (size_t iRef = 0; iRef < refs.size(); iRef++)
+		for (const auto& decor : cube->decorRefs)
 		{
-			const OctreeItem::DecorRef& ref = refs[iRef];
-			DecorCollection& collection = m_decor[ref.decorCollIdx];
-			DecorCollection::DecorInstance& instance = collection.m_instances[ref.decorInstIdx];
+			DecorCollection& collection = m_decor[decor.decorCollIdx];
+			DecorCollection::DecorInstance& instance = collection.m_instances[decor.decorInstIdx];
 			if (!instance.drawed && instance.visibility) {
 				instance.drawed = true;
 				Graphics::getInstance()->debugDraw_model(collection.m_name, instance.matrix, instance.color);
@@ -264,11 +264,8 @@ void MarchingCubeHandler::initTerrainColorData()
 	m_cbuffer_terrainColor.maxLayers = 10;		// todo: set in settings
 	m_cbuffer_terrainColor.detailSetting = 1;	// todo: set in settings
 	m_cbuffer_terrainColor.coloringSetting = 7; // temp?
-	for (int i = 0; i < NR_DIGGHOLES; i++)
-	{
-		m_cbuffer_terrainColor.diggHoles[i] = float4(0.f);
-	}
 
+	std::ranges::fill(std::span(m_cbuffer_terrainColor.diggHoles), float4{ 0.f });
 	m_cbuffer_terrainColor.updateBuffer();
 }
 
@@ -540,30 +537,31 @@ void MarchingCubeHandler::addDiggHole(float3 worldPos, float radius)
 
 void MarchingCubeHandler::updateMossDisplacements()
 {
+	const int reserved = 20;
 	std::vector<float4> places;
+	places.reserve(reserved);
+
 	float3 player = getScene()->getPlayer().getPosition();
 	places.push_back(float4(player.x, player.y - 0.2f, player.z, 0.35));
 
-	const std::vector<std::shared_ptr<EnemyPlayer>>* enemies = getScene()->getGameObjects<EnemyPlayer>();
-	for (auto& item : *enemies)
+	for (auto& item : *getScene()->getGameObjects<EnemyPlayer>())
 		places.push_back(float4(item->getPosition().x, item->getPosition().y - 0.2f, item->getPosition().z, 0.35));
 
-	const std::vector<std::shared_ptr<BotPlayer>>* botPlayers = getScene()->getGameObjects<BotPlayer>();
-	for (auto& item : *botPlayers)
+	for (auto& item : *getScene()->getGameObjects<BotPlayer>())
 		places.push_back(float4(item->getPosition().x, item->getPosition().y - 0.2f, item->getPosition().z, 0.35));
 
-	const std::vector<std::shared_ptr<Dynamite>>* dynamites = getScene()->getGameObjects<Dynamite>();
-	for (auto& item : *dynamites)
+	for (auto& item : *getScene()->getGameObjects<Dynamite>())
 		places.push_back(float4(item->getPosition().x, item->getPosition().y, item->getPosition().z, 0.3));
 
+	std::sort(places.begin(), places.end(), [player](const float4& lhs, const float4& rhs)
+		{
+			const float diff1 = (player - float3(lhs.x, lhs.y, lhs.z)).LengthSquared();
+			const float diff2 = (player - float3(rhs.x, rhs.y, rhs.z)).LengthSquared();
+			return diff1 < diff2;
+		});
 
-
-	for (int i = 0; i < 20 && i < places.size(); i++)
-		m_cbuffer_terrainColor.displaceSpheres[i] = places[i];
-
-	for (int i = places.size(); i < 20; i++)
-		m_cbuffer_terrainColor.displaceSpheres[i] = float4(0.f);
-
+	places.resize(20, float4{ 0.f });
+	std::ranges::copy(places, m_cbuffer_terrainColor.displaceSpheres);
 }
 
 void MarchingCubeHandler::updateMoss(float dt)
@@ -576,10 +574,7 @@ void MarchingCubeHandler::updateMoss(float dt)
 		hole.y += (float)dt * m_diggHoleRecoverySpeed * 0.5f;  // Make moss regrowth more interesting. Less risk of all moss appearing at once.
 	}
 
-	// remove filled holes
-	auto newBack = std::remove_if(m_diggHoles.begin(), m_diggHoles.end(), [](float4& element) {return element.w <= 0.f; });
-	m_diggHoles.erase(newBack, m_diggHoles.end());
-
+	std::erase_if(m_diggHoles, [](float4& element) {return element.w <= 0.f; });
 	// frustumcull to new array
 	Camera& camera = Graphics::getInstance()->getActiveCamera();
 	FrustumPlanes fp(camera.getBoundingFrustum());
@@ -587,22 +582,25 @@ void MarchingCubeHandler::updateMoss(float dt)
 	std::vector<float4> culledHoles;
 	culledHoles.reserve(NR_DIGGHOLES);
 
-	for (const float4 hole : m_diggHoles)
-	{
-		DirectX::BoundingSphere h(float3(hole.x, hole.y, hole.z), hole.w);
-		DirectX::ContainmentType containType = fp.Contains(h);
-		if (containType == DirectX::ContainmentType::CONTAINS || containType == DirectX::ContainmentType::INTERSECTS)
+	std::ranges::copy_if(m_diggHoles, std::back_inserter(culledHoles), [&fp](const float4& hole)
 		{
-			culledHoles.push_back(hole);
-			if (culledHoles.size() == NR_DIGGHOLES)
-				break;
-		}
-	}
+			const DirectX::BoundingSphere h(float3(hole.x, hole.y, hole.z), hole.w);
+			const DirectX::ContainmentType containType = fp.Contains(h);
+			return containType == DirectX::ContainmentType::CONTAINS || containType == DirectX::ContainmentType::INTERSECTS;
+		});
+
+	float3 player = getScene()->getPlayer().getPosition();
+	std::ranges::sort(culledHoles, [player](const float4& lhs, const float4& rhs)
+		{
+			const float diff1 = (player - float3(lhs.x, lhs.y, lhs.z)).LengthSquared();
+			const float diff2 = (player - float3(rhs.x, rhs.y, rhs.z)).LengthSquared();
+			return diff1 < diff2;
+		});
 
 	// if less than NR_DIGGHOLES, add 0:s to clear old array when copy
-	culledHoles.resize(NR_DIGGHOLES, float4(0.f));
+	culledHoles.resize(NR_DIGGHOLES, float4{ 0.f });
 	// copy to cb
-	std::copy(culledHoles.begin(), culledHoles.end(), m_cbuffer_terrainColor.diggHoles);
+	std::ranges::copy(culledHoles, m_cbuffer_terrainColor.diggHoles);
 
 	updateMossDisplacements();
 	Profiler::stop();
@@ -796,19 +794,16 @@ bool MarchingCubeHandler::longRaycast_localSpace(float3 rayPosition, float3 rayD
 	{
 		float cubeDistance = 0;
 		DirectX::BoundingBox cubeBB = (*cubes[i]).mcPtr->getBoundingBox();
-		if (cubeBB.Contains(rayPosition) || (cubeBB.Intersects(rayPosition, rayDirection, cubeDistance) && cubeDistance < distance))
+		if (cubeBB.Contains(rayPosition) || (cubeBB.Intersects(rayPosition, rayDirection, cubeDistance) && cubeDistance <= distance))
 		{
-			if (cubeDistance <= distance)
-			{
-				CubeIntersection cubeTest;
-				cubeTest.cube = cubes[i]->mcPtr;
-				cubeTest.distance = cubeDistance;
-				intersectedCubes.push_back(cubeTest);
-			}
+			CubeIntersection cubeTest;
+			cubeTest.cube = cubes[i]->mcPtr;
+			cubeTest.distance = cubeDistance;
+			intersectedCubes.push_back(cubeTest);
 		}
 	}
 	// sort intersected cubes
-	qsort(intersectedCubes.data(), intersectedCubes.size(), sizeof(CubeIntersection), compareCubeIntersections);
+	std::ranges::sort(intersectedCubes, std::less(), &CubeIntersection::distance);
 	m_rayInfo.rayIntersectedCubes = intersectedCubes.size();
 
 	// raycast against sorted cubes
@@ -1036,16 +1031,13 @@ float3 MarchingCubeHandler::sampleTerrainColor(float3 worldPosition)
 
 float3 MarchingCubeHandler::sampleTerrainColor_localSpace(float3 localPosition)
 {
-	float closestVoiPoint = 0;
-	VoronoiPoint pickedVoiPoint;
-	for (size_t iv = 0; iv < m_voronoiPoints.size(); iv++)
-	{
-		float dist = (m_voronoiPoints[iv].pos - localPosition).Length();
-		if (iv == 0 || dist < closestVoiPoint) {
-			closestVoiPoint = dist;
-			pickedVoiPoint = m_voronoiPoints[iv];
-		}
-	}
+	auto closestToPosition = [&](VoronoiPoint& lhs, VoronoiPoint& rhs)
+		{
+			const float dist = (lhs.pos - localPosition).LengthSquared();
+			const float dist2 = (rhs.pos - localPosition).LengthSquared();
+			return dist < dist2;
+		};
+	const VoronoiPoint pickedVoiPoint = *std::ranges::min_element(m_voronoiPoints, closestToPosition);
 
 	return pickedVoiPoint.color;
 }
@@ -1080,20 +1072,15 @@ void MarchingCubeHandler::runQueuedMarchingCubes(Physics& physics)
 	Profiler::start("RunQueuedMarchingCubes");
 
 	ThreadPool* tp = ThreadPool::getInstance();
-	bool anyTerrainUpdates = (m_marchingCubeQueue.size() > 0);
-	if (anyTerrainUpdates) {
-		for (size_t i = 0; i < m_marchingCubeQueue.size(); i++)
-		{
-			int3 id = m_marchingCubeQueue[i];
-			// update terrain mesh
-			tp->queue([this, id, &physics] {
-				m_mcs[id.x][id.y][id.z].runMarchingCubes(physics, getMatrix(), getScale());
-				});
-		}
-		tp->WaitForAll();
-		m_marchingCubeQueue.clear();
-		m_marchingCubeQueueLookup.reset();
+	for (int3& id : m_marchingCubeQueue)
+	{
+		tp->queue([this, id, &physics] {
+			m_mcs[id.x][id.y][id.z].runMarchingCubes(physics, getMatrix(), getScale());
+			});
 	}
+	tp->WaitForAll();
+	m_marchingCubeQueue.clear();
+	m_marchingCubeQueueLookup.reset();
 
 	Profiler::stop();
 }
@@ -1128,20 +1115,16 @@ void MarchingCubeHandler::runQueuedMarchingCubes()
 	Profiler::start("RunQueuedMarchingCubes");
 
 	ThreadPool* tp = ThreadPool::getInstance();
-	bool anyTerrainUpdates = (m_marchingCubeQueue.size() > 0);
-	if (anyTerrainUpdates) {
-		for (size_t i = 0; i < m_marchingCubeQueue.size(); i++)
-		{
-			int3 id = m_marchingCubeQueue[i];
-			// update terrain mesh
-			tp->queue([this, id] {
-				m_mcs[id.x][id.y][id.z].runMarchingCubes();
-				});
-		}
-		tp->WaitForAll();
-		m_marchingCubeQueue.clear();
-		m_marchingCubeQueueLookup.reset();
+	for (int3 id : m_marchingCubeQueue)
+	{
+		// update terrain mesh
+		tp->queue([this, id] {
+			m_mcs[id.x][id.y][id.z].runMarchingCubes();
+			});
 	}
+	tp->WaitForAll();
+	m_marchingCubeQueue.clear();
+	m_marchingCubeQueueLookup.reset();
 
 	Profiler::stop();
 	//if (m_marchingCubeQueue.size() > 0)
@@ -1180,7 +1163,7 @@ const std::vector<float3>& MarchingCubeHandler::getPlayerSpawnPositions() const
 
 void MarchingCubeHandler::drawStructurePoints()
 {
-	for (auto point : m_structurePoints)
+	for (const auto& point : m_structurePoints)
 	{
 		float4x4 translation = float4x4::CreateTranslation(point.pos + getPosition());
 		float4x4 scale = float4x4::CreateScale(point.radius);
@@ -1385,7 +1368,7 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 		float3 dir = float3(RandomFloat(-1.f, 1.f), RandomFloat(-0.1f, 0.1f), RandomFloat(-1.f, 1.f));
 		str = ls.runSentence("K", 2);
 
-		// Creates a all the structure points based on the provided information
+		// Creates all the structure points based on the provided information
 		cc.createStructurePoints(str, pos, dir);
 		m_playerSpawnPositions.at(i) = pos;
 	}
@@ -1400,19 +1383,15 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 	for (size_t i = 0; i < 4; i++)
 		smoothTerrain();
 
+	// move player spawn to nearest structure point, since they have been adjusted
 	for (size_t i = 0; i < nrOfPlayers; i++)
 	{
-		CaveCarver::StructurePoint nearestPoint = playerSpawnStructurePoints.at(0);
-		float distance = 999999.0f;
-		for (size_t y = 0; y < playerSpawnStructurePoints.size(); y++)
-		{
-			float currentDistance = DirectX::SimpleMath::Vector3::Distance(m_playerSpawnPositions.at(i), playerSpawnStructurePoints.at(y).pos);
-			if (currentDistance < distance)
+		const auto& nearestPoint = *std::ranges::min_element(playerSpawnStructurePoints, std::less(),
+			[playerPos = m_playerSpawnPositions.at(i)](CaveCarver::StructurePoint structurePoint)
 			{
-				distance = currentDistance;
-				nearestPoint = playerSpawnStructurePoints.at(y);
-			}
-		}
+				return (playerPos - structurePoint.pos).LengthSquared();
+			});
+
 		m_playerSpawnPositions.at(i) = nearestPoint.pos;
 	}
 	Profiler::stop();
@@ -1927,19 +1906,15 @@ float MarchingCubeHandler::getTerrainDataSize() const
 void MarchingCubeHandler::updateCubesPhysicsActive()
 {
 	// Gather dynamite positions
-	const std::vector<std::shared_ptr<Dynamite>>* dynamites = getScene()->getGameObjects<Dynamite>();
-	const std::vector<std::shared_ptr<DetonableSticky>>* detonableStickies = getScene()->getGameObjects<DetonableSticky>();
-	const std::vector<std::shared_ptr<Rocket>>* rockets = getScene()->getGameObjects<Rocket>();
-	std::vector<float3> dynamitePositions(dynamites->size() + detonableStickies->size() + rockets->size());
-	for (size_t i = 0; i < dynamites->size(); i++)
-		dynamitePositions[i] = dynamites->at(i)->getPosition();
-	for (size_t i = 0; i < detonableStickies->size(); i++)
-		dynamitePositions[i] = detonableStickies->at(i)->getPosition();
-	for (size_t i = 0; i < rockets->size(); i++)
-		dynamitePositions[i] = rockets->at(i)->getPosition();
+	std::vector<float3> dynamitePositions;
+
+	auto positionGetter = [](const auto& item) -> float3 {return item->getPosition(); };
+	std::ranges::transform(*getScene()->getGameObjects<Dynamite>(),			std::back_inserter(dynamitePositions), positionGetter);
+	std::ranges::transform(*getScene()->getGameObjects<DetonableSticky>(),	std::back_inserter(dynamitePositions), positionGetter);
+	std::ranges::transform(*getScene()->getGameObjects<Rocket>(),			std::back_inserter(dynamitePositions), positionGetter);
 
 	std::list<int3> newIDs;			// this frame's active IDs
-	static float bombScale = 0.6f;
+	const float bombScale = 0.6f;
 
 	float borderValues[3] = { 0.5f - (bombScale / (getScale().x / s_nrCubes)), 0.5f - (bombScale / (getScale().y / s_nrCubes)), 0.5f - (bombScale / (getScale().z / s_nrCubes)) };
 	//float borderValues[3] = { 0.3 };
