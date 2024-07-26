@@ -83,19 +83,19 @@ void ShaderSet::clearShaderBindings()
 
 Resource<VertexShaderResource> ShaderSet::getVertexResource(std::string shaderName)
 {
-	const bool asynchronous = true;
+	const bool asynchronous = false;
 	return VertexShaderRepository::getInstance()->get(shaderName, asynchronous);
 }
 
 Resource<GeometryShaderResource> ShaderSet::getGeometryResource(std::string shaderName)
 {
-	const bool asynchronous = true;
+	const bool asynchronous = false;
 	return GeometryShaderRepository::getInstance()->get(shaderName, asynchronous);
 }
 
 Resource<PixelShaderResource> ShaderSet::getPixelResource(std::string shaderName)
 {
-	const bool asynchronous = true;
+	const bool asynchronous = false;
 	return PixelShaderRepository::getInstance()->get(shaderName, asynchronous);
 }
 

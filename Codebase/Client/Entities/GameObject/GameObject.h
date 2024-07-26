@@ -6,6 +6,7 @@
 #include "Taggable.h"
 #include "PhysicsObject.h"
 #include "NetworkObjectIdentifier.h"
+#include "ECS_Entity.h"
 
 /* 
 Base class for common features. 
@@ -17,7 +18,7 @@ Base class for common features.
  - Network Syncing
 Inherit this class for game entities.
 */
-class GameObject : public Identifier, public DrawableObject, public SceneItem, public Taggable, public PhysicsObject, public NetworkObjectIdentifier
+class GameObject : public Identifier, public DrawableObject, public SceneItem, public Taggable, public ECS_Entity, public PhysicsObject, public NetworkObjectIdentifier
 {
 private:
 	friend class Scene;

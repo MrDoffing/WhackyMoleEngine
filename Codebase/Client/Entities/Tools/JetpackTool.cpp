@@ -44,7 +44,7 @@ void JetpackTool::_update(double dt)
 			{ // set thruster pitch
 				float pitchFactor = pow(1.f - m_charge / m_maxCharge, 10.f); // full charge to empty charge: 0 -> 1
 				float pitch = Lerp<float>(1.f, 0.5f, pitchFactor);
-				m_thrusterSound.setPitch(pitch);
+				m_jetpackThrusterSound.setPitch(pitch);
 			}
 
 			float velY = getController().getVelocity().y;
@@ -55,7 +55,7 @@ void JetpackTool::_update(double dt)
 			// stopped using thruster
 			m_active = false;
 			m_chargeDelayTimer = m_chargeDelayDuration;
-			m_thrusterSound.stop();
+			m_jetpackThrusterSound.stop();
 			m_system_leftThruster.setEmitingState(false);
 			m_system_rightThruster.setEmitingState(false);
 			getPlayerState().jetpackThruster(false);
@@ -114,7 +114,7 @@ void JetpackTool::updateInteraction(double dt)
 	bool mayUse = (m_charge > 0 && m_jumpDelayTimer == 0.f);
 	if (!m_active && mayUse && Controls::controlDown(Controls::JUMP)) {
 		m_active = true;
-		m_thrusterSound.play();
+		m_jetpackThrusterSound.play();
 		m_system_leftThruster.setEmitingState(true);
 		m_system_rightThruster.setEmitingState(true);
 		getPlayerState().jetpackThruster(true);
@@ -142,11 +142,11 @@ void JetpackTool::updateInteraction(double dt)
 			m_system_rightThrusterDash.burst();
 
 			// play dash sound
-			AudioController::getInstance()->quickPlay("thrusterDash", 5.f, 3.f);
+			m_jetpackDashSound.play();
 
 			// Activate
 			m_active = true;
-			m_thrusterSound.play(true);
+			m_jetpackThrusterSound.play(true);
 			m_system_leftThruster.setEmitingState(true);
 			m_system_rightThruster.setEmitingState(true);
 			getPlayerState().jetpackDash(Normalize(m_dashForceDir));
@@ -166,7 +166,9 @@ bool JetpackTool::isMovementActive() const
 JetpackTool::JetpackTool(CharacterController& controller, PlayerState& playerState) :
 	MovementTool(MovementToolType::Jetpack, controller, playerState)
 {
-	m_thrusterSound.setSound("thruster");
-	m_thrusterSound.setVolume(1.2f);
-	m_thrusterSound.setEffects(false); // no reverb or attenuation
+	m_jetpackThrusterSound.setSound("thruster");
+	m_jetpackThrusterSound.setVolume(1.2f);
+	m_jetpackThrusterSound.setEffects(false); // no reverb or attenuation
+
+	m_jetpackDashSound.setSound("jetpackDash");
 }

@@ -35,12 +35,13 @@ public:
 
 	/* Set base path of resource */
 	void setPath(std::string path) override;
+	std::string getPath() const override;
 
 	/* Update repository. Checks age of resources and reads resources if updated. */
 	bool update(double dt) override;
 
 	/* Get resource as reference */
-	I_Resource* get(std::string filename, bool asynchronous = true) override;
+	I_Resource* get(std::string filename, bool asynchronous = false) override;
 
 	I_Resource* create(std::string name, const ResourcePtr data) override;
 

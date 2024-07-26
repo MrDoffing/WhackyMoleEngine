@@ -26,4 +26,29 @@ float gaussian(float x, float dev)
 	return f1 * pow(E, f2);
 }
 
+float pointInSphere(float3 p, float3 sphereCenter, float sphereRadius)
+{
+    // Calculate the distance from the point to the center of the sphere
+    float distanceToCenter = length(p - sphereCenter);
+
+    // Check if the point is within the sphere
+    if (distanceToCenter > sphereRadius)
+    {
+        // Point is outside the sphere
+        return 1.0;
+    }
+
+    // Compute the normalized distance to the border
+    float normalizedDistance = distanceToCenter / sphereRadius;
+
+    return normalizedDistance;
+}
+
+float stepify(float value, int steps)
+{
+    value = steps * value;
+    value = round(value);
+    value /= steps;
+    return value;
+}
 #endif // __MATH_HLSLI__

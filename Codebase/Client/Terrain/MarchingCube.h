@@ -9,7 +9,7 @@
 #include "MCVoxel.h"
 
 class Physics;
-#define NR_DIGGHOLES 20
+#define NR_DIGGHOLES 60	// Must be same or greater than in Terrain.hlsli
 struct VoronoiPoint {
 	float3 pos;
 	float3 color;
@@ -17,14 +17,14 @@ struct VoronoiPoint {
 
 struct TerrainColor
 {
-	float4 colorFloor[4];
-	float4 colorWall[4];
-	float4 colorCeil[4];
-	float2 colorLimits;
-	float  terrainHightInverted = 0;
-	float  padding = 0;
-
 	float4 diggHoles[NR_DIGGHOLES];
+	float mapHeight;
+	float maxLayers;
+	float detailSetting;    // 1: on, 0: off.
+	float coloringSetting;  // temp debug
+	float4 displaceSpheres[20]; // players and bombs. xyz: pos, w: size
+
+	//float padding;
 };
 
 class MarchingCube : public DrawableObject
@@ -73,7 +73,7 @@ private:
 	VertexBuffer<VertexData> m_vertexBuffer_mineral; // only contains vertices with mineral material
 	VertexBuffer<MaterialData> m_materialBuffer;
 
-	Resource<Texture> m_tex_crystalNormalMap = TextureRepository::getInstance()->get("Crystal_normal_map.png", false);
+	Resource<Texture> m_tex_crystalNormalMap = TextureRepository::getInstance()->get("Crystal_normal_map.png", true);
 
 	Octree<Triangle> m_octreeMesh;
 
@@ -105,7 +105,7 @@ private:
 	void calcBedrockMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness, float& metallicness);
 	void calcMineralMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness, float& metallicness);
 	void calcFoamMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness);
-
+	
 public:
 	MarchingCube();
 	~MarchingCube();

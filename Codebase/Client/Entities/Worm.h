@@ -5,6 +5,7 @@
 #include "ThreadedResource.h"
 #include "PointLight.h"
 #include "PathfindingManager.h"
+#include "SoundEntity.h"
 
 #define MINERAL_AGGRO_COUNT 20
 
@@ -84,6 +85,7 @@ private:
 			float3 desiredDirection;
 		};
 		WormLeg legs[2];
+		SoundEntity m_sound_bugStep;
 		void update(const std::vector<Transformation>& skeleton, size_t i, double dt) override;
 		void draw() override;
 		void setScale(float _scale) override;
@@ -166,6 +168,12 @@ private:
 
 	const float m_eatTime = 1.5f; // time in seconds to eat mineral
 	float m_eatingTimer = 0;
+
+	SoundEntity m_sound_bugDeath;
+	SoundEntity m_sound_bugEating;
+	SoundEntity m_sound_bugAttack;
+	SoundEntity m_sound_bugDig;
+	SoundEntity m_sound_bugTakeDamage;
 
 private:
 	void _draw(const float4x4& matrix) override;

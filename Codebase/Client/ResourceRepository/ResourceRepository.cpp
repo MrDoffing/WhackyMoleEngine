@@ -57,6 +57,11 @@ std::string ResourceRepository::getResourceName() const
 	return m_resourceName;
 }
 
+std::string ResourceRepository::getPath() const
+{
+	return m_path;
+}
+
 void ResourceRepository::setPath(std::string path)
 {
 	m_mutex->lock();

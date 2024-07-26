@@ -25,6 +25,12 @@ void Worm::onInitilization()
 {
 	setupWormParts(m_wormPieceStartCount);
 	setSpeed(WormState::Idle);
+
+	m_sound_bugDeath.setSound("bugDeath");
+	m_sound_bugEating.setSound("bugEating");
+	m_sound_bugAttack.setSound("bugAttack");
+	m_sound_bugDig.setSound("bugDig");
+	m_sound_bugTakeDamage.setSound("bugTakeDamage");
 }
 
 void Worm::onDeath()
@@ -78,7 +84,8 @@ void Worm::onDeath()
 	markForDeletion();
 
 	// play death sound (pop)
-	AudioController::getInstance()->quickPlay3D("BugPop", m_armaturePoints[0].getPosition(), 2.f);
+	m_sound_bugDeath.setPosition(m_armaturePoints[0].getPosition());
+	m_sound_bugDeath.play();
 
 	// spawn particles
 	for (size_t i = 0; i < m_wormPieces.size(); i++)
@@ -118,7 +125,8 @@ void Worm::onEat()
 	// play eating animation
 	static_cast<HeadPiece*>(m_wormPieces[0].get())->mesh.setAnimation((size_t)HeadPiece::BugAnimation::Eating, 1);
 	// play eat sound
-	AudioController::getInstance()->quickPlay3D("BugEating", m_armaturePoints[0].getPosition(), 1.f);
+	m_sound_bugEating.setPosition(m_armaturePoints[0].getPosition());
+	m_sound_bugEating.play();
 	// handle message
 	if (isHost())
 	{
@@ -148,7 +156,8 @@ void Worm::onAttack(ClientID clientID, float damage)
 	// play attack animation
 	static_cast<HeadPiece*>(m_wormPieces[0].get())->mesh.setAnimation((size_t)HeadPiece::BugAnimation::Bite, 1);
 	// play attack sound
-	AudioController::getInstance()->quickPlay3D("BugAttack", m_armaturePoints[0].getPosition(), 1.f, RandomFloat(1.0f, 1.15f));
+	m_sound_bugAttack.setPosition(m_armaturePoints[0].getPosition());
+	m_sound_bugAttack.play();
 
 	// do damage
 	if (clientID == Client::getInstance()->getClientId()) // if me
@@ -172,7 +181,8 @@ void Worm::onTerrainDestruction(float3 position, float radius)
 {
 	getScene()->m_mc->damageSphere(position, radius, 0.5f);
 	// play dig sound
-	AudioController::getInstance()->quickPlay3D("BugDig", position, 1.5f, RandomFloat(0.9f, 1.0f));
+	m_sound_bugDig.setPosition(position);
+	m_sound_bugDig.play();
 	// sync destruction
 	if (isHost())
 	{
@@ -187,7 +197,8 @@ void Worm::onBodyPickHit(size_t bodyIndex)
 {
 	m_wormPieces[bodyIndex]->damageAnimation = 0; // start damage animation
 	// play hit sound
-	AudioController::getInstance()->quickPlay3D("BugHit", m_armaturePoints[bodyIndex].getPosition(), 1.f, RandomFloat(0.9f, 1.0f));
+	m_sound_bugTakeDamage.setPosition(m_armaturePoints[bodyIndex].getPosition());
+	m_sound_bugTakeDamage.play();
 }
 
 void Worm::onBodySphereHit(const std::vector<int>& bodyHits)
@@ -1225,9 +1236,8 @@ void Worm::BodyPiece::update(const std::vector<Transformation>& skeleton, size_t
 			else
 				leg.desiredTarget = legPos + rayOut * (legLengthMax + legLengthMin) / 2; // no target (default placement)
 			// play step sound
-			float stepPitch = RandomFloat(0.9f, 1.1f); // pitch variation
-			stepPitch *= Map(parentObject->m_desiredVelocity, parentObject->m_desiredVelocity_idle, parentObject->m_desiredVelocity_huntPlayer, 0.8f, 1.f); // pitch on speed
-			AudioController::getInstance()->quickPlay3D("BugStep", leg.desiredTarget, 1.f, stepPitch, 0.1f);
+			m_sound_bugStep.play();
+			m_sound_bugStep.setPosition(leg.desiredTarget);
 		}
 
 		// render raycast start/end points (DEBUGGING)
@@ -1333,6 +1343,8 @@ void Worm::BodyPiece::setScale(float _scale)
 void Worm::BodyPiece::setup()
 {
 	mesh.load("bugBody.fbx");
+
+	m_sound_bugStep.setSound("bugStep");
 
 	for (size_t iLeg = 0; iLeg < 2; iLeg++)
 	{

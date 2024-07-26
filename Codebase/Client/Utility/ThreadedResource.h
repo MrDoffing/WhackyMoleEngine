@@ -24,7 +24,7 @@ public:
 	template<typename... Args>
 	void load(Args... args);
 	template<typename... Args>
-	void loadAsynchronous(Args... args);
+	void loadSynchronous(Args... args);
 	void clear();
 	bool isEmpty() const;
 
@@ -94,7 +94,7 @@ inline void ThreadedResource<STRUCT>::load(Args ...args)
 
 template<typename STRUCT>
 template<typename ...Args>
-inline void ThreadedResource<STRUCT>::loadAsynchronous(Args ...args)
+inline void ThreadedResource<STRUCT>::loadSynchronous(Args ...args)
 {
 	clear();
 	m_empty = false;

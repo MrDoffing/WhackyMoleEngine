@@ -45,13 +45,8 @@ Dynamite::Dynamite() : GameObject(Identifier::GetClassID<Dynamite>(), PhysicsTyp
 	m_fuse.setPosition(m_fuseOffset);
 	m_fuse.setScale(m_scale);
 
-	m_explosionSound.setSound("small_explosion");
-	m_explosionSound.setOcclusionMuffle(0.5f, 0.5f);
+	m_explosionSound.setSound("explosion");
 	m_fuseSound.setSound("fuse");
-	m_fuseSound.setVolume(0.25f);
-	m_fuseSound.setCulling(false);
-	m_explosionSound.setSoundAttenuation(negativeExponentialAttenuation, 0.0f, 0.0f, true, 1.0f, 0.0f, 1.0f, 15.0f);
-	m_fuseSound.setSoundAttenuation(exponentialAttenuation, 0.57f, 1.0f, true, 1.0f, 0.0f, 0.0f, 15.0f);
 
 	m_color = float3(1);
 	m_currentColor = m_color;

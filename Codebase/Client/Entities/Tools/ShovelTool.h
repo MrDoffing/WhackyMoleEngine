@@ -1,6 +1,7 @@
 #pragma once
 #include "MeleeTool.h"
 #include "DrawableAnimation.h"
+#include "SoundEntity.h"
 
 class ShovelTool : public MeleeTool
 {
@@ -22,6 +23,8 @@ private:
 	bool m_digActionPressed = false;
 	DrawableAnimation m_animation;
 	float m_hitThresholdForAnimation = 10.f / 60.f; // hit is on 10:th frame. Animation is 60 hz.
+
+	SoundEntity m_sound_swing;
 
 private:
 	bool canReachTerrain() const;

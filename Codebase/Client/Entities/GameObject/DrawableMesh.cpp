@@ -181,7 +181,7 @@ bool DrawableMesh::raycast(float3 rayPosition, float3 rayDirection, float& dista
 bool DrawableMesh::load(std::string fbxName)
 {
 	m_fbxName = fbxName;
-	m_meshResource = MeshRepository::getInstance()->get(fbxName, false);
+	m_meshResource = MeshRepository::getInstance()->get(fbxName, true);
 	m_request->setMesh(m_meshResource);
 
 	return true;

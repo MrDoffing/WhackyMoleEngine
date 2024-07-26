@@ -136,7 +136,7 @@ void Spotlight::setLightCookie(std::string textureName)
 	if (textureName == "")
 		m_tex_lightCookie = Resource<Texture>(); // reset
 	else
-		m_tex_lightCookie = TextureRepository::getInstance()->get(textureName, true);
+		m_tex_lightCookie = TextureRepository::getInstance()->get(textureName, false);
 }
 
 void Spotlight::setVolymetricLight(bool state)

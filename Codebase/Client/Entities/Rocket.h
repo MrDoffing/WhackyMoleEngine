@@ -2,7 +2,7 @@
 #include "GameObject.h"
 #include "DrawableMesh.h"
 #include "AudioController.h"
-#include "Sound.h"
+#include "SoundEntity.h"
 #include "ParticleSystem.h"
 #include "NetworkUtility.h"
 #include "PointLight.h"
@@ -40,7 +40,7 @@ private:
 	const std::string m_particleTrailName = "rocketTrail";
 	std::shared_ptr<ParticleSystem> m_trailParticles;
 
-	Sound m_explosionSound;
+	SoundEntity m_explosionSound;
 
 	// network syncing params
 	float m_syncTimer = 0.f;

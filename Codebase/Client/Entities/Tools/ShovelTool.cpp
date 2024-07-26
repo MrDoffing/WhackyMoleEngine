@@ -52,6 +52,7 @@ void ShovelTool::_update(double dt)
 			float animTime = m_animation.getAnimationTime();
 			setAnimation(AnimationId::Miss);
 			m_animation.setAnimationTime(animTime);
+			m_sound_swing.play();
 		}
 	}
 }
@@ -107,6 +108,8 @@ void ShovelTool::onInitilization()
 		DrawableAnimation::RenderingSpace::WorldSpace |
 		DrawableAnimation::RenderingSpace::ViewSpace);
 	m_animation.setScale(0.02f);
+
+	m_sound_swing.setSound("pickaxeSwing");
 }
 
 ShovelTool::ShovelTool()

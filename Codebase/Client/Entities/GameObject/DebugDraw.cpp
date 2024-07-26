@@ -15,7 +15,7 @@ std::string DebugDrawModelBatch::getMeshName() const
 
 bool DebugDrawModelBatch::load(std::string fbxName)
 {
-	m_meshResource = MeshRepository::getInstance()->get(fbxName, false);
+	m_meshResource = MeshRepository::getInstance()->get(fbxName, true);
 	m_name = fbxName;
 
 	return true;

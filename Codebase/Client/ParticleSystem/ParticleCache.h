@@ -89,7 +89,7 @@ struct ParticleDescription {
 		{
 			if (mesh != "")
 			{
-				bool asynchronous = false;
+				bool asynchronous = true;
 				m_mesh = MeshRepository::getInstance()->get(mesh, asynchronous);
 				m_loadedMeshName = m_tempName;
 			}

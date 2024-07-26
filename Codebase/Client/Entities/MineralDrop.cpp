@@ -15,6 +15,8 @@ MineralDrop::MineralDrop(float3 pos, float scale, int minerals) : GameObject(Ide
 	this->setScale(float3(scale, scale, scale));
 	attachBox(float3(), DirectX::SimpleMath::Quaternion(), float3(0.3f, 0.3f, 0.3f), float3(0.5f, 0.5f, 0.5f));
 	setMass(10.0f);
+
+	m_sound_pickup.setSound("bagPickup");
 }
 
 MineralDrop::~MineralDrop()
@@ -75,7 +77,5 @@ void MineralDrop::setColor(float3 color)
 
 void MineralDrop::playPickupSound()
 {
-	AudioController::getInstance()->quickPlay("mineral_pickup", 0.814000f, 0.845000f);
-	AudioController::getInstance()->quickPlay("mineral_pickup", 0.474000f, 0.948000f);
-	AudioController::getInstance()->quickPlay("mineral_pickup", 0.711000f, 0.565000f);
+	m_sound_pickup.play();
 }

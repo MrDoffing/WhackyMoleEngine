@@ -37,7 +37,7 @@ private:
 
 	Octree<DrawableMesh> m_octree;
 
-	Resource<Texture> m_texture_doge = TextureRepository::getInstance()->get("doge.png", false);
+	Resource<Texture> m_texture_doge = TextureRepository::getInstance()->get("doge.png", true);
 
 	MarchingCubeHandler m_mc;
 	std::vector<PointLight> m_terrainLights;

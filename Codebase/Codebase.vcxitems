@@ -14,8 +14,10 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\AudioRepository.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\AudioBuffer.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\AudioRepositoryImplementation.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\AudioDeviceManager.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\AudioFileManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\AudioDebug.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\EffectMixer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\AttenuationFunctions.h" />
@@ -30,6 +32,9 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\SoundData.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\SoundEntity.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\SoundEntityDesc.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\SoundEntityManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Camera\Camera.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\AnimationObject.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\DepositStation.h" />
@@ -109,11 +114,15 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\ShaderRepository.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\ShaderRepositoryImplementation.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\ShaderRepositoryResources.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\SoundEntityRepository.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\SoundEntityRepositoryImplementation.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\TextureRepository.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\TextureRepositoryImplementation.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Scene\Outline.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Scene\Scene.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Scene\SceneManager.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Scene\ECS_Components.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Scene\ECS_Entity.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ScreenMode.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\StateItem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\StateStack\States.h" />
@@ -257,6 +266,17 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imstb_truetype.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MineralPlacer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MineralHotspot.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)JsonCpp\include\json\allocator.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)JsonCpp\include\json\assertions.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)JsonCpp\include\json\config.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)JsonCpp\include\json\forwards.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)JsonCpp\include\json\json.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)JsonCpp\include\json\json_features.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)JsonCpp\include\json\reader.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)JsonCpp\include\json\value.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)JsonCpp\include\json\version.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)JsonCpp\include\json\writer.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)JsonCpp\src\lib_json\json_tool.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)pch.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Physics\PvdConnector.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\PhysicsObject.h" />
@@ -281,8 +301,10 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\SoundInstance.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\AudioRepository.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\AudioBuffer.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\AudioRepositoryImplementation.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\AudioDeviceManager.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\AudioFileManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\AudioDebug.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\EffectMixer.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\AttenuationFunctions.cpp" />
@@ -296,6 +318,9 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\SoundEntity.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\SoundEntityDesc.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\SoundEntityManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Camera\Camera.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\AnimationObject.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\DepositStation.cpp" />
@@ -370,7 +395,10 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\ResourceRepository.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\ShaderRepository.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\ShaderRepositoryImplementation.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\SoundEntityRepository.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\SoundEntityRepositoryImplementation.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\TextureRepository.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Scene\ECS_Entity.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Scene\Scene.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Scene\SceneManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\StateStack\StateItem.cpp" />
@@ -533,6 +561,24 @@
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MineralPlacer.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MineralHotspot.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)JsonCpp\src\lib_json\json_reader.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)JsonCpp\src\lib_json\json_value.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)JsonCpp\src\lib_json\json_writer.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
@@ -559,5 +605,8 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\EnvironmentalAudioManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\SoundLab.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\SoundInstance.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)JsonCpp\src\lib_json\json_valueiterator.inl" />
   </ItemGroup>
 </Project>

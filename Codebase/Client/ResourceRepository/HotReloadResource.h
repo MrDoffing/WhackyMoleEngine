@@ -51,10 +51,10 @@ public:
 	}
 	bool read(std::string path, bool asynchronous) {
 		if (asynchronous) {
-			m_resource.loadAsynchronous(path, m_repositoryPtr);
+			m_resource.load(path, m_repositoryPtr);
 		}
 		else {
-			m_resource.load(path, m_repositoryPtr);
+			m_resource.loadSynchronous(path, m_repositoryPtr);
 		}
 		m_path = path;
 		m_latestReadTime = readAgeOfFile();
@@ -62,7 +62,7 @@ public:
 		return true;
 	}
 	void setResource(std::string path, const ResourcePtr resource) {
-		m_resource.loadAsynchronous(resource);
+		m_resource.loadSynchronous(resource);
 		m_path = path;
 		m_latestReadTime = 0;
 	}

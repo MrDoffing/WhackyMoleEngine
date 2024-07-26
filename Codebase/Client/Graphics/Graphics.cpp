@@ -2455,7 +2455,7 @@ void Graphics::createShaders()
 	};
 
 	m_shaderCollection[PipelineStateIdentifier::State_MarchingCubes].createShaders(
-		"VertexShader_MarchingCube.hlsl", "", "PixelShader_MarchingCube.hlsl", inputLayout_MarchingCubes,
+		"VertexShader_MarchingCube.hlsl", "GeometryShader_MarchingCube.hlsl", "PixelShader_MarchingCube.hlsl", inputLayout_MarchingCubes,
 		ARRAYSIZE(inputLayout_MarchingCubes));
 
 	m_shaderCollection[PipelineStateIdentifier::State_MarchingCubesMineral].createShaders(
@@ -2697,6 +2697,7 @@ void Graphics::updatePipelineStates()
 		// ...
 		// ConstantBuffers
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Geometry);
 		state->setConstantBuffer(5, m_cbuffer_terrainMineralProperties, PipelineStage::Stage_Fragment);
 	}
 

@@ -62,7 +62,7 @@ namespace SimpleFilesystem
 				std::wstring ws(data.cFileName);
 				std::string str;
 				std::transform(ws.begin(), ws.end(), std::back_inserter(str), [](wchar_t c) { return (char)c; });
-
+				
 				v.push_back(str);
 			} while (FindNextFile(hFind, &data) != 0);
 			FindClose(hFind);
@@ -105,6 +105,32 @@ namespace SimpleFilesystem
 			return path.substr(0, offset);
 		}
 		return path;
+	}
+
+	static void cutEnding(std::vector<std::string>& paths)
+	{
+		for (size_t i = 0; i < paths.size(); i++)
+			paths[i] = cutEnding(paths[i]);
+	}
+
+	static bool copyFile(std::string sourcePath, std::string destinationPath) {
+		char buf[BUFSIZ];
+		size_t size;
+
+		FILE* source = fopen(sourcePath.c_str(), "rb");
+		FILE* dest = fopen(destinationPath.c_str(), "wb");
+
+		if (source == nullptr || dest == nullptr)
+			return false; // failed
+
+		while (size = fread(buf, 1, BUFSIZ, source)) {
+			fwrite(buf, 1, size, dest);
+		}
+
+		fclose(source);
+		fclose(dest);
+
+		return true;
 	}
 
 }

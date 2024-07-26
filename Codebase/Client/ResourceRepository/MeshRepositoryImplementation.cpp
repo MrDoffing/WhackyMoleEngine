@@ -132,6 +132,6 @@ void MeshRepositoryImplementation::meshPreloader()
 
 	for (int i = 0; i < meshList.size() && m_runPreloadThread; i++)
 	{
-		get(meshList[i], false);
+		get(meshList[i], true);
 	}
 }

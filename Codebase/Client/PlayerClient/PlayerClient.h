@@ -16,6 +16,7 @@
 #include "MovementTool.h"
 #include "MeleeTool.h"
 #include "PlayerState.h"
+#include "SoundEntity.h"
 
 class PlayerClient : public GameObject, public IPlayer, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener
 {
@@ -24,6 +25,7 @@ private:
 	PlayerState* m_playerState = nullptr;
 	std::string m_name;
 	ClientID m_playerId = CLIENT_ID_NULL;
+	bool m_godMode = false;
 	int m_minerals;
 	float m_maxHealth;
 	float m_currentHealth;
@@ -110,7 +112,7 @@ private:
 	float m_knockbackFrictionTimer = 0.0f;
 
 	// Sounds
-	Sound m_takeDamageSound;
+	SoundEntity m_takeDamageSound;
 	Sound m_regenHealthSound;
 
 	float m_mineralsPerVolumeUnit;
@@ -150,14 +152,16 @@ public:
 	PlayerClient();
 	~PlayerClient();
 
-	void initialize();
+	void onInitilization() override;
 	void update(double dt);
 	std::string getName();
 	ClientID getId();
 	bool isOnGround();
 	bool isOnGroundContinuous(float time = 0.1f);	// isOnGround constantly fluctuates while on ground, even standing still. This hopes to be more reliable for continuous onGround behaviur
 	bool isAlive();
-	void hideTools(bool hide);
+
+	void setGodMode(bool state);
+	bool getGodMode() const;
 
 	void respawn();
 
@@ -182,7 +186,6 @@ public:
 	bool isJumping() const override; // Returns true if jumped current frame, false otherwise.
 
 	// Player Interface
-	GameObject* getObject() override;
 	float getMaxHealth() const override;
 	float getHealth() const override;
 	int getBagScore() const override;

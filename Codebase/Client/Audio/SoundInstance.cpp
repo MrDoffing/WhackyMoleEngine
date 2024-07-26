@@ -46,15 +46,7 @@ float SoundInstance::getAttenuation(const float3& listenerPosition)
 
 	// Use the attenuation model to calculate how the volume should be adjusted based on the distance
 	AttenuationModel* model = &m_data.soundAttenuation;
-	float attenuationVolume = model->function(m_distance, model->rolloff, model->offset);
-
-	if (model->clamp)
-	{
-		if (m_distance <= model->clampMaxEnd)
-			attenuationVolume = model->clampMax;
-		else if (m_distance >= model->clampMinStart)
-			attenuationVolume = model->clampMin;
-	}
+	float attenuationVolume = model->calc(m_distance);
 
 	return attenuationVolume;
 }

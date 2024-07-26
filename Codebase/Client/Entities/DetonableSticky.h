@@ -3,7 +3,7 @@
 #include "DrawableMesh.h"
 #include "AudioController.h"
 #include "ParticleSystem.h"
-#include "Sound.h"
+#include "SoundEntity.h"
 #include "NetworkUtility.h"
 
 class DetonableSticky : public GameObject
@@ -68,8 +68,8 @@ private:
 	const float3 m_fuseTipOffset = float3(0.0895f, 0.195f, 0.01f) - m_fuseOffset / m_scale;
 
 	// Sounds
-	Sound m_explosionSound;
-	Sound m_fuseSound;
+	SoundEntity m_explosionSound;
+	SoundEntity m_fuseSound;
 
 	void setExplosionParticles();
 	void _draw(const float4x4& matrix) override;

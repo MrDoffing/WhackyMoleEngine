@@ -44,13 +44,15 @@ PlayerClient::PlayerClient() :
 
 	m_headlamp.setLightCookie(m_headlampLightCookie);
 
-	m_takeDamageSound.setSound("squeak");
+	m_takeDamageSound.setSound("takeDamage");
 	m_regenHealthSound.setSound("regenHum");
 	m_regenHealthSound.setEffects(false);
 
 	attach<Event_PowerupEffect>();
 	attach<PlayerNearDepositStationEvent>();
 	attach<KnockBackEvent>();
+
+	ECS_Entity::addComponent(static_cast<IPlayer*>(this));
 }
 
 PlayerClient::~PlayerClient()
@@ -201,7 +203,7 @@ void PlayerClient::initPhysicsFilter()
 	free(shapes);
 }
 
-void PlayerClient::initialize()
+void PlayerClient::onInitilization()
 {
 	std::shared_ptr<GameObject> playerState = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_PlayerState);
 	m_playerState = static_cast<PlayerState*>(playerState.get());
@@ -259,6 +261,9 @@ void PlayerClient::updateToolBobbing(double dt)
 
 void PlayerClient::update(double dt)
 {
+	if (m_godMode)
+		return; // player is unused during god mode
+
 	if (m_currentAnimation != Client::getInstance()->m_currentAnimation.type)
 	{
 		m_currentAnimation = Client::getInstance()->m_currentAnimation.type;
@@ -573,11 +578,6 @@ std::string PlayerClient::getName()
 	return m_name;
 }
 
-GameObject* PlayerClient::getObject()
-{
-	return static_cast<GameObject*>(this);
-}
-
 float PlayerClient::getMaxHealth() const
 {
 	return m_maxHealth;
@@ -637,10 +637,14 @@ float3 PlayerClient::getCenterPosition() const
 	return getPosition() + float3(0, 0.33f / 2, 0);
 }
 
-void PlayerClient::hideTools(bool hide)
+void PlayerClient::setGodMode(bool state)
 {
-	//m_pickaxe.setVisibility(!hide);
-	//m_grapplingHook.setVisibility(!hide);
+	m_godMode = state;
+}
+
+bool PlayerClient::getGodMode() const
+{
+	return m_godMode;
 }
 
 void PlayerClient::respawn()
@@ -876,7 +880,7 @@ void PlayerClient::checkForMineralDrop()
 		float distanceToDrop = float3::Distance(mineraldrop->at(m)->getPosition(), this->getPosition());
 		if (distanceToDrop <= 1 && !mineraldrop->at(m)->isMarkedForDeletion())
 		{
-			MineralDrop::playPickupSound();
+			mineraldrop->at(m)->playPickupSound();
 			DropAmountEvent event;
 			event.minerals = mineraldrop->at(m)->getMinerals();
 			event.dispatch();

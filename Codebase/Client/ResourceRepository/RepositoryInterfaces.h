@@ -21,6 +21,7 @@ public:
 
 	/* Set base path of resource */
 	virtual void setPath(std::string path) = 0;
+	virtual std::string getPath() const = 0;
 
 	/* Update repository. Checks age of resources and reads resources if updated. */
 	virtual bool update(double dt) = 0;
@@ -55,12 +56,14 @@ private:
 public:
 	time_t readAgeOfFile(std::string path) const { return m_ptr->readAgeOfFile(path); }
 
+	std::string getPath() const { return m_ptr->getPath(); }
+
 	std::string getResourceName() const { return m_ptr->getResourceName(); }
 
 	/* Update repository. Checks age of resources and reads resources if updated. */
 	bool update(double dt) { return m_ptr->update(dt); }
 
-	Resource<STRUCT> get(std::string filename, bool asynchronous = true) { 
+	Resource<STRUCT> get(std::string filename, bool asynchronous = false) { 
 		return Resource<STRUCT>(m_ptr->get(filename, asynchronous));
 	}
 

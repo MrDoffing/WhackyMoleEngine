@@ -2,6 +2,7 @@
 #include "GameObject.h"
 #include "NetworkUtility.h"
 #include "DrawableMesh.h"
+#include "SoundEntity.h"
 
 class MineralDrop: public GameObject
 {
@@ -12,6 +13,8 @@ private:
 	virtual void _draw(const float4x4& matrix) override;
 	NetworkID m_id = NETWORK_ID_NULL;
 	ClientID m_dropSource = CLIENT_ID_NULL;
+	SoundEntity m_sound_pickup;
+
 public:
 	MineralDrop(float3 pos, float scale, int minerals);
 	~MineralDrop();
@@ -25,5 +28,5 @@ public:
 	NetworkID getDropId();
 	void setModelName(std::string name);
 	void setColor(float3 color);
-	static void playPickupSound();
+	void playPickupSound();
 };

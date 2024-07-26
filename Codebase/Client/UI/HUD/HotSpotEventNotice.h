@@ -1,6 +1,6 @@
 #pragma once
 #include "Text.h"
-#include "Sound.h"
+#include "SoundEntity.h"
 
 class HotspotEventNotice : public EventListener
 {
@@ -9,7 +9,7 @@ private:
 	float m_timer;
 	float m_visibilityDuration;
 
-	Sound m_hotspotSound;
+	SoundEntity m_hotspotSound;
 	bool m_played = false;
 
 public:

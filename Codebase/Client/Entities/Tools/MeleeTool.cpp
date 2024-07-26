@@ -87,7 +87,8 @@ bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
 	{
 		if (!onlyCheck) {
 			// Place and start digging particles
-			ac->quickPlay3D("rock_hit", intersectionPoint, 1.0f, RandomFloat(0.8f, 1.2f));
+			m_sound_hit.setPosition(intersectionPoint);
+			m_sound_hit.play();
 
 			float3 sampledColor = getScene()->m_mc->sampleTerrainColor(intersectionPoint);
 			float3 terrainHSV = rgb2hsv(sampledColor);
@@ -131,8 +132,8 @@ bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
 	case 2: // border
 	{
 		if (onlyCheck) {
-			float pitch = RandomFloat(0.8f, 1.0f);
-			ac->quickPlay3D("metal_hit", intersectionPoint, 1.0f, pitch);
+			m_sound_hitIndestructable.setPosition(intersectionPoint);
+			m_sound_hitIndestructable.play();
 		}
 		break;
 	}
@@ -254,7 +255,7 @@ bool MeleeTool::sweepForEnemyPlayers(bool onlyCheck)
 							event.weapontype = NetShared::DamageType::Pickaxe;
 							event.dispatch();
 							// Play hit sound
-							AudioController::getInstance()->quickPlay("hitmarker_pickaxe");
+							m_sound_hitmarker.play();
 						}
 						break;
 					}
@@ -271,7 +272,7 @@ bool MeleeTool::sweepForEnemyPlayers(bool onlyCheck)
 							RenderHitMarkerEvent event;
 							event.dispatch();
 							// Play hit sound
-							AudioController::getInstance()->quickPlay("hitmarker_pickaxe");
+							m_sound_hitmarker.play();
 						}
 						break;
 					}
@@ -396,6 +397,10 @@ void MeleeTool::onInitilization()
 {
 	m_diggingParticles = SceneItem::getScene()->createGameObject<ParticleSystem>();
 	m_diggingParticles->loadPreset("digging");
+
+	m_sound_hit.setSound("hitRock");
+	m_sound_hitmarker.setSound("hitmarker");
+	m_sound_hitIndestructable.setSound("hitIndestructable");
 }
 
 MeleeTool::MeleeTool(MeleeToolType toolType)

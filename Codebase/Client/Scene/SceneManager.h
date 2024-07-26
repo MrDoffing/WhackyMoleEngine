@@ -5,7 +5,7 @@
 #include "BombWarningHandler.h"
 #include "EnemyHealthbar.h"
 #include "ThreadedResource.h"
-#include "Sound.h"
+#include "SoundEntity.h"
 #include "GlobalCBuffer.h"
 
 /*
@@ -25,7 +25,6 @@ private:
 	// Camera Properties
 	float m_cameraMovementSpeed = 3.f;
 	float m_cameraRotationSpeed = 0.0025f;
-	bool m_godMode = false;
 	bool m_orbit = true;
 	int m_orbitTarget = 0;
 	float3 m_orbitPoint = float3(0, 0, 0);
@@ -69,6 +68,9 @@ private:
 
 	const int m_powerupStorageCapacity = 2;
 	std::vector<NetworkPowerup> m_storedPowerups;
+
+	SoundEntity m_sound_powerupActivate;
+	SoundEntity m_sound_mineralPickup;
 
 	//int m_powerupBoxesSpawned = 0;
 	//int m_powerupsSpawned = 0;

@@ -163,4 +163,5 @@ void GameObject::write_sceneNode(std::ofstream& file)
 GameObject::GameObject(ClassID classID, PhysicsType type, bool useOctree) : Identifier(classID), PhysicsObject(type, this)
 {
 	m_useOctree = useOctree;
+	ECS_Entity::addComponent(this);
 }

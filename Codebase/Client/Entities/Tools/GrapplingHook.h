@@ -2,7 +2,7 @@
 #include "GrapplingRope.h"
 #include "SceneItem.h"
 #include "DrawableAnimation.h"
-#include "Sound.h"
+#include "SoundEntity.h"
 #include "CharacterController.h"
 
 class GrapplingHook : public DrawableObject, public SceneItem
@@ -84,7 +84,7 @@ private:
 	float3 m_startDir = float3(0.0f);
 
 	// Sound
-	Sound m_hookHitSound;
+	SoundEntity m_hookHitSound;
 	Sound m_reelInSound;
 
 	// Powerup setting

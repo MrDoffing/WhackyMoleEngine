@@ -276,13 +276,14 @@ void BotPlayer::evaluateGoal()
 
 		// Enemy classes: BotPlayer, EnemyPlayer, PlayerClient
 
-		std::vector<IPlayer*> players = getEnemyPlayers();
+		const std::vector<ECS_Entity*>& players = getScene()->getECSEntitiesWithComponent<IPlayer>();
 		for (size_t i = 0; i < players.size(); i++)
 		{
-			IPlayer* player = players[i];
-			if (!player->isAlive())
+			IPlayer* player = players[i]->getComponent<IPlayer>();
+			GameObject* playerObject = players[i]->getComponent<GameObject>();
+			if (!player->isAlive() || player == static_cast<IPlayer*>(this))
 				continue;
-			float distance = (player->getObject()->getPosition() - getBodyPosition()).Length();
+			float distance = (playerObject->getPosition() - getBodyPosition()).Length();
 			float botHealthNorm = m_health / m_maxHealth;
 			int botBagScore = m_bagScore;
 			float enemyHealthNorm = player->getHealth() / player->getMaxHealth();
@@ -310,14 +311,14 @@ void BotPlayer::evaluateGoal()
 				GoalOption fightOption;
 				fightOption.state = BotState::HuntingPlayer;
 				fightOption.score = fightScore;
-				fightOption.targetInstanceId = player->getObject()->getID();
+				fightOption.targetInstanceId = playerObject->getID();
 				evaluateOption(fightOption, goalOptions);
 			}
 			{ // evaluate flee option
 				GoalOption fleeOption;
 				fleeOption.state = BotState::FleePlayer;
 				fleeOption.score = fleeScore;
-				fleeOption.targetInstanceId = player->getObject()->getID();
+				fleeOption.targetInstanceId = playerObject->getID();
 				evaluateOption(fleeOption, goalOptions);
 			}
 		}
@@ -522,8 +523,9 @@ void BotPlayer::updateState(double dt)
 		break;
 	}
 	case BotState::HuntingPlayer: {
-		IPlayer* playerTarget = getIPlayer(m_targetGoal.targetInstanceId);
-		target = (playerTarget ? playerTarget->getObject() : nullptr);
+		ECS_Entity* playerEntity = getECSEntity(m_targetGoal.targetInstanceId);
+		IPlayer* playerTarget = playerEntity->getComponent<IPlayer>();
+		target = (playerTarget ? playerEntity->getComponent<GameObject>() : nullptr);
 		if (playerTarget == nullptr)
 			changeState_idle();
 		else if(!playerTarget->isAlive()) // if is dead
@@ -539,18 +541,20 @@ void BotPlayer::updateState(double dt)
 					float3 rayTarget = targetPosition; // might need to adjust location
 					float3 rayDir = rayTarget - getHeadPosition();
 					float rayDist = rayDir.Length();
-					rayDir /= rayDist;
-					float3 intersectPos, intersectNormal;
-					if (getScene()->m_mc->raycast(rayPos, rayDir, rayDist, intersectPos, intersectNormal)) {
-						digArea(intersectPos);
-					}
-					else {
-						// damage player
-						float3 knockback = targetPosition - getPosition();
-						knockback.Normalize();
-						playerTarget->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe, knockback * m_pickaxeKnockBackStrength);
-						// use pickaxe
-						usePickaxe();
+					if (rayDist > 0.f) {
+						rayDir /= rayDist;
+						float3 intersectPos, intersectNormal;
+						if (getScene()->m_mc->raycast(rayPos, rayDir, rayDist, intersectPos, intersectNormal)) {
+							digArea(intersectPos);
+						}
+						else {
+							// damage player
+							float3 knockback = targetPosition - getPosition();
+							knockback.Normalize();
+							playerTarget->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe, knockback * m_pickaxeKnockBackStrength);
+							// use pickaxe
+							usePickaxe();
+						}
 					}
 				}
 			}
@@ -578,8 +582,9 @@ void BotPlayer::updateState(double dt)
 		break;
 	}
 	case BotState::FleePlayer: {
-		IPlayer* playerTarget = getIPlayer(m_targetGoal.targetInstanceId);
-		target = (playerTarget ? playerTarget->getObject() : nullptr);
+		ECS_Entity* playerEntity = getECSEntity(m_targetGoal.targetInstanceId);
+		IPlayer* playerTarget = playerEntity->getComponent<IPlayer>();
+		target = (playerTarget ? playerEntity->getComponent<GameObject>() : nullptr);
 		if (playerTarget == nullptr)
 			changeState_idle();
 		else {
@@ -1112,44 +1117,16 @@ void BotPlayer::move(float3 dir, float dt, physx::PxControllerFilters filter)
 	setPosition(newPosition);
 }
 
-std::vector<IPlayer*> BotPlayer::getEnemyPlayers() const
+ECS_Entity* BotPlayer::getECSEntity(InstanceID instanceId)
 {
-	std::vector<IPlayer*> players;
-	const std::vector<std::shared_ptr<EnemyPlayer>>& enemyPlayers = *getScene()->getGameObjects<EnemyPlayer>();
-	const std::vector<std::shared_ptr<BotPlayer>>& botPlayers = *getScene()->getGameObjects<BotPlayer>();
-	players.reserve(enemyPlayers.size() + botPlayers.size() + 1);
-	if (Client::getInstance()->m_playerColor != m_color) // if not same team
-		players.push_back(getScene()->m_player.get());
-	for (size_t i = 0; i < enemyPlayers.size(); i++) {
-		if (enemyPlayers[i]->getColor() != m_color) // if not same team
-			players.push_back(enemyPlayers[i].get());
+	const std::vector<ECS_Entity*>& players = getScene()->getECSEntitiesWithComponent<IPlayer>();
+	for (size_t i = 0; i < players.size(); i++)
+	{
+		if (players[i]->getComponent<GameObject>()->getID() == instanceId) {
+			return players[i];
+		}
 	}
-	for (size_t i = 0; i < botPlayers.size(); i++) {
-		if (botPlayers[i].get() == this) // ignore self
-			continue;
-		if (botPlayers[i]->getColor() != m_color) // if not same team
-			players.push_back(botPlayers[i].get());
-	}
-	return players;
-}
-
-IPlayer* BotPlayer::getIPlayer(InstanceID instanceId)
-{
-	Scene* scene = getScene();
-	if (scene->getPlayer().getID() == instanceId)
-		return scene->m_player.get();
-	const std::vector<std::shared_ptr<EnemyPlayer>>& enemyPlayers = *getScene()->getGameObjects<EnemyPlayer>();
-	for (size_t i = 0; i < enemyPlayers.size(); i++) {
-		if (enemyPlayers[i]->getID() == instanceId)
-			return enemyPlayers[i].get();
-	}
-	const std::vector<std::shared_ptr<BotPlayer>>& botPlayers = *getScene()->getGameObjects<BotPlayer>();
-	for (size_t i = 0; i < botPlayers.size(); i++) {
-		if (botPlayers[i]->getID() == instanceId)
-			return botPlayers[i].get();
-	}
-
-	return nullptr; // didnt find player
+	return nullptr;
 }
 
 bool BotPlayer::calcThrowToTarget(float3 sourcePosition, float3 targetPosition, float impulse, float3& velocity_out, float& time_out)
@@ -1416,12 +1393,8 @@ void BotPlayer::onInitilization()
 	setTeammate(isTeammate);
 
 	// Sounds
-	m_takeDamageSound.setSound("squeak");
-	m_deathSound.setSound("dogtoy");
-	m_quickPickDigSound.setSound("ChainsawActive");
-	m_quickPickDigSound.setCulling(false);
-	m_quickPickIdleSound.setSound("ChainsawIdle");
-	m_quickPickIdleSound.setCulling(false);
+	m_takeDamageSound.setSound("takeDamage");
+	m_deathSound.setSound("death");
 }
 
 void BotPlayer::update(double dt)
@@ -1723,11 +1696,6 @@ void BotPlayer::updateFromEnemyData(const Enemy& data)
 	m_bankScore = data.scoreBank;
 }
 
-GameObject* BotPlayer::getObject()
-{
-	return static_cast<GameObject*>(this);
-}
-
 float BotPlayer::getMaxHealth() const
 {
 	return m_maxHealth;
@@ -1778,4 +1746,6 @@ BotPlayer::BotPlayer(ClientID clientId, std::string name, float3 color) :
 	physicsActive(true);
 
 	attach<BotKnockBackEvent>();
+
+	ECS_Entity::addComponent(static_cast<IPlayer*>(this));
 }

@@ -43,7 +43,7 @@ void DepositStation::closeStation()
 	startInactiveAnimation();
 
 	if (m_withinDistance)
-		AudioController::getInstance()->quickPlay("closeDeposit");
+		m_depositCloseSound.play();
 
 	if (Client::getInstance()->isHost())
 		m_nrOfDroppedShards = 0;
@@ -367,7 +367,8 @@ DepositStation::DepositStation(float3 position, float mapHeight, int stationId) 
 	m_depositDeniedSound.setEffects(false);
 
 	m_depositAvailableSound.setSound("deposit_available");
-	m_depositAvailableSound.setEffects(false);
+	m_depositCloseSound.setSound("depositClose");
+	m_depositPointSound.setSound("depositPoint");
 
 	m_stationRadius = 1.0f;
 	m_animationTime = 0.f;
@@ -482,7 +483,7 @@ void DepositStation::update(double dt)
 				m_depositTimer = 0.0;
 				m_depositNumber++;
 				this->sendInteractUIEvent();
-				AudioController::getInstance()->quickPlay("deposit");
+				m_depositPointSound.play();
 				Client::getInstance()->depositMinerals(Client::getInstance()->getClientId(), this->getStationId(), 1);
 			}
 

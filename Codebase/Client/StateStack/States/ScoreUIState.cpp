@@ -272,7 +272,7 @@ void ScoreUIState::update(double dt)
 					m_playerBoard.at(playerIndex).bankScore->setGridPosition(GridPosition(float(tempOffsetx + colourWidth + nameWidth), float(tempOffsety), float(tempOffsetx + colourWidth + nameWidth + bankWidth), float(tempOffsety + 50)));
 					m_playerBoard.at(playerIndex).inventoryScore->setGridPosition(GridPosition(float(tempOffsetx + colourWidth + nameWidth + bankWidth), float(tempOffsety), float(tempOffsetx + colourWidth + nameWidth + bankWidth + inventoryWidth), float(tempOffsety + 50)));
 
-					m_playerBoard.at(playerIndex).playerName->setText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(m_scoreBoardEntries[playerIndex].playerName));
+					m_playerBoard.at(playerIndex).playerName->setText(str2wstr(m_scoreBoardEntries[playerIndex].playerName));
 
 					m_playerBoard.at(playerIndex).bankScore->setText(std::to_wstring(m_scoreBoardEntries[playerIndex].bankedScore));
 					m_playerBoard.at(playerIndex).inventoryScore->setText(std::to_wstring(m_scoreBoardEntries[playerIndex].inventoryScore));
@@ -301,7 +301,7 @@ void ScoreUIState::update(double dt)
 				}
 
 				m_playerBoard.at(i).playerName->setGridPosition(GridPosition((GRID_X)m_nameGridOffset, (GRID_Y)offset, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER));
-				m_playerBoard.at(i).playerName->setText(std::wstring_convert<std::codecvt_utf8<wchar_t>>().from_bytes(m_scoreBoardEntries[i].playerName));
+				m_playerBoard.at(i).playerName->setText(str2wstr(m_scoreBoardEntries[i].playerName));
 
 				m_playerBoard.at(i).bankScore->setGridPosition(GridPosition((GRID_X)m_scoreGridOffset, (GRID_Y)offset, 150.f, 50.0f, GRID_POSITION_TYPE::CENTER));
 				m_playerBoard.at(i).bankScore->setText(std::to_wstring(m_scoreBoardEntries[i].bankedScore));

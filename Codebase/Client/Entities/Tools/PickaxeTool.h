@@ -1,6 +1,7 @@
 #pragma once
 #include "MeleeTool.h"
 #include "DrawableAnimation.h"
+#include "SoundEntity.h"
 
 class PickaxeTool : public MeleeTool
 {

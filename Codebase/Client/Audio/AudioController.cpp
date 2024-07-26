@@ -3,6 +3,7 @@
 #include "ErrorLogger.h"
 #include "Graphics.h"
 #include "Profiler.h"
+#include "AudioRepository.h"
 
 AudioController AudioController::m_this;
 
@@ -11,7 +12,10 @@ std::shared_ptr<SoundID> AudioController::createSoundInstance(const SoundData& d
 	m_mtx.lock();
 
 	std::shared_ptr<SoundID> id = std::make_shared<SoundID>(-1);
-	ALuint buffer = m_audioFileManager.getSoundBuffer(data.sound);
+	Resource<AudioBuffer> bufferResource = AudioRepository::getInstance()->get(data.sound + ".wav", false);
+	ALuint buffer = 0;
+	if(bufferResource.isLoaded())
+		buffer = bufferResource.get().getBuffer();
 
 	if (buffer != 0)
 	{
@@ -96,7 +100,6 @@ AudioController::~AudioController()
 	alDeleteEffects(1, &m_effect);
 	alDeleteAuxiliaryEffectSlots(1, &m_effectSlot);
 
-	m_audioFileManager.clearSoundLibrary();
 	m_audioDeviceManager.release();
 }
 

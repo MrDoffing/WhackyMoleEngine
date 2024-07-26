@@ -3,14 +3,6 @@
 
 ErrorLogger ErrorLogger::m_this;
 
-std::string ws2s(const std::wstring& wstr) 
-{
-	using convert_typeX = std::codecvt_utf8<wchar_t>;
-	std::wstring_convert<convert_typeX, wchar_t> converterX;
-
-	return converterX.to_bytes(wstr);
-}
-
 ErrorLogger::ErrorLogger() {}
 
 ErrorLogger::~ErrorLogger() 
@@ -61,7 +53,7 @@ void ErrorLogger::logWarning(std::string message, HRESULT res)
 	{
 		_com_error error(res);
 		std::wstring resMessage = error.ErrorMessage();
-		std::string output = message + " | " + ws2s(resMessage.c_str()) + "\n";
+		std::string output = message + " | " + wstr2str(resMessage.c_str()) + "\n";
 
 		HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
 		SetConsoleTextAttribute(console, 6); // 6 = Yellow
@@ -87,7 +79,7 @@ void ErrorLogger::logError(std::string message, HRESULT res)
 	{
 		_com_error error(res);
 		std::wstring resMessage = error.ErrorMessage();
-		std::string output = message + " | " + ws2s(resMessage.c_str()) + "\n";
+		std::string output = message + " | " + wstr2str(resMessage.c_str()) + "\n";
 
 		HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
 		SetConsoleTextAttribute(console, 4); // 4 = Red

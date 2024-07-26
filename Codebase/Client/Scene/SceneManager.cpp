@@ -26,8 +26,8 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 #if DEV_MODE
 		if (IO::keyPressed(DirectX::Keyboard::G) || gp->gamePadPressed(GamePadButton::LS))
 		{
-			m_godMode = !m_godMode;
-			m_scene.getPlayer().hideTools(m_godMode);
+			bool godMode = m_scene.getPlayer().getGodMode();
+			m_scene.getPlayer().setGodMode(!godMode);
 		}
 #endif
 
@@ -39,11 +39,11 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				m_orbitDistance -= 7.0f * dt;
 			m_scrollStep = io->scrollWheel();
 
-			m_godMode = true;
+			m_scene.getPlayer().setGodMode(true);
 			m_orbitPoint = camera.getPosition() + camera.getForward() * m_orbitDistance;
 		}
 
-		if (m_godMode)
+		if (m_scene.getPlayer().getGodMode())
 		{
 			if (m_orbit)
 			{
@@ -119,78 +119,67 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 		}
 	}
 
-	if (!m_godMode)
-		m_scene.getPlayer().update(dt);
-
 	m_scene.m_mc->update(dt);
 }
 
 void SceneManager::updateEnemies(double dt)
 {
-	std::vector<Enemy>* enemies = &Client::getInstance()->m_enemies;
+	std::vector<Enemy>& enemies = Client::getInstance()->m_enemies;
 	const std::vector<std::shared_ptr<EnemyPlayer>>* dummies = m_scene.getGameObjects<EnemyPlayer>();
-	const std::vector<std::shared_ptr<BotPlayer>>* botPlayers = m_scene.getGameObjects<BotPlayer>();
 
-	bool enemyExists = false;
-	for (int i = 0; i < enemies->size(); i++)
+	for (const Enemy& enemyData : enemies)
 	{
-		const Enemy& enemyData = enemies->at(i);
-
 		//Removed for now. Might be refined and readded later.
 		//enemies->at(i).pos += enemies->at(i).dir * 60.f * (float)dt;
 
 		bool isHostOfLobby = (Client::getInstance()->m_playerStats.size() > 0 && Client::getInstance()->getClientId() == Client::getInstance()->getPlayerStats(0).id);
-		if (isHostOfLobby && enemies->at(i).isBot) {
+		if (isHostOfLobby && enemyData.isBot)
+		{
 			const std::vector<std::shared_ptr<BotPlayer>>* botPlayers = m_scene.getGameObjects<BotPlayer>();
-			if (botPlayers) {
-				std::shared_ptr<BotPlayer> bot;
-				for (size_t iBot = 0; iBot < botPlayers->size(); iBot++)
+			if (botPlayers)
+			{
+				auto found = std::ranges::find(*botPlayers, enemyData.id, [](const std::shared_ptr<BotPlayer>& bot) {return bot->getClientId(); });
+				if (found != botPlayers->end())
 				{
-					if (botPlayers->at(iBot)->getClientId() == enemyData.id) {
-						bot = botPlayers->at(iBot);
-						break;
-					}
+					(*found)->updateFromEnemyData(enemyData);
 				}
-				if (bot.get() == nullptr) { // bot doesnt exist
-					// create bot
-					bot = std::make_shared<BotPlayer>(enemyData.id, enemyData.name, enemyData.color);
+				else
+				{
+					std::shared_ptr<BotPlayer> bot = std::make_shared<BotPlayer>(enemyData.id, enemyData.name, enemyData.color);;
 					m_scene.addGameObject(bot);
 					bot->setPosition(m_scene.m_mc->getPlayerSpawnPositions()[rand() % m_scene.m_mc->getPlayerSpawnPositions().size()]); // pick random spawn location
 				}
-				else { // bot exists.
-					bot->updateFromEnemyData(enemyData);
-				}
 			}
 		}
-		else {
-			enemyExists = false;
-			if (dummies) {
-				for (int j = 0; j < dummies->size(); j++)
+		else
+		{
+			bool enemyExists = false;
+
+			if (dummies)
+			{
+				auto found = std::ranges::find(*dummies, enemyData.id, [](const std::shared_ptr<EnemyPlayer>& dummy) {return dummy->getServerId(); });
+				if (found != dummies->end())
 				{
-					if (dummies->at(j)->getServerId() == enemyData.id)
+					EnemyPlayer* dummy = found->get();
+					enemyExists = true;
+
+					if (enemyData.pos.z >= 0)// To keep the animated model on the death-spot for death animation
 					{
-						enemyExists = true;
-
-						if (enemyData.pos.z >= 0)// To keep the animated model on the death-spot for death animation
-						{
-
-							dummies->at(j)->lerpToPos(enemyData.pos);
-							dummies->at(j)->setTargetRotation(enemyData.rot);
-							dummies->at(j)->setColor(enemyData.color);
-						}
-
-						dummies->at(j)->startGrapple(enemyData.gd.startGrapple, enemyData.gd.grapplePos, enemyData.gd.grappleDir);
-						dummies->at(j)->stopGrapple(enemyData.gd.stopGrapple);
-						dummies->at(j)->takeDamage(enemyData.health, DirectX::SimpleMath::Vector3::Distance(m_scene.getPlayer().getPosition(), enemyData.pos));
-						//dummies->at(j)->update(dt);
-						dummies->at(j)->setAnimation(enemyData.animation);
-						dummies->at(j)->setScoreInv(enemyData.scoreInventory);
-						if (enemyData.animation.type == NetShared::AnimationEvent::Dig)
-							dummies->at(j)->setDig(true);
-						else
-							dummies->at(j)->setDig(false);
+						dummy->lerpToPos(enemyData.pos);
+						dummy->setTargetRotation(enemyData.rot);
+						dummy->setColor(enemyData.color);
 					}
+
+					dummy->startGrapple(enemyData.gd.startGrapple, enemyData.gd.grapplePos, enemyData.gd.grappleDir);
+					dummy->stopGrapple(enemyData.gd.stopGrapple);
+					dummy->takeDamage(enemyData.health, DirectX::SimpleMath::Vector3::Distance(m_scene.getPlayer().getPosition(), enemyData.pos));
+					//dummy->update(dt);
+					dummy->setAnimation(enemyData.animation);
+					dummy->setScoreInv(enemyData.scoreInventory);
+
+					dummy->setDig(enemyData.animation.type == NetShared::AnimationEvent::Dig);
 				}
+
 			}
 
 			if (!enemyExists && enemyData.id != Client::getInstance()->getClientId())
@@ -199,25 +188,19 @@ void SceneManager::updateEnemies(double dt)
 				m_scene.addGameObject(newEnemy);
 				newEnemy->jumpToPos(enemyData.pos);
 				newEnemy->initialize(&m_scene);
-
 			}
 		}
 	}
 
 	//Remove any disconnected enemies
 	if (dummies) {
-		for (size_t i = 0; i < dummies->size(); i++)
+		for (auto& dummy : *dummies)
 		{
-			bool exists = false;
-			for (int j = 0; j < enemies->size(); j++)
+			auto found = std::ranges::find(enemies, dummy->getServerId(), &Enemy::id);
+			if (found == enemies.end())
 			{
-				if (dummies->at(i)->getServerId() == enemies->at(j).id)
-				{
-					exists = true;
-				}
+				m_scene.removeGameObject(dummy);
 			}
-			if (!exists)
-				m_scene.removeGameObject(dummies->at(i));
 		}
 	}
 
@@ -373,7 +356,7 @@ void SceneManager::updatePowerups(double dt)
 				bool isLocalClient = (Client::getInstance()->getClientId() == p.claimId);
 				if (isLocalClient) {
 					// Play Sound
-					AudioController::getInstance()->quickPlay("mineral_pickup", 1.0f, 0.5f); // TODO: unikt ljud
+					m_sound_powerupActivate.play();
 
 					// enable powerup pickup
 					m_scene.getPlayer().setPowerupPickUp(true);
@@ -445,18 +428,16 @@ void SceneManager::updateNetworkMinerals()
 	std::vector<NetShared::MineralDamage>* mineralEvents = &Client::getInstance()->m_receivedMineralDamage;
 	const std::vector<std::shared_ptr<Mineral>>* minerals = m_scene.getGameObjects<Mineral>();
 
-	if (mineralEvents->size() > 0)
+	const ClientID clientId = Client::getInstance()->getClientId();
+	for (const auto& mineralEvent : *mineralEvents)
 	{
-		for (int i = 0; i < minerals->size(); i++)
+		auto found = std::ranges::find_if(*minerals, [mineralEvent, clientId](std::shared_ptr<Mineral> mineral) {
+			return mineral->getNetworkId() == mineralEvent.mineralId
+				&& mineralEvent.playerId != clientId;
+			});
+		if (found != minerals->end())
 		{
-			for (int j = 0; j < mineralEvents->size(); j++)
-			{
-				if (minerals->at(i)->getNetworkId() == mineralEvents->at(j).mineralId
-					&& mineralEvents->at(j).playerId != Client::getInstance()->getClientId())
-				{
-					minerals->at(i)->takeDamage(mineralEvents->at(j).dmg, true);
-				}
-			}
+			(*found)->takeDamage(mineralEvent.dmg, true);
 		}
 	}
 
@@ -477,13 +458,15 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 	m_scene.m_mc->generateData_testCave(nrOfPlayers, seed);
 
 	if (m_scene.m_EnableTerrainCollision)
-		m_scene.m_mc->runAllMarchingCubes(*Physics::get());
+		m_scene.m_mc->runQueuedMarchingCubes(*Physics::get());
 	else
-		m_scene.m_mc->runAllMarchingCubes();
+		m_scene.m_mc->runQueuedMarchingCubes();
 
-	const std::vector<std::shared_ptr<DepositStation>>* depos = m_scene.getGameObjects<DepositStation>();
-	for (size_t i = 0; i < depos->size(); i++)
-		depos->at(i)->markForDeletion();
+	auto lamdaMarkForDeletion = [](auto& obj) {obj->markForDeletion(); };
+	std::ranges::for_each(*m_scene.getGameObjects<DepositStation>(), lamdaMarkForDeletion);
+	std::ranges::for_each(*m_scene.getGameObjects<Mineral>(), lamdaMarkForDeletion);
+	std::ranges::for_each(*m_scene.getGameObjects<MineralShard>(), lamdaMarkForDeletion);
+	std::ranges::for_each(*m_scene.getGameObjects<DecorationObject>(), lamdaMarkForDeletion);
 
 	// Create the deposit stations
 	int nrOfStations = nrOfPlayers > 3 ? 2 : 1;
@@ -496,14 +479,6 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 		Graphics::getInstance()->getCamera(0).setPosition(float3(Client::getInstance()->m_lobbySettings.mapsize * 0.5f, Client::getInstance()->m_lobbySettings.mapsize * 0.5f, -5));
 
 	// mineral generation and placement
-	const std::vector<std::shared_ptr<Mineral>>* mineral = m_scene.getGameObjects<Mineral>();
-	for (size_t i = 0; i < mineral->size(); i++)
-		mineral->at(i)->markForDeletion();
-
-	const std::vector<std::shared_ptr<MineralShard>>* mineralShards = m_scene.getGameObjects<MineralShard>();
-	for (size_t i = 0; i < mineralShards->size(); i++)
-		mineralShards->at(i)->markForDeletion();
-
 	int nrOfMinerals = nrOfPlayers * NR_OF_MINERALS_PER_PLAYER;
 	if (Client::getInstance()->m_networkActive && Client::getInstance()->m_gameState != ClientGameState::offline)
 	{
@@ -530,14 +505,9 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 		tempMinerals[i]->setColor(mineralColor);
 		tempMinerals[i]->setLightColor(lightColor);
 		//tempMinerals[i]->setColor(m_scene.m_mc->sampleTerrainColor(tempMinerals[i]->getPosition()));
-
 	}
 
 	// decorative objects generation and placement
-	const std::vector<std::shared_ptr<DecorationObject>>* decor = m_scene.getGameObjects<DecorationObject>();
-	for (size_t i = 0; i < decor->size(); i++)
-		decor->at(i)->markForDeletion();
-
 	float decorMul = 3.f;
 	int nrOfDecors = (int)(NR_OF_MINERALS_PER_PLAYER * decorMul);
 	if (Client::getInstance()->m_networkActive && Client::getInstance()->m_gameState != ClientGameState::offline)
@@ -573,7 +543,7 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 		float3(1,boxWallWidth,1),
 		float3(1,1,boxWallWidth),
 	};
-	float4x4 mcMatrix =	m_scene.m_mc->getMatrix();
+	float4x4 mcMatrix = m_scene.m_mc->getMatrix();
 	for (size_t i = 0; i < 6; i++)
 	{
 		float3 pos = float3::Transform(float3(0.5f) + boxPositions[i] * 0.5f, mcMatrix);
@@ -584,12 +554,14 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 
 	// generate terrain meshes
 	if (m_scene.m_EnableTerrainCollision)
-		m_scene.m_mc->runAllMarchingCubes(*Physics::get());
+		m_scene.m_mc->runQueuedMarchingCubes(*Physics::get());
 	else
-		m_scene.m_mc->runAllMarchingCubes();
+		m_scene.m_mc->runQueuedMarchingCubes();
 
 	// place decor
 	m_scene.m_mc->placeDecor();
+
+	m_scene.m_mc->clearDiggHoles();
 }
 
 void SceneManager::generateHotSpot()
@@ -1004,46 +976,10 @@ void SceneManager::update(double dt)
 	{
 		if (ImGui::Begin("GlobalCBuffer", &showGlobalBuffer, ImGuiWindowFlags_AlwaysAutoResize))
 		{
-			float4 cb_test = m_globalCBuffer.getTest();
-			float cb_testArr[4] = { cb_test.x,cb_test.y,cb_test.z,cb_test.w };
-			static float minVal[4] = { 0.f };
-			static float maxVal[4] = { 1.f };
-			std::string strArr[4] = { "x", "y", "z", "w" };
-			static bool showSettings = false;
+			m_globalCBuffer.displayImGuiSettings();
 
-			for (int i = 0; i < 4; i++)
-			{
-				float speed = (maxVal[i] - minVal[i]) / 200.f;
-				ImGui::DragFloat(("test_" + strArr[i]).c_str(), &cb_testArr[i], speed, minVal[i], maxVal[i]);
-				if (showSettings)
-				{
-					ImGui::SameLine();
-					if (ImGui::DragFloat(("min" + strArr[i]).c_str(), &minVal[i]))
-					{
-						minVal[i] = min(minVal[i], maxVal[i]);
-					}
-					ImGui::SameLine();
-					if (ImGui::DragFloat(("max" + strArr[i]).c_str(), &maxVal[i]))
-					{
-						maxVal[i] = max(minVal[i], maxVal[i]);
-					}
-				}
+			m_scene.m_mc->displayImguiShaderSettings();
 
-			}
-			ImGui::Checkbox("Show settings", &showSettings);
-			static bool showMaterials = true;
-			if (ImGui::Checkbox("Show pretty materials", &showMaterials))
-			{
-				if (showMaterials)
-				{
-					cb_testArr[3] = 1.f;
-				}
-				else 
-				{
-					cb_testArr[3] = 0.f;
-				}
-			}
-			m_globalCBuffer.getTest() = float4(cb_testArr[0], cb_testArr[1], cb_testArr[2], cb_testArr[3]);
 		}
 	}
 #endif
@@ -1154,8 +1090,6 @@ void SceneManager::createCave()
 		m_caveCreated = true;
 		m_syncedCaveCreated = false;
 	}
-
-	m_globalCBuffer.setMapHeight(caveScale);
 }
 
 SceneManager::SceneManager()
@@ -1163,6 +1097,9 @@ SceneManager::SceneManager()
 	m_stationLocaliser.link(&m_scene);
 	m_bombWarnings.link(&m_scene);
 	m_enemyHealthBars.link(&m_scene);
+
+	m_sound_powerupActivate.setSound("powerupActivate");
+	m_sound_mineralPickup.setSound("mineralPickup");
 
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
 	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
@@ -1205,8 +1142,8 @@ void SceneManager::onEvent(const Event* e)
 		const Event_ClaimedPowerupShard* v = static_cast<const Event_ClaimedPowerupShard*>(e);
 		bool isLocalPlayer = (Client::getInstance()->getClientId() == v->clientId_claimer);
 		if (isLocalPlayer) {
-			// play pickup sound
-			AudioController::getInstance()->quickPlay("mineral_pickup");
+			// play sound
+			m_sound_mineralPickup.play();
 
 			// send score event
 			DropAmountEvent event;
@@ -1275,13 +1212,11 @@ void SceneManager::orbitPlayer(int id)
 void SceneManager::startBenchmark()
 {
 	m_scene.m_mc->generateData_testCave(8, 26500);
-	const std::vector<std::shared_ptr<Mineral>>* mineral = m_scene.getGameObjects<Mineral>();
-	for (size_t i = 0; i < mineral->size(); i++)
-		mineral->at(i)->markForDeletion();
 
-	const std::vector<std::shared_ptr<MineralShard>>* mineralShards = m_scene.getGameObjects<MineralShard>();
-	for (size_t i = 0; i < mineralShards->size(); i++)
-		mineralShards->at(i)->markForDeletion();
+	auto lamdaMarkForDeletion = [](auto& obj) {obj->markForDeletion(); };
+	std::ranges::for_each(*m_scene.getGameObjects<Mineral>(), lamdaMarkForDeletion);
+	std::ranges::for_each(*m_scene.getGameObjects<MineralShard>(), lamdaMarkForDeletion);
+	std::ranges::for_each(*m_scene.getGameObjects<DecorationObject>(), lamdaMarkForDeletion);
 
 	int nrOfMinerals = 8 * NR_OF_MINERALS_PER_PLAYER;
 	std::vector<std::shared_ptr<Mineral>> tempMinerals(nrOfMinerals);
@@ -1308,10 +1243,6 @@ void SceneManager::startBenchmark()
 	}
 
 	// decorative objects generation and placement
-	const std::vector<std::shared_ptr<DecorationObject>>* decor = m_scene.getGameObjects<DecorationObject>();
-	for (size_t i = 0; i < decor->size(); i++)
-		decor->at(i)->markForDeletion();
-
 	float decorMul = 3.f;
 	int nrOfDecors = (int)(NR_OF_MINERALS_PER_PLAYER * decorMul);
 	std::vector<std::shared_ptr<DecorationObject>> tempDecors(nrOfDecors);
@@ -1322,11 +1253,10 @@ void SceneManager::startBenchmark()
 	}
 	DecorationPlacer::placeDecorObjects(m_scene.m_mc.get(), nrOfDecors, tempDecors);
 
-	m_godMode = true;
+	m_scene.getPlayer().setGodMode(true);
 	m_benchmark = true;
 	m_benchmarkIndex = 0;
 
-	m_scene.getPlayer().hideTools(true);
 	Graphics::getInstance()->getCamera(0).setPosition(float3(16.0f, 9.0f, 8.6f));
 
 	float3 rotation = VectorToEulerAngles(float3(0.2f, 0.2f, 1.0f));

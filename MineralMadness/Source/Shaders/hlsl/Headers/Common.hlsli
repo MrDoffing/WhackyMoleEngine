@@ -52,4 +52,12 @@ struct VolymetricLightSettings
 	float4 fogColor;
 };
 
+struct GlobalBuffer
+{
+    float time;
+    float mapHeight;
+    float2 padding;    
+    float4 test; // good to use with prototyping through ImGui tab
+};
+
 #endif // __COMMON_HLSLI__

@@ -6,8 +6,7 @@ HotspotEventNotice::HotspotEventNotice(GridPosition position, std::shared_ptr<Te
 	m_text = std::make_unique<Text>(position, textFormat, text);
 	m_visibilityDuration = 3.5f;
 	m_timer = m_visibilityDuration;
-	m_hotspotSound.setSound("hotspot");
-	m_hotspotSound.setEffects(false);
+	m_hotspotSound.setSound("hotspotNotification");
 
 	attach<HotspotSpawnedEvent>();
 
@@ -31,7 +30,7 @@ void HotspotEventNotice::update(double dt)
 		if (!m_played)
 		{
 			m_played = true;
-			m_hotspotSound.play(false);
+			m_hotspotSound.play();
 		}
 	}
 

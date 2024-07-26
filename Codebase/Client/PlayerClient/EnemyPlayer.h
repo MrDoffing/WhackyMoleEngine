@@ -11,6 +11,7 @@
 #include "MineralDepositEffect.h"
 #include "EventListener.h"
 #include "PlayerStateMessages.h"
+#include "SoundEntity.h"
 
 class EnemyPlayer : public GameObject, public IPlayer, EventListener
 {
@@ -46,10 +47,8 @@ private:
 	bool m_isTeammate; // (Default: false)
 
 	// Sounds
-	Sound m_takeDamageSound;
-	Sound m_deathSound;
-	Sound m_quickPickDigSound;
-	Sound m_quickPickIdleSound;
+	SoundEntity m_takeDamageSound;
+	SoundEntity m_deathSound;
 
 	// MineralBag
 	DrawableMesh m_meshMineralBag; // probably replace with animated later
@@ -66,8 +65,8 @@ private:
 	ParticleSystem m_system_rightThruster;
 	ParticleSystem m_system_leftThrusterDash;
 	ParticleSystem m_system_rightThrusterDash;
-	Sound m_sound_jetpackThruster;
-	Sound m_sound_jetpackDash;
+	SoundEntity m_sound_jetpackThruster;
+	SoundEntity m_sound_jetpackDash;
 
 	// Drawing
 	void _draw(const float4x4& matrix)override;
@@ -98,9 +97,6 @@ public:
 	void setDepositTarget(float3 target);
 	ClientID getClientID() const;
 
-	void playQuickPickSound(bool digging);
-	void pauseQuickPickSound();
-
 	void lerpToPos(float3 pos);
 	void setTargetRotation(Quaternion rotation);
 	void jumpToPos(float3 pos);
@@ -125,7 +121,6 @@ public:
 	void setHit(bool hit);
 
 	// Player Interface
-	GameObject* getObject() override;
 	float getMaxHealth() const override;
 	float getHealth() const override;
 	int getBagScore() const override;

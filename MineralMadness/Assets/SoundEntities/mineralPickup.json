@@ -1,0 +1,18 @@
+{
+	"culling" : null,
+	"effect" : null,
+	"isLooping" : false,
+	"items" : 
+	[
+		{
+			"pitch" : 
+			{
+				"max" : 1.2000000476837158,
+				"min" : 0.80000001192092896
+			},
+			"sound" : "new_mineral_pickup_short_soft",
+			"volume" : 0.80000001192092896
+		}
+	],
+	"timeOffset" : 0.0
+}

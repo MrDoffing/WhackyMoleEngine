@@ -133,14 +133,12 @@ EnemyPlayer::EnemyPlayer(ClientID id, std::string name, float3 pos, DirectX::Sim
 	else
 		setTeammate(false);
 
-	m_takeDamageSound.setSound("squeak");
-	m_deathSound.setSound("dogtoy");
-	m_quickPickDigSound.setSound("ChainsawActive");
-	m_quickPickDigSound.setCulling(false);
-	m_quickPickIdleSound.setSound("ChainsawIdle");
-	m_quickPickIdleSound.setCulling(false);
+	m_takeDamageSound.setSound("takeDamage");
+	m_deathSound.setSound("death");
 
 	EventListener::attach<Event_PowerupEffect>();
+
+	ECS_Entity::addComponent(static_cast<IPlayer*>(this));
 }
 
 EnemyPlayer::~EnemyPlayer()
@@ -160,7 +158,7 @@ void EnemyPlayer::onPlayerStateMessage(PlayerStateMessage messageType, DataStrea
 		m_system_leftThruster.setEmitingState(active);
 		m_system_rightThruster.setEmitingState(active);
 		if (active)
-			m_sound_jetpackThruster.play(true);
+			m_sound_jetpackThruster.play();
 		else
 			m_sound_jetpackThruster.stop();
 		break;
@@ -217,31 +215,6 @@ void EnemyPlayer::jumpToPos(float3 pos)
 void EnemyPlayer::setTargetRotation(Quaternion rotation)
 {
 	m_targetRot = rotation;
-}
-
-void EnemyPlayer::playQuickPickSound(bool digging)
-{
-	if (digging)
-	{
-		m_quickPickIdleSound.stop();
-		m_quickPickDigSound.play(true);
-		m_quickPickDigSound.setPosition(getPosition());
-	}
-	else
-	{
-		m_quickPickDigSound.stop();
-		m_quickPickIdleSound.play(true);
-		m_quickPickIdleSound.setPosition(getPosition());
-	}
-}
-
-void EnemyPlayer::pauseQuickPickSound()
-{
-	if (m_quickPickIdleSound.isPlaying())
-		m_quickPickIdleSound.stop();
-
-	if (m_quickPickDigSound.isPlaying())
-		m_quickPickDigSound.stop();
 }
 
 ClientID EnemyPlayer::getClientID() const
@@ -445,11 +418,8 @@ void EnemyPlayer::initialize(Scene* sc)
 		m_system_rightThrusterDash.loadPreset("jetpackThrusterDash");
 		m_system_rightThrusterDash.lookTo(float3::Down);
 	}
-	m_sound_jetpackThruster.setSound("thruster");
-	m_sound_jetpackThruster.setVolume(1.2f);
-	m_sound_jetpackDash.setSound("thrusterDash");
-	m_sound_jetpackDash.setVolume(5.f);
-	m_sound_jetpackDash.setPitch(3.f);
+	m_sound_jetpackThruster.setSound("jetpackThruster");
+	m_sound_jetpackDash.setSound("jetpackDash");
 }
 
 void EnemyPlayer::update(double dt)
@@ -611,12 +581,6 @@ void EnemyPlayer::update(double dt)
 	m_depositEffect.setPosition(depositEffectPos);
 	m_depositEffect.update(dt);
 
-	// Power up effects
-	if (m_powerupStates[(size_t)PowerupType::FastPick])
-		playQuickPickSound(m_digging);
-	else
-		pauseQuickPickSound();
-
 	m_grapplingHook.update(dt);
 
 	//m_clusterBombTimer -= dt; //Prepared for the future
@@ -676,11 +640,6 @@ ClientID EnemyPlayer::getServerId()
 void EnemyPlayer::setHit(bool hit)
 {
 	m_hit = hit;
-}
-
-GameObject* EnemyPlayer::getObject()
-{
-	return static_cast<GameObject*>(this);
 }
 
 float EnemyPlayer::getMaxHealth() const

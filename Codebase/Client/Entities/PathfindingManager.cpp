@@ -53,6 +53,10 @@ std::vector<int3> PathfindingManager::pathfind_simple(int3 start, int3 end, Path
 			return std::vector<int3>(); // early return, took too much time
 
 		qsort(openList.data(), openList.size(), sizeof(AStarCell), compareAStarCells); // sort (largest -> smallest)
+		// todo: consider std::sort, or even using max_element, as we don't need completely sorted. 
+		// auto maxVal = std::max_element(openList, compare);	// make new bool compare a star cells
+		// std::erase(openList, *maxVal);		// dunno exact syntax
+		//
 		AStarCell currentNode = openList.back(); // pop smallest cost node
 		openList.pop_back();
 		// Check if destination
