@@ -49,7 +49,7 @@ void PlayState::onEvent(const Event* e)
 	{
 		const DelegatePlayerInventoryEvent* v = static_cast<const DelegatePlayerInventoryEvent*>(e);
 
-		std::wstring name = std::wstring(Client::getInstance()->m_name.begin(), Client::getInstance()->m_name.end());
+		std::wstring name = std::wstring(Client::getInstance()->getName().begin(), Client::getInstance()->getName().end());
 		std::wstring inventory = std::to_wstring(v->mineralInventory);
 		std::wstring deposit = std::to_wstring(v->mineralBank);
 		float3 temp = Client::getInstance()->m_playerColor;
@@ -1131,7 +1131,7 @@ void PlayState::play()
 	IO::get()->setMouseModeAbsolute();
 
 	if ((Client::getInstance()->m_teams || Client::getInstance()->m_gameState == ClientGameState::offline) && m_playerInformation->getSize() == 0)
-		m_playerInformation->createNewEntry(CLIENT_ID_NULL, 0, str2wstr(Client::getInstance()->m_name), L"0", L"0", 0xffffff, 0);
+		m_playerInformation->createNewEntry(CLIENT_ID_NULL, 0, str2wstr(Client::getInstance()->getName()), L"0", L"0", 0xffffff, 0);
 }
 
 void PlayState::pause()

@@ -83,7 +83,7 @@ struct TeamColors
 	float3 orange = float3(.98f, .42f, .11f);
 	float3 pink = float3(.93f, .50f, .60f);
 	float3 purple = float3(.66f, .52f, .95f);
-	float3 m_colorList[nrOfColors] = { red, green, blue, yellow, cyan, orange, pink, purple, };
+	std::array<float3, nrOfColors> m_colorList = { red, green, blue, yellow, cyan, orange, pink, purple };
 	std::string m_teamNames[nrOfColors] = { "TEAM RED", "TEAM GREEN", "TEAM BLUE", "TEAM YELLOW", "TEAM CYAN", "TEAM ORANGE", "TEAM PINK", "TEAM PURPLE" };
 };
 

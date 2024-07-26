@@ -8,8 +8,8 @@ void LobbyManager::OnLobbyCreated(LobbyCreated_t* pCallback)
 	{
 	case EResult::k_EResultOK:
 		LOG_MESSAGE("Lobby created. LobbyId: " + std::to_string(pCallback->m_ulSteamIDLobby));
-		m_gameServer = std::make_unique<GameServer>();
-		SteamMatchmaking()->SetLobbyGameServer(lobbyId, INADDR_ANY, SERVER_PORT, lobbyId);
+		//m_gameServer = std::make_unique<GameServer>();
+		//SteamMatchmaking()->SetLobbyGameServer(lobbyId, INADDR_ANY, SERVER_PORT, lobbyId); // using lobby host to connect (P2P)
 		SteamMatchmaking()->SetLobbyData(lobbyId, "name", wstr2str(m_activeLobbyCreationInfo.name).c_str()); // string
 		SteamMatchmaking()->SetLobbyData(lobbyId, "gamemode", std::to_string((int)m_activeLobbyCreationInfo.gamemode).c_str()); // int
 		SteamMatchmaking()->SetLobbyData(lobbyId, "isCustom", std::to_string((int)m_activeLobbyCreationInfo.isCustom).c_str()); // bool
@@ -36,7 +36,7 @@ void LobbyManager::OnLobbyCreated(LobbyCreated_t* pCallback)
 
 void LobbyManager::OnLobbyEnter(LobbyEnter_t* pCallback)
 {
-	bool isServerHost = (m_gameServer.get() != nullptr);
+	//bool isServerHost = (m_gameServer.get() != nullptr);
 	switch (pCallback->m_EChatRoomEnterResponse)
 	{
 	case k_EChatRoomEnterResponseSuccess: {
@@ -44,18 +44,17 @@ void LobbyManager::OnLobbyEnter(LobbyEnter_t* pCallback)
 
 		LOG_MESSAGE("Entered Lobby. LobbyId: " + std::to_string(m_activeLobbyId.ConvertToUint64()));
 
-		if (isServerHost) {
-			// Game server aleady created
-		}
-		else {
-			// Create GameClient
-			m_gameClient = std::make_unique<GameClient>();
-			// Connect to game server
-			CSteamID lobbyOwnerSteamId = SteamMatchmaking()->GetLobbyOwner(m_activeLobbyId);
-			m_gameClient->connect(lobbyOwnerSteamId);
-		}
+		//if (isServerHost) {
+		//	// Game server aleady created
+		//}
+		//else {
+		//	// Create GameClient
+		//	m_gameClient = std::make_unique<GameClient>();
+		//	// Connect to game server
+		//	CSteamID lobbyOwnerSteamId = SteamMatchmaking()->GetLobbyOwner(m_activeLobbyId);
+		//	m_gameClient->connect(lobbyOwnerSteamId);
+		//}
 
-		// fetch lobby members info
 		updateLobbyMembers();
 
 		break;
@@ -75,7 +74,6 @@ void LobbyManager::OnLobbyDataUpdate(LobbyDataUpdate_t* pCallback)
 		if (pCallback->m_ulSteamIDMember == pCallback->m_ulSteamIDLobby) {
 			// lobby received update
 			LOG_MESSAGE("LobbyDataUpdate received. Lobby Updated.");
-			updateLobbyMembers();
 		}
 		else {
 			// member received update
@@ -98,7 +96,7 @@ void LobbyManager::OnPersonaStateChange(PersonaStateChange_t* pCallback)
 	if (flags & flagBit) {
 		flags -= flagBit;
 		LOG_MESSAGE(" - ChangeName");
-		PlayerInfo* player = getPlayer(steamId);
+		LobbyPlayerInfo* player = getLobbyPlayer(steamId);
 		if (player) {
 			std::string personaName = SteamFriends()->GetFriendPersonaName(steamId);
 			player->m_name = personaName;
@@ -173,59 +171,145 @@ void LobbyManager::OnPersonaStateChange(PersonaStateChange_t* pCallback)
 	}
 }
 
-LobbyManager::PlayerInfo* LobbyManager::getPlayer(CSteamID steamId)
+void LobbyManager::OnLobbyChatMsg(LobbyChatMsg_t* pCallback)
 {
-	for (size_t i = 0; i < m_players.size(); i++)
+	const size_t dataSize = 4 * 1024; // 4kb
+	BYTE data[dataSize];
+	CSteamID steamIdSender;
+	EChatEntryType type;
+	int actualDataSize = SteamMatchmaking()->GetLobbyChatEntry(pCallback->m_ulSteamIDLobby, pCallback->m_iChatID, &steamIdSender, data, dataSize, &type);
+	if (type == EChatEntryType::k_EChatEntryTypeChatMsg) {
+		DataStream message;
+		message.append(data, actualDataSize);
+		handleChatMessage(steamIdSender, message);
+	}
+	else {
+		LOG_MESSAGE("Unhandled ChatEntryType " + std::to_string(type));
+	}
+}
+
+LobbyManager::LobbyPlayerInfo* LobbyManager::getLobbyPlayer(CSteamID steamId)
+{
+	for (size_t i = 0; i < m_lobbyPlayers.size(); i++)
 	{
-		if (m_players[i].m_steamId == steamId)
+		if (m_lobbyPlayers[i].m_steamId == steamId)
 		{
-			return &m_players[i];
+			return &m_lobbyPlayers[i];
 		}
 	}
 	return nullptr;
 }
 
+bool LobbyManager::isLobbyOwner() const
+{
+	return SteamMatchmaking()->GetLobbyOwner(m_activeLobbyId) == SteamUser()->GetSteamID();
+}
+
 void LobbyManager::updateLobbyMembers()
 {
-	std::vector<PlayerInfo> newPlayerList;
+	std::vector<bool> updatedPlayers;
+	updatedPlayers.resize(m_lobbyPlayers.size());
 
 	// fetch lobby members info
 	int memberCount = SteamMatchmaking()->GetNumLobbyMembers(m_activeLobbyId);
-	newPlayerList.reserve(memberCount);
-	for (int i = 0; i < memberCount; i++)
+	for (int iMember = 0; iMember < memberCount; iMember++)
 	{
-		CSteamID memberId = SteamMatchmaking()->GetLobbyMemberByIndex(m_activeLobbyId, i);
-		PlayerInfo* player = getPlayer(memberId);
-		if (player == nullptr) {
+		CSteamID memberId = SteamMatchmaking()->GetLobbyMemberByIndex(m_activeLobbyId, iMember);
+		int lobbyPlayerIndex = -1;
+		for (size_t iPlayer = 0; iPlayer < m_lobbyPlayers.size(); iPlayer++)
+		{
+			if (m_lobbyPlayers[iPlayer].m_steamId == memberId)
+			{
+				lobbyPlayerIndex = iPlayer;
+				break;
+			}
+		}
+
+		if (lobbyPlayerIndex == -1) {
 			// create player
-			PlayerInfo newPlayer(memberId);
-			// update info
+			LobbyPlayerInfo newPlayer(memberId);
+			// update name
 			bool waitForCallback = SteamFriends()->RequestUserInformation(memberId, true); // might create callback (PersonaStateChange)
 			if (!waitForCallback) {
 				std::string personaName = SteamFriends()->GetFriendPersonaName(memberId);
 				newPlayer.m_name = personaName;
 				LOG_MESSAGE("Received Persona Name (" + personaName + ") for steamId: " + std::to_string(memberId.ConvertToUint64()));
 			}
+			// update team
+			if (isLobbyOwner()) {
+				// determine team for player
+				int teamIndex = getTeamForNewPlayer();
+				// Broadcast message
+				message_setTeam(memberId, teamIndex);
+			}
+
 			// add player to list
-			newPlayerList.push_back(newPlayer);
+			m_lobbyPlayers.push_back(newPlayer);
 		}
 		else {
 			// already exist, preserve player
-			newPlayerList.push_back(*player);
+			updatedPlayers[lobbyPlayerIndex] = true;
 		}
 	}
-
-	// Replace player list
-	m_players = newPlayerList;
+	// remove old players
 }
 
-ClientID LobbyManager::getClientId() const
+int LobbyManager::getTeamForNewPlayer() const
 {
-	if (m_gameServer)
-		return m_gameServer->getClientId();
-	else if (m_gameClient)
-		return m_gameClient->getClientId();
-	return CLIENT_ID_NULL;
+	TeamColors teamColors;
+	int teamHeadCount[TeamColors::nrOfColors] = { 0 };
+	int fewestTeam = -1;
+	for (size_t iTeam = 0; iTeam < TeamColors::nrOfColors; iTeam++)
+	{
+		for (size_t iPlayer = 0; iPlayer < m_lobbyPlayers.size(); iPlayer++)
+		{
+			if (m_lobbyPlayers[iPlayer].m_teamIndex == iTeam)
+				teamHeadCount[iTeam]++;
+		}
+		if (fewestTeam == -1 || teamHeadCount[iTeam] < fewestTeam)
+			fewestTeam = iTeam;
+	}
+	return fewestTeam;
+}
+
+void LobbyManager::handleChatMessage(CSteamID steamIdSender, DataStream& message)
+{
+	int tempType;
+	message >> tempType;
+	ChatMessageType messageType = (ChatMessageType)tempType;
+	LobbyPlayerInfo* sender = getLobbyPlayer(steamIdSender);
+	bool validSender = sender != nullptr;
+	switch (messageType)
+	{
+	case LobbyManager::SetTeam: {
+		int teamIndex;
+		uint64 steamId;
+		message >> steamId >> teamIndex;
+		LobbyPlayerInfo* player = getLobbyPlayer(steamId);
+		if (player) {
+			player->setTeam(teamIndex);
+		}
+		break;
+	}
+	case LobbyManager::RequestTeam: {
+		if (isLobbyOwner() && validSender) {
+			int teamIndex;
+			message >> teamIndex;
+			message_setTeam(steamIdSender, teamIndex);
+		}
+		break;
+	}
+	default:
+		LOG_MESSAGE("Unhandled message type: " + std::to_string(tempType));
+		break;
+	}
+}
+
+void LobbyManager::message_setTeam(CSteamID steamIdTarget, int teamIndex)
+{
+	DataStream msg;
+	msg << ChatMessageType::SetTeam << steamIdTarget.ConvertToUint64() << teamIndex;
+	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), msg.getDataSize());
 }
 
 CSteamID LobbyManager::getSteamId() const
@@ -238,9 +322,9 @@ bool LobbyManager::isInLobby() const
 	return m_activeLobbyId != k_steamIDNil;
 }
 
-const std::vector<LobbyManager::PlayerInfo>& LobbyManager::getPlayers() const
+const std::vector<LobbyManager::LobbyPlayerInfo>& LobbyManager::getLobbyPlayers() const
 {
-	return m_players;
+	return m_lobbyPlayers;
 }
 
 void LobbyManager::createLobby(const NetShared::LobbyCreationInfo& lobbyCreationInfo)
@@ -279,4 +363,11 @@ void LobbyManager::update(double dt)
 	if (isInLobby()) {
 		updateLobbyMembers();
 	}
+}
+
+void LobbyManager::message_requestTeam(int teamIndex)
+{
+	DataStream msg;
+	msg << ChatMessageType::RequestTeam << teamIndex;
+	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), msg.getDataSize());
 }

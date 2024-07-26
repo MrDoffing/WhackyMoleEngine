@@ -206,7 +206,8 @@ void ServerManagerP2P::imguiNetworkStats()
 	ImGui::Text("Clients: %i", m_clients.size());
 	for (size_t i = 0; i < m_clients.size(); i++)
 	{
-		std::string cstr = "Client " + std::to_string(m_clients[i]->getClientId().ConvertToUint64());
+		std::string personaName = std::string(SteamFriends()->GetFriendPersonaName(m_clients[i]->getSteamId()));
+		std::string cstr = "SteamId " + std::to_string(m_clients[i]->getSteamId().ConvertToUint64()) + " (" + personaName + ")";
 		if (ImGui::TreeNodeEx(cstr.c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
 			SteamNetConnectionRealTimeStatus_t rts;
 			EResult res = SteamNetworkingSockets()->GetConnectionRealTimeStatus(m_clients[i]->getConnectionHandle(), &rts, 0, nullptr);

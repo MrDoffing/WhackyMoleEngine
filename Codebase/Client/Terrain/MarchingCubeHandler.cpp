@@ -402,7 +402,7 @@ void MarchingCubeHandler::_update(double dt)
 	}
 	m_cbuffer_scannerProperties.timer += (float)dt;
 
-	updateMoss(dt);
+	updateMoss((float)dt);
 	m_cbuffer_terrainColor.updateBuffer();
 }
 

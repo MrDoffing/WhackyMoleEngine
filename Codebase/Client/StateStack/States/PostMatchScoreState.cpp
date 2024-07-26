@@ -215,7 +215,7 @@ std::shared_ptr<UIGroup> PostMatchScoreState::createTeamHeaderEntry(const TeamEn
 
 	TeamColors cols;
 	std::wstring teamName;
-	for (size_t i = 0; i < ARRAYSIZE(cols.m_colorList); i++)
+	for (size_t i = 0; i < cols.m_colorList.size(); i++)
 	{
 		if (cols.m_colorList[i] == teamEntry.color) {
 			teamName = std::wstring(cols.m_teamNames[i].begin(), cols.m_teamNames[i].end());

@@ -1,30 +1,43 @@
 #pragma once
 #include "ServerConnection.h"
 #include "isteammatchmaking.h"
+#include "isteamuser.h"
 #include "LobbyCommon.h"
 
-#include "GameClient.h"
-#include "GameServer.h"
+//#include "GameClient.h"
+//#include "GameServer.h"
 
 typedef CSteamID CLobbyID;
 
 class LobbyManager
 {
 public:
-	struct PlayerInfo {
+	enum ChatMessageType {
+		SetTeam,
+		RequestTeam
+	};
+
+	struct LobbyPlayerInfo {
 		CSteamID m_steamId;
-		ClientID m_clientId = CLIENT_ID_NULL;
 		std::string m_name;
 		bool m_readyState = false;
-		float3 m_color;
-		PlayerInfo(CSteamID steamId = k_steamIDNil) : m_steamId(steamId) {}
+		int m_teamIndex = -1;
+		float3 m_teamColor;
+		void setTeam(int teamIndex) {
+			TeamColors colors;
+			if (teamIndex >= 0 && teamIndex < colors.nrOfColors) {
+				m_teamIndex = teamIndex;
+				m_teamColor = colors.m_colorList[teamIndex];
+			}
+		}
+		LobbyPlayerInfo(CSteamID steamID = k_steamIDNil) : m_steamId(steamID) {}
 	};
 
 private:
 
 	/* Network Connection */
-	std::unique_ptr<GameServer> m_gameServer;
-	std::unique_ptr<GameClient> m_gameClient;
+	//std::unique_ptr<GameServer> m_gameServer;
+	//std::unique_ptr<GameClient> m_gameClient;
 
 	/* Lobby */
 	SteamAPICall_t m_steamCall_joinLobby = k_uAPICallInvalid;
@@ -35,27 +48,43 @@ private:
 	STEAM_CALLBACK(LobbyManager, OnLobbyEnter, LobbyEnter_t);
 	STEAM_CALLBACK(LobbyManager, OnLobbyDataUpdate, LobbyDataUpdate_t);
 
-	std::vector<PlayerInfo> m_players;
-	PlayerInfo* getPlayer(CSteamID steamId);
+	std::vector<LobbyPlayerInfo> m_lobbyPlayers;
+	LobbyPlayerInfo* getLobbyPlayer(CSteamID steamId);
 
 	STEAM_CALLBACK(LobbyManager, OnPersonaStateChange, PersonaStateChange_t);
+	STEAM_CALLBACK(LobbyManager, OnLobbyChatMsg, LobbyChatMsg_t);
+
+	bool isLobbyOwner() const;
 
 	void updateLobbyMembers();
 
-public:
-	GameServer* getGameServer() const { return m_gameServer.get(); }
-	GameClient* getGameClient() const { return m_gameClient.get(); }
+	int getTeamForNewPlayer() const;
 
-	ClientID getClientId() const;
+	void handleChatMessage(CSteamID steamIdSender, DataStream& message);
+
+	/* Private Lobby Messages */
+
+	void message_setTeam(CSteamID steamIdTarget, int teamIndex);
+
+	/* ---------------------- */
+
+public:
+
 	CSteamID getSteamId() const;
 
 	bool isInLobby() const;
-	const std::vector<PlayerInfo>& getPlayers() const;
+	const std::vector<LobbyPlayerInfo>& getLobbyPlayers() const;
 
 	void createLobby(const NetShared::LobbyCreationInfo& lobbyCreationInfo);
 	void joinLobby(CLobbyID lobbyId);
 	void leaveLobby();
 
 	void update(double dt);
+
+	/* Public Lobby Messages */
+
+	void message_requestTeam(int teamIndex);
+
+	/* --------------------- */
 
 };

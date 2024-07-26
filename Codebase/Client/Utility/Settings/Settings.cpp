@@ -75,7 +75,6 @@ void Settings::loadAllSettings()
 			return;
 		}
 
-		Client::getInstance()->m_name = name;
 		AudioController::getInstance()->setMasterVolume(std::stof(getSetting(&file)));
 		AudioController::getInstance()->setMusicVolume(std::stof(getSetting(&file)));
 		AudioController::getInstance()->setEffectsVolume(std::stof(getSetting(&file)));
@@ -170,7 +169,6 @@ void Settings::saveAllSettings()
 
 	if (file.is_open())
 	{
-		file << "Name\t" << Client::getInstance()->m_name << "\n";
 		file << "MasterVolume\t" << AudioController::getInstance()->getMasterVolume() << "\n";
 		file << "MusicVolume\t" << AudioController::getInstance()->getMusicVolume() << "\n";
 		file << "EffectsVolume\t" << AudioController::getInstance()->getEffectsVolume() << "\n";

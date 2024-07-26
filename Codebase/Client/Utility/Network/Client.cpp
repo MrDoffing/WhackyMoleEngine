@@ -11,7 +11,7 @@ Client Client::m_this;
 Client::Client()
 {
 	//m_clientId = NULL;
-	m_name = "Player";
+
 	//m_runThread = false;
 	m_chatText.clear();
 	m_chatText.append("Client initialised\n");
@@ -54,12 +54,17 @@ ServerConnection* Client::getServerConnection()
 void Client::imguiProperties()
 {
 	ImGui::BulletText("Player: %i", getClientId());
-	ImGui::BulletText("Name: %s", m_name);
+	ImGui::BulletText("Name: %s", getName());
 }
 
 void Client::imguiNetworkStats()
 {
 	ServerConnection::imguiNetworkStats();
+}
+
+std::string Client::getName() const
+{
+	return std::string(SteamFriends()->GetPersonaName());
 }
 
 void Client::handlePlayerData(std::vector<PlayerData> playerData)
@@ -358,7 +363,7 @@ void Client::onConnect()
 	m_isAttemptingToConnect = false;
 	m_networkActive = true;
 
-	sendServerMessage(ClientToServer::ServerMessage::SetName, m_name);
+	sendServerMessage(ClientToServer::ServerMessage::SetName, getName());
 }
 
 void Client::onConnectAttemptFailure()
@@ -751,7 +756,12 @@ bool Client::isAttemptingToConnect() const
 
 ClientID Client::getClientId() const
 {
-	return m_lobbyManager.getClientId();
+	return ServerConnection::getClientId();
+}
+
+CSteamID Client::getSteamId() const
+{
+	return SteamUser()->GetSteamID();
 }
 
 NetworkID Client::generateNetworkId()
@@ -836,19 +846,6 @@ bool Client::isScoreBoardEmpty() const
 		}
 	}
 	return isEmpty;
-}
-
-void Client::changecolor(float3 color)
-{
-	sendLobbyMessage(ClientToServer::LobbyMessage::SetColor, color);
-}
-
-void Client::changePlayerName(std::string name)
-{
-	if (name != "") {
-		m_name = name;
-		sendServerMessage(ClientToServer::ServerMessage::SetName, m_name);
-	}
 }
 
 bool Client::isConnected() const

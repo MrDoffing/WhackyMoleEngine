@@ -16,11 +16,28 @@ ClientID GameServer::getClientId() const
 	return m_clientId;
 }
 
+const std::vector<std::shared_ptr<GameClientConnection>>& GameServer::getClients() const
+{
+	return m_clients;
+}
+
 std::shared_ptr<GameClientConnection> GameServer::getClient(ClientID clientId)
 {
 	for (size_t i = 0; i < m_clients.size(); i++)
 	{
 		if (m_clients.at(i)->getConnection()->getClientId() == clientId)
+		{
+			return m_clients.at(i);
+		}
+	}
+	return nullptr;
+}
+
+std::shared_ptr<GameClientConnection> GameServer::getClient(CSteamID steamId)
+{
+	for (size_t i = 0; i < m_clients.size(); i++)
+	{
+		if (m_clients.at(i)->getConnection()->getSteamId() == steamId)
 		{
 			return m_clients.at(i);
 		}

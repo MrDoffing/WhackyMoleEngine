@@ -55,9 +55,9 @@ bool LobbyUIState::isNumber(const std::wstring& str)
 	return isNumber;
 }
 
-void LobbyUIState::setColorSelectionSectionPosition(ClientID clientId)
+void LobbyUIState::setColorSelectionSectionPosition(CSteamID steamId)
 {
-	if (clientId == CLIENT_ID_NULL)
+	if (!steamId.IsValid())
 		return;
 
 	float itemHeight = 25;
@@ -67,7 +67,7 @@ void LobbyUIState::setColorSelectionSectionPosition(ClientID clientId)
 		{
 			for (size_t iPlayer = 0; iPlayer < m_teamPlayers[iTeam].size(); iPlayer++)
 			{
-				if (m_teamPlayers[iTeam][iPlayer].readySet.playerId == clientId) {
+				if (m_teamPlayers[iTeam][iPlayer].m_steamId == steamId) {
 					D2D1_POINT_2F globalPos = m_teamPlayers[iTeam][iPlayer].m_color->getParent()->getHierarchyMatrix().TransformPoint(D2D1::Point2F(0, 0));
 					m_colorSelectionSection->setTranslation(float2(globalPos.x, globalPos.y) + float2(m_teamListSectionSize.x + 20, 0));
 				}
@@ -77,7 +77,7 @@ void LobbyUIState::setColorSelectionSectionPosition(ClientID clientId)
 	else {
 		for (size_t i = 0; i < ARRAYSIZE(m_playerNames); i++)
 		{
-			if (m_playerNames[i].readySet.playerId == clientId) {
+			if (m_playerNames[i].m_steamId == steamId) {
 				D2D1_POINT_2F globalPos = m_playerNames[i].m_color->getParent()->getHierarchyMatrix().TransformPoint(D2D1::Point2F(0, 0));
 				m_colorSelectionSection->setTranslation(float2(globalPos.x, globalPos.y) + float2(m_playerListSectionSize.x + 20, 0));
 
@@ -87,14 +87,13 @@ void LobbyUIState::setColorSelectionSectionPosition(ClientID clientId)
 	}
 }
 
-void LobbyUIState::updatePlayerBackground(ClientID clientId)
+void LobbyUIState::updatePlayerBackground(CSteamID steamId)
 {
 	// find index
-	const std::vector<ServerToClient::ReadySet>& players = Client::getInstance()->m_readySet;
 	int playerListIndex = -1;
-	for (size_t i = 0; i < players.size(); i++)
+	for (size_t i = 0; i < MAX_PLAYER_COUNT; i++)
 	{
-		if (players[i].playerId == clientId) {
+		if (m_playerNames[i].m_steamId == steamId) {
 			playerListIndex = (int)i;
 			break;
 		}
@@ -133,14 +132,14 @@ void LobbyUIState::updateLobbyPlayer(LobbyPlayer& lobbyPlayer, const ServerToCli
 	}
 }
 
-void LobbyUIState::updateLobbyPlayer(LobbyPlayer& lobbyPlayer, const LobbyManager::PlayerInfo& playerInfo, bool localPlayer)
+void LobbyUIState::updateLobbyPlayer(LobbyPlayer& lobbyPlayer, const LobbyManager::LobbyPlayerInfo& playerInfo, bool localPlayer)
 {
-	lobbyPlayer.readySet = playerInfo.m_clientId;
+	lobbyPlayer.m_steamId = playerInfo.m_steamId;
 	lobbyPlayer.m_playerName->setText(playerInfo.m_name);
 	lobbyPlayer.m_playerName->setColor(localPlayer ? Color(0xf79617, 1.0f) : Color(0xffffff, 1.0f));
 	lobbyPlayer.m_playerReady->setCheckedStatus(playerInfo.m_readyState);
 	lobbyPlayer.m_playerReady->setVisibility(true);
-	float3 color = playerInfo.m_color;
+	float3 color = playerInfo.m_teamColor;
 	float darkenFactor = 0.65f;
 	unsigned long colorHex = (((int)(color.x * 255) & 0xff) << 16) + (((int)(color.y * 255) & 0xff) << 8) + ((int)(color.z * 255) & 0xff);
 	unsigned long hoverHex = (((int)(color.x * 255 * darkenFactor) & 0xff) << 16) + (((int)(color.y * 255 * darkenFactor) & 0xff) << 8) + ((int)(color.z * 255 * darkenFactor) & 0xff);
@@ -474,13 +473,6 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			m_countDown = std::make_shared<Text>(GridPosition(float2(0, m_playerListSectionSize.y + 75), float2(100.0f, 50.0f)), m_titleTextFormat, L"");
 			m_playerListSection->addChild(m_countDown);
 		}
-	}
-
-	// player name input
-	{
-		float2 pos(screenSize.x / 2, screenSize.y - 50);
-		float2 size(300, 60);
-		m_nameInput = std::make_unique<Input>(GridPosition(pos, size, HorAlign::Center, VerAlign::Bottom), L"Player Name");
 	}
 
 	// color selection
@@ -940,12 +932,12 @@ void LobbyUIState::update(double dt)
 	//TODO set lobby name
 	//TODO get names and ready state, also make additional if necessary
 
-	const std::vector<LobbyManager::PlayerInfo>& playerInfos = Client::getInstance()->getLobbyManager().getPlayers();
+	const std::vector<LobbyManager::LobbyPlayerInfo>& playerInfos = Client::getInstance()->getLobbyManager().getLobbyPlayers();
 	// find local player index
 	int localPlayerIndex = -1;
 	for (size_t i = 0; i < playerInfos.size(); i++)
 	{
-		if (playerInfos[i].m_steamId == Client::getInstance()->getLobbyManager().getSteamId()) {
+		if (playerInfos[i].m_steamId == Client::getInstance()->getSteamId()) {
 			localPlayerIndex = (int)i;
 			break;
 		}
@@ -954,7 +946,7 @@ void LobbyUIState::update(double dt)
 	int teamCounter[MAX_TEAM_COUNT] = { 0, 0, 0, 0 };
 	for (size_t i = 0; i < playerInfos.size(); i++)
 	{
-		const LobbyManager::PlayerInfo& playerInfo = playerInfos[i];
+		const LobbyManager::LobbyPlayerInfo& playerInfo = playerInfos[i];
 		bool localPlayer = (localPlayerIndex != -1 && localPlayerIndex == i);
 		if (!Client::getInstance()->m_teams) {
 			// Free for all
@@ -966,14 +958,7 @@ void LobbyUIState::update(double dt)
 		else {
 			// Teams
 			// find team index
-			int teamIndex = -1;
-			for (size_t i = 0; i < MAX_TEAM_COUNT; i++)
-			{
-				if (m_teamColors.m_colorList[i] == playerInfo.m_color) {
-					teamIndex = (int)i;
-					break;
-				}
-			}
+			int teamIndex = playerInfo.m_teamIndex;
 			// find lobby player
 			if (teamIndex != -1) {
 				updateLobbyPlayer(m_teamPlayers[teamIndex][teamCounter[teamIndex]], playerInfo, localPlayer);
@@ -1076,7 +1061,7 @@ void LobbyUIState::update(double dt)
 			{
 				if (firstEmpty == -1 && m_teamPlayers[iTeam][iPlayer].readySet.playerId == CLIENT_ID_NULL)
 					firstEmpty = (int)iPlayer;
-				if (m_teamPlayers[iTeam][iPlayer].readySet.playerId == Client::getInstance()->getClientId())
+				if (m_teamPlayers[iTeam][iPlayer].m_steamId == Client::getInstance()->getSteamId())
 					localPlayerInTeam = true;
 			}
 			if (firstEmpty != -1 && !localPlayerInTeam) {
@@ -1089,7 +1074,7 @@ void LobbyUIState::update(double dt)
 			// check button press
 			if (m_switchTeamButtons[iTeam]->checkMouseClick()) {
 				// Switch Color/Team
-				Client::getInstance()->changecolor(m_teamColors.m_colorList[iTeam]);
+				Client::getInstance()->getLobbyManager().message_requestTeam(iTeam);
 			}
 		}
 	}
@@ -1100,7 +1085,7 @@ void LobbyUIState::update(double dt)
 		m_readyButton->setVisibility(false);
 
 	// update local player background
-	updatePlayerBackground(Client::getInstance()->getClientId());
+	updatePlayerBackground(Client::getInstance()->getSteamId());
 
 	// update lobby spectators
 	m_playerQueue_scrollableList->updateInteraction();
@@ -1126,14 +1111,6 @@ void LobbyUIState::update(double dt)
 		textElement->setText(str);
 	}
 
-	// Player uses widget to set their name
-	if (m_nameInput->checkInput((float)dt))
-	{
-		std::string name = wstr2str(m_nameInput->getInput());
-		Client::getInstance()->changePlayerName(name);
-		Settings::saveAllSettings();
-	};
-
 	//Get the options from the server
 	NetShared::LobbySettings incomingLobbySettings = Client::getInstance()->m_lobbySettings;
 
@@ -1156,7 +1133,7 @@ void LobbyUIState::update(double dt)
 			if (m_playerNames[localPlayerIndex].m_color->checkMouseClick()) {
 				showColorOptions = !showColorOptions;
 				if (showColorOptions)
-					setColorSelectionSectionPosition(Client::getInstance()->getClientId());
+					setColorSelectionSectionPosition(Client::getInstance()->getSteamId());
 			}
 		}
 		else {
@@ -1164,11 +1141,11 @@ void LobbyUIState::update(double dt)
 			{
 				for (size_t iPlayer = 0; iPlayer < m_teamPlayers[iTeam].size(); iPlayer++)
 				{
-					if (m_teamPlayers[iTeam][iPlayer].readySet.playerId == Client::getInstance()->getClientId()) {
+					if (m_teamPlayers[iTeam][iPlayer].m_steamId == Client::getInstance()->getSteamId()) {
 						if (m_teamPlayers[iTeam][iPlayer].m_color->checkMouseClick()) {
 							showColorOptions = !showColorOptions;
 							if (showColorOptions)
-								setColorSelectionSectionPosition(Client::getInstance()->getClientId());
+								setColorSelectionSectionPosition(Client::getInstance()->getLobbyManager().getSteamId());
 						}
 					}
 				}
@@ -1205,7 +1182,7 @@ void LobbyUIState::update(double dt)
 
 			if (m_colorOptions.at(i)->checkMouseClick())
 			{
-				Client::getInstance()->changecolor(color);
+				Client::getInstance()->getLobbyManager().message_requestTeam(i);
 				showColorOptions = !showColorOptions;
 			}
 			// if team is false, then show all options.
@@ -1337,8 +1314,6 @@ void LobbyUIState::drawUI()
 	}
 	else
 	{
-		m_nameInput->render();
-
 		m_readyButton->render();
 
 		if (showColorOptions)

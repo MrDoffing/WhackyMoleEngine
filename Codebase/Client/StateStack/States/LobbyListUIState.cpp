@@ -122,7 +122,7 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), m_buttonTextFormat, L"BACK", 10.0f);
 
 	// default settings
-	std::string name = Client::getInstance()->m_name;
+	std::string name = Client::getInstance()->getName();
 	std::wstring lobbyName = L"";
 	if (name.size() > 0)
 		lobbyName = L"Lobby " + std::wstring(name.begin(), name.end());

@@ -165,7 +165,7 @@ public:
 
 	void respawn();
 
-	void setName(std::string name = Client::getInstance()->m_name);
+	void setName(std::string name = Client::getInstance()->getName());
 	void setMinerals(int nrOfMinerals);
 	void addMinerals(int nrOfMinerals);
 	void setId();

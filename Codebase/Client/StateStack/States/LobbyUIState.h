@@ -26,6 +26,7 @@ private:
 	struct LobbyPlayer
 	{
 		ServerToClient::ReadySet readySet;
+		CSteamID m_steamId = k_steamIDNil;
 		std::shared_ptr<Text> m_playerName;
 		std::shared_ptr<Checkbox> m_playerReady;
 		std::shared_ptr<Button> m_color;
@@ -36,7 +37,6 @@ private:
 	std::shared_ptr<Text> m_lobbyName;
 	LobbyPlayer m_playerNames[MAX_PLAYER_COUNT]; //Set a maximum number of players?
 	std::shared_ptr<Button> m_readyButton;
-	std::unique_ptr<Input> m_nameInput;
 
 	std::shared_ptr<Text> m_countDown;
 	SoundEntity m_countDownSound;
@@ -444,12 +444,12 @@ private:
 	void syncFlipThroughSetting(FlipThroughTypes type, int newSetting);
 	bool isNumber(const std::wstring& str);
 
-	void setColorSelectionSectionPosition(ClientID clientId);
-	void updatePlayerBackground(ClientID clientId);
+	void setColorSelectionSectionPosition(CSteamID steamId);
+	void updatePlayerBackground(CSteamID steamId);
 
 	// Handle Lobby Player
 	void updateLobbyPlayer(LobbyPlayer& lobbyPlayer, const ServerToClient::ReadySet& playerInfo, bool localPlayer);
-	void updateLobbyPlayer(LobbyPlayer& lobbyPlayer, const LobbyManager::PlayerInfo& playerInfo, bool localPlayer);
+	void updateLobbyPlayer(LobbyPlayer& lobbyPlayer, const LobbyManager::LobbyPlayerInfo& playerInfo, bool localPlayer);
 	void resetLobbyPlayer(LobbyPlayer& lobbyPlayer);
 
 	// Handle Setup Tabs

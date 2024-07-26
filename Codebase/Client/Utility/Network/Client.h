@@ -94,6 +94,8 @@ public:
 	void imguiProperties();
 	void imguiNetworkStats();
 
+	std::string getName() const;
+
 	// -- General network functions --
 
 	// Server Message Functions
@@ -114,6 +116,7 @@ public:
 	bool isAttemptingToConnect() const;
 
 	ClientID getClientId() const;
+	CSteamID getSteamId() const;
 
 	NetworkID generateNetworkId();
 	void freeNetworkId(NetworkID networkId);
@@ -208,9 +211,6 @@ public:
 	//Return true if the scoreBoard is empty
 	bool isScoreBoardEmpty() const;
 
-	void changecolor(float3 color);
-	void changePlayerName(std::string name);
-
 	bool isConnected() const;
 
 	// Return true if client is lobby host
@@ -269,9 +269,6 @@ public:
 
 	// Client Player State
 	ClientPlayerType m_clientType = ClientPlayerType::None;
-
-	//Player name
-	std::string m_name;
 
 	//Player colour
 	float3 m_playerColor;

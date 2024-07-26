@@ -16,19 +16,14 @@ private:
 	/* Network Id Generator System */
 	NetworkIdSystem m_netIdSys;
 
-	/* Client Functions */
-	std::shared_ptr<GameClientConnection> getClient(ClientID clientId);
-
 	void onConnect(std::shared_ptr<ClientConnection> client) override;
 	void onDisconnect(std::shared_ptr<ClientConnection> client) override;
 	void onMessage(const std::shared_ptr<ClientConnection>& clientConnection, int id, DataStream receivedPacket) override;
 
 public:
-	//Constructor
-	GameServer();
-
-	//Destructor
-	~GameServer();
+	const std::vector<std::shared_ptr<GameClientConnection>>& getClients() const;
+	std::shared_ptr<GameClientConnection> getClient(ClientID clientId);
+	std::shared_ptr<GameClientConnection> getClient(CSteamID steamId);
 
 	ClientID getClientId() const;
 
@@ -37,4 +32,10 @@ public:
 
 	//Imgui
 	void imguiProperties();
+
+	//Constructor
+	GameServer();
+
+	//Destructor
+	~GameServer();
 };
