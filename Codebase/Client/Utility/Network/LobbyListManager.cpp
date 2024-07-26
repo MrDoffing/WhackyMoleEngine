@@ -66,7 +66,7 @@ void LobbyListManager::extractLobbyInfo(CSteamID lobbyId, LobbyInfo& lobbyInfo) 
 	{ // get lobby owner
 		lobbyInfo.owner = SteamMatchmaking()->GetLobbyOwner(lobbyId);
 	}
-	extractLobbyData(lobbyId, lobbyInfo.data);
+	extractLobbyData(lobbyId, lobbyInfo.dataDictionary.data);
 }
 
 bool LobbyListManager::isSearchingForLobbies() const
@@ -74,7 +74,7 @@ bool LobbyListManager::isSearchingForLobbies() const
 	return m_callResultLobbyMatchList.IsActive();
 }
 
-const std::vector<LobbyListManager::LobbyInfo>& LobbyListManager::getLobbies() const
+const std::vector<LobbyInfo>& LobbyListManager::getLobbies() const
 {
 	return m_lobbies;
 }

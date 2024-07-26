@@ -20,7 +20,7 @@ private:
 
 	LobbyListManager m_lobbyListManager;
 
-	struct LobbyInfo
+	struct LobbyListItemInfo
 	{
 		std::wstring name;
 		bool inLobby = true;
@@ -31,13 +31,13 @@ private:
 		bool lockedSettings = false;
 		GameModeType gamemode = GameModeType::None;
 	};
-	static LobbyInfo createLobbyInfo(const LobbyListManager::LobbyInfo& lobbyInfo);
-	std::vector<LobbyListManager::LobbyInfo> m_preLobbies; // used to check if new lobbies have changed anything
+	static LobbyListItemInfo createLobbyInfo(const LobbyInfo& lobbyInfo);
+	std::vector<LobbyInfo> m_preLobbies; // used to check if new lobbies have changed anything
 
 	class LobbyListItem : public UIComponent
 	{
 	private:
-		LobbyListUIState::LobbyInfo m_lobbyInfo;
+		LobbyListItemInfo m_lobbyInfo;
 		std::shared_ptr<UIGroup> m_group;
 		std::shared_ptr<Text> m_text_name;
 		std::shared_ptr<Text> m_text_players;
@@ -53,7 +53,7 @@ private:
 		void draw(const D2D1::Matrix3x2F& transform) override {}
 	public:
 
-		void set(const LobbyListUIState::LobbyInfo& lobbyInfo) {
+		void set(const LobbyListItemInfo& lobbyInfo) {
 			m_lobbyInfo = lobbyInfo;
 
 			std::wstring wname = std::wstring(lobbyInfo.name.begin(), lobbyInfo.name.end());
@@ -79,7 +79,7 @@ private:
 				wstr_gamemode = L"Teams";
 			m_text_gamemode->setText(wstr_gamemode);
 		}
-		const LobbyListUIState::LobbyInfo& getlobbyInfo() const {
+		const LobbyListItemInfo& getlobbyInfo() const {
 			return m_lobbyInfo;
 		}
 

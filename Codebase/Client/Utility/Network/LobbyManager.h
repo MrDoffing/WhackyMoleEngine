@@ -1,6 +1,7 @@
 #pragma once
 #include "ServerConnection.h"
 #include "isteammatchmaking.h"
+#include "LobbyCommon.h"
 
 #include "GameClient.h"
 #include "GameServer.h"

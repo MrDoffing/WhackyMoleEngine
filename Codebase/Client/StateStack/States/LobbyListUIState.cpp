@@ -5,15 +5,15 @@
 #include "GamePadHandler.h"
 #include <algorithm> // transform wstring to lowercase
 
-LobbyListUIState::LobbyInfo LobbyListUIState::createLobbyInfo(const LobbyListManager::LobbyInfo& lobbyInfo)
+LobbyListUIState::LobbyListItemInfo LobbyListUIState::createLobbyInfo(const LobbyInfo& lobbyInfo)
 {
-	LobbyInfo out;
+	LobbyListItemInfo out;
 	out.lobbyId = lobbyInfo.gameServer;
 	out.nrOfMaxPlayers = lobbyInfo.playerCapacity;
 	out.nrOfPlayers = lobbyInfo.playerCount;
-	out.name = str2wstr(lobbyInfo.getLobbyDataWithKey("name"));
-	out.gamemode = (GameModeType)lobbyInfo.getLobbyDataWithKey_asInt("gamemode", (int)GameModeType::FreeForAll);
-	bool isCustom = lobbyInfo.getLobbyDataWithKey_asBool("isCustom", true);
+	out.name = str2wstr(lobbyInfo.dataDictionary.getValueFromKey("name"));
+	out.gamemode = (GameModeType)lobbyInfo.dataDictionary.getValueFromKey_asInt("gamemode", (int)GameModeType::FreeForAll);
+	bool isCustom = lobbyInfo.dataDictionary.getValueFromKey_asBool("isCustom", true);
 	out.lockedSettings = !isCustom; // unlocked if custom
 	return out;
 }
@@ -44,7 +44,7 @@ bool LobbyListUIState::checkForSubString(std::wstring mainStr, std::wstring subS
 
 void LobbyListUIState::updateLobbyListItems()
 {
-	const std::vector<LobbyListManager::LobbyInfo>& lobbiesInfo = m_lobbyListManager.getLobbies();
+	const std::vector<LobbyInfo>& lobbiesInfo = m_lobbyListManager.getLobbies();
 
 	// remember selected lobby id
 	int selectedLobbyIndex = m_serverList_scrollableList->getSelectedIndex();
@@ -57,7 +57,7 @@ void LobbyListUIState::updateLobbyListItems()
 	m_lobbyListItems.reserve(lobbiesInfo.size());
 
 	for (size_t i = 0; i < lobbiesInfo.size(); i++) {
-		const LobbyListUIState::LobbyInfo lobbyInfo = createLobbyInfo(lobbiesInfo[i]);
+		const LobbyListItemInfo lobbyInfo = createLobbyInfo(lobbiesInfo[i]);
 		// Check filter
 		bool add = true;
 		// check name (if search string is not empty -> only show matched server names)
@@ -406,7 +406,7 @@ void LobbyListUIState::update(double dt)
 				m_lobbyListManager.findLobbies();
 				m_preLobbies.clear();
 			}
-			const std::vector<LobbyListManager::LobbyInfo>& lobbiesData = m_lobbyListManager.getLobbies();
+			const std::vector<LobbyInfo>& lobbiesData = m_lobbyListManager.getLobbies();
 			bool lobbiesCreated = (m_preLobbies.size() == 0 && lobbiesData.size() != 0);
 			bool filterUpdated = (lobbiesData.size() > 0 && m_lobbyFilterSettingsUpdated);
 			if (lobbiesCreated || filterUpdated) {
@@ -421,7 +421,7 @@ void LobbyListUIState::update(double dt)
 		m_serverList_joinButton->setVisibility(lobbySelection != -1);
 		if (m_serverList_joinButton->checkMouseClick()) {
 			if (lobbySelection != -1) {
-				LobbyListUIState::LobbyInfo lobby = m_lobbyListItems[lobbySelection]->getlobbyInfo();
+				LobbyListItemInfo lobby = m_lobbyListItems[lobbySelection]->getlobbyInfo();
 				Client::getInstance()->joinLobby(lobby.lobbyId);
 				//if (lobby.inLobby)
 				//	Client::getInstance()->joinLobby(lobby.lobbyId);

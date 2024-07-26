@@ -224,6 +224,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Network\GameClientConnection.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Network\GameServer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Network\IpAddress.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Network\LobbyCommon.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Network\LobbyListManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Network\LobbyManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Network\NetworkIdSystem.h" />
