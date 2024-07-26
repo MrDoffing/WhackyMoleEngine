@@ -211,6 +211,7 @@ void LobbyManager::updateLobbyMembers()
 	updatedPlayers.resize(m_lobbyPlayers.size());
 
 	// fetch lobby members info
+	bool addedNewPlayer = false;
 	int memberCount = SteamMatchmaking()->GetNumLobbyMembers(m_activeLobbyId);
 	for (int iMember = 0; iMember < memberCount; iMember++)
 	{
@@ -239,12 +240,13 @@ void LobbyManager::updateLobbyMembers()
 			if (isLobbyOwner()) {
 				// determine team for player
 				int teamIndex = getTeamForNewPlayer();
-				// Broadcast message
-				message_setTeam(memberId, teamIndex);
+				newPlayer.setTeam(teamIndex);
 			}
 
 			// add player to list
 			m_lobbyPlayers.push_back(newPlayer);
+			updatedPlayers.push_back(true); // updated new player
+			addedNewPlayer = true;
 		}
 		else {
 			// already exist, preserve player
@@ -252,6 +254,26 @@ void LobbyManager::updateLobbyMembers()
 		}
 	}
 	// remove old players
+	for (size_t i = 0; i < m_lobbyPlayers.size(); i++)
+	{
+		if (!updatedPlayers[i]) {
+			m_lobbyPlayers.erase(m_lobbyPlayers.begin() + i);
+			i--;
+		}
+	}
+	if (isLobbyOwner() && addedNewPlayer)
+		syncLobbyMemberInfo();
+}
+
+void LobbyManager::syncLobbyMemberInfo()
+{
+	for (size_t i = 0; i < m_lobbyPlayers.size(); i++)
+	{
+		const LobbyPlayerInfo& player = m_lobbyPlayers[i];
+		// team index
+		message_setTeam(player.m_steamId, player.m_teamIndex);
+		message_setReadyState(player.m_steamId, player.m_readyState);
+	}
 }
 
 int LobbyManager::getTeamForNewPlayer() const
@@ -299,6 +321,24 @@ void LobbyManager::handleChatMessage(CSteamID steamIdSender, DataStream& message
 		}
 		break;
 	}
+	case LobbyManager::SetReadyState: {
+		bool readyState;
+		uint64 steamId;
+		message >> steamId >> readyState;
+		LobbyPlayerInfo* player = getLobbyPlayer(steamId);
+		if (player) {
+			player->m_readyState = readyState;
+		}
+		break;
+	}
+	case LobbyManager::RequestReadyState: {
+		if (isLobbyOwner() && validSender) {
+			bool readyState;
+			message >> readyState;
+			message_setReadyState(steamIdSender, readyState);
+		}
+		break;
+	}
 	default:
 		LOG_MESSAGE("Unhandled message type: " + std::to_string(tempType));
 		break;
@@ -309,6 +349,13 @@ void LobbyManager::message_setTeam(CSteamID steamIdTarget, int teamIndex)
 {
 	DataStream msg;
 	msg << ChatMessageType::SetTeam << steamIdTarget.ConvertToUint64() << teamIndex;
+	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), msg.getDataSize());
+}
+
+void LobbyManager::message_setReadyState(CSteamID steamIdTarget, bool readyState)
+{
+	DataStream msg;
+	msg << ChatMessageType::SetReadyState << steamIdTarget.ConvertToUint64() << readyState;
 	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), msg.getDataSize());
 }
 
@@ -369,5 +416,12 @@ void LobbyManager::message_requestTeam(int teamIndex)
 {
 	DataStream msg;
 	msg << ChatMessageType::RequestTeam << teamIndex;
+	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), msg.getDataSize());
+}
+
+void LobbyManager::message_requestReadyState(bool readyState)
+{
+	DataStream msg;
+	msg << ChatMessageType::RequestReadyState << readyState;
 	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), msg.getDataSize());
 }

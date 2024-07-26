@@ -1079,10 +1079,10 @@ void LobbyUIState::update(double dt)
 		}
 	}
 	// update ready button
-	if (Client::getInstance()->m_clientType == ClientPlayerType::Player)
-		m_readyButton->setVisibility(true);
-	else
-		m_readyButton->setVisibility(false);
+	//if (Client::getInstance()->m_clientType == ClientPlayerType::Player)
+	//	m_readyButton->setVisibility(true);
+	//else
+	//	m_readyButton->setVisibility(false);
 
 	// update local player background
 	updatePlayerBackground(Client::getInstance()->getSteamId());
@@ -1195,9 +1195,9 @@ void LobbyUIState::update(double dt)
 	{
 		//Send ready check to internet
 		if (m_readyButton->getText() == L"READY")
-			Client::getInstance()->setReady(true);
+			Client::getInstance()->getLobbyManager().message_requestReadyState(true);
 		else
-			Client::getInstance()->setReady(false);
+			Client::getInstance()->getLobbyManager().message_requestReadyState(false);
 	}
 	if (Client::getInstance()->updateCountDown(dt)) {
 		m_number = int(std::ceil(Client::getInstance()->c_matchStartTimerStartValue + 1));

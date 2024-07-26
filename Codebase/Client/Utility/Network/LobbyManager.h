@@ -14,7 +14,9 @@ class LobbyManager
 public:
 	enum ChatMessageType {
 		SetTeam,
-		RequestTeam
+		RequestTeam,
+		SetReadyState,
+		RequestReadyState
 	};
 
 	struct LobbyPlayerInfo {
@@ -57,6 +59,7 @@ private:
 	bool isLobbyOwner() const;
 
 	void updateLobbyMembers();
+	void syncLobbyMemberInfo();
 
 	int getTeamForNewPlayer() const;
 
@@ -65,6 +68,7 @@ private:
 	/* Private Lobby Messages */
 
 	void message_setTeam(CSteamID steamIdTarget, int teamIndex);
+	void message_setReadyState(CSteamID steamIdTarget, bool readyState);
 
 	/* ---------------------- */
 
@@ -84,6 +88,7 @@ public:
 	/* Public Lobby Messages */
 
 	void message_requestTeam(int teamIndex);
+	void message_requestReadyState(bool readyState);
 
 	/* --------------------- */
 

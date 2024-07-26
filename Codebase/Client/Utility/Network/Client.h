@@ -153,9 +153,6 @@ public:
 
 	// -- In-lobby functions --
 
-	//Set this client's ready status
-	void setReady(bool status);
-
 	//Inform the server that we have loaded the map
 	void doneLoadingMap();
 

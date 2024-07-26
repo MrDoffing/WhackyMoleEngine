@@ -900,11 +900,6 @@ PlayerLoadoutInfo& Client::getPlayerLoadoutInfo()
 	return m_playerLoadoutInfo;
 }
 
-void Client::setReady(bool status)
-{
-	sendLobbyMessage<bool>(ClientToServer::LobbyMessage::SetReady, status);
-}
-
 void Client::doneLoadingMap()
 {
 	sendLobbyMessage(ClientToServer::LobbyMessage::Loaded);
