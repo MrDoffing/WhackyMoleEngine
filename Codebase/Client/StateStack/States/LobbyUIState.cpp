@@ -112,26 +112,6 @@ void LobbyUIState::updatePlayerBackground(CSteamID steamId)
 	}
 }
 
-void LobbyUIState::updateLobbyPlayer(LobbyPlayer& lobbyPlayer, const ServerToClient::ReadySet& playerInfo, bool localPlayer)
-{
-	lobbyPlayer.readySet = playerInfo;
-	lobbyPlayer.m_playerName->setText(playerInfo.name);
-	lobbyPlayer.m_playerName->setColor(localPlayer ? Color(0xf79617, 1.0f) : Color(0xffffff, 1.0f));
-	lobbyPlayer.m_playerReady->setCheckedStatus(playerInfo.readyState);
-	lobbyPlayer.m_playerReady->setVisibility(true);
-	float3 color = playerInfo.color;
-	float darkenFactor = 0.65f;
-	unsigned long colorHex = (((int)(color.x * 255) & 0xff) << 16) + (((int)(color.y * 255) & 0xff) << 8) + ((int)(color.z * 255) & 0xff);
-	unsigned long hoverHex = (((int)(color.x * 255 * darkenFactor) & 0xff) << 16) + (((int)(color.y * 255 * darkenFactor) & 0xff) << 8) + ((int)(color.z * 255 * darkenFactor) & 0xff);
-	if (localPlayer) {
-		lobbyPlayer.m_color->setButtonColor(Color(colorHex, 1.0f), Color(hoverHex, 1.0f), Color(colorHex, 1.0f));
-		lobbyPlayer.m_color->setButtonOutlineColor(Color(0xffffff, 1.0f), Color(0xf79617, 1.0f), Color(0xffffff, 1.0f));
-	}
-	else {
-		lobbyPlayer.m_color->setButtonColor(Color(colorHex, 1.0f), Color(colorHex, 1.0f), Color(colorHex, 1.0f));
-	}
-}
-
 void LobbyUIState::updateLobbyPlayer(LobbyPlayer& lobbyPlayer, const LobbyManager::LobbyPlayerInfo& playerInfo, bool localPlayer)
 {
 	lobbyPlayer.m_steamId = playerInfo.m_steamId;
@@ -917,8 +897,7 @@ void LobbyUIState::update(double dt)
 	{
 		// Request to leave lobby
 		Client::getInstance()->leaveLobby();
-		// Game state will change from network request and pop state.
-		// Or client will disconnect and pop.
+		Client::getInstance()->m_gameState = ClientGameState::lobbyList;
 	}
 
 	if (Client::getInstance()->m_gameState == ClientGameState::disconnected ||
@@ -986,69 +965,6 @@ void LobbyUIState::update(double dt)
 		}
 	}
 
-
-	//std::vector<ServerToClient::ReadySet>* playerReadys = &Client::getInstance()->m_readySet;
-	//// find local player index
-	//int localPlayerIndex = -1;
-	//for (size_t i = 0; i < playerReadys->size(); i++)
-	//{
-	//	if (playerReadys->at(i).playerId == Client::getInstance()->getClientId()) {
-	//		localPlayerIndex = (int)i;
-	//		break;
-	//	}
-	//}
-	//// update lobby player
-	//int teamCounter[MAX_TEAM_COUNT] = { 0, 0, 0, 0 };
-	//for (size_t i = 0; i < playerReadys->size(); i++)
-	//{
-	//	const ServerToClient::ReadySet& playerInfo = playerReadys->at(i);
-	//	bool localPlayer = (localPlayerIndex != -1 && localPlayerIndex == i);
-	//	if (!Client::getInstance()->m_teams) {
-	//		// Free for all
-	//		if (i < ARRAYSIZE(m_playerNames)) {
-	//			LobbyPlayer& player = m_playerNames[i];
-	//			updateLobbyPlayer(player, playerInfo, localPlayer);
-	//		}
-	//	}
-	//	else {
-	//		// Teams
-	//		// find team index
-	//		int teamIndex = -1;
-	//		for (size_t i = 0; i < MAX_TEAM_COUNT; i++)
-	//		{
-	//			if (m_teamColors.m_colorList[i] == playerInfo.color) {
-	//				teamIndex = (int)i;
-	//				break;
-	//			}
-	//		}
-	//		// find lobby player
-	//		if (teamIndex != -1) {
-	//			updateLobbyPlayer(m_teamPlayers[teamIndex][teamCounter[teamIndex]], playerInfo, localPlayer);
-	//			teamCounter[teamIndex]++;
-	//		}
-	//	}
-
-	//	bool isLocalPlayer = (playerInfo.playerId == Client::getInstance()->getClientId());
-	//	if (isLocalPlayer)
-	//		m_readyButton->setText(playerInfo.readyState ? L"UNREADY" : L"READY");
-	//}
-	//// Reset empty lobby players
-	//if (Client::getInstance()->m_teams) {
-	//	for (size_t iTeam = 0; iTeam < MAX_TEAM_COUNT; iTeam++)
-	//	{
-	//		for (size_t iPlayer = teamCounter[iTeam]; iPlayer < m_teamPlayers[iTeam].size(); iPlayer++)
-	//			resetLobbyPlayer(m_teamPlayers[iTeam][iPlayer]);
-	//	}
-	//}
-	//else {
-	//	for (size_t i = 0; i < ARRAYSIZE(m_playerNames); i++)
-	//	{
-	//		if (i >= playerReadys->size()) {
-	//			resetLobbyPlayer(m_playerNames[i]);
-	//		}
-	//	}
-	//}
-
 	// update switch team buttons (only for teams)
 	bool isLocalSpectator = (localPlayerIndex == -1);
 	if (Client::getInstance()->m_teams) {
@@ -1074,7 +990,7 @@ void LobbyUIState::update(double dt)
 			// check button press
 			if (m_switchTeamButtons[iTeam]->checkMouseClick()) {
 				// Switch Color/Team
-				Client::getInstance()->getLobbyManager().message_requestTeam(iTeam);
+				Client::getInstance()->getLobbyManager().message_requestTeam((int)iTeam);
 			}
 		}
 	}

@@ -221,7 +221,7 @@ void LobbyManager::updateLobbyMembers()
 		{
 			if (m_lobbyPlayers[iPlayer].m_steamId == memberId)
 			{
-				lobbyPlayerIndex = iPlayer;
+				lobbyPlayerIndex = (int)iPlayer;
 				break;
 			}
 		}
@@ -349,14 +349,14 @@ void LobbyManager::message_setTeam(CSteamID steamIdTarget, int teamIndex)
 {
 	DataStream msg;
 	msg << ChatMessageType::SetTeam << steamIdTarget.ConvertToUint64() << teamIndex;
-	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), msg.getDataSize());
+	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
 }
 
 void LobbyManager::message_setReadyState(CSteamID steamIdTarget, bool readyState)
 {
 	DataStream msg;
 	msg << ChatMessageType::SetReadyState << steamIdTarget.ConvertToUint64() << readyState;
-	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), msg.getDataSize());
+	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
 }
 
 CSteamID LobbyManager::getSteamId() const
@@ -398,7 +398,7 @@ void LobbyManager::leaveLobby()
 	if (lobbyId.IsValid() && lobbyId.IsLobby()) {
 		LOG_MESSAGE("Leaving lobby: " + std::to_string(lobbyId.ConvertToUint64()));
 		SteamMatchmaking()->LeaveLobby(lobbyId);
-		lobbyId = k_steamIDNil;
+		m_activeLobbyId = k_steamIDNil;
 	}
 	else {
 		LOG_MESSAGE("Failed leaving lobby: Lobby Id invalid: " + std::to_string(lobbyId.ConvertToUint64()));
@@ -416,12 +416,12 @@ void LobbyManager::message_requestTeam(int teamIndex)
 {
 	DataStream msg;
 	msg << ChatMessageType::RequestTeam << teamIndex;
-	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), msg.getDataSize());
+	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
 }
 
 void LobbyManager::message_requestReadyState(bool readyState)
 {
 	DataStream msg;
 	msg << ChatMessageType::RequestReadyState << readyState;
-	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), msg.getDataSize());
+	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
 }

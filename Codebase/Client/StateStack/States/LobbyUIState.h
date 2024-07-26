@@ -448,7 +448,6 @@ private:
 	void updatePlayerBackground(CSteamID steamId);
 
 	// Handle Lobby Player
-	void updateLobbyPlayer(LobbyPlayer& lobbyPlayer, const ServerToClient::ReadySet& playerInfo, bool localPlayer);
 	void updateLobbyPlayer(LobbyPlayer& lobbyPlayer, const LobbyManager::LobbyPlayerInfo& playerInfo, bool localPlayer);
 	void resetLobbyPlayer(LobbyPlayer& lobbyPlayer);
 
