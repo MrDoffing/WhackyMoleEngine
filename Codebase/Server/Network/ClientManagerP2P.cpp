@@ -195,6 +195,11 @@ ClientID ClientManagerP2P::getClientId() const
 	return m_clientId;
 }
 
+CSteamID ClientManagerP2P::getSteamId() const
+{
+	return m_steamId;
+}
+
 DataStream ClientManagerP2P::createMessage(int id)
 {
 	DataStream packet;

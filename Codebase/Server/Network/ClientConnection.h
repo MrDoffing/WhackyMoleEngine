@@ -14,7 +14,7 @@ private:
 public:
 
 public:
-	ClientID getId() const;
+	ClientID getClientId() const;
 	CSteamID getSteamId() const;
 	HSteamNetConnection getConnectionHandle() const;
 

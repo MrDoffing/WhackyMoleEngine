@@ -6,7 +6,7 @@ bool ServerManagerP2P::findClient(CSteamID clientId, std::shared_ptr<ClientConne
 	uint64_t targetClientId = clientId.ConvertToUint64();
 	for (size_t i = 0; i < m_clients.size(); i++)
 	{
-		if (m_clients[i]->getSteamId() == targetClientId) {
+		if (m_clients[i]->getClientId() == targetClientId) {
 			client = m_clients[i];
 			return true;
 		}
@@ -44,6 +44,11 @@ std::string ServerManagerP2P::prettyPrintBytes(float bytes)
 	if (chCount == -1)
 		return std::string();
 	return std::string(txt, chCount);
+}
+
+CSteamID ServerManagerP2P::getSteamId() const
+{
+	return m_steamId;
 }
 
 void ServerManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChangedCallback_t* pCallback)
@@ -124,12 +129,7 @@ void ServerManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 		CSteamID id = info.m_identityRemote.GetSteamID();
 		std::shared_ptr<ClientConnection> client = std::make_shared<ClientConnection>(id, hConn);
 		m_clients.push_back(client);
-		LOG_MESSAGE("Client connected. SteamID: " + std::to_string(id.ConvertToUint64()) + " ClientID: " + std::to_string(client->getId()));
-
-		// send client id to client
-		DataStream clientIdMessage;
-		clientIdMessage << int(-1) << client->getId(); // -1 is reserved for syncing client id to client
-		client->send(clientIdMessage);
+		LOG_MESSAGE("Client connected. ClientID: " + std::to_string(id.ConvertToUint64()));
 
 		onConnect(client);
 	}
@@ -180,6 +180,8 @@ bool ServerManagerP2P::initialize()
 	// Initialize the peer to peer connection process.
 	SteamNetworkingUtils()->InitRelayNetworkAccess(); // TODO move to earlier place. Not useful to call this late.
 
+	m_steamId = SteamUser()->GetSteamID();
+
 	SteamNetworkingIPAddr addr;
 	addr.SetIPv4(INADDR_ANY, SERVER_PORT); // binds to local port
 	m_hListener = SteamNetworkingSockets()->CreateListenSocketP2P(0, 0, nullptr);
@@ -204,7 +206,7 @@ void ServerManagerP2P::imguiNetworkStats()
 	ImGui::Text("Clients: %i", m_clients.size());
 	for (size_t i = 0; i < m_clients.size(); i++)
 	{
-		std::string cstr = "Client " + std::to_string(m_clients[i]->getId());
+		std::string cstr = "Client " + std::to_string(m_clients[i]->getClientId().ConvertToUint64());
 		if (ImGui::TreeNodeEx(cstr.c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
 			SteamNetConnectionRealTimeStatus_t rts;
 			EResult res = SteamNetworkingSockets()->GetConnectionRealTimeStatus(m_clients[i]->getConnectionHandle(), &rts, 0, nullptr);

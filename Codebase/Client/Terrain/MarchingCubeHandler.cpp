@@ -545,16 +545,16 @@ void MarchingCubeHandler::updateMossDisplacements()
 	places.reserve(reserved);
 
 	float3 player = getScene()->getPlayer().getPosition();
-	places.push_back(float4(player.x, player.y - 0.2f, player.z, 0.35));
+	places.push_back(float4(player.x, player.y - 0.2f, player.z, 0.35f));
 
 	for (auto& item : *getScene()->getGameObjects<EnemyPlayer>())
-		places.push_back(float4(item->getPosition().x, item->getPosition().y - 0.2f, item->getPosition().z, 0.35));
+		places.push_back(float4(item->getPosition().x, item->getPosition().y - 0.2f, item->getPosition().z, 0.35f));
 
 	for (auto& item : *getScene()->getGameObjects<BotPlayer>())
-		places.push_back(float4(item->getPosition().x, item->getPosition().y - 0.2f, item->getPosition().z, 0.35));
+		places.push_back(float4(item->getPosition().x, item->getPosition().y - 0.2f, item->getPosition().z, 0.35f));
 
 	for (auto& item : *getScene()->getGameObjects<Dynamite>())
-		places.push_back(float4(item->getPosition().x, item->getPosition().y, item->getPosition().z, 0.3));
+		places.push_back(float4(item->getPosition().x, item->getPosition().y, item->getPosition().z, 0.3f));
 
 	std::sort(places.begin(), places.end(), [player](const float4& lhs, const float4& rhs)
 		{

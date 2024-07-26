@@ -101,7 +101,7 @@ void Server::handleJoinRequest(const std::shared_ptr<GameClientConnection>& clie
 		}
 		else {
 			// player request in group
-			std::cout << "Request from client " << client->getConnection()->getId() << " in group " << group->getId() << " to join lobby " << lobbyId << std::endl;
+			std::cout << "Request from client " << client->getConnection()->getClientId() << " in group " << group->getId() << " to join lobby " << lobbyId << std::endl;
 			// disconnect from group
 			group->disconnect(client, NetShared::LeaveGroupCause::Voluntary);
 			// join lobby
@@ -110,7 +110,7 @@ void Server::handleJoinRequest(const std::shared_ptr<GameClientConnection>& clie
 	}
 	else {
 		// Player request
-		std::cout << "Request from client: " << client->getConnection()->getId() << " to join lobby " << lobbyId << std::endl;
+		std::cout << "Request from client: " << client->getConnection()->getClientId() << " to join lobby " << lobbyId << std::endl;
 		lobby->connect(client);
 	}
 }
@@ -155,7 +155,7 @@ std::shared_ptr<ClientGroup> Server::createGroup(std::shared_ptr<GameClientConne
 		return std::shared_ptr<ClientGroup>();
 	}
 	if (client->getConnectedGroupId() != GROUP_ID_NULL) {
-		std::cout << "Warning: Client " << client->getConnection()->getId() << " is already in group " << client->getConnectedGroupId() << std::endl;
+		std::cout << "Warning: Client " << client->getConnection()->getClientId() << " is already in group " << client->getConnectedGroupId() << std::endl;
 		return std::shared_ptr<ClientGroup>();
 	}
 
@@ -205,7 +205,7 @@ std::shared_ptr<GameClientConnection> Server::getClient(ClientID clientId)
 {
 	for (size_t i = 0; i < m_clients.size(); i++)
 	{
-		if (m_clients.at(i)->getConnection()->getId() == clientId)
+		if (m_clients.at(i)->getConnection()->getClientId() == clientId)
 		{
 			return m_clients.at(i);
 		}
@@ -331,12 +331,12 @@ void Server::connectToMatchmaking(const std::shared_ptr<GameClientConnection>& c
 
 	Matchmaking::ClientItem mmClient;
 	mmClient.client = client;
-	mmClient.id = client->getConnection()->getId();
+	mmClient.id = client->getConnection()->getClientId();
 	mmClient.info = info;
 	mmClient.timeInQueue = 0.f;
 	m_matchmaking_clients.push_back(mmClient);
 
-	std::cout << "Connecing client " << client->getConnection()->getId() << " to matchmaking." << std::endl;
+	std::cout << "Connecing client " << client->getConnection()->getClientId() << " to matchmaking." << std::endl;
 
 	client->getConnection()->send(ServerToClient::packageType::JoinedMatchmaking);
 }
@@ -369,7 +369,7 @@ void Server::disconnectFromMatchmaking(const std::shared_ptr<GameClientConnectio
 	if (findMatchmakingClient(idx, client)) {
 		client->getConnection()->send(ServerToClient::packageType::LeftMatchmaking);
 		m_matchmaking_clients.erase(m_matchmaking_clients.begin() + idx);
-		std::cout << "Disconnected client " << client->getConnection()->getId() << " from matchmaking." << std::endl;
+		std::cout << "Disconnected client " << client->getConnection()->getClientId() << " from matchmaking." << std::endl;
 	}
 }
 
@@ -404,7 +404,7 @@ void Server::handleJoinMatchmakingRequest(const std::shared_ptr<GameClientConnec
 		}
 		else {
 			// player request in group
-			std::cout << "Request from client " << client->getId() << " in group " << group->getId() << " to join matchmaking." << std::endl;
+			std::cout << "Request from client " << client->getClientId() << " in group " << group->getId() << " to join matchmaking." << std::endl;
 			// disconnect from group
 			group->disconnect(client, NetShared::LeaveGroupCause::Voluntary);
 			// join lobby
@@ -413,7 +413,7 @@ void Server::handleJoinMatchmakingRequest(const std::shared_ptr<GameClientConnec
 	}
 	else {
 		// Player request
-		std::cout << "Request from client: " << client->getId() << " to join matchmaking." << std::endl;
+		std::cout << "Request from client: " << client->getClientId() << " to join matchmaking." << std::endl;
 		connectToMatchmaking(client, info);
 	}
 }
@@ -436,7 +436,7 @@ void Server::handleLeaveMatchmakingRequest(const std::shared_ptr<GameClientConne
 		}
 		else {
 			// player request in group
-			std::cout << "Request from client " << client->getId() << " in group " << group->getId() << " to leave matchmaking." << std::endl;
+			std::cout << "Request from client " << client->getClientId() << " in group " << group->getId() << " to leave matchmaking." << std::endl;
 			// disconnect from group
 			group->disconnect(client, NetShared::LeaveGroupCause::Voluntary);
 			// join lobby
@@ -445,7 +445,7 @@ void Server::handleLeaveMatchmakingRequest(const std::shared_ptr<GameClientConne
 	}
 	else {
 		// Player request
-		std::cout << "Request from client: " << client->getId() << " to leave matchmaking." << std::endl;
+		std::cout << "Request from client: " << client->getClientId() << " to leave matchmaking." << std::endl;
 		disconnectFromMatchmaking(client);
 	}
 }
@@ -719,7 +719,7 @@ void Server::onConnect(std::shared_ptr<ClientConnection> client)
 	{ // alloc network range id
 		NetworkRangeID netRangeId = m_netIdSys.allocRangeId();
 		gameClient->setNetworkRangeId(netRangeId);
-		std::cout << "Client: " << gameClient->getId() << " Network Range Id: " << netRangeId << std::endl;
+		std::cout << "Client: " << gameClient->getClientId() << " Network Range Id: " << netRangeId << std::endl;
 		// send message
 		DataStream data;
 		data << ServerToClient::packageType::AllocNetworkRangeId << netRangeId;
@@ -729,7 +729,7 @@ void Server::onConnect(std::shared_ptr<ClientConnection> client)
 
 void Server::onDisconnect(std::shared_ptr<ClientConnection> client)
 {
-	ClientID idToRemove = client->getId();
+	ClientID idToRemove = client->getClientId();
 	std::shared_ptr<GameClientConnection> gameClient = getClient(idToRemove);
 
 	if (gameClient.get() == nullptr) {
@@ -777,7 +777,7 @@ void Server::onMessage(const std::shared_ptr<ClientConnection>& clientConnection
 {
 	ClientToServer::ServerMessage type = (ClientToServer::ServerMessage)id;
 
-	std::shared_ptr<GameClientConnection> client = getClient(clientConnection->getId());
+	std::shared_ptr<GameClientConnection> client = getClient(clientConnection->getClientId());
 	if (client.get() == nullptr) {
 		return; // game client doesnt exist, ignore message
 	}
@@ -797,7 +797,7 @@ void Server::onMessage(const std::shared_ptr<ClientConnection>& clientConnection
 		LobbyID lobbyId;
 		receivedPacket >> lobbyId;
 
-		std::cout << "Request from client: " << clientConnection->getId() << " to spectate lobby " << lobbyId << std::endl;
+		std::cout << "Request from client: " << clientConnection->getClientId() << " to spectate lobby " << lobbyId << std::endl;
 
 		std::shared_ptr<Lobby> lobby = getLobby(lobbyId);
 		if (lobby != nullptr) {
@@ -816,7 +816,7 @@ void Server::onMessage(const std::shared_ptr<ClientConnection>& clientConnection
 		receivedPacket >> autoJoin;
 		NetShared::LobbyCreationInfo lobbyCreationInfo;
 		receivedPacket >> lobbyCreationInfo;
-		std::cout << "Request from client: " << clientConnection->getId() << " to create a lobby" << std::endl;
+		std::cout << "Request from client: " << clientConnection->getClientId() << " to create a lobby" << std::endl;
 		LobbyID lobbyId = createLobby(lobbyCreationInfo);
 		if (lobbyId != LOBBY_ID_NULL) {
 			if (autoJoin && client != nullptr) {
@@ -825,25 +825,25 @@ void Server::onMessage(const std::shared_ptr<ClientConnection>& clientConnection
 		}
 	}
 	else if (type == ClientToServer::ServerMessage::CreateGroup) {
-		std::cout << "Request from client: " << clientConnection->getId() << " to create a group" << std::endl;
+		std::cout << "Request from client: " << clientConnection->getClientId() << " to create a group" << std::endl;
 		createGroup(client);
 	}
 	else if (type == ClientToServer::ServerMessage::JoinGroup) {
 		GroupID gid;
 		receivedPacket >> gid;
 
-		std::cout << "Request from client: " << clientConnection->getId() << " to join group " << gid << std::endl;
+		std::cout << "Request from client: " << clientConnection->getClientId() << " to join group " << gid << std::endl;
 		std::shared_ptr<ClientGroup> groupToJoin = getGroup(gid);
 		if (groupToJoin != nullptr)
 			groupToJoin->connect(client);
 	}
 	else if (type == ClientToServer::ServerMessage::LeaveGroup) {
 		GroupID gid = client->getConnectedGroupId();
-		std::cout << "Request from client: " << clientConnection->getId() << " to leave group " << gid << std::endl;
+		std::cout << "Request from client: " << clientConnection->getClientId() << " to leave group " << gid << std::endl;
 		group->disconnect(client, NetShared::LeaveGroupCause::Voluntary);
 	}
 	else if (type == ClientToServer::ServerMessage::FollowGroup) {
-		std::cout << "Request from client: " << clientConnection->getId() << " to follow group " << client->getConnectedGroupId() << std::endl;
+		std::cout << "Request from client: " << clientConnection->getClientId() << " to follow group " << client->getConnectedGroupId() << std::endl;
 		if (isInGroup) {
 			// check status
 			NetShared::GroupStatus status = group->getInfo().status;
@@ -857,7 +857,7 @@ void Server::onMessage(const std::shared_ptr<ClientConnection>& clientConnection
 			}
 		}
 		else {
-			std::cout << "Warning: Client " << clientConnection->getId() << " is not in a group!" << std::endl;
+			std::cout << "Warning: Client " << clientConnection->getClientId() << " is not in a group!" << std::endl;
 		}
 	}
 	else if (type == ClientToServer::ServerMessage::JoinMatchmaking) {
@@ -872,7 +872,7 @@ void Server::onMessage(const std::shared_ptr<ClientConnection>& clientConnection
 	{
 		std::string name;
 		receivedPacket >> name;
-		std::cout << "Request to change name from client: " << clientConnection->getId() << ". New name: " << name << std::endl;
+		std::cout << "Request to change name from client: " << clientConnection->getClientId() << ". New name: " << name << std::endl;
 		client->setName(name);
 	}
 	else if (type == ClientToServer::ServerMessage::GetLobbyList)

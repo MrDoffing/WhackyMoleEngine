@@ -6,7 +6,7 @@ class ClientManagerP2P
 {
 private:
 	ClientID m_clientId = CLIENT_ID_NULL;
-	CSteamID m_steamId;
+	CSteamID m_steamId = k_steamIDNil;
 	bool m_isConnected = false;
 
 	HSteamNetConnection m_hServerConnection = k_HSteamNetConnection_Invalid;
@@ -31,6 +31,7 @@ public:
 	* Might return -1 if server's client id package hasnt arrived yet. (Refactor code if this becomes a problem)
 	*/
 	ClientID getClientId() const;
+	CSteamID getSteamId() const;
 	bool isConnected() const;
 
 	// Asynchrounous Call. Will call onConnect on success or onConnectAttemptFailure if failed.

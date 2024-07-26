@@ -6,9 +6,9 @@ std::shared_ptr<ClientConnection>& GameClientConnection::getConnection()
 	return m_connection;
 }
 
-ClientID GameClientConnection::getId() const
+ClientID GameClientConnection::getClientId() const
 {
-	return m_connection->getId();
+	return m_connection->getClientId();
 }
 
 void GameClientConnection::setName(std::string name)

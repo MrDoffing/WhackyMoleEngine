@@ -8,7 +8,7 @@ MineralDrop::MineralDrop(float3 pos, float scale, int minerals) : GameObject(Ide
 {
 	m_minerals = minerals;
 	m_id = NULL;
-	m_dropSource = 0;
+	m_dropSource = CLIENT_ID_NULL;
 	setModelName("Bag.fbx");
 	setColor(float3(1000.f, 1000.f, 0.f));
 	this->setPosition(pos);

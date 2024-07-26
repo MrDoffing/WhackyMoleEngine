@@ -108,7 +108,7 @@ void Game::removeDrop(NetShared::PlayerDrop de)
 		{
 			for (int j = 0; j < m_players->size(); j++)
 			{
-				if(m_players->at(j)->getClient()->getId() == de.recieverId)
+				if(m_players->at(j)->getClient()->getClientId() == de.recieverId)
 					m_players->at(j)->addScoreToInventory(m_drops.at(i).score);
 			}
 			m_drops.erase(m_drops.begin() + i);

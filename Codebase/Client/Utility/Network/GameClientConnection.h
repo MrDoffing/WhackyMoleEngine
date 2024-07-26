@@ -17,7 +17,7 @@ private:
 
 public:
 	std::shared_ptr<ClientConnection>& getConnection();
-	ClientID getId() const;
+	ClientID getClientId() const;
 	void setName(std::string name);
 	std::string getName() const;
 	std::wstring getWideName() const;

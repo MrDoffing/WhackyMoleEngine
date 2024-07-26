@@ -686,7 +686,7 @@ void Worm::onInternalMessage(int type, DataStream& message)
 		if (isHost()) {
 			float damage;
 			std::vector<int> bodyHits;
-			int serverID;
+			ClientID serverID;
 			message >> damage >> bodyHits >> serverID;
 			for (size_t i = 0; i < bodyHits.size(); i++)
 				m_wormPieces[bodyHits[i]]->damageAnimation = 0;
@@ -904,7 +904,7 @@ void Worm::update(double dt)
 		}
 
 		// Request larry music
-		if (m_state == WormState::HuntingHost || m_state == WormState::HuntingPlayer && m_targetClientId != 0) {
+		if (m_state == WormState::HuntingHost || m_state == WormState::HuntingPlayer && m_targetClientId != CLIENT_ID_NULL) {
 			// if local player
 			if (Client::getInstance()->getClientId() == m_targetClientId) {
 				getScene()->m_musicManager.requestTrack_withTimer(TrackType::Larry, 1.5f); // request larry music

@@ -245,7 +245,7 @@ ServerToClient::ScoreBoardEntry Player::getScoreboardStats() const
 	stats.playerName = getClient()->getName();
 	stats.bankedScore = getScoreInBank();
 	stats.inventoryScore = getScoreInInventory();
-	stats.id = getClient()->getId();
+	stats.id = getClient()->getClientId();
 	stats.color = getColor();
 	stats.kills = m_kills;
 	stats.deaths = m_deaths;

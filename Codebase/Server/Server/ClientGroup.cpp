@@ -54,7 +54,7 @@ bool ClientGroup::connect(std::shared_ptr<GameClientConnection> client)
 	if (client == nullptr)
 		return false;
 	if (client->getConnectedGroupId() != GROUP_ID_NULL) {
-		std::cout << "Warning: Client " << client->getId() << " is already in group " << client->getConnectedGroupId() << std::endl;
+		std::cout << "Warning: Client " << client->getClientId() << " is already in group " << client->getConnectedGroupId() << std::endl;
 		return false;
 	}
 
@@ -64,11 +64,11 @@ bool ClientGroup::connect(std::shared_ptr<GameClientConnection> client)
 			// send group info to members
 			notifyMembersOfInfo();
 
-			std::cout << "Connecting client " << client->getId() << " to group " << getId() << std::endl;
+			std::cout << "Connecting client " << client->getClientId() << " to group " << getId() << std::endl;
 			return true;
 		}
 	}
-	std::cout << "Warning: Failed connecting client " << client->getId() << " to group " << getId() << std::endl;
+	std::cout << "Warning: Failed connecting client " << client->getClientId() << " to group " << getId() << std::endl;
 	return false;
 }
 
@@ -77,7 +77,7 @@ bool ClientGroup::disconnect(std::shared_ptr<GameClientConnection> client, NetSh
 	if (client == nullptr)
 		return false;
 	if (client->getConnectedGroupId() == GROUP_ID_NULL) {
-		std::cout << "Warning: Client " << client->getId() << " is not in a group!" << std::endl;
+		std::cout << "Warning: Client " << client->getClientId() << " is not in a group!" << std::endl;
 		return false;
 	}
 
@@ -90,11 +90,11 @@ bool ClientGroup::disconnect(std::shared_ptr<GameClientConnection> client, NetSh
 		packet << (uint8_t)cause;
 		client->getConnection()->send(packet);
 
-		std::cout << "Disconnected client " << client->getId() << " from group " << getId() << std::endl;
+		std::cout << "Disconnected client " << client->getClientId() << " from group " << getId() << std::endl;
 
 		return true;
 	}
-	std::cout << "Warning: Failed disconnecting client " << client->getId() << " from group " << getId() << std::endl;
+	std::cout << "Warning: Failed disconnecting client " << client->getClientId() << " from group " << getId() << std::endl;
 	return false; // failed removing client
 }
 
@@ -138,7 +138,7 @@ NetShared::GroupInfo ClientGroup::getInfo() const
 	info.nrOfMembers = m_clients.size();
 	int groupSize = min((int)m_clients.size(), ARRAYSIZE(info.members));
 	for (size_t i = 0; i < groupSize; i++) {
-		info.members[i].clientId = m_clients[i]->getId();
+		info.members[i].clientId = m_clients[i]->getClientId();
 		info.members[i].name = m_clients[i]->getWideName();
 	}
 	return info;

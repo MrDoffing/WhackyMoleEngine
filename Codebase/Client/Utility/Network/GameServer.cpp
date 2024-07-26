@@ -11,11 +11,16 @@ GameServer::~GameServer()
 {
 }
 
+ClientID GameServer::getClientId() const
+{
+	return m_clientId;
+}
+
 std::shared_ptr<GameClientConnection> GameServer::getClient(ClientID clientId)
 {
 	for (size_t i = 0; i < m_clients.size(); i++)
 	{
-		if (m_clients.at(i)->getConnection()->getId() == clientId)
+		if (m_clients.at(i)->getConnection()->getClientId() == clientId)
 		{
 			return m_clients.at(i);
 		}
@@ -57,7 +62,7 @@ void GameServer::onConnect(std::shared_ptr<ClientConnection> client)
 	{ // alloc network range id
 		NetworkRangeID netRangeId = m_netIdSys.allocRangeId();
 		gameClient->setNetworkRangeId(netRangeId);
-		std::cout << "Client: " << gameClient->getId() << " Network Range Id: " << netRangeId << std::endl;
+		std::cout << "Client: " << gameClient->getClientId() << " Network Range Id: " << netRangeId << std::endl;
 		// send message
 		DataStream data;
 		data << ServerToClient::packageType::AllocNetworkRangeId << netRangeId;
@@ -67,7 +72,7 @@ void GameServer::onConnect(std::shared_ptr<ClientConnection> client)
 
 void GameServer::onDisconnect(std::shared_ptr<ClientConnection> client)
 {
-	ClientID idToRemove = client->getId();
+	ClientID idToRemove = client->getClientId();
 	std::shared_ptr<GameClientConnection> gameClient = getClient(idToRemove);
 
 	if (gameClient.get() == nullptr) {

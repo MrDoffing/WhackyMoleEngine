@@ -13,6 +13,7 @@ class LobbyManager
 public:
 	struct PlayerInfo {
 		CSteamID m_steamId;
+		ClientID m_clientId = CLIENT_ID_NULL;
 		std::string m_name;
 		bool m_readyState = false;
 		float3 m_color;
@@ -42,10 +43,14 @@ private:
 	void updateLobbyMembers();
 
 public:
+	GameServer* getGameServer() const { return m_gameServer.get(); }
+	GameClient* getGameClient() const { return m_gameClient.get(); }
+
+	ClientID getClientId() const;
+	CSteamID getSteamId() const;
+
 	bool isInLobby() const;
 	const std::vector<PlayerInfo>& getPlayers() const;
-
-	CSteamID getLocalSteamID() const;
 
 	void createLobby(const NetShared::LobbyCreationInfo& lobbyCreationInfo);
 	void joinLobby(CLobbyID lobbyId);

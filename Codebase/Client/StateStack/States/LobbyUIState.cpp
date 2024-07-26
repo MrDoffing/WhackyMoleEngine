@@ -135,6 +135,7 @@ void LobbyUIState::updateLobbyPlayer(LobbyPlayer& lobbyPlayer, const ServerToCli
 
 void LobbyUIState::updateLobbyPlayer(LobbyPlayer& lobbyPlayer, const LobbyManager::PlayerInfo& playerInfo, bool localPlayer)
 {
+	lobbyPlayer.readySet = playerInfo.m_clientId;
 	lobbyPlayer.m_playerName->setText(playerInfo.m_name);
 	lobbyPlayer.m_playerName->setColor(localPlayer ? Color(0xf79617, 1.0f) : Color(0xffffff, 1.0f));
 	lobbyPlayer.m_playerReady->setCheckedStatus(playerInfo.m_readyState);
@@ -438,7 +439,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 				back2->setColor(Color(0xffffff, 0.1f));
 				playerBackground->addChild(back2);
 
-				updatePlayerBackground(-1);
+				updatePlayerBackground(CLIENT_ID_NULL);
 			}
 			for (size_t i = 0; i < ARRAYSIZE(m_playerNames); i++)
 			{
@@ -944,7 +945,7 @@ void LobbyUIState::update(double dt)
 	int localPlayerIndex = -1;
 	for (size_t i = 0; i < playerInfos.size(); i++)
 	{
-		if (playerInfos[i].m_steamId == Client::getInstance()->getLobbyManager().getLocalSteamID()) {
+		if (playerInfos[i].m_steamId == Client::getInstance()->getLobbyManager().getSteamId()) {
 			localPlayerIndex = (int)i;
 			break;
 		}

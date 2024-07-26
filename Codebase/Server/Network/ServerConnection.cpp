@@ -21,8 +21,6 @@ void ServerConnection::disconnect()
 	std::cout << "Server Connection Closed!" << std::endl;
 	SteamNetworkingSockets()->CloseConnection(m_hServerConnection, ESteamNetConnectionEnd::k_ESteamNetConnectionEnd_App_Generic, nullptr, false);
 	m_hServerConnection = k_HSteamNetConnection_Invalid;
-
-	m_clientId = 0;
 }
 
 void ServerConnection::update(double dt)
@@ -40,7 +38,7 @@ void ServerConnection::update(double dt)
 			if (id == -1) {
 				// id reserved for client id
 				// set client id
-				packet >> m_clientId;
+				//packet >> m_clientId;
 			}
 			else {
 				onMessage(id, std::move(packet));

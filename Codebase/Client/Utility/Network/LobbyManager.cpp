@@ -91,12 +91,19 @@ void LobbyManager::OnLobbyDataUpdate(LobbyDataUpdate_t* pCallback)
 
 void LobbyManager::OnPersonaStateChange(PersonaStateChange_t* pCallback)
 {
+	CSteamID steamId(pCallback->m_ulSteamID);
 	LOG_MESSAGE("Persona state update received. SteamID: " + std::to_string(pCallback->m_ulSteamID));
 	int flags = pCallback->m_nChangeFlags;
 	EPersonaChange flagBit = EPersonaChange::k_EPersonaChangeName;
 	if (flags & flagBit) {
 		flags -= flagBit;
 		LOG_MESSAGE(" - ChangeName");
+		PlayerInfo* player = getPlayer(steamId);
+		if (player) {
+			std::string personaName = SteamFriends()->GetFriendPersonaName(steamId);
+			player->m_name = personaName;
+			LOG_MESSAGE("Received Persona Name (" + personaName + ") for steamId: " + std::to_string(player->m_steamId.ConvertToUint64()));
+		}
 	}
 	flagBit = EPersonaChange::k_EPersonaChangeStatus;
 	if (flags & flagBit) {
@@ -212,6 +219,20 @@ void LobbyManager::updateLobbyMembers()
 	m_players = newPlayerList;
 }
 
+ClientID LobbyManager::getClientId() const
+{
+	if (m_gameServer)
+		return m_gameServer->getClientId();
+	else if (m_gameClient)
+		return m_gameClient->getClientId();
+	return CLIENT_ID_NULL;
+}
+
+CSteamID LobbyManager::getSteamId() const
+{
+	return SteamUser()->GetSteamID();
+}
+
 bool LobbyManager::isInLobby() const
 {
 	return m_activeLobbyId != k_steamIDNil;
@@ -220,11 +241,6 @@ bool LobbyManager::isInLobby() const
 const std::vector<LobbyManager::PlayerInfo>& LobbyManager::getPlayers() const
 {
 	return m_players;
-}
-
-CSteamID LobbyManager::getLocalSteamID() const
-{
-	return SteamUser()->GetSteamID();
 }
 
 void LobbyManager::createLobby(const NetShared::LobbyCreationInfo& lobbyCreationInfo)

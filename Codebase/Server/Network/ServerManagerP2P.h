@@ -10,6 +10,8 @@
 class ServerManagerP2P
 {
 private:
+	CSteamID m_steamId = k_steamIDNil;
+
 	HSteamListenSocket m_hListener = k_HSteamListenSocket_Invalid;
 
 	std::vector<std::shared_ptr<ClientConnection>> m_clients;
@@ -28,6 +30,8 @@ private:
 
 public:
 	static std::string prettyPrintBytes(float bytes);
+
+	CSteamID getSteamId() const;
 
 	void update(double dt);
 

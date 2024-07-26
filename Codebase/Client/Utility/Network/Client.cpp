@@ -36,7 +36,7 @@ void Client::clearReadySet()
 	for (size_t i = 0; i < m_readySet.size(); i++)
 	{
 		m_readySet.at(i).name = L"Open slot";
-		m_readySet.at(i).playerId = NULL;
+		m_readySet.at(i).playerId = CLIENT_ID_NULL;
 		m_readySet.at(i).readyState = false;
 	}
 }
@@ -751,7 +751,7 @@ bool Client::isAttemptingToConnect() const
 
 ClientID Client::getClientId() const
 {
-	return ServerConnection::getClientId();
+	return m_lobbyManager.getClientId();
 }
 
 NetworkID Client::generateNetworkId()

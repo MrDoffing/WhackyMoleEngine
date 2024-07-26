@@ -318,7 +318,7 @@ void Lobby::sendDataToPlayers()
 
 			packetList.push_back(DataStream() << ServerToClient::packageType::ScoreBoard << tempScoreBoard);
 			packetList.push_back(DataStream() << ServerToClient::packageType::GameOver);
-			
+
 		}
 
 		if (m_inLobby)
@@ -328,11 +328,11 @@ void Lobby::sendDataToPlayers()
 			{
 				// move spectator to players
 				std::shared_ptr<Spectator> spectator = m_spectators->front();
-				removeSpectator(spectator->getClient()->getId());
+				removeSpectator(spectator->getClient()->getClientId());
 
 				addPlayer(spectator->getClient());
 
-				packetList.push_back(DataStream() << ServerToClient::packageType::ClientTypeTransfer << spectator->getClient()->getId() << (uint8_t)ClientPlayerType::Player);
+				packetList.push_back(DataStream() << ServerToClient::packageType::ClientTypeTransfer << spectator->getClient()->getClientId() << (uint8_t)ClientPlayerType::Player);
 			}
 
 			// lobby settings
@@ -357,7 +357,7 @@ void Lobby::sendDataToPlayers()
 		for (int i = 0; i < m_lobbyPlayers->size(); i++)
 		{
 			PlayerData pd;
-			pd.playerId = m_lobbyPlayers->at(i)->getClient()->getId();
+			pd.playerId = m_lobbyPlayers->at(i)->getClient()->getClientId();
 			pd.isBot = m_lobbyPlayers->at(i)->isBot();
 			pd.positions = m_lobbyPlayers->at(i)->getPos();
 			pd.health = m_lobbyPlayers->at(i)->getHealth();
@@ -428,8 +428,21 @@ void Lobby::addPlayer(std::shared_ptr<GameClientConnection> client)
 	player->setPingSendTime(std::chrono::steady_clock::now());
 	if (m_game->getTeams())
 	{
-		int colIdx = player->getClient()->getId() % 4;
-		player->setColor(m_teamColors.m_colorList[colIdx]);
+		// place in team with fewest players
+		int teamHeadCount[4] = { 0 };
+		int fewestTeam = -1;
+		for (size_t iTeam = 0; iTeam < 4; iTeam++)
+		{
+			float3 teamColor = m_teamColors.m_colorList[iTeam];
+			for (size_t iPlayer = 0; iPlayer < m_lobbyPlayers->size(); iPlayer++)
+			{
+				if (m_lobbyPlayers->at(0)->getColor() == teamColor)
+					teamHeadCount[iTeam]++;
+			}
+			if (fewestTeam == -1 || teamHeadCount[iTeam] < fewestTeam)
+				fewestTeam = iTeam;
+		}
+		player->setColor(m_teamColors.m_colorList[fewestTeam]);
 	}
 	else
 	{
@@ -466,7 +479,7 @@ bool Lobby::removePlayer(ClientID idToRemove)
 	bool result = false;
 	for (int i = 0; i < m_lobbyPlayers->size(); i++)
 	{
-		if (m_lobbyPlayers->at(i)->getClient()->getId() == idToRemove)
+		if (m_lobbyPlayers->at(i)->getClient()->getClientId() == idToRemove)
 		{
 			m_lobbyPlayers->erase(m_lobbyPlayers->begin() + i);
 			result = true;
@@ -482,7 +495,7 @@ bool Lobby::removeSpectator(ClientID idToRemove)
 	bool result = false;
 	for (int i = 0; i < m_spectators->size(); i++)
 	{
-		if (m_spectators->at(i)->getClient()->getId() == idToRemove)
+		if (m_spectators->at(i)->getClient()->getClientId() == idToRemove)
 		{
 			m_spectators->erase(m_spectators->begin() + i);
 			result = true;
@@ -539,7 +552,7 @@ void Lobby::sendBankInfo()
 			for (int i = 0; i < m_spectators->size(); i++)
 				m_spectators->at(i)->getClient()->getConnection()->send(packet);
 		}
-	}	
+	}
 }
 
 void Lobby::syncSpectatorData()
@@ -547,7 +560,7 @@ void Lobby::syncSpectatorData()
 	std::vector<ServerToClient::LobbySpectator> vec_spectators;
 	vec_spectators.reserve(m_spectators->size());
 	for (size_t i = 0; i < m_spectators->size(); i++)
-		vec_spectators.push_back(ServerToClient::LobbySpectator(m_spectators->at(i)->getClient()->getId(), m_spectators->at(i)->getClient()->getWideName()));
+		vec_spectators.push_back(ServerToClient::LobbySpectator(m_spectators->at(i)->getClient()->getClientId(), m_spectators->at(i)->getClient()->getWideName()));
 	// send message
 	DataStream data;
 	data << ServerToClient::packageType::LobbySpectators << vec_spectators;
@@ -558,7 +571,7 @@ void Lobby::syncPlayerReadyData()
 {
 	std::vector<ServerToClient::ReadySet> vec;
 	for (int i = 0; i < m_lobbyPlayers->size(); i++)
-		vec.push_back(ServerToClient::ReadySet(uint8_t(m_lobbyPlayers->at(i)->getClient()->getId()), m_lobbyPlayers->at(i)->getReadyStatus(), m_lobbyPlayers->at(i)->getClient()->getWideName(), m_lobbyPlayers->at(i)->getColor()));
+		vec.push_back(ServerToClient::ReadySet(m_lobbyPlayers->at(i)->getClient()->getClientId(), m_lobbyPlayers->at(i)->getReadyStatus(), m_lobbyPlayers->at(i)->getClient()->getWideName(), m_lobbyPlayers->at(i)->getColor()));
 
 	DataStream data;
 	data << ServerToClient::packageType::ReadyData << vec;
@@ -600,7 +613,7 @@ bool Lobby::connect(std::shared_ptr<GameClientConnection> client)
 	if (client == nullptr)
 		return false;
 	if (client->getConnectedLobbyId() != LOBBY_ID_NULL) {
-		std::cout << "Warning: Client " << client->getId() << " is already in a lobby!" << std::endl;
+		std::cout << "Warning: Client " << client->getClientId() << " is already in a lobby!" << std::endl;
 		return false;
 	}
 	std::shared_ptr<ClientConnection> clientConnection = client->getConnection();
@@ -611,7 +624,7 @@ bool Lobby::connect(std::shared_ptr<GameClientConnection> client)
 		// join as spectator
 		addSpectator(client);
 
-		std::cout << client->getName() << " (" << client->getId() << ") " << "has started spectating lobby " << getID() << std::endl;
+		std::cout << client->getName() << " (" << client->getClientId() << ") " << "has started spectating lobby " << getID() << std::endl;
 
 		DataStream packet = clientConnection->createMessage(ServerToClient::packageType::SpectateLobby);
 		packet << getID();
@@ -624,7 +637,7 @@ bool Lobby::connect(std::shared_ptr<GameClientConnection> client)
 			// join as spectator
 			addSpectator(client);
 
-			std::cout << client->getName() << " (" << client->getId() << ") " << "has been transfered to lobby " << getID() << " as spectator" << std::endl;
+			std::cout << client->getName() << " (" << client->getClientId() << ") " << "has been transfered to lobby " << getID() << " as spectator" << std::endl;
 
 			// notify client
 			DataStream packet = clientConnection->createMessage(ServerToClient::packageType::LobbyId);
@@ -636,7 +649,7 @@ bool Lobby::connect(std::shared_ptr<GameClientConnection> client)
 			// join as player
 			addPlayer(client);
 
-			std::cout << client->getName() << " (" << client->getId() << ") " << "has been transfered to lobby " << getID() << std::endl;
+			std::cout << client->getName() << " (" << client->getClientId() << ") " << "has been transfered to lobby " << getID() << std::endl;
 
 			// notify client
 			DataStream packet = clientConnection->createMessage(ServerToClient::packageType::LobbyId);
@@ -677,8 +690,8 @@ bool Lobby::disconnect(std::shared_ptr<GameClientConnection> client)
 		return false;
 
 	bool removed = false;
-	removed |= removePlayer(client->getConnection()->getId());
-	removed |= removeSpectator(client->getConnection()->getId());
+	removed |= removePlayer(client->getConnection()->getClientId());
+	removed |= removeSpectator(client->getConnection()->getClientId());
 	if (removed) {
 		client->getConnection()->send(ServerToClient::packageType::LeaveLobby);
 
@@ -686,13 +699,13 @@ bool Lobby::disconnect(std::shared_ptr<GameClientConnection> client)
 
 		m_timer_empty.reset();
 
-		std::cout << "Disconnected client " << client->getConnection()->getId() << " from lobby " << getID() << std::endl;
+		std::cout << "Disconnected client " << client->getConnection()->getClientId() << " from lobby " << getID() << std::endl;
 
 		syncPlayerReadyData();
 		syncSpectatorData();
 	}
 	else
-		std::cout << "Warning: Failed disconnecting client " << client->getConnection()->getId() << " from lobby " << getID() << std::endl;
+		std::cout << "Warning: Failed disconnecting client " << client->getConnection()->getClientId() << " from lobby " << getID() << std::endl;
 	return removed;
 }
 
@@ -733,7 +746,7 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 	int intType;
 	receivedPacket >> intType;
 	ClientToServer::LobbyMessage type = (ClientToServer::LobbyMessage)intType;
-	ClientID cid = clientConnection->getId();
+	ClientID cid = clientConnection->getClientId();
 
 	//Who the packet comes from
 	std::shared_ptr<GameClientConnection> client = getClient(cid);
@@ -773,7 +786,7 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 					// update scoreboard death
 					targetPlayer->addScoreToDeath(1);
 					// update scoreboard kill
-					if (targetPlayer->getClient()->getId() != sourcePlayer->getClient()->getId()) // if killed by another player (suicide doesnt count)
+					if (targetPlayer->getClient()->getClientId() != sourcePlayer->getClient()->getClientId()) // if killed by another player (suicide doesnt count)
 						sourcePlayer->addScoreToKill(1);
 				}
 			}
@@ -1014,7 +1027,7 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 	{
 		std::shared_ptr<Player> hostPlayer = m_lobbyPlayers->at(0);
 		std::shared_ptr<ClientConnection> newConnection = std::make_shared<ClientConnection>(CSteamID(), k_HSteamNetConnection_Invalid);
-		ClientID clientId_bot = newConnection->getId();
+		ClientID clientId_bot = newConnection->getClientId();
 		std::shared_ptr<GameClientConnection> newGameClient = std::make_shared<GameClientConnection>(newConnection);
 		// set random name
 		newGameClient->setName(getRandomBotName());
@@ -1094,12 +1107,12 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 		packet << data;
 		for (int i = 0; i < m_lobbyPlayers->size(); i++)
 		{
-			if (m_lobbyPlayers->at(i)->getClient()->getId() != cid) // send to everyone except sender
+			if (m_lobbyPlayers->at(i)->getClient()->getClientId() != cid) // send to everyone except sender
 				m_lobbyPlayers->at(i)->getClient()->getConnection()->send(packet);
 		}
 		for (int i = 0; i < m_spectators->size(); i++)
 		{
-			if (m_spectators->at(i)->getClient()->getId() != cid) // send to everyone except sender
+			if (m_spectators->at(i)->getClient()->getClientId() != cid) // send to everyone except sender
 				m_spectators->at(i)->getClient()->getConnection()->send(packet);
 		}
 	}
@@ -1114,7 +1127,7 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 		// Broadcast
 		for (int i = 0; i < m_lobbyPlayers->size(); i++)
 		{
-			if (m_lobbyPlayers->at(i)->getClient()->getId() != cid) // send to everyone except sender
+			if (m_lobbyPlayers->at(i)->getClient()->getClientId() != cid) // send to everyone except sender
 				m_lobbyPlayers->at(i)->getClient()->getConnection()->send(packetToSend);
 		}
 	}
@@ -1129,7 +1142,7 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 		// Broadcast
 		for (int i = 0; i < m_lobbyPlayers->size(); i++)
 		{
-			if (m_lobbyPlayers->at(i)->getClient()->getId() != cid) // send to everyone except sender
+			if (m_lobbyPlayers->at(i)->getClient()->getClientId() != cid) // send to everyone except sender
 				m_lobbyPlayers->at(i)->getClient()->getConnection()->send(packetToSend);
 		}
 	}
@@ -1185,7 +1198,7 @@ std::shared_ptr<Player> Lobby::getPlayer(ClientID id) const
 	std::shared_ptr<Player> player;
 	for (int i = 0; i < m_lobbyPlayers->size(); i++)
 	{
-		if (m_lobbyPlayers->at(i)->getClient()->getConnection()->getId() == id)
+		if (m_lobbyPlayers->at(i)->getClient()->getConnection()->getClientId() == id)
 		{
 			player = m_lobbyPlayers->at(i);
 		}
@@ -1211,7 +1224,7 @@ std::shared_ptr<Spectator> Lobby::getSpectator(ClientID id) const
 	std::shared_ptr<Spectator> spectator;
 	for (int i = 0; i < m_spectators->size(); i++)
 	{
-		if (m_spectators->at(i)->getClient()->getConnection()->getId() == id)
+		if (m_spectators->at(i)->getClient()->getConnection()->getClientId() == id)
 		{
 			spectator = m_spectators->at(i);
 		}

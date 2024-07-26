@@ -4,10 +4,9 @@
 
 bool Network::findClient(CSteamID clientId, std::shared_ptr<ClientConnection>& client) const
 {
-	uint64_t targetClientId = clientId.ConvertToUint64();
 	for (size_t i = 0; i < m_clients.size(); i++)
 	{
-		if (m_clients[i]->getSteamId() == targetClientId) {
+		if (m_clients[i]->getSteamId() == clientId) {
 			client = m_clients[i];
 			return true;
 		}
@@ -138,11 +137,11 @@ void Network::onNetConnectionStatusChanged(SteamNetConnectionStatusChangedCallba
 		CSteamID id = info.m_identityRemote.GetSteamID();
 		std::shared_ptr<ClientConnection> client = std::make_shared<ClientConnection>(id, hConn);
 		m_clients.push_back(client);
-		std::cout << "Client Connected. SteamID: " << id.ConvertToUint64() << " ClientID: " << client->getId() << std::endl;
+		std::cout << "Client Connected. SteamID: " << id.ConvertToUint64() << " ClientID: " << client->getClientId() << std::endl;
 
 		// send client id to client
 		DataStream clientIdMessage;
-		clientIdMessage << int(-1) << client->getId(); // -1 is reserved for syncing client id to client
+		clientIdMessage << int(-1) << client->getClientId(); // -1 is reserved for syncing client id to client
 		client->send(clientIdMessage);
 
 		onConnect(client);
@@ -263,7 +262,7 @@ void Network::imguiNetworkStats()
 	ImGui::Text("Clients: %i", m_clients.size());
 	for (size_t i = 0; i < m_clients.size(); i++)
 	{
-		std::string cstr = "Client " + std::to_string(m_clients[i]->getId());
+		std::string cstr = "Client " + std::to_string(m_clients[i]->getClientId());
 		if (ImGui::TreeNodeEx(cstr.c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
 			SteamNetConnectionRealTimeStatus_t rts;
 			EResult res = SteamGameServerNetworkingSockets()->GetConnectionRealTimeStatus(m_clients[i]->getConnectionHandle(), &rts, 0, nullptr);

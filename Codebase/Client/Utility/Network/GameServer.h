@@ -8,6 +8,8 @@
 class GameServer : public ServerManagerP2P
 {
 private:
+	ClientID m_clientId = 1; // host is always 1
+
 	/* Clients */
 	std::vector<std::shared_ptr<GameClientConnection>> m_clients;
 
@@ -27,6 +29,8 @@ public:
 
 	//Destructor
 	~GameServer();
+
+	ClientID getClientId() const;
 
 	//Update
 	void update(double dt);

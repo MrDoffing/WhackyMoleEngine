@@ -1,14 +1,14 @@
 #include "pch.h"
 #include "ClientConnection.h"
 
-uint64 ClientConnection::m_clientIdCounter = 1;
+uint64 ClientConnection::m_clientIdCounter = 2; // 1 is reserved for host
 
 HSteamNetConnection ClientConnection::getConnectionHandle() const
 {
 	return m_hConn;
 }
 
-ClientID ClientConnection::getId() const
+ClientID ClientConnection::getClientId() const
 {
 	return m_clientId;
 }
