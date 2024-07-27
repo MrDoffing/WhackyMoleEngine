@@ -40,7 +40,7 @@ void PlayerState::linkToEnemy()
 	bool found = false;
 	for (size_t i = 0; i < enemies.size(); i++)
 	{
-		if (enemies[i]->getClientID() == m_clientId) {
+		if (enemies[i]->getClientId() == m_clientId) {
 			found = true;
 			m_enemyObject = enemies[i].get();
 			break;

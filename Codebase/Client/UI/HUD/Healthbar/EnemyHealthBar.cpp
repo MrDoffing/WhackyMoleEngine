@@ -129,7 +129,7 @@ void EnemyHealthbarRenderer::updateHealthBars()
 	const std::vector<std::shared_ptr<EnemyPlayer>>& enemies = *getScene()->getGameObjects<EnemyPlayer>();
 	for (std::shared_ptr<EnemyPlayer> player : enemies)
 	{
-		ClientID id = player->getClientID();
+		ClientID id = player->getClientId();
 		if (!m_healthBars.count(id))	// first access, init
 		{
 			m_healthBars[id] = std::make_shared<EnemyHealthBar>();
@@ -189,7 +189,7 @@ void EnemyHealthbarRenderer::initHealthBars()
 	const std::vector<std::shared_ptr<EnemyPlayer>>& enemies = *scene->getGameObjects<EnemyPlayer>();
 	for (std::shared_ptr<EnemyPlayer> player : enemies)
 	{
-		m_healthBars[player->getClientID()] = std::make_shared<EnemyHealthBar>();
+		m_healthBars[player->getClientId()] = std::make_shared<EnemyHealthBar>();
 	}
 }
 
@@ -230,7 +230,7 @@ void EnemyHealthbarRenderer::draw()
 	for (std::shared_ptr<EnemyPlayer> enemy : enemies)
 	{
 		float3 position = enemy->getPosition();
-		ClientID id = enemy->getClientID();
+		ClientID id = enemy->getClientId();
 		float4 hPos;
 
 		if (!isOccluded(position) && camera.isPointInsideFrustum(position, hPos))

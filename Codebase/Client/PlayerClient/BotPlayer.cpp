@@ -1292,13 +1292,13 @@ float3 BotPlayer::getColor() const
 	return m_color;
 }
 
-void BotPlayer::giveBagScore(int amount)
+void BotPlayer::giveBagScore(int score)
 {
 	if (Client::getInstance()->m_gameState == ClientGameState::offline) {
-		m_bagScore += amount;
+		m_bagScore += score;
 	}
 	else {
-		Client::getInstance()->addScore(getClientId(), amount);
+		Client::getInstance()->addScore(getClientId(), score);
 	}
 }
 

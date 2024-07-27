@@ -95,7 +95,6 @@ public:
 	bool isTeammate() const;
 	void setDepositing(bool state);
 	void setDepositTarget(float3 target);
-	ClientID getClientID() const;
 
 	void lerpToPos(float3 pos);
 	void setTargetRotation(Quaternion rotation);
@@ -121,9 +120,11 @@ public:
 	void setHit(bool hit);
 
 	// Player Interface
+	ClientID getClientId() const override;
 	float getMaxHealth() const override;
 	float getHealth() const override;
 	int getBagScore() const override;
+	void giveBagScore(int score) override;
 	int getBankScore() const override;
 	bool isAlive() const override;
 	void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback) override;

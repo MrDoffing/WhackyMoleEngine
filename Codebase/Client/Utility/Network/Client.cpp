@@ -647,7 +647,7 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		playerDamagedEvent.damageType = damageInfo.damageType;
 		playerDamagedEvent.dispatch();
 
-		if (damageInfo.damageSourceID == getClientId() && 
+		if (damageInfo.damageSourceID == getClientId() &&
 			damageInfo.damageSourceID != damageInfo.targetID &&
 			(damageInfo.damageType == NetShared::DamageType::Dynamite || NetShared::DamageType::Pickaxe))
 		{
@@ -750,7 +750,10 @@ bool Client::isAttemptingToConnect() const
 
 ClientID Client::getClientId() const
 {
-	return ServerConnection::getClientId();
+	if (m_gameState == ClientGameState::offline)
+		return 1; // if offline, then host player reserves 1
+	else
+		return ServerConnection::getClientId();
 }
 
 NetworkID Client::generateNetworkId()
@@ -800,7 +803,7 @@ void Client::tick()
 
 void Client::addHealth(float health)
 {
-	dealDamageToPlayer(getClientId(), -health, getClientId(), NetShared::DamageType::Max, float3(0,0,0));
+	dealDamageToPlayer(getClientId(), -health, getClientId(), NetShared::DamageType::Max, float3(0, 0, 0));
 }
 
 void Client::depositMinerals(ClientID cidClaimer, int bankId, int nrOfMinerals)
