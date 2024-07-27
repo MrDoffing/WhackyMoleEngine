@@ -402,10 +402,17 @@ void LobbyListUIState::update(double dt)
 	{
 		//const std::vector<NetShared::LobbyInfo>& lobbyInfo = Client::getInstance()->m_lobbies;
 		if (!m_lobbyListManager.isSearchingForLobbies()) {
-			if (IO::keyPressed(DirectX::Keyboard::M)) {
+			// handle lobby refreshing
+			m_lobbyListAutoRefreshTimer += (float)dt;
+			if (m_lobbyListAutoRefreshTimer > m_lobbyListAutoRefreshTime) {
+				// reset timer
+				m_lobbyListAutoRefreshTimer = 0;
+				// refresh lobby search
 				m_lobbyListManager.findLobbies();
 				m_preLobbies.clear();
 			}
+
+			// update lobby items
 			const std::vector<LobbyInfo>& lobbiesData = m_lobbyListManager.getLobbies();
 			bool lobbiesCreated = (m_preLobbies.size() == 0 && lobbiesData.size() != 0);
 			bool filterUpdated = (lobbiesData.size() > 0 && m_lobbyFilterSettingsUpdated);

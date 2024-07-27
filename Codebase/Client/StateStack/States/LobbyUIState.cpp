@@ -135,6 +135,7 @@ void LobbyUIState::updateLobbyPlayer(LobbyPlayer& lobbyPlayer, const LobbyManage
 void LobbyUIState::resetLobbyPlayer(LobbyPlayer& lobbyPlayer)
 {
 	lobbyPlayer.readySet = ServerToClient::ReadySet();
+	lobbyPlayer.m_steamId = k_steamIDNil;
 	// empty slot
 	if (Client::getInstance()->getLobbyManager().getLobbySettings().teams)
 		lobbyPlayer.m_playerName->setText(L"");
@@ -963,7 +964,7 @@ void LobbyUIState::update(double dt)
 			bool localPlayerInTeam = false;
 			for (size_t iPlayer = 0; iPlayer < m_teamPlayers[iTeam].size(); iPlayer++)
 			{
-				if (firstEmpty == -1 && m_teamPlayers[iTeam][iPlayer].readySet.playerId == CLIENT_ID_NULL)
+				if (firstEmpty == -1 && m_teamPlayers[iTeam][iPlayer].m_steamId == k_steamIDNil)
 					firstEmpty = (int)iPlayer;
 				if (m_teamPlayers[iTeam][iPlayer].m_steamId == Client::getInstance()->getSteamId())
 					localPlayerInTeam = true;

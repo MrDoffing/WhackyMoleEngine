@@ -19,6 +19,8 @@ private:
 	std::shared_ptr<Button> m_backButton;
 
 	LobbyListManager m_lobbyListManager;
+	const float m_lobbyListAutoRefreshTime = 2; // time between refreshes
+	float m_lobbyListAutoRefreshTimer = 0;
 
 	struct LobbyListItemInfo
 	{
