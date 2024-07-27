@@ -21,6 +21,7 @@ private:
 	LobbyListManager m_lobbyListManager;
 	const float m_lobbyListAutoRefreshTime = 2; // time between refreshes
 	float m_lobbyListAutoRefreshTimer = 0;
+	bool m_lobbyListRefreshed = false;
 
 	struct LobbyListItemInfo
 	{
@@ -34,7 +35,6 @@ private:
 		GameModeType gamemode = GameModeType::None;
 	};
 	static LobbyListItemInfo createLobbyInfo(const LobbyInfo& lobbyInfo);
-	std::vector<LobbyInfo> m_preLobbies; // used to check if new lobbies have changed anything
 
 	class LobbyListItem : public UIComponent
 	{
