@@ -300,7 +300,7 @@ int LobbyManager::getTeamForNewPlayer() const
 			if (m_lobbyPlayers[iPlayer].m_teamIndex == iTeam)
 				teamHeadCount[iTeam]++;
 		}
-		if (fewestTeam == -1 || teamHeadCount[iTeam] < fewestTeam)
+		if (fewestTeam == -1 || teamHeadCount[iTeam] < teamHeadCount[fewestTeam])
 			fewestTeam = iTeam;
 	}
 	return fewestTeam;

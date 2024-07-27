@@ -151,8 +151,6 @@ void LobbyUIState::updateSetupTab_matchSettings(double dt)
 {
 	NetShared::LobbySettings lobbySettings = Client::getInstance()->getLobbyManager().getLobbySettings();
 	bool optionsChanged = false;
-	//if (lobbySettings.lockedSettings)
-	//	return; // cannot edit when settings locked
 
 	//Reset button
 	if (m_resetOption->checkMouseClick())
@@ -339,7 +337,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 
 	// Create button
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), m_buttonFormat, L"BACK", 10.0f);
-	m_lobbyName = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP), m_titleTextFormat, L"LOBBY " + std::to_wstring(Client::getInstance()->m_lobbyId));
+	m_lobbyName = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP), m_titleTextFormat, str2wstr(Client::getInstance()->getLobbyManager().getLobbyName()));
 
 	std::shared_ptr<TextFormat> colorTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	std::shared_ptr<TextFormat> colorButtonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
