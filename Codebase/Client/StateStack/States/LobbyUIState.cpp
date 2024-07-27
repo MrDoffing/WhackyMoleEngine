@@ -62,7 +62,7 @@ void LobbyUIState::setColorSelectionSectionPosition(CSteamID steamId)
 
 	float itemHeight = 25;
 	float itemStep = 25;
-	if (Client::getInstance()->m_teams) {
+	if (Client::getInstance()->getLobbyManager().getLobbySettings().teams) {
 		for (size_t iTeam = 0; iTeam < ARRAYSIZE(m_teamPlayers); iTeam++)
 		{
 			for (size_t iPlayer = 0; iPlayer < m_teamPlayers[iTeam].size(); iPlayer++)
@@ -136,7 +136,7 @@ void LobbyUIState::resetLobbyPlayer(LobbyPlayer& lobbyPlayer)
 {
 	lobbyPlayer.readySet = ServerToClient::ReadySet();
 	// empty slot
-	if (Client::getInstance()->m_teams)
+	if (Client::getInstance()->getLobbyManager().getLobbySettings().teams)
 		lobbyPlayer.m_playerName->setText(L"");
 	else
 		lobbyPlayer.m_playerName->setText(L"----------");
@@ -149,7 +149,10 @@ void LobbyUIState::resetLobbyPlayer(LobbyPlayer& lobbyPlayer)
 
 void LobbyUIState::updateSetupTab_matchSettings(double dt)
 {
+	NetShared::LobbySettings lobbySettings = Client::getInstance()->getLobbyManager().getLobbySettings();
 	bool optionsChanged = false;
+	//if (lobbySettings.lockedSettings)
+	//	return; // cannot edit when settings locked
 
 	//Reset button
 	if (m_resetOption->checkMouseClick())
@@ -166,15 +169,15 @@ void LobbyUIState::updateSetupTab_matchSettings(double dt)
 		m_gameRuleSliders[WormCount]->ruleSlider->setCurrentValue((float)m_standardWormCount);
 		m_teamsCheck->setCheckedStatus(false);
 
-		//Stream settings TODO:: ADD POWER UPS AND HOTSPOTS
-		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetGameTime, int(m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue()));
-		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetPointsToWin, int(m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue()));
-		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetWormCount, int(m_gameRuleSliders[WormCount]->ruleSlider->getSliderValue()));
-		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetMineralDensity, m_currentFlipThroughSetOption[MineralDensity]);
-		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetMapSize, float(m_currentFlipThroughSetOption[MapSize]));
-		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetHotSpotFrequency, m_currentFlipThroughSetOption[HotSpotFreq]);
-		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetPowerUpFrequency, m_currentFlipThroughSetOption[PowerUpFreq]);
-		Client::getInstance()->sendLobbyMessage<bool>(ClientToServer::LobbyMessage::SetTeams, false);
+		// Reset lobby settings
+		lobbySettings.gameTime = int(m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue());
+		lobbySettings.pointsGoal = int(m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue());
+		lobbySettings.wormCount = int(m_gameRuleSliders[WormCount]->ruleSlider->getSliderValue());
+		lobbySettings.mineralDensity = m_currentFlipThroughSetOption[MineralDensity];
+		lobbySettings.mapsize = float(m_currentFlipThroughSetOption[MapSize]);
+		lobbySettings.hotSpotFrequency = m_currentFlipThroughSetOption[HotSpotFreq];
+		lobbySettings.powerUpFrequency = m_currentFlipThroughSetOption[PowerUpFreq];
+		lobbySettings.teams = false;
 
 		optionsChanged = true;
 	}
@@ -201,7 +204,7 @@ void LobbyUIState::updateSetupTab_matchSettings(double dt)
 
 			if (input > 0 && input <= MAXINT32)
 			{
-				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetSeed, input);
+				lobbySettings.seed = input;
 				optionsChanged = true;
 			}
 			else
@@ -218,21 +221,21 @@ void LobbyUIState::updateSetupTab_matchSettings(double dt)
 	//Game time
 	if (m_gameRuleSliders[GameTime]->ruleSlider->checkMouseHold())
 	{
-		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetGameTime, int(m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue()));
+		lobbySettings.gameTime = int(m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue());
 		optionsChanged = true;
 	}
 
 	//Points to win
 	if (m_gameRuleSliders[PointsToWin]->ruleSlider->checkMouseHold())
 	{
-		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetPointsToWin, int(m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue()));
+		lobbySettings.pointsGoal = int(m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue());
 		optionsChanged = true;
 	}
 
 	//Worm Count
 	if (m_gameRuleSliders[WormCount]->ruleSlider->checkMouseHold())
 	{
-		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetWormCount, int(m_gameRuleSliders[WormCount]->ruleSlider->getSliderValue()));
+		lobbySettings.wormCount = int(m_gameRuleSliders[WormCount]->ruleSlider->getSliderValue());
 		optionsChanged = true;
 	}
 
@@ -245,14 +248,12 @@ void LobbyUIState::updateSetupTab_matchSettings(double dt)
 	//Teams toggle
 	if (m_teamsCheck->checkIfMouseChecked())
 	{
-		Client::getInstance()->m_teams = true;
-		Client::getInstance()->sendLobbyMessage<bool>(ClientToServer::LobbyMessage::SetTeams, true);
+		lobbySettings.teams = true;
 		optionsChanged = true;
 	}
 	else if (m_teamsCheck->checkIfMouseUnchecked())
 	{
-		Client::getInstance()->m_teams = false;
-		Client::getInstance()->sendLobbyMessage<bool>(ClientToServer::LobbyMessage::SetTeams, false);
+		lobbySettings.teams = false;
 		optionsChanged = true;
 	}
 
@@ -270,16 +271,16 @@ void LobbyUIState::updateSetupTab_matchSettings(double dt)
 			switch (i)
 			{
 			case MineralDensity:
-				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetMineralDensity, m_currentFlipThroughSetOption[MineralDensity]);
+				lobbySettings.mineralDensity = m_currentFlipThroughSetOption[MineralDensity];
 				break;
 			case MapSize:
-				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetMapSize, float(m_currentFlipThroughSetOption[MapSize]));
+				lobbySettings.mapsize = float(m_currentFlipThroughSetOption[MapSize]);
 				break;
 			case HotSpotFreq:
-				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetHotSpotFrequency, m_currentFlipThroughSetOption[HotSpotFreq]);
+				lobbySettings.hotSpotFrequency = m_currentFlipThroughSetOption[HotSpotFreq];
 				break;
 			case PowerUpFreq:
-				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetPowerUpFrequency, m_currentFlipThroughSetOption[PowerUpFreq]);
+				lobbySettings.powerUpFrequency = m_currentFlipThroughSetOption[PowerUpFreq];
 				break;
 			default:
 				break;
@@ -288,20 +289,7 @@ void LobbyUIState::updateSetupTab_matchSettings(double dt)
 	}
 	if (optionsChanged)
 	{
-		//Set upper limit for score goal
-		//m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(1.f, float(max(float(m_currentFlipThroughSetOption[MineralDensity] * m_currentFlipThroughSetOption[MapSize] / tempNrOfPlayers) * 1.2f, 10.f)));
-		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::SetPointsToWin, int(m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue()));
-
-		//Smooths out setting settings
-		Client::getInstance()->setLobbySettings(
-			(int)m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue(),
-			(int)m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue(),
-			(int)m_gameRuleSliders[WormCount]->ruleSlider->getSliderValue(),
-			m_currentFlipThroughSetOption[MineralDensity],
-			(float)m_currentFlipThroughSetOption[MapSize],
-			Client::getInstance()->m_lobbySettings.seed,
-			Client::getInstance()->m_lobbySettings.teams
-		);
+		Client::getInstance()->getLobbyManager().setLobbySettings(lobbySettings);
 	}
 
 	m_gameRuleSliders[GameTime]->ruleDescriptor->setText(L"Game time: " + std::to_wstring((UINT)m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue()) + L" min");
@@ -911,6 +899,8 @@ void LobbyUIState::update(double dt)
 	//TODO set lobby name
 	//TODO get names and ready state, also make additional if necessary
 
+	const NetShared::LobbySettings& incomingLobbySettings = Client::getInstance()->getLobbyManager().getLobbySettings();
+
 	const std::vector<LobbyManager::LobbyPlayerInfo>& playerInfos = Client::getInstance()->getLobbyManager().getLobbyPlayers();
 	// find local player index
 	int localPlayerIndex = -1;
@@ -927,7 +917,7 @@ void LobbyUIState::update(double dt)
 	{
 		const LobbyManager::LobbyPlayerInfo& playerInfo = playerInfos[i];
 		bool localPlayer = (localPlayerIndex != -1 && localPlayerIndex == i);
-		if (!Client::getInstance()->m_teams) {
+		if (!incomingLobbySettings.teams) {
 			// Free for all
 			if (i < ARRAYSIZE(m_playerNames)) {
 				LobbyPlayer& player = m_playerNames[i];
@@ -949,7 +939,7 @@ void LobbyUIState::update(double dt)
 			m_readyButton->setText(playerInfo.m_readyState ? L"UNREADY" : L"READY");
 	}
 	// Reset empty lobby players
-	if (Client::getInstance()->m_teams) {
+	if (incomingLobbySettings.teams) {
 		for (size_t iTeam = 0; iTeam < MAX_TEAM_COUNT; iTeam++)
 		{
 			for (size_t iPlayer = teamCounter[iTeam]; iPlayer < m_teamPlayers[iTeam].size(); iPlayer++)
@@ -967,7 +957,7 @@ void LobbyUIState::update(double dt)
 
 	// update switch team buttons (only for teams)
 	bool isLocalSpectator = (localPlayerIndex == -1);
-	if (Client::getInstance()->m_teams) {
+	if (incomingLobbySettings.teams) {
 		for (size_t iTeam = 0; iTeam < MAX_TEAM_COUNT; iTeam++)
 		{
 			// update position and visibility
@@ -1027,9 +1017,6 @@ void LobbyUIState::update(double dt)
 		textElement->setText(str);
 	}
 
-	//Get the options from the server
-	NetShared::LobbySettings incomingLobbySettings = Client::getInstance()->m_lobbySettings;
-
 	m_gameRuleSliders[GameTime]->ruleSlider->setCurrentValue((float)incomingLobbySettings.gameTime);
 	m_gameRuleSliders[PointsToWin]->ruleSlider->setCurrentValue((float)incomingLobbySettings.pointsGoal);
 	m_gameRuleSliders[WormCount]->ruleSlider->setCurrentValue((float)incomingLobbySettings.wormCount);
@@ -1045,7 +1032,7 @@ void LobbyUIState::update(double dt)
 	//m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(1.f, float(max(float(m_currentFlipThroughSetOption[MineralDensity] * m_currentFlipThroughSetOption[MapSize] / tempNrOfPlayers) * 1.2f, 10.f)));
 	if (localPlayerIndex != -1) {
 		// update color options
-		if (!Client::getInstance()->m_teams) {
+		if (!incomingLobbySettings.teams) {
 			if (m_playerNames[localPlayerIndex].m_color->checkMouseClick()) {
 				showColorOptions = !showColorOptions;
 				if (showColorOptions)
@@ -1073,7 +1060,7 @@ void LobbyUIState::update(double dt)
 	{
 		int nrOfOptions;
 
-		if (Client::getInstance()->m_teams)
+		if (incomingLobbySettings.teams)
 			nrOfOptions = 4;
 		else
 			nrOfOptions = (int)m_colorOptions.size();
@@ -1084,7 +1071,7 @@ void LobbyUIState::update(double dt)
 
 			float colorMod = 1;
 
-			if (!Client::getInstance()->m_teams)
+			if (!incomingLobbySettings.teams)
 			{
 				std::vector<Enemy> enemies = Client::getInstance()->m_enemies;
 				for (int j = 0; j < enemies.size(); j++)
@@ -1103,7 +1090,7 @@ void LobbyUIState::update(double dt)
 			}
 			// if team is false, then show all options.
 			// if team is true and color option is valid team color, then show option.
-			m_colorOptions.at(i)->setVisibility(!Client::getInstance()->m_teams || i < 4);
+			m_colorOptions.at(i)->setVisibility(!incomingLobbySettings.teams || i < 4);
 		}
 	}
 
@@ -1162,7 +1149,7 @@ void LobbyUIState::update(double dt)
 		m_setupTabSection->setTranslation(pos);
 	}
 
-	bool openSettings = !Client::getInstance()->m_lobbySettings.lockedSettings;
+	bool openSettings = !incomingLobbySettings.lockedSettings;
 	if (openSettings) {
 		// settings open
 		float2 size(160, 30 + 20);
@@ -1210,8 +1197,8 @@ void LobbyUIState::drawUI()
 	Graphics2D::BeginDraw();
 
 	CommonMenuFoundation::drawUI_background();
-
-	bool teams = Client::getInstance()->m_teams;
+	
+	bool teams = Client::getInstance()->getLobbyManager().getLobbySettings().teams;
 	if (teams) {
 		for (size_t i = 0; i < ARRAYSIZE(m_teamSections); i++)
 			m_teamSections[i]->render();

@@ -276,13 +276,13 @@ namespace NetShared
 	struct LobbySettings
 	{
 		bool lockedSettings = false;
-		int gameTime = -1;
+		int gameTime = 10;
 		int pointsGoal = 100;	//Default value only used for sandbox, gets overwritten everywhere else.
 		int wormCount = 1;
-		int mineralDensity = -1;
-		float mapsize = -1.f;
-		int hotSpotFrequency = -1;
-		int powerUpFrequency = -1;
+		int mineralDensity = 12;
+		float mapsize = 20;
+		int hotSpotFrequency = 60;
+		int powerUpFrequency = 8;
 		uint32_t seed = rand();
 		bool teams = false;
 		int nrOfPlayers = 0;

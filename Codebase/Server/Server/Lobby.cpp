@@ -56,11 +56,11 @@ std::vector<std::string> Lobby::createBotNameList()
 		//'a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z'
 		'b','d','f','g','l','m','n','p','r','s','t','z'
 	};
-	std::vector<std::string> banList = { // might add inappriopriate names here :)
+	std::vector<std::string> banList = { // can add inappriopriate names here
 		"Larry"
 	};
 	std::vector<std::string> uniqueNames = {
-		"Yrral"
+		"Yrral" // Larry backwards :)
 	};
 	std::vector<std::string> names;
 	names.reserve(firstLetters.size() * middleLetters.size() + uniqueNames.size() - banList.size());

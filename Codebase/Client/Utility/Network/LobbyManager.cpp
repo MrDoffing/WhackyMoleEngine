@@ -44,6 +44,16 @@ void LobbyManager::OnLobbyEnter(LobbyEnter_t* pCallback)
 
 		LOG_MESSAGE("Entered Lobby. LobbyId: " + std::to_string(m_activeLobbyId.ConvertToUint64()));
 
+		// Fetch lobby properties
+		m_lobbySettings.playerCapacity = SteamMatchmaking()->GetLobbyMemberLimit(m_activeLobbyId);
+
+		DataDictionary lobbyDataDict = ExtractLobbyData(m_activeLobbyId);
+		m_lobbyName = lobbyDataDict.getValueFromKey("name");
+		GameModeType gamemode = (GameModeType)lobbyDataDict.getValueFromKey_asInt("gamemode"); // GameModeType
+		m_lobbySettings.teams = (gamemode == GameModeType::Teams);
+		bool isCustom = lobbyDataDict.getValueFromKey_asBool("isCustom");
+		m_lobbySettings.lockedSettings = !isCustom;
+
 		//if (isServerHost) {
 		//	// Game server aleady created
 		//}
@@ -261,8 +271,10 @@ void LobbyManager::updateLobbyMembers()
 			i--;
 		}
 	}
-	if (isLobbyOwner() && addedNewPlayer)
+	if (isLobbyOwner() && addedNewPlayer) {
 		syncLobbyMemberInfo();
+		message_syncLobbySettings(m_lobbySettings);
+	}
 }
 
 void LobbyManager::syncLobbyMemberInfo()
@@ -301,6 +313,7 @@ void LobbyManager::handleChatMessage(CSteamID steamIdSender, DataStream& message
 	ChatMessageType messageType = (ChatMessageType)tempType;
 	LobbyPlayerInfo* sender = getLobbyPlayer(steamIdSender);
 	bool validSender = sender != nullptr;
+	bool isSender = (getSteamId() == steamIdSender);
 	switch (messageType)
 	{
 	case LobbyManager::SetTeam: {
@@ -339,6 +352,12 @@ void LobbyManager::handleChatMessage(CSteamID steamIdSender, DataStream& message
 		}
 		break;
 	}
+	case LobbyManager::SyncLobbySettings: {
+		if (!isSender) {
+			message >> m_lobbySettings;
+		}
+		break;
+	}
 	default:
 		LOG_MESSAGE("Unhandled message type: " + std::to_string(tempType));
 		break;
@@ -357,6 +376,31 @@ void LobbyManager::message_setReadyState(CSteamID steamIdTarget, bool readyState
 	DataStream msg;
 	msg << ChatMessageType::SetReadyState << steamIdTarget.ConvertToUint64() << readyState;
 	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
+}
+
+void LobbyManager::message_syncLobbySettings(const NetShared::LobbySettings& settings)
+{
+	DataStream msg;
+	msg << ChatMessageType::SyncLobbySettings << settings;
+	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
+}
+
+std::string LobbyManager::getLobbyName() const
+{
+	return m_lobbyName;
+}
+
+const NetShared::LobbySettings& LobbyManager::getLobbySettings() const
+{
+	return m_lobbySettings;
+}
+
+void LobbyManager::setLobbySettings(const NetShared::LobbySettings& settings)
+{
+	if (!settings.lockedSettings) {
+		m_lobbySettings = settings;
+		message_syncLobbySettings(settings);
+	}
 }
 
 CSteamID LobbyManager::getSteamId() const

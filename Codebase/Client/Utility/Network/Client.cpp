@@ -861,17 +861,6 @@ bool Client::isHost() const
 	return m_playerStats.size() > 0 && getClientId() == m_playerStats[0].id;
 }
 
-void Client::setLobbySettings(int gameTime, int pointsGoal, int wormCount, int mineralDensity, float mapsize, uint32_t seed, bool teams)
-{
-	m_lobbySettings.gameTime = gameTime;
-	m_lobbySettings.pointsGoal = pointsGoal;
-	m_lobbySettings.wormCount = wormCount;
-	m_lobbySettings.mineralDensity = mineralDensity;
-	m_lobbySettings.mapsize = mapsize;
-	m_lobbySettings.seed = seed;
-	m_lobbySettings.teams = teams;
-}
-
 void Client::startDigAnimation()
 {
 	sendLobbyMessage(ClientToServer::LobbyMessage::Dig, getClientId());
