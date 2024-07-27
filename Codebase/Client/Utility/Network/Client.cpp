@@ -903,30 +903,6 @@ void Client::resetReadySet()
 	{
 		m_readySet.at(i).readyState = false;
 	}
-	m_matchStartTimer = c_matchStartTimerStartValue;
-}
-
-bool Client::updateCountDown(double dt)
-{
-	if (m_gameState == ClientGameState::countdown)
-	{
-		m_matchStartTimer -= dt;
-		if (m_matchStartTimer <= 0.0)
-		{
-			if (m_clientType == ClientPlayerType::Player)
-				m_gameState = ClientGameState::loadingGame;
-			else if (m_clientType == ClientPlayerType::Spectator)
-				m_gameState = ClientGameState::spectateGame;
-			return true;
-		}
-		return false;
-	}
-	else
-	{
-		//Reset timer
-		m_matchStartTimer = c_matchStartTimerStartValue;
-		return true;
-	}
 }
 
 void Client::joinLobby(CLobbyID lobbyId)

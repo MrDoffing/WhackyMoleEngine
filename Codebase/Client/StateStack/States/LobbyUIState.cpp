@@ -898,9 +898,10 @@ void LobbyUIState::update(double dt)
 	//TODO set lobby name
 	//TODO get names and ready state, also make additional if necessary
 
-	const NetShared::LobbySettings& incomingLobbySettings = Client::getInstance()->getLobbyManager().getLobbySettings();
+	LobbyManager& lobbyManager = Client::getInstance()->getLobbyManager();
+	const NetShared::LobbySettings& incomingLobbySettings = lobbyManager.getLobbySettings();
 
-	const std::vector<LobbyManager::LobbyPlayerInfo>& playerInfos = Client::getInstance()->getLobbyManager().getLobbyPlayers();
+	const std::vector<LobbyManager::LobbyPlayerInfo>& playerInfos = lobbyManager.getLobbyPlayers();
 	// find local player index
 	int localPlayerIndex = -1;
 	for (size_t i = 0; i < playerInfos.size(); i++)
@@ -979,7 +980,7 @@ void LobbyUIState::update(double dt)
 			// check button press
 			if (m_switchTeamButtons[iTeam]->checkMouseClick()) {
 				// Switch Color/Team
-				Client::getInstance()->getLobbyManager().message_requestTeam((int)iTeam);
+				lobbyManager.message_requestTeam((int)iTeam);
 			}
 		}
 	}
@@ -1047,7 +1048,7 @@ void LobbyUIState::update(double dt)
 						if (m_teamPlayers[iTeam][iPlayer].m_color->checkMouseClick()) {
 							showColorOptions = !showColorOptions;
 							if (showColorOptions)
-								setColorSelectionSectionPosition(Client::getInstance()->getLobbyManager().getSteamId());
+								setColorSelectionSectionPosition(lobbyManager.getSteamId());
 						}
 					}
 				}
@@ -1084,7 +1085,7 @@ void LobbyUIState::update(double dt)
 
 			if (m_colorOptions.at(i)->checkMouseClick())
 			{
-				Client::getInstance()->getLobbyManager().message_requestTeam(i);
+				lobbyManager.message_requestTeam(i);
 				showColorOptions = !showColorOptions;
 			}
 			// if team is false, then show all options.
@@ -1097,39 +1098,39 @@ void LobbyUIState::update(double dt)
 	{
 		//Send ready check to internet
 		if (m_readyButton->getText() == L"READY")
-			Client::getInstance()->getLobbyManager().message_requestReadyState(true);
+			lobbyManager.message_requestReadyState(true);
 		else
-			Client::getInstance()->getLobbyManager().message_requestReadyState(false);
-	}
-	if (Client::getInstance()->updateCountDown(dt)) {
-		m_number = int(std::ceil(Client::getInstance()->c_matchStartTimerStartValue + 1));
+			lobbyManager.message_requestReadyState(false);
 	}
 
-	if (Client::getInstance()->m_gameState == ClientGameState::countdown)
+	bool isStartingGame =
+		lobbyManager.getLobbyState() == LobbyManager::LobbyState::Countdown ||
+		lobbyManager.getLobbyState() == LobbyManager::LobbyState::Start ||
+		Client::getInstance()->m_gameState == ClientGameState::loadingGame;
+	if (isStartingGame)
 	{
+		// update countdown timer
+		float preCountdownValue = m_countdownTimer;
+		m_countdownTimer = max(m_countdownTimer - (float)dt, 0.f);
+		// update loading image position
 		float x = (float)Graphics::getInstance()->getClientSize().x;
 		float y = (float)Graphics::getInstance()->getClientSize().y;
 		x = y * 16.0f / 9.0f;
 		float xLeft = (float(Graphics::getInstance()->getClientSize().x) - x) * 0.5f;
 		m_loadingImage->setAbsolutePosition(xLeft, xLeft + x, 0.0f, y);
-
-		if (m_number > int(std::ceil(Client::getInstance()->m_matchStartTimer)))
-		{
-			m_number = int(std::ceil(Client::getInstance()->m_matchStartTimer));
-			if (m_number > 1)
-			{
-				m_countDownSound.play();
-			}
-			else
-			{
-				m_countDownEndSound.play();
-			}
-			m_countDown->setText((std::to_wstring(m_number - 1)));
-			m_countDown->setVisibility(true);
+		// handle countdown sound and visibility
+		if (m_countdownTimer <= 1.f && preCountdownValue > 1.f) {
+			m_countDownEndSound.play();
 		}
+		else if (std::floor(m_countdownTimer) != std::floor(preCountdownValue)) {
+			m_countDownSound.play();
+		}
+		m_countDown->setText((std::to_wstring((int)std::floor(m_countdownTimer))));
+		m_countDown->setVisibility(true);
 	}
 	else {
 		m_countDown->setVisibility(false);
+		m_countdownTimer = m_countdownDuration;
 	}
 
 	// -- Options --
@@ -1196,8 +1197,10 @@ void LobbyUIState::drawUI()
 	Graphics2D::BeginDraw();
 
 	CommonMenuFoundation::drawUI_background();
-	
-	bool teams = Client::getInstance()->getLobbyManager().getLobbySettings().teams;
+
+	LobbyManager& lobbyManager = Client::getInstance()->getLobbyManager();
+
+	bool teams = lobbyManager.getLobbySettings().teams;
 	if (teams) {
 		for (size_t i = 0; i < ARRAYSIZE(m_teamSections); i++)
 			m_teamSections[i]->render();
@@ -1210,11 +1213,12 @@ void LobbyUIState::drawUI()
 
 	m_lobbyName->render();
 
-	if (Client::getInstance()->m_gameState == ClientGameState::countdown || Client::getInstance()->m_gameState == ClientGameState::loadingGame)
-	{
+	bool isStartingGame =
+		lobbyManager.getLobbyState() == LobbyManager::LobbyState::Countdown ||
+		lobbyManager.getLobbyState() == LobbyManager::LobbyState::Start ||
+		Client::getInstance()->m_gameState == ClientGameState::loadingGame;
 
-	}
-	else
+	if (!isStartingGame)
 	{
 		m_readyButton->render();
 
@@ -1231,12 +1235,14 @@ void LobbyUIState::drawUI()
 	CommonMenuFoundation::drawUI_cursor();
 
 	//Screen fade for countdown
-	if (Client::getInstance()->m_gameState == ClientGameState::countdown || Client::getInstance()->m_gameState == ClientGameState::loadingGame)
+	if (isStartingGame)
 	{
 		float x = (float)Graphics::getInstance()->getClientSize().x;
 		float y = (float)Graphics::getInstance()->getClientSize().y;
 		m_blackImage->setAbsolutePosition(0.0f, x, 0.0f, y);
-		m_blackImage->setOpacity((1.5f - (float)Client::getInstance()->m_matchStartTimer) / 1.25f);
+		float normCountdown = Clamp<float>(1.f - m_countdownTimer / m_countdownDuration, 0, 1);
+		float alpha = Clamp<float>(Map(normCountdown, 0, 1, -2, 1), 0, 1);
+		m_blackImage->setOpacity(alpha);
 		m_blackImage->render();
 	}
 

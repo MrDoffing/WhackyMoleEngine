@@ -17,7 +17,16 @@ public:
 		RequestTeam,
 		SetReadyState,
 		RequestReadyState,
-		SyncLobbySettings
+		SyncLobbySettings,
+		StartCountdown,
+		AbortCountdown,
+		StartGame
+	};
+
+	enum LobbyState {
+		Setup,
+		Countdown,
+		Start
 	};
 
 	struct LobbyPlayerInfo {
@@ -44,6 +53,9 @@ private:
 
 	/* Lobby */
 	std::string m_lobbyName;
+	LobbyState m_lobbyState = LobbyState::Setup;
+	const float m_countdownTimerDuration = 4.f;
+	float m_countdownTimer = m_countdownTimerDuration;
 	SteamAPICall_t m_steamCall_joinLobby = k_uAPICallInvalid;
 	static const uint64 INVALID_LOBBY_ID = 0u;
 	NetShared::LobbyCreationInfo m_activeLobbyCreationInfo;
@@ -74,12 +86,16 @@ private:
 	void message_setTeam(CSteamID steamIdTarget, int teamIndex);
 	void message_setReadyState(CSteamID steamIdTarget, bool readyState);
 	void message_syncLobbySettings(const NetShared::LobbySettings& settings);
+	void message_startCountdown();
+	void message_abortCountdown();
+	void message_startGame();
 
 	/* ---------------------- */
 
 public:
 
 	std::string getLobbyName() const;
+	LobbyState getLobbyState() const;
 	const NetShared::LobbySettings& getLobbySettings() const;
 	void setLobbySettings(const NetShared::LobbySettings& settings);
 

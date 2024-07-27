@@ -159,9 +159,6 @@ public:
 	//Reset ready statuses
 	void resetReadySet();
 
-	//Counting down to start the match, returns true if the countdown has been reset
-	bool updateCountDown(double);
-
 	//Join a lobby
 	void joinLobby(CLobbyID id);
 	void spectateLobby(LobbyID id);
@@ -244,10 +241,6 @@ public:
 
 	//Settings for occupied lobby
 	NetShared::LobbySettings m_lobbySettings;
-
-	//Count down timer until match start
-	const double c_matchStartTimerStartValue = 4.0;
-	double m_matchStartTimer = 0.0;
 
 	//Score board (Needs namechange)
 	std::vector<ServerToClient::ScoreBoardData> m_playerStats;

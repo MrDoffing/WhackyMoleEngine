@@ -41,7 +41,8 @@ private:
 	std::shared_ptr<Text> m_countDown;
 	SoundEntity m_countDownSound;
 	SoundEntity m_countDownEndSound;
-	int m_number = 10;
+	const float m_countdownDuration = 4.0f;
+	float m_countdownTimer = m_countdownDuration;
 
 	std::unique_ptr<Image> m_loadingImage;
 	std::unique_ptr<Text> m_loadingText;

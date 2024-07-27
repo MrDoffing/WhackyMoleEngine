@@ -12,6 +12,7 @@ LobbyListUIState::LobbyListItemInfo LobbyListUIState::createLobbyInfo(const Lobb
 	out.nrOfMaxPlayers = lobbyInfo.playerCapacity;
 	out.nrOfPlayers = lobbyInfo.playerCount;
 	out.name = str2wstr(lobbyInfo.dataDictionary.getValueFromKey("name"));
+	out.inLobby = lobbyInfo.dataDictionary.getValueFromKey_asBool("inMatch");
 	out.gamemode = (GameModeType)lobbyInfo.dataDictionary.getValueFromKey_asInt("gamemode", (int)GameModeType::FreeForAll);
 	bool isCustom = lobbyInfo.dataDictionary.getValueFromKey_asBool("isCustom", true);
 	out.lockedSettings = !isCustom; // unlocked if custom

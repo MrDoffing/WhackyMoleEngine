@@ -11,6 +11,7 @@ void LobbyManager::OnLobbyCreated(LobbyCreated_t* pCallback)
 		//m_gameServer = std::make_unique<GameServer>();
 		SteamMatchmaking()->SetLobbyGameServer(lobbyId, INADDR_ANY, SERVER_PORT, lobbyId);
 		SteamMatchmaking()->SetLobbyData(lobbyId, "name", wstr2str(m_activeLobbyCreationInfo.name).c_str()); // string
+		SteamMatchmaking()->SetLobbyData(lobbyId, "inMatch", std::to_string(false).c_str()); // bool
 		SteamMatchmaking()->SetLobbyData(lobbyId, "gamemode", std::to_string((int)m_activeLobbyCreationInfo.gamemode).c_str()); // int
 		SteamMatchmaking()->SetLobbyData(lobbyId, "isCustom", std::to_string((int)m_activeLobbyCreationInfo.isCustom).c_str()); // bool
 		break;
@@ -358,6 +359,18 @@ void LobbyManager::handleChatMessage(CSteamID steamIdSender, DataStream& message
 		}
 		break;
 	}
+	case LobbyManager::StartCountdown:
+		m_lobbyState = LobbyState::Countdown;
+		break;
+	case LobbyManager::AbortCountdown:
+		m_lobbyState = LobbyState::Setup;
+		break;
+	case LobbyManager::StartGame:
+		m_lobbyState = LobbyState::Start;
+		if (isLobbyOwner()) {
+			SteamMatchmaking()->SetLobbyData(m_activeLobbyId, "inMatch", std::to_string(true).c_str()); // bool
+		}
+		break;
 	default:
 		LOG_MESSAGE("Unhandled message type: " + std::to_string(tempType));
 		break;
@@ -385,9 +398,35 @@ void LobbyManager::message_syncLobbySettings(const NetShared::LobbySettings& set
 	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
 }
 
+void LobbyManager::message_startCountdown()
+{
+	DataStream msg;
+	msg << ChatMessageType::StartCountdown;
+	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
+}
+
+void LobbyManager::message_abortCountdown()
+{
+	DataStream msg;
+	msg << ChatMessageType::AbortCountdown;
+	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
+}
+
+void LobbyManager::message_startGame()
+{
+	DataStream msg;
+	msg << ChatMessageType::StartGame;
+	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
+}
+
 std::string LobbyManager::getLobbyName() const
 {
 	return m_lobbyName;
+}
+
+LobbyManager::LobbyState LobbyManager::getLobbyState() const
+{
+	return m_lobbyState;
 }
 
 const NetShared::LobbySettings& LobbyManager::getLobbySettings() const
@@ -453,6 +492,41 @@ void LobbyManager::update(double dt)
 {
 	if (isInLobby()) {
 		updateLobbyMembers();
+		
+		if (isLobbyOwner()) {
+			if (m_lobbyState == LobbyState::Setup) {
+				// handle countdown start
+				bool allPlayersReady = true;
+				for (size_t i = 0; i < m_lobbyPlayers.size(); i++)
+				{
+					if (!m_lobbyPlayers[i].m_readyState)
+						allPlayersReady = false;
+				}
+				if (allPlayersReady) {
+					message_startCountdown();
+				}
+			}
+			else if (m_lobbyState == LobbyState::Countdown) {
+				// update countdown
+				float preCountdown = m_countdownTimer;
+				m_countdownTimer = max(m_countdownTimer - (float)dt, 0.f);
+				if (m_countdownTimer == 0.f && preCountdown > 0) {
+					message_startGame();
+				}
+				else {
+					// handle countdown abort
+					bool allPlayersReady = true;
+					for (size_t i = 0; i < m_lobbyPlayers.size(); i++)
+					{
+						if (!m_lobbyPlayers[i].m_readyState)
+							allPlayersReady = false;
+					}
+					if (!allPlayersReady) {
+						message_abortCountdown();
+					}
+				}
+			}
+		}
 	}
 }
 
