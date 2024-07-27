@@ -217,7 +217,7 @@ void EnemyPlayer::setTargetRotation(Quaternion rotation)
 	m_targetRot = rotation;
 }
 
-ClientID EnemyPlayer::getClientID() const
+ClientID EnemyPlayer::getClientId() const
 {
 	return m_serverId;
 }
@@ -655,6 +655,16 @@ float EnemyPlayer::getHealth() const
 int EnemyPlayer::getBagScore() const
 {
 	return m_scoreInv;
+}
+
+void EnemyPlayer::giveBagScore(int score)
+{
+	if (Client::getInstance()->m_gameState == ClientGameState::offline) {
+		m_scoreInv += score;
+	}
+	else {
+		Client::getInstance()->addScore(getClientId(), score);
+	}
 }
 
 int EnemyPlayer::getBankScore() const

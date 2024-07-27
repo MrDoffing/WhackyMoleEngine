@@ -70,7 +70,7 @@ private:
 
 	void updatePhysics(double dt);
 
-	void attemptToClaimForPlayer(ClientID clientId, float3 position);
+	void attemptToClaimForPlayer(IPlayer* player, float3 position);
 
 	void onInternalMessage(int type, DataStream& message) override;
 	void onExternalMessage(int type, NetworkID networkId_sender, DataStream& message) override;

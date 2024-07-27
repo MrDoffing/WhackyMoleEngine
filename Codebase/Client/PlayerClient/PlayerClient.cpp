@@ -578,6 +578,11 @@ std::string PlayerClient::getName()
 	return m_name;
 }
 
+ClientID PlayerClient::getClientId() const
+{
+	return Client::getInstance()->getClientId();
+}
+
 float PlayerClient::getMaxHealth() const
 {
 	return m_maxHealth;
@@ -594,6 +599,11 @@ int PlayerClient::getBagScore() const
 		return m_sandboxInventory;
 	else
 		return Client::getInstance()->m_playerScoreInventory;
+}
+
+void PlayerClient::giveBagScore(int score)
+{
+	addMinerals(score);
 }
 
 int PlayerClient::getBankScore() const

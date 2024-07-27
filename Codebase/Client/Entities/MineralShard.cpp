@@ -137,7 +137,7 @@ void MineralShard::updatePhysics(double dt)
 	}
 }
 
-void MineralShard::attemptToClaimForPlayer(ClientID clientId, float3 position)
+void MineralShard::attemptToClaimForPlayer(IPlayer* player, float3 position)
 {
 	if (m_claimed)
 		return; // already claimed (waiting to be deleted)
@@ -147,7 +147,7 @@ void MineralShard::attemptToClaimForPlayer(ClientID clientId, float3 position)
 	{
 		// send message to server
 		NetShared::ClaimedMineralShard info;
-		info.clientId_claimer = clientId;
+		info.clientId_claimer = player->getClientId();
 		info.nrOfMinerals = 1;
 		Client::getInstance()->sendLobbyMessage<NetShared::ClaimedMineralShard>(ClientToServer::LobbyMessage::ClaimedMineralShard, info);
 
@@ -159,23 +159,12 @@ void MineralShard::attemptToClaimForPlayer(ClientID clientId, float3 position)
 
 		bool isOffline = (Client::getInstance()->m_gameState == ClientGameState::offline);
 		if (isOffline) { // offline logic
-			const std::vector<std::shared_ptr<BotPlayer>>* botPlayers = getScene()->getGameObjects<BotPlayer>();
-			bool isLocalPlayer = (clientId == Client::getInstance()->getClientId());
-			if (isLocalPlayer) { // is local player
-				getScene()->getPlayer().addMinerals(1);
-			}
-			else if (botPlayers != nullptr) { // is a bot
-				for (size_t i = 0; i < botPlayers->size(); i++)
-				{
-					if (botPlayers->at(i)->getClientId() == clientId) {
-						botPlayers->at(i)->giveBagScore(1);
-						break;
-					}
-				}
-			}
+			// give score
+			player->giveBagScore(1);
+
 			// dispatch event
 			Event_ClaimedPowerupShard claimEvent;
-			claimEvent.clientId_claimer = clientId;
+			claimEvent.clientId_claimer = player->getClientId();
 			claimEvent.nrOfMinerals = 1;
 			claimEvent.dispatch();
 		}
@@ -276,24 +265,13 @@ void MineralShard::update(double dt)
 
 			// Handle claim logic
 			{
-				// logic for remote player
-				const std::vector<std::shared_ptr<EnemyPlayer>>& enemyPlayers = *getScene()->getGameObjects<EnemyPlayer>();
-				for (size_t i = 0; i < enemyPlayers.size(); i++)
+				const std::vector<ECS_Entity*>& players = getScene()->getECSEntitiesWithComponent<IPlayer>();
+				for (size_t i = 0; i < players.size(); i++)
 				{
-					std::shared_ptr<EnemyPlayer> enemyPlayer = enemyPlayers.at(i);
-					attemptToClaimForPlayer(enemyPlayer->getClientID(), enemyPlayer->getPosition()); // sends message to server on success.
+					IPlayer* player = players[i]->getComponent<IPlayer>();
+					GameObject* object = players[i]->getComponent<GameObject>();
+					attemptToClaimForPlayer(player, object->getPosition());
 				}
-				// logic for bot
-				const std::vector<std::shared_ptr<BotPlayer>>& botPlayers = *getScene()->getGameObjects<BotPlayer>();
-				for (size_t i = 0; i < botPlayers.size(); i++)
-				{
-					std::shared_ptr<BotPlayer> botPlayer = botPlayers.at(i);
-					if (!botPlayer->isDead())
-						attemptToClaimForPlayer(botPlayer->getClientId(), botPlayer->getPosition()); // sends message to server on success.
-				}
-				// logic for local player
-				const PlayerClient& localPlayer = getScene()->getPlayer();
-				attemptToClaimForPlayer(Client::getInstance()->getClientId(), localPlayer.getPosition()); // sends message to server on success.
 			}
 		}
 	}

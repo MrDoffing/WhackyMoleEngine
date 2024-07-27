@@ -756,7 +756,10 @@ bool Client::isAttemptingToConnect() const
 
 ClientID Client::getClientId() const
 {
-	return ServerConnection::getClientId();
+	if (m_gameState == ClientGameState::offline)
+		return 1; // if offline, then host player reserves 1
+	else
+		return ServerConnection::getClientId();
 }
 
 CSteamID Client::getSteamId() const

@@ -433,7 +433,7 @@ void SceneManager::updateNetworkMinerals()
 	{
 		auto found = std::ranges::find_if(*minerals, [mineralEvent, clientId](std::shared_ptr<Mineral> mineral) {
 			return mineral->getNetworkId() == mineralEvent.mineralId
-				&& mineralEvent.playerId != clientId;
+			&& mineralEvent.playerId != clientId;
 			});
 		if (found != minerals->end())
 		{
@@ -1277,11 +1277,19 @@ void SceneManager::startBenchmark()
 
 void SceneManager::createBots(size_t count)
 {
+	/*
+	* Note: This function is only used in offline mode.
+	*/
+	ClientID clientIdCounter = Client::getInstance()->getClientId() + 1; // use client ids after local player
+	TeamColors teamColors;
 	for (size_t i = 0; i < count; i++)
 	{
-		std::shared_ptr<BotPlayer> bot = m_scene.createGameObject<BotPlayer>();
+		ClientID clientId = clientIdCounter++;
+		std::string name = "Bot " + std::to_string(i);
+		float3 color = teamColors.m_colorList[(i + 1) % teamColors.nrOfColors];
+		std::shared_ptr<BotPlayer> bot = std::make_shared<BotPlayer>(clientId, name, color);
+		m_scene.addGameObject(bot);
 		bot->setPosition(m_scene.m_mc->getPlayerSpawnPositions()[rand() % m_scene.m_mc->getPlayerSpawnPositions().size()]); // pick random spawn location
-		//bot->setPosition(m_scene.getPlayer().getPosition());
 	}
 }
 
