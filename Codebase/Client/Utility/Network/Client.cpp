@@ -85,51 +85,7 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 	for (int i = 0; i < playerData.size(); i++)
 	{
 		bool isLocalHost = (playerData.at(i).playerId == getClientId());
-		if (!isLocalHost)
-		{
-
-			bool exists = false;
-			for (int j = 0; j < m_enemies.size(); j++)
-			{
-				if (playerData.at(i).playerId == m_enemies.at(j).id)
-				{
-					exists = true;
-					m_enemies.at(j).pos = playerData.at(i).positions;
-					m_enemies.at(j).health = playerData.at(i).health;
-					m_enemies.at(j).dead = playerData.at(i).dead;
-					m_enemies.at(j).scoreInventory = playerData.at(i).scoreInventory;
-					m_enemies.at(j).scoreBank = playerData.at(i).scoreBank;
-					m_enemies.at(j).dir = playerData.at(i).directions;
-					m_enemies.at(j).rot = playerData.at(i).rotation;
-					m_enemies.at(j).color = playerData.at(i).color;
-					m_enemies.at(j).gd = playerData.at(i).gd;
-					m_enemies.at(j).name = playerData.at(i).playerName;
-					m_enemies.at(j).animation = playerData.at(i).anim;
-					m_enemies.at(j).ping = playerData.at(i).pingTime;
-
-					break;
-				}
-			}
-
-			if (!exists)
-			{
-				Enemy e;
-				e.id = playerData.at(i).playerId;
-				e.isBot = playerData.at(i).isBot;
-				e.name = playerData.at(i).playerName;
-				e.pos = playerData.at(i).positions;
-				e.health = playerData.at(i).health;
-				e.dead = playerData.at(i).dead;
-				e.scoreInventory = playerData.at(i).scoreInventory;
-				e.scoreBank = playerData.at(i).scoreBank;
-				e.rot = playerData.at(i).rotation;
-				e.dir = playerData.at(i).directions;
-				e.color = playerData.at(i).color;
-				e.gd = playerData.at(i).gd;
-				m_enemies.push_back(e);
-			}
-		}
-		else
+		if (isLocalHost)
 		{
 			m_playerHealth = playerData.at(i).health;
 			m_dead = playerData.at(i).dead;
@@ -139,36 +95,36 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 				m_playerScoreBank = playerData.at(i).scoreBank;
 			m_placeInVector = i;
 		}
+		else
+		{
+			auto found = std::ranges::find(m_enemies, playerData.at(i).playerId, &Enemy::id);
+			if (found != m_enemies.end())
+				*found = playerData.at(i);
+			else 
+			{
+				Enemy e;
+				e = playerData.at(i);
+				m_enemies.push_back(e);
+			}
+		}
 	}
 
 	//Remove players not in lobby
-	for (int i = 0; i < m_enemies.size(); i++)
-	{
-		bool exists = false;
-		for (int j = 0; j < playerData.size(); j++)
+	auto isNotInLobby = [&playerData](Enemy enemy)
 		{
-			if (m_enemies.at(i).id == playerData.at(j).playerId)
-				exists = true;
-		}
-
-		if (!exists)
-			m_enemies.erase(m_enemies.begin() + i);
-	}
+			auto found = std::ranges::find(playerData, enemy.id, &PlayerData::playerId);
+			return found == playerData.end();
+		};
+	std::erase_if(m_enemies, isNotInLobby);
 }
 
 bool Client::getPlayerStatsFromID(ClientID serverID, ServerToClient::ScoreBoardData& stats)
 {
-	bool found = false;
-	for (size_t ists = 0; ists < m_playerStats.size(); ists++)
-	{
-		if (m_playerStats[ists].id == serverID)
-		{
-			stats = m_playerStats[ists];
-			found = true;
-			break;
-		}
-	}
-	return found;
+	auto found = std::ranges::find(m_playerStats, serverID, &ServerToClient::ScoreBoardData::id);
+	if (found != m_playerStats.end())
+		stats = *found;
+
+	return found != m_playerStats.end();
 }
 
 ServerToClient::ScoreBoardData Client::getPlayerStats(size_t idx)
@@ -318,8 +274,7 @@ void Client::resetClientInfo()
 
 void Client::resetScoreBoard()
 {
-	for (size_t i = 0; i < m_scoreBoard.size(); i++)
-		m_scoreBoard[i] = ServerToClient::ScoreBoardEntry();
+	std::ranges::fill(m_scoreBoard, ServerToClient::ScoreBoardEntry());
 }
 ServerPacket Client::createServerMessage(ClientToServer::ServerMessage id)
 {
@@ -820,16 +775,8 @@ void Client::depositMinerals(ClientID cidClaimer, int bankId, int nrOfMinerals)
 
 bool Client::isScoreBoardEmpty() const
 {
-	bool isEmpty = true;
-	for (size_t i = 0; i < m_scoreBoard.size(); i++)
-	{
-		if (m_scoreBoard[i].bankedScore > 0 || m_scoreBoard[i].inventoryScore > 0)
-		{
-			isEmpty = false;
-			break;
-		}
-	}
-	return isEmpty;
+	auto isNotEmpty = [](const auto& score) { return score.bankedScore > 0 || score.inventoryScore > 0; };
+	return std::ranges::any_of(m_scoreBoard, isNotEmpty);
 }
 
 void Client::changecolor(float3 color)

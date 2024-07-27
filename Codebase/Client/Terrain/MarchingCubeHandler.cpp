@@ -484,57 +484,14 @@ void MarchingCubeHandler::eraseDecor_sphere(float3 worldPos, float radius)
 
 void MarchingCubeHandler::addDiggHole(float3 worldPos, float radius)
 {
-	/*
-	/	insert sorted /
-	/	Idea is that bigger holes are more interesting to keep,
-	/	before, they had a high chance of suddenly dissapearing if dugg alot.
-	/	Especially with lots of Larrys going around.
-	*/
-
-	/*
-		Idea for future:
-		Could keep a much larger array on cpu side,
-		then cull and only send over as needed to gpu, along with a counter
-
-		Would help if want the regrowth to be much slower.
-	*/
 	radius += m_diggHoleRadiusModifier;
 	float4 newHole = float4(worldPos.x, worldPos.y, worldPos.z, radius);
 
-
-	// sorted insert
-	{
-		// Searching the insertion point
-		auto pred = [](const float4& a, const float4& b) {return a.w > b.w; };
-		auto const insertion_point =
-			std::upper_bound(m_diggHoles.begin(), m_diggHoles.end(), newHole, pred);
-		m_diggHoles.insert(insertion_point, newHole);
-	}
-
-
-
-
-
-	//radius += m_diggHoleRadiusModifier;
-	//auto arr = m_cbuffer_terrainColor.diggHoles;
-	//if (radius < arr[NR_DIGGHOLES - 1].w)
-	//	return;
-
-	//// find first where new radius is greater
-	//int iInsert = 0;
-	//while (radius < arr[iInsert].w)
-	//{
-	//	iInsert++;
-	//}
-
-	//// move back rest
-	//for (int i = NR_DIGGHOLES - 1; i > iInsert; i--)
-	//{
-	//	arr[i] = arr[i - 1];
-	//}
-
-	//// insert
-	//arr[iInsert] = float4(worldPos.x, worldPos.y, worldPos.z, radius);
+	// Searching the insertion point
+	auto greaterRadius = [](const float4& a, const float4& b) {return a.w > b.w; };
+	auto const insertion_point =
+		std::upper_bound(m_diggHoles.begin(), m_diggHoles.end(), newHole, greaterRadius);
+	m_diggHoles.insert(insertion_point, newHole);
 }
 
 
@@ -1912,9 +1869,9 @@ void MarchingCubeHandler::updateCubesPhysicsActive()
 	std::vector<float3> dynamitePositions;
 
 	auto positionGetter = [](const auto& item) -> float3 {return item->getPosition(); };
-	std::ranges::transform(*getScene()->getGameObjects<Dynamite>(),			std::back_inserter(dynamitePositions), positionGetter);
-	std::ranges::transform(*getScene()->getGameObjects<DetonableSticky>(),	std::back_inserter(dynamitePositions), positionGetter);
-	std::ranges::transform(*getScene()->getGameObjects<Rocket>(),			std::back_inserter(dynamitePositions), positionGetter);
+	std::ranges::transform(*getScene()->getGameObjects<Dynamite>(), std::back_inserter(dynamitePositions), positionGetter);
+	std::ranges::transform(*getScene()->getGameObjects<DetonableSticky>(), std::back_inserter(dynamitePositions), positionGetter);
+	std::ranges::transform(*getScene()->getGameObjects<Rocket>(), std::back_inserter(dynamitePositions), positionGetter);
 
 	std::list<int3> newIDs;			// this frame's active IDs
 	const float bombScale = 0.6f;

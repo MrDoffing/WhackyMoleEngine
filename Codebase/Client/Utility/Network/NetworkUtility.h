@@ -617,6 +617,23 @@ struct Enemy
 	GrappleData gd;
 	NetShared::AnimationEvent animation;
 	double ping = 0.;
+
+	Enemy operator=(const PlayerData& playerData)
+	{
+		id = playerData.playerId;
+		isBot = playerData.isBot;
+		name = playerData.playerName;
+		pos = playerData.positions;
+		health = playerData.health;
+		dead = playerData.dead;
+		scoreInventory = playerData.scoreInventory;
+		scoreBank = playerData.scoreBank;
+		rot = playerData.rotation;
+		dir = playerData.directions;
+		color = playerData.color;
+		gd = playerData.gd;
+		return *this;
+	}
 };
 
 //Operator for float3
