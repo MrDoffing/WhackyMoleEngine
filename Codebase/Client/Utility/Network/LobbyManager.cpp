@@ -368,6 +368,7 @@ void LobbyManager::handleChatMessage(CSteamID steamIdSender, DataStream& message
 	case LobbyManager::StartGame:
 		m_lobbyState = LobbyState::Start;
 		if (isLobbyOwner()) {
+			SteamMatchmaking()->SetLobbyJoinable(m_activeLobbyId, false);
 			SteamMatchmaking()->SetLobbyData(m_activeLobbyId, "inMatch", std::to_string(true).c_str()); // bool
 		}
 		break;
@@ -400,6 +401,8 @@ void LobbyManager::message_syncLobbySettings(const NetShared::LobbySettings& set
 
 void LobbyManager::message_startCountdown()
 {
+	SteamMatchmaking()->SetLobbyJoinable(m_activeLobbyId, false);
+
 	DataStream msg;
 	msg << ChatMessageType::StartCountdown;
 	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
@@ -407,6 +410,8 @@ void LobbyManager::message_startCountdown()
 
 void LobbyManager::message_abortCountdown()
 {
+	SteamMatchmaking()->SetLobbyJoinable(m_activeLobbyId, true);
+
 	DataStream msg;
 	msg << ChatMessageType::AbortCountdown;
 	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
@@ -414,6 +419,8 @@ void LobbyManager::message_abortCountdown()
 
 void LobbyManager::message_startGame()
 {
+	SteamMatchmaking()->SetLobbyJoinable(m_activeLobbyId, false);
+
 	DataStream msg;
 	msg << ChatMessageType::StartGame;
 	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());

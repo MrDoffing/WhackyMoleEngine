@@ -1220,11 +1220,11 @@ void LobbyUIState::drawUI()
 
 	if (!isStartingGame)
 	{
-		m_readyButton->render();
-
 		if (showColorOptions)
 			m_colorSelectionSection->render();
 	}
+
+	m_readyButton->render();
 
 	m_playerQueueSection->render(D2D1::Matrix3x2F::Identity());
 
