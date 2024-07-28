@@ -221,7 +221,7 @@ void BotPlayer::evaluateGoal()
 		}
 
 		{ // Evaluate - Depositing at station
-			bool enoughToWin = (m_bagScore + m_bankScore > Client::getInstance()->m_lobbySettings.pointsGoal);
+			bool enoughToWin = (m_bagScore + m_bankScore > Client::getInstance()->getLobbySettings().pointsGoal);
 			float bagScore = pow(scoreParam_bagFactor * float(m_bagScore), scoreParam_bagPower);
 			const std::vector<std::shared_ptr<DepositStation>>* stations = scene->getGameObjects<DepositStation>();
 			for (size_t i = 0; i < stations->size(); i++)

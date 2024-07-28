@@ -1,5 +1,7 @@
 #include "pch.h"
 #include "LobbyManager.h"
+#include "GameplayEvents.h"
+#include "Client.h"
 
 void LobbyManager::OnLobbyCreated(LobbyCreated_t* pCallback)
 {
@@ -211,6 +213,11 @@ LobbyManager::LobbyPlayerInfo* LobbyManager::getLobbyPlayer(CSteamID steamId)
 	return nullptr;
 }
 
+CSteamID LobbyManager::getLobbyOwner() const
+{
+	return SteamMatchmaking()->GetLobbyOwner(m_activeLobbyId);
+}
+
 bool LobbyManager::isLobbyOwner() const
 {
 	return SteamMatchmaking()->GetLobbyOwner(m_activeLobbyId) == SteamUser()->GetSteamID();
@@ -291,6 +298,9 @@ void LobbyManager::syncLobbyMemberInfo()
 
 int LobbyManager::getTeamForNewPlayer() const
 {
+	/*
+	* Get team with fewest members
+	*/
 	TeamColors teamColors;
 	int teamHeadCount[TeamColors::nrOfColors] = { 0 };
 	int fewestTeam = -1;
@@ -302,7 +312,7 @@ int LobbyManager::getTeamForNewPlayer() const
 				teamHeadCount[iTeam]++;
 		}
 		if (fewestTeam == -1 || teamHeadCount[iTeam] < teamHeadCount[fewestTeam])
-			fewestTeam = iTeam;
+			fewestTeam = (int)iTeam;
 	}
 	return fewestTeam;
 }
@@ -365,13 +375,23 @@ void LobbyManager::handleChatMessage(CSteamID steamIdSender, DataStream& message
 	case LobbyManager::AbortCountdown:
 		m_lobbyState = LobbyState::Setup;
 		break;
-	case LobbyManager::StartGame:
-		m_lobbyState = LobbyState::Start;
+	case LobbyManager::Connect: {
+		m_lobbyState = LobbyState::Connecting;
 		if (isLobbyOwner()) {
 			SteamMatchmaking()->SetLobbyJoinable(m_activeLobbyId, false);
+		}
+		Client::getInstance()->networkInitiate();
+		break;
+	}
+	case LobbyManager::StartGame: {
+		m_lobbyState = LobbyState::InGame;
+		if (isLobbyOwner()) {
 			SteamMatchmaking()->SetLobbyData(m_activeLobbyId, "inMatch", std::to_string(true).c_str()); // bool
 		}
+		StartGameEvent event;
+		event.dispatch();
 		break;
+	}
 	default:
 		LOG_MESSAGE("Unhandled message type: " + std::to_string(tempType));
 		break;
@@ -414,6 +434,13 @@ void LobbyManager::message_abortCountdown()
 
 	DataStream msg;
 	msg << ChatMessageType::AbortCountdown;
+	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
+}
+
+void LobbyManager::message_connect()
+{
+	DataStream msg;
+	msg << ChatMessageType::Connect;
 	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
 }
 
@@ -518,7 +545,7 @@ void LobbyManager::update(double dt)
 				float preCountdown = m_countdownTimer;
 				m_countdownTimer = max(m_countdownTimer - (float)dt, 0.f);
 				if (m_countdownTimer == 0.f && preCountdown > 0) {
-					message_startGame();
+					message_connect();
 				}
 				else {
 					// handle countdown abort
@@ -530,6 +557,16 @@ void LobbyManager::update(double dt)
 					}
 					if (!allPlayersReady) {
 						message_abortCountdown();
+					}
+				}
+			}
+			else if (m_lobbyState == LobbyState::Connecting) {
+				// Handle start game (wait until all players have connected)
+				GameServer* gameServer = Client::getInstance()->getGameServer();
+				if (gameServer) {
+					size_t connectedClients = gameServer->getClients().size() + 1; // +1 for host
+					if (connectedClients == m_lobbyPlayers.size()) {
+						message_startGame();
 					}
 				}
 			}

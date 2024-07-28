@@ -20,7 +20,7 @@ void PlayState::calculateTimeLimit(int seconds)
 	}
 
 	// Calculate time for the icon
-	float gameTime = (float)(Client::getInstance()->m_lobbySettings.gameTime * 60);
+	float gameTime = (float)(Client::getInstance()->getLobbySettings().gameTime * 60);
 	if (seconds < m_timeIntervalCounter * (gameTime / 8.0f))
 	{
 		m_timeLimitIcon = std::make_unique<SVGLoader>(GridPosition(GRID_X::X7, GRID_Y::Y1, 40.0f, 40.0f, GRID_POSITION_TYPE::TOP), (L"time" + std::to_wstring(m_timeIntervalCounter) + L"_8.svg"));
@@ -58,7 +58,7 @@ void PlayState::onEvent(const Event* e)
 		if (Client::getInstance()->m_teams)
 			m_playerInformation->updateInformation(CLIENT_ID_NULL, 0, name, inventory, deposit, color, 0);
 
-		m_objectiveText->setText(L"Deposit  " + std::to_wstring(Client::getInstance()->m_lobbySettings.pointsGoal - v->mineralBank) + L" minerals");
+		m_objectiveText->setText(L"Deposit  " + std::to_wstring(Client::getInstance()->getLobbySettings().pointsGoal - v->mineralBank) + L" minerals");
 	}
 	else if (PlayerNearDepositStationEvent::getEventID() == id)
 	{
@@ -569,6 +569,11 @@ PlayState::PlayState() : StateItem("PlayState")
 	}
 }
 
+PlayState::~PlayState()
+{
+	Client::getInstance()->networkShutdown();
+}
+
 void PlayState::init()
 {
 	m_gameWon = false;
@@ -831,7 +836,7 @@ void PlayState::update(double dt)
 		}
 
 		//Larry warning
-		if (Client::getInstance()->m_playerScoreInventory >= MINERAL_AGGRO_COUNT && Client::getInstance()->m_lobbySettings.wormCount > 0)
+		if (Client::getInstance()->m_playerScoreInventory >= MINERAL_AGGRO_COUNT && Client::getInstance()->getLobbySettings().wormCount > 0)
 		{
 			m_larryWarningTimer += dt;
 

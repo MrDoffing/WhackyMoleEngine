@@ -102,9 +102,10 @@ void NetworkState::update(double dt)
 		camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
 	}
 
-	if (Client::getInstance()->m_lobbySettings.seed != NULL && !m_cheeseInitialised)
+	uint32_t seed = Client::getInstance()->getLobbySettings().seed;
+	if (seed != NULL && !m_cheeseInitialised)
 	{
-		srand(Client::getInstance()->m_lobbySettings.seed);
+		srand(seed);
 		//Make cheese
 		uint8_t cheeseSize = 100;
 		m_mc.init(cheeseSize, cheeseSize, cheeseSize, 40);

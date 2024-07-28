@@ -8,6 +8,8 @@
 #include "GameServer.h"
 
 #include "LobbyManager.h"
+#include "GameClient.h"
+#include "GameServer.h"
 
 #define CLIENT_TICK_RATE 60.0
 
@@ -25,6 +27,10 @@ private:
 	~Client();
 
 	LobbyManager m_lobbyManager;
+
+	/* Network Connection */
+	std::unique_ptr<GameServer> m_gameServer;
+	std::unique_ptr<GameClient> m_gameClient;
 
 	// -- General networking variables -
 
@@ -95,8 +101,15 @@ public:
 	void imguiNetworkStats();
 
 	std::string getName() const;
+	const NetShared::LobbySettings& getLobbySettings() const;
 
 	// -- General network functions --
+
+	void networkInitiate();
+	void networkShutdown();
+
+	GameServer* getGameServer() const { return m_gameServer.get(); }
+	GameClient* getGameClient() const { return m_gameClient.get(); }
 
 	// Server Message Functions
 	ServerPacket createServerMessage(ClientToServer::ServerMessage id);
@@ -240,7 +253,7 @@ public:
 	LobbyID m_lobbyId = LOBBY_ID_NULL;
 
 	//Settings for occupied lobby
-	NetShared::LobbySettings m_lobbySettings;
+	//NetShared::LobbySettings m_lobbySettings;
 
 	//Score board (Needs namechange)
 	std::vector<ServerToClient::ScoreBoardData> m_playerStats;

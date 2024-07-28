@@ -883,7 +883,7 @@ void LobbyUIState::update(double dt)
 	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
 	{
 		// Request to leave lobby
-		Client::getInstance()->leaveLobby();
+		Client::getInstance()->getLobbyManager().leaveLobby();
 		Client::getInstance()->m_gameState = ClientGameState::lobbyList;
 	}
 
@@ -1105,7 +1105,7 @@ void LobbyUIState::update(double dt)
 
 	bool isStartingGame =
 		lobbyManager.getLobbyState() == LobbyManager::LobbyState::Countdown ||
-		lobbyManager.getLobbyState() == LobbyManager::LobbyState::Start ||
+		lobbyManager.getLobbyState() == LobbyManager::LobbyState::Connecting ||
 		Client::getInstance()->m_gameState == ClientGameState::loadingGame;
 	if (isStartingGame)
 	{
@@ -1215,7 +1215,7 @@ void LobbyUIState::drawUI()
 
 	bool isStartingGame =
 		lobbyManager.getLobbyState() == LobbyManager::LobbyState::Countdown ||
-		lobbyManager.getLobbyState() == LobbyManager::LobbyState::Start ||
+		lobbyManager.getLobbyState() == LobbyManager::LobbyState::Connecting ||
 		Client::getInstance()->m_gameState == ClientGameState::loadingGame;
 
 	if (!isStartingGame)

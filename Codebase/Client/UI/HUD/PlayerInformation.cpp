@@ -469,7 +469,7 @@ void PlayerInformation::drawTextAndColor(const D2D1::Matrix3x2F& transform)
 	if (m_playerIndex < m_scoreBoardInfo.size()
 		&& m_pickUpTimer > 0.0f
 		&& !Controls::controlDown(Controls::SCOREBOARD)
-		&& !(std::stoi(m_scoreBoardInfo.at(m_playerIndex).deposit.item.getText()) + std::stoi(m_scoreBoardInfo.at(m_playerIndex).inventory.item.getText()) >= Client::getInstance()->m_lobbySettings.pointsGoal))
+		&& !(std::stoi(m_scoreBoardInfo.at(m_playerIndex).deposit.item.getText()) + std::stoi(m_scoreBoardInfo.at(m_playerIndex).inventory.item.getText()) >= Client::getInstance()->getLobbySettings().pointsGoal))
 		m_pickUpText.render(transform);
 }
 
@@ -490,7 +490,7 @@ void PlayerInformation::drawSVG(const D2D1::Matrix3x2F& transform)
 	for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 	{
 		// If number of minerals is enough...
-		if (std::stoi(m_scoreBoardInfo.at(i).deposit.item.getText()) + std::stoi(m_scoreBoardInfo.at(i).inventory.item.getText()) >= Client::getInstance()->m_lobbySettings.pointsGoal)
+		if (std::stoi(m_scoreBoardInfo.at(i).deposit.item.getText()) + std::stoi(m_scoreBoardInfo.at(i).inventory.item.getText()) >= Client::getInstance()->getLobbySettings().pointsGoal)
 		{
 			int enemy = 0;
 			if (m_playerIndex == 0 && m_scoreBoardInfo.size() > 1)

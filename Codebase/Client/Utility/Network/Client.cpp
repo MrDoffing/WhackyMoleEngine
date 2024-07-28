@@ -67,6 +67,38 @@ std::string Client::getName() const
 	return std::string(SteamFriends()->GetPersonaName());
 }
 
+const NetShared::LobbySettings& Client::getLobbySettings() const
+{
+	return m_lobbyManager.getLobbySettings();
+}
+
+void Client::networkInitiate()
+{
+	if (m_lobbyManager.isLobbyOwner()) {
+		// initiate network host
+		m_gameServer = std::make_unique<GameServer>();
+		m_gameServer->initialize(); // open listen socket
+	}
+	else {
+		// initiate network client
+		m_gameClient = std::make_unique<GameClient>();
+		CSteamID lobbyOwner = m_lobbyManager.getLobbyOwner();
+		m_gameClient->connect(lobbyOwner);
+	}
+}
+
+void Client::networkShutdown()
+{
+	if (m_gameServer) {
+		m_gameServer->shutdown();
+		m_gameServer.reset();
+	}
+	if (m_gameClient) {
+		m_gameClient->disconnect();
+		m_gameClient.reset();
+	}
+}
+
 void Client::handlePlayerData(std::vector<PlayerData> playerData)
 {
 	//Create info string for lobby list
@@ -522,8 +554,8 @@ void Client::onMessage(int id, DataStream receivedPacket)
 	}
 	else if (type == ServerToClient::packageType::LobbySettings)
 	{
-		receivedPacket >> m_lobbySettings;
-		m_teams = m_lobbySettings.teams;
+		//receivedPacket >> m_lobbySettings;
+		//m_teams = m_lobbySettings.teams;
 	}
 	else if (type == ServerToClient::packageType::Chat)
 	{
@@ -573,9 +605,9 @@ void Client::onMessage(int id, DataStream receivedPacket)
 	else if (type == ServerToClient::packageType::SpectateLobby)
 	{
 		receivedPacket >> m_lobbyId;
-		receivedPacket >> m_lobbySettings;
+		//receivedPacket >> m_lobbySettings;
 
-		m_teams = m_lobbySettings.teams;
+		//m_teams = m_lobbySettings.teams;
 
 		m_clientType = ClientPlayerType::Spectator;
 
@@ -797,6 +829,11 @@ void Client::update(double dt)
 			m_gameState = ClientGameState::lobby;
 		}
 	}
+
+	if (m_gameServer)
+		m_gameServer->update(dt);
+	if (m_gameClient)
+		m_gameClient->update(dt);
 }
 
 void Client::tick()

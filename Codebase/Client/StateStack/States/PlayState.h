@@ -158,6 +158,7 @@ private:
 
 public:
 	PlayState();
+	~PlayState();
 
 	void init() override;
 	void update(double dt) override;

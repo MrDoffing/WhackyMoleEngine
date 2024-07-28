@@ -19,7 +19,7 @@ void SpectateState::calculateTimeLimit(int seconds)
 	}
 
 	// Calculate time for the icon
-	float gameTime = (float)(Client::getInstance()->m_lobbySettings.gameTime * 60);
+	float gameTime = (float)(Client::getInstance()->getLobbySettings().gameTime * 60);
 	if (seconds < m_timeIntervalCounter * (gameTime / 8.0f))
 	{
 		m_timeLimitIcon = std::make_unique<SVGLoader>(GridPosition(GRID_X::X7, GRID_Y::Y1, 40.0f, 40.0f, GRID_POSITION_TYPE::TOP), (L"time" + std::to_wstring(m_timeIntervalCounter) + L"_8.svg"));

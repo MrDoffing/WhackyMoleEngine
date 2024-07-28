@@ -87,8 +87,9 @@ void MatchMusicManager::update(double dt)
 		switchTrackMode(TrackMode::Hurry);
 	}
 	else {
-		int pointsToWin = Client::getInstance()->m_lobbySettings.pointsGoal;
-		if (Client::getInstance()->m_lobbySettings.teams) { // is teams
+		const NetShared::LobbySettings& lobbySettings = Client::getInstance()->getLobbySettings();
+		int pointsToWin = lobbySettings.pointsGoal;
+		if (lobbySettings.teams) { // is teams
 			struct TeamScore {
 				float3 teamColor;
 				int bankScore = 0;

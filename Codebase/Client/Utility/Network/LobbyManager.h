@@ -4,9 +4,6 @@
 #include "isteamuser.h"
 #include "LobbyCommon.h"
 
-//#include "GameClient.h"
-//#include "GameServer.h"
-
 typedef CSteamID CLobbyID;
 
 class LobbyManager
@@ -20,13 +17,15 @@ public:
 		SyncLobbySettings,
 		StartCountdown,
 		AbortCountdown,
+		Connect,
 		StartGame
 	};
 
 	enum LobbyState {
 		Setup,
 		Countdown,
-		Start
+		Connecting,
+		InGame
 	};
 
 	struct LobbyPlayerInfo {
@@ -46,10 +45,6 @@ public:
 	};
 
 private:
-
-	/* Network Connection */
-	//std::unique_ptr<GameServer> m_gameServer;
-	//std::unique_ptr<GameClient> m_gameClient;
 
 	/* Lobby */
 	std::string m_lobbyName;
@@ -72,8 +67,6 @@ private:
 	STEAM_CALLBACK(LobbyManager, OnPersonaStateChange, PersonaStateChange_t);
 	STEAM_CALLBACK(LobbyManager, OnLobbyChatMsg, LobbyChatMsg_t);
 
-	bool isLobbyOwner() const;
-
 	void updateLobbyMembers();
 	void syncLobbyMemberInfo();
 
@@ -88,6 +81,7 @@ private:
 	void message_syncLobbySettings(const NetShared::LobbySettings& settings);
 	void message_startCountdown();
 	void message_abortCountdown();
+	void message_connect();
 	void message_startGame();
 
 	/* ---------------------- */
@@ -101,6 +95,8 @@ public:
 
 	CSteamID getSteamId() const;
 
+	CSteamID getLobbyOwner() const;
+	bool isLobbyOwner() const;
 	bool isInLobby() const;
 	const std::vector<LobbyPlayerInfo>& getLobbyPlayers() const;
 

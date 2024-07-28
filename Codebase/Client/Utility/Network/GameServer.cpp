@@ -51,14 +51,6 @@ void GameServer::update(double dt)
 	ServerManagerP2P::update(dt);
 	Profiler::stop();
 
-	//Run updates for the lobbies
-	Profiler::start("lobby->run");
-	//for (size_t i = 0; i < m_lobbys.size(); i++)
-	//{
-	//	m_lobbys.at(i)->run();
-	//}
-	Profiler::stop();
-
 	imguiProperties();
 }
 
