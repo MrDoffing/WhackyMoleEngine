@@ -10,6 +10,7 @@
 #include "AudioController.h"
 #include "DetonableSticky.h"
 #include "Rocket.h"
+#include "MagneticBomb.h"
 #include <span>
 #include <numeric>
 
@@ -1872,6 +1873,7 @@ void MarchingCubeHandler::updateCubesPhysicsActive()
 	std::ranges::transform(*getScene()->getGameObjects<Dynamite>(), std::back_inserter(dynamitePositions), positionGetter);
 	std::ranges::transform(*getScene()->getGameObjects<DetonableSticky>(), std::back_inserter(dynamitePositions), positionGetter);
 	std::ranges::transform(*getScene()->getGameObjects<Rocket>(), std::back_inserter(dynamitePositions), positionGetter);
+	std::ranges::transform(*getScene()->getGameObjects<MagneticBomb>(), std::back_inserter(dynamitePositions), positionGetter);
 
 	std::list<int3> newIDs;			// this frame's active IDs
 	const float bombScale = 0.6f;
