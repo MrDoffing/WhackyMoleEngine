@@ -145,8 +145,6 @@ void Dynamite::explode()
 
 	float3 explosionPosition = getPosition();
 
-	scene->m_mc->damageSphere(explosionPosition, m_blastRadius, 0.5f);
-
 	// Destroy the terrain
 	std::array<float, (UINT8)VoxelSubType::LENGTH> destruction = { 0 };
 	scene->m_mc->damageSphere(explosionPosition, m_blastRadius, 0.5f, destruction);
@@ -238,16 +236,7 @@ void Dynamite::explode()
 			if (bombDistanceToMineral <= m_blastRadius - mineralExplosionErrorPadding)
 			{
 				//giveMineralToPlayer(3);
-
-				//int nrMinerals = (int)ceil(minerals->at(m)->getHealth() / 10.0f);
-				//Client::getInstance()->createDrop(minerals->at(m)->getPosition(), nrMinerals);
-				//minerals->at(m)->takeDamage(40);
-
-				int nrMinerals = minerals->at(m)->getRemainingShards();
-				minerals->at(m)->spawnShards(min(nrMinerals, 5));
-				//Client::getInstance()->createDrop(minerals->at(m)->getPosition(), nrMinerals); // TODO: replace to spawn mineral shards
-				//minerals->at(m)->takeDamage((int)ceil(minerals->at(m)->getHealth())); // kill
-				minerals->at(m)->takeDamage(50); // kill
+				minerals->at(m)->takeDamageAndSpawnShards(50); 
 			}
 		}
 		Profiler::stop();

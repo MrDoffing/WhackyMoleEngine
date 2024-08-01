@@ -87,7 +87,8 @@ public:
 	NetworkID getNetworkId() const;
 
 
-	void takeDamage(int damage, bool networkDamage = false);
+	int takeDamage(int damage, bool networkDamage = false);
+	int takeDamageAndSpawnShards(int damage, bool networkDamage = false);
 	void damageMineralModel(int damage);
 	virtual void initLight();
 	float3 getColor() const;
