@@ -222,7 +222,7 @@ void PlayerClient::onInitilization()
 	m_depositEffect.init();
 
 	PlayerLoadoutInfo& loadoutInfo = Client::getInstance()->getPlayerLoadoutInfo();
-	m_explosionTool = CreateExplosionTool(ExplosionToolType::DetonableSticky);
+	m_explosionTool = CreateExplosionTool(loadoutInfo.m_explosionToolType);
 	m_explosionTool->link(getScene());
 	m_explosionTool->onInitilization();
 	m_movementTool = CreateMovementTool(loadoutInfo.m_movementToolType, *this, *m_playerState);
