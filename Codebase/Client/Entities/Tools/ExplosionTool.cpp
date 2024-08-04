@@ -5,6 +5,7 @@
 #include "DynamiteThrower.h"
 #include "StickyThrower.h"
 #include "RocketThrower.h"
+#include "MagneticThrower.h"
 
 DirectX::BoundingBox ExplosionTool::getLocalBoundingBox() const
 {
@@ -38,6 +39,9 @@ std::unique_ptr<ExplosionTool> CreateExplosionTool(ExplosionToolType toolType)
 		break;
 	case ExplosionToolType::RocketLauncher:
 		toolPtr = std::make_unique<RocketThrower>();
+		break;
+	case ExplosionToolType::MagneticBomb:
+		toolPtr = std::make_unique<MagneticThrower>();
 		break;
 	}
 
