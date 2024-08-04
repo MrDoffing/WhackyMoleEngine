@@ -49,7 +49,7 @@ MagneticBomb::MagneticBomb() : GameObject(Identifier::GetClassID<MagneticBomb>()
 	m_currentColor = m_color;
 	m_flashColor = float3(1.0f, 0.25f, 0.25f);
 
-	m_tickDamageTimer.setDuration(0.1);
+	m_tickDamageTimer.setDuration(0.25);
 	m_tickDamageTimer.setlooping(true);
 	m_tickDamageTimer.setCallback([this]() {this->tickDamageMinerals(); });
 
