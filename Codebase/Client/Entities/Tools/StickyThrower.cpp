@@ -110,40 +110,51 @@ void StickyThrower::updateInteraction(double dt)
 		return;
 	Scene& scene = *getScene();
 
-	std::shared_ptr<GameObject> heldDynamite = scene.getGameObject(m_heldDynamiteInstanceID);
-	bool explodedBeforeThrow = (m_heldDynamiteInstanceID != INSTANCE_ID_NULL && heldDynamite.get() == nullptr);
+	std::vector<std::shared_ptr<GameObject>> heldDynamites;
+	for (InstanceID id : m_heldDynamiteInstanceID)
+		heldDynamites.push_back(scene.getGameObject(id));
 
-	switch (m_state)
+	//bool explodedBeforeThrow = (m_heldDynamiteInstanceID != INSTANCE_ID_NULL && heldDynamite.get() == nullptr);
+
+	
+	if (Controls::controlReleased(Controls::THROW)) 
 	{
-	case StickyThrower::BombState::Inactive:	
-		// Initiate throw
-		if (mayThrow() && Controls::controlPressed(Controls::THROW)) {
-			m_heldDynamiteInstanceID = createDynamite();
-			m_state = BombState::Held;
-		}
-		break;
-	case StickyThrower::BombState::Held:
-		// Cook dynamite
-		updateHeldDynamite(heldDynamite);
-		if (!Controls::controlDown(Controls::THROW))
+		if (mayThrow() && m_buttonDownTimer < m_buttonDownExplodeTime)
 		{
-			// Throw dynamite
+			m_heldDynamiteInstanceID.push_back(createDynamite());
+			std::shared_ptr<GameObject> heldDynamite = scene.getGameObject(m_heldDynamiteInstanceID.back());
 			throwDynamite(heldDynamite);
+			m_bombsAlive = true;
 			m_state = BombState::Alive;
+			m_throwTimer = m_throwCooldown; // start cooldown
 		}
-		break;
-	case StickyThrower::BombState::Alive:
-		// Detonate dynamite
+
+		m_buttonDownTimer = 0.0f;
+	}
+	
+	 if (m_bombsAlive)
+	 {
+		// Detonate dynamites
 		if (Controls::controlDown(Controls::THROW))
 		{
-			m_throwTimer = m_throwCooldown; // start cooldown
-			explodeDynamite(heldDynamite);
-			// reset state
-			m_heldDynamiteInstanceID = INSTANCE_ID_NULL;
-			m_state = BombState::Inactive;
+			m_buttonDownTimer += dt;
+			if (m_buttonDownTimer > m_buttonDownExplodeTime)
+			{
+				std::shared_ptr<GameObject> heldDynamite = scene.getGameObject(m_heldDynamiteInstanceID.front());	
+				explodeDynamite(heldDynamite);
+				m_heldDynamiteInstanceID.erase(m_heldDynamiteInstanceID.begin());
+				m_buttonDownExplodeTime += m_explosionIntervalTime;
+				m_explosionIntervalTime *= 0.92;
+
+				if (m_heldDynamiteInstanceID.size() == 0)
+				{
+					m_bombsAlive = false;
+					m_buttonDownExplodeTime = m_buttonDownExplodeTimeOriginal;
+					m_explosionIntervalTime = m_explosionIntervalTimeOriginal;
+				}
+			}
 		}
-		break;
-	}
+	 } 
 }
 
 void StickyThrower::reset()
@@ -152,15 +163,17 @@ void StickyThrower::reset()
 		return;
 	Scene& scene = *getScene();
 
-	if (m_heldDynamiteInstanceID != INSTANCE_ID_NULL) {
-		std::shared_ptr<GameObject> heldDynamite = scene.getGameObject(m_heldDynamiteInstanceID);
-		if (heldDynamite.get()) {
+	for (InstanceID id : m_heldDynamiteInstanceID)
+	{
+		std::shared_ptr<GameObject> heldDynamite = scene.getGameObject(id);
+		if (heldDynamite.get())
+		{
 			//explodeDynamite(heldDynamite);
 			heldDynamite->markForDeletion();
 		}
 	}
 	m_state = BombState::Inactive;
-	m_heldDynamiteInstanceID = INSTANCE_ID_NULL;
+	m_heldDynamiteInstanceID.clear();
 	m_throwTimer = 0.f;
 }
 

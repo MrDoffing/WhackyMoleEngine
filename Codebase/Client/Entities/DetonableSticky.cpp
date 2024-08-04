@@ -348,13 +348,13 @@ void DetonableSticky::init(ClientID clientIdOwner)
 {
 	m_owner = clientIdOwner;
 
-	//m_blastForce = 600.f;
-	//m_blastRadius = 0.85f;
-	//m_blastDamage = 80;
+	m_blastForce = 600.f;
+	m_blastRadius = 0.85f;
+	m_blastDamage = 80;
 
-	m_blastForce = 900.f;
-	m_blastRadius = 1.3f;
-	m_blastDamage = 120;
+	//m_blastForce = 900.f;
+	//m_blastRadius = 1.3f;
+	//m_blastDamage = 120;
 
 	if (isHost()) {
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Init, ClientToServer::Clients);
@@ -521,10 +521,10 @@ void DetonableSticky::update(double dt)
 				float tickPitch = Lerp<float>(0.5f, 2.f, Clamp<float>(blastProc, 0, 1));
 				float tickVolume = Lerp<float>(2.f, 4.f, Clamp<float>(blastProc, 0, 1));
 				if (isHost()) {
-					AudioController::getInstance()->quickPlay(tickSound, tickVolume, tickPitch);
+					//AudioController::getInstance()->quickPlay(tickSound, tickVolume, tickPitch);
 				}
 				else {
-					AudioController::getInstance()->quickPlay3D(tickSound, getPosition(), tickVolume, tickPitch);
+					//AudioController::getInstance()->quickPlay3D(tickSound, getPosition(), tickVolume, tickPitch);
 				}
 				m_tickFlipBit = !m_tickFlipBit;
 			}

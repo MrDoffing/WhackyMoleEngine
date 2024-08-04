@@ -58,7 +58,7 @@ private:
 	// Particles
 	std::shared_ptr<ParticleSystem> m_explosionParticles;
 	std::shared_ptr<ParticleSystem> m_fuseParticles;
-	std::string m_particleName = "explosionV2";
+	std::string m_particleName = "explosion_cluster";
 
 	// fuse
 	DrawableMesh m_fuse;
