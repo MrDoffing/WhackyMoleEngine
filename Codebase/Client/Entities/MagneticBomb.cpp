@@ -407,10 +407,15 @@ void MagneticBomb::update(double dt)
 	if (m_ignited)
 	{
 		m_detonationCountDown.update();
-		m_tickDamageTimer.update();
+		if (isHost())
+		{
+			m_tickDamageTimer.update();
+		}
+
 		updateFlash();
-		seekMinerals();
-		updateMovement(dt); // after seekMinerals
+		seekMinerals();	 // for visual effect and movement
+		if (isHost())
+			updateMovement(dt); // after seekMinerals
 
 		if (isHost() && m_detonationCountDown.getTriggered()) // only host is allowed to explode by logic. Explode method will send message to clients to explode.
 			explode();
@@ -431,20 +436,22 @@ void MagneticBomb::update(double dt)
 			m_fuseParticles->lookTo(fuseTipNormal);
 		}
 
-
-		auto inRange = [position = getPosition(), radius = m_blastRadius](const auto& obj)
-			{ return float3::Distance(obj->getPosition(), position) < radius; };
-
-		for (auto mineral : *getScene()->getGameObjects<MineralShard>())
+		if (isHost())
 		{
-			if (inRange(mineral))
+			auto inRange = [position = getPosition(), radius = m_blastRadius](const auto& obj)
+				{ return float3::Distance(obj->getPosition(), position) < radius; };
+
+			for (auto mineral : *getScene()->getGameObjects<MineralShard>())
 			{
-				mineral->wakeUp();
-				float3 dir = getPosition() - mineral->getPosition();
-				dir.Normalize();
-				const float attractSpeed = 0.04f;
-				mineral->move(dir * attractSpeed);			// bug: pulls through terrain
-				//mineral->setPosition(getPosition());
+				if (inRange(mineral))
+				{
+					mineral->wakeUp();
+					float3 dir = getPosition() - mineral->getPosition();
+					dir.Normalize();
+					const float attractSpeed = 0.04f;
+					mineral->move(dir * attractSpeed);			// bug: pulls through terrain
+					//mineral->setPosition(getPosition());
+				}
 			}
 		}
 	}
@@ -566,7 +573,7 @@ void MagneticBomb::updateMovement(float dt)
 	const int nrTargets = max(m_targetMinerals.size(), 1);
 	physx::PxRigidDynamic* actor = static_cast<physx::PxRigidDynamic*>(getActor());
 
-	actor->setActorFlag(physx::PxActorFlag::eDISABLE_GRAVITY,  0 < nrTargets);
+	actor->setActorFlag(physx::PxActorFlag::eDISABLE_GRAVITY, 0 < nrTargets);
 
 	// drag / slowdown
 	const physx::PxVec3 vel = actor->getLinearVelocity();
