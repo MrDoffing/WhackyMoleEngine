@@ -74,6 +74,7 @@ private:
 	// Magnetic stuff
 	CallbackTimer m_tickDamageTimer;
 	std::vector<std::weak_ptr<Mineral>> m_targetMinerals;
+	bool m_hasSlowed = false;
 
 	void setExplosionParticles();
 	void _draw(const float4x4& matrix) override;
@@ -81,7 +82,8 @@ private:
 	void onInternalMessage(int type, DataStream& message) override;
 	void updateFlash();
 	void seekMinerals();
-	void tickDamageMinerals();
+	void updateMovement(float dt);
+	void tickDamageMinerals();	// mostly experiment how it would go. I'm leaning more toward one larger explosion, then maybe a time-looped gathering
 protected:
 	//Network ID of client throwing the bomb
 	ClientID m_owner = CLIENT_ID_NULL;

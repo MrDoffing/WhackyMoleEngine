@@ -266,7 +266,7 @@ void MarchingCubeHandler::initTerrainColorData()
 	m_cbuffer_terrainColor.mapHeight = getScale().y;
 	m_cbuffer_terrainColor.maxLayers = 10;		// todo: set in settings
 	m_cbuffer_terrainColor.detailSetting = 1;	// todo: set in settings
-	m_cbuffer_terrainColor.coloringSetting = 7; // temp?
+	m_cbuffer_terrainColor.coloringSetting = 2; // temp? 7  for greener
 
 	std::ranges::fill(std::span(m_cbuffer_terrainColor.diggHoles), float4{ 0.f });
 	m_cbuffer_terrainColor.updateBuffer();

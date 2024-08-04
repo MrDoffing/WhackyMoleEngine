@@ -1,4 +1,5 @@
 #include "pch.h"
+#include <numeric>
 #include "MagneticBomb.h"
 #include "Graphics.h"
 #include "Profiler.h"
@@ -101,7 +102,7 @@ void MagneticBomb::_draw(const float4x4& matrix)
 	m_mesh.draw(matrix);
 	m_fuse.draw(matrix);
 
-		if (m_ignited)	// improve state descriptions and replace? 
+	if (m_ignited)	// improve state descriptions and replace? 
 	{
 		DebugDrawLineBatch batch;
 		for (const auto weakMineral : m_targetMinerals)
@@ -323,7 +324,7 @@ void MagneticBomb::init(ClientID clientIdOwner)
 	m_owner = clientIdOwner;
 
 	m_blastForce = 700.f;
-	m_blastRadius = 1.5f;
+	m_blastRadius = 1.f;
 	m_blastDamage = 90;
 
 
@@ -408,6 +409,8 @@ void MagneticBomb::update(double dt)
 		m_detonationCountDown.update();
 		m_tickDamageTimer.update();
 		updateFlash();
+		seekMinerals();
+		updateMovement(dt); // after seekMinerals
 
 		if (isHost() && m_detonationCountDown.getTriggered()) // only host is allowed to explode by logic. Explode method will send message to clients to explode.
 			explode();
@@ -440,11 +443,10 @@ void MagneticBomb::update(double dt)
 				float3 dir = getPosition() - mineral->getPosition();
 				dir.Normalize();
 				const float attractSpeed = 0.04f;
-				mineral->move(dir * attractSpeed);
+				mineral->move(dir * attractSpeed);			// bug: pulls through terrain
 				//mineral->setPosition(getPosition());
 			}
 		}
-		seekMinerals();
 	}
 }
 
@@ -541,21 +543,53 @@ void MagneticBomb::updateFlash()
 
 void MagneticBomb::seekMinerals()
 {
-	const float range = m_blastRadius;
-
 	std::erase_if(m_targetMinerals, [](std::weak_ptr<Mineral>& ptr) {return ptr.expired(); });
 
 	for (const auto& mineral : *getScene()->getGameObjects<Mineral>())
 	{
-		const bool isInRange = float3::Distance(getPosition(), mineral->getPosition()) < range;
+		const bool isInRange = float3::Distance(getPosition(), mineral->getPosition()) < m_blastRadius;
 		if (isInRange)
 			xtd::uniquePushBack(m_targetMinerals, mineral, &std::weak_ptr<Mineral>::lock);	// compare weak_ptr.lock() == shared_ptr
 	}
 
+}
 
+void MagneticBomb::updateMovement(float dt)
+{
 	// temp
-	if (m_targetMinerals.size() > 3)
-		physicsActive(false);
+	if (!m_targetMinerals.empty())
+		m_hasSlowed = true;
+
+	if (!m_hasSlowed)
+		return;
+
+	const int nrTargets = max(m_targetMinerals.size(), 1);
+	physx::PxRigidDynamic* actor = static_cast<physx::PxRigidDynamic*>(getActor());
+
+	actor->setActorFlag(physx::PxActorFlag::eDISABLE_GRAVITY,  0 < nrTargets);
+
+	// drag / slowdown
+	const physx::PxVec3 vel = actor->getLinearVelocity();
+	const float dragCoefficient = 5;
+	const float dragFactor = (1.f - (1.f / pow(2, nrTargets))) * dt * dragCoefficient;
+	const physx::PxVec3 drag = -vel * dragFactor;
+	actor->addForce(drag, physx::PxForceMode::Enum::eVELOCITY_CHANGE);
+
+	// appoach mean. had in mind a semi-boids kinda thing.
+	if (nrTargets > 1)
+	{
+		const float3 sumPos = std::accumulate(m_targetMinerals.begin(), m_targetMinerals.end(), float3{ 0.f },
+			[](float3 sum, const auto& element) {return element.lock()->getPosition() + sum; });
+		const float3 meanPos = sumPos / nrTargets;
+		const float3 toMean = meanPos - getPosition();
+		addForce(toMean * 1, physx::PxForceMode::Enum::eACCELERATION);
+	}
+
+	// Alt: I also had in mind something similar to the pokéball throw. 
+	// as in 
+	// 1. normal throw, 
+	// 2. bounce away while slowing in air
+	// 3. then send laser-ish that sucks up minerals around
 }
 
 void MagneticBomb::tickDamageMinerals()

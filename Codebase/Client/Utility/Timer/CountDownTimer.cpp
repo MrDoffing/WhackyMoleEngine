@@ -31,6 +31,7 @@ void CountdownTimer::setLooping(bool looping)
 	m_looping = looping;
 }
 
+// comment: Be careful of updating twice in an update, in a looping timer this will reset m_triggered.
 bool CountdownTimer::update()
 {
 	if (!m_active)
