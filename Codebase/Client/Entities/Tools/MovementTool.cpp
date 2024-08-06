@@ -11,6 +11,22 @@ DirectX::BoundingBox MovementTool::getLocalBoundingBox() const
 	return DirectX::BoundingBox();
 }
 
+bool MovementTool::isEquipped() const
+{
+	return m_isEquipped;
+}
+
+void MovementTool::setEquipped(bool equipped)
+{
+	if (m_isEquipped != equipped) {
+		m_isEquipped = equipped;
+		if (m_isEquipped)
+			onEquipped();
+		else
+			onUnequipped();
+	}
+}
+
 MovementToolType MovementTool::getToolType() const
 {
 	return m_toolType;
@@ -24,6 +40,13 @@ CharacterController& MovementTool::getController() const
 GameObject& MovementTool::getObject() const
 {
 	return m_controller.getObject();
+}
+
+void MovementTool::update(double dt)
+{
+	GameObject::update(dt);
+	if (isEquipped())
+		updateInteraction(dt);
 }
 
 PlayerState& MovementTool::getPlayerState() const

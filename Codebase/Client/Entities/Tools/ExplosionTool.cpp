@@ -6,9 +6,32 @@
 #include "StickyThrower.h"
 #include "RocketThrower.h"
 
+void ExplosionTool::update(double dt)
+{
+	GameObject::update(dt);
+	if (isEquipped())
+		updateInteraction(dt);
+}
+
 DirectX::BoundingBox ExplosionTool::getLocalBoundingBox() const
 {
 	return DirectX::BoundingBox();
+}
+
+bool ExplosionTool::isEquipped() const
+{
+	return m_isEquipped;
+}
+
+void ExplosionTool::setEquipped(bool equipped)
+{
+	if (m_isEquipped != equipped) {
+		m_isEquipped = equipped;
+		if (m_isEquipped)
+			onEquipped();
+		else
+			onUnequipped();
+	}
 }
 
 ExplosionToolType ExplosionTool::getToolType() const

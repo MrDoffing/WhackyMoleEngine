@@ -11,8 +11,8 @@ Controls::Controls()
 	m_defaultBindings[ControlFunction::RIGHT].m_keyboardKey = DirectX::Keyboard::Keys::D;
 	m_defaultBindings[ControlFunction::JUMP].m_keyboardKey = DirectX::Keyboard::Keys::Space;
 	m_defaultBindings[ControlFunction::GRAPPLE].m_keyboardKey = DirectX::Keyboard::Keys::E;
-	m_defaultBindings[ControlFunction::THROW].m_keyboardKey = DirectX::Keyboard::Keys(-1);
-	m_defaultBindings[ControlFunction::DIG].m_keyboardKey = DirectX::Keyboard::Keys(-1);
+	m_defaultBindings[ControlFunction::SECONDARY].m_keyboardKey = DirectX::Keyboard::Keys(-1);
+	m_defaultBindings[ControlFunction::PRIMARY].m_keyboardKey = DirectX::Keyboard::Keys(-1);
 	m_defaultBindings[ControlFunction::SCAN].m_keyboardKey = DirectX::Keyboard::Keys::Q;
 	m_defaultBindings[ControlFunction::ACTIVATEPOWERUP].m_keyboardKey = DirectX::Keyboard::Keys::R;
 	m_defaultBindings[ControlFunction::INTERACT].m_keyboardKey = DirectX::Keyboard::Keys::F;
@@ -25,8 +25,8 @@ Controls::Controls()
 	m_defaultBindings[ControlFunction::RIGHT].m_mouseButton = IO::MouseButton(-1);
 	m_defaultBindings[ControlFunction::JUMP].m_mouseButton = IO::MouseButton(-1);
 	m_defaultBindings[ControlFunction::GRAPPLE].m_mouseButton = IO::MouseButton::MIDDLE;
-	m_defaultBindings[ControlFunction::THROW].m_mouseButton = IO::MouseButton::RIGHT;
-	m_defaultBindings[ControlFunction::DIG].m_mouseButton = IO::MouseButton::LEFT;
+	m_defaultBindings[ControlFunction::SECONDARY].m_mouseButton = IO::MouseButton::RIGHT;
+	m_defaultBindings[ControlFunction::PRIMARY].m_mouseButton = IO::MouseButton::LEFT;
 	m_defaultBindings[ControlFunction::SCAN].m_mouseButton = IO::MouseButton(-1);
 	m_defaultBindings[ControlFunction::ACTIVATEPOWERUP].m_mouseButton = IO::MouseButton(-1);
 	m_defaultBindings[ControlFunction::INTERACT].m_mouseButton = IO::MouseButton(-1);
@@ -39,8 +39,8 @@ Controls::Controls()
 	m_defaultBindings[ControlFunction::RIGHT].m_gamePadButton = GamePadButton::EMPTY;
 	m_defaultBindings[ControlFunction::JUMP].m_gamePadButton = GamePadButton::A;
 	m_defaultBindings[ControlFunction::GRAPPLE].m_gamePadButton = GamePadButton::LB;
-	m_defaultBindings[ControlFunction::THROW].m_gamePadButton = GamePadButton::LT;
-	m_defaultBindings[ControlFunction::DIG].m_gamePadButton = GamePadButton::RT;
+	m_defaultBindings[ControlFunction::SECONDARY].m_gamePadButton = GamePadButton::LT;
+	m_defaultBindings[ControlFunction::PRIMARY].m_gamePadButton = GamePadButton::RT;
 	m_defaultBindings[ControlFunction::SCAN].m_gamePadButton = GamePadButton::RS;
 	m_defaultBindings[ControlFunction::ACTIVATEPOWERUP].m_gamePadButton = GamePadButton::RB;
 	m_defaultBindings[ControlFunction::INTERACT].m_gamePadButton = GamePadButton::X;
@@ -126,14 +126,14 @@ bool Controls::controlDown(ControlFunction function)
 
 bool Controls::controlUp(ControlFunction function)
 {
-	if (IO::get()->keyUp(m_this.m_bindings[function].m_keyboardKey) || IO::get()->mouseUp(m_this.m_bindings[function].m_mouseButton))
+	if (!m_this.m_usingGamePad
+		&& (IO::get()->keyUp(m_this.m_bindings[function].m_keyboardKey) || m_this.m_bindings[function].m_keyboardKey == DirectX::Keyboard::Keys(-1))
+		&& (IO::get()->mouseUp(m_this.m_bindings[function].m_mouseButton) || m_this.m_bindings[function].m_mouseButton == IO::MouseButton(-1)))
 	{
-		m_this.m_usingGamePad = false;
 		return true;
 	}
-	else if (GP::getInstance()->gamePadUp(m_this.m_bindings[function].m_gamePadButton))
+	else if (m_this.m_usingGamePad && GP::getInstance()->gamePadUp(m_this.m_bindings[function].m_gamePadButton))
 	{
-		m_this.m_usingGamePad = true;
 		return true;
 	}
 	return false;
