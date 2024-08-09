@@ -27,6 +27,17 @@ private:
 	float m_drillTimer = 0.f;
 	float m_shakeTimer = 0.f;
 
+	SoundEntity m_drillMining;
+	SoundEntity m_drillRev;
+	SoundEntity m_drillRunning;
+	SoundEntity m_drillStart;
+
+	Timer m_hitTimer;
+	Timer m_revTimer;
+	bool m_startRevTimer;
+	const double m_minningResetTime = 1.0;
+	const double m_revStartTime = 0.463;
+
 private:
 
 	void setAnimation(AnimationId id);

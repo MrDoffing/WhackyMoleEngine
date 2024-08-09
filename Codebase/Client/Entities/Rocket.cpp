@@ -72,6 +72,9 @@ void Rocket::_update(double dt)
 	// Light
 	m_light.setPosition(getPosition());
 	m_light.draw();
+
+	// Sound
+	m_flyingSound.setPosition(getPosition());
 }
 
 void Rocket::InitPhysics()
@@ -363,6 +366,7 @@ void Rocket::explode()
 		}
 	}
 
+	m_flyingSound.stop();
 	m_explosionSound.setPosition(getPosition());
 	m_explosionSound.play();
 
@@ -407,6 +411,8 @@ void Rocket::init(ClientID clientIdOwner)
 		msg << m_flyPathArcOffset;
 		msg.send();
 	}
+
+	m_flyingSound.play();
 }
 
 Rocket::Rocket() : GameObject(Identifier::GetClassID<Rocket>(), PhysicsType::Kinematic)
@@ -418,7 +424,8 @@ Rocket::Rocket() : GameObject(Identifier::GetClassID<Rocket>(), PhysicsType::Kin
 	m_mesh.setScale(0.0003f);
 	m_mesh.rotateByAxis(float3::Right, DirectX::XM_PI / 2.f);
 
-	m_explosionSound.setSound("explosion");
+	m_explosionSound.setSound("rocketExplosion");
+	m_flyingSound.setSound("flyingRocket");
 }
 
 Rocket::~Rocket()

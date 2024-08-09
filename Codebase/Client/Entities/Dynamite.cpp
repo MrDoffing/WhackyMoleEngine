@@ -47,6 +47,7 @@ Dynamite::Dynamite() : GameObject(Identifier::GetClassID<Dynamite>(), PhysicsTyp
 
 	m_explosionSound.setSound("explosion");
 	m_fuseSound.setSound("fuse");
+	m_fuseExplosionLeadInSound.setSound("fuseExplosionLeadIn");
 
 	m_color = float3(1);
 	m_currentColor = m_color;
@@ -458,6 +459,17 @@ void Dynamite::update(double dt)
 				GP::getInstance()->startBombFuseVibration();
 		}
 		m_mesh.setColor(m_currentColor);
+
+		if (m_detonationCountDown <= 1.05 && !m_explosionLeadInStarted)
+		{
+			m_fuseExplosionLeadInSound.setPosition(getPosition());
+			m_fuseExplosionLeadInSound.play();
+			m_explosionLeadInStarted = true;
+		}
+		else if (m_fuseExplosionLeadInSound.isPlaying())
+		{
+			m_fuseExplosionLeadInSound.setPosition(getPosition());
+		}
 
 		if (isHost() && m_detonationCountDown <= 0.0) // only host is allowed to explode by logic. Explode method will send message to clients to explode.
 			explode();

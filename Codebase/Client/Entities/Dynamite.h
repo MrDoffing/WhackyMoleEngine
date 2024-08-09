@@ -34,6 +34,7 @@ private:
 	float3 m_targetPos = float3(0, 0, 0);
 
 	bool m_ignited;
+	bool m_explosionLeadInStarted = false;
 	bool m_haveExploded;
 	bool m_held;
 	float m_detonationCountDown;
@@ -75,6 +76,7 @@ private:
 	// Sounds
 	SoundEntity m_explosionSound;
 	SoundEntity m_fuseSound;
+	SoundEntity m_fuseExplosionLeadInSound;
 
 	void setExplosionParticles();
 	void _draw(const float4x4& matrix) override;

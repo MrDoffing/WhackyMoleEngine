@@ -274,7 +274,7 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 		int nrOfSounds = (int)m_soundNames.size();
 		int soundIdx = Clamp<int>((int)((1 - previousHealthFactor) * nrOfSounds), 0, nrOfSounds - 1);
 
-		AudioController::getInstance()->quickPlay3D(m_soundNames[soundIdx], getPosition(), 1.f, RandomFloat(0.7f, 1.3f));
+		AudioController::getInstance()->quickPlay3D(m_soundNames[soundIdx], getPosition(), 1.0f, 1.0f);
 	}
 
 	shake();

@@ -14,6 +14,29 @@ void DrillTool::_update(double dt)
 
 	float3 localShake = float3::Zero;
 
+	// Update sound positions
+	m_drillMining.setPosition(getPosition());
+	m_drillRev.setPosition(getPosition());
+	m_drillRunning.setPosition(getPosition());
+	m_drillStart.setPosition(getPosition());
+
+	if (m_digActionPressed && m_startRevTimer)
+	{
+		m_revTimer.update();
+		if (m_revTimer.getTimePassed() >= m_revStartTime)
+		{
+			m_drillRev.play();
+			m_drillRunning.play();
+			m_startRevTimer = false;
+			m_revTimer.reset();
+		}
+	}
+	else
+	{
+		m_startRevTimer = false;
+		m_revTimer.reset();
+	}
+
 	// update state
 	switch (m_state)
 	{
@@ -21,6 +44,8 @@ void DrillTool::_update(double dt)
 		if (m_digActionPressed) {
 			setState(State::DrillBegin);
 			setAnimation(AnimationId::DigBegin);
+			m_drillStart.play();
+			m_startRevTimer = true;
 		}
 		else if (!m_animation.isOngoing()) {
 			setAnimation(AnimationId::Idle);
@@ -35,15 +60,29 @@ void DrillTool::_update(double dt)
 		if (!m_animation.isOngoing()) { // if animation done
 			setState(State::Idle);
 			setAnimation(AnimationId::Idle);
+			m_drillRunning.stop();
 		}
 		break;
 	case State::Digging:
 		if (m_digActionPressed) {
+
+			m_hitTimer.update();
+
 			// destruction logic
 			m_drillTimer += (float)dt;
 			if (m_drillTimer > m_drillDestructionDuration) {
 				m_drillTimer -= m_drillDestructionDuration;
-				hitWorld();
+				bool hit = hitWorld();
+
+				if (hit && !m_drillMining.isPlaying())
+				{
+					m_drillMining.play();
+				}
+				else if (!hit && m_hitTimer.getTimePassed() >= m_minningResetTime)
+				{
+					m_hitTimer.reset();
+					m_drillMining.stop();
+				}
 			}
 			// shake
 			const float shakeIntensity = (canReach ? 0.0025f : 0.0005f);
@@ -57,9 +96,12 @@ void DrillTool::_update(double dt)
 			m_shakeTimer = 0.f;
 			setState(State::DrillEnd);
 			setAnimation(AnimationId::DigEnd);
+
+			m_drillMining.stop();
 		}
 		break;
 	}
+
 
 	// update animation
 	float preAnimationTime = m_animation.getAnimationTime();
@@ -111,6 +153,11 @@ void DrillTool::reset()
 void DrillTool::onInitilization()
 {
 	MeleeTool::onInitilization();
+
+	m_drillMining.setSound("drillMining");
+	m_drillRev.setSound("drillRev");
+	m_drillRunning.setSound("drillRunning");
+	m_drillStart.setSound("drillStart");
 
 	m_animation.load("drill.fbx");
 	m_animation.setAnimation(0);

@@ -41,6 +41,7 @@ private:
 	std::shared_ptr<ParticleSystem> m_trailParticles;
 
 	SoundEntity m_explosionSound;
+	SoundEntity m_flyingSound;
 
 	// network syncing params
 	float m_syncTimer = 0.f;

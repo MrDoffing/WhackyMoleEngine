@@ -42,6 +42,7 @@ public:
 	void setPosition(float3 position);
 	float3 getPosition() const;
 
+	SoundEntity(std::string soundEntityDescriptionIdentifier);
 	SoundEntity();
 	~SoundEntity();
 };
