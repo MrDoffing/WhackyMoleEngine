@@ -449,9 +449,9 @@ Scene& SceneManager::getScene()
 	return m_scene;
 }
 
-void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int id)
+void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int spawnIndex)
 {
-	const NetShared::LobbySettings& lobbySettings = Client::getInstance()->getLobbySettings();
+	const NetShared::LobbySettings& lobbySettings = Client::getInstance()->getLobbyManager().getLobbySettings();
 
 	const float density = 130 / 20;
 	int size = (int)density * (int)scale;
@@ -475,17 +475,15 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 	for (size_t i = 0; i < nrOfStations; i++)
 		m_scene.addGameObject(std::make_shared<DepositStation>(float3(-5.0f), m_scene.m_mc->getScale().y, (int)i));
 
-	m_scene.getPlayer().setPosition(m_scene.m_mc->getPlayerSpawnPositions().at(id % nrOfPlayers));
+	const std::vector<float3> spawningLocations = m_scene.m_mc->getPlayerSpawnPositions();
+	m_scene.getPlayer().setPosition(spawningLocations.at(spawnIndex % spawningLocations.size()));
 
-	if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
+	bool isSpectator = false; // old code: Client::getInstance()->m_gameState == ClientGameState::spectateGame
+	if (isSpectator)
 		Graphics::getInstance()->getCamera(0).setPosition(float3(lobbySettings.mapsize * 0.5f, lobbySettings.mapsize * 0.5f, -5));
 
 	// mineral generation and placement
-	int nrOfMinerals = nrOfPlayers * NR_OF_MINERALS_PER_PLAYER;
-	if (Client::getInstance()->m_networkActive && Client::getInstance()->m_gameState != ClientGameState::offline)
-	{
-		nrOfMinerals = lobbySettings.mineralDensity * int(lobbySettings.mapsize);
-	}
+	int nrOfMinerals = lobbySettings.mineralDensity * int(lobbySettings.mapsize);
 
 	std::vector<std::shared_ptr<Mineral>> tempMinerals(nrOfMinerals);
 	for (int i = 0; i < nrOfMinerals; i++)
@@ -511,12 +509,8 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 
 	// decorative objects generation and placement
 	float decorMul = 3.f;
-	int nrOfDecors = (int)(NR_OF_MINERALS_PER_PLAYER * decorMul);
-	if (Client::getInstance()->m_networkActive && Client::getInstance()->m_gameState != ClientGameState::offline)
-	{
-		float sizeFactor = pow(lobbySettings.mapsize / 20.f, 1.5f);
-		nrOfDecors = (int)(NR_OF_MINERALS_PER_PLAYER * decorMul * sizeFactor);
-	}
+	float sizeFactor = pow(lobbySettings.mapsize / 20.f, 1.5f);
+	int nrOfDecors = (int)(NR_OF_MINERALS_PER_PLAYER * decorMul * sizeFactor);
 
 	std::vector<std::shared_ptr<DecorationObject>> tempDecors(nrOfDecors);
 	for (int i = 0; i < nrOfDecors; i++)
@@ -1053,30 +1047,46 @@ void SceneManager::load(std::string sceneName)
 
 void SceneManager::createCave()
 {
-	Client* networkClient = Client::getInstance();
+	//Client* networkClient = Client::getInstance();
 	m_mineralNetIDCount = 0;
 	m_nrOfHotSpotsPlaced = 0;
 	m_srandTimesCalled = 0;
 
-	float caveScale = 20.f;
+	const LobbyManager& lobbyManager = Client::getInstance()->getLobbyManager();
+	bool isInLobby = lobbyManager.isInLobby();
+	bool isLobbyOwner = lobbyManager.isLobbyOwner();
+
+	// Get spawn index
+	int spawnIndex = 0; // default to zero
+	if (isInLobby) {
+		std::vector<LobbyManager::LobbyPlayerInfo> players = lobbyManager.getLobbyPlayers();
+		for (size_t i = 0; i < players.size(); i++)
+		{
+			const LobbyManager::LobbyPlayerInfo& player = players[i];
+			if (player.m_steamId == Client::getInstance()->getSteamId()) {
+				spawnIndex = i;
+				break;
+			}
+		}
+	}
+
+	const NetShared::LobbySettings& lobbySettings = lobbyManager.getLobbySettings();
+	float caveScale = lobbySettings.mapsize;
 	float3 sceneSize = float3::One * caveScale;
 	DirectX::BoundingBox sceneArea = DirectX::BoundingBox(sceneSize / 2.f, sceneSize / 2.f);
 	m_scene.init(sceneArea);
-	const NetShared::LobbySettings& lobbySettings = Client::getInstance()->getLobbySettings();
-	if (networkClient->m_networkActive && !m_syncedCaveCreated && lobbySettings.seed != NULL)
+	if (isInLobby && !m_syncedCaveCreated && lobbySettings.seed != NULL)
 	{
-		if (Client::getInstance()->m_networkActive && Client::getInstance()->m_gameState != ClientGameState::offline)
-			caveScale = lobbySettings.mapsize;
-		generateCave(caveScale, lobbySettings.nrOfPlayers, lobbySettings.seed, networkClient->m_placeInVector);
+		generateCave(caveScale, lobbySettings.nrOfPlayers, lobbySettings.seed, spawnIndex);
 
 		// Create worms if host
 		if (Client::getInstance()->isHost())
 			createWorms(lobbySettings.wormCount * Client::getInstance()->getPlayerStatCount());
 
-		m_syncedCaveCreated = true;
 		m_caveCreated = false;
+		m_syncedCaveCreated = true;
 	}
-	else if (!networkClient->m_networkActive && !m_caveCreated)
+	else if (!isInLobby && !m_caveCreated)
 	{
 #if !DEV_MODE
 		srand((unsigned int)time(NULL));
@@ -1085,7 +1095,7 @@ void SceneManager::createCave()
 		if (IO::get()->keyDown(DirectX::Keyboard::R))
 			srand((unsigned int)time(NULL));
 
-		generateCave(caveScale, 8, rand(), 0);
+		generateCave(caveScale, 8, rand(), spawnIndex);
 
 		createBots(4);
 
@@ -1095,7 +1105,7 @@ void SceneManager::createCave()
 		m_caveCreated = true;
 		m_syncedCaveCreated = false;
 	}
-}
+	}
 
 SceneManager::SceneManager()
 {

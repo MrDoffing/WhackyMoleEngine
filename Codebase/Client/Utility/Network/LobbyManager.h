@@ -10,8 +10,11 @@ class LobbyManager
 {
 public:
 	enum ChatMessageType {
-		SetTeam,
-		RequestTeam,
+		SetPlayerTeam,
+		RequestPlayerTeam,
+		RequestBot,
+		ClearBots,
+		AddBot,
 		SetReadyState,
 		RequestReadyState,
 		SyncLobbySettings,
@@ -30,6 +33,7 @@ public:
 
 	struct LobbyPlayerInfo {
 		CSteamID m_steamId;
+		bool m_isBot = false;
 		std::string m_name;
 		bool m_readyState = false;
 		int m_teamIndex = -1;
@@ -60,6 +64,7 @@ private:
 	STEAM_CALLBACK(LobbyManager, OnLobbyDataUpdate, LobbyDataUpdate_t);
 
 	std::vector<LobbyPlayerInfo> m_lobbyPlayers;
+	std::vector<LobbyPlayerInfo> m_botPlayers;
 	LobbyPlayerInfo* getLobbyPlayer(CSteamID steamId);
 
 	NetShared::LobbySettings m_lobbySettings;
@@ -70,6 +75,10 @@ private:
 	void updateLobbyMembers();
 	void syncLobbyMemberInfo();
 
+	void addBot(std::string name, int teamIndex);
+
+	void fixPlayerTeams();
+
 	int getTeamForNewPlayer() const;
 
 	void handleChatMessage(CSteamID steamIdSender, DataStream& message);
@@ -78,6 +87,8 @@ private:
 
 	void message_setTeam(CSteamID steamIdTarget, int teamIndex);
 	void message_setReadyState(CSteamID steamIdTarget, bool readyState);
+	void message_addBot(std::string name, int teamIndex);
+	void message_clearBots();
 	void message_syncLobbySettings(const NetShared::LobbySettings& settings);
 	void message_startCountdown();
 	void message_abortCountdown();
@@ -98,7 +109,7 @@ public:
 	CSteamID getLobbyOwner() const;
 	bool isLobbyOwner() const;
 	bool isInLobby() const;
-	const std::vector<LobbyPlayerInfo>& getLobbyPlayers() const;
+	std::vector<LobbyPlayerInfo> getLobbyPlayers() const;
 
 	void createLobby(const NetShared::LobbyCreationInfo& lobbyCreationInfo);
 	void joinLobby(CLobbyID lobbyId);
@@ -110,6 +121,7 @@ public:
 
 	void message_requestTeam(int teamIndex);
 	void message_requestReadyState(bool readyState);
+	void message_requestBot();
 
 	/* --------------------- */
 

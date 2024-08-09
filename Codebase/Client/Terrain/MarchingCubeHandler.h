@@ -44,7 +44,7 @@ private:
 		};
 		std::vector<DecorInstance> m_instances;
 		DecorCollection(std::string name = "") : m_name(name) {
-			resource = MeshRepository::getInstance()->get(name, true);
+			resource = MeshRepository::getInstance()->get(name, false);
 		}
 	};
 	std::vector<DecorCollection> m_decor;

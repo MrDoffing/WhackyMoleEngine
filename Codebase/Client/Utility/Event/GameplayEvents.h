@@ -20,6 +20,11 @@ struct StartGameEvent : TypedEvent<StartGameEvent>
 
 };
 
+struct StartMatchEvent : TypedEvent<StartMatchEvent>
+{
+
+};
+
 struct StartEditorEvent : TypedEvent<StartEditorEvent> {};
 
 struct SpawnPowerUp : TypedEvent<SpawnPowerUp>

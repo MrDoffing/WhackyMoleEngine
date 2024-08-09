@@ -13,8 +13,13 @@ private:
 	/* Clients */
 	std::vector<std::shared_ptr<GameClientConnection>> m_clients;
 
+	// game loading
+	bool m_matchStarted = false;
+	bool m_hostLoadedGame = false;
+
 	/* Network Id Generator System */
 	NetworkIdSystem m_netIdSys;
+	NetworkIdGenerator m_netIdGen;
 
 	void onConnect(std::shared_ptr<ClientConnection> client) override;
 	void onDisconnect(std::shared_ptr<ClientConnection> client) override;
@@ -26,6 +31,10 @@ public:
 	std::shared_ptr<GameClientConnection> getClient(CSteamID steamId);
 
 	ClientID getClientId() const;
+
+	NetworkIdGenerator& getNetworkIdGenerator();
+
+	void loadedGame();
 
 	//Update
 	void update(double dt);

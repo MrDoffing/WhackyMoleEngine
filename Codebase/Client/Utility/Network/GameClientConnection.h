@@ -13,6 +13,8 @@ private:
 	GroupID m_connectedGroupId = GROUP_ID_NULL; // group reference (can only be in one group at the time)
 	NetworkRangeID m_networkRangeId = NETWORK_RANGE_ID_NULL;
 
+	bool m_loadedGame = false;
+
 private:
 
 public:
@@ -30,6 +32,9 @@ public:
 
 	void setNetworkRangeId(NetworkRangeID networkRangeId);
 	NetworkRangeID getNetworkRangeId() const;
+
+	void setLoadedGame(bool state);
+	bool hasLoadedGame() const;
 
 	GameClientConnection(std::shared_ptr<ClientConnection> connection);
 	~GameClientConnection();

@@ -23,6 +23,7 @@ private:
 	//SceneManager m_sceneManager;
 	ThreadedResource<SceneManagerLoader> m_sceneManager;
 	bool m_loaded = false;
+	bool m_matchStarted = false;
 
 	// General UI components for the HUD
 	Cursor m_mouse;

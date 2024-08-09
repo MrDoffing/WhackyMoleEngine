@@ -27,9 +27,14 @@ private:
 	{
 		ServerToClient::ReadySet readySet;
 		CSteamID m_steamId = k_steamIDNil;
+		bool m_isBot = false;
 		std::shared_ptr<Text> m_playerName;
 		std::shared_ptr<Checkbox> m_playerReady;
 		std::shared_ptr<Button> m_color;
+
+		bool isActive() const {
+			return (m_steamId != k_steamIDNil || m_isBot);
+		}
 	};
 
 	// Drawables

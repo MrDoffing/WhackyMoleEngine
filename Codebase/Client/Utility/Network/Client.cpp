@@ -801,16 +801,34 @@ CSteamID Client::getSteamId() const
 
 NetworkID Client::generateNetworkId()
 {
-	if (m_networkActive)
-		return m_netIdGen.allocId();
+	bool isInLobby = m_lobbyManager.isInLobby();
+	if (isInLobby) {
+		NetworkIdGenerator* gen = nullptr;
+		if (m_gameServer)
+			gen = &m_gameServer->getNetworkIdGenerator();
+		if (m_gameClient)
+			gen = &m_gameClient->getNetworkIdGenerator();
+		if (gen)
+			return gen->allocId();
+		else
+			return NETWORK_ID_NULL;
+	}
 	else
 		return m_netIdGen_local++;
 }
 
 void Client::freeNetworkId(NetworkID networkId)
 {
-	if (m_networkActive)
-		m_netIdGen.freeId(networkId);
+	bool isInLobby = m_lobbyManager.isInLobby();
+	if (isInLobby) {
+		NetworkIdGenerator* gen = nullptr;
+		if (m_gameServer)
+			gen = &m_gameServer->getNetworkIdGenerator();
+		if (m_gameClient)
+			gen = &m_gameClient->getNetworkIdGenerator();
+		if (gen)
+			return gen->freeId(networkId);
+	}
 }
 
 void Client::update(double dt)
@@ -931,7 +949,12 @@ PlayerLoadoutInfo& Client::getPlayerLoadoutInfo()
 
 void Client::doneLoadingMap()
 {
-	sendLobbyMessage(ClientToServer::LobbyMessage::Loaded);
+	if (m_gameServer) {
+		m_gameServer->loadedGame();
+	}
+	else if (m_gameClient) {
+		m_gameClient->send((int)ClientToServer::Message::LoadedGame);
+	}
 }
 
 void Client::resetReadySet()

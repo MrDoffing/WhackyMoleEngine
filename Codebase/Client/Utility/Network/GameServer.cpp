@@ -2,18 +2,31 @@
 #include "GameServer.h"
 #include "Profiler.h"
 #include "ErrorLogger.h"
+#include "GameplayEvents.h"
 
 GameServer::GameServer()
 {
+	m_netIdGen.initialize(m_netIdSys.allocRangeId());
 }
 
 GameServer::~GameServer()
 {
+	m_netIdSys.freeRangeId(m_netIdGen.getNetworkRangeId());
 }
 
 ClientID GameServer::getClientId() const
 {
 	return m_clientId;
+}
+
+NetworkIdGenerator& GameServer::getNetworkIdGenerator()
+{
+	return m_netIdGen;
+}
+
+void GameServer::loadedGame()
+{
+	m_hostLoadedGame = true;
 }
 
 const std::vector<std::shared_ptr<GameClientConnection>>& GameServer::getClients() const
@@ -51,6 +64,24 @@ void GameServer::update(double dt)
 	ServerManagerP2P::update(dt);
 	Profiler::stop();
 
+	if (!m_matchStarted) {
+		bool allLoaded = m_hostLoadedGame;
+		for (auto& gameClient : m_clients)
+		{
+			if (gameClient->hasLoadedGame())
+				allLoaded = false;
+		}
+		if (allLoaded) {
+			// sync players
+			for (auto& client : m_clients)
+				client->getConnection()->send((int)ServerToClient::Message::StartMatch);
+			// start match
+			m_matchStarted = true;
+			StartMatchEvent event;
+			event.dispatch();
+		}
+	}
+
 	imguiProperties();
 }
 
@@ -74,7 +105,7 @@ void GameServer::onConnect(std::shared_ptr<ClientConnection> client)
 		std::cout << "Client: " << gameClient->getClientId() << " Network Range Id: " << netRangeId << std::endl;
 		// send message
 		DataStream data;
-		data << ServerToClient::packageType::AllocNetworkRangeId << netRangeId;
+		data << ServerToClient::Message::AllocNetworkRangeId << netRangeId;
 		gameClient->getConnection()->send(data);
 	}
 }
@@ -110,4 +141,17 @@ void GameServer::onDisconnect(std::shared_ptr<ClientConnection> client)
 void GameServer::onMessage(const std::shared_ptr<ClientConnection>& clientConnection, int id, DataStream receivedPacket)
 {
 	ErrorLogger::log("(GameServer::onMessage) Received Message: " + std::to_string(id));
+	ClientToServer::Message msgType = static_cast<ClientToServer::Message>(id);
+	std::shared_ptr<GameClientConnection> gameClient = getClient(clientConnection->getSteamId());
+	switch (msgType)
+	{
+	case ClientToServer::Message::LoadedGame: {
+		if (gameClient)
+			gameClient->setLoadedGame(true);
+		break;
+	}
+	default:
+		break;
+	}
+
 }

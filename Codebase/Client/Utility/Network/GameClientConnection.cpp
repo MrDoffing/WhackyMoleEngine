@@ -46,6 +46,16 @@ NetworkRangeID GameClientConnection::getNetworkRangeId() const
 	return m_networkRangeId;
 }
 
+void GameClientConnection::setLoadedGame(bool state)
+{
+	m_loadedGame = state;
+}
+
+bool GameClientConnection::hasLoadedGame() const
+{
+	return m_loadedGame;
+}
+
 std::string GameClientConnection::getName() const
 {
 	return m_name;

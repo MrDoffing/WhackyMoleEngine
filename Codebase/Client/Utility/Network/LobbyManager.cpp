@@ -296,19 +296,66 @@ void LobbyManager::syncLobbyMemberInfo()
 	}
 }
 
+void LobbyManager::addBot(std::string name, int teamIndex)
+{
+	LobbyPlayerInfo newBot = LobbyPlayerInfo(k_steamIDNil);
+	newBot.m_readyState = true;
+	newBot.m_isBot = true;
+	newBot.m_name = name;
+	newBot.setTeam(teamIndex);
+
+	m_botPlayers.push_back(newBot);
+}
+
+void LobbyManager::fixPlayerTeams()
+{
+	bool teams = m_lobbySettings.teams;
+	// teams: team index cannot go beyond 4
+	// free for all: each player needs unique team indices
+
+	// reset player teams
+	for (auto& player : m_lobbyPlayers)
+		player.m_teamIndex = -1;
+	for (auto& player : m_botPlayers)
+		player.m_teamIndex = -1;
+
+	// set player teams
+	for (auto& player : m_lobbyPlayers)
+	{
+		int teamIndex = getTeamForNewPlayer();
+		player.setTeam(teamIndex);
+		message_setTeam(player.m_steamId, teamIndex);
+	}
+	// reset bots (client will remove and readd all bots)
+	message_clearBots();
+	for (auto& player : m_botPlayers)
+	{
+		int teamIndex = getTeamForNewPlayer();
+		player.setTeam(teamIndex);
+		message_addBot(player.m_name, player.m_teamIndex);
+	}
+}
+
 int LobbyManager::getTeamForNewPlayer() const
 {
 	/*
 	* Get team with fewest members
 	*/
+	bool teams = m_lobbySettings.teams;
 	TeamColors teamColors;
 	int teamHeadCount[TeamColors::nrOfColors] = { 0 };
 	int fewestTeam = -1;
-	for (size_t iTeam = 0; iTeam < TeamColors::nrOfColors; iTeam++)
+	int teamCount = (teams ? TeamColors::nrOfColors / 2 : TeamColors::nrOfColors);
+	for (size_t iTeam = 0; iTeam < teamCount; iTeam++)
 	{
 		for (size_t iPlayer = 0; iPlayer < m_lobbyPlayers.size(); iPlayer++)
 		{
 			if (m_lobbyPlayers[iPlayer].m_teamIndex == iTeam)
+				teamHeadCount[iTeam]++;
+		}
+		for (size_t iPlayer = 0; iPlayer < m_botPlayers.size(); iPlayer++)
+		{
+			if (m_botPlayers[iPlayer].m_teamIndex == iTeam)
 				teamHeadCount[iTeam]++;
 		}
 		if (fewestTeam == -1 || teamHeadCount[iTeam] < teamHeadCount[fewestTeam])
@@ -327,7 +374,7 @@ void LobbyManager::handleChatMessage(CSteamID steamIdSender, DataStream& message
 	bool isSender = (getSteamId() == steamIdSender);
 	switch (messageType)
 	{
-	case LobbyManager::SetTeam: {
+	case LobbyManager::SetPlayerTeam: {
 		int teamIndex;
 		uint64 steamId;
 		message >> steamId >> teamIndex;
@@ -337,11 +384,37 @@ void LobbyManager::handleChatMessage(CSteamID steamIdSender, DataStream& message
 		}
 		break;
 	}
-	case LobbyManager::RequestTeam: {
+	case LobbyManager::RequestPlayerTeam: {
 		if (isLobbyOwner() && validSender) {
 			int teamIndex;
 			message >> teamIndex;
 			message_setTeam(steamIdSender, teamIndex);
+		}
+		break;
+	}
+	case LobbyManager::RequestBot: {
+		if (isLobbyOwner()) {
+			std::string name = "Bot " + std::to_string(m_botPlayers.size());
+			int teamIndex = getTeamForNewPlayer();
+
+			addBot(name, teamIndex);
+			message_addBot(name, teamIndex);
+		}
+		break;
+	}
+	case LobbyManager::AddBot: {
+		if (!isSender) {
+			std::string name;
+			int teamIndex;
+			message >> name >> teamIndex;
+
+			addBot(name, teamIndex);
+		}
+		break;
+	}
+	case LobbyManager::ClearBots: {
+		if (!isSender) {
+			m_botPlayers.clear();
 		}
 		break;
 	}
@@ -401,7 +474,7 @@ void LobbyManager::handleChatMessage(CSteamID steamIdSender, DataStream& message
 void LobbyManager::message_setTeam(CSteamID steamIdTarget, int teamIndex)
 {
 	DataStream msg;
-	msg << ChatMessageType::SetTeam << steamIdTarget.ConvertToUint64() << teamIndex;
+	msg << ChatMessageType::SetPlayerTeam << steamIdTarget.ConvertToUint64() << teamIndex;
 	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
 }
 
@@ -412,10 +485,33 @@ void LobbyManager::message_setReadyState(CSteamID steamIdTarget, bool readyState
 	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
 }
 
+void LobbyManager::message_addBot(std::string name, int teamIndex)
+{
+	// sync new bot
+	DataStream msg;
+	msg << ChatMessageType::AddBot;
+	msg << name << teamIndex;
+	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
+}
+
+void LobbyManager::message_clearBots()
+{
+	DataStream msg;
+	msg << ChatMessageType::ClearBots;
+	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
+}
+
 void LobbyManager::message_syncLobbySettings(const NetShared::LobbySettings& settings)
 {
 	DataStream msg;
 	msg << ChatMessageType::SyncLobbySettings << settings;
+	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
+}
+
+void LobbyManager::message_requestBot()
+{
+	DataStream msg;
+	msg << ChatMessageType::RequestBot;
 	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
 }
 
@@ -471,8 +567,13 @@ const NetShared::LobbySettings& LobbyManager::getLobbySettings() const
 void LobbyManager::setLobbySettings(const NetShared::LobbySettings& settings)
 {
 	if (!settings.lockedSettings) {
+		bool teamsSwitched = (settings.teams != m_lobbySettings.teams);
 		m_lobbySettings = settings;
 		message_syncLobbySettings(settings);
+		if (isLobbyOwner() && teamsSwitched) {
+			// fix player teams
+			fixPlayerTeams();
+		}
 	}
 }
 
@@ -486,9 +587,15 @@ bool LobbyManager::isInLobby() const
 	return m_activeLobbyId != k_steamIDNil;
 }
 
-const std::vector<LobbyManager::LobbyPlayerInfo>& LobbyManager::getLobbyPlayers() const
+std::vector<LobbyManager::LobbyPlayerInfo> LobbyManager::getLobbyPlayers() const
 {
-	return m_lobbyPlayers;
+	std::vector<LobbyManager::LobbyPlayerInfo> players;
+	players.reserve(m_lobbyPlayers.size() + m_botPlayers.size());
+	for (auto& player : m_lobbyPlayers)
+		players.push_back(player);
+	for (auto& player : m_botPlayers)
+		players.push_back(player);
+	return players;
 }
 
 void LobbyManager::createLobby(const NetShared::LobbyCreationInfo& lobbyCreationInfo)
@@ -577,7 +684,7 @@ void LobbyManager::update(double dt)
 void LobbyManager::message_requestTeam(int teamIndex)
 {
 	DataStream msg;
-	msg << ChatMessageType::RequestTeam << teamIndex;
+	msg << ChatMessageType::RequestPlayerTeam << teamIndex;
 	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
 }
 

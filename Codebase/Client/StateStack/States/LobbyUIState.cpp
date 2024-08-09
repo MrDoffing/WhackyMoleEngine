@@ -115,10 +115,11 @@ void LobbyUIState::updatePlayerBackground(CSteamID steamId)
 void LobbyUIState::updateLobbyPlayer(LobbyPlayer& lobbyPlayer, const LobbyManager::LobbyPlayerInfo& playerInfo, bool localPlayer)
 {
 	lobbyPlayer.m_steamId = playerInfo.m_steamId;
+	lobbyPlayer.m_isBot = playerInfo.m_isBot;
 	lobbyPlayer.m_playerName->setText(playerInfo.m_name);
 	lobbyPlayer.m_playerName->setColor(localPlayer ? Color(0xf79617, 1.0f) : Color(0xffffff, 1.0f));
 	lobbyPlayer.m_playerReady->setCheckedStatus(playerInfo.m_readyState);
-	lobbyPlayer.m_playerReady->setVisibility(true);
+	lobbyPlayer.m_playerReady->setVisibility(!lobbyPlayer.m_isBot); // bots dont need ready check
 	float3 color = playerInfo.m_teamColor;
 	float darkenFactor = 0.65f;
 	unsigned long colorHex = (((int)(color.x * 255) & 0xff) << 16) + (((int)(color.y * 255) & 0xff) << 8) + ((int)(color.z * 255) & 0xff);
@@ -136,6 +137,7 @@ void LobbyUIState::resetLobbyPlayer(LobbyPlayer& lobbyPlayer)
 {
 	lobbyPlayer.readySet = ServerToClient::ReadySet();
 	lobbyPlayer.m_steamId = k_steamIDNil;
+	lobbyPlayer.m_isBot = false;
 	// empty slot
 	if (Client::getInstance()->getLobbyManager().getLobbySettings().teams)
 		lobbyPlayer.m_playerName->setText(L"");
@@ -240,8 +242,7 @@ void LobbyUIState::updateSetupTab_matchSettings(double dt)
 
 	// Add Bot Button
 	if (m_addBotButton->checkMouseClick()) {
-		LobbyPacket message = Client::getInstance()->createLobbyMessage(ClientToServer::LobbyMessage::AddBot);
-		Client::getInstance()->sendServerMessage(message);
+		Client::getInstance()->getLobbyManager().message_requestBot();
 	}
 
 	//Teams toggle
@@ -929,7 +930,7 @@ void LobbyUIState::update(double dt)
 			// find team index
 			int teamIndex = playerInfo.m_teamIndex;
 			// find lobby player
-			if (teamIndex != -1) {
+			if (teamIndex != -1 && teamIndex < MAX_TEAM_COUNT) {
 				updateLobbyPlayer(m_teamPlayers[teamIndex][teamCounter[teamIndex]], playerInfo, localPlayer);
 				teamCounter[teamIndex]++;
 			}
@@ -965,7 +966,7 @@ void LobbyUIState::update(double dt)
 			bool localPlayerInTeam = false;
 			for (size_t iPlayer = 0; iPlayer < m_teamPlayers[iTeam].size(); iPlayer++)
 			{
-				if (firstEmpty == -1 && m_teamPlayers[iTeam][iPlayer].m_steamId == k_steamIDNil)
+				if (firstEmpty == -1 && !m_teamPlayers[iTeam][iPlayer].isActive())
 					firstEmpty = (int)iPlayer;
 				if (m_teamPlayers[iTeam][iPlayer].m_steamId == Client::getInstance()->getSteamId())
 					localPlayerInTeam = true;

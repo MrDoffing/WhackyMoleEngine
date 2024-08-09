@@ -1,9 +1,14 @@
 #pragma once
 #include "ClientManagerP2P.h"
+#include "NetworkIdSystem.h"
+
 #include "isteammatchmaking.h"
 
 class GameClient : public ClientManagerP2P
 {
+private:
+	NetworkIdGenerator m_netIdGen;
+
 private:
 
 	void onConnect() override;
@@ -13,5 +18,6 @@ private:
 
 public:
 
+	NetworkIdGenerator& getNetworkIdGenerator();
 
 };

@@ -49,7 +49,7 @@ void PlayState::onEvent(const Event* e)
 	{
 		const DelegatePlayerInventoryEvent* v = static_cast<const DelegatePlayerInventoryEvent*>(e);
 
-		std::wstring name = std::wstring(Client::getInstance()->getName().begin(), Client::getInstance()->getName().end());
+		std::wstring name = str2wstr(Client::getInstance()->getName());
 		std::wstring inventory = std::to_wstring(v->mineralInventory);
 		std::wstring deposit = std::to_wstring(v->mineralBank);
 		float3 temp = Client::getInstance()->m_playerColor;
@@ -252,6 +252,9 @@ void PlayState::onEvent(const Event* e)
 			m_gameWonText->setText("DEFEAT");
 		}
 	}
+	else if (StartMatchEvent::getEventID() == id) {
+		m_matchStarted = true;
+	}
 }
 
 void PlayState::drawLoadingScreen()
@@ -423,6 +426,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<Event_PickedUpPowerup>();
 	EventListener::attach<BenchmarkEvent>();
 	EventListener::attach<GameOverEvent>();
+	EventListener::attach<StartMatchEvent>();
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
@@ -583,26 +587,26 @@ void PlayState::update(double dt)
 {
 	if (m_sceneManager.isLoaded())
 	{
-		if (Client::getInstance()->m_gameState == ClientGameState::scoreboard)
-		{
-			push<PostMatchScoreState>();
-			Client::getInstance()->resetReadySet();
-			AudioController::getInstance()->flush(SoundType::Effect);
-		}
-		// This check is not necessary as PostMatchScoreState pops to MenuState
-		// But it remains to improve application stability.
-		if (Client::getInstance()->m_gameState == ClientGameState::lobby)
-		{
-			pop_one(false);
-			Client::getInstance()->resetReadySet();
-			AudioController::getInstance()->flush(SoundType::Effect);
-		}
+		//if (Client::getInstance()->m_gameState == ClientGameState::scoreboard)
+		//{
+		//	push<PostMatchScoreState>();
+		//	Client::getInstance()->resetReadySet();
+		//	AudioController::getInstance()->flush(SoundType::Effect);
+		//}
+		//// This check is not necessary as PostMatchScoreState pops to MenuState
+		//// But it remains to improve application stability.
+		//if (Client::getInstance()->m_gameState == ClientGameState::lobby)
+		//{
+		//	pop_one(false);
+		//	Client::getInstance()->resetReadySet();
+		//	AudioController::getInstance()->flush(SoundType::Effect);
+		//}
 
-		if (Client::getInstance()->m_gameState == ClientGameState::disconnected)
-		{
-			pop_one(false);
-			AudioController::getInstance()->flush(SoundType::Effect);
-		}
+		//if (Client::getInstance()->m_gameState == ClientGameState::disconnected)
+		//{
+		//	pop_one(false);
+		//	AudioController::getInstance()->flush(SoundType::Effect);
+		//}
 
 		if (m_inPauseMenu)
 		{
@@ -683,7 +687,7 @@ void PlayState::update(double dt)
 		}
 #endif
 
-		if (Client::getInstance()->m_gameState == ClientGameState::inGame || !Client::getInstance()->m_networkActive) //If we are online only run if we have started a match, if not, then hop-and-play
+		if (m_matchStarted) //If we are online only run if we have started a match, if not, then hop-and-play
 		{
 			if (m_inLoadingScreen)
 			{
