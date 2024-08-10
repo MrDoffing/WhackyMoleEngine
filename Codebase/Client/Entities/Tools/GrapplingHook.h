@@ -84,7 +84,9 @@ private:
 	float3 m_startDir = float3(0.0f);
 
 	// Sound
+	SoundEntity m_hookShootSound;
 	SoundEntity m_hookHitSound;
+	SoundEntity m_hookFly;
 	Sound m_reelInSound;
 
 	// Powerup setting

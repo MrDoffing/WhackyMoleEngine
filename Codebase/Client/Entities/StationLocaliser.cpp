@@ -5,6 +5,7 @@
 #include "MineralHotspot.h"
 #include "Graphics.h"
 #include "Profiler.h"
+#include "ErrorLogger.h"
 
 void StationLocaliser::drawIcon(SVGLoader& svgIcon, float2 position, float rotation, float scale, float alpha)
 {

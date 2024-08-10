@@ -97,6 +97,9 @@ void GrapplingHook::retractHook()
 	float remainingHookDist = (m_hookDest - m_hookStart).Length() * m_hookFactor;
 	float hookAnimDuration = remainingHookDist / abs(m_hookRetractSpeed);
 	m_hookAnim.setAnimation(HookAnimId::Return, 1.f / hookAnimDuration);
+
+	m_hookFly.setPosition(this->getPosition());
+	m_hookFly.play();
 }
 
 void GrapplingHook::update(double dt)
@@ -145,8 +148,12 @@ void GrapplingHook::update(double dt)
 			}
 
 			m_reelInSound.fadeIn(0.238);
-			m_reelInSound.setTimeOffset(0.0f);
+			m_reelInSound.setPosition(this->getPosition());
 			m_reelInSound.play(true);
+			m_hookShootSound.setPosition(this->getPosition());
+			m_hookShootSound.play();
+			m_hookFly.setPosition(this->getPosition());
+			m_hookFly.play();
 
 			m_hookStart = ropeStart; // set start location
 			m_hookFactor = 0; // reset animation
@@ -249,6 +256,7 @@ void GrapplingHook::update(double dt)
 	}
 	case HookState::Hook_Throw:
 	{
+
 		// Expects to be activated
 		if (!activated)
 		{
@@ -265,6 +273,7 @@ void GrapplingHook::update(double dt)
 
 					m_hookHitSound.setPosition(m_hookTransform.getPosition());
 					m_hookHitSound.play();
+					m_hookFly.stop();
 
 					// use charge 
 					if (!m_infinitePowerupActive) {
@@ -343,9 +352,12 @@ void GrapplingHook::update(double dt)
 	case HookState::Hook_Retract:
 	{
 		m_reelInSound.stop();
+		m_hookFly.setPosition(this->getPosition());
 		m_hookFactor = Clamp<float>(m_hookFactor + (m_hookRetractSpeed / hookDistance) * (float)dt, 0, 1); // update animation
 		if (m_hookFactor == 0)
 		{
+			m_hookFly.stop();
+
 			m_hookState = HookState::Hook_Inactive;
 			m_hookIdleAnimState = HookIdleAnimState::Deactivating;
 		}
@@ -424,8 +436,10 @@ GrapplingHook::GrapplingHook(CharacterController* controller)
 
 	m_hookAnim.load(m_grapplingHookFbx_default);
 
+	m_hookShootSound.setSound("hookShoot");
 	m_hookHitSound.setSound("hookHit");
-	m_reelInSound.setSound("reel");
+	m_hookFly.setSound("hookFly");
+	m_reelInSound.setSound("grapple_reel");
 	m_reelInSound.setSoundAttenuation(exponentialAttenuation, 0.65f, 0.0f);
 	m_reelInSound.setCulling(false);
 	m_reelInSound.setVolume(2.f);

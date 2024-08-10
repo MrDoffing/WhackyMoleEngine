@@ -363,6 +363,20 @@ void MarchingCubeHandler::_update(double dt)
 			m_scanningState = Scan_Fade;
 			// On Fade
 			m_scannerAlphaTimer = m_scannerAlphaFadeTime;
+
+			// Play depositstation ping sound
+			const std::vector<std::shared_ptr<DepositStation>>& stations = *getScene()->getGameObjects<DepositStation>();
+			for (unsigned int i = 0; i < stations.size(); i++)
+			{
+				if (stations[i]->getActive())
+				{
+					Sound depositPing;
+					depositPing.setSound("deposit_ping");
+					depositPing.setEffects(false);
+					depositPing.setPosition(stations[i]->getPosition());
+					depositPing.play();
+				}
+			}
 		}
 		break;
 	case MarchingCubeHandler::Scan_Fade:
