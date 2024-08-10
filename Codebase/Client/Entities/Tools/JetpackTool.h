@@ -24,8 +24,14 @@ private:
 	const float m_jumpDelayDuration = 0.4f;
 	float m_jumpDelayTimer = 0.f; // jetpack shall not be usable after player has jumped for a short duration
 
+	bool m_halfFuelWarningReady = true;
+	const float m_lowFuelPercentage = 0.25f;
+
 	Sound m_jetpackThrusterSound;
+	SoundEntity m_jetpackActivateSound;
 	SoundEntity m_jetpackDashSound;
+	SoundEntity m_halfFuelWarning;
+	SoundEntity m_lowFuelAlarm;
 
 	ParticleSystem m_system_leftThruster;
 	ParticleSystem m_system_rightThruster;

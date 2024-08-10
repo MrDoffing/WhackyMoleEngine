@@ -45,6 +45,8 @@ PlayerClient::PlayerClient() :
 	m_headlamp.setLightCookie(m_headlampLightCookie);
 
 	m_takeDamageSound.setSound("takeDamage");
+	m_deathSound.setSound("playerKnockout");
+	m_jumpSound.setSound("jump");
 	m_regenHealthSound.setSound("regenHum");
 	m_regenHealthSound.setEffects(false);
 
@@ -342,6 +344,11 @@ void PlayerClient::update(double dt)
 			m_timeNotOnGround = 990.f; // definetly not onground false negative
 		updateToolBobbing(dt);
 
+		if (isJumping())
+		{
+			m_jumpSound.play();
+		}
+
 		float3 forward = camera.getForward();
 		forward.y = 0;
 		forward.Normalize();
@@ -507,6 +514,7 @@ void PlayerClient::update(double dt)
 
 	if (Client::getInstance()->m_playerHealth <= 0 && m_dead == false && m_respawned == false)
 	{
+		m_deathSound.play();
 		dropMinerals();
 		Scene* scene = SceneItem::getScene();
 		m_dead = true;

@@ -5,9 +5,13 @@
 	"items" : 
 	[
 		{
-			"pitch": 1.0,
-			"sound": "dogtoy",
-			"volume": 1.0
+			"pitch" : 
+			{
+				"max" : 1.1000000238418579,
+				"min" : 0.80000001192092896
+			},
+			"sound" : "enemy_knockout",
+			"volume" : 1.0
 		}
 	],
 	"timeOffset" : 0.0

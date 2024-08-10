@@ -1,0 +1,14 @@
+{
+	"culling" : null,
+	"effect" : null,
+	"isLooping" : true,
+	"items" : 
+	[
+		{
+			"pitch" : 1.0,
+			"sound" : "jetpack_low_fuel_alarm",
+			"volume" : 1.0
+		}
+	],
+	"timeOffset" : 0.0
+}

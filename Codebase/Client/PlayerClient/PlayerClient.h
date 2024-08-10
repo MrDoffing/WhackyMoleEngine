@@ -113,6 +113,8 @@ private:
 
 	// Sounds
 	SoundEntity m_takeDamageSound;
+	SoundEntity m_deathSound;
+	SoundEntity m_jumpSound;
 	Sound m_regenHealthSound;
 
 	float m_mineralsPerVolumeUnit;
