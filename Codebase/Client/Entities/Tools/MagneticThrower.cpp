@@ -94,17 +94,17 @@ void MagneticThrower::updateInteraction(double dt)
 	bool explodedBeforeThrow = (m_heldDynamiteInstanceID != INSTANCE_ID_NULL && heldDynamite.get() == nullptr);
 
 	// Initiate throw
-	if (mayThrow() && Controls::controlPressed(Controls::THROW)) 
+	if (mayThrow() && Controls::controlPressed(Controls::PRIMARY)) 
 	{
 		m_heldDynamiteInstanceID = createDynamite();
 	}
 	// Cook dynamite
-	else if (heldDynamite.get() && Controls::controlDown(Controls::THROW))
+	else if (heldDynamite.get() && Controls::controlDown(Controls::PRIMARY))
 	{
 		updateHeldDynamite(heldDynamite);
 	}
 	// Throw dynamite
-	bool isThrown = (heldDynamite.get() && Controls::controlReleased(Controls::THROW));
+	bool isThrown = (heldDynamite.get() && Controls::controlReleased(Controls::PRIMARY));
 	if (isThrown || explodedBeforeThrow)
 	{
 		// Start throw cooldown

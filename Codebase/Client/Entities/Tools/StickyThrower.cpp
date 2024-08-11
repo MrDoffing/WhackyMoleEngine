@@ -107,9 +107,9 @@ void StickyThrower::_update(double dt)
 	event.percentage = (bombActive ? 1.f : m_throwTimer / m_throwCooldown);
 	event.dispatch();
 
-	std::shared_ptr<GameObject> heldDynamite = scene.getGameObject(m_heldDynamiteInstanceID);
+	/*std::shared_ptr<GameObject> heldDynamite = scene.getGameObject(m_heldDynamiteInstanceID);
 	if (heldDynamite)
-		heldDynamite->setVisibility(isEquipped() || m_state == BombState::Alive);
+		heldDynamite->setVisibility(isEquipped() || m_state == BombState::Alive);*/
 }
 
 void StickyThrower::onUnequipped()
@@ -129,44 +129,45 @@ void StickyThrower::updateInteraction(double dt)
 	//bool explodedBeforeThrow = (m_heldDynamiteInstanceID != INSTANCE_ID_NULL && heldDynamite.get() == nullptr);
 
 	
-	if (Controls::controlReleased(Controls::THROW)) 
+	if (!m_detonateBombs && Controls::controlPressed(Controls::PRIMARY))
 	{
-		if (mayThrow() && m_buttonDownTimer < m_buttonDownExplodeTime)
+		if (mayThrow())
 		{
 			m_heldDynamiteInstanceID.push_back(createDynamite());
 			std::shared_ptr<GameObject> heldDynamite = scene.getGameObject(m_heldDynamiteInstanceID.back());
 			throwDynamite(heldDynamite);
-			m_bombsAlive = true;
 			m_state = BombState::Alive;
 			m_throwTimer = m_throwCooldown; // start cooldown
 		}
 
-		m_buttonDownTimer = 0.0f;
+		m_buttonDownTimer = m_buttonDownExplodeTimeOriginal;
 	}
 	
-	 if (m_bombsAlive)
-	 {
-		// Detonate dynamites
-		if (Controls::controlDown(Controls::THROW))
+	if (m_heldDynamiteInstanceID.size() > 0 && Controls::controlPressed(Controls::SECONDARY))
+	{
+		m_detonateBombs = true;
+	}
+	
+	// Detonate dynamites
+	if (m_detonateBombs)
+	{
+		m_buttonDownTimer += dt;
+		if (m_buttonDownTimer > m_buttonDownExplodeTime)
 		{
-			m_buttonDownTimer += dt;
-			if (m_buttonDownTimer > m_buttonDownExplodeTime)
-			{
-				std::shared_ptr<GameObject> heldDynamite = scene.getGameObject(m_heldDynamiteInstanceID.front());	
-				explodeDynamite(heldDynamite);
-				m_heldDynamiteInstanceID.erase(m_heldDynamiteInstanceID.begin());
-				m_buttonDownExplodeTime += m_explosionIntervalTime;
-				m_explosionIntervalTime *= 0.92;
+			std::shared_ptr<GameObject> heldDynamite = scene.getGameObject(m_heldDynamiteInstanceID.front());
+			explodeDynamite(heldDynamite);
+			m_heldDynamiteInstanceID.erase(m_heldDynamiteInstanceID.begin());
+			m_buttonDownExplodeTime += m_explosionIntervalTime;
+			m_explosionIntervalTime *= 0.92;
 
-				if (m_heldDynamiteInstanceID.size() == 0)
-				{
-					m_bombsAlive = false;
-					m_buttonDownExplodeTime = m_buttonDownExplodeTimeOriginal;
-					m_explosionIntervalTime = m_explosionIntervalTimeOriginal;
-				}
+			if (m_heldDynamiteInstanceID.size() == 0)
+			{
+				m_buttonDownExplodeTime = m_buttonDownExplodeTimeOriginal;
+				m_explosionIntervalTime = m_explosionIntervalTimeOriginal;
+				m_detonateBombs = false;
 			}
 		}
-	 } 
+	}
 }
 
 void StickyThrower::reset()

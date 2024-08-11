@@ -1,11 +1,12 @@
 #pragma once
 #include "ExplosionTool.h"
+#include "_UIWidgets.h"
 
 class StickyThrower : public ExplosionTool
 {
 private:
 	float m_throwTimer = 0.f;
-	const float m_throwCooldown = 0.5f;
+	const float m_throwCooldown = 0.3f;
 
 	enum class BombState {
 		Inactive, // no bomb exists
@@ -14,14 +15,13 @@ private:
 	};
 	BombState m_state = BombState::Inactive;
 	std::vector<InstanceID> m_heldDynamiteInstanceID;
-	bool m_bombsAlive = false;
-
 	
 	const double m_explosionIntervalTimeOriginal = 0.16;
 	const double m_buttonDownExplodeTimeOriginal = 0.8;
 	double m_explosionIntervalTime = m_explosionIntervalTimeOriginal;
 	double m_buttonDownExplodeTime = m_buttonDownExplodeTimeOriginal;
 	double m_buttonDownTimer = 0.0;
+	bool m_detonateBombs = false;
 
 private:
 	float3 calcThrowPos() const;
