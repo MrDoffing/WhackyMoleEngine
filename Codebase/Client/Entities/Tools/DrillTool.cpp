@@ -94,6 +94,15 @@ void DrillTool::setState(State state)
 	m_state = state;
 }
 
+void DrillTool::onUnequipped()
+{
+	m_digActionPressed = false;
+	setState(State::Idle);
+	setAnimation(AnimationId::Idle);
+	m_drillTimer = 0.f;
+	m_shakeTimer = 0.f;
+}
+
 bool DrillTool::isActive() const
 {
 	return m_state != State::Idle;
@@ -101,7 +110,7 @@ bool DrillTool::isActive() const
 
 void DrillTool::updateInteraction(double dt)
 {
-	m_digActionPressed = (Controls::controlDown(Controls::DIG) && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE);
+	m_digActionPressed = (Controls::controlDown(Controls::PRIMARY) && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE);
 }
 
 void DrillTool::reset()

@@ -91,6 +91,10 @@ void StickyThrower::_draw(const float4x4& matrix)
 
 void StickyThrower::_update(double dt)
 {	
+	if (!SceneItem::isLinked())
+		return;
+	Scene& scene = *getScene();
+
 	// Update throw timer
 	if (m_throwTimer > 0.0f)
 	{
@@ -102,6 +106,14 @@ void StickyThrower::_update(double dt)
 	BombCooldownEvent event;
 	event.percentage = (bombActive ? 1.f : m_throwTimer / m_throwCooldown);
 	event.dispatch();
+
+	std::shared_ptr<GameObject> heldDynamite = scene.getGameObject(m_heldDynamiteInstanceID);
+	if (heldDynamite)
+		heldDynamite->setVisibility(isEquipped() || m_state == BombState::Alive);
+}
+
+void StickyThrower::onUnequipped()
+{
 }
 
 void StickyThrower::updateInteraction(double dt)
