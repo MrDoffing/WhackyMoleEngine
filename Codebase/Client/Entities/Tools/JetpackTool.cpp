@@ -41,16 +41,16 @@ void JetpackTool::_update(double dt)
 		if (mayUse && Controls::controlDown(Controls::JUMP)) {
 			m_charge = max(m_charge - (float)dt, 0.f);
 
-			if (m_halfFuelWarningReady && m_charge / m_maxCharge <= 0.5f)
+			if (m_halfFuelWarningReady && m_charge / m_maxCharge <= m_fuelWarningPercentage)
 			{
 				m_halfFuelWarning.play();
 				m_halfFuelWarningReady = false;
 			}
 
-			if (!m_lowFuelAlarm.isPlaying() && m_charge / m_maxCharge <= m_lowFuelPercentage)
+			/*if (!m_lowFuelAlarm.isPlaying() && m_charge / m_maxCharge <= m_lowFuelPercentage)
 			{
 				m_lowFuelAlarm.play();
-			}
+			}*/
 
 			{ // set thruster pitch
 				float pitchFactor = pow(1.f - m_charge / m_maxCharge, 10.f); // full charge to empty charge: 0 -> 1
@@ -67,7 +67,7 @@ void JetpackTool::_update(double dt)
 			m_active = false;
 			m_chargeDelayTimer = m_chargeDelayDuration;
 			m_jetpackThrusterSound.stop(); 
-			m_lowFuelAlarm.stop();
+			//m_lowFuelAlarm.stop();
 			m_system_leftThruster.setEmitingState(false);
 			m_system_rightThruster.setEmitingState(false);
 			getPlayerState().jetpackThruster(false);
@@ -190,5 +190,5 @@ JetpackTool::JetpackTool(CharacterController& controller, PlayerState& playerSta
 	m_jetpackActivateSound.setSound("jetpackActivate");
 	m_jetpackDashSound.setSound("jetpackDash");
 	m_halfFuelWarning.setSound("halfFuel");
-	m_lowFuelAlarm.setSound("lowFuel");
+	//m_lowFuelAlarm.setSound("lowFuel");
 }

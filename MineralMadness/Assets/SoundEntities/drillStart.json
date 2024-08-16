@@ -28,7 +28,7 @@
 				"min" : 0.80000001192092896
 			},
 			"sound" : "drill_pull",
-			"volume" : 1.0
+			"volume" : 0.5
 		}
 	],
 	"timeOffset" : 0.0

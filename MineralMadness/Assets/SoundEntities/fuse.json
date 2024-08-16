@@ -1,8 +1,5 @@
 {
-	"culling" : 
-	{
-		"threshold" : 0.0099999997764825821
-	},
+	"culling" : null,
 	"effect" : 
 	{
 		"attenuation" : 
@@ -24,12 +21,12 @@
 			"minVolume" : 0.0
 		}
 	},
-	"isLooping" : false,
+	"isLooping" : true,
 	"items" : 
 	[
 		{
 			"pitch" : 1.0,
-			"sound" : "fuse",
+			"sound" : "fuse_loop",
 			"volume" : 1.0
 		}
 	],

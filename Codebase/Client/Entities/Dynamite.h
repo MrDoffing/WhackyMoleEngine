@@ -75,8 +75,12 @@ private:
 
 	// Sounds
 	SoundEntity m_explosionSound;
+	SoundEntity m_rubble;
+	SoundEntity m_fuseStartSound;
 	SoundEntity m_fuseSound;
-	SoundEntity m_fuseExplosionLeadInSound;
+	SoundEntity m_fuseEndSound;
+
+	const float m_terrainDamageSoundThreshold = 0.1f;
 
 	void setExplosionParticles();
 	void _draw(const float4x4& matrix) override;

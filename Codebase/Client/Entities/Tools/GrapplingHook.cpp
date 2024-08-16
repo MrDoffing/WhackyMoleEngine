@@ -442,7 +442,6 @@ GrapplingHook::GrapplingHook(CharacterController* controller)
 	m_reelInSound.setSound("grapple_reel");
 	m_reelInSound.setSoundAttenuation(exponentialAttenuation, 0.65f, 0.0f);
 	m_reelInSound.setCulling(false);
-	m_reelInSound.setVolume(2.f);
 
 	setEnemy(false);
 }

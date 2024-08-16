@@ -29,8 +29,8 @@
 	[
 		{
 			"pitch" : 1.0,
-			"sound" : "fuse_explosion_lead_in",
-			"volume" : 1.0
+			"sound" : "fuse_end",
+			"volume" : 2.0
 		}
 	],
 	"timeOffset" : 0.0
