@@ -1,0 +1,54 @@
+{
+	"culling" : null,
+	"effect" : null,
+	"isLooping" : false,
+	"items" : 
+	[
+		{
+			"pitch" : 
+			{
+				"max" : 1.0499999523162842,
+				"min" : 0.94999998807907104
+			},
+			"sound" : "player_mole_hit_1",
+			"volume" : 1.0
+		},
+		{
+			"pitch" : 
+			{
+				"max" : 1.0499999523162842,
+				"min" : 0.94999998807907104
+			},
+			"sound" : "player_mole_hit_2",
+			"volume" : 1.0
+		},
+		{
+			"pitch" : 
+			{
+				"max" : 1.0499999523162842,
+				"min" : 0.94999998807907104
+			},
+			"sound" : "player_mole_hit_3",
+			"volume" : 1.0
+		},
+		{
+			"pitch" : 
+			{
+				"max" : 1.0499999523162842,
+				"min" : 0.94999998807907104
+			},
+			"sound" : "player_mole_hit_4",
+			"volume" : 1.0
+		},
+		{
+			"pitch" : 
+			{
+				"max" : 1.0499999523162842,
+				"min" : 0.94999998807907104
+			},
+			"sound" : "player_mole_hit_5",
+			"volume" : 1.0
+		}
+	],
+	"timeOffset" : 0.0
+}

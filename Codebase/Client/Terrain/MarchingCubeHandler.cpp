@@ -364,28 +364,61 @@ void MarchingCubeHandler::_update(double dt)
 			// On Fade
 			m_scannerAlphaTimer = m_scannerAlphaFadeTime;
 
-			// Play depositstation ping sound
-			const std::vector<std::shared_ptr<DepositStation>>& stations = *getScene()->getGameObjects<DepositStation>();
-			for (unsigned int i = 0; i < stations.size(); i++)
+			// Get depositstations for ping sounds
+			const std::vector<std::shared_ptr<DepositStation>>& m_depositStations = *getScene()->getGameObjects<DepositStation>();
+			for (size_t i = 0; i < m_depositStations.size(); i++)
 			{
-				if (stations[i]->getActive())
+				if (m_depositStations[i]->getActive())
 				{
-					Sound depositPing;
-					depositPing.setSound("deposit_ping");
-					depositPing.setEffects(false);
-					depositPing.setPosition(stations[i]->getPosition());
-					depositPing.play();
+					m_depositStationsPos.push_back(m_depositStations[i]->getPosition());
 				}
 			}
+
 		}
 		break;
 	case MarchingCubeHandler::Scan_Fade:
+
+		m_depositPingTimer.update();
+		if (m_depositPingTimer.getTimePassed() >= m_depositPingInterval)
+		{
+			m_depositPingTimer.reset();
+
+			float3 playerPosition = getScene()->getPlayer().getPosition();
+			float minLength = FLT_MAX;
+			int closestStationIndex = -1;
+			for (int i = 0; i < m_depositStationsPos.size(); i++)
+			{
+				float curLength = (m_depositStationsPos[i] - playerPosition).Length();
+				if (curLength < minLength)
+				{
+					closestStationIndex = i;
+					minLength = curLength;
+				}
+			}
+
+			if (closestStationIndex >= 0)
+			{
+				Sound depositPing;
+				depositPing.setSound("deposit_ping");
+				depositPing.setEffects(false);
+				depositPing.setPosition(m_depositStationsPos[closestStationIndex]);
+				depositPing.play();
+				m_depositStationsPos.erase(m_depositStationsPos.begin() + closestStationIndex);
+			}
+
+			ErrorLogger::logWarning("Ping sound played ");
+			ErrorLogger::logWarning("Staytions left to be played " + std::to_string(m_depositStationsPos.size()));
+		}
+
 		m_scannerCooldown = Clamp<float>(m_scannerCooldown - (float)dt, 0, m_scannerMaxCooldown);
 		if (m_scannerAlphaTimer == 0)
 		{
 			m_scanningState = Scan_Inactive;
 			// On Inactive
 			m_scannerAnimationTimer = 0;
+
+			m_depositPingTimer.reset();
+			m_depositStationsPos.clear();
 		}
 		break;
 	}

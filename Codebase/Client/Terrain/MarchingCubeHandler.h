@@ -104,6 +104,10 @@ private:
 	bool m_scannerUnlimitedCooldown = false;
 	SoundEntity m_sound_scanning;
 
+	const double m_depositPingInterval = 0.4;
+	Timer m_depositPingTimer;
+	std::vector<float3> m_depositStationsPos;
+
 	std::vector<CaveCarver::StructurePoint> m_structurePoints;		// Structure points used in carving algorithm
 	std::vector<float3> m_playerSpawnPositions;						// The generated player spawn positions
 

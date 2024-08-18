@@ -1,0 +1,14 @@
+{
+	"culling" : null,
+	"effect" : null,
+	"isLooping" : false,
+	"items" : 
+	[
+		{
+			"pitch" : 1.0,
+			"sound" : "depositing_mineral_3",
+			"volume" : 0.80000001192092896
+		}
+	],
+	"timeOffset" : 0.0
+}
