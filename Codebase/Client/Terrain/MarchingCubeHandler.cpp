@@ -405,9 +405,6 @@ void MarchingCubeHandler::_update(double dt)
 				depositPing.play();
 				m_depositStationsPos.erase(m_depositStationsPos.begin() + closestStationIndex);
 			}
-
-			ErrorLogger::logWarning("Ping sound played ");
-			ErrorLogger::logWarning("Staytions left to be played " + std::to_string(m_depositStationsPos.size()));
 		}
 
 		m_scannerCooldown = Clamp<float>(m_scannerCooldown - (float)dt, 0, m_scannerMaxCooldown);
