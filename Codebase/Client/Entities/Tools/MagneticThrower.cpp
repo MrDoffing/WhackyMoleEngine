@@ -59,13 +59,13 @@ void MagneticThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite) c
 		return;
 
 	MagneticBomb* heldDynamitePtr = static_cast<MagneticBomb*>(heldDynamite.get());
-	float3 throwVec = getForward() + float3(0.0f, 0.4f, 0.0f);
+	float3 throwVec = getForward() + float3(0.0f, 0.2f, 0.0f);
 	throwVec.Normalize();
 	heldDynamitePtr->physicsActive(true);
 	heldDynamitePtr->setHeld(false);
 	heldDynamitePtr->setRotation(getRotation());
 	heldDynamitePtr->setPosition(calcThrowPos());
-	heldDynamitePtr->addForce(throwVec * 500.0f);
+	heldDynamitePtr->addForce(throwVec * 600.0f);
 	heldDynamitePtr->setColor(Client::getInstance()->m_playerColor);
 }
 
@@ -88,10 +88,10 @@ void MagneticThrower::updateInteraction(double dt)
 {
 	if (!SceneItem::isLinked())
 		return;
-	Scene& scene = *getScene();
 
-	std::shared_ptr<GameObject> heldDynamite = scene.getGameObject(m_heldDynamiteInstanceID);
-	bool explodedBeforeThrow = (m_heldDynamiteInstanceID != INSTANCE_ID_NULL && heldDynamite.get() == nullptr);
+	std::shared_ptr<GameObject> heldDynamite = getScene()->getGameObject(m_heldDynamiteInstanceID);
+	const bool isThrown = heldDynamite.get() && Controls::controlReleased(Controls::THROW);
+	const bool explodedBeforeThrow = m_heldDynamiteInstanceID != INSTANCE_ID_NULL && heldDynamite.get() == nullptr;	
 
 	// Initiate throw
 	if (mayThrow() && Controls::controlPressed(Controls::THROW)) 
@@ -104,12 +104,10 @@ void MagneticThrower::updateInteraction(double dt)
 		updateHeldDynamite(heldDynamite);
 	}
 	// Throw dynamite
-	bool isThrown = (heldDynamite.get() && Controls::controlReleased(Controls::THROW));
-	if (isThrown || explodedBeforeThrow)
+	else if (isThrown || explodedBeforeThrow)
 	{
 		// Start throw cooldown
 		m_throwCooldown.consume();
-
 		// Throw dynamite
 		throwDynamite(heldDynamite);
 
@@ -124,11 +122,11 @@ void MagneticThrower::reset()
 		return;
 	Scene& scene = *getScene();
 
-	if (m_heldDynamiteInstanceID != INSTANCE_ID_NULL) {
+	if (m_heldDynamiteInstanceID != INSTANCE_ID_NULL) 
+	{
 		std::shared_ptr<GameObject> heldDynamite = scene.getGameObject(m_heldDynamiteInstanceID);
-		if (heldDynamite.get()) {
+		if (heldDynamite.get())
 			throwDynamite(heldDynamite);
-		}
 	}
 	m_heldDynamiteInstanceID = INSTANCE_ID_NULL;
 	m_throwCooldown.consume();

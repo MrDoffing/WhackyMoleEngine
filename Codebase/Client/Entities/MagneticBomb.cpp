@@ -15,7 +15,11 @@
 
 void MagneticBomb::setHeld(bool held)
 {
-	m_held = held;
+	if (m_state == State::Held && held == false)
+	{
+		// transition to projectile
+		m_state = State::Projectile;
+	}
 
 	if (isHost()) {
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::IsHeld, ClientToServer::Clients);
@@ -30,9 +34,6 @@ MagneticBomb::MagneticBomb() : GameObject(Identifier::GetClassID<MagneticBomb>()
 
 	m_explosionParticles = nullptr;
 
-	m_ignited = false;
-	m_haveExploded = false;
-	m_held = false;
 	m_flashPoint = 0.5f;
 
 	m_mesh.load("Bomb.fbx");
@@ -48,10 +49,6 @@ MagneticBomb::MagneticBomb() : GameObject(Identifier::GetClassID<MagneticBomb>()
 	m_color = float3(1);
 	m_currentColor = m_color;
 	m_flashColor = float3(1.0f, 0.25f, 0.25f);
-
-	m_tickDamageTimer.setDuration(0.25);
-	m_tickDamageTimer.setlooping(true);
-	m_tickDamageTimer.setCallback([this]() {this->tickDamageMinerals(); });
 
 	Taggable::attachTag(Tag::Tag_Pushable);
 }
@@ -102,31 +99,33 @@ void MagneticBomb::_draw(const float4x4& matrix)
 	m_mesh.draw(matrix);
 	m_fuse.draw(matrix);
 
-	if (m_ignited)	// improve state descriptions and replace? 
+	if (m_state == State::Exploded)	// improve state descriptions and replace? 
 	{
 		DebugDrawLineBatch batch;
-		for (const auto weakMineral : m_targetMinerals)
-		{
-			if (auto mineral = weakMineral.lock())
-				batch.add(getPosition(), mineral->getPosition(), float3(0.8, 0, 0.9));
-		}
-		batch.draw();
-	}
+		// todo: draw sphere or something to visualize range
+		// 
+		// general lines to see range
+		//for (int i = 0; i < 10; i++)
+		//{
+		//	float x = fmod(i, 2) - 1.f;
+		//	float y = fmod(x * 30, 2) - 1.f;
+		//	float z = fmod(x * 124, 2) - 1.f;
+		//	float3 dir = float3{ x, y, z };
+		//	dir.Normalize();
 
-	//{ // DEBUG draw expected path
-	//	physx::PxVec3 ph_velocity = static_cast<physx::PxRigidDynamic*>(getActor())->getLinearVelocity();
-	//	float3 velocity(ph_velocity.x, ph_velocity.y, ph_velocity.z);
-	//	float mass = static_cast<physx::PxRigidDynamic*>(getActor())->getMass();
-	//	float3 simPoses[60 * 3];
-	//	float dt = 1.f / 60.f;
-	//	float time = 0.f;
-	//	for (size_t i = 0; i < 60 * 3; i++) {
-	//		simPoses[i] = getPosition() + velocity * time + float3(0, -9.82f, 0) * (time * time) / 2.f;
-	//		time += dt;
-	//	}
-	//	for (size_t i = 0; i < 60 * 3 - 1; i++)
-	//		Graphics::getInstance()->debugDraw_line(simPoses[i], simPoses[i + 1], float3(1, 1, 1));
-	//}
+		//	batch.add(getPosition(), getPosition() + dir * m_blastRadius, float3(0.2, 0.2, 0.9));
+		//}
+
+		if (m_damageVisualCueTimer.getActive())
+		{
+			for (const auto weakMineral : m_targetMinerals)
+			{
+				if (auto mineral = weakMineral.lock())
+					batch.add(getPosition(), mineral->getPosition(), float3(0.8, 0, 0.9));
+			}
+			batch.draw();
+		}
+	}
 }
 
 float MagneticBomb::getExplosionDamageByDistance(float distanceToExplosion) const
@@ -146,172 +145,12 @@ float MagneticBomb::getExplosionDamageByDistance(float distanceToExplosion) cons
 
 void MagneticBomb::explode()
 {
-	m_ignited = false;
+	m_state = State::Exploded;
 	m_detonationCountDown.stop();
-	m_haveExploded = true;
+	m_tickDamageTimer.start();
+	m_explodingDurationTimer.start();
 
-	markForDeletion(); // delete object
-
-	//Scene* scene = SceneItem::getScene();
-	//float3 explosionPosition = getPosition();
-
-	//// Destroy the terrain
-	//std::array<float, (UINT8)VoxelSubType::LENGTH> destruction = { 0 };
-	//scene->m_mc->damageSphere(explosionPosition, m_blastRadius, 0.5f, destruction);
-	//if (isHost()) {
-	//	float3 voxelSize = scene->m_mc->getVoxelSize();
-	//	float voxelVolume = voxelSize.x * voxelSize.y * voxelSize.z;
-	//	float mineralVolumeDestruction = voxelVolume * destruction[(UINT8)VoxelSubType::Mineral] / 255.f;
-	//	float mineralUnits = mineralVolumeDestruction * MINERALS_PER_VOLUME_UNIT;
-	//	int mineralValue = (int)round(mineralUnits);
-	//	if (mineralValue != 0) {
-	//		// Spawn Shards
-	//		int shardsToSpawn = mineralValue;
-	//		for (size_t i = 0; i < shardsToSpawn; i++)
-	//		{
-	//			// spawn mineral shard
-	//			Transformation shardTransform;
-	//			float spawnRadius = m_blastRadius - 0.5f;
-	//			shardTransform.setPosition(explosionPosition + Normalize(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1))) * spawnRadius);
-	//			shardTransform.lookTo(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
-	//			shardTransform.setScale(float3(1.f) * 1.5f);
-	//			std::shared_ptr<GameObject> object = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Shard, shardTransform.getPosition(), shardTransform.getRotation(), shardTransform.getScale());
-	//			MineralShard* shardPtr = static_cast<MineralShard*>(object.get());
-	//			float3 color = Mineral::s_mineralColors[rand() % Mineral::s_mineralColors.size()];
-	//			std::string particleMeshName = Mineral::s_mineralParticles[rand() % Mineral::s_mineralParticles.size()];
-	//			shardPtr->init(particleMeshName, color);
-	//			float3 force = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
-	//			force.Normalize();
-	//			force *= 2.f;
-	//			shardPtr->addForce(force);
-	//		}
-	//	}
-	//}
-
-	////Scene::ExplodingLight expLight;
-	////expLight.m_expLight.setDiffuseColor(getColor() * 2.0f);
-	////expLight.m_expLight.setSpecularColor(float3(1.f, 1.f, 1.f));
-	////expLight.m_expLight.setPosition(explosionPosition);
-	////expLight.m_expLight.setRadius(5.f);
-	////scene->m_explodingLights.push_back(expLight);
-
-	//if (isHost()) {
-	//	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Explode, ClientToServer::Clients);
-	//	msg << explosionPosition;
-	//	msg.send();
-	//}
-
-	//if (isHost())
-	//{
-	//	// damage worms
-	//	for (auto& worm : *scene->getGameObjects<Worm>())
-	//		worm->damageSphere(explosionPosition, m_blastRadius, (float)m_blastDamage, Client::getInstance()->getClientId());
-	//}
-
-	//auto inRange = [explosionPosition](auto& gameObject, float radius)
-	//	{ return float3::Distance(gameObject->getPosition(), explosionPosition) <= radius; };
-
-	//// wake up mineral shards	
-	//for (auto& shard : *scene->getGameObjects<MineralShard>())
-	//{
-	//	if (inRange(shard, m_blastRadius * 2.f))
-	//		shard->wakeUp();
-	//}
-
-	//// If player is within explosion radius
-	//float bombDistanceToPlayer = float3::Distance(scene->getPlayer().getCenterPosition(), explosionPosition);
-	//GP::getInstance()->startBombVibration(bombDistanceToPlayer);
-	//if (bombDistanceToPlayer <= m_blastRadius)
-	//{
-	//	// Player takes damage based on how close they where to the bomb
-	//	float damage = getExplosionDamageByDistance(bombDistanceToPlayer);
-	//	float3 knockback = scene->getPlayer().getCenterPosition() - explosionPosition;
-	//	knockback.Normalize();
-	//	scene->getPlayer().dealDamage(damage, m_owner, NetShared::DamageType::Dynamite, knockback * m_knockbackStrength);
-	//	Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
-	//}
-	////Check if any minerals are within blast radius
-	//if (isHost())
-	//{
-	//	Profiler::start("Check Minerals and bomb");
-	//	float mineralExplosionErrorPadding = 0.02f + 0.1f; // reduces range of explosion to reduce issues regarding mineralshards spawning outside of terrain
-
-
-	//	for (auto& mineral : *scene->getGameObjects<Mineral>())
-	//	{
-	//		if (inRange(mineral, m_blastRadius - mineralExplosionErrorPadding))
-	//		{
-	//			//giveMineralToPlayer(3);
-	//			mineral->takeDamageAndSpawnShards(50);
-	//		}
-	//	}
-	//	Profiler::stop();
-
-	//	Profiler::start("Check powerup boxes");
-
-	//	for (auto& powerupBox : *scene->getGameObjects<PowerupBox>())
-	//	{
-	//		if (inRange(powerupBox, m_blastRadius))
-	//		{
-	//			//powerupBoxes->at(m)->takeDamage(m_blastDamage);
-
-	//			NetworkPowerupBox box;
-	//			box.networkId = powerupBox->getNetworkId();
-	//			box.dmg = 50; // hardcoded damage
-	//			box.position = powerupBox->getCenterPosition();
-	//			box.type = powerupBox->getPowerupType();
-
-	//			Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::DamagePowerupBox, box);
-	//		}
-	//	}
-	//	Profiler::stop();
-	//}
-
-	//Profiler::start("Check decor objects");
-	//for (auto& decor : *scene->getGameObjects<DecorationObject>())
-	//{
-	//	if (inRange(decor, m_blastRadius))
-	//	{
-	//		decor->takeDamage(true);
-	//	}
-	//}
-	//Profiler::stop();
-
-	//{ // Check for bot players
-	//	for (auto& bot : *scene->getGameObjects<BotPlayer>())
-	//	{
-	//		// Player takes damage based on how close they where to the bomb
-	//		float distToExplosion = (bot->getBodyPosition() - explosionPosition).Length();
-	//		if (distToExplosion <= m_blastRadius)
-	//		{
-	//			float damage = getExplosionDamageByDistance(distToExplosion);
-	//			float3 knockback = bot->getBodyPosition() - explosionPosition;
-	//			knockback.Normalize();
-	//			bot->dealDamage(damage, m_owner, NetShared::DamageType::Dynamite, knockback * m_knockbackStrength);
-	//		}
-	//	}
-	//}
-
-	//if (isHost()) {
-	//	auto tryAddKnockback = [&](auto& bomb)
-	//		{
-	//			if (bomb->getID() == this->getID() || bomb->isMarkedForDeletion() || bomb->getOwner() != m_owner)
-	//				return; // skip
-	//			float3 explosionDir = bomb->getPosition() - explosionPosition;
-	//			if (explosionDir.Length() <= m_blastRadius)
-	//			{
-	//				explosionDir.Normalize();
-	//				bomb->addForce(explosionDir * m_blastForce);
-	//			}
-	//		};
-	//	std::ranges::for_each(*scene->getGameObjects<Dynamite>(), tryAddKnockback);
-	//	std::ranges::for_each(*scene->getGameObjects<MagneticBomb>(), tryAddKnockback);
-	//}
-	//m_fuseSound.stop();
-	//m_explosionSound.setPosition(getPosition());
-	//m_explosionSound.play();
-
-	//setExplosionParticles();
+	setColor(float3(0.7f, 0.7f, 1.f));
 }
 
 DirectX::BoundingBox MagneticBomb::getLocalBoundingBox() const
@@ -338,8 +177,6 @@ void MagneticBomb::init(ClientID clientIdOwner)
 void MagneticBomb::ignite()
 {
 	m_detonationCountDown.start();
-	m_tickDamageTimer.start();
-	m_ignited = true;
 
 	m_fuseSound.setPosition(getPosition());
 	m_fuseSound.play();
@@ -347,7 +184,8 @@ void MagneticBomb::ignite()
 	m_fuseParticles = getScene()->createGameObject<ParticleSystem>();
 	m_fuseParticles->loadPreset("bombFuse");
 
-	if (isHost()) {
+	if (isHost())
+	{
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Ignite, ClientToServer::Clients);
 		msg << m_detonationCountDown.getDuration();
 		msg.send();
@@ -371,90 +209,50 @@ void MagneticBomb::update(double dt)
 			Transformation::setRotation(getActorRotation());
 		}
 
-		{ // sync transform
-			if (m_syncTimer.update()) {
-				const bool reliable = false;
-				ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Transform, ClientToServer::Clients, reliable); // not reliable
-				msg << getPosition();
-				msg << getRotation();
-				msg.send();
-			}
+		// sync transform
+		if (m_syncTimer.update())
+		{
+			constexpr bool reliable = false;
+			ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Transform, ClientToServer::Clients, reliable); // not reliable
+			msg << getPosition();
+			msg << getRotation();
+			msg.send();
 		}
 	}
 	else
 	{
 		if (m_syncMessageReceived) {
 			// interpolate position
-			float3 desiredPosition = m_syncPosition;
-			float3 currentPosition = getPosition();
+			const float3 desiredPosition = m_syncPosition;
+			const float3 currentPosition = getPosition();
 			move((desiredPosition - currentPosition) * (1.f - (float)pow(0.000001f, dt)));
 
 			// interpolate rotation
 			setRotation(DirectX::SimpleMath::Quaternion::Lerp(getRotation(), m_syncRotation, 1.f - (float)pow(0.000001f, dt)));
 		}
-
-		// old interpolation
-		//float travelSpeed = 30.0f;
-		//float3 travelDir = m_targetPos - getPosition();
-		//float dist = travelDir.Length();
-		//travelDir.Normalize();
-		//if (dist < 5)
-		//	setPosition(getPosition() + travelDir * dist * travelSpeed * (float)dt);
-		//else
-		//	setPosition(m_targetPos);
 	}
 
-	if (m_ignited)
+	switch (m_state)
 	{
-		m_detonationCountDown.update();
-		if (isHost())
-		{
-			m_tickDamageTimer.update();
-		}
-
-		updateFlash();
-		seekMinerals();	 // for visual effect and movement
-		if (isHost())
-			updateMovement(dt); // after seekMinerals
-
-		if (isHost() && m_detonationCountDown.getTriggered()) // only host is allowed to explode by logic. Explode method will send message to clients to explode.
-			explode();
-
-		// fuse updating
-		float lerpFactor = m_detonationCountDown.getTimeFrac();
-		m_fuse.setPosition(Lerp(m_fuseOffset, m_fuseOffset2, lerpFactor));
-		m_fuse.setRotation(Lerp(DirectX::SimpleMath::Quaternion(), m_fuseRotOffset, lerpFactor));
-		m_fuseSound.setPosition(getPosition());
-
-		// fuse particles
-		if (m_fuseParticles.get()) {
-			float4x4 fuseTipMatrix = float4x4::CreateTranslation(m_fuseTipOffset) * m_fuse.getMatrix() * getMatrix();
-			float3 fuseTipPosition = float3::Transform(float3::Zero, fuseTipMatrix);
-			float3 fuseTipNormal = float3::TransformNormal(float3(1, 0, 0), fuseTipMatrix.Transpose().Invert());
-			fuseTipNormal.Normalize();
-			m_fuseParticles->setPosition(fuseTipPosition);
-			m_fuseParticles->lookTo(fuseTipNormal);
-		}
-
-		if (isHost())
-		{
-			auto inRange = [position = getPosition(), radius = m_blastRadius](const auto& obj)
-				{ return float3::Distance(obj->getPosition(), position) < radius; };
-
-			for (auto mineral : *getScene()->getGameObjects<MineralShard>())
-			{
-				if (inRange(mineral))
-				{
-					mineral->wakeUp();
-					float3 dir = getPosition() - mineral->getPosition();
-					dir.Normalize();
-					const float attractSpeed = 0.04f;
-					mineral->move(dir * attractSpeed);			// bug: pulls through terrain
-					//mineral->setPosition(getPosition());
-				}
-			}
-		}
+	case State::Held:
+	{
+		updateHeld(dt);
+		break;
 	}
+	case State::Projectile:
+	{
+		updateProjectile(dt);
+		break;
+	}
+	case State::Exploded:
+	{
+		updateExploded(dt);
+		break;
+	}
+	default:
+		ErrorLogger::logError("Undefined Magnetic bomb state");
+	}
+
 }
 
 void MagneticBomb::setColor(float3 c)
@@ -481,11 +279,6 @@ float MagneticBomb::getDetonationTime() const
 float MagneticBomb::getFuseTimer() const
 {
 	return (float)m_detonationCountDown.getTimePassed();
-}
-
-bool MagneticBomb::haveExploded() const
-{
-	return m_haveExploded;
 }
 
 void MagneticBomb::onInternalMessage(int type, DataStream& message)
@@ -542,7 +335,7 @@ void MagneticBomb::updateFlash()
 	{
 		m_currentColor = m_flashColor;
 		m_flashTimer.start();
-		if (m_held)
+		if (m_state == State::Held)
 			GP::getInstance()->startBombFuseVibration();
 	}
 	m_mesh.setColor(m_currentColor);
@@ -563,21 +356,14 @@ void MagneticBomb::seekMinerals()
 
 void MagneticBomb::updateMovement(float dt)
 {
-	// temp
-	if (!m_targetMinerals.empty())
-		m_hasSlowed = true;
-
-	if (!m_hasSlowed)
-		return;
-
 	const int nrTargets = max(m_targetMinerals.size(), 1);
 	physx::PxRigidDynamic* actor = static_cast<physx::PxRigidDynamic*>(getActor());
 
-	actor->setActorFlag(physx::PxActorFlag::eDISABLE_GRAVITY, 0 < nrTargets);
+	actor->setActorFlag(physx::PxActorFlag::eDISABLE_GRAVITY, true);
 
 	// drag / slowdown
 	const physx::PxVec3 vel = actor->getLinearVelocity();
-	const float dragCoefficient = 5;
+	const float dragCoefficient = 10;
 	const float dragFactor = (1.f - (1.f / pow(2, nrTargets))) * dt * dragCoefficient;
 	const physx::PxVec3 drag = -vel * dragFactor;
 	actor->addForce(drag, physx::PxForceMode::Enum::eVELOCITY_CHANGE);
@@ -599,19 +385,145 @@ void MagneticBomb::updateMovement(float dt)
 	// 3. then send laser-ish that sucks up minerals around
 }
 
-void MagneticBomb::tickDamageMinerals()
+void MagneticBomb::applyTickDamage()
 {
 	Scene* scene = SceneItem::getScene();
-	auto inRange = [position = getPosition(), radius = m_blastRadius](const auto& obj)
-		{ return float3::Distance(obj->getPosition(), position) < radius; };
-	for (auto weakMineral : m_targetMinerals)
+	auto inRange = [position = getPosition(), radius = m_blastRadius](const float3& obj)
+		{ return float3::Distance(obj, position) < radius; };
+
+	// If player is within explosion radius
+	float bombDistanceToPlayer = DirectX::SimpleMath::Vector3::Distance(scene->getPlayer().getCenterPosition(), getPosition());
+	GP::getInstance()->startBombVibration(bombDistanceToPlayer);		// may want to adjust
+	if (bombDistanceToPlayer <= m_blastRadius)
 	{
-		if (std::shared_ptr<Mineral> sharedMineral = weakMineral.lock())
-			if (inRange(sharedMineral))
+		PlayerClient& player = scene->getPlayer();		
+
+		float3 knockback = player.getCenterPosition() - getPosition();
+		knockback.Normalize();
+
+		player.dealDamage(getTickDamage(), m_owner, NetShared::DamageType::Dynamite, knockback * m_knockbackStrength);
+		Graphics::getInstance()->getCamera(0).shake(0.01f, 0.1f);
+	}
+
+	for (auto& weakPtrMineral : m_targetMinerals)			// do i want targeted left? Yes, for the drawing 
+	{
+		if (std::shared_ptr<Mineral> sharedMineral = weakPtrMineral.lock())
+		{
+			if (inRange(sharedMineral->getPosition()))
 			{
-				const float dps = 20;
-				sharedMineral->takeDamageAndSpawnShards(dps * m_tickDamageTimer.getDuration());
+				sharedMineral->takeDamageAndSpawnShards(getTickDamage());
 			}
+		}
+	}
+
+	for (auto& bot : *scene->getGameObjects<BotPlayer>())
+	{
+		if (inRange(bot->getBodyPosition()))
+		{
+			float3 knockback = bot->getBodyPosition() - getPosition();
+			knockback.Normalize();
+			bot->dealDamage(getTickDamage(), m_owner, NetShared::DamageType::Dynamite, knockback * m_knockbackStrength);
+		}
+	}
+
+	if (isHost())
+	{
+		// damage Larry
+		for (auto& worm : *scene->getGameObjects<Worm>())
+			worm->damageSphere(getPosition(), m_blastRadius, getTickDamage(), Client::getInstance()->getClientId());
+	}
+
+	// todo: store positions of damaged entities in array for drawing
+	m_damageVisualCueTimer.start();
+}
+
+float MagneticBomb::getTickDamage() const
+{
+	return m_blastDamage * m_tickDamageTimer.getDuration();
+}
+
+void MagneticBomb::updateHeld(float dt)
+{
+	m_detonationCountDown.update();
+	updateFlash();
+	updateFuse();
+
+	if (m_detonationCountDown.getTriggered())
+	{
+		m_state = State::Exploded;
+	}
+	if (isHost() && m_detonationCountDown.getTriggered()) // only host is allowed to explode by logic. Explode method will send message to clients to explode.
+		explode();
+
+}
+
+void MagneticBomb::updateProjectile(float dt)
+{
+	m_detonationCountDown.update();
+	updateFlash();
+	updateFuse();
+
+	// seek minerals or bounce
+
+	if (m_detonationCountDown.getTriggered())
+	{
+		m_state = State::Exploded;
+	}
+	if (isHost() && m_detonationCountDown.getTriggered()) // only host is allowed to explode by logic. Explode method will send message to clients to explode.
+		explode();
+
+	// plan: check for bounce? visual cues etc.
+	// maybe not stay identical 
+}
+
+void MagneticBomb::updateExploded(float dt)
+{
+	seekMinerals();	 // for visual effect and movement
+
+	if (isHost())
+	{
+		if (m_tickDamageTimer.update())
+			applyTickDamage();
+
+		updateMovement(dt); // after seekMinerals
+
+		// gather shards
+		auto inRange = [position = getPosition(), radius = m_blastRadius](const auto& obj)
+			{ return float3::Distance(obj->getPosition(), position) < radius; };
+
+		for (auto mineral : *getScene()->getGameObjects<MineralShard>())
+		{
+			if (inRange(mineral))
+			{
+				mineral->wakeUp();
+				float3 dir = getPosition() - mineral->getPosition();
+				dir.Normalize();
+				const float attractSpeed = 0.04f;
+				mineral->move(dir * attractSpeed);			// bug: pulls through terrain. idea: check wall between first? Think audio does that
+			}
+		}
+	}
+
+	if (m_explodingDurationTimer.update())
+		markForDeletion();
+}
+
+void MagneticBomb::updateFuse()
+{
+	// fuse updating
+	float lerpFactor = m_detonationCountDown.getTimeFrac();
+	m_fuse.setPosition(Lerp(m_fuseOffset, m_fuseOffset2, lerpFactor));
+	m_fuse.setRotation(Lerp(DirectX::SimpleMath::Quaternion(), m_fuseRotOffset, lerpFactor));
+	m_fuseSound.setPosition(getPosition());
+
+	// fuse particles
+	if (m_fuseParticles.get()) {
+		float4x4 fuseTipMatrix = float4x4::CreateTranslation(m_fuseTipOffset) * m_fuse.getMatrix() * getMatrix();
+		float3 fuseTipPosition = float3::Transform(float3::Zero, fuseTipMatrix);
+		float3 fuseTipNormal = float3::TransformNormal(float3(1, 0, 0), fuseTipMatrix.Transpose().Invert());
+		fuseTipNormal.Normalize();
+		m_fuseParticles->setPosition(fuseTipPosition);
+		m_fuseParticles->lookTo(fuseTipNormal);
 	}
 }
 

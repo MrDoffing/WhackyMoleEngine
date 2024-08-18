@@ -13,6 +13,11 @@ class Mineral;
 class MagneticBomb : public GameObject
 {
 private:
+	enum class State {		// Can go Held -> Exploded if not thrown in time.
+		Held,
+		Projectile,
+		Exploded
+	};
 	enum class InternalMessage {
 		Init,
 		Ignite,
@@ -29,24 +34,21 @@ private:
 
 	float3 m_targetPos = float3(0, 0, 0);
 
-	bool m_ignited;
-	bool m_haveExploded;
-	bool m_held;
-	CountdownTimer m_detonationCountDown{3.f};
+	CountdownTimer m_detonationCountDown{ 0.4f };
 
 	float m_flashPoint;
-	CountdownTimer m_flashTimer{0.15f};
+	CountdownTimer m_flashTimer{ 0.15f };	// todo: rework here
 	float3 m_flashColor;
 	float3 m_currentColor;
 
 	float m_blastRadius = 0.f;
 	float m_blastForce = 0.f;
-	int m_blastDamage = 0;
+	int m_blastDamage = 20;
 	const float m_blastDamage_fatal = 3.f / 3;
 	const float m_blastDamage_heavy = 2.f / 3;
 	const float m_blastDamage_light = 1.f / 3;
 
-	const float m_knockbackStrength = 1.0f; // Knockback force (multiplied with normalized direction)
+	const float m_knockbackStrength = 0.1f; // Knockback force (multiplied with normalized direction)
 
 	// network syncing params
 	float3 m_syncPosition; // position received from network (will interpolate)
@@ -72,9 +74,12 @@ private:
 	SoundEntity m_fuseSound;
 
 	// Magnetic stuff
-	CallbackTimer m_tickDamageTimer;
+	CountdownTimer m_tickDamageTimer{0.25f, true};
+	CountdownTimer m_damageVisualCueTimer{ 0.2f };
+	CountdownTimer m_explodingDurationTimer{ 3.f };
 	std::vector<std::weak_ptr<Mineral>> m_targetMinerals;
 	bool m_hasSlowed = false;
+	State m_state = State::Held;
 
 	void setExplosionParticles();
 	void _draw(const float4x4& matrix) override;
@@ -83,7 +88,15 @@ private:
 	void updateFlash();
 	void seekMinerals();
 	void updateMovement(float dt);
-	void tickDamageMinerals();	// mostly experiment how it would go. I'm leaning more toward one larger explosion, then maybe a time-looped gathering
+	void applyTickDamage();
+	float getTickDamage() const;
+
+	void updateHeld(float dt);
+	void updateProjectile(float dt);
+	void updateExploded(float dt);
+
+	void updateFuse();
+
 protected:
 	//Network ID of client throwing the bomb
 	ClientID m_owner = CLIENT_ID_NULL;
@@ -108,7 +121,6 @@ public:
 
 	float getFuseTimer() const;
 	float getDetonationTime() const;
-	bool haveExploded() const;
 	void setColor(float3 c);
 	float3 getColor() const;
 
