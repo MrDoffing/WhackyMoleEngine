@@ -66,7 +66,8 @@ void JetpackTool::_update(double dt)
 	}
 
 	if (!m_active && m_chargeDelayTimer == 0.f) {
-		m_charge = min(m_charge + (float)dt, m_maxCharge);
+		float rechargeFrameStep = (m_maxCharge * (float)dt) / m_rechargeDuration;
+		m_charge = min(m_charge + rechargeFrameStep, m_maxCharge);
 	}
 
 	if (m_dashTimer > 0) {

@@ -6,16 +6,17 @@
 class JetpackTool : public MovementTool {
 private:
 	bool m_active = false;
-	const float m_maxCharge = 3.f; // seconds of use time before needing to recharge
+	const float m_maxCharge = 4.f; // seconds of use time before needing to recharge
+	const float m_rechargeDuration = 2.5f; // seconds for charge to go from empty to full when recharging.
 	float m_charge = m_maxCharge;
 	const float m_force = 25.f;
 	const float m_desiredVelY = 2.5f;
 
-	const float m_chargeDelayDuration = 2.f;
+	const float m_chargeDelayDuration = 1.5f; // seconds until jetpack starts charging after being unused.
 	float m_chargeDelayTimer = 0.f;
 
 	const float m_dashForce = 7.f;
-	const float m_dashChargeCost = m_maxCharge / 4.f;
+	const float m_dashChargeCost = m_maxCharge / 5.f;
 	const float m_dashDuration = 0.35f;
 	float m_dashTimer = 0.f;
 	float3 m_dashForceDir;
