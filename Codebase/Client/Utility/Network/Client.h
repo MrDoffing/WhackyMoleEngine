@@ -48,14 +48,6 @@ private:
 	//chat window text
 	std::string m_chatText;
 
-	// General broadcast messages
-	struct ObjectMessages {
-		NetworkID m_networkID = NETWORK_ID_NULL;
-		std::queue<DataStream> m_messageQueue;
-		ObjectMessages(NetworkID networkID = NETWORK_ID_NULL) : m_networkID(networkID) {}
-	};
-	std::vector<std::unique_ptr<ObjectMessages>> m_objectMessages;
-
 	//Client tickrate variables
 	Timer m_timer;
 	double m_nextTick = 0.0;

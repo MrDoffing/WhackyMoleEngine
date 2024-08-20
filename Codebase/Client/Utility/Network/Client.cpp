@@ -284,10 +284,10 @@ void Client::dealDamageToMineral(NetworkID id, int dmg)
 
 std::queue<DataStream>* Client::getObjectMessageQueue(NetworkID networkID)
 {
-	for (size_t i = 0; i < m_objectMessages.size(); i++)
-		if (m_objectMessages[i]->m_networkID == networkID)
-			return &m_objectMessages[i]->m_messageQueue;
-	return nullptr;
+	if (m_engineClientConnection)
+		return m_engineClientConnection->getObjectMessageQueue(networkID);
+	else
+		return nullptr;
 }
 
 std::queue<DataStream>* Client::getSceneMessageQueue()
@@ -814,26 +814,26 @@ void Client::onMessage(int id, DataStream receivedPacket)
 	}
 	else if (type == ServerToClient::GeneralBroadcast)
 	{
-		// read packet
-		NetworkID networkID;
-		receivedPacket >> networkID;
+		//// read packet
+		//NetworkID networkID;
+		//receivedPacket >> networkID;
 
-		// add message to storage
-		ObjectMessages* objMessages = nullptr;
-		for (size_t i = 0; i < m_objectMessages.size(); i++)
-		{
-			if (m_objectMessages[i]->m_networkID == networkID)
-			{
-				objMessages = m_objectMessages[i].get();
-				break;
-			}
-		}
-		if (objMessages == nullptr)
-		{
-			m_objectMessages.push_back(std::make_unique<ObjectMessages>(networkID));
-			objMessages = m_objectMessages.back().get();
-		}
-		objMessages->m_messageQueue.push(std::move(receivedPacket));
+		//// add message to storage
+		//ObjectMessages* objMessages = nullptr;
+		//for (size_t i = 0; i < m_objectMessages.size(); i++)
+		//{
+		//	if (m_objectMessages[i]->m_networkID == networkID)
+		//	{
+		//		objMessages = m_objectMessages[i].get();
+		//		break;
+		//	}
+		//}
+		//if (objMessages == nullptr)
+		//{
+		//	m_objectMessages.push_back(std::make_unique<ObjectMessages>(networkID));
+		//	objMessages = m_objectMessages.back().get();
+		//}
+		//objMessages->m_messageQueue.push(std::move(receivedPacket));
 	}
 	else if (type == ServerToClient::SceneBroadcast)
 	{
