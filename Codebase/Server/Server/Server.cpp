@@ -359,7 +359,8 @@ void Server::connectToMatchmaking(const std::shared_ptr<ClientGroup>& group, con
 
 	std::cout << "Connecing group " << group->getId() << " to matchmaking." << std::endl;
 
-	DataStream packet = ClientConnection::createMessage(ServerToClient::packageType::JoinedMatchmaking);
+	DataStream packet;
+	packet << ServerToClient::packageType::JoinedMatchmaking;
 	group->sendPacket(packet);
 }
 

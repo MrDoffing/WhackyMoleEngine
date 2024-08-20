@@ -8,33 +8,23 @@
 class GameServer : public ServerManagerP2P
 {
 private:
-	ClientID m_clientId = 1; // host is always 1
-
 	/* Clients */
 	std::vector<std::shared_ptr<GameClientConnection>> m_clients;
 
 	// game loading
 	bool m_matchStarted = false;
-	bool m_hostLoadedGame = false;
 
 	/* Network Id Generator System */
 	NetworkIdSystem m_netIdSys;
-	NetworkIdGenerator m_netIdGen;
 
-	void onConnect(std::shared_ptr<ClientConnection> client) override;
-	void onDisconnect(std::shared_ptr<ClientConnection> client) override;
-	void onMessage(const std::shared_ptr<ClientConnection>& clientConnection, int id, DataStream receivedPacket) override;
+	void onConnect(std::shared_ptr<I_Connection> client) override;
+	void onDisconnect(std::shared_ptr<I_Connection> client) override;
+	void onMessage(const std::shared_ptr<I_Connection>& clientConnection, int id, DataStream receivedPacket) override;
 
 public:
 	const std::vector<std::shared_ptr<GameClientConnection>>& getClients() const;
-	std::shared_ptr<GameClientConnection> getClient(ClientID clientId);
-	std::shared_ptr<GameClientConnection> getClient(CSteamID steamId);
-
-	ClientID getClientId() const;
-
-	NetworkIdGenerator& getNetworkIdGenerator();
-
-	void loadedGame();
+	std::shared_ptr<GameClientConnection> getClient(ClientID clientId) const;
+	std::shared_ptr<GameClientConnection> getClient(CSteamID steamId) const;
 
 	//Update
 	void update(double dt);

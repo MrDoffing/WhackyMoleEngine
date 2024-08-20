@@ -8,7 +8,8 @@
 #include "GameServer.h"
 
 #include "LobbyManager.h"
-#include "GameClient.h"
+#include "I_ClientManager.h"
+#include "EngineClientConnection.h"
 #include "GameServer.h"
 
 #define CLIENT_TICK_RATE 60.0
@@ -16,9 +17,15 @@
 typedef DataStream ServerPacket;
 typedef DataStream LobbyPacket;
 
+enum class GameConnectionType {
+	Host,
+	Client,
+	Offline
+};
+
 class Client : ServerConnection {
 public:
-
+	
 private:
 	//Singleton
 	static Client m_this;
@@ -30,7 +37,8 @@ private:
 
 	/* Network Connection */
 	std::unique_ptr<GameServer> m_gameServer;
-	std::unique_ptr<GameClient> m_gameClient;
+	std::unique_ptr<I_ClientManager> m_clientManager;
+	EngineClientConnection* m_engineClientConnection = nullptr;
 
 	// -- General networking variables -
 
@@ -96,6 +104,7 @@ public:
 	// - Singleton -
 	static Client* getInstance();
 	static ServerConnection* getServerConnection();
+	static GameServer* getGameServer();
 
 	void imguiProperties();
 	void imguiNetworkStats();
@@ -108,8 +117,7 @@ public:
 	void networkInitiate();
 	void networkShutdown();
 
-	GameServer* getGameServer() const { return m_gameServer.get(); }
-	GameClient* getGameClient() const { return m_gameClient.get(); }
+	GameConnectionType getGameConnectionType() const;
 
 	// Server Message Functions
 	ServerPacket createServerMessage(ClientToServer::ServerMessage id);
@@ -123,6 +131,24 @@ public:
 	void sendLobbyMessage(LobbyPacket& packet, bool reliable = true);
 	template<typename STRUCT>
 	void sendLobbyMessage(ClientToServer::LobbyMessage id, const STRUCT& data, bool reliable = true);
+
+	// Messages
+	DataStream createMessageToServer(ClientToServer::Message id);
+	void sendMessageToServer(ClientToServer::Message id, bool reliable = true);
+	void sendMessageToServer(DataStream& packet, bool reliable = true);
+	template<typename STRUCT>
+	void sendMessageToServer(ClientToServer::Message id, const STRUCT& data, bool reliable = true);
+
+	DataStream createMessageToClients(ServerToClient::Message id);
+	void sendMessageToClients(ServerToClient::Message id, bool reliable = true);
+	void sendMessageToClients(DataStream& packet, bool reliable = true);
+	template<typename STRUCT>
+	void sendMessageToClients(ServerToClient::Message id, const STRUCT& data, bool reliable = true);
+
+	// Calls onMessage_selfInvoke on local client manager.
+	// Use with caution and only use if necessary.
+	// The packet is expected to come from a host so it need to be formatted correctly.
+	void sendMessageToSelf(DataStream& packet);
 
 	void attemptConnection();
 	void disconnect();
@@ -324,4 +350,20 @@ inline void Client::sendLobbyMessage(ClientToServer::LobbyMessage id, const STRU
 	DataStream packet = createLobbyMessage(id);
 	packet << data;
 	ServerConnection::send(packet, reliable);
+}
+
+template<typename STRUCT>
+inline void Client::sendMessageToServer(ClientToServer::Message id, const STRUCT& data, bool reliable)
+{
+	DataStream packet = createMessageToServer(id);
+	packet << data;
+	sendMessageToServer(packet, reliable);
+}
+
+template<typename STRUCT>
+inline void Client::sendMessageToClients(ServerToClient::Message id, const STRUCT& data, bool reliable)
+{
+	DataStream packet = createMessageToClients(id);
+	packet << data;
+	sendMessageToClients(packet, reliable);
 }

@@ -63,10 +63,10 @@ void Scene::removeGameObject(size_t idx)
 	// sync to other clients if destroyed a networked connected host object 
 	if (obj->getNetworkID() != NETWORK_ID_NULL && obj->isHost()) 
 	{
-		LobbyPacket message = Client::getInstance()->createLobbyMessage(ClientToServer::LobbyMessage::SceneBroadcast);
+		DataStream message = Client::getInstance()->createMessageToServer(ClientToServer::Message::SceneBroadcast);
 		message << Scene::SceneMessageType::MT_DeleteObject;
 		message << obj->getNetworkID();
-		Client::getInstance()->sendLobbyMessage(message);
+		Client::getInstance()->sendMessageToServer(message);
 	}
 
 	// unlink from scene
@@ -243,10 +243,10 @@ std::shared_ptr<GameObject> Scene::createNetworkGameObject(NetworkClass networkC
 		messageData.position = position;
 		messageData.rotation = rotation;
 		messageData.scale = scale;
-		LobbyPacket message = Client::getInstance()->createLobbyMessage(ClientToServer::LobbyMessage::SceneBroadcast);
+		DataStream message = Client::getInstance()->createMessageToServer(ClientToServer::Message::SceneBroadcast);
 		message << Scene::SceneMessageType::MT_CreateObject;
 		message << messageData;
-		Client::getInstance()->sendLobbyMessage(message);
+		Client::getInstance()->sendMessageToServer(message);
 
 		//ErrorLogger::log("(Scene::createNetworkGameObject) Created network object [" + std::to_string(networkClass) + "] with NetworkID(" + std::to_string(obj->getNetworkID()) + ")"); // useful debug message
 	}

@@ -226,7 +226,7 @@ void PlayState::onEvent(const Event* e)
 				if (player_entry.bankedScore > winner_entry.bankedScore)
 					winner = player_entry.id; // switch winner
 				else if (player_entry.bankedScore == winner_entry.bankedScore) {
-					if(player_entry.inventoryScore > winner_entry.inventoryScore)
+					if (player_entry.inventoryScore > winner_entry.inventoryScore)
 						winner = player_entry.id; // switch winner
 					else if (player_entry.inventoryScore == winner_entry.inventoryScore) {
 						if (player_entry.kills > winner_entry.kills)
@@ -399,6 +399,12 @@ void PlayState::setPowerupUIProperties(PowerupType type, bool isActive)
 		}
 		break;
 	}
+}
+
+bool PlayState::inSandbox() const
+{
+	bool inSandbox = !Client::getInstance()->getLobbyManager().isInLobby();
+	return inSandbox;
 }
 
 PlayState::PlayState() : StateItem("PlayState")
@@ -612,28 +618,12 @@ void PlayState::update(double dt)
 		{
 			if (m_pauseMenu.settingsButtonPressed())
 			{
-				if (Client::getInstance()->m_gameState == ClientGameState::inGame)
-				{
-					if (Client::getInstance()->m_gameTimeLimit > 1.0f)
-						push<SettingsUIState>();
-				}
-				else
-				{
-					push<SettingsUIState>();
-				}
+				push<SettingsUIState>();
 			}
 
 			if (m_pauseMenu.controlsButtonPressed())
 			{
-				if (Client::getInstance()->m_gameState == ClientGameState::inGame)
-				{
-					if (Client::getInstance()->m_gameTimeLimit > 1.0f)
-						push<ControlsUIState>();
-				}
-				else
-				{
-					push<ControlsUIState>();
-				}
+				push<ControlsUIState>();
 			}
 			if (m_pauseMenu.backButtonPressed())
 			{
@@ -707,7 +697,8 @@ void PlayState::update(double dt)
 
 			if (m_postMatchDelayTimer <= 0)
 			{
-				Client::getInstance()->m_gameState = ClientGameState::scoreboard;
+				push<PostMatchScoreState>();
+				AudioController::getInstance()->flush(SoundType::Effect);
 			}
 		}
 
@@ -1000,7 +991,7 @@ void PlayState::drawUI()
 	{
 		if (!m_gameWon)
 		{
-			if ((Client::getInstance()->m_gameState == ClientGameState::inGame || !Client::getInstance()->m_networkActive) && m_renderHud)
+			if (m_matchStarted && m_renderHud)
 			{
 				Profiler::start("SceneManager");
 				m_sceneManager->drawUI();
@@ -1041,7 +1032,7 @@ void PlayState::drawUI()
 				m_jetpackUI->render();
 				Profiler::stop();
 
-				if (Client::getInstance()->m_gameState != ClientGameState::offline)
+				if (!inSandbox())
 				{
 					m_scoreboardCooldown->render();
 					m_scoreboardControl->render();
@@ -1067,7 +1058,7 @@ void PlayState::drawUI()
 					}
 				}
 
-				if (Client::getInstance()->m_gameState != ClientGameState::offline)
+				if (!inSandbox())
 				{
 					calculateTimeLimit((int)std::ceil(Client::getInstance()->m_gameTimeLimit));
 					m_timeLimitText->render();
@@ -1104,7 +1095,7 @@ void PlayState::drawUI()
 
 #if DEV_MODE
 				std::wstring wstr = L"offline";
-				if (Client::getInstance()->m_gameState != ClientGameState::offline)
+				if (!inSandbox())
 					wstr = L"TCP/UDP";
 				m_protocolText->setText(wstr);
 				m_protocolText->render();
@@ -1139,7 +1130,7 @@ void PlayState::play()
 {
 	IO::get()->setMouseModeAbsolute();
 
-	if ((Client::getInstance()->m_teams || Client::getInstance()->m_gameState == ClientGameState::offline) && m_playerInformation->getSize() == 0)
+	if ((Client::getInstance()->m_teams || inSandbox()) && m_playerInformation->getSize() == 0)
 		m_playerInformation->createNewEntry(CLIENT_ID_NULL, 0, str2wstr(Client::getInstance()->getName()), L"0", L"0", 0xffffff, 0);
 }
 

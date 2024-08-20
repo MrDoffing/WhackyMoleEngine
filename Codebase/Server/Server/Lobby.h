@@ -98,7 +98,7 @@ public:
 	bool clearPlayerList();
 	void endGame();
 
-	void onMessage(const std::shared_ptr<ClientConnection>& clientConnection, DataStream receivedPacket);
+	void onMessage(const std::shared_ptr<I_Connection>& clientConnection, DataStream receivedPacket);
 
 	//List modifications
 	bool connect(std::shared_ptr<GameClientConnection> client);

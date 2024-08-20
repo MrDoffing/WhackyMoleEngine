@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "GameClientConnection.h"
 
-std::shared_ptr<ClientConnection>& GameClientConnection::getConnection()
+std::shared_ptr<I_Connection>& GameClientConnection::getConnection()
 {
 	return m_connection;
 }
@@ -67,7 +67,7 @@ std::wstring GameClientConnection::getWideName() const
 	return name;
 }
 
-GameClientConnection::GameClientConnection(std::shared_ptr<ClientConnection> connection) : m_connection(connection)
+GameClientConnection::GameClientConnection(std::shared_ptr<I_Connection> connection) : m_connection(connection)
 {
 
 }

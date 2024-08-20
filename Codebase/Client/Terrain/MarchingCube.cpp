@@ -154,7 +154,7 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 				voxelColor += componentColor[iSub] * subContribution;
 				voxelRougness += componentRoughness[iSub] * subContribution;
 				voxelMetallincess += componentMetallicness[iSub] * subContribution;
-				componentWeight.push_back(std::pair<float, int>(subContribution, iSub));
+				componentWeight.push_back(std::pair<float, int>(subContribution, (int)iSub));
 			}
 
 			// set vertex

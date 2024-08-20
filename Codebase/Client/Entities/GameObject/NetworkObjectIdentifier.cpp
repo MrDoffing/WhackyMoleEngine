@@ -9,14 +9,14 @@ NetworkID NetworkObjectIdentifier::CreateNetworkID()
 
 ObjectMessage NetworkObjectIdentifier::createInternalMessage(int packetType, ClientToServer::NetworkMessageDestination destination, bool reliable) const
 {
-	DataStream packet = Client::getInstance()->createLobbyMessage(ClientToServer::LobbyMessage::GeneralBroadcast);
+	DataStream packet = Client::getInstance()->createMessageToServer(ClientToServer::Message::GeneralBroadcast);
 	ObjectMessage msg(packet, reliable, m_networkID, m_networkID, destination, packetType, isHost());
 	return msg;
 }
 
 ObjectMessage NetworkObjectIdentifier::createExternalMessage(int packetType, const NetworkObjectIdentifier& receiverObject, bool reliable) const
 {
-	DataStream packet = Client::getInstance()->createLobbyMessage(ClientToServer::LobbyMessage::GeneralBroadcast);
+	DataStream packet = Client::getInstance()->createMessageToServer(ClientToServer::Message::GeneralBroadcast);
 	ObjectMessage msg(packet, reliable, m_networkID, receiverObject.getNetworkID(), ClientToServer::NetworkMessageDestination::Host, packetType, receiverObject.isHost());
 	return msg;
 }

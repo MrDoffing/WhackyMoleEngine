@@ -6,27 +6,12 @@
 
 GameServer::GameServer()
 {
-	m_netIdGen.initialize(m_netIdSys.allocRangeId());
+
 }
 
 GameServer::~GameServer()
 {
-	m_netIdSys.freeRangeId(m_netIdGen.getNetworkRangeId());
-}
 
-ClientID GameServer::getClientId() const
-{
-	return m_clientId;
-}
-
-NetworkIdGenerator& GameServer::getNetworkIdGenerator()
-{
-	return m_netIdGen;
-}
-
-void GameServer::loadedGame()
-{
-	m_hostLoadedGame = true;
 }
 
 const std::vector<std::shared_ptr<GameClientConnection>>& GameServer::getClients() const
@@ -34,7 +19,7 @@ const std::vector<std::shared_ptr<GameClientConnection>>& GameServer::getClients
 	return m_clients;
 }
 
-std::shared_ptr<GameClientConnection> GameServer::getClient(ClientID clientId)
+std::shared_ptr<GameClientConnection> GameServer::getClient(ClientID clientId) const
 {
 	for (size_t i = 0; i < m_clients.size(); i++)
 	{
@@ -46,7 +31,7 @@ std::shared_ptr<GameClientConnection> GameServer::getClient(ClientID clientId)
 	return nullptr;
 }
 
-std::shared_ptr<GameClientConnection> GameServer::getClient(CSteamID steamId)
+std::shared_ptr<GameClientConnection> GameServer::getClient(CSteamID steamId) const
 {
 	for (size_t i = 0; i < m_clients.size(); i++)
 	{
@@ -65,10 +50,10 @@ void GameServer::update(double dt)
 	Profiler::stop();
 
 	if (!m_matchStarted) {
-		bool allLoaded = m_hostLoadedGame;
+		bool allLoaded = true;
 		for (auto& gameClient : m_clients)
 		{
-			if (gameClient->hasLoadedGame())
+			if (!gameClient->hasLoadedGame())
 				allLoaded = false;
 		}
 		if (allLoaded) {
@@ -77,8 +62,6 @@ void GameServer::update(double dt)
 				client->getConnection()->send((int)ServerToClient::Message::StartMatch);
 			// start match
 			m_matchStarted = true;
-			StartMatchEvent event;
-			event.dispatch();
 		}
 	}
 
@@ -94,7 +77,7 @@ void GameServer::imguiProperties()
 	//ImGui::End();
 }
 
-void GameServer::onConnect(std::shared_ptr<ClientConnection> client)
+void GameServer::onConnect(std::shared_ptr<I_Connection> client)
 {
 	std::shared_ptr<GameClientConnection> gameClient = std::make_shared<GameClientConnection>(client);
 	m_clients.push_back(gameClient);
@@ -110,7 +93,7 @@ void GameServer::onConnect(std::shared_ptr<ClientConnection> client)
 	}
 }
 
-void GameServer::onDisconnect(std::shared_ptr<ClientConnection> client)
+void GameServer::onDisconnect(std::shared_ptr<I_Connection> client)
 {
 	ClientID idToRemove = client->getClientId();
 	std::shared_ptr<GameClientConnection> gameClient = getClient(idToRemove);
@@ -138,7 +121,7 @@ void GameServer::onDisconnect(std::shared_ptr<ClientConnection> client)
 	}
 }
 
-void GameServer::onMessage(const std::shared_ptr<ClientConnection>& clientConnection, int id, DataStream receivedPacket)
+void GameServer::onMessage(const std::shared_ptr<I_Connection>& clientConnection, int id, DataStream receivedPacket)
 {
 	ErrorLogger::log("(GameServer::onMessage) Received Message: " + std::to_string(id));
 	ClientToServer::Message msgType = static_cast<ClientToServer::Message>(id);
@@ -148,6 +131,36 @@ void GameServer::onMessage(const std::shared_ptr<ClientConnection>& clientConnec
 	case ClientToServer::Message::LoadedGame: {
 		if (gameClient)
 			gameClient->setLoadedGame(true);
+		break;
+	}
+	case ClientToServer::Message::GeneralBroadcast: {
+		DataStream packetToSend;
+		packetToSend << ServerToClient::Message::GeneralBroadcast;
+		const char* dataPtr = (const char*)receivedPacket.getDataPtr();
+		dataPtr += receivedPacket.getReadCount(); // offset to remaining data
+		size_t remainingPacketSize = receivedPacket.getDataSize() - receivedPacket.getReadCount();
+		packetToSend.append(dataPtr, remainingPacketSize);
+		// Broadcast
+		for (size_t i = 0; i < m_clients.size(); i++)
+		{
+			if (m_clients[i]->getClientId() != clientConnection->getClientId()) // if not sender
+				m_clients[i]->getConnection()->send(packetToSend); // send to everyone except sender
+		}
+		break;
+	}
+	case ClientToServer::Message::SceneBroadcast: {
+		DataStream packetToSend;
+		packetToSend << ServerToClient::Message::SceneBroadcast;
+		const char* dataPtr = (const char*)receivedPacket.getDataPtr();
+		dataPtr += receivedPacket.getReadCount(); // offset to remaining data
+		size_t remainingPacketSize = receivedPacket.getDataSize() - receivedPacket.getReadCount();
+		packetToSend.append(dataPtr, remainingPacketSize);
+		// Broadcast
+		for (size_t i = 0; i < m_clients.size(); i++)
+		{
+			if (m_clients[i]->getClientId() != clientConnection->getClientId()) // if not sender
+				m_clients[i]->getConnection()->send(packetToSend); // send to everyone except sender
+		}
 		break;
 	}
 	default:

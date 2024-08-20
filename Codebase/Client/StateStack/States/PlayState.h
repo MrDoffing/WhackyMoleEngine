@@ -157,6 +157,8 @@ private:
 
 	void setPowerupUIProperties(PowerupType type, bool isActive);
 
+	bool inSandbox() const;
+
 public:
 	PlayState();
 	~PlayState();

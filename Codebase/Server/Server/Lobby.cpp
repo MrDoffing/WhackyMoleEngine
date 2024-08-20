@@ -373,7 +373,8 @@ void Lobby::sendDataToPlayers()
 			pdVec.push_back(pd);
 		}
 
-		DataStream udpPacket = ClientConnection::createMessage(ServerToClient::packageType::PlayerData);
+		DataStream udpPacket;
+		udpPacket << ServerToClient::packageType::PlayerData;
 		udpPacket << pdVec;
 
 		// send tcp/udp data to all players
@@ -381,7 +382,7 @@ void Lobby::sendDataToPlayers()
 		{
 			if (m_lobbyPlayers->at(iPlayer)->isBot())
 				continue;
-			const std::shared_ptr<ClientConnection>& conn = m_lobbyPlayers->at(iPlayer)->getClient()->getConnection();
+			const std::shared_ptr<I_Connection>& conn = m_lobbyPlayers->at(iPlayer)->getClient()->getConnection();
 			for (auto& packet : packetList)
 				conn->send(packet);
 			conn->send(udpPacket, false);
@@ -389,7 +390,7 @@ void Lobby::sendDataToPlayers()
 		// send tcp/udp data to all spectators
 		for (size_t iSpectator = 0; iSpectator < m_spectators->size(); iSpectator++)
 		{
-			const std::shared_ptr<ClientConnection>& conn = m_spectators->at(iSpectator)->getClient()->getConnection();
+			const std::shared_ptr<I_Connection>& conn = m_spectators->at(iSpectator)->getClient()->getConnection();
 			for (auto& packet : packetList)
 				conn->send(packet);
 			conn->send(udpPacket, false);
@@ -510,7 +511,7 @@ void Lobby::sendMessageToPlayers(DataStream& message, bool reliable)
 {
 	for (size_t iPlayer = 0; iPlayer < m_lobbyPlayers->size(); iPlayer++)
 	{
-		const std::shared_ptr<ClientConnection>& conn = m_lobbyPlayers->at(iPlayer)->getClient()->getConnection();
+		const std::shared_ptr<I_Connection>& conn = m_lobbyPlayers->at(iPlayer)->getClient()->getConnection();
 		conn->send(message, reliable);
 	}
 }
@@ -519,7 +520,7 @@ void Lobby::sendMessageToSpectators(DataStream& message, bool reliable)
 {
 	for (size_t iSpectator = 0; iSpectator < m_spectators->size(); iSpectator++)
 	{
-		const std::shared_ptr<ClientConnection>& conn = m_spectators->at(iSpectator)->getClient()->getConnection();
+		const std::shared_ptr<I_Connection>& conn = m_spectators->at(iSpectator)->getClient()->getConnection();
 		conn->send(message, reliable);
 	}
 }
@@ -616,7 +617,7 @@ bool Lobby::connect(std::shared_ptr<GameClientConnection> client)
 		std::cout << "Warning: Client " << client->getClientId() << " is already in a lobby!" << std::endl;
 		return false;
 	}
-	std::shared_ptr<ClientConnection> clientConnection = client->getConnection();
+	std::shared_ptr<I_Connection> clientConnection = client->getConnection();
 	if (clientConnection.get() == nullptr)
 		return false;
 
@@ -741,7 +742,7 @@ void Lobby::endGame()
 	m_game->setTimeRemaining(0.0);
 }
 
-void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection, DataStream receivedPacket)
+void Lobby::onMessage(const std::shared_ptr<I_Connection>& clientConnection, DataStream receivedPacket)
 {
 	int intType;
 	receivedPacket >> intType;

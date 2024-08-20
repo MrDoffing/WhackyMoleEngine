@@ -1,11 +1,11 @@
 #pragma once
 #include "NetworkUtility.h"
-#include "ClientConnection.h"
+#include "I_Connection.h"
 
 class GameClientConnection
 {
 private:
-	std::shared_ptr<ClientConnection> m_connection;
+	std::shared_ptr<I_Connection> m_connection;
 
 	std::string m_name;
 
@@ -18,7 +18,7 @@ private:
 private:
 
 public:
-	std::shared_ptr<ClientConnection>& getConnection();
+	std::shared_ptr<I_Connection>& getConnection();
 	ClientID getClientId() const;
 	void setName(std::string name);
 	std::string getName() const;
@@ -36,7 +36,7 @@ public:
 	void setLoadedGame(bool state);
 	bool hasLoadedGame() const;
 
-	GameClientConnection(std::shared_ptr<ClientConnection> connection);
+	GameClientConnection(std::shared_ptr<I_Connection> connection);
 	~GameClientConnection();
 };
 

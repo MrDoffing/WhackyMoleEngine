@@ -2,52 +2,67 @@
 #include "ObjectMessage.h"
 #include "Client.h"
 
-DataStream ObjectMessage::convertToServerMessage(DataStream& packet)
+DataStream ObjectMessage::convertToServerMessage()
 {
-	// Note: this code is reconstructed from Server.cpp and Lobby.cpp and is meant to replicate server behaviour.
-	// assert packet
-	int serverMessage;
-	packet >> serverMessage;
-	assert(serverMessage == (int)ClientToServer::ServerMessage::MessageToLobby); // must be message to lobby
-	LobbyID lobbyId;
-	packet >> lobbyId; // dont care what lobbyId it is
-	int lobbyMessage;
-	packet >> lobbyMessage;
-	assert(lobbyMessage == (int)ClientToServer::LobbyMessage::GeneralBroadcast); // must be specific lobby message
+	// Note: this code is reconstructed from GameServer.cpp and is meant to replicate server behaviour.
+	DataStream convertedPacket;
+	// Insert server message
+	convertedPacket << ServerToClient::Message::GeneralBroadcast;
+	// Insert Header info
+	convertedPacket.append(m_headerPacket.getDataPtr(), m_headerPacket.getDataSize());
+	// Insert message data
+	convertedPacket.append(DataStream::getDataPtr(), DataStream::getDataSize());
 
-	const char* dataPtr = (const char*)packet.getDataPtr();
-	dataPtr += packet.getReadCount(); // offset to remaining data
-	size_t remainingPacketSize = packet.getDataSize() - packet.getReadCount();
+	return convertedPacket;
+}
 
-	// recreate server packet
-	DataStream serverToClientPacket;
-	serverToClientPacket << ServerToClient::packageType::GeneralBroadcast;
-	serverToClientPacket.append(dataPtr, remainingPacketSize);
+DataStream ObjectMessage::convertToClientMessage()
+{
+	DataStream convertedPacket;
+	// Insert pre packet
+	convertedPacket.append(m_preServerPacket.getDataPtr(), m_preServerPacket.getDataSize());
+	// Insert Header info
+	convertedPacket.append(m_headerPacket.getDataPtr(), m_headerPacket.getDataSize());
+	// Insert message data
+	convertedPacket.append(DataStream::getDataPtr(), DataStream::getDataSize());
 
-	return serverToClientPacket;
+	return convertedPacket;
 }
 
 void ObjectMessage::send()
 {
-	if (Client::getInstance()->m_gameState != ClientGameState::offline) {
-		if (m_sendToRemoteServer) {
-			Client::getServerConnection()->send(*this, m_reliable);
+	if (Client::getInstance()->getGameConnectionType() != GameConnectionType::Offline) {
+		if (m_sendToRemoteServer) { // send to others
+			// Note: Valid for both host and client.
+			//		 Host will reroute to local server.
+			// send to server to broadcast to all other clients
+			DataStream packetToHost = convertToClientMessage();
+			Client::getInstance()->sendMessageToServer(packetToHost, m_reliable);
+
 		}
-		if (m_sendToLocalClient) {
+		if (m_sendToLocalClient) { // send to self
 			// simulate received packet from server.
 			// Note packet needs to be converted first before self invoking.
-			Client::getServerConnection()->onMessage_selfInvoke(convertToServerMessage(*this));
+			DataStream packetToClient = convertToServerMessage();
+			Client::getInstance()->sendMessageToSelf(packetToClient);
 		}
 	}
 }
 
 ObjectMessage::ObjectMessage(const DataStream& packet, bool reliable, NetworkID networkId_sender, NetworkID networkId_receiver, ClientToServer::NetworkMessageDestination destination, int packetType, bool receiverIsHost)
 {
-	DataStream::append(packet.getDataPtr(), packet.getDataSize());
-	DataStream::operator<<(networkId_receiver);
-	DataStream::operator<<(networkId_sender);
-	DataStream::operator<<((uint8_t)destination);
-	DataStream::operator<<(packetType);
+	m_preServerPacket = packet;
+	m_headerPacket.clear();
+	m_headerPacket << networkId_receiver;
+	m_headerPacket << networkId_sender;
+	m_headerPacket << (uint8_t)destination;
+	m_headerPacket << packetType;
+
+	//DataStream::append(packet.getDataPtr(), packet.getDataSize());
+	//DataStream::operator<<(networkId_receiver);
+	//DataStream::operator<<(networkId_sender);
+	//DataStream::operator<<((uint8_t)destination);
+	//DataStream::operator<<(packetType);
 
 	m_reliable = reliable;
 

@@ -671,7 +671,7 @@ void LobbyManager::update(double dt)
 				// Handle start game (wait until all players have connected)
 				GameServer* gameServer = Client::getInstance()->getGameServer();
 				if (gameServer) {
-					size_t connectedClients = gameServer->getClients().size() + 1; // +1 for host
+					size_t connectedClients = gameServer->getClients().size();
 					if (connectedClients == m_lobbyPlayers.size()) {
 						message_startGame();
 					}

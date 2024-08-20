@@ -1,41 +1,29 @@
 #pragma once
 #include "NetworkUtility.h"
 #include "isteamnetworkingsockets.h"
+#include "I_Connection.h"
 
-class ClientConnection
+class ClientConnection : public I_Connection
 {
 private:
-	static uint64 m_clientIdCounter;
 	ClientID m_clientId;
 	CSteamID m_steamId;
 	HSteamNetConnection m_hConn;
 	bool m_connected = false;
 
-public:
+private:
+	void _send(DataStream& packet, bool reliable = true) override;
 
 public:
-	ClientID getClientId() const;
-	CSteamID getSteamId() const;
-	HSteamNetConnection getConnectionHandle() const;
+	ClientID getClientId() const override;
+	CSteamID getSteamId() const override;
+	HSteamNetConnection getConnectionHandle() const override;
 
-	bool isConnected();
+	bool isConnected() override;
 
-	static DataStream createMessage(int id);
-	void send(int id, bool reliable = true);
-	void send(DataStream& packet, bool reliable = true);
-	template<typename STRUCT>
-	void send(int id, const STRUCT& data, bool reliable = true);
-	bool receive(int& id, DataStream& packet);
+	bool receive(int& id, DataStream& packet) override;
 
-	void disconnect();
+	void disconnect() override;
 
 	ClientConnection(CSteamID id, HSteamNetConnection hConn);
 };
-
-template<typename STRUCT>
-inline void ClientConnection::send(int id, const STRUCT& data, bool reliable)
-{
-	DataStream packet = createMessage(id);
-	packet << data;
-	send(packet, reliable);
-}

@@ -121,22 +121,6 @@ bool ClientManagerP2P::isConnected() const
 	return m_isConnected;
 }
 
-void ClientManagerP2P::onMessage_selfInvoke(DataStream packet)
-{
-	int id;
-	packet >> id;
-
-	if (id == -1) {
-		// id reserved for client id
-		// set client id
-		// ...
-		// Note: self invoke will not allow to overwrite client id!
-	}
-	else {
-		onMessage(id, std::move(packet));
-	}
-}
-
 void ClientManagerP2P::imguiNetworkStats()
 {
 	SteamNetConnectionRealTimeStatus_t rts;
@@ -157,6 +141,22 @@ void ClientManagerP2P::imguiNetworkStats()
 	}
 	else if (res == EResult::k_EResultNoConnection) {
 		ImGui::Text("No Connection!");
+	}
+}
+
+void ClientManagerP2P::onMessage_selfInvoke(DataStream packet)
+{
+	int id;
+	packet >> id;
+
+	if (id == -1) {
+		// id reserved for client id
+		// set client id
+		// ...
+		// Note: self invoke will not allow to overwrite client id!
+	}
+	else {
+		onMessage(id, std::move(packet));
 	}
 }
 
@@ -200,14 +200,7 @@ CSteamID ClientManagerP2P::getSteamId() const
 	return m_steamId;
 }
 
-DataStream ClientManagerP2P::createMessage(int id)
-{
-	DataStream packet;
-	packet << id;
-	return packet;
-}
-
-void ClientManagerP2P::send(DataStream& packet, bool reliable)
+void ClientManagerP2P::_send(DataStream& packet, bool reliable)
 {
 	if (m_hServerConnection == k_HSteamNetConnection_Invalid)
 		return;
@@ -235,10 +228,4 @@ void ClientManagerP2P::send(DataStream& packet, bool reliable)
 		LOG_WARNING("Failed sending data to server. Code: " + std::to_string(res));
 		break;
 	}
-}
-
-void ClientManagerP2P::send(int id, bool reliable)
-{
-	DataStream packet = createMessage(id);
-	send(packet, reliable);
 }

@@ -6,6 +6,9 @@
 #include "Events.h"
 #include "Settings.h"
 
+#include "EngineClientAdapter.h"
+#include "EngineHostAdapter.h"
+
 Client Client::m_this;
 
 Client::Client()
@@ -75,15 +78,21 @@ const NetShared::LobbySettings& Client::getLobbySettings() const
 void Client::networkInitiate()
 {
 	if (m_lobbyManager.isLobbyOwner()) {
-		// initiate network host
+		// initiate server
 		m_gameServer = std::make_unique<GameServer>();
 		m_gameServer->initialize(); // open listen socket
+		// initiate connection
+		m_clientManager = std::make_unique<EngineHostAdapter>();
+		m_engineClientConnection = dynamic_cast<EngineClientConnection*>(m_clientManager.get());
+		CSteamID lobbyOwner = m_lobbyManager.getLobbyOwner();
+		m_clientManager->connect(lobbyOwner);
 	}
 	else {
-		// initiate network client
-		m_gameClient = std::make_unique<GameClient>();
+		// initiate connection
+		m_clientManager = std::make_unique<EngineClientAdapter>();
+		m_engineClientConnection = dynamic_cast<EngineClientConnection*>(m_clientManager.get());
 		CSteamID lobbyOwner = m_lobbyManager.getLobbyOwner();
-		m_gameClient->connect(lobbyOwner);
+		m_clientManager->connect(lobbyOwner);
 	}
 }
 
@@ -93,9 +102,10 @@ void Client::networkShutdown()
 		m_gameServer->shutdown();
 		m_gameServer.reset();
 	}
-	if (m_gameClient) {
-		m_gameClient->disconnect();
-		m_gameClient.reset();
+	if (m_clientManager) {
+		m_clientManager->disconnect();
+		m_clientManager.reset();
+		m_engineClientConnection = nullptr;
 	}
 }
 
@@ -358,6 +368,15 @@ void Client::resetScoreBoard()
 	for (size_t i = 0; i < m_scoreBoard.size(); i++)
 		m_scoreBoard[i] = ServerToClient::ScoreBoardEntry();
 }
+GameConnectionType Client::getGameConnectionType() const
+{
+	if (m_gameServer)
+		return GameConnectionType::Host;
+	else if (m_clientManager)
+		return GameConnectionType::Client;
+	else
+		return GameConnectionType::Offline;
+}
 ServerPacket Client::createServerMessage(ClientToServer::ServerMessage id)
 {
 	return (ServerPacket)ServerConnection::createMessage((int)id);
@@ -387,6 +406,58 @@ void Client::sendLobbyMessage(LobbyPacket& packet, bool reliable)
 {
 	ServerConnection::send(packet, reliable);
 }
+
+DataStream Client::createMessageToServer(ClientToServer::Message id) 
+{
+	DataStream packet;
+	packet << (INT32)id;
+	return packet;
+}
+
+void Client::sendMessageToServer(ClientToServer::Message id, bool reliable)
+{
+	DataStream packet = createMessageToServer(id);
+	sendMessageToServer(packet, reliable);
+}
+
+void Client::sendMessageToServer(DataStream& packet, bool reliable)
+{
+	// Note: host may also send client messages.
+	// If host sends a message it is delivered to itself.
+	if (m_clientManager) {
+		m_clientManager->send(packet, reliable);
+	}
+}
+
+DataStream Client::createMessageToClients(ServerToClient::Message id)
+{
+	DataStream packet;
+	packet << (INT32)id;
+	return packet;
+}
+
+void Client::sendMessageToClients(ServerToClient::Message id, bool reliable)
+{
+	DataStream packet = createMessageToClients(id);
+	sendMessageToClients(packet, reliable);
+}
+
+void Client::sendMessageToClients(DataStream& packet, bool reliable)
+{
+	if (m_gameServer) {
+		m_gameServer->broadcast(packet, reliable);
+	}
+	else if (m_clientManager) {
+		LOG_MESSAGE("Client tried sending host message!");
+	}
+}
+
+void Client::sendMessageToSelf(DataStream& packet)
+{
+	if (m_clientManager)
+		m_clientManager->onMessage_selfInvoke(std::move(packet));
+}
+
 void Client::onConnect()
 {
 	m_lobbyId = LOBBY_ID_NULL;
@@ -776,6 +847,11 @@ void Client::attemptConnection()
 	m_isAttemptingToConnect = true;
 }
 
+GameServer* Client::getGameServer()
+{
+	return getInstance()->m_gameServer.get();
+}
+
 void Client::disconnect()
 {
 	ServerConnection::disconnect();
@@ -801,15 +877,9 @@ CSteamID Client::getSteamId() const
 
 NetworkID Client::generateNetworkId()
 {
-	bool isInLobby = m_lobbyManager.isInLobby();
-	if (isInLobby) {
-		NetworkIdGenerator* gen = nullptr;
-		if (m_gameServer)
-			gen = &m_gameServer->getNetworkIdGenerator();
-		if (m_gameClient)
-			gen = &m_gameClient->getNetworkIdGenerator();
-		if (gen)
-			return gen->allocId();
+	if (getGameConnectionType() != GameConnectionType::Offline) {
+		if (m_engineClientConnection)
+			return m_engineClientConnection->getNetworkIdGenerator().allocId();
 		else
 			return NETWORK_ID_NULL;
 	}
@@ -819,15 +889,9 @@ NetworkID Client::generateNetworkId()
 
 void Client::freeNetworkId(NetworkID networkId)
 {
-	bool isInLobby = m_lobbyManager.isInLobby();
-	if (isInLobby) {
-		NetworkIdGenerator* gen = nullptr;
-		if (m_gameServer)
-			gen = &m_gameServer->getNetworkIdGenerator();
-		if (m_gameClient)
-			gen = &m_gameClient->getNetworkIdGenerator();
-		if (gen)
-			return gen->freeId(networkId);
+	if (getGameConnectionType() != GameConnectionType::Offline) {
+		if (m_engineClientConnection)
+			m_engineClientConnection->getNetworkIdGenerator().freeId(networkId);
 	}
 }
 
@@ -850,8 +914,8 @@ void Client::update(double dt)
 
 	if (m_gameServer)
 		m_gameServer->update(dt);
-	if (m_gameClient)
-		m_gameClient->update(dt);
+	if (m_clientManager)
+		m_clientManager->update(dt);
 }
 
 void Client::tick()
@@ -949,12 +1013,7 @@ PlayerLoadoutInfo& Client::getPlayerLoadoutInfo()
 
 void Client::doneLoadingMap()
 {
-	if (m_gameServer) {
-		m_gameServer->loadedGame();
-	}
-	else if (m_gameClient) {
-		m_gameClient->send((int)ClientToServer::Message::LoadedGame);
-	}
+	sendMessageToServer(ClientToServer::Message::LoadedGame);
 }
 
 void Client::resetReadySet()

@@ -370,6 +370,9 @@ struct ClientToServer
 
 	enum class Message : INT32 {
 		LoadedGame,
+
+		GeneralBroadcast,
+		SceneBroadcast
 	};
 
 	enum class ServerMessage : INT32
@@ -466,6 +469,9 @@ struct ServerToClient
 	enum class Message : INT32 {
 		AllocNetworkRangeId,
 		StartMatch,
+
+		GeneralBroadcast,
+		SceneBroadcast
 	};
 
 	enum packageType : INT32
@@ -933,6 +939,21 @@ inline DataStream& operator >>(DataStream& packet, ServerToClient::Message& data
 	INT32 i;
 	packet >> i;
 	data = static_cast<ServerToClient::Message>(i);
+	return packet;
+}
+
+//--ClientToServer::Message
+inline DataStream& operator << (DataStream& packet, const ClientToServer::Message& data)
+{
+	INT32 i = static_cast<INT32>(data);
+	packet << i;
+	return packet;
+}
+inline DataStream& operator >>(DataStream& packet, ClientToServer::Message& data)
+{
+	INT32 i;
+	packet >> i;
+	data = static_cast<ClientToServer::Message>(i);
 	return packet;
 }
 

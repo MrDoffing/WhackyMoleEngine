@@ -1,8 +1,6 @@
 #include "pch.h"
 #include "ClientConnection.h"
 
-uint64 ClientConnection::m_clientIdCounter = 2; // 1 is reserved for host
-
 HSteamNetConnection ClientConnection::getConnectionHandle() const
 {
 	return m_hConn;
@@ -23,21 +21,7 @@ bool ClientConnection::isConnected()
 	return m_connected;
 }
 
-DataStream ClientConnection::createMessage(int id)
-{
-	DataStream packet;
-	packet << id;
-	return packet;
-}
-
-void ClientConnection::send(int id, bool reliable)
-{
-	DataStream packet;
-	packet << id;
-	send(packet, reliable);
-}
-
-void ClientConnection::send(DataStream& packet, bool reliable)
+void ClientConnection::_send(DataStream& packet, bool reliable)
 {
 	if (m_hConn == k_HSteamNetConnection_Invalid)
 		return;
@@ -100,7 +84,7 @@ void ClientConnection::disconnect()
 }
 
 ClientConnection::ClientConnection(CSteamID id, HSteamNetConnection hConn) :
-	m_clientId(m_clientIdCounter++),
+	m_clientId(I_Connection::CreateClientID()),
 	m_steamId(id),
 	m_hConn(hConn),
 	m_connected(true)

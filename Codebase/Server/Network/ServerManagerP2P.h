@@ -1,5 +1,5 @@
 #pragma once
-#include "ClientConnection.h"
+#include "I_Connection.h"
 #include "NetworkUtility.h"
 
 #include "steam_gameserver.h"
@@ -14,15 +14,17 @@ private:
 
 	HSteamListenSocket m_hListener = k_HSteamListenSocket_Invalid;
 
-	std::vector<std::shared_ptr<ClientConnection>> m_clients;
+	std::vector<std::shared_ptr<I_Connection>> m_clients;
 
 private:
-	virtual void onConnect(std::shared_ptr<ClientConnection> client) = 0;
-	virtual void onDisconnect(std::shared_ptr<ClientConnection> client) = 0;
-	virtual void onMessage(const std::shared_ptr<ClientConnection>& client, int id, DataStream packet) = 0;
+	virtual void onConnect(std::shared_ptr<I_Connection> client) = 0;
+	virtual void onDisconnect(std::shared_ptr<I_Connection> client) = 0;
+	virtual void onMessage(const std::shared_ptr<I_Connection>& client, int id, DataStream packet) = 0;
 
-	bool findClient(CSteamID clientId, std::shared_ptr<ClientConnection>& client) const;
-	bool findClient(HSteamNetConnection hConnHandle, std::shared_ptr<ClientConnection>& client) const;
+	bool findClient(CSteamID clientId, std::shared_ptr<I_Connection>& client) const;
+	bool findClient(HSteamNetConnection hConnHandle, std::shared_ptr<I_Connection>& client) const;
+
+	void addClient(std::shared_ptr<I_Connection> client);
 
 	// client connection state
 	// All connection changes are handled through this callback
@@ -42,6 +44,20 @@ public:
 
 	void imguiNetworkStats();
 
+	static DataStream createMessage(int id);
+	void broadcast(DataStream& packet, bool reliable = true);
+	void broadcast(int id, bool reliable = true);
+	template<typename STRUCT>
+	void broadcast(int id, const STRUCT& data, bool reliable = true);
+
 	ServerManagerP2P();
 	~ServerManagerP2P();
 };
+
+template<typename STRUCT>
+inline void ServerManagerP2P::broadcast(int id, const STRUCT& data, bool reliable)
+{
+	DataStream packet = createMessage(id);
+	packet << data;
+	broadcast(packet, reliable);
+}

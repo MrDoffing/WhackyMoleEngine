@@ -1064,7 +1064,7 @@ void SceneManager::createCave()
 		{
 			const LobbyManager::LobbyPlayerInfo& player = players[i];
 			if (player.m_steamId == Client::getInstance()->getSteamId()) {
-				spawnIndex = i;
+				spawnIndex = (int)i;
 				break;
 			}
 		}

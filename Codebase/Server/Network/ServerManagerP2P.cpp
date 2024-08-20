@@ -1,7 +1,9 @@
 #include "pch.h"
 #include "ServerManagerP2P.h"
+#include "ClientConnection.h"
+#include "HostConnection.h"
 
-bool ServerManagerP2P::findClient(CSteamID clientId, std::shared_ptr<ClientConnection>& client) const
+bool ServerManagerP2P::findClient(CSteamID clientId, std::shared_ptr<I_Connection>& client) const
 {
 	uint64_t targetClientId = clientId.ConvertToUint64();
 	for (size_t i = 0; i < m_clients.size(); i++)
@@ -14,7 +16,7 @@ bool ServerManagerP2P::findClient(CSteamID clientId, std::shared_ptr<ClientConne
 	return false;
 }
 
-bool ServerManagerP2P::findClient(HSteamNetConnection hConnHandle, std::shared_ptr<ClientConnection>& client) const
+bool ServerManagerP2P::findClient(HSteamNetConnection hConnHandle, std::shared_ptr<I_Connection>& client) const
 {
 	for (size_t i = 0; i < m_clients.size(); i++)
 	{
@@ -24,6 +26,13 @@ bool ServerManagerP2P::findClient(HSteamNetConnection hConnHandle, std::shared_p
 		}
 	}
 	return false;
+}
+
+void ServerManagerP2P::addClient(std::shared_ptr<I_Connection> client)
+{
+	m_clients.push_back(client);
+	LOG_MESSAGE("Client connected. ClientID: " + std::to_string(client->getSteamId().ConvertToUint64()));
+	onConnect(client);
 }
 
 std::string ServerManagerP2P::prettyPrintBytes(float bytes)
@@ -82,7 +91,7 @@ void ServerManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 		eNewState == k_ESteamNetworkingConnectionState_ClosedByPeer)
 	{
 		// Handle disconnect
-		std::shared_ptr<ClientConnection> client;
+		std::shared_ptr<I_Connection> client;
 		if (findClient(hConn, client)) {
 			LOG_MESSAGE("Client connection failed. Code: " + std::to_string(info.m_eEndReason));
 			client->disconnect();
@@ -92,7 +101,7 @@ void ServerManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 		eNewState == k_ESteamNetworkingConnectionState_ClosedByPeer)
 	{
 		// Handle disconnect
-		std::shared_ptr<ClientConnection> client;
+		std::shared_ptr<I_Connection> client;
 		if (findClient(hConn, client)) {
 			LOG_MESSAGE("Client connection closed. Code: " + std::to_string(info.m_eEndReason));
 			onDisconnect(client);
@@ -104,7 +113,7 @@ void ServerManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 		eNewState == k_ESteamNetworkingConnectionState_ProblemDetectedLocally)
 	{
 		// Handle disconnect
-		std::shared_ptr<ClientConnection> client;
+		std::shared_ptr<I_Connection> client;
 		if (findClient(hConn, client)) {
 			LOG_WARNING("Client connection failed. Code: " + std::to_string(info.m_eEndReason));
 			client->disconnect();
@@ -115,7 +124,7 @@ void ServerManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 		eNewState == k_ESteamNetworkingConnectionState_ProblemDetectedLocally)
 	{
 		// Handle disconnect
-		std::shared_ptr<ClientConnection> client;
+		std::shared_ptr<I_Connection> client;
 		if (findClient(hConn, client)) {
 			LOG_WARNING("Client connection closed. Code: " + std::to_string(info.m_eEndReason));
 			onDisconnect(client);
@@ -128,10 +137,7 @@ void ServerManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 	{
 		CSteamID id = info.m_identityRemote.GetSteamID();
 		std::shared_ptr<ClientConnection> client = std::make_shared<ClientConnection>(id, hConn);
-		m_clients.push_back(client);
-		LOG_MESSAGE("Client connected. ClientID: " + std::to_string(id.ConvertToUint64()));
-
-		onConnect(client);
+		addClient(client);
 	}
 	else if (eNewState == k_ESteamNetworkingConnectionState_None) {
 		// nothing important, ignore
@@ -171,8 +177,12 @@ void ServerManagerP2P::update(double dt)
 
 void ServerManagerP2P::disconnectAll()
 {
-	for (int i = (int)m_clients.size() - 1; i >= 0; i--) // backwards loop
-		m_clients[i]->disconnect();
+	for (int i = (int)m_clients.size() - 1; i >= 0; i--) { // backwards loop
+		if (m_clients[i]->isConnected()) {
+			onDisconnect(m_clients[i]);
+			m_clients[i]->disconnect();
+		}
+	}
 }
 
 bool ServerManagerP2P::initialize()
@@ -182,9 +192,15 @@ bool ServerManagerP2P::initialize()
 
 	m_steamId = SteamUser()->GetSteamID();
 
+	// Setup listen socket
 	SteamNetworkingIPAddr addr;
 	addr.SetIPv4(INADDR_ANY, SERVER_PORT); // binds to local port
 	m_hListener = SteamNetworkingSockets()->CreateListenSocketP2P(0, 0, nullptr);
+
+	// create host connection
+	std::shared_ptr<HostConnection> hostConnection = std::make_shared<HostConnection>(m_steamId);
+	addClient(hostConnection);
+
 	return true;
 }
 
@@ -233,9 +249,29 @@ void ServerManagerP2P::imguiNetworkStats()
 	}
 }
 
+DataStream ServerManagerP2P::createMessage(int id)
+{
+	DataStream packet;
+	packet << id;
+	return packet;
+}
+
+void ServerManagerP2P::broadcast(DataStream& packet, bool reliable)
+{
+	for (size_t i = 0; i < m_clients.size(); i++)
+		m_clients[i]->send(packet, reliable);
+}
+
+void ServerManagerP2P::broadcast(int id, bool reliable)
+{
+	DataStream packet;
+	packet << id;
+	broadcast(packet, reliable);
+}
+
 ServerManagerP2P::ServerManagerP2P()
 {
-	initialize();
+
 }
 
 ServerManagerP2P::~ServerManagerP2P()

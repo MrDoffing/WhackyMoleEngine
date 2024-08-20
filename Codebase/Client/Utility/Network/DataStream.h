@@ -74,8 +74,5 @@ inline void DataStream::append(const STRUCT& val)
 template<typename STRUCT>
 inline void DataStream::extract(STRUCT& val)
 {
-	size_t readCount = sizeof(STRUCT);
-	assertReadSize(readCount);
-	memcpy(&val, m_bytes.data() + m_readLoc, readCount);
-	m_readLoc += readCount;
+	extract(static_cast<void*>(&val), sizeof(STRUCT));
 }
