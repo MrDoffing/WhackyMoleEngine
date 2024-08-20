@@ -68,6 +68,7 @@ private:
 	LobbyPlayerInfo* getLobbyPlayer(CSteamID steamId);
 
 	NetShared::LobbySettings m_lobbySettings;
+	bool m_sentMessage_startGame = false; // ensures only one message is sent until received.
 
 	STEAM_CALLBACK(LobbyManager, OnPersonaStateChange, PersonaStateChange_t);
 	STEAM_CALLBACK(LobbyManager, OnLobbyChatMsg, LobbyChatMsg_t);

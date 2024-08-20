@@ -449,20 +449,27 @@ void LobbyManager::handleChatMessage(CSteamID steamIdSender, DataStream& message
 		m_lobbyState = LobbyState::Setup;
 		break;
 	case LobbyManager::Connect: {
-		m_lobbyState = LobbyState::Connecting;
-		if (isLobbyOwner()) {
-			SteamMatchmaking()->SetLobbyJoinable(m_activeLobbyId, false);
+		if (m_lobbyState != LobbyState::Connecting) {
+			m_lobbyState = LobbyState::Connecting;
+			if (isLobbyOwner()) {
+				SteamMatchmaking()->SetLobbyJoinable(m_activeLobbyId, false);
+			}
+			Client::getInstance()->networkInitiate();
 		}
-		Client::getInstance()->networkInitiate();
 		break;
 	}
 	case LobbyManager::StartGame: {
-		m_lobbyState = LobbyState::InGame;
-		if (isLobbyOwner()) {
-			SteamMatchmaking()->SetLobbyData(m_activeLobbyId, "inMatch", std::to_string(true).c_str()); // bool
+		if (m_lobbyState != LobbyState::InGame) {
+			m_lobbyState = LobbyState::InGame;
+			if (isLobbyOwner()) {
+				SteamMatchmaking()->SetLobbyData(m_activeLobbyId, "inMatch", std::to_string(true).c_str()); // bool
+			}
+			StartGameEvent event;
+			event.dispatch();
+
+			// reset send message switch
+			m_sentMessage_startGame = false; 
 		}
-		StartGameEvent event;
-		event.dispatch();
 		break;
 	}
 	default:
@@ -542,11 +549,14 @@ void LobbyManager::message_connect()
 
 void LobbyManager::message_startGame()
 {
-	SteamMatchmaking()->SetLobbyJoinable(m_activeLobbyId, false);
+	if (!m_sentMessage_startGame) {
+		m_sentMessage_startGame = true;
+		SteamMatchmaking()->SetLobbyJoinable(m_activeLobbyId, false);
 
-	DataStream msg;
-	msg << ChatMessageType::StartGame;
-	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
+		DataStream msg;
+		msg << ChatMessageType::StartGame;
+		SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
+	}
 }
 
 std::string LobbyManager::getLobbyName() const
@@ -633,7 +643,7 @@ void LobbyManager::update(double dt)
 {
 	if (isInLobby()) {
 		updateLobbyMembers();
-		
+
 		if (isLobbyOwner()) {
 			if (m_lobbyState == LobbyState::Setup) {
 				// handle countdown start
