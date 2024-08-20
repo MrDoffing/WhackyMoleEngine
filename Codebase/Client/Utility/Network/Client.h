@@ -56,9 +56,6 @@ private:
 	};
 	std::vector<std::unique_ptr<ObjectMessages>> m_objectMessages;
 
-	// Scene Messages
-	std::queue<DataStream> m_sceneMessageQueue;
-
 	//Client tickrate variables
 	Timer m_timer;
 	double m_nextTick = 0.0;
@@ -169,7 +166,7 @@ public:
 	// -- Game specific network functions --
 
 	std::queue<DataStream>* getObjectMessageQueue(NetworkID networkID);
-	std::queue<DataStream>& getSceneMessageQueue();
+	std::queue<DataStream>* getSceneMessageQueue();
 
 	//In-game events
 	void addScore(ClientID clientIdClaimer, int score);

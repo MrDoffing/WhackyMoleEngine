@@ -290,9 +290,12 @@ std::queue<DataStream>* Client::getObjectMessageQueue(NetworkID networkID)
 	return nullptr;
 }
 
-std::queue<DataStream>& Client::getSceneMessageQueue()
+std::queue<DataStream>* Client::getSceneMessageQueue()
 {
-	return m_sceneMessageQueue;
+	if (m_engineClientConnection)
+		return &m_engineClientConnection->getSceneMessageQueue();
+	else
+		return nullptr;
 }
 
 void Client::addScore(ClientID clientIdClaimer, int score)
@@ -407,7 +410,7 @@ void Client::sendLobbyMessage(LobbyPacket& packet, bool reliable)
 	ServerConnection::send(packet, reliable);
 }
 
-DataStream Client::createMessageToServer(ClientToServer::Message id) 
+DataStream Client::createMessageToServer(ClientToServer::Message id)
 {
 	DataStream packet;
 	packet << (INT32)id;
@@ -835,7 +838,7 @@ void Client::onMessage(int id, DataStream receivedPacket)
 	else if (type == ServerToClient::SceneBroadcast)
 	{
 		// store message
-		m_sceneMessageQueue.push(std::move(receivedPacket));
+		//m_sceneMessageQueue.push(std::move(receivedPacket));
 	}
 }
 

@@ -196,16 +196,19 @@ void Scene::onMessage(int type, DataStream& message)
 
 void Scene::collectMessages()
 {
-	std::queue<DataStream>& queue = Client::getInstance()->getSceneMessageQueue();
-	while (!queue.empty())
-	{
-		DataStream& data = queue.front();
-		int messageType;
-		data >> messageType;
-		onMessage(messageType, data);
+	std::queue<DataStream>* queuePtr = Client::getInstance()->getSceneMessageQueue();
+	if (queuePtr) {
+		std::queue<DataStream>& queue = *queuePtr;
+		while (!queue.empty())
+		{
+			DataStream& data = queue.front();
+			int messageType;
+			data >> messageType;
+			onMessage(messageType, data);
 
-		// release
-		queue.pop();
+			// release
+			queue.pop();
+		}
 	}
 }
 
