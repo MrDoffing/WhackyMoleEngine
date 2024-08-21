@@ -51,4 +51,191 @@ float stepify(float value, int steps)
     value /= steps;
     return value;
 }
+
+float dither(int2 position, float alpha)
+{
+    // Bayer 4x4 matrix values normalized to range [0, 1]
+    static const float4x4 bayerMatrix = float4x4(
+        0.0 / 16.0, 8.0 / 16.0, 2.0 / 16.0, 10.0 / 16.0,
+       12.0 / 16.0, 4.0 / 16.0, 14.0 / 16.0, 6.0 / 16.0,
+        3.0 / 16.0, 11.0 / 16.0, 1.0 / 16.0, 9.0 / 16.0,
+       15.0 / 16.0, 7.0 / 16.0, 13.0 / 16.0, 5.0 / 16.0
+    );
+
+    // Modulate the position to fit the Bayer matrix
+    int2 modPos = position % 4;
+
+    // Get the dither threshold from the Bayer matrix
+    float ditherThreshold = bayerMatrix[modPos.y][modPos.x];
+
+    // Return alpha minus threshold, so clip can be applied
+    return alpha - ditherThreshold - 0.5;
+}
+
+float noise(float3 p)
+{
+    return frac(sin(dot(p, float3(12.9898, 78.233, 45.164))) * 43758.5453);
+}
+
+float smoothNoise(float3 p)
+{
+    float3 i = floor(p);
+    float3 f = frac(p);
+
+    float n000 = noise(i);
+    float n100 = noise(i + float3(1.0, 0.0, 0.0));
+    float n010 = noise(i + float3(0.0, 1.0, 0.0));
+    float n110 = noise(i + float3(1.0, 1.0, 0.0));
+    float n001 = noise(i + float3(0.0, 0.0, 1.0));
+    float n101 = noise(i + float3(1.0, 0.0, 1.0));
+    float n011 = noise(i + float3(0.0, 1.0, 1.0));
+    float n111 = noise(i + float3(1.0, 1.0, 1.0));
+
+    float3 u = f * f * (3.0 - 2.0 * f);
+
+    return lerp(lerp(lerp(n000, n100, u.x), lerp(n010, n110, u.x), u.y),
+                lerp(lerp(n001, n101, u.x), lerp(n011, n111, u.x), u.y), u.z);
+}
+
+float fbm(float3 p, int levels = 5)
+{
+    float value = 0.0;
+    float amplitude = 0.5;
+    float3 shift = float3(100.0, 100.0, 100.0);
+    for (int i = 0; i < levels; ++i)
+    {
+        value += amplitude * smoothNoise(p);
+        p = p * 2.0 + shift;
+        amplitude *= 0.5;
+    }
+    return value;
+}
+
+// creates a sphere grid of the squared distance to the center
+float sphereGrid(float3 uv)
+{
+    float3 squaregrid = frac(uv) - .5; //rectangular grid with center in the middle
+    float spheregrid = dot(squaregrid, squaregrid); //squared distance form scenter
+    return spheregrid;
+}
+
+int hash(float3 x)
+{
+    return x.x * 17 + x.y * 37 + x.z;
+}
+
+// makes a tiling cell pattern. Returns {voronoi value, (pseudo) cell index}
+float cellTiling3D(float3 uvw, float degree, int level)
+{
+    float c = sphereGrid(uvw); // first grid
+    
+    // choose a deg/scale and calculate it here desmos.com/calculator/refsu6mvlj
+    const float rad = (PI * degree) / 180.; //degree to radians   
+    const float cosR = cos(rad);
+    const float sinR = sin(rad);
+    // This is rotation matrix X * Z, because symtery no 3. rot needed
+    float3x3 m = float3x3(cosR, -cosR * sinR, pow(sinR, 2.),
+                 sinR, pow(cosR, 2.), -cosR * sinR,
+                 0., sinR, cosR);
+    
+    //If you want two indepented seperate rotations for X,Z use this
+    /*mat3 mZ = mat3(cos(rad), -sin(rad), 0.,
+                  sin(rad), cos(rad), 0.,
+                  0., 0., 1.); // rotation matric Z Axis
+    mat3 mX = mat3(1., 0., 0.,
+                   0., cos(rad), -sin(rad),
+                   0., sin(rad), cos(rad)); // rotation matric X Axis                                      
+    mat3 m = mX * mZ * scale; //scale and rotate. */
+    
+    // precalculate the m*m for perfromance
+    float ret = 0.f;
+    for (int i = 0; i < level - 1; i++)
+    {
+        uvw = mul(uvw, m); //each iteration gets rotated and scaled one addional time
+        float cn = sphereGrid(uvw);
+        if (cn < c)
+        {
+            c = cn; // blending the voronoi with 
+            ret = hash(floor(uvw) - .5);
+        }
+    }
+    
+    return ret;
+}
+
+float3 RGBtoHSV(float3 rgb)
+{
+    float cmax = max(rgb.r, max(rgb.g, rgb.b));
+    float cmin = min(rgb.r, min(rgb.g, rgb.b));
+    float delta = cmax - cmin;
+    
+    float h = 0.0;
+    if (delta > 0.0)
+    {
+        if (cmax == rgb.r)
+            h = fmod((rgb.g - rgb.b) / delta, 6.0);
+        else if (cmax == rgb.g)
+            h = (rgb.b - rgb.r) / delta + 2.0;
+        else
+            h = (rgb.r - rgb.g) / delta + 4.0;
+        h /= 6.0;
+        if (h < 0.0)
+            h += 1.0;
+    }
+
+    float s = (cmax == 0.0) ? 0.0 : (delta / cmax);
+    float v = cmax;
+
+    return float3(h, s, v);
+}
+
+float3 HSVtoRGB(float3 hsv)
+{
+    float h = hsv.x * 6.0;
+    float s = hsv.y;
+    float v = hsv.z;
+    
+    int i = floor(h);
+    float f = h - i;
+    float p = v * (1.0 - s);
+    float q = v * (1.0 - f * s);
+    float t = v * (1.0 - (1.0 - f) * s);
+
+    if (i == 0)
+        return float3(v, t, p);
+    if (i == 1)
+        return float3(q, v, p);
+    if (i == 2)
+        return float3(p, v, t);
+    if (i == 3)
+        return float3(p, q, v);
+    if (i == 4)
+        return float3(t, p, v);
+    
+    return float3(v, p, q);
+}
+float3 ComplementaryColor(float3 color, float angle = 0.618033988749895)
+{
+    float3 hsv = RGBtoHSV(color.rgb);
+    //hsv.x = fmod( hsv.x + 0.5, 1.); // Add 180 degro the hue
+    hsv.x = fmod(hsv.x - angle, 360.0); // Add golden ratio conjugate for a vibrant match. (don't even know what this means but it's something
+    
+    hsv.y = min(hsv.y + 0.4, 0.8); // Increase saturation for vibrancy
+    hsv.z = min(hsv.z + 0.1, 1.0); // Increase value slightly
+    
+    float3 complementaryRgb = HSVtoRGB(hsv);
+    return complementaryRgb;
+}
+
+float3 colorLerp(float3 c1, float3 c2, float val)
+{
+    val = clamp(val, 0, 1);
+    float3 hsv1 = RGBtoHSV(c1);
+    float3 hsv2 = RGBtoHSV(c2);
+    hsv1 = lerp(hsv1, hsv2, val);
+    
+    return HSVtoRGB(hsv1);
+}
+
+
 #endif // __MATH_HLSLI__

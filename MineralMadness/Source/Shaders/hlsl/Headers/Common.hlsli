@@ -52,7 +52,7 @@ struct VolymetricLightSettings
 	float4 fogColor;
 };
 
-struct GlobalBuffer
+struct GlobalBuffer	// b13
 {
     float time;
     float mapHeight;

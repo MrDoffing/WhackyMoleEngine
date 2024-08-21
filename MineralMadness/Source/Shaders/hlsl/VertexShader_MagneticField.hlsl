@@ -26,30 +26,42 @@ struct v2p
 {
     float4 hPos : SV_Position;
     float3 vNormal : NORMAL;
+    float visibility : VISIBILITY;
 };
 
-//cbuffer matrixBuffer : register(b0)
-//{
-//    ObjectMatrices cb_objMatrices;
-//};
+cbuffer camProps : register(b0)
+{
+    CameraProperties cb_camProps;
+};
 
 cbuffer camBuffer : register(b1)
 {
     CameraMatrices cb_camMatrices;
 };
 
+cbuffer global : register(b13)
+{
+    GlobalBuffer cb_global;
+}
+
 v2p main(VertexInput ip, materialColor ipMat, PerInstance instanceData)
 {
     v2p output;
-    
     output.hPos = mul(float4(ip.pos, 1), instanceData.worldMatrix); // world space
+    float3 worldPos = output.hPos.xyz;
     output.hPos = mul(output.hPos, cb_camMatrices.viewMatrix); // view space
     output.hPos = mul(output.hPos, cb_camMatrices.projMatrix);
     
     output.vNormal = mul(float4(ip.norm, 0), instanceData.invTraWorldMatrix).xyz; // world space
+    float3 worldNormal = output.vNormal;
     output.vNormal = mul(float4(output.vNormal, 0), cb_camMatrices.viewMatrix).xyz; // view space
     output.vNormal = normalize(output.vNormal.xyz);
     
+    
+    float3 toPoint = worldPos - cb_camProps.position.xyz;
+    toPoint = normalize(toPoint);
+    
+    output.visibility = dot(worldNormal, toPoint);
     // todo: color and stuff?
     
     return output;

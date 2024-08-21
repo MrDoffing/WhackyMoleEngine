@@ -3255,6 +3255,7 @@ void Graphics::updatePipelineStates()
 		// Topology
 		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		// ConstantBuffers
+		state->setConstantBuffer(0, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties(), PipelineStage::Stage_Vertex);
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
 	}
 }
