@@ -58,5 +58,7 @@
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_gammaCorrection.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_MarchingCubeMineral.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_MarchingCubeSimple.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\VertexShader_MagneticField.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_MagneticField.hlsl" />
   </ItemGroup>
 </Project>

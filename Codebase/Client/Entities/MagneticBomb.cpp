@@ -12,6 +12,7 @@
 #include "Worm.h"
 #include "DecorationObject.h"
 #include "ExtendedSTL.h"
+#include "MagneticField.h"
 
 void MagneticBomb::setHeld(bool held)
 {
@@ -102,19 +103,10 @@ void MagneticBomb::_draw(const float4x4& matrix)
 	if (m_state == State::Exploded)	// improve state descriptions and replace? 
 	{
 		DebugDrawLineBatch batch;
-		// todo: draw sphere or something to visualize range
-		// 
-		// general lines to see range
-		//for (int i = 0; i < 10; i++)
-		//{
-		//	float x = fmod(i, 2) - 1.f;
-		//	float y = fmod(x * 30, 2) - 1.f;
-		//	float z = fmod(x * 124, 2) - 1.f;
-		//	float3 dir = float3{ x, y, z };
-		//	dir.Normalize();
-
-		//	batch.add(getPosition(), getPosition() + dir * m_blastRadius, float3(0.2, 0.2, 0.9));
-		//}
+		
+		// draw m_fieldMesh
+		const std::string mesh = "smoothsphere.fbx";
+		Graphics::getInstance()->debugDraw_magneticField(mesh, matrix, float3(1, 1, 1));
 
 		if (m_damageVisualCueTimer.getActive())
 		{
@@ -164,8 +156,7 @@ void MagneticBomb::init(ClientID clientIdOwner)
 
 	m_blastForce = 700.f;
 	m_blastRadius = 1.f;
-	m_blastDamage = 90;
-
+	m_blastDamage = 20;
 
 	if (isHost()) {
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Init, ClientToServer::Clients);
@@ -378,11 +369,9 @@ void MagneticBomb::updateMovement(float dt)
 		addForce(toMean * 1, physx::PxForceMode::Enum::eACCELERATION);
 	}
 
-	// Alt: I also had in mind something similar to the pokéball throw. 
-	// as in 
-	// 1. normal throw, 
-	// 2. bounce away while slowing in air
-	// 3. then send laser-ish that sucks up minerals around
+	// hover 
+	float3 flowVector = getScene()->m_mc->getDataFieldFlow(getPosition(), 2);
+	addForce(flowVector * 1, physx::PxForceMode::Enum::eACCELERATION);
 }
 
 void MagneticBomb::applyTickDamage()
@@ -454,7 +443,6 @@ void MagneticBomb::updateHeld(float dt)
 	}
 	if (isHost() && m_detonationCountDown.getTriggered()) // only host is allowed to explode by logic. Explode method will send message to clients to explode.
 		explode();
-
 }
 
 void MagneticBomb::updateProjectile(float dt)

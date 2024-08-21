@@ -277,6 +277,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)JsonCpp\src\lib_json\json_tool.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\MagneticThrower.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MagneticBomb.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MagneticField.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)pch.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Physics\PvdConnector.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\PhysicsObject.h" />
@@ -576,6 +577,7 @@
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\MagneticThrower.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MagneticBomb.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MagneticField.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
