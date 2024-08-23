@@ -452,9 +452,9 @@ PlayState::PlayState() : StateItem("PlayState")
 	// Texts describing controls
 	m_grappleControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::GRAPPLE));
 	m_grappleControl->setTranslation(screenSize - (edgeOffset + float2(50 + 20, 0)) - abilityStep * 1);
-	m_bombControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::THROW));
+	m_bombControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::SECONDARY));
 	m_bombControl->setTranslation(screenSize - (edgeOffset + float2(50 + 20, 0)) - abilityStep * 2);
-	m_pickaxeControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::DIG));
+	m_pickaxeControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::PRIMARY));
 	m_pickaxeControl->setTranslation(screenSize - (edgeOffset + float2(50 + 20, 0)) - abilityStep * 3);
 	m_scannerControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::SCAN));
 	m_scannerControl->setTranslation(screenSize - (edgeOffset + float2(50 + 20, 0)) - abilityStep * 4);
@@ -622,10 +622,10 @@ void PlayState::update(double dt)
 			Client::getInstance()->doneLoadingMap();
 		}
 
-		m_bombControl->setText(Controls::getBinding(Controls::THROW));
+		m_bombControl->setText(Controls::getBinding(Controls::SECONDARY));
 		m_grappleControl->setText(Controls::getBinding(Controls::GRAPPLE));
 		m_scannerControl->setText(Controls::getBinding(Controls::SCAN));
-		m_pickaxeControl->setText(Controls::getBinding(Controls::DIG));
+		m_pickaxeControl->setText(Controls::getBinding(Controls::PRIMARY));
 		m_scoreboardControl->setText(Controls::getBinding(Controls::SCOREBOARD));
 
 		if (!m_powerupEffectStateList[PowerupType::EnemyOnScanner].isActive()) {
@@ -884,7 +884,7 @@ void PlayState::update(double dt)
 			break;
 		}
 		case PlayState::Tips_Visible: {
-			bool activated = Controls::controlPressed(Controls::ControlFunction::DIG) ||
+			bool activated = Controls::controlPressed(Controls::ControlFunction::PRIMARY) ||
 				Controls::controlPressed(Controls::ControlFunction::GRAPPLE) ||
 				Controls::controlPressed(Controls::ControlFunction::INTERACT) ||
 				Controls::controlPressed(Controls::ControlFunction::JUMP);

@@ -84,6 +84,13 @@ void ShovelTool::setState(State state)
 	m_state = state;
 }
 
+void ShovelTool::onUnequipped()
+{
+	setState(State::Idle);
+	setAnimation(AnimationId::Idle);
+	m_digActionPressed = false;
+}
+
 bool ShovelTool::isActive() const
 {
 	return m_state != State::Idle;
@@ -91,7 +98,7 @@ bool ShovelTool::isActive() const
 
 void ShovelTool::updateInteraction(double dt)
 {
-	m_digActionPressed = (Controls::controlDown(Controls::DIG) && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE);
+	m_digActionPressed = (Controls::controlDown(Controls::PRIMARY) && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE);
 }
 
 void ShovelTool::reset()

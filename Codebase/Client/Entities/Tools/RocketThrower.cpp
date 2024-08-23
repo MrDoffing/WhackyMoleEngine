@@ -33,7 +33,7 @@ void RocketThrower::updateInteraction(double dt)
 		return;
 	Scene& scene = *getScene();
 
-	if (mayFire() && Controls::controlPressed(Controls::THROW)) {
+	if (mayFire() && Controls::controlPressed(Controls::PRIMARY)) {
 		m_throwTimer = m_throwCooldown; // start cooldown
 		float3 pos = getPosition() + getForward() * 0.2f;
 		DirectX::SimpleMath::Quaternion rot = getRotation();
