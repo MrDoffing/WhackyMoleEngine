@@ -69,7 +69,38 @@ float dither(int2 position, float alpha)
     float ditherThreshold = bayerMatrix[modPos.y][modPos.x];
 
     // Return alpha minus threshold, so clip can be applied
-    return alpha - ditherThreshold - 0.5;
+    return alpha - ditherThreshold;
+}
+
+float2 rotate2D(float2 v, float angle)
+{
+    float s = sin(angle);
+    float c = cos(angle);
+    float2x2 rotationMatrix = float2x2(c, -s, s, c);
+    return mul(v, rotationMatrix);
+}
+float4 quat_mult(float4 q1, float4 q2)
+{
+    return float4(
+        q1.w * q2.x + q1.x * q2.w + q1.y * q2.z - q1.z * q2.y,
+        q1.w * q2.y - q1.x * q2.z + q1.y * q2.w + q1.z * q2.x,
+        q1.w * q2.z + q1.x * q2.y - q1.y * q2.x + q1.z * q2.w,
+        q1.w * q2.w - q1.x * q2.x - q1.y * q2.y - q1.z * q2.z
+    );
+}
+float3 rotate3D_withQuat(float3 v, float4 q)
+{
+    float4 qv = float4(v, 0.0f);
+    float4 q_conj = float4(-q.xyz, q.w);
+    return quat_mult(quat_mult(q, qv), q_conj).xyz;
+}
+float3 rotate3D(float3 vec, float3 rotAxis, float angle)
+{
+    float halfAngle = angle * 0.5f;
+    float s = sin(halfAngle);
+    float4 q = float4(rotAxis * s, cos(halfAngle)); // (xyz = axis * sin(angle/2), w = cos(angle/2))
+    
+    return rotate3D_withQuat(vec, q);
 }
 
 float noise(float3 p)

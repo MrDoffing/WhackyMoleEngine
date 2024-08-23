@@ -4,8 +4,12 @@
 struct v2p
 {
     float4 hPos : SV_Position;
+    float3 objPos : OBJ_POS;
+    float3 wPos : WPOSITION;
     float3 vNormal : NORMAL;
     float visibility : VISIBILITY;
+    float3 color : COLOR;
+    float3 toCamera : TOCAMERA;
 };
 
 cbuffer global : register(b13)
@@ -13,24 +17,35 @@ cbuffer global : register(b13)
     GlobalBuffer cb_global;
 }
 
-float4 main(v2p ip) : SV_Target
+float4 main(v2p ip, bool isFrontFace : SV_IsFrontFace) : SV_Target
 {
     // calc fresnel-ish
-    float factor = 1.0 - abs(ip.visibility); // maybe works?? prolly not
-    float3 pos = ip.hPos.xyz * 4.f + cb_global.time * 0.05;
-    factor -= pow(smoothNoise(pos), 2); 
+    float visibilityFactor = 1.0 - abs(ip.visibility); 
+    float3 pos = ip.wPos;
     
-    float3 color = float3(0.45f, 0.4f, 0.7f);
+    // rotate along obj
+    float3 diff = pos - ip.objPos;
+    pos += rotate3D(diff, ip.toCamera, cb_global.time);
+    
+    // add noise
+    pos = pos * 5.f + cb_global.time * 1;
+    visibilityFactor -= pow(smoothNoise(pos), 1);
+    
+    // increase visibility on backface, so looking from inside will see boundry.
+    if (!isFrontFace)
+        visibilityFactor = lerp(visibilityFactor, 1.f, 0.3);
     
     // transparency
-    // todo: dither
-    //if (factor < 0.5) clip(-1);
-        // Screen position (for dithering)
-    //ip.hPos.xy;
-    int2 screenSize = int2(1980, 1080);
-    int2 screenPos = int2(ip.hPos.xy /** screenSize*/); // screenSize should be the resolution of your screen
-    clip(dither(screenPos, factor));
-    //clip(-1);
-    //return float4(ip.hPos.xy, 0, 1.0f);
+    //int2 screenSize = int2(1980, 1080);   need? maybe todo?
+    int2 screenPos = int2(ip.hPos.xy /** screenSize*/); 
+    clip(dither(screenPos, visibilityFactor));
+    
+    
+    // handle color
+        // a bit darker in backface?
+    float3 color = ip.color;
+    if (!isFrontFace)
+        color *= 0.2;    
+    
     return float4(color, 1.0f);
 }

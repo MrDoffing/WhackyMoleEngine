@@ -1,7 +1,7 @@
 #include "DrawableMesh.h"
 #pragma once
 
-struct DebugDrawMagneticField 
+class DebugDrawMagneticField 
 {
 private:
 	std::string m_name; // name of fbx file

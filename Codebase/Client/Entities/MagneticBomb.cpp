@@ -95,19 +95,58 @@ void MagneticBomb::setExplosionParticles()
 	m_explosionParticles->burst();
 }
 
+// Function to generate points on a unit sphere
+std::vector<float3> generatePointsOnSphere(int numPoints) {
+	std::vector<float3> points;
+	points.reserve(numPoints);
+
+	// The golden angle in radians
+	const float goldenAngle = M_PI * (3.0 - std::sqrt(5.0));
+
+	for (int i = 0; i < numPoints; ++i) {
+		float theta = goldenAngle * i;               // Calculate the angle for the current point
+		float z = 1.0 - (2.0 * i) / (numPoints - 1); // Map i to the interval [-1, 1] for the z-coordinate
+		float radius = std::sqrt(1.0 - z * z);       // Calculate the radius of the circle at this z
+
+		float x = radius * std::cos(theta);          // Convert polar coordinates to Cartesian (x, y, z)
+		float y = radius * std::sin(theta);
+
+		points.push_back(float3{ x, y, z });         // Store the point
+	}
+
+	return points;
+}
+
 void MagneticBomb::_draw(const float4x4& matrix)
 {
 	m_mesh.draw(matrix);
 	m_fuse.draw(matrix);
 
-	if (m_state == State::Exploded)	// improve state descriptions and replace? 
+	if (m_state == State::Exploded)	
 	{
 		DebugDrawLineBatch batch;
-		
-		// draw m_fieldMesh
-		const std::string mesh = "smoothsphere.fbx";
-		Graphics::getInstance()->debugDraw_magneticField(mesh, matrix, float3(1, 1, 1));
 
+		// draw field sphere
+		const std::string mesh = "smoothsphere.fbx";
+		const float3 color = { 0.6, 0.5, 1.f };
+		Graphics::getInstance()->debugDraw_magneticField(mesh, matrix, color);
+
+		// draw ingoing lines
+		constexpr int nrLines = 150;
+		constexpr float lineLength = 0.1f;
+		std::vector<float3> pointsOnSphere = generatePointsOnSphere(nrLines);
+		const float4x4 nonRotMatrix = getTranslateMatrix() * getScalingMatrix();
+		for (int i = 0; i < nrLines; i++)
+		{
+			const float3 point = float3::Transform(pointsOnSphere[i], nonRotMatrix);
+			const float time = m_explodingDurationTimer.getTimePassed() + i * 2.f / (float)nrLines;
+			const float interpolateValue = fmodf(time, 1.f);
+			const float3 pointOut = Lerp(point, getPosition(), interpolateValue);
+			const float3 pointIn = Lerp(point, getPosition(), max(interpolateValue - lineLength, 0.f));
+			batch.add(pointOut, pointIn, color);
+		}
+
+		// draw damaging effect (currently just minerals)
 		if (m_damageVisualCueTimer.getActive())
 		{
 			for (const auto weakMineral : m_targetMinerals)
@@ -385,7 +424,7 @@ void MagneticBomb::applyTickDamage()
 	GP::getInstance()->startBombVibration(bombDistanceToPlayer);		// may want to adjust
 	if (bombDistanceToPlayer <= m_blastRadius)
 	{
-		PlayerClient& player = scene->getPlayer();		
+		PlayerClient& player = scene->getPlayer();
 
 		float3 knockback = player.getCenterPosition() - getPosition();
 		knockback.Normalize();
