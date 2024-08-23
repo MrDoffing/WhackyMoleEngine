@@ -84,22 +84,27 @@ void MagneticThrower::_update(double dt)
 	event.dispatch();
 }
 
+void MagneticThrower::onUnequipped()
+{
+	reset();
+}
+
 void MagneticThrower::updateInteraction(double dt)
 {
 	if (!SceneItem::isLinked())
 		return;
 
 	std::shared_ptr<GameObject> heldDynamite = getScene()->getGameObject(m_heldDynamiteInstanceID);
-	const bool isThrown = heldDynamite.get() && Controls::controlReleased(Controls::THROW);
+	const bool isThrown = heldDynamite.get() && Controls::controlReleased(Controls::PRIMARY);
 	const bool explodedBeforeThrow = m_heldDynamiteInstanceID != INSTANCE_ID_NULL && heldDynamite.get() == nullptr;	
 
 	// Initiate throw
-	if (mayThrow() && Controls::controlPressed(Controls::THROW)) 
+	if (mayThrow() && Controls::controlPressed(Controls::PRIMARY))
 	{
 		m_heldDynamiteInstanceID = createDynamite();
 	}
 	// Cook dynamite
-	else if (heldDynamite.get() && Controls::controlDown(Controls::THROW))
+	else if (heldDynamite.get() && Controls::controlDown(Controls::PRIMARY))
 	{
 		updateHeldDynamite(heldDynamite);
 	}
