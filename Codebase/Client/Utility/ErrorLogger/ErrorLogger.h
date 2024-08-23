@@ -1,16 +1,18 @@
 #pragma once
+#include <source_location>
 
 class ErrorLogger 
 {
+
 public:
 	static void initilize();
 	static void messageBox(std::string message);
 	static void messageBox(HRESULT res, std::wstring message);
 	static void messageBox(HRESULT res, std::string message);
-	static void logWarning(std::string message, HRESULT res);
-	static void logWarning(std::string message);
-	static void logError(std::string message, HRESULT res);
-	static void logError(std::string message);
+	static void logWarning(std::string message, HRESULT res, const std::source_location loc = std::source_location::current());
+	static void logWarning(std::string message, const std::source_location loc = std::source_location::current());
+	static void logError(std::string message, HRESULT res, const std::source_location loc = std::source_location::current());
+	static void logError(std::string message, const std::source_location loc = std::source_location::current());
 	static void log(std::string message);
 	static void logFloat2(std::string description, float2 f2);
 	static void logFloat3(std::string description, float3 f3);
@@ -25,4 +27,5 @@ private:
 	~ErrorLogger();
 
 	void closeConsole();
+	static void logLocation(const std::source_location loc);
 };
