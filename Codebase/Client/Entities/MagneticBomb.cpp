@@ -306,6 +306,11 @@ float MagneticBomb::getDetonationTime() const
 	return (float)m_detonationCountDown.getDuration();
 }
 
+bool MagneticBomb::getExploded() const
+{
+	return m_state == State::Exploded;
+}
+
 float MagneticBomb::getFuseTimer() const
 {
 	return (float)m_detonationCountDown.getTimePassed();

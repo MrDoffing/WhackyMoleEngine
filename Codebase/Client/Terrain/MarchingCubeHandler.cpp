@@ -514,6 +514,15 @@ void MarchingCubeHandler::updateMossDisplacements()
 	for (auto& item : *getScene()->getGameObjects<Dynamite>())
 		places.push_back(float4(item->getPosition().x, item->getPosition().y, item->getPosition().z, 0.3));
 
+	for (auto& item : *getScene()->getGameObjects<MagneticBomb>())
+	{
+		// todo: try implement negative radius for sucking in?
+		float radius = item->getExploded() ? 1.f : 0.3f;
+		places.push_back(float4(item->getPosition().x, item->getPosition().y, item->getPosition().z, radius));
+	}
+	for (auto& item : *getScene()->getGameObjects<DetonableSticky>())
+		places.push_back(float4(item->getPosition().x, item->getPosition().y, item->getPosition().z, 0.3));
+
 	std::sort(places.begin(), places.end(), [player](const float4& lhs, const float4& rhs)
 		{
 			const float diff1 = (player - float3(lhs.x, lhs.y, lhs.z)).LengthSquared();

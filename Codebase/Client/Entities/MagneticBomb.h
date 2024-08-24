@@ -121,6 +121,7 @@ public:
 
 	float getFuseTimer() const;
 	float getDetonationTime() const;
+	bool getExploded() const;
 	void setColor(float3 c);
 	float3 getColor() const;
 
