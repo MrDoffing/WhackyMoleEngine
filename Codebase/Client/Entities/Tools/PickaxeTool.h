@@ -8,7 +8,8 @@ class PickaxeTool : public MeleeTool
 private:
 	enum class State {
 		Idle,
-		Digging
+		Digging,
+		Throwing
 	};
 	enum class AnimationId {
 		Idle,
@@ -23,6 +24,8 @@ private:
 	bool m_digActionPressed = false;
 	DrawableAnimation m_animation;
 	float m_hitThresholdForAnimation = 10.f / 60.f; // hit is on 10:th frame. Animation is 60 hz.
+
+	InstanceID m_throwedPickaxe = INSTANCE_ID_NULL;
 
 private:
 	AnimationId getAnimationIdFromState(State state) const;
