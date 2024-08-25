@@ -7,6 +7,8 @@
 
 class Scene; // included in cpp
 
+#define HOTSPOT_MINERAL_CAPACITY 20
+
 class MineralPlacer
 {
 private:
