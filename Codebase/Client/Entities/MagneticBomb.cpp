@@ -502,7 +502,7 @@ void MagneticBomb::updateHeld(float dt)
 	{
 		m_state = State::Exploded;
 	}
-	if (isHost() && m_detonationCountDown.getTriggered()) // only host is allowed to explode by logic. Explode method will send message to clients to explode.
+	if (m_detonationCountDown.getTriggered()) // only host is allowed to explode by logic. Explode method will send message to clients to explode.
 		explode();
 }
 
@@ -518,7 +518,7 @@ void MagneticBomb::updateProjectile(float dt)
 	{
 		m_state = State::Exploded;
 	}
-	if (isHost() && m_detonationCountDown.getTriggered()) // only host is allowed to explode by logic. Explode method will send message to clients to explode.
+	if (m_detonationCountDown.getTriggered()) // only host is allowed to explode by logic. Explode method will send message to clients to explode.
 		explode();
 
 	// plan: check for bounce? visual cues etc.
