@@ -42,6 +42,7 @@ private:
 	float m_respawnCooldown;
 	float3 m_respawnPoint;
 
+	NetShared::AnimationEvent m_syncAnimation;
 	NetShared::AnimationEvent::AnimationType m_currentAnimation = NetShared::AnimationEvent::AnimationType::Idle;
 	float m_landingTimer = 0.f;
 	float m_pickaxeTimer = 0.f;
@@ -151,6 +152,8 @@ private:
 public:
 	PlayerClient();
 	~PlayerClient();
+
+	PlayerState* getPlayerState() const { return m_playerState; }
 
 	void onInitilization() override;
 	void update(double dt);

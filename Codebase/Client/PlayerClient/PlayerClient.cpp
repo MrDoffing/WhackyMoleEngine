@@ -205,9 +205,24 @@ void PlayerClient::initPhysicsFilter()
 
 void PlayerClient::onInitilization()
 {
-	std::shared_ptr<GameObject> playerState = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_PlayerState);
-	m_playerState = static_cast<PlayerState*>(playerState.get());
-	m_playerState->initialize(Client::getInstance()->getClientId(), this);
+	LobbyManager::LobbyPlayerInfo* playerInfo = Client::getInstance()->getLobbyManager().getLobbyPlayer(Client::getInstance()->getSteamId());
+	if (playerInfo == nullptr) {
+		LOG_ERROR("PlayerClient didnt find lobby player info.");
+	}
+	else {
+		PlayerState::PlayerData data;
+		data.clientId = Client::getInstance()->getClientId();
+		data.name = playerInfo->m_name;
+		data.teamColor = playerInfo->m_teamColor;
+		data.maxHealth = m_maxHealth;
+		data.health = m_maxHealth;
+		data.scoreBank = 0;
+		data.scoreBag = 0;
+
+		std::shared_ptr<GameObject> playerState = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_PlayerState);
+		m_playerState = static_cast<PlayerState*>(playerState.get());
+		m_playerState->initialize(data, this);
+	}
 
 	m_characterController = Physics::get()->createCharacterController(this, this);
 	initPhysicsFilter();
@@ -264,9 +279,9 @@ void PlayerClient::update(double dt)
 	if (m_godMode)
 		return; // player is unused during god mode
 
-	if (m_currentAnimation != Client::getInstance()->m_currentAnimation.type)
+	if (m_currentAnimation != m_syncAnimation.type)
 	{
-		m_currentAnimation = Client::getInstance()->m_currentAnimation.type;
+		m_currentAnimation = m_syncAnimation.type;
 	}
 	IO* io = IO::get();
 	GP* gp = GP::getInstance();
@@ -571,6 +586,15 @@ void PlayerClient::update(double dt)
 	m_depositEffect.setPosition(getPosition() + float3(0, 0.25f, 0));
 	m_depositEffect.update(dt);
 
+	// Sync enemy
+	if (m_playerState) {
+		PlayerState::UpdateEnemyData data;
+		data.position = Graphics::getInstance()->getActiveCamera().getPosition();
+		data.rotation = Graphics::getInstance()->getActiveCamera().getRotation();
+		data.direction = float3(0, 0, 1);
+		data.animation = m_syncAnimation;
+		m_playerState->updateEnemy(data);
+	}
 }
 
 std::string PlayerClient::getName()
@@ -801,7 +825,7 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 			animation.playerId = Client::getInstance()->getClientId();
 			animation.type = enumType;
 			animation.animationSpeed = speed;
-			Client::getInstance()->m_currentAnimation = animation;
+			m_syncAnimation = animation;
 
 		}
 		else if (m_currentAnimation != 1)
@@ -811,7 +835,7 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 			animation.playerId = Client::getInstance()->getClientId();
 			animation.type = enumType;
 			animation.animationSpeed = speed;
-			Client::getInstance()->m_currentAnimation = animation;
+			m_syncAnimation = animation;
 
 		}
 		else if (m_currentAnimation == 1 && m_dead == false)
@@ -821,7 +845,7 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 			animation.playerId = Client::getInstance()->getClientId();
 			animation.type = enumType;//NetShared::AnimationEvent::AnimationType::Sprint;
 			animation.animationSpeed = speed;
-			Client::getInstance()->m_currentAnimation = animation;
+			m_syncAnimation = animation;
 		}
 	}
 	if (m_currentAnimation == NetShared::AnimationEvent::AnimationType::Sprint && enumType == NetShared::AnimationEvent::AnimationType::Sprint)
@@ -831,7 +855,7 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 		animation.playerId = Client::getInstance()->getClientId();
 		animation.type = enumType;
 		animation.animationSpeed = speed;
-		Client::getInstance()->m_currentAnimation = animation;
+		m_syncAnimation = animation;
 	}
 }
 

@@ -13,9 +13,40 @@ void PlayerState::onInternalMessage(int type, DataStream& message)
 	PlayerStateMessage msgType = static_cast<PlayerStateMessage>(type);
 	switch (msgType)
 	{
-	case PlayerStateMessage::Initialize:
-		message >> m_clientId;
-		linkToEnemy();
+	case PlayerStateMessage::Initialize: {
+		PlayerData data;
+		message >> data;
+		m_data = data;
+		setupEnemy(data);
+		break;
+	}
+	case PlayerStateMessage::UpdateEnemy: {
+		UpdateEnemyData data;
+		message >> data;
+		// Sync enemy from data
+		if (m_enemyObject) {
+			m_enemyObject->lerpToPos(data.position);
+			m_enemyObject->setTargetRotation(data.rotation);
+			m_enemyObject->startGrapple(data.grappleData.startGrapple, data.grappleData.grapplePos, data.grappleData.grappleDir);
+			m_enemyObject->stopGrapple(data.grappleData.stopGrapple);
+			m_enemyObject->setAnimation(data.animation);
+			m_enemyObject->setDig(data.animation.type == NetShared::AnimationEvent::Dig);
+		}
+	}
+	case PlayerStateMessage::GiveBagScore: {
+		int score;
+		message >> score;
+		giveBagScore(score);
+		break;
+	}
+	case PlayerStateMessage::Update_BagScore:
+		message >> m_data.scoreBag;
+		break;
+	case PlayerStateMessage::Update_BankScore:
+		message >> m_data.scoreBank;
+		break;
+	case PlayerStateMessage::Update_Health:
+		message >> m_data.health;
 		break;
 	default:
 		if (m_enemyObject)
@@ -34,38 +65,20 @@ void PlayerState::_update(double dt)
 	NetworkObjectIdentifier::collectMessages();
 }
 
-void PlayerState::linkToEnemy()
+void PlayerState::setupEnemy(const PlayerData& data)
 {
-	const std::vector<std::shared_ptr<EnemyPlayer>>& enemies = *getScene()->getGameObjects<EnemyPlayer>();
-	bool found = false;
-	for (size_t i = 0; i < enemies.size(); i++)
-	{
-		if (enemies[i]->getClientId() == m_clientId) {
-			found = true;
-			m_enemyObject = enemies[i].get();
-			break;
-		}
-	}
-	if (!found) {
-		LOG_WARNING("Didnt find EnemyPlayer class. PlayerState object not correctly linked!");
-	}
+	if (!SceneItem::isLinked())
+		return;
+	Scene& scene = *getScene();
 
-	//const Enemy* enemyClientInfo = nullptr;
-	//const std::vector<Enemy>& enemies = Client::getInstance()->m_enemies;
-	//for (size_t i = 0; i < enemies.size(); i++)
-	//{
-	//	if(enemies[i].id)
-	//}
-
-	//std::shared_ptr<EnemyPlayer> playerObject = std::make_shared<EnemyPlayer>(m_clientId, );
-	//getScene()->addGameObject(playerObject);
-	//m_playerObject = playerObject.get();
-	//playerObject->initialize(getScene());
-
-	//std::shared_ptr<EnemyPlayer> newEnemy = std::make_shared<EnemyPlayer>(enemyData.id, enemyData.name, enemyData.pos, enemyData.rot, enemyData.dir, enemyData.color, enemyData.health);
-	//m_scene.addGameObject(newEnemy);
-	//newEnemy->jumpToPos(enemyData.pos);
-	//newEnemy->initialize(&m_scene);
+	float3 pos = float3::Zero;
+	DirectX::SimpleMath::Quaternion rot = DirectX::SimpleMath::Quaternion::Identity;
+	float3 dir = float3(0, 0, 1);
+	std::shared_ptr<EnemyPlayer> enemy = std::make_shared<EnemyPlayer>(data.clientId, data.name, pos, rot, dir, data.teamColor, data.health);
+	scene.addGameObject(enemy);
+	enemy->jumpToPos(pos);
+	enemy->initialize(&scene);
+	m_enemyObject = enemy.get();
 }
 
 bool PlayerState::assertHost() const
@@ -79,22 +92,99 @@ bool PlayerState::assertHost() const
 
 ClientID PlayerState::getClientId() const
 {
-	return m_clientId;
+	return m_data.clientId;
 }
 
-void PlayerState::initialize(ClientID clientId, GameObject* playerPtr)
+float PlayerState::getMaxHealth() const
+{
+	return m_data.maxHealth;
+}
+
+float PlayerState::getHealth() const
+{
+	return m_data.health;
+}
+
+int PlayerState::getBagScore() const
+{
+	return m_data.scoreBag;
+}
+
+void PlayerState::giveBagScore(int score)
+{
+	if (NetworkObjectIdentifier::isHost()) {
+		m_data.scoreBag += score;
+		// Sync
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Update_BagScore, ClientToServer::NetworkMessageDestination::Clients);
+		msg << m_data.scoreBag;
+		msg.send();
+	}
+}
+
+int PlayerState::getBankScore() const
+{
+	return m_data.scoreBank;
+}
+
+void PlayerState::giveBankScore(int score)
+{
+	if (NetworkObjectIdentifier::isHost()) {
+		int actualScore = min(score, m_data.scoreBag); // clamp to bag amount
+		// transfer score
+		m_data.scoreBag -= actualScore;
+		m_data.scoreBank += actualScore;
+		{ // Sync bag
+			ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Update_BagScore, ClientToServer::NetworkMessageDestination::Clients);
+			msg << m_data.scoreBag;
+			msg.send();
+		}
+		{ // Sync bank
+			ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Update_BankScore, ClientToServer::NetworkMessageDestination::Clients);
+			msg << m_data.scoreBank;
+			msg.send();
+		}
+	}
+}
+
+bool PlayerState::isAlive() const
+{
+	return m_data.health > 0;
+}
+
+void PlayerState::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback)
+{
+	if (NetworkObjectIdentifier::isHost()) {
+		m_data.health = Clamp<float>(m_data.health - damage, 0, m_data.maxHealth);
+		// Sync
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Update_Health, ClientToServer::NetworkMessageDestination::Clients);
+		msg << m_data.health;
+		msg.send();
+	}
+}
+
+void PlayerState::initialize(const PlayerData& data, GameObject* playerPtr)
 {
 	if (assertHost())
 		return;
 
-	m_clientId = clientId;
+	m_data = data;
 	m_playerObject = playerPtr;
 
 	{ // send initialize message
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Initialize, ClientToServer::NetworkMessageDestination::Clients);
-		msg << m_clientId;
+		msg << data;
 		msg.send();
 	}
+}
+
+void PlayerState::updateEnemy(const UpdateEnemyData& data)
+{
+	if (assertHost())
+		return;
+
+	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::UpdateEnemy, ClientToServer::NetworkMessageDestination::Clients);
+	msg << data;
+	msg.send();
 }
 
 void PlayerState::jetpackThruster(bool active)

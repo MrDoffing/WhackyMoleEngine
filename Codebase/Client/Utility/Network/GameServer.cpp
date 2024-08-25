@@ -123,7 +123,7 @@ void GameServer::onDisconnect(std::shared_ptr<I_Connection> client)
 
 void GameServer::onMessage(const std::shared_ptr<I_Connection>& clientConnection, int id, DataStream receivedPacket)
 {
-	ErrorLogger::log("(GameServer::onMessage) Received Message: " + std::to_string(id));
+	//ErrorLogger::log("(GameServer::onMessage) Received Message: " + std::to_string(id));
 	ClientToServer::Message msgType = static_cast<ClientToServer::Message>(id);
 	std::shared_ptr<GameClientConnection> gameClient = getClient(clientConnection->getSteamId());
 	switch (msgType)

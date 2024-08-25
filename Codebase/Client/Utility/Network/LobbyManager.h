@@ -65,7 +65,6 @@ private:
 
 	std::vector<LobbyPlayerInfo> m_lobbyPlayers;
 	std::vector<LobbyPlayerInfo> m_botPlayers;
-	LobbyPlayerInfo* getLobbyPlayer(CSteamID steamId);
 
 	NetShared::LobbySettings m_lobbySettings;
 	bool m_sentMessage_startGame = false; // ensures only one message is sent until received.
@@ -111,6 +110,7 @@ public:
 	bool isLobbyOwner() const;
 	bool isInLobby() const;
 	std::vector<LobbyPlayerInfo> getLobbyPlayers() const;
+	LobbyPlayerInfo* getLobbyPlayer(CSteamID steamId);
 
 	void createLobby(const NetShared::LobbyCreationInfo& lobbyCreationInfo);
 	void joinLobby(CLobbyID lobbyId);
