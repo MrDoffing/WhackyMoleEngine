@@ -400,7 +400,7 @@ void DrawableAnimation::setNextAnimation(int id, float speed)
 			m_timer = 0.f;
 			m_mixSpeed = speed;
 		}
-		else if (m_currentAnimation->getId() == NetShared::AnimationEvent::AnimationType::Sprint && id == NetShared::AnimationEvent::AnimationType::Sprint)
+		else if (m_currentAnimation && m_currentAnimation->getId() == NetShared::AnimationEvent::AnimationType::Sprint && id == NetShared::AnimationEvent::AnimationType::Sprint)
 		{
 			m_animationSpeed = speed;
 		}
