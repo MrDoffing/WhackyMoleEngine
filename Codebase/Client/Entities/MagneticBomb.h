@@ -96,7 +96,7 @@ private:
 	void updateExploded(float dt);
 
 	void updateFuse();
-
+	float calcFieldScale() const;
 protected:
 	//Network ID of client throwing the bomb
 	ClientID m_owner = CLIENT_ID_NULL;

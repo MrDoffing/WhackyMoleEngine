@@ -44,7 +44,7 @@ MagneticBomb::MagneticBomb() : GameObject(Identifier::GetClassID<MagneticBomb>()
 	m_fuse.setPosition(m_fuseOffset);
 	m_fuse.setScale(m_scale);
 
-	m_explosionSound.setSound("explosion");
+	m_explosionSound.setSound("magneticField");
 	m_fuseSound.setSound("fuse");
 
 	m_color = float3(1);
@@ -122,20 +122,35 @@ void MagneticBomb::_draw(const float4x4& matrix)
 	m_mesh.draw(matrix);
 	m_fuse.draw(matrix);
 
-	if (m_state == State::Exploded)	
+	if (m_state == State::Exploded)
 	{
 		DebugDrawLineBatch batch;
 
 		// draw field sphere
 		const std::string mesh = "smoothsphere.fbx";
-		const float3 color = { 0.6, 0.5, 1.f };
-		Graphics::getInstance()->debugDraw_magneticField(mesh, matrix, color);
+		//const float3 color = { 0.6, 0.5, 1.f };
+
+		float3 color = { 0.6, 0.5, 1.f };
+		// color from minerals?
+		for (auto mineral_ : m_targetMinerals)
+		{
+			if (auto mineral = mineral_.lock())
+			{
+				color += mineral->getColor();
+			}
+		}
+		color /= m_targetMinerals.size() + 1;
+
+		const float4x4 fieldScaleMatrix = float4x4::CreateScale(getScale() * calcFieldScale());
+		const float4x4 fieldMatrix = fieldScaleMatrix * getRotationMatrix() * getTranslateMatrix();
+
+		Graphics::getInstance()->debugDraw_magneticField(mesh, fieldMatrix, color);
 
 		// draw ingoing lines
 		constexpr int nrLines = 150;
 		constexpr float lineLength = 0.1f;
 		std::vector<float3> pointsOnSphere = generatePointsOnSphere(nrLines);
-		const float4x4 nonRotMatrix = getTranslateMatrix() * getScalingMatrix();
+		const float4x4 nonRotMatrix = fieldScaleMatrix * getTranslateMatrix();
 		for (int i = 0; i < nrLines; i++)
 		{
 			const float3 point = float3::Transform(pointsOnSphere[i], nonRotMatrix);
@@ -180,7 +195,7 @@ void MagneticBomb::explode()
 	m_detonationCountDown.stop();
 	m_tickDamageTimer.start();
 	m_explodingDurationTimer.start();
-
+	m_explosionSound.play();
 	setColor(float3(0.7f, 0.7f, 1.f));
 }
 
@@ -421,13 +436,15 @@ void MagneticBomb::updateMovement(float dt)
 void MagneticBomb::applyTickDamage()
 {
 	Scene* scene = SceneItem::getScene();
-	auto inRange = [position = getPosition(), radius = m_blastRadius](const float3& obj)
+	const float blastRadius = m_blastRadius * calcFieldScale();
+
+	auto inRange = [position = getPosition(), radius = blastRadius](const float3& obj)
 		{ return float3::Distance(obj, position) < radius; };
 
 	// If player is within explosion radius
 	float bombDistanceToPlayer = DirectX::SimpleMath::Vector3::Distance(scene->getPlayer().getCenterPosition(), getPosition());
 	GP::getInstance()->startBombVibration(bombDistanceToPlayer);		// may want to adjust
-	if (bombDistanceToPlayer <= m_blastRadius)
+	if (bombDistanceToPlayer <= blastRadius)
 	{
 		PlayerClient& player = scene->getPlayer();
 
@@ -536,6 +553,8 @@ void MagneticBomb::updateExploded(float dt)
 		}
 	}
 
+	m_explosionSound.setPosition(getPosition());
+
 	if (m_explodingDurationTimer.update())
 		markForDeletion();
 }
@@ -557,5 +576,41 @@ void MagneticBomb::updateFuse()
 		m_fuseParticles->setPosition(fuseTipPosition);
 		m_fuseParticles->lookTo(fuseTipNormal);
 	}
+}
+
+// make field expand and retract as "explosion" starts and ends
+float MagneticBomb::calcFieldScale() const
+{
+	auto easeOutBack = [](float x)
+		{
+			const float c1 = 1.70158;
+			const float c3 = c1 + 1;
+			return 1 + c3 * powf(x - 1, 3) + c1 * powf(x - 1, 2);
+		};	// https://easings.net/ todo: implement a utility header with these easing functions
+
+	auto fieldRadius = [&](float lerpVal)
+		{
+			lerpVal = Clamp(lerpVal, 0.f, 1.f);
+			constexpr float point0 = 0.2f;	// target of first expansion
+			constexpr float point1 = 0.85f;	// start of retraction
+			if (lerpVal < point0)
+			{
+				const float x = lerpVal / point0;	// map [0, point0] to [0, 1]
+				return easeOutBack(x);
+			}
+			else if (lerpVal < point1)
+			{
+				const float x = Map(lerpVal, point0, point1, 0.f, 1.f);	// map [0, point0] to [0, 1]
+				
+				return 1 + 0.02f * sin(x * 20);
+			}
+			else
+			{
+				const float x = Map(lerpVal, point1, 1.f, 1.f, 0.f);	// map [point1, 1] to [1, 0]
+				return easeOutBack(x);
+			}
+		};
+
+	return fieldRadius(m_explodingDurationTimer.getTimeFrac());
 }
 
