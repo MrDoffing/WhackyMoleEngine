@@ -16,7 +16,8 @@ private:
 	enum class State {		// Can go Held -> Exploded if not thrown in time.
 		Held,
 		Projectile,
-		Exploded
+		Exploded,
+		Gather,
 	};
 	enum class InternalMessage {
 		Init,
@@ -77,9 +78,11 @@ private:
 	CountdownTimer m_tickDamageTimer{0.25f, true};
 	CountdownTimer m_damageVisualCueTimer{ 0.2f };
 	CountdownTimer m_explodingDurationTimer{ 3.f };
+	const float m_gatherDurationTime { 3.f };
 	std::vector<std::weak_ptr<Mineral>> m_targetMinerals;
 	bool m_hasSlowed = false;
 	State m_state = State::Held;
+	const float m_gatherRadius = 0.3f;
 
 	void setExplosionParticles();
 	void _draw(const float4x4& matrix) override;
@@ -95,6 +98,7 @@ private:
 	void updateHeld(float dt);
 	void updateProjectile(float dt);
 	void updateExploded(float dt);
+	void updateGather(float dt);
 
 	void updateFuse();
 	float calcFieldScale() const;

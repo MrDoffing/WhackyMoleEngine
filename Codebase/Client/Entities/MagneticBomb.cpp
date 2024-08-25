@@ -122,7 +122,7 @@ void MagneticBomb::_draw(const float4x4& matrix)
 	m_mesh.draw(matrix);
 	m_fuse.draw(matrix);
 
-	if (m_state == State::Exploded)
+	if (m_state == State::Exploded || m_state == State::Gather)
 	{
 		DebugDrawLineBatch batch;
 
@@ -135,9 +135,7 @@ void MagneticBomb::_draw(const float4x4& matrix)
 		for (auto mineral_ : m_targetMinerals)
 		{
 			if (auto mineral = mineral_.lock())
-			{
 				color += mineral->getColor();
-			}
 		}
 		color /= m_targetMinerals.size() + 1;
 
@@ -294,6 +292,11 @@ void MagneticBomb::update(double dt)
 		updateExploded(dt);
 		break;
 	}
+	case State::Gather:
+	{
+		updateGather(dt);
+		break;
+	}
 	default:
 		ErrorLogger::logError("Undefined Magnetic bomb state");
 	}
@@ -436,7 +439,7 @@ void MagneticBomb::updateMovement(float dt)
 void MagneticBomb::applyTickDamage()
 {
 	Scene* scene = SceneItem::getScene();
-	const float blastRadius = m_blastRadius * calcFieldScale();
+	const float blastRadius = calcFieldScale();
 
 	auto inRange = [position = getPosition(), radius = blastRadius](const float3& obj)
 		{ return float3::Distance(obj, position) < radius; };
@@ -466,7 +469,7 @@ void MagneticBomb::applyTickDamage()
 	{
 		// damage Larry
 		for (auto& worm : *scene->getGameObjects<Worm>())
-			worm->damageSphere(getPosition(), m_blastRadius, getTickDamage(), Client::getInstance()->getClientId());
+			worm->damageSphere(getPosition(), blastRadius, getTickDamage(), Client::getInstance()->getClientId());
 	}
 
 
@@ -477,7 +480,7 @@ void MagneticBomb::applyTickDamage()
 void MagneticBomb::applyPlayerTickDamage()
 {
 	Scene* scene = SceneItem::getScene();
-	const float blastRadius = m_blastRadius * calcFieldScale();
+	const float blastRadius = calcFieldScale();
 
 	// If player is within explosion radius
 	float bombDistanceToPlayer = DirectX::SimpleMath::Vector3::Distance(scene->getPlayer().getCenterPosition(), getPosition());
@@ -536,18 +539,19 @@ void MagneticBomb::updateExploded(float dt)
 {
 	seekMinerals();	 // for visual effect and movement
 	m_tickDamageTimer.update();
+
 	if (m_tickDamageTimer.getTriggered())
 		applyPlayerTickDamage();
 	if (isHost())
 	{
-
 		if (m_tickDamageTimer.getTriggered())
 			applyTickDamage();
 
 		updateMovement(dt); // after seekMinerals
 
 		// gather shards
-		auto inRange = [position = getPosition(), radius = m_blastRadius](const auto& obj)
+		const float fieldRadius = calcFieldScale();
+		auto inRange = [position = getPosition(), radius = fieldRadius](const auto& obj)
 			{ return float3::Distance(obj->getPosition(), position) < radius; };
 
 		for (auto mineral : *getScene()->getGameObjects<MineralShard>())
@@ -555,15 +559,52 @@ void MagneticBomb::updateExploded(float dt)
 			if (inRange(mineral))
 			{
 				mineral->wakeUp();
+				mineral->setVelocity({ 0.f,0.f,0.f });
 				float3 dir = getPosition() - mineral->getPosition();
 				dir.Normalize();
-				const float attractSpeed = 0.04f;
+				const float attractSpeed = 0.08f;
 				mineral->move(dir * attractSpeed);			// bug: pulls through terrain. idea: check wall between first? Think audio does that
 			}
 		}
 	}
 
 	m_explosionSound.setPosition(getPosition());
+
+	if (m_explodingDurationTimer.update())
+	{
+		m_state = State::Gather;
+		m_blastDamage = 0.f;	// shouldn't call tickDamage, but just in case
+		m_explodingDurationTimer.start(m_gatherDurationTime);
+	}
+}
+
+void MagneticBomb::updateGather(float dt)
+{
+	if (isHost())
+	{
+		if (m_tickDamageTimer.getTriggered())
+			applyTickDamage();
+
+		seekMinerals();	 // for visual effect and movement
+		updateMovement(dt); // after seekMinerals
+
+		// gather shards
+		auto inRange = [position = getPosition(), radius = m_blastRadius](const auto& obj)	// uses blast radius on purpose
+			{ return float3::Distance(obj->getPosition(), position) < radius; };
+
+		for (auto mineral : *getScene()->getGameObjects<MineralShard>())
+		{
+			if (inRange(mineral))
+			{
+				mineral->wakeUp();
+				mineral->setVelocity({ 0.f,0.f,0.f });
+				float3 dir = getPosition() - mineral->getPosition();
+				dir.Normalize();
+				const float attractSpeed = 0.1f;
+				mineral->move(dir * attractSpeed);			// bug: pulls through terrain. idea: check wall between first? Think audio does that
+			}
+		}
+	}
 
 	if (m_explodingDurationTimer.update())
 		markForDeletion();
@@ -598,7 +639,7 @@ float MagneticBomb::calcFieldScale() const
 			return 1 + c3 * powf(x - 1, 3) + c1 * powf(x - 1, 2);
 		};	// https://easings.net/ todo: implement a utility header with these easing functions
 
-	auto fieldRadius = [&](float lerpVal)
+	auto fieldRadius = [&](float lerpVal, float start, float middle, float end)
 		{
 			lerpVal = Clamp(lerpVal, 0.f, 1.f);
 			constexpr float point0 = 0.2f;	// target of first expansion
@@ -606,21 +647,31 @@ float MagneticBomb::calcFieldScale() const
 			if (lerpVal < point0)
 			{
 				const float x = lerpVal / point0;	// map [0, point0] to [0, 1]
-				return easeOutBack(x);
+				return Map(easeOutBack(x), 0.f, 1.f, start, middle);
 			}
 			else if (lerpVal < point1)
 			{
 				const float x = Map(lerpVal, point0, point1, 0.f, 1.f);	// map [0, point0] to [0, 1]
-				
-				return 1 + 0.02f * sin(x * 20);
+
+				return (1 + 0.02f * sin(x * 20)) * middle;
 			}
 			else
 			{
 				const float x = Map(lerpVal, point1, 1.f, 1.f, 0.f);	// map [point1, 1] to [1, 0]
-				return easeOutBack(x);
+				return Map(easeOutBack(x), 1.f, 0.f, middle, end);
 			}
 		};
-
-	return fieldRadius(m_explodingDurationTimer.getTimeFrac());
+	if (m_state == State::Exploded)
+	{
+		return fieldRadius(m_explodingDurationTimer.getTimeFrac(), 0.f, m_blastRadius, m_gatherRadius / 2.f);
+	}
+	else if (m_state == State::Gather)
+	{
+		return fieldRadius(m_explodingDurationTimer.getTimeFrac(), m_gatherRadius / 2, m_gatherRadius, 0.f);
+	}
+	else
+	{
+		ErrorLogger::logError("Invalid state");
+	}
 }
 
