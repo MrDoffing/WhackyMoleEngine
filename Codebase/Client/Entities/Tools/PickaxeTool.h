@@ -35,6 +35,8 @@ private:
 public:
 
 	/* Public ExplosionTool Interface */
+	void onEquipped() override {}
+	void onUnequipped() override;
 	bool isActive() const override;
 	void updateInteraction(double dt) override;
 	void reset() override;

@@ -23,6 +23,8 @@ private:
 	const MeleeToolType m_toolType;
 	MeleeToolSettings m_toolSettings;
 
+	bool m_isEquipped = false;
+
 	float m_mineralsPerVolumeUnit;
 	float m_mineralCollection = 0.f;
 
@@ -35,6 +37,8 @@ private:
 
 protected:
 	virtual void _draw(const float4x4& matrix) override = 0;
+	// handles activation/deactivation of tool
+	virtual void updateInteraction(double dt) = 0;
 
 	physx::PxSweepBuffer hitscanSphere();
 
@@ -54,12 +58,16 @@ public:
 	void setStats(const MeleeToolSettings& settings);
 	const MeleeToolSettings& getStats() const;
 
+	bool isEquipped() const;
+	void setEquipped(bool equipped);
+	virtual void onEquipped() {}
+	virtual void onUnequipped() {}
+
 	MeleeToolType getToolType() const;
 	// returns true if melee tool is activated. False if tool is idle.
 	virtual bool isActive() const = 0;
-	// handles activation/deactivation of tool
-	virtual void updateInteraction(double dt) = 0;
 	// handles updating of tool
+	void update(double dt) override;
 	virtual void _update(double dt) override = 0;
 	// Resets tool back to default state.
 	// Safely detach from external objects.

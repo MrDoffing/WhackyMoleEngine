@@ -148,8 +148,8 @@ void Settings::loadAllSettings()
 		{
 			getControlSetting(&file, Controls::JUMP);
 			getControlSetting(&file, Controls::GRAPPLE);
-			getControlSetting(&file, Controls::THROW);
-			getControlSetting(&file, Controls::DIG);
+			getControlSetting(&file, Controls::SECONDARY);
+			getControlSetting(&file, Controls::PRIMARY);
 			getControlSetting(&file, Controls::SCAN);
 			getControlSetting(&file, Controls::INTERACT);
 			getControlSetting(&file, Controls::SCOREBOARD);
@@ -189,13 +189,13 @@ void Settings::saveAllSettings()
 		file << "Server\t" << wstr2str(Client::getInstance()->m_serverName);
 
 		file << "\nControls:\n";
-		file << "Jump\t" << (int)Controls::getKeyboardBinding(Controls::JUMP) << "\t" << Controls::getMouseBinding(Controls::JUMP) << "\t" << Controls::getGamePadBinding(Controls::JUMP) << "\n";
-		file << "Grapple\t" << (int)Controls::getKeyboardBinding(Controls::GRAPPLE) << "\t" << Controls::getMouseBinding(Controls::GRAPPLE) << "\t" << Controls::getGamePadBinding(Controls::GRAPPLE) << "\n";
-		file << "Throw\t" << (int)Controls::getKeyboardBinding(Controls::THROW) << "\t" << Controls::getMouseBinding(Controls::THROW) << "\t" << Controls::getGamePadBinding(Controls::THROW) << "\n";
-		file << "Dig\t" << (int)Controls::getKeyboardBinding(Controls::DIG) << "\t" << Controls::getMouseBinding(Controls::DIG) << "\t" << Controls::getGamePadBinding(Controls::DIG) << "\n";
-		file << "Scan\t" << (int)Controls::getKeyboardBinding(Controls::SCAN) << "\t" << Controls::getMouseBinding(Controls::SCAN) << "\t" << Controls::getGamePadBinding(Controls::SCAN) << "\n";
-		file << "Interact\t" << (int)Controls::getKeyboardBinding(Controls::INTERACT) << "\t" << Controls::getMouseBinding(Controls::INTERACT) << "\t" << Controls::getGamePadBinding(Controls::INTERACT) << "\n";
-		file << "Scoreboard\t" << (int)Controls::getKeyboardBinding(Controls::SCOREBOARD) << "\t" << Controls::getMouseBinding(Controls::SCOREBOARD) << "\t" << Controls::getGamePadBinding(Controls::SCOREBOARD) << "\n";
+		file << "Jump\t"		<< (int)Controls::getKeyboardBinding(Controls::JUMP) << "\t"		<< Controls::getMouseBinding(Controls::JUMP) << "\t"		<< Controls::getGamePadBinding(Controls::JUMP) << "\n";
+		file << "Grapple\t"		<< (int)Controls::getKeyboardBinding(Controls::GRAPPLE) << "\t"		<< Controls::getMouseBinding(Controls::GRAPPLE) << "\t"		<< Controls::getGamePadBinding(Controls::GRAPPLE) << "\n";
+		file << "Secondary\t"	<< (int)Controls::getKeyboardBinding(Controls::SECONDARY) << "\t"	<< Controls::getMouseBinding(Controls::SECONDARY) << "\t"	<< Controls::getGamePadBinding(Controls::SECONDARY) << "\n";
+		file << "Primary\t"		<< (int)Controls::getKeyboardBinding(Controls::PRIMARY) << "\t"		<< Controls::getMouseBinding(Controls::PRIMARY) << "\t"		<< Controls::getGamePadBinding(Controls::PRIMARY) << "\n";
+		file << "Scan\t"		<< (int)Controls::getKeyboardBinding(Controls::SCAN) << "\t"		<< Controls::getMouseBinding(Controls::SCAN) << "\t"		<< Controls::getGamePadBinding(Controls::SCAN) << "\n";
+		file << "Interact\t"	<< (int)Controls::getKeyboardBinding(Controls::INTERACT) << "\t"	<< Controls::getMouseBinding(Controls::INTERACT) << "\t"	<< Controls::getGamePadBinding(Controls::INTERACT) << "\n";
+		file << "Scoreboard\t"	<< (int)Controls::getKeyboardBinding(Controls::SCOREBOARD) << "\t"	<< Controls::getMouseBinding(Controls::SCOREBOARD) << "\t"	<< Controls::getGamePadBinding(Controls::SCOREBOARD) << "\n";
 
 		file << "VolumetricLights\t" << Graphics::getInstance()->getVolymetricLight() << "\n";
 	}

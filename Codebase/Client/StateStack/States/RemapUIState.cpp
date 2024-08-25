@@ -82,8 +82,8 @@ RemapUIState::RemapUIState() : StateItem("RemapUIState")
 	m_resetButton = std::make_unique<Button>(GridPosition(GRID_X::X8, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"Reset", 10.0f);
 
 	m_remapButtons.push_back(ControlEntry(L"JUMP:", Controls::JUMP, (int)m_remapButtons.size()));
-	m_remapButtons.push_back(ControlEntry(L"DIG:", Controls::DIG, (int)m_remapButtons.size()));
-	m_remapButtons.push_back(ControlEntry(L"BOMB:", Controls::THROW, (int)m_remapButtons.size()));
+	m_remapButtons.push_back(ControlEntry(L"PRIMARY:", Controls::PRIMARY, (int)m_remapButtons.size()));
+	m_remapButtons.push_back(ControlEntry(L"SECONDARY:", Controls::SECONDARY, (int)m_remapButtons.size()));
 	m_remapButtons.push_back(ControlEntry(L"GRAPPLE:", Controls::GRAPPLE, (int)m_remapButtons.size()));
 	m_remapButtons.push_back(ControlEntry(L"SCAN:", Controls::SCAN, (int)m_remapButtons.size()));
 	m_remapButtons.push_back(ControlEntry(L"ACTIVATE POWER:", Controls::ACTIVATEPOWERUP, (int)m_remapButtons.size()));

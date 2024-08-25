@@ -13,6 +13,13 @@
 #include "ShovelTool.h"
 #include "DrillTool.h"
 
+void MeleeTool::update(double dt)
+{
+	GameObject::update(dt);
+	if (isEquipped())
+		updateInteraction(dt);
+}
+
 physx::PxSweepBuffer MeleeTool::hitscanSphere()
 {
 	physx::PxScene* scene = Physics::get()->getScene();
@@ -382,6 +389,22 @@ void MeleeTool::setStats(const MeleeToolSettings& settings)
 const MeleeToolSettings& MeleeTool::getStats() const
 {
 	return m_toolSettings;
+}
+
+bool MeleeTool::isEquipped() const
+{
+	return m_isEquipped;
+}
+
+void MeleeTool::setEquipped(bool equipped)
+{
+	if (m_isEquipped != equipped) {
+		m_isEquipped = equipped;
+		if (m_isEquipped)
+			onEquipped();
+		else
+			onUnequipped();
+	}
 }
 
 MeleeToolType MeleeTool::getToolType() const
