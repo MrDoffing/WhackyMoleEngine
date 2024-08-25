@@ -439,15 +439,12 @@ void BotPlayer::updateState(double dt)
 					else {
 						Mineral* mineral = static_cast<Mineral*>(target);
 						// calc score gained
-						int shardPre = mineral->getRemainingShards();
-						mineral->takeDamage(m_pickaxeDamageToMineral);
-						int shardPost = mineral->getRemainingShards();
-						int score = shardPre - shardPost;
+						int score = mineral->takeDamage(m_pickaxeDamageToMineral);
 						giveBagScore(score);
 
 						// use pickaxe
 						usePickaxe();
-						bool mineralDepleted = (shardPost == 0);
+						bool mineralDepleted = (mineral->getRemainingShards() == 0);
 						if (mineralDepleted) {
 							changeState_idle();
 						}

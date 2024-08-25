@@ -210,6 +210,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\TypedEvent.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\UIEvents.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Event\WindowEvents.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\ExtendedSTL.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\FbxLoader\FbxLoader.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\filesystemHelper.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\fstreamLib.h" />
@@ -249,6 +250,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\DecorationPlacer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Healthbar\EnemyHealthBar.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\GlobalCBuffer.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Utility\Timer\CountDownTimer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imconfig.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imgui.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)ImGui\imgui_impl_dx11.h" />
@@ -273,6 +275,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)JsonCpp\include\json\version.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)JsonCpp\include\json\writer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)JsonCpp\src\lib_json\json_tool.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\MagneticThrower.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MagneticBomb.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\MagneticField.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)pch.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Physics\PvdConnector.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\PhysicsObject.h" />
@@ -501,6 +506,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\DecorationPlacer.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Healthbar\EnemyHealthBar.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\GlobalCBuffer.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Utility\Timer\CountDownTimer.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)ImGui\imgui.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
@@ -569,6 +575,9 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\Tools\MagneticThrower.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MagneticBomb.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\MagneticField.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
