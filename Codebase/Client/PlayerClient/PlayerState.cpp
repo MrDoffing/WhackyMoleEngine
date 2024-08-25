@@ -32,6 +32,7 @@ void PlayerState::onInternalMessage(int type, DataStream& message)
 			m_enemyObject->setAnimation(data.animation);
 			m_enemyObject->setDig(data.animation.type == NetShared::AnimationEvent::Dig);
 		}
+		break;
 	}
 	case PlayerStateMessage::GiveBagScore: {
 		int score;
