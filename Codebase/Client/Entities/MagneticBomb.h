@@ -30,24 +30,19 @@ private:
 	DrawableMesh m_mesh;
 	float3 m_color;
 
-	const float m_meshRadius = 0.12f; // radius of bomb mesh (non-scaled)
+	const float m_meshRadius = 0.12f; // radius of bomb mesh (non-scaled) for physics
 	const float m_scale = 0.6f; // internal scale of object
 
 	float3 m_targetPos = float3(0, 0, 0);
 
-	CountdownTimer m_detonationCountDown{ 0.4f };
 
 	float m_flashPoint;
 	CountdownTimer m_flashTimer{ 0.15f };	// todo: rework here
 	float3 m_flashColor;
 	float3 m_currentColor;
 
-	float m_blastRadius = 0.f;
-	float m_blastForce = 0.f;
+	float m_blastRadius = 1.f;
 	int m_blastDamage = 20;
-	const float m_blastDamage_fatal = 3.f / 3;
-	const float m_blastDamage_heavy = 2.f / 3;
-	const float m_blastDamage_light = 1.f / 3;
 
 	const float m_knockbackStrength = 0.1f; // Knockback force (multiplied with normalized direction)
 
@@ -58,13 +53,9 @@ private:
 	const float m_syncInterval = 1.f / 15.f;
 	CountdownTimer m_syncTimer{ m_syncInterval , true, true };
 
-	// Particles
-	std::shared_ptr<ParticleSystem> m_explosionParticles;
-	std::shared_ptr<ParticleSystem> m_fuseParticles;
-	std::string m_particleName = "explosionV2";
-
 	// fuse
 	DrawableMesh m_fuse;
+	std::shared_ptr<ParticleSystem> m_fuseParticles;
 	const float3 m_fuseOffset = float3(0, 0.135f, 0) * m_scale;
 	const float3 m_fuseOffset2 = float3(0, 0.028f, 0) * m_scale;
 	const DirectX::SimpleMath::Quaternion m_fuseRotOffset = DirectX::SimpleMath::Quaternion::CreateFromAxisAngle(float3(0, 0, 1), 54.5f / 180.f * float(M_PI));
@@ -74,17 +65,21 @@ private:
 	SoundEntity m_explosionSound;
 	SoundEntity m_fuseSound;
 
+	// State durations
+	float m_detonationCountdown{ 0.4f };
+	const float m_explodingDuration{ 3.f };
+	const float m_gatherDuration{ 3.f };
+
 	// Magnetic stuff
-	CountdownTimer m_tickDamageTimer{0.25f, true};
+	CountdownTimer m_stateTimer;
+	CountdownTimer m_tickDamageTimer{ 0.25f, true };
 	CountdownTimer m_damageVisualCueTimer{ 0.2f };
-	CountdownTimer m_explodingDurationTimer{ 3.f };
-	const float m_gatherDurationTime { 3.f };
-	std::vector<std::weak_ptr<Mineral>> m_targetMinerals;
-	bool m_hasSlowed = false;
 	State m_state = State::Held;
 	const float m_gatherRadius = 0.3f;
+	std::vector<std::weak_ptr<Mineral>> m_targetMinerals;
+	float3 m_colorFromMinerals = {};
+	int m_nrColorFromMinerals = 0;
 
-	void setExplosionParticles();
 	void _draw(const float4x4& matrix) override;
 
 	void onInternalMessage(int type, DataStream& message) override;
@@ -102,16 +97,15 @@ private:
 
 	void updateFuse();
 	float calcFieldScale() const;
+	float3 calcColor();
 protected:
 	//Network ID of client throwing the bomb
 	ClientID m_owner = CLIENT_ID_NULL;
 
-	float getExplosionDamageByDistance(float distanceToExplosion) const;
 	virtual void explode();
 
 	void InitPhysics();
 
-	void setParticleName(std::string name);
 	void setMeshName(std::string name);
 
 public:

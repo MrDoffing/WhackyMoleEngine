@@ -33,8 +33,6 @@ MagneticBomb::MagneticBomb() : GameObject(Identifier::GetClassID<MagneticBomb>()
 {
 	InitPhysics();
 
-	m_explosionParticles = nullptr;
-
 	m_flashPoint = 0.5f;
 
 	m_mesh.load("Bomb.fbx");
@@ -56,9 +54,6 @@ MagneticBomb::MagneticBomb() : GameObject(Identifier::GetClassID<MagneticBomb>()
 
 MagneticBomb::~MagneticBomb()
 {
-	if (m_explosionParticles.get())
-		m_explosionParticles->markForDeletion();
-
 	if (m_fuseParticles.get()) {
 		m_fuseParticles->setEmitingState(false); // stop emitting
 		m_fuseParticles->markForDeletion();
@@ -70,11 +65,6 @@ void MagneticBomb::setMeshName(std::string name)
 	m_mesh.load(name);
 }
 
-void MagneticBomb::setParticleName(std::string name)
-{
-	m_particleName = name;
-}
-
 void MagneticBomb::InitPhysics()
 {
 	float3 material(5, 5, 0.7f);
@@ -82,17 +72,6 @@ void MagneticBomb::InitPhysics()
 	physx::PxFilterData queryFilterData(FilterGroups::GROUP1 | FilterGroups::GROUP3, 0, 0, 0);
 	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), m_scale * m_meshRadius, material, false, true, false, filterData, queryFilterData);
 	setMass(100);
-}
-
-void MagneticBomb::setExplosionParticles()
-{
-	if (m_explosionParticles == nullptr)
-	{
-		m_explosionParticles = SceneItem::getScene()->createGameObject<ParticleSystem>();
-		m_explosionParticles->loadPreset(m_particleName);
-	}
-	m_explosionParticles->setPosition(getPosition());
-	m_explosionParticles->burst();
 }
 
 // Function to generate points on a unit sphere
@@ -117,6 +96,30 @@ std::vector<float3> generatePointsOnSphere(int numPoints) {
 	return points;
 }
 
+float3 MagneticBomb::calcColor()
+{
+	float3 color = { 0.6, 0.5, 1.f };
+
+	// m_colorFromMinerals already has color from shards
+
+	// color from minerals
+	for (auto mineral_ : m_targetMinerals)
+	{
+		if (auto mineral = mineral_.lock())
+		{
+			m_colorFromMinerals += mineral->getColor();
+			m_nrColorFromMinerals++;
+		}
+	}
+	color += m_colorFromMinerals;
+	color /= m_nrColorFromMinerals + 1;
+
+	// reset
+	m_colorFromMinerals = {};
+	m_nrColorFromMinerals = 0;
+	return color;
+}
+
 void MagneticBomb::_draw(const float4x4& matrix)
 {
 	m_mesh.draw(matrix);
@@ -128,16 +131,7 @@ void MagneticBomb::_draw(const float4x4& matrix)
 
 		// draw field sphere
 		const std::string mesh = "smoothsphere.fbx";
-		//const float3 color = { 0.6, 0.5, 1.f };
-
-		float3 color = { 0.6, 0.5, 1.f };
-		// color from minerals?
-		for (auto mineral_ : m_targetMinerals)
-		{
-			if (auto mineral = mineral_.lock())
-				color += mineral->getColor();
-		}
-		color /= m_targetMinerals.size() + 1;
+		const float3 color = calcColor();
 
 		const float4x4 fieldScaleMatrix = float4x4::CreateScale(getScale() * calcFieldScale());
 		const float4x4 fieldMatrix = fieldScaleMatrix * getRotationMatrix() * getTranslateMatrix();
@@ -152,7 +146,7 @@ void MagneticBomb::_draw(const float4x4& matrix)
 		for (int i = 0; i < nrLines; i++)
 		{
 			const float3 point = float3::Transform(pointsOnSphere[i], nonRotMatrix);
-			const float time = m_explodingDurationTimer.getTimePassed() + i * 2.f / (float)nrLines;
+			const float time = m_stateTimer.getTimePassed() + i * 2.f / (float)nrLines;
 			const float interpolateValue = fmodf(time, 1.f);
 			const float3 pointOut = Lerp(point, getPosition(), interpolateValue);
 			const float3 pointIn = Lerp(point, getPosition(), max(interpolateValue - lineLength, 0.f));
@@ -172,27 +166,12 @@ void MagneticBomb::_draw(const float4x4& matrix)
 	}
 }
 
-float MagneticBomb::getExplosionDamageByDistance(float distanceToExplosion) const
-{
-	float radius_inner = m_blastRadius * 0.5f;
-	float radius_middle = m_blastRadius * 0.75f;
-	float radius_outer = m_blastRadius * 1.f;
-	float damage = 0;
-	if (distanceToExplosion < radius_inner)
-		damage = m_blastDamage * m_blastDamage_fatal;
-	else if (distanceToExplosion < radius_middle)
-		damage = m_blastDamage * m_blastDamage_heavy;
-	else if (distanceToExplosion < radius_outer)
-		damage = m_blastDamage * m_blastDamage_light;
-	return damage;
-}
-
 void MagneticBomb::explode()
 {
 	m_state = State::Exploded;
-	m_detonationCountDown.stop();
+	
 	m_tickDamageTimer.start();
-	m_explodingDurationTimer.start();
+	m_stateTimer.start(m_explodingDuration);
 	m_explosionSound.play();
 	setColor(float3(0.7f, 0.7f, 1.f));
 }
@@ -206,10 +185,6 @@ void MagneticBomb::init(ClientID clientIdOwner)
 {
 	m_owner = clientIdOwner;
 
-	m_blastForce = 700.f;
-	m_blastRadius = 1.f;
-	m_blastDamage = 20;
-
 	if (isHost()) {
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Init, ClientToServer::Clients);
 		msg << clientIdOwner;
@@ -219,7 +194,7 @@ void MagneticBomb::init(ClientID clientIdOwner)
 
 void MagneticBomb::ignite()
 {
-	m_detonationCountDown.start();
+	m_stateTimer.start(m_detonationCountdown);
 
 	m_fuseSound.setPosition(getPosition());
 	m_fuseSound.play();
@@ -230,14 +205,14 @@ void MagneticBomb::ignite()
 	if (isHost())
 	{
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Ignite, ClientToServer::Clients);
-		msg << m_detonationCountDown.getDuration();
+		msg << m_detonationCountdown;
 		msg.send();
 	}
 }
 
 void MagneticBomb::ignite(float detonationTime)
 {
-	m_detonationCountDown.setDuration(detonationTime);
+	m_detonationCountdown = detonationTime;
 	ignite();
 }
 
@@ -321,7 +296,7 @@ ClientID MagneticBomb::getOwner() const
 
 float MagneticBomb::getDetonationTime() const
 {
-	return (float)m_detonationCountDown.getDuration();
+	return m_detonationCountdown;
 }
 
 bool MagneticBomb::getExploded() const
@@ -331,7 +306,7 @@ bool MagneticBomb::getExploded() const
 
 float MagneticBomb::getFuseTimer() const
 {
-	return (float)m_detonationCountDown.getTimePassed();
+	return m_stateTimer.getTimePassed();
 }
 
 void MagneticBomb::onInternalMessage(int type, DataStream& message)
@@ -384,7 +359,7 @@ void MagneticBomb::updateFlash()
 			m_flashPoint /= 2.0f;
 		}
 	}
-	else if (1.f - m_detonationCountDown.getTimeFrac() <= m_flashPoint)
+	else if (1.f - m_stateTimer.getTimeFrac() <= m_flashPoint)
 	{
 		m_currentColor = m_flashColor;
 		m_flashTimer.start();
@@ -504,33 +479,28 @@ float MagneticBomb::getTickDamage() const
 
 void MagneticBomb::updateHeld(float dt)
 {
-	m_detonationCountDown.update();
+	m_stateTimer.update();
 	updateFlash();
 	updateFuse();
 
-	if (m_detonationCountDown.getTriggered())
+	if (m_stateTimer.getTriggered())
 	{
 		m_state = State::Exploded;
-	}
-	if (m_detonationCountDown.getTriggered()) // only host is allowed to explode by logic. Explode method will send message to clients to explode.
 		explode();
+	}
 }
 
 void MagneticBomb::updateProjectile(float dt)
 {
-	m_detonationCountDown.update();
+	m_stateTimer.update();
 	updateFlash();
 	updateFuse();
 
-	// seek minerals or bounce
-
-	if (m_detonationCountDown.getTriggered())
+	if (m_stateTimer.getTriggered())
 	{
 		m_state = State::Exploded;
-	}
-	if (m_detonationCountDown.getTriggered()) // only host is allowed to explode by logic. Explode method will send message to clients to explode.
 		explode();
-
+	}
 	// plan: check for bounce? visual cues etc.
 	// maybe not stay identical 
 }
@@ -559,22 +529,25 @@ void MagneticBomb::updateExploded(float dt)
 			if (inRange(mineral))
 			{
 				mineral->wakeUp();
-				mineral->setVelocity({ 0.f,0.f,0.f });
+				mineral->setVelocity({ 0.f,0.f,0.f });		// cancel gravity buildup
 				float3 dir = getPosition() - mineral->getPosition();
 				dir.Normalize();
-				const float attractSpeed = 0.08f;
+				const float attractSpeed = 0.007f;
 				mineral->move(dir * attractSpeed);			// bug: pulls through terrain. idea: check wall between first? Think audio does that
+
+				m_colorFromMinerals += mineral->getColor();
+				m_nrColorFromMinerals++;
 			}
 		}
 	}
 
 	m_explosionSound.setPosition(getPosition());
 
-	if (m_explodingDurationTimer.update())
+	if (m_stateTimer.update())
 	{
 		m_state = State::Gather;
 		m_blastDamage = 0.f;	// shouldn't call tickDamage, but just in case
-		m_explodingDurationTimer.start(m_gatherDurationTime);
+		m_stateTimer.start(m_gatherDuration);
 	}
 }
 
@@ -589,7 +562,7 @@ void MagneticBomb::updateGather(float dt)
 		updateMovement(dt); // after seekMinerals
 
 		// gather shards
-		auto inRange = [position = getPosition(), radius = m_blastRadius](const auto& obj)	// uses blast radius on purpose
+		auto inRange = [position = getPosition(), radius = m_gatherRadius](const auto& obj)	
 			{ return float3::Distance(obj->getPosition(), position) < radius; };
 
 		for (auto mineral : *getScene()->getGameObjects<MineralShard>())
@@ -597,23 +570,26 @@ void MagneticBomb::updateGather(float dt)
 			if (inRange(mineral))
 			{
 				mineral->wakeUp();
-				mineral->setVelocity({ 0.f,0.f,0.f });
+				mineral->setVelocity({ 0.f,0.f,0.f });		// cancel gravity buildup
 				float3 dir = getPosition() - mineral->getPosition();
 				dir.Normalize();
-				const float attractSpeed = 0.1f;
+				const float attractSpeed = 0.005f;
 				mineral->move(dir * attractSpeed);			// bug: pulls through terrain. idea: check wall between first? Think audio does that
+
+				m_colorFromMinerals += mineral->getColor();
+				m_nrColorFromMinerals++;
 			}
 		}
 	}
 
-	if (m_explodingDurationTimer.update())
+	if (m_stateTimer.update())
 		markForDeletion();
 }
 
 void MagneticBomb::updateFuse()
 {
 	// fuse updating
-	float lerpFactor = m_detonationCountDown.getTimeFrac();
+	float lerpFactor = m_stateTimer.getTimeFrac();
 	m_fuse.setPosition(Lerp(m_fuseOffset, m_fuseOffset2, lerpFactor));
 	m_fuse.setRotation(Lerp(DirectX::SimpleMath::Quaternion(), m_fuseRotOffset, lerpFactor));
 	m_fuseSound.setPosition(getPosition());
@@ -663,15 +639,16 @@ float MagneticBomb::calcFieldScale() const
 		};
 	if (m_state == State::Exploded)
 	{
-		return fieldRadius(m_explodingDurationTimer.getTimeFrac(), 0.f, m_blastRadius, m_gatherRadius / 2.f);
+		return fieldRadius(m_stateTimer.getTimeFrac(), 0.f, m_blastRadius, m_gatherRadius / 2.f);
 	}
 	else if (m_state == State::Gather)
 	{
-		return fieldRadius(m_explodingDurationTimer.getTimeFrac(), m_gatherRadius / 2, m_gatherRadius, 0.f);
+		return fieldRadius(m_stateTimer.getTimeFrac(), m_gatherRadius / 2, m_gatherRadius, 0.f);
 	}
 	else
 	{
 		ErrorLogger::logError("Invalid state");
 	}
 }
+
 
