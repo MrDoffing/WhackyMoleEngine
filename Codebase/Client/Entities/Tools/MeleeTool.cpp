@@ -113,11 +113,7 @@ bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
 			GP::getInstance()->startDigVibration();
 
 			// Destroy the terrain
-			scene->m_mc->damageSphere(intersectionPoint, destructionRadius, 0.5f);
-			Client::getInstance()->syncTerrainDestruction(intersectionPoint, destructionRadius, NetShared::TerrainDestructionCause::Pickaxe);
-			
-			// Destroy the terrain
-			std::array<float, (UINT8)VoxelSubType::LENGTH> destruction;
+			std::array<float, (UINT8)VoxelSubType::LENGTH> destruction = { 0 };
 			scene->m_mc->damageSphere(intersectionPoint, destructionRadius, 0.5f, destruction);
 			float3 voxelSize = scene->m_mc->getVoxelSize();
 			float voxelVolume = voxelSize.x * voxelSize.y * voxelSize.z;
