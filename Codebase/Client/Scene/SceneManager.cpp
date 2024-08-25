@@ -124,85 +124,85 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 
 void SceneManager::updateEnemies(double dt)
 {
-	std::vector<Enemy>& enemies = Client::getInstance()->m_enemies;
-	const std::vector<std::shared_ptr<EnemyPlayer>>* dummies = m_scene.getGameObjects<EnemyPlayer>();
+	//std::vector<Enemy>& enemies = Client::getInstance()->m_enemies;
+	//const std::vector<std::shared_ptr<EnemyPlayer>>* dummies = m_scene.getGameObjects<EnemyPlayer>();
 
-	for (const Enemy& enemyData : enemies)
-	{
-		//Removed for now. Might be refined and readded later.
-		//enemies->at(i).pos += enemies->at(i).dir * 60.f * (float)dt;
+	//for (const Enemy& enemyData : enemies)
+	//{
+	//	//Removed for now. Might be refined and readded later.
+	//	//enemies->at(i).pos += enemies->at(i).dir * 60.f * (float)dt;
 
-		bool isHostOfLobby = (Client::getInstance()->m_playerStats.size() > 0 && Client::getInstance()->getClientId() == Client::getInstance()->getPlayerStats(0).id);
-		if (isHostOfLobby && enemyData.isBot)
-		{
-			const std::vector<std::shared_ptr<BotPlayer>>* botPlayers = m_scene.getGameObjects<BotPlayer>();
-			if (botPlayers)
-			{
-				auto found = std::ranges::find(*botPlayers, enemyData.id, [](const std::shared_ptr<BotPlayer>& bot) {return bot->getClientId(); });
-				if (found != botPlayers->end())
-				{
-					(*found)->updateFromEnemyData(enemyData);
-				}
-				else
-				{
-					std::shared_ptr<BotPlayer> bot = std::make_shared<BotPlayer>(enemyData.id, enemyData.name, enemyData.color);;
-					m_scene.addGameObject(bot);
-					bot->setPosition(m_scene.m_mc->getPlayerSpawnPositions()[rand() % m_scene.m_mc->getPlayerSpawnPositions().size()]); // pick random spawn location
-				}
-			}
-		}
-		else
-		{
-			bool enemyExists = false;
+	//	bool isHostOfLobby = (Client::getInstance()->m_playerStats.size() > 0 && Client::getInstance()->getClientId() == Client::getInstance()->getPlayerStats(0).id);
+	//	if (isHostOfLobby && enemyData.isBot)
+	//	{
+	//		const std::vector<std::shared_ptr<BotPlayer>>* botPlayers = m_scene.getGameObjects<BotPlayer>();
+	//		if (botPlayers)
+	//		{
+	//			auto found = std::ranges::find(*botPlayers, enemyData.id, [](const std::shared_ptr<BotPlayer>& bot) {return bot->getClientId(); });
+	//			if (found != botPlayers->end())
+	//			{
+	//				(*found)->updateFromEnemyData(enemyData);
+	//			}
+	//			else
+	//			{
+	//				std::shared_ptr<BotPlayer> bot = std::make_shared<BotPlayer>(enemyData.id, enemyData.name, enemyData.color);;
+	//				m_scene.addGameObject(bot);
+	//				bot->setPosition(m_scene.m_mc->getPlayerSpawnPositions()[rand() % m_scene.m_mc->getPlayerSpawnPositions().size()]); // pick random spawn location
+	//			}
+	//		}
+	//	}
+	//	else
+	//	{
+	//		bool enemyExists = false;
 
-			if (dummies)
-			{
-				auto found = std::ranges::find(*dummies, enemyData.id, [](const std::shared_ptr<EnemyPlayer>& dummy) {return dummy->getServerId(); });
-				if (found != dummies->end())
-				{
-					EnemyPlayer* dummy = found->get();
-					enemyExists = true;
+	//		if (dummies)
+	//		{
+	//			auto found = std::ranges::find(*dummies, enemyData.id, [](const std::shared_ptr<EnemyPlayer>& dummy) {return dummy->getServerId(); });
+	//			if (found != dummies->end())
+	//			{
+	//				EnemyPlayer* dummy = found->get();
+	//				enemyExists = true;
 
-					if (enemyData.pos.z >= 0)// To keep the animated model on the death-spot for death animation
-					{
-						dummy->lerpToPos(enemyData.pos);
-						dummy->setTargetRotation(enemyData.rot);
-						dummy->setColor(enemyData.color);
-					}
+	//				if (enemyData.pos.z >= 0)// To keep the animated model on the death-spot for death animation
+	//				{
+	//					dummy->lerpToPos(enemyData.pos);
+	//					dummy->setTargetRotation(enemyData.rot);
+	//					dummy->setColor(enemyData.color);
+	//				}
 
-					dummy->startGrapple(enemyData.gd.startGrapple, enemyData.gd.grapplePos, enemyData.gd.grappleDir);
-					dummy->stopGrapple(enemyData.gd.stopGrapple);
-					dummy->takeDamage(enemyData.health, DirectX::SimpleMath::Vector3::Distance(m_scene.getPlayer().getPosition(), enemyData.pos));
-					//dummy->update(dt);
-					dummy->setAnimation(enemyData.animation);
-					dummy->setScoreInv(enemyData.scoreInventory);
+	//				dummy->startGrapple(enemyData.gd.startGrapple, enemyData.gd.grapplePos, enemyData.gd.grappleDir);
+	//				dummy->stopGrapple(enemyData.gd.stopGrapple);
+	//				dummy->takeDamage(enemyData.health, DirectX::SimpleMath::Vector3::Distance(m_scene.getPlayer().getPosition(), enemyData.pos));
+	//				//dummy->update(dt);
+	//				dummy->setAnimation(enemyData.animation);
+	//				dummy->setScoreInv(enemyData.scoreInventory);
 
-					dummy->setDig(enemyData.animation.type == NetShared::AnimationEvent::Dig);
-				}
+	//				dummy->setDig(enemyData.animation.type == NetShared::AnimationEvent::Dig);
+	//			}
 
-			}
+	//		}
 
-			if (!enemyExists && enemyData.id != Client::getInstance()->getClientId())
-			{
-				std::shared_ptr<EnemyPlayer> newEnemy = std::make_shared<EnemyPlayer>(enemyData.id, enemyData.name, enemyData.pos, enemyData.rot, enemyData.dir, enemyData.color, enemyData.health);
-				m_scene.addGameObject(newEnemy);
-				newEnemy->jumpToPos(enemyData.pos);
-				newEnemy->initialize(&m_scene);
-			}
-		}
-	}
+	//		if (!enemyExists && enemyData.id != Client::getInstance()->getClientId())
+	//		{
+	//			std::shared_ptr<EnemyPlayer> newEnemy = std::make_shared<EnemyPlayer>(enemyData.id, enemyData.name, enemyData.pos, enemyData.rot, enemyData.dir, enemyData.color, enemyData.health);
+	//			m_scene.addGameObject(newEnemy);
+	//			newEnemy->jumpToPos(enemyData.pos);
+	//			newEnemy->initialize(&m_scene);
+	//		}
+	//	}
+	//}
 
-	//Remove any disconnected enemies
-	if (dummies) {
-		for (auto& dummy : *dummies)
-		{
-			auto found = std::ranges::find(enemies, dummy->getServerId(), &Enemy::id);
-			if (found == enemies.end())
-			{
-				m_scene.removeGameObject(dummy);
-			}
-		}
-	}
+	////Remove any disconnected enemies
+	//if (dummies) {
+	//	for (auto& dummy : *dummies)
+	//	{
+	//		auto found = std::ranges::find(enemies, dummy->getServerId(), &Enemy::id);
+	//		if (found == enemies.end())
+	//		{
+	//			m_scene.removeGameObject(dummy);
+	//		}
+	//	}
+	//}
 
 
 	/*std::shared_ptr<std::deque<NetShared::AnimationEvent>> animations = Client::getInstance()->m_animationEvents;
