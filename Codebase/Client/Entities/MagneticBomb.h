@@ -89,6 +89,7 @@ private:
 	void seekMinerals();
 	void updateMovement(float dt);
 	void applyTickDamage();
+	void applyPlayerTickDamage();
 	float getTickDamage() const;
 
 	void updateHeld(float dt);

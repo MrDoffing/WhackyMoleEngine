@@ -441,20 +441,6 @@ void MagneticBomb::applyTickDamage()
 	auto inRange = [position = getPosition(), radius = blastRadius](const float3& obj)
 		{ return float3::Distance(obj, position) < radius; };
 
-	// If player is within explosion radius
-	float bombDistanceToPlayer = DirectX::SimpleMath::Vector3::Distance(scene->getPlayer().getCenterPosition(), getPosition());
-	GP::getInstance()->startBombVibration(bombDistanceToPlayer);		// may want to adjust
-	if (bombDistanceToPlayer <= blastRadius)
-	{
-		PlayerClient& player = scene->getPlayer();
-
-		float3 knockback = player.getCenterPosition() - getPosition();
-		knockback.Normalize();
-
-		player.dealDamage(getTickDamage(), m_owner, NetShared::DamageType::Dynamite, knockback * m_knockbackStrength);
-		Graphics::getInstance()->getCamera(0).shake(0.01f, 0.1f);
-	}
-
 	for (auto& weakPtrMineral : m_targetMinerals)			// do i want targeted left? Yes, for the drawing 
 	{
 		if (std::shared_ptr<Mineral> sharedMineral = weakPtrMineral.lock())
@@ -483,8 +469,29 @@ void MagneticBomb::applyTickDamage()
 			worm->damageSphere(getPosition(), m_blastRadius, getTickDamage(), Client::getInstance()->getClientId());
 	}
 
+
 	// todo: store positions of damaged entities in array for drawing
 	m_damageVisualCueTimer.start();
+}
+
+void MagneticBomb::applyPlayerTickDamage()
+{
+	Scene* scene = SceneItem::getScene();
+	const float blastRadius = m_blastRadius * calcFieldScale();
+
+	// If player is within explosion radius
+	float bombDistanceToPlayer = DirectX::SimpleMath::Vector3::Distance(scene->getPlayer().getCenterPosition(), getPosition());
+	GP::getInstance()->startBombVibration(bombDistanceToPlayer);		// may want to adjust
+	if (bombDistanceToPlayer <= blastRadius)
+	{
+		PlayerClient& player = scene->getPlayer();
+
+		float3 knockback = player.getCenterPosition() - getPosition();
+		knockback.Normalize();
+
+		player.dealDamage(getTickDamage(), m_owner, NetShared::DamageType::Dynamite, knockback * m_knockbackStrength);
+		Graphics::getInstance()->getCamera(0).shake(0.01f, 0.1f);
+	}
 }
 
 float MagneticBomb::getTickDamage() const
@@ -528,10 +535,13 @@ void MagneticBomb::updateProjectile(float dt)
 void MagneticBomb::updateExploded(float dt)
 {
 	seekMinerals();	 // for visual effect and movement
-
+	m_tickDamageTimer.update();
+	if (m_tickDamageTimer.getTriggered())
+		applyPlayerTickDamage();
 	if (isHost())
 	{
-		if (m_tickDamageTimer.update())
+
+		if (m_tickDamageTimer.getTriggered())
 			applyTickDamage();
 
 		updateMovement(dt); // after seekMinerals
