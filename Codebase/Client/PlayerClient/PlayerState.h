@@ -35,7 +35,7 @@ private: /* VARIABLES */
 	// Player Info
 	PlayerData m_data;
 	GameObject* m_playerObject = nullptr; // points at host player (PlayerClient, Bot) 
-	EnemyPlayer* m_enemyObject = nullptr; // points at client player (EnemyPlayer)
+	std::shared_ptr<EnemyPlayer> m_enemyObject; // points at client player (EnemyPlayer)
 
 private: /* FUNCTION */
 	DirectX::BoundingBox getLocalBoundingBox() const override;

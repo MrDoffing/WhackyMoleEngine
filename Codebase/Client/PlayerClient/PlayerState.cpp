@@ -78,7 +78,7 @@ void PlayerState::setupEnemy(const PlayerData& data)
 	scene.addGameObject(enemy);
 	enemy->jumpToPos(pos);
 	enemy->initialize(&scene);
-	m_enemyObject = enemy.get();
+	m_enemyObject = enemy;
 }
 
 bool PlayerState::assertHost() const
