@@ -9,6 +9,7 @@
 #include "ClusterBomb.h"
 #include "DetonableSticky.h"
 #include "Rocket.h"
+#include "MagneticBomb.h"
 #include "PlayerState.h"
 #include "Profiler.h"
 
@@ -157,6 +158,9 @@ std::shared_ptr<GameObject> Scene::createObjectFromNetworkClass(NetworkClass net
 		break;
 	case NetworkClass::NOT_Rocket:
 		obj = std::make_shared<Rocket>();
+		break;
+	case NetworkClass::NOT_MagneticBomb:
+		obj = std::make_shared<MagneticBomb>();
 		break;
 	}
 	return obj;

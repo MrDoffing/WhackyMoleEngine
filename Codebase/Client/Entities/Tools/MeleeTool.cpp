@@ -169,10 +169,7 @@ bool MeleeTool::raycastForHitables(bool onlyCheck)
 			objectHit = true;
 			if (!onlyCheck) {
 				// calc score gained
-				int shardPre = minerals->at(m)->getRemainingShards();
-				minerals->at(m)->takeDamage(11);
-				int shardPost = minerals->at(m)->getRemainingShards();
-				int score = shardPre - shardPost;
+				int score = minerals->at(m)->takeDamage(11);
 
 				// add score
 				getScene()->m_player->addMinerals(score);
