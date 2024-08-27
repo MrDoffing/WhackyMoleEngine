@@ -18,6 +18,12 @@
 #include "PlayerState.h"
 #include "SoundEntity.h"
 
+enum class ActiveWeaponTool {
+	MeleeTool,
+	ExplosiveTool,
+	LENGTH
+};
+
 class PlayerClient : public GameObject, public IPlayer, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener
 {
 private:
@@ -67,6 +73,7 @@ private:
 	std::unique_ptr<MeleeTool> m_meleeTool;
 	std::unique_ptr<ExplosionTool> m_explosionTool;
 	std::unique_ptr<MovementTool> m_movementTool;
+	ActiveWeaponTool m_activeWeaponTool = ActiveWeaponTool::MeleeTool;
 
 	// Tool bobbing
 	float3 m_toolBobbingPosOffset = float3(0.f);
@@ -140,6 +147,10 @@ private:
 
 	// Tool bobbing
 	void updateToolBobbing(double dt);
+
+	// Weapon switching
+	void updateWeaponSwitching(double dt);
+	bool isWeaponActive(ActiveWeaponTool type) const;
 
 	// Physics
 	void initPhysicsFilter();

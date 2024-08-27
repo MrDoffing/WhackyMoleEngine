@@ -70,11 +70,11 @@ void PlayerClient::_draw(const float4x4& matrix)
 	{
 		//m_pickaxe.draw();
 		m_headlamp.draw();
-		if (m_explosionTool)
+		if (m_explosionTool && isWeaponActive(ActiveWeaponTool::ExplosiveTool))
 			m_explosionTool->draw();
 		if (m_movementTool)
 			m_movementTool->draw();
-		if (m_meleeTool)
+		if (m_meleeTool && isWeaponActive(ActiveWeaponTool::MeleeTool))
 			m_meleeTool->draw();
 	}
 	/* ImGui window to test headlamp properties (DEBUG) */
@@ -269,6 +269,22 @@ void PlayerClient::updateToolBobbing(double dt)
 
 		m_walkingSound.stop();
 	}
+}
+
+void PlayerClient::updateWeaponSwitching(double dt)
+{
+	if (Controls::controlPressed(Controls::INTERACT) || IO::scrollWheelDelta() != 0) {
+		m_activeWeaponTool = (ActiveWeaponTool)((int(m_activeWeaponTool) + 1) % int(ActiveWeaponTool::LENGTH)); // cycle weapon
+	}
+	if (IO::keyPressed(DirectX::Keyboard::D1))
+		m_activeWeaponTool = ActiveWeaponTool::MeleeTool;
+	if (IO::keyPressed(DirectX::Keyboard::D2))
+		m_activeWeaponTool = ActiveWeaponTool::ExplosiveTool;
+}
+
+bool PlayerClient::isWeaponActive(ActiveWeaponTool type) const
+{
+	return m_activeWeaponTool == type;
 }
 
 void PlayerClient::update(double dt)
@@ -471,22 +487,27 @@ void PlayerClient::update(double dt)
 			m_timeNotOnGround = 0;
 		}
 
+		// update weapon switching
+		updateWeaponSwitching(dt);
+
+		// set equipped tools
+		if (m_explosionTool)
+			m_explosionTool->setEquipped(!m_dead && isWeaponActive(ActiveWeaponTool::ExplosiveTool));
+		if (m_movementTool)
+			m_movementTool->setEquipped(!m_dead); // always equipped when not dead
+		if (m_meleeTool)
+			m_meleeTool->setEquipped(!m_dead && isWeaponActive(ActiveWeaponTool::MeleeTool));
+
 		// Update Explosion Tool
 		if (m_explosionTool.get()) {
 			m_explosionTool->setPosition(camera.getPosition());
 			m_explosionTool->setRotation(camera.getRotation());
-
-			if (!m_dead)
-				m_explosionTool->updateInteraction(dt);
 			m_explosionTool->update(dt);
 		}
 		// Update Movement Tool
 		if (m_movementTool.get()) {
 			m_movementTool->setPosition(camera.getPosition() + m_toolBobbingPosOffset);
 			m_movementTool->setRotation(camera.getRotation());
-
-			if (!m_dead)
-				m_movementTool->updateInteraction(dt);
 			m_movementTool->update(dt);
 
 			// Handle animation for grapple
@@ -505,9 +526,6 @@ void PlayerClient::update(double dt)
 			}
 			m_meleeTool->setPosition(camera.getPosition() + bobbingOffset);
 			m_meleeTool->setRotation(camera.getRotation());
-
-			if (!m_dead)
-				m_meleeTool->updateInteraction(dt);
 			m_meleeTool->update(dt);
 		}
 	}

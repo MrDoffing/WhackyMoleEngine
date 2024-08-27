@@ -41,18 +41,23 @@ void MineralShard::_draw(const float4x4& matrix)
 	else
 		transform.setScale(1.f);
 	DrawableObject::updateMatrixBuffer(transform.getMatrix() * matrix);
-	float3 c = m_mesh.getColor();
-	m_objectBuffer.cb_color = float4(c.x, c.y, c.z, 1);
-	m_objectBuffer.updateBuffer();
+
+	if (m_objectBuffer.isInitilized()) {
+		float3 c = m_mesh.getColor();
+		m_objectBuffer.cb_color = float4(c.x, c.y, c.z, 1);
+		m_objectBuffer.updateBuffer();
+	}
 
 	float dist = float3::DistanceSquared(Graphics::getInstance()->getActiveCamera().getPosition(), getPosition());
-	Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance, -dist, RenderingSection::RefractionRendering);
+	Mesh* mesh = m_mesh.getMesh();
+	if (mesh) {
+		fillPipelineInstances();
+		Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance, -dist, RenderingSection::RefractionRendering);
+	}
 }
 
 void MineralShard::fillPipelineInstances()
 {
-	m_objectBuffer.init();
-	m_objectBuffer.cb_refractionSetting = float4(0.2f, 0.f, 0.f, 0.f);
 	m_pipelineInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Mineral);
 	m_pipelineInstance->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
 	m_pipelineInstance->setConstantBuffer(2, m_objectBuffer, PipelineStage::Stage_Fragment);
@@ -334,7 +339,8 @@ void MineralShard::setModel(std::string modelName)
 {
 	m_mesh.load(modelName);
 
-	fillPipelineInstances();
+	m_objectBuffer.init();
+	m_objectBuffer.cb_refractionSetting = float4(0.2f, 0.f, 0.f, 0.f);
 }
 
 void MineralShard::setColor(float3 color)

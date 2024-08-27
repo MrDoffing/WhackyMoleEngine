@@ -91,6 +91,10 @@ void StickyThrower::_draw(const float4x4& matrix)
 
 void StickyThrower::_update(double dt)
 {	
+	if (!SceneItem::isLinked())
+		return;
+	Scene& scene = *getScene();
+
 	// Update throw timer
 	if (m_throwTimer > 0.0f)
 	{
@@ -102,6 +106,14 @@ void StickyThrower::_update(double dt)
 	BombCooldownEvent event;
 	event.percentage = (bombActive ? 1.f : m_throwTimer / m_throwCooldown);
 	event.dispatch();
+
+	std::shared_ptr<GameObject> heldDynamite = scene.getGameObject(m_heldDynamiteInstanceID);
+	if (heldDynamite)
+		heldDynamite->setVisibility(isEquipped() || m_state == BombState::Alive);
+}
+
+void StickyThrower::onUnequipped()
+{
 }
 
 void StickyThrower::updateInteraction(double dt)
@@ -111,13 +123,12 @@ void StickyThrower::updateInteraction(double dt)
 	Scene& scene = *getScene();
 
 	std::shared_ptr<GameObject> heldDynamite = scene.getGameObject(m_heldDynamiteInstanceID);
-	bool explodedBeforeThrow = (m_heldDynamiteInstanceID != INSTANCE_ID_NULL && heldDynamite.get() == nullptr);
 
 	switch (m_state)
 	{
 	case StickyThrower::BombState::Inactive:	
 		// Initiate throw
-		if (mayThrow() && Controls::controlPressed(Controls::THROW)) {
+		if (mayThrow()) {
 			m_heldDynamiteInstanceID = createDynamite();
 			m_state = BombState::Held;
 		}
@@ -125,7 +136,7 @@ void StickyThrower::updateInteraction(double dt)
 	case StickyThrower::BombState::Held:
 		// Cook dynamite
 		updateHeldDynamite(heldDynamite);
-		if (!Controls::controlDown(Controls::THROW))
+		if (Controls::controlPressed(Controls::PRIMARY))
 		{
 			// Throw dynamite
 			throwDynamite(heldDynamite);
@@ -134,7 +145,7 @@ void StickyThrower::updateInteraction(double dt)
 		break;
 	case StickyThrower::BombState::Alive:
 		// Detonate dynamite
-		if (Controls::controlDown(Controls::THROW))
+		if (Controls::controlPressed(Controls::PRIMARY))
 		{
 			m_throwTimer = m_throwCooldown; // start cooldown
 			explodeDynamite(heldDynamite);

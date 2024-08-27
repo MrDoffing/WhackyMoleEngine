@@ -91,7 +91,7 @@ protected:
 	//Network ID of client throwing the bomb
 	ClientID m_owner = CLIENT_ID_NULL;
 
-	float getExplosionDamageByDistance(float distanceToExplosion) const;
+	float getExplosionDamageByDistance(float damageRadius, float distanceToExplosion) const;
 	virtual void explode();
 
 	void InitPhysics();

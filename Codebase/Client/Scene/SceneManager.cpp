@@ -132,7 +132,7 @@ void SceneManager::updateEnemies(double dt)
 		//Removed for now. Might be refined and readded later.
 		//enemies->at(i).pos += enemies->at(i).dir * 60.f * (float)dt;
 
-		bool isHostOfLobby = (Client::getInstance()->m_playerStats.size() > 0 && Client::getInstance()->getClientId() == Client::getInstance()->getPlayerStats(0).id);
+		const bool isHostOfLobby = (Client::getInstance()->m_playerStats.size() > 0 && Client::getInstance()->getClientId() == Client::getInstance()->getPlayerStats(0).id);
 		if (isHostOfLobby && enemyData.isBot)
 		{
 			const std::vector<std::shared_ptr<BotPlayer>>* botPlayers = m_scene.getGameObjects<BotPlayer>();
@@ -160,7 +160,7 @@ void SceneManager::updateEnemies(double dt)
 				auto found = std::ranges::find(*dummies, enemyData.id, [](const std::shared_ptr<EnemyPlayer>& dummy) {return dummy->getServerId(); });
 				if (found != dummies->end())
 				{
-					EnemyPlayer* dummy = found->get();
+					const std::shared_ptr<EnemyPlayer> dummy = *found;
 					enemyExists = true;
 
 					if (enemyData.pos.z >= 0)// To keep the animated model on the death-spot for death animation
@@ -196,6 +196,12 @@ void SceneManager::updateEnemies(double dt)
 	if (dummies) {
 		for (auto& dummy : *dummies)
 		{
+			if (dummy.get() == nullptr)
+			{
+				ErrorLogger::logWarning("Nullptr detected in EnemyPlayer array");
+				continue;
+			}
+
 			auto found = std::ranges::find(enemies, dummy->getServerId(), &Enemy::id);
 			if (found == enemies.end())
 			{
@@ -433,7 +439,7 @@ void SceneManager::updateNetworkMinerals()
 	{
 		auto found = std::ranges::find_if(*minerals, [mineralEvent, clientId](std::shared_ptr<Mineral> mineral) {
 			return mineral->getNetworkId() == mineralEvent.mineralId
-			&& mineralEvent.playerId != clientId;
+				&& mineralEvent.playerId != clientId;
 			});
 		if (found != minerals->end())
 		{

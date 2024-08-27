@@ -13,6 +13,13 @@
 #include "ShovelTool.h"
 #include "DrillTool.h"
 
+void MeleeTool::update(double dt)
+{
+	GameObject::update(dt);
+	if (isEquipped())
+		updateInteraction(dt);
+}
+
 physx::PxSweepBuffer MeleeTool::hitscanSphere()
 {
 	physx::PxScene* scene = Physics::get()->getScene();
@@ -106,11 +113,7 @@ bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
 			GP::getInstance()->startDigVibration();
 
 			// Destroy the terrain
-			scene->m_mc->damageSphere(intersectionPoint, destructionRadius, 0.5f);
-			Client::getInstance()->syncTerrainDestruction(intersectionPoint, destructionRadius, NetShared::TerrainDestructionCause::Pickaxe);
-			
-			// Destroy the terrain
-			std::array<float, (UINT8)VoxelSubType::LENGTH> destruction;
+			std::array<float, (UINT8)VoxelSubType::LENGTH> destruction = { 0 };
 			scene->m_mc->damageSphere(intersectionPoint, destructionRadius, 0.5f, destruction);
 			float3 voxelSize = scene->m_mc->getVoxelSize();
 			float voxelVolume = voxelSize.x * voxelSize.y * voxelSize.z;
@@ -166,10 +169,7 @@ bool MeleeTool::raycastForHitables(bool onlyCheck)
 			objectHit = true;
 			if (!onlyCheck) {
 				// calc score gained
-				int shardPre = minerals->at(m)->getRemainingShards();
-				minerals->at(m)->takeDamage(11);
-				int shardPost = minerals->at(m)->getRemainingShards();
-				int score = shardPre - shardPost;
+				int score = minerals->at(m)->takeDamage(11);
 
 				// add score
 				getScene()->m_player->addMinerals(score);
@@ -386,6 +386,22 @@ void MeleeTool::setStats(const MeleeToolSettings& settings)
 const MeleeToolSettings& MeleeTool::getStats() const
 {
 	return m_toolSettings;
+}
+
+bool MeleeTool::isEquipped() const
+{
+	return m_isEquipped;
+}
+
+void MeleeTool::setEquipped(bool equipped)
+{
+	if (m_isEquipped != equipped) {
+		m_isEquipped = equipped;
+		if (m_isEquipped)
+			onEquipped();
+		else
+			onUnequipped();
+	}
 }
 
 MeleeToolType MeleeTool::getToolType() const

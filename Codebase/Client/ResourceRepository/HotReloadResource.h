@@ -30,6 +30,7 @@ private:
 	std::string m_path = "";
 	time_t m_latestReadTime = 0;
 	ThreadedResource<ResourceItem> m_resource;
+	bool m_latestCall_isAsynchronous = false; // Hotreloading will use the first load call to determine if to load the resource asynchronous or synchronous.
 protected:
 	bool isResourceOld(std::string path, time_t latestReadTime) const {
 		time_t currAge = m_repositoryPtr->readAgeOfFile(path);
@@ -50,6 +51,7 @@ public:
 		return m_repositoryPtr->readAgeOfFile(m_path);
 	}
 	bool read(std::string path, bool asynchronous) {
+		m_latestCall_isAsynchronous = asynchronous; // remember call and reuse for hotreloading
 		if (asynchronous) {
 			m_resource.load(path, m_repositoryPtr);
 		}
@@ -68,7 +70,7 @@ public:
 	}
 	bool readIfOld() {
 		if (isResourceOld(m_path, m_latestReadTime))
-			return read(m_path, true);
+			return read(m_path, m_latestCall_isAsynchronous);
 		else
 			return false;
 	}

@@ -10,6 +10,7 @@
 #include "AudioController.h"
 #include "DetonableSticky.h"
 #include "Rocket.h"
+#include "MagneticBomb.h"
 #include <span>
 #include <numeric>
 
@@ -265,7 +266,7 @@ void MarchingCubeHandler::initTerrainColorData()
 	m_cbuffer_terrainColor.mapHeight = getScale().y;
 	m_cbuffer_terrainColor.maxLayers = 10;		// todo: set in settings
 	m_cbuffer_terrainColor.detailSetting = 1;	// todo: set in settings
-	m_cbuffer_terrainColor.coloringSetting = 7; // temp?
+	m_cbuffer_terrainColor.coloringSetting = 2; // temp? 7  for greener
 
 	std::ranges::fill(std::span(m_cbuffer_terrainColor.diggHoles), float4{ 0.f });
 	m_cbuffer_terrainColor.updateBuffer();
@@ -555,6 +556,15 @@ void MarchingCubeHandler::updateMossDisplacements()
 		places.push_back(float4(item->getPosition().x, item->getPosition().y - 0.2f, item->getPosition().z, 0.35));
 
 	for (auto& item : *getScene()->getGameObjects<Dynamite>())
+		places.push_back(float4(item->getPosition().x, item->getPosition().y, item->getPosition().z, 0.3));
+
+	for (auto& item : *getScene()->getGameObjects<MagneticBomb>())
+	{
+		// todo: try implement negative radius for sucking in?
+		float radius = item->getExploded() ? 1.f : 0.3f;
+		places.push_back(float4(item->getPosition().x, item->getPosition().y, item->getPosition().z, radius));
+	}
+	for (auto& item : *getScene()->getGameObjects<DetonableSticky>())
 		places.push_back(float4(item->getPosition().x, item->getPosition().y, item->getPosition().z, 0.3));
 
 	std::sort(places.begin(), places.end(), [player](const float4& lhs, const float4& rhs)
@@ -1916,6 +1926,7 @@ void MarchingCubeHandler::updateCubesPhysicsActive()
 	std::ranges::transform(*getScene()->getGameObjects<Dynamite>(), std::back_inserter(dynamitePositions), positionGetter);
 	std::ranges::transform(*getScene()->getGameObjects<DetonableSticky>(), std::back_inserter(dynamitePositions), positionGetter);
 	std::ranges::transform(*getScene()->getGameObjects<Rocket>(), std::back_inserter(dynamitePositions), positionGetter);
+	std::ranges::transform(*getScene()->getGameObjects<MagneticBomb>(), std::back_inserter(dynamitePositions), positionGetter);
 
 	std::list<int3> newIDs;			// this frame's active IDs
 	const float bombScale = 0.6f;
