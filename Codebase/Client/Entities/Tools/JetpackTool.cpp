@@ -41,21 +41,37 @@ void JetpackTool::_update(double dt)
 		if (mayUse && Controls::controlDown(Controls::JUMP)) {
 			m_charge = max(m_charge - (float)dt, 0.f);
 
-			if (m_halfFuelWarningReady && m_charge / m_maxCharge <= m_fuelWarningPercentage)
+			/*if (m_halfFuelWarningReady && m_charge / m_maxCharge <= m_fuelWarningPercentage)
 			{
 				m_halfFuelWarning.play();
 				m_halfFuelWarningReady = false;
-			}
+			}*/
 
 			/*if (!m_lowFuelAlarm.isPlaying() && m_charge / m_maxCharge <= m_lowFuelPercentage)
 			{
 				m_lowFuelAlarm.play();
 			}*/
 
+			if (!m_lowFuelSputtering.isPlaying() && m_charge / m_maxCharge <= m_fuelSputteringPercentage)
+			{
+				m_lowFuelSputtering.setTimeOffset(RandomFloat(0.0f, 5.0f));
+				m_lowFuelSputtering.play(true);
+			}
+
 			{ // set thruster pitch
 				float pitchFactor = pow(1.f - m_charge / m_maxCharge, 10.f); // full charge to empty charge: 0 -> 1
 				float pitch = Lerp<float>(1.f, 0.5f, pitchFactor);
+
+				float volumFactor = pow(1.f - m_charge / m_maxCharge, 10.f);
+				float volum = Lerp<float>(1.f, 0.5f, volumFactor);
+
+				m_jetpackThrusterSound.setVolume(volum);
 				m_jetpackThrusterSound.setPitch(pitch);
+
+				if (m_lowFuelSputtering.isPlaying())
+				{
+					m_lowFuelSputtering.setPitch(pitch);
+				}
 			}
 
 			float velY = getController().getVelocity().y;
@@ -67,6 +83,7 @@ void JetpackTool::_update(double dt)
 			m_active = false;
 			m_chargeDelayTimer = m_chargeDelayDuration;
 			m_jetpackThrusterSound.stop(); 
+			m_lowFuelSputtering.stop();
 			//m_lowFuelAlarm.stop();
 			m_system_leftThruster.setEmitingState(false);
 			m_system_rightThruster.setEmitingState(false);
@@ -77,10 +94,10 @@ void JetpackTool::_update(double dt)
 		m_chargeDelayTimer = max(m_chargeDelayTimer - (float)dt, 0.f);
 	}
 
-	if (m_charge / m_maxCharge > 0.5f)
+	/*if (m_charge / m_maxCharge > 0.5f)
 	{
 		m_halfFuelWarningReady = true;
-	}
+	}*/
 
 	if (!m_active && m_chargeDelayTimer == 0.f) {
 		m_charge = min(m_charge + (float)dt, m_maxCharge);
@@ -185,10 +202,13 @@ JetpackTool::JetpackTool(CharacterController& controller, PlayerState& playerSta
 	MovementTool(MovementToolType::Jetpack, controller, playerState)
 {
 	m_jetpackThrusterSound.setSound("jetpack_thruster_loop");
-	m_jetpackThrusterSound.setEffects(false); // no reverb or attenuation
+	m_jetpackThrusterSound.setEffects(true);
 
 	m_jetpackActivateSound.setSound("jetpackActivate");
 	m_jetpackDashSound.setSound("jetpackDash");
-	m_halfFuelWarning.setSound("halfFuel");
+	//m_halfFuelWarning.setSound("halfFuel");
 	//m_lowFuelAlarm.setSound("lowFuel");
+	m_lowFuelSputtering.setSound("jetpack_low_fuel_sputtering");
+	m_lowFuelSputtering.setVolume(1.5f);
+	m_lowFuelSputtering.setEffects(true);
 }
