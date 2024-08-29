@@ -9,13 +9,17 @@ private:
 	enum class State {
 		Idle,
 		Digging,
-		Throwing
+		Throwing_Begin,
+		Throwing_Active,
+		Throwing_End,
 	};
 	enum class AnimationId {
 		Idle,
 		Dig1,
 		Dig2,
 		Dig3,
+		Throw,
+		Catch,
 		LENGTH
 	};
 	State m_state = State::Idle;
@@ -38,7 +42,7 @@ private:
 public:
 
 	/* Public ExplosionTool Interface */
-	void onEquipped() override {}
+	void onEquipped() override;
 	void onUnequipped() override;
 	bool isActive() const override;
 	void updateInteraction(double dt) override;

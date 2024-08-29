@@ -5,6 +5,18 @@
 void FlyingPickaxe::_draw(const float4x4& matrix)
 {
 	m_mesh.draw(matrix);
+	m_mesh.renderOutline(true);
+	m_mesh.getOutline()->setColor(float3(1, 1, 1));
+	m_mesh.getOutline()->setThickness(0.005);
+	m_mesh.getOutline()->hideBehindDepth(true);
+
+	for (int i = 0; i < (int)m_linesParticles.size() - 1; i++)
+	{
+		Graphics::getInstance()->debugDraw_line(m_linesParticles[i].position, m_linesParticles[i + 1].position, float3(1, 1, 1));
+	}
+	if (m_linesParticles.size() > 0) {
+		Graphics::getInstance()->debugDraw_line(m_linesParticles.back().position, getPickHeadPos(), float3(1, 1, 1));
+	}
 }
 
 void FlyingPickaxe::_update(double dt)
@@ -15,7 +27,8 @@ void FlyingPickaxe::_update(double dt)
 
 	float distToSource = (m_source->getPosition() - getPosition()).Length();
 
-	float movDistance = (float)dt * m_speed;
+	float speed = (m_isReturning ? m_speedReturn : m_speedThrow);
+	float movDistance = (float)dt * speed;
 	float3 movement = m_direction * movDistance;
 	if (!m_isReturning) {
 		float3 intersectionPos, intersectionDir;
@@ -52,6 +65,22 @@ void FlyingPickaxe::_update(double dt)
 	}
 
 	move(movement);
+
+	// line particles
+	m_spawnTimer += (float)dt;
+	if (m_spawnTimer > 1.f / m_lineSpawnRate) {
+		m_spawnTimer = fmod(m_spawnTimer, 1.f / m_lineSpawnRate);
+		//m_spawnTimer -= 1.f / m_lineSpawnRate;
+		float3 pos = getPickHeadPos();
+		m_linesParticles.push_back({ pos, m_lineLifetime });
+	}
+	for (int i = (int)m_linesParticles.size() - 1; i >= 0; i--)
+	{
+		m_linesParticles[i].lifetime -= (float)dt;
+		if (m_linesParticles[i].lifetime <= 0.f) {
+			m_linesParticles.erase(m_linesParticles.begin() + i);
+		}
+	}
 }
 
 DirectX::BoundingBox FlyingPickaxe::getLocalBoundingBox() const
@@ -91,31 +120,32 @@ FlyingPickaxe::FlyingPickaxe() : GameObject(Identifier::GetClassID<FlyingPickaxe
 
 void FlyingPickaxe::onCollision(GameObject* object)
 {
-	LOG_MESSAGE("COLLISION");
-	m_isReturning = true;
+	if (!m_isReturning) {
+		m_isReturning = true;
 
-	Transformation tt;
-	tt.lookTo(-m_direction);
-	float3 forward = tt.getForward();
-	float3 right = tt.getRight();
-	tt.rotateByAxis(right, DegreeToRadian(35.f));
-	tt.rotateByAxis(forward, RandomFloat(0, 1) * DirectX::XM_2PI);
-	m_returnDirection = tt.getForward();
+		Transformation tt;
+		tt.lookTo(-m_direction);
+		float3 forward = tt.getForward();
+		float3 right = tt.getRight();
+		tt.rotateByAxis(right, DegreeToRadian(35.f));
+		tt.rotateByAxis(forward, RandomFloat(0, 1) * DirectX::XM_2PI);
+		m_returnDirection = tt.getForward();
 
-	float distToSource = (m_source->getPosition() - getPosition()).Length();
-	m_returnDist = distToSource;
-	
-	m_rotZ = RandomFloat(0, 1) * DirectX::XM_2PI;
+		float distToSource = (m_source->getPosition() - getPosition()).Length();
+		m_returnDist = distToSource;
 
-	if (object == nullptr)
-		return;
-	IPlayer* playerInterface = object->getComponent<IPlayer>();
-	if (object->getClassID() == Identifier::GetClassID<Mineral>()) {
-		Mineral* mineralObj = static_cast<Mineral*>(object);
-		mineralObj->takeDamage(10, true);
-	}
-	else if (playerInterface != nullptr) {
-		float3 knockback = Normalize(object->getPosition() - getPosition()) * 2.f;
-		playerInterface->dealDamage(30, m_clientId, NetShared::DamageType::Pickaxe, knockback);
+		m_rotZ = RandomFloat(0, 1) * DirectX::XM_2PI;
+
+		if (object == nullptr)
+			return;
+		IPlayer* playerInterface = object->getComponent<IPlayer>();
+		if (object->getClassID() == Identifier::GetClassID<Mineral>()) {
+			Mineral* mineralObj = static_cast<Mineral*>(object);
+			mineralObj->takeDamage(10, true);
+		}
+		else if (playerInterface != nullptr) {
+			float3 knockback = Normalize(object->getPosition() - getPosition()) * 2.f;
+			playerInterface->dealDamage(30, m_clientId, NetShared::DamageType::Pickaxe, knockback);
+		}
 	}
 }
