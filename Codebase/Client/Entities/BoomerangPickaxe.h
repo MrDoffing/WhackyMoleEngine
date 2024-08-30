@@ -1,11 +1,21 @@
 #pragma once
 #include "gameobject.h"
 #include "DrawableMesh.h"
+#include "SoundEntity.h"
+#include "ParticleSystem.h"
 
-class FlyingPickaxe : public GameObject
+class BoomerangPickaxe : public GameObject
 {
 private:
+	enum Message {
+		Init,
+		Return,
+		Destroy,
+	};
+
 	DrawableMesh m_mesh;
+
+	float3 m_color = float3::One;
 
 	float m_rotZ = 0.f;
 	float3 m_velocity;
@@ -18,6 +28,9 @@ private:
 	float m_returnDist = 0.f;
 
 	bool m_isReturning = false;
+
+	const float m_damageOnHit = 30.f;
+	const float m_destructionRadius = 0.5f;
 
 	GameObject* m_source = nullptr;
 
@@ -32,20 +45,39 @@ private:
 	float m_spawnTimer = 0.f;
 	const float m_lineLifetime = 0.25f;
 
+	// Sounds
+	SoundEntity m_sound_hit;
+	SoundEntity m_sound_hitmarker;
+
+	// Particles
+	std::shared_ptr<ParticleSystem> m_diggingParticles;
+
 	float3 getPickHeadPos() {
 		return float3::Transform(float3(0, 11.5f, -7.4f) * 0.02f, m_mesh.getMatrix() * getMatrix());
 	}
+	float3 getSourcePosition() const {
+		return m_source ? m_source->getPosition() : getPosition();
+	}
+
+	void onReturn();
+
+	void checkCollision(float3 movement);
+
+	void destroySphere(float3 position, float radius);
 
 private:
 	void _draw(const float4x4& matrix) override;
 	void _update(double dt) override;
+
+	void onInternalMessage(int type, DataStream& message) override;
 
 public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
 	void onCollision(GameObject* object) override;
 
-	void init(float3 pos, float3 dir, GameObject* source, ClientID ownerId);
+	void onInitilization() override;
+	void init(float3 pos, float3 dir, float3 color, ClientID ownerId);
 
-	FlyingPickaxe();
+	BoomerangPickaxe();
 };

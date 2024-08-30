@@ -2,7 +2,7 @@
 #include "PickaxeTool.h"
 #include "Scene.h"
 #include "Controls.h"
-#include "FlyingPickaxe.h"
+#include "BoomerangPickaxe.h"
 
 void PickaxeTool::_draw(const float4x4& matrix)
 {
@@ -50,9 +50,10 @@ void PickaxeTool::_update(double dt)
 		if (!m_animation.isOngoing()) {
 			setState(State::Throwing_Active);
 			// spawn boomerang
-			std::shared_ptr<FlyingPickaxe> obj = getScene()->createGameObject<FlyingPickaxe>();
+			std::shared_ptr<GameObject> gobj = getScene()->createNetworkGameObject(Scene::NOT_BoomerangPickaxe);
+			BoomerangPickaxe* obj = static_cast<BoomerangPickaxe*>(gobj.get());
 			float3 dir = float3::Transform(float3(0, 0, 1), float4x4::CreateFromQuaternion(Graphics::getInstance()->getActiveCamera().getRotation()));
-			obj->init(Graphics::getInstance()->getActiveCamera().getPosition(), dir, this, Client::getInstance()->getClientId());
+			obj->init(Graphics::getInstance()->getActiveCamera().getPosition(), dir, Client::getInstance()->m_playerColor, Client::getInstance()->getClientId());
 			m_throwedPickaxe = obj->getID();
 		}
 		break;
