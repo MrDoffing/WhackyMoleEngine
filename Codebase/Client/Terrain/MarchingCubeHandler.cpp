@@ -526,8 +526,8 @@ void MarchingCubeHandler::updateMossDisplacements()
 	std::sort(places.begin(), places.end(), [player](const float4& lhs, const float4& rhs)
 		{
 			const float diff1 = (player - float3(lhs.x, lhs.y, lhs.z)).LengthSquared();
-			const float diff2 = (player - float3(rhs.x, rhs.y, rhs.z)).LengthSquared();
-			return diff1 < diff2;
+	const float diff2 = (player - float3(rhs.x, rhs.y, rhs.z)).LengthSquared();
+	return diff1 < diff2;
 		});
 
 	places.resize(20, float4{ 0.f });
@@ -555,16 +555,16 @@ void MarchingCubeHandler::updateMoss(float dt)
 	std::ranges::copy_if(m_diggHoles, std::back_inserter(culledHoles), [&fp](const float4& hole)
 		{
 			const DirectX::BoundingSphere h(float3(hole.x, hole.y, hole.z), hole.w);
-			const DirectX::ContainmentType containType = fp.Contains(h);
-			return containType == DirectX::ContainmentType::CONTAINS || containType == DirectX::ContainmentType::INTERSECTS;
+	const DirectX::ContainmentType containType = fp.Contains(h);
+	return containType == DirectX::ContainmentType::CONTAINS || containType == DirectX::ContainmentType::INTERSECTS;
 		});
 
 	float3 player = getScene()->getPlayer().getPosition();
 	std::ranges::sort(culledHoles, [player](const float4& lhs, const float4& rhs)
 		{
 			const float diff1 = (player - float3(lhs.x, lhs.y, lhs.z)).LengthSquared();
-			const float diff2 = (player - float3(rhs.x, rhs.y, rhs.z)).LengthSquared();
-			return diff1 < diff2;
+	const float diff2 = (player - float3(rhs.x, rhs.y, rhs.z)).LengthSquared();
+	return diff1 < diff2;
 		});
 
 	// if less than NR_DIGGHOLES, add 0:s to clear old array when copy
@@ -1002,11 +1002,11 @@ float3 MarchingCubeHandler::sampleTerrainColor(float3 worldPosition)
 float3 MarchingCubeHandler::sampleTerrainColor_localSpace(float3 localPosition)
 {
 	auto closestToPosition = [&](VoronoiPoint& lhs, VoronoiPoint& rhs)
-		{
-			const float dist = (lhs.pos - localPosition).LengthSquared();
-			const float dist2 = (rhs.pos - localPosition).LengthSquared();
-			return dist < dist2;
-		};
+	{
+		const float dist = (lhs.pos - localPosition).LengthSquared();
+		const float dist2 = (rhs.pos - localPosition).LengthSquared();
+		return dist < dist2;
+	};
 	const VoronoiPoint pickedVoiPoint = *std::ranges::min_element(m_voronoiPoints, closestToPosition);
 
 	return pickedVoiPoint.color;
@@ -1423,7 +1423,10 @@ void MarchingCubeHandler::placeDecor()
 						decorCounterPlaced++;
 
 						{ // insert ref in octree item
-							DirectX::BoundingBox bb = collection.resource.get().getLocalBoundingBox();
+							DirectX::BoundingBox bb = DirectX::BoundingBox(float3::Zero, float3::Zero);
+							// Note: Is causing issues due to asynchrounous mesh loading.
+							if (collection.resource.isLoaded())
+								bb = collection.resource.get().getLocalBoundingBox();
 							bb.Transform(bb, transform.getMatrix()); // to world space
 							bb.Transform(bb, invWorldMatrix); // to local terrain space
 
@@ -1754,7 +1757,7 @@ void MarchingCubeHandler::addFoamPlatform(float3 worldPos, float radius, float h
 	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
 	auto heightFalloffCalc = [this](float x) {
 		return sin(x * 0.9f + 1.3f);
-		};
+	};
 
 	float voxelLength = getScale().x / m_sizeX;
 	radius = radius / voxelLength;
