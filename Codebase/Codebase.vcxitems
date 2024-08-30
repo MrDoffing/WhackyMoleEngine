@@ -14,6 +14,7 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Physics\FilterGroups.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\AudioRepository.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\AudioBuffer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\AudioRepositoryImplementation.h" />

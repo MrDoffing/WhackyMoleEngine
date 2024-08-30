@@ -20,26 +20,87 @@ void MeleeTool::update(double dt)
 		updateInteraction(dt);
 }
 
-physx::PxSweepBuffer MeleeTool::hitscanSphere()
+physx::PxSweepBuffer MeleeTool::hitscanSphere(const MeleeToolSettings& stats, FilterGroups queryFilterGroup_forSweeps)
 {
 	physx::PxScene* scene = Physics::get()->getScene();
 
 	bool hit;
 
-	physx::PxSweepHit hitBuffer[50];
-	physx::PxSweepBuffer sweepHit(hitBuffer, 50);
-	physx::PxSphereGeometry sweepSphere(getStats().sweepHitSphereRadius);
+	physx::PxSweepHit hitBuffer[1];
+	physx::PxSweepBuffer sweepHit(hitBuffer, 1);
+	physx::PxSphereGeometry sweepSphere(stats.sweepHitSphereRadius);
 	float3 pos = getPosition();
 	float3 dir = getForward();
-	float offset = getStats().sweepOffset;
+	float offset = stats.sweepOffset;
 	float3 offsetPos = pos + (dir * offset);
 	physx::PxTransform startPos(physx::PxVec3(offsetPos.x, offsetPos.y, offsetPos.z));
 	physx::PxVec3 direction(dir.x, dir.y, dir.z);
-	float range = getStats().sweepRange;
-	physx::PxQueryFilterData queryFilterData(physx::PxFilterData(0, FilterGroups::ALL, 0, 0), physx::PxQueryFlag::eDYNAMIC | physx::PxQueryFlag::eSTATIC | physx::PxQueryFlag::ePOSTFILTER | physx::PxQueryFlag::ePREFILTER);
+	float range = stats.sweepRange;
+	physx::PxQueryFilterData queryFilterData(physx::PxFilterData(0, queryFilterGroup_forSweeps, 0, 0), physx::PxQueryFlag::eDYNAMIC | physx::PxQueryFlag::eSTATIC | physx::PxQueryFlag::ePOSTFILTER | physx::PxQueryFlag::ePREFILTER);
 	hit = scene->sweep(sweepSphere, startPos, direction, range, sweepHit, physx::PxHitFlag::eDEFAULT, queryFilterData, this);
 
 	return sweepHit;
+}
+
+bool MeleeTool::handleSweep(GameObject* gobj, bool onlyCheck)
+{
+	float hitAnything = true;
+	GameObject* temp = reinterpret_cast<GameObject*>(gobj);
+	if (temp->getClassID() == Identifier::GetClassID<EnemyPlayer>())
+	{
+		EnemyPlayer* tempEnemy = (EnemyPlayer*)temp;
+		if (!onlyCheck) {
+			// Deal damage
+			float toolDamage = getStats().damage;
+			float toolKnockback = getStats().knockbackStrength;
+			float3 knockbackDir = Normalize(tempEnemy->getPosition() - this->getPosition());
+			tempEnemy->dealDamage(toolDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, knockbackDir * toolKnockback);
+			tempEnemy->setHit(true);
+			// Dispatch hitmarker event
+			RenderHitMarkerEvent event;
+			event.weapontype = NetShared::DamageType::Pickaxe;
+			event.dispatch();
+			// Play hit sound
+			m_sound_hitmarker.play();
+		}
+	}
+	else if (temp->getClassID() == Identifier::GetClassID<BotPlayer>())
+	{
+		BotPlayer* tempBot = (BotPlayer*)temp;
+		if (!onlyCheck) {
+			// Deal damage
+			float toolDamage = getStats().damage;
+			float toolKnockback = getStats().knockbackStrength;
+			float3 knockbackDir = Normalize(tempBot->getBodyPosition() - this->getPosition());
+			tempBot->dealDamage(toolDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, knockbackDir * toolKnockback);
+			// Dispatch hitmarker event
+			RenderHitMarkerEvent event;
+			event.dispatch();
+			// Play hit sound
+			m_sound_hitmarker.play();
+		}
+	}
+	else if (temp->getClassID() == Identifier::GetClassID<Mineral>()) {
+		Mineral* mineralPtr = (Mineral*)temp;
+		if (!onlyCheck) {
+			// calc score gained
+			int score = mineralPtr->takeDamage(11);
+
+			// add score
+			getScene()->m_player->addMinerals(1);
+
+			// send score event
+			DropAmountEvent event;
+			event.minerals = score;
+			event.dispatch();
+
+			GP::getInstance()->startMineralVibration();
+		}
+	}
+	else {
+		hitAnything = false;
+	}
+	return hitAnything;
 }
 
 bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
@@ -160,28 +221,6 @@ bool MeleeTool::raycastForHitables(bool onlyCheck)
 	bool objectHit = false;
 
 	Scene* scene = SceneItem::getScene();
-	const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
-	for (int m = 0; m < minerals->size(); m++)
-	{
-		bool hit = minerals->at(m)->mineralRaycast(pos, dir, distance, intersectionPos, intersectionNorm);
-		if (hit)
-		{
-			objectHit = true;
-			if (!onlyCheck) {
-				// calc score gained
-				int score = minerals->at(m)->takeDamage(11);
-
-				// add score
-				getScene()->m_player->addMinerals(score);
-				// send score event
-				DropAmountEvent event;
-				event.minerals = score;
-				event.dispatch();
-
-				GP::getInstance()->startMineralVibration();
-			}
-		}
-	}
 	const std::vector<std::shared_ptr<PowerupBox>>* boxes = scene->getGameObjects<PowerupBox>();
 	for (size_t i = 0; i < boxes->size(); i++)
 	{
@@ -227,57 +266,53 @@ bool MeleeTool::raycastForHitables(bool onlyCheck)
 bool MeleeTool::sweepForEnemyPlayers(bool onlyCheck)
 {
 	bool hitAnything = false;
-	physx::PxSweepBuffer hitInfo = hitscanSphere();
+	physx::PxSweepBuffer hitInfo = hitscanSphere(getStats(), FilterGroups::GROUP0);
 	if (hitInfo.hasAnyHits())// If anything was hit
 	{
 		for (unsigned int i = 0; i < hitInfo.getNbTouches(); i++) //Go through all the hits
 		{
-			auto* actor = hitInfo.getTouch(i).actor; //Maybe we can skip this check and only check if userdata is nullptr
+			const physx::PxSweepHit& sweepHit = hitInfo.getTouch(i);
+			auto* actor = sweepHit.actor; //Maybe we can skip this check and only check if userdata is nullptr
 			if (actor != nullptr)
 			{
 				void* data = actor->userData;
 				if (data != nullptr) // If nullptr, actor is not a gameObjet
 				{
-					hitAnything = true;
 					GameObject* temp = reinterpret_cast<GameObject*>(data);
-					if (temp->getClassID() == Identifier::GetClassID<EnemyPlayer>())
-					{
-						EnemyPlayer* tempEnemy = (EnemyPlayer*)actor->userData;
-						if (!onlyCheck) {
-							// Deal damage
-							float toolDamage = getStats().damage;
-							float toolKnockback = getStats().knockbackStrength;
-							float3 knockbackDir = Normalize(tempEnemy->getPosition() - this->getPosition());
-							tempEnemy->dealDamage(toolDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, knockbackDir * toolKnockback);
-							tempEnemy->setHit(true);
-							// Dispatch hitmarker event
-							RenderHitMarkerEvent event;
-							event.weapontype = NetShared::DamageType::Pickaxe;
-							event.dispatch();
-							// Play hit sound
-							m_sound_hitmarker.play();
-						}
+					if (handleSweep(temp, onlyCheck)) {
+						hitAnything = true;
 						break;
 					}
-					else if (temp->getClassID() == Identifier::GetClassID<BotPlayer>())
-					{
-						BotPlayer* tempBot = (BotPlayer*)actor->userData;
-						if (!onlyCheck) {
-							// Deal damage
-							float toolDamage = getStats().damage;
-							float toolKnockback = getStats().knockbackStrength;
-							float3 knockbackDir = Normalize(tempBot->getBodyPosition() - this->getPosition());
-							tempBot->dealDamage(toolDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, knockbackDir * toolKnockback);
-							// Dispatch hitmarker event
-							RenderHitMarkerEvent event;
-							event.dispatch();
-							// Play hit sound
-							m_sound_hitmarker.play();
-						}
+				}
+			}
+		}
+	}
+	return hitAnything;
+}
+
+bool MeleeTool::sweepForMinerals(bool onlyCheck)
+{
+	bool hitAnything = false;
+	MeleeToolSettings stats = getStats();
+	float radius = 0.05f;
+	stats.sweepRange += stats.sweepHitSphereRadius - radius; // compensate for reduction in radius and increase range.
+	stats.sweepHitSphereRadius = radius; // radius is too massive for hitting minerals. Good for enemies, bad for minerals. 
+	physx::PxSweepBuffer hitInfo = hitscanSphere(stats, FilterGroups::GROUP1);
+	if (hitInfo.hasAnyHits())// If anything was hit
+	{
+		for (unsigned int i = 0; i < hitInfo.getNbTouches(); i++) //Go through all the hits
+		{
+			const physx::PxSweepHit& sweepHit = hitInfo.getTouch(i);
+			auto* actor = sweepHit.actor; //Maybe we can skip this check and only check if userdata is nullptr
+			if (actor != nullptr)
+			{
+				void* data = actor->userData;
+				if (data != nullptr) // If nullptr, actor is not a gameObjet
+				{
+					GameObject* temp = reinterpret_cast<GameObject*>(data);
+					if (handleSweep(temp, onlyCheck)) {
+						hitAnything = true;
 						break;
-					}
-					else {
-						hitAnything = false;
 					}
 				}
 			}
@@ -320,6 +355,9 @@ bool MeleeTool::hitWorld(bool onlyCheck)
 		//Do a sweep for enemy hit detection
 		if (!hit)
 			hit |= sweepForEnemyPlayers(onlyCheck);
+		//Do a sweep for mineral hit detection
+		if (!hit)
+			hit |= sweepForMinerals(onlyCheck);
 		// damage worms
 		if (!hit)
 			hit |= damageRayWorms(onlyCheck);
@@ -333,6 +371,9 @@ bool MeleeTool::hitWorld(bool onlyCheck)
 
 		//Do a sweep for enemy hit detection
 		hit |= sweepForEnemyPlayers(onlyCheck);
+
+		//Do a sweep for mineral hit detection
+		hit |= sweepForMinerals(onlyCheck);
 
 		// damage worms
 		hit |= damageRayWorms(onlyCheck);
