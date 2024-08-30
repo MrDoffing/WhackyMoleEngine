@@ -253,6 +253,7 @@ void BoomerangPickaxe::onInitilization()
 
 	m_sound_hit.setSound("hitRock");
 	m_sound_hitmarker.setSound("hitmarker");
+	m_sound_throw.setSound("boomerangThrow");
 }
 
 void BoomerangPickaxe::init(float3 pos, float3 dir, float3 color, ClientID ownerId)
@@ -272,6 +273,9 @@ void BoomerangPickaxe::init(float3 pos, float3 dir, float3 color, ClientID owner
 	// reserve particle lines
 	size_t cap = (int)ceil(m_lineSpawnRate * m_lineLifetime);
 	m_linesParticles.reserve(cap);
+
+	m_sound_throw.setPosition(getPosition());
+	m_sound_throw.play();
 
 	if (isHost()) {
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Init, ClientToServer::Clients);
