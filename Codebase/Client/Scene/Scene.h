@@ -33,7 +33,7 @@ public:
 		NOT_ClusterBomb,
 		NOT_DetonableSticky,
 		NOT_Rocket,
-		NOT_BoomerangPickaxe
+		NOT_BoomerangPickaxe,
 		NOT_MagneticBomb
 	};
 	struct NetworkObjectData {
