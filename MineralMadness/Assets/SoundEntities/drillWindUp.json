@@ -1,8 +1,5 @@
 {
-	"culling" : 
-	{
-		"threshold" : 0.0099999997764825821
-	},
+	"culling" : null,
 	"effect" : 
 	{
 		"attenuation" : 
@@ -22,13 +19,9 @@
 	"items" : 
 	[
 		{
-			"pitch" : 
-			{
-				"max" : 1.2000000476837158,
-				"min" : 0.80000001192092896
-			},
-			"sound" : "drill_pull",
-			"volume" : 0.5
+			"pitch" : 1.0,
+			"sound" : "drill_wind_up_from_idle",
+			"volume" : 1.0
 		}
 	],
 	"timeOffset" : 0.0

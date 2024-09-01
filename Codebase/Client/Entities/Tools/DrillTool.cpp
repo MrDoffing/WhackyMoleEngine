@@ -15,74 +15,50 @@ void DrillTool::_update(double dt)
 	float3 localShake = float3::Zero;
 
 	// Update sound positions
-	m_drillMining.setPosition(getPosition());
-	m_drillRev.setPosition(getPosition());
-	m_drillRunning.setPosition(getPosition());
-	m_drillStart.setPosition(getPosition());
-
-	if (m_digActionPressed && m_startRevTimer)
-	{
-		m_revTimer.update();
-		if (m_revTimer.getTimePassed() >= m_revStartTime)
-		{
-			m_drillRev.play();
-			m_drillRunning.play();
-			m_startRevTimer = false;
-			m_revTimer.reset();
-		}
-	}
-	else
-	{
-		m_startRevTimer = false;
-		m_revTimer.reset();
-	}
+	m_drillIdle.setPosition(getPosition());
+	m_drillActive.setPosition(getPosition());
+	m_drillWindUp.setPosition(getPosition());
+	m_drillWindDown.setPosition(getPosition());
 
 	// update state
 	switch (m_state)
 	{
 	case State::Idle:
+
 		if (m_digActionPressed) {
 			setState(State::DrillBegin);
 			setAnimation(AnimationId::DigBegin);
-			m_drillStart.play();
-			m_startRevTimer = true;
+			m_drillIdle.stop();
+			m_drillWindUp.play();
 		}
 		else if (!m_animation.isOngoing()) {
 			setAnimation(AnimationId::Idle);
 		}
 		break;
 	case State::DrillBegin:
+
 		if (!m_animation.isOngoing()) { // if animation done
+			
 			setState(State::Digging);
+			m_drillActive.play();
 		}
 		break;
 	case State::DrillEnd:
+
 		if (!m_animation.isOngoing()) { // if animation done
 			setState(State::Idle);
 			setAnimation(AnimationId::Idle);
-			m_drillRunning.stop();
+			m_drillIdle.play();
 		}
 		break;
 	case State::Digging:
 		if (m_digActionPressed) {
-
-			m_hitTimer.update();
 
 			// destruction logic
 			m_drillTimer += (float)dt;
 			if (m_drillTimer > m_drillDestructionDuration) {
 				m_drillTimer -= m_drillDestructionDuration;
 				bool hit = hitWorld();
-
-				if (hit && !m_drillMining.isPlaying())
-				{
-					m_drillMining.play();
-				}
-				else if (!hit && m_hitTimer.getTimePassed() >= m_minningResetTime)
-				{
-					m_hitTimer.reset();
-					m_drillMining.stop();
-				}
 			}
 			// shake
 			const float shakeIntensity = (canReach ? 0.0025f : 0.0005f);
@@ -97,7 +73,8 @@ void DrillTool::_update(double dt)
 			setState(State::DrillEnd);
 			setAnimation(AnimationId::DigEnd);
 
-			m_drillMining.stop();
+			m_drillActive.stop();
+			m_drillWindDown.play();
 		}
 		break;
 	}
@@ -136,6 +113,11 @@ void DrillTool::setState(State state)
 	m_state = state;
 }
 
+void DrillTool::onEquipped()
+{
+	m_drillIdle.play();
+}
+
 void DrillTool::onUnequipped()
 {
 	m_digActionPressed = false;
@@ -143,6 +125,9 @@ void DrillTool::onUnequipped()
 	setAnimation(AnimationId::Idle);
 	m_drillTimer = 0.f;
 	m_shakeTimer = 0.f;
+
+	m_drillIdle.stop();
+	m_drillActive.stop();
 }
 
 bool DrillTool::isActive() const
@@ -163,10 +148,10 @@ void DrillTool::onInitilization()
 {
 	MeleeTool::onInitilization();
 
-	m_drillMining.setSound("drillMining");
-	m_drillRev.setSound("drillRev");
-	m_drillRunning.setSound("drillRunning");
-	m_drillStart.setSound("drillStart");
+	m_drillIdle.setSound("drillIdle");
+	m_drillActive.setSound("drillActive");
+	m_drillWindUp.setSound("drillWindUp");
+	m_drillWindDown.setSound("drillWindDown");
 
 	m_animation.load("drill.fbx");
 	m_animation.setAnimation(0);

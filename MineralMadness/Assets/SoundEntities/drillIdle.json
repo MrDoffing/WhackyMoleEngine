@@ -20,8 +20,8 @@
 	[
 		{
 			"pitch" : 1.0,
-			"sound" : "drill_mining_loop",
-			"volume" : 0.5
+			"sound" : "drill_idle_loop",
+			"volume" : 1.0
 		}
 	],
 	"timeOffset" : 0.0
