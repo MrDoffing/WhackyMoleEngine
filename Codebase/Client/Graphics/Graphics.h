@@ -15,6 +15,9 @@
 #include "Graphics3D.h"
 #include "ScreenMode.h"
 
+// Forward declarations
+class DebugDrawMagneticField;
+
 #define CAMERA_COUNT 8
 
 struct ScanningProperties {
@@ -156,6 +159,9 @@ private: // --- PRIVATE VARIABLES ---
 	// Quick line drawing data
 	DebugDrawLineBatch m_debugDrawLineBatch;
 
+	// Quick Magnetic field
+	std::vector<std::shared_ptr<DebugDrawMagneticField>> m_debugDrawMagneticFieldBatches;
+
 	// Debug Draw SRV
 	DebugDrawSRVs m_debugDrawSRVs;
 
@@ -208,7 +214,7 @@ private: // --- PRIVATE VARIABLES ---
 	std::function<void()> m_setBlendStateFunction = [this]() {
 		float blendFactor[4] = { 0 };
 		m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
-	};
+		};
 	bool m_bloomEnabled = true;
 
 	// Outline Resources
@@ -375,8 +381,8 @@ public: // --- PUBLIC FUNCTIONS ---
 	static IDWriteFactory* getTextFactory();
 	static bool IsImGuiInitilized();
 
-	/* 
-	Resizes swapchain and recreates back buffer and depth buffer 
+	/*
+	Resizes swapchain and recreates back buffer and depth buffer
 	Only call this method when in window event message WM_SIZE.
 	*/
 	void resize(UINT width, UINT height);
@@ -434,6 +440,8 @@ public: // --- PUBLIC FUNCTIONS ---
 	template<typename TYPE>
 	void debugDraw_cullingTree(BaseNode<TYPE>* node, float3 rayPosition, float3 rayDirection, float4x4 worldMatrix = float4x4::Identity);
 
+	bool debugDraw_magneticField(std::string fbxName, float3 position, DirectX::SimpleMath::Quaternion rotation, float3 scale, float3 color);
+	bool debugDraw_magneticField(std::string fbxName, const float4x4& worldMatrix, float3 color);
 
 	/* Draws input SRV directly to the backbuffer */
 	void drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, Microsoft::WRL::ComPtr<ID3D11RenderTargetView>& rtv, float2 topLeftUV = float2(0, 0), float2 bottomRightUV = float2(1, 1));

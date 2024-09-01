@@ -190,9 +190,9 @@ template <typename STRUCT> class ConstantBuffer : public STRUCT, public Microsof
 private:
 	/* Create constant buffer from template description and template data. Returns false if failed. */
 	bool createBuffer();
-	bool isInitilized() const;
 
 public:
+	bool isInitilized() const;
 
 	/* Initilize class. Creates constant buffer from template description and template data */
 	bool init();

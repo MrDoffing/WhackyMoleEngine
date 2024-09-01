@@ -3,6 +3,7 @@
 #include "ToolTypes.h"
 #include "ParticleSystem.h"
 #include "SoundEntity.h"
+#include "FilterGroups.h"
 
 struct MeleeToolSettings
 {
@@ -40,11 +41,14 @@ protected:
 	// handles activation/deactivation of tool
 	virtual void updateInteraction(double dt) = 0;
 
-	physx::PxSweepBuffer hitscanSphere();
+	physx::PxSweepBuffer hitscanSphere(const MeleeToolSettings& stats, FilterGroups queryFilterGroup_forSweeps = FilterGroups::ALL);
+
+	bool handleSweep(GameObject* gobj, bool onlyCheck);
 
 	bool pickaxeDestroyTerrain(bool onlyCheck = false);
 	bool raycastForHitables(bool onlyCheck = false);
 	bool sweepForEnemyPlayers(bool onlyCheck = false);
+	bool sweepForMinerals(bool onlyCheck = false);
 	bool damageRayWorms(bool onlyCheck = false);
 	bool hitWorld(bool onlyCheck = false);
 

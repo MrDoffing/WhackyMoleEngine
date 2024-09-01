@@ -90,6 +90,7 @@ enum PipelineStateIdentifier
 	State_Fog,
 	State_EditorBackground,
 	State_EditorGrid,
+	State_MagneticField,
 	NrOfStates
 };
 

@@ -5,6 +5,7 @@
 #include "DynamiteThrower.h"
 #include "StickyThrower.h"
 #include "RocketThrower.h"
+#include "MagneticThrower.h"
 
 void ExplosionTool::update(double dt)
 {
@@ -61,6 +62,9 @@ std::unique_ptr<ExplosionTool> CreateExplosionTool(ExplosionToolType toolType)
 		break;
 	case ExplosionToolType::RocketLauncher:
 		toolPtr = std::make_unique<RocketThrower>();
+		break;
+	case ExplosionToolType::MagneticBomb:
+		toolPtr = std::make_unique<MagneticThrower>();
 		break;
 	}
 

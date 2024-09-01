@@ -805,12 +805,24 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 					// Tools
 					auto& selectors = m_toolSelectors_explosion;
 					std::wstring toolNames[(UINT8)ExplosionToolType::LENGTH] = {
-						L"Dynamite", L"Detonable", L"Rocket"
+						L"Dynamite", L"Detonable", L"Rocket", L"MagneticBomb"
 					};
+
+					// Parameters
+					const float containerWidth = 320; // Width of the area where buttons are placed
+					const float spacing = 10; // Space between buttons
+					const float buttonHeight = 75; // Height of a button
+					const float verticalOffset = 30 + 10; // Vertical offset from the top
+
+					const float totalSpacing = (selectors.size() - 1) * spacing;
+					const float availableWidth = containerWidth - totalSpacing;
+
+					const float buttonWidth = availableWidth / selectors.size(); // Width of a button
+
 					for (size_t i = 0; i < selectors.size(); i++)
 					{
-						float2 pos(110 * (float)i, 30 + 10);
-						float2 size(100, 75);
+						float2 pos((buttonWidth + spacing) * (float)i, verticalOffset);	// todo
+						float2 size(buttonWidth, buttonHeight);
 						std::shared_ptr<ToolSelector> toolShape = std::make_shared<ToolSelector>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), toolNames[i]);
 						selectors[i] = toolShape;
 						toolGroup->addChild(toolShape);
