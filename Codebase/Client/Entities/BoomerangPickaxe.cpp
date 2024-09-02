@@ -8,19 +8,21 @@
 
 void BoomerangPickaxe::_draw(const float4x4& matrix)
 {
+	float3 outlineColor = (isHost() ? float3(1, 1, 1) * 0.5f : m_color);
+
 	m_mesh.draw(matrix);
 	m_mesh.renderOutline(true);
-	m_mesh.getOutline()->setColor(m_color);
 	m_mesh.getOutline()->setThickness(0.005f);
 	m_mesh.getOutline()->hideBehindDepth(true);
+	m_mesh.getOutline()->setColor(outlineColor);
 
 	if (m_linesParticles.size() > 0) {
 		for (size_t i = 0; i < m_linesParticles.size() - 1; i++)
 		{
-			Graphics::getInstance()->debugDraw_line(m_linesParticles[i].position, m_linesParticles[i + 1].position, m_color);
+			Graphics::getInstance()->debugDraw_line(m_linesParticles[i].position, m_linesParticles[i + 1].position, outlineColor);
 		}
 		if (m_linesParticles.size() > 0) {
-			Graphics::getInstance()->debugDraw_line(m_linesParticles.back().position, getPickHeadPos(), m_color);
+			Graphics::getInstance()->debugDraw_line(m_linesParticles.back().position, getPickHeadPos(), outlineColor);
 		}
 	}
 }
@@ -52,7 +54,7 @@ void BoomerangPickaxe::checkCollision(float3 movement)
 			anyHit |= worms[i]->damageRay(pos, dir, distance, iPos, iNorm, m_damageOnHit, Client::getInstance()->getClientId());
 		}
 	}
-	if(anyHit == true)
+	if (anyHit == true)
 		onReturn();
 }
 
