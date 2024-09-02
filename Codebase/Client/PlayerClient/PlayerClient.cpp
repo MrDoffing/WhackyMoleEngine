@@ -13,7 +13,7 @@
 #include "Color.h"
 
 PlayerClient::PlayerClient() :
-	GameObject(Identifier::GetClassID<PlayerClient>(), PhysicsType::Kinematic),
+	PlayerObject(Identifier::GetClassID<PlayerClient>(), PhysicsType::Kinematic),
 	CharacterController(*static_cast<GameObject*>(this))
 {
 	// Setup trigger shape. Simulation shader/callbacks dont trigger on character controller shape.
@@ -91,34 +91,40 @@ void PlayerClient::_draw(const float4x4& matrix)
 // Whenever player health gets changed we have to send out that information 
 void PlayerClient::sendHealthFeedback()
 {
-	// If player took damage, send feedback to the user
-	if (this->m_currentHealth > Client::getInstance()->m_playerHealth)
+	//// If player took damage, send feedback to the user
+	//if (this->m_currentHealth > Client::getInstance()->m_playerHealth)
+	//{
+	//	m_takeDamageSound.play();
+	//	RenderDamageFlashEvent event;
+	//	event.dispatch();
+
+	//	m_regenTimer = 0.0;
+	//}
+	//// Set health and send event to update the HUD
+	//this->m_currentHealth = Client::getInstance()->m_playerHealth;
+	//DelegatePlayerHealthEvent event;
+	//event.currentHealth = this->m_currentHealth;
+	//event.maxHealth = m_maxHealth;
+	//event.dispatch();
+
 	{
-		m_takeDamageSound.play();
 		RenderDamageFlashEvent event;
 		event.dispatch();
-
-		m_regenTimer = 0.0;
 	}
-	// Set health and send event to update the HUD
-	this->m_currentHealth = Client::getInstance()->m_playerHealth;
-	DelegatePlayerHealthEvent event;
-	event.currentHealth = this->m_currentHealth;
-	event.maxHealth = m_maxHealth;
-	event.dispatch();
+	{
+		DelegatePlayerHealthEvent event;
+		event.currentHealth = getHealth();
+		event.maxHealth = getMaxHealth();
+		event.dispatch();
+	}
 }
 
 // Whenever player minerals gets changed we have to send out that information 
 void PlayerClient::sendMineralsToHUD()
 {
 	DelegatePlayerInventoryEvent event;
-	if (Client::getInstance()->m_gameState == ClientGameState::offline)
-		event.mineralInventory = m_sandboxInventory;
-	else
-	{
-		event.mineralInventory = Client::getInstance()->m_playerScoreInventory;
-		event.mineralBank = Client::getInstance()->m_playerScoreBank;
-	}
+	event.mineralBank = getBankScore();
+	event.mineralInventory = getBagScore();
 	event.dispatch();
 }
 
@@ -587,7 +593,7 @@ void PlayerClient::update(double dt)
 
 	// Sync enemy
 	if (m_playerState) {
-		PlayerState::UpdateEnemyData data;
+		UpdateEnemyData data;
 		data.position = Graphics::getInstance()->getActiveCamera().getPosition();
 		data.rotation = Graphics::getInstance()->getActiveCamera().getRotation();
 		data.direction = float3(0, 0, 1);
@@ -600,50 +606,6 @@ std::string PlayerClient::getName()
 {
 	return m_name;
 }
-
-//ClientID PlayerClient::getClientId() const
-//{
-//	return Client::getInstance()->getClientId();
-//}
-//
-//float PlayerClient::getMaxHealth() const
-//{
-//	return m_maxHealth;
-//}
-//
-//float PlayerClient::getHealth() const
-//{
-//	return Client::getInstance()->m_playerHealth;
-//}
-//
-//int PlayerClient::getBagScore() const
-//{
-//	if (Client::getInstance()->m_gameState == ClientGameState::offline)
-//		return m_sandboxInventory;
-//	else
-//		return Client::getInstance()->m_playerScoreInventory;
-//}
-//
-//void PlayerClient::giveBagScore(int score)
-//{
-//	addMinerals(score);
-//}
-//
-//int PlayerClient::getBankScore() const
-//{
-//	return Client::getInstance()->m_playerScoreBank;
-//}
-//
-//bool PlayerClient::isAlive() const
-//{
-//	return !m_dead;
-//}
-//
-//void PlayerClient::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback)
-//{
-//	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getClientId(), damage, sourceID, damageType, knockback);
-//	sendHealthFeedback();
-//}
 
 ClientID PlayerClient::getId()
 {
@@ -697,20 +659,6 @@ void PlayerClient::respawn()
 void PlayerClient::setName(std::string name)
 {
 	m_name = name;
-}
-
-void PlayerClient::setMinerals(int nrOfMinerals)
-{
-	sendMineralsToHUD();
-}
-
-void PlayerClient::addMinerals(int nrOfMinerals)
-{
-	if (Client::getInstance()->m_gameState == ClientGameState::offline)
-		m_sandboxInventory += nrOfMinerals;
-	else
-		Client::getInstance()->addScore(Client::getInstance()->getClientId(), nrOfMinerals);
-	sendMineralsToHUD();
 }
 
 void PlayerClient::setId()
@@ -871,6 +819,21 @@ bool PlayerClient::isPickingUpPowerups() const
 bool PlayerClient::isJumping() const
 {
 	return m_jumpedDuringFrame;
+}
+
+void PlayerClient::onHealthChanged(float previousHealth)
+{
+	sendHealthFeedback();
+}
+
+void PlayerClient::onBagChanged(int previousBag)
+{
+	sendMineralsToHUD();
+}
+
+void PlayerClient::onBankChanged(int previousBank)
+{
+	sendMineralsToHUD();
 }
 
 void PlayerClient::dropMinerals()

@@ -90,7 +90,8 @@ void EnemyPlayer::onEvent(const Event* e)
 }
 
 
-EnemyPlayer::EnemyPlayer(I_Player* playerInterface, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Kinematic)
+EnemyPlayer::EnemyPlayer(I_Player* playerInterface, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health) : 
+	PlayerObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Kinematic)
 {
 	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
 	physx::PxFilterData queryFilterData(FilterGroups::ALL, FilterGroups::GROUP0, 0, 0);
@@ -151,7 +152,7 @@ EnemyPlayer::~EnemyPlayer()
 void EnemyPlayer::onPlayerStateMessage(PlayerStateMessage messageType, DataStream& message) {
 	switch (messageType)
 	{
-	case PlayerStateMessage::JetpackThruster:
+	case PlayerStateMessage::JetpackThruster: {
 		bool active;
 		message >> active;
 		m_system_leftThruster.setEmitingState(active);
@@ -161,7 +162,8 @@ void EnemyPlayer::onPlayerStateMessage(PlayerStateMessage messageType, DataStrea
 		else
 			m_sound_jetpackThruster.stop();
 		break;
-	case PlayerStateMessage::JetpackDash:
+	}
+	case PlayerStateMessage::JetpackDash: {
 		float3 direction;
 		message >> direction;
 		m_system_leftThrusterDash.lookTo(-direction);
@@ -170,6 +172,18 @@ void EnemyPlayer::onPlayerStateMessage(PlayerStateMessage messageType, DataStrea
 		m_system_rightThrusterDash.burst();
 		m_sound_jetpackDash.play();
 		break;
+	}
+	case PlayerStateMessage::UpdateEnemy: {
+		UpdateEnemyData data;
+		message >> data;
+		lerpToPos(data.position);
+		setTargetRotation(data.rotation);
+		startGrapple(data.grappleData.startGrapple, data.grappleData.grapplePos, data.grappleData.grappleDir);
+		stopGrapple(data.grappleData.stopGrapple);
+		setAnimation(data.animation);
+		setDig(data.animation.type == NetShared::AnimationEvent::Dig);
+		break;
+	}
 	}
 }
 
@@ -626,50 +640,18 @@ std::string EnemyPlayer::getPlayerName() const
 	return m_name;
 }
 
-void EnemyPlayer::setHit(bool hit)
+void EnemyPlayer::onHealthChanged(float previousHealth)
 {
-	m_hit = hit;
+	m_hit = true;
 }
 
-//float EnemyPlayer::getMaxHealth() const
-//{
-//	return 100.0f;
-//}
-//
-//float EnemyPlayer::getHealth() const
-//{
-//	return m_health;
-//}
-//
-//int EnemyPlayer::getBagScore() const
-//{
-//	return m_scoreInv;
-//}
-//
-//void EnemyPlayer::giveBagScore(int score)
-//{
-//	if (Client::getInstance()->m_gameState == ClientGameState::offline) {
-//		m_scoreInv += score;
-//	}
-//	else {
-//		Client::getInstance()->addScore(getClientId(), score);
-//	}
-//}
-//
-//int EnemyPlayer::getBankScore() const
-//{
-//	return 0;
-//}
-//
-//bool EnemyPlayer::isAlive() const
-//{
-//	return m_health > 0.f;
-//}
-//
-//void EnemyPlayer::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback)
-//{
-//	Client::getInstance()->dealDamageToPlayer(getServerId(), damage, sourceID, damageType, knockback);
-//}
+void EnemyPlayer::onBagChanged(int previousBag)
+{
+}
+
+void EnemyPlayer::onBankChanged(int previousBank)
+{
+}
 
 void EnemyPlayer::setScoreInv(int score)
 {

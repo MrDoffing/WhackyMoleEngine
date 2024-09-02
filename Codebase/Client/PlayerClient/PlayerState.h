@@ -1,5 +1,6 @@
 #pragma once
 #include "GameObject.h"
+#include "PlayerObject.h"
 #include "NetworkUtility.h"
 #include "PlayerStateMessages.h"
 #include "I_Player.h"
@@ -23,19 +24,11 @@ public: /* STRUCTS */
 		int scoreBag = 0;
 		int scoreBank = 0;
 	};
-	struct UpdateEnemyData {
-		float3 position;
-		DirectX::SimpleMath::Quaternion rotation;
-		float3 direction;
-		NetShared::AnimationEvent animation;
-		GrappleData grappleData;
-	};
 
 private: /* VARIABLES */
 	// Player Info
 	PlayerData m_data;
-	GameObject* m_playerObject = nullptr; // points at host player (PlayerClient, Bot) 
-	std::shared_ptr<EnemyPlayer> m_enemyObject; // points at client player (EnemyPlayer)
+	PlayerObject* m_playerObject = nullptr; // points at player object (PlayerClient, Bot, EnemyPlayer) 
 
 private: /* FUNCTION */
 	DirectX::BoundingBox getLocalBoundingBox() const override;
@@ -52,11 +45,11 @@ private: /* FUNCTION */
 public: /* FUNCTION */
 	const PlayerData& getData() const { return m_data; }
 
-	void initialize(const PlayerData& data, GameObject* playerPtr);
-	void updateEnemy(const UpdateEnemyData& data);
+	void initialize(const PlayerData& data, PlayerObject* playerPtr);
 
 	/* Message Function */
 
+	void updateEnemy(const UpdateEnemyData& data);
 	void jetpackThruster(bool active);
 	void jetpackDash(float3 direction);
 
@@ -84,16 +77,5 @@ inline DataStream& operator>>(DataStream& packet, PlayerState::PlayerData& data)
 inline DataStream& operator<<(DataStream& packet, const PlayerState::PlayerData& data)
 {
 	packet << data.clientId << data.name << data.teamColor << data.maxHealth << data.health << data.scoreBag << data.scoreBank;
-	return packet;
-}
-
-inline DataStream& operator>>(DataStream& packet, PlayerState::UpdateEnemyData& data)
-{
-	packet >> data.position >> data.rotation >> data.direction >> data.animation >> data.grappleData;
-	return packet;
-}
-inline DataStream& operator<<(DataStream& packet, const PlayerState::UpdateEnemyData& data)
-{
-	packet << data.position << data.rotation << data.direction << data.animation << data.grappleData;
 	return packet;
 }

@@ -14,11 +14,11 @@
 #include "ExplosionTool.h"
 #include "MovementTool.h"
 #include "MeleeTool.h"
-#include "I_Player.h"
+#include "PlayerObject.h"
 #include "PlayerState.h"
 #include "SoundEntity.h"
 
-class PlayerClient : public GameObject, public I_PlayerForwarder, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener
+class PlayerClient : public PlayerObject, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener
 {
 private:
 	// Player information
@@ -169,8 +169,6 @@ public:
 	void respawn();
 
 	void setName(std::string name = Client::getInstance()->getName());
-	void setMinerals(int nrOfMinerals);
-	void addMinerals(int nrOfMinerals);
 	void setId();
 	void setRespawnPoint(float3 p);
 
@@ -187,4 +185,9 @@ public:
 
 	// Character Controller Interface
 	bool isJumping() const override; // Returns true if jumped current frame, false otherwise.
+
+	/* I_PlayerEvents Interface */
+	void onHealthChanged(float previousHealth) override;
+	void onBagChanged(int previousBag)  override;
+	void onBankChanged(int previousBank) override;
 };

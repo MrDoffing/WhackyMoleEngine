@@ -1,6 +1,5 @@
 #pragma once
 #include "GameObject.h"
-#include "I_Player.h"
 #include "AudioController.h"
 #include "Sound.h"
 #include "NetworkUtility.h"
@@ -14,9 +13,10 @@
 #include "Dynamite.h"
 #include "CharacterController.h"
 #include "GrapplingHook.h"
+#include "PlayerObject.h"
 #include "PlayerState.h"
 
-class BotPlayer : public GameObject, public I_PlayerForwarder, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, EventListener
+class BotPlayer : public PlayerObject, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, EventListener
 {
 private:
 	enum class BotState {
@@ -296,6 +296,11 @@ public:
 	void imgui_properties();
 
 	void updateFromEnemyData(const Enemy& data);
+
+	/* I_PlayerEvents Interface */
+	void onHealthChanged(float previousHealth) override;
+	void onBagChanged(int previousBag)  override;
+	void onBankChanged(int previousBank) override;
 
 	BotPlayer(ClientID clientId = CLIENT_ID_NULL, std::string name = "", float3 color = float3::One);
 };

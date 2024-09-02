@@ -1,6 +1,6 @@
 #pragma once
 #include "GameObject.h"
-#include "I_Player.h"
+#include "PlayerObject.h"
 #include "GrapplingHook.h"
 #include "AudioController.h"
 #include "NetworkUtility.h"
@@ -13,7 +13,7 @@
 #include "PlayerStateMessages.h"
 #include "SoundEntity.h"
 
-class EnemyPlayer : public GameObject, public I_PlayerForwarder, EventListener
+class EnemyPlayer : public PlayerObject, EventListener
 {
 private:
 	DrawableAnimation m_animated_character;
@@ -85,7 +85,7 @@ public:
 	EnemyPlayer(I_Player* playerInterface, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health);
 	~EnemyPlayer();
 	
-	void onPlayerStateMessage(PlayerStateMessage messageType, DataStream& message);
+	void onPlayerStateMessage(PlayerStateMessage messageType, DataStream& message) override;
 
 	void setDig(bool state);
 	void startGrapple(bool state, float3 pos, float3 dir);
@@ -115,6 +115,10 @@ public:
 	void setColor(float3 color);
 	float3 getColor() const;
 	std::string getPlayerName() const;
-	void setHit(bool hit);
+
+	/* I_PlayerEvents Interface */
+	void onHealthChanged(float previousHealth) override;
+	void onBagChanged(int previousBag)  override;
+	void onBankChanged(int previousBank) override;
 
 };

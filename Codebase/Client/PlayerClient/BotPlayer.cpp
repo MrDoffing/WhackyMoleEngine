@@ -528,7 +528,7 @@ void BotPlayer::updateState(double dt)
 		target = (playerTarget ? playerTarget->getGameObject() : nullptr);
 		if (playerTarget == nullptr)
 			changeState_idle();
-		else if(!playerTarget->isAlive()) // if is dead
+		else if (!playerTarget->isAlive()) // if is dead
 			changeState_idle();
 		else {
 			float3 targetPosition = target->getPosition();
@@ -1277,11 +1277,6 @@ void BotPlayer::updateBombThrowAtTarget()
 	}
 }
 
-//ClientID BotPlayer::getClientId() const
-//{
-//	return m_clientId;
-//}
-
 std::string BotPlayer::getName() const
 {
 	return m_name;
@@ -1291,16 +1286,6 @@ float3 BotPlayer::getColor() const
 {
 	return m_color;
 }
-
-//void BotPlayer::giveBagScore(int score)
-//{
-//	if (Client::getInstance()->m_gameState == ClientGameState::offline) {
-//		m_bagScore += score;
-//	}
-//	else {
-//		Client::getInstance()->addScore(getClientId(), score);
-//	}
-//}
 
 bool BotPlayer::isDead() const
 {
@@ -1713,41 +1698,52 @@ void BotPlayer::updateFromEnemyData(const Enemy& data)
 	m_bankScore = data.scoreBank;
 }
 
-//float BotPlayer::getMaxHealth() const
-//{
-//	return m_maxHealth;
-//}
-//
-//float BotPlayer::getHealth() const
-//{
-//	return m_health;
-//}
-//
-//int BotPlayer::getBagScore() const
-//{
-//	return m_bagScore;
-//}
-//
-//int BotPlayer::getBankScore() const
-//{
-//	return m_bankScore;
-//}
-//
-//bool BotPlayer::isAlive() const
-//{
-//	return !m_dead;
-//}
-//
-//void BotPlayer::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback)
-//{
-//	if (Client::getInstance()->m_gameState == ClientGameState::offline)
-//		takeDamage(damage);
-//	else
-//		Client::getInstance()->dealDamageToPlayer(getClientId(), damage, sourceID, damageType, knockback);
-//}
+void BotPlayer::onHealthChanged(float previousHealth)
+{
+	float damage = previousHealth - getHealth();
+	if (m_showDebugInfo)
+		std::cout << "Took " << damage << "damage!" << std::endl;
+	AudioController* ac = AudioController::getInstance();
+	Scene* scene = getScene();
+	// Take damage
+	m_health = getHealth();
+
+	m_dead = !isAlive();
+	if (m_dead)
+	{
+		onDeath();
+	}
+	else
+	{
+		m_takeDamageSound.setPosition(getBodyPosition());
+		m_takeDamageSound.play();
+		setAnimation(NetShared::AnimationEvent::AnimationType::TakeDamage, false);
+		m_waitForAnimation = true;
+
+		triggerFlightOrFight();
+	}
+
+	//Create damage particles (should work in theory)
+	std::shared_ptr<ParticleSystem> damageParticles = getScene()->createGameObject<ParticleSystem>();
+	damageParticles->setPosition(this->getBodyPosition());
+	damageParticles->loadPreset("playerDamage");
+	damageParticles->burst();
+	damageParticles->markForDeletion();
+
+}
+
+void BotPlayer::onBagChanged(int previousBag)
+{
+	m_bagScore = getBagScore();
+}
+
+void BotPlayer::onBankChanged(int previousBank)
+{
+	m_bankScore = getBankScore();
+}
 
 BotPlayer::BotPlayer(ClientID clientId, std::string name, float3 color) :
-	GameObject(Identifier::GetClassID<BotPlayer>(), PhysicsType::Kinematic),
+	PlayerObject(Identifier::GetClassID<BotPlayer>(), PhysicsType::Kinematic),
 	CharacterController(*this)
 {
 	m_clientId = clientId;

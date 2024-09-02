@@ -20,20 +20,6 @@ void PlayerState::onInternalMessage(int type, DataStream& message)
 		setupEnemy(data);
 		break;
 	}
-	case PlayerStateMessage::UpdateEnemy: {
-		UpdateEnemyData data;
-		message >> data;
-		// Sync enemy from data
-		if (m_enemyObject) {
-			m_enemyObject->lerpToPos(data.position);
-			m_enemyObject->setTargetRotation(data.rotation);
-			m_enemyObject->startGrapple(data.grappleData.startGrapple, data.grappleData.grapplePos, data.grappleData.grappleDir);
-			m_enemyObject->stopGrapple(data.grappleData.stopGrapple);
-			m_enemyObject->setAnimation(data.animation);
-			m_enemyObject->setDig(data.animation.type == NetShared::AnimationEvent::Dig);
-		}
-		break;
-	}
 	case PlayerStateMessage::GiveBagScore: {
 		int score;
 		message >> score;
@@ -71,8 +57,8 @@ void PlayerState::onInternalMessage(int type, DataStream& message)
 		break;
 	}
 	default:
-		if (m_enemyObject)
-			m_enemyObject->onPlayerStateMessage(msgType, message); // forward message
+		if (m_playerObject)
+			m_playerObject->onPlayerStateMessage(msgType, message); // forward message
 		break;
 	}
 }
@@ -100,7 +86,7 @@ void PlayerState::setupEnemy(const PlayerData& data)
 	scene.addGameObject(enemy);
 	enemy->jumpToPos(pos);
 	enemy->initialize(&scene);
-	m_enemyObject = enemy;
+	m_playerObject = enemy.get();
 }
 
 bool PlayerState::assertHost() const
@@ -114,12 +100,7 @@ bool PlayerState::assertHost() const
 
 GameObject* PlayerState::getGameObject() const
 {
-	if (m_playerObject)
-		return m_playerObject;
-	else if (m_enemyObject.get())
-		return m_enemyObject.get();
-	else
-		return nullptr;
+	return m_playerObject;
 }
 
 ClientID PlayerState::getClientId() const
@@ -145,7 +126,11 @@ int PlayerState::getBagScore() const
 void PlayerState::giveBagScore(int score)
 {
 	if (NetworkObjectIdentifier::isHost()) {
+		int previousBag = m_data.scoreBag;
 		m_data.scoreBag += score;
+		if (m_playerObject && previousBag != m_data.scoreBag)
+			m_playerObject->onBagChanged(previousBag);
+
 		// Sync
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Update_BagScore, ClientToServer::NetworkMessageDestination::Clients);
 		msg << m_data.scoreBag;
@@ -168,8 +153,16 @@ void PlayerState::giveBankScore(int score)
 	if (NetworkObjectIdentifier::isHost()) {
 		int actualScore = min(score, m_data.scoreBag); // clamp to bag amount
 		// transfer score
+		int previousBag = m_data.scoreBag;
+		int previousBank = m_data.scoreBank;
 		m_data.scoreBag -= actualScore;
 		m_data.scoreBank += actualScore;
+		if (m_playerObject) {
+			if (previousBag != m_data.scoreBag)
+				m_playerObject->onBagChanged(previousBag);
+			if (previousBank != m_data.scoreBank)
+				m_playerObject->onBankChanged(previousBank);
+		}
 		{ // Sync bag
 			ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Update_BagScore, ClientToServer::NetworkMessageDestination::Clients);
 			msg << m_data.scoreBag;
@@ -196,7 +189,11 @@ bool PlayerState::isAlive() const
 void PlayerState::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback)
 {
 	if (NetworkObjectIdentifier::isHost()) {
+		float previousHealth = m_data.health;
 		m_data.health = Clamp<float>(m_data.health - damage, 0, m_data.maxHealth);
+		if (m_playerObject && previousHealth != m_data.health)
+			m_playerObject->onHealthChanged(previousHealth);
+
 		// Sync
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Update_Health, ClientToServer::NetworkMessageDestination::Clients);
 		msg << m_data.health;
@@ -209,7 +206,7 @@ void PlayerState::dealDamage(float damage, ClientID sourceID, NetShared::DamageT
 	}
 }
 
-void PlayerState::initialize(const PlayerData& data, GameObject* playerPtr)
+void PlayerState::initialize(const PlayerData& data, PlayerObject* playerPtr)
 {
 	if (assertHost())
 		return;

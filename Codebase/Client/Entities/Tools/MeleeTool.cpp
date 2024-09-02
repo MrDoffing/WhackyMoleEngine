@@ -119,7 +119,7 @@ bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
 			int mineralValue = (int)floor(m_mineralCollection);
 			if (mineralValue != 0) {
 				m_mineralCollection -= mineralValue;
-				scene->m_player->addMinerals(mineralValue);
+				scene->m_player->giveBagScore(mineralValue);
 				DropAmountEvent event;
 				event.minerals = mineralValue;
 				event.dispatch();
@@ -172,7 +172,7 @@ bool MeleeTool::raycastForHitables(bool onlyCheck)
 				int score = shardPre - shardPost;
 
 				// add score
-				getScene()->m_player->addMinerals(score);
+				getScene()->m_player->giveBagScore(score);
 				// send score event
 				DropAmountEvent event;
 				event.minerals = score;
@@ -249,7 +249,6 @@ bool MeleeTool::sweepForEnemyPlayers(bool onlyCheck)
 							float toolKnockback = getStats().knockbackStrength;
 							float3 knockbackDir = Normalize(tempEnemy->getPosition() - this->getPosition());
 							tempEnemy->dealDamage(toolDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, knockbackDir * toolKnockback);
-							tempEnemy->setHit(true);
 							// Dispatch hitmarker event
 							RenderHitMarkerEvent event;
 							event.weapontype = NetShared::DamageType::Pickaxe;
