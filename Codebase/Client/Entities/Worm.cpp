@@ -277,7 +277,7 @@ void Worm::evaluateGoal()
 			true :
 			onReachablePosition(position, groundPosition));
 		if (validPosition) {
-			ClientID sid = enemyPlayers[ipl]->getServerId();
+			ClientID sid = enemyPlayers[ipl]->getClientId();
 			int mineralCount = 0;
 			ServerToClient::ScoreBoardData playerStats;
 			if (Client::getInstance()->getPlayerStatsFromID(sid, playerStats))
@@ -596,7 +596,7 @@ void Worm::changeState_player(std::shared_ptr<EnemyPlayer> player)
 
 	if (isHost())
 	{
-		m_targetClientId = m_targetPlayer->getServerId();
+		m_targetClientId = m_targetPlayer->getClientId();
 		ObjectMessage message = createInternalMessage(WM_HuntingPlayer, ClientToServer::Clients);
 		message << m_targetClientId;
 		message.send();
@@ -867,7 +867,7 @@ void Worm::update(double dt)
 					{
 						ClientID clientID = CLIENT_ID_NULL;
 						if (m_state == HuntingPlayer)
-							clientID = m_targetPlayer->getServerId();
+							clientID = m_targetPlayer->getClientId();
 						else if (m_state == HuntingHost)
 							clientID = Client::getInstance()->getClientId();
 						// attack
@@ -977,7 +977,7 @@ void Worm::update(double dt)
 	}
 }
 
-bool Worm::damageRay(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal, float damage, ClientID serverID)
+bool Worm::damageRay(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal, float damage, ClientID clientId)
 {
 	if (m_playDeathAnimation)
 		return false;
@@ -993,11 +993,11 @@ bool Worm::damageRay(float3 rayPosition, float3 rayDirection, float& distance, f
 			if (isHost())
 			{
 				doDamage(damage);
-				aggroOnPlayer(serverID);
+				aggroOnPlayer(clientId);
 				ObjectMessage message = createInternalMessage(WM_DamageRay, ClientToServer::Clients);
 				message << damage;
 				message << bodyIndex;
-				message << serverID;
+				message << clientId;
 				message.send();
 			}
 			else
@@ -1005,7 +1005,7 @@ bool Worm::damageRay(float3 rayPosition, float3 rayDirection, float& distance, f
 				ObjectMessage message = createInternalMessage(WM_ToHost_DamageRay, ClientToServer::Host);
 				message << damage;
 				message << bodyIndex;
-				message << serverID;
+				message << clientId;
 				message.send();
 			}
 		}
@@ -1015,7 +1015,7 @@ bool Worm::damageRay(float3 rayPosition, float3 rayDirection, float& distance, f
 	return false;
 }
 
-bool Worm::damageSphere(float3 spherePosition, float sphereRadius, float damage, ClientID serverID)
+bool Worm::damageSphere(float3 spherePosition, float sphereRadius, float damage, ClientID clientId)
 {
 	if (m_playDeathAnimation)
 		return false;
@@ -1047,17 +1047,17 @@ bool Worm::damageSphere(float3 spherePosition, float sphereRadius, float damage,
 			ObjectMessage message = createInternalMessage(WM_DamageSphere, ClientToServer::Clients);
 			message << damageSum;
 			message << bodyHits;
-			message << serverID;
+			message << clientId;
 			message.send();
 			// do damage and send death message if died
 			doDamage(damageSum);
-			aggroOnPlayer(serverID);
+			aggroOnPlayer(clientId);
 		}
 		else {
 			ObjectMessage message = createInternalMessage(WM_ToHost_DamageSphere, ClientToServer::Host);
 			message << damageSum;
 			message << bodyHits;
-			message << serverID;
+			message << clientId;
 			message.send();
 		}
 		return true;
@@ -1084,13 +1084,13 @@ void Worm::onDestruction()
 	getScene()->m_pathfindingManager.deletePathRequest(m_pathRequestId);
 }
 
-void Worm::aggroOnPlayer(ClientID serverID)
+void Worm::aggroOnPlayer(ClientID clientId)
 {
-	if (m_aggro && m_targetClientId == serverID)
+	if (m_aggro && m_targetClientId == clientId)
 		return; // already hunting target
 
 	// check if host
-	if (Client::getInstance()->getClientId() == serverID)
+	if (Client::getInstance()->getClientId() == clientId)
 	{
 		changeState_host();
 		m_aggro = true;
@@ -1101,7 +1101,7 @@ void Worm::aggroOnPlayer(ClientID serverID)
 	const std::vector<std::shared_ptr<EnemyPlayer>>& enemies = *getScene()->getGameObjects<EnemyPlayer>();
 	for (size_t i = 0; i < enemies.size(); i++)
 	{
-		if (enemies[i]->getServerId() == serverID)
+		if (enemies[i]->getClientId() == clientId)
 		{
 			changeState_player(enemies[i]);
 			m_aggro = true;

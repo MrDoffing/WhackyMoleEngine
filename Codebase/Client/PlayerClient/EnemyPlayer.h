@@ -1,6 +1,6 @@
 #pragma once
 #include "GameObject.h"
-#include "IPlayer.h"
+#include "I_Player.h"
 #include "GrapplingHook.h"
 #include "AudioController.h"
 #include "NetworkUtility.h"
@@ -13,14 +13,13 @@
 #include "PlayerStateMessages.h"
 #include "SoundEntity.h"
 
-class EnemyPlayer : public GameObject, public IPlayer, EventListener
+class EnemyPlayer : public GameObject, public I_PlayerForwarder, EventListener
 {
 private:
 	DrawableAnimation m_animated_character;
 	float lastY = 0.f;
 
 	//DrawableMesh m_mesh_character;
-	ClientID m_serverId = CLIENT_ID_NULL;
 	std::string m_name = "NameUndefined"; // Holds enemy player name
 	float3 m_dir; //Dont think we need this here
 	float3 m_color;
@@ -83,9 +82,9 @@ private:
 	void onEvent(const Event* e);
 
 public:
-	EnemyPlayer(ClientID id, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health);
+	EnemyPlayer(I_Player* playerInterface, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health);
 	~EnemyPlayer();
-
+	
 	void onPlayerStateMessage(PlayerStateMessage messageType, DataStream& message);
 
 	void setDig(bool state);
@@ -116,16 +115,6 @@ public:
 	void setColor(float3 color);
 	float3 getColor() const;
 	std::string getPlayerName() const;
-	ClientID getServerId();
 	void setHit(bool hit);
 
-	// Player Interface
-	ClientID getClientId() const override;
-	float getMaxHealth() const override;
-	float getHealth() const override;
-	int getBagScore() const override;
-	void giveBagScore(int score) override;
-	int getBankScore() const override;
-	bool isAlive() const override;
-	void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback) override;
 };

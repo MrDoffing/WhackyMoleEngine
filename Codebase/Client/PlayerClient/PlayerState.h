@@ -1,9 +1,9 @@
 #pragma once
 #include "GameObject.h"
 #include "NetworkUtility.h"
-#include "EnemyPlayer.h"
 #include "PlayerStateMessages.h"
-#include "IPlayer.h"
+#include "I_Player.h"
+#include "EnemyPlayer.h"
 
 /*
 * The purpose of this class is to relay information between the client players. (Client -> Remote)
@@ -11,7 +11,7 @@
 * PlayerClient and EnemyPlayer will each have their own reference to a PlayerData object.
 * There will exist one PlayerData object for each player. Will contains all player relevant data.
 */
-class PlayerState : public GameObject, public IPlayer
+class PlayerState : public GameObject, public I_Player
 {
 public: /* STRUCTS */
 	struct PlayerData {
@@ -61,6 +61,7 @@ public: /* FUNCTION */
 	void jetpackDash(float3 direction);
 
 	/* IPlayer Interface */
+	GameObject* getGameObject() const override;
 	ClientID getClientId() const override;
 	float getMaxHealth() const override;
 	float getHealth() const override;

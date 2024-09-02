@@ -276,12 +276,12 @@ void BotPlayer::evaluateGoal()
 
 		// Enemy classes: BotPlayer, EnemyPlayer, PlayerClient
 
-		const std::vector<ECS_Entity*>& players = getScene()->getECSEntitiesWithComponent<IPlayer>();
+		const std::vector<ECS_Entity*>& players = getScene()->getECSEntitiesWithComponent<I_Player>();
 		for (size_t i = 0; i < players.size(); i++)
 		{
-			IPlayer* player = players[i]->getComponent<IPlayer>();
-			GameObject* playerObject = players[i]->getComponent<GameObject>();
-			if (!player->isAlive() || player == static_cast<IPlayer*>(this))
+			I_Player* player = players[i]->getComponent<I_Player>();
+			GameObject* playerObject = (player ? player->getGameObject() : nullptr);
+			if (!player->isAlive() || player == static_cast<I_Player*>(this))
 				continue;
 			float distance = (playerObject->getPosition() - getBodyPosition()).Length();
 			float botHealthNorm = m_health / m_maxHealth;
@@ -524,8 +524,8 @@ void BotPlayer::updateState(double dt)
 	}
 	case BotState::HuntingPlayer: {
 		ECS_Entity* playerEntity = getECSEntity(m_targetGoal.targetInstanceId);
-		IPlayer* playerTarget = playerEntity->getComponent<IPlayer>();
-		target = (playerTarget ? playerEntity->getComponent<GameObject>() : nullptr);
+		I_Player* playerTarget = playerEntity->getComponent<I_Player>();
+		target = (playerTarget ? playerTarget->getGameObject() : nullptr);
 		if (playerTarget == nullptr)
 			changeState_idle();
 		else if(!playerTarget->isAlive()) // if is dead
@@ -583,8 +583,8 @@ void BotPlayer::updateState(double dt)
 	}
 	case BotState::FleePlayer: {
 		ECS_Entity* playerEntity = getECSEntity(m_targetGoal.targetInstanceId);
-		IPlayer* playerTarget = playerEntity->getComponent<IPlayer>();
-		target = (playerTarget ? playerEntity->getComponent<GameObject>() : nullptr);
+		I_Player* playerTarget = playerEntity->getComponent<I_Player>();
+		target = (playerTarget ? playerTarget->getGameObject() : nullptr);
 		if (playerTarget == nullptr)
 			changeState_idle();
 		else {
@@ -1119,10 +1119,10 @@ void BotPlayer::move(float3 dir, float dt, physx::PxControllerFilters filter)
 
 ECS_Entity* BotPlayer::getECSEntity(InstanceID instanceId)
 {
-	const std::vector<ECS_Entity*>& players = getScene()->getECSEntitiesWithComponent<IPlayer>();
+	const std::vector<ECS_Entity*>& players = getScene()->getECSEntitiesWithComponent<I_Player>();
 	for (size_t i = 0; i < players.size(); i++)
 	{
-		if (players[i]->getComponent<GameObject>()->getID() == instanceId) {
+		if (players[i]->getComponent<I_Player>()->getGameObject()->getID() == instanceId) {
 			return players[i];
 		}
 	}
@@ -1277,10 +1277,10 @@ void BotPlayer::updateBombThrowAtTarget()
 	}
 }
 
-ClientID BotPlayer::getClientId() const
-{
-	return m_clientId;
-}
+//ClientID BotPlayer::getClientId() const
+//{
+//	return m_clientId;
+//}
 
 std::string BotPlayer::getName() const
 {
@@ -1292,15 +1292,15 @@ float3 BotPlayer::getColor() const
 	return m_color;
 }
 
-void BotPlayer::giveBagScore(int score)
-{
-	if (Client::getInstance()->m_gameState == ClientGameState::offline) {
-		m_bagScore += score;
-	}
-	else {
-		Client::getInstance()->addScore(getClientId(), score);
-	}
-}
+//void BotPlayer::giveBagScore(int score)
+//{
+//	if (Client::getInstance()->m_gameState == ClientGameState::offline) {
+//		m_bagScore += score;
+//	}
+//	else {
+//		Client::getInstance()->addScore(getClientId(), score);
+//	}
+//}
 
 bool BotPlayer::isDead() const
 {
@@ -1365,6 +1365,23 @@ void BotPlayer::onInitilization()
 	//std::shared_ptr<GameObject> playerState = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_PlayerState);
 	//m_playerState = static_cast<PlayerState*>(playerState.get());
 	//m_playerState->initialize(m_clientId, this);
+
+	{
+		PlayerState::PlayerData data;
+		data.clientId = Client::getInstance()->getClientId();
+		data.name = "bot";
+		TeamColors colors;
+		data.teamColor = colors.red;
+		data.maxHealth = m_maxHealth;
+		data.health = m_maxHealth;
+		data.scoreBank = 0;
+		data.scoreBag = 0;
+
+		std::shared_ptr<GameObject> playerState = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_PlayerState);
+		m_playerState = static_cast<PlayerState*>(playerState.get());
+		m_playerState->initialize(data, this);
+		I_PlayerForwarder::setPlayerInterface(m_playerState);
+	}
 
 	// mineral deposit effect
 	m_depositEffect.link(getScene());
@@ -1696,38 +1713,38 @@ void BotPlayer::updateFromEnemyData(const Enemy& data)
 	m_bankScore = data.scoreBank;
 }
 
-float BotPlayer::getMaxHealth() const
-{
-	return m_maxHealth;
-}
-
-float BotPlayer::getHealth() const
-{
-	return m_health;
-}
-
-int BotPlayer::getBagScore() const
-{
-	return m_bagScore;
-}
-
-int BotPlayer::getBankScore() const
-{
-	return m_bankScore;
-}
-
-bool BotPlayer::isAlive() const
-{
-	return !m_dead;
-}
-
-void BotPlayer::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback)
-{
-	if (Client::getInstance()->m_gameState == ClientGameState::offline)
-		takeDamage(damage);
-	else
-		Client::getInstance()->dealDamageToPlayer(getClientId(), damage, sourceID, damageType, knockback);
-}
+//float BotPlayer::getMaxHealth() const
+//{
+//	return m_maxHealth;
+//}
+//
+//float BotPlayer::getHealth() const
+//{
+//	return m_health;
+//}
+//
+//int BotPlayer::getBagScore() const
+//{
+//	return m_bagScore;
+//}
+//
+//int BotPlayer::getBankScore() const
+//{
+//	return m_bankScore;
+//}
+//
+//bool BotPlayer::isAlive() const
+//{
+//	return !m_dead;
+//}
+//
+//void BotPlayer::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback)
+//{
+//	if (Client::getInstance()->m_gameState == ClientGameState::offline)
+//		takeDamage(damage);
+//	else
+//		Client::getInstance()->dealDamageToPlayer(getClientId(), damage, sourceID, damageType, knockback);
+//}
 
 BotPlayer::BotPlayer(ClientID clientId, std::string name, float3 color) :
 	GameObject(Identifier::GetClassID<BotPlayer>(), PhysicsType::Kinematic),
@@ -1746,6 +1763,4 @@ BotPlayer::BotPlayer(ClientID clientId, std::string name, float3 color) :
 	physicsActive(true);
 
 	attach<BotKnockBackEvent>();
-
-	ECS_Entity::addComponent(static_cast<IPlayer*>(this));
 }

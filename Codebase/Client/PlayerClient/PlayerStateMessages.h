@@ -9,6 +9,9 @@ enum class PlayerStateMessage {
 	Update_BagScore,
 	Update_BankScore,
 	Update_Health,
+	Request_giveBagScore,
+	Request_giveBankScore,
+	Request_DealDamage,
 	//GiveBankScore,
 	/* EnemyPlayer */
 	// Jetpack

@@ -51,8 +51,6 @@ PlayerClient::PlayerClient() :
 	attach<Event_PowerupEffect>();
 	attach<PlayerNearDepositStationEvent>();
 	attach<KnockBackEvent>();
-
-	ECS_Entity::addComponent(static_cast<IPlayer*>(this));
 }
 
 PlayerClient::~PlayerClient()
@@ -222,6 +220,7 @@ void PlayerClient::onInitilization()
 		std::shared_ptr<GameObject> playerState = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_PlayerState);
 		m_playerState = static_cast<PlayerState*>(playerState.get());
 		m_playerState->initialize(data, this);
+		I_PlayerForwarder::setPlayerInterface(m_playerState);
 	}
 
 	m_characterController = Physics::get()->createCharacterController(this, this);
@@ -602,49 +601,49 @@ std::string PlayerClient::getName()
 	return m_name;
 }
 
-ClientID PlayerClient::getClientId() const
-{
-	return Client::getInstance()->getClientId();
-}
-
-float PlayerClient::getMaxHealth() const
-{
-	return m_maxHealth;
-}
-
-float PlayerClient::getHealth() const
-{
-	return Client::getInstance()->m_playerHealth;
-}
-
-int PlayerClient::getBagScore() const
-{
-	if (Client::getInstance()->m_gameState == ClientGameState::offline)
-		return m_sandboxInventory;
-	else
-		return Client::getInstance()->m_playerScoreInventory;
-}
-
-void PlayerClient::giveBagScore(int score)
-{
-	addMinerals(score);
-}
-
-int PlayerClient::getBankScore() const
-{
-	return Client::getInstance()->m_playerScoreBank;
-}
-
-bool PlayerClient::isAlive() const
-{
-	return !m_dead;
-}
-
-void PlayerClient::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback)
-{
-	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getClientId(), damage, sourceID, damageType, knockback);
-	sendHealthFeedback();
-}
+//ClientID PlayerClient::getClientId() const
+//{
+//	return Client::getInstance()->getClientId();
+//}
+//
+//float PlayerClient::getMaxHealth() const
+//{
+//	return m_maxHealth;
+//}
+//
+//float PlayerClient::getHealth() const
+//{
+//	return Client::getInstance()->m_playerHealth;
+//}
+//
+//int PlayerClient::getBagScore() const
+//{
+//	if (Client::getInstance()->m_gameState == ClientGameState::offline)
+//		return m_sandboxInventory;
+//	else
+//		return Client::getInstance()->m_playerScoreInventory;
+//}
+//
+//void PlayerClient::giveBagScore(int score)
+//{
+//	addMinerals(score);
+//}
+//
+//int PlayerClient::getBankScore() const
+//{
+//	return Client::getInstance()->m_playerScoreBank;
+//}
+//
+//bool PlayerClient::isAlive() const
+//{
+//	return !m_dead;
+//}
+//
+//void PlayerClient::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback)
+//{
+//	Client::getInstance()->dealDamageToPlayer(Client::getInstance()->getClientId(), damage, sourceID, damageType, knockback);
+//	sendHealthFeedback();
+//}
 
 ClientID PlayerClient::getId()
 {

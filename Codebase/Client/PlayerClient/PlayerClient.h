@@ -1,6 +1,5 @@
 #pragma once
 #include "GameObject.h"
-#include "IPlayer.h"
 #include "DrawableMesh.h"
 #include "Client.h"
 #include "Physics.h"
@@ -15,10 +14,11 @@
 #include "ExplosionTool.h"
 #include "MovementTool.h"
 #include "MeleeTool.h"
+#include "I_Player.h"
 #include "PlayerState.h"
 #include "SoundEntity.h"
 
-class PlayerClient : public GameObject, public IPlayer, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener
+class PlayerClient : public GameObject, public I_PlayerForwarder, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener
 {
 private:
 	// Player information
@@ -187,14 +187,4 @@ public:
 
 	// Character Controller Interface
 	bool isJumping() const override; // Returns true if jumped current frame, false otherwise.
-
-	// Player Interface
-	ClientID getClientId() const override;
-	float getMaxHealth() const override;
-	float getHealth() const override;
-	int getBagScore() const override;
-	void giveBagScore(int score) override;
-	int getBankScore() const override;
-	bool isAlive() const override;
-	void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback) override;
 };

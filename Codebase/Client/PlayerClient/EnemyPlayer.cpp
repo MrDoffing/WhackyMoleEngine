@@ -82,7 +82,7 @@ void EnemyPlayer::onEvent(const Event* e)
 	EventID id = e->getID();
 	if (Event_PowerupEffect::getEventID() == id) {
 		const Event_PowerupEffect* data = static_cast<const Event_PowerupEffect*>(e);
-		bool isEnemyClient = (getServerId() == data->clientId);
+		bool isEnemyClient = (getClientId() == data->clientId);
 		if (isEnemyClient) {
 			m_powerupStates[data->type] = data->isActivated;
 		}
@@ -90,7 +90,7 @@ void EnemyPlayer::onEvent(const Event* e)
 }
 
 
-EnemyPlayer::EnemyPlayer(ClientID id, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Kinematic)
+EnemyPlayer::EnemyPlayer(I_Player* playerInterface, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health) : GameObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Kinematic)
 {
 	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
 	physx::PxFilterData queryFilterData(FilterGroups::ALL, FilterGroups::GROUP0, 0, 0);
@@ -98,8 +98,9 @@ EnemyPlayer::EnemyPlayer(ClientID id, std::string name, float3 pos, DirectX::Sim
 	setMass(10.0f);
 	setActorName("EnemyPlayer");
 	physicsActive(true);
+	
+	I_PlayerForwarder::setPlayerInterface(playerInterface);
 
-	m_serverId = id;
 	m_name = name;
 	m_targetPos = pos;
 	this->setPosition(pos);
@@ -137,8 +138,6 @@ EnemyPlayer::EnemyPlayer(ClientID id, std::string name, float3 pos, DirectX::Sim
 	m_deathSound.setSound("death");
 
 	EventListener::attach<Event_PowerupEffect>();
-
-	ECS_Entity::addComponent(static_cast<IPlayer*>(this));
 }
 
 EnemyPlayer::~EnemyPlayer()
@@ -215,11 +214,6 @@ void EnemyPlayer::jumpToPos(float3 pos)
 void EnemyPlayer::setTargetRotation(Quaternion rotation)
 {
 	m_targetRot = rotation;
-}
-
-ClientID EnemyPlayer::getClientId() const
-{
-	return m_serverId;
 }
 
 void EnemyPlayer::setTeammate(bool state)
@@ -300,7 +294,7 @@ void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
 
 			//Take damage animation // m_currentAnimation does not get set in playerClient
 			NetShared::AnimationEvent animation;
-			animation.playerId = getServerId();
+			animation.playerId = getClientId();
 			animation.type = NetShared::AnimationEvent::AnimationType::TakeDamage;
 			animation.animationSpeed = 1.0f;
 			setAnimation(animation);
@@ -339,7 +333,7 @@ void EnemyPlayer::takeDamage(float damage)
 
 		//Take damage animation // m_currentAnimation does not get set in playerClient
 		NetShared::AnimationEvent animation;
-		animation.playerId = getServerId();
+		animation.playerId = getClientId();
 		animation.type = NetShared::AnimationEvent::AnimationType::TakeDamage;
 		animation.animationSpeed = 1.0f;
 		setAnimation(animation);
@@ -533,7 +527,7 @@ void EnemyPlayer::update(double dt)
 	// find this player's data
 	int inventory = -1;
 	ServerToClient::ScoreBoardData playerStats;
-	if (Client::getInstance()->getPlayerStatsFromID(m_serverId, playerStats))
+	if (Client::getInstance()->getPlayerStatsFromID(getClientId(), playerStats))
 		inventory = playerStats.inventory;
 
 	int currentIndex;
@@ -632,55 +626,50 @@ std::string EnemyPlayer::getPlayerName() const
 	return m_name;
 }
 
-ClientID EnemyPlayer::getServerId()
-{
-	return m_serverId;
-}
-
 void EnemyPlayer::setHit(bool hit)
 {
 	m_hit = hit;
 }
 
-float EnemyPlayer::getMaxHealth() const
-{
-	return 100.0f;
-}
-
-float EnemyPlayer::getHealth() const
-{
-	return m_health;
-}
-
-int EnemyPlayer::getBagScore() const
-{
-	return m_scoreInv;
-}
-
-void EnemyPlayer::giveBagScore(int score)
-{
-	if (Client::getInstance()->m_gameState == ClientGameState::offline) {
-		m_scoreInv += score;
-	}
-	else {
-		Client::getInstance()->addScore(getClientId(), score);
-	}
-}
-
-int EnemyPlayer::getBankScore() const
-{
-	return 0;
-}
-
-bool EnemyPlayer::isAlive() const
-{
-	return m_health > 0.f;
-}
-
-void EnemyPlayer::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback)
-{
-	Client::getInstance()->dealDamageToPlayer(getServerId(), damage, sourceID, damageType, knockback);
-}
+//float EnemyPlayer::getMaxHealth() const
+//{
+//	return 100.0f;
+//}
+//
+//float EnemyPlayer::getHealth() const
+//{
+//	return m_health;
+//}
+//
+//int EnemyPlayer::getBagScore() const
+//{
+//	return m_scoreInv;
+//}
+//
+//void EnemyPlayer::giveBagScore(int score)
+//{
+//	if (Client::getInstance()->m_gameState == ClientGameState::offline) {
+//		m_scoreInv += score;
+//	}
+//	else {
+//		Client::getInstance()->addScore(getClientId(), score);
+//	}
+//}
+//
+//int EnemyPlayer::getBankScore() const
+//{
+//	return 0;
+//}
+//
+//bool EnemyPlayer::isAlive() const
+//{
+//	return m_health > 0.f;
+//}
+//
+//void EnemyPlayer::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback)
+//{
+//	Client::getInstance()->dealDamageToPlayer(getServerId(), damage, sourceID, damageType, knockback);
+//}
 
 void EnemyPlayer::setScoreInv(int score)
 {

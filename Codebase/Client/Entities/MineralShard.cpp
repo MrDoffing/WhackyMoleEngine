@@ -137,7 +137,7 @@ void MineralShard::updatePhysics(double dt)
 	}
 }
 
-void MineralShard::attemptToClaimForPlayer(IPlayer* player, float3 position)
+void MineralShard::attemptToClaimForPlayer(I_Player* player, float3 position)
 {
 	if (m_claimed)
 		return; // already claimed (waiting to be deleted)
@@ -265,11 +265,11 @@ void MineralShard::update(double dt)
 
 			// Handle claim logic
 			{
-				const std::vector<ECS_Entity*>& players = getScene()->getECSEntitiesWithComponent<IPlayer>();
+				const std::vector<ECS_Entity*>& players = getScene()->getECSEntitiesWithComponent<I_Player>();
 				for (size_t i = 0; i < players.size(); i++)
 				{
-					IPlayer* player = players[i]->getComponent<IPlayer>();
-					GameObject* object = players[i]->getComponent<GameObject>();
+					I_Player* player = players[i]->getComponent<I_Player>();
+					GameObject* object = (player ? player->getGameObject() : nullptr);
 					attemptToClaimForPlayer(player, object->getPosition());
 				}
 			}

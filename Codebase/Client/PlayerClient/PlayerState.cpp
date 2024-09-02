@@ -49,6 +49,27 @@ void PlayerState::onInternalMessage(int type, DataStream& message)
 	case PlayerStateMessage::Update_Health:
 		message >> m_data.health;
 		break;
+	case PlayerStateMessage::Request_giveBagScore: {
+		int score;
+		message >> score;
+		giveBagScore(score);
+		break;
+	}
+	case PlayerStateMessage::Request_giveBankScore: {
+		int score;
+		message >> score;
+		giveBankScore(score);
+		break;
+	}
+	case PlayerStateMessage::Request_DealDamage: {
+		float damage;
+		ClientID sourceID;
+		int damageType;
+		float3 knockback;
+		message >> damage >> sourceID >> damageType >> knockback;
+		dealDamage(damage, sourceID, (NetShared::DamageType)damageType, knockback);
+		break;
+	}
 	default:
 		if (m_enemyObject)
 			m_enemyObject->onPlayerStateMessage(msgType, message); // forward message
@@ -75,7 +96,7 @@ void PlayerState::setupEnemy(const PlayerData& data)
 	float3 pos = float3::Zero;
 	DirectX::SimpleMath::Quaternion rot = DirectX::SimpleMath::Quaternion::Identity;
 	float3 dir = float3(0, 0, 1);
-	std::shared_ptr<EnemyPlayer> enemy = std::make_shared<EnemyPlayer>(data.clientId, data.name, pos, rot, dir, data.teamColor, data.health);
+	std::shared_ptr<EnemyPlayer> enemy = std::make_shared<EnemyPlayer>(this, data.name, pos, rot, dir, data.teamColor, data.health);
 	scene.addGameObject(enemy);
 	enemy->jumpToPos(pos);
 	enemy->initialize(&scene);
@@ -89,6 +110,16 @@ bool PlayerState::assertHost() const
 		LOG_MESSAGE("Called host function when not host!");
 	}
 	return !isHost;
+}
+
+GameObject* PlayerState::getGameObject() const
+{
+	if (m_playerObject)
+		return m_playerObject;
+	else if (m_enemyObject.get())
+		return m_enemyObject.get();
+	else
+		return nullptr;
 }
 
 ClientID PlayerState::getClientId() const
@@ -120,6 +151,11 @@ void PlayerState::giveBagScore(int score)
 		msg << m_data.scoreBag;
 		msg.send();
 	}
+	else {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Request_giveBagScore, ClientToServer::NetworkMessageDestination::Clients);
+		msg << score;
+		msg.send();
+	}
 }
 
 int PlayerState::getBankScore() const
@@ -145,6 +181,11 @@ void PlayerState::giveBankScore(int score)
 			msg.send();
 		}
 	}
+	else {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Request_giveBankScore, ClientToServer::NetworkMessageDestination::Host);
+		msg << score;
+		msg.send();
+	}
 }
 
 bool PlayerState::isAlive() const
@@ -159,6 +200,11 @@ void PlayerState::dealDamage(float damage, ClientID sourceID, NetShared::DamageT
 		// Sync
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Update_Health, ClientToServer::NetworkMessageDestination::Clients);
 		msg << m_data.health;
+		msg.send();
+	}
+	else {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Request_DealDamage, ClientToServer::NetworkMessageDestination::Host);
+		msg << damage << sourceID << (int)damageType << knockback;
 		msg.send();
 	}
 }
@@ -210,4 +256,5 @@ void PlayerState::jetpackDash(float3 direction)
 
 PlayerState::PlayerState() : GameObject(Identifier::GetClassID<PlayerState>(), PhysicsType::None)
 {
+	ECS_Entity::addComponent(static_cast<I_Player*>(this));
 }
