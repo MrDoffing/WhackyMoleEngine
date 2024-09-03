@@ -23,17 +23,17 @@
 	[
 		{
 			"pitch" : 1.0,
-			"sound" : "destroy_shroom_chorus_1",
+			"sound" : "destroy_shroom_1",
 			"volume" : 0.69999998807907104
 		},
 		{
 			"pitch" : 1.0,
-			"sound" : "destroy_shroom_chorus_2",
+			"sound" : "destroy_shroom_2",
 			"volume" : 0.69999998807907104
 		},
 		{
 			"pitch" : 1.0,
-			"sound" : "destroy_shroom_chorus_3",
+			"sound" : "destroy_shroom_3",
 			"volume" : 0.69999998807907104
 		}
 	],

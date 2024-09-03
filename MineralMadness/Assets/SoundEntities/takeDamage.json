@@ -33,26 +33,6 @@
 			"pitch" : 1.0,
 			"sound" : "mole_hit_6",
 			"volume" : 1.0
-		},
-		{
-			"pitch" : 1.0,
-			"sound" : "mole_hit_7",
-			"volume" : 1.0
-		},
-		{
-			"pitch" : 1.0,
-			"sound" : "mole_hit_8",
-			"volume" : 1.0
-		},
-		{
-			"pitch" : 1.0,
-			"sound" : "mole_hit_9",
-			"volume" : 1.0
-		},
-		{
-			"pitch" : 1.0,
-			"sound" : "mole_hit_10",
-			"volume" : 1.0
 		}
 	],
 	"timeOffset" : 0.0
