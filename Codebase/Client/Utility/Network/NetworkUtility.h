@@ -285,7 +285,6 @@ namespace NetShared
 		int powerUpFrequency = 8;
 		uint32_t seed = rand();
 		bool teams = false;
-		int nrOfPlayers = 0;
 		int playerCapacity = 0;
 	};
 
@@ -781,7 +780,6 @@ inline DataStream& operator << (DataStream& packet, const NetShared::LobbySettin
 	packet << data.powerUpFrequency;
 	packet << data.seed;
 	packet << data.teams;
-	packet << data.nrOfPlayers;
 	return packet;
 }
 inline DataStream& operator >>(DataStream& packet, NetShared::LobbySettings& data)
@@ -796,7 +794,6 @@ inline DataStream& operator >>(DataStream& packet, NetShared::LobbySettings& dat
 	packet >> data.powerUpFrequency;
 	packet >> data.seed;
 	packet >> data.teams;
-	packet >> data.nrOfPlayers;
 	return packet;
 }
 inline bool operator!=(NetShared::LobbySettings& left, NetShared::LobbySettings& right)
@@ -808,7 +805,6 @@ inline bool operator!=(NetShared::LobbySettings& left, NetShared::LobbySettings&
 		left.hotSpotFrequency != right.hotSpotFrequency ||
 		left.powerUpFrequency != right.powerUpFrequency ||
 		left.mineralDensity != right.mineralDensity ||
-		left.nrOfPlayers != right.nrOfPlayers ||
 		left.pointsGoal != right.pointsGoal ||
 		left.wormCount != right.wormCount ||
 		left.seed != right.seed ||

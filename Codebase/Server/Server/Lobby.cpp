@@ -339,7 +339,7 @@ void Lobby::sendDataToPlayers()
 			size_t connectedClientsInLobby = m_lobbyPlayers->size() + m_spectators->size();
 			if (m_oldLobbySettings != m_lobbySettings || m_oldNumberOfClients != connectedClientsInLobby)
 			{
-				m_lobbySettings.nrOfPlayers = (int)m_lobbyPlayers->size();
+				//m_lobbySettings.nrOfPlayers = (int)m_lobbyPlayers->size();
 				packetList.push_back(DataStream() << ServerToClient::packageType::LobbySettings << m_lobbySettings);
 				m_oldLobbySettings = m_lobbySettings;
 				m_oldNumberOfClients = connectedClientsInLobby;

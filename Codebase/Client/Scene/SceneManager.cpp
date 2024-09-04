@@ -1055,11 +1055,11 @@ void SceneManager::createCave()
 	const LobbyManager& lobbyManager = Client::getInstance()->getLobbyManager();
 	bool isInLobby = lobbyManager.isInLobby();
 	bool isLobbyOwner = lobbyManager.isLobbyOwner();
+	const std::vector<LobbyManager::LobbyPlayerInfo> players = lobbyManager.getLobbyPlayers();
 
 	// Get spawn index
 	int spawnIndex = 0; // default to zero
 	if (isInLobby) {
-		std::vector<LobbyManager::LobbyPlayerInfo> players = lobbyManager.getLobbyPlayers();
 		for (size_t i = 0; i < players.size(); i++)
 		{
 			const LobbyManager::LobbyPlayerInfo& player = players[i];
@@ -1071,13 +1071,14 @@ void SceneManager::createCave()
 	}
 
 	const NetShared::LobbySettings& lobbySettings = lobbyManager.getLobbySettings();
+	const size_t nrOfPlayers = players.size();
 	float caveScale = lobbySettings.mapsize;
 	float3 sceneSize = float3::One * caveScale;
 	DirectX::BoundingBox sceneArea = DirectX::BoundingBox(sceneSize / 2.f, sceneSize / 2.f);
 	m_scene.init(sceneArea);
 	if (isInLobby && !m_syncedCaveCreated && lobbySettings.seed != NULL)
 	{
-		generateCave(caveScale, lobbySettings.nrOfPlayers, lobbySettings.seed, spawnIndex);
+		generateCave(caveScale, (int)nrOfPlayers, lobbySettings.seed, spawnIndex);
 
 		// Create worms if host
 		if (Client::getInstance()->isHost())

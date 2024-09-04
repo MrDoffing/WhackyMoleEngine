@@ -1028,8 +1028,6 @@ void LobbyUIState::update(double dt)
 	syncFlipThroughSetting(HotSpotFreq, incomingLobbySettings.hotSpotFrequency);
 	syncFlipThroughSetting(PowerUpFreq, incomingLobbySettings.powerUpFrequency);
 
-	float tempNrOfPlayers = Clamp(float(incomingLobbySettings.nrOfPlayers), 1.f, 8.f);
-
 	//m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(1.f, float(max(float(m_currentFlipThroughSetOption[MineralDensity] * m_currentFlipThroughSetOption[MapSize] / tempNrOfPlayers) * 1.2f, 10.f)));
 	if (localPlayerIndex != -1) {
 		// update color options

@@ -822,7 +822,8 @@ void PlayerClient::onRespawn()
 	LOG_MESSAGE("onRespawn");
 	Scene* scene = SceneItem::getScene();
 	float3 respawnPoint = scene->m_mc->getStructurePoints().at(rand() % scene->m_mc->getStructurePoints().size()).pos;
-	
+	setPosition(respawnPoint);
+
 	PlayerDeadEvent event;
 	event.dead = false;
 	event.timer = 0;
