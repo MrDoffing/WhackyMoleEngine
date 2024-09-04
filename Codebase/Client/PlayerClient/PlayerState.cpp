@@ -62,6 +62,32 @@ void PlayerState::onInternalMessage(int type, DataStream& message)
 		dealDamage(damage, sourceID, (NetShared::DamageType)damageType, knockback);
 		break;
 	}
+	case PlayerStateMessage::OnHealthChanged:
+		float previousHealth;
+		message >> previousHealth;
+		onHealthChanged(previousHealth);
+		break;
+	case PlayerStateMessage::OnBagChanged:
+		int previousBag;
+		message >> previousBag;
+		onBagChanged(previousBag);
+		break;
+	case PlayerStateMessage::OnBankChanged:
+		int previousBank;
+		message >> previousBank;
+		onBankChanged(previousBank);
+		break;
+	case PlayerStateMessage::OnDeath:
+		onDeath();
+		break;
+	case PlayerStateMessage::OnRespawn:
+		onRespawn();
+		break;
+	case PlayerStateMessage::OnRegenerate:
+		bool isStarting;
+		message >> isStarting;
+		onRegenerate(isStarting);
+		break;
 	default:
 		if (m_playerObject)
 			m_playerObject->onPlayerStateMessage(msgType, message); // forward message
@@ -117,9 +143,9 @@ void PlayerState::setHealth(float health)
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Set_Health, ClientToServer::NetworkMessageDestination::Clients);
 		msg << m_data.health;
 		msg.send();
+		if (previousHealth != m_data.health)
+			onHealthChanged(previousHealth);
 	}
-	if (previousHealth != m_data.health)
-		onHealthChanged(previousHealth);
 }
 
 void PlayerState::setBag(int score)
@@ -130,9 +156,9 @@ void PlayerState::setBag(int score)
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Set_BagScore, ClientToServer::NetworkMessageDestination::Clients);
 		msg << m_data.scoreBag;
 		msg.send();
+		if (previousBag != m_data.scoreBag)
+			onBagChanged(previousBag);
 	}
-	if (previousBag != m_data.scoreBag)
-		onBagChanged(previousBag);
 }
 
 void PlayerState::setBank(int score)
@@ -143,9 +169,9 @@ void PlayerState::setBank(int score)
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Set_BankScore, ClientToServer::NetworkMessageDestination::Clients);
 		msg << m_data.scoreBank;
 		msg.send();
+		if (previousBank != m_data.scoreBank)
+			onBagChanged(previousBank);
 	}
-	if (previousBank != m_data.scoreBank)
-		onBagChanged(previousBank);
 }
 
 void PlayerState::regenerateHealth(double dt)
