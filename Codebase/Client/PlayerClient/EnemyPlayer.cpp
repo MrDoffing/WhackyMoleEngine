@@ -641,33 +641,7 @@ std::string EnemyPlayer::getPlayerName() const
 
 void EnemyPlayer::onHealthChanged(float previousHealth)
 {
-	LOG_MESSAGE("onHealthChanged");
 	m_hit = true;
-}
-
-void EnemyPlayer::onBagChanged(int previousBag)
-{
-	LOG_MESSAGE("onBagChanged");
-}
-
-void EnemyPlayer::onBankChanged(int previousBank)
-{
-	LOG_MESSAGE("onBankChanged");
-}
-
-void EnemyPlayer::onDeath()
-{
-	LOG_MESSAGE("onDeath");
-}
-
-void EnemyPlayer::onRespawn()
-{
-	LOG_MESSAGE("onRespawn");
-}
-
-void EnemyPlayer::onRegenerate(bool isStarting)
-{
-	LOG_MESSAGE("onRegenerate");
 }
 
 

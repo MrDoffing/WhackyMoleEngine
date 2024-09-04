@@ -777,25 +777,21 @@ bool PlayerClient::isJumping() const
 
 void PlayerClient::onHealthChanged(float previousHealth)
 {
-	LOG_MESSAGE("onHealthChanged");
 	sendHealthFeedback();
 }
 
 void PlayerClient::onBagChanged(int previousBag)
 {
-	LOG_MESSAGE("onBagChanged");
 	sendMineralsToHUD();
 }
 
 void PlayerClient::onBankChanged(int previousBank)
 {
-	LOG_MESSAGE("onBankChanged");
 	sendMineralsToHUD();
 }
 
 void PlayerClient::onDeath()
 {
-	LOG_MESSAGE("onDeath");
 	dropMinerals();
 	changeAnimation(NetShared::AnimationEvent::AnimationType::Die, 0.8f);
 	// Handle Explosion Tool on Death
@@ -819,7 +815,6 @@ void PlayerClient::onDeath()
 
 void PlayerClient::onRespawn()
 {
-	LOG_MESSAGE("onRespawn");
 	Scene* scene = SceneItem::getScene();
 	float3 respawnPoint = scene->m_mc->getStructurePoints().at(rand() % scene->m_mc->getStructurePoints().size()).pos;
 	setPosition(respawnPoint);
@@ -835,7 +830,6 @@ void PlayerClient::onRespawn()
 
 void PlayerClient::onRegenerate(bool isStarting)
 {
-	LOG_MESSAGE("onRegenerate");
 	m_regenerateState = (isStarting ? RegenerateState::Begin : RegenerateState::End);
 }
 

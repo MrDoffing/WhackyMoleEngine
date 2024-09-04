@@ -114,9 +114,9 @@ public:
 
 	/* I_PlayerEvents Interface */
 	void onHealthChanged(float previousHealth) override;
-	void onBagChanged(int previousBag)  override;
-	void onBankChanged(int previousBank) override;
-	void onDeath() override;
-	void onRespawn() override;
-	void onRegenerate(bool isStarting) override;
+	void onBagChanged(int previousBag)  override {}
+	void onBankChanged(int previousBank) override {}
+	void onDeath() override {}
+	void onRespawn() override {}
+	void onRegenerate(bool isStarting) override {}
 };
