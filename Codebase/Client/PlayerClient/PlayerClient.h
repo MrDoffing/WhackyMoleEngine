@@ -121,7 +121,6 @@ private:
 
 	// Sounds
 	SoundEntity m_takeDamageSound;
-	SoundEntity m_deathSound;
 	SoundEntity m_jumpSound;
 	SoundEntity m_landedSound;
 	SoundEntity m_landedHighSound;

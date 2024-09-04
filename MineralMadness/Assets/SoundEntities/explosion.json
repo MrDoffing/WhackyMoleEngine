@@ -10,13 +10,13 @@
 			"clamp" : 
 			{
 				"max" : 1.0,
-				"maxEnd" : 1.0,
+				"maxEnd" : 0.0,
 				"min" : 0.0,
-				"minStart" : 15.0
+				"minStart" : 20.0
 			},
-			"func" : "NegativeExponential",
-			"offset" : 0.0,
-			"rolloff" : 0.0
+			"func" : "Exponential",
+			"offset" : 3.0,
+			"rolloff" : 0.30399999022483826
 		},
 		"muffle" : 
 		{

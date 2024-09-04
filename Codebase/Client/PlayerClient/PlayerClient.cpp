@@ -45,7 +45,6 @@ PlayerClient::PlayerClient() :
 	m_headlamp.setLightCookie(m_headlampLightCookie);
 
 	m_takeDamageSound.setSound("playerTakeDamage");
-	m_deathSound.setSound("playerKnockout");
 	m_jumpSound.setSound("jump");
 	m_landedSound.setSound("landed");
 	m_landedHighSound.setSound("landedHigh");
@@ -542,7 +541,6 @@ void PlayerClient::update(double dt)
 
 	if (Client::getInstance()->m_playerHealth <= 0 && m_dead == false && m_respawned == false)
 	{
-		//m_deathSound.play();
 		dropMinerals();
 		Scene* scene = SceneItem::getScene();
 		m_dead = true;
