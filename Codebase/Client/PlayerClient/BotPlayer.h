@@ -43,17 +43,7 @@ private:
 	bool m_waitForAnimation = false;
 	NetShared::AnimationEvent::AnimationType m_animation = NetShared::AnimationEvent::AnimationType::Idle;
 	// Player Variables
-	const float m_maxHealth = 100.f; // only used in offline mode
-	float m_health = m_maxHealth;
 	float3 m_color;
-	int m_bagScore = 0; // number of shards in bag
-	int m_bankScore = 0; // number of shards in bank
-
-	// Respawning
-	bool m_dead = false;
-	float m_respawnTimer = 0;
-	float m_respawnTime = 5.0f; // seconds
-	bool m_sentRespawnMessage = false;
 
 	// Bot decision logic parameters
 	bool m_showDebugInfo = false;
@@ -200,6 +190,7 @@ private:
 	};
 	DepositLogic m_depositLogic;
 	MineralDepositEffect m_depositEffect;
+	bool m_previousDepositState = false;
 
 	// Teammate params
 	bool m_isTeammate = false;
@@ -252,10 +243,6 @@ private:
 	void jump();
 	void setAnimation(NetShared::AnimationEvent::AnimationType anim, bool looping, float speed = 1.f);
 	void forceAnimation(NetShared::AnimationEvent::AnimationType anim, bool looping, float speed = 1.f);
-	void respawn();
-
-	void takeDamage(float damage);
-	void onDeath();
 
 	// Physics
 	void onShapeHit(const physx::PxControllerShapeHit& hit) override;
@@ -279,8 +266,6 @@ public:
 	std::string getName() const;
 	float3 getColor() const;
 
-	bool isDead() const;
-
 	void setPosition(float3 position) override;
 	float3 getBodyPosition() const;
 	float3 getFeetPosition() const;
@@ -295,12 +280,13 @@ public:
 
 	void imgui_properties();
 
-	void updateFromEnemyData(const Enemy& data);
-
 	/* I_PlayerEvents Interface */
 	void onHealthChanged(float previousHealth) override;
-	void onBagChanged(int previousBag)  override;
-	void onBankChanged(int previousBank) override;
+	void onBagChanged(int previousBag)  override {}
+	void onBankChanged(int previousBank) override {}
+	void onDeath() override;
+	void onRespawn() override;
+	void onRegenerate(bool isStarting) override {}
 
 	BotPlayer(ClientID clientId = CLIENT_ID_NULL, std::string name = "", float3 color = float3::One);
 };

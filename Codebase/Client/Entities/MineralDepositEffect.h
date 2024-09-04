@@ -71,6 +71,9 @@ private:
 	void setEmitRate(float rate);
 
 public:
+	bool isDepositing() const;
+	float3 getTarget() const;
+
 	void setIfDepositing(bool state);
 	void setTarget(float3 target);
 

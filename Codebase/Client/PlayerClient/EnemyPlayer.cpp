@@ -173,6 +173,14 @@ void EnemyPlayer::onPlayerStateMessage(PlayerStateMessage messageType, DataStrea
 		m_sound_jetpackDash.play();
 		break;
 	}
+	case PlayerStateMessage::Deposit: {
+		bool enabled;
+		float3 target;
+		message >> enabled >> target;
+		m_depositEffect.setIfDepositing(enabled);
+		m_depositEffect.setTarget(target);
+		break;
+	}
 	case PlayerStateMessage::UpdateEnemy: {
 		UpdateEnemyData data;
 		message >> data;
@@ -432,15 +440,6 @@ void EnemyPlayer::initialize(Scene* sc)
 
 void EnemyPlayer::update(double dt)
 {
-	m_timeSinceDeposit += (float)dt;
-
-	if (m_timeSinceDeposit < 0.5f)
-	{
-		m_depositEffect.setPosition(getPosition() - float3(0, 0.2f, 0));
-		m_depositEffect.update(dt);
-	}
-	else
-		m_depositEffect.setIfDepositing(false);
 
 	m_animated_character.update(dt);
 
@@ -642,36 +641,33 @@ std::string EnemyPlayer::getPlayerName() const
 
 void EnemyPlayer::onHealthChanged(float previousHealth)
 {
+	LOG_MESSAGE("onHealthChanged");
 	m_hit = true;
 }
 
 void EnemyPlayer::onBagChanged(int previousBag)
 {
+	LOG_MESSAGE("onBagChanged");
 }
 
 void EnemyPlayer::onBankChanged(int previousBank)
 {
+	LOG_MESSAGE("onBankChanged");
 }
 
-void EnemyPlayer::setScoreInv(int score)
+void EnemyPlayer::onDeath()
 {
-	if (m_scoreInv > score)
-	{
-		m_timeSinceDeposit = 0;
+	LOG_MESSAGE("onDeath");
+}
 
-		const std::vector<std::shared_ptr<DepositStation>>* stations = getScene()->getGameObjects<DepositStation>();
-		int closest = 0;
-		float3 myPos = getPosition();
-		for (int i = 1; i < stations->size(); i++)
-		{
-			if ((myPos - stations->at(i)->getPosition()).Length() < (myPos - stations->at(closest)->getPosition()).Length())
-				closest = i;
-		}
-		m_depositEffect.setTarget(stations->at(closest)->getPosition() + float3(0, 0.2f, 0));
-		m_depositEffect.setIfDepositing(true);
-	}
+void EnemyPlayer::onRespawn()
+{
+	LOG_MESSAGE("onRespawn");
+}
 
-	m_scoreInv = score;
+void EnemyPlayer::onRegenerate(bool isStarting)
+{
+	LOG_MESSAGE("onRegenerate");
 }
 
 

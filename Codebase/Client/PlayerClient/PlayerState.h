@@ -12,7 +12,7 @@
 * PlayerClient and EnemyPlayer will each have their own reference to a PlayerData object.
 * There will exist one PlayerData object for each player. Will contains all player relevant data.
 */
-class PlayerState : public GameObject, public I_Player
+class PlayerState : public GameObject, public I_Player, private I_PlayerEvents
 {
 public: /* STRUCTS */
 	struct PlayerData {
@@ -30,6 +30,15 @@ private: /* VARIABLES */
 	PlayerData m_data;
 	PlayerObject* m_playerObject = nullptr; // points at player object (PlayerClient, Bot, EnemyPlayer) 
 
+	//Health regen
+	float m_regenTimer = 0.0;
+	const float m_regenTimerThreshold = 8.0;
+	const float m_regenRate = 100.f / 3.f;
+
+	// Respawning
+	float m_respawnTimer = 0;
+	const float m_respawnTime = 5.0f; // seconds
+
 private: /* FUNCTION */
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
@@ -42,6 +51,27 @@ private: /* FUNCTION */
 	// Returns true if not host. Used to return early in host designated functions.
 	bool assertHost() const;
 
+	// Data Setters
+	void setHealth(float health);
+	void setBag(int score);
+	void setBank(int score);
+
+	// Health Regeneration Methods
+	void regenerateHealth(double dt);
+	void resetRegen();
+
+	// Respawn Logic
+	void handleRespawning(double dt);
+
+	/* I_PlayerEvents Interace */ // Forwards calls to playerObject and sync to other clients
+	void onHealthChanged(float previousHealth) override;
+	void onBagChanged(int previousBag) override;
+	void onBankChanged(int previousBank) override;
+	void onDeath() override;
+	void onRespawn() override;
+	void onRegenerate(bool isStarting) override;
+	void onPlayerStateMessage(PlayerStateMessage messageType, DataStream& message) override {}
+
 public: /* FUNCTION */
 	const PlayerData& getData() const { return m_data; }
 
@@ -50,8 +80,9 @@ public: /* FUNCTION */
 	/* Message Function */
 
 	void updateEnemy(const UpdateEnemyData& data);
-	void jetpackThruster(bool active);
-	void jetpackDash(float3 direction);
+	void syncJetpackThruster(bool active);
+	void syncJetpackDash(float3 direction);
+	void syncDepositEffect(bool enabled, float3 target);
 
 	/* IPlayer Interface */
 	GameObject* getGameObject() const override;

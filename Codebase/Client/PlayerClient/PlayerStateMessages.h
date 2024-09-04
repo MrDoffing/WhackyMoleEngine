@@ -5,20 +5,30 @@ enum class PlayerStateMessage {
 	// Setup
 	Initialize,
 	GiveBagScore,
-	Update_BagScore,
-	Update_BankScore,
-	Update_Health,
+	Set_BagScore,
+	Set_BankScore,
+	Set_Health,
 	Request_giveBagScore,
 	Request_giveBankScore,
 	Request_DealDamage,
-	//GiveBankScore,
+
+	// Player Events
+	OnHealthChanged,
+	OnBagChanged,
+	OnBankChanged,
+	OnDeath,
+	OnRespawn,
+	OnRegenerate,
+
 	/* EnemyPlayer */ 
 	// Note: Are forwarded to EnemyPlayer class in onPlayerStateMessage()
 	// General
 	UpdateEnemy,
 	// Jetpack
 	JetpackThruster,
-	JetpackDash
+	JetpackDash,
+	// Deposit
+	Deposit
 };
 
 struct UpdateEnemyData {

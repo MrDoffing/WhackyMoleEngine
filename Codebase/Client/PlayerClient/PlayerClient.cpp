@@ -32,10 +32,6 @@ PlayerClient::PlayerClient() :
 
 	m_onGround = false;
 	m_landed = false;
-	m_dead = false;
-	m_maxHealth = 100.0f;
-	m_currentHealth = m_maxHealth;
-	m_respawnCooldown = 5.0f;
 	m_characterController = nullptr;
 
 	m_mineralsPerVolumeUnit = MINERALS_PER_VOLUME_UNIT;
@@ -59,7 +55,7 @@ PlayerClient::~PlayerClient()
 
 void PlayerClient::_draw(const float4x4& matrix)
 {
-	if (!m_dead && Client::getInstance()->m_gameState != ClientGameState::spectateGame)
+	if (isAlive() && Client::getInstance()->m_gameState != ClientGameState::spectateGame)
 	{
 		//m_pickaxe.draw();
 		m_headlamp.draw();
@@ -176,8 +172,14 @@ void PlayerClient::onEvent(const Event* e)
 	if (PlayerNearDepositStationEvent::getEventID() == id)
 	{
 		const PlayerNearDepositStationEvent* v = static_cast<const PlayerNearDepositStationEvent*>(e);
+		float3 target = v->depositStationPosition + float3(0, 0.2f, 0);
+		bool depositingChanged = (m_depositEffect.isDepositing() != v->depositing);
 		m_depositEffect.setIfDepositing(v->depositing);
-		m_depositEffect.setTarget(v->depositStationPosition + float3(0, 0.2f, 0));
+		m_depositEffect.setTarget(target);
+		if (depositingChanged && m_playerState) {
+			// Note: Important not to spam call every frame
+			m_playerState->syncDepositEffect(v->depositing, target);
+		}
 	}
 	if (KnockBackEvent::getEventID() == id)
 	{
@@ -218,8 +220,8 @@ void PlayerClient::onInitilization()
 		data.clientId = Client::getInstance()->getClientId();
 		data.name = playerInfo->m_name;
 		data.teamColor = playerInfo->m_teamColor;
-		data.maxHealth = m_maxHealth;
-		data.health = m_maxHealth;
+		data.maxHealth = 100.f;
+		data.health = 100.f;
 		data.scoreBank = 0;
 		data.scoreBag = 0;
 
@@ -276,6 +278,33 @@ void PlayerClient::updateToolBobbing(double dt)
 		m_toolBobbingPosAnimationValue = 0.f;
 		m_toolBobbingPosReturnAnimationValue += (float)dt * 5.f;
 		m_toolBobbingPosOffset = Lerp(m_toolBobbingPosOffsetStartReturn, float3(0.f), min(m_toolBobbingPosReturnAnimationValue, 1));
+	}
+}
+
+void PlayerClient::handleRegeneration()
+{
+	switch (m_regenerateState)
+	{
+	case RegenerateState::Begin: {
+		m_regenerateState = RegenerateState::Active;
+		m_regenHealthSound.fadeIn(1.0);
+		m_regenHealthSound.play();
+		break;
+	}
+	case RegenerateState::Active: {
+		float percentage = getHealth() / getMaxHealth();
+		HealingEvent event;
+		event.healthPercentage = percentage;
+		event.dispatch();
+
+		m_regenHealthSound.setPitch(percentage);
+		break;
+	}
+	case RegenerateState::End: {
+		m_regenerateState = RegenerateState::Inactive;
+		m_regenHealthSound.stop();
+		break;
+	}
 	}
 }
 
@@ -437,7 +466,7 @@ void PlayerClient::update(double dt)
 
 		m_landingTimer += (float)dt;
 		m_pickaxeTimer += (float)dt;
-		if (/*!m_pickaxe.isAnimationPlaying()*/ m_pickaxeTimer > 0.1 && !m_dead)
+		if (/*!m_pickaxe.isAnimationPlaying()*/ m_pickaxeTimer > 0.1 && isAlive())
 		{
 			float3 velocity = getVelocity();
 			if ((abs(velocity.x) >= 0.05 || abs(velocity.z) >= 0.05) && isOnGroundContinuous())
@@ -460,7 +489,7 @@ void PlayerClient::update(double dt)
 		}
 
 		// apply velocity to movement
-		if (!m_dead) {
+		if (isAlive()) {
 			physx::PxFilterData queryFilterData(FilterGroups::GROUP0 | FilterGroups::GROUP2, 0, 0, 0);
 			physx::PxControllerFilters filters(&queryFilterData);
 			move(getVelocity() * (float)dt, (float)dt, filters);
@@ -479,7 +508,7 @@ void PlayerClient::update(double dt)
 			m_explosionTool->setPosition(camera.getPosition());
 			m_explosionTool->setRotation(camera.getRotation());
 
-			if (!m_dead)
+			if (isAlive())
 				m_explosionTool->updateInteraction(dt);
 			m_explosionTool->update(dt);
 		}
@@ -488,7 +517,7 @@ void PlayerClient::update(double dt)
 			m_movementTool->setPosition(camera.getPosition() + m_toolBobbingPosOffset);
 			m_movementTool->setRotation(camera.getRotation());
 
-			if (!m_dead)
+			if (isAlive())
 				m_movementTool->updateInteraction(dt);
 			m_movementTool->update(dt);
 
@@ -509,7 +538,7 @@ void PlayerClient::update(double dt)
 			m_meleeTool->setPosition(camera.getPosition() + bobbingOffset);
 			m_meleeTool->setRotation(camera.getRotation());
 
-			if (!m_dead)
+			if (isAlive())
 				m_meleeTool->updateInteraction(dt);
 			m_meleeTool->update(dt);
 		}
@@ -517,58 +546,6 @@ void PlayerClient::update(double dt)
 
 	sendHealthFeedback();
 	sendMineralsToHUD();
-	regenerateHealth(dt);
-
-	if (Client::getInstance()->m_playerHealth > 0)
-	{
-		m_respawned = false;
-		m_dead = false;
-	}
-
-	if (Client::getInstance()->m_playerHealth <= 0 && m_dead == false && m_respawned == false)
-	{
-		dropMinerals();
-		Scene* scene = SceneItem::getScene();
-		m_dead = true;
-		m_respawnCooldown = 5.0f;
-		setRespawnPoint(scene->m_mc->getStructurePoints().at(rand() % scene->m_mc->getStructurePoints().size()).pos);
-		changeAnimation(NetShared::AnimationEvent::AnimationType::Die, 0.8f);
-		// Handle Explosion Tool on Death
-		if (m_explosionTool.get())
-			m_explosionTool->reset(); // reset on death
-		if (m_movementTool.get())
-			m_movementTool->reset(); // reset on death
-		if (m_meleeTool.get())
-			m_meleeTool->reset(); // reset on death
-		m_knockbackFrictionTimer = 0.0f;
-	}
-
-	if (m_dead)
-	{
-		if (m_respawnCooldown <= 0)
-		{
-			if (!m_respawned)
-			{
-				m_respawned = true;
-				m_dead = false;
-				changeAnimation(NetShared::AnimationEvent::AnimationType::Throw, 1.0f); // Throw is not in game, only to signal going from dead to alive for now 
-				respawn();
-				m_tempSaveMineralValue = 0;
-			}
-		}
-		else
-		{
-			m_respawnCooldown -= (float)dt;
-			PlayerDeadEvent event;
-			event.dead = true;
-			event.timer = m_respawnCooldown;
-			event.inventoryScore = m_tempSaveMineralValue;
-			event.dispatch();
-
-			setPosition(float3(getScene()->m_mc->getScale().x / 2.f, getScene()->m_mc->getScale().y / 2.f, -5));
-			Graphics::getInstance()->getCamera(0).setRotation(DirectX::SimpleMath::Quaternion());
-		}
-	}
 
 	// HUD information
 	checkForMineralDrop();
@@ -600,6 +577,8 @@ void PlayerClient::update(double dt)
 		data.animation = m_syncAnimation;
 		m_playerState->updateEnemy(data);
 	}
+
+	handleRegeneration();
 }
 
 std::string PlayerClient::getName()
@@ -622,11 +601,6 @@ bool PlayerClient::isOnGroundContinuous(float time)
 	return m_timeNotOnGround < time;
 }
 
-bool PlayerClient::isAlive()
-{
-	return !m_dead;
-}
-
 float3 PlayerClient::getCenterPosition() const
 {
 	return getPosition() + float3(0, 0.33f / 2, 0);
@@ -642,20 +616,6 @@ bool PlayerClient::getGodMode() const
 	return m_godMode;
 }
 
-void PlayerClient::respawn()
-{
-	Client::getInstance()->respawn(Client::getInstance()->getClientId());
-	setPosition(m_respawnPoint);
-
-	PlayerDeadEvent event;
-	event.dead = false;
-	event.timer = 0;
-	event.dispatch();
-
-	sendHealthFeedback();
-	sendMineralsToHUD();
-}
-
 void PlayerClient::setName(std::string name)
 {
 	m_name = name;
@@ -665,12 +625,6 @@ void PlayerClient::setId()
 {
 	m_playerId = Client::getInstance()->getClientId();
 }
-
-void PlayerClient::setRespawnPoint(float3 p)
-{
-	m_respawnPoint = p;
-}
-
 
 void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 {
@@ -785,7 +739,7 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 			m_syncAnimation = animation;
 
 		}
-		else if (m_currentAnimation == 1 && m_dead == false)
+		else if (m_currentAnimation == 1 && isAlive())
 		{
 			m_currentAnimation = enumType;
 			NetShared::AnimationEvent animation;
@@ -823,25 +777,69 @@ bool PlayerClient::isJumping() const
 
 void PlayerClient::onHealthChanged(float previousHealth)
 {
+	LOG_MESSAGE("onHealthChanged");
 	sendHealthFeedback();
 }
 
 void PlayerClient::onBagChanged(int previousBag)
 {
+	LOG_MESSAGE("onBagChanged");
 	sendMineralsToHUD();
 }
 
 void PlayerClient::onBankChanged(int previousBank)
 {
+	LOG_MESSAGE("onBankChanged");
 	sendMineralsToHUD();
+}
+
+void PlayerClient::onDeath()
+{
+	LOG_MESSAGE("onDeath");
+	dropMinerals();
+	changeAnimation(NetShared::AnimationEvent::AnimationType::Die, 0.8f);
+	// Handle Explosion Tool on Death
+	if (m_explosionTool.get())
+		m_explosionTool->reset(); // reset on death
+	if (m_movementTool.get())
+		m_movementTool->reset(); // reset on death
+	if (m_meleeTool.get())
+		m_meleeTool->reset(); // reset on death
+	m_knockbackFrictionTimer = 0.0f;
+
+	PlayerDeadEvent event;
+	event.dead = true;
+	event.timer = 5.f; // hardcoded value (PlayerState responsible for respawning)
+	event.inventoryScore = getBagScore();
+	event.dispatch();
+
+	setPosition(float3(getScene()->m_mc->getScale().x / 2.f, getScene()->m_mc->getScale().y / 2.f, -5));
+	Graphics::getInstance()->getCamera(0).setRotation(DirectX::SimpleMath::Quaternion());
+}
+
+void PlayerClient::onRespawn()
+{
+	LOG_MESSAGE("onRespawn");
+	Scene* scene = SceneItem::getScene();
+	float3 respawnPoint = scene->m_mc->getStructurePoints().at(rand() % scene->m_mc->getStructurePoints().size()).pos;
+	
+	PlayerDeadEvent event;
+	event.dead = false;
+	event.timer = 0;
+	event.dispatch();
+
+	// Unsure why this is needed. Keeping old code for now.
+	changeAnimation(NetShared::AnimationEvent::AnimationType::Throw, 1.0f); // Throw is not in game, only to signal going from dead to alive for now 
+}
+
+void PlayerClient::onRegenerate(bool isStarting)
+{
+	LOG_MESSAGE("onRegenerate");
+	m_regenerateState = (isStarting ? RegenerateState::Begin : RegenerateState::End);
 }
 
 void PlayerClient::dropMinerals()
 {
-	float3 pos = this->getPosition();
-	int score = Client::getInstance()->m_playerScoreInventory;
-	m_tempSaveMineralValue = Client::getInstance()->m_playerScoreInventory;
-
 	for (size_t i = 0; i < 5; i++)
 	{
 		// spawn mineral shard
@@ -858,12 +856,6 @@ void PlayerClient::dropMinerals()
 		force.Normalize();
 		force *= 2.f;
 		shardPtr->addForce(force);
-	}
-
-	if (score > 0)
-	{
-		Client::getInstance()->createDrop(Client::getInstance()->getClientId(), pos, Client::getInstance()->m_playerScoreInventory / 2);
-		Client::getInstance()->addScore(Client::getInstance()->getClientId(), -Client::getInstance()->m_playerScoreInventory / 2); // remove bag score
 	}
 }
 
@@ -883,38 +875,5 @@ void PlayerClient::checkForMineralDrop()
 			Client::getInstance()->removeDrop(Client::getInstance()->getClientId(), mineraldrop->at(m)->getDropId());
 			mineraldrop->at(m)->markForDeletion();
 		}
-	}
-}
-
-void PlayerClient::regenerateHealth(double dt)
-{
-	bool playSound = false;
-	if (!m_dead)
-	{
-		m_regenTimer += dt;
-		if (m_regenTimer >= m_regenTimerThreshold)
-		{
-			//Start regenerating health
-			if (m_currentHealth < m_maxHealth)
-			{
-				HealingEvent event;
-				event.healthPercentage = m_currentHealth / m_maxHealth;
-				event.dispatch();
-
-				playSound = true;
-				Client::getInstance()->addHealth(float(m_regenRate * dt));
-
-				if (!m_regenHealthSound.isPlaying())
-				{
-					m_regenHealthSound.fadeIn(1.0);
-					m_regenHealthSound.play();
-				}
-				m_regenHealthSound.setPitch(m_currentHealth / m_maxHealth);
-			}
-		}
-	}
-	if (!playSound)
-	{
-		m_regenHealthSound.stop();
 	}
 }

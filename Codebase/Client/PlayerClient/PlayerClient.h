@@ -26,31 +26,17 @@ private:
 	std::string m_name;
 	ClientID m_playerId = CLIENT_ID_NULL;
 	bool m_godMode = false;
-	int m_minerals;
-	float m_maxHealth;
-	float m_currentHealth;
-	int m_tempSaveMineralValue = 0; // Used for saving the amount of minerals in inventory for deathevent to be printed in UI
 
 	bool m_isPickingUpPowerups = true;
 
-	// Offline/Sandbox variables
-	int m_sandboxInventory = 0;
-
-	// Player states
-	bool m_dead;
-	bool m_respawned;
-	float m_respawnCooldown;
-	float3 m_respawnPoint;
+	enum RegenerateState {
+		Inactive, Begin, Active, End
+	} m_regenerateState = RegenerateState::Inactive;
 
 	NetShared::AnimationEvent m_syncAnimation;
 	NetShared::AnimationEvent::AnimationType m_currentAnimation = NetShared::AnimationEvent::AnimationType::Idle;
 	float m_landingTimer = 0.f;
 	float m_pickaxeTimer = 0.f;
-
-	//Health regen
-	double m_regenTimer = 0.0;
-	const double m_regenTimerThreshold = 8.0;
-	const float m_regenRate = 100.f / 3.f;
 
 	// Powerups
 	std::bitset<(size_t)PowerupType::LENGTH> m_powerupStates; // true/false if powerups are active or not
@@ -130,11 +116,11 @@ private:
 	void dropMinerals();
 	void checkForMineralDrop();
 
-	//Health regen functions
-	void regenerateHealth(double dt);
-
 	// Tool bobbing
 	void updateToolBobbing(double dt);
+
+	// Health Regeneration
+	void handleRegeneration();
 
 	// Physics
 	void initPhysicsFilter();
@@ -161,16 +147,12 @@ public:
 	ClientID getId();
 	bool isOnGround();
 	bool isOnGroundContinuous(float time = 0.1f);	// isOnGround constantly fluctuates while on ground, even standing still. This hopes to be more reliable for continuous onGround behaviur
-	bool isAlive();
 
 	void setGodMode(bool state);
 	bool getGodMode() const;
 
-	void respawn();
-
 	void setName(std::string name = Client::getInstance()->getName());
 	void setId();
-	void setRespawnPoint(float3 p);
 
 	void setPosition(float3 position) override;
 	float3 getCenterPosition() const;
@@ -190,4 +172,7 @@ public:
 	void onHealthChanged(float previousHealth) override;
 	void onBagChanged(int previousBag)  override;
 	void onBankChanged(int previousBank) override;
+	void onDeath() override;
+	void onRespawn() override;
+	void onRegenerate(bool isStarting) override;
 };

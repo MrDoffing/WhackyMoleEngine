@@ -339,14 +339,6 @@ void Client::removeDrop(ClientID cidReceiver, NetworkID id)
 	}
 }
 
-void Client::respawn(ClientID clientId)
-{
-	if (m_gameState != ClientGameState::offline)
-	{
-		sendLobbyMessage(ClientToServer::LobbyMessage::Respawn, clientId);
-	}
-}
-
 void Client::resetClientInfo()
 {
 	std::cout << "resetClientInfo(): Disconnecting..." << std::endl;

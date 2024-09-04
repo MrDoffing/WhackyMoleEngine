@@ -49,7 +49,7 @@ void BotPlayer::_draw(const float4x4& matrix)
 
 	m_animated_character.draw();
 	m_headlamp.draw();
-	if (!m_dead) {
+	if (isAlive()) {
 		m_meshMineralBag.draw(m_animated_character.getMatrix());
 	}
 
@@ -221,8 +221,8 @@ void BotPlayer::evaluateGoal()
 		}
 
 		{ // Evaluate - Depositing at station
-			bool enoughToWin = (m_bagScore + m_bankScore > Client::getInstance()->getLobbySettings().pointsGoal);
-			float bagScore = pow(scoreParam_bagFactor * float(m_bagScore), scoreParam_bagPower);
+			bool enoughToWin = (getBagScore() + getBankScore() > Client::getInstance()->getLobbySettings().pointsGoal);
+			float bagScore = pow(scoreParam_bagFactor * float(getBagScore()), scoreParam_bagPower);
 			const std::vector<std::shared_ptr<DepositStation>>* stations = scene->getGameObjects<DepositStation>();
 			for (size_t i = 0; i < stations->size(); i++)
 			{
@@ -245,7 +245,7 @@ void BotPlayer::evaluateGoal()
 		}
 
 		{ // Evaluate - Picking up drop
-			float bagScore = pow(scoreParam_bagFactor * float(m_bagScore), scoreParam_bagPower);
+			float bagScore = pow(scoreParam_bagFactor * float(getBagScore()), scoreParam_bagPower);
 			const std::vector<std::shared_ptr<MineralDrop>>* drops = scene->getGameObjects<MineralDrop>();
 			for (size_t i = 0; i < drops->size(); i++)
 			{
@@ -284,8 +284,8 @@ void BotPlayer::evaluateGoal()
 			if (!player->isAlive() || player == static_cast<I_Player*>(this))
 				continue;
 			float distance = (playerObject->getPosition() - getBodyPosition()).Length();
-			float botHealthNorm = m_health / m_maxHealth;
-			int botBagScore = m_bagScore;
+			float botHealthNorm = getHealth() / getMaxHealth();
+			int botBagScore = getBagScore();
 			float enemyHealthNorm = player->getHealth() / player->getMaxHealth();
 			int enemyBagScore = player->getBagScore();
 
@@ -384,19 +384,14 @@ void BotPlayer::updateState(double dt)
 				else { // may deposit
 					DepositStation* station = static_cast<DepositStation*>(target);
 					// handle deposit
-					if (m_bagScore > 0 && station->getActive()) {
+					if (getBagScore() > 0 && station->getActive()) {
 						isDepositing = true;
 						m_depositEffect.setTarget(station->getPosition() + float3(0, 0.2f, 0));
 						if (m_depositLogic.update(dt)) {
 							// store mineral
 							int count = 1;
-							if (Client::getInstance()->m_gameState == ClientGameState::offline) {
-								m_bankScore += count;
-								m_bagScore -= count;
-							}
-							else {
-								Client::getInstance()->depositMinerals(getClientId(), station->getStationId(), count);
-							}
+							if (m_playerState)
+								m_playerState->giveBankScore(count);
 						}
 					}
 					else {
@@ -952,100 +947,6 @@ void BotPlayer::forceAnimation(NetShared::AnimationEvent::AnimationType anim, bo
 	m_animated_character.setLooping(looping);
 }
 
-void BotPlayer::respawn()
-{
-	const std::vector<CaveCarver::StructurePoint>& points = getScene()->m_mc->getStructurePoints();
-	float3 randomPoint = points[rand() % (int)points.size()].pos;
-	setPosition(randomPoint);
-	m_dead = false;
-	m_sentRespawnMessage = false; // reset
-	if (Client::getInstance()->m_gameState == ClientGameState::offline) {
-		m_health = m_maxHealth;
-		m_bagScore = 0;
-	}
-}
-
-void BotPlayer::takeDamage(float damage)
-{
-	if (m_dead)
-		return; // cant take damage when dead
-	if (m_showDebugInfo)
-		std::cout << "Took " << damage << "damage!" << std::endl;
-	AudioController* ac = AudioController::getInstance();
-	Scene* scene = getScene();
-	// Take damage
-	m_health = max(m_health - damage, 0.f);
-
-	bool died = (m_health <= 0.f);
-	if (died)
-	{
-		onDeath();
-	}
-	else
-	{
-		m_takeDamageSound.setPosition(getBodyPosition());
-		m_takeDamageSound.play();
-		setAnimation(NetShared::AnimationEvent::AnimationType::TakeDamage, false);
-		m_waitForAnimation = true;
-
-		triggerFlightOrFight();
-	}
-
-	//Create damage particles (should work in theory)
-	std::shared_ptr<ParticleSystem> damageParticles = getScene()->createGameObject<ParticleSystem>();
-	damageParticles->setPosition(this->getBodyPosition());
-	damageParticles->loadPreset("playerDamage");
-	damageParticles->burst();
-	damageParticles->markForDeletion();
-}
-
-void BotPlayer::onDeath()
-{
-	m_dead = true;
-	m_respawnTimer = m_respawnTime;
-	// abort depositing
-	m_depositEffect.setIfDepositing(false);
-	m_depositLogic.reset();
-	// play death sound
-	m_deathSound.setPosition(getBodyPosition());
-	m_deathSound.play();
-	// play animation
-	forceAnimation(NetShared::AnimationEvent::AnimationType::Die, false);
-	m_waitForAnimation = true;
-
-	// Spawn shards
-	int score = Client::getInstance()->m_playerScoreInventory;
-
-	for (size_t i = 0; i < 5; i++)
-	{
-		// spawn mineral shard
-		Transformation shardTransform;
-		shardTransform.setPosition(getPosition() + getForward() * 0.01f);
-		shardTransform.lookTo(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
-		shardTransform.setScale(float3(1.f) * 1.5f);
-		std::shared_ptr<GameObject> object = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Shard, shardTransform.getPosition(), shardTransform.getRotation(), shardTransform.getScale());
-		MineralShard* shardPtr = static_cast<MineralShard*>(object.get());
-		std::string particleMeshName = Mineral::s_mineralParticles[rand() % Mineral::s_mineralParticles.size()];
-		float3 color = Mineral::s_mineralColors[rand() % Mineral::s_mineralColors.size()];
-		shardPtr->init(particleMeshName, color);
-		float3 force = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
-		force.Normalize();
-		force *= 2.f;
-		shardPtr->addForce(force);
-	}
-	// create drop and loose bag score
-	if (m_bagScore > 0)
-	{
-		if (Client::getInstance()->m_gameState == ClientGameState::offline) {
-			m_bagScore = 0;
-		}
-		else {
-			Client::getInstance()->createDrop(getClientId(), getBodyPosition(), m_bagScore / 2);
-			Client::getInstance()->addScore(getClientId(), -m_bagScore / 2); // remove bag score
-		}
-	}
-}
-
 void BotPlayer::onShapeHit(const physx::PxControllerShapeHit& hit)
 {
 	// remove velocity force against normal
@@ -1287,11 +1188,6 @@ float3 BotPlayer::getColor() const
 	return m_color;
 }
 
-bool BotPlayer::isDead() const
-{
-	return m_dead;
-}
-
 void BotPlayer::setPosition(float3 position)
 {
 	GameObject::setPosition(position);
@@ -1357,8 +1253,8 @@ void BotPlayer::onInitilization()
 		data.name = "bot";
 		TeamColors colors;
 		data.teamColor = colors.red;
-		data.maxHealth = m_maxHealth;
-		data.health = m_maxHealth;
+		data.maxHealth = 100.f;
+		data.health = 100.f;
 		data.scoreBank = 0;
 		data.scoreBag = 0;
 
@@ -1410,19 +1306,7 @@ void BotPlayer::update(double dt)
 		m_heldBombInstanceId = INSTANCE_ID_NULL;
 	}
 
-	if (m_dead) {
-		m_respawnTimer = max(m_respawnTimer - (float)dt, 0.f);
-		if (m_respawnTimer <= 0.f && !m_sentRespawnMessage) {
-			if (Client::getInstance()->m_gameState == ClientGameState::offline) {
-				respawn();
-			}
-			else {
-				Client::getInstance()->respawn(getClientId()); // request respawn (will set back health to 100%)
-				m_sentRespawnMessage = true;
-			}
-		}
-	}
-	else {
+	if (isAlive()) {
 		if (m_botEnabled) {
 			m_goalEvaluationTimer += (float)dt;
 			if (m_goalEvaluationTimer > m_goalEvaluationInterval || m_state == BotState::Idle) {
@@ -1506,7 +1390,7 @@ void BotPlayer::update(double dt)
 		BotPlayer::move(movement, (float)dt, filters);
 
 		// handle stuck logic
-		bool wantToMove = (m_botEnabled && !m_dead && m_pathfinding_index != -1);
+		bool wantToMove = (m_botEnabled && isAlive() && m_pathfinding_index != -1);
 		if (wantToMove) {
 			float actualMovementDist = (getPosition() - preMovePosition).Length();
 			m_stuckLogic_movement += actualMovementDist;
@@ -1553,7 +1437,7 @@ void BotPlayer::update(double dt)
 
 	{ // mineral bag
 		int desiredMineralBagIndex = 0;
-		if (m_bagScore > 49)
+		if (getBagScore() > 49)
 		{
 			desiredMineralBagIndex = 2;
 			m_mineralBagParticleSystem->setEmitingState(true); // start particle system
@@ -1571,7 +1455,7 @@ void BotPlayer::update(double dt)
 				}
 			}
 		}
-		else if (m_bagScore > 14)
+		else if (getBagScore() > 14)
 		{
 			desiredMineralBagIndex = 1;
 			m_mineralBagParticleSystem->setEmitingState(false); // end particle system
@@ -1594,6 +1478,15 @@ void BotPlayer::update(double dt)
 		depositEffectPos = float3::Transform(depositEffectPos, m_animated_character.getMatrix());
 		m_depositEffect.setPosition(depositEffectPos);
 		m_depositEffect.update(dt);
+
+		// Sync
+		if (m_previousDepositState != m_depositEffect.isDepositing()) {
+			m_previousDepositState = m_depositEffect.isDepositing();
+			if (m_playerState) {
+				// Note: Ensure not to spam call every frame
+				m_playerState->syncDepositEffect(m_depositEffect.isDepositing(), m_depositEffect.getTarget());
+			}
+		}
 	}
 
 	{ // network sync
@@ -1612,7 +1505,7 @@ void BotPlayer::update(double dt)
 		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::PlayerData_UDP, clientInfo, reliable); // not reliable
 	}
 
-	if (!m_dead) { // check for mineral drop
+	if (isAlive()) { // check for mineral drop
 		const std::vector<std::shared_ptr<MineralDrop>>* mineraldrop = getScene()->getGameObjects<MineralDrop>();
 		for (int m = 0; m < mineraldrop->size(); m++)
 		{
@@ -1626,7 +1519,7 @@ void BotPlayer::update(double dt)
 	}
 
 	// Dead bodies shall not be sticky
-	if (m_dead) {
+	if (!isAlive()) {
 		Taggable::attachTag(Taggable::Tag_NotSticky);
 	}
 	else {
@@ -1639,10 +1532,10 @@ void BotPlayer::imgui_properties()
 	ImGui::Text(("Name: " + m_name).c_str());
 	ImGui::Text("ClientId: %i", m_clientId);
 	ImGui::Text("State: %i", m_state);
-	ImGui::Text("Dead: %i", m_dead);
-	ImGui::Text("Health: %i/%i", (int)m_health, (int)m_maxHealth);
-	ImGui::Text("BagScore: %i", m_bagScore);
-	ImGui::Text("BankScore: %i", m_bankScore);
+	ImGui::Text("Dead: %i", !isAlive());
+	ImGui::Text("Health: %i/%i", (int)getHealth(), (int)getMaxHealth());
+	ImGui::Text("BagScore: %i", getBagScore());
+	ImGui::Text("BankScore: %i", getBankScore());
 	if (ImGui::TreeNode("Details")) {
 		if (ImGui::Button("Go To Bot")) {
 			// force player/camera to position
@@ -1678,26 +1571,6 @@ void BotPlayer::imgui_properties()
 	}
 }
 
-void BotPlayer::updateFromEnemyData(const Enemy& data)
-{
-	if (isHost())
-		return; // only host should run this
-	// update health
-	float healthDiff = data.health - m_health;
-	if (healthDiff < 0)
-		takeDamage(abs(healthDiff));
-
-	// respawn logic
-	if (m_dead && data.health > 0.f) {
-		respawn();
-		m_health = data.health;
-	}
-
-	// update bag/bank score
-	m_bagScore = data.scoreInventory;
-	m_bankScore = data.scoreBank;
-}
-
 void BotPlayer::onHealthChanged(float previousHealth)
 {
 	float damage = previousHealth - getHealth();
@@ -1705,15 +1578,8 @@ void BotPlayer::onHealthChanged(float previousHealth)
 		std::cout << "Took " << damage << "damage!" << std::endl;
 	AudioController* ac = AudioController::getInstance();
 	Scene* scene = getScene();
-	// Take damage
-	m_health = getHealth();
 
-	m_dead = !isAlive();
-	if (m_dead)
-	{
-		onDeath();
-	}
-	else
+	if (isAlive())
 	{
 		m_takeDamageSound.setPosition(getBodyPosition());
 		m_takeDamageSound.play();
@@ -1732,14 +1598,45 @@ void BotPlayer::onHealthChanged(float previousHealth)
 
 }
 
-void BotPlayer::onBagChanged(int previousBag)
+void BotPlayer::onDeath()
 {
-	m_bagScore = getBagScore();
+	// abort depositing
+	m_depositEffect.setIfDepositing(false);
+	m_depositLogic.reset();
+	// play death sound
+	m_deathSound.setPosition(getBodyPosition());
+	m_deathSound.play();
+	// play animation
+	forceAnimation(NetShared::AnimationEvent::AnimationType::Die, false);
+	m_waitForAnimation = true;
+
+	// Spawn shards
+	int score = Client::getInstance()->m_playerScoreInventory;
+
+	for (size_t i = 0; i < 5; i++)
+	{
+		// spawn mineral shard
+		Transformation shardTransform;
+		shardTransform.setPosition(getPosition() + getForward() * 0.01f);
+		shardTransform.lookTo(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
+		shardTransform.setScale(float3(1.f) * 1.5f);
+		std::shared_ptr<GameObject> object = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Shard, shardTransform.getPosition(), shardTransform.getRotation(), shardTransform.getScale());
+		MineralShard* shardPtr = static_cast<MineralShard*>(object.get());
+		std::string particleMeshName = Mineral::s_mineralParticles[rand() % Mineral::s_mineralParticles.size()];
+		float3 color = Mineral::s_mineralColors[rand() % Mineral::s_mineralColors.size()];
+		shardPtr->init(particleMeshName, color);
+		float3 force = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
+		force.Normalize();
+		force *= 2.f;
+		shardPtr->addForce(force);
+	}
 }
 
-void BotPlayer::onBankChanged(int previousBank)
+void BotPlayer::onRespawn()
 {
-	m_bankScore = getBankScore();
+	const std::vector<CaveCarver::StructurePoint>& points = getScene()->m_mc->getStructurePoints();
+	float3 randomPoint = points[rand() % (int)points.size()].pos;
+	setPosition(randomPoint);
 }
 
 BotPlayer::BotPlayer(ClientID clientId, std::string name, float3 color) :

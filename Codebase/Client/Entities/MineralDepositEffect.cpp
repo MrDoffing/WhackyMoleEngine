@@ -25,6 +25,16 @@ float3 MineralDepositEffect::calcThrow(float3 source, float3 target, float gravi
 	return float3(horizontalVelocity.x, v, horizontalVelocity.z);
 }
 
+bool MineralDepositEffect::isDepositing() const
+{
+	return m_depositing;
+}
+
+float3 MineralDepositEffect::getTarget() const
+{
+	return m_target;
+}
+
 void MineralDepositEffect::setIfDepositing(bool state)
 {
 	m_depositing = state;

@@ -169,7 +169,6 @@ public:
 	void depositMinerals(ClientID cidClaimer, int bankId, int nrOfMinerals);
 	void createDrop(ClientID clientId, float3 pos, int score);
 	void removeDrop(ClientID cidReceiver, NetworkID id);
-	void respawn(ClientID clientId);
 
 	//Grapple functions
 	void startGrapple(bool state, float3 pos, float3 dir);

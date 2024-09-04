@@ -28,9 +28,7 @@ private:
 	float m_timer = 1.f;
 	float m_health = 0.f;
 
-	int m_scoreInv = 0;
 	MineralDepositEffect m_depositEffect;
-	float m_timeSinceDeposit = 99.0f;
 
 	float3 m_targetPos = float3(0, 0, 0);
 	Quaternion m_targetRot;
@@ -99,8 +97,6 @@ public:
 	void setTargetRotation(Quaternion rotation);
 	void jumpToPos(float3 pos);
 
-	void setScoreInv(int score);
-
 	void setAnimation(NetShared::AnimationEvent animation);
 
 	void startDigAnimation();
@@ -120,5 +116,7 @@ public:
 	void onHealthChanged(float previousHealth) override;
 	void onBagChanged(int previousBag)  override;
 	void onBankChanged(int previousBank) override;
-
+	void onDeath() override;
+	void onRespawn() override;
+	void onRegenerate(bool isStarting) override;
 };
