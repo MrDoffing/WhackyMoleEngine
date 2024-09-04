@@ -44,8 +44,8 @@ void DepositStation::closeStation()
 
 	if (m_withinDistance)
 		m_depositCloseSound.play();
-
-	if (Client::getInstance()->isHost())
+	
+	if (Client::getInstance()->getGameConnectionType() == GameConnectionType::Host)
 		m_nrOfDroppedShards = 0;
 
 	DepositActiveEvent UIevent;
@@ -450,7 +450,7 @@ void DepositStation::update(double dt)
 
 	// Calculate distance from player to deposit
 	float depositDistance = DirectX::SimpleMath::Vector3::Distance(SceneItem::getScene()->getPlayer().getPosition(), this->getPosition());
-	int mineralsInventory = Client::getInstance()->m_playerScoreInventory;
+	int mineralsInventory = SceneItem::getScene()->getPlayer().getBagScore();
 
 	if (m_active && depositDistance <= m_stationRadius)
 	{
@@ -465,7 +465,7 @@ void DepositStation::update(double dt)
 		{
 			if (!m_depositing && mineralsInventory > 0)
 			{
-				m_originalInventory = Client::getInstance()->m_playerScoreInventory;
+				m_originalInventory = SceneItem::getScene()->getPlayer().getBagScore();
 				m_depositing = true;
 				this->sendInteractUIEvent();
 			}
@@ -484,7 +484,7 @@ void DepositStation::update(double dt)
 				m_depositNumber++;
 				this->sendInteractUIEvent();
 				m_depositPointSound.play();
-				Client::getInstance()->depositMinerals(Client::getInstance()->getClientId(), this->getStationId(), 1);
+				SceneItem::getScene()->getPlayer().giveBankScore(1);
 			}
 
 			if (m_depositNumber > m_originalInventory)

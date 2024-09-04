@@ -92,7 +92,7 @@ public: /* FUNCTION */
 	int getBagScore() const override;
 	void giveBagScore(int score) override;
 	int getBankScore() const override;
-	void giveBankScore(int score);
+	void giveBankScore(int score) override;
 	bool isAlive() const override;
 	void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback) override;
 	/* ----------------- */
