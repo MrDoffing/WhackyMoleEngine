@@ -15,10 +15,10 @@ void DrillTool::_update(double dt)
 	float3 localShake = float3::Zero;
 
 	// Update sound positions
-	m_drillIdle.setPosition(getPosition());
-	m_drillActive.setPosition(getPosition());
-	m_drillWindUp.setPosition(getPosition());
-	m_drillWindDown.setPosition(getPosition());
+	m_drillIdle.setPosition(m_linkedScene->getPlayer().getPosition());
+	m_drillActive.setPosition(m_linkedScene->getPlayer().getPosition());
+	m_drillWindUp.setPosition(m_linkedScene->getPlayer().getPosition());
+	m_drillWindDown.setPosition(m_linkedScene->getPlayer().getPosition());
 
 	// update state
 	switch (m_state)

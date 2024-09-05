@@ -14,7 +14,7 @@
 		},
 		"muffle" : 
 		{
-			"minPitch" : 0.0,
+			"minPitch" : 1.0,
 			"minVolume" : 0.0
 		}
 	},
