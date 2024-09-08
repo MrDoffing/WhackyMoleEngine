@@ -31,15 +31,14 @@ InstanceID MagneticThrower::createDynamite() const
 	float3 dynamitePos = calcThrowPos();
 	std::shared_ptr<GameObject> bombPtr = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_MagneticBomb, dynamitePos);
 	MagneticBomb* heldDynamitePtr = static_cast<MagneticBomb*>(bombPtr.get());
-	heldDynamitePtr->init(Client::getInstance()->getClientId());
 
+	heldDynamitePtr->init(Client::getInstance()->getClientId());
 	heldDynamitePtr->physicsActive(false);
 	heldDynamitePtr->setRotation(getRotation());
 	heldDynamitePtr->setPosition(dynamitePos);
 	heldDynamitePtr->setHeld(true);
 	heldDynamitePtr->setColor(Client::getInstance()->m_playerColor);
 
-	heldDynamitePtr->ignite();
 	return heldDynamitePtr->getID();
 }
 
@@ -50,10 +49,9 @@ void MagneticThrower::updateHeldDynamite(std::shared_ptr<GameObject>& heldDynami
 
 	heldDynamite->setRotation(getRotation());
 	heldDynamite->setPosition(calcThrowPos());
-
 }
 
-void MagneticThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite) const
+void MagneticThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite)
 {
 	if (heldDynamite.get() == nullptr)
 		return;
@@ -67,6 +65,18 @@ void MagneticThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite) c
 	heldDynamitePtr->setPosition(calcThrowPos());
 	heldDynamitePtr->addForce(throwVec * 600.0f);
 	heldDynamitePtr->setColor(Client::getInstance()->m_playerColor);
+
+	// Clear held dynamite
+	m_heldDynamiteInstanceID = INSTANCE_ID_NULL;
+}
+
+void MagneticThrower::igniteDynamite(std::shared_ptr<GameObject>& heldDynamite)
+{
+	if (heldDynamite.get() == nullptr)
+		return;
+	m_heldIgnited = true;
+	MagneticBomb* heldDynamitePtr = static_cast<MagneticBomb*>(heldDynamite.get());
+	heldDynamitePtr->ignite();
 }
 
 void MagneticThrower::_draw(const float4x4& matrix)
@@ -75,6 +85,9 @@ void MagneticThrower::_draw(const float4x4& matrix)
 
 void MagneticThrower::_update(double dt)
 {
+	if (!SceneItem::isLinked())
+		return;
+
 	m_throwCooldown.update();
 
 	// Dispatch throw cooldown
@@ -82,31 +95,48 @@ void MagneticThrower::_update(double dt)
 	BombCooldownEvent event;
 	event.percentage = (holdingDynamite ? 1.f : m_throwCooldown.getFrac());
 	event.dispatch();
+
+	// set visibility of bomb
+	std::shared_ptr<GameObject> heldDynamite = getScene()->getGameObject(m_heldDynamiteInstanceID);
+	if (heldDynamite)
+	{
+		// update bomb
+		updateHeldDynamite(heldDynamite);
+		heldDynamite->setVisibility(ExplosionTool::isEquipped());
+	}
 }
 
 void MagneticThrower::onUnequipped()
 {
-	reset();
+	if (!SceneItem::isLinked())
+		return;
+	std::shared_ptr<GameObject> heldDynamite = getScene()->getGameObject(m_heldDynamiteInstanceID);
+
+	bool isIgnited = (heldDynamite && m_heldIgnited);
+	if (isIgnited) {
+		throwDynamite(heldDynamite);
+	}
 }
 
 void MagneticThrower::updateInteraction(double dt)
 {
 	if (!SceneItem::isLinked())
 		return;
+	// create held bomb if ready to throw
+	if (mayThrow() && m_heldDynamiteInstanceID == INSTANCE_ID_NULL)
+	{
+		m_heldDynamiteInstanceID = createDynamite();
+		m_heldIgnited = false;
+	}
 
 	std::shared_ptr<GameObject> heldDynamite = getScene()->getGameObject(m_heldDynamiteInstanceID);
 	const bool isThrown = heldDynamite.get() && Controls::controlReleased(Controls::PRIMARY);
-	const bool explodedBeforeThrow = m_heldDynamiteInstanceID != INSTANCE_ID_NULL && heldDynamite.get() == nullptr;	
+	const bool explodedBeforeThrow = m_heldDynamiteInstanceID != INSTANCE_ID_NULL && heldDynamite.get() == nullptr;
 
 	// Initiate throw
 	if (mayThrow() && Controls::controlPressed(Controls::PRIMARY))
 	{
-		m_heldDynamiteInstanceID = createDynamite();
-	}
-	// Cook dynamite
-	else if (heldDynamite.get() && Controls::controlDown(Controls::PRIMARY))
-	{
-		updateHeldDynamite(heldDynamite);
+		igniteDynamite(heldDynamite);
 	}
 	// Throw dynamite
 	else if (isThrown || explodedBeforeThrow)
@@ -115,29 +145,28 @@ void MagneticThrower::updateInteraction(double dt)
 		m_throwCooldown.consume();
 		// Throw dynamite
 		throwDynamite(heldDynamite);
-
-		// Clear held dynamite
-		m_heldDynamiteInstanceID = INSTANCE_ID_NULL;
 	}
+
 }
 
 void MagneticThrower::reset()
 {
-	if (!SceneItem::isLinked())
-		return;
-	Scene& scene = *getScene();
+	//if (!SceneItem::isLinked())
+	//	return;
+	//Scene& scene = *getScene();
 
-	if (m_heldDynamiteInstanceID != INSTANCE_ID_NULL) 
-	{
-		std::shared_ptr<GameObject> heldDynamite = scene.getGameObject(m_heldDynamiteInstanceID);
-		if (heldDynamite.get())
-			throwDynamite(heldDynamite);
-	}
-	m_heldDynamiteInstanceID = INSTANCE_ID_NULL;
-	m_throwCooldown.consume();
+	//if (m_heldDynamiteInstanceID != INSTANCE_ID_NULL) 
+	//{
+	//	std::shared_ptr<GameObject> heldDynamite = scene.getGameObject(m_heldDynamiteInstanceID);
+	//	if (heldDynamite.get())
+	//		throwDynamite(heldDynamite);
+	//}
+	//m_heldDynamiteInstanceID = INSTANCE_ID_NULL;
+	//m_throwCooldown.consume();
 }
 
 MagneticThrower::MagneticThrower()
 	: ExplosionTool(ExplosionToolType::MagneticBomb)
 {
+	m_heldDynamiteInstanceID = createDynamite();
 }
