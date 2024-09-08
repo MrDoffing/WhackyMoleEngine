@@ -118,10 +118,18 @@ void DynamiteThrower::_update(double dt)
 	event.percentage = (holdingDynamite ? 1.f : m_throwTimer / m_throwCooldown);
 	event.dispatch();
 
-	// set visibility of bomb
+	// create held bomb if ready to throw
+	if (mayThrow() && m_heldDynamiteInstanceID == INSTANCE_ID_NULL) {
+		m_heldDynamiteInstanceID = createDynamite();
+	}
+
+	// update bomb
 	std::shared_ptr<GameObject> heldDynamite = getScene()->getGameObject(m_heldDynamiteInstanceID);
 	if (heldDynamite)
+	{
+		updateHeldDynamite(heldDynamite);
 		heldDynamite->setVisibility(ExplosionTool::isEquipped());
+	}
 }
 
 void DynamiteThrower::onUnequipped()
@@ -139,23 +147,16 @@ void DynamiteThrower::updateInteraction(double dt)
 {
 	if (!SceneItem::isLinked())
 		return;
+	if (IO::get()->getMouseMode() != DirectX::Mouse::MODE_RELATIVE)	// in menu
+		return;
 	Scene& scene = *getScene();
 
 	std::shared_ptr<GameObject> heldDynamite = scene.getGameObject(m_heldDynamiteInstanceID);
 	bool explodedBeforeThrow = (m_heldDynamiteInstanceID != INSTANCE_ID_NULL && heldDynamite.get() == nullptr);
 
-	// create held bomb if ready to throw
-	if (mayThrow() && m_heldDynamiteInstanceID == INSTANCE_ID_NULL) {
-		m_heldDynamiteInstanceID = createDynamite();
-	}
 	// Initiate throw
 	if (mayThrow() && Controls::controlDown(Controls::PRIMARY) && !m_heldIgnited) {
 		igniteDynamite(heldDynamite);
-	}
-	// update dynamite
-	if (heldDynamite.get())
-	{
-		updateHeldDynamite(heldDynamite);
 	}
 	// Throw dynamite
 	bool isThrown = (heldDynamite.get() && Controls::controlReleased(Controls::PRIMARY));

@@ -96,7 +96,14 @@ void MagneticThrower::_update(double dt)
 	event.percentage = (holdingDynamite ? 1.f : m_throwCooldown.getFrac());
 	event.dispatch();
 
-	// set visibility of bomb
+	// create held bomb if ready to throw
+	if (mayThrow() && m_heldDynamiteInstanceID == INSTANCE_ID_NULL)
+	{
+		m_heldDynamiteInstanceID = createDynamite();
+		m_heldIgnited = false;
+	}
+
+	// update bomb
 	std::shared_ptr<GameObject> heldDynamite = getScene()->getGameObject(m_heldDynamiteInstanceID);
 	if (heldDynamite)
 	{
@@ -122,12 +129,8 @@ void MagneticThrower::updateInteraction(double dt)
 {
 	if (!SceneItem::isLinked())
 		return;
-	// create held bomb if ready to throw
-	if (mayThrow() && m_heldDynamiteInstanceID == INSTANCE_ID_NULL)
-	{
-		m_heldDynamiteInstanceID = createDynamite();
-		m_heldIgnited = false;
-	}
+	if (IO::get()->getMouseMode() != DirectX::Mouse::MODE_RELATIVE)  // in menu
+		return;
 
 	std::shared_ptr<GameObject> heldDynamite = getScene()->getGameObject(m_heldDynamiteInstanceID);
 	const bool isThrown = heldDynamite.get() && Controls::controlReleased(Controls::PRIMARY);
@@ -146,7 +149,6 @@ void MagneticThrower::updateInteraction(double dt)
 		// Throw dynamite
 		throwDynamite(heldDynamite);
 	}
-
 }
 
 void MagneticThrower::reset()
