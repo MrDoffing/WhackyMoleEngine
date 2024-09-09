@@ -35,8 +35,8 @@ MagneticBomb::MagneticBomb() : GameObject(Identifier::GetClassID<MagneticBomb>()
 
 	m_flashPoint = 0.5f;
 
-	m_mesh.load("Bomb.fbx");
-	m_mesh.setScale(m_scale);
+	m_mesh.load("MagneticBomb.fbx");
+	m_mesh.setScale(m_scale * 0.5f);
 
 	m_fuse.load("Bomb_fuse.fbx");
 	m_fuse.setPosition(m_fuseOffset);
@@ -123,7 +123,6 @@ float3 MagneticBomb::calcColor()
 void MagneticBomb::_draw(const float4x4& matrix)
 {
 	m_mesh.draw(matrix);
-	m_fuse.draw(matrix);
 
 	if (m_state == State::Exploded || m_state == State::Gather)
 	{
@@ -163,6 +162,17 @@ void MagneticBomb::_draw(const float4x4& matrix)
 			}
 			batch.draw();
 		}
+	}
+	else
+	{
+		constexpr float minVal = 0.065;
+		constexpr float maxVal = 0.073;
+		constexpr float speed = 3.f;
+
+		float scaleVal = Map(1.f - abs(sin(m_holdFieldTime * speed)), 0.f, 1.f, minVal, maxVal);
+		float4x4 smallMatrix = float4x4::CreateScale(scaleVal);
+
+		Graphics::getInstance()->debugDraw_magneticField("smoothsphere.fbx", smallMatrix * matrix, float3(0.6, 0.5, 1.f) * 0.3);
 	}
 }
 
@@ -219,6 +229,7 @@ void MagneticBomb::ignite(float detonationTime)
 void MagneticBomb::update(double dt)
 {
 	NetworkObjectIdentifier::collectMessages();
+	m_holdFieldTime += dt;
 	if (isHost())
 	{
 		if (isPhysicsActive())

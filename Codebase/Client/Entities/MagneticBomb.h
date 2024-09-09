@@ -32,7 +32,7 @@ private:
 
 	const float m_meshRadius = 0.12f; // radius of bomb mesh (non-scaled) for physics
 	const float m_scale = 0.6f; // internal scale of object
-
+	float m_holdFieldTime = 0.f;
 	float3 m_targetPos = float3(0, 0, 0);
 
 
