@@ -16,17 +16,16 @@
 
 void MagneticBomb::setHeld(bool held)
 {
-	if (m_state == State::Held && held == false)
-	{
-		// transition to projectile
-		m_state = State::Projectile;
-	}
-
 	if (isHost()) {
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::IsHeld, ClientToServer::Clients);
 		msg << held;
 		msg.send();
 	}
+}
+
+MagneticBomb::State MagneticBomb::getState() const
+{
+	return m_state;
 }
 
 MagneticBomb::MagneticBomb() : GameObject(Identifier::GetClassID<MagneticBomb>(), PhysicsType::Dynamic)
@@ -38,10 +37,6 @@ MagneticBomb::MagneticBomb() : GameObject(Identifier::GetClassID<MagneticBomb>()
 	m_mesh.load("MagneticBomb.fbx");
 	m_mesh.setScale(m_scale * 0.5f);
 
-	m_fuse.load("Bomb_fuse.fbx");
-	m_fuse.setPosition(m_fuseOffset);
-	m_fuse.setScale(m_scale);
-
 	m_explosionSound.setSound("magneticField");
 	m_fuseSound.setSound("fuse");
 
@@ -50,14 +45,6 @@ MagneticBomb::MagneticBomb() : GameObject(Identifier::GetClassID<MagneticBomb>()
 	m_flashColor = float3(1.0f, 0.25f, 0.25f);
 
 	Taggable::attachTag(Tag::Tag_Pushable);
-}
-
-MagneticBomb::~MagneticBomb()
-{
-	if (m_fuseParticles.get()) {
-		m_fuseParticles->setEmitingState(false); // stop emitting
-		m_fuseParticles->markForDeletion();
-	}
 }
 
 void MagneticBomb::setMeshName(std::string name)
@@ -204,13 +191,11 @@ void MagneticBomb::init(ClientID clientIdOwner)
 
 void MagneticBomb::ignite()
 {
+	m_state = State::Ignited;
 	m_stateTimer.start(m_detonationCountdown);
 
 	m_fuseSound.setPosition(getPosition());
 	m_fuseSound.play();
-
-	m_fuseParticles = getScene()->createGameObject<ParticleSystem>();
-	m_fuseParticles->loadPreset("bombFuse");
 
 	if (isHost())
 	{
@@ -229,7 +214,6 @@ void MagneticBomb::ignite(float detonationTime)
 void MagneticBomb::update(double dt)
 {
 	NetworkObjectIdentifier::collectMessages();
-	m_holdFieldTime += dt;
 	if (isHost())
 	{
 		if (isPhysicsActive())
@@ -263,14 +247,14 @@ void MagneticBomb::update(double dt)
 
 	switch (m_state)
 	{
-	case State::Held:
+	case State::Idle:
 	{
-		updateHeld(dt);
+		updateIdle(dt);
 		break;
 	}
-	case State::Projectile:
+	case State::Ignited:
 	{
-		updateProjectile(dt);
+		updateIgnited(dt);
 		break;
 	}
 	case State::Exploded:
@@ -374,8 +358,6 @@ void MagneticBomb::updateFlash()
 	{
 		m_currentColor = m_flashColor;
 		m_flashTimer.start();
-		if (m_state == State::Held)
-			GP::getInstance()->startBombFuseVibration();
 	}
 	m_mesh.setColor(m_currentColor);
 }
@@ -488,32 +470,21 @@ float MagneticBomb::getTickDamage() const
 	return m_blastDamage * m_tickDamageTimer.getDuration();
 }
 
-void MagneticBomb::updateHeld(float dt)
+void MagneticBomb::updateIdle(float dt)
 {
-	m_stateTimer.update();
-	updateFlash();
-	updateFuse();
-
-	if (m_stateTimer.getTriggered())
-	{
-		m_state = State::Exploded;
-		explode();
-	}
+	m_holdFieldTime += dt;
 }
 
-void MagneticBomb::updateProjectile(float dt)
+void MagneticBomb::updateIgnited(float dt)
 {
 	m_stateTimer.update();
 	updateFlash();
-	updateFuse();
 
 	if (m_stateTimer.getTriggered())
 	{
 		m_state = State::Exploded;
 		explode();
 	}
-	// plan: check for bounce? visual cues etc.
-	// maybe not stay identical 
 }
 
 void MagneticBomb::updateExploded(float dt)
@@ -595,25 +566,6 @@ void MagneticBomb::updateGather(float dt)
 
 	if (m_stateTimer.update())
 		markForDeletion();
-}
-
-void MagneticBomb::updateFuse()
-{
-	// fuse updating
-	float lerpFactor = m_stateTimer.getTimeFrac();
-	m_fuse.setPosition(Lerp(m_fuseOffset, m_fuseOffset2, lerpFactor));
-	m_fuse.setRotation(Lerp(DirectX::SimpleMath::Quaternion(), m_fuseRotOffset, lerpFactor));
-	m_fuseSound.setPosition(getPosition());
-
-	// fuse particles
-	if (m_fuseParticles.get()) {
-		float4x4 fuseTipMatrix = float4x4::CreateTranslation(m_fuseTipOffset) * m_fuse.getMatrix() * getMatrix();
-		float3 fuseTipPosition = float3::Transform(float3::Zero, fuseTipMatrix);
-		float3 fuseTipNormal = float3::TransformNormal(float3(1, 0, 0), fuseTipMatrix.Transpose().Invert());
-		fuseTipNormal.Normalize();
-		m_fuseParticles->setPosition(fuseTipPosition);
-		m_fuseParticles->lookTo(fuseTipNormal);
-	}
 }
 
 // make field expand and retract as "explosion" starts and ends

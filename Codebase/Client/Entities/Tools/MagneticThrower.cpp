@@ -74,9 +74,12 @@ void MagneticThrower::igniteDynamite(std::shared_ptr<GameObject>& heldDynamite)
 {
 	if (heldDynamite.get() == nullptr)
 		return;
-	m_heldIgnited = true;
 	MagneticBomb* heldDynamitePtr = static_cast<MagneticBomb*>(heldDynamite.get());
-	heldDynamitePtr->ignite();
+	if (heldDynamitePtr->getState() == MagneticBomb::State::Idle)
+	{
+		m_heldIgnited = true;
+		heldDynamitePtr->ignite();
+	}
 }
 
 void MagneticThrower::_draw(const float4x4& matrix)
@@ -137,7 +140,7 @@ void MagneticThrower::updateInteraction(double dt)
 	const bool explodedBeforeThrow = m_heldDynamiteInstanceID != INSTANCE_ID_NULL && heldDynamite.get() == nullptr;
 
 	// Initiate throw
-	if (mayThrow() && Controls::controlPressed(Controls::PRIMARY))
+	if (mayThrow() && Controls::controlDown(Controls::PRIMARY))
 	{
 		igniteDynamite(heldDynamite);
 	}
@@ -146,6 +149,7 @@ void MagneticThrower::updateInteraction(double dt)
 	{
 		// Start throw cooldown
 		m_throwCooldown.consume();
+		igniteDynamite(heldDynamite);		// in case missed 
 		// Throw dynamite
 		throwDynamite(heldDynamite);
 	}
