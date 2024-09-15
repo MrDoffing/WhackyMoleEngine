@@ -12,13 +12,14 @@ class Mineral;
 
 class MagneticBomb : public GameObject
 {
-private:
-	enum class State {		// Can go Held -> Exploded if not thrown in time.
-		Held,
-		Projectile,
+public:
+	enum class State {		// Can go Idle -> Exploded if not thrown in time.
+		Idle,
+		Ignited,
 		Exploded,
 		Gather,
 	};
+private:
 	enum class InternalMessage {
 		Init,
 		Ignite,
@@ -32,7 +33,7 @@ private:
 
 	const float m_meshRadius = 0.12f; // radius of bomb mesh (non-scaled) for physics
 	const float m_scale = 0.6f; // internal scale of object
-
+	float m_holdFieldTime = 0.f;
 	float3 m_targetPos = float3(0, 0, 0);
 
 
@@ -53,14 +54,6 @@ private:
 	const float m_syncInterval = 1.f / 15.f;
 	CountdownTimer m_syncTimer{ m_syncInterval , true, true };
 
-	// fuse
-	DrawableMesh m_fuse;
-	std::shared_ptr<ParticleSystem> m_fuseParticles;
-	const float3 m_fuseOffset = float3(0, 0.135f, 0) * m_scale;
-	const float3 m_fuseOffset2 = float3(0, 0.028f, 0) * m_scale;
-	const DirectX::SimpleMath::Quaternion m_fuseRotOffset = DirectX::SimpleMath::Quaternion::CreateFromAxisAngle(float3(0, 0, 1), 54.5f / 180.f * float(M_PI));
-	const float3 m_fuseTipOffset = float3(0.0895f, 0.195f, 0.01f) - m_fuseOffset / m_scale;
-
 	// Sounds
 	SoundEntity m_explosionSound;
 	SoundEntity m_fuseSound;
@@ -74,7 +67,7 @@ private:
 	CountdownTimer m_stateTimer;
 	CountdownTimer m_tickDamageTimer{ 0.25f, true };
 	CountdownTimer m_damageVisualCueTimer{ 0.2f };
-	State m_state = State::Held;
+	State m_state = State::Idle;
 	const float m_gatherRadius = 0.3f;
 	std::vector<std::weak_ptr<Mineral>> m_targetMinerals;
 	float3 m_colorFromMinerals = {};
@@ -90,12 +83,11 @@ private:
 	void applyPlayerTickDamage();
 	float getTickDamage() const;
 
-	void updateHeld(float dt);
-	void updateProjectile(float dt);
+	void updateIdle(float dt);
+	void updateIgnited(float dt);
 	void updateExploded(float dt);
 	void updateGather(float dt);
 
-	void updateFuse();
 	float calcFieldScale() const;
 	float3 calcColor();
 protected:
@@ -117,7 +109,7 @@ public:
 	void ignite(float detonationTime);
 	void ignite();
 	void setHeld(bool held);
-
+	State getState() const;
 	float getFuseTimer() const;
 	float getDetonationTime() const;
 	bool getExploded() const;
@@ -127,6 +119,6 @@ public:
 	ClientID getOwner() const;
 
 	MagneticBomb();
-	~MagneticBomb();
+	~MagneticBomb() = default;
 };
 

@@ -30,7 +30,8 @@ struct v2p
     float3 vNormal : NORMAL;
     float visibility : VISIBILITY;
     float3 color : COLOR;
-    float3 toCamera : TOCAMERA;    
+    float3 toCamera : TOCAMERA;   
+    float scale : SCALE;
 };
 
 cbuffer camProps : register(b0)
@@ -46,6 +47,17 @@ cbuffer camBuffer : register(b1)
 cbuffer global : register(b13)
 {
     GlobalBuffer cb_global;
+}
+
+float3 ExtractScale(float4x4 worldMatrix)
+{
+    // Extract the scale from the X, Y, and Z axes of the world matrix
+    float3 scale;
+    scale.x = length(worldMatrix[0].xyz);
+    //scale.y = length(worldMatrix[1].xyz);
+    //scale.z = length(worldMatrix[2].xyz);
+    
+    return scale;
 }
 
 v2p main(VertexInput ip, materialColor ipMat, PerInstance instanceData)
@@ -67,11 +79,13 @@ v2p main(VertexInput ip, materialColor ipMat, PerInstance instanceData)
     
     float3 toPoint = output.wPos - cb_camProps.position.xyz;
     toPoint = normalize(toPoint);
+    worldNormal = normalize(worldNormal);
     output.toCamera = -toPoint;
     output.visibility = dot(worldNormal, toPoint);
     
     // todo: color and stuff?
     output.color = instanceData.color;
     
+    output.scale = ExtractScale(instanceData.worldMatrix).x;    
     return output;
 }
