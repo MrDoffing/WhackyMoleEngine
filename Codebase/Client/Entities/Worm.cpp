@@ -27,9 +27,9 @@ void Worm::onInitilization()
 	setSpeed(WormState::Idle);
 
 	m_sound_bugDeath.setSound("bugDeath");
-	m_sound_bugEating.setSound("bugEating");
+	m_sound_bugEating.setSound("LarryEating");
 	m_sound_bugAttack.setSound("bugAttack");
-	m_sound_bugDig.setSound("bugDig");
+	m_sound_bugDig.setSound("LarryDig");
 	m_sound_bugTakeDamage.setSound("bugTakeDamage");
 }
 
@@ -1344,7 +1344,7 @@ void Worm::BodyPiece::setup()
 {
 	mesh.load("bugBody.fbx");
 
-	m_sound_bugStep.setSound("bugStep");
+	m_sound_bugStep.setSound("LarryStep");
 
 	for (size_t iLeg = 0; iLeg < 2; iLeg++)
 	{
