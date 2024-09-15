@@ -344,8 +344,8 @@ void PlayerClient::update(double dt)
 			{
 				Controls::setUsingGamePad(true);
 				float controllerRotationSpeed = float(dt) * 6.0f * gp->getControllerSensitivity();
-				rotation.y += (gp->rightStickX() * controllerRotationSpeed);
-				rotation.x += (gp->rightStickY() * -controllerRotationSpeed);
+				rotation.y += (gp->rightStickX() * abs(gp->rightStickX()) * controllerRotationSpeed);
+				rotation.x += (gp->rightStickY() * abs(gp->rightStickY()) * -controllerRotationSpeed);
 			}
 
 			rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);

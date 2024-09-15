@@ -577,6 +577,8 @@ void PlayState::update(double dt)
 
 		if (m_inPauseMenu)
 		{
+			m_pauseMenu.update();
+
 			if (m_pauseMenu.settingsButtonPressed())
 			{
 				if (Client::getInstance()->m_gameState == ClientGameState::inGame)

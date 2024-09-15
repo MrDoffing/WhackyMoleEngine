@@ -380,8 +380,11 @@ void LobbyListUIState::update(double dt)
 		}
 	}
 
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
+	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
+		m_backButton->setGamepadDown(true);
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
 	{
+		m_backButton->setGamepadDown(false);
 		pop_one(false);
 	}
 
@@ -415,7 +418,10 @@ void LobbyListUIState::update(double dt)
 		// update join button
 		int lobbySelection = m_serverList_scrollableList->getSelectedIndex();
 		m_serverList_joinButton->setVisibility(lobbySelection != -1);
-		if (m_serverList_joinButton->checkMouseClick()) {
+		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+			m_serverList_joinButton->setGamepadDown(true);
+		if (m_serverList_joinButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::A)) {
+			m_serverList_joinButton->setGamepadDown(false);
 			if (lobbySelection != -1) {
 				NetShared::LobbyInfo lobby = m_lobbyListItems[lobbySelection]->getlobbyInfo();
 				if (lobby.inLobby)
@@ -426,6 +432,10 @@ void LobbyListUIState::update(double dt)
 		}
 
 		m_serverList_scrollableList->updateInteraction();
+		if (GP::getInstance()->gamePadPressed(GamePadButton::D_UP))
+			m_serverList_scrollableList->setSelectedIndex(m_serverList_scrollableList->getSelectedIndex() - 1);
+		if (GP::getInstance()->gamePadPressed(GamePadButton::D_DOWN))
+			m_serverList_scrollableList->setSelectedIndex(m_serverList_scrollableList->getSelectedIndex() + 1);
 	}
 
 	// update Lobby Creation
@@ -472,7 +482,10 @@ void LobbyListUIState::update(double dt)
 		// create button
 		bool mayCreateLobby = (m_lobbyCreationInfo.name.length() > 0);
 		m_lobbyCreation_createButton->setVisibility(mayCreateLobby);
-		if (m_lobbyCreation_createButton->checkMouseClick()) {
+		if (GP::getInstance()->gamePadPressed(GamePadButton::X))
+			m_lobbyCreation_createButton->setGamepadDown(true);
+		if (m_lobbyCreation_createButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::X)) {
+			m_lobbyCreation_createButton->setGamepadDown(false);
 			if (mayCreateLobby)
 				Client::getInstance()->createLobby(m_lobbyCreationInfo);
 		}

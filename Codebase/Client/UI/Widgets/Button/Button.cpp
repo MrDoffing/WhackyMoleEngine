@@ -12,6 +12,8 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 	this->m_renderRounded = true;
 	this->m_renderDropShadow = true;
 	this->m_hovering = false;
+	this->m_gamepadDown = false;
+	this->m_gamepadHover = false;
 
 	if (m_hover.get() == nullptr) {
 		m_hover = std::make_unique<Sound>();
@@ -189,6 +191,20 @@ void Button::setButtonOutlineThickness(float thickness)
 	this->m_buttonOutlineThickness = thickness;
 }
 
+void Button::setGamepadDown(bool gpDown)
+{
+	m_gamepadDown = gpDown;
+	if (gpDown)
+		this->m_hover->play();
+}
+
+void Button::setGamepadHover(bool gpHover)
+{
+	m_gamepadHover = gpHover;
+	if (gpHover)
+		this->m_hover->play();
+}
+
 AbsolutePosition Button::getPosition()
 {
 	return this->m_gridPosition.getAbsolutePosition();
@@ -251,7 +267,7 @@ void Button::draw(const D2D1::Matrix3x2F& transform)
 		m_textShadowColor.getHoverColor(),
 		m_textShadowColor.getClickColor()
 	};
-	ButtonState buttonState = (m_clicked ? ButtonState::Clicked : (m_hovering ? ButtonState::Hovered : ButtonState::Default));
+	ButtonState buttonState = (m_clicked ? ButtonState::Clicked : (m_hovering ? ButtonState::Hovered : (m_gamepadDown ? ButtonState::Clicked : (m_gamepadHover ? ButtonState::Hovered : ButtonState::Default))));
 
 	// Render based on the set colors
 	if (m_renderRounded)

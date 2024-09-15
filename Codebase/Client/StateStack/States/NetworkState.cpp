@@ -119,8 +119,11 @@ void NetworkState::update(double dt)
 	updateEnemies(dt);
 	updateBombs(dt);
 
-	if (m_backButton->checkMouseClick())
+	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
+		m_backButton->setGamepadDown(true);
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
 	{
+		m_backButton->setGamepadDown(false);
 		Client::getInstance()->m_networkActive = false;
 		pop_one(false);
 	}

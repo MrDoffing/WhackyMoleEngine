@@ -19,6 +19,7 @@ private:
 	const float ANGEL_RING_SIZE = 30.f;
 
 	bool m_hover = false;
+	bool m_gamepadSelected = false;
 	float m_ringTimer = ANGEL_RING_DURATION;
 
 private:
@@ -36,7 +37,11 @@ public:
 		m_lockGroup->setVisibility(locked);
 	}
 	bool checkMouseClick() const {
-		return m_hover && !m_isLocked && (IO::mousePressed(IO::LEFT) || GP::getInstance()->gamePadPressed(GamePadButton::A));
+		return m_hover && !m_isLocked && (IO::mousePressed(IO::LEFT)/* || GP::getInstance()->gamePadPressed(GamePadButton::A)*/);
+	}
+
+	void setGamepadSelect(bool gpSelect) {
+		m_gamepadSelected = gpSelect;
 	}
 
 	void updateInteraction(double dt) {
@@ -44,7 +49,7 @@ public:
 		float animFactor = fmod(m_ringTimer, ANGEL_RING_DURATION) / ANGEL_RING_DURATION;
 		m_angelRing->setGridPosition(GridPosition(float2(), float2(300, 450) + float2(1, 1) * ANGEL_RING_SIZE * animFactor));
 		m_angelRing->getOutlineBrush().setOpacity(1.f - animFactor);
-		m_hover = m_background->checkMouseIntersection();
+		m_hover = m_background->checkMouseIntersection() || m_gamepadSelected;
 		if (m_ringTimer >= ANGEL_RING_DURATION && m_hover && !m_isLocked)
 			m_ringTimer = 0;
 		float currentScale = m_group->getScale().x;

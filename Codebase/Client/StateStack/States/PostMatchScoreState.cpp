@@ -344,8 +344,11 @@ void PostMatchScoreState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
 	// Back button
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
+	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
+		m_backButton->setGamepadDown(true);
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
 	{
+		m_backButton->setGamepadDown(false);
 		Client::getInstance()->m_gameState = ClientGameState::lobby;
 		pop_multi<MenuState>(false);
 	}

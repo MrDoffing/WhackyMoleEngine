@@ -65,24 +65,36 @@ void PlayModeUIState::update(double dt)
 	}
 
 	// Back button
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
+	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
+		m_backButton->setGamepadDown(true);
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
 	{
+		m_backButton->setGamepadDown(false);
 		Client::getInstance()->disconnect();
 		pop_multi<StartUIState>(false);
 	}
 
+	if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+		m_lobbyListCard->setGamepadSelect(true);
 	m_lobbyListCard->updateInteraction(dt);
-	if (m_lobbyListCard->checkMouseClick()) {
+	if (m_lobbyListCard->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::A)) {
+		m_lobbyListCard->setGamepadSelect(false);
 		StateItem::push<LobbyListUIState>();
 	}
 
+	if (GP::getInstance()->gamePadPressed(GamePadButton::X))
+		m_quickplayCard->setGamepadSelect(true);
 	m_quickplayCard->updateInteraction(dt);
-	if (m_quickplayCard->checkMouseClick()) {
+	if (m_quickplayCard->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::X)) {
+		m_quickplayCard->setGamepadSelect(false);
 		StateItem::push<QuickplayUIState>();
 	}
 
+	if (GP::getInstance()->gamePadPressed(GamePadButton::Y))
+		m_sandboxCard->setGamepadSelect(true);
 	m_sandboxCard->updateInteraction(dt);
-	if (m_sandboxCard->checkMouseClick()) {
+	if (m_sandboxCard->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::Y)) {
+		m_sandboxCard->setGamepadSelect(false);
 		Client::getInstance()->disconnect(); // TODO: find a way to play in sandbox without disconnecting
 		StartGameEvent event;
 		event.dispatch();

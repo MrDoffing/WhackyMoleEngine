@@ -913,8 +913,11 @@ void LobbyUIState::init()
 void LobbyUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
+	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
+		m_backButton->setGamepadDown(true);
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
 	{
+		m_backButton->setGamepadDown(false);
 		// Request to leave lobby
 		Client::getInstance()->leaveLobby();
 		// Game state will change from network request and pop state.
@@ -1142,8 +1145,11 @@ void LobbyUIState::update(double dt)
 		}
 	}
 
-	if (m_readyButton->checkMouseClick())
+	if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+		m_readyButton->setGamepadDown(true);
+	if (m_readyButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::A))
 	{
+		m_readyButton->setGamepadDown(false);
 		//Send ready check to internet
 		if (m_readyButton->getText() == L"READY")
 			Client::getInstance()->setReady(true);
@@ -1186,7 +1192,7 @@ void LobbyUIState::update(double dt)
 	{
 		float2 mp((float)IO::get()->getMouseCoordinates().x, (float)IO::get()->getMouseCoordinates().y);
 		float triggerRegionWidth = m_setupTabSectionSize.x + 160.f;
-		m_setupTab_isOpen = (mp.x > 0 && mp.x < triggerRegionWidth); // if mouse within setting region
+		m_setupTab_isOpen = true;// (mp.x > 0 && mp.x < triggerRegionWidth); // if mouse within setting region
 
 		m_setupTab_anim_timer = Clamp(m_setupTab_anim_timer + (float)dt * (m_setupTab_isOpen ? 1.0f : -1.0f), 0.0f, m_setupTab_anim_duration);
 		float anim = m_setupTab_anim_timer / m_setupTab_anim_duration;

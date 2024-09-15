@@ -81,11 +81,11 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_mineralMadness->addChild(m_sparkleE);
 
 	// Create buttons
-	m_playButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"PLAY", 10.0f);
-	m_sandboxButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y12, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"SANDBOX", 10.0f);
+	m_playButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"[A] PLAY", 10.0f);
+	m_sandboxButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y12, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"[Y] SANDBOX", 10.0f);
 	m_settingsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y14, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"SETTINGS", 10.0f);
-	m_controlsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y16, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"HOW TO PLAY", 10.0f);
-	m_exitButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y18, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"EXIT", 10.0f);
+	m_controlsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y16, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"[X] HOW TO PLAY", 10.0f);
+	m_exitButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y18, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"[B] EXIT", 10.0f);
 	//m_feedbackButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"FEEDBACK", 10.0f);
 #if DEV_MODE
 	m_testingStateButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM), buttonTextFormat, L"TESTING STATE", 10.0f);
@@ -128,8 +128,11 @@ void StartUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
 
-	if (m_playButton->checkMouseClick())
+	if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+		m_playButton->setGamepadDown(true);
+	if (m_playButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::A))
 	{
+		m_playButton->setGamepadDown(false);
 		if (Client::getInstance()->m_steamConnected)
 		{
 			// For lobby
@@ -141,7 +144,7 @@ void StartUIState::update(double dt)
 			disconnectedPopup->setTimeVisiable(3.0f);
 		}
 	}
-
+	
 	if (m_loadSandbox)
 	{
 		// For single player
@@ -150,8 +153,11 @@ void StartUIState::update(double dt)
 		event.dispatch();
 	}
 
-	if (m_sandboxButton->checkMouseClick())
+	if (GP::getInstance()->gamePadPressed(GamePadButton::Y))
+		m_sandboxButton->setGamepadDown(true);
+	if (m_sandboxButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::Y))
 	{
+		m_sandboxButton->setGamepadDown(false);
 		m_loadSandbox = true;
 	}
 
@@ -160,8 +166,11 @@ void StartUIState::update(double dt)
 		push<SettingsUIState>();
 	}
 
-	if (m_controlsButton->checkMouseClick())
+	if (GP::getInstance()->gamePadPressed(GamePadButton::X))
+		m_controlsButton->setGamepadDown(true);
+	if (m_controlsButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::X))
 	{
+		m_controlsButton->setGamepadDown(false);
 		push<ControlsUIState>();
 	}
 
@@ -190,8 +199,11 @@ void StartUIState::update(double dt)
 	}
 #endif
 
-	if (m_exitButton->checkMouseClick())
+	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
+		m_exitButton->setGamepadDown(true);
+	if (m_exitButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
 	{
+		m_exitButton->setGamepadDown(true);
 		pop_one(false);
 	}
 

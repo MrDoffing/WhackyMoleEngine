@@ -139,12 +139,17 @@ void ControlsUIState::init()
 
 void ControlsUIState::update(double dt)
 {
+	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
+		m_backButton->setGamepadDown(true);
 	CommonMenuFoundation::update(dt);
-	if ((Client::getInstance()->m_gameState == ClientGameState::inGame && Client::getInstance()->m_gameTimeLimit <= 1.0f) 
-		|| m_backButton->checkMouseClick() 
-		|| GP::getInstance()->gamePadPressed(GamePadButton::B)
+	if ((Client::getInstance()->m_gameState == ClientGameState::inGame && Client::getInstance()->m_gameTimeLimit <= 1.0f)
+		|| m_backButton->checkMouseClick()
+		|| GP::getInstance()->gamePadReleased(GamePadButton::B)
 		|| Client::getInstance()->m_gameState == ClientGameState::disconnected)
+	{
+		m_backButton->setGamepadDown(false);
 		pop_one(false);
+	}
 
 	if (m_presetSelector->checkMouseClick())
 	{
@@ -202,6 +207,12 @@ void ControlsUIState::drawUI()
 
 void ControlsUIState::play()
 {
+	//Change deafult to Xbox controller if using gamepad
+	if (Controls::usingGamePad())
+	{
+		m_presetSelector->setSelectedOption(L"Xbox Controller");
+		m_controls->setText(m_xboxController);
+	}
 }
 
 void ControlsUIState::pause()

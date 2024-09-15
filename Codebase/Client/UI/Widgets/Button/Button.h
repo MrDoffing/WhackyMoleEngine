@@ -36,6 +36,8 @@ private:
 	bool m_renderRounded;
 	bool m_renderDropShadow;
 	bool m_hovering;
+	bool m_gamepadDown;
+	bool m_gamepadHover;
 
 	// Sound
 	static std::unique_ptr<Sound> m_hover;
@@ -72,6 +74,8 @@ public:
 	void displayRoundedButtonCorners(bool display);
 
 	void setButtonOutlineThickness(float thickness = 1.f);
+	void setGamepadDown(bool gpDown);
+	void setGamepadHover(bool gpHover);
 
 	std::wstring getText() const;
 	AbsolutePosition getPosition();

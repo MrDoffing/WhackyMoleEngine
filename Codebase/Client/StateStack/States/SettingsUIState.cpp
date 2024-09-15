@@ -35,8 +35,11 @@ void SettingsUIState::updateVideoTab()
 	}
 	else
 	{
-		if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
+		if (GP::getInstance()->gamePadPressed(GamePadButton::B))
+			m_backButton->setGamepadDown(true);
+		if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
 		{
+			m_backButton->setGamepadDown(false);
 			Settings::saveAllSettings();
 			pop_one(false);
 		}
@@ -139,8 +142,11 @@ void SettingsUIState::updateAudioTab()
 		AudioController::getInstance()->setEffectsVolume(m_effectVolumeSlider->getSliderValue() / 100.0f);
 	}
 
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
+	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
+		m_backButton->setGamepadDown(true);
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
 	{
+		m_backButton->setGamepadDown(false);
 		Settings::saveAllSettings();
 		pop_one(false);
 	}
@@ -176,8 +182,11 @@ void SettingsUIState::updateControlsTab()
 	}
 
 
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
+	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
+		m_backButton->setGamepadDown(true);
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
 	{
+		m_backButton->setGamepadDown(false);
 		Settings::saveAllSettings();
 		pop_one(false);
 	}
