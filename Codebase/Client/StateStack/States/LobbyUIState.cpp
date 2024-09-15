@@ -734,7 +734,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 
 				for (size_t i = 0; i < FlipThroughTypes::FlipThroughTypesMax; i++)
 				{
-					if (i != FlipThroughTypes::HotSpotFreq)
+					if (i != FlipThroughTypes::PowerUpFreq)
 						setupTabContent->addChild(m_flipThroughOptions[i]);
 					m_flipThroughOptions[i]->setTranslation(float2(0, 170 + spacing * (float)i));
 					//m_flipThroughOptions[i].move(settingsAlignmentX, sliderHeight - (spacing * (int(SliderMax) + int(i))));
