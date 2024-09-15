@@ -44,7 +44,11 @@ PlayerClient::PlayerClient() :
 
 	m_headlamp.setLightCookie(m_headlampLightCookie);
 
-	m_takeDamageSound.setSound("takeDamage");
+	m_takeDamageSound.setSound("playerTakeDamage");
+	m_jumpSound.setSound("jump");
+	m_landedSound.setSound("landed");
+	m_landedHighSound.setSound("landedHigh");
+	m_walkingSound.setSound("walkingDirt");
 	m_regenHealthSound.setSound("regenHum");
 	m_regenHealthSound.setEffects(false);
 
@@ -250,12 +254,19 @@ void PlayerClient::updateToolBobbing(double dt)
 		// position offset
 		m_toolBobbingPosOffset = float3::Transform(offset, getRotationMatrix());
 		m_toolBobbingPosOffsetStartReturn = m_toolBobbingPosOffset;
+
+		if (!m_walkingSound.isPlaying())
+		{
+			m_walkingSound.play();
+		}
 	}
 	else
 	{
 		m_toolBobbingPosAnimationValue = 0.f;
 		m_toolBobbingPosReturnAnimationValue += (float)dt * 5.f;
 		m_toolBobbingPosOffset = Lerp(m_toolBobbingPosOffsetStartReturn, float3(0.f), min(m_toolBobbingPosReturnAnimationValue, 1));
+
+		m_walkingSound.stop();
 	}
 }
 
@@ -357,6 +368,11 @@ void PlayerClient::update(double dt)
 		if (jump)
 			m_timeNotOnGround = 990.f; // definetly not onground false negative
 		updateToolBobbing(dt);
+
+		if (isJumping())
+		{
+			m_jumpSound.play();
+		}
 
 		float3 forward = camera.getForward();
 		forward.y = 0;
@@ -735,9 +751,20 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 	{
 		if (m_airTime > m_airTimeLimit)
 		{
+			float3 impactVelocity = getVelocity();
+
 			changeAnimation(NetShared::AnimationEvent::AnimationType::Landing, 1.0f);
 			m_landingTimer = 0.f;
 			m_landed = true;
+
+			if (impactVelocity.Length() >= m_highImpactVelocityLimit)
+			{
+				m_landedHighSound.play();
+			}
+			else
+			{
+				m_landedSound.play();
+			}
 		}
 
 		m_airTime = 0.0f;

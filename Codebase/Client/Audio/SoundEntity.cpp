@@ -209,6 +209,11 @@ float3 SoundEntity::getPosition() const
 	return m_position;
 }
 
+SoundEntity::SoundEntity(std::string soundEntityDescriptionIdentifier) : SoundEntity()
+{
+	setSound(soundEntityDescriptionIdentifier);
+}
+
 SoundEntity::SoundEntity()
 {
 	SoundEntityManager::addRef(this);

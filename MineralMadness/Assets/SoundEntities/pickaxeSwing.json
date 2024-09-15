@@ -3,34 +3,48 @@
 	{
 		"threshold" : 0.0099999997764825821
 	},
-	"effect" : null,
+	"effect" : 
+	{
+		"attenuation" : 
+		{
+			"clamp" : null,
+			"func" : "NegativeExponential",
+			"offset" : 0.0,
+			"rolloff" : 0.0
+		},
+		"muffle" : 
+		{
+			"minPitch" : 1.0,
+			"minVolume" : 0.0
+		}
+	},
 	"isLooping" : false,
 	"items" : 
 	[
 		{
-			"pitch" : 0.8,
-			"sound" : "new_Swing_01",
+			"pitch" : 0.80000001192092896,
+			"sound" : "swing_01",
 			"volume" : 0.69999998807907104
 		},
 		{
-			"pitch": 0.8,
-			"sound": "new_Swing_02",
-			"volume": 0.69999998807907104
+			"pitch" : 0.80000001192092896,
+			"sound" : "swing_02",
+			"volume" : 0.69999998807907104
 		},
 		{
-			"pitch": 0.8,
-			"sound": "new_Swing_03",
-			"volume": 0.69999998807907104
+			"pitch" : 0.80000001192092896,
+			"sound" : "swing_03",
+			"volume" : 0.69999998807907104
 		},
 		{
-			"pitch": 0.8,
-			"sound": "new_Swing_04",
-			"volume": 0.69999998807907104
+			"pitch" : 0.80000001192092896,
+			"sound" : "swing_04",
+			"volume" : 0.69999998807907104
 		},
 		{
-			"pitch": 0.8,
-			"sound": "new_Swing_05",
-			"volume": 0.69999998807907104
+			"pitch" : 0.80000001192092896,
+			"sound" : "swing_05",
+			"volume" : 0.69999998807907104
 		}
 	],
 	"timeOffset" : 0.0

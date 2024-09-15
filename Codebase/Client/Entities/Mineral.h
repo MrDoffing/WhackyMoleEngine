@@ -24,7 +24,7 @@ private:
 	std::vector<std::string> m_meshFrameNames;
 	std::string m_particleMeshName;
 	float3 m_color = float3(1.f);
-	std::vector<std::string> m_soundNames = { "new_mineral_hit_1" ,"new_mineral_hit_2" ,"new_mineral_hit_3" };
+	std::vector<std::string> m_soundNames = { "mineral_hit_1" ,"mineral_hit_2" ,"mineral_hit_3" };
 	Resource<Texture> m_texResource = TextureRepository::getInstance()->get("Crystal_normal_map.png", true);
 
 	// Mineral shake variables

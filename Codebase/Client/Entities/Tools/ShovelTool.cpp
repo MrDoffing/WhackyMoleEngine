@@ -47,12 +47,20 @@ void ShovelTool::_update(double dt)
 		// hit world
 		bool anyHits = hitWorld();
 		// handle hit and miss animation switching
-		if (m_animation.getCurrentAnimationId() == (int)AnimationId::Hit && !anyHits) {
-			 // switch to miss animation
-			float animTime = m_animation.getAnimationTime();
-			setAnimation(AnimationId::Miss);
-			m_animation.setAnimationTime(animTime);
-			m_sound_swing.play();
+		if (m_animation.getCurrentAnimationId() == (int)AnimationId::Hit) {
+
+			if (anyHits)
+			{
+				m_sound_hit.play();
+			}
+			else
+			{
+				// switch to miss animation
+				float animTime = m_animation.getAnimationTime();
+				setAnimation(AnimationId::Miss);
+				m_animation.setAnimationTime(animTime);
+				m_sound_swing.play();
+			}
 		}
 	}
 }
@@ -117,6 +125,7 @@ void ShovelTool::onInitilization()
 	m_animation.setScale(0.02f);
 
 	m_sound_swing.setSound("pickaxeSwing");
+	m_sound_hit.setSound("shovelHit");
 }
 
 ShovelTool::ShovelTool()

@@ -27,6 +27,11 @@ private:
 	float m_drillTimer = 0.f;
 	float m_shakeTimer = 0.f;
 
+	SoundEntity m_drillIdle;
+	SoundEntity m_drillActive;
+	SoundEntity m_drillWindUp;
+	SoundEntity m_drillWindDown;
+
 private:
 
 	void setAnimation(AnimationId id);
@@ -38,7 +43,7 @@ private:
 public:
 
 	/* Public ExplosionTool Interface */
-	void onEquipped() override {}
+	void onEquipped() override;
 	void onUnequipped() override;
 	bool isActive() const override;
 	void updateInteraction(double dt) override;

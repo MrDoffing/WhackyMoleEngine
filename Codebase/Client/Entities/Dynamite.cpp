@@ -46,7 +46,10 @@ Dynamite::Dynamite() : GameObject(Identifier::GetClassID<Dynamite>(), PhysicsTyp
 	m_fuse.setScale(m_scale);
 
 	m_explosionSound.setSound("explosion");
+	m_rubble.setSound("rubble");
+	m_fuseStartSound.setSound("fuseStart");
 	m_fuseSound.setSound("fuse");
+	m_fuseEndSound.setSound("fuseEnd");
 
 	m_color = float3(1);
 	m_currentColor = m_color;
@@ -149,6 +152,13 @@ void Dynamite::explode()
 
 	float3 explosionPosition = getPosition();
 	const float damageBlastRadius = m_blastRadius * 1.2f; // entities take damage from further away than explosion radius
+
+	if (scene->m_mc->getAvgNormTerrainValueInArea(explosionPosition, m_blastRadius) >= m_terrainDamageSoundThreshold)
+	{
+		m_rubble.setPosition(explosionPosition);
+		m_rubble.play();
+	}
+
 
 	// Destroy the terrain
 	std::array<float, (UINT8)VoxelSubType::LENGTH> destruction = { 0 };
@@ -364,6 +374,8 @@ void Dynamite::ignite(float detonationTime)
 	m_detonationCountDown = detonationTime;
 	m_ignited = true;
 
+	m_fuseStartSound.setPosition(getPosition());
+	m_fuseStartSound.play();
 	m_fuseSound.setPosition(getPosition());
 	m_fuseSound.play();
 
@@ -426,7 +438,6 @@ void Dynamite::update(double dt)
 
 	if (m_ignited)
 	{
-		m_fuseSound.setPosition(getPosition());
 
 		m_detonationCountDown = max(m_detonationCountDown - (float)dt, 0.f);
 
@@ -452,6 +463,25 @@ void Dynamite::update(double dt)
 				GP::getInstance()->startBombFuseVibration();
 		}
 		m_mesh.setColor(m_currentColor);
+
+		if (m_detonationCountDown <= 1.05 && !m_explosionLeadInStarted)
+		{
+			m_fuseEndSound.setPosition(getPosition());
+			m_fuseEndSound.play();
+			m_explosionLeadInStarted = true;
+		}
+		if (m_fuseEndSound.isPlaying())
+		{
+			m_fuseEndSound.setPosition(getPosition());
+		}
+		if (m_fuseStartSound.isPlaying())
+		{
+			m_fuseStartSound.setPosition(getPosition());
+		}
+		if (m_fuseSound.isPlaying())
+		{
+			m_fuseSound.setPosition(getPosition());
+		}
 
 		if (isHost() && m_detonationCountDown <= 0.0) // only host is allowed to explode by logic. Explode method will send message to clients to explode.
 			explode();

@@ -276,7 +276,7 @@ int Mineral::takeDamage(int damage, bool networkDamage)
 		float previousHealthFactor = (float)m_health / m_maxHealth;
 		int soundIdx = Clamp<int>((int)((1 - previousHealthFactor) * nrOfSounds), 0, nrOfSounds - 1);
 
-		AudioController::getInstance()->quickPlay3D(m_soundNames[soundIdx], getPosition(), 1.f, RandomFloat(0.7f, 1.3f));
+		AudioController::getInstance()->quickPlay3D(m_soundNames[soundIdx], getPosition(), 1.0f, 1.0f);
 	}
 
 	shake();

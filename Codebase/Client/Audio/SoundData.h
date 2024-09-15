@@ -18,7 +18,7 @@ struct SoundData
 	float volume = 1.0f;
 	float pitch = 1.0f;
 	bool relative = true;
-	bool effectsEnabled = true;
+	bool effectsEnabled = false;
 	bool cullingEnabled = true;
 	float cullingThreshold = 0.01f;
 

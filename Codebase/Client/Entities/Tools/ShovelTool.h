@@ -25,6 +25,7 @@ private:
 	float m_hitThresholdForAnimation = 10.f / 60.f; // hit is on 10:th frame. Animation is 60 hz.
 
 	SoundEntity m_sound_swing;
+	SoundEntity m_sound_hit;
 
 private:
 	bool canReachTerrain() const;

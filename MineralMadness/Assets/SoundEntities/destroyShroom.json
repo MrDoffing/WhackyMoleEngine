@@ -14,26 +14,27 @@
 		},
 		"muffle" : 
 		{
-			"minPitch" : 0.0,
+			"minPitch" : 1.0,
 			"minVolume" : 0.0
 		}
 	},
 	"isLooping" : false,
-	"items": [
+	"items" : 
+	[
 		{
-			"pitch": 1.0,
-			"sound": "new_destroy_shroom_1",
-			"volume": 0.7
+			"pitch" : 1.0,
+			"sound" : "destroy_shroom_1",
+			"volume" : 0.69999998807907104
 		},
 		{
-			"pitch": 1.0,
-			"sound": "new_destroy_shroom_2",
-			"volume": 0.7
+			"pitch" : 1.0,
+			"sound" : "destroy_shroom_2",
+			"volume" : 0.69999998807907104
 		},
 		{
-			"pitch": 1.0,
-			"sound": "new_destroy_shroom_3",
-			"volume": 0.7
+			"pitch" : 1.0,
+			"sound" : "destroy_shroom_3",
+			"volume" : 0.69999998807907104
 		}
 	],
 	"timeOffset" : 0.0
