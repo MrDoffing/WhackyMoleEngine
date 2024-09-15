@@ -21,7 +21,7 @@ Lobby::Lobby(std::wstring name, int playerCapacity, bool lockedSettings, bool te
 	m_lobbySettings.pointsGoal = 100;
 	m_lobbySettings.mineralDensity = 12;
 	m_lobbySettings.hotSpotFrequency = 60;
-	m_lobbySettings.powerUpFrequency = 8;
+	m_lobbySettings.powerUpFrequency = 0;
 	m_lobbySettings.mapsize = 20.f;
 	m_lobbySettings.seed = rand();
 	m_lobbySettings.teams = teams;
