@@ -23,27 +23,27 @@
 	[
 		{
 			"pitch" : 1.0,
-			"sound" : "new_Swing__Metal_01",
+			"sound" : "swing_metal_01",
 			"volume" : 1.0
 		},
 		{
 			"pitch" : 1.0,
-			"sound" : "new_Swing__Metal_02",
+			"sound" : "swing_metal_02",
 			"volume" : 1.0
 		},
 		{
 			"pitch" : 1.0,
-			"sound" : "new_Swing__Metal_03",
+			"sound" : "swing_metal_03",
 			"volume" : 1.0
 		},
 		{
 			"pitch" : 1.0,
-			"sound" : "new_Swing__Metal_04",
+			"sound" : "swing_metal_04",
 			"volume" : 1.0
 		},
 		{
 			"pitch" : 1.0,
-			"sound" : "new_Swing__Metal_05",
+			"sound" : "swing_metal_05",
 			"volume" : 1.0
 		}
 	],
