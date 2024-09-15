@@ -452,9 +452,9 @@ void MagneticBomb::applyPlayerTickDamage()
 
 	// If player is within explosion radius
 	float bombDistanceToPlayer = DirectX::SimpleMath::Vector3::Distance(scene->getPlayer().getCenterPosition(), getPosition());
-	GP::getInstance()->startBombVibration(bombDistanceToPlayer);		// may want to adjust
 	if (bombDistanceToPlayer <= blastRadius)
 	{
+		GP::getInstance()->startBombVibration(bombDistanceToPlayer);		// may want to adjust
 		PlayerClient& player = scene->getPlayer();
 
 		float3 knockback = player.getCenterPosition() - getPosition();
@@ -478,6 +478,8 @@ void MagneticBomb::updateIdle(float dt)
 void MagneticBomb::updateIgnited(float dt)
 {
 	m_stateTimer.update();
+	m_fuseSound.setPosition(getPosition());
+
 	updateFlash();
 
 	if (m_stateTimer.getTriggered())
@@ -524,7 +526,6 @@ void MagneticBomb::updateExploded(float dt)
 	}
 
 	m_explosionSound.setPosition(getPosition());
-
 	if (m_stateTimer.update())
 	{
 		m_state = State::Gather;
