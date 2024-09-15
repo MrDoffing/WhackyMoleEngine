@@ -1083,7 +1083,7 @@ void PlayState::drawUI()
 				Profiler::stop();
 
 				m_depositInfo->render();
-				m_UIPowerupSlots->render();
+				//m_UIPowerupSlots->render();
 			}
 			else
 			{

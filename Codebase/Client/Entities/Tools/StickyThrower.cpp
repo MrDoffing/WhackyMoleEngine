@@ -176,6 +176,6 @@ void StickyThrower::reset()
 }
 
 StickyThrower::StickyThrower()
-	: ExplosionTool(ExplosionToolType::DetonableSticky)
+	: ExplosionTool(ExplosionToolType::LENGTH)
 {
 }

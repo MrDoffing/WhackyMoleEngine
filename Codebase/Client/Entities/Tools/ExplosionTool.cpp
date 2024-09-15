@@ -57,9 +57,9 @@ std::unique_ptr<ExplosionTool> CreateExplosionTool(ExplosionToolType toolType)
 	case ExplosionToolType::Dynamite:
 		toolPtr = std::make_unique<DynamiteThrower>();
 		break;
-	case ExplosionToolType::DetonableSticky:
-		toolPtr = std::make_unique<StickyThrower>();
-		break;
+	//case ExplosionToolType::DetonableSticky:
+	//	toolPtr = std::make_unique<StickyThrower>();
+	//	break;
 	case ExplosionToolType::RocketLauncher:
 		toolPtr = std::make_unique<RocketThrower>();
 		break;

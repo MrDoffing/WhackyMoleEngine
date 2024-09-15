@@ -323,9 +323,9 @@ void LobbyUIState::updateSetupTab_loadout(double dt)
 	if (updateToolSelectors(m_toolSelectors_movement, selectionIndex)) {
 		info.m_movementToolType = (MovementToolType)selectionIndex;
 	}
-	if (updateToolSelectors(m_toolSelectors_scanner, selectionIndex)) {
-		info.m_scannerToolType = (ScannerToolType)selectionIndex;
-	}
+	//if (updateToolSelectors(m_toolSelectors_scanner, selectionIndex)) {
+	//	info.m_scannerToolType = (ScannerToolType)selectionIndex;
+	//}
 }
 
 LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
@@ -806,7 +806,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 					// Tools
 					auto& selectors = m_toolSelectors_explosion;
 					std::wstring toolNames[(UINT8)ExplosionToolType::LENGTH] = {
-						L"Dynamite", L"Detonable", L"Rocket", L"MagneticBomb"
+						L"Dynamite", L"Rocket", L"MagneticBomb"
 					};
 
 					// Parameters
@@ -866,7 +866,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 					// Tools
 					auto& selectors = m_toolSelectors_movement;
 					std::wstring toolNames[(UINT8)MovementToolType::LENGTH] = {
-						L"Grapple", L"Jetpack", L"RocketJump"
+						L"Grapple", L"Jetpack"
 					};
 					for (size_t i = 0; i < selectors.size(); i++)
 					{
@@ -881,12 +881,12 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 					std::shared_ptr<UIGroup> toolGroup = std::make_shared<UIGroup>();
 					toolGroup->setTranslation(-sectionSize.x / 2 + 25.f, 120 + (115 + 30) * 3);
 					loadoutTab_content->addChild(toolGroup);
-					{ // Title
-						float2 size(270, 30);
-						float2 pos = float2(0, 0);
-						std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, L"Scanner Tool");
-						toolGroup->addChild(text);
-					}
+					//{ // Title
+					//	float2 size(270, 30);
+					//	float2 pos = float2(0, 0);
+					//	std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, L"Scanner Tool");
+					//	toolGroup->addChild(text);
+					//}
 					// Tools
 					auto& selectors = m_toolSelectors_scanner;
 					std::wstring toolNames[(UINT8)ScannerToolType::LENGTH] = {
@@ -898,7 +898,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 						float2 size(100, 75);
 						std::shared_ptr<ToolSelector> toolShape = std::make_shared<ToolSelector>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), toolNames[i]);
 						selectors[i] = toolShape;
-						toolGroup->addChild(toolShape);
+						//toolGroup->addChild(toolShape);
 					}
 				}
 			}
