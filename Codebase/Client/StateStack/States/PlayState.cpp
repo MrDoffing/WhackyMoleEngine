@@ -214,18 +214,42 @@ void PlayState::onEvent(const Event* e)
 		m_gameWonText->setVisibility(true);
 
 		//Determine who is the winner
-		ClientID winner = 0;
-		for (int i = 0; i < Client::getInstance()->m_scoreBoard.size(); i++)
+		ClientID winner = CLIENT_ID_NULL;
+		for (size_t i = 0; i < Client::getInstance()->m_scoreBoard.size(); i++)
 		{
-			if (Client::getInstance()->m_scoreBoard[winner].bankedScore < Client::getInstance()->m_scoreBoard[i].bankedScore)
-			{
-				winner = Client::getInstance()->m_scoreBoard[i].id;
+			const ServerToClient::ScoreBoardEntry& player_entry = Client::getInstance()->m_scoreBoard[i];
+			if (winner == CLIENT_ID_NULL)
+				winner = player_entry.id;
+			else {
+				const ServerToClient::ScoreBoardEntry& winner_entry = Client::getInstance()->m_scoreBoard[i];
+				// Compare (bankedScore -> inventoryScore -> kills -> deaths)
+				if (player_entry.bankedScore > winner_entry.bankedScore)
+					winner = player_entry.id; // switch winner
+				else if (player_entry.bankedScore == winner_entry.bankedScore) {
+					if (player_entry.inventoryScore > winner_entry.inventoryScore)
+						winner = player_entry.id; // switch winner
+					else if (player_entry.inventoryScore == winner_entry.inventoryScore) {
+						if (player_entry.kills > winner_entry.kills)
+							winner = player_entry.id; // switch winner
+						else if (player_entry.kills == winner_entry.kills) {
+							if (player_entry.deaths < winner_entry.deaths)
+								winner = player_entry.id; // switch winner
+							else if (player_entry.deaths == winner_entry.deaths) {
+								// nah, its a draw, but we dont allow draw so do nothing :)
+								// kind of impossible to reach here in practice
+							}
+						}
+					}
+				}
 			}
 		}
 
 		if (winner == Client::getInstance()->getClientId())
 		{
 			m_gameWonText->setText("VICTORY");
+		}
+		else {
+			m_gameWonText->setText("DEFEAT");
 		}
 	}
 }
