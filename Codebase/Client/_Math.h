@@ -176,10 +176,10 @@ static DirectX::BoundingBox calcBoundingBoxFromPoints(const std::vector<float3>&
 
 static bool SphereRayIntersection(float3 rayPosition, float3 rayDirection, float& distance, DirectX::BoundingSphere sphere, float3& intersectionPosition, float3& intersectionNormal)
 {
-	float maxDist = distance;
-	if (sphere.Intersects(rayPosition, rayDirection, maxDist))
+	float sphereIntersectDist;
+	if (sphere.Intersects(rayPosition, rayDirection, sphereIntersectDist) && sphereIntersectDist < distance)
 	{
-		distance = maxDist;
+		distance = sphereIntersectDist;
 		intersectionPosition = rayPosition + rayDirection * distance;
 		intersectionNormal = intersectionPosition - sphere.Center;
 		intersectionNormal.Normalize();
