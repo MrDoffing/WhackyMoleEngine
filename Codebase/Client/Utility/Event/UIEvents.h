@@ -113,3 +113,16 @@ struct DepositActiveEvent : TypedEvent<DepositActiveEvent>
 	bool active = false;
 	double inactiveDuration = 1.0;
 };
+
+struct MossQualityChangedEvent : TypedEvent<MossQualityChangedEvent>
+{
+	enum class MossQualitySetting
+	{
+		high,
+		medium,
+		low,
+		basic,
+		none
+	};
+	MossQualitySetting mossQuality = MossQualitySetting::high;
+};
