@@ -57,7 +57,10 @@ std::vector<std::string> Lobby::createBotNameList()
 		'b','d','f','g','l','m','n','p','r','s','t','z'
 	};
 	std::vector<std::string> banList = { // might add inappriopriate names here :)
-		"Larry"
+		"Larry",
+		"Faggy",
+		"Daddy",
+		"Fappy"
 	};
 	std::vector<std::string> uniqueNames = {
 		"Yrral"
