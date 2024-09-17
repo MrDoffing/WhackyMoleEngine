@@ -162,6 +162,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\JetpackUI.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Killfeed\Killfeed.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\PowerupSlots.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\ScannerUI.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\Color.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\DynamicBrush.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\UINode.h" />
@@ -170,6 +171,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\DigitInput\DigitInput.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\IntegerStepper\IntegerStepper.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\ScrollableList\ScrollableList.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Shapes\UIEllipse.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Shapes\UIRectangle.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\UIClipRegion\UIClipRegion.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Mouse\Cursor.h" />
@@ -437,6 +439,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\JetpackUI.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Killfeed\KIllfeed.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\PowerupSlots.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\ScannerUI.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\Color.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\DynamicBrush.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\UINode.cpp" />
@@ -444,6 +447,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\DigitInput\DigitInput.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\IntegerStepper\IntegerStepper.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\ScrollableList\ScrollableList.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Shapes\UIEllipse.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Shapes\UIRectangle.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\UIClipRegion\UIClipRegion.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\Mouse\Cursor.cpp" />

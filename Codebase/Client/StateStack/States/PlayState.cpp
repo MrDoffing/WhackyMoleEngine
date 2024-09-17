@@ -543,6 +543,10 @@ PlayState::PlayState() : StateItem("PlayState")
 		m_jetpackUI = std::make_unique<JetpackUI>();
 		m_jetpackUI->setTranslation(float2(screenSize.x / 4.f, screenSize.y / 2.f));
 	}
+	{ // scanner UI
+		m_scannerUI = std::make_unique<ScannerUI>();
+		m_scannerUI->setTranslation(float2(screenSize.x / 2.f, screenSize.y));
+	}
 }
 
 void PlayState::init()
@@ -551,7 +555,7 @@ void PlayState::init()
 }
 
 void PlayState::update(double dt)
-{	
+{
 	if (m_sceneManager.isLoaded())
 	{
 		if (Client::getInstance()->m_gameState == ClientGameState::scoreboard)
@@ -834,6 +838,11 @@ void PlayState::update(double dt)
 		m_killfeed->updateKillfeed(dt);
 		m_healthBar->updateAnimation(dt);
 		m_jetpackUI->update(dt);
+		m_scannerUI->update(dt);
+		m_scannerUI->setCharge(
+			1.f - m_sceneManager->getScene().m_mc->getScannerCooldown(),	// charge
+			m_sceneManager->getScene().m_mc->isScannerActive(),				// isActive
+			m_sceneManager->getScene().m_mc->isWaitingForScannerCooldown());// waiting for full charge
 
 		// Update cooldowns for powerups
 		for (size_t i = 0; i < m_powerupEffectStateList.size(); i++) {
@@ -1004,15 +1013,17 @@ void PlayState::drawUI()
 					m_larryWarning->render();
 				Profiler::stop();
 
-			Profiler::start("Jetpack UI");
-			m_jetpackUI->render();
-			Profiler::stop();
+				Profiler::start("Jetpack UI");
+				m_jetpackUI->render();
+				Profiler::stop();
 
-			if (Client::getInstance()->m_gameState != ClientGameState::offline)
-			{
-				m_scoreboardCooldown->render();
-				m_scoreboardControl->render();
-				m_killfeed->render();
+				m_scannerUI->render();
+
+				if (Client::getInstance()->m_gameState != ClientGameState::offline)
+				{
+					m_scoreboardCooldown->render();
+					m_scoreboardControl->render();
+					m_killfeed->render();
 
 					if (m_playerDead)
 					{
