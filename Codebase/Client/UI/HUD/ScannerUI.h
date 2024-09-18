@@ -42,14 +42,14 @@ private:
 	Color m_tickColor;
 	const Color m_tickColor_default = Color(0x37f6f9, 1.f);
 	const Color m_tickColor_flash = Color(0xa2f9fa, 1.f);
-	const Color m_tickColor_unavailable = Color(0x219094, 1.f);
+	const Color m_tickColor_unavailable = Color(0x1f5f61, 1.f);
 	const Color m_backgroundTickColor_default = Color(float3::One * 0.1f, 1.f);
 	const Color m_backgroundTickColor_redFlash = Color(0xeb4034, 1.f);
 	const Color m_pulseColor_start = UIPalette::White;
 	const Color m_pulseColor_end = UIPalette::Transparent;
 	
 	// empty flash
-	const float m_emptyFlashDuration = 2.f;
+	const float m_emptyFlashDuration = 1.2f;
 	const int m_emptyFlashCycles = 3;
 	float m_emptyFlashTimer = 0.f;
 
@@ -59,8 +59,8 @@ private:
 	float m_fullFlashTimer = 0.f;
 
 	// Pulse Effect
-	const float m_pulseDuration = 0.9f;
-	const float m_pulseRadius = 110.f;
+	const float m_pulseDuration = 1.3f;
+	const float m_pulseRadius = 100.f;
 	float m_pulseTimer = 0.f;
 
 	// Scanner Properties
