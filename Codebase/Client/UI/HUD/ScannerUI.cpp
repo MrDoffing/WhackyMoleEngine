@@ -78,6 +78,9 @@ void ScannerUI::setCharge(float charge, bool isActive, bool waitingForFullCharge
 
 void ScannerUI::update(double dt)
 {
+	if (!m_enabled)
+		return;
+
 	// handle empty flashing
 	if (m_emptyFlashTimer != 0.f) {
 		m_emptyFlashTimer = max(m_emptyFlashTimer - (float)dt, 0.f);
@@ -218,5 +221,4 @@ ScannerUI::ScannerUI()
 		}
 	}
 
-	UINode::addChild(m_group);
 }
