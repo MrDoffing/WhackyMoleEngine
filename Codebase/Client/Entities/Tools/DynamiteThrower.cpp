@@ -180,4 +180,10 @@ DynamiteThrower::DynamiteThrower()
 	: ExplosionTool(ExplosionToolType::Dynamite)
 {
 	m_heldDynamiteInstanceID = createDynamite();
+
+	// Add control widget
+	PushControlWidgetEvent event;
+	event.svgIcon = L"bomb.svg";
+	event.controls_controlFunction = (int)Controls::ControlFunction::PRIMARY;
+	event.dispatch();
 }

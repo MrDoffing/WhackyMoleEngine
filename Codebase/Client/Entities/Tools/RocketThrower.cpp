@@ -50,4 +50,9 @@ void RocketThrower::reset()
 RocketThrower::RocketThrower()
 	: ExplosionTool(ExplosionToolType::RocketLauncher)
 {
+	// Add control widget
+	PushControlWidgetEvent event;
+	event.svgIcon = L"bomb.svg";
+	event.controls_controlFunction = (int)Controls::ControlFunction::PRIMARY;
+	event.dispatch();
 }

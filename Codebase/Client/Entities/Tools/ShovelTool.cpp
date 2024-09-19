@@ -126,6 +126,12 @@ void ShovelTool::onInitilization()
 
 	m_sound_swing.setSound("pickaxeSwing");
 	m_sound_hit.setSound("shovelHit");
+
+	// Add control widget
+	PushControlWidgetEvent event;
+	event.svgIcon = L"pickaxe.svg";
+	event.controls_controlFunction = (int)Controls::ControlFunction::PRIMARY;
+	event.dispatch();
 }
 
 ShovelTool::ShovelTool()

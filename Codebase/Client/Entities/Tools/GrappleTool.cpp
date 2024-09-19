@@ -84,4 +84,9 @@ GrappleTool::GrappleTool(CharacterController& controller, PlayerState& playerSta
 	: MovementTool(MovementToolType::Grapple, controller, playerState),
 	m_grapple(&controller)
 {
+	// Add control widget
+	PushControlWidgetEvent event;
+	event.svgIcon = L"grapple.svg";
+	event.controls_controlFunction = (int)Controls::ControlFunction::GRAPPLE;
+	event.dispatch();
 }

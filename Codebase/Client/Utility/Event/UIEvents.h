@@ -126,3 +126,9 @@ struct MossQualityChangedEvent : TypedEvent<MossQualityChangedEvent>
 	};
 	MossQualitySetting mossQuality = MossQualitySetting::high;
 };
+
+struct PushControlWidgetEvent : TypedEvent<PushControlWidgetEvent>
+{
+	std::wstring svgIcon;
+	int controls_controlFunction; // Controls::ControlFunction
+};

@@ -101,11 +101,13 @@ Cooldown::Cooldown(GridPosition position, std::wstring svgFile) noexcept
 	this->m_icon = SVGLoader(position, svgFile);
 	this->m_outlineSize = 4.0f;
 	this->m_chargeDistance = this->m_outlineSize * 3.0f;
+	this->m_chargesLeft = 0;
 
 	this->m_backgroundColor = Color(0x2e222f, 0.75f);
 	this->m_cooldownColor = Color(0x8d8e9e, 0.75f);
 	this->m_chargeColor = Color(0xffffff, 1.0f);
 	this->m_outlineColor = Color(0xffffff, 1.0f);
+
 }
 
 void Cooldown::setChargeAmount(int amount)

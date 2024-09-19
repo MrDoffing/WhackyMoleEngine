@@ -159,6 +159,12 @@ void DrillTool::onInitilization()
 		DrawableAnimation::RenderingSpace::WorldSpace |
 		DrawableAnimation::RenderingSpace::ViewSpace);
 	m_animation.setScale(0.02f);
+
+	// Add control widget
+	PushControlWidgetEvent event;
+	event.svgIcon = L"pickaxe.svg";
+	event.controls_controlFunction = (int)Controls::ControlFunction::PRIMARY;
+	event.dispatch();
 }
 
 DrillTool::DrillTool()

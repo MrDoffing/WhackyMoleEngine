@@ -228,6 +228,10 @@ void PlayState::onEvent(const Event* e)
 			m_gameWonText->setText("VICTORY");
 		}
 	}
+	else if (PushControlWidgetEvent::getEventID() == id) {
+		const PushControlWidgetEvent* data = static_cast<const PushControlWidgetEvent*>(e);
+		addControlWidget(data->svgIcon, (Controls::ControlFunction)data->controls_controlFunction);
+	}
 }
 
 void PlayState::drawLoadingScreen()
@@ -374,6 +378,22 @@ void PlayState::setPowerupUIProperties(PowerupType type, bool isActive)
 	}
 }
 
+void PlayState::addControlWidget(std::wstring svgIcon, Controls::ControlFunction function)
+{
+	const size_t index = m_controlWidgets.size();
+	const float2 skew(0.f, 5.0f);
+	const float2 stepOffset(0, -50 - 20);
+	const float2 position = stepOffset * (float)index;
+
+	std::shared_ptr<ControlWidget> widget = std::make_shared<ControlWidget>();
+	widget->init(svgIcon, function);
+	widget->setTranslation(position);
+	widget->setSkew(skew);
+
+	m_controlWidgets.push_back(widget);
+	m_controlWidgetGroup->addChild(widget);
+}
+
 PlayState::PlayState() : StateItem("PlayState")
 {
 	m_sceneManager.load();
@@ -399,6 +419,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<Event_PickedUpPowerup>();
 	EventListener::attach<BenchmarkEvent>();
 	EventListener::attach<GameOverEvent>();
+	EventListener::attach<PushControlWidgetEvent>();
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
@@ -432,6 +453,12 @@ PlayState::PlayState() : StateItem("PlayState")
 	textHotspotSpawnNotice->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	textControlsFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 
+	{ // Control Widget Group
+		const float2 screenEdgeOffset(25, 130);
+		m_controlWidgetGroup = std::make_unique<UIGroup>();
+		m_controlWidgetGroup->setTranslation(screenSize - screenEdgeOffset);
+	}
+
 	// Bottom right corner of the HUD
 	float2 edgeOffset(25, 60);
 	float2 abilityStep(0, 50 + 20);
@@ -460,6 +487,11 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_scannerControl->setTranslation(screenSize - (edgeOffset + float2(50 + 20, 0)) - abilityStep * 4);
 	m_scoreboardControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::SCOREBOARD));
 	m_scoreboardControl->setTranslation(screenSize - (edgeOffset + float2(50 + 20, 0)) - abilityStep * 5);
+
+	// Control Widgets (part of them, others are added through event)
+	// Note: Tools sends events to populate with control widgets
+	addControlWidget(L"podium.svg", Controls::SCOREBOARD); // first 
+	addControlWidget(L"scan.svg", Controls::SCAN); // second
 
 	// These do not use cooldown
 	m_pickaxeCooldown->updateCooldown(0.0f);
@@ -988,17 +1020,21 @@ void PlayState::drawUI()
 				m_healingFlash.render();
 				Profiler::stop();
 
-				Profiler::start("Cooldowns");
-				m_bombCooldown->render();
-				m_grappleCooldown->render();
-				m_pickaxeCooldown->render();
-				m_scannerCooldown->render();
+				//Profiler::start("Cooldowns");
+				//m_bombCooldown->render();
+				//m_grappleCooldown->render();
+				//m_pickaxeCooldown->render();
+				//m_scannerCooldown->render();
 
-				m_bombControl->render();
-				m_grappleControl->render();
-				m_scannerControl->render();
-				m_pickaxeControl->render();
-				Profiler::stop();
+				//m_bombControl->render();
+				//m_grappleControl->render();
+				//m_scannerControl->render();
+				//m_pickaxeControl->render();
+				//Profiler::stop();
+
+				Profiler::start("Control Widgets");
+				m_controlWidgetGroup->render();
+				Profiler::stop(); // Control Widgets
 
 				Profiler::start("HealthBar");
 				m_healthBar->render();
@@ -1021,8 +1057,8 @@ void PlayState::drawUI()
 
 				if (Client::getInstance()->m_gameState != ClientGameState::offline)
 				{
-					m_scoreboardCooldown->render();
-					m_scoreboardControl->render();
+					//m_scoreboardCooldown->render();
+					//m_scoreboardControl->render();
 					m_killfeed->render();
 
 					if (m_playerDead)

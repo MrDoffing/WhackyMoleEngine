@@ -178,4 +178,9 @@ void StickyThrower::reset()
 StickyThrower::StickyThrower()
 	: ExplosionTool(ExplosionToolType::DetonableSticky)
 {
+	// Add control widget
+	PushControlWidgetEvent event;
+	event.svgIcon = L"bomb.svg";
+	event.controls_controlFunction = (int)Controls::ControlFunction::PRIMARY;
+	event.dispatch();
 }

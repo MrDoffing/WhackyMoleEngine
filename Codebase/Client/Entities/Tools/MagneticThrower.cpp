@@ -175,4 +175,10 @@ MagneticThrower::MagneticThrower()
 	: ExplosionTool(ExplosionToolType::MagneticBomb)
 {
 	m_heldDynamiteInstanceID = createDynamite();
+
+	// Add control widget
+	PushControlWidgetEvent event;
+	event.svgIcon = L"bomb.svg";
+	event.controls_controlFunction = (int)Controls::ControlFunction::PRIMARY;
+	event.dispatch();
 }

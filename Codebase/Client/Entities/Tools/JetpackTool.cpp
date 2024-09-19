@@ -212,4 +212,10 @@ JetpackTool::JetpackTool(CharacterController& controller, PlayerState& playerSta
 	m_lowFuelSputtering.setSound("jetpack_low_fuel_sputtering");
 	m_lowFuelSputtering.setVolume(1.5f);
 	m_lowFuelSputtering.setEffects(true);
+
+	// Add control widget
+	PushControlWidgetEvent event;
+	event.svgIcon = L"grapple.svg";
+	event.controls_controlFunction = (int)Controls::ControlFunction::GRAPPLE;
+	event.dispatch();
 }

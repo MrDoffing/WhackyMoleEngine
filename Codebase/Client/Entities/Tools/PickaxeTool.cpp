@@ -2,6 +2,7 @@
 #include "PickaxeTool.h"
 #include "Scene.h"
 #include "Controls.h"
+#include "UIEvents.h"
 
 void PickaxeTool::_draw(const float4x4& matrix)
 {
@@ -100,6 +101,12 @@ void PickaxeTool::onInitilization()
 	m_animation.setRenderingSpace(
 		DrawableAnimation::RenderingSpace::WorldSpace |
 		DrawableAnimation::RenderingSpace::ViewSpace);
+
+	// Add control widget
+	PushControlWidgetEvent event;
+	event.svgIcon = L"pickaxe.svg";
+	event.controls_controlFunction = (int)Controls::ControlFunction::PRIMARY;
+	event.dispatch();
 }
 
 PickaxeTool::PickaxeTool()
