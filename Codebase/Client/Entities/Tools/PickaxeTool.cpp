@@ -102,10 +102,22 @@ void PickaxeTool::onInitilization()
 		DrawableAnimation::RenderingSpace::WorldSpace |
 		DrawableAnimation::RenderingSpace::ViewSpace);
 
-	// Add control widget
-	PushControlWidgetEvent event;
-	event.svgIcon = L"pickaxe.svg";
-	event.controls_controlFunction = (int)Controls::ControlFunction::PRIMARY;
+	// update loadout quick view with info
+	SupplyLoadoutQuickViewEvent event;
+	event.toolType = SupplyLoadoutQuickViewEvent::MeleeTool;
+	event.toolName = L"Pickaxe";
+	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
+		L"pickaxe.svg",
+			L"Swing",
+			(int)Controls::ControlFunction::PRIMARY,
+			L"Close-range melee weapon."
+	});
+	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
+		L"pickaxe.svg",
+			L"Throw",
+			(int)Controls::ControlFunction::SECONDARY,
+			L"Throw weapon like a boomerang."
+	});
 	event.dispatch();
 }
 

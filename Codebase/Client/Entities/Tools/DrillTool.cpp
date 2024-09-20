@@ -160,10 +160,16 @@ void DrillTool::onInitilization()
 		DrawableAnimation::RenderingSpace::ViewSpace);
 	m_animation.setScale(0.02f);
 
-	// Add control widget
-	PushControlWidgetEvent event;
-	event.svgIcon = L"pickaxe.svg";
-	event.controls_controlFunction = (int)Controls::ControlFunction::PRIMARY;
+	// update loadout quick view with info
+	SupplyLoadoutQuickViewEvent event;
+	event.toolType = SupplyLoadoutQuickViewEvent::MeleeTool;
+	event.toolName = L"Drill";
+	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
+		L"pickaxe.svg",
+			L"Excavate",
+			(int)Controls::ControlFunction::PRIMARY,
+			L"Close-range melee weapon."
+	});
 	event.dispatch();
 }
 

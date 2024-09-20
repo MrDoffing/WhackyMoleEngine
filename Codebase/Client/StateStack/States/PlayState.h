@@ -18,6 +18,7 @@
 #include "DepositInfo.h"
 #include "JetpackUI.h"
 #include "ScannerUI.h"
+#include "LoadoutQuickViewUI.h"
 
 class PlayState : public StateItem, public EventListener
 {
@@ -119,6 +120,9 @@ private:
 
 	// Objective
 	std::unique_ptr<Text> m_objectiveText;
+
+	// Loadout Quick View UI
+	std::unique_ptr<LoadoutQuickViewUI> m_loadoutQuickViewUI;
 
 	// Loading image
 	std::unique_ptr<Image> m_blackImage;

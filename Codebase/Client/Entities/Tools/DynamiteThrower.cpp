@@ -181,9 +181,15 @@ DynamiteThrower::DynamiteThrower()
 {
 	m_heldDynamiteInstanceID = createDynamite();
 
-	// Add control widget
-	PushControlWidgetEvent event;
-	event.svgIcon = L"bomb.svg";
-	event.controls_controlFunction = (int)Controls::ControlFunction::PRIMARY;
+	// update loadout quick view with info
+	SupplyLoadoutQuickViewEvent event;
+	event.toolType = SupplyLoadoutQuickViewEvent::ExplosiveTool;
+	event.toolName = L"Dynamite";
+	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
+		L"bomb.svg",
+			L"Throw",
+			(int)Controls::ControlFunction::PRIMARY,
+			L"Throw explosive bomb, exploding after a short delay."
+	});
 	event.dispatch();
 }

@@ -213,9 +213,21 @@ JetpackTool::JetpackTool(CharacterController& controller, PlayerState& playerSta
 	m_lowFuelSputtering.setVolume(1.5f);
 	m_lowFuelSputtering.setEffects(true);
 
-	// Add control widget
-	PushControlWidgetEvent event;
-	event.svgIcon = L"grapple.svg";
-	event.controls_controlFunction = (int)Controls::ControlFunction::GRAPPLE;
+	// update loadout quick view with info
+	SupplyLoadoutQuickViewEvent event;
+	event.toolType = SupplyLoadoutQuickViewEvent::MovementTool;
+	event.toolName = L"Jetpack";
+	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
+		L"grapple.svg",
+			L"Boosters",
+			(int)Controls::ControlFunction::JUMP,
+			L"Propels you straight up."
+	});
+	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
+		L"grapple.svg",
+			L"Dash",
+			(int)Controls::ControlFunction::JUMP,
+			L"Throws you in your directed direction."
+	});
 	event.dispatch();
 }

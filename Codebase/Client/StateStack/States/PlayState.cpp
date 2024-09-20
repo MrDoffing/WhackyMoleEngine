@@ -228,9 +228,9 @@ void PlayState::onEvent(const Event* e)
 			m_gameWonText->setText("VICTORY");
 		}
 	}
-	else if (PushControlWidgetEvent::getEventID() == id) {
-		const PushControlWidgetEvent* data = static_cast<const PushControlWidgetEvent*>(e);
-		addControlWidget(data->svgIcon, (Controls::ControlFunction)data->controls_controlFunction);
+	else if (SupplyLoadoutQuickViewEvent::getEventID() == id) {
+		const SupplyLoadoutQuickViewEvent* data = static_cast<const SupplyLoadoutQuickViewEvent*>(e);
+		m_loadoutQuickViewUI->setInfo(*data);
 	}
 }
 
@@ -396,7 +396,6 @@ void PlayState::addControlWidget(std::wstring svgIcon, Controls::ControlFunction
 
 PlayState::PlayState() : StateItem("PlayState")
 {
-	m_sceneManager.load();
 
 	EventListener::attach<DelegatePlayerHealthEvent>();
 	EventListener::attach<DelegatePlayerInventoryEvent>();
@@ -419,7 +418,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<Event_PickedUpPowerup>();
 	EventListener::attach<BenchmarkEvent>();
 	EventListener::attach<GameOverEvent>();
-	EventListener::attach<PushControlWidgetEvent>();
+	EventListener::attach<SupplyLoadoutQuickViewEvent>();
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
@@ -488,10 +487,10 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_scoreboardControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::SCOREBOARD));
 	m_scoreboardControl->setTranslation(screenSize - (edgeOffset + float2(50 + 20, 0)) - abilityStep * 5);
 
-	// Control Widgets (part of them, others are added through event)
-	// Note: Tools sends events to populate with control widgets
-	addControlWidget(L"podium.svg", Controls::SCOREBOARD); // first 
-	addControlWidget(L"scan.svg", Controls::SCAN); // second
+	// Control Widgets
+	addControlWidget(L"listIcon.svg", Controls::CONTROLS_OVERVIEW); // shows controls for loadout
+	addControlWidget(L"podium.svg", Controls::SCOREBOARD);
+	addControlWidget(L"scan.svg", Controls::SCAN);
 
 	// These do not use cooldown
 	m_pickaxeCooldown->updateCooldown(0.0f);
@@ -579,6 +578,11 @@ PlayState::PlayState() : StateItem("PlayState")
 		m_scannerUI = std::make_unique<ScannerUI>();
 		m_scannerUI->setTranslation(float2(screenSize.x / 2.f, screenSize.y));
 	}
+	{ // Loadout Quick View UI
+		m_loadoutQuickViewUI = std::make_unique<LoadoutQuickViewUI>(GridPosition(float2(0, 0), screenSize, HorAlign::Left, VerAlign::Top));
+	}
+
+	m_sceneManager.load();
 }
 
 void PlayState::init()
@@ -907,6 +911,11 @@ void PlayState::update(double dt)
 
 		// update powerup pickup popup timer
 		m_powerupPickUpPopupTimer = max(m_powerupPickUpPopupTimer - (float)dt, 0);
+
+		// Loadout Quick View
+		if (IO::keyPressed(DirectX::Keyboard::F1))
+			m_loadoutQuickViewUI->activate();
+		m_loadoutQuickViewUI->update(dt);
 	}
 
 	// update loading screen
@@ -1129,6 +1138,9 @@ void PlayState::drawUI()
 
 				m_depositInfo->render();
 				m_UIPowerupSlots->render();
+
+				if (IO::keyDown(DirectX::Keyboard::F1))
+					m_loadoutQuickViewUI->render();
 			}
 			else
 			{

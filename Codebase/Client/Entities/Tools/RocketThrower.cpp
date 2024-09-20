@@ -50,9 +50,15 @@ void RocketThrower::reset()
 RocketThrower::RocketThrower()
 	: ExplosionTool(ExplosionToolType::RocketLauncher)
 {
-	// Add control widget
-	PushControlWidgetEvent event;
-	event.svgIcon = L"bomb.svg";
-	event.controls_controlFunction = (int)Controls::ControlFunction::PRIMARY;
+	// update loadout quick view with info
+	SupplyLoadoutQuickViewEvent event;
+	event.toolType = SupplyLoadoutQuickViewEvent::ExplosiveTool;
+	event.toolName = L"Rocket";
+	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
+		L"bomb.svg",
+			L"Fire",
+			(int)Controls::ControlFunction::PRIMARY,
+			L"Shoots homing firework at enemies, exploding on contact."
+	});
 	event.dispatch();
 }
