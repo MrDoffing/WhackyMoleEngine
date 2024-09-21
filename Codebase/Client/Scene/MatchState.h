@@ -8,6 +8,7 @@ class MatchState : public GameObject, EventListener
 private:
 	enum Message {
 		Init,
+		MatchStart
 	};
 
 	bool m_isInitialized = false;

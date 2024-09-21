@@ -28,7 +28,7 @@ void MatchState::handleGameOver(double dt)
 	if (!SceneItem::isLinked())
 		return;
 	Scene& scene = *getScene();
-	
+
 	// Match is done either when:
 	// * Timer reaches zero.
 	// * A player has deposited minerals equal or greater than goal.
@@ -95,13 +95,14 @@ void MatchState::onInternalMessage(int type, DataStream& message)
 	Message msgType = (Message)type;
 	switch (msgType)
 	{
-	case MatchState::Init: {
+	case Message::Init: {
 		NetShared::LobbySettings settings;
 		message >> settings;
 		init(settings);
 		break;
 	}
-	default:
+	case Message::MatchStart:
+		m_matchStarted = true;
 		break;
 	}
 }
@@ -111,8 +112,14 @@ void MatchState::onEvent(const Event* e)
 	EventID id = e->getID();
 	if (StartMatchEvent::getEventID() == id)
 	{
-		const StartMatchEvent* v = static_cast<const StartMatchEvent*>(e);
-		m_matchStarted = true;
+		if (isHost()) { // only host shall listen to this (no guarantee for remote object to spawn before event is triggered)
+			const StartMatchEvent* v = static_cast<const StartMatchEvent*>(e);
+			m_matchStarted = true;
+			{
+				ObjectMessage msg = createInternalMessage(Message::MatchStart, ClientToServer::Clients);
+				msg.send();
+			}
+		}
 	}
 }
 
