@@ -6,10 +6,12 @@
 #include "ImpenetrableBox.h"
 #include "Mineral.h"
 #include "Worm.h"
+#include "MineralHotspot.h"
 #include "ClusterBomb.h"
 #include "DetonableSticky.h"
 #include "Rocket.h"
 #include "PlayerState.h"
+#include "MatchState.h"
 #include "Profiler.h"
 
 void Scene::addGameObject(std::shared_ptr<GameObject> obj)
@@ -61,7 +63,7 @@ void Scene::removeGameObject(size_t idx)
 	std::shared_ptr<GameObject> obj = m_gameObjects->at(idx);
 
 	// sync to other clients if destroyed a networked connected host object 
-	if (obj->getNetworkID() != NETWORK_ID_NULL && obj->isHost()) 
+	if (obj->getNetworkID() != NETWORK_ID_NULL && obj->isHost())
 	{
 		DataStream message = Client::getInstance()->createMessageToServer(ClientToServer::Message::SceneBroadcast);
 		message << Scene::SceneMessageType::MT_DeleteObject;
@@ -96,7 +98,7 @@ void Scene::removeGameObject(size_t idx)
 	for (size_t iComponent = 0; iComponent < ECSEntity->m_components.size(); iComponent++)
 	{
 		ECS_ID ecs_id = ECSEntity->m_components[iComponent].id;
-		if (m_gameObjects_ECSComponents.size() > ecs_id) 
+		if (m_gameObjects_ECSComponents.size() > ecs_id)
 		{
 			std::erase(*m_gameObjects_ECSComponents[ecs_id], ECSEntity);
 		}
@@ -106,7 +108,7 @@ void Scene::removeGameObject(size_t idx)
 	// remove from octree
 	if (obj->m_useOctree)
 		m_octree.remove(obj);
-	else 
+	else
 	{
 		std::erase(m_nonCulledObjects, obj);
 	}
@@ -140,8 +142,14 @@ std::shared_ptr<GameObject> Scene::createObjectFromNetworkClass(NetworkClass net
 	case NetworkClass::NOT_PlayerState:
 		obj = std::make_shared<PlayerState>();
 		break;
+	case NetworkClass::NOT_MatchState:
+		obj = std::make_shared<MatchState>();
+		break;
 	case NetworkClass::NOT_Worm:
 		obj = std::make_shared<Worm>();
+		break;
+	case NetworkClass::NOT_Hotspot:
+		obj = std::make_shared<MineralHotspot>();
 		break;
 	case NetworkClass::NOT_Shard:
 		obj = std::make_shared<MineralShard>();

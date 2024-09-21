@@ -336,7 +336,7 @@ void MineralPlacer::placeMinerals(MarchingCubeHandler& mc, int nrOfObjects, std:
 	MineralPlacer::placeObjectsFromData(mc, nrOfObjects, outObjects, vecCombo);
 }
 
-std::shared_ptr<MineralHotspot> MineralPlacer::placeHotspot(Scene& scene)
+MineralHotspot* MineralPlacer::placeHotspot(Scene& scene)
 {
 	MarchingCubeHandler& mc = *scene.m_mc.get();
 
@@ -381,7 +381,8 @@ std::shared_ptr<MineralHotspot> MineralPlacer::placeHotspot(Scene& scene)
 	float hotspotRadius = pow((hotspotVolume * 3.f) / (4.f * DirectX::XM_PI), 1.f / 3.f); // inverse of sphere volume equation: V = (4/3)*pi*r^3 => r = ((V*3)/(4*pi))^(1/3)
 
 	// Place hotspot object
-	std::shared_ptr<MineralHotspot> hotspotObj = scene.createGameObject<MineralHotspot>();
+	std::shared_ptr<GameObject> obj = scene.createNetworkGameObject(Scene::NetworkClass::NOT_Hotspot, bestPos);
+	MineralHotspot* hotspotObj = static_cast<MineralHotspot*>(obj.get());
 	hotspotObj->setPosition(bestPos);
 	hotspotObj->init(hotspotRadius); // replaces terrain with minerals
 	return hotspotObj;

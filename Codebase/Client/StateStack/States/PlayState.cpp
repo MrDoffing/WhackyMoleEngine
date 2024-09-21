@@ -1060,7 +1060,7 @@ void PlayState::drawUI()
 
 				if (!inSandbox())
 				{
-					calculateTimeLimit((int)std::ceil(Client::getInstance()->m_gameTimeLimit));
+					calculateTimeLimit((int)std::ceil(m_timeLimit));
 					m_timeLimitText->render();
 					m_timeLimitIcon->render();
 					m_objectiveText->render();

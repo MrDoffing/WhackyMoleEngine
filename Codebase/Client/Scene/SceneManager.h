@@ -35,7 +35,6 @@ private:
 	bool m_syncedCaveCreated = false;
 	bool m_caveCreated = false;
 	int m_mineralNetIDCount = 0;
-	int m_nrOfHotSpotsPlaced = 0;
 	int m_srandTimesCalled = 0;
 
 	// Powerup creation

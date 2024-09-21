@@ -13,6 +13,7 @@
 #include "ClusterBomb.h"
 #include "Worm.h"
 #include "Controls.h"
+#include "MatchState.h"
 
 void SceneManager::gameModeUpdate(IO* io, float dt)
 {
@@ -564,7 +565,7 @@ void SceneManager::generateHotSpot()
 {
 	callSrand();
 
-	std::shared_ptr<MineralHotspot> hotspotObj = MineralPlacer::placeHotspot(m_scene);
+	MineralHotspot* hotspotObj = MineralPlacer::placeHotspot(m_scene);
 }
 
 void SceneManager::generatePowerupBox(NetworkID id, PowerupType type, float health)
@@ -892,10 +893,6 @@ void SceneManager::update(double dt)
 	physics->update(dt);
 	Profiler::stop();
 
-	GameTimeEvent event;
-	event.timeLeft = Client::getInstance()->m_gameTimeLimit;
-	event.dispatch();
-
 	m_fpsTimer.update();
 	m_frameCounter++;
 	if (m_fpsTimer.getTimePassed() >= 1.0f)
@@ -981,32 +978,6 @@ void SceneManager::update(double dt)
 	}
 #endif
 
-	const NetShared::LobbySettings& lobbySettings = Client::getInstance()->getLobbySettings();
-	float gameTimeLeft = Client::getInstance()->m_gameTimeLimit;
-	int gameTimeSetting = lobbySettings.gameTime * 60;
-	int spawnInterval = 60;
-
-	if (Client::getInstance()->m_gameState != ClientGameState::offline)
-	{
-		spawnInterval = lobbySettings.hotSpotFrequency;
-	}
-
-	if (gameTimeLeft != gameTimeSetting && gameTimeLeft > 0.f && spawnInterval != 0)
-	{
-		int timeInMatch = gameTimeSetting - (int)std::ceil(gameTimeLeft);
-		//timeInMatch -= 120; //No hotspots during first two minutes
-		if (m_nrOfHotSpotsPlaced < timeInMatch / spawnInterval)
-		{
-			m_nrOfHotSpotsPlaced++;
-			HotspotSpawnedEvent event;
-			event.dispatch();
-
-			Client* networkClient = Client::getInstance();
-			generateHotSpot();
-			m_stationLocaliser.showHotspots();
-		}
-	}
-
 	m_globalCBuffer.update(dt);
 
 	// Uncomment to test pickups
@@ -1049,7 +1020,6 @@ void SceneManager::createCave()
 {
 	//Client* networkClient = Client::getInstance();
 	m_mineralNetIDCount = 0;
-	m_nrOfHotSpotsPlaced = 0;
 	m_srandTimesCalled = 0;
 
 	const LobbyManager& lobbyManager = Client::getInstance()->getLobbyManager();
@@ -1106,7 +1076,14 @@ void SceneManager::createCave()
 		m_caveCreated = true;
 		m_syncedCaveCreated = false;
 	}
+
+	// create match state (host only)
+	if (isLobbyOwner) {
+		std::shared_ptr<GameObject> obj = m_scene.createNetworkGameObject(Scene::NOT_MatchState);
+		MatchState* state = static_cast<MatchState*>(obj.get());
+		state->init(lobbySettings);
 	}
+}
 
 SceneManager::SceneManager()
 {
@@ -1127,6 +1104,7 @@ SceneManager::SceneManager()
 	attach<CloseDepositStation>();
 	attach<MoveDepositStation>();
 	attach<DepositInfoEvent>();
+	attach<HotspotSpawnedEvent>();
 
 	MeshRepository::waitForPreload();
 	AnimationRepository::waitForPreload();
@@ -1215,6 +1193,12 @@ void SceneManager::onEvent(const Event* e)
 			if (d->getStationId() == data->stationId)
 				d->updateInventory(data->stationInventory, data->stationCapacity);
 		}
+	}
+	if (HotspotSpawnedEvent::getEventID() == id)
+	{
+		const HotspotSpawnedEvent* data = static_cast<const HotspotSpawnedEvent*>(e);
+		
+		m_stationLocaliser.showHotspots();
 	}
 }
 
