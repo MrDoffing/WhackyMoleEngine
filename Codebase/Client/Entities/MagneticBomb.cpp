@@ -38,7 +38,7 @@ MagneticBomb::MagneticBomb() : GameObject(Identifier::GetClassID<MagneticBomb>()
 	m_mesh.setScale(m_scale * 0.5f);
 
 	m_explosionSound.setSound("magneticField");
-	m_fuseSound.setSound("fuse");
+	//m_fuseSound.setSound("fuse");
 
 	m_color = float3(1);
 	m_currentColor = m_color;
@@ -194,8 +194,8 @@ void MagneticBomb::ignite()
 	m_state = State::Ignited;
 	m_stateTimer.start(m_detonationCountdown);
 
-	m_fuseSound.setPosition(getPosition());
-	m_fuseSound.play();
+	//m_fuseSound.setPosition(getPosition());
+	//m_fuseSound.play();
 
 	if (isHost())
 	{
