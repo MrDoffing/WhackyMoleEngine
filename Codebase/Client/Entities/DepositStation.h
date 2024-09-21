@@ -83,13 +83,13 @@ private:
 	void updateFoam(double dt);
 	void dropMineralShards();
 	void _draw(const float4x4& matrix) override;
+	void _update(double dt) override;
 	void onEvent(const Event* e);
 	void spawnPlatform();
 public:
 	DepositStation(float3 position = float3(0.0f, 0.0f, 0.0f), float levelHeight = 20.f, int stationId = -1);
 	~DepositStation();
 
-	void update(double dt) override;
 	void initSpotLights();
 	void updateSpotLightsPosition();
 	

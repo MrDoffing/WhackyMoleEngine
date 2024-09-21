@@ -751,7 +751,7 @@ DirectX::BoundingBox Worm::getLocalBoundingBox() const
 	return DirectX::BoundingBox();
 }
 
-void Worm::update(double dt)
+void Worm::_update(double dt)
 {
 	if (!m_playDeathAnimation)
 	{

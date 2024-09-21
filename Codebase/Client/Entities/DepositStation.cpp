@@ -397,7 +397,7 @@ DirectX::BoundingBox DepositStation::getLocalBoundingBox() const
 	return m_mesh.getLocalBoundingBox();
 }
 
-void DepositStation::update(double dt)
+void DepositStation::_update(double dt)
 {
 	if (!m_active)
 	{

@@ -48,6 +48,7 @@ private:
 
 private:
 	void _draw(const float4x4& matrix) override {}
+	void _update(double dt) override;
 
 	void onEvent(const Event* e) override;
 
@@ -60,8 +61,6 @@ public:
 	void switchTrackMode(TrackMode mode);
 	void requestTrack(TrackType track, bool request);
 	void requestTrack_withTimer(TrackType track, float timer);
-
-	void update(double dt) override;
 
 	void init();
 

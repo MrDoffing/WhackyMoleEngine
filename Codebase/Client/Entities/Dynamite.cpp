@@ -383,9 +383,8 @@ void Dynamite::ignite(float detonationTime)
 	}
 }
 
-void Dynamite::update(double dt)
+void Dynamite::_update(double dt)
 {
-	NetworkObjectIdentifier::collectMessages();
 	if (isHost())
 	{
 		if (isPhysicsActive())

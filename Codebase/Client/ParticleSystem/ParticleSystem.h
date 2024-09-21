@@ -43,6 +43,7 @@ private:
 	void write_sceneNode_internal(std::ofstream& file) override;
 
 	void _draw(const float4x4& matrix) override;
+	void _update(double dt) override;
 
 public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
@@ -57,8 +58,6 @@ public:
 
 	void setEmitingState(bool state);
 	bool isEmiting() const;
-
-	void update(double dt) override;
 
 	void burst();
 

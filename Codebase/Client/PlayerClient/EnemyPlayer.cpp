@@ -438,7 +438,7 @@ void EnemyPlayer::initialize(Scene* sc)
 	m_sound_jetpackDash.setSound("jetpackDash");
 }
 
-void EnemyPlayer::update(double dt)
+void EnemyPlayer::_update(double dt)
 {
 
 	m_animated_character.update(dt);

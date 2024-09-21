@@ -73,6 +73,7 @@ private:
 
 	void setExplosionParticles();
 	void _draw(const float4x4& matrix) override;
+	void _update(double dt) override;
 
 	void onInternalMessage(int type, DataStream& message) override;
 
@@ -92,8 +93,6 @@ public:
 	void onCollision(GameObject* object) override;
 
 	void explode();
-
-	void update(double dt) override;
 
 	void init(ClientID clientIdOwner);
 	void ignite();

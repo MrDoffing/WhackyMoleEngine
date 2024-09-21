@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "MineralHotspot.h"
 #include "Scene.h"
+#include "UIEvents.h"
 
 void MineralHotspot::_draw(const float4x4& matrix)
 {
@@ -62,6 +63,10 @@ void MineralHotspot::init(float radius)
 			m_mineralQuantityFromStart += (float)remainingMass / 255.f;
 		};
 		scene.m_mc->forEachVoxelInVolume(getPosition(), m_radius, func);
+
+		//Generate event
+		HotspotSpawnedEvent event;
+		event.dispatch();
 	}
 	if (isHost()) {
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((Message)Message::Init, ClientToServer::Clients);

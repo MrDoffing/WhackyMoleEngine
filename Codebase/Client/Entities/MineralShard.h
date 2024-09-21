@@ -63,6 +63,7 @@ private:
 	Resource<Texture> m_texResource = TextureRepository::getInstance()->get("Crystal_normal_map.png", true);
 
 	void _draw(const float4x4& matrix) override;
+	void _update(double dt) override;
 
 	void fillPipelineInstances();
 
@@ -79,8 +80,6 @@ public:
 	MineralShard(float3 pos = float3(0.f));
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 	void onDestruction() override;
-
-	void update(double dt) override;
 
 	void addForce(float3 force);
 	void setVelocity(float3 velocity);

@@ -177,6 +177,7 @@ private:
 
 private:
 	void _draw(const float4x4& matrix) override;
+	void _update(double dt) override;
 
 	void onInitilization() override;
 	void onInternalMessage(int type, DataStream& message) override;
@@ -232,8 +233,6 @@ private:
 
 public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
-
-	void update(double dt) override;
 
 	/* Raycasts bug mesh. Damages bug if ray intersects and returns true. */
 	bool damageRay(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal, float damage, ClientID clientId);

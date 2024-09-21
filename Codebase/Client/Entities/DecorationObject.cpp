@@ -167,7 +167,7 @@ void DecorationObject::shake()
 	m_shakeFade = m_shakeDuration * 0.9f;
 }
 
-void DecorationObject::update(double dt)
+void DecorationObject::_update(double dt)
 {
 	// update shake
 	if (m_shakeDuration > 0)

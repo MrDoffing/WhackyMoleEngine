@@ -45,7 +45,7 @@ bool NetworkObjectIdentifier::isHost() const
 
 void NetworkObjectIdentifier::collectMessages()
 {
-	if (m_networkID != 0) // if object linked to network
+	if (m_networkID != NETWORK_ID_NULL) // if object linked to network
 	{
 		std::queue<DataStream>* messages = Client::getInstance()->getObjectMessageQueue(m_networkID);
 		if (messages)

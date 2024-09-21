@@ -233,13 +233,12 @@ DirectX::BoundingBox MineralShard::getLocalBoundingBox() const
 	return m_mesh.getLocalBoundingBox();
 }
 
-void MineralShard::update(double dt)
+void MineralShard::_update(double dt)
 {
 	Scene* scene = getScene();
 	if (scene == nullptr)
 		return;
 
-	NetworkObjectIdentifier::collectMessages();
 	if (NetworkObjectIdentifier::isHost()) {
 		if (m_initialized) {
 			updatePhysics(dt);

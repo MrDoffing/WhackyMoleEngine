@@ -20,7 +20,7 @@ Powerup::~Powerup()
 {
 }
 
-void Powerup::update(double dt)
+void Powerup::_update(double dt)
 {
 	m_mesh.rotateByAxis(float3(0, 1, 0), (float)dt);
 
@@ -192,7 +192,7 @@ PowerupBox::~PowerupBox()
 {
 }
 
-void PowerupBox::update(double dt)
+void PowerupBox::_update(double dt)
 {
 	// update color
 	m_rainbowInterpValue += (float)dt * m_rainbowSpeed;

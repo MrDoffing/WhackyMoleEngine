@@ -1295,7 +1295,7 @@ void BotPlayer::onInitilization()
 	m_deathSound.setSound("death");
 }
 
-void BotPlayer::update(double dt)
+void BotPlayer::_update(double dt)
 {
 	if (!isLinked())
 		return;

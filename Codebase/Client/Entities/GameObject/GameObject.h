@@ -43,7 +43,7 @@ public:
 	virtual DirectX::BoundingBox getLocalBoundingBox() const override = 0;
 	virtual void onCollision(GameObject* object) {};
 
-	virtual void update(double dt);
+	void update(double dt);
 
 	virtual bool isMarkedForDeletion() const;
 	virtual void markForDeletion();

@@ -102,8 +102,6 @@ void PlayerState::_draw(const float4x4& matrix)
 
 void PlayerState::_update(double dt)
 {
-	NetworkObjectIdentifier::collectMessages();
-
 	if (isHost()) {
 		regenerateHealth(dt);
 		handleRespawning(dt);

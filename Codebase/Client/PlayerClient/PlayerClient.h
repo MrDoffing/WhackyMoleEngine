@@ -111,6 +111,7 @@ private:
 	void onEvent(const Event* e);
 
 	void _draw(const float4x4& matrix) override;
+	void _update(double dt) override;
 
 	// Mineral funcs
 	void dropMinerals();
@@ -142,7 +143,6 @@ public:
 	PlayerState* getPlayerState() const { return m_playerState; }
 
 	void onInitilization() override;
-	void update(double dt);
 	std::string getName();
 	ClientID getId();
 	bool isOnGround();

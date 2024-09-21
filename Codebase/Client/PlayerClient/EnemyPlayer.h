@@ -65,8 +65,10 @@ private:
 	SoundEntity m_sound_jetpackThruster;
 	SoundEntity m_sound_jetpackDash;
 
-	// Drawing
+private:
 	void _draw(const float4x4& matrix)override;
+	void _update(double dt) override;
+
 	void initMineralBagParticleSystem();
 
 	//AnimationMapping 
@@ -106,7 +108,6 @@ public:
 
 	void initialize(Scene* sc);
 
-	void update(double dt) override;
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 	void setColor(float3 color);
 	float3 getColor() const;

@@ -16,6 +16,8 @@ private:
 	float m_matchTimer = 0.f;
 	bool m_matchStarted = false;
 
+	int m_hotspotSpawned = 0;
+
 private:
 
 	void generateHotspot();

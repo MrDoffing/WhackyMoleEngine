@@ -24,12 +24,12 @@ private:
 
 private:
 	void _draw(const float4x4& matrix) override;
+	void _update(double dt) override;
 
 public:
 	Powerup();
 	~Powerup();
 	
-	void update(double dt) override;  // updates rotation
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
 	NetworkID getNetworkId();
@@ -89,6 +89,8 @@ private:
 
 private:
 	void _draw(const float4x4& matrix) override;
+	void _update(double dt) override;  // updates rainbow color
+
 	void onTransformChange() override;
 	void fillPipeLineInstances();
 	void initConstantBuffer();
@@ -99,8 +101,6 @@ private:
 public:
 	PowerupBox(float maxHealth = 1.f);
 	~PowerupBox();
-		
-	void update(double dt) override;  // updates rainbow color
 
 	float3 getCenterPosition() const;
 	NetworkID getNetworkId();

@@ -380,9 +380,8 @@ void DetonableSticky::ignite()
 	}
 }
 
-void DetonableSticky::update(double dt)
+void DetonableSticky::_update(double dt)
 {
-	NetworkObjectIdentifier::collectMessages();
 	if (isHost())
 	{
 		if (!m_held) {

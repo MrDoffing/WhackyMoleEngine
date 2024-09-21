@@ -78,6 +78,7 @@ private:
 
 	void setExplosionParticles();
 	void _draw(const float4x4& matrix) override;
+	void _update(double dt) override;
 
 	void onInternalMessage(int type, DataStream& message) override;
 
@@ -95,8 +96,6 @@ protected:
 
 public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
-
-	void update(double dt) override;
 
 	void init(ClientID clientIdOwner, BombType type);
 	void ignite(float detonationTime);

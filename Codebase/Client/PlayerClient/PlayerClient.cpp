@@ -308,7 +308,7 @@ void PlayerClient::handleRegeneration()
 	}
 }
 
-void PlayerClient::update(double dt)
+void PlayerClient::_update(double dt)
 {
 	if (m_godMode)
 		return; // player is unused during god mode

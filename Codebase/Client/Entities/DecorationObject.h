@@ -19,6 +19,7 @@ private:
 private:
 	void shake();
 	void _draw(const float4x4& matrix) override;
+	void _update(double dt) override;
 	void spawnParticlesHit();
 	void spawnParticlesDestruction();
 public:
@@ -35,7 +36,5 @@ public:
 	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 	void takeDamage(bool byBomb, bool networkDamage = false);
 		
-	// for shake
-	void update(double dt);
 };
 

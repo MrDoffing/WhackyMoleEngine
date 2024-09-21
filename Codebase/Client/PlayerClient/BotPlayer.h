@@ -211,8 +211,10 @@ private:
 
 private:
 
-	// Drawing
 	void _draw(const float4x4& matrix) override;
+	void _update(double dt) override;
+
+	// Drawing
 	void initMineralBagParticleSystem();
 
 	// Event System
@@ -276,7 +278,6 @@ public:
 
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 	void onInitilization() override;
-	void update(double dt) override;
 
 	void imgui_properties();
 

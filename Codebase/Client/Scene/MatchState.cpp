@@ -67,13 +67,12 @@ void MatchState::handleHotspots(double dt)
 	{
 		float timeInMatch = gameTimeSetting - gameTimeLeft;
 		//timeInMatch -= 120.f; //No hotspots during first two minutes
-		int diff = (int)std::floor((timeInMatch) / spawnInterval) - (int)std::floor((timeInMatch - (float)dt) / spawnInterval);
-		if (diff != 0)
+		int expectedHotspots = (int)std::floor(timeInMatch / spawnInterval);
+		if (expectedHotspots > m_hotspotSpawned)
 		{
-			generateHotspot();
+			m_hotspotSpawned++;
 
-			HotspotSpawnedEvent event;
-			event.dispatch();
+			generateHotspot();
 		}
 	}
 }

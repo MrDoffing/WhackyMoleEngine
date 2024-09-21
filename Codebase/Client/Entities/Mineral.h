@@ -59,6 +59,8 @@ private:
 
 protected:
 	virtual void _draw(const float4x4& matrix) override;
+	void _update(double dt) override;
+	
 	void setMaxHealth(float health);
 	void setMineralShardDropCount(int dropCount);
 	float getMaxHealth() const;
@@ -71,8 +73,6 @@ public:
 	const static std::vector<float3> s_mineralColors;	// Minerals take a random color from here. 
 	const static std::vector<std::vector<std::string>> s_mineralSets;
 	const static std::vector<std::string> s_mineralParticles;
-
-	void update(double dt) override;
 
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 

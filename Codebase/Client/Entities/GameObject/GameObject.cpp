@@ -22,6 +22,7 @@ void GameObject::onTransformChange()
 
 void GameObject::update(double dt)
 {
+	NetworkObjectIdentifier::collectMessages();
 	_update(dt);
 	for (size_t i = 0; i < ObjectNode::getChildCount(); i++)
 		static_cast<GameObject*>(ObjectNode::getChildren()[i].get())->update(dt);

@@ -79,7 +79,7 @@ void MatchMusicManager::requestTrack_withTimer(TrackType track, float timer)
 	getTrack(track).timer = timer;
 }
 
-void MatchMusicManager::update(double dt)
+void MatchMusicManager::_update(double dt)
 {
 	// handle track mode
 	const std::vector<ServerToClient::ScoreBoardData>& playerStats = Client::getInstance()->m_playerStats;
