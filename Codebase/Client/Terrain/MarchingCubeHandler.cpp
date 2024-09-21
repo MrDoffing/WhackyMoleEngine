@@ -213,8 +213,9 @@ MarchingCubeHandler::MarchingCubeHandler() :
 	m_destroyValue = 0.f;
 
 	setupVoronoiColoring();
-
 	m_sound_scanning.setSound("scanning");
+
+	attach<MossQualityChangedEvent>();
 }
 
 MarchingCubeHandler::~MarchingCubeHandler()
@@ -250,13 +251,25 @@ void MarchingCubeHandler::imgui_edit()
 	}
 }
 
+void MarchingCubeHandler::onEvent(const Event* e)
+{
+	EventID id = e->getID();
+	// This event should only be sent out whenever a change has been made
+	if (MossQualityChangedEvent::getEventID() == id)
+	{
+		const MossQualityChangedEvent* v = static_cast<const MossQualityChangedEvent*>(e);
+		setMossQuality(v->mossQuality);
+	}
+}
+
 void MarchingCubeHandler::init(int sizeX, int sizeY, int sizeZ, float scale)
 {
 	setScale(float3(1.f) * scale);
 	initDataTexture(sizeX, sizeY, sizeZ);
 	m_cbuffer_terrainColor.init();
-
 	initTerrainColorData();
+
+	setMossQuality(Graphics::getInstance()->getMossQuality());
 	initCubes();
 	initOctree();
 }
@@ -264,8 +277,6 @@ void MarchingCubeHandler::init(int sizeX, int sizeY, int sizeZ, float scale)
 void MarchingCubeHandler::initTerrainColorData()
 {
 	m_cbuffer_terrainColor.mapHeight = getScale().y;
-	m_cbuffer_terrainColor.maxLayers = 10;		// todo: set in settings
-	m_cbuffer_terrainColor.detailSetting = 1;	// todo: set in settings
 	m_cbuffer_terrainColor.coloringSetting = 2; // temp? 7  for greener
 
 	std::ranges::fill(std::span(m_cbuffer_terrainColor.diggHoles), float4{ 0.f });
@@ -276,7 +287,7 @@ void MarchingCubeHandler::_update(double dt)
 {
 	if (!isLinked())
 		return;
-
+	
 	// DEBUG voronoi terrain coloring
 	//if (ImGui::Begin("Voronoi Coloring")) {
 	//	ImGui::InputInt("NrOfPalettePoints", &m_voronoiColoringParams.nrOfPalettePoints);
@@ -570,8 +581,8 @@ void MarchingCubeHandler::updateMossDisplacements()
 	std::sort(places.begin(), places.end(), [player](const float4& lhs, const float4& rhs)
 		{
 			const float diff1 = (player - float3(lhs.x, lhs.y, lhs.z)).LengthSquared();
-	const float diff2 = (player - float3(rhs.x, rhs.y, rhs.z)).LengthSquared();
-	return diff1 < diff2;
+			const float diff2 = (player - float3(rhs.x, rhs.y, rhs.z)).LengthSquared();
+			return diff1 < diff2;
 		});
 
 	places.resize(20, float4{ 0.f });
@@ -599,16 +610,16 @@ void MarchingCubeHandler::updateMoss(float dt)
 	std::ranges::copy_if(m_diggHoles, std::back_inserter(culledHoles), [&fp](const float4& hole)
 		{
 			const DirectX::BoundingSphere h(float3(hole.x, hole.y, hole.z), hole.w);
-	const DirectX::ContainmentType containType = fp.Contains(h);
-	return containType == DirectX::ContainmentType::CONTAINS || containType == DirectX::ContainmentType::INTERSECTS;
+			const DirectX::ContainmentType containType = fp.Contains(h);
+			return containType == DirectX::ContainmentType::CONTAINS || containType == DirectX::ContainmentType::INTERSECTS;
 		});
 
 	float3 player = getScene()->getPlayer().getPosition();
 	std::ranges::sort(culledHoles, [player](const float4& lhs, const float4& rhs)
 		{
 			const float diff1 = (player - float3(lhs.x, lhs.y, lhs.z)).LengthSquared();
-	const float diff2 = (player - float3(rhs.x, rhs.y, rhs.z)).LengthSquared();
-	return diff1 < diff2;
+			const float diff2 = (player - float3(rhs.x, rhs.y, rhs.z)).LengthSquared();
+			return diff1 < diff2;
 		});
 
 	// if less than NR_DIGGHOLES, add 0:s to clear old array when copy
@@ -618,6 +629,45 @@ void MarchingCubeHandler::updateMoss(float dt)
 
 	updateMossDisplacements();
 	Profiler::stop();
+}
+
+void MarchingCubeHandler::setMossQuality(MossQualityChangedEvent::MossQualitySetting setting)
+{
+	using MQ = MossQualityChangedEvent::MossQualitySetting;
+	m_cbuffer_terrainColor.detailSetting = 1.f;
+
+	switch (setting)
+	{
+	case MQ::high:
+	{
+		m_cbuffer_terrainColor.maxLayers = 10.f;
+		break;
+	}
+	case MQ::medium:
+	{
+		m_cbuffer_terrainColor.maxLayers = 5.f;
+		break;
+	}
+	case MQ::low:
+	{
+		m_cbuffer_terrainColor.maxLayers = 3.f;
+		break;
+	}
+	case MQ::basic:
+	{
+		m_cbuffer_terrainColor.maxLayers = 0.f;
+		break;
+	}
+	case MQ::none:
+	{
+		m_cbuffer_terrainColor.detailSetting = 0.f;
+		m_cbuffer_terrainColor.maxLayers = 0.f;
+		break;
+	}
+	default:
+		ErrorLogger::logError("Wrong moss quality setting: " + (int)setting);
+	}
+	m_cbuffer_terrainColor.updateBuffer();
 }
 
 void MarchingCubeHandler::clearDiggHoles()
@@ -1046,11 +1096,11 @@ float3 MarchingCubeHandler::sampleTerrainColor(float3 worldPosition)
 float3 MarchingCubeHandler::sampleTerrainColor_localSpace(float3 localPosition)
 {
 	auto closestToPosition = [&](VoronoiPoint& lhs, VoronoiPoint& rhs)
-	{
-		const float dist = (lhs.pos - localPosition).LengthSquared();
-		const float dist2 = (rhs.pos - localPosition).LengthSquared();
-		return dist < dist2;
-	};
+		{
+			const float dist = (lhs.pos - localPosition).LengthSquared();
+			const float dist2 = (rhs.pos - localPosition).LengthSquared();
+			return dist < dist2;
+		};
 	const VoronoiPoint pickedVoiPoint = *std::ranges::min_element(m_voronoiPoints, closestToPosition);
 
 	return pickedVoiPoint.color;
@@ -1801,7 +1851,7 @@ void MarchingCubeHandler::addFoamPlatform(float3 worldPos, float radius, float h
 	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
 	auto heightFalloffCalc = [this](float x) {
 		return sin(x * 0.9f + 1.3f);
-	};
+		};
 
 	float voxelLength = getScale().x / m_sizeX;
 	radius = radius / voxelLength;

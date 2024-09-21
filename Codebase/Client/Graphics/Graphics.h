@@ -248,6 +248,9 @@ private: // --- PRIVATE VARIABLES ---
 	ConstantBuffer<FogCbuffer> m_fogCbuffer;
 	bool m_fogEnabled = false;
 
+	// Moss Quality
+	MossQualityChangedEvent::MossQualitySetting m_mossQuality = MossQualityChangedEvent::MossQualitySetting::high;
+
 	// Editor Background
 	struct EditorBackgroundCBuffer {
 		float4 origin;
@@ -466,6 +469,9 @@ public: // --- PUBLIC FUNCTIONS ---
 
 	void setSSAOquality(std::wstring setting);
 	std::wstring getSSAOquality() const;
+
+	void setMossQuality(MossQualityChangedEvent::MossQualitySetting quality);
+	MossQualityChangedEvent::MossQualitySetting getMossQuality();
 
 	void setEditorBackgroundAndGrid(bool state);
 

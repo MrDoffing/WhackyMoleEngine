@@ -2427,6 +2427,19 @@ std::wstring Graphics::getSSAOquality() const
 	return setting;
 }
 
+void Graphics::setMossQuality(MossQualityChangedEvent::MossQualitySetting quality)
+{
+	m_mossQuality = quality;
+	MossQualityChangedEvent e;
+	e.mossQuality = m_mossQuality;
+	e.dispatch();
+}
+
+MossQualityChangedEvent::MossQualitySetting Graphics::getMossQuality()
+{
+	return m_mossQuality;
+}
+
 void Graphics::setEditorBackgroundAndGrid(bool state)
 {
 	m_renderEditorBackgroundAndGrid = state;
