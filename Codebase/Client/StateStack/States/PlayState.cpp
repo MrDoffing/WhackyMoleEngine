@@ -215,25 +215,29 @@ void PlayState::onEvent(const Event* e)
 
 		//Determine who is the winner
 		ClientID winner = CLIENT_ID_NULL;
+		ServerToClient::ScoreBoardEntry winner_entry;
 		for (size_t i = 0; i < Client::getInstance()->m_scoreBoard.size(); i++)
 		{
+			bool isBetter = false;
 			const ServerToClient::ScoreBoardEntry& player_entry = Client::getInstance()->m_scoreBoard[i];
-			if (winner == CLIENT_ID_NULL)
-				winner = player_entry.id;
+			if (player_entry.id == CLIENT_ID_NULL)
+				continue;
+			if (winner == CLIENT_ID_NULL) {
+				isBetter = true;
+			}
 			else {
-				const ServerToClient::ScoreBoardEntry& winner_entry = Client::getInstance()->m_scoreBoard[i];
 				// Compare (bankedScore -> inventoryScore -> kills -> deaths)
 				if (player_entry.bankedScore > winner_entry.bankedScore)
-					winner = player_entry.id; // switch winner
+					isBetter = true; // switch winner
 				else if (player_entry.bankedScore == winner_entry.bankedScore) {
 					if (player_entry.inventoryScore > winner_entry.inventoryScore)
-						winner = player_entry.id; // switch winner
+						isBetter = true; // switch winner
 					else if (player_entry.inventoryScore == winner_entry.inventoryScore) {
 						if (player_entry.kills > winner_entry.kills)
-							winner = player_entry.id; // switch winner
+							isBetter = true; // switch winner
 						else if (player_entry.kills == winner_entry.kills) {
 							if (player_entry.deaths < winner_entry.deaths)
-								winner = player_entry.id; // switch winner
+								isBetter = true; // switch winner
 							else if (player_entry.deaths == winner_entry.deaths) {
 								// nah, its a draw, but we dont allow draw so do nothing :)
 								// kind of impossible to reach here in practice
@@ -241,6 +245,10 @@ void PlayState::onEvent(const Event* e)
 						}
 					}
 				}
+			}
+			if (isBetter) {
+				winner = player_entry.id;
+				winner_entry = player_entry;
 			}
 		}
 
