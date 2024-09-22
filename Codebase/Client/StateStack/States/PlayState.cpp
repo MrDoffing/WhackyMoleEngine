@@ -939,7 +939,7 @@ void PlayState::update(double dt)
 		m_powerupPickUpPopupTimer = max(m_powerupPickUpPopupTimer - (float)dt, 0);
 
 		// Loadout Quick View
-		if (IO::keyPressed(DirectX::Keyboard::F1))
+		if (Controls::controlPressed(Controls::CONTROLS_OVERVIEW) && !m_inPauseMenu)
 			m_loadoutQuickViewUI->activate();
 		m_loadoutQuickViewUI->update(dt);
 	}
@@ -1165,7 +1165,7 @@ void PlayState::drawUI()
 				m_depositInfo->render();
 				//m_UIPowerupSlots->render();
 
-				if (IO::keyDown(DirectX::Keyboard::F1))
+				if (Controls::controlDown(Controls::CONTROLS_OVERVIEW) && !m_inPauseMenu)
 					m_loadoutQuickViewUI->render();
 			}
 			else
