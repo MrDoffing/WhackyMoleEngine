@@ -252,13 +252,8 @@ void PlayState::onEvent(const Event* e)
 			}
 		}
 
-		if (winner == Client::getInstance()->getClientId())
-		{
-			m_gameWonText->setText("VICTORY");
-		}
-		else {
-			m_gameWonText->setText("DEFEAT");
-		}
+		bool isWinner = (winner == Client::getInstance()->getClientId());
+		m_gameWonText->setText(isWinner ? "VICTORY" : "DEFEAT");
 	}
 	else if (SupplyLoadoutQuickViewEvent::getEventID() == id) {
 		const SupplyLoadoutQuickViewEvent* data = static_cast<const SupplyLoadoutQuickViewEvent*>(e);
@@ -344,8 +339,7 @@ void PlayState::drawLoadingScreen()
 	m_waitingText->render();
 
 	// mouse
-	if (!Controls::usingGamePad())
-		m_mouse.render();
+	m_mouse.render();
 }
 
 void PlayState::setPowerupUIProperties(PowerupType type, bool isActive)
@@ -524,6 +518,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	addControlWidget(L"listIcon.svg", Controls::CONTROLS_OVERVIEW); // shows controls for loadout
 	addControlWidget(L"podium.svg", Controls::SCOREBOARD);
 	addControlWidget(L"scan.svg", Controls::SCAN);
+	addControlWidget(L"weapon_switch_icon.svg", Controls::INTERACT);
 
 	// These do not use cooldown
 	m_pickaxeCooldown->updateCooldown(0.0f);
@@ -650,8 +645,6 @@ void PlayState::update(double dt)
 
 		if (m_inPauseMenu)
 		{
-			m_pauseMenu.update();
-
 			if (m_pauseMenu.settingsButtonPressed())
 			{
 				if (Client::getInstance()->m_gameState == ClientGameState::inGame)
@@ -948,7 +941,7 @@ void PlayState::update(double dt)
 		m_powerupPickUpPopupTimer = max(m_powerupPickUpPopupTimer - (float)dt, 0);
 
 		// Loadout Quick View
-		if (Controls::controlPressed(Controls::CONTROLS_OVERVIEW) && !m_inPauseMenu)
+		if (IO::keyPressed(DirectX::Keyboard::F1))
 			m_loadoutQuickViewUI->activate();
 		m_loadoutQuickViewUI->update(dt);
 	}
@@ -1152,8 +1145,7 @@ void PlayState::drawUI()
 				else
 				{
 					m_pauseMenu.drawUI();
-					if (!Controls::usingGamePad())
-						m_mouse.render();
+					m_mouse.render();
 				}
 
 				Profiler::start("FPS");
@@ -1173,9 +1165,9 @@ void PlayState::drawUI()
 				Profiler::stop();
 
 				m_depositInfo->render();
-				//m_UIPowerupSlots->render();
+				m_UIPowerupSlots->render();
 
-				if (Controls::controlDown(Controls::CONTROLS_OVERVIEW) && !m_inPauseMenu)
+				if (IO::keyDown(DirectX::Keyboard::F1))
 					m_loadoutQuickViewUI->render();
 			}
 			else
@@ -1183,8 +1175,7 @@ void PlayState::drawUI()
 				if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 				{
 					m_pauseMenu.drawUI();
-					if (!Controls::usingGamePad())
-						m_mouse.render();
+					m_mouse.render();
 				}
 			}
 		}
