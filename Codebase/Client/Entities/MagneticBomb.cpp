@@ -478,7 +478,7 @@ void MagneticBomb::updateIdle(float dt)
 void MagneticBomb::updateIgnited(float dt)
 {
 	m_stateTimer.update();
-	m_fuseSound.setPosition(getPosition());
+	//m_fuseSound.setPosition(getPosition());
 
 	updateFlash();
 
