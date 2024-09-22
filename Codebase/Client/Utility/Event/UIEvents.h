@@ -113,3 +113,34 @@ struct DepositActiveEvent : TypedEvent<DepositActiveEvent>
 	bool active = false;
 	double inactiveDuration = 1.0;
 };
+
+struct MossQualityChangedEvent : TypedEvent<MossQualityChangedEvent>
+{
+	enum class MossQualitySetting
+	{
+		high,
+		medium,
+		low,
+		basic,
+		none
+	};
+	MossQualitySetting mossQuality = MossQualitySetting::high;
+};
+
+struct SupplyLoadoutQuickViewEvent : TypedEvent<SupplyLoadoutQuickViewEvent>
+{
+	enum ToolControls {
+		MeleeTool,
+		ExplosiveTool,
+		MovementTool
+	};
+	ToolControls toolType = ToolControls::MeleeTool;
+	std::wstring toolName;
+	struct ControlSetupInfo {
+		std::wstring svgIcon;
+		std::wstring actionName;
+		int controls_controlFunction; // enum Controls::ControlFunction
+		std::wstring description;
+	};
+	std::vector<ControlSetupInfo> controlsInfo;
+};

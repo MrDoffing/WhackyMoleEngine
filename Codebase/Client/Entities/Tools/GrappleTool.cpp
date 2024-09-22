@@ -84,4 +84,15 @@ GrappleTool::GrappleTool(CharacterController& controller, PlayerState& playerSta
 	: MovementTool(MovementToolType::Grapple, controller, playerState),
 	m_grapple(&controller)
 {
+	// update loadout quick view with info
+	SupplyLoadoutQuickViewEvent event;
+	event.toolType = SupplyLoadoutQuickViewEvent::MovementTool;
+	event.toolName = L"Grappling Hook";
+	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
+		L"grapple.svg",
+			L"Grapple",
+			(int)Controls::ControlFunction::GRAPPLE,
+			L"Ejects grapple arm and pulls to attached terrain."
+	});
+	event.dispatch();
 }

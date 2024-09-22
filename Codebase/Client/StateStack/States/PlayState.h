@@ -3,6 +3,7 @@
 #include "MenuState.h"
 #include "SceneManager.h"
 #include "_UIWidgets.h"
+#include "Controls.h"
 #include "ParticleSystem.h"
 #include "PauseMenu.h"
 #include "DamageFlash.h"
@@ -16,6 +17,8 @@
 #include "PowerupSlots.h"
 #include "DepositInfo.h"
 #include "JetpackUI.h"
+#include "ScannerUI.h"
+#include "LoadoutQuickViewUI.h"
 
 class PlayState : public StateItem, public EventListener
 {
@@ -28,6 +31,7 @@ private:
 	Cursor m_mouse;
 	Crosshair m_crosshair;
 	std::unique_ptr<JetpackUI> m_jetpackUI;
+	std::unique_ptr<ScannerUI> m_scannerUI;
 
 	std::unique_ptr<Killfeed> m_killfeed;
 	std::unique_ptr<PlayerInformation> m_playerInformation;
@@ -66,6 +70,34 @@ private:
 	std::unique_ptr<Text> m_pickaxeControl;
 	std::unique_ptr<Text> m_scoreboardControl;
 
+	// Controls Widgets
+	class ControlWidget : public UIComponent {
+	private:
+		std::shared_ptr<Cooldown> m_widgetIcon;
+		std::shared_ptr<Text> m_controlText;
+
+	private:
+		void draw(const D2D1::Matrix3x2F& transform) override {}
+	public:
+		void init(std::wstring svgIcon, Controls::ControlFunction function) {
+			static std::shared_ptr<TextFormat> textControlsFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+			textControlsFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
+
+			const float2 widgetSize(50.f, 50.f);
+			m_widgetIcon = std::make_shared<Cooldown>(GridPosition(float2(0, 0), widgetSize, HorAlign::Right, VerAlign::Center), svgIcon);
+			m_widgetIcon->updateCooldown(0.f);
+
+			m_controlText = std::make_shared<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(function));
+			const float textOffset = 20.f;
+			m_controlText->setTranslation(float2(-widgetSize.x - textOffset, 0));
+
+			UINode::addChild(m_widgetIcon);
+			UINode::addChild(m_controlText);
+		}
+	};
+	std::vector<std::shared_ptr<ControlWidget>> m_controlWidgets;
+	std::unique_ptr<UIGroup> m_controlWidgetGroup;
+
 	//HUD elements
 	std::unique_ptr<Image> m_depositStation;
 	std::unique_ptr<Text> m_depositStationAmount;
@@ -88,6 +120,9 @@ private:
 
 	// Objective
 	std::unique_ptr<Text> m_objectiveText;
+
+	// Loadout Quick View UI
+	std::unique_ptr<LoadoutQuickViewUI> m_loadoutQuickViewUI;
 
 	// Loading image
 	std::unique_ptr<Image> m_blackImage;
@@ -155,6 +190,8 @@ private:
 	void drawLoadingScreen();
 
 	void setPowerupUIProperties(PowerupType type, bool isActive);
+
+	void addControlWidget(std::wstring svgIcon, Controls::ControlFunction function);
 
 public:
 	PlayState();

@@ -178,4 +178,21 @@ void StickyThrower::reset()
 StickyThrower::StickyThrower()
 	: ExplosionTool(ExplosionToolType::LENGTH)
 {
+	// update loadout quick view with info
+	SupplyLoadoutQuickViewEvent event;
+	event.toolType = SupplyLoadoutQuickViewEvent::ExplosiveTool;
+	event.toolName = L"Detonable Bomb";
+	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
+		L"bomb.svg",
+			L"Throw",
+			(int)Controls::ControlFunction::PRIMARY,
+			L"Throws explosive bomb."
+	});
+	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
+		L"bomb.svg",
+			L"Detonate",
+			(int)Controls::ControlFunction::SECONDARY,
+			L"Detonates any bombs thrown."
+	});
+	event.dispatch();
 }

@@ -15,7 +15,7 @@ class Physics;
 class PathfindingManager;
 
 // Creates and handles the marching cubes and the terrain data
-class MarchingCubeHandler : public GameObject
+class MarchingCubeHandler : public GameObject, public EventListener
 {
 private:
 	friend PathfindingManager;
@@ -157,11 +157,14 @@ private:
 	void addDiggHole(float3 worldPos, float radius);
 	void updateMossDisplacements();
 	void updateMoss(float dt);
+	void setMossQuality(MossQualityChangedEvent::MossQualitySetting);
 public:
 	MarchingCubeHandler();
 	~MarchingCubeHandler();
 
 	void imgui_edit() override;
+	virtual void onEvent(const Event* e) override;
+
 
 	void init(int sizeX, int sizeY, int sizeZ, float scale);
 	void initTerrainColorData();

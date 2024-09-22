@@ -162,6 +162,4 @@ JetpackUI::JetpackUI()
 	updateSegments();
 	updateBackgroundSegments();
 	updateOpacity();
-
-	UINode::addChild(m_group);
 }

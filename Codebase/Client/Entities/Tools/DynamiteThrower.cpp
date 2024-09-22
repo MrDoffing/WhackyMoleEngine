@@ -180,4 +180,16 @@ DynamiteThrower::DynamiteThrower()
 	: ExplosionTool(ExplosionToolType::Dynamite)
 {
 	m_heldDynamiteInstanceID = createDynamite();
+
+	// update loadout quick view with info
+	SupplyLoadoutQuickViewEvent event;
+	event.toolType = SupplyLoadoutQuickViewEvent::ExplosiveTool;
+	event.toolName = L"Dynamite";
+	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
+		L"bomb.svg",
+			L"Throw",
+			(int)Controls::ControlFunction::PRIMARY,
+			L"Throw explosive bomb, exploding after a short delay."
+	});
+	event.dispatch();
 }

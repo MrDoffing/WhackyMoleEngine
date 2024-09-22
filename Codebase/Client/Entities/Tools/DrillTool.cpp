@@ -159,6 +159,18 @@ void DrillTool::onInitilization()
 		DrawableAnimation::RenderingSpace::WorldSpace |
 		DrawableAnimation::RenderingSpace::ViewSpace);
 	m_animation.setScale(0.02f);
+
+	// update loadout quick view with info
+	SupplyLoadoutQuickViewEvent event;
+	event.toolType = SupplyLoadoutQuickViewEvent::MeleeTool;
+	event.toolName = L"Drill";
+	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
+		L"pickaxe.svg",
+			L"Excavate",
+			(int)Controls::ControlFunction::PRIMARY,
+			L"Close-range melee weapon."
+	});
+	event.dispatch();
 }
 
 DrillTool::DrillTool()

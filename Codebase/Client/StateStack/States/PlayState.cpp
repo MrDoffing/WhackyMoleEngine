@@ -252,6 +252,10 @@ void PlayState::onEvent(const Event* e)
 			m_gameWonText->setText("DEFEAT");
 		}
 	}
+	else if (SupplyLoadoutQuickViewEvent::getEventID() == id) {
+		const SupplyLoadoutQuickViewEvent* data = static_cast<const SupplyLoadoutQuickViewEvent*>(e);
+		m_loadoutQuickViewUI->setInfo(*data);
+	}
 }
 
 void PlayState::drawLoadingScreen()
@@ -398,9 +402,24 @@ void PlayState::setPowerupUIProperties(PowerupType type, bool isActive)
 	}
 }
 
+void PlayState::addControlWidget(std::wstring svgIcon, Controls::ControlFunction function)
+{
+	const size_t index = m_controlWidgets.size();
+	const float2 skew(0.f, 5.0f);
+	const float2 stepOffset(0, -50 - 20);
+	const float2 position = stepOffset * (float)index;
+
+	std::shared_ptr<ControlWidget> widget = std::make_shared<ControlWidget>();
+	widget->init(svgIcon, function);
+	widget->setTranslation(position);
+	widget->setSkew(skew);
+
+	m_controlWidgets.push_back(widget);
+	m_controlWidgetGroup->addChild(widget);
+}
+
 PlayState::PlayState() : StateItem("PlayState")
 {
-	m_sceneManager.load();
 
 	EventListener::attach<DelegatePlayerHealthEvent>();
 	EventListener::attach<DelegatePlayerInventoryEvent>();
@@ -423,6 +442,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<Event_PickedUpPowerup>();
 	EventListener::attach<BenchmarkEvent>();
 	EventListener::attach<GameOverEvent>();
+	EventListener::attach<SupplyLoadoutQuickViewEvent>();
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
@@ -456,6 +476,12 @@ PlayState::PlayState() : StateItem("PlayState")
 	textHotspotSpawnNotice->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	textControlsFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 
+	{ // Control Widget Group
+		const float2 screenEdgeOffset(25, 130);
+		m_controlWidgetGroup = std::make_unique<UIGroup>();
+		m_controlWidgetGroup->setTranslation(screenSize - screenEdgeOffset);
+	}
+
 	// Bottom right corner of the HUD
 	float2 edgeOffset(25, 60);
 	float2 abilityStep(0, 50 + 20);
@@ -484,6 +510,11 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_scannerControl->setTranslation(screenSize - (edgeOffset + float2(50 + 20, 0)) - abilityStep * 4);
 	m_scoreboardControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::SCOREBOARD));
 	m_scoreboardControl->setTranslation(screenSize - (edgeOffset + float2(50 + 20, 0)) - abilityStep * 5);
+
+	// Control Widgets
+	addControlWidget(L"listIcon.svg", Controls::CONTROLS_OVERVIEW); // shows controls for loadout
+	addControlWidget(L"podium.svg", Controls::SCOREBOARD);
+	addControlWidget(L"scan.svg", Controls::SCAN);
 
 	// These do not use cooldown
 	m_pickaxeCooldown->updateCooldown(0.0f);
@@ -567,6 +598,15 @@ PlayState::PlayState() : StateItem("PlayState")
 		m_jetpackUI = std::make_unique<JetpackUI>();
 		m_jetpackUI->setTranslation(float2(screenSize.x / 4.f, screenSize.y / 2.f));
 	}
+	{ // scanner UI
+		m_scannerUI = std::make_unique<ScannerUI>();
+		m_scannerUI->setTranslation(float2(screenSize.x / 2.f, screenSize.y));
+	}
+	{ // Loadout Quick View UI
+		m_loadoutQuickViewUI = std::make_unique<LoadoutQuickViewUI>(GridPosition(float2(0, 0), screenSize, HorAlign::Left, VerAlign::Top));
+	}
+
+	m_sceneManager.load();
 }
 
 void PlayState::init()
@@ -575,7 +615,7 @@ void PlayState::init()
 }
 
 void PlayState::update(double dt)
-{	
+{
 	if (m_sceneManager.isLoaded())
 	{
 		if (Client::getInstance()->m_gameState == ClientGameState::scoreboard)
@@ -860,6 +900,11 @@ void PlayState::update(double dt)
 		m_killfeed->updateKillfeed(dt);
 		m_healthBar->updateAnimation(dt);
 		m_jetpackUI->update(dt);
+		m_scannerUI->update(dt);
+		m_scannerUI->setCharge(
+			1.f - m_sceneManager->getScene().m_mc->getScannerCooldown(),	// charge
+			m_sceneManager->getScene().m_mc->isScannerActive(),				// isActive
+			m_sceneManager->getScene().m_mc->isWaitingForScannerCooldown());// waiting for full charge
 
 		// Update cooldowns for powerups
 		for (size_t i = 0; i < m_powerupEffectStateList.size(); i++) {
@@ -892,6 +937,11 @@ void PlayState::update(double dt)
 
 		// update powerup pickup popup timer
 		m_powerupPickUpPopupTimer = max(m_powerupPickUpPopupTimer - (float)dt, 0);
+
+		// Loadout Quick View
+		if (IO::keyPressed(DirectX::Keyboard::F1))
+			m_loadoutQuickViewUI->activate();
+		m_loadoutQuickViewUI->update(dt);
 	}
 
 	// update loading screen
@@ -1005,17 +1055,21 @@ void PlayState::drawUI()
 				m_healingFlash.render();
 				Profiler::stop();
 
-				Profiler::start("Cooldowns");
-				m_bombCooldown->render();
-				m_grappleCooldown->render();
-				m_pickaxeCooldown->render();
-				m_scannerCooldown->render();
+				//Profiler::start("Cooldowns");
+				//m_bombCooldown->render();
+				//m_grappleCooldown->render();
+				//m_pickaxeCooldown->render();
+				//m_scannerCooldown->render();
 
-				m_bombControl->render();
-				m_grappleControl->render();
-				m_scannerControl->render();
-				m_pickaxeControl->render();
-				Profiler::stop();
+				//m_bombControl->render();
+				//m_grappleControl->render();
+				//m_scannerControl->render();
+				//m_pickaxeControl->render();
+				//Profiler::stop();
+
+				Profiler::start("Control Widgets");
+				m_controlWidgetGroup->render();
+				Profiler::stop(); // Control Widgets
 
 				Profiler::start("HealthBar");
 				m_healthBar->render();
@@ -1030,15 +1084,17 @@ void PlayState::drawUI()
 					m_larryWarning->render();
 				Profiler::stop();
 
-			Profiler::start("Jetpack UI");
-			m_jetpackUI->render();
-			Profiler::stop();
+				Profiler::start("Jetpack UI");
+				m_jetpackUI->render();
+				Profiler::stop();
 
-			if (Client::getInstance()->m_gameState != ClientGameState::offline)
-			{
-				m_scoreboardCooldown->render();
-				m_scoreboardControl->render();
-				m_killfeed->render();
+				m_scannerUI->render();
+
+				if (Client::getInstance()->m_gameState != ClientGameState::offline)
+				{
+					//m_scoreboardCooldown->render();
+					//m_scoreboardControl->render();
+					m_killfeed->render();
 
 					if (m_playerDead)
 					{
@@ -1108,6 +1164,9 @@ void PlayState::drawUI()
 
 				m_depositInfo->render();
 				//m_UIPowerupSlots->render();
+
+				if (IO::keyDown(DirectX::Keyboard::F1))
+					m_loadoutQuickViewUI->render();
 			}
 			else
 			{

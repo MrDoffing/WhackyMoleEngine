@@ -175,4 +175,16 @@ MagneticThrower::MagneticThrower()
 	: ExplosionTool(ExplosionToolType::MagneticBomb)
 {
 	m_heldDynamiteInstanceID = createDynamite();
+
+	// update loadout quick view with info
+	SupplyLoadoutQuickViewEvent event;
+	event.toolType = SupplyLoadoutQuickViewEvent::ExplosiveTool;
+	event.toolName = L"Magnetic Bomb";
+	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
+		L"bomb.svg",
+			L"Throw",
+			(int)Controls::ControlFunction::PRIMARY,
+			L"Throw magnetic bomb, damaging enemies and attracting minerals."
+	});
+	event.dispatch();
 }
