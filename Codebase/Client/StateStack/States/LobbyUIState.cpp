@@ -326,6 +326,103 @@ void LobbyUIState::updateSetupTab_loadout(double dt)
 	//if (updateToolSelectors(m_toolSelectors_scanner, selectionIndex)) {
 	//	info.m_scannerToolType = (ScannerToolType)selectionIndex;
 	//}
+
+	if (Controls::usingGamePad())
+	{
+		int selectedOption = -1;
+		if (GP::getInstance()->gamePadPressed(GamePadButton::D_UP))
+		{
+			m_selectedCategory = max(m_selectedCategory - 1, 0);
+			if (m_selectedCategory == 0)
+			{
+				m_explosionRect->setVisibility(true);
+				m_meleeRect->setVisibility(false);
+				m_movementRect->setVisibility(false);
+			}
+			if (m_selectedCategory == 1)
+			{
+				m_explosionRect->setVisibility(false);
+				m_meleeRect->setVisibility(true);
+				m_movementRect->setVisibility(false);
+			}
+			if (m_selectedCategory == 2)
+			{
+				m_explosionRect->setVisibility(false);
+				m_meleeRect->setVisibility(false);
+				m_movementRect->setVisibility(true);
+			}
+		}
+		if (GP::getInstance()->gamePadPressed(GamePadButton::D_DOWN))
+		{
+			m_selectedCategory = min(m_selectedCategory + 1, 2);
+			if (m_selectedCategory == 0)
+			{
+				m_explosionRect->setVisibility(true);
+				m_meleeRect->setVisibility(false);
+				m_movementRect->setVisibility(false);
+			}
+			if (m_selectedCategory == 1)
+			{
+				m_explosionRect->setVisibility(false);
+				m_meleeRect->setVisibility(true);
+				m_movementRect->setVisibility(false);
+			}
+			if (m_selectedCategory == 2)
+			{
+				m_explosionRect->setVisibility(false);
+				m_meleeRect->setVisibility(false);
+				m_movementRect->setVisibility(true);
+			}
+		}
+		if (GP::getInstance()->gamePadPressed(GamePadButton::D_RIGHT))
+		{
+			if (m_selectedCategory == 0)
+			{
+				selectedOption = min(getSelected(m_toolSelectors_explosion) + 1, 2);
+				selectInSelectors(m_toolSelectors_explosion, selectedOption);
+				info.m_explosionToolType = (ExplosionToolType)selectedOption;
+			}
+			if (m_selectedCategory == 1)
+			{
+				selectedOption = min(getSelected(m_toolSelectors_melee) + 1, 2);
+				selectInSelectors(m_toolSelectors_melee, selectedOption);
+				info.m_meleeToolType = (MeleeToolType)selectedOption;
+			}
+			if (m_selectedCategory == 2)
+			{
+				selectedOption = min(getSelected(m_toolSelectors_movement) + 1, 1);
+				selectInSelectors(m_toolSelectors_movement, selectedOption);
+				info.m_movementToolType = (MovementToolType)selectedOption;
+			}
+		}
+		if (GP::getInstance()->gamePadPressed(GamePadButton::D_LEFT))
+		{
+			if (m_selectedCategory == 0)
+			{
+				selectedOption = max(getSelected(m_toolSelectors_explosion) - 1, 0);
+				selectInSelectors(m_toolSelectors_explosion, selectedOption);
+				info.m_explosionToolType = (ExplosionToolType)selectedOption;
+			}
+			if (m_selectedCategory == 1)
+			{
+				selectedOption = max(getSelected(m_toolSelectors_melee) - 1, 0);
+				selectInSelectors(m_toolSelectors_melee, selectedOption);
+				info.m_meleeToolType = (MeleeToolType)selectedOption;
+			}
+			if (m_selectedCategory == 2)
+			{
+				selectedOption = max(getSelected(m_toolSelectors_movement) - 1, 0);
+				selectInSelectors(m_toolSelectors_movement, selectedOption);
+				info.m_movementToolType = (MovementToolType)selectedOption;
+			}
+		}
+	}
+	else
+	{
+		m_explosionRect->setVisibility(false);
+		m_meleeRect->setVisibility(false);
+		m_movementRect->setVisibility(false);
+	}
 }
 
 LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
@@ -802,6 +899,12 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 						float2 pos = float2(0, 0);
 						std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, L"Explosion Tool");
 						toolGroup->addChild(text);
+						m_explosionRect = std::make_shared<PlainSquare>(GridPosition(float2(-8, -10), float2(340, 135), HorAlign::Left, VerAlign::Top));
+						m_explosionRect->setOutlineRender(true);
+						m_explosionRect->setOpacity(0.f);
+						m_explosionRect->setRoundness(4.f);
+						m_explosionRect->setSkew(float2(-5.f, 0));
+						toolGroup->addChild(m_explosionRect);
 					}
 					// Tools
 					auto& selectors = m_toolSelectors_explosion;
@@ -838,6 +941,13 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 						float2 pos = float2(0, 0);
 						std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, L"Melee Tool");
 						toolGroup->addChild(text);
+						m_meleeRect = std::make_shared<PlainSquare>(GridPosition(float2(-8, -10), float2(340, 135), HorAlign::Left, VerAlign::Top));
+						m_meleeRect->setOutlineRender(true);
+						m_meleeRect->setOpacity(0.f);
+						m_meleeRect->setRoundness(4.f);
+						m_meleeRect->setVisibility(false);
+						m_meleeRect->setSkew(float2(-5.f, 0));
+						toolGroup->addChild(m_meleeRect);
 					}
 					// Tools
 					auto& selectors = m_toolSelectors_melee;
@@ -862,6 +972,13 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 						float2 pos = float2(0, 0);
 						std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, L"Movement Tool");
 						toolGroup->addChild(text);
+						m_movementRect = std::make_shared<PlainSquare>(GridPosition(float2(-8, -10), float2(340, 135), HorAlign::Left, VerAlign::Top));
+						m_movementRect->setOutlineRender(true);
+						m_movementRect->setOpacity(0.f);
+						m_movementRect->setRoundness(4.f);
+						m_movementRect->setVisibility(false);
+						m_movementRect->setSkew(float2(-5.f, 0));
+						toolGroup->addChild(m_movementRect);
 					}
 					// Tools
 					auto& selectors = m_toolSelectors_movement;

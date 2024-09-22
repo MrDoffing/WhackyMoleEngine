@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "CommonMenuFoundation.h"
+#include "Controls.h"
 
 CommonMenuFoundation::CommonMenuFoundation()
 {
@@ -34,6 +35,6 @@ void CommonMenuFoundation::drawUI_background()
 
 void CommonMenuFoundation::drawUI_cursor()
 {
-	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE && !Controls::usingGamePad())
 		m_mouse.render();
 }

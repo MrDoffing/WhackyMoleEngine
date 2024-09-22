@@ -4,6 +4,28 @@
 #include "GamePadHandler.h"
 #include "Client.h"
 
+void PlayModeUIState::updateHover()
+{
+	if (m_selectedButton == 0)
+	{
+		m_lobbyListCard->setGamepadSelect(false);
+		m_quickplayCard->setGamepadSelect(true);
+		m_sandboxCard->setGamepadSelect(false);
+	}
+	else if (m_selectedButton == 1)
+	{
+		m_lobbyListCard->setGamepadSelect(true);
+		m_quickplayCard->setGamepadSelect(false);
+		m_sandboxCard->setGamepadSelect(false);
+	}
+	else if (m_selectedButton == 2)
+	{
+		m_lobbyListCard->setGamepadSelect(false);
+		m_quickplayCard->setGamepadSelect(false);
+		m_sandboxCard->setGamepadSelect(true);
+	}
+}
+
 PlayModeUIState::PlayModeUIState() : StateItem("PlayModeUIState")
 {
 	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 60.0f);
@@ -74,27 +96,67 @@ void PlayModeUIState::update(double dt)
 		pop_multi<StartUIState>(false);
 	}
 
-	if (GP::getInstance()->gamePadPressed(GamePadButton::A))
-		m_lobbyListCard->setGamepadSelect(true);
+	if (Controls::usingGamePad())
+	{
+		if (m_selectedButton == -1) {
+			m_selectedButton = 1;
+			updateHover();
+		}
+		if (GP::getInstance()->gamePadPressed(GamePadButton::D_RIGHT)) {
+			m_selectedButton = min(m_selectedButton + 1, 2);
+			updateHover();
+		}
+		if (GP::getInstance()->gamePadPressed(GamePadButton::D_LEFT)) {
+			m_selectedButton = max(m_selectedButton - 1, 0);
+			updateHover();
+		}
+	}
+
+	bool lobbyListClicked = false;
+	if (Controls::usingGamePad() && m_selectedButton == 1)
+	{
+		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+			m_lobbyListCard->setGamepadSelect(true);
+		if (GP::getInstance()->gamePadReleased(GamePadButton::A))
+		{
+			m_lobbyListCard->setGamepadSelect(false);
+			lobbyListClicked = true;
+		}
+	}
 	m_lobbyListCard->updateInteraction(dt);
-	if (m_lobbyListCard->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::A)) {
-		m_lobbyListCard->setGamepadSelect(false);
+	if (m_lobbyListCard->checkMouseClick() || lobbyListClicked) {
 		StateItem::push<LobbyListUIState>();
 	}
 
-	if (GP::getInstance()->gamePadPressed(GamePadButton::X))
-		m_quickplayCard->setGamepadSelect(true);
+	bool quickplayClicked = false;
+	if (Controls::usingGamePad() && m_selectedButton == 0)
+	{
+		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+			m_quickplayCard->setGamepadSelect(true);
+		if (GP::getInstance()->gamePadReleased(GamePadButton::A))
+		{
+			m_quickplayCard->setGamepadSelect(false);
+			quickplayClicked = true;
+		}
+	}
 	m_quickplayCard->updateInteraction(dt);
-	if (m_quickplayCard->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::X)) {
-		m_quickplayCard->setGamepadSelect(false);
+	if (m_quickplayCard->checkMouseClick() || quickplayClicked) {
 		StateItem::push<QuickplayUIState>();
 	}
 
-	if (GP::getInstance()->gamePadPressed(GamePadButton::Y))
-		m_sandboxCard->setGamepadSelect(true);
+	bool sandboxClicked = false;
+	if (Controls::usingGamePad() && m_selectedButton == 2)
+	{
+		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+			m_sandboxCard->setGamepadSelect(true);
+		if (GP::getInstance()->gamePadReleased(GamePadButton::A))
+		{
+			m_sandboxCard->setGamepadSelect(false);
+			sandboxClicked = true;
+		}
+	}
 	m_sandboxCard->updateInteraction(dt);
-	if (m_sandboxCard->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::Y)) {
-		m_sandboxCard->setGamepadSelect(false);
+	if (m_sandboxCard->checkMouseClick() || sandboxClicked) {
 		Client::getInstance()->disconnect(); // TODO: find a way to play in sandbox without disconnecting
 		StartGameEvent event;
 		event.dispatch();

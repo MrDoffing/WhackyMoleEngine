@@ -10,6 +10,50 @@
 #pragma comment(lib, "Shell32.lib")
 #include <ShellAPI.h>
 
+void StartUIState::updateHover()
+{
+	if (m_selectedButton == 0)
+	{
+		m_playButton->setGamepadHover(true);
+		m_sandboxButton->setGamepadHover(false);
+		m_settingsButton->setGamepadHover(false);
+		m_controlsButton->setGamepadHover(false);
+		m_exitButton->setGamepadHover(false);
+	}
+	else if (m_selectedButton == 1)
+	{
+		m_playButton->setGamepadHover(false);
+		m_sandboxButton->setGamepadHover(true);
+		m_settingsButton->setGamepadHover(false);
+		m_controlsButton->setGamepadHover(false);
+		m_exitButton->setGamepadHover(false);
+	}
+	else if (m_selectedButton == 2)
+	{
+		m_playButton->setGamepadHover(false);
+		m_sandboxButton->setGamepadHover(false);
+		m_settingsButton->setGamepadHover(true);
+		m_controlsButton->setGamepadHover(false);
+		m_exitButton->setGamepadHover(false);
+	}
+	else if (m_selectedButton == 3)
+	{
+		m_playButton->setGamepadHover(false);
+		m_sandboxButton->setGamepadHover(false);
+		m_settingsButton->setGamepadHover(false);
+		m_controlsButton->setGamepadHover(true);
+		m_exitButton->setGamepadHover(false);
+	}
+	else if (m_selectedButton == 4)
+	{
+		m_playButton->setGamepadHover(false);
+		m_sandboxButton->setGamepadHover(false);
+		m_settingsButton->setGamepadHover(false);
+		m_controlsButton->setGamepadHover(false);
+		m_exitButton->setGamepadHover(true);
+	}
+}
+
 void StartUIState::updateTitleAnimation(double dt)
 {
 	// Set position of all the objects
@@ -50,9 +94,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_serverList.push_back(ServerItem(L"Linus", IpAddress(78, 73, 12, 19)));
 	m_serverList.push_back(ServerItem(L"Elin", IpAddress(158, 174, 92, 229)));
 	m_serverList.push_back(ServerItem(L"Nath", IpAddress(89, 160, 68, 6)));
-#if DEV_MODE
 	m_serverList.push_back(ServerItem(L"Localhost", IpAddress(127, 0, 0, 1)));
-#endif
 	m_serverList.push_back(ServerItem(L"Custom", 0));
 
 	// Create the most common formats we will use
@@ -81,11 +123,11 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_mineralMadness->addChild(m_sparkleE);
 
 	// Create buttons
-	m_playButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"[A] PLAY", 10.0f);
-	m_sandboxButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y12, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"[Y] SANDBOX", 10.0f);
+	m_playButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"PLAY", 10.0f);
+	m_sandboxButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y12, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"SANDBOX", 10.0f);
 	m_settingsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y14, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"SETTINGS", 10.0f);
-	m_controlsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y16, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"[X] HOW TO PLAY", 10.0f);
-	m_exitButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y18, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"[B] EXIT", 10.0f);
+	m_controlsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y16, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"HOW TO PLAY", 10.0f);
+	m_exitButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y18, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"EXIT", 10.0f);
 	//m_feedbackButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"FEEDBACK", 10.0f);
 #if DEV_MODE
 	m_testingStateButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM), buttonTextFormat, L"TESTING STATE", 10.0f);
@@ -128,11 +170,47 @@ void StartUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
 
-	if (GP::getInstance()->gamePadPressed(GamePadButton::A))
-		m_playButton->setGamepadDown(true);
-	if (m_playButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::A))
+	GP* gp = GP::getInstance();
+	if (gp->checkGamePadPress() != GamePadButton::EMPTY)
+		Controls::setUsingGamePad(true);
+
+	if (Controls::usingGamePad())
 	{
-		m_playButton->setGamepadDown(false);
+		if (m_selectedButton == -1) {
+			m_selectedButton = 0;
+			updateHover();
+		}
+		if (GP::getInstance()->gamePadPressed(GamePadButton::D_DOWN)) {
+			m_selectedButton = min(m_selectedButton + 1, 4);
+			updateHover();
+		}
+		if (GP::getInstance()->gamePadPressed(GamePadButton::D_UP)) {
+			m_selectedButton = max(m_selectedButton - 1, 0);
+			updateHover();
+		}
+	}
+	else
+	{
+		m_playButton->setGamepadHover(false);
+		m_sandboxButton->setGamepadHover(false);
+		m_settingsButton->setGamepadHover(false);
+		m_controlsButton->setGamepadHover(false);
+		m_exitButton->setGamepadHover(false);
+	}
+
+	bool playButtonClicked = false;
+	if (Controls::usingGamePad() && m_selectedButton == 0)
+	{
+		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+			m_playButton->setGamepadDown(true);
+		if (GP::getInstance()->gamePadReleased(GamePadButton::A))
+		{
+			m_playButton->setGamepadDown(false);
+			playButtonClicked = true;
+		}
+	}
+	if (m_playButton->checkMouseClick() || playButtonClicked)
+	{
 		if (Client::getInstance()->m_steamConnected)
 		{
 			// For lobby
@@ -153,24 +231,51 @@ void StartUIState::update(double dt)
 		event.dispatch();
 	}
 
-	if (GP::getInstance()->gamePadPressed(GamePadButton::Y))
-		m_sandboxButton->setGamepadDown(true);
-	if (m_sandboxButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::Y))
+	bool sandboxButtonClicked = false;
+	if (Controls::usingGamePad() && m_selectedButton == 1)
 	{
-		m_sandboxButton->setGamepadDown(false);
+		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+			m_sandboxButton->setGamepadDown(true);
+		if (GP::getInstance()->gamePadReleased(GamePadButton::A))
+		{
+			m_sandboxButton->setGamepadDown(false);
+			sandboxButtonClicked = true;
+		}
+	}
+	if (m_sandboxButton->checkMouseClick() || sandboxButtonClicked)
+	{
 		m_loadSandbox = true;
 	}
 
-	if (m_settingsButton->checkMouseClick())
+	bool settingsButtonClicked = false;
+	if (Controls::usingGamePad() && m_selectedButton == 2)
+	{
+		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+			m_settingsButton->setGamepadDown(true);
+		if (GP::getInstance()->gamePadReleased(GamePadButton::A))
+		{
+			m_settingsButton->setGamepadDown(false);
+			settingsButtonClicked = true;
+		}
+	}
+	if (m_settingsButton->checkMouseClick() || settingsButtonClicked)
 	{
 		push<SettingsUIState>();
 	}
 
-	if (GP::getInstance()->gamePadPressed(GamePadButton::X))
-		m_controlsButton->setGamepadDown(true);
-	if (m_controlsButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::X))
+	bool controlsButtonClicked = false;
+	if (Controls::usingGamePad() && m_selectedButton == 3)
 	{
-		m_controlsButton->setGamepadDown(false);
+		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+			m_controlsButton->setGamepadDown(true);
+		if (GP::getInstance()->gamePadReleased(GamePadButton::A))
+		{
+			m_controlsButton->setGamepadDown(false);
+			controlsButtonClicked = true;
+		}
+	}
+	if (m_controlsButton->checkMouseClick() || controlsButtonClicked)
+	{
 		push<ControlsUIState>();
 	}
 
@@ -199,11 +304,19 @@ void StartUIState::update(double dt)
 	}
 #endif
 
-	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
-		m_exitButton->setGamepadDown(true);
-	if (m_exitButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
+	bool exitButtonClicked = false;
+	if (Controls::usingGamePad() && m_selectedButton == 4)
 	{
-		m_exitButton->setGamepadDown(true);
+		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+			m_exitButton->setGamepadDown(true);
+		if (GP::getInstance()->gamePadReleased(GamePadButton::A))
+		{
+			m_exitButton->setGamepadDown(false);
+			exitButtonClicked = true;
+		}
+	}
+	if (m_exitButton->checkMouseClick() || exitButtonClicked)
+	{
 		pop_one(false);
 	}
 

@@ -163,6 +163,9 @@ private:
 	std::shared_ptr<SelectionCard> m_quickplayCard;
 	std::shared_ptr<SelectionCard> m_sandboxCard;
 
+	int m_selectedButton = -1;
+	void updateHover();
+
 public:
 	PlayModeUIState();
 

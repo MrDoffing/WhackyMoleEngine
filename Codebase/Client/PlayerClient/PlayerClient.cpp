@@ -345,9 +345,8 @@ void PlayerClient::update(double dt)
 			DirectX::XMINT2 mouseMovement = io->getMouseMovement();
 			float3 rotation = VectorToEulerAngles(camera.getForward());
 
-			if (mouseMovement.x != 0 || mouseMovement.y != 0)
+			if (!Controls::usingGamePad() && (mouseMovement.x != 0 || mouseMovement.y != 0))
 			{
-				Controls::setUsingGamePad(false);
 				rotation.y += (mouseMovement.x * m_rotationSpeed * io->getMouseSensitivity());
 				rotation.x += (mouseMovement.y * m_rotationSpeed * io->getMouseSensitivity());
 			}

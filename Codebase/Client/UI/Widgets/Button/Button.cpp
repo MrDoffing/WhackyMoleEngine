@@ -84,7 +84,7 @@ bool Button::checkMouseClick()
 
 	// Player clicked the button once and now released it,
 	// Player has clicked the button
-	if ((IO::get()->mouseReleased(IO::MouseButton::LEFT) || GP::getInstance()->gamePadReleased(GamePadButton::A)) && isHovering && m_clicked)
+	if ((IO::get()->mouseReleased(IO::MouseButton::LEFT) /*|| GP::getInstance()->gamePadReleased(GamePadButton::A)*/) && isHovering && m_clicked)
 	{
 		this->m_click->play();
 		this->m_clicked = false;
@@ -92,13 +92,13 @@ bool Button::checkMouseClick()
 	}
 	// Player clicked the button put released it somewhere else,
 	// Player did not push the button
-	else if ((IO::get()->mouseReleased(IO::MouseButton::LEFT) || GP::getInstance()->gamePadReleased(GamePadButton::A)) && !isHovering)
+	else if ((IO::get()->mouseReleased(IO::MouseButton::LEFT) /*|| GP::getInstance()->gamePadReleased(GamePadButton::A)*/) && !isHovering)
 	{
 		m_clicked = false;
 	}
 	// Player is only holding down the button,
 	// That does not mean they have clicked on it
-	else if ((IO::get()->mousePressed(IO::MouseButton::LEFT) || GP::getInstance()->gamePadPressed(GamePadButton::A)) && isHovering)
+	else if ((IO::get()->mousePressed(IO::MouseButton::LEFT) /*|| GP::getInstance()->gamePadPressed(GamePadButton::A)*/) && isHovering)
 	{
 		m_clicked = true;
 	}
