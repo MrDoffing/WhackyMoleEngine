@@ -130,6 +130,13 @@ void DynamiteThrower::_update(double dt)
 		updateHeldDynamite(heldDynamite);
 		heldDynamite->setVisibility(ExplosionTool::isEquipped());
 	}
+
+	if (m_heldDynamiteInstanceID != INSTANCE_ID_NULL && heldDynamite.get() == nullptr)
+	{
+		m_heldDynamiteInstanceID = INSTANCE_ID_NULL;
+		m_throwTimer = m_throwCooldown;
+	}
+
 }
 
 void DynamiteThrower::onUnequipped()
@@ -155,12 +162,12 @@ void DynamiteThrower::updateInteraction(double dt)
 	bool explodedBeforeThrow = (m_heldDynamiteInstanceID != INSTANCE_ID_NULL && heldDynamite.get() == nullptr);
 
 	// Initiate throw
-	if (mayThrow() && Controls::controlDown(Controls::PRIMARY) && !m_heldIgnited) {
+	if (mayThrow() && Controls::controlPressed(Controls::PRIMARY) && !m_heldIgnited) {
 		igniteDynamite(heldDynamite);
 	}
 	// Throw dynamite
 	bool isThrown = (heldDynamite.get() && Controls::controlReleased(Controls::PRIMARY));
-	if (isThrown || explodedBeforeThrow)
+	if ((isThrown || explodedBeforeThrow) && m_heldIgnited)
 	{
 		// Throw dynamite
 		throwDynamite(heldDynamite);
