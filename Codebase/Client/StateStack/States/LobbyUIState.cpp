@@ -806,7 +806,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 					// Tools
 					auto& selectors = m_toolSelectors_explosion;
 					std::wstring toolNames[(UINT8)ExplosionToolType::LENGTH] = {
-						L"Dynamite", L"Rocket", L"MagneticBomb"
+						L"Dynamite", L"Rocket", L"Magnetic Bomb"
 					};
 
 					// Parameters
