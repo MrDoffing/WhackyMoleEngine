@@ -336,7 +336,8 @@ void PlayState::drawLoadingScreen()
 	m_waitingText->render();
 
 	// mouse
-	m_mouse.render();
+	if (!Controls::usingGamePad())
+		m_mouse.render();
 }
 
 void PlayState::setPowerupUIProperties(PowerupType type, bool isActive)
@@ -1143,7 +1144,8 @@ void PlayState::drawUI()
 				else
 				{
 					m_pauseMenu.drawUI();
-					m_mouse.render();
+					if (!Controls::usingGamePad())
+						m_mouse.render();
 				}
 
 				Profiler::start("FPS");
@@ -1173,7 +1175,8 @@ void PlayState::drawUI()
 				if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 				{
 					m_pauseMenu.drawUI();
-					m_mouse.render();
+					if (!Controls::usingGamePad())
+						m_mouse.render();
 				}
 			}
 		}

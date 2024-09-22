@@ -600,6 +600,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		m_readyButton->setButtonColor(UIPalette::Purple, UIPalette::Purple, UIPalette::Purple);
 		m_readyButton->setButtonOutlineColor(UIPalette::Transparent, UIPalette::White, UIPalette::CarrotOrange);
 		m_readyButton->setButtonOutlineThickness(2.5f);
+		m_readyButtonSymbol = std::make_shared<SVGLoader>(GridPosition(pos - float2(110, 0), size * 0.9f, HorAlign::Center, VerAlign::Top), L"XboxA.svg");
 	}
 
 	// Team Sections
@@ -1143,10 +1144,14 @@ void LobbyUIState::update(double dt)
 		}
 	}
 	// update ready button
-	if (Client::getInstance()->m_clientType == ClientPlayerType::Player)
+	if (Client::getInstance()->m_clientType == ClientPlayerType::Player) {
 		m_readyButton->setVisibility(true);
-	else
+		m_readyButtonSymbol->setVisibility(true);
+	}
+	else {
 		m_readyButton->setVisibility(false);
+		m_readyButtonSymbol->setVisibility(false);
+	}
 
 	// update local player background
 	updatePlayerBackground(Client::getInstance()->getClientId());
@@ -1392,6 +1397,7 @@ void LobbyUIState::drawUI()
 		m_nameInput->render();
 
 		m_readyButton->render();
+		m_readyButtonSymbol->render();
 
 		if (showColorOptions)
 			m_colorSelectionSection->render();

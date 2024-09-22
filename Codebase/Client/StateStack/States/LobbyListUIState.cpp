@@ -214,7 +214,7 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 			m_serverList_joinButton->setButtonColor(UIPalette::Purple, UIPalette::Purple, UIPalette::Purple);
 			m_serverList_joinButton->setButtonOutlineColor(UIPalette::Transparent, UIPalette::White, UIPalette::CarrotOrange);
 			m_serverList_joinButton->setButtonOutlineThickness(2.5f);
-			m_serverList_joinButtonSymbol = std::make_shared<SVGLoader>(GridPosition(pos - float2(110, 0), size), L"XboxA.svg");
+			m_serverList_joinButtonSymbol = std::make_shared<SVGLoader>(GridPosition(pos - float2(110, 0), size * 0.9f), L"XboxA.svg");
 			m_serverListSection->addChild(m_serverList_joinButtonSymbol);
 		}
 	}
@@ -236,7 +236,7 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 			button->setButtonOutlineThickness(2.5f);
 			m_lobbyCreationSection->addChild(button);
 			m_lobbyCreation_createButton = button;
-			m_lobbyCreation_createButtonSymbol = std::make_shared<SVGLoader>(GridPosition(pos, size), L"XboxX.svg");
+			m_lobbyCreation_createButtonSymbol = std::make_shared<SVGLoader>(GridPosition(pos, size * 0.9f), L"XboxX.svg");
 			m_lobbyCreation_createButtonSymbol->setTranslation(sectionSize.x / 2 - 110, sectionSize.y + 50);
 			m_lobbyCreationSection->addChild(m_lobbyCreation_createButtonSymbol);
 		}

@@ -35,6 +35,7 @@ private:
 	std::shared_ptr<Text> m_lobbyName;
 	LobbyPlayer m_playerNames[MAX_PLAYER_COUNT]; //Set a maximum number of players?
 	std::shared_ptr<Button> m_readyButton;
+	std::shared_ptr<SVGLoader> m_readyButtonSymbol;
 	std::unique_ptr<Input> m_nameInput;
 
 	std::shared_ptr<Text> m_countDown;
