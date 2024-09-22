@@ -491,6 +491,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	addControlWidget(L"listIcon.svg", Controls::CONTROLS_OVERVIEW); // shows controls for loadout
 	addControlWidget(L"podium.svg", Controls::SCOREBOARD);
 	addControlWidget(L"scan.svg", Controls::SCAN);
+	addControlWidget(L"weapon_switch_icon.svg", Controls::INTERACT);
 
 	// These do not use cooldown
 	m_pickaxeCooldown->updateCooldown(0.0f);
