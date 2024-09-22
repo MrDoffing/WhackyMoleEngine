@@ -214,19 +214,46 @@ void PlayState::onEvent(const Event* e)
 		m_gameWonText->setVisibility(true);
 
 		//Determine who is the winner
-		ClientID winner = 0;
-		for (int i = 0; i < Client::getInstance()->m_scoreBoard.size(); i++)
+		ClientID winner = CLIENT_ID_NULL;
+		ServerToClient::ScoreBoardEntry winner_entry;
+		for (size_t i = 0; i < Client::getInstance()->m_scoreBoard.size(); i++)
 		{
-			if (Client::getInstance()->m_scoreBoard[winner].bankedScore < Client::getInstance()->m_scoreBoard[i].bankedScore)
-			{
-				winner = Client::getInstance()->m_scoreBoard[i].id;
+			bool isBetter = false;
+			const ServerToClient::ScoreBoardEntry& player_entry = Client::getInstance()->m_scoreBoard[i];
+			if (player_entry.id == CLIENT_ID_NULL)
+				continue;
+			if (winner == CLIENT_ID_NULL) {
+				isBetter = true;
+			}
+			else {
+				// Compare (bankedScore -> inventoryScore -> kills -> deaths)
+				if (player_entry.bankedScore > winner_entry.bankedScore)
+					isBetter = true; // switch winner
+				else if (player_entry.bankedScore == winner_entry.bankedScore) {
+					if (player_entry.inventoryScore > winner_entry.inventoryScore)
+						isBetter = true; // switch winner
+					else if (player_entry.inventoryScore == winner_entry.inventoryScore) {
+						if (player_entry.kills > winner_entry.kills)
+							isBetter = true; // switch winner
+						else if (player_entry.kills == winner_entry.kills) {
+							if (player_entry.deaths < winner_entry.deaths)
+								isBetter = true; // switch winner
+							else if (player_entry.deaths == winner_entry.deaths) {
+								// nah, its a draw, but we dont allow draw so do nothing :)
+								// kind of impossible to reach here in practice
+							}
+						}
+					}
+				}
+			}
+			if (isBetter) {
+				winner = player_entry.id;
+				winner_entry = player_entry;
 			}
 		}
 
-		if (winner == Client::getInstance()->getClientId())
-		{
-			m_gameWonText->setText("VICTORY");
-		}
+		bool isWinner = (winner == Client::getInstance()->getClientId());
+		m_gameWonText->setText(isWinner ? "VICTORY" : "DEFEAT");
 	}
 	else if (SupplyLoadoutQuickViewEvent::getEventID() == id) {
 		const SupplyLoadoutQuickViewEvent* data = static_cast<const SupplyLoadoutQuickViewEvent*>(e);
