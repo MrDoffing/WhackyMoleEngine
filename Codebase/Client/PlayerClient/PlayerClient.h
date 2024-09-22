@@ -125,6 +125,7 @@ private:
 	SoundEntity m_landedSound;
 	SoundEntity m_landedHighSound;
 	SoundEntity m_walkingSound;
+	SoundEntity m_toolSwappingSound;
 	Sound m_regenHealthSound;
 
 	float m_mineralsPerVolumeUnit;

@@ -49,6 +49,7 @@ PlayerClient::PlayerClient() :
 	m_landedSound.setSound("landed");
 	m_landedHighSound.setSound("landedHigh");
 	m_walkingSound.setSound("walkingDirt");
+	m_toolSwappingSound.setSound("toolSwap");
 	m_regenHealthSound.setSound("regenHum");
 	m_regenHealthSound.setEffects(false);
 
@@ -273,12 +274,21 @@ void PlayerClient::updateToolBobbing(double dt)
 void PlayerClient::updateWeaponSwitching(double dt)
 {
 	if (Controls::controlPressed(Controls::INTERACT) || IO::scrollWheelDelta() != 0) {
+		m_toolSwappingSound.play();
 		m_activeWeaponTool = (ActiveWeaponTool)((int(m_activeWeaponTool) + 1) % int(ActiveWeaponTool::LENGTH)); // cycle weapon
 	}
 	if (IO::keyPressed(DirectX::Keyboard::D1))
+	{
+		if (m_activeWeaponTool != ActiveWeaponTool::MeleeTool)
+			m_toolSwappingSound.play();
 		m_activeWeaponTool = ActiveWeaponTool::MeleeTool;
+	}
 	if (IO::keyPressed(DirectX::Keyboard::D2))
+	{
+		if (m_activeWeaponTool != ActiveWeaponTool::ExplosiveTool)
+			m_toolSwappingSound.play();
 		m_activeWeaponTool = ActiveWeaponTool::ExplosiveTool;
+	}
 }
 
 bool PlayerClient::isWeaponActive(ActiveWeaponTool type) const

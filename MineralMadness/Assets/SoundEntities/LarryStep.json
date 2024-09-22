@@ -25,12 +25,23 @@
 	"items" : 
 	[
 		{
-			"pitch" : 
-			{
-				"max" : 1.0,
-				"min" : 0.80000001192092896
-			},
-			"sound" : "BugStep",
+			"pitch" : 1.0,
+			"sound" : "Larry_step_1",
+			"volume" : 1.0
+		},
+		{
+			"pitch" : 1.0,
+			"sound" : "Larry_step_2",
+			"volume" : 1.0
+		},
+		{
+			"pitch" : 1.0,
+			"sound" : "Larry_step_3",
+			"volume" : 1.0
+		},
+		{
+			"pitch" : 1.0,
+			"sound" : "Larry_step_4",
 			"volume" : 1.0
 		}
 	],
