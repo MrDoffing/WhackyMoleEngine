@@ -180,6 +180,8 @@ void JetpackTool::updateInteraction(double dt)
 			// play dash sound
 			m_jetpackDashSound.play();
 
+			GP::getInstance()->startLandingVibration(); //Better than nothing
+
 			// Activate
 			m_active = true;
 			m_jetpackThrusterSound.play(true);
