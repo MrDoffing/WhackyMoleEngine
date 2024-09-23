@@ -1,9 +1,11 @@
 #include "pch.h"
 #include "MovementTool.h"
+#include "Controls.h"
+
 
 // Tools
- #include "GrappleTool.h"
- #include "JetpackTool.h"
+#include "GrappleTool.h"
+#include "JetpackTool.h"
 // #include "<RocketJump>"
 
 DirectX::BoundingBox MovementTool::getLocalBoundingBox() const
@@ -45,8 +47,11 @@ GameObject& MovementTool::getObject() const
 void MovementTool::update(double dt)
 {
 	GameObject::update(dt);
-	if (isEquipped())
+	if (isEquipped() &&
+		IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE) // not in menu
+	{
 		updateInteraction(dt);
+	}
 }
 
 PlayerState& MovementTool::getPlayerState() const
@@ -77,9 +82,9 @@ std::unique_ptr<MovementTool> CreateMovementTool(MovementToolType toolType, Char
 	case MovementToolType::Jetpack:
 		toolPtr = std::make_unique<JetpackTool>(controller, playerState);
 		break;
-	//case MovementToolType::RocketJump:
-	//	toolPtr = std::make_unique<GrappleTool>(controller, playerState);
-	//	break;
+		//case MovementToolType::RocketJump:
+		//	toolPtr = std::make_unique<GrappleTool>(controller, playerState);
+		//	break;
 	}
 
 	return toolPtr;
