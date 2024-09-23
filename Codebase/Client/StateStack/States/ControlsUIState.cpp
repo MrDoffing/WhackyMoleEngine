@@ -19,32 +19,32 @@ ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 	m_actionsString = L"Move:\n"
 		L"Jump:\n"
 		L"Grapple:\n"
-		L"Throw bomb:\n"
-		L"Dig:\n"
+		L"Use tool:\n"
+		L"Swap tool:\n"
+		L"Show tools:\n"
 		L"Scan:\n"
-		L"Interact:\n"
 		L"Pause:\n"
 		L"Scoreboard:\n";
 
 	m_keyboardControls = L"[W][A][S][D]\n"
 		L"[Space]\n"
 		L"[MMB] / [E]\n"
-		L"[RMB]\n"
 		L"[LMB]\n"
+		L"[F] / [Scroll]\n"
+		L"[F1]\n"
 		L"[Q]\n"
-		L"[F]\n"
 		L"[Esc]\n"
 		L"[Tab]\n";
 
 	m_xboxController = L"[Left Stick]\n"
 		L"[A]\n"
 		L"[LB]\n"
-		L"[LT]\n"
 		L"[RT]\n"
+		L"[Y]\n"
+		L"[D-Down]\n"
 		L"[RS]\n"
-		L"[X]\n"
 		L"[START]\n"
-		L"[Y]\n";
+		L"[D-Up]\n";
 
 	m_playstationController = L"[Left Stick]\n"
 		L"[X]\n"
