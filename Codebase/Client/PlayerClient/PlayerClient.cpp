@@ -273,6 +273,9 @@ void PlayerClient::updateToolBobbing(double dt)
 
 void PlayerClient::updateWeaponSwitching(double dt)
 {
+	if (IO::get()->getMouseMode() != DirectX::Mouse::MODE_RELATIVE) // in menu
+		return;
+
 	if (Controls::controlPressed(Controls::INTERACT) || IO::scrollWheelDelta() != 0) {
 		m_toolSwappingSound.play();
 		m_activeWeaponTool = (ActiveWeaponTool)((int(m_activeWeaponTool) + 1) % int(ActiveWeaponTool::LENGTH)); // cycle weapon
