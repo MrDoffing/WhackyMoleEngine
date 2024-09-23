@@ -339,7 +339,8 @@ void PlayState::drawLoadingScreen()
 	m_waitingText->render();
 
 	// mouse
-	m_mouse.render();
+	if (!Controls::usingGamePad())
+		m_mouse.render();
 }
 
 void PlayState::setPowerupUIProperties(PowerupType type, bool isActive)
