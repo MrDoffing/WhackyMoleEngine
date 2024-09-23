@@ -8,7 +8,8 @@
 float4x4 RocketThrower::calcThrowPosOffset() const
 {
 	static Transformation transform;
-	transform.setScale(0.0003f);
+
+	transform.setScale(0.035f);
 	transform.setPosition(float3( 0.17f, -0.2f, 0.15f));
 	transform.setRotation(Quaternion(0.54f, 0.f, 0.f, 0.843));
 
