@@ -34,11 +34,6 @@ Lobby::Lobby(std::wstring name, int playerCapacity, bool lockedSettings, bool te
 
 	//Timer
 	m_ticktime = 1.0 / SERVER_TICK_RATE;
-
-	for (size_t i = 0; i < 4; i++)
-	{
-		addBot();
-	}
 }
 
 Lobby::~Lobby()
@@ -468,7 +463,28 @@ void Lobby::addPlayer(std::shared_ptr<GameClientConnection> client)
 		}
 	}
 
-	m_lobbyPlayers->push_back(player);
+	// place player before bots
+	int firstBotIndex = -1;
+	for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
+	{
+		if (m_lobbyPlayers->at(i)->isBot()) {
+			firstBotIndex = i;
+			break;
+		}
+	}
+	if (firstBotIndex != -1) {
+		m_lobbyPlayers->insert(m_lobbyPlayers->begin() + firstBotIndex, player);
+	}
+	else {
+		m_lobbyPlayers->push_back(player);
+	}
+
+	if (m_lobbyPlayers->size() == 1) {
+		for (size_t i = 0; i < 4; i++)
+		{
+			addBot();
+		}
+	}
 }
 
 void Lobby::addSpectator(std::shared_ptr<GameClientConnection> client)
