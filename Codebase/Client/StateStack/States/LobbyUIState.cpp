@@ -1268,16 +1268,22 @@ void LobbyUIState::update(double dt)
 		}
 	}
 
-	if (GP::getInstance()->gamePadPressed(GamePadButton::A))
-		m_readyButton->setGamepadDown(true);
-	if (m_readyButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::A))
+	if (Client::getInstance()->m_gameState == ClientGameState::countdown || Client::getInstance()->m_gameState == ClientGameState::loadingGame)
 	{
-		m_readyButton->setGamepadDown(false);
-		//Send ready check to internet
-		if (m_readyButton->getText() == L"READY")
-			Client::getInstance()->setReady(true);
-		else
-			Client::getInstance()->setReady(false);
+	}
+	else
+	{
+		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+			m_readyButton->setGamepadDown(true);
+		if (m_readyButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::A))
+		{
+			m_readyButton->setGamepadDown(false);
+			//Send ready check to internet
+			if (m_readyButton->getText() == L"READY")
+				Client::getInstance()->setReady(true);
+			else
+				Client::getInstance()->setReady(false);
+		}
 	}
 	if (Client::getInstance()->updateCountDown(dt)) {
 		m_number = int(std::ceil(Client::getInstance()->c_matchStartTimerStartValue + 1));
