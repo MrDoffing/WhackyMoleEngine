@@ -660,15 +660,18 @@ bool Lobby::connect(std::shared_ptr<GameClientConnection> client)
 		return false;
 
 	if (m_inGame) {
-		// join as spectator
-		addSpectator(client);
 
-		std::cout << client->getName() << " (" << client->getId() << ") " << "has started spectating lobby " << getID() << std::endl;
+		return false; // spectator is not allowed
 
-		DataStream packet = clientConnection->createMessage(ServerToClient::packageType::SpectateLobby);
-		packet << getID();
-		packet << getLobbySettings();
-		clientConnection->send(packet);
+		//// join as spectator
+		//addSpectator(client);
+
+		//std::cout << client->getName() << " (" << client->getId() << ") " << "has started spectating lobby " << getID() << std::endl;
+
+		//DataStream packet = clientConnection->createMessage(ServerToClient::packageType::SpectateLobby);
+		//packet << getID();
+		//packet << getLobbySettings();
+		//clientConnection->send(packet);
 	}
 	else {
 		// in lobby
