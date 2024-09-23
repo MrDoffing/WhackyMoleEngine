@@ -35,7 +35,7 @@ Lobby::Lobby(std::wstring name, int playerCapacity, bool lockedSettings, bool te
 	//Timer
 	m_ticktime = 1.0 / SERVER_TICK_RATE;
 
-	for (size_t i = 0; i < 2; i++)
+	for (size_t i = 0; i < 4; i++)
 	{
 		addBot();
 	}
