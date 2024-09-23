@@ -600,7 +600,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		m_readyButton->setButtonColor(UIPalette::Purple, UIPalette::Purple, UIPalette::Purple);
 		m_readyButton->setButtonOutlineColor(UIPalette::Transparent, UIPalette::White, UIPalette::CarrotOrange);
 		m_readyButton->setButtonOutlineThickness(2.5f);
-		m_readyButtonSymbol = std::make_shared<SVGLoader>(GridPosition(pos - float2(110, 0), size * 0.9f, HorAlign::Center, VerAlign::Top), L"XboxA.svg");
+		m_readyButtonSymbol = std::make_shared<SVGLoader>(GridPosition(pos - float2(110, 0), size * 0.9f, HorAlign::Center, VerAlign::Top), L"Xbox_A.svg");
 	}
 
 	// Team Sections
