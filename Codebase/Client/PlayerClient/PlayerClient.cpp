@@ -511,6 +511,10 @@ void PlayerClient::update(double dt)
 
 		// Update Explosion Tool
 		if (m_explosionTool.get()) {
+			//float3 bobbingOffset;
+			//if (!m_explosionTool->isActive()) {
+			//	bobbingOffset = m_toolBobbingPosOffset; // apply bobbing if idle
+			//}
 			m_explosionTool->setPosition(camera.getPosition());
 			m_explosionTool->setRotation(camera.getRotation());
 			m_explosionTool->update(dt);

@@ -422,13 +422,14 @@ void LobbyListUIState::update(double dt)
 
 		// update join button
 		int lobbySelection = m_serverList_scrollableList->getSelectedIndex();
-		m_serverList_joinButton->setVisibility(lobbySelection != -1);
-		m_serverList_joinButtonSymbol->setVisibility(lobbySelection != -1);
+		bool joinVisibility = (lobbySelection != -1 && m_lobbyListItems[lobbySelection]->getlobbyInfo().inLobby);
+		m_serverList_joinButton->setVisibility(joinVisibility);
+		m_serverList_joinButtonSymbol->setVisibility(joinVisibility);
 		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
 			m_serverList_joinButton->setGamepadDown(true);
 		if (m_serverList_joinButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::A)) {
 			m_serverList_joinButton->setGamepadDown(false);
-			if (lobbySelection != -1) {
+			if (joinVisibility) {
 				NetShared::LobbyInfo lobby = m_lobbyListItems[lobbySelection]->getlobbyInfo();
 				if (lobby.inLobby)
 					Client::getInstance()->joinLobby(lobby.lobbyId);
