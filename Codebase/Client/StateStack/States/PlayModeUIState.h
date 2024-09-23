@@ -4,6 +4,7 @@
 #include "NetworkUtility.h"
 #include "CommonMenuFoundation.h"
 #include "GamePadHandler.h"
+#include "Controls.h"
 
 class SelectionCard : public UIComponent
 {
@@ -49,7 +50,7 @@ public:
 		float animFactor = fmod(m_ringTimer, ANGEL_RING_DURATION) / ANGEL_RING_DURATION;
 		m_angelRing->setGridPosition(GridPosition(float2(), float2(300, 450) + float2(1, 1) * ANGEL_RING_SIZE * animFactor));
 		m_angelRing->getOutlineBrush().setOpacity(1.f - animFactor);
-		m_hover = m_background->checkMouseIntersection() || m_gamepadSelected;
+		m_hover = Controls::usingGamePad() ? m_gamepadSelected : m_background->checkMouseIntersection();
 		if (m_ringTimer >= ANGEL_RING_DURATION && m_hover && !m_isLocked)
 			m_ringTimer = 0;
 		float currentScale = m_group->getScale().x;

@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Button.h"
 #include "GamePadHandler.h"
+#include "Controls.h"
 
 std::unique_ptr<Sound> Button::m_hover;
 std::unique_ptr<Sound> Button::m_click;
@@ -75,7 +76,7 @@ bool Button::checkMouseHover()
 
 bool Button::checkMouseClick()
 {
-	bool isHovering = checkMouseHover();
+	bool isHovering = checkMouseHover() && !Controls::usingGamePad();
 	if (!m_hovering && isHovering)
 	{
 		this->m_hover->play();
