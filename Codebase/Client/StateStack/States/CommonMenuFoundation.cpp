@@ -9,6 +9,9 @@ CommonMenuFoundation::CommonMenuFoundation()
 
 void CommonMenuFoundation::update(double dt)
 {
+	if (GP::getInstance()->checkGamePadPress() != GamePadButton::EMPTY)
+		Controls::setUsingGamePad(true);
+
 	float2 clientSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 	float x = (float)Graphics::getInstance()->getClientSize().x;
 	float y = (float)Graphics::getInstance()->getClientSize().y;

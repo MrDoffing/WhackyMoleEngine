@@ -170,10 +170,6 @@ void StartUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
 
-	GP* gp = GP::getInstance();
-	if (gp->checkGamePadPress() != GamePadButton::EMPTY)
-		Controls::setUsingGamePad(true);
-
 	if (Controls::usingGamePad())
 	{
 		if (m_selectedButton == -1) {
