@@ -4,8 +4,25 @@
 #include "Controls.h"
 #include "Scene.h"
 
+
+float4x4 RocketThrower::calcThrowPosOffset() const
+{
+	static Transformation transform;
+	transform.setScale(0.0003f);
+	transform.setPosition(float3( 0.17f, -0.2f, 0.15f));
+	transform.setRotation(Quaternion(0.54f, 0.f, 0.f, 0.843));
+
+	return transform.getMatrix();
+}
+
 void RocketThrower::_draw(const float4x4& matrix)
 {
+	if (mayFire())
+	{		
+		const float4x4 newMatrix = calcThrowPosOffset();
+
+		Graphics::getInstance()->debugDraw_model("Firework.fbx", newMatrix * matrix, float3{ 1,1,1 });
+	}
 }
 
 void RocketThrower::_update(double dt)
