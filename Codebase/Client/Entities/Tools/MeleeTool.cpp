@@ -62,6 +62,8 @@ bool MeleeTool::handleSweep(GameObject* gobj, bool onlyCheck)
 			event.dispatch();
 			// Play hit sound
 			m_sound_hitmarker.play();
+
+			GP::getInstance()->startMineralVibration(); // Better than no vibration
 		}
 	}
 	else if (temp->getClassID() == Identifier::GetClassID<BotPlayer>())
@@ -78,6 +80,8 @@ bool MeleeTool::handleSweep(GameObject* gobj, bool onlyCheck)
 			event.dispatch();
 			// Play hit sound
 			m_sound_hitmarker.play();
+
+			GP::getInstance()->startMineralVibration(); // Better than no vibration
 		}
 	}
 	else if (temp->getClassID() == Identifier::GetClassID<Mineral>()) {
