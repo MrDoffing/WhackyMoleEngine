@@ -142,7 +142,7 @@ void PostMatchScoreState::setupBackgroundPanel(float2 size)
 			HeaderInfo{L"Score", 90},
 			HeaderInfo{L"Inventory", 140},
 			HeaderInfo{L"Eliminations", 150},
-			HeaderInfo{L"Defeates", 140}
+			HeaderInfo{L"Defeats", 140}
 		};
 		float headerXOffset = edgePadding + 10.f;
 		for (size_t i = 0; i < headers.size(); i++)
