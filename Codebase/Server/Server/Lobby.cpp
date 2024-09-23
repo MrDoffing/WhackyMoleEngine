@@ -34,6 +34,11 @@ Lobby::Lobby(std::wstring name, int playerCapacity, bool lockedSettings, bool te
 
 	//Timer
 	m_ticktime = 1.0 / SERVER_TICK_RATE;
+
+	for (size_t i = 0; i < 2; i++)
+	{
+		addBot();
+	}
 }
 
 Lobby::~Lobby()
@@ -321,7 +326,7 @@ void Lobby::sendDataToPlayers()
 
 			packetList.push_back(DataStream() << ServerToClient::packageType::ScoreBoard << tempScoreBoard);
 			packetList.push_back(DataStream() << ServerToClient::packageType::GameOver);
-			
+
 		}
 
 		if (m_inLobby)
@@ -407,12 +412,21 @@ void Lobby::attemptStartGame()
 	if (!m_inLobby)
 		return; // can only start game from lobby
 
-	bool allReady = true;
-	for (int i = 0; i < m_lobbyPlayers->size() && allReady; i++)
-		if (!m_lobbyPlayers->at(i)->getReadyStatus())
-			allReady = false;
+	int playerCount = 0;
+	int playerReadys = 0;
+	for (int i = 0; i < m_lobbyPlayers->size(); i++) {
+		bool isBot = m_lobbyPlayers->at(i)->isBot();
+		bool isReady = m_lobbyPlayers->at(i)->getReadyStatus();
+		if (!isBot) {
+			playerCount++;
+			if (isReady) {
+				playerReadys++;
+			}
+		}
+	}
+	bool readyToStart = (playerReadys == playerCount && playerReadys > 0);
 
-	if (allReady)
+	if (readyToStart)
 	{
 		//Start the match
 		m_inLobby = false;
@@ -542,7 +556,7 @@ void Lobby::sendBankInfo()
 			for (int i = 0; i < m_spectators->size(); i++)
 				m_spectators->at(i)->getClient()->getConnection()->send(packet);
 		}
-	}	
+	}
 }
 
 void Lobby::syncSpectatorData()
@@ -566,6 +580,25 @@ void Lobby::syncPlayerReadyData()
 	DataStream data;
 	data << ServerToClient::packageType::ReadyData << vec;
 	sendMessageToAll(data);
+}
+
+void Lobby::addBot()
+{
+	std::shared_ptr<ClientConnection> newConnection = std::make_shared<ClientConnection>(CSteamID(), k_HSteamNetConnection_Invalid);
+	ClientID clientId_bot = newConnection->getId();
+	std::shared_ptr<GameClientConnection> newGameClient = std::make_shared<GameClientConnection>(newConnection);
+	// set random name
+	newGameClient->setName(getRandomBotName());
+	// connect to lobby
+	if (connect(newGameClient)) {
+		removeSpectator(clientId_bot); // bot not allowed to be a spectator!
+		std::shared_ptr<Player> newBot = getPlayer(clientId_bot);
+		if (newBot.get()) {
+			newBot->setBot(true);
+		}
+	}
+	syncPlayerReadyData();
+	syncSpectatorData();
 }
 
 std::string Lobby::getRandomBotName() const
@@ -1015,22 +1048,7 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 	}
 	else if (type == ClientToServer::LobbyMessage::AddBot)
 	{
-		std::shared_ptr<Player> hostPlayer = m_lobbyPlayers->at(0);
-		std::shared_ptr<ClientConnection> newConnection = std::make_shared<ClientConnection>(CSteamID(), k_HSteamNetConnection_Invalid);
-		ClientID clientId_bot = newConnection->getId();
-		std::shared_ptr<GameClientConnection> newGameClient = std::make_shared<GameClientConnection>(newConnection);
-		// set random name
-		newGameClient->setName(getRandomBotName());
-		// connect to lobby
-		if (connect(newGameClient)) {
-			removeSpectator(clientId_bot); // bot not allowed to be a spectator!
-			std::shared_ptr<Player> newBot = getPlayer(clientId_bot);
-			if (newBot.get()) {
-				newBot->setBot(true);
-			}
-		}
-		syncPlayerReadyData();
-		syncSpectatorData();
+		addBot();
 	}
 	else if (type == ClientToServer::LobbyMessage::PowerUpEvent)
 	{
