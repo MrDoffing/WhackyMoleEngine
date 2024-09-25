@@ -13,6 +13,7 @@
 #include "MagneticBomb.h"
 #include <span>
 #include <numeric>
+#include <ranges>
 
 void MarchingCubeHandler::initDataTexture(int sizeX, int sizeY, int sizeZ)
 {
@@ -1615,13 +1616,7 @@ void MarchingCubeHandler::forEachVoxelInVolume(float3 worldPos, float worldRadiu
 					MCVoxel voxel = getTerrainPixel(ix, iy, iz);
 					func(voxel, length * voxelLength);
 					setTerrainPixel(ix, iy, iz, voxel);
-				}
-				if (length < radius + 2)
-				{
-					// Find which marching cubes are affected and add them to the update queue if id isn't aleady there.
-					// This find will run unnecessarely often. Should look into alternative methods
-					int3 id = int3(ix / dataStride.x, iy / dataStride.y, iz / dataStride.z);
-					queueMarchingCube(id);
+					queueMarchingCube_pixelIndex(int3(ix, iy, iz));
 				}
 			}
 		}
@@ -1684,13 +1679,7 @@ void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float
 					MCVoxel pix = getTerrainPixel(ix, iy, iz);
 					pix.destroy(voxelDamage);
 					setTerrainPixel(ix, iy, iz, pix);
-				}
-				if (length < radius + 2)
-				{
-					// Find which marching cubes are affected and add them to the update queue if id isn't aleady there.
-					// This find will run unnecessarely often. Should look into alternative methods
-					int3 id = int3(ix / dataStride.x, iy / dataStride.y, iz / dataStride.z);
-					queueMarchingCube(id);
+					queueMarchingCube_pixelIndex(int3(ix, iy, iz));
 				}
 			}
 		}
@@ -1728,6 +1717,7 @@ void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float
 					MCVoxel pixCopy = pix;
 					pix.destroy(voxelDamage);
 					setTerrainPixel(ix, iy, iz, pix);
+					queueMarchingCube_pixelIndex(int3(ix, iy, iz));
 
 					//for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++) {
 					//	if (pixCopy.components[i] > 0 && pix.components[i] == 0)
@@ -1736,13 +1726,6 @@ void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float
 					for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++) {
 						destroyedComponents[i] += pixCopy.getComponent((VoxelSubType)i) - pix.getComponent((VoxelSubType)i);
 					}
-				}
-				if (length < radius + 2)
-				{
-					// Find which marching cubes are affected and add them to the update queue if id isn't aleady there.
-					// This find will run unnecessarely often. Should look into alternative methods
-					int3 id = int3(ix / dataStride.x, iy / dataStride.y, iz / dataStride.z);
-					queueMarchingCube(id);
 				}
 			}
 		}
@@ -1778,13 +1761,7 @@ void MarchingCubeHandler::damageCylinder(float3 pos, float radius, float height,
 					UINT8 newValue = (UINT8)round(max(float(v.getMass()) - strength * falloff, 0.f));
 					v.setMassAndKeepProportions(newValue);
 					setTerrainPixel(ix, iy, iz, v);
-				}
-				if (length < radius + 2)
-				{
-					// Find which marching cubes are affected and add them to the update queue if id isn't aleady there.
-					// This find will run unnecessarely often. Should look into alternative methods
-					int3 id = int3(ix / dataStride.x, iy / dataStride.y, iz / dataStride.z);
-					queueMarchingCube(id);
+					queueMarchingCube_pixelIndex(int3(ix, iy, iz));
 				}
 			}
 		}
@@ -1847,59 +1824,54 @@ void MarchingCubeHandler::smoothTerrain()
 void MarchingCubeHandler::addFoamPlatform(float3 worldPos, float radius, float height, UINT8 strength)
 {
 	Profiler::start("addFoamPlatform");
-	float3 pos = translateWorldToDataSpace(worldPos);
-	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
+	const float3 foamPos = translateWorldToDataSpace(worldPos);
+	const int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
 	auto heightFalloffCalc = [this](float x) {
 		return sin(x * 0.9f + 1.3f);
 		};
-
-	float voxelLength = getScale().x / m_sizeX;
-	radius = radius / voxelLength;
-	height = height / voxelLength;
+	
+	const float voxelLength = getScale().x / m_sizeX;
+	radius /= voxelLength;
+	height /= voxelLength;
 	//raise destruction
-	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
+	for (int iz = (int)max(0, floorf(foamPos.z - radius)); iz < (int)min(ceilf(foamPos.z + radius), m_sizeZ - 1); iz++)
 	{
-		for (int iy = (int)max(0, floorf(pos.y - 1)); iy < (int)min(ceilf(pos.y + height + 1), m_sizeY - 1); iy++)
+		for (int iy = (int)max(0, floorf(foamPos.y - 1)); iy < (int)min(ceilf(foamPos.y + height + 1), m_sizeY - 1); iy++)
 		{
-			float heightDiff = abs(pos.y - iy);
-			float heightCoeff = 1.f - Clamp(heightDiff / height, 0.f, 1.f);
-			for (int ix = (int)max(0, floorf(pos.x - radius)); ix < (int)min(ceilf(pos.x + radius), m_sizeX - 1); ix++)
+			const float heightDiff = abs(foamPos.y - iy);
+			const float heightCoeff = 1.f - Clamp(heightDiff / height, 0.f, 1.f);
+			for (int ix = (int)max(0, floorf(foamPos.x - radius)); ix < (int)min(ceilf(foamPos.x + radius), m_sizeX - 1); ix++)
 			{
-				bool updatedVoxel = false;
-				float length = (pos - float3((float)ix, pos.y, (float)iz)).Length();
-				if (length < radius && (pos.y <= iy && iy < pos.y + height + 1))
+				float length = (foamPos - float3((float)ix, foamPos.y, (float)iz)).Length();
+				if (length < radius && (foamPos.y <= iy && iy < foamPos.y + height + 1))
 				{
 					float falloff = (radius - length * 0.4f) / radius;
 					falloff *= heightFalloffCalc(heightCoeff);
 					MCVoxel v = getTerrainPixel(ix, iy, iz);
 
-					UINT8 oldValue = v.getComponent(VoxelSubType::Foam);
-					UINT8 newValue = (UINT8)round(min(float(v.getComponent(VoxelSubType::Foam)) + strength * falloff, 255.f));
+					const UINT8 oldValue = v.getComponent(VoxelSubType::Foam);
+					UINT8 newValue = (UINT8)round(min((float)oldValue + (float)strength * falloff, 255.f));
 
-					// clamp value to not get too neat surface.
-					const float foamThreshold = 130.f;
-					const float foamMax = 180.f;
+					constexpr float foamThreshold = 130.f;
 					if (oldValue > foamThreshold)
 						continue;
-					newValue = min(newValue, (UINT8)foamMax);
+
+					// clamp value to not get too neat surface.
+					constexpr float foamMax = 180.f;
 
 					// clamp outer radius to make more round
-					float maxValueFalloff = falloff; // might experiment with spacially modified fallof for a slightly more bumpy perimiter
+					//float maxValueFalloff = falloff; // might experiment with spacially modified fallof for a slightly more bumpy perimiter
 					newValue = min(newValue, (UINT8)(foamMax * falloff));
-
 					v.setComponent(VoxelSubType::Foam, newValue);
-					UINT8 actualValue = v.getComponent(VoxelSubType::Foam); // more robust to check value after set.
-					if (oldValue != actualValue) {
-						updatedVoxel = true;
+
+					// Check that pixel is changed before queing, to save performance.
+					// Pixel might not be set to newValue due to being at full mass. Need to check the actual value set instead.
+					UINT8 actualValue = v.getComponent(VoxelSubType::Foam);	
+					if (oldValue != actualValue)
+					{
 						setTerrainPixel(ix, iy, iz, v);
+						queueMarchingCube_pixelIndex(int3(ix, iy, iz));
 					}
-				}
-				if (updatedVoxel && length < radius + 2)
-				{
-					// Find which marching cubes are affected and add them to the update queue if id isn't aleady there.
-					// This find will run unnecessarely often. Should look into alternative methods
-					int3 id = int3(ix / dataStride.x, iy / dataStride.y, iz / dataStride.z);
-					queueMarchingCube(id);
 				}
 			}
 		}
@@ -2129,7 +2101,7 @@ bool MarchingCubeHandler::findWalkablePosInArea(float3 worldPosition, float worl
 	float voxelLength = getScale().x / m_sizeX;
 	float radius = worldRadius / voxelLength;
 
-	// find walkable pos
+	// find walkable foamPos
 	float closestDistSquared = -1;
 	bool foundPos = false;
 	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
