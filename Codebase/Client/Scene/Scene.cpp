@@ -239,7 +239,7 @@ std::shared_ptr<GameObject> Scene::createNetworkGameObject(NetworkClass networkC
 		ClientToServer::NetworkMessageDestination destination = (isHost() ? ClientToServer::Clients : ClientToServer::Host);
 		ObjectMessage message = NetworkObjectIdentifier::createInternalMessage(Scene::SceneMessageType::MT_CreateObject, destination);
 		message << messageData;
-		Client::getInstance()->sendMessageToServer(message);
+		message.send();
 
 		//ErrorLogger::log("(Scene::createNetworkGameObject) Created network object [" + std::to_string(networkClass) + "] with NetworkID(" + std::to_string(obj->getNetworkID()) + ")"); // useful debug message
 	}
