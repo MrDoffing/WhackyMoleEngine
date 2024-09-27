@@ -282,18 +282,10 @@ void Client::dealDamageToMineral(NetworkID id, int dmg)
 	}
 }
 
-std::queue<DataStream>* Client::getObjectMessageQueue(NetworkID networkID)
+std::queue<DataStream>* Client::getObjectMessageQueue(NetworkID networkID, NetworkObjectAllocation::Enum allocationType)
 {
 	if (m_engineClientConnection)
-		return m_engineClientConnection->getObjectMessageQueue(networkID);
-	else
-		return nullptr;
-}
-
-std::queue<DataStream>* Client::getSceneMessageQueue()
-{
-	if (m_engineClientConnection)
-		return &m_engineClientConnection->getSceneMessageQueue();
+		return m_engineClientConnection->getObjectMessageQueue(networkID, allocationType);
 	else
 		return nullptr;
 }

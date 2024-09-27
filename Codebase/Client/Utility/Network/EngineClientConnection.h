@@ -12,7 +12,7 @@ private:
 
 	NetworkIdGenerator m_netIdGen;
 
-	// General broadcast messages
+	// Dynamic broadcast messages
 	struct ObjectMessages {
 		NetworkID m_networkID = NETWORK_ID_NULL;
 		std::queue<DataStream> m_messageQueue;
@@ -20,8 +20,8 @@ private:
 	};
 	std::vector<std::shared_ptr<ObjectMessages>> m_objectMessages;
 
-	// Scene Messages
-	std::queue<DataStream> m_sceneMessageQueue;
+	// Static broadcast messages
+	std::array<ObjectMessages, (UINT32)NetworkObjectStaticId::LENGTH> m_staticObjectMessageQueue;
 
 protected:
 
@@ -34,8 +34,7 @@ public:
 
 	NetworkIdGenerator& getNetworkIdGenerator();
 
-	std::queue<DataStream>* getObjectMessageQueue(NetworkID networkID);
-	std::queue<DataStream>& getSceneMessageQueue();
+	std::queue<DataStream>* getObjectMessageQueue(NetworkID networkID, NetworkObjectAllocation::Enum allocationType);
 
 	EngineClientConnection(I_ClientManager& clientManager);
 };

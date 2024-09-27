@@ -10,14 +10,14 @@ NetworkID NetworkObjectIdentifier::CreateNetworkID()
 ObjectMessage NetworkObjectIdentifier::createInternalMessage(int packetType, ClientToServer::NetworkMessageDestination destination, bool reliable) const
 {
 	DataStream packet = Client::getInstance()->createMessageToServer(ClientToServer::Message::GeneralBroadcast);
-	ObjectMessage msg(packet, reliable, m_networkID, m_networkID, destination, packetType, isHost());
+	ObjectMessage msg(packet, reliable, m_networkID, m_networkID, destination, packetType, isHost(), m_allocationType);
 	return msg;
 }
 
 ObjectMessage NetworkObjectIdentifier::createExternalMessage(int packetType, const NetworkObjectIdentifier& receiverObject, bool reliable) const
 {
 	DataStream packet = Client::getInstance()->createMessageToServer(ClientToServer::Message::GeneralBroadcast);
-	ObjectMessage msg(packet, reliable, m_networkID, receiverObject.getNetworkID(), ClientToServer::NetworkMessageDestination::Host, packetType, receiverObject.isHost());
+	ObjectMessage msg(packet, reliable, m_networkID, receiverObject.getNetworkID(), ClientToServer::NetworkMessageDestination::Host, packetType, receiverObject.isHost(), m_allocationType);
 	return msg;
 }
 
@@ -30,12 +30,32 @@ void NetworkObjectIdentifier::setHost(NetworkID networkID)
 {
 	m_isHost = true;
 	m_networkID = networkID;
+	m_allocationType = NetworkObjectAllocation::Dynamic;
+}
+
+void NetworkObjectIdentifier::setHost(NetworkObjectStaticId::Enum staticNetworkId)
+{
+	if (staticNetworkId == NetworkObjectStaticId::None)
+		return;
+	m_isHost = true;
+	m_networkID = staticNetworkId;
+	m_allocationType = NetworkObjectAllocation::Static;
 }
 
 void NetworkObjectIdentifier::setClient(NetworkID networkID)
 {
 	m_isHost = false;
 	m_networkID = networkID;
+	m_allocationType = NetworkObjectAllocation::Dynamic;
+}
+
+void NetworkObjectIdentifier::setClient(NetworkObjectStaticId::Enum staticNetworkId)
+{
+	if (staticNetworkId == NetworkObjectStaticId::None)
+		return;
+	m_isHost = false;
+	m_networkID = staticNetworkId;
+	m_allocationType = NetworkObjectAllocation::Static;
 }
 
 bool NetworkObjectIdentifier::isHost() const
@@ -47,7 +67,7 @@ void NetworkObjectIdentifier::collectMessages()
 {
 	if (m_networkID != NETWORK_ID_NULL) // if object linked to network
 	{
-		std::queue<DataStream>* messages = Client::getInstance()->getObjectMessageQueue(m_networkID);
+		std::queue<DataStream>* messages = Client::getInstance()->getObjectMessageQueue(m_networkID, m_allocationType);
 		if (messages)
 		{
 			while (!messages->empty())
@@ -85,6 +105,6 @@ NetworkObjectIdentifier::NetworkObjectIdentifier()
 
 NetworkObjectIdentifier::~NetworkObjectIdentifier()
 {
-	if (isHost() && m_networkID != NETWORK_ID_NULL)
+	if (isHost() && m_networkID != NETWORK_ID_NULL && m_allocationType == NetworkObjectAllocation::Dynamic)
 		Client::getInstance()->freeNetworkId(m_networkID);
 }

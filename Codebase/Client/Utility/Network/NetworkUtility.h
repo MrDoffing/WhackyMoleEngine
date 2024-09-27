@@ -370,8 +370,7 @@ struct ClientToServer
 	enum class Message : INT32 {
 		LoadedGame,
 
-		GeneralBroadcast,
-		SceneBroadcast
+		GeneralBroadcast
 	};
 
 	enum class ServerMessage : INT32
@@ -469,8 +468,7 @@ struct ServerToClient
 		AllocNetworkRangeId,
 		StartMatch,
 
-		GeneralBroadcast,
-		SceneBroadcast
+		GeneralBroadcast
 	};
 
 	enum packageType : INT32

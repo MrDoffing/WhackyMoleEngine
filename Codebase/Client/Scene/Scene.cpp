@@ -65,10 +65,10 @@ void Scene::removeGameObject(size_t idx)
 	// sync to other clients if destroyed a networked connected host object 
 	if (obj->getNetworkID() != NETWORK_ID_NULL && obj->isHost())
 	{
-		DataStream message = Client::getInstance()->createMessageToServer(ClientToServer::Message::SceneBroadcast);
-		message << Scene::SceneMessageType::MT_DeleteObject;
+		ClientToServer::NetworkMessageDestination destination = (isHost() ? ClientToServer::Clients : ClientToServer::Host);
+		ObjectMessage message = NetworkObjectIdentifier::createInternalMessage(Scene::SceneMessageType::MT_DeleteObject, destination);
 		message << obj->getNetworkID();
-		Client::getInstance()->sendMessageToServer(message);
+		message.send();
 	}
 
 	// unlink from scene
@@ -170,7 +170,7 @@ std::shared_ptr<GameObject> Scene::createObjectFromNetworkClass(NetworkClass net
 	return obj;
 }
 
-void Scene::onMessage(int type, DataStream& message)
+void Scene::onInternalMessage(int type, DataStream& message)
 {
 	SceneMessageType t = (SceneMessageType)type;
 	switch (t)
@@ -199,24 +199,6 @@ void Scene::onMessage(int type, DataStream& message)
 		//ErrorLogger::log("(Scene::onMessage) Deleted network object with NetworkID(" + std::to_string(networkId) + ")"); // useful debug message
 		break;
 	}
-	}
-}
-
-void Scene::collectMessages()
-{
-	std::queue<DataStream>* queuePtr = Client::getInstance()->getSceneMessageQueue();
-	if (queuePtr) {
-		std::queue<DataStream>& queue = *queuePtr;
-		while (!queue.empty())
-		{
-			DataStream& data = queue.front();
-			int messageType;
-			data >> messageType;
-			onMessage(messageType, data);
-
-			// release
-			queue.pop();
-		}
 	}
 }
 
@@ -254,8 +236,8 @@ std::shared_ptr<GameObject> Scene::createNetworkGameObject(NetworkClass networkC
 		messageData.position = position;
 		messageData.rotation = rotation;
 		messageData.scale = scale;
-		DataStream message = Client::getInstance()->createMessageToServer(ClientToServer::Message::SceneBroadcast);
-		message << Scene::SceneMessageType::MT_CreateObject;
+		ClientToServer::NetworkMessageDestination destination = (isHost() ? ClientToServer::Clients : ClientToServer::Host);
+		ObjectMessage message = NetworkObjectIdentifier::createInternalMessage(Scene::SceneMessageType::MT_CreateObject, destination);
 		message << messageData;
 		Client::getInstance()->sendMessageToServer(message);
 
@@ -303,6 +285,7 @@ void Scene::init(DirectX::BoundingBox sceneArea)
 
 void Scene::update(double dt)
 {
+	NetworkObjectIdentifier::collectMessages();
 	Profiler::start("Update Scene");
 	// update game objects
 	Profiler::start("Update GameObjects");
@@ -420,6 +403,12 @@ std::shared_ptr<GameObject> Scene::raycast(float3 rayPosition, float3 rayDirecti
 
 Scene::Scene()
 {
+	// Setup static network object
+	if (Client::getInstance()->getGameConnectionType() == GameConnectionType::Host)
+		NetworkObjectIdentifier::setHost(NetworkObjectStaticId::Scene);
+	else
+		NetworkObjectIdentifier::setClient(NetworkObjectStaticId::Scene);
+
 	m_octree.initilize(DirectX::BoundingBox(float3(0, 0, 0), float3(0, 0, 0)), 4, 5, 0);
 
 	m_gameObjects = std::make_shared<std::vector<std::shared_ptr<GameObject>>>();

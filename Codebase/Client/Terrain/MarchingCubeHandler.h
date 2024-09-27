@@ -29,6 +29,10 @@ public:
 		size_t culledTriangles;
 	};
 private:
+	enum NetworkMessage {
+		SphereDestruction
+	};
+
 	static const int s_nrCubes = 16;
 	static const int s_totalCubes = s_nrCubes * s_nrCubes * s_nrCubes;
 	MarchingCube m_mcs[s_nrCubes][s_nrCubes][s_nrCubes];
@@ -146,6 +150,8 @@ private:
 	void _draw(const float4x4& matrix) override;
 	void _update(double dt) override;
 
+	void onInternalMessage(int type, DataStream& message) override;
+
 	void read_sceneNode_internal(std::ifstream& file) override;
 	void write_sceneNode_internal(std::ofstream& file) override;
 
@@ -236,6 +242,7 @@ public:
 	void damageSphere(float3 worldPos, float worldRadius, float smoothingDataRange, std::array<float, (UINT8)VoxelSubType::LENGTH>& destroyedComponents);
 	void damageCylinder(float3 worldPos, float radius = 0.5f, float height = 0.5f, UINT8 strength = 180);
 	void smoothTerrain();
+	void syncSphereDestruction(float3 worldPos, float worldRadius, float smoothingDataRange); // Note: As of now, works for both host and clients
 
 	void addFoamPlatform(float3 worldPos, float radius, float height, UINT8 strength = 180);
 

@@ -35,28 +35,46 @@ void EngineClientConnection::onMessage(int id, DataStream receivedMessage)
 	}
 	case ServerToClient::Message::GeneralBroadcast: {
 		// read packet
+		NetworkObjectAllocation::Enum allocationType;
+		{
+			UINT32 temp;
+			receivedMessage >> temp;
+			allocationType = (NetworkObjectAllocation::Enum)temp;
+		}
 		NetworkID networkID;
 		receivedMessage >> networkID;
 
-		// add message to storage
-		auto objMessages = std::find_if(m_objectMessages.begin(), m_objectMessages.end(),
-			[&](std::shared_ptr<EngineClientConnection::ObjectMessages>& obj) {
-				return obj->m_networkID == networkID;
-			});
-		if (objMessages == m_objectMessages.end())
-		{
-			m_objectMessages.push_back(std::make_shared<ObjectMessages>(networkID));
-			objMessages = m_objectMessages.end() - 1;
+		if (networkID != NETWORK_ID_NULL) {
+			// add message to storage
+			if (allocationType == NetworkObjectAllocation::Dynamic) {
+				auto objMessages = std::find_if(m_objectMessages.begin(), m_objectMessages.end(),
+					[&](std::shared_ptr<EngineClientConnection::ObjectMessages>& obj) {
+						return obj->m_networkID == networkID;
+					});
+				if (objMessages == m_objectMessages.end())
+				{
+					m_objectMessages.push_back(std::make_shared<ObjectMessages>(networkID));
+					objMessages = m_objectMessages.end() - 1;
+				}
+				objMessages->get()->m_messageQueue.push(std::move(receivedMessage));
+			}
+			else if (allocationType == NetworkObjectAllocation::Static) {
+				// Check if valid
+				if (networkID < m_staticObjectMessageQueue.size()) {
+					// Add message to storage
+					ObjectMessages& objMessages = m_staticObjectMessageQueue[networkID];
+					objMessages.m_messageQueue.push(std::move(receivedMessage));
+				}
+				else {
+					LOG_MESSAGE("Received out of range static network id: " + std::to_string(networkID));
+				}
+			}
+			else {
+				LOG_MESSAGE("Received out of range network object allocation type: " + std::to_string(allocationType));
+			}
 		}
-		objMessages->get()->m_messageQueue.push(std::move(receivedMessage));
 		break;
 	}
-	case ServerToClient::Message::SceneBroadcast: {
-		// store message
-		m_sceneMessageQueue.push(std::move(receivedMessage));
-		break;
-	}
-
 	default:
 		LOG_MESSAGE("Unhandled packet received with id: " + std::to_string(id));
 		break;
@@ -68,17 +86,27 @@ NetworkIdGenerator& EngineClientConnection::getNetworkIdGenerator()
 	return m_netIdGen;
 }
 
-std::queue<DataStream>* EngineClientConnection::getObjectMessageQueue(NetworkID networkID)
+std::queue<DataStream>* EngineClientConnection::getObjectMessageQueue(NetworkID networkID, NetworkObjectAllocation::Enum allocationType)
 {
-	for (size_t i = 0; i < m_objectMessages.size(); i++)
-		if (m_objectMessages[i]->m_networkID == networkID)
-			return &m_objectMessages[i]->m_messageQueue;
-	return nullptr;
-}
-
-std::queue<DataStream>& EngineClientConnection::getSceneMessageQueue()
-{
-	return m_sceneMessageQueue;
+	std::queue<DataStream>* retPtr = nullptr;
+	if (networkID != NETWORK_ID_NULL) {
+		switch (allocationType)
+		{
+		case NetworkObjectAllocation::Dynamic:
+			for (size_t i = 0; i < m_objectMessages.size(); i++) {
+				if (m_objectMessages[i]->m_networkID == networkID) {
+					retPtr = &m_objectMessages[i]->m_messageQueue;
+					break;
+				}
+			}
+			break;
+		case NetworkObjectAllocation::Static:
+			if (networkID < m_staticObjectMessageQueue.size())
+				retPtr = &m_staticObjectMessageQueue[networkID].m_messageQueue;
+			break;
+		}
+	}
+	return retPtr;
 }
 
 EngineClientConnection::EngineClientConnection(I_ClientManager& clientManager) :

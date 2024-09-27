@@ -14,5 +14,5 @@ public:
 	DataStream convertToServerMessage();
 	DataStream convertToClientMessage();
 	void send();
-	ObjectMessage(const DataStream& packet, bool reliable, NetworkID networkId_sender, NetworkID networkId_receiver, ClientToServer::NetworkMessageDestination destination, int packetType, bool receiverIsHost);
+	ObjectMessage(const DataStream& packet, bool reliable, NetworkID networkId_sender, NetworkID networkId_receiver, ClientToServer::NetworkMessageDestination destination, int packetType, bool receiverIsHost, NetworkObjectAllocation::Enum allocationType);
 };

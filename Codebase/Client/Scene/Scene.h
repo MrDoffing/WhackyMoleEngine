@@ -22,7 +22,7 @@
 #include "CullingTrees.h"
 #include "ECS_Entity.h"
 
-class Scene
+class Scene : private NetworkObjectIdentifier
 {
 public:
 	enum NetworkClass : uint8_t {
@@ -56,8 +56,7 @@ private:
 		MT_CreateObject,
 		MT_DeleteObject
 	};
-	void onMessage(int type, DataStream& message);
-	void collectMessages();
+	void onInternalMessage(int type, DataStream& message) override;
 
 public:
 	// GameObjects

@@ -197,10 +197,30 @@ void MarchingCubeHandler::_draw(const float4x4& matrix)
 	//ErrorLogger::log("Cells: " + std::to_string(count) + "/" + std::to_string(m_sizeX * m_sizeY * m_sizeZ));
 }
 
+void MarchingCubeHandler::onInternalMessage(int type, DataStream& message) 
+{
+	NetworkMessage msgType = (NetworkMessage)type;
+	switch (msgType)
+	{
+	case MarchingCubeHandler::SphereDestruction:
+		float3 worldPosition;
+		float worldRadius;
+		float smoothingDataRange;
+		message >> worldPosition >> worldRadius >> smoothingDataRange;
+		damageSphere(worldPosition, worldRadius, smoothingDataRange);
+		break;
+	}
+}
+
 MarchingCubeHandler::MarchingCubeHandler() :
 	GameObject(Identifier::GetClassID<MarchingCubeHandler>(), PhysicsType::None),
 	m_cbuffer_scannerProperties(Graphics::getInstance()->getScanningPropertiesBuffer())
 {
+	if (Client::getInstance()->getGameConnectionType() == GameConnectionType::Host)
+		NetworkObjectIdentifier::setHost(NetworkObjectStaticId::MarchingCube);
+	else
+		NetworkObjectIdentifier::setClient(NetworkObjectStaticId::MarchingCube);
+
 	ObjectNode::setNodeName("MarchingCube");
 
 	m_sizeX = 0;
@@ -1778,6 +1798,14 @@ void MarchingCubeHandler::smoothTerrain()
 			}
 		}
 	}
+}
+
+void MarchingCubeHandler::syncSphereDestruction(float3 worldPos, float worldRadius, float smoothingDataRange)
+{
+	ClientToServer::NetworkMessageDestination destination = (isHost() ? ClientToServer::NetworkMessageDestination::Clients : ClientToServer::NetworkMessageDestination::Host);
+	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage(NetworkMessage::SphereDestruction, destination);
+	msg << worldPos << worldRadius << smoothingDataRange;
+	msg.send();
 }
 
 void MarchingCubeHandler::addFoamPlatform(float3 worldPos, float radius, float height, UINT8 strength)

@@ -49,10 +49,11 @@ void ObjectMessage::send()
 	}
 }
 
-ObjectMessage::ObjectMessage(const DataStream& packet, bool reliable, NetworkID networkId_sender, NetworkID networkId_receiver, ClientToServer::NetworkMessageDestination destination, int packetType, bool receiverIsHost)
+ObjectMessage::ObjectMessage(const DataStream& packet, bool reliable, NetworkID networkId_sender, NetworkID networkId_receiver, ClientToServer::NetworkMessageDestination destination, int packetType, bool receiverIsHost, NetworkObjectAllocation::Enum allocationType)
 {
 	m_preServerPacket = packet;
 	m_headerPacket.clear();
+	m_headerPacket << allocationType;
 	m_headerPacket << networkId_receiver;
 	m_headerPacket << networkId_sender;
 	m_headerPacket << (uint8_t)destination;

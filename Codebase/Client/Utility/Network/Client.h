@@ -157,8 +157,7 @@ public:
 
 	// -- Game specific network functions --
 
-	std::queue<DataStream>* getObjectMessageQueue(NetworkID networkID);
-	std::queue<DataStream>* getSceneMessageQueue();
+	std::queue<DataStream>* getObjectMessageQueue(NetworkID networkID, NetworkObjectAllocation::Enum allocationType);
 
 	//In-game events
 	void addScore(ClientID clientIdClaimer, int score);
