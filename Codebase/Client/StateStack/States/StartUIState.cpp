@@ -66,6 +66,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	float2 logoSize = float2(836.0f, 300.0f) * scale;
 	m_mineralMadness = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), logoSize), L"MineralMadness.svg");
 	m_mineralMadness->setTranslation(logoPos);
+	m_mineralMadness->setIsRootParent();
 	m_fuse = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(66.0f, 66.0f)), L"Fuse.svg");
 	m_fuse->setTranslation(logoSize * 0.5f * float2(0.75f, -0.80f));
 	m_sparkleBomb = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(51.0f, 51.0f) * scale * 0.5f), L"Sparkle.svg");
@@ -89,7 +90,10 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	//m_feedbackButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"FEEDBACK", 10.0f);
 #if DEV_MODE
 	m_testingStateButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM), buttonTextFormat, L"TESTING STATE", 10.0f);
-	m_editorStateButton = std::make_unique<Button>(GridPosition(float2(20.f, screenSize.y - 20.f), float2(300, 45), HorAlign::Left, VerAlign::Bottom), buttonTextFormat, L"EDITOR STATE", 10.0f);
+	m_testingStateButton->setIsRootParent();
+	m_editorStateButton = std::make_unique<Button>(GridPosition(float2(0, 0), float2(300, 45), HorAlign::Left, VerAlign::Bottom), buttonTextFormat, L"EDITOR STATE", 10.0f);
+	m_editorStateButton->setTranslation(float2(20.f, screenSize.y - 20.f));
+	m_editorStateButton->setIsRootParent();
 #endif
 
 	std::shared_ptr<TextFormat> dropDownTitleFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 24.0f);

@@ -460,33 +460,52 @@ PlayState::PlayState() : StateItem("PlayState")
 	textControlsFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 
 	// Bottom right corner of the HUD
-	float2 edgeOffset(25, 60);
-	float2 abilityStep(0, 50 + 20);
-	float2 gridCellSize(screenSize.x / 20.f, screenSize.y / 20);
-	m_healthBar = std::make_unique<Healthbar>(GridPosition(float2(0, 0), float2(250.0f, 30.0f), HorAlign::Right, VerAlign::Center), 100.0f);
-	m_healthBar->setTranslation(screenSize - edgeOffset - abilityStep * 0);
-	m_grappleCooldown = std::make_unique<Cooldown>(GridPosition(float2(0, 0), float2(50.f, 50.f), HorAlign::Right, VerAlign::Center), L"grapple.svg");
-	m_grappleCooldown->setTranslation(screenSize - edgeOffset - abilityStep * 1);
-	m_bombCooldown = std::make_unique<Cooldown>(GridPosition(float2(0, 0), float2(50.f, 50.f), HorAlign::Right, VerAlign::Center), L"bomb.svg");
-	m_bombCooldown->setTranslation(screenSize - edgeOffset - abilityStep * 2);
-	m_pickaxeCooldown = std::make_unique<Cooldown>(GridPosition(float2(0, 0), float2(50.f, 50.f), HorAlign::Right, VerAlign::Center), L"pickaxe.svg");
-	m_pickaxeCooldown->setTranslation(screenSize - edgeOffset - abilityStep * 3);
-	m_scannerCooldown = std::make_unique<Cooldown>(GridPosition(float2(0, 0), float2(50.f, 50.f), HorAlign::Right, VerAlign::Center), L"scan.svg");
-	m_scannerCooldown->setTranslation(screenSize - edgeOffset - abilityStep * 4);
-	m_scoreboardCooldown = std::make_unique<Cooldown>(GridPosition(float2(0, 0), float2(50.f, 50.f), HorAlign::Right, VerAlign::Center), L"podium.svg");
-	m_scoreboardCooldown->setTranslation(screenSize - edgeOffset - abilityStep * 5);
+	constexpr float2 edgeOffset(25, 60);
+	constexpr float2 abilityStep(0, -(50 + 20));
+
+	m_bottomRightGroup = std::make_unique<UIGroup>();
+	m_bottomRightGroup->setTranslation(screenSize - edgeOffset);
+	m_bottomRightGroup->setIsRootParent();
+
+	m_healthBar = std::make_shared<Healthbar>(GridPosition(float2(0, 0), float2(250.0f, 30.0f), HorAlign::Right, VerAlign::Center), 100.0f);
+	m_healthBar->setTranslation(abilityStep * 0);
+	m_grappleCooldown = std::make_shared<Cooldown>(GridPosition(float2(0, 0), float2(50.f, 50.f), HorAlign::Right, VerAlign::Center), L"grapple.svg");
+	m_grappleCooldown->setTranslation(abilityStep * 1);
+	m_bombCooldown = std::make_shared<Cooldown>(GridPosition(float2(0, 0), float2(50.f, 50.f), HorAlign::Right, VerAlign::Center), L"bomb.svg");
+	m_bombCooldown->setTranslation(abilityStep * 2);
+	m_pickaxeCooldown = std::make_shared<Cooldown>(GridPosition(float2(0, 0), float2(50.f, 50.f), HorAlign::Right, VerAlign::Center), L"pickaxe.svg");
+	m_pickaxeCooldown->setTranslation(abilityStep * 3);
+	m_scannerCooldown = std::make_shared<Cooldown>(GridPosition(float2(0, 0), float2(50.f, 50.f), HorAlign::Right, VerAlign::Center), L"scan.svg");
+	m_scannerCooldown->setTranslation(abilityStep * 4);
+	m_scoreboardCooldown = std::make_shared<Cooldown>(GridPosition(float2(0, 0), float2(50.f, 50.f), HorAlign::Right, VerAlign::Center), L"podium.svg");
+	m_scoreboardCooldown->setTranslation(abilityStep * 5);
+
+	m_bottomRightGroup->addChild(m_healthBar);
+	m_bottomRightGroup->addChild(m_grappleCooldown);
+	m_bottomRightGroup->addChild(m_bombCooldown);
+	m_bottomRightGroup->addChild(m_pickaxeCooldown);
+	m_bottomRightGroup->addChild(m_scannerCooldown);
+	m_bottomRightGroup->addChild(m_scoreboardCooldown);
 
 	// Texts describing controls
-	m_grappleControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::GRAPPLE));
-	m_grappleControl->setTranslation(screenSize - (edgeOffset + float2(50 + 20, 0)) - abilityStep * 1);
-	m_bombControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::SECONDARY));
-	m_bombControl->setTranslation(screenSize - (edgeOffset + float2(50 + 20, 0)) - abilityStep * 2);
-	m_pickaxeControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::PRIMARY));
-	m_pickaxeControl->setTranslation(screenSize - (edgeOffset + float2(50 + 20, 0)) - abilityStep * 3);
-	m_scannerControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::SCAN));
-	m_scannerControl->setTranslation(screenSize - (edgeOffset + float2(50 + 20, 0)) - abilityStep * 4);
-	m_scoreboardControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::SCOREBOARD));
-	m_scoreboardControl->setTranslation(screenSize - (edgeOffset + float2(50 + 20, 0)) - abilityStep * 5);
+	constexpr float2 testStep =	float2(-50 - 20, 0);
+
+	m_grappleControl = std::make_shared<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::GRAPPLE));
+	m_grappleControl->setTranslation(testStep + abilityStep * 1);
+	m_bombControl = std::make_shared<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::SECONDARY));
+	m_bombControl->setTranslation(testStep + abilityStep * 2);
+	m_pickaxeControl = std::make_shared<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::PRIMARY));
+	m_pickaxeControl->setTranslation(testStep + abilityStep * 3);
+	m_scannerControl = std::make_shared<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::SCAN));
+	m_scannerControl->setTranslation(testStep + abilityStep * 4);
+	m_scoreboardControl = std::make_shared<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::SCOREBOARD));
+	m_scoreboardControl->setTranslation(testStep + abilityStep * 5);
+
+	m_bottomRightGroup->addChild(m_grappleControl);
+	m_bottomRightGroup->addChild(m_bombControl);
+	m_bottomRightGroup->addChild(m_pickaxeControl);
+	m_bottomRightGroup->addChild(m_scannerControl);
+	m_bottomRightGroup->addChild(m_scoreboardControl);
 
 	// These do not use cooldown
 	m_pickaxeCooldown->updateCooldown(0.0f);
@@ -558,6 +577,7 @@ PlayState::PlayState() : StateItem("PlayState")
 
 	m_UIPowerupSlots = std::make_unique<PowerupSlots>();
 	m_UIPowerupSlots->setTranslation(screenSize - float2(430, 75));
+	m_UIPowerupSlots->setIsRootParent();
 	//m_UIPowerupSlots->setSkew(float2(0.f, 5.f));
 
 	m_healingFlash.setHealing(true);
@@ -569,10 +589,12 @@ PlayState::PlayState() : StateItem("PlayState")
 	{ // jetpack UI
 		m_jetpackUI = std::make_unique<JetpackUI>();
 		m_jetpackUI->setTranslation(float2(screenSize.x / 4.f, screenSize.y / 2.f));
+		m_jetpackUI->setIsRootParent();
 	}
 	{ // scanner UI
 		m_scannerUI = std::make_unique<ScannerUI>();
 		m_scannerUI->setTranslation(float2(screenSize.x / 2.f, screenSize.y));
+		m_scannerUI->setIsRootParent();
 	}
 }
 
@@ -716,8 +738,8 @@ void PlayState::update(double dt)
 		std::vector<ServerToClient::ScoreBoardData> sortedStats = playerStats;
 		qsort(sortedStats.data(), sortedStats.size(), sizeof(ServerToClient::ScoreBoardData), [](const void* a, const void* b) {
 			ServerToClient::ScoreBoardData* ta = (ServerToClient::ScoreBoardData*)a;
-		ServerToClient::ScoreBoardData* tb = (ServerToClient::ScoreBoardData*)b;
-		return (tb->bank + tb->inventory) - (ta->bank + ta->inventory);
+			ServerToClient::ScoreBoardData* tb = (ServerToClient::ScoreBoardData*)b;
+			return (tb->bank + tb->inventory) - (ta->bank + ta->inventory);
 			});
 
 		//If teams -> Divide into seperate vectors dependent on color. Otherwise, put them all at index=0
@@ -1015,21 +1037,25 @@ void PlayState::drawUI()
 				m_healingFlash.render();
 				Profiler::stop();
 
-				Profiler::start("Cooldowns");
-				m_bombCooldown->render();
-				m_grappleCooldown->render();
-				m_pickaxeCooldown->render();
-				m_scannerCooldown->render();
-
-				m_bombControl->render();
-				m_grappleControl->render();
-				m_scannerControl->render();
-				m_pickaxeControl->render();
+				Profiler::start("Bottom right ui");
+				m_bottomRightGroup->render();
 				Profiler::stop();
 
-				Profiler::start("HealthBar");
-				m_healthBar->render();
-				Profiler::stop();
+				//Profiler::start("Cooldowns");
+				//m_bombCooldown->render();
+				//m_grappleCooldown->render();
+				//m_pickaxeCooldown->render();
+				//m_scannerCooldown->render();
+
+				//m_bombControl->render();
+				//m_grappleControl->render();
+				//m_scannerControl->render();
+				//m_pickaxeControl->render();
+				//Profiler::stop();
+
+				//Profiler::start("HealthBar");
+				//m_healthBar->render();
+				//Profiler::stop();
 
 				Profiler::start("Leaderboard");
 				m_playerInformation->render();

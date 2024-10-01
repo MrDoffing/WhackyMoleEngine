@@ -55,26 +55,27 @@ private:
 	std::unique_ptr<PowerupSlots> m_UIPowerupSlots;
 
 	//Cooldown widgets
-	std::unique_ptr<Cooldown> m_bombCooldown;
-	std::unique_ptr<Cooldown> m_grappleCooldown;
-	std::unique_ptr<Cooldown> m_pickaxeCooldown;
-	std::unique_ptr<Cooldown> m_scannerCooldown;
-	std::unique_ptr<Cooldown> m_scoreboardCooldown;
+	std::shared_ptr<Cooldown> m_bombCooldown;
+	std::shared_ptr<Cooldown> m_grappleCooldown;
+	std::shared_ptr<Cooldown> m_pickaxeCooldown;
+	std::shared_ptr<Cooldown> m_scannerCooldown;
+	std::shared_ptr<Cooldown> m_scoreboardCooldown;
 
 	//Control texts
-	std::unique_ptr<Text> m_bombControl;
-	std::unique_ptr<Text> m_grappleControl;
-	std::unique_ptr<Text> m_scannerControl;
-	std::unique_ptr<Text> m_pickaxeControl;
-	std::unique_ptr<Text> m_scoreboardControl;
+	std::shared_ptr<Text> m_bombControl;
+	std::shared_ptr<Text> m_grappleControl;
+	std::shared_ptr<Text> m_scannerControl;
+	std::shared_ptr<Text> m_pickaxeControl;
+	std::shared_ptr<Text> m_scoreboardControl;
 
 	//HUD elements
-	std::unique_ptr<Image> m_depositStation;
-	std::unique_ptr<Text> m_depositStationAmount;
-	std::unique_ptr<Image> m_minerals;
-	std::unique_ptr<Text> m_mineralsAmount;
-	std::unique_ptr<Healthbar> m_healthBar;
-	std::unique_ptr<DepositInfo> m_depositInfo;
+	std::shared_ptr<UIGroup> m_bottomRightGroup;
+	std::shared_ptr<Image> m_depositStation;
+	std::shared_ptr<Text> m_depositStationAmount;
+	std::shared_ptr<Image> m_minerals;
+	std::shared_ptr<Text> m_mineralsAmount;
+	std::shared_ptr<Healthbar> m_healthBar;
+	std::shared_ptr<DepositInfo> m_depositInfo;
 
 	//Larry warning
 	std::unique_ptr<SVGLoader> m_larryWarning;
