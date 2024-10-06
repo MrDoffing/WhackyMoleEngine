@@ -540,11 +540,11 @@ void PlayerClient::_update(double dt)
 
 		// set equipped tools
 		if (m_explosionTool)
-			m_explosionTool->setEquipped(!m_dead && isWeaponActive(ActiveWeaponTool::ExplosiveTool));
+			m_explosionTool->setEquipped(isAlive() && isWeaponActive(ActiveWeaponTool::ExplosiveTool));
 		if (m_movementTool)
-			m_movementTool->setEquipped(!m_dead); // always equipped when not dead
+			m_movementTool->setEquipped(isAlive()); // always equipped when alive
 		if (m_meleeTool)
-			m_meleeTool->setEquipped(!m_dead && isWeaponActive(ActiveWeaponTool::MeleeTool));
+			m_meleeTool->setEquipped(isAlive() && isWeaponActive(ActiveWeaponTool::MeleeTool));
 
 		// Update Explosion Tool
 		if (m_explosionTool.get()) {

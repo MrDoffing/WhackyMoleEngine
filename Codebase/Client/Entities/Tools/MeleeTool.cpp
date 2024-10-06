@@ -55,7 +55,6 @@ bool MeleeTool::handleSweep(GameObject* gobj, bool onlyCheck)
 			float toolKnockback = getStats().knockbackStrength;
 			float3 knockbackDir = Normalize(tempEnemy->getPosition() - this->getPosition());
 			tempEnemy->dealDamage(toolDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, knockbackDir * toolKnockback);
-			tempEnemy->setHit(true);
 			// Dispatch hitmarker event
 			RenderHitMarkerEvent event;
 			event.weapontype = NetShared::DamageType::Pickaxe;
@@ -87,7 +86,7 @@ bool MeleeTool::handleSweep(GameObject* gobj, bool onlyCheck)
 			int score = mineralPtr->takeDamage(11);
 
 			// add score
-			getScene()->m_player->addMinerals(1);
+			getScene()->m_player->giveBagScore(1);
 
 			// send score event
 			DropAmountEvent event;
