@@ -368,7 +368,6 @@ DepositStation::DepositStation(float3 position, float mapHeight, int stationId) 
 
 	m_depositAvailableSound.setSound("deposit_available");
 	m_depositCloseSound.setSound("depositClose");
-	m_depositPointSound.setSound("depositPoint");
 
 	m_stationRadius = 1.0f;
 	m_animationTime = 0.f;
@@ -483,7 +482,14 @@ void DepositStation::_update(double dt)
 				m_depositTimer = 0.0;
 				m_depositNumber++;
 				this->sendInteractUIEvent();
-				m_depositPointSound.play();
+				if (m_depositNumber <= m_depositPointSounds.size())
+				{
+					AudioController::getInstance()->quickPlay(m_depositPointSounds[m_depositNumber - 1], 0.8f);
+				}
+				else if (m_depositNumber >= m_depositPointSounds.size())
+				{
+					AudioController::getInstance()->quickPlay(m_depositPointSounds.back(), 0.8f, 1.2);
+				}
 				SceneItem::getScene()->getPlayer().giveBankScore(1);
 			}
 

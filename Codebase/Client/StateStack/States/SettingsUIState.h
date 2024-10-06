@@ -34,6 +34,7 @@ private:
 	std::unique_ptr<DropDownSelection> m_ssaoList;
 	std::unique_ptr<DropDownSelection> m_resolutionList;
 	std::unique_ptr<DropDownSelection> m_screenModeList;
+	std::unique_ptr<DropDownSelection> m_mossQualityList;
 
 	std::unique_ptr<PlainSquare> m_buttonBackground;
 
@@ -48,9 +49,11 @@ private:
 	void updateControlsTab();
 
 	void setCurrentResolution();
+	void setCurrentMossQuality();
 	void createResizeEvent(UINT width, UINT height);
 	void updateScreenMode();
 	void updateResolution();
+	void updateMossQuality();
 
 public:
 	SettingsUIState();

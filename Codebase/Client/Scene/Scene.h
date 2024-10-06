@@ -34,7 +34,8 @@ public:
 		NOT_Bomb,
 		NOT_ClusterBomb,
 		NOT_DetonableSticky,
-		NOT_Rocket
+		NOT_Rocket,
+		NOT_MagneticBomb
 	};
 	struct NetworkObjectData {
 		NetworkID networkId = NETWORK_ID_NULL;

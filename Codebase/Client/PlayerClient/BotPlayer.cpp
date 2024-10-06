@@ -2,6 +2,7 @@
 #include "BotPlayer.h"
 #include "Scene.h"
 #include "IOHandler.h"
+#include <numeric>
 
 void BotPlayer::setBombThrowLocation(float3 position)
 {
@@ -178,12 +179,11 @@ void BotPlayer::evaluateGoal()
 	const float scoreParam_bagPower = 1.2f; // bag^x, non linear bag value
 	const float scoreParam_distExp = 1.5f; // x^distToTarget, increasing distance have decreasing value
 
-	if (!m_flightOrFight_mode) { // dont mine/deposit if in flight or fight mode
+	if (!m_flightOrFight_mode) 
+	{ // dont mine/deposit if in flight or fight mode
 		{ // Evaluate - Mining mineral
-			const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
-			for (size_t i = 0; i < minerals->size(); i++)
+			for (const auto& mineral : *scene->getGameObjects<Mineral>())
 			{
-				std::shared_ptr<Mineral> mineral = minerals->at(i);
 				TargetValueModification* targetModifier = getTargetModification(mineral->getID());
 				float distToObj = (mineral->getPosition() - getPosition()).Length();
 				float score = scoreParam_mineralDistFactor * pow(scoreParam_distExp, -distToObj); // negative exponential value (less score the further away it is)
@@ -199,10 +199,8 @@ void BotPlayer::evaluateGoal()
 		}
 
 		{ // Evaluate - Picking up shard
-			const std::vector<std::shared_ptr<MineralShard>>* shards = scene->getGameObjects<MineralShard>();
-			for (size_t i = 0; i < shards->size(); i++)
+			for (const auto& shard : *scene->getGameObjects<MineralShard>())
 			{
-				std::shared_ptr<MineralShard> shard = shards->at(i);
 				TargetValueModification* targetModifier = getTargetModification(shard->getID());
 				bool isSleeping = shard->isSleeping(); // only evaluate sleeping shards (difficult to catch moving shards)
 				if (isSleeping) {
@@ -324,8 +322,8 @@ void BotPlayer::evaluateGoal()
 		}
 	}
 
-	/* Choose Goal Option */
-	bool currentGoalIsInOptions = false;
+	/* Choose Goal Option */	
+	bool currentGoalIsInOptions = false;	
 	for (const GoalOption& option : goalOptions) {
 		if (m_targetGoal.state == option.state && m_targetGoal.targetInstanceId == option.targetInstanceId)
 			currentGoalIsInOptions = true; // current goal is already in goal options. Dont change goal.
@@ -338,17 +336,12 @@ void BotPlayer::evaluateGoal()
 		// pick random option (more likely to pick higher score options)
 		float randFactor = RandomFloat(0.f, optionScoreSum);
 		bool pickedOption = false;
-		GoalOption desiredOption;
-		for (const GoalOption& option : goalOptions) {
-			if (randFactor <= option.score) {
-				// pick option
-				desiredOption = option;
-				pickedOption = true;
-				break;
-			}
-		}
-		if (pickedOption) {
-			changeState(desiredOption);
+
+		auto found = std::ranges::find_if(goalOptions, 
+			[randFactor](const auto& option) {return randFactor <= option.score; });
+		if (found != goalOptions.end())
+		{
+			changeState(*found);
 		}
 	}
 }
@@ -441,15 +434,12 @@ void BotPlayer::updateState(double dt)
 					else {
 						Mineral* mineral = static_cast<Mineral*>(target);
 						// calc score gained
-						int shardPre = mineral->getRemainingShards();
-						mineral->takeDamage(m_pickaxeDamageToMineral);
-						int shardPost = mineral->getRemainingShards();
-						int score = shardPre - shardPost;
+						int score = mineral->takeDamage(m_pickaxeDamageToMineral);
 						giveBagScore(score);
 
 						// use pickaxe
 						usePickaxe();
-						bool mineralDepleted = (shardPost == 0);
+						bool mineralDepleted = (mineral->getRemainingShards() == 0);
 						if (mineralDepleted) {
 							changeState_idle();
 						}

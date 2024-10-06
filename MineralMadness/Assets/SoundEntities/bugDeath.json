@@ -14,7 +14,7 @@
 		},
 		"muffle" : 
 		{
-			"minPitch" : 0.0,
+			"minPitch" : 1.0,
 			"minVolume" : 0.0
 		}
 	},
@@ -22,7 +22,7 @@
 	"items" : 
 	[
 		{
-			"pitch": 1.0,
+			"pitch" : 1.0,
 			"sound" : "BugPop",
 			"volume" : 2.0
 		}

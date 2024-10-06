@@ -334,10 +334,6 @@ PostMatchScoreState::PostMatchScoreState() : StateItem("PostMatchScoreState")
 
 	m_rootScene = std::make_shared<ObjectRoot>();
 	m_rootScene->load_rootScene("ffaScore");
-
-	Camera& camera = Graphics::getInstance()->getActiveCamera();
-	camera.setPosition(float3(5.666f, 4.736f, 3.755f));
-	camera.setRotation(DirectX::SimpleMath::Quaternion(0.048f, -0.505f, 0.028f, 0.861f));
 }
 
 void PostMatchScoreState::init()
@@ -363,6 +359,27 @@ void PostMatchScoreState::update(double dt)
 	}
 
 	m_rootScene->update(dt);
+
+	{ // animate camera
+		m_cameraAnimTimer += (float)dt;
+		Camera& camera = Graphics::getInstance()->getActiveCamera();
+		const float3 camOriginPos = float3(5.666f, 4.736f, 3.755f);
+		const DirectX::SimpleMath::Quaternion camOriginRot = DirectX::SimpleMath::Quaternion(0.048f, -0.505f, 0.028f, 0.861f);
+		Transformation trans;
+		trans.setPosition(camOriginPos);
+		trans.setRotation(camOriginRot);
+		float3 camLookAt = trans.getPosition() + trans.getForward() * 1.5f;
+		const float panningIntensity = 0.1f;
+		const float panningSpeed = 0.05f;
+		float2 panning = float2(
+			panningIntensity * cos(panningSpeed * m_cameraAnimTimer * 7.f),
+			panningIntensity * sin(panningSpeed * m_cameraAnimTimer * 5.0f)
+		);
+		trans.move(trans.getRight() * panning.x + trans.getUp() * panning.y);
+		trans.lookAt(camLookAt);
+		camera.setPosition(trans.getPosition());
+		camera.setRotation(trans.getRotation());
+	}
 }
 
 void PostMatchScoreState::draw()

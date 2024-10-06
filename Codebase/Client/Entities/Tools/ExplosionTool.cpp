@@ -5,10 +5,34 @@
 #include "DynamiteThrower.h"
 #include "StickyThrower.h"
 #include "RocketThrower.h"
+#include "MagneticThrower.h"
+
+void ExplosionTool::update(double dt)
+{
+	GameObject::update(dt);
+	if (isEquipped())
+		updateInteraction(dt);
+}
 
 DirectX::BoundingBox ExplosionTool::getLocalBoundingBox() const
 {
 	return DirectX::BoundingBox();
+}
+
+bool ExplosionTool::isEquipped() const
+{
+	return m_isEquipped;
+}
+
+void ExplosionTool::setEquipped(bool equipped)
+{
+	if (m_isEquipped != equipped) {
+		m_isEquipped = equipped;
+		if (m_isEquipped)
+			onEquipped();
+		else
+			onUnequipped();
+	}
 }
 
 ExplosionToolType ExplosionTool::getToolType() const
@@ -38,6 +62,9 @@ std::unique_ptr<ExplosionTool> CreateExplosionTool(ExplosionToolType toolType)
 		break;
 	case ExplosionToolType::RocketLauncher:
 		toolPtr = std::make_unique<RocketThrower>();
+		break;
+	case ExplosionToolType::MagneticBomb:
+		toolPtr = std::make_unique<MagneticThrower>();
 		break;
 	}
 

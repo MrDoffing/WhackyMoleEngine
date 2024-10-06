@@ -177,7 +177,7 @@ void Mineral::setHitbox()
 	position += (up * 0.10f);
 
 	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
-	physx::PxFilterData queryFilterData(FilterGroups::GROUP0 | FilterGroups::GROUP1, 0, 0, 0);
+	physx::PxFilterData queryFilterData(FilterGroups::GROUP0 | FilterGroups::GROUP1, FilterGroups::GROUP1, 0, 0);
 	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), 0.14f, float3(0.5f, 0.5f, 0.5f), true, true, false, filterData, queryFilterData);
 	setActorPosition(position);
 }
@@ -244,10 +244,9 @@ int Mineral::getRemainingShards() const
 	return shards;
 }
 
-void Mineral::spawnShards(int count)
+void Mineral::spawnShards(int shardsToSpawn)
 {
 	// Spawn Shards
-	int shardsToSpawn = count;
 	for (size_t i = 0; i < shardsToSpawn; i++)
 	{
 		// spawn mineral shard
@@ -255,8 +254,8 @@ void Mineral::spawnShards(int count)
 		shardTransform.setPosition(getPosition() + getForward() * 0.01f);
 		shardTransform.lookTo(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
 		shardTransform.setScale(float3(1.f) * 1.5f);
-		std::shared_ptr<GameObject> object = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Shard, shardTransform.getPosition(), shardTransform.getRotation(), shardTransform.getScale());
-		MineralShard* shardPtr = static_cast<MineralShard*>(object.get());
+		MineralShard* shardPtr = (MineralShard*)getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Shard, 
+			shardTransform.getPosition(), shardTransform.getRotation(), shardTransform.getScale()).get();
 		shardPtr->init(m_particleMeshName, m_color);
 		float3 force = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
 		force.Normalize();
@@ -265,16 +264,19 @@ void Mineral::spawnShards(int count)
 	}
 }
 
-//Full damage procedure including sound, particles and model
-void Mineral::takeDamage(int damage, bool networkDamage)
+// Full damage procedure including sound, particles and model
+// Returns: amount of points the damage would give
+int Mineral::takeDamage(int damage, bool networkDamage)
 {
-	float previousHealthFactor = (float)m_health / m_maxHealth;
+	const int shardPre = getRemainingShards();
+
 	// sound
 	if (m_soundNames.size() > 0) {
 		int nrOfSounds = (int)m_soundNames.size();
+		float previousHealthFactor = (float)m_health / m_maxHealth;
 		int soundIdx = Clamp<int>((int)((1 - previousHealthFactor) * nrOfSounds), 0, nrOfSounds - 1);
 
-		AudioController::getInstance()->quickPlay3D(m_soundNames[soundIdx], getPosition(), 1.f, RandomFloat(0.7f, 1.3f));
+		AudioController::getInstance()->quickPlay3D(m_soundNames[soundIdx], getPosition(), 1.0f, 1.0f);
 	}
 
 	shake();
@@ -321,9 +323,20 @@ void Mineral::takeDamage(int damage, bool networkDamage)
 		hitParticles->burst();
 		hitParticles->markForDeletion(); // remove when done
 	}
+
+	const int shardPost = getRemainingShards();
+	return shardPre - shardPost;
 }
 
-//Only applies damage and updates model. 
+int Mineral::takeDamageAndSpawnShards(int damage, bool networkDamage)
+{
+	const int nrShards = takeDamage(damage, networkDamage);
+	spawnShards(nrShards);
+	return nrShards;
+}
+
+// Only applies damage and updates model. 
+// comment: Mostly private use. Also used by mineralplacer for pre-damage. You probably want TakeDamage
 void Mineral::damageMineralModel(int damage)
 {
 	m_health = Clamp<float>(m_health - damage, 0, m_maxHealth); // reduce health

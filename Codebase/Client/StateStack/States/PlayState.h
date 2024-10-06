@@ -16,6 +16,7 @@
 #include "PowerupSlots.h"
 #include "DepositInfo.h"
 #include "JetpackUI.h"
+#include "ScannerUI.h"
 
 class PlayState : public StateItem, public EventListener
 {
@@ -29,6 +30,7 @@ private:
 	Cursor m_mouse;
 	Crosshair m_crosshair;
 	std::unique_ptr<JetpackUI> m_jetpackUI;
+	std::unique_ptr<ScannerUI> m_scannerUI;
 
 	std::unique_ptr<Killfeed> m_killfeed;
 	std::unique_ptr<PlayerInformation> m_playerInformation;

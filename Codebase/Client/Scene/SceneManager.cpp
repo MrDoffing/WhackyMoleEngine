@@ -434,7 +434,7 @@ void SceneManager::updateNetworkMinerals()
 	{
 		auto found = std::ranges::find_if(*minerals, [mineralEvent, clientId](std::shared_ptr<Mineral> mineral) {
 			return mineral->getNetworkId() == mineralEvent.mineralId
-			&& mineralEvent.playerId != clientId;
+				&& mineralEvent.playerId != clientId;
 			});
 		if (found != minerals->end())
 		{
@@ -893,6 +893,11 @@ void SceneManager::update(double dt)
 	physics->update(dt);
 	Profiler::stop();
 
+	m_mineralPickupTimer.update();
+	if (m_mineralPickupTimer.getTimePassed() > m_mineralPickupResetTime)
+	{
+		m_currentMineralPickup = 0;
+	}
 	m_fpsTimer.update();
 	m_frameCounter++;
 	if (m_fpsTimer.getTimePassed() >= 1.0f)
@@ -1093,7 +1098,6 @@ SceneManager::SceneManager()
 
 	m_sound_terrainPickaxeHit.setSound("hitRock");
 	m_sound_powerupActivate.setSound("powerupActivate");
-	m_sound_mineralPickup.setSound("mineralPickup");
 
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
 	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
@@ -1138,7 +1142,13 @@ void SceneManager::onEvent(const Event* e)
 		bool isLocalPlayer = (Client::getInstance()->getClientId() == v->clientId_claimer);
 		if (isLocalPlayer) {
 			// play sound
-			m_sound_mineralPickup.play();
+			m_sound_mineralPickup[m_currentMineralPickup].play();
+			if (m_currentMineralPickup + 1 < m_sound_mineralPickup.size())
+			{
+				m_currentMineralPickup++;
+			}
+			m_mineralPickupTimer.reset();
+			
 
 			// send score event
 			DropAmountEvent event;

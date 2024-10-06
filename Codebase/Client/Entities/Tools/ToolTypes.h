@@ -4,6 +4,7 @@ enum class ExplosionToolType : UINT8 {
 	Dynamite,
 	DetonableSticky,
 	RocketLauncher,
+	MagneticBomb,
 	LENGTH
 };
 

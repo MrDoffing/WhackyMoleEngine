@@ -10,8 +10,10 @@
 #include "AudioController.h"
 #include "DetonableSticky.h"
 #include "Rocket.h"
+#include "MagneticBomb.h"
 #include <span>
 #include <numeric>
+#include <ranges>
 
 void MarchingCubeHandler::initDataTexture(int sizeX, int sizeY, int sizeZ)
 {
@@ -232,8 +234,9 @@ MarchingCubeHandler::MarchingCubeHandler() :
 	m_destroyValue = 0.f;
 
 	setupVoronoiColoring();
-
 	m_sound_scanning.setSound("scanning");
+
+	attach<MossQualityChangedEvent>();
 }
 
 MarchingCubeHandler::~MarchingCubeHandler()
@@ -269,13 +272,25 @@ void MarchingCubeHandler::imgui_edit()
 	}
 }
 
+void MarchingCubeHandler::onEvent(const Event* e)
+{
+	EventID id = e->getID();
+	// This event should only be sent out whenever a change has been made
+	if (MossQualityChangedEvent::getEventID() == id)
+	{
+		const MossQualityChangedEvent* v = static_cast<const MossQualityChangedEvent*>(e);
+		setMossQuality(v->mossQuality);
+	}
+}
+
 void MarchingCubeHandler::init(int sizeX, int sizeY, int sizeZ, float scale)
 {
 	setScale(float3(1.f) * scale);
 	initDataTexture(sizeX, sizeY, sizeZ);
 	m_cbuffer_terrainColor.init();
-
 	initTerrainColorData();
+
+	setMossQuality(Graphics::getInstance()->getMossQuality());
 	initCubes();
 	initOctree();
 }
@@ -283,9 +298,7 @@ void MarchingCubeHandler::init(int sizeX, int sizeY, int sizeZ, float scale)
 void MarchingCubeHandler::initTerrainColorData()
 {
 	m_cbuffer_terrainColor.mapHeight = getScale().y;
-	m_cbuffer_terrainColor.maxLayers = 10;		// todo: set in settings
-	m_cbuffer_terrainColor.detailSetting = 1;	// todo: set in settings
-	m_cbuffer_terrainColor.coloringSetting = 7; // temp?
+	m_cbuffer_terrainColor.coloringSetting = 2; // temp? 7  for greener
 
 	std::ranges::fill(std::span(m_cbuffer_terrainColor.diggHoles), float4{ 0.f });
 	m_cbuffer_terrainColor.updateBuffer();
@@ -295,7 +308,7 @@ void MarchingCubeHandler::_update(double dt)
 {
 	if (!isLinked())
 		return;
-
+	
 	// DEBUG voronoi terrain coloring
 	//if (ImGui::Begin("Voronoi Coloring")) {
 	//	ImGui::InputInt("NrOfPalettePoints", &m_voronoiColoringParams.nrOfPalettePoints);
@@ -383,15 +396,59 @@ void MarchingCubeHandler::_update(double dt)
 			m_scanningState = Scan_Fade;
 			// On Fade
 			m_scannerAlphaTimer = m_scannerAlphaFadeTime;
+
+			// Get depositstations for ping sounds
+			const std::vector<std::shared_ptr<DepositStation>>& m_depositStations = *getScene()->getGameObjects<DepositStation>();
+			for (size_t i = 0; i < m_depositStations.size(); i++)
+			{
+				if (m_depositStations[i]->getActive())
+				{
+					m_depositStationsPos.push_back(m_depositStations[i]->getPosition());
+				}
+			}
+
 		}
 		break;
 	case MarchingCubeHandler::Scan_Fade:
+
+		m_depositPingTimer.update();
+		if (m_depositPingTimer.getTimePassed() >= m_depositPingInterval)
+		{
+			m_depositPingTimer.reset();
+
+			float3 playerPosition = getScene()->getPlayer().getPosition();
+			float minLength = FLT_MAX;
+			int closestStationIndex = -1;
+			for (int i = 0; i < m_depositStationsPos.size(); i++)
+			{
+				float curLength = (m_depositStationsPos[i] - playerPosition).Length();
+				if (curLength < minLength)
+				{
+					closestStationIndex = i;
+					minLength = curLength;
+				}
+			}
+
+			if (closestStationIndex >= 0)
+			{
+				Sound depositPing;
+				depositPing.setSound("deposit_ping");
+				depositPing.setEffects(false);
+				depositPing.setPosition(m_depositStationsPos[closestStationIndex]);
+				depositPing.play();
+				m_depositStationsPos.erase(m_depositStationsPos.begin() + closestStationIndex);
+			}
+		}
+
 		m_scannerCooldown = Clamp<float>(m_scannerCooldown - (float)dt, 0, m_scannerMaxCooldown);
 		if (m_scannerAlphaTimer == 0)
 		{
 			m_scanningState = Scan_Inactive;
 			// On Inactive
 			m_scannerAnimationTimer = 0;
+
+			m_depositPingTimer.reset();
+			m_depositStationsPos.clear();
 		}
 		break;
 	}
@@ -504,57 +561,14 @@ void MarchingCubeHandler::eraseDecor_sphere(float3 worldPos, float radius)
 
 void MarchingCubeHandler::addDiggHole(float3 worldPos, float radius)
 {
-	/*
-	/	insert sorted /
-	/	Idea is that bigger holes are more interesting to keep,
-	/	before, they had a high chance of suddenly dissapearing if dugg alot.
-	/	Especially with lots of Larrys going around.
-	*/
-
-	/*
-		Idea for future:
-		Could keep a much larger array on cpu side,
-		then cull and only send over as needed to gpu, along with a counter
-
-		Would help if want the regrowth to be much slower.
-	*/
 	radius += m_diggHoleRadiusModifier;
 	float4 newHole = float4(worldPos.x, worldPos.y, worldPos.z, radius);
 
-
-	// sorted insert
-	{
-		// Searching the insertion point
-		auto pred = [](const float4& a, const float4& b) {return a.w > b.w; };
-		auto const insertion_point =
-			std::upper_bound(m_diggHoles.begin(), m_diggHoles.end(), newHole, pred);
-		m_diggHoles.insert(insertion_point, newHole);
-	}
-
-
-
-
-
-	//radius += m_diggHoleRadiusModifier;
-	//auto arr = m_cbuffer_terrainColor.diggHoles;
-	//if (radius < arr[NR_DIGGHOLES - 1].w)
-	//	return;
-
-	//// find first where new radius is greater
-	//int iInsert = 0;
-	//while (radius < arr[iInsert].w)
-	//{
-	//	iInsert++;
-	//}
-
-	//// move back rest
-	//for (int i = NR_DIGGHOLES - 1; i > iInsert; i--)
-	//{
-	//	arr[i] = arr[i - 1];
-	//}
-
-	//// insert
-	//arr[iInsert] = float4(worldPos.x, worldPos.y, worldPos.z, radius);
+	// Searching the insertion point
+	auto greaterRadius = [](const float4& a, const float4& b) {return a.w > b.w; };
+	auto const insertion_point =
+		std::upper_bound(m_diggHoles.begin(), m_diggHoles.end(), newHole, greaterRadius);
+	m_diggHoles.insert(insertion_point, newHole);
 }
 
 
@@ -575,6 +589,15 @@ void MarchingCubeHandler::updateMossDisplacements()
 
 	for (auto& item : *getScene()->getGameObjects<Dynamite>())
 		places.push_back(float4(item->getPosition().x, item->getPosition().y, item->getPosition().z, 0.3f));
+
+	for (auto& item : *getScene()->getGameObjects<MagneticBomb>())
+	{
+		// todo: try implement negative radius for sucking in?
+		float radius = item->getExploded() ? 1.f : 0.3f;
+		places.push_back(float4(item->getPosition().x, item->getPosition().y, item->getPosition().z, radius));
+	}
+	for (auto& item : *getScene()->getGameObjects<DetonableSticky>())
+		places.push_back(float4(item->getPosition().x, item->getPosition().y, item->getPosition().z, 0.3));
 
 	std::sort(places.begin(), places.end(), [player](const float4& lhs, const float4& rhs)
 		{
@@ -627,6 +650,45 @@ void MarchingCubeHandler::updateMoss(float dt)
 
 	updateMossDisplacements();
 	Profiler::stop();
+}
+
+void MarchingCubeHandler::setMossQuality(MossQualityChangedEvent::MossQualitySetting setting)
+{
+	using MQ = MossQualityChangedEvent::MossQualitySetting;
+	m_cbuffer_terrainColor.detailSetting = 1.f;
+
+	switch (setting)
+	{
+	case MQ::high:
+	{
+		m_cbuffer_terrainColor.maxLayers = 10.f;
+		break;
+	}
+	case MQ::medium:
+	{
+		m_cbuffer_terrainColor.maxLayers = 5.f;
+		break;
+	}
+	case MQ::low:
+	{
+		m_cbuffer_terrainColor.maxLayers = 3.f;
+		break;
+	}
+	case MQ::basic:
+	{
+		m_cbuffer_terrainColor.maxLayers = 0.f;
+		break;
+	}
+	case MQ::none:
+	{
+		m_cbuffer_terrainColor.detailSetting = 0.f;
+		m_cbuffer_terrainColor.maxLayers = 0.f;
+		break;
+	}
+	default:
+		ErrorLogger::logError("Wrong moss quality setting: " + (int)setting);
+	}
+	m_cbuffer_terrainColor.updateBuffer();
 }
 
 void MarchingCubeHandler::clearDiggHoles()
@@ -1476,7 +1538,10 @@ void MarchingCubeHandler::placeDecor()
 						decorCounterPlaced++;
 
 						{ // insert ref in octree item
-							DirectX::BoundingBox bb = collection.resource.get().getLocalBoundingBox();
+							DirectX::BoundingBox bb = DirectX::BoundingBox(float3::Zero, float3::Zero);
+							// Note: Is causing issues due to asynchrounous mesh loading.
+							if (collection.resource.isLoaded())
+								bb = collection.resource.get().getLocalBoundingBox();
 							bb.Transform(bb, transform.getMatrix()); // to world space
 							bb.Transform(bb, invWorldMatrix); // to local terrain space
 
@@ -1571,13 +1636,7 @@ void MarchingCubeHandler::forEachVoxelInVolume(float3 worldPos, float worldRadiu
 					MCVoxel voxel = getTerrainPixel(ix, iy, iz);
 					func(voxel, length * voxelLength);
 					setTerrainPixel(ix, iy, iz, voxel);
-				}
-				if (length < radius + 2)
-				{
-					// Find which marching cubes are affected and add them to the update queue if id isn't aleady there.
-					// This find will run unnecessarely often. Should look into alternative methods
-					int3 id = int3(ix / dataStride.x, iy / dataStride.y, iz / dataStride.z);
-					queueMarchingCube(id);
+					queueMarchingCube_pixelIndex(int3(ix, iy, iz));
 				}
 			}
 		}
@@ -1640,13 +1699,7 @@ void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float
 					MCVoxel pix = getTerrainPixel(ix, iy, iz);
 					pix.destroy(voxelDamage);
 					setTerrainPixel(ix, iy, iz, pix);
-				}
-				if (length < radius + 2)
-				{
-					// Find which marching cubes are affected and add them to the update queue if id isn't aleady there.
-					// This find will run unnecessarely often. Should look into alternative methods
-					int3 id = int3(ix / dataStride.x, iy / dataStride.y, iz / dataStride.z);
-					queueMarchingCube(id);
+					queueMarchingCube_pixelIndex(int3(ix, iy, iz));
 				}
 			}
 		}
@@ -1684,6 +1737,7 @@ void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float
 					MCVoxel pixCopy = pix;
 					pix.destroy(voxelDamage);
 					setTerrainPixel(ix, iy, iz, pix);
+					queueMarchingCube_pixelIndex(int3(ix, iy, iz));
 
 					//for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++) {
 					//	if (pixCopy.components[i] > 0 && pix.components[i] == 0)
@@ -1692,13 +1746,6 @@ void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float
 					for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++) {
 						destroyedComponents[i] += pixCopy.getComponent((VoxelSubType)i) - pix.getComponent((VoxelSubType)i);
 					}
-				}
-				if (length < radius + 2)
-				{
-					// Find which marching cubes are affected and add them to the update queue if id isn't aleady there.
-					// This find will run unnecessarely often. Should look into alternative methods
-					int3 id = int3(ix / dataStride.x, iy / dataStride.y, iz / dataStride.z);
-					queueMarchingCube(id);
 				}
 			}
 		}
@@ -1768,13 +1815,7 @@ void MarchingCubeHandler::damageCylinder(float3 pos, float radius, float height,
 					UINT8 newValue = (UINT8)round(max(float(v.getMass()) - strength * falloff, 0.f));
 					v.setMassAndKeepProportions(newValue);
 					setTerrainPixel(ix, iy, iz, v);
-				}
-				if (length < radius + 2)
-				{
-					// Find which marching cubes are affected and add them to the update queue if id isn't aleady there.
-					// This find will run unnecessarely often. Should look into alternative methods
-					int3 id = int3(ix / dataStride.x, iy / dataStride.y, iz / dataStride.z);
-					queueMarchingCube(id);
+					queueMarchingCube_pixelIndex(int3(ix, iy, iz));
 				}
 			}
 		}
@@ -1845,59 +1886,54 @@ void MarchingCubeHandler::syncSphereDestruction(float3 worldPos, float worldRadi
 void MarchingCubeHandler::addFoamPlatform(float3 worldPos, float radius, float height, UINT8 strength)
 {
 	Profiler::start("addFoamPlatform");
-	float3 pos = translateWorldToDataSpace(worldPos);
-	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
+	const float3 foamPos = translateWorldToDataSpace(worldPos);
+	const int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
 	auto heightFalloffCalc = [this](float x) {
 		return sin(x * 0.9f + 1.3f);
 		};
-
-	float voxelLength = getScale().x / m_sizeX;
-	radius = radius / voxelLength;
-	height = height / voxelLength;
+	
+	const float voxelLength = getScale().x / m_sizeX;
+	radius /= voxelLength;
+	height /= voxelLength;
 	//raise destruction
-	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
+	for (int iz = (int)max(0, floorf(foamPos.z - radius)); iz < (int)min(ceilf(foamPos.z + radius), m_sizeZ - 1); iz++)
 	{
-		for (int iy = (int)max(0, floorf(pos.y - 1)); iy < (int)min(ceilf(pos.y + height + 1), m_sizeY - 1); iy++)
+		for (int iy = (int)max(0, floorf(foamPos.y - 1)); iy < (int)min(ceilf(foamPos.y + height + 1), m_sizeY - 1); iy++)
 		{
-			float heightDiff = abs(pos.y - iy);
-			float heightCoeff = 1.f - Clamp(heightDiff / height, 0.f, 1.f);
-			for (int ix = (int)max(0, floorf(pos.x - radius)); ix < (int)min(ceilf(pos.x + radius), m_sizeX - 1); ix++)
+			const float heightDiff = abs(foamPos.y - iy);
+			const float heightCoeff = 1.f - Clamp(heightDiff / height, 0.f, 1.f);
+			for (int ix = (int)max(0, floorf(foamPos.x - radius)); ix < (int)min(ceilf(foamPos.x + radius), m_sizeX - 1); ix++)
 			{
-				bool updatedVoxel = false;
-				float length = (pos - float3((float)ix, pos.y, (float)iz)).Length();
-				if (length < radius && (pos.y <= iy && iy < pos.y + height + 1))
+				float length = (foamPos - float3((float)ix, foamPos.y, (float)iz)).Length();
+				if (length < radius && (foamPos.y <= iy && iy < foamPos.y + height + 1))
 				{
 					float falloff = (radius - length * 0.4f) / radius;
 					falloff *= heightFalloffCalc(heightCoeff);
 					MCVoxel v = getTerrainPixel(ix, iy, iz);
 
-					UINT8 oldValue = v.getComponent(VoxelSubType::Foam);
-					UINT8 newValue = (UINT8)round(min(float(v.getComponent(VoxelSubType::Foam)) + strength * falloff, 255.f));
+					const UINT8 oldValue = v.getComponent(VoxelSubType::Foam);
+					UINT8 newValue = (UINT8)round(min((float)oldValue + (float)strength * falloff, 255.f));
 
-					// clamp value to not get too neat surface.
-					const float foamThreshold = 130.f;
-					const float foamMax = 180.f;
+					constexpr float foamThreshold = 130.f;
 					if (oldValue > foamThreshold)
 						continue;
-					newValue = min(newValue, (UINT8)foamMax);
+
+					// clamp value to not get too neat surface.
+					constexpr float foamMax = 180.f;
 
 					// clamp outer radius to make more round
-					float maxValueFalloff = falloff; // might experiment with spacially modified fallof for a slightly more bumpy perimiter
+					//float maxValueFalloff = falloff; // might experiment with spacially modified fallof for a slightly more bumpy perimiter
 					newValue = min(newValue, (UINT8)(foamMax * falloff));
-
 					v.setComponent(VoxelSubType::Foam, newValue);
-					UINT8 actualValue = v.getComponent(VoxelSubType::Foam); // more robust to check value after set.
-					if (oldValue != actualValue) {
-						updatedVoxel = true;
+
+					// Check that pixel is changed before queing, to save performance.
+					// Pixel might not be set to newValue due to being at full mass. Need to check the actual value set instead.
+					UINT8 actualValue = v.getComponent(VoxelSubType::Foam);	
+					if (oldValue != actualValue)
+					{
 						setTerrainPixel(ix, iy, iz, v);
+						queueMarchingCube_pixelIndex(int3(ix, iy, iz));
 					}
-				}
-				if (updatedVoxel && length < radius + 2)
-				{
-					// Find which marching cubes are affected and add them to the update queue if id isn't aleady there.
-					// This find will run unnecessarely often. Should look into alternative methods
-					int3 id = int3(ix / dataStride.x, iy / dataStride.y, iz / dataStride.z);
-					queueMarchingCube(id);
 				}
 			}
 		}
@@ -1974,9 +2010,10 @@ void MarchingCubeHandler::updateCubesPhysicsActive()
 	std::vector<float3> dynamitePositions;
 
 	auto positionGetter = [](const auto& item) -> float3 {return item->getPosition(); };
-	std::ranges::transform(*getScene()->getGameObjects<Dynamite>(),			std::back_inserter(dynamitePositions), positionGetter);
-	std::ranges::transform(*getScene()->getGameObjects<DetonableSticky>(),	std::back_inserter(dynamitePositions), positionGetter);
-	std::ranges::transform(*getScene()->getGameObjects<Rocket>(),			std::back_inserter(dynamitePositions), positionGetter);
+	std::ranges::transform(*getScene()->getGameObjects<Dynamite>(), std::back_inserter(dynamitePositions), positionGetter);
+	std::ranges::transform(*getScene()->getGameObjects<DetonableSticky>(), std::back_inserter(dynamitePositions), positionGetter);
+	std::ranges::transform(*getScene()->getGameObjects<Rocket>(), std::back_inserter(dynamitePositions), positionGetter);
+	std::ranges::transform(*getScene()->getGameObjects<MagneticBomb>(), std::back_inserter(dynamitePositions), positionGetter);
 
 	std::list<int3> newIDs;			// this frame's active IDs
 	const float bombScale = 0.6f;
@@ -2126,7 +2163,7 @@ bool MarchingCubeHandler::findWalkablePosInArea(float3 worldPosition, float worl
 	float voxelLength = getScale().x / m_sizeX;
 	float radius = worldRadius / voxelLength;
 
-	// find walkable pos
+	// find walkable foamPos
 	float closestDistSquared = -1;
 	bool foundPos = false;
 	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)

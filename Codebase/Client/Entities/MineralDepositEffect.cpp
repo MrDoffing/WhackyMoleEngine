@@ -144,5 +144,5 @@ MineralDepositEffect::MineralDepositEffect()
 MineralDepositEffect::~MineralDepositEffect()
 {
 	if (isLinked() && m_ps.get())
-		getScene()->removeGameObject(m_ps);
+		m_ps->markForDeletion();
 }

@@ -18,6 +18,12 @@
 #include "PlayerState.h"
 #include "SoundEntity.h"
 
+enum class ActiveWeaponTool {
+	MeleeTool,
+	ExplosiveTool,
+	LENGTH
+};
+
 class PlayerClient : public PlayerObject, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener
 {
 private:
@@ -54,6 +60,7 @@ private:
 	std::unique_ptr<MeleeTool> m_meleeTool;
 	std::unique_ptr<ExplosionTool> m_explosionTool;
 	std::unique_ptr<MovementTool> m_movementTool;
+	ActiveWeaponTool m_activeWeaponTool = ActiveWeaponTool::MeleeTool;
 
 	// Tool bobbing
 	float3 m_toolBobbingPosOffset = float3(0.f);
@@ -79,6 +86,7 @@ private:
 	bool m_landed; // did the player hit the ground this frame after being in the air for [m_airTimeLimit]s 
 	float m_airTime = 0.0f;
 	const float m_airTimeLimit = 0.3f;
+	const float m_highImpactVelocityLimit = 6.0f;
 
 	float m_rotationSpeed = 0.0025f;
 	const float m_movementSpeed = 1.6f; // speed of the player (units/seconds)
@@ -100,6 +108,10 @@ private:
 
 	// Sounds
 	SoundEntity m_takeDamageSound;
+	SoundEntity m_jumpSound;
+	SoundEntity m_landedSound;
+	SoundEntity m_landedHighSound;
+	SoundEntity m_walkingSound;
 	Sound m_regenHealthSound;
 
 	float m_mineralsPerVolumeUnit;
@@ -119,6 +131,10 @@ private:
 
 	// Tool bobbing
 	void updateToolBobbing(double dt);
+
+	// Weapon switching
+	void updateWeaponSwitching(double dt);
+	bool isWeaponActive(ActiveWeaponTool type) const;
 
 	// Health Regeneration
 	void handleRegeneration();

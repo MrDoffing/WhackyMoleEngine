@@ -14,46 +14,47 @@
 		},
 		"muffle" : 
 		{
-			"minPitch" : 0.0,
+			"minPitch" : 1.0,
 			"minVolume" : 0.0
 		}
 	},
 	"isLooping" : false,
-	"items": [
+	"items" : 
+	[
 		{
-			"pitch": 1.0,
-			"sound": "new_Pickaxe_Rock_01",
-			"volume": 1.0
+			"pitch" : 1.0,
+			"sound" : "hit_rock_01",
+			"volume" : 1.0
 		},
 		{
-			"pitch": 1.0,
-			"sound": "new_Pickaxe_Rock_02",
-			"volume": 1.0
+			"pitch" : 1.0,
+			"sound" : "hit_rock_02",
+			"volume" : 1.0
 		},
 		{
-			"pitch": 1.0,
-			"sound": "new_Pickaxe_Rock_03",
-			"volume": 1.0
+			"pitch" : 1.0,
+			"sound" : "hit_rock_03",
+			"volume" : 1.0
 		},
 		{
-			"pitch": 1.0,
-			"sound": "new_Pickaxe_Rock_04",
-			"volume": 1.0
+			"pitch" : 1.0,
+			"sound" : "hit_rock_04",
+			"volume" : 1.0
 		},
 		{
-			"pitch": 1.0,
-			"sound": "new_Pickaxe_Rock_05",
-			"volume": 1.0
+			"pitch" : 1.0,
+			"sound" : "hit_rock_05",
+			"volume" : 1.0
 		},
 		{
-			"pitch": 1.0,
-			"sound": "new_Pickaxe_Rock_06",
-			"volume": 1.0
+			"pitch" : 1.0,
+			"sound" : "hit_rock_06",
+			"volume" : 1.0
 		},
 		{
-			"pitch": 1.0,
-			"sound": "new_Pickaxe_Rock_07",
-			"volume": 1.0
+			"pitch" : 1.0,
+			"sound" : "hit_rock_07",
+			"volume" : 1.0
 		}
 	],
 	"timeOffset" : 0.0

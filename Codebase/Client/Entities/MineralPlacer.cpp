@@ -376,7 +376,7 @@ MineralHotspot* MineralPlacer::placeHotspot(Scene& scene)
 
 	// Calc hotspot radius
 	const float mineralsPerVolumeUnit = MINERALS_PER_VOLUME_UNIT;
-	const int mineralsInHotspot = 30;
+	const int mineralsInHotspot = HOTSPOT_MINERAL_CAPACITY;
 	float hotspotVolume = mineralsInHotspot / mineralsPerVolumeUnit;
 	float hotspotRadius = pow((hotspotVolume * 3.f) / (4.f * DirectX::XM_PI), 1.f / 3.f); // inverse of sphere volume equation: V = (4/3)*pi*r^3 => r = ((V*3)/(4*pi))^(1/3)
 

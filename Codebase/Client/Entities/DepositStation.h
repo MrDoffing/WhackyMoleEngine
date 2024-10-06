@@ -39,7 +39,13 @@ private:
 	Sound m_depositDeniedSound;
 	SoundEntity m_depositAvailableSound;
 	SoundEntity m_depositCloseSound;
-	SoundEntity m_depositPointSound;
+	std::vector<std::string> m_depositPointSounds =
+	{
+		"depositing_mineral_1",
+		"depositing_mineral_2",
+		"depositing_mineral_3",
+		"depositing_mineral_4"
+	};
 
 	DrawableMesh m_spotLightMesh[2];
 	Spotlight m_spotLight[2]; 

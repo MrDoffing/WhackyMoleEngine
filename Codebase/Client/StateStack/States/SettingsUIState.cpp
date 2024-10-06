@@ -33,6 +33,13 @@ void SettingsUIState::updateVideoTab()
 			updateResolution();
 		}
 	}
+	else if (m_mossQualityList->renderingDropdown())
+	{
+		if (m_mossQualityList->checkMouseClick())
+		{
+			updateMossQuality();
+		}
+	}
 	else
 	{
 		if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
@@ -55,6 +62,8 @@ void SettingsUIState::updateVideoTab()
 			m_vsyncBox->setCheckedStatus(false);
 			g->setSSAOquality(L"HIGH");
 			m_ssaoList->setSelectedOption(L"HIGH");
+
+			m_mossQualityList->setSelectedOption(L"High");
 		}
 
 		if (!Client::getInstance()->m_networkActive && m_benchmarkButton->checkMouseClick())
@@ -120,6 +129,11 @@ void SettingsUIState::updateVideoTab()
 		if (m_showResolutionSetting && m_resolutionList->checkMouseClick())
 		{
 			updateResolution();
+		}
+
+		if (m_mossQualityList->checkMouseClick())
+		{
+			updateMossQuality();
 		}
 	}
 }
@@ -205,6 +219,33 @@ void SettingsUIState::setCurrentResolution()
 		m_resolutionList->setSelectedOption(L"3840x2160");
 }
 
+void SettingsUIState::setCurrentMossQuality()
+{
+	using MQ = MossQualityChangedEvent::MossQualitySetting;
+
+	switch (Graphics::getInstance()->getMossQuality())
+	{
+	case MQ::high:
+		m_mossQualityList->setSelectedOption(L"High");
+		break;
+	case MQ::medium:
+		m_mossQualityList->setSelectedOption(L"Medium");
+		break;
+	case MQ::low:
+		m_mossQualityList->setSelectedOption(L"Low");
+		break;
+	case MQ::basic:
+		m_mossQualityList->setSelectedOption(L"Basic");
+		break;
+	case MQ::none:
+		m_mossQualityList->setSelectedOption(L"None");
+		break;
+	default:
+		ErrorLogger::logWarning("Wrong moss setting");
+		break;
+	}
+}
+
 void SettingsUIState::createResizeEvent(UINT width, UINT height)
 {
 	m_windowWidth = width;
@@ -218,9 +259,6 @@ void SettingsUIState::createResizeEvent(UINT width, UINT height)
 
 void SettingsUIState::updateScreenMode()
 {
-	RECT desktop;
-	HWND hDesktop;
-
 	if (m_screenModeList->getSelectedTextOption() == L"Fullscreen")
 	{
 		WinModeEvent event;
@@ -231,7 +269,8 @@ void SettingsUIState::updateScreenMode()
 	}
 	else if (m_screenModeList->getSelectedTextOption() == L"Borderless Fullscreen")
 	{
-		hDesktop = GetDesktopWindow();
+		RECT desktop;
+		HWND hDesktop = GetDesktopWindow();
 		GetWindowRect(hDesktop, &desktop);
 		m_windowWidth = desktop.right;
 		m_windowHeight = desktop.bottom;
@@ -263,6 +302,24 @@ void SettingsUIState::updateResolution()
 		createResizeEvent(2560, 1440);
 	else if (m_resolutionList->getSelectedTextOption() == L"3840x2160")
 		createResizeEvent(3840, 2160);
+}
+
+void SettingsUIState::updateMossQuality()
+{
+	using MQ = MossQualityChangedEvent::MossQualitySetting;
+	auto setting = m_mossQualityList->getSelectedTextOption();
+	auto send = [](MQ mossQuality) { Graphics::getInstance()->setMossQuality(mossQuality); };
+
+	if (setting == L"High")
+		send(MQ::high);
+	else if (setting == L"Medium")
+		send(MQ::medium);
+	else if (setting == L"Low")
+		send(MQ::low);
+	else if (setting == L"Basic")
+		send(MQ::basic);
+	else if (setting == L"None")
+		send(MQ::none);
 }
 
 SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
@@ -333,14 +390,15 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	m_volLightBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X18, GRID_Y::Y12, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Volumetric Light", 200.0f);
 	m_volLightBox->setCheckedStatus(Graphics::getInstance()->getVolymetricLight());
 
+	constexpr float listHeight = 37.f;
 	//Create list of SSAO options and set current option
-	m_ssaoList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X18, GRID_Y::Y15, 150.0f, 45.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"SSAO", L"OFF", 130.0f);
+	m_ssaoList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X18, GRID_Y::Y14, 150.0f, listHeight, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"SSAO", L"OFF", 130.0f);
 	m_ssaoList->addDropDownOption(L"LOW", dropDownBodyFormat);
 	m_ssaoList->addDropDownOption(L"HIGH", dropDownBodyFormat);
 	m_ssaoList->setSelectedOption(Graphics::getInstance()->getSSAOquality());
 
 	//Create list of display modes
-	m_screenModeList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X18, GRID_Y::Y18, 150.0f, 45.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"Display mode", L"Windowed", 130.0f);
+	m_screenModeList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X18, GRID_Y::Y16, 150.0f, listHeight, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"Display mode", L"Windowed", 130.0f);
 	m_screenModeList->addDropDownOption(L"Borderless Fullscreen", dropDownBodyFormat);
 	m_screenModeList->addDropDownOption(L"Fullscreen", dropDownBodyFormat);
 
@@ -353,7 +411,7 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 		m_screenModeList->setSelectedOption(L"Fullscreen");
 
 	//Create list of common resolutions
-	m_resolutionList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X18, GRID_Y::YMAX, 150.0f, 45.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"Resolution", L"1280x720", 130.0f);
+	m_resolutionList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X18, GRID_Y::Y18, 150.0f, listHeight, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"Resolution", L"1280x720", 130.0f);
 	m_resolutionList->addDropDownOption(L"1920x1080", dropDownBodyFormat);
 	m_resolutionList->addDropDownOption(L"2560x1440", dropDownBodyFormat);
 	m_resolutionList->addDropDownOption(L"3840x2160", dropDownBodyFormat);
@@ -362,6 +420,14 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	m_windowWidth = Graphics::getInstance()->getScreenSize().x;
 	m_windowHeight = Graphics::getInstance()->getScreenSize().y;
 	setCurrentResolution();
+
+	//Create list of moss qualities
+	m_mossQualityList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X18, GRID_Y::Y20, 150.0f, listHeight, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"Moss Quality", L"High", 130.0f);
+	m_mossQualityList->addDropDownOption(L"Medium", dropDownBodyFormat);
+	m_mossQualityList->addDropDownOption(L"Low", dropDownBodyFormat);
+	m_mossQualityList->addDropDownOption(L"Basic", dropDownBodyFormat);
+	m_mossQualityList->addDropDownOption(L"None", dropDownBodyFormat);
+	setCurrentMossQuality();
 }
 
 void SettingsUIState::init()
@@ -440,6 +506,8 @@ void SettingsUIState::drawUI()
 		m_volLightBox->render();
 		m_vsyncBox->render();
 
+		// lists are rendered bottom to top, to prevent blocking lists open above
+		m_mossQualityList->render();
 		if (m_showResolutionSetting)
 			m_resolutionList->render();
 		m_screenModeList->render();

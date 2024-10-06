@@ -14,7 +14,7 @@
 		},
 		"muffle" : 
 		{
-			"minPitch" : 0.0,
+			"minPitch" : 1.0,
 			"minVolume" : 0.0
 		}
 	},
@@ -22,9 +22,10 @@
 	"items" : 
 	[
 		{
-			"pitch": {
-				"min": 1.0,
-				"max": 1.15
+			"pitch" : 
+			{
+				"max" : 1.1499999761581421,
+				"min" : 1.0
 			},
 			"sound" : "BugAttack",
 			"volume" : 1.0

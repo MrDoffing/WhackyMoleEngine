@@ -70,7 +70,17 @@ private:
 
 	SoundEntity m_sound_terrainPickaxeHit;
 	SoundEntity m_sound_powerupActivate;
-	SoundEntity m_sound_mineralPickup;
+	std::vector<SoundEntity> m_sound_mineralPickup =
+	{
+		SoundEntity("mineralPickup1"),
+		SoundEntity("mineralPickup2"),
+		SoundEntity("mineralPickup3"),
+		SoundEntity("mineralPickup4"),
+		SoundEntity("mineralPickup5")
+	};
+	int m_currentMineralPickup = 0;
+	Timer m_mineralPickupTimer;
+	const double m_mineralPickupResetTime = 2.0;
 
 	//int m_powerupBoxesSpawned = 0;
 	//int m_powerupsSpawned = 0;

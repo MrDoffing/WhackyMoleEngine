@@ -1,5 +1,7 @@
 #include "pch.h"
 #include "ErrorLogger.h"
+#include <string>
+#include <ranges>
 
 ErrorLogger ErrorLogger::m_this;
 
@@ -26,6 +28,19 @@ void ErrorLogger::closeConsole()
 		fclose(*m_filePtr);
 }
 
+void ErrorLogger::logLocation(const std::source_location location)
+{
+	std::string fileName = location.file_name();		
+	// includes "C\user\...\actualFileName. Get last word
+	fileName = fileName.substr(fileName.rfind('\\') + 1, fileName.size() - 1);	
+
+	std::cout << "file: "
+		<< fileName << '('
+		<< location.line() << ':'
+		<< location.column() << ") `"
+		<< location.function_name() << "`: ";
+}
+
 void ErrorLogger::messageBox(std::string message) 
 {
 	std::string errorMessage = "Error: " + message;
@@ -47,7 +62,7 @@ void ErrorLogger::messageBox(HRESULT res, std::wstring message)
 	MessageBoxW(NULL, errorMessage.c_str(), L"Error", MB_ICONERROR);
 }
 
-void ErrorLogger::logWarning(std::string message, HRESULT res) 
+void ErrorLogger::logWarning(std::string message, HRESULT res, const std::source_location loc)
 {
 	if (DEV_MODE)
 	{
@@ -57,23 +72,25 @@ void ErrorLogger::logWarning(std::string message, HRESULT res)
 
 		HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
 		SetConsoleTextAttribute(console, 6); // 6 = Yellow
+		logLocation(loc);
 		std::cout << output << std::endl;
 		SetConsoleTextAttribute(console, 15); // 15 = White
 	}
 }
 
-void ErrorLogger::logWarning(std::string message) 
+void ErrorLogger::logWarning(std::string message, const std::source_location loc)
 {
 	if (DEV_MODE)
 	{
 		HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
 		SetConsoleTextAttribute(console, 6); // 6 = Yellow
+		logLocation(loc);
 		std::cout << message << std::endl;
 		SetConsoleTextAttribute(console, 15); // 15 = White
 	}
 }
 
-void ErrorLogger::logError(std::string message, HRESULT res) 
+void ErrorLogger::logError(std::string message, HRESULT res, const std::source_location loc)
 {
 	if (DEV_MODE)
 	{
@@ -83,17 +100,19 @@ void ErrorLogger::logError(std::string message, HRESULT res)
 
 		HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
 		SetConsoleTextAttribute(console, 4); // 4 = Red
+		logLocation(loc);
 		std::cout << output << std::endl;
 		SetConsoleTextAttribute(console, 15); // 15 = White
 	}
 }
 
-void ErrorLogger::logError(std::string message) 
+void ErrorLogger::logError(std::string message, const std::source_location loc)
 {
 	if (DEV_MODE)
 	{
 		HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
 		SetConsoleTextAttribute(console, 4); // 4 = Red
+		logLocation(loc);
 		std::cout << message << std::endl;
 		SetConsoleTextAttribute(console, 15); // 15 = White
 	}

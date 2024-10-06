@@ -215,25 +215,29 @@ void PlayState::onEvent(const Event* e)
 
 		//Determine who is the winner
 		ClientID winner = CLIENT_ID_NULL;
+		ServerToClient::ScoreBoardEntry winner_entry;
 		for (size_t i = 0; i < Client::getInstance()->m_scoreBoard.size(); i++)
 		{
+			bool isBetter = false;
 			const ServerToClient::ScoreBoardEntry& player_entry = Client::getInstance()->m_scoreBoard[i];
-			if (winner == CLIENT_ID_NULL)
-				winner = player_entry.id;
+			if (player_entry.id == CLIENT_ID_NULL)
+				continue;
+			if (winner == CLIENT_ID_NULL) {
+				isBetter = true;
+			}
 			else {
-				const ServerToClient::ScoreBoardEntry& winner_entry = Client::getInstance()->m_scoreBoard[i];
 				// Compare (bankedScore -> inventoryScore -> kills -> deaths)
 				if (player_entry.bankedScore > winner_entry.bankedScore)
-					winner = player_entry.id; // switch winner
+					isBetter = true; // switch winner
 				else if (player_entry.bankedScore == winner_entry.bankedScore) {
 					if (player_entry.inventoryScore > winner_entry.inventoryScore)
-						winner = player_entry.id; // switch winner
+						isBetter = true; // switch winner
 					else if (player_entry.inventoryScore == winner_entry.inventoryScore) {
 						if (player_entry.kills > winner_entry.kills)
-							winner = player_entry.id; // switch winner
+							isBetter = true; // switch winner
 						else if (player_entry.kills == winner_entry.kills) {
 							if (player_entry.deaths < winner_entry.deaths)
-								winner = player_entry.id; // switch winner
+								isBetter = true; // switch winner
 							else if (player_entry.deaths == winner_entry.deaths) {
 								// nah, its a draw, but we dont allow draw so do nothing :)
 								// kind of impossible to reach here in practice
@@ -242,15 +246,14 @@ void PlayState::onEvent(const Event* e)
 					}
 				}
 			}
+			if (isBetter) {
+				winner = player_entry.id;
+				winner_entry = player_entry;
+			}
 		}
 
-		if (winner == Client::getInstance()->getClientId())
-		{
-			m_gameWonText->setText("VICTORY");
-		}
-		else {
-			m_gameWonText->setText("DEFEAT");
-		}
+		bool isWinner = (winner == Client::getInstance()->getClientId());
+		m_gameWonText->setText(isWinner ? "VICTORY" : "DEFEAT");
 	}
 	else if (StartMatchEvent::getEventID() == id) {
 		m_matchStarted = true;
@@ -486,9 +489,9 @@ PlayState::PlayState() : StateItem("PlayState")
 	// Texts describing controls
 	m_grappleControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::GRAPPLE));
 	m_grappleControl->setTranslation(screenSize - (edgeOffset + float2(50 + 20, 0)) - abilityStep * 1);
-	m_bombControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::THROW));
+	m_bombControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::SECONDARY));
 	m_bombControl->setTranslation(screenSize - (edgeOffset + float2(50 + 20, 0)) - abilityStep * 2);
-	m_pickaxeControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::DIG));
+	m_pickaxeControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::PRIMARY));
 	m_pickaxeControl->setTranslation(screenSize - (edgeOffset + float2(50 + 20, 0)) - abilityStep * 3);
 	m_scannerControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::SCAN));
 	m_scannerControl->setTranslation(screenSize - (edgeOffset + float2(50 + 20, 0)) - abilityStep * 4);
@@ -577,6 +580,10 @@ PlayState::PlayState() : StateItem("PlayState")
 		m_jetpackUI = std::make_unique<JetpackUI>();
 		m_jetpackUI->setTranslation(float2(screenSize.x / 4.f, screenSize.y / 2.f));
 	}
+	{ // scanner UI
+		m_scannerUI = std::make_unique<ScannerUI>();
+		m_scannerUI->setTranslation(float2(screenSize.x / 2.f, screenSize.y));
+	}
 }
 
 PlayState::~PlayState()
@@ -645,10 +652,10 @@ void PlayState::update(double dt)
 			Client::getInstance()->doneLoadingMap();
 		}
 
-		m_bombControl->setText(Controls::getBinding(Controls::THROW));
+		m_bombControl->setText(Controls::getBinding(Controls::SECONDARY));
 		m_grappleControl->setText(Controls::getBinding(Controls::GRAPPLE));
 		m_scannerControl->setText(Controls::getBinding(Controls::SCAN));
-		m_pickaxeControl->setText(Controls::getBinding(Controls::DIG));
+		m_pickaxeControl->setText(Controls::getBinding(Controls::PRIMARY));
 		m_scoreboardControl->setText(Controls::getBinding(Controls::SCOREBOARD));
 
 		if (!m_powerupEffectStateList[PowerupType::EnemyOnScanner].isActive()) {
@@ -858,6 +865,11 @@ void PlayState::update(double dt)
 		m_killfeed->updateKillfeed(dt);
 		m_healthBar->updateAnimation(dt);
 		m_jetpackUI->update(dt);
+		m_scannerUI->update(dt);
+		m_scannerUI->setCharge(
+			1.f - m_sceneManager->getScene().m_mc->getScannerCooldown(),	// charge
+			m_sceneManager->getScene().m_mc->isScannerActive(),				// isActive
+			m_sceneManager->getScene().m_mc->isWaitingForScannerCooldown());// waiting for full charge
 
 		// Update cooldowns for powerups
 		for (size_t i = 0; i < m_powerupEffectStateList.size(); i++) {
@@ -908,7 +920,7 @@ void PlayState::update(double dt)
 			break;
 		}
 		case PlayState::Tips_Visible: {
-			bool activated = Controls::controlPressed(Controls::ControlFunction::DIG) ||
+			bool activated = Controls::controlPressed(Controls::ControlFunction::PRIMARY) ||
 				Controls::controlPressed(Controls::ControlFunction::GRAPPLE) ||
 				Controls::controlPressed(Controls::ControlFunction::INTERACT) ||
 				Controls::controlPressed(Controls::ControlFunction::JUMP);
@@ -1031,6 +1043,8 @@ void PlayState::drawUI()
 				Profiler::start("Jetpack UI");
 				m_jetpackUI->render();
 				Profiler::stop();
+
+				m_scannerUI->render();
 
 				if (!inSandbox())
 				{

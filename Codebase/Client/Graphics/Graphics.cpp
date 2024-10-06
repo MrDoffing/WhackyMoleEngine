@@ -5,6 +5,7 @@
 #include "Profiler.h"
 #include "GPUProfiler.h"
 #include "IOHandler.h"
+#include "MagneticField.h"	// name to be decided
 
 #define SMALLDEPTHSIZE 4
 
@@ -2201,6 +2202,38 @@ void Graphics::pushDrawableOctree(std::shared_ptr<DrawableOctree<DrawableObject*
 	}
 }
 
+bool Graphics::debugDraw_magneticField(std::string fbxName, float3 position, DirectX::SimpleMath::Quaternion rotation, float3 scale, float3 color)
+{
+	Transformation transformation;
+	transformation.setPosition(position);
+	transformation.setRotation(rotation);
+	transformation.setScale(scale);
+	return debugDraw_magneticField(fbxName, transformation.getMatrix(), color);
+
+
+}
+
+bool Graphics::debugDraw_magneticField(std::string fbxName, const float4x4& worldMatrix, float3 color)
+{
+	auto found = std::ranges::find(m_debugDrawMagneticFieldBatches, fbxName, &DebugDrawMagneticField::getMeshName);
+	std::shared_ptr<DebugDrawMagneticField> batch;
+
+	if (found != m_debugDrawMagneticFieldBatches.end())
+	{
+		batch = *found;
+	}
+	else
+	{
+		batch = std::make_shared<DebugDrawMagneticField>();
+		if (!batch->load(fbxName))
+			return false; // failed to find mesh
+		m_debugDrawMagneticFieldBatches.push_back(batch);
+	}
+
+	batch->add(worldMatrix, color);
+	return true;
+}
+
 void Graphics::drawViewOnRenderTarget(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, Microsoft::WRL::ComPtr<ID3D11RenderTargetView>& rtv, float2 topLeftUV, float2 bottomRightUV)
 {
 	if (srv.Get() == nullptr)
@@ -2392,6 +2425,19 @@ std::wstring Graphics::getSSAOquality() const
 	}
 
 	return setting;
+}
+
+void Graphics::setMossQuality(MossQualityChangedEvent::MossQualitySetting quality)
+{
+	m_mossQuality = quality;
+	MossQualityChangedEvent e;
+	e.mossQuality = m_mossQuality;
+	e.dispatch();
+}
+
+MossQualityChangedEvent::MossQualitySetting Graphics::getMossQuality()
+{
+	return m_mossQuality;
 }
 
 void Graphics::setEditorBackgroundAndGrid(bool state)
@@ -2625,6 +2671,12 @@ void Graphics::createShaders()
 	m_shaderCollection[PipelineStateIdentifier::State_Mineral].createShaders(
 		"VertexShader_mineral.hlsl", "", "PixelShader_mineral.hlsl", inputLayout_Model,
 		7);
+
+	// Magnetic Field
+	m_shaderCollection[PipelineStateIdentifier::State_MagneticField].createShaders(
+		"VertexShader_MagneticField.hlsl", "", "PixelShader_MagneticField.hlsl", inputLayout_Model,
+		ARRAYSIZE(inputLayout_Model));
+
 }
 
 void Graphics::updatePipelineStates()
@@ -3191,6 +3243,34 @@ void Graphics::updatePipelineStates()
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
 		state->setConstantBuffer(1, m_cbuffer_scannerProperties, PipelineStage::Stage_Fragment);
 	}
+
+	// MagneticField State
+	id = PipelineStateIdentifier::State_MagneticField;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		//state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
+		//state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
+		//state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Roughness]);
+		//state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Metallicness]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Emission]);
+		//state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Opaque();
+		state->m_rasterizerState = m_commonStates->CullNone();
+		state->m_depthState = m_DSS_DepthDefaultAndStencilWrite.Get();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(0, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties(), PipelineStage::Stage_Vertex);
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+	}
 }
 
 void Graphics::clearPipelineStates()
@@ -3388,6 +3468,10 @@ void Graphics::drawPipelineStates()
 	m_debugDrawLineBatch.draw();
 	Profiler::stop();
 	m_debugDrawSRVs.draw();
+
+	Profiler::start("DebugDrawList (MagneticField)");
+	std::ranges::for_each(m_debugDrawMagneticFieldBatches,	&DebugDrawMagneticField::draw);
+	Profiler::stop();
 
 	// Remove instances not set to be drawn
 	Profiler::start("Remove Instances");

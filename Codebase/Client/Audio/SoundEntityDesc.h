@@ -47,7 +47,7 @@ struct SoundEntityDesc {
 		} m_attenuation;
 		struct MuffleDesc {
 			float m_minVolume = 0.f;
-			float m_minPitch = 0.f;
+			float m_minPitch = 1.f;
 		} m_muffle;
 	} m_effect;
 	struct CullingDesc {

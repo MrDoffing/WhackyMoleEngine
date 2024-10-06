@@ -1,0 +1,71 @@
+{
+	"culling" : 
+	{
+		"threshold" : 0.0099999997764825821
+	},
+	"effect" : 
+	{
+		"attenuation" : 
+		{
+			"clamp" : null,
+			"func" : "NegativeExponential",
+			"offset" : 0.0,
+			"rolloff" : 0.0
+		},
+		"muffle" : 
+		{
+			"minPitch" : 1.0,
+			"minVolume" : 0.0
+		}
+	},
+	"isLooping" : true,
+	"items" : 
+	[
+		{
+			"pitch" : 
+			{
+				"max" : 1.1000000238418579,
+				"min" : 0.89999997615814209
+			},
+			"sound" : "step_dirt_1",
+			"volume" : 0.5
+		},
+		{
+			"pitch" : 
+			{
+				"max" : 1.1000000238418579,
+				"min" : 0.89999997615814209
+			},
+			"sound" : "step_dirt_2",
+			"volume" : 0.5
+		},
+		{
+			"pitch" : 
+			{
+				"max" : 1.1000000238418579,
+				"min" : 0.89999997615814209
+			},
+			"sound" : "step_dirt_3",
+			"volume" : 0.5
+		},
+		{
+			"pitch" : 
+			{
+				"max" : 1.1000000238418579,
+				"min" : 0.89999997615814209
+			},
+			"sound" : "step_dirt_4",
+			"volume" : 0.5
+		},
+		{
+			"pitch" : 
+			{
+				"max" : 1.1000000238418579,
+				"min" : 0.89999997615814209
+			},
+			"sound" : "step_dirt_5",
+			"volume" : 0.5
+		}
+	],
+	"timeOffset" : 0.0
+}

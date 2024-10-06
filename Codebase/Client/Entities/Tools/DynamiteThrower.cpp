@@ -29,7 +29,7 @@ bool DynamiteThrower::mayThrow() const
 	return m_throwTimer == 0.f;
 }
 
-InstanceID DynamiteThrower::createDynamite() const
+InstanceID DynamiteThrower::createDynamite()
 {
 	if (!SceneItem::isLinked())
 		return INSTANCE_ID_NULL;
@@ -44,7 +44,8 @@ InstanceID DynamiteThrower::createDynamite() const
 	heldDynamitePtr->setPosition(dynamitePos);
 	heldDynamitePtr->setHeld(true);
 	heldDynamitePtr->setColor(Client::getInstance()->m_playerColor);
-	heldDynamitePtr->ignite(m_fuseTime);
+
+	m_heldIgnited = false;
 
 	return heldDynamitePtr->getID();
 }
@@ -59,7 +60,7 @@ void DynamiteThrower::updateHeldDynamite(std::shared_ptr<GameObject>& heldDynami
 	heldDynamite->setPosition(dynamitePos);
 }
 
-void DynamiteThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite) const
+void DynamiteThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite)
 {
 	if (heldDynamite.get() == nullptr)
 		return;
@@ -74,6 +75,26 @@ void DynamiteThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite) c
 	heldDynamitePtr->setRotation(getRotation());
 	heldDynamitePtr->setPosition(dynamitePos);
 	heldDynamitePtr->addForce(throwVec * 500.0f);
+
+	// Start throw cooldown
+	m_throwTimer = m_throwCooldown;
+
+	m_heldIgnited = false;
+
+	// clear held dynamite
+	m_heldDynamiteInstanceID = INSTANCE_ID_NULL;
+
+}
+
+void DynamiteThrower::igniteDynamite(std::shared_ptr<GameObject>& heldDynamite)
+{
+	if (heldDynamite.get() == nullptr)
+		return;
+
+	Dynamite* heldDynamitePtr = static_cast<Dynamite*>(heldDynamite.get());
+	heldDynamitePtr->ignite(m_fuseTime);
+
+	m_heldIgnited = true;
 }
 
 void DynamiteThrower::_draw(const float4x4& matrix)
@@ -82,6 +103,9 @@ void DynamiteThrower::_draw(const float4x4& matrix)
 
 void DynamiteThrower::_update(double dt)
 {
+	if (!SceneItem::isLinked())
+		return;
+
 	// Update throw timer
 	if (m_throwTimer > 0.0f)
 	{
@@ -89,15 +113,41 @@ void DynamiteThrower::_update(double dt)
 	}
 
 	// Dispatch throw cooldown
-	const bool holdingDynamite = (m_heldDynamiteInstanceID != INSTANCE_ID_NULL);
+	const bool holdingDynamite = (m_heldDynamiteInstanceID != INSTANCE_ID_NULL && m_heldIgnited);
 	BombCooldownEvent event;
 	event.percentage = (holdingDynamite ? 1.f : m_throwTimer / m_throwCooldown);
 	event.dispatch();
+
+	// create held bomb if ready to throw
+	if (mayThrow() && m_heldDynamiteInstanceID == INSTANCE_ID_NULL) {
+		m_heldDynamiteInstanceID = createDynamite();
+	}
+
+	// update bomb
+	std::shared_ptr<GameObject> heldDynamite = getScene()->getGameObject(m_heldDynamiteInstanceID);
+	if (heldDynamite)
+	{
+		updateHeldDynamite(heldDynamite);
+		heldDynamite->setVisibility(ExplosionTool::isEquipped());
+	}
+}
+
+void DynamiteThrower::onUnequipped()
+{
+	if (!SceneItem::isLinked())
+		return;
+	std::shared_ptr<GameObject> heldDynamite = getScene()->getGameObject(m_heldDynamiteInstanceID);
+	bool isIgnited = (heldDynamite && m_heldIgnited);
+	if (isIgnited) {
+		throwDynamite(heldDynamite);
+	}
 }
 
 void DynamiteThrower::updateInteraction(double dt)
 {
 	if (!SceneItem::isLinked())
+		return;
+	if (IO::get()->getMouseMode() != DirectX::Mouse::MODE_RELATIVE)	// in menu
 		return;
 	Scene& scene = *getScene();
 
@@ -105,46 +155,29 @@ void DynamiteThrower::updateInteraction(double dt)
 	bool explodedBeforeThrow = (m_heldDynamiteInstanceID != INSTANCE_ID_NULL && heldDynamite.get() == nullptr);
 
 	// Initiate throw
-	if (mayThrow() && Controls::controlPressed(Controls::THROW)) {
-		m_heldDynamiteInstanceID = createDynamite();
-	}
-	// Cook dynamite
-	else if (heldDynamite.get() && Controls::controlDown(Controls::THROW))
-	{
-		updateHeldDynamite(heldDynamite);
+	if (mayThrow() && Controls::controlDown(Controls::PRIMARY) && !m_heldIgnited) {
+		igniteDynamite(heldDynamite);
 	}
 	// Throw dynamite
-	bool isThrown = (heldDynamite.get() && Controls::controlReleased(Controls::THROW));
+	bool isThrown = (heldDynamite.get() && Controls::controlReleased(Controls::PRIMARY));
 	if (isThrown || explodedBeforeThrow)
 	{
-		// Start throw cooldown
-		m_throwTimer = m_throwCooldown;
-
 		// Throw dynamite
 		throwDynamite(heldDynamite);
-
-		// Clear held dynamite
-		m_heldDynamiteInstanceID = INSTANCE_ID_NULL;
 	}
 }
 
 void DynamiteThrower::reset()
 {
-	if (!SceneItem::isLinked())
-		return;
-	Scene& scene = *getScene();
+	//if (!SceneItem::isLinked())
+	//	return;
+	//Scene& scene = *getScene();
 
-	if (m_heldDynamiteInstanceID != INSTANCE_ID_NULL) {
-		std::shared_ptr<GameObject> heldDynamite = scene.getGameObject(m_heldDynamiteInstanceID);
-		if (heldDynamite.get()) {
-			throwDynamite(heldDynamite);
-		}
-	}
-	m_heldDynamiteInstanceID = INSTANCE_ID_NULL;
-	m_throwTimer = 0.f;
+
 }
 
 DynamiteThrower::DynamiteThrower()
 	: ExplosionTool(ExplosionToolType::Dynamite)
 {
+	m_heldDynamiteInstanceID = createDynamite();
 }

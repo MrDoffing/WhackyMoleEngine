@@ -46,7 +46,10 @@ Dynamite::Dynamite() : GameObject(Identifier::GetClassID<Dynamite>(), PhysicsTyp
 	m_fuse.setScale(m_scale);
 
 	m_explosionSound.setSound("explosion");
+	m_rubble.setSound("rubble");
+	m_fuseStartSound.setSound("fuseStart");
 	m_fuseSound.setSound("fuse");
+	m_fuseEndSound.setSound("fuseEnd");
 
 	m_color = float3(1);
 	m_currentColor = m_color;
@@ -118,11 +121,15 @@ void Dynamite::_draw(const float4x4& matrix)
 	//}
 }
 
-float Dynamite::getExplosionDamageByDistance(float distanceToExplosion) const
+float Dynamite::getExplosionDamageByDistance(float damageRadius, float distanceToExplosion) const
 {
-	float radius_inner = m_blastRadius * 0.5f;
-	float radius_middle = m_blastRadius * 0.75f;
-	float radius_outer = m_blastRadius * 1.f;
+	// Inverse calc of volume formula (V = (4/3) * pi * r^3)
+	auto funcInverseVolume = [](float x) { return pow((x * 3.f) / (4.f * 3.1415f), 1.f / 3.f); };
+	float normValue = funcInverseVolume(1);
+
+	float radius_inner = damageRadius * (funcInverseVolume(1.f / 3.f) / normValue);
+	float radius_middle = damageRadius * (funcInverseVolume(2.f / 3.f) / normValue);
+	float radius_outer = damageRadius * (funcInverseVolume(3.f / 3.f) / normValue);
 	float damage = 0;
 	if (distanceToExplosion < radius_inner)
 		damage = m_blastDamage * m_blastDamage_fatal;
@@ -144,8 +151,14 @@ void Dynamite::explode()
 	Scene* scene = SceneItem::getScene();
 
 	float3 explosionPosition = getPosition();
+	const float damageBlastRadius = m_blastRadius * 1.2f; // entities take damage from further away than explosion radius
 
-	scene->m_mc->damageSphere(explosionPosition, m_blastRadius, 0.5f);
+	if (scene->m_mc->getAvgNormTerrainValueInArea(explosionPosition, m_blastRadius) >= m_terrainDamageSoundThreshold)
+	{
+		m_rubble.setPosition(explosionPosition);
+		m_rubble.play();
+	}
+
 
 	// Destroy the terrain
 	std::array<float, (UINT8)VoxelSubType::LENGTH> destruction = { 0 };
@@ -198,7 +211,7 @@ void Dynamite::explode()
 		// damage worms
 		const std::vector<std::shared_ptr<Worm>>& worms = *scene->getGameObjects<Worm>();
 		for (size_t i = 0; i < worms.size(); i++)
-			worms[i]->damageSphere(explosionPosition, m_blastRadius, (float)m_blastDamage, Client::getInstance()->getClientId());
+			worms[i]->damageSphere(explosionPosition, damageBlastRadius, (float)m_blastDamage, Client::getInstance()->getClientId());
 	}
 
 	// wake up mineral shards
@@ -217,10 +230,10 @@ void Dynamite::explode()
 	// If player is within explosion radius
 	float bombDistanceToPlayer = DirectX::SimpleMath::Vector3::Distance(scene->getPlayer().getCenterPosition(), explosionPosition);
 	GP::getInstance()->startBombVibration(bombDistanceToPlayer);
-	if (bombDistanceToPlayer <= m_blastRadius)
+	if (bombDistanceToPlayer <= damageBlastRadius)
 	{
 		// Player takes damage based on how close they where to the bomb
-		float damage = getExplosionDamageByDistance(bombDistanceToPlayer);
+		float damage = getExplosionDamageByDistance(damageBlastRadius, bombDistanceToPlayer);
 		float3 knockback = scene->getPlayer().getCenterPosition() - explosionPosition;
 		knockback.Normalize();
 		scene->getPlayer().dealDamage(damage, m_owner, NetShared::DamageType::Dynamite, knockback * m_knockbackStrength);
@@ -238,16 +251,7 @@ void Dynamite::explode()
 			if (bombDistanceToMineral <= m_blastRadius - mineralExplosionErrorPadding)
 			{
 				//giveMineralToPlayer(3);
-
-				//int nrMinerals = (int)ceil(minerals->at(m)->getHealth() / 10.0f);
-				//Client::getInstance()->createDrop(minerals->at(m)->getPosition(), nrMinerals);
-				//minerals->at(m)->takeDamage(40);
-
-				int nrMinerals = minerals->at(m)->getRemainingShards();
-				minerals->at(m)->spawnShards(min(nrMinerals, 5));
-				//Client::getInstance()->createDrop(minerals->at(m)->getPosition(), nrMinerals); // TODO: replace to spawn mineral shards
-				//minerals->at(m)->takeDamage((int)ceil(minerals->at(m)->getHealth())); // kill
-				minerals->at(m)->takeDamage(50); // kill
+				minerals->at(m)->takeDamageAndSpawnShards(50); 
 			}
 		}
 		Profiler::stop();
@@ -292,8 +296,8 @@ void Dynamite::explode()
 			std::shared_ptr<BotPlayer> bot = botPlayers->at(i);
 			// Player takes damage based on how close they where to the bomb
 			float distToExplosion = (bot->getBodyPosition() - explosionPosition).Length();
-			if (distToExplosion <= m_blastRadius) {
-				float damage = getExplosionDamageByDistance(distToExplosion);
+			if (distToExplosion <= damageBlastRadius) {
+				float damage = getExplosionDamageByDistance(damageBlastRadius, distToExplosion);
 				float3 knockback = bot->getBodyPosition() - explosionPosition;
 				knockback.Normalize();
 				bot->dealDamage(damage, m_owner, NetShared::DamageType::Dynamite, knockback * m_knockbackStrength);
@@ -370,6 +374,8 @@ void Dynamite::ignite(float detonationTime)
 	m_detonationCountDown = detonationTime;
 	m_ignited = true;
 
+	m_fuseStartSound.setPosition(getPosition());
+	m_fuseStartSound.play();
 	m_fuseSound.setPosition(getPosition());
 	m_fuseSound.play();
 
@@ -431,7 +437,6 @@ void Dynamite::_update(double dt)
 
 	if (m_ignited)
 	{
-		m_fuseSound.setPosition(getPosition());
 
 		m_detonationCountDown = max(m_detonationCountDown - (float)dt, 0.f);
 
@@ -457,6 +462,25 @@ void Dynamite::_update(double dt)
 				GP::getInstance()->startBombFuseVibration();
 		}
 		m_mesh.setColor(m_currentColor);
+
+		if (m_detonationCountDown <= 1.05 && !m_explosionLeadInStarted)
+		{
+			m_fuseEndSound.setPosition(getPosition());
+			m_fuseEndSound.play();
+			m_explosionLeadInStarted = true;
+		}
+		if (m_fuseEndSound.isPlaying())
+		{
+			m_fuseEndSound.setPosition(getPosition());
+		}
+		if (m_fuseStartSound.isPlaying())
+		{
+			m_fuseStartSound.setPosition(getPosition());
+		}
+		if (m_fuseSound.isPlaying())
+		{
+			m_fuseSound.setPosition(getPosition());
+		}
 
 		if (isHost() && m_detonationCountDown <= 0.0) // only host is allowed to explode by logic. Explode method will send message to clients to explode.
 			explode();

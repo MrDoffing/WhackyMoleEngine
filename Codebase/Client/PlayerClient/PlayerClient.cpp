@@ -40,7 +40,11 @@ PlayerClient::PlayerClient() :
 
 	m_headlamp.setLightCookie(m_headlampLightCookie);
 
-	m_takeDamageSound.setSound("takeDamage");
+	m_takeDamageSound.setSound("playerTakeDamage");
+	m_jumpSound.setSound("jump");
+	m_landedSound.setSound("landed");
+	m_landedHighSound.setSound("landedHigh");
+	m_walkingSound.setSound("walkingDirt");
 	m_regenHealthSound.setSound("regenHum");
 	m_regenHealthSound.setEffects(false);
 
@@ -59,11 +63,11 @@ void PlayerClient::_draw(const float4x4& matrix)
 	{
 		//m_pickaxe.draw();
 		m_headlamp.draw();
-		if (m_explosionTool)
+		if (m_explosionTool && isWeaponActive(ActiveWeaponTool::ExplosiveTool))
 			m_explosionTool->draw();
 		if (m_movementTool)
 			m_movementTool->draw();
-		if (m_meleeTool)
+		if (m_meleeTool && isWeaponActive(ActiveWeaponTool::MeleeTool))
 			m_meleeTool->draw();
 	}
 	/* ImGui window to test headlamp properties (DEBUG) */
@@ -272,12 +276,19 @@ void PlayerClient::updateToolBobbing(double dt)
 		// position offset
 		m_toolBobbingPosOffset = float3::Transform(offset, getRotationMatrix());
 		m_toolBobbingPosOffsetStartReturn = m_toolBobbingPosOffset;
+
+		if (!m_walkingSound.isPlaying())
+		{
+			m_walkingSound.play();
+		}
 	}
 	else
 	{
 		m_toolBobbingPosAnimationValue = 0.f;
 		m_toolBobbingPosReturnAnimationValue += (float)dt * 5.f;
 		m_toolBobbingPosOffset = Lerp(m_toolBobbingPosOffsetStartReturn, float3(0.f), min(m_toolBobbingPosReturnAnimationValue, 1));
+
+		m_walkingSound.stop();
 	}
 }
 
@@ -306,6 +317,22 @@ void PlayerClient::handleRegeneration()
 		break;
 	}
 	}
+}
+
+void PlayerClient::updateWeaponSwitching(double dt)
+{
+	if (Controls::controlPressed(Controls::INTERACT) || IO::scrollWheelDelta() != 0) {
+		m_activeWeaponTool = (ActiveWeaponTool)((int(m_activeWeaponTool) + 1) % int(ActiveWeaponTool::LENGTH)); // cycle weapon
+	}
+	if (IO::keyPressed(DirectX::Keyboard::D1))
+		m_activeWeaponTool = ActiveWeaponTool::MeleeTool;
+	if (IO::keyPressed(DirectX::Keyboard::D2))
+		m_activeWeaponTool = ActiveWeaponTool::ExplosiveTool;
+}
+
+bool PlayerClient::isWeaponActive(ActiveWeaponTool type) const
+{
+	return m_activeWeaponTool == type;
 }
 
 void PlayerClient::_update(double dt)
@@ -390,6 +417,11 @@ void PlayerClient::_update(double dt)
 		if (jump)
 			m_timeNotOnGround = 990.f; // definetly not onground false negative
 		updateToolBobbing(dt);
+
+		if (isJumping())
+		{
+			m_jumpSound.play();
+		}
 
 		float3 forward = camera.getForward();
 		forward.y = 0;
@@ -503,22 +535,27 @@ void PlayerClient::_update(double dt)
 			m_timeNotOnGround = 0;
 		}
 
+		// update weapon switching
+		updateWeaponSwitching(dt);
+
+		// set equipped tools
+		if (m_explosionTool)
+			m_explosionTool->setEquipped(!m_dead && isWeaponActive(ActiveWeaponTool::ExplosiveTool));
+		if (m_movementTool)
+			m_movementTool->setEquipped(!m_dead); // always equipped when not dead
+		if (m_meleeTool)
+			m_meleeTool->setEquipped(!m_dead && isWeaponActive(ActiveWeaponTool::MeleeTool));
+
 		// Update Explosion Tool
 		if (m_explosionTool.get()) {
 			m_explosionTool->setPosition(camera.getPosition());
 			m_explosionTool->setRotation(camera.getRotation());
-
-			if (isAlive())
-				m_explosionTool->updateInteraction(dt);
 			m_explosionTool->update(dt);
 		}
 		// Update Movement Tool
 		if (m_movementTool.get()) {
 			m_movementTool->setPosition(camera.getPosition() + m_toolBobbingPosOffset);
 			m_movementTool->setRotation(camera.getRotation());
-
-			if (isAlive())
-				m_movementTool->updateInteraction(dt);
 			m_movementTool->update(dt);
 
 			// Handle animation for grapple
@@ -537,9 +574,6 @@ void PlayerClient::_update(double dt)
 			}
 			m_meleeTool->setPosition(camera.getPosition() + bobbingOffset);
 			m_meleeTool->setRotation(camera.getRotation());
-
-			if (isAlive())
-				m_meleeTool->updateInteraction(dt);
 			m_meleeTool->update(dt);
 		}
 	}
@@ -642,9 +676,20 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 	{
 		if (m_airTime > m_airTimeLimit)
 		{
+			float3 impactVelocity = getVelocity();
+
 			changeAnimation(NetShared::AnimationEvent::AnimationType::Landing, 1.0f);
 			m_landingTimer = 0.f;
 			m_landed = true;
+
+			if (impactVelocity.Length() >= m_highImpactVelocityLimit)
+			{
+				m_landedHighSound.play();
+			}
+			else
+			{
+				m_landedSound.play();
+			}
 		}
 
 		m_airTime = 0.0f;

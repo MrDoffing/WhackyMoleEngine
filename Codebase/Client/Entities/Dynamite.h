@@ -34,6 +34,7 @@ private:
 	float3 m_targetPos = float3(0, 0, 0);
 
 	bool m_ignited;
+	bool m_explosionLeadInStarted = false;
 	bool m_haveExploded;
 	bool m_held;
 	float m_detonationCountDown;
@@ -74,7 +75,12 @@ private:
 
 	// Sounds
 	SoundEntity m_explosionSound;
+	SoundEntity m_rubble;
+	SoundEntity m_fuseStartSound;
 	SoundEntity m_fuseSound;
+	SoundEntity m_fuseEndSound;
+
+	const float m_terrainDamageSoundThreshold = 0.1f;
 
 	void setExplosionParticles();
 	void _draw(const float4x4& matrix) override;
@@ -86,7 +92,7 @@ protected:
 	//Network ID of client throwing the bomb
 	ClientID m_owner = CLIENT_ID_NULL;
 
-	float getExplosionDamageByDistance(float distanceToExplosion) const;
+	float getExplosionDamageByDistance(float damageRadius, float distanceToExplosion) const;
 	virtual void explode();
 
 	void InitPhysics();
