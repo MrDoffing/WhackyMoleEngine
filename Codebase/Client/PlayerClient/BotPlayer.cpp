@@ -907,8 +907,17 @@ bool BotPlayer::discardHeldBomb()
 
 void BotPlayer::digArea(float3 position)
 {
-	getScene()->m_mc->damageSphere(position, m_digRadius, 0.5f);
-	Client::getInstance()->syncTerrainDestruction(position, m_digRadius, NetShared::TerrainDestructionCause::Pickaxe);
+	const float smoothingDataRange = 0.5f;
+	getScene()->m_mc->damageSphere(position, m_digRadius, smoothingDataRange);
+
+	Event_TerrainDestruction event;
+	event.position = position;
+	event.radius = m_digRadius;
+	event.smoothingDataRange = smoothingDataRange;
+	event.destructionCause = (UINT8)NetShared::TerrainDestructionCause::Pickaxe;
+	event.dispatch();
+	Client::getInstance()->syncTerrainDestruction(event.position, event.radius, event.smoothingDataRange, (NetShared::TerrainDestructionCause)event.destructionCause);
+	
 	usePickaxe();
 }
 

@@ -91,32 +91,13 @@ bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
 	case HitType::Terrain: // terrain
 	{
 		if (!onlyCheck) {
-			// Place and start digging particles
-			m_sound_hit.setPosition(intersectionPoint);
-			m_sound_hit.play();
-
-			float3 sampledColor = getScene()->m_mc->sampleTerrainColor(intersectionPoint);
-			float3 terrainHSV = rgb2hsv(sampledColor);
-			if (m_diggingParticles->getCacheCount() > 0) {
-				std::vector<float3>& particleColors = m_diggingParticles->getCache(0)->getDescription().colors;
-				particleColors.clear();
-				particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 1)));
-				particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 1.2f)));
-				particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 0.8f)));
-			}
-			m_diggingParticles->setPosition(intersectionPoint);
-			m_diggingParticles->burst();
 
 			//GamePad vibration
 			GP::getInstance()->startDigVibration();
 
-			// Destroy the terrain
-			scene->m_mc->damageSphere(intersectionPoint, destructionRadius, 0.5f);
-			Client::getInstance()->syncTerrainDestruction(intersectionPoint, destructionRadius, NetShared::TerrainDestructionCause::Pickaxe);
-			
-			// Destroy the terrain
+			// Mineral collection
 			std::array<float, (UINT8)VoxelSubType::LENGTH> destruction;
-			scene->m_mc->damageSphere(intersectionPoint, destructionRadius, 0.5f, destruction);
+			scene->m_mc->checkComponentDestruction(intersectionPoint, destructionRadius, 0.5f, destruction);
 			float3 voxelSize = scene->m_mc->getVoxelSize();
 			float voxelVolume = voxelSize.x * voxelSize.y * voxelSize.z;
 			float mineralVolumeDestruction = voxelVolume * destruction[(UINT8)VoxelSubType::Mineral] / 255.f;
@@ -129,8 +110,15 @@ bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
 				event.minerals = mineralValue;
 				event.dispatch();
 			}
-			Client::getInstance()->syncTerrainDestruction(intersectionPoint, destructionRadius, NetShared::TerrainDestructionCause::Pickaxe);
 
+			// Destroy terrain and do hit effect
+			Event_TerrainDestruction event;
+			event.position = intersectionPoint;
+			event.radius = destructionRadius;
+			event.smoothingDataRange = 0.5f;
+			event.destructionCause = (UINT8)NetShared::TerrainDestructionCause::Pickaxe;
+			event.dispatch();
+			Client::getInstance()->syncTerrainDestruction(event.position, event.radius, event.smoothingDataRange, (NetShared::TerrainDestructionCause)event.destructionCause);
 		}
 		break;
 	}
@@ -402,7 +390,6 @@ void MeleeTool::onInitilization()
 	m_diggingParticles = SceneItem::getScene()->createGameObject<ParticleSystem>();
 	m_diggingParticles->loadPreset("digging");
 
-	m_sound_hit.setSound("hitRock");
 	m_sound_hitmarker.setSound("hitmarker");
 	m_sound_hitIndestructable.setSound("hitIndestructable");
 }

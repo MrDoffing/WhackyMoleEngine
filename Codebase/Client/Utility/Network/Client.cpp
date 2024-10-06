@@ -230,13 +230,17 @@ size_t Client::getPlayerStatCount()
 	return count;
 }
 
-void Client::syncTerrainDestruction(float3 position, float radius, NetShared::TerrainDestructionCause cause)
+void Client::syncTerrainDestruction(float3 position, float radius, float smoothingDataRange, NetShared::TerrainDestructionCause cause)
 {
 	NetShared::TerrainDestruction data;
 	data.position = position;
 	data.radius = radius;
+	data.smoothingDataRange = smoothingDataRange;
 	data.destructionCause = cause;
-	sendLobbyMessage(ClientToServer::LobbyMessage::TerrainDestruction, data);
+	DataStream message = createMessageToServer(ClientToServer::Message::Forward);
+	message << ServerToClient::Message::SyncTerrainDestruction;
+	message << data;
+	sendMessageToServer(message);
 }
 
 void Client::sendClientInfoToServer() //UDP

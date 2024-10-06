@@ -1091,6 +1091,7 @@ SceneManager::SceneManager()
 	m_bombWarnings.link(&m_scene);
 	m_enemyHealthBars.link(&m_scene);
 
+	m_sound_terrainPickaxeHit.setSound("hitRock");
 	m_sound_powerupActivate.setSound("powerupActivate");
 	m_sound_mineralPickup.setSound("mineralPickup");
 
@@ -1147,9 +1148,12 @@ void SceneManager::onEvent(const Event* e)
 	}
 	if (Event_TerrainDestruction::getEventID() == id) {
 		const Event_TerrainDestruction* data = static_cast<const Event_TerrainDestruction*>(e);
-		m_scene.m_mc->damageSphere(data->position, data->radius, 0.5f);
-		// spawn particles
+		m_scene.m_mc->damageSphere(data->position, data->radius, data->smoothingDataRange);
 		if ((NetShared::TerrainDestructionCause)data->destructionCause == NetShared::TerrainDestructionCause::Pickaxe) {
+			// Sound
+			m_sound_terrainPickaxeHit.setPosition(data->position);
+			m_sound_terrainPickaxeHit.play();
+			// Particles
 			std::shared_ptr<ParticleSystem> particleSystem = m_scene.createGameObject<ParticleSystem>();
 			particleSystem->loadPreset("digging");
 			particleSystem->markForDeletion();

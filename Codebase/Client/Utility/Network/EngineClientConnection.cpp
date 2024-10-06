@@ -75,6 +75,16 @@ void EngineClientConnection::onMessage(int id, DataStream receivedMessage)
 		}
 		break;
 	}
+	case ServerToClient::Message::SyncTerrainDestruction: {
+		NetShared::TerrainDestruction data;
+		receivedMessage >> data;
+		Event_TerrainDestruction ev;
+		ev.position = data.position;
+		ev.radius = data.radius;
+		ev.destructionCause = (UINT8)data.destructionCause;
+		ev.dispatch();
+		break;
+	}
 	default:
 		LOG_MESSAGE("Unhandled packet received with id: " + std::to_string(id));
 		break;

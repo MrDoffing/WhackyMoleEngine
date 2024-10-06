@@ -240,6 +240,7 @@ public:
 	// Destroy terrain in a sphere
 	void damageSphere(float3 worldPos, float worldRadius, float smoothingDataRange = 1.f);
 	void damageSphere(float3 worldPos, float worldRadius, float smoothingDataRange, std::array<float, (UINT8)VoxelSubType::LENGTH>& destroyedComponents);
+	void checkComponentDestruction(float3 worldPos, float worldRadius, float smoothingDataRange, std::array<float, (UINT8)VoxelSubType::LENGTH>& destroyedComponents) const;
 	void damageCylinder(float3 worldPos, float radius = 0.5f, float height = 0.5f, UINT8 strength = 180);
 	void smoothTerrain();
 	void syncSphereDestruction(float3 worldPos, float worldRadius, float smoothingDataRange); // Note: As of now, works for both host and clients

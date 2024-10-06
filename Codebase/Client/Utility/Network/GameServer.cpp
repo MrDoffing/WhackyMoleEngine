@@ -140,13 +140,26 @@ void GameServer::onMessage(const std::shared_ptr<I_Connection>& clientConnection
 		dataPtr += receivedPacket.getReadCount(); // offset to remaining data
 		size_t remainingPacketSize = receivedPacket.getDataSize() - receivedPacket.getReadCount();
 		packetToSend.append(dataPtr, remainingPacketSize);
-		// Broadcast
+		// Broadcast (Send to everyone except sender)
 		for (size_t i = 0; i < m_clients.size(); i++)
 		{
-			if (m_clients[i]->getClientId() != clientConnection->getClientId()) // if not sender
-				m_clients[i]->getConnection()->send(packetToSend); // send to everyone except sender
+			if (m_clients[i]->getClientId() != clientConnection->getClientId())
+				m_clients[i]->getConnection()->send(packetToSend);
 		}
 		break;
+	}
+	case ClientToServer::Message::Forward: {
+		DataStream packetToSend;
+		const char* dataPtr = (const char*)receivedPacket.getDataPtr();
+		dataPtr += receivedPacket.getReadCount(); // offset to remaining data
+		size_t remainingPacketSize = receivedPacket.getDataSize() - receivedPacket.getReadCount();
+		packetToSend.append(dataPtr, remainingPacketSize);
+		// Broadcast (Send to everyone except sender)
+		for (size_t i = 0; i < m_clients.size(); i++)
+		{
+			if (m_clients[i]->getClientId() != clientConnection->getClientId())
+				m_clients[i]->getConnection()->send(packetToSend);
+		}
 	}
 	default:
 		break;

@@ -228,6 +228,7 @@ namespace NetShared
 	struct TerrainDestruction {
 		float3 position;
 		float radius = 0;
+		float smoothingDataRange = 0.5f;
 		TerrainDestructionCause destructionCause = TerrainDestructionCause::Explosion;
 	};
 
@@ -370,7 +371,9 @@ struct ClientToServer
 	enum class Message : INT32 {
 		LoadedGame,
 
-		GeneralBroadcast
+		GeneralBroadcast,
+
+		Forward
 	};
 
 	enum class ServerMessage : INT32
@@ -468,7 +471,10 @@ struct ServerToClient
 		AllocNetworkRangeId,
 		StartMatch,
 
-		GeneralBroadcast
+		GeneralBroadcast,
+
+		// In match messages (This is not an optimal solution and functionality should be moved to network objects)
+		SyncTerrainDestruction
 	};
 
 	enum packageType : INT32
@@ -851,6 +857,7 @@ inline DataStream& operator << (DataStream& packet, const NetShared::TerrainDest
 {
 	packet << data.position;
 	packet << data.radius;
+	packet << data.smoothingDataRange;
 	packet << (UINT8)data.destructionCause;
 	return packet;
 }
@@ -858,6 +865,7 @@ inline DataStream& operator >>(DataStream& packet, NetShared::TerrainDestruction
 {
 	packet >> data.position;
 	packet >> data.radius;
+	packet >> data.smoothingDataRange;
 	UINT8 type;
 	packet >> type;
 	data.destructionCause = (NetShared::TerrainDestructionCause)type;

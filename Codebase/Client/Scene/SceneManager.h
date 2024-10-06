@@ -68,6 +68,7 @@ private:
 	const int m_powerupStorageCapacity = 2;
 	std::vector<NetworkPowerup> m_storedPowerups;
 
+	SoundEntity m_sound_terrainPickaxeHit;
 	SoundEntity m_sound_powerupActivate;
 	SoundEntity m_sound_mineralPickup;
 

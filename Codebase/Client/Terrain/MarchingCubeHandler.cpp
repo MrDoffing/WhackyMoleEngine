@@ -1710,6 +1710,40 @@ void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float
 	addDiggHole(worldPos, worldRadius);
 }
 
+void MarchingCubeHandler::checkComponentDestruction(float3 worldPos, float worldRadius, float smoothingDataRange, std::array<float, (UINT8)VoxelSubType::LENGTH>& destroyedComponents) const
+{
+	float3 pos = translateWorldToDataSpace(worldPos);
+	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
+
+	float voxelLength = getScale().x / m_sizeX;
+	float radius = worldRadius / voxelLength;
+
+	//check destruction
+	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
+	{
+		for (int iy = (int)max(0, floorf(pos.y - radius)); iy < (int)min(ceilf(pos.y + radius), m_sizeY - 1); iy++)
+		{
+			for (int ix = (int)max(0, floorf(pos.x - radius)); ix < (int)min(ceilf(pos.x + radius), m_sizeX - 1); ix++)
+			{
+				float length = (pos - float3((float)ix, (float)iy, (float)iz)).Length();
+				if (length < radius)
+				{
+					float falloff = Map(length, radius - smoothingDataRange, radius, 1, 0);
+					float pixelFade = Clamp<float>(falloff, 0, 1);
+					UINT8 voxelDamage = UINT8(pixelFade * 255.f);
+					MCVoxel pix = getTerrainPixel(ix, iy, iz);
+					MCVoxel pixCopy = pix;
+					pix.destroy(voxelDamage);
+
+					for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++) {
+						destroyedComponents[i] += pixCopy.getComponent((VoxelSubType)i) - pix.getComponent((VoxelSubType)i);
+					}
+				}
+			}
+		}
+	}
+}
+
 void MarchingCubeHandler::damageCylinder(float3 pos, float radius, float height, UINT8 strength)
 {
 	Profiler::start("damageCylinder");
