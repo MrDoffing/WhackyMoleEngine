@@ -52,7 +52,12 @@ bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
 	float3 intersectionPoint, intersectionNormal;
 
 	// Closest ray cast variables
-	int closestType = 0;
+	enum class HitType {
+		None,
+		Terrain,
+		Border
+	};
+	HitType closestType = HitType::None;
 	float closestDistance = -1;
 
 	// raycast borders
@@ -64,7 +69,7 @@ bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
 			if (closestDistance == -1 || rayDistance < closestDistance)
 			{
 				closestDistance = rayDistance;
-				closestType = 2;
+				closestType = HitType::Border;
 			}
 		}
 	}
@@ -75,7 +80,7 @@ bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
 		if (closestDistance == -1 || rayDistance < closestDistance)
 		{
 			closestDistance = rayDistance;
-			closestType = 1;
+			closestType = HitType::Terrain;
 		}
 	}
 
@@ -83,7 +88,7 @@ bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
 	bool hitAnything = true;
 	switch (closestType)
 	{
-	case 1: // terrain
+	case HitType::Terrain: // terrain
 	{
 		if (!onlyCheck) {
 			// Place and start digging particles
@@ -129,7 +134,7 @@ bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
 		}
 		break;
 	}
-	case 2: // border
+	case HitType::Border: // border
 	{
 		if (onlyCheck) {
 			m_sound_hitIndestructable.setPosition(intersectionPoint);
