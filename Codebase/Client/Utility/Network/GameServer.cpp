@@ -160,6 +160,7 @@ void GameServer::onMessage(const std::shared_ptr<I_Connection>& clientConnection
 			if (m_clients[i]->getClientId() != clientConnection->getClientId())
 				m_clients[i]->getConnection()->send(packetToSend);
 		}
+		break;
 	}
 	default:
 		break;

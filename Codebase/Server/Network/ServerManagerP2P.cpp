@@ -31,7 +31,7 @@ bool ServerManagerP2P::findClient(HSteamNetConnection hConnHandle, std::shared_p
 void ServerManagerP2P::addClient(std::shared_ptr<I_Connection> client)
 {
 	m_clients.push_back(client);
-	LOG_MESSAGE("Client connected. ClientID: " + std::to_string(client->getSteamId().ConvertToUint64()));
+	LOG_MESSAGE("Client connected. SteamID: " + std::to_string(client->getSteamId().ConvertToUint64()));
 	onConnect(client);
 }
 
