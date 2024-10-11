@@ -168,6 +168,8 @@ private:
 	const float m_eatTime = 1.5f; // time in seconds to eat mineral
 	float m_eatingTimer = 0;
 
+	SoundEntity m_sound_bugHiss;
+	SoundEntity m_sound_bugHissEnd;
 	SoundEntity m_sound_bugInflate;
 	SoundEntity m_sound_bugPop;
 	SoundEntity m_sound_bugEating;

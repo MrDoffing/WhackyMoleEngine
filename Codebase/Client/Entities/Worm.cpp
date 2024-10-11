@@ -26,6 +26,8 @@ void Worm::onInitilization()
 	setupWormParts(m_wormPieceStartCount);
 	setSpeed(WormState::Idle);
 
+	m_sound_bugHiss.setSound("LarryHiss");
+	m_sound_bugHissEnd.setSound("LarryHissEnd");
 	m_sound_bugInflate.setSound("LarryInflate");
 	m_sound_bugPop.setSound("LarryPop");
 	m_sound_bugEating.setSound("LarryEating");
@@ -939,6 +941,25 @@ void Worm::update(double dt)
 			}
 		}
 
+		// Update hissing sound
+		if (m_state == WormState::HuntingHost || m_state == WormState::HuntingPlayer)
+		{
+			m_sound_bugHiss.setPosition(m_armaturePoints[0].getPosition());
+			if (!m_sound_bugHiss.isPlaying())
+			{
+				m_sound_bugHiss.play();
+			}
+		}
+		else
+		{
+			if (m_sound_bugHiss.isPlaying())
+			{
+				m_sound_bugHissEnd.setPosition(m_armaturePoints[0].getPosition());
+				m_sound_bugHiss.stop();
+				m_sound_bugHissEnd.play();
+			}
+		}
+
 		// Request larry music
 		if (m_state == WormState::HuntingHost || m_state == WormState::HuntingPlayer && m_targetClientId != 0) {
 			// if local player
@@ -1000,6 +1021,13 @@ void Worm::update(double dt)
 		{
 			m_sound_bugInflate.setPosition(m_armaturePoints[0].getPosition());
 			m_sound_bugInflate.play();
+		}
+
+		if (m_sound_bugHiss.isPlaying())
+		{
+			m_sound_bugHissEnd.setPosition(m_armaturePoints[0].getPosition());
+			m_sound_bugHiss.stop();
+			m_sound_bugHissEnd.play();
 		}
 
 		// Death Animation
