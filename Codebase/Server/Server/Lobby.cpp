@@ -479,12 +479,12 @@ void Lobby::addPlayer(std::shared_ptr<GameClientConnection> client)
 		m_lobbyPlayers->push_back(player);
 	}
 
-	if (m_lobbyPlayers->size() == 1) {
+	/*if (m_lobbyPlayers->size() == 1) {
 		for (size_t i = 0; i < 4; i++)
 		{
 			addBot();
 		}
-	}
+	}*/
 }
 
 void Lobby::addSpectator(std::shared_ptr<GameClientConnection> client)
