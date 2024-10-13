@@ -86,7 +86,7 @@ bool MeleeTool::handleSweep(GameObject* gobj, bool onlyCheck)
 			int score = mineralPtr->takeDamage(11);
 
 			// add score
-			getScene()->m_player->giveBagScore(1);
+			getScene()->m_player->giveBagScore(score);
 
 			// send score event
 			DropAmountEvent event;

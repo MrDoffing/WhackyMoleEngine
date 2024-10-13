@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "MineralPlacer.h"
 #include "Graphics.h"
+#include "Color.h"
 //#include "DrawableMesh.h"
 #include "MarchingCubeHandler.h"
 #include "Physics.h"
@@ -218,8 +219,11 @@ void MineralPlacer::drawDebug(vec3D<float>& vec, float3 pos, float3 sizes, float
 	}*/
 }
 
-void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObjects, std::vector<std::shared_ptr<Mineral>>& outObjects, vec3D<float>& data)
+std::vector<MineralPlacer::MineralInitializer> MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObjects, vec3D<float>& data)
 {
+	std::vector<MineralInitializer> minerals;
+	minerals.reserve(nrOfObjects);
+
 	//std::vector<Mineral> objects(nrOfObjects);
 	std::vector<float3> possibleLocations;
 	float4x4 mcMat = mc.getMatrix();
@@ -248,38 +252,32 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 	int nrOfSets = (int)Mineral::s_mineralSets.size();
 	std::string name;
 
-	int random;
-	int index;
-	int colorIndex;
+	int setIndex;
 	float3 pos;
-	int mineralsPerPos = 3;
+	int mineralSetCounter = 0;
 	// Distribute minerals
 	for (size_t i = 0; i < nrOfObjects; i++)
 	{
-		if (!possibleLocations.empty())
-		{
-			if (i % mineralsPerPos == 0)
-			{
-				random = rand();
-				index = random % possibleLocations.size();
-				colorIndex = random % Mineral::s_mineralColors.size();
-				pos = possibleLocations[index];
-				possibleLocations.erase(possibleLocations.begin() + index);
-				mineralsPerPos = (int)floorf(RandomFloat(2, 4));
+		if (!possibleLocations.empty()) {
+			MineralInitializer mineralData;
+			if (i == mineralSetCounter) {
+				setIndex = rand() % nrOfSets;
+				int posIndex = rand() % possibleLocations.size();
+				pos = possibleLocations[posIndex];
+				possibleLocations.erase(possibleLocations.begin() + posIndex);
+				mineralSetCounter += RandomInt(2, 4);
+				// create hole if filled
+				if (mc.isInGround(pos)) {
+					mc.damageSphere(pos, 0.6f, 0.5f);
+				}
 			}
-			outObjects[i]->setModelDestructionSteps(Mineral::s_mineralSets[random % nrOfSets]);
-			outObjects[i]->setParticleMesh(Mineral::s_mineralParticles[random % nrOfSets]);
-			outObjects[i]->setColor(Mineral::s_mineralColors[colorIndex]);
-			if (mc.isInGround(pos))
-			{
-				mc.damageSphere(pos, 0.6f, 0.5f);
-			}
+			mineralData.setIndex = setIndex;
+			mineralData.transform.setPosition(pos);
 
-			outObjects[i]->setPosition(pos);
+			minerals.push_back(mineralData);
 		}
-		else
-		{
-			outObjects[i]->markForDeletion();
+		else {
+			break;
 		}
 	}
 	mc.runQueuedMarchingCubes(*Physics::get());
@@ -287,38 +285,53 @@ void MineralPlacer::placeObjectsFromData(MarchingCubeHandler& mc, int nrOfObject
 	int totalMineralValue = 0;
 
 	// Set minerals on cave
-	for (size_t i = 0; i < nrOfObjects; i++)
+	for (size_t i = 0; i < minerals.size(); i++)
 	{
+		MineralInitializer& mineralData = minerals[i];
+
 		float dist = 10;
 		float3 intersectPosition, intersectNormal;
 		float3 rayDir = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
 		rayDir.Normalize();
 		float3 placePos;
-		if (mc.raycast(outObjects[i]->getPosition(), rayDir, dist, intersectPosition, intersectNormal))
+		if (mc.raycast(mineralData.transform.getPosition(), rayDir, dist, intersectPosition, intersectNormal))
 		{
+			// Set orientation
 			placePos = intersectPosition;
+			mineralData.transform.lookTo(intersectNormal);
+			mineralData.transform.rotateByAxis(intersectNormal, RandomFloat(0, DirectX::XM_2PI));
+			mineralData.transform.setPosition(placePos);
 
-			outObjects[i]->lookTo(intersectNormal);
-			outObjects[i]->rotateByAxis(intersectNormal, RandomFloat(0, DirectX::XM_2PI));
-			outObjects[i]->setPosition(placePos);
-
-			outObjects[i]->setScale(float3(1.f));
-			outObjects[i]->setHitbox();
-			outObjects[i]->initLight();
+			mineralData.transform.setScale(float3(1.f));
 
 			//Damage some minerals
 			float damageRoll = RandomFloat();
 			if (damageRoll <= 0.25f)
-				outObjects[i]->damageMineralModel(22);
+				mineralData.damage = 22.f;
 			else if (damageRoll <= 0.5f)
-				outObjects[i]->damageMineralModel(11);
+				mineralData.damage = 11.f;
+			else
+				mineralData.damage = 0.f;
 
-			totalMineralValue += (int)ceil(outObjects[i]->getHealth() / 10.0);
+			// Set color
+			float3 rgbColor = mc.sampleTerrainColor(mineralData.transform.getPosition());
+			rgbColor.x = Clamp<float>(rgbColor.x, 0, 1);
+			rgbColor.y = Clamp<float>(rgbColor.y, 0, 1);
+			rgbColor.z = Clamp<float>(rgbColor.z, 0, 1);
+			float3 hsvColor = rgb2hsv(rgbColor);
+			float3 mineralColor = hsv2rgb(float3(hsvColor.x, 0.9f, hsvColor.z));
+			float3 lightColor = hsv2rgb(float3(hsvColor.x, 0.6f, hsvColor.z));
+			mineralData.mineralColor = mineralColor;
+			mineralData.lightColor = lightColor;
+
+			totalMineralValue += (int)ceil((30 - mineralData.damage) / 10.0);
 		}
 	}
+
+	return minerals;
 }
 
-void MineralPlacer::placeMinerals(MarchingCubeHandler& mc, int nrOfObjects, std::vector<std::shared_ptr<Mineral>>& outObjects)
+std::vector<MineralPlacer::MineralInitializer> MineralPlacer::placeMinerals(MarchingCubeHandler& mc, int nrOfObjects)
 {
 	float amplitudesLow[] = { 0.14f, 0.19f, 0.4f, 0.15f, 0.0f, 0.04f };
 	float amplitudesHigh[] = { 0.03f, 0.04f, 0.0f, 0.27f, 0.4f, 0.15f };
@@ -333,7 +346,7 @@ void MineralPlacer::placeMinerals(MarchingCubeHandler& mc, int nrOfObjects, std:
 	vecHigh = MineralPlacer::getRandomMap(dataSize, amplitudesHigh);
 	vecCombo = MineralPlacer::getFiltered(vecLow, vecHigh);
 
-	MineralPlacer::placeObjectsFromData(mc, nrOfObjects, outObjects, vecCombo);
+	return MineralPlacer::placeObjectsFromData(mc, nrOfObjects, vecCombo);
 }
 
 MineralHotspot* MineralPlacer::placeHotspot(Scene& scene)
@@ -388,64 +401,64 @@ MineralHotspot* MineralPlacer::placeHotspot(Scene& scene)
 	return hotspotObj;
 }
 
-void MineralPlacer::placeMineralsWithImgui(MarchingCubeHandler& mc, int nrOfObjects, std::vector<std::shared_ptr<Mineral>>& outObjects)
-{
-	// Random visualizer
-	int size = 50;
-	static float amplitudesLow[] = { 0.14f, 0.19f, 0.4f, 0.15f, 0.0f, 0.04f };
-	static float amplitudesHigh[] = { 0.03f, 0.04f, 0.0f, 0.27f, 0.4f, 0.15f };
-	static vec3D<float> vecLow;
-	static vec3D<float> vecHigh;
-	static vec3D<float> vecCombo;
-	int nr = 6;
-	static bool checks[3] = { false, false, false };
-
-	//Another window for graphs
-	if (ImGui::Begin("Random weights"))
-	{
-		ImGui::Text("Low frequences");
-		for (size_t i = 0; i < nr; i++)
-		{
-			ImGui::SetNextItemWidth(150);
-			ImGui::SliderFloat(("WeightLow: " + std::to_string(i)).c_str(), &amplitudesLow[i], 0, 1, "%.002f s");
-		}
-		ImGui::Text("High frequences");
-
-		for (size_t i = 0; i < nr; i++)
-		{
-			ImGui::SetNextItemWidth(150);
-			ImGui::SliderFloat(("WeightHigh: " + std::to_string(i)).c_str(), &amplitudesHigh[i], 0, 1, "%.002f s");
-		}
-		ImGui::Checkbox("show low freq", &checks[0]);
-		ImGui::Checkbox("show high freq", &checks[1]);
-		ImGui::Checkbox("show spawn", &checks[2]);
-		static bool firstTime = true;
-		if (ImGui::Button("Reset seed") || firstTime)
-		{
-			vecLow = MineralPlacer::getRandomMap(size, amplitudesLow);
-			MineralPlacer::addCavePoints(vecLow, mc.getStructurePoints(), mc.getScale().x, 50);
-			vecHigh = MineralPlacer::getRandomMap(size, amplitudesHigh);
-			vecCombo = MineralPlacer::getFiltered(vecLow, vecHigh);
-			outObjects.clear();
-			MineralPlacer::placeObjectsFromData(mc, nrOfObjects, outObjects, vecCombo);
-			firstTime = false;
-		}
-	}
-	ImGui::End();
-	if (checks[0])
-		MineralPlacer::drawDebug(vecLow, mc.getPosition(), mc.getScale(), float3(1, 0, 0));
-	if (checks[1])
-		MineralPlacer::drawDebug(vecHigh, mc.getPosition(), mc.getScale(), float3(0, 1, 0));
-	if (checks[2])
-		MineralPlacer::drawDebug(vecCombo, mc.getPosition(), mc.getScale(), float3(0, 0, 1));
-
-	// dumb fun
-	//for (int i = 0; i < outObjects.size(); ++i)
-	//{
-	//	float rot = 0.05f * (i % 30) - 10;
-	//	outObjects[i].rotateZ(0.05f);
-	//}
-}
+//void MineralPlacer::placeMineralsWithImgui(MarchingCubeHandler& mc, int nrOfObjects, std::vector<Mineral*>& outObjects)
+//{
+//	// Random visualizer
+//	int size = 50;
+//	static float amplitudesLow[] = { 0.14f, 0.19f, 0.4f, 0.15f, 0.0f, 0.04f };
+//	static float amplitudesHigh[] = { 0.03f, 0.04f, 0.0f, 0.27f, 0.4f, 0.15f };
+//	static vec3D<float> vecLow;
+//	static vec3D<float> vecHigh;
+//	static vec3D<float> vecCombo;
+//	int nr = 6;
+//	static bool checks[3] = { false, false, false };
+//
+//	//Another window for graphs
+//	if (ImGui::Begin("Random weights"))
+//	{
+//		ImGui::Text("Low frequences");
+//		for (size_t i = 0; i < nr; i++)
+//		{
+//			ImGui::SetNextItemWidth(150);
+//			ImGui::SliderFloat(("WeightLow: " + std::to_string(i)).c_str(), &amplitudesLow[i], 0, 1, "%.002f s");
+//		}
+//		ImGui::Text("High frequences");
+//
+//		for (size_t i = 0; i < nr; i++)
+//		{
+//			ImGui::SetNextItemWidth(150);
+//			ImGui::SliderFloat(("WeightHigh: " + std::to_string(i)).c_str(), &amplitudesHigh[i], 0, 1, "%.002f s");
+//		}
+//		ImGui::Checkbox("show low freq", &checks[0]);
+//		ImGui::Checkbox("show high freq", &checks[1]);
+//		ImGui::Checkbox("show spawn", &checks[2]);
+//		static bool firstTime = true;
+//		if (ImGui::Button("Reset seed") || firstTime)
+//		{
+//			vecLow = MineralPlacer::getRandomMap(size, amplitudesLow);
+//			MineralPlacer::addCavePoints(vecLow, mc.getStructurePoints(), mc.getScale().x, 50);
+//			vecHigh = MineralPlacer::getRandomMap(size, amplitudesHigh);
+//			vecCombo = MineralPlacer::getFiltered(vecLow, vecHigh);
+//			outObjects.clear();
+//			MineralPlacer::placeObjectsFromData(mc, nrOfObjects, outObjects, vecCombo);
+//			firstTime = false;
+//		}
+//	}
+//	ImGui::End();
+//	if (checks[0])
+//		MineralPlacer::drawDebug(vecLow, mc.getPosition(), mc.getScale(), float3(1, 0, 0));
+//	if (checks[1])
+//		MineralPlacer::drawDebug(vecHigh, mc.getPosition(), mc.getScale(), float3(0, 1, 0));
+//	if (checks[2])
+//		MineralPlacer::drawDebug(vecCombo, mc.getPosition(), mc.getScale(), float3(0, 0, 1));
+//
+//	// dumb fun
+//	//for (int i = 0; i < outObjects.size(); ++i)
+//	//{
+//	//	float rot = 0.05f * (i % 30) - 10;
+//	//	outObjects[i].rotateZ(0.05f);
+//	//}
+//}
 
 
 //void placeMinerals(vector<shared_ptr<Minerals>>& minerals) {

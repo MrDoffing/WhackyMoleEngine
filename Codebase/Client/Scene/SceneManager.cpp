@@ -424,27 +424,6 @@ void SceneManager::updateDecorDestruction()
 	}
 }
 
-void SceneManager::updateNetworkMinerals()
-{
-	std::vector<NetShared::MineralDamage>* mineralEvents = &Client::getInstance()->m_receivedMineralDamage;
-	const std::vector<std::shared_ptr<Mineral>>* minerals = m_scene.getGameObjects<Mineral>();
-
-	const ClientID clientId = Client::getInstance()->getClientId();
-	for (const auto& mineralEvent : *mineralEvents)
-	{
-		auto found = std::ranges::find_if(*minerals, [mineralEvent, clientId](std::shared_ptr<Mineral> mineral) {
-			return mineral->getNetworkId() == mineralEvent.mineralId
-				&& mineralEvent.playerId != clientId;
-			});
-		if (found != minerals->end())
-		{
-			(*found)->takeDamage(mineralEvent.dmg, true);
-		}
-	}
-
-	mineralEvents->clear();
-}
-
 Scene& SceneManager::getScene()
 {
 	return m_scene;
@@ -484,28 +463,24 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 		Graphics::getInstance()->getCamera(0).setPosition(float3(lobbySettings.mapsize * 0.5f, lobbySettings.mapsize * 0.5f, -5));
 
 	// mineral generation and placement
-	int nrOfMinerals = lobbySettings.mineralDensity * int(lobbySettings.mapsize);
-
-	std::vector<std::shared_ptr<Mineral>> tempMinerals(nrOfMinerals);
-	for (int i = 0; i < nrOfMinerals; i++)
-	{
-		tempMinerals[i] = m_scene.createGameObject<Mineral>();
-		tempMinerals[i]->setNetworkId(m_mineralNetIDCount++);
-	}
-	MineralPlacer::placeMinerals(*m_scene.m_mc.get(), nrOfMinerals, tempMinerals);
-	for (int i = 0; i < tempMinerals.size(); i++)
-	{
-		//float3 rgbColor = 1.25f * Normalize(m_scene.m_mc->sampleTerrainColor(tempMinerals[i]->getPosition()));
-		float3 rgbColor = m_scene.m_mc->sampleTerrainColor(tempMinerals[i]->getPosition());
-		rgbColor.x = Clamp<float>(rgbColor.x, 0, 1);
-		rgbColor.y = Clamp<float>(rgbColor.y, 0, 1);
-		rgbColor.z = Clamp<float>(rgbColor.z, 0, 1);
-		float3 hsvColor = rgb2hsv(rgbColor);
-		float3 mineralColor = hsv2rgb(float3(hsvColor.x, 0.9f, hsvColor.z));
-		float3 lightColor = hsv2rgb(float3(hsvColor.x, 0.6f, hsvColor.z));
-		tempMinerals[i]->setColor(mineralColor);
-		tempMinerals[i]->setLightColor(lightColor);
-		//tempMinerals[i]->setColor(m_scene.m_mc->sampleTerrainColor(tempMinerals[i]->getPosition()));
+	if (Client::getInstance()->getGameConnectionType() == GameConnectionType::Host) {
+		int nrOfMinerals = lobbySettings.mineralDensity * int(lobbySettings.mapsize);
+		std::vector<MineralPlacer::MineralInitializer> mineralInitializers = MineralPlacer::placeMinerals(*m_scene.m_mc.get(), nrOfMinerals);
+		for (int i = 0; i < mineralInitializers.size(); i++)
+		{
+			const MineralPlacer::MineralInitializer& mineralData = mineralInitializers[i];
+			std::shared_ptr<GameObject> mineral = m_scene.createNetworkGameObject(Scene::NetworkClass::NOT_Mineral);
+			Mineral* mineralObj = static_cast<Mineral*>(mineral.get());
+			Mineral::InitParams params;
+			params.position = mineralInitializers[i].transform.getPosition();
+			params.rotation = mineralInitializers[i].transform.getRotation();
+			params.scale = mineralInitializers[i].transform.getScale();
+			params.mineralColor = mineralInitializers[i].mineralColor;
+			params.lightColor = mineralInitializers[i].lightColor;
+			params.setIndex = mineralInitializers[i].setIndex;
+			params.damage = mineralInitializers[i].damage;
+			mineralObj->init(params);
+		}
 	}
 
 	// decorative objects generation and placement
@@ -885,7 +860,6 @@ void SceneManager::update(double dt)
 	updateEnemies(dt);
 	updateDrops();
 	updatePowerups(dt);
-	updateNetworkMinerals();
 	updateDecorDestruction();
 	Profiler::stop();
 
@@ -1233,27 +1207,22 @@ void SceneManager::startBenchmark()
 	std::ranges::for_each(*m_scene.getGameObjects<DecorationObject>(), lamdaMarkForDeletion);
 
 	int nrOfMinerals = 8 * NR_OF_MINERALS_PER_PLAYER;
-	std::vector<std::shared_ptr<Mineral>> tempMinerals(nrOfMinerals);
-	for (int i = 0; i < nrOfMinerals; i++)
+	std::vector<MineralPlacer::MineralInitializer> mineralInitializers = MineralPlacer::placeMinerals(*m_scene.m_mc.get(), nrOfMinerals);
+	std::vector<Mineral*> tempMinerals;
+	tempMinerals.resize(mineralInitializers.size());
+	for (int i = 0; i < mineralInitializers.size(); i++)
 	{
-		tempMinerals[i] = m_scene.createGameObject<Mineral>();
-		tempMinerals[i]->setNetworkId(m_mineralNetIDCount++);
-	}
-	MineralPlacer::placeMinerals(*m_scene.m_mc.get(), nrOfMinerals, tempMinerals);
-	for (int i = 0; i < tempMinerals.size(); i++)
-	{
-		//float3 rgbColor = 1.25f * Normalize(m_scene.m_mc->sampleTerrainColor(tempMinerals[i]->getPosition()));
-		float3 rgbColor = m_scene.m_mc->sampleTerrainColor(tempMinerals[i]->getPosition());
-		rgbColor.x = Clamp<float>(rgbColor.x, 0, 1);
-		rgbColor.y = Clamp<float>(rgbColor.y, 0, 1);
-		rgbColor.z = Clamp<float>(rgbColor.z, 0, 1);
-		float3 hsvColor = rgb2hsv(rgbColor);
-		float3 mineralColor = hsv2rgb(float3(hsvColor.x, 0.9f, hsvColor.z));
-		float3 lightColor = hsv2rgb(float3(hsvColor.x, 0.6f, hsvColor.z));
-		tempMinerals[i]->setColor(mineralColor);
-		tempMinerals[i]->setLightColor(lightColor);
-		//tempMinerals[i]->setColor(m_scene.m_mc->sampleTerrainColor(tempMinerals[i]->getPosition()));
-
+		std::shared_ptr<GameObject> obj = m_scene.createNetworkGameObject(Scene::NOT_Mineral);
+		tempMinerals[i] = static_cast<Mineral*>(obj.get());
+		Mineral::InitParams params;
+		params.position = mineralInitializers[i].transform.getPosition();
+		params.rotation = mineralInitializers[i].transform.getRotation();
+		params.scale = mineralInitializers[i].transform.getScale();
+		params.mineralColor = mineralInitializers[i].mineralColor;
+		params.lightColor = mineralInitializers[i].lightColor;
+		params.setIndex = mineralInitializers[i].setIndex;
+		params.damage = mineralInitializers[i].damage;
+		tempMinerals[i]->init(params);
 	}
 
 	// decorative objects generation and placement

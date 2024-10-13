@@ -168,6 +168,25 @@ void Mineral::_update(double dt)
 	m_light.draw();
 }
 
+void Mineral::onInternalMessage(int type, DataStream& message)
+{
+	Message msgType = (Message)type;
+	switch (msgType)
+	{
+	case Mineral::Message::Init: {
+
+		InitParams params;
+		message >> params;
+		init(params);
+	}	break;
+	case Mineral::Message::Damage:
+		float damage;
+		message >> damage;
+		takeDamage(damage, true);
+		break;
+	}
+}
+
 // Temporary function to set hitbox to correct place untile Euler to Quaternian convertion is fixed.
 // If Mineral rotation or position is changed after hitbox is created it will most likly be wrong.
 void Mineral::setHitbox()
@@ -227,16 +246,6 @@ PointLight& Mineral::getLight()
 	return m_light;
 }
 
-void Mineral::setNetworkId(NetworkID id)
-{
-	m_networkId = id;
-}
-
-NetworkID Mineral::getNetworkId() const
-{
-	return m_networkId;
-}
-
 int Mineral::getRemainingShards() const
 {
 	float healthFactor = (float)m_health / m_maxHealth;
@@ -254,7 +263,7 @@ void Mineral::spawnShards(int shardsToSpawn)
 		shardTransform.setPosition(getPosition() + getForward() * 0.01f);
 		shardTransform.lookTo(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
 		shardTransform.setScale(float3(1.f) * 1.5f);
-		MineralShard* shardPtr = (MineralShard*)getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Shard, 
+		MineralShard* shardPtr = (MineralShard*)getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Shard,
 			shardTransform.getPosition(), shardTransform.getRotation(), shardTransform.getScale()).get();
 		shardPtr->init(m_particleMeshName, m_color);
 		float3 force = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
@@ -266,7 +275,7 @@ void Mineral::spawnShards(int shardsToSpawn)
 
 // Full damage procedure including sound, particles and model
 // Returns: amount of points the damage would give
-int Mineral::takeDamage(int damage, bool networkDamage)
+int Mineral::takeDamage(float damage, bool networkDamage)
 {
 	const int shardPre = getRemainingShards();
 
@@ -282,8 +291,12 @@ int Mineral::takeDamage(int damage, bool networkDamage)
 	shake();
 	damageMineralModel(damage);
 
-	if (!networkDamage)
-		Client::getInstance()->dealDamageToMineral(m_networkId, damage);
+	if (!networkDamage) {
+		ClientToServer::NetworkMessageDestination destination = (isHost() ? ClientToServer::Clients : ClientToServer::Host);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Damage, destination);
+		msg << damage;
+		msg.send();
+	}
 
 	// On Death
 	if (m_health <= 0) // on death
@@ -328,7 +341,7 @@ int Mineral::takeDamage(int damage, bool networkDamage)
 	return shardPre - shardPost;
 }
 
-int Mineral::takeDamageAndSpawnShards(int damage, bool networkDamage)
+int Mineral::takeDamageAndSpawnShards(float damage, bool networkDamage)
 {
 	const int nrShards = takeDamage(damage, networkDamage);
 	spawnShards(nrShards);
@@ -337,7 +350,7 @@ int Mineral::takeDamageAndSpawnShards(int damage, bool networkDamage)
 
 // Only applies damage and updates model. 
 // comment: Mostly private use. Also used by mineralplacer for pre-damage. You probably want TakeDamage
-void Mineral::damageMineralModel(int damage)
+void Mineral::damageMineralModel(float damage)
 {
 	m_health = Clamp<float>(m_health - damage, 0, m_maxHealth); // reduce health
 	float healthFactor = (float)m_health / m_maxHealth;
@@ -378,6 +391,26 @@ void Mineral::shake()
 	m_shakeIntensity = 0.15f;
 	m_shakeDuration = 0.2f;
 	m_shakeFade = m_shakeDuration * 0.9f;
+}
+
+void Mineral::init(const InitParams& params)
+{
+	setPosition(params.position);
+	setRotation(params.rotation);
+	setScale(params.scale);
+	setColor(params.mineralColor);
+	setLightColor(params.lightColor);
+	setModelDestructionSteps(s_mineralSets[params.setIndex]);
+	setParticleMesh(s_mineralParticles[params.setIndex]);
+	setHitbox();
+	initLight();
+	takeDamage(params.damage);
+
+	if (isHost()) {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Init, ClientToServer::Clients);
+		msg << params;
+		msg.send();
+	}
 }
 
 void Mineral::imgui_edit()

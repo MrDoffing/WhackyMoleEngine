@@ -152,6 +152,9 @@ std::shared_ptr<GameObject> Scene::createObjectFromNetworkClass(NetworkClass net
 	case NetworkClass::NOT_Hotspot:
 		obj = std::make_shared<MineralHotspot>();
 		break;
+	case NetworkClass::NOT_Mineral :
+		obj = std::make_shared<Mineral>();
+		break;
 	case NetworkClass::NOT_Shard:
 		obj = std::make_shared<MineralShard>();
 		break;

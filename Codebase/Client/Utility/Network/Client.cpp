@@ -229,18 +229,18 @@ void Client::dealDamageToPlayer(ClientID id, float dmg, ClientID sourceID, NetSh
 	}
 }
 
-void Client::dealDamageToMineral(NetworkID id, int dmg)
-{
-	if (m_gameState != ClientGameState::offline)
-	{
-		NetShared::MineralDamage mde;
-		mde.playerId = getClientId();
-		mde.mineralId = id;
-		mde.dmg = dmg;
-
-		sendLobbyMessage(ClientToServer::LobbyMessage::Mineral, mde);
-	}
-}
+//void Client::dealDamageToMineral(NetworkID id, int dmg)
+//{
+//	if (m_gameState != ClientGameState::offline)
+//	{
+//		NetShared::MineralDamage mde;
+//		mde.playerId = getClientId();
+//		mde.mineralId = id;
+//		mde.dmg = dmg;
+//
+//		sendLobbyMessage(ClientToServer::LobbyMessage::Mineral, mde);
+//	}
+//}
 
 std::queue<DataStream>* Client::getObjectMessageQueue(NetworkID networkID, NetworkObjectAllocation::Enum allocationType)
 {
@@ -445,13 +445,13 @@ void Client::onMessage(int id, DataStream receivedPacket)
 	}
 	else if (type == ServerToClient::packageType::Mineral)
 	{
-		std::vector<NetShared::MineralDamage> vec;
-		receivedPacket >> vec;
+		//std::vector<NetShared::MineralDamage> vec;
+		//receivedPacket >> vec;
 
-		for (int i = 0; i < vec.size(); i++)
-		{
-			m_receivedMineralDamage.push_back(vec.at(i));
-		}
+		//for (int i = 0; i < vec.size(); i++)
+		//{
+		//	m_receivedMineralDamage.push_back(vec.at(i));
+		//}
 	}
 	else if (type == ServerToClient::packageType::Drop)
 	{
@@ -634,12 +634,12 @@ void Client::onMessage(int id, DataStream receivedPacket)
 	}
 	else if (type == ServerToClient::packageType::History)
 	{
-		std::cout << "History\n";
-		std::vector<NetShared::MineralDamage> minVec;
-		receivedPacket >> minVec;
+		//std::cout << "History\n";
+		//std::vector<NetShared::MineralDamage> minVec;
+		//receivedPacket >> minVec;
 
-		for (int i = 0; i < minVec.size(); i++)
-			m_receivedMineralDamage.push_back(minVec.at(i));
+		//for (int i = 0; i < minVec.size(); i++)
+		//	m_receivedMineralDamage.push_back(minVec.at(i));
 	}
 	else if (type == ServerToClient::packageType::LeaveLobby)
 	{

@@ -163,7 +163,7 @@ public:
 	void addScore(ClientID clientIdClaimer, int score);
 	void startDigAnimation();
 	void dealDamageToPlayer(ClientID id, float dmg, ClientID sourceID, NetShared::DamageType damageType, float3 knockback);
-	void dealDamageToMineral(NetworkID id, int dmg);
+	//void dealDamageToMineral(NetworkID id, int dmg);
 	void addHealth(float health);
 	void depositMinerals(ClientID cidClaimer, int bankId, int nrOfMinerals);
 	void createDrop(ClientID clientId, float3 pos, int score);
@@ -312,9 +312,6 @@ public:
 
 	//Deque of animations to be played
 	//std::shared_ptr<std::deque<NetShared::AnimationEvent>> m_animationEvents;
-
-	//Vector with information about minerals that have taken damage
-	std::vector<NetShared::MineralDamage> m_receivedMineralDamage;
 
 	//If the game has teams in it
 	bool m_teams = false;
