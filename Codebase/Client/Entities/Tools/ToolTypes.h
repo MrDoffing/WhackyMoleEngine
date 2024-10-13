@@ -2,6 +2,7 @@
 
 enum class ExplosionToolType : UINT8 {
 	Dynamite,
+	DetonableSticky,
 	RocketLauncher,
 	MagneticBomb,
 	LENGTH
@@ -17,6 +18,7 @@ enum class MeleeToolType : UINT8 {
 enum class MovementToolType : UINT8 {
 	Grapple,
 	Jetpack,
+	RocketJump,
 	LENGTH
 };
 

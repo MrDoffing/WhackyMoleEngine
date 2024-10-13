@@ -436,6 +436,7 @@ private:
 	std::shared_ptr<PlainSquare> m_explosionRect;
 	std::shared_ptr<PlainSquare> m_meleeRect;
 	std::shared_ptr<PlainSquare> m_movementRect;
+	std::shared_ptr<PlainSquare> m_scannerRect;
 	int m_selectedCategory = 0;
 
 	// Color/Team Selection

@@ -176,7 +176,7 @@ void StickyThrower::reset()
 }
 
 StickyThrower::StickyThrower()
-	: ExplosionTool(ExplosionToolType::LENGTH)
+	: ExplosionTool(ExplosionToolType::DetonableSticky)
 {
 	// update loadout quick view with info
 	SupplyLoadoutQuickViewEvent event;

@@ -82,9 +82,9 @@ std::unique_ptr<MovementTool> CreateMovementTool(MovementToolType toolType, Char
 	case MovementToolType::Jetpack:
 		toolPtr = std::make_unique<JetpackTool>(controller, playerState);
 		break;
-		//case MovementToolType::RocketJump:
-		//	toolPtr = std::make_unique<GrappleTool>(controller, playerState);
-		//	break;
+	case MovementToolType::RocketJump:
+		toolPtr = std::make_unique<GrappleTool>(controller, playerState);
+		break;
 	}
 
 	return toolPtr;

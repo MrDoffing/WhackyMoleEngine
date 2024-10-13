@@ -323,9 +323,9 @@ void LobbyUIState::updateSetupTab_loadout(double dt)
 	if (updateToolSelectors(m_toolSelectors_movement, selectionIndex)) {
 		info.m_movementToolType = (MovementToolType)selectionIndex;
 	}
-	//if (updateToolSelectors(m_toolSelectors_scanner, selectionIndex)) {
-	//	info.m_scannerToolType = (ScannerToolType)selectionIndex;
-	//}
+	if (updateToolSelectors(m_toolSelectors_scanner, selectionIndex)) {
+		info.m_scannerToolType = (ScannerToolType)selectionIndex;
+	}
 
 	if (Controls::usingGamePad())
 	{
@@ -338,59 +338,79 @@ void LobbyUIState::updateSetupTab_loadout(double dt)
 				m_explosionRect->setVisibility(true);
 				m_meleeRect->setVisibility(false);
 				m_movementRect->setVisibility(false);
+				m_scannerRect->setVisibility(false);
 			}
 			if (m_selectedCategory == 1)
 			{
 				m_explosionRect->setVisibility(false);
 				m_meleeRect->setVisibility(true);
 				m_movementRect->setVisibility(false);
+				m_scannerRect->setVisibility(false);
 			}
 			if (m_selectedCategory == 2)
 			{
 				m_explosionRect->setVisibility(false);
 				m_meleeRect->setVisibility(false);
 				m_movementRect->setVisibility(true);
+				m_scannerRect->setVisibility(false);
+			}
+			if (m_selectedCategory == 3)
+			{
+				m_explosionRect->setVisibility(false);
+				m_meleeRect->setVisibility(false);
+				m_movementRect->setVisibility(false);
+				m_scannerRect->setVisibility(true);
 			}
 		}
 		if (GP::getInstance()->gamePadPressed(GamePadButton::D_DOWN))
 		{
-			m_selectedCategory = min(m_selectedCategory + 1, 2);
+			m_selectedCategory = min(m_selectedCategory + 1, 3);
 			if (m_selectedCategory == 0)
 			{
 				m_explosionRect->setVisibility(true);
 				m_meleeRect->setVisibility(false);
 				m_movementRect->setVisibility(false);
+				m_scannerRect->setVisibility(false);
 			}
 			if (m_selectedCategory == 1)
 			{
 				m_explosionRect->setVisibility(false);
 				m_meleeRect->setVisibility(true);
 				m_movementRect->setVisibility(false);
+				m_scannerRect->setVisibility(false);
 			}
 			if (m_selectedCategory == 2)
 			{
 				m_explosionRect->setVisibility(false);
 				m_meleeRect->setVisibility(false);
 				m_movementRect->setVisibility(true);
+				m_scannerRect->setVisibility(false);
+			}
+			if (m_selectedCategory == 3)
+			{
+				m_explosionRect->setVisibility(false);
+				m_meleeRect->setVisibility(false);
+				m_movementRect->setVisibility(false);
+				m_scannerRect->setVisibility(true);
 			}
 		}
 		if (GP::getInstance()->gamePadPressed(GamePadButton::D_RIGHT))
 		{
 			if (m_selectedCategory == 0)
 			{
-				selectedOption = min(getSelected(m_toolSelectors_explosion) + 1, 2);
+				selectedOption = min(getSelected(m_toolSelectors_explosion) + 1, (int)ExplosionToolType::LENGTH - 1);
 				selectInSelectors(m_toolSelectors_explosion, selectedOption);
 				info.m_explosionToolType = (ExplosionToolType)selectedOption;
 			}
 			if (m_selectedCategory == 1)
 			{
-				selectedOption = min(getSelected(m_toolSelectors_melee) + 1, 2);
+				selectedOption = min(getSelected(m_toolSelectors_melee) + 1, (int)MeleeToolType::LENGTH - 1);
 				selectInSelectors(m_toolSelectors_melee, selectedOption);
 				info.m_meleeToolType = (MeleeToolType)selectedOption;
 			}
 			if (m_selectedCategory == 2)
 			{
-				selectedOption = min(getSelected(m_toolSelectors_movement) + 1, 1);
+				selectedOption = min(getSelected(m_toolSelectors_movement) + 1, (int)MovementToolType::LENGTH - 1);
 				selectInSelectors(m_toolSelectors_movement, selectedOption);
 				info.m_movementToolType = (MovementToolType)selectedOption;
 			}
@@ -422,6 +442,7 @@ void LobbyUIState::updateSetupTab_loadout(double dt)
 		m_explosionRect->setVisibility(false);
 		m_meleeRect->setVisibility(false);
 		m_movementRect->setVisibility(false);
+		m_scannerRect->setVisibility(false);
 	}
 }
 
@@ -910,7 +931,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 					// Tools
 					auto& selectors = m_toolSelectors_explosion;
 					std::wstring toolNames[(UINT8)ExplosionToolType::LENGTH] = {
-						L"Dynamite", L"Rocket", L"Magnetic Bomb"
+						L"Dynamite", L"Detonable", L"Rocket", L"Magnetic Bomb"
 					};
 
 					// Parameters
@@ -984,7 +1005,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 					// Tools
 					auto& selectors = m_toolSelectors_movement;
 					std::wstring toolNames[(UINT8)MovementToolType::LENGTH] = {
-						L"Grapple", L"Jetpack"
+						L"Grapple", L"Jetpack", L"RocketJump"
 					};
 					for (size_t i = 0; i < selectors.size(); i++)
 					{
@@ -999,12 +1020,19 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 					std::shared_ptr<UIGroup> toolGroup = std::make_shared<UIGroup>();
 					toolGroup->setTranslation(-sectionSize.x / 2 + 25.f, 120 + (115 + 30) * 3);
 					loadoutTab_content->addChild(toolGroup);
-					//{ // Title
-					//	float2 size(270, 30);
-					//	float2 pos = float2(0, 0);
-					//	std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, L"Scanner Tool");
-					//	toolGroup->addChild(text);
-					//}
+					{ // Title
+						float2 size(270, 30);
+						float2 pos = float2(0, 0);
+						std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, L"Scanner Tool");
+						toolGroup->addChild(text);
+						m_scannerRect = std::make_shared<PlainSquare>(GridPosition(float2(-8, -10), float2(340, 135), HorAlign::Left, VerAlign::Top));
+						m_scannerRect->setOutlineRender(true);
+						m_scannerRect->setOpacity(0.f);
+						m_scannerRect->setRoundness(4.f);
+						m_scannerRect->setVisibility(false);
+						m_scannerRect->setSkew(float2(-5.f, 0));
+						toolGroup->addChild(m_scannerRect);
+					}
 					// Tools
 					auto& selectors = m_toolSelectors_scanner;
 					std::wstring toolNames[(UINT8)ScannerToolType::LENGTH] = {
@@ -1016,7 +1044,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 						float2 size(100, 75);
 						std::shared_ptr<ToolSelector> toolShape = std::make_shared<ToolSelector>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), toolNames[i]);
 						selectors[i] = toolShape;
-						//toolGroup->addChild(toolShape);
+						toolGroup->addChild(toolShape);
 					}
 				}
 			}
