@@ -424,7 +424,7 @@ void LobbyListUIState::update(double dt)
 		int lobbySelection = m_serverList_scrollableList->getSelectedIndex();
 		bool joinVisibility = (lobbySelection != -1 && m_lobbyListItems[lobbySelection]->getlobbyInfo().inLobby);
 		m_serverList_joinButton->setVisibility(joinVisibility);
-		m_serverList_joinButtonSymbol->setVisibility(joinVisibility);
+		m_serverList_joinButtonSymbol->setVisibility(joinVisibility && Controls::usingGamePad());
 		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
 			m_serverList_joinButton->setGamepadDown(true);
 		if (m_serverList_joinButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::A)) {
@@ -492,6 +492,7 @@ void LobbyListUIState::update(double dt)
 		// create button
 		bool mayCreateLobby = (m_lobbyCreationInfo.name.length() > 0);
 		m_lobbyCreation_createButton->setVisibility(mayCreateLobby);
+		m_lobbyCreation_createButtonSymbol->setVisibility(mayCreateLobby && Controls::usingGamePad());
 		if (GP::getInstance()->gamePadPressed(GamePadButton::X))
 			m_lobbyCreation_createButton->setGamepadDown(true);
 		if (m_lobbyCreation_createButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::X)) {

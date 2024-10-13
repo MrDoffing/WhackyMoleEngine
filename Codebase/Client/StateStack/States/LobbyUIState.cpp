@@ -1146,7 +1146,7 @@ void LobbyUIState::update(double dt)
 	// update ready button
 	if (Client::getInstance()->m_clientType == ClientPlayerType::Player) {
 		m_readyButton->setVisibility(true);
-		m_readyButtonSymbol->setVisibility(true);
+		m_readyButtonSymbol->setVisibility(Controls::usingGamePad());
 	}
 	else {
 		m_readyButton->setVisibility(false);
