@@ -1349,7 +1349,7 @@ void LobbyUIState::update(double dt)
 	{
 		float2 mp((float)IO::get()->getMouseCoordinates().x, (float)IO::get()->getMouseCoordinates().y);
 		float triggerRegionWidth = m_setupTabSectionSize.x + 160.f;
-		m_setupTab_isOpen = true;// (mp.x > 0 && mp.x < triggerRegionWidth); // if mouse within setting region
+		m_setupTab_isOpen = Controls::usingGamePad() || (mp.x > 0 && mp.x < triggerRegionWidth); // if mouse within setting region
 
 		m_setupTab_anim_timer = Clamp(m_setupTab_anim_timer + (float)dt * (m_setupTab_isOpen ? 1.0f : -1.0f), 0.0f, m_setupTab_anim_duration);
 		float anim = m_setupTab_anim_timer / m_setupTab_anim_duration;
