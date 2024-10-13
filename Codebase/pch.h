@@ -4,7 +4,7 @@
 // Therefore most libraries will be put here, currently it is sorted in alphabetical order.
 
 // Development mode, if true ImGui, ErrorLogger, TestingState and god mode will be enabled
-#define DEV_MODE false
+#define DEV_MODE true
 
 #define _SILENCE_ALL_CXX20_DEPRECATION_WARNINGS // Fixed errors produced after converting project to C++20
 
