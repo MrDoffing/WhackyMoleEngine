@@ -83,7 +83,7 @@ void PostMatchScoreState::initScoreboard(std::array<ServerToClient::ScoreBoardEn
 			}
 		}
 
-		sectionSize = float2(660.f + 20.f, ((int)teamEntries.size() + nrOfPlayers) * (50.f + itemStep) - itemStep + ((int)teamEntries.size() - 1) * teamStep);
+		sectionSize = float2(770.f + 20.f, ((int)teamEntries.size() + nrOfPlayers) * (50.f + itemStep) - itemStep + ((int)teamEntries.size() - 1) * teamStep);
 	}
 	else {
 		// sort scoreboard
@@ -113,7 +113,7 @@ void PostMatchScoreState::initScoreboard(std::array<ServerToClient::ScoreBoardEn
 					animatedObjectsCopy[i]->detachFromParent();
 			}
 		}
-		sectionSize = float2(660.f + 20.f, 50.f * MAX_PLAYERS_LOBBY + itemStep * (MAX_PLAYERS_LOBBY - 1));
+		sectionSize = float2(770.f + 20.f, 50.f * MAX_PLAYERS_LOBBY + itemStep * (MAX_PLAYERS_LOBBY - 1));
 	}
 	setupBackgroundPanel(sectionSize);
 	m_scoreboardPanelContent->setTranslation(-sectionSize.x / 2, -sectionSize.y / 2);
@@ -141,8 +141,8 @@ void PostMatchScoreState::setupBackgroundPanel(float2 size)
 			HeaderInfo{L"Name", 250},
 			HeaderInfo{L"Score", 90},
 			HeaderInfo{L"Inventory", 140},
-			HeaderInfo{L"Kills", 90},
-			HeaderInfo{L"Deaths", 90}
+			HeaderInfo{L"Eliminations", 150},
+			HeaderInfo{L"Defeats", 140}
 		};
 		float headerXOffset = edgePadding + 10.f;
 		for (size_t i = 0; i < headers.size(); i++)
@@ -172,7 +172,7 @@ std::shared_ptr<UIGroup> PostMatchScoreState::createPlayerEntry(const ServerToCl
 
 	float edgePadding = 10.f;
 
-	float2 widgetSize(660 + edgePadding * 2, 50);
+	float2 widgetSize(770 + edgePadding * 2, 50);
 
 	{ // background (color)
 		float2 pos(0, 0);
@@ -189,8 +189,8 @@ std::shared_ptr<UIGroup> PostMatchScoreState::createPlayerEntry(const ServerToCl
 		250,	// name
 		90,		// score
 		140,	// inventory
-		90,		// kills
-		90		// deaths
+		150,	// kills
+		140		// deaths
 	};
 	float headerXOffset = edgePadding;
 	for (size_t i = 0; i < (uint8_t)ScoreboardElements::LENGTH; i++)
@@ -235,7 +235,7 @@ std::shared_ptr<UIGroup> PostMatchScoreState::createTeamHeaderEntry(const TeamEn
 
 	const float itemStep = 5.f;
 
-	float2 widgetSize(660 + horizontalEdgePadding * 2, 50);
+	float2 widgetSize(770 + horizontalEdgePadding * 2, 50);
 
 	{ // background (color)
 		float2 pos(0, 0);
@@ -260,8 +260,8 @@ std::shared_ptr<UIGroup> PostMatchScoreState::createTeamHeaderEntry(const TeamEn
 		250,	// name
 		90,		// score
 		140,	// inventory
-		90,		// kills
-		90		// deaths
+		150,	// kills
+		140		// deaths
 	};
 	float headerXOffset = horizontalEdgePadding;
 	for (size_t i = 0; i < (uint8_t)ScoreboardElements::LENGTH; i++)
@@ -344,8 +344,11 @@ void PostMatchScoreState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
 	// Back button
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
+	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
+		m_backButton->setGamepadDown(true);
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
 	{
+		m_backButton->setGamepadDown(false);
 		Client::getInstance()->m_gameState = ClientGameState::lobby;
 		pop_multi<MenuState>(false);
 	}

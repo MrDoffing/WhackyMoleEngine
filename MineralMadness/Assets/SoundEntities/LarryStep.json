@@ -1,8 +1,5 @@
 {
-	"culling" : 
-	{
-		"threshold" : 0.0099999997764825821
-	},
+	"culling" : null,
 	"effect" : 
 	{
 		"attenuation" : 
@@ -12,11 +9,11 @@
 				"max" : 1.0,
 				"maxEnd" : 0.0,
 				"min" : 0.0,
-				"minStart" : 5.0
+				"minStart" : 1.5
 			},
 			"func" : "NegativeExponential",
 			"offset" : 0.0,
-			"rolloff" : 0.80400002002716064
+			"rolloff" : 0.95899999141693115
 		},
 		"muffle" : 
 		{

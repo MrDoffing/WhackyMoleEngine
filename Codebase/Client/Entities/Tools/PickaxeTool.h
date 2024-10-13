@@ -8,13 +8,18 @@ class PickaxeTool : public MeleeTool
 private:
 	enum class State {
 		Idle,
-		Digging
+		Digging,
+		Throwing_Begin,
+		Throwing_Active,
+		Throwing_End,
 	};
 	enum class AnimationId {
 		Idle,
 		Dig1,
 		Dig2,
 		Dig3,
+		Throw,
+		Catch,
 		LENGTH
 	};
 	State m_state = State::Idle;
@@ -23,6 +28,8 @@ private:
 	bool m_digActionPressed = false;
 	DrawableAnimation m_animation;
 	float m_hitThresholdForAnimation = 10.f / 60.f; // hit is on 10:th frame. Animation is 60 hz.
+
+	InstanceID m_throwedPickaxe = INSTANCE_ID_NULL;
 
 private:
 	AnimationId getAnimationIdFromState(State state) const;
@@ -35,7 +42,7 @@ private:
 public:
 
 	/* Public ExplosionTool Interface */
-	void onEquipped() override {}
+	void onEquipped() override;
 	void onUnequipped() override;
 	bool isActive() const override;
 	void updateInteraction(double dt) override;

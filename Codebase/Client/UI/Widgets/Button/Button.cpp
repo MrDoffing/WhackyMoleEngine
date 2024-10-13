@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Button.h"
 #include "GamePadHandler.h"
+#include "Controls.h"
 
 std::unique_ptr<Sound> Button::m_hover;
 std::unique_ptr<Sound> Button::m_click;
@@ -12,6 +13,8 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 	this->m_renderRounded = true;
 	this->m_renderDropShadow = true;
 	this->m_hovering = false;
+	this->m_gamepadDown = false;
+	this->m_gamepadHover = false;
 
 	if (m_hover.get() == nullptr) {
 		m_hover = std::make_unique<Sound>();
@@ -73,7 +76,7 @@ bool Button::checkMouseHover()
 
 bool Button::checkMouseClick()
 {
-	bool isHovering = checkMouseHover();
+	bool isHovering = checkMouseHover() && !Controls::usingGamePad();
 	if (!m_hovering && isHovering)
 	{
 		this->m_hover->play();
@@ -82,7 +85,7 @@ bool Button::checkMouseClick()
 
 	// Player clicked the button once and now released it,
 	// Player has clicked the button
-	if ((IO::get()->mouseReleased(IO::MouseButton::LEFT) || GP::getInstance()->gamePadReleased(GamePadButton::A)) && isHovering && m_clicked)
+	if ((IO::get()->mouseReleased(IO::MouseButton::LEFT) /*|| GP::getInstance()->gamePadReleased(GamePadButton::A)*/) && isHovering && m_clicked)
 	{
 		this->m_click->play();
 		this->m_clicked = false;
@@ -90,13 +93,13 @@ bool Button::checkMouseClick()
 	}
 	// Player clicked the button put released it somewhere else,
 	// Player did not push the button
-	else if ((IO::get()->mouseReleased(IO::MouseButton::LEFT) || GP::getInstance()->gamePadReleased(GamePadButton::A)) && !isHovering)
+	else if ((IO::get()->mouseReleased(IO::MouseButton::LEFT) /*|| GP::getInstance()->gamePadReleased(GamePadButton::A)*/) && !isHovering)
 	{
 		m_clicked = false;
 	}
 	// Player is only holding down the button,
 	// That does not mean they have clicked on it
-	else if ((IO::get()->mousePressed(IO::MouseButton::LEFT) || GP::getInstance()->gamePadPressed(GamePadButton::A)) && isHovering)
+	else if ((IO::get()->mousePressed(IO::MouseButton::LEFT) /*|| GP::getInstance()->gamePadPressed(GamePadButton::A)*/) && isHovering)
 	{
 		m_clicked = true;
 	}
@@ -189,6 +192,20 @@ void Button::setButtonOutlineThickness(float thickness)
 	this->m_buttonOutlineThickness = thickness;
 }
 
+void Button::setGamepadDown(bool gpDown)
+{
+	m_gamepadDown = gpDown;
+	if (gpDown)
+		this->m_hover->play();
+}
+
+void Button::setGamepadHover(bool gpHover)
+{
+	m_gamepadHover = gpHover;
+	if (gpHover)
+		this->m_hover->play();
+}
+
 AbsolutePosition Button::getPosition()
 {
 	return this->m_gridPosition.getAbsolutePosition();
@@ -251,7 +268,7 @@ void Button::draw(const D2D1::Matrix3x2F& transform)
 		m_textShadowColor.getHoverColor(),
 		m_textShadowColor.getClickColor()
 	};
-	ButtonState buttonState = (m_clicked ? ButtonState::Clicked : (m_hovering ? ButtonState::Hovered : ButtonState::Default));
+	ButtonState buttonState = (m_clicked ? ButtonState::Clicked : (m_hovering ? ButtonState::Hovered : (m_gamepadDown ? ButtonState::Clicked : (m_gamepadHover ? ButtonState::Hovered : ButtonState::Default))));
 
 	// Render based on the set colors
 	if (m_renderRounded)

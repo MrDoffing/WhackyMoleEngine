@@ -1,8 +1,5 @@
 {
-	"culling" : 
-	{
-		"threshold" : 0.0099999997764825821
-	},
+	"culling" : null,
 	"effect" : 
 	{
 		"attenuation" : 
@@ -23,7 +20,7 @@
 	[
 		{
 			"pitch" : 1.0,
-			"sound" : "thruster",
+			"sound" : "jetpack_thruster_loop",
 			"volume" : 1.2000000476837158
 		}
 	],

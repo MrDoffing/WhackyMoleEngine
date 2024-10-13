@@ -153,7 +153,7 @@ void GP::update(double dt)
 		updateVibrations(dt);
 
 	//Control cursor with gamepad
-	m_mouseUpdateCounter += float(dt);
+	/*m_mouseUpdateCounter += float(dt);
 	if (m_mouseUpdateCounter > m_mouseUpdateInterval && IO::get()->getMouseMode() == DirectX::Mouse::MODE_ABSOLUTE)
 	{
 		float cursorSpeed = 1000.0f * m_mouseUpdateCounter;
@@ -161,7 +161,7 @@ void GP::update(double dt)
 		GetCursorPos(&cursorPos);
 		SetCursorPos(cursorPos.x + int(leftStickX() * cursorSpeed), cursorPos.y + int(leftStickY() * -cursorSpeed));
 		m_mouseUpdateCounter = 0.0f;
-	}
+	}*/
 
 	if (gamePadPressed(GamePadButton::A) || gamePadPressed(GamePadButton::B) || gamePadPressed(GamePadButton::X) || gamePadPressed(GamePadButton::Y))
 	{

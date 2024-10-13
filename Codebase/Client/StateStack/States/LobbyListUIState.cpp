@@ -214,6 +214,8 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 			m_serverList_joinButton->setButtonColor(UIPalette::Purple, UIPalette::Purple, UIPalette::Purple);
 			m_serverList_joinButton->setButtonOutlineColor(UIPalette::Transparent, UIPalette::White, UIPalette::CarrotOrange);
 			m_serverList_joinButton->setButtonOutlineThickness(2.5f);
+			m_serverList_joinButtonSymbol = std::make_shared<SVGLoader>(GridPosition(pos - float2(110, 0), size * 0.9f), L"Xbox_A.svg");
+			m_serverListSection->addChild(m_serverList_joinButtonSymbol);
 		}
 	}
 	// Lobby Creation
@@ -234,6 +236,9 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 			button->setButtonOutlineThickness(2.5f);
 			m_lobbyCreationSection->addChild(button);
 			m_lobbyCreation_createButton = button;
+			m_lobbyCreation_createButtonSymbol = std::make_shared<SVGLoader>(GridPosition(pos, size * 0.9f), L"Xbox_X.svg");
+			m_lobbyCreation_createButtonSymbol->setTranslation(sectionSize.x / 2 - 110, sectionSize.y + 50);
+			m_lobbyCreationSection->addChild(m_lobbyCreation_createButtonSymbol);
 		}
 		{ // Body Section
 			std::shared_ptr<UIGroup> bodySection = std::make_shared<UIGroup>();
@@ -380,8 +385,11 @@ void LobbyListUIState::update(double dt)
 		}
 	}
 
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
+	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
+		m_backButton->setGamepadDown(true);
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
 	{
+		m_backButton->setGamepadDown(false);
 		pop_one(false);
 	}
 
@@ -414,9 +422,14 @@ void LobbyListUIState::update(double dt)
 
 		// update join button
 		int lobbySelection = m_serverList_scrollableList->getSelectedIndex();
-		m_serverList_joinButton->setVisibility(lobbySelection != -1);
-		if (m_serverList_joinButton->checkMouseClick()) {
-			if (lobbySelection != -1) {
+		bool joinVisibility = (lobbySelection != -1 && m_lobbyListItems[lobbySelection]->getlobbyInfo().inLobby);
+		m_serverList_joinButton->setVisibility(joinVisibility);
+		m_serverList_joinButtonSymbol->setVisibility(joinVisibility && Controls::usingGamePad());
+		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+			m_serverList_joinButton->setGamepadDown(true);
+		if (m_serverList_joinButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::A)) {
+			m_serverList_joinButton->setGamepadDown(false);
+			if (joinVisibility) {
 				NetShared::LobbyInfo lobby = m_lobbyListItems[lobbySelection]->getlobbyInfo();
 				if (lobby.inLobby)
 					Client::getInstance()->joinLobby(lobby.lobbyId);
@@ -425,7 +438,14 @@ void LobbyListUIState::update(double dt)
 			}
 		}
 
+		if (Controls::usingGamePad() && m_serverList_scrollableList->getSelectedIndex() < 0)
+			m_serverList_scrollableList->setSelectedIndex(0);
+
 		m_serverList_scrollableList->updateInteraction();
+		if (GP::getInstance()->gamePadPressed(GamePadButton::D_UP))
+			m_serverList_scrollableList->setSelectedIndex(m_serverList_scrollableList->getSelectedIndex() - 1);
+		if (GP::getInstance()->gamePadPressed(GamePadButton::D_DOWN))
+			m_serverList_scrollableList->setSelectedIndex(m_serverList_scrollableList->getSelectedIndex() + 1);
 	}
 
 	// update Lobby Creation
@@ -472,7 +492,11 @@ void LobbyListUIState::update(double dt)
 		// create button
 		bool mayCreateLobby = (m_lobbyCreationInfo.name.length() > 0);
 		m_lobbyCreation_createButton->setVisibility(mayCreateLobby);
-		if (m_lobbyCreation_createButton->checkMouseClick()) {
+		m_lobbyCreation_createButtonSymbol->setVisibility(mayCreateLobby && Controls::usingGamePad());
+		if (GP::getInstance()->gamePadPressed(GamePadButton::X))
+			m_lobbyCreation_createButton->setGamepadDown(true);
+		if (m_lobbyCreation_createButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::X)) {
+			m_lobbyCreation_createButton->setGamepadDown(false);
 			if (mayCreateLobby)
 				Client::getInstance()->createLobby(m_lobbyCreationInfo);
 		}

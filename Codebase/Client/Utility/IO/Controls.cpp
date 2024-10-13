@@ -18,6 +18,7 @@ Controls::Controls()
 	m_defaultBindings[ControlFunction::INTERACT].m_keyboardKey = DirectX::Keyboard::Keys::F;
 	m_defaultBindings[ControlFunction::PAUSE].m_keyboardKey = DirectX::Keyboard::Keys::Escape;
 	m_defaultBindings[ControlFunction::SCOREBOARD].m_keyboardKey = DirectX::Keyboard::Keys::Tab;
+	m_defaultBindings[ControlFunction::CONTROLS_OVERVIEW].m_keyboardKey = DirectX::Keyboard::Keys::F1;
 
 	m_defaultBindings[ControlFunction::FORWARD].m_mouseButton = IO::MouseButton(-1);
 	m_defaultBindings[ControlFunction::BACKWARD].m_mouseButton = IO::MouseButton(-1);
@@ -32,6 +33,7 @@ Controls::Controls()
 	m_defaultBindings[ControlFunction::INTERACT].m_mouseButton = IO::MouseButton(-1);
 	m_defaultBindings[ControlFunction::PAUSE].m_mouseButton = IO::MouseButton(-1);
 	m_defaultBindings[ControlFunction::SCOREBOARD].m_mouseButton = IO::MouseButton(-1);
+	m_defaultBindings[ControlFunction::CONTROLS_OVERVIEW].m_mouseButton = IO::MouseButton(-1);
 
 	m_defaultBindings[ControlFunction::FORWARD].m_gamePadButton = GamePadButton::EMPTY;
 	m_defaultBindings[ControlFunction::BACKWARD].m_gamePadButton = GamePadButton::EMPTY;
@@ -39,13 +41,14 @@ Controls::Controls()
 	m_defaultBindings[ControlFunction::RIGHT].m_gamePadButton = GamePadButton::EMPTY;
 	m_defaultBindings[ControlFunction::JUMP].m_gamePadButton = GamePadButton::A;
 	m_defaultBindings[ControlFunction::GRAPPLE].m_gamePadButton = GamePadButton::LB;
-	m_defaultBindings[ControlFunction::SECONDARY].m_gamePadButton = GamePadButton::LT;
+	m_defaultBindings[ControlFunction::SECONDARY].m_gamePadButton = GamePadButton::RB;
 	m_defaultBindings[ControlFunction::PRIMARY].m_gamePadButton = GamePadButton::RT;
 	m_defaultBindings[ControlFunction::SCAN].m_gamePadButton = GamePadButton::RS;
-	m_defaultBindings[ControlFunction::ACTIVATEPOWERUP].m_gamePadButton = GamePadButton::RB;
-	m_defaultBindings[ControlFunction::INTERACT].m_gamePadButton = GamePadButton::X;
+	m_defaultBindings[ControlFunction::ACTIVATEPOWERUP].m_gamePadButton = GamePadButton::LT;
+	m_defaultBindings[ControlFunction::INTERACT].m_gamePadButton = GamePadButton::Y;
 	m_defaultBindings[ControlFunction::PAUSE].m_gamePadButton = GamePadButton::START;
-	m_defaultBindings[ControlFunction::SCOREBOARD].m_gamePadButton = GamePadButton::Y;
+	m_defaultBindings[ControlFunction::SCOREBOARD].m_gamePadButton = GamePadButton::D_UP;
+	m_defaultBindings[ControlFunction::CONTROLS_OVERVIEW].m_gamePadButton = GamePadButton::D_DOWN;
 
 	for (int i = 0; i < ControlFunction::NR_OF_CONTROLS; i++)
 	{

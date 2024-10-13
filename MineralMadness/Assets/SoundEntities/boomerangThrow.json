@@ -1,0 +1,48 @@
+{
+	"culling" : null,
+	"effect" : 
+	{
+		"attenuation" : 
+		{
+			"clamp" : null,
+			"func" : "NegativeExponential",
+			"offset" : 0.0,
+			"rolloff" : 0.0
+		},
+		"muffle" : 
+		{
+			"minPitch" : 0.0,
+			"minVolume" : 0.0
+		}
+	},
+	"isLooping" : false,
+	"items" : 
+	[
+		{
+			"pitch" : 1.0,
+			"sound" : "swing_metal_01",
+			"volume" : 1.0
+		},
+		{
+			"pitch" : 1.0,
+			"sound" : "swing_metal_02",
+			"volume" : 1.0
+		},
+		{
+			"pitch" : 1.0,
+			"sound" : "swing_metal_03",
+			"volume" : 1.0
+		},
+		{
+			"pitch" : 1.0,
+			"sound" : "swing_metal_04",
+			"volume" : 1.0
+		},
+		{
+			"pitch" : 1.0,
+			"sound" : "swing_metal_05",
+			"volume" : 1.0
+		}
+	],
+	"timeOffset" : 0.0
+}

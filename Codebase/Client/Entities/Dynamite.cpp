@@ -389,6 +389,11 @@ void Dynamite::ignite(float detonationTime)
 	}
 }
 
+bool Dynamite::isIgnited() const
+{
+	return m_ignited;
+}
+
 void Dynamite::update(double dt)
 {
 	NetworkObjectIdentifier::collectMessages();

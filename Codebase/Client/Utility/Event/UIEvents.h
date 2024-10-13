@@ -126,3 +126,21 @@ struct MossQualityChangedEvent : TypedEvent<MossQualityChangedEvent>
 	};
 	MossQualitySetting mossQuality = MossQualitySetting::high;
 };
+
+struct SupplyLoadoutQuickViewEvent : TypedEvent<SupplyLoadoutQuickViewEvent>
+{
+	enum ToolControls {
+		MeleeTool,
+		ExplosiveTool,
+		MovementTool
+	};
+	ToolControls toolType = ToolControls::MeleeTool;
+	std::wstring toolName;
+	struct ControlSetupInfo {
+		std::wstring svgIcon;
+		std::wstring actionName;
+		int controls_controlFunction; // enum Controls::ControlFunction
+		std::wstring description;
+	};
+	std::vector<ControlSetupInfo> controlsInfo;
+};

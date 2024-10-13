@@ -326,6 +326,124 @@ void LobbyUIState::updateSetupTab_loadout(double dt)
 	if (updateToolSelectors(m_toolSelectors_scanner, selectionIndex)) {
 		info.m_scannerToolType = (ScannerToolType)selectionIndex;
 	}
+
+	if (Controls::usingGamePad())
+	{
+		int selectedOption = -1;
+		if (GP::getInstance()->gamePadPressed(GamePadButton::D_UP))
+		{
+			m_selectedCategory = max(m_selectedCategory - 1, 0);
+			if (m_selectedCategory == 0)
+			{
+				m_explosionRect->setVisibility(true);
+				m_meleeRect->setVisibility(false);
+				m_movementRect->setVisibility(false);
+				m_scannerRect->setVisibility(false);
+			}
+			if (m_selectedCategory == 1)
+			{
+				m_explosionRect->setVisibility(false);
+				m_meleeRect->setVisibility(true);
+				m_movementRect->setVisibility(false);
+				m_scannerRect->setVisibility(false);
+			}
+			if (m_selectedCategory == 2)
+			{
+				m_explosionRect->setVisibility(false);
+				m_meleeRect->setVisibility(false);
+				m_movementRect->setVisibility(true);
+				m_scannerRect->setVisibility(false);
+			}
+			if (m_selectedCategory == 3)
+			{
+				m_explosionRect->setVisibility(false);
+				m_meleeRect->setVisibility(false);
+				m_movementRect->setVisibility(false);
+				m_scannerRect->setVisibility(true);
+			}
+		}
+		if (GP::getInstance()->gamePadPressed(GamePadButton::D_DOWN))
+		{
+			m_selectedCategory = min(m_selectedCategory + 1, 3);
+			if (m_selectedCategory == 0)
+			{
+				m_explosionRect->setVisibility(true);
+				m_meleeRect->setVisibility(false);
+				m_movementRect->setVisibility(false);
+				m_scannerRect->setVisibility(false);
+			}
+			if (m_selectedCategory == 1)
+			{
+				m_explosionRect->setVisibility(false);
+				m_meleeRect->setVisibility(true);
+				m_movementRect->setVisibility(false);
+				m_scannerRect->setVisibility(false);
+			}
+			if (m_selectedCategory == 2)
+			{
+				m_explosionRect->setVisibility(false);
+				m_meleeRect->setVisibility(false);
+				m_movementRect->setVisibility(true);
+				m_scannerRect->setVisibility(false);
+			}
+			if (m_selectedCategory == 3)
+			{
+				m_explosionRect->setVisibility(false);
+				m_meleeRect->setVisibility(false);
+				m_movementRect->setVisibility(false);
+				m_scannerRect->setVisibility(true);
+			}
+		}
+		if (GP::getInstance()->gamePadPressed(GamePadButton::D_RIGHT))
+		{
+			if (m_selectedCategory == 0)
+			{
+				selectedOption = min(getSelected(m_toolSelectors_explosion) + 1, (int)ExplosionToolType::LENGTH - 1);
+				selectInSelectors(m_toolSelectors_explosion, selectedOption);
+				info.m_explosionToolType = (ExplosionToolType)selectedOption;
+			}
+			if (m_selectedCategory == 1)
+			{
+				selectedOption = min(getSelected(m_toolSelectors_melee) + 1, (int)MeleeToolType::LENGTH - 1);
+				selectInSelectors(m_toolSelectors_melee, selectedOption);
+				info.m_meleeToolType = (MeleeToolType)selectedOption;
+			}
+			if (m_selectedCategory == 2)
+			{
+				selectedOption = min(getSelected(m_toolSelectors_movement) + 1, (int)MovementToolType::LENGTH - 1);
+				selectInSelectors(m_toolSelectors_movement, selectedOption);
+				info.m_movementToolType = (MovementToolType)selectedOption;
+			}
+		}
+		if (GP::getInstance()->gamePadPressed(GamePadButton::D_LEFT))
+		{
+			if (m_selectedCategory == 0)
+			{
+				selectedOption = max(getSelected(m_toolSelectors_explosion) - 1, 0);
+				selectInSelectors(m_toolSelectors_explosion, selectedOption);
+				info.m_explosionToolType = (ExplosionToolType)selectedOption;
+			}
+			if (m_selectedCategory == 1)
+			{
+				selectedOption = max(getSelected(m_toolSelectors_melee) - 1, 0);
+				selectInSelectors(m_toolSelectors_melee, selectedOption);
+				info.m_meleeToolType = (MeleeToolType)selectedOption;
+			}
+			if (m_selectedCategory == 2)
+			{
+				selectedOption = max(getSelected(m_toolSelectors_movement) - 1, 0);
+				selectInSelectors(m_toolSelectors_movement, selectedOption);
+				info.m_movementToolType = (MovementToolType)selectedOption;
+			}
+		}
+	}
+	else
+	{
+		m_explosionRect->setVisibility(false);
+		m_meleeRect->setVisibility(false);
+		m_movementRect->setVisibility(false);
+		m_scannerRect->setVisibility(false);
+	}
 }
 
 LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
@@ -503,6 +621,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		m_readyButton->setButtonColor(UIPalette::Purple, UIPalette::Purple, UIPalette::Purple);
 		m_readyButton->setButtonOutlineColor(UIPalette::Transparent, UIPalette::White, UIPalette::CarrotOrange);
 		m_readyButton->setButtonOutlineThickness(2.5f);
+		m_readyButtonSymbol = std::make_shared<SVGLoader>(GridPosition(pos - float2(110, 0), size * 0.9f, HorAlign::Center, VerAlign::Top), L"Xbox_A.svg");
 	}
 
 	// Team Sections
@@ -734,7 +853,8 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 
 				for (size_t i = 0; i < FlipThroughTypes::FlipThroughTypesMax; i++)
 				{
-					setupTabContent->addChild(m_flipThroughOptions[i]);
+					if (i != FlipThroughTypes::PowerUpFreq)
+						setupTabContent->addChild(m_flipThroughOptions[i]);
 					m_flipThroughOptions[i]->setTranslation(float2(0, 170 + spacing * (float)i));
 					//m_flipThroughOptions[i].move(settingsAlignmentX, sliderHeight - (spacing * (int(SliderMax) + int(i))));
 					for (size_t j = 0; j < DropDownOptionsMax; j++)
@@ -801,11 +921,17 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 						float2 pos = float2(0, 0);
 						std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, L"Explosion Tool");
 						toolGroup->addChild(text);
+						m_explosionRect = std::make_shared<PlainSquare>(GridPosition(float2(-8, -10), float2(340, 135), HorAlign::Left, VerAlign::Top));
+						m_explosionRect->setOutlineRender(true);
+						m_explosionRect->setOpacity(0.f);
+						m_explosionRect->setRoundness(4.f);
+						m_explosionRect->setSkew(float2(-5.f, 0));
+						toolGroup->addChild(m_explosionRect);
 					}
 					// Tools
 					auto& selectors = m_toolSelectors_explosion;
 					std::wstring toolNames[(UINT8)ExplosionToolType::LENGTH] = {
-						L"Dynamite", L"Detonable", L"Rocket", L"MagneticBomb"
+						L"Dynamite", L"Detonable", L"Rocket", L"Magnetic Bomb"
 					};
 
 					// Parameters
@@ -837,6 +963,13 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 						float2 pos = float2(0, 0);
 						std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, L"Melee Tool");
 						toolGroup->addChild(text);
+						m_meleeRect = std::make_shared<PlainSquare>(GridPosition(float2(-8, -10), float2(340, 135), HorAlign::Left, VerAlign::Top));
+						m_meleeRect->setOutlineRender(true);
+						m_meleeRect->setOpacity(0.f);
+						m_meleeRect->setRoundness(4.f);
+						m_meleeRect->setVisibility(false);
+						m_meleeRect->setSkew(float2(-5.f, 0));
+						toolGroup->addChild(m_meleeRect);
 					}
 					// Tools
 					auto& selectors = m_toolSelectors_melee;
@@ -861,6 +994,13 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 						float2 pos = float2(0, 0);
 						std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, L"Movement Tool");
 						toolGroup->addChild(text);
+						m_movementRect = std::make_shared<PlainSquare>(GridPosition(float2(-8, -10), float2(340, 135), HorAlign::Left, VerAlign::Top));
+						m_movementRect->setOutlineRender(true);
+						m_movementRect->setOpacity(0.f);
+						m_movementRect->setRoundness(4.f);
+						m_movementRect->setVisibility(false);
+						m_movementRect->setSkew(float2(-5.f, 0));
+						toolGroup->addChild(m_movementRect);
 					}
 					// Tools
 					auto& selectors = m_toolSelectors_movement;
@@ -885,6 +1025,13 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 						float2 pos = float2(0, 0);
 						std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, L"Scanner Tool");
 						toolGroup->addChild(text);
+						m_scannerRect = std::make_shared<PlainSquare>(GridPosition(float2(-8, -10), float2(340, 135), HorAlign::Left, VerAlign::Top));
+						m_scannerRect->setOutlineRender(true);
+						m_scannerRect->setOpacity(0.f);
+						m_scannerRect->setRoundness(4.f);
+						m_scannerRect->setVisibility(false);
+						m_scannerRect->setSkew(float2(-5.f, 0));
+						toolGroup->addChild(m_scannerRect);
 					}
 					// Tools
 					auto& selectors = m_toolSelectors_scanner;
@@ -913,8 +1060,11 @@ void LobbyUIState::init()
 void LobbyUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
+	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
+		m_backButton->setGamepadDown(true);
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
 	{
+		m_backButton->setGamepadDown(false);
 		// Request to leave lobby
 		Client::getInstance()->leaveLobby();
 		// Game state will change from network request and pop state.
@@ -1022,10 +1172,14 @@ void LobbyUIState::update(double dt)
 		}
 	}
 	// update ready button
-	if (Client::getInstance()->m_clientType == ClientPlayerType::Player)
+	if (Client::getInstance()->m_clientType == ClientPlayerType::Player) {
 		m_readyButton->setVisibility(true);
-	else
+		m_readyButtonSymbol->setVisibility(Controls::usingGamePad());
+	}
+	else {
 		m_readyButton->setVisibility(false);
+		m_readyButtonSymbol->setVisibility(false);
+	}
 
 	// update local player background
 	updatePlayerBackground(Client::getInstance()->getClientId());
@@ -1142,13 +1296,22 @@ void LobbyUIState::update(double dt)
 		}
 	}
 
-	if (m_readyButton->checkMouseClick())
+	if (Client::getInstance()->m_gameState == ClientGameState::countdown || Client::getInstance()->m_gameState == ClientGameState::loadingGame)
 	{
-		//Send ready check to internet
-		if (m_readyButton->getText() == L"READY")
-			Client::getInstance()->setReady(true);
-		else
-			Client::getInstance()->setReady(false);
+	}
+	else
+	{
+		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+			m_readyButton->setGamepadDown(true);
+		if (m_readyButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::A))
+		{
+			m_readyButton->setGamepadDown(false);
+			//Send ready check to internet
+			if (m_readyButton->getText() == L"READY")
+				Client::getInstance()->setReady(true);
+			else
+				Client::getInstance()->setReady(false);
+		}
 	}
 	if (Client::getInstance()->updateCountDown(dt)) {
 		m_number = int(std::ceil(Client::getInstance()->c_matchStartTimerStartValue + 1));
@@ -1186,7 +1349,7 @@ void LobbyUIState::update(double dt)
 	{
 		float2 mp((float)IO::get()->getMouseCoordinates().x, (float)IO::get()->getMouseCoordinates().y);
 		float triggerRegionWidth = m_setupTabSectionSize.x + 160.f;
-		m_setupTab_isOpen = (mp.x > 0 && mp.x < triggerRegionWidth); // if mouse within setting region
+		m_setupTab_isOpen = Controls::usingGamePad() || (mp.x > 0 && mp.x < triggerRegionWidth); // if mouse within setting region
 
 		m_setupTab_anim_timer = Clamp(m_setupTab_anim_timer + (float)dt * (m_setupTab_isOpen ? 1.0f : -1.0f), 0.0f, m_setupTab_anim_duration);
 		float anim = m_setupTab_anim_timer / m_setupTab_anim_duration;
@@ -1268,6 +1431,7 @@ void LobbyUIState::drawUI()
 		m_nameInput->render();
 
 		m_readyButton->render();
+		m_readyButtonSymbol->render();
 
 		if (showColorOptions)
 			m_colorSelectionSection->render();

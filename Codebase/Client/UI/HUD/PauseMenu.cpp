@@ -1,5 +1,28 @@
 #include "pch.h"
 #include "PauseMenu.h"
+#include "Controls.h"
+
+void PauseMenu::updateHover()
+{
+	if (m_selectedButton == 0)
+	{
+		m_settingsButton->setGamepadHover(true);
+		m_controlsButton->setGamepadHover(false);
+		m_exitButton->setGamepadHover(false);
+	}
+	else if (m_selectedButton == 1)
+	{
+		m_settingsButton->setGamepadHover(false);
+		m_controlsButton->setGamepadHover(true);
+		m_exitButton->setGamepadHover(false);
+	}
+	else if (m_selectedButton == 2)
+	{
+		m_settingsButton->setGamepadHover(false);
+		m_controlsButton->setGamepadHover(false);
+		m_exitButton->setGamepadHover(true);
+	}
+}
 
 PauseMenu::PauseMenu()
 {
@@ -16,6 +39,21 @@ PauseMenu::~PauseMenu()
 
 void PauseMenu::update()
 {
+	if (Controls::usingGamePad())
+	{
+		if (m_selectedButton == -1) {
+			m_selectedButton = 0;
+			updateHover();
+		}
+		if (GP::getInstance()->gamePadPressed(GamePadButton::D_DOWN)) {
+			m_selectedButton = min(m_selectedButton + 1, 2);
+			updateHover();
+		}
+		if (GP::getInstance()->gamePadPressed(GamePadButton::D_UP)) {
+			m_selectedButton = max(m_selectedButton - 1, 0);
+			updateHover();
+		}
+	}
 }
 
 void PauseMenu::drawUI()
@@ -27,15 +65,51 @@ void PauseMenu::drawUI()
 
 bool PauseMenu::settingsButtonPressed()
 {
-	return m_settingsButton->checkMouseClick();
+	if (Controls::usingGamePad() && m_selectedButton == 0)
+	{
+		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+			m_settingsButton->setGamepadDown(true);
+		if (GP::getInstance()->gamePadReleased(GamePadButton::A))
+		{
+			m_settingsButton->setGamepadDown(false);
+			return true;
+		}
+		return false;
+	}
+	else
+		return m_settingsButton->checkMouseClick();
 }
 
 bool PauseMenu::controlsButtonPressed()
 {
-	return m_controlsButton->checkMouseClick();
+	if (Controls::usingGamePad() && m_selectedButton == 1)
+	{
+		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+			m_controlsButton->setGamepadDown(true);
+		if (GP::getInstance()->gamePadReleased(GamePadButton::A))
+		{
+			m_controlsButton->setGamepadDown(false);
+			return true;
+		}
+		return false;
+	}
+	else
+		return m_controlsButton->checkMouseClick();
 }
 
 bool PauseMenu::backButtonPressed()
 {
-	return m_exitButton->checkMouseClick();
+	if (Controls::usingGamePad() && m_selectedButton == 2)
+	{
+		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+			m_exitButton->setGamepadDown(true);
+		if (GP::getInstance()->gamePadReleased(GamePadButton::A))
+		{
+			m_exitButton->setGamepadDown(false);
+			return true;
+		}
+		return false;
+	}
+	else
+		return m_exitButton->checkMouseClick();
 }

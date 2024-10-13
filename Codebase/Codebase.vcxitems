@@ -15,6 +15,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Physics\FilterGroups.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\BoomerangPickaxe.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\AudioRepository.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\AudioBuffer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\AudioRepositoryImplementation.h" />
@@ -161,6 +162,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\DepositInfo\DepositInfo.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\JetpackUI.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Killfeed\Killfeed.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\LoadoutQuickViewUI.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\PowerupSlots.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\HUD\ScannerUI.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\Color.h" />
@@ -303,6 +305,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Audio\SoundInstance.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\Entities\BoomerangPickaxe.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\AudioRepository.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\Audio\AudioBuffer.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\ResourceRepository\AudioRepositoryImplementation.cpp" />
@@ -438,6 +441,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\DepositInfo\DepositInfo.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\JetpackUI.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\Killfeed\KIllfeed.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\LoadoutQuickViewUI.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\PowerupSlots.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\HUD\ScannerUI.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Client\UI\Widgets\BaseComponents\Color.cpp" />

@@ -35,6 +35,7 @@ private:
 	std::shared_ptr<Text> m_lobbyName;
 	LobbyPlayer m_playerNames[MAX_PLAYER_COUNT]; //Set a maximum number of players?
 	std::shared_ptr<Button> m_readyButton;
+	std::shared_ptr<SVGLoader> m_readyButtonSymbol;
 	std::unique_ptr<Input> m_nameInput;
 
 	std::shared_ptr<Text> m_countDown;
@@ -362,6 +363,9 @@ private:
 				m_background->setSolidFillColor(Color(float3(1.f), 0.1f));
 			}
 		}
+		bool getSelected() {
+			return m_selected;
+		}
 
 		bool checkMouseClick() {
 			bool hover = checkMouseIntersection();
@@ -428,6 +432,13 @@ private:
 	std::shared_ptr<Input> m_seedInput;
 	std::shared_ptr<Button> m_resetOption;
 
+	//Controller selector stuff
+	std::shared_ptr<PlainSquare> m_explosionRect;
+	std::shared_ptr<PlainSquare> m_meleeRect;
+	std::shared_ptr<PlainSquare> m_movementRect;
+	std::shared_ptr<PlainSquare> m_scannerRect;
+	int m_selectedCategory = 0;
+
 	// Color/Team Selection
 	std::shared_ptr<PlainSquare> m_colorSelectionSection;
 	std::vector<std::shared_ptr<Button>> m_colorOptions;
@@ -460,6 +471,8 @@ private:
 	bool updateToolSelectors(std::array<std::shared_ptr<ToolSelector>, SIZE>& selectors, size_t& selectedIndex);
 	template<size_t SIZE>
 	void selectInSelectors(std::array<std::shared_ptr<ToolSelector>, SIZE>& selectors, size_t index);
+	template<size_t SIZE>
+	int getSelected(std::array<std::shared_ptr<ToolSelector>, SIZE>& selectors);
 
 public:
 	LobbyUIState();
@@ -511,4 +524,16 @@ inline void LobbyUIState::selectInSelectors(std::array<std::shared_ptr<ToolSelec
 		bool isSelection = (i == index);
 		selectors[i]->setSelected(isSelection);
 	}
+}
+
+template<size_t SIZE>
+inline int LobbyUIState::getSelected(std::array<std::shared_ptr<ToolSelector>, SIZE>& selectors)
+{
+	int selected = -1;
+	for (size_t i = 0; i < selectors.size(); i++)
+	{
+		if (selectors[i]->getSelected())
+			selected = i;
+	}
+	return selected;
 }

@@ -157,7 +157,7 @@ void JetpackTool::updateInteraction(double dt)
 	}
 	// Dash logic
 	float3 horMov = Controls::getHorizontalMovementInput();
-	if (IO::keyPressed(DirectX::Keyboard::LeftShift)) {
+	if (IO::keyPressed(DirectX::Keyboard::LeftShift) || Controls::controlPressed(Controls::GRAPPLE)) {
 		if (m_dashChargeCost <= m_charge) {
 			m_charge -= m_dashChargeCost;
 
@@ -179,6 +179,8 @@ void JetpackTool::updateInteraction(double dt)
 
 			// play dash sound
 			m_jetpackDashSound.play();
+
+			GP::getInstance()->startLandingVibration(); //Better than nothing
 
 			// Activate
 			m_active = true;
@@ -212,4 +214,22 @@ JetpackTool::JetpackTool(CharacterController& controller, PlayerState& playerSta
 	m_lowFuelSputtering.setSound("jetpack_low_fuel_sputtering");
 	m_lowFuelSputtering.setVolume(1.5f);
 	m_lowFuelSputtering.setEffects(true);
+
+	// update loadout quick view with info
+	SupplyLoadoutQuickViewEvent event;
+	event.toolType = SupplyLoadoutQuickViewEvent::MovementTool;
+	event.toolName = L"Jetpack";
+	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
+		L"grapple.svg",
+			L"Boosters",
+			(int)Controls::ControlFunction::JUMP,
+			L"Propels you straight up."
+	});
+	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
+		L"grapple.svg",
+			L"Dash",
+			(int)Controls::ControlFunction::GRAPPLE,
+			L"Throws you in your directed direction."
+	});
+	event.dispatch();
 }

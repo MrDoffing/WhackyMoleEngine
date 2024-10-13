@@ -273,6 +273,9 @@ void PlayerClient::updateToolBobbing(double dt)
 
 void PlayerClient::updateWeaponSwitching(double dt)
 {
+	if (IO::get()->getMouseMode() != DirectX::Mouse::MODE_RELATIVE) // in menu
+		return;
+
 	if (Controls::controlPressed(Controls::INTERACT) || IO::scrollWheelDelta() != 0) {
 		m_toolSwappingSound.play();
 		m_activeWeaponTool = (ActiveWeaponTool)((int(m_activeWeaponTool) + 1) % int(ActiveWeaponTool::LENGTH)); // cycle weapon
@@ -355,9 +358,8 @@ void PlayerClient::update(double dt)
 			DirectX::XMINT2 mouseMovement = io->getMouseMovement();
 			float3 rotation = VectorToEulerAngles(camera.getForward());
 
-			if (mouseMovement.x != 0 || mouseMovement.y != 0)
+			if (!Controls::usingGamePad() && (mouseMovement.x != 0 || mouseMovement.y != 0))
 			{
-				Controls::setUsingGamePad(false);
 				rotation.y += (mouseMovement.x * m_rotationSpeed * io->getMouseSensitivity());
 				rotation.x += (mouseMovement.y * m_rotationSpeed * io->getMouseSensitivity());
 			}
@@ -365,8 +367,8 @@ void PlayerClient::update(double dt)
 			{
 				Controls::setUsingGamePad(true);
 				float controllerRotationSpeed = float(dt) * 6.0f * gp->getControllerSensitivity();
-				rotation.y += (gp->rightStickX() * controllerRotationSpeed);
-				rotation.x += (gp->rightStickY() * -controllerRotationSpeed);
+				rotation.y += (gp->rightStickX() * abs(gp->rightStickX()) * controllerRotationSpeed);
+				rotation.x += (gp->rightStickY() * abs(gp->rightStickY()) * -controllerRotationSpeed);
 			}
 
 			rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
@@ -509,6 +511,10 @@ void PlayerClient::update(double dt)
 
 		// Update Explosion Tool
 		if (m_explosionTool.get()) {
+			//float3 bobbingOffset;
+			//if (!m_explosionTool->isActive()) {
+			//	bobbingOffset = m_toolBobbingPosOffset; // apply bobbing if idle
+			//}
 			m_explosionTool->setPosition(camera.getPosition());
 			m_explosionTool->setRotation(camera.getRotation());
 			m_explosionTool->update(dt);

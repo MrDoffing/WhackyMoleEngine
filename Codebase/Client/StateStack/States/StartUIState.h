@@ -44,6 +44,9 @@ private:
 	std::vector<ServerItem> m_serverList;
 
 	std::shared_ptr<Tutorial> disconnectedPopup;
+	int m_selectedButton = -1;
+
+	void updateHover();
 	void updateTitleAnimation(double dt);
 public:
 	StartUIState();

@@ -129,6 +129,7 @@ private:
 	std::shared_ptr<WindowPanel> m_serverListSection;
 	std::shared_ptr<ScrollableList> m_serverList_scrollableList;
 	std::shared_ptr<Button> m_serverList_joinButton;
+	std::shared_ptr<SVGLoader> m_serverList_joinButtonSymbol;
 
 	NetShared::LobbyCreationInfo m_lobbyCreationInfo;
 	std::shared_ptr<WindowPanel> m_lobbyCreationSection;
@@ -143,6 +144,7 @@ private:
 	};
 	std::shared_ptr<DropDownSelection> m_lobbyCreation_gamemode;
 	std::shared_ptr<Button> m_lobbyCreation_createButton;
+	std::shared_ptr<SVGLoader> m_lobbyCreation_createButtonSymbol;
 
 	const std::wstring GAMEMODE_FILTER_STRING[(uint8_t)GameModeType::LENGTH] = {
 		L"All",
