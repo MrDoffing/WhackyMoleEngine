@@ -77,6 +77,8 @@ protected:
 	void setLightColor(float3 color);
 	void setLightIntensity(float intensity);
 
+	void damageMineralModel(float damage);
+
 public:
 	Mineral();
 	~Mineral();
@@ -90,15 +92,12 @@ public:
 
 	int takeDamage(float damage, bool networkDamage = false);
 	int takeDamageAndSpawnShards(float damage, bool networkDamage = false);
-	void damageMineralModel(float damage);
 	float3 getColor() const;
 	PointLight& getLight();
 
-	void setHealth(float health);
-	float getHealth();
+	float getHealth() const;
 	int getRemainingShards() const;
 	void spawnShards(int count);
-	void spawnShard();
 
 	bool mineralRaycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 

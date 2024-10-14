@@ -174,7 +174,6 @@ void Mineral::onInternalMessage(int type, DataStream& message)
 	switch (msgType)
 	{
 	case Mineral::Message::Init: {
-
 		InitParams params;
 		message >> params;
 		init(params);
@@ -301,7 +300,8 @@ int Mineral::takeDamage(float damage, bool networkDamage)
 	// On Death
 	if (m_health <= 0) // on death
 	{
-		this->markForDeletion();
+		if (!networkDamage) // remote object will be removed if host object is deleted.
+			this->markForDeletion();
 
 		std::shared_ptr<ParticleSystem> destructionParticles = getScene()->createGameObject<ParticleSystem>();
 		destructionParticles->loadPreset("mineralDestruction");
@@ -363,22 +363,9 @@ void Mineral::damageMineralModel(float damage)
 	}
 }
 
-void Mineral::setHealth(float health)
-{
-	m_health = health;
-}
-
-float Mineral::getHealth()
+float Mineral::getHealth() const
 {
 	return m_health;
-}
-
-void Mineral::spawnShard()
-{
-	Scene* scene = SceneItem::getScene();
-	std::shared_ptr<MineralShard> temp = scene->createGameObject<MineralShard>();
-	temp->setPosition(this->getPosition() + float3(0.f, 0.5f, 0.f));
-	temp->setScale(float3(0.05f));
 }
 
 bool Mineral::mineralRaycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
@@ -404,7 +391,7 @@ void Mineral::init(const InitParams& params)
 	setParticleMesh(s_mineralParticles[params.setIndex]);
 	setHitbox();
 	initLight();
-	takeDamage(params.damage);
+	takeDamage(params.damage, true);
 
 	if (isHost()) {
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Init, ClientToServer::Clients);
