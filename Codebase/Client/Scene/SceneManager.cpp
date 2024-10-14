@@ -463,9 +463,9 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 		Graphics::getInstance()->getCamera(0).setPosition(float3(lobbySettings.mapsize * 0.5f, lobbySettings.mapsize * 0.5f, -5));
 
 	// mineral generation and placement
-	if (Client::getInstance()->getGameConnectionType() == GameConnectionType::Host) {
-		int nrOfMinerals = lobbySettings.mineralDensity * int(lobbySettings.mapsize);
-		std::vector<MineralPlacer::MineralInitializer> mineralInitializers = MineralPlacer::placeMinerals(*m_scene.m_mc.get(), nrOfMinerals);
+	int nrOfMinerals = lobbySettings.mineralDensity * int(lobbySettings.mapsize);
+	std::vector<MineralPlacer::MineralInitializer> mineralInitializers = MineralPlacer::placeMinerals(*m_scene.m_mc.get(), nrOfMinerals);
+	if (Client::getInstance()->getGameConnectionType() == GameConnectionType::Host) { // only host should spawn minerals
 		for (int i = 0; i < mineralInitializers.size(); i++)
 		{
 			const MineralPlacer::MineralInitializer& mineralData = mineralInitializers[i];

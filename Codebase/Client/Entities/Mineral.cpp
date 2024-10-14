@@ -389,9 +389,9 @@ void Mineral::init(const InitParams& params)
 	setLightColor(params.lightColor);
 	setModelDestructionSteps(s_mineralSets[params.setIndex]);
 	setParticleMesh(s_mineralParticles[params.setIndex]);
+	damageMineralModel(params.damage);
 	setHitbox();
 	initLight();
-	takeDamage(params.damage, true);
 
 	if (isHost()) {
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Init, ClientToServer::Clients);
