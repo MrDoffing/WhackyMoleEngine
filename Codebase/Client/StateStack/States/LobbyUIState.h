@@ -6,6 +6,11 @@
 #include "CommonMenuFoundation.h"
 #include "GamePadHandler.h"
 
+// forward declarations
+class GameRuleSlider;
+class ToolSelector;
+class FlipThroughOptions;
+
 #define MAX_PLAYER_COUNT 8
 
 class LobbyUIState : public StateItem, public CommonMenuFoundation
@@ -48,75 +53,7 @@ private:
 
 	std::unique_ptr<Image> m_blackImage;
 
-	// Lobby settings
-
-	struct GameRuleSliderInfo {
-		float2 sliderBoundaries;
-		float defaultValue = 0;
-		std::wstring title;
-		std::wstring description;
-	};
-	class GameRuleSlider : public UIComponent
-	{
-	private:
-		void scale() override {}
-		void update() override {}
-		void draw(const D2D1::Matrix3x2F& transform) override {}
-	public:
-		std::shared_ptr<Slider> ruleSlider;
-		std::shared_ptr<Text> ruleDescriptor;
-		std::shared_ptr<Button> ruleExplainerButton;
-		std::shared_ptr<Text> ruleExplainer;
-		std::shared_ptr<PlainSquare> ruleExplainerBackground;
-		bool hovering = false;
-
-		void set(const GameRuleSliderInfo& info) {
-			ruleSlider->setSliderBoundries(info.sliderBoundaries.x, info.sliderBoundaries.y);
-			ruleSlider->setCurrentValue(info.defaultValue);
-			ruleDescriptor->setText(info.title);
-			ruleExplainer->setText(info.description);
-		}
-
-		void updateInteraction() {
-			ruleSlider->update();
-			ruleDescriptor->update();
-			hovering = ruleExplainerButton->checkMouseHover();
-			ruleExplainerButton->update();
-			ruleExplainerBackground->setVisibility(hovering);
-			ruleExplainer->setVisibility(hovering);
-		}
-
-		GameRuleSlider() {
-			std::shared_ptr<TextFormat> buttonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-			std::shared_ptr<TextFormat> optionsTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
-			std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
-			std::shared_ptr<TextFormat> rulesTextFormat = std::make_shared<TextFormat>(L"Blogger Sans", 18.0f);
-			std::shared_ptr<TextFormat> sliderFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 10.0f);
-			optionsTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-			titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-			rulesTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-
-			float2 sliderSize(150.f, 20.f);
-			float2 explainerSize(180, 50);
-			float2 descriptorSize(200, 20);
-			ruleSlider = std::make_shared<Slider>(GridPosition(float2(0, 0), sliderSize, HorAlign::Center, VerAlign::Center), optionsTextFormat, sliderFormat, L"");
-			ruleDescriptor = std::make_shared<Text>(GridPosition(float2(0, -sliderSize.y / 2 - 5), descriptorSize, HorAlign::Center, VerAlign::Bottom), titleTextFormat, L"");
-			ruleExplainerButton = std::make_shared<Button>(GridPosition(float2(0, -sliderSize.y / 2 - 5), descriptorSize, HorAlign::Center, VerAlign::Bottom), buttonFormat, L"", 10.0f);
-			ruleExplainerBackground = std::make_shared<PlainSquare>(GridPosition(float2(sliderSize.x / 2 + 25, -20), explainerSize, HorAlign::Left, VerAlign::Center));
-			ruleExplainer = std::make_shared<Text>(GridPosition(float2(sliderSize.x / 2 + 25, -20), float2(explainerSize.x, 50.f), HorAlign::Left, VerAlign::Center), rulesTextFormat, L"Explaination");
-
-			ruleSlider->setShowHoverText(false);
-			ruleExplainerBackground->setRoundness(5.0f);
-			ruleExplainerBackground->setOutlineRender(false);
-
-			UINode::addChild(ruleSlider);
-			UINode::addChild(ruleDescriptor);
-			UINode::addChild(ruleExplainerButton);
-			UINode::addChild(ruleExplainerBackground);
-			UINode::addChild(ruleExplainer);
-		}
-	};
-
+	// Lobby settings	
 	enum GameRuleSliderTypes
 	{
 		GameTime,
@@ -152,117 +89,6 @@ private:
 		3,	10,	20,	30,	40, //Map size
 		0,	300,60,	30,	15, //Hot spot frequency (interval)
 		0,	60,	8,	2,	1 // Power up frequency (threshold)
-	};
-
-	class FlipThroughOptions : public UIComponent
-	{
-	private:
-		void scale() override {}
-		void update() override {}
-		void draw(const D2D1::Matrix3x2F& transform) override {}
-	public:
-		std::shared_ptr<Text> optionText;
-		std::shared_ptr<PlainSquare> optionBackground;
-		std::shared_ptr<Text> optionTitle;
-		std::shared_ptr<Button> leftButton;
-		std::shared_ptr<Button> rightButton;
-
-		std::shared_ptr<Button> ruleExplainerButton;
-		std::shared_ptr<Text> ruleExplainer;
-		std::shared_ptr<PlainSquare> ruleExplainerBackground;
-
-		std::vector<std::wstring> optionStrings;
-		int vectorIndex = 0;
-
-		FlipThroughOptions(std::wstring explainerText, int explainerBackgroundWidth, int explainerBackgroundHeight)
-		{
-			std::shared_ptr<TextFormat> optionsTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 18.0f);
-			std::shared_ptr<TextFormat> titleFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 21.0f);
-			std::shared_ptr<TextFormat> buttonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
-			std::shared_ptr<TextFormat> explainerTextFormat = std::make_shared<TextFormat>(L"Blogger Sans", 18.0f);
-
-			buttonFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_CENTER);
-			titleFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_CENTER);
-			optionsTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_CENTER);
-			explainerTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_CENTER);
-
-			buttonFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-			titleFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
-			optionsTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-			explainerTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-
-			const int width = 150;
-			const float2 flipButtonSize = float2(30, 30);
-			const int height = 30;
-			const int buttonPadding = 5;
-			optionBackground = std::make_shared<PlainSquare>(GridPosition(float2(0, 0), float2(width, height)));
-			optionText = std::make_shared<Text>(GridPosition(float2(0, 0), float2(width, height)), optionsTextFormat, L"None");
-			optionTitle = std::make_shared<Text>(GridPosition(float2(0, -25), float2(width, height)), titleFormat, L"Title");
-			leftButton = std::make_shared<Button>(GridPosition(float2(-width / 2 - 20, 0), float2(flipButtonSize.x + buttonPadding, flipButtonSize.y + buttonPadding)), buttonFormat, L"«");
-			rightButton = std::make_shared<Button>(GridPosition(float2(width / 2 + 20, 0), float2(flipButtonSize.x + buttonPadding, flipButtonSize.y + buttonPadding)), buttonFormat, L"»");
-			ruleExplainerButton = std::make_shared<Button>(GridPosition(float2(0, -25), float2(width, height)), explainerTextFormat, L"", 10.0f);
-			ruleExplainerBackground = std::make_shared<PlainSquare>(GridPosition(float2(width / 2 + 20, -25), float2((float)explainerBackgroundWidth, (float)explainerBackgroundHeight), HorAlign::Left));
-			ruleExplainer = std::make_shared<Text>(GridPosition(float2(width / 2 + 20, -25), float2((float)explainerBackgroundWidth, (float)explainerBackgroundHeight), HorAlign::Left), explainerTextFormat, explainerText);
-
-			UINode::addChild(optionBackground);
-			UINode::addChild(optionText);
-			UINode::addChild(optionTitle);
-			UINode::addChild(leftButton);
-			UINode::addChild(rightButton);
-			UINode::addChild(ruleExplainerButton);
-			UINode::addChild(ruleExplainerBackground);
-			UINode::addChild(ruleExplainer);
-
-			optionBackground->setRoundness(5.0f);
-			ruleExplainerBackground->setRoundness(5.0f);
-		}
-
-		void flipRight()
-		{
-			//Update index
-			vectorIndex = (vectorIndex + 1) % (int)optionStrings.size();
-
-			//Update text
-			optionText->setText(optionStrings.at(vectorIndex));
-		}
-		void flipLeft()
-		{
-			//Update index
-			vectorIndex--;
-			if (vectorIndex < 0)
-				vectorIndex = int(optionStrings.size()) - 1;
-
-			//Update text
-			optionText->setText(optionStrings.at(vectorIndex));
-		}
-
-		bool updateInteraction()
-		{
-			// show description
-			if (ruleExplainerButton->checkMouseHover())
-			{
-				ruleExplainerBackground->setVisibility(true);
-				ruleExplainer->setVisibility(true);
-			}
-			else
-			{
-				ruleExplainerBackground->setVisibility(false);
-				ruleExplainer->setVisibility(false);
-			}
-
-			bool changed = false;
-			if (rightButton->checkMouseClick())
-			{
-				flipRight();
-				changed = true;
-			}
-			else if (leftButton->checkMouseClick())
-			{
-				flipLeft();
-				changed = true;
-			}
-			return changed;
-		}
 	};
 
 	std::shared_ptr<FlipThroughOptions> m_flipThroughOptions[FlipThroughTypes::FlipThroughTypesMax];

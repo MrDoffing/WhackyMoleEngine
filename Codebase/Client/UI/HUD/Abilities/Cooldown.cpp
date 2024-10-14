@@ -10,9 +10,6 @@ void Cooldown::scale()
 void Cooldown::update()
 {
 	this->m_position = this->m_gridPosition.getPosition();
-	float left = this->m_gridPosition.getAbsolutePosition().m_center.x - this->m_gridPosition.getAbsolutePosition().m_width * 0.5f;
-	float top = this->m_gridPosition.getAbsolutePosition().m_center.y - this->m_gridPosition.getAbsolutePosition().m_height * 0.5f;
-	this->m_icon.setTranslation(left, top);
 
 	this->m_cooldown = D2D1::RectF(
 		this->m_position.left,

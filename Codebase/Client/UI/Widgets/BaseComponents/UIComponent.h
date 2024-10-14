@@ -18,7 +18,9 @@ private:
 	bool m_visibility = true;
 
 	float m_percentage;
-
+	// the "root parent" has no parent of their own. This they are supposed to have their positions adjusted when the screen size changes. 
+	// Note: in some subclasses, position needs to be set with "setTranslation", not gridposition in constructor
+	bool m_isRootParent = false;		
 protected:
 	// To do any type of drawing we need a brush object and a position
 	Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> m_brush;
@@ -49,6 +51,7 @@ public:
 	UIComponent() noexcept;
 	virtual ~UIComponent() = default;
 
+	void setIsRootParent(bool parent = true);
 	void setVisibility(bool visible);
 	bool isVisible() const;
 

@@ -49,6 +49,7 @@ PlayModeUIState::PlayModeUIState() : StateItem("PlayModeUIState")
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"BACK", 10.0f);
 	m_title = std::make_shared<Text>(GridPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Bottom), mainTitleTextFormat, L"Play Selection");
 	m_title->setTranslation(screenSize.x / 2, 200);
+	m_title->setIsRootParent();
 
 	float2 sectionSize(300, 450);
 	m_lobbyListCard = std::make_shared<SelectionCard>(L"listIcon.svg", L"Lobby List", L"Join or create matches with custom settings and play around to your heart's content");
@@ -62,11 +63,11 @@ PlayModeUIState::PlayModeUIState() : StateItem("PlayModeUIState")
 	m_sandboxCard->setTranslation(sectionSize.x + 40, tan(10.f * (3.1415f / 180.f)) * sectionSize.x / 2);
 
 	m_group = std::make_shared<UIGroup>();
+	m_group->setIsRootParent();
 	m_group->setTranslation(screenSize / 2);
 	m_group->addChild(m_lobbyListCard);
 	m_group->addChild(m_quickplayCard);
 	m_group->addChild(m_sandboxCard);
-
 }
 
 void PlayModeUIState::init()

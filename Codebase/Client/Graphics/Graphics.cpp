@@ -1304,6 +1304,9 @@ void Graphics::resize(UINT width, UINT height)
 	if (m_device.Get() == nullptr)
 		return; // is not initilized
 
+	// 0.1. save previous screen size. Used when scaling UI positions
+	auto prevScreenSize = getScreenSize();
+
 	// 1. clear the existing references to the backbuffer
 	ID3D11ShaderResourceView* srvNULL[D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT] = { nullptr };
 	Graphics3D::PSSetShaderResources(0, ARRAYSIZE(srvNULL), srvNULL);
@@ -1359,6 +1362,8 @@ void Graphics::resize(UINT width, UINT height)
 	DelegateResolutionEvent event;
 	event.clientWidth = getScreenSize().x;
 	event.clientHeight = getScreenSize().y;
+	event.prevClientWidth = prevScreenSize.x;
+	event.prevClientHeight = prevScreenSize.y;
 	event.dispatch();
 }
 
