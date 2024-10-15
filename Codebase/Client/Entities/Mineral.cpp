@@ -278,6 +278,8 @@ int Mineral::takeDamage(float damage, bool networkDamage)
 {
 	const int shardPre = getRemainingShards();
 
+	std::cout << "takeDamage networkDamage " << networkDamage << std::endl;
+
 	// sound
 	if (m_soundNames.size() > 0) {
 		int nrOfSounds = (int)m_soundNames.size();
@@ -301,7 +303,10 @@ int Mineral::takeDamage(float damage, bool networkDamage)
 	if (m_health <= 0) // on death
 	{
 		if (!networkDamage) // remote object will be removed if host object is deleted.
+		{
+			std::cout << "takeDamage trigger delete " << std::endl;
 			this->markForDeletion();
+		}
 
 		std::shared_ptr<ParticleSystem> destructionParticles = getScene()->createGameObject<ParticleSystem>();
 		destructionParticles->loadPreset("mineralDestruction");
