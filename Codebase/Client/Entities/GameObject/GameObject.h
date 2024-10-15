@@ -23,7 +23,6 @@ class GameObject : public Identifier, public DrawableObject, public SceneItem, p
 private:
 	friend class Scene;
 	bool m_markedForDeletion = false;
-	bool m_updateOctree = true; // lets scene class know this object need to update its octree item.
 	bool m_useOctree = true;
 	virtual void _draw(const float4x4& matrix) override = 0;
 	virtual void _update(double dt) {};

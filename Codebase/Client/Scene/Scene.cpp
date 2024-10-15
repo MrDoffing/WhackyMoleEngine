@@ -304,10 +304,8 @@ void Scene::update(double dt)
 	// update octree
 	Profiler::start("Update Octree");
 	for (size_t i = 0; i < m_octree.size(); i++) {
-		if (m_octree[i]->m_updateOctree) {
-			m_octree[i]->m_updateOctree = false;
-			m_octree.updateElement(i, m_octree[i]->getBoundingBox(), false);
-		}
+		// Note: Will only update octree if bounding box has changed!
+		m_octree.updateElement(i, m_octree[i]->getBoundingBox(), false);
 	}
 	Profiler::stop();
 

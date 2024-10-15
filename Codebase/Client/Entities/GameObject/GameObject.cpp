@@ -16,7 +16,9 @@ void GameObject::onExternalMessage(int type, NetworkID networkId_sender, DataStr
 
 void GameObject::onTransformChange()
 {
-	m_updateOctree = true;
+	// Place code here if you want to do something when the transform changes.
+	// ...
+	// Otherwise, forward the call to the derived class.
 	_onTransformChange();
 }
 
