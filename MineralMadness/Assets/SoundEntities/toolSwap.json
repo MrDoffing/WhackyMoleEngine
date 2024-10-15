@@ -8,7 +8,7 @@
 			"pitch" : 
 			{
 				"max" : 1.2000000476837158,
-				"min" : 0.80000001192092896
+				"min" : 1.0
 			},
 			"sound" : "weapon_swap_medium",
 			"volume" : 1.0
