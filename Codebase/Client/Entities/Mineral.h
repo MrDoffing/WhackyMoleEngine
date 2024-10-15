@@ -78,6 +78,9 @@ protected:
 	void setLightIntensity(float intensity);
 
 	void damageMineralModel(float damage);
+	void doHitParticles();
+	void doDeathParticles();
+	void doHitSound();
 
 public:
 	Mineral();

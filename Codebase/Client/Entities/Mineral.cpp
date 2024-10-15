@@ -278,20 +278,6 @@ int Mineral::takeDamage(float damage, bool networkDamage)
 {
 	const int shardPre = getRemainingShards();
 
-	std::cout << "takeDamage networkDamage " << networkDamage << std::endl;
-
-	// sound
-	if (m_soundNames.size() > 0) {
-		int nrOfSounds = (int)m_soundNames.size();
-		float previousHealthFactor = (float)m_health / m_maxHealth;
-		int soundIdx = Clamp<int>((int)((1 - previousHealthFactor) * nrOfSounds), 0, nrOfSounds - 1);
-
-		AudioController::getInstance()->quickPlay3D(m_soundNames[soundIdx], getPosition(), 1.0f, 1.0f);
-	}
-
-	shake();
-	damageMineralModel(damage);
-
 	if (!networkDamage) {
 		ClientToServer::NetworkMessageDestination destination = (isHost() ? ClientToServer::Clients : ClientToServer::Host);
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Damage, destination);
@@ -299,48 +285,20 @@ int Mineral::takeDamage(float damage, bool networkDamage)
 		msg.send();
 	}
 
+	doHitSound();
+
+	shake();
+	damageMineralModel(damage);
+
 	// On Death
 	if (m_health <= 0) // on death
 	{
-		if (!networkDamage) // remote object will be removed if host object is deleted.
-		{
-			std::cout << "takeDamage trigger delete " << std::endl;
+		if (isHost()) // remote object will be removed if host object is deleted.
 			this->markForDeletion();
-		}
 
-		std::shared_ptr<ParticleSystem> destructionParticles = getScene()->createGameObject<ParticleSystem>();
-		destructionParticles->loadPreset("mineralDestruction");
-		std::shared_ptr<ParticleCache> cache = destructionParticles->getCache("Cache");
-		if (cache.get()) {
-			cache->getDescription().colors[0] = m_color; // overwrite particle color
-			cache->getDescription().meshName = m_particleMeshName;
-			cache->reloadMeshFromDescription();
-			cache->getDescription().meshShape.load(m_mesh.getMeshName());
-			cache->getDescription().orbitOrigin = getScene()->getPlayer().getPosition();
-		}
-		destructionParticles->setPosition(getPosition());
-		destructionParticles->setRotation(getRotation());
-		destructionParticles->setScale(getScale());
-		destructionParticles->burst();
-		destructionParticles->markForDeletion(); // remove when done
+		doDeathParticles();
 	}
-	// On Hit Particles
-	{
-		std::shared_ptr<ParticleSystem> hitParticles = getScene()->createGameObject<ParticleSystem>();
-		hitParticles->loadPreset("mineralHit");
-		std::shared_ptr<ParticleCache> cache = hitParticles->getCache("Cache");
-		if (cache.get()) {
-			cache->getDescription().colors[0] = m_color; // overwrite particle color
-			cache->getDescription().meshName = m_particleMeshName;
-			cache->reloadMeshFromDescription();
-			cache->getDescription().meshShape.load(m_mesh.getMeshName());
-		}
-		hitParticles->setPosition(getPosition());
-		hitParticles->setRotation(getRotation());
-		hitParticles->setScale(getScale());
-		hitParticles->burst();
-		hitParticles->markForDeletion(); // remove when done
-	}
+	doHitParticles();
 
 	const int shardPost = getRemainingShards();
 	return shardPre - shardPost;
@@ -365,6 +323,54 @@ void Mineral::damageMineralModel(float damage)
 		int nrOfFrames = (int)m_meshFrameNames.size();
 		int meshIdx = Clamp<int>((int)((1 - healthFactor) * nrOfFrames), 0, nrOfFrames - 1);
 		m_mesh.load(m_meshFrameNames[meshIdx]);
+	}
+}
+
+void Mineral::doHitParticles()
+{
+	std::shared_ptr<ParticleSystem> hitParticles = getScene()->createGameObject<ParticleSystem>();
+	hitParticles->loadPreset("mineralHit");
+	std::shared_ptr<ParticleCache> cache = hitParticles->getCache("Cache");
+	if (cache.get()) {
+		cache->getDescription().colors[0] = m_color; // overwrite particle color
+		cache->getDescription().meshName = m_particleMeshName;
+		cache->reloadMeshFromDescription();
+		cache->getDescription().meshShape.load(m_mesh.getMeshName());
+	}
+	hitParticles->setPosition(getPosition());
+	hitParticles->setRotation(getRotation());
+	hitParticles->setScale(getScale());
+	hitParticles->burst();
+	hitParticles->markForDeletion(); // remove when done
+}
+
+void Mineral::doDeathParticles()
+{
+	std::shared_ptr<ParticleSystem> destructionParticles = getScene()->createGameObject<ParticleSystem>();
+	destructionParticles->loadPreset("mineralDestruction");
+	std::shared_ptr<ParticleCache> cache = destructionParticles->getCache("Cache");
+	if (cache.get()) {
+		cache->getDescription().colors[0] = m_color; // overwrite particle color
+		cache->getDescription().meshName = m_particleMeshName;
+		cache->reloadMeshFromDescription();
+		cache->getDescription().meshShape.load(m_mesh.getMeshName());
+		cache->getDescription().orbitOrigin = getScene()->getPlayer().getPosition();
+	}
+	destructionParticles->setPosition(getPosition());
+	destructionParticles->setRotation(getRotation());
+	destructionParticles->setScale(getScale());
+	destructionParticles->burst();
+	destructionParticles->markForDeletion(); // remove when done
+}
+
+void Mineral::doHitSound()
+{
+	if (m_soundNames.size() > 0) {
+		int nrOfSounds = (int)m_soundNames.size();
+		float previousHealthFactor = (float)m_health / m_maxHealth;
+		int soundIdx = Clamp<int>((int)((1 - previousHealthFactor) * nrOfSounds), 0, nrOfSounds - 1);
+
+		AudioController::getInstance()->quickPlay3D(m_soundNames[soundIdx], getPosition(), 1.0f, 1.0f);
 	}
 }
 
