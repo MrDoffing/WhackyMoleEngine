@@ -24,7 +24,8 @@ DataStream ObjectMessage::convertToClientMessage()
 	// Insert Header info
 	convertedPacket.append(m_headerPacket.getDataPtr(), m_headerPacket.getDataSize());
 	// Insert message data
-	convertedPacket.append(DataStream::getDataPtr(), DataStream::getDataSize());
+	if(!DataStream::empty())
+		convertedPacket.append(DataStream::getDataPtr(), DataStream::getDataSize());
 
 	return convertedPacket;
 }

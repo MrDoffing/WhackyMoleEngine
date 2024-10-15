@@ -53,6 +53,11 @@ void DataStream::clear()
     m_readLoc = 0;
 }
 
+bool DataStream::empty() const
+{
+    return m_bytes.size() == 0;
+}
+
 DataStream& DataStream::operator<<(const bool& val)
 {
     BYTE b = (BYTE)val;

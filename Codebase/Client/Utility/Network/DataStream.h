@@ -37,6 +37,7 @@ public:
 	// Please be cautious of c++ memory alignment! (memory might not be linear)
 	void extract(void* data, std::size_t sizeInBytes);
 	void clear();
+	bool empty() const;
 
 	// Stream overloads for basic types
 	StreamOverload(double)
