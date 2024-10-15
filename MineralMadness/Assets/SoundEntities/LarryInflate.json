@@ -19,12 +19,8 @@
 	"items" : 
 	[
 		{
-			"pitch" : 
-			{
-				"max" : 1.0,
-				"min" : 0.89999997615814209
-			},
-			"sound" : "BugHit",
+			"pitch" : 1.0,
+			"sound" : "Larry_inflate",
 			"volume" : 1.0
 		}
 	],

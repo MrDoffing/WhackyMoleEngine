@@ -26,11 +26,16 @@ void Worm::onInitilization()
 	setupWormParts(m_wormPieceStartCount);
 	setSpeed(WormState::Idle);
 
-	m_sound_bugDeath.setSound("bugDeath");
+	m_sound_bugHiss.setSound("LarryHiss");
+	m_sound_bugHissEnd.setSound("LarryHissEnd");
+	m_sound_bugInflate.setSound("LarryInflate");
+	m_sound_bugPop.setSound("LarryPop");
 	m_sound_bugEating.setSound("LarryEating");
-	m_sound_bugAttack.setSound("bugAttack");
+	m_sound_bugAttack.setSound("LarryAttackHit");
 	m_sound_bugDig.setSound("LarryDig");
-	m_sound_bugTakeDamage.setSound("bugTakeDamage");
+	m_sound_bugTakeDamage.setSound("LarryTakeDamage");
+	m_sound_bugWalking.setSound("LarryWalking");
+	m_sound_bugWalkingAngry.setSound("LarryWalkingAngry");
 }
 
 void Worm::onDeath()
@@ -84,8 +89,11 @@ void Worm::onDeath()
 	markForDeletion();
 
 	// play death sound (pop)
-	m_sound_bugDeath.setPosition(m_armaturePoints[0].getPosition());
-	m_sound_bugDeath.play();
+	m_sound_bugWalking.stop();
+	m_sound_bugWalkingAngry.stop();
+	m_sound_bugInflate.stop();
+	m_sound_bugPop.setPosition(m_armaturePoints[0].getPosition());
+	m_sound_bugPop.play();
 
 	// spawn particles
 	for (size_t i = 0; i < m_wormPieces.size(); i++)
@@ -903,6 +911,55 @@ void Worm::update(double dt)
 			Profiler::stop();
 		}
 
+		// Update walking sound
+		{
+			float alpha = 0.01f;
+			float3 armaturePos = m_armaturePoints[0].getPosition();
+
+			if (m_velocity.Length() >= m_desiredVelocity_huntPlayer - alpha)
+			{
+				m_sound_bugWalking.stop();
+				if (!m_sound_bugWalkingAngry.isPlaying())
+				{
+					m_sound_bugWalkingAngry.play();
+				}
+				m_sound_bugWalkingAngry.setPosition(armaturePos);
+			}
+			else if (m_velocity.Length() >= alpha)
+			{
+				m_sound_bugWalkingAngry.stop();
+				if (!m_sound_bugWalking.isPlaying())
+				{
+					m_sound_bugWalking.play();
+				}
+				m_sound_bugWalking.setPosition(armaturePos);
+			}
+			else
+			{
+				m_sound_bugWalking.stop();
+				m_sound_bugWalkingAngry.stop();
+			}
+		}
+
+		// Update hissing sound
+		if (m_state == WormState::HuntingHost || m_state == WormState::HuntingPlayer)
+		{
+			m_sound_bugHiss.setPosition(m_armaturePoints[0].getPosition());
+			if (!m_sound_bugHiss.isPlaying())
+			{
+				m_sound_bugHiss.play();
+			}
+		}
+		else
+		{
+			if (m_sound_bugHiss.isPlaying())
+			{
+				m_sound_bugHissEnd.setPosition(m_armaturePoints[0].getPosition());
+				m_sound_bugHiss.stop();
+				m_sound_bugHissEnd.play();
+			}
+		}
+
 		// Request larry music
 		if (m_state == WormState::HuntingHost || m_state == WormState::HuntingPlayer && m_targetClientId != 0) {
 			// if local player
@@ -960,6 +1017,19 @@ void Worm::update(double dt)
 	}
 	else
 	{
+		if (!m_sound_bugInflate.isPlaying())
+		{
+			m_sound_bugInflate.setPosition(m_armaturePoints[0].getPosition());
+			m_sound_bugInflate.play();
+		}
+
+		if (m_sound_bugHiss.isPlaying())
+		{
+			m_sound_bugHissEnd.setPosition(m_armaturePoints[0].getPosition());
+			m_sound_bugHiss.stop();
+			m_sound_bugHissEnd.play();
+		}
+
 		// Death Animation
 		m_deathAnimationTimer += (float)dt;
 		if (m_deathAnimationTimer >= m_deathAnimationDuration)
@@ -1235,9 +1305,6 @@ void Worm::BodyPiece::update(const std::vector<Transformation>& skeleton, size_t
 				leg.desiredTarget = intersectionPosition; // found target
 			else
 				leg.desiredTarget = legPos + rayOut * (legLengthMax + legLengthMin) / 2; // no target (default placement)
-			// play step sound
-			m_sound_bugStep.play();
-			m_sound_bugStep.setPosition(leg.desiredTarget);
 		}
 
 		// render raycast start/end points (DEBUGGING)
@@ -1343,8 +1410,6 @@ void Worm::BodyPiece::setScale(float _scale)
 void Worm::BodyPiece::setup()
 {
 	mesh.load("bugBody.fbx");
-
-	m_sound_bugStep.setSound("LarryStep");
 
 	for (size_t iLeg = 0; iLeg < 2; iLeg++)
 	{

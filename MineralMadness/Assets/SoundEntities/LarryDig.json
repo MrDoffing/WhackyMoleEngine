@@ -9,11 +9,11 @@
 				"max" : 1.0,
 				"maxEnd" : 0.0,
 				"min" : 0.0,
-				"minStart" : 15.0
+				"minStart" : 5.0
 			},
 			"func" : "NegativeExponential",
 			"offset" : 0.0,
-			"rolloff" : 0.5
+			"rolloff" : 0.80900001525878906
 		},
 		"muffle" : 
 		{
