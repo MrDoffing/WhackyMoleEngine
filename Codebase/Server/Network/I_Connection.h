@@ -11,7 +11,7 @@ private:
 protected:
 	static ClientID CreateClientID();
 
-	virtual void _send(DataStream& packet, bool reliable = true) override = 0;
+	virtual void _send(const DataStream& packet, bool reliable = true) override = 0;
 
 public:
 	virtual ClientID getClientId() const = 0;

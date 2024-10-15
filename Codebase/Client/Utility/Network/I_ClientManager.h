@@ -10,7 +10,7 @@ private:
 	virtual void onDisconnect() = 0;
 	virtual void onMessage(int id, DataStream packet) = 0;
 
-	virtual void _send(DataStream& packet, bool reliable = true) override = 0;
+	virtual void _send(const DataStream& packet, bool reliable = true) override = 0;
 
 public:
 	virtual ClientID getClientId() const = 0;

@@ -3,7 +3,13 @@
 
 void DataStream::assertReadSize(size_t bytes) const
 {
-    assert(bytes <= m_bytes.size() - m_readLoc);
+	size_t remainingBytes = m_bytes.size() - m_readLoc;
+	bool assertCheck = (bytes <= remainingBytes && bytes > 0);
+	assert(assertCheck);
+	if (!assertCheck) {
+		LOG_ERROR("Assert failed! Read more than capacity!");
+		throw std::exception("Read more than DataStream capacity!");
+	}
 }
 
 const byte* DataStream::getDataPtr() const
@@ -23,6 +29,11 @@ size_t DataStream::getReadCount() const
 
 void DataStream::append(const void* data, std::size_t sizeInBytes)
 {
+    if (data == nullptr || sizeInBytes == 0) {
+        LOG_ERROR("Cannot append null data!");
+        return;
+    }
+
     size_t offset = m_bytes.size();
     m_bytes.resize(m_bytes.size() + sizeInBytes);
     memcpy(m_bytes.data() + offset, data, sizeInBytes);

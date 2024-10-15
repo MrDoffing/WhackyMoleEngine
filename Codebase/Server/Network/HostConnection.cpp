@@ -4,13 +4,24 @@
 std::queue<DataStream> HostConnection::m_sentPackets;
 std::queue<DataStream> HostConnection::m_receivedPackets;
 
-void HostConnection::_send(DataStream& packet, bool reliable)
+std::mutex HostConnection::m_sendMtx;
+std::mutex HostConnection::m_receiveMtx;
+
+void HostConnection::_send(const DataStream& packet, bool reliable)
 {
+	if (packet.getDataSize() == 0 || packet.getDataPtr() == nullptr) {
+		LOG_ERROR("Tried sending empty packet!");
+		return;
+	}
+	m_sendMtx.lock();
 	m_sentPackets.push(packet);
+	m_sendMtx.unlock();
 }
 
 bool HostConnection::receive(int& id, DataStream& packet)
 {
+	m_receiveMtx.lock();
+	bool retSuccess = false;
 	if (!m_receivedPackets.empty()) {
 		const DataStream& receivedPacket = m_receivedPackets.front();
 
@@ -20,9 +31,10 @@ bool HostConnection::receive(int& id, DataStream& packet)
 		
 		m_receivedPackets.pop();
 		
-		return true;
+		retSuccess = true;
 	}
-	return false;
+	m_receiveMtx.unlock();
+	return retSuccess;
 }
 
 void HostConnection::disconnect()
@@ -30,13 +42,17 @@ void HostConnection::disconnect()
 	m_connected = false;
 }
 
-void HostConnection::deliverLocalPacket(DataStream& packet, bool reliable)
+void HostConnection::deliverLocalPacket(const DataStream& packet, bool reliable)
 {
+	m_receiveMtx.lock();
 	m_receivedPackets.push(packet);
+	m_receiveMtx.unlock();
 }
 
 bool HostConnection::retrieveLocalPacket(int& id, DataStream& packet)
 {
+	m_sendMtx.lock();
+	bool retSuccess = false;
 	if (!m_sentPackets.empty()) {
 		const DataStream& receivedPacket = m_sentPackets.front();
 
@@ -46,9 +62,10 @@ bool HostConnection::retrieveLocalPacket(int& id, DataStream& packet)
 
 		m_sentPackets.pop();
 
-		return true;
+		retSuccess = true;
 	}
-	return false;
+	m_sendMtx.unlock();
+	return retSuccess;
 }
 
 HostConnection::HostConnection(CSteamID id) :

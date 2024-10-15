@@ -12,7 +12,7 @@ private:
 	bool m_connected = false;
 
 private:
-	void _send(DataStream& packet, bool reliable = true) override;
+	void _send(const DataStream& packet, bool reliable = true) override;
 
 public:
 	ClientID getClientId() const override;

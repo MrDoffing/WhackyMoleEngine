@@ -200,10 +200,14 @@ CSteamID ClientManagerP2P::getSteamId() const
 	return m_steamId;
 }
 
-void ClientManagerP2P::_send(DataStream& packet, bool reliable)
+void ClientManagerP2P::_send(const DataStream& packet, bool reliable)
 {
 	if (m_hServerConnection == k_HSteamNetConnection_Invalid)
 		return;
+	if (packet.getDataSize() == 0 || packet.getDataPtr() == nullptr) {
+		LOG_ERROR("Tried sending empty packet!");
+		return;
+	}
 
 	int flags = (reliable ? k_nSteamNetworkingSend_Reliable : k_nSteamNetworkingSend_UnreliableNoDelay);
 	EResult res = SteamNetworkingSockets()->SendMessageToConnection(m_hServerConnection, packet.getDataPtr(), (uint32)packet.getDataSize(), flags, nullptr);

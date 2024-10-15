@@ -8,7 +8,7 @@ DataStream I_PacketSender::createMessage(int id) const
     return packet;
 }
 
-void I_PacketSender::send(DataStream& packet, bool reliable)
+void I_PacketSender::send(const DataStream& packet, bool reliable)
 {
     _send(packet, reliable);
 }

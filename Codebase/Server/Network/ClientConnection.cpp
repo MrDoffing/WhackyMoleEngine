@@ -21,10 +21,14 @@ bool ClientConnection::isConnected()
 	return m_connected;
 }
 
-void ClientConnection::_send(DataStream& packet, bool reliable)
+void ClientConnection::_send(const DataStream& packet, bool reliable)
 {
 	if (m_hConn == k_HSteamNetConnection_Invalid)
 		return;
+	if (packet.getDataSize() == 0 || packet.getDataPtr() == nullptr) {
+		LOG_ERROR("Tried sending empty packet!");
+		return;
+	}
 
 	int flags = (reliable ? k_nSteamNetworkingSend_Reliable : k_nSteamNetworkingSend_UnreliableNoDelay);
 	EResult res = SteamNetworkingSockets()->SendMessageToConnection(m_hConn, packet.getDataPtr(), (uint32)packet.getDataSize(), flags, nullptr);

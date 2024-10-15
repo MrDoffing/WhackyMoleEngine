@@ -20,7 +20,7 @@ private:
 	virtual void onDisconnect() override = 0;
 	virtual void onMessage(int id, DataStream packet) override = 0;
 
-	void _send(DataStream& packet, bool reliable = true) override;
+	void _send(const DataStream& packet, bool reliable = true) override;
 
 	virtual std::string prettyPrintBytes(float bytes);
 

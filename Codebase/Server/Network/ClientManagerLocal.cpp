@@ -46,7 +46,11 @@ void ClientManagerLocal::onMessage_selfInvoke(DataStream packet)
 	}
 }
 
-void ClientManagerLocal::_send(DataStream& packet, bool reliable)
+void ClientManagerLocal::_send(const DataStream& packet, bool reliable)
 {
+	if (packet.getDataSize() == 0 || packet.getDataPtr() == nullptr) {
+		LOG_ERROR("Tried sending empty packet!");
+		return;
+	}
 	HostConnection::deliverLocalPacket(packet, reliable);
 }

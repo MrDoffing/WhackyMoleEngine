@@ -14,8 +14,11 @@ private:
 	const HSteamNetConnection m_hConn = k_HSteamNetConnection_Invalid;
 	bool m_connected = false;
 
+	static std::mutex m_sendMtx; // different threads may send and receive. Need to make thread safe!
+	static std::mutex m_receiveMtx; // different threads may send and receive. Need to make thread safe!
+
 private:
-	void _send(DataStream& packet, bool reliable = true) override;
+	void _send(const DataStream& packet, bool reliable = true) override;
 
 public:
 	ClientID getClientId() const override { return m_clientId; }
@@ -29,7 +32,7 @@ public:
 	void disconnect() override;
 
 	// Deliveres packet to host connection.
-	static void deliverLocalPacket(DataStream& packet, bool reliable = true);
+	static void deliverLocalPacket(const DataStream& packet, bool reliable = true);
 	// Retrieves packet from host connection.
 	static bool retrieveLocalPacket(int& id, DataStream& packet);
 
