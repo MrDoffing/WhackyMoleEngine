@@ -1,16 +1,19 @@
 {
-	"culling" : 
-	{
-		"threshold" : 0.0099999997764825821
-	},
+	"culling" : null,
 	"effect" : 
 	{
 		"attenuation" : 
 		{
-			"clamp" : null,
+			"clamp" : 
+			{
+				"max" : 1.0,
+				"maxEnd" : 0.0,
+				"min" : 0.0,
+				"minStart" : 5.0
+			},
 			"func" : "NegativeExponential",
 			"offset" : 0.0,
-			"rolloff" : 0.0
+			"rolloff" : 0.80900001525878906
 		},
 		"muffle" : 
 		{
@@ -23,8 +26,8 @@
 	[
 		{
 			"pitch" : 1.0,
-			"sound" : "BugPop",
-			"volume" : 2.0
+			"sound" : "Larry_angry_hiss_end",
+			"volume" : 1.0
 		}
 	],
 	"timeOffset" : 0.0

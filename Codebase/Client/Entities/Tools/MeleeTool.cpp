@@ -16,8 +16,11 @@
 void MeleeTool::update(double dt)
 {
 	GameObject::update(dt);
-	if (isEquipped())
+	if (isEquipped() &&
+		IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE) // not in menu
+	{
 		updateInteraction(dt);
+	}
 }
 
 physx::PxSweepBuffer MeleeTool::hitscanSphere(const MeleeToolSettings& stats, FilterGroups queryFilterGroup_forSweeps)
@@ -61,6 +64,8 @@ bool MeleeTool::handleSweep(GameObject* gobj, bool onlyCheck)
 			event.dispatch();
 			// Play hit sound
 			m_sound_hitmarker.play();
+
+			GP::getInstance()->startMineralVibration(); // Better than no vibration
 		}
 	}
 	else if (temp->getClassID() == Identifier::GetClassID<BotPlayer>())
@@ -77,6 +82,8 @@ bool MeleeTool::handleSweep(GameObject* gobj, bool onlyCheck)
 			event.dispatch();
 			// Play hit sound
 			m_sound_hitmarker.play();
+
+			GP::getInstance()->startMineralVibration(); // Better than no vibration
 		}
 	}
 	else if (temp->getClassID() == Identifier::GetClassID<Mineral>()) {

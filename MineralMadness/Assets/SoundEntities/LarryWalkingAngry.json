@@ -1,16 +1,19 @@
 {
-	"culling" : 
-	{
-		"threshold" : 0.0099999997764825821
-	},
+	"culling" : null,
 	"effect" : 
 	{
 		"attenuation" : 
 		{
-			"clamp" : null,
+			"clamp" : 
+			{
+				"max" : 1.0,
+				"maxEnd" : 0.0,
+				"min" : 0.0,
+				"minStart" : 4.0
+			},
 			"func" : "NegativeExponential",
-			"offset" : 0.0,
-			"rolloff" : 0.0
+			"offset" : 0.5,
+			"rolloff" : 0.70599997043609619
 		},
 		"muffle" : 
 		{
@@ -22,12 +25,8 @@
 	"items" : 
 	[
 		{
-			"pitch" : 
-			{
-				"max" : 1.0,
-				"min" : 0.89999997615814209
-			},
-			"sound" : "BugHit",
+			"pitch" : 1.0,
+			"sound" : "Larry_walking_angry_loop",
 			"volume" : 1.0
 		}
 	],

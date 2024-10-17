@@ -106,8 +106,8 @@ void PlayState::onEvent(const Event* e)
 	{
 		const GrapplingCooldownEvent* v = static_cast<const GrapplingCooldownEvent*>(e);
 		m_crosshair.updateFeedback(v->percentage);
-		if (!m_powerupEffectStateList[PowerupType::QuickGrapple].isActive())
-			m_grappleCooldown->updateCooldown(v->percentage);
+		//if (!m_powerupEffectStateList[PowerupType::QuickGrapple].isActive())
+		//	m_grappleCooldown->updateCooldown(v->percentage);
 	}
 	else if (GrapplingChargeEvent::getEventID() == id)
 	{
@@ -146,9 +146,9 @@ void PlayState::onEvent(const Event* e)
 	}
 	else if (BombCooldownEvent::getEventID() == id)
 	{
-		const BombCooldownEvent* v = static_cast<const BombCooldownEvent*>(e);
-		if (!m_powerupEffectStateList[PowerupType::Cluster].isActive())
-			m_bombCooldown->updateCooldown(v->percentage);
+		//const BombCooldownEvent* v = static_cast<const BombCooldownEvent*>(e);
+		//if (!m_powerupEffectStateList[PowerupType::Cluster].isActive())
+		//	m_bombCooldown->updateCooldown(v->percentage);
 	}
 	else if (RenderHitMarkerEvent::getEventID() == id)
 	{
@@ -255,6 +255,10 @@ void PlayState::onEvent(const Event* e)
 		bool isWinner = (winner == Client::getInstance()->getClientId());
 		m_gameWonText->setText(isWinner ? "VICTORY" : "DEFEAT");
 	}
+	else if (SupplyLoadoutQuickViewEvent::getEventID() == id) {
+		const SupplyLoadoutQuickViewEvent* data = static_cast<const SupplyLoadoutQuickViewEvent*>(e);
+		m_loadoutQuickViewUI->setInfo(*data);
+	}
 	else if (StartMatchEvent::getEventID() == id) {
 		m_matchStarted = true;
 	}
@@ -338,70 +342,87 @@ void PlayState::drawLoadingScreen()
 	m_waitingText->render();
 
 	// mouse
-	m_mouse.render();
+	if (!Controls::usingGamePad())
+		m_mouse.render();
 }
 
 void PlayState::setPowerupUIProperties(PowerupType type, bool isActive)
 {
 	switch (type)
 	{
-	case Cluster:
-		if (isActive) {
-			m_bombCooldown->updateCooldown(1.0f);
-			m_bombCooldown->setWidgetColor(0xf9c22b);
-			m_bombCooldown->setIcon(L"clusterBombs.svg");
-			m_powerUpText->setText(L"Cluster bombs picked up!");
-		}
-		else {
-			m_bombCooldown->updateCooldown(0.0f);
-			m_bombCooldown->setWidgetColor(0x8d8e9e);
-			m_bombCooldown->setOutlineColor(0xffffff);
-			m_bombCooldown->setIcon(L"bomb.svg");
-		}
-		break;
-	case FastPick:
-		if (isActive) {
-			m_pickaxeCooldown->updateCooldown(1.0f);
-			m_pickaxeCooldown->setWidgetColor(0xf9c22b);
-			m_pickaxeCooldown->setIcon(L"pickaxeSpeed.svg");
-			m_powerUpText->setText(L"Quick pickaxe picked up!");
-		}
-		else {
-			m_pickaxeCooldown->updateCooldown(0.0f);
-			m_pickaxeCooldown->setWidgetColor(0x8d8e9e);
-			m_pickaxeCooldown->setOutlineColor(0xffffff);
-			m_pickaxeCooldown->setIcon(L"pickaxe.svg");
-		}
-		break;
-	case QuickGrapple:
-		if (isActive) {
-			m_grappleCooldown->updateCooldown(1.0f);
-			m_grappleCooldown->setWidgetColor(0xf9c22b);
-			m_grappleCooldown->setIcon(L"grappleInfinity.svg");
-			m_powerUpText->setText(L"Infinite grapple picked up!");
-		}
-		else {
-			m_grappleCooldown->updateCooldown(0.0f);
-			m_grappleCooldown->setWidgetColor(0x8d8e9e);
-			m_grappleCooldown->setOutlineColor(0xffffff);
-			m_grappleCooldown->setIcon(L"grapple.svg");
-		}
-		break;
-	case EnemyOnScanner:
-		if (isActive) {
-			m_scannerCooldown->updateCooldown(1.0f);
-			m_scannerCooldown->setWidgetColor(0xf9c22b);
-			//m_scannerCooldown->setIcon(L"grappleInfinity.svg");
-			m_powerUpText->setText(L"Heat scanner picked up!");
-		}
-		else {
-			m_scannerCooldown->updateCooldown(0.0f);
-			m_scannerCooldown->setWidgetColor(0x8d8e9e);
-			m_scannerCooldown->setOutlineColor(0xffffff);
-			//m_scannerCooldown->setIcon(L"scan.svg");
-		}
-		break;
+	//case Cluster:
+	//	if (isActive) {
+	//		m_bombCooldown->updateCooldown(1.0f);
+	//		m_bombCooldown->setWidgetColor(0xf9c22b);
+	//		m_bombCooldown->setIcon(L"clusterBombs.svg");
+	//		m_powerUpText->setText(L"Cluster bombs picked up!");
+	//	}
+	//	else {
+	//		m_bombCooldown->updateCooldown(0.0f);
+	//		m_bombCooldown->setWidgetColor(0x8d8e9e);
+	//		m_bombCooldown->setOutlineColor(0xffffff);
+	//		m_bombCooldown->setIcon(L"bomb.svg");
+	//	}
+	//	break;
+	//case FastPick:
+	//	if (isActive) {
+	//		m_pickaxeCooldown->updateCooldown(1.0f);
+	//		m_pickaxeCooldown->setWidgetColor(0xf9c22b);
+	//		m_pickaxeCooldown->setIcon(L"pickaxeSpeed.svg");
+	//		m_powerUpText->setText(L"Quick pickaxe picked up!");
+	//	}
+	//	else {
+	//		m_pickaxeCooldown->updateCooldown(0.0f);
+	//		m_pickaxeCooldown->setWidgetColor(0x8d8e9e);
+	//		m_pickaxeCooldown->setOutlineColor(0xffffff);
+	//		m_pickaxeCooldown->setIcon(L"pickaxe.svg");
+	//	}
+	//	break;
+	//case QuickGrapple:
+	//	if (isActive) {
+	//		m_grappleCooldown->updateCooldown(1.0f);
+	//		m_grappleCooldown->setWidgetColor(0xf9c22b);
+	//		m_grappleCooldown->setIcon(L"grappleInfinity.svg");
+	//		m_powerUpText->setText(L"Infinite grapple picked up!");
+	//	}
+	//	else {
+	//		m_grappleCooldown->updateCooldown(0.0f);
+	//		m_grappleCooldown->setWidgetColor(0x8d8e9e);
+	//		m_grappleCooldown->setOutlineColor(0xffffff);
+	//		m_grappleCooldown->setIcon(L"grapple.svg");
+	//	}
+	//	break;
+	//case EnemyOnScanner:
+	//	if (isActive) {
+	//		m_scannerCooldown->updateCooldown(1.0f);
+	//		m_scannerCooldown->setWidgetColor(0xf9c22b);
+	//		//m_scannerCooldown->setIcon(L"grappleInfinity.svg");
+	//		m_powerUpText->setText(L"Heat scanner picked up!");
+	//	}
+	//	else {
+	//		m_scannerCooldown->updateCooldown(0.0f);
+	//		m_scannerCooldown->setWidgetColor(0x8d8e9e);
+	//		m_scannerCooldown->setOutlineColor(0xffffff);
+	//		//m_scannerCooldown->setIcon(L"scan.svg");
+	//	}
+	//	break;
 	}
+}
+
+void PlayState::addControlWidget(std::wstring svgIcon, Controls::ControlFunction function)
+{
+	const size_t index = m_controlWidgets.size();
+	const float2 skew(0.f, 5.0f);
+	const float2 stepOffset(0, -50 - 20);
+	const float2 position = stepOffset * (float)index;
+
+	std::shared_ptr<ControlWidget> widget = std::make_shared<ControlWidget>();
+	widget->init(svgIcon, function);
+	widget->setTranslation(position);
+	widget->setSkew(skew);
+
+	m_controlWidgets.push_back(widget);
+	m_controlWidgetGroup->addChild(widget);
 }
 
 bool PlayState::inSandbox() const
@@ -412,7 +433,6 @@ bool PlayState::inSandbox() const
 
 PlayState::PlayState() : StateItem("PlayState")
 {
-	m_sceneManager.load();
 
 	EventListener::attach<DelegatePlayerHealthEvent>();
 	EventListener::attach<DelegatePlayerInventoryEvent>();
@@ -435,6 +455,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<Event_PickedUpPowerup>();
 	EventListener::attach<BenchmarkEvent>();
 	EventListener::attach<GameOverEvent>();
+	EventListener::attach<SupplyLoadoutQuickViewEvent>();
 	EventListener::attach<StartMatchEvent>();
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
@@ -469,51 +490,37 @@ PlayState::PlayState() : StateItem("PlayState")
 	textHotspotSpawnNotice->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	textControlsFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 
+
 	// Bottom right corner of the HUD
-	float2 edgeOffset(25, 60);
-	float2 abilityStep(0, 50 + 20);
-	float2 gridCellSize(screenSize.x / 20.f, screenSize.y / 20);
-	m_healthBar = std::make_unique<Healthbar>(GridPosition(float2(0, 0), float2(250.0f, 30.0f), HorAlign::Right, VerAlign::Center), 100.0f);
-	m_healthBar->setTranslation(screenSize - edgeOffset - abilityStep * 0);
-	m_grappleCooldown = std::make_unique<Cooldown>(GridPosition(float2(0, 0), float2(50.f, 50.f), HorAlign::Right, VerAlign::Center), L"grapple.svg");
-	m_grappleCooldown->setTranslation(screenSize - edgeOffset - abilityStep * 1);
-	m_bombCooldown = std::make_unique<Cooldown>(GridPosition(float2(0, 0), float2(50.f, 50.f), HorAlign::Right, VerAlign::Center), L"bomb.svg");
-	m_bombCooldown->setTranslation(screenSize - edgeOffset - abilityStep * 2);
-	m_pickaxeCooldown = std::make_unique<Cooldown>(GridPosition(float2(0, 0), float2(50.f, 50.f), HorAlign::Right, VerAlign::Center), L"pickaxe.svg");
-	m_pickaxeCooldown->setTranslation(screenSize - edgeOffset - abilityStep * 3);
-	m_scannerCooldown = std::make_unique<Cooldown>(GridPosition(float2(0, 0), float2(50.f, 50.f), HorAlign::Right, VerAlign::Center), L"scan.svg");
-	m_scannerCooldown->setTranslation(screenSize - edgeOffset - abilityStep * 4);
-	m_scoreboardCooldown = std::make_unique<Cooldown>(GridPosition(float2(0, 0), float2(50.f, 50.f), HorAlign::Right, VerAlign::Center), L"podium.svg");
-	m_scoreboardCooldown->setTranslation(screenSize - edgeOffset - abilityStep * 5);
+	constexpr float2 edgeOffset(25, 60);
+	constexpr float2 abilityStep(0, -(50 + 20));
+
+	m_bottomRightGroup = std::make_unique<UIGroup>();
+	m_bottomRightGroup->setTranslation(screenSize - edgeOffset);
+	m_bottomRightGroup->setIsRootParent();
+
+	m_healthBar = std::make_shared<Healthbar>(GridPosition(float2(0, 0), float2(250.0f, 30.0f), HorAlign::Right, VerAlign::Center), 100.0f);
+	m_bottomRightGroup->addChild(m_healthBar);
+
+
+	{ // Control Widget Group
+		const float2 screenEdgeOffset(0, -70);
+		m_controlWidgetGroup = std::make_shared<UIGroup>();
+		m_controlWidgetGroup->setTranslation(screenEdgeOffset);
+	}
+	m_bottomRightGroup->addChild(m_controlWidgetGroup);
 
 	// Texts describing controls
-	m_grappleControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::GRAPPLE));
-	m_grappleControl->setTranslation(screenSize - (edgeOffset + float2(50 + 20, 0)) - abilityStep * 1);
-	m_bombControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::SECONDARY));
-	m_bombControl->setTranslation(screenSize - (edgeOffset + float2(50 + 20, 0)) - abilityStep * 2);
-	m_pickaxeControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::PRIMARY));
-	m_pickaxeControl->setTranslation(screenSize - (edgeOffset + float2(50 + 20, 0)) - abilityStep * 3);
-	m_scannerControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::SCAN));
-	m_scannerControl->setTranslation(screenSize - (edgeOffset + float2(50 + 20, 0)) - abilityStep * 4);
-	m_scoreboardControl = std::make_unique<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(Controls::SCOREBOARD));
-	m_scoreboardControl->setTranslation(screenSize - (edgeOffset + float2(50 + 20, 0)) - abilityStep * 5);
+	constexpr float2 testStep =	float2(-50 - 20, 0);
 
-	// These do not use cooldown
-	m_pickaxeCooldown->updateCooldown(0.0f);
-	m_scoreboardCooldown->updateCooldown(0.0f);
+	// Control Widgets
+	addControlWidget(L"listIcon.svg", Controls::CONTROLS_OVERVIEW); // shows controls for loadout
+	addControlWidget(L"podium.svg", Controls::SCOREBOARD);
+	addControlWidget(L"scan.svg", Controls::SCAN);
+	addControlWidget(L"weapon_switch_icon.svg", Controls::INTERACT);
 
 	// Set skew of all bottom right elements
 	m_healthBar->setSkew(0.0f, 5.0f);
-	m_bombCooldown->setSkew(0.0f, 5.0f);
-	m_grappleCooldown->setSkew(0.0f, 5.0f);
-	m_pickaxeCooldown->setSkew(0.0f, 5.0f);
-	m_scannerCooldown->setSkew(0.0f, 5.0f);
-	m_scoreboardCooldown->setSkew(0.0f, 5.0f);
-	m_bombControl->setSkew(0.0f, 5.0f);
-	m_grappleControl->setSkew(0.0f, 5.0f);
-	m_scannerControl->setSkew(0.0f, 5.0f);
-	m_pickaxeControl->setSkew(0.0f, 5.0f);
-	m_scoreboardControl->setSkew(0.0f, 5.0f);
 
 	// Bottom left corner of the HUD
 	m_playerInformation = std::make_unique<PlayerInformation>(GridPosition(GRID_X::X1, GRID_Y::Y1, 300.0f, 100.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
@@ -568,6 +575,7 @@ PlayState::PlayState() : StateItem("PlayState")
 
 	m_UIPowerupSlots = std::make_unique<PowerupSlots>();
 	m_UIPowerupSlots->setTranslation(screenSize - float2(430, 75));
+	m_UIPowerupSlots->setIsRootParent();
 	//m_UIPowerupSlots->setSkew(float2(0.f, 5.f));
 
 	m_healingFlash.setHealing(true);
@@ -579,11 +587,18 @@ PlayState::PlayState() : StateItem("PlayState")
 	{ // jetpack UI
 		m_jetpackUI = std::make_unique<JetpackUI>();
 		m_jetpackUI->setTranslation(float2(screenSize.x / 4.f, screenSize.y / 2.f));
+		m_jetpackUI->setIsRootParent();
 	}
 	{ // scanner UI
 		m_scannerUI = std::make_unique<ScannerUI>();
 		m_scannerUI->setTranslation(float2(screenSize.x / 2.f, screenSize.y));
+		m_scannerUI->setIsRootParent();
 	}
+	{ // Loadout Quick View UI
+		m_loadoutQuickViewUI = std::make_unique<LoadoutQuickViewUI>(GridPosition(float2(0, 0), screenSize, HorAlign::Left, VerAlign::Top));
+	}
+
+	m_sceneManager.load();
 }
 
 PlayState::~PlayState()
@@ -623,6 +638,8 @@ void PlayState::update(double dt)
 
 		if (m_inPauseMenu)
 		{
+			m_pauseMenu.update();
+
 			if (m_pauseMenu.settingsButtonPressed())
 			{
 				push<SettingsUIState>();
@@ -652,15 +669,15 @@ void PlayState::update(double dt)
 			Client::getInstance()->doneLoadingMap();
 		}
 
-		m_bombControl->setText(Controls::getBinding(Controls::SECONDARY));
-		m_grappleControl->setText(Controls::getBinding(Controls::GRAPPLE));
-		m_scannerControl->setText(Controls::getBinding(Controls::SCAN));
-		m_pickaxeControl->setText(Controls::getBinding(Controls::PRIMARY));
-		m_scoreboardControl->setText(Controls::getBinding(Controls::SCOREBOARD));
+		//m_bombControl->setText(Controls::getBinding(Controls::SECONDARY));
+		//m_grappleControl->setText(Controls::getBinding(Controls::GRAPPLE));
+		//m_scannerControl->setText(Controls::getBinding(Controls::SCAN));
+		//m_pickaxeControl->setText(Controls::getBinding(Controls::PRIMARY));
+		//m_scoreboardControl->setText(Controls::getBinding(Controls::SCOREBOARD));
 
 		if (!m_powerupEffectStateList[PowerupType::EnemyOnScanner].isActive()) {
-			m_scannerCooldown->updateCooldown(m_sceneManager->getScene().m_mc->getScannerCooldown());
-			m_scannerCooldown->setCooldownColor(m_sceneManager->getScene().m_mc->isWaitingForScannerCooldown() ? 0xae2334 : 0x8d8e9e);
+			//m_scannerCooldown->updateCooldown(m_sceneManager->getScene().m_mc->getScannerCooldown());
+			//m_scannerCooldown->setCooldownColor(m_sceneManager->getScene().m_mc->isWaitingForScannerCooldown() ? 0xae2334 : 0x8d8e9e);
 		}
 
 		if (Controls::controlPressed(Controls::PAUSE))
@@ -716,8 +733,8 @@ void PlayState::update(double dt)
 		std::vector<ServerToClient::ScoreBoardData> sortedStats = playerStats;
 		qsort(sortedStats.data(), sortedStats.size(), sizeof(ServerToClient::ScoreBoardData), [](const void* a, const void* b) {
 			ServerToClient::ScoreBoardData* ta = (ServerToClient::ScoreBoardData*)a;
-		ServerToClient::ScoreBoardData* tb = (ServerToClient::ScoreBoardData*)b;
-		return (tb->bank + tb->inventory) - (ta->bank + ta->inventory);
+			ServerToClient::ScoreBoardData* tb = (ServerToClient::ScoreBoardData*)b;
+			return (tb->bank + tb->inventory) - (ta->bank + ta->inventory);
 			});
 
 		//If teams -> Divide into seperate vectors dependent on color. Otherwise, put them all at index=0
@@ -878,21 +895,21 @@ void PlayState::update(double dt)
 			if (powerupInfo.isActive()) {
 				powerupInfo.timer -= (float)dt;
 				float normCooldown = Clamp<float>(powerupInfo.timer / powerupInfo.duration, 0, 1);
-				switch (type)
-				{
-				case Cluster:
-					m_bombCooldown->updateCooldown(normCooldown);
-					break;
-				case FastPick:
-					m_pickaxeCooldown->updateCooldown(normCooldown);
-					break;
-				case QuickGrapple:
-					m_grappleCooldown->updateCooldown(normCooldown);
-					break;
-				case EnemyOnScanner:
-					m_scannerCooldown->updateCooldown(normCooldown);
-					break;
-				}
+				//switch (type)
+				//{
+				//case Cluster:
+				//	m_bombCooldown->updateCooldown(normCooldown);
+				//	break;
+				//case FastPick:
+				//	m_pickaxeCooldown->updateCooldown(normCooldown);
+				//	break;
+				//case QuickGrapple:
+				//	m_grappleCooldown->updateCooldown(normCooldown);
+				//	break;
+				//case EnemyOnScanner:
+				//	m_scannerCooldown->updateCooldown(normCooldown);
+				//	break;
+				//}
 
 				if (!powerupInfo.isActive()) {
 					setPowerupUIProperties(type, false);
@@ -902,6 +919,11 @@ void PlayState::update(double dt)
 
 		// update powerup pickup popup timer
 		m_powerupPickUpPopupTimer = max(m_powerupPickUpPopupTimer - (float)dt, 0);
+
+		// Loadout Quick View
+		if (Controls::controlPressed(Controls::CONTROLS_OVERVIEW) && !m_inPauseMenu)
+			m_loadoutQuickViewUI->activate();
+		m_loadoutQuickViewUI->update(dt);
 	}
 
 	// update loading screen
@@ -1015,20 +1037,8 @@ void PlayState::drawUI()
 				m_healingFlash.render();
 				Profiler::stop();
 
-				Profiler::start("Cooldowns");
-				m_bombCooldown->render();
-				m_grappleCooldown->render();
-				m_pickaxeCooldown->render();
-				m_scannerCooldown->render();
-
-				m_bombControl->render();
-				m_grappleControl->render();
-				m_scannerControl->render();
-				m_pickaxeControl->render();
-				Profiler::stop();
-
-				Profiler::start("HealthBar");
-				m_healthBar->render();
+				Profiler::start("Bottom right ui");
+				m_bottomRightGroup->render();
 				Profiler::stop();
 
 				Profiler::start("Leaderboard");
@@ -1048,8 +1058,8 @@ void PlayState::drawUI()
 
 				if (!inSandbox())
 				{
-					m_scoreboardCooldown->render();
-					m_scoreboardControl->render();
+					//m_scoreboardCooldown->render();
+					//m_scoreboardControl->render();
 					m_killfeed->render();
 
 					if (m_playerDead)
@@ -1099,7 +1109,8 @@ void PlayState::drawUI()
 				else
 				{
 					m_pauseMenu.drawUI();
-					m_mouse.render();
+					if (!Controls::usingGamePad())
+						m_mouse.render();
 				}
 
 				Profiler::start("FPS");
@@ -1119,14 +1130,18 @@ void PlayState::drawUI()
 				Profiler::stop();
 
 				m_depositInfo->render();
-				m_UIPowerupSlots->render();
+				//m_UIPowerupSlots->render();
+
+				if (Controls::controlDown(Controls::CONTROLS_OVERVIEW) && !m_inPauseMenu)
+					m_loadoutQuickViewUI->render();
 			}
 			else
 			{
 				if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 				{
 					m_pauseMenu.drawUI();
-					m_mouse.render();
+					if (!Controls::usingGamePad())
+						m_mouse.render();
 				}
 			}
 		}

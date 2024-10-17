@@ -105,6 +105,7 @@ public:
 
 	void init(ClientID clientIdOwner, BombType type);
 	void ignite(float detonationTime);
+	bool isIgnited() const;
 	void setHeld(bool held);
 
 	float getFuseTimer() const;

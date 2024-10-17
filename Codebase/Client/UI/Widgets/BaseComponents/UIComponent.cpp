@@ -48,6 +48,16 @@ void UIComponent::onEvent(const Event* e)
 		// Update all widgets
 		this->update();
 
+		if (m_isRootParent)
+		{
+			const DelegateResolutionEvent* v = static_cast<const DelegateResolutionEvent*>(e);
+
+			const float ratioHeight = (float)v->clientHeight / (float)v->prevClientHeight;
+			const float ratioWidth = (float)v->clientWidth / (float)v->prevClientWidth;
+			const float2 newTranslation = getTranslation() * float2(ratioWidth, ratioHeight);
+			setTranslation(newTranslation);
+		}
+
 		// update the transform matrix
 		//this->m_translation = D2D1::Matrix3x2F::Translation(this->m_x, this->m_y);
 		//this->m_rotation = D2D1::Matrix3x2F::Rotation(this->m_angle, this->m_gridPosition.getAbsolutePosition().m_center);
@@ -76,6 +86,11 @@ UIComponent::UIComponent() noexcept
 	this->createBrush(0xffffff, 0.5f);
 	this->m_currentScale = 1.0f;
 	this->m_percentage = 1.0f;
+}
+
+void UIComponent::setIsRootParent(bool parent)
+{
+	m_isRootParent = parent;
 }
 
 void UIComponent::setVisibility(bool visible)

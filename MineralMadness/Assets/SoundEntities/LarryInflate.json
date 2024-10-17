@@ -1,8 +1,5 @@
 {
-	"culling" : 
-	{
-		"threshold" : 0.0099999997764825821
-	},
+	"culling" : null,
 	"effect" : 
 	{
 		"attenuation" : 
@@ -23,7 +20,7 @@
 	[
 		{
 			"pitch" : 1.0,
-			"sound" : "BugEating",
+			"sound" : "Larry_inflate",
 			"volume" : 1.0
 		}
 	],

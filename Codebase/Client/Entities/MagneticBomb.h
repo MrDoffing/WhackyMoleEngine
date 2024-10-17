@@ -56,7 +56,7 @@ private:
 
 	// Sounds
 	SoundEntity m_explosionSound;
-	SoundEntity m_fuseSound;
+	//SoundEntity m_fuseSound;
 
 	// State durations
 	float m_detonationCountdown{ 0.4f };

@@ -77,6 +77,7 @@ private:
 	void syncSpectatorData();
 	void syncPlayerReadyData();
 
+	void addBot();
 	std::string getRandomBotName() const;
 
 public:

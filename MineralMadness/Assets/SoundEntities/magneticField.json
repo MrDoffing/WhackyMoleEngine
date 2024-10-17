@@ -1,8 +1,5 @@
 {
-	"culling" : 
-	{
-		"threshold" : 0.0099999997764825821
-	},
+	"culling" : null,
 	"effect" : 
 	{
 		"attenuation" : 
@@ -28,12 +25,8 @@
 	"items" : 
 	[
 		{
-			"pitch" : 
-			{
-				"max" : 1.7000000476837158,
-				"min" : 1.5
-			},
-			"sound" : "fuse",
+			"pitch" : 1.0,
+			"sound" : "magnetic_field_loop",
 			"volume" : 1.0
 		}
 	],

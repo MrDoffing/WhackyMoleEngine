@@ -128,6 +128,9 @@ void GrapplingHook::update(double dt)
 	{
 	case HookState::Hook_Inactive:
 	{
+		if (!m_enemy)
+			GP::getInstance()->stopGrappleVibration();
+
 		// raycast terrain
 		float rayDistance = m_hookMaxDistance;
 		float3 intersectionPoint, intersectionNormal;

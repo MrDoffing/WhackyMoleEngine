@@ -3,6 +3,7 @@
 #include "MenuState.h"
 #include "SceneManager.h"
 #include "_UIWidgets.h"
+#include "Controls.h"
 #include "ParticleSystem.h"
 #include "PauseMenu.h"
 #include "DamageFlash.h"
@@ -17,6 +18,7 @@
 #include "DepositInfo.h"
 #include "JetpackUI.h"
 #include "ScannerUI.h"
+#include "LoadoutQuickViewUI.h"
 
 class PlayState : public StateItem, public EventListener
 {
@@ -55,27 +57,56 @@ private:
 	// Powerup slot UI
 	std::unique_ptr<PowerupSlots> m_UIPowerupSlots;
 
-	//Cooldown widgets
-	std::unique_ptr<Cooldown> m_bombCooldown;
-	std::unique_ptr<Cooldown> m_grappleCooldown;
-	std::unique_ptr<Cooldown> m_pickaxeCooldown;
-	std::unique_ptr<Cooldown> m_scannerCooldown;
-	std::unique_ptr<Cooldown> m_scoreboardCooldown;
+	//Cooldown widgets ( not used )
+	//std::shared_ptr<Cooldown> m_bombCooldown;
+	//std::shared_ptr<Cooldown> m_grappleCooldown;
+	//std::shared_ptr<Cooldown> m_pickaxeCooldown;
+	//std::shared_ptr<Cooldown> m_scannerCooldown;
+	//std::shared_ptr<Cooldown> m_scoreboardCooldown;
 
-	//Control texts
-	std::unique_ptr<Text> m_bombControl;
-	std::unique_ptr<Text> m_grappleControl;
-	std::unique_ptr<Text> m_scannerControl;
-	std::unique_ptr<Text> m_pickaxeControl;
-	std::unique_ptr<Text> m_scoreboardControl;
+	//Control texts ( not used )
+	//std::shared_ptr<Text> m_bombControl;
+	//std::shared_ptr<Text> m_grappleControl;
+	//std::shared_ptr<Text> m_scannerControl;
+	//std::shared_ptr<Text> m_pickaxeControl;
+	//std::shared_ptr<Text> m_scoreboardControl;
+
+	// Controls Widgets
+	class ControlWidget : public UIComponent {
+	private:
+		std::shared_ptr<Cooldown> m_widgetIcon;
+		std::shared_ptr<Text> m_controlText;
+
+	private:
+		void draw(const D2D1::Matrix3x2F& transform) override {}
+	public:
+		void init(std::wstring svgIcon, Controls::ControlFunction function) {
+			static std::shared_ptr<TextFormat> textControlsFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+			textControlsFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
+
+			const float2 widgetSize(50.f, 50.f);
+			m_widgetIcon = std::make_shared<Cooldown>(GridPosition(float2(0, 0), widgetSize, HorAlign::Right, VerAlign::Center), svgIcon);
+			m_widgetIcon->updateCooldown(0.f);
+
+			m_controlText = std::make_shared<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(function));
+			const float textOffset = 20.f;
+			m_controlText->setTranslation(float2(-widgetSize.x - textOffset, 0));
+
+			UINode::addChild(m_widgetIcon);
+			UINode::addChild(m_controlText);
+		}
+	};
+	std::vector<std::shared_ptr<ControlWidget>> m_controlWidgets;
+	std::shared_ptr<UIGroup> m_controlWidgetGroup;
 
 	//HUD elements
-	std::unique_ptr<Image> m_depositStation;
-	std::unique_ptr<Text> m_depositStationAmount;
-	std::unique_ptr<Image> m_minerals;
-	std::unique_ptr<Text> m_mineralsAmount;
-	std::unique_ptr<Healthbar> m_healthBar;
-	std::unique_ptr<DepositInfo> m_depositInfo;
+	std::shared_ptr<UIGroup> m_bottomRightGroup;
+	std::shared_ptr<Image> m_depositStation;
+	std::shared_ptr<Text> m_depositStationAmount;
+	std::shared_ptr<Image> m_minerals;
+	std::shared_ptr<Text> m_mineralsAmount;
+	std::shared_ptr<Healthbar> m_healthBar;
+	std::shared_ptr<DepositInfo> m_depositInfo;
 
 	//Larry warning
 	std::unique_ptr<SVGLoader> m_larryWarning;
@@ -91,6 +122,9 @@ private:
 
 	// Objective
 	std::unique_ptr<Text> m_objectiveText;
+
+	// Loadout Quick View UI
+	std::unique_ptr<LoadoutQuickViewUI> m_loadoutQuickViewUI;
 
 	// Loading image
 	std::unique_ptr<Image> m_blackImage;
@@ -160,6 +194,8 @@ private:
 	void setPowerupUIProperties(PowerupType type, bool isActive);
 
 	bool inSandbox() const;
+
+	void addControlWidget(std::wstring svgIcon, Controls::ControlFunction function);
 
 public:
 	PlayState();

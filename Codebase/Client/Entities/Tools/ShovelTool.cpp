@@ -126,6 +126,18 @@ void ShovelTool::onInitilization()
 
 	m_sound_swing.setSound("pickaxeSwing");
 	m_sound_hit.setSound("shovelHit");
+
+	// update loadout quick view with info
+	SupplyLoadoutQuickViewEvent event;
+	event.toolType = SupplyLoadoutQuickViewEvent::MeleeTool;
+	event.toolName = L"Shovel Tool";
+	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
+		L"pickaxe.svg",
+			L"Swing",
+			(int)Controls::ControlFunction::PRIMARY,
+			L"Close-range melee weapon."
+	});
+	event.dispatch();
 }
 
 ShovelTool::ShovelTool()

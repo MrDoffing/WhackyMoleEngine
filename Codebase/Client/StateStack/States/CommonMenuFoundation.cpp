@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "CommonMenuFoundation.h"
+#include "Controls.h"
 
 CommonMenuFoundation::CommonMenuFoundation()
 {
@@ -8,6 +9,9 @@ CommonMenuFoundation::CommonMenuFoundation()
 
 void CommonMenuFoundation::update(double dt)
 {
+	if (GP::getInstance()->checkGamePadPress() != GamePadButton::EMPTY)
+		Controls::setUsingGamePad(true);
+
 	float2 clientSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 	float x = (float)Graphics::getInstance()->getClientSize().x;
 	float y = (float)Graphics::getInstance()->getClientSize().y;
@@ -34,6 +38,6 @@ void CommonMenuFoundation::drawUI_background()
 
 void CommonMenuFoundation::drawUI_cursor()
 {
-	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
+	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE && !Controls::usingGamePad())
 		m_mouse.render();
 }

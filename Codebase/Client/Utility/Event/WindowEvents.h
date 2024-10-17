@@ -12,6 +12,7 @@ struct WinResizeEvent : TypedEvent<WinResizeEvent>
 struct DelegateResolutionEvent : TypedEvent<DelegateResolutionEvent>
 {
 	UINT clientWidth = 0, clientHeight = 0;
+	UINT prevClientWidth = 0, prevClientHeight = 0;
 };
 
 // Events for the various window formats

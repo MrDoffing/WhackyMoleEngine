@@ -1,6 +1,6 @@
 #include "pch.h"
 #include "ExplosionTool.h"
-
+#include "Controls.h"
 // Tools
 #include "DynamiteThrower.h"
 #include "StickyThrower.h"
@@ -10,8 +10,11 @@
 void ExplosionTool::update(double dt)
 {
 	GameObject::update(dt);
-	if (isEquipped())
+	if (isEquipped() &&
+		IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE) // not in menu
+	{
 		updateInteraction(dt);
+	}
 }
 
 DirectX::BoundingBox ExplosionTool::getLocalBoundingBox() const

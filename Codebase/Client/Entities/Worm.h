@@ -85,7 +85,6 @@ private:
 			float3 desiredDirection;
 		};
 		WormLeg legs[2];
-		SoundEntity m_sound_bugStep;
 		void update(const std::vector<Transformation>& skeleton, size_t i, double dt) override;
 		void draw() override;
 		void setScale(float _scale) override;
@@ -169,11 +168,16 @@ private:
 	const float m_eatTime = 1.5f; // time in seconds to eat mineral
 	float m_eatingTimer = 0;
 
-	SoundEntity m_sound_bugDeath;
+	SoundEntity m_sound_bugHiss;
+	SoundEntity m_sound_bugHissEnd;
+	SoundEntity m_sound_bugInflate;
+	SoundEntity m_sound_bugPop;
 	SoundEntity m_sound_bugEating;
 	SoundEntity m_sound_bugAttack;
 	SoundEntity m_sound_bugDig;
 	SoundEntity m_sound_bugTakeDamage;
+	SoundEntity m_sound_bugWalking;
+	SoundEntity m_sound_bugWalkingAngry;
 
 private:
 	void _draw(const float4x4& matrix) override;

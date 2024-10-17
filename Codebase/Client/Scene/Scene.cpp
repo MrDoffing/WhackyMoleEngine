@@ -11,6 +11,7 @@
 #include "DetonableSticky.h"
 #include "Rocket.h"
 #include "MagneticBomb.h"
+#include "BoomerangPickaxe.h"
 #include "PlayerState.h"
 #include "MatchState.h"
 #include "Profiler.h"
@@ -173,6 +174,8 @@ std::shared_ptr<GameObject> Scene::createObjectFromNetworkClass(NetworkClass net
 	case NetworkClass::NOT_MagneticBomb:
 		obj = std::make_shared<MagneticBomb>();
 		break;
+	case NetworkClass::NOT_BoomerangPickaxe:
+		obj = std::make_shared<BoomerangPickaxe>();
 	}
 	return obj;
 }

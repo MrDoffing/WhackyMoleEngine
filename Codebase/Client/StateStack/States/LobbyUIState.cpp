@@ -6,6 +6,260 @@
 #include "Settings.h"
 #include "Graphics.h"
 
+// Helper classes
+struct GameRuleSliderInfo {
+	float2 sliderBoundaries;
+	float defaultValue = 0;
+	std::wstring title;
+	std::wstring description;
+};
+
+class GameRuleSlider : public UIComponent
+{
+private:
+	void scale() override {}
+	void update() override {}
+	void draw(const D2D1::Matrix3x2F& transform) override {}
+public:
+	std::shared_ptr<Slider> ruleSlider;
+	std::shared_ptr<Text> ruleDescriptor;
+	std::shared_ptr<Button> ruleExplainerButton;
+	std::shared_ptr<Text> ruleExplainer;
+	std::shared_ptr<PlainSquare> ruleExplainerBackground;
+	bool hovering = false;
+
+	void set(const GameRuleSliderInfo& info) {
+		ruleSlider->setSliderBoundries(info.sliderBoundaries.x, info.sliderBoundaries.y);
+		ruleSlider->setCurrentValue(info.defaultValue);
+		ruleDescriptor->setText(info.title);
+		ruleExplainer->setText(info.description);
+	}
+
+	void updateInteraction() {
+		ruleSlider->update();
+		ruleDescriptor->update();
+		hovering = ruleExplainerButton->checkMouseHover();
+		ruleExplainerButton->update();
+		ruleExplainerBackground->setVisibility(hovering);
+		ruleExplainer->setVisibility(hovering);
+	}
+
+	GameRuleSlider() {
+		std::shared_ptr<TextFormat> buttonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+		std::shared_ptr<TextFormat> optionsTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+		std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+		std::shared_ptr<TextFormat> rulesTextFormat = std::make_shared<TextFormat>(L"Blogger Sans", 18.0f);
+		std::shared_ptr<TextFormat> sliderFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 10.0f);
+		optionsTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+		titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+		rulesTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+
+		float2 sliderSize(150.f, 20.f);
+		float2 explainerSize(180, 50);
+		float2 descriptorSize(200, 20);
+		ruleSlider = std::make_shared<Slider>(GridPosition(float2(0, 0), sliderSize, HorAlign::Center, VerAlign::Center), optionsTextFormat, sliderFormat, L"");
+		ruleDescriptor = std::make_shared<Text>(GridPosition(float2(0, -sliderSize.y / 2 - 5), descriptorSize, HorAlign::Center, VerAlign::Bottom), titleTextFormat, L"");
+		ruleExplainerButton = std::make_shared<Button>(GridPosition(float2(0, -sliderSize.y / 2 - 5), descriptorSize, HorAlign::Center, VerAlign::Bottom), buttonFormat, L"", 10.0f);
+		ruleExplainerBackground = std::make_shared<PlainSquare>(GridPosition(float2(sliderSize.x / 2 + 25, -20), explainerSize, HorAlign::Left, VerAlign::Center));
+		ruleExplainer = std::make_shared<Text>(GridPosition(float2(sliderSize.x / 2 + 25, -20), float2(explainerSize.x, 50.f), HorAlign::Left, VerAlign::Center), rulesTextFormat, L"Explaination");
+
+		ruleSlider->setShowHoverText(false);
+		ruleExplainerBackground->setRoundness(5.0f);
+		ruleExplainerBackground->setOutlineRender(false);
+
+		UINode::addChild(ruleSlider);
+		UINode::addChild(ruleDescriptor);
+		UINode::addChild(ruleExplainerButton);
+		UINode::addChild(ruleExplainerBackground);
+		UINode::addChild(ruleExplainer);
+	}
+};
+
+
+class ToolSelector : public UIComponent
+{
+private:
+	std::shared_ptr<UIGroup> m_group;
+	std::shared_ptr<Text> m_text;
+	std::shared_ptr<UIRectangle> m_background;
+	bool m_selected = false;
+	bool m_hovered = false;
+
+	void setHovered(bool state) {
+		m_hovered = state;
+		if (state) {
+			m_text->setColor(UIPalette::CarrotOrange);
+		}
+		else {
+			m_text->setColor(Color(float3::One, 1.f));
+		}
+	}
+
+public:
+
+	void setSelected(bool state) {
+		m_selected = state;
+		if (state) {
+			m_background->setSolidOutline(UIPalette::CarrotOrange, 3.f);
+			m_background->setSolidFillColor(Color(float3(1.f), 0.2f));
+		}
+		else {
+			m_background->setSolidOutline(Color(float3(1.f), 0.3f), 3.f);
+			m_background->setSolidFillColor(Color(float3(1.f), 0.1f));
+		}
+	}
+
+	bool checkMouseClick() {
+		bool hover = checkMouseIntersection();
+		bool press = IO::get()->mouseReleased(IO::MouseButton::LEFT) || GP::getInstance()->gamePadReleased(GamePadButton::A);
+		bool clicked = false;
+		if (press && hover) {
+			clicked = true;
+		}
+		if (m_hovered != hover)
+			setHovered(hover);
+		return clicked;
+	}
+
+	ToolSelector(GridPosition position, std::wstring text) {
+		setGridPosition(position);
+		D2D1_RECT_F rect = getLocalRect();
+		float2 rectSize(rect.right - rect.left, rect.bottom - rect.top);
+
+		m_group = std::make_shared<UIGroup>();
+		m_group->setTranslation(rect.left, rect.top);
+
+		m_background = std::make_shared<UIRectangle>(GridPosition(float2(), rectSize, HorAlign::Left, VerAlign::Top));
+		m_background->setRoundness(5.f);
+
+		std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 17.0f);
+		textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+		textFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+		m_text = std::make_shared<Text>(GridPosition(float2(), rectSize, HorAlign::Left, VerAlign::Top), textFormat, text);
+
+		setSelected(false);
+		setHovered(false);
+
+		m_group->addChild(m_background);
+		m_group->addChild(m_text);
+		m_group->setSkew(float2(-5.f, 0));
+		UINode::addChild(m_group);
+	}
+};
+
+class FlipThroughOptions : public UIComponent
+{
+private:
+	void scale() override {}
+	void update() override {}
+	void draw(const D2D1::Matrix3x2F& transform) override {}
+public:
+	std::shared_ptr<Text> optionText;
+	std::shared_ptr<PlainSquare> optionBackground;
+	std::shared_ptr<Text> optionTitle;
+	std::shared_ptr<Button> leftButton;
+	std::shared_ptr<Button> rightButton;
+
+	std::shared_ptr<Button> ruleExplainerButton;
+	std::shared_ptr<Text> ruleExplainer;
+	std::shared_ptr<PlainSquare> ruleExplainerBackground;
+
+	std::vector<std::wstring> optionStrings;
+	int vectorIndex = 0;
+
+	FlipThroughOptions(std::wstring explainerText, int explainerBackgroundWidth, int explainerBackgroundHeight)
+	{
+		std::shared_ptr<TextFormat> optionsTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 18.0f);
+		std::shared_ptr<TextFormat> titleFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 21.0f);
+		std::shared_ptr<TextFormat> buttonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+		std::shared_ptr<TextFormat> explainerTextFormat = std::make_shared<TextFormat>(L"Blogger Sans", 18.0f);
+
+		buttonFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_CENTER);
+		titleFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_CENTER);
+		optionsTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_CENTER);
+		explainerTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_CENTER);
+
+		buttonFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+		titleFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
+		optionsTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+		explainerTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+
+		const int width = 150;
+		const float2 flipButtonSize = float2(30, 30);
+		const int height = 30;
+		const int buttonPadding = 5;
+		optionBackground = std::make_shared<PlainSquare>(GridPosition(float2(0, 0), float2(width, height)));
+		optionText = std::make_shared<Text>(GridPosition(float2(0, 0), float2(width, height)), optionsTextFormat, L"None");
+		optionTitle = std::make_shared<Text>(GridPosition(float2(0, -25), float2(width, height)), titleFormat, L"Title");
+		leftButton = std::make_shared<Button>(GridPosition(float2(-width / 2 - 20, 0), float2(flipButtonSize.x + buttonPadding, flipButtonSize.y + buttonPadding)), buttonFormat, L"«");
+		rightButton = std::make_shared<Button>(GridPosition(float2(width / 2 + 20, 0), float2(flipButtonSize.x + buttonPadding, flipButtonSize.y + buttonPadding)), buttonFormat, L"»");
+		ruleExplainerButton = std::make_shared<Button>(GridPosition(float2(0, -25), float2(width, height)), explainerTextFormat, L"", 10.0f);
+		ruleExplainerBackground = std::make_shared<PlainSquare>(GridPosition(float2(width / 2 + 20, -25), float2((float)explainerBackgroundWidth, (float)explainerBackgroundHeight), HorAlign::Left));
+		ruleExplainer = std::make_shared<Text>(GridPosition(float2(width / 2 + 20, -25), float2((float)explainerBackgroundWidth, (float)explainerBackgroundHeight), HorAlign::Left), explainerTextFormat, explainerText);
+
+		UINode::addChild(optionBackground);
+		UINode::addChild(optionText);
+		UINode::addChild(optionTitle);
+		UINode::addChild(leftButton);
+		UINode::addChild(rightButton);
+		UINode::addChild(ruleExplainerButton);
+		UINode::addChild(ruleExplainerBackground);
+		UINode::addChild(ruleExplainer);
+
+		optionBackground->setRoundness(5.0f);
+		ruleExplainerBackground->setRoundness(5.0f);
+	}
+
+	void flipRight()
+	{
+		//Update index
+		vectorIndex = (vectorIndex + 1) % (int)optionStrings.size();
+
+		//Update text
+		optionText->setText(optionStrings.at(vectorIndex));
+	}
+	void flipLeft()
+	{
+		//Update index
+		vectorIndex--;
+		if (vectorIndex < 0)
+			vectorIndex = int(optionStrings.size()) - 1;
+
+		//Update text
+		optionText->setText(optionStrings.at(vectorIndex));
+	}
+
+	bool updateInteraction()
+	{
+		// show description
+		if (ruleExplainerButton->checkMouseHover())
+		{
+			ruleExplainerBackground->setVisibility(true);
+			ruleExplainer->setVisibility(true);
+		}
+		else
+		{
+			ruleExplainerBackground->setVisibility(false);
+			ruleExplainer->setVisibility(false);
+		}
+
+		bool changed = false;
+		if (rightButton->checkMouseClick())
+		{
+			flipRight();
+			changed = true;
+		}
+		else if (leftButton->checkMouseClick())
+		{
+			flipLeft();
+			changed = true;
+		}
+		return changed;
+	}
+};
+
+
+// LobbyUIState implementation
 void LobbyUIState::syncFlipThroughSetting(FlipThroughTypes type, int newSetting)
 {
 	m_currentFlipThroughSetOption[type] = newSetting;
@@ -313,6 +567,124 @@ void LobbyUIState::updateSetupTab_loadout(double dt)
 	if (updateToolSelectors(m_toolSelectors_scanner, selectionIndex)) {
 		info.m_scannerToolType = (ScannerToolType)selectionIndex;
 	}
+
+	if (Controls::usingGamePad())
+	{
+		int selectedOption = -1;
+		if (GP::getInstance()->gamePadPressed(GamePadButton::D_UP))
+		{
+			m_selectedCategory = max(m_selectedCategory - 1, 0);
+			if (m_selectedCategory == 0)
+			{
+				m_explosionRect->setVisibility(true);
+				m_meleeRect->setVisibility(false);
+				m_movementRect->setVisibility(false);
+				m_scannerRect->setVisibility(false);
+			}
+			if (m_selectedCategory == 1)
+			{
+				m_explosionRect->setVisibility(false);
+				m_meleeRect->setVisibility(true);
+				m_movementRect->setVisibility(false);
+				m_scannerRect->setVisibility(false);
+			}
+			if (m_selectedCategory == 2)
+			{
+				m_explosionRect->setVisibility(false);
+				m_meleeRect->setVisibility(false);
+				m_movementRect->setVisibility(true);
+				m_scannerRect->setVisibility(false);
+			}
+			if (m_selectedCategory == 3)
+			{
+				m_explosionRect->setVisibility(false);
+				m_meleeRect->setVisibility(false);
+				m_movementRect->setVisibility(false);
+				m_scannerRect->setVisibility(true);
+			}
+		}
+		if (GP::getInstance()->gamePadPressed(GamePadButton::D_DOWN))
+		{
+			m_selectedCategory = min(m_selectedCategory + 1, 3);
+			if (m_selectedCategory == 0)
+			{
+				m_explosionRect->setVisibility(true);
+				m_meleeRect->setVisibility(false);
+				m_movementRect->setVisibility(false);
+				m_scannerRect->setVisibility(false);
+			}
+			if (m_selectedCategory == 1)
+			{
+				m_explosionRect->setVisibility(false);
+				m_meleeRect->setVisibility(true);
+				m_movementRect->setVisibility(false);
+				m_scannerRect->setVisibility(false);
+			}
+			if (m_selectedCategory == 2)
+			{
+				m_explosionRect->setVisibility(false);
+				m_meleeRect->setVisibility(false);
+				m_movementRect->setVisibility(true);
+				m_scannerRect->setVisibility(false);
+			}
+			if (m_selectedCategory == 3)
+			{
+				m_explosionRect->setVisibility(false);
+				m_meleeRect->setVisibility(false);
+				m_movementRect->setVisibility(false);
+				m_scannerRect->setVisibility(true);
+			}
+		}
+		if (GP::getInstance()->gamePadPressed(GamePadButton::D_RIGHT))
+		{
+			if (m_selectedCategory == 0)
+			{
+				selectedOption = min(getSelected(m_toolSelectors_explosion) + 1, (int)ExplosionToolType::LENGTH - 1);
+				selectInSelectors(m_toolSelectors_explosion, selectedOption);
+				info.m_explosionToolType = (ExplosionToolType)selectedOption;
+			}
+			if (m_selectedCategory == 1)
+			{
+				selectedOption = min(getSelected(m_toolSelectors_melee) + 1, (int)MeleeToolType::LENGTH - 1);
+				selectInSelectors(m_toolSelectors_melee, selectedOption);
+				info.m_meleeToolType = (MeleeToolType)selectedOption;
+			}
+			if (m_selectedCategory == 2)
+			{
+				selectedOption = min(getSelected(m_toolSelectors_movement) + 1, (int)MovementToolType::LENGTH - 1);
+				selectInSelectors(m_toolSelectors_movement, selectedOption);
+				info.m_movementToolType = (MovementToolType)selectedOption;
+			}
+		}
+		if (GP::getInstance()->gamePadPressed(GamePadButton::D_LEFT))
+		{
+			if (m_selectedCategory == 0)
+			{
+				selectedOption = max(getSelected(m_toolSelectors_explosion) - 1, 0);
+				selectInSelectors(m_toolSelectors_explosion, selectedOption);
+				info.m_explosionToolType = (ExplosionToolType)selectedOption;
+			}
+			if (m_selectedCategory == 1)
+			{
+				selectedOption = max(getSelected(m_toolSelectors_melee) - 1, 0);
+				selectInSelectors(m_toolSelectors_melee, selectedOption);
+				info.m_meleeToolType = (MeleeToolType)selectedOption;
+			}
+			if (m_selectedCategory == 2)
+			{
+				selectedOption = max(getSelected(m_toolSelectors_movement) - 1, 0);
+				selectInSelectors(m_toolSelectors_movement, selectedOption);
+				info.m_movementToolType = (MovementToolType)selectedOption;
+			}
+		}
+	}
+	else
+	{
+		m_explosionRect->setVisibility(false);
+		m_meleeRect->setVisibility(false);
+		m_movementRect->setVisibility(false);
+		m_scannerRect->setVisibility(false);
+	}
 }
 
 LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
@@ -389,6 +761,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		{ // main section
 			float2 pos = m_playerListSectionPosition;
 			m_playerListSection = std::make_shared<WindowPanel>(GridPosition(float2(), m_playerListSectionSize, HorAlign::Center, VerAlign::Top), L"Players", headerHeight);
+			m_playerListSection->setIsRootParent();
 			m_playerListSection->setTranslation(pos);
 		}
 		{ // players
@@ -479,10 +852,13 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	{ // ready button
 		float2 size(150, 50);
 		float2 pos = screenSize / 2 + float2(0, 300);
-		m_readyButton = std::make_shared<Button>(GridPosition(pos, size, HorAlign::Center, VerAlign::Top), m_buttonFormat, L"READY", 10.0f);
+		m_readyButton = std::make_shared<Button>(GridPosition(float2(), size, HorAlign::Center, VerAlign::Top), m_buttonFormat, L"READY", 10.0f);
+		m_readyButton->setIsRootParent();
+		m_readyButton->setTranslation(pos);
 		m_readyButton->setButtonColor(UIPalette::Purple, UIPalette::Purple, UIPalette::Purple);
 		m_readyButton->setButtonOutlineColor(UIPalette::Transparent, UIPalette::White, UIPalette::CarrotOrange);
 		m_readyButton->setButtonOutlineThickness(2.5f);
+		m_readyButtonSymbol = std::make_shared<SVGLoader>(GridPosition(pos - float2(110, 0), size * 0.9f, HorAlign::Center, VerAlign::Top), L"Xbox_A.svg");
 	}
 
 	// Team Sections
@@ -507,6 +883,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			std::vector<LobbyPlayer>& players = m_teamPlayers[iTeam];
 			std::wstring teamName = std::wstring(m_teamColors.m_teamNames[iTeam].begin(), m_teamColors.m_teamNames[iTeam].end());
 			section = std::make_shared<WindowPanel>(GridPosition(float2(), sectionSize), teamName);
+			section->setIsRootParent();
 			int teamSectionX = (int)iTeam % teamColumnCount;
 			int teamSectionY = (int)iTeam / teamColumnCount;
 			section->setTranslation(screenSize / 2 - totalSectionsSize / 2 + float2(teamSectionX * (panelSize.x + padding), teamSectionY * (panelSize.y + padding)) + sectionSize / 2);
@@ -583,6 +960,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			float2 pos(screenSize.x - playerQueueSectionSize.x / 2 - 50, playerQueueSectionSize.y / 2 + 50 + headerSize);
 			m_playerQueueSection = std::make_shared<WindowPanel>(GridPosition(float2(), playerQueueSectionSize), L"Queued Players", headerSize);
 			m_playerQueueSection->setTranslation(pos);
+			m_playerQueueSection->setIsRootParent();
 		}
 		{ // items
 			float2 itemSize(300, itemHeight);
@@ -609,6 +987,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			float2 pos(-sectionSize.x, 0);
 			m_setupTabSection = std::make_shared<UIGroup>();
 			m_setupTabSection->setTranslation(pos);
+			m_setupTabSection->setIsRootParent();
 		}
 		{ // background
 			float2 size = sectionSize;
@@ -655,22 +1034,21 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			shape->setOutlineSize(2.5f);
 		}
 		{ // setup tab content
-			std::shared_ptr<UIGroup> setupTabContent = std::make_shared<UIGroup>();
-			setupTabContent->setTranslation(sectionSize / 2);
-			m_setupTabContent = setupTabContent;
-			m_setupTabSection->addChild(setupTabContent);
+			m_setupTabContent = std::make_shared<UIGroup>();
+			m_setupTabContent->setTranslation(sectionSize / 2);
+			m_setupTabSection->addChild(m_setupTabContent);
 			{ // add bot button
 				float2 size(160, 50);
 				float2 pos = float2(0, -300);
 				m_addBotButton = std::make_shared<Button>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), m_buttonFormat, L"Add Bot");
-				setupTabContent->addChild(m_addBotButton);
+				m_setupTabContent->addChild(m_addBotButton);
 			}
 			{ // teams checkbox
 				float textOffset = 110;
 				float2 size(30, 30);
 				float2 pos = float2(-size.x + (textOffset + size.x) / 2, -300 + size.y / 2 + 50);
 				m_teamsCheck = std::make_shared<Checkbox>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), colorTextFormat, L"Teams:", textOffset);
-				setupTabContent->addChild(m_teamsCheck);
+				m_setupTabContent->addChild(m_teamsCheck);
 			}
 			{ // Game Sliders
 				uint8_t sliderHeight = 22;
@@ -680,7 +1058,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 				{
 					m_gameRuleSliders[i] = std::make_shared<GameRuleSlider>();
 					m_gameRuleSliders[i]->setTranslation(float2(0, -100 + spacing * (float)i));
-					setupTabContent->addChild(m_gameRuleSliders[i]);
+					m_setupTabContent->addChild(m_gameRuleSliders[i]);
 				}
 
 				GameRuleSliderInfo slider_gameTime;
@@ -714,7 +1092,8 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 
 				for (size_t i = 0; i < FlipThroughTypes::FlipThroughTypesMax; i++)
 				{
-					setupTabContent->addChild(m_flipThroughOptions[i]);
+					if (i != FlipThroughTypes::PowerUpFreq)
+						m_setupTabContent->addChild(m_flipThroughOptions[i]);
 					m_flipThroughOptions[i]->setTranslation(float2(0, 170 + spacing * (float)i));
 					//m_flipThroughOptions[i].move(settingsAlignmentX, sliderHeight - (spacing * (int(SliderMax) + int(i))));
 					for (size_t j = 0; j < DropDownOptionsMax; j++)
@@ -735,13 +1114,13 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 					float2 size(300, 50);
 					float2 pos(0, -sectionSize.y / 2 + 50);
 					m_seedOption = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Center, VerAlign::Top), m_buttonFormat, L"Seed: :)");
-					setupTabContent->addChild(m_seedOption);
+					m_setupTabContent->addChild(m_seedOption);
 				}
 				{ // input
 					float2 size(150, 30);
 					float2 pos(0, -sectionSize.y / 2 + 50 + 50);
 					m_seedInput = std::make_shared<Input>(GridPosition(pos, size, HorAlign::Center, VerAlign::Top), L"Seed input", 0.75f);
-					setupTabContent->addChild(m_seedInput);
+					m_setupTabContent->addChild(m_seedInput);
 					m_seedInput->setRenderLabel(false);
 				}
 			}
@@ -749,7 +1128,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 				float2 size(150, 50);
 				float2 pos(0, sectionSize.y / 2 - 20);
 				m_resetOption = std::make_shared<Button>(GridPosition(pos, size, HorAlign::Center, VerAlign::Bottom), m_buttonFormat, L"Reset");
-				setupTabContent->addChild(m_resetOption);
+				m_setupTabContent->addChild(m_resetOption);
 			}
 		}
 
@@ -781,11 +1160,17 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 						float2 pos = float2(0, 0);
 						std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, L"Explosion Tool");
 						toolGroup->addChild(text);
+						m_explosionRect = std::make_shared<PlainSquare>(GridPosition(float2(-8, -10), float2(340, 135), HorAlign::Left, VerAlign::Top));
+						m_explosionRect->setOutlineRender(true);
+						m_explosionRect->setOpacity(0.f);
+						m_explosionRect->setRoundness(4.f);
+						m_explosionRect->setSkew(float2(-5.f, 0));
+						toolGroup->addChild(m_explosionRect);
 					}
 					// Tools
 					auto& selectors = m_toolSelectors_explosion;
 					std::wstring toolNames[(UINT8)ExplosionToolType::LENGTH] = {
-						L"Dynamite", L"Detonable", L"Rocket", L"MagneticBomb"
+						L"Dynamite", L"Detonable", L"Rocket", L"Magnetic Bomb"
 					};
 
 					// Parameters
@@ -817,6 +1202,13 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 						float2 pos = float2(0, 0);
 						std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, L"Melee Tool");
 						toolGroup->addChild(text);
+						m_meleeRect = std::make_shared<PlainSquare>(GridPosition(float2(-8, -10), float2(340, 135), HorAlign::Left, VerAlign::Top));
+						m_meleeRect->setOutlineRender(true);
+						m_meleeRect->setOpacity(0.f);
+						m_meleeRect->setRoundness(4.f);
+						m_meleeRect->setVisibility(false);
+						m_meleeRect->setSkew(float2(-5.f, 0));
+						toolGroup->addChild(m_meleeRect);
 					}
 					// Tools
 					auto& selectors = m_toolSelectors_melee;
@@ -841,6 +1233,13 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 						float2 pos = float2(0, 0);
 						std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, L"Movement Tool");
 						toolGroup->addChild(text);
+						m_movementRect = std::make_shared<PlainSquare>(GridPosition(float2(-8, -10), float2(340, 135), HorAlign::Left, VerAlign::Top));
+						m_movementRect->setOutlineRender(true);
+						m_movementRect->setOpacity(0.f);
+						m_movementRect->setRoundness(4.f);
+						m_movementRect->setVisibility(false);
+						m_movementRect->setSkew(float2(-5.f, 0));
+						toolGroup->addChild(m_movementRect);
 					}
 					// Tools
 					auto& selectors = m_toolSelectors_movement;
@@ -865,6 +1264,13 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 						float2 pos = float2(0, 0);
 						std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, L"Scanner Tool");
 						toolGroup->addChild(text);
+						m_scannerRect = std::make_shared<PlainSquare>(GridPosition(float2(-8, -10), float2(340, 135), HorAlign::Left, VerAlign::Top));
+						m_scannerRect->setOutlineRender(true);
+						m_scannerRect->setOpacity(0.f);
+						m_scannerRect->setRoundness(4.f);
+						m_scannerRect->setVisibility(false);
+						m_scannerRect->setSkew(float2(-5.f, 0));
+						toolGroup->addChild(m_scannerRect);
 					}
 					// Tools
 					auto& selectors = m_toolSelectors_scanner;
@@ -892,9 +1298,19 @@ void LobbyUIState::init()
 
 void LobbyUIState::update(double dt)
 {
+	auto pos = m_playerListSectionPosition;
+	static float t = 0;
+	t += dt;
+	pos.x += sin(t) * 100;
+	//m_playerListSection->setTranslation(pos);
+
+
 	CommonMenuFoundation::update(dt);
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
+	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
+		m_backButton->setGamepadDown(true);
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
 	{
+		m_backButton->setGamepadDown(false);
 		// Request to leave lobby
 		Client::getInstance()->getLobbyManager().leaveLobby();
 		Client::getInstance()->m_gameState = ClientGameState::lobbyList;
@@ -998,10 +1414,14 @@ void LobbyUIState::update(double dt)
 		}
 	}
 	// update ready button
-	//if (Client::getInstance()->m_clientType == ClientPlayerType::Player)
+	//if (Client::getInstance()->m_clientType == ClientPlayerType::Player) {
 	//	m_readyButton->setVisibility(true);
-	//else
+	//	m_readyButtonSymbol->setVisibility(Controls::usingGamePad());
+	//}
+	//else {
 	//	m_readyButton->setVisibility(false);
+	//	m_readyButtonSymbol->setVisibility(false);
+	//}
 
 	// update local player background
 	updatePlayerBackground(Client::getInstance()->getSteamId());
@@ -1107,11 +1527,17 @@ void LobbyUIState::update(double dt)
 
 	if (m_readyButton->checkMouseClick())
 	{
-		//Send ready check to internet
-		if (m_readyButton->getText() == L"READY")
-			lobbyManager.message_requestReadyState(true);
-		else
-			lobbyManager.message_requestReadyState(false);
+		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+			m_readyButton->setGamepadDown(true);
+		if (m_readyButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::A))
+		{
+			m_readyButton->setGamepadDown(false);
+			//Send ready check to internet
+			if (m_readyButton->getText() == L"READY")
+				Client::getInstance()->setReady(true);
+			else
+				Client::getInstance()->setReady(false);
+		}
 	}
 
 	bool isStartingGame =
@@ -1149,7 +1575,7 @@ void LobbyUIState::update(double dt)
 	{
 		float2 mp((float)IO::get()->getMouseCoordinates().x, (float)IO::get()->getMouseCoordinates().y);
 		float triggerRegionWidth = m_setupTabSectionSize.x + 160.f;
-		m_setupTab_isOpen = (mp.x > 0 && mp.x < triggerRegionWidth); // if mouse within setting region
+		m_setupTab_isOpen = Controls::usingGamePad() || (mp.x > 0 && mp.x < triggerRegionWidth); // if mouse within setting region
 
 		m_setupTab_anim_timer = Clamp(m_setupTab_anim_timer + (float)dt * (m_setupTab_isOpen ? 1.0f : -1.0f), 0.0f, m_setupTab_anim_duration);
 		float anim = m_setupTab_anim_timer / m_setupTab_anim_duration;
@@ -1229,13 +1655,13 @@ void LobbyUIState::drawUI()
 		lobbyManager.getLobbyState() == LobbyManager::LobbyState::Connecting ||
 		Client::getInstance()->m_gameState == ClientGameState::loadingGame;
 
-	if (!isStartingGame)
-	{
+	if (!isStartingGame) {
 		if (showColorOptions)
 			m_colorSelectionSection->render();
 	}
 
 	m_readyButton->render();
+	m_readyButtonSymbol->render();
 
 	m_playerQueueSection->render(D2D1::Matrix3x2F::Identity());
 

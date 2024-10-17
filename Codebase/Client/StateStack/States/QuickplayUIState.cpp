@@ -145,8 +145,11 @@ void QuickplayUIState::update(double dt)
 		pop_multi<StartUIState>(false);
 	}
 	// Back button
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadPressed(GamePadButton::B))
+	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
+		m_backButton->setGamepadDown(true);
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
 	{
+		m_backButton->setGamepadDown(false);
 		pop_one(false);
 	}
 

@@ -10,6 +10,50 @@
 #pragma comment(lib, "Shell32.lib")
 #include <ShellAPI.h>
 
+void StartUIState::updateHover()
+{
+	if (m_selectedButton == 0)
+	{
+		m_playButton->setGamepadHover(true);
+		m_sandboxButton->setGamepadHover(false);
+		m_settingsButton->setGamepadHover(false);
+		m_controlsButton->setGamepadHover(false);
+		m_exitButton->setGamepadHover(false);
+	}
+	else if (m_selectedButton == 1)
+	{
+		m_playButton->setGamepadHover(false);
+		m_sandboxButton->setGamepadHover(true);
+		m_settingsButton->setGamepadHover(false);
+		m_controlsButton->setGamepadHover(false);
+		m_exitButton->setGamepadHover(false);
+	}
+	else if (m_selectedButton == 2)
+	{
+		m_playButton->setGamepadHover(false);
+		m_sandboxButton->setGamepadHover(false);
+		m_settingsButton->setGamepadHover(true);
+		m_controlsButton->setGamepadHover(false);
+		m_exitButton->setGamepadHover(false);
+	}
+	else if (m_selectedButton == 3)
+	{
+		m_playButton->setGamepadHover(false);
+		m_sandboxButton->setGamepadHover(false);
+		m_settingsButton->setGamepadHover(false);
+		m_controlsButton->setGamepadHover(true);
+		m_exitButton->setGamepadHover(false);
+	}
+	else if (m_selectedButton == 4)
+	{
+		m_playButton->setGamepadHover(false);
+		m_sandboxButton->setGamepadHover(false);
+		m_settingsButton->setGamepadHover(false);
+		m_controlsButton->setGamepadHover(false);
+		m_exitButton->setGamepadHover(true);
+	}
+}
+
 void StartUIState::updateTitleAnimation(double dt)
 {
 	// Set position of all the objects
@@ -50,9 +94,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_serverList.push_back(ServerItem(L"Linus", IpAddress(78, 73, 12, 19)));
 	m_serverList.push_back(ServerItem(L"Elin", IpAddress(158, 174, 92, 229)));
 	m_serverList.push_back(ServerItem(L"Nath", IpAddress(89, 160, 68, 6)));
-#if DEV_MODE
 	m_serverList.push_back(ServerItem(L"Localhost", IpAddress(127, 0, 0, 1)));
-#endif
 	m_serverList.push_back(ServerItem(L"Custom", 0));
 
 	// Create the most common formats we will use
@@ -66,6 +108,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	float2 logoSize = float2(836.0f, 300.0f) * scale;
 	m_mineralMadness = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), logoSize), L"MineralMadness.svg");
 	m_mineralMadness->setTranslation(logoPos);
+	m_mineralMadness->setIsRootParent();
 	m_fuse = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(66.0f, 66.0f)), L"Fuse.svg");
 	m_fuse->setTranslation(logoSize * 0.5f * float2(0.75f, -0.80f));
 	m_sparkleBomb = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(51.0f, 51.0f) * scale * 0.5f), L"Sparkle.svg");
@@ -89,7 +132,10 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	//m_feedbackButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"FEEDBACK", 10.0f);
 #if DEV_MODE
 	m_testingStateButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM), buttonTextFormat, L"TESTING STATE", 10.0f);
-	m_editorStateButton = std::make_unique<Button>(GridPosition(float2(20.f, screenSize.y - 20.f), float2(300, 45), HorAlign::Left, VerAlign::Bottom), buttonTextFormat, L"EDITOR STATE", 10.0f);
+	m_testingStateButton->setIsRootParent();
+	m_editorStateButton = std::make_unique<Button>(GridPosition(float2(0, 0), float2(300, 45), HorAlign::Left, VerAlign::Bottom), buttonTextFormat, L"EDITOR STATE", 10.0f);
+	m_editorStateButton->setTranslation(float2(20.f, screenSize.y - 20.f));
+	m_editorStateButton->setIsRootParent();
 #endif
 
 	std::shared_ptr<TextFormat> dropDownTitleFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 24.0f);
@@ -128,7 +174,42 @@ void StartUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
 
-	if (m_playButton->checkMouseClick())
+	if (Controls::usingGamePad())
+	{
+		if (m_selectedButton == -1) {
+			m_selectedButton = 0;
+			updateHover();
+		}
+		if (GP::getInstance()->gamePadPressed(GamePadButton::D_DOWN)) {
+			m_selectedButton = min(m_selectedButton + 1, 4);
+			updateHover();
+		}
+		if (GP::getInstance()->gamePadPressed(GamePadButton::D_UP)) {
+			m_selectedButton = max(m_selectedButton - 1, 0);
+			updateHover();
+		}
+	}
+	else
+	{
+		m_playButton->setGamepadHover(false);
+		m_sandboxButton->setGamepadHover(false);
+		m_settingsButton->setGamepadHover(false);
+		m_controlsButton->setGamepadHover(false);
+		m_exitButton->setGamepadHover(false);
+	}
+
+	bool playButtonClicked = false;
+	if (Controls::usingGamePad() && m_selectedButton == 0)
+	{
+		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+			m_playButton->setGamepadDown(true);
+		if (GP::getInstance()->gamePadReleased(GamePadButton::A))
+		{
+			m_playButton->setGamepadDown(false);
+			playButtonClicked = true;
+		}
+	}
+	if (m_playButton->checkMouseClick() || playButtonClicked)
 	{
 		if (Client::getInstance()->m_steamConnected)
 		{
@@ -142,7 +223,7 @@ void StartUIState::update(double dt)
 			disconnectedPopup->setTimeVisiable(3.0f);
 		}
 	}
-
+	
 	if (m_loadSandbox)
 	{
 		// For single player
@@ -151,17 +232,50 @@ void StartUIState::update(double dt)
 		event.dispatch();
 	}
 
-	if (m_sandboxButton->checkMouseClick())
+	bool sandboxButtonClicked = false;
+	if (Controls::usingGamePad() && m_selectedButton == 1)
+	{
+		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+			m_sandboxButton->setGamepadDown(true);
+		if (GP::getInstance()->gamePadReleased(GamePadButton::A))
+		{
+			m_sandboxButton->setGamepadDown(false);
+			sandboxButtonClicked = true;
+		}
+	}
+	if (m_sandboxButton->checkMouseClick() || sandboxButtonClicked)
 	{
 		m_loadSandbox = true;
 	}
 
-	if (m_settingsButton->checkMouseClick())
+	bool settingsButtonClicked = false;
+	if (Controls::usingGamePad() && m_selectedButton == 2)
+	{
+		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+			m_settingsButton->setGamepadDown(true);
+		if (GP::getInstance()->gamePadReleased(GamePadButton::A))
+		{
+			m_settingsButton->setGamepadDown(false);
+			settingsButtonClicked = true;
+		}
+	}
+	if (m_settingsButton->checkMouseClick() || settingsButtonClicked)
 	{
 		push<SettingsUIState>();
 	}
 
-	if (m_controlsButton->checkMouseClick())
+	bool controlsButtonClicked = false;
+	if (Controls::usingGamePad() && m_selectedButton == 3)
+	{
+		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+			m_controlsButton->setGamepadDown(true);
+		if (GP::getInstance()->gamePadReleased(GamePadButton::A))
+		{
+			m_controlsButton->setGamepadDown(false);
+			controlsButtonClicked = true;
+		}
+	}
+	if (m_controlsButton->checkMouseClick() || controlsButtonClicked)
 	{
 		push<ControlsUIState>();
 	}
@@ -191,7 +305,18 @@ void StartUIState::update(double dt)
 	}
 #endif
 
-	if (m_exitButton->checkMouseClick())
+	bool exitButtonClicked = false;
+	if (Controls::usingGamePad() && m_selectedButton == 4)
+	{
+		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+			m_exitButton->setGamepadDown(true);
+		if (GP::getInstance()->gamePadReleased(GamePadButton::A))
+		{
+			m_exitButton->setGamepadDown(false);
+			exitButtonClicked = true;
+		}
+	}
+	if (m_exitButton->checkMouseClick() || exitButtonClicked)
 	{
 		pop_one(false);
 	}

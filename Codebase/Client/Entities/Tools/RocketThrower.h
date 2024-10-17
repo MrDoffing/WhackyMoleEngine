@@ -8,7 +8,7 @@ private:
 	const float m_throwCooldown = 2.f;
 
 private:
-
+	float4x4 calcThrowPosOffset() const;
 	void _draw(const float4x4& matrix) override;
 	void _update(double dt) override;
 

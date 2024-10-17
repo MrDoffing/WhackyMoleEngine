@@ -56,6 +56,11 @@ template <typename TYPE> static TYPE Clamp(TYPE v, TYPE v_min, TYPE v_max)
 	return (v > v_max ? v_max : (v < v_min ? v_min : v));
 }
 
+/* Clamp value between 0 and 1 */
+static float Saturate(float f) {
+	return Clamp<float>(f, 0.f, 1.f);
+}
+
 /* Lerp between two values. Parameters require addition and multiplication operators! */
 template <typename VARTYPE> static VARTYPE Lerp(VARTYPE t1, VARTYPE t2, float mix)
 {
@@ -176,10 +181,10 @@ static DirectX::BoundingBox calcBoundingBoxFromPoints(const std::vector<float3>&
 
 static bool SphereRayIntersection(float3 rayPosition, float3 rayDirection, float& distance, DirectX::BoundingSphere sphere, float3& intersectionPosition, float3& intersectionNormal)
 {
-	float maxDist = distance;
-	if (sphere.Intersects(rayPosition, rayDirection, maxDist))
+	float sphereIntersectDist;
+	if (sphere.Intersects(rayPosition, rayDirection, sphereIntersectDist) && sphereIntersectDist < distance)
 	{
-		distance = maxDist;
+		distance = sphereIntersectDist;
 		intersectionPosition = rayPosition + rayDirection * distance;
 		intersectionNormal = intersectionPosition - sphere.Center;
 		intersectionNormal.Normalize();

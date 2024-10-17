@@ -37,6 +37,7 @@
 #include <PostProcess.h>
 #include <psapi.h>
 #include <queue>
+#include <stack>
 #include <sstream>
 #include <string>
 #include <map>

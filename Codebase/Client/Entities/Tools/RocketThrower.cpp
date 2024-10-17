@@ -4,8 +4,26 @@
 #include "Controls.h"
 #include "Scene.h"
 
+
+float4x4 RocketThrower::calcThrowPosOffset() const
+{
+	static Transformation transform;
+
+	transform.setScale(0.035f);
+	transform.setPosition(float3( 0.17f, -0.2f, 0.15f));
+	transform.setRotation(Quaternion(0.54f, 0.f, 0.f, 0.843));
+
+	return transform.getMatrix();
+}
+
 void RocketThrower::_draw(const float4x4& matrix)
 {
+	if (mayFire())
+	{		
+		const float4x4 newMatrix = calcThrowPosOffset();
+
+		Graphics::getInstance()->debugDraw_model("Firework.fbx", newMatrix * matrix, float3{ 1,1,1 });
+	}
 }
 
 void RocketThrower::_update(double dt)
@@ -50,4 +68,15 @@ void RocketThrower::reset()
 RocketThrower::RocketThrower()
 	: ExplosionTool(ExplosionToolType::RocketLauncher)
 {
+	// update loadout quick view with info
+	SupplyLoadoutQuickViewEvent event;
+	event.toolType = SupplyLoadoutQuickViewEvent::ExplosiveTool;
+	event.toolName = L"Rocket";
+	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
+		L"bomb.svg",
+			L"Fire",
+			(int)Controls::ControlFunction::PRIMARY,
+			L"Shoots homing firework at enemies, exploding on contact."
+	});
+	event.dispatch();
 }
