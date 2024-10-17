@@ -1534,9 +1534,9 @@ void LobbyUIState::update(double dt)
 			m_readyButton->setGamepadDown(false);
 			//Send ready check to internet
 			if (m_readyButton->getText() == L"READY")
-				Client::getInstance()->setReady(true);
+				lobbyManager.message_requestReadyState(true);
 			else
-				Client::getInstance()->setReady(false);
+				lobbyManager.message_requestReadyState(false);
 		}
 	}
 

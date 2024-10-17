@@ -5,10 +5,35 @@
 #include "GamePadHandler.h"
 #include <algorithm> // transform wstring to lowercase
 
+struct LobbyListItemInfo
+{
+	std::wstring name;
+	bool inLobby = true;
+	CLobbyID lobbyId = k_steamIDNil;
+	int nrOfPlayers = 0;
+	int nrOfMaxPlayers = 0;
+	//int nrOfSpectators = 0;
+	bool lockedSettings = false;
+	GameModeType gamemode = GameModeType::None;
+};
+LobbyListItemInfo createLobbyInfo(const LobbyInfo& lobbyInfo)
+{
+	LobbyListItemInfo out;
+	out.lobbyId = lobbyInfo.gameServer;
+	out.nrOfMaxPlayers = lobbyInfo.playerCapacity;
+	out.nrOfPlayers = lobbyInfo.playerCount;
+	out.name = str2wstr(lobbyInfo.dataDictionary.getValueFromKey("name"));
+	out.inLobby = !lobbyInfo.dataDictionary.getValueFromKey_asBool("inMatch");
+	out.gamemode = (GameModeType)lobbyInfo.dataDictionary.getValueFromKey_asInt("gamemode", (int)GameModeType::FreeForAll);
+	bool isCustom = lobbyInfo.dataDictionary.getValueFromKey_asBool("isCustom", true);
+	out.lockedSettings = !isCustom; // unlocked if custom
+	return out;
+}
+
 class LobbyListItem : public UIComponent
 {
 private:
-	NetShared::LobbyInfo m_lobbyInfo;
+	LobbyListItemInfo m_lobbyInfo;
 	std::shared_ptr<UIGroup> m_group;
 	std::shared_ptr<Text> m_text_name;
 	std::shared_ptr<Text> m_text_players;
@@ -24,15 +49,15 @@ private:
 	void draw(const D2D1::Matrix3x2F& transform) override {}
 public:
 
-	void set(const NetShared::LobbyInfo& lobbyInfo) {
+	void set(const LobbyListItemInfo& lobbyInfo) {
 		m_lobbyInfo = lobbyInfo;
 
 		std::wstring wname = std::wstring(lobbyInfo.name.begin(), lobbyInfo.name.end());
 		m_text_name->setText(wname);
 		std::wstring wstr_players;
 		wstr_players += std::to_wstring(lobbyInfo.nrOfPlayers) + L" / " + std::to_wstring(lobbyInfo.nrOfMaxPlayers);
-		if (lobbyInfo.nrOfSpectators > 0)
-			wstr_players += L" (" + std::to_wstring(lobbyInfo.nrOfSpectators) + L" Queued)";
+		//if (lobbyInfo.nrOfSpectators > 0)
+		//	wstr_players += L" (" + std::to_wstring(lobbyInfo.nrOfSpectators) + L" Queued)";
 		m_text_players->setText(wstr_players);
 		std::wstring wstr_status;
 		if (!lobbyInfo.inLobby)
@@ -50,7 +75,7 @@ public:
 			wstr_gamemode = L"Teams";
 		m_text_gamemode->setText(wstr_gamemode);
 	}
-	const NetShared::LobbyInfo& getlobbyInfo() const {
+	const LobbyListItemInfo& getLobbyInfo() const {
 		return m_lobbyInfo;
 	}
 
@@ -399,20 +424,6 @@ public:
 	}
 };
 
-LobbyListUIState::LobbyListItemInfo LobbyListUIState::createLobbyInfo(const LobbyInfo& lobbyInfo)
-{
-	LobbyListItemInfo out;
-	out.lobbyId = lobbyInfo.gameServer;
-	out.nrOfMaxPlayers = lobbyInfo.playerCapacity;
-	out.nrOfPlayers = lobbyInfo.playerCount;
-	out.name = str2wstr(lobbyInfo.dataDictionary.getValueFromKey("name"));
-	out.inLobby = !lobbyInfo.dataDictionary.getValueFromKey_asBool("inMatch");
-	out.gamemode = (GameModeType)lobbyInfo.dataDictionary.getValueFromKey_asInt("gamemode", (int)GameModeType::FreeForAll);
-	bool isCustom = lobbyInfo.dataDictionary.getValueFromKey_asBool("isCustom", true);
-	out.lockedSettings = !isCustom; // unlocked if custom
-	return out;
-}
-
 bool LobbyListUIState::checkForSubString(std::wstring mainStr, std::wstring subStr, bool caseSensitive)
 {
 	if (subStr.length() == 0 || mainStr.length() == 0)
@@ -445,7 +456,7 @@ void LobbyListUIState::updateLobbyListItems()
 	int selectedLobbyIndex = m_serverList_scrollableList->getSelectedIndex();
 	CLobbyID selectedLobbyId = k_steamIDNil;
 	if (selectedLobbyIndex != -1)
-		selectedLobbyId = m_lobbyListItems[selectedLobbyIndex]->getlobbyInfo().lobbyId;
+		selectedLobbyId = m_lobbyListItems[selectedLobbyIndex]->getLobbyInfo().lobbyId;
 
 	m_lobbyListItems.clear();
 	m_serverList_scrollableList->clearItems();
@@ -489,7 +500,7 @@ void LobbyListUIState::updateLobbyListItems()
 	if (selectedLobbyId != LOBBY_ID_NULL) {
 		for (size_t i = 0; i < m_lobbyListItems.size(); i++)
 		{
-			if (m_lobbyListItems[i]->getlobbyInfo().lobbyId == selectedLobbyId) {
+			if (m_lobbyListItems[i]->getLobbyInfo().lobbyId == selectedLobbyId) {
 				m_serverList_scrollableList->setSelectedIndex((int)i);
 				break;
 			}
@@ -830,7 +841,7 @@ void LobbyListUIState::update(double dt)
 
 		// update join button
 		int lobbySelection = m_serverList_scrollableList->getSelectedIndex();
-		bool joinVisibility = (lobbySelection != -1 && m_lobbyListItems[lobbySelection]->getlobbyInfo().inLobby);
+		bool joinVisibility = (lobbySelection != -1 && m_lobbyListItems[lobbySelection]->getLobbyInfo().inLobby);
 		m_serverList_joinButton->setVisibility(joinVisibility);
 		m_serverList_joinButtonSymbol->setVisibility(joinVisibility && Controls::usingGamePad());
 		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
@@ -838,7 +849,7 @@ void LobbyListUIState::update(double dt)
 		if (m_serverList_joinButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::A)) {
 			m_serverList_joinButton->setGamepadDown(false);
 			if (joinVisibility) {
-				NetShared::LobbyInfo lobby = m_lobbyListItems[lobbySelection]->getlobbyInfo();
+				const LobbyListItemInfo& lobby = m_lobbyListItems[lobbySelection]->getLobbyInfo();
 				Client::getInstance()->joinLobby(lobby.lobbyId);
 				//if (lobby.inLobby)
 				//	Client::getInstance()->joinLobby(lobby.lobbyId);

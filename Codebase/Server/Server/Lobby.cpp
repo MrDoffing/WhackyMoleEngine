@@ -612,7 +612,7 @@ void Lobby::syncPlayerReadyData()
 void Lobby::addBot()
 {
 	std::shared_ptr<ClientConnection> newConnection = std::make_shared<ClientConnection>(CSteamID(), k_HSteamNetConnection_Invalid);
-	ClientID clientId_bot = newConnection->getId();
+	ClientID clientId_bot = newConnection->getClientId();
 	std::shared_ptr<GameClientConnection> newGameClient = std::make_shared<GameClientConnection>(newConnection);
 	// set random name
 	newGameClient->setName(getRandomBotName());
