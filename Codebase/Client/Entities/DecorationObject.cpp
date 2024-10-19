@@ -149,7 +149,7 @@ void DecorationObject::takeDamage(bool byBomb, bool networkDamage)
 	if (!networkDamage)
 	{
 		ClientToServer::NetworkMessageDestination destination = (isHost() ? ClientToServer::Clients : ClientToServer::Host);
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Init, destination);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::TakeDamage, destination);
 		msg << byBomb;
 		msg.send();
 	}

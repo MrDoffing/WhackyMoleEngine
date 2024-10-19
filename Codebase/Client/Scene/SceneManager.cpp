@@ -466,15 +466,15 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 	float decorMul = 3.f;
 	float sizeFactor = pow(lobbySettings.mapsize / 20.f, 1.5f);
 	int nrOfDecors = (int)(NR_OF_MINERALS_PER_PLAYER * decorMul * sizeFactor);
-
-	std::vector<DecorationObject::InitParams> decorationsInitParams = DecorationPlacer::placeDecorObjects(*m_scene.m_mc.get(), nrOfDecors);
-	for (auto& params: decorationsInitParams)
-	{
-		std::shared_ptr<GameObject> obj = m_scene.createNetworkGameObject(Scene::NetworkClass::NOT_Decoration);
-		DecorationObject* decor = static_cast<DecorationObject*>(obj.get());
-		decor->init(params);
+	if (Client::getInstance()->getGameConnectionType() == GameConnectionType::Host) { // only host should spawn minerals
+		std::vector<DecorationObject::InitParams> decorationsInitParams = DecorationPlacer::placeDecorObjects(*m_scene.m_mc.get(), nrOfDecors);
+		for (auto& params : decorationsInitParams)
+		{
+			std::shared_ptr<GameObject> obj = m_scene.createNetworkGameObject(Scene::NetworkClass::NOT_Decoration);
+			DecorationObject* decor = static_cast<DecorationObject*>(obj.get());
+			decor->init(params);
+		}
 	}
-
 
 	/* borders */
 	float3 boxPositions[6] = {
