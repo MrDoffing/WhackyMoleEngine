@@ -1298,13 +1298,6 @@ void LobbyUIState::init()
 
 void LobbyUIState::update(double dt)
 {
-	auto pos = m_playerListSectionPosition;
-	static float t = 0;
-	t += dt;
-	pos.x += sin(t) * 100;
-	//m_playerListSection->setTranslation(pos);
-
-
 	CommonMenuFoundation::update(dt);
 	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
 		m_backButton->setGamepadDown(true);
@@ -1525,19 +1518,16 @@ void LobbyUIState::update(double dt)
 		}
 	}
 
-	if (m_readyButton->checkMouseClick())
+	if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+		m_readyButton->setGamepadDown(true);
+	if (m_readyButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::A))
 	{
-		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
-			m_readyButton->setGamepadDown(true);
-		if (m_readyButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::A))
-		{
-			m_readyButton->setGamepadDown(false);
-			//Send ready check to internet
-			if (m_readyButton->getText() == L"READY")
-				lobbyManager.message_requestReadyState(true);
-			else
-				lobbyManager.message_requestReadyState(false);
-		}
+		m_readyButton->setGamepadDown(false);
+		//Send ready check to internet
+		if (m_readyButton->getText() == L"READY")
+			lobbyManager.message_requestReadyState(true);
+		else
+			lobbyManager.message_requestReadyState(false);
 	}
 
 	bool isStartingGame =
