@@ -566,7 +566,10 @@ void MagneticBomb::updateGather(float dt)
 	}
 
 	if (m_stateTimer.update())
+	{
+		m_explosionSound.stop();
 		markForDeletion();
+	}
 }
 
 // make field expand and retract as "explosion" starts and ends
