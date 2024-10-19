@@ -270,7 +270,7 @@ void BoomerangPickaxe::init(float3 pos, float3 dir, float3 color, ClientID owner
 	const std::vector<ECS_Entity*>& entities = getScene()->getECSEntitiesWithComponent<I_Player>();
 	auto entityIter = std::find_if(entities.begin(), entities.end(), [=](ECS_Entity* entity) { return entity->getComponent<I_Player>()->getClientId() == ownerId; });
 	if (entityIter != entities.end())
-		m_source = (*entityIter._Ptr)->getComponent<GameObject>();
+		m_source = (*entityIter._Ptr)->getComponent<I_Player>()->getGameObject();
 
 	// reserve particle lines
 	size_t cap = (int)ceil(m_lineSpawnRate * m_lineLifetime);
