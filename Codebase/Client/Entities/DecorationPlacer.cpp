@@ -38,34 +38,17 @@ const std::vector<std::string> DecorationPlacer::s_decorationObjectSoundEntities
 	}
 };
 
-void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObjects, std::vector<std::shared_ptr<DecorationObject>>& outObjects)
+std::vector<DecorationObject::InitParams> DecorationPlacer::placeDecorObjects(MarchingCubeHandler& mc, int nrOfObjects)
 {
-	// find placements from mc structurepoints
-	const std::vector<CaveCarver::StructurePoint> structurePoints = mc->getStructurePoints();
+	std::vector<DecorationObject::InitParams> decorationsParams;
+	decorationsParams.reserve(nrOfObjects);
 
+	// find placements from mc structurepoints
+	const std::vector<CaveCarver::StructurePoint> structurePoints = mc.getStructurePoints();
 
 	//float minDotVal, maxDotVal;
 	float dotLessIsCeil = -0.6f;
 	float dotGreaterIsFloor = 0.6f;
-
-	//switch (category)
-	//{
-	//case DecorationPlacer::FLOOR:
-	//	maxDotVal = 1.f;
-	//	minDotVal = 0.6f;
-	//	break;
-	//case DecorationPlacer::WALL:
-	//	maxDotVal = 0.6f;
-	//	minDotVal = -0.6f;
-	//	break;
-	//case DecorationPlacer::CEILING:
-	//	break;
-	//	maxDotVal = -0.6f;
-	//	minDotVal = -1.f;
-	//default:
-	//	std::cout << "wrong category input to DecorationPlacer::placeDecorObjects" << std::endl;
-	//	break;
-	//}
 
 	// place objects in clusters based on points
 	int clusterSize = 0;
@@ -103,12 +86,13 @@ void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObject
 				rayDir.Normalize();
 			rayDist = 10.f;
 
-			if (mc->raycast(clusterPos, rayDir, rayDist, intersectPos, intersectNormal))
+			if (mc.raycast(clusterPos, rayDir, rayDist, intersectPos, intersectNormal))
 			{
+				DecorationObject::InitParams decorationParams;
 				random = rand();
-				outObjects[placedObjs].get()->setPosition(intersectPos);
-				outObjects[placedObjs].get()->turnTopTo(intersectNormal);
-				outObjects[placedObjs].get()->rescale(RandomFloat(0.8f, 2.0f));
+				decorationParams.transform.setPosition(intersectPos);
+				decorationParams.transform.turnTopTo(intersectNormal);
+				decorationParams.transform.rescale(RandomFloat(0.8f, 2.0f));
 
 				float dot = float3::Up.Dot(intersectNormal);
 				if (dot > dotGreaterIsFloor)	// floor
@@ -130,8 +114,8 @@ void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObject
 				std::string modelName = s_decorationObjectNames[category][clusterType][modelIndexInCluster];
 				std::string soundEntityName = s_decorationObjectSoundEntities[category][clusterType];
 
-				outObjects[placedObjs].get()->setModelName(modelName);
-				outObjects[placedObjs].get()->setDestructionSoundName(soundEntityName);
+				decorationParams.modelName = modelName;
+				decorationParams.soundEntityName = soundEntityName;
 
 
 				/* ugly temp hard coding incoming */
@@ -140,29 +124,30 @@ void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObject
 				{
 					// goal: turn forward to up without shifting top.
 
-					outObjects[placedObjs].get()->turnForwardTo(intersectNormal);
+					decorationParams.transform.turnForwardTo(intersectNormal);
 
 					float3 projectionOffset = intersectNormal * intersectNormal.Dot(-float3::Up);
 					float3 projection = float3::Up + projectionOffset;
-					outObjects[placedObjs].get()->turnTopTo(projection);
+					decorationParams.transform.turnTopTo(projection);
 					projection = float3::Lerp(projection, float3::Up, 0.5f);
-					outObjects[placedObjs].get()->turnTopTo(projection);
+					decorationParams.transform.turnTopTo(projection);
 				}
 				// stalagtites and stalagmites
 				else if (modelName.find("stalagtite") != std::string::npos || modelName.find("stalagmite") != std::string::npos)
 				{
 					// project float3:Up on normal					
 					float3 projection = float3::Up * intersectNormal.Dot(float3::Up);
-					outObjects[placedObjs].get()->turnTopTo(projection);
-					outObjects[placedObjs].get()->rotateByAxis(float3::Up, (float)random);
+					decorationParams.transform.turnTopTo(projection);
+					decorationParams.transform.rotateByAxis(float3::Up, (float)random);
 				}
 				// hangplant
 				else if (modelName.find("hangplant") != std::string::npos)
 				{
-					outObjects[placedObjs].get()->turnTopTo(intersectNormal);
-					outObjects[placedObjs].get()->rotateByAxis(intersectNormal, RandomFloat(0, DirectX::XM_2PI));
+					decorationParams.transform.turnTopTo(intersectNormal);
+					decorationParams.transform.rotateByAxis(intersectNormal, RandomFloat(0, DirectX::XM_2PI));
 				}
 
+				decorationsParams.push_back(decorationParams);
 				placedObjs++;
 			}
 			else
@@ -172,4 +157,5 @@ void DecorationPlacer::placeDecorObjects(MarchingCubeHandler* mc, int nrOfObject
 	if (failedAttempts >= maxAttempts) {
 		LOG_WARNING("Failed placing all decorative objects!")
 	}
+	return decorationsParams;
 }

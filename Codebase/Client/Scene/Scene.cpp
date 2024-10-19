@@ -5,6 +5,7 @@
 #include "AnimationRepository.h"
 #include "ImpenetrableBox.h"
 #include "Mineral.h"
+#include "DecorationObject.h"
 #include "Worm.h"
 #include "MineralHotspot.h"
 #include "ClusterBomb.h"
@@ -155,6 +156,9 @@ std::shared_ptr<GameObject> Scene::createObjectFromNetworkClass(NetworkClass net
 		break;
 	case NetworkClass::NOT_Mineral :
 		obj = std::make_shared<Mineral>();
+		break;
+	case NetworkClass::NOT_Decoration:
+		obj = std::make_shared<DecorationObject>();
 		break;
 	case NetworkClass::NOT_Shard:
 		obj = std::make_shared<MineralShard>();

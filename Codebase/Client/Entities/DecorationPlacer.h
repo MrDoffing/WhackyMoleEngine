@@ -14,6 +14,6 @@ private:
 public:
 	enum PlaceCategory{FLOOR, WALL, CEILING};
 
-	static void placeDecorObjects(MarchingCubeHandler* mc, int nrOfObjects, std::vector<std::shared_ptr<DecorationObject>>& outObjects);
+	static std::vector<DecorationObject::InitParams> placeDecorObjects(MarchingCubeHandler& mc, int nrOfObjects);
 };
 

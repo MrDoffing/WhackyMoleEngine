@@ -112,8 +112,8 @@ public:
 		float3 scale;
 		float3 mineralColor;
 		float3 lightColor;
-		size_t setIndex;
-		float damage;
+		size_t setIndex = 0;
+		float damage = 0.f;
 	};
 	void init(const InitParams& params);
 

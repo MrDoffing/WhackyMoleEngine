@@ -6,7 +6,10 @@
 class DecorationObject : public GameObject
 {
 private:
-	int m_decorId = -1; // not generate from NetworkIdSystem
+	enum Message {
+		Init,
+		TakeDamage
+	};
 
 	// shake variables
 	float m_shakeDuration = -1;
@@ -22,19 +25,41 @@ private:
 	void _update(double dt) override;
 	void spawnParticlesHit();
 	void spawnParticlesDestruction();
-public:
-	DecorationObject();
-	~DecorationObject();
 
-	int getDecorId() const;
-	void setDecorId(int id);
-
-	std::string getModelName() const;
 	void setModelName(std::string name);
 	void setDestructionSoundName(std::string name);
+
+	void onInternalMessage(int type, DataStream& message) override;
+
+public:
 	virtual DirectX::BoundingBox getLocalBoundingBox() const override;
+
+	std::string getModelName() const;
 	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 	void takeDamage(bool byBomb, bool networkDamage = false);
 		
+	struct InitParams
+	{
+		Transformation transform;
+		std::string modelName;
+		std::string soundEntityName;
+	};
+	void init(const InitParams& params);
+
+	DecorationObject();
+	~DecorationObject();
 };
 
+inline DataStream& operator << (DataStream& packet, const DecorationObject::InitParams& data) {
+	packet << data.transform.getPosition() << data.transform.getRotation() << data.transform.getScale() << data.modelName << data.soundEntityName;
+	return packet;
+}
+inline DataStream& operator >> (DataStream& packet, DecorationObject::InitParams& data) {
+	float3 pos, scale;
+	Quaternion rot;
+	packet >> pos >> rot >> scale >> data.modelName >> data.soundEntityName;
+	data.transform.setPosition(pos);
+	data.transform.setRotation(rot);
+	data.transform.setScale(scale);
+	return packet;
+}

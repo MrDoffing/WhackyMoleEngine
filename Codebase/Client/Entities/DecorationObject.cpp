@@ -36,7 +36,7 @@ void DecorationObject::spawnParticlesHit()
 		cache->getDescription().meshShape.load(m_mesh.getMeshName());
 		cache->getDescription().orbitOrigin = getScene()->getPlayer().getPosition();
 	}
-	
+
 	destructionParticles->setPosition(getPosition());
 	destructionParticles->setRotation(getRotation());
 	destructionParticles->setScale(getScale());
@@ -92,23 +92,13 @@ DecorationObject::~DecorationObject()
 {
 }
 
-int DecorationObject::getDecorId() const
-{
-	return m_decorId;
-}
-
-void DecorationObject::setDecorId(int id)
-{
-	m_decorId = id;
-}
-
 std::string DecorationObject::getModelName() const
 {
 	return m_mesh.getMeshName();
 }
 
 void DecorationObject::setModelName(std::string name)
-{	
+{
 	if (!m_mesh.load(name))
 	{
 		m_mesh.load("cube.fbx");
@@ -118,6 +108,26 @@ void DecorationObject::setModelName(std::string name)
 void DecorationObject::setDestructionSoundName(std::string name)
 {
 	m_destructionSound.setSound(name);
+}
+
+void DecorationObject::onInternalMessage(int type, DataStream& message)
+{
+	Message msgType = (Message)type;
+	switch (msgType)
+	{
+	case Message::Init: {
+		InitParams params;
+		message >> params;
+		init(params);
+	} break;
+	case Message::TakeDamage: {
+		bool byBomb;
+		message >> byBomb;
+		takeDamage(byBomb, true);
+	} break;
+	default:
+		break;
+	}
 }
 
 DirectX::BoundingBox DecorationObject::getLocalBoundingBox() const
@@ -133,16 +143,15 @@ bool DecorationObject::raycast(float3 rayPosition, float3 rayDirection, float& d
 void DecorationObject::takeDamage(bool byBomb, bool networkDamage)
 {
 	// if already damaged
-	if (m_shakeDuration > 0)	
+	if (m_shakeDuration > 0)
 		return;
 
 	if (!networkDamage)
 	{
-		// send damage package
-		NetworkDecor packet;
-		packet.decorId = m_decorId;
-		packet.byBomb = byBomb;
-		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::DamageDecor, packet);
+		ClientToServer::NetworkMessageDestination destination = (isHost() ? ClientToServer::Clients : ClientToServer::Host);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Init, destination);
+		msg << byBomb;
+		msg.send();
 	}
 
 	// start shake animation
@@ -158,6 +167,21 @@ void DecorationObject::takeDamage(bool byBomb, bool networkDamage)
 
 	// spew some particles. idea: try to sample random points of the mesh for materials
 	spawnParticlesHit();
+}
+
+void DecorationObject::init(const InitParams& params)
+{
+	setPosition(params.transform.getPosition());
+	setRotation(params.transform.getRotation());
+	setScale(params.transform.getScale());
+	setModelName(params.modelName);
+	setDestructionSoundName(params.soundEntityName);
+
+	if (isHost()) {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Init, ClientToServer::Clients);
+		msg << params;
+		msg.send();
+	}
 }
 
 void DecorationObject::shake()
@@ -181,7 +205,8 @@ void DecorationObject::_update(double dt)
 		if (m_shakeDuration <= 0)
 		{
 			spawnParticlesDestruction();
-			markForDeletion();
+			if (isHost())
+				markForDeletion();
 		}
 	}
 }

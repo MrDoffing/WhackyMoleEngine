@@ -31,6 +31,7 @@ public:
 		NOT_Worm,
 		NOT_Hotspot,
 		NOT_Mineral,
+		NOT_Decoration,
 		NOT_Shard,
 		NOT_Bomb,
 		NOT_ClusterBomb,

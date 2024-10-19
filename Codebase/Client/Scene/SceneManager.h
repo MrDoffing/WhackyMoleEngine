@@ -91,7 +91,6 @@ private:
 	void updateEnemies(double dt);
 	void updateDrops();
 	void updatePowerups(double dt);
-	void updateDecorDestruction();
 
 	//Generate a cave and place minerals, deposit stations and the player in it.
 	void generateCave(float scale, int nrOfPlayers, uint32_t seed, int spawnIndex);

@@ -27,7 +27,6 @@ Client::Client()
 	m_dropEvents = std::make_shared<std::deque<NetShared::PlayerDrop>>();
 	m_powerupEvents = std::make_shared<std::deque<NetworkPowerup>>();
 	m_powerupBoxEvents = std::make_shared<std::deque<NetworkPowerupBox>>();
-	m_decorDestructionEvents = std::make_shared<std::deque<NetworkDecor>>();
 }
 
 Client::~Client()
@@ -480,16 +479,6 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		for (int i = 0; i < vec.size(); i++)
 		{
 			m_powerupBoxEvents->push_back(vec.at(i));
-		}
-	}
-	else if (type == ServerToClient::packageType::DamageDecorEvent)
-	{
-		std::vector<NetworkDecor> vec;
-		receivedPacket >> vec;
-
-		for (int i = 0; i < vec.size(); i++)
-		{
-			m_decorDestructionEvents->push_back(vec.at(i));
 		}
 	}
 	else if (type == ServerToClient::packageType::ReadyData)

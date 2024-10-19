@@ -403,27 +403,6 @@ void SceneManager::updatePowerups(double dt)
 	}
 }
 
-void SceneManager::updateDecorDestruction()
-{
-	std::shared_ptr<std::deque<NetworkDecor>> netIds = Client::getInstance()->m_decorDestructionEvents;
-	while (netIds->size() > 0)
-	{
-		NetworkDecor pack = netIds->front();
-
-		const std::vector<std::shared_ptr<DecorationObject>>* vec = m_scene.getGameObjects<DecorationObject>();
-		for (int i = 0; i < vec->size(); i++)
-		{
-			if (vec->at(i)->getDecorId() == pack.decorId)
-			{
-				vec->at(i)->takeDamage(pack.byBomb, true);
-				break;
-			}
-		}
-
-		netIds->pop_front();
-	}
-}
-
 Scene& SceneManager::getScene()
 {
 	return m_scene;
@@ -488,13 +467,13 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 	float sizeFactor = pow(lobbySettings.mapsize / 20.f, 1.5f);
 	int nrOfDecors = (int)(NR_OF_MINERALS_PER_PLAYER * decorMul * sizeFactor);
 
-	std::vector<std::shared_ptr<DecorationObject>> tempDecors(nrOfDecors);
-	for (int i = 0; i < nrOfDecors; i++)
+	std::vector<DecorationObject::InitParams> decorationsInitParams = DecorationPlacer::placeDecorObjects(*m_scene.m_mc.get(), nrOfDecors);
+	for (auto& params: decorationsInitParams)
 	{
-		tempDecors[i] = m_scene.createGameObject<DecorationObject>();
-		tempDecors[i]->setDecorId(i);
+		std::shared_ptr<GameObject> obj = m_scene.createNetworkGameObject(Scene::NetworkClass::NOT_Decoration);
+		DecorationObject* decor = static_cast<DecorationObject*>(obj.get());
+		decor->init(params);
 	}
-	DecorationPlacer::placeDecorObjects(m_scene.m_mc.get(), nrOfDecors, tempDecors);
 
 
 	/* borders */
@@ -860,7 +839,6 @@ void SceneManager::update(double dt)
 	updateEnemies(dt);
 	updateDrops();
 	updatePowerups(dt);
-	updateDecorDestruction();
 	Profiler::stop();
 
 	Profiler::start("Update physics");
@@ -1228,13 +1206,13 @@ void SceneManager::startBenchmark()
 	// decorative objects generation and placement
 	float decorMul = 3.f;
 	int nrOfDecors = (int)(NR_OF_MINERALS_PER_PLAYER * decorMul);
-	std::vector<std::shared_ptr<DecorationObject>> tempDecors(nrOfDecors);
-	for (int i = 0; i < nrOfDecors; i++)
+	std::vector<DecorationObject::InitParams> decorationsInitParams = DecorationPlacer::placeDecorObjects(*m_scene.m_mc.get(), nrOfDecors);
+	for (auto& params : decorationsInitParams)
 	{
-		tempDecors[i] = m_scene.createGameObject<DecorationObject>();
-		tempDecors[i]->setDecorId(i);
+		std::shared_ptr<GameObject> obj = m_scene.createNetworkGameObject(Scene::NetworkClass::NOT_Decoration);
+		DecorationObject* decor = static_cast<DecorationObject*>(obj.get());
+		decor->init(params);
 	}
-	DecorationPlacer::placeDecorObjects(m_scene.m_mc.get(), nrOfDecors, tempDecors);
 
 	m_scene.getPlayer().setGodMode(true);
 	m_benchmark = true;
