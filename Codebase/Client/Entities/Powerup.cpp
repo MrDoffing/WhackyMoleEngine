@@ -270,11 +270,6 @@ void PowerupBox::onInternalMessage(int type, DataStream& message)
 		message >> damage;
 		takeDamage(damage, true);
 	} break;
-	case Message::RequestTakeDamage: {
-		float damage;
-		message >> damage;
-		takeDamage(damage);
-	} break;
 	default:
 		break;
 
@@ -301,54 +296,48 @@ void PowerupBox::setType(PowerupType type)
 
 void PowerupBox::takeDamage(float damage, bool networkDamage)
 {
-	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::TakeDamage, ClientToServer::Clients);
-		msg << damage;
-		msg.send();
-	}
-	else {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::RequestTakeDamage, ClientToServer::Host);
+	if (!networkDamage) {
+		ClientToServer::NetworkMessageDestination destination = (isHost() ? ClientToServer::Clients : ClientToServer::Host);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::TakeDamage, destination);
 		msg << damage;
 		msg.send();
 	}
 
-	if (isHost() || networkDamage) {
-		float previousHealthFactor = (float)m_health / m_maxHealth;
-		// sound
-		if (m_soundNames.size() > 0) {
-			int nrOfSounds = (int)m_soundNames.size();
-			int soundIdx = Clamp<int>((int)((1 - previousHealthFactor) * nrOfSounds), 0, nrOfSounds - 1);
+	float previousHealthFactor = (float)m_health / m_maxHealth;
+	// sound
+	if (m_soundNames.size() > 0) {
+		int nrOfSounds = (int)m_soundNames.size();
+		int soundIdx = Clamp<int>((int)((1 - previousHealthFactor) * nrOfSounds), 0, nrOfSounds - 1);
 
-			AudioController::getInstance()->quickPlay3D(m_soundNames[soundIdx], getPosition(), 1.0f, 0.2f);
-		}
+		AudioController::getInstance()->quickPlay3D(m_soundNames[soundIdx], getPosition(), 1.0f, 0.2f);
+	}
 
-		m_health = Clamp<float>(m_health - damage, 0, m_maxHealth); // reduce health
-		shake();
+	m_health = Clamp<float>(m_health - damage, 0, m_maxHealth); // reduce health
+	shake();
 
-		float healthFactor = (float)m_health / m_maxHealth;
-		if (m_meshFrameNamesShell.size() > 0) {
-			int nrOfFrames = (int)m_meshFrameNamesShell.size();
-			int meshIdx = Clamp<int>((int)((1 - healthFactor) * nrOfFrames), 0, nrOfFrames - 1);
-			m_meshShell.load(m_meshFrameNamesShell[meshIdx]);
-			m_meshMineral.load(m_meshFrameNamesMineral[meshIdx]);
-			fillPipeLineInstances();
+	float healthFactor = (float)m_health / m_maxHealth;
+	if (m_meshFrameNamesShell.size() > 0) {
+		int nrOfFrames = (int)m_meshFrameNamesShell.size();
+		int meshIdx = Clamp<int>((int)((1 - healthFactor) * nrOfFrames), 0, nrOfFrames - 1);
+		m_meshShell.load(m_meshFrameNamesShell[meshIdx]);
+		m_meshMineral.load(m_meshFrameNamesMineral[meshIdx]);
+		fillPipeLineInstances();
 
-			m_light.setIntensity(c_lightIntensityOrigin * (1.f + meshIdx * 0.3f)); // make light stronger as shell breaks
-		}
+		m_light.setIntensity(c_lightIntensityOrigin * (1.f + meshIdx * 0.3f)); // make light stronger as shell breaks
+	}
 
-		// On death
-		if (isHost() && m_health <= 0.f) {
-			this->markForDeletion();
+	// On death
+	if (isHost() && m_health <= 0.f) {
+		this->markForDeletion();
 
-			// spawn powerup
-			Scene* scene = getScene();
-			if (scene) {
-				Powerup::InitParams params;
-				params.type = m_type;
-				std::shared_ptr<GameObject> obj = scene->createNetworkGameObject(Scene::NetworkClass::NOT_Powerup, getCenterPosition());
-				Powerup* powerup = dynamic_cast<Powerup*>(obj.get());
-				powerup->init(params);
-			}
+		// spawn powerup
+		Scene* scene = getScene();
+		if (scene) {
+			Powerup::InitParams params;
+			params.type = m_type;
+			std::shared_ptr<GameObject> obj = scene->createNetworkGameObject(Scene::NetworkClass::NOT_Powerup, getCenterPosition());
+			Powerup* powerup = dynamic_cast<Powerup*>(obj.get());
+			powerup->init(params);
 		}
 	}
 }

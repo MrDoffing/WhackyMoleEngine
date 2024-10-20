@@ -67,8 +67,7 @@ class PowerupBox : public GameObject
 private:
 	enum Message {
 		Init,
-		TakeDamage,
-		RequestTakeDamage
+		TakeDamage
 	};
 
 	const float m_maxHealth = 30.f;
