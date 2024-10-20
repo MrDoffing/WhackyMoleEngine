@@ -67,8 +67,8 @@ void MatchState::handleGameOver(double dt)
 	Scene& scene = *getScene();
 
 	// Match is done either when:
-	// * Timer reaches zero.
-	// * A player has deposited minerals equal or greater than goal.
+		// * Timer reaches zero.
+		// * A player has deposited minerals equal or greater than goal.
 	bool gameFinished = false;
 
 	// Evaluate timer
@@ -89,10 +89,7 @@ void MatchState::handleGameOver(double dt)
 	}
 
 	if (gameFinished) {
-		Client::getInstance()->m_scoreBoard = getScoreBoardEntries(scene); // store so that scoreUIState may use.
-
-		GameOverEvent e;
-		e.dispatch();
+		onMatchEnd();
 	}
 }
 
@@ -133,16 +130,46 @@ void MatchState::handlePowerups(double dt)
 	}
 }
 
-void MatchState::_update(double dt)
+void MatchState::onMatchStart()
 {
-	if (m_isInitialized && m_matchStarted) {
+	if (m_matchStateType != MatchStateType::Playing) {
+		m_matchStateType = MatchStateType::Playing;
 
-		handleMatchTimer(dt);
+	}
+}
+
+void MatchState::onMatchEnd()
+{
+	if (!SceneItem::isLinked())
+		return;
+	Scene& scene = *getScene();
+
+	if (m_matchStateType != MatchStateType::Ended) {
+		m_matchStateType = MatchStateType::Ended;
+
+		Client::getInstance()->m_scoreBoard = getScoreBoardEntries(scene); // store so that PostMatchScoreState may use.
+
+		GameOverEvent e;
+		e.dispatch();
 
 		if (isHost()) {
-			handleGameOver(dt);
-			handleHotspots(dt);
-			handlePowerups(dt);
+			ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::MatchEnd, ClientToServer::Clients);
+			msg.send();
+		}
+	}
+}
+
+void MatchState::_update(double dt)
+{
+	if (m_isInitialized) {
+		if (m_matchStateType == MatchStateType::Playing) {
+			handleMatchTimer(dt);
+
+			if (isHost()) {
+				handleGameOver(dt);
+				handleHotspots(dt);
+				handlePowerups(dt);
+			}
 		}
 	}
 }
@@ -159,7 +186,10 @@ void MatchState::onInternalMessage(int type, DataStream& message)
 		break;
 	}
 	case Message::MatchStart:
-		m_matchStarted = true;
+		onMatchStart();
+		break;
+	case Message::MatchEnd:
+		onMatchEnd();
 		break;
 	}
 }
@@ -171,7 +201,7 @@ void MatchState::onEvent(const Event* e)
 	{
 		if (isHost()) { // only host shall listen to this (no guarantee for remote object to spawn before event is triggered)
 			const StartMatchEvent* v = static_cast<const StartMatchEvent*>(e);
-			m_matchStarted = true;
+			onMatchStart();
 			{
 				ObjectMessage msg = createInternalMessage(Message::MatchStart, ClientToServer::Clients);
 				msg.send();

@@ -22,8 +22,7 @@ void ClientManagerLocal::update(double dt)
 			if (id == -1) {
 				// id reserved for client id
 				// set client id
-				// ...
-				// Note: self invoke will not allow to overwrite client id!
+				packet >> m_clientId;
 			}
 			else {
 				onMessage(id, packet);

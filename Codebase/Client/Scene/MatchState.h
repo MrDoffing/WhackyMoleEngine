@@ -8,14 +8,19 @@ class MatchState : public GameObject, EventListener
 private:
 	enum Message {
 		Init,
-		MatchStart
+		MatchStart,
+		MatchEnd,
 	};
 
 	bool m_isInitialized = false;
 	NetShared::LobbySettings m_lobbySettings;
 
 	float m_matchTimer = 0.f;
-	bool m_matchStarted = false;
+	enum class MatchStateType {
+		Waiting,
+		Playing,
+		Ended
+	} m_matchStateType = MatchStateType::Waiting;
 
 	int m_hotspotSpawned = 0;
 	int m_powerupBoxesSpawned = 0;
@@ -29,6 +34,9 @@ private:
 	void handleGameOver(double dt);
 	void handleHotspots(double dt);
 	void handlePowerups(double dt);
+
+	void onMatchStart();
+	void onMatchEnd();
 
 private:
 	void _draw(const float4x4& matrix) override {}

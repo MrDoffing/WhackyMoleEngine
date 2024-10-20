@@ -75,8 +75,4 @@ WindowPanel::WindowPanel(
 	m_bodybackground->setSolidFillColor(UIPalette::GameUI::SectionBackground);
 	m_bodybackground->setSolidOutline(UIPalette::GameUI::SectionOutline, m_outlineThickness);
 	m_bodybackground->setRoundness(5.0f);
-
-	UINode::addChild(m_bodybackground);
-	UINode::addChild(m_headerBackground);
-	UINode::addChild(m_header);
 }

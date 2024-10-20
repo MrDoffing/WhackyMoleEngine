@@ -32,6 +32,11 @@ void ServerManagerP2P::addClient(std::shared_ptr<I_Connection> client)
 {
 	m_clients.push_back(client);
 	LOG_MESSAGE("Client connected. SteamID: " + std::to_string(client->getSteamId().ConvertToUint64()));
+
+	// Send clientId to player
+	const int clientIdMessageId = -1;
+	client->send(clientIdMessageId, client->getClientId());
+
 	onConnect(client);
 }
 
