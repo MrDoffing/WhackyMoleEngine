@@ -257,22 +257,23 @@ void Worm::evaluateGoal()
 	for (const auto& playerEntity : players) {
 		I_Player* player = playerEntity->getComponent<I_Player>();
 		GameObject* playerObj = player->getGameObject();
-
-		float3 position = playerObj->getPosition();
-		float distance = (position - getPosition()).Length();
-		float3 groundPosition;
-		bool validPosition = (m_state == WormState::HuntingPlayer ?
-			true :
-			onReachablePosition(position, groundPosition));
-		if (validPosition)
-		{
-			int mineralCount = player->getBagScore();
-			float score = calcScore(position, mineralCount);
-			if (score != -1 && score > bestScore)
+		if (playerObj) {
+			float3 position = playerObj->getPosition();
+			float distance = (position - getPosition()).Length();
+			float3 groundPosition;
+			bool validPosition = (m_state == WormState::HuntingPlayer ?
+				true :
+				onReachablePosition(position, groundPosition));
+			if (validPosition)
 			{
-				bestScore = score;
-				desiredWormState = WormState::HuntingPlayer;
-				targetPlayer = player;
+				int mineralCount = player->getBagScore();
+				float score = calcScore(position, mineralCount);
+				if (score != -1 && score > bestScore)
+				{
+					bestScore = score;
+					desiredWormState = WormState::HuntingPlayer;
+					targetPlayer = player;
+				}
 			}
 		}
 	}

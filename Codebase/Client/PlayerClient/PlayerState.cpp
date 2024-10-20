@@ -313,6 +313,7 @@ void PlayerState::initialize(const PlayerData& data, PlayerObject* playerPtr)
 	if (assertHost())
 		return;
 
+	m_isInitialized = true;
 	m_data = data;
 	m_playerObject = playerPtr;
 
@@ -321,6 +322,11 @@ void PlayerState::initialize(const PlayerData& data, PlayerObject* playerPtr)
 		msg << data;
 		msg.send();
 	}
+}
+
+bool PlayerState::isInitialized() const
+{
+	return m_isInitialized;
 }
 
 void PlayerState::handleRespawning(double dt)

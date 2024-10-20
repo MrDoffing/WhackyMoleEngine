@@ -29,6 +29,7 @@ public: /* STRUCTS */
 
 private: /* VARIABLES */
 	// Player Info
+	bool m_isInitialized = false;
 	PlayerData m_data;
 	PlayerObject* m_playerObject = nullptr; // points at player object (PlayerClient, Bot, EnemyPlayer) 
 
@@ -79,6 +80,7 @@ public: /* FUNCTION */
 	const ServerToClient::ScoreBoardEntry getScoreBoardEntry() const;
 
 	void initialize(const PlayerData& data, PlayerObject* playerPtr);
+	bool isInitialized() const;
 
 	/* Message Function */
 
