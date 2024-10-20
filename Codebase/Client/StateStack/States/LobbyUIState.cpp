@@ -1321,9 +1321,11 @@ void LobbyUIState::init()
 void LobbyUIState::update(double dt)
 {
 	auto pos = m_playerListSectionPosition;
-	static float t = 0;
-	t += dt;
-	pos.x += sin(t) * 100;
+	{
+		static double t = 0;
+		t += dt;
+		pos.x += (float)sin(t) * 100;
+	}
 	//m_playerListSection->setTranslation(pos);
 
 

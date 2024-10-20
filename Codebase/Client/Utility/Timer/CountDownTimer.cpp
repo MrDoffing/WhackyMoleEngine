@@ -133,7 +133,7 @@ bool CallbackTimer::update()
 
 float CallbackTimer::getDuration() const
 {
-	return m_timer.getDuration();
+	return (float)m_timer.getDuration();
 }
 
 
@@ -160,12 +160,12 @@ bool CooldownTimer::isFull() const
 
 float CooldownTimer::getFrac() const
 {
-	return m_timer.getTimeFrac();
+	return (float)m_timer.getTimeFrac();
 }
 
 float CooldownTimer::getDuration() const
 {
-	return m_timer.getDuration();
+	return (float)m_timer.getDuration();
 }
 
 void CooldownTimer::consume()

@@ -459,7 +459,7 @@ void MarchingCubeHandler::_update(double dt)
 	}
 	m_cbuffer_scannerProperties.timer += (float)dt;
 
-	updateMoss(dt);
+	updateMoss((float)dt);
 	m_cbuffer_terrainColor.updateBuffer();
 }
 
@@ -554,21 +554,21 @@ void MarchingCubeHandler::addDiggHole(float3 worldPos, float radius)
 
 void MarchingCubeHandler::updateMossDisplacements()
 {
-	const int reserved = 20;
+	constexpr int reserved = 20;
 	std::vector<float4> places;
 	places.reserve(reserved);
 
 	float3 player = getScene()->getPlayer().getPosition();
-	places.push_back(float4(player.x, player.y - 0.2f, player.z, 0.35));
+	places.push_back(float4(player.x, player.y - 0.2f, player.z, 0.35f));
 
 	for (auto& item : *getScene()->getGameObjects<EnemyPlayer>())
-		places.push_back(float4(item->getPosition().x, item->getPosition().y - 0.2f, item->getPosition().z, 0.35));
+		places.push_back(float4(item->getPosition().x, item->getPosition().y - 0.2f, item->getPosition().z, 0.35f));
 
 	for (auto& item : *getScene()->getGameObjects<BotPlayer>())
-		places.push_back(float4(item->getPosition().x, item->getPosition().y - 0.2f, item->getPosition().z, 0.35));
+		places.push_back(float4(item->getPosition().x, item->getPosition().y - 0.2f, item->getPosition().z, 0.35f));
 
 	for (auto& item : *getScene()->getGameObjects<Dynamite>())
-		places.push_back(float4(item->getPosition().x, item->getPosition().y, item->getPosition().z, 0.3));
+		places.push_back(float4(item->getPosition().x, item->getPosition().y, item->getPosition().z, 0.3f));
 
 	for (auto& item : *getScene()->getGameObjects<MagneticBomb>())
 	{
@@ -577,14 +577,15 @@ void MarchingCubeHandler::updateMossDisplacements()
 		places.push_back(float4(item->getPosition().x, item->getPosition().y, item->getPosition().z, radius));
 	}
 	for (auto& item : *getScene()->getGameObjects<DetonableSticky>())
-		places.push_back(float4(item->getPosition().x, item->getPosition().y, item->getPosition().z, 0.3));
+		places.push_back(float4(item->getPosition().x, item->getPosition().y, item->getPosition().z, 0.3f));
 
-	std::sort(places.begin(), places.end(), [player](const float4& lhs, const float4& rhs)
+	auto closestToPlayer = [player](const float4& lhs, const float4& rhs)
 		{
 			const float diff1 = (player - float3(lhs.x, lhs.y, lhs.z)).LengthSquared();
 			const float diff2 = (player - float3(rhs.x, rhs.y, rhs.z)).LengthSquared();
 			return diff1 < diff2;
-		});
+		};
+	std::sort(places.begin(), places.end(), closestToPlayer);
 
 	places.resize(20, float4{ 0.f });
 	std::ranges::copy(places, m_cbuffer_terrainColor.displaceSpheres);

@@ -75,7 +75,7 @@ void LoadoutQuickViewUI::setupUI_tool(std::stack<UIGroup*>& groupQueue, std::wst
 		for (size_t i = 0; i < eventData.controlsInfo.size(); i++)
 		{
 			const auto& info = eventData.controlsInfo[i];
-			float2 position = float2(0, 100 + (100 + 40) * i);
+			float2 position = float2(0, 100.f + (100.f + 40.f) * i);
 			setupUI_ability(groupQueue, position, info.svgIcon, info.actionName, (Controls::ControlFunction)info.controls_controlFunction, info.description);
 		}
 	}

@@ -345,8 +345,8 @@ void PlayState::drawLoadingScreen()
 
 void PlayState::setPowerupUIProperties(PowerupType type, bool isActive)
 {
-	switch (type)
-	{
+	//switch (type)
+	//{
 	//case Cluster:
 	//	if (isActive) {
 	//		m_bombCooldown->updateCooldown(1.0f);
@@ -403,7 +403,7 @@ void PlayState::setPowerupUIProperties(PowerupType type, bool isActive)
 	//		//m_scannerCooldown->setIcon(L"scan.svg");
 	//	}
 	//	break;
-	}
+	//}
 }
 
 void PlayState::addControlWidget(std::wstring svgIcon, Controls::ControlFunction function)

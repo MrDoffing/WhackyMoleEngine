@@ -468,7 +468,7 @@ void Lobby::addPlayer(std::shared_ptr<GameClientConnection> client)
 	for (size_t i = 0; i < m_lobbyPlayers->size(); i++)
 	{
 		if (m_lobbyPlayers->at(i)->isBot()) {
-			firstBotIndex = i;
+			firstBotIndex = (int)i;
 			break;
 		}
 	}
@@ -682,7 +682,7 @@ bool Lobby::connect(std::shared_ptr<GameClientConnection> client)
 			std::cout << client->getName() << " (" << client->getId() << ") " << "has been transfered to lobby " << getID() << " as spectator" << std::endl;
 
 			// notify client
-			DataStream packet = clientConnection->createMessage(ServerToClient::packageType::LobbyId);
+			DataStream packet = ClientConnection::createMessage(ServerToClient::packageType::LobbyId);
 			packet << getID();
 			packet << (uint8_t)ClientPlayerType::Spectator;
 			clientConnection->send(packet);
@@ -694,7 +694,7 @@ bool Lobby::connect(std::shared_ptr<GameClientConnection> client)
 			std::cout << client->getName() << " (" << client->getId() << ") " << "has been transfered to lobby " << getID() << std::endl;
 
 			// notify client
-			DataStream packet = clientConnection->createMessage(ServerToClient::packageType::LobbyId);
+			DataStream packet = ClientConnection::createMessage(ServerToClient::packageType::LobbyId);
 			packet << getID();
 			packet << (uint8_t)ClientPlayerType::Player;
 			clientConnection->send(packet);
@@ -1060,7 +1060,7 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 	{
 		std::shared_ptr<Spectator> spectator = getSpectator(cid);
 		if (spectator.get()) {
-			DataStream packet = spectator->getClient()->getConnection()->createMessage(ServerToClient::packageType::History);
+			DataStream packet = ClientConnection::createMessage(ServerToClient::packageType::History);
 			packet << m_mineralEventHistory;
 			spectator->getClient()->getConnection()->send(packet);
 		}

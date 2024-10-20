@@ -488,7 +488,7 @@ void DepositStation::update(double dt)
 				}
 				else if (m_depositNumber >= m_depositPointSounds.size())
 				{
-					AudioController::getInstance()->quickPlay(m_depositPointSounds.back(), 0.8f, 1.2);
+					AudioController::getInstance()->quickPlay(m_depositPointSounds.back(), 0.8f, 1.2f);
 				}
 				Client::getInstance()->depositMinerals(Client::getInstance()->getClientId(), this->getStationId(), 1);
 			}
