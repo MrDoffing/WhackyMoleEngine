@@ -237,7 +237,7 @@ void PlayerState::giveBagScore(int score)
 		setBag(m_data.scoreBag + score);
 	}
 	else {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Request_giveBagScore, ClientToServer::NetworkMessageDestination::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Request_giveBagScore, ClientToServer::NetworkMessageDestination::Host);
 		msg << score;
 		msg.send();
 	}
