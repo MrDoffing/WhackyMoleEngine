@@ -170,7 +170,7 @@ bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
 			GP::getInstance()->startDigVibration();
 
 			// Mineral collection
-			std::array<float, (UINT8)VoxelSubType::LENGTH> destruction;
+			std::array<float, (UINT8)VoxelSubType::LENGTH> destruction = { 0 };
 			scene->m_mc->checkComponentDestruction(intersectionPoint, destructionRadius, 0.5f, destruction);
 			float3 voxelSize = scene->m_mc->getVoxelSize();
 			float voxelVolume = voxelSize.x * voxelSize.y * voxelSize.z;
