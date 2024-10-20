@@ -39,14 +39,3 @@ public:
 	GameClientConnection(std::shared_ptr<I_Connection> connection);
 	~GameClientConnection();
 };
-
-class Spectator
-{
-private:
-	std::shared_ptr<GameClientConnection> m_client;
-
-public:
-	std::shared_ptr<GameClientConnection> getClient() const { return m_client; }
-
-	Spectator(std::shared_ptr<GameClientConnection> client) : m_client(client) {}
-};

@@ -55,6 +55,8 @@ private:
 	void switchTrack(TrackType track);
 	Track& getTrack(TrackType type);
 
+	bool isAnyCloseToWinning() const;
+
 public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 

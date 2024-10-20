@@ -49,5 +49,4 @@ public:
 		if (m_player) 
 			m_player->dealDamage(damage, sourceID, damageType, knockback);
 	}
-
 };

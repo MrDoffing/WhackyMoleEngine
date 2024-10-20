@@ -57,13 +57,6 @@ void MenuState::update(double dt)
 	{
 		push<PlayState>();
 	}
-	else if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
-	{
-		LobbyUIState* state = dynamic_cast<LobbyUIState*>(m_UIstateStack.CurrentState());
-		if (state == nullptr) // if not already LobbyUIState, then push it instead
-			m_UIstateStack.push<LobbyUIState>();
-		push<SpectateState>();
-	}
 
 	// DEBUG
 	//if (IO::get()->keyDown(DirectX::Keyboard::LeftControl) && IO::get()->keyPressed(DirectX::Keyboard::M)) {

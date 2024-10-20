@@ -112,7 +112,7 @@ void LobbyManager::OnPersonaStateChange(PersonaStateChange_t* pCallback)
 		LobbyPlayerInfo* player = getLobbyPlayer(steamId);
 		if (player) {
 			std::string personaName = SteamFriends()->GetFriendPersonaName(steamId);
-			player->m_name = personaName;
+			player->m_name = str2wstr(personaName);
 			LOG_MESSAGE("Received Persona Name (" + personaName + ") for steamId: " + std::to_string(player->m_steamId.ConvertToUint64()));
 		}
 	}
@@ -251,7 +251,7 @@ void LobbyManager::updateLobbyMembers()
 			bool waitForCallback = SteamFriends()->RequestUserInformation(memberId, true); // might create callback (PersonaStateChange)
 			if (!waitForCallback) {
 				std::string personaName = SteamFriends()->GetFriendPersonaName(memberId);
-				newPlayer.m_name = personaName;
+				newPlayer.m_name = str2wstr(personaName);
 				LOG_MESSAGE("Received Persona Name (" + personaName + ") for steamId: " + std::to_string(memberId.ConvertToUint64()));
 			}
 			// update team
@@ -296,7 +296,7 @@ void LobbyManager::syncLobbyMemberInfo()
 	}
 }
 
-void LobbyManager::addBot(std::string name, int teamIndex)
+void LobbyManager::addBot(std::wstring name, int teamIndex)
 {
 	LobbyPlayerInfo newBot = LobbyPlayerInfo(k_steamIDNil);
 	newBot.m_readyState = true;
@@ -394,7 +394,7 @@ void LobbyManager::handleChatMessage(CSteamID steamIdSender, DataStream& message
 	}
 	case LobbyManager::RequestBot: {
 		if (isLobbyOwner()) {
-			std::string name = "Bot " + std::to_string(m_botPlayers.size());
+			std::wstring name = L"Bot " + std::to_wstring(m_botPlayers.size());
 			int teamIndex = getTeamForNewPlayer();
 
 			addBot(name, teamIndex);
@@ -404,7 +404,7 @@ void LobbyManager::handleChatMessage(CSteamID steamIdSender, DataStream& message
 	}
 	case LobbyManager::AddBot: {
 		if (!isSender) {
-			std::string name;
+			std::wstring name;
 			int teamIndex;
 			message >> name >> teamIndex;
 
@@ -492,7 +492,7 @@ void LobbyManager::message_setReadyState(CSteamID steamIdTarget, bool readyState
 	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
 }
 
-void LobbyManager::message_addBot(std::string name, int teamIndex)
+void LobbyManager::message_addBot(std::wstring name, int teamIndex)
 {
 	// sync new bot
 	DataStream msg;

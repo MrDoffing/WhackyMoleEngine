@@ -4,29 +4,51 @@
 #include "DrawableMesh.h"
 #include "SoundEntity.h"
 
-class MineralDrop: public GameObject
+class MineralDrop : public GameObject
 {
 private:
-	float3 m_color = float3();
-	DrawableMesh m_mesh;
-	int m_minerals = 0; 
-	virtual void _draw(const float4x4& matrix) override;
-	NetworkID m_id = NETWORK_ID_NULL;
+	enum Message {
+		Init
+	};
 	ClientID m_dropSource = CLIENT_ID_NULL;
+	size_t m_minerals = 0; // number of minerals in the drop
+
+	DrawableMesh m_mesh;
+
 	SoundEntity m_sound_pickup;
 
-public:
-	MineralDrop(float3 pos, float scale, int minerals);
-	~MineralDrop();
-	virtual DirectX::BoundingBox getLocalBoundingBox() const override;
+	const float PICKUP_RANGE = 1.f;
+	const float2 SCALE_RANGE = float2(1.5f, 4.f); // range of scales for the mineral drop
+	const float2 MINERAL_SCALE_RANGE = float2(0, 25); // mineral count for scale range
 
-	int getMinerals();
-	void setMinerals(int nr);
-	void addMinerals(int nr);
-	void setSource(ClientID s);
-	void setId(NetworkID id);
-	NetworkID getDropId();
-	void setModelName(std::string name);
-	void setColor(float3 color);
+private:
+	void _draw(const float4x4& matrix) override;
+	void _update(double dt) override;
+
+	void onInternalMessage(int type, DataStream& message) override;
+
 	void playPickupSound();
+
+public:
+	virtual DirectX::BoundingBox getLocalBoundingBox() const override;
+	
+	size_t getMineralCount();
+
+	struct InitParams
+	{
+		size_t minerals = 0;
+		ClientID dropSource = CLIENT_ID_NULL;
+	};
+	void init(const InitParams& params);
+
+	MineralDrop();
 };
+
+inline DataStream& operator << (DataStream& packet, const MineralDrop::InitParams& data) {
+	packet << data.minerals << data.dropSource;
+	return packet;
+}
+inline DataStream& operator >> (DataStream& packet, MineralDrop::InitParams& data) {
+	packet >> data.minerals >> data.dropSource;
+	return packet;
+}

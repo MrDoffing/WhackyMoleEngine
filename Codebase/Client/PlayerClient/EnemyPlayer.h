@@ -20,7 +20,7 @@ private:
 	float lastY = 0.f;
 
 	//DrawableMesh m_mesh_character;
-	std::string m_name = "NameUndefined"; // Holds enemy player name
+	std::wstring m_name = L"NameUndefined"; // Holds enemy player name
 	float3 m_dir; //Dont think we need this here
 	float3 m_color;
 	float m_scale;
@@ -82,7 +82,7 @@ private:
 	void onEvent(const Event* e);
 
 public:
-	EnemyPlayer(I_Player* playerInterface, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health);
+	EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health, bool isTeammate);
 	~EnemyPlayer();
 	
 	void onPlayerStateMessage(PlayerStateMessage messageType, DataStream& message) override;
@@ -111,7 +111,7 @@ public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 	void setColor(float3 color);
 	float3 getColor() const;
-	std::string getPlayerName() const;
+	std::wstring getPlayerName() const;
 
 	/* I_PlayerEvents Interface */
 	void onHealthChanged(float previousHealth) override;

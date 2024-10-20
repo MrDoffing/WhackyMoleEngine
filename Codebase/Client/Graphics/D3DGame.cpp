@@ -290,7 +290,7 @@ int D3DGame::run()
 			}
 			if (showNetworkStats) {
 				if (ImGui::Begin("Network Profiler")) {
-					Client::getInstance()->imguiNetworkStats();
+					//Client::getInstance()->imguiNetworkStats();
 				}
 				ImGui::End();
 			}

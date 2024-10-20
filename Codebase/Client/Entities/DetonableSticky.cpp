@@ -241,15 +241,7 @@ void DetonableSticky::explode()
 			float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(powerupBoxes->at(m)->getPosition(), explosionPosition);
 			if (bombDistanceToMineral <= blastRadius)
 			{
-				//powerupBoxes->at(m)->takeDamage(m_blastDamage);
-
-				NetworkPowerupBox box;
-				box.networkId = powerupBoxes->at(m)->getNetworkId();
-				box.dmg = 50; // hardcoded damage
-				box.position = powerupBoxes->at(m)->getCenterPosition();
-				box.type = powerupBoxes->at(m)->getPowerupType();
-
-				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::DamagePowerupBox, box);
+				powerupBoxes->at(m)->takeDamage(m_blastDamage);
 			}
 		}
 		Profiler::stop();

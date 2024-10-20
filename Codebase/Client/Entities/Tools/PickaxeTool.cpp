@@ -54,7 +54,8 @@ void PickaxeTool::_update(double dt)
 			std::shared_ptr<GameObject> gobj = getScene()->createNetworkGameObject(Scene::NOT_BoomerangPickaxe);
 			BoomerangPickaxe* obj = static_cast<BoomerangPickaxe*>(gobj.get());
 			float3 dir = float3::Transform(float3(0, 0, 1), float4x4::CreateFromQuaternion(Graphics::getInstance()->getActiveCamera().getRotation()));
-			obj->init(Graphics::getInstance()->getActiveCamera().getPosition(), dir, Client::getInstance()->m_playerColor, Client::getInstance()->getClientId());
+			float3 color = (getScene() ? getScene()->getPlayer().getPlayerState()->getData().teamColor : float3::One);
+			obj->init(Graphics::getInstance()->getActiveCamera().getPosition(), dir, color, Client::getInstance()->getClientId());
 			m_throwedPickaxe = obj->getID();
 		}
 		break;

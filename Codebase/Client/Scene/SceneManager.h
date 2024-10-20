@@ -7,6 +7,7 @@
 #include "ThreadedResource.h"
 #include "SoundEntity.h"
 #include "GlobalCBuffer.h"
+#include "Timer.h"
 
 /*
  Acts as an interface for a scene.
@@ -45,7 +46,7 @@ private:
 		30.f	// PowerupType::EnemyOnScanner
 	};
 	struct PowerupEffectInstance {
-		NetworkPowerup info;
+		PowerupType type;
 		float timer = 0;
 		bool active = false;
 		// Returns true if effect duration has ended
@@ -60,13 +61,13 @@ private:
 			}
 			return false;
 		}
-		PowerupEffectInstance(NetworkPowerup _info, float duration) : info(_info), timer(duration) { active = true; }
+		PowerupEffectInstance(PowerupType _type, float duration) : type(_type), timer(duration) { active = true; }
 		PowerupEffectInstance() {}
 	};
 	std::list<PowerupEffectInstance> m_powerupEffectInstances;
 
 	const int m_powerupStorageCapacity = 2;
-	std::vector<NetworkPowerup> m_storedPowerups;
+	std::vector<PowerupType> m_storedPowerups;
 
 	SoundEntity m_sound_terrainPickaxeHit;
 	SoundEntity m_sound_powerupActivate;
@@ -88,16 +89,10 @@ private:
 	GlobalCBuffer m_globalCBuffer;
 
 	void gameModeUpdate(IO* io, float dt);
-	void updateEnemies(double dt);
-	void updateDrops();
 	void updatePowerups(double dt);
 
 	//Generate a cave and place minerals, deposit stations and the player in it.
 	void generateCave(float scale, int nrOfPlayers, uint32_t seed, int spawnIndex);
-	void generateHotSpot();
-	void generatePowerupBox(NetworkID id, PowerupType type, float health);
-	void generatePowerup(float3 pos);
-	float3 calcDynamitePos();
 
 	void moveDepositStation(int stationId);
 
@@ -129,6 +124,7 @@ private:
 	int m_benchmarkIndex = 0;
 	float m_benchmarkTimer = 0.0f;
 	void updateBenchmark(float dt);
+	float3 calcDynamitePos();
 
 	void createWorms(size_t wormCount);
 	void createBots(size_t count);

@@ -37,7 +37,7 @@ InstanceID MagneticThrower::createDynamite() const
 	heldDynamitePtr->setRotation(getRotation());
 	heldDynamitePtr->setPosition(dynamitePos);
 	heldDynamitePtr->setHeld(true);
-	heldDynamitePtr->setColor(Client::getInstance()->m_playerColor);
+	heldDynamitePtr->setColor(getScene()->getPlayer().getPlayerState()->getData().teamColor);
 
 	return heldDynamitePtr->getID();
 }
@@ -64,7 +64,8 @@ void MagneticThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite)
 	heldDynamitePtr->setRotation(getRotation());
 	heldDynamitePtr->setPosition(calcThrowPos());
 	heldDynamitePtr->addForce(throwVec * 600.0f);
-	heldDynamitePtr->setColor(Client::getInstance()->m_playerColor);
+	float3 color = (getScene() ? getScene()->getPlayer().getPlayerState()->getData().teamColor : float3::One);
+	heldDynamitePtr->setColor(color);
 
 	// Clear held dynamite
 	m_heldDynamiteInstanceID = INSTANCE_ID_NULL;

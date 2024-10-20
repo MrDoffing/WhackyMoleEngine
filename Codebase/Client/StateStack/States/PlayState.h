@@ -203,7 +203,7 @@ public:
 
 	void init() override;
 	void update(double dt) override;
-	void createNewEntry(int i, std::string stats, bool header);
+	void createNewEntry(int i, std::wstring stats, bool header);
 	void draw() override;
 	void drawUI() override;
 	void play() override;

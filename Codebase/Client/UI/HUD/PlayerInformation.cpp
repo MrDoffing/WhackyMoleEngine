@@ -342,7 +342,7 @@ void PlayerInformation::drawBackground(const D2D1::Matrix3x2F& transform)
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.background, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.background, m_brush.Get());
 
-			if (Controls::controlDown(Controls::SCOREBOARD) && !Client::getInstance()->m_teams)
+			if (Controls::controlDown(Controls::SCOREBOARD) && !Client::getInstance()->getLobbySettings().teams)
 				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).ping.background, m_brush.Get());
 
 			this->setBrush(m_scoreBoardInfo.at(i).color.m_color, 0.25f);
@@ -350,7 +350,7 @@ void PlayerInformation::drawBackground(const D2D1::Matrix3x2F& transform)
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.background, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.background, m_brush.Get());
 
-			if (Controls::controlDown(Controls::SCOREBOARD) && !Client::getInstance()->m_teams)
+			if (Controls::controlDown(Controls::SCOREBOARD) && !Client::getInstance()->getLobbySettings().teams)
 				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).ping.background, m_brush.Get());
 		}
 	}
@@ -391,7 +391,7 @@ void PlayerInformation::drawBars(const D2D1::Matrix3x2F& transform)
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.bottomBar, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.bottomBar, m_brush.Get());
 
-			if (Controls::controlDown(Controls::SCOREBOARD) && !Client::getInstance()->m_teams)
+			if (Controls::controlDown(Controls::SCOREBOARD) && !Client::getInstance()->getLobbySettings().teams)
 				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).ping.bottomBar, m_brush.Get());
 
 			this->setBrush(m_scoreBoardInfo.at(i).color.m_color, m_scoreBoardInfo.at(i).color.m_opacity);
@@ -399,7 +399,7 @@ void PlayerInformation::drawBars(const D2D1::Matrix3x2F& transform)
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.topBar, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.topBar, m_brush.Get());
 
-			if (Controls::controlDown(Controls::SCOREBOARD) && !Client::getInstance()->m_teams)
+			if (Controls::controlDown(Controls::SCOREBOARD) && !Client::getInstance()->getLobbySettings().teams)
 				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).ping.topBar, m_brush.Get());
 		}
 	}
@@ -441,7 +441,7 @@ void PlayerInformation::drawTextAndColor(const D2D1::Matrix3x2F& transform)
 			m_scoreBoardInfo.at(i).inventory.item.render(transform);
 			m_scoreBoardInfo.at(i).deposit.item.render(transform);
 
-			if (Controls::controlDown(Controls::SCOREBOARD) && !Client::getInstance()->m_teams)
+			if (Controls::controlDown(Controls::SCOREBOARD) && !Client::getInstance()->getLobbySettings().teams)
 				m_scoreBoardInfo.at(i).ping.item.render(transform);
 		}
 	}
@@ -483,7 +483,7 @@ void PlayerInformation::drawSVG(const D2D1::Matrix3x2F& transform)
 	if (m_playerIndex != 0)
 		this->m_enemyIcon.render(transform);
 
-	if (Controls::controlDown(Controls::SCOREBOARD) && !Client::getInstance()->m_teams)
+	if (Controls::controlDown(Controls::SCOREBOARD) && !Client::getInstance()->getLobbySettings().teams)
 		this->m_pingIcon.render(transform);
 
 	// Show flags next to players with enough minerals to win

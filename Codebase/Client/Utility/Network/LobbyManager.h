@@ -1,5 +1,5 @@
 #pragma once
-#include "ServerConnection.h"
+#include "NetworkUtility.h"
 #include "isteammatchmaking.h"
 #include "isteamuser.h"
 #include "LobbyCommon.h"
@@ -34,7 +34,7 @@ public:
 	struct LobbyPlayerInfo {
 		CSteamID m_steamId;
 		bool m_isBot = false;
-		std::string m_name;
+		std::wstring m_name;
 		bool m_readyState = false;
 		int m_teamIndex = -1;
 		float3 m_teamColor;
@@ -75,7 +75,7 @@ private:
 	void updateLobbyMembers();
 	void syncLobbyMemberInfo();
 
-	void addBot(std::string name, int teamIndex);
+	void addBot(std::wstring name, int teamIndex);
 
 	void fixPlayerTeams();
 
@@ -87,7 +87,7 @@ private:
 
 	void message_setTeam(CSteamID steamIdTarget, int teamIndex);
 	void message_setReadyState(CSteamID steamIdTarget, bool readyState);
-	void message_addBot(std::string name, int teamIndex);
+	void message_addBot(std::wstring name, int teamIndex);
 	void message_clearBots();
 	void message_syncLobbySettings(const NetShared::LobbySettings& settings);
 	void message_startCountdown();

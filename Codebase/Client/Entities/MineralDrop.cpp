@@ -4,25 +4,32 @@
 #include "Graphics.h"
 #include "Scene.h"
 
-MineralDrop::MineralDrop(float3 pos, float scale, int minerals) : GameObject(Identifier::GetClassID<MineralDrop>(), PhysicsType::Static)
+void MineralDrop::init(const InitParams& params)
 {
-	m_minerals = minerals;
-	m_id = NULL;
-	m_dropSource = CLIENT_ID_NULL;
-	setModelName("Bag.fbx");
-	setColor(float3(1000.f, 1000.f, 0.f));
-	this->setPosition(pos);
-	this->setScale(float3(scale, scale, scale));
+	m_minerals = params.minerals;
+	m_dropSource = params.dropSource;
+
+	float scale = Map((float)params.minerals, MINERAL_SCALE_RANGE.x, MINERAL_SCALE_RANGE.y, SCALE_RANGE.x, SCALE_RANGE.y);
+	scale = Clamp<float>(scale, SCALE_RANGE.x, SCALE_RANGE.y);
+	Transformation::rescale(scale);
+
+	if (isHost()) {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Init, ClientToServer::Clients);
+		msg << params;
+		msg.send();
+	}
+}
+
+MineralDrop::MineralDrop() : GameObject(Identifier::GetClassID<MineralDrop>(), PhysicsType::Static)
+{
+	m_mesh.load("Bag.fbx");
+	m_mesh.setColor(float3(1000.f, 1000.f, 0.f));
+
+	// Setup hitbox
 	attachBox(float3(), DirectX::SimpleMath::Quaternion(), float3(0.3f, 0.3f, 0.3f), float3(0.5f, 0.5f, 0.5f));
 	setMass(10.0f);
 
 	m_sound_pickup.setSound("bagPickup");
-}
-
-MineralDrop::~MineralDrop()
-{
-	if (m_id != 0)
-		Client::getInstance()->freeNetworkId(m_id);
 }
 
 void MineralDrop::_draw(const float4x4& matrix)
@@ -30,49 +37,54 @@ void MineralDrop::_draw(const float4x4& matrix)
 	m_mesh.draw(matrix);
 }
 
+void MineralDrop::_update(double dt)
+{
+	if (!SceneItem::isLinked())
+		return;
+	Scene& scene = *getScene();
+
+	if (isHost()) {
+		// Check if player is close enough to pick up the mineral drop
+		const std::vector<ECS_Entity*>& entities = scene.getECSEntitiesWithComponent<I_Player>();
+		for (ECS_Entity* entity : entities)
+		{
+			I_Player& player = *entity->getComponent<I_Player>();
+			GameObject& playerObj = *player.getGameObject();
+			float distance = (playerObj.getPosition() - getPosition()).Length();
+			if (player.isAlive() && distance < PICKUP_RANGE)
+			{
+				// Player is close enough to pick up the mineral drop
+				player.giveBagScore(m_minerals);
+				playPickupSound();
+				markForDeletion();
+			}
+		}
+	}
+}
+
+void MineralDrop::onInternalMessage(int type, DataStream& message)
+{
+	Message msgType = (Message)type;
+	switch (msgType)
+	{
+	case Message::Init: {
+		InitParams params;
+		message >> params;
+		init(params);
+	} break;
+	default:
+		break;
+	}
+}
+
 DirectX::BoundingBox MineralDrop::getLocalBoundingBox() const
 {
 	return m_mesh.getLocalBoundingBox();
 }
 
-int MineralDrop::getMinerals()
+size_t MineralDrop::getMineralCount()
 {
 	return m_minerals;
-}
-
-void MineralDrop::setMinerals(int nr)
-{
-	m_minerals = nr;
-}
-
-void MineralDrop::addMinerals(int nr)
-{
-	m_minerals += nr;
-}
-
-void MineralDrop::setSource(ClientID s)
-{
-	m_dropSource = s;
-}
-
-void MineralDrop::setId(NetworkID id)
-{
-	m_id = id;
-}
-
-NetworkID MineralDrop::getDropId()
-{
-	return m_id;
-}
-
-void MineralDrop::setModelName(std::string name)
-{
-	m_mesh.load(name);
-}
-
-void MineralDrop::setColor(float3 color)
-{
-	m_mesh.setColor(color);
 }
 
 void MineralDrop::playPickupSound()

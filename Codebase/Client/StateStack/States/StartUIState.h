@@ -8,17 +8,6 @@
 class StartUIState : public StateItem, public CommonMenuFoundation
 {
 private:
-	struct ServerItem
-	{
-		std::wstring m_name;
-		IpAddress m_ip;
-
-		ServerItem(std::wstring name, IpAddress ip)
-		{
-			m_name = name;
-			m_ip = ip;
-		}
-	};
 	std::shared_ptr<SVGLoader> m_mineralMadness;
 	std::shared_ptr<SVGLoader> m_fuse;
 	std::shared_ptr<SVGLoader> m_sparkleBomb;
@@ -38,10 +27,6 @@ private:
 	std::unique_ptr<Input> m_ipInput;
 
 	bool m_loadSandbox = false;
-	bool m_drawIpInput = false;
-
-	std::unique_ptr<DropDownSelection> m_serverListDropDown;
-	std::vector<ServerItem> m_serverList;
 
 	std::shared_ptr<Tutorial> disconnectedPopup;
 	int m_selectedButton = -1;

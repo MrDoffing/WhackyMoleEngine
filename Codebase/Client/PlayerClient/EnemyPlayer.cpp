@@ -90,7 +90,7 @@ void EnemyPlayer::onEvent(const Event* e)
 }
 
 
-EnemyPlayer::EnemyPlayer(I_Player* playerInterface, std::string name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health) : 
+EnemyPlayer::EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health, bool isTeammate) :
 	PlayerObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Kinematic)
 {
 	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
@@ -99,7 +99,7 @@ EnemyPlayer::EnemyPlayer(I_Player* playerInterface, std::string name, float3 pos
 	setMass(10.0f);
 	setActorName("EnemyPlayer");
 	physicsActive(true);
-	
+
 	I_PlayerForwarder::setPlayerInterface(playerInterface);
 
 	m_name = name;
@@ -128,12 +128,7 @@ EnemyPlayer::EnemyPlayer(I_Player* playerInterface, std::string name, float3 pos
 	//m_mesh_character.load("PlayerNeutral.fbx");
 	//m_mesh_character.renderOutline(true);
 
-	if (Client::getInstance()->m_teams && Client::getInstance()->m_playerColor == m_color)
-	{
-		setTeammate(true);
-	}
-	else
-		setTeammate(false);
+	setTeammate(isTeammate);
 
 	m_takeDamageSound.setSound("takeDamage");
 	m_deathSound.setSound("death");
@@ -240,22 +235,11 @@ void EnemyPlayer::setTargetRotation(Quaternion rotation)
 
 void EnemyPlayer::setTeammate(bool state)
 {
-	if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
-	{
-		m_isTeammate = true;
-		m_animated_character.getOutline()->setColor(m_color);
-		m_animated_character.getOutline()->setThickness(0.005f);
-		m_animated_character.getOutline()->hideBehindDepth(false);
-		m_animated_character.getOutline()->setFilledState(false);
-	}
-	else
-	{
-		m_isTeammate = state;
-		m_animated_character.getOutline()->setColor(m_color);
-		m_animated_character.getOutline()->setThickness(0.005f);
-		m_animated_character.getOutline()->hideBehindDepth(!state);
-		m_animated_character.getOutline()->setFilledState(false);
-	}
+	m_isTeammate = state;
+	m_animated_character.getOutline()->setColor(m_color);
+	m_animated_character.getOutline()->setThickness(0.005f);
+	m_animated_character.getOutline()->hideBehindDepth(!state);
+	m_animated_character.getOutline()->setFilledState(false);
 }
 
 bool EnemyPlayer::isTeammate() const
@@ -538,11 +522,7 @@ void EnemyPlayer::_update(double dt)
 
 	// mineral bag
 	// find this player's data
-	int inventory = -1;
-	ServerToClient::ScoreBoardData playerStats;
-	if (Client::getInstance()->getPlayerStatsFromID(getClientId(), playerStats))
-		inventory = playerStats.inventory;
-
+	int inventory = getBagScore();
 	int currentIndex;
 	if (inventory > 49)
 	{
@@ -634,7 +614,7 @@ float3 EnemyPlayer::getColor() const
 	return m_color;
 }
 
-std::string EnemyPlayer::getPlayerName() const
+std::wstring EnemyPlayer::getPlayerName() const
 {
 	return m_name;
 }

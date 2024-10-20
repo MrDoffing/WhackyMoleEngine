@@ -69,7 +69,7 @@ void SettingsUIState::updateVideoTab()
 			m_mossQualityList->setSelectedOption(L"High");
 		}
 
-		if (!Client::getInstance()->m_networkActive && m_benchmarkButton->checkMouseClick())
+		if (Client::getInstance()->getGameConnectionType() == GameConnectionType::Offline && m_benchmarkButton->checkMouseClick())
 		{
 			Settings::saveAllSettings();
 			pop_one(false);
@@ -505,7 +505,7 @@ void SettingsUIState::drawUI()
 	switch (m_currentTab)
 	{
 	case VIDEO:
-		if (!Client::getInstance()->m_networkActive)
+		if (Client::getInstance()->getGameConnectionType() == GameConnectionType::Offline)
 			m_benchmarkButton->render();
 
 		m_fovSlider->render();

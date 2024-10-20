@@ -4,6 +4,7 @@
 #include "GameplayEvents.h"
 #include "UIEvents.h"
 #include "Client.h"
+#include "MatchState.h"
 
 void MatchMusicManager::onEvent(const Event* e)
 {
@@ -54,6 +55,72 @@ MatchMusicManager::Track& MatchMusicManager::getTrack(TrackType type)
 	return m_tracks[(uint8_t)type];
 }
 
+bool MatchMusicManager::isAnyCloseToWinning() const
+{
+	if (!SceneItem::isLinked())
+		return false;
+	Scene& scene = *getScene();
+
+	std::vector<ServerToClient::ScoreBoardEntry> scoreboardEntries = MatchState::getScoreBoardEntries(scene);
+
+	const NetShared::LobbySettings& lobbySettings = Client::getInstance()->getLobbySettings();
+	int pointsToWin = lobbySettings.pointsGoal;
+	if (lobbySettings.teams) { // is teams
+		struct TeamScore {
+			float3 teamColor;
+			int bankScore = 0;
+			int inventoryScore = 0;
+			TeamScore(float3 color) : teamColor(color) {}
+		};
+		std::vector<TeamScore> teamScores;
+		// Create teams and accumulate scores
+		for (size_t iPlayer = 0; iPlayer < scoreboardEntries.size(); iPlayer++)
+		{
+			const ServerToClient::ScoreBoardEntry& playerStat = scoreboardEntries[iPlayer];
+			// find team
+			int teamIdx = -1;
+			for (size_t iTeam = 0; iTeam < teamScores.size(); iTeam++)
+			{
+				if (playerStat.color == teamScores[iTeam].teamColor) {
+					teamIdx = (int)iTeam;
+					break;
+				}
+			}
+			if (teamIdx == -1) {
+				// add team
+				teamScores.push_back(TeamScore(playerStat.color));
+				teamIdx = (int)teamScores.size() - 1;
+			}
+			// accumulate score to team
+			TeamScore& team = teamScores[teamIdx];
+			team.bankScore += playerStat.bankedScore;
+			team.inventoryScore += playerStat.inventoryScore;
+		}
+		// check if any team is close to winning
+		bool isAnyTeamCloseToWin = false;
+		for (size_t iTeam = 0; iTeam < teamScores.size(); iTeam++) {
+			isAnyTeamCloseToWin |= (teamScores[iTeam].bankScore + teamScores[iTeam].inventoryScore >= pointsToWin);
+			if (isAnyTeamCloseToWin)
+				break;
+		}
+		return isAnyTeamCloseToWin;
+	}
+	else { // is free for all
+		// check if any player has enough in bank and inventory to win
+		bool isPlayerCloseToWin = false;
+		for (size_t i = 0; i < scoreboardEntries.size(); i++)
+		{
+			const ServerToClient::ScoreBoardEntry& playerStat = scoreboardEntries[i];
+			int totalPoints = playerStat.bankedScore + playerStat.inventoryScore;
+			if (totalPoints >= pointsToWin) {
+				isPlayerCloseToWin = true;
+				break;
+			}
+		}
+		return isPlayerCloseToWin;
+	}
+}
+
 DirectX::BoundingBox MatchMusicManager::getLocalBoundingBox() const
 {
 	return DirectX::BoundingBox();
@@ -82,72 +149,14 @@ void MatchMusicManager::requestTrack_withTimer(TrackType track, float timer)
 void MatchMusicManager::_update(double dt)
 {
 	// handle track mode
-	const std::vector<ServerToClient::ScoreBoardData>& playerStats = Client::getInstance()->m_playerStats;
 	if (m_matchAlmostOver) {
 		switchTrackMode(TrackMode::Hurry);
 	}
 	else {
-		const NetShared::LobbySettings& lobbySettings = Client::getInstance()->getLobbySettings();
-		int pointsToWin = lobbySettings.pointsGoal;
-		if (lobbySettings.teams) { // is teams
-			struct TeamScore {
-				float3 teamColor;
-				int bankScore = 0;
-				int inventoryScore = 0;
-				TeamScore(float3 color) : teamColor(color) {}
-			};
-			std::vector<TeamScore> teamScores;
-			// Create teams and accumulate scores
-			for (size_t iPlayer = 0; iPlayer < playerStats.size(); iPlayer++)
-			{
-				const ServerToClient::ScoreBoardData& playerStat = playerStats[iPlayer];
-				// find team
-				int teamIdx = -1;
-				for (size_t iTeam = 0; iTeam < teamScores.size(); iTeam++)
-				{
-					if (playerStat.color == teamScores[iTeam].teamColor) {
-						teamIdx = (int)iTeam;
-						break;
-					}
-				}
-				if (teamIdx == -1) {
-					// add team
-					teamScores.push_back(TeamScore(playerStat.color));
-					teamIdx = (int)teamScores.size() - 1;
-				}
-				// accumulate score to team
-				TeamScore& team = teamScores[teamIdx];
-				team.bankScore += playerStat.bank;
-				team.inventoryScore += playerStat.inventory;
-			}
-			// check if any team is close to winning
-			bool isAnyTeamCloseToWin = false;
-			for (size_t iTeam = 0; iTeam < teamScores.size(); iTeam++) {
-				isAnyTeamCloseToWin |= (teamScores[iTeam].bankScore + teamScores[iTeam].inventoryScore >= pointsToWin);
-				if (isAnyTeamCloseToWin)
-					break;
-			}
-			if (isAnyTeamCloseToWin)
-				switchTrackMode(TrackMode::Hurry);
-			else
-				switchTrackMode(TrackMode::Main);
-		}
-		else { // is free for all
-			// check if any player has enough in bank and inventory to win
-			bool isPlayerCloseToWin = false;
-			for (size_t i = 0; i < playerStats.size(); i++)
-			{
-				int totalPoints = playerStats[i].bank + playerStats[i].inventory;
-				if (totalPoints >= pointsToWin) {
-					isPlayerCloseToWin = true;
-					break;
-				}
-			}
-			if (isPlayerCloseToWin)
-				switchTrackMode(TrackMode::Hurry);
-			else
-				switchTrackMode(TrackMode::Main);
-		}
+		if (isAnyCloseToWinning())
+			switchTrackMode(TrackMode::Hurry);
+		else
+			switchTrackMode(TrackMode::Main);
 	}
 
 

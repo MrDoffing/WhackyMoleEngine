@@ -18,14 +18,17 @@ private:
 	bool m_matchStarted = false;
 
 	int m_hotspotSpawned = 0;
+	int m_powerupBoxesSpawned = 0;
 
 private:
 
 	void generateHotspot();
+	void generatePowerupBox();
 
 	void handleMatchTimer(double dt); // call for both host and clients
 	void handleGameOver(double dt);
 	void handleHotspots(double dt);
+	void handlePowerups(double dt);
 
 private:
 	void _draw(const float4x4& matrix) override {}
@@ -40,6 +43,8 @@ public:
 
 	void onInitilization() override;
 	void init(const NetShared::LobbySettings& lobbySettings);
+
+	static std::vector<ServerToClient::ScoreBoardEntry> getScoreBoardEntries(Scene& scene);
 
 	MatchState();
 };

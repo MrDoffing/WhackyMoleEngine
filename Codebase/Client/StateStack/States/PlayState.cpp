@@ -4,6 +4,7 @@
 #include "Profiler.h"
 #include "States.h"
 #include "Worm.h"
+#include "MatchState.h"
 
 void PlayState::calculateTimeLimit(int seconds)
 {
@@ -52,11 +53,15 @@ void PlayState::onEvent(const Event* e)
 		std::wstring name = str2wstr(Client::getInstance()->getName());
 		std::wstring inventory = std::to_wstring(v->mineralInventory);
 		std::wstring deposit = std::to_wstring(v->mineralBank);
-		float3 temp = Client::getInstance()->m_playerColor;
-		unsigned long color = (((int)(temp.x * 255) & 0xff) << 16) + (((int)(temp.y * 255) & 0xff) << 8) + ((int)(temp.z * 255) & 0xff);
 
-		if (Client::getInstance()->m_teams)
-			m_playerInformation->updateInformation(CLIENT_ID_NULL, 0, name, inventory, deposit, color, 0);
+		std::vector<LobbyManager::LobbyPlayerInfo> playerInfos = Client::getInstance()->getLobbyManager().getLobbyPlayers();
+		auto infoIter = std::find_if(playerInfos.begin(), playerInfos.end(), [](const auto& item) { return item.m_steamId == Client::getInstance()->getSteamId(); });
+		Color teamColor;
+		if (infoIter != playerInfos.end())
+			teamColor = Color(infoIter->m_teamColor, 1.f);
+
+		if (Client::getInstance()->getLobbySettings().teams)
+			m_playerInformation->updateInformation(CLIENT_ID_NULL, 0, name, inventory, deposit, teamColor.m_color, 0);
 
 		m_objectiveText->setText(L"Deposit  " + std::to_wstring(Client::getInstance()->getLobbySettings().pointsGoal - v->mineralBank) + L" minerals");
 	}
@@ -133,7 +138,7 @@ void PlayState::onEvent(const Event* e)
 	}
 	else if (RenderDamageFlashEvent::getEventID() == id)
 	{
-		if (Client::getInstance()->m_playerHealth < 100.f)
+		if (m_sceneManager.isLoaded() && m_sceneManager->getScene().getPlayer().getHealth() < 100.f)
 		{
 			m_flashCooldown = 1.0f;
 			m_damageFlash.setOpactiy(m_flashCooldown);
@@ -615,6 +620,8 @@ void PlayState::update(double dt)
 {
 	if (m_sceneManager.isLoaded())
 	{
+		Scene& scene = m_sceneManager->getScene();
+
 		//if (Client::getInstance()->m_gameState == ClientGameState::scoreboard)
 		//{
 		//	push<PostMatchScoreState>();
@@ -651,8 +658,7 @@ void PlayState::update(double dt)
 			}
 			if (m_pauseMenu.backButtonPressed())
 			{
-				if (Client::getInstance()->m_steamConnected)
-					Client::getInstance()->disconnect();
+				Client::getInstance()->getLobbyManager().leaveLobby();
 				pop_one(false);
 				AudioController::getInstance()->flush(SoundType::Effect);
 			}
@@ -696,6 +702,7 @@ void PlayState::update(double dt)
 #if DEV_MODE
 		if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
 		{
+			Client::getInstance()->getLobbyManager().leaveLobby();
 			pop_one(false);
 			AudioController::getInstance()->flush(SoundType::Effect);
 		}
@@ -726,8 +733,21 @@ void PlayState::update(double dt)
 			}
 		}
 
+		const bool isTeams = Client::getInstance()->getLobbySettings().teams;
+
 		Profiler::start("Update scoreboard");
-		std::vector<ServerToClient::ScoreBoardData> playerStats = Client::getInstance()->m_playerStats;
+		const std::vector<ServerToClient::ScoreBoardEntry> scoreboardEntries = MatchState::getScoreBoardEntries(scene);
+		std::vector<ServerToClient::ScoreBoardData> playerStats;
+		for (const auto& entry : scoreboardEntries) {
+			ServerToClient::ScoreBoardData data;
+			data.id = entry.id;
+			data.bank = entry.bankedScore;
+			data.inventory = entry.inventoryScore;
+			data.color = entry.color;
+			data.name = entry.playerName;
+			data.ping = 0;
+			playerStats.push_back(data);
+		}
 
 		//Sort the list by score in bank + inventory
 		std::vector<ServerToClient::ScoreBoardData> sortedStats = playerStats;
@@ -739,7 +759,7 @@ void PlayState::update(double dt)
 
 		//If teams -> Divide into seperate vectors dependent on color. Otherwise, put them all at index=0
 		std::vector<ServerToClient::ScoreBoardData> sortedStatsGroupedByColor[8];
-		if (Client::getInstance()->m_teams)
+		if (isTeams)
 		{
 			TeamColors col;
 
@@ -747,8 +767,6 @@ void PlayState::update(double dt)
 				for (int j = 0; j < sortedStats.size(); j++)
 					if (sortedStats.at(j).color == col.m_colorList[i])
 						sortedStatsGroupedByColor[i].push_back(sortedStats.at(j));
-
-			Client::getInstance()->m_playerScoreBank = 0;
 		}
 		else
 			sortedStatsGroupedByColor[0] = sortedStats;
@@ -766,12 +784,12 @@ void PlayState::update(double dt)
 				teamScore[col] += sortedStatsGroupedByColor[col].at(i).bank;
 
 			//Display team name and total score if teams=true
-			if (Client::getInstance()->m_teams)
+			if (isTeams)
 			{
 				TeamColors names;
 				if (entryIndex < m_scoreBoard.size())
 				{
-					std::string team = names.m_teamNames[col] + ": " + std::to_string(teamScore[col]);
+					std::wstring team = names.m_teamNames[col] + L": " + std::to_wstring(teamScore[col]);
 					m_scoreBoard.at(entryIndex).text->setText(std::wstring(team.begin(), team.end()));
 				}
 				else
@@ -791,19 +809,13 @@ void PlayState::update(double dt)
 			//Display players + stats
 			for (int i = 0; i < sortedStatsGroupedByColor[col].size(); i++)
 			{
-				float3 color = sortedStatsGroupedByColor[col].at(i).color;
-				unsigned long hex = (((int)(color.x * 255) & 0xff) << 16)
-					+ (((int)(color.y * 255) & 0xff) << 8)
-					+ ((int)(color.z * 255) & 0xff);
+				Color color = Color(sortedStatsGroupedByColor[col].at(i).color, 1.f);
 
-				if (Client::getInstance()->m_teams && color == Client::getInstance()->m_playerColor)
-					Client::getInstance()->m_playerScoreBank += sortedStatsGroupedByColor[col].at(i).bank;
-
-				std::string stats = sortedStatsGroupedByColor[col].at(i).name;
-				stats.append(" [" + std::to_string((int)std::ceil(sortedStatsGroupedByColor[col].at(i).ping)) + " ms]\n");
-				stats.append("Bank: " + std::to_string(sortedStatsGroupedByColor[col].at(i).bank));
-				stats.append("   ");
-				stats.append("Inventory: " + std::to_string(sortedStatsGroupedByColor[col].at(i).inventory));
+				std::wstring stats = sortedStatsGroupedByColor[col].at(i).name;
+				stats.append(L" [" + std::to_wstring((int)std::ceil(sortedStatsGroupedByColor[col].at(i).ping)) + L" ms]\n");
+				stats.append(L"Bank: " + std::to_wstring(sortedStatsGroupedByColor[col].at(i).bank));
+				stats.append(L"   ");
+				stats.append(L"Inventory: " + std::to_wstring(sortedStatsGroupedByColor[col].at(i).inventory));
 
 				// Information for playerInformation widget
 				ClientID id = sortedStatsGroupedByColor[col].at(i).id;
@@ -816,17 +828,17 @@ void PlayState::update(double dt)
 				{
 					TeamColors names;
 					m_scoreBoard.at(entryIndex).text->setText(std::wstring(stats.begin(), stats.end()));
-					m_scoreBoard.at(entryIndex).background->setColor(hex);
+					m_scoreBoard.at(entryIndex).background->setColor(color.m_color);
 
-					if (!Client::getInstance()->m_teams)
-						m_playerInformation->updateInformation(id, entryIndex, name, inventory, deposit, hex, ping);
+					if (!isTeams)
+						m_playerInformation->updateInformation(id, entryIndex, name, inventory, deposit, color.m_color, ping);
 				}
 				else
 				{
 					createNewEntry(entryIndex, stats, false);
 
-					if (!Client::getInstance()->m_teams)
-						m_playerInformation->createNewEntry(id, entryIndex, name, inventory, deposit, hex, ping);
+					if (!isTeams)
+						m_playerInformation->createNewEntry(id, entryIndex, name, inventory, deposit, color.m_color, ping);
 				}
 
 				entryIndex++;
@@ -839,7 +851,7 @@ void PlayState::update(double dt)
 		{
 			m_scoreBoard.clear();
 
-			if (!Client::getInstance()->m_teams)
+			if (!isTeams)
 				m_playerInformation->clearEntries();
 		}
 
@@ -855,7 +867,7 @@ void PlayState::update(double dt)
 		}
 
 		//Larry warning
-		if (Client::getInstance()->m_playerScoreInventory >= MINERAL_AGGRO_COUNT && Client::getInstance()->getLobbySettings().wormCount > 0)
+		if (m_sceneManager->getScene().getPlayer().getBagScore() >= MINERAL_AGGRO_COUNT && Client::getInstance()->getLobbySettings().wormCount > 0)
 		{
 			m_larryWarningTimer += dt;
 
@@ -884,9 +896,9 @@ void PlayState::update(double dt)
 		m_jetpackUI->update(dt);
 		m_scannerUI->update(dt);
 		m_scannerUI->setCharge(
-			1.f - m_sceneManager->getScene().m_mc->getScannerCooldown(),	// charge
-			m_sceneManager->getScene().m_mc->isScannerActive(),				// isActive
-			m_sceneManager->getScene().m_mc->isWaitingForScannerCooldown());// waiting for full charge
+			1.f - scene.m_mc->getScannerCooldown(),	// charge
+			scene.m_mc->isScannerActive(),				// isActive
+			scene.m_mc->isWaitingForScannerCooldown());// waiting for full charge
 
 		// Update cooldowns for powerups
 		for (size_t i = 0; i < m_powerupEffectStateList.size(); i++) {
@@ -975,7 +987,7 @@ void PlayState::update(double dt)
 	}
 }
 
-void PlayState::createNewEntry(int i, std::string stats, bool header)
+void PlayState::createNewEntry(int i, std::wstring stats, bool header)
 {
 	if (header)
 	{
@@ -985,7 +997,7 @@ void PlayState::createNewEntry(int i, std::string stats, bool header)
 		GRID_Y row = static_cast<GRID_Y>(3 + i * 2);
 
 		TeamEntry newEntry;
-		newEntry.text = std::make_unique<Text>(GridPosition(GRID_X::X2, row, 200.0f, 48.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(stats.begin(), stats.end()));
+		newEntry.text = std::make_unique<Text>(GridPosition(GRID_X::X2, row, 200.0f, 48.0f, GRID_POSITION_TYPE::TOP_LEFT), format, stats);
 		newEntry.background = std::make_shared<PlainSquare>(GridPosition(GRID_X::X1, row, 220.0f, 48.0f, GRID_POSITION_TYPE::TOP_LEFT));
 		newEntry.background->setOpacity(0.6f);
 		m_scoreBoard.push_back(newEntry);
@@ -998,7 +1010,7 @@ void PlayState::createNewEntry(int i, std::string stats, bool header)
 		GRID_Y row = static_cast<GRID_Y>(3 + i * 2);
 
 		TeamEntry newEntry;
-		newEntry.text = std::make_unique<Text>(GridPosition(GRID_X::X2, row, 200.0f, 48.0f, GRID_POSITION_TYPE::TOP_LEFT), format, std::wstring(stats.begin(), stats.end()));
+		newEntry.text = std::make_unique<Text>(GridPosition(GRID_X::X2, row, 200.0f, 48.0f, GRID_POSITION_TYPE::TOP_LEFT), format, stats);
 		newEntry.background = std::make_shared<PlainSquare>(GridPosition(GRID_X::X1, row, 220.0f, 48.0f, GRID_POSITION_TYPE::TOP_LEFT));
 		newEntry.background->setOpacity(0.3f);
 		newEntry.background->setOutlineRender(false);
@@ -1089,7 +1101,7 @@ void PlayState::drawUI()
 					m_timeLimitIcon->render();
 					m_objectiveText->render();
 
-					if (Controls::controlDown(Controls::SCOREBOARD) && Client::getInstance()->m_teams)
+					if (Controls::controlDown(Controls::SCOREBOARD) && Client::getInstance()->getLobbySettings().teams)
 					{
 						for (int i = 0; i < m_scoreBoard.size(); i++)
 						{
@@ -1159,7 +1171,7 @@ void PlayState::play()
 {
 	IO::get()->setMouseModeAbsolute();
 
-	if ((Client::getInstance()->m_teams || inSandbox()) && m_playerInformation->getSize() == 0)
+	if ((Client::getInstance()->getLobbySettings().teams || inSandbox()) && m_playerInformation->getSize() == 0)
 		m_playerInformation->createNewEntry(CLIENT_ID_NULL, 0, str2wstr(Client::getInstance()->getName()), L"0", L"0", 0xffffff, 0);
 }
 

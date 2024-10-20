@@ -17,7 +17,9 @@ class PlayerState : public GameObject, public I_Player, private I_PlayerEvents
 public: /* STRUCTS */
 	struct PlayerData {
 		ClientID clientId = CLIENT_ID_NULL;
-		std::string name;
+		CSteamID steamId = k_steamIDNil;
+		std::wstring name;
+		int teamIndex = -1;
 		float3 teamColor;
 		float maxHealth = 0;
 		float health = 0;
@@ -74,6 +76,7 @@ private: /* FUNCTION */
 
 public: /* FUNCTION */
 	const PlayerData& getData() const { return m_data; }
+	const ServerToClient::ScoreBoardEntry getScoreBoardEntry() const;
 
 	void initialize(const PlayerData& data, PlayerObject* playerPtr);
 
@@ -102,11 +105,13 @@ public: /* FUNCTION */
 
 inline DataStream& operator>>(DataStream& packet, PlayerState::PlayerData& data)
 {
-	packet >> data.clientId >> data.name >> data.teamColor >> data.maxHealth >> data.health >> data.scoreBag >> data.scoreBank;
+	uint64 steamId;
+	packet >> data.clientId >> steamId >> data.name >> data.teamIndex >> data.teamColor >> data.maxHealth >> data.health >> data.scoreBag >> data.scoreBank;
+	data.steamId = CSteamID(steamId);
 	return packet;
 }
 inline DataStream& operator<<(DataStream& packet, const PlayerState::PlayerData& data)
 {
-	packet << data.clientId << data.name << data.teamColor << data.maxHealth << data.health << data.scoreBag << data.scoreBank;
+	packet << data.clientId << data.steamId.ConvertToUint64() << data.name << data.teamIndex << data.teamColor << data.maxHealth << data.health << data.scoreBag << data.scoreBank;
 	return packet;
 }

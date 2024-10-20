@@ -6,6 +6,8 @@
 #include "ImpenetrableBox.h"
 #include "Mineral.h"
 #include "DecorationObject.h"
+#include "MineralDrop.h"
+#include "Powerup.h"
 #include "Worm.h"
 #include "MineralHotspot.h"
 #include "ClusterBomb.h"
@@ -160,8 +162,17 @@ std::shared_ptr<GameObject> Scene::createObjectFromNetworkClass(NetworkClass net
 	case NetworkClass::NOT_Decoration:
 		obj = std::make_shared<DecorationObject>();
 		break;
+	case NetworkClass::NOT_BagDrop:
+		obj = std::make_shared<MineralDrop>();
+		break;
 	case NetworkClass::NOT_Shard:
 		obj = std::make_shared<MineralShard>();
+		break;
+	case NetworkClass::NOT_PowerupBox:
+		obj = std::make_shared<PowerupBox>();
+		break;
+	case NetworkClass::NOT_Powerup:
+		obj = std::make_shared<Powerup>();
 		break;
 	case NetworkClass::NOT_Bomb:
 		obj = std::make_shared<Dynamite>();

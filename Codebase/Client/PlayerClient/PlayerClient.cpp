@@ -60,7 +60,7 @@ PlayerClient::~PlayerClient()
 
 void PlayerClient::_draw(const float4x4& matrix)
 {
-	if (isAlive() && Client::getInstance()->m_gameState != ClientGameState::spectateGame)
+	if (isAlive())
 	{
 		//m_pickaxe.draw();
 		m_headlamp.draw();
@@ -223,7 +223,9 @@ void PlayerClient::onInitilization()
 	else {
 		PlayerState::PlayerData data;
 		data.clientId = Client::getInstance()->getClientId();
+		data.steamId = playerInfo->m_steamId;
 		data.name = playerInfo->m_name;
+		data.teamIndex = playerInfo->m_teamIndex;
 		data.teamColor = playerInfo->m_teamColor;
 		data.maxHealth = 100.f;
 		data.health = 100.f;
@@ -597,9 +599,6 @@ void PlayerClient::_update(double dt)
 	sendHealthFeedback();
 	sendMineralsToHUD();
 
-	// HUD information
-	checkForMineralDrop();
-
 	{ // update headlamp
 		m_headlamp.setPosition(camera.getPosition());
 		m_headlamp.setDirection(camera.getForward());
@@ -912,24 +911,5 @@ void PlayerClient::dropMinerals()
 		force.Normalize();
 		force *= 2.f;
 		shardPtr->addForce(force);
-	}
-}
-
-void PlayerClient::checkForMineralDrop()
-{
-	Scene* scene = SceneItem::getScene();
-	const std::vector<std::shared_ptr<MineralDrop>>* mineraldrop = scene->getGameObjects<MineralDrop>();
-	for (int m = 0; m < mineraldrop->size(); m++)
-	{
-		float distanceToDrop = float3::Distance(mineraldrop->at(m)->getPosition(), this->getPosition());
-		if (distanceToDrop <= 1 && !mineraldrop->at(m)->isMarkedForDeletion())
-		{
-			mineraldrop->at(m)->playPickupSound();
-			DropAmountEvent event;
-			event.minerals = mineraldrop->at(m)->getMinerals();
-			event.dispatch();
-			Client::getInstance()->removeDrop(Client::getInstance()->getClientId(), mineraldrop->at(m)->getDropId());
-			mineraldrop->at(m)->markForDeletion();
-		}
 	}
 }

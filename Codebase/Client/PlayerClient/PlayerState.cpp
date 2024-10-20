@@ -114,10 +114,11 @@ void PlayerState::setupEnemy(const PlayerData& data)
 		return;
 	Scene& scene = *getScene();
 
+	bool isTeammate = (data.teamIndex == scene.getPlayer().getPlayerState()->getData().teamIndex);
 	float3 pos = float3::Zero;
 	DirectX::SimpleMath::Quaternion rot = DirectX::SimpleMath::Quaternion::Identity;
 	float3 dir = float3(0, 0, 1);
-	std::shared_ptr<EnemyPlayer> enemy = std::make_shared<EnemyPlayer>(this, data.name, pos, rot, dir, data.teamColor, data.health);
+	std::shared_ptr<EnemyPlayer> enemy = std::make_shared<EnemyPlayer>(this, data.name, pos, rot, dir, data.teamColor, data.health, isTeammate);
 	scene.addGameObject(enemy);
 	enemy->jumpToPos(pos);
 	enemy->initialize(&scene);
@@ -294,6 +295,19 @@ void PlayerState::syncDepositEffect(bool enabled, float3 target)
 	msg.send();
 }
 
+const ServerToClient::ScoreBoardEntry PlayerState::getScoreBoardEntry() const
+{
+	ServerToClient::ScoreBoardEntry entry;
+	entry.id = m_data.clientId;
+	entry.playerName = m_data.name;
+	entry.inventoryScore = m_data.scoreBag;
+	entry.bankedScore = m_data.scoreBank;
+	entry.color = m_data.teamColor;
+	entry.kills = 0;
+	entry.deaths = 0;
+	return entry;
+}
+
 void PlayerState::initialize(const PlayerData& data, PlayerObject* playerPtr)
 {
 	if (assertHost())
@@ -386,7 +400,14 @@ void PlayerState::onDeath()
 	int lostScore = getBagScore() / 2;
 	setBag(getBagScore() - lostScore);
 	// Spawn Drop
-	// ...
+	if (Client::getInstance()->getGameConnectionType() == GameConnectionType::Host) {
+		std::shared_ptr<GameObject> obj = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_BagDrop, m_playerObject->getPosition());
+		MineralDrop* drop = dynamic_cast<MineralDrop*>(obj.get());
+		MineralDrop::InitParams params;
+		params.minerals = lostScore;
+		params.dropSource = getClientId();
+		drop->init(params);
+	}
 }
 
 void PlayerState::onRespawn()

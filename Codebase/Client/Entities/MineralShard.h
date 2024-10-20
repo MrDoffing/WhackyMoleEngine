@@ -9,10 +9,11 @@
 class MineralShard : public GameObject
 {
 private:
-	enum MessageType {
+	enum Message {
 		Init,
 		Transform,
-		Force
+		Force,
+		Claim
 	};
 	bool m_initialized = false;
 	bool m_claimed = false; // determines if shard is claimed by player (locally)

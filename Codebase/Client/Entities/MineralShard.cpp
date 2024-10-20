@@ -150,11 +150,10 @@ void MineralShard::attemptToClaimForPlayer(I_Player* player, float3 position)
 	float distanceToPlayer = (position - getPosition()).Length();
 	if (distanceToPlayer < m_grabDistance)
 	{
-		// send message to server
-		NetShared::ClaimedMineralShard info;
-		info.clientId_claimer = player->getClientId();
-		info.nrOfMinerals = 1;
-		Client::getInstance()->sendLobbyMessage<NetShared::ClaimedMineralShard>(ClientToServer::LobbyMessage::ClaimedMineralShard, info);
+		// send event to clients
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Claim, ClientToServer::Clients);
+		msg << player->getClientId();
+		msg.send();
 
 		// Delete shard after pickup
 		markForDeletion();
@@ -162,45 +161,48 @@ void MineralShard::attemptToClaimForPlayer(I_Player* player, float3 position)
 		// mark as claimed
 		m_claimed = true;
 
-		bool isOffline = (Client::getInstance()->m_gameState == ClientGameState::offline);
-		if (isOffline) { // offline logic
-			// give score
-			player->giveBagScore(1);
+		// give score
+		player->giveBagScore(1);
 
-			// dispatch event
-			Event_ClaimedPowerupShard claimEvent;
-			claimEvent.clientId_claimer = player->getClientId();
-			claimEvent.nrOfMinerals = 1;
-			claimEvent.dispatch();
-		}
+		// dispatch event
+		Event_ClaimedPowerupShard claimEvent;
+		claimEvent.clientId_claimer = player->getClientId();
+		claimEvent.nrOfMinerals = 1;
+		claimEvent.dispatch();
 	}
 }
 
 void MineralShard::onInternalMessage(int type, DataStream& message)
 {
-	MessageType state = (MessageType)type;
+	Message state = (Message)type;
 	switch (state)
 	{
-	case MessageType::Init: {
+	case Message::Init: {
 		std::string modelName;
 		float3 color;
 		message >> modelName;
 		message >> color;
 		init(modelName, color);
-		break;
-	}
-	case MessageType::Transform: { // UDP
+	} break;
+	case Message::Transform: { // UDP
 		float3 position;
 		message >> position;
 		m_syncPosition = position;
-		break;
-	}
-	case MessageType::Force: {
+	} break;
+	case Message::Force: {
 		float3 force;
 		message >> force;
 		addForce(force);
-		break;
-	}
+	} break;
+	case Message::Claim: {
+		ClientID clientId;
+		message >> clientId;
+		// dispatch event
+		Event_ClaimedPowerupShard claimEvent;
+		claimEvent.clientId_claimer = clientId;
+		claimEvent.nrOfMinerals = 1;
+		claimEvent.dispatch();
+	} break;
 	}
 }
 
@@ -254,7 +256,7 @@ void MineralShard::_update(double dt)
 					m_syncTimer -= m_syncInterval;
 
 					bool reliable = false;
-					ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage(MessageType::Transform, ClientToServer::Clients, reliable); // not reliable
+					ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage(Message::Transform, ClientToServer::Clients, reliable); // not reliable
 					msg << getPosition();
 					msg.send();
 				}
@@ -322,7 +324,7 @@ void MineralShard::addForce(float3 force)
 	wakeUp();
 
 	if (NetworkObjectIdentifier::isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage(MessageType::Force, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage(Message::Force, ClientToServer::Clients);
 		msg << force;
 		msg.send();
 	}
@@ -377,7 +379,7 @@ void MineralShard::init(std::string modelName, float3 color)
 	setColor(color);
 
 	if (NetworkObjectIdentifier::isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage(MessageType::Init, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage(Message::Init, ClientToServer::Clients);
 		msg << modelName;
 		msg << color;
 		msg.send();

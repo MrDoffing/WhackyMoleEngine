@@ -45,7 +45,7 @@ private:
 	float m_cameraAnimTimer = 0.f;
 
 private:
-	void initScoreboard(std::array<ServerToClient::ScoreBoardEntry, MAX_PLAYERS_LOBBY> entries, bool teams);
+	void initScoreboard(std::vector<ServerToClient::ScoreBoardEntry> entries, bool teams);
 
 	void setupBackgroundPanel(float2 size);
 	std::shared_ptr<UIGroup> createPlayerEntry(const ServerToClient::ScoreBoardEntry& scoreEntry) const;

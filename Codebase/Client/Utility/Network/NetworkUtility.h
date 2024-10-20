@@ -1,5 +1,4 @@
 #pragma once
-#include "Timer.h"
 #include "DataStream.h"
 #include "IpAddress.h"
 #include "NetworkIdSystemDefines.h"
@@ -62,14 +61,7 @@ enum ClientGameState
 	countdown,
 	loadingGame,
 	inGame,
-	spectateGame,
 	scoreboard
-};
-
-enum class ClientPlayerType : uint8_t {
-	None,
-	Player,
-	Spectator
 };
 
 struct TeamColors
@@ -84,7 +76,7 @@ struct TeamColors
 	float3 pink = float3(.93f, .50f, .60f);
 	float3 purple = float3(.66f, .52f, .95f);
 	std::array<float3, nrOfColors> m_colorList = { red, green, blue, yellow, cyan, orange, pink, purple };
-	std::string m_teamNames[nrOfColors] = { "TEAM RED", "TEAM GREEN", "TEAM BLUE", "TEAM YELLOW", "TEAM CYAN", "TEAM ORANGE", "TEAM PINK", "TEAM PURPLE" };
+	std::wstring m_teamNames[nrOfColors] = { L"TEAM RED", L"TEAM GREEN", L"TEAM BLUE", L"TEAM YELLOW", L"TEAM CYAN", L"TEAM ORANGE", L"TEAM PINK", L"TEAM PURPLE" };
 };
 
 struct PlayerLoadoutInfo {
@@ -94,35 +86,7 @@ struct PlayerLoadoutInfo {
 	ScannerToolType m_scannerToolType;
 };
 
-struct NetworkPowerup
-{
-	enum MessageType {
-		Spawn,
-		Claim,
-		Activate
-	} messageType = Spawn;
-	NetworkID networkId = NETWORK_ID_NULL;
-	ClientID claimId = CLIENT_ID_NULL;
-	float3 position;
-	int type = -1;
-};
-
-struct NetworkPowerupBox
-{
-	NetworkID networkId = NETWORK_ID_NULL;
-	int dmg = 0;
-	int health = 60;
-	float3 position = float3(0, 0, 0); // not used
-	int type = 0;
-};
-
-struct NetworkDecor
-{
-	int decorId = -1; // not generated from NetworkIdSystem
-	bool byBomb = true; // what was it destroyed by? bomb or pick
-};
-
-enum PowerupType
+enum PowerupType : UINT32
 {
 	Cluster,
 	FastPick,
@@ -184,43 +148,6 @@ namespace NetShared
 		return packet;
 	}
 
-	struct ClaimedBagScore {
-		ClientID clientId_claimer = CLIENT_ID_NULL;
-		int score = 0;
-	};
-	inline DataStream& operator << (DataStream& packet, const NetShared::ClaimedBagScore& data)
-	{
-		packet << data.clientId_claimer;
-		packet << data.score;
-		return packet;
-	}
-	inline DataStream& operator >>(DataStream& packet, NetShared::ClaimedBagScore& data)
-	{
-		packet >> data.clientId_claimer;
-		packet >> data.score;
-		return packet;
-	}
-
-	struct DepositBankScore {
-		ClientID clientId_claimer = CLIENT_ID_NULL;
-		int bankId = 0;
-		int score = 0;
-	};
-	inline DataStream& operator << (DataStream& packet, const NetShared::DepositBankScore& data)
-	{
-		packet << data.clientId_claimer;
-		packet << data.bankId;
-		packet << data.score;
-		return packet;
-	}
-	inline DataStream& operator >>(DataStream& packet, NetShared::DepositBankScore& data)
-	{
-		packet >> data.clientId_claimer;
-		packet >> data.bankId;
-		packet >> data.score;
-		return packet;
-	}
-
 	enum class TerrainDestructionCause : UINT8 {
 		Pickaxe,
 		Explosion
@@ -230,18 +157,6 @@ namespace NetShared
 		float radius = 0;
 		float smoothingDataRange = 0.5f;
 		TerrainDestructionCause destructionCause = TerrainDestructionCause::Explosion;
-	};
-
-
-	struct PlayerDrop
-	{
-		float3 position = float3(0, 0, 0);
-		int score = 0;
-		NetworkID dropId = NETWORK_ID_NULL;
-		ClientID sourceId = CLIENT_ID_NULL;
-		ClientID recieverId = CLIENT_ID_NULL;
-		bool active = false;
-		bool remove = false;
 	};
 
 	struct MineralDamage
@@ -376,93 +291,6 @@ struct ClientToServer
 		Forward
 	};
 
-	enum class ServerMessage : INT32
-	{
-		//IN_SERVER
-		SetName,		//Sent when the player wants to change name.
-		JoinLobby,
-		CreateLobby,
-		GetLobbyList,
-		JoinAsSpectator,
-		CreateGroup,
-		JoinGroup,
-		LeaveGroup,
-		FollowGroup,
-		JoinMatchmaking,
-		LeaveMatchmaking,
-		MessageToLobby,
-	};
-	enum class LobbyMessage : INT32 {
-		//IN_LOBBY
-		LeaveLobby,
-		SetReady,		//Ready check in lobby.
-		SetColor,		//Sent when the player wants to change color.
-		Loaded,			//Sent when the player is done loading the map.
-		SetGameTime,
-		SetPointsToWin,
-		SetWormCount,
-		SetMineralDensity,
-		SetMapSize,
-		SetSeed,
-		SetTeams,
-		SetPowerUpFrequency,
-		SetHotSpotFrequency,
-		GetHistory,
-		AddBot,
-		//IN_GAME
-		Chat,
-		PlayerData_UDP,
-		Damage,
-		Drop,
-		Mineral,
-		Ping,
-		Score,
-		Deposit,
-		Dig,
-		Respawn,
-		DamagePowerupBox,
-		DamageDecor,
-		PowerUpEvent,
-		ClaimedMineralShard,
-		TerrainDestruction,
-
-		GeneralBroadcast,
-		SceneBroadcast
-	};
-
-	struct PlayerDamage
-	{
-		float dmg = 0.f;
-		ClientID targetID = CLIENT_ID_NULL;
-		ClientID damageSourceID = CLIENT_ID_NULL;
-		NetShared::DamageType damageType = NetShared::DamageType::Pickaxe;
-		float3 knockback;
-	};
-
-	/*
-	* struct PlayerBomb
-	{
-		int bombId = -1;
-		int ownerId = -1;
-		float3 position = float3(0, 0, 0);
-		float3 rotation = float3(0, 0, 0);
-		bool exploded = false;
-	};
-	*/
-
-	/*
-	struct MineralDropData
-	{
-		int mineralId = -1;
-		int ownerId = -1;
-		std::string modelName = "";
-		float3 color = float3(1, 1, 1);
-		float3 position = float3(0, 0, 0);
-		float3 rotation = float3(0, 0, 0);
-		bool claimed = false;
-	};
-	*/
-
 };
 
 struct ServerToClient
@@ -477,60 +305,26 @@ struct ServerToClient
 		SyncTerrainDestruction
 	};
 
-	enum packageType : INT32
-	{
-		//IN_SERVER
-		AllocNetworkRangeId,
-		LobbyId,
-		SpectateLobby,
-		UpdateGroup, // join or update group
-		LeaveGroup,
-		MatchmakingInfo,
-		JoinedMatchmaking,
-		LeftMatchmaking,
-		//IN_LOBBY
-		LobbyList,
-		LobbySettings,
-		History,
-		LeaveLobby,
-		StartCountdown,
-		//IN_GAME
-		Chat,
-		TimeLimit,
-		Mineral,
-		GameOver,
-		ScoreBoard,
-		Loaded,
-		Drop,
-		Ping,
-		ReadyData,
-		ClientTypeTransfer,
-		LobbySpectators,
-		PlayerData,
-		Dig,
-		TerrainDestruction,
-		KillfeedData,
-		PowerupBoxEvent,
-		PowerupEvent,
-		DamageDecorEvent,
-		Animation,
-		NotifyPlayerDamage,
-		ClaimedMineralShard,
-		MoveBank,
-		BankInventory,
-
-		GeneralBroadcast,
-		SceneBroadcast
-	};
-
 	struct ScoreBoardData
 	{
-		std::string name;
+		ClientID id = CLIENT_ID_NULL;
+		std::wstring name;
 		float3 color;
+
 		float ping = 0.f;
 		int inventory = 0;
 		int bank = 0;
+	};
+
+	struct ScoreBoardEntry
+	{
+		std::wstring playerName = L"";
+		int bankedScore = -1;
+		int inventoryScore = -1; //Tie breaker
 		ClientID id = CLIENT_ID_NULL;
+		float3 color;
+		int kills = -1;
+		int deaths = -1;
 	};
 
 	struct ReadySet
@@ -548,27 +342,6 @@ struct ServerToClient
 			color = _color;
 		}
 	};
-	struct LobbySpectator {
-		ClientID playerId;
-		std::wstring name;
-
-		LobbySpectator(ClientID id = CLIENT_ID_NULL, std::wstring _name = L"Player")
-		{
-			playerId = id;
-			name = _name;
-		}
-	};
-
-	struct ScoreBoardEntry
-	{
-		std::string playerName = "";
-		int bankedScore = -1;
-		int inventoryScore = -1; //Tie breaker
-		ClientID id = CLIENT_ID_NULL;
-		float3 color;
-		int kills = -1;
-		int deaths = -1;
-	};
 
 	struct Killfeed
 	{
@@ -584,12 +357,6 @@ struct ServerToClient
 			damageType = _damageType;
 			mineralsDropped = _mineralsDropped;
 		}
-	};
-
-	struct MatchmakingClientInfo {
-		float timeInQueue = 0;
-		size_t queuedPlayers = 0;
-		float expectedQueueTime = 0;
 	};
 
 	struct BankInfo {
@@ -627,17 +394,6 @@ public:
 
 	GrappleData gd;
 	NetShared::AnimationEvent anim;
-};
-
-struct ClientInformation
-{
-	LobbyID lobbyIndex = LOBBY_ID_NULL;
-	ClientID clientId = CLIENT_ID_NULL;
-	float3 position;
-	DirectX::SimpleMath::Quaternion rotation;
-	float3 color;
-	GrappleData gd;
-	NetShared::AnimationEvent animation;
 };
 
 //Other players
@@ -707,33 +463,6 @@ inline DataStream& operator >>(DataStream& packet, std::vector<T>& vector)
 	return packet;
 }
 
-//--TCP_ServerMessage
-inline DataStream& operator << (DataStream& packet, const ClientToServer::ServerMessage& data)
-{
-	packet << static_cast<int>(data);
-	return packet;
-}
-inline DataStream& operator >>(DataStream& packet, ClientToServer::ServerMessage& data)
-{
-	int i;
-	packet >> i;
-	data = static_cast<ClientToServer::ServerMessage>(i);
-	return packet;
-}
-//--TCP_LobbyMessage
-inline DataStream& operator << (DataStream& packet, const ClientToServer::LobbyMessage& data)
-{
-	packet << static_cast<int>(data);
-	return packet;
-}
-inline DataStream& operator >>(DataStream& packet, ClientToServer::LobbyMessage& data)
-{
-	int i;
-	packet >> i;
-	data = static_cast<ClientToServer::LobbyMessage>(i);
-	return packet;
-}
-
 //--AnimationEvent
 inline DataStream& operator << (DataStream& packet, const NetShared::AnimationEvent& data)
 {
@@ -749,28 +478,6 @@ inline DataStream& operator >>(DataStream& packet, NetShared::AnimationEvent& da
 	int i;
 	packet >> i;
 	data.type = static_cast<NetShared::AnimationEvent::AnimationType>(i);
-	return packet;
-}
-
-//--PlayerDamageEvent
-inline DataStream& operator << (DataStream& packet, const ClientToServer::PlayerDamage& data)
-{
-	packet << data.dmg;
-	packet << data.targetID;
-	packet << data.damageSourceID;
-	packet << (UINT)data.damageType;
-	packet << data.knockback;
-	return packet;
-}
-inline DataStream& operator >>(DataStream& packet, ClientToServer::PlayerDamage& data)
-{
-	UINT temp;
-	packet >> data.dmg;
-	packet >> data.targetID;
-	packet >> data.damageSourceID;
-	packet >> temp;
-	packet >> data.knockback;
-	data.damageType = (NetShared::DamageType)temp;
 	return packet;
 }
 
@@ -890,44 +597,6 @@ inline DataStream& operator >>(DataStream& packet, NetShared::TerrainDestruction
 	data.destructionCause = (NetShared::TerrainDestructionCause)type;
 	return packet;
 }
-//--DropEvent
-inline DataStream& operator << (DataStream& packet, const NetShared::PlayerDrop& data)
-{
-	packet << data.position;
-	packet << data.score;
-	packet << data.dropId;
-	packet << data.sourceId;
-	packet << data.recieverId;
-	packet << data.active;
-	packet << data.remove;
-	return packet;
-}
-inline DataStream& operator >>(DataStream& packet, NetShared::PlayerDrop& data)
-{
-	packet >> data.position;
-	packet >> data.score;
-	packet >> data.dropId;
-	packet >> data.sourceId;
-	packet >> data.recieverId;
-	packet >> data.active;
-	packet >> data.remove;
-	return packet;
-}
-// MatchmakingClientInfo
-inline DataStream& operator<<(DataStream& packet, const ServerToClient::MatchmakingClientInfo& data)
-{
-	packet << data.timeInQueue;
-	packet << data.queuedPlayers;
-	packet << data.expectedQueueTime;
-	return packet;
-}
-inline DataStream& operator >>(DataStream& packet, ServerToClient::MatchmakingClientInfo& data)
-{
-	packet >> data.timeInQueue;
-	packet >> data.queuedPlayers;
-	packet >> data.expectedQueueTime;
-	return packet;
-}
 
 // BankInfo
 inline DataStream& operator<<(DataStream& packet, const ServerToClient::BankInfo& data)
@@ -975,77 +644,6 @@ inline DataStream& operator >>(DataStream& packet, ClientToServer::Message& data
 	INT32 i;
 	packet >> i;
 	data = static_cast<ClientToServer::Message>(i);
-	return packet;
-}
-
-//--SCM_PackageType
-inline DataStream& operator << (DataStream& packet, const ServerToClient::packageType& data)
-{
-	int i = static_cast<int>(data);
-	packet << i;
-	return packet;
-}
-inline DataStream& operator >>(DataStream& packet, ServerToClient::packageType& data)
-{
-	int i;
-	packet >> i;
-	data = static_cast<ServerToClient::packageType>(i);
-	return packet;
-}
-
-//PowerupEvent
-inline DataStream& operator << (DataStream& packet, const NetworkPowerup& data)
-{
-	packet << (int)data.messageType;
-	packet << data.networkId;
-	packet << data.claimId;
-	packet << data.position;
-	packet << static_cast<int>(data.type);
-	return packet;
-}
-inline DataStream& operator >>(DataStream& packet, NetworkPowerup& data)
-{
-	int type;
-	packet >> type;
-	data.messageType = (NetworkPowerup::MessageType)type;
-	packet >> data.networkId;
-	packet >> data.claimId;
-	packet >> data.position;
-	packet >> data.type;
-	return packet;
-}
-
-//PowerupEventBox
-inline DataStream& operator << (DataStream& packet, const NetworkPowerupBox& data)
-{
-	packet << data.networkId;
-	packet << data.dmg;
-	packet << data.health;
-	packet << data.position;
-	packet << data.type;
-	return packet;
-}
-inline DataStream& operator >>(DataStream& packet, NetworkPowerupBox& data)
-{
-	packet >> data.networkId;
-	packet >> data.dmg;
-	packet >> data.health;
-	packet >> data.position;
-	packet >> data.type;
-	return packet;
-}
-
-//DecorEvent
-inline DataStream& operator << (DataStream& packet, const NetworkDecor& data)
-{
-	packet << data.decorId;
-	packet << data.byBomb;
-	return packet;
-}
-inline DataStream& operator >>(DataStream& packet, NetworkDecor& data)
-{
-	packet >> data.decorId;
-	packet >> data.byBomb;
 	return packet;
 }
 
@@ -1110,27 +708,6 @@ inline DataStream& operator >>(DataStream& packet, NetShared::LobbyCreationInfo&
 	return packet;
 }
 
-/*//ScoreBoard
-inline DataStream& operator << (DataStream& packet, const ServerToClient::ScoreBoardData& data)
-{
-	packet << data.name;
-	packet << data.color;
-	packet << data.ping;
-	packet << data.inventory;
-	packet << data.bank;
-	return packet;
-}
-inline DataStream& operator >>(DataStream& packet, ServerToClient::ScoreBoardData& data)
-{
-	packet >> data.name;
-	packet >> data.color;
-	packet >> data.ping;
-	packet >> data.inventory;
-	packet >> data.bank;
-	return packet;
-}*/
-
-
 //ReadySet
 inline DataStream& operator << (DataStream& packet, const ServerToClient::ReadySet& data)
 {
@@ -1146,20 +723,6 @@ inline DataStream& operator >>(DataStream& packet, ServerToClient::ReadySet& dat
 	packet >> data.readyState;
 	packet >> data.name;
 	packet >> data.color;
-	return packet;
-}
-
-//LobbySpectator
-inline DataStream& operator<<(DataStream& packet, const ServerToClient::LobbySpectator& data)
-{
-	packet << data.playerId;
-	packet << data.name;
-	return packet;
-}
-inline DataStream& operator>>(DataStream& packet, ServerToClient::LobbySpectator& data)
-{
-	packet >> data.playerId;
-	packet >> data.name;
 	return packet;
 }
 
@@ -1252,16 +815,6 @@ inline DataStream& operator <<(DataStream& packet, const GrappleData& gd)
 inline DataStream& operator >>(DataStream& packet, GrappleData& gd)
 {
 	return packet >> gd.startGrapple >> gd.stopGrapple >> gd.grapplePos >> gd.grappleDir;
-}
-
-//Operator for ClientInformation
-inline DataStream& operator <<(DataStream& packet, const ClientInformation& ci)
-{
-	return packet << ci.lobbyIndex << ci.clientId << ci.position << ci.rotation << ci.color << ci.gd << ci.animation;
-}
-inline DataStream& operator >>(DataStream& packet, ClientInformation& ci)
-{
-	return packet >> ci.lobbyIndex >> ci.clientId >> ci.position >> ci.rotation >> ci.color >> ci.gd >> ci.animation;
 }
 
 //Operator for PlayerData

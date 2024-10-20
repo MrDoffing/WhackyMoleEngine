@@ -13,6 +13,43 @@ void MatchState::generateHotspot()
 	MineralHotspot* hotspotObj = MineralPlacer::placeHotspot(*getScene());
 }
 
+void MatchState::generatePowerupBox()
+{
+	if (!SceneItem::isLinked())
+		return;
+	Scene& scene = *getScene();
+
+	// Find position in cave
+	float3 pos;
+	float3 dir = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
+	dir.Normalize();
+	float3 scale = scene.m_mc->getScale();
+	do
+	{
+		pos = RandomFloat3(0.f, 1.f) * scale;
+	} while (scene.m_mc->isInGround(pos));
+
+	float dist = 10;
+	float3 intersectPosition, intersectNormal;
+	float3 rayDir = float3(RandomFloat(-1.f, 1.f), -0.5, RandomFloat(-1.f, 1.f));
+
+	if (scene.m_mc->raycast(pos, rayDir, dist, intersectPosition, intersectNormal)) {
+		pos = intersectPosition;
+		dir = intersectNormal;
+	}
+
+	Transformation transform;
+	transform.setPosition(pos);
+	transform.lookTo(dir);	// Set rotation based on terrain normal
+	transform.rotateByAxis(dir, RandomFloat(0.f, (float)M_PI * 2));	// Rotate along normal
+
+	std::shared_ptr<GameObject> obj = scene.createNetworkGameObject(Scene::NetworkClass::NOT_PowerupBox, transform.getPosition(), transform.getRotation(), transform.getScale());
+	PowerupBox* box = static_cast<PowerupBox*>(obj.get());
+	PowerupBox::InitParams params;
+	params.type = (PowerupType)(rand() % PowerupType::LENGTH); // Random powerup type
+	box->init(params);
+}
+
 void MatchState::handleMatchTimer(double dt)
 {
 	// Update timer
@@ -52,6 +89,8 @@ void MatchState::handleGameOver(double dt)
 	}
 
 	if (gameFinished) {
+		Client::getInstance()->m_scoreBoard = getScoreBoardEntries(scene); // store so that scoreUIState may use.
+
 		GameOverEvent e;
 		e.dispatch();
 	}
@@ -71,8 +110,25 @@ void MatchState::handleHotspots(double dt)
 		if (expectedHotspots > m_hotspotSpawned)
 		{
 			m_hotspotSpawned++;
-
 			generateHotspot();
+		}
+	}
+}
+
+void MatchState::handlePowerups(double dt)
+{
+	float gameTimeLeft = m_matchTimer;
+	float gameTimeSetting = m_lobbySettings.gameTime * 60.f;
+	int spawnInterval = m_lobbySettings.powerUpFrequency;
+
+	if (gameTimeLeft != gameTimeSetting && gameTimeLeft > 0.f && spawnInterval != 0)
+	{
+		float timeInMatch = gameTimeSetting - gameTimeLeft;
+		int expectedPowerupBoxes = (int)std::floor(timeInMatch / spawnInterval);
+		if (expectedPowerupBoxes > m_powerupBoxesSpawned)
+		{
+			m_powerupBoxesSpawned++;
+			generatePowerupBox();
 		}
 	}
 }
@@ -86,6 +142,7 @@ void MatchState::_update(double dt)
 		if (isHost()) {
 			handleGameOver(dt);
 			handleHotspots(dt);
+			handlePowerups(dt);
 		}
 	}
 }
@@ -144,6 +201,22 @@ void MatchState::init(const NetShared::LobbySettings& lobbySettings)
 		msg << lobbySettings;
 		msg.send();
 	}
+}
+
+std::vector<ServerToClient::ScoreBoardEntry> MatchState::getScoreBoardEntries(Scene& scene)
+{
+	std::vector<ServerToClient::ScoreBoardEntry> entries;
+
+	const std::vector<std::shared_ptr<PlayerState>>* playerStates = scene.getGameObjects<PlayerState>();
+	if (playerStates) {
+		entries.reserve(playerStates->size());
+		for (const auto& playerState : *playerStates)
+		{
+			entries.push_back(playerState->getScoreBoardEntry());
+		}
+	}
+
+	return entries;
 }
 
 void onStartMatchEvent2(const StartMatchEvent* event) {}

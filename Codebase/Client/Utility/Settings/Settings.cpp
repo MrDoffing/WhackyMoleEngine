@@ -143,7 +143,7 @@ void Settings::loadAllSettings()
 			MossQualityChangedEvent::MossQualitySetting mossQuality = (MossQualityChangedEvent::MossQualitySetting)std::stoi(getSetting(&file));
 			Graphics::getInstance()->setMossQuality(mossQuality);
 
-			Client::getInstance()->m_serverName = str2wstr(getSetting(&file));
+			std::wstring serverName = str2wstr(getSetting(&file)); // unused
 
 			//Load control scheme
 			std::string in;
@@ -196,7 +196,7 @@ void Settings::saveAllSettings()
 		file << "ResolutionY\t" << Graphics::getInstance()->getScreenSize().y << "\n";
 		file << "MossQuality\t" << (int)Graphics::getInstance()->getMossQuality() << "\n";
 
-		file << "Server\t" << wstr2str(Client::getInstance()->m_serverName);
+		file << "Server\t" << wstr2str(L"UNUSED");
 
 		file << "\nControls:\n";
 		file << "Jump\t" << (int)Controls::getKeyboardBinding(Controls::JUMP) << "\t" << Controls::getMouseBinding(Controls::JUMP) << "\t" << Controls::getGamePadBinding(Controls::JUMP) << "\n";

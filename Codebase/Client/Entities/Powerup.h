@@ -13,12 +13,16 @@ public:
 	static const std::vector<std::string> m_meshFrameNamesPowerup;
 
 private:
+	enum Message
+	{
+		Init,
+		Remove
+	};
+
 	const float m_grabDistance = 0.6f;
 	PowerupType m_powerupType = PowerupType::FastPick;
 	float3 m_color = float3(1.f, 1.f, 1.f);
 	DrawableMesh m_mesh;
-
-	NetworkID m_networkId = NETWORK_ID_NULL;
 
 	SoundEntity m_sound_pickup;
 
@@ -26,32 +30,49 @@ private:
 	void _draw(const float4x4& matrix) override;
 	void _update(double dt) override;
 
-public:
-	Powerup();
-	~Powerup();
-	
-	DirectX::BoundingBox getLocalBoundingBox() const override;
-
-	NetworkID getNetworkId();
-	void setNetworkId(NetworkID id);
+	void onInternalMessage(int type, DataStream& message) override;
 
 	void setPowerupType(PowerupType type);
+	void setColorByType(PowerupType type);
+
+public:
+	DirectX::BoundingBox getLocalBoundingBox() const override;
+
 	PowerupType getPowerupType() const;
-	void setColorByType();
 	static float3 getColorByType(PowerupType type);
+
+	struct InitParams
+	{
+		PowerupType type;
+	};
+	void init(const InitParams& params);
+
+	Powerup();
+	~Powerup();
 };
+
+inline DataStream& operator<<(DataStream& stream, const Powerup::InitParams& params) {
+	stream << (UINT32)params.type;
+	return stream;
+}
+inline DataStream& operator>>(DataStream& stream, Powerup::InitParams& params) {
+	UINT32 type;
+	stream >> type;
+	params.type = (PowerupType)type;
+	return stream;
+}
 
 class PowerupBox : public GameObject
 {
 private:
-	struct ObjectBufferData
-	{
-		float4 cb_color;
-		float4 cb_refractionSettings;
+	enum Message {
+		Init,
+		TakeDamage,
+		RequestTakeDamage
 	};
-	PowerupType m_pickupType;
-	const float m_maxHealth; // max health is given from contructor. Note that server handles how much health a geode has (currently set in Lobby.cpp).
-	float m_health;
+
+	const float m_maxHealth = 30.f;
+	float m_health = m_maxHealth;
 	
 	DrawableMesh m_meshShell;
 	DrawableMesh m_meshMineral;
@@ -62,9 +83,14 @@ private:
 	std::vector<std::string> m_meshFrameNamesMineral = { "Geode_mineral_0.fbx","Geode_mineral_0.fbx","Geode_mineral_0.fbx" };
 
 	// Graphics
-	Resource<Texture> m_texResource = TextureRepository::getInstance()->get("Crystal_normal_map.png", true);
-	std::shared_ptr<PipelineInstance> m_pipelineInstance;
+	struct ObjectBufferData
+	{
+		float4 cb_color;
+		float4 cb_refractionSettings;
+	};
 	ConstantBuffer<ObjectBufferData> m_objectBuffer;
+	Resource<Texture> m_texResource = TextureRepository::getInstance()->get("Crystal_normal_map.png", true);
+	std::shared_ptr<PipelineInstance> m_pipelineInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Mineral);
 
 
 	// Audio stuff
@@ -82,14 +108,13 @@ private:
 	float m_shakeFade = 0;
 	float3 m_shake = float3(0, 0, 0);
 
-	NetworkID m_networkId = NETWORK_ID_NULL;
-
 	PowerupType m_type = PowerupType::FastPick;
-
 
 private:
 	void _draw(const float4x4& matrix) override;
 	void _update(double dt) override;  // updates rainbow color
+
+	void onInternalMessage(int type, DataStream& message) override;
 
 	void onTransformChange() override;
 	void fillPipeLineInstances();
@@ -98,18 +123,34 @@ private:
 	void updateColor(float3 color);
 	void shake();
 
-public:
-	PowerupBox(float maxHealth = 1.f);
-	~PowerupBox();
-
-	float3 getCenterPosition() const;
-	NetworkID getNetworkId();
-	void setNetworkId(NetworkID id);
-
-	PowerupType getPowerupType();
 	void setType(PowerupType type);
 
-	void takeDamage(int damage, bool networkDamage = false);
+public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
+
+	float3 getCenterPosition() const;
+	PowerupType getPowerupType();
+
+	void takeDamage(float damage, bool networkDamage = false);
 	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
+
+	struct InitParams
+	{
+		PowerupType type;
+	};
+	void init(const InitParams& params);
+
+	PowerupBox();
+	~PowerupBox();
 };
+
+inline DataStream& operator<<(DataStream& stream, const PowerupBox::InitParams& params) {
+	stream << (UINT32)params.type;
+	return stream;
+}
+inline DataStream& operator>>(DataStream& stream, PowerupBox::InitParams& params) {
+	UINT32 type;
+	stream >> type;
+	params.type = (PowerupType)type;
+	return stream;
+}

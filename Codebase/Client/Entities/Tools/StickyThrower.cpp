@@ -43,7 +43,7 @@ InstanceID StickyThrower::createDynamite() const
 	heldDynamitePtr->setRotation(getRotation());
 	heldDynamitePtr->setPosition(dynamitePos);
 	heldDynamitePtr->setHeld(true);
-	heldDynamitePtr->setColor(Client::getInstance()->m_playerColor);
+	heldDynamitePtr->setColor(getScene()->getPlayer().getPlayerState()->getData().teamColor);
 
 	return heldDynamitePtr->getID();
 }

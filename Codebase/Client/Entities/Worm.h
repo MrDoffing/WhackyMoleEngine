@@ -115,7 +115,6 @@ private:
 		Idle,
 		HuntingShard,
 		HuntingPlayer,
-		HuntingHost,
 		EatingShard
 	} m_state = Idle;
 	bool m_playDeathAnimation = false;
@@ -162,7 +161,7 @@ private:
 	bool m_aggro = false;
 
 	std::shared_ptr<MineralShard> m_targetShard;
-	std::shared_ptr<EnemyPlayer> m_targetPlayer;
+	I_Player* m_targetPlayer = nullptr;
 	ClientID m_targetClientId = CLIENT_ID_NULL;
 
 	const float m_eatTime = 1.5f; // time in seconds to eat mineral
@@ -230,7 +229,7 @@ private:
 	void changeState_idle();
 	void changeState_shard(std::shared_ptr<MineralShard> shard);
 	void changeState_host();
-	void changeState_player(std::shared_ptr<EnemyPlayer> player);
+	void changeState_player(I_Player* player);
 
 	float calcScore(float3 position, int mineralValue);
 

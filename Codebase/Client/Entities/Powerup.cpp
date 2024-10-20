@@ -3,12 +3,24 @@
 #include "Graphics.h"
 #include "Scene.h"
 #include "MineralPlacer.h" // for the colors
+#include "GameplayEvents.h"
 
 const std::vector<std::string> Powerup::m_meshFrameNamesPowerup = { "powerup_cluster.fbx","powerup_quickpick.fbx","powerup_infGrapple.fbx", "powerup_scanEnemy.fbx" };
 
 void Powerup::_draw(const float4x4& matrix)
 {
 	m_mesh.draw(matrix);
+}
+
+void Powerup::init(const InitParams& params)
+{
+	setPowerupType(params.type);
+
+	if (isHost()) {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Init, ClientToServer::Clients);
+		msg << params;
+		msg.send();
+	}
 }
 
 Powerup::Powerup() : GameObject(Identifier::GetClassID<Powerup>(), PhysicsType::None)
@@ -24,24 +36,44 @@ void Powerup::_update(double dt)
 {
 	m_mesh.rotateByAxis(float3(0, 1, 0), (float)dt);
 
-	if (Client::getInstance()->m_gameState != ClientGameState::spectateGame)
+	Scene* scene = getScene();
+	float distanceToPlayer = (scene->getPlayer().getPosition() - getPosition()).Length();
+	if (distanceToPlayer < m_grabDistance && scene->getPlayer().isPickingUpPowerups())
 	{
-		Scene* scene = getScene();
-		float distanceToPlayer = (scene->getPlayer().getPosition() - getPosition()).Length();
-		if (distanceToPlayer < m_grabDistance && scene->getPlayer().isPickingUpPowerups())
-		{
-			// player
-			m_sound_pickup.play();
+		// player
+		m_sound_pickup.play();
 
-			NetworkPowerup p;
-			p.claimId = Client::getInstance()->getClientId();
-			p.networkId = m_networkId;
-			p.type = m_powerupType;
-			p.messageType = NetworkPowerup::MessageType::Claim;
-			Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::PowerUpEvent, p);
+		// Dispatch pickup event
+		Event_PickedUpPowerup pickUpPowerupEvent;
+		pickUpPowerupEvent.type = m_powerupType;
+		pickUpPowerupEvent.clientId = scene->getPlayer().getClientId();
+		pickUpPowerupEvent.dispatch();
 
+		if (!isHost()) {
+			ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Remove, ClientToServer::Host);
+			msg.send();
+		}
+		else {
 			markForDeletion();
 		}
+	}
+}
+
+void Powerup::onInternalMessage(int type, DataStream& message)
+{
+	Message msgType = (Message)type;
+	switch (msgType)
+	{
+	case Message::Init: {
+		InitParams params;
+		message >> params;
+		init(params);
+	} break;
+	case Message::Remove: {
+		markForDeletion();
+	} break;
+	default:
+		break;
 	}
 }
 
@@ -54,17 +86,7 @@ void Powerup::setPowerupType(PowerupType type)
 {
 	m_powerupType = type;
 	m_mesh.load(m_meshFrameNamesPowerup[m_powerupType]);
-	setColorByType();
-}
-
-NetworkID Powerup::getNetworkId()
-{
-	return m_networkId;
-}
-
-void Powerup::setNetworkId(NetworkID id)
-{
-	m_networkId = id;
+	setColorByType(type);
 }
 
 PowerupType Powerup::getPowerupType() const
@@ -72,9 +94,9 @@ PowerupType Powerup::getPowerupType() const
 	return m_powerupType;
 }
 
-void Powerup::setColorByType()
+void Powerup::setColorByType(PowerupType type)
 {
-	m_color = getColorByType(m_powerupType);
+	m_color = getColorByType(type);
 }
 
 float3 Powerup::getColorByType(PowerupType type)
@@ -109,6 +131,8 @@ void PowerupBox::_draw(const float4x4& matrix)
 	float4x4 matrix_shake = float4x4::CreateTranslation(m_shake) * matrix; // apply shake
 	DrawableObject::updateMatrixBuffer(matrix_shake);
 
+	fillPipeLineInstances();
+
 	// simple draw 
 	m_meshShell.draw(matrix_shake);
 	m_meshPowerup.draw(matrix_shake);
@@ -126,10 +150,10 @@ void PowerupBox::onTransformChange()
 
 void PowerupBox::fillPipeLineInstances()
 {
-	m_pipelineInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_Mineral);
 	m_pipelineInstance->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
 	m_pipelineInstance->setConstantBuffer(2, m_objectBuffer, PipelineStage::Stage_Fragment);
-	m_meshMineral.getMesh()->fillPipelineInstance(*m_pipelineInstance);
+	if (m_meshMineral.getMesh())
+		m_meshMineral.getMesh()->fillPipelineInstance(*m_pipelineInstance);
 	m_pipelineInstance->setShaderResourceView(4, m_texResource.get().getSRV(), PipelineStage::Stage_Fragment);
 }
 
@@ -169,8 +193,18 @@ void PowerupBox::shake()
 	m_shakeFade = m_shakeDuration * 0.9f;
 }
 
-PowerupBox::PowerupBox(float maxHealth) : GameObject(Identifier::GetClassID<PowerupBox>(), PhysicsType::Static),
-m_maxHealth(maxHealth), m_health(maxHealth)
+void PowerupBox::init(const InitParams& params)
+{
+	setType(params.type);
+
+	if (isHost()) {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Init, ClientToServer::Clients);
+		msg << params;
+		msg.send();
+	}
+}
+
+PowerupBox::PowerupBox() : GameObject(Identifier::GetClassID<PowerupBox>(), PhysicsType::Static)
 {
 	Taggable::attachTag(Tag::Tag_Hitable);
 	m_meshShell.load(m_meshFrameNamesShell[0]);
@@ -182,7 +216,6 @@ m_maxHealth(maxHealth), m_health(maxHealth)
 	setScale(float3(1.f));
 	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), getScale().x * 0.27f, float3(0.5f));
 	initConstantBuffer();
-	fillPipeLineInstances();
 	initLight();
 
 	m_meshPowerup.setPosition(float3(0, 0, 1) * 0.27f);
@@ -222,20 +255,36 @@ void PowerupBox::_update(double dt)
 	m_light.draw();
 }
 
+void PowerupBox::onInternalMessage(int type, DataStream& message)
+{
+	Message msgType = (Message)type;
+	switch (msgType)
+	{
+	case Message::Init: {
+		InitParams params;
+		message >> params;
+		init(params);
+	} break;
+	case Message::TakeDamage: {
+		float damage;
+		message >> damage;
+		takeDamage(damage, true);
+	} break;
+	case Message::RequestTakeDamage: {
+		float damage;
+		message >> damage;
+		takeDamage(damage);
+	} break;
+	default:
+		break;
+
+	}
+}
+
 
 float3 PowerupBox::getCenterPosition() const
 {
 	return getPosition() + getForward() * 0.27f * getScale().x;
-}
-
-NetworkID PowerupBox::getNetworkId()
-{
-	return m_networkId;
-}
-
-void PowerupBox::setNetworkId(NetworkID id)
-{
-	m_networkId = id;
 }
 
 PowerupType PowerupBox::getPowerupType()
@@ -250,42 +299,57 @@ void PowerupBox::setType(PowerupType type)
 }
 
 
-void PowerupBox::takeDamage(int damage, bool networkDamage)
+void PowerupBox::takeDamage(float damage, bool networkDamage)
 {
-	// network damage event is done in pickaxe_hit and dynamite
-
-	float previousHealthFactor = (float)m_health / m_maxHealth;
-	// sound
-	if (m_soundNames.size() > 0) {
-		int nrOfSounds = (int)m_soundNames.size();
-		int soundIdx = Clamp<int>((int)((1 - previousHealthFactor) * nrOfSounds), 0, nrOfSounds - 1);
-
-		AudioController::getInstance()->quickPlay3D(m_soundNames[soundIdx], getPosition(), 1.0f, 0.2f);
+	if (isHost()) {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::TakeDamage, ClientToServer::Clients);
+		msg << damage;
+		msg.send();
+	}
+	else {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::RequestTakeDamage, ClientToServer::Host);
+		msg << damage;
+		msg.send();
 	}
 
-	m_health = Clamp<float>(m_health - damage, 0, m_maxHealth); // reduce health
-	shake();
+	if (isHost() || networkDamage) {
+		float previousHealthFactor = (float)m_health / m_maxHealth;
+		// sound
+		if (m_soundNames.size() > 0) {
+			int nrOfSounds = (int)m_soundNames.size();
+			int soundIdx = Clamp<int>((int)((1 - previousHealthFactor) * nrOfSounds), 0, nrOfSounds - 1);
 
-	float healthFactor = (float)m_health / m_maxHealth;
-	if (m_meshFrameNamesShell.size() > 0) {
-		int nrOfFrames = (int)m_meshFrameNamesShell.size();
-		int meshIdx = Clamp<int>((int)((1 - healthFactor) * nrOfFrames), 0, nrOfFrames - 1);
-		m_meshShell.load(m_meshFrameNamesShell[meshIdx]);
-		m_meshMineral.load(m_meshFrameNamesMineral[meshIdx]);
-		fillPipeLineInstances();
+			AudioController::getInstance()->quickPlay3D(m_soundNames[soundIdx], getPosition(), 1.0f, 0.2f);
+		}
 
-		m_light.setIntensity(c_lightIntensityOrigin * (1.f + meshIdx * 0.3f)); // make light stronger as shell breaks
-	}
+		m_health = Clamp<float>(m_health - damage, 0, m_maxHealth); // reduce health
+		shake();
 
-	// On death
-	if (m_health == 0)
-	{
-		this->markForDeletion();
+		float healthFactor = (float)m_health / m_maxHealth;
+		if (m_meshFrameNamesShell.size() > 0) {
+			int nrOfFrames = (int)m_meshFrameNamesShell.size();
+			int meshIdx = Clamp<int>((int)((1 - healthFactor) * nrOfFrames), 0, nrOfFrames - 1);
+			m_meshShell.load(m_meshFrameNamesShell[meshIdx]);
+			m_meshMineral.load(m_meshFrameNamesMineral[meshIdx]);
+			fillPipeLineInstances();
 
-		//todo sparkly sparkly particles
+			m_light.setIntensity(c_lightIntensityOrigin * (1.f + meshIdx * 0.3f)); // make light stronger as shell breaks
+		}
 
-		// spawn pickup
-		//SpawnPowerUp e(getPosition()); //Let server handle this
+		// On death
+		if (isHost() && m_health <= 0.f) {
+			this->markForDeletion();
+
+			// spawn powerup
+			Scene* scene = getScene();
+			if (scene) {
+				Powerup::InitParams params;
+				params.type = m_type;
+				std::shared_ptr<GameObject> obj = scene->createNetworkGameObject(Scene::NetworkClass::NOT_Powerup, getCenterPosition());
+				Powerup* powerup = dynamic_cast<Powerup*>(obj.get());
+				powerup->init(params);
+			}
+		}
 	}
 }
 

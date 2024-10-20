@@ -948,37 +948,6 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		}
 	}
 
-	// Player Queue Section
-	{
-		float padding = 20;
-		int nrOfItems = 5;
-		float itemHeight = 25;
-		float itemStep = 25;
-		float headerSize = 50.f;
-		float2 playerQueueSectionSize(400, padding * 2 + nrOfItems * itemHeight + (nrOfItems - 1) * itemStep);
-		{ // Main Section Group
-			float2 pos(screenSize.x - playerQueueSectionSize.x / 2 - 50, playerQueueSectionSize.y / 2 + 50 + headerSize);
-			m_playerQueueSection = std::make_shared<WindowPanel>(GridPosition(float2(), playerQueueSectionSize), L"Queued Players", headerSize);
-			m_playerQueueSection->setTranslation(pos);
-			m_playerQueueSection->setIsRootParent();
-		}
-		{ // items
-			float2 itemSize(300, itemHeight);
-			float2 basePos(0, -playerQueueSectionSize.y / 2 + padding + itemSize.y / 2);
-
-			m_playerQueue_scrollableList = std::make_shared<ScrollableList>();
-			m_playerQueue_scrollableList->setGridPosition(GridPosition(
-				float2(),
-				float2(playerQueueSectionSize.x, playerQueueSectionSize.y),
-				HorAlign::Center, VerAlign::Top));
-			m_playerQueue_scrollableList->setTranslation(0, -playerQueueSectionSize.y / 2);
-			m_playerQueue_scrollableList->setListSelectable(false);
-			m_playerQueue_scrollableList->setItemPadding(25);
-			m_playerQueue_scrollableList->setEdgePadding(0, 0, 25, 25);
-			m_playerQueueSection->addChild(m_playerQueue_scrollableList);
-		}
-	}
-
 	// Setup Tab Section
 	{
 		m_setupTabSectionSize = float2(400, screenSize.y);
@@ -1314,9 +1283,6 @@ void LobbyUIState::update(double dt)
 		Client::getInstance()->m_gameState == ClientGameState::lobbyList)
 		pop_one(false);
 
-	if (Client::getInstance()->m_gameState == ClientGameState::scoreboard && Client::getInstance()->m_playerStats.size() > 0)
-		push<ScoreUIState>();
-
 	//TODO set lobby name
 	//TODO get names and ready state, also make additional if necessary
 
@@ -1419,30 +1385,6 @@ void LobbyUIState::update(double dt)
 	// update local player background
 	updatePlayerBackground(Client::getInstance()->getSteamId());
 
-	// update lobby spectators
-	m_playerQueue_scrollableList->updateInteraction();
-	const std::vector<ServerToClient::LobbySpectator>& spectators = Client::getInstance()->m_lobbySpectators;
-	if (spectators.size() != m_spectatorListItems.size()) {
-		m_spectatorListItems.clear();
-		m_playerQueue_scrollableList->clearItems();
-		m_spectatorListItems.resize(spectators.size());
-		for (size_t i = 0; i < m_spectatorListItems.size(); i++)
-		{
-			m_spectatorListItems[i] = std::make_shared<SpectatorListItem>(GridPosition(float2(), float2(400, 25), HorAlign::Left, VerAlign::Top), m_listTextFormat);
-			m_playerQueue_scrollableList->addItem(m_spectatorListItems[i]);
-		}
-	}
-	for (size_t i = 0; i < m_spectatorListItems.size(); i++)
-	{
-		SpectatorListItem* textElement = m_spectatorListItems[i].get();
-
-		const ServerToClient::LobbySpectator& spectator = spectators[i];
-		bool localspectator = (spectators[i].playerId == Client::getInstance()->getClientId());
-		textElement->setSelected(localspectator);
-		std::wstring str = std::to_wstring(i) + L". " + spectator.name;
-		textElement->setText(str);
-	}
-
 	m_gameRuleSliders[GameTime]->ruleSlider->setCurrentValue((float)incomingLobbySettings.gameTime);
 	m_gameRuleSliders[PointsToWin]->ruleSlider->setCurrentValue((float)incomingLobbySettings.pointsGoal);
 	m_gameRuleSliders[WormCount]->ruleSlider->setCurrentValue((float)incomingLobbySettings.wormCount);
@@ -1489,6 +1431,7 @@ void LobbyUIState::update(double dt)
 		else
 			nrOfOptions = (int)m_colorOptions.size();
 
+		
 		for (int i = 0; i < nrOfOptions; i++)
 		{
 			float3 color = m_teamColors.m_colorList[i];
@@ -1497,10 +1440,10 @@ void LobbyUIState::update(double dt)
 
 			if (!incomingLobbySettings.teams)
 			{
-				std::vector<Enemy> enemies = Client::getInstance()->m_enemies;
-				for (int j = 0; j < enemies.size(); j++)
-					if (enemies.at(j).color == color || Client::getInstance()->m_playerColor == color)
+				for (const auto& playerInfo : playerInfos) {
+					if (playerInfo.m_teamColor == color)
 						colorMod = 0.15f;
+				}
 			}
 			float darkenFactor = 0.65f;
 			unsigned long colorHex = (((int)(color.x * 255 * colorMod) & 0xff) << 16) + (((int)(color.y * 255 * colorMod) & 0xff) << 8) + ((int)(color.z * 255 * colorMod) & 0xff);
@@ -1653,9 +1596,6 @@ void LobbyUIState::drawUI()
 	m_readyButton->render();
 	m_readyButtonSymbol->render();
 
-	m_playerQueueSection->render(D2D1::Matrix3x2F::Identity());
-
-
 	//Render options
 	m_setupTabSection->render(D2D1::Matrix3x2F::Identity());
 
@@ -1678,18 +1618,7 @@ void LobbyUIState::drawUI()
 
 void LobbyUIState::play()
 {
-	/*if (Client::getInstance()->m_lobbyId == LOBBY_ID_NULL)
-	{
-		pop_one(false);
-	}*/
 	IO::get()->setMouseModeAbsolute();
-	Client::getInstance()->m_networkActive = true;
-	Client::getInstance()->resetReadySet();
-
-	/*if (Client::getInstance()->m_gameState == ClientGameState::scoreboard && Client::getInstance()->m_playerStats.size() > 0)
-	{
-		push<ScoreUIState>();
-	}*/
 
 	{ // Setup tool selection
 		PlayerLoadoutInfo& info = Client::getInstance()->getPlayerLoadoutInfo();

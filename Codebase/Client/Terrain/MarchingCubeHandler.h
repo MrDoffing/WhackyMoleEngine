@@ -7,6 +7,7 @@
 #include "Graphics.h"
 #include "MeshRepository.h"
 #include "SoundEntity.h"
+#include "Timer.h"
 
 #define MINERALS_PER_VOLUME_UNIT 20.f
 

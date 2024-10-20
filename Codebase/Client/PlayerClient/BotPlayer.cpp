@@ -250,7 +250,7 @@ void BotPlayer::evaluateGoal()
 				std::shared_ptr<MineralDrop> drop = drops->at(i);
 				TargetValueModification* targetModifier = getTargetModification(drop->getID());
 				float distToObj = (drop->getPosition() - getPosition()).Length();
-				float dropScore = scoreParam_dropDistFactor * drop->getMinerals() * pow(scoreParam_distExp, -distToObj); // negative exponential value (less score the further away it is)
+				float dropScore = scoreParam_dropDistFactor * drop->getMineralCount() * pow(scoreParam_distExp, -distToObj); // negative exponential value (less score the further away it is)
 				float score = bagScore * dropScore; // value of depositing is based on distance to station and is inreased with bag amount
 				if (targetModifier)
 					score *= targetModifier->scoreMultiplier;
@@ -1211,22 +1211,11 @@ float3 BotPlayer::getHeadPosition() const
 
 void BotPlayer::setTeammate(bool state)
 {
-	if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
-	{
-		m_isTeammate = true;
-		m_animated_character.getOutline()->setColor(m_color);
-		m_animated_character.getOutline()->setThickness(0.005f);
-		m_animated_character.getOutline()->hideBehindDepth(false);
-		m_animated_character.getOutline()->setFilledState(false);
-	}
-	else
-	{
-		m_isTeammate = state;
-		m_animated_character.getOutline()->setColor(m_color);
-		m_animated_character.getOutline()->setThickness(0.005f);
-		m_animated_character.getOutline()->hideBehindDepth(!state);
-		m_animated_character.getOutline()->setFilledState(false);
-	}
+	m_isTeammate = state;
+	m_animated_character.getOutline()->setColor(m_color);
+	m_animated_character.getOutline()->setThickness(0.005f);
+	m_animated_character.getOutline()->hideBehindDepth(!state);
+	m_animated_character.getOutline()->setFilledState(false);
 }
 
 bool BotPlayer::isTeammate() const
@@ -1249,7 +1238,7 @@ void BotPlayer::onInitilization()
 	{
 		PlayerState::PlayerData data;
 		data.clientId = Client::getInstance()->getClientId();
-		data.name = "bot";
+		data.name = L"bot";
 		TeamColors colors;
 		data.teamColor = colors.red;
 		data.maxHealth = 100.f;
@@ -1286,7 +1275,11 @@ void BotPlayer::onInitilization()
 	m_animated_character.renderOutline(true);
 
 	// Teammate
-	bool isTeammate = (Client::getInstance()->m_teams && Client::getInstance()->m_playerColor == m_color);
+	const LobbyManager::LobbyPlayerInfo* localPlayerInfo = Client::getInstance()->getLobbyManager().getLobbyPlayer(Client::getInstance()->getSteamId());
+	bool isTeammate = false;
+	if (localPlayerInfo) {
+		isTeammate = m_playerState->getData().teamColor == localPlayerInfo->m_teamColor;
+	}
 	setTeammate(isTeammate);
 
 	// Sounds
@@ -1488,35 +1481,6 @@ void BotPlayer::_update(double dt)
 		}
 	}
 
-	{ // network sync
-		ClientInformation clientInfo;
-		clientInfo.lobbyIndex = Client::getInstance()->m_lobbyId;
-		clientInfo.clientId = getClientId();
-		clientInfo.color = m_color;
-		//clientInfo.gd = m_grappleData; // not implemented
-		clientInfo.position = getHeadPosition();
-		clientInfo.rotation = getRotation();
-		clientInfo.animation.type = m_animation;
-		clientInfo.animation.playerId = getClientId();
-		clientInfo.animation.animationSpeed = m_animated_character.getAnimationSpeed();
-
-		bool reliable = false;
-		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::PlayerData_UDP, clientInfo, reliable); // not reliable
-	}
-
-	if (isAlive()) { // check for mineral drop
-		const std::vector<std::shared_ptr<MineralDrop>>* mineraldrop = getScene()->getGameObjects<MineralDrop>();
-		for (int m = 0; m < mineraldrop->size(); m++)
-		{
-			float distanceToDrop = float3::Distance(mineraldrop->at(m)->getPosition(), this->getPosition());
-			if (distanceToDrop <= 1 && !mineraldrop->at(m)->isMarkedForDeletion())
-			{
-				Client::getInstance()->removeDrop(getClientId(), mineraldrop->at(m)->getDropId());
-				mineraldrop->at(m)->markForDeletion();
-			}
-		}
-	}
-
 	// Dead bodies shall not be sticky
 	if (!isAlive()) {
 		Taggable::attachTag(Taggable::Tag_NotSticky);
@@ -1610,9 +1574,8 @@ void BotPlayer::onDeath()
 	m_waitForAnimation = true;
 
 	// Spawn shards
-	int score = Client::getInstance()->m_playerScoreInventory;
-
-	for (size_t i = 0; i < 5; i++)
+	const size_t shardsOnDeath = 5;
+	for (size_t i = 0; i < shardsOnDeath; i++)
 	{
 		// spawn mineral shard
 		Transformation shardTransform;

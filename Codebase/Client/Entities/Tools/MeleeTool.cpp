@@ -232,13 +232,7 @@ bool MeleeTool::raycastForHitables(bool onlyCheck)
 		{
 			objectHit = true;
 			if (!onlyCheck) {
-				NetworkPowerupBox box;
-				box.networkId = boxes->at(i)->getNetworkId();
-				box.dmg = 11;
-				box.position = boxes->at(i)->getCenterPosition();
-				box.type = boxes->at(i)->getPowerupType();
-
-				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::DamagePowerupBox, box);
+				boxes->at(i)->takeDamage(11);
 
 				GP::getInstance()->startMineralVibration();
 			}

@@ -342,14 +342,7 @@ void BoomerangPickaxe::onCollision(GameObject* object)
 		}
 		else if (object->getClassID() == Identifier::GetClassID<PowerupBox>()) {
 			PowerupBox* obj = static_cast<PowerupBox*>(object);
-
-			NetworkPowerupBox box;
-			box.networkId = obj->getNetworkId();
-			box.dmg = 11;
-			box.position = obj->getCenterPosition();
-			box.type = obj->getPowerupType();
-
-			Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::DamagePowerupBox, box);
+			obj->takeDamage(11);
 		}
 	}
 }

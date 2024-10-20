@@ -27,12 +27,6 @@ struct StartMatchEvent : TypedEvent<StartMatchEvent>
 
 struct StartEditorEvent : TypedEvent<StartEditorEvent> {};
 
-struct SpawnPowerUp : TypedEvent<SpawnPowerUp>
-{
-	float3 position = float3(0.f);
-	SpawnPowerUp(float3 i) : position(i) { dispatch(); };
-};
-
 struct Event_PickedUpPowerup : TypedEvent<Event_PickedUpPowerup>
 {
 	int type = -1; //PowerupType 

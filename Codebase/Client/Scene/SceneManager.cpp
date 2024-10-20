@@ -32,18 +32,6 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 		}
 #endif
 
-		if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
-		{
-			if (io->scrollWheel() < m_scrollStep)
-				m_orbitDistance += 7.0f * dt;
-			else if (io->scrollWheel() > m_scrollStep)
-				m_orbitDistance -= 7.0f * dt;
-			m_scrollStep = io->scrollWheel();
-
-			m_scene.getPlayer().setGodMode(true);
-			m_orbitPoint = camera.getPosition() + camera.getForward() * m_orbitDistance;
-		}
-
 		if (m_scene.getPlayer().getGodMode())
 		{
 			if (m_orbit)
@@ -123,260 +111,32 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 	m_scene.m_mc->update(dt);
 }
 
-void SceneManager::updateEnemies(double dt)
-{
-	//std::vector<Enemy>& enemies = Client::getInstance()->m_enemies;
-	//const std::vector<std::shared_ptr<EnemyPlayer>>* dummies = m_scene.getGameObjects<EnemyPlayer>();
-
-	//for (const Enemy& enemyData : enemies)
-	//{
-	//	//Removed for now. Might be refined and readded later.
-	//	//enemies->at(i).pos += enemies->at(i).dir * 60.f * (float)dt;
-
-	//	bool isHostOfLobby = (Client::getInstance()->m_playerStats.size() > 0 && Client::getInstance()->getClientId() == Client::getInstance()->getPlayerStats(0).id);
-	//	if (isHostOfLobby && enemyData.isBot)
-	//	{
-	//		const std::vector<std::shared_ptr<BotPlayer>>* botPlayers = m_scene.getGameObjects<BotPlayer>();
-	//		if (botPlayers)
-	//		{
-	//			auto found = std::ranges::find(*botPlayers, enemyData.id, [](const std::shared_ptr<BotPlayer>& bot) {return bot->getClientId(); });
-	//			if (found != botPlayers->end())
-	//			{
-	//				(*found)->updateFromEnemyData(enemyData);
-	//			}
-	//			else
-	//			{
-	//				std::shared_ptr<BotPlayer> bot = std::make_shared<BotPlayer>(enemyData.id, enemyData.name, enemyData.color);;
-	//				m_scene.addGameObject(bot);
-	//				bot->setPosition(m_scene.m_mc->getPlayerSpawnPositions()[rand() % m_scene.m_mc->getPlayerSpawnPositions().size()]); // pick random spawn location
-	//			}
-	//		}
-	//	}
-	//	else
-	//	{
-	//		bool enemyExists = false;
-
-	//		if (dummies)
-	//		{
-	//			auto found = std::ranges::find(*dummies, enemyData.id, [](const std::shared_ptr<EnemyPlayer>& dummy) {return dummy->getServerId(); });
-	//			if (found != dummies->end())
-	//			{
-	//				EnemyPlayer* dummy = found->get();
-	//				enemyExists = true;
-
-	//				if (enemyData.pos.z >= 0)// To keep the animated model on the death-spot for death animation
-	//				{
-	//					dummy->lerpToPos(enemyData.pos);
-	//					dummy->setTargetRotation(enemyData.rot);
-	//					dummy->setColor(enemyData.color);
-	//				}
-
-	//				dummy->startGrapple(enemyData.gd.startGrapple, enemyData.gd.grapplePos, enemyData.gd.grappleDir);
-	//				dummy->stopGrapple(enemyData.gd.stopGrapple);
-	//				dummy->takeDamage(enemyData.health, DirectX::SimpleMath::Vector3::Distance(m_scene.getPlayer().getPosition(), enemyData.pos));
-	//				//dummy->update(dt);
-	//				dummy->setAnimation(enemyData.animation);
-	//				dummy->setScoreInv(enemyData.scoreInventory);
-
-	//				dummy->setDig(enemyData.animation.type == NetShared::AnimationEvent::Dig);
-	//			}
-
-	//		}
-
-	//		if (!enemyExists && enemyData.id != Client::getInstance()->getClientId())
-	//		{
-	//			std::shared_ptr<EnemyPlayer> newEnemy = std::make_shared<EnemyPlayer>(enemyData.id, enemyData.name, enemyData.pos, enemyData.rot, enemyData.dir, enemyData.color, enemyData.health);
-	//			m_scene.addGameObject(newEnemy);
-	//			newEnemy->jumpToPos(enemyData.pos);
-	//			newEnemy->initialize(&m_scene);
-	//		}
-	//	}
-	//}
-
-	////Remove any disconnected enemies
-	//if (dummies) {
-	//	for (auto& dummy : *dummies)
-	//	{
-	//		auto found = std::ranges::find(enemies, dummy->getServerId(), &Enemy::id);
-	//		if (found == enemies.end())
-	//		{
-	//			m_scene.removeGameObject(dummy);
-	//		}
-	//	}
-	//}
-
-
-	/*std::shared_ptr<std::deque<NetShared::AnimationEvent>> animations = Client::getInstance()->m_animationEvents;
-	std::shared_ptr<std::mutex> animationMutex = Client::getInstance()->m_animationMutex;
-
-	while (animations->size() > 0)
-	{
-		NetShared::AnimationEvent animation = animations->front();
-
-		animationMutex->lock();
-		animations->pop_front();
-		animationMutex->unlock();
-
-		for (int j = 0; j < m_scene.m_enemyDummies.size(); j++)
-		{
-			if (m_scene.m_enemyDummies.at(j)->getServerId() == animation.playerId)
-			{
-				m_scene.m_enemyDummies.at(j)->setAnimation(animation);
-			}
-		}
-	}*/
-}
-
-void SceneManager::updateDrops()
-{
-	std::shared_ptr<std::deque<NetShared::PlayerDrop>> dropEvents = Client::getInstance()->m_dropEvents;
-
-	while (dropEvents->size() > 0)
-	{
-		NetShared::PlayerDrop de = dropEvents->front();
-
-		if (!de.remove)
-		{
-			float maxScale = 4;
-			float minScale = 1.5;
-			float scale = minScale + (float)(de.score * 0.1f);
-
-			if (scale > maxScale)
-			{
-				scale = maxScale;
-			}
-
-			std::shared_ptr<MineralDrop> drop = std::make_shared<MineralDrop>(de.position, scale, de.score);
-			drop->setId(de.dropId);
-			drop->setSource(de.sourceId);
-
-			m_scene.addGameObject(drop);
-		}
-		else
-		{
-			const std::vector<std::shared_ptr<MineralDrop>>* mineraldrop = m_scene.getGameObjects<MineralDrop>();
-
-			for (int i = 0; i < mineraldrop->size(); i++)
-			{
-				if (mineraldrop->at(i)->getDropId() == de.dropId)
-				{
-					mineraldrop->at(i)->markForDeletion();
-					break;
-				}
-			}
-		}
-
-		dropEvents->pop_front();
-	}
-}
-
 void SceneManager::updatePowerups(double dt)
 {
-	// BOXES
-	std::shared_ptr<std::deque<NetworkPowerupBox>> boxes = Client::getInstance()->m_powerupBoxEvents;
-	while (boxes->size() > 0)
-	{
-		NetworkPowerupBox b = boxes->front();
-		if (b.dmg == 0)
-		{
-			generatePowerupBox(b.networkId, (PowerupType)b.type, (float)b.health);
-		}
-		else
-		{
-			const std::vector<std::shared_ptr<PowerupBox>>* vec = m_scene.getGameObjects<PowerupBox>();
-			for (int i = 0; i < vec->size(); i++)
-			{
-				if (vec->at(i)->getNetworkId() == b.networkId)
-				{
-					vec->at(i)->takeDamage(b.dmg);
-					break;
-				}
-			}
-		}
-
-		boxes->pop_front();
-	}
-
-
-	// POWERUPS
-	std::shared_ptr<std::deque<NetworkPowerup>> powerUps = Client::getInstance()->m_powerupEvents;
-
-	while (powerUps->size() > 0)
-	{
-		NetworkPowerup p = powerUps->front();
-		if (p.type != -1) {
-			if (p.messageType == NetworkPowerup::MessageType::Spawn)
-			{
-				std::shared_ptr<Powerup> pu = m_scene.createGameObject<Powerup>();
-				pu->setPowerupType((PowerupType)p.type);
-				pu->setPosition(p.position);
-				pu->setNetworkId(p.networkId);
-			}
-			else if (p.messageType == NetworkPowerup::MessageType::Claim)
-			{
-				const std::vector<std::shared_ptr<Powerup>>* vec = m_scene.getGameObjects<Powerup>();
-
-				//Remove the token from the map
-				for (int i = 0; i < vec->size(); i++)
-				{
-					if (vec->at(i)->getNetworkId() == p.networkId)
-					{
-						vec->at(i)->markForDeletion();
-						break;
-					}
-				}
-
-				// Store powerup
-				bool isLocalClient = (p.claimId == Client::getInstance()->getClientId());
-				if (isLocalClient) {
-					if (m_storedPowerups.size() < m_powerupStorageCapacity) // if has capacity
-						m_storedPowerups.push_back(p);
-					bool hasCapacity = (m_storedPowerups.size() < m_powerupStorageCapacity);
-					m_scene.getPlayer().setPowerupPickUp(hasCapacity); // can only pickup powerups if have capacity
-				}
-
-				// dispatch event
-				Event_PickedUpPowerup pickUpPowerupEvent;
-				pickUpPowerupEvent.type = p.type;
-				pickUpPowerupEvent.clientId = p.claimId;
-				pickUpPowerupEvent.dispatch();
-
-			}
-			else if (p.messageType == NetworkPowerup::MessageType::Activate) {
-				// Create powerup effect instance
-				m_powerupEffectInstances.push_back(PowerupEffectInstance(p, m_powerupsDuration[p.type]));
-
-				// Dispatch event
-				Event_PowerupEffect powerupEvent;
-				powerupEvent.type = p.type;
-				powerupEvent.clientId = p.claimId;
-				powerupEvent.duration = m_powerupsDuration[p.type];
-				powerupEvent.isActivated = true;
-				powerupEvent.dispatch();
-
-				bool isLocalClient = (Client::getInstance()->getClientId() == p.claimId);
-				if (isLocalClient) {
-					// Play Sound
-					m_sound_powerupActivate.play();
-
-					// enable powerup pickup
-					m_scene.getPlayer().setPowerupPickUp(true);
-				}
-			}
-		}
-
-		powerUps->pop_front();
-	}
-
 	// Activate stored powerup
 	if (Controls::controlPressed(Controls::ControlFunction::ACTIVATEPOWERUP) && m_storedPowerups.size() > 0) {
-		NetworkPowerup p = m_storedPowerups.front();
+		PowerupType storedType = m_storedPowerups.front();
 		m_storedPowerups.erase(m_storedPowerups.begin());
 
-		p.messageType = NetworkPowerup::MessageType::Activate;
+		// Create powerup effect instance
+		m_powerupEffectInstances.push_back(PowerupEffectInstance(storedType, m_powerupsDuration[storedType]));
 
-		// send message to server
-		Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::PowerUpEvent, p);
+		// Dispatch event
+		Event_PowerupEffect powerupEvent;
+		powerupEvent.type = storedType;
+		powerupEvent.clientId = Client::getInstance()->getClientId();
+		powerupEvent.duration = m_powerupsDuration[storedType];
+		powerupEvent.isActivated = true;
+		powerupEvent.dispatch();
+
+		bool isLocalClient = true;
+		if (isLocalClient) {
+			// Play Sound
+			m_sound_powerupActivate.play();
+
+			// enable powerup pickup
+			m_scene.getPlayer().setPowerupPickUp(true);
+		}
 	}
 
 	// Update powerup effect instances
@@ -388,9 +148,9 @@ void SceneManager::updatePowerups(double dt)
 		if (instance.update(dt)) {
 			// dispatch event
 			Event_PowerupEffect powerupEvent;
-			powerupEvent.type = instance.info.type;
-			powerupEvent.clientId = instance.info.claimId;
-			powerupEvent.duration = m_powerupsDuration[instance.info.type];
+			powerupEvent.type = instance.type;
+			powerupEvent.clientId = Client::getInstance()->getClientId();
+			powerupEvent.duration = m_powerupsDuration[instance.type];
 			powerupEvent.isActivated = false;
 			powerupEvent.dispatch();
 			// remove powerup effect instance
@@ -515,63 +275,6 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 	m_scene.m_mc->clearDiggHoles();
 }
 
-void SceneManager::generateHotSpot()
-{
-	callSrand();
-
-	MineralHotspot* hotspotObj = MineralPlacer::placeHotspot(m_scene);
-}
-
-void SceneManager::generatePowerupBox(NetworkID id, PowerupType type, float health)
-{
-	callSrand();
-	std::shared_ptr<PowerupBox> box = std::make_shared<PowerupBox>(health);
-	m_scene.addGameObject(box);
-
-	// Find position in cave
-	float3 pos;
-	float3 dir = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
-	dir.Normalize();
-	float3 scale = m_scene.m_mc->getScale();
-	do
-	{
-		pos = RandomFloat3(0.f, 1.f) * scale;
-	} while (m_scene.m_mc->isInGround(pos));
-
-	float dist = 10;
-	float3 intersectPosition, intersectNormal;
-	float3 rayDir = float3(RandomFloat(-1.f, 1.f), -0.5, RandomFloat(-1.f, 1.f));
-
-	if (m_scene.m_mc->raycast(pos, rayDir, dist, intersectPosition, intersectNormal)) {
-		pos = intersectPosition;
-		dir = intersectNormal;
-	}
-
-	box->setPosition(pos);
-	box->lookTo(dir);	// Set rotation based on terrain normal
-	box->rotateByAxis(dir, RandomFloat(0.f, (float)M_PI * 2));	// Rotate along normal
-
-	box->setNetworkId(id);
-	box->setType(type);
-}
-
-void SceneManager::generatePowerup(float3 pos)
-{
-	//Client* networkClient = Client::getInstance();
-	//if (networkClient->m_networkActive && networkClient->m_lobbySettings.seed != NULL)
-		//srand(networkClient->m_lobbySettings.seed + m_powerupsSpawned);
-	//int random = rand() % Powerup::PowerTypes::nr_powerups;
-
-	// set powerup type, either with subclasses or power id
-	//std::shared_ptr<Powerup> pu = m_scene.createGameObject<Powerup>();
-	//pu->setPowerupType(random);
-	//pu->setPosition(pos);
-
-	//todo: set networkID
-
-	//m_powerupsSpawned++;
-}
-
 void SceneManager::createPhysicsPlane(physx::PxTransform pos, float4 normal)
 {
 	Physics* physics = Physics::get();
@@ -586,7 +289,7 @@ uint32_t SceneManager::getSeed() const
 {
 	Client* networkClient = Client::getInstance();
 	const NetShared::LobbySettings& lobbySettings = Client::getInstance()->getLobbySettings();
-	if (networkClient->m_networkActive && lobbySettings.seed != NULL)
+	if (Client::getInstance()->getLobbyManager().isInLobby() && lobbySettings.seed != NULL)
 		return lobbySettings.seed;
 	else
 		return rand();
@@ -696,43 +399,9 @@ void SceneManager::drawUI_textAboveHeads()
 	if (enemies) {
 		for (size_t i = 0; i < enemies->size(); i++)
 		{
-			if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
-			{
-				drawTextAboveEnemy(enemies->at(i));
-			}
-			else
-			{
-				float distance = (enemies->at(i)->getPosition() - camera.getPosition()).Length();
-				float3 rayPoint = camera.getPosition();
-				float3 rayDir = enemies->at(i)->getPosition() - rayPoint;
-				rayDir.Normalize();
-				float3 intersectionPoint, intersectionNormal;
-				float rayLength = distance;
-				bool occluded = m_scene.m_mc->raycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal) && rayLength < distance;
-				if (occluded)
-					continue;
-				if (distance < m_hoveringText_visibleRadius) // is withing radius and not occluded
-					drawTextAboveEnemy(enemies->at(i));
-				float planeMappedDistance = tan(acos(rayDir.Dot(camera.getForward()))) * distance; // distance to target on plane
-				if (planeMappedDistance < m_hoveringText_lookAtVisibilityThreshold) // is looking at 
-					drawTextAboveEnemy(enemies->at(i));
-			}
-		}
-	}
-
-	// bot player within radius
-	const std::vector<std::shared_ptr<BotPlayer>>* bots = m_scene.getGameObjects<BotPlayer>();
-	for (size_t i = 0; i < bots->size(); i++)
-	{
-		if (Client::getInstance()->m_gameState == ClientGameState::spectateGame)
-		{
-			drawTextAboveBot(bots->at(i));
-		}
-		else
-		{
-			float distance = (bots->at(i)->getPosition() - camera.getPosition()).Length();
+			float distance = (enemies->at(i)->getPosition() - camera.getPosition()).Length();
 			float3 rayPoint = camera.getPosition();
-			float3 rayDir = bots->at(i)->getPosition() - rayPoint;
+			float3 rayDir = enemies->at(i)->getPosition() - rayPoint;
 			rayDir.Normalize();
 			float3 intersectionPoint, intersectionNormal;
 			float rayLength = distance;
@@ -740,11 +409,31 @@ void SceneManager::drawUI_textAboveHeads()
 			if (occluded)
 				continue;
 			if (distance < m_hoveringText_visibleRadius) // is withing radius and not occluded
-				drawTextAboveBot(bots->at(i));
+				drawTextAboveEnemy(enemies->at(i));
 			float planeMappedDistance = tan(acos(rayDir.Dot(camera.getForward()))) * distance; // distance to target on plane
 			if (planeMappedDistance < m_hoveringText_lookAtVisibilityThreshold) // is looking at 
-				drawTextAboveBot(bots->at(i));
+				drawTextAboveEnemy(enemies->at(i));
 		}
+	}
+
+	// bot player within radius
+	const std::vector<std::shared_ptr<BotPlayer>>* bots = m_scene.getGameObjects<BotPlayer>();
+	for (size_t i = 0; i < bots->size(); i++)
+	{
+		float distance = (bots->at(i)->getPosition() - camera.getPosition()).Length();
+		float3 rayPoint = camera.getPosition();
+		float3 rayDir = bots->at(i)->getPosition() - rayPoint;
+		rayDir.Normalize();
+		float3 intersectionPoint, intersectionNormal;
+		float rayLength = distance;
+		bool occluded = m_scene.m_mc->raycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal) && rayLength < distance;
+		if (occluded)
+			continue;
+		if (distance < m_hoveringText_visibleRadius) // is withing radius and not occluded
+			drawTextAboveBot(bots->at(i));
+		float planeMappedDistance = tan(acos(rayDir.Dot(camera.getForward()))) * distance; // distance to target on plane
+		if (planeMappedDistance < m_hoveringText_lookAtVisibilityThreshold) // is looking at 
+			drawTextAboveBot(bots->at(i));
 	}
 }
 
@@ -767,7 +456,7 @@ void SceneManager::drawTextAboveEnemy(std::shared_ptr<EnemyPlayer> enemy)
 		float scale = Clamp<float>(distance, m_hoveringText_distanceRange.x, m_hoveringText_distanceRange.y);
 		scale = Map(scale, m_hoveringText_distanceRange.x, m_hoveringText_distanceRange.y, m_hoveringText_scaleRange.y, m_hoveringText_scaleRange.x);
 		m_UI_hoveringPlayerName->setScale(scale);
-		m_UI_hoveringPlayerName->setText(toWideString(enemy->getPlayerName()));
+		m_UI_hoveringPlayerName->setText(enemy->getPlayerName());
 		m_UI_hoveringPlayerName->render();
 	}
 }
@@ -798,9 +487,6 @@ void SceneManager::drawTextAboveBot(std::shared_ptr<BotPlayer> bot)
 
 void SceneManager::update(double dt)
 {
-	if ((Client::getInstance()->m_networkActive && Client::getInstance()->m_gameState == ClientGameState::offline))
-		return;
-
 	// DEBUG change intensity of all minerals
 	//if (ImGui::Begin("Light Debug")) {
 	//	static float2 lightIntensityRange;
@@ -836,8 +522,6 @@ void SceneManager::update(double dt)
 	Profiler::stop();
 
 	Profiler::start("Update network objects");
-	updateEnemies(dt);
-	updateDrops();
 	updatePowerups(dt);
 	Profiler::stop();
 
@@ -1008,8 +692,11 @@ void SceneManager::createCave()
 		generateCave(caveScale, (int)nrOfPlayers, lobbySettings.seed, spawnIndex);
 
 		// Create worms if host
-		if (Client::getInstance()->isHost())
-			createWorms(lobbySettings.wormCount * Client::getInstance()->getPlayerStatCount());
+		if (Client::getInstance()->getGameConnectionType() == GameConnectionType::Host) {
+			size_t playerCount = Client::getInstance()->getLobbyManager().getLobbyPlayers().size();
+			size_t wormCount = lobbySettings.wormCount * playerCount;
+			createWorms(wormCount);
+		}
 
 		m_caveCreated = false;
 		m_syncedCaveCreated = true;
@@ -1054,7 +741,6 @@ SceneManager::SceneManager()
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
 	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	m_UI_hoveringPlayerName = std::make_shared<Text>(GridPosition(float2(), float2(400.f, 50.f)), titleTextFormat, L"TEMP");
-	attach<SpawnPowerUp>();
 	attach<PlayerDeadEvent>();
 	attach<Event_ClaimedPowerupShard>();
 	attach<Event_TerrainDestruction>();
@@ -1062,6 +748,7 @@ SceneManager::SceneManager()
 	attach<MoveDepositStation>();
 	attach<DepositInfoEvent>();
 	attach<HotspotSpawnedEvent>();
+	attach<Event_PickedUpPowerup>();
 
 	MeshRepository::waitForPreload();
 	AnimationRepository::waitForPreload();
@@ -1070,11 +757,6 @@ SceneManager::SceneManager()
 void SceneManager::onEvent(const Event* e)
 {
 	EventID id = e->getID();
-	if (SpawnPowerUp::getEventID() == id)
-	{
-		const SpawnPowerUp* v = static_cast<const SpawnPowerUp*>(e);
-		generatePowerup(v->position);
-	}
 	if (PlayerDeadEvent::getEventID() == id)
 	{
 		const PlayerDeadEvent* v = static_cast<const PlayerDeadEvent*>(e);
@@ -1082,7 +764,7 @@ void SceneManager::onEvent(const Event* e)
 			// clear all local client effects
 			for (std::list<PowerupEffectInstance>::iterator iter = m_powerupEffectInstances.begin(); iter != m_powerupEffectInstances.end(); iter++) {
 				PowerupEffectInstance& instance = *iter;
-				bool isLocalClient = (instance.info.claimId == Client::getInstance()->getClientId());
+				bool isLocalClient = true;
 				if (isLocalClient) {
 					instance.timer = 0; // deletion and event dispatch will trigger next update call.
 				}
@@ -1100,7 +782,7 @@ void SceneManager::onEvent(const Event* e)
 				m_currentMineralPickup++;
 			}
 			m_mineralPickupTimer.reset();
-			
+
 
 			// send score event
 			DropAmountEvent event;
@@ -1163,8 +845,20 @@ void SceneManager::onEvent(const Event* e)
 	if (HotspotSpawnedEvent::getEventID() == id)
 	{
 		const HotspotSpawnedEvent* data = static_cast<const HotspotSpawnedEvent*>(e);
-		
+
 		m_stationLocaliser.showHotspots();
+	}
+	if (Event_PickedUpPowerup::getEventID() == id) {
+		const Event_PickedUpPowerup* data = static_cast<const Event_PickedUpPowerup*>(e);
+
+		// Store powerup
+		bool isLocalClient = (data->clientId == Client::getInstance()->getClientId());
+		if (isLocalClient) {
+			if (m_storedPowerups.size() < m_powerupStorageCapacity) // if has capacity
+				m_storedPowerups.push_back((PowerupType)data->type);
+			bool hasCapacity = (m_storedPowerups.size() < m_powerupStorageCapacity);
+			m_scene.getPlayer().setPowerupPickUp(hasCapacity); // can only pickup powerups if have capacity
+		}
 	}
 }
 

@@ -128,7 +128,6 @@ private:
 
 	// Mineral funcs
 	void dropMinerals();
-	void checkForMineralDrop();
 
 	// Tool bobbing
 	void updateToolBobbing(double dt);

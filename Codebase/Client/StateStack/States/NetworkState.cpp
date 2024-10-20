@@ -125,13 +125,11 @@ void NetworkState::update(double dt)
 	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
 	{
 		m_backButton->setGamepadDown(false);
-		Client::getInstance()->m_networkActive = false;
 		pop_one(false);
 	}
 	if (Client::getInstance()->m_gameState == ClientGameState::scoreboard)
 	{
 		pop_one(false);
-		Client::getInstance()->resetReadySet();
 	}
 }
 
@@ -163,13 +161,11 @@ void NetworkState::drawUI()
 void NetworkState::play()
 {
 	IO::get()->setMouseModeAbsolute();
-	Client::getInstance()->m_networkActive = true;
 	Physics::get()->setActiveScene(m_sceneId);
 }
 
 void NetworkState::pause()
 {
-	Client::getInstance()->m_networkActive = false;
 }
 
 void NetworkState::restart()
@@ -178,19 +174,19 @@ void NetworkState::restart()
 
 void NetworkState::updateEnemies(double dt)
 {
-	std::vector<Enemy>* enemies = &Client::getInstance()->m_enemies;
+	//std::vector<Enemy>* enemies = &Client::getInstance()->m_enemies;
 
-	for (int i = 0; i < enemies->size(); i++)
-	{
-		enemies->at(i).pos += enemies->at(i).dir * 60.f * (float)dt;
+	//for (int i = 0; i < enemies->size(); i++)
+	//{
+	//	enemies->at(i).pos += enemies->at(i).dir * 60.f * (float)dt;
 
-		Graphics::getInstance()->debugDraw_model(
-			"sphere.fbx",
-			enemies->at(i).pos,
-			enemies->at(i).rot,
-			float3(0.10f),
-			enemies->at(i).color);
-	}
+	//	Graphics::getInstance()->debugDraw_model(
+	//		"sphere.fbx",
+	//		enemies->at(i).pos,
+	//		enemies->at(i).rot,
+	//		float3(0.10f),
+	//		enemies->at(i).color);
+	//}
 }
 
 void NetworkState::updateBombs(double dt)

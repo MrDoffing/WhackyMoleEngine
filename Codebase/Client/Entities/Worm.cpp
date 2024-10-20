@@ -234,10 +234,8 @@ void Worm::evaluateGoal()
 		bool validAggro = true;
 		// get hunted player position
 		float3 position;
-		if (m_state == WormState::HuntingHost)
-			position = getScene()->getPlayer().getPosition();
-		else if (m_state == WormState::HuntingPlayer && m_targetPlayer.get())
-			position = m_targetPlayer->getPosition();
+		if (m_state == WormState::HuntingPlayer && m_targetPlayer)
+			position = m_targetPlayer->getGameObject()->getPosition();
 		else
 			validAggro = false;
 		// check if within sensing range
@@ -251,51 +249,30 @@ void Worm::evaluateGoal()
 		return; // wait until finished eating shard (or if aggro)
 
 	WormState desiredWormState = Idle;
-	std::shared_ptr<EnemyPlayer> targetPlayer;
+	I_Player* targetPlayer = nullptr;
 	std::shared_ptr<MineralShard> targetShard;
 	float bestScore = 0;
-	// host player
-	{
-		float3 position = getScene()->getPlayer().getPosition();
+	// players
+	const std::vector<ECS_Entity*>& players = getScene()->getECSEntitiesWithComponent<I_Player>();
+	for (const auto& playerEntity : players) {
+		I_Player* player = playerEntity->getComponent<I_Player>();
+		GameObject* playerObj = player->getGameObject();
+
+		float3 position = playerObj->getPosition();
 		float distance = (position - getPosition()).Length();
 		float3 groundPosition;
-		bool validPosition = (m_state == WormState::HuntingHost || m_state == WormState::HuntingPlayer ?
+		bool validPosition = (m_state == WormState::HuntingPlayer ?
 			true :
 			onReachablePosition(position, groundPosition));
 		if (validPosition)
 		{
-			int mineralCount = Client::getInstance()->m_playerScoreInventory;
-			float score = calcScore(position, mineralCount);
-			if (score != -1 && score > bestScore)
-			{
-				bestScore = score;
-				desiredWormState = WormState::HuntingHost;
-			}
-		}
-	}
-	// Enemy players
-	const std::vector<std::shared_ptr<EnemyPlayer>>& enemyPlayers = *getScene()->getGameObjects<EnemyPlayer>();
-	const std::vector<ServerToClient::ScoreBoardData>& playerStats = Client::getInstance()->m_playerStats;
-	for (size_t ipl = 0; ipl < enemyPlayers.size(); ipl++)
-	{
-		float3 position = enemyPlayers[ipl]->getPosition();
-		float distance = (position - getPosition()).Length();
-		float3 groundPosition;
-		bool validPosition = (m_state == WormState::HuntingHost || m_state == WormState::HuntingPlayer ?
-			true :
-			onReachablePosition(position, groundPosition));
-		if (validPosition) {
-			ClientID sid = enemyPlayers[ipl]->getClientId();
-			int mineralCount = 0;
-			ServerToClient::ScoreBoardData playerStats;
-			if (Client::getInstance()->getPlayerStatsFromID(sid, playerStats))
-				mineralCount = playerStats.inventory;
+			int mineralCount = player->getBagScore();
 			float score = calcScore(position, mineralCount);
 			if (score != -1 && score > bestScore)
 			{
 				bestScore = score;
 				desiredWormState = WormState::HuntingPlayer;
-				targetPlayer = enemyPlayers[ipl];
+				targetPlayer = player;
 			}
 		}
 	}
@@ -321,7 +298,7 @@ void Worm::evaluateGoal()
 	bool changeState = false;
 	if (desiredWormState == HuntingShard && m_state == HuntingShard && m_targetShard.get() != targetShard.get())
 		changeState = true;
-	else if (desiredWormState == HuntingPlayer && m_state == HuntingPlayer && m_targetPlayer.get() != targetPlayer.get())
+	else if (desiredWormState == HuntingPlayer && m_state == HuntingPlayer && m_targetPlayer != targetPlayer)
 		changeState = true;
 	else if (desiredWormState != m_state)
 		changeState = true;
@@ -337,8 +314,6 @@ void Worm::evaluateGoal()
 		case Worm::HuntingPlayer:
 			changeState_player(targetPlayer);
 			break;
-		case Worm::HuntingHost:
-			changeState_host();
 			break;
 		}
 	}
@@ -534,7 +509,6 @@ void Worm::setSpeed(WormState state)
 		m_desiredVelocity = m_desiredVelocity_huntShard;
 		break;
 	case Worm::HuntingPlayer:
-	case Worm::HuntingHost:
 		m_desiredVelocity = m_desiredVelocity_huntPlayer;
 		break;
 	}
@@ -553,7 +527,7 @@ void Worm::changeState(WormState state)
 	if (m_targetShard.get())
 		m_targetShard->markAsBugTarget(false);
 	m_targetShard.reset();
-	m_targetPlayer.reset();
+	m_targetPlayer = nullptr;
 
 	setSpeed(state);
 
@@ -584,20 +558,7 @@ void Worm::changeState_shard(std::shared_ptr<MineralShard> shard)
 	m_targetShard->markAsBugTarget(true);
 }
 
-void Worm::changeState_host()
-{
-	changeState(WormState::HuntingHost);
-
-	if (isHost())
-	{
-		m_targetClientId = Client::getInstance()->getClientId();
-		ObjectMessage message = createInternalMessage(WM_HuntingPlayer, ClientToServer::Clients);
-		message << m_targetClientId;
-		message.send();
-	}
-}
-
-void Worm::changeState_player(std::shared_ptr<EnemyPlayer> player)
+void Worm::changeState_player(I_Player* player)
 {
 	changeState(WormState::HuntingPlayer);
 	m_targetPlayer = player;
@@ -864,22 +825,16 @@ void Worm::_update(double dt)
 				}
 				break;
 			}
-			case Worm::HuntingPlayer:
-			case Worm::HuntingHost: {
-				float3 target = (m_state == HuntingPlayer ? m_targetPlayer->getPosition() : getScene()->getPlayer().getPosition());
+			case Worm::HuntingPlayer: {
+				float3 target = (m_state == HuntingPlayer ? m_targetPlayer->getGameObject()->getPosition() : getScene()->getPlayer().getPosition());
 				float distance = (target - getPosition()).Length();
 				bool withinAttackRange = (distance < m_attackingRange);
 				if (withinAttackRange)
 				{
 					if (mayAttack())
 					{
-						ClientID clientID = CLIENT_ID_NULL;
-						if (m_state == HuntingPlayer)
-							clientID = m_targetPlayer->getClientId();
-						else if (m_state == HuntingHost)
-							clientID = Client::getInstance()->getClientId();
 						// attack
-						onAttack(clientID, m_attackDamage);
+						onAttack(m_targetPlayer->getClientId(), m_attackDamage);
 					}
 				}
 
@@ -942,7 +897,7 @@ void Worm::_update(double dt)
 		}
 
 		// Update hissing sound
-		if (m_state == WormState::HuntingHost || m_state == WormState::HuntingPlayer)
+		if (m_state == WormState::HuntingPlayer)
 		{
 			m_sound_bugHiss.setPosition(m_armaturePoints[0].getPosition());
 			if (!m_sound_bugHiss.isPlaying())
@@ -961,7 +916,7 @@ void Worm::_update(double dt)
 		}
 
 		// Request larry music
-		if (m_state == WormState::HuntingHost || m_state == WormState::HuntingPlayer && m_targetClientId != CLIENT_ID_NULL) {
+		if (m_state == WormState::HuntingPlayer && m_targetClientId != CLIENT_ID_NULL) {
 			// if local player
 			if (Client::getInstance()->getClientId() == m_targetClientId) {
 				getScene()->m_musicManager.requestTrack_withTimer(TrackType::Larry, 1.5f); // request larry music
@@ -1159,23 +1114,15 @@ void Worm::aggroOnPlayer(ClientID clientId)
 	if (m_aggro && m_targetClientId == clientId)
 		return; // already hunting target
 
-	// check if host
-	if (Client::getInstance()->getClientId() == clientId)
-	{
-		changeState_host();
-		m_aggro = true;
-		return;
-	}
-
 	// check enemies
-	const std::vector<std::shared_ptr<EnemyPlayer>>& enemies = *getScene()->getGameObjects<EnemyPlayer>();
-	for (size_t i = 0; i < enemies.size(); i++)
-	{
-		if (enemies[i]->getClientId() == clientId)
+	const std::vector<ECS_Entity*>& players = getScene()->getECSEntitiesWithComponent<I_Player>();
+	for (const auto& playerEntity : players) {
+		I_Player* player = playerEntity->getComponent<I_Player>();
+		if (player->getClientId() == clientId)
 		{
-			changeState_player(enemies[i]);
+			changeState_player(player);
 			m_aggro = true;
-			return;
+			break;
 		}
 	}
 }

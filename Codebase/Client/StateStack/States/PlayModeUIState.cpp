@@ -87,7 +87,6 @@ void PlayModeUIState::update(double dt)
 	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
 	{
 		m_backButton->setGamepadDown(false);
-		Client::getInstance()->disconnect();
 		pop_multi<StartUIState>(false);
 	}
 
@@ -152,7 +151,6 @@ void PlayModeUIState::update(double dt)
 	}
 	m_sandboxCard->updateInteraction(dt);
 	if (m_sandboxCard->checkMouseClick() || sandboxClicked) {
-		Client::getInstance()->disconnect(); // TODO: find a way to play in sandbox without disconnecting
 		StartGameEvent event;
 		event.dispatch();
 	}
@@ -180,7 +178,6 @@ void PlayModeUIState::drawUI()
 void PlayModeUIState::play()
 {
 	IO::get()->setMouseModeAbsolute();
-	Client::getInstance()->m_networkActive = true;
 }
 
 void PlayModeUIState::pause()

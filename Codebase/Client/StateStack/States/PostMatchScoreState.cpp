@@ -4,17 +4,8 @@
 #include "GamePadHandler.h"
 #include "AnimationObject.h"
 
-void PostMatchScoreState::initScoreboard(std::array<ServerToClient::ScoreBoardEntry, MAX_PLAYERS_LOBBY> entries, bool teams)
+void PostMatchScoreState::initScoreboard(std::vector<ServerToClient::ScoreBoardEntry> entries, bool teams)
 {
-	// count nr of players
-	int nrOfPlayers = 0;
-	for (size_t i = 0; i < entries.size(); i++) {
-		if (entries[i].id != CLIENT_ID_NULL)
-			nrOfPlayers++;
-		else
-			break;
-	}
-
 	const float edgePadding = 5.f;
 	const float itemStep = 5.f;
 
@@ -22,9 +13,8 @@ void PostMatchScoreState::initScoreboard(std::array<ServerToClient::ScoreBoardEn
 	float2 sectionSize;
 	if (teams) {
 		std::vector<TeamEntry> teamEntries;
-		for (size_t iPlayer = 0; iPlayer < nrOfPlayers; iPlayer++)
+		for (const auto& playerEntry : entries)
 		{
-			const ServerToClient::ScoreBoardEntry& playerEntry = entries[iPlayer];
 			int teamIdx = -1;
 			for (size_t iTeam = 0; iTeam < teamEntries.size(); iTeam++)
 			{
@@ -70,12 +60,12 @@ void PostMatchScoreState::initScoreboard(std::array<ServerToClient::ScoreBoardEn
 			offset += teamStep; // extra padding between teams
 		}
 		// set colors on moles (temp solution)
-		qsort(entries.data(), nrOfPlayers, sizeof(ServerToClient::ScoreBoardEntry), scoreboardEntryCompareFunction);
+		qsort(entries.data(), entries.size(), sizeof(ServerToClient::ScoreBoardEntry), scoreboardEntryCompareFunction);
 		const std::vector<std::shared_ptr<AnimationObject>>* animatedObjects = m_rootScene->getGameObjects<AnimationObject>();
 		if (animatedObjects) {
-			int nrOfAnimationToColor = min(nrOfPlayers, (int)animatedObjects->size());
+			size_t nrOfAnimationToColor = min(entries.size(), (int)animatedObjects->size());
 			std::vector<std::shared_ptr<AnimationObject>> animatedObjectsCopy = *animatedObjects;
-			for (int i = 0; i < animatedObjectsCopy.size(); i++) {
+			for (size_t i = 0; i < animatedObjectsCopy.size(); i++) {
 				if (i < nrOfAnimationToColor)
 					animatedObjectsCopy[i]->getAnimation().setColor(entries[i].color);
 				else
@@ -83,18 +73,18 @@ void PostMatchScoreState::initScoreboard(std::array<ServerToClient::ScoreBoardEn
 			}
 		}
 
-		sectionSize = float2(770.f + 20.f, ((int)teamEntries.size() + nrOfPlayers) * (50.f + itemStep) - itemStep + ((int)teamEntries.size() - 1) * teamStep);
+		sectionSize = float2(770.f + 20.f, ((int)teamEntries.size() + entries.size()) * (50.f + itemStep) - itemStep + ((int)teamEntries.size() - 1) * teamStep);
 	}
 	else {
 		// sort scoreboard
-		qsort(entries.data(), nrOfPlayers, sizeof(ServerToClient::ScoreBoardEntry), scoreboardEntryCompareFunction);
+		qsort(entries.data(), entries.size(), sizeof(ServerToClient::ScoreBoardEntry), scoreboardEntryCompareFunction);
 
 		// set scoreboard entries
 		m_scoreboardPanelContent->clearChildren();
 		for (size_t i = 0; i < entries.size(); i++)
 		{
 			ServerToClient::ScoreBoardEntry entryInfo;
-			if (i < nrOfPlayers)
+			if (i < entries.size())
 				entryInfo = entries[i];
 			std::shared_ptr<UIGroup> entry = createPlayerEntry(entries[i]);
 			entry->setTranslation(0, (50.f + itemStep) * i);
@@ -104,7 +94,7 @@ void PostMatchScoreState::initScoreboard(std::array<ServerToClient::ScoreBoardEn
 		// set colors on moles
 		const std::vector<std::shared_ptr<AnimationObject>>* animatedObjects = m_rootScene->getGameObjects<AnimationObject>();
 		if (animatedObjects) {
-			int nrOfAnimationToColor = min(nrOfPlayers, (int)animatedObjects->size());
+			int nrOfAnimationToColor = min(entries.size(), (int)animatedObjects->size());
 			std::vector<std::shared_ptr<AnimationObject>> animatedObjectsCopy = *animatedObjects;
 			for (int i = 0; i < animatedObjectsCopy.size(); i++) {
 				if (i < nrOfAnimationToColor)
@@ -358,7 +348,7 @@ void PostMatchScoreState::update(double dt)
 	if (playerScores.size() > 0 && !m_hasInitScore) {
 		m_hasInitScore = true;
 
-		initScoreboard(playerScores, Client::getInstance()->m_teams);
+		initScoreboard(playerScores, Client::getInstance()->getLobbySettings().teams);
 	}
 
 	m_rootScene->update(dt);
@@ -407,7 +397,6 @@ void PostMatchScoreState::drawUI()
 void PostMatchScoreState::play()
 {
 	IO::get()->setMouseModeAbsolute();
-	Client::getInstance()->m_networkActive = true;
 }
 
 void PostMatchScoreState::pause()
