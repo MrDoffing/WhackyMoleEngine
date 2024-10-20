@@ -221,7 +221,5 @@ SoundEntity::SoundEntity()
 
 SoundEntity::~SoundEntity()
 {
-	if (isPlaying())
-		stop();
 	SoundEntityManager::delRef(this);
 }

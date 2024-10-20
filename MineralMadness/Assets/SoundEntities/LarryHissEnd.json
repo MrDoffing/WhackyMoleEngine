@@ -4,10 +4,16 @@
 	{
 		"attenuation" : 
 		{
-			"clamp" : null,
+			"clamp" : 
+			{
+				"max" : 1.0,
+				"maxEnd" : 0.0,
+				"min" : 0.0,
+				"minStart" : 5.0
+			},
 			"func" : "NegativeExponential",
 			"offset" : 0.0,
-			"rolloff" : 0.0
+			"rolloff" : 0.80900001525878906
 		},
 		"muffle" : 
 		{
@@ -19,12 +25,8 @@
 	"items" : 
 	[
 		{
-			"pitch" : 
-			{
-				"max" : 1.1499999761581421,
-				"min" : 1.0
-			},
-			"sound" : "BugAttack",
+			"pitch" : 1.0,
+			"sound" : "Larry_angry_hiss_end",
 			"volume" : 1.0
 		}
 	],
