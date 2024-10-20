@@ -3,10 +3,11 @@
 #include "isteammatchmaking.h"
 #include "isteamuser.h"
 #include "LobbyCommon.h"
+#include "EventListener.h"
 
 typedef CSteamID CLobbyID;
 
-class LobbyManager
+class LobbyManager : EventListener
 {
 public:
 	enum ChatMessageType {
@@ -21,7 +22,8 @@ public:
 		StartCountdown,
 		AbortCountdown,
 		Connect,
-		StartGame
+		StartGame,
+		Reset
 	};
 
 	enum LobbyState {
@@ -94,8 +96,11 @@ private:
 	void message_abortCountdown();
 	void message_connect();
 	void message_startGame();
+	void message_reset();
 
 	/* ---------------------- */
+
+	void onEvent(const Event* e) override;
 
 public:
 
@@ -126,4 +131,5 @@ public:
 
 	/* --------------------- */
 
+	LobbyManager();
 };

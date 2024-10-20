@@ -2,6 +2,7 @@
 #include "LobbyManager.h"
 #include "GameplayEvents.h"
 #include "Client.h"
+#include "UIEvents.h"
 
 void LobbyManager::OnLobbyCreated(LobbyCreated_t* pCallback)
 {
@@ -451,6 +452,7 @@ void LobbyManager::handleChatMessage(CSteamID steamIdSender, DataStream& message
 	case LobbyManager::Connect: {
 		if (m_lobbyState != LobbyState::Connecting) {
 			m_lobbyState = LobbyState::Connecting;
+			m_countdownTimer = m_countdownTimerDuration; // reset timer
 			if (isLobbyOwner()) {
 				SteamMatchmaking()->SetLobbyJoinable(m_activeLobbyId, false);
 			}
@@ -470,6 +472,17 @@ void LobbyManager::handleChatMessage(CSteamID steamIdSender, DataStream& message
 			// reset send message switch
 			m_sentMessage_startGame = false; 
 		}
+		break;
+	}
+	case LobbyManager::Reset: {
+		// Reset ready sets
+		for (auto& player : m_lobbyPlayers)
+		{
+			player.m_readyState = false;
+		}
+		// Reset game state
+		m_lobbyState = LobbyState::Setup;
+
 		break;
 	}
 	default:
@@ -522,6 +535,11 @@ void LobbyManager::message_requestBot()
 	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
 }
 
+LobbyManager::LobbyManager()
+{
+	EventListener::attach<GameOverEvent>();
+}
+
 void LobbyManager::message_startCountdown()
 {
 	SteamMatchmaking()->SetLobbyJoinable(m_activeLobbyId, false);
@@ -556,6 +574,24 @@ void LobbyManager::message_startGame()
 		DataStream msg;
 		msg << ChatMessageType::StartGame;
 		SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
+	}
+}
+
+void LobbyManager::message_reset()
+{
+	DataStream msg;
+	msg << ChatMessageType::Reset;
+	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
+}
+
+void LobbyManager::onEvent(const Event* e)
+{
+	EventID id = e->getID();
+	if (GameOverEvent::getEventID() == id)
+	{
+		if (isLobbyOwner()) {
+			message_reset();
+		}
 	}
 }
 
