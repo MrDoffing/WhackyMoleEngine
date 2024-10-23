@@ -31,7 +31,7 @@ enum ExternalMessageTypes : int {
 	RequestToClaimShardResponse
 };
 
-enum ClientGameState
+enum class ClientGameState
 {
 	offline,		// sandbox/main menu
 	disconnected,	// used for pop when losing connection
