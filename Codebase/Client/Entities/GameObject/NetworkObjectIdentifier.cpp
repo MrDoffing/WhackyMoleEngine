@@ -87,19 +87,25 @@ void NetworkObjectIdentifier::collectMessages()
 					int type;
 					message >> type;
 					// forward message
-					try
-					{
-						if (isInternalMessage)
-							onInternalMessage(type, message);
-						else
-							onExternalMessage(type, networkId_sender, message);
+					if (type == -1) {
+						// forward as bound function
+						m_messageBindings.forwardMessage(type, message);
 					}
-					catch (const std::exception& e)
-					{
-						std::string logMsg = std::string("Caught exception: ") + std::string(e.what());
-						LOG_ERROR(logMsg.c_str());
+					else {
+						// forward as default event
+						try
+						{
+							if (isInternalMessage)
+								onInternalMessage(type, message);
+							else
+								onExternalMessage(type, networkId_sender, message);
+						}
+						catch (const std::exception& e)
+						{
+							std::string logMsg = std::string("Caught exception: ") + std::string(e.what());
+							LOG_ERROR(logMsg.c_str());
+						}
 					}
-
 				}
 				messages->pop();
 			}

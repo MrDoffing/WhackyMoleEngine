@@ -183,9 +183,6 @@ void Mineral::onInternalMessage(int type, DataStream& message)
 		message >> damage;
 		takeDamage(damage, true);
 		break;
-	case Mineral::Message::Replicator: {
-		m_messageBindings.forwardMessage(type, message);
-	}	break;
 	}
 }
 
@@ -394,7 +391,7 @@ void Mineral::shake()
 	m_shakeFade = m_shakeDuration * 0.9f;
 }
 
-void Mineral::init(const InitParams& params)
+void Mineral::multicast_init(const InitParams& params)
 {
 	setPosition(params.position);
 	setRotation(params.rotation);
@@ -406,12 +403,6 @@ void Mineral::init(const InitParams& params)
 	damageMineralModel(params.damage);
 	setHitbox();
 	initLight();
-
-	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Init, ClientToServer::Clients);
-		msg << params;
-		msg.send();
-	}
 }
 
 void Mineral::imgui_edit()

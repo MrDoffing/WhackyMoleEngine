@@ -218,7 +218,7 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 			params.lightColor = mineralInitializers[i].lightColor;
 			params.setIndex = mineralInitializers[i].setIndex;
 			params.damage = mineralInitializers[i].damage;
-			mineralObj->multicast_onMessage_init(params);
+			mineralObj->init(params);
 		}
 	}
 
