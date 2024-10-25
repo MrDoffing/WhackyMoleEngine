@@ -43,11 +43,6 @@ namespace MessageBindingUtility {
 }
 
 namespace { // hide from global scope
-	enum Replication {
-		Multicast, // All clients will receive the message. Only the owner may use this.
-		Owner // Only the owner of the object will receive the message.
-	};
-
 	typedef int BindReturn;
 	const BindReturn BindReturnValue = 0;
 	struct BoundMessage {
@@ -210,9 +205,7 @@ private:
 
 protected:
 	/* Sends internal object message to destination. */
-public:
 	ObjectMessage createInternalMessage(int packetType, ClientToServer::NetworkMessageDestination destination, bool reliable = true) const override;
-protected:
 	/* Sends external object message to host. Used to send messages to other networked objects. Target networked object will receive it through onExternalMessage(). */
 	ObjectMessage createExternalMessage(int packetType, const NetworkObjectIdentifier& receiverObject, bool reliable = true) const;
 
