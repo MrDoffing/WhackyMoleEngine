@@ -89,7 +89,9 @@ void NetworkObjectIdentifier::collectMessages()
 					// forward message
 					if (type == -1) {
 						// forward as bound function
-						m_messageBindings.forwardMessage(type, message);
+						int bindingId;
+						message >> bindingId;
+						m_messageBindings.forwardMessage(bindingId, message);
 					}
 					else {
 						// forward as default event
