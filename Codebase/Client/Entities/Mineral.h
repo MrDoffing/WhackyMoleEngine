@@ -12,7 +12,9 @@ class Mineral : public GameObject
 private:
 	enum class Message {
 		Init,
-		Damage
+		Damage,
+		OnDamage,
+		OnDeath
 	};
 	struct ObjectBufferData
 	{
@@ -61,7 +63,7 @@ protected:
 	virtual void _draw(const float4x4& matrix) override;
 	void _update(double dt) override;
 
-	void onInternalMessage(int type, DataStream& message) override;
+	void onInternalMessage(int type, DataStream& message) override {} // UNUSED
 
 	void setMaxHealth(float health);
 	void setMineralShardDropCount(int dropCount);
@@ -82,6 +84,9 @@ protected:
 	void doDeathParticles();
 	void doHitSound();
 
+	BIND_MULTICAST(Message::OnDeath, onDeath);
+	BIND_MULTICAST1(Message::OnDamage, onDamage, float);
+
 public:
 	Mineral();
 	~Mineral();
@@ -92,9 +97,8 @@ public:
 
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
+	BIND_OWNER2(Message::Damage, takeDamage, float, ClientID);
 
-	int takeDamage(float damage, bool networkDamage = false);
-	int takeDamageAndSpawnShards(float damage, bool networkDamage = false);
 	float3 getColor() const;
 	PointLight& getLight();
 
@@ -115,7 +119,7 @@ public:
 		size_t setIndex = 0;
 		float damage = 0.f;
 	};
-	BIND_MULTICAST(Message::Init, init, InitParams);
+	BIND_MULTICAST1(Message::Init, init, InitParams);
 
 	void imgui_edit() override;
 };

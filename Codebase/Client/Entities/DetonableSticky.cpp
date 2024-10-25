@@ -228,8 +228,7 @@ void DetonableSticky::explode()
 			float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(minerals->at(m)->getPosition(), explosionPosition);
 			if (bombDistanceToMineral <= blastRadius - mineralExplosionErrorPadding)
 			{
-				//giveMineralToPlayer(3);
-				minerals->at(m)->takeDamageAndSpawnShards(50);
+				minerals->at(m)->takeDamage(50, CLIENT_ID_NULL);
 			}
 		}
 		Profiler::stop();

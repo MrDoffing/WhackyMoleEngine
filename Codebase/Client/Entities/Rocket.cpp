@@ -302,17 +302,7 @@ void Rocket::explode()
 			float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(minerals->at(m)->getPosition(), explosionPosition);
 			if (bombDistanceToMineral <= m_blastRadius - mineralExplosionErrorPadding)
 			{
-				//giveMineralToPlayer(3);
-
-				//int nrMinerals = (int)ceil(minerals->at(m)->getHealth() / 10.0f);
-				//Client::getInstance()->createDrop(minerals->at(m)->getPosition(), nrMinerals);
-				//minerals->at(m)->takeDamage(40);
-
-				int nrMinerals = minerals->at(m)->getRemainingShards();
-				minerals->at(m)->spawnShards(min(nrMinerals, 5));
-				//Client::getInstance()->createDrop(minerals->at(m)->getPosition(), nrMinerals); // TODO: replace to spawn mineral shards
-				//minerals->at(m)->takeDamage((int)ceil(minerals->at(m)->getHealth())); // kill
-				minerals->at(m)->takeDamage(50); // kill
+				minerals->at(m)->takeDamage(50, CLIENT_ID_NULL); // kill
 			}
 		}
 		Profiler::stop();

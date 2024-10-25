@@ -168,24 +168,6 @@ void Mineral::_update(double dt)
 	m_light.draw();
 }
 
-void Mineral::onInternalMessage(int type, DataStream& message)
-{
-	Message msgType = (Message)type;
-	switch (msgType)
-	{
-	case Mineral::Message::Init: {
-		InitParams params;
-		message >> params;
-		init(params);
-	}	break;
-	case Mineral::Message::Damage:
-		float damage;
-		message >> damage;
-		takeDamage(damage, true);
-		break;
-	}
-}
-
 // Temporary function to set hitbox to correct place untile Euler to Quaternian convertion is fixed.
 // If Mineral rotation or position is changed after hitbox is created it will most likly be wrong.
 void Mineral::setHitbox()
@@ -272,43 +254,50 @@ void Mineral::spawnShards(int shardsToSpawn)
 	}
 }
 
-// Full damage procedure including sound, particles and model
-// Returns: amount of points the damage would give
-int Mineral::takeDamage(float damage, bool networkDamage)
+void Mineral::multicast_onDeath()
 {
-	const int shardPre = getRemainingShards();
+	doDeathParticles();
+}
 
-	if (!networkDamage) {
-		ClientToServer::NetworkMessageDestination destination = (isHost() ? ClientToServer::Clients : ClientToServer::Host);
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Damage, destination);
-		msg << damage;
-		msg.send();
-	}
-
+void Mineral::multicast_onDamage(const float& damage)
+{
 	doHitSound();
 
 	shake();
 	damageMineralModel(damage);
 
-	// On Death
-	if (m_health <= 0) // on death
-	{
-		if (isHost()) // remote object will be removed if host object is deleted.
-			this->markForDeletion();
-
-		doDeathParticles();
-	}
 	doHitParticles();
-
-	const int shardPost = getRemainingShards();
-	return shardPre - shardPost;
 }
 
-int Mineral::takeDamageAndSpawnShards(float damage, bool networkDamage)
+// Full damage procedure including sound, particles and model
+void Mineral::owner_takeDamage(const float& damage, const ClientID& clientId)
 {
-	const int nrShards = takeDamage(damage, networkDamage);
-	spawnShards(nrShards);
-	return nrShards;
+	const int shardPre = getRemainingShards();
+
+	onDamage(damage);
+
+	// On Death
+	if (m_health <= 0)
+	{
+		onDeath();
+		this->markForDeletion();
+	}
+
+	const int shardPost = getRemainingShards();
+	const int droppedScore = shardPre - shardPost;
+	if (clientId == CLIENT_ID_NULL) {
+		// drop shards
+		spawnShards(droppedScore);
+	}
+	else {
+		// give score to player
+		const std::vector<std::shared_ptr<PlayerState>>& playerStates = *getScene()->getGameObjects<PlayerState>();
+		auto iter = std::find_if(playerStates.begin(), playerStates.end(), [=](const auto& item) { return item->getClientId() == clientId; });
+		if (iter != playerStates.end()) {
+			std::shared_ptr<PlayerState> playerState = *iter;
+			playerState->giveBagScore(droppedScore);
+		}
+	}
 }
 
 // Only applies damage and updates model. 

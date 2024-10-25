@@ -251,7 +251,7 @@ void Dynamite::explode()
 			if (bombDistanceToMineral <= m_blastRadius - mineralExplosionErrorPadding)
 			{
 				//giveMineralToPlayer(3);
-				minerals->at(m)->takeDamageAndSpawnShards(50); 
+				minerals->at(m)->takeDamage(50, CLIENT_ID_NULL); 
 			}
 		}
 		Profiler::stop();

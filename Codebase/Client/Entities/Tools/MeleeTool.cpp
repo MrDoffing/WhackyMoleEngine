@@ -89,16 +89,8 @@ bool MeleeTool::handleSweep(GameObject* gobj, bool onlyCheck)
 	else if (temp->getClassID() == Identifier::GetClassID<Mineral>()) {
 		Mineral* mineralPtr = (Mineral*)temp;
 		if (!onlyCheck) {
-			// calc score gained
-			int score = mineralPtr->takeDamage(11);
-
-			// add score
-			getScene()->m_player->giveBagScore(score);
-
-			// send score event
-			DropAmountEvent event;
-			event.minerals = score;
-			event.dispatch();
+			// damage mineral and gain score
+			mineralPtr->takeDamage(11, Client::getInstance()->getClientId());
 
 			GP::getInstance()->startMineralVibration();
 		}
@@ -180,9 +172,6 @@ bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
 			if (mineralValue != 0) {
 				m_mineralCollection -= mineralValue;
 				scene->m_player->giveBagScore(mineralValue);
-				DropAmountEvent event;
-				event.minerals = mineralValue;
-				event.dispatch();
 			}
 
 			// Destroy terrain and do hit effect

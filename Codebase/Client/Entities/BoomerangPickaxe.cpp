@@ -319,12 +319,7 @@ void BoomerangPickaxe::onCollision(GameObject* object)
 		I_Player* playerInterface = object->getComponent<I_Player>();
 		if (object->getClassID() == Identifier::GetClassID<Mineral>()) {
 			Mineral* mineralObj = static_cast<Mineral*>(object);
-
-			int preNrMinerals = mineralObj->getRemainingShards();
-			mineralObj->takeDamage(11);
-			int spawnCount = max(0, preNrMinerals - mineralObj->getRemainingShards());
-			mineralObj->spawnShards(spawnCount);
-
+			mineralObj->takeDamage(11, CLIENT_ID_NULL);
 		}
 		else if (playerInterface != nullptr) {
 			float3 knockback = Normalize(object->getPosition() - getPosition()) * 2.f;

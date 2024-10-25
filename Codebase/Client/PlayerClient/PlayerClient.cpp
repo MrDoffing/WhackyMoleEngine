@@ -842,6 +842,11 @@ void PlayerClient::onHealthChanged(float previousHealth)
 
 void PlayerClient::onBagChanged(int previousBag)
 {
+	// send score event
+	DropAmountEvent event;
+	event.minerals = previousBag - getBagScore();
+	event.dispatch();
+
 	sendMineralsToHUD();
 }
 

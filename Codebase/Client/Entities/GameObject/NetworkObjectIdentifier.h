@@ -3,12 +3,44 @@
 #include "NetworkUtility.h"
 #include "ObjectMessage.h"
 
-class I_NetworkObjectIdentifier {
-public:
-	virtual ObjectMessage createInternalMessage(int packetType, ClientToServer::NetworkMessageDestination destination, bool reliable = true) const = 0;
-	virtual NetworkID getNetworkID() const = 0;
-	virtual bool isHost() const = 0;
-};
+namespace MessageBindingUtility {
+	class I_NetworkObjectIdentifier {
+	public:
+		virtual ObjectMessage createInternalMessage(int packetType, ClientToServer::NetworkMessageDestination destination, bool reliable = true) const = 0;
+		virtual NetworkID getNetworkID() const = 0;
+		virtual bool isHost() const = 0;
+		virtual ~I_NetworkObjectIdentifier() = default;
+	};
+
+	static DataStream Encapsule() {
+		DataStream params;
+		return params;
+	}
+	template<typename Param1>
+	static DataStream Encapsule(const Param1& p1) {
+		DataStream params;
+		params << p1;
+		return params;
+	}
+	template<typename Param1, typename Param2>
+	static DataStream Encapsule(const Param1& p1, const Param2& p2) {
+		DataStream params;
+		params << p1 << p2;
+		return params;
+	}
+	template<typename Param1, typename Param2, typename Param3>
+	static DataStream Encapsule(const Param1& p1, const Param2& p2, const Param3& p3) {
+		DataStream params;
+		params << p1 << p2 << p3;
+		return params;
+	}
+	template<typename Param1, typename Param2, typename Param3, typename Param4>
+	static DataStream Encapsule(const Param1& p1, const Param2& p2, const Param3& p3, const Param4& p4) {
+		DataStream params;
+		params << p1 << p2 << p3 << p4;
+		return params;
+	}
+}
 
 namespace { // hide from global scope
 	enum Replication {
@@ -21,7 +53,7 @@ namespace { // hide from global scope
 	struct BoundMessage {
 		int msgId = 0;
 		virtual void call(DataStream& data) const = 0;
-		virtual ~BoundMessage() {}
+		virtual ~BoundMessage() = default;
 	};
 	struct BoundMessage0 : BoundMessage {
 		std::function<void(void)> callback;
@@ -78,7 +110,7 @@ namespace { // hide from global scope
 		std::vector<std::unique_ptr<BoundMessage>> bindings;
 
 	private:
-		bool assertHost(const I_NetworkObjectIdentifier& network) {
+		bool assertHost(const MessageBindingUtility::I_NetworkObjectIdentifier& network) {
 			const bool isHost = network.isHost();
 			assert(isHost);
 			if (!isHost)
@@ -97,6 +129,13 @@ namespace { // hide from global scope
 			}
 		}
 
+		BindReturn bind(int msgId, std::function<void(void)> callback) {
+			auto binding = std::make_unique<BoundMessage0>();
+			binding->msgId = msgId;
+			binding->callback = callback;
+			bindings.push_back(std::move(binding));
+			return BindReturnValue;
+		}
 		template<typename Param1>
 		BindReturn bind(int msgId, std::function<void(const Param1&)> callback) {
 			auto binding = std::make_unique<BoundMessage1<Param1>>();
@@ -105,28 +144,45 @@ namespace { // hide from global scope
 			bindings.push_back(std::move(binding));
 			return BindReturnValue;
 		}
+		template<typename Param1, typename Param2>
+		BindReturn bind(int msgId, std::function<void(const Param1&, const Param2&)> callback) {
+			auto binding = std::make_unique<BoundMessage2<Param1, Param2>>();
+			binding->msgId = msgId;
+			binding->callback = callback;
+			bindings.push_back(std::move(binding));
+			return BindReturnValue;
+		}
+		template<typename Param1, typename Param2, typename Param3>
+		BindReturn bind(int msgId, std::function<void(const Param1&, const Param2&, const Param3&)> callback) {
+			auto binding = std::make_unique<BoundMessage3<Param1, Param2, Param3>>();
+			binding->msgId = msgId;
+			binding->callback = callback;
+			bindings.push_back(std::move(binding));
+			return BindReturnValue;
+		}
+		template<typename Param1, typename Param2, typename Param3, typename Param4>
+		BindReturn bind(int msgId, std::function<void(const Param1&, const Param2&, const Param3&, const Param4&)> callback) {
+			auto binding = std::make_unique<BoundMessage4<Param1, Param2, Param3, Param4>>();
+			binding->msgId = msgId;
+			binding->callback = callback;
+			bindings.push_back(std::move(binding));
+			return BindReturnValue;
+		}
 
-		template<typename Param1>
-		void multicast(const I_NetworkObjectIdentifier& netObject, int msgId, const Param1& p1) {
+		void multicast(const MessageBindingUtility::I_NetworkObjectIdentifier& netObject, int msgId, DataStream& params) {
 			if (assertHost(netObject))
 				return;
 
-			DataStream params;
-			params << p1;
-
 			ObjectMessage msg = netObject.createInternalMessage(MESSAGE_BINDING_ID, ClientToServer::Clients);
 			msg << msgId;
-			msg.append(params.getDataPtr(), params.getDataSize());
+			if (!params.empty())
+				msg.append(params.getDataPtr(), params.getDataSize());
 			msg.send();
 
 			forwardMessage(msgId, params);
 		}
 
-		template<typename Param1>
-		void owner(const I_NetworkObjectIdentifier& netObject, int msgId, const Param1& p1) {
-			DataStream params;
-			params << p1;
-
+		void owner(const MessageBindingUtility::I_NetworkObjectIdentifier& netObject, int msgId, DataStream& params) {
 			if (netObject.isHost()) {
 				// run function
 				forwardMessage(msgId, params);
@@ -135,14 +191,15 @@ namespace { // hide from global scope
 				// forward to host
 				ObjectMessage msg = netObject.createInternalMessage(MESSAGE_BINDING_ID, ClientToServer::Host);
 				msg << msgId;
-				msg.append(params.getDataPtr(), params.getDataSize());
+				if (!params.empty())
+					msg.append(params.getDataPtr(), params.getDataSize());
 				msg.send();
 			}
 		}
 	};
 }
 
-class NetworkObjectIdentifier : public I_NetworkObjectIdentifier {
+class NetworkObjectIdentifier : public MessageBindingUtility::I_NetworkObjectIdentifier {
 private:
 
 	NetworkObjectAllocation::Enum m_allocationType = (NetworkObjectAllocation::Enum)0;
@@ -206,16 +263,74 @@ public:
 	virtual ~NetworkObjectIdentifier();
 };
 
-#define BIND_MULTICAST(MESSAGE, FUNCTION, PARAM1) \
+#define BIND_MULTICAST(MESSAGE, FUNCTION) \
+	void multicast_##FUNCTION(); \
+	BindReturn m_bind_return_##FUNCTION = NetworkObjectIdentifier::getMessageBindings().bind(static_cast<int>(MESSAGE), std::bind(&std::remove_pointer<decltype(this)>::type::multicast_##FUNCTION, this)); \
+	void FUNCTION() { \
+		DataStream data = MessageBindingUtility::Encapsule(); \
+		NetworkObjectIdentifier::getMessageBindings().multicast(*this, static_cast<int>(MESSAGE), data); \
+	}
+#define BIND_MULTICAST1(MESSAGE, FUNCTION, PARAM1) \
 	void multicast_##FUNCTION(const PARAM1& p1); \
 	BindReturn m_bind_return_##FUNCTION = NetworkObjectIdentifier::getMessageBindings().bind<PARAM1>(static_cast<int>(MESSAGE), std::bind(&std::remove_pointer<decltype(this)>::type::multicast_##FUNCTION, this, std::placeholders::_1)); \
 	void FUNCTION(const PARAM1& p1) { \
-		NetworkObjectIdentifier::getMessageBindings().multicast(*this, static_cast<int>(MESSAGE), p1); \
+		DataStream data = MessageBindingUtility::Encapsule(p1); \
+		NetworkObjectIdentifier::getMessageBindings().multicast(*this, static_cast<int>(MESSAGE), data); \
+	}
+#define BIND_MULTICAST2(MESSAGE, FUNCTION, PARAM1, PARAM2) \
+	void multicast_##FUNCTION(const PARAM1& p1, const PARAM2& p2); \
+	BindReturn m_bind_return_##FUNCTION = NetworkObjectIdentifier::getMessageBindings().bind<PARAM1, PARAM2>(static_cast<int>(MESSAGE), std::bind(&std::remove_pointer<decltype(this)>::type::multicast_##FUNCTION, this, std::placeholders::_1, std::placeholders::_2)); \
+	void FUNCTION(const PARAM1& p1, const PARAM2& p2) { \
+		DataStream data = MessageBindingUtility::Encapsule(p1, p2); \
+		NetworkObjectIdentifier::getMessageBindings().multicast(*this, static_cast<int>(MESSAGE), data); \
+	}
+#define BIND_MULTICAST3(MESSAGE, FUNCTION, PARAM1, PARAM2, PARAM3) \
+	void multicast_##FUNCTION(const PARAM1& p1, const PARAM2& p2, const PARAM3& p3); \
+	BindReturn m_bind_return_##FUNCTION = NetworkObjectIdentifier::getMessageBindings().bind<PARAM1, PARAM2, PARAM3>(static_cast<int>(MESSAGE), std::bind(&std::remove_pointer<decltype(this)>::type::multicast_##FUNCTION, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3)); \
+	void FUNCTION(const PARAM1& p1, const PARAM2& p2, const PARAM3& p3) { \
+		DataStream data = MessageBindingUtility::Encapsule(p1, p2, p3); \
+		NetworkObjectIdentifier::getMessageBindings().multicast(*this, static_cast<int>(MESSAGE), data); \
+	}
+#define BIND_MULTICAST4(MESSAGE, FUNCTION, PARAM1, PARAM2, PARAM3, PARAM4) \
+	void multicast_##FUNCTION(const PARAM1& p1, const PARAM2& p2, const PARAM3& p3, const PARAM4& p4); \
+	BindReturn m_bind_return_##FUNCTION = NetworkObjectIdentifier::getMessageBindings().bind<PARAM1, PARAM2, PARAM3, PARAM4>(static_cast<int>(MESSAGE), std::bind(&std::remove_pointer<decltype(this)>::type::multicast_##FUNCTION, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3, std::placeholders::_4)); \
+	void FUNCTION(const PARAM1& p1, const PARAM2& p2, const PARAM3& p3, const PARAM4& p4) { \
+		DataStream data = MessageBindingUtility::Encapsule(p1, p2, p3, p4); \
+		NetworkObjectIdentifier::getMessageBindings().multicast(*this, static_cast<int>(MESSAGE), data); \
 	}
 
-#define BIND_OWNER(MESSAGE, FUNCTION, PARAM1) \
+#define BIND_OWNER(MESSAGE, FUNCTION) \
+	void owner_##FUNCTION(); \
+	BindReturn m_bind_return_##FUNCTION = NetworkObjectIdentifier::getMessageBindings().bind(static_cast<int>(MESSAGE), std::bind(&std::remove_pointer<decltype(this)>::type::owner_##FUNCTION, this)); \
+	void FUNCTION() { \
+		DataStream data = MessageBindingUtility::Encapsule(); \
+		NetworkObjectIdentifier::getMessageBindings().owner(*this, static_cast<int>(MESSAGE), data); \
+	}
+#define BIND_OWNER1(MESSAGE, FUNCTION, PARAM1) \
 	void owner_##FUNCTION(const PARAM1& p1); \
 	BindReturn m_bind_return_##FUNCTION = NetworkObjectIdentifier::getMessageBindings().bind<PARAM1>(static_cast<int>(MESSAGE), std::bind(&std::remove_pointer<decltype(this)>::type::owner_##FUNCTION, this, std::placeholders::_1)); \
 	void FUNCTION(const PARAM1& p1) { \
-		NetworkObjectIdentifier::getMessageBindings().owner(*this, static_cast<int>(MESSAGE), p1); \
+		DataStream data = MessageBindingUtility::Encapsule(p1); \
+		NetworkObjectIdentifier::getMessageBindings().owner(*this, static_cast<int>(MESSAGE), data); \
+	}
+#define BIND_OWNER2(MESSAGE, FUNCTION, PARAM1, PARAM2) \
+	void owner_##FUNCTION(const PARAM1& p1, const PARAM2& p2); \
+	BindReturn m_bind_return_##FUNCTION = NetworkObjectIdentifier::getMessageBindings().bind<PARAM1, PARAM2>(static_cast<int>(MESSAGE), std::bind(&std::remove_pointer<decltype(this)>::type::owner_##FUNCTION, this, std::placeholders::_1, std::placeholders::_2)); \
+	void FUNCTION(const PARAM1& p1, const PARAM2& p2) { \
+		DataStream data = MessageBindingUtility::Encapsule(p1, p2); \
+		NetworkObjectIdentifier::getMessageBindings().owner(*this, static_cast<int>(MESSAGE), data); \
+	}
+#define BIND_OWNER3(MESSAGE, FUNCTION, PARAM1, PARAM2, PARAM3) \
+	void owner_##FUNCTION(const PARAM1& p1, const PARAM2& p2, const PARAM3& p3); \
+	BindReturn m_bind_return_##FUNCTION = NetworkObjectIdentifier::getMessageBindings().bind<PARAM1, PARAM2, PARAM3>(static_cast<int>(MESSAGE), std::bind(&std::remove_pointer<decltype(this)>::type::owner_##FUNCTION, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3)); \
+	void FUNCTION(const PARAM1& p1, const PARAM2& p2, const PARAM3& p3) { \
+		DataStream data = MessageBindingUtility::Encapsule(p1, p2, p3); \
+		NetworkObjectIdentifier::getMessageBindings().owner(*this, static_cast<int>(MESSAGE), data); \
+	}
+#define BIND_OWNER4(MESSAGE, FUNCTION, PARAM1, PARAM2, PARAM3, PARAM4) \
+	void owner_##FUNCTION(const PARAM1& p1, const PARAM2& p2, const PARAM3& p3, const PARAM4& p4); \
+	BindReturn m_bind_return_##FUNCTION = NetworkObjectIdentifier::getMessageBindings().bind<PARAM1, PARAM2, PARAM3, PARAM4>(static_cast<int>(MESSAGE), std::bind(&std::remove_pointer<decltype(this)>::type::owner_##FUNCTION, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3, std::placeholders::_4)); \
+	void FUNCTION(const PARAM1& p1, const PARAM2& p2, const PARAM3& p3, const PARAM4& p4) { \
+		DataStream data = MessageBindingUtility::Encapsule(p1, p2, p3, p4); \
+		NetworkObjectIdentifier::getMessageBindings().owner(*this, static_cast<int>(MESSAGE), data); \
 	}

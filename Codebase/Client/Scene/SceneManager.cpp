@@ -782,12 +782,6 @@ void SceneManager::onEvent(const Event* e)
 				m_currentMineralPickup++;
 			}
 			m_mineralPickupTimer.reset();
-
-
-			// send score event
-			DropAmountEvent event;
-			event.minerals = v->nrOfMinerals;
-			event.dispatch();
 		}
 	}
 	if (Event_TerrainDestruction::getEventID() == id) {

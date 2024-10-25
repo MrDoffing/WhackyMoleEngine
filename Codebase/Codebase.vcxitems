@@ -14,7 +14,6 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="$(MSBuildThisFileDirectory)Client\Entities\GameObject\NetworkObjectBindings.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\PlayerClient\I_PlayerEvents.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\PlayerClient\PlayerObject.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Client\Physics\FilterGroups.h" />
