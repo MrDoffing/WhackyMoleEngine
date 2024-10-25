@@ -5,6 +5,103 @@
 #include "AudioController.h"
 #include "TextureRepository.h"
 
+enum Replication {
+	Multicast, // All clients will receive the message. Only the owner may use this.
+	Owner // Only the owner of the object will receive the message.
+};
+
+typedef int BindReturn;
+struct BoundMessage {
+	int msgId = 0;
+	virtual void call(DataStream& data) const = 0;
+};
+template<typename Param1>
+struct BoundMessage_N1 : BoundMessage {
+	std::function<void(Param1)> callback;
+	void call(DataStream& data) const override {
+		Param1 p1;
+		data >> p1;
+		callback(p1);
+	}
+};
+//template<typename Param1, typename Param2>
+//struct BoundMessage_N2 : BoundMessage {
+//	std::function<void(Param1, Param2)> callback;
+//	void call(DataStream& data) const override {
+//		Param1 p1;
+//		Param2 p2;
+//		data >> p1 >> p2;
+//		callback(p1, p2);
+//	}
+//};
+
+struct MessageBindings {
+	std::vector<std::shared_ptr<BoundMessage>> bindings;
+	void forwardMessage(int msgId, DataStream& data) const {
+		for (const auto& binding : bindings) {
+			if (binding->msgId == msgId) {
+				binding->call(data);
+			}
+		}
+	}
+	template<typename Param1>
+	BindReturn bind(int msgId, std::function<void(const Param1&)> callback) {
+		std::shared_ptr<BoundMessage_N1<Param1>> binding = std::make_shared<BoundMessage_N1<Param1>>();
+		binding->msgId = msgId;
+		binding->callback = callback;
+		bindings.push_back(binding);
+		return 0;
+	}
+	//template<typename Param1, typename Param2>
+	//BindReturn bind(int msgId, std::function<void(const Param1&, const Param2&)> callback) {
+	//	BoundMessage_N1<Param1, Param2> binding;
+	//	binding.msgId = msgId;
+	//	binding.callback = callback;
+	//	bindings.push_back(binding);
+	//}
+
+	bool assertHost(const NetworkObjectIdentifier& network) {
+		const bool isHost = network.isHost();
+		assert(isHost);
+		if (!isHost)
+			LOG_WARNING("Remote object tried calling host function!");
+		return !isHost;
+	}
+
+
+	template<typename Param1>
+	void multicast(const NetworkObjectIdentifier& network, int msgId, const Param1& p1) {
+		if (assertHost(network))
+			return;
+
+		DataStream params;
+		params << p1;
+
+		ObjectMessage msg = network.createInternalMessage((int)-1, ClientToServer::Clients);
+		msg << msgId;
+		msg.append(params.getDataPtr(), params.getDataSize());
+		msg.send();
+
+		forwardMessage(msgId, params);
+	}
+	//template<typename Param1, typename Param2>
+	//void multicast(const NetworkObjectIdentifier& network, int msgId, const Param1& p1, const Param2& p2) {
+	//	if (assertHost(network))
+	//		return;
+
+	//	DataStream params;
+	//	params << p1;
+	//	params << p2;
+
+	//	ObjectMessage msg = network.createInternalMessage((int)-1, ClientToServer::Clients);
+	//	msg << msgId;
+	//	msg.append(params.getDataPtr(), params.getDataSize());
+	//	msg.send();
+
+	//	forwardMessage(msgId, params);
+	//}
+};
+
 #define NR_OF_MINERALS_PER_PLAYER 60
 
 class Mineral : public GameObject
@@ -13,6 +110,7 @@ private:
 	enum class Message {
 		Init,
 		Damage,
+		Replicator
 	};
 	struct ObjectBufferData
 	{
@@ -49,6 +147,8 @@ private:
 		int colorIdx = -1;
 	} m_editProperties;
 
+	MessageBindings m_messageBindings;
+
 private:
 	void fillPipelineInstances();
 	void initConstantBuffer();
@@ -62,7 +162,7 @@ protected:
 	void _update(double dt) override;
 
 	void onInternalMessage(int type, DataStream& message) override;
-	
+
 	void setMaxHealth(float health);
 	void setMineralShardDropCount(int dropCount);
 	float getMaxHealth() const;
@@ -116,6 +216,16 @@ public:
 		float damage = 0.f;
 	};
 	void init(const InitParams& params);
+
+	// Multicast test
+	void onMessage_init(const InitParams& params) {
+		LOG_MESSAGE("called multicast_onMessage_init");
+		init(params);
+	}
+	BindReturn m_bind_msg = m_messageBindings.bind<InitParams>((int)Message::Init, std::bind(&Mineral::onMessage_init, this, std::placeholders::_1));
+	void multicast_onMessage_init(const InitParams& params) {
+		m_messageBindings.multicast(*this, (int)Message::Init, params);
+	}
 
 	void imgui_edit() override;
 };

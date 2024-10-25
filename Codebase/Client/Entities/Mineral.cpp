@@ -183,6 +183,9 @@ void Mineral::onInternalMessage(int type, DataStream& message)
 		message >> damage;
 		takeDamage(damage, true);
 		break;
+	case Mineral::Message::Replicator: {
+		m_messageBindings.forwardMessage(type, message);
+	}	break;
 	}
 }
 
