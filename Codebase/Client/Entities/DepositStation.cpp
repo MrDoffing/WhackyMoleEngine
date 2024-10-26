@@ -400,6 +400,8 @@ void DepositStation::multicast_onMoveStation(const float3& position)
 
 	m_active = true;
 
+	m_stationInventory = 0; // reset
+
 	setTargetPosition(position);
 	initSpotLights();
 
