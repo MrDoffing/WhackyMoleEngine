@@ -9,6 +9,7 @@
 #include "MineralDrop.h"
 #include "Powerup.h"
 #include "Worm.h"
+#include "DepositStation.h"
 #include "MineralHotspot.h"
 #include "ClusterBomb.h"
 #include "DetonableSticky.h"
@@ -173,6 +174,9 @@ std::shared_ptr<GameObject> Scene::createObjectFromNetworkClass(NetworkClass net
 		break;
 	case NetworkClass::NOT_Powerup:
 		obj = std::make_shared<Powerup>();
+		break;
+	case NetworkClass::NOT_DepositStation:
+		obj = std::make_shared<DepositStation>();
 		break;
 	case NetworkClass::NOT_Bomb:
 		obj = std::make_shared<Dynamite>();

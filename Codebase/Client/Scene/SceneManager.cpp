@@ -190,9 +190,16 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 	std::ranges::for_each(*m_scene.getGameObjects<DecorationObject>(), lamdaMarkForDeletion);
 
 	// Create the deposit stations
-	int nrOfStations = nrOfPlayers > 3 ? 2 : 1;
-	for (size_t i = 0; i < nrOfStations; i++)
-		m_scene.addGameObject(std::make_shared<DepositStation>(float3(-5.0f), m_scene.m_mc->getScale().y, (int)i));
+	if (Client::getInstance()->getGameConnectionType() == GameConnectionType::Host) { // only host should spawn deposit stations
+		int nrOfStations = nrOfPlayers > 3 ? 2 : 1;
+		for (size_t i = 0; i < nrOfStations; i++) {
+			std::shared_ptr<GameObject> obj = m_scene.createNetworkGameObject(Scene::NetworkClass::NOT_DepositStation, float3(-5.0f));
+			DepositStation* station = static_cast<DepositStation*>(obj.get());
+			float mapHeight = m_scene.m_mc->getScale().y;
+			int stationIndex = (int)i;
+			station->init(mapHeight, stationIndex);
+		}
+	}
 
 	const std::vector<float3> spawningLocations = m_scene.m_mc->getPlayerSpawnPositions();
 	m_scene.getPlayer().setPosition(spawningLocations.at(spawnIndex % spawningLocations.size()));

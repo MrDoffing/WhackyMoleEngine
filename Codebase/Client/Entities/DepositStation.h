@@ -9,6 +9,7 @@
 class DepositStation : public GameObject , public EventListener
 {
 private:
+	bool m_isInitialized = false;
 	bool m_withinDistance;
 	DrawableMesh m_mesh;
 	float3 m_color;
@@ -115,7 +116,9 @@ public:
 
 	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 
-	DepositStation(float3 position = float3(0.0f, 0.0f, 0.0f), float levelHeight = 20.f, int stationId = -1);
+	BIND_MULTICAST2(init, float, int); // init: mapHeight, stationId
+
+	DepositStation();
 	~DepositStation();
 };
 

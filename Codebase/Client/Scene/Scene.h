@@ -36,6 +36,7 @@ public:
 		NOT_Shard,
 		NOT_PowerupBox,
 		NOT_Powerup,
+		NOT_DepositStation,
 		NOT_Bomb,
 		NOT_ClusterBomb,
 		NOT_DetonableSticky,

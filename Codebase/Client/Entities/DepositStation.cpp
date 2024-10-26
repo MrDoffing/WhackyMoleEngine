@@ -367,7 +367,7 @@ void DepositStation::_draw(const float4x4& matrix)
 	}
 }
 
-DepositStation::DepositStation(float3 position, float mapHeight, int stationId) : GameObject(Identifier::GetClassID<DepositStation>(), PhysicsType::Static, false)
+DepositStation::DepositStation() : GameObject(Identifier::GetClassID<DepositStation>(), PhysicsType::Static, false)
 {
 	EventListener::attach<GameOverEvent>();
 
@@ -386,20 +386,6 @@ DepositStation::DepositStation(float3 position, float mapHeight, int stationId) 
 
 	m_stationRadius = 1.0f;
 	m_animationTime = 0.f;
-	this->setPosition(position);
-	initSpotLights();
-	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
-	physx::PxFilterData queryFilterData(FilterGroups::GROUP0 | FilterGroups::GROUP1, 0, 0, 0);
-	attachBox(float3(0.0f, 0.14f, 0.0f), DirectX::SimpleMath::Quaternion(), float3(0.15f, 0.17f, 0.15f), float3(0.5f, 0.5f, 0.1f), filterData, queryFilterData);
-
-	m_mapHeight = mapHeight;
-	m_stationId = stationId;
-
-	DepositActiveEvent UIevent;
-	UIevent.stationId = this->getStationId();
-	UIevent.active = false;
-	UIevent.inactiveDuration = m_inactiveDuration;
-	UIevent.dispatch();
 }
 
 DepositStation::~DepositStation()
@@ -474,6 +460,9 @@ DirectX::BoundingBox DepositStation::getLocalBoundingBox() const
 
 void DepositStation::_update(double dt)
 {
+	if (!m_isInitialized)
+		return;
+
 	if (isHost()) {
 		if (!m_active)
 		{
@@ -646,4 +635,25 @@ void DepositStation::onEvent(const Event* e)
 		if (m_active && isHost())
 			closeStation();
 	}
+}
+
+void DepositStation::multicast_init(const float& mapHeight, const int& stationId)
+{
+	m_isInitialized = true;
+
+	m_mapHeight = mapHeight;
+	m_stationId = stationId;
+
+	DepositActiveEvent UIevent;
+	UIevent.stationId = this->getStationId();
+	UIevent.active = false;
+	UIevent.inactiveDuration = m_inactiveDuration;
+	UIevent.dispatch();
+
+	initSpotLights();
+
+	// Set hitbox
+	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
+	physx::PxFilterData queryFilterData(FilterGroups::GROUP0 | FilterGroups::GROUP1, 0, 0, 0);
+	attachBox(float3(0.0f, 0.14f, 0.0f), DirectX::SimpleMath::Quaternion(), float3(0.15f, 0.17f, 0.15f), float3(0.5f, 0.5f, 0.1f), filterData, queryFilterData);
 }
