@@ -271,12 +271,14 @@ void MineralShard::_update(double dt)
 
 			// Handle claim logic
 			{
-				const std::vector<ECS_Entity*>& players = getScene()->getECSEntitiesWithComponent<I_Player>();
-				for (size_t i = 0; i < players.size(); i++)
+				const auto& playerStates = *getScene()->getGameObjects<PlayerState>();
+				for (std::shared_ptr<PlayerState> playerState : playerStates)
 				{
-					I_Player* player = players[i]->getComponent<I_Player>();
-					GameObject* object = (player ? player->getGameObject() : nullptr);
-					attemptToClaimForPlayer(player, object->getPosition());
+					if (playerState->isInitialized()) {
+						I_Player* player = playerState.get();
+						GameObject* object = playerState->getPlayerObject();
+						attemptToClaimForPlayer(player, object->getPosition());
+					}
 				}
 			}
 		}

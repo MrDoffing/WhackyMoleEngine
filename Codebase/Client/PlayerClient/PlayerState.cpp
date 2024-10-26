@@ -206,7 +206,7 @@ void PlayerState::resetRegen()
 	}
 }
 
-GameObject* PlayerState::getGameObject() const
+PlayerObject* PlayerState::getPlayerObject() const
 {
 	return m_playerObject;
 }

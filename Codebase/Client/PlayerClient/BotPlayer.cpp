@@ -274,18 +274,22 @@ void BotPlayer::evaluateGoal()
 
 		// Enemy classes: BotPlayer, EnemyPlayer, PlayerClient
 
-		const std::vector<ECS_Entity*>& players = getScene()->getECSEntitiesWithComponent<I_Player>();
-		for (size_t i = 0; i < players.size(); i++)
+		const auto& playerStates = *getScene()->getGameObjects<PlayerState>();
+		for (auto playerState : playerStates)
 		{
-			I_Player* player = players[i]->getComponent<I_Player>();
-			GameObject* playerObject = (player ? player->getGameObject() : nullptr);
-			if (!player->isAlive() || player == static_cast<I_Player*>(this))
+			if (!playerState->isInitialized())
 				continue;
-			float distance = (playerObject->getPosition() - getBodyPosition()).Length();
+
+			I_Player& player = *playerState;
+			GameObject& playerObject = *playerState->getPlayerObject();
+			const bool isLocalPlayer = (player.getClientId() == getClientId());
+			if (!player.isAlive() || isLocalPlayer)
+				continue;
+			float distance = (playerObject.getPosition() - getBodyPosition()).Length();
 			float botHealthNorm = getHealth() / getMaxHealth();
 			int botBagScore = getBagScore();
-			float enemyHealthNorm = player->getHealth() / player->getMaxHealth();
-			int enemyBagScore = player->getBagScore();
+			float enemyHealthNorm = player.getHealth() / player.getMaxHealth();
+			int enemyBagScore = player.getBagScore();
 
 			float distanceFactor = scoreParam_enemyDistFactor * pow(scoreParam_distExp, -distance); // negative exponential value (less score the further away it is)
 
@@ -309,14 +313,14 @@ void BotPlayer::evaluateGoal()
 				GoalOption fightOption;
 				fightOption.state = BotState::HuntingPlayer;
 				fightOption.score = fightScore;
-				fightOption.targetInstanceId = playerObject->getID();
+				fightOption.targetInstanceId = playerObject.getID();
 				evaluateOption(fightOption, goalOptions);
 			}
 			{ // evaluate flee option
 				GoalOption fleeOption;
 				fleeOption.state = BotState::FleePlayer;
 				fleeOption.score = fleeScore;
-				fleeOption.targetInstanceId = playerObject->getID();
+				fleeOption.targetInstanceId = playerObject.getID();
 				evaluateOption(fleeOption, goalOptions);
 			}
 		}
@@ -507,12 +511,11 @@ void BotPlayer::updateState(double dt)
 		break;
 	}
 	case BotState::HuntingPlayer: {
-		ECS_Entity* playerEntity = getECSEntity(m_targetGoal.targetInstanceId);
-		I_Player* playerTarget = playerEntity->getComponent<I_Player>();
-		target = (playerTarget ? playerTarget->getGameObject() : nullptr);
-		if (playerTarget == nullptr)
+		PlayerObject* playerObject = getPlayerObject(m_targetGoal.targetInstanceId);
+		target = playerObject;
+		if (playerObject == nullptr)
 			changeState_idle();
-		else if (!playerTarget->isAlive()) // if is dead
+		else if (!playerObject->isAlive()) // if is dead
 			changeState_idle();
 		else {
 			float3 targetPosition = target->getPosition();
@@ -535,7 +538,7 @@ void BotPlayer::updateState(double dt)
 							// damage player
 							float3 knockback = targetPosition - getPosition();
 							knockback.Normalize();
-							playerTarget->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe, knockback * m_pickaxeKnockBackStrength);
+							playerObject->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe, knockback * m_pickaxeKnockBackStrength);
 							// use pickaxe
 							usePickaxe();
 						}
@@ -566,10 +569,9 @@ void BotPlayer::updateState(double dt)
 		break;
 	}
 	case BotState::FleePlayer: {
-		ECS_Entity* playerEntity = getECSEntity(m_targetGoal.targetInstanceId);
-		I_Player* playerTarget = playerEntity->getComponent<I_Player>();
-		target = (playerTarget ? playerTarget->getGameObject() : nullptr);
-		if (playerTarget == nullptr)
+		PlayerObject* playerObject = getPlayerObject(m_targetGoal.targetInstanceId);
+		target = playerObject;
+		if (playerObject == nullptr)
 			changeState_idle();
 		else {
 			float3 targetPosition = target->getPosition();
@@ -591,7 +593,7 @@ void BotPlayer::updateState(double dt)
 						// damage player
 						float3 knockback = targetPosition - getPosition();
 						knockback.Normalize();
-						playerTarget->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe, knockback * m_pickaxeKnockBackStrength);
+						playerObject->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe, knockback * m_pickaxeKnockBackStrength);
 						// use pickaxe
 						usePickaxe();
 					}
@@ -1016,13 +1018,13 @@ void BotPlayer::move(float3 dir, float dt, physx::PxControllerFilters filter)
 	setPosition(newPosition);
 }
 
-ECS_Entity* BotPlayer::getECSEntity(InstanceID instanceId)
+PlayerObject* BotPlayer::getPlayerObject(InstanceID instanceId)
 {
-	const std::vector<ECS_Entity*>& players = getScene()->getECSEntitiesWithComponent<I_Player>();
-	for (size_t i = 0; i < players.size(); i++)
+	const auto& players = getScene()->getECSEntitiesWithComponent<PlayerObject>();
+	for (auto player : players)
 	{
-		if (players[i]->getComponent<I_Player>()->getGameObject()->getID() == instanceId) {
-			return players[i];
+		if (player->getComponent<PlayerObject>()->getID() == instanceId) {
+			return player->getComponent<PlayerObject>();
 		}
 	}
 	return nullptr;

@@ -1,7 +1,7 @@
 #pragma once
 #include "NetworkUtility.h"
 
-class GameObject;
+class PlayerObject;
 
 class I_Player {
 private:
@@ -9,7 +9,7 @@ private:
 protected:
 
 public:
-	virtual GameObject* getGameObject() const = 0;
+	virtual PlayerObject* getPlayerObject() const = 0;
 	virtual ClientID getClientId() const = 0;
 	virtual float getMaxHealth() const = 0;
 	virtual float getHealth() const = 0;
@@ -36,7 +36,7 @@ protected:
 
 public:
 
-	GameObject* getGameObject() const override { return (m_player ? m_player->getGameObject() : nullptr); }
+	PlayerObject* getPlayerObject() const override { return (m_player ? m_player->getPlayerObject() : nullptr); }
 	ClientID getClientId() const override { return (m_player ? m_player->getClientId() : CLIENT_ID_NULL); }
 	float getMaxHealth() const override { return (m_player ? m_player->getMaxHealth() : 0); }
 	float getHealth() const override { return (m_player ? m_player->getHealth() : 0); }

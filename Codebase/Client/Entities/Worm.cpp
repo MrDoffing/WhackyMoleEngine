@@ -235,7 +235,7 @@ void Worm::evaluateGoal()
 		// get hunted player position
 		float3 position;
 		if (m_state == WormState::HuntingPlayer && m_targetPlayer)
-			position = m_targetPlayer->getGameObject()->getPosition();
+			position = m_targetPlayer->getPlayerObject()->getPosition();
 		else
 			validAggro = false;
 		// check if within sensing range
@@ -249,15 +249,14 @@ void Worm::evaluateGoal()
 		return; // wait until finished eating shard (or if aggro)
 
 	WormState desiredWormState = Idle;
-	I_Player* targetPlayer = nullptr;
+	PlayerObject* targetPlayer = nullptr;
 	std::shared_ptr<MineralShard> targetShard;
 	float bestScore = 0;
 	// players
-	const std::vector<ECS_Entity*>& players = getScene()->getECSEntitiesWithComponent<I_Player>();
-	for (const auto& playerEntity : players) {
-		I_Player* player = playerEntity->getComponent<I_Player>();
-		GameObject* playerObj = player->getGameObject();
-		if (playerObj) {
+	const auto& playerStates = *getScene()->getGameObjects<PlayerState>();
+	for (auto playerState : playerStates) {
+		if (playerState->isInitialized()) {
+			PlayerObject* playerObj = playerState->getPlayerObject();
 			float3 position = playerObj->getPosition();
 			float distance = (position - getPosition()).Length();
 			float3 groundPosition;
@@ -266,13 +265,13 @@ void Worm::evaluateGoal()
 				onReachablePosition(position, groundPosition));
 			if (validPosition)
 			{
-				int mineralCount = player->getBagScore();
+				int mineralCount = playerObj->getBagScore();
 				float score = calcScore(position, mineralCount);
 				if (score != -1 && score > bestScore)
 				{
 					bestScore = score;
 					desiredWormState = WormState::HuntingPlayer;
-					targetPlayer = player;
+					targetPlayer = playerObj;
 				}
 			}
 		}
@@ -559,7 +558,7 @@ void Worm::changeState_shard(std::shared_ptr<MineralShard> shard)
 	m_targetShard->markAsBugTarget(true);
 }
 
-void Worm::changeState_player(I_Player* player)
+void Worm::changeState_player(PlayerObject* player)
 {
 	changeState(WormState::HuntingPlayer);
 	m_targetPlayer = player;
@@ -827,7 +826,7 @@ void Worm::_update(double dt)
 				break;
 			}
 			case Worm::HuntingPlayer: {
-				float3 target = (m_state == HuntingPlayer ? m_targetPlayer->getGameObject()->getPosition() : getScene()->getPlayer().getPosition());
+				float3 target = (m_state == HuntingPlayer ? m_targetPlayer->getPlayerObject()->getPosition() : getScene()->getPlayer().getPosition());
 				float distance = (target - getPosition()).Length();
 				bool withinAttackRange = (distance < m_attackingRange);
 				if (withinAttackRange)
@@ -1116,14 +1115,16 @@ void Worm::aggroOnPlayer(ClientID clientId)
 		return; // already hunting target
 
 	// check enemies
-	const std::vector<ECS_Entity*>& players = getScene()->getECSEntitiesWithComponent<I_Player>();
-	for (const auto& playerEntity : players) {
-		I_Player* player = playerEntity->getComponent<I_Player>();
-		if (player->getClientId() == clientId)
-		{
-			changeState_player(player);
-			m_aggro = true;
-			break;
+	const auto& playerStates = *getScene()->getGameObjects<PlayerState>();
+	for (auto playerState : playerStates) {
+		if (playerState->isInitialized()) {
+			PlayerObject* player = playerState->getPlayerObject();
+			if (player->getClientId() == clientId)
+			{
+				changeState_player(player);
+				m_aggro = true;
+				break;
+			}
 		}
 	}
 }

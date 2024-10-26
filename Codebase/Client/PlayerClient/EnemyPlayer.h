@@ -81,6 +81,14 @@ private:
 	// Event System
 	void onEvent(const Event* e);
 
+	/* I_PlayerEvents Interface */
+	void onHealthChanged(float previousHealth) override;
+	void onBagChanged(int previousBag)  override {}
+	void onBankChanged(int previousBank) override {}
+	void onDeath() override {}
+	void onRespawn() override {}
+	void onRegenerate(bool isStarting) override {}
+
 public:
 	EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health, bool isTeammate);
 	~EnemyPlayer();
@@ -112,12 +120,4 @@ public:
 	void setColor(float3 color);
 	float3 getColor() const;
 	std::wstring getPlayerName() const;
-
-	/* I_PlayerEvents Interface */
-	void onHealthChanged(float previousHealth) override;
-	void onBagChanged(int previousBag)  override {}
-	void onBankChanged(int previousBank) override {}
-	void onDeath() override {}
-	void onRespawn() override {}
-	void onRegenerate(bool isStarting) override {}
 };

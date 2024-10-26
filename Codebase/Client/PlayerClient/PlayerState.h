@@ -90,7 +90,7 @@ public: /* FUNCTION */
 	void syncDepositEffect(bool enabled, float3 target);
 
 	/* IPlayer Interface */
-	GameObject* getGameObject() const override;
+	PlayerObject* getPlayerObject() const override;
 	ClientID getClientId() const override;
 	float getMaxHealth() const override;
 	float getHealth() const override;

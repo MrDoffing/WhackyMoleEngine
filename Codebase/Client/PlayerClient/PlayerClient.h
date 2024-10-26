@@ -149,12 +149,20 @@ private:
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxController& controller) override;
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxObstacle& obstacle) override;
 
-	DirectX::BoundingBox getLocalBoundingBox() const override;
 
+	/* I_PlayerEvents Interface */
+	void onHealthChanged(float previousHealth) override;
+	void onBagChanged(int previousBag)  override;
+	void onBankChanged(int previousBank) override;
+	void onDeath() override;
+	void onRespawn() override;
+	void onRegenerate(bool isStarting) override;
 
 public:
 	PlayerClient();
 	~PlayerClient();
+
+	DirectX::BoundingBox getLocalBoundingBox() const override;
 
 	PlayerState* getPlayerState() const { return m_playerState; }
 
@@ -183,12 +191,4 @@ public:
 
 	// Character Controller Interface
 	bool isJumping() const override; // Returns true if jumped current frame, false otherwise.
-
-	/* I_PlayerEvents Interface */
-	void onHealthChanged(float previousHealth) override;
-	void onBagChanged(int previousBag)  override;
-	void onBankChanged(int previousBank) override;
-	void onDeath() override;
-	void onRespawn() override;
-	void onRegenerate(bool isStarting) override;
 };

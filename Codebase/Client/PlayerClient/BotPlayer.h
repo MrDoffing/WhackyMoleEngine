@@ -255,7 +255,7 @@ private:
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxObstacle& obstacle) override;
 	void move(float3 dir, float dt, physx::PxControllerFilters filter = physx::PxControllerFilters());
 
-	ECS_Entity* getECSEntity(InstanceID instanceId);
+	PlayerObject* getPlayerObject(InstanceID instanceId);
 
 	// bomb throw sim
 	static bool calcThrowToTarget(float3 sourcePosition, float3 targetPosition, float impulse, float3& velocity_out, float& time_out);
@@ -263,6 +263,14 @@ private:
 	bool checkThrowObstruction(float3 position, float3 velocity, float collisionTime) const;
 	// Updates logic of throwing bomb at target (if defined)
 	void updateBombThrowAtTarget();
+
+	/* I_PlayerEvents Interface */
+	void onHealthChanged(float previousHealth) override;
+	void onBagChanged(int previousBag)  override {}
+	void onBankChanged(int previousBank) override {}
+	void onDeath() override;
+	void onRespawn() override;
+	void onRegenerate(bool isStarting) override {}
 
 public:
 	std::string getName() const;
@@ -280,14 +288,6 @@ public:
 	void onInitilization() override;
 
 	void imgui_properties();
-
-	/* I_PlayerEvents Interface */
-	void onHealthChanged(float previousHealth) override;
-	void onBagChanged(int previousBag)  override {}
-	void onBankChanged(int previousBank) override {}
-	void onDeath() override;
-	void onRespawn() override;
-	void onRegenerate(bool isStarting) override {}
 
 	BotPlayer(ClientID clientId = CLIENT_ID_NULL, std::string name = "", float3 color = float3::One);
 };

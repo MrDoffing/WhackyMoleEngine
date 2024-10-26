@@ -161,7 +161,7 @@ private:
 	bool m_aggro = false;
 
 	std::shared_ptr<MineralShard> m_targetShard;
-	I_Player* m_targetPlayer = nullptr;
+	PlayerObject* m_targetPlayer = nullptr;
 	ClientID m_targetClientId = CLIENT_ID_NULL;
 
 	const float m_eatTime = 1.5f; // time in seconds to eat mineral
@@ -229,7 +229,7 @@ private:
 	void changeState_idle();
 	void changeState_shard(std::shared_ptr<MineralShard> shard);
 	void changeState_host();
-	void changeState_player(I_Player* player);
+	void changeState_player(PlayerObject* player);
 
 	float calcScore(float3 position, int mineralValue);
 

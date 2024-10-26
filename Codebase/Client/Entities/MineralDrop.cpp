@@ -45,18 +45,20 @@ void MineralDrop::_update(double dt)
 
 	if (isHost()) {
 		// Check if player is close enough to pick up the mineral drop
-		const std::vector<ECS_Entity*>& entities = scene.getECSEntitiesWithComponent<I_Player>();
-		for (ECS_Entity* entity : entities)
+		const auto& playerStates = *scene.getGameObjects<PlayerState>();
+		for (std::shared_ptr<PlayerState> playerState : playerStates)
 		{
-			I_Player& player = *entity->getComponent<I_Player>();
-			GameObject& playerObj = *player.getGameObject();
-			float distance = (playerObj.getPosition() - getPosition()).Length();
-			if (player.isAlive() && distance < PICKUP_RANGE)
-			{
-				// Player is close enough to pick up the mineral drop
-				player.giveBagScore(m_minerals);
-				playPickupSound();
-				markForDeletion();
+			if (playerState->isInitialized()) {
+				I_Player& player = *playerState.get();
+				GameObject& playerObj = *playerState->getPlayerObject();
+				float distance = (playerObj.getPosition() - getPosition()).Length();
+				if (player.isAlive() && distance < PICKUP_RANGE)
+				{
+					// Player is close enough to pick up the mineral drop
+					player.giveBagScore(m_minerals);
+					playPickupSound();
+					markForDeletion();
+				}
 			}
 		}
 	}
