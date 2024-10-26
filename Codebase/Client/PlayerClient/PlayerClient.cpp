@@ -844,7 +844,7 @@ void PlayerClient::onBagChanged(int previousBag)
 {
 	// send score event
 	DropAmountEvent event;
-	event.minerals = previousBag - getBagScore();
+	event.minerals = getBagScore() - previousBag;
 	event.dispatch();
 
 	sendMineralsToHUD();
