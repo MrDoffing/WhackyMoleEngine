@@ -412,8 +412,23 @@ void DepositStation::multicast_onMoveStation(const float3& position)
 		return;
 	Scene& scene = *getScene();
 
+	m_active = true;
+
 	setTargetPosition(position);
 	initSpotLights();
+
+	MoveDepositStation ev;
+	ev.stationId = this->getStationId();
+	ev.dispatch();
+
+	DepositActiveEvent UIevent;
+	UIevent.stationId = this->getStationId();
+	UIevent.active = true;
+	UIevent.dispatch();
+
+	m_depositAvailableSound.play();
+
+	startActiveAnimation();
 
 	scene.m_mc->damageCylinder(position - float3(0, 0.01f, 0), 1, 1);
 }
@@ -459,28 +474,30 @@ DirectX::BoundingBox DepositStation::getLocalBoundingBox() const
 
 void DepositStation::_update(double dt)
 {
-	if (!m_active)
-	{
-		m_inactiveTimer += dt;
-
-		if (m_inactiveTimer > m_inactiveDuration)
+	if (isHost()) {
+		if (!m_active)
 		{
-			m_active = true;
+			m_inactiveTimer += dt;
 
-			MoveDepositStation ev;
-			ev.stationId = this->getStationId();
-			ev.dispatch();
+			if (m_inactiveTimer > m_inactiveDuration)
+			{
+				m_active = true;
 
-			moveStation();
+				MoveDepositStation ev;
+				ev.stationId = this->getStationId();
+				ev.dispatch();
 
-			m_depositAvailableSound.play();
+				moveStation();
 
-			DepositActiveEvent UIevent;
-			UIevent.stationId = this->getStationId();
-			UIevent.active = true;
-			UIevent.dispatch();
+				m_depositAvailableSound.play();
 
-			startActiveAnimation();
+				DepositActiveEvent UIevent;
+				UIevent.stationId = this->getStationId();
+				UIevent.active = true;
+				UIevent.dispatch();
+
+				startActiveAnimation();
+			}
 		}
 	}
 
