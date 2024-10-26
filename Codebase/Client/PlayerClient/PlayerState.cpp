@@ -169,7 +169,7 @@ void PlayerState::setBank(int score)
 		msg << m_data.scoreBank;
 		msg.send();
 		if (previousBank != m_data.scoreBank)
-			onBagChanged(previousBank);
+			onBankChanged(previousBank);
 	}
 }
 

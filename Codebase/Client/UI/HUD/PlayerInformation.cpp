@@ -634,8 +634,14 @@ void PlayerInformation::clearEntries()
 
 void PlayerInformation::inventoryChange(int change, float timer)
 {
-	m_pickUpChange = (change > 0 && m_pickUpTimer > 0.0f) ? m_pickUpChange + change : change;
-
+	if (m_pickUpTimer > 0.f && m_pickUpChange > 0 && change > 0)
+		m_pickUpChange += change; // positive change
+	else if (m_pickUpTimer > 0.f && m_pickUpChange < 0 && change < 0)
+		m_pickUpChange += change; // negative change
+	else {
+		m_pickUpChange = change; // set change
+	}
+	
 	m_pickUpTimer = timer;
 	m_pickUpTimer2 = 0.0f;
 	m_pickUpText.setOpacity(1.0f);
