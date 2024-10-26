@@ -10,12 +10,6 @@
 class Mineral : public GameObject
 {
 private:
-	enum class Message {
-		Init,
-		Damage,
-		OnDamage,
-		OnDeath
-	};
 	struct ObjectBufferData
 	{
 		float4 cb_color;
@@ -84,8 +78,8 @@ protected:
 	void doDeathParticles();
 	void doHitSound();
 
-	BIND_MULTICAST(Message::OnDeath, onDeath);
-	BIND_MULTICAST1(Message::OnDamage, onDamage, float);
+	BIND_MULTICAST(onDeath);
+	BIND_MULTICAST1(onDamage, float);
 
 public:
 	Mineral();
@@ -97,7 +91,7 @@ public:
 
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
-	BIND_OWNER2(Message::Damage, takeDamage, float, ClientID);
+	BIND_OWNER2(takeDamage, float, ClientID);
 
 	float3 getColor() const;
 	PointLight& getLight();
@@ -119,7 +113,7 @@ public:
 		size_t setIndex = 0;
 		float damage = 0.f;
 	};
-	BIND_MULTICAST1(Message::Init, init, InitParams);
+	BIND_MULTICAST1(init, InitParams);
 
 	void imgui_edit() override;
 };

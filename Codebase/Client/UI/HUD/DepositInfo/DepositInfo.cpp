@@ -31,7 +31,7 @@ void DepositInfo::update(double dt)
 {
 	for (auto &si : m_stationIcons)
 	{
-		if (si.second.inactiveTimer > 0.0 && (Client::getInstance()->m_gameState == ClientGameState::inGame || Client::getInstance()->m_gameState == ClientGameState::offline))
+		if (si.second.inactiveTimer > 0.0)
 		{
 			si.second.inactiveTimer -= dt;
 			si.second.inventoryText->setText(std::to_wstring(int(ceil(si.second.inactiveTimer))));

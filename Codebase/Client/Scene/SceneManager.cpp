@@ -355,42 +355,6 @@ float3 SceneManager::calcDynamitePos()
 	return dynamitePos;
 }
 
-void SceneManager::moveDepositStation(int stationId)
-{
-	callSrand();
-
-	const std::vector<std::shared_ptr<DepositStation>>* depos = m_scene.getGameObjects<DepositStation>();
-
-	for (std::shared_ptr<DepositStation> d : *depos)
-	{
-		if (d->getStationId() == stationId)
-		{
-			// Find position in cave
-			float3 pos;
-			float3 scale = m_scene.m_mc->getScale();
-			do
-			{
-				pos = RandomFloat3(0.1f, 0.9f) * scale;
-			} while (m_scene.m_mc->isInGround(pos));
-
-
-			float3 forward = float3(0.f, -1.f, 0.f);
-			float rayDistance = 10.f;
-			float3 intersectionPoint, intersectionNormal;
-
-			bool groundSpotFound = m_scene.m_mc->raycast(pos, forward, rayDistance, intersectionPoint, intersectionNormal);
-			if (groundSpotFound)
-				pos = intersectionPoint;
-			else
-				ErrorLogger::logWarning("Could not place deposit station on ground");
-
-			d->setTargetPosition(pos - float3(0, 0.09f, 0));
-			d->initSpotLights();
-			m_scene.m_mc->damageCylinder(pos - float3(0, 0.1f, 0), 1, 1);
-		}
-	}
-}
-
 void SceneManager::drawUI_textAboveHeads()
 {
 	Camera& camera = Graphics::getInstance()->getActiveCamera();
@@ -744,9 +708,7 @@ SceneManager::SceneManager()
 	attach<PlayerDeadEvent>();
 	attach<Event_ClaimedPowerupShard>();
 	attach<Event_TerrainDestruction>();
-	attach<CloseDepositStation>();
 	attach<MoveDepositStation>();
-	attach<DepositInfoEvent>();
 	attach<HotspotSpawnedEvent>();
 	attach<Event_PickedUpPowerup>();
 
@@ -808,33 +770,10 @@ void SceneManager::onEvent(const Event* e)
 			}
 		}
 	}
-	if (CloseDepositStation::getEventID() == id)
-	{
-		const CloseDepositStation* data = static_cast<const CloseDepositStation*>(e);
-		const std::vector<std::shared_ptr<DepositStation>>* depos = m_scene.getGameObjects<DepositStation>();
-
-		for (std::shared_ptr<DepositStation> d : *depos)
-		{
-			if (d->getStationId() == data->stationId)
-				d->closeStation();
-		}
-	}
 	if (MoveDepositStation::getEventID() == id)
 	{
 		const MoveDepositStation* data = static_cast<const MoveDepositStation*>(e);
-		moveDepositStation(data->stationId);
 		m_stationLocaliser.showStation(data->stationId);
-	}
-	if (DepositInfoEvent::getEventID() == id)
-	{
-		const DepositInfoEvent* data = static_cast<const DepositInfoEvent*>(e);
-		const std::vector<std::shared_ptr<DepositStation>>* depos = m_scene.getGameObjects<DepositStation>();
-
-		for (std::shared_ptr<DepositStation> d : *depos)
-		{
-			if (d->getStationId() == data->stationId)
-				d->updateInventory(data->stationInventory, data->stationCapacity);
-		}
 	}
 	if (HotspotSpawnedEvent::getEventID() == id)
 	{

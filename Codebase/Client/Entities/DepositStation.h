@@ -16,7 +16,7 @@ private:
 	int m_stationId = -1; // Unique ID for each bank in a match. Used for network stuff.
 
 	int m_stationInventory = 0;
-	int m_stationCapacity = 40; //Will be overwritten by server at first deposit.
+	const int m_stationCapacity = 20;
 	float m_stationRadius;
 
 	const float m_minDepositRate = 0.4f; // Inital interval between deposits in seconds
@@ -92,24 +92,30 @@ private:
 	void _update(double dt) override;
 	void onEvent(const Event* e);
 	void spawnPlatform();
+
+	BIND_MULTICAST1(onInventoryChange, int);
+	BIND_OWNER2(depositScore, int, ClientID);
+
+	BIND_MULTICAST(closeStation);
+
+	BIND_MULTICAST1(onMoveStation, float3);
+	void moveStation();
+
 public:
-	DepositStation(float3 position = float3(0.0f, 0.0f, 0.0f), float levelHeight = 20.f, int stationId = -1);
-	~DepositStation();
+	DirectX::BoundingBox getLocalBoundingBox() const override;
 
 	void initSpotLights();
 	void updateSpotLightsPosition();
 	
-	DirectX::BoundingBox getLocalBoundingBox() const override;
-	
 	bool getActive() const;
 	int getStationId() const;
 
-	void closeStation();
-	void updateInventory(int inventory, int capacity);
 	std::wstring getInventoryPercentage();
 	void setTargetPosition(float3 target);
 
 	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 
+	DepositStation(float3 position = float3(0.0f, 0.0f, 0.0f), float levelHeight = 20.f, int stationId = -1);
+	~DepositStation();
 };
 

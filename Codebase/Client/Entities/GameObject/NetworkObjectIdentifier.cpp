@@ -60,12 +60,17 @@ void NetworkObjectIdentifier::setClient(NetworkObjectStaticId::Enum staticNetwor
 
 bool NetworkObjectIdentifier::isHost() const
 {
-	return m_isHost;
+	return !isConnected() || m_isHost;
+}
+
+bool NetworkObjectIdentifier::isConnected() const
+{
+	return m_networkID != NETWORK_ID_NULL;
 }
 
 void NetworkObjectIdentifier::collectMessages()
 {
-	if (m_networkID != NETWORK_ID_NULL) // if object linked to network
+	if (isConnected()) // if object linked to network
 	{
 		std::queue<DataStream>* messages = Client::getInstance()->getObjectMessageQueue(m_networkID, m_allocationType);
 		if (messages)
@@ -121,6 +126,6 @@ NetworkObjectIdentifier::NetworkObjectIdentifier()
 
 NetworkObjectIdentifier::~NetworkObjectIdentifier()
 {
-	if (isHost() && m_networkID != NETWORK_ID_NULL && m_allocationType == NetworkObjectAllocation::Dynamic)
+	if (isHost() && isConnected() && m_allocationType == NetworkObjectAllocation::Dynamic)
 		Client::getInstance()->freeNetworkId(m_networkID);
 }

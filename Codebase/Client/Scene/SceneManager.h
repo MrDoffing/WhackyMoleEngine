@@ -94,8 +94,6 @@ private:
 	//Generate a cave and place minerals, deposit stations and the player in it.
 	void generateCave(float scale, int nrOfPlayers, uint32_t seed, int spawnIndex);
 
-	void moveDepositStation(int stationId);
-
 	void drawUI_textAboveHeads();
 	void drawTextAboveEnemy(std::shared_ptr<EnemyPlayer> enemy);
 	void drawTextAboveBot(std::shared_ptr<BotPlayer> enemy);

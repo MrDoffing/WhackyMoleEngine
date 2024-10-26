@@ -74,11 +74,6 @@ struct Event_TerrainDestruction : TypedEvent<Event_TerrainDestruction>
 	UINT8 destructionCause = 0; // enum NetShared::TerrainDestructionCause;
 };
 
-struct CloseDepositStation : TypedEvent<CloseDepositStation>
-{
-	int stationId = -1;
-};
-
 struct MoveDepositStation : TypedEvent<MoveDepositStation>
 {
 	int stationId = -1;

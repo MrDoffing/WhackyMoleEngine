@@ -35,7 +35,7 @@ void DepositStation::updateSpotLightsPosition()
 	}
 }
 
-void DepositStation::closeStation()
+void DepositStation::multicast_closeStation()
 {
 	m_active = false;
 	m_inactiveTimer = 0.0;
@@ -55,10 +55,32 @@ void DepositStation::closeStation()
 	UIevent.dispatch();
 }
 
-void DepositStation::updateInventory(int inventory, int capacity)
+void DepositStation::multicast_onInventoryChange(const int& inventory)
 {
 	m_stationInventory = inventory;
-	m_stationCapacity = capacity;
+
+	DepositInfoEvent ev;
+	ev.stationId = m_stationId;
+	ev.stationInventory = inventory;
+	ev.stationCapacity = m_stationCapacity;
+	ev.dispatch();
+}
+
+void DepositStation::owner_depositScore(const int& score, const ClientID& depositer)
+{
+	int newInventory = m_stationInventory + score;
+	onInventoryChange(newInventory);
+	if (newInventory >= m_stationCapacity) {
+		closeStation();
+	}
+
+	// Give score to player
+	const auto& playerStates = *getScene()->getGameObjects<PlayerState>();
+	auto playerIter = std::find_if(playerStates.begin(), playerStates.end(), [=](const auto& player) { return player->getClientId() == depositer; });
+	if (playerIter != playerStates.end())
+	{
+		(*playerIter)->giveBankScore(score);
+	}
 }
 
 std::wstring DepositStation::getInventoryPercentage()
@@ -68,13 +90,6 @@ std::wstring DepositStation::getInventoryPercentage()
 
 void DepositStation::setTargetPosition(float3 target)
 {
-	// align height with voxel. This keeps the foam platforms equal height.
-	auto mc = getScene()->m_mc;
-	float voxelLength = mc->getVoxelSize().y;
-	target.y = target.y / voxelLength;
-	target.y = ceilf(target.y);
-	target.y = target.y * voxelLength;
-
 	m_targetPosition = target;
 	m_activeAnimationStartPosition = target + m_activeAnimationStartOffset;
 }
@@ -391,6 +406,52 @@ DepositStation::~DepositStation()
 {
 }
 
+void DepositStation::multicast_onMoveStation(const float3& position)
+{
+	if (!SceneItem::isLinked())
+		return;
+	Scene& scene = *getScene();
+
+	setTargetPosition(position);
+	initSpotLights();
+
+	scene.m_mc->damageCylinder(position - float3(0, 0.01f, 0), 1, 1);
+}
+
+void DepositStation::moveStation()
+{
+	if (!SceneItem::isLinked())
+		return;
+	Scene& scene = *getScene();
+
+	// Find position in cave
+	int attempts = 30;
+	float3 pos;
+	float3 scale = scene.m_mc->getScale();
+	do
+	{
+		pos = RandomFloat3(0.1f, 0.9f) * scale;
+		attempts--;
+	} while (scene.m_mc->isInGround(pos) && attempts > 0);
+
+	float3 forward = float3(0.f, -1.f, 0.f);
+	float rayDistance = 10.f;
+	float3 intersectionPoint, intersectionNormal;
+	if (scene.m_mc->raycast(pos, forward, rayDistance, intersectionPoint, intersectionNormal))
+		pos = intersectionPoint;
+	else
+		ErrorLogger::logWarning("Could not place deposit station on ground");
+
+	// align height with voxel. This keeps the foam platforms equal height.
+	float3 target = pos - float3(0, 0.09f, 0);
+	float voxelLength = scene.m_mc->getVoxelSize().y;
+	target.y = target.y / voxelLength;
+	target.y = ceilf(target.y);
+	target.y = target.y * voxelLength;
+
+	onMoveStation(target);
+}
+
 DirectX::BoundingBox DepositStation::getLocalBoundingBox() const
 {
 	return m_mesh.getLocalBoundingBox();
@@ -405,9 +466,13 @@ void DepositStation::_update(double dt)
 		if (m_inactiveTimer > m_inactiveDuration)
 		{
 			m_active = true;
+
 			MoveDepositStation ev;
 			ev.stationId = this->getStationId();
 			ev.dispatch();
+
+			moveStation();
+
 			m_depositAvailableSound.play();
 
 			DepositActiveEvent UIevent;
@@ -490,7 +555,7 @@ void DepositStation::_update(double dt)
 				{
 					AudioController::getInstance()->quickPlay(m_depositPointSounds.back(), 0.8f, 1.2);
 				}
-				SceneItem::getScene()->getPlayer().giveBankScore(1);
+				depositScore(1, Client::getInstance()->getClientId());
 			}
 
 			if (m_depositNumber > m_originalInventory)
@@ -561,7 +626,7 @@ void DepositStation::onEvent(const Event* e)
 	EventID id = e->getID();
 	if (GameOverEvent::getEventID() == id)
 	{
-		if (m_active)
+		if (m_active && isHost())
 			closeStation();
 	}
 }
