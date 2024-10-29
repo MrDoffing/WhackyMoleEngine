@@ -23,15 +23,13 @@ void Killfeed::update()
 
 void Killfeed::draw(const D2D1::Matrix3x2F& transform)
 {
-	for (std::list<Kill>::iterator it = m_killfeed.begin(); it != m_killfeed.end();)
+	for (Kill& killItem : m_killfeed)
 	{
-		it->background->render(transform);
-		it->murder->render(transform);
-		it->weapon->render(transform);
-		it->arrow->render(transform);
-		it->victim->render(transform);
-
-		++it;
+		killItem.background->render(transform);
+		killItem.murder->render(transform);
+		killItem.weapon->render(transform);
+		killItem.arrow->render(transform);
+		killItem.victim->render(transform);
 	}
 }
 
@@ -53,7 +51,7 @@ void Killfeed::addKill(std::wstring murderName, Color murderColor, std::wstring 
 	textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	int row = (int)m_killfeed.size();
 
-	// Currently we construct a kill from right to left as it is positioned on the right side of the screen
+	// Currently we construct a kill from right to left as killItem is positioned on the right side of the screen
 	Kill killEvent;
 	
 	// The victim
@@ -107,24 +105,24 @@ void Killfeed::updateKillfeed(double dt)
 	m_killfeed.remove_if(noTimeLeft);
 
 	int counter = 0;
-	for (Killfeed::Kill& it : m_killfeed)
+	for (Killfeed::Kill& killItem : m_killfeed)
 	{
 		// Update positions of the killfeed
-		D2D1_RECT_F victimPositon = calculatePosition(it.victim->getAbsolutePositon().m_width, m_gridPosition.getAbsolutePosition().m_right, counter);
-		it.victim->setAbsolutePosition(victimPositon);
+		D2D1_RECT_F victimPositon = calculatePosition(killItem.victim->getAbsolutePositon().m_width, m_gridPosition.getAbsolutePosition().m_right, counter);
+		killItem.victim->setAbsolutePosition(victimPositon);
 
 		D2D1_RECT_F arrowPositon = calculatePosition(m_height, victimPositon.left, counter);
-		it.arrow->setAbsolutePosition(arrowPositon);
+		killItem.arrow->setAbsolutePosition(arrowPositon);
 
 		D2D1_RECT_F weaponPositon = calculatePosition(m_height, arrowPositon.left, counter);
-		it.weapon->setAbsolutePosition(weaponPositon);
+		killItem.weapon->setAbsolutePosition(weaponPositon);
 
-		D2D1_RECT_F murderPositon = calculatePosition(it.murder->getAbsolutePositon().m_width, weaponPositon.left, counter);
-		it.murder->setAbsolutePosition(murderPositon);
-		it.background->setAbsolutePosition(murderPositon);
+		D2D1_RECT_F murderPositon = calculatePosition(killItem.murder->getAbsolutePositon().m_width, weaponPositon.left, counter);
+		killItem.murder->setAbsolutePosition(murderPositon);
+		killItem.background->setAbsolutePosition(murderPositon);
 
 		D2D1_RECT_F backgroundPositon = calculatePosition(victimPositon.right - murderPositon.left, victimPositon.right, counter);
-		it.background->setAbsolutePosition(backgroundPositon);
+		killItem.background->setAbsolutePosition(backgroundPositon);
 		++counter;
 	}
 }

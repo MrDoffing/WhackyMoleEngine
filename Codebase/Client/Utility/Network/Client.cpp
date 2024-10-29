@@ -34,11 +34,11 @@ Client::~Client()
 
 void Client::clearReadySet()
 {
-	for (size_t i = 0; i < m_readySet.size(); i++)
+	for (ServerToClient::ReadySet& readySet : m_readySet)
 	{
-		m_readySet.at(i).name = L"Open slot";
-		m_readySet.at(i).playerId = NULL;
-		m_readySet.at(i).readyState = false;
+		readySet.name = L"Open slot";
+		readySet.playerId = NULL;
+		readySet.readyState = false;
 	}
 }
 
@@ -67,25 +67,25 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 {
 	//Create info string for lobby list
 	m_playerStats.clear(); //Todo: Rewrite this to make smarter
-	for (int i = 0; i < playerData.size(); i++)
+	for (PlayerData playerDataItem : playerData)
 	{
-		if (playerData.at(i).playerId == getClientId())
-			m_pingTime = playerData.at(i).pingTime;
+		if (playerDataItem.playerId == getClientId())
+			m_pingTime = playerDataItem.pingTime;
 
 		ServerToClient::ScoreBoardData sbd;
-		sbd.name = playerData.at(i).playerName;
-		sbd.color = playerData.at(i).color;
-		sbd.ping = (float)playerData.at(i).pingTime;
-		sbd.inventory = playerData.at(i).scoreInventory;
-		sbd.bank = playerData.at(i).scoreBank;
-		sbd.id = playerData.at(i).playerId;
+		sbd.name = playerDataItem.playerName;
+		sbd.color = playerDataItem.color;
+		sbd.ping = (float)playerDataItem.pingTime;
+		sbd.inventory = playerDataItem.scoreInventory;
+		sbd.bank = playerDataItem.scoreBank;
+		sbd.id = playerDataItem.playerId;
 		m_playerStats.push_back(sbd);
 	}
 
 	//Update or create enemy players
 	for (int i = 0; i < playerData.size(); i++)
 	{
-		bool isLocalHost = (playerData.at(i).playerId == getClientId());
+		bool isLocalHost = playerData.at(i).playerId == getClientId();
 		if (isLocalHost)
 		{
 			m_playerHealth = playerData.at(i).health;
@@ -355,54 +355,35 @@ void Client::onMessage(int id, DataStream receivedPacket)
 	{
 		std::vector<NetShared::MineralDamage> vec;
 		receivedPacket >> vec;
-
-		for (int i = 0; i < vec.size(); i++)
-		{
-			m_receivedMineralDamage.push_back(vec.at(i));
-		}
+		std::ranges::copy(vec, std::back_inserter(m_receivedMineralDamage));
 		break;
 	}
 	case ServerToClient::packageType::Drop:
 	{
 		std::vector<NetShared::PlayerDrop> vec;
 		receivedPacket >> vec;
-
-		for (int i = 0; i < vec.size(); i++)
-		{
-			m_dropEvents->push_back(vec.at(i));
-		}
+		std::ranges::copy(vec, std::back_inserter(*m_dropEvents));
 		break;
 	}
 	case ServerToClient::packageType::PowerupEvent:
 	{
 		std::vector<NetworkPowerup> vec;
 		receivedPacket >> vec;
-
-		for (int i = 0; i < vec.size(); i++)
-		{
-			m_powerupEvents->push_back(vec.at(i));
-		}
+		std::ranges::copy(vec, std::back_inserter(*m_powerupEvents));
 		break;
 	}
 	case ServerToClient::packageType::PowerupBoxEvent:
 	{
 		std::vector<NetworkPowerupBox> vec;
 		receivedPacket >> vec;
-		for (int i = 0; i < vec.size(); i++)
-		{
-			m_powerupBoxEvents->push_back(vec.at(i));
-		}
+		std::ranges::copy(vec, std::back_inserter(*m_powerupBoxEvents));
 		break;
 	}
 	case ServerToClient::packageType::DamageDecorEvent:
 	{
 		std::vector<NetworkDecor> vec;
 		receivedPacket >> vec;
-
-		for (int i = 0; i < vec.size(); i++)
-		{
-			m_decorDestructionEvents->push_back(vec.at(i));
-		}
+		std::ranges::copy(vec, std::back_inserter(*m_decorDestructionEvents));
 		break;
 	}
 	case ServerToClient::packageType::ReadyData:
@@ -520,10 +501,7 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		resetScoreBoard();
 		std::vector<ServerToClient::ScoreBoardEntry> vec;
 		receivedPacket >> vec;
-		for (size_t i = 0; i < vec.size(); i++)
-		{
-			m_scoreBoard[i] = vec.at(i);
-		}
+		std::ranges::copy(vec, m_scoreBoard.begin());
 		break;
 	}
 	case ServerToClient::packageType::Loaded:
@@ -549,19 +527,15 @@ void Client::onMessage(int id, DataStream receivedPacket)
 			}
 		}
 
-	break;
-}*/
+		break;
+	}*/
 	case ServerToClient::packageType::SpectateLobby:
 	{
 		receivedPacket >> m_lobbyId;
 		receivedPacket >> m_lobbySettings;
-
 		m_teams = m_lobbySettings.teams;
-
 		m_clientType = ClientPlayerType::Spectator;
-
 		sendLobbyMessage(ClientToServer::LobbyMessage::GetHistory);
-
 		m_gameState = ClientGameState::spectateGame;
 		break;
 	}
@@ -570,8 +544,7 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		std::cout << "History\n";
 		std::vector<NetShared::MineralDamage> minVec;
 		receivedPacket >> minVec;
-		for (int i = 0; i < minVec.size(); i++)
-			m_receivedMineralDamage.push_back(minVec.at(i));
+		std::ranges::copy(minVec, std::back_inserter(m_receivedMineralDamage));
 		break;
 	}
 	case ServerToClient::packageType::LeaveLobby:
@@ -587,8 +560,8 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		ServerToClient::Killfeed killfeedEntry;
 		receivedPacket >> killfeedEntry;
 
-		auto murder = *std::ranges::find(m_playerStats, killfeedEntry.killer, &ServerToClient::ScoreBoardData::id);
-		auto victim = *std::ranges::find(m_playerStats, killfeedEntry.victim, &ServerToClient::ScoreBoardData::id);
+		auto& murder = *std::ranges::find(m_playerStats, killfeedEntry.killer, &ServerToClient::ScoreBoardData::id);
+		auto& victim = *std::ranges::find(m_playerStats, killfeedEntry.victim, &ServerToClient::ScoreBoardData::id);
 
 		// todo: find how to get actual weapon, not just type.
 

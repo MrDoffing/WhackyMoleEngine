@@ -7,7 +7,6 @@
 class Killfeed : public UIComponent
 {
 private:
-	//TODO: add player color later
 	struct Kill {
 		std::shared_ptr<Text> murder;
 		std::shared_ptr<SVGLoader> weapon;
