@@ -4,10 +4,10 @@
 D2D1_RECT_F Killfeed::calculatePosition(float width, float right, int row)
 {
 	return D2D1::RectF(
-		right - width, 
-		this->m_gridPosition.getAbsolutePosition().m_top + (row * m_height),
+		right - width,
+		m_gridPosition.getAbsolutePosition().m_top + (row * m_height),
 		right,
-		this->m_gridPosition.getAbsolutePosition().m_top + (row * m_height) + m_height
+		m_gridPosition.getAbsolutePosition().m_top + (row * m_height) + m_height
 	);
 }
 
@@ -23,7 +23,7 @@ void Killfeed::update()
 
 void Killfeed::draw(const D2D1::Matrix3x2F& transform)
 {
-	for (std::list<Kill>::iterator it = this->m_killfeed.begin(); it != this->m_killfeed.end();)
+	for (std::list<Kill>::iterator it = m_killfeed.begin(); it != m_killfeed.end();)
 	{
 		it->background->render(transform);
 		it->murder->render(transform);
@@ -37,10 +37,10 @@ void Killfeed::draw(const D2D1::Matrix3x2F& transform)
 
 Killfeed::Killfeed(GridPosition position) noexcept
 {
-	this->m_gridPosition = position;
+	m_gridPosition = position;
 }
 
-void Killfeed::addKill(std::wstring murderName, std::wstring weaponImageFile, std::wstring victimName)
+void Killfeed::addKill(std::wstring murderName, Color murderColor, std::wstring weaponImageFile, std::wstring victimName, Color victimColor)
 {
 	// Get rid of spaces in order to calculate text width
 	std::wstring noSpaceVictim = victimName;
@@ -51,33 +51,36 @@ void Killfeed::addKill(std::wstring murderName, std::wstring weaponImageFile, st
 	// Create objects and place them out correctly based on the amount currently in the killfeed
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Blogger Sans", 24.0f);
 	textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-	int row = (int)this->m_killfeed.size();
+	int row = (int)m_killfeed.size();
 
 	// Currently we construct a kill from right to left as it is positioned on the right side of the screen
 	Kill killEvent;
-
+	
 	// The victim
 	killEvent.victim = std::make_shared<Text>(GridPosition(), textFormat, noSpaceVictim);
 	float width = 0.0f;
 	killEvent.victim->getTextLayout()->DetermineMinWidth(&width);
 	killEvent.victim->setText(victimName);
-	width = width + this->m_textPadding * 2.0f;
-	D2D1_RECT_F victimPositon = calculatePosition(width, this->m_gridPosition.getAbsolutePosition().m_right, row);
+	killEvent.victim->setColor(victimColor);
+	width = width + m_textPadding * 2.0f;
+	D2D1_RECT_F victimPositon = calculatePosition(width, m_gridPosition.getAbsolutePosition().m_right, row);
 	killEvent.victim->setAbsolutePosition(victimPositon);
 
 	// The arrow
-	D2D1_RECT_F arrowPositon = calculatePosition(this->m_height, victimPositon.left, row);
+	D2D1_RECT_F arrowPositon = calculatePosition(m_height, victimPositon.left, row);
 	killEvent.arrow = std::make_shared<SVGLoader>(arrowPositon, L"killfeedArrow.svg");
 
 	// The weapon
-	D2D1_RECT_F weaponPositon = calculatePosition(this->m_height, arrowPositon.left, row);
+	D2D1_RECT_F weaponPositon = calculatePosition(m_height, arrowPositon.left, row);
 	killEvent.weapon = std::make_shared<SVGLoader>(weaponPositon, weaponImageFile);
 
 	// The murder
 	killEvent.murder = std::make_shared<Text>(GridPosition(), textFormat, noSpaceMurder);
 	killEvent.murder->getTextLayout()->DetermineMinWidth(&width);
 	killEvent.murder->setText(murderName);
-	width = width + this->m_textPadding * 2.0f;
+	killEvent.murder->setColor(murderColor);
+
+	width = width + m_textPadding * 2.0f;
 	D2D1_RECT_F murderPositon = calculatePosition(width, weaponPositon.left, row);
 	killEvent.murder->setAbsolutePosition(murderPositon);
 
@@ -88,44 +91,40 @@ void Killfeed::addKill(std::wstring murderName, std::wstring weaponImageFile, st
 	killEvent.background->setOpacity(0.75f);
 	killEvent.background->toggleOutline(false);
 
-	this->m_killfeed.push_back(killEvent);
+	m_killfeed.push_back(killEvent);
 }
 
 void Killfeed::updateKillfeed(double dt)
 {
 	//Update the time for all objects
+	auto decrementTimeLeft = [increment = 5.0f * (float)dt](float& timeLeft)
+		{
+			timeLeft -= increment;
+		};
+	std::ranges::for_each(m_killfeed, decrementTimeLeft, &Killfeed::Kill::timeLeft);
+
+	auto noTimeLeft = [](const Killfeed::Kill& killItem) {return killItem.timeLeft <= 0; };
+	m_killfeed.remove_if(noTimeLeft);
+
 	int counter = 0;
-	//Count down the timer for each object
-	for (std::list<Kill>::iterator it = this->m_killfeed.begin(); it != this->m_killfeed.end();)
+	for (Killfeed::Kill& it : m_killfeed)
 	{
-		// Count down the timer for each object
-		it->timeLeft = it->timeLeft - (5.0f * (float)dt);
+		// Update positions of the killfeed
+		D2D1_RECT_F victimPositon = calculatePosition(it.victim->getAbsolutePositon().m_width, m_gridPosition.getAbsolutePosition().m_right, counter);
+		it.victim->setAbsolutePosition(victimPositon);
 
-		// If timer reaches 0, remove object (it shouldn't matter how many objects got removed, just that they got removed instead of counting up the counter?)
-		if (it->timeLeft <= 0)
-		{
-			it = this->m_killfeed.erase(it);
-		}
-		else
-		{
-			// Update positions of the killfeed
-			D2D1_RECT_F victimPositon = calculatePosition(it->victim->getAbsolutePositon().m_width, this->m_gridPosition.getAbsolutePosition().m_right, counter);
-			it->victim->setAbsolutePosition(victimPositon);
+		D2D1_RECT_F arrowPositon = calculatePosition(m_height, victimPositon.left, counter);
+		it.arrow->setAbsolutePosition(arrowPositon);
 
-			D2D1_RECT_F arrowPositon = calculatePosition(this->m_height, victimPositon.left, counter);
-			it->arrow->setAbsolutePosition(arrowPositon);
+		D2D1_RECT_F weaponPositon = calculatePosition(m_height, arrowPositon.left, counter);
+		it.weapon->setAbsolutePosition(weaponPositon);
 
-			D2D1_RECT_F weaponPositon = calculatePosition(this->m_height, arrowPositon.left, counter);
-			it->weapon->setAbsolutePosition(weaponPositon);
+		D2D1_RECT_F murderPositon = calculatePosition(it.murder->getAbsolutePositon().m_width, weaponPositon.left, counter);
+		it.murder->setAbsolutePosition(murderPositon);
+		it.background->setAbsolutePosition(murderPositon);
 
-			D2D1_RECT_F murderPositon = calculatePosition(it->murder->getAbsolutePositon().m_width, weaponPositon.left, counter);
-			it->murder->setAbsolutePosition(murderPositon);
-			it->background->setAbsolutePosition(murderPositon);
-
-			D2D1_RECT_F backgroundPositon = calculatePosition(victimPositon.right - murderPositon.left, victimPositon.right, counter);
-			it->background->setAbsolutePosition(backgroundPositon);
-			++counter;
-			++it;
-		}
+		D2D1_RECT_F backgroundPositon = calculatePosition(victimPositon.right - murderPositon.left, victimPositon.right, counter);
+		it.background->setAbsolutePosition(backgroundPositon);
+		++counter;
 	}
 }

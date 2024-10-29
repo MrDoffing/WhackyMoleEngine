@@ -51,7 +51,7 @@ void SpectateState::onEvent(const Event* e)
 	else if (UpdateKillfeedEvent::getEventID() == id)
 	{
 		const UpdateKillfeedEvent* v = static_cast<const UpdateKillfeedEvent*>(e);
-		m_killfeed->addKill(v->murder, v->weapon, v->victim);
+		m_killfeed->addKill(v->murder, v->murderColor, v->weapon, v->victim, v->victimColor);
 	}
 }
 

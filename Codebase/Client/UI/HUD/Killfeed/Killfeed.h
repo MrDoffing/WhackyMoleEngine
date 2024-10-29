@@ -31,6 +31,6 @@ public:
 	Killfeed(GridPosition position) noexcept;
 	virtual ~Killfeed() = default;
 
-	void addKill(std::wstring murderName, std::wstring weaponImageFile, std::wstring victimName);
+	void addKill(std::wstring murderName, Color murderColor, std::wstring weaponImageFile, std::wstring victimName, Color victimColor);
 	void updateKillfeed(double dt);
 };

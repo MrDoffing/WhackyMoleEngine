@@ -532,12 +532,12 @@ struct ServerToClient
 
 	struct Killfeed
 	{
-		std::string killer;
-		std::string victim;
+		ClientID killer;
+		ClientID victim;
 		NetShared::DamageType damageType;
 		int mineralsDropped;
 
-		Killfeed(std::string _killer = "killer", std::string _victim = "victim", NetShared::DamageType _damageType = NetShared::DamageType::Max, int _mineralsDropped = 0)
+		Killfeed(ClientID _killer = CLIENT_ID_NULL, ClientID _victim = CLIENT_ID_NULL, NetShared::DamageType _damageType = NetShared::DamageType::Max, int _mineralsDropped = 0)
 		{
 			killer = _killer;
 			victim = _victim;

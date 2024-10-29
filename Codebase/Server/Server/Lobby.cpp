@@ -824,7 +824,7 @@ void Lobby::onMessage(const std::shared_ptr<ClientConnection>& clientConnection,
 				std::shared_ptr<Player> sourcePlayer = getPlayer(damageInfo.damageSourceID);
 				if (sourcePlayer.get()) {
 					//Target died, add a event for the kill feed
-					m_killfeedQueue.push(ServerToClient::Killfeed(sourcePlayer->getClient()->getName(), targetPlayer->getClient()->getName(), damageInfo.damageType, targetPlayer->getScoreInInventory()));
+					m_killfeedQueue.push(ServerToClient::Killfeed(sourcePlayer->getClient()->getId(), targetPlayer->getClient()->getId(), damageInfo.damageType, targetPlayer->getScoreInInventory()));
 					// update scoreboard death
 					targetPlayer->addScoreToDeath(1);
 					// update scoreboard kill

@@ -5,6 +5,7 @@
 #include "Controls.h"
 #include "Events.h"
 #include "Settings.h"
+#include "Color.h"
 
 Client Client::m_this;
 
@@ -100,7 +101,7 @@ void Client::handlePlayerData(std::vector<PlayerData> playerData)
 			auto found = std::ranges::find(m_enemies, playerData.at(i).playerId, &Enemy::id);
 			if (found != m_enemies.end())
 				*found = playerData.at(i);
-			else 
+			else
 			{
 				Enemy e;
 				e = playerData.at(i);
@@ -329,21 +330,28 @@ void Client::onDisconnect()
 
 void Client::onMessage(int id, DataStream receivedPacket)
 {
-	ServerToClient::packageType type = (ServerToClient::packageType)id;
-	if (type == ServerToClient::packageType::Ping && m_lobbyId != LOBBY_ID_NULL)
+	ServerToClient::packageType type = static_cast<ServerToClient::packageType>(id);
+	switch (type)
 	{
-		sendLobbyMessage(ClientToServer::LobbyMessage::Ping);
+	case ServerToClient::packageType::Ping:
+	{
+		if (m_lobbyId != LOBBY_ID_NULL)
+			sendLobbyMessage(ClientToServer::LobbyMessage::Ping);
+		break;
 	}
-	else if (type == ServerToClient::packageType::AllocNetworkRangeId) {
+	case ServerToClient::packageType::AllocNetworkRangeId:
+	{
 		NetworkRangeID networkRangeId;
 		receivedPacket >> networkRangeId;
 		m_netIdGen.initialize(networkRangeId);
+		break;
 	}
-	else if (type == ServerToClient::packageType::TimeLimit)
+	case ServerToClient::packageType::TimeLimit:
 	{
 		receivedPacket >> m_gameTimeLimit;
+		break;
 	}
-	else if (type == ServerToClient::packageType::Mineral)
+	case ServerToClient::packageType::Mineral:
 	{
 		std::vector<NetShared::MineralDamage> vec;
 		receivedPacket >> vec;
@@ -352,8 +360,9 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		{
 			m_receivedMineralDamage.push_back(vec.at(i));
 		}
+		break;
 	}
-	else if (type == ServerToClient::packageType::Drop)
+	case ServerToClient::packageType::Drop:
 	{
 		std::vector<NetShared::PlayerDrop> vec;
 		receivedPacket >> vec;
@@ -362,8 +371,9 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		{
 			m_dropEvents->push_back(vec.at(i));
 		}
+		break;
 	}
-	else if (type == ServerToClient::packageType::PowerupEvent)
+	case ServerToClient::packageType::PowerupEvent:
 	{
 		std::vector<NetworkPowerup> vec;
 		receivedPacket >> vec;
@@ -372,8 +382,9 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		{
 			m_powerupEvents->push_back(vec.at(i));
 		}
+		break;
 	}
-	else if (type == ServerToClient::packageType::PowerupBoxEvent)
+	case ServerToClient::packageType::PowerupBoxEvent:
 	{
 		std::vector<NetworkPowerupBox> vec;
 		receivedPacket >> vec;
@@ -381,8 +392,9 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		{
 			m_powerupBoxEvents->push_back(vec.at(i));
 		}
+		break;
 	}
-	else if (type == ServerToClient::packageType::DamageDecorEvent)
+	case ServerToClient::packageType::DamageDecorEvent:
 	{
 		std::vector<NetworkDecor> vec;
 		receivedPacket >> vec;
@@ -391,37 +403,44 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		{
 			m_decorDestructionEvents->push_back(vec.at(i));
 		}
+		break;
 	}
-	else if (type == ServerToClient::packageType::ReadyData)
+	case ServerToClient::packageType::ReadyData:
 	{
 		std::vector<ServerToClient::ReadySet> vec;
 		receivedPacket >> vec;
 		m_readySet.clear();
 		m_readySet = vec;
+		break;
 	}
-	else if (type == ServerToClient::packageType::StartCountdown)
+	case ServerToClient::packageType::StartCountdown:
 	{
 		m_gameState = ClientGameState::countdown;
+		break;
 	}
-	else if (type == ServerToClient::packageType::LobbySpectators) {
+	case ServerToClient::packageType::LobbySpectators:
+	{
 		std::vector<ServerToClient::LobbySpectator> vec;
 		receivedPacket >> vec;
 		m_lobbySpectators = vec;
+		break;
 	}
-	else if (type == ServerToClient::packageType::PlayerData)
+	case ServerToClient::packageType::PlayerData:
 	{
 		std::vector<PlayerData> vec;
 		receivedPacket >> vec;
 
 		handlePlayerData(vec);
+		break;
 	}
-	else if (type == ServerToClient::packageType::LobbyList)
+	case ServerToClient::packageType::LobbyList:
 	{
 		std::vector<NetShared::LobbyInfo> vec;
 		receivedPacket >> vec;
 		m_lobbies = vec;
+		break;
 	}
-	else if (type == ServerToClient::packageType::LobbyId)
+	case ServerToClient::packageType::LobbyId:
 	{
 		m_gameState = ClientGameState::lobby;
 
@@ -432,34 +451,40 @@ void Client::onMessage(int id, DataStream receivedPacket)
 
 		std::string temp = "Joined lobby " + std::to_string(m_lobbyId) + "\n";
 		m_chatText.append(temp);
+		break;
 	}
-	else if (type == ServerToClient::packageType::MatchmakingInfo)
+	case ServerToClient::packageType::MatchmakingInfo:
 	{
 		receivedPacket >> m_matchmakingInfo;
+		break;
 	}
-	else if (type == ServerToClient::packageType::JoinedMatchmaking)
+	case ServerToClient::packageType::JoinedMatchmaking:
 	{
 		m_inMatchmaking = true;
+		break;
 	}
-	else if (type == ServerToClient::packageType::LeftMatchmaking)
+	case ServerToClient::packageType::LeftMatchmaking:
 	{
 		m_inMatchmaking = false;
+		break;
 	}
-	else if (type == ServerToClient::packageType::UpdateGroup)
+	case ServerToClient::packageType::UpdateGroup:
 	{
 		receivedPacket >> m_isGroupHost;
 		receivedPacket >> m_groupInfo;
 		m_inGroup = true;
+		break;
 	}
-	else if (type == ServerToClient::packageType::LeaveGroup)
+	case ServerToClient::packageType::LeaveGroup:
 	{
 		uint8_t leaveCause;
 		receivedPacket >> leaveCause;
 		m_groupInfo = NetShared::GroupInfo();
 		m_isGroupHost = false;
 		m_inGroup = false;
+		break;
 	}
-	else if (type == ServerToClient::packageType::ClientTypeTransfer)
+	case ServerToClient::packageType::ClientTypeTransfer:
 	{
 		int targetClientId;
 		uint8_t clientType; // enum ClientPlayerType
@@ -468,25 +493,29 @@ void Client::onMessage(int id, DataStream receivedPacket)
 
 		if (getClientId() == targetClientId)
 			m_clientType = (ClientPlayerType)clientType;
+		break;
 	}
-	else if (type == ServerToClient::packageType::LobbySettings)
+	case ServerToClient::packageType::LobbySettings:
 	{
 		receivedPacket >> m_lobbySettings;
 		m_teams = m_lobbySettings.teams;
+		break;
 	}
-	else if (type == ServerToClient::packageType::Chat)
+	case ServerToClient::packageType::Chat:
 	{
 		std::string chat;
 		receivedPacket >> chat;
 		m_chatText.append(chat);
+		break;
 	}
-	else if (type == ServerToClient::packageType::GameOver)
+	case ServerToClient::packageType::GameOver:
 	{
 		resetReadySet();
 		GameOverEvent e;
 		e.dispatch();
+		break;
 	}
-	else if (type == ServerToClient::packageType::ScoreBoard)
+	case ServerToClient::packageType::ScoreBoard:
 	{
 		resetScoreBoard();
 		std::vector<ServerToClient::ScoreBoardEntry> vec;
@@ -495,13 +524,15 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		{
 			m_scoreBoard[i] = vec.at(i);
 		}
+		break;
 	}
-	else if (type == ServerToClient::packageType::Loaded)
+	case ServerToClient::packageType::Loaded:
 	{
 		if (m_gameState != ClientGameState::spectateGame)
 			m_gameState = ClientGameState::inGame;
+		break;
 	}
-	/*else if (type == ServerToClient::packageType::Dig)
+	/*case ServerToClient::packageType::Dig:
 	{
 		std::vector<int> vec;
 		receivedPacket >> temp;
@@ -518,8 +549,9 @@ void Client::onMessage(int id, DataStream receivedPacket)
 			}
 		}
 
-	}*/
-	else if (type == ServerToClient::packageType::SpectateLobby)
+	break;
+}*/
+	case ServerToClient::packageType::SpectateLobby:
 	{
 		receivedPacket >> m_lobbyId;
 		receivedPacket >> m_lobbySettings;
@@ -531,31 +563,41 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		sendLobbyMessage(ClientToServer::LobbyMessage::GetHistory);
 
 		m_gameState = ClientGameState::spectateGame;
+		break;
 	}
-	else if (type == ServerToClient::packageType::History)
+	case ServerToClient::packageType::History:
 	{
 		std::cout << "History\n";
 		std::vector<NetShared::MineralDamage> minVec;
 		receivedPacket >> minVec;
-
 		for (int i = 0; i < minVec.size(); i++)
 			m_receivedMineralDamage.push_back(minVec.at(i));
+		break;
 	}
-	else if (type == ServerToClient::packageType::LeaveLobby)
+	case ServerToClient::packageType::LeaveLobby:
 	{
 		m_lobbyId = LOBBY_ID_NULL;
 		m_readySet.clear();
 		m_gameState = ClientGameState::lobbyList;
 		m_gameTimeLimit = -1.0f;
+		break;
 	}
-	else if (type == ServerToClient::packageType::KillfeedData)
+	case ServerToClient::packageType::KillfeedData:
 	{
 		ServerToClient::Killfeed killfeedEntry;
 		receivedPacket >> killfeedEntry;
 
+		auto murder = *std::ranges::find(m_playerStats, killfeedEntry.killer, &ServerToClient::ScoreBoardData::id);
+		auto victim = *std::ranges::find(m_playerStats, killfeedEntry.victim, &ServerToClient::ScoreBoardData::id);
+
+		// todo: find how to get actual weapon, not just type.
+
 		UpdateKillfeedEvent event;
-		event.murder = std::wstring(killfeedEntry.killer.begin(), killfeedEntry.killer.end());
-		event.victim = std::wstring(killfeedEntry.victim.begin(), killfeedEntry.victim.end());
+		event.murder = std::wstring(murder.name.begin(), murder.name.end());
+		event.victim = std::wstring(victim.name.begin(), victim.name.end());
+		event.murderColor = Color{ murder.color, 1.f };
+		event.victimColor = Color{ victim.color, 1.f };
+
 		if (killfeedEntry.damageType == NetShared::DamageType::Dynamite)
 			event.weapon = L"bomb.svg";
 		else if (killfeedEntry.damageType == NetShared::DamageType::Pickaxe)
@@ -568,8 +610,10 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		else
 			event.weapon = L"crown.svg";
 		event.dispatch();
+		break;
 	}
-	else if (type == ServerToClient::packageType::ClaimedMineralShard) {
+	case ServerToClient::packageType::ClaimedMineralShard:
+	{
 		NetShared::ClaimedMineralShard info;
 		receivedPacket >> info;
 
@@ -578,8 +622,9 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		claimEvent.clientId_claimer = info.clientId_claimer;
 		claimEvent.nrOfMinerals = info.nrOfMinerals;
 		claimEvent.dispatch();
+		break;
 	}
-	/*else if (type == ServerToClient::packageType::Animation)
+	/*case ServerToClient::packageType::Animation)
 	{
 		std::vector<NetShared::AnimationEvent> animations;
 		receivedPacket >> temp;
@@ -590,7 +635,7 @@ void Client::onMessage(int id, DataStream receivedPacket)
 			m_animationEvents->push_back(animations.at(i));
 		m_animationMutex->unlock();
 	}*/
-	else if (type == ServerToClient::packageType::NotifyPlayerDamage)
+	case ServerToClient::packageType::NotifyPlayerDamage:
 	{
 		ClientToServer::PlayerDamage damageInfo;
 		receivedPacket >> damageInfo;
@@ -624,8 +669,9 @@ void Client::onMessage(int id, DataStream receivedPacket)
 			botKnockBack.knockback = damageInfo.knockback;
 			botKnockBack.dispatch();
 		}
+		break;
 	}
-	else if (type == ServerToClient::packageType::TerrainDestruction)
+	case ServerToClient::packageType::TerrainDestruction:
 	{
 		NetShared::TerrainDestruction data;
 		receivedPacket >> data;
@@ -634,8 +680,9 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		ev.radius = data.radius;
 		ev.destructionCause = (UINT8)data.destructionCause;
 		ev.dispatch();
+		break;
 	}
-	else if (type == ServerToClient::packageType::MoveBank)
+	case ServerToClient::packageType::MoveBank:
 	{
 		int bankId;
 		receivedPacket >> bankId;
@@ -643,8 +690,9 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		CloseDepositStation ev;
 		ev.stationId = bankId;
 		ev.dispatch();
+		break;
 	}
-	else if (type == ServerToClient::packageType::BankInventory)
+	case ServerToClient::packageType::BankInventory:
 	{
 		ServerToClient::BankInfo bankInfo;
 		receivedPacket >> bankInfo;
@@ -655,7 +703,7 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		event.stationCapacity = bankInfo.bankCapacity;
 		event.dispatch();
 	}
-	else if (type == ServerToClient::GeneralBroadcast)
+	case ServerToClient::GeneralBroadcast:
 	{
 		// read packet
 		NetworkID networkID;
@@ -677,11 +725,14 @@ void Client::onMessage(int id, DataStream receivedPacket)
 			objMessages = m_objectMessages.back().get();
 		}
 		objMessages->m_messageQueue.push(std::move(receivedPacket));
+		break;
 	}
-	else if (type == ServerToClient::SceneBroadcast)
+	case ServerToClient::SceneBroadcast:
 	{
 		// store message
 		m_sceneMessageQueue.push(std::move(receivedPacket));
+		break;
+	}
 	}
 }
 

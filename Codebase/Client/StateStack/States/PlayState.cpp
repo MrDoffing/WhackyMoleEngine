@@ -160,7 +160,7 @@ void PlayState::onEvent(const Event* e)
 	else if (UpdateKillfeedEvent::getEventID() == id)
 	{
 		const UpdateKillfeedEvent* v = static_cast<const UpdateKillfeedEvent*>(e);
-		m_killfeed->addKill(v->murder, v->weapon, v->victim);
+		m_killfeed->addKill(v->murder, v->murderColor, v->weapon, v->victim, v->victimColor);
 	}
 	else if (Event_PowerupEffect::getEventID() == id) {
 		const Event_PowerupEffect* data = static_cast<const Event_PowerupEffect*>(e);
@@ -501,7 +501,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_bottomRightGroup->addChild(m_controlWidgetGroup);
 
 	// Texts describing controls
-	constexpr float2 testStep =	float2(-50 - 20, 0);
+	constexpr float2 testStep = float2(-50 - 20, 0);
 
 	// Control Widgets
 	addControlWidget(L"listIcon.svg", Controls::CONTROLS_OVERVIEW); // shows controls for loadout
