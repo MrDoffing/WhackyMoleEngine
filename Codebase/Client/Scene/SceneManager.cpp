@@ -170,6 +170,7 @@ Scene& SceneManager::getScene()
 
 void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int spawnIndex)
 {
+
 	const NetShared::LobbySettings& lobbySettings = Client::getInstance()->getLobbyManager().getLobbySettings();
 
 	const float density = 130 / 20;
@@ -177,6 +178,7 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 	m_scene.m_mc->init(size, size, size, scale);
 
 	m_scene.m_mc->generateData_testCave(nrOfPlayers, seed);
+	callSrand();
 
 	if (m_scene.m_EnableTerrainCollision)
 		m_scene.m_mc->runQueuedMarchingCubes(*Physics::get());
@@ -200,6 +202,7 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 			station->init(mapHeight, stationIndex);
 		}
 	}
+	callSrand();
 
 	const std::vector<float3> spawningLocations = m_scene.m_mc->getPlayerSpawnPositions();
 	m_scene.getPlayer().setPosition(spawningLocations.at(spawnIndex % spawningLocations.size()));
@@ -228,6 +231,7 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 			mineralObj->init(params);
 		}
 	}
+	callSrand();
 
 	// decorative objects generation and placement
 	float decorMul = 3.f;
@@ -242,6 +246,7 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 			decor->init(params);
 		}
 	}
+	callSrand();
 
 	/* borders */
 	float3 boxPositions[6] = {
