@@ -291,16 +291,6 @@ void MineralShard::_update(double dt)
 			float3 currentPosition = getPosition();
 			move((desiredPosition - currentPosition) * (1.f - (float)pow(0.000001f, dt)));
 
-			// Old position syncing
-			//float travelSpeed = 30.0f;
-			//float3 travelDir = m_targetPos - getPosition();
-			//float dist = travelDir.Length();
-			//travelDir.Normalize();
-			//if (dist < 5)
-			//	setPosition(getPosition() + travelDir * dist * travelSpeed * (float)dt);
-			//else
-			//	setPosition(m_targetPos);
-
 		}
 	}
 	if (m_initialized) {

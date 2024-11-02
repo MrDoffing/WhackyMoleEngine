@@ -14,10 +14,9 @@ void PlayerState::onInternalMessage(int type, DataStream& message)
 	switch (msgType)
 	{
 	case PlayerStateMessage::Initialize: {
-		PlayerData data;
-		message >> data;
-		m_data = data;
-		setupEnemy(data);
+		message >> m_data;
+		m_isInitialized = true;
+		setupEnemy(m_data);
 		break;
 	}
 	case PlayerStateMessage::GiveBagScore: {
