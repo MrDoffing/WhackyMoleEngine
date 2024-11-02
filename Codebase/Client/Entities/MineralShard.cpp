@@ -370,6 +370,8 @@ void MineralShard::init(std::string modelName, float3 color)
 	setModel(modelName);
 	setColor(color);
 
+	m_syncPosition = getPosition();
+
 	if (NetworkObjectIdentifier::isHost()) {
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage(Message::Init, NetworkMessageDestination::Clients);
 		msg << modelName;
