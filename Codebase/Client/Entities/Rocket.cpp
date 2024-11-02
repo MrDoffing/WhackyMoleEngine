@@ -176,7 +176,7 @@ void Rocket::updateMovement(double dt)
 
 	// sync
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Transform, ClientToServer::Clients, false);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Transform, NetworkMessageDestination::Clients, false);
 		msg << m_pathPosition << m_startDir;
 		msg.send();
 	}
@@ -253,7 +253,7 @@ void Rocket::explode()
 
 	// sync event
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Explode, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Explode, NetworkMessageDestination::Clients);
 		msg << explosionPosition;
 		msg.send();
 	}
@@ -388,7 +388,7 @@ void Rocket::init(ClientID clientIdOwner)
 		float flyPathArcOffset = RandomFloat(0, 10);
 		initParams(flyPathArcOffset);
 		// Dispatch internal message
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Init, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Init, NetworkMessageDestination::Clients);
 		msg << clientIdOwner;
 		msg << m_flyPathArcOffset;
 		msg.send();

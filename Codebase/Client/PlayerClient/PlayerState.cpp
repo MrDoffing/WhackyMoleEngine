@@ -139,7 +139,7 @@ void PlayerState::setHealth(float health)
 	float previousHealth = m_data.health;
 	m_data.health = health;
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Set_Health, ClientToServer::NetworkMessageDestination::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Set_Health, NetworkMessageDestination::Clients);
 		msg << m_data.health;
 		msg.send();
 		if (previousHealth != m_data.health)
@@ -152,7 +152,7 @@ void PlayerState::setBag(int score)
 	int previousBag = m_data.scoreBag;
 	m_data.scoreBag = score;
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Set_BagScore, ClientToServer::NetworkMessageDestination::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Set_BagScore, NetworkMessageDestination::Clients);
 		msg << m_data.scoreBag;
 		msg.send();
 		if (previousBag != m_data.scoreBag)
@@ -165,7 +165,7 @@ void PlayerState::setBank(int score)
 	int previousBank = m_data.scoreBank;
 	m_data.scoreBank = score;
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Set_BankScore, ClientToServer::NetworkMessageDestination::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Set_BankScore, NetworkMessageDestination::Clients);
 		msg << m_data.scoreBank;
 		msg.send();
 		if (previousBank != m_data.scoreBank)
@@ -237,7 +237,7 @@ void PlayerState::giveBagScore(int score)
 		setBag(m_data.scoreBag + score);
 	}
 	else {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Request_giveBagScore, ClientToServer::NetworkMessageDestination::Host);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Request_giveBagScore, NetworkMessageDestination::Host);
 		msg << score;
 		msg.send();
 	}
@@ -257,7 +257,7 @@ void PlayerState::giveBankScore(int score)
 		setBank(m_data.scoreBank + actualScore);
 	}
 	else {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Request_giveBankScore, ClientToServer::NetworkMessageDestination::Host);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Request_giveBankScore, NetworkMessageDestination::Host);
 		msg << score;
 		msg.send();
 	}
@@ -279,7 +279,7 @@ void PlayerState::dealDamage(float damage, ClientID sourceID, NetShared::DamageT
 		}
 	}
 	else {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Request_DealDamage, ClientToServer::NetworkMessageDestination::Host);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Request_DealDamage, NetworkMessageDestination::Host);
 		msg << damage << sourceID << (int)damageType << knockback;
 		msg.send();
 	}
@@ -290,7 +290,7 @@ void PlayerState::syncDepositEffect(bool enabled, float3 target)
 	if (assertHost())
 		return;
 
-	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Deposit, ClientToServer::NetworkMessageDestination::Clients);
+	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Deposit, NetworkMessageDestination::Clients);
 	msg << enabled << target;
 	msg.send();
 }
@@ -318,7 +318,7 @@ void PlayerState::initialize(const PlayerData& data, PlayerObject* playerPtr)
 	m_playerObject = playerPtr;
 
 	{ // send initialize message
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Initialize, ClientToServer::NetworkMessageDestination::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Initialize, NetworkMessageDestination::Clients);
 		msg << data;
 		msg.send();
 	}
@@ -351,7 +351,7 @@ void PlayerState::updateEnemy(const UpdateEnemyData& data)
 	if (assertHost())
 		return;
 
-	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::UpdateEnemy, ClientToServer::NetworkMessageDestination::Clients);
+	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::UpdateEnemy, NetworkMessageDestination::Clients);
 	msg << data;
 	msg.send();
 }
@@ -362,7 +362,7 @@ void PlayerState::onHealthChanged(float previousHealth)
 		m_playerObject->onHealthChanged(previousHealth);
 
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::OnHealthChanged, ClientToServer::NetworkMessageDestination::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::OnHealthChanged, NetworkMessageDestination::Clients);
 		msg << previousHealth;
 		msg.send();
 	}
@@ -374,7 +374,7 @@ void PlayerState::onBagChanged(int previousBag)
 		m_playerObject->onBagChanged(previousBag);
 
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::OnBagChanged, ClientToServer::NetworkMessageDestination::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::OnBagChanged, NetworkMessageDestination::Clients);
 		msg << previousBag;
 		msg.send();
 	}
@@ -386,7 +386,7 @@ void PlayerState::onBankChanged(int previousBank)
 		m_playerObject->onBankChanged(previousBank);
 
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::OnBankChanged, ClientToServer::NetworkMessageDestination::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::OnBankChanged, NetworkMessageDestination::Clients);
 		msg << previousBank;
 		msg.send();
 	}
@@ -398,7 +398,7 @@ void PlayerState::onDeath()
 		m_playerObject->onDeath();
 
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::OnDeath, ClientToServer::NetworkMessageDestination::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::OnDeath, NetworkMessageDestination::Clients);
 		msg.send();
 	}
 
@@ -422,7 +422,7 @@ void PlayerState::onRespawn()
 		m_playerObject->onRespawn();
 
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::OnRespawn, ClientToServer::NetworkMessageDestination::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::OnRespawn, NetworkMessageDestination::Clients);
 		msg.send();
 	}
 }
@@ -433,7 +433,7 @@ void PlayerState::onRegenerate(bool isStarting)
 		m_playerObject->onRegenerate(isStarting);
 
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::OnRegenerate, ClientToServer::NetworkMessageDestination::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::OnRegenerate, NetworkMessageDestination::Clients);
 		msg << isStarting;
 		msg.send();
 	}
@@ -444,7 +444,7 @@ void PlayerState::syncJetpackThruster(bool active)
 	if (assertHost())
 		return;
 
-	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::JetpackThruster, ClientToServer::NetworkMessageDestination::Clients);
+	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::JetpackThruster, NetworkMessageDestination::Clients);
 	msg << active;
 	msg.send();
 }
@@ -454,7 +454,7 @@ void PlayerState::syncJetpackDash(float3 direction)
 	if (assertHost())
 		return;
 
-	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::JetpackDash, ClientToServer::NetworkMessageDestination::Clients);
+	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::JetpackDash, NetworkMessageDestination::Clients);
 	msg << direction;
 	msg.send();
 }

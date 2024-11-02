@@ -153,7 +153,7 @@ void MatchState::onMatchEnd()
 		e.dispatch();
 
 		if (isHost()) {
-			ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::MatchEnd, ClientToServer::Clients);
+			ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::MatchEnd, NetworkMessageDestination::Clients);
 			msg.send();
 		}
 	}
@@ -203,7 +203,7 @@ void MatchState::onEvent(const Event* e)
 			const StartMatchEvent* v = static_cast<const StartMatchEvent*>(e);
 			onMatchStart();
 			{
-				ObjectMessage msg = createInternalMessage(Message::MatchStart, ClientToServer::Clients);
+				ObjectMessage msg = createInternalMessage(Message::MatchStart, NetworkMessageDestination::Clients);
 				msg.send();
 			}
 		}
@@ -227,7 +227,7 @@ void MatchState::init(const NetShared::LobbySettings& lobbySettings)
 	m_matchTimer = (float)lobbySettings.gameTime * 60.f; // gameTime is stored as minutes
 
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Init, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Init, NetworkMessageDestination::Clients);
 		msg << lobbySettings;
 		msg.send();
 	}

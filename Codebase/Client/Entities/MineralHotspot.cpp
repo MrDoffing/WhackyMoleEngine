@@ -69,7 +69,7 @@ void MineralHotspot::init(float radius)
 		event.dispatch();
 	}
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((Message)Message::Init, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((Message)Message::Init, NetworkMessageDestination::Clients);
 		msg << radius;
 		msg.send();
 	}

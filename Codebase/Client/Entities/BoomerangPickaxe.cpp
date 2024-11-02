@@ -140,7 +140,7 @@ void BoomerangPickaxe::destroySphere(float3 position, float radius)
 	}
 
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Destroy, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Destroy, NetworkMessageDestination::Clients);
 		msg << position << radius;
 		msg.send();
 	}
@@ -164,7 +164,7 @@ void BoomerangPickaxe::onReturn()
 	m_rotZ = RandomFloat(0, 1) * DirectX::XM_2PI;
 
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Return, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Return, NetworkMessageDestination::Clients);
 		msg << m_returnDirection;
 		msg.send();
 	}
@@ -280,7 +280,7 @@ void BoomerangPickaxe::init(float3 pos, float3 dir, float3 color, ClientID owner
 	m_sound_throw.play();
 
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Init, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Init, NetworkMessageDestination::Clients);
 		msg << pos << dir << color << ownerId;
 		msg.send();
 	}

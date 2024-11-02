@@ -151,7 +151,7 @@ void MineralShard::attemptToClaimForPlayer(I_Player* player, float3 position)
 	if (distanceToPlayer < m_grabDistance)
 	{
 		// send event to clients
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Claim, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Claim, NetworkMessageDestination::Clients);
 		msg << player->getClientId();
 		msg.send();
 
@@ -256,7 +256,7 @@ void MineralShard::_update(double dt)
 					m_syncTimer -= m_syncInterval;
 
 					bool reliable = false;
-					ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage(Message::Transform, ClientToServer::Clients, reliable); // not reliable
+					ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage(Message::Transform, NetworkMessageDestination::Clients, reliable); // not reliable
 					msg << getPosition();
 					msg.send();
 				}
@@ -326,7 +326,7 @@ void MineralShard::addForce(float3 force)
 	wakeUp();
 
 	if (NetworkObjectIdentifier::isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage(Message::Force, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage(Message::Force, NetworkMessageDestination::Clients);
 		msg << force;
 		msg.send();
 	}
@@ -381,7 +381,7 @@ void MineralShard::init(std::string modelName, float3 color)
 	setColor(color);
 
 	if (NetworkObjectIdentifier::isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage(Message::Init, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage(Message::Init, NetworkMessageDestination::Clients);
 		msg << modelName;
 		msg << color;
 		msg.send();

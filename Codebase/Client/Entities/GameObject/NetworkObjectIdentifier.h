@@ -6,7 +6,7 @@
 namespace MessageBindingUtility {
 	class I_NetworkObjectIdentifier {
 	public:
-		virtual ObjectMessage createInternalMessage(int packetType, ClientToServer::NetworkMessageDestination destination, bool reliable = true) const = 0;
+		virtual ObjectMessage createInternalMessage(int packetType, NetworkMessageDestination destination, bool reliable = true) const = 0;
 		virtual NetworkID getNetworkID() const = 0;
 		virtual bool isHost() const = 0;
 		virtual bool isConnected() const = 0;
@@ -174,7 +174,7 @@ namespace { // hide from global scope
 				if (assertHost(netObject))
 					return;
 
-				ObjectMessage msg = netObject.createInternalMessage(MESSAGE_BINDING_ID, ClientToServer::Clients);
+				ObjectMessage msg = netObject.createInternalMessage(MESSAGE_BINDING_ID, NetworkMessageDestination::Clients);
 				msg << bindId;
 				if (!params.empty())
 					msg.append(params.getDataPtr(), params.getDataSize());
@@ -191,7 +191,7 @@ namespace { // hide from global scope
 			}
 			else {
 				// forward to host
-				ObjectMessage msg = netObject.createInternalMessage(MESSAGE_BINDING_ID, ClientToServer::Host);
+				ObjectMessage msg = netObject.createInternalMessage(MESSAGE_BINDING_ID, NetworkMessageDestination::Host);
 				msg << bindId;
 				if (!params.empty())
 					msg.append(params.getDataPtr(), params.getDataSize());
@@ -212,7 +212,7 @@ private:
 
 protected:
 	/* Sends internal object message to destination. */
-	ObjectMessage createInternalMessage(int packetType, ClientToServer::NetworkMessageDestination destination, bool reliable = true) const override;
+	ObjectMessage createInternalMessage(int packetType, NetworkMessageDestination destination, bool reliable = true) const override;
 	/* Sends external object message to host. Used to send messages to other networked objects. Target networked object will receive it through onExternalMessage(). */
 	ObjectMessage createExternalMessage(int packetType, const NetworkObjectIdentifier& receiverObject, bool reliable = true) const;
 

@@ -389,7 +389,6 @@ void LobbyUIState::updateLobbyPlayer(LobbyPlayer& lobbyPlayer, const LobbyManage
 
 void LobbyUIState::resetLobbyPlayer(LobbyPlayer& lobbyPlayer)
 {
-	lobbyPlayer.readySet = ServerToClient::ReadySet();
 	lobbyPlayer.m_steamId = k_steamIDNil;
 	lobbyPlayer.m_isBot = false;
 	// empty slot

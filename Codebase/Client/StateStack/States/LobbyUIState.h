@@ -30,7 +30,6 @@ private:
 	const TeamColors m_teamColors;
 	struct LobbyPlayer
 	{
-		ServerToClient::ReadySet readySet;
 		CSteamID m_steamId = k_steamIDNil;
 		bool m_isBot = false;
 		std::shared_ptr<Text> m_playerName;

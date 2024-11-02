@@ -148,7 +148,7 @@ void DecorationObject::takeDamage(bool byBomb, bool networkDamage)
 
 	if (!networkDamage)
 	{
-		ClientToServer::NetworkMessageDestination destination = (isHost() ? ClientToServer::Clients : ClientToServer::Host);
+		NetworkMessageDestination destination = (isHost() ? NetworkMessageDestination::Clients : NetworkMessageDestination::Host);
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::TakeDamage, destination);
 		msg << byBomb;
 		msg.send();
@@ -178,7 +178,7 @@ void DecorationObject::init(const InitParams& params)
 	setDestructionSoundName(params.soundEntityName);
 
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Init, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Init, NetworkMessageDestination::Clients);
 		msg << params;
 		msg.send();
 	}

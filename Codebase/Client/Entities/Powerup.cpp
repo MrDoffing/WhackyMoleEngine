@@ -17,7 +17,7 @@ void Powerup::init(const InitParams& params)
 	setPowerupType(params.type);
 
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Init, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Init, NetworkMessageDestination::Clients);
 		msg << params;
 		msg.send();
 	}
@@ -50,7 +50,7 @@ void Powerup::_update(double dt)
 		pickUpPowerupEvent.dispatch();
 
 		if (!isHost()) {
-			ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Remove, ClientToServer::Host);
+			ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Remove, NetworkMessageDestination::Host);
 			msg.send();
 		}
 		else {
@@ -198,7 +198,7 @@ void PowerupBox::init(const InitParams& params)
 	setType(params.type);
 
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Init, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Init, NetworkMessageDestination::Clients);
 		msg << params;
 		msg.send();
 	}
@@ -297,7 +297,7 @@ void PowerupBox::setType(PowerupType type)
 void PowerupBox::takeDamage(float damage, bool networkDamage)
 {
 	if (!networkDamage) {
-		ClientToServer::NetworkMessageDestination destination = (isHost() ? ClientToServer::Clients : ClientToServer::Host);
+		NetworkMessageDestination destination = (isHost() ? NetworkMessageDestination::Clients : NetworkMessageDestination::Host);
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::TakeDamage, destination);
 		msg << damage;
 		msg.send();

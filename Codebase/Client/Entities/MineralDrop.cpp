@@ -14,7 +14,7 @@ void MineralDrop::init(const InitParams& params)
 	Transformation::rescale(scale);
 
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Init, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Init, NetworkMessageDestination::Clients);
 		msg << params;
 		msg.send();
 	}

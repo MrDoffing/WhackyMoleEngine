@@ -17,7 +17,7 @@
 void MagneticBomb::setHeld(bool held)
 {
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::IsHeld, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::IsHeld, NetworkMessageDestination::Clients);
 		msg << held;
 		msg.send();
 	}
@@ -183,7 +183,7 @@ void MagneticBomb::init(ClientID clientIdOwner)
 	m_owner = clientIdOwner;
 
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Init, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Init, NetworkMessageDestination::Clients);
 		msg << clientIdOwner;
 		msg.send();
 	}
@@ -199,7 +199,7 @@ void MagneticBomb::ignite()
 
 	if (isHost())
 	{
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Ignite, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Ignite, NetworkMessageDestination::Clients);
 		msg << m_detonationCountdown;
 		msg.send();
 	}
@@ -226,7 +226,7 @@ void MagneticBomb::update(double dt)
 		if (m_syncTimer.update())
 		{
 			constexpr bool reliable = false;
-			ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Transform, ClientToServer::Clients, reliable); // not reliable
+			ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Transform, NetworkMessageDestination::Clients, reliable); // not reliable
 			msg << getPosition();
 			msg << getRotation();
 			msg.send();

@@ -17,7 +17,7 @@ void DetonableSticky::setHeld(bool held)
 	m_held = held;
 
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::IsHeld, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::IsHeld, NetworkMessageDestination::Clients);
 		msg << held;
 		msg.send();
 	}
@@ -180,7 +180,7 @@ void DetonableSticky::explode()
 	//scene->m_explodingLights.push_back(expLight);
 
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Explode, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Explode, NetworkMessageDestination::Clients);
 		msg << explosionPosition;
 		msg.send();
 	}
@@ -339,7 +339,7 @@ void DetonableSticky::init(ClientID clientIdOwner)
 	m_blastDamage = 120;
 
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Init, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Init, NetworkMessageDestination::Clients);
 		msg << clientIdOwner;
 		msg.send();
 	}
@@ -357,7 +357,7 @@ void DetonableSticky::ignite()
 	m_fuseParticles->loadPreset("bombFuse");
 
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Ignite, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Ignite, NetworkMessageDestination::Clients);
 		msg.send();
 	}
 }
@@ -410,7 +410,7 @@ void DetonableSticky::_update(double dt)
 				m_syncTimer -= m_syncInterval;
 
 				bool reliable = false;
-				ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Transform, ClientToServer::Clients, reliable); // not reliable
+				ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Transform, NetworkMessageDestination::Clients, reliable); // not reliable
 				msg << getPosition();
 				msg << getRotation();
 				msg.send();

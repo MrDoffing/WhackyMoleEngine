@@ -139,7 +139,7 @@ void Worm::onEat()
 	if (isHost())
 	{
 		// send eat message
-		createInternalMessage(WormMessage::WM_Eat, ClientToServer::Clients).send();
+		createInternalMessage(WormMessage::WM_Eat, NetworkMessageDestination::Clients).send();
 
 		// request to eat shard
 		if (m_targetShard.get()) {
@@ -153,7 +153,7 @@ void Worm::onAte()
 {
 	if (isHost()) {
 		// broadcast message
-		ObjectMessage msg = createInternalMessage(WM_Ate, ClientToServer::Clients);
+		ObjectMessage msg = createInternalMessage(WM_Ate, NetworkMessageDestination::Clients);
 		msg.send();
 	} 
 }
@@ -178,7 +178,7 @@ void Worm::onAttack(ClientID clientID, float damage)
 	if (isHost())
 	{
 		// send attack message
-		ObjectMessage message = createInternalMessage(WM_Attacked, ClientToServer::Clients);
+		ObjectMessage message = createInternalMessage(WM_Attacked, NetworkMessageDestination::Clients);
 		message << damage;
 		message << clientID;
 		message.send();
@@ -194,7 +194,7 @@ void Worm::onTerrainDestruction(float3 position, float radius)
 	// sync destruction
 	if (isHost())
 	{
-		ObjectMessage message = createInternalMessage(WormMessage::WM_TerrainDestruction, ClientToServer::Clients);
+		ObjectMessage message = createInternalMessage(WormMessage::WM_TerrainDestruction, NetworkMessageDestination::Clients);
 		message << position;
 		message << radius;
 		message.send();
@@ -540,7 +540,7 @@ void Worm::changeState(WormState state)
 
 	if (isHost())
 	{
-		ObjectMessage message = createInternalMessage(WM_StateChange, ClientToServer::Clients);
+		ObjectMessage message = createInternalMessage(WM_StateChange, NetworkMessageDestination::Clients);
 		message << m_state;
 		message.send();
 	}
@@ -566,7 +566,7 @@ void Worm::changeState_player(PlayerObject* player)
 	if (isHost())
 	{
 		m_targetClientId = m_targetPlayer->getClientId();
-		ObjectMessage message = createInternalMessage(WM_HuntingPlayer, ClientToServer::Clients);
+		ObjectMessage message = createInternalMessage(WM_HuntingPlayer, NetworkMessageDestination::Clients);
 		message << m_targetClientId;
 		message.send();
 	}
@@ -706,7 +706,7 @@ void Worm::onExternalMessage(int type, NetworkID networkId_sender, DataStream& m
 			m_mineralCount += shardAmount; // grow if request accepted
 
 			// broadcast grow message
-			ObjectMessage msg = createInternalMessage(WormMessage::WM_Grow, ClientToServer::Clients);
+			ObjectMessage msg = createInternalMessage(WormMessage::WM_Grow, NetworkMessageDestination::Clients);
 			msg << shardAmount;
 			msg.send();
 		}
@@ -759,7 +759,7 @@ void Worm::_update(double dt)
 						m_pathfinding_active.erase(m_pathfinding_active.begin(), m_pathfinding_active.begin() + m_activePointIndex); // erase traversed path
 					m_activePointIndex = 0;
 					// send message
-					ObjectMessage message = createInternalMessage(WM_Path, ClientToServer::Clients);
+					ObjectMessage message = createInternalMessage(WM_Path, NetworkMessageDestination::Clients);
 					message << m_pathfinding_active;
 					message << getPosition();
 					message.send();
@@ -1019,7 +1019,7 @@ bool Worm::damageRay(float3 rayPosition, float3 rayDirection, float& distance, f
 			{
 				doDamage(damage);
 				aggroOnPlayer(clientId);
-				ObjectMessage message = createInternalMessage(WM_DamageRay, ClientToServer::Clients);
+				ObjectMessage message = createInternalMessage(WM_DamageRay, NetworkMessageDestination::Clients);
 				message << damage;
 				message << bodyIndex;
 				message << clientId;
@@ -1027,7 +1027,7 @@ bool Worm::damageRay(float3 rayPosition, float3 rayDirection, float& distance, f
 			}
 			else
 			{
-				ObjectMessage message = createInternalMessage(WM_ToHost_DamageRay, ClientToServer::Host);
+				ObjectMessage message = createInternalMessage(WM_ToHost_DamageRay, NetworkMessageDestination::Host);
 				message << damage;
 				message << bodyIndex;
 				message << clientId;
@@ -1069,7 +1069,7 @@ bool Worm::damageSphere(float3 spherePosition, float sphereRadius, float damage,
 		if (isHost())
 		{
 			// send damage message
-			ObjectMessage message = createInternalMessage(WM_DamageSphere, ClientToServer::Clients);
+			ObjectMessage message = createInternalMessage(WM_DamageSphere, NetworkMessageDestination::Clients);
 			message << damageSum;
 			message << bodyHits;
 			message << clientId;
@@ -1079,7 +1079,7 @@ bool Worm::damageSphere(float3 spherePosition, float sphereRadius, float damage,
 			aggroOnPlayer(clientId);
 		}
 		else {
-			ObjectMessage message = createInternalMessage(WM_ToHost_DamageSphere, ClientToServer::Host);
+			ObjectMessage message = createInternalMessage(WM_ToHost_DamageSphere, NetworkMessageDestination::Host);
 			message << damageSum;
 			message << bodyHits;
 			message << clientId;
@@ -1100,7 +1100,7 @@ void Worm::doDamage(float damage)
 	{
 		m_playDeathAnimation = true;
 		// send death message
-		createInternalMessage(WM_Death, ClientToServer::Clients).send();
+		createInternalMessage(WM_Death, NetworkMessageDestination::Clients).send();
 	}
 }
 

@@ -16,7 +16,7 @@ void Dynamite::setHeld(bool held)
 	m_held = held;
 
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::IsHeld, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::IsHeld, NetworkMessageDestination::Clients);
 		msg << held;
 		msg.send();
 	}
@@ -201,7 +201,7 @@ void Dynamite::explode()
 	//scene->m_explodingLights.push_back(expLight);
 
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Explode, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Explode, NetworkMessageDestination::Clients);
 		msg << explosionPosition;
 		msg.send();
 	}
@@ -353,7 +353,7 @@ void Dynamite::init(ClientID clientIdOwner, BombType type)
 	}
 
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Init, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Init, NetworkMessageDestination::Clients);
 		msg << clientIdOwner;
 		msg << (int)type;
 		msg.send();
@@ -375,7 +375,7 @@ void Dynamite::ignite(float detonationTime)
 	m_fuseParticles->loadPreset("bombFuse");
 
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Ignite, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Ignite, NetworkMessageDestination::Clients);
 		msg << detonationTime;
 		msg.send();
 	}
@@ -402,7 +402,7 @@ void Dynamite::_update(double dt)
 				m_syncTimer -= m_syncInterval;
 
 				bool reliable = false;
-				ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Transform, ClientToServer::Clients, reliable); // not reliable
+				ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Transform, NetworkMessageDestination::Clients, reliable); // not reliable
 				msg << getPosition();
 				msg << getRotation();
 				msg.send();

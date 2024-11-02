@@ -7,7 +7,7 @@ NetworkID NetworkObjectIdentifier::CreateNetworkID()
 	return Client::getInstance()->generateNetworkId();
 }
 
-ObjectMessage NetworkObjectIdentifier::createInternalMessage(int packetType, ClientToServer::NetworkMessageDestination destination, bool reliable) const
+ObjectMessage NetworkObjectIdentifier::createInternalMessage(int packetType, NetworkMessageDestination destination, bool reliable) const
 {
 	DataStream packet = Client::getInstance()->createMessageToServer(ClientToServer::Message::GeneralBroadcast);
 	ObjectMessage msg(packet, reliable, m_networkID, m_networkID, destination, packetType, isHost(), m_allocationType);
@@ -17,7 +17,7 @@ ObjectMessage NetworkObjectIdentifier::createInternalMessage(int packetType, Cli
 ObjectMessage NetworkObjectIdentifier::createExternalMessage(int packetType, const NetworkObjectIdentifier& receiverObject, bool reliable) const
 {
 	DataStream packet = Client::getInstance()->createMessageToServer(ClientToServer::Message::GeneralBroadcast);
-	ObjectMessage msg(packet, reliable, m_networkID, receiverObject.getNetworkID(), ClientToServer::NetworkMessageDestination::Host, packetType, receiverObject.isHost(), m_allocationType);
+	ObjectMessage msg(packet, reliable, m_networkID, receiverObject.getNetworkID(), NetworkMessageDestination::Host, packetType, receiverObject.isHost(), m_allocationType);
 	return msg;
 }
 
@@ -85,8 +85,8 @@ void NetworkObjectIdentifier::collectMessages()
 				// read destination
 				uint8_t uint8_destination;
 				message >> uint8_destination;
-				ClientToServer::NetworkMessageDestination destination = (ClientToServer::NetworkMessageDestination)uint8_destination;
-				bool isCorrectDestination = (destination == ClientToServer::NetworkMessageDestination::All || (isHost() ? destination == ClientToServer::NetworkMessageDestination::Host : destination == ClientToServer::NetworkMessageDestination::Clients));
+				NetworkMessageDestination destination = (NetworkMessageDestination)uint8_destination;
+				bool isCorrectDestination = (destination == NetworkMessageDestination::All || (isHost() ? destination == NetworkMessageDestination::Host : destination == NetworkMessageDestination::Clients));
 				if (isCorrectDestination) {
 					// read message type
 					int type;
