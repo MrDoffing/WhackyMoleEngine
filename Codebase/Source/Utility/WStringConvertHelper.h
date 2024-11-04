@@ -1,6 +1,8 @@
 #pragma once
 #include <string>
-#include <ErrorLogger.h>
+#include <vector>
+#include "Logger.h"
+
 static std::wstring str2wstr(const std::string& s)
 {
 	if (s == "")
@@ -13,7 +15,7 @@ static std::string wstr2str(const std::wstring& ws) {
 	size_t len = std::wcstombs(nullptr, ws.c_str(), 0);		// call with nullptr as destination to fetch length needed
 	if (len == 0)
 	{
-		ErrorLogger::logWarning("wstr2str called with empty string.");
+		LOG_WARNING("wstr2str() called with empty string.");
 	}
 	std::vector<char> str(len + 1);		// +1 for nullTerminator
 	std::wcstombs(str.data(), ws.c_str(), str.size());
