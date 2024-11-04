@@ -23,5 +23,5 @@ namespace NetworkObjectStaticId {
 enum class NetworkMessageDestination : uint8_t {
 	Host, // message is delivered only to host of network object
 	Clients, // message is delivered only to clients of network object
-	All // message is delivered to everyone
+	All // message is delivered to everyone (including itself)
 };

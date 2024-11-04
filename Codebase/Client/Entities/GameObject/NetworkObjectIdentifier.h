@@ -222,7 +222,7 @@ protected:
 	virtual void onExternalMessage(int type, NetworkID networkId_sender, DataStream& message) {};
 
 	/*
-	* Fetches availables messages and calls onMessage/onRemoteMessage method.
+	* Fetches availables messages and calls onInternalMessage/onExternalMessage method.
 	* Use in update method of gameobject to fetch messages sent from host/client objects.
 	*/
 	void collectMessages();
