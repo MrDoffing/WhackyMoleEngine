@@ -104,6 +104,8 @@ struct UpdateKillfeedEvent : TypedEvent<UpdateKillfeedEvent>
 	std::wstring victim = L"";
 	Color murderColor{};
 	Color victimColor{};
+	enum class WhoIsPlayer { None = 0, Victim = 1, Murderer = 2, Both = 3 };
+	WhoIsPlayer whoIsPlayer = WhoIsPlayer::None;
 };
 
 struct HotspotSpawnedEvent : TypedEvent<HotspotSpawnedEvent>

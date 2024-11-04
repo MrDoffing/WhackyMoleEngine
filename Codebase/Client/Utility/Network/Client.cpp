@@ -565,11 +565,28 @@ void Client::onMessage(int id, DataStream receivedPacket)
 
 		// todo: find how to get actual weapon, not just type.
 
-		UpdateKillfeedEvent event;
+		UpdateKillfeedEvent event{};
 		event.murder = std::wstring(murder.name.begin(), murder.name.end());
 		event.victim = std::wstring(victim.name.begin(), victim.name.end());
 		event.murderColor = Color{ murder.color, 1.f };
 		event.victimColor = Color{ victim.color, 1.f };
+
+		if (getClientId() == killfeedEntry.killer && getClientId() == killfeedEntry.victim)
+		{
+			event.whoIsPlayer = UpdateKillfeedEvent::WhoIsPlayer::Both;
+
+			// ClientId when larry is attacker is set to the murder victim. For now this is a workaround.
+			if (killfeedEntry.damageType == NetShared::DamageType::Bug)
+				event.whoIsPlayer = UpdateKillfeedEvent::WhoIsPlayer::Victim;
+		}
+		else if (killfeedEntry.killer == getClientId())
+		{
+			event.whoIsPlayer = UpdateKillfeedEvent::WhoIsPlayer::Murderer;
+		}
+		else if (killfeedEntry.victim == getClientId())
+		{
+			event.whoIsPlayer = UpdateKillfeedEvent::WhoIsPlayer::Victim;
+		}
 
 		if (killfeedEntry.damageType == NetShared::DamageType::Dynamite)
 			event.weapon = L"bomb.svg";
@@ -579,6 +596,7 @@ void Client::onMessage(int id, DataStream receivedPacket)
 		{
 			event.murder = L"Larry"; // overwrite murderer
 			event.weapon = L"bugKill.svg";
+			event.murderColor = Color{ 0xffffff, 1.f };
 		}
 		else
 			event.weapon = L"crown.svg";
