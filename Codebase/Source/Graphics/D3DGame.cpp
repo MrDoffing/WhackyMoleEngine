@@ -162,7 +162,6 @@ int D3DGame::run()
 	bool showRendering = false;
 	bool showGamePadSettings = false;
 	bool showPvdConnctor = false;
-	bool showNetwork = false;
 	bool showSoundLab = false;
 	bool showAudioLogger = false;
 	bool showAudioSystem = false;
@@ -240,11 +239,10 @@ int D3DGame::run()
 					{
 						ImGui::Checkbox("Profiler Graphs", &showGraphs);
 						ImGui::Checkbox("Profiler Timings", &showTimings);
-						ImGui::Checkbox("Profiler Network Stats", &showNetworkStats);
+						ImGui::Checkbox("Network Stats", &showNetworkStats);
 						ImGui::Checkbox("Rendering", &showRendering);
 						ImGui::Checkbox("GamePad", &showGamePadSettings);
 						ImGui::Checkbox("Pvd Connector", &showPvdConnctor);
-						ImGui::Checkbox("Networking", &showNetwork);
 						ImGui::Checkbox("SoundLab", &showSoundLab);
 						ImGui::Checkbox("Audio Logger", &showAudioLogger);
 						ImGui::Checkbox("Audio System", &showAudioSystem);
@@ -289,8 +287,8 @@ int D3DGame::run()
 				ImGui::End();
 			}
 			if (showNetworkStats) {
-				if (ImGui::Begin("Network Profiler")) {
-					//Network::getInstance()->imguiNetworkStats();
+				if (ImGui::Begin("Network Stats"), &showNetworkStats, ImGuiWindowFlags_AlwaysAutoResize) {
+					Network::getInstance()->imguiNetworkStats();
 				}
 				ImGui::End();
 			}
@@ -304,12 +302,6 @@ int D3DGame::run()
 			{
 				if (ImGui::Begin("Pvd Connector", &showPvdConnctor, ImGuiWindowFlags_AlwaysAutoResize))
 					Physics::get()->updatePvdInterface();
-				ImGui::End();
-			}
-			if (showNetwork)
-			{
-				if (ImGui::Begin("Networking", &showNetwork, ImGuiWindowFlags_AlwaysAutoResize))
-					Network::getInstance()->imguiProperties();
 				ImGui::End();
 			}
 			if (showSoundLab)

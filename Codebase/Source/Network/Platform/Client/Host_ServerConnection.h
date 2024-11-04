@@ -28,7 +28,9 @@ public:
 	 */
 	void onMessage_selfInvoke(DataStream packet) override;
 
-	void imguiNetworkStats() override {}
+	void imguiNetworkStats() override {
+		ImGui::Text("Host Connection!");
+	}
 
 	Host_ServerConnection(I_ServerConnectionCallback& callback) :
 		I_ServerConnection(callback) {}

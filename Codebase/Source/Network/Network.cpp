@@ -21,12 +21,6 @@ Network* Network::getInstance()
 	return &m_this;
 }
 
-void Network::imguiProperties()
-{
-	ImGui::BulletText("Player: %i", getClientId());
-	ImGui::BulletText("Name: %s", getName());
-}
-
 std::string Network::getName() const
 {
 	return std::string(SteamFriends()->GetPersonaName());
@@ -61,6 +55,23 @@ void Network::networkShutdown()
 		m_serverConnection->getConnection().disconnect();
 		m_serverConnection.reset();
 	}
+}
+
+void Network::imguiNetworkStats()
+{
+	ImGui::Text("SteamId: %s", std::to_string(getSteamId().ConvertToUint64()).c_str());
+	ImGui::Text("Name: %s", getName());
+	ImGui::Text("ClientId: %i", getClientId());
+	if (m_gameServer && ImGui::TreeNode("Server")) {
+		m_gameServer->imguiNetworkStats();
+
+		ImGui::TreePop();
+	}
+	if (m_serverConnection && ImGui::TreeNode("Server Connection")) {
+		m_serverConnection->getConnection().imguiNetworkStats();
+		ImGui::TreePop();
+	}
+
 }
 
 void Network::syncTerrainDestruction(float3 position, float radius, float smoothingDataRange, NetShared::TerrainDestructionCause cause)

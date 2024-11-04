@@ -43,8 +43,6 @@ public:
 	static Network* getInstance();
 	static GameServer* getGameServer();
 
-	void imguiProperties();
-
 	ClientID getClientId() const;
 	CSteamID getSteamId() const;
 	std::string getName() const;
@@ -54,6 +52,7 @@ public:
 
 	void networkInitiate();
 	void networkShutdown();
+	void imguiNetworkStats();
 
 	GameConnectionType getGameConnectionType() const;
 

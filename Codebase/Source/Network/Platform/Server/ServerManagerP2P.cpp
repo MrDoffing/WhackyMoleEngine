@@ -174,11 +174,6 @@ void ServerManagerP2P::update(double dt)
 			onMessage(m_clients[i], id, packet);
 		}
 	}
-
-	if (ImGui::Begin("Network Stats")) {
-		imguiNetworkStats();
-	}
-	ImGui::End();
 }
 
 void ServerManagerP2P::disconnectAll()
@@ -231,6 +226,7 @@ void ServerManagerP2P::imguiNetworkStats()
 		std::string personaName = std::string(SteamFriends()->GetFriendPersonaName(m_clients[i]->getSteamId()));
 		std::string cstr = "SteamId " + std::to_string(m_clients[i]->getSteamId().ConvertToUint64()) + " (" + personaName + ")";
 		if (ImGui::TreeNodeEx(cstr.c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
+			ImGui::Text("ClientId: %s", std::to_string(m_clients[i]->getClientId()).c_str());
 			SteamNetConnectionRealTimeStatus_t rts;
 			EResult res = SteamNetworkingSockets()->GetConnectionRealTimeStatus(m_clients[i]->getConnectionHandle(), &rts, 0, nullptr);
 			if (res == EResult::k_EResultOK) {
