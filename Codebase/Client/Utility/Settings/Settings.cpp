@@ -1,6 +1,6 @@
 #include "pch.h"
 #include "Settings.h"
-#include "Client.h"
+#include "Network.h"
 #include "Graphics.h"
 #include "AudioController.h"
 #include "GamePadHandler.h"

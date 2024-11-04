@@ -3,7 +3,7 @@
 #include "NetworkUtility.h"
 #include "GameplayEvents.h"
 #include "UIEvents.h"
-#include "Client.h"
+#include "Network.h"
 #include "MatchState.h"
 
 void MatchMusicManager::onEvent(const Event* e)
@@ -14,11 +14,11 @@ void MatchMusicManager::onEvent(const Event* e)
 		const PlayerDamagedEvent* info = static_cast<const PlayerDamagedEvent*>(e);
 		if (info->damage > 0.f) {
 			NetShared::DamageType dmgType = (NetShared::DamageType)info->damageType;
-			bool isDamagedByOtherPlayer = (info->targetId == Client::getInstance()->getClientId() &&
-				info->sourceId != Client::getInstance()->getClientId() &&
+			bool isDamagedByOtherPlayer = (info->targetId == Network::getInstance()->getClientId() &&
+				info->sourceId != Network::getInstance()->getClientId() &&
 				(dmgType == NetShared::DamageType::Dynamite || dmgType == NetShared::DamageType::Pickaxe));
-			bool damagedOtherPlayer = (info->targetId != Client::getInstance()->getClientId() &&
-				info->sourceId == Client::getInstance()->getClientId() &&
+			bool damagedOtherPlayer = (info->targetId != Network::getInstance()->getClientId() &&
+				info->sourceId == Network::getInstance()->getClientId() &&
 				(dmgType == NetShared::DamageType::Dynamite || dmgType == NetShared::DamageType::Pickaxe));
 			if (isDamagedByOtherPlayer || damagedOtherPlayer) {
 				requestTrack_withTimer(TrackType::Battle, 10.f);
@@ -36,7 +36,7 @@ void MatchMusicManager::onEvent(const Event* e)
 	else if (GameTimeEvent::getEventID() == id) {
 		const GameTimeEvent* info = static_cast<const GameTimeEvent*>(e);
 		float timeLeft = info->timeLeft;
-		if (timeLeft < m_hurryTimeThreshold && Client::getInstance()->m_gameState == ClientGameState::inGame) {
+		if (timeLeft < m_hurryTimeThreshold && Network::getInstance()->m_gameState == ClientGameState::inGame) {
 			m_matchAlmostOver = true;
 		}
 	}
@@ -63,7 +63,7 @@ bool MatchMusicManager::isAnyCloseToWinning() const
 
 	std::vector<ServerToClient::ScoreBoardEntry> scoreboardEntries = MatchState::getScoreBoardEntries(scene);
 
-	const NetShared::LobbySettings& lobbySettings = Client::getInstance()->getLobbySettings();
+	const NetShared::LobbySettings& lobbySettings = Network::getInstance()->getLobbySettings();
 	int pointsToWin = lobbySettings.pointsGoal;
 	if (lobbySettings.teams) { // is teams
 		struct TeamScore {

@@ -2,7 +2,7 @@
 #include "StateItem.h"
 #include "_UIWidgets.h"
 #include "NetworkUtility.h"
-#include "Client.h"
+#include "Network.h"
 #include "CommonMenuFoundation.h"
 #include "LobbyListManager.h"
 #include "isteamfriends.h"

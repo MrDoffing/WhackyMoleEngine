@@ -11,13 +11,13 @@ enum class GameConnectionType {
 	Host = 2
 };
 
-class Client {
+class Network {
 private:
 	//Singleton
-	static Client m_this;
+	static Network m_this;
 
-	Client();
-	~Client();
+	Network();
+	~Network();
 
 	LobbyManager m_lobbyManager;
 
@@ -40,7 +40,7 @@ private:
 
 public:
 	// - Singleton -
-	static Client* getInstance();
+	static Network* getInstance();
 	static GameServer* getGameServer();
 
 	void imguiProperties();
@@ -124,7 +124,7 @@ public:
 };
 
 template<typename STRUCT>
-inline void Client::sendMessageToServer(ClientToServer::Message id, const STRUCT& data, bool reliable)
+inline void Network::sendMessageToServer(ClientToServer::Message id, const STRUCT& data, bool reliable)
 {
 	DataStream packet = createMessageToServer(id);
 	packet << data;
@@ -132,7 +132,7 @@ inline void Client::sendMessageToServer(ClientToServer::Message id, const STRUCT
 }
 
 template<typename STRUCT>
-inline void Client::sendMessageToClients(ServerToClient::Message id, const STRUCT& data, bool reliable)
+inline void Network::sendMessageToClients(ServerToClient::Message id, const STRUCT& data, bool reliable)
 {
 	DataStream packet = createMessageToClients(id);
 	packet << data;

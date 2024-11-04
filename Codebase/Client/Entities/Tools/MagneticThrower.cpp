@@ -32,7 +32,7 @@ InstanceID MagneticThrower::createDynamite() const
 	std::shared_ptr<GameObject> bombPtr = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_MagneticBomb, dynamitePos);
 	MagneticBomb* heldDynamitePtr = static_cast<MagneticBomb*>(bombPtr.get());
 
-	heldDynamitePtr->init(Client::getInstance()->getClientId());
+	heldDynamitePtr->init(Network::getInstance()->getClientId());
 	heldDynamitePtr->physicsActive(false);
 	heldDynamitePtr->setRotation(getRotation());
 	heldDynamitePtr->setPosition(dynamitePos);

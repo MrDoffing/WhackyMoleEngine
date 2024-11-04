@@ -1,7 +1,7 @@
 #pragma once
 #include "StateItem.h"
 #include "_UIWidgets.h"
-#include "Client.h"
+#include "Network.h"
 #include "ObjectRoot.h"
 #include "CommonMenuFoundation.h"
 

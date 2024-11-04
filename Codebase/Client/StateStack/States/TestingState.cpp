@@ -5,7 +5,7 @@
 #include "IOHandler.h"
 #include "Profiler.h"
 #include "States.h"
-#include "Client.h"
+#include "Network.h"
 
 TestingState::TestingState() : StateItem("TestingState")
 {

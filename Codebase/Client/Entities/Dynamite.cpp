@@ -211,7 +211,7 @@ void Dynamite::explode()
 		// damage worms
 		const std::vector<std::shared_ptr<Worm>>& worms = *scene->getGameObjects<Worm>();
 		for (size_t i = 0; i < worms.size(); i++)
-			worms[i]->damageSphere(explosionPosition, damageBlastRadius, (float)m_blastDamage, Client::getInstance()->getClientId());
+			worms[i]->damageSphere(explosionPosition, damageBlastRadius, (float)m_blastDamage, Network::getInstance()->getClientId());
 	}
 
 	// wake up mineral shards

@@ -57,7 +57,7 @@ void RocketThrower::updateInteraction(double dt)
 		DirectX::SimpleMath::Quaternion rot = getRotation();
 		std::shared_ptr<GameObject> objectPtr = scene.createNetworkGameObject(Scene::NetworkClass::NOT_Rocket, pos, rot);
 		Rocket* rocketPtr = static_cast<Rocket*>(objectPtr.get());
-		rocketPtr->init(Client::getInstance()->getClientId());
+		rocketPtr->init(Network::getInstance()->getClientId());
 	}
 }
 

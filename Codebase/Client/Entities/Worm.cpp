@@ -168,7 +168,7 @@ void Worm::onAttack(ClientID clientID, float damage)
 	m_sound_bugAttack.play();
 
 	// do damage
-	if (clientID == Client::getInstance()->getClientId()) // if me
+	if (clientID == Network::getInstance()->getClientId()) // if me
 	{
 		float3 knockback = getScene()->getPlayer().getPosition() - m_armaturePoints[0].getPosition();
 		knockback.Normalize();
@@ -918,7 +918,7 @@ void Worm::_update(double dt)
 		// Request larry music
 		if (m_state == WormState::HuntingPlayer && m_targetClientId != CLIENT_ID_NULL) {
 			// if local player
-			if (Client::getInstance()->getClientId() == m_targetClientId) {
+			if (Network::getInstance()->getClientId() == m_targetClientId) {
 				getScene()->m_musicManager.requestTrack_withTimer(TrackType::Larry, 1.5f); // request larry music
 			}
 		}

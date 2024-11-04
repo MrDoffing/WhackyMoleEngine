@@ -431,7 +431,7 @@ std::shared_ptr<GameObject> Scene::raycast(float3 rayPosition, float3 rayDirecti
 Scene::Scene()
 {
 	// Setup static network object
-	if (Client::getInstance()->getGameConnectionType() == GameConnectionType::Host)
+	if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Host)
 		NetworkObjectIdentifier::setHost(NetworkObjectStaticId::Scene);
 	else
 		NetworkObjectIdentifier::setClient(NetworkObjectStaticId::Scene);

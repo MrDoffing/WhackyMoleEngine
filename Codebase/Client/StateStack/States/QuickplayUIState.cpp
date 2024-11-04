@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "QuickplayUIState.h"
 #include "States.h"
-#include "Client.h"
+#include "Network.h"
 
 QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 {
@@ -136,11 +136,11 @@ void QuickplayUIState::init()
 void QuickplayUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
-	if (Client::getInstance()->m_gameState == ClientGameState::lobby)
+	if (Network::getInstance()->m_gameState == ClientGameState::lobby)
 	{
 		push<LobbyUIState>();
 	}
-	else if (Client::getInstance()->m_gameState == ClientGameState::disconnected || Client::getInstance()->m_gameState == ClientGameState::offline)
+	else if (Network::getInstance()->m_gameState == ClientGameState::disconnected || Network::getInstance()->m_gameState == ClientGameState::offline)
 	{
 		pop_multi<StartUIState>(false);
 	}
@@ -153,9 +153,9 @@ void QuickplayUIState::update(double dt)
 		pop_one(false);
 	}
 
-	bool matchmakingStateUpdated = false; // if m_inMatchmaking != Client::getInstance()->m_inMatchmaking
+	bool matchmakingStateUpdated = false; // if m_inMatchmaking != Network::getInstance()->m_inMatchmaking
 	if (matchmakingStateUpdated) {
-		//m_inMatchmaking = Client::getInstance()->m_inMatchmaking;
+		//m_inMatchmaking = Network::getInstance()->m_inMatchmaking;
 
 		m_searchingSection->setVisibility(m_inMatchmaking);
 		if (m_inMatchmaking) {
@@ -169,11 +169,11 @@ void QuickplayUIState::update(double dt)
 	if (m_inMatchmaking) {
 		std::wstring text = L"Seaching For Match\n";
 		text += L"(Expected Queue Time: ";
-		//int expectedQueueTime = (int)Client::getInstance()->m_matchmakingInfo.expectedQueueTime;
+		//int expectedQueueTime = (int)Network::getInstance()->m_matchmakingInfo.expectedQueueTime;
 		int expectedQueueTime = 0;
 		text += std::to_wstring(expectedQueueTime);
 		text += L" s)\n";
-		//int timeInQueue = (int)Client::getInstance()->m_matchmakingInfo.timeInQueue;
+		//int timeInQueue = (int)Network::getInstance()->m_matchmakingInfo.timeInQueue;
 		int timeInQueue = 0;
 		text += L"Time: " + std::to_wstring(timeInQueue) + L" s";
 		m_searching_text->setText(text);
@@ -209,11 +209,11 @@ void QuickplayUIState::update(double dt)
 			info.searchFlags[(uint8_t)MatchmakeGamemodeType::FFA8P] = !m_modeOption_8ffa->isLocked();
 			info.searchFlags[(uint8_t)MatchmakeGamemodeType::Teams2] = !m_modeOption_2tms->isLocked();
 			info.searchFlags[(uint8_t)MatchmakeGamemodeType::Teams4] = !m_modeOption_4tms->isLocked();
-			//Client::getInstance()->joinMatchmaking(info);
+			//Network::getInstance()->joinMatchmaking(info);
 		}
 		else {
 			// request to leave matchmaking
-			//Client::getInstance()->leaveMatchmaking();
+			//Network::getInstance()->leaveMatchmaking();
 		}
 	}
 	if (m_checkbox_autoRequeue->checkIfMouseChecked()) {

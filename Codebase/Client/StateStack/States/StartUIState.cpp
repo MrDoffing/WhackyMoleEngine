@@ -2,7 +2,7 @@
 #include "StartUIState.h"
 #include "IOHandler.h"
 #include "States.h"
-#include "Client.h"
+#include "Network.h"
 #include "Settings.h"
 
 #define NOMINMAX
@@ -187,10 +187,10 @@ void StartUIState::update(double dt)
 	}
 	if (m_playButton->checkMouseClick() || playButtonClicked)
 	{
-		if (Client::getInstance()->m_steamConnected)
+		if (Network::getInstance()->m_steamConnected)
 		{
 			// For lobby
-			Client::getInstance()->m_gameState = ClientGameState::lobbyList;
+			Network::getInstance()->m_gameState = ClientGameState::lobbyList;
 			push<PlayModeUIState>();
 		}
 		else
@@ -257,9 +257,9 @@ void StartUIState::update(double dt)
 	}
 
 	disconnectedPopup->updateTimeVisiable((float)dt);
-	if (Client::getInstance()->m_gameState == ClientGameState::disconnected)
+	if (Network::getInstance()->m_gameState == ClientGameState::disconnected)
 	{
-		Client::getInstance()->m_gameState = ClientGameState::offline;
+		Network::getInstance()->m_gameState = ClientGameState::offline;
 		disconnectedPopup->setText(L"Connection to server was lost.");
 		disconnectedPopup->setTimeVisiable(3.0f);
 	}

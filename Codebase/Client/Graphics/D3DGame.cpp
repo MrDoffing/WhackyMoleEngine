@@ -4,7 +4,7 @@
 #include "Graphics.h"
 #include "ErrorLogger.h"
 #include "States.h"
-#include "Client.h"
+#include "Network.h"
 #include "FontLoader.h"
 #include "ThreadPool.h"
 #include "Profiler.h"
@@ -129,7 +129,7 @@ bool D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight
 		if (SteamUser()->BLoggedOn())
 		{
 			SteamNetworkingSockets()->InitAuthentication(); // needed to connect to server
-			Client::getInstance()->m_steamConnected = true;
+			Network::getInstance()->m_steamConnected = true;
 		}	
 		else
 			ErrorLogger::logError("Fatal Error: Steam user must be logged in to play this game (SteamUser()->BLoggedOn() returned false).");
@@ -290,7 +290,7 @@ int D3DGame::run()
 			}
 			if (showNetworkStats) {
 				if (ImGui::Begin("Network Profiler")) {
-					//Client::getInstance()->imguiNetworkStats();
+					//Network::getInstance()->imguiNetworkStats();
 				}
 				ImGui::End();
 			}
@@ -309,7 +309,7 @@ int D3DGame::run()
 			if (showNetwork)
 			{
 				if (ImGui::Begin("Networking", &showNetwork, ImGuiWindowFlags_AlwaysAutoResize))
-					Client::getInstance()->imguiProperties();
+					Network::getInstance()->imguiProperties();
 				ImGui::End();
 			}
 			if (showSoundLab)
@@ -351,7 +351,7 @@ int D3DGame::run()
 
 			//Update network client
 			Profiler::start("Client Network");
-			Client::getInstance()->update(dt);
+			Network::getInstance()->update(dt);
 			Profiler::stop();
 
 			/* -- Draw -- */

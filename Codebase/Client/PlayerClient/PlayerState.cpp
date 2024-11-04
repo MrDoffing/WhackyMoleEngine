@@ -1,6 +1,6 @@
 #include "pch.h"
 #include "PlayerState.h"
-#include "Client.h"
+#include "Network.h"
 #include "Scene.h"
 
 DirectX::BoundingBox PlayerState::getLocalBoundingBox() const
@@ -405,7 +405,7 @@ void PlayerState::onDeath()
 	int lostScore = getBagScore() / 2;
 	setBag(getBagScore() - lostScore);
 	// Spawn Drop
-	if (Client::getInstance()->getGameConnectionType() == GameConnectionType::Host) {
+	if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Host) {
 		std::shared_ptr<GameObject> obj = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_BagDrop, m_playerObject->getPosition());
 		MineralDrop* drop = dynamic_cast<MineralDrop*>(obj.get());
 		MineralDrop::InitParams params;

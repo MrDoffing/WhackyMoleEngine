@@ -1,6 +1,6 @@
 #include "pch.h"
 #include "DepositInfo.h"
-#include "Client.h"
+#include "Network.h"
 
 void DepositInfo::checkStationId(int id)
 {

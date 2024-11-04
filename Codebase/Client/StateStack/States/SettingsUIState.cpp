@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "SettingsUIState.h"
 #include "AudioController.h"
-#include "Client.h"
+#include "Network.h"
 #include "GamePadHandler.h"
 #include "Settings.h"
 #include "RemapUIState.h"
@@ -69,7 +69,7 @@ void SettingsUIState::updateVideoTab()
 			m_mossQualityList->setSelectedOption(L"High");
 		}
 
-		if (Client::getInstance()->getGameConnectionType() == GameConnectionType::Offline && m_benchmarkButton->checkMouseClick())
+		if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Offline && m_benchmarkButton->checkMouseClick())
 		{
 			Settings::saveAllSettings();
 			pop_one(false);
@@ -446,7 +446,7 @@ void SettingsUIState::init()
 void SettingsUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
-	if (Client::getInstance()->m_gameState == ClientGameState::inGame && Client::getInstance()->m_gameTimeLimit <= 1.0f)
+	if (Network::getInstance()->m_gameState == ClientGameState::inGame && Network::getInstance()->m_gameTimeLimit <= 1.0f)
 	{
 		pop_one(false);
 	}
@@ -505,7 +505,7 @@ void SettingsUIState::drawUI()
 	switch (m_currentTab)
 	{
 	case VIDEO:
-		if (Client::getInstance()->getGameConnectionType() == GameConnectionType::Offline)
+		if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Offline)
 			m_benchmarkButton->render();
 
 		m_fovSlider->render();

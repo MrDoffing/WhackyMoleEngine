@@ -218,7 +218,7 @@ MarchingCubeHandler::MarchingCubeHandler() :
 	GameObject(Identifier::GetClassID<MarchingCubeHandler>(), PhysicsType::None),
 	m_cbuffer_scannerProperties(Graphics::getInstance()->getScanningPropertiesBuffer())
 {
-	if (Client::getInstance()->getGameConnectionType() == GameConnectionType::Host)
+	if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Host)
 		NetworkObjectIdentifier::setHost(NetworkObjectStaticId::MarchingCube);
 	else
 		NetworkObjectIdentifier::setClient(NetworkObjectStaticId::MarchingCube);

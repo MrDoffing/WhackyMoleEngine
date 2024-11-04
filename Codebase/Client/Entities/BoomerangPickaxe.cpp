@@ -51,7 +51,7 @@ void BoomerangPickaxe::checkCollision(float3 movement)
 		{
 			float distance = movDistance; // pickaxe range
 			float3 iPos, iNorm;
-			anyHit |= worms[i]->damageRay(pos, dir, distance, iPos, iNorm, m_damageOnHit, Client::getInstance()->getClientId());
+			anyHit |= worms[i]->damageRay(pos, dir, distance, iPos, iNorm, m_damageOnHit, Network::getInstance()->getClientId());
 		}
 	}
 	if (anyHit == true)

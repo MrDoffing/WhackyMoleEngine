@@ -57,7 +57,7 @@ bool MeleeTool::handleSweep(GameObject* gobj, bool onlyCheck)
 			float toolDamage = getStats().damage;
 			float toolKnockback = getStats().knockbackStrength;
 			float3 knockbackDir = Normalize(tempEnemy->getPosition() - this->getPosition());
-			tempEnemy->dealDamage(toolDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, knockbackDir * toolKnockback);
+			tempEnemy->dealDamage(toolDamage, Network::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, knockbackDir * toolKnockback);
 			// Dispatch hitmarker event
 			RenderHitMarkerEvent event;
 			event.weapontype = NetShared::DamageType::Pickaxe;
@@ -76,7 +76,7 @@ bool MeleeTool::handleSweep(GameObject* gobj, bool onlyCheck)
 			float toolDamage = getStats().damage;
 			float toolKnockback = getStats().knockbackStrength;
 			float3 knockbackDir = Normalize(tempBot->getBodyPosition() - this->getPosition());
-			tempBot->dealDamage(toolDamage, Client::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, knockbackDir * toolKnockback);
+			tempBot->dealDamage(toolDamage, Network::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, knockbackDir * toolKnockback);
 			// Dispatch hitmarker event
 			RenderHitMarkerEvent event;
 			event.dispatch();
@@ -90,7 +90,7 @@ bool MeleeTool::handleSweep(GameObject* gobj, bool onlyCheck)
 		Mineral* mineralPtr = (Mineral*)temp;
 		if (!onlyCheck) {
 			// damage mineral and gain score
-			mineralPtr->takeDamage(11, Client::getInstance()->getClientId());
+			mineralPtr->takeDamage(11, Network::getInstance()->getClientId());
 
 			GP::getInstance()->startMineralVibration();
 		}
@@ -181,7 +181,7 @@ bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
 			event.smoothingDataRange = 0.5f;
 			event.destructionCause = (UINT8)NetShared::TerrainDestructionCause::Pickaxe;
 			event.dispatch();
-			Client::getInstance()->syncTerrainDestruction(event.position, event.radius, event.smoothingDataRange, (NetShared::TerrainDestructionCause)event.destructionCause);
+			Network::getInstance()->syncTerrainDestruction(event.position, event.radius, event.smoothingDataRange, (NetShared::TerrainDestructionCause)event.destructionCause);
 		}
 		break;
 	}
@@ -322,10 +322,10 @@ bool MeleeTool::damageRayWorms(bool onlyCheck)
 		float3 iPos, iNorm;
 		if (onlyCheck) {
 			float damage = 0.f; // no damage
-			anyHits |= worms[i]->damageRay(pos, dir, distance, iPos, iNorm, damage, Client::getInstance()->getClientId());
+			anyHits |= worms[i]->damageRay(pos, dir, distance, iPos, iNorm, damage, Network::getInstance()->getClientId());
 		}
 		else {
-			anyHits |= worms[i]->damageRay(pos, dir, distance, iPos, iNorm, getStats().damage, Client::getInstance()->getClientId());
+			anyHits |= worms[i]->damageRay(pos, dir, distance, iPos, iNorm, getStats().damage, Network::getInstance()->getClientId());
 		}
 	}
 	return anyHits;

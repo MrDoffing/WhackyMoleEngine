@@ -4,7 +4,7 @@
 #include "Graphics.h"
 #include "Profiler.h"
 #include "Controls.h"
-#include "Client.h"
+#include "Network.h"
 #include "MineralPlacer.h"
 #include "DecorationPlacer.h"
 #include "ImpenetrableBox.h"
@@ -124,7 +124,7 @@ void SceneManager::updatePowerups(double dt)
 		// Dispatch event
 		Event_PowerupEffect powerupEvent;
 		powerupEvent.type = storedType;
-		powerupEvent.clientId = Client::getInstance()->getClientId();
+		powerupEvent.clientId = Network::getInstance()->getClientId();
 		powerupEvent.duration = m_powerupsDuration[storedType];
 		powerupEvent.isActivated = true;
 		powerupEvent.dispatch();
@@ -149,7 +149,7 @@ void SceneManager::updatePowerups(double dt)
 			// dispatch event
 			Event_PowerupEffect powerupEvent;
 			powerupEvent.type = instance.type;
-			powerupEvent.clientId = Client::getInstance()->getClientId();
+			powerupEvent.clientId = Network::getInstance()->getClientId();
 			powerupEvent.duration = m_powerupsDuration[instance.type];
 			powerupEvent.isActivated = false;
 			powerupEvent.dispatch();
@@ -171,7 +171,7 @@ Scene& SceneManager::getScene()
 void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int spawnIndex)
 {
 
-	const NetShared::LobbySettings& lobbySettings = Client::getInstance()->getLobbyManager().getLobbySettings();
+	const NetShared::LobbySettings& lobbySettings = Network::getInstance()->getLobbyManager().getLobbySettings();
 
 	const float density = 130 / 20;
 	int size = (int)density * (int)scale;
@@ -192,7 +192,7 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 	std::ranges::for_each(*m_scene.getGameObjects<DecorationObject>(), lamdaMarkForDeletion);
 
 	// Create the deposit stations
-	if (Client::getInstance()->getGameConnectionType() == GameConnectionType::Host) { // only host should spawn deposit stations
+	if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Host) { // only host should spawn deposit stations
 		int nrOfStations = nrOfPlayers > 3 ? 2 : 1;
 		for (size_t i = 0; i < nrOfStations; i++) {
 			std::shared_ptr<GameObject> obj = m_scene.createNetworkGameObject(Scene::NetworkClass::NOT_DepositStation, float3(-5.0f));
@@ -207,14 +207,14 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 	const std::vector<float3> spawningLocations = m_scene.m_mc->getPlayerSpawnPositions();
 	m_scene.getPlayer().setPosition(spawningLocations.at(spawnIndex % spawningLocations.size()));
 
-	bool isSpectator = false; // old code: Client::getInstance()->m_gameState == ClientGameState::spectateGame
+	bool isSpectator = false; // old code: Network::getInstance()->m_gameState == ClientGameState::spectateGame
 	if (isSpectator)
 		Graphics::getInstance()->getCamera(0).setPosition(float3(lobbySettings.mapsize * 0.5f, lobbySettings.mapsize * 0.5f, -5));
 
 	// mineral generation and placement
 	int nrOfMinerals = lobbySettings.mineralDensity * int(lobbySettings.mapsize);
 	std::vector<MineralPlacer::MineralInitializer> mineralInitializers = MineralPlacer::placeMinerals(*m_scene.m_mc.get(), nrOfMinerals);
-	if (Client::getInstance()->getGameConnectionType() == GameConnectionType::Host) { // only host should spawn minerals
+	if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Host) { // only host should spawn minerals
 		for (int i = 0; i < mineralInitializers.size(); i++)
 		{
 			const MineralPlacer::MineralInitializer& mineralData = mineralInitializers[i];
@@ -237,7 +237,7 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 	float decorMul = 3.f;
 	float sizeFactor = pow(lobbySettings.mapsize / 20.f, 1.5f);
 	int nrOfDecors = (int)(NR_OF_MINERALS_PER_PLAYER * decorMul * sizeFactor);
-	if (Client::getInstance()->getGameConnectionType() == GameConnectionType::Host) { // only host should spawn minerals
+	if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Host) { // only host should spawn minerals
 		std::vector<DecorationObject::InitParams> decorationsInitParams = DecorationPlacer::placeDecorObjects(*m_scene.m_mc.get(), nrOfDecors);
 		for (auto& params : decorationsInitParams)
 		{
@@ -299,9 +299,8 @@ void SceneManager::createPhysicsPlane(physx::PxTransform pos, float4 normal)
 
 uint32_t SceneManager::getSeed() const
 {
-	Client* networkClient = Client::getInstance();
-	const NetShared::LobbySettings& lobbySettings = Client::getInstance()->getLobbySettings();
-	if (Client::getInstance()->getLobbyManager().isInLobby() && lobbySettings.seed != NULL)
+	const NetShared::LobbySettings& lobbySettings = Network::getInstance()->getLobbySettings();
+	if (Network::getInstance()->getLobbyManager().isInLobby() && lobbySettings.seed != NULL)
 		return lobbySettings.seed;
 	else
 		return rand();
@@ -635,11 +634,11 @@ void SceneManager::load(std::string sceneName)
 
 void SceneManager::createCave()
 {
-	//Client* networkClient = Client::getInstance();
+	//Client* networkClient = Network::getInstance();
 	m_mineralNetIDCount = 0;
 	m_srandTimesCalled = 0;
 
-	const LobbyManager& lobbyManager = Client::getInstance()->getLobbyManager();
+	const LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	bool isInLobby = lobbyManager.isInLobby();
 	bool isLobbyOwner = lobbyManager.isLobbyOwner();
 	const std::vector<LobbyManager::LobbyPlayerInfo> players = lobbyManager.getLobbyPlayers();
@@ -650,7 +649,7 @@ void SceneManager::createCave()
 		for (size_t i = 0; i < players.size(); i++)
 		{
 			const LobbyManager::LobbyPlayerInfo& player = players[i];
-			if (player.m_steamId == Client::getInstance()->getSteamId()) {
+			if (player.m_steamId == Network::getInstance()->getSteamId()) {
 				spawnIndex = (int)i;
 				break;
 			}
@@ -668,8 +667,8 @@ void SceneManager::createCave()
 		generateCave(caveScale, (int)nrOfPlayers, lobbySettings.seed, spawnIndex);
 
 		// Create worms if host
-		if (Client::getInstance()->getGameConnectionType() == GameConnectionType::Host) {
-			size_t playerCount = Client::getInstance()->getLobbyManager().getLobbyPlayers().size();
+		if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Host) {
+			size_t playerCount = Network::getInstance()->getLobbyManager().getLobbyPlayers().size();
 			size_t wormCount = lobbySettings.wormCount * playerCount;
 			createWorms(wormCount);
 		}
@@ -747,7 +746,7 @@ void SceneManager::onEvent(const Event* e)
 	}
 	if (Event_ClaimedPowerupShard::getEventID() == id) {
 		const Event_ClaimedPowerupShard* v = static_cast<const Event_ClaimedPowerupShard*>(e);
-		bool isLocalPlayer = (Client::getInstance()->getClientId() == v->clientId_claimer);
+		bool isLocalPlayer = (Network::getInstance()->getClientId() == v->clientId_claimer);
 		if (isLocalPlayer) {
 			// play sound
 			m_sound_mineralPickup[m_currentMineralPickup].play();
@@ -797,7 +796,7 @@ void SceneManager::onEvent(const Event* e)
 		const Event_PickedUpPowerup* data = static_cast<const Event_PickedUpPowerup*>(e);
 
 		// Store powerup
-		bool isLocalClient = (data->clientId == Client::getInstance()->getClientId());
+		bool isLocalClient = (data->clientId == Network::getInstance()->getClientId());
 		if (isLocalClient) {
 			if (m_storedPowerups.size() < m_powerupStorageCapacity) // if has capacity
 				m_storedPowerups.push_back((PowerupType)data->type);
@@ -880,7 +879,7 @@ void SceneManager::createBots(size_t count)
 	/*
 	* Note: This function is only used in offline mode.
 	*/
-	ClientID clientIdCounter = Client::getInstance()->getClientId() + 1; // use client ids after local player
+	ClientID clientIdCounter = Network::getInstance()->getClientId() + 1; // use client ids after local player
 	TeamColors teamColors;
 	for (size_t i = 0; i < count; i++)
 	{

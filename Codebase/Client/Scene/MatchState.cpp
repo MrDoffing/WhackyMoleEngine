@@ -147,7 +147,7 @@ void MatchState::onMatchEnd()
 	if (m_matchStateType != MatchStateType::Ended) {
 		m_matchStateType = MatchStateType::Ended;
 
-		Client::getInstance()->m_scoreBoard = getScoreBoardEntries(scene); // store so that PostMatchScoreState may use.
+		Network::getInstance()->m_scoreBoard = getScoreBoardEntries(scene); // store so that PostMatchScoreState may use.
 
 		GameOverEvent e;
 		e.dispatch();

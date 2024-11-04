@@ -1,43 +1,43 @@
 #include "pch.h"
-#include "Client.h"
+#include "Network.h"
 #include "ErrorLogger.h"
 #include "Graphics.h"
 #include "Controls.h"
 #include "Events.h"
 #include "Settings.h"
 
-Client Client::m_this;
+Network Network::m_this;
 
-Client::Client()
+Network::Network()
 {
 }
 
-Client::~Client()
+Network::~Network()
 {
 }
 
-Client* Client::getInstance()
+Network* Network::getInstance()
 {
 	return &m_this;
 }
 
-void Client::imguiProperties()
+void Network::imguiProperties()
 {
 	ImGui::BulletText("Player: %i", getClientId());
 	ImGui::BulletText("Name: %s", getName());
 }
 
-std::string Client::getName() const
+std::string Network::getName() const
 {
 	return std::string(SteamFriends()->GetPersonaName());
 }
 
-const NetShared::LobbySettings& Client::getLobbySettings() const
+const NetShared::LobbySettings& Network::getLobbySettings() const
 {
 	return m_lobbyManager.getLobbySettings();
 }
 
-void Client::networkInitiate()
+void Network::networkInitiate()
 {
 	bool isHost = m_lobbyManager.isLobbyOwner();
 	if (isHost) {
@@ -51,7 +51,7 @@ void Client::networkInitiate()
 	m_serverConnection->getConnection().connect(lobbyOwner);
 }
 
-void Client::networkShutdown()
+void Network::networkShutdown()
 {
 	if (m_gameServer) {
 		m_gameServer->shutdown();
@@ -63,7 +63,7 @@ void Client::networkShutdown()
 	}
 }
 
-void Client::syncTerrainDestruction(float3 position, float radius, float smoothingDataRange, NetShared::TerrainDestructionCause cause)
+void Network::syncTerrainDestruction(float3 position, float radius, float smoothingDataRange, NetShared::TerrainDestructionCause cause)
 {
 	NetShared::TerrainDestruction data;
 	data.position = position;
@@ -76,7 +76,7 @@ void Client::syncTerrainDestruction(float3 position, float radius, float smoothi
 	sendMessageToServer(message);
 }
 
-std::queue<DataStream>* Client::getObjectMessageQueue(NetworkID networkID, NetworkObjectAllocation::Enum allocationType)
+std::queue<DataStream>* Network::getObjectMessageQueue(NetworkID networkID, NetworkObjectAllocation::Enum allocationType)
 {
 	if (m_serverConnection)
 		return m_serverConnection->getObjectMessageQueue(networkID, allocationType);
@@ -84,7 +84,7 @@ std::queue<DataStream>* Client::getObjectMessageQueue(NetworkID networkID, Netwo
 		return nullptr;
 }
 
-GameConnectionType Client::getGameConnectionType() const
+GameConnectionType Network::getGameConnectionType() const
 {
 	if (m_gameServer)
 		return GameConnectionType::Host;
@@ -94,20 +94,20 @@ GameConnectionType Client::getGameConnectionType() const
 		return GameConnectionType::Offline;
 }
 
-DataStream Client::createMessageToServer(ClientToServer::Message id)
+DataStream Network::createMessageToServer(ClientToServer::Message id)
 {
 	DataStream packet;
 	packet << (INT32)id;
 	return packet;
 }
 
-void Client::sendMessageToServer(ClientToServer::Message id, bool reliable)
+void Network::sendMessageToServer(ClientToServer::Message id, bool reliable)
 {
 	DataStream packet = createMessageToServer(id);
 	sendMessageToServer(packet, reliable);
 }
 
-void Client::sendMessageToServer(DataStream& packet, bool reliable)
+void Network::sendMessageToServer(DataStream& packet, bool reliable)
 {
 	// Note: host may also send client messages.
 	// If host sends a message it is delivered to itself.
@@ -116,20 +116,20 @@ void Client::sendMessageToServer(DataStream& packet, bool reliable)
 	}
 }
 
-DataStream Client::createMessageToClients(ServerToClient::Message id)
+DataStream Network::createMessageToClients(ServerToClient::Message id)
 {
 	DataStream packet;
 	packet << (INT32)id;
 	return packet;
 }
 
-void Client::sendMessageToClients(ServerToClient::Message id, bool reliable)
+void Network::sendMessageToClients(ServerToClient::Message id, bool reliable)
 {
 	DataStream packet = createMessageToClients(id);
 	sendMessageToClients(packet, reliable);
 }
 
-void Client::sendMessageToClients(DataStream& packet, bool reliable)
+void Network::sendMessageToClients(DataStream& packet, bool reliable)
 {
 	if (m_gameServer) {
 		m_gameServer->broadcast(packet, reliable);
@@ -139,18 +139,18 @@ void Client::sendMessageToClients(DataStream& packet, bool reliable)
 	}
 }
 
-void Client::sendMessageToSelf(DataStream& packet)
+void Network::sendMessageToSelf(DataStream& packet)
 {
 	if (m_serverConnection)
 		m_serverConnection->getConnection().onMessage_selfInvoke(std::move(packet));
 }
 
-GameServer* Client::getGameServer()
+GameServer* Network::getGameServer()
 {
 	return getInstance()->m_gameServer.get();
 }
 
-ClientID Client::getClientId() const
+ClientID Network::getClientId() const
 {
 	if (m_gameState == ClientGameState::offline)
 		return 1; // if offline, then host player reserves 1
@@ -160,12 +160,12 @@ ClientID Client::getClientId() const
 		return CLIENT_ID_NULL;
 }
 
-CSteamID Client::getSteamId() const
+CSteamID Network::getSteamId() const
 {
 	return SteamUser()->GetSteamID();
 }
 
-NetworkID Client::generateNetworkId()
+NetworkID Network::generateNetworkId()
 {
 	if (getGameConnectionType() != GameConnectionType::Offline) {
 		if (m_serverConnection)
@@ -177,7 +177,7 @@ NetworkID Client::generateNetworkId()
 		return m_netIdGen_local++;
 }
 
-void Client::freeNetworkId(NetworkID networkId)
+void Network::freeNetworkId(NetworkID networkId)
 {
 	if (getGameConnectionType() != GameConnectionType::Offline) {
 		if (m_serverConnection)
@@ -185,7 +185,7 @@ void Client::freeNetworkId(NetworkID networkId)
 	}
 }
 
-void Client::update(double dt)
+void Network::update(double dt)
 {
 	m_lobbyManager.update(dt);
 	if (m_gameState == ClientGameState::lobbyList) {
@@ -201,32 +201,32 @@ void Client::update(double dt)
 		m_serverConnection->getConnection().update(dt);
 }
 
-const PlayerLoadoutInfo& Client::getPlayerLoadoutInfo() const
+const PlayerLoadoutInfo& Network::getPlayerLoadoutInfo() const
 {
 	return m_playerLoadoutInfo;
 }
 
-PlayerLoadoutInfo& Client::getPlayerLoadoutInfo()
+PlayerLoadoutInfo& Network::getPlayerLoadoutInfo()
 {
 	return m_playerLoadoutInfo;
 }
 
-void Client::doneLoadingMap()
+void Network::doneLoadingMap()
 {
 	sendMessageToServer(ClientToServer::Message::LoadedGame);
 }
 
-void Client::joinLobby(CLobbyID lobbyId)
+void Network::joinLobby(CLobbyID lobbyId)
 {
 	m_lobbyManager.joinLobby(lobbyId);
 }
 
-void Client::leaveLobby()
+void Network::leaveLobby()
 {
 	m_lobbyManager.leaveLobby();
 }
 
-void Client::createLobby(const NetShared::LobbyCreationInfo& lobbyCreationInfo)
+void Network::createLobby(const NetShared::LobbyCreationInfo& lobbyCreationInfo)
 {
 	m_lobbyManager.createLobby(lobbyCreationInfo);
 }

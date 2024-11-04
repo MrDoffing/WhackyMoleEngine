@@ -4,7 +4,7 @@
 #include "MeshRepository.h"
 #include "DrawableMesh.h"
 #include "AudioController.h"
-#include "Client.h"
+#include "Network.h"
 #include "Scene.h"
 
 void DecorationObject::_draw(const float4x4& matrix)

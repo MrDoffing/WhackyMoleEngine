@@ -1,6 +1,6 @@
 #include "pch.h"
 #include "ObjectMessage.h"
-#include "Client.h"
+#include "Network.h"
 
 DataStream ObjectMessage::convertToServerMessage()
 {
@@ -33,20 +33,20 @@ DataStream ObjectMessage::convertToClientMessage()
 
 void ObjectMessage::send()
 {
-	if (Client::getInstance()->getGameConnectionType() != GameConnectionType::Offline) {
+	if (Network::getInstance()->getGameConnectionType() != GameConnectionType::Offline) {
 		if (m_sendToRemoteServer) { // send to others
 			// Note: Valid for both host and client.
 			//		 Host will reroute to local server.
 			// send to server to broadcast to all other clients
 			DataStream packetToHost = convertToClientMessage();
-			Client::getInstance()->sendMessageToServer(packetToHost, m_reliable);
+			Network::getInstance()->sendMessageToServer(packetToHost, m_reliable);
 
 		}
 		if (m_sendToLocalClient) { // send to self
 			// simulate received packet from server.
 			// Note packet needs to be converted first before self invoking.
 			DataStream packetToClient = convertToServerMessage();
-			Client::getInstance()->sendMessageToSelf(packetToClient);
+			Network::getInstance()->sendMessageToSelf(packetToClient);
 		}
 	}
 }

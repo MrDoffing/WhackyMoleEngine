@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "ControlsUIState.h"
 #include "Controls.h"
-#include "Client.h"
+#include "Network.h"
 
 ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 {
@@ -142,10 +142,10 @@ void ControlsUIState::update(double dt)
 	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
 		m_backButton->setGamepadDown(true);
 	CommonMenuFoundation::update(dt);
-	if ((Client::getInstance()->m_gameState == ClientGameState::inGame && Client::getInstance()->m_gameTimeLimit <= 1.0f)
+	if ((Network::getInstance()->m_gameState == ClientGameState::inGame && Network::getInstance()->m_gameTimeLimit <= 1.0f)
 		|| m_backButton->checkMouseClick()
 		|| GP::getInstance()->gamePadReleased(GamePadButton::B)
-		|| Client::getInstance()->m_gameState == ClientGameState::disconnected)
+		|| Network::getInstance()->m_gameState == ClientGameState::disconnected)
 	{
 		m_backButton->setGamepadDown(false);
 		pop_one(false);

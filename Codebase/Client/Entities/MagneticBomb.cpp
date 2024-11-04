@@ -437,7 +437,7 @@ void MagneticBomb::applyTickDamage()
 	{
 		// damage Larry
 		for (auto& worm : *scene->getGameObjects<Worm>())
-			worm->damageSphere(getPosition(), blastRadius, getTickDamage(), Client::getInstance()->getClientId());
+			worm->damageSphere(getPosition(), blastRadius, getTickDamage(), Network::getInstance()->getClientId());
 	}
 
 

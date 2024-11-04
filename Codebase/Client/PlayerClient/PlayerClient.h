@@ -1,7 +1,7 @@
 #pragma once
 #include "GameObject.h"
 #include "DrawableMesh.h"
-#include "Client.h"
+#include "Network.h"
 #include "Physics.h"
 #include "GrapplingHook.h"
 #include "SceneItem.h"
@@ -175,7 +175,7 @@ public:
 	void setGodMode(bool state);
 	bool getGodMode() const;
 
-	void setName(std::string name = Client::getInstance()->getName());
+	void setName(std::string name = Network::getInstance()->getName());
 	void setId();
 
 	void setPosition(float3 position) override;

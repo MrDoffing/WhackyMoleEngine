@@ -93,7 +93,7 @@ void PlayerClient::_draw(const float4x4& matrix)
 void PlayerClient::sendHealthFeedback()
 {
 	//// If player took damage, send feedback to the user
-	//if (this->m_currentHealth > Client::getInstance()->m_playerHealth)
+	//if (this->m_currentHealth > Network::getInstance()->m_playerHealth)
 	//{
 	//	m_takeDamageSound.play();
 	//	RenderDamageFlashEvent event;
@@ -102,7 +102,7 @@ void PlayerClient::sendHealthFeedback()
 	//	m_regenTimer = 0.0;
 	//}
 	//// Set health and send event to update the HUD
-	//this->m_currentHealth = Client::getInstance()->m_playerHealth;
+	//this->m_currentHealth = Network::getInstance()->m_playerHealth;
 	//DelegatePlayerHealthEvent event;
 	//event.currentHealth = this->m_currentHealth;
 	//event.maxHealth = m_maxHealth;
@@ -135,7 +135,7 @@ void PlayerClient::onEvent(const Event* e)
 	if (Event_PowerupEffect::getEventID() == id)
 	{
 		const Event_PowerupEffect* data = static_cast<const Event_PowerupEffect*>(e);
-		bool isLocalClient = (data->clientId == Client::getInstance()->getClientId());
+		bool isLocalClient = (data->clientId == Network::getInstance()->getClientId());
 		if (isLocalClient) {
 			// Handle powerup effect
 			PowerupType type = (PowerupType)data->type;
@@ -216,13 +216,13 @@ void PlayerClient::initPhysicsFilter()
 
 void PlayerClient::onInitilization()
 {
-	LobbyManager::LobbyPlayerInfo* playerInfo = Client::getInstance()->getLobbyManager().getLobbyPlayer(Client::getInstance()->getSteamId());
+	LobbyManager::LobbyPlayerInfo* playerInfo = Network::getInstance()->getLobbyManager().getLobbyPlayer(Network::getInstance()->getSteamId());
 	if (playerInfo == nullptr) {
 		LOG_ERROR("PlayerClient didnt find lobby player info.");
 	}
 	else {
 		PlayerState::PlayerData data;
-		data.clientId = Client::getInstance()->getClientId();
+		data.clientId = Network::getInstance()->getClientId();
 		data.steamId = playerInfo->m_steamId;
 		data.name = playerInfo->m_name;
 		data.teamIndex = playerInfo->m_teamIndex;
@@ -250,7 +250,7 @@ void PlayerClient::onInitilization()
 	m_depositEffect.link(getScene());
 	m_depositEffect.init();
 
-	PlayerLoadoutInfo& loadoutInfo = Client::getInstance()->getPlayerLoadoutInfo();
+	PlayerLoadoutInfo& loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
 	m_explosionTool = CreateExplosionTool(loadoutInfo.m_explosionToolType);
 	m_explosionTool->link(getScene());
 	m_explosionTool->onInitilization();
@@ -672,7 +672,7 @@ void PlayerClient::setName(std::string name)
 
 void PlayerClient::setId()
 {
-	m_playerId = Client::getInstance()->getClientId();
+	m_playerId = Network::getInstance()->getClientId();
 }
 
 void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
@@ -783,7 +783,7 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 		{
 			m_currentAnimation = NetShared::AnimationEvent::AnimationType::Idle;
 			NetShared::AnimationEvent animation;
-			animation.playerId = Client::getInstance()->getClientId();
+			animation.playerId = Network::getInstance()->getClientId();
 			animation.type = enumType;
 			animation.animationSpeed = speed;
 			m_syncAnimation = animation;
@@ -793,7 +793,7 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 		{
 			m_currentAnimation = enumType;
 			NetShared::AnimationEvent animation;
-			animation.playerId = Client::getInstance()->getClientId();
+			animation.playerId = Network::getInstance()->getClientId();
 			animation.type = enumType;
 			animation.animationSpeed = speed;
 			m_syncAnimation = animation;
@@ -803,7 +803,7 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 		{
 			m_currentAnimation = enumType;
 			NetShared::AnimationEvent animation;
-			animation.playerId = Client::getInstance()->getClientId();
+			animation.playerId = Network::getInstance()->getClientId();
 			animation.type = enumType;//NetShared::AnimationEvent::AnimationType::Sprint;
 			animation.animationSpeed = speed;
 			m_syncAnimation = animation;
@@ -813,7 +813,7 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 	{
 		m_currentAnimation = enumType;
 		NetShared::AnimationEvent animation;
-		animation.playerId = Client::getInstance()->getClientId();
+		animation.playerId = Network::getInstance()->getClientId();
 		animation.type = enumType;
 		animation.animationSpeed = speed;
 		m_syncAnimation = animation;

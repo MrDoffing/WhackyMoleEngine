@@ -219,7 +219,7 @@ void BotPlayer::evaluateGoal()
 		}
 
 		{ // Evaluate - Depositing at station
-			bool enoughToWin = (getBagScore() + getBankScore() > Client::getInstance()->getLobbySettings().pointsGoal);
+			bool enoughToWin = (getBagScore() + getBankScore() > Network::getInstance()->getLobbySettings().pointsGoal);
 			float bagScore = pow(scoreParam_bagFactor * float(getBagScore()), scoreParam_bagPower);
 			const std::vector<std::shared_ptr<DepositStation>>* stations = scene->getGameObjects<DepositStation>();
 			for (size_t i = 0; i < stations->size(); i++)
@@ -229,7 +229,7 @@ void BotPlayer::evaluateGoal()
 				float distToObj = (station->getPosition() - getPosition()).Length();
 				float stationScore = scoreParam_stationDistFactor * pow(scoreParam_distExp, -distToObj); // negative exponential value (less score the further away it is)
 				float score = bagScore * stationScore; // value of depositing is based on distance to station and is inreased with bag amount
-				if (Client::getInstance()->m_gameState != ClientGameState::offline)
+				if (Network::getInstance()->m_gameState != ClientGameState::offline)
 					score += (enoughToWin ? 999.f : 0.f); // if have enough to win then only deposit (score multiplier still affects it)
 				if (targetModifier)
 					score *= targetModifier->scoreMultiplier;
@@ -907,7 +907,7 @@ void BotPlayer::digArea(float3 position)
 	event.smoothingDataRange = smoothingDataRange;
 	event.destructionCause = (UINT8)NetShared::TerrainDestructionCause::Pickaxe;
 	event.dispatch();
-	Client::getInstance()->syncTerrainDestruction(event.position, event.radius, event.smoothingDataRange, (NetShared::TerrainDestructionCause)event.destructionCause);
+	Network::getInstance()->syncTerrainDestruction(event.position, event.radius, event.smoothingDataRange, (NetShared::TerrainDestructionCause)event.destructionCause);
 	
 	usePickaxe();
 }
@@ -1238,7 +1238,7 @@ void BotPlayer::onInitilization()
 
 	{
 		PlayerState::PlayerData data;
-		data.clientId = Client::getInstance()->getClientId();
+		data.clientId = Network::getInstance()->getClientId();
 		data.name = L"bot";
 		TeamColors colors;
 		data.teamColor = colors.red;
@@ -1276,7 +1276,7 @@ void BotPlayer::onInitilization()
 	m_animated_character.renderOutline(true);
 
 	// Teammate
-	const LobbyManager::LobbyPlayerInfo* localPlayerInfo = Client::getInstance()->getLobbyManager().getLobbyPlayer(Client::getInstance()->getSteamId());
+	const LobbyManager::LobbyPlayerInfo* localPlayerInfo = Network::getInstance()->getLobbyManager().getLobbyPlayer(Network::getInstance()->getSteamId());
 	bool isTeammate = false;
 	if (localPlayerInfo) {
 		isTeammate = m_playerState->getData().teamColor == localPlayerInfo->m_teamColor;

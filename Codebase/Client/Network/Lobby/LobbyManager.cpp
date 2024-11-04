@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "LobbyManager.h"
 #include "GameplayEvents.h"
-#include "Client.h"
+#include "Network.h"
 #include "UIEvents.h"
 
 void LobbyManager::OnLobbyCreated(LobbyCreated_t* pCallback)
@@ -456,7 +456,7 @@ void LobbyManager::handleChatMessage(CSteamID steamIdSender, DataStream& message
 			if (isLobbyOwner()) {
 				SteamMatchmaking()->SetLobbyJoinable(m_activeLobbyId, false);
 			}
-			Client::getInstance()->networkInitiate();
+			Network::getInstance()->networkInitiate();
 		}
 		break;
 	}
@@ -715,7 +715,7 @@ void LobbyManager::update(double dt)
 			}
 			else if (m_lobbyState == LobbyState::Connecting) {
 				// Handle start game (wait until all players have connected)
-				GameServer* gameServer = Client::getInstance()->getGameServer();
+				GameServer* gameServer = Network::getInstance()->getGameServer();
 				if (gameServer) {
 					size_t connectedClients = gameServer->getClients().size();
 					if (connectedClients == m_lobbyPlayers.size()) {

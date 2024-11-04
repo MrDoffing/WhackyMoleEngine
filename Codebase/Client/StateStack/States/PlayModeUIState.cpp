@@ -2,7 +2,7 @@
 #include "PlayModeUIState.h"
 #include "States.h"
 #include "GamePadHandler.h"
-#include "Client.h"
+#include "Network.h"
 
 void PlayModeUIState::updateHover()
 {
@@ -77,7 +77,7 @@ void PlayModeUIState::init()
 void PlayModeUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
-	bool multiplayerCardsLocked = !Client::getInstance()->m_steamConnected;
+	bool multiplayerCardsLocked = !Network::getInstance()->m_steamConnected;
 	m_lobbyListCard->setLocked(multiplayerCardsLocked);
 	m_quickplayCard->setLocked(multiplayerCardsLocked);
 

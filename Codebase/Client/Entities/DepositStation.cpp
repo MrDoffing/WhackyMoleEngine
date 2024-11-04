@@ -45,7 +45,7 @@ void DepositStation::multicast_closeStation()
 	if (m_withinDistance)
 		m_depositCloseSound.play();
 	
-	if (Client::getInstance()->getGameConnectionType() == GameConnectionType::Host)
+	if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Host)
 		m_nrOfDroppedShards = 0;
 
 	DepositActiveEvent UIevent;
@@ -563,7 +563,7 @@ void DepositStation::_update(double dt)
 				{
 					AudioController::getInstance()->quickPlay(m_depositPointSounds.back(), 0.8f, 1.2);
 				}
-				depositScore(1, Client::getInstance()->getClientId());
+				depositScore(1, Network::getInstance()->getClientId());
 			}
 
 			if (m_depositNumber > m_originalInventory)

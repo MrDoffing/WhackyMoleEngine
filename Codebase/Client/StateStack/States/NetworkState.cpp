@@ -3,7 +3,7 @@
 #include "IOHandler.h"
 #include "Profiler.h"
 #include "States.h"
-#include "Client.h"
+#include "Network.h"
 #include "NetworkState.h"
 #include "Graphics2D.h"
 
@@ -102,7 +102,7 @@ void NetworkState::update(double dt)
 		camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
 	}
 
-	uint32_t seed = Client::getInstance()->getLobbySettings().seed;
+	uint32_t seed = Network::getInstance()->getLobbySettings().seed;
 	if (seed != NULL && !m_cheeseInitialised)
 	{
 		srand(seed);
@@ -127,7 +127,7 @@ void NetworkState::update(double dt)
 		m_backButton->setGamepadDown(false);
 		pop_one(false);
 	}
-	if (Client::getInstance()->m_gameState == ClientGameState::scoreboard)
+	if (Network::getInstance()->m_gameState == ClientGameState::scoreboard)
 	{
 		pop_one(false);
 	}
@@ -174,7 +174,7 @@ void NetworkState::restart()
 
 void NetworkState::updateEnemies(double dt)
 {
-	//std::vector<Enemy>* enemies = &Client::getInstance()->m_enemies;
+	//std::vector<Enemy>* enemies = &Network::getInstance()->m_enemies;
 
 	//for (int i = 0; i < enemies->size(); i++)
 	//{
@@ -192,7 +192,7 @@ void NetworkState::updateEnemies(double dt)
 void NetworkState::updateBombs(double dt)
 {
 	Physics* physics = Physics::get();
-	//std::vector<BombMovement>* bombs = Client::getInstance()->getBombPositions();
+	//std::vector<BombMovement>* bombs = Network::getInstance()->getBombPositions();
 	int k = 0;
 
 	/*while (bombs->size() > 0)
@@ -235,7 +235,7 @@ void NetworkState::updateBombs(double dt)
 	//		expLight.m_expLight.setRadius(5.f);
 	//		m_explodingLights.push_back(expLight);
 
-	//		if ((*it)->getOwner() == Client::getInstance()->getClientId())
+	//		if ((*it)->getOwner() == Network::getInstance()->getClientId())
 	//		{
 	//			m_mcUpdated = true;
 	//			m_mc.damageSphere(explosion.position, 1.0f, 0.5f);

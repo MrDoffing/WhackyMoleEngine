@@ -21,7 +21,7 @@ void PlayState::calculateTimeLimit(int seconds)
 	}
 
 	// Calculate time for the icon
-	float gameTime = (float)(Client::getInstance()->getLobbySettings().gameTime * 60);
+	float gameTime = (float)(Network::getInstance()->getLobbySettings().gameTime * 60);
 	if (seconds < m_timeIntervalCounter * (gameTime / 8.0f))
 	{
 		m_timeLimitIcon = std::make_unique<SVGLoader>(GridPosition(GRID_X::X7, GRID_Y::Y1, 40.0f, 40.0f, GRID_POSITION_TYPE::TOP), (L"time" + std::to_wstring(m_timeIntervalCounter) + L"_8.svg"));
@@ -50,20 +50,20 @@ void PlayState::onEvent(const Event* e)
 	{
 		const DelegatePlayerInventoryEvent* v = static_cast<const DelegatePlayerInventoryEvent*>(e);
 
-		std::wstring name = str2wstr(Client::getInstance()->getName());
+		std::wstring name = str2wstr(Network::getInstance()->getName());
 		std::wstring inventory = std::to_wstring(v->mineralInventory);
 		std::wstring deposit = std::to_wstring(v->mineralBank);
 
-		std::vector<LobbyManager::LobbyPlayerInfo> playerInfos = Client::getInstance()->getLobbyManager().getLobbyPlayers();
-		auto infoIter = std::find_if(playerInfos.begin(), playerInfos.end(), [](const auto& item) { return item.m_steamId == Client::getInstance()->getSteamId(); });
+		std::vector<LobbyManager::LobbyPlayerInfo> playerInfos = Network::getInstance()->getLobbyManager().getLobbyPlayers();
+		auto infoIter = std::find_if(playerInfos.begin(), playerInfos.end(), [](const auto& item) { return item.m_steamId == Network::getInstance()->getSteamId(); });
 		Color teamColor;
 		if (infoIter != playerInfos.end())
 			teamColor = Color(infoIter->m_teamColor, 1.f);
 
-		if (Client::getInstance()->getLobbySettings().teams)
+		if (Network::getInstance()->getLobbySettings().teams)
 			m_playerInformation->updateInformation(CLIENT_ID_NULL, 0, name, inventory, deposit, teamColor.m_color, 0);
 
-		m_objectiveText->setText(L"Deposit  " + std::to_wstring(Client::getInstance()->getLobbySettings().pointsGoal - v->mineralBank) + L" minerals");
+		m_objectiveText->setText(L"Deposit  " + std::to_wstring(Network::getInstance()->getLobbySettings().pointsGoal - v->mineralBank) + L" minerals");
 	}
 	else if (PlayerNearDepositStationEvent::getEventID() == id)
 	{
@@ -168,7 +168,7 @@ void PlayState::onEvent(const Event* e)
 	}
 	else if (Event_PowerupEffect::getEventID() == id) {
 		const Event_PowerupEffect* data = static_cast<const Event_PowerupEffect*>(e);
-		bool isLocalClient = (data->clientId == Client::getInstance()->getClientId());
+		bool isLocalClient = (data->clientId == Network::getInstance()->getClientId());
 		if (isLocalClient && data->isActivated) {
 			m_powerupEffectStateList[data->type].duration = data->duration;
 			m_powerupEffectStateList[data->type].timer = data->duration;
@@ -184,7 +184,7 @@ void PlayState::onEvent(const Event* e)
 	}
 	else if (Event_PickedUpPowerup::getEventID() == id) {
 		const Event_PickedUpPowerup* data = static_cast<const Event_PickedUpPowerup*>(e);
-		bool isLocalClient = (data->clientId == Client::getInstance()->getClientId());
+		bool isLocalClient = (data->clientId == Network::getInstance()->getClientId());
 		if (isLocalClient) {
 			PowerupType type = (PowerupType)data->type;
 			switch (type)
@@ -220,10 +220,10 @@ void PlayState::onEvent(const Event* e)
 		//Determine who is the winner
 		ClientID winner = CLIENT_ID_NULL;
 		ServerToClient::ScoreBoardEntry winner_entry;
-		for (size_t i = 0; i < Client::getInstance()->m_scoreBoard.size(); i++)
+		for (size_t i = 0; i < Network::getInstance()->m_scoreBoard.size(); i++)
 		{
 			bool isBetter = false;
-			const ServerToClient::ScoreBoardEntry& player_entry = Client::getInstance()->m_scoreBoard[i];
+			const ServerToClient::ScoreBoardEntry& player_entry = Network::getInstance()->m_scoreBoard[i];
 			if (player_entry.id == CLIENT_ID_NULL)
 				continue;
 			if (winner == CLIENT_ID_NULL) {
@@ -256,7 +256,7 @@ void PlayState::onEvent(const Event* e)
 			}
 		}
 
-		bool isWinner = (winner == Client::getInstance()->getClientId());
+		bool isWinner = (winner == Network::getInstance()->getClientId());
 		m_gameWonText->setText(isWinner ? "VICTORY" : "DEFEAT");
 	}
 	else if (SupplyLoadoutQuickViewEvent::getEventID() == id) {
@@ -431,7 +431,7 @@ void PlayState::addControlWidget(std::wstring svgIcon, Controls::ControlFunction
 
 bool PlayState::inSandbox() const
 {
-	bool inSandbox = !Client::getInstance()->getLobbyManager().isInLobby();
+	bool inSandbox = !Network::getInstance()->getLobbyManager().isInLobby();
 	return inSandbox;
 }
 
@@ -607,7 +607,7 @@ PlayState::PlayState() : StateItem("PlayState")
 
 PlayState::~PlayState()
 {
-	Client::getInstance()->networkShutdown();
+	Network::getInstance()->networkShutdown();
 }
 
 void PlayState::init()
@@ -621,22 +621,22 @@ void PlayState::update(double dt)
 	{
 		Scene& scene = m_sceneManager->getScene();
 
-		//if (Client::getInstance()->m_gameState == ClientGameState::scoreboard)
+		//if (Network::getInstance()->m_gameState == ClientGameState::scoreboard)
 		//{
 		//	push<PostMatchScoreState>();
-		//	Client::getInstance()->resetReadySet();
+		//	Network::getInstance()->resetReadySet();
 		//	AudioController::getInstance()->flush(SoundType::Effect);
 		//}
 		//// This check is not necessary as PostMatchScoreState pops to MenuState
 		//// But it remains to improve application stability.
-		//if (Client::getInstance()->m_gameState == ClientGameState::lobby)
+		//if (Network::getInstance()->m_gameState == ClientGameState::lobby)
 		//{
 		//	pop_one(false);
-		//	Client::getInstance()->resetReadySet();
+		//	Network::getInstance()->resetReadySet();
 		//	AudioController::getInstance()->flush(SoundType::Effect);
 		//}
 
-		//if (Client::getInstance()->m_gameState == ClientGameState::disconnected)
+		//if (Network::getInstance()->m_gameState == ClientGameState::disconnected)
 		//{
 		//	pop_one(false);
 		//	AudioController::getInstance()->flush(SoundType::Effect);
@@ -657,7 +657,7 @@ void PlayState::update(double dt)
 			}
 			if (m_pauseMenu.backButtonPressed())
 			{
-				Client::getInstance()->getLobbyManager().leaveLobby();
+				Network::getInstance()->getLobbyManager().leaveLobby();
 				pop_one(false);
 				AudioController::getInstance()->flush(SoundType::Effect);
 			}
@@ -671,7 +671,7 @@ void PlayState::update(double dt)
 		{
 			m_loaded = true;
 			m_waitingText->setText(L"Waiting For Players...");
-			Client::getInstance()->doneLoadingMap();
+			Network::getInstance()->doneLoadingMap();
 		}
 
 		//m_bombControl->setText(Controls::getBinding(Controls::SECONDARY));
@@ -701,7 +701,7 @@ void PlayState::update(double dt)
 #if DEV_MODE
 		if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
 		{
-			Client::getInstance()->getLobbyManager().leaveLobby();
+			Network::getInstance()->getLobbyManager().leaveLobby();
 			pop_one(false);
 			AudioController::getInstance()->flush(SoundType::Effect);
 		}
@@ -732,7 +732,7 @@ void PlayState::update(double dt)
 			}
 		}
 
-		const bool isTeams = Client::getInstance()->getLobbySettings().teams;
+		const bool isTeams = Network::getInstance()->getLobbySettings().teams;
 
 		Profiler::start("Update scoreboard");
 		const std::vector<ServerToClient::ScoreBoardEntry> scoreboardEntries = MatchState::getScoreBoardEntries(scene);
@@ -866,7 +866,7 @@ void PlayState::update(double dt)
 		}
 
 		//Larry warning
-		if (m_sceneManager->getScene().getPlayer().getBagScore() >= MINERAL_AGGRO_COUNT && Client::getInstance()->getLobbySettings().wormCount > 0)
+		if (m_sceneManager->getScene().getPlayer().getBagScore() >= MINERAL_AGGRO_COUNT && Network::getInstance()->getLobbySettings().wormCount > 0)
 		{
 			m_larryWarningTimer += dt;
 
@@ -1100,7 +1100,7 @@ void PlayState::drawUI()
 					m_timeLimitIcon->render();
 					m_objectiveText->render();
 
-					if (Controls::controlDown(Controls::SCOREBOARD) && Client::getInstance()->getLobbySettings().teams)
+					if (Controls::controlDown(Controls::SCOREBOARD) && Network::getInstance()->getLobbySettings().teams)
 					{
 						for (int i = 0; i < m_scoreBoard.size(); i++)
 						{
@@ -1170,8 +1170,8 @@ void PlayState::play()
 {
 	IO::get()->setMouseModeAbsolute();
 
-	if ((Client::getInstance()->getLobbySettings().teams || inSandbox()) && m_playerInformation->getSize() == 0)
-		m_playerInformation->createNewEntry(CLIENT_ID_NULL, 0, str2wstr(Client::getInstance()->getName()), L"0", L"0", 0xffffff, 0);
+	if ((Network::getInstance()->getLobbySettings().teams || inSandbox()) && m_playerInformation->getSize() == 0)
+		m_playerInformation->createNewEntry(CLIENT_ID_NULL, 0, str2wstr(Network::getInstance()->getName()), L"0", L"0", 0xffffff, 0);
 }
 
 void PlayState::pause()

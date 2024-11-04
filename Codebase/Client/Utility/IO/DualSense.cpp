@@ -1,6 +1,6 @@
 #include "pch.h"
 #include "DualSense.h"
-#include "Client.h"
+#include "Network.h"
 
 DualSense::DualSense()
 {
@@ -58,7 +58,7 @@ void DualSense::update(double dt)
 				}
 			}
 
-			const float3 playerColor = Client::getInstance()->getLobbyManager().getLobbyPlayer(Client::getInstance()->getSteamId())->m_teamColor;
+			const float3 playerColor = Network::getInstance()->getLobbyManager().getLobbyPlayer(Network::getInstance()->getSteamId())->m_teamColor;
 			outState.lightbar.r = uint8_t(playerColor.x * 128.0f) > 40 ? uint8_t(playerColor.x * 100.0f) : 0;
 			outState.lightbar.g = uint8_t(playerColor.y * 128.0f) > 50 ? uint8_t(playerColor.y * 100.0f) : 0;
 			outState.lightbar.b = uint8_t(playerColor.z * 128.0f) > 60 ? uint8_t(playerColor.z * 100.0f) : 0;

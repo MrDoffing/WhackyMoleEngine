@@ -1,6 +1,6 @@
 #include "pch.h"
 #include "RemapUIState.h"
-#include "Client.h"
+#include "Network.h"
 #include "Settings.h"
 
 bool RemapUIState::remapKeyboard()
@@ -107,7 +107,7 @@ void RemapUIState::update(double dt)
 		m_backButton->setGamepadDown(false);
 		pop_one(false);
 	}
-	else if (Client::getInstance()->m_gameState == ClientGameState::inGame && Client::getInstance()->m_gameTimeLimit <= 1.0f)
+	else if (Network::getInstance()->m_gameState == ClientGameState::inGame && Network::getInstance()->m_gameTimeLimit <= 1.0f)
 	{
 		pop_one(false);
 	}

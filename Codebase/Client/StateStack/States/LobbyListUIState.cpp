@@ -1,6 +1,6 @@
 #include "pch.h"
 #include "LobbyListUIState.h"
-#include "Client.h"
+#include "Network.h"
 #include "States.h"
 #include "GamePadHandler.h"
 #include <algorithm> // transform wstring to lowercase
@@ -221,7 +221,7 @@ public:
 //				for (size_t i = 0; i < MAX_PLAYERS_LOBBY; i++)
 //				{
 //					bool isMember = (i < m_groupInfo.nrOfMembers);
-//					bool localPlayer = (m_groupInfo.members[i].clientId == Client::getInstance()->getClientId());
+//					bool localPlayer = (m_groupInfo.members[i].clientId == Network::getInstance()->getClientId());
 //					m_memberNameTexts[i]->setText(isMember ? m_groupInfo.members[i].name : L"------");
 //					m_memberNameTexts[i]->setColor(localPlayer ? UIPalette::CarrotOrange : UIPalette::White);
 //				}
@@ -235,14 +235,14 @@ public:
 //
 //public:
 //	void updateInteraction(double dt) {
-//		if (m_inGroup != Client::getInstance()->m_inGroup) {
-//			m_inGroup = Client::getInstance()->m_inGroup;
+//		if (m_inGroup != Network::getInstance()->m_inGroup) {
+//			m_inGroup = Network::getInstance()->m_inGroup;
 //			m_noGroupSection->setVisibility(!m_inGroup);
 //			m_inGroupSection->setVisibility(m_inGroup);
 //			m_footerSection->setVisibility(m_inGroup);
 //		}
 //		if (m_inGroup) {
-//			m_groupInfo = Client::getInstance()->m_groupInfo;
+//			m_groupInfo = Network::getInstance()->m_groupInfo;
 //		}
 //		setGroupInfo(m_inGroup, m_groupInfo);
 //
@@ -270,10 +270,10 @@ public:
 //		if (m_inGroup) {
 //			// in group
 //			if (m_leaveGroupButton->checkMouseClick()) {
-//				Client::getInstance()->leaveGroup();
+//				Network::getInstance()->leaveGroup();
 //			}
 //			if (m_followGroupButton->checkMouseClick()) {
-//				Client::getInstance()->followGroup();
+//				Network::getInstance()->followGroup();
 //			}
 //		}
 //		else {
@@ -281,10 +281,10 @@ public:
 //			if (m_open) {
 //				m_groupInput->updateInteraction(dt);
 //				if (m_createGroupButton->checkMouseClick()) {
-//					Client::getInstance()->createGroup();
+//					Network::getInstance()->createGroup();
 //				}
 //				if (m_joinGroupButton->checkMouseClick()) {
-//					Client::getInstance()->joinGroup((GroupID)m_groupInput->getInput());
+//					Network::getInstance()->joinGroup((GroupID)m_groupInput->getInput());
 //				}
 //			}
 //		}
@@ -528,7 +528,7 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), m_buttonTextFormat, L"BACK", 10.0f);
 
 	// default settings
-	std::string name = Client::getInstance()->getName();
+	std::string name = Network::getInstance()->getName();
 	std::wstring lobbyName = L"";
 	if (name.size() > 0)
 		lobbyName = L"Lobby " + std::wstring(name.begin(), name.end());
@@ -792,13 +792,13 @@ void LobbyListUIState::init()
 void LobbyListUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
-	if (Client::getInstance()->m_gameState != ClientGameState::lobbyList)
+	if (Network::getInstance()->m_gameState != ClientGameState::lobbyList)
 	{
-		if (Client::getInstance()->m_gameState == ClientGameState::lobby)
+		if (Network::getInstance()->m_gameState == ClientGameState::lobby)
 		{
 			push<LobbyUIState>();
 		}
-		else if (Client::getInstance()->m_gameState == ClientGameState::disconnected || Client::getInstance()->m_gameState == ClientGameState::offline)
+		else if (Network::getInstance()->m_gameState == ClientGameState::disconnected || Network::getInstance()->m_gameState == ClientGameState::offline)
 		{
 			pop_multi<StartUIState>(false);
 		}
@@ -814,7 +814,7 @@ void LobbyListUIState::update(double dt)
 
 	// update server list
 	{
-		//const std::vector<NetShared::LobbyInfo>& lobbyInfo = Client::getInstance()->m_lobbies;
+		//const std::vector<NetShared::LobbyInfo>& lobbyInfo = Network::getInstance()->m_lobbies;
 		if (!m_lobbyListManager.isSearchingForLobbies()) {
 			bool newEntriesReceived = false;
 			if (m_lobbyListRefreshed) {
@@ -850,11 +850,11 @@ void LobbyListUIState::update(double dt)
 			m_serverList_joinButton->setGamepadDown(false);
 			if (joinVisibility) {
 				const LobbyListItemInfo& lobby = m_lobbyListItems[lobbySelection]->getLobbyInfo();
-				Client::getInstance()->joinLobby(lobby.lobbyId);
+				Network::getInstance()->joinLobby(lobby.lobbyId);
 				//if (lobby.inLobby)
-				//	Client::getInstance()->joinLobby(lobby.lobbyId);
+				//	Network::getInstance()->joinLobby(lobby.lobbyId);
 				//else
-				//	Client::getInstance()->spectateLobby(lobby.lobbyId);
+				//	Network::getInstance()->spectateLobby(lobby.lobbyId);
 			}
 		}
 
@@ -918,7 +918,7 @@ void LobbyListUIState::update(double dt)
 		if (m_lobbyCreation_createButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::X)) {
 			m_lobbyCreation_createButton->setGamepadDown(false);
 			if (mayCreateLobby)
-				Client::getInstance()->createLobby(m_lobbyCreationInfo);
+				Network::getInstance()->createLobby(m_lobbyCreationInfo);
 		}
 	}
 

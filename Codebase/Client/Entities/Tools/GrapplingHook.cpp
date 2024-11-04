@@ -382,11 +382,11 @@ void GrapplingHook::update(double dt)
 	{
 		if (m_hookState != HookState::Hook_Inactive)
 		{
-			//Client::getInstance()->startGrapple(true, m_startPos, m_startDir);
+			//Network::getInstance()->startGrapple(true, m_startPos, m_startDir);
 		}
 		else
 		{
-			//Client::getInstance()->stopGrapple(true);
+			//Network::getInstance()->stopGrapple(true);
 		}
 	}
 

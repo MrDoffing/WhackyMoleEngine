@@ -37,7 +37,7 @@ InstanceID DynamiteThrower::createDynamite()
 	float3 dynamitePos = calcThrowPos();
 	std::shared_ptr<GameObject> bombPtr = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Bomb, dynamitePos);
 	Dynamite* heldDynamitePtr = static_cast<Dynamite*>(bombPtr.get());
-	heldDynamitePtr->init(Client::getInstance()->getClientId(), Dynamite::BombType::Bomb);
+	heldDynamitePtr->init(Network::getInstance()->getClientId(), Dynamite::BombType::Bomb);
 
 	heldDynamitePtr->physicsActive(false);
 	heldDynamitePtr->setRotation(getRotation());

@@ -339,16 +339,16 @@ void PostMatchScoreState::update(double dt)
 	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
 	{
 		m_backButton->setGamepadDown(false);
-		Client::getInstance()->m_gameState = ClientGameState::lobby;
+		Network::getInstance()->m_gameState = ClientGameState::lobby;
 		pop_multi<MenuState>(false);
 	}
 
 	// init scoreboard
-	auto& playerScores = Client::getInstance()->m_scoreBoard;
+	auto& playerScores = Network::getInstance()->m_scoreBoard;
 	if (playerScores.size() > 0 && !m_hasInitScore) {
 		m_hasInitScore = true;
 
-		initScoreboard(playerScores, Client::getInstance()->getLobbySettings().teams);
+		initScoreboard(playerScores, Network::getInstance()->getLobbySettings().teams);
 	}
 
 	m_rootScene->update(dt);

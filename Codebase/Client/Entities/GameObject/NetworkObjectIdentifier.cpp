@@ -1,22 +1,22 @@
 #include "pch.h"
 #include "NetworkObjectIdentifier.h"
-#include "Client.h"
+#include "Network.h"
 
 NetworkID NetworkObjectIdentifier::CreateNetworkID()
 {
-	return Client::getInstance()->generateNetworkId();
+	return Network::getInstance()->generateNetworkId();
 }
 
 ObjectMessage NetworkObjectIdentifier::createInternalMessage(int packetType, NetworkMessageDestination destination, bool reliable) const
 {
-	DataStream packet = Client::getInstance()->createMessageToServer(ClientToServer::Message::GeneralBroadcast);
+	DataStream packet = Network::getInstance()->createMessageToServer(ClientToServer::Message::GeneralBroadcast);
 	ObjectMessage msg(packet, reliable, m_networkID, m_networkID, destination, packetType, isHost(), m_allocationType);
 	return msg;
 }
 
 ObjectMessage NetworkObjectIdentifier::createExternalMessage(int packetType, const NetworkObjectIdentifier& receiverObject, bool reliable) const
 {
-	DataStream packet = Client::getInstance()->createMessageToServer(ClientToServer::Message::GeneralBroadcast);
+	DataStream packet = Network::getInstance()->createMessageToServer(ClientToServer::Message::GeneralBroadcast);
 	ObjectMessage msg(packet, reliable, m_networkID, receiverObject.getNetworkID(), NetworkMessageDestination::Host, packetType, receiverObject.isHost(), m_allocationType);
 	return msg;
 }
@@ -72,7 +72,7 @@ void NetworkObjectIdentifier::collectMessages()
 {
 	if (isConnected()) // if object linked to network
 	{
-		std::queue<DataStream>* messages = Client::getInstance()->getObjectMessageQueue(m_networkID, m_allocationType);
+		std::queue<DataStream>* messages = Network::getInstance()->getObjectMessageQueue(m_networkID, m_allocationType);
 		if (messages)
 		{
 			while (!messages->empty())
@@ -127,5 +127,5 @@ NetworkObjectIdentifier::NetworkObjectIdentifier()
 NetworkObjectIdentifier::~NetworkObjectIdentifier()
 {
 	if (isHost() && isConnected() && m_allocationType == NetworkObjectAllocation::Dynamic)
-		Client::getInstance()->freeNetworkId(m_networkID);
+		Network::getInstance()->freeNetworkId(m_networkID);
 }
