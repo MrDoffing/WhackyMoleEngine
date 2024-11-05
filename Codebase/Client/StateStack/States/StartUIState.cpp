@@ -336,7 +336,7 @@ void StartUIState::update(double dt)
 				{
 					Client::getInstance()->m_serverIp = m_serverList.at(i).m_ip;
 					Client::getInstance()->m_serverName = m_serverList.at(i).m_name;
-					Settings::saveAllSettings();
+					Settings::saveAllSettingsJson();
 				}
 			}
 		}

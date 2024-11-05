@@ -6,6 +6,7 @@
 #include "GamePadHandler.h"
 #include "IOHandler.h"
 #include "Controls.h"
+#include "JsonCpp/include/json/json.h"
 
 Settings Settings::m_this;
 
@@ -58,11 +59,11 @@ Settings* Settings::getInstance()
 	return &m_this;
 }
 
-void Settings::loadAllSettings()
+void Settings::loadAllSettings_old()
 {
 	std::ifstream file;
 
-	file.open(m_this.m_filePath);
+	file.open(m_this.m_filePath_old);
 
 	try
 	{
@@ -111,27 +112,22 @@ void Settings::loadAllSettings()
 			int x = std::stoi(getSetting(&file));
 			int y = std::stoi(getSetting(&file));
 
-			RECT desktop;
-			HWND hDesktop;
-			if (screenMode == ScreenMode::Screen_Windowed)
+			switch (screenMode)
+			{
+			case ScreenMode::Screen_Windowed:
+			case ScreenMode::Screen_Fullscreen:
 			{
 				WinModeEvent event;
 				event.width = x;
 				event.height = y;
 				event.mode = screenMode;
 				event.dispatch();
+				break;
 			}
-			else if (screenMode == ScreenMode::Screen_Fullscreen)
+			case ScreenMode::Screen_Borderless:
 			{
-				WinModeEvent event;
-				event.width = x;
-				event.height = y;
-				event.mode = screenMode;
-				event.dispatch();
-			}
-			else if (screenMode == ScreenMode::Screen_Borderless)
-			{
-				hDesktop = GetDesktopWindow();
+				RECT desktop;
+				HWND hDesktop = GetDesktopWindow();
 				GetWindowRect(hDesktop, &desktop);
 
 				WinModeEvent event;
@@ -139,6 +135,8 @@ void Settings::loadAllSettings()
 				event.height = desktop.bottom;
 				event.mode = screenMode;
 				event.dispatch();
+				break;
+			}
 			}
 
 			MossQualityChangedEvent::MossQualitySetting mossQuality = (MossQualityChangedEvent::MossQualitySetting)std::stoi(getSetting(&file));
@@ -170,14 +168,131 @@ void Settings::loadAllSettings()
 	catch (std::exception e)
 	{
 		ErrorLogger::logWarning("Failed to load all settings. Some settings may be default (or even corrupted?)");
-		saveAllSettings();
+		saveAllSettingsJson();
 	}
 }
 
-void Settings::saveAllSettings()
+void getControlSettingJson(const Json::Value node, Controls::ControlFunction function)
+{
+	if (!node)
+	{
+		std::cout << "no keymap \n";
+		return;
+	}
+	Controls::reMapControl(function, DirectX::Keyboard::Keys(node.get("key", -1).asInt()));
+	Controls::reMapControl(function, IO::MouseButton(node.get("mouse", -1).asInt()));
+	Controls::reMapControl(function, GamePadButton(node.get("gamepad", -1).asInt()));
+}
+
+void Settings::loadAllSettingsJson()
+{
+	std::ifstream file(m_this.m_filePathJson);
+	if (!file.is_open())
+	{
+		ErrorLogger::logError("Failed to open settings.");
+		return;
+	}
+	Json::Value node_root;
+	file >> node_root;
+
+	Client::getInstance()->m_name = node_root.get("playerName", "player").asString();
+	Client::getInstance()->m_serverName = str2wstr(node_root.get("server", "").asString());
+
+	const Json::Value& node_sound = node_root["sound"];
+	if (node_sound)
+	{
+		AudioController::getInstance()->setMasterVolume(node_sound.get("masterVolume", 1.f).asFloat());
+		AudioController::getInstance()->setMusicVolume(node_sound.get("musicVolume", 0.5f).asFloat());
+		AudioController::getInstance()->setEffectsVolume(node_sound.get("effectsVolume", 0.5f).asFloat());
+	}
+
+	const Json::Value& node_controlls = node_root["controlls"];
+	if (node_controlls)
+	{
+		IO::get()->setMouseSensitivity(node_controlls.get("mouseSensitivity", 1.f).asFloat());
+		GP::getInstance()->setControllerSensitivity(node_controlls.get("controllerSensitivity", 1.f).asFloat());
+		GP::getInstance()->setVibrationIntensity(node_controlls.get("vibrationIntensity", 0.8f).asFloat());
+	}
+
+	const Json::Value& node_graphics = node_root["graphics"];
+	if (node_graphics)
+	{
+		auto graphics = Graphics::getInstance();
+		graphics->setFov(node_graphics.get("fov", 72.f).asFloat());
+		graphics->setFxaaEnabled(node_graphics.get("fxaa", true).asBool());
+		graphics->setVsyncEnabled(node_graphics.get("vSync", false).asBool());
+		graphics->setBloomEnabled(node_graphics.get("bloom", true).asBool());
+		graphics->setVolymetricLight(node_graphics.get("volumetricLights", true).asBool());
+		graphics->setMossQuality(static_cast<MossQualityChangedEvent::MossQualitySetting>(
+			node_graphics.get("mossQuality", 0).asInt()));
+
+		int ssao = node_graphics.get("ssao", 3).asInt();
+		switch (ssao)
+		{
+		case 1:
+			graphics->setSSAOquality(L"OFF");
+			break;
+		case 2:
+			graphics->setSSAOquality(L"LOW");
+			break;
+		case 3:
+			graphics->setSSAOquality(L"HIGH");
+			break;
+		default:
+			break;
+		}
+
+		ScreenMode screenMode = static_cast<ScreenMode>(node_graphics.get("screenMode", 0).asInt());
+		int x = node_graphics.get("resolutionX", 1280).asInt();
+		int y = node_graphics.get("resolutionY", 720).asInt();
+
+		switch (screenMode)
+		{
+		case ScreenMode::Screen_Windowed:
+		case ScreenMode::Screen_Fullscreen:
+		{
+			WinModeEvent event;
+			event.width = x;
+			event.height = y;
+			event.mode = screenMode;
+			event.dispatch();
+			break;
+		}
+		case ScreenMode::Screen_Borderless:
+		{
+			RECT desktop;
+			HWND hDesktop = GetDesktopWindow();
+			GetWindowRect(hDesktop, &desktop);
+
+			WinModeEvent event;
+			event.width = desktop.right;
+			event.height = desktop.bottom;
+			event.mode = screenMode;
+			event.dispatch();
+			break;
+		}
+		}
+	}
+
+	//Load control scheme
+	const Json::Value node_keyBinds = node_root["keybinds"];
+	if (node_keyBinds)
+	{
+		getControlSettingJson(node_keyBinds["jump"], Controls::JUMP);
+		getControlSettingJson(node_keyBinds["grapple"], Controls::GRAPPLE);
+		getControlSettingJson(node_keyBinds["secondary"], Controls::SECONDARY);
+		getControlSettingJson(node_keyBinds["primary"], Controls::PRIMARY);
+		getControlSettingJson(node_keyBinds["scan"], Controls::SCAN);
+		getControlSettingJson(node_keyBinds["interact"], Controls::INTERACT);
+		getControlSettingJson(node_keyBinds["scoreboard"], Controls::SCOREBOARD);
+		getControlSettingJson(node_keyBinds["activatePowerup"], Controls::ACTIVATEPOWERUP);
+	}
+}
+
+void Settings::saveAllSettings_old()
 {
 	std::ofstream file;
-	file.open(m_this.m_filePath);
+	file.open(m_this.m_filePath_old);
 
 	if (file.is_open())
 	{
@@ -185,9 +300,11 @@ void Settings::saveAllSettings()
 		file << "MasterVolume\t" << AudioController::getInstance()->getMasterVolume() << "\n";
 		file << "MusicVolume\t" << AudioController::getInstance()->getMusicVolume() << "\n";
 		file << "EffectsVolume\t" << AudioController::getInstance()->getEffectsVolume() << "\n";
+
 		file << "MouseSensitivity\t" << IO::get()->getMouseSensitivity() << "\n";
 		file << "ControllerSensitivity\t" << GP::getInstance()->getControllerSensitivity() << "\n";
 		file << "VibrationIntensity\t" << GP::getInstance()->getVibrationIntensity() << "\n";
+
 		file << "FOV\t" << Graphics::getInstance()->getActiveCamera().projectionProperties().m_fieldOfView * 180.0f / 3.14159f << "\n";
 		file << "FXAA\t" << Graphics::getInstance()->getFxaaEnabled() << "\n";
 		file << "Vsync\t" << Graphics::getInstance()->getVsyncEnabled() << "\n";
@@ -212,5 +329,63 @@ void Settings::saveAllSettings()
 		file << "VolumetricLights\t" << Graphics::getInstance()->getVolymetricLight() << "\n";
 	}
 
+	file.close();
+}
+
+Json::Value makeKeybind(Controls::ControlFunction function)
+{
+	Json::Value node;
+	node["key"] = Controls::getKeyboardBinding(function);
+	node["mouse"] = Controls::getMouseBinding(function);
+	node["gamepad"] = Controls::getGamePadBinding(function);
+	return node;
+}
+
+void Settings::saveAllSettingsJson()
+{
+	std::ofstream file(m_this.m_filePathJson);
+	if (!file.is_open())
+	{
+		ErrorLogger::logWarning("Failed to open settings.");
+		printf("Failed to open settings.");
+		return;
+	}
+
+	Json::Value node_root;
+	node_root["playerName"] = Client::getInstance()->m_name;
+	node_root["server"] = wstr2str(Client::getInstance()->m_serverName);
+
+	Json::Value& node_sound = node_root["sound"];
+	node_sound["masterVolume"] = AudioController::getInstance()->getMasterVolume();
+	node_sound["musicVolume"] = AudioController::getInstance()->getMusicVolume();
+	node_sound["effectsVolume"] = AudioController::getInstance()->getEffectsVolume();
+
+	Json::Value& node_controlls = node_root["controlls"];
+	node_controlls["mouseSensitivity"] = IO::get()->getMouseSensitivity();
+	node_controlls["controllerSensitivity"] = GP::getInstance()->getControllerSensitivity();
+	node_controlls["vibrationIntensity"] = GP::getInstance()->getVibrationIntensity();
+
+	Json::Value& node_graphics = node_root["graphics"];
+	node_graphics["fov"] = Graphics::getInstance()->getActiveCamera().projectionProperties().m_fieldOfView * 180.0f / 3.14159f;
+	node_graphics["fxaa"] = Graphics::getInstance()->getFxaaEnabled();
+	node_graphics["vsync"] = Graphics::getInstance()->getVsyncEnabled();
+	node_graphics["bloom"] = Graphics::getInstance()->getBloomEnabled();
+	node_graphics["ssao"] = getSsaoSetting();
+	node_graphics["screenMode"] = (int)Graphics::getInstance()->getScreenMode();
+	node_graphics["resolutionX"] = Graphics::getInstance()->getScreenSize().x;
+	node_graphics["resolutionY"] = Graphics::getInstance()->getScreenSize().y;
+	node_graphics["mossQuality"] = (int)Graphics::getInstance()->getMossQuality();
+	node_graphics["volumetricLights"] = Graphics::getInstance()->getVolymetricLight();
+
+	Json::Value& node_keybinds = node_root["keybinds"];
+	node_keybinds["jump"] = makeKeybind(Controls::JUMP);
+	node_keybinds["grapple"] = makeKeybind(Controls::GRAPPLE);
+	node_keybinds["secondary"] = makeKeybind(Controls::SECONDARY);
+	node_keybinds["primary"] = makeKeybind(Controls::PRIMARY);
+	node_keybinds["scan"] = makeKeybind(Controls::SCAN);
+	node_keybinds["interact"] = makeKeybind(Controls::INTERACT);
+	node_keybinds["scoreboard"] = makeKeybind(Controls::SCOREBOARD);
+	node_keybinds["activatePowerup"] = makeKeybind(Controls::ACTIVATEPOWERUP);
+	file << node_root;
 	file.close();
 }

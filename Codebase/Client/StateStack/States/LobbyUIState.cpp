@@ -1483,7 +1483,7 @@ void LobbyUIState::update(double dt)
 	{
 		std::string name = wstr2str(m_nameInput->getInput());
 		Client::getInstance()->changePlayerName(name);
-		Settings::saveAllSettings();
+		Settings::saveAllSettingsJson();
 	};
 
 	//Get the options from the server
