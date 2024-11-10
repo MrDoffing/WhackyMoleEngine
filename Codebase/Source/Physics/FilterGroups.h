@@ -1,6 +1,9 @@
 #pragma once
 
 /*
+##################
+## QUERY FILTER ##
+##################
 Current setup for query filter:
 word0: Reserved for collision
 word1: Reserved for sweeps
@@ -21,6 +24,18 @@ Other*       |x|x|x|x|x|x|x|x|   | | | | | | | | |
  - Powerup (geode)
 
 For simulation filter, everything collides with everything, no special cases.
+
+#######################
+## SIMULATION FILTER ##
+#######################
+Current setup for simulation filter:
+word0: Reserved for collision
+word1: Reserved for sweeps
+			 (word0)             (word1)
+Groups:       0 1 2 3 4 5 6 7     0 1 2 3 4 5 6 7
+Boomerang    | | | | | | | |x|   | | | | | | | | |
+MarchingCube |x|x|x|x|x|x|x| |   | | | | | | | | |
+Other*       |x|x|x|x|x|x|x|x|   | | | | | | | | |
 
 */
 

@@ -427,7 +427,7 @@ physx::PxRigidDynamic* Physics::generateTriangleMeshCollider(const std::vector<f
 	physx::PxMaterial* mat = m_physicsBase->createMaterial(material.x, material.y, Clamp<float>(material.z, 0, 1));
 	physx::PxTriangleMeshGeometry meshGeo(triangleMesh, physx::PxMeshScale(physx::PxVec3(scale.x, scale.y, scale.z)));
 	physx::PxShape* meshShape = m_physicsBase->createShape(meshGeo, *mat);
-	meshShape->setSimulationFilterData(physx::PxFilterData(FilterGroups::ALL, 0, 0, 0));
+	meshShape->setSimulationFilterData(physx::PxFilterData(FilterGroups::ALL - FilterGroups::GROUP7, 0, 0, 0));
 	meshShape->setQueryFilterData(physx::PxFilterData(FilterGroups::ALL, 0, 0, 0));
 	mat->release();
 	// These flags are on by dafault
