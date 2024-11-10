@@ -23,8 +23,6 @@ Other*       |x|x|x|x|x|x|x|x|   | | | | | | | | |
  - ImpenetrableBox
  - Powerup (geode)
 
-For simulation filter, everything collides with everything, no special cases.
-
 #######################
 ## SIMULATION FILTER ##
 #######################
