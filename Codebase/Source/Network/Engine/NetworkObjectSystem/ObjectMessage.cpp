@@ -77,5 +77,5 @@ ObjectMessage::ObjectMessage(const DataStream& packet, bool reliable, NetworkID 
 	// If packet is only sent to local client, then it is not valuable sending it to the server.
 	// Server will always broadcast message to all other connected clients but clients will only read it if destination is for them.
 	// This creates an excessive amount of packet sending but the server doesnt know who is the host of the object and can therefore not make the decision on who to sent it to (so it sends it to everyone and lets clients decide).
-	m_sendToRemoteServer = !(receiverIsHost && destination == NetworkMessageDestination::Host); // host sending packet to host will not send its packet to server.
+	m_sendToRemoteServer = !(receiverIsHost && destination == NetworkMessageDestination::Host) || destination == NetworkMessageDestination::Others; // host sending packet to host will not send its packet to server.
 }
