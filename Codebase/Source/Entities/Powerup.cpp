@@ -297,8 +297,7 @@ void PowerupBox::setType(PowerupType type)
 void PowerupBox::takeDamage(float damage, bool networkDamage)
 {
 	if (!networkDamage) {
-		NetworkMessageDestination destination = (isHost() ? NetworkMessageDestination::Clients : NetworkMessageDestination::Host);
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::TakeDamage, destination);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::TakeDamage, NetworkMessageDestination::Others);
 		msg << damage;
 		msg.send();
 	}

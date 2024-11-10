@@ -1878,8 +1878,7 @@ void MarchingCubeHandler::smoothTerrain()
 
 void MarchingCubeHandler::syncSphereDestruction(float3 worldPos, float worldRadius, float smoothingDataRange)
 {
-	NetworkMessageDestination destination = (isHost() ? NetworkMessageDestination::Clients : NetworkMessageDestination::Host);
-	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage(NetworkMessage::SphereDestruction, destination);
+	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage(NetworkMessage::SphereDestruction, NetworkMessageDestination::Others);
 	msg << worldPos << worldRadius << smoothingDataRange;
 	msg.send();
 }

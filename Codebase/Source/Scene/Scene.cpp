@@ -71,7 +71,7 @@ void Scene::removeGameObject(size_t idx)
 	// sync to other clients if destroyed a networked connected host object 
 	if (obj->getNetworkID() != NETWORK_ID_NULL && obj->isHost())
 	{
-		NetworkMessageDestination destination = (isHost() ? NetworkMessageDestination::Clients : NetworkMessageDestination::Host);
+		NetworkMessageDestination destination = NetworkMessageDestination::Others;
 		ObjectMessage message = NetworkObjectIdentifier::createInternalMessage(Scene::SceneMessageType::MT_DeleteObject, destination);
 		message << obj->getNetworkID();
 		message.send();
