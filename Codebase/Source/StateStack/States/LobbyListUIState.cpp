@@ -792,17 +792,6 @@ void LobbyListUIState::init()
 void LobbyListUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
-	if (Network::getInstance()->m_gameState != ClientGameState::lobbyList)
-	{
-		if (Network::getInstance()->m_gameState == ClientGameState::lobby)
-		{
-			push<LobbyUIState>();
-		}
-		else if (Network::getInstance()->m_gameState == ClientGameState::disconnected || Network::getInstance()->m_gameState == ClientGameState::offline)
-		{
-			pop_multi<StartUIState>(false);
-		}
-	}
 
 	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
 		m_backButton->setGamepadDown(true);
@@ -810,6 +799,10 @@ void LobbyListUIState::update(double dt)
 	{
 		m_backButton->setGamepadDown(false);
 		pop_one(false);
+	}
+
+	if (Network::getInstance()->getLobbyManager().isInLobby()) {
+		push<LobbyUIState>();
 	}
 
 	// update server list

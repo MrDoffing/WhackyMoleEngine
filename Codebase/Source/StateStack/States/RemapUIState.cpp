@@ -107,10 +107,6 @@ void RemapUIState::update(double dt)
 		m_backButton->setGamepadDown(false);
 		pop_one(false);
 	}
-	else if (Network::getInstance()->m_gameState == ClientGameState::inGame && Network::getInstance()->m_gameTimeLimit <= 1.0f)
-	{
-		pop_one(false);
-	}
 	else if (m_resetButton->checkMouseClick())
 	{
 		resetCurrentBindings();

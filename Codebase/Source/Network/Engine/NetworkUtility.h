@@ -22,18 +22,6 @@ enum ExternalMessageTypes : int {
 	RequestToClaimShardResponse
 };
 
-enum ClientGameState
-{
-	offline,		// sandbox/main menu
-	disconnected,	// used for pop when losing connection
-	lobbyList,
-	lobby,
-	countdown,
-	loadingGame,
-	inGame,
-	scoreboard
-};
-
 struct PlayerLoadoutInfo {
 	ExplosionToolType m_explosionToolType;
 	MeleeToolType m_meleeToolType;

@@ -1274,13 +1274,13 @@ void LobbyUIState::update(double dt)
 		m_backButton->setGamepadDown(false);
 		// Request to leave lobby
 		Network::getInstance()->getLobbyManager().leaveLobby();
-		Network::getInstance()->m_gameState = ClientGameState::lobbyList;
+		pop_one(false);
 	}
 
-	if (Network::getInstance()->m_gameState == ClientGameState::disconnected ||
-		Network::getInstance()->m_gameState == ClientGameState::offline ||
-		Network::getInstance()->m_gameState == ClientGameState::lobbyList)
+	if (!Network::getInstance()->getLobbyManager().isInLobby()) {
+		// In wrong state, pop back one.
 		pop_one(false);
+	}
 
 	//TODO set lobby name
 	//TODO get names and ready state, also make additional if necessary
@@ -1474,8 +1474,7 @@ void LobbyUIState::update(double dt)
 
 	bool isStartingGame =
 		lobbyManager.getLobbyState() == LobbyManager::LobbyState::Countdown ||
-		lobbyManager.getLobbyState() == LobbyManager::LobbyState::Connecting ||
-		Network::getInstance()->m_gameState == ClientGameState::loadingGame;
+		lobbyManager.getLobbyState() == LobbyManager::LobbyState::Connecting;
 	if (isStartingGame)
 	{
 		// update countdown timer
@@ -1539,7 +1538,7 @@ void LobbyUIState::update(double dt)
 		m_setupTabSelection = SetupTabSelection::Loadout;
 	}
 
-	if (Network::getInstance()->m_gameState == ClientGameState::lobby) {
+	if (!isStartingGame) {
 
 		m_setupTabContent->setVisibility(false);
 		m_loadoutTabContent->setVisibility(false);
@@ -1584,8 +1583,7 @@ void LobbyUIState::drawUI()
 
 	bool isStartingGame =
 		lobbyManager.getLobbyState() == LobbyManager::LobbyState::Countdown ||
-		lobbyManager.getLobbyState() == LobbyManager::LobbyState::Connecting ||
-		Network::getInstance()->m_gameState == ClientGameState::loadingGame;
+		lobbyManager.getLobbyState() == LobbyManager::LobbyState::Connecting;
 
 	if (!isStartingGame) {
 		if (showColorOptions)

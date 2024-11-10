@@ -142,10 +142,9 @@ void ControlsUIState::update(double dt)
 	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
 		m_backButton->setGamepadDown(true);
 	CommonMenuFoundation::update(dt);
-	if ((Network::getInstance()->m_gameState == ClientGameState::inGame && Network::getInstance()->m_gameTimeLimit <= 1.0f)
-		|| m_backButton->checkMouseClick()
+	if (m_backButton->checkMouseClick()
 		|| GP::getInstance()->gamePadReleased(GamePadButton::B)
-		|| Network::getInstance()->m_gameState == ClientGameState::disconnected)
+		|| Network::getInstance()->getGameConnectionType() == GameConnectionType::Offline)
 	{
 		m_backButton->setGamepadDown(false);
 		pop_one(false);

@@ -127,10 +127,6 @@ void NetworkState::update(double dt)
 		m_backButton->setGamepadDown(false);
 		pop_one(false);
 	}
-	if (Network::getInstance()->m_gameState == ClientGameState::scoreboard)
-	{
-		pop_one(false);
-	}
 }
 
 void NetworkState::draw()

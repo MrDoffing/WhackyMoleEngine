@@ -190,7 +190,6 @@ void StartUIState::update(double dt)
 		if (Network::getInstance()->m_steamConnected)
 		{
 			// For lobby
-			Network::getInstance()->m_gameState = ClientGameState::lobbyList;
 			push<PlayModeUIState>();
 		}
 		else
@@ -199,7 +198,7 @@ void StartUIState::update(double dt)
 			disconnectedPopup->setTimeVisiable(3.0f);
 		}
 	}
-	
+
 	if (m_loadSandbox)
 	{
 		// For single player
@@ -257,12 +256,11 @@ void StartUIState::update(double dt)
 	}
 
 	disconnectedPopup->updateTimeVisiable((float)dt);
-	if (Network::getInstance()->m_gameState == ClientGameState::disconnected)
-	{
-		Network::getInstance()->m_gameState = ClientGameState::offline;
-		disconnectedPopup->setText(L"Connection to server was lost.");
-		disconnectedPopup->setTimeVisiable(3.0f);
-	}
+	// On disconnect, show disconnect popup
+	//if (/* is disconnected */) {
+	//	disconnectedPopup->setText(L"Connection to server was lost.");
+	//	disconnectedPopup->setTimeVisiable(3.0f);
+	//}
 
 	/*if (m_feedbackButton->checkMouseClick())
 	{

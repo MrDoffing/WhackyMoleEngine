@@ -179,7 +179,7 @@ void BotPlayer::evaluateGoal()
 	const float scoreParam_bagPower = 1.2f; // bag^x, non linear bag value
 	const float scoreParam_distExp = 1.5f; // x^distToTarget, increasing distance have decreasing value
 
-	if (!m_flightOrFight_mode) 
+	if (!m_flightOrFight_mode)
 	{ // dont mine/deposit if in flight or fight mode
 		{ // Evaluate - Mining mineral
 			for (const auto& mineral : *scene->getGameObjects<Mineral>())
@@ -229,8 +229,7 @@ void BotPlayer::evaluateGoal()
 				float distToObj = (station->getPosition() - getPosition()).Length();
 				float stationScore = scoreParam_stationDistFactor * pow(scoreParam_distExp, -distToObj); // negative exponential value (less score the further away it is)
 				float score = bagScore * stationScore; // value of depositing is based on distance to station and is inreased with bag amount
-				if (Network::getInstance()->m_gameState != ClientGameState::offline)
-					score += (enoughToWin ? 999.f : 0.f); // if have enough to win then only deposit (score multiplier still affects it)
+				score += (enoughToWin ? 999.f : 0.f); // if have enough to win then only deposit (score multiplier still affects it)
 				if (targetModifier)
 					score *= targetModifier->scoreMultiplier;
 
@@ -326,8 +325,8 @@ void BotPlayer::evaluateGoal()
 		}
 	}
 
-	/* Choose Goal Option */	
-	bool currentGoalIsInOptions = false;	
+	/* Choose Goal Option */
+	bool currentGoalIsInOptions = false;
 	for (const GoalOption& option : goalOptions) {
 		if (m_targetGoal.state == option.state && m_targetGoal.targetInstanceId == option.targetInstanceId)
 			currentGoalIsInOptions = true; // current goal is already in goal options. Dont change goal.
@@ -341,7 +340,7 @@ void BotPlayer::evaluateGoal()
 		float randFactor = RandomFloat(0.f, optionScoreSum);
 		bool pickedOption = false;
 
-		auto found = std::ranges::find_if(goalOptions, 
+		auto found = std::ranges::find_if(goalOptions,
 			[randFactor](const auto& option) {return randFactor <= option.score; });
 		if (found != goalOptions.end())
 		{
@@ -908,7 +907,7 @@ void BotPlayer::digArea(float3 position)
 	event.destructionCause = (UINT8)NetShared::TerrainDestructionCause::Pickaxe;
 	event.dispatch();
 	Network::getInstance()->syncTerrainDestruction(event.position, event.radius, event.smoothingDataRange, (NetShared::TerrainDestructionCause)event.destructionCause);
-	
+
 	usePickaxe();
 }
 
@@ -1048,7 +1047,7 @@ bool BotPlayer::calcThrowToTarget(float3 sourcePosition, float3 targetPosition, 
 
 	auto PyEq = [&](float x) {
 		return P1.y + sin(acos((P2.x - P1.x) / (F * x))) * F * x + G * (x * x) / 2;
-	};
+		};
 	auto PyEqSolver = [&](float minX, float maxX, float targetY, size_t iterations) {
 		float midX = minX;
 		for (size_t i = 0; i < iterations; i++)
@@ -1061,7 +1060,7 @@ bool BotPlayer::calcThrowToTarget(float3 sourcePosition, float3 targetPosition, 
 				minX = midX;
 		}
 		return midX;
-	};
+		};
 
 	float PXD = P2.x - P1.x;
 	float PXD2 = PXD * PXD;

@@ -104,6 +104,8 @@ private:
 
 	void onEvent(const Event* e) override;
 
+	void reset();
+
 public:
 
 	std::string getLobbyName() const;

@@ -136,13 +136,9 @@ void QuickplayUIState::init()
 void QuickplayUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
-	if (Network::getInstance()->m_gameState == ClientGameState::lobby)
+	if (Network::getInstance()->getLobbyManager().isInLobby())
 	{
 		push<LobbyUIState>();
-	}
-	else if (Network::getInstance()->m_gameState == ClientGameState::disconnected || Network::getInstance()->m_gameState == ClientGameState::offline)
-	{
-		pop_multi<StartUIState>(false);
 	}
 	// Back button
 	if (GP::getInstance()->gamePadPressed(GamePadButton::B))

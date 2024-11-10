@@ -339,7 +339,6 @@ void PostMatchScoreState::update(double dt)
 	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
 	{
 		m_backButton->setGamepadDown(false);
-		Network::getInstance()->m_gameState = ClientGameState::lobby;
 		pop_multi<MenuState>(false);
 	}
 

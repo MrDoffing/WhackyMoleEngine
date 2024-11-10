@@ -446,10 +446,6 @@ void SettingsUIState::init()
 void SettingsUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
-	if (Network::getInstance()->m_gameState == ClientGameState::inGame && Network::getInstance()->m_gameTimeLimit <= 1.0f)
-	{
-		pop_one(false);
-	}
 
 	if (m_videoButton->checkMouseClick())
 	{

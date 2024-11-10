@@ -163,12 +163,14 @@ GameServer* Network::getGameServer()
 
 ClientID Network::getClientId() const
 {
-	if (m_gameState == ClientGameState::offline)
+	if (getGameConnectionType() == GameConnectionType::Offline)
 		return 1; // if offline, then host player reserves 1
 	else if (m_serverConnection)
 		return m_serverConnection->getConnection().getClientId();
-	else
+	else {
+		LOG_ERROR("Network in online mode but no connection to a server. Returning null ClientId!");
 		return CLIENT_ID_NULL;
+	}
 }
 
 CSteamID Network::getSteamId() const
@@ -199,12 +201,6 @@ void Network::freeNetworkId(NetworkID networkId)
 void Network::update(double dt)
 {
 	m_lobbyManager.update(dt);
-	if (m_gameState == ClientGameState::lobbyList) {
-		bool inLobby = m_lobbyManager.isInLobby();
-		if (inLobby) {
-			m_gameState = ClientGameState::lobby;
-		}
-	}
 
 	if (m_gameServer)
 		m_gameServer->update(dt);

@@ -652,14 +652,6 @@ void PlayerInformation::inventoryChange(int change, float timer)
 		m_pickUpText.setText(L"-" + std::to_wstring(m_pickUpChange));
 	else
 		m_pickUpText.setText(L"+" + std::to_wstring(m_pickUpChange));
-
-	// Keep a local inventory for sandbox purposes
-	if (Network::getInstance()->m_gameState == ClientGameState::offline)
-	{
-		m_localInventory += change;
-		if (m_scoreBoardInfo.size() > 0)
-			m_scoreBoardInfo.at(0).inventory.item.setText(std::to_wstring(m_localInventory));
-	}
 }
 
 void PlayerInformation::update(double dt)

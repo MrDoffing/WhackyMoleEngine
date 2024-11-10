@@ -107,13 +107,7 @@ public:
 
 	void syncTerrainDestruction(float3 position, float radius, float smoothingDataRange, NetShared::TerrainDestructionCause cause);
 
-	// -- -- Public variables -- --
-	ClientGameState m_gameState = ClientGameState::offline;
-
 	// -- In-game variables --
-
-	//Time Limit for current active game session
-	float m_gameTimeLimit = 0.0f;
 
 	//True if Steam connection was succesful
 	bool m_steamConnected = false;
