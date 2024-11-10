@@ -171,7 +171,7 @@ Scene& SceneManager::getScene()
 void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int spawnIndex)
 {
 
-	const NetShared::LobbySettings& lobbySettings = Network::getInstance()->getLobbyManager().getLobbySettings();
+	const LobbySettings& lobbySettings = Network::getInstance()->getLobbyManager().getLobbySettings();
 
 	const float density = 130 / 20;
 	int size = (int)density * (int)scale;
@@ -299,7 +299,7 @@ void SceneManager::createPhysicsPlane(physx::PxTransform pos, float4 normal)
 
 uint32_t SceneManager::getSeed() const
 {
-	const NetShared::LobbySettings& lobbySettings = Network::getInstance()->getLobbySettings();
+	const LobbySettings& lobbySettings = Network::getInstance()->getLobbySettings();
 	if (Network::getInstance()->getLobbyManager().isInLobby() && lobbySettings.seed != NULL)
 		return lobbySettings.seed;
 	else
@@ -656,7 +656,7 @@ void SceneManager::createCave()
 		}
 	}
 
-	const NetShared::LobbySettings& lobbySettings = lobbyManager.getLobbySettings();
+	const LobbySettings& lobbySettings = lobbyManager.getLobbySettings();
 	const size_t nrOfPlayers = players.size();
 	float caveScale = lobbySettings.mapsize;
 	float3 sceneSize = float3::One * caveScale;

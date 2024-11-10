@@ -405,7 +405,7 @@ void LobbyUIState::resetLobbyPlayer(LobbyPlayer& lobbyPlayer)
 
 void LobbyUIState::updateSetupTab_matchSettings(double dt)
 {
-	NetShared::LobbySettings lobbySettings = Network::getInstance()->getLobbyManager().getLobbySettings();
+	LobbySettings lobbySettings = Network::getInstance()->getLobbyManager().getLobbySettings();
 	bool optionsChanged = false;
 
 	//Reset button
@@ -1295,7 +1295,7 @@ void LobbyUIState::update(double dt)
 	//TODO get names and ready state, also make additional if necessary
 
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	const NetShared::LobbySettings& incomingLobbySettings = lobbyManager.getLobbySettings();
+	const LobbySettings& incomingLobbySettings = lobbyManager.getLobbySettings();
 
 	const std::vector<LobbyManager::LobbyPlayerInfo>& playerInfos = lobbyManager.getLobbyPlayers();
 	// find local player index

@@ -46,7 +46,7 @@ public:
 	ClientID getClientId() const;
 	CSteamID getSteamId() const;
 	std::string getName() const;
-	const NetShared::LobbySettings& getLobbySettings() const;
+	const LobbySettings& getLobbySettings() const;
 
 	// -- General network functions --
 

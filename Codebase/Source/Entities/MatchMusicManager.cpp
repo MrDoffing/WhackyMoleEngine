@@ -63,7 +63,7 @@ bool MatchMusicManager::isAnyCloseToWinning() const
 
 	std::vector<ServerToClient::ScoreBoardEntry> scoreboardEntries = MatchState::getScoreBoardEntries(scene);
 
-	const NetShared::LobbySettings& lobbySettings = Network::getInstance()->getLobbySettings();
+	const LobbySettings& lobbySettings = Network::getInstance()->getLobbySettings();
 	int pointsToWin = lobbySettings.pointsGoal;
 	if (lobbySettings.teams) { // is teams
 		struct TeamScore {

@@ -180,7 +180,7 @@ void MatchState::onInternalMessage(int type, DataStream& message)
 	switch (msgType)
 	{
 	case Message::Init: {
-		NetShared::LobbySettings settings;
+		LobbySettings settings;
 		message >> settings;
 		init(settings);
 		break;
@@ -219,7 +219,7 @@ void MatchState::onInitilization()
 {
 }
 
-void MatchState::init(const NetShared::LobbySettings& lobbySettings)
+void MatchState::init(const LobbySettings& lobbySettings)
 {
 	m_isInitialized = true;
 	m_lobbySettings = lobbySettings;

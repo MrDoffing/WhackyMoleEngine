@@ -521,7 +521,7 @@ void LobbyManager::message_clearBots()
 	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
 }
 
-void LobbyManager::message_syncLobbySettings(const NetShared::LobbySettings& settings)
+void LobbyManager::message_syncLobbySettings(const LobbySettings& settings)
 {
 	DataStream msg;
 	msg << ChatMessageType::SyncLobbySettings << settings;
@@ -601,7 +601,7 @@ void LobbyManager::reset()
 	m_activeLobbyCreationInfo = NetShared::LobbyCreationInfo();
 	m_lobbyPlayers.clear();
 	m_botPlayers.clear();
-	m_lobbySettings = NetShared::LobbySettings();
+	m_lobbySettings = LobbySettings();
 	m_sentMessage_startGame = false;
 	m_lobbyState = LobbyState::Setup;
 	m_countdownTimer = m_countdownTimerDuration;
@@ -617,12 +617,12 @@ LobbyManager::LobbyState LobbyManager::getLobbyState() const
 	return m_lobbyState;
 }
 
-const NetShared::LobbySettings& LobbyManager::getLobbySettings() const
+const LobbySettings& LobbyManager::getLobbySettings() const
 {
 	return m_lobbySettings;
 }
 
-void LobbyManager::setLobbySettings(const NetShared::LobbySettings& settings)
+void LobbyManager::setLobbySettings(const LobbySettings& settings)
 {
 	if (!settings.lockedSettings) {
 		bool teamsSwitched = (settings.teams != m_lobbySettings.teams);

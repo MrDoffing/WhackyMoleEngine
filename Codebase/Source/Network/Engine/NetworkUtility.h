@@ -74,22 +74,6 @@ inline DataStream& operator >>(DataStream& packet, MatchmakingSearchInfo& data)
 
 namespace NetShared
 {
-	struct ClaimedMineralShard {
-		ClientID clientId_claimer = CLIENT_ID_NULL; // player that picked up mineral
-		int nrOfMinerals = 0; // value received from pickup
-	};
-	inline DataStream& operator << (DataStream& packet, const NetShared::ClaimedMineralShard& data)
-	{
-		packet << data.clientId_claimer;
-		packet << data.nrOfMinerals;
-		return packet;
-	}
-	inline DataStream& operator >>(DataStream& packet, NetShared::ClaimedMineralShard& data)
-	{
-		packet >> data.clientId_claimer;
-		packet >> data.nrOfMinerals;
-		return packet;
-	}
 
 	enum class TerrainDestructionCause : UINT8 {
 		Pickaxe,
@@ -100,28 +84,6 @@ namespace NetShared
 		float radius = 0;
 		float smoothingDataRange = 0.5f;
 		TerrainDestructionCause destructionCause = TerrainDestructionCause::Explosion;
-	};
-
-	struct MineralDamage
-	{
-		ClientID playerId = CLIENT_ID_NULL;
-		NetworkID mineralId = NETWORK_ID_NULL;
-		int dmg = 0;
-	};
-
-	struct LobbySettings
-	{
-		bool lockedSettings = false;
-		int gameTime = 10;
-		int pointsGoal = 100;	//Default value only used for sandbox, gets overwritten everywhere else.
-		int wormCount = 1;
-		int mineralDensity = 12;
-		float mapsize = 20;
-		int hotSpotFrequency = 60;
-		int powerUpFrequency = 8;
-		uint32_t seed = rand();
-		bool teams = false;
-		int playerCapacity = 0;
 	};
 
 	struct LobbyCreationInfo
@@ -354,70 +316,6 @@ inline DataStream& operator >>(DataStream& packet, NetShared::AnimationEvent& da
 	packet >> i;
 	data.type = static_cast<NetShared::AnimationEvent::AnimationType>(i);
 	return packet;
-}
-
-//--MineralDamageEvent
-inline DataStream& operator << (DataStream& packet, const NetShared::MineralDamage& data)
-{
-	packet << data.playerId;
-	packet << data.mineralId;
-	packet << data.dmg;
-	return packet;
-}
-inline DataStream& operator >>(DataStream& packet, NetShared::MineralDamage& data)
-{
-	packet >> data.playerId;
-	packet >> data.mineralId;
-	packet >> data.dmg;
-	return packet;
-}
-
-//--lobbySettings
-inline DataStream& operator << (DataStream& packet, const NetShared::LobbySettings& data)
-{
-	packet << data.lockedSettings;
-	packet << data.gameTime;
-	packet << data.pointsGoal;
-	packet << data.wormCount;
-	packet << data.mineralDensity;
-	packet << data.mapsize;
-	packet << data.hotSpotFrequency;
-	packet << data.powerUpFrequency;
-	packet << data.seed;
-	packet << data.teams;
-	return packet;
-}
-inline DataStream& operator >>(DataStream& packet, NetShared::LobbySettings& data)
-{
-	packet >> data.lockedSettings;
-	packet >> data.gameTime;
-	packet >> data.pointsGoal;
-	packet >> data.wormCount;
-	packet >> data.mineralDensity;
-	packet >> data.mapsize;
-	packet >> data.hotSpotFrequency;
-	packet >> data.powerUpFrequency;
-	packet >> data.seed;
-	packet >> data.teams;
-	return packet;
-}
-inline bool operator!=(NetShared::LobbySettings& left, NetShared::LobbySettings& right)
-{
-	bool different = false;
-	if (left.lockedSettings != right.lockedSettings ||
-		left.gameTime != right.gameTime ||
-		left.mapsize != right.mapsize ||
-		left.hotSpotFrequency != right.hotSpotFrequency ||
-		left.powerUpFrequency != right.powerUpFrequency ||
-		left.mineralDensity != right.mineralDensity ||
-		left.pointsGoal != right.pointsGoal ||
-		left.wormCount != right.wormCount ||
-		left.seed != right.seed ||
-		left.teams != right.teams)
-	{
-		different = true;
-	}
-	return different;
 }
 
 //--TerrainDestruction

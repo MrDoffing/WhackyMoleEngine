@@ -1,4 +1,69 @@
 #pragma once
+#include "DataStream.h"
+#include "isteammatchmaking.h"
+
+struct LobbySettings
+{
+	bool lockedSettings = false;
+	int gameTime = 10;
+	int pointsGoal = 100;	//Default value only used for sandbox, gets overwritten everywhere else.
+	int wormCount = 1;
+	int mineralDensity = 12;
+	float mapsize = 20;
+	int hotSpotFrequency = 60;
+	int powerUpFrequency = 8;
+	uint32_t seed = rand();
+	bool teams = false;
+	int playerCapacity = 0;
+};
+//--lobbySettings
+inline DataStream& operator << (DataStream& packet, const LobbySettings& data)
+{
+	packet << data.lockedSettings;
+	packet << data.gameTime;
+	packet << data.pointsGoal;
+	packet << data.wormCount;
+	packet << data.mineralDensity;
+	packet << data.mapsize;
+	packet << data.hotSpotFrequency;
+	packet << data.powerUpFrequency;
+	packet << data.seed;
+	packet << data.teams;
+	return packet;
+}
+inline DataStream& operator >>(DataStream& packet, LobbySettings& data)
+{
+	packet >> data.lockedSettings;
+	packet >> data.gameTime;
+	packet >> data.pointsGoal;
+	packet >> data.wormCount;
+	packet >> data.mineralDensity;
+	packet >> data.mapsize;
+	packet >> data.hotSpotFrequency;
+	packet >> data.powerUpFrequency;
+	packet >> data.seed;
+	packet >> data.teams;
+	return packet;
+}
+inline bool operator!=(LobbySettings& left, LobbySettings& right)
+{
+	bool different = false;
+	if (left.lockedSettings != right.lockedSettings ||
+		left.gameTime != right.gameTime ||
+		left.mapsize != right.mapsize ||
+		left.hotSpotFrequency != right.hotSpotFrequency ||
+		left.powerUpFrequency != right.powerUpFrequency ||
+		left.mineralDensity != right.mineralDensity ||
+		left.pointsGoal != right.pointsGoal ||
+		left.wormCount != right.wormCount ||
+		left.seed != right.seed ||
+		left.teams != right.teams)
+	{
+		different = true;
+	}
+	return different;
+}
+
 
 struct DataPair {
 	std::string key;

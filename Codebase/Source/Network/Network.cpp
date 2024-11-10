@@ -26,7 +26,7 @@ std::string Network::getName() const
 	return std::string(SteamFriends()->GetPersonaName());
 }
 
-const NetShared::LobbySettings& Network::getLobbySettings() const
+const LobbySettings& Network::getLobbySettings() const
 {
 	return m_lobbyManager.getLobbySettings();
 }

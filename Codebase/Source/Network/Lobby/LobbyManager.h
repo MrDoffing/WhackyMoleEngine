@@ -70,7 +70,7 @@ private:
 	std::vector<LobbyPlayerInfo> m_lobbyPlayers;
 	std::vector<LobbyPlayerInfo> m_botPlayers;
 
-	NetShared::LobbySettings m_lobbySettings;
+	LobbySettings m_lobbySettings;
 	bool m_sentMessage_startGame = false; // ensures only one message is sent until received.
 
 	STEAM_CALLBACK(LobbyManager, OnPersonaStateChange, PersonaStateChange_t);
@@ -93,7 +93,7 @@ private:
 	void message_setReadyState(CSteamID steamIdTarget, bool readyState);
 	void message_addBot(std::wstring name, int teamIndex);
 	void message_clearBots();
-	void message_syncLobbySettings(const NetShared::LobbySettings& settings);
+	void message_syncLobbySettings(const LobbySettings& settings);
 	void message_startCountdown();
 	void message_abortCountdown();
 	void message_connect();
@@ -110,8 +110,8 @@ public:
 
 	std::string getLobbyName() const;
 	LobbyState getLobbyState() const;
-	const NetShared::LobbySettings& getLobbySettings() const;
-	void setLobbySettings(const NetShared::LobbySettings& settings);
+	const LobbySettings& getLobbySettings() const;
+	void setLobbySettings(const LobbySettings& settings);
 
 	CSteamID getSteamId() const;
 

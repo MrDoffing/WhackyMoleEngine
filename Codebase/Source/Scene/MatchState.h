@@ -2,6 +2,7 @@
 #include "GameObject.h"
 #include "EventListener.h"
 #include "GameplayEvents.h"
+#include "LobbyCommon.h"
 
 class MatchState : public GameObject, EventListener
 {
@@ -13,7 +14,7 @@ private:
 	};
 
 	bool m_isInitialized = false;
-	NetShared::LobbySettings m_lobbySettings;
+	LobbySettings m_lobbySettings;
 
 	float m_matchTimer = 0.f;
 	enum class MatchStateType {
@@ -50,7 +51,7 @@ public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
 	void onInitilization() override;
-	void init(const NetShared::LobbySettings& lobbySettings);
+	void init(const LobbySettings& lobbySettings);
 
 	static std::vector<ServerToClient::ScoreBoardEntry> getScoreBoardEntries(Scene& scene);
 
