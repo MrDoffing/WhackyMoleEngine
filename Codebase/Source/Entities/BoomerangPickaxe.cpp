@@ -292,7 +292,7 @@ BoomerangPickaxe::BoomerangPickaxe() : GameObject(Identifier::GetClassID<Boomera
 	m_mesh.setScale(float3::One);
 
 	float3 material(5, 5, 0.7f);
-	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
+	physx::PxFilterData filterData(0, 0, 0, 0);
 	physx::PxFilterData queryFilterData(FilterGroups::GROUP1 | FilterGroups::GROUP3, 0, 0, 0);
 	attachSphere(
 		float3(),															// pos

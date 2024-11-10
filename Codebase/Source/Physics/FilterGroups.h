@@ -10,11 +10,12 @@ Minerals     |x|x| | | | | | |   | |x| | | | | | |
 EnemyPlayer  | | |x|x| | | | |   |x| | | | | | | |
 PlayerClient |x| |x| | | | | |   | | | | | | | | |
 Dynamite     | |x| |x| | | | |   | | | | | | | | |
+Boomerang    | |x| |x| | | | |   | | | | | | | | |
 DepositSt.   |x|x| | | | | | |   | | | | | | | | |
 BotPlayer    | | | | | | | | |   |x| | | | | | | |
+MarchingCube |x|x|x|x|x|x|x|x|   |x|x|x|x|x|x|x|x|
 Other*       |x|x|x|x|x|x|x|x|   | | | | | | | | |
 * Others in this case refers to all other shapes not mentioned in table.
- - MarchingCube
  - MineralHotspot
  - ImpenetrableBox
  - Powerup (geode)
