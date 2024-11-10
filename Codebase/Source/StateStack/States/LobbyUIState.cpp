@@ -1266,6 +1266,15 @@ void LobbyUIState::init()
 
 void LobbyUIState::update(double dt)
 {
+	auto pos = m_playerListSectionPosition;
+	{
+		static double t = 0;
+		t += dt;
+		pos.x += (float)sin(t) * 100;
+	}
+	//m_playerListSection->setTranslation(pos);
+
+
 	CommonMenuFoundation::update(dt);
 	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
 		m_backButton->setGamepadDown(true);

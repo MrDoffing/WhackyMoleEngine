@@ -561,7 +561,7 @@ void DepositStation::_update(double dt)
 				}
 				else if (m_depositNumber >= m_depositPointSounds.size())
 				{
-					AudioController::getInstance()->quickPlay(m_depositPointSounds.back(), 0.8f, 1.2);
+					AudioController::getInstance()->quickPlay(m_depositPointSounds.back(), 0.8f, 1.2f);
 				}
 				depositScore(1, Network::getInstance()->getClientId());
 			}

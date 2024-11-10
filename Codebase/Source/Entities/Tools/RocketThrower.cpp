@@ -11,7 +11,7 @@ float4x4 RocketThrower::calcThrowPosOffset() const
 
 	transform.setScale(0.035f);
 	transform.setPosition(float3( 0.17f, -0.2f, 0.15f));
-	transform.setRotation(Quaternion(0.54f, 0.f, 0.f, 0.843));
+	transform.setRotation(Quaternion(0.54f, 0.f, 0.f, 0.843f));
 
 	return transform.getMatrix();
 }
@@ -22,7 +22,7 @@ void RocketThrower::_draw(const float4x4& matrix)
 	{		
 		const float4x4 newMatrix = calcThrowPosOffset();
 
-		Graphics::getInstance()->debugDraw_model("Firework.fbx", newMatrix * matrix, float3{ 1,1,1 });
+		Graphics::getInstance()->debugDraw_model("Firework.fbx", newMatrix * matrix, float3{ 1.f,1.f,1.f });
 	}
 }
 

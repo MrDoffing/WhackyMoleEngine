@@ -574,7 +574,7 @@ void MarchingCubeHandler::addDiggHole(float3 worldPos, float radius)
 
 void MarchingCubeHandler::updateMossDisplacements()
 {
-	const int reserved = 20;
+	constexpr int reserved = 20;
 	std::vector<float4> places;
 	places.reserve(reserved);
 
@@ -597,14 +597,15 @@ void MarchingCubeHandler::updateMossDisplacements()
 		places.push_back(float4(item->getPosition().x, item->getPosition().y, item->getPosition().z, radius));
 	}
 	for (auto& item : *getScene()->getGameObjects<DetonableSticky>())
-		places.push_back(float4(item->getPosition().x, item->getPosition().y, item->getPosition().z, 0.3));
+		places.push_back(float4(item->getPosition().x, item->getPosition().y, item->getPosition().z, 0.3f));
 
-	std::sort(places.begin(), places.end(), [player](const float4& lhs, const float4& rhs)
+	auto closestToPlayer = [player](const float4& lhs, const float4& rhs)
 		{
 			const float diff1 = (player - float3(lhs.x, lhs.y, lhs.z)).LengthSquared();
 			const float diff2 = (player - float3(rhs.x, rhs.y, rhs.z)).LengthSquared();
 			return diff1 < diff2;
-		});
+		};
+	std::sort(places.begin(), places.end(), closestToPlayer);
 
 	places.resize(20, float4{ 0.f });
 	std::ranges::copy(places, m_cbuffer_terrainColor.displaceSpheres);

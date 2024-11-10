@@ -164,7 +164,14 @@ void PlayState::onEvent(const Event* e)
 	else if (UpdateKillfeedEvent::getEventID() == id)
 	{
 		const UpdateKillfeedEvent* v = static_cast<const UpdateKillfeedEvent*>(e);
-		m_killfeed->addKill(v->murder, v->weapon, v->victim);
+		Killfeed::KillFeedInput input;
+		input.murderName = v->murder;
+		input.murderColor = v->murderColor;
+		input.weaponImageFile = v->weapon;
+		input.victimName = v->victim;
+		input.victimColor = v->victimColor;
+		input.isPlayer = v->whoIsPlayer;
+		m_killfeed->addKill(input);
 	}
 	else if (Event_PowerupEffect::getEventID() == id) {
 		const Event_PowerupEffect* data = static_cast<const Event_PowerupEffect*>(e);
@@ -352,8 +359,8 @@ void PlayState::drawLoadingScreen()
 
 void PlayState::setPowerupUIProperties(PowerupType type, bool isActive)
 {
-	switch (type)
-	{
+	//switch (type)
+	//{
 	//case Cluster:
 	//	if (isActive) {
 	//		m_bombCooldown->updateCooldown(1.0f);
@@ -410,7 +417,7 @@ void PlayState::setPowerupUIProperties(PowerupType type, bool isActive)
 	//		//m_scannerCooldown->setIcon(L"scan.svg");
 	//	}
 	//	break;
-	}
+	//}
 }
 
 void PlayState::addControlWidget(std::wstring svgIcon, Controls::ControlFunction function)
@@ -515,7 +522,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_bottomRightGroup->addChild(m_controlWidgetGroup);
 
 	// Texts describing controls
-	constexpr float2 testStep =	float2(-50 - 20, 0);
+	constexpr float2 testStep = float2(-50 - 20, 0);
 
 	// Control Widgets
 	addControlWidget(L"listIcon.svg", Controls::CONTROLS_OVERVIEW); // shows controls for loadout

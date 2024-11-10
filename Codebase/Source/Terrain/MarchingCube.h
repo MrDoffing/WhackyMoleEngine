@@ -17,12 +17,12 @@ struct VoronoiPoint {
 
 struct TerrainColor
 {
-	float4 diggHoles[NR_DIGGHOLES];
-	float mapHeight;
-	float maxLayers;
-	float detailSetting;    // 1: on, 0: off.
-	float coloringSetting;  // temp debug
-	float4 displaceSpheres[20]; // players and bombs. xyz: pos, w: size
+	float4 diggHoles[NR_DIGGHOLES]{ float4{} };
+	float mapHeight = 0.f;
+	float maxLayers = 0.f;
+	float detailSetting = 0.f;    // 1: on, 0: off.
+	float coloringSetting = 0.f;  // temp debug
+	float4 displaceSpheres[20]{ float4{} }; // players and bombs. xyz: pos, w: size
 
 	//float padding;
 };

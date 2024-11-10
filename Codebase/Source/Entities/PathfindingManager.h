@@ -29,7 +29,7 @@ private:
 	};
 	struct AStarCell {
 		int3 gridIndex;
-		GridCell* cell = nullptr;
+		GridCell* cell = nullptr;		
 	};
 
 	static int compare(const void* a, const void* b) {
@@ -44,6 +44,17 @@ private:
 		else
 			return -diff;
 	}
+	struct lessAStarCost {
+		bool operator()(const AStarCell& ca, const AStarCell& cb) const
+		{
+			int diff = (ca.cell->beginCost + ca.cell->endCost) - (cb.cell->beginCost + cb.cell->endCost);
+			if (diff == 0)
+				return -(ca.cell->endCost - cb.cell->endCost) < 0;
+			else
+				return -diff < 0;
+		}
+	};
+
 	static int linearizeGridIndex(int3 gridIndex, int3 gridSize) {
 		return (gridIndex.x + gridIndex.y * gridSize.x + gridIndex.z * gridSize.x * gridSize.y);
 	}
@@ -103,6 +114,7 @@ private:
 	std::vector<std::shared_ptr<PathRequest>> m_requests;
 	int m_activeThreads = 0;
 	int m_maxThreads = 0;
+	bool m_stopPathing = false;
 
 private:
 	static PathRequestIdentifier newRequestIdentifier();

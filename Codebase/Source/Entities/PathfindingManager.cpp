@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "PathfindingManager.h"
 #include "Scene.h"
+#include <execution>
 
 size_t PathfindingManager::m_identifierCreator = 1;
 
@@ -26,8 +27,8 @@ std::vector<int3> PathfindingManager::pathfind_simple(int3 start, int3 end, Path
 	int3 gridSize(mc.m_sizeX, mc.m_sizeY, mc.m_sizeZ);
 	std::vector<GridCell> grid;
 	grid.resize((size_t)gridSize.x * (size_t)gridSize.y * (size_t)gridSize.z);
-	std::vector<AStarCell> openList;
-	openList.push_back({ start, &grid[linearizeGridIndex(start, gridSize)] });
+	std::priority_queue < AStarCell, std::vector<AStarCell>, lessAStarCost > openList;
+	openList.push({ start, &grid[linearizeGridIndex(start, gridSize)] });
 	grid[linearizeGridIndex(start, gridSize)] = { 0, calcCellDistanceCost(start, end), int3(), 0 };
 
 	// setup adjacent data
@@ -46,26 +47,24 @@ std::vector<int3> PathfindingManager::pathfind_simple(int3 start, int3 end, Path
 
 	// Step 1 Search
 	clock_t startTime = clock();
-	while (openList.size() > 0)
+	while (!openList.empty())
 	{
 		float elapsedSeconds = (float)(clock() - startTime) / CLOCKS_PER_SEC;
 		if (searchParams.timeout > 0 && elapsedSeconds > searchParams.timeout)
 			return std::vector<int3>(); // early return, took too much time
+		if (m_stopPathing)
+			return std::vector<int3>(); // early return, changing state
 
-		qsort(openList.data(), openList.size(), sizeof(AStarCell), compareAStarCells); // sort (largest -> smallest)
-		// todo: consider std::sort, or even using max_element, as we don't need completely sorted. 
-		// auto maxVal = std::max_element(openList, compare);	// make new bool compare a star cells
-		// std::erase(openList, *maxVal);		// dunno exact syntax
-		//
-		AStarCell currentNode = openList.back(); // pop smallest cost node
-		openList.pop_back();
+		AStarCell currentNode = openList.top();
+		openList.pop();
+
 		// Check if destination
 		if (currentNode.gridIndex == end)
 			break;
 		// Expand
 		for (size_t i = 0; i < adjacentOffsets.size(); i++)
 		{
-			int3 adjacentIndex = currentNode.gridIndex + adjacentOffsets[i];
+			const int3 adjacentIndex = currentNode.gridIndex + adjacentOffsets[i];
 			// check if inside grid
 			if (!(adjacentIndex.x >= 0 && adjacentIndex.x < gridSize.x && adjacentIndex.y >= 0 && adjacentIndex.y < gridSize.y && adjacentIndex.z >= 0 && adjacentIndex.z < gridSize.z))
 				continue; // skip adjacent node, it is outside grid
@@ -77,7 +76,7 @@ std::vector<int3> PathfindingManager::pathfind_simple(int3 start, int3 end, Path
 				if (adjacentIndex == end)
 					cost = 0;
 				gridCell = { cost, calcCellDistanceCost(adjacentIndex, end) * searchParams.destinationWeight, currentNode.gridIndex, true };
-				openList.push_back({ adjacentIndex, &gridCell });
+				openList.push({ adjacentIndex, &gridCell });
 			}
 			else // optimise path
 			{
@@ -87,7 +86,7 @@ std::vector<int3> PathfindingManager::pathfind_simple(int3 start, int3 end, Path
 				{
 					gridCell.beginCost = newBeginCost;
 					gridCell.previousCell = currentNode.gridIndex;
-					openList.push_back({ adjacentIndex, &gridCell });
+					openList.push({ adjacentIndex, &gridCell });
 				}
 			}
 		}
@@ -114,8 +113,8 @@ std::vector<int3> PathfindingManager::pathfind_edge(int3 start, int3 end, PathSe
 	int3 gridSize(mc.m_sizeX, mc.m_sizeY, mc.m_sizeZ);
 	std::vector<GridCell> grid;
 	grid.resize((size_t)gridSize.x * (size_t)gridSize.y * (size_t)gridSize.z);
-	std::vector<AStarCell> openList;
-	openList.push_back({ start, &grid[linearizeGridIndex(start, gridSize)] });
+	std::priority_queue < AStarCell, std::vector<AStarCell>, lessAStarCost > openList;
+	openList.push({ start, &grid[linearizeGridIndex(start, gridSize)] });
 	grid[linearizeGridIndex(start, gridSize)] = { 0, calcCellDistanceCost(start, end), int3(), 0 };
 
 	// setup adjacent data
@@ -134,15 +133,17 @@ std::vector<int3> PathfindingManager::pathfind_edge(int3 start, int3 end, PathSe
 
 	// Step 1 Search
 	clock_t startTime = clock();
-	while (openList.size() > 0)
+	while (!openList.empty())
 	{
 		float elapsedSeconds = (float)(clock() - startTime) / CLOCKS_PER_SEC;
 		if (searchParams.timeout > 0 && elapsedSeconds > searchParams.timeout)
 			return std::vector<int3>(); // early return, took too much time
+		if (m_stopPathing)
+			return std::vector<int3>(); // early return, changing state
 
-		qsort(openList.data(), openList.size(), sizeof(AStarCell), compareAStarCells); // sort (largest -> smallest)
-		AStarCell currentNode = openList.back(); // pop smallest cost node
-		openList.pop_back();
+		AStarCell currentNode = openList.top();
+		openList.pop();
+
 		// Check if destination
 		if (currentNode.gridIndex == end)
 			break;
@@ -168,7 +169,7 @@ std::vector<int3> PathfindingManager::pathfind_edge(int3 start, int3 end, PathSe
 					cost = 0; // prioritize destination
 				// add node to open list
 				gridCell = { cost, calcCellDistanceCost(adjacentIndex, end) * searchParams.destinationWeight, currentNode.gridIndex, true };
-				openList.push_back({ adjacentIndex, &gridCell });
+				openList.push({ adjacentIndex, &gridCell });
 			}
 			else // optimise path
 			{
@@ -178,7 +179,7 @@ std::vector<int3> PathfindingManager::pathfind_edge(int3 start, int3 end, PathSe
 				{
 					gridCell.beginCost = newBeginCost;
 					gridCell.previousCell = currentNode.gridIndex;
-					openList.push_back({ adjacentIndex, &gridCell });
+					openList.push({ adjacentIndex, &gridCell });
 				}
 			}
 		}
@@ -209,8 +210,8 @@ std::vector<int3> PathfindingManager::pathfind_aibot_goTo(int3 start, int3 end, 
 	int3 gridSize(mc.m_sizeX, mc.m_sizeY, mc.m_sizeZ);
 	std::vector<GridCell> grid;
 	grid.resize((size_t)gridSize.x * (size_t)gridSize.y * (size_t)gridSize.z);
-	std::vector<AStarCell> openList;
-	openList.push_back({ start, &grid[linearizeGridIndex(start, gridSize)] });
+	std::priority_queue < AStarCell, std::vector<AStarCell>, lessAStarCost > openList;
+	openList.push({ start, &grid[linearizeGridIndex(start, gridSize)] });
 	grid[linearizeGridIndex(start, gridSize)] = { 0, calcCellDistanceCost(start, end), int3(), 0 };
 
 	// setup adjacent data
@@ -229,15 +230,17 @@ std::vector<int3> PathfindingManager::pathfind_aibot_goTo(int3 start, int3 end, 
 
 	// Step 1 Search
 	clock_t startTime = clock();
-	while (openList.size() > 0)
+	while (!openList.empty())
 	{
 		float elapsedSeconds = (float)(clock() - startTime) / CLOCKS_PER_SEC;
 		if (searchParams.timeout > 0 && elapsedSeconds > searchParams.timeout)
 			return std::vector<int3>(); // early return, took too much time
+		if (m_stopPathing)
+			return std::vector<int3>(); // early return, changing state
 
-		qsort(openList.data(), openList.size(), sizeof(AStarCell), compareAStarCells); // sort (largest -> smallest)
-		AStarCell currentNode = openList.back(); // pop smallest cost node
-		openList.pop_back();
+		AStarCell currentNode = openList.top();
+		openList.pop();
+
 		// Check if destination
 		if (currentNode.gridIndex == end)
 			break;
@@ -319,7 +322,7 @@ std::vector<int3> PathfindingManager::pathfind_aibot_goTo(int3 start, int3 end, 
 					cost = 0; // prioritize destination
 				// add node to open list
 				gridCell = { cost, calcCellDistanceCost(adjacentIndex, end) * searchParams.destinationWeight, currentNode.gridIndex, true };
-				openList.push_back({ adjacentIndex, &gridCell });
+				openList.push({ adjacentIndex, &gridCell });
 			}
 			else // optimise path
 			{
@@ -328,7 +331,7 @@ std::vector<int3> PathfindingManager::pathfind_aibot_goTo(int3 start, int3 end, 
 				{
 					gridCell.beginCost = newBeginCost;
 					gridCell.previousCell = currentNode.gridIndex;
-					openList.push_back({ adjacentIndex, &gridCell });
+					openList.push({ adjacentIndex, &gridCell });
 				}
 			}
 		}
@@ -359,8 +362,8 @@ std::vector<int3> PathfindingManager::pathfind_aibot_fleeFrom(int3 start, int3 e
 	int3 gridSize(mc.m_sizeX, mc.m_sizeY, mc.m_sizeZ);
 	std::vector<GridCell> grid;
 	grid.resize((size_t)gridSize.x * (size_t)gridSize.y * (size_t)gridSize.z);
-	std::vector<AStarCell> openList;
-	openList.push_back({ start, &grid[linearizeGridIndex(start, gridSize)] });
+	std::priority_queue < AStarCell, std::vector<AStarCell>, lessAStarCost > openList;
+	openList.push({ start, &grid[linearizeGridIndex(start, gridSize)] });
 	grid[linearizeGridIndex(start, gridSize)] = { 0, calcCellDistanceCost(start, end), int3(), 0 };
 
 	// setup adjacent data
@@ -380,16 +383,19 @@ std::vector<int3> PathfindingManager::pathfind_aibot_fleeFrom(int3 start, int3 e
 
 	// Step 1 Search
 	clock_t startTime = clock();
-	AStarCell cheapestCell = openList.back();
-	while (openList.size() > 0)
+	AStarCell cheapestCell = openList.top();
+	while (!openList.empty())
 	{
 		float elapsedSeconds = (float)(clock() - startTime) / CLOCKS_PER_SEC;
 		if (searchParams.timeout > 0 && elapsedSeconds > searchParams.timeout)
 			break; // timeout reached! Stop path search. Use the cheapest cell that was found.
+		if (m_stopPathing)
+			return std::vector<int3>(); // early return, changing state
 
-		qsort(openList.data(), openList.size(), sizeof(AStarCell), compareAStarCells); // sort (largest -> smallest)
-		AStarCell currentNode = openList.back(); // pop smallest cost node
-		openList.pop_back();
+		AStarCell currentNode = openList.top();
+		openList.pop();
+
+
 		// check if cheapest cell
 		if (currentNode.cell->beginCost + currentNode.cell->endCost < cheapestCell.cell->beginCost + cheapestCell.cell->endCost)
 			cheapestCell = currentNode;
@@ -470,7 +476,7 @@ std::vector<int3> PathfindingManager::pathfind_aibot_fleeFrom(int3 start, int3 e
 				// add node to open list
 				// Note: endCost is negative because this pathfinding alg want to move away from target destination
 				gridCell = { cost, -calcCellDistanceCost(adjacentIndex, end) * searchParams.destinationWeight, currentNode.gridIndex, true };
-				openList.push_back({ adjacentIndex, &gridCell });
+				openList.push({ adjacentIndex, &gridCell });
 			}
 			else // optimise path
 			{
@@ -479,7 +485,7 @@ std::vector<int3> PathfindingManager::pathfind_aibot_fleeFrom(int3 start, int3 e
 				{
 					gridCell.beginCost = newBeginCost;
 					gridCell.previousCell = currentNode.gridIndex;
-					openList.push_back({ adjacentIndex, &gridCell });
+					openList.push({ adjacentIndex, &gridCell });
 				}
 			}
 		}
@@ -568,6 +574,7 @@ PathRequestIdentifier PathfindingManager::pushPathRequest(float3 start, float3 e
 
 void PathfindingManager::waitUntilEmpty()
 {
+	m_stopPathing = true;
 	while (m_activeThreads != 0)
 		update(0);
 }

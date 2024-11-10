@@ -107,7 +107,7 @@ bool D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight
 	FontLoader::getInstance()->initilize();
 	AudioController::getInstance()->initilize();
 
-	Settings::loadAllSettings();
+	Settings::loadAllSettingsJson();
 
 	// SteamAPI setup
 	if (SteamAPI_RestartAppIfNecessary(k_uAppIdInvalid))

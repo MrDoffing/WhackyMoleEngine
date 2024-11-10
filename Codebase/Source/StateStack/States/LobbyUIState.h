@@ -317,7 +317,7 @@ inline int LobbyUIState::getSelected(std::array<std::shared_ptr<ToolSelector>, S
 	for (size_t i = 0; i < selectors.size(); i++)
 	{
 		if (selectors[i]->getSelected())
-			selected = i;
+			selected = (int)i;
 	}
 	return selected;
 }

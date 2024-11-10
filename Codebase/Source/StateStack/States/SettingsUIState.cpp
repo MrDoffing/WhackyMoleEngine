@@ -47,7 +47,7 @@ void SettingsUIState::updateVideoTab()
 		if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
 		{
 			m_backButton->setGamepadDown(false);
-			Settings::saveAllSettings();
+			Settings::saveAllSettingsJson();
 			pop_one(false);
 		}
 
@@ -71,7 +71,7 @@ void SettingsUIState::updateVideoTab()
 
 		if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Offline && m_benchmarkButton->checkMouseClick())
 		{
-			Settings::saveAllSettings();
+			Settings::saveAllSettingsJson();
 			pop_one(false);
 
 			BenchmarkEvent be;
@@ -161,7 +161,7 @@ void SettingsUIState::updateAudioTab()
 	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
 	{
 		m_backButton->setGamepadDown(false);
-		Settings::saveAllSettings();
+		Settings::saveAllSettingsJson();
 		pop_one(false);
 	}
 
@@ -201,7 +201,7 @@ void SettingsUIState::updateControlsTab()
 	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
 	{
 		m_backButton->setGamepadDown(false);
-		Settings::saveAllSettings();
+		Settings::saveAllSettingsJson();
 		pop_one(false);
 	}
 

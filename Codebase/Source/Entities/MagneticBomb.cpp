@@ -67,17 +67,18 @@ std::vector<float3> generatePointsOnSphere(int numPoints) {
 	points.reserve(numPoints);
 
 	// The golden angle in radians
-	const float goldenAngle = M_PI * (3.0 - std::sqrt(5.0));
+	const float goldenAngle = static_cast<float>(M_PI) * (3.0f - std::sqrtf(5.0f));
 
-	for (int i = 0; i < numPoints; ++i) {
-		float theta = goldenAngle * i;               // Calculate the angle for the current point
-		float z = 1.0 - (2.0 * i) / (numPoints - 1); // Map i to the interval [-1, 1] for the z-coordinate
-		float radius = std::sqrt(1.0 - z * z);       // Calculate the radius of the circle at this z
+	for (int i = 0; i < numPoints; i++) 
+	{
+		const float theta = goldenAngle * i;               // Calculate the angle for the current point
+		const float z = 1.0f - (2.0f * i) / (numPoints - 1); // Map i to the interval [-1, 1] for the z-coordinate
+		const float radius = std::sqrt(1.0f - powf(z, 2));       // Calculate the radius of the circle at this z
 
-		float x = radius * std::cos(theta);          // Convert polar coordinates to Cartesian (x, y, z)
-		float y = radius * std::sin(theta);
+		const float x = radius * std::cos(theta);          // Convert polar coordinates to Cartesian (x, y, z)
+		const float y = radius * std::sin(theta);
 
-		points.push_back(float3{ x, y, z });         // Store the point
+		points.emplace_back(x, y, z);         // Store the point
 	}
 
 	return points;
@@ -85,21 +86,21 @@ std::vector<float3> generatePointsOnSphere(int numPoints) {
 
 float3 MagneticBomb::calcColor()
 {
-	float3 color = { 0.6, 0.5, 1.f };
+	float3 color = { 0.6f, 0.5f, 1.f };
 
 	// m_colorFromMinerals already has color from shards
 
 	// color from minerals
-	for (auto mineral_ : m_targetMinerals)
+	for (auto& weak_mineral : m_targetMinerals)
 	{
-		if (auto mineral = mineral_.lock())
+		if (auto mineral = weak_mineral.lock(); mineral)
 		{
 			m_colorFromMinerals += mineral->getColor();
 			m_nrColorFromMinerals++;
 		}
 	}
 	color += m_colorFromMinerals;
-	color /= m_nrColorFromMinerals + 1;
+	color /= m_nrColorFromMinerals + 1.f;
 
 	// reset
 	m_colorFromMinerals = {};
@@ -132,7 +133,7 @@ void MagneticBomb::_draw(const float4x4& matrix)
 		for (int i = 0; i < nrLines; i++)
 		{
 			const float3 point = float3::Transform(pointsOnSphere[i], nonRotMatrix);
-			const float time = m_stateTimer.getTimePassed() + i * 2.f / (float)nrLines;
+			const float time = (float)m_stateTimer.getTimePassed() + i * 2.f / (float)nrLines;
 			const float interpolateValue = fmodf(time, 1.f);
 			const float3 pointOut = Lerp(point, getPosition(), interpolateValue);
 			const float3 pointIn = Lerp(point, getPosition(), max(interpolateValue - lineLength, 0.f));
@@ -142,24 +143,24 @@ void MagneticBomb::_draw(const float4x4& matrix)
 		// draw damaging effect (currently just minerals)
 		if (m_damageVisualCueTimer.getActive())
 		{
-			for (const auto weakMineral : m_targetMinerals)
+			for (const auto weak_mineral : m_targetMinerals)
 			{
-				if (auto mineral = weakMineral.lock())
-					batch.add(getPosition(), mineral->getPosition(), float3(0.8, 0, 0.9));
+				if (auto mineral = weak_mineral.lock(); mineral)
+					batch.add(getPosition(), mineral->getPosition(), float3(0.8f, 0.f, 0.9f));
 			}
 			batch.draw();
 		}
 	}
 	else
 	{
-		constexpr float minVal = 0.065;
-		constexpr float maxVal = 0.073;
+		constexpr float minVal = 0.065f;
+		constexpr float maxVal = 0.073f;
 		constexpr float speed = 3.f;
 
 		float scaleVal = Map(1.f - abs(sin(m_holdFieldTime * speed)), 0.f, 1.f, minVal, maxVal);
 		float4x4 smallMatrix = float4x4::CreateScale(scaleVal);
 
-		Graphics::getInstance()->debugDraw_magneticField("smoothsphere.fbx", smallMatrix * matrix, float3(0.6, 0.5, 1.f) * 0.3);
+		Graphics::getInstance()->debugDraw_magneticField("smoothsphere.fbx", smallMatrix * matrix, float3(0.6f, 0.5f, 1.f) * 0.3f);
 	}
 }
 
@@ -238,10 +239,10 @@ void MagneticBomb::update(double dt)
 			// interpolate position
 			const float3 desiredPosition = m_syncPosition;
 			const float3 currentPosition = getPosition();
-			move((desiredPosition - currentPosition) * (1.f - (float)pow(0.000001f, dt)));
+			move((desiredPosition - currentPosition) * (1.f - powf(0.000001f, (float)dt)));
 
 			// interpolate rotation
-			setRotation(DirectX::SimpleMath::Quaternion::Lerp(getRotation(), m_syncRotation, 1.f - (float)pow(0.000001f, dt)));
+			setRotation(DirectX::SimpleMath::Quaternion::Lerp(getRotation(), m_syncRotation, 1.f - powf(0.000001f, (float)dt)));
 		}
 	}
 
@@ -249,22 +250,22 @@ void MagneticBomb::update(double dt)
 	{
 	case State::Idle:
 	{
-		updateIdle(dt);
+		updateIdle((float)dt);
 		break;
 	}
 	case State::Ignited:
 	{
-		updateIgnited(dt);
+		updateIgnited((float)dt);
 		break;
 	}
 	case State::Exploded:
 	{
-		updateExploded(dt);
+		updateExploded((float)dt);
 		break;
 	}
 	case State::Gather:
 	{
-		updateGather(dt);
+		updateGather((float)dt);
 		break;
 	}
 	default:
@@ -301,7 +302,7 @@ bool MagneticBomb::getExploded() const
 
 float MagneticBomb::getFuseTimer() const
 {
-	return m_stateTimer.getTimePassed();
+	return (float)m_stateTimer.getTimePassed();
 }
 
 void MagneticBomb::onInternalMessage(int type, DataStream& message)
@@ -377,7 +378,7 @@ void MagneticBomb::seekMinerals()
 
 void MagneticBomb::updateMovement(float dt)
 {
-	const int nrTargets = max(m_targetMinerals.size(), 1);
+	const int nrTargets = (int)max(m_targetMinerals.size(), 1);
 	physx::PxRigidDynamic* actor = static_cast<physx::PxRigidDynamic*>(getActor());
 
 	actor->setActorFlag(physx::PxActorFlag::eDISABLE_GRAVITY, true);
@@ -385,7 +386,7 @@ void MagneticBomb::updateMovement(float dt)
 	// drag / slowdown
 	const physx::PxVec3 vel = actor->getLinearVelocity();
 	const float dragCoefficient = 10;
-	const float dragFactor = (1.f - (1.f / pow(2, nrTargets))) * dt * dragCoefficient;
+	const float dragFactor = (1.f - (1.f / powf(2.f, (float)nrTargets))) * (float)dt * dragCoefficient;
 	const physx::PxVec3 drag = -vel * dragFactor;
 	actor->addForce(drag, physx::PxForceMode::Enum::eVELOCITY_CHANGE);
 
@@ -394,7 +395,7 @@ void MagneticBomb::updateMovement(float dt)
 	{
 		const float3 sumPos = std::accumulate(m_targetMinerals.begin(), m_targetMinerals.end(), float3{ 0.f },
 			[](float3 sum, const auto& element) {return element.lock()->getPosition() + sum; });
-		const float3 meanPos = sumPos / nrTargets;
+		const float3 meanPos = sumPos / (float)nrTargets;
 		const float3 toMean = meanPos - getPosition();
 		addForce(toMean * 1, physx::PxForceMode::Enum::eACCELERATION);
 	}
@@ -418,7 +419,7 @@ void MagneticBomb::applyTickDamage()
 		{
 			if (inRange(sharedMineral->getPosition()))
 			{
-				sharedMineral->takeDamage(getTickDamage(), CLIENT_ID_NULL);
+				sharedMineral->takeDamage((int)getTickDamage(), CLIENT_ID_NULL);
 			}
 		}
 	}
@@ -467,7 +468,7 @@ void MagneticBomb::applyPlayerTickDamage()
 
 float MagneticBomb::getTickDamage() const
 {
-	return m_blastDamage * m_tickDamageTimer.getDuration();
+	return m_blastDamage * (float)m_tickDamageTimer.getDuration();
 }
 
 void MagneticBomb::updateIdle(float dt)
@@ -529,7 +530,7 @@ void MagneticBomb::updateExploded(float dt)
 	if (m_stateTimer.update())
 	{
 		m_state = State::Gather;
-		m_blastDamage = 0.f;	// shouldn't call tickDamage, but just in case
+		m_blastDamage = 0;	// shouldn't call tickDamage, but just in case
 		m_stateTimer.start(m_gatherDuration);
 	}
 }
@@ -566,7 +567,10 @@ void MagneticBomb::updateGather(float dt)
 	}
 
 	if (m_stateTimer.update())
+	{
+		m_explosionSound.stop();
 		markForDeletion();
+	}
 }
 
 // make field expand and retract as "explosion" starts and ends
@@ -574,7 +578,7 @@ float MagneticBomb::calcFieldScale() const
 {
 	auto easeOutBack = [](float x)
 		{
-			const float c1 = 1.70158;
+			const float c1 = 1.70158f;
 			const float c3 = c1 + 1;
 			return 1 + c3 * powf(x - 1, 3) + c1 * powf(x - 1, 2);
 		};	// https://easings.net/ todo: implement a utility header with these easing functions
@@ -603,15 +607,16 @@ float MagneticBomb::calcFieldScale() const
 		};
 	if (m_state == State::Exploded)
 	{
-		return fieldRadius(m_stateTimer.getTimeFrac(), 0.f, m_blastRadius, m_gatherRadius / 2.f);
+		return fieldRadius((float)m_stateTimer.getTimeFrac(), 0.f, m_blastRadius, m_gatherRadius / 2.f);
 	}
 	else if (m_state == State::Gather)
 	{
-		return fieldRadius(m_stateTimer.getTimeFrac(), m_gatherRadius / 2, m_gatherRadius, 0.f);
+		return fieldRadius((float)m_stateTimer.getTimeFrac(), m_gatherRadius / 2, m_gatherRadius, 0.f);
 	}
 	else
 	{
 		ErrorLogger::logError("Invalid state");
+		return -1.f;
 	}
 }
 

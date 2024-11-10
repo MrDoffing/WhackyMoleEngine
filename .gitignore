@@ -11,6 +11,7 @@
 *.sln.docstates
 *.ini
 playerSettings.txt
+playerSettings.json
 
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
