@@ -1,6 +1,5 @@
 #include "pch.h"
 #include "Settings.h"
-#include "Network.h"
 #include "Graphics.h"
 #include "AudioController.h"
 #include "GamePadHandler.h"
@@ -43,9 +42,6 @@ void Settings::loadAllSettingsJson()
 	Json::Value node_root;
 	file >> node_root;
 
-	Client::getInstance()->m_name = node_root.get("playerName", "player").asString();
-	Client::getInstance()->m_serverName = str2wstr(node_root.get("server", "").asString());
-
 	const Json::Value& node_sound = node_root["sound"];
 	if (node_sound)
 	{
@@ -62,10 +58,17 @@ void Settings::loadAllSettingsJson()
 		GP::getInstance()->setVibrationIntensity(node_controlls.get("vibrationIntensity", 0.8f).asFloat());
 	}
 
-			Client::getInstance()->m_name = name;
-			AudioController::getInstance()->setMasterVolume(std::stof(getSetting(&file)));
-			AudioController::getInstance()->setMusicVolume(std::stof(getSetting(&file)));
-			AudioController::getInstance()->setEffectsVolume(std::stof(getSetting(&file)));
+	const Json::Value& node_graphics = node_root["graphics"];
+	if (node_graphics)
+	{
+		auto graphics = Graphics::getInstance();
+		graphics->setFov(node_graphics.get("fov", 72.f).asFloat());
+		graphics->setFxaaEnabled(node_graphics.get("fxaa", true).asBool());
+		graphics->setVsyncEnabled(node_graphics.get("vSync", false).asBool());
+		graphics->setBloomEnabled(node_graphics.get("bloom", true).asBool());
+		graphics->setVolymetricLight(node_graphics.get("volumetricLights", true).asBool());
+		graphics->setMossQuality(static_cast<MossQualityChangedEvent::MossQualitySetting>(
+			node_graphics.get("mossQuality", 0).asInt()));
 
 		int ssao = node_graphics.get("ssao", 3).asInt();
 		switch (ssao)
@@ -149,26 +152,12 @@ void Settings::saveAllSettingsJson()
 		return;
 	}
 
-	if (file.is_open())
-	{
-		file << "Name\t" << Client::getInstance()->m_name << "\n";
-		file << "MasterVolume\t" << AudioController::getInstance()->getMasterVolume() << "\n";
-		file << "MusicVolume\t" << AudioController::getInstance()->getMusicVolume() << "\n";
-		file << "EffectsVolume\t" << AudioController::getInstance()->getEffectsVolume() << "\n";
-		file << "MouseSensitivity\t" << IO::get()->getMouseSensitivity() << "\n";
-		file << "ControllerSensitivity\t" << GP::getInstance()->getControllerSensitivity() << "\n";
-		file << "VibrationIntensity\t" << GP::getInstance()->getVibrationIntensity() << "\n";
-		file << "FOV\t" << Graphics::getInstance()->getActiveCamera().projectionProperties().m_fieldOfView * 180.0f / 3.14159f << "\n";
-		file << "FXAA\t" << Graphics::getInstance()->getFxaaEnabled() << "\n";
-		file << "Vsync\t" << Graphics::getInstance()->getVsyncEnabled() << "\n";
-		file << "Bloom\t" << Graphics::getInstance()->getBloomEnabled() << "\n";
-		file << "SSAO\t" << getSsaoSetting() << "\n";
-		file << "ScreenMode\t" << (int)Graphics::getInstance()->getScreenMode() << "\n";
-		file << "ResolutionX\t" << Graphics::getInstance()->getScreenSize().x << "\n";
-		file << "ResolutionY\t" << Graphics::getInstance()->getScreenSize().y << "\n";
-		file << "MossQuality\t" << (int)Graphics::getInstance()->getMossQuality() << "\n";
+	Json::Value node_root;
 
-		file << "Server\t" << wstr2str(Client::getInstance()->m_serverName);
+	Json::Value& node_sound = node_root["sound"];
+	node_sound["masterVolume"] = AudioController::getInstance()->getMasterVolume();
+	node_sound["musicVolume"] = AudioController::getInstance()->getMusicVolume();
+	node_sound["effectsVolume"] = AudioController::getInstance()->getEffectsVolume();
 
 	Json::Value& node_controlls = node_root["controlls"];
 	node_controlls["mouseSensitivity"] = IO::get()->getMouseSensitivity();
