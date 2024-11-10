@@ -86,7 +86,7 @@ void NetworkObjectIdentifier::collectMessages()
 				uint8_t uint8_destination;
 				message >> uint8_destination;
 				NetworkMessageDestination destination = (NetworkMessageDestination)uint8_destination;
-				bool isCorrectDestination = (destination == NetworkMessageDestination::All || (isHost() ? destination == NetworkMessageDestination::Host : destination == NetworkMessageDestination::Clients));
+				bool isCorrectDestination = (destination == NetworkMessageDestination::All || destination == NetworkMessageDestination::Others || (isHost() ? destination == NetworkMessageDestination::Host : destination == NetworkMessageDestination::Clients));
 				if (isCorrectDestination) {
 					// read message type
 					int type;

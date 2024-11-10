@@ -265,7 +265,7 @@ std::shared_ptr<GameObject> Scene::createNetworkGameObject(NetworkClass networkC
 		messageData.position = position;
 		messageData.rotation = rotation;
 		messageData.scale = scale;
-		NetworkMessageDestination destination = (isHost() ? NetworkMessageDestination::Clients : NetworkMessageDestination::Host);
+		NetworkMessageDestination destination = (NetworkMessageDestination::Others);
 		ObjectMessage message = NetworkObjectIdentifier::createInternalMessage(Scene::SceneMessageType::MT_CreateObject, destination);
 		message << messageData;
 		message.send();
