@@ -390,7 +390,7 @@ template <typename STRUCT> inline void VertexBuffer<STRUCT>::updateBuffer()
 			HRESULT hr = GetDeviceContext()->Map(Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedResource);
 			if (FAILED(hr))
 				ErrorLogger::logError("(VertexBuffer:updateBuffer) Failed mapping buffer resource!", hr);
-			memcpy(mappedResource.pData, std::vector<STRUCT>::data(), sizeof(STRUCT) * m_bufferElementCapacity);
+			memcpy(mappedResource.pData, std::vector<STRUCT>::data(), sizeof(STRUCT) * std::vector<STRUCT>::size());
 			GetDeviceContext()->Unmap(Get(), 0);
 		}
 		else

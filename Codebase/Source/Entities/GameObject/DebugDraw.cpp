@@ -55,22 +55,21 @@ void DebugDrawModelBatch::add(const float4x4& worldMatrix, float3 color)
 
 void DebugDrawModelBatch::draw()
 {
-	if (!m_meshResource.isLoaded())
-		return;
+	if (m_meshResource.isLoaded()) {
+		// shrink to fit
+		if (m_vbuffer_instancing.size() != drawCalls)
+			m_vbuffer_instancing.resize(drawCalls);
 
-	// shrink to fit
-	if (m_vbuffer_instancing.size() != drawCalls)
-		m_vbuffer_instancing.resize(drawCalls);
-
-	// Fill draw instance
-	m_vbuffer_instancing.updateBuffer();
-	m_pipeInstance_instancing->m_vbufferResources.clear();
-	m_meshResource.get().fillPipelineInstance(*m_pipeInstance_instancing.get());
-	m_pipeInstance_instancing->setVertexBuffer(2, m_vbuffer_instancing);
-	m_pipeInstance_instancing->m_instanceCount = (UINT)drawCalls;
-	m_pipeInstance_instancing->m_startInstanceLocation = 0;
-	// Push draw instance
-	Graphics::getInstance()->pushPipelineInstance(m_pipeInstance_instancing, RenderingSection::OpaqueRendering);
+		// Fill draw instance
+		m_vbuffer_instancing.updateBuffer();
+		m_pipeInstance_instancing->m_vbufferResources.clear();
+		m_meshResource.get().fillPipelineInstance(*m_pipeInstance_instancing.get());
+		m_pipeInstance_instancing->setVertexBuffer(2, m_vbuffer_instancing);
+		m_pipeInstance_instancing->m_instanceCount = (UINT)drawCalls;
+		m_pipeInstance_instancing->m_startInstanceLocation = 0;
+		// Push draw instance
+		Graphics::getInstance()->pushPipelineInstance(m_pipeInstance_instancing, RenderingSection::OpaqueRendering);
+	}
 	// reset calls
 	drawCalls = 0;
 }

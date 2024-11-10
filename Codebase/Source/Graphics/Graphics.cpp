@@ -13,8 +13,9 @@ Graphics Graphics::m_this;
 
 void Graphics::pushDebugModelListToCallStack()
 {
-	for (size_t iBatch = 0; iBatch < m_debugDrawModelBatches.size(); iBatch++)
+	for (size_t iBatch = 0; iBatch < m_debugDrawModelBatches.size(); iBatch++) {
 		m_debugDrawModelBatches[iBatch]->draw();
+	}
 }
 
 HRESULT Graphics::createDirect3DContext(HWND wndHandle)
