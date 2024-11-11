@@ -192,10 +192,16 @@ NetworkID Network::generateNetworkId()
 
 void Network::freeNetworkId(NetworkID networkId)
 {
-	if (getGameConnectionType() != GameConnectionType::Offline) {
-		if (m_serverConnection)
-			m_serverConnection->getNetworkIdGenerator().freeId(networkId);
-	}
+	// Reuse of network ids will not be used as it is causing issues with unhandled packets in the message queue.
+	// New objects that reuse network ids may take old messages in message queue from previous network id owners and apply it to themself, causing all kinds of problems.
+	// This enables the issue of running out of network ids but will probably not happen during a lifetime of a match.
+	// I will probably not fix this in the future as reusing network ids doesnt provide with any benefit as of now.
+	// /Nathanael
+
+	//if (getGameConnectionType() != GameConnectionType::Offline) {
+	//	if (m_serverConnection)
+	//		m_serverConnection->getNetworkIdGenerator().freeId(networkId);
+	//}
 }
 
 void Network::update(double dt)
