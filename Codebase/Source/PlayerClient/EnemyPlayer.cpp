@@ -427,18 +427,6 @@ void EnemyPlayer::_update(double dt)
 
 	m_animated_character.update(dt);
 
-	if (m_hit)
-	{
-		m_color = float3(1.0f, 0.f, 0.f);
-		m_timer -= (3.0f * (float)dt);
-
-		if (m_timer < 0)
-		{
-			m_hit = false;
-			m_timer = 1.f;
-		}
-	}
-
 	// interpolate to target position
 	float3 position = getPosition() + (m_targetPos - getPosition()) * (1.f - pow(0.000001f, (float)dt)); // move towards target (smooth and non-linear transition)
 	setPosition(position);
@@ -621,7 +609,6 @@ std::wstring EnemyPlayer::getPlayerName() const
 
 void EnemyPlayer::onHealthChanged(float previousHealth)
 {
-	m_hit = true;
 }
 
 

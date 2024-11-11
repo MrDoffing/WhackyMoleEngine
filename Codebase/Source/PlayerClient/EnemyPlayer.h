@@ -24,8 +24,6 @@ private:
 	float3 m_dir; //Dont think we need this here
 	float3 m_color;
 	float m_scale;
-	bool m_hit = false;
-	float m_timer = 1.f;
 	float m_health = 0.f;
 
 	MineralDepositEffect m_depositEffect;
