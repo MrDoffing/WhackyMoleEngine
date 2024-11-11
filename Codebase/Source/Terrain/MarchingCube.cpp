@@ -21,7 +21,7 @@ MCVoxel MarchingCube::getTerrainPixel(int x, int y, int z) const
 	if (0 <= index && index < totalTotal)
 		return s_terrainData[index];
 	else
-		return MCVoxel::Empty;
+		return MCVoxel::Fill(VoxelSubType::Bedrock);
 }
 
 // Not sure if works since hanlder update. maybe
@@ -61,14 +61,11 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 
 	// create index flag that identifies which corners are "inside" the surface
 	int cubeIndex = 0;
-	if (cubeCorners[0].w < m_surfaceValue) { cubeIndex |= 1 << 0; }
-	if (cubeCorners[1].w < m_surfaceValue) { cubeIndex |= 1 << 1; }
-	if (cubeCorners[2].w < m_surfaceValue) { cubeIndex |= 1 << 2; }
-	if (cubeCorners[3].w < m_surfaceValue) { cubeIndex |= 1 << 3; }
-	if (cubeCorners[4].w < m_surfaceValue) { cubeIndex |= 1 << 4; }
-	if (cubeCorners[5].w < m_surfaceValue) { cubeIndex |= 1 << 5; }
-	if (cubeCorners[6].w < m_surfaceValue) { cubeIndex |= 1 << 6; }
-	if (cubeCorners[7].w < m_surfaceValue) { cubeIndex |= 1 << 7; }
+	for (int i = 0; i < 8; i++)
+	{
+		if (cubeCorners[i].w < m_surfaceValue)
+			cubeIndex |= 1 << i;
+	}
 
 	// Create the triangels. 
 	// triangleConnectionTable holds which edge points should be connected 
@@ -113,7 +110,6 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 		float componentRoughness[(UINT8)VoxelSubType::LENGTH] = { 0.f };
 		float componentMetallicness[(UINT8)VoxelSubType::LENGTH] = { 0.f };
 		//std::pair<float /*weight*/, int /*index*/> componentWeight[(UINT8)VoxelSubType::LENGTH];
-		std::vector<std::pair<float, int>> componentWeight;
 
 		calcDirtMaterial(triPos, norm,
 			componentColor[(UINT8)VoxelSubType::Dirt],
@@ -147,7 +143,8 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 			float3 voxelColor;
 			float voxelRougness = 0.f;
 			float voxelMetallincess = 0.f;
-			componentWeight.clear();
+			std::vector<std::pair<float, int>> componentWeight;
+
 			for (size_t iSub = 0; iSub < (UINT8)VoxelSubType::LENGTH; iSub++)
 			{
 				float subContribution = (float)triVox.getComponent((VoxelSubType)iSub) / triVox.getMass();
