@@ -730,7 +730,8 @@ void LobbyManager::update(double dt)
 				GameServer* gameServer = Network::getInstance()->getGameServer();
 				if (gameServer) {
 					size_t connectedClients = gameServer->getClients().size();
-					if (connectedClients == m_lobbyPlayers.size()) {
+					size_t lobbyPlayerCount = getLobbyPlayers().size();
+					if (connectedClients == lobbyPlayerCount) {
 						message_startGame();
 					}
 				}

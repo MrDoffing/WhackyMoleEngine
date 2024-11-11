@@ -15,6 +15,8 @@
 #include "GrapplingHook.h"
 #include "PlayerObject.h"
 #include "PlayerState.h"
+#include "LobbyManager.h"
+#include "ClientID.h"
 
 class BotPlayer : public PlayerObject, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, EventListener
 {
@@ -35,15 +37,13 @@ private:
 	};
 private:
 
-	PlayerState* m_playerState = nullptr;
 	ClientID m_clientId = CLIENT_ID_NULL;
-	std::string m_name;
+	LobbyManager::LobbyPlayerInfo m_playerInfo;
+	PlayerState* m_playerState = nullptr;
 
 	DrawableAnimation m_animated_character;
 	bool m_waitForAnimation = false;
 	NetShared::AnimationEvent::AnimationType m_animation = NetShared::AnimationEvent::AnimationType::Idle;
-	// Player Variables
-	float3 m_color;
 
 	// Bot decision logic parameters
 	bool m_showDebugInfo = false;
@@ -289,5 +289,5 @@ public:
 
 	void imgui_properties();
 
-	BotPlayer(ClientID clientId = CLIENT_ID_NULL, std::string name = "", float3 color = float3::One);
+	BotPlayer(const LobbyManager::LobbyPlayerInfo& playerInfo, ClientID clientId);
 };

@@ -2,6 +2,7 @@
 #include "ServerManagerP2P.h"
 #include "ClientConnection.h"
 #include "HostConnection.h"
+#include "BotConnection.h"
 #include "NetworkHelper.h"
 
 bool ServerManagerP2P::findClient(CSteamID clientId, std::shared_ptr<I_Connection>& client) const
@@ -216,6 +217,14 @@ void ServerManagerP2P::shutdown()
 
 	// Shutdown the SteamAPI
 	//SteamGameServer_Shutdown();
+}
+
+void ServerManagerP2P::addBot()
+{
+	// create host connection
+	CSteamID steamId = k_steamIDNil;
+	std::shared_ptr<BotConnection> botConnection = std::make_shared<BotConnection>(steamId);
+	addClient(botConnection);
 }
 
 void ServerManagerP2P::imguiNetworkStats()
