@@ -1483,7 +1483,7 @@ void BotPlayer::_update(double dt)
 	// Sync enemy
 	if (m_playerState) {
 		UpdateEnemyData data;
-		data.position = getPosition();
+		data.position = getHeadPosition();
 		data.rotation = getRotation();
 		data.direction = float3(0, 0, 1);
 		data.animation = m_syncAnimation;
