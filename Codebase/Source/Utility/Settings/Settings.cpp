@@ -64,7 +64,7 @@ void Settings::loadAllSettingsJson()
 		auto graphics = Graphics::getInstance();
 		graphics->setFov(node_graphics.get("fov", 72.f).asFloat());
 		graphics->setFxaaEnabled(node_graphics.get("fxaa", true).asBool());
-		graphics->setVsyncEnabled(node_graphics.get("vSync", false).asBool());
+		graphics->setVsyncEnabled(node_graphics.get("vsync", false).asBool());
 		graphics->setBloomEnabled(node_graphics.get("bloom", true).asBool());
 		graphics->setVolymetricLight(node_graphics.get("volumetricLights", true).asBool());
 		graphics->setMossQuality(static_cast<MossQualityChangedEvent::MossQualitySetting>(
