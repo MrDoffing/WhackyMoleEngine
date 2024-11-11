@@ -43,6 +43,7 @@ private:
 
 	DrawableAnimation m_animated_character;
 	bool m_waitForAnimation = false;
+	NetShared::AnimationEvent m_syncAnimation;
 	NetShared::AnimationEvent::AnimationType m_animation = NetShared::AnimationEvent::AnimationType::Idle;
 
 	// Bot decision logic parameters

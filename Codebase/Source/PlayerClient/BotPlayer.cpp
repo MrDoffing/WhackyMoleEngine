@@ -930,6 +930,10 @@ void BotPlayer::setAnimation(NetShared::AnimationEvent::AnimationType anim, bool
 		m_animation = anim;
 		m_animated_character.setNextAnimation((int)anim, speed);
 		//std::cout << "set anim " << anim << std::endl; // DEBUG
+
+		m_syncAnimation.animationSpeed = speed;
+		m_syncAnimation.type = anim;
+		m_syncAnimation.playerId = m_clientId;
 	}
 	m_animated_character.setAnimationSpeed(speed);
 	m_animated_character.setLooping(looping);
@@ -1474,6 +1478,16 @@ void BotPlayer::_update(double dt)
 				m_playerState->syncDepositEffect(m_depositEffect.isDepositing(), m_depositEffect.getTarget());
 			}
 		}
+	}
+	
+	// Sync enemy
+	if (m_playerState) {
+		UpdateEnemyData data;
+		data.position = Graphics::getInstance()->getActiveCamera().getPosition();
+		data.rotation = Graphics::getInstance()->getActiveCamera().getRotation();
+		data.direction = float3(0, 0, 1);
+		data.animation = m_syncAnimation;
+		m_playerState->updateEnemy(data);
 	}
 
 	// Dead bodies shall not be sticky

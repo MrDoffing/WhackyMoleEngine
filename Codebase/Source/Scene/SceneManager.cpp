@@ -640,11 +640,13 @@ void SceneManager::createCave()
 				if (isBot) {
 					// find lobby bot
 					const LobbyManager::LobbyPlayerInfo* lobbyPlayerRef = nullptr;
+					size_t lobbySlotIndex = 0;
 					for (size_t i = playerIndex; i < players.size(); i++)
 					{
 						const LobbyManager::LobbyPlayerInfo& lobbyPlayer = players[i];
 						if (lobbyPlayer.m_isBot) {
 							lobbyPlayerRef = &lobbyPlayer;
+							lobbySlotIndex = i;
 							playerIndex = i + 1; // next loop will start at next player
 							break;
 						}
@@ -653,7 +655,7 @@ void SceneManager::createCave()
 						// create bot
 						std::shared_ptr<BotPlayer> bot = std::make_shared<BotPlayer>(*lobbyPlayerRef, connection->getClientId());
 						m_scene.addGameObject(bot);
-						bot->setPosition(m_scene.m_mc->getPlayerSpawnPositions()[playerIndex % m_scene.m_mc->getPlayerSpawnPositions().size()]); // pick random spawn location
+						bot->setPosition(m_scene.m_mc->getPlayerSpawnPositions()[lobbySlotIndex % m_scene.m_mc->getPlayerSpawnPositions().size()]); // pick random spawn location
 					}
 					else {
 						// should not occur
