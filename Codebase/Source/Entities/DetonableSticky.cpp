@@ -40,6 +40,7 @@ DetonableSticky::DetonableSticky() : GameObject(Identifier::GetClassID<Detonable
 	m_color = float3(1);
 
 	Taggable::attachTag(Tag::Tag_Pushable);
+	Taggable::attachTag(Tag::Tag_TerrainCollision);
 }
 
 DetonableSticky::~DetonableSticky()
