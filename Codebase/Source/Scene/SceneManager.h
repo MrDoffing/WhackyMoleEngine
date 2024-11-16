@@ -41,7 +41,7 @@ private:
 	// Powerup creation
 	const std::array<float, (int)PowerupType::LENGTH> m_powerupsDuration = {
 		0.f,	// PowerupType::Nuke
-		8.f		// PowerupType::Laser
+		5.f		// PowerupType::Laser
 	};
 	struct PowerupEffectInstance {
 		PowerupType type;
