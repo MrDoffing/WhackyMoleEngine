@@ -18,7 +18,7 @@ void NuclearBomb::setHeld(bool held)
 	m_held = held;
 
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::IsHeld, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::IsHeld, NetworkMessageDestination::Clients);
 		msg << held;
 		msg.send();
 	}
@@ -219,7 +219,7 @@ void NuclearBomb::explode()
 
 
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Explode, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Explode, NetworkMessageDestination::Clients);
 		msg << explosionPosition;
 		msg << m_currentBlastRadius;
 		msg.send();
@@ -230,7 +230,7 @@ void NuclearBomb::explode()
 		// damage worms
 		const std::vector<std::shared_ptr<Worm>>& worms = *scene->getGameObjects<Worm>();
 		for (size_t i = 0; i < worms.size(); i++)
-			worms[i]->damageSphere(explosionPosition, m_currentBlastRadius, m_blastDamage, Client::getInstance()->getClientId());
+			worms[i]->damageSphere(explosionPosition, m_currentBlastRadius, m_blastDamage, Network::getInstance()->getClientId());
 	}
 
 	// wake up mineral shards
@@ -262,23 +262,13 @@ void NuclearBomb::explode()
 	{
 		Profiler::start("Check Minerals and bomb");
 		float mineralExplosionErrorPadding = 0.02f + 0.1f; // reduces range of explosion to reduce issues regarding mineralshards spawning outside of terrain
-		const std::vector<std::shared_ptr<Mineral>>* minerals = scene->getGameObjects<Mineral>();
-		for (int m = 0; m < minerals->size(); m++)
+		const std::vector<std::shared_ptr<Mineral>>& minerals = *scene->getGameObjects<Mineral>();
+		for (int i = 0; i < minerals.size(); i++)
 		{
-			float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(minerals->at(m)->getPosition(), explosionPosition);
+			float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(minerals[i]->getPosition(), explosionPosition);
 			if (bombDistanceToMineral <= m_currentBlastRadius - mineralExplosionErrorPadding)
 			{
-				//giveMineralToPlayer(3);
-
-				//int nrMinerals = (int)ceil(minerals->at(m)->getHealth() / 10.0f);
-				//Client::getInstance()->createDrop(minerals->at(m)->getPosition(), nrMinerals);
-				//minerals->at(m)->takeDamage(40);
-
-				int nrMinerals = minerals->at(m)->getRemainingShards();
-				minerals->at(m)->spawnShards(min(nrMinerals, 5));
-				//Client::getInstance()->createDrop(minerals->at(m)->getPosition(), nrMinerals); // TODO: replace to spawn mineral shards
-				//minerals->at(m)->takeDamage((int)ceil(minerals->at(m)->getHealth())); // kill
-				minerals->at(m)->takeDamage(50); // kill
+				minerals[i]->takeDamage(50, CLIENT_ID_NULL);
 			}
 		}
 		Profiler::stop();
@@ -287,18 +277,10 @@ void NuclearBomb::explode()
 		const std::vector<std::shared_ptr<PowerupBox>>* powerupBoxes = scene->getGameObjects<PowerupBox>();
 		for (int m = 0; m < powerupBoxes->size(); m++)
 		{
-			float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(powerupBoxes->at(m)->getPosition(), explosionPosition);
+			float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(powerupBoxes->at(m)->getCenterPosition(), explosionPosition);
 			if (bombDistanceToMineral <= m_currentBlastRadius)
 			{
-				//powerupBoxes->at(m)->takeDamage(m_blastDamage);
-
-				NetworkPowerupBox box;
-				box.networkId = powerupBoxes->at(m)->getNetworkId();
-				box.dmg = 50; // hardcoded damage
-				box.position = powerupBoxes->at(m)->getCenterPosition();
-				box.type = powerupBoxes->at(m)->getPowerupType();
-
-				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::DamagePowerupBox, box);
+				powerupBoxes->at(m)->takeDamage(50);
 			}
 		}
 		Profiler::stop();
@@ -384,7 +366,7 @@ void NuclearBomb::init(ClientID clientIdOwner)
 	m_owner = clientIdOwner;
 
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Init, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Init, NetworkMessageDestination::Clients);
 		msg << clientIdOwner;
 		msg.send();
 	}
@@ -399,7 +381,7 @@ void NuclearBomb::ignite()
 	m_fuseParticles->loadPreset("bombFuse");
 
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Ignite, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Ignite, NetworkMessageDestination::Clients);
 		msg.send();
 	}
 }
@@ -453,7 +435,7 @@ void NuclearBomb::update(double dt)
 				m_syncTimer -= m_syncInterval;
 
 				bool reliable = false;
-				ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Transform, ClientToServer::Clients, reliable); // not reliable
+				ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Transform, NetworkMessageDestination::Clients, reliable);
 				msg << getPosition();
 				msg << getRotation();
 				msg.send();

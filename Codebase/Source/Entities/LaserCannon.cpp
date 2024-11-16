@@ -172,29 +172,21 @@ void LaserCannon::dealDamage(float3 startPos, float3 endPos, float radius)
 	{
 		// Check minerals
 		const std::vector<std::shared_ptr<Mineral>>& minerals = *scene->getGameObjects<Mineral>();
-		for (int m = 0; m < minerals.size(); m++)
+		for (int i = 0; i < minerals.size(); i++)
 		{
-			if (rayHit(startPos, endPos, radius, minerals[m]->getPosition(), 0.2f))
+			if (rayHit(startPos, endPos, radius, minerals[i]->getPosition(), 0.2f))
 			{
-				int nrMinerals = minerals[m]->getRemainingShards();
-				minerals[m]->spawnShards(min(nrMinerals, 5));
-				minerals[m]->takeDamage(50);
+				minerals[i]->takeDamage(50, CLIENT_ID_NULL);
 			}
 		}
 
 		// Check Powerup boxes
 		const std::vector<std::shared_ptr<PowerupBox>>& powerupBoxes = *scene->getGameObjects<PowerupBox>();
-		for (int m = 0; m < powerupBoxes.size(); m++)
+		for (int i = 0; i < powerupBoxes.size(); i++)
 		{
-			if (rayHit(startPos, endPos, radius, powerupBoxes[m]->getPosition(), 0.3f))
+			if (rayHit(startPos, endPos, radius, powerupBoxes[i]->getCenterPosition(), 0.3f))
 			{
-				NetworkPowerupBox box;
-				box.networkId = powerupBoxes[m]->getNetworkId();
-				box.dmg = 50; // hardcoded damage
-				box.position = powerupBoxes[m]->getCenterPosition();
-				box.type = powerupBoxes[m]->getPowerupType();
-
-				Client::getInstance()->sendLobbyMessage(ClientToServer::LobbyMessage::DamagePowerupBox, box);
+				powerupBoxes[i]->takeDamage(50);
 			}
 		}
 
@@ -229,7 +221,7 @@ void LaserCannon::shoot(double dt)
 			m_currentTime -= m_fireRate;
 			dealDamage(pos, intersectionPos, m_currentLaserRadius);
 
-			ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Damage, ClientToServer::Clients);
+			ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Damage, NetworkMessageDestination::Clients);
 			msg << pos;
 			msg << intersectionPos;
 			msg << m_currentLaserRadius;
@@ -319,7 +311,7 @@ void LaserCannon::init(ClientID clientIdOwner)
 	m_laserParticles->loadPreset("laserHit");
 
 	if (isHost()) {
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Init, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Init, NetworkMessageDestination::Clients);
 		msg << clientIdOwner;
 		msg.send();
 	}
@@ -353,7 +345,7 @@ void LaserCannon::update(double dt)
 			m_syncTimer -= m_syncInterval;
 
 			bool reliable = false;
-			ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Transform, ClientToServer::Clients, reliable); // not reliable
+			ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Transform, NetworkMessageDestination::Clients, reliable);
 			msg << getPosition();
 			msg << m_forwardDir;
 			msg << m_rightDir;
@@ -436,7 +428,7 @@ void LaserCannon::activate()
 
 	if (isHost())
 	{
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Activate, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Activate, NetworkMessageDestination::Clients);
 		msg.send();
 	}
 }
@@ -451,7 +443,7 @@ void LaserCannon::deactivate()
 
 		if (isHost())
 		{
-			ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Deactivate, ClientToServer::Clients);
+			ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Deactivate, NetworkMessageDestination::Clients);
 			msg.send();
 		}
 	}
@@ -466,7 +458,7 @@ void LaserCannon::stop()
 
 	if (isHost())
 	{
-		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Stop, ClientToServer::Clients);
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Stop, NetworkMessageDestination::Clients);
 		msg.send();
 	}
 }
