@@ -145,14 +145,34 @@ void PlayerClient::onEvent(const Event* e)
 			{
 			case Nuke:
 				if (isActivated) {
-					// nothing
+					float3 nukePos = getPosition() + getUp() * -0.12f;
+					std::shared_ptr<GameObject> nukePtr = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Nuke, nukePos);
+					NuclearBomb* heldDynamitePtr = static_cast<NuclearBomb*>(nukePtr.get());
+					heldDynamitePtr->init(m_playerId);
+
+					heldDynamitePtr->setRotation(getRotation());
+					heldDynamitePtr->setPosition(nukePos);
+					heldDynamitePtr->setColor(getPlayerState()->getData().teamColor);
+
+					float3 throwVec = getForward() + float3(0.0f, 0.4f, 0.0f);
+					throwVec.Normalize();
+
+					heldDynamitePtr->physicsActive(true);
+					heldDynamitePtr->setHeld(false);
+					heldDynamitePtr->addForce(throwVec * 500.0f);
+					heldDynamitePtr->ignite();
 				}
 				else {
-					// nothing
+
 				}
 				break;
 			case Laser:
-				// nothing
+				if (isActivated) {
+					m_laserCannon->activate();
+				}
+				else {
+					m_laserCannon->deactivate();
+				}
 				break;
 			}
 		}
@@ -244,6 +264,10 @@ void PlayerClient::onInitilization()
 	//m_meleeTool = CreateMeleeTool(MeleeToolType::Drill);
 	m_meleeTool->link(getScene());
 	m_meleeTool->onInitilization();
+
+	m_laserCannon = static_cast<LaserCannon*>(getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Laser, getPosition()).get());
+	m_laserCannon->init(m_playerId);
+
 }
 
 void PlayerClient::updateToolBobbing(double dt)
@@ -577,6 +601,9 @@ void PlayerClient::_update(double dt)
 			m_meleeTool->setRotation(camera.getRotation());
 			m_meleeTool->update(dt);
 		}
+
+		m_laserCannon->setPosition(camera.getPosition());
+		m_laserCannon->setOrientation(getForward(), getRight());
 	}
 
 	sendHealthFeedback();
@@ -850,6 +877,8 @@ void PlayerClient::onDeath()
 	if (m_meleeTool.get())
 		m_meleeTool->reset(); // reset on death
 	m_knockbackFrictionTimer = 0.0f;
+
+	m_laserCannon->stop();
 
 	PlayerDeadEvent event;
 	event.dead = true;

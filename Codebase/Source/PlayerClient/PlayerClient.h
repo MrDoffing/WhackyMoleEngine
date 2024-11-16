@@ -17,6 +17,8 @@
 #include "PlayerObject.h"
 #include "PlayerState.h"
 #include "SoundEntity.h"
+#include "LaserCannon.h"
+#include "NuclearBomb.h"
 
 enum class ActiveWeaponTool {
 	MeleeTool,
@@ -46,6 +48,7 @@ private:
 
 	// Powerups
 	std::bitset<(size_t)PowerupType::LENGTH> m_powerupStates; // true/false if powerups are active or not
+	LaserCannon* m_laserCannon = nullptr;
 
 	// Camera
 	const int m_linkedCameraIndex = 0;

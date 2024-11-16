@@ -43,7 +43,7 @@ NuclearBomb::NuclearBomb() : GameObject(Identifier::GetClassID<NuclearBomb>(), P
 	m_color = float3(1);
 
 	Taggable::attachTag(Tag::Tag_Pushable);
-	Taggable::attachTag(Tag::Tag_TerrainCollision);
+	//Taggable::attachTag(Tag::Tag_TerrainCollision);
 }
 
 NuclearBomb::~NuclearBomb()

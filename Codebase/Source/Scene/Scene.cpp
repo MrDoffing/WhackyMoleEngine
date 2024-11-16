@@ -19,6 +19,8 @@
 #include "PlayerState.h"
 #include "MatchState.h"
 #include "Profiler.h"
+#include "NuclearBomb.h"
+#include "LaserCannon.h"
 
 void Scene::addGameObject(std::shared_ptr<GameObject> obj)
 {
@@ -195,6 +197,13 @@ std::shared_ptr<GameObject> Scene::createObjectFromNetworkClass(NetworkClass net
 		break;
 	case NetworkClass::NOT_BoomerangPickaxe:
 		obj = std::make_shared<BoomerangPickaxe>();
+		break;
+	case NetworkClass::NOT_Nuke:
+		obj = std::make_shared<NuclearBomb>();
+		break;
+	case NetworkClass::NOT_Laser:
+		obj = std::make_shared<LaserCannon>();
+		break;
 	}
 	return obj;
 }
