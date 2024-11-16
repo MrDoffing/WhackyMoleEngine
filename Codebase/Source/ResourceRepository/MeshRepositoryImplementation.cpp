@@ -90,9 +90,7 @@ void MeshRepositoryImplementation::meshPreloader()
 	meshList.push_back("Geode_shell_1.fbx");
 	meshList.push_back("Geode_shell_2.fbx");
 	meshList.push_back("Geode_mineral_0.fbx");
-	meshList.push_back("powerup_cluster.fbx");
 	meshList.push_back("powerup_infGrapple.fbx");
-	meshList.push_back("powerup_quickpick.fbx");
 	meshList.push_back("powerup_scanEnemy.fbx");
 
 	//Decor

@@ -143,7 +143,7 @@ void PlayerClient::onEvent(const Event* e)
 			m_powerupStates[data->type] = isActivated;
 			switch (type)
 			{
-			case Cluster:
+			case Nuke:
 				if (isActivated) {
 					// nothing
 				}
@@ -151,25 +151,8 @@ void PlayerClient::onEvent(const Event* e)
 					// nothing
 				}
 				break;
-			case FastPick:
+			case Laser:
 				// nothing
-				break;
-			case QuickGrapple:
-				if (isActivated) {
-					//m_grapplingHook.setInfiniteRange(true);
-					//m_grapplingHook.setChangesToMax();
-				}
-				else {
-					//m_grapplingHook.setInfiniteRange(false);
-				}
-				break;
-			case EnemyOnScanner:
-				if (isActivated) {
-					SceneItem::getScene()->m_mc->setScannerPowerupState(true);
-				}
-				else {
-					SceneItem::getScene()->m_mc->setScannerPowerupState(false);
-				}
 				break;
 			}
 		}

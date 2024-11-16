@@ -20,7 +20,7 @@ private:
 	};
 
 	const float m_grabDistance = 0.6f;
-	PowerupType m_powerupType = PowerupType::FastPick;
+	PowerupType m_powerupType = PowerupType::Nuke;
 	float3 m_color = float3(1.f, 1.f, 1.f);
 	DrawableMesh m_mesh;
 
@@ -107,7 +107,7 @@ private:
 	float m_shakeFade = 0;
 	float3 m_shake = float3(0, 0, 0);
 
-	PowerupType m_type = PowerupType::FastPick;
+	PowerupType m_type = PowerupType::Nuke;
 
 private:
 	void _draw(const float4x4& matrix) override;

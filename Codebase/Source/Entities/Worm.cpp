@@ -1168,8 +1168,6 @@ void Worm::HeadPiece::draw()
 	Scene* scene = SceneItem::getScene();
 	if (scene != nullptr) {
 		UINT renderingSpace = DrawableAnimation::RenderingSpace::WorldSpace;
-		if (scene->m_mc->isScannerActive() && scene->getPlayer().isPowerupActive(PowerupType::EnemyOnScanner))
-			renderingSpace |= DrawableAnimation::RenderingSpace::ScanningSpace;
 		mesh.setRenderingSpace(renderingSpace);
 	}
 
@@ -1330,8 +1328,6 @@ void Worm::BodyPiece::draw()
 	Scene* scene = SceneItem::getScene();
 	if (scene != nullptr) {
 		UINT renderingSpace = DrawableAnimation::RenderingSpace::WorldSpace;
-		if (scene->m_mc->isScannerActive() && scene->getPlayer().isPowerupActive(PowerupType::EnemyOnScanner))
-			renderingSpace |= DrawableAnimation::RenderingSpace::ScanningSpace;
 		mesh.setRenderingSpace(renderingSpace);
 		legs[0].leg.setRenderingSpace(renderingSpace);
 		legs[0].claw.setRenderingSpace(renderingSpace);
@@ -1415,8 +1411,6 @@ void Worm::TailPiece::draw()
 	Scene* scene = SceneItem::getScene();
 	if (scene != nullptr) {
 		UINT renderingSpace = DrawableAnimation::RenderingSpace::WorldSpace;
-		if (scene->m_mc->isScannerActive() && scene->getPlayer().isPowerupActive(PowerupType::EnemyOnScanner))
-			renderingSpace |= DrawableAnimation::RenderingSpace::ScanningSpace;
 		mesh.setRenderingSpace(renderingSpace);
 	}
 
