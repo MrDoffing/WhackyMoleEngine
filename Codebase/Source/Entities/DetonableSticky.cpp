@@ -499,15 +499,10 @@ void DetonableSticky::_update(double dt)
 
 			if (int(animX) - int(m_preAnimX) >= 1) {
 				m_preAnimX = animX;
-				std::string tickSound = (m_tickFlipBit ? "ticking1" : "ticking2");
-				float tickPitch = Lerp<float>(0.5f, 2.f, Clamp<float>(blastProc, 0, 1));
+				std::string tickSound = (m_tickFlipBit ? "tick" : "tock");
+				float tickPitch = Lerp<float>(0.75f, 1.25f, Clamp<float>(blastProc, 0, 1));
 				float tickVolume = Lerp<float>(2.f, 4.f, Clamp<float>(blastProc, 0, 1));
-				if (isHost()) {
-					AudioController::getInstance()->quickPlay(tickSound, tickVolume, tickPitch);
-				}
-				else {
-					AudioController::getInstance()->quickPlay3D(tickSound, getPosition(), tickVolume, tickPitch);
-				}
+				AudioController::getInstance()->quickPlay3D(tickSound, getPosition(), tickVolume, tickPitch);
 				m_tickFlipBit = !m_tickFlipBit;
 			}
 		}
