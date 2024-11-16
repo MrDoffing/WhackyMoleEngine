@@ -44,7 +44,7 @@ Controls::Controls()
 	m_defaultBindings[ControlFunction::SECONDARY].m_gamePadButton = GamePadButton::RB;
 	m_defaultBindings[ControlFunction::PRIMARY].m_gamePadButton = GamePadButton::RT;
 	m_defaultBindings[ControlFunction::SCAN].m_gamePadButton = GamePadButton::RS;
-	m_defaultBindings[ControlFunction::ACTIVATEPOWERUP].m_gamePadButton = GamePadButton::LT;
+	m_defaultBindings[ControlFunction::ACTIVATEPOWERUP].m_gamePadButton = GamePadButton::X;
 	m_defaultBindings[ControlFunction::INTERACT].m_gamePadButton = GamePadButton::Y;
 	m_defaultBindings[ControlFunction::PAUSE].m_gamePadButton = GamePadButton::START;
 	m_defaultBindings[ControlFunction::SCOREBOARD].m_gamePadButton = GamePadButton::D_UP;
