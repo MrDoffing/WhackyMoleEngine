@@ -327,7 +327,7 @@ void LaserCannon::init(ClientID clientIdOwner)
 
 LaserCannon::LaserCannon() : GameObject(Identifier::GetClassID<LaserCannon>(), PhysicsType::None)
 {
-	m_chargingSphere.load("laserSphere.fbx");
+	m_chargingSphere.load("LaserSphere.fbx");
 	m_chargingSphere.setScale(m_currentLaserRadius);
 
 	m_laser.load("Laser.fbx");
