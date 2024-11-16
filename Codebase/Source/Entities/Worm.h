@@ -241,6 +241,8 @@ public:
 	bool damageRay(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal, float damage, ClientID clientId);
 	/* Damages bug parts based on sphere collision. Returns true if intersected. */
 	bool damageSphere(float3 spherePosition, float sphereRadius, float damage, ClientID clientId);
+	/* Damages bug parts based on cylinder collision. Returns true if intersected. */
+	bool damageCylinder(float3 cylinderStartPos, float3 cylinderEndPos, float cylinderRadius, float damage, ClientID clientId);
 	void doDamage(float damage);
 
 	void onDestruction() override;

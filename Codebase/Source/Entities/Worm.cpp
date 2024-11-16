@@ -1090,6 +1090,73 @@ bool Worm::damageSphere(float3 spherePosition, float sphereRadius, float damage,
 	return false;
 }
 
+bool Worm::damageCylinder(float3 cylinderStartPos, float3 cylinderEndPos, float cylinderRadius, float damage, ClientID clientId)
+{
+	if (m_playDeathAnimation)
+		return false;
+
+	damage /= m_wormPieceCount; // scale damage
+
+	float3 cylinderDir = cylinderEndPos - cylinderStartPos;
+	cylinderDir.Normalize();
+
+	std::vector<int> bodyHits;
+	bool anyHit = false;
+	float damageSum = 0;
+	for (size_t i = 0; i < m_wormPieceCount; i++)
+	{
+		Transformation t = m_wormPieces[i]->getTransform();
+		float3 wormPiecePos = t.getPosition();
+		float bodyRadius = t.getScale().x;
+
+		if ((min(cylinderStartPos.x, cylinderEndPos.x) <= (wormPiecePos.x - bodyRadius) && (wormPiecePos.x + bodyRadius) <= max(cylinderStartPos.x, cylinderEndPos.x)) &&
+			(min(cylinderStartPos.y, cylinderEndPos.y) <= (wormPiecePos.y - bodyRadius) && (wormPiecePos.y + bodyRadius) <= max(cylinderStartPos.y, cylinderEndPos.y)) &&
+			(min(cylinderStartPos.z, cylinderEndPos.z) <= (wormPiecePos.z - bodyRadius) && (wormPiecePos.z + bodyRadius) <= max(cylinderStartPos.z, cylinderEndPos.z)))
+		{
+
+			float3 PM = wormPiecePos - cylinderStartPos;
+			float3 rayProjection = (PM.Dot(cylinderDir) / cylinderDir.Length()) * cylinderDir;
+			float3 result;
+			PM.Cross(rayProjection, result);
+
+			float distance = result.Length() / rayProjection.Length();
+			if (distance <= cylinderRadius + bodyRadius)
+			{
+				bodyHits.push_back((int)i);
+				damageSum += damage;
+				anyHit = true;
+			}
+		}
+	}
+
+	if (anyHit)	///////////////////////////////////// Fix this /////////////////////////////////////
+	{
+		onBodySphereHit(bodyHits);
+
+		if (isHost())
+		{
+			// send damage message
+			ObjectMessage message = createInternalMessage(WM_DamageSphere, NetworkMessageDestination::Clients);
+			message << damageSum;
+			message << bodyHits;
+			message << clientId;
+			message.send();
+			// do damage and send death message if died
+			doDamage(damageSum);
+			aggroOnPlayer(clientId);
+		}
+		else {
+			ObjectMessage message = createInternalMessage(WM_ToHost_DamageSphere, NetworkMessageDestination::Clients);
+			message << damageSum;
+			message << bodyHits;
+			message << clientId;
+			message.send();
+		}
+	}
+
+	return anyHit;
+}
+
 void Worm::doDamage(float damage)
 {
 	if (m_playDeathAnimation)
