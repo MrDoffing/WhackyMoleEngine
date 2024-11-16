@@ -1148,7 +1148,7 @@ void PlayState::drawUI()
 				Profiler::stop();
 
 				m_depositInfo->render();
-				//m_UIPowerupSlots->render();
+				m_UIPowerupSlots->render();
 
 				if (Controls::controlDown(Controls::CONTROLS_OVERVIEW) && !m_inPauseMenu)
 					m_loadoutQuickViewUI->render();
