@@ -14,6 +14,8 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Entities\LaserCannon.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Entities\NuclearBomb.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Platform\Client\I_ServerConnection.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Platform\Utility\NetworkHelper.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\PlayerClient\I_PlayerEvents.h" />
@@ -317,6 +319,8 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\BoomerangPickaxe.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\LaserCannon.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\NuclearBomb.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\LobbyManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\PlayerClient\PlayerObject.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\ResourceRepository\AudioRepository.cpp" />
