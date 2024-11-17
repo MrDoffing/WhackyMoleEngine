@@ -203,7 +203,7 @@ static bool SphereCylinderIntersection(const float3& cylinderStart, const float3
 	float cylinderLen = cylinderDir.Length();
 	float projectionLen = (relativeSpherePos.Dot(cylinderDir) / cylinderLen);
 
-	// Check if sphere is within cylinder intervall
+	// Check if sphere is within cylinder interval
 	if ( (0.0f <= (projectionLen + sphereRadius)) && ((projectionLen + sphereRadius) <= cylinderLen) ||
 		 (0.0f <= (projectionLen - sphereRadius)) && ((projectionLen - sphereRadius) <= cylinderLen) ||
 		 (0.0f <=  projectionLen                ) &&  (projectionLen                 <= cylinderLen) )

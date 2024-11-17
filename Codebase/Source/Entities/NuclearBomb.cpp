@@ -274,35 +274,35 @@ void NuclearBomb::explode()
 		Profiler::stop();
 
 		Profiler::start("Check powerup boxes");
-		const std::vector<std::shared_ptr<PowerupBox>>* powerupBoxes = scene->getGameObjects<PowerupBox>();
-		for (int m = 0; m < powerupBoxes->size(); m++)
+		const std::vector<std::shared_ptr<PowerupBox>>& powerupBoxes = *scene->getGameObjects<PowerupBox>();
+		for (int i = 0; i < powerupBoxes.size(); i++)
 		{
-			float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(powerupBoxes->at(m)->getCenterPosition(), explosionPosition);
+			float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(powerupBoxes[i]->getCenterPosition(), explosionPosition);
 			if (bombDistanceToMineral <= m_currentBlastRadius)
 			{
-				powerupBoxes->at(m)->takeDamage(50);
+				powerupBoxes[i]->takeDamage(50);
 			}
 		}
 		Profiler::stop();
 	}
 
 	Profiler::start("Check decor objects");
-	const std::vector<std::shared_ptr<DecorationObject>>* decor = scene->getGameObjects<DecorationObject>();
-	for (int m = 0; m < decor->size(); m++)
+	const std::vector<std::shared_ptr<DecorationObject>>& decor = *scene->getGameObjects<DecorationObject>();
+	for (int i = 0; i < decor.size(); i++)
 	{
-		float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(decor->at(m)->getPosition(), explosionPosition);
+		float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(decor[i]->getPosition(), explosionPosition);
 		if (bombDistanceToMineral <= m_currentBlastRadius)
 		{
-			decor->at(m)->takeDamage(true);
+			decor[i]->takeDamage(true);
 		}
 	}
 	Profiler::stop();
 
 	{ // Check for bot players
-		const std::vector<std::shared_ptr<BotPlayer>>* botPlayers = getScene()->getGameObjects<BotPlayer>();
-		for (size_t i = 0; i < botPlayers->size(); i++)
+		const std::vector<std::shared_ptr<BotPlayer>>& botPlayers = *scene->getGameObjects<BotPlayer>();
+		for (size_t i = 0; i < botPlayers.size(); i++)
 		{
-			std::shared_ptr<BotPlayer> bot = botPlayers->at(i);
+			std::shared_ptr<BotPlayer> bot = botPlayers[i];
 			// Player takes damage based on how close they where to the bomb
 			float distToExplosion = (bot->getBodyPosition() - explosionPosition).Length();
 			if (distToExplosion <= m_currentBlastRadius) {
@@ -316,10 +316,10 @@ void NuclearBomb::explode()
 
 	if (isHost()) {
 		float3 explosionDir;
-		const std::vector<std::shared_ptr<NuclearBomb>>* dynamites = scene->getGameObjects<NuclearBomb>();
-		for (size_t iDyn = 0; iDyn < dynamites->size(); iDyn++)
+		const std::vector<std::shared_ptr<NuclearBomb>>& dynamites = *scene->getGameObjects<NuclearBomb>();
+		for (size_t iDyn = 0; iDyn < dynamites.size(); iDyn++)
 		{
-			NuclearBomb* dynamite = dynamites->at(iDyn).get();
+			NuclearBomb* dynamite = dynamites[iDyn].get();
 			if (dynamite == this || dynamite->isMarkedForDeletion() || dynamite->getOwner() != m_owner)
 				continue; // skip
 			explosionDir = dynamite->getPosition() - getPosition();
