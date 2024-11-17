@@ -223,11 +223,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\filesystemHelper.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\fstreamLib.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\IO\Controls.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\IO\DualSense.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\IO\GamePadButton.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\IO\GamePadHandler.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\IO\IOHandler.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\IO\JoyShock.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Engine\Client\GameServerConnection.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Engine\NetworkObjectSystem\NetworkIdGenerator.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Platform\Client\I_ServerConnectionCallback.h" />
@@ -500,10 +498,8 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Utility\Event\EventManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Utility\FbxLoader\FbxLoader.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Utility\IO\Controls.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Source\Utility\IO\DualSense.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Utility\IO\GamePadHandler.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Utility\IO\IOHandler.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Source\Utility\IO\JoyShock.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Engine\Client\GameServerConnection.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Engine\NetworkObjectSystem\NetworkIdGenerator.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Platform\Utility\DataStream.cpp" />
