@@ -30,6 +30,8 @@ private:
 	float3 m_rightDir;
 
 	float m_range = 4.0f;
+	float m_currentCharge = 0.0f;
+	float m_chargeSpeed = 1.0f;
 	float m_damageRadius = 0.75f;
 	float m_pullRadius = 1.0f;
 
@@ -46,6 +48,10 @@ private:
 
 	float3 m_magnetFieldColor = float3(0.2f, 0.2f, 0.8f);
 	DrawableMesh m_magnetField;
+
+	Sound m_magnetSound;
+	float m_minPitch = 0.4f;
+	float m_maxPitch = 0.75f;
 
 	void onInternalMessage(int type, DataStream& message) override;
 	void _draw(const float4x4& matrix) override;

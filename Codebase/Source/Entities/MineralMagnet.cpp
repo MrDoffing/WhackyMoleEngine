@@ -36,9 +36,9 @@ void MineralMagnet::onInternalMessage(int type, DataStream& message)
 	}
 	case InternalMessage::Damage: {
 		float3 starPos, endPos;
-		float radius;
-		message >> starPos >> endPos >> radius;
-		dealDamage(starPos, endPos, radius);
+		float charge;
+		message >> starPos >> endPos >> charge;
+		dealDamage(starPos, endPos, charge * m_damageRadius);
 		break;
 	}
 	case InternalMessage::Transform: {
@@ -57,6 +57,8 @@ void MineralMagnet::_draw(const float4x4& matrix)
 	{
 		case MagnetState::Activating:
 		{
+			Graphics::getInstance()->debugDraw_magneticField(m_magnetField.getMeshName(), m_magnetField.getMatrix() * matrix, m_magnetFieldColor);
+
 			//m_magnetField.draw(matrix);
 			/*float4x4 chargingFieldMatrix = float4x4::CreateScale(m_currentLaserRadius + 0.02f) *
 				float4x4::CreateFromQuaternion(m_chargingSphere.getRotation()) *
@@ -73,6 +75,8 @@ void MineralMagnet::_draw(const float4x4& matrix)
 		}
 		case MagnetState::Deactivating:
 		{
+			Graphics::getInstance()->debugDraw_magneticField(m_magnetField.getMeshName(), m_magnetField.getMatrix() * matrix, m_magnetFieldColor);
+
 			//m_magnetField.draw(matrix);
 			/*float4x4 laserFieldMatrix = float4x4::CreateScale(m_currentLaserRadius + 0.02f) *
 				float4x4::CreateFromQuaternion(m_laser.getRotation()) *
@@ -156,16 +160,16 @@ void MineralMagnet::shoot(double dt)
 	{
 		if (m_fireTimer.update())
 		{
-			dealDamage(startPos, endPos, m_damageRadius);
+			dealDamage(startPos, endPos, m_currentCharge * m_damageRadius);
 
 			ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Damage, NetworkMessageDestination::Clients);
 			msg << startPos;
 			msg << endPos;
-			msg << m_damageRadius;
+			msg << m_currentCharge;
 			msg.send();
 		}
 
-		pullInShards(startPos, endPos, m_pullRadius, dt);
+		pullInShards(startPos, endPos, m_currentCharge * m_pullRadius, dt);
 	}
 }
 
@@ -182,6 +186,10 @@ MineralMagnet::MineralMagnet() : GameObject(Identifier::GetClassID<MineralMagnet
 {
 	m_magnetField.load("cone.fbx");
 	m_magnetField.setScale(float3(m_damageRadius, m_damageRadius, m_range));
+
+	m_magnetSound.setSound("magnetic_field_loop");
+	m_magnetSound.setEffects(true);
+	m_magnetSound.setVolume(2.0f);
 }
 
 MineralMagnet::~MineralMagnet()
@@ -206,21 +214,40 @@ void MineralMagnet::update(double dt)
 		}
 	}
 
+	float3 scale;
 	float3 downDir = m_rightDir.Cross(m_forwardDir);
 	downDir.Normalize();
 	float3 dir = downDir * 0.15f + m_forwardDir * 0.2f;
+
+	m_magnetSound.setPosition(getPosition() + dir);
 
 	switch (m_currentState)
 	{
 	case MineralMagnet::Activating:
 		//ErrorLogger::logWarning("Current State: Activating");
 
-		m_currentState = MineralMagnet::Fiering;
+		m_currentCharge = Clamp<float>(m_currentCharge + m_chargeSpeed * dt, 0.0f, 1.0f);
+
+		m_magnetSound.setPitch(Lerp<float>(0.4, 1.0f, m_currentCharge));
+		scale = float3(m_currentCharge * m_damageRadius, m_currentCharge * m_damageRadius, m_range);
+		m_magnetField.setScale(scale);
+		m_magnetField.setPosition(dir);
+		m_magnetField.lookTo(m_forwardDir);
+		shoot(dt);
+
+		if (m_currentCharge >= 1.0f)
+		{
+			m_currentState = MineralMagnet::Fiering;
+		}
+
 		break;
 
 	case MineralMagnet::Fiering:
 		//ErrorLogger::log("Current State: Fiering");
 
+		m_currentCharge = 1.0f;
+		scale = float3(m_currentCharge * m_damageRadius, m_currentCharge * m_damageRadius, m_range);
+		m_magnetField.setScale(scale);
 		m_magnetField.setPosition(dir);
 		m_magnetField.lookTo(m_forwardDir);
 		shoot(dt);
@@ -229,10 +256,26 @@ void MineralMagnet::update(double dt)
 	case MineralMagnet::Deactivating:
 		//ErrorLogger::logWarning("Current State: Deactivating");
 
-		m_currentState = MineralMagnet::Inactive;
+		m_currentCharge = Clamp<float>(m_currentCharge - m_chargeSpeed * dt, 0.0f, 1.0f);
+
+		m_magnetSound.setPitch(Lerp<float>(0.4, 1.0f, m_currentCharge));
+		scale = float3(m_currentCharge * m_damageRadius, m_currentCharge * m_damageRadius, m_range);
+		m_magnetField.setScale(scale);
+		m_magnetField.setPosition(dir);
+		m_magnetField.lookTo(m_forwardDir);
+		shoot(dt);
+
+		if (m_currentCharge <= 0.0f)
+		{
+			m_currentState = MineralMagnet::Inactive;
+		}
 		break;
 
 	case MineralMagnet::Inactive:
+		if (m_magnetSound.isPlaying())
+		{
+			m_magnetSound.stop();
+		}
 		//ErrorLogger::log("Current State: Inactive");
 		break;
 	}
@@ -253,6 +296,8 @@ bool MineralMagnet::isActive() const
 void MineralMagnet::activate()
 {
 	m_currentState = MineralMagnet::Activating;
+	m_magnetSound.setPitch(m_minPitch);
+	m_magnetSound.play(true);
 	if (isHost())
 	{
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Activate, NetworkMessageDestination::Clients);
