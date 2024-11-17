@@ -33,6 +33,7 @@ enum PowerupType : UINT32
 {
 	Nuke,
 	Laser,
+	Magnet,
 	LENGTH
 };
 

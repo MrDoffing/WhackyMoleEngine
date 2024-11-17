@@ -148,11 +148,6 @@ void LaserCannon::dealDamage(float3 startPos, float3 endPos, float radius)
 		const std::vector<std::shared_ptr<Mineral>>& minerals = *scene->getGameObjects<Mineral>();
 		for (int i = 0; i < minerals.size(); i++)
 		{
-			/*float4x4 mat = float4x4::CreateScale(0.2f) *
-				float4x4::CreateFromQuaternion(minerals[i]->getRotation()) *
-				float4x4::CreateTranslation(minerals[i]->getPosition());
-
-			Graphics::getInstance()->debugDraw_model("sphere.fbx", mat, float3(0.0f, 0.0f, 1.0f));*/
 			if (SphereCylinderIntersection(startPos, endPos, radius, minerals[i]->getPosition(), 0.2f))
 			{
 				minerals[i]->takeDamage(50, CLIENT_ID_NULL);
@@ -280,7 +275,7 @@ void LaserCannon::_draw(const float4x4& matrix)
 		}
 	}
 
-	const std::vector<std::shared_ptr<Mineral>>& minerals = *getScene()->getGameObjects<Mineral>();
+	/*const std::vector<std::shared_ptr<Mineral>>& minerals = *getScene()->getGameObjects<Mineral>();
 	for (int i = 0; i < minerals.size(); i++)
 	{
 		float4x4 mat = float4x4::CreateScale(0.2f) *
@@ -288,7 +283,7 @@ void LaserCannon::_draw(const float4x4& matrix)
 			float4x4::CreateTranslation(minerals[i]->getPosition());
 
 		Graphics::getInstance()->debugDraw_model("sphere.fbx", mat, float3(0.0f, 0.0f, 1.0f));
-	}
+	}*/
 }
 
 void LaserCannon::init(ClientID clientIdOwner)

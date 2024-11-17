@@ -55,6 +55,7 @@ PowerupSlots::PowerupSlots()
 	float size = m_radius * 1.5f;
 	m_powerupSymbols[(int)PowerupType::Nuke] = SVGLoader(GridPosition(float2(), float2(1, 1) * size), L"grappleInfinity.svg");
 	m_powerupSymbols[(int)PowerupType::Laser] = SVGLoader(GridPosition(float2(), float2(1, 1) * size), L"scan.svg");
+	m_powerupSymbols[(int)PowerupType::Magnet] = SVGLoader(GridPosition(float2(), float2(1, 1) * size), L"pickaxeSpeed.svg");
 
 
 	Color backgroundColors[PowerupType::LENGTH]{

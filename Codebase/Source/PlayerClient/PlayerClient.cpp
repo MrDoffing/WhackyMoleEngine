@@ -174,6 +174,13 @@ void PlayerClient::onEvent(const Event* e)
 					m_laserCannon->deactivate();
 				}
 				break;
+			case Magnet:
+				if (isActivated) {
+					m_mineralMagnet->activate();
+				}
+				else {
+					m_mineralMagnet->deactivate();
+				}
 			}
 		}
 	}

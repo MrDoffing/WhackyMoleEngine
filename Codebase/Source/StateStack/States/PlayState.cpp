@@ -202,6 +202,9 @@ void PlayState::onEvent(const Event* e)
 			case Laser:
 				m_powerUpText->setText(L"Laser cannon picked up!");
 				break;
+			case Magnet:
+				m_powerUpText->setText(L"Mineral magnet picked up!");
+				break;
 			}
 			m_powerupPickUpPopupTimer = m_powerupPickUpPopupDuration; // reset timer
 
