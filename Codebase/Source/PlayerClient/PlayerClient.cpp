@@ -48,7 +48,7 @@ PlayerClient::PlayerClient() :
 	m_toolSwappingSound.setSound("toolSwap");
 	m_regenHealthSound.setSound("regenHum");
 	m_regenHealthSound.setEffects(false);
-
+		
 	attach<Event_PowerupEffect>();
 	attach<PlayerNearDepositStationEvent>();
 	attach<KnockBackEvent>();
@@ -90,28 +90,18 @@ void PlayerClient::_draw(const float4x4& matrix)
 }
 
 // Whenever player health gets changed we have to send out that information 
-void PlayerClient::sendHealthFeedback()
+void PlayerClient::sendHealthFeedback(float healthChanged)
 {
-	//// If player took damage, send feedback to the user
-	//if (this->m_currentHealth > Network::getInstance()->m_playerHealth)
-	//{
-	//	m_takeDamageSound.play();
-	//	RenderDamageFlashEvent event;
-	//	event.dispatch();
-
-	//	m_regenTimer = 0.0;
-	//}
-	//// Set health and send event to update the HUD
-	//this->m_currentHealth = Network::getInstance()->m_playerHealth;
-	//DelegatePlayerHealthEvent event;
-	//event.currentHealth = this->m_currentHealth;
-	//event.maxHealth = m_maxHealth;
-	//event.dispatch();
-
+	// Brief flash when taking damage. Scales with health lost at once
+	if (healthChanged < 0.f)
 	{
+		m_takeDamageSound.play();
 		RenderDamageFlashEvent event;
+		event.healthChanged = healthChanged;
 		event.dispatch();
 	}
+
+	// Persistent border while injured. Scales with health missing
 	{
 		DelegatePlayerHealthEvent event;
 		event.currentHealth = getHealth();
@@ -596,7 +586,6 @@ void PlayerClient::_update(double dt)
 		}
 	}
 
-	sendHealthFeedback();
 	sendMineralsToHUD();
 
 	{ // update headlamp
@@ -837,7 +826,8 @@ bool PlayerClient::isJumping() const
 
 void PlayerClient::onHealthChanged(float previousHealth)
 {
-	sendHealthFeedback();
+	const float healthChanged = getHealth() - previousHealth;
+	sendHealthFeedback(healthChanged);
 }
 
 void PlayerClient::onBagChanged(int previousBag)
