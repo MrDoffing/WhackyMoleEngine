@@ -56,7 +56,6 @@ private:
 
 	void onInternalMessage(int type, DataStream& message) override;
 
-	bool rayHit(const float3& rayStart, const float3& rayEnd, float laserRadius, const float3& objCenter, float objRadius);
 	float3 nearestPoint(const float3& startPos, const float3& endPos, const float3& center, float radius);
 	std::vector<float3> generatePointsOnSphere(int numPoints);
 	void dealDamage(float3 startPos, float3 endPos, float radius);

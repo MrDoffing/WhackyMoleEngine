@@ -51,32 +51,6 @@ void LaserCannon::onInternalMessage(int type, DataStream& message)
 	}
 }
 
-bool LaserCannon::rayHit(const float3& rayStart, const float3& rayEnd, float laserRadius, const float3& objCenter, float objRadius)
-{
-	bool hit = false;
-
-	if ((min(rayStart.x, rayEnd.x) <= (objCenter.x - objRadius) && (objCenter.x + objRadius) <= max(rayStart.x, rayEnd.x)) &&
-		(min(rayStart.y, rayEnd.y) <= (objCenter.y - objRadius) && (objCenter.y + objRadius) <= max(rayStart.y, rayEnd.y)) &&
-		(min(rayStart.z, rayEnd.z) <= (objCenter.z - objRadius) && (objCenter.z + objRadius) <= max(rayStart.z, rayEnd.z)))
-	{
-
-		float3 rayDir = rayEnd - rayStart;
-		rayDir.Normalize();
-
-		float3 result;
-		float3 PM = objCenter - rayStart;
-		float3 rayProjection = (PM.Dot(rayDir) / rayDir.Length()) * rayDir;
-		PM.Cross(rayProjection, result);
-
-		if (result.Length() / rayProjection.Length() <= laserRadius + objRadius)
-		{
-			hit = true;
-		}
-	}
-
-	return hit;
-}
-
 
 
 float3 LaserCannon::nearestPoint(const float3& startPos, const float3& endPos, const float3& center, float radius)
@@ -130,14 +104,14 @@ void LaserCannon::dealDamage(float3 startPos, float3 endPos, float radius)
 	const std::vector<std::shared_ptr<MineralShard>>& shards = *scene->getGameObjects<MineralShard>();
 	for (size_t i = 0; i < shards.size(); i++)
 	{
-		if (rayHit(startPos, endPos, radius, shards[i]->getPosition(), 0.0f)) {
+		if (SphereCylinderIntersection(startPos, endPos, radius, shards[i]->getPosition(), 0.0f)) {
 			shards[i]->wakeUp();
 		}
 	}
 
 	// Check for player
 	PlayerClient& player = scene->getPlayer();
-	if (player.getId() != m_owner && rayHit(startPos, endPos, radius, player.getCenterPosition(), 0.5f))
+	if (player.getId() != m_owner && SphereCylinderIntersection(startPos, endPos, radius, player.getCenterPosition(), 0.5f))
 	{
 		//ErrorLogger::logWarning("Hitting player with laser!! " + std::to_string(player.getID()) + " " + std::to_string(m_owner));
 
@@ -149,7 +123,7 @@ void LaserCannon::dealDamage(float3 startPos, float3 endPos, float radius)
 		const std::vector<std::shared_ptr<DecorationObject>>& decor = *scene->getGameObjects<DecorationObject>();
 		for (int m = 0; m < decor.size(); m++)
 		{
-			if (rayHit(startPos, endPos, radius, decor[m]->getPosition(), 0.2f))
+			if (SphereCylinderIntersection(startPos, endPos, radius, decor[m]->getPosition(), 0.2f))
 			{
 				decor[m]->takeDamage(true);
 			}
@@ -161,7 +135,7 @@ void LaserCannon::dealDamage(float3 startPos, float3 endPos, float radius)
 		for (size_t i = 0; i < botPlayers.size(); i++)
 		{
 			std::shared_ptr<BotPlayer> bot = botPlayers[i];
-			if (rayHit(startPos, endPos, radius, bot->getPosition(), 0.5f))
+			if (SphereCylinderIntersection(startPos, endPos, radius, bot->getPosition(), 0.5f))
 			{
 				bot->dealDamage(m_damage, m_owner, NetShared::DamageType::Pickaxe, float3(0.0f, 0.0f, 0.0f));
 			}
@@ -174,7 +148,12 @@ void LaserCannon::dealDamage(float3 startPos, float3 endPos, float radius)
 		const std::vector<std::shared_ptr<Mineral>>& minerals = *scene->getGameObjects<Mineral>();
 		for (int i = 0; i < minerals.size(); i++)
 		{
-			if (rayHit(startPos, endPos, radius, minerals[i]->getPosition(), 0.2f))
+			/*float4x4 mat = float4x4::CreateScale(0.2f) *
+				float4x4::CreateFromQuaternion(minerals[i]->getRotation()) *
+				float4x4::CreateTranslation(minerals[i]->getPosition());
+
+			Graphics::getInstance()->debugDraw_model("sphere.fbx", mat, float3(0.0f, 0.0f, 1.0f));*/
+			if (SphereCylinderIntersection(startPos, endPos, radius, minerals[i]->getPosition(), 0.2f))
 			{
 				minerals[i]->takeDamage(50, CLIENT_ID_NULL);
 			}
@@ -184,7 +163,7 @@ void LaserCannon::dealDamage(float3 startPos, float3 endPos, float radius)
 		const std::vector<std::shared_ptr<PowerupBox>>& powerupBoxes = *scene->getGameObjects<PowerupBox>();
 		for (int i = 0; i < powerupBoxes.size(); i++)
 		{
-			if (rayHit(startPos, endPos, radius, powerupBoxes[i]->getCenterPosition(), 0.3f))
+			if (SphereCylinderIntersection(startPos, endPos, radius, powerupBoxes[i]->getCenterPosition(), 0.3f))
 			{
 				powerupBoxes[i]->takeDamage(50);
 			}
@@ -301,6 +280,15 @@ void LaserCannon::_draw(const float4x4& matrix)
 		}
 	}
 
+	const std::vector<std::shared_ptr<Mineral>>& minerals = *getScene()->getGameObjects<Mineral>();
+	for (int i = 0; i < minerals.size(); i++)
+	{
+		float4x4 mat = float4x4::CreateScale(0.2f) *
+			float4x4::CreateFromQuaternion(minerals[i]->getRotation()) *
+			float4x4::CreateTranslation(minerals[i]->getPosition());
+
+		Graphics::getInstance()->debugDraw_model("sphere.fbx", mat, float3(0.0f, 0.0f, 1.0f));
+	}
 }
 
 void LaserCannon::init(ClientID clientIdOwner)

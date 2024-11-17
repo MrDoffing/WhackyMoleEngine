@@ -267,6 +267,8 @@ void PlayerClient::onInitilization()
 
 	m_laserCannon = static_cast<LaserCannon*>(getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Laser, getPosition()).get());
 	m_laserCannon->init(m_playerId);
+	m_mineralMagnet = static_cast<MineralMagnet*>(getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_MineralMagnet, getPosition()).get());
+	m_mineralMagnet->init(m_playerId);
 
 }
 
@@ -604,6 +606,54 @@ void PlayerClient::_update(double dt)
 
 		m_laserCannon->setPosition(camera.getPosition());
 		m_laserCannon->setOrientation(getForward(), getRight());
+		m_mineralMagnet->setPosition(camera.getPosition());
+		m_mineralMagnet->setOrientation(getForward(), getRight());
+
+		///////////////////// DEBUG stuff /////////////////////
+		if (IO::keyPressed(DirectX::Keyboard::D1))
+		{
+			if (m_laserCannon->isActive())
+			{
+				m_laserCannon->deactivate();
+			}
+			else
+			{
+				m_laserCannon->activate();
+			}
+		}
+
+		if (IO::keyPressed(DirectX::Keyboard::D2))
+		{
+			float3 nukePos = getPosition() + getUp() * -0.12f;
+			std::shared_ptr<GameObject> nukePtr = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Nuke, nukePos);
+			NuclearBomb* heldDynamitePtr = static_cast<NuclearBomb*>(nukePtr.get());
+			heldDynamitePtr->init(m_playerId);
+
+			heldDynamitePtr->setRotation(getRotation());
+			heldDynamitePtr->setPosition(nukePos);
+			heldDynamitePtr->setColor(getPlayerState()->getData().teamColor);
+
+			float3 throwVec = getForward() + float3(0.0f, 0.4f, 0.0f);
+			throwVec.Normalize();
+
+			heldDynamitePtr->physicsActive(true);
+			heldDynamitePtr->setHeld(false);
+			heldDynamitePtr->addForce(throwVec * 500.0f);
+			heldDynamitePtr->ignite();
+		}
+
+		if (IO::keyPressed(DirectX::Keyboard::D3))
+		{
+			if (m_mineralMagnet->isActive())
+			{
+				m_mineralMagnet->deactivate();
+			}
+			else
+			{
+				m_mineralMagnet->activate();
+			}
+		}
+		///////////////// End of DEBUG stuff /////////////////
 	}
 
 	sendHealthFeedback();
@@ -879,6 +929,7 @@ void PlayerClient::onDeath()
 	m_knockbackFrictionTimer = 0.0f;
 
 	m_laserCannon->stop();
+	m_mineralMagnet->stop();
 
 	PlayerDeadEvent event;
 	event.dead = true;

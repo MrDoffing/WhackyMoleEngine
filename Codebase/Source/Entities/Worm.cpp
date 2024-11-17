@@ -1109,23 +1109,11 @@ bool Worm::damageCylinder(float3 cylinderStartPos, float3 cylinderEndPos, float 
 		float3 wormPiecePos = t.getPosition();
 		float bodyRadius = t.getScale().x;
 
-		if ((min(cylinderStartPos.x, cylinderEndPos.x) <= (wormPiecePos.x - bodyRadius) && (wormPiecePos.x + bodyRadius) <= max(cylinderStartPos.x, cylinderEndPos.x)) &&
-			(min(cylinderStartPos.y, cylinderEndPos.y) <= (wormPiecePos.y - bodyRadius) && (wormPiecePos.y + bodyRadius) <= max(cylinderStartPos.y, cylinderEndPos.y)) &&
-			(min(cylinderStartPos.z, cylinderEndPos.z) <= (wormPiecePos.z - bodyRadius) && (wormPiecePos.z + bodyRadius) <= max(cylinderStartPos.z, cylinderEndPos.z)))
+		if (SphereCylinderIntersection(cylinderStartPos, cylinderEndPos, cylinderRadius, wormPiecePos, bodyRadius))
 		{
-
-			float3 PM = wormPiecePos - cylinderStartPos;
-			float3 rayProjection = (PM.Dot(cylinderDir) / cylinderDir.Length()) * cylinderDir;
-			float3 result;
-			PM.Cross(rayProjection, result);
-
-			float distance = result.Length() / rayProjection.Length();
-			if (distance <= cylinderRadius + bodyRadius)
-			{
-				bodyHits.push_back((int)i);
-				damageSum += damage;
-				anyHit = true;
-			}
+			bodyHits.push_back((int)i);
+			damageSum += damage;
+			anyHit = true;
 		}
 	}
 
