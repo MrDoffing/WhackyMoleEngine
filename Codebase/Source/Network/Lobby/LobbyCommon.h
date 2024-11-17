@@ -11,7 +11,7 @@ struct LobbySettings
 	int mineralDensity = 12;
 	float mapsize = 20;
 	int hotSpotFrequency = 60;
-	int powerUpFrequency = 8;
+	int powerUpFrequency = 30;
 	uint32_t seed = rand();
 	bool teams = false;
 	int playerCapacity = 0;
