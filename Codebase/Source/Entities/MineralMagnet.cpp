@@ -35,10 +35,10 @@ void MineralMagnet::onInternalMessage(int type, DataStream& message)
 		break;
 	}
 	case InternalMessage::Damage: {
-		//float3 starPos, endPos;
-		//float radius;
-		//message >> starPos >> endPos >> radius;
-		dealDamage();
+		float3 starPos, endPos;
+		float radius;
+		message >> starPos >> endPos >> radius;
+		dealDamage(starPos, endPos, radius);
 		break;
 	}
 	case InternalMessage::Transform: {
@@ -67,11 +67,7 @@ void MineralMagnet::_draw(const float4x4& matrix)
 		}
 		case MagnetState::Fiering:
 		{
-			m_magnetField.draw(matrix);
-			/*float4x4 laserFieldMatrix = float4x4::CreateScale(m_currentLaserRadius + 0.02f) *
-				float4x4::CreateFromQuaternion(m_laser.getRotation()) *
-				float4x4::CreateTranslation(m_laser.getPosition());
-			Graphics::getInstance()->debugDraw_magneticField(m_laser.getMeshName(), laserFieldMatrix * matrix, m_chargeFieldColor);*/
+			Graphics::getInstance()->debugDraw_magneticField(m_magnetField.getMeshName(), m_magnetField.getMatrix() * matrix, m_magnetFieldColor);
 
 			break;
 		}
@@ -94,7 +90,32 @@ void MineralMagnet::_draw(const float4x4& matrix)
 
 
 
-void MineralMagnet::dealDamage()
+float3 MineralMagnet::getPullForce(const float3& startPos, const float3& endPos, float radius, const float3& shardPos)
+{
+	//float3 forceDir = (startPos - shardPos);
+
+	float3 v1 = endPos - startPos;
+	float3 v2 = startPos - shardPos;
+	
+	float t = v1.Dot(v2) / v1.Dot(v1);
+	float3 closestPoint = startPos - t * (v1);
+
+	//Graphics::getInstance()->debugDraw_line(shardPos, closestPoint, float3(0.0f, 1.0f, 0.0f));
+
+	float3 forceToCenter = closestPoint - shardPos;
+	float disToCenter = forceToCenter.Length();
+	forceToCenter.Normalize();
+	forceToCenter = forceToCenter * (100.0f - Lerp<float>(0.0f, 100.0f, disToCenter / radius));
+
+	float3 forceToPlayer = startPos - shardPos;
+	forceToPlayer.Normalize();
+	forceToPlayer = forceToPlayer * 10.0f;
+
+	float3 force = forceToCenter + forceToPlayer;
+	return force;
+}
+
+void MineralMagnet::dealDamage(const float3& startPos, const float3& endPos, float radius)
 {
 	Scene* scene = getScene();
 
@@ -104,28 +125,47 @@ void MineralMagnet::dealDamage()
 		const std::vector<std::shared_ptr<Mineral>>& minerals = *scene->getGameObjects<Mineral>();
 		for (int i = 0; i < minerals.size(); i++)
 		{
-			if (/*SphereCylinderIntersection(startPos, endPos, radius, minerals[m]->getPosition(), 0.2f)*/ false)
+			if (SphereCylinderIntersection(startPos, endPos, radius, minerals[i]->getPosition(), 0.2f))
 			{
-				minerals[i]->takeDamage(50, CLIENT_ID_NULL);
+				minerals[i]->takeDamage(m_mineraldDamage, CLIENT_ID_NULL);
 			}
+		}
+	}
+}
+
+void MineralMagnet::pullInShards(const float3& startPos, const float3& endPos, float radius, double dt)
+{
+	float3 shardPos;
+	const std::vector<std::shared_ptr<MineralShard>>& shards = *getScene()->getGameObjects<MineralShard>();
+	for (size_t i = 0; i < shards.size(); i++)
+	{
+		shardPos = shards[i]->getPosition();
+		if (SphereCylinderIntersection(startPos, endPos, radius, shardPos, 0.0f)) {
+			shards[i]->wakeUp();
+			shards[i]->addForce(getPullForce(startPos, endPos, radius, shardPos) * dt);
 		}
 	}
 }
 
 void MineralMagnet::shoot(double dt)
 {
+	float3 startPos = getPosition() + m_magnetField.getPosition();
+	float3 endPos = startPos + m_forwardDir * m_range;
+
 	if (isHost())
 	{
 		if (m_fireTimer.update())
 		{
-			dealDamage();
+			dealDamage(startPos, endPos, m_damageRadius);
 
 			ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Damage, NetworkMessageDestination::Clients);
-			//msg << pos;
-			//msg << intersectionPos;
-			//msg << m_currentLaserRadius;
+			msg << startPos;
+			msg << endPos;
+			msg << m_damageRadius;
 			msg.send();
 		}
+
+		pullInShards(startPos, endPos, m_pullRadius, dt);
 	}
 }
 
@@ -141,7 +181,7 @@ void MineralMagnet::init(ClientID clientIdOwner)
 MineralMagnet::MineralMagnet() : GameObject(Identifier::GetClassID<MineralMagnet>(), PhysicsType::None)
 {
 	m_magnetField.load("cone.fbx");
-	m_magnetField.setScale(float3(m_radius, m_radius, m_range));
+	m_magnetField.setScale(float3(m_damageRadius, m_damageRadius, m_range));
 }
 
 MineralMagnet::~MineralMagnet()

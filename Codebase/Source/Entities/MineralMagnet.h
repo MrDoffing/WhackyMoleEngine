@@ -29,8 +29,12 @@ private:
 	float3 m_forwardDir;
 	float3 m_rightDir;
 
-	float m_range = 2.0f;
-	float m_radius = 0.2f;
+	float m_range = 4.0f;
+	float m_damageRadius = 0.75f;
+	float m_pullRadius = 1.0f;
+
+	float m_mineraldDamage = 10.0f;
+	float m_pullForce = 1.0f;
 
 	ClientID m_owner = CLIENT_ID_NULL;
 
@@ -40,12 +44,15 @@ private:
 	const float m_fireRate = 0.2f;
 	CountdownTimer m_fireTimer{ m_fireRate, true, true };
 
+	float3 m_magnetFieldColor = float3(0.2f, 0.2f, 0.8f);
 	DrawableMesh m_magnetField;
 
 	void onInternalMessage(int type, DataStream& message) override;
 	void _draw(const float4x4& matrix) override;
 
-	void dealDamage();
+	float3 getPullForce(const float3& startPos, const float3& endPos, float radius, const float3& shardPos);
+	void dealDamage(const float3& startPos, const float3& endPos, float radius);
+	void pullInShards(const float3& startPos, const float3& endPos, float radius, double dt);
 	void shoot(double dt);
 
 public:
