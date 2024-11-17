@@ -83,7 +83,7 @@ typedef unsigned int uintp;
 #endif // else _WIN32
 
 typedef uint32 AppId_t;
-const AppId_t k_uAppIdInvalid = 0x0;
+const AppId_t k_uAppIdInvalid = 2204560; // steam appid for Mineral Madness on steam
 
 // AppIds and DepotIDs also presently share the same namespace
 typedef uint32 DepotId_t;

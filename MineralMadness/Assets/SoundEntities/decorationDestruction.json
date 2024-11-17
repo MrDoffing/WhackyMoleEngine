@@ -1,8 +1,5 @@
 {
-	"culling" : 
-	{
-		"threshold" : 0.0099999997764825821
-	},
+	"culling" : null,
 	"effect" : 
 	{
 		"attenuation" : 
@@ -14,7 +11,7 @@
 		},
 		"muffle" : 
 		{
-			"minPitch" : 0.0,
+			"minPitch" : 1.0,
 			"minVolume" : 0.0
 		}
 	},

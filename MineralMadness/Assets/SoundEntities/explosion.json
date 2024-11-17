@@ -1,8 +1,5 @@
 {
-	"culling" : 
-	{
-		"threshold" : 0.0099999997764825821
-	},
+	"culling" : null,
 	"effect" : 
 	{
 		"attenuation" : 
@@ -10,13 +7,13 @@
 			"clamp" : 
 			{
 				"max" : 1.0,
-				"maxEnd" : 1.0,
+				"maxEnd" : 0.0,
 				"min" : 0.0,
-				"minStart" : 15.0
+				"minStart" : 20.0
 			},
-			"func" : "NegativeExponential",
-			"offset" : 0.0,
-			"rolloff" : 0.0
+			"func" : "Exponential",
+			"offset" : 3.0,
+			"rolloff" : 0.30399999022483826
 		},
 		"muffle" : 
 		{
@@ -28,12 +25,13 @@
 	"items" : 
 	[
 		{
-			"pitch": {
-				"min": 0.8,
-				"max": 1.2
+			"pitch" : 
+			{
+				"max" : 1.2000000476837158,
+				"min" : 0.80000001192092896
 			},
-			"sound": "new_bomb_explosion_1",
-			"volume": 1.0
+			"sound" : "bomb_medium_explosion",
+			"volume" : 1.0
 		}
 	],
 	"timeOffset" : 0.0

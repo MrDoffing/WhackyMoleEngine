@@ -1,0 +1,464 @@
+#include "pch.h"
+#include "PlayerState.h"
+#include "Network.h"
+#include "Scene.h"
+
+DirectX::BoundingBox PlayerState::getLocalBoundingBox() const
+{
+	return DirectX::BoundingBox();
+}
+
+void PlayerState::onInternalMessage(int type, DataStream& message)
+{
+	PlayerStateMessage msgType = static_cast<PlayerStateMessage>(type);
+	switch (msgType)
+	{
+	case PlayerStateMessage::Initialize: {
+		message >> m_data;
+		m_isInitialized = true;
+		setupEnemy(m_data);
+		break;
+	}
+	case PlayerStateMessage::GiveBagScore: {
+		int score;
+		message >> score;
+		giveBagScore(score);
+		break;
+	}
+	case PlayerStateMessage::Set_BagScore:
+		int bag;
+		message >> bag;
+		setBag(bag);
+		break;
+	case PlayerStateMessage::Set_BankScore:
+		int bank;
+		message >> bank;
+		setBank(bank);
+		break;
+	case PlayerStateMessage::Set_Health:
+		float health;
+		message >> health;
+		setHealth(health);
+		break;
+	case PlayerStateMessage::Request_giveBagScore: {
+		int score;
+		message >> score;
+		giveBagScore(score);
+		break;
+	}
+	case PlayerStateMessage::Request_giveBankScore: {
+		int score;
+		message >> score;
+		giveBankScore(score);
+		break;
+	}
+	case PlayerStateMessage::Request_DealDamage: {
+		float damage;
+		ClientID sourceID;
+		int damageType;
+		float3 knockback;
+		message >> damage >> sourceID >> damageType >> knockback;
+		dealDamage(damage, sourceID, (NetShared::DamageType)damageType, knockback);
+		break;
+	}
+	case PlayerStateMessage::OnHealthChanged:
+		float previousHealth;
+		message >> previousHealth;
+		onHealthChanged(previousHealth);
+		break;
+	case PlayerStateMessage::OnBagChanged:
+		int previousBag;
+		message >> previousBag;
+		onBagChanged(previousBag);
+		break;
+	case PlayerStateMessage::OnBankChanged:
+		int previousBank;
+		message >> previousBank;
+		onBankChanged(previousBank);
+		break;
+	case PlayerStateMessage::OnDeath:
+		onDeath();
+		break;
+	case PlayerStateMessage::OnRespawn:
+		onRespawn();
+		break;
+	case PlayerStateMessage::OnRegenerate:
+		bool isStarting;
+		message >> isStarting;
+		onRegenerate(isStarting);
+		break;
+	default:
+		if (m_playerObject)
+			m_playerObject->onPlayerStateMessage(msgType, message); // forward message
+		break;
+	}
+}
+
+void PlayerState::_draw(const float4x4& matrix)
+{
+	// Object not visible
+}
+
+void PlayerState::_update(double dt)
+{
+	if (isHost()) {
+		regenerateHealth(dt);
+		handleRespawning(dt);
+	}
+}
+
+void PlayerState::setupEnemy(const PlayerData& data)
+{
+	if (!SceneItem::isLinked())
+		return;
+	Scene& scene = *getScene();
+
+	bool isTeammate = (data.teamIndex == scene.getPlayer().getPlayerState()->getData().teamIndex);
+	float3 pos = float3::Zero;
+	DirectX::SimpleMath::Quaternion rot = DirectX::SimpleMath::Quaternion::Identity;
+	float3 dir = float3(0, 0, 1);
+	std::shared_ptr<EnemyPlayer> enemy = std::make_shared<EnemyPlayer>(this, data.name, pos, rot, dir, data.teamColor, data.health, isTeammate);
+	scene.addGameObject(enemy);
+	enemy->jumpToPos(pos);
+	enemy->initialize(&scene);
+	m_playerObject = enemy.get();
+}
+
+bool PlayerState::assertHost() const
+{
+	bool isHost = NetworkObjectIdentifier::isHost();
+	if (!isHost) {
+		LOG_MESSAGE("Called host function when not host!");
+	}
+	return !isHost;
+}
+
+void PlayerState::setHealth(float health)
+{
+	float previousHealth = m_data.health;
+	m_data.health = health;
+	if (isHost()) {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Set_Health, NetworkMessageDestination::Clients);
+		msg << m_data.health;
+		msg.send();
+		if (previousHealth != m_data.health)
+			onHealthChanged(previousHealth);
+	}
+}
+
+void PlayerState::setBag(int score)
+{
+	int previousBag = m_data.scoreBag;
+	m_data.scoreBag = score;
+	if (isHost()) {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Set_BagScore, NetworkMessageDestination::Clients);
+		msg << m_data.scoreBag;
+		msg.send();
+		if (previousBag != m_data.scoreBag)
+			onBagChanged(previousBag);
+	}
+}
+
+void PlayerState::setBank(int score)
+{
+	int previousBank = m_data.scoreBank;
+	m_data.scoreBank = score;
+	if (isHost()) {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Set_BankScore, NetworkMessageDestination::Clients);
+		msg << m_data.scoreBank;
+		msg.send();
+		if (previousBank != m_data.scoreBank)
+			onBankChanged(previousBank);
+	}
+}
+
+void PlayerState::regenerateHealth(double dt)
+{
+	bool fullHealth = (getHealth() == getMaxHealth());
+	if (isAlive() && !fullHealth)
+	{
+		bool isRegeneratingPreviously = (m_regenTimer >= m_regenTimerThreshold);
+		m_regenTimer = Clamp<float>(m_regenTimer + (float)dt, 0.f, m_regenTimerThreshold);
+		bool isRegenerating = (m_regenTimer >= m_regenTimerThreshold);
+		if (!isRegeneratingPreviously && isRegenerating)
+		{
+			onRegenerate(true);
+		}
+		if (isRegenerating) {
+			float newHealth = Clamp<float>(m_data.health + m_regenRate * (float)dt, 0.f, m_data.maxHealth);
+			setHealth(newHealth);
+		}
+	}
+	else {
+		resetRegen();
+	}
+}
+
+void PlayerState::resetRegen()
+{
+	if (m_regenTimer > 0.f) {
+		bool wasRegenerating = (m_regenTimer >= m_regenTimerThreshold);
+		m_regenTimer = 0.f;
+		if (wasRegenerating) {
+			onRegenerate(false);
+		}
+	}
+}
+
+PlayerObject* PlayerState::getPlayerObject() const
+{
+	return m_playerObject;
+}
+
+ClientID PlayerState::getClientId() const
+{
+	return m_data.clientId;
+}
+
+float PlayerState::getMaxHealth() const
+{
+	return m_data.maxHealth;
+}
+
+float PlayerState::getHealth() const
+{
+	return m_data.health;
+}
+
+int PlayerState::getBagScore() const
+{
+	return m_data.scoreBag;
+}
+
+void PlayerState::giveBagScore(int score)
+{
+	if (NetworkObjectIdentifier::isHost()) {
+		setBag(m_data.scoreBag + score);
+	}
+	else {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Request_giveBagScore, NetworkMessageDestination::Host);
+		msg << score;
+		msg.send();
+	}
+}
+
+int PlayerState::getBankScore() const
+{
+	return m_data.scoreBank;
+}
+
+void PlayerState::giveBankScore(int score)
+{
+	if (NetworkObjectIdentifier::isHost()) {
+		int actualScore = min(score, m_data.scoreBag); // clamp to bag amount
+		// transfer score
+		setBag(m_data.scoreBag - actualScore);
+		setBank(m_data.scoreBank + actualScore);
+	}
+	else {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Request_giveBankScore, NetworkMessageDestination::Host);
+		msg << score;
+		msg.send();
+	}
+}
+
+bool PlayerState::isAlive() const
+{
+	return m_data.health > 0.f;
+}
+
+void PlayerState::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback)
+{
+	if (NetworkObjectIdentifier::isHost()) {
+		float newHealth = Clamp<float>(m_data.health - damage, 0, m_data.maxHealth);
+		setHealth(newHealth);
+		resetRegen();
+		if (!isAlive()) {
+			onDeath();
+		}
+	}
+	else {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Request_DealDamage, NetworkMessageDestination::Host);
+		msg << damage << sourceID << (int)damageType << knockback;
+		msg.send();
+	}
+}
+
+void PlayerState::syncDepositEffect(bool enabled, float3 target)
+{
+	if (assertHost())
+		return;
+
+	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Deposit, NetworkMessageDestination::Clients);
+	msg << enabled << target;
+	msg.send();
+}
+
+const ServerToClient::ScoreBoardEntry PlayerState::getScoreBoardEntry() const
+{
+	ServerToClient::ScoreBoardEntry entry;
+	entry.id = m_data.clientId;
+	entry.playerName = m_data.name;
+	entry.inventoryScore = m_data.scoreBag;
+	entry.bankedScore = m_data.scoreBank;
+	entry.color = m_data.teamColor;
+	entry.kills = 0;
+	entry.deaths = 0;
+	return entry;
+}
+
+void PlayerState::initialize(const PlayerData& data, PlayerObject* playerPtr)
+{
+	if (assertHost())
+		return;
+
+	m_isInitialized = true;
+	m_data = data;
+	m_playerObject = playerPtr;
+
+	{ // send initialize message
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Initialize, NetworkMessageDestination::Clients);
+		msg << data;
+		msg.send();
+	}
+}
+
+bool PlayerState::isInitialized() const
+{
+	return m_isInitialized;
+}
+
+void PlayerState::handleRespawning(double dt)
+{
+	bool isDead = !isAlive();
+	if (isDead) {
+		m_respawnTimer = Clamp<float>(m_respawnTimer + (float)dt, 0.f, m_respawnTime);
+		if (m_respawnTimer >= m_respawnTime) {
+			m_respawnTimer = 0.f;
+
+			setHealth(getMaxHealth());
+			onRespawn();
+		}
+	}
+	else {
+		m_respawnTimer = 0.f;
+	}
+}
+
+void PlayerState::updateEnemy(const UpdateEnemyData& data)
+{
+	if (assertHost())
+		return;
+
+	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::UpdateEnemy, NetworkMessageDestination::Clients);
+	msg << data;
+	msg.send();
+}
+
+void PlayerState::onHealthChanged(float previousHealth)
+{
+	if (m_playerObject)
+		m_playerObject->onHealthChanged(previousHealth);
+
+	if (isHost()) {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::OnHealthChanged, NetworkMessageDestination::Clients);
+		msg << previousHealth;
+		msg.send();
+	}
+}
+
+void PlayerState::onBagChanged(int previousBag)
+{
+	if (m_playerObject)
+		m_playerObject->onBagChanged(previousBag);
+
+	if (isHost()) {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::OnBagChanged, NetworkMessageDestination::Clients);
+		msg << previousBag;
+		msg.send();
+	}
+}
+
+void PlayerState::onBankChanged(int previousBank)
+{
+	if (m_playerObject)
+		m_playerObject->onBankChanged(previousBank);
+
+	if (isHost()) {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::OnBankChanged, NetworkMessageDestination::Clients);
+		msg << previousBank;
+		msg.send();
+	}
+}
+
+void PlayerState::onDeath()
+{
+	if (m_playerObject)
+		m_playerObject->onDeath();
+
+	if (isHost()) {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::OnDeath, NetworkMessageDestination::Clients);
+		msg.send();
+	}
+
+	// Lose half score
+	int lostScore = getBagScore() / 2;
+	setBag(getBagScore() - lostScore);
+	// Spawn Drop
+	if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Host) {
+		std::shared_ptr<GameObject> obj = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_BagDrop, m_playerObject->getPosition());
+		MineralDrop* drop = dynamic_cast<MineralDrop*>(obj.get());
+		MineralDrop::InitParams params;
+		params.minerals = lostScore;
+		params.dropSource = getClientId();
+		drop->init(params);
+	}
+}
+
+void PlayerState::onRespawn()
+{
+	if (m_playerObject)
+		m_playerObject->onRespawn();
+
+	if (isHost()) {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::OnRespawn, NetworkMessageDestination::Clients);
+		msg.send();
+	}
+}
+
+void PlayerState::onRegenerate(bool isStarting)
+{
+	if (m_playerObject)
+		m_playerObject->onRegenerate(isStarting);
+
+	if (isHost()) {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::OnRegenerate, NetworkMessageDestination::Clients);
+		msg << isStarting;
+		msg.send();
+	}
+}
+
+void PlayerState::syncJetpackThruster(bool active)
+{
+	if (assertHost())
+		return;
+
+	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::JetpackThruster, NetworkMessageDestination::Clients);
+	msg << active;
+	msg.send();
+}
+
+void PlayerState::syncJetpackDash(float3 direction)
+{
+	if (assertHost())
+		return;
+
+	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::JetpackDash, NetworkMessageDestination::Clients);
+	msg << direction;
+	msg.send();
+}
+
+PlayerState::PlayerState() : GameObject(Identifier::GetClassID<PlayerState>(), PhysicsType::None)
+{
+	ECS_Entity::addComponent(static_cast<I_Player*>(this));
+}

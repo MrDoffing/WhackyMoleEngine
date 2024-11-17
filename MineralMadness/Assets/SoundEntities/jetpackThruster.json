@@ -1,13 +1,27 @@
 {
 	"culling" : null,
-	"effect" : null,
+	"effect" : 
+	{
+		"attenuation" : 
+		{
+			"clamp" : null,
+			"func" : "NegativeExponential",
+			"offset" : 0.0,
+			"rolloff" : 0.0
+		},
+		"muffle" : 
+		{
+			"minPitch" : 1.0,
+			"minVolume" : 0.0
+		}
+	},
 	"isLooping" : true,
 	"items" : 
 	[
 		{
-			"pitch": 1.0,
-			"sound": "thruster",
-			"volume": 1.2
+			"pitch" : 1.0,
+			"sound" : "jetpack_thruster_loop",
+			"volume" : 1.2000000476837158
 		}
 	],
 	"timeOffset" : 0.0

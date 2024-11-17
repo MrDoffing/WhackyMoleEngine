@@ -1,31 +1,34 @@
 {
-  "culling": {
-    "threshold": 0.0099999997764825821
-  },
-  "effect": {
-    "attenuation": {
-      "clamp": {
-        "max": 1.0,
-        "maxEnd": 0.0,
-        "min": 0.0,
-        "minStart": 15.0
-      },
-      "func": "Exponential",
-      "offset": 1.0,
-      "rolloff": 0.57
-    },
-    "muffle": {
-      "minPitch": 0.0,
-      "minVolume": 0.0
-    }
-  },
-  "isLooping": false,
-  "items": [
-    {
-      "pitch": 1.0,
-      "sound": "fuse",
-      "volume": 0.25
-    }
-  ],
-  "timeOffset": 0.0
+	"culling" : null,
+	"effect" : 
+	{
+		"attenuation" : 
+		{
+			"clamp" : 
+			{
+				"max" : 1.0,
+				"maxEnd" : 0.0,
+				"min" : 0.0,
+				"minStart" : 15.0
+			},
+			"func" : "Exponential",
+			"offset" : 1.0,
+			"rolloff" : 0.56999999284744263
+		},
+		"muffle" : 
+		{
+			"minPitch" : 1.0,
+			"minVolume" : 0.0
+		}
+	},
+	"isLooping" : true,
+	"items" : 
+	[
+		{
+			"pitch" : 1.0,
+			"sound" : "fuse_loop",
+			"volume" : 1.0
+		}
+	],
+	"timeOffset" : 0.0
 }

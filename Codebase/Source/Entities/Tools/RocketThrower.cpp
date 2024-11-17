@@ -1,0 +1,82 @@
+#include "pch.h"
+#include "RocketThrower.h"
+#include "Rocket.h"
+#include "Controls.h"
+#include "Scene.h"
+
+
+float4x4 RocketThrower::calcThrowPosOffset() const
+{
+	static Transformation transform;
+
+	transform.setScale(0.035f);
+	transform.setPosition(float3( 0.17f, -0.2f, 0.15f));
+	transform.setRotation(Quaternion(0.54f, 0.f, 0.f, 0.843f));
+
+	return transform.getMatrix();
+}
+
+void RocketThrower::_draw(const float4x4& matrix)
+{
+	if (mayFire())
+	{		
+		const float4x4 newMatrix = calcThrowPosOffset();
+
+		Graphics::getInstance()->debugDraw_model("Firework.fbx", newMatrix * matrix, float3{ 1.f,1.f,1.f });
+	}
+}
+
+void RocketThrower::_update(double dt)
+{
+	// Update throw timer
+	if (m_throwTimer > 0.0f)
+	{
+		m_throwTimer = max(m_throwTimer - (float)dt, 0.f);
+	}
+
+	// Dispatch throw cooldown
+	BombCooldownEvent event;
+	event.percentage = (m_throwTimer / m_throwCooldown);
+	event.dispatch();
+}
+
+bool RocketThrower::mayFire() const
+{
+	return m_throwTimer == 0.f;
+}
+
+void RocketThrower::updateInteraction(double dt)
+{
+	if (!SceneItem::isLinked())
+		return;
+	Scene& scene = *getScene();
+
+	if (mayFire() && Controls::controlPressed(Controls::PRIMARY)) {
+		m_throwTimer = m_throwCooldown; // start cooldown
+		float3 pos = getPosition() + getForward() * 0.2f;
+		DirectX::SimpleMath::Quaternion rot = getRotation();
+		std::shared_ptr<GameObject> objectPtr = scene.createNetworkGameObject(Scene::NetworkClass::NOT_Rocket, pos, rot);
+		Rocket* rocketPtr = static_cast<Rocket*>(objectPtr.get());
+		rocketPtr->init(Network::getInstance()->getClientId());
+	}
+}
+
+void RocketThrower::reset()
+{
+}
+
+RocketThrower::RocketThrower()
+	: ExplosionTool(ExplosionToolType::RocketLauncher)
+{
+	// update loadout quick view with info
+	SupplyLoadoutQuickViewEvent event;
+	event.toolType = SupplyLoadoutQuickViewEvent::ExplosiveTool;
+	event.toolName = L"Rocket";
+	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
+		L"bomb.svg",
+			L"Fire",
+			(int)Controls::ControlFunction::PRIMARY,
+			L"Shoots homing firework at enemies, exploding on contact."
+	});
+	event.dispatch();
+}

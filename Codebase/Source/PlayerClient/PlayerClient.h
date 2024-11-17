@@ -1,0 +1,194 @@
+#pragma once
+#include "GameObject.h"
+#include "DrawableMesh.h"
+#include "Network.h"
+#include "Physics.h"
+#include "GrapplingHook.h"
+#include "SceneItem.h"
+#include "Spotlight.h"
+#include "ParticleSystem.h"
+#include "EventListener.h"
+#include "Powerup.h"
+#include "MineralDepositEffect.h"
+#include "CharacterController.h"
+#include "ExplosionTool.h"
+#include "MovementTool.h"
+#include "MeleeTool.h"
+#include "PlayerObject.h"
+#include "PlayerState.h"
+#include "SoundEntity.h"
+
+enum class ActiveWeaponTool {
+	MeleeTool,
+	ExplosiveTool,
+	LENGTH
+};
+
+class PlayerClient : public PlayerObject, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener
+{
+private:
+	// Player information
+	PlayerState* m_playerState = nullptr;
+	std::string m_name;
+	ClientID m_playerId = CLIENT_ID_NULL;
+	bool m_godMode = false;
+
+	bool m_isPickingUpPowerups = true;
+
+	enum RegenerateState {
+		Inactive, Begin, Active, End
+	} m_regenerateState = RegenerateState::Inactive;
+
+	NetShared::AnimationEvent m_syncAnimation;
+	NetShared::AnimationEvent::AnimationType m_currentAnimation = NetShared::AnimationEvent::AnimationType::Idle;
+	float m_landingTimer = 0.f;
+	float m_pickaxeTimer = 0.f;
+
+	// Powerups
+	std::bitset<(size_t)PowerupType::LENGTH> m_powerupStates; // true/false if powerups are active or not
+
+	// Camera
+	const int m_linkedCameraIndex = 0;
+
+	// Particles
+	std::shared_ptr<ParticleSystem> m_diggingParticles;
+	
+	// Mineral deposit effect
+	MineralDepositEffect m_depositEffect;
+
+	// Tools
+	std::unique_ptr<MeleeTool> m_meleeTool;
+	std::unique_ptr<ExplosionTool> m_explosionTool;
+	std::unique_ptr<MovementTool> m_movementTool;
+	ActiveWeaponTool m_activeWeaponTool = ActiveWeaponTool::MeleeTool;
+
+	// Tool bobbing
+	float3 m_toolBobbingPosOffset = float3(0.f);
+	float3 m_toolBobbingPosOffsetStartReturn = float3(0.f);
+	float m_toolBobbingPosAnimationValue = 0.f;	// input value for bobbing animation
+	float m_toolBobbingPosReturnAnimationValue = 0.f;	// input value for bobbing animation
+	float m_toolBobbingPosAnimationSpeed = 5.f;	// multiplier for value
+	float3 m_toolBobbingOldPos = float3(0.0f); // player pos previous frame
+	
+	// on ground continuous
+	float m_timeNotOnGround = 0.f;	// m_onGround constantly fluctuates while on ground, even standing still. This hopes to be more reliable for continuous onGround behaviur
+
+	// Headlamp
+	const std::string m_headlampLightCookie = "lightCookie.jpg";
+	const float m_headlampIntensity = 6.f;
+	Spotlight m_headlamp = Spotlight(float3(), m_headlampIntensity, float3(1.f), float3(1.f), DegreeToRadian(30.f), 2);
+	const float m_headlampFadeDuration = 0.3f;
+	float m_headlampFadeTimer = m_headlampFadeDuration;
+
+	// Physics
+	physx::PxController* m_characterController;
+	bool m_onGround; // is the player touching the ground
+	bool m_landed; // did the player hit the ground this frame after being in the air for [m_airTimeLimit]s 
+	float m_airTime = 0.0f;
+	const float m_airTimeLimit = 0.3f;
+	const float m_highImpactVelocityLimit = 6.0f;
+
+	float m_rotationSpeed = 0.0025f;
+	const float m_movementSpeed = 1.6f; // speed of the player (units/seconds)
+	const float m_desiredSpeedInAir = m_movementSpeed; // speed in air is the same as movement speed
+	const float m_inAirAcceleration = 0.00001f; // how quickly the player reaches max velocity (0 = instantly, 1 = never)
+	const float m_slopeLimit = 0.6f; // slope angle when it is too steep (0 = wall, 1 = floor)
+
+	float m_jumpMaxTime = 0.25f; // how long in seconds after the player leaves the ground that he can still jump
+	float m_jumpTimer = m_jumpMaxTime; // countdown timer for the jump
+	const float m_jumpForce = 4.f;
+	bool m_jumpedDuringFrame = false;
+
+	bool m_collisionsOnMove = false; // any collisions in controller::move 
+	float3 m_latestCollisionNormal; // latest collision normal in controller::move 
+
+	const float m_pickaxeKnockBackStrength = 2.0f; // Knockback force (multiplied with normalized direction)
+	const float m_knockbackNoFrictionTime = 0.3f; // Total duration without friction after knockback event
+	float m_knockbackFrictionTimer = 0.0f;
+
+	// Sounds
+	SoundEntity m_takeDamageSound;
+	SoundEntity m_jumpSound;
+	SoundEntity m_landedSound;
+	SoundEntity m_landedHighSound;
+	SoundEntity m_walkingSound;
+	SoundEntity m_toolSwappingSound;
+	Sound m_regenHealthSound;
+
+	float m_mineralsPerVolumeUnit;
+	float m_mineralCollection = 0.f;
+
+	// Private event functions
+	void sendHealthFeedback();
+	void sendMineralsToHUD();
+	void onEvent(const Event* e);
+
+	void _draw(const float4x4& matrix) override;
+	void _update(double dt) override;
+
+	// Mineral funcs
+	void dropMinerals();
+
+	// Tool bobbing
+	void updateToolBobbing(double dt);
+
+	// Weapon switching
+	void updateWeaponSwitching(double dt);
+	bool isWeaponActive(ActiveWeaponTool type) const;
+
+	// Health Regeneration
+	void handleRegeneration();
+
+	// Physics
+	void initPhysicsFilter();
+	void move(float3 dir, float dt, physx::PxControllerFilters filter = physx::PxControllerFilters());
+	void onShapeHit(const physx::PxControllerShapeHit& hit) override;
+	void onControllerHit(const physx::PxControllersHit& hit) override;
+	void onObstacleHit(const physx::PxControllerObstacleHit& hit) override;
+	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxShape& shape, const physx::PxActor& actor) override;
+	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxController& controller) override;
+	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxObstacle& obstacle) override;
+
+
+	/* I_PlayerEvents Interface */
+	void onHealthChanged(float previousHealth) override;
+	void onBagChanged(int previousBag)  override;
+	void onBankChanged(int previousBank) override;
+	void onDeath() override;
+	void onRespawn() override;
+	void onRegenerate(bool isStarting) override;
+
+public:
+	PlayerClient();
+	~PlayerClient();
+
+	DirectX::BoundingBox getLocalBoundingBox() const override;
+
+	PlayerState* getPlayerState() const { return m_playerState; }
+
+	void onInitilization() override;
+	std::string getName();
+	ClientID getId();
+	bool isOnGround();
+	bool isOnGroundContinuous(float time = 0.1f);	// isOnGround constantly fluctuates while on ground, even standing still. This hopes to be more reliable for continuous onGround behaviur
+
+	void setGodMode(bool state);
+	bool getGodMode() const;
+
+	void setName(std::string name = Network::getInstance()->getName());
+	void setId();
+
+	void setPosition(float3 position) override;
+	float3 getCenterPosition() const;
+
+	// Powerups
+	bool isPowerupActive(PowerupType type) const;
+
+	void changeAnimation( NetShared::AnimationEvent::AnimationType enumType, float speed = 1.f);
+
+	void setPowerupPickUp(bool state);
+	bool isPickingUpPowerups() const;
+
+	// Character Controller Interface
+	bool isJumping() const override; // Returns true if jumped current frame, false otherwise.
+};

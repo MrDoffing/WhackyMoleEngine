@@ -1,12 +1,51 @@
 {
 	"culling" : null,
-	"effect" : null,
+	"effect" : 
+	{
+		"attenuation" : 
+		{
+			"clamp" : null,
+			"func" : "NegativeExponential",
+			"offset" : 0.0,
+			"rolloff" : 0.0
+		},
+		"muffle" : 
+		{
+			"minPitch" : 1.0,
+			"minVolume" : 0.0
+		}
+	},
 	"isLooping" : false,
 	"items" : 
 	[
 		{
 			"pitch" : 1.0,
-			"sound" : "squeak",
+			"sound" : "mole_hit_1",
+			"volume" : 1.0
+		},
+		{
+			"pitch" : 1.0,
+			"sound" : "mole_hit_2",
+			"volume" : 1.0
+		},
+		{
+			"pitch" : 1.0,
+			"sound" : "mole_hit_3",
+			"volume" : 1.0
+		},
+		{
+			"pitch" : 1.0,
+			"sound" : "mole_hit_4",
+			"volume" : 1.0
+		},
+		{
+			"pitch" : 1.0,
+			"sound" : "mole_hit_5",
+			"volume" : 1.0
+		},
+		{
+			"pitch" : 1.0,
+			"sound" : "mole_hit_6",
 			"volume" : 1.0
 		}
 	],
