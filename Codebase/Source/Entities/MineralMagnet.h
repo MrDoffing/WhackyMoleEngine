@@ -48,6 +48,7 @@ private:
 
 	float3 m_magnetFieldColor = float3(0.2f, 0.2f, 0.8f);
 	DrawableMesh m_magnetField;
+	DrawableMesh m_magnet;
 
 	Sound m_magnetSound;
 	float m_minPitch = 0.4f;

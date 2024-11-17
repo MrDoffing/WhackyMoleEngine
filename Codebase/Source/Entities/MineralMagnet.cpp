@@ -57,6 +57,7 @@ void MineralMagnet::_draw(const float4x4& matrix)
 	{
 		case MagnetState::Activating:
 		{
+			m_magnet.draw(matrix);
 			Graphics::getInstance()->debugDraw_magneticField(m_magnetField.getMeshName(), m_magnetField.getMatrix() * matrix, m_magnetFieldColor);
 
 			//m_magnetField.draw(matrix);
@@ -69,12 +70,14 @@ void MineralMagnet::_draw(const float4x4& matrix)
 		}
 		case MagnetState::Fiering:
 		{
+			m_magnet.draw(matrix);
 			Graphics::getInstance()->debugDraw_magneticField(m_magnetField.getMeshName(), m_magnetField.getMatrix() * matrix, m_magnetFieldColor);
 
 			break;
 		}
 		case MagnetState::Deactivating:
 		{
+			m_magnet.draw(matrix);
 			Graphics::getInstance()->debugDraw_magneticField(m_magnetField.getMeshName(), m_magnetField.getMatrix() * matrix, m_magnetFieldColor);
 
 			//m_magnetField.draw(matrix);
@@ -184,6 +187,9 @@ void MineralMagnet::init(ClientID clientIdOwner)
 
 MineralMagnet::MineralMagnet() : GameObject(Identifier::GetClassID<MineralMagnet>(), PhysicsType::None)
 {
+	m_magnet.load("Magnet.fbx");
+	m_magnet.setScale(0.1f);
+
 	m_magnetField.load("cone.fbx");
 	m_magnetField.setScale(float3(m_damageRadius, m_damageRadius, m_range));
 
@@ -217,7 +223,8 @@ void MineralMagnet::update(double dt)
 	float3 scale;
 	float3 downDir = m_rightDir.Cross(m_forwardDir);
 	downDir.Normalize();
-	float3 dir = downDir * 0.15f + m_forwardDir * 0.2f;
+	//float3 dir = downDir * 0.15f + m_forwardDir * 0.2f;
+	float3 dir = downDir * 0.15f + m_forwardDir * 0.3f;
 
 	m_magnetSound.setPosition(getPosition() + dir);
 
@@ -233,6 +240,8 @@ void MineralMagnet::update(double dt)
 		m_magnetField.setScale(scale);
 		m_magnetField.setPosition(dir);
 		m_magnetField.lookTo(m_forwardDir);
+		m_magnet.setPosition(dir);
+		m_magnet.lookTo(m_forwardDir);
 		shoot(dt);
 
 		if (m_currentCharge >= 1.0f)
@@ -250,6 +259,8 @@ void MineralMagnet::update(double dt)
 		m_magnetField.setScale(scale);
 		m_magnetField.setPosition(dir);
 		m_magnetField.lookTo(m_forwardDir);
+		m_magnet.setPosition(dir);
+		m_magnet.lookTo(m_forwardDir);
 		shoot(dt);
 		break;
 
@@ -263,6 +274,8 @@ void MineralMagnet::update(double dt)
 		m_magnetField.setScale(scale);
 		m_magnetField.setPosition(dir);
 		m_magnetField.lookTo(m_forwardDir);
+		m_magnet.setPosition(dir);
+		m_magnet.lookTo(m_forwardDir);
 		shoot(dt);
 
 		if (m_currentCharge <= 0.0f)
