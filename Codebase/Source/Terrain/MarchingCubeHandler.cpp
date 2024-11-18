@@ -70,6 +70,12 @@ MCVoxel MarchingCubeHandler::getTerrainPixel(float3 pos) const
 	return midy;
 }
 
+float MarchingCubeHandler::translateWorldLengthToDataSpace(float worldLength) const
+{
+	const float voxelLength = getScale().x / m_sizeX;
+	return worldLength / voxelLength;
+}
+
 float3 MarchingCubeHandler::translateWorldToDataSpace(float3 worldPos) const
 {
 	float3 pos = translateWorldToLocalSpace(worldPos);
@@ -1619,8 +1625,6 @@ void MarchingCubeHandler::placeDecor()
 void MarchingCubeHandler::forEachVoxelInVolume(float3 worldPos, float worldRadius, std::function<void(MCVoxel& voxel, float distanceFromCenter)> func)
 {
 	float3 pos = translateWorldToDataSpace(worldPos);
-	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
-
 	float voxelLength = getScale().x / m_sizeX;
 	float radius = worldRadius / voxelLength;
 
@@ -1647,8 +1651,6 @@ void MarchingCubeHandler::forEachVoxelInVolume(float3 worldPos, float worldRadiu
 void MarchingCubeHandler::forEachVoxelInVolume(float3 worldPos, float worldRadius, std::function<void(MCVoxel voxel, float distanceFromCenter)> func)
 {
 	float3 pos = translateWorldToDataSpace(worldPos);
-	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
-
 	float voxelLength = getScale().x / m_sizeX;
 	float radius = worldRadius / voxelLength;
 
@@ -1678,11 +1680,8 @@ float3 MarchingCubeHandler::getVoxelSize() const
 void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float smoothingDataRange)
 {
 	Profiler::start("damageSphere");
-	float3 pos = translateWorldToDataSpace(worldPos);
-	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
-
-	float voxelLength = getScale().x / m_sizeX;
-	float radius = worldRadius / voxelLength;
+	const float3 pos = translateWorldToDataSpace(worldPos);
+	const float radius = translateWorldLengthToDataSpace(worldRadius);
 
 	//raise destruction
 	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
@@ -1691,7 +1690,8 @@ void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float
 		{
 			for (int ix = (int)max(0, floorf(pos.x - radius)); ix < (int)min(ceilf(pos.x + radius), m_sizeX - 1); ix++)
 			{
-				float length = (pos - float3((float)ix, (float)iy, (float)iz)).Length();
+				float3 testAgainst = float3((float)ix, (float)iy, (float)iz);
+				float length = (pos - testAgainst).Length();
 				if (length < radius)
 				{
 					float falloff = Map(length, radius - smoothingDataRange, radius, 1, 0);
@@ -1716,10 +1716,7 @@ void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float
 {
 	Profiler::start("damageSphere");
 	float3 pos = translateWorldToDataSpace(worldPos);
-	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
-
-	float voxelLength = getScale().x / m_sizeX;
-	float radius = worldRadius / voxelLength;
+	const float radius = translateWorldLengthToDataSpace(worldRadius);
 
 	//raise destruction
 	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
@@ -1761,10 +1758,7 @@ void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float
 void MarchingCubeHandler::checkComponentDestruction(float3 worldPos, float worldRadius, float smoothingDataRange, std::array<float, (UINT8)VoxelSubType::LENGTH>& destroyedComponents) const
 {
 	float3 pos = translateWorldToDataSpace(worldPos);
-	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
-
-	float voxelLength = getScale().x / m_sizeX;
-	float radius = worldRadius / voxelLength;
+	const float radius = translateWorldLengthToDataSpace(worldRadius);
 
 	//check destruction
 	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
@@ -1796,11 +1790,8 @@ void MarchingCubeHandler::damageCylinder(float3 pos, float radius, float height,
 {
 	Profiler::start("damageCylinder");
 	pos = translateWorldToDataSpace(pos);
-	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
-
-	float voxelLength = getScale().x / m_sizeX;
-	radius = radius / voxelLength;
-	height = height / voxelLength;
+	radius = translateWorldLengthToDataSpace(radius);
+	height = translateWorldLengthToDataSpace(height);
 	//raise destruction
 	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
 	{
@@ -1834,8 +1825,6 @@ void MarchingCubeHandler::smoothTerrain()
 		int3(0, 0, 1),
 		int3(0, 0, -1),
 	};
-
-	int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
 
 	for (int iz = 0; iz < m_sizeZ; iz++)
 	{
@@ -1887,7 +1876,6 @@ void MarchingCubeHandler::addFoamPlatform(float3 worldPos, float radius, float h
 {
 	Profiler::start("addFoamPlatform");
 	const float3 foamPos = translateWorldToDataSpace(worldPos);
-	const int3 dataStride(m_sizeX / s_nrCubes, m_sizeY / s_nrCubes, m_sizeZ / s_nrCubes);
 	auto heightFalloffCalc = [this](float x) {
 		return sin(x * 0.9f + 1.3f);
 		};
