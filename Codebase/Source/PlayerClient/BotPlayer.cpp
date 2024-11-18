@@ -1628,4 +1628,6 @@ BotPlayer::BotPlayer(const LobbyManager::LobbyPlayerInfo& playerInfo, ClientID c
 	physicsActive(true);
 
 	attach<BotKnockBackEvent>();
+
+	Taggable::attachTag(Taggable::Tag_IsBot);
 }
