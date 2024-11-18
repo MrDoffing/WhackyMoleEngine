@@ -49,21 +49,7 @@ void GameServer::update(double dt)
 	ServerManagerP2P::update(dt);
 	Profiler::stop();
 
-	if (!m_matchStarted) {
-		bool allLoaded = true;
-		for (auto& gameClient : m_clients)
-		{
-			if (!gameClient->hasLoadedGame())
-				allLoaded = false;
-		}
-		if (allLoaded) {
-			// sync players
-			for (auto& client : m_clients)
-				client->getConnection()->send((int)ServerToClient::Message::StartMatch);
-			// start match
-			m_matchStarted = true;
-		}
-	}
+	handleStartMatchEvent();
 
 	imguiProperties();
 }
@@ -166,4 +152,24 @@ void GameServer::onMessage(const std::shared_ptr<I_Connection>& clientConnection
 		break;
 	}
 
+}
+
+void GameServer::handleStartMatchEvent()
+{
+	if (!m_matchStarted) {
+		bool allLoaded = true;
+		for (auto& gameClient : m_clients)
+		{
+			bool isPlayer = (gameClient->getConnection()->getConnectorType() != ConnectorType::Bot);
+			if (isPlayer && !gameClient->hasLoadedGame())
+				allLoaded = false;
+		}
+		if (allLoaded) {
+			// sync players
+			for (auto& client : m_clients)
+				client->getConnection()->send((int)ServerToClient::Message::StartMatch);
+			// start match
+			m_matchStarted = true;
+		}
+	}
 }

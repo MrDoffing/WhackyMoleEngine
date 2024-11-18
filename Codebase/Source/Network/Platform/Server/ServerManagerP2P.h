@@ -1,6 +1,5 @@
 #pragma once
 #include "I_Connection.h"
-//#include "NetworkUtility.h"
 
 #include "steam_gameserver.h"
 #include "isteamnetworking.h"
@@ -41,6 +40,8 @@ public:
 
 	bool initialize();
 	void shutdown();
+
+	void addBot();
 
 	void imguiNetworkStats();
 

@@ -930,6 +930,10 @@ void BotPlayer::setAnimation(NetShared::AnimationEvent::AnimationType anim, bool
 		m_animation = anim;
 		m_animated_character.setNextAnimation((int)anim, speed);
 		//std::cout << "set anim " << anim << std::endl; // DEBUG
+
+		m_syncAnimation.animationSpeed = speed;
+		m_syncAnimation.type = anim;
+		m_syncAnimation.playerId = m_clientId;
 	}
 	m_animated_character.setAnimationSpeed(speed);
 	m_animated_character.setLooping(looping);
@@ -1179,12 +1183,12 @@ void BotPlayer::updateBombThrowAtTarget()
 
 std::string BotPlayer::getName() const
 {
-	return m_name;
+	return wstr2str(m_playerState->getData().name);
 }
 
 float3 BotPlayer::getColor() const
 {
-	return m_color;
+	return m_playerState->getData().teamColor;
 }
 
 void BotPlayer::setPosition(float3 position)
@@ -1212,7 +1216,7 @@ float3 BotPlayer::getHeadPosition() const
 void BotPlayer::setTeammate(bool state)
 {
 	m_isTeammate = state;
-	m_animated_character.getOutline()->setColor(m_color);
+	m_animated_character.getOutline()->setColor(m_playerState->getData().teamColor);
 	m_animated_character.getOutline()->setThickness(0.005f);
 	m_animated_character.getOutline()->hideBehindDepth(!state);
 	m_animated_character.getOutline()->setFilledState(false);
@@ -1230,17 +1234,12 @@ DirectX::BoundingBox BotPlayer::getLocalBoundingBox() const
 
 void BotPlayer::onInitilization()
 {
-	// initialize player state
-	//std::shared_ptr<GameObject> playerState = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_PlayerState);
-	//m_playerState = static_cast<PlayerState*>(playerState.get());
-	//m_playerState->initialize(m_clientId, this);
-
 	{
+		// Setup Player State
 		PlayerState::PlayerData data;
-		data.clientId = Network::getInstance()->getClientId();
-		data.name = L"bot";
-		TeamColors colors;
-		data.teamColor = colors.red;
+		data.clientId = m_clientId;
+		data.name = m_playerInfo.m_name;
+		data.teamColor = m_playerInfo.m_teamColor;
 		data.maxHealth = 100.f;
 		data.health = 100.f;
 		data.scoreBank = 0;
@@ -1481,6 +1480,16 @@ void BotPlayer::_update(double dt)
 		}
 	}
 
+	// Sync enemy
+	if (m_playerState) {
+		UpdateEnemyData data;
+		data.position = getHeadPosition();
+		data.rotation = getRotation();
+		data.direction = float3(0, 0, 1);
+		data.animation = m_syncAnimation;
+		m_playerState->updateEnemy(data);
+	}
+
 	// Dead bodies shall not be sticky
 	if (!isAlive()) {
 		Taggable::attachTag(Taggable::Tag_NotSticky);
@@ -1492,8 +1501,9 @@ void BotPlayer::_update(double dt)
 
 void BotPlayer::imgui_properties()
 {
-	ImGui::Text(("Name: " + m_name).c_str());
-	ImGui::Text("ClientId: %i", m_clientId);
+	const PlayerState::PlayerData& playerData = m_playerState->getData();
+	ImGui::Text(("Name: " + wstr2str(playerData.name)).c_str());
+	ImGui::Text("ClientId: %i", playerData.clientId);
 	ImGui::Text("State: %i", m_state);
 	ImGui::Text("Dead: %i", !isAlive());
 	ImGui::Text("Health: %i/%i", (int)getHealth(), (int)getMaxHealth());
@@ -1601,14 +1611,14 @@ void BotPlayer::onRespawn()
 	setPosition(randomPoint);
 }
 
-BotPlayer::BotPlayer(ClientID clientId, std::string name, float3 color) :
+BotPlayer::BotPlayer(const LobbyManager::LobbyPlayerInfo& playerInfo, ClientID clientId) :
 	PlayerObject(Identifier::GetClassID<BotPlayer>(), PhysicsType::Kinematic),
-	CharacterController(*this)
+	CharacterController(*static_cast<GameObject*>(this))
 {
 	m_clientId = clientId;
-	m_name = name;
-	m_color = color;
-	m_animated_character.setColor(m_color);
+	m_playerInfo = playerInfo;
+
+	m_animated_character.setColor(m_playerInfo.m_teamColor);
 	// Setup hitbox (used for sweeps when hitting with pickaxe)
 	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
 	physx::PxFilterData queryFilterData(0, FilterGroups::GROUP0, 0, 0);

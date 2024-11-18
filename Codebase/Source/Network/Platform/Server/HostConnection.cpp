@@ -69,6 +69,7 @@ bool HostConnection::retrieveLocalPacket(int& id, DataStream& packet)
 }
 
 HostConnection::HostConnection(CSteamID id) :
+	I_Connection(ConnectorType::Host),
 	m_clientId(I_Connection::CreateClientID()),
 	m_steamId(id),
 	m_connected(true)

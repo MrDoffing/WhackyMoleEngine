@@ -350,7 +350,7 @@ void PlayerState::updateEnemy(const UpdateEnemyData& data)
 	if (assertHost())
 		return;
 
-	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::UpdateEnemy, NetworkMessageDestination::Clients);
+	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::UpdateEnemy, NetworkMessageDestination::Clients, false);
 	msg << data;
 	msg.send();
 }
