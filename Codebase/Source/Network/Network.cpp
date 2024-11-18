@@ -47,14 +47,6 @@ void Network::networkInitiate()
 				m_gameServer->addBot(); // will simulate as if bots are connecting to server
 			}
 		}
-		// set bots to done loading map
-		const std::vector<std::shared_ptr<GameClientConnection>>& connections = m_gameServer->getClients();
-		for (auto connection : connections)
-		{
-			if (connection->getConnection()->getSteamId() == k_steamIDNil) {
-				connection->setLoadedGame(true);
-			}
-		}
 	}
 	// initiate connection
 	m_serverConnection = std::make_unique<GameServerConnection>(isHost);

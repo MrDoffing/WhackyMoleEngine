@@ -17,6 +17,7 @@ void BotConnection::disconnect()
 }
 
 BotConnection::BotConnection(CSteamID id) :	
+	I_Connection(ConnectorType::Bot),
 	m_clientId(I_Connection::CreateClientID()),
 	m_steamId(id),
 	m_connected(true)

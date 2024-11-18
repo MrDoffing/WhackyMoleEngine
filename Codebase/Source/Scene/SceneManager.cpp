@@ -636,9 +636,9 @@ void SceneManager::createCave()
 			size_t playerIndex = 0;
 			for (auto connection : connections)
 			{
-				bool isBot = (connection->getConnection()->getSteamId() == k_steamIDNil);
+				bool isBot = (connection->getConnection()->getConnectorType() == ConnectorType::Bot);
 				if (isBot) {
-					// find lobby bot
+					// find free lobby bot
 					const LobbyManager::LobbyPlayerInfo* lobbyPlayerRef = nullptr;
 					size_t lobbySlotIndex = 0;
 					for (size_t i = playerIndex; i < players.size(); i++)
