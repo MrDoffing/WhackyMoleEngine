@@ -273,16 +273,23 @@ void LobbyManager::updateLobbyMembers()
 		}
 	}
 	// remove old players
+	bool removedPlayer = false;
 	for (size_t i = 0; i < m_lobbyPlayers.size(); i++)
 	{
 		if (!updatedPlayers[i]) {
+			removedPlayer = true;
 			m_lobbyPlayers.erase(m_lobbyPlayers.begin() + i);
 			i--;
 		}
 	}
-	if (isLobbyOwner() && addedNewPlayer) {
-		syncLobbyMemberInfo();
-		message_syncLobbySettings(m_lobbySettings);
+	if (isLobbyOwner()) {
+		if (addedNewPlayer) { // sync to new player
+			message_syncLobbySettings(m_lobbySettings);
+			message_syncBots();
+		}
+		if (addedNewPlayer || removedPlayer) {
+			syncLobbyMemberInfo();
+		}
 	}
 }
 
@@ -419,6 +426,16 @@ void LobbyManager::handleChatMessage(CSteamID steamIdSender, DataStream& message
 		}
 		break;
 	}
+	case LobbyManager::SyncBots: {
+		if (!isLobbyOwner()) {
+			std::vector<BotInfo> bots;
+			message >> bots;
+			m_botPlayers.clear();
+			for (auto bot : bots)
+				addBot(bot.m_name, bot.m_teamIndex);
+		}
+		break;
+	}
 	case LobbyManager::SetReadyState: {
 		bool readyState;
 		uint64 steamId;
@@ -518,6 +535,17 @@ void LobbyManager::message_clearBots()
 {
 	DataStream msg;
 	msg << ChatMessageType::ClearBots;
+	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
+}
+
+void LobbyManager::message_syncBots()
+{
+	DataStream msg;
+	msg << ChatMessageType::SyncBots;
+	std::vector<BotInfo> bots(m_botPlayers.size());
+	for (auto info : m_botPlayers)
+		bots.push_back(BotInfo{info.m_name, info.m_teamIndex});
+	msg << bots;
 	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
 }
 

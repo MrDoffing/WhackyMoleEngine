@@ -18,6 +18,7 @@ public:
 		RequestBot,
 		ClearBots,
 		AddBot,
+		SyncBots,
 		SetReadyState,
 		RequestReadyState,
 		SyncLobbySettings,
@@ -50,6 +51,11 @@ public:
 			}
 		}
 		LobbyPlayerInfo(CSteamID steamID = k_steamIDNil) : m_steamId(steamID) {}
+	};
+
+	struct BotInfo {
+		std::wstring m_name;
+		int m_teamIndex;
 	};
 
 private:
@@ -93,6 +99,7 @@ private:
 	void message_setReadyState(CSteamID steamIdTarget, bool readyState);
 	void message_addBot(std::wstring name, int teamIndex);
 	void message_clearBots();
+	void message_syncBots();
 	void message_syncLobbySettings(const LobbySettings& settings);
 	void message_startCountdown();
 	void message_abortCountdown();
@@ -137,3 +144,13 @@ public:
 
 	LobbyManager();
 };
+
+inline DataStream& operator <<(DataStream& packet, const LobbyManager::BotInfo& data)
+{
+	return packet << data.m_name << data.m_teamIndex;
+}
+
+inline DataStream& operator >>(DataStream& packet, LobbyManager::BotInfo& data)
+{
+	return packet >> data.m_name >> data.m_teamIndex;
+}
