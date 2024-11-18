@@ -1547,28 +1547,32 @@ void BotPlayer::imgui_properties()
 void BotPlayer::onHealthChanged(float previousHealth)
 {
 	float damage = previousHealth - getHealth();
-	if (m_showDebugInfo)
-		std::cout << "Took " << damage << "damage!" << std::endl;
-	AudioController* ac = AudioController::getInstance();
-	Scene* scene = getScene();
+	if (damage > 0) { // on damage
+		if (m_showDebugInfo)
+			std::cout << "Took " << damage << "damage!" << std::endl;
+		AudioController* ac = AudioController::getInstance();
+		Scene* scene = getScene();
 
-	if (isAlive())
-	{
-		m_takeDamageSound.setPosition(getBodyPosition());
-		m_takeDamageSound.play();
-		setAnimation(NetShared::AnimationEvent::AnimationType::TakeDamage, false);
-		m_waitForAnimation = true;
+		if (isAlive())
+		{
+			m_takeDamageSound.setPosition(getBodyPosition());
+			m_takeDamageSound.play();
+			setAnimation(NetShared::AnimationEvent::AnimationType::TakeDamage, false);
+			m_waitForAnimation = true;
 
-		triggerFlightOrFight();
+			triggerFlightOrFight();
+		}
+
+		//Create damage particles (should work in theory)
+		std::shared_ptr<ParticleSystem> damageParticles = getScene()->createGameObject<ParticleSystem>();
+		damageParticles->setPosition(this->getBodyPosition());
+		damageParticles->loadPreset("playerDamage");
+		damageParticles->burst();
+		damageParticles->markForDeletion();
 	}
-
-	//Create damage particles (should work in theory)
-	std::shared_ptr<ParticleSystem> damageParticles = getScene()->createGameObject<ParticleSystem>();
-	damageParticles->setPosition(this->getBodyPosition());
-	damageParticles->loadPreset("playerDamage");
-	damageParticles->burst();
-	damageParticles->markForDeletion();
-
+	else { // on healing
+		// do nothing
+	}
 }
 
 void BotPlayer::onDeath()
