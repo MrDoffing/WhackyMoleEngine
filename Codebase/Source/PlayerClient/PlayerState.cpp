@@ -119,7 +119,6 @@ void PlayerState::setupEnemy(const PlayerData& data)
 	float3 dir = float3(0, 0, 1);
 	std::shared_ptr<EnemyPlayer> enemy = std::make_shared<EnemyPlayer>(this, data.name, pos, rot, dir, data.teamColor, data.health, isTeammate);
 	scene.addGameObject(enemy);
-	enemy->jumpToPos(pos);
 	enemy->initialize(&scene);
 	m_playerObject = enemy.get();
 }
