@@ -542,7 +542,7 @@ void LobbyManager::message_syncBots()
 {
 	DataStream msg;
 	msg << ChatMessageType::SyncBots;
-	std::vector<BotInfo> bots(m_botPlayers.size());
+	std::vector<BotInfo> bots;
 	for (auto info : m_botPlayers)
 		bots.push_back(BotInfo{info.m_name, info.m_teamIndex});
 	msg << bots;
