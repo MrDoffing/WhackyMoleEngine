@@ -48,7 +48,7 @@ PlayerClient::PlayerClient() :
 	m_toolSwappingSound.setSound("toolSwap");
 	m_regenHealthSound.setSound("regenHum");
 	m_regenHealthSound.setEffects(false);
-		
+
 	attach<Event_PowerupEffect>();
 	attach<PlayerNearDepositStationEvent>();
 	attach<KnockBackEvent>();
@@ -191,8 +191,9 @@ void PlayerClient::initPhysicsFilter()
 {
 	auto actor = m_characterController->getActor();
 	const physx::PxU32 numShapes = actor->getNbShapes();	// Should be one, but not taking more chances
-	physx::PxShape** shapes = (physx::PxShape**)malloc(sizeof(physx::PxShape*) * numShapes);
-	actor->getShapes(shapes, numShapes);
+	std::vector<physx::PxShape*> shapes;
+	shapes.resize(numShapes);
+	actor->getShapes(shapes.data(), numShapes);
 
 	physx::PxFilterData filterData;
 	filterData.word2 = 1;
@@ -201,7 +202,6 @@ void PlayerClient::initPhysicsFilter()
 		physx::PxShape* shape = shapes[i];
 		shape->setSimulationFilterData(filterData);
 	}
-	free(shapes);
 }
 
 void PlayerClient::onInitilization()
@@ -251,6 +251,8 @@ void PlayerClient::onInitilization()
 	//m_meleeTool = CreateMeleeTool(MeleeToolType::Drill);
 	m_meleeTool->link(getScene());
 	m_meleeTool->onInitilization();
+
+	sendHealthFeedback(0);	// init health UI
 }
 
 void PlayerClient::updateToolBobbing(double dt)

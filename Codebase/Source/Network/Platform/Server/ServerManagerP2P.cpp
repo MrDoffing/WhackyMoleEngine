@@ -209,6 +209,12 @@ void ServerManagerP2P::shutdown()
 {
 	disconnectAll();
 
+	// Work around for crash
+	if (SteamNetworkingSockets() == nullptr)
+	{
+		ErrorLogger::logError("SteamNetworkingSockets was nullptr");
+		return;
+	}
 	SteamNetworkingSockets()->CloseListenSocket(m_hListener);
 	m_hListener = k_HSteamListenSocket_Invalid;
 
