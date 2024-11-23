@@ -111,7 +111,7 @@ private:
 
 	void onEvent(const Event* e) override;
 
-	void reset();
+	void clear();
 
 public:
 

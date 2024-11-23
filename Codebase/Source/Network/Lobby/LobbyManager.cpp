@@ -500,6 +500,11 @@ void LobbyManager::handleChatMessage(CSteamID steamIdSender, DataStream& message
 		// Reset game state
 		m_lobbyState = LobbyState::Setup;
 
+		if (isLobbyOwner()) {
+			SteamMatchmaking()->SetLobbyData(m_activeLobbyId, "inMatch", std::to_string(false).c_str()); // bool
+			SteamMatchmaking()->SetLobbyJoinable(m_activeLobbyId, true);
+		}
+
 		break;
 	}
 	default:
@@ -623,7 +628,7 @@ void LobbyManager::onEvent(const Event* e)
 	}
 }
 
-void LobbyManager::reset()
+void LobbyManager::clear()
 {
 	m_activeLobbyId = k_steamIDNil;
 	m_activeLobbyCreationInfo = NetShared::LobbyCreationInfo();
@@ -708,7 +713,7 @@ void LobbyManager::leaveLobby()
 	if (lobbyId.IsValid() && lobbyId.IsLobby()) {
 		LOG_MESSAGE("Leaving lobby: " + std::to_string(lobbyId.ConvertToUint64()));
 		SteamMatchmaking()->LeaveLobby(lobbyId);
-		reset();
+		clear();
 	}
 	else {
 		LOG_MESSAGE("Failed leaving lobby: Lobby Id invalid: " + std::to_string(lobbyId.ConvertToUint64()));
