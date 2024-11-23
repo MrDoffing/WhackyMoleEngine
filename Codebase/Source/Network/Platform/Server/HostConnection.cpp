@@ -75,3 +75,18 @@ HostConnection::HostConnection(CSteamID id) :
 	m_connected(true)
 {
 }
+
+HostConnection::~HostConnection()
+{
+	// clear global queues
+
+	m_sendMtx.lock();
+	while (!m_sentPackets.empty())
+		m_sentPackets.pop();
+	m_sendMtx.unlock();
+
+	m_receiveMtx.lock();
+	while (!m_receivedPackets.empty())
+		m_receivedPackets.pop();
+	m_receiveMtx.unlock();
+}

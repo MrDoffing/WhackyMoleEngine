@@ -37,4 +37,5 @@ public:
 	static bool retrieveLocalPacket(int& id, DataStream& packet);
 
 	HostConnection(CSteamID id);
+	~HostConnection();
 };
