@@ -36,7 +36,7 @@ void Network::networkInitiate()
 	bool isHost = m_lobbyManager.isLobbyOwner();
 	if (isHost) {
 		// initiate server
-		m_gameServer = std::make_unique<GameServer>();
+		m_gameServer = std::make_unique<GameServer>(); // opens listen socket
 		m_gameServer->initialize(); // open listen socket
 
 		// add bots
