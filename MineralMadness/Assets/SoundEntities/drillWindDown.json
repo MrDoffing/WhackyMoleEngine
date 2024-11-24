@@ -20,7 +20,7 @@
 	[
 		{
 			"pitch" : 1.0,
-			"sound" : "drill_wind_down_into_idle",
+			"sound" : "drill_wind_down",
 			"volume" : 1.0
 		}
 	],

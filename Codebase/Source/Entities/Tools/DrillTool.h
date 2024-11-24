@@ -27,7 +27,6 @@ private:
 	float m_drillTimer = 0.f;
 	float m_shakeTimer = 0.f;
 
-	SoundEntity m_drillIdle;
 	SoundEntity m_drillActive;
 	SoundEntity m_drillWindUp;
 	SoundEntity m_drillWindDown;
