@@ -97,7 +97,7 @@ void MineralMagnet::_draw(const float4x4& matrix)
 
 
 
-float3 MineralMagnet::getPullVelocity(const float3& startPos, const float3& endPos, float radius, const float3& shardPos)
+float3 MineralMagnet::getPullDir(const float3& startPos, const float3& endPos, float radius, const float3& shardPos)
 {
 	//float3 forceDir = (startPos - shardPos);
 
@@ -109,14 +109,14 @@ float3 MineralMagnet::getPullVelocity(const float3& startPos, const float3& endP
 
 	//Graphics::getInstance()->debugDraw_line(shardPos, closestPoint, float3(0.0f, 1.0f, 0.0f));
 
-	float3 velocityToCenter = closestPoint - shardPos;
+	float3 dirToCenter = closestPoint - shardPos;
+	float3 dirToPlayer = startPos - shardPos;
+	dirToPlayer.Normalize();
+	
+	float3 forceDir = dirToCenter + dirToPlayer;
+	forceDir.Normalize();
 
-	float3 velocityToPlayer = startPos - shardPos;
-	velocityToPlayer.Normalize();
-	velocityToPlayer = velocityToPlayer * m_pullVelocity;
-
-	float3 velocity = velocityToCenter + velocityToPlayer;
-	return velocity;
+	return forceDir;
 }
 
 void MineralMagnet::dealDamage(const float3& startPos, const float3& endPos, float radius)
@@ -139,14 +139,27 @@ void MineralMagnet::dealDamage(const float3& startPos, const float3& endPos, flo
 
 void MineralMagnet::pullInShards(const float3& startPos, const float3& endPos, float radius, double dt)
 {
-	float3 shardPos;
+	float3 shardPos, shardVelocity;
+	float3 desiredVelocity;
+	float3 force;
 	const std::vector<std::shared_ptr<MineralShard>>& shards = *getScene()->getGameObjects<MineralShard>();
 	for (size_t i = 0; i < shards.size(); i++)
 	{
 		shardPos = shards[i]->getPosition();
 		if (SphereCylinderIntersection(startPos, endPos, radius, shardPos, 0.0f)) {
 			shards[i]->wakeUp();
-			shards[i]->setVelocity(getPullVelocity(startPos, endPos, radius, shardPos));
+
+			desiredVelocity = getPullDir(startPos, endPos, radius, shardPos) * m_desiredMineralSpeed;
+			shardVelocity = shards[i]->getVelocity();
+			force = desiredVelocity - shardVelocity;
+
+			if (force.Length() > m_maxPullForce)
+			{
+				force.Normalize();
+				force *= m_maxPullForce;
+			}
+
+			shards[i]->addForce(force * m_fireRate);
 		}
 	}
 }

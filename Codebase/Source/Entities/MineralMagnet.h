@@ -35,9 +35,10 @@ private:
 	float m_damageRadius = 0.75f;
 	float m_pullRadius = 1.0f;
 
-	float m_mineraldDamage = 10.0f;
-	float m_pullForce = 1.0f;
-
+	const float m_mineraldDamage = 10.0f;
+	const float m_maxPullForce = 0.5f;
+	const float m_desiredMineralSpeed = 5.0f;
+	
 	ClientID m_owner = CLIENT_ID_NULL;
 
 	const float m_syncInterval = 1.f / 15.f;
@@ -54,12 +55,11 @@ private:
 	float m_minPitch = 0.4f;
 	float m_maxPitch = 0.75f;
 
-	const float m_pullVelocity = 5.0f;
 
 	void onInternalMessage(int type, DataStream& message) override;
 	void _draw(const float4x4& matrix) override;
 
-	float3 getPullVelocity(const float3& startPos, const float3& endPos, float radius, const float3& shardPos);
+	float3 getPullDir(const float3& startPos, const float3& endPos, float radius, const float3& shardPos);
 	void dealDamage(const float3& startPos, const float3& endPos, float radius);
 	void pullInShards(const float3& startPos, const float3& endPos, float radius, double dt);
 	void shoot(double dt);

@@ -84,6 +84,7 @@ public:
 
 	void addForce(float3 force);
 	void setVelocity(float3 velocity);
+	float3 getVelocity() const;
 
 	void setModel(std::string modelName);
 	void setColor(float3 color);
