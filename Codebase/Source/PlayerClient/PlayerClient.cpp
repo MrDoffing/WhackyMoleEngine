@@ -655,7 +655,6 @@ void PlayerClient::_update(double dt)
 		///////////////// End of DEBUG stuff /////////////////
 	}
 
-	sendHealthFeedback();
 	sendMineralsToHUD();
 
 	{ // update headlamp
