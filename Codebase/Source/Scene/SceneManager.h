@@ -94,8 +94,7 @@ private:
 	void generateCave(float scale, int nrOfPlayers, uint32_t seed, int spawnIndex);
 
 	void drawUI_textAboveHeads();
-	void drawTextAboveEnemy(std::shared_ptr<EnemyPlayer> enemy);
-	void drawTextAboveBot(std::shared_ptr<BotPlayer> enemy);
+	void drawTextAbovePlayer(PlayerObject& playerObject, std::wstring name);
 
 	physx::PxRigidActor* m_ground = nullptr;
 

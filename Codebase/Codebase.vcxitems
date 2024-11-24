@@ -18,6 +18,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Entities\MineralMagnet.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Entities\NuclearBomb.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Platform\Client\I_ServerConnection.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Platform\Server\BotConnection.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Platform\Utility\NetworkHelper.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\PlayerClient\I_PlayerEvents.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\PlayerClient\PlayerObject.h" />
@@ -226,11 +227,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\filesystemHelper.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\fstreamLib.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\IO\Controls.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\IO\DualSense.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\IO\GamePadButton.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\IO\GamePadHandler.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\IO\IOHandler.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\IO\JoyShock.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Engine\Client\GameServerConnection.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Engine\NetworkObjectSystem\NetworkIdGenerator.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Platform\Client\I_ServerConnectionCallback.h" />
@@ -324,6 +323,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\MineralMagnet.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\NuclearBomb.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\LobbyManager.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Platform\Server\BotConnection.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\PlayerClient\PlayerObject.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\ResourceRepository\AudioRepository.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Audio\AudioBuffer.cpp" />
@@ -506,10 +506,8 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Utility\Event\EventManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Utility\FbxLoader\FbxLoader.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Utility\IO\Controls.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Source\Utility\IO\DualSense.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Utility\IO\GamePadHandler.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Utility\IO\IOHandler.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Source\Utility\IO\JoyShock.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Engine\Client\GameServerConnection.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Engine\NetworkObjectSystem\NetworkIdGenerator.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Platform\Utility\DataStream.cpp" />

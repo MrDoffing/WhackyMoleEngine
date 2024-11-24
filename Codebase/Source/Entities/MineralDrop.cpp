@@ -25,9 +25,9 @@ MineralDrop::MineralDrop() : GameObject(Identifier::GetClassID<MineralDrop>(), P
 	m_mesh.load("Bag.fbx");
 	m_mesh.setColor(float3(1000.f, 1000.f, 0.f));
 
-	// Setup hitbox
-	attachBox(float3(), DirectX::SimpleMath::Quaternion(), float3(0.3f, 0.3f, 0.3f), float3(0.5f, 0.5f, 0.5f));
-	setMass(10.0f);
+	//// Setup hitbox
+	//attachBox(float3(), DirectX::SimpleMath::Quaternion(), float3(0.3f, 0.3f, 0.3f), float3(0.5f, 0.5f, 0.5f));
+	//setMass(10.0f);
 
 	m_sound_pickup.setSound("bagPickup");
 }

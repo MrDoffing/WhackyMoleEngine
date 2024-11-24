@@ -13,26 +13,19 @@ GP::GP()
 void GP::updateVibrations(double dt)
 {
 	if (m_grappleVibration)
-	{
 		m_gamePad->SetVibration(m_playerNumber, m_grappleHeavy * m_vibrationIntensity, m_grappleLight * m_vibrationIntensity);
-		m_dualSenseController->setVibration(m_grappleHeavy * m_vibrationIntensity, m_grappleLight * m_vibrationIntensity);
-	}
+
 	else
-	{
 		m_gamePad->SetVibration(m_playerNumber, 0.0f, 0.0f);
-		m_dualSenseController->setVibration(0.0f, 0.0f);
-	}
 
 	if (m_landingVibration)
 	{
 		m_gamePad->SetVibration(m_playerNumber, m_landingHeavy * m_vibrationIntensity, m_landingLight * m_vibrationIntensity);
-		m_dualSenseController->setVibration(m_landingHeavy * m_vibrationIntensity, m_landingLight * m_vibrationIntensity);
 		if (m_landingVibrationTimer > m_landingDuration)
 		{
 			m_landingVibration = false;
 			m_landingVibrationTimer = 0.0;
 			m_gamePad->SetVibration(m_playerNumber, 0.0f, 0.0f);
-			m_dualSenseController->setVibration(0.0f, 0.0f);
 		}
 		m_landingVibrationTimer += dt;
 	}
@@ -40,13 +33,11 @@ void GP::updateVibrations(double dt)
 	if (m_digVibration)
 	{
 		m_gamePad->SetVibration(m_playerNumber, m_digHeavy * m_vibrationIntensity, m_digLight * m_vibrationIntensity);
-		m_dualSenseController->setVibration(m_digHeavy * m_vibrationIntensity, m_digLight * m_vibrationIntensity);
 		if (m_digVibrationTimer > m_digDuration)
 		{
 			m_digVibration = false;
 			m_digVibrationTimer = 0.0;
 			m_gamePad->SetVibration(m_playerNumber, 0.0f, 0.0f);
-			m_dualSenseController->setVibration(0.0f, 0.0f);
 		}
 		m_digVibrationTimer += dt;
 	}
@@ -54,13 +45,11 @@ void GP::updateVibrations(double dt)
 	if (m_mineralVibration)
 	{
 		m_gamePad->SetVibration(m_playerNumber, m_mineralHitHeavy * m_vibrationIntensity, m_mineralHitLight * m_vibrationIntensity);
-		m_dualSenseController->setVibration(m_mineralHitHeavy * m_vibrationIntensity, m_mineralHitLight * m_vibrationIntensity);
 		if (m_mineralVibrationTimer > m_mineralHitDuration)
 		{
 			m_mineralVibration = false;
 			m_mineralVibrationTimer = 0.0;
 			m_gamePad->SetVibration(m_playerNumber, 0.0f, 0.0f);
-			m_dualSenseController->setVibration(0.0f, 0.0f);
 		}
 		m_mineralVibrationTimer += dt;
 	}
@@ -68,13 +57,11 @@ void GP::updateVibrations(double dt)
 	if (m_bombFuseVibration)
 	{
 		m_gamePad->SetVibration(m_playerNumber, m_bombFuseHeavy * m_vibrationIntensity, m_bombFuseLight * m_vibrationIntensity);
-		m_dualSenseController->setVibration(m_bombFuseHeavy * m_vibrationIntensity, m_bombFuseLight * m_vibrationIntensity);
 		if (m_bombFuseVibrationTimer > m_bombFuseDuration)
 		{
 			m_bombFuseVibration = false;
 			m_bombFuseVibrationTimer = 0.0;
 			m_gamePad->SetVibration(m_playerNumber, 0.0f, 0.0f);
-			m_dualSenseController->setVibration(0.0f, 0.0f);
 		}
 		m_bombFuseVibrationTimer += dt;
 	}
@@ -82,13 +69,11 @@ void GP::updateVibrations(double dt)
 	if (m_bombVibration)
 	{
 		m_gamePad->SetVibration(m_playerNumber, m_bombHeavy * m_vibrationIntensity, m_bombLight * m_vibrationIntensity);
-		m_dualSenseController->setVibration(m_bombHeavy * m_vibrationIntensity, m_bombLight * m_vibrationIntensity);
 		if (m_bombVibrationTimer > m_bombDuration)
 		{
 			m_bombVibration = false;
 			m_bombVibrationTimer = 0.0;
 			m_gamePad->SetVibration(m_playerNumber, 0.0f, 0.0f);
-			m_dualSenseController->setVibration(0.0f, 0.0f);
 		}
 		m_bombVibrationTimer += dt;
 	}
@@ -103,19 +88,7 @@ void GP::initialize()
 {
 	//Xbox
 	m_gamePad = std::make_unique<DirectX::GamePad>(DirectX::GamePad());
-
-	//Switch/DS4
-	m_joyShockController = std::make_unique<JoyShock>();
-
-	//DS5
-	m_dualSenseController = std::make_unique<DualSense>();
-
-	if (m_dualSenseController->connected())
-		m_controllerType = ControllerType::DS5;
-	else if (!(m_joyShockController->getControllerType() == ControllerType::NONE))
-		m_controllerType = m_joyShockController->getControllerType();
-	else
-		m_controllerType = ControllerType::XBOX;
+	m_controllerType = ControllerType::XBOX;
 }
 
 void GP::update(double dt)
@@ -133,20 +106,14 @@ void GP::update(double dt)
 			m_playerNumber = 3;
 	}
 
-	if (m_controllerType == ControllerType::DS5)
-		m_dualSenseController->update(dt);
-	else if (m_controllerType == ControllerType::DS4 || m_controllerType == ControllerType::JOY_CON || m_controllerType == ControllerType::SWITCH_PRO)
-		m_joyShockController->update();
-	else
-	{
-		m_gamePadState = m_gamePad->GetState(m_playerNumber);
-		if (m_gamePadState.IsConnected())
-		{
-			m_gamePadTracker.Update(m_gamePadState);
 
-			if (Controls::usingGamePad())
-				m_controllerType = ControllerType::XBOX;
-		}
+	m_gamePadState = m_gamePad->GetState(m_playerNumber);
+	if (m_gamePadState.IsConnected())
+	{
+		m_gamePadTracker.Update(m_gamePadState);
+
+		if (Controls::usingGamePad())
+			m_controllerType = ControllerType::XBOX;
 	}
 
 	if (Controls::usingGamePad())
@@ -171,12 +138,6 @@ void GP::update(double dt)
 
 bool GP::gamePadPressed(GamePadButton button)
 {
-	if (m_dualSenseController->buttonPressed(button))
-		return true;
-
-	if (m_joyShockController->buttonPressed(button))
-		return true;
-
 	switch (button)
 	{
 	case A:
@@ -219,12 +180,6 @@ bool GP::gamePadPressed(GamePadButton button)
 
 bool GP::gamePadReleased(GamePadButton button)
 {
-	if (m_dualSenseController->buttonReleased(button))
-		return true;
-
-	if (m_joyShockController->buttonReleased(button))
-		return true;
-
 	switch (button)
 	{
 	case A:
@@ -267,12 +222,6 @@ bool GP::gamePadReleased(GamePadButton button)
 
 bool GP::gamePadDown(GamePadButton button)
 {
-	if (m_dualSenseController->buttonDown(button))
-		return true;
-
-	if (m_joyShockController->buttonDown(button))
-		return true;
-
 	switch (button)
 	{
 	case A:
@@ -315,12 +264,6 @@ bool GP::gamePadDown(GamePadButton button)
 
 bool GP::gamePadUp(GamePadButton button)
 {
-	if (m_dualSenseController->buttonUp(button))
-		return true;
-
-	if (m_joyShockController->buttonUp(button))
-		return true;
-
 	switch (button)
 	{
 	case A:
@@ -363,50 +306,22 @@ bool GP::gamePadUp(GamePadButton button)
 
 float GP::leftStickX()
 {
-	if (m_controllerType == ControllerType::DS5)
-		return m_dualSenseController->lsX();
-	else if (m_controllerType == ControllerType::DS4 || m_controllerType == ControllerType::JOY_CON || m_controllerType == ControllerType::SWITCH_PRO)
-		return m_joyShockController->lsX();
-	else
-		return m_gamePadState.thumbSticks.leftX;
-
-	return 0.0f;
+	return m_gamePadState.thumbSticks.leftX;
 }
 
 float GP::leftStickY()
 {
-	if (m_controllerType == ControllerType::DS5)
-		return m_dualSenseController->lsY();
-	else if (m_controllerType == ControllerType::DS4 || m_controllerType == ControllerType::JOY_CON || m_controllerType == ControllerType::SWITCH_PRO)
-		return m_joyShockController->lsY();
-	else
-		return m_gamePadState.thumbSticks.leftY;
-
-	return 0.0f;
+	return m_gamePadState.thumbSticks.leftY;
 }
 
 float GP::rightStickX()
 {
-	if (m_controllerType == ControllerType::DS5)
-		return m_dualSenseController->rsX();
-	else if (m_controllerType == ControllerType::DS4 || m_controllerType == ControllerType::JOY_CON || m_controllerType == ControllerType::SWITCH_PRO)
-		return m_joyShockController->rsX();
-	else
-		return m_gamePadState.thumbSticks.rightX;
-
-	return 0.0f;
+	return m_gamePadState.thumbSticks.rightX;
 }
 
 float GP::rightStickY()
 {
-	if (m_controllerType == ControllerType::DS5)
-		return m_dualSenseController->rsY();
-	else if (m_controllerType == ControllerType::DS4 || m_controllerType == ControllerType::JOY_CON || m_controllerType == ControllerType::SWITCH_PRO)
-		return m_joyShockController->rsY();
-	else
-		return m_gamePadState.thumbSticks.rightY;
-
-	return 0.0f;
+	return m_gamePadState.thumbSticks.rightY;
 }
 
 void GP::setVibrationIntensity(float value)
@@ -432,13 +347,11 @@ float GP::getControllerSensitivity()
 void GP::startDigVibration()
 {
 	m_digVibration = true;
-	m_dualSenseController->digTrigger();
 }
 
 void GP::startMineralVibration()
 {
 	m_mineralVibration = true;
-	m_dualSenseController->digTrigger();
 }
 
 void GP::startBombVibration(float distance)
@@ -455,7 +368,6 @@ void GP::startBombVibration(float distance)
 void GP::startBombFuseVibration()
 {
 	m_bombFuseVibration = true;
-	m_dualSenseController->fuseTrigger();
 }
 
 void GP::startLandingVibration()

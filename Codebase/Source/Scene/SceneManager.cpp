@@ -370,13 +370,15 @@ void SceneManager::drawUI_textAboveHeads()
 {
 	Camera& camera = Graphics::getInstance()->getActiveCamera();
 	// enemy player within radius
-	const std::vector<std::shared_ptr<EnemyPlayer>>* enemies = m_scene.getGameObjects<EnemyPlayer>();
-	if (enemies) {
-		for (size_t i = 0; i < enemies->size(); i++)
-		{
-			float distance = (enemies->at(i)->getPosition() - camera.getPosition()).Length();
+	const std::vector<std::shared_ptr<PlayerState>>& playerStates = *m_scene.getGameObjects<PlayerState>();
+	for (auto& playerState : playerStates)
+	{
+		PlayerObject* playerObject = playerState->getPlayerObject();
+		bool isLocalPlayer = (Network::getInstance()->getClientId() == playerObject->getClientId());
+		if (playerObject && !isLocalPlayer) {
+			float distance = (playerObject->getPosition() - camera.getPosition()).Length();
 			float3 rayPoint = camera.getPosition();
-			float3 rayDir = enemies->at(i)->getPosition() - rayPoint;
+			float3 rayDir = playerObject->getPosition() - rayPoint;
 			rayDir.Normalize();
 			float3 intersectionPoint, intersectionNormal;
 			float rayLength = distance;
@@ -384,38 +386,18 @@ void SceneManager::drawUI_textAboveHeads()
 			if (occluded)
 				continue;
 			if (distance < m_hoveringText_visibleRadius) // is withing radius and not occluded
-				drawTextAboveEnemy(enemies->at(i));
+				drawTextAbovePlayer(*playerObject, playerState->getData().name);
 			float planeMappedDistance = tan(acos(rayDir.Dot(camera.getForward()))) * distance; // distance to target on plane
 			if (planeMappedDistance < m_hoveringText_lookAtVisibilityThreshold) // is looking at 
-				drawTextAboveEnemy(enemies->at(i));
+				drawTextAbovePlayer(*playerObject, playerState->getData().name);
 		}
 	}
-
-	// bot player within radius
-	const std::vector<std::shared_ptr<BotPlayer>>* bots = m_scene.getGameObjects<BotPlayer>();
-	for (size_t i = 0; i < bots->size(); i++)
-	{
-		float distance = (bots->at(i)->getPosition() - camera.getPosition()).Length();
-		float3 rayPoint = camera.getPosition();
-		float3 rayDir = bots->at(i)->getPosition() - rayPoint;
-		rayDir.Normalize();
-		float3 intersectionPoint, intersectionNormal;
-		float rayLength = distance;
-		bool occluded = m_scene.m_mc->raycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal) && rayLength < distance;
-		if (occluded)
-			continue;
-		if (distance < m_hoveringText_visibleRadius) // is withing radius and not occluded
-			drawTextAboveBot(bots->at(i));
-		float planeMappedDistance = tan(acos(rayDir.Dot(camera.getForward()))) * distance; // distance to target on plane
-		if (planeMappedDistance < m_hoveringText_lookAtVisibilityThreshold) // is looking at 
-			drawTextAboveBot(bots->at(i));
-	}
 }
 
-void SceneManager::drawTextAboveEnemy(std::shared_ptr<EnemyPlayer> enemy)
+void SceneManager::drawTextAbovePlayer(PlayerObject& playerObject, std::wstring name)
 {
 	Camera& camera = Graphics::getInstance()->getActiveCamera();
-	float3 position = enemy->getPosition() + float3::Transform(m_hoveringText_offset, enemy->getRotationMatrix()) * 1;
+	float3 position = playerObject.getPosition() + float3::Transform(m_hoveringText_offset, playerObject.getRotationMatrix()) * 1;
 	float distance = (position - camera.getPosition()).Length();
 	// transform to screen coord
 	float4x4 viewMat = Graphics::getInstance()->getActiveCamera().getViewMatrix();
@@ -431,31 +413,7 @@ void SceneManager::drawTextAboveEnemy(std::shared_ptr<EnemyPlayer> enemy)
 		float scale = Clamp<float>(distance, m_hoveringText_distanceRange.x, m_hoveringText_distanceRange.y);
 		scale = Map(scale, m_hoveringText_distanceRange.x, m_hoveringText_distanceRange.y, m_hoveringText_scaleRange.y, m_hoveringText_scaleRange.x);
 		m_UI_hoveringPlayerName->setScale(scale);
-		m_UI_hoveringPlayerName->setText(enemy->getPlayerName());
-		m_UI_hoveringPlayerName->render();
-	}
-}
-
-void SceneManager::drawTextAboveBot(std::shared_ptr<BotPlayer> bot)
-{
-	Camera& camera = Graphics::getInstance()->getActiveCamera();
-	float3 position = bot->getPosition() + float3::Transform(m_hoveringText_offset_bot, bot->getRotationMatrix()) * 1;
-	float distance = (position - camera.getPosition()).Length();
-	// transform to screen coord
-	float4x4 viewMat = Graphics::getInstance()->getActiveCamera().getViewMatrix();
-	float4x4 perspectiveMat = Graphics::getInstance()->getActiveCamera().getPerspectiveMatrix();
-	float4 hPos = float4::Transform(float4(position.x, position.y, position.z, 1), perspectiveMat);
-	if (hPos.w > 0)
-	{
-		hPos /= hPos.w;
-		float2 uv = float2(Map(hPos.x, -1, 1, 0, 1), 1 - Map(hPos.y, -1, 1, 0, 1)); // transform [-1, 1] -> [0, 1]
-		float2 fSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
-		float2 screenCoord = uv * fSize;
-		m_UI_hoveringPlayerName->setTranslation(screenCoord.x, screenCoord.y);
-		float scale = Clamp<float>(distance, m_hoveringText_distanceRange.x, m_hoveringText_distanceRange.y);
-		scale = Map(scale, m_hoveringText_distanceRange.x, m_hoveringText_distanceRange.y, m_hoveringText_scaleRange.y, m_hoveringText_scaleRange.x);
-		m_UI_hoveringPlayerName->setScale(scale);
-		m_UI_hoveringPlayerName->setText(toWideString(bot->getName()));
+		m_UI_hoveringPlayerName->setText(name);
 		m_UI_hoveringPlayerName->render();
 	}
 }
@@ -672,6 +630,40 @@ void SceneManager::createCave()
 			size_t wormCount = lobbySettings.wormCount * playerCount;
 			createWorms(wormCount);
 		}
+		// Create bots if host
+		if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Host) {
+			const std::vector<std::shared_ptr<GameClientConnection>>& connections = Network::getInstance()->getGameServer()->getClients();
+			size_t playerIndex = 0;
+			for (auto connection : connections)
+			{
+				bool isBot = (connection->getConnection()->getConnectorType() == ConnectorType::Bot);
+				if (isBot) {
+					// find free lobby bot
+					const LobbyManager::LobbyPlayerInfo* lobbyPlayerRef = nullptr;
+					size_t lobbySlotIndex = 0;
+					for (size_t i = playerIndex; i < players.size(); i++)
+					{
+						const LobbyManager::LobbyPlayerInfo& lobbyPlayer = players[i];
+						if (lobbyPlayer.m_isBot) {
+							lobbyPlayerRef = &lobbyPlayer;
+							lobbySlotIndex = i;
+							playerIndex = i + 1; // next loop will start at next player
+							break;
+						}
+					}
+					if (lobbyPlayerRef) {
+						// create bot
+						std::shared_ptr<BotPlayer> bot = std::make_shared<BotPlayer>(*lobbyPlayerRef, connection->getClientId());
+						m_scene.addGameObject(bot);
+						bot->setPosition(m_scene.m_mc->getPlayerSpawnPositions()[lobbySlotIndex % m_scene.m_mc->getPlayerSpawnPositions().size()]); // pick random spawn location
+					}
+					else {
+						// should not occur
+						LOG_ERROR("Failed creating bot for match!");
+					}
+				}
+			}
+		}
 
 		m_caveCreated = false;
 		m_syncedCaveCreated = true;
@@ -884,11 +876,19 @@ void SceneManager::createBots(size_t count)
 	for (size_t i = 0; i < count; i++)
 	{
 		ClientID clientId = clientIdCounter++;
-		std::string name = "Bot " + std::to_string(i);
-		float3 color = teamColors.m_colorList[(i + 1) % teamColors.nrOfColors];
-		std::shared_ptr<BotPlayer> bot = std::make_shared<BotPlayer>(clientId, name, color);
+		std::wstring name = L"Bot " + std::to_wstring(i);
+		int teamIndex = i + 1;
+
+		LobbyManager::LobbyPlayerInfo botInfo;
+		botInfo.m_name = name;
+		botInfo.m_steamId = k_steamIDNil;
+		botInfo.m_isBot = true;
+		botInfo.m_readyState = true;
+		botInfo.setTeam(teamIndex);
+
+		std::shared_ptr<BotPlayer> bot = std::make_shared<BotPlayer>(botInfo, clientId);
 		m_scene.addGameObject(bot);
-		bot->setPosition(m_scene.m_mc->getPlayerSpawnPositions()[rand() % m_scene.m_mc->getPlayerSpawnPositions().size()]); // pick random spawn location
+		bot->setPosition(m_scene.m_mc->getPlayerSpawnPositions()[teamIndex % m_scene.m_mc->getPlayerSpawnPositions().size()]); // pick random spawn location
 	}
 }
 

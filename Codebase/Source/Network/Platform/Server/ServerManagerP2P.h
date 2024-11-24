@@ -1,6 +1,5 @@
 #pragma once
 #include "I_Connection.h"
-//#include "NetworkUtility.h"
 
 #include "steam_gameserver.h"
 #include "isteamnetworking.h"
@@ -10,6 +9,7 @@
 class ServerManagerP2P
 {
 private:
+	bool m_isInitialized = false;
 	CSteamID m_steamId = k_steamIDNil;
 
 	HSteamListenSocket m_hListener = k_HSteamListenSocket_Invalid;
@@ -37,10 +37,12 @@ public:
 
 	void update(double dt);
 
-	void disconnectAll();
-
 	bool initialize();
 	void shutdown();
+
+	void disconnectAll();
+
+	void addBot();
 
 	void imguiNetworkStats();
 

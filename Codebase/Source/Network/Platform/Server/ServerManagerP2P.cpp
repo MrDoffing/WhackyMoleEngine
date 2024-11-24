@@ -2,6 +2,7 @@
 #include "ServerManagerP2P.h"
 #include "ClientConnection.h"
 #include "HostConnection.h"
+#include "BotConnection.h"
 #include "NetworkHelper.h"
 
 bool ServerManagerP2P::findClient(CSteamID clientId, std::shared_ptr<I_Connection>& client) const
@@ -188,34 +189,56 @@ void ServerManagerP2P::disconnectAll()
 
 bool ServerManagerP2P::initialize()
 {
-	// Initialize the peer to peer connection process.
-	SteamNetworkingUtils()->InitRelayNetworkAccess(); // TODO move to earlier place. Not useful to call this late.
+	if (!m_isInitialized) {
+		m_isInitialized = true;
+		// Initialize the peer to peer connection process.
+		SteamNetworkingUtils()->InitRelayNetworkAccess(); // TODO move to earlier place. Not useful to call this late.
 
-	m_steamId = SteamUser()->GetSteamID();
+		m_steamId = SteamUser()->GetSteamID();
 
-	// Setup listen socket
-	SteamNetworkingIPAddr addr;
-	addr.SetIPv4(INADDR_ANY, SERVER_PORT); // binds to local port
-	m_hListener = SteamNetworkingSockets()->CreateListenSocketP2P(0, 0, nullptr);
+		// Setup listen socket
+		SteamNetworkingIPAddr addr;
+		addr.SetIPv4(INADDR_ANY, SERVER_PORT); // binds to local port
+		m_hListener = SteamNetworkingSockets()->CreateListenSocketP2P(0, 0, nullptr);
 
-	// create host connection
-	std::shared_ptr<HostConnection> hostConnection = std::make_shared<HostConnection>(m_steamId);
-	addClient(hostConnection);
-
+		// create host connection
+		std::shared_ptr<HostConnection> hostConnection = std::make_shared<HostConnection>(m_steamId);
+		addClient(hostConnection);
+	}
 	return true;
 }
 
 void ServerManagerP2P::shutdown()
 {
-	disconnectAll();
+	if (m_isInitialized) {
+		m_isInitialized = false;
 
-	SteamNetworkingSockets()->CloseListenSocket(m_hListener);
-	m_hListener = k_HSteamListenSocket_Invalid;
+		disconnectAll();
 
-	//SteamGameServer()->LogOff();
+		// Work around for crash
+		if (SteamNetworkingSockets() == nullptr)
+		{
+			ErrorLogger::logError("SteamNetworkingSockets was nullptr");
+		}
+		else
+		{
+			SteamNetworkingSockets()->CloseListenSocket(m_hListener);
+		}
+		m_hListener = k_HSteamListenSocket_Invalid;
 
-	// Shutdown the SteamAPI
-	//SteamGameServer_Shutdown();
+		//SteamGameServer()->LogOff();
+
+		// Shutdown the SteamAPI
+		//SteamGameServer_Shutdown();
+	}
+}
+
+void ServerManagerP2P::addBot()
+{
+	// create host connection
+	CSteamID steamId = k_steamIDNil;
+	std::shared_ptr<BotConnection> botConnection = std::make_shared<BotConnection>(steamId);
+	addClient(botConnection);
 }
 
 void ServerManagerP2P::imguiNetworkStats()
@@ -278,5 +301,5 @@ ServerManagerP2P::ServerManagerP2P()
 
 ServerManagerP2P::~ServerManagerP2P()
 {
-	shutdown();
+
 }

@@ -139,6 +139,7 @@ private:
 	MCVoxel getTerrainPixel(int x, int y, int z) const;
 	MCVoxel getTerrainPixel(float3 pos) const;
 
+	float translateWorldLengthToDataSpace(float worldLength) const;
 	float3 translateWorldToDataSpace(float3 worldPos) const;
 	float3 translateWorldToLocalSpace(float3 worldPos) const;
 	float3 translateDataToWorldSpace(int3 dataIdx) const;

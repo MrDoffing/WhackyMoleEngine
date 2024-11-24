@@ -1,6 +1,5 @@
 #pragma once
-#include "DualSense.h"
-#include "JoyShock.h"
+#include "GamePadButton.h"
 
 class GP
 {
@@ -13,12 +12,6 @@ private:
 	std::unique_ptr<DirectX::GamePad> m_gamePad;
 	DirectX::GamePad::State m_gamePadState;
 	DirectX::GamePad::ButtonStateTracker m_gamePadTracker;
-
-	// DualSense (PS5) controller
-	std::unique_ptr<DualSense> m_dualSenseController;
-
-	// Switch/DS4 controller
-	std::unique_ptr<JoyShock> m_joyShockController;
 
 	float m_controllerSensitivity = 1.0f;
 

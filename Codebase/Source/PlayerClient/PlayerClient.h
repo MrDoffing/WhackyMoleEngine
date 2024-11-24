@@ -124,7 +124,7 @@ private:
 	float m_mineralCollection = 0.f;
 
 	// Private event functions
-	void sendHealthFeedback();
+	void sendHealthFeedback(float healthChanged);
 	void sendMineralsToHUD();
 	void onEvent(const Event* e);
 

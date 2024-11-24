@@ -20,11 +20,9 @@ private:
 	float lastY = 0.f;
 
 	//DrawableMesh m_mesh_character;
-	std::wstring m_name = L"NameUndefined"; // Holds enemy player name
 	float3 m_dir; //Dont think we need this here
 	float3 m_color;
 	float m_scale;
-	float m_health = 0.f;
 
 	MineralDepositEffect m_depositEffect;
 
@@ -69,6 +67,14 @@ private:
 
 	void initMineralBagParticleSystem();
 
+	void setTeammate(bool state);
+	void setDig(bool state);
+	void startGrapple(bool state, float3 pos, float3 dir);
+	void stopGrapple(bool state);
+	void lerpToPos(float3 pos);
+	void setTargetRotation(Quaternion rotation);
+	void setAnimation(NetShared::AnimationEvent animation);
+
 	//AnimationMapping 
 	std::map<NetShared::AnimationEvent::AnimationType, int> netAnimEnumToId;
 	void setUpAnimationIds();
@@ -83,7 +89,7 @@ private:
 	void onHealthChanged(float previousHealth) override;
 	void onBagChanged(int previousBag)  override {}
 	void onBankChanged(int previousBank) override {}
-	void onDeath() override {}
+	void onDeath() override;
 	void onRespawn() override {}
 	void onRegenerate(bool isStarting) override {}
 
@@ -91,31 +97,9 @@ public:
 	EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health, bool isTeammate);
 	~EnemyPlayer();
 	
+	DirectX::BoundingBox getLocalBoundingBox() const override;
+
 	void onPlayerStateMessage(PlayerStateMessage messageType, DataStream& message) override;
 
-	void setDig(bool state);
-	void startGrapple(bool state, float3 pos, float3 dir);
-	void stopGrapple(bool state);
-	void setTeammate(bool state);
-	bool isTeammate() const;
-	void setDepositing(bool state);
-	void setDepositTarget(float3 target);
-
-	void lerpToPos(float3 pos);
-	void setTargetRotation(Quaternion rotation);
-	void jumpToPos(float3 pos);
-
-	void setAnimation(NetShared::AnimationEvent animation);
-
-	void startDigAnimation();
-
-	void takeDamage(float newHealth, float distanceToPlayer);
-	void takeDamage(float damage);
-
 	void initialize(Scene* sc);
-
-	DirectX::BoundingBox getLocalBoundingBox() const override;
-	void setColor(float3 color);
-	float3 getColor() const;
-	std::wstring getPlayerName() const;
 };

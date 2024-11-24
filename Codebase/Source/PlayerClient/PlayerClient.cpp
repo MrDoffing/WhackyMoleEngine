@@ -90,28 +90,18 @@ void PlayerClient::_draw(const float4x4& matrix)
 }
 
 // Whenever player health gets changed we have to send out that information 
-void PlayerClient::sendHealthFeedback()
+void PlayerClient::sendHealthFeedback(float healthChanged)
 {
-	//// If player took damage, send feedback to the user
-	//if (this->m_currentHealth > Network::getInstance()->m_playerHealth)
-	//{
-	//	m_takeDamageSound.play();
-	//	RenderDamageFlashEvent event;
-	//	event.dispatch();
-
-	//	m_regenTimer = 0.0;
-	//}
-	//// Set health and send event to update the HUD
-	//this->m_currentHealth = Network::getInstance()->m_playerHealth;
-	//DelegatePlayerHealthEvent event;
-	//event.currentHealth = this->m_currentHealth;
-	//event.maxHealth = m_maxHealth;
-	//event.dispatch();
-
+	// Brief flash when taking damage. Scales with health lost at once
+	if (healthChanged < 0.f)
 	{
+		m_takeDamageSound.play();
 		RenderDamageFlashEvent event;
+		event.healthChanged = healthChanged;
 		event.dispatch();
 	}
+
+	// Persistent border while injured. Scales with health missing
 	{
 		DelegatePlayerHealthEvent event;
 		event.currentHealth = getHealth();
@@ -211,8 +201,9 @@ void PlayerClient::initPhysicsFilter()
 {
 	auto actor = m_characterController->getActor();
 	const physx::PxU32 numShapes = actor->getNbShapes();	// Should be one, but not taking more chances
-	physx::PxShape** shapes = (physx::PxShape**)malloc(sizeof(physx::PxShape*) * numShapes);
-	actor->getShapes(shapes, numShapes);
+	std::vector<physx::PxShape*> shapes;
+	shapes.resize(numShapes);
+	actor->getShapes(shapes.data(), numShapes);
 
 	physx::PxFilterData filterData;
 	filterData.word2 = 1;
@@ -221,7 +212,6 @@ void PlayerClient::initPhysicsFilter()
 		physx::PxShape* shape = shapes[i];
 		shape->setSimulationFilterData(filterData);
 	}
-	free(shapes);
 }
 
 void PlayerClient::onInitilization()
@@ -271,6 +261,8 @@ void PlayerClient::onInitilization()
 	//m_meleeTool = CreateMeleeTool(MeleeToolType::Drill);
 	m_meleeTool->link(getScene());
 	m_meleeTool->onInitilization();
+
+	sendHealthFeedback(0);	// init health UI
 
 	m_laserCannon = static_cast<LaserCannon*>(getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Laser, getPosition()).get());
 	m_laserCannon->init(m_playerId);
@@ -904,7 +896,8 @@ bool PlayerClient::isJumping() const
 
 void PlayerClient::onHealthChanged(float previousHealth)
 {
-	sendHealthFeedback();
+	const float healthChanged = getHealth() - previousHealth;
+	sendHealthFeedback(healthChanged);
 }
 
 void PlayerClient::onBagChanged(int previousBag)

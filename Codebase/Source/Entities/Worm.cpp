@@ -257,21 +257,24 @@ void Worm::evaluateGoal()
 	for (auto playerState : playerStates) {
 		if (playerState->isInitialized()) {
 			PlayerObject* playerObj = playerState->getPlayerObject();
-			float3 position = playerObj->getPosition();
-			float distance = (position - getPosition()).Length();
-			float3 groundPosition;
-			bool validPosition = (m_state == WormState::HuntingPlayer ?
-				true :
-				onReachablePosition(position, groundPosition));
-			if (validPosition)
-			{
-				int mineralCount = playerObj->getBagScore();
-				float score = calcScore(position, mineralCount);
-				if (score != -1 && score > bestScore)
+			bool isNonBot = !playerObj->hasTag(Taggable::Tag_IsBot);
+			if (isNonBot) {
+				float3 position = playerObj->getPosition();
+				float distance = (position - getPosition()).Length();
+				float3 groundPosition;
+				bool validPosition = (m_state == WormState::HuntingPlayer ?
+					true :
+					onReachablePosition(position, groundPosition));
+				if (validPosition)
 				{
-					bestScore = score;
-					desiredWormState = WormState::HuntingPlayer;
-					targetPlayer = playerObj;
+					int mineralCount = playerObj->getBagScore();
+					float score = calcScore(position, mineralCount);
+					if (score != -1 && score > bestScore)
+					{
+						bestScore = score;
+						desiredWormState = WormState::HuntingPlayer;
+						targetPlayer = playerObj;
+					}
 				}
 			}
 		}
@@ -1174,7 +1177,8 @@ void Worm::aggroOnPlayer(ClientID clientId)
 	for (auto playerState : playerStates) {
 		if (playerState->isInitialized()) {
 			PlayerObject* player = playerState->getPlayerObject();
-			if (player->getClientId() == clientId)
+			bool isNonBot = !player->hasTag(Taggable::Tag_IsBot);
+			if (isNonBot && player->getClientId() == clientId)
 			{
 				changeState_player(player);
 				m_aggro = true;

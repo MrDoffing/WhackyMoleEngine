@@ -8,6 +8,7 @@ public:
 		Tag_Hitable,
 		Tag_IconDrawable,
 		Tag_NotSticky,
+		Tag_IsBot,
 		Tag_TerrainCollision,
 		NrOfTags
 	};

@@ -88,6 +88,7 @@ void ClientConnection::disconnect()
 }
 
 ClientConnection::ClientConnection(CSteamID id, HSteamNetConnection hConn) :
+	I_Connection(ConnectorType::Client),
 	m_clientId(I_Connection::CreateClientID()),
 	m_steamId(id),
 	m_hConn(hConn),

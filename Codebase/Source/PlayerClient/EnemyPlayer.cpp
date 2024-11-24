@@ -102,14 +102,12 @@ EnemyPlayer::EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 po
 
 	I_PlayerForwarder::setPlayerInterface(playerInterface);
 
-	m_name = name;
-	m_targetPos = pos;
+	lerpToPos(pos);
 	this->setPosition(pos);
 	this->setRotation(rot);
 	m_dir = dir;
 	m_color = color;
 	m_scale = 1.0f;
-	m_health = health;
 
 	m_meshMineralBag.setPosition(float3(0.f));
 
@@ -195,16 +193,6 @@ void EnemyPlayer::setDig(bool state)
 	m_digging = state;
 }
 
-void EnemyPlayer::setDepositing(bool state)
-{
-	m_depositEffect.setIfDepositing(state);
-}
-
-void EnemyPlayer::setDepositTarget(float3 target)
-{
-	m_depositEffect.setTarget(target);
-}
-
 void EnemyPlayer::startGrapple(bool state, float3 pos, float3 dir)
 {
 	m_grapplingData.startGrapple = state;
@@ -222,12 +210,6 @@ void EnemyPlayer::lerpToPos(float3 pos)
 	m_targetPos = pos;
 }
 
-void EnemyPlayer::jumpToPos(float3 pos)
-{
-	m_targetPos = pos;
-	this->setPosition(pos);
-}
-
 void EnemyPlayer::setTargetRotation(Quaternion rotation)
 {
 	m_targetRot = rotation;
@@ -240,11 +222,6 @@ void EnemyPlayer::setTeammate(bool state)
 	m_animated_character.getOutline()->setThickness(0.005f);
 	m_animated_character.getOutline()->hideBehindDepth(!state);
 	m_animated_character.getOutline()->setFilledState(false);
-}
-
-bool EnemyPlayer::isTeammate() const
-{
-	return m_isTeammate;
 }
 
 void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
@@ -270,87 +247,6 @@ void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
 	{
 		m_animated_character.setNextAnimation(id, animation.animationSpeed);
 	}
-}
-
-void EnemyPlayer::startDigAnimation()
-{
-	//m_pickaxe.startAnimation(true);
-}
-
-void EnemyPlayer::takeDamage(float newHealth, float distanceToPlayer)
-{
-	if (newHealth < m_health)
-	{
-		//Damage taken
-		AudioController* ac = AudioController::getInstance();
-		Scene* scene = getScene();
-
-		float3 cameraPos = Graphics::getInstance()->getActiveCamera().getPosition();
-		float obstruction = scene->m_mc->measureWallThickness(getPosition(), cameraPos);
-
-		if (newHealth <= 0.f)
-		{
-			m_deathSound.setPosition(getPosition());
-			m_deathSound.play();
-		}
-		else
-		{
-			m_takeDamageSound.setPosition(getPosition());
-			m_takeDamageSound.play();
-
-			//Take damage animation // m_currentAnimation does not get set in playerClient
-			NetShared::AnimationEvent animation;
-			animation.playerId = getClientId();
-			animation.type = NetShared::AnimationEvent::AnimationType::TakeDamage;
-			animation.animationSpeed = 1.0f;
-			setAnimation(animation);
-		}
-
-		//Create damage particles (should work in theory)
-		std::shared_ptr<ParticleSystem> damageParticles = getScene()->createGameObject<ParticleSystem>();
-		damageParticles->setPosition(this->getPosition());
-		damageParticles->loadPreset("playerDamage");
-		damageParticles->burst();
-		damageParticles->markForDeletion();
-	}
-	m_health = newHealth;
-}
-
-void EnemyPlayer::takeDamage(float damage)
-{
-	m_health = max(m_health - damage, 0);
-
-	//Damage taken
-	AudioController* ac = AudioController::getInstance();
-	Scene* scene = getScene();
-
-	float3 cameraPos = Graphics::getInstance()->getActiveCamera().getPosition();
-	float obstruction = scene->m_mc->measureWallThickness(getPosition(), cameraPos);
-
-	if (m_health <= 0.f)
-	{
-		m_deathSound.setPosition(getPosition());
-		m_deathSound.play();
-	}
-	else
-	{
-		m_takeDamageSound.setPosition(getPosition());
-		m_takeDamageSound.play();
-
-		//Take damage animation // m_currentAnimation does not get set in playerClient
-		NetShared::AnimationEvent animation;
-		animation.playerId = getClientId();
-		animation.type = NetShared::AnimationEvent::AnimationType::TakeDamage;
-		animation.animationSpeed = 1.0f;
-		setAnimation(animation);
-	}
-
-	//Create damage particles (should work in theory)
-	std::shared_ptr<ParticleSystem> damageParticles = getScene()->createGameObject<ParticleSystem>();
-	damageParticles->setPosition(this->getPosition());
-	damageParticles->loadPreset("playerDamage");
-	damageParticles->burst();
-	damageParticles->markForDeletion();
 }
 
 void EnemyPlayer::_draw(const float4x4& matrix)
@@ -575,11 +471,11 @@ void EnemyPlayer::_update(double dt)
 	//	// dont something
 
 	// Dead bodies shall not be sticky
-	if (m_health <= 0.f) {
-		Taggable::attachTag(Taggable::Tag_NotSticky);
+	if (isAlive()) {
+		Taggable::removeTag(Taggable::Tag_NotSticky);
 	}
 	else {
-		Taggable::removeTag(Taggable::Tag_NotSticky);
+		Taggable::attachTag(Taggable::Tag_NotSticky);
 	}
 }
 
@@ -588,25 +484,34 @@ DirectX::BoundingBox EnemyPlayer::getLocalBoundingBox() const
 	return DirectX::BoundingBox();
 }
 
-void EnemyPlayer::setColor(float3 color)
-{
-	m_color = color;
-	m_animated_character.setColor(color);
-	m_animated_character.getOutline()->setColor(color);
-}
-
-float3 EnemyPlayer::getColor() const
-{
-	return m_color;
-}
-
-std::wstring EnemyPlayer::getPlayerName() const
-{
-	return m_name;
-}
-
 void EnemyPlayer::onHealthChanged(float previousHealth)
 {
+	float damage = previousHealth - getHealth();
+	if (damage > 0) {
+
+		m_takeDamageSound.setPosition(getPosition());
+		m_takeDamageSound.play();
+
+		//Take damage animation // m_currentAnimation does not get set in playerClient
+		NetShared::AnimationEvent animation;
+		animation.playerId = getClientId();
+		animation.type = NetShared::AnimationEvent::AnimationType::TakeDamage;
+		animation.animationSpeed = 1.0f;
+		setAnimation(animation);
+
+		//Create damage particles
+		std::shared_ptr<ParticleSystem> damageParticles = getScene()->createGameObject<ParticleSystem>();
+		damageParticles->setPosition(this->getPosition());
+		damageParticles->loadPreset("playerDamage");
+		damageParticles->burst();
+		damageParticles->markForDeletion();
+	}
+}
+
+void EnemyPlayer::onDeath()
+{
+	m_deathSound.setPosition(getPosition());
+	m_deathSound.play();
 }
 
 

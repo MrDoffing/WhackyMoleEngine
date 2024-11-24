@@ -37,14 +37,27 @@ void PlayState::onEvent(const Event* e)
 	if (DelegatePlayerHealthEvent::getEventID() == id)
 	{
 		const DelegatePlayerHealthEvent* v = static_cast<const DelegatePlayerHealthEvent*>(e);
-		float percentage = v->currentHealth / v->maxHealth;
+		const float percentage = v->currentHealth / v->maxHealth;
 
-		if (percentage < 1.0f)
-			m_damageEffect.setOpactiy((1.0f - percentage));
-		else
-			m_damageEffect.setOpactiy(0.0f);
-
+		m_damageEffect.setOpactiy(max(1.0f - percentage, 0.f));
 		m_healthBar->setCurrentHealth(v->currentHealth, v->maxHealth);
+	}
+	else if (RenderDamageFlashEvent::getEventID() == id)
+	{
+		if (m_sceneManager.isLoaded() && m_sceneManager->getScene().getPlayer().getHealth() < 100.f)
+		{
+			const RenderDamageFlashEvent* v = static_cast<const RenderDamageFlashEvent*>(e);
+			float healthFlash = -v->healthChanged / 50.f;
+			healthFlash = min(healthFlash, 1.f);
+
+			m_flashCooldown = max(m_flashCooldown, healthFlash);
+			m_damageFlash.setOpactiy(m_flashCooldown);
+		}
+	}
+	else if (HealingEvent::getEventID() == id)
+	{
+		const HealingEvent* v = static_cast<const HealingEvent*>(e);
+		m_healingFlash.setOpactiy(1.2f - v->healthPercentage * 1.25f);
 	}
 	else if (DelegatePlayerInventoryEvent::getEventID() == id)
 	{
@@ -134,19 +147,6 @@ void PlayState::onEvent(const Event* e)
 		const DropAmountEvent* v = static_cast<const DropAmountEvent*>(e);
 
 		m_playerInformation->inventoryChange(v->minerals, 1.0f);
-	}
-	else if (RenderDamageFlashEvent::getEventID() == id)
-	{
-		if (m_sceneManager.isLoaded() && m_sceneManager->getScene().getPlayer().getHealth() < 100.f)
-		{
-			m_flashCooldown = 1.0f;
-			m_damageFlash.setOpactiy(m_flashCooldown);
-		}
-	}
-	else if (HealingEvent::getEventID() == id)
-	{
-		const HealingEvent* v = static_cast<const HealingEvent*>(e);
-		m_healingFlash.setOpactiy(1.2f - v->healthPercentage * 1.25f);
 	}
 	else if (BombCooldownEvent::getEventID() == id)
 	{
@@ -897,7 +897,7 @@ void PlayState::update(double dt)
 			1.f - scene.m_mc->getScannerCooldown(),	// charge
 			scene.m_mc->isScannerActive(),				// isActive
 			scene.m_mc->isWaitingForScannerCooldown());// waiting for full charge
-
+		m_respawnCooldown -= (float)dt;
 		// Update cooldowns for powerups
 		for (size_t i = 0; i < m_powerupEffectStateList.size(); i++) {
 			PowerupEffectUIInfo& powerupInfo = m_powerupEffectStateList[i];

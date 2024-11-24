@@ -85,6 +85,7 @@ struct DropAmountEvent : TypedEvent<DropAmountEvent>
 
 struct RenderDamageFlashEvent : TypedEvent<RenderDamageFlashEvent>
 {
+	float healthChanged = 0.f;
 };
 
 struct HealingEvent : TypedEvent<HealingEvent>

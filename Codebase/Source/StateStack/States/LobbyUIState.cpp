@@ -1388,6 +1388,7 @@ void LobbyUIState::update(double dt)
 	//	m_readyButton->setVisibility(false);
 	//	m_readyButtonSymbol->setVisibility(false);
 	//}
+	m_readyButtonSymbol->setVisibility(Controls::usingGamePad());
 
 	// update local player background
 	updatePlayerBackground(Network::getInstance()->getSteamId());

@@ -21,6 +21,8 @@ private:
 	void onDisconnect(std::shared_ptr<I_Connection> client) override;
 	void onMessage(const std::shared_ptr<I_Connection>& clientConnection, int id, DataStream receivedPacket) override;
 
+	void handleStartMatchEvent();
+
 public:
 	const std::vector<std::shared_ptr<GameClientConnection>>& getClients() const;
 	std::shared_ptr<GameClientConnection> getClient(ClientID clientId) const;

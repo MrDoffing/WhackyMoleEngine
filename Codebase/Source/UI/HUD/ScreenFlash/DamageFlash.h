@@ -7,7 +7,7 @@ private:
 	Microsoft::WRL::ComPtr<ID2D1RadialGradientBrush> m_gradientBrush;
 	Microsoft::WRL::ComPtr<ID2D1GradientStopCollection> m_gradientStops;
 	D2D1_RECT_F m_position;
-	float m_opacity;
+	float m_opacity = 0.f;
 
 	bool m_healing = false;	//Render green flash instead of red
 
