@@ -40,6 +40,8 @@ NuclearBomb::NuclearBomb() : GameObject(Identifier::GetClassID<NuclearBomb>(), P
 	m_explosionSound.setOcclusionMuffle(0.5f, 0.5f);
 	m_explosionSound.setSoundAttenuation(exponentialAttenuation, 0.3f, 5.0f, true, 1.0f, 0.0f, 1.0f, 15.0f);
 
+	m_rubble.setSound("rubble");
+
 	m_color = float3(1);
 
 	Taggable::attachTag(Tag::Tag_Pushable);
@@ -160,9 +162,20 @@ float NuclearBomb::getExplosionDamageByDistance(float blastRadius, float distanc
 
 void NuclearBomb::explode()
 {
+	Scene* scene = SceneItem::getScene();
+
+	// explosion parameters
+	const float3 explosionPosition = getPosition();
+
 	if (!m_haveExploded) // if first explosion 
 	{
-		m_explosionSound.setPosition(getPosition());
+		if (scene->m_mc->getAvgNormTerrainValueInArea(explosionPosition, m_blastRadius) >= m_terrainDamageSoundThreshold)
+		{
+			m_rubble.setPosition(explosionPosition);
+			m_rubble.play();
+		}
+
+		m_explosionSound.setPosition(explosionPosition);
 		m_explosionSound.play();
 
 		setExplosionParticles();
@@ -176,13 +189,6 @@ void NuclearBomb::explode()
 
 	m_ignited = false;
 	m_haveExploded = true;
-
-	//markForDeletion(); // delete object
-
-	Scene* scene = SceneItem::getScene();
-
-	// explosion parameters
-	const float3 explosionPosition = getPosition();
 
 	// Destroy the terrain
 	std::array<float, (UINT8)VoxelSubType::LENGTH> destruction = { 0 };

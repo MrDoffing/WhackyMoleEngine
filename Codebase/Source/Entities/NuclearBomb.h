@@ -4,6 +4,7 @@
 #include "AudioController.h"
 #include "ParticleSystem.h"
 #include "Sound.h"
+#include "SoundEntity.h"
 #include "NetworkUtility.h"
 
 class NuclearBomb : public GameObject
@@ -75,6 +76,9 @@ private:
 
 	// Sounds
 	Sound m_explosionSound;
+	SoundEntity m_rubble;
+
+	const float m_terrainDamageSoundThreshold = 0.1f;
 
 	void updateBuildup(double dt);
 
