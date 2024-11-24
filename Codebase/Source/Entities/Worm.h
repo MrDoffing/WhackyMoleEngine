@@ -248,5 +248,6 @@ public:
 	void aggroOnPlayer(ClientID clientId);
 
 	Worm();
+	~Worm();
 
 };

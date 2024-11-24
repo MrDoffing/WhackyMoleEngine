@@ -1138,6 +1138,11 @@ Worm::Worm() : GameObject(Identifier::GetClassID<Worm>(), PhysicsType::None, fal
 
 }
 
+Worm::~Worm()
+{
+	m_sound_bugHiss.stop();
+}
+
 void Worm::HeadPiece::update(const std::vector<Transformation>& skeleton, size_t i, double dt)
 {
 	mesh.update(dt);
