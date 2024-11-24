@@ -34,6 +34,7 @@ DetonableSticky::DetonableSticky() : GameObject(Identifier::GetClassID<Detonable
 	m_fuse.setPosition(m_fuseOffset);
 	m_fuse.setScale(m_scale);
 
+	m_rubble.setSound("rubble");
 	m_explosionSound.setSound("explosion");
 	m_fuseSound.setSound("fuse");
 
@@ -138,6 +139,12 @@ void DetonableSticky::explode()
 	const float blastRadius = pow(maxBlastVolume * blastPerc * (3.f / 4.f) / 3.1425f, 1.f / 3.f); // invert sphere volume equation
 	const float blastForce = m_blastForce * blastPerc;
 	const float blastKnockback = m_knockbackStrength * blastPerc;
+
+	if (scene->m_mc->getAvgNormTerrainValueInArea(explosionPosition, m_blastRadius) >= m_terrainDamageSoundThreshold)
+	{
+		m_rubble.setPosition(explosionPosition);
+		m_rubble.play();
+	}
 
 	// Destroy the terrain
 	std::array<float, (UINT8)VoxelSubType::LENGTH> destruction = { 0 };
