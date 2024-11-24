@@ -97,7 +97,7 @@ void MineralMagnet::_draw(const float4x4& matrix)
 
 
 
-float3 MineralMagnet::getPullForce(const float3& startPos, const float3& endPos, float radius, const float3& shardPos)
+float3 MineralMagnet::getPullVelocity(const float3& startPos, const float3& endPos, float radius, const float3& shardPos)
 {
 	//float3 forceDir = (startPos - shardPos);
 
@@ -109,17 +109,14 @@ float3 MineralMagnet::getPullForce(const float3& startPos, const float3& endPos,
 
 	//Graphics::getInstance()->debugDraw_line(shardPos, closestPoint, float3(0.0f, 1.0f, 0.0f));
 
-	float3 forceToCenter = closestPoint - shardPos;
-	float disToCenter = forceToCenter.Length();
-	forceToCenter.Normalize();
-	forceToCenter = forceToCenter * (100.0f - Lerp<float>(0.0f, 100.0f, disToCenter / radius));
+	float3 velocityToCenter = closestPoint - shardPos;
 
-	float3 forceToPlayer = startPos - shardPos;
-	forceToPlayer.Normalize();
-	forceToPlayer = forceToPlayer * 10.0f;
+	float3 velocityToPlayer = startPos - shardPos;
+	velocityToPlayer.Normalize();
+	velocityToPlayer = velocityToPlayer * m_pullVelocity;
 
-	float3 force = forceToCenter + forceToPlayer;
-	return force;
+	float3 velocity = velocityToCenter + velocityToPlayer;
+	return velocity;
 }
 
 void MineralMagnet::dealDamage(const float3& startPos, const float3& endPos, float radius)
@@ -149,7 +146,7 @@ void MineralMagnet::pullInShards(const float3& startPos, const float3& endPos, f
 		shardPos = shards[i]->getPosition();
 		if (SphereCylinderIntersection(startPos, endPos, radius, shardPos, 0.0f)) {
 			shards[i]->wakeUp();
-			shards[i]->addForce(getPullForce(startPos, endPos, radius, shardPos) * dt);
+			shards[i]->setVelocity(getPullVelocity(startPos, endPos, radius, shardPos));
 		}
 	}
 }
@@ -188,7 +185,7 @@ void MineralMagnet::init(ClientID clientIdOwner)
 MineralMagnet::MineralMagnet() : GameObject(Identifier::GetClassID<MineralMagnet>(), PhysicsType::None)
 {
 	m_magnet.load("Magnet.fbx");
-	m_magnet.setScale(0.1f);
+	m_magnet.setScale(0.2f);
 
 	m_magnetField.load("cone.fbx");
 	m_magnetField.setScale(float3(m_damageRadius, m_damageRadius, m_range));

@@ -54,10 +54,12 @@ private:
 	float m_minPitch = 0.4f;
 	float m_maxPitch = 0.75f;
 
+	const float m_pullVelocity = 5.0f;
+
 	void onInternalMessage(int type, DataStream& message) override;
 	void _draw(const float4x4& matrix) override;
 
-	float3 getPullForce(const float3& startPos, const float3& endPos, float radius, const float3& shardPos);
+	float3 getPullVelocity(const float3& startPos, const float3& endPos, float radius, const float3& shardPos);
 	void dealDamage(const float3& startPos, const float3& endPos, float radius);
 	void pullInShards(const float3& startPos, const float3& endPos, float radius, double dt);
 	void shoot(double dt);
