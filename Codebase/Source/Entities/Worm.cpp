@@ -257,8 +257,8 @@ void Worm::evaluateGoal()
 	for (auto playerState : playerStates) {
 		if (playerState->isInitialized()) {
 			PlayerObject* playerObj = playerState->getPlayerObject();
-			bool isNonBot = !playerObj->hasTag(Taggable::Tag_IsBot);
-			if (isNonBot) {
+			bool isTargetable = !playerObj->hasTag(Taggable::Tag_ExcludeAsTargetForLarry);
+			if (isTargetable) {
 				float3 position = playerObj->getPosition();
 				float distance = (position - getPosition()).Length();
 				float3 groundPosition;
@@ -1122,8 +1122,8 @@ void Worm::aggroOnPlayer(ClientID clientId)
 	for (auto playerState : playerStates) {
 		if (playerState->isInitialized()) {
 			PlayerObject* player = playerState->getPlayerObject();
-			bool isNonBot = !player->hasTag(Taggable::Tag_IsBot);
-			if (isNonBot && player->getClientId() == clientId)
+			bool isTargetable = !player->hasTag(Taggable::Tag_ExcludeAsTargetForLarry);
+			if (isTargetable && player->getClientId() == clientId)
 			{
 				changeState_player(player);
 				m_aggro = true;
