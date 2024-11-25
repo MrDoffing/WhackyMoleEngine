@@ -145,21 +145,24 @@ void MineralMagnet::pullInShards(const float3& startPos, const float3& endPos, f
 	const std::vector<std::shared_ptr<MineralShard>>& shards = *getScene()->getGameObjects<MineralShard>();
 	for (size_t i = 0; i < shards.size(); i++)
 	{
-		shardPos = shards[i]->getPosition();
-		if (SphereCylinderIntersection(startPos, endPos, radius, shardPos, 0.0f)) {
-			shards[i]->wakeUp();
+		if (shards[i]->isHost())
+		{
+			shardPos = shards[i]->getPosition();
+			if (SphereCylinderIntersection(startPos, endPos, radius, shardPos, 0.0f)) {
+				shards[i]->wakeUp();
 
-			desiredVelocity = getPullDir(startPos, endPos, radius, shardPos) * m_desiredMineralSpeed;
-			shardVelocity = shards[i]->getVelocity();
-			force = desiredVelocity - shardVelocity;
+				desiredVelocity = getPullDir(startPos, endPos, radius, shardPos) * m_desiredMineralSpeed;
+				shardVelocity = shards[i]->getVelocity();
+				force = desiredVelocity - shardVelocity;
 
-			if (force.Length() > m_maxPullForce)
-			{
-				force.Normalize();
-				force *= m_maxPullForce;
+				if (force.Length() > m_maxPullForce)
+				{
+					force.Normalize();
+					force *= m_maxPullForce;
+				}
+
+				shards[i]->addForce(force * m_fireRate);
 			}
-
-			shards[i]->addForce(force * m_fireRate);
 		}
 	}
 }
