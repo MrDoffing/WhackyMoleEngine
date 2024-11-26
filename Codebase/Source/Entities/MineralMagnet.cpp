@@ -38,7 +38,7 @@ void MineralMagnet::onInternalMessage(int type, DataStream& message)
 		float3 starPos, endPos;
 		float charge;
 		message >> starPos >> endPos >> charge;
-		dealDamage(starPos, endPos, charge * m_damageRadius);
+		damageMinerals(starPos, endPos, charge * m_damageRadius);
 		break;
 	}
 	case InternalMessage::Transform: {
@@ -53,45 +53,10 @@ void MineralMagnet::onInternalMessage(int type, DataStream& message)
 
 void MineralMagnet::_draw(const float4x4& matrix)
 {
-	switch (m_currentState)
+	if (isActive())
 	{
-		case MagnetState::Activating:
-		{
-			m_magnet.draw(matrix);
-			Graphics::getInstance()->debugDraw_magneticField(m_magnetField.getMeshName(), m_magnetField.getMatrix() * matrix, m_magnetFieldColor);
-
-			//m_magnetField.draw(matrix);
-			/*float4x4 chargingFieldMatrix = float4x4::CreateScale(m_currentLaserRadius + 0.02f) *
-				float4x4::CreateFromQuaternion(m_chargingSphere.getRotation()) *
-				float4x4::CreateTranslation(m_chargingSphere.getPosition());
-			Graphics::getInstance()->debugDraw_magneticField(m_chargingSphere.getMeshName(), chargingFieldMatrix * matrix, m_chargeFieldColor);*/
-
-			break;
-		}
-		case MagnetState::Fiering:
-		{
-			m_magnet.draw(matrix);
-			Graphics::getInstance()->debugDraw_magneticField(m_magnetField.getMeshName(), m_magnetField.getMatrix() * matrix, m_magnetFieldColor);
-
-			break;
-		}
-		case MagnetState::Deactivating:
-		{
-			m_magnet.draw(matrix);
-			Graphics::getInstance()->debugDraw_magneticField(m_magnetField.getMeshName(), m_magnetField.getMatrix() * matrix, m_magnetFieldColor);
-
-			//m_magnetField.draw(matrix);
-			/*float4x4 laserFieldMatrix = float4x4::CreateScale(m_currentLaserRadius + 0.02f) *
-				float4x4::CreateFromQuaternion(m_laser.getRotation()) *
-				float4x4::CreateTranslation(m_laser.getPosition());
-			Graphics::getInstance()->debugDraw_magneticField(m_laser.getMeshName(), laserFieldMatrix * matrix, m_chargeFieldColor);*/
-
-			break;
-		}
-		case MagnetState::Inactive:
-		{
-			break;
-		}
+		m_magnet.draw(matrix);
+		Graphics::getInstance()->debugDraw_magneticField(m_magnetField.getMeshName(), m_magnetField.getMatrix() * matrix, m_magnetFieldColor);
 	}
 }
 
@@ -119,7 +84,7 @@ float3 MineralMagnet::getPullDir(const float3& startPos, const float3& endPos, f
 	return forceDir;
 }
 
-void MineralMagnet::dealDamage(const float3& startPos, const float3& endPos, float radius)
+void MineralMagnet::damageMinerals(const float3& startPos, const float3& endPos, float radius)
 {
 	Scene* scene = getScene();
 
@@ -176,7 +141,7 @@ void MineralMagnet::shoot(double dt)
 	{
 		if (m_fireTimer.update())
 		{
-			dealDamage(startPos, endPos, m_currentCharge * m_damageRadius);
+			damageMinerals(startPos, endPos, m_currentCharge * m_damageRadius);
 
 			ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Damage, NetworkMessageDestination::Clients);
 			msg << startPos;
@@ -184,9 +149,9 @@ void MineralMagnet::shoot(double dt)
 			msg << m_currentCharge;
 			msg.send();
 		}
-
-		pullInShards(startPos, endPos, m_currentCharge * m_pullRadius, dt);
 	}
+
+	pullInShards(startPos, endPos, m_currentCharge * m_pullRadius, dt);
 }
 
 
