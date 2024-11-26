@@ -132,10 +132,18 @@ void MineralMagnet::pullInShards(const float3& startPos, const float3& endPos, f
 	}
 }
 
-void MineralMagnet::shoot(double dt)
+float3 MineralMagnet::shoot(double dt)
 {
 	float3 startPos = getPosition() + m_magnetField.getPosition();
-	float3 endPos = startPos + m_forwardDir * m_range;
+	float3 endPos;
+	float3 intersectionNormal;
+	float distance = m_range;
+
+	bool laserHit = getScene()->m_mc->raycast_worldSpace(startPos, m_forwardDir, distance, endPos, intersectionNormal);
+	if (!laserHit)
+	{
+		endPos = startPos + m_forwardDir * distance;
+	}
 
 	if (isHost())
 	{
@@ -152,6 +160,8 @@ void MineralMagnet::shoot(double dt)
 	}
 
 	pullInShards(startPos, endPos, m_currentCharge * m_pullRadius, dt);
+
+	return endPos;
 }
 
 
@@ -201,8 +211,9 @@ void MineralMagnet::update(double dt)
 	float3 scale;
 	float3 downDir = m_rightDir.Cross(m_forwardDir);
 	downDir.Normalize();
-	//float3 dir = downDir * 0.15f + m_forwardDir * 0.2f;
 	float3 dir = downDir * 0.15f + m_forwardDir * 0.3f;
+	float3 endPos;
+	float coneRadius = 0.0f;
 
 	m_magnetSound.setPosition(getPosition() + dir);
 
@@ -214,32 +225,41 @@ void MineralMagnet::update(double dt)
 		m_currentCharge = Clamp<float>(m_currentCharge + m_chargeSpeed * dt, 0.0f, 1.0f);
 
 		m_magnetSound.setPitch(Lerp<float>(0.4, 1.0f, m_currentCharge));
-		scale = float3(m_currentCharge * m_damageRadius, m_currentCharge * m_damageRadius, m_range);
-		m_magnetField.setScale(scale);
 		m_magnetField.setPosition(dir);
 		m_magnetField.lookTo(m_forwardDir);
 		m_magnet.setPosition(dir);
 		m_magnet.lookTo(m_forwardDir);
-		shoot(dt);
+
+		endPos = shoot(dt);
+		endPos -= getPosition() + dir;
+		coneRadius = m_currentCharge * m_damageRadius * (endPos.Length() / m_range);
+
+		scale = float3(coneRadius, coneRadius, endPos.Length());
+		m_magnetField.setScale(scale);
 
 		if (m_currentCharge >= 1.0f)
 		{
-			m_currentState = MineralMagnet::Fiering;
+			m_currentState = MineralMagnet::Firing;
 		}
 
 		break;
 
-	case MineralMagnet::Fiering:
+	case MineralMagnet::Firing:
 		//ErrorLogger::log("Current State: Fiering");
 
 		m_currentCharge = 1.0f;
-		scale = float3(m_currentCharge * m_damageRadius, m_currentCharge * m_damageRadius, m_range);
-		m_magnetField.setScale(scale);
 		m_magnetField.setPosition(dir);
 		m_magnetField.lookTo(m_forwardDir);
 		m_magnet.setPosition(dir);
 		m_magnet.lookTo(m_forwardDir);
-		shoot(dt);
+
+		endPos = shoot(dt);
+		endPos -= getPosition() + dir;
+		coneRadius = m_currentCharge * m_damageRadius * (endPos.Length() / m_range);
+
+		scale = float3(coneRadius, coneRadius, endPos.Length());
+		m_magnetField.setScale(scale);
+
 		break;
 
 	case MineralMagnet::Deactivating:
@@ -248,13 +268,17 @@ void MineralMagnet::update(double dt)
 		m_currentCharge = Clamp<float>(m_currentCharge - m_chargeSpeed * dt, 0.0f, 1.0f);
 
 		m_magnetSound.setPitch(Lerp<float>(0.4, 1.0f, m_currentCharge));
-		scale = float3(m_currentCharge * m_damageRadius, m_currentCharge * m_damageRadius, m_range);
-		m_magnetField.setScale(scale);
 		m_magnetField.setPosition(dir);
 		m_magnetField.lookTo(m_forwardDir);
 		m_magnet.setPosition(dir);
 		m_magnet.lookTo(m_forwardDir);
-		shoot(dt);
+
+		endPos = shoot(dt);
+		endPos -= getPosition() + dir;
+		coneRadius = m_currentCharge * m_damageRadius * (endPos.Length() / m_range);
+
+		scale = float3(coneRadius, coneRadius, endPos.Length());
+		m_magnetField.setScale(scale);
 
 		if (m_currentCharge <= 0.0f)
 		{

@@ -11,7 +11,7 @@ private:
 	enum MagnetState
 	{
 		Activating,
-		Fiering,
+		Firing,
 		Deactivating,
 		Inactive
 	};
@@ -62,7 +62,7 @@ private:
 	float3 getPullDir(const float3& startPos, const float3& endPos, float radius, const float3& shardPos);
 	void damageMinerals(const float3& startPos, const float3& endPos, float radius);
 	void pullInShards(const float3& startPos, const float3& endPos, float radius, double dt);
-	void shoot(double dt);
+	float3 shoot(double dt);
 
 public:
 	void init(ClientID clientIdOwner);
