@@ -53,14 +53,15 @@ void PowerupSlots::drawSlot(const D2D1::Matrix3x2F& transform, float radius, Pow
 PowerupSlots::PowerupSlots()
 {
 	float size = m_radius * 1.5f;
-	m_powerupSymbols[(int)PowerupType::Nuke] = SVGLoader(GridPosition(float2(), float2(1, 1) * size), L"grappleInfinity.svg");
-	m_powerupSymbols[(int)PowerupType::Laser] = SVGLoader(GridPosition(float2(), float2(1, 1) * size), L"scan.svg");
-	m_powerupSymbols[(int)PowerupType::Magnet] = SVGLoader(GridPosition(float2(), float2(1, 1) * size), L"pickaxeSpeed.svg");
+	m_powerupSymbols[(int)PowerupType::Nuke] = SVGLoader(GridPosition(float2(), float2(1, 1) * size), L"NuclearBomb.svg");
+	m_powerupSymbols[(int)PowerupType::Laser] = SVGLoader(GridPosition(float2(), float2(1, 1) * size), L"Laser.svg");
+	m_powerupSymbols[(int)PowerupType::Magnet] = SVGLoader(GridPosition(float2(), float2(1, 1) * size), L"Magnet.svg");
 
 
 	Color backgroundColors[PowerupType::LENGTH]{
 		Color(0x228B22, 1.f), // Nuke (green)
-		Color(0x1F75FE, 1.f)  // Laser (blue)
+		Color(0x1F75FE, 1.f), // Laser (blue)
+		Color(0xf5c542, 1.f)  // Magnet (yellow)
 	};
 	for (size_t i = 0; i < m_backgroundBrushes.size(); i++) {
 		Color innerCol = Color(backgroundColors[i].getRGB() * 0.33f, 0.75f);
