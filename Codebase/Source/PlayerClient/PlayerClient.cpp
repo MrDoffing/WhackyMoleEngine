@@ -716,6 +716,14 @@ float3 PlayerClient::getCenterPosition() const
 void PlayerClient::setGodMode(bool state)
 {
 	m_godMode = state;
+	if (state) { // larry and bot shall not target player if in god mode
+		Taggable::attachTag(Taggable::Tag_ExcludeAsTargetForLarry);
+		Taggable::attachTag(Taggable::Tag_ExcludeAsTargetForBot);
+	}
+	else {
+		Taggable::removeTag(Taggable::Tag_ExcludeAsTargetForLarry);
+		Taggable::removeTag(Taggable::Tag_ExcludeAsTargetForBot);
+	}
 }
 
 bool PlayerClient::getGodMode() const

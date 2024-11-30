@@ -151,11 +151,11 @@ void GrapplingHook::update(double dt)
 			}
 
 			m_reelInSound.fadeIn(0.238);
-			m_reelInSound.setPosition(this->getPosition());
+			m_reelInSound.setPosition(position + forward * 0.1f);
 			m_reelInSound.play(true);
-			m_hookShootSound.setPosition(this->getPosition());
+			m_hookShootSound.setPosition(position + forward * 0.1f);
 			m_hookShootSound.play();
-			m_hookFly.setPosition(this->getPosition());
+			m_hookFly.setPosition(position + forward * 0.1f);
 			m_hookFly.play();
 
 			m_hookStart = ropeStart; // set start location
@@ -320,7 +320,7 @@ void GrapplingHook::update(double dt)
 				//Pitch sound for reeling in the hook
 				float pitch = Map(m_controller->getVelocity().Length() / m_hookMaxVelocity, 0.0f, 1.0f, 0.5f, 1.0f);
 				m_reelInSound.setPitch(pitch);
-				m_reelInSound.setPosition(this->getPosition());
+				m_reelInSound.setPosition(position + forward * 0.1f);
 
 				// throw player
 				if (m_applyForce)

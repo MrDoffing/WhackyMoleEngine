@@ -279,6 +279,8 @@ void BotPlayer::evaluateGoal()
 
 			I_Player& player = *playerState;
 			GameObject& playerObject = *playerState->getPlayerObject();
+			if (playerObject.hasTag(Taggable::Tag_ExcludeAsTargetForBot))
+				continue;
 			const bool isLocalPlayer = (player.getClientId() == getClientId());
 			if (!player.isAlive() || isLocalPlayer)
 				continue;
@@ -1631,5 +1633,5 @@ BotPlayer::BotPlayer(const LobbyManager::LobbyPlayerInfo& playerInfo, ClientID c
 
 	attach<BotKnockBackEvent>();
 
-	Taggable::attachTag(Taggable::Tag_IsBot);
+	Taggable::attachTag(Taggable::Tag_ExcludeAsTargetForLarry);
 }
