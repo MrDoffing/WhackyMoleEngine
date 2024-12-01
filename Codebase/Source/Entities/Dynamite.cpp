@@ -50,6 +50,7 @@ Dynamite::Dynamite() : GameObject(Identifier::GetClassID<Dynamite>(), PhysicsTyp
 	m_fuseStartSound.setSound("fuseStart");
 	m_fuseSound.setSound("fuse");
 	m_fuseEndSound.setSound("fuseEnd");
+	m_bounceSound.setSound("bombBounce");
 
 	m_color = float3(1);
 	m_currentColor = m_color;
@@ -85,6 +86,7 @@ void Dynamite::InitPhysics()
 	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
 	physx::PxFilterData queryFilterData(FilterGroups::GROUP1 | FilterGroups::GROUP3, 0, 0, 0);
 	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), m_scale * m_meshRadius, material, false, true, false, filterData, queryFilterData);
+	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), m_scale * (m_meshRadius + 0.05f), material, false, false, true, filterData, queryFilterData);
 	setMass(100);
 }
 
@@ -388,6 +390,11 @@ bool Dynamite::isIgnited() const
 
 void Dynamite::_update(double dt)
 {
+	if (m_bouncCurrentColdown > 0.0f)
+	{
+		m_bouncCurrentColdown -= dt;
+	}
+
 	if (isHost())
 	{
 		if (isPhysicsActive())
@@ -566,6 +573,15 @@ void Dynamite::onInternalMessage(int type, DataStream& message)
 		explode();
 		break;
 	}
+	}
+}
+
+void Dynamite::onCollision(GameObject* object)
+{
+	if (m_bouncCurrentColdown <= 0.0f)
+	{
+		m_bouncCurrentColdown = m_bouncSoundColdown;
+		m_bounceSound.play();
 	}
 }
 
