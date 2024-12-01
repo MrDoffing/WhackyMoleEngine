@@ -609,7 +609,7 @@ void PlayerClient::_update(double dt)
 		m_mineralMagnet->setOrientation(getForward(), getRight());
 
 		///////////////////// DEBUG stuff /////////////////////
-		if (IO::keyPressed(DirectX::Keyboard::D1))
+		/*if (IO::keyPressed(DirectX::Keyboard::D1))
 		{
 			if (m_laserCannon->isActive())
 			{
@@ -651,7 +651,7 @@ void PlayerClient::_update(double dt)
 			{
 				m_mineralMagnet->activate();
 			}
-		}
+		}*/
 		///////////////// End of DEBUG stuff /////////////////
 	}
 
