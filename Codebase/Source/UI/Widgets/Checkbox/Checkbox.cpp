@@ -72,14 +72,13 @@ Checkbox::Checkbox(GridPosition position, std::shared_ptr<TextFormat> format, st
 
 	if (m_checkedSound.get() == nullptr) {
 		m_checkedSound = std::make_unique<Sound>();
-		m_checkedSound->setSound("check");
+		m_checkedSound->setSound("checkbox_check");
 		m_checkedSound->setEffects(false);
 	}
 	if (m_uncheckedSound.get() == nullptr) {
 		m_uncheckedSound = std::make_unique<Sound>();
-		m_uncheckedSound->setSound("check");
+		m_uncheckedSound->setSound("checkbox_uncheck");
 		m_uncheckedSound->setEffects(false);
-		m_uncheckedSound->setPitch(0.75f);
 	}
 
 	this->m_text = std::make_unique<Text>(GridPosition(

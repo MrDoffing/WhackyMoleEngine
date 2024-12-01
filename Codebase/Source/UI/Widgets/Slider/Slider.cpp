@@ -2,6 +2,8 @@
 #include "Slider.h"
 #include "GamePadHandler.h"
 
+std::unique_ptr<Sound> Slider::m_sliderTick;
+
 // Calculates the current value based on what percentage of the slider is filled
 void Slider::updateCurrentValue()
 {
@@ -13,6 +15,7 @@ void Slider::updateFilledBox()
 {
 	float2 relativeMousePos = UIComponent::getRelativeMousePosition();
 
+	float previousPercentage = this->m_currentPercentage;
 	this->m_currentPercentage = (static_cast<float>(relativeMousePos.x) - (m_sliderBox.rect.left + this->m_buttonWidth)) / (this->m_sliderWidth);
 	if (this->m_currentPercentage < 0.0f)
 	{
@@ -22,6 +25,12 @@ void Slider::updateFilledBox()
 	{
 		this->m_currentPercentage = 1.0f;
 	}
+
+	if (previousPercentage != this->m_currentPercentage && !m_sliderTick->isPlaying())
+	{
+		m_sliderTick->play();
+	}
+
 	this->m_filledBox = D2D1::RoundedRect(D2D1::RectF(
 		this->m_sliderBox.rect.left,
 		this->m_sliderBox.rect.top,
@@ -143,6 +152,12 @@ Slider::Slider(GridPosition position, std::shared_ptr<TextFormat> descriptiveFor
 
 	this->m_filledColor.m_color = 0xfbb954;
 	this->m_filledColor.m_opacity = 1.0;
+
+	if (m_sliderTick.get() == nullptr) {
+		m_sliderTick = std::make_unique<Sound>();
+		m_sliderTick->setSound("button_hover");
+		m_sliderTick->setEffects(false);
+	}
 }
 
 bool Slider::checkMouseHover()

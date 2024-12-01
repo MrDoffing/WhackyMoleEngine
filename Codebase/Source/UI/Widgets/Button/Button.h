@@ -40,7 +40,7 @@ private:
 	bool m_gamepadHover;
 
 	// Sound
-	static std::unique_ptr<Sound> m_hover;
+	Sound m_hover;
 	static std::unique_ptr<Sound> m_click;
 
 	// Color for the objects

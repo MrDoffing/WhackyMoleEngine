@@ -3,7 +3,6 @@
 #include "GamePadHandler.h"
 #include "Controls.h"
 
-std::unique_ptr<Sound> Button::m_hover;
 std::unique_ptr<Sound> Button::m_click;
 
 Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::wstring text, float textPadding, float roundness) noexcept
@@ -16,14 +15,12 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 	this->m_gamepadDown = false;
 	this->m_gamepadHover = false;
 
-	if (m_hover.get() == nullptr) {
-		m_hover = std::make_unique<Sound>();
-		m_hover->setSound("hover");
-		m_hover->setEffects(false);
-	}
+	m_hover.setSound("button_hover");
+	m_hover.setEffects(false);
+
 	if (m_click.get() == nullptr) {
 		m_click = std::make_unique<Sound>();
-		m_click->setSound("click");
+		m_click->setSound("button_click");
 		m_click->setEffects(false);
 	}
 
@@ -79,7 +76,7 @@ bool Button::checkMouseClick()
 	bool isHovering = checkMouseHover() && !Controls::usingGamePad();
 	if (!m_hovering && isHovering)
 	{
-		this->m_hover->play();
+		this->m_hover.play();
 	}
 	m_hovering = isHovering;
 
@@ -196,14 +193,14 @@ void Button::setGamepadDown(bool gpDown)
 {
 	m_gamepadDown = gpDown;
 	if (gpDown)
-		this->m_hover->play();
+		this->m_hover.play();
 }
 
 void Button::setGamepadHover(bool gpHover)
 {
 	m_gamepadHover = gpHover;
 	if (gpHover)
-		this->m_hover->play();
+		this->m_hover.play();
 }
 
 AbsolutePosition Button::getPosition()
