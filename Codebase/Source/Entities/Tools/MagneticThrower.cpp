@@ -56,16 +56,20 @@ void MagneticThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite)
 	if (heldDynamite.get() == nullptr)
 		return;
 
+	float3 dynamitePos = calcThrowPos();
 	MagneticBomb* heldDynamitePtr = static_cast<MagneticBomb*>(heldDynamite.get());
 	float3 throwVec = getForward() + float3(0.0f, 0.2f, 0.0f);
 	throwVec.Normalize();
 	heldDynamitePtr->physicsActive(true);
 	heldDynamitePtr->setHeld(false);
 	heldDynamitePtr->setRotation(getRotation());
-	heldDynamitePtr->setPosition(calcThrowPos());
+	heldDynamitePtr->setPosition(dynamitePos);
 	heldDynamitePtr->addForce(throwVec * 600.0f);
 	float3 color = (getScene() ? getScene()->getPlayer().getPlayerState()->getData().teamColor : float3::One);
 	heldDynamitePtr->setColor(color);
+
+	m_throwSound.setPosition(dynamitePos);
+	m_throwSound.play();
 
 	// Clear held dynamite
 	m_heldDynamiteInstanceID = INSTANCE_ID_NULL;
@@ -176,6 +180,7 @@ MagneticThrower::MagneticThrower()
 	: ExplosionTool(ExplosionToolType::MagneticBomb)
 {
 	m_heldDynamiteInstanceID = createDynamite();
+	m_throwSound.setSound("bombThrow");
 
 	// update loadout quick view with info
 	SupplyLoadoutQuickViewEvent event;
