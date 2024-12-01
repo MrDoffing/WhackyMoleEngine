@@ -143,18 +143,12 @@ void SettingsUIState::updateVideoTab()
 
 void SettingsUIState::updateAudioTab()
 {
-	if (m_masterVolumeSlider->checkMouseHold())
-	{
-		AudioController::getInstance()->setMasterVolume(m_masterVolumeSlider->getSliderValue() / 100.0f);
-	}
-	else if (m_musicVolumeSlider->checkMouseHold())
-	{
-		AudioController::getInstance()->setMusicVolume(m_musicVolumeSlider->getSliderValue() / 100.0f);
-	}
-	else if (m_effectVolumeSlider->checkMouseHold())
-	{
-		AudioController::getInstance()->setEffectsVolume(m_effectVolumeSlider->getSliderValue() / 100.0f);
-	}
+	m_masterVolumeSlider->checkMouseHold();
+	AudioController::getInstance()->setMasterVolume(m_masterVolumeSlider->getSliderValue() / 100.0f);
+	m_musicVolumeSlider->checkMouseHold();
+	AudioController::getInstance()->setMusicVolume(m_musicVolumeSlider->getSliderValue() / 100.0f);
+	m_effectVolumeSlider->checkMouseHold();
+	AudioController::getInstance()->setEffectsVolume(m_effectVolumeSlider->getSliderValue() / 100.0f);
 
 	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
 		m_backButton->setGamepadDown(true);
