@@ -524,19 +524,20 @@ void DepositStation::_update(double dt)
 	float depositDistance = DirectX::SimpleMath::Vector3::Distance(SceneItem::getScene()->getPlayer().getPosition(), this->getPosition());
 	int mineralsInventory = SceneItem::getScene()->getPlayer().getBagScore();
 
+	// Check how many players is within range
 	const std::vector<std::shared_ptr<PlayerState>>& players = *getScene()->getGameObjects<PlayerState>();
-	int playersInVicinity = 0;
+	int playersInRange = 0;
 	for (auto player : players)
 	{
 		if (player->isInitialized()) {
 			float dist = DirectX::SimpleMath::Vector3::Distance(player->getPlayerObject()->getPosition(), this->getPosition());
 			if (dist < m_stationRadius) {
-				playersInVicinity++;
+				playersInRange++;
 			}
 		}
 	}
 
-	if (m_active && depositDistance <= m_stationRadius && playersInVicinity < 2)
+	if (m_active && depositDistance <= m_stationRadius && playersInRange < 2)
 	{
 		// If player is within range send out UI event
 		if (!m_withinDistance)
