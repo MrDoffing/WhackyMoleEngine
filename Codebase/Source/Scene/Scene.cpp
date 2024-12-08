@@ -21,7 +21,7 @@
 #include "Profiler.h"
 #include "NuclearBomb.h"
 #include "LaserCannon.h"
-#include "DrillMissile.h"
+#include "DrillRocket.h"
 #include "MineralMagnet.h"
 
 void Scene::addGameObject(std::shared_ptr<GameObject> obj)
@@ -206,8 +206,8 @@ std::shared_ptr<GameObject> Scene::createObjectFromNetworkClass(NetworkClass net
 	case NetworkClass::NOT_Laser:
 		obj = std::make_shared<LaserCannon>();
 		break;
-	case NetworkClass::NOT_drillMissile:
-		obj = std::make_shared<DrillMissile>();
+	case NetworkClass::NOT_drillRocket:
+		obj = std::make_shared<DrillRocket>();
 		break;
 	case NetworkClass::NOT_MineralMagnet:
 		obj = std::make_shared<MineralMagnet>();

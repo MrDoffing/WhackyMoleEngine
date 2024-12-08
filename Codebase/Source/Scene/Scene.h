@@ -45,7 +45,7 @@ public:
 		NOT_MagneticBomb,
 		NOT_Nuke,
 		NOT_Laser,
-		NOT_drillMissile,
+		NOT_drillRocket,
 		NOT_MineralMagnet
 	};
 	struct NetworkObjectData {

@@ -269,6 +269,10 @@ void PlayerClient::onInitilization()
 	m_mineralMagnet = static_cast<MineralMagnet*>(getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_MineralMagnet, getPosition()).get());
 	m_mineralMagnet->init(m_playerId);
 
+	m_drillRocketThrower = getScene()->createGameObject<DrillRocketThrower>();
+	//m_drillRocketThrower->link(getScene());
+	m_drillRocketThrower->init(m_playerId);
+
 }
 
 void PlayerClient::updateToolBobbing(double dt)
@@ -607,6 +611,8 @@ void PlayerClient::_update(double dt)
 		m_laserCannon->setOrientation(getForward(), getRight());
 		m_mineralMagnet->setPosition(camera.getPosition());
 		m_mineralMagnet->setOrientation(getForward(), getRight());
+		m_drillRocketThrower->setPosition(camera.getPosition());
+		m_drillRocketThrower->setRotation(camera.getRotation());
 
 		///////////////////// DEBUG stuff /////////////////////
 		if (IO::keyPressed(DirectX::Keyboard::D1))
@@ -655,18 +661,7 @@ void PlayerClient::_update(double dt)
 
 		if (IO::keyPressed(DirectX::Keyboard::D4))
 		{
-			float3 drillMissilePos = getPosition() + getUp() * -0.12f;
-			std::shared_ptr<GameObject> drillMissilePtr = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_drillMissile, drillMissilePos);
-			DrillMissile* helddrillMissilePtr = static_cast<DrillMissile*>(drillMissilePtr.get());
-			helddrillMissilePtr->init(m_playerId);
-
-			helddrillMissilePtr->setRotation(getRotation());
-			helddrillMissilePtr->setPosition(drillMissilePos);
-
-			float3 throwVec = getForward() + float3(0.0f, 0.4f, 0.0f);
-			throwVec.Normalize();
-
-			helddrillMissilePtr->activate();
+			m_drillRocketThrower->fire();
 		}
 		///////////////// End of DEBUG stuff /////////////////
 	}

@@ -34,7 +34,7 @@ private:
 		std::shared_ptr<MineralDepositEffect> effect;
 	};
 
-	std::vector<MineralStealEffect> m_stealEffects;
+	//std::vector<MineralStealEffect> m_stealEffects;
 
 	MagnetState m_currentState = MagnetState::Inactive;
 	float3 m_forwardDir;

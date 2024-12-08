@@ -4,8 +4,9 @@
 #include "SoundEntity.h"
 #include "NetworkUtility.h"
 #include "CountDownTimer.h"
+#include "ParticleSystem.h"
 
-class DrillMissile : public GameObject
+class DrillRocket : public GameObject
 {
 private:
 
@@ -26,6 +27,10 @@ private:
 	float m_speed = 10.0f;
 
 	DrawableMesh m_drillHead;
+	DrawableMesh m_drillBody;
+
+	const std::string m_particleTrailName = "jetpackThruster";
+	std::shared_ptr<ParticleSystem> m_trailParticles;
 
 	const float m_syncInterval = 1.f / 15.f;
 	CountdownTimer m_syncTimer{ m_syncInterval, true, true };
@@ -43,8 +48,8 @@ private:
 public:
 	void init(ClientID clientIdOwner);
 
-	DrillMissile();
-	~DrillMissile();
+	DrillRocket();
+	~DrillRocket();
 
 	void update(double dt) override;
 	DirectX::BoundingBox getLocalBoundingBox() const override;

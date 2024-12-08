@@ -1,5 +1,5 @@
 #include "pch.h"
-#include "DrillMissile.h"
+#include "DrillRocket.h"
 #include "ErrorLogger.h"
 #include "Scene.h"
 #include "Graphics.h"
@@ -8,10 +8,9 @@
 #include "Powerup.h"
 #include "Worm.h"
 #include "DecorationObject.h"
-#include "DrillMissile.h"
 
 
-void DrillMissile::onInternalMessage(int type, DataStream& message)
+void DrillRocket::onInternalMessage(int type, DataStream& message)
 {
 	InternalMessage msgType = static_cast<InternalMessage>(type);
 	switch (msgType)
@@ -37,27 +36,30 @@ void DrillMissile::onInternalMessage(int type, DataStream& message)
 	case InternalMessage::Transform: {
 		float3 position;
 		Quaternion rotation;
-		message >> position >> rotation;
+		float3 scale;
+		message >> position >> rotation >> scale;
 		setPosition(position);
 		setRotation(rotation);
+		setScale(scale);
 		break;
 	}
 	}
 }
 
-void DrillMissile::_draw(const float4x4& matrix)
+void DrillRocket::_draw(const float4x4& matrix)
 {
 	//ErrorLogger::log("DrillMissile draw!");
 
 	m_drillHead.draw(matrix);
+	m_drillBody.draw(matrix);
 }
 
-bool DrillMissile::withinDamageRadius(const float3& position, float radius)
+bool DrillRocket::withinDamageRadius(const float3& position, float radius)
 {
 	bool intersects = false;
 
 	float3 distanceVec = getPosition() - position;
-	if (distanceVec.Length() <= (m_damageRadius + radius))
+	if (distanceVec.Length() <= ((m_damageRadius * getScale().Length()) + radius))
 	{
 		intersects = true;
 	}
@@ -65,12 +67,12 @@ bool DrillMissile::withinDamageRadius(const float3& position, float radius)
 	return intersects;
 }
 
-void DrillMissile::dealDamage()
+void DrillRocket::dealDamage()
 {
 	Scene* scene = getScene();
 
 	// Terrain damage
-	scene->m_mc->damageSphere(getPosition(), m_terrainDamageRadius);
+	scene->m_mc->damageSphere(getPosition(), m_terrainDamageRadius * getScale().Length());
 
 	// wake up mineral shards
 	const std::vector<std::shared_ptr<MineralShard>>& shards = *scene->getGameObjects<MineralShard>();
@@ -141,12 +143,12 @@ void DrillMissile::dealDamage()
 		const std::vector<std::shared_ptr<Worm>>& worms = *scene->getGameObjects<Worm>();
 		for (size_t i = 0; i < worms.size(); i++)
 		{
-			worms[i]->damageSphere(getPosition(), m_damageRadius, m_damage, m_owner);
+			worms[i]->damageSphere(getPosition(), m_damageRadius * getScale().Length(), m_damage, m_owner);
 		}
 	}
 }
 
-void DrillMissile::updateMovement(double dt)
+void DrillRocket::updateMovement(double dt)
 {
 	if (isHost())
 	{
@@ -158,7 +160,7 @@ void DrillMissile::updateMovement(double dt)
 
 
 
-void DrillMissile::init(ClientID clientIdOwner)
+void DrillRocket::init(ClientID clientIdOwner)
 {
 	m_owner = clientIdOwner;
 
@@ -167,28 +169,39 @@ void DrillMissile::init(ClientID clientIdOwner)
 		msg << clientIdOwner;
 		msg.send();
 	}
+
+	if (m_trailParticles.get() == nullptr)
+	{
+		m_trailParticles = SceneItem::getScene()->createGameObject<ParticleSystem>();
+		m_trailParticles->loadPreset(m_particleTrailName);
+		m_trailParticles->setScale(float3(3.0f, 3.0f, 3.0f));
+	}
 }
 
 
 
-DrillMissile::DrillMissile() : GameObject(Identifier::GetClassID<DrillMissile>(), PhysicsType::None)
+DrillRocket::DrillRocket() : GameObject(Identifier::GetClassID<DrillRocket>(), PhysicsType::None)
 {
-	//m_drillHead.load("DrillMissile.fbx");
-	m_drillHead.load("sphere.fbx");
-	m_drillHead.setScale(0.2f);
+	// m_drillHead.load("sphere.fbx");
+	m_drillHead.load("drillRocket_head.fbx");
+	m_drillBody.load("drillRocket_body.fbx");
 }
 
-DrillMissile::~DrillMissile()
+DrillRocket::~DrillRocket()
 {
+	if (m_trailParticles.get()) {
+		m_trailParticles->setEmitingState(false);
+		m_trailParticles->markForDeletion();
+	}
 }
 
 
 
-void DrillMissile::update(double dt)
+void DrillRocket::update(double dt)
 {
 	//ErrorLogger::log("DrillMissile update!");
 	/*float3 pos = getPosition();
-	ErrorLogger::log("DrillMissile pos: ( " + 
+	ErrorLogger::log("DrillMissile pos: ( " +
 		std::to_string(pos.x) + ", " +
 		std::to_string(pos.y) + ", " +
 		std::to_string(pos.z) + " )"
@@ -209,6 +222,7 @@ void DrillMissile::update(double dt)
 			ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Transform, NetworkMessageDestination::Clients, reliable); // not reliable
 			msg << getPosition();
 			msg << getRotation();
+			msg << getScale();
 			msg.send();
 		}
 
@@ -226,16 +240,20 @@ void DrillMissile::update(double dt)
 		updateMovement(dt);
 	}
 
+	if (m_trailParticles.get()) {
+		m_trailParticles->setPosition(getPosition());
+	}
+
 }
 
-DirectX::BoundingBox DrillMissile::getLocalBoundingBox() const
+DirectX::BoundingBox DrillRocket::getLocalBoundingBox() const
 {
 	return DirectX::BoundingBox();
 }
 
-void DrillMissile::activate()
+void DrillRocket::activate()
 {
-	ErrorLogger::logWarning("DrillMissile activated!");
+	ErrorLogger::logWarning("DrillRocket activated!");
 
 	isIgnited = true;
 
@@ -246,9 +264,9 @@ void DrillMissile::activate()
 	}
 }
 
-void DrillMissile::deactivate()
+void DrillRocket::deactivate()
 {
-	ErrorLogger::logWarning("DrillMissile deactivated!");
+	ErrorLogger::logWarning("DrillRocket deactivated!");
 
 	markForDeletion();
 	isIgnited = false;
@@ -260,7 +278,7 @@ void DrillMissile::deactivate()
 	}
 }
 
-bool DrillMissile::isActive() const
+bool DrillRocket::isActive() const
 {
 	return isIgnited;
 }

@@ -66,15 +66,15 @@ int MineralMagnet::getEffectIndex(const std::shared_ptr<PlayerState>& player)
 {
 	int index = -1;
 
-	for (int i = 0; i < m_stealEffects.size(); i++)
-	{
-		//ErrorLogger::logWarning(std::to_string(m_stealEffects[i].player->getClientId()) + " | " + std::to_string(player->getClientId()));
-		if (m_stealEffects[i].player->getClientId() == player->getClientId())
-		{
-			index = i;
-			break;
-		}
-	}
+	//for (int i = 0; i < m_stealEffects.size(); i++)
+	//{
+	//	//ErrorLogger::logWarning(std::to_string(m_stealEffects[i].player->getClientId()) + " | " + std::to_string(player->getClientId()));
+	//	if (m_stealEffects[i].player->getClientId() == player->getClientId())
+	//	{
+	//		index = i;
+	//		break;
+	//	}
+	//}
 
 	return index;
 }
@@ -176,26 +176,26 @@ void MineralMagnet::stealMinerals(const float3& startPos, const float3& endPos, 
 				if (players[i]->getBagScore() > 0 && players[i]->getClientId() != m_owner)
 				{
 
-					effectIndex = getEffectIndex(players[i]);
-					if (effectIndex < 0)
-					{
-						//ErrorLogger::logWarning("!!!!! Create steal effect for player " + std::to_string(m_owner) + " !!!!!");
+					//effectIndex = getEffectIndex(players[i]);
+					//if (effectIndex < 0)
+					//{
+					//	//ErrorLogger::logWarning("!!!!! Create steal effect for player " + std::to_string(m_owner) + " !!!!!");
 
-						stealEffect.player = players[i];
-						stealEffect.effect = std::make_shared<MineralDepositEffect>();
-						stealEffect.effect->link(getScene());
-						stealEffect.effect->init();
-						stealEffect.effect->setArcHeight(0.0f);
-						stealEffect.effect->setPosition(playerPos + effectPosOffset);
-						stealEffect.effect->setTarget(getPosition() + m_magnet.getPosition());
-						stealEffect.effect->setIfDepositing(true);
+					//	stealEffect.player = players[i];
+					//	stealEffect.effect = std::make_shared<MineralDepositEffect>();
+					//	stealEffect.effect->link(getScene());
+					//	stealEffect.effect->init();
+					//	stealEffect.effect->setArcHeight(0.0f);
+					//	stealEffect.effect->setPosition(playerPos + effectPosOffset);
+					//	stealEffect.effect->setTarget(getPosition() + m_magnet.getPosition());
+					//	stealEffect.effect->setIfDepositing(true);
 
-						m_stealEffects.push_back(stealEffect);
-					}
-					else if (effectIndex >= 0)
+					//	m_stealEffects.push_back(stealEffect);
+					//}
+					/*else if (effectIndex >= 0)
 					{
 						m_stealEffects[effectIndex].effect->setIfDepositing(true);
-					}
+					}*/
 
 					players[i]->giveBagScore(-1);
 					player.giveBagScore(1);
@@ -203,25 +203,25 @@ void MineralMagnet::stealMinerals(const float3& startPos, const float3& endPos, 
 				}
 				else
 				{
-					effectIndex = getEffectIndex(players[i]);
+					/*effectIndex = getEffectIndex(players[i]);
 					if (effectIndex >= 0)
 					{
 						m_stealEffects[effectIndex].effect->setIfDepositing(false);
-					}
+					}*/
 				}
 			}
 		}
 		else
 		{
-			effectIndex = getEffectIndex(players[i]);
+			/*effectIndex = getEffectIndex(players[i]);
 			if (effectIndex >= 0)
 			{
 				m_stealEffects[effectIndex].effect->setIfDepositing(false);
-			}
+			}*/
 		}
 	}
 
-	for (unsigned int i = 0; i < m_stealEffects.size(); i++)
+	/*for (unsigned int i = 0; i < m_stealEffects.size(); i++)
 	{
 		if (m_stealEffects[i].effect->isDepositing())
 		{
@@ -230,7 +230,7 @@ void MineralMagnet::stealMinerals(const float3& startPos, const float3& endPos, 
 			m_stealEffects[i].effect->setTarget(getPosition() + m_magnet.getPosition());
 			m_stealEffects[i].effect->update(dt);
 		}
-	}
+	}*/
 
 }
 
@@ -294,10 +294,10 @@ MineralMagnet::MineralMagnet() : GameObject(Identifier::GetClassID<MineralMagnet
 
 MineralMagnet::~MineralMagnet()
 {
-	for (unsigned int i = 0; i < m_stealEffects.size(); i++)
+	/*for (unsigned int i = 0; i < m_stealEffects.size(); i++)
 	{
 		m_stealEffects[i].effect->setIfDepositing(false);
-	}
+	}*/
 }
 
 
@@ -403,10 +403,10 @@ void MineralMagnet::update(double dt)
 			m_magnetSound.stop();
 		}
 
-		for (unsigned int i = 0; i < m_stealEffects.size(); i++)
+		/*for (unsigned int i = 0; i < m_stealEffects.size(); i++)
 		{
 			m_stealEffects[i].effect->setIfDepositing(false);
-		}
+		}*/
 
 		//ErrorLogger::log("Current State: Inactive");
 		break;
