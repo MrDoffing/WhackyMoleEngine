@@ -604,46 +604,6 @@ void PlayerClient::_update(double dt)
 		m_mineralMagnet->setOrientation(getForward(), getRight());
 		m_drillRocketThrower->setPosition(camera.getPosition());
 		m_drillRocketThrower->setRotation(camera.getRotation());
-
-		///////////////////// DEBUG stuff /////////////////////
-
-		if (IO::keyPressed(DirectX::Keyboard::D1))
-		{
-			float3 nukePos = getPosition() + getUp() * -0.12f;
-			std::shared_ptr<GameObject> nukePtr = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Nuke, nukePos);
-			NuclearBomb* heldDynamitePtr = static_cast<NuclearBomb*>(nukePtr.get());
-			heldDynamitePtr->init(m_playerId);
-
-			heldDynamitePtr->setRotation(getRotation());
-			heldDynamitePtr->setPosition(nukePos);
-			heldDynamitePtr->setColor(getPlayerState()->getData().teamColor);
-
-			float3 throwVec = getForward() + float3(0.0f, 0.4f, 0.0f);
-			throwVec.Normalize();
-
-			heldDynamitePtr->physicsActive(true);
-			heldDynamitePtr->setHeld(false);
-			heldDynamitePtr->addForce(throwVec * 500.0f);
-			heldDynamitePtr->ignite();
-		}
-
-		if (IO::keyPressed(DirectX::Keyboard::D2))
-		{
-			m_drillRocketThrower->fire();
-		}
-
-		if (IO::keyPressed(DirectX::Keyboard::D3))
-		{
-			if (m_mineralMagnet->isActive())
-			{
-				m_mineralMagnet->deactivate();
-			}
-			else
-			{
-				m_mineralMagnet->activate();
-			}
-		}
-		///////////////// End of DEBUG stuff /////////////////
 	}
 
 	sendMineralsToHUD();

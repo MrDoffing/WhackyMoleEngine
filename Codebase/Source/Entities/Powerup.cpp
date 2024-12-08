@@ -49,13 +49,15 @@ void Powerup::_update(double dt)
 		pickUpPowerupEvent.clientId = scene->getPlayer().getClientId();
 		pickUpPowerupEvent.dispatch();
 
+		ErrorLogger::logWarning("-------------------------- Powerup Pickedup! --------------------------");
+
 		if (!isHost()) {
 			ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Remove, NetworkMessageDestination::Host);
 			msg.send();
 		}
-		else {
-			markForDeletion();
-		}
+		//else {
+		markForDeletion();
+		//}
 	}
 }
 
