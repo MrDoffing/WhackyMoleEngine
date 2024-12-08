@@ -48,8 +48,6 @@ void DrillRocket::onInternalMessage(int type, DataStream& message)
 
 void DrillRocket::_draw(const float4x4& matrix)
 {
-	//ErrorLogger::log("DrillMissile draw!");
-
 	m_drillHead.draw(matrix);
 	m_drillBody.draw(matrix);
 }
@@ -88,8 +86,6 @@ void DrillRocket::dealDamage()
 	PlayerClient& player = scene->getPlayer();
 	if (player.getId() != m_owner && withinDamageRadius(player.getCenterPosition(), 0.5f))
 	{
-		//ErrorLogger::logWarning("Hitting player with laser!! " + std::to_string(player.getID()) + " " + std::to_string(m_owner));
-
 		scene->getPlayer().dealDamage(m_damage, m_owner, NetShared::DamageType::Pickaxe, float3(0.0f, 0.0f, 0.0f));
 		Graphics::getInstance()->getCamera(0).shake(0.1f, 0.3f);
 	}
@@ -154,9 +150,7 @@ void DrillRocket::updateMovement(double dt)
 	if (isHost())
 	{
 		float3 curPosition = getPosition();
-		//ErrorLogger::logWarning("updateMovement; Speed: " + std::to_string(m_currentSpeed));
 		curPosition += getForward() * m_currentSpeed * dt;
-		//curPosition += getForward() * m_maxSpeed * dt;
 		setPosition(curPosition);
 	}
 }
@@ -178,7 +172,6 @@ void DrillRocket::updateChargeUp(double dt)
 
 		//ErrorLogger::logWarning("----------- Charge: " + std::to_string(chargeUp));
 		//ErrorLogger::logWarning("----------- Scale: " + std::to_string(scale));
-		//ErrorLogger::logWarning("updateChargeUp; Speed: " + std::to_string(m_currentSpeed));
 	}
 }
 
@@ -207,7 +200,6 @@ void DrillRocket::init(ClientID clientIdOwner)
 
 DrillRocket::DrillRocket() : GameObject(Identifier::GetClassID<DrillRocket>(), PhysicsType::None)
 {
-	// m_drillHead.load("sphere.fbx");
 	m_drillHead.load("drillRocket_head.fbx");
 	m_drillBody.load("drillRocket_body.fbx");
 }
@@ -281,8 +273,6 @@ DirectX::BoundingBox DrillRocket::getLocalBoundingBox() const
 
 void DrillRocket::activate()
 {
-	ErrorLogger::logWarning("DrillRocket activated!");
-
 	isIgnited = true;
 
 	if (isHost())
@@ -294,8 +284,6 @@ void DrillRocket::activate()
 
 void DrillRocket::deactivate()
 {
-	ErrorLogger::logWarning("DrillRocket deactivated!");
-
 	markForDeletion();
 	isIgnited = false;
 

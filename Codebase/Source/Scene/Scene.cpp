@@ -20,7 +20,6 @@
 #include "MatchState.h"
 #include "Profiler.h"
 #include "NuclearBomb.h"
-#include "LaserCannon.h"
 #include "DrillRocket.h"
 #include "MineralMagnet.h"
 
@@ -202,9 +201,6 @@ std::shared_ptr<GameObject> Scene::createObjectFromNetworkClass(NetworkClass net
 		break;
 	case NetworkClass::NOT_Nuke:
 		obj = std::make_shared<NuclearBomb>();
-		break;
-	case NetworkClass::NOT_Laser:
-		obj = std::make_shared<LaserCannon>();
 		break;
 	case NetworkClass::NOT_drillRocket:
 		obj = std::make_shared<DrillRocket>();

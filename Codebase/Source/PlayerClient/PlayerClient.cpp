@@ -261,13 +261,9 @@ void PlayerClient::onInitilization()
 
 	sendHealthFeedback(0);	// init health UI
 
-	m_laserCannon = static_cast<LaserCannon*>(getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Laser, getPosition()).get());
-	m_laserCannon->init(m_playerId);
 	m_mineralMagnet = static_cast<MineralMagnet*>(getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_MineralMagnet, getPosition()).get());
 	m_mineralMagnet->init(m_playerId);
-
 	m_drillRocketThrower = getScene()->createGameObject<DrillRocketThrower>();
-	//m_drillRocketThrower->link(getScene());
 	m_drillRocketThrower->init(m_playerId);
 
 }
@@ -604,27 +600,14 @@ void PlayerClient::_update(double dt)
 			m_meleeTool->update(dt);
 		}
 
-		m_laserCannon->setPosition(camera.getPosition());
-		m_laserCannon->setOrientation(getForward(), getRight());
 		m_mineralMagnet->setPosition(camera.getPosition());
 		m_mineralMagnet->setOrientation(getForward(), getRight());
 		m_drillRocketThrower->setPosition(camera.getPosition());
 		m_drillRocketThrower->setRotation(camera.getRotation());
 
 		///////////////////// DEBUG stuff /////////////////////
-		if (IO::keyPressed(DirectX::Keyboard::D1))
-		{
-			if (m_laserCannon->isActive())
-			{
-				m_laserCannon->deactivate();
-			}
-			else
-			{
-				m_laserCannon->activate();
-			}
-		}
 
-		if (IO::keyPressed(DirectX::Keyboard::D2))
+		if (IO::keyPressed(DirectX::Keyboard::D1))
 		{
 			float3 nukePos = getPosition() + getUp() * -0.12f;
 			std::shared_ptr<GameObject> nukePtr = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Nuke, nukePos);
@@ -644,6 +627,11 @@ void PlayerClient::_update(double dt)
 			heldDynamitePtr->ignite();
 		}
 
+		if (IO::keyPressed(DirectX::Keyboard::D2))
+		{
+			m_drillRocketThrower->fire();
+		}
+
 		if (IO::keyPressed(DirectX::Keyboard::D3))
 		{
 			if (m_mineralMagnet->isActive())
@@ -654,11 +642,6 @@ void PlayerClient::_update(double dt)
 			{
 				m_mineralMagnet->activate();
 			}
-		}
-
-		if (IO::keyPressed(DirectX::Keyboard::D4))
-		{
-			m_drillRocketThrower->fire();
 		}
 		///////////////// End of DEBUG stuff /////////////////
 	}
@@ -943,7 +926,6 @@ void PlayerClient::onDeath()
 		m_meleeTool->reset(); // reset on death
 	m_knockbackFrictionTimer = 0.0f;
 
-	m_laserCannon->stop();
 	m_mineralMagnet->stop();
 
 	PlayerDeadEvent event;

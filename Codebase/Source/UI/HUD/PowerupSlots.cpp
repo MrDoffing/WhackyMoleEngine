@@ -54,7 +54,7 @@ PowerupSlots::PowerupSlots()
 {
 	float size = m_radius * 1.5f;
 	m_powerupSymbols[(int)PowerupType::Nuke] = SVGLoader(GridPosition(float2(), float2(1, 1) * size), L"NuclearBomb.svg");
-	m_powerupSymbols[(int)PowerupType::Drill] = SVGLoader(GridPosition(float2(), float2(1, 1) * size), L"Laser.svg");
+	m_powerupSymbols[(int)PowerupType::Drill] = SVGLoader(GridPosition(float2(), float2(1, 1) * size), L"DrillRocket.svg");
 	m_powerupSymbols[(int)PowerupType::Magnet] = SVGLoader(GridPosition(float2(), float2(1, 1) * size), L"Magnet.svg");
 
 
