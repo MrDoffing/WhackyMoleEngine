@@ -259,7 +259,6 @@ float3 MineralMagnet::shoot(double dt)
 			msg << m_currentCharge;
 			msg.send();
 		}
-	}
 
 		stealMinerals(startPos, endPos, m_currentCharge * m_damageRadius, dt);
 	}
