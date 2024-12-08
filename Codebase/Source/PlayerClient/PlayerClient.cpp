@@ -652,6 +652,22 @@ void PlayerClient::_update(double dt)
 				m_mineralMagnet->activate();
 			}
 		}
+
+		if (IO::keyPressed(DirectX::Keyboard::D4))
+		{
+			float3 drillMissilePos = getPosition() + getUp() * -0.12f;
+			std::shared_ptr<GameObject> drillMissilePtr = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_drillMissile, drillMissilePos);
+			DrillMissile* helddrillMissilePtr = static_cast<DrillMissile*>(drillMissilePtr.get());
+			helddrillMissilePtr->init(m_playerId);
+
+			helddrillMissilePtr->setRotation(getRotation());
+			helddrillMissilePtr->setPosition(drillMissilePos);
+
+			float3 throwVec = getForward() + float3(0.0f, 0.4f, 0.0f);
+			throwVec.Normalize();
+
+			helddrillMissilePtr->activate();
+		}
 		///////////////// End of DEBUG stuff /////////////////
 	}
 

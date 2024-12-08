@@ -19,6 +19,7 @@
 #include "SoundEntity.h"
 #include "LaserCannon.h"
 #include "NuclearBomb.h"
+#include "DrillMissile.h"
 #include "MineralMagnet.h"
 
 enum class ActiveWeaponTool {
