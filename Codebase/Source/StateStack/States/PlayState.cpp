@@ -199,8 +199,8 @@ void PlayState::onEvent(const Event* e)
 			case Nuke:
 				m_powerUpText->setText(L"Nuclear bomb picked up!");
 				break;
-			case Laser:
-				m_powerUpText->setText(L"Laser cannon picked up!");
+			case Drill:
+				m_powerUpText->setText(L"Drill rocket launcher picked up!");
 				break;
 			case Magnet:
 				m_powerUpText->setText(L"Mineral magnet picked up!");

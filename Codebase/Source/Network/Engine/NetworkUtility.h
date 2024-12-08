@@ -32,7 +32,7 @@ struct PlayerLoadoutInfo {
 enum PowerupType : UINT32
 {
 	Nuke,
-	Laser,
+	Drill,
 	Magnet,
 	LENGTH
 };

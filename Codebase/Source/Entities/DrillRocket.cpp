@@ -59,7 +59,7 @@ bool DrillRocket::withinDamageRadius(const float3& position, float radius)
 	bool intersects = false;
 
 	float3 distanceVec = getPosition() - position;
-	if (distanceVec.Length() <= ((m_damageRadius * getScale().Length()) + radius))
+	if (distanceVec.Length() <= ((m_damageRadius * getScale().x) + radius))
 	{
 		intersects = true;
 	}
@@ -72,7 +72,7 @@ void DrillRocket::dealDamage()
 	Scene* scene = getScene();
 
 	// Terrain damage
-	scene->m_mc->damageSphere(getPosition(), m_terrainDamageRadius * getScale().Length());
+	scene->m_mc->damageSphere(getPosition(), m_terrainDamageRadius * getScale().x);
 
 	// wake up mineral shards
 	const std::vector<std::shared_ptr<MineralShard>>& shards = *scene->getGameObjects<MineralShard>();
@@ -143,9 +143,10 @@ void DrillRocket::dealDamage()
 		const std::vector<std::shared_ptr<Worm>>& worms = *scene->getGameObjects<Worm>();
 		for (size_t i = 0; i < worms.size(); i++)
 		{
-			worms[i]->damageSphere(getPosition(), m_damageRadius * getScale().Length(), m_damage, m_owner);
+			worms[i]->damageSphere(getPosition(), m_damageRadius * getScale().x, m_damage, m_owner);
 		}
 	}
+
 }
 
 void DrillRocket::updateMovement(double dt)
@@ -153,8 +154,31 @@ void DrillRocket::updateMovement(double dt)
 	if (isHost())
 	{
 		float3 curPosition = getPosition();
-		curPosition += getForward() * m_speed * dt;
+		//ErrorLogger::logWarning("updateMovement; Speed: " + std::to_string(m_currentSpeed));
+		curPosition += getForward() * m_currentSpeed * dt;
+		//curPosition += getForward() * m_maxSpeed * dt;
 		setPosition(curPosition);
+	}
+}
+
+void DrillRocket::updateChargeUp(double dt)
+{
+	if (isHost())
+	{
+		if (m_currentChargeUpTime < m_chargUpTime)
+		{
+			m_currentChargeUpTime += dt;
+		}
+		Clamp<float>(m_currentChargeUpTime, 0.0f, m_chargUpTime);
+
+		float chargeUp = m_currentChargeUpTime / m_chargUpTime;
+		//float scale = Lerp<float>(m_startScale, 1.0f, chargeUp);
+		m_currentSpeed = Lerp<float>(0.0f, m_maxSpeed, chargeUp);
+		//setScale(float3(scale, scale, scale));
+
+		//ErrorLogger::logWarning("----------- Charge: " + std::to_string(chargeUp));
+		//ErrorLogger::logWarning("----------- Scale: " + std::to_string(scale));
+		//ErrorLogger::logWarning("updateChargeUp; Speed: " + std::to_string(m_currentSpeed));
 	}
 }
 
@@ -163,6 +187,7 @@ void DrillRocket::updateMovement(double dt)
 void DrillRocket::init(ClientID clientIdOwner)
 {
 	m_owner = clientIdOwner;
+	//setScale(float3(m_startScale, m_startScale, m_startScale));
 
 	if (isHost()) {
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Init, NetworkMessageDestination::Clients);
@@ -238,10 +263,13 @@ void DrillRocket::update(double dt)
 	if (isIgnited)
 	{
 		updateMovement(dt);
+		updateChargeUp(dt);
+
 	}
 
 	if (m_trailParticles.get()) {
 		m_trailParticles->setPosition(getPosition());
+		m_trailParticles->lookTo(-1.0f * getForward());
 	}
 
 }

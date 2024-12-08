@@ -156,12 +156,9 @@ void PlayerClient::onEvent(const Event* e)
 
 				}
 				break;
-			case Laser:
+			case Drill:
 				if (isActivated) {
-					m_laserCannon->activate();
-				}
-				else {
-					m_laserCannon->deactivate();
+					m_drillRocketThrower->fire();
 				}
 				break;
 			case Magnet:

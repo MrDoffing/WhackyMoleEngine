@@ -21,10 +21,15 @@ private:
 	ClientID m_owner = CLIENT_ID_NULL;
 
 	bool isIgnited = false;
-	const float m_damageRadius = 0.75f;
-	const float m_terrainDamageRadius = 1.0f;
+	const float m_damageRadius = 0.5f;
+	const float m_terrainDamageRadius = 0.5f;
 	const float m_damage = 30.0f;
-	float m_speed = 10.0f;
+	const float m_maxSpeed = 10.0f;
+	float m_currentSpeed = 0.0f;
+
+	const float m_chargUpTime = 3.0f;
+	float m_currentChargeUpTime = 0.0f;
+	const float m_startScale = 0.1f;
 
 	DrawableMesh m_drillHead;
 	DrawableMesh m_drillBody;
@@ -44,6 +49,7 @@ private:
 	bool withinDamageRadius(const float3& position, float radius);
 	void dealDamage();
 	void updateMovement(double dt);
+	void updateChargeUp(double dt);
 
 public:
 	void init(ClientID clientIdOwner);

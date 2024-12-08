@@ -107,7 +107,7 @@ float3 Powerup::getColorByType(PowerupType type)
 		return float3(0.f, 1.f, 0.f);
 		break;
 
-	case Laser:
+	case Drill:
 		return float3(0.f, 0, 1.f);
 		break;
 
