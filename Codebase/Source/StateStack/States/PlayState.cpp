@@ -201,17 +201,14 @@ void PlayState::onEvent(const Event* e)
 			PowerupType type = (PowerupType)data->type;
 			switch (type)
 			{
-			case Cluster:
-				m_powerUpText->setText(L"Cluster bombs picked up!");
+			case Nuke:
+				m_powerUpText->setText(L"Nuclear bomb picked up!");
 				break;
-			case FastPick:
-				m_powerUpText->setText(L"Quick pickaxe picked up!");
+			case Drill:
+				m_powerUpText->setText(L"Drill rocket launcher picked up!");
 				break;
-			case QuickGrapple:
-				m_powerUpText->setText(L"Infinite grapple picked up!");
-				break;
-			case EnemyOnScanner:
-				m_powerUpText->setText(L"Heat scanner picked up!");
+			case Magnet:
+				m_powerUpText->setText(L"Mineral magnet picked up!");
 				break;
 			}
 			m_powerupPickUpPopupTimer = m_powerupPickUpPopupDuration; // reset timer
@@ -688,11 +685,6 @@ void PlayState::update(double dt)
 		//m_pickaxeControl->setText(Controls::getBinding(Controls::PRIMARY));
 		//m_scoreboardControl->setText(Controls::getBinding(Controls::SCOREBOARD));
 
-		if (!m_powerupEffectStateList[PowerupType::EnemyOnScanner].isActive()) {
-			//m_scannerCooldown->updateCooldown(m_sceneManager->getScene().m_mc->getScannerCooldown());
-			//m_scannerCooldown->setCooldownColor(m_sceneManager->getScene().m_mc->isWaitingForScannerCooldown() ? 0xae2334 : 0x8d8e9e);
-		}
-
 		if (Controls::controlPressed(Controls::PAUSE))
 			m_inPauseMenu = !m_inPauseMenu;
 
@@ -1157,7 +1149,7 @@ void PlayState::drawUI()
 				Profiler::stop();
 
 				m_depositInfo->render();
-				//m_UIPowerupSlots->render();
+				m_UIPowerupSlots->render();
 
 				if (Controls::controlDown(Controls::CONTROLS_OVERVIEW) && !m_inPauseMenu)
 					m_loadoutQuickViewUI->render();

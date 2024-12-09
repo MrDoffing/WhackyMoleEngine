@@ -133,34 +133,41 @@ void PlayerClient::onEvent(const Event* e)
 			m_powerupStates[data->type] = isActivated;
 			switch (type)
 			{
-			case Cluster:
+			case Nuke:
 				if (isActivated) {
-					// nothing
+					float3 nukePos = getPosition() + getUp() * -0.12f;
+					std::shared_ptr<GameObject> nukePtr = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Nuke, nukePos);
+					NuclearBomb* heldDynamitePtr = static_cast<NuclearBomb*>(nukePtr.get());
+					heldDynamitePtr->init(m_playerId);
+
+					heldDynamitePtr->setRotation(getRotation());
+					heldDynamitePtr->setPosition(nukePos);
+					heldDynamitePtr->setColor(getPlayerState()->getData().teamColor);
+
+					float3 throwVec = getForward() + float3(0.0f, 0.4f, 0.0f);
+					throwVec.Normalize();
+
+					heldDynamitePtr->physicsActive(true);
+					heldDynamitePtr->setHeld(false);
+					heldDynamitePtr->addForce(throwVec * 500.0f);
+					heldDynamitePtr->ignite();
 				}
 				else {
-					// nothing
+
 				}
 				break;
-			case FastPick:
-				// nothing
-				break;
-			case QuickGrapple:
+			case Drill:
 				if (isActivated) {
-					//m_grapplingHook.setInfiniteRange(true);
-					//m_grapplingHook.setChangesToMax();
+					m_drillRocketThrower->fire();
+				}
+				break;
+			case Magnet:
+				if (isActivated) {
+					m_mineralMagnet->activate();
 				}
 				else {
-					//m_grapplingHook.setInfiniteRange(false);
+					m_mineralMagnet->deactivate();
 				}
-				break;
-			case EnemyOnScanner:
-				if (isActivated) {
-					SceneItem::getScene()->m_mc->setScannerPowerupState(true);
-				}
-				else {
-					SceneItem::getScene()->m_mc->setScannerPowerupState(false);
-				}
-				break;
 			}
 		}
 	}
@@ -253,6 +260,12 @@ void PlayerClient::onInitilization()
 	m_meleeTool->onInitilization();
 
 	sendHealthFeedback(0);	// init health UI
+
+	m_mineralMagnet = static_cast<MineralMagnet*>(getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_MineralMagnet, getPosition()).get());
+	m_mineralMagnet->init(m_playerId);
+	m_drillRocketThrower = getScene()->createGameObject<DrillRocketThrower>();
+	m_drillRocketThrower->init(m_playerId);
+
 }
 
 void PlayerClient::updateToolBobbing(double dt)
@@ -586,6 +599,11 @@ void PlayerClient::_update(double dt)
 			m_meleeTool->setRotation(camera.getRotation());
 			m_meleeTool->update(dt);
 		}
+
+		m_mineralMagnet->setPosition(camera.getPosition());
+		m_mineralMagnet->setOrientation(getForward(), getRight());
+		m_drillRocketThrower->setPosition(camera.getPosition());
+		m_drillRocketThrower->setRotation(camera.getRotation());
 	}
 
 	sendMineralsToHUD();
@@ -867,6 +885,8 @@ void PlayerClient::onDeath()
 	if (m_meleeTool.get())
 		m_meleeTool->reset(); // reset on death
 	m_knockbackFrictionTimer = 0.0f;
+
+	m_mineralMagnet->stop();
 
 	PlayerDeadEvent event;
 	event.dead = true;

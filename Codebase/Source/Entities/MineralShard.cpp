@@ -328,6 +328,11 @@ void MineralShard::setVelocity(float3 velocity)
 	wakeUp();
 }
 
+float3 MineralShard::getVelocity() const
+{
+	return m_velocity;
+}
+
 void MineralShard::setModel(std::string modelName)
 {
 	m_mesh.load(modelName);

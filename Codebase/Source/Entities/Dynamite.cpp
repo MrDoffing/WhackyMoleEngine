@@ -56,6 +56,7 @@ Dynamite::Dynamite() : GameObject(Identifier::GetClassID<Dynamite>(), PhysicsTyp
 	m_flashColor = float3(1.0f, 0.25f, 0.25f);
 
 	Taggable::attachTag(Tag::Tag_Pushable);
+	Taggable::attachTag(Tag::Tag_TerrainCollision);
 }
 
 Dynamite::~Dynamite()

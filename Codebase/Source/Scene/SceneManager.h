@@ -39,10 +39,9 @@ private:
 
 	// Powerup creation
 	const std::array<float, (int)PowerupType::LENGTH> m_powerupsDuration = {
-		20.f,	// PowerupType::Cluster,
-		20.f,	// PowerupType::FastPick,
-		30.f,	// PowerupType::QuickGrapple,
-		30.f	// PowerupType::EnemyOnScanner
+		0.f,	// PowerupType::Nuke
+		5.f,	// PowerupType::Laser
+		10.f	// PowerupType::Magnet
 	};
 	struct PowerupEffectInstance {
 		PowerupType type;

@@ -35,6 +35,11 @@ float3 MineralDepositEffect::getTarget() const
 	return m_target;
 }
 
+float MineralDepositEffect::getArcHeight() const
+{
+	return m_arcHeight;
+}
+
 void MineralDepositEffect::setIfDepositing(bool state)
 {
 	m_depositing = state;
@@ -54,6 +59,11 @@ void MineralDepositEffect::setEmitRate(float rate)
 void MineralDepositEffect::setTarget(float3 target)
 {
 	m_target = target;
+}
+
+void MineralDepositEffect::setArcHeight(float height)
+{
+	m_arcHeight = height;
 }
 
 void MineralDepositEffect::init()

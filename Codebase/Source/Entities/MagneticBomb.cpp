@@ -45,6 +45,7 @@ MagneticBomb::MagneticBomb() : GameObject(Identifier::GetClassID<MagneticBomb>()
 	m_flashColor = float3(1.0f, 0.25f, 0.25f);
 
 	Taggable::attachTag(Tag::Tag_Pushable);
+	Taggable::attachTag(Tag::Tag_TerrainCollision);
 }
 
 void MagneticBomb::setMeshName(std::string name)

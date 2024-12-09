@@ -73,9 +73,11 @@ private:
 public:
 	bool isDepositing() const;
 	float3 getTarget() const;
+	float getArcHeight() const;
 
 	void setIfDepositing(bool state);
 	void setTarget(float3 target);
+	void setArcHeight(float height);
 
 	void init();
 

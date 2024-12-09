@@ -192,3 +192,37 @@ static bool SphereRayIntersection(float3 rayPosition, float3 rayDirection, float
 	}
 	return false;
 }
+
+static bool SphereCylinderIntersection(const float3& cylinderStart, const float3& cylinderEnd, float cylinderRadius, const float3& spherePos, float sphereRadius)
+{
+	bool hit = false;
+
+	float3 cylinderDir = cylinderEnd - cylinderStart;
+	float3 relativeSpherePos = spherePos - cylinderStart;
+
+	float cylinderLen = cylinderDir.Length();
+	float projectionLen = (relativeSpherePos.Dot(cylinderDir) / cylinderLen);
+
+	if ( // Check if sphere is within cylinder interval
+		 (0.0f <= (projectionLen + sphereRadius)) && ((projectionLen + sphereRadius) <= cylinderLen) ||
+		 (0.0f <= (projectionLen - sphereRadius)) && ((projectionLen - sphereRadius) <= cylinderLen) ||
+		 // Check if cylinder is within sphere, in case of a very large sphere or very small cylinder
+		 ((projectionLen - sphereRadius) <= 0.0f)		 && (       0.0f <= projectionLen + sphereRadius) ||
+		 ((projectionLen - sphereRadius) <= cylinderLen) && (cylinderLen <= projectionLen + sphereRadius)
+		)
+	{
+		cylinderDir.Normalize();
+		float3 rayProjection = projectionLen * cylinderDir;
+
+		float3 result;
+		relativeSpherePos.Cross(rayProjection, result);
+
+		// Check if sphere is within cylinder radius
+		if (result.Length() / rayProjection.Length() <= (cylinderRadius + sphereRadius))
+		{
+			hit = true;
+		}
+	}
+
+	return hit;
+}

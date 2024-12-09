@@ -10,6 +10,8 @@ public:
 		Tag_NotSticky,
 		Tag_ExcludeAsTargetForLarry, // exclude as potential target for larry.
 		Tag_ExcludeAsTargetForBot, // exclude as potential target for bot.
+		Tag_IsBot,
+		Tag_TerrainCollision,
 		NrOfTags
 	};
 private:

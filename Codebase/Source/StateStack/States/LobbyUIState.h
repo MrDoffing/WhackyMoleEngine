@@ -94,7 +94,7 @@ private:
 		0,	6,	12,	24,	48, //Mineral density
 		3,	10,	20,	30,	40, //Map size
 		0,	300,60,	30,	15, //Hot spot frequency (interval)
-		0,	60,	8,	2,	1 // Power up frequency (threshold)
+		0,	60, 30,	15,	5, // Power up frequency (threshold)
 	};
 
 	std::shared_ptr<FlipThroughOptions> m_flipThroughOptions[FlipThroughTypes::FlipThroughTypesMax];

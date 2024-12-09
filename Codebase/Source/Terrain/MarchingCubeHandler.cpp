@@ -1995,13 +1995,11 @@ float MarchingCubeHandler::getTerrainDataSize() const
 void MarchingCubeHandler::updateCubesPhysicsActive()
 {
 	// Gather dynamite positions
-	std::vector<float3> dynamitePositions;
+	const std::vector<std::shared_ptr<GameObject>>* dynamites = getScene()->getGameObjects(Tag::Tag_TerrainCollision);
+	std::vector<float3> dynamitePositions(dynamites->size());
 
-	auto positionGetter = [](const auto& item) -> float3 {return item->getPosition(); };
-	std::ranges::transform(*getScene()->getGameObjects<Dynamite>(), std::back_inserter(dynamitePositions), positionGetter);
-	std::ranges::transform(*getScene()->getGameObjects<DetonableSticky>(), std::back_inserter(dynamitePositions), positionGetter);
-	std::ranges::transform(*getScene()->getGameObjects<Rocket>(), std::back_inserter(dynamitePositions), positionGetter);
-	std::ranges::transform(*getScene()->getGameObjects<MagneticBomb>(), std::back_inserter(dynamitePositions), positionGetter);
+	for (size_t i = 0; i < dynamites->size(); i++)
+		dynamitePositions[i] = dynamites->at(i)->getPosition();
 
 	std::list<int3> newIDs;			// this frame's active IDs
 	const float bombScale = 0.6f;

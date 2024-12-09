@@ -31,10 +31,9 @@ struct PlayerLoadoutInfo {
 
 enum PowerupType : UINT32
 {
-	Cluster,
-	FastPick,
-	QuickGrapple,
-	EnemyOnScanner,
+	Nuke,
+	Drill,
+	Magnet,
 	LENGTH
 };
 

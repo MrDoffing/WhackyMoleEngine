@@ -17,6 +17,9 @@
 #include "PlayerObject.h"
 #include "PlayerState.h"
 #include "SoundEntity.h"
+#include "NuclearBomb.h"
+#include "MineralMagnet.h"
+#include "DrillRocketThrower.h"
 
 enum class ActiveWeaponTool {
 	MeleeTool,
@@ -46,6 +49,8 @@ private:
 
 	// Powerups
 	std::bitset<(size_t)PowerupType::LENGTH> m_powerupStates; // true/false if powerups are active or not
+	MineralMagnet* m_mineralMagnet = nullptr;
+	std::shared_ptr<DrillRocketThrower> m_drillRocketThrower;
 
 	// Camera
 	const int m_linkedCameraIndex = 0;

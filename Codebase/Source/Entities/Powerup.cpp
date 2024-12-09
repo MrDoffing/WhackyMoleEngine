@@ -5,7 +5,7 @@
 #include "MineralPlacer.h" // for the colors
 #include "GameplayEvents.h"
 
-const std::vector<std::string> Powerup::m_meshFrameNamesPowerup = { "powerup_cluster.fbx","powerup_quickpick.fbx","powerup_infGrapple.fbx", "powerup_scanEnemy.fbx" };
+const std::vector<std::string> Powerup::m_meshFrameNamesPowerup = { "powerup_infGrapple.fbx", "powerup_scanEnemy.fbx", "powerup_quickpick.fbx" };
 
 void Powerup::_draw(const float4x4& matrix)
 {
@@ -53,9 +53,9 @@ void Powerup::_update(double dt)
 			ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Remove, NetworkMessageDestination::Host);
 			msg.send();
 		}
-		else {
-			markForDeletion();
-		}
+		//else {
+		markForDeletion();
+		//}
 	}
 }
 
@@ -103,20 +103,16 @@ float3 Powerup::getColorByType(PowerupType type)
 {
 	switch (type)
 	{
-	case Cluster:
-		return float3(1.f, 0.f, 0.f);
-		break;
-
-	case FastPick:
-		return float3(1.f, 1.f, 0.f);
-		break;
-
-	case QuickGrapple:
+	case Nuke:
 		return float3(0.f, 1.f, 0.f);
 		break;
 
-	case EnemyOnScanner:
+	case Drill:
 		return float3(0.f, 0, 1.f);
+		break;
+
+	case Magnet:
+		return float3(1.f, 1.f, 0.f);
 		break;
 	}
 	return float3(0.f);
@@ -211,7 +207,7 @@ PowerupBox::PowerupBox() : GameObject(Identifier::GetClassID<PowerupBox>(), Phys
 	m_meshMineral.load(m_meshFrameNamesMineral[0]);
 
 	m_meshPowerup.setScale(float3(0.6f));
-	setType(PowerupType::QuickGrapple);
+	setType(PowerupType::Nuke);
 
 	setScale(float3(1.f));
 	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), getScale().x * 0.27f, float3(0.5f));

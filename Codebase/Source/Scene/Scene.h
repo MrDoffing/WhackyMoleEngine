@@ -42,7 +42,11 @@ public:
 		NOT_DetonableSticky,
 		NOT_Rocket,
 		NOT_BoomerangPickaxe,
-		NOT_MagneticBomb
+		NOT_MagneticBomb,
+		NOT_Nuke,
+		NOT_Laser,
+		NOT_drillRocket,
+		NOT_MineralMagnet
 	};
 	struct NetworkObjectData {
 		NetworkID networkId = NETWORK_ID_NULL;

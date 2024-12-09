@@ -408,6 +408,8 @@ Rocket::Rocket() : GameObject(Identifier::GetClassID<Rocket>(), PhysicsType::Kin
 
 	m_explosionSound.setSound("rocketExplosion");
 	m_flyingSound.setSound("flyingRocket");
+
+	Taggable::attachTag(Tag::Tag_TerrainCollision);
 }
 
 Rocket::~Rocket()
