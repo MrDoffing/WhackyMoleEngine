@@ -171,7 +171,7 @@ Scene& SceneManager::getScene()
 void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int spawnIndex)
 {
 
-	const LobbySettings& lobbySettings = Network::getInstance()->getLobbyManager().getLobbySettings();
+	const LobbySettings& lobbySettings = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings();
 
 	const float density = 130 / 20;
 	int size = (int)density * (int)scale;
@@ -299,8 +299,8 @@ void SceneManager::createPhysicsPlane(physx::PxTransform pos, float4 normal)
 
 uint32_t SceneManager::getSeed() const
 {
-	const LobbySettings& lobbySettings = Network::getInstance()->getLobbySettings();
-	if (Network::getInstance()->getLobbyManager().isInLobby() && lobbySettings.seed != NULL)
+	const LobbySettings& lobbySettings = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings();
+	if (lobbySettings.seed != NULL)
 		return lobbySettings.seed;
 	else
 		return rand();
@@ -596,100 +596,74 @@ void SceneManager::createCave()
 	m_mineralNetIDCount = 0;
 	m_srandTimesCalled = 0;
 
-	const LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	bool isInLobby = lobbyManager.isInLobby();
-	bool isLobbyOwner = lobbyManager.isLobbyOwner();
-	const std::vector<LobbyManager::LobbyPlayerInfo> players = lobbyManager.getLobbyPlayers();
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	const I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	const bool isLobbyOwner = lobbyCom.isLobbyOwner();
+	const std::vector<LobbyPlayerInfo> players = lobbyCom.getLobbyPlayers();
+	const LobbySettings& lobbySettings = lobbyCom.getLobbySettings();
+	const size_t nrOfPlayers = players.size();
+	const float caveScale = lobbySettings.mapsize;
 
 	// Get spawn index
 	int spawnIndex = 0; // default to zero
-	if (isInLobby) {
-		for (size_t i = 0; i < players.size(); i++)
-		{
-			const LobbyManager::LobbyPlayerInfo& player = players[i];
-			if (player.m_steamId == Network::getInstance()->getSteamId()) {
-				spawnIndex = (int)i;
-				break;
-			}
+	for (size_t i = 0; i < players.size(); i++)
+	{
+		const LobbyPlayerInfo& player = players[i];
+		if (player.m_steamId == Network::getInstance()->getSteamId()) {
+			spawnIndex = (int)i;
+			break;
 		}
 	}
 
-	const LobbySettings& lobbySettings = lobbyManager.getLobbySettings();
-	const size_t nrOfPlayers = players.size();
-	float caveScale = lobbySettings.mapsize;
+	// Setup scene
 	float3 sceneSize = float3::One * caveScale;
 	DirectX::BoundingBox sceneArea = DirectX::BoundingBox(sceneSize / 2.f, sceneSize / 2.f);
 	m_scene.init(sceneArea);
-	if (isInLobby && !m_syncedCaveCreated && lobbySettings.seed != NULL)
-	{
-		generateCave(caveScale, (int)nrOfPlayers, lobbySettings.seed, spawnIndex);
 
-		// Create worms if host
-		if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Host) {
-			size_t playerCount = Network::getInstance()->getLobbyManager().getLobbyPlayers().size();
-			size_t wormCount = lobbySettings.wormCount * playerCount;
-			createWorms(wormCount);
-		}
-		// Create bots if host
-		if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Host) {
-			const std::vector<std::shared_ptr<GameClientConnection>>& connections = Network::getInstance()->getGameServer()->getClients();
-			size_t playerIndex = 0;
-			for (auto connection : connections)
-			{
-				bool isBot = (connection->getConnection()->getConnectorType() == ConnectorType::Bot);
-				if (isBot) {
-					// find free lobby bot
-					const LobbyManager::LobbyPlayerInfo* lobbyPlayerRef = nullptr;
-					size_t lobbySlotIndex = 0;
-					for (size_t i = playerIndex; i < players.size(); i++)
-					{
-						const LobbyManager::LobbyPlayerInfo& lobbyPlayer = players[i];
-						if (lobbyPlayer.m_isBot) {
-							lobbyPlayerRef = &lobbyPlayer;
-							lobbySlotIndex = i;
-							playerIndex = i + 1; // next loop will start at next player
-							break;
-						}
+	// Setup cave
+	generateCave(caveScale, (int)nrOfPlayers, lobbySettings.seed, spawnIndex);
+
+	// Setup host specific objects
+	if (isLobbyOwner) {
+		// Create worms
+		size_t playerCount = players.size();
+		size_t wormCount = lobbySettings.wormCount * playerCount;
+		createWorms(wormCount);
+
+		// Create bots
+		const std::vector<std::shared_ptr<GameClientConnection>>& connections = Network::getInstance()->getGameServer()->getClients();
+		size_t playerIndex = 0;
+		for (auto connection : connections)
+		{
+			bool isBot = (connection->getConnection()->getConnectorType() == ConnectorType::Bot);
+			if (isBot) {
+				// find free lobby bot
+				const LobbyPlayerInfo* lobbyPlayerRef = nullptr;
+				size_t lobbySlotIndex = 0;
+				for (size_t i = playerIndex; i < players.size(); i++)
+				{
+					const LobbyPlayerInfo& lobbyPlayer = players[i];
+					if (lobbyPlayer.m_isBot) {
+						lobbyPlayerRef = &lobbyPlayer;
+						lobbySlotIndex = i;
+						playerIndex = i + 1; // next loop will start at next player
+						break;
 					}
-					if (lobbyPlayerRef) {
-						// create bot
-						std::shared_ptr<BotPlayer> bot = std::make_shared<BotPlayer>(*lobbyPlayerRef, connection->getClientId());
-						m_scene.addGameObject(bot);
-						bot->setPosition(m_scene.m_mc->getPlayerSpawnPositions()[lobbySlotIndex % m_scene.m_mc->getPlayerSpawnPositions().size()]); // pick random spawn location
-					}
-					else {
-						// should not occur
-						LOG_ERROR("Failed creating bot for match!");
-					}
+				}
+				if (lobbyPlayerRef) {
+					// create bot
+					std::shared_ptr<BotPlayer> bot = std::make_shared<BotPlayer>(*lobbyPlayerRef, connection->getClientId());
+					m_scene.addGameObject(bot);
+					bot->setPosition(m_scene.m_mc->getPlayerSpawnPositions()[lobbySlotIndex % m_scene.m_mc->getPlayerSpawnPositions().size()]); // pick random spawn location
+				}
+				else {
+					// should not occur
+					LOG_ERROR("Failed creating bot for match!");
 				}
 			}
 		}
 
-		m_caveCreated = false;
-		m_syncedCaveCreated = true;
-	}
-	else if (!isInLobby && !m_caveCreated)
-	{
-#if !DEV_MODE
-		srand((unsigned int)time(NULL));
-#endif
-		srand((unsigned int)time(NULL));
-		if (IO::get()->keyDown(DirectX::Keyboard::R))
-			srand((unsigned int)time(NULL));
-
-		generateCave(caveScale, 8, rand(), spawnIndex);
-
-		createBots(4);
-
-		// Create Worms
-		//createWorms(10);
-
-		m_caveCreated = true;
-		m_syncedCaveCreated = false;
-	}
-
-	// create match state (host only)
-	if (isLobbyOwner) {
+		// create match state
 		std::shared_ptr<GameObject> obj = m_scene.createNetworkGameObject(Scene::NOT_MatchState);
 		MatchState* state = static_cast<MatchState*>(obj.get());
 		state->init(lobbySettings);
@@ -879,7 +853,7 @@ void SceneManager::createBots(size_t count)
 		std::wstring name = L"Bot " + std::to_wstring(i);
 		int teamIndex = i + 1;
 
-		LobbyManager::LobbyPlayerInfo botInfo;
+		LobbyPlayerInfo botInfo;
 		botInfo.m_name = name;
 		botInfo.m_steamId = k_steamIDNil;
 		botInfo.m_isBot = true;

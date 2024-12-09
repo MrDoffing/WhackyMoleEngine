@@ -314,9 +314,12 @@ void LobbyUIState::setColorSelectionSectionPosition(CSteamID steamId)
 	if (!steamId.IsValid())
 		return;
 
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+
 	float itemHeight = 25;
 	float itemStep = 25;
-	if (Network::getInstance()->getLobbyManager().getLobbySettings().teams) {
+	if (lobbyCom.getLobbySettings().teams) {
 		for (size_t iTeam = 0; iTeam < ARRAYSIZE(m_teamPlayers); iTeam++)
 		{
 			for (size_t iPlayer = 0; iPlayer < m_teamPlayers[iTeam].size(); iPlayer++)
@@ -366,7 +369,7 @@ void LobbyUIState::updatePlayerBackground(CSteamID steamId)
 	}
 }
 
-void LobbyUIState::updateLobbyPlayer(LobbyPlayer& lobbyPlayer, const LobbyManager::LobbyPlayerInfo& playerInfo, bool localPlayer)
+void LobbyUIState::updateLobbyPlayer(LobbyPlayer& lobbyPlayer, const LobbyPlayerInfo& playerInfo, bool localPlayer)
 {
 	lobbyPlayer.m_steamId = playerInfo.m_steamId;
 	lobbyPlayer.m_isBot = playerInfo.m_isBot;
@@ -389,10 +392,12 @@ void LobbyUIState::updateLobbyPlayer(LobbyPlayer& lobbyPlayer, const LobbyManage
 
 void LobbyUIState::resetLobbyPlayer(LobbyPlayer& lobbyPlayer)
 {
+	I_LobbyCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();
+
 	lobbyPlayer.m_steamId = k_steamIDNil;
 	lobbyPlayer.m_isBot = false;
 	// empty slot
-	if (Network::getInstance()->getLobbyManager().getLobbySettings().teams)
+	if (lobbyCom.getLobbySettings().teams)
 		lobbyPlayer.m_playerName->setText(L"");
 	else
 		lobbyPlayer.m_playerName->setText(L"----------");
@@ -405,7 +410,8 @@ void LobbyUIState::resetLobbyPlayer(LobbyPlayer& lobbyPlayer)
 
 void LobbyUIState::updateSetupTab_matchSettings(double dt)
 {
-	LobbySettings lobbySettings = Network::getInstance()->getLobbyManager().getLobbySettings();
+	I_LobbyCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();
+	LobbySettings lobbySettings = lobbyCom.getLobbySettings();
 	bool optionsChanged = false;
 
 	//Reset button
@@ -495,7 +501,7 @@ void LobbyUIState::updateSetupTab_matchSettings(double dt)
 
 	// Add Bot Button
 	if (m_addBotButton->checkMouseClick()) {
-		Network::getInstance()->getLobbyManager().message_requestBot();
+		lobbyCom.requestBot();
 	}
 
 	//Teams toggle
@@ -542,7 +548,7 @@ void LobbyUIState::updateSetupTab_matchSettings(double dt)
 	}
 	if (optionsChanged)
 	{
-		Network::getInstance()->getLobbyManager().setLobbySettings(lobbySettings);
+		lobbyCom.setLobbySettings(lobbySettings);
 	}
 
 	m_gameRuleSliders[GameTime]->ruleDescriptor->setText(L"Game time: " + std::to_wstring((UINT)m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue()) + L" min");
@@ -688,6 +694,9 @@ void LobbyUIState::updateSetupTab_loadout(double dt)
 
 LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 {
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+
 	// Create the most common formats we will use
 	m_buttonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	m_titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
@@ -710,7 +719,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 
 	// Create button
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), m_buttonFormat, L"BACK", 10.0f);
-	m_lobbyName = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP), m_titleTextFormat, str2wstr(Network::getInstance()->getLobbyManager().getLobbyName()));
+	m_lobbyName = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP), m_titleTextFormat, str2wstr(lobbyCom.getLobbyName()));
 
 	std::shared_ptr<TextFormat> colorTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	std::shared_ptr<TextFormat> colorButtonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
@@ -1266,6 +1275,9 @@ void LobbyUIState::init()
 
 void LobbyUIState::update(double dt)
 {
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+
 	auto pos = m_playerListSectionPosition;
 	{
 		static double t = 0;
@@ -1286,7 +1298,7 @@ void LobbyUIState::update(double dt)
 		pop_one(false);
 	}
 
-	if (!Network::getInstance()->getLobbyManager().isInLobby()) {
+	if (!lobbyManager.isConnectedToLobby()) {
 		// In wrong state, pop back one.
 		pop_one(false);
 	}
@@ -1294,10 +1306,9 @@ void LobbyUIState::update(double dt)
 	//TODO set lobby name
 	//TODO get names and ready state, also make additional if necessary
 
-	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	const LobbySettings& incomingLobbySettings = lobbyManager.getLobbySettings();
+	const LobbySettings& incomingLobbySettings = lobbyCom.getLobbySettings();
 
-	const std::vector<LobbyManager::LobbyPlayerInfo>& playerInfos = lobbyManager.getLobbyPlayers();
+	const std::vector<LobbyPlayerInfo>& playerInfos = lobbyCom.getLobbyPlayers();
 	// find local player index
 	int localPlayerIndex = -1;
 	for (size_t i = 0; i < playerInfos.size(); i++)
@@ -1311,7 +1322,7 @@ void LobbyUIState::update(double dt)
 	int teamCounter[MAX_TEAM_COUNT] = { 0, 0, 0, 0 };
 	for (size_t i = 0; i < playerInfos.size(); i++)
 	{
-		const LobbyManager::LobbyPlayerInfo& playerInfo = playerInfos[i];
+		const LobbyPlayerInfo& playerInfo = playerInfos[i];
 		bool localPlayer = (localPlayerIndex != -1 && localPlayerIndex == i);
 		if (!incomingLobbySettings.teams) {
 			// Free for all
@@ -1376,7 +1387,7 @@ void LobbyUIState::update(double dt)
 			// check button press
 			if (m_switchTeamButtons[iTeam]->checkMouseClick()) {
 				// Switch Color/Team
-				lobbyManager.message_requestTeam((int)iTeam);
+				lobbyCom.requestTeam((int)iTeam);
 			}
 		}
 	}
@@ -1423,7 +1434,7 @@ void LobbyUIState::update(double dt)
 						if (m_teamPlayers[iTeam][iPlayer].m_color->checkMouseClick()) {
 							showColorOptions = !showColorOptions;
 							if (showColorOptions)
-								setColorSelectionSectionPosition(lobbyManager.getSteamId());
+								setColorSelectionSectionPosition(Network::getInstance()->getSteamId());
 						}
 					}
 				}
@@ -1461,7 +1472,7 @@ void LobbyUIState::update(double dt)
 
 			if (m_colorOptions.at(i)->checkMouseClick())
 			{
-				lobbyManager.message_requestTeam(i);
+				lobbyCom.requestTeam(i);
 				showColorOptions = !showColorOptions;
 			}
 			// if team is false, then show all options.
@@ -1477,14 +1488,14 @@ void LobbyUIState::update(double dt)
 		m_readyButton->setGamepadDown(false);
 		//Send ready check to internet
 		if (m_readyButton->getText() == L"READY")
-			lobbyManager.message_requestReadyState(true);
+			lobbyCom.requestReadyState(true);
 		else
-			lobbyManager.message_requestReadyState(false);
+			lobbyCom.requestReadyState(false);
 	}
 
 	bool isStartingGame =
-		lobbyManager.getLobbyState() == LobbyManager::LobbyState::Countdown ||
-		lobbyManager.getLobbyState() == LobbyManager::LobbyState::Connecting;
+		lobbyCom.getLobbyState() == LobbyState::Countdown ||
+		lobbyCom.getLobbyState() == LobbyState::Connecting;
 	if (isStartingGame)
 	{
 		// update countdown timer
@@ -1577,8 +1588,9 @@ void LobbyUIState::drawUI()
 	CommonMenuFoundation::drawUI_background();
 
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
 
-	bool teams = lobbyManager.getLobbySettings().teams;
+	bool teams = lobbyCom.getLobbySettings().teams;
 	if (teams) {
 		for (size_t i = 0; i < ARRAYSIZE(m_teamSections); i++)
 			m_teamSections[i]->render();
@@ -1592,8 +1604,8 @@ void LobbyUIState::drawUI()
 	m_lobbyName->render();
 
 	bool isStartingGame =
-		lobbyManager.getLobbyState() == LobbyManager::LobbyState::Countdown ||
-		lobbyManager.getLobbyState() == LobbyManager::LobbyState::Connecting;
+		lobbyCom.getLobbyState() == LobbyState::Countdown ||
+		lobbyCom.getLobbyState() == LobbyState::Connecting;
 
 	if (!isStartingGame) {
 		if (showColorOptions)

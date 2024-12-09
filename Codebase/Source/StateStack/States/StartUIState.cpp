@@ -203,6 +203,14 @@ void StartUIState::update(double dt)
 	{
 		// For single player
 		m_loadSandbox = false;
+
+		// Setup sandbox lobby
+		Network::getInstance()->getLobbyManager().createLobby_Sandbox();
+
+		// Setup server
+		Network::getInstance()->networkInitiate();
+
+		// Start game
 		StartGameEvent event;
 		event.dispatch();
 	}

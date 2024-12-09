@@ -43,10 +43,11 @@ public:
 	static Network* getInstance();
 	static GameServer* getGameServer();
 
+	LobbyManager& getLobbyManager() { return m_lobbyManager; }
+
 	ClientID getClientId() const;
 	CSteamID getSteamId() const;
 	std::string getName() const;
-	const LobbySettings& getLobbySettings() const;
 
 	// -- General network functions --
 
@@ -93,16 +94,6 @@ public:
 	//Inform the server that we have loaded the map
 	void doneLoadingMap();
 
-	//Join/leave lobby
-	void joinLobby(CLobbyID id);
-	void leaveLobby();
-
-	// Create a lobby. Calling client will automatically join the lobby if autoJoin param is true.
-	void createLobby(const NetShared::LobbyCreationInfo& lobbyCreationInfo);
-
-	LobbyManager& getLobbyManager() { return m_lobbyManager; }
-	const LobbyManager& getLobbyManager() const { return m_lobbyManager; }
-
 	// -- General network functions --
 
 	void syncTerrainDestruction(float3 position, float radius, float smoothingDataRange, NetShared::TerrainDestructionCause cause);
@@ -112,7 +103,7 @@ public:
 	//True if Steam connection was succesful
 	bool m_steamConnected = false;
 
-	std::vector<ServerToClient::ScoreBoardEntry> m_scoreBoard; // only used to convey info between playState and scoreUIState
+	std::vector<ServerToClient::ScoreBoardEntry> m_scoreBoard; // only used to transfer info from playState to scoreUIState
 
 };
 

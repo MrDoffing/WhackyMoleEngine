@@ -219,7 +219,7 @@ void BotPlayer::evaluateGoal()
 		}
 
 		{ // Evaluate - Depositing at station
-			bool enoughToWin = (getBagScore() + getBankScore() > Network::getInstance()->getLobbySettings().pointsGoal);
+			bool enoughToWin = (getBagScore() + getBankScore() > Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().pointsGoal);
 			float bagScore = pow(scoreParam_bagFactor * float(getBagScore()), scoreParam_bagPower);
 			const std::vector<std::shared_ptr<DepositStation>>* stations = scene->getGameObjects<DepositStation>();
 			for (size_t i = 0; i < stations->size(); i++)
@@ -1276,11 +1276,10 @@ void BotPlayer::onInitilization()
 	m_animated_character.renderOutline(true);
 
 	// Teammate
-	const LobbyManager::LobbyPlayerInfo* localPlayerInfo = Network::getInstance()->getLobbyManager().getLobbyPlayer(Network::getInstance()->getSteamId());
+	const LobbyPlayerInfo* localPlayerInfo = Network::getInstance()->getLobbyManager().getLobby().getLobbyPlayer(Network::getInstance()->getSteamId());
 	bool isTeammate = false;
-	if (localPlayerInfo) {
-		isTeammate = m_playerState->getData().teamColor == localPlayerInfo->m_teamColor;
-	}
+	if (localPlayerInfo)
+		isTeammate = (m_playerState->getData().teamColor == localPlayerInfo->m_teamColor);
 	setTeammate(isTeammate);
 
 	// Sounds
@@ -1617,7 +1616,7 @@ void BotPlayer::onRespawn()
 	setPosition(randomPoint);
 }
 
-BotPlayer::BotPlayer(const LobbyManager::LobbyPlayerInfo& playerInfo, ClientID clientId) :
+BotPlayer::BotPlayer(const LobbyPlayerInfo& playerInfo, ClientID clientId) :
 	PlayerObject(Identifier::GetClassID<BotPlayer>(), PhysicsType::Kinematic),
 	CharacterController(*static_cast<GameObject*>(this))
 {

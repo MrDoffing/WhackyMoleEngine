@@ -26,21 +26,22 @@ std::string Network::getName() const
 	return std::string(SteamFriends()->GetPersonaName());
 }
 
-const LobbySettings& Network::getLobbySettings() const
-{
-	return m_lobbyManager.getLobbySettings();
-}
-
 void Network::networkInitiate()
 {
-	bool isHost = m_lobbyManager.isLobbyOwner();
+	if (m_lobbyManager.getType() == LobbyType::None) {
+		LOG_WARNING("Tried to initiate server with invalid lobby type!");
+		return;
+	}
+
+	I_LobbyCom& lobbyCom = m_lobbyManager.getLobby();
+	bool isHost = lobbyCom.isLobbyOwner();
 	if (isHost) {
 		// initiate server
 		m_gameServer = std::make_unique<GameServer>(); // opens listen socket
 		m_gameServer->initialize(); // open listen socket
 
 		// add bots
-		std::vector<LobbyManager::LobbyPlayerInfo> players = m_lobbyManager.getLobbyPlayers();
+		std::vector<LobbyPlayerInfo> players = lobbyCom.getLobbyPlayers();
 		for (auto player : players)
 		{
 			if (player.m_isBot) {
@@ -50,7 +51,7 @@ void Network::networkInitiate()
 	}
 	// initiate connection
 	m_serverConnection = std::make_unique<GameServerConnection>(isHost);
-	CSteamID lobbyOwner = m_lobbyManager.getLobbyOwner();
+	CSteamID lobbyOwner = lobbyCom.getLobbyOwner();
 	m_serverConnection->getConnection().connect(lobbyOwner);
 }
 
@@ -236,19 +237,4 @@ PlayerLoadoutInfo& Network::getPlayerLoadoutInfo()
 void Network::doneLoadingMap()
 {
 	sendMessageToServer(ClientToServer::Message::LoadedGame);
-}
-
-void Network::joinLobby(CLobbyID lobbyId)
-{
-	m_lobbyManager.joinLobby(lobbyId);
-}
-
-void Network::leaveLobby()
-{
-	m_lobbyManager.leaveLobby();
-}
-
-void Network::createLobby(const NetShared::LobbyCreationInfo& lobbyCreationInfo)
-{
-	m_lobbyManager.createLobby(lobbyCreationInfo);
 }

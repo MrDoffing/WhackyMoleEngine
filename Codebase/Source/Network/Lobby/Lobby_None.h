@@ -1,0 +1,36 @@
+#pragma once
+#include "I_Lobby.h"
+#include "LobbyCommon.h"
+
+class Lobby_None : public I_Lobby
+{
+private:
+	LobbySettings m_settings;
+
+public:
+	std::string getLobbyName() const override { return "INVALID LOBBY"; }
+	LobbyState getLobbyState() const override { return LobbyState::Setup; }
+	const LobbySettings& getLobbySettings() const override { return m_settings; }
+	void setLobbySettings(const LobbySettings& settings) override {}
+
+	CSteamID getLobbyOwner() const override { return getSteamId(); }
+	bool isLobbyOwner() const override { return false; }
+	bool isInLobby() const override { return false; }
+	std::vector<LobbyPlayerInfo> getLobbyPlayers() const override { return std::vector<LobbyPlayerInfo>(); }
+	LobbyPlayerInfo* getLobbyPlayer(CSteamID steamId) override { return nullptr; }
+
+	void createLobby(const LobbyCreationInfo& lobbyCreationInfo) override {}
+	void joinLobby(CLobbyID lobbyId) override {}
+	void leaveLobby() override {}
+
+	void update(double dt) override {}
+
+	/* Public Lobby Messages */
+
+	void requestTeam(int teamIndex) override {}
+	void requestReadyState(bool readyState) override {}
+	void requestBot() override {}
+
+	/* --------------------- */
+
+};

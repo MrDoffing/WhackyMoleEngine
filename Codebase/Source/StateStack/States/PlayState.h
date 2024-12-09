@@ -193,8 +193,6 @@ private:
 
 	void setPowerupUIProperties(PowerupType type, bool isActive);
 
-	bool inSandbox() const;
-
 	void addControlWidget(std::wstring svgIcon, Controls::ControlFunction function);
 
 public:

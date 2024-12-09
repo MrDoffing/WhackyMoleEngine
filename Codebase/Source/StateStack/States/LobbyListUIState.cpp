@@ -497,7 +497,7 @@ void LobbyListUIState::updateLobbyListItems()
 	}
 
 	// update list selection to point at previous lobby id
-	if (selectedLobbyId != LOBBY_ID_NULL) {
+	if (selectedLobbyId != k_steamIDNil) {
 		for (size_t i = 0; i < m_lobbyListItems.size(); i++)
 		{
 			if (m_lobbyListItems[i]->getLobbyInfo().lobbyId == selectedLobbyId) {
@@ -801,7 +801,7 @@ void LobbyListUIState::update(double dt)
 		pop_one(false);
 	}
 
-	if (Network::getInstance()->getLobbyManager().isInLobby()) {
+	if (Network::getInstance()->getLobbyManager().isConnectedToLobby()) {
 		push<LobbyUIState>();
 	}
 
@@ -843,7 +843,7 @@ void LobbyListUIState::update(double dt)
 			m_serverList_joinButton->setGamepadDown(false);
 			if (joinVisibility) {
 				const LobbyListItemInfo& lobby = m_lobbyListItems[lobbySelection]->getLobbyInfo();
-				Network::getInstance()->joinLobby(lobby.lobbyId);
+				Network::getInstance()->getLobbyManager().joinLobby(lobby.lobbyId);
 				//if (lobby.inLobby)
 				//	Network::getInstance()->joinLobby(lobby.lobbyId);
 				//else
@@ -911,7 +911,7 @@ void LobbyListUIState::update(double dt)
 		if (m_lobbyCreation_createButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::X)) {
 			m_lobbyCreation_createButton->setGamepadDown(false);
 			if (mayCreateLobby)
-				Network::getInstance()->createLobby(m_lobbyCreationInfo);
+				Network::getInstance()->getLobbyManager().createLobby(m_lobbyCreationInfo);
 		}
 	}
 

@@ -151,6 +151,13 @@ void PlayModeUIState::update(double dt)
 	}
 	m_sandboxCard->updateInteraction(dt);
 	if (m_sandboxCard->checkMouseClick() || sandboxClicked) {
+		// Setup sandbox lobby
+		Network::getInstance()->getLobbyManager().createLobby_Sandbox();
+
+		// Setup server
+		Network::getInstance()->networkInitiate();
+
+		// Start game
 		StartGameEvent event;
 		event.dispatch();
 	}

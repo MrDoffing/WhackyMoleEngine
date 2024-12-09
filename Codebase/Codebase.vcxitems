@@ -14,6 +14,11 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\I_Lobby.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\I_LobbyCom.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\LobbyManager.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_None.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_Sandbox.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Platform\Client\I_ServerConnection.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Platform\Server\BotConnection.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Platform\Utility\NetworkHelper.h" />
@@ -239,7 +244,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Platform\I_PacketSender.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\LobbyCommon.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\LobbyListManager.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\LobbyManager.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_Online.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Engine\NetworkObjectSystem\NetworkIdSystem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Engine\NetworkObjectSystem\NetworkIdSystemDefines.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Engine\NetworkObjectSystem\ObjectMessage.h" />
@@ -317,6 +322,8 @@
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\BoomerangPickaxe.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\LobbyManager.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_Online.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_Sandbox.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Platform\Server\BotConnection.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\PlayerClient\PlayerObject.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\ResourceRepository\AudioRepository.cpp" />

@@ -332,6 +332,7 @@ void PlayerInformation::draw(const D2D1::Matrix3x2F& transform)
 
 void PlayerInformation::drawBackground(const D2D1::Matrix3x2F& transform)
 {
+	const LobbySettings& lobbySettings = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings();
 	if (Controls::controlDown(Controls::SCOREBOARD) || m_scoreBoardInfo.size() <= 3)
 	{
 		// Show full leaderboard
@@ -342,7 +343,7 @@ void PlayerInformation::drawBackground(const D2D1::Matrix3x2F& transform)
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.background, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.background, m_brush.Get());
 
-			if (Controls::controlDown(Controls::SCOREBOARD) && !Network::getInstance()->getLobbySettings().teams)
+			if (Controls::controlDown(Controls::SCOREBOARD) && !lobbySettings.teams)
 				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).ping.background, m_brush.Get());
 
 			this->setBrush(m_scoreBoardInfo.at(i).color.m_color, 0.25f);
@@ -350,7 +351,7 @@ void PlayerInformation::drawBackground(const D2D1::Matrix3x2F& transform)
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.background, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.background, m_brush.Get());
 
-			if (Controls::controlDown(Controls::SCOREBOARD) && !Network::getInstance()->getLobbySettings().teams)
+			if (Controls::controlDown(Controls::SCOREBOARD) && !lobbySettings.teams)
 				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).ping.background, m_brush.Get());
 		}
 	}
@@ -381,6 +382,7 @@ void PlayerInformation::drawBackground(const D2D1::Matrix3x2F& transform)
 
 void PlayerInformation::drawBars(const D2D1::Matrix3x2F& transform)
 {
+	const LobbySettings& lobbySettings = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings();
 	if (Controls::controlDown(Controls::SCOREBOARD) || m_scoreBoardInfo.size() <= 3)
 	{
 		// Show full leaderboard
@@ -391,7 +393,7 @@ void PlayerInformation::drawBars(const D2D1::Matrix3x2F& transform)
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.bottomBar, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.bottomBar, m_brush.Get());
 
-			if (Controls::controlDown(Controls::SCOREBOARD) && !Network::getInstance()->getLobbySettings().teams)
+			if (Controls::controlDown(Controls::SCOREBOARD) && !lobbySettings.teams)
 				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).ping.bottomBar, m_brush.Get());
 
 			this->setBrush(m_scoreBoardInfo.at(i).color.m_color, m_scoreBoardInfo.at(i).color.m_opacity);
@@ -399,7 +401,7 @@ void PlayerInformation::drawBars(const D2D1::Matrix3x2F& transform)
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).inventory.topBar, m_brush.Get());
 			Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).deposit.topBar, m_brush.Get());
 
-			if (Controls::controlDown(Controls::SCOREBOARD) && !Network::getInstance()->getLobbySettings().teams)
+			if (Controls::controlDown(Controls::SCOREBOARD) && !lobbySettings.teams)
 				Graphics2D::FillRectangle(m_scoreBoardInfo.at(i).ping.topBar, m_brush.Get());
 		}
 	}
@@ -430,6 +432,7 @@ void PlayerInformation::drawBars(const D2D1::Matrix3x2F& transform)
 
 void PlayerInformation::drawTextAndColor(const D2D1::Matrix3x2F& transform)
 {
+	const LobbySettings& lobbySettings = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings();
 	if (Controls::controlDown(Controls::SCOREBOARD) || m_scoreBoardInfo.size() <= 3)
 	{
 		// Show full leaderboard
@@ -441,7 +444,7 @@ void PlayerInformation::drawTextAndColor(const D2D1::Matrix3x2F& transform)
 			m_scoreBoardInfo.at(i).inventory.item.render(transform);
 			m_scoreBoardInfo.at(i).deposit.item.render(transform);
 
-			if (Controls::controlDown(Controls::SCOREBOARD) && !Network::getInstance()->getLobbySettings().teams)
+			if (Controls::controlDown(Controls::SCOREBOARD) && !lobbySettings.teams)
 				m_scoreBoardInfo.at(i).ping.item.render(transform);
 		}
 	}
@@ -469,12 +472,14 @@ void PlayerInformation::drawTextAndColor(const D2D1::Matrix3x2F& transform)
 	if (m_playerIndex < m_scoreBoardInfo.size()
 		&& m_pickUpTimer > 0.0f
 		&& !Controls::controlDown(Controls::SCOREBOARD)
-		&& !(std::stoi(m_scoreBoardInfo.at(m_playerIndex).deposit.item.getText()) + std::stoi(m_scoreBoardInfo.at(m_playerIndex).inventory.item.getText()) >= Network::getInstance()->getLobbySettings().pointsGoal))
+		&& !(std::stoi(m_scoreBoardInfo.at(m_playerIndex).deposit.item.getText()) + std::stoi(m_scoreBoardInfo.at(m_playerIndex).inventory.item.getText()) >= lobbySettings.pointsGoal))
 		m_pickUpText.render(transform);
 }
 
 void PlayerInformation::drawSVG(const D2D1::Matrix3x2F& transform)
 {
+	const LobbySettings& lobbySettings = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings();
+
 	this->m_playerIcon.render(transform);
 	this->m_inventoryIcon.render(transform);
 	this->m_depositIcon.render(transform);
@@ -483,14 +488,14 @@ void PlayerInformation::drawSVG(const D2D1::Matrix3x2F& transform)
 	if (m_playerIndex != 0)
 		this->m_enemyIcon.render(transform);
 
-	if (Controls::controlDown(Controls::SCOREBOARD) && !Network::getInstance()->getLobbySettings().teams)
+	if (Controls::controlDown(Controls::SCOREBOARD) && !lobbySettings.teams)
 		this->m_pingIcon.render(transform);
 
 	// Show flags next to players with enough minerals to win
 	for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 	{
 		// If number of minerals is enough...
-		if (std::stoi(m_scoreBoardInfo.at(i).deposit.item.getText()) + std::stoi(m_scoreBoardInfo.at(i).inventory.item.getText()) >= Network::getInstance()->getLobbySettings().pointsGoal)
+		if (std::stoi(m_scoreBoardInfo.at(i).deposit.item.getText()) + std::stoi(m_scoreBoardInfo.at(i).inventory.item.getText()) >= lobbySettings.pointsGoal)
 		{
 			int enemy = 0;
 			if (m_playerIndex == 0 && m_scoreBoardInfo.size() > 1)

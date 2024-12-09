@@ -347,7 +347,7 @@ void PostMatchScoreState::update(double dt)
 	if (playerScores.size() > 0 && !m_hasInitScore) {
 		m_hasInitScore = true;
 
-		initScoreboard(playerScores, Network::getInstance()->getLobbySettings().teams);
+		initScoreboard(playerScores, Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().teams);
 	}
 
 	m_rootScene->update(dt);

@@ -8,6 +8,8 @@
 
 void PlayState::calculateTimeLimit(int seconds)
 {
+	I_LobbyCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();
+
 	//Calculate time for the string
 	std::wstring minutesLeft = std::to_wstring(seconds / 60);
 	std::wstring secondsLeft = std::to_wstring(seconds % 60);
@@ -21,7 +23,7 @@ void PlayState::calculateTimeLimit(int seconds)
 	}
 
 	// Calculate time for the icon
-	float gameTime = (float)(Network::getInstance()->getLobbySettings().gameTime * 60);
+	float gameTime = (float)(lobbyCom.getLobbySettings().gameTime * 60);
 	if (seconds < m_timeIntervalCounter * (gameTime / 8.0f))
 	{
 		m_timeLimitIcon = std::make_unique<SVGLoader>(GridPosition(GRID_X::X7, GRID_Y::Y1, 40.0f, 40.0f, GRID_POSITION_TYPE::TOP), (L"time" + std::to_wstring(m_timeIntervalCounter) + L"_8.svg"));
@@ -33,6 +35,9 @@ void PlayState::calculateTimeLimit(int seconds)
 
 void PlayState::onEvent(const Event* e)
 {
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+
 	EventID id = e->getID();
 	if (DelegatePlayerHealthEvent::getEventID() == id)
 	{
@@ -67,16 +72,16 @@ void PlayState::onEvent(const Event* e)
 		std::wstring inventory = std::to_wstring(v->mineralInventory);
 		std::wstring deposit = std::to_wstring(v->mineralBank);
 
-		std::vector<LobbyManager::LobbyPlayerInfo> playerInfos = Network::getInstance()->getLobbyManager().getLobbyPlayers();
+		std::vector<LobbyPlayerInfo> playerInfos = lobbyCom.getLobbyPlayers();
 		auto infoIter = std::find_if(playerInfos.begin(), playerInfos.end(), [](const auto& item) { return item.m_steamId == Network::getInstance()->getSteamId(); });
 		Color teamColor;
 		if (infoIter != playerInfos.end())
 			teamColor = Color(infoIter->m_teamColor, 1.f);
 
-		if (Network::getInstance()->getLobbySettings().teams)
+		if (lobbyCom.getLobbySettings().teams)
 			m_playerInformation->updateInformation(CLIENT_ID_NULL, 0, name, inventory, deposit, teamColor.m_color, 0);
 
-		m_objectiveText->setText(L"Deposit  " + std::to_wstring(Network::getInstance()->getLobbySettings().pointsGoal - v->mineralBank) + L" minerals");
+		m_objectiveText->setText(L"Deposit  " + std::to_wstring(lobbyCom.getLobbySettings().pointsGoal - v->mineralBank) + L" minerals");
 	}
 	else if (PlayerNearDepositStationEvent::getEventID() == id)
 	{
@@ -436,15 +441,8 @@ void PlayState::addControlWidget(std::wstring svgIcon, Controls::ControlFunction
 	m_controlWidgetGroup->addChild(widget);
 }
 
-bool PlayState::inSandbox() const
-{
-	bool inSandbox = !Network::getInstance()->getLobbyManager().isInLobby();
-	return inSandbox;
-}
-
 PlayState::PlayState() : StateItem("PlayState")
 {
-
 	EventListener::attach<DelegatePlayerHealthEvent>();
 	EventListener::attach<DelegatePlayerInventoryEvent>();
 	EventListener::attach<PlayerNearDepositStationEvent>();
@@ -624,6 +622,9 @@ void PlayState::init()
 
 void PlayState::update(double dt)
 {
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+
 	if (m_sceneManager.isLoaded())
 	{
 		Scene& scene = m_sceneManager->getScene();
@@ -739,7 +740,7 @@ void PlayState::update(double dt)
 			}
 		}
 
-		const bool isTeams = Network::getInstance()->getLobbySettings().teams;
+		const bool isTeams = lobbyCom.getLobbySettings().teams;
 
 		Profiler::start("Update scoreboard");
 		const std::vector<ServerToClient::ScoreBoardEntry> scoreboardEntries = MatchState::getScoreBoardEntries(scene);
@@ -873,7 +874,7 @@ void PlayState::update(double dt)
 		}
 
 		//Larry warning
-		if (m_sceneManager->getScene().getPlayer().getBagScore() >= MINERAL_AGGRO_COUNT && Network::getInstance()->getLobbySettings().wormCount > 0)
+		if (m_sceneManager->getScene().getPlayer().getBagScore() >= MINERAL_AGGRO_COUNT && lobbyCom.getLobbySettings().wormCount > 0)
 		{
 			m_larryWarningTimer += dt;
 
@@ -1035,6 +1036,10 @@ void PlayState::drawUI()
 	Profiler::start("Begin 2D Draw");
 	Graphics2D::BeginDraw();
 	Profiler::stop();
+
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+
 	if (m_inLoadingScreen)
 	{
 		drawLoadingScreen();
@@ -1074,46 +1079,40 @@ void PlayState::drawUI()
 
 				m_scannerUI->render();
 
-				if (!inSandbox())
-				{
-					//m_scoreboardCooldown->render();
+				//m_scoreboardCooldown->render();
 					//m_scoreboardControl->render();
-					m_killfeed->render();
+				m_killfeed->render();
 
-					if (m_playerDead)
+				if (m_playerDead)
+				{
+					int timer = (int)std::ceil(m_respawnCooldown);
+					std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring((int)std::ceil(timer));
+					m_dead->setText(message);
+					m_dead->render();
+				}
+
+				if (m_powerupPickUpPopupTimer > 0.f)
+					m_powerUpText->render();
+
+				if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
+				{
+					if (m_renderNearDeposit)
 					{
-						int timer = (int)std::ceil(m_respawnCooldown);
-						std::wstring message = L"You are dead! \n Respawning in " + std::to_wstring((int)std::ceil(timer));
-						m_dead->setText(message);
-						m_dead->render();
-					}
-
-					if (m_powerupPickUpPopupTimer > 0.f)
-						m_powerUpText->render();
-
-					if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
-					{
-						if (m_renderNearDeposit)
-						{
-							m_nearDeposit->render();
-						}
+						m_nearDeposit->render();
 					}
 				}
 
-				if (!inSandbox())
-				{
-					calculateTimeLimit((int)std::ceil(m_timeLimit));
-					m_timeLimitText->render();
-					m_timeLimitIcon->render();
-					m_objectiveText->render();
+				calculateTimeLimit((int)std::ceil(m_timeLimit));
+				m_timeLimitText->render();
+				m_timeLimitIcon->render();
+				m_objectiveText->render();
 
-					if (Controls::controlDown(Controls::SCOREBOARD) && Network::getInstance()->getLobbySettings().teams)
+				if (Controls::controlDown(Controls::SCOREBOARD) && lobbyCom.getLobbySettings().teams)
+				{
+					for (int i = 0; i < m_scoreBoard.size(); i++)
 					{
-						for (int i = 0; i < m_scoreBoard.size(); i++)
-						{
-							m_scoreBoard.at(i).background->render();
-							m_scoreBoard.at(i).text->render();
-						}
+						m_scoreBoard.at(i).background->render();
+						m_scoreBoard.at(i).text->render();
 					}
 				}
 
@@ -1137,10 +1136,20 @@ void PlayState::drawUI()
 				Profiler::stop();
 
 #if DEV_MODE
-				std::wstring wstr = L"offline";
-				if (!inSandbox())
-					wstr = L"TCP/UDP";
-				m_protocolText->setText(wstr);
+				std::wstring protocolText;
+				switch (lobbyManager.getType())
+				{
+				case LobbyType::Sandbox:
+					protocolText = L"Sandbox";
+					break;
+				case LobbyType::Online:
+					protocolText = L"Online";
+					break;
+				default:
+					protocolText = L"INVALID STATE";
+					break;
+				}
+				m_protocolText->setText(protocolText);
 				m_protocolText->render();
 #endif
 				Profiler::start("Hotspot");
@@ -1177,8 +1186,11 @@ void PlayState::play()
 {
 	IO::get()->setMouseModeAbsolute();
 
-	if ((Network::getInstance()->getLobbySettings().teams || inSandbox()) && m_playerInformation->getSize() == 0)
-		m_playerInformation->createNewEntry(CLIENT_ID_NULL, 0, str2wstr(Network::getInstance()->getName()), L"0", L"0", 0xffffff, 0);
+	if (m_playerInformation) {
+		I_LobbyCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();
+		if (lobbyCom.getLobbySettings().teams && m_playerInformation->getSize() == 0)
+			m_playerInformation->createNewEntry(CLIENT_ID_NULL, 0, str2wstr(Network::getInstance()->getName()), L"0", L"0", 0xffffff, 0);
+	}
 }
 
 void PlayState::pause()

@@ -1,6 +1,17 @@
 #pragma once
 #include "DataStream.h"
 #include "isteammatchmaking.h"
+#include "TeamColors.h"
+#include "NetworkUtility.h"
+
+typedef CSteamID CLobbyID;
+
+enum LobbyState {
+	Setup,
+	Countdown,
+	Connecting,
+	InGame
+};
 
 struct LobbySettings
 {
@@ -62,6 +73,65 @@ inline bool operator!=(LobbySettings& left, LobbySettings& right)
 		different = true;
 	}
 	return different;
+}
+
+struct LobbyPlayerInfo {
+	CSteamID m_steamId;
+	bool m_isBot = false;
+	std::wstring m_name;
+	bool m_readyState = false;
+	int m_teamIndex = -1;
+	float3 m_teamColor;
+	void setTeam(int teamIndex) {
+		TeamColors colors;
+		if (teamIndex >= 0 && teamIndex < colors.nrOfColors) {
+			m_teamIndex = teamIndex;
+			m_teamColor = colors.m_colorList[teamIndex];
+		}
+	}
+	LobbyPlayerInfo(CSteamID steamID = k_steamIDNil) : m_steamId(steamID) {}
+};
+
+struct LobbyBotInfo {
+	std::wstring m_name;
+	int m_teamIndex;
+};
+inline DataStream& operator <<(DataStream& packet, const LobbyBotInfo& data)
+{
+	return packet << data.m_name << data.m_teamIndex;
+}
+inline DataStream& operator >>(DataStream& packet, LobbyBotInfo& data)
+{
+	return packet >> data.m_name >> data.m_teamIndex;
+}
+
+struct LobbyCreationInfo
+{
+	std::wstring name = L"Lobby";
+	size_t playerCapacity = 8;
+	bool isPrivate = false;
+	bool isCustom = true;
+	GameModeType gamemode = GameModeType::FreeForAll;
+};
+inline DataStream& operator << (DataStream& packet, const LobbyCreationInfo& data)
+{
+	packet << data.name;
+	packet << data.playerCapacity;
+	packet << data.isPrivate;
+	packet << data.isCustom;
+	packet << (uint8_t)data.gamemode;
+	return packet;
+}
+inline DataStream& operator >>(DataStream& packet, LobbyCreationInfo& data)
+{
+	packet >> data.name;
+	packet >> data.playerCapacity;
+	packet >> data.isPrivate;
+	packet >> data.isCustom;
+	uint8_t gamemode;
+	packet >> gamemode;
+	data.gamemode = (GameModeType)gamemode;
+	return packet;
 }
 
 

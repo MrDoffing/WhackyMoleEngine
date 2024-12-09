@@ -86,15 +86,6 @@ namespace NetShared
 		TerrainDestructionCause destructionCause = TerrainDestructionCause::Explosion;
 	};
 
-	struct LobbyCreationInfo
-	{
-		std::wstring name = L"Lobby";
-		size_t playerCapacity = 8;
-		bool isPrivate = false;
-		bool isCustom = true;
-		GameModeType gamemode = GameModeType::FreeForAll;
-	};
-
 	enum DamageType
 	{
 		Pickaxe,
@@ -384,28 +375,6 @@ inline DataStream& operator >>(DataStream& packet, ClientToServer::Message& data
 	INT32 i;
 	packet >> i;
 	data = static_cast<ClientToServer::Message>(i);
-	return packet;
-}
-
-// Lobby Creation Info
-inline DataStream& operator << (DataStream& packet, const NetShared::LobbyCreationInfo& data)
-{
-	packet << data.name;
-	packet << data.playerCapacity;
-	packet << data.isPrivate;
-	packet << data.isCustom;
-	packet << (uint8_t)data.gamemode;
-	return packet;
-}
-inline DataStream& operator >>(DataStream& packet, NetShared::LobbyCreationInfo& data)
-{
-	packet >> data.name;
-	packet >> data.playerCapacity;
-	packet >> data.isPrivate;
-	packet >> data.isCustom;
-	uint8_t gamemode;
-	packet >> gamemode;
-	data.gamemode = (GameModeType)gamemode;
 	return packet;
 }
 

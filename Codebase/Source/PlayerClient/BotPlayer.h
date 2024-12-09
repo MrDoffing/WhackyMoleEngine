@@ -38,7 +38,7 @@ private:
 private:
 
 	ClientID m_clientId = CLIENT_ID_NULL;
-	LobbyManager::LobbyPlayerInfo m_playerInfo;
+	LobbyPlayerInfo m_playerInfo;
 	PlayerState* m_playerState = nullptr;
 
 	DrawableAnimation m_animated_character;
@@ -290,5 +290,5 @@ public:
 
 	void imgui_properties();
 
-	BotPlayer(const LobbyManager::LobbyPlayerInfo& playerInfo, ClientID clientId);
+	BotPlayer(const LobbyPlayerInfo& playerInfo, ClientID clientId);
 };

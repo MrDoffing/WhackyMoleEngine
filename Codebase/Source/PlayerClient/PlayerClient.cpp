@@ -206,7 +206,7 @@ void PlayerClient::initPhysicsFilter()
 
 void PlayerClient::onInitilization()
 {
-	LobbyManager::LobbyPlayerInfo* playerInfo = Network::getInstance()->getLobbyManager().getLobbyPlayer(Network::getInstance()->getSteamId());
+	LobbyPlayerInfo* playerInfo = Network::getInstance()->getLobbyManager().getLobby().getLobbyPlayer(Network::getInstance()->getSteamId());
 	if (playerInfo == nullptr) {
 		LOG_ERROR("PlayerClient didnt find lobby player info.");
 	}

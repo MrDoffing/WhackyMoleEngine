@@ -136,7 +136,7 @@ void QuickplayUIState::init()
 void QuickplayUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
-	if (Network::getInstance()->getLobbyManager().isInLobby())
+	if (Network::getInstance()->getLobbyManager().isConnectedToLobby())
 	{
 		push<LobbyUIState>();
 	}

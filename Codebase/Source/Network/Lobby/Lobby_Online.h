@@ -1,0 +1,115 @@
+#pragma once
+#include "I_Lobby.h"
+#include "LobbyID.h"
+#include "isteammatchmaking.h"
+#include "isteamuser.h"
+#include "LobbyCommon.h"
+#include "EventListener.h"
+#include "TeamColors.h"
+#include "NetworkUtility.h"
+
+typedef CSteamID CLobbyID;
+
+class Lobby_Online : public I_Lobby, EventListener
+{
+public:
+	enum ChatMessageType {
+		SetPlayerTeam,
+		RequestPlayerTeam,
+		RequestBot,
+		ClearBots,
+		AddBot,
+		SyncBots,
+		SetReadyState,
+		RequestReadyState,
+		SyncLobbySettings,
+		StartCountdown,
+		AbortCountdown,
+		Connect,
+		StartGame,
+		Reset
+	};
+
+private:
+
+	/* Lobby */
+	std::string m_lobbyName;
+	LobbyState m_lobbyState = LobbyState::Setup;
+	const float m_countdownTimerDuration = 4.f;
+	float m_countdownTimer = m_countdownTimerDuration;
+	SteamAPICall_t m_steamCall_joinLobby = k_uAPICallInvalid;
+	static const uint64 INVALID_LOBBY_ID = 0u;
+	LobbyCreationInfo m_activeLobbyCreationInfo;
+	CLobbyID m_activeLobbyId = k_steamIDNil; // steam lobby id of joined lobby
+	STEAM_CALLBACK(Lobby_Online, OnLobbyCreated, LobbyCreated_t);
+	STEAM_CALLBACK(Lobby_Online, OnLobbyEnter, LobbyEnter_t);
+	STEAM_CALLBACK(Lobby_Online, OnLobbyDataUpdate, LobbyDataUpdate_t);
+
+	std::vector<LobbyPlayerInfo> m_lobbyPlayers;
+	std::vector<LobbyPlayerInfo> m_botPlayers;
+
+	LobbySettings m_lobbySettings;
+	bool m_sentMessage_startGame = false; // ensures only one message is sent until received.
+
+	STEAM_CALLBACK(Lobby_Online, OnPersonaStateChange, PersonaStateChange_t);
+	STEAM_CALLBACK(Lobby_Online, OnLobbyChatMsg, LobbyChatMsg_t);
+
+	void updateLobbyMembers();
+	void syncLobbyMemberInfo();
+
+	void addBot(std::wstring name, int teamIndex);
+
+	void fixPlayerTeams();
+
+	int getTeamForNewPlayer() const;
+
+	void handleChatMessage(CSteamID steamIdSender, DataStream& message);
+
+	/* Private Lobby Messages */
+
+	void message_setTeam(CSteamID steamIdTarget, int teamIndex);
+	void message_setReadyState(CSteamID steamIdTarget, bool readyState);
+	void message_addBot(std::wstring name, int teamIndex);
+	void message_clearBots();
+	void message_syncBots();
+	void message_syncLobbySettings(const LobbySettings& settings);
+	void message_startCountdown();
+	void message_abortCountdown();
+	void message_connect();
+	void message_startGame();
+	void message_reset();
+
+	/* ---------------------- */
+
+	void onEvent(const Event* e) override;
+
+	void clear();
+
+public:
+	std::string getLobbyName() const override;
+	LobbyState getLobbyState() const override;
+	const LobbySettings& getLobbySettings() const override;
+	void setLobbySettings(const LobbySettings& settings) override;
+
+	CSteamID getLobbyOwner() const override;
+	bool isLobbyOwner() const override;
+	bool isInLobby() const override;
+	std::vector<LobbyPlayerInfo> getLobbyPlayers() const override;
+	LobbyPlayerInfo* getLobbyPlayer(CSteamID steamId) override;
+
+	void createLobby(const LobbyCreationInfo& lobbyCreationInfo) override;
+	void joinLobby(CLobbyID lobbyId) override;
+	void leaveLobby() override;
+
+	void update(double dt) override;
+
+	/* Public Lobby Messages */
+
+	void requestTeam(int teamIndex) override;
+	void requestReadyState(bool readyState) override;
+	void requestBot() override;
+
+	/* --------------------- */
+
+	Lobby_Online();
+};

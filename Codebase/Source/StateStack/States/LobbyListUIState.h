@@ -35,7 +35,7 @@ private:
 	std::shared_ptr<Button> m_serverList_joinButton;
 	std::shared_ptr<SVGLoader> m_serverList_joinButtonSymbol;
 
-	NetShared::LobbyCreationInfo m_lobbyCreationInfo;
+	LobbyCreationInfo m_lobbyCreationInfo;
 	std::shared_ptr<WindowPanel> m_lobbyCreationSection;
 	std::shared_ptr<Input> m_lobbyCreation_name;
 	std::shared_ptr<IntegerStepper> m_lobbyCreation_playerCapacity;
