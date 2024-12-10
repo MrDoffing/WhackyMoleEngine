@@ -374,8 +374,13 @@ void TestingState::update(double dt)
 	if (m_networkButton->checkMouseClick())
 		push<NetworkState>();
 
-	if (m_psButton->checkMouseClick())
+	if (m_psButton->checkMouseClick()) {
+
+		Network::getInstance()->getLobbyManager().createLobby_Sandbox();
+
 		push<ParticleCreationState>();
+	}
+
 
 
 	float3 bonePos = m_animation.getBonePosition(8);

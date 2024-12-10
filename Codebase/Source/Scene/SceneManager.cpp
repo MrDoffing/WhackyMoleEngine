@@ -631,34 +631,36 @@ void SceneManager::createCave()
 		createWorms(wormCount);
 
 		// Create bots
-		const std::vector<std::shared_ptr<GameClientConnection>>& connections = Network::getInstance()->getGameServer()->getClients();
-		size_t playerIndex = 0;
-		for (auto connection : connections)
-		{
-			bool isBot = (connection->getConnection()->getConnectorType() == ConnectorType::Bot);
-			if (isBot) {
-				// find free lobby bot
-				const LobbyPlayerInfo* lobbyPlayerRef = nullptr;
-				size_t lobbySlotIndex = 0;
-				for (size_t i = playerIndex; i < players.size(); i++)
-				{
-					const LobbyPlayerInfo& lobbyPlayer = players[i];
-					if (lobbyPlayer.m_isBot) {
-						lobbyPlayerRef = &lobbyPlayer;
-						lobbySlotIndex = i;
-						playerIndex = i + 1; // next loop will start at next player
-						break;
+		if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Host) {
+			const std::vector<std::shared_ptr<GameClientConnection>>& connections = Network::getInstance()->getGameServer()->getClients();
+			size_t playerIndex = 0;
+			for (auto connection : connections)
+			{
+				bool isBot = (connection->getConnection()->getConnectorType() == ConnectorType::Bot);
+				if (isBot) {
+					// find free lobby bot
+					const LobbyPlayerInfo* lobbyPlayerRef = nullptr;
+					size_t lobbySlotIndex = 0;
+					for (size_t i = playerIndex; i < players.size(); i++)
+					{
+						const LobbyPlayerInfo& lobbyPlayer = players[i];
+						if (lobbyPlayer.m_isBot) {
+							lobbyPlayerRef = &lobbyPlayer;
+							lobbySlotIndex = i;
+							playerIndex = i + 1; // next loop will start at next player
+							break;
+						}
 					}
-				}
-				if (lobbyPlayerRef) {
-					// create bot
-					std::shared_ptr<BotPlayer> bot = std::make_shared<BotPlayer>(*lobbyPlayerRef, connection->getClientId());
-					m_scene.addGameObject(bot);
-					bot->setPosition(m_scene.m_mc->getPlayerSpawnPositions()[lobbySlotIndex % m_scene.m_mc->getPlayerSpawnPositions().size()]); // pick random spawn location
-				}
-				else {
-					// should not occur
-					LOG_ERROR("Failed creating bot for match!");
+					if (lobbyPlayerRef) {
+						// create bot
+						std::shared_ptr<BotPlayer> bot = std::make_shared<BotPlayer>(*lobbyPlayerRef, connection->getClientId());
+						m_scene.addGameObject(bot);
+						bot->setPosition(m_scene.m_mc->getPlayerSpawnPositions()[lobbySlotIndex % m_scene.m_mc->getPlayerSpawnPositions().size()]); // pick random spawn location
+					}
+					else {
+						// should not occur
+						LOG_ERROR("Failed creating bot for match!");
+					}
 				}
 			}
 		}

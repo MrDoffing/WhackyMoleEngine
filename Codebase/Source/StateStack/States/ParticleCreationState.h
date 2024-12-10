@@ -13,6 +13,7 @@ private:
 
 public:
 	ParticleCreationState();
+	~ParticleCreationState();
 
 	void init() override;
 	void update(double dt) override;

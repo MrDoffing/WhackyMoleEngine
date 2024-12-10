@@ -1,9 +1,15 @@
 #include "pch.h"
 #include "ParticleCreationState.h"
 #include "Graphics.h"
+#include "Network.h"
 
 ParticleCreationState::ParticleCreationState() : StateItem("ParticleCreation")
 {
+}
+
+ParticleCreationState::~ParticleCreationState()
+{
+	Network::getInstance()->getLobbyManager().leaveLobby();
 }
 
 void ParticleCreationState::init()
