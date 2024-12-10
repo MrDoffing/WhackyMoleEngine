@@ -5,9 +5,14 @@
 #include "Lobby_Sandbox.h"
 #include "Lobby_Online.h"
 
+I_Lobby& LobbyManager::getActive() const
+{
+	return *m_lobbyTypes[(int)m_type];
+}
+
 bool LobbyManager::isConnectedToLobby() const
 {
-	return m_lobby.get() && m_lobby->isInLobby();
+	return getActive().isInLobby();
 }
 
 LobbyType LobbyManager::getType() const
@@ -17,51 +22,37 @@ LobbyType LobbyManager::getType() const
 
 I_LobbyCom& LobbyManager::getLobby() const
 {
-	if (m_lobby.get() == nullptr)
-		LOG_ERROR("Invalid lobby pointer!");
-	return *m_lobby;
+	return getActive();
 }
 
 void LobbyManager::joinLobby(CLobbyID id)
 {
-	if (m_type != LobbyType::None) {
-		LOG_WARNING("Tried joining online lobby. Lobby already exists!");
-		return;
-	}
+	if (m_type != LobbyType::None)
+		leaveLobby(); // leave if already in lobby
 
-	m_lobby = std::make_unique<Lobby_Online>();
-	m_lobby->joinLobby(id);
 	m_type = LobbyType::Online;
+	getActive().joinLobby(id);
 }
 
 void LobbyManager::leaveLobby()
 {
-	if (m_lobby) {
-		m_lobby->leaveLobby();
-		m_lobby.reset();
-	}
-	m_lobby = std::make_unique<Lobby_None>();
+	getActive().leaveLobby(); // leave previous lobby type
 	m_type = LobbyType::None;
 }
 
 void LobbyManager::createLobby(const LobbyCreationInfo& lobbyCreationInfo)
 {
-	if (m_type != LobbyType::None) {
-		LOG_WARNING("Tried creating online lobby. Lobby already exists!");
-		return;
-	}
+	if (m_type != LobbyType::None)
+		leaveLobby(); // leave if already in lobby
 
-	m_lobby = std::make_unique<Lobby_Online>();
-	m_lobby->createLobby(lobbyCreationInfo);
 	m_type = LobbyType::Online;
+	getActive().createLobby(lobbyCreationInfo);
 }
 
 void LobbyManager::createLobby_Sandbox()
 {
-	if (m_type != LobbyType::None) {
-		LOG_WARNING("Tried creating sandbox lobby. Lobby already exists!");
-		return;
-	}
+	if (m_type != LobbyType::None)
+		leaveLobby(); // leave if already in lobby
 
 	LobbyCreationInfo lobbyCreationInfo;
 	lobbyCreationInfo.gamemode = GameModeType::FreeForAll;
@@ -70,18 +61,29 @@ void LobbyManager::createLobby_Sandbox()
 	lobbyCreationInfo.name = L"Local Lobby";
 	lobbyCreationInfo.playerCapacity = 1;
 
-	m_lobby = std::make_unique<Lobby_Sandbox>();
-	m_lobby->createLobby(lobbyCreationInfo);
 	m_type = LobbyType::Sandbox;
+	getActive().createLobby(lobbyCreationInfo);
 }
 
 void LobbyManager::update(double dt)
 {
-	if (m_lobby)
-		m_lobby->update(dt);
+	getActive().update(dt);
 }
 
 LobbyManager::LobbyManager()
 {
-	m_lobby = std::make_unique<Lobby_None>();
+	for (size_t i = 0; i < m_lobbyTypes.size(); i++) {
+		switch ((LobbyType)i)
+		{
+		case LobbyType::Sandbox:
+			m_lobbyTypes[i] = std::make_unique<Lobby_Sandbox>();
+			break;
+		case LobbyType::Online:
+			m_lobbyTypes[i] = std::make_unique<Lobby_Online>();
+			break;
+		default:
+			m_lobbyTypes[i] = std::make_unique<Lobby_None>();
+			break;
+		}
+	}
 }

@@ -57,6 +57,8 @@ private:
 	void updateLobbyMembers();
 	void syncLobbyMemberInfo();
 
+	static std::vector<std::string> createBotNameList();
+	std::wstring getRandomBotName() const;
 	void addBot(std::wstring name, int teamIndex);
 
 	void fixPlayerTeams();

@@ -4,14 +4,17 @@
 enum class LobbyType {
 	None,
 	Sandbox,
-	Online
+	Online,
+	LENGTH
 };
 
 class LobbyManager {
 private:
 
 	LobbyType m_type = LobbyType::None;
-	std::unique_ptr<I_Lobby> m_lobby;
+	std::array<std::unique_ptr<I_Lobby>, (int)LobbyType::LENGTH> m_lobbyTypes;
+
+	I_Lobby& getActive() const;
 
 public:
 

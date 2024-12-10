@@ -304,6 +304,76 @@ void Lobby_Online::syncLobbyMemberInfo()
 	}
 }
 
+std::vector<std::string> Lobby_Online::createBotNameList()
+{
+	std::vector<char> firstLetters = {
+		//'A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z'
+		'B','C','D','F','G','H','J','K','L','M','N','P','R','S','T','V','W','Z'
+	};
+	std::vector<char> middleLetters = {
+		//'a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z'
+		'b','d','f','g','l','m','n','p','r','s','t','z'
+	};
+	std::vector<std::string> banList = { // might add inappriopriate names here :)
+		"Larry",
+		//"Daddy",
+		//"Fappy",
+	};
+	std::vector<std::string> uniqueNames = {
+		"Yrral"
+	};
+	std::vector<std::string> names;
+	names.reserve(firstLetters.size() * middleLetters.size() + uniqueNames.size() - banList.size());
+	// generate names from pattern
+	for (size_t iF = 0; iF < firstLetters.size(); iF++)
+	{
+		for (size_t iM = 0; iM < middleLetters.size(); iM++)
+		{
+			std::string name = firstLetters[iF] + std::string("a") + middleLetters[iM] + middleLetters[iM] + std::string("y");
+			// check if in ban list
+			bool inBanList = false;
+			for (size_t iB = 0; iB < banList.size(); iB++)
+			{
+				if (banList[iB] == name) {
+					inBanList = true;
+					break;
+				}
+			}
+			if (!inBanList)
+				names.push_back(name);
+		}
+	}
+	// add unique names
+	for (size_t i = 0; i < uniqueNames.size(); i++)
+		names.push_back(uniqueNames[i]);
+
+	return names;
+}
+
+std::wstring Lobby_Online::getRandomBotName() const
+{
+	size_t nrOfBots = m_botPlayers.size();
+	std::wstring retName = L"BOT" + std::to_wstring(nrOfBots); // default name if failed finding name
+	static std::vector<std::string> s_botNames = createBotNameList(); // Create once
+	std::vector<std::string> botNames = s_botNames; // editable copy
+	while (botNames.size() > 0)
+	{
+		size_t randIdx = rand() % botNames.size(); // random index in list
+		std::wstring name = str2wstr(botNames[randIdx]);
+		auto iter = std::find_if(m_botPlayers.begin(), m_botPlayers.end(), [name](const LobbyPlayerInfo& bot) { return bot.m_isBot && bot.m_name == name; });
+		if (iter == m_botPlayers.end()) {
+			// name not taken, use it
+			retName = name;
+			break;
+		}
+		else {
+			// name already taken
+			botNames.erase(botNames.begin() + randIdx); // remove name from list.
+		}
+	}
+	return retName;
+}
+
 void Lobby_Online::addBot(std::wstring name, int teamIndex)
 {
 	LobbyPlayerInfo newBot = LobbyPlayerInfo(k_steamIDNil);
@@ -402,7 +472,7 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 	}
 	case Lobby_Online::RequestBot: {
 		if (isLobbyOwner()) {
-			std::wstring name = L"Bot " + std::to_wstring(m_botPlayers.size());
+			std::wstring name = getRandomBotName();
 			int teamIndex = getTeamForNewPlayer();
 
 			addBot(name, teamIndex);
