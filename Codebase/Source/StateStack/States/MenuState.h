@@ -17,6 +17,7 @@ public:
 	~MenuState();
 
 	void init() override;
+	void destruct() override;
 	void update(double dt) override;
 	void draw() override;
 	void drawUI() override;

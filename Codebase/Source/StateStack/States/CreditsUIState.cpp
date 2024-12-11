@@ -9,6 +9,10 @@ void CreditsUIState::init()
 {
 }
 
+void CreditsUIState::destruct()
+{
+}
+
 void CreditsUIState::update(double dt)
 {
 }

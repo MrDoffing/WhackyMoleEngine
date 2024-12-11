@@ -137,6 +137,10 @@ void ControlsUIState::init()
 {
 }
 
+void ControlsUIState::destruct()
+{
+}
+
 void ControlsUIState::update(double dt)
 {
 	if (GP::getInstance()->gamePadPressed(GamePadButton::B))

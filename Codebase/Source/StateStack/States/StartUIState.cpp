@@ -146,6 +146,10 @@ void StartUIState::init()
 {
 }
 
+void StartUIState::destruct()
+{
+}
+
 void StartUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);

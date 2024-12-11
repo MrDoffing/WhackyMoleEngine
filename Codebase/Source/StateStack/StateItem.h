@@ -62,6 +62,7 @@ public:
 
 	/* Initilize class. Is called upon class creation */
 	virtual void init() = 0;
+	virtual void destruct() = 0;
 	virtual void update(double dt) = 0;
 	virtual void draw() = 0;
 	virtual void drawUI() = 0;
@@ -77,6 +78,7 @@ public:
 class EmptyStateItem : public StateItem {
 public:
 	void init() override {}
+	void destruct() override {}
 	void update(double dt) override {}
 	void draw() override {}
 	void drawUI() override {}

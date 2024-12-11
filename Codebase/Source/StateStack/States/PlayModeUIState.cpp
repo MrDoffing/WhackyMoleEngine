@@ -74,6 +74,10 @@ void PlayModeUIState::init()
 {
 }
 
+void PlayModeUIState::destruct()
+{
+}
+
 void PlayModeUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);

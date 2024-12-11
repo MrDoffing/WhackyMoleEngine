@@ -200,6 +200,7 @@ public:
 	~PlayState();
 
 	void init() override;
+	void destruct() override;
 	void update(double dt) override;
 	void createNewEntry(int i, std::wstring stats, bool header);
 	void draw() override;

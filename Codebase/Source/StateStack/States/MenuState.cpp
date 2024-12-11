@@ -42,6 +42,10 @@ void MenuState::init()
 		IO::get()->setMouseModeAbsolute();
 }
 
+void MenuState::destruct()
+{
+}
+
 void MenuState::update(double dt)
 {
 	/*if (IO::keyPressed(DirectX::Keyboard::Keys::Back))

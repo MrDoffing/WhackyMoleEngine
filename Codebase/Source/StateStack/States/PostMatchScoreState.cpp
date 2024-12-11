@@ -330,6 +330,10 @@ void PostMatchScoreState::init()
 {
 }
 
+void PostMatchScoreState::destruct()
+{
+}
+
 void PostMatchScoreState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);

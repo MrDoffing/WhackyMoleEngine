@@ -36,6 +36,10 @@ void NetworkState::init()
 	m_box->attachShape(*physics->createPlane(float4(0.0f, 0.0f, -1.0f, 5.0f), float3(0.5f, 0.5f, 0.9f)));
 }
 
+void NetworkState::destruct()
+{
+}
+
 void NetworkState::update(double dt)
 {
 	IO* io = IO::get();

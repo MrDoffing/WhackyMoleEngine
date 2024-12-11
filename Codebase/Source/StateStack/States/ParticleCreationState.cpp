@@ -19,6 +19,10 @@ void ParticleCreationState::init()
 	m_sceneManager.createCave();
 }
 
+void ParticleCreationState::destruct()
+{
+}
+
 void ParticleCreationState::update(double dt)
 {
 	if (IO::get()->keyPressed(DirectX::Keyboard::Escape))

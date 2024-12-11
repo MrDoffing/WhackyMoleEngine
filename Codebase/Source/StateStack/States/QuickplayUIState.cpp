@@ -133,6 +133,10 @@ void QuickplayUIState::init()
 {
 }
 
+void QuickplayUIState::destruct()
+{
+}
+
 void QuickplayUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);

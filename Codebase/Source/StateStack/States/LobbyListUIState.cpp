@@ -789,6 +789,10 @@ void LobbyListUIState::init()
 
 }
 
+void LobbyListUIState::destruct()
+{
+}
+
 void LobbyListUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);

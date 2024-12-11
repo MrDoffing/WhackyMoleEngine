@@ -1272,6 +1272,10 @@ void LobbyUIState::init()
 
 }
 
+void LobbyUIState::destruct()
+{
+}
+
 void LobbyUIState::update(double dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();

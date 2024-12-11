@@ -257,6 +257,10 @@ void BenchmarkState::init()
 {
 }
 
+void BenchmarkState::destruct()
+{
+}
+
 void BenchmarkState::update(double dt)
 {
 	if (m_sceneManager.isLoaded())

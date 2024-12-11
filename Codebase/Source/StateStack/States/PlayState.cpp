@@ -609,12 +609,19 @@ PlayState::PlayState() : StateItem("PlayState")
 
 PlayState::~PlayState()
 {
-	Network::getInstance()->networkShutdown();
 }
 
 void PlayState::init()
 {
 	m_gameWon = false;
+}
+
+void PlayState::destruct()
+{
+	Network::getInstance()->networkShutdown();
+
+	GameOverEvent ev;
+	ev.dispatch();
 }
 
 void PlayState::update(double dt)
@@ -628,6 +635,7 @@ void PlayState::update(double dt)
 
 		// Handle disconnect
 		if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Offline) {
+			Network::getInstance()->getLobbyManager().leaveLobby();
 			pop_one(false);
 			AudioController::getInstance()->flush(SoundType::Effect);
 		}

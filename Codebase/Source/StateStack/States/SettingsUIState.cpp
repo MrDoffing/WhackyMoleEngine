@@ -443,6 +443,10 @@ void SettingsUIState::init()
 {
 }
 
+void SettingsUIState::destruct()
+{
+}
+
 void SettingsUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);

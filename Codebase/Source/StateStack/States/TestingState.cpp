@@ -163,6 +163,10 @@ void TestingState::init()
 	m_matTestLights.push_back(PointLight(float3(0, 0, -3.5f) + float3(0.6f * (-3 + (float)m_matTestWidth / 2), 0.6f * (-3 + (float)m_matTestWidth / 2), 0), 5, float3(1.f)));
 }
 
+void TestingState::destruct()
+{
+}
+
 void TestingState::update(double dt)
 {
 	IO* io = IO::get();

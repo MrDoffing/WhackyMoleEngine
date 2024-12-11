@@ -95,6 +95,10 @@ void RemapUIState::init()
 {
 }
 
+void RemapUIState::destruct()
+{
+}
+
 void RemapUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);

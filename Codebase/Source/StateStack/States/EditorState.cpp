@@ -358,6 +358,10 @@ void EditorState::init()
 	m_lightIcon_spotlight = std::make_shared<SVGLoader>(GridPosition(float2(), float2(1.f) * 50.f), L"spotlight.svg");
 }
 
+void EditorState::destruct()
+{
+}
+
 void EditorState::update(double dt)
 {
 	m_objectRoot->update(dt);
