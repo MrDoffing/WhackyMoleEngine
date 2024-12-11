@@ -78,7 +78,9 @@ void Client_ServerConnection::onNetConnectionStatusChanged(SteamNetConnectionSta
 	{
 		// close the connection with the server
 		SteamNetworkingSockets()->CloseConnection(hConn, info.m_eEndReason, nullptr, false);
+		m_isConnected = false;
 		m_isConnecting = false;
+		m_clientId = CLIENT_ID_NULL;
 		LOG_MESSAGE("Server connection closed (ClosedByPeer). Code: " + std::to_string(info.m_eEndReason));
 		if (eOldState == k_ESteamNetworkingConnectionState_Connected)
 			onDisconnect();
@@ -92,7 +94,9 @@ void Client_ServerConnection::onNetConnectionStatusChanged(SteamNetConnectionSta
 	{
 		// failed, error out
 		SteamNetworkingSockets()->CloseConnection(hConn, info.m_eEndReason, nullptr, false);
+		m_isConnected = false;
 		m_isConnecting = false;
+		m_clientId = CLIENT_ID_NULL;
 		LOG_MESSAGE("Server connection closed (ProblemDetectedLocally). Code: " + std::to_string(info.m_eEndReason));
 		if (hConn == m_hServerConnection) // should always be true
 			m_hServerConnection = k_HSteamNetConnection_Invalid;
