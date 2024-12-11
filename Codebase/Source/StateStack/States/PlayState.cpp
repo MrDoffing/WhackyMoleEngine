@@ -626,26 +626,11 @@ void PlayState::update(double dt)
 	{
 		Scene& scene = m_sceneManager->getScene();
 
-		//if (Network::getInstance()->m_gameState == ClientGameState::scoreboard)
-		//{
-		//	push<PostMatchScoreState>();
-		//	Network::getInstance()->resetReadySet();
-		//	AudioController::getInstance()->flush(SoundType::Effect);
-		//}
-		//// This check is not necessary as PostMatchScoreState pops to MenuState
-		//// But it remains to improve application stability.
-		//if (Network::getInstance()->m_gameState == ClientGameState::lobby)
-		//{
-		//	pop_one(false);
-		//	Network::getInstance()->resetReadySet();
-		//	AudioController::getInstance()->flush(SoundType::Effect);
-		//}
-
-		//if (Network::getInstance()->m_gameState == ClientGameState::disconnected)
-		//{
-		//	pop_one(false);
-		//	AudioController::getInstance()->flush(SoundType::Effect);
-		//}
+		// Handle disconnect
+		if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Offline) {
+			pop_one(false);
+			AudioController::getInstance()->flush(SoundType::Effect);
+		}
 
 		if (m_inPauseMenu)
 		{

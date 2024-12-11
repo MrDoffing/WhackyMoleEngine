@@ -26,6 +26,7 @@ public:
 	virtual ClientID getClientId() const = 0;
 	virtual CSteamID getSteamId() const = 0;
 	virtual bool isConnected() const = 0;
+	virtual bool isConnecting() const = 0;
 
 	virtual void connect(CSteamID steamId) = 0;
 	virtual void disconnect() = 0;

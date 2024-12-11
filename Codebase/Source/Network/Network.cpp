@@ -220,8 +220,17 @@ void Network::update(double dt)
 
 	if (m_gameServer)
 		m_gameServer->update(dt);
-	if (m_serverConnection)
+	if (m_serverConnection) {
 		m_serverConnection->getConnection().update(dt);
+	}
+
+	// Handle server connection shutdown
+	if (m_serverConnection) {
+		if (!m_serverConnection->getConnection().isConnected() && !m_serverConnection->getConnection().isConnecting()) {
+			// if suddenly disconnected, then shutdown network.
+			networkShutdown();
+		}
+	}
 }
 
 const PlayerLoadoutInfo& Network::getPlayerLoadoutInfo() const
