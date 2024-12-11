@@ -8,6 +8,15 @@ DirectX::BoundingBox PlayerState::getLocalBoundingBox() const
 	return DirectX::BoundingBox();
 }
 
+void PlayerState::markForDeletion()
+{
+	GameObject::markForDeletion();
+
+	// Remove linked player object
+	if (m_isInitialized && m_playerObject)
+		m_playerObject->markForDeletion();
+}
+
 void PlayerState::onInternalMessage(int type, DataStream& message)
 {
 	PlayerStateMessage msgType = static_cast<PlayerStateMessage>(type);
@@ -460,11 +469,4 @@ void PlayerState::syncJetpackDash(float3 direction)
 PlayerState::PlayerState() : GameObject(Identifier::GetClassID<PlayerState>(), PhysicsType::None)
 {
 	ECS_Entity::addComponent(static_cast<I_Player*>(this));
-}
-
-PlayerState::~PlayerState()
-{
-	// Remove linked player object
-	if (m_isInitialized && m_playerObject)
-		m_playerObject->markForDeletion();
 }

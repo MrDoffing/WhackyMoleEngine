@@ -45,6 +45,8 @@ private: /* VARIABLES */
 private: /* FUNCTION */
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
+	void markForDeletion() override;
+
 	void onInternalMessage(int type, DataStream& message) override;
 	void _draw(const float4x4& matrix) override;
 	void _update(double dt) override;
@@ -103,7 +105,6 @@ public: /* FUNCTION */
 	/* ----------------- */
 
 	PlayerState();
-	~PlayerState();
 };
 
 inline DataStream& operator>>(DataStream& packet, PlayerState::PlayerData& data)
