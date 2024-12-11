@@ -49,6 +49,7 @@ public:
 		NOT_MineralMagnet
 	};
 	struct NetworkObjectData {
+		ClientID clientId_owner = CLIENT_ID_NULL;
 		NetworkID networkId = NETWORK_ID_NULL;
 		NetworkClass networkClass = (NetworkClass)-1;
 		float3 position;
@@ -106,7 +107,7 @@ public:
 	/* Creates gameobject and adds it to scene list and links object to scene. Returns gameobject reference. */
 	template<typename TYPE>
 	std::shared_ptr<TYPE> createGameObject();
-	std::shared_ptr<GameObject> createNetworkGameObject(NetworkClass networkClass, float3 position = float3(), DirectX::SimpleMath::Quaternion rotation = DirectX::SimpleMath::Quaternion(), float3 scale = float3(1.f));
+	std::shared_ptr<GameObject> createNetworkGameObject(NetworkClass networkClass, float3 position = float3(), Quaternion rotation = Quaternion(), float3 scale = float3(1.f));
 
 	/* Find (linear search) and return gameobject with specified instance id */
 	std::shared_ptr<GameObject> getGameObject(InstanceID id);
@@ -185,6 +186,7 @@ inline const std::vector<ECS_Entity*>& Scene::getECSEntitiesWithComponent()
 
 inline DataStream& operator << (DataStream& packet, const Scene::NetworkObjectData& data)
 {
+	packet << data.clientId_owner;
 	packet << data.networkId;
 	packet << data.networkClass;
 	packet << data.position;
@@ -194,6 +196,7 @@ inline DataStream& operator << (DataStream& packet, const Scene::NetworkObjectDa
 }
 inline DataStream& operator >>(DataStream& packet, Scene::NetworkObjectData& data)
 {
+	packet >> data.clientId_owner;
 	packet >> data.networkId;
 	packet.extract((void*)&data.networkClass, sizeof(uint8_t));
 	packet >> data.position;

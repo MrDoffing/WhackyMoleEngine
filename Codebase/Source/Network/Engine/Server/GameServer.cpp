@@ -105,6 +105,16 @@ void GameServer::onDisconnect(std::shared_ptr<I_Connection> client)
 			break;
 		}
 	}
+
+	{ // Send player disconnect message
+		DataStream packet;
+		packet << ServerToClient::Message::PlayerDisconnected;
+		packet << idToRemove;
+		for (size_t i = 0; i < m_clients.size(); i++)
+		{
+			m_clients[i]->getConnection()->send(packet);
+		}
+	}
 }
 
 void GameServer::onMessage(const std::shared_ptr<I_Connection>& clientConnection, int id, DataStream receivedPacket)

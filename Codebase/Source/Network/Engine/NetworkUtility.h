@@ -140,6 +140,7 @@ struct ServerToClient
 {
 	enum class Message : INT32 {
 		AllocNetworkRangeId,
+		PlayerDisconnected,
 		StartMatch,
 
 		GeneralBroadcast,

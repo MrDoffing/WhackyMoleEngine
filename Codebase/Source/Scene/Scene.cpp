@@ -221,7 +221,7 @@ void Scene::onInternalMessage(int type, DataStream& message)
 		NetworkObjectData objectData;
 		message >> objectData;
 		std::shared_ptr<GameObject> obj = createObjectFromNetworkClass(objectData.networkClass);
-		obj->setClient(objectData.networkId);
+		obj->setClient(objectData.networkId, objectData.clientId_owner);
 		addGameObject(obj);
 		obj->setPosition(objectData.position);
 		obj->setRotation(objectData.rotation);
@@ -263,8 +263,9 @@ std::shared_ptr<GameObject> Scene::createNetworkGameObject(NetworkClass networkC
 	std::shared_ptr<GameObject> obj = createObjectFromNetworkClass(networkClass);
 	if (obj.get())
 	{
+		ClientID clientId_owner = Network::getInstance()->getClientId();
 		// set network id
-		obj->setHost(NetworkObjectIdentifier::CreateNetworkID()); // generate and set network id
+		obj->setHost(NetworkObjectIdentifier::CreateNetworkID(), clientId_owner); // generate and set network id
 		// add to scene
 		addGameObject(obj);
 		obj->setPosition(position);
@@ -273,6 +274,7 @@ std::shared_ptr<GameObject> Scene::createNetworkGameObject(NetworkClass networkC
 
 		// sync to other clients
 		NetworkObjectData messageData;
+		messageData.clientId_owner = clientId_owner;
 		messageData.networkId = obj->getNetworkID();
 		messageData.networkClass = networkClass;
 		messageData.position = position;

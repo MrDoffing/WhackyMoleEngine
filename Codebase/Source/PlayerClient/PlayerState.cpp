@@ -461,3 +461,10 @@ PlayerState::PlayerState() : GameObject(Identifier::GetClassID<PlayerState>(), P
 {
 	ECS_Entity::addComponent(static_cast<I_Player*>(this));
 }
+
+PlayerState::~PlayerState()
+{
+	// Remove linked player object
+	if (m_isInitialized && m_playerObject)
+		m_playerObject->markForDeletion();
+}

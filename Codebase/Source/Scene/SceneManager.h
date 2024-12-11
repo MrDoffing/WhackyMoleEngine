@@ -124,6 +124,8 @@ private:
 	void createWorms(size_t wormCount);
 	void createBots(size_t count);
 
+	void cleanSceneFromClientObjects(ClientID clientId);
+
 public:
 	Scene& getScene();
 

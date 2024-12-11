@@ -103,6 +103,7 @@ public: /* FUNCTION */
 	/* ----------------- */
 
 	PlayerState();
+	~PlayerState();
 };
 
 inline DataStream& operator>>(DataStream& packet, PlayerState::PlayerData& data)

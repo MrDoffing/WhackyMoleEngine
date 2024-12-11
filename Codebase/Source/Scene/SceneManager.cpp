@@ -685,6 +685,7 @@ SceneManager::SceneManager()
 	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	m_UI_hoveringPlayerName = std::make_shared<Text>(GridPosition(float2(), float2(400.f, 50.f)), titleTextFormat, L"TEMP");
 	attach<PlayerDeadEvent>();
+	attach<PlayerDisconnectedEvent>();
 	attach<Event_ClaimedPowerupShard>();
 	attach<Event_TerrainDestruction>();
 	attach<MoveDepositStation>();
@@ -712,7 +713,12 @@ void SceneManager::onEvent(const Event* e)
 			}
 		}
 	}
-	if (Event_ClaimedPowerupShard::getEventID() == id) {
+	else if (PlayerDisconnectedEvent::getEventID() == id)
+	{
+		const PlayerDisconnectedEvent* v = static_cast<const PlayerDisconnectedEvent*>(e);
+		cleanSceneFromClientObjects(v->clientId);
+	}
+	else if (Event_ClaimedPowerupShard::getEventID() == id) {
 		const Event_ClaimedPowerupShard* v = static_cast<const Event_ClaimedPowerupShard*>(e);
 		bool isLocalPlayer = (Network::getInstance()->getClientId() == v->clientId_claimer);
 		if (isLocalPlayer) {
@@ -725,7 +731,7 @@ void SceneManager::onEvent(const Event* e)
 			m_mineralPickupTimer.reset();
 		}
 	}
-	if (Event_TerrainDestruction::getEventID() == id) {
+	else if (Event_TerrainDestruction::getEventID() == id) {
 		const Event_TerrainDestruction* data = static_cast<const Event_TerrainDestruction*>(e);
 		m_scene.m_mc->damageSphere(data->position, data->radius, data->smoothingDataRange);
 		if ((NetShared::TerrainDestructionCause)data->destructionCause == NetShared::TerrainDestructionCause::Pickaxe) {
@@ -749,18 +755,18 @@ void SceneManager::onEvent(const Event* e)
 			}
 		}
 	}
-	if (MoveDepositStation::getEventID() == id)
+	else if (MoveDepositStation::getEventID() == id)
 	{
 		const MoveDepositStation* data = static_cast<const MoveDepositStation*>(e);
 		m_stationLocaliser.showStation(data->stationId);
 	}
-	if (HotspotSpawnedEvent::getEventID() == id)
+	else if (HotspotSpawnedEvent::getEventID() == id)
 	{
 		const HotspotSpawnedEvent* data = static_cast<const HotspotSpawnedEvent*>(e);
 
 		m_stationLocaliser.showHotspots();
 	}
-	if (Event_PickedUpPowerup::getEventID() == id) {
+	else if (Event_PickedUpPowerup::getEventID() == id) {
 		const Event_PickedUpPowerup* data = static_cast<const Event_PickedUpPowerup*>(e);
 
 		// Store powerup
@@ -865,6 +871,20 @@ void SceneManager::createBots(size_t count)
 		std::shared_ptr<BotPlayer> bot = std::make_shared<BotPlayer>(botInfo, clientId);
 		m_scene.addGameObject(bot);
 		bot->setPosition(m_scene.m_mc->getPlayerSpawnPositions()[teamIndex % m_scene.m_mc->getPlayerSpawnPositions().size()]); // pick random spawn location
+	}
+}
+
+void SceneManager::cleanSceneFromClientObjects(ClientID clientId)
+{
+	if (clientId == CLIENT_ID_NULL)
+		return; // invalid id
+
+	const std::vector<std::shared_ptr<GameObject>>& objects = *m_scene.getGameObjects();
+	for (auto object : objects)
+	{
+		if (object->getOwner() == clientId) {
+			object->markForDeletion();
+		}
 	}
 }
 

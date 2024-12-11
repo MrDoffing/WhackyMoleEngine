@@ -207,6 +207,7 @@ private:
 	NetworkObjectAllocation::Enum m_allocationType = (NetworkObjectAllocation::Enum)0;
 	NetworkID m_networkID = NETWORK_ID_NULL;
 	bool m_isHost = false;
+	ClientID m_clientId_owner = CLIENT_ID_NULL; // Note: Only relevant for dynamic network objects.
 
 	MessageBindings m_messageBindings;
 
@@ -242,15 +243,17 @@ public:
 	* NOT TO BE USED IN GAMEOBJECT!
 	* Sets object as host.
 	*/
-	void setHost(NetworkID networkID);
+	void setHost(NetworkID networkID, ClientID ownerId);
 	void setHost(NetworkObjectStaticId::Enum staticNetworkId);
 
 	/*
 	* NOT TO BE USED IN GAMEOBJECT!
 	* Sets object as client.
 	*/
-	void setClient(NetworkID networkID);
+	void setClient(NetworkID networkID, ClientID ownerId);
 	void setClient(NetworkObjectStaticId::Enum staticNetworkId);
+
+	ClientID getOwner() const;
 
 	/*
 	* Returns true if host.

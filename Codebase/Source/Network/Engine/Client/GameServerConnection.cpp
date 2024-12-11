@@ -30,6 +30,14 @@ void GameServerConnection::onMessage(int id, DataStream receivedMessage)
 		receivedMessage >> netRangeId;
 		m_netIdGen.initialize(netRangeId);
 		break;
+	case ServerToClient::Message::PlayerDisconnected: {
+		ClientID clientId;
+		receivedMessage >> clientId;
+		PlayerDisconnectedEvent ev;
+		ev.clientId = clientId;
+		ev.dispatch();
+		break;
+	}
 	case ServerToClient::Message::StartMatch: {
 		StartMatchEvent event;
 		event.dispatch();
