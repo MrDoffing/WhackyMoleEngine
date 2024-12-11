@@ -20,7 +20,8 @@ void Client_ServerConnection::disconnect()
 	onDisconnect();
 
 	LOG_MESSAGE("Server connection closed!");
-	SteamNetworkingSockets()->CloseConnection(m_hServerConnection, ESteamNetConnectionEnd::k_ESteamNetConnectionEnd_App_Generic, nullptr, false);
+	if (SteamNetworkingSockets() != nullptr)
+		SteamNetworkingSockets()->CloseConnection(m_hServerConnection, ESteamNetConnectionEnd::k_ESteamNetConnectionEnd_App_Generic, nullptr, false);
 	m_hServerConnection = k_HSteamNetConnection_Invalid;
 
 	m_clientId = 0;
