@@ -3,8 +3,9 @@
 
 
 
-PowerupItem::PowerupItem() : GameObject(Identifier::GetClassID<PowerupItem>(), PhysicsType::None)
+PowerupItem::PowerupItem(PowerupType type) : GameObject(Identifier::GetClassID<PowerupItem>(), PhysicsType::None)
 {
+	m_type = type;
 }
 
 PowerupItem::~PowerupItem()
@@ -48,5 +49,12 @@ bool PowerupItem::isBlockingLeftTool() const
 bool PowerupItem::isBlockingMovement() const
 {
 	return m_blockMovement;
+}
+
+
+
+PowerupType PowerupItem::getPowerupType() const
+{
+	return m_type;
 }
 

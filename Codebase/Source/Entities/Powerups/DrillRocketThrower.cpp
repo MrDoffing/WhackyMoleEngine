@@ -23,7 +23,7 @@ void DrillRocketThrower::init(ClientID clientIdOwner)
 
 
 
-DrillRocketThrower::DrillRocketThrower()
+DrillRocketThrower::DrillRocketThrower() : PowerupItem(PowerupType::Drill)
 {
 
 }

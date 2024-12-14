@@ -22,7 +22,7 @@ void NuclearBombThrower::init(ClientID clientIdOwner)
 
 
 
-NuclearBombThrower::NuclearBombThrower()
+NuclearBombThrower::NuclearBombThrower() : PowerupItem(PowerupType::Nuke)
 {
 }
 

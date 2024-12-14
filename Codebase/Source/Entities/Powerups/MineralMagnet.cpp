@@ -277,7 +277,7 @@ void MineralMagnet::init(ClientID clientIdOwner)
 
 
 
-MineralMagnet::MineralMagnet()
+MineralMagnet::MineralMagnet() : PowerupItem(PowerupType::Magnet)
 {
 	m_magnet.load("Magnet.fbx");
 	m_magnet.setScale(0.2f);

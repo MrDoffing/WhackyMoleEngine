@@ -4,6 +4,9 @@
 
 class PowerupItem : public GameObject
 {
+private:
+	PowerupType m_type = Nuke;
+
 protected:
 	ClientID m_owner = CLIENT_ID_NULL;
 	bool m_finished = false;
@@ -16,7 +19,7 @@ protected:
 
 public:
 
-	PowerupItem();
+	PowerupItem(PowerupType type);
 	virtual ~PowerupItem();
 
 	virtual void _update(double dt) override = 0;
@@ -35,5 +38,7 @@ public:
 	bool isBlockingLeftTool() const;
 	// Block input and control of the characters movement.
 	bool isBlockingMovement() const;
+
+	PowerupType getPowerupType() const;
 };
 
