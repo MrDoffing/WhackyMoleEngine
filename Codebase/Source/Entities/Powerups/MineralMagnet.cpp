@@ -277,7 +277,7 @@ void MineralMagnet::init(ClientID clientIdOwner)
 
 
 
-MineralMagnet::MineralMagnet() : GameObject(Identifier::GetClassID<MineralMagnet>(), PhysicsType::None)
+MineralMagnet::MineralMagnet()
 {
 	m_magnet.load("Magnet.fbx");
 	m_magnet.setScale(0.2f);
@@ -302,7 +302,7 @@ MineralMagnet::~MineralMagnet()
 
 
 
-void MineralMagnet::update(double dt)
+void MineralMagnet::_update(double dt)
 {
 	NetworkObjectIdentifier::collectMessages();
 
@@ -411,11 +411,6 @@ void MineralMagnet::update(double dt)
 		//ErrorLogger::log("Current State: Inactive");
 		break;
 	}
-}
-
-DirectX::BoundingBox MineralMagnet::getLocalBoundingBox() const
-{
-	return DirectX::BoundingBox();
 }
 
 

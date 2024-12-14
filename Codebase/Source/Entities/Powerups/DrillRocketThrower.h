@@ -1,19 +1,17 @@
 #pragma once
-#include "GameObject.h"
+#include "PowerupItem.h"
 #include "DrawableMesh.h"
 #include "SoundEntity.h"
-#include "NetworkUtility.h"
 #include "CountDownTimer.h"
 #include "ParticleSystem.h"
 #include "DrillRocket.h"
 
 
-class DrillRocketThrower : public GameObject
+class DrillRocketThrower : public PowerupItem
 {
 private:
-	ClientID m_owner = CLIENT_ID_NULL;
-
 	void _draw(const float4x4& matrix) override;
+	void _update(double dt) override;
 
 public:
 	void init(ClientID clientIdOwner);
@@ -21,9 +19,6 @@ public:
 	DrillRocketThrower();
 	~DrillRocketThrower();
 
-	void update(double dt) override;
-	DirectX::BoundingBox getLocalBoundingBox() const override;
-	
 	void fire();
 };
 

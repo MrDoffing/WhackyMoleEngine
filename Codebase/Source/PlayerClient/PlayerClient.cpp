@@ -368,6 +368,48 @@ void PlayerClient::_update(double dt)
 	GP* gp = GP::getInstance();
 	Camera& camera = Graphics::getInstance()->getCamera(m_linkedCameraIndex);
 
+
+	////////////////////////// DEBUG CODE //////////////////////////////
+
+
+	if (io->keyPressed(DirectX::Keyboard::Keys::D1))
+	{
+		float3 nukePos = getPosition() + getUp() * -0.12f;
+		std::shared_ptr<GameObject> nukePtr = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Nuke, nukePos);
+		NuclearBomb* heldDynamitePtr = static_cast<NuclearBomb*>(nukePtr.get());
+		heldDynamitePtr->init(m_playerId);
+
+		heldDynamitePtr->setRotation(getRotation());
+		heldDynamitePtr->setPosition(nukePos);
+		heldDynamitePtr->setColor(getPlayerState()->getData().teamColor);
+
+		float3 throwVec = getForward() + float3(0.0f, 0.4f, 0.0f);
+		throwVec.Normalize();
+
+		heldDynamitePtr->physicsActive(true);
+		heldDynamitePtr->setHeld(false);
+		heldDynamitePtr->addForce(throwVec * 500.0f);
+		heldDynamitePtr->ignite();
+
+	}
+	if (io->keyPressed(DirectX::Keyboard::Keys::D2))
+	{
+		m_drillRocketThrower->fire();
+	}
+	if (io->keyPressed(DirectX::Keyboard::Keys::D3))
+	{
+		if (!m_mineralMagnet->isActive())
+			m_mineralMagnet->activate();
+		else
+			m_mineralMagnet->deactivate();
+	}
+
+
+	////////////////////////////////////////////////////////////////////
+
+
+
+
 	if (Graphics::getInstance()->getActiveCameraIndex() == m_linkedCameraIndex)
 	{
 		//Emotes

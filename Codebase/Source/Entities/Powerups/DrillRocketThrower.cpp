@@ -6,9 +6,16 @@
 #include "IOHandler.h"
 
 
+
 void DrillRocketThrower::_draw(const float4x4& matrix)
 {
 }
+
+void DrillRocketThrower::_update(double dt)
+{
+}
+
+
 
 void DrillRocketThrower::init(ClientID clientIdOwner)
 {
@@ -17,7 +24,7 @@ void DrillRocketThrower::init(ClientID clientIdOwner)
 
 
 
-DrillRocketThrower::DrillRocketThrower() : GameObject(Identifier::GetClassID<DrillRocketThrower>(), PhysicsType::None)
+DrillRocketThrower::DrillRocketThrower()
 {
 
 }
@@ -25,15 +32,6 @@ DrillRocketThrower::DrillRocketThrower() : GameObject(Identifier::GetClassID<Dri
 DrillRocketThrower::~DrillRocketThrower()
 {
 
-}
-
-void DrillRocketThrower::update(double dt)
-{
-}
-
-DirectX::BoundingBox DrillRocketThrower::getLocalBoundingBox() const
-{
-	return DirectX::BoundingBox();
 }
 
 
