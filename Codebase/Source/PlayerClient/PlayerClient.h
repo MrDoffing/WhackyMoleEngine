@@ -17,7 +17,7 @@
 #include "PlayerObject.h"
 #include "PlayerState.h"
 #include "SoundEntity.h"
-#include "NuclearBomb.h"
+#include "NuclearBombThrower.h"
 #include "MineralMagnet.h"
 #include "DrillRocketThrower.h"
 
@@ -51,6 +51,7 @@ private:
 	std::bitset<(size_t)PowerupType::LENGTH> m_powerupStates; // true/false if powerups are active or not
 	MineralMagnet* m_mineralMagnet = nullptr;
 	std::shared_ptr<DrillRocketThrower> m_drillRocketThrower;
+	std::shared_ptr<NuclearBombThrower> m_nuclearBombThrower;
 
 	// Camera
 	const int m_linkedCameraIndex = 0;

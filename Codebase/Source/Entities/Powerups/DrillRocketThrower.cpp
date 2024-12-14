@@ -2,7 +2,6 @@
 #include "DrillRocketThrower.h"
 #include "ErrorLogger.h"
 #include "Scene.h"
-#include "Graphics.h"
 #include "IOHandler.h"
 
 
@@ -43,8 +42,6 @@ void DrillRocketThrower::fire()
 	DrillRocket* heldDrillRocketPtr = static_cast<DrillRocket*>(drillRocketPtr.get());
 	heldDrillRocketPtr->init(m_owner);
 
-	//float3 f = getForward();
-	//ErrorLogger::logWarning("(" + std::to_string(f.x) + ", " + std::to_string(f.y) + ", " + std::to_string(f.z) + ")");
 	heldDrillRocketPtr->setRotation(getRotation());
 	heldDrillRocketPtr->setPosition(drillRocketPos);
 

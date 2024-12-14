@@ -135,22 +135,7 @@ void PlayerClient::onEvent(const Event* e)
 			{
 			case Nuke:
 				if (isActivated) {
-					float3 nukePos = getPosition() + getUp() * -0.12f;
-					std::shared_ptr<GameObject> nukePtr = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Nuke, nukePos);
-					NuclearBomb* heldDynamitePtr = static_cast<NuclearBomb*>(nukePtr.get());
-					heldDynamitePtr->init(m_playerId);
-
-					heldDynamitePtr->setRotation(getRotation());
-					heldDynamitePtr->setPosition(nukePos);
-					heldDynamitePtr->setColor(getPlayerState()->getData().teamColor);
-
-					float3 throwVec = getForward() + float3(0.0f, 0.4f, 0.0f);
-					throwVec.Normalize();
-
-					heldDynamitePtr->physicsActive(true);
-					heldDynamitePtr->setHeld(false);
-					heldDynamitePtr->addForce(throwVec * 500.0f);
-					heldDynamitePtr->ignite();
+					m_nuclearBombThrower->throwBomb();
 				}
 				else {
 
@@ -265,6 +250,8 @@ void PlayerClient::onInitilization()
 	m_mineralMagnet->init(m_playerId);
 	m_drillRocketThrower = getScene()->createGameObject<DrillRocketThrower>();
 	m_drillRocketThrower->init(m_playerId);
+	m_nuclearBombThrower = getScene()->createGameObject<NuclearBombThrower>();
+	m_nuclearBombThrower->init(m_playerId);
 
 }
 
@@ -374,22 +361,7 @@ void PlayerClient::_update(double dt)
 
 	if (io->keyPressed(DirectX::Keyboard::Keys::D1))
 	{
-		float3 nukePos = getPosition() + getUp() * -0.12f;
-		std::shared_ptr<GameObject> nukePtr = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Nuke, nukePos);
-		NuclearBomb* heldDynamitePtr = static_cast<NuclearBomb*>(nukePtr.get());
-		heldDynamitePtr->init(m_playerId);
-
-		heldDynamitePtr->setRotation(getRotation());
-		heldDynamitePtr->setPosition(nukePos);
-		heldDynamitePtr->setColor(getPlayerState()->getData().teamColor);
-
-		float3 throwVec = getForward() + float3(0.0f, 0.4f, 0.0f);
-		throwVec.Normalize();
-
-		heldDynamitePtr->physicsActive(true);
-		heldDynamitePtr->setHeld(false);
-		heldDynamitePtr->addForce(throwVec * 500.0f);
-		heldDynamitePtr->ignite();
+		m_nuclearBombThrower->throwBomb();
 
 	}
 	if (io->keyPressed(DirectX::Keyboard::Keys::D2))
@@ -646,6 +618,8 @@ void PlayerClient::_update(double dt)
 		m_mineralMagnet->setOrientation(getForward(), getRight());
 		m_drillRocketThrower->setPosition(camera.getPosition());
 		m_drillRocketThrower->setRotation(camera.getRotation());
+		m_nuclearBombThrower->setPosition(camera.getPosition());
+		m_nuclearBombThrower->setRotation(camera.getRotation());
 	}
 
 	sendMineralsToHUD();
