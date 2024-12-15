@@ -277,6 +277,10 @@ bool PlayerState::isAlive() const
 
 void PlayerState::dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback)
 {
+	// Don't generate event when hitting dead bodies
+	if (!isAlive())
+		return;
+
 	if (NetworkObjectIdentifier::isHost()) {
 		float newHealth = Clamp<float>(m_data.health - damage, 0, m_data.maxHealth);
 		setHealth(newHealth);
