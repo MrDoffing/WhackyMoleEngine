@@ -11,6 +11,20 @@ void NuclearBombThrower::_draw(const float4x4& matrix)
 
 void NuclearBombThrower::_update(double dt)
 {
+	PlayerClient& player = getScene()->getPlayer();
+
+	if (m_owner == player.getClientId())
+	{
+		setPosition(player.getPosition());
+		setRotation(player.getRotation());
+		setScale(player.getScale());
+
+		if (isActivated())
+		{
+			throwBomb();
+			stop();
+		}
+	}
 }
 
 

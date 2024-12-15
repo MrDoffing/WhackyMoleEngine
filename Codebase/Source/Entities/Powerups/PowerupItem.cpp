@@ -1,11 +1,13 @@
 #include "pch.h"
 #include "PowerupItem.h"
+#include "GameplayEvents.h"
 
 
 
 PowerupItem::PowerupItem(PowerupType type) : GameObject(Identifier::GetClassID<PowerupItem>(), PhysicsType::None)
 {
 	m_type = type;
+	m_sound_powerupActivate.setSound("powerupActivate");
 }
 
 PowerupItem::~PowerupItem()
@@ -21,7 +23,19 @@ DirectX::BoundingBox PowerupItem::getLocalBoundingBox() const
 
 void PowerupItem::activate()
 {
+	m_sound_powerupActivate.play();
 	m_activated = true;
+
+	Event_PowerupActivated pickUpPowerupEvent;
+	pickUpPowerupEvent.type = m_type;
+	pickUpPowerupEvent.clientId = m_owner;
+	pickUpPowerupEvent.dispatch();
+}
+
+void PowerupItem::stop()
+{
+	m_activated = false;
+	m_finished = true;
 }
 
 

@@ -19,6 +19,7 @@ private:
 		Remove
 	};
 
+	bool m_claimed = false;
 	const float m_grabDistance = 0.6f;
 	PowerupType m_powerupType = PowerupType::Nuke;
 	float3 m_color = float3(1.f, 1.f, 1.f);

@@ -12,6 +12,20 @@ void DrillRocketThrower::_draw(const float4x4& matrix)
 
 void DrillRocketThrower::_update(double dt)
 {
+	PlayerClient& player = getScene()->getPlayer();
+
+	if (m_owner == player.getClientId())
+	{
+		setPosition(player.getPosition());
+		setRotation(player.getRotation());
+		setScale(player.getScale());
+
+		if (isActivated())
+		{
+			fire();
+			stop();
+		}
+	}
 }
 
 

@@ -39,12 +39,10 @@ struct Event_PickedUpPowerup : TypedEvent<Event_PickedUpPowerup>
 	ClientID clientId = CLIENT_ID_NULL; // player claimer
 };
 
-struct Event_PowerupEffect : TypedEvent<Event_PowerupEffect>
+struct Event_PowerupActivated : TypedEvent<Event_PowerupActivated>
 {
 	int type = -1; //PowerupType 
-	ClientID clientId = CLIENT_ID_NULL; // effect claimer
-	float duration = 0;
-	bool isActivated = true; // true = powerup activated, false = powerup duration ended.
+	ClientID clientId = CLIENT_ID_NULL; // player activating it
 };
 
 struct BenchmarkEvent : TypedEvent<BenchmarkEvent>

@@ -51,12 +51,12 @@ private:
 
 	const float m_syncInterval = 1.f / 15.f;
 	CountdownTimer m_syncTimer{ m_syncInterval, true, true };
-	
 	const float m_fireRate = 0.2f;
 	CountdownTimer m_fireTimer{ m_fireRate, true, true };
-
 	const float m_stealMineral = 0.25f;
 	CountdownTimer m_stealMineralTimer{ m_stealMineral, true, true };
+	const float m_powerupDurration = 8.0f;
+	CountdownTimer m_powerEffectTimer{ m_powerupDurration, true, true };
 
 	float3 m_magnetFieldColor = float3(0.2f, 0.2f, 0.8f);
 	DrawableMesh m_magnetField;
@@ -88,7 +88,7 @@ public:
 	bool isActive() const;
 	void activate() override;
 	void deactivate();
-	void stop();
+	void stop() override;
 
 	void setOrientation(const float3& forwardDir, const float3& rightDir);
 };

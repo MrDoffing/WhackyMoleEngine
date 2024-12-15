@@ -306,6 +306,16 @@ void MineralMagnet::_update(double dt)
 {
 	NetworkObjectIdentifier::collectMessages();
 
+	PlayerClient& player = getScene()->getPlayer();
+
+	if (m_owner == player.getClientId())
+	{
+		setPosition(player.getPosition());
+		setOrientation(player.getForward(), player.getRight());
+		//setRotation(player.getRotation());
+		//setScale(player.getScale());
+	}
+
 	if (isHost())
 	{
 		if (m_syncTimer.update()) {
@@ -370,6 +380,11 @@ void MineralMagnet::_update(double dt)
 		scale = float3(coneRadius, coneRadius, endPos.Length());
 		m_magnetField.setScale(scale);
 
+		if (m_powerEffectTimer.update())
+		{
+			deactivate();
+		}
+
 		break;
 
 	case MineralMagnet::Deactivating:
@@ -392,7 +407,7 @@ void MineralMagnet::_update(double dt)
 
 		if (m_currentCharge <= 0.0f)
 		{
-			m_currentState = MineralMagnet::Inactive;
+			stop();
 		}
 		break;
 
@@ -422,6 +437,8 @@ bool MineralMagnet::isActive() const
 
 void MineralMagnet::activate()
 {
+	PowerupItem::activate();
+
 	m_currentState = MineralMagnet::Activating;
 	m_magnetSound.setPitch(m_minPitch);
 	m_magnetSound.play(true);
@@ -448,6 +465,8 @@ void MineralMagnet::deactivate()
 
 void MineralMagnet::stop()
 {
+	PowerupItem::stop();
+
 	m_currentState = MineralMagnet::Inactive;
 
 	if (isHost())

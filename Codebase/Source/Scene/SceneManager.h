@@ -37,38 +37,7 @@ private:
 	int m_mineralNetIDCount = 0;
 	int m_srandTimesCalled = 0;
 
-	// Powerup creation
-	const std::array<float, (int)PowerupType::LENGTH> m_powerupsDuration = {
-		0.f,	// PowerupType::Nuke
-		5.f,	// PowerupType::Laser
-		10.f	// PowerupType::Magnet
-	};
-	struct PowerupEffectInstance {
-		PowerupType type;
-		float timer = 0;
-		bool active = false;
-		// Returns true if effect duration has ended
-		bool update(double dt) {
-			if (active) {
-				timer = max(timer - (float)dt, 0);
-				if (timer <= 0.f) {
-					active = false;
-					return true;
-				}
-				return false;
-			}
-			return false;
-		}
-		PowerupEffectInstance(PowerupType _type, float duration) : type(_type), timer(duration) { active = true; }
-		PowerupEffectInstance() {}
-	};
-	std::list<PowerupEffectInstance> m_powerupEffectInstances;
-
-	const int m_powerupStorageCapacity = 2;
-	std::vector<PowerupType> m_storedPowerups;
-
 	SoundEntity m_sound_terrainPickaxeHit;
-	SoundEntity m_sound_powerupActivate;
 	std::vector<SoundEntity> m_sound_mineralPickup =
 	{
 		SoundEntity("mineralPickup1"),
@@ -87,7 +56,6 @@ private:
 	GlobalCBuffer m_globalCBuffer;
 
 	void gameModeUpdate(IO* io, float dt);
-	void updatePowerups(double dt);
 
 	//Generate a cave and place minerals, deposit stations and the player in it.
 	void generateCave(float scale, int nrOfPlayers, uint32_t seed, int spawnIndex);

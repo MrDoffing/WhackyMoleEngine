@@ -11,6 +11,7 @@
 #include "DecorationObject.h"
 #include "Profiler.h"
 #include "Color.h"
+#include "ErrorLogger.h"
 
 PlayerClient::PlayerClient() :
 	PlayerObject(Identifier::GetClassID<PlayerClient>(), PhysicsType::Kinematic),
@@ -49,7 +50,6 @@ PlayerClient::PlayerClient() :
 	m_regenHealthSound.setSound("regenHum");
 	m_regenHealthSound.setEffects(false);
 
-	attach<Event_PowerupEffect>();
 	attach<PlayerNearDepositStationEvent>();
 	attach<KnockBackEvent>();
 }
@@ -122,40 +122,7 @@ void PlayerClient::sendMineralsToHUD()
 void PlayerClient::onEvent(const Event* e)
 {
 	EventID id = e->getID();
-	if (Event_PowerupEffect::getEventID() == id)
-	{
-		const Event_PowerupEffect* data = static_cast<const Event_PowerupEffect*>(e);
-		bool isLocalClient = (data->clientId == Network::getInstance()->getClientId());
-		if (isLocalClient) {
-			// Handle powerup effect
-			PowerupType type = (PowerupType)data->type;
-			bool isActivated = data->isActivated;
-			m_powerupStates[data->type] = isActivated;
-			switch (type)
-			{
-			case Nuke:
-				if (isActivated) {
-					m_nuclearBombThrower->throwBomb();
-				}
-				else {
-
-				}
-				break;
-			case Drill:
-				if (isActivated) {
-					m_drillRocketThrower->fire();
-				}
-				break;
-			case Magnet:
-				if (isActivated) {
-					m_mineralMagnet->activate();
-				}
-				else {
-					m_mineralMagnet->deactivate();
-				}
-			}
-		}
-	}
+	
 	if (PlayerNearDepositStationEvent::getEventID() == id)
 	{
 		const PlayerNearDepositStationEvent* v = static_cast<const PlayerNearDepositStationEvent*>(e);
@@ -245,14 +212,71 @@ void PlayerClient::onInitilization()
 	m_meleeTool->onInitilization();
 
 	sendHealthFeedback(0);	// init health UI
+}
 
-	m_mineralMagnet = static_cast<MineralMagnet*>(getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_MineralMagnet, getPosition()).get());
-	m_mineralMagnet->init(m_playerId);
-	m_drillRocketThrower = getScene()->createGameObject<DrillRocketThrower>();
-	m_drillRocketThrower->init(m_playerId);
-	m_nuclearBombThrower = getScene()->createGameObject<NuclearBombThrower>();
-	m_nuclearBombThrower->init(m_playerId);
+void PlayerClient::updatePowerups(double dt)
+{
+	// Activate stored powerup
+	if (Controls::controlPressed(Controls::ControlFunction::ACTIVATEPOWERUP) && m_powerupQueue.size() > 0) 
+	{
+		PowerupType type = m_powerupQueue.front();
+		m_powerupQueue.erase(m_powerupQueue.begin());
+		
+		m_powerups.push_back(createPowerupItem(type));
+		m_powerups.back()->activate();
+	}
 
+	// Remove spent powerups
+	for (std::vector<std::shared_ptr<PowerupItem>>::iterator it = m_powerups.begin(); it != m_powerups.end();)
+	{
+		if (it->get()->isFinished())
+		{
+			it = m_powerups.erase(it);
+		}
+		else
+		{
+			++it;
+		}
+	}
+}
+
+std::shared_ptr<PowerupItem> PlayerClient::createPowerupItem(PowerupType type)
+{
+	std::shared_ptr<PowerupItem> powerup;
+
+	switch (type)
+	{
+		default:
+		{
+			std::string powerupTypeInt = std::to_string((int)type);
+			ErrorLogger::logWarning("Unknown powerup type: " + powerupTypeInt + ", setting default powerup.");
+		} // Intended fallthrough to create Nuke as deafult powerup. 
+		case Nuke:
+		{
+			std::shared_ptr<NuclearBombThrower> nukeThrower = getScene()->createGameObject<NuclearBombThrower>();
+			nukeThrower->init(m_playerId);
+			powerup = nukeThrower;
+		}
+		break;
+
+		case Drill:
+		{
+			std::shared_ptr<DrillRocketThrower> drillRocketThrower = getScene()->createGameObject<DrillRocketThrower>();
+			drillRocketThrower->init(m_playerId);
+			powerup = drillRocketThrower;
+		}
+		break;
+
+		case Magnet:
+		{
+			std::shared_ptr<MineralMagnet> mineralMagnet = std::static_pointer_cast<MineralMagnet>(getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_MineralMagnet, getPosition()));
+			mineralMagnet->init(m_playerId);
+			powerup = mineralMagnet;
+		}
+		break;
+	}
+
+	return powerup;
 }
 
 void PlayerClient::updateToolBobbing(double dt)
@@ -358,7 +382,7 @@ void PlayerClient::_update(double dt)
 
 	////////////////////////// DEBUG CODE //////////////////////////////
 
-
+	/*
 	if (io->keyPressed(DirectX::Keyboard::Keys::D1))
 	{
 		m_nuclearBombThrower->throwBomb();
@@ -375,7 +399,7 @@ void PlayerClient::_update(double dt)
 		else
 			m_mineralMagnet->deactivate();
 	}
-
+	*/
 
 	////////////////////////////////////////////////////////////////////
 
@@ -568,6 +592,9 @@ void PlayerClient::_update(double dt)
 			m_timeNotOnGround = 0;
 		}
 
+		// update powerups
+		updatePowerups(dt);
+
 		// update weapon switching
 		updateWeaponSwitching(dt);
 
@@ -613,13 +640,6 @@ void PlayerClient::_update(double dt)
 			m_meleeTool->setRotation(camera.getRotation());
 			m_meleeTool->update(dt);
 		}
-
-		m_mineralMagnet->setPosition(camera.getPosition());
-		m_mineralMagnet->setOrientation(getForward(), getRight());
-		m_drillRocketThrower->setPosition(camera.getPosition());
-		m_drillRocketThrower->setRotation(camera.getRotation());
-		m_nuclearBombThrower->setPosition(camera.getPosition());
-		m_nuclearBombThrower->setRotation(camera.getRotation());
 	}
 
 	sendMineralsToHUD();
@@ -801,11 +821,6 @@ DirectX::BoundingBox PlayerClient::getLocalBoundingBox() const
 	return DirectX::BoundingBox();
 }
 
-bool PlayerClient::isPowerupActive(PowerupType type) const
-{
-	return m_powerupStates[(size_t)type];
-}
-
 void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enumType, float speed)
 {
 
@@ -853,19 +868,27 @@ void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enum
 	}
 }
 
-void PlayerClient::setPowerupPickUp(bool state)
-{
-	m_isPickingUpPowerups = state;
-}
-
-bool PlayerClient::isPickingUpPowerups() const
-{
-	return m_isPickingUpPowerups;
-}
-
 bool PlayerClient::isJumping() const
 {
 	return m_jumpedDuringFrame;
+}
+
+bool PlayerClient::havePowerupCapacity()
+{
+	return m_powerupQueue.size() < m_powerupCapacity;
+}
+
+bool PlayerClient::pickupPowerup(PowerupType type)
+{
+	bool m_pickedUpPowerup = false;
+
+	if (havePowerupCapacity())
+	{
+		m_powerupQueue.push_back(type);
+		m_pickedUpPowerup = true;
+	}
+
+	return m_pickedUpPowerup;
 }
 
 void PlayerClient::onHealthChanged(float previousHealth)
@@ -902,7 +925,11 @@ void PlayerClient::onDeath()
 		m_meleeTool->reset(); // reset on death
 	m_knockbackFrictionTimer = 0.0f;
 
-	m_mineralMagnet->stop();
+	// Remove all active powerups on death
+	for (unsigned int i = 0; i < m_powerups.size(); i++)
+	{
+		m_powerups[i]->stop();
+	}
 
 	PlayerDeadEvent event;
 	event.dead = true;

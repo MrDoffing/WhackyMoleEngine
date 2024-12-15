@@ -1,11 +1,13 @@
 #pragma once
 #include "GameObject.h"
 #include "NetworkUtility.h"
+#include "SoundEntity.h"
 
 class PowerupItem : public GameObject
 {
 private:
 	PowerupType m_type = Nuke;
+	SoundEntity m_sound_powerupActivate;
 
 protected:
 	ClientID m_owner = CLIENT_ID_NULL;
@@ -27,6 +29,7 @@ public:
 
 	// Activates the effect of the powerup.
 	virtual void activate();
+	virtual void stop();
 
 	// Returns true when the powerup is done and can be deleted.
 	bool isFinished() const;
