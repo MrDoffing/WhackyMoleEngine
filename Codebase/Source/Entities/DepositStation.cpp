@@ -76,7 +76,7 @@ void DepositStation::owner_depositScore(const int& score, const ClientID& deposi
 
 	// Give score to player
 	const auto& playerStates = *getScene()->getGameObjects<PlayerState>();
-	auto playerIter = std::find_if(playerStates.begin(), playerStates.end(), [=](const auto& player) { return player->getClientId() == depositer; });
+	auto playerIter = std::ranges::find(playerStates, depositer, &PlayerState::getClientId);
 	if (playerIter != playerStates.end())
 	{
 		(*playerIter)->giveBankScore(score);

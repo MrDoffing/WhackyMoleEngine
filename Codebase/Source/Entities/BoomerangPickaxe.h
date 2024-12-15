@@ -41,7 +41,7 @@ private:
 		float lifetime;
 	};
 	std::vector<LineParticle> m_linesParticles;
-	float m_lineSpawnRate = 100.f; // x per sec
+	const float m_lineSpawnRate = 100.f; // x per sec
 	float m_spawnTimer = 0.f;
 	const float m_lineLifetime = 0.25f;
 

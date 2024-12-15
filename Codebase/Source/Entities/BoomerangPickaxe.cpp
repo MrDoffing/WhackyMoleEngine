@@ -21,9 +21,7 @@ void BoomerangPickaxe::_draw(const float4x4& matrix)
 		{
 			Graphics::getInstance()->debugDraw_line(m_linesParticles[i].position, m_linesParticles[i + 1].position, outlineColor);
 		}
-		if (m_linesParticles.size() > 0) {
-			Graphics::getInstance()->debugDraw_line(m_linesParticles.back().position, getPickHeadPos(), outlineColor);
-		}
+		Graphics::getInstance()->debugDraw_line(m_linesParticles.back().position, getPickHeadPos(), outlineColor);
 	}
 }
 
@@ -234,13 +232,10 @@ void BoomerangPickaxe::_update(double dt)
 		float3 pos = getPickHeadPos();
 		m_linesParticles.push_back({ pos, m_lineLifetime });
 	}
-	for (int i = (int)m_linesParticles.size() - 1; i >= 0; i--)
-	{
-		m_linesParticles[i].lifetime -= (float)dt;
-		if (m_linesParticles[i].lifetime <= 0.f) {
-			m_linesParticles.erase(m_linesParticles.begin() + i);
-		}
-	}
+
+	auto decrementTime = [dt](auto& line) {line.lifetime -= (float)dt; };
+	std::ranges::for_each(m_linesParticles, decrementTime);
+	std::erase_if(m_linesParticles, [](auto line) {return line.lifetime <= 0.f; });
 }
 
 DirectX::BoundingBox BoomerangPickaxe::getLocalBoundingBox() const
@@ -268,12 +263,12 @@ void BoomerangPickaxe::init(float3 pos, float3 dir, float3 color, ClientID owner
 
 	// find owner object
 	const auto& playerStates = *getScene()->getGameObjects<PlayerState>();
-	auto stateIter = std::find_if(playerStates.begin(), playerStates.end(), [=](std::shared_ptr<PlayerState> state) { return state->getClientId() == ownerId; });
+	auto stateIter = std::ranges::find(playerStates, ownerId, &PlayerState::getClientId);
 	if (stateIter != playerStates.end())
 		m_source = (*stateIter)->getPlayerObject();
 
 	// reserve particle lines
-	size_t cap = (int)ceil(m_lineSpawnRate * m_lineLifetime);
+	size_t cap = (size_t)ceil(m_lineSpawnRate * m_lineLifetime);
 	m_linesParticles.reserve(cap);
 
 	m_sound_throw.setPosition(getPosition());

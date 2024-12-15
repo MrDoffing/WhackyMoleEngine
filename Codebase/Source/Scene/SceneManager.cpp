@@ -385,11 +385,15 @@ void SceneManager::drawUI_textAboveHeads()
 			bool occluded = m_scene.m_mc->raycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal) && rayLength < distance;
 			if (occluded)
 				continue;
-			if (distance < m_hoveringText_visibleRadius) // is withing radius and not occluded
+
+			if (distance < m_hoveringText_visibleRadius) // is within radius and not occluded
 				drawTextAbovePlayer(*playerObject, playerState->getData().name);
-			float planeMappedDistance = tan(acos(rayDir.Dot(camera.getForward()))) * distance; // distance to target on plane
-			if (planeMappedDistance < m_hoveringText_lookAtVisibilityThreshold) // is looking at 
-				drawTextAbovePlayer(*playerObject, playerState->getData().name);
+			else
+			{
+				float planeMappedDistance = tan(acos(rayDir.Dot(camera.getForward()))) * distance; // distance to target on plane
+				if (planeMappedDistance < m_hoveringText_lookAtVisibilityThreshold) // is looking at 
+					drawTextAbovePlayer(*playerObject, playerState->getData().name);
+			}
 		}
 	}
 }
@@ -400,7 +404,7 @@ void SceneManager::drawTextAbovePlayer(PlayerObject& playerObject, std::wstring 
 	float3 position = playerObject.getPosition() + float3::Transform(m_hoveringText_offset, playerObject.getRotationMatrix()) * 1;
 	float distance = (position - camera.getPosition()).Length();
 	// transform to screen coord
-	float4x4 viewMat = Graphics::getInstance()->getActiveCamera().getViewMatrix();
+	//float4x4 viewMat = Graphics::getInstance()->getActiveCamera().getViewMatrix();
 	float4x4 perspectiveMat = Graphics::getInstance()->getActiveCamera().getPerspectiveMatrix();
 	float4 hPos = float4::Transform(float4(position.x, position.y, position.z, 1), perspectiveMat);
 	if (hPos.w > 0)
