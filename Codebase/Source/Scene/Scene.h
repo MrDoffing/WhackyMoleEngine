@@ -21,6 +21,7 @@
 #include "MatchMusicManager.h"
 #include "CullingTrees.h"
 #include "ECS_Entity.h"
+#include "PowerupDebugger.h"
 
 class Scene : private NetworkObjectIdentifier
 {
@@ -86,6 +87,9 @@ public:
 
 	// Match Music Manager
 	MatchMusicManager m_musicManager;
+
+	// Powerup Debugger
+	PowerupDebugger m_powerupDebugger;
 
 	// Player
 	std::shared_ptr<PlayerClient> m_player;

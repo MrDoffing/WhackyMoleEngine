@@ -2,13 +2,33 @@
 #include "DrillRocketThrower.h"
 #include "ErrorLogger.h"
 #include "Scene.h"
-#include "Graphics.h"
 #include "IOHandler.h"
+
 
 
 void DrillRocketThrower::_draw(const float4x4& matrix)
 {
 }
+
+void DrillRocketThrower::_update(double dt)
+{
+	PlayerClient& player = getScene()->getPlayer();
+
+	if (m_owner == player.getClientId())
+	{
+		setPosition(player.getPosition());
+		setRotation(player.getRotation());
+		setScale(player.getScale());
+
+		if (isActivated())
+		{
+			fire();
+			stop();
+		}
+	}
+}
+
+
 
 void DrillRocketThrower::init(ClientID clientIdOwner)
 {
@@ -17,7 +37,7 @@ void DrillRocketThrower::init(ClientID clientIdOwner)
 
 
 
-DrillRocketThrower::DrillRocketThrower() : GameObject(Identifier::GetClassID<DrillRocketThrower>(), PhysicsType::None)
+DrillRocketThrower::DrillRocketThrower() : PowerupItem(PowerupType::Drill)
 {
 
 }
@@ -25,15 +45,6 @@ DrillRocketThrower::DrillRocketThrower() : GameObject(Identifier::GetClassID<Dri
 DrillRocketThrower::~DrillRocketThrower()
 {
 
-}
-
-void DrillRocketThrower::update(double dt)
-{
-}
-
-DirectX::BoundingBox DrillRocketThrower::getLocalBoundingBox() const
-{
-	return DirectX::BoundingBox();
 }
 
 
@@ -45,8 +56,6 @@ void DrillRocketThrower::fire()
 	DrillRocket* heldDrillRocketPtr = static_cast<DrillRocket*>(drillRocketPtr.get());
 	heldDrillRocketPtr->init(m_owner);
 
-	//float3 f = getForward();
-	//ErrorLogger::logWarning("(" + std::to_string(f.x) + ", " + std::to_string(f.y) + ", " + std::to_string(f.z) + ")");
 	heldDrillRocketPtr->setRotation(getRotation());
 	heldDrillRocketPtr->setPosition(drillRocketPos);
 

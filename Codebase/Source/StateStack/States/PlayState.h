@@ -41,14 +41,6 @@ private:
 	bool m_inPauseMenu = false;
 	bool m_renderHud = true;
 
-	//Power-Up timers
-	struct PowerupEffectUIInfo {
-		float timer = 0;
-		float duration = 0;
-		bool isActive() const { return timer > 0.f; }
-	};
-	std::array<PowerupEffectUIInfo, (size_t)PowerupType::LENGTH> m_powerupEffectStateList;
-
 	// Pop up text for powerup pick up
 	const float m_powerupPickUpPopupDuration = 2.f;
 	float m_powerupPickUpPopupTimer = 0.f;
@@ -190,8 +182,6 @@ private:
 	void onEvent(const Event* e) override;
 
 	void drawLoadingScreen();
-
-	void setPowerupUIProperties(PowerupType type, bool isActive);
 
 	void addControlWidget(std::wstring svgIcon, Controls::ControlFunction function);
 

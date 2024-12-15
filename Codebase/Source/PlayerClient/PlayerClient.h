@@ -17,7 +17,7 @@
 #include "PlayerObject.h"
 #include "PlayerState.h"
 #include "SoundEntity.h"
-#include "NuclearBomb.h"
+#include "NuclearBombThrower.h"
 #include "MineralMagnet.h"
 #include "DrillRocketThrower.h"
 
@@ -36,8 +36,6 @@ private:
 	ClientID m_playerId = CLIENT_ID_NULL;
 	bool m_godMode = false;
 
-	bool m_isPickingUpPowerups = true;
-
 	enum RegenerateState {
 		Inactive, Begin, Active, End
 	} m_regenerateState = RegenerateState::Inactive;
@@ -48,9 +46,9 @@ private:
 	float m_pickaxeTimer = 0.f;
 
 	// Powerups
-	std::bitset<(size_t)PowerupType::LENGTH> m_powerupStates; // true/false if powerups are active or not
-	MineralMagnet* m_mineralMagnet = nullptr;
-	std::shared_ptr<DrillRocketThrower> m_drillRocketThrower;
+	const unsigned int m_powerupCapacity = 2;
+	std::vector<PowerupType> m_powerupQueue;
+	std::vector<std::shared_ptr<PowerupItem>> m_powerups;
 
 	// Camera
 	const int m_linkedCameraIndex = 0;
@@ -134,6 +132,10 @@ private:
 	// Mineral funcs
 	void dropMinerals();
 
+	// Powerups
+	void updatePowerups(double dt);
+	std::shared_ptr<PowerupItem> createPowerupItem(PowerupType type);
+
 	// Tool bobbing
 	void updateToolBobbing(double dt);
 
@@ -186,14 +188,13 @@ public:
 	void setPosition(float3 position) override;
 	float3 getCenterPosition() const;
 
-	// Powerups
-	bool isPowerupActive(PowerupType type) const;
-
 	void changeAnimation( NetShared::AnimationEvent::AnimationType enumType, float speed = 1.f);
-
-	void setPowerupPickUp(bool state);
-	bool isPickingUpPowerups() const;
 
 	// Character Controller Interface
 	bool isJumping() const override; // Returns true if jumped current frame, false otherwise.
+
+	// Powerups
+	bool havePowerupCapacity();
+	// Adds a powerup to the players powerup queue. If failed to pickup powerup, for example capacity is full, it returns false.
+	bool pickupPowerup(PowerupType type);
 };

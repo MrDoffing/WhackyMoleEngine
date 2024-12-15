@@ -14,6 +14,7 @@
 #include "Worm.h"
 #include "Controls.h"
 #include "MatchState.h"
+#include "PowerupDebugger.h"
 
 void SceneManager::gameModeUpdate(IO* io, float dt)
 {
@@ -109,58 +110,6 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 	}
 
 	m_scene.m_mc->update(dt);
-}
-
-void SceneManager::updatePowerups(double dt)
-{
-	// Activate stored powerup
-	if (Controls::controlPressed(Controls::ControlFunction::ACTIVATEPOWERUP) && m_storedPowerups.size() > 0) {
-		PowerupType storedType = m_storedPowerups.front();
-		m_storedPowerups.erase(m_storedPowerups.begin());
-
-		// Create powerup effect instance
-		m_powerupEffectInstances.push_back(PowerupEffectInstance(storedType, m_powerupsDuration[storedType]));
-
-		// Dispatch event
-		Event_PowerupEffect powerupEvent;
-		powerupEvent.type = storedType;
-		powerupEvent.clientId = Network::getInstance()->getClientId();
-		powerupEvent.duration = m_powerupsDuration[storedType];
-		powerupEvent.isActivated = true;
-		powerupEvent.dispatch();
-
-		bool isLocalClient = true;
-		if (isLocalClient) {
-			// Play Sound
-			m_sound_powerupActivate.play();
-
-			// enable powerup pickup
-			m_scene.getPlayer().setPowerupPickUp(true);
-		}
-	}
-
-	// Update powerup effect instances
-	std::list<PowerupEffectInstance>::iterator iter = m_powerupEffectInstances.begin();
-	while (iter != m_powerupEffectInstances.end())
-	{
-		bool remove = false;
-		PowerupEffectInstance& instance = *iter;
-		if (instance.update(dt)) {
-			// dispatch event
-			Event_PowerupEffect powerupEvent;
-			powerupEvent.type = instance.type;
-			powerupEvent.clientId = Network::getInstance()->getClientId();
-			powerupEvent.duration = m_powerupsDuration[instance.type];
-			powerupEvent.isActivated = false;
-			powerupEvent.dispatch();
-			// remove powerup effect instance
-			remove = true;
-		}
-		if (remove)
-			iter = m_powerupEffectInstances.erase(iter); // dont need to increment if removing element in list
-		else
-			++iter;
-	}
 }
 
 Scene& SceneManager::getScene()
@@ -458,10 +407,6 @@ void SceneManager::update(double dt)
 	gameModeUpdate(io, (float)dt);
 	Profiler::stop();
 
-	Profiler::start("Update network objects");
-	updatePowerups(dt);
-	Profiler::stop();
-
 	Profiler::start("Update physics");
 	physics->update(dt);
 	Profiler::stop();
@@ -493,6 +438,7 @@ void SceneManager::update(double dt)
 	static bool showTerrainFlow = false;
 	static bool showBotMenu = false;
 	static bool showGlobalBuffer = false;
+	static bool showPowerupDebugger = false;
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{
 		if (ImGui::BeginMainMenuBar())
@@ -504,6 +450,7 @@ void SceneManager::update(double dt)
 				ImGui::Checkbox("Show Terrain flow settings", &showTerrainFlow);
 				ImGui::Checkbox("Show Bot settings", &showBotMenu);
 				ImGui::Checkbox("Show global cbuffer settings", &showGlobalBuffer);
+				ImGui::Checkbox("Powerup Debugger", &showPowerupDebugger);
 				ImGui::EndMenu();
 			}
 			ImGui::EndMainMenuBar();
@@ -553,6 +500,11 @@ void SceneManager::update(double dt)
 			m_scene.m_mc->displayImguiShaderSettings();
 
 		}
+	}
+	if (showPowerupDebugger) {
+		if (ImGui::Begin("Powerup debugger", &showPowerupDebugger, ImGuiWindowFlags_AlwaysAutoResize))
+			m_scene.m_powerupDebugger.imGuiProperties();
+		ImGui::End();
 	}
 #endif
 
@@ -683,7 +635,6 @@ SceneManager::SceneManager()
 	m_enemyHealthBars.link(&m_scene);
 
 	m_sound_terrainPickaxeHit.setSound("hitRock");
-	m_sound_powerupActivate.setSound("powerupActivate");
 
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
 	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
@@ -703,21 +654,7 @@ SceneManager::SceneManager()
 void SceneManager::onEvent(const Event* e)
 {
 	EventID id = e->getID();
-	if (PlayerDeadEvent::getEventID() == id)
-	{
-		const PlayerDeadEvent* v = static_cast<const PlayerDeadEvent*>(e);
-		if (v->dead && v->timer <= 0) {
-			// clear all local client effects
-			for (std::list<PowerupEffectInstance>::iterator iter = m_powerupEffectInstances.begin(); iter != m_powerupEffectInstances.end(); iter++) {
-				PowerupEffectInstance& instance = *iter;
-				bool isLocalClient = true;
-				if (isLocalClient) {
-					instance.timer = 0; // deletion and event dispatch will trigger next update call.
-				}
-			}
-		}
-	}
-	else if (PlayerDisconnectedEvent::getEventID() == id)
+	if (PlayerDisconnectedEvent::getEventID() == id)
 	{
 		const PlayerDisconnectedEvent* v = static_cast<const PlayerDisconnectedEvent*>(e);
 		cleanSceneFromClientObjects(v->clientId);
@@ -770,18 +707,7 @@ void SceneManager::onEvent(const Event* e)
 
 		m_stationLocaliser.showHotspots();
 	}
-	else if (Event_PickedUpPowerup::getEventID() == id) {
-		const Event_PickedUpPowerup* data = static_cast<const Event_PickedUpPowerup*>(e);
 
-		// Store powerup
-		bool isLocalClient = (data->clientId == Network::getInstance()->getClientId());
-		if (isLocalClient) {
-			if (m_storedPowerups.size() < m_powerupStorageCapacity) // if has capacity
-				m_storedPowerups.push_back((PowerupType)data->type);
-			bool hasCapacity = (m_storedPowerups.size() < m_powerupStorageCapacity);
-			m_scene.getPlayer().setPowerupPickUp(hasCapacity); // can only pickup powerups if have capacity
-		}
-	}
 }
 
 void SceneManager::orbitPlayer(int id)

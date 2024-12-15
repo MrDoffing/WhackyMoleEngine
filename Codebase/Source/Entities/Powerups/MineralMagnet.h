@@ -1,14 +1,13 @@
 #pragma once
-#include "GameObject.h"
+#include "PowerupItem.h"
 #include "DrawableMesh.h"
 #include "Sound.h"
 #include "SoundEntity.h"
-#include "NetworkUtility.h"
 #include "CountDownTimer.h"
 #include "MineralDepositEffect.h"
 #include "PlayerState.h"
 
-class MineralMagnet : public GameObject
+class MineralMagnet : public PowerupItem
 {
 private:
 	enum MagnetState
@@ -49,17 +48,15 @@ private:
 	const float m_mineraldDamage = 10.0f;
 	const float m_maxPullForce = 20.0f;
 	const float m_desiredMineralSpeed = 5.0f;
-	
-	ClientID m_owner = CLIENT_ID_NULL;
 
 	const float m_syncInterval = 1.f / 15.f;
 	CountdownTimer m_syncTimer{ m_syncInterval, true, true };
-	
 	const float m_fireRate = 0.2f;
 	CountdownTimer m_fireTimer{ m_fireRate, true, true };
-
 	const float m_stealMineral = 0.25f;
 	CountdownTimer m_stealMineralTimer{ m_stealMineral, true, true };
+	const float m_powerupDurration = 8.0f;
+	CountdownTimer m_powerEffectTimer{ m_powerupDurration, true, true };
 
 	float3 m_magnetFieldColor = float3(0.2f, 0.2f, 0.8f);
 	DrawableMesh m_magnetField;
@@ -73,6 +70,7 @@ private:
 
 	void onInternalMessage(int type, DataStream& message) override;
 	void _draw(const float4x4& matrix) override;
+	void _update(double dt) override;
 
 	int getEffectIndex(const std::shared_ptr<PlayerState>& player);
 	float3 getPullDir(const float3& startPos, const float3& endPos, float radius, const float3& shardPos);
@@ -87,13 +85,10 @@ public:
 	MineralMagnet();
 	~MineralMagnet();
 
-	void update(double dt) override;
-	DirectX::BoundingBox getLocalBoundingBox() const override;
-
 	bool isActive() const;
-	void activate();
+	void activate() override;
 	void deactivate();
-	void stop();
+	void stop() override;
 
 	void setOrientation(const float3& forwardDir, const float3& rightDir);
 };

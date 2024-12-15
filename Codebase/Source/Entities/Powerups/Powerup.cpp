@@ -38,9 +38,10 @@ void Powerup::_update(double dt)
 
 	Scene* scene = getScene();
 	float distanceToPlayer = (scene->getPlayer().getPosition() - getPosition()).Length();
-	if (distanceToPlayer < m_grabDistance && scene->getPlayer().isPickingUpPowerups())
+	if (!m_claimed && distanceToPlayer < m_grabDistance && scene->getPlayer().havePowerupCapacity())
 	{
-		// player
+		scene->getPlayer().pickupPowerup(m_powerupType);
+
 		m_sound_pickup.play();
 
 		// Dispatch pickup event
@@ -53,9 +54,12 @@ void Powerup::_update(double dt)
 			ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Remove, NetworkMessageDestination::Host);
 			msg.send();
 		}
-		//else {
-		markForDeletion();
-		//}
+		else
+		{
+			markForDeletion();
+		}
+
+		m_claimed = true;
 	}
 }
 
@@ -70,6 +74,7 @@ void Powerup::onInternalMessage(int type, DataStream& message)
 		init(params);
 	} break;
 	case Message::Remove: {
+		m_claimed = true;
 		markForDeletion();
 	} break;
 	default:

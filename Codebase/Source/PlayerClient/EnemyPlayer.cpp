@@ -80,13 +80,7 @@ void EnemyPlayer::initMineralBagParticleSystem()
 void EnemyPlayer::onEvent(const Event* e)
 {
 	EventID id = e->getID();
-	if (Event_PowerupEffect::getEventID() == id) {
-		const Event_PowerupEffect* data = static_cast<const Event_PowerupEffect*>(e);
-		bool isEnemyClient = (getClientId() == data->clientId);
-		if (isEnemyClient) {
-			m_powerupStates[data->type] = data->isActivated;
-		}
-	}
+
 }
 
 
@@ -130,8 +124,6 @@ EnemyPlayer::EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 po
 
 	m_takeDamageSound.setSound("takeDamage");
 	m_deathSound.setSound("death");
-
-	EventListener::attach<Event_PowerupEffect>();
 }
 
 EnemyPlayer::~EnemyPlayer()

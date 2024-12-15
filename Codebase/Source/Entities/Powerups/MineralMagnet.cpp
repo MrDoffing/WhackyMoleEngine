@@ -277,7 +277,7 @@ void MineralMagnet::init(ClientID clientIdOwner)
 
 
 
-MineralMagnet::MineralMagnet() : GameObject(Identifier::GetClassID<MineralMagnet>(), PhysicsType::None)
+MineralMagnet::MineralMagnet() : PowerupItem(PowerupType::Magnet)
 {
 	m_magnet.load("Magnet.fbx");
 	m_magnet.setScale(0.2f);
@@ -302,9 +302,19 @@ MineralMagnet::~MineralMagnet()
 
 
 
-void MineralMagnet::update(double dt)
+void MineralMagnet::_update(double dt)
 {
 	NetworkObjectIdentifier::collectMessages();
+
+	PlayerClient& player = getScene()->getPlayer();
+
+	if (m_owner == player.getClientId())
+	{
+		setPosition(player.getPosition());
+		setOrientation(player.getForward(), player.getRight());
+		//setRotation(player.getRotation());
+		//setScale(player.getScale());
+	}
 
 	if (isHost())
 	{
@@ -370,6 +380,11 @@ void MineralMagnet::update(double dt)
 		scale = float3(coneRadius, coneRadius, endPos.Length());
 		m_magnetField.setScale(scale);
 
+		if (m_powerEffectTimer.update())
+		{
+			deactivate();
+		}
+
 		break;
 
 	case MineralMagnet::Deactivating:
@@ -392,7 +407,7 @@ void MineralMagnet::update(double dt)
 
 		if (m_currentCharge <= 0.0f)
 		{
-			m_currentState = MineralMagnet::Inactive;
+			stop();
 		}
 		break;
 
@@ -413,11 +428,6 @@ void MineralMagnet::update(double dt)
 	}
 }
 
-DirectX::BoundingBox MineralMagnet::getLocalBoundingBox() const
-{
-	return DirectX::BoundingBox();
-}
-
 
 
 bool MineralMagnet::isActive() const
@@ -427,6 +437,8 @@ bool MineralMagnet::isActive() const
 
 void MineralMagnet::activate()
 {
+	PowerupItem::activate();
+
 	m_currentState = MineralMagnet::Activating;
 	m_magnetSound.setPitch(m_minPitch);
 	m_magnetSound.play(true);
@@ -453,6 +465,8 @@ void MineralMagnet::deactivate()
 
 void MineralMagnet::stop()
 {
+	PowerupItem::stop();
+
 	m_currentState = MineralMagnet::Inactive;
 
 	if (isHost())
