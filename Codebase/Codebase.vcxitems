@@ -14,6 +14,7 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Entities\Powerups\PowerupDebugger.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Entities\Powerups\NuclearBombThrower.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Entities\Powerups\PowerupItem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\I_Lobby.h" />
@@ -326,6 +327,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Audio\SoundInstance.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\Powerups\PowerupDebugger.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\Powerups\NuclearBombThrower.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\Powerups\PowerupItem.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\Powerups\DrillRocketThrower.cpp" />

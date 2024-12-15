@@ -3,6 +3,13 @@
 #include "NetworkUtility.h"
 #include "SoundEntity.h"
 
+static const std::string powerupNames[PowerupType::LENGTH] =
+{
+	"Nuclear Bomb",
+	"Drill Rocket",
+	"Mineral Magnet"
+};
+
 class PowerupItem : public GameObject
 {
 private:

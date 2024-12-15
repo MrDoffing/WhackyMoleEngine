@@ -379,33 +379,6 @@ void PlayerClient::_update(double dt)
 	GP* gp = GP::getInstance();
 	Camera& camera = Graphics::getInstance()->getCamera(m_linkedCameraIndex);
 
-
-	////////////////////////// DEBUG CODE //////////////////////////////
-
-	/*
-	if (io->keyPressed(DirectX::Keyboard::Keys::D1))
-	{
-		m_nuclearBombThrower->throwBomb();
-
-	}
-	if (io->keyPressed(DirectX::Keyboard::Keys::D2))
-	{
-		m_drillRocketThrower->fire();
-	}
-	if (io->keyPressed(DirectX::Keyboard::Keys::D3))
-	{
-		if (!m_mineralMagnet->isActive())
-			m_mineralMagnet->activate();
-		else
-			m_mineralMagnet->deactivate();
-	}
-	*/
-
-	////////////////////////////////////////////////////////////////////
-
-
-
-
 	if (Graphics::getInstance()->getActiveCameraIndex() == m_linkedCameraIndex)
 	{
 		//Emotes

@@ -14,6 +14,7 @@
 #include "Worm.h"
 #include "Controls.h"
 #include "MatchState.h"
+#include "PowerupDebugger.h"
 
 void SceneManager::gameModeUpdate(IO* io, float dt)
 {
@@ -433,6 +434,7 @@ void SceneManager::update(double dt)
 	static bool showTerrainFlow = false;
 	static bool showBotMenu = false;
 	static bool showGlobalBuffer = false;
+	static bool showPowerupDebugger = false;
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{
 		if (ImGui::BeginMainMenuBar())
@@ -444,6 +446,7 @@ void SceneManager::update(double dt)
 				ImGui::Checkbox("Show Terrain flow settings", &showTerrainFlow);
 				ImGui::Checkbox("Show Bot settings", &showBotMenu);
 				ImGui::Checkbox("Show global cbuffer settings", &showGlobalBuffer);
+				ImGui::Checkbox("Powerup Debugger", &showPowerupDebugger);
 				ImGui::EndMenu();
 			}
 			ImGui::EndMainMenuBar();
@@ -493,6 +496,11 @@ void SceneManager::update(double dt)
 			m_scene.m_mc->displayImguiShaderSettings();
 
 		}
+	}
+	if (showPowerupDebugger) {
+		if (ImGui::Begin("Powerup debugger", &showPowerupDebugger, ImGuiWindowFlags_AlwaysAutoResize))
+			m_scene.m_powerupDebugger.imGuiProperties();
+		ImGui::End();
 	}
 #endif
 

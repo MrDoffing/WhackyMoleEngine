@@ -467,6 +467,8 @@ Scene::Scene()
 	m_eam = std::make_shared<EnvironmentalAudioManager>();
 	m_eam->setScene(this);
 
+	m_powerupDebugger.link(this);
+
 	m_player = std::make_shared<PlayerClient>();
 	addGameObject(m_player);
 	m_player->setScale(float3::One * 0.25f);
