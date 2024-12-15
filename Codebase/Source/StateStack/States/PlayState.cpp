@@ -170,12 +170,41 @@ void PlayState::onEvent(const Event* e)
 	{
 		const UpdateKillfeedEvent* v = static_cast<const UpdateKillfeedEvent*>(e);
 		Killfeed::KillFeedInput input;
-		input.murderName = v->murder;
-		input.murderColor = v->murderColor;
-		input.weaponImageFile = v->weapon;
-		input.victimName = v->victim;
-		input.victimColor = v->victimColor;
-		input.isPlayer = v->whoIsPlayer;
+		const auto& playerStates = *m_sceneManager->getScene().getGameObjects<PlayerState>();
+
+		const auto victimIter = std::ranges::find(playerStates, v->victimId, &PlayerState::getClientId);
+		const auto killerIter = std::ranges::find(playerStates, v->killerId, &PlayerState::getClientId);
+		if (victimIter == playerStates.end() || killerIter == playerStates.end())
+		{
+			ErrorLogger::logError("Could not find player id");
+			return;
+		}
+		const auto& victimData = (*victimIter)->getData();
+		const auto& killerData = (*killerIter)->getData();
+
+		input.murderName = killerData.name;
+		if (v->weapon == NetShared::DamageType::Bug)
+			input.murderName = L"";
+
+		input.murderColor = Color{ killerData.teamColor, 1.f };
+		std::array<std::wstring, 4> tools = { L"pickaxe.svg", L"bomb.svg", L"bugkill.svg" , L"None" }; // temp. pickaxe and bomb could (probably) be replaced with specific tool
+		input.weaponImageFile = tools.at(v->weapon);
+
+		input.victimName = victimData.name;
+		input.victimColor = Color{ victimData.teamColor, 1.f };
+
+		// Find out who player is to specially color their killfeed
+		const auto& player = m_sceneManager->getScene().getPlayer();
+		UpdateKillfeedEvent::WhoIsPlayer who{ UpdateKillfeedEvent::WhoIsPlayer::None };
+
+		if (victimData.clientId == player.getClientId() && killerData.clientId == player.getClientId())
+			who = UpdateKillfeedEvent::WhoIsPlayer::Both;
+		else if (victimData.clientId == player.getClientId())
+			who = UpdateKillfeedEvent::WhoIsPlayer::Victim;
+		else if (killerData.clientId == player.getClientId())
+			who = UpdateKillfeedEvent::WhoIsPlayer::Murderer;
+
+		input.isPlayer = who;
 		m_killfeed->addKill(input);
 	}
 	else if (Event_PowerupEffect::getEventID() == id) {

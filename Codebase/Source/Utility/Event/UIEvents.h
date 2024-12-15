@@ -100,13 +100,10 @@ struct RenderHitMarkerEvent : TypedEvent<RenderHitMarkerEvent>
 
 struct UpdateKillfeedEvent : TypedEvent<UpdateKillfeedEvent>
 {
-	std::wstring murder = L"";
-	std::wstring weapon = L"";
-	std::wstring victim = L"";
-	Color murderColor{};
-	Color victimColor{};
-	enum class WhoIsPlayer { None = 0, Victim = 1, Murderer = 2, Both = 3 };
-	WhoIsPlayer whoIsPlayer = WhoIsPlayer::None;
+	enum class WhoIsPlayer { None = 0, Victim = 1, Murderer = 2, Both = 3 }; // maybe move
+	ClientID victimId{};
+	ClientID killerId{};
+	NetShared::DamageType weapon{};
 };
 
 struct HotspotSpawnedEvent : TypedEvent<HotspotSpawnedEvent>

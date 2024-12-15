@@ -25,6 +25,7 @@ public: /* STRUCTS */
 		float health = 0;
 		int scoreBag = 0;
 		int scoreBank = 0;
+		PlayerLoadoutInfo loadoutInfo{};
 	};
 
 private: /* VARIABLES */
@@ -110,12 +111,12 @@ public: /* FUNCTION */
 inline DataStream& operator>>(DataStream& packet, PlayerState::PlayerData& data)
 {
 	uint64 steamId;
-	packet >> data.clientId >> steamId >> data.name >> data.teamIndex >> data.teamColor >> data.maxHealth >> data.health >> data.scoreBag >> data.scoreBank;
+	packet >> data.clientId >> steamId >> data.name >> data.teamIndex >> data.teamColor >> data.maxHealth >> data.health >> data.scoreBag >> data.scoreBank >> data.loadoutInfo;
 	data.steamId = CSteamID(steamId);
 	return packet;
 }
 inline DataStream& operator<<(DataStream& packet, const PlayerState::PlayerData& data)
 {
-	packet << data.clientId << data.steamId.ConvertToUint64() << data.name << data.teamIndex << data.teamColor << data.maxHealth << data.health << data.scoreBag << data.scoreBank;
+	packet << data.clientId << data.steamId.ConvertToUint64() << data.name << data.teamIndex << data.teamColor << data.maxHealth << data.health << data.scoreBag << data.scoreBank << data.loadoutInfo;
 	return packet;
 }

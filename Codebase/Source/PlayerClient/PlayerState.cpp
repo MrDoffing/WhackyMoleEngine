@@ -283,9 +283,16 @@ void PlayerState::dealDamage(float damage, ClientID sourceID, NetShared::DamageT
 		resetRegen();
 		if (!isAlive()) {
 			onDeath();
+			UpdateKillfeedEvent killfeedEvent{};
+			killfeedEvent.victimId = m_data.clientId;
+			killfeedEvent.killerId = sourceID;
+			killfeedEvent.weapon = damageType;
+
+			killfeedEvent.dispatch();
 		}
 	}
-	else {
+	else
+	{
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Request_DealDamage, NetworkMessageDestination::Host);
 		msg << damage << sourceID << (int)damageType << knockback;
 		msg.send();

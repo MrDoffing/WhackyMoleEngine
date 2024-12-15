@@ -576,70 +576,28 @@ void LobbyUIState::updateSetupTab_loadout(double dt)
 	if (Controls::usingGamePad())
 	{
 		int selectedOption = -1;
-		if (GP::getInstance()->gamePadPressed(GamePadButton::D_UP))
+		if (GP::getInstance()->gamePadPressed(GamePadButton::D_UP) || GP::getInstance()->gamePadPressed(GamePadButton::D_DOWN))
 		{
-			m_selectedCategory = max(m_selectedCategory - 1, 0);
-			if (m_selectedCategory == 0)
+			if (GP::getInstance()->gamePadPressed(GamePadButton::D_UP))
 			{
-				m_explosionRect->setVisibility(true);
-				m_meleeRect->setVisibility(false);
-				m_movementRect->setVisibility(false);
-				m_scannerRect->setVisibility(false);
+				m_selectedCategory = max(m_selectedCategory - 1, 0);
 			}
-			if (m_selectedCategory == 1)
+			else
 			{
-				m_explosionRect->setVisibility(false);
-				m_meleeRect->setVisibility(true);
-				m_movementRect->setVisibility(false);
-				m_scannerRect->setVisibility(false);
+				m_selectedCategory = min(m_selectedCategory + 1, 3);
 			}
-			if (m_selectedCategory == 2)
+
+			enum ToolTypes : int
 			{
-				m_explosionRect->setVisibility(false);
-				m_meleeRect->setVisibility(false);
-				m_movementRect->setVisibility(true);
-				m_scannerRect->setVisibility(false);
-			}
-			if (m_selectedCategory == 3)
-			{
-				m_explosionRect->setVisibility(false);
-				m_meleeRect->setVisibility(false);
-				m_movementRect->setVisibility(false);
-				m_scannerRect->setVisibility(true);
-			}
+				explosion = 0, melee = 1, movement = 2, scanner = 3
+			};
+
+			m_explosionRect->setVisibility(m_selectedCategory == ToolTypes::explosion);
+			m_meleeRect->setVisibility(m_selectedCategory == ToolTypes::melee);
+			m_movementRect->setVisibility(m_selectedCategory == ToolTypes::movement);
+			m_scannerRect->setVisibility(m_selectedCategory == ToolTypes::scanner);
 		}
-		if (GP::getInstance()->gamePadPressed(GamePadButton::D_DOWN))
-		{
-			m_selectedCategory = min(m_selectedCategory + 1, 3);
-			if (m_selectedCategory == 0)
-			{
-				m_explosionRect->setVisibility(true);
-				m_meleeRect->setVisibility(false);
-				m_movementRect->setVisibility(false);
-				m_scannerRect->setVisibility(false);
-			}
-			if (m_selectedCategory == 1)
-			{
-				m_explosionRect->setVisibility(false);
-				m_meleeRect->setVisibility(true);
-				m_movementRect->setVisibility(false);
-				m_scannerRect->setVisibility(false);
-			}
-			if (m_selectedCategory == 2)
-			{
-				m_explosionRect->setVisibility(false);
-				m_meleeRect->setVisibility(false);
-				m_movementRect->setVisibility(true);
-				m_scannerRect->setVisibility(false);
-			}
-			if (m_selectedCategory == 3)
-			{
-				m_explosionRect->setVisibility(false);
-				m_meleeRect->setVisibility(false);
-				m_movementRect->setVisibility(false);
-				m_scannerRect->setVisibility(true);
-			}
-		}
+
 		if (GP::getInstance()->gamePadPressed(GamePadButton::D_RIGHT))
 		{
 			if (m_selectedCategory == 0)
@@ -1454,7 +1412,7 @@ void LobbyUIState::update(double dt)
 		else
 			nrOfOptions = (int)m_colorOptions.size();
 
-		
+
 		for (int i = 0; i < nrOfOptions; i++)
 		{
 			float3 color = m_teamColors.m_colorList[i];

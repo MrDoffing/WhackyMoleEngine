@@ -228,6 +228,7 @@ void PlayerClient::onInitilization()
 		data.health = 100.f;
 		data.scoreBank = 0;
 		data.scoreBag = 0;
+		data.loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
 
 		std::shared_ptr<GameObject> playerState = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_PlayerState);
 		m_playerState = static_cast<PlayerState*>(playerState.get());
