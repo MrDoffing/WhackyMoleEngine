@@ -531,7 +531,7 @@ void DepositStation::_update(double dt)
 	{
 		if (player->isInitialized()) {
 			float dist = DirectX::SimpleMath::Vector3::Distance(player->getPlayerObject()->getPosition(), this->getPosition());
-			if (dist < m_stationRadius) {
+			if (dist < m_stationRadius && player->isAlive()) {
 				playersInRange++;
 			}
 		}
