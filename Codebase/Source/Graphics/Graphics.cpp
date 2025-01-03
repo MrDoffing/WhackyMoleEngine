@@ -2185,7 +2185,12 @@ Graphics::~Graphics()
 
 void Graphics::debugDraw_srv(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, float2 topLeftUV, float2 bottomRightUV)
 {
-	m_debugDrawSRVs.add(srv, topLeftUV, bottomRightUV);
+	m_debugDrawSRVs.addInfrontDeferred(srv, topLeftUV, bottomRightUV);
+}
+
+void Graphics::debugDraw_srvOnBackground(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, float2 topLeftUV, float2 bottomRightUV)
+{
+	m_debugDrawSRVs.addBehindDeferred(srv, topLeftUV, bottomRightUV);
 }
 
 void Graphics::pushOutlineRequest(std::shared_ptr<OutlineRequest> request)
@@ -3544,6 +3549,11 @@ void Graphics::drawPipelineStates()
 	GPUProfiler::start("EditorBackground");
 	drawEditorBackground();
 	GPUProfiler::stop("EditorBackground");
+
+	// Bind and Call (Background)
+	GPUProfiler::start("Background Rendering");
+	drawPipelineInstances(m_pipelineInstances[RenderingSection::BackgroundRendering]); // Background
+	GPUProfiler::stop("Background Rendering");
 
 	/* --- SECONDS DEFERRED STEP --- */
 	Profiler::start("Deferred 2nd Step");

@@ -37,6 +37,7 @@ enum RenderingSection
 	OpaqueRendering,
 	PostFirstDeferredRendering,
 	ViewspaceRendering,
+	BackgroundRendering,
 	RefractionRendering,
 	PostDeferredRendering,
 	LateRendering,

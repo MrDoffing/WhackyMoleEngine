@@ -14,6 +14,7 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\LobbyV2UIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Entities\Powerups\PowerupDebugger.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Entities\Powerups\NuclearBombThrower.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Entities\Powerups\PowerupItem.h" />
@@ -184,6 +185,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\DynamicBrush.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UINode.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UIPalette.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UITextFormats.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UITransform.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\DigitInput\DigitInput.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\IntegerStepper\IntegerStepper.h" />
@@ -327,6 +329,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Audio\SoundInstance.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\LobbyV2UIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\Powerups\PowerupDebugger.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\Powerups\NuclearBombThrower.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\Powerups\PowerupItem.cpp" />
@@ -478,6 +481,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\Color.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\DynamicBrush.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UINode.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UITextFormats.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UITransform.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\DigitInput\DigitInput.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\IntegerStepper\IntegerStepper.cpp" />

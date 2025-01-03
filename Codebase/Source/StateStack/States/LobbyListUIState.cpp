@@ -806,7 +806,7 @@ void LobbyListUIState::update(double dt)
 	}
 
 	if (Network::getInstance()->getLobbyManager().isConnectedToLobby()) {
-		push<LobbyUIState>();
+		push<LobbyV2UIState>();
 	}
 
 	// update server list

@@ -1255,7 +1255,7 @@ void LobbyUIState::update(double dt)
 	{
 		m_backButton->setGamepadDown(false);
 		// Request to leave lobby
-		Network::getInstance()->getLobbyManager().leaveLobby();
+		lobbyManager.leaveLobby();
 		pop_one(false);
 	}
 
