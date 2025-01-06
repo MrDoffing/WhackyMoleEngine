@@ -181,6 +181,8 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\LoadoutQuickViewUI.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\PowerupSlots.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\ScannerUI.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\ShapeLibrary\ShapeLib_Mineral.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\ShapeLibrary\_ShapeLib.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\Color.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\DynamicBrush.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UINode.h" />
@@ -191,6 +193,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\IntegerStepper\IntegerStepper.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\ScrollableList\ScrollableList.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Shapes\UIEllipse.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Shapes\UIShape.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Shapes\UIRectangle.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\UIClipRegion\UIClipRegion.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Mouse\Cursor.h" />
@@ -487,6 +490,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\IntegerStepper\IntegerStepper.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\ScrollableList\ScrollableList.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Shapes\UIEllipse.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Shapes\UIShape.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Shapes\UIRectangle.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\UIClipRegion\UIClipRegion.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Mouse\Cursor.cpp" />

@@ -12,6 +12,7 @@ private:
 	Microsoft::WRL::ComPtr<IWICBitmapFrameDecode> m_bitMapSource;
 	Microsoft::WRL::ComPtr<IWICFormatConverter> m_bitMapConvert;
 	Microsoft::WRL::ComPtr<ID2D1Bitmap> m_bitmap;
+	std::wstring m_loadedFile;
 
 	D2D1_RECT_F m_position;
 	float m_opacity;
@@ -28,6 +29,7 @@ public:
 	Image(GridPosition position = GridPosition(), std::wstring imageFile = L"Doge.png") noexcept;
 	virtual ~Image() = default;
 
+	void load(std::wstring imageFile);
 
 	void setOpacity(float alpha);
 	void setGridPositionType(GRID_POSITION_TYPE positionType);

@@ -55,7 +55,7 @@ public:
 	void setVisibility(bool visible);
 	bool isVisible() const;
 
-	bool checkMouseIntersection();
+	virtual bool checkMouseIntersection();
 
 	float2 getRelativeMousePosition() const;
 	D2D1_RECT_F getLocalRect();

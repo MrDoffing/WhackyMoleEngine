@@ -23,7 +23,7 @@ std::wstring Image::getImageFilePath(std::wstring imageFile)
 // In this case it is confiqured to create a single local instance of a bitMapFactory.
 bool Image::createBitMapFactory()
 {
-	HRESULT check = CoCreateInstance(CLSID_WICImagingFactory, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&m_bitMapFactory));
+	HRESULT check = CoCreateInstance(CLSID_WICImagingFactory, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(m_bitMapFactory.ReleaseAndGetAddressOf()));
 	if (FAILED(check))
 	{
 		ErrorLogger::logError("(Image::createBitMapfactory) Failed creating the bitMapFactory!\n", check);
@@ -36,7 +36,7 @@ bool Image::createBitMapFactory()
 // this function encodes the file into a WICmipmap which we will store and convert later.
 bool Image::encodeBitMapFile(PCWSTR filePath)
 {
-	HRESULT check = m_bitMapFactory->CreateDecoderFromFilename(filePath, NULL, GENERIC_READ, WICDecodeMetadataCacheOnLoad, &m_bitMapDecoder);
+	HRESULT check = m_bitMapFactory->CreateDecoderFromFilename(filePath, NULL, GENERIC_READ, WICDecodeMetadataCacheOnLoad, m_bitMapDecoder.ReleaseAndGetAddressOf());
 	if (FAILED(check))
 	{
 		ErrorLogger::logError("(Image::encodeBitMapfile) Failed to encode the file using the bitmapFactory!\n", check);
@@ -50,7 +50,7 @@ bool Image::encodeBitMapFile(PCWSTR filePath)
 // Currently it is hardcoded to only fetch the first frame.
 bool Image::fetchImageFrame()
 {
-	HRESULT check = m_bitMapDecoder->GetFrame(0, &m_bitMapSource);
+	HRESULT check = m_bitMapDecoder->GetFrame(0, m_bitMapSource.ReleaseAndGetAddressOf());
 	if (FAILED(check))
 	{
 		ErrorLogger::logError("(Image::FetchImageFrame) Failed getting the frame from the bitmap source!\n", check);
@@ -64,7 +64,7 @@ bool Image::fetchImageFrame()
 // We will use it to convert the image format into 32bppPBGRA as that was direct2D bitmaps use.
 bool Image::createFormatConverter()
 {
-	HRESULT check = m_bitMapFactory->CreateFormatConverter(&m_bitMapConvert);
+	HRESULT check = m_bitMapFactory->CreateFormatConverter(m_bitMapConvert.ReleaseAndGetAddressOf());
 	if (FAILED(check))
 	{
 		ErrorLogger::logError("(Image::createFormatConverter) Failed using the bitmapFactory to create the format converter!\n", check);
@@ -95,18 +95,28 @@ bool Image::createDirect2DBitMap(ID2D1Bitmap** bitmap)
 
 Image::Image(GridPosition position, std::wstring imageFile) noexcept
 {
-	std::wstring filePath = getImageFilePath(imageFile);
 	this->m_gridPosition = position;
 	this->m_position = this->m_gridPosition.getPosition();
 	this->m_opacity = 1.0f;
 
+	if (imageFile != L"")
+		load(imageFile);
+}
+
+void Image::load(std::wstring imageFile)
+{
+	std::wstring filePath = getImageFilePath(imageFile);
+	if (m_loadedFile == filePath)
+		return; // already loaded
 	if (this->createBitMapFactory())
 	{
 		if (this->encodeBitMapFile(filePath.c_str()))
 		{
 			if (this->fetchImageFrame() && this->createFormatConverter())
 			{
-				this->createDirect2DBitMap(&m_bitmap);
+				if (this->createDirect2DBitMap(m_bitmap.ReleaseAndGetAddressOf())) {
+					m_loadedFile = filePath;
+				}
 			}
 		}
 	}
@@ -136,5 +146,6 @@ void Image::update()
 
 void Image::draw(const D2D1::Matrix3x2F& transform)
 {
-	Graphics2D::DrawBitmap(this->m_bitmap.Get(), this->m_position, this->m_opacity);
+	if (m_bitmap)
+		Graphics2D::DrawBitmap(this->m_bitmap.Get(), this->m_position, this->m_opacity);
 }

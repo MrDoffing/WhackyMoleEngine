@@ -69,6 +69,11 @@ bool DrawableAnimation::isLooping() const
 	return m_looping;
 }
 
+bool DrawableAnimation::isLoaded() const
+{
+	return m_meshAnimation.isLoaded();
+}
+
 void DrawableAnimation::setRenderingSpace(UINT space)
 {
 	m_renderingSpace = space;
