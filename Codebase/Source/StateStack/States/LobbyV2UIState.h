@@ -7,6 +7,8 @@
 #include "TextureRepository.h"
 #include "ShapeLib_Mineral.h"
 
+class UILobbyButton;
+
 class LobbyV2UIState : public StateItem, public CommonMenuFoundation
 {
 private:
@@ -34,6 +36,9 @@ private:
 
 	ObjectRoot m_sceneRoot;
 	bool m_setupCharacter = false;
+	float m_camOrbit = 0;
+	bool m_camOrbitEnabled = false;
+	std::shared_ptr<UIEllipse> m_camOrbitHitbox;
 
 	struct PlayerUI {
 		std::shared_ptr<UIGroup> group;
@@ -94,9 +99,9 @@ private:
 				break;
 			}
 		}
-		void setColor(ShapeLib_Mineral::ColorType colorType) {
-			colorEllipse->setSolidFillColor(ShapeLib_Mineral::getPartColor(colorType, ShapeLib_Mineral::PartType::Right));
-			colorEllipse->getOutlineBrush().setSolidColor(ShapeLib_Mineral::getPartColor(colorType, ShapeLib_Mineral::PartType::Top));
+		void setColor(ShapeLib::Mineral::ColorType colorType) {
+			colorEllipse->setSolidFillColor(ShapeLib::Mineral::getPartColor(colorType, ShapeLib::Mineral::PartType::Right));
+			colorEllipse->getOutlineBrush().setSolidColor(ShapeLib::Mineral::getPartColor(colorType, ShapeLib::Mineral::PartType::Top));
 		}
 		void setColor(float3 color) {
 			colorEllipse->setSolidFillColor(Color(color, 1.f));
@@ -105,7 +110,27 @@ private:
 	};
 	std::array<PlayerUI, MAX_PLAYERS_LOBBY> m_playerUIs;
 
-	static std::vector<float2> roundify(const std::vector<float2>& points, float radius, size_t quality);
+	enum class SetupTabs {
+		Settings,
+		Damage,
+		Movement,
+		Melee,
+		LENGTH
+	};
+	SetupTabs m_activeSetupTab = SetupTabs::Damage;
+	std::array<std::shared_ptr<UILobbyButton>, (int)SetupTabs::LENGTH> m_setupTabButtons;
+	std::array<std::shared_ptr<UIGroup>, (int)SetupTabs::LENGTH> m_setupTabContent;
+
+	std::shared_ptr<ScrollableList> m_setupTabToolList;
+
+	static D2D1_RECT_F insetRect(const D2D1_RECT_F& rect, float padding) {
+		if (padding == 0.f)
+			return rect;
+		return D2D1::RectF(rect.left + padding, rect.top + padding, rect.right - padding, rect.bottom - padding);
+	}
+	static D2D1_RECT_F moveRect(const D2D1_RECT_F& rect, float2 movement) {
+		return D2D1::RectF(rect.left + movement.x, rect.top + movement.y, rect.right + movement.x, rect.bottom + movement.y);
+	}
 
 public:
 	LobbyV2UIState();

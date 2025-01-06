@@ -182,6 +182,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\PowerupSlots.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\ScannerUI.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\ShapeLibrary\ShapeLib_Mineral.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\ShapeLibrary\ShapeLib_Utility.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\ShapeLibrary\_ShapeLib.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\Color.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\DynamicBrush.h" />
@@ -192,6 +193,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\DigitInput\DigitInput.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\IntegerStepper\IntegerStepper.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\ScrollableList\ScrollableList.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\ScrollableList\ScrollableTableList.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Shapes\UIEllipse.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Shapes\UIShape.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Shapes\UIRectangle.h" />
@@ -481,6 +483,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\LoadoutQuickViewUI.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\PowerupSlots.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\ScannerUI.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\ShapeLibrary\ShapeLib_Utility.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\Color.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\DynamicBrush.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UINode.cpp" />
@@ -489,6 +492,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\DigitInput\DigitInput.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\IntegerStepper\IntegerStepper.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\ScrollableList\ScrollableList.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\ScrollableList\ScrollableTableList.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Shapes\UIEllipse.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Shapes\UIShape.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Shapes\UIRectangle.cpp" />

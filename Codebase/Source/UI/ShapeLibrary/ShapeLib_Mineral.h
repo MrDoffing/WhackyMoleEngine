@@ -1,6 +1,6 @@
 #pragma once
 
-namespace ShapeLib_Mineral {
+namespace ShapeLib::Mineral {
 
 	const float2 pTop = float2(0, 0);
 	const float2 pCenter = float2(0, 0.447710f);
@@ -90,4 +90,4 @@ namespace ShapeLib_Mineral {
 	static Color getPartColor(ColorType color, PartType part) {
 		return colors[static_cast<int>(color)][static_cast<int>(part)];
 	}
-}
+} // ShapeLib::Mineral
