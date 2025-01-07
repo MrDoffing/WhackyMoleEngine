@@ -127,8 +127,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 
 	// Color Picker
 	{
-		std::shared_ptr<UIGroup> parent = std::make_shared<UIGroup>();
-		m_UIRoot->addChild(parent);
+		std::shared_ptr<UIGroup> parent = fNewParentScope(m_UIRoot);
 		parent->setTranslation(float2(screenSize.x, 0) + float2(-129.f - 60.f, 129.f + 60.f));
 		{ // Bounding Area
 			float radius = 300.f;
@@ -137,11 +136,10 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			std::shared_ptr<UIEllipse> node = std::make_shared<UIEllipse>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center));
 			parent->addChild(node);
 			node->setSolidFillColor(UIPalette::Transparent);
-			//node->setSolidFillColor(Color(float3(1.f), 0.25f)); // DEBUG
+			//node->setSolidFillColor(Color(float3(1.f), 0.25f)); // DEBUG show hitbox
 			m_colorPickerBoundingArea = node;
 		}
-		// minerals
-		{
+		{ // minerals
 			for (size_t i = 0; i < (int)ShapeLib::Mineral::ColorType::LENGTH; i++)
 			{
 				ColorPickerShard shard;
@@ -150,60 +148,70 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				angle -= DirectX::XM_PIDIV2; // start at top, goes clockwise
 				angle += (0.5f * DirectX::XM_2PI / (int)ShapeLib::Mineral::ColorType::LENGTH); // small offset in angle. Looks cooler.
 				constexpr float partScale = 60.f;
-				constexpr float radiusOffset = partScale + 15.f + 54.f;
+				constexpr float radiusOffset = partScale / 3 + 54.f;
 				// group
-				std::shared_ptr<UIGroup> parent2 = fNewParentScope(parent);
-				parent2->setTranslation(float2(cos(angle), sin(angle)) * radiusOffset);
-				parent2->setRotation(RadianToDegree(angle + DirectX::XM_PIDIV2));
-				// bounding box
-				{
+				std::shared_ptr<UIGroup> shardGroup = fNewParentScope(parent);
+				shard.shardGroup = shardGroup;
+				shardGroup->setTranslation(float2(cos(angle), sin(angle)) * radiusOffset);
+				shardGroup->setRotation(RadianToDegree(angle + DirectX::XM_PIDIV2));
+				{ // bounding box
 					std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
-					parent2->addChild(node);
-					node->createShape(ShapeLib::Mineral::scaleShape(ShapeLib::Mineral::partFull, partScale));
+					shardGroup->addChild(node);
+					//node->createShape(ShapeLib::Mineral::scaleShape(ShapeLib::Mineral::partFull, partScale));
+					float v = 0.5f * DirectX::XM_2PI / (int)ShapeLib::Mineral::ColorType::LENGTH;
+					node->createShape({
+						float2(0, radiusOffset),
+						float2(-sin(v) * (radiusOffset + 60.f), -60.f),
+						float2(sin(v) * (radiusOffset + 60.f), -60.f),
+						});
+					//node->setSolidFillColor(Color(ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(i), ShapeLib::Mineral::PartType::Top).getRGB(), 0.5f)); // DEBUG show hitbox
 					node->setSolidFillColor(UIPalette::Transparent);
 					shard.boundingBox = node; // use for intersection tests
 				}
 				{ // shard visual
 					// container
-					std::shared_ptr<UIGroup> parent3 = fNewParentScope(parent2);
-					shard.group = parent3;
+					std::shared_ptr<UIGroup> partGroup = fNewParentScope(shardGroup);
+					shard.partGroup = partGroup;
 					// parts
+					{ // highlight
+						float2 size = float2(250.f);
+						D2D1_RECT_F rect = moveRect(D2D1::RectF(-size.x / 2, -size.y / 2, size.x / 2, size.y / 2), float2(0, 30.f));
+						std::shared_ptr<UIEllipse> node = std::make_shared<UIEllipse>(GridPosition(rect));
+						partGroup->addChild(node);
+						float3 mixColor;
+						mixColor += ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(i), ShapeLib::Mineral::PartType::Top).getRGB();
+						mixColor += ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(i), ShapeLib::Mineral::PartType::Left).getRGB();
+						mixColor += ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(i), ShapeLib::Mineral::PartType::Right).getRGB();
+						mixColor /= 3.f;
+						std::vector<D2D1_GRADIENT_STOP> gradientVec;
+						for (size_t i = 0; i < 10; i++) {
+							float x = (float)i / 9;
+							float attenuation = exp(-3.f * x) * (1.f - x);
+							gradientVec.push_back(D2D1::GradientStop(x, D2D1::ColorF(mixColor.x, mixColor.y, mixColor.z, attenuation)));
+						}
+						node->getFillBrush().createRadialGradient(float2((rect.left + rect.right) / 2, (rect.top + rect.bottom) / 2), float2(0.7f * size.x / 2, size.y / 2), float2(0, 0), gradientVec);
+						shard.highlight = node;
+					}
 					{ // Top
 						std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
-						parent3->addChild(node);
+						partGroup->addChild(node);
 						node->createShape(ShapeLib::Mineral::scaleShape(ShapeLib::Mineral::partFull, partScale));
 						node->setSolidFillColor(ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(i), ShapeLib::Mineral::PartType::Top));
+						shard.partTop = node;
 					}
 					{ // Right
 						std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
-						parent3->addChild(node);
+						partGroup->addChild(node);
 						node->createShape(ShapeLib::Mineral::scaleShape(ShapeLib::Mineral::partRight, partScale));
 						node->setSolidFillColor(ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(i), ShapeLib::Mineral::PartType::Right));
+						shard.partRight = node;
 					}
 					{ // Left
 						std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
-						parent3->addChild(node);
+						partGroup->addChild(node);
 						node->createShape(ShapeLib::Mineral::scaleShape(ShapeLib::Mineral::partLeft, partScale));
 						node->setSolidFillColor(ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(i), ShapeLib::Mineral::PartType::Left));
-					}
-					bool isSelected = (m_colorPicker_selected == i);
-					{ // Outline
-						std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
-						parent3->addChild(node);
-						node->createShape(ShapeLib::Mineral::scaleShape(ShapeLib::Mineral::partFull, partScale));
-						node->setSolidFillColor(UIPalette::Transparent);
-						node->setSolidOutline(UIPalette::White, 5.f);
-						node->setVisibility(isSelected);
-						shard.outlineOuter = node;
-					}
-					{ // Outline
-						std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
-						parent3->addChild(node);
-						node->createShape(ShapeLib::Mineral::scaleShape(ShapeLib::Mineral::partFull, partScale));
-						node->setSolidFillColor(UIPalette::Transparent);
-						node->setSolidOutline(UIPalette::Black, 2.f);
-						node->setVisibility(isSelected);
-						shard.outlineInner = node;
+						shard.partLeft = node;
 					}
 				}
 
@@ -792,11 +800,6 @@ void LobbyV2UIState::update(double dt)
 
 	// color picker shards interaction
 	bool isWithinColorPicker = m_colorPickerBoundingArea->checkMouseIntersection();
-	// ### TEMPORARY ###
-	if (isWithinColorPicker && IO::mousePressed(IO::RIGHT))
-		m_colorPickerOpen = !m_colorPickerOpen;
-	isWithinColorPicker = m_colorPickerOpen;
-	// #################
 	m_colorPickerAnim = Clamp<float>(m_colorPickerAnim + (float)dt * (isWithinColorPicker ? 1 : -1), 0, m_colorPickerAnimMax);
 	for (int i = 0; i < m_colorPickerShards.size(); i++)
 	{
@@ -806,21 +809,19 @@ void LobbyV2UIState::update(double dt)
 
 		// movement
 		bool shardActive = (m_colorPickerAnim > (0.5f + i) * (m_colorPickerAnimMax / m_colorPickerShards.size()));
-		float desiredPos = (shardActive ? (isHovered ? -10 : 0) : 30.f + 15.f + 54.f);
-		shard.vel += (desiredPos - shard.pos) * (float)dt * 150.f;
+		float desiredPos = (shardActive ? (isHovered ? -2 * 60.f / 3 - 15.f - 10.f : -2 * 60.f / 3 - 15.f) : 0);
+		shard.vel += (desiredPos - shard.pos) * (float)dt * 250.f;
 		shard.pos += shard.vel * (float)dt;
 		shard.vel += (0.f - shard.vel) * (1.f - pow(0.00001f, dt)); // decrease velocity
-		shard.group->setTranslation(shard.group->getTranslation().x, shard.pos);
-		shard.group->setVisibility(shard.pos < 30.f + 15.f + 54.f);
+		shard.partGroup->setScale(Saturate(Map(shard.pos, -2 * 60.f / 3 - 15.f, 0, 1.f, 0.7f)));
+		if (shard.pos > 0.f) {
+			shard.pos = 0.f;
+			shard.vel = 0.f;
+		}
+		shard.partGroup->setTranslation(shard.partGroup->getTranslation().x, shard.pos);
 		// selection
 		if (isHovered && IO::mousePressed(IO::LEFT)) {
-			if (m_colorPicker_selected != -1) {
-				m_colorPickerShards[m_colorPicker_selected].outlineOuter->setVisibility(false); // hide previous
-				m_colorPickerShards[m_colorPicker_selected].outlineInner->setVisibility(false);
-			}
 			m_colorPicker_selected = (isSelected ? m_colorPicker_selected : i);
-			m_colorPickerShards[m_colorPicker_selected].outlineOuter->setVisibility(true); // show new
-			m_colorPickerShards[m_colorPicker_selected].outlineInner->setVisibility(true);
 
 			// update mole color
 			const std::vector<std::shared_ptr<AnimationObject>>& objects = *m_sceneRoot.getGameObjects<AnimationObject>();
@@ -831,6 +832,17 @@ void LobbyV2UIState::update(double dt)
 					obj->getAnimation().setColor(col.getRGB());
 				}
 			}
+		}
+		{ // selected highlight behaviour
+			shard.highlightOpacity += ((isSelected ? 1.f : 0.f) - shard.highlightOpacity) * (1.f - pow(0.0001f, dt));
+			shard.highlight->getFillBrush().setOpacity(shard.highlightOpacity);
+
+			float3 topCol = Lerp(ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(i), ShapeLib::Mineral::PartType::Top).getRGB(), float3::One, shard.highlightOpacity * 0.3f);
+			shard.partTop->setSolidFillColor(Color(topCol, 1.f));
+			float3 rightCol = Lerp(ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(i), ShapeLib::Mineral::PartType::Right).getRGB(), float3::One, shard.highlightOpacity * 0.3f);
+			shard.partRight->setSolidFillColor(Color(rightCol, 1.f));
+			float3 leftCol = Lerp(ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(i), ShapeLib::Mineral::PartType::Left).getRGB(), float3::One, shard.highlightOpacity * 0.3f);
+			shard.partLeft->setSolidFillColor(Color(leftCol, 1.f));
 		}
 	}
 

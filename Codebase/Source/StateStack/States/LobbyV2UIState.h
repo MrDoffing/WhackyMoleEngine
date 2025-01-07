@@ -20,16 +20,19 @@ private:
 	std::shared_ptr<UIGroup> m_UIRoot;
 
 	struct ColorPickerShard {
-		std::shared_ptr<UIGroup> group;
+		std::shared_ptr<UIGroup> shardGroup;
+		std::shared_ptr<UIGroup> partGroup;
 		std::shared_ptr<UIShape> boundingBox;
-		std::shared_ptr<UIShape> outlineInner;
-		std::shared_ptr<UIShape> outlineOuter;
+		std::shared_ptr<UIEllipse> highlight;
+		std::shared_ptr<UIShape> partTop;
+		std::shared_ptr<UIShape> partLeft;
+		std::shared_ptr<UIShape> partRight;
+		float highlightOpacity = 0.f;
 		float vel = 0;
 		float pos = 0;
 	};
 	std::vector<ColorPickerShard> m_colorPickerShards;
 	std::shared_ptr<UIEllipse> m_colorPickerBoundingArea;
-	bool m_colorPickerOpen = true;
 	float m_colorPickerAnim = 0.f;
 	float m_colorPickerAnimMax = 0.4f;
 	int m_colorPicker_selected = 0;
