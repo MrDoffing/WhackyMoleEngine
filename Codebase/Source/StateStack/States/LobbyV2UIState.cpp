@@ -189,7 +189,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			DamageToolDescription desc;
 			desc.name = "Rocket";
 			desc.iconName = "icon_rocket.png";
-			desc.description = "Description";
+			desc.description = "On some occasions you really need your personal space but you still dont want to miss out interacting with your favourite moles. Fire these colorful displays of affection and they will never forget about you.";
 			desc.damageStat = 3;
 			desc.statType = "Explosive";
 			desc.statMovement = "Homing";
@@ -200,7 +200,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			DamageToolDescription desc;
 			desc.name = "Magnetic Bomb";
 			desc.iconName = "icon_dynamite.png";
-			desc.description = "Description";
+			desc.description = "There are some moles who dares to go away from explosives and tinker with forces beyond the mole society. They call it magnetism and it is suppose to pull all minerals in close proximity. This is blasphemy and shall not be used in any circumstance.";
 			desc.damageStat = 1;
 			desc.statType = "Magnetic";
 			desc.statMovement = "Arc";
@@ -211,7 +211,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			DamageToolDescription desc;
 			desc.name = "Detonable Sticky";
 			desc.iconName = "icon_dynamite.png";
-			desc.description = "Description";
+			desc.description = "Detonate at your own will. Great for when you want to take control in to your own paws. Simply pick it up ... Eeew! why is it sticky?";
 			desc.damageStat = 2;
 			desc.statType = "Explosive";
 			desc.statMovement = "Arc";
