@@ -193,7 +193,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\DigitInput\DigitInput.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\IntegerStepper\IntegerStepper.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\ScrollableList\ScrollableList.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\ScrollableList\ScrollableTableList.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\ScrollableList\ScrollableContentList.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Shapes\UIEllipse.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Shapes\UIShape.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Shapes\UIRectangle.h" />
@@ -492,7 +492,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\DigitInput\DigitInput.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\IntegerStepper\IntegerStepper.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\ScrollableList\ScrollableList.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\ScrollableList\ScrollableTableList.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\ScrollableList\ScrollableContentList.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Shapes\UIEllipse.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Shapes\UIShape.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Shapes\UIRectangle.cpp" />

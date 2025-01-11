@@ -123,8 +123,83 @@ private:
 	SetupTabs m_activeSetupTab = SetupTabs::Damage;
 	std::array<std::shared_ptr<UILobbyButton>, (int)SetupTabs::LENGTH> m_setupTabButtons;
 	std::array<std::shared_ptr<UIGroup>, (int)SetupTabs::LENGTH> m_setupTabContent;
+	void setActiveSetupTab(SetupTabs tab);
 
-	std::shared_ptr<ScrollableList> m_setupTabToolList;
+	struct ToolListComponents {
+		std::shared_ptr<UIRectangle> boundingArea;
+		std::shared_ptr<UIRectangle> highlight;
+		std::shared_ptr<Image> icon;
+	};
+	// Damage tool components
+	struct DamageToolDescription {
+		std::string name;
+		std::string iconName;
+		std::string description;
+		int damageStat = 0; // out of 5
+		std::string statType;
+		std::string statMovement;
+		std::string statDetonation;
+	};
+	struct DamageToolDescComponents {
+		std::shared_ptr<Text> title;
+		std::shared_ptr<Image> icon;
+		std::shared_ptr<Text> description;
+		std::array<std::shared_ptr<UIShape>, 5> damagePins;
+		std::shared_ptr<Text> statType;
+		std::shared_ptr<Text> statMovement;
+		std::shared_ptr<Text> statDetonation;
+	};
+	std::shared_ptr<ScrollableContentList> m_damageToolList;
+	std::vector<DamageToolDescription> m_damageToolDescriptions;
+	std::vector<ToolListComponents> m_damageTools_listComponents;
+	DamageToolDescComponents m_damageTools_descComponents;
+	size_t m_damageToolSelected = 0;
+	size_t m_damageToolVisible = -1;
+	void setVisibleDamageTool(size_t index);
+
+	// Movement tool components
+	struct MovementToolDescription {
+		std::string name;
+		std::string iconName;
+		std::string description;
+	};
+	struct MovementToolDescComponents {
+		std::shared_ptr<Text> title;
+		std::shared_ptr<Image> icon;
+		std::shared_ptr<Text> description;
+	};
+	std::shared_ptr<ScrollableContentList> m_movementToolList;
+	std::vector<MovementToolDescription> m_movementToolDescriptions;
+	std::vector<ToolListComponents> m_movementTools_listComponents;
+	MovementToolDescComponents m_movementTools_descComponents;
+	size_t m_movementToolSelected = 0;
+	size_t m_movementToolVisible = -1;
+	void setVisibleMovementTool(size_t index);
+
+	// Melee tool components
+	struct MeleeToolDescription {
+		std::string name;
+		std::string iconName;
+		std::string description;
+		int damageStat = 0; // out of 5
+		int speedStat = 0; // out of 5
+		std::string specialDescription;
+	};
+	struct MeleeToolDescComponents {
+		std::shared_ptr<Text> title;
+		std::shared_ptr<Image> icon;
+		std::shared_ptr<Text> description;
+		std::array<std::shared_ptr<UIShape>, 5> damagePins;
+		std::array<std::shared_ptr<UIShape>, 5> speedPins;
+	};
+	std::shared_ptr<ScrollableContentList> m_meleeToolList;
+	std::vector<MeleeToolDescription> m_meleeToolDescriptions;
+	std::vector<ToolListComponents> m_meleeTools_listComponents;
+	MeleeToolDescComponents m_meleeTools_descComponents;
+	size_t m_meleeToolSelected = 0;
+	size_t m_meleeToolVisible = -1;
+	void setVisibleMeleeTool(size_t index);
+
 
 	static D2D1_RECT_F insetRect(const D2D1_RECT_F& rect, float padding) {
 		if (padding == 0.f)

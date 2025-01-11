@@ -3,7 +3,7 @@
 
 HRESULT SVGLoader::createBitMapFactory()
 {
-	HRESULT hr = CoCreateInstance(CLSID_WICImagingFactory, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&m_bitMapFactory));
+	HRESULT hr = CoCreateInstance(CLSID_WICImagingFactory, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(m_bitMapFactory.ReleaseAndGetAddressOf()));
 	if (FAILED(hr))
 	{
 		ErrorLogger::logError("(SVGLoader::loadSVG) Failed creating the bitMapFactory!", hr);
@@ -13,7 +13,7 @@ HRESULT SVGLoader::createBitMapFactory()
 
 HRESULT SVGLoader::createStream(std::wstring filePath)
 {
-	HRESULT hr = m_bitMapFactory->CreateStream(&m_stream);
+	HRESULT hr = m_bitMapFactory->CreateStream(m_stream.ReleaseAndGetAddressOf());
 	if (FAILED(hr))
 	{
 		ErrorLogger::logError("(SVGLoader::loadSVG) Failed creating an svg document!", hr);
@@ -43,8 +43,9 @@ HRESULT SVGLoader::createSVGdocument()
 	HRESULT check = Graphics2D::CreateSvgDocument(
 		m_stream.Get(),
 		D2D1::SizeF(width, height),
-		&m_svgDocument
+		m_svgDocument.ReleaseAndGetAddressOf()
 	);
+	D2D1_SIZE_F viewport = m_svgDocument->GetViewportSize();
 
 	if (FAILED(check))
 	{
@@ -106,6 +107,27 @@ void SVGLoader::setOpacity(float alpha)
 	this->m_SvgRoot->SetAttributeValue(L"opacity", alpha);
 }
 
+void SVGLoader::load(std::wstring imageFile)
+{
+	std::wstring filePath = getSVGFilePath(imageFile);
+	if (m_file == filePath)
+		return; // already loaded
+	if (imageFile == L"")
+		return; // invalid file
+
+	if (SUCCEEDED(createBitMapFactory()))
+	{
+		if (SUCCEEDED(createStream(filePath)))
+		{
+			if (SUCCEEDED(createSVGdocument()))
+			{
+				this->m_svgDocument->GetRoot(this->m_SvgRoot.GetAddressOf());
+				this->m_file = imageFile;
+			}
+		}
+	}
+}
+
 std::wstring SVGLoader::getFile()
 {
 	return m_file;
@@ -113,18 +135,6 @@ std::wstring SVGLoader::getFile()
 
 SVGLoader::SVGLoader(GridPosition position, std::wstring imageFile) noexcept
 {
-	this->m_file = imageFile;
 	this->m_gridPosition = position;
-
-	if (SUCCEEDED(createBitMapFactory()))
-	{
-		std::wstring filePath = getSVGFilePath(imageFile);
-		if (SUCCEEDED(createStream(filePath)))
-		{
-			if (SUCCEEDED(createSVGdocument()))
-			{
-				this->m_svgDocument->GetRoot(this->m_SvgRoot.GetAddressOf());
-			}
-		}
-	}
+	load(imageFile);
 }

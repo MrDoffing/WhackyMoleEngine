@@ -95,6 +95,75 @@ public:
 	}
 };
 
+void LobbyV2UIState::setActiveSetupTab(SetupTabs tab)
+{
+	if ((size_t)tab < m_setupTabContent.size() && m_setupTabContent[(int)tab] != nullptr) {
+		m_setupTabContent[(int)m_activeSetupTab]->setVisibility(false); // hide previous
+		m_activeSetupTab = tab;
+		m_setupTabContent[(int)m_activeSetupTab]->setVisibility(true); // show new
+	}
+}
+
+void LobbyV2UIState::setVisibleMeleeTool(size_t index)
+{
+	if (index >= m_meleeToolDescriptions.size())
+		return;
+	if (m_meleeToolVisible != index) {
+		m_meleeToolVisible = index;
+		MeleeToolDescription desc = m_meleeToolDescriptions[index];
+		m_meleeTools_descComponents.title->setText(desc.name);
+		m_meleeTools_descComponents.description->setText(desc.description);
+		m_meleeTools_descComponents.icon->load(str2wstr(desc.iconName));
+		for (size_t i = 0; i < m_meleeTools_descComponents.damagePins.size(); i++)
+		{
+			int statIndex = m_meleeTools_descComponents.damagePins.size() - i;
+			bool visible = (statIndex <= desc.damageStat);
+			m_meleeTools_descComponents.damagePins[i]->setVisibility(visible);
+		}
+		for (size_t i = 0; i < m_meleeTools_descComponents.speedPins.size(); i++)
+		{
+			int statIndex = m_meleeTools_descComponents.damagePins.size() - i;
+			bool visible = (statIndex <= desc.speedStat);
+			m_meleeTools_descComponents.speedPins[i]->setVisibility(visible);
+		}
+	}
+}
+
+void LobbyV2UIState::setVisibleDamageTool(size_t index)
+{
+	if (index >= m_damageToolDescriptions.size())
+		return;
+	if (m_damageToolVisible != index) {
+		m_damageToolVisible = index;
+		DamageToolDescription desc = m_damageToolDescriptions[index];
+		m_damageTools_descComponents.title->setText(desc.name);
+		m_damageTools_descComponents.description->setText(desc.description);
+		m_damageTools_descComponents.icon->load(str2wstr(desc.iconName));
+		for (size_t i = 0; i < m_damageTools_descComponents.damagePins.size(); i++)
+		{
+			int statIndex = m_damageTools_descComponents.damagePins.size() - i;
+			bool visible = (statIndex <= desc.damageStat);
+			m_damageTools_descComponents.damagePins[i]->setVisibility(visible);
+		}
+		m_damageTools_descComponents.statType->setText(desc.statType);
+		m_damageTools_descComponents.statMovement->setText(desc.statMovement);
+		m_damageTools_descComponents.statDetonation->setText(desc.statDetonation);
+	}
+}
+
+void LobbyV2UIState::setVisibleMovementTool(size_t index)
+{
+	if (index >= m_movementToolDescriptions.size())
+		return;
+	if (m_movementToolVisible != index) {
+		m_movementToolVisible = index;
+		MovementToolDescription desc = m_movementToolDescriptions[index];
+		m_movementTools_descComponents.title->setText(desc.name);
+		m_movementTools_descComponents.description->setText(desc.description);
+		m_movementTools_descComponents.icon->load(str2wstr(desc.iconName));
+	}
+}
+
 LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 {
 	float2 screenSize((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
@@ -102,6 +171,110 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 	m_backgroundTexture = TextureRepository::getInstance()->get("mine.png", false);
 
 	m_sceneRoot.load_rootScene("CharacterOverview");
+
+	// Setup tool descriptions
+	{ // Damage
+		{ // Dynamite
+			DamageToolDescription desc;
+			desc.name = "Dynamite";
+			desc.iconName = "icon_dynamite.png";
+			desc.description = "The mother of all explosives! The very first to grace a moles hand. With its power, a new superior species was born. Use it to dominate anyone who stands in your way.";
+			desc.damageStat = 4;
+			desc.statType = "Explosive";
+			desc.statMovement = "Arc";
+			desc.statDetonation = "Timer";
+			m_damageToolDescriptions.push_back(desc);
+		}
+		{ // Rocket 
+			DamageToolDescription desc;
+			desc.name = "Rocket";
+			desc.iconName = "icon_rocket.png";
+			desc.description = "Description";
+			desc.damageStat = 3;
+			desc.statType = "Explosive";
+			desc.statMovement = "Homing";
+			desc.statDetonation = "Impact";
+			m_damageToolDescriptions.push_back(desc);
+		}
+		{ // Magnetic Bomb
+			DamageToolDescription desc;
+			desc.name = "Magnetic Bomb";
+			desc.iconName = "icon_dynamite.png";
+			desc.description = "Description";
+			desc.damageStat = 1;
+			desc.statType = "Magnetic";
+			desc.statMovement = "Arc";
+			desc.statDetonation = "Timer";
+			m_damageToolDescriptions.push_back(desc);
+		}
+		{ // Detonable Sticky
+			DamageToolDescription desc;
+			desc.name = "Detonable Sticky";
+			desc.iconName = "icon_dynamite.png";
+			desc.description = "Description";
+			desc.damageStat = 2;
+			desc.statType = "Explosive";
+			desc.statMovement = "Arc";
+			desc.statDetonation = "Manual";
+			m_damageToolDescriptions.push_back(desc);
+		}
+	}
+	{ // Movement
+		{ // Grappling Hook
+			MovementToolDescription desc;
+			desc.name = "Grappling Hook";
+			desc.iconName = "icon_grappling.png";
+			//desc.description = "Ever wanted longer arms? Well now you have it. Grab and pull yourself wherever your heart desire. Soon you will forget what you where even suppose to do in the first place.";
+			desc.description = "For those that think their arms are too short. Its not your fault, its your ancestors. But with these it doesnt have to be this way. Grab and pull yourself wherever your heart desire. Be free like a Larry!";
+			m_movementToolDescriptions.push_back(desc);
+		}
+		{ // Jetpack 
+			MovementToolDescription desc;
+			desc.name = "Jetpack";
+			desc.iconName = "icon_jetpack.png";
+			desc.description = "Someone thought rocket where really cool and came up with the idea of sticking it on themself. We havent seem him since but he had some extra laying around. Fun? Yes! Safe? Maybe.";
+			m_movementToolDescriptions.push_back(desc);
+		}
+		//{ // Rocket Dash
+		//	MovementToolDescription desc;
+		//	desc.name = "Rocket Dash";
+		//	desc.iconName = "icon_dynamite.png";
+		//	desc.description = "Description";
+		//	m_movementToolDescriptions.push_back(desc);
+		//}
+	}
+	{ // Melee
+		{ // Pickaxe
+			MeleeToolDescription desc;
+			desc.name = "Pickaxe";
+			desc.iconName = "icon_pickaxe.png";
+			desc.description = "A moles best friend. Moles are required to master the way of the pickaxe while they are mer-pups, before they are sent to the mines.";
+			desc.damageStat = 3;
+			desc.speedStat = 2;
+			desc.specialDescription = "";
+			m_meleeToolDescriptions.push_back(desc);
+		}
+		{ // Shovel
+			MeleeToolDescription desc;
+			desc.name = "Shovel";
+			desc.iconName = "icon_shovel.png";
+			desc.description = "Some moles simply think that the pickaxe is the wrong tool for the job as the the most logical tool to use when digging is of course a shovel. Great for smacking moles in the head as well.";
+			desc.damageStat = 4;
+			desc.speedStat = 1;
+			desc.specialDescription = "";
+			m_meleeToolDescriptions.push_back(desc);
+		}
+		{ // Drill
+			MeleeToolDescription desc;
+			desc.name = "Drill";
+			desc.iconName = "icon_drill.png";
+			desc.description = "Primitive tools has its benefits but when the industrial age came in to fruition. Why not use a drill? It comes with superior digging power but is flimsical in a duel.";
+			desc.damageStat = 1;
+			desc.speedStat = 4;
+			desc.specialDescription = "";
+			m_meleeToolDescriptions.push_back(desc);
+		}
+	}
 
 	m_UIRoot = std::make_shared<UIGroup>();
 
@@ -457,165 +630,579 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				});
 		}
 		{ // setup body
-			std::shared_ptr<UIGroup> contentGroup = fNewParentScope(parent);
-			D2D1_RECT_F contentRect = insetRect(D2D1::RectF(-bodySize.x / 2, 0, bodySize.x / 2, bodySize.y), indent / 2);
-			D2D1_RECT_F headerRect = insetRect(D2D1::RectF(contentRect.left, contentRect.top, contentRect.right, contentRect.top + 70.f), 5.f);
-			D2D1_RECT_F toolInfoRect = insetRect(D2D1::RectF(contentRect.left, headerRect.bottom, contentRect.left + 300.f, contentRect.bottom), 5.f);
-			D2D1_RECT_F toolDescRect = insetRect(D2D1::RectF(toolInfoRect.right, headerRect.bottom, contentRect.right, headerRect.bottom + 120.f), 5.f);
-			D2D1_RECT_F toolListRect = insetRect(D2D1::RectF(toolInfoRect.right, toolDescRect.bottom, contentRect.right, contentRect.bottom), 5.f);
-			{ // tool header
-				{ // DEBUG rect
-					//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(headerRect));
-					//contentGroup->addChild(node);
-					//node->setSolidFillColor(UIPalette::BlackPurple);
+			{ // Damage Tab
+				std::shared_ptr<UIGroup> contentGroup = fNewParentScope(parent);
+				contentGroup->setVisibility(false);
+				m_setupTabContent[1] = contentGroup;
+				D2D1_RECT_F contentRect = insetRect(D2D1::RectF(-bodySize.x / 2, 0, bodySize.x / 2, bodySize.y), indent / 2);
+				D2D1_RECT_F headerRect = insetRect(D2D1::RectF(contentRect.left, contentRect.top, contentRect.right, contentRect.top + 70.f), 5.f);
+				D2D1_RECT_F toolInfoRect = insetRect(D2D1::RectF(contentRect.left, headerRect.bottom, contentRect.left + 300.f, contentRect.bottom), 5.f);
+				D2D1_RECT_F toolDescRect = insetRect(D2D1::RectF(toolInfoRect.right, headerRect.bottom, contentRect.right, headerRect.bottom + 120.f), 5.f);
+				D2D1_RECT_F toolListRect = insetRect(D2D1::RectF(toolInfoRect.right, toolDescRect.bottom, contentRect.right - 50.f, contentRect.bottom), 5.f);
+				{ // tool header
+					{ // DEBUG rect
+						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(headerRect));
+						//contentGroup->addChild(node);
+						//node->setSolidFillColor(UIPalette::BlackPurple);
+					}
+					{ // tool name
+						std::shared_ptr<Text> node = std::make_shared<Text>(
+							GridPosition(float2(), float2(400.f, 30.f), HorAlign::Center, VerAlign::Bottom),
+							UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 30.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							L"TOOL NAME");
+						contentGroup->addChild(node);
+						node->setTranslation((toolInfoRect.right + toolInfoRect.left) / 2, headerRect.bottom - 10.f);
+						node->setColor(Color(0xf79617, 1.f));
+						m_damageTools_descComponents.title = node;
+					}
+					{ // divider
+						D2D1_RECT_F rect = D2D1::RectF(headerRect.left + 15.f, headerRect.bottom - 5.f, headerRect.right - 15.f, headerRect.bottom);
+						std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(rect));
+						contentGroup->addChild(node);
+						node->setSolidFillColor(Color(0x3e3546, 1.f));
+					}
 				}
-				{ // tool name
+				{ // tool info
+					{ // DEBUG rect
+						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(toolInfoRect));
+						//contentGroup->addChild(node);
+						//node->setSolidFillColor(UIPalette::White);
+					}
+
+					D2D1_RECT_F iconRect = insetRect(D2D1::RectF(toolInfoRect.left, toolInfoRect.top, toolInfoRect.right, toolInfoRect.top + (toolInfoRect.right - toolInfoRect.left)), 10.f);
+					{ // background for icon
+						std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(iconRect));
+						contentGroup->addChild(node);
+						node->setSolidFillColor(Color(0x2b212a, 1.f));
+						node->setSolidOutline(UIPalette::White, 15.f);
+						node->setRoundness(15.f);
+					}
+					{ // icon
+						std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(insetRect(iconRect, 30.f)));
+						contentGroup->addChild(node);
+						m_damageTools_descComponents.icon = node;
+					}
+					{ // stats
+						D2D1_RECT_F statsRect = insetRect(D2D1::RectF(toolInfoRect.left, iconRect.bottom + 5.f, toolInfoRect.right, toolInfoRect.bottom), 20.f);
+						D2D1_RECT_F damageStatRect = D2D1::RectF(statsRect.left, statsRect.top, statsRect.right, statsRect.top + 25.f);
+						D2D1_RECT_F typeStatRect = D2D1::RectF(statsRect.left, damageStatRect.bottom, statsRect.right, damageStatRect.bottom + 25.f + 5.f);
+						D2D1_RECT_F movementStatRect = D2D1::RectF(statsRect.left, typeStatRect.bottom, statsRect.right, typeStatRect.bottom + 25.f + 5.f);
+						D2D1_RECT_F detonationStatRect = D2D1::RectF(statsRect.left, movementStatRect.bottom, statsRect.right, movementStatRect.bottom + 25.f + 5.f);
+						{ // damage stat
+							{ // text
+								std::shared_ptr<Text> node = std::make_shared<Text>(
+									GridPosition(damageStatRect),
+									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									L"DAMAGE");
+								contentGroup->addChild(node);
+								node->setColor(UIPalette::White);
+							}
+							{ // pins
+								float pinScale = 20.f;
+								for (size_t iPin = 0; iPin < 5; iPin++)
+								{
+									{ // background pin
+										std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
+										contentGroup->addChild(node);
+										node->setTranslation(damageStatRect.right - (0.5f + iPin) * 0.78f * pinScale - 5.f * iPin, damageStatRect.top);
+										node->setSolidFillColor(Color(0x2b212a, 1.f));
+										node->setSolidOutline(Color(0x7f708a, 1.f), 3.f);
+										node->createShape(ShapeLib::Mineral::scaleShape(ShapeLib::Mineral::partFull, pinScale));
+									}
+									{ // colored pin
+										std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
+										contentGroup->addChild(node);
+										node->setTranslation(damageStatRect.right - (0.5f + iPin) * 0.78f * pinScale - 5.f * iPin, damageStatRect.top);
+										node->setSolidFillColor(Color(0xb22334, 1.f));
+										node->setSolidOutline(Color(0xb22334, 1.f), 3.f);
+										node->createShape(ShapeLib::Mineral::scaleShape(ShapeLib::Mineral::partFull, pinScale));
+										m_damageTools_descComponents.damagePins[iPin] = node;
+									}
+								}
+							}
+						}
+						{ // stat type
+							{ // text
+								std::shared_ptr<Text> node = std::make_shared<Text>(
+									GridPosition(typeStatRect),
+									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									L"TYPE");
+								contentGroup->addChild(node);
+								node->setColor(UIPalette::White);
+							}
+							{ // value
+								std::shared_ptr<Text> node = std::make_shared<Text>(
+									GridPosition(typeStatRect),
+									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									L"VALUE");
+								contentGroup->addChild(node);
+								node->setColor(Color(0xf79617, 1.f));
+								m_damageTools_descComponents.statType = node;
+							}
+						}
+						{ // stat movement
+							{ // text
+								std::shared_ptr<Text> node = std::make_shared<Text>(
+									GridPosition(movementStatRect),
+									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									L"MOVEMENT");
+								contentGroup->addChild(node);
+								node->setColor(UIPalette::White);
+							}
+							{ // value
+								std::shared_ptr<Text> node = std::make_shared<Text>(
+									GridPosition(movementStatRect),
+									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									L"VALUE");
+								contentGroup->addChild(node);
+								node->setColor(Color(0xf79617, 1.f));
+								m_damageTools_descComponents.statMovement = node;
+							}
+						}
+						{ // stat detonation
+							{ // text
+								std::shared_ptr<Text> node = std::make_shared<Text>(
+									GridPosition(detonationStatRect),
+									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									L"DETONATION");
+								contentGroup->addChild(node);
+								node->setColor(UIPalette::White);
+							}
+							{ // value
+								std::shared_ptr<Text> node = std::make_shared<Text>(
+									GridPosition(detonationStatRect),
+									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									L"VALUE");
+								contentGroup->addChild(node);
+								node->setColor(Color(0xf79617, 1.f));
+								m_damageTools_descComponents.statDetonation = node;
+							}
+						}
+						{ // special ability
+							// TODO
+						}
+					}
+				}
+				{ // tool description
+					{ // DEBUG rect
+						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(toolDescRect));
+						//contentGroup->addChild(node);
+						//node->setSolidFillColor(UIPalette::CarrotOrange);
+					}
 					std::shared_ptr<Text> node = std::make_shared<Text>(
-						GridPosition(float2(), float2(200.f, 30.f), HorAlign::Center, VerAlign::Bottom),
-						UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 30.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-						L"TOOL NAME");
+						GridPosition(toolDescRect),
+						UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
+						L"Tool description");
 					contentGroup->addChild(node);
-					node->setTranslation((toolInfoRect.right + toolInfoRect.left) / 2, headerRect.bottom - 10.f);
-					node->setColor(Color(0xf79617, 1.f));
+					node->setColor(UIPalette::White);
+					m_damageTools_descComponents.description = node;
 				}
-				{ // divider
-					D2D1_RECT_F rect = D2D1::RectF(headerRect.left + 15.f, headerRect.bottom - 5.f, headerRect.right - 15.f, headerRect.bottom);
-					std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(rect));
-					contentGroup->addChild(node);
-					node->setSolidFillColor(Color(0x3e3546, 1.f));
-				}
-			}
-			{ // tool info
-				{ // DEBUG rect
-					//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(toolInfoRect));
-					//contentGroup->addChild(node);
-					//node->setSolidFillColor(UIPalette::White);
-				}
+				{ // tool picker
+					{ // DEBUG rect
+						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(toolListRect));
+						//contentGroup->addChild(node);
+						//node->setSolidFillColor(UIPalette::Black);
+					}
 
-				D2D1_RECT_F iconRect = insetRect(D2D1::RectF(toolInfoRect.left, toolInfoRect.top, toolInfoRect.right, toolInfoRect.top + (toolInfoRect.right - toolInfoRect.left)), 10.f);
-				{ // background for icon
-					std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(iconRect));
-					contentGroup->addChild(node);
-					node->setSolidFillColor(Color(0x2b212a, 1.f));
-					node->setSolidOutline(UIPalette::White, 15.f);
-					node->setRoundness(15.f);
-				}
-				{ // icon
-					std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(insetRect(iconRect, 30.f)));
-					contentGroup->addChild(node);
-					node->load(L"icon_pickaxe.png");
-				}
-				{ // stats
-					D2D1_RECT_F statsRect = insetRect(D2D1::RectF(toolInfoRect.left, iconRect.bottom + 5.f, toolInfoRect.right, toolInfoRect.bottom), 20.f);
-					D2D1_RECT_F damageStatRect = D2D1::RectF(statsRect.left, statsRect.top, statsRect.right, statsRect.top + 25.f);
-					D2D1_RECT_F speedStatRect = moveRect(damageStatRect, float2(0, 25.f + 5.f));
-					{ // damage stat
-						{ // text
-							std::shared_ptr<Text> node = std::make_shared<Text>(
-								GridPosition(damageStatRect),
-								UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-								L"DAMAGE");
-							contentGroup->addChild(node);
-							node->setColor(UIPalette::White);
-						}
-						{ // pins
-							float pinScale = 20.f;
-							for (size_t iPin = 0; iPin < 5; iPin++)
-							{
-								bool isFilled = iPin > 2;
-								std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
-								contentGroup->addChild(node);
-								node->setTranslation(damageStatRect.right - (0.5f + iPin) * 0.78f * pinScale - 5.f * iPin, damageStatRect.top);
-								if (isFilled) {
-									node->setSolidFillColor(Color(0xb22334, 1.f));
-									node->setSolidOutline(Color(0xb22334, 1.f), 3.f);
-								}
-								else {
-									node->setSolidFillColor(Color(0x2b212a, 1.f));
-									node->setSolidOutline(Color(0x7f708a, 1.f), 3.f);
-								}
-								node->createShape(ShapeLib::Mineral::scaleShape(ShapeLib::Mineral::partFull, pinScale));
+					std::shared_ptr<ScrollableContentList> toolList = std::make_shared<ScrollableContentList>(GridPosition(toolListRect));
+					contentGroup->addChild(toolList);
+					m_damageToolList = toolList;
+					const size_t itemCap = 10;
+					const size_t itemCount = m_damageToolDescriptions.size();
+					const int itemsPerRow = 4;
+					const float edgePadding = 20.f;
+					const float itemPadding = 30.f;
+					const float itemSize = ((toolListRect.right - toolListRect.left) - edgePadding * 2 - (itemsPerRow - 1) * itemPadding) / itemsPerRow;
+					const D2D1_RECT_F itemRect = D2D1::RectF(0.f, 0.f, itemSize, itemSize);
+					toolList->setContentHeight((itemSize + itemPadding) * ceil((float)itemCap / itemsPerRow) - itemPadding + edgePadding * 2);
+					{ // items
+						m_damageTools_listComponents.resize(itemCount);
+						for (size_t i = 0; i < itemCap; i++)
+						{
+							DamageToolDescription desc;
+							if (i < itemCount)
+								desc = m_damageToolDescriptions[i];
+							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
+							itemGroup->setGridPosition(GridPosition(itemRect)); // list need a rect to position items correctly
+							itemGroup->setTranslation(
+								toolListRect.left + edgePadding + float(i % itemsPerRow) * (itemSize + itemPadding),
+								toolListRect.top + edgePadding + float(i / itemsPerRow) * (itemSize + itemPadding));
+							toolList->addItem(itemGroup);
+							{ // bounding area
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(insetRect(itemRect, -itemPadding / 2)));
+								itemGroup->addChild(node);
+								node->setSolidFillColor(UIPalette::Transparent);
+								if (i < itemCount)
+									m_damageTools_listComponents[i].boundingArea = node;
+							}
+							{ // background
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								itemGroup->addChild(node);
+								node->setSolidFillColor(Color(0x2b212a, 1.f));
+								node->setSolidOutline(UIPalette::White, 15.f);
+								node->setRoundness(10.f);
+							}
+							{ // outline highlight
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(insetRect(itemRect, 15.f / 4)));
+								itemGroup->addChild(node);
+								node->setSolidFillColor(UIPalette::Transparent);
+								node->setSolidOutline(Color(0xf79617, 1.f), 15.f / 2);
+								node->setRoundness(10.f);
+								node->setVisibility(false);
+								if (i < itemCount)
+									m_damageTools_listComponents[i].highlight = node;
+							}
+							{ // icon
+								std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(insetRect(itemRect, 20.f)));
+								itemGroup->addChild(node);
+								node->load(str2wstr(desc.iconName));
+								if (i < itemCount)
+									m_damageTools_listComponents[i].icon = node;
 							}
 						}
 					}
-					{ // speed stat
-						{ // text
-							std::shared_ptr<Text> node = std::make_shared<Text>(
-								GridPosition(speedStatRect),
-								UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-								L"SPEED");
-							contentGroup->addChild(node);
-							node->setColor(UIPalette::White);
-						}
-						{ // pins
-							float pinScale = 20.f;
-							for (size_t iPin = 0; iPin < 5; iPin++)
-							{
-								bool isFilled = iPin > 2;
-								std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
-								contentGroup->addChild(node);
-								node->setTranslation(speedStatRect.right - (0.5f + iPin) * 0.78f * pinScale - 5.f * iPin, speedStatRect.top);
-								if (isFilled) {
-									node->setSolidFillColor(Color(0xf79617, 1.f));
-									node->setSolidOutline(Color(0xf79617, 1.f), 3.f);
-								}
-								else {
-									node->setSolidFillColor(Color(0x2b212a, 1.f));
-									node->setSolidOutline(Color(0x7f708a, 1.f), 3.f);
-								}
-								node->createShape(ShapeLib::Mineral::scaleShape(ShapeLib::Mineral::partFull, pinScale));
+				}
+			}
+			{ // Movement Tab
+				std::shared_ptr<UIGroup> contentGroup = fNewParentScope(parent);
+				contentGroup->setVisibility(false);
+				m_setupTabContent[2] = contentGroup;
+				D2D1_RECT_F contentRect = insetRect(D2D1::RectF(-bodySize.x / 2, 0, bodySize.x / 2, bodySize.y), indent / 2);
+				D2D1_RECT_F headerRect = insetRect(D2D1::RectF(contentRect.left, contentRect.top, contentRect.right, contentRect.top + 70.f), 5.f);
+				D2D1_RECT_F toolInfoRect = insetRect(D2D1::RectF(contentRect.left, headerRect.bottom, contentRect.left + 300.f, contentRect.bottom), 5.f);
+				D2D1_RECT_F toolDescRect = insetRect(D2D1::RectF(toolInfoRect.right, headerRect.bottom, contentRect.right, headerRect.bottom + 120.f), 5.f);
+				D2D1_RECT_F toolListRect = insetRect(D2D1::RectF(toolInfoRect.right, toolDescRect.bottom, contentRect.right - 50.f, contentRect.bottom), 5.f);
+				{ // tool header
+					{ // DEBUG rect
+						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(headerRect));
+						//contentGroup->addChild(node);
+						//node->setSolidFillColor(UIPalette::BlackPurple);
+					}
+					{ // tool name
+						std::shared_ptr<Text> node = std::make_shared<Text>(
+							GridPosition(float2(), float2(400.f, 30.f), HorAlign::Center, VerAlign::Bottom),
+							UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 30.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							L"TOOL NAME");
+						contentGroup->addChild(node);
+						node->setTranslation((toolInfoRect.right + toolInfoRect.left) / 2, headerRect.bottom - 10.f);
+						node->setColor(Color(0xf79617, 1.f));
+						m_movementTools_descComponents.title = node;
+					}
+					{ // divider
+						D2D1_RECT_F rect = D2D1::RectF(headerRect.left + 15.f, headerRect.bottom - 5.f, headerRect.right - 15.f, headerRect.bottom);
+						std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(rect));
+						contentGroup->addChild(node);
+						node->setSolidFillColor(Color(0x3e3546, 1.f));
+					}
+				}
+				{ // tool info
+					{ // DEBUG rect
+						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(toolInfoRect));
+						//contentGroup->addChild(node);
+						//node->setSolidFillColor(UIPalette::White);
+					}
+
+					D2D1_RECT_F iconRect = insetRect(D2D1::RectF(toolInfoRect.left, toolInfoRect.top, toolInfoRect.right, toolInfoRect.top + (toolInfoRect.right - toolInfoRect.left)), 10.f);
+					{ // background for icon
+						std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(iconRect));
+						contentGroup->addChild(node);
+						node->setSolidFillColor(Color(0x2b212a, 1.f));
+						node->setSolidOutline(UIPalette::White, 15.f);
+						node->setRoundness(15.f);
+					}
+					{ // icon
+						std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(insetRect(iconRect, 30.f)));
+						contentGroup->addChild(node);
+						m_movementTools_descComponents.icon = node;
+					}
+					{ // stats
+						D2D1_RECT_F statsRect = insetRect(D2D1::RectF(toolInfoRect.left, iconRect.bottom + 5.f, toolInfoRect.right, toolInfoRect.bottom), 20.f);
+						// stats ??
+					}
+				}
+				{ // tool description
+					{ // DEBUG rect
+						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(toolDescRect));
+						//contentGroup->addChild(node);
+						//node->setSolidFillColor(UIPalette::CarrotOrange);
+					}
+					std::shared_ptr<Text> node = std::make_shared<Text>(
+						GridPosition(toolDescRect),
+						UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
+						L"Tool description");
+					contentGroup->addChild(node);
+					node->setColor(UIPalette::White);
+					m_movementTools_descComponents.description = node;
+				}
+				{ // tool picker
+					{ // DEBUG rect
+						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(toolListRect));
+						//contentGroup->addChild(node);
+						//node->setSolidFillColor(UIPalette::Black);
+					}
+
+					std::shared_ptr<ScrollableContentList> toolList = std::make_shared<ScrollableContentList>(GridPosition(toolListRect));
+					contentGroup->addChild(toolList);
+					m_movementToolList = toolList;
+					const size_t itemCap = 10;
+					const size_t itemCount = m_movementToolDescriptions.size();
+					const int itemsPerRow = 4;
+					const float edgePadding = 20.f;
+					const float itemPadding = 30.f;
+					const float itemSize = ((toolListRect.right - toolListRect.left) - edgePadding * 2 - (itemsPerRow - 1) * itemPadding) / itemsPerRow;
+					const D2D1_RECT_F itemRect = D2D1::RectF(0.f, 0.f, itemSize, itemSize);
+					toolList->setContentHeight((itemSize + itemPadding) * ceil((float)itemCap / itemsPerRow) - itemPadding + edgePadding * 2);
+					{ // items
+						m_movementTools_listComponents.resize(itemCount);
+						for (size_t i = 0; i < itemCap; i++)
+						{
+							MovementToolDescription desc;
+							if (i < itemCount)
+								desc = m_movementToolDescriptions[i];
+							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
+							itemGroup->setGridPosition(GridPosition(itemRect)); // list need a rect to position items correctly
+							itemGroup->setTranslation(
+								toolListRect.left + edgePadding + float(i % itemsPerRow) * (itemSize + itemPadding),
+								toolListRect.top + edgePadding + float(i / itemsPerRow) * (itemSize + itemPadding));
+							toolList->addItem(itemGroup);
+							{ // bounding area
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(insetRect(itemRect, -itemPadding / 2)));
+								itemGroup->addChild(node);
+								node->setSolidFillColor(UIPalette::Transparent);
+								if (i < itemCount)
+									m_movementTools_listComponents[i].boundingArea = node;
+							}
+							{ // background
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								itemGroup->addChild(node);
+								node->setSolidFillColor(Color(0x2b212a, 1.f));
+								node->setSolidOutline(UIPalette::White, 15.f);
+								node->setRoundness(10.f);
+							}
+							{ // outline highlight
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(insetRect(itemRect, 15.f / 4)));
+								itemGroup->addChild(node);
+								node->setSolidFillColor(UIPalette::Transparent);
+								node->setSolidOutline(Color(0xf79617, 1.f), 15.f / 2);
+								node->setRoundness(10.f);
+								node->setVisibility(false);
+								if (i < itemCount)
+									m_movementTools_listComponents[i].highlight = node;
+							}
+							{ // icon
+								std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(insetRect(itemRect, 20.f)));
+								itemGroup->addChild(node);
+								node->load(str2wstr(desc.iconName));
+								if (i < itemCount)
+									m_movementTools_listComponents[i].icon = node;
 							}
 						}
 					}
-					{ // special ability
-						// TODO
+				}
+			}
+			{ // Melee Tab
+				std::shared_ptr<UIGroup> contentGroup = fNewParentScope(parent);
+				contentGroup->setVisibility(false);
+				m_setupTabContent[3] = contentGroup;
+				D2D1_RECT_F contentRect = insetRect(D2D1::RectF(-bodySize.x / 2, 0, bodySize.x / 2, bodySize.y), indent / 2);
+				D2D1_RECT_F headerRect = insetRect(D2D1::RectF(contentRect.left, contentRect.top, contentRect.right, contentRect.top + 70.f), 5.f);
+				D2D1_RECT_F toolInfoRect = insetRect(D2D1::RectF(contentRect.left, headerRect.bottom, contentRect.left + 300.f, contentRect.bottom), 5.f);
+				D2D1_RECT_F toolDescRect = insetRect(D2D1::RectF(toolInfoRect.right, headerRect.bottom, contentRect.right, headerRect.bottom + 120.f), 5.f);
+				D2D1_RECT_F toolListRect = insetRect(D2D1::RectF(toolInfoRect.right, toolDescRect.bottom, contentRect.right - 50.f, contentRect.bottom), 5.f);
+				{ // tool header
+					{ // DEBUG rect
+						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(headerRect));
+						//contentGroup->addChild(node);
+						//node->setSolidFillColor(UIPalette::BlackPurple);
+					}
+					{ // tool name
+						std::shared_ptr<Text> node = std::make_shared<Text>(
+							GridPosition(float2(), float2(400.f, 30.f), HorAlign::Center, VerAlign::Bottom),
+							UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 30.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							L"TOOL NAME");
+						contentGroup->addChild(node);
+						node->setTranslation((toolInfoRect.right + toolInfoRect.left) / 2, headerRect.bottom - 10.f);
+						node->setColor(Color(0xf79617, 1.f));
+						m_meleeTools_descComponents.title = node;
+					}
+					{ // divider
+						D2D1_RECT_F rect = D2D1::RectF(headerRect.left + 15.f, headerRect.bottom - 5.f, headerRect.right - 15.f, headerRect.bottom);
+						std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(rect));
+						contentGroup->addChild(node);
+						node->setSolidFillColor(Color(0x3e3546, 1.f));
 					}
 				}
-			}
-			{ // tool description
-				{ // DEBUG rect
-					//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(toolDescRect));
-					//contentGroup->addChild(node);
-					//node->setSolidFillColor(UIPalette::CarrotOrange);
-				}
-				std::shared_ptr<Text> node = std::make_shared<Text>(
-					GridPosition(toolDescRect),
-					UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
-					L"Tool description");
-				contentGroup->addChild(node);
-				node->setColor(UIPalette::White);
-			}
-			{ // tool picker
-				{ // DEBUG rect
-					//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(toolListRect));
-					//contentGroup->addChild(node);
-					//node->setSolidFillColor(UIPalette::Black);
-				}
+				{ // tool info
+					{ // DEBUG rect
+						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(toolInfoRect));
+						//contentGroup->addChild(node);
+						//node->setSolidFillColor(UIPalette::White);
+					}
 
-				std::shared_ptr<ScrollableList> toolList = std::make_shared<ScrollableList>(GridPosition(toolListRect));
-				contentGroup->addChild(toolList);
-				m_setupTabToolList = toolList;
-				toolList->setEdgePadding(20.f, 20.f, 20.f, 20.f);
-				toolList->setItemPadding(30.f);
-				toolList->setListSelectable(false);
-				{ // items
-					for (size_t i = 0; i < 10; i++)
-					{
-						std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
-						D2D1_RECT_F itemRect = D2D1::RectF(0.f, 0.f, 130.f, 130.f);
-						itemGroup->setGridPosition(GridPosition(itemRect)); // list need a rect to position items correctly
-						toolList->addItem(itemGroup);
-						{ // background
-							std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
-							itemGroup->addChild(node);
-							node->setSolidFillColor(Color(0x2b212a, 1.f));
-							node->setSolidOutline(UIPalette::White, 15.f);
-							node->setRoundness(10.f);
+					D2D1_RECT_F iconRect = insetRect(D2D1::RectF(toolInfoRect.left, toolInfoRect.top, toolInfoRect.right, toolInfoRect.top + (toolInfoRect.right - toolInfoRect.left)), 10.f);
+					{ // background for icon
+						std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(iconRect));
+						contentGroup->addChild(node);
+						node->setSolidFillColor(Color(0x2b212a, 1.f));
+						node->setSolidOutline(UIPalette::White, 15.f);
+						node->setRoundness(15.f);
+					}
+					{ // icon
+						std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(insetRect(iconRect, 30.f)));
+						contentGroup->addChild(node);
+						m_meleeTools_descComponents.icon = node;
+					}
+					{ // stats
+						D2D1_RECT_F statsRect = insetRect(D2D1::RectF(toolInfoRect.left, iconRect.bottom + 5.f, toolInfoRect.right, toolInfoRect.bottom), 20.f);
+						D2D1_RECT_F damageStatRect = D2D1::RectF(statsRect.left, statsRect.top, statsRect.right, statsRect.top + 25.f);
+						D2D1_RECT_F speedStatRect = moveRect(damageStatRect, float2(0, 25.f + 5.f));
+						{ // damage stat
+							{ // text
+								std::shared_ptr<Text> node = std::make_shared<Text>(
+									GridPosition(damageStatRect),
+									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									L"DAMAGE");
+								contentGroup->addChild(node);
+								node->setColor(UIPalette::White);
+							}
+							{ // pins
+								float pinScale = 20.f;
+								for (size_t iPin = 0; iPin < 5; iPin++)
+								{
+									{ // background pin
+										std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
+										contentGroup->addChild(node);
+										node->setTranslation(damageStatRect.right - (0.5f + iPin) * 0.78f * pinScale - 5.f * iPin, damageStatRect.top);
+										node->setSolidFillColor(Color(0x2b212a, 1.f));
+										node->setSolidOutline(Color(0x7f708a, 1.f), 3.f);
+										node->createShape(ShapeLib::Mineral::scaleShape(ShapeLib::Mineral::partFull, pinScale));
+									}
+									{ // colored pin
+										std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
+										contentGroup->addChild(node);
+										node->setTranslation(damageStatRect.right - (0.5f + iPin) * 0.78f * pinScale - 5.f * iPin, damageStatRect.top);
+										node->setSolidFillColor(Color(0xb22334, 1.f));
+										node->setSolidOutline(Color(0xb22334, 1.f), 3.f);
+										node->createShape(ShapeLib::Mineral::scaleShape(ShapeLib::Mineral::partFull, pinScale));
+										m_meleeTools_descComponents.damagePins[iPin] = node;
+									}
+								}
+							}
 						}
-						{ // icon
-							std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(insetRect(itemRect, 20.f)));
-							itemGroup->addChild(node);
-							node->load(L"icon_shovel.png");
+						{ // speed stat
+							{ // text
+								std::shared_ptr<Text> node = std::make_shared<Text>(
+									GridPosition(speedStatRect),
+									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									L"SPEED");
+								contentGroup->addChild(node);
+								node->setColor(UIPalette::White);
+							}
+							{ // pins
+								float pinScale = 20.f;
+								for (size_t iPin = 0; iPin < 5; iPin++)
+								{
+									{ // background pin
+										std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
+										contentGroup->addChild(node);
+										node->setTranslation(speedStatRect.right - (0.5f + iPin) * 0.78f * pinScale - 5.f * iPin, speedStatRect.top);
+										node->setSolidFillColor(Color(0x2b212a, 1.f));
+										node->setSolidOutline(Color(0x7f708a, 1.f), 3.f);
+										node->createShape(ShapeLib::Mineral::scaleShape(ShapeLib::Mineral::partFull, pinScale));
+									}
+									{ // colored pin
+										std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
+										contentGroup->addChild(node);
+										node->setTranslation(speedStatRect.right - (0.5f + iPin) * 0.78f * pinScale - 5.f * iPin, speedStatRect.top);
+										node->setSolidFillColor(Color(0xf79617, 1.f));
+										node->setSolidOutline(Color(0xf79617, 1.f), 3.f);
+										node->createShape(ShapeLib::Mineral::scaleShape(ShapeLib::Mineral::partFull, pinScale));
+										m_meleeTools_descComponents.speedPins[iPin] = node;
+									}
+								}
+							}
+						}
+						{ // special ability
+							// TODO
+						}
+					}
+				}
+				{ // tool description
+					{ // DEBUG rect
+						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(toolDescRect));
+						//contentGroup->addChild(node);
+						//node->setSolidFillColor(UIPalette::CarrotOrange);
+					}
+					std::shared_ptr<Text> node = std::make_shared<Text>(
+						GridPosition(toolDescRect),
+						UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
+						L"Tool description");
+					contentGroup->addChild(node);
+					node->setColor(UIPalette::White);
+					m_meleeTools_descComponents.description = node;
+				}
+				{ // tool picker
+					{ // DEBUG rect
+						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(toolListRect));
+						//contentGroup->addChild(node);
+						//node->setSolidFillColor(UIPalette::Black);
+					}
+
+					std::shared_ptr<ScrollableContentList> toolList = std::make_shared<ScrollableContentList>(GridPosition(toolListRect));
+					contentGroup->addChild(toolList);
+					m_meleeToolList = toolList;
+					const size_t itemCap = 10;
+					const size_t itemCount = m_meleeToolDescriptions.size();
+					const int itemsPerRow = 4;
+					const float edgePadding = 20.f;
+					const float itemPadding = 30.f;
+					const float itemSize = ((toolListRect.right - toolListRect.left) - edgePadding * 2 - (itemsPerRow - 1) * itemPadding) / itemsPerRow;
+					const D2D1_RECT_F itemRect = D2D1::RectF(0.f, 0.f, itemSize, itemSize);
+					toolList->setContentHeight((itemSize + itemPadding) * ceil((float)itemCap / itemsPerRow) - itemPadding + edgePadding * 2);
+					{ // items
+						m_meleeTools_listComponents.resize(itemCount);
+						for (size_t i = 0; i < itemCap; i++)
+						{
+							MeleeToolDescription desc;
+							if (i < itemCount)
+								desc = m_meleeToolDescriptions[i];
+							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
+							itemGroup->setGridPosition(GridPosition(itemRect)); // list need a rect to position items correctly
+							itemGroup->setTranslation(
+								toolListRect.left + edgePadding + float(i % itemsPerRow) * (itemSize + itemPadding),
+								toolListRect.top + edgePadding + float(i / itemsPerRow) * (itemSize + itemPadding));
+							toolList->addItem(itemGroup);
+							{ // bounding area
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(insetRect(itemRect, -itemPadding / 2)));
+								itemGroup->addChild(node);
+								node->setSolidFillColor(UIPalette::Transparent);
+								if (i < itemCount)
+									m_meleeTools_listComponents[i].boundingArea = node;
+							}
+							{ // background
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								itemGroup->addChild(node);
+								node->setSolidFillColor(Color(0x2b212a, 1.f));
+								node->setSolidOutline(UIPalette::White, 15.f);
+								node->setRoundness(10.f);
+							}
+							{ // outline highlight
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(insetRect(itemRect, 15.f / 4)));
+								itemGroup->addChild(node);
+								node->setSolidFillColor(UIPalette::Transparent);
+								node->setSolidOutline(Color(0xf79617, 1.f), 15.f / 2);
+								node->setRoundness(10.f);
+								node->setVisibility(false);
+								if (i < itemCount)
+									m_meleeTools_listComponents[i].highlight = node;
+							}
+							{ // icon
+								std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(insetRect(itemRect, 20.f)));
+								itemGroup->addChild(node);
+								node->load(str2wstr(desc.iconName));
+								if (i < itemCount)
+									m_meleeTools_listComponents[i].icon = node;
+							}
 						}
 					}
 				}
@@ -745,6 +1332,8 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			buttonGroup->setTranslation(-(nodePositionX - buttonOffsetX) / 2, 0); // move all button back with half width of total width. Will center all buttons.
 		}
 	}
+
+	setActiveSetupTab(SetupTabs::Damage);
 }
 
 void LobbyV2UIState::init()
@@ -812,7 +1401,7 @@ void LobbyV2UIState::update(double dt)
 		float desiredPos = (shardActive ? (isHovered ? -2 * 60.f / 3 - 15.f - 10.f : -2 * 60.f / 3 - 15.f) : 0);
 		shard.vel += (desiredPos - shard.pos) * (float)dt * 250.f;
 		shard.pos += shard.vel * (float)dt;
-		shard.vel += (0.f - shard.vel) * (1.f - pow(0.00001f, dt)); // decrease velocity
+		shard.vel += (0.f - shard.vel) * (1.f - pow(0.000001f, dt)); // decrease velocity
 		shard.partGroup->setScale(Saturate(Map(shard.pos, -2 * 60.f / 3 - 15.f, 0, 1.f, 0.7f)));
 		if (shard.pos > 0.f) {
 			shard.pos = 0.f;
@@ -877,11 +1466,72 @@ void LobbyV2UIState::update(double dt)
 	{
 		const auto& button = m_setupTabButtons[i];
 		if (button->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
-			m_activeSetupTab = (SetupTabs)i;
+			setActiveSetupTab((SetupTabs)i);
 		}
 	}
 
-	m_setupTabToolList->updateInteraction();
+	if (m_activeSetupTab == SetupTabs::Damage) { // Damage tool list interaction
+		bool isHoveringAnyTool = false;
+		for (size_t i = 0; i < m_damageTools_listComponents.size(); i++)
+		{
+			ToolListComponents& components = m_damageTools_listComponents[i];
+			bool isSelected = (m_damageToolSelected == i);
+			bool isHovering = components.boundingArea->checkMouseIntersection();
+			if (isHovering) {
+				isHoveringAnyTool = true;
+				setVisibleDamageTool(i);
+			}
+			if (isHovering && IO::mousePressed(IO::LEFT)) {
+				m_damageToolSelected = i;
+			}
+			components.highlight->setVisibility(isSelected);
+		}
+		if (!isHoveringAnyTool)
+			setVisibleDamageTool(m_damageToolSelected);
+		m_damageToolList->updateInteraction(dt);
+	}
+
+	if (m_activeSetupTab == SetupTabs::Movement) { // Movement tool list interaction
+		bool isHoveringAnyTool = false;
+		for (size_t i = 0; i < m_movementTools_listComponents.size(); i++)
+		{
+			ToolListComponents& components = m_movementTools_listComponents[i];
+			bool isSelected = (m_movementToolSelected == i);
+			bool isHovering = components.boundingArea->checkMouseIntersection();
+			if (isHovering) {
+				isHoveringAnyTool = true;
+				setVisibleMovementTool(i);
+			}
+			if (isHovering && IO::mousePressed(IO::LEFT)) {
+				m_movementToolSelected = i;
+			}
+			components.highlight->setVisibility(isSelected);
+		}
+		if (!isHoveringAnyTool)
+			setVisibleMovementTool(m_movementToolSelected);
+		m_movementToolList->updateInteraction(dt);
+	}
+
+	if (m_activeSetupTab == SetupTabs::Melee) { // Melee tool list interaction
+		bool isHoveringAnyTool = false;
+		for (size_t i = 0; i < m_meleeTools_listComponents.size(); i++)
+		{
+			ToolListComponents& components = m_meleeTools_listComponents[i];
+			bool isSelected = (m_meleeToolSelected == i);
+			bool isHovering = components.boundingArea->checkMouseIntersection();
+			if (isHovering) {
+				isHoveringAnyTool = true;
+				setVisibleMeleeTool(i);
+			}
+			if (isHovering && IO::mousePressed(IO::LEFT)) {
+				m_meleeToolSelected = i;
+			}
+			components.highlight->setVisibility(isSelected);
+		}
+		if (!isHoveringAnyTool)
+			setVisibleMeleeTool(m_meleeToolSelected);
+		m_meleeToolList->updateInteraction(dt);
+	}
 
 	// Setup perspective
 	Camera& camera = Graphics::getInstance()->getActiveCamera();

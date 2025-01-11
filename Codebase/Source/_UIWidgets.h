@@ -18,6 +18,7 @@
 #include "UIClipRegion.h"
 #include "UIShape.h"
 #include "ScrollableList.h"
+#include "ScrollableContentList.h"
 #include "IntegerStepper.h"
 #include "WindowPanel.h"
 #include "DigitInput.h"

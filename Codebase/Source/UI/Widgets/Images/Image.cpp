@@ -108,6 +108,8 @@ void Image::load(std::wstring imageFile)
 	std::wstring filePath = getImageFilePath(imageFile);
 	if (m_loadedFile == filePath)
 		return; // already loaded
+	if (imageFile == L"")
+		return; // invalid file
 	if (this->createBitMapFactory())
 	{
 		if (this->encodeBitMapFile(filePath.c_str()))
@@ -132,6 +134,11 @@ void Image::setGridPositionType(GRID_POSITION_TYPE positionType)
 	this->m_gridPosition.setGridPositionType(positionType);
 }
 
+void Image::keepResolutionRatio(bool state)
+{
+	m_keepResolutionRatio = state;
+}
+
 void Image::scale()
 {
 	this->m_gridPosition.scaleWidget(this->m_currentScale);
@@ -146,6 +153,18 @@ void Image::update()
 
 void Image::draw(const D2D1::Matrix3x2F& transform)
 {
-	if (m_bitmap)
-		Graphics2D::DrawBitmap(this->m_bitmap.Get(), this->m_position, this->m_opacity);
+	if (m_bitmap) {
+		D2D1_RECT_F rect = this->m_position;
+		if (m_keepResolutionRatio) {
+			D2D1_SIZE_F imageSize = m_bitmap->GetSize();
+			float aspectRatio = imageSize.height / imageSize.width;
+			AbsolutePosition pos = getAbsolutePositon();
+			D2D1_POINT_2F center = pos.m_center;
+			D2D1_SIZE_F newSize = (imageSize.width > imageSize.height ? 
+				D2D1::SizeF(pos.m_width, pos.m_width * aspectRatio) : 
+				D2D1::SizeF(pos.m_height / aspectRatio, pos.m_height));
+			rect = D2D1::RectF(center.x - newSize.width / 2, center.y - newSize.height / 2, center.x + newSize.width / 2, center.y + newSize.height / 2);
+		}
+		Graphics2D::DrawBitmap(this->m_bitmap.Get(), rect, this->m_opacity);
+	}
 }
