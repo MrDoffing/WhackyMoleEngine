@@ -232,7 +232,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			MovementToolDescription desc;
 			desc.name = "Jetpack";
 			desc.iconName = "icon_jetpack.png";
-			desc.description = "Someone thought rocket where really cool and came up with the idea of sticking it on themself. We havent seem him since but he had some extra laying around. Fun? Yes! Safe? Maybe.";
+			desc.description = "Someone thought rocket were really cool and came up with the idea of sticking it on themself. We havent seem him since but he had some extra laying around. Fun? Yes! Safe? Maybe.";
 			m_movementToolDescriptions.push_back(desc);
 		}
 		//{ // Rocket Dash
