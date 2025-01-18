@@ -5,9 +5,9 @@
 	"items" : 
 	[
 		{
-			"pitch": 1.0,
-			"sound": "dogtoy",
-			"volume": 1.0
+			"pitch" : 1.0,
+			"sound" : "start_signal",
+			"volume" : 2.0
 		}
 	],
 	"timeOffset" : 0.0
