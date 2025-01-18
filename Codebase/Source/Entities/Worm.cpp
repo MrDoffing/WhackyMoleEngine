@@ -1196,6 +1196,8 @@ Worm::Worm() : GameObject(Identifier::GetClassID<Worm>(), PhysicsType::None, fal
 Worm::~Worm()
 {
 	m_sound_bugHiss.stop();
+	m_sound_bugWalking.stop();
+	m_sound_bugWalkingAngry.stop();
 }
 
 void Worm::HeadPiece::update(const std::vector<Transformation>& skeleton, size_t i, double dt)

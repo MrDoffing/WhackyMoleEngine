@@ -582,6 +582,7 @@ void Dynamite::onCollision(GameObject* object)
 	if (m_bouncCurrentColdown <= 0.0f)
 	{
 		m_bouncCurrentColdown = m_bouncSoundColdown;
+		m_bounceSound.setPosition(getPosition());
 		m_bounceSound.play();
 	}
 }
