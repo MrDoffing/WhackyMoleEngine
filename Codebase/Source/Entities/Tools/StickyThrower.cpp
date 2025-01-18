@@ -58,7 +58,7 @@ void StickyThrower::updateHeldDynamite(std::shared_ptr<GameObject>& heldDynamite
 	heldDynamite->setPosition(dynamitePos);
 }
 
-void StickyThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite) const
+void StickyThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite)
 {
 	if (heldDynamite.get() == nullptr)
 		return;
@@ -74,6 +74,9 @@ void StickyThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite) con
 	heldDynamitePtr->setPosition(dynamitePos);
 	heldDynamitePtr->addForce(throwVec * 500.0f);
 	heldDynamitePtr->ignite();
+
+	m_throwSound.setPosition(dynamitePos);
+	m_throwSound.play();
 }
 
 void StickyThrower::explodeDynamite(std::shared_ptr<GameObject>& heldDynamite) const
@@ -178,6 +181,8 @@ void StickyThrower::reset()
 StickyThrower::StickyThrower()
 	: ExplosionTool(ExplosionToolType::DetonableSticky)
 {
+	m_throwSound.setSound("bombThrow");
+
 	// update loadout quick view with info
 	SupplyLoadoutQuickViewEvent event;
 	event.toolType = SupplyLoadoutQuickViewEvent::ExplosiveTool;

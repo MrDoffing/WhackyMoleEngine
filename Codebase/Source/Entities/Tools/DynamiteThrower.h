@@ -1,5 +1,6 @@
 #pragma once
 #include "ExplosionTool.h"
+#include "SoundEntity.h"
 
 class DynamiteThrower : public ExplosionTool
 {
@@ -11,6 +12,8 @@ private:
 
 	InstanceID m_heldDynamiteInstanceID = INSTANCE_ID_NULL;
 	bool m_heldIgnited = false;
+
+	SoundEntity m_throwSound;
 
 private:
 	float3 calcThrowPos() const;
