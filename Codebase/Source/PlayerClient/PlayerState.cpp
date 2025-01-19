@@ -96,6 +96,19 @@ void PlayerState::onInternalMessage(int type, DataStream& message)
 		message >> isStarting;
 		onRegenerate(isStarting);
 		break;
+	case PlayerStateMessage::AddKillfeed:
+	{
+		ClientID victim;
+		ClientID killer;
+		int damageType;
+		message >> victim >> killer >> damageType;
+		UpdateKillfeedEvent killfeedEvent{};
+		killfeedEvent.victimId = victim;
+		killfeedEvent.killerId = killer;
+		killfeedEvent.weapon = static_cast<NetShared::DamageType>(damageType);
+		killfeedEvent.dispatch();
+	}
+	break;
 	default:
 		if (m_playerObject)
 			m_playerObject->onPlayerStateMessage(msgType, message); // forward message
@@ -287,12 +300,10 @@ void PlayerState::dealDamage(float damage, ClientID sourceID, NetShared::DamageT
 		resetRegen();
 		if (!isAlive()) {
 			onDeath();
-			UpdateKillfeedEvent killfeedEvent{};
-			killfeedEvent.victimId = m_data.clientId;
-			killfeedEvent.killerId = sourceID;
-			killfeedEvent.weapon = damageType;
 
-			killfeedEvent.dispatch();
+			ObjectMessage killfeedMessage = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::AddKillfeed, NetworkMessageDestination::All);
+			killfeedMessage << m_data.clientId << sourceID << damageType;
+			killfeedMessage.send();
 		}
 	}
 	else
