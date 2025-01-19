@@ -28,7 +28,8 @@ enum class PlayerStateMessage {
 	JetpackThruster,
 	JetpackDash,
 	// Deposit
-	Deposit
+	Deposit,
+	AddKillfeed,
 };
 
 struct UpdateEnemyData {
