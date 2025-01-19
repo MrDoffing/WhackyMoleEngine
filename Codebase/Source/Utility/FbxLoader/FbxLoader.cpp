@@ -78,11 +78,11 @@ void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
 	FbxMesh* mesh = node->GetMesh();
 	if (mesh) //If node has a mesh
 	{
-
 		//----------------- Variables ------------------------------------------------------------------------
 		Mesh::Vertex currentVertex;
 		Mesh::Material currentMaterial;
 		fbxsdk::FbxVector4* positionsVector;
+		fbxsdk::FbxArray<fbxsdk::FbxVector4> normalsVector;
 		fbxsdk::FbxGeometryElementNormal* elementNormal;
 		fbxsdk::FbxGeometryElementUV* elementUV;
 		fbxsdk::FbxGeometryElementMaterial* elementMaterial;
@@ -90,12 +90,16 @@ void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
 
 		//Parse the data from the fbx 
 		positionsVector = mesh->GetControlPoints(); ////This is vertex xyz coordinates
-		elementNormal = mesh->GetElementNormal();
+		mesh->GetPolygonVertexNormals(normalsVector);
+		//elementNormal = mesh->GetElementNormal(); //Get normals like this if MappingInformationType: "ByPolygonVertex" ReferenceInformationType: "Direct"
 		elementUV = mesh->GetElementUV();
 		elementMaterial = mesh->GetElementMaterial();
 
+
 		//Get indices for vertex positions
 		int* indices = mesh->GetPolygonVertices();
+		fbxsdk::FbxLayerElementArrayTemplate<int>* normalIndices;
+		mesh->GetNormalsIndices(&normalIndices);
 		int nrOfPolygons = mesh->GetPolygonCount();
 		int nrOfIndices = nrOfPolygons * 3;
 		XMMesh->setMappingSize(mesh->GetControlPointsCount());
@@ -112,7 +116,7 @@ void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
 
 			//set vertex buffer (position, normal, UV)
 			currentVertex.position = getXMFLOAT3(&positionsVector[indices[i]]);
-			currentVertex.normal = getXMFLOAT3ref(elementNormal->GetDirectArray().GetAt(i));
+			currentVertex.normal = getXMFLOAT3(&normalsVector[i]); //getXMFLOAT3ref(elementNormal->GetDirectArray().GetAt(i)); //Get normals like this if MappingInformationType: "ByPolygonVertex" ReferenceInformationType: "Direct"
 			if (elementUV)
 			{
 				int UVIndex = elementUV->GetIndexArray().GetAt(i);
