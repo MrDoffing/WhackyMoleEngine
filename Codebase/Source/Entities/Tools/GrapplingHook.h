@@ -86,6 +86,7 @@ private:
 	// Sound
 	SoundEntity m_hookShootSound;
 	SoundEntity m_hookHitSound;
+	SoundEntity m_hookRelease;
 	SoundEntity m_hookFly;
 	Sound m_reelInSound;
 
