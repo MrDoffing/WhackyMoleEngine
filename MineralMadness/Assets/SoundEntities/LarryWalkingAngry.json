@@ -27,7 +27,7 @@
 		{
 			"pitch" : 1.0,
 			"sound" : "Larry_walking_angry_loop",
-			"volume" : 1.0
+			"volume" : 4.0
 		}
 	],
 	"timeOffset" : 0.0
