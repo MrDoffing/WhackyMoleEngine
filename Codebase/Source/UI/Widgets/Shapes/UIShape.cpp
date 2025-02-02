@@ -23,6 +23,8 @@ bool UIShape::checkMouseIntersection()
 {
 	if (!isVisible())
 		return false;
+	if (IO::get()->getMouseMode() != DirectX::Mouse::Mode::MODE_ABSOLUTE)
+		return false; // wrong mouse mode
 	if (m_pathGeometry == nullptr)
 		return false;
 	float2 relativeMP = UIComponent::getRelativeMousePosition();

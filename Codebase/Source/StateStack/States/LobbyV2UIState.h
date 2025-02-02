@@ -19,6 +19,8 @@ private:
 
 	std::shared_ptr<UIGroup> m_UIRoot;
 
+	std::shared_ptr<UILobbyButton> m_UIReadyButton;
+
 	struct ColorPickerShard {
 		std::shared_ptr<UIGroup> shardGroup;
 		std::shared_ptr<UIGroup> partGroup;
@@ -45,12 +47,13 @@ private:
 
 	struct PlayerUI {
 		std::shared_ptr<UIGroup> group;
+		std::shared_ptr<UIRectangle> cellBoundingArea;
+		std::shared_ptr<UIRectangle> colorRectangle;
 		std::shared_ptr<UIRectangle> checkboxRectangle;
 		std::shared_ptr<Image> checkboxIcon;
-		std::shared_ptr<UIEllipse> colorEllipse;
 		std::shared_ptr<Text> nameText;
-		std::shared_ptr<UIGroup> addBotButtonGroup;
-		std::shared_ptr<UIRectangle> addBotButtonBoundingBox;
+		std::shared_ptr<UILobbyButton> addBotButton;
+		std::shared_ptr<UILobbyButton> kickButton;
 		enum class State {
 			Ready,
 			Choosing,
@@ -66,7 +69,7 @@ private:
 				checkboxRectangle->getOutlineBrush().setSolidColor(UIPalette::White);
 				checkboxIcon->load(L"lobby_player_state_ready.png"); // only loads if new image
 				checkboxIcon->setVisibility(true);
-				colorEllipse->setVisibility(true);
+				colorRectangle->setVisibility(true);
 				nameText->setVisibility(true);
 				break;
 			case LobbyV2UIState::PlayerUI::State::Choosing:
@@ -74,7 +77,7 @@ private:
 				checkboxRectangle->getOutlineBrush().setSolidColor(UIPalette::White);
 				checkboxIcon->load(L"lobby_player_state_not_ready.png"); // only loads if new image
 				checkboxIcon->setVisibility(true);
-				colorEllipse->setVisibility(true);
+				colorRectangle->setVisibility(true);
 				nameText->setVisibility(true);
 				break;
 			case LobbyV2UIState::PlayerUI::State::NotReady:
@@ -82,7 +85,7 @@ private:
 				checkboxRectangle->getOutlineBrush().setSolidColor(UIPalette::White);
 				checkboxIcon->load(L"lobby_player_state_not_ready.png"); // only loads if new image
 				checkboxIcon->setVisibility(true);
-				colorEllipse->setVisibility(true);
+				colorRectangle->setVisibility(true);
 				nameText->setVisibility(true);
 				break;
 			case LobbyV2UIState::PlayerUI::State::Bot:
@@ -90,26 +93,33 @@ private:
 				checkboxRectangle->getOutlineBrush().setSolidColor(UIPalette::White);
 				checkboxIcon->load(L"lobby_player_state_bot.png"); // only loads if new image
 				checkboxIcon->setVisibility(true);
-				colorEllipse->setVisibility(true);
+				colorRectangle->setVisibility(true);
 				nameText->setVisibility(true);
 				break;
 			case LobbyV2UIState::PlayerUI::State::Empty:
 				checkboxRectangle->setSolidFillColor(Color(0x2b212a, 1.f));
 				checkboxRectangle->getOutlineBrush().setSolidColor(Color(0x7f708a, 1.f));
 				checkboxIcon->setVisibility(false);
-				colorEllipse->setVisibility(false);
+				colorRectangle->setVisibility(false);
 				nameText->setVisibility(false);
 				break;
 			}
 		}
 		void setColor(ShapeLib::Mineral::ColorType colorType) {
-			colorEllipse->setSolidFillColor(ShapeLib::Mineral::getPartColor(colorType, ShapeLib::Mineral::PartType::Right));
-			colorEllipse->getOutlineBrush().setSolidColor(ShapeLib::Mineral::getPartColor(colorType, ShapeLib::Mineral::PartType::Top));
+			Color col1 = ShapeLib::Mineral::getPartColor(colorType, ShapeLib::Mineral::PartType::Right);
+			Color col2 = ShapeLib::Mineral::getPartColor(colorType, ShapeLib::Mineral::PartType::Left);
+			Color col3 = ShapeLib::Mineral::getPartColor(colorType, ShapeLib::Mineral::PartType::Top);
+			D2D1_RECT_F rect = colorRectangle->getLocalRect();
+			colorRectangle->getFillBrush().createLinearGradient(float2(rect.left, rect.top), float2(rect.left, rect.bottom), {
+				D2D1::GradientStop(0.0f, D2D1::ColorF(col1.m_color, col1.m_opacity)),
+				D2D1::GradientStop(0.5f, D2D1::ColorF(col2.m_color, col2.m_opacity)),
+				D2D1::GradientStop(1.0f, D2D1::ColorF(col3.m_color, col3.m_opacity)),
+				});
 		}
-		void setColor(float3 color) {
-			colorEllipse->setSolidFillColor(Color(color, 1.f));
-			colorEllipse->getOutlineBrush().setSolidColor(UIPalette::White);
-		}
+		//void setColor(float3 color) {
+		//	colorRectangle->setSolidFillColor(Color(color, 1.f));
+		//	colorRectangle->getOutlineBrush().setSolidColor(UIPalette::White);
+		//}
 	};
 	std::array<PlayerUI, MAX_PLAYERS_LOBBY> m_playerUIs;
 
@@ -128,10 +138,12 @@ private:
 	struct ToolListComponents {
 		std::shared_ptr<UIRectangle> boundingArea;
 		std::shared_ptr<UIRectangle> highlight;
+		Color highlightColor;
 		std::shared_ptr<Image> icon;
 	};
 	// Damage tool components
 	struct DamageToolDescription {
+		ExplosionToolType type;
 		std::string name;
 		std::string iconName;
 		std::string description;
@@ -153,12 +165,12 @@ private:
 	std::vector<DamageToolDescription> m_damageToolDescriptions;
 	std::vector<ToolListComponents> m_damageTools_listComponents;
 	DamageToolDescComponents m_damageTools_descComponents;
-	size_t m_damageToolSelected = 0;
 	size_t m_damageToolVisible = -1;
 	void setVisibleDamageTool(size_t index);
 
 	// Movement tool components
 	struct MovementToolDescription {
+		MovementToolType type;
 		std::string name;
 		std::string iconName;
 		std::string description;
@@ -172,12 +184,12 @@ private:
 	std::vector<MovementToolDescription> m_movementToolDescriptions;
 	std::vector<ToolListComponents> m_movementTools_listComponents;
 	MovementToolDescComponents m_movementTools_descComponents;
-	size_t m_movementToolSelected = 0;
 	size_t m_movementToolVisible = -1;
 	void setVisibleMovementTool(size_t index);
 
 	// Melee tool components
 	struct MeleeToolDescription {
+		MeleeToolType type;
 		std::string name;
 		std::string iconName;
 		std::string description;
@@ -196,7 +208,6 @@ private:
 	std::vector<MeleeToolDescription> m_meleeToolDescriptions;
 	std::vector<ToolListComponents> m_meleeTools_listComponents;
 	MeleeToolDescComponents m_meleeTools_descComponents;
-	size_t m_meleeToolSelected = 0;
 	size_t m_meleeToolVisible = -1;
 	void setVisibleMeleeTool(size_t index);
 
