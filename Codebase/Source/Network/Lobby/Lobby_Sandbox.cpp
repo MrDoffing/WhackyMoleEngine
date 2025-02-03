@@ -34,7 +34,16 @@ void Lobby_Sandbox::createLobby(const LobbyCreationInfo& lobbyCreationInfo)
 
 void Lobby_Sandbox::leaveLobby()
 {
+	clear();
+}
+
+void Lobby_Sandbox::clear()
+{
 	m_lobbyCreated = false;
+	m_lobbyPlayers.clear();
+	m_botPlayers.clear();
+	m_activeLobbyCreationInfo = LobbyCreationInfo();
+	m_lobbySettings = LobbySettings();
 }
 
 std::string Lobby_Sandbox::getLobbyName() const

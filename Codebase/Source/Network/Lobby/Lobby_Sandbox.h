@@ -12,6 +12,9 @@ private:
 	LobbyCreationInfo m_activeLobbyCreationInfo;
 	LobbySettings m_lobbySettings;
 
+private:
+	void clear();
+
 public:
 	std::string getLobbyName() const override;
 	LobbyState getLobbyState() const override;
