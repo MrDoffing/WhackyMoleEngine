@@ -5,9 +5,9 @@
 	"items" : 
 	[
 		{
-			"pitch" : 1.0,
-			"sound" : "closeDeposit",
-			"volume" : 1.0
+			"pitch" : 0.94999998807907104,
+			"sound" : "swing_01",
+			"volume" : 5.0
 		}
 	],
 	"timeOffset" : 0.0

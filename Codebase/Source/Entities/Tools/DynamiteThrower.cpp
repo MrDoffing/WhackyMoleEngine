@@ -75,6 +75,8 @@ void DynamiteThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite)
 	heldDynamitePtr->setRotation(getRotation());
 	heldDynamitePtr->setPosition(dynamitePos);
 	heldDynamitePtr->addForce(throwVec * 500.0f);
+	m_throwSound.setPosition(dynamitePos);
+	m_throwSound.play();
 
 	// Start throw cooldown
 	m_throwTimer = m_throwCooldown;
@@ -187,6 +189,8 @@ DynamiteThrower::DynamiteThrower()
 	: ExplosionTool(ExplosionToolType::Dynamite)
 {
 	m_heldDynamiteInstanceID = createDynamite();
+
+	m_throwSound.setSound("bombThrow");
 
 	// update loadout quick view with info
 	SupplyLoadoutQuickViewEvent event;

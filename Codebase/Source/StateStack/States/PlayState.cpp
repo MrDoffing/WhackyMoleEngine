@@ -163,7 +163,6 @@ void PlayState::onEvent(const Event* e)
 	else if (UpdateKillfeedEvent::getEventID() == id)
 	{
 		const UpdateKillfeedEvent* v = static_cast<const UpdateKillfeedEvent*>(e);
-		Killfeed::KillFeedInput input;
 		const auto& playerStates = *m_sceneManager->getScene().getGameObjects<PlayerState>();
 
 		const auto victimIter = std::ranges::find(playerStates, v->victimId, &PlayerState::getClientId);
@@ -176,6 +175,7 @@ void PlayState::onEvent(const Event* e)
 		const auto& victimData = (*victimIter)->getData();
 		const auto& killerData = (*killerIter)->getData();
 
+		Killfeed::KillFeedInput input;
 		input.murderName = killerData.name;
 		if (v->weapon == NetShared::DamageType::Bug)
 			input.murderName = L"";
