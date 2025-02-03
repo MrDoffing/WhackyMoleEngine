@@ -352,12 +352,12 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 	m_UIRoot->addChild(m_backButton);
 
 	{ // Cam orbit hitbox
+		// Note: translation is set in update
 		std::shared_ptr<UIEllipse> camOrbitHitbox = std::make_shared<UIEllipse>(GridPosition(float2(0, 0), float2(screenSize.x * 0.30f, screenSize.y * 0.70f), HorAlign::Center, VerAlign::Center));
-		camOrbitHitbox->setTranslation(screenSize.x * 0.77f, screenSize.y * 0.55f);
 		m_UIRoot->addChild(camOrbitHitbox);
 		m_camOrbitHitbox = camOrbitHitbox;
-		//camOrbitHitbox->setSolidFillColor(Color(float3::One, 0.25f)); // DEBUG show hitbox
 		camOrbitHitbox->setSolidFillColor(UIPalette::Transparent);
+		//camOrbitHitbox->setSolidFillColor(Color(float3::One, 0.25f)); // DEBUG show hitbox
 	}
 
 	// Used to create new local scope parents
@@ -1734,6 +1734,15 @@ void LobbyV2UIState::update(double dt)
 		const std::shared_ptr<AnimationObject>& obj = objects[0];
 		float4x4 orbitRotation = float4x4::CreateRotationY(m_camOrbit);
 		obj->lookTo(float3::TransformNormal(float3(0, 0, 1), orbitRotation));
+	}
+
+	{ // update mole hitbox screen position
+		const float3 focusWorldPoint(0, 0.2f, 0); // center of mole
+		float4 homogeneousSpace = float4::Transform(float4(focusWorldPoint.x, focusWorldPoint.y, focusWorldPoint.z, 1), camera.getPerspectiveMatrix());
+		homogeneousSpace = homogeneousSpace / homogeneousSpace.w; // perspective divide
+		const float2 screenSpaceCoords = float2(homogeneousSpace.x * 0.5 + 0.5f, 1.f - (homogeneousSpace.y * 0.5f + 0.5f)); // homogeneous space to screen space
+		const float2 screenSpacePos = screenSpaceCoords * screenSize;
+		m_camOrbitHitbox->setTranslation(screenSpacePos);
 	}
 }
 
