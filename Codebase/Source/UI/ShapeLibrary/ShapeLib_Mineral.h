@@ -78,8 +78,8 @@ namespace ShapeLib::Mineral {
 		std::array{ Color(0xda7ac8), Color(0x9352b3), Color(0x8970c3) }, // Purple
 		std::array{ Color(0xffa1ba), Color(0xff4e8a), Color(0xff8cd3) }, // Pink
 		std::array{ Color(0xe94931), Color(0xb22334), Color(0xe02f51) }, // Red
-		std::array{ Color(0xf2ad26), Color(0xfb821d), Color(0xf45924) }, // Orange
-		std::array{ Color(0xf0e775), Color(0xf9c22b), Color(0xf9962b) }, // Yellow
+		std::array{ Color(0xf2ad26), Color(0xf45924), Color(0xfb821d) }, // Orange
+		std::array{ Color(0xf0e775), Color(0xf9962b), Color(0xf9c22b) }, // Yellow
 		std::array{ Color(0xc5e045), Color(0x71b234), Color(0x7dcd56) }, // LightGreen
 		std::array{ Color(0x39cf8b), Color(0x296a38), Color(0x5ba648) }, // DarkGreen
 		std::array{ Color(0x9aebfa), Color(0x44bfd1), Color(0x52e4c0) }, // LightBlue
