@@ -54,6 +54,10 @@ private:
 		std::shared_ptr<Text> nameText;
 		std::shared_ptr<UILobbyButton> addBotButton;
 		std::shared_ptr<UILobbyButton> kickButton;
+		std::shared_ptr<UIGroup> loadoutSetGroup;
+		std::shared_ptr<Image> loadoutDamageIcon;
+		std::shared_ptr<Image> loadoutMovementIcon;
+		std::shared_ptr<Image> loadoutMeleeIcon;
 		enum class State {
 			Ready,
 			Choosing,

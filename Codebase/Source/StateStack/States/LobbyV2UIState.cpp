@@ -367,6 +367,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 		return group;
 		};
 
+	// Debug: Quick and dirty way of rendering a rect
 	auto visualizeRect = [](std::shared_ptr<UIGroup>& parent, D2D1_RECT_F rect, Color color) {
 		std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(rect));
 		parent->addChild(node);
@@ -681,6 +682,61 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						node->init();
 						cellGroup->addChild(node);
 						playerUI.kickButton = node;
+					}
+					{ // loadout set
+						std::shared_ptr<UIGroup> loadoutGroup = fNewParentScope(cellGroup);
+						playerUI.loadoutSetGroup = loadoutGroup;
+						loadoutGroup->setVisibility(false);
+						D2D1_RECT_F loadoutItemRect = moveRect(D2D1::RectF(-checkboxSize.x / 2, -checkboxSize.y / 2, checkboxSize.x / 2, checkboxSize.y / 2), float2(cellRect.right, (cellRect.top + cellRect.bottom) / 2));
+						float itemStepOffset = 10;
+						{ // Damage tool
+							D2D1_RECT_F itemRect = moveRect(loadoutItemRect, float2(checkboxSize.x / 2 + (-checkboxSize.x - itemStepOffset) * 3, 0));
+							{ // Background
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								loadoutGroup->addChild(node);
+								node->setSolidFillColor(UIPalette::V2::DarkPurple);
+								node->setSolidOutline(UIPalette::V2::White, 3.f);
+								node->setRoundness(2.f);
+							}
+							{ // Icon
+								std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(insetRect(itemRect, 5.f)));
+								loadoutGroup->addChild(node);
+								playerUI.loadoutDamageIcon = node;
+								node->load(L"lobby_player_state_undecided.png");
+							}
+						}
+						{ // Movement tool
+							D2D1_RECT_F itemRect = moveRect(loadoutItemRect, float2(checkboxSize.x / 2 + (-checkboxSize.x - itemStepOffset) * 2, 0));
+							{ // Background
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								loadoutGroup->addChild(node);
+								node->setSolidFillColor(UIPalette::V2::DarkPurple);
+								node->setSolidOutline(UIPalette::V2::White, 3.f);
+								node->setRoundness(2.f);
+							}
+							{ // Icon
+								std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(insetRect(itemRect, 5.f)));
+								loadoutGroup->addChild(node);
+								playerUI.loadoutMovementIcon = node;
+								node->load(L"lobby_player_state_undecided.png");
+							}
+						}
+						{ // Melee tool
+							D2D1_RECT_F itemRect = moveRect(loadoutItemRect, float2(checkboxSize.x / 2 + (-checkboxSize.x - itemStepOffset) * 1, 0));
+							{ // Background
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								loadoutGroup->addChild(node);
+								node->setSolidFillColor(UIPalette::V2::DarkPurple);
+								node->setSolidOutline(UIPalette::V2::White, 3.f);
+								node->setRoundness(2.f);
+							}
+							{ // Icon
+								std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(insetRect(itemRect, 5.f)));
+								loadoutGroup->addChild(node);
+								playerUI.loadoutMeleeIcon = node;
+								node->load(L"lobby_player_state_undecided.png");
+							}
+						}
 					}
 				}
 			}
@@ -1393,6 +1449,7 @@ void LobbyV2UIState::update(double dt)
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
 	const bool localPlayerIsLobbyOwner = (lobbyCom.getLobbyOwner() == Network::getInstance()->getSteamId());
+	PlayerLoadoutInfo& loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
 
 	float2 screenSize((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 
@@ -1502,6 +1559,27 @@ void LobbyV2UIState::update(double dt)
 			playerUI.setColor((ShapeLib::Mineral::ColorType)playerInfo.m_teamIndex);
 			if (playerUI.nameText->getText() != playerInfo.m_name)
 				playerUI.nameText->setText(wstr2str(playerInfo.m_name));
+			playerUI.loadoutSetGroup->setVisibility(isLocalPlayer);
+			if (isLocalPlayer) {
+				{ // update damage tool icon
+					auto iterTool = std::find_if(m_damageToolDescriptions.begin(), m_damageToolDescriptions.end(), [&](const DamageToolDescription& desc) {
+						return desc.type == loadoutInfo.m_explosionToolType;
+						});
+					playerUI.loadoutDamageIcon->load(iterTool == m_damageToolDescriptions.end() ? L"lobby_player_state_undecided.png" : str2wstr(iterTool->iconName));
+				}
+				{ // update movement tool icon
+					auto iterTool = std::find_if(m_movementToolDescriptions.begin(), m_movementToolDescriptions.end(), [&](const MovementToolDescription& desc) {
+						return desc.type == loadoutInfo.m_movementToolType;
+						});
+					playerUI.loadoutMovementIcon->load(iterTool == m_movementToolDescriptions.end() ? L"lobby_player_state_undecided.png" : str2wstr(iterTool->iconName));
+				}
+				{ // update melee tool icon
+					auto iterTool = std::find_if(m_meleeToolDescriptions.begin(), m_meleeToolDescriptions.end(), [&](const MeleeToolDescription& desc) {
+						return desc.type == loadoutInfo.m_meleeToolType;
+						});
+					playerUI.loadoutMeleeIcon->load(iterTool == m_meleeToolDescriptions.end() ? L"lobby_player_state_undecided.png" : str2wstr(iterTool->iconName));
+				}
+			}
 			// Kick button behaviour
 			if (localPlayerIsLobbyOwner) // only lobby owner can kick
 			{
@@ -1534,11 +1612,9 @@ void LobbyV2UIState::update(double dt)
 		}
 	}
 
-	PlayerLoadoutInfo& info = Network::getInstance()->getPlayerLoadoutInfo();
-
 	if (m_activeSetupTab == SetupTabs::Damage) { // Damage tool list interaction
 		auto iterTool = std::find_if(m_damageToolDescriptions.begin(), m_damageToolDescriptions.end(), [&](const DamageToolDescription& desc) {
-			return desc.type == info.m_explosionToolType;
+			return desc.type == loadoutInfo.m_explosionToolType;
 			});
 		const size_t damageToolSelected = (iterTool == m_damageToolDescriptions.end() ? 0 : iterTool - m_damageToolDescriptions.begin());
 
@@ -1554,7 +1630,7 @@ void LobbyV2UIState::update(double dt)
 				setVisibleDamageTool(i);
 			}
 			if (isHovering && IO::mousePressed(IO::LEFT)) {
-				info.m_explosionToolType = description.type;
+				loadoutInfo.m_explosionToolType = description.type;
 			}
 			const Color defaultColor = Color(0x6b6478, 1.f);
 			const Color selectedColor = Color(0xf79617, 1.f);
@@ -1568,7 +1644,7 @@ void LobbyV2UIState::update(double dt)
 
 	if (m_activeSetupTab == SetupTabs::Movement) { // Movement tool list interaction
 		auto iterTool = std::find_if(m_movementToolDescriptions.begin(), m_movementToolDescriptions.end(), [&](const MovementToolDescription& desc) {
-			return desc.type == info.m_movementToolType;
+			return desc.type == loadoutInfo.m_movementToolType;
 			});
 		const size_t movementToolSelected = (iterTool == m_movementToolDescriptions.end() ? 0 : iterTool - m_movementToolDescriptions.begin());
 
@@ -1584,7 +1660,7 @@ void LobbyV2UIState::update(double dt)
 				setVisibleMovementTool(i);
 			}
 			if (isHovering && IO::mousePressed(IO::LEFT)) {
-				info.m_movementToolType = description.type;
+				loadoutInfo.m_movementToolType = description.type;
 			}
 			const Color defaultColor = Color(0x6b6478, 1.f);
 			const Color selectedColor = Color(0xf79617, 1.f);
@@ -1598,7 +1674,7 @@ void LobbyV2UIState::update(double dt)
 
 	if (m_activeSetupTab == SetupTabs::Melee) { // Melee tool list interaction
 		auto iterTool = std::find_if(m_meleeToolDescriptions.begin(), m_meleeToolDescriptions.end(), [&](const MeleeToolDescription& desc) {
-			return desc.type == info.m_meleeToolType;
+			return desc.type == loadoutInfo.m_meleeToolType;
 			});
 		const size_t meleeToolSelected = (iterTool == m_meleeToolDescriptions.end() ? 0 : iterTool - m_meleeToolDescriptions.begin());
 
@@ -1614,7 +1690,7 @@ void LobbyV2UIState::update(double dt)
 				setVisibleMeleeTool(i);
 			}
 			if (isHovering && IO::mousePressed(IO::LEFT)) {
-				info.m_meleeToolType = description.type;
+				loadoutInfo.m_meleeToolType = description.type;
 			}
 			const Color defaultColor = Color(0x6b6478, 1.f);
 			const Color selectedColor = Color(0xf79617, 1.f);
