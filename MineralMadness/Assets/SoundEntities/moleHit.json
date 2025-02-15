@@ -25,7 +25,7 @@
 				"min" : 0.94999998807907104
 			},
 			"sound" : "mole_hit_1",
-			"volume" : 4.0
+			"volume" : 2.0
 		},
 		{
 			"pitch" : 
@@ -34,7 +34,7 @@
 				"min" : 0.94999998807907104
 			},
 			"sound" : "mole_hit_2",
-			"volume" : 4.0
+			"volume" : 2.0
 		},
 		{
 			"pitch" : 
@@ -43,7 +43,7 @@
 				"min" : 0.94999998807907104
 			},
 			"sound" : "mole_hit_3",
-			"volume" : 4.0
+			"volume" : 2.0
 		},
 		{
 			"pitch" : 
@@ -52,7 +52,7 @@
 				"min" : 0.94999998807907104
 			},
 			"sound" : "mole_hit_4",
-			"volume" : 4.0
+			"volume" : 2.0
 		}
 	],
 	"timeOffset" : 0.0
