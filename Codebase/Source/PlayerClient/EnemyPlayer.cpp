@@ -123,6 +123,7 @@ EnemyPlayer::EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 po
 	setTeammate(isTeammate);
 
 	m_takeDamageSound.setSound("takeDamage");
+	m_hitSound.setSound("moleHit");
 	m_deathSound.setSound("death");
 }
 
@@ -479,6 +480,8 @@ void EnemyPlayer::onHealthChanged(float previousHealth)
 
 		m_takeDamageSound.setPosition(getPosition());
 		m_takeDamageSound.play();
+		m_hitSound.setPosition(getPosition());
+		m_hitSound.play();
 
 		//Take damage animation // m_currentAnimation does not get set in playerClient
 		NetShared::AnimationEvent animation;

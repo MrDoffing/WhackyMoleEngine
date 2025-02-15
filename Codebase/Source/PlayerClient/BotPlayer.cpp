@@ -1282,6 +1282,7 @@ void BotPlayer::onInitilization()
 
 	// Sounds
 	m_takeDamageSound.setSound("takeDamage");
+	m_hitSound.setSound("moleHit");
 	m_deathSound.setSound("death");
 }
 
@@ -1554,8 +1555,10 @@ void BotPlayer::onHealthChanged(float previousHealth)
 
 		if (isAlive())
 		{
-			m_takeDamageSound.setPosition(getBodyPosition());
-			m_takeDamageSound.play();
+			//m_takeDamageSound.setPosition(getBodyPosition());
+			//m_takeDamageSound.play();
+			m_hitSound.setPosition(getPosition());
+			m_hitSound.play();
 			setAnimation(NetShared::AnimationEvent::AnimationType::TakeDamage, false);
 			m_waitForAnimation = true;
 

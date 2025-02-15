@@ -41,6 +41,7 @@ private:
 
 	// Sounds
 	SoundEntity m_takeDamageSound;
+	SoundEntity m_hitSound;
 	SoundEntity m_deathSound;
 
 	// MineralBag
