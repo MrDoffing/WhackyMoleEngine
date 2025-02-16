@@ -51,7 +51,7 @@ void ShovelTool::_update(double dt)
 
 			if (anyHits)
 			{
-				m_sound_hit.play();
+				//m_sound_hit.play();
 			}
 			else
 			{

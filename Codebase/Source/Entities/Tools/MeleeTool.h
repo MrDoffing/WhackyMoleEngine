@@ -32,6 +32,9 @@ private:
 	SoundEntity m_sound_hitmarker;
 	SoundEntity m_sound_hitIndestructable;
 
+	SoundEntity m_sound_hit_hard;
+	SoundEntity m_sound_hit_soft;
+
 	// Particles
 	std::shared_ptr<ParticleSystem> m_diggingParticles;
 
