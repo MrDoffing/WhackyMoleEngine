@@ -31,8 +31,8 @@ public:
 	// Will fade in the volume of the sound over a specified time. The sounds needs to be
 	// playing or paused for the fade in to take effect.
 	void fadeIn(double time);
-	// Will fade out the volume of the sound over a specified time. The sounds needs to be
-	// playing or paused for the fade out to take effect.
+	// Will fade out the volume of the sound over a specified time. The sounds will stop once 
+	// the time reaches zero.
 	void fadeOut(double time);
 
 	// This function sets an offset from 0 which defines the time (in seconds) where the audio 

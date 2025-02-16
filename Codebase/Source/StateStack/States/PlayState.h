@@ -115,6 +115,9 @@ private:
 	// Objective
 	std::unique_ptr<Text> m_objectiveText;
 
+	// Loading Music
+	Sound m_loadingMusic;
+
 	// Loadout Quick View UI
 	std::unique_ptr<LoadoutQuickViewUI> m_loadoutQuickViewUI;
 
