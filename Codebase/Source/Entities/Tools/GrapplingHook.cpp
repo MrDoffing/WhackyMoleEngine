@@ -98,6 +98,8 @@ void GrapplingHook::retractHook()
 	float hookAnimDuration = remainingHookDist / abs(m_hookRetractSpeed);
 	m_hookAnim.setAnimation(HookAnimId::Return, 1.f / hookAnimDuration);
 
+	m_hookRelease.setPosition(this->getPosition());
+	m_hookRelease.play();
 	m_hookFly.setPosition(this->getPosition());
 	m_hookFly.play();
 }
@@ -440,6 +442,7 @@ GrapplingHook::GrapplingHook(CharacterController* controller)
 
 	m_hookShootSound.setSound("hookShoot");
 	m_hookHitSound.setSound("hookHit");
+	m_hookRelease.setSound("hookRelease");
 	m_hookFly.setSound("hookFly");
 	m_reelInSound.setSound("grapple_reel");
 	m_reelInSound.setSoundAttenuation(exponentialAttenuation, 0.65f, 0.0f);

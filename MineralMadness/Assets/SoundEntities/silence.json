@@ -1,0 +1,14 @@
+{
+	"culling" : null,
+	"effect" : null,
+	"isLooping" : false,
+	"items" : 
+	[
+		{
+			"pitch" : 1.0,
+			"sound" : "silence",
+			"volume" : 0.0
+		}
+	],
+	"timeOffset" : 0.0
+}

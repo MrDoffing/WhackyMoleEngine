@@ -536,6 +536,10 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_UIPowerupSlots->setIsRootParent();
 	//m_UIPowerupSlots->setSkew(float2(0.f, 5.f));
 
+	// Music
+	m_loadingMusic.setSound("LoadingScreenMusic", SoundType::Music);
+	m_loadingMusic.setEffects(false);
+
 	m_healingFlash.setHealing(true);
 	m_healingFlash.setVisibility(false);
 
@@ -565,6 +569,9 @@ PlayState::~PlayState()
 
 void PlayState::init()
 {
+	m_loadingMusic.play();
+	m_loadingMusic.fadeIn(2.0f);
+
 	m_gameWon = false;
 }
 
@@ -659,6 +666,7 @@ void PlayState::update(double dt)
 				// disable loading screen
 				m_inLoadingScreen = false;
 				IO::get()->setMouseModeRelative();
+				m_loadingMusic.fadeOut(1.0f);
 			}
 
 			Profiler::start("SceneManager");
