@@ -226,7 +226,7 @@ void LobbyV2UIState::setVisibleMovementTool(size_t index)
 
 LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 {
-	float2 screenSize((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
+	float2 screenSize((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
 	m_backgroundTexture = TextureRepository::getInstance()->get("mine.png", false);
 
@@ -378,7 +378,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 	{
 		std::shared_ptr<UIGroup> parent = fNewParentScope(m_UIRoot);
 		parent->setIsRootParent(true);
-		parent->setTranslation(screenSize.x * 0.75f, 75.f);
+		parent->setTranslation(screenSize * float2(1920.f * 0.75f, 75.f) / float2(1920.f, 1080.f));
 		{ // button
 			float2 pos(0, 0);
 			float2 size(170.f, 48.f);
@@ -400,7 +400,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 	{
 		std::shared_ptr<UIGroup> parent = fNewParentScope(m_UIRoot);
 		parent->setIsRootParent(true);
-		parent->setTranslation(float2(screenSize.x, 0) + float2(-129.f - 60.f, 129.f + 60.f));
+		parent->setTranslation(screenSize * float2(1920.f - 129.f - 60.f, 129.f + 60.f) / float2(1920.f, 1080.f));
 		{ // Bounding Area
 			float radius = 300.f;
 			float2 pos(0, 0);
@@ -511,7 +511,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 	{ // lobby state
 		std::shared_ptr<UIGroup> parent = fNewParentScope(m_UIRoot);
 		parent->setIsRootParent(true);
-		parent->setTranslation(float2(600, 0) + float2(0, 75));
+		parent->setTranslation(screenSize * float2(600, 75) / float2(1920.f, 1080.f));
 
 		const float edgeIndent = 25.f;
 		const float outlineSize = 3.f;
@@ -745,7 +745,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 	{ // setup tabs
 		std::shared_ptr<UIGroup> parent = fNewParentScope(m_UIRoot);
 		parent->setIsRootParent(true);
-		parent->setTranslation(float2(600, 0) + float2(0, 1080 - 560 - 100));
+		parent->setTranslation(screenSize * float2(600, 1080 - 560 - 100) / float2(1920.f, 1080.f));
 		const float2 bodySize(1088, 560);
 		const float indent = 25.f;
 		const D2D1_RECT_F bodyRect = D2D1::RectF(-bodySize.x / 2, 0, bodySize.x / 2, bodySize.y);
@@ -1536,7 +1536,7 @@ void LobbyV2UIState::update(double dt)
 		}
 	}
 	LobbyPlayerInfo* localLobbyPlayerInfo = lobbyCom.getLobbyPlayer(Network::getInstance()->getSteamId());
-	if(localLobbyPlayerInfo) {
+	if (localLobbyPlayerInfo) {
 		int lobbyPlayerColor = (int)localLobbyPlayerInfo->m_playerColor;
 		if (lobbyPlayerColor != m_colorPicker_selected) {
 			m_colorPicker_selected = lobbyPlayerColor;

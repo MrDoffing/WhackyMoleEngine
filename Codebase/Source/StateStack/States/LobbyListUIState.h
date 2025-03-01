@@ -28,6 +28,8 @@ private:
 
 	std::vector<std::shared_ptr<LobbyListItem>> m_lobbyListItems;
 
+	std::shared_ptr<UIGroup> m_mainSection; // contains all UI for state
+
 	float2 m_serverListSectionPosition;
 	float2 m_serverListSectionSize;
 	std::shared_ptr<WindowPanel> m_serverListSection;

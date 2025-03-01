@@ -30,14 +30,14 @@ private:
 
 	// General UI components for the HUD
 	Cursor m_mouse;
-	Crosshair m_crosshair;
+	std::unique_ptr<Crosshair> m_crosshair;
 	std::unique_ptr<JetpackUI> m_jetpackUI;
 	std::unique_ptr<ScannerUI> m_scannerUI;
 
 	std::unique_ptr<Killfeed> m_killfeed;
 	std::unique_ptr<PlayerInformation> m_playerInformation;
 
-	PauseMenu m_pauseMenu;
+	std::shared_ptr<PauseMenu> m_pauseMenu;
 	bool m_inPauseMenu = false;
 	bool m_renderHud = true;
 
@@ -47,7 +47,7 @@ private:
 	std::unique_ptr<Text> m_powerUpText;
 
 	// Powerup slot UI
-	std::unique_ptr<PowerupSlots> m_UIPowerupSlots;
+	std::shared_ptr<PowerupSlots> m_UIPowerupSlots;
 
 	//Cooldown widgets ( not used )
 	//std::shared_ptr<Cooldown> m_bombCooldown;
@@ -92,28 +92,25 @@ private:
 	std::shared_ptr<UIGroup> m_controlWidgetGroup;
 
 	//HUD elements
-	std::shared_ptr<UIGroup> m_bottomRightGroup;
-	std::shared_ptr<Image> m_depositStation;
-	std::shared_ptr<Text> m_depositStationAmount;
-	std::shared_ptr<Image> m_minerals;
-	std::shared_ptr<Text> m_mineralsAmount;
+	std::shared_ptr<UIGroup> m_bottomRightGroupHUD;
 	std::shared_ptr<Healthbar> m_healthBar;
 	std::shared_ptr<DepositInfo> m_depositInfo;
 
 	//Larry warning
-	std::unique_ptr<SVGLoader> m_larryWarning;
+	std::shared_ptr<SVGLoader> m_larryWarning;
 	bool m_showLarryWarning = false;
 	double m_larryWarningSize = 1.0;
 	double m_larryWarningTimer = 0.0;
 
 	// Time limit
+	std::shared_ptr<UIGroup> m_topGroupHUD;
 	float m_timeLimit;
-	std::unique_ptr<Text> m_timeLimitText;
-	std::unique_ptr<SVGLoader> m_timeLimitIcon;
+	std::shared_ptr<Text> m_timeLimitText;
+	std::shared_ptr<SVGLoader> m_timeLimitIcon;
 	int m_timeIntervalCounter = 7;
 
 	// Objective
-	std::unique_ptr<Text> m_objectiveText;
+	std::shared_ptr<Text> m_objectiveText;
 
 	// Loadout Quick View UI
 	std::unique_ptr<LoadoutQuickViewUI> m_loadoutQuickViewUI;
@@ -163,7 +160,7 @@ private:
 	std::unique_ptr<Text> m_protocolText;
 
 	// Mineral hotspot notice
-	std::unique_ptr<HotspotEventNotice> m_hotspotNotice;
+	std::shared_ptr<HotspotEventNotice> m_hotspotNotice;
 
 	//Teams scoreboard
 	struct TeamEntry

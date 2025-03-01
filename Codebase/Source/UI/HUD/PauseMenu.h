@@ -4,9 +4,10 @@
 class PauseMenu
 {
 private:
-	std::unique_ptr<Button> m_settingsButton;
-	std::unique_ptr<Button> m_controlsButton;
-	std::unique_ptr<Button> m_exitButton;
+	std::shared_ptr<UIGroup> m_mainGroup;
+	std::shared_ptr<Button> m_settingsButton;
+	std::shared_ptr<Button> m_controlsButton;
+	std::shared_ptr<Button> m_exitButton;
 
 	int m_selectedButton = -1;
 	void updateHover();

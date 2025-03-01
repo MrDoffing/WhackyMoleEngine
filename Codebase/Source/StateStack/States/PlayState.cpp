@@ -121,7 +121,7 @@ void PlayState::onEvent(const Event* e)
 	else if (GrapplingCooldownEvent::getEventID() == id)
 	{
 		const GrapplingCooldownEvent* v = static_cast<const GrapplingCooldownEvent*>(e);
-		m_crosshair.updateFeedback(v->percentage);
+		m_crosshair->updateFeedback(v->percentage);
 		//if (!m_powerupEffectStateList[PowerupType::QuickGrapple].isActive())
 		//	m_grappleCooldown->updateCooldown(v->percentage);
 	}
@@ -129,12 +129,12 @@ void PlayState::onEvent(const Event* e)
 	{
 		const GrapplingChargeEvent* v = static_cast<const GrapplingChargeEvent*>(e);
 		//m_grappleCooldown->updateChargeFeedback(v->chargesRemaining);
-		m_crosshair.setGrappleCharges(v->chargesRemaining);
+		m_crosshair->setGrappleCharges(v->chargesRemaining);
 	}
 	else if (GrapplingReachabilityEvent::getEventID() == id)
 	{
 		const GrapplingReachabilityEvent* v = static_cast<const GrapplingReachabilityEvent*>(e);
-		m_crosshair.showCanReachFeedback(v->reachability);
+		m_crosshair->showCanReachFeedback(v->reachability);
 	}
 	else if (JetpackChargeEvent::getEventID() == id)
 	{
@@ -156,8 +156,8 @@ void PlayState::onEvent(const Event* e)
 	else if (RenderHitMarkerEvent::getEventID() == id)
 	{
 		const RenderHitMarkerEvent* v = static_cast<const RenderHitMarkerEvent*>(e);
-		m_crosshair.setCrosshairType(v->weapontype);
-		m_crosshair.resetHitmarker();
+		m_crosshair->setCrosshairType(v->weapontype);
+		m_crosshair->resetHitmarker();
 
 	}
 	else if (UpdateKillfeedEvent::getEventID() == id)
@@ -448,25 +448,35 @@ PlayState::PlayState() : StateItem("PlayState")
 	textHotspotSpawnNotice->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	textControlsFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 
+	// Crosshair
+	m_crosshair = std::make_unique<Crosshair>();
+	m_crosshair->setTranslation(screenSize / 2.f);
+	m_crosshair->setIsRootParent(true);
+
+	// Pause Menu
+	m_pauseMenu = std::make_shared<PauseMenu>();
 
 	// Bottom right corner of the HUD
-	constexpr float2 edgeOffset(25, 60);
-	constexpr float2 abilityStep(0, -(50 + 20));
-
-	m_bottomRightGroup = std::make_unique<UIGroup>();
-	m_bottomRightGroup->setTranslation(screenSize - edgeOffset);
-	m_bottomRightGroup->setIsRootParent();
+	m_bottomRightGroupHUD = std::make_unique<UIGroup>();
+	m_bottomRightGroupHUD->setTranslation(screenSize * float2(1920.f - 25.f, 1080.f - 60.f) / float2(1920.f, 1080.f));
+	m_bottomRightGroupHUD->setIsRootParent(true);
 
 	m_healthBar = std::make_shared<Healthbar>(GridPosition(float2(0, 0), float2(250.0f, 30.0f), HorAlign::Right, VerAlign::Center), 100.0f);
-	m_bottomRightGroup->addChild(m_healthBar);
+	m_healthBar->setSkew(0.0f, 5.0f);
+	m_bottomRightGroupHUD->addChild(m_healthBar);
 
+	// UI Powerup Slots
+	m_UIPowerupSlots = std::make_shared<PowerupSlots>();
+	m_UIPowerupSlots->setTranslation(-405.f, -15.f);
+	m_bottomRightGroupHUD->addChild(m_UIPowerupSlots);
+	//m_UIPowerupSlots->setSkew(float2(0.f, 5.f));
 
 	{ // Control Widget Group
 		const float2 screenEdgeOffset(0, -70);
 		m_controlWidgetGroup = std::make_shared<UIGroup>();
 		m_controlWidgetGroup->setTranslation(screenEdgeOffset);
 	}
-	m_bottomRightGroup->addChild(m_controlWidgetGroup);
+	m_bottomRightGroupHUD->addChild(m_controlWidgetGroup);
 
 	// Texts describing controls
 	constexpr float2 testStep = float2(-50 - 20, 0);
@@ -477,35 +487,52 @@ PlayState::PlayState() : StateItem("PlayState")
 	addControlWidget(L"scan.svg", Controls::SCAN);
 	addControlWidget(L"weapon_switch_icon.svg", Controls::INTERACT);
 
-	// Set skew of all bottom right elements
-	m_healthBar->setSkew(0.0f, 5.0f);
-
 	// Bottom left corner of the HUD
-	m_playerInformation = std::make_unique<PlayerInformation>(GridPosition(GRID_X::X1, GRID_Y::Y1, 300.0f, 100.0f, GRID_POSITION_TYPE::BOTTOM_LEFT));
+	m_playerInformation = std::make_unique<PlayerInformation>(GridPosition(float2::Zero, float2(300, 100), HorAlign::Left, VerAlign::Bottom));
+	m_playerInformation->setTranslation(screenSize * float2(24.f, 1080.f - 24.f) / float2(1920.f, 1080.f));
+	//m_playerInformation->setTranslation(screenSize * 0.5f);
 	m_playerInformation->setSkew(0.0f, -5.0f);
+	m_playerInformation->setIsRootParent(true);
 
 	// Top of the HUD
-	m_timeLimitText = std::make_unique<Text>(GridPosition(GRID_X::X13, GRID_Y::Y1, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP), textTimeLimit, L"Time Left:");
-	m_timeLimitIcon = std::make_unique<SVGLoader>(GridPosition(GRID_X::X7, GRID_Y::Y1, 40.0f, 40.0f, GRID_POSITION_TYPE::TOP), L"time8_8.svg");
-	m_hotspotNotice = std::make_unique<HotspotEventNotice>(GridPosition(GRID_X::X10, GRID_Y::Y7, 800.0f, 80.0f, GRID_POSITION_TYPE::TOP), textHotspotSpawnNotice, L"A hotspot has spawned!");
-	m_objectiveText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y3, 250.0f, 50.0f, GRID_POSITION_TYPE::TOP), textObjective, L"Objective:");
-	m_depositInfo = std::make_unique<DepositInfo>();
-	m_larryWarning = std::make_unique<SVGLoader>(GridPosition(float2(), float2(80.0f, 80.0f)), L"LarryWarning.svg");
-	m_larryWarning->setTranslation(float2(screenSize.x / 2, 250));
+	m_topGroupHUD = std::make_shared<UIGroup>();
+	m_topGroupHUD->setTranslation(screenSize.x / 2.f, 0.f);
+	m_topGroupHUD->setIsRootParent(true);
+	m_timeLimitText = std::make_shared<Text>(GridPosition(float2(-45.f + 10.f, 24.f), float2(200.0f, 80.0f), HorAlign::Left, VerAlign::Top), textTimeLimit, L"Time Left:");
+	m_topGroupHUD->addChild(m_timeLimitText);
+	m_timeLimitIcon = std::make_shared<SVGLoader>(GridPosition(float2(-45.f - 10.f, 24.f), float2(40.0f, 40.0f), HorAlign::Right, VerAlign::Top), L"time8_8.svg");
+	m_topGroupHUD->addChild(m_timeLimitIcon);
+	m_hotspotNotice = std::make_shared<HotspotEventNotice>(GridPosition(float2(0.f, 7.f * 24.f), float2(800.0f, 80.0f), HorAlign::Center, VerAlign::Top), textHotspotSpawnNotice, L"A hotspot has spawned!");
+	m_topGroupHUD->addChild(m_hotspotNotice);
+	m_objectiveText = std::make_shared<Text>(GridPosition(float2(0.f, 3.f * 24.f), float2(250.0f, 50.0f), HorAlign::Center, VerAlign::Top), textObjective, L"<UNSET>");
+	m_topGroupHUD->addChild(m_objectiveText);
+	m_larryWarning = std::make_shared<SVGLoader>(GridPosition(float2(0.f, 250.f), float2(80.0f, 80.0f), HorAlign::Center, VerAlign::Center), L"LarryWarning.svg");
+	m_topGroupHUD->addChild(m_larryWarning);
+	m_depositInfo = std::make_shared<DepositInfo>();
+	m_depositInfo->setTranslation(150.f, 10.f);
+	m_topGroupHUD->addChild(m_depositInfo);
+
 
 	// Botton of the HUD
 	m_powerUpText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y3, 500.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM), textPowerupPickup, L":");
+	m_powerUpText->setIsRootParent(true);
 
 	// Top left of the HUD, currently server information
 	m_fpsText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textFPS, L"FPS");
+	m_fpsText->setIsRootParent(true);
 	//m_fpsText->setColor(0xd5e04b, 1.0f);
 	m_protocolText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::Y1, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textNetworkProtocol, L"protocol");
+	m_protocolText->setIsRootParent(true);
 	//m_protocolText->setColor(0xd5e04b, 1.0f);
-	m_killfeed = std::make_unique<Killfeed>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 450.0f, 80.0f, GRID_POSITION_TYPE::TOP_RIGHT));
+	m_killfeed = std::make_unique<Killfeed>(GridPosition(float2(), float2(450.0f, 80.0f), HorAlign::Right, VerAlign::Top));
+	m_killfeed->setTranslation(screenSize.x, 0.f);
+	m_killfeed->setIsRootParent(true);
 
 	// Event text at the center
 	m_nearDeposit = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y15, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textBodyFormat, L"Collect minerals to deposit");
+	m_nearDeposit->setIsRootParent(true);
 	m_dead = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textDeadMessage, L"You are dead!");
+	m_dead->setIsRootParent(true);
 
 	// Waiting for players
 	m_waitingText = std::make_unique<Text>(GridPosition(float2(), float2(300, 75)), textLoading, L"Loading...");
@@ -531,29 +558,26 @@ PlayState::PlayState() : StateItem("PlayState")
 
 	m_tipsText->setText(m_tipsLibrary[rand() % m_tipsLibrary.size()]);
 
-	m_UIPowerupSlots = std::make_unique<PowerupSlots>();
-	m_UIPowerupSlots->setTranslation(screenSize - float2(430, 75));
-	m_UIPowerupSlots->setIsRootParent();
-	//m_UIPowerupSlots->setSkew(float2(0.f, 5.f));
-
 	m_healingFlash.setHealing(true);
 	m_healingFlash.setVisibility(false);
 
 	m_gameWonText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y15, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP), textTimeLimit, L"DEFEAT");
 	m_gameWonText->setVisibility(false);
+	m_gameWonText->setIsRootParent(true);
 
 	{ // jetpack UI
 		m_jetpackUI = std::make_unique<JetpackUI>();
 		m_jetpackUI->setTranslation(float2(screenSize.x / 4.f, screenSize.y / 2.f));
-		m_jetpackUI->setIsRootParent();
+		m_jetpackUI->setIsRootParent(true);
 	}
 	{ // scanner UI
 		m_scannerUI = std::make_unique<ScannerUI>();
 		m_scannerUI->setTranslation(float2(screenSize.x / 2.f, screenSize.y));
-		m_scannerUI->setIsRootParent();
+		m_scannerUI->setIsRootParent(true);
 	}
 	{ // Loadout Quick View UI
 		m_loadoutQuickViewUI = std::make_unique<LoadoutQuickViewUI>(GridPosition(float2(0, 0), screenSize, HorAlign::Left, VerAlign::Top));
+		m_loadoutQuickViewUI->setIsRootParent(true);
 	}
 
 	m_sceneManager.load();
@@ -595,18 +619,18 @@ void PlayState::update(double dt)
 
 		if (m_inPauseMenu)
 		{
-			m_pauseMenu.update();
+			m_pauseMenu->update();
 
-			if (m_pauseMenu.settingsButtonPressed())
+			if (m_pauseMenu->settingsButtonPressed())
 			{
 				push<SettingsUIState>();
 			}
 
-			if (m_pauseMenu.controlsButtonPressed())
+			if (m_pauseMenu->controlsButtonPressed())
 			{
 				push<ControlsUIState>();
 			}
-			if (m_pauseMenu.backButtonPressed())
+			if (m_pauseMenu->backButtonPressed())
 			{
 				Network::getInstance()->getLobbyManager().leaveLobby();
 				pop_one(false);
@@ -834,7 +858,7 @@ void PlayState::update(double dt)
 		}
 
 		// Update UI animation and feedback
-		m_crosshair.updateHitmarker(dt);
+		m_crosshair->updateHitmarker(dt);
 		m_hotspotNotice->update(dt);
 		m_depositInfo->update(dt);
 		m_killfeed->updateKillfeed(dt);
@@ -972,16 +996,11 @@ void PlayState::drawUI()
 				Profiler::stop();
 
 				Profiler::start("Bottom right ui");
-				m_bottomRightGroup->render();
+				m_bottomRightGroupHUD->render();
 				Profiler::stop();
 
 				Profiler::start("Leaderboard");
 				m_playerInformation->render();
-				Profiler::stop();
-
-				Profiler::start("LarryWarning");
-				if (m_showLarryWarning)
-					m_larryWarning->render();
 				Profiler::stop();
 
 				Profiler::start("Jetpack UI");
@@ -1013,10 +1032,10 @@ void PlayState::drawUI()
 					}
 				}
 
+				m_larryWarning->setVisibility(m_showLarryWarning);
+
 				calculateTimeLimit((int)std::ceil(m_timeLimit));
-				m_timeLimitText->render();
-				m_timeLimitIcon->render();
-				m_objectiveText->render();
+				m_topGroupHUD->render();
 
 				if (Controls::controlDown(Controls::SCOREBOARD) && lobbyCom.getLobbySettings().isTeams())
 				{
@@ -1031,12 +1050,12 @@ void PlayState::drawUI()
 				{
 					Profiler::start("Crosshair");
 					if (!m_playerDead)
-						m_crosshair.render();
+						m_crosshair->render();
 					Profiler::stop();
 				}
 				else
 				{
-					m_pauseMenu.drawUI();
+					m_pauseMenu->drawUI();
 					if (!Controls::usingGamePad())
 						m_mouse.render();
 				}
@@ -1063,12 +1082,6 @@ void PlayState::drawUI()
 				m_protocolText->setText(protocolText);
 				m_protocolText->render();
 #endif
-				Profiler::start("Hotspot");
-				m_hotspotNotice->render();
-				Profiler::stop();
-
-				m_depositInfo->render();
-				m_UIPowerupSlots->render();
 
 				if (Controls::controlDown(Controls::CONTROLS_OVERVIEW) && !m_inPauseMenu)
 					m_loadoutQuickViewUI->render();
@@ -1077,7 +1090,7 @@ void PlayState::drawUI()
 			{
 				if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 				{
-					m_pauseMenu.drawUI();
+					m_pauseMenu->drawUI();
 					if (!Controls::usingGamePad())
 						m_mouse.render();
 				}
