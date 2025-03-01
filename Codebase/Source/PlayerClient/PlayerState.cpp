@@ -320,7 +320,7 @@ const ServerToClient::ScoreBoardEntry PlayerState::getScoreBoardEntry() const
 	entry.playerName = m_data.name;
 	entry.inventoryScore = m_data.scoreBag;
 	entry.bankedScore = m_data.scoreBank;
-	entry.color = m_data.teamColor;
+	entry.teamIndex = m_data.teamIndex;
 	entry.kills = 0;
 	entry.deaths = 0;
 	return entry;

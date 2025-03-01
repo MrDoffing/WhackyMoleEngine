@@ -24,7 +24,7 @@ LobbyListItemInfo createLobbyInfo(const LobbyInfo& lobbyInfo)
 	out.nrOfPlayers = lobbyInfo.playerCount;
 	out.name = str2wstr(lobbyInfo.dataDictionary.getValueFromKey("name"));
 	out.inLobby = !lobbyInfo.dataDictionary.getValueFromKey_asBool("inMatch");
-	out.gamemode = (GameModeType)lobbyInfo.dataDictionary.getValueFromKey_asInt("gamemode", (int)GameModeType::FreeForAll);
+	out.gamemode = (GameModeType)lobbyInfo.dataDictionary.getValueFromKey_asInt("gamemode", (int)GameModeType::FFA8P);
 	bool isCustom = lobbyInfo.dataDictionary.getValueFromKey_asBool("isCustom", true);
 	out.lockedSettings = !isCustom; // unlocked if custom
 	return out;
@@ -69,10 +69,21 @@ public:
 		m_text_status->setText(wstr_status);
 		m_text_settings->setText(lobbyInfo.lockedSettings ? L"Default" : L"Custom");
 		std::wstring wstr_gamemode = L"None";
-		if (lobbyInfo.gamemode == GameModeType::FreeForAll)
-			wstr_gamemode = L"Free For All";
-		else if (lobbyInfo.gamemode == GameModeType::Teams)
-			wstr_gamemode = L"Teams";
+		switch (lobbyInfo.gamemode)
+		{
+		case GameModeType::FFA4P:
+			wstr_gamemode = L"FFA 4P";
+			break;
+		case GameModeType::FFA8P:
+			wstr_gamemode = L"FFA 8P";
+			break;
+		case GameModeType::Teams2:
+			wstr_gamemode = L"Teams 4v4";
+			break;
+		case GameModeType::Teams4:
+			wstr_gamemode = L"Teams 2v2v2v2";
+			break;
+		}
 		m_text_gamemode->setText(wstr_gamemode);
 	}
 	const LobbyListItemInfo& getLobbyInfo() const {
@@ -536,7 +547,7 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 	m_lobbyCreationInfo.playerCapacity = MAX_PLAYER_COUNT;
 	m_lobbyCreationInfo.isCustom = true;
 	m_lobbyCreationInfo.isPrivate = false;
-	m_lobbyCreationInfo.gamemode = GameModeType::FreeForAll;
+	m_lobbyCreationInfo.gamemode = GameModeType::FFA8P;
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 	float headerHeight = 50.f;

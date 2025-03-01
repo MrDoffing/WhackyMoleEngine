@@ -50,6 +50,7 @@ namespace ShapeLib::Mineral {
 	//constexpr float t = 0.75f;
 	//constexpr float3 c = float3(a.x * t + b.x * (1 - t), a.y * t + b.y * (1 - t), a.z * t + b.z * (1 - t));
 
+	// Need to match TeamVariables::ColorType
 	enum class ColorType {
 		Black,
 		Purple,

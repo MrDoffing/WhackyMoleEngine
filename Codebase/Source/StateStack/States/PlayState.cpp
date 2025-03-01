@@ -76,9 +76,9 @@ void PlayState::onEvent(const Event* e)
 		auto infoIter = std::find_if(playerInfos.begin(), playerInfos.end(), [](const auto& item) { return item.m_steamId == Network::getInstance()->getSteamId(); });
 		Color teamColor;
 		if (infoIter != playerInfos.end())
-			teamColor = Color(infoIter->m_teamColor, 1.f);
+			teamColor = TeamVariables::getTeamColor(infoIter->m_playerColor);
 
-		if (lobbyCom.getLobbySettings().teams)
+		if (lobbyCom.getLobbySettings().isTeams())
 			m_playerInformation->updateInformation(CLIENT_ID_NULL, 0, name, inventory, deposit, teamColor.m_color, 0);
 
 		m_objectiveText->setText(L"Deposit  " + std::to_wstring(lobbyCom.getLobbySettings().pointsGoal - v->mineralBank) + L" minerals");
@@ -677,7 +677,7 @@ void PlayState::update(double dt)
 			}
 		}
 
-		const bool isTeams = lobbyCom.getLobbySettings().teams;
+		const bool isTeams = lobbyCom.getLobbySettings().isTeams();
 
 		Profiler::start("Update scoreboard");
 		const std::vector<ServerToClient::ScoreBoardEntry> scoreboardEntries = MatchState::getScoreBoardEntries(scene);
@@ -687,7 +687,7 @@ void PlayState::update(double dt)
 			data.id = entry.id;
 			data.bank = entry.bankedScore;
 			data.inventory = entry.inventoryScore;
-			data.color = entry.color;
+			data.teamIndex = entry.teamIndex;
 			data.name = entry.playerName;
 			data.ping = 0;
 			playerStats.push_back(data);
@@ -702,76 +702,75 @@ void PlayState::update(double dt)
 			});
 
 		//If teams -> Divide into seperate vectors dependent on color. Otherwise, put them all at index=0
-		std::vector<ServerToClient::ScoreBoardData> sortedStatsGroupedByColor[8];
+		constexpr size_t MAX_TEAMS = 8;
+		std::array<std::vector<ServerToClient::ScoreBoardData>, MAX_TEAMS> sortedStatsGroupedByTeam;
 		if (isTeams)
 		{
-			TeamColors col;
-
-			for (int i = 0; i < 8; i++)
-				for (int j = 0; j < sortedStats.size(); j++)
-					if (sortedStats.at(j).color == col.m_colorList[i])
-						sortedStatsGroupedByColor[i].push_back(sortedStats.at(j));
+			for (int iTeam = 0; iTeam < sortedStatsGroupedByTeam.size(); iTeam++) {
+				for (auto scoreboardData : sortedStats)
+				{
+					if (scoreboardData.teamIndex == iTeam)
+						sortedStatsGroupedByTeam[iTeam].push_back(scoreboardData);
+				}
+			}
 		}
 		else
-			sortedStatsGroupedByColor[0] = sortedStats;
+			sortedStatsGroupedByTeam[0] = sortedStats;
 
 		//Update info in scoreboard
-		int teamScore[8] = { 0 };
+		const std::vector<LobbyTeamInfo> lobbyTeams = lobbyCom.getLobbyTeams();
 		int entryIndex = 0;
 		int colorIndex = 0;
-		for (int col = 0; col < 8; col++)
+		for (int iTeam = 0; iTeam < sortedStatsGroupedByTeam.size(); iTeam++)
 		{
-			if (sortedStatsGroupedByColor[col].size() == 0) //If noone is in this team -> skip to next iteration.
+			const std::vector<ServerToClient::ScoreBoardData>& teamScoreboard = sortedStatsGroupedByTeam[iTeam];
+			if (teamScoreboard.size() == 0) //If noone is in this team -> skip to next iteration.
 				continue;
 
-			for (int i = 0; i < sortedStatsGroupedByColor[col].size(); i++)
-				teamScore[col] += sortedStatsGroupedByColor[col].at(i).bank;
+			int teamScore = 0;
+			for (int i = 0; i < teamScoreboard.size(); i++)
+				teamScore += teamScoreboard.at(i).bank;
 
 			//Display team name and total score if teams=true
 			if (isTeams)
 			{
-				TeamColors names;
+				std::wstring teamName = lobbyTeams[iTeam].m_teamName;
+				TeamVariables::ColorType teamColor = lobbyTeams[iTeam].m_teamColor;
 				if (entryIndex < m_scoreBoard.size())
 				{
-					std::wstring team = names.m_teamNames[col] + L": " + std::to_wstring(teamScore[col]);
-					m_scoreBoard.at(entryIndex).text->setText(std::wstring(team.begin(), team.end()));
+					m_scoreBoard.at(entryIndex).text->setText(teamName);
 				}
 				else
 				{
-					createNewEntry(entryIndex, names.m_teamNames[col], true);
+					createNewEntry(entryIndex, teamName, true);
 
-					unsigned long hex = (((int)(names.m_colorList[col].x * 255) & 0xff) << 16)
-						+ (((int)(names.m_colorList[col].y * 255) & 0xff) << 8)
-						+ ((int)(names.m_colorList[col].z * 255) & 0xff);
-
-					m_scoreBoard.at(entryIndex).background->setColor(hex);
+					m_scoreBoard.at(entryIndex).background->setColor(TeamVariables::getTeamColor(teamColor).m_color);
 				}
 
 				entryIndex++;
 			}
 
 			//Display players + stats
-			for (int i = 0; i < sortedStatsGroupedByColor[col].size(); i++)
+			for (auto playerScoreboard : teamScoreboard)
 			{
-				Color color = Color(sortedStatsGroupedByColor[col].at(i).color, 1.f);
+				Color color = TeamVariables::getTeamColor(lobbyTeams[playerScoreboard.teamIndex].m_teamColor);
 
-				std::wstring stats = sortedStatsGroupedByColor[col].at(i).name;
-				stats.append(L" [" + std::to_wstring((int)std::ceil(sortedStatsGroupedByColor[col].at(i).ping)) + L" ms]\n");
-				stats.append(L"Bank: " + std::to_wstring(sortedStatsGroupedByColor[col].at(i).bank));
+				std::wstring stats = playerScoreboard.name;
+				stats.append(L" [" + std::to_wstring((int)std::ceil(playerScoreboard.ping)) + L" ms]\n");
+				stats.append(L"Bank: " + std::to_wstring(playerScoreboard.bank));
 				stats.append(L"   ");
-				stats.append(L"Inventory: " + std::to_wstring(sortedStatsGroupedByColor[col].at(i).inventory));
+				stats.append(L"Inventory: " + std::to_wstring(playerScoreboard.inventory));
 
 				// Information for playerInformation widget
-				ClientID id = sortedStatsGroupedByColor[col].at(i).id;
-				std::wstring name = std::wstring(sortedStatsGroupedByColor[col].at(i).name.begin(), sortedStatsGroupedByColor[col].at(i).name.end());
-				std::wstring inventory = std::to_wstring(sortedStatsGroupedByColor[col].at(i).inventory);
-				std::wstring deposit = std::to_wstring(sortedStatsGroupedByColor[col].at(i).bank);
-				int ping = (int)std::ceil(sortedStatsGroupedByColor[col].at(i).ping);
+				ClientID id = playerScoreboard.id;
+				std::wstring name = std::wstring(playerScoreboard.name.begin(), playerScoreboard.name.end());
+				std::wstring inventory = std::to_wstring(playerScoreboard.inventory);
+				std::wstring deposit = std::to_wstring(playerScoreboard.bank);
+				int ping = (int)std::ceil(playerScoreboard.ping);
 
 				if (entryIndex < m_scoreBoard.size())
 				{
-					TeamColors names;
-					m_scoreBoard.at(entryIndex).text->setText(std::wstring(stats.begin(), stats.end()));
+					m_scoreBoard.at(entryIndex).text->setText(stats);
 					m_scoreBoard.at(entryIndex).background->setColor(color.m_color);
 
 					if (!isTeams)
@@ -1016,7 +1015,7 @@ void PlayState::drawUI()
 				m_timeLimitIcon->render();
 				m_objectiveText->render();
 
-				if (Controls::controlDown(Controls::SCOREBOARD) && lobbyCom.getLobbySettings().teams)
+				if (Controls::controlDown(Controls::SCOREBOARD) && lobbyCom.getLobbySettings().isTeams())
 				{
 					for (int i = 0; i < m_scoreBoard.size(); i++)
 					{
@@ -1097,7 +1096,7 @@ void PlayState::play()
 
 	if (m_playerInformation) {
 		I_LobbyCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();
-		if (lobbyCom.getLobbySettings().teams && m_playerInformation->getSize() == 0)
+		if (lobbyCom.getLobbySettings().isTeams() && m_playerInformation->getSize() == 0)
 			m_playerInformation->createNewEntry(CLIENT_ID_NULL, 0, str2wstr(Network::getInstance()->getName()), L"0", L"0", 0xffffff, 0);
 	}
 }

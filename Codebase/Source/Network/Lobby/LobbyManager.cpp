@@ -55,7 +55,7 @@ void LobbyManager::createLobby_Sandbox()
 		leaveLobby(); // leave if already in lobby
 
 	LobbyCreationInfo lobbyCreationInfo;
-	lobbyCreationInfo.gamemode = GameModeType::FreeForAll;
+	lobbyCreationInfo.gamemode = GameModeType::FFA8P;
 	lobbyCreationInfo.isCustom = false;
 	lobbyCreationInfo.isPrivate = true;
 	lobbyCreationInfo.name = L"Local Lobby";

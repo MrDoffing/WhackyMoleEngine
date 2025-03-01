@@ -175,7 +175,7 @@ void PlayerClient::onInitilization()
 		data.steamId = playerInfo->m_steamId;
 		data.name = playerInfo->m_name;
 		data.teamIndex = playerInfo->m_teamIndex;
-		data.teamColor = playerInfo->m_teamColor;
+		data.teamColor = TeamVariables::getTeamColor(playerInfo->m_playerColor).getRGB();
 		data.maxHealth = 100.f;
 		data.health = 100.f;
 		data.scoreBank = 0;

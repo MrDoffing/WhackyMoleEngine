@@ -13,10 +13,12 @@ public:
 	virtual bool isLobbyOwner() const = 0;
 	virtual std::vector<LobbyPlayerInfo> getLobbyPlayers() const = 0;
 	virtual LobbyPlayerInfo* getLobbyPlayer(CSteamID steamId) = 0;
+	virtual std::vector<LobbyTeamInfo> getLobbyTeams() const = 0;
 
 	/* Public Lobby Messages */
 
 	virtual void requestTeam(int teamIndex) = 0;
+	virtual void requestColor(TeamVariables::ColorType color) = 0;
 	virtual void requestReadyState(bool readyState) = 0;
 	virtual void requestBot() = 0;
 

@@ -43,8 +43,10 @@ private:
 	std::shared_ptr<Checkbox> m_lobbyCreation_customSettings;
 	const std::wstring GAMEMODE_TYPE_STRING[(uint8_t)GameModeType::LENGTH] = {
 		L"None",
-		L"Free For All",
-		L"Teams"
+		L"FFA 4P",
+		L"FFA 8P",
+		L"Teams 4v4",
+		L"Teams 2v2v2v2"
 	};
 	std::shared_ptr<DropDownSelection> m_lobbyCreation_gamemode;
 	std::shared_ptr<Button> m_lobbyCreation_createButton;
@@ -52,8 +54,10 @@ private:
 
 	const std::wstring GAMEMODE_FILTER_STRING[(uint8_t)GameModeType::LENGTH] = {
 		L"All",
-		L"Free For All",
-		L"Teams"
+		L"FFA 4P",
+		L"FFA 8P",
+		L"Teams 4v4",
+		L"Teams 2v2v2v2"
 	};
 	struct LobbyFilter {
 		std::wstring nameSearch;

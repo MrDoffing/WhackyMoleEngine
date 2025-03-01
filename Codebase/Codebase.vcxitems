@@ -264,7 +264,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Engine\NetworkObjectSystem\ObjectMessage.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\MutexProtected.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\Profiler\GPUMeasurement.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\TeamColors.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\TeamVariables.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\ThreadedResource.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Network.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Engine\NetworkUtility.h" />

@@ -7,19 +7,32 @@ void Lobby_Sandbox::createLobby(const LobbyCreationInfo& lobbyCreationInfo)
 	m_lobbyCreated = true;
 	m_activeLobbyCreationInfo = lobbyCreationInfo;
 
+	// Setup settings
 	LobbySettings settings;
 	settings.lockedSettings = !lobbyCreationInfo.isCustom;
-	settings.teams = (lobbyCreationInfo.gamemode == GameModeType::Teams);
+	settings.gamemode = lobbyCreationInfo.gamemode;
 	settings.playerCapacity = lobbyCreationInfo.playerCapacity;
 	setLobbySettings(settings);
 
+	// Setup lobby teams
+	m_lobbyTeams.clear();
+	GameModeInfo gamemodeInfo = GAME_MODE_INFO[(uint8_t)m_lobbySettings.gamemode];
+	m_lobbyTeams.resize(gamemodeInfo.teamCapacity);
+	for (size_t i = 0; i < m_lobbyTeams.size(); i++)
+		m_lobbyTeams[i].m_teamColor = (TeamVariables::ColorType)i;
+
+	// Add local player
 	LobbyPlayerInfo localPlayer = LobbyPlayerInfo(this->getSteamId());
 	localPlayer.m_name = str2wstr(Network::getInstance()->getName());
 	localPlayer.m_isBot = false;
 	localPlayer.m_readyState = true;
-	localPlayer.setTeam(0);
+	localPlayer.m_teamIndex = 0;
+	localPlayer.m_playerColor = m_lobbyTeams[localPlayer.m_teamIndex].m_teamColor;
 	m_lobbyPlayers.push_back(localPlayer);
 
+	m_lobbyTeams[localPlayer.m_teamIndex].m_players.push_back(localPlayer.m_steamId);
+
+	// add bots
 	const size_t nrOfBots = 4;
 	for (size_t i = 0; i < nrOfBots; i++)
 	{
@@ -27,7 +40,8 @@ void Lobby_Sandbox::createLobby(const LobbyCreationInfo& lobbyCreationInfo)
 		bot.m_isBot = true;
 		bot.m_name = L"Bot " + std::to_wstring(i);
 		bot.m_readyState = true;
-		bot.setTeam(i + 1);
+		bot.m_teamIndex = 1 + (i % (m_lobbyTeams.size() - 1));
+		bot.m_playerColor = m_lobbyTeams[bot.m_teamIndex].m_teamColor;
 		m_botPlayers.push_back(bot);
 	}
 }
@@ -93,4 +107,9 @@ LobbyPlayerInfo* Lobby_Sandbox::getLobbyPlayer(CSteamID steamId)
 		}
 	}
 	return nullptr;
+}
+
+std::vector<LobbyTeamInfo> Lobby_Sandbox::getLobbyTeams() const
+{
+	return m_lobbyTeams;
 }

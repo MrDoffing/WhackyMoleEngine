@@ -1454,7 +1454,8 @@ void LobbyV2UIState::update(double dt)
 	float2 screenSize((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 
 	const LobbySettings& incomingLobbySettings = lobbyCom.getLobbySettings();
-	const std::vector<LobbyPlayerInfo>& playerInfos = lobbyCom.getLobbyPlayers();
+	const std::vector<LobbyPlayerInfo> playerInfos = lobbyCom.getLobbyPlayers();
+	const std::vector<LobbyTeamInfo> teamInfos = lobbyCom.getLobbyTeams();
 
 	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
 		m_backButton->setGamepadDown(true);
@@ -1505,8 +1506,10 @@ void LobbyV2UIState::update(double dt)
 		bool isHovered = shard.boundingBox->checkMouseIntersection();
 
 		// movement
-		bool shardActive = (m_colorPickerAnim > (0.5f + i) * (m_colorPickerAnimMax / m_colorPickerShards.size()));
-		float desiredPos = (shardActive ? (isHovered ? -2 * 60.f / 3 - 15.f - 10.f : -2 * 60.f / 3 - 15.f) : 0);
+		auto playerIter = std::find_if(playerInfos.begin(), playerInfos.end(), [=](const LobbyPlayerInfo& info) { return info.m_steamId != Network::getInstance()->getSteamId() && info.m_playerColor == (TeamVariables::ColorType)i; });
+		const bool shardAvailable = (playerIter == playerInfos.end());
+		const bool shardActive = (m_colorPickerAnim > (0.5f + i) * (m_colorPickerAnimMax / m_colorPickerShards.size()));
+		float desiredPos = (shardActive && shardAvailable ? (isHovered ? -2 * 60.f / 3 - 15.f - 10.f : -2 * 60.f / 3 - 15.f) : 0);
 		shard.vel += (desiredPos - shard.pos) * (float)dt * 250.f;
 		shard.pos += shard.vel * (float)dt;
 		shard.vel += (0.f - shard.vel) * (1.f - pow(0.000001f, dt)); // decrease velocity
@@ -1518,17 +1521,7 @@ void LobbyV2UIState::update(double dt)
 		shard.partGroup->setTranslation(shard.partGroup->getTranslation().x, shard.pos);
 		// selection
 		if (isHovered && IO::mousePressed(IO::LEFT)) {
-			m_colorPicker_selected = (isSelected ? m_colorPicker_selected : i);
-
-			// update mole color
-			const std::vector<std::shared_ptr<AnimationObject>>& objects = *m_sceneRoot.getGameObjects<AnimationObject>();
-			if (objects.size() > 0) {
-				const std::shared_ptr<AnimationObject>& obj = objects[0];
-				if (obj->getAnimation().isLoaded()) {
-					Color col = ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(m_colorPicker_selected), ShapeLib::Mineral::PartType::Right);
-					obj->getAnimation().setColor(col.getRGB());
-				}
-			}
+			lobbyCom.requestColor((TeamVariables::ColorType)i);
 		}
 		{ // selected highlight behaviour
 			shard.highlightOpacity += ((isSelected ? 1.f : 0.f) - shard.highlightOpacity) * (1.f - pow(0.0001f, dt));
@@ -1540,6 +1533,22 @@ void LobbyV2UIState::update(double dt)
 			shard.partRight->setSolidFillColor(Color(rightCol, 1.f));
 			float3 leftCol = Lerp(ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(i), ShapeLib::Mineral::PartType::Left).getRGB(), float3::One, shard.highlightOpacity * 0.3f);
 			shard.partLeft->setSolidFillColor(Color(leftCol, 1.f));
+		}
+	}
+	LobbyPlayerInfo* localLobbyPlayerInfo = lobbyCom.getLobbyPlayer(Network::getInstance()->getSteamId());
+	if(localLobbyPlayerInfo) {
+		int lobbyPlayerColor = (int)localLobbyPlayerInfo->m_playerColor;
+		if (lobbyPlayerColor != m_colorPicker_selected) {
+			m_colorPicker_selected = lobbyPlayerColor;
+			// update mole color
+			const std::vector<std::shared_ptr<AnimationObject>>& objects = *m_sceneRoot.getGameObjects<AnimationObject>();
+			if (objects.size() > 0) {
+				const std::shared_ptr<AnimationObject>& obj = objects[0];
+				if (obj->getAnimation().isLoaded()) {
+					Color col = ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(m_colorPicker_selected), ShapeLib::Mineral::PartType::Right);
+					obj->getAnimation().setColor(col.getRGB());
+				}
+			}
 		}
 	}
 
@@ -1556,7 +1565,7 @@ void LobbyV2UIState::update(double dt)
 				playerUI.setState(PlayerUI::State::Bot);
 			else
 				playerUI.setState(playerInfo.m_readyState ? PlayerUI::State::Ready : PlayerUI::State::NotReady);
-			playerUI.setColor((ShapeLib::Mineral::ColorType)playerInfo.m_teamIndex);
+			playerUI.setColor((ShapeLib::Mineral::ColorType)playerInfo.m_playerColor);
 			if (playerUI.nameText->getText() != playerInfo.m_name)
 				playerUI.nameText->setText(wstr2str(playerInfo.m_name));
 			playerUI.loadoutSetGroup->setVisibility(isLocalPlayer);

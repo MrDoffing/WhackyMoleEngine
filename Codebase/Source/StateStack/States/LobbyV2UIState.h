@@ -36,7 +36,7 @@ private:
 	std::vector<ColorPickerShard> m_colorPickerShards;
 	std::shared_ptr<UIEllipse> m_colorPickerBoundingArea;
 	float m_colorPickerAnim = 0.f;
-	float m_colorPickerAnimMax = 0.4f;
+	const float m_colorPickerAnimMax = 0.4f;
 	int m_colorPicker_selected = 0;
 
 	ObjectRoot m_sceneRoot;
@@ -120,10 +120,6 @@ private:
 				D2D1::GradientStop(1.0f, D2D1::ColorF(col3.m_color, col3.m_opacity)),
 				});
 		}
-		//void setColor(float3 color) {
-		//	colorRectangle->setSolidFillColor(Color(color, 1.f));
-		//	colorRectangle->getOutlineBrush().setSolidColor(UIPalette::White);
-		//}
 	};
 	std::array<PlayerUI, MAX_PLAYERS_LOBBY> m_playerUIs;
 

@@ -1,8 +1,9 @@
 #pragma once
 #include "DataStream.h"
 #include "isteammatchmaking.h"
-#include "TeamColors.h"
+#include "TeamVariables.h"
 #include "NetworkUtility.h"
+#include "TeamVariables.h"
 
 typedef CSteamID CLobbyID;
 
@@ -24,8 +25,9 @@ struct LobbySettings
 	int hotSpotFrequency = 60;
 	int powerUpFrequency = 30;
 	uint32_t seed = rand();
-	bool teams = false;
+	GameModeType gamemode = GameModeType::FFA8P;
 	int playerCapacity = 0;
+	bool isTeams() const { return gamemode == GameModeType::Teams2 || gamemode == GameModeType::Teams4; }
 };
 //--lobbySettings
 inline DataStream& operator << (DataStream& packet, const LobbySettings& data)
@@ -39,7 +41,7 @@ inline DataStream& operator << (DataStream& packet, const LobbySettings& data)
 	packet << data.hotSpotFrequency;
 	packet << data.powerUpFrequency;
 	packet << data.seed;
-	packet << data.teams;
+	packet << (uint8_t)data.gamemode;
 	return packet;
 }
 inline DataStream& operator >>(DataStream& packet, LobbySettings& data)
@@ -53,7 +55,7 @@ inline DataStream& operator >>(DataStream& packet, LobbySettings& data)
 	packet >> data.hotSpotFrequency;
 	packet >> data.powerUpFrequency;
 	packet >> data.seed;
-	packet >> data.teams;
+	packet.extract(&data.gamemode, sizeof(uint8_t));
 	return packet;
 }
 inline bool operator!=(LobbySettings& left, LobbySettings& right)
@@ -68,7 +70,7 @@ inline bool operator!=(LobbySettings& left, LobbySettings& right)
 		left.pointsGoal != right.pointsGoal ||
 		left.wormCount != right.wormCount ||
 		left.seed != right.seed ||
-		left.teams != right.teams)
+		left.gamemode != right.gamemode)
 	{
 		different = true;
 	}
@@ -81,20 +83,21 @@ struct LobbyPlayerInfo {
 	std::wstring m_name;
 	bool m_readyState = false;
 	int m_teamIndex = -1;
-	float3 m_teamColor;
-	void setTeam(int teamIndex) {
-		TeamColors colors;
-		if (teamIndex >= 0 && teamIndex < colors.nrOfColors) {
-			m_teamIndex = teamIndex;
-			m_teamColor = colors.m_colorList[teamIndex];
-		}
-	}
+	TeamVariables::ColorType m_playerColor;
+	PlayerLoadoutInfo m_loadout;
 	LobbyPlayerInfo(CSteamID steamID = k_steamIDNil) : m_steamId(steamID) {}
+};
+
+struct LobbyTeamInfo {
+	TeamVariables::ColorType m_teamColor;
+	std::wstring m_teamName;
+	std::vector<CSteamID> m_players;
 };
 
 struct LobbyBotInfo {
 	std::wstring m_name;
 	int m_teamIndex;
+	TeamVariables::ColorType m_botColor;
 };
 inline DataStream& operator <<(DataStream& packet, const LobbyBotInfo& data)
 {
@@ -111,7 +114,7 @@ struct LobbyCreationInfo
 	size_t playerCapacity = 8;
 	bool isPrivate = false;
 	bool isCustom = true;
-	GameModeType gamemode = GameModeType::FreeForAll;
+	GameModeType gamemode = GameModeType::FFA8P;
 };
 inline DataStream& operator << (DataStream& packet, const LobbyCreationInfo& data)
 {
