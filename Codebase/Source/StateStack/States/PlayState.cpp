@@ -590,6 +590,7 @@ void PlayState::update(double dt)
 			Network::getInstance()->getLobbyManager().leaveLobby();
 			pop_one(false);
 			AudioController::getInstance()->flush(SoundType::Effect);
+			return; // Must exit func as will crash due to Lobby reset.
 		}
 
 		if (m_inPauseMenu)
@@ -610,6 +611,7 @@ void PlayState::update(double dt)
 				Network::getInstance()->getLobbyManager().leaveLobby();
 				pop_one(false);
 				AudioController::getInstance()->flush(SoundType::Effect);
+				return; // Must exit func as will crash due to Lobby reset
 			}
 
 			if (GP::getInstance()->gamePadPressed(GamePadButton::B))
@@ -649,6 +651,7 @@ void PlayState::update(double dt)
 			Network::getInstance()->getLobbyManager().leaveLobby();
 			pop_one(false);
 			AudioController::getInstance()->flush(SoundType::Effect);
+			return; // Must exit func as will crash due to Lobby reset
 		}
 #endif
 
