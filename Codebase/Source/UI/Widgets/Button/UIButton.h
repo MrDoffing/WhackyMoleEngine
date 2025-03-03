@@ -1,0 +1,58 @@
+#pragma once
+#include "UIComponent.h"
+#include "UIGroup.h"
+#include "UIShape.h"
+#include "Text.h"
+
+class UIButton : public UIComponent
+{
+private:
+	float m_indentTopLeft = 0.f;
+	float m_indentTopRight = 0.f;
+	float m_indentBottomLeft = 0.f;
+	float m_indentBottomRight = 0.f;
+
+	float m_edgeRadius = 0.f;
+	size_t m_edgeQuality = 0;
+
+	float m_shadowOffset = 5.f;
+
+	Color m_frontColor = Color(float3(0.5f), 1.f);
+	Color m_shadowColor = Color(float3::Zero, 1.f);
+	Color m_textColor = Color(float3::One, 1.f);
+
+	std::wstring m_text;
+	std::shared_ptr<TextFormat> m_textFormat;
+
+	std::shared_ptr<UIGroup> m_frontGroup;
+	std::shared_ptr<UIShape> m_hitbox;
+	std::shared_ptr<UIShape> m_front;
+	std::shared_ptr<Text> m_textUI;
+	bool m_pressed = false;
+	Color m_interpolatedFrontColor;
+
+	bool m_playingPressAnimation = false;
+
+private:
+	void draw(const D2D1::Matrix3x2F& transform) override {};
+
+public:
+
+	bool checkMouseIntersection() override;
+
+	void setEdgeIndentation(float indentTopLeft, float indentTopRight, float indentBottomLeft, float indentBottomRight);
+	void setEdgeRoundess(float radius = 5.f, size_t quality = 8);
+	void setShadowOffset(float shadowOffset);
+	void setText(std::shared_ptr<TextFormat> textFormat, std::wstring text);
+	void updateText(std::wstring text);
+	void setColor(Color front, Color shadow, Color text = Color(float3::One, 1.f));
+
+	void init();
+
+	void updateInteraction(double dt);
+
+	void setPressed(bool state);
+	bool isPressed() const;
+
+	UIButton(GridPosition position = GridPosition());
+};

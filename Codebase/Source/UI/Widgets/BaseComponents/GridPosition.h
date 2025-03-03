@@ -1,13 +1,8 @@
 #pragma once
 #include "GridSystem.h"
+#include "UIRect.h"
 
 // This is the class every widget will need to use to be positioned correctly on the screen.
-enum class HorAlign {
-	Left, Center, Right
-};
-enum class VerAlign {
-	Top, Center, Bottom
-};
 class GridPosition : EventListener
 {
 private:

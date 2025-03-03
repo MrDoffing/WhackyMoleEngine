@@ -7,8 +7,6 @@
 #include "TextureRepository.h"
 #include "ShapeLib_Mineral.h"
 
-class UILobbyButton;
-
 class LobbyV2UIState : public StateItem, public CommonMenuFoundation
 {
 private:
@@ -19,7 +17,7 @@ private:
 
 	std::shared_ptr<UIGroup> m_UIRoot;
 
-	std::shared_ptr<UILobbyButton> m_UIReadyButton;
+	std::shared_ptr<UIButton> m_UIReadyButton;
 
 	struct ColorPickerShard {
 		std::shared_ptr<UIGroup> shardGroup;
@@ -52,8 +50,8 @@ private:
 		std::shared_ptr<UIRectangle> checkboxRectangle;
 		std::shared_ptr<Image> checkboxIcon;
 		std::shared_ptr<Text> nameText;
-		std::shared_ptr<UILobbyButton> addBotButton;
-		std::shared_ptr<UILobbyButton> kickButton;
+		std::shared_ptr<UIButton> addBotButton;
+		std::shared_ptr<UIButton> kickButton;
 		std::shared_ptr<UIGroup> loadoutSetGroup;
 		std::shared_ptr<Image> loadoutDamageIcon;
 		std::shared_ptr<Image> loadoutMovementIcon;
@@ -131,9 +129,22 @@ private:
 		LENGTH
 	};
 	SetupTabs m_activeSetupTab = SetupTabs::Damage;
-	std::array<std::shared_ptr<UILobbyButton>, (int)SetupTabs::LENGTH> m_setupTabButtons;
+	std::array<std::shared_ptr<UIButton>, (int)SetupTabs::LENGTH> m_setupTabButtons;
 	std::array<std::shared_ptr<UIGroup>, (int)SetupTabs::LENGTH> m_setupTabContent;
 	void setActiveSetupTab(SetupTabs tab);
+
+	// Settings tab
+	std::shared_ptr<ScrollableContentList> m_settingsTab_contentList;
+	struct SettingsTabElements {
+		std::shared_ptr<UIFlipSelector> gamemode;
+		std::shared_ptr<UISlider> gameTime;
+		std::shared_ptr<UISlider> pointToWin;
+		std::shared_ptr<UISlider> larryCount;
+		std::shared_ptr<UIFlipSelector> minerals;
+		std::shared_ptr<UIFlipSelector> mapSize;
+		std::shared_ptr<UIFlipSelector> hotspots;
+		std::shared_ptr<UIFlipSelector> powerups;
+	} m_settingsTab;
 
 	struct ToolListComponents {
 		std::shared_ptr<UIRectangle> boundingArea;

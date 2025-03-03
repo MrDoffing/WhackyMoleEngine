@@ -7,152 +7,6 @@
 #include "_ShapeLib.h"
 #include "AnimationObject.h"
 
-class UILobbyButton : public UIComponent
-{
-private:
-	float m_indentTopLeft = 0.f;
-	float m_indentTopRight = 0.f;
-	float m_indentBottomLeft = 0.f;
-	float m_indentBottomRight = 0.f;
-
-	float m_edgeRadius = 0.f;
-	size_t m_edgeQuality = 0;
-
-	float m_shadowOffset = 5.f;
-
-	Color m_frontColor = Color(float3(0.5f), 1.f);
-	Color m_shadowColor = Color(float3::Zero, 1.f);
-	Color m_textColor = Color(float3::One, 1.f);
-
-	std::wstring m_text;
-	std::shared_ptr<TextFormat> m_textFormat;
-
-	std::shared_ptr<UIGroup> m_frontGroup;
-	std::shared_ptr<UIShape> m_hitbox;
-	std::shared_ptr<UIShape> m_front;
-	std::shared_ptr<Text> m_textUI;
-	bool m_pressed = false;
-	Color m_interpolatedFrontColor;
-
-	bool m_playingPressAnimation = false;
-
-private:
-	void draw(const D2D1::Matrix3x2F& transform) override {};
-
-public:
-
-	bool checkMouseIntersection() override {
-		if (!isVisible())
-			return false;
-		if (m_hitbox.get() == nullptr)
-			return false;
-		return m_hitbox->checkMouseIntersection();
-	}
-
-	void setEdgeIndentation(float indentTopLeft, float indentTopRight, float indentBottomLeft, float indentBottomRight) {
-		m_indentTopLeft = indentTopLeft;
-		m_indentTopRight = indentTopRight;
-		m_indentBottomLeft = indentBottomLeft;
-		m_indentBottomRight = indentBottomRight;
-	}
-	void setEdgeRoundess(float radius = 5.f, size_t quality = 8) {
-		m_edgeRadius = radius;
-		m_edgeQuality = quality;
-	}
-	void setShadowOffset(float shadowOffset) { m_shadowOffset = shadowOffset; }
-	void setText(std::shared_ptr<TextFormat> textFormat, std::wstring text) {
-		m_text = text;
-		m_textFormat = textFormat;
-	}
-	void updateText(std::wstring text) {
-		m_textUI->setText(wstr2str(text));
-	}
-	void setColor(Color front, Color shadow, Color text = Color(float3::One, 1.f)) {
-		m_frontColor = front;
-		m_shadowColor = shadow;
-		m_textColor = text;
-	}
-
-	void init() {
-		UIComponent::clearChildren(); // reset
-
-		D2D1_RECT_F rect = UIComponent::getLocalRect();
-		float2 pos(rect.left, rect.top);
-		float2 size(rect.right - rect.left, rect.bottom - rect.top);
-
-		const std::vector<float2> shape = ShapeLib::Utility::roundify({
-				float2(rect.left + m_indentTopLeft, rect.top),
-				float2(rect.right - m_indentTopRight, rect.top),
-				float2(rect.right - m_indentBottomRight, rect.bottom),
-				float2(rect.left + m_indentBottomLeft, rect.bottom),
-			}, m_edgeRadius, m_edgeQuality);
-
-		if (m_shadowOffset > 0.f) { // background shadow
-			std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
-			UIComponent::addChild(node);
-			node->setTranslation(0, m_shadowOffset);
-			node->setSolidFillColor(m_shadowColor);
-			node->createShape(shape);
-			m_hitbox = node;
-		}
-		{ // container for front and text
-			std::shared_ptr<UIGroup> frontGroup = std::make_shared<UIGroup>();
-			UIComponent::addChild(frontGroup);
-			m_frontGroup = frontGroup;
-			{ // front
-				std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
-				frontGroup->addChild(node);
-				node->setSolidFillColor(m_frontColor);
-				node->createShape(shape);
-				m_front = node;
-			}
-			if (m_text != L"" && m_textFormat) { // text
-				std::shared_ptr<Text> node = std::make_shared<Text>(
-					GridPosition(rect),
-					m_textFormat,
-					m_text);
-				frontGroup->addChild(node);
-				node->setColor(m_textColor);
-				m_textUI = node;
-			}
-		}
-		m_interpolatedFrontColor = m_frontColor;
-	}
-
-	void updateInteraction(double dt) {
-		// Positioning
-		bool isHovering = checkMouseIntersection();
-		if (isHovering && IO::mousePressed(IO::LEFT)) {
-			m_playingPressAnimation = true;
-		}
-		bool isPressed = (m_pressed || m_playingPressAnimation);
-		float2 pos = m_frontGroup->getTranslation();
-		float desiredYPos = (isPressed ? m_shadowOffset : (isHovering ? m_shadowOffset / 2 : 0.f));
-		pos.y = SmoothInterpolate(pos.y, desiredYPos, 8.f, dt);
-		m_frontGroup->setTranslation(pos);
-		// Coloring
-		float4 color = m_interpolatedFrontColor.getRGBA();
-		float4 desiredColor = (isPressed ? m_shadowColor.getRGBA() : m_frontColor.getRGBA());
-		color = SmoothInterpolate(color, desiredColor, 8.f, dt);
-		m_interpolatedFrontColor = Color(color);
-		m_front->setSolidFillColor(m_interpolatedFrontColor);
-		if (m_playingPressAnimation && abs(pos.y - desiredYPos) < 0.001f) {
-			m_playingPressAnimation = false;
-		}
-	}
-
-	void setPressed(bool state) {
-		m_pressed = state;
-	}
-	bool isPressed() const {
-		return m_pressed;
-	}
-
-	UILobbyButton(GridPosition position = GridPosition()) {
-		UIComponent::setGridPosition(position);
-	}
-};
-
 void LobbyV2UIState::setActiveSetupTab(SetupTabs tab)
 {
 	if ((size_t)tab < m_setupTabContent.size() && m_setupTabContent[(int)tab] != nullptr) {
@@ -382,7 +236,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 		{ // button
 			float2 pos(0, 0);
 			float2 size(170.f, 48.f);
-			std::shared_ptr<UILobbyButton> node = std::make_shared<UILobbyButton>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center));
+			std::shared_ptr<UIButton> node = std::make_shared<UIButton>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center));
 			node->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
 			node->setEdgeRoundess(10.f);
 			node->setShadowOffset(8.f);
@@ -511,7 +365,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 	{ // lobby state
 		std::shared_ptr<UIGroup> parent = fNewParentScope(m_UIRoot);
 		parent->setIsRootParent(true);
-		parent->setTranslation(screenSize * float2(600, 75) / float2(1920.f, 1080.f));
+		parent->setTranslation(screenSize* float2(600, 75) / float2(1920.f, 1080.f));
 
 		const float edgeIndent = 25.f;
 		const float outlineSize = 3.f;
@@ -659,7 +513,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						float shadowOffset = 5.f;
 						float2 size(90, 27 - 4);
 						D2D1_RECT_F rect = moveRect(D2D1::RectF(cellRect.right - size.x, (cellRect.top + cellRect.bottom) / 2 - size.y / 2, cellRect.right, (cellRect.top + cellRect.bottom) / 2 + size.y / 2), float2(-15.f, -shadowOffset / 2));
-						std::shared_ptr<UILobbyButton> node = std::make_shared<UILobbyButton>(GridPosition(rect));
+						std::shared_ptr<UIButton> node = std::make_shared<UIButton>(GridPosition(rect));
 						node->setEdgeRoundess(5.f);
 						node->setShadowOffset(shadowOffset);
 						node->setColor(UIPalette::V2::Blue, UIPalette::V2::DarkBlue, UIPalette::White);
@@ -673,7 +527,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						float shadowOffset = 5.f;
 						float2 size(70, 27 - 4);
 						D2D1_RECT_F rect = moveRect(D2D1::RectF(cellRect.right - size.x, (cellRect.top + cellRect.bottom) / 2 - size.y / 2, cellRect.right, (cellRect.top + cellRect.bottom) / 2 + size.y / 2), float2(-15.f, -shadowOffset / 2));
-						std::shared_ptr<UILobbyButton> node = std::make_shared<UILobbyButton>(GridPosition(rect));
+						std::shared_ptr<UIButton> node = std::make_shared<UIButton>(GridPosition(rect));
 						node->setEdgeRoundess(5.f);
 						node->setShadowOffset(shadowOffset);
 						node->setColor(UIPalette::V2::Red, UIPalette::V2::DarkRed, UIPalette::White);
@@ -745,7 +599,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 	{ // setup tabs
 		std::shared_ptr<UIGroup> parent = fNewParentScope(m_UIRoot);
 		parent->setIsRootParent(true);
-		parent->setTranslation(screenSize * float2(600, 1080 - 560 - 100) / float2(1920.f, 1080.f));
+		parent->setTranslation(screenSize* float2(600, 1080 - 560 - 100) / float2(1920.f, 1080.f));
 		const float2 bodySize(1088, 560);
 		const float indent = 25.f;
 		const D2D1_RECT_F bodyRect = D2D1::RectF(-bodySize.x / 2, 0, bodySize.x / 2, bodySize.y);
@@ -791,6 +645,242 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				});
 		}
 		{ // setup body
+			{ // Settings tab
+				std::shared_ptr<UIGroup> contentGroup = fNewParentScope(parent);
+				contentGroup->setVisibility(false);
+				m_setupTabContent[0] = contentGroup;
+				D2D1_RECT_F contentRect = insetRect(bodyRect, indent);
+				{ // scrollable content
+					D2D1_RECT_F contentListRect = D2D1::RectF(contentRect.left, contentRect.top, contentRect.right - 37, contentRect.bottom);
+					std::shared_ptr<ScrollableContentList> contentList = std::make_shared<ScrollableContentList>(GridPosition(contentListRect));
+					contentGroup->addChild(contentList);
+					const float itemHeight = 75.f;
+					const float itemVerOffset = 10.f;
+					const int numberOfItems = 8;
+					contentList->setContentHeight(itemHeight * numberOfItems + itemVerOffset * (numberOfItems - 1));
+					m_settingsTab_contentList = contentList;
+					{ // items
+						D2D1_RECT_F itemRect = D2D1::RectF(contentListRect.left, contentListRect.top, contentListRect.right, contentListRect.top + itemHeight);
+						{ // Teams
+							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
+							contentList->addItem(itemGroup);
+							{ // Background
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								node->setRoundness(10.f);
+								node->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
+								itemGroup->addChild(node);
+							}
+							{ // Text
+								std::shared_ptr<Text> node = std::make_shared<Text>(
+									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									L"Game Mode");
+								itemGroup->addChild(node);
+							}
+							{ // element
+								const std::vector<std::wstring> gamemodesStr = {
+									L"FFA 8", L"FFA 4", L"4v4", L"2v2v2v2"
+								};
+								const float2 size(500.f, 50.f);
+								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(GridPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
+								node->setSelections(gamemodesStr);
+								itemGroup->addChild(node);
+								m_settingsTab.gamemode = node;
+							}
+						}
+						itemRect = moveRect(itemRect, float2(0.f, itemHeight + itemVerOffset));
+						{ // Game Time
+							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
+							contentList->addItem(itemGroup);
+							{ // Background
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								node->setRoundness(10.f);
+								node->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
+								itemGroup->addChild(node);
+							}
+							{ // Text
+								std::shared_ptr<Text> node = std::make_shared<Text>(
+									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									L"Game Time");
+								itemGroup->addChild(node);
+							}
+							{ // element
+								const float textPadding = 50.f;
+								const float2 size(500.f - textPadding - 100.f, 50.f);
+								std::shared_ptr<UISlider> node = std::make_shared<UISlider>(GridPosition(float2(itemRect.right - 25.f - textPadding, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
+								node->setRange(0, 100);
+								itemGroup->addChild(node);
+								m_settingsTab.gameTime = node;
+							}
+						}
+						itemRect = moveRect(itemRect, float2(0.f, itemHeight + itemVerOffset));
+						{ // Point To Win
+							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
+							contentList->addItem(itemGroup);
+							{ // Background
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								node->setRoundness(10.f);
+								node->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
+								itemGroup->addChild(node);
+							}
+							{ // Text
+								std::shared_ptr<Text> node = std::make_shared<Text>(
+									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									L"Point To Win");
+								itemGroup->addChild(node);
+							}
+							{ // element
+								const float textPadding = 50.f;
+								const float2 size(500.f - textPadding - 100.f, 50.f);
+								std::shared_ptr<UISlider> node = std::make_shared<UISlider>(GridPosition(float2(itemRect.right - 25.f - textPadding, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
+								node->setRange(1, 500);
+								itemGroup->addChild(node);
+								m_settingsTab.pointToWin = node;
+							}
+						}
+						itemRect = moveRect(itemRect, float2(0.f, itemHeight + itemVerOffset));
+						{ // Larry Count
+							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
+							contentList->addItem(itemGroup);
+							{ // Background
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								node->setRoundness(10.f);
+								node->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
+								itemGroup->addChild(node);
+							}
+							{ // Text
+								std::shared_ptr<Text> node = std::make_shared<Text>(
+									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									L"Larry Count");
+								itemGroup->addChild(node);
+							}
+							{ // element
+								const float textPadding = 50.f;
+								const float2 size(500.f - textPadding - 100.f, 50.f);
+								std::shared_ptr<UISlider> node = std::make_shared<UISlider>(GridPosition(float2(itemRect.right - 25.f - textPadding, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
+								node->setRange(0, 5);
+								itemGroup->addChild(node);
+								m_settingsTab.larryCount = node;
+							}
+						}
+						itemRect = moveRect(itemRect, float2(0.f, itemHeight + itemVerOffset));
+						{ // Minerals
+							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
+							contentList->addItem(itemGroup);
+							{ // Background
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								node->setRoundness(10.f);
+								node->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
+								itemGroup->addChild(node);
+							}
+							{ // Text
+								std::shared_ptr<Text> node = std::make_shared<Text>(
+									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									L"Minerals");
+								itemGroup->addChild(node);
+							}
+							{ // element
+								const std::vector<std::wstring> options = {
+									L"None", L"Low", L"Medium", L"High", L"Too High"
+								};
+								const float2 size(500.f, 50.f);
+								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(GridPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
+								node->setSelections(options);
+								itemGroup->addChild(node);
+								m_settingsTab.minerals = node;
+							}
+						}
+						itemRect = moveRect(itemRect, float2(0.f, itemHeight + itemVerOffset));
+						{ // Map Size
+							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
+							contentList->addItem(itemGroup);
+							{ // Background
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								node->setRoundness(10.f);
+								node->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
+								itemGroup->addChild(node);
+							}
+							{ // Text
+								std::shared_ptr<Text> node = std::make_shared<Text>(
+									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									L"Map Size");
+								itemGroup->addChild(node);
+							}
+							{ // element
+								const std::vector<std::wstring> options = {
+									L"None", L"Low", L"Medium", L"High", L"Too High"
+								};
+								const float2 size(500.f, 50.f);
+								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(GridPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
+								node->setSelections(options);
+								itemGroup->addChild(node);
+								m_settingsTab.mapSize = node;
+							}
+						}
+						itemRect = moveRect(itemRect, float2(0.f, itemHeight + itemVerOffset));
+						{ // Hotspots
+							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
+							contentList->addItem(itemGroup);
+							{ // Background
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								node->setRoundness(10.f);
+								node->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
+								itemGroup->addChild(node);
+							}
+							{ // Text
+								std::shared_ptr<Text> node = std::make_shared<Text>(
+									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									L"Hotspots");
+								itemGroup->addChild(node);
+							}
+							{ // element
+								const std::vector<std::wstring> options = {
+									L"None", L"Low", L"Medium", L"High", L"Too High"
+								};
+								const float2 size(500.f, 50.f);
+								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(GridPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
+								node->setSelections(options);
+								itemGroup->addChild(node);
+								m_settingsTab.hotspots = node;
+							}
+						}
+						itemRect = moveRect(itemRect, float2(0.f, itemHeight + itemVerOffset));
+						{ // Powerups
+							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
+							contentList->addItem(itemGroup);
+							{ // Background
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								node->setRoundness(10.f);
+								node->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
+								itemGroup->addChild(node);
+							}
+							{ // Text
+								std::shared_ptr<Text> node = std::make_shared<Text>(
+									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									L"Powerups");
+								itemGroup->addChild(node);
+							}
+							{ // element
+								const std::vector<std::wstring> options = {
+									L"None", L"Low", L"Medium", L"High", L"Too High"
+								};
+								const float2 size(500.f, 50.f);
+								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(GridPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
+								node->setSelections(options);
+								itemGroup->addChild(node);
+								m_settingsTab.powerups = node;
+							}
+						}
+					}
+				}
+			}
 			{ // Damage Tab
 				DamageToolDescComponents& descComponents = m_damageTools_descComponents;
 				std::vector<ToolListComponents>& listComponents = m_damageTools_listComponents;
@@ -1331,7 +1421,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				float2 size(54.f, 35.f);
 				float2 pos(nodePositionX + size.x / 2, -shadowOffset / 2);
 
-				std::shared_ptr<UILobbyButton> button = std::make_shared<UILobbyButton>(GridPosition(float2(), size, HorAlign::Center, VerAlign::Center));
+				std::shared_ptr<UIButton> button = std::make_shared<UIButton>(GridPosition(float2(), size, HorAlign::Center, VerAlign::Center));
 				buttonGroup->addChild(button);
 				button->setTranslation(pos);
 				button->setEdgeIndentation(0.f, buttonIndent, buttonIndent, 0.f);
@@ -1347,7 +1437,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				float2 size(131.f, 35.f);
 				float2 pos(nodePositionX + size.x / 2, -shadowOffset);
 
-				std::shared_ptr<UILobbyButton> button = std::make_shared<UILobbyButton>(GridPosition(float2(), size, HorAlign::Center, VerAlign::Center));
+				std::shared_ptr<UIButton> button = std::make_shared<UIButton>(GridPosition(float2(), size, HorAlign::Center, VerAlign::Center));
 				buttonGroup->addChild(button);
 				m_setupTabButtons[(int)SetupTabs::Settings] = button;
 				button->setTranslation(pos);
@@ -1364,7 +1454,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				float2 size(123.f, 35.f);
 				float2 pos(nodePositionX + size.x / 2, -shadowOffset);
 
-				std::shared_ptr<UILobbyButton> button = std::make_shared<UILobbyButton>(GridPosition(float2(), size, HorAlign::Center, VerAlign::Center));
+				std::shared_ptr<UIButton> button = std::make_shared<UIButton>(GridPosition(float2(), size, HorAlign::Center, VerAlign::Center));
 				buttonGroup->addChild(button);
 				m_setupTabButtons[(int)SetupTabs::Damage] = button;
 				button->setTranslation(pos);
@@ -1381,7 +1471,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				float2 size(157.f, 35.f);
 				float2 pos(nodePositionX + size.x / 2, -shadowOffset);
 
-				std::shared_ptr<UILobbyButton> button = std::make_shared<UILobbyButton>(GridPosition(float2(), size, HorAlign::Center, VerAlign::Center));
+				std::shared_ptr<UIButton> button = std::make_shared<UIButton>(GridPosition(float2(), size, HorAlign::Center, VerAlign::Center));
 				buttonGroup->addChild(button);
 				m_setupTabButtons[(int)SetupTabs::Movement] = button;
 				button->setTranslation(pos);
@@ -1398,7 +1488,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				float2 size(93.f, 35.f);
 				float2 pos(nodePositionX + size.x / 2, -shadowOffset);
 
-				std::shared_ptr<UILobbyButton> button = std::make_shared<UILobbyButton>(GridPosition(float2(), size, HorAlign::Center, VerAlign::Center));
+				std::shared_ptr<UIButton> button = std::make_shared<UIButton>(GridPosition(float2(), size, HorAlign::Center, VerAlign::Center));
 				buttonGroup->addChild(button);
 				m_setupTabButtons[(int)SetupTabs::Melee] = button;
 				button->setTranslation(pos);
@@ -1415,7 +1505,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				float2 size(54.f, 35.f);
 				float2 pos(nodePositionX + size.x / 2, -shadowOffset / 2);
 
-				std::shared_ptr<UILobbyButton> button = std::make_shared<UILobbyButton>(GridPosition(float2(), size, HorAlign::Center, VerAlign::Center));
+				std::shared_ptr<UIButton> button = std::make_shared<UIButton>(GridPosition(float2(), size, HorAlign::Center, VerAlign::Center));
 				buttonGroup->addChild(button);
 				button->setTranslation(pos);
 				button->setEdgeIndentation(buttonIndent, 0.f, 0.f, buttonIndent);
@@ -1618,6 +1708,36 @@ void LobbyV2UIState::update(double dt)
 		button->updateInteraction(dt);
 		if (button->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
 			setActiveSetupTab((SetupTabs)i);
+		}
+	}
+
+	// Update settings tab
+	if (m_activeSetupTab == SetupTabs::Settings) {
+		m_settingsTab_contentList->updateInteraction(dt);
+
+		if (m_settingsTab.gamemode->updateInteraction(dt)) {
+
+		}
+		if (m_settingsTab.gameTime->updateInteraction(dt)) {
+
+		}
+		if (m_settingsTab.pointToWin->updateInteraction(dt)) {
+
+		}
+		if (m_settingsTab.larryCount->updateInteraction(dt)) {
+
+		}
+		if (m_settingsTab.minerals->updateInteraction(dt)) {
+
+		}
+		if (m_settingsTab.mapSize->updateInteraction(dt)) {
+
+		}
+		if (m_settingsTab.hotspots->updateInteraction(dt)) {
+
+		}
+		if (m_settingsTab.powerups->updateInteraction(dt)) {
+
 		}
 	}
 
