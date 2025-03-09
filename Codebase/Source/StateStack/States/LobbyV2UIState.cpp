@@ -7,6 +7,218 @@
 #include "_ShapeLib.h"
 #include "AnimationObject.h"
 
+void LobbyV2UIState::updateReadyButton(double dt)
+{
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+
+	m_UIReadyButton->updateInteraction(dt);
+	if (m_UIReadyButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
+		m_UIReadyButton->setPressed(!m_UIReadyButton->isPressed()); // toggle
+		bool isReady = m_UIReadyButton->isPressed();
+		m_UIReadyButton->updateText(isReady ? L"UNREADY" : L"READY");
+		lobbyCom.requestReadyState(isReady);
+	}
+}
+
+void LobbyV2UIState::updateColorPicker(double dt)
+{
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	const std::vector<LobbyPlayerInfo> playerInfos = lobbyCom.getLobbyPlayers();
+
+	bool isWithinColorPicker = m_colorPickerBoundingArea->checkMouseIntersection();
+	m_colorPickerAnim = Clamp<float>(m_colorPickerAnim + (float)dt * (isWithinColorPicker ? 1 : -1), 0, m_colorPickerAnimMax);
+	for (int i = 0; i < m_colorPickerShards.size(); i++)
+	{
+		ColorPickerShard& shard = m_colorPickerShards[i];
+		bool isSelected = (i == m_colorPicker_selected);
+		bool isHovered = shard.boundingBox->checkMouseIntersection();
+
+		// movement
+		auto playerIter = std::find_if(playerInfos.begin(), playerInfos.end(), [=](const LobbyPlayerInfo& info) { return info.m_steamId != Network::getInstance()->getSteamId() && info.m_playerColor == (TeamVariables::ColorType)i; });
+		const bool shardAvailable = (playerIter == playerInfos.end());
+		const bool shardActive = (m_colorPickerAnim > (0.5f + i) * (m_colorPickerAnimMax / m_colorPickerShards.size()));
+		float desiredPos = (shardActive && shardAvailable ? (isHovered ? -2 * 60.f / 3 - 15.f - 10.f : -2 * 60.f / 3 - 15.f) : 0);
+		shard.vel += (desiredPos - shard.pos) * (float)dt * 250.f;
+		shard.pos += shard.vel * (float)dt;
+		shard.vel += (0.f - shard.vel) * (1.f - pow(0.000001f, dt)); // decrease velocity
+		shard.partGroup->setScale(Saturate(Map(shard.pos, -2 * 60.f / 3 - 15.f, 0, 1.f, 0.7f)));
+		if (shard.pos > 0.f) {
+			shard.pos = 0.f;
+			shard.vel = 0.f;
+		}
+		shard.partGroup->setTranslation(shard.partGroup->getTranslation().x, shard.pos);
+		// selection
+		if (isHovered && IO::mousePressed(IO::LEFT)) {
+			lobbyCom.requestColor((TeamVariables::ColorType)i);
+		}
+		{ // selected highlight behaviour
+			shard.highlightOpacity += ((isSelected ? 1.f : 0.f) - shard.highlightOpacity) * (1.f - pow(0.0001f, dt));
+			shard.highlight->getFillBrush().setOpacity(shard.highlightOpacity);
+
+			float3 topCol = Lerp(ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(i), ShapeLib::Mineral::PartType::Top).getRGB(), float3::One, shard.highlightOpacity * 0.3f);
+			shard.partTop->setSolidFillColor(Color(topCol, 1.f));
+			float3 rightCol = Lerp(ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(i), ShapeLib::Mineral::PartType::Right).getRGB(), float3::One, shard.highlightOpacity * 0.3f);
+			shard.partRight->setSolidFillColor(Color(rightCol, 1.f));
+			float3 leftCol = Lerp(ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(i), ShapeLib::Mineral::PartType::Left).getRGB(), float3::One, shard.highlightOpacity * 0.3f);
+			shard.partLeft->setSolidFillColor(Color(leftCol, 1.f));
+		}
+	}
+	// update mole color
+	LobbyPlayerInfo* localLobbyPlayerInfo = lobbyCom.getLobbyPlayer(Network::getInstance()->getSteamId());
+	if (localLobbyPlayerInfo) {
+		int lobbyPlayerColor = (int)localLobbyPlayerInfo->m_playerColor;
+		if (lobbyPlayerColor != m_colorPicker_selected) {
+			m_colorPicker_selected = lobbyPlayerColor;
+			// update mole color
+			const std::vector<std::shared_ptr<AnimationObject>>& objects = *m_sceneRoot.getGameObjects<AnimationObject>();
+			if (objects.size() > 0) {
+				const std::shared_ptr<AnimationObject>& obj = objects[0];
+				if (obj->getAnimation().isLoaded()) {
+					Color col = ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(m_colorPicker_selected), ShapeLib::Mineral::PartType::Right);
+					obj->getAnimation().setColor(col.getRGB());
+				}
+			}
+		}
+	}
+}
+
+void LobbyV2UIState::updateCharacterOverview(double dt)
+{
+	float2 screenSize((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
+
+	m_sceneRoot.update(dt);
+
+	// First time setup of character
+	if (!m_setupCharacter) {
+		const std::vector<std::shared_ptr<AnimationObject>>& objects = *m_sceneRoot.getGameObjects<AnimationObject>();
+		if (objects.size() > 0) {
+			const std::shared_ptr<AnimationObject>& obj = objects[0];
+			if (obj->getAnimation().isLoaded()) {
+				m_setupCharacter = true;
+				obj->getAnimation().setAnimation(4);
+				Color col = ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(m_colorPicker_selected), ShapeLib::Mineral::PartType::Right);
+				obj->getAnimation().setColor(col.getRGB());
+			}
+		}
+	}
+
+	// Setup perspective
+	Camera& camera = Graphics::getInstance()->getActiveCamera();
+	float3 cameraPos = float3(-0.204f, 0.299f, 0.768f);
+	Quaternion cameraRot = Quaternion(0.021f, 0.930f, -0.053f, 0.364f);
+	camera.setPosition(cameraPos);
+	camera.setRotation(cameraRot);
+	camera.projectionProperties().m_fieldOfView = DegreeToRadian(60.f);
+
+	// handle cam orbit
+	if (IO::mousePressed(IO::LEFT) && m_camOrbitHitbox->checkMouseIntersection()) {
+		m_camOrbitEnabled = true;
+	}
+	if (IO::mouseReleased(IO::LEFT))
+		m_camOrbitEnabled = false;
+	if (m_camOrbitEnabled) {
+		float2 mouseMovement = float2(IO::getMouseMovement().x, IO::getMouseMovement().y);
+		m_camOrbit += -mouseMovement.x * 0.01f;
+		if (m_camOrbit > DirectX::XM_PI)
+			m_camOrbit -= DirectX::XM_2PI;
+		if (m_camOrbit < -DirectX::XM_PI)
+			m_camOrbit += DirectX::XM_2PI;
+	}
+	else {
+		m_camOrbit += (0.f - m_camOrbit) * (1.f - pow(0.0001f, (float)dt));
+	}
+
+	// update mole rotation
+	const std::vector<std::shared_ptr<AnimationObject>>& objects = *m_sceneRoot.getGameObjects<AnimationObject>();
+	if (objects.size() > 0) {
+		const std::shared_ptr<AnimationObject>& obj = objects[0];
+		float4x4 orbitRotation = float4x4::CreateRotationY(m_camOrbit);
+		obj->lookTo(float3::TransformNormal(float3(0, 0, 1), orbitRotation));
+	}
+
+	{ // update mole hitbox screen position
+		const float3 focusWorldPoint(0, 0.2f, 0); // center of mole
+		float4 homogeneousSpace = float4::Transform(float4(focusWorldPoint.x, focusWorldPoint.y, focusWorldPoint.z, 1), camera.getPerspectiveMatrix());
+		homogeneousSpace = homogeneousSpace / homogeneousSpace.w; // perspective divide
+		const float2 screenSpaceCoords = float2(homogeneousSpace.x * 0.5 + 0.5f, 1.f - (homogeneousSpace.y * 0.5f + 0.5f)); // homogeneous space to screen space
+		const float2 screenSpacePos = screenSpaceCoords * screenSize;
+		m_camOrbitHitbox->setTranslation(screenSpacePos);
+	}
+}
+
+void LobbyV2UIState::updateLobbyPlayers(double dt)
+{
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	const std::vector<LobbyPlayerInfo> playerInfos = lobbyCom.getLobbyPlayers();
+	PlayerLoadoutInfo& loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
+
+	const bool localPlayerIsLobbyOwner = (lobbyCom.getLobbyOwner() == Network::getInstance()->getSteamId());
+
+	for (int i = 0; i < MAX_PLAYERS_LOBBY; i++)
+	{
+		PlayerUI& playerUI = m_playerUIs[i];
+		playerUI.addBotButton->updateInteraction(dt);
+		playerUI.addBotButton->setVisibility(false);
+		if (i < playerInfos.size()) {
+			const LobbyPlayerInfo& playerInfo = playerInfos[i];
+			bool validPlayer = (playerInfo.m_teamIndex >= 0);
+			if (validPlayer) {
+				bool isLocalPlayer = (playerInfo.m_steamId == Network::getInstance()->getSteamId());
+				if (playerInfo.m_isBot)
+					playerUI.setState(PlayerUI::State::Bot);
+				else
+					playerUI.setState(playerInfo.m_readyState ? PlayerUI::State::Ready : PlayerUI::State::NotReady);
+				playerUI.setColor((ShapeLib::Mineral::ColorType)playerInfo.m_playerColor);
+				if (playerUI.nameText->getText() != playerInfo.m_name)
+					playerUI.nameText->setText(wstr2str(playerInfo.m_name));
+				playerUI.loadoutSetGroup->setVisibility(isLocalPlayer);
+				if (isLocalPlayer) {
+					{ // update damage tool icon
+						auto iterTool = std::find_if(m_damageToolDescriptions.begin(), m_damageToolDescriptions.end(), [&](const DamageToolDescription& desc) {
+							return desc.type == loadoutInfo.m_explosionToolType;
+							});
+						playerUI.loadoutDamageIcon->load(iterTool == m_damageToolDescriptions.end() ? L"lobby_player_state_undecided.png" : str2wstr(iterTool->iconName));
+					}
+					{ // update movement tool icon
+						auto iterTool = std::find_if(m_movementToolDescriptions.begin(), m_movementToolDescriptions.end(), [&](const MovementToolDescription& desc) {
+							return desc.type == loadoutInfo.m_movementToolType;
+							});
+						playerUI.loadoutMovementIcon->load(iterTool == m_movementToolDescriptions.end() ? L"lobby_player_state_undecided.png" : str2wstr(iterTool->iconName));
+					}
+					{ // update melee tool icon
+						auto iterTool = std::find_if(m_meleeToolDescriptions.begin(), m_meleeToolDescriptions.end(), [&](const MeleeToolDescription& desc) {
+							return desc.type == loadoutInfo.m_meleeToolType;
+							});
+						playerUI.loadoutMeleeIcon->load(iterTool == m_meleeToolDescriptions.end() ? L"lobby_player_state_undecided.png" : str2wstr(iterTool->iconName));
+					}
+				}
+				// Kick button behaviour
+				if (localPlayerIsLobbyOwner) // only lobby owner can kick
+				{
+					playerUI.kickButton->updateInteraction(dt);
+					playerUI.kickButton->setVisibility(playerUI.cellBoundingArea->checkMouseIntersection() && !isLocalPlayer);
+					if (playerUI.kickButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
+						// TODO: kick player
+					}
+				}
+				else
+					playerUI.kickButton->setVisibility(false);
+			}
+		}
+		else {
+			playerUI.setState(PlayerUI::State::Empty);
+		}
+		playerUI.addBotButton->setVisibility(i == playerInfos.size()); // first empty shall have add bot button
+
+		if (playerUI.addBotButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
+			lobbyCom.requestBot();
+		}
+	}
+}
+
 void LobbyV2UIState::setActiveSetupTab(SetupTabs tab)
 {
 	if ((size_t)tab < m_setupTabContent.size() && m_setupTabContent[(int)tab] != nullptr) {
@@ -15,6 +227,199 @@ void LobbyV2UIState::setActiveSetupTab(SetupTabs tab)
 		m_activeSetupTab = tab;
 		m_setupTabContent[(int)m_activeSetupTab]->setVisibility(true); // show new
 		m_setupTabButtons[(int)m_activeSetupTab]->setPressed(true);
+	}
+}
+
+void LobbyV2UIState::updateSetupTabLogic(double dt)
+{
+	// Handle setup tabs
+	for (size_t i = 0; i < m_setupTabButtons.size(); i++)
+	{
+		const auto& button = m_setupTabButtons[i];
+		button->updateInteraction(dt);
+		if (button->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
+			setActiveSetupTab((SetupTabs)i);
+		}
+	}
+
+	// Update settings tab
+	switch (m_activeSetupTab)
+	{
+	case LobbyV2UIState::SetupTabs::Settings:
+		updateSetupTab_settings(dt);
+		break;
+	case LobbyV2UIState::SetupTabs::Damage:
+		updateSetupTab_damage(dt);
+		break;
+	case LobbyV2UIState::SetupTabs::Movement:
+		updateSetupTab_movement(dt);
+		break;
+	case LobbyV2UIState::SetupTabs::Melee:
+		updateSetupTab_melee(dt);
+		break;
+	}
+}
+
+void LobbyV2UIState::updateSetupTab_settings(double dt)
+{
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+
+	m_settingsTab_contentList->updateInteraction(dt);
+
+	LobbySettings newLobbySettings = m_lobbySettings_local; // ui operates within local context
+
+	if (m_settingsTab.gamemode->updateInteraction(dt)) {
+		GameModeType gamemode = (GameModeType)(m_settingsTab.gamemode->getSelectedIdx() + 1); // None type is not a valid selection
+		newLobbySettings.gamemode = gamemode;
+	}
+	if (m_settingsTab.gameTime->updateInteraction(dt)) {
+		newLobbySettings.gameTime = m_settingsTab.gameTime->getValue();
+	}
+	if (m_settingsTab.pointToWin->updateInteraction(dt)) {
+		newLobbySettings.pointsGoal = m_settingsTab.pointToWin->getValue();
+	}
+	if (m_settingsTab.larryCount->updateInteraction(dt)) {
+		newLobbySettings.wormCount = m_settingsTab.larryCount->getValue();
+	}
+	if (m_settingsTab.minerals->updateInteraction(dt)) {
+		newLobbySettings.mineralDensity = m_lobbySettings_mineralDensityValues[m_settingsTab.minerals->getSelectedIdx()].value;
+	}
+	if (m_settingsTab.mapSize->updateInteraction(dt)) {
+		newLobbySettings.mapsize = m_lobbySettings_mapSizeValues[m_settingsTab.mapSize->getSelectedIdx()].value;
+	}
+	if (m_settingsTab.hotspots->updateInteraction(dt)) {
+		newLobbySettings.hotSpotFrequency = m_lobbySettings_hotspotFrequencyValues[m_settingsTab.hotspots->getSelectedIdx()].value;
+	}
+	if (m_settingsTab.powerups->updateInteraction(dt)) {
+		newLobbySettings.powerUpFrequency = m_lobbySettings_powerupFrequencyValues[m_settingsTab.powerups->getSelectedIdx()].value;
+	}
+
+	if (newLobbySettings != m_lobbySettings_local) {
+		m_lobbySettings_local = newLobbySettings;
+		lobbyCom.requestSettings(newLobbySettings); // sync new settings
+	}
+}
+
+void LobbyV2UIState::updateSetupTab_damage(double dt)
+{
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	PlayerLoadoutInfo& loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
+
+	auto iterTool = std::find_if(m_damageToolDescriptions.begin(), m_damageToolDescriptions.end(), [&](const DamageToolDescription& desc) {
+		return desc.type == loadoutInfo.m_explosionToolType;
+		});
+	const size_t damageToolSelected = (iterTool == m_damageToolDescriptions.end() ? 0 : iterTool - m_damageToolDescriptions.begin());
+
+	bool isHoveringAnyTool = false;
+	for (size_t i = 0; i < m_damageTools_listComponents.size(); i++)
+	{
+		const DamageToolDescription& description = m_damageToolDescriptions[i];
+		ToolListComponents& components = m_damageTools_listComponents[i];
+		bool isSelected = (damageToolSelected == i);
+		bool isHovering = components.boundingArea->checkMouseIntersection();
+		if (isHovering) {
+			isHoveringAnyTool = true;
+			setVisibleDamageTool(i);
+		}
+		if (isHovering && IO::mousePressed(IO::LEFT)) {
+			loadoutInfo.m_explosionToolType = description.type;
+		}
+		const Color defaultColor = Color(0x6b6478, 1.f);
+		const Color selectedColor = Color(0xf79617, 1.f);
+		components.highlightColor = Color(SmoothInterpolate(components.highlightColor.getRGBA(), isSelected ? selectedColor.getRGBA() : defaultColor.getRGBA(), 8.f, dt));
+		components.highlight->getOutlineBrush().setSolidColor(components.highlightColor);
+	}
+	if (!isHoveringAnyTool)
+		setVisibleDamageTool(damageToolSelected);
+	m_damageToolList->updateInteraction(dt);
+}
+
+void LobbyV2UIState::updateSetupTab_movement(double dt)
+{
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	PlayerLoadoutInfo& loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
+
+	auto iterTool = std::find_if(m_movementToolDescriptions.begin(), m_movementToolDescriptions.end(), [&](const MovementToolDescription& desc) {
+		return desc.type == loadoutInfo.m_movementToolType;
+		});
+	const size_t movementToolSelected = (iterTool == m_movementToolDescriptions.end() ? 0 : iterTool - m_movementToolDescriptions.begin());
+
+	bool isHoveringAnyTool = false;
+	for (size_t i = 0; i < m_movementTools_listComponents.size(); i++)
+	{
+		const MovementToolDescription& description = m_movementToolDescriptions[i];
+		ToolListComponents& components = m_movementTools_listComponents[i];
+		bool isSelected = (movementToolSelected == i);
+		bool isHovering = components.boundingArea->checkMouseIntersection();
+		if (isHovering) {
+			isHoveringAnyTool = true;
+			setVisibleMovementTool(i);
+		}
+		if (isHovering && IO::mousePressed(IO::LEFT)) {
+			loadoutInfo.m_movementToolType = description.type;
+		}
+		const Color defaultColor = Color(0x6b6478, 1.f);
+		const Color selectedColor = Color(0xf79617, 1.f);
+		components.highlightColor = Color(SmoothInterpolate(components.highlightColor.getRGBA(), isSelected ? selectedColor.getRGBA() : defaultColor.getRGBA(), 8.f, dt));
+		components.highlight->getOutlineBrush().setSolidColor(components.highlightColor);
+	}
+	if (!isHoveringAnyTool)
+		setVisibleMovementTool(movementToolSelected);
+	m_movementToolList->updateInteraction(dt);
+}
+
+void LobbyV2UIState::updateSetupTab_melee(double dt)
+{
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	PlayerLoadoutInfo& loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
+
+	auto iterTool = std::find_if(m_meleeToolDescriptions.begin(), m_meleeToolDescriptions.end(), [&](const MeleeToolDescription& desc) {
+		return desc.type == loadoutInfo.m_meleeToolType;
+		});
+	const size_t meleeToolSelected = (iterTool == m_meleeToolDescriptions.end() ? 0 : iterTool - m_meleeToolDescriptions.begin());
+
+	bool isHoveringAnyTool = false;
+	for (size_t i = 0; i < m_meleeTools_listComponents.size(); i++)
+	{
+		const MeleeToolDescription& description = m_meleeToolDescriptions[i];
+		ToolListComponents& components = m_meleeTools_listComponents[i];
+		bool isSelected = (meleeToolSelected == i);
+		bool isHovering = components.boundingArea->checkMouseIntersection();
+		if (isHovering) {
+			isHoveringAnyTool = true;
+			setVisibleMeleeTool(i);
+		}
+		if (isHovering && IO::mousePressed(IO::LEFT)) {
+			loadoutInfo.m_meleeToolType = description.type;
+		}
+		const Color defaultColor = Color(0x6b6478, 1.f);
+		const Color selectedColor = Color(0xf79617, 1.f);
+		components.highlightColor = Color(SmoothInterpolate(components.highlightColor.getRGBA(), isSelected ? selectedColor.getRGBA() : defaultColor.getRGBA(), 8.f, dt));
+		components.highlight->getOutlineBrush().setSolidColor(components.highlightColor);
+	}
+	if (!isHoveringAnyTool)
+		setVisibleMeleeTool(meleeToolSelected);
+	m_meleeToolList->updateInteraction(dt);
+}
+
+void LobbyV2UIState::updateLobbySettings(double dt)
+{
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+
+	// Note: update local ui when settings have changed and local settings dont match
+	const LobbySettings& incomingLobbySettings = lobbyCom.getLobbySettings();
+	if (m_lobbySettings_previousIncoming != incomingLobbySettings) {
+		m_lobbySettings_previousIncoming = incomingLobbySettings;
+
+		if (m_lobbySettings_local != incomingLobbySettings) {
+			// update local ui
+			setLocalSettings(incomingLobbySettings);
+		}
 	}
 }
 
@@ -40,6 +445,54 @@ void LobbyV2UIState::setVisibleMeleeTool(size_t index)
 			bool visible = (statIndex <= desc.speedStat);
 			m_meleeTools_descComponents.speedPins[i]->setVisibility(visible);
 		}
+	}
+}
+
+void LobbyV2UIState::setLocalSettings(const LobbySettings& lobbySettings)
+{
+	m_lobbySettings_local = lobbySettings;
+
+	if (lobbySettings.gamemode != GameModeType::None) { // is valid game mode
+		size_t gamemodeIdx = (size_t)lobbySettings.gamemode - 1; // None type is not a valid selection
+		m_settingsTab.gamemode->setSelectedIdx(gamemodeIdx);
+	}
+	else {
+		m_settingsTab.gamemode->setSelectedIdx(0); // reset
+	}
+	m_settingsTab.gameTime->setValue(lobbySettings.gameTime);
+	m_settingsTab.pointToWin->setValue(lobbySettings.pointsGoal);
+	m_settingsTab.larryCount->setValue(lobbySettings.wormCount);
+	{ // mineral density
+		const std::shared_ptr<UIFlipSelector>& elementUI = m_settingsTab.minerals;
+		const std::vector<MineralDensityValue>& options = m_lobbySettings_mineralDensityValues;
+		auto compareValue = lobbySettings.mineralDensity;
+
+		auto iter = std::find_if(options.begin(), options.end(), [=](const auto& option) { return compareValue == option.value; });
+		elementUI->setSelectedIdx(iter == options.end() ? 0 : iter - options.begin());
+	}
+	{ // map size
+		const std::shared_ptr<UIFlipSelector>& elementUI = m_settingsTab.mapSize;
+		const std::vector<MapSizeValue>& options = m_lobbySettings_mapSizeValues;
+		auto compareValue = lobbySettings.mapsize;
+
+		auto iter = std::find_if(options.begin(), options.end(), [=](const auto& option) { return compareValue == option.value; });
+		elementUI->setSelectedIdx(iter == options.end() ? 0 : iter - options.begin());
+	}
+	{ // hotspot frequency
+		const std::shared_ptr<UIFlipSelector>& elementUI = m_settingsTab.hotspots;
+		const std::vector<HotspotFrequencyValue>& options = m_lobbySettings_hotspotFrequencyValues;
+		auto compareValue = lobbySettings.hotSpotFrequency;
+
+		auto iter = std::find_if(options.begin(), options.end(), [=](const auto& option) { return compareValue == option.value; });
+		elementUI->setSelectedIdx(iter == options.end() ? 0 : iter - options.begin());
+	}
+	{ // powerup frequency
+		const std::shared_ptr<UIFlipSelector>& elementUI = m_settingsTab.powerups;
+		const std::vector<PowerupFrequencyValue>& options = m_lobbySettings_powerupFrequencyValues;
+		auto compareValue = lobbySettings.powerUpFrequency;
+
+		auto iter = std::find_if(options.begin(), options.end(), [=](const auto& option) { return compareValue == option.value; });
+		elementUI->setSelectedIdx(iter == options.end() ? 0 : iter - options.begin());
 	}
 }
 
@@ -1541,15 +1994,6 @@ void LobbyV2UIState::update(double dt)
 	CommonMenuFoundation::update(dt);
 
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
-	const bool localPlayerIsLobbyOwner = (lobbyCom.getLobbyOwner() == Network::getInstance()->getSteamId());
-	PlayerLoadoutInfo& loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
-
-	float2 screenSize((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
-
-	const LobbySettings& incomingLobbySettings = lobbyCom.getLobbySettings();
-	const std::vector<LobbyPlayerInfo> playerInfos = lobbyCom.getLobbyPlayers();
-	const std::vector<LobbyTeamInfo> teamInfos = lobbyCom.getLobbyTeams();
 
 	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
 		m_backButton->setGamepadDown(true);
@@ -1566,381 +2010,23 @@ void LobbyV2UIState::update(double dt)
 		pop_one(false);
 	}
 
-	m_UIReadyButton->updateInteraction(dt);
-	if (m_UIReadyButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
-		m_UIReadyButton->setPressed(!m_UIReadyButton->isPressed()); // toggle
-		bool isReady = m_UIReadyButton->isPressed();
-		m_UIReadyButton->updateText(isReady ? L"UNREADY" : L"READY");
-		lobbyCom.requestReadyState(isReady);
-	}
-
-	m_sceneRoot.update(dt);
-
-	if (!m_setupCharacter) {
-		const std::vector<std::shared_ptr<AnimationObject>>& objects = *m_sceneRoot.getGameObjects<AnimationObject>();
-		if (objects.size() > 0) {
-			const std::shared_ptr<AnimationObject>& obj = objects[0];
-			if (obj->getAnimation().isLoaded()) {
-				m_setupCharacter = true;
-				obj->getAnimation().setAnimation(4);
-				Color col = ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(m_colorPicker_selected), ShapeLib::Mineral::PartType::Right);
-				obj->getAnimation().setColor(col.getRGB());
-			}
-		}
-	}
-
+	// update ready button
+	updateReadyButton(dt);
 
 	// color picker shards interaction
-	bool isWithinColorPicker = m_colorPickerBoundingArea->checkMouseIntersection();
-	m_colorPickerAnim = Clamp<float>(m_colorPickerAnim + (float)dt * (isWithinColorPicker ? 1 : -1), 0, m_colorPickerAnimMax);
-	for (int i = 0; i < m_colorPickerShards.size(); i++)
-	{
-		ColorPickerShard& shard = m_colorPickerShards[i];
-		bool isSelected = (i == m_colorPicker_selected);
-		bool isHovered = shard.boundingBox->checkMouseIntersection();
-
-		// movement
-		auto playerIter = std::find_if(playerInfos.begin(), playerInfos.end(), [=](const LobbyPlayerInfo& info) { return info.m_steamId != Network::getInstance()->getSteamId() && info.m_playerColor == (TeamVariables::ColorType)i; });
-		const bool shardAvailable = (playerIter == playerInfos.end());
-		const bool shardActive = (m_colorPickerAnim > (0.5f + i) * (m_colorPickerAnimMax / m_colorPickerShards.size()));
-		float desiredPos = (shardActive && shardAvailable ? (isHovered ? -2 * 60.f / 3 - 15.f - 10.f : -2 * 60.f / 3 - 15.f) : 0);
-		shard.vel += (desiredPos - shard.pos) * (float)dt * 250.f;
-		shard.pos += shard.vel * (float)dt;
-		shard.vel += (0.f - shard.vel) * (1.f - pow(0.000001f, dt)); // decrease velocity
-		shard.partGroup->setScale(Saturate(Map(shard.pos, -2 * 60.f / 3 - 15.f, 0, 1.f, 0.7f)));
-		if (shard.pos > 0.f) {
-			shard.pos = 0.f;
-			shard.vel = 0.f;
-		}
-		shard.partGroup->setTranslation(shard.partGroup->getTranslation().x, shard.pos);
-		// selection
-		if (isHovered && IO::mousePressed(IO::LEFT)) {
-			lobbyCom.requestColor((TeamVariables::ColorType)i);
-		}
-		{ // selected highlight behaviour
-			shard.highlightOpacity += ((isSelected ? 1.f : 0.f) - shard.highlightOpacity) * (1.f - pow(0.0001f, dt));
-			shard.highlight->getFillBrush().setOpacity(shard.highlightOpacity);
-
-			float3 topCol = Lerp(ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(i), ShapeLib::Mineral::PartType::Top).getRGB(), float3::One, shard.highlightOpacity * 0.3f);
-			shard.partTop->setSolidFillColor(Color(topCol, 1.f));
-			float3 rightCol = Lerp(ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(i), ShapeLib::Mineral::PartType::Right).getRGB(), float3::One, shard.highlightOpacity * 0.3f);
-			shard.partRight->setSolidFillColor(Color(rightCol, 1.f));
-			float3 leftCol = Lerp(ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(i), ShapeLib::Mineral::PartType::Left).getRGB(), float3::One, shard.highlightOpacity * 0.3f);
-			shard.partLeft->setSolidFillColor(Color(leftCol, 1.f));
-		}
-	}
-	LobbyPlayerInfo* localLobbyPlayerInfo = lobbyCom.getLobbyPlayer(Network::getInstance()->getSteamId());
-	if (localLobbyPlayerInfo) {
-		int lobbyPlayerColor = (int)localLobbyPlayerInfo->m_playerColor;
-		if (lobbyPlayerColor != m_colorPicker_selected) {
-			m_colorPicker_selected = lobbyPlayerColor;
-			// update mole color
-			const std::vector<std::shared_ptr<AnimationObject>>& objects = *m_sceneRoot.getGameObjects<AnimationObject>();
-			if (objects.size() > 0) {
-				const std::shared_ptr<AnimationObject>& obj = objects[0];
-				if (obj->getAnimation().isLoaded()) {
-					Color col = ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(m_colorPicker_selected), ShapeLib::Mineral::PartType::Right);
-					obj->getAnimation().setColor(col.getRGB());
-				}
-			}
-		}
-	}
+	updateColorPicker(dt);
 
 	// update lobby players
-	for (int i = 0; i < MAX_PLAYERS_LOBBY; i++)
-	{
-		PlayerUI& playerUI = m_playerUIs[i];
-		playerUI.addBotButton->updateInteraction(dt);
-		playerUI.addBotButton->setVisibility(false);
-		if (i < playerInfos.size()) {
-			const LobbyPlayerInfo& playerInfo = playerInfos[i];
-			bool validPlayer = (playerInfo.m_teamIndex >= 0);
-			if (validPlayer) {
-				bool isLocalPlayer = (playerInfo.m_steamId == Network::getInstance()->getSteamId());
-				if (playerInfo.m_isBot)
-					playerUI.setState(PlayerUI::State::Bot);
-				else
-					playerUI.setState(playerInfo.m_readyState ? PlayerUI::State::Ready : PlayerUI::State::NotReady);
-				playerUI.setColor((ShapeLib::Mineral::ColorType)playerInfo.m_playerColor);
-				if (playerUI.nameText->getText() != playerInfo.m_name)
-					playerUI.nameText->setText(wstr2str(playerInfo.m_name));
-				playerUI.loadoutSetGroup->setVisibility(isLocalPlayer);
-				if (isLocalPlayer) {
-					{ // update damage tool icon
-						auto iterTool = std::find_if(m_damageToolDescriptions.begin(), m_damageToolDescriptions.end(), [&](const DamageToolDescription& desc) {
-							return desc.type == loadoutInfo.m_explosionToolType;
-							});
-						playerUI.loadoutDamageIcon->load(iterTool == m_damageToolDescriptions.end() ? L"lobby_player_state_undecided.png" : str2wstr(iterTool->iconName));
-					}
-					{ // update movement tool icon
-						auto iterTool = std::find_if(m_movementToolDescriptions.begin(), m_movementToolDescriptions.end(), [&](const MovementToolDescription& desc) {
-							return desc.type == loadoutInfo.m_movementToolType;
-							});
-						playerUI.loadoutMovementIcon->load(iterTool == m_movementToolDescriptions.end() ? L"lobby_player_state_undecided.png" : str2wstr(iterTool->iconName));
-					}
-					{ // update melee tool icon
-						auto iterTool = std::find_if(m_meleeToolDescriptions.begin(), m_meleeToolDescriptions.end(), [&](const MeleeToolDescription& desc) {
-							return desc.type == loadoutInfo.m_meleeToolType;
-							});
-						playerUI.loadoutMeleeIcon->load(iterTool == m_meleeToolDescriptions.end() ? L"lobby_player_state_undecided.png" : str2wstr(iterTool->iconName));
-					}
-				}
-				// Kick button behaviour
-				if (localPlayerIsLobbyOwner) // only lobby owner can kick
-				{
-					playerUI.kickButton->updateInteraction(dt);
-					playerUI.kickButton->setVisibility(playerUI.cellBoundingArea->checkMouseIntersection() && !isLocalPlayer);
-					if (playerUI.kickButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
-						// TODO: kick player
-					}
-				}
-				else
-					playerUI.kickButton->setVisibility(false);
-			}
-		}
-		else {
-			playerUI.setState(PlayerUI::State::Empty);
-		}
-		playerUI.addBotButton->setVisibility(i == playerInfos.size()); // first empty shall have add bot button
-
-		if (playerUI.addBotButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
-			lobbyCom.requestBot();
-		}
-	}
-
-	// Setup tabs
-	for (size_t i = 0; i < m_setupTabButtons.size(); i++)
-	{
-		const auto& button = m_setupTabButtons[i];
-		button->updateInteraction(dt);
-		if (button->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
-			setActiveSetupTab((SetupTabs)i);
-		}
-	}
+	updateLobbyPlayers(dt);
 
 	// update lobby settings
-	// Note: update local ui when settings have changed and local settings dont match
-	if (m_lobbySettings_previousIncoming != incomingLobbySettings) {
-		m_lobbySettings_previousIncoming = incomingLobbySettings;
+	updateLobbySettings(dt);
 
-		if (m_lobbySettings_local != incomingLobbySettings) {
-			m_lobbySettings_local = incomingLobbySettings;
-			// update local ui
-			if (incomingLobbySettings.gamemode != GameModeType::None) { // is valid game mode
-				size_t gamemodeIdx = (size_t)incomingLobbySettings.gamemode - 1; // None type is not a valid selection
-				m_settingsTab.gamemode->setSelectedIdx(gamemodeIdx);
-			}
-			else {
-				m_settingsTab.gamemode->setSelectedIdx(0); // reset
-			}
-			m_settingsTab.gameTime->setValue(incomingLobbySettings.gameTime);
-			m_settingsTab.pointToWin->setValue(incomingLobbySettings.pointsGoal);
-			m_settingsTab.larryCount->setValue(incomingLobbySettings.wormCount);
-			{ // mineral density
-				const std::shared_ptr<UIFlipSelector>& elementUI = m_settingsTab.minerals;
-				const std::vector<MineralDensityValue>& options = m_lobbySettings_mineralDensityValues;
-				auto compareValue = incomingLobbySettings.mineralDensity;
+	// Handle setup tabs
+	updateSetupTabLogic(dt);
 
-				auto iter = std::find_if(options.begin(), options.end(), [=](const auto& option) { return compareValue == option.value; });
-				elementUI->setSelectedIdx(iter == options.end() ? 0 : options[iter - options.begin()].value);
-			}
-			{ // map size
-				const std::shared_ptr<UIFlipSelector>& elementUI = m_settingsTab.mapSize;
-				const std::vector<MapSizeValue>& options = m_lobbySettings_mapSizeValues;
-				auto compareValue = incomingLobbySettings.mapsize;
-
-				auto iter = std::find_if(options.begin(), options.end(), [=](const auto& option) { return compareValue == option.value; });
-				elementUI->setSelectedIdx(iter == options.end() ? 0 : options[iter - options.begin()].value);
-			}
-			{ // hotspot frequency
-				const std::shared_ptr<UIFlipSelector>& elementUI = m_settingsTab.hotspots;
-				const std::vector<HotspotFrequencyValue>& options = m_lobbySettings_hotspotFrequencyValues;
-				auto compareValue = incomingLobbySettings.hotSpotFrequency;
-
-				auto iter = std::find_if(options.begin(), options.end(), [=](const auto& option) { return compareValue == option.value; });
-				elementUI->setSelectedIdx(iter == options.end() ? 0 : options[iter - options.begin()].value);
-			}
-			{ // powerup frequency
-				const std::shared_ptr<UIFlipSelector>& elementUI = m_settingsTab.powerups;
-				const std::vector<PowerupFrequencyValue>& options = m_lobbySettings_powerupFrequencyValues;
-				auto compareValue = incomingLobbySettings.powerUpFrequency;
-
-				auto iter = std::find_if(options.begin(), options.end(), [=](const auto& option) { return compareValue == option.value; });
-				elementUI->setSelectedIdx(iter == options.end() ? 0 : options[iter - options.begin()].value);
-			}
-		}
-	}
-
-	// Update settings tab
-	if (m_activeSetupTab == SetupTabs::Settings) {
-		m_settingsTab_contentList->updateInteraction(dt);
-
-		LobbySettings newLobbySettings = m_lobbySettings_local; // ui operates within local context
-
-		if (m_settingsTab.gamemode->updateInteraction(dt)) {
-			GameModeType gamemode = (GameModeType)(m_settingsTab.gamemode->getSelectedIdx() + 1); // None type is not a valid selection
-			newLobbySettings.gamemode = gamemode;
-		}
-		if (m_settingsTab.gameTime->updateInteraction(dt)) {
-			newLobbySettings.gameTime = m_settingsTab.gameTime->getValue();
-		}
-		if (m_settingsTab.pointToWin->updateInteraction(dt)) {
-			newLobbySettings.pointsGoal = m_settingsTab.pointToWin->getValue();
-		}
-		if (m_settingsTab.larryCount->updateInteraction(dt)) {
-			newLobbySettings.wormCount = m_settingsTab.larryCount->getValue();
-		}
-		if (m_settingsTab.minerals->updateInteraction(dt)) {
-			newLobbySettings.mineralDensity = m_lobbySettings_mineralDensityValues[m_settingsTab.minerals->getSelectedIdx()].value;
-		}
-		if (m_settingsTab.mapSize->updateInteraction(dt)) {
-			newLobbySettings.mapsize = m_lobbySettings_mapSizeValues[m_settingsTab.mapSize->getSelectedIdx()].value;
-		}
-		if (m_settingsTab.hotspots->updateInteraction(dt)) {
-			newLobbySettings.hotSpotFrequency = m_lobbySettings_hotspotFrequencyValues[m_settingsTab.hotspots->getSelectedIdx()].value;
-		}
-		if (m_settingsTab.powerups->updateInteraction(dt)) {
-			newLobbySettings.powerUpFrequency = m_lobbySettings_powerupFrequencyValues[m_settingsTab.powerups->getSelectedIdx()].value;
-		}
-
-		if (newLobbySettings != m_lobbySettings_local) {
-			m_lobbySettings_local = newLobbySettings;
-			lobbyCom.requestSettings(newLobbySettings); // sync new settings
-		}
-	}
-
-	if (m_activeSetupTab == SetupTabs::Damage) { // Damage tool list interaction
-		auto iterTool = std::find_if(m_damageToolDescriptions.begin(), m_damageToolDescriptions.end(), [&](const DamageToolDescription& desc) {
-			return desc.type == loadoutInfo.m_explosionToolType;
-			});
-		const size_t damageToolSelected = (iterTool == m_damageToolDescriptions.end() ? 0 : iterTool - m_damageToolDescriptions.begin());
-
-		bool isHoveringAnyTool = false;
-		for (size_t i = 0; i < m_damageTools_listComponents.size(); i++)
-		{
-			const DamageToolDescription& description = m_damageToolDescriptions[i];
-			ToolListComponents& components = m_damageTools_listComponents[i];
-			bool isSelected = (damageToolSelected == i);
-			bool isHovering = components.boundingArea->checkMouseIntersection();
-			if (isHovering) {
-				isHoveringAnyTool = true;
-				setVisibleDamageTool(i);
-			}
-			if (isHovering && IO::mousePressed(IO::LEFT)) {
-				loadoutInfo.m_explosionToolType = description.type;
-			}
-			const Color defaultColor = Color(0x6b6478, 1.f);
-			const Color selectedColor = Color(0xf79617, 1.f);
-			components.highlightColor = Color(SmoothInterpolate(components.highlightColor.getRGBA(), isSelected ? selectedColor.getRGBA() : defaultColor.getRGBA(), 8.f, dt));
-			components.highlight->getOutlineBrush().setSolidColor(components.highlightColor);
-		}
-		if (!isHoveringAnyTool)
-			setVisibleDamageTool(damageToolSelected);
-		m_damageToolList->updateInteraction(dt);
-	}
-
-	if (m_activeSetupTab == SetupTabs::Movement) { // Movement tool list interaction
-		auto iterTool = std::find_if(m_movementToolDescriptions.begin(), m_movementToolDescriptions.end(), [&](const MovementToolDescription& desc) {
-			return desc.type == loadoutInfo.m_movementToolType;
-			});
-		const size_t movementToolSelected = (iterTool == m_movementToolDescriptions.end() ? 0 : iterTool - m_movementToolDescriptions.begin());
-
-		bool isHoveringAnyTool = false;
-		for (size_t i = 0; i < m_movementTools_listComponents.size(); i++)
-		{
-			const MovementToolDescription& description = m_movementToolDescriptions[i];
-			ToolListComponents& components = m_movementTools_listComponents[i];
-			bool isSelected = (movementToolSelected == i);
-			bool isHovering = components.boundingArea->checkMouseIntersection();
-			if (isHovering) {
-				isHoveringAnyTool = true;
-				setVisibleMovementTool(i);
-			}
-			if (isHovering && IO::mousePressed(IO::LEFT)) {
-				loadoutInfo.m_movementToolType = description.type;
-			}
-			const Color defaultColor = Color(0x6b6478, 1.f);
-			const Color selectedColor = Color(0xf79617, 1.f);
-			components.highlightColor = Color(SmoothInterpolate(components.highlightColor.getRGBA(), isSelected ? selectedColor.getRGBA() : defaultColor.getRGBA(), 8.f, dt));
-			components.highlight->getOutlineBrush().setSolidColor(components.highlightColor);
-		}
-		if (!isHoveringAnyTool)
-			setVisibleMovementTool(movementToolSelected);
-		m_movementToolList->updateInteraction(dt);
-	}
-
-	if (m_activeSetupTab == SetupTabs::Melee) { // Melee tool list interaction
-		auto iterTool = std::find_if(m_meleeToolDescriptions.begin(), m_meleeToolDescriptions.end(), [&](const MeleeToolDescription& desc) {
-			return desc.type == loadoutInfo.m_meleeToolType;
-			});
-		const size_t meleeToolSelected = (iterTool == m_meleeToolDescriptions.end() ? 0 : iterTool - m_meleeToolDescriptions.begin());
-
-		bool isHoveringAnyTool = false;
-		for (size_t i = 0; i < m_meleeTools_listComponents.size(); i++)
-		{
-			const MeleeToolDescription& description = m_meleeToolDescriptions[i];
-			ToolListComponents& components = m_meleeTools_listComponents[i];
-			bool isSelected = (meleeToolSelected == i);
-			bool isHovering = components.boundingArea->checkMouseIntersection();
-			if (isHovering) {
-				isHoveringAnyTool = true;
-				setVisibleMeleeTool(i);
-			}
-			if (isHovering && IO::mousePressed(IO::LEFT)) {
-				loadoutInfo.m_meleeToolType = description.type;
-			}
-			const Color defaultColor = Color(0x6b6478, 1.f);
-			const Color selectedColor = Color(0xf79617, 1.f);
-			components.highlightColor = Color(SmoothInterpolate(components.highlightColor.getRGBA(), isSelected ? selectedColor.getRGBA() : defaultColor.getRGBA(), 8.f, dt));
-			components.highlight->getOutlineBrush().setSolidColor(components.highlightColor);
-		}
-		if (!isHoveringAnyTool)
-			setVisibleMeleeTool(meleeToolSelected);
-		m_meleeToolList->updateInteraction(dt);
-	}
-
-	// Setup perspective
-	Camera& camera = Graphics::getInstance()->getActiveCamera();
-	float3 cameraPos = float3(-0.204f, 0.299f, 0.768f);
-	Quaternion cameraRot = Quaternion(0.021f, 0.930f, -0.053f, 0.364f);
-	camera.setPosition(cameraPos);
-	camera.setRotation(cameraRot);
-	camera.projectionProperties().m_fieldOfView = DegreeToRadian(60.f);
-
-	// handle cam orbit
-	if (IO::mousePressed(IO::LEFT) && m_camOrbitHitbox->checkMouseIntersection()) {
-		m_camOrbitEnabled = true;
-	}
-	if (IO::mouseReleased(IO::LEFT))
-		m_camOrbitEnabled = false;
-	if (m_camOrbitEnabled) {
-		float2 mouseMovement = float2(IO::getMouseMovement().x, IO::getMouseMovement().y);
-		m_camOrbit += -mouseMovement.x * 0.01f;
-		if (m_camOrbit > DirectX::XM_PI)
-			m_camOrbit -= DirectX::XM_2PI;
-		if (m_camOrbit < -DirectX::XM_PI)
-			m_camOrbit += DirectX::XM_2PI;
-	}
-	else {
-		m_camOrbit += (0.f - m_camOrbit) * (1.f - pow(0.0001f, (float)dt));
-	}
-
-	// update mole rotation
-	const std::vector<std::shared_ptr<AnimationObject>>& objects = *m_sceneRoot.getGameObjects<AnimationObject>();
-	if (objects.size() > 0) {
-		const std::shared_ptr<AnimationObject>& obj = objects[0];
-		float4x4 orbitRotation = float4x4::CreateRotationY(m_camOrbit);
-		obj->lookTo(float3::TransformNormal(float3(0, 0, 1), orbitRotation));
-	}
-
-	{ // update mole hitbox screen position
-		const float3 focusWorldPoint(0, 0.2f, 0); // center of mole
-		float4 homogeneousSpace = float4::Transform(float4(focusWorldPoint.x, focusWorldPoint.y, focusWorldPoint.z, 1), camera.getPerspectiveMatrix());
-		homogeneousSpace = homogeneousSpace / homogeneousSpace.w; // perspective divide
-		const float2 screenSpaceCoords = float2(homogeneousSpace.x * 0.5 + 0.5f, 1.f - (homogeneousSpace.y * 0.5f + 0.5f)); // homogeneous space to screen space
-		const float2 screenSpacePos = screenSpaceCoords * screenSize;
-		m_camOrbitHitbox->setTranslation(screenSpacePos);
-	}
+	// update background mole
+	updateCharacterOverview(dt);
 }
 
 void LobbyV2UIState::draw()
@@ -1978,9 +2064,9 @@ void LobbyV2UIState::drawUI()
 
 	/*
 	* Background needs to be drawn before the deferred rendering stage.
-	* Using debugDraw_srvOnBackground.
+	* Using debugDraw_srvOnBackground instead of:
+	* CommonMenuFoundation::drawUI_background();
 	*/
-	//CommonMenuFoundation::drawUI_background();
 
 	// Stuff to draw
 	m_backButton->render();
@@ -1994,6 +2080,9 @@ void LobbyV2UIState::drawUI()
 
 void LobbyV2UIState::play()
 {
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	setLocalSettings(lobbyCom.getLobbySettings());
 }
 
 void LobbyV2UIState::pause()

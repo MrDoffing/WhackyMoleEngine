@@ -18,6 +18,7 @@ private:
 	std::shared_ptr<UIGroup> m_UIRoot;
 
 	std::shared_ptr<UIButton> m_UIReadyButton;
+	void updateReadyButton(double dt);
 
 	struct ColorPickerShard {
 		std::shared_ptr<UIGroup> shardGroup;
@@ -36,12 +37,14 @@ private:
 	float m_colorPickerAnim = 0.f;
 	const float m_colorPickerAnimMax = 0.4f;
 	int m_colorPicker_selected = 0;
+	void updateColorPicker(double dt);
 
 	ObjectRoot m_sceneRoot;
 	bool m_setupCharacter = false;
 	float m_camOrbit = 0;
 	bool m_camOrbitEnabled = false;
 	std::shared_ptr<UIEllipse> m_camOrbitHitbox;
+	void updateCharacterOverview(double dt);
 
 	struct PlayerUI {
 		std::shared_ptr<UIGroup> group;
@@ -120,6 +123,7 @@ private:
 		}
 	};
 	std::array<PlayerUI, MAX_PLAYERS_LOBBY> m_playerUIs;
+	void updateLobbyPlayers(double dt);
 
 	enum class SetupTabs {
 		Settings,
@@ -132,10 +136,16 @@ private:
 	std::array<std::shared_ptr<UIButton>, (int)SetupTabs::LENGTH> m_setupTabButtons;
 	std::array<std::shared_ptr<UIGroup>, (int)SetupTabs::LENGTH> m_setupTabContent;
 	void setActiveSetupTab(SetupTabs tab);
+	void updateSetupTabLogic(double dt);
+	void updateSetupTab_settings(double dt);
+	void updateSetupTab_damage(double dt);
+	void updateSetupTab_movement(double dt);
+	void updateSetupTab_melee(double dt);
 
 	// Settings tab
 	LobbySettings m_lobbySettings_local;
 	LobbySettings m_lobbySettings_previousIncoming;
+	void updateLobbySettings(double dt);
 
 	struct MineralDensityValue {
 		std::wstring text;
@@ -177,6 +187,7 @@ private:
 		std::shared_ptr<UIFlipSelector> hotspots;
 		std::shared_ptr<UIFlipSelector> powerups;
 	} m_settingsTab;
+	void setLocalSettings(const LobbySettings& lobbySettings);
 
 	struct ToolListComponents {
 		std::shared_ptr<UIRectangle> boundingArea;
