@@ -137,6 +137,35 @@ private:
 	LobbySettings m_lobbySettings_local;
 	LobbySettings m_lobbySettings_previousIncoming;
 
+	struct MineralDensityValue {
+		std::wstring text;
+		int value;
+	};
+	const std::vector<MineralDensityValue> m_lobbySettings_mineralDensityValues = {
+		{ L"NONE", 0 }, { L"LOW", 6 }, { L"MEDIUM", 12 }, { L"HIGH", 24 }, { L"TOO HIGH", 48 }
+	};
+	struct MapSizeValue {
+		std::wstring text;
+		float value;
+	};
+	const std::vector<MapSizeValue> m_lobbySettings_mapSizeValues = {
+		{ L"TINY", 3.f }, { L"SMALL", 10.f }, { L"MEDIUM", 20.f }, { L"LARGE", 30.f }, { L"MASSIVE", 40.f }
+	};
+	struct HotspotFrequencyValue {
+		std::wstring text;
+		int value;
+	};
+	const std::vector<HotspotFrequencyValue> m_lobbySettings_hotspotFrequencyValues = {
+		{ L"NONE", 0 }, { L"LOW", 300 }, { L"MEDIUM", 60 }, { L"HIGH", 30 }, { L"TOO HIGH", 15 }
+	};
+	struct PowerupFrequencyValue {
+		std::wstring text;
+		int value;
+	};
+	const std::vector<PowerupFrequencyValue> m_lobbySettings_powerupFrequencyValues = {
+		{ L"NONE", 0 }, { L"LOW", 60 }, { L"MEDIUM", 30 }, { L"HIGH", 15 }, { L"TOO HIGH", 5 }
+	};
+
 	std::shared_ptr<ScrollableContentList> m_settingsTab_contentList;
 	struct SettingsTabElements {
 		std::shared_ptr<UIFlipSelector> gamemode;

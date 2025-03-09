@@ -784,9 +784,10 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								itemGroup->addChild(node);
 							}
 							{ // element
-								const std::vector<std::wstring> options = {
-									L"NONE", L"LOW", L"MEDIUM", L"HIGH", L"TOO HIGH"
-								};
+								std::vector<std::wstring> options;
+								for (const auto& option : m_lobbySettings_mineralDensityValues) {
+									options.push_back(option.text);
+								}
 								const float2 size(500.f, 50.f);
 								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(GridPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
 								node->setSelections(options);
@@ -812,9 +813,10 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								itemGroup->addChild(node);
 							}
 							{ // element
-								const std::vector<std::wstring> options = {
-									L"NONE", L"LOW", L"MEDIUM", L"HIGH", L"TOO HIGH"
-								};
+								std::vector<std::wstring> options;
+								for (const auto& option : m_lobbySettings_mapSizeValues) {
+									options.push_back(option.text);
+								}
 								const float2 size(500.f, 50.f);
 								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(GridPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
 								node->setSelections(options);
@@ -840,9 +842,10 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								itemGroup->addChild(node);
 							}
 							{ // element
-								const std::vector<std::wstring> options = {
-									L"NONE", L"LOW", L"MEDIUM", L"HIGH", L"TOO HIGH"
-								};
+								std::vector<std::wstring> options;
+								for (const auto& option : m_lobbySettings_hotspotFrequencyValues) {
+									options.push_back(option.text);
+								}
 								const float2 size(500.f, 50.f);
 								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(GridPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
 								node->setSelections(options);
@@ -868,9 +871,10 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								itemGroup->addChild(node);
 							}
 							{ // element
-								const std::vector<std::wstring> options = {
-									L"NONE", L"LOW", L"MEDIUM", L"HIGH", L"TOO HIGH"
-								};
+								std::vector<std::wstring> options;
+								for (const auto& option : m_lobbySettings_powerupFrequencyValues) {
+									options.push_back(option.text);
+								}
 								const float2 size(500.f, 50.f);
 								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(GridPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
 								node->setSelections(options);
@@ -1732,10 +1736,38 @@ void LobbyV2UIState::update(double dt)
 			m_settingsTab.gameTime->setValue(incomingLobbySettings.gameTime);
 			m_settingsTab.pointToWin->setValue(incomingLobbySettings.pointsGoal);
 			m_settingsTab.larryCount->setValue(incomingLobbySettings.wormCount);
-			m_settingsTab.minerals->setSelectedIdx((size_t)incomingLobbySettings.mineralDensity);
-			m_settingsTab.mapSize->setSelectedIdx((size_t)incomingLobbySettings.mapsize);
-			m_settingsTab.hotspots->setSelectedIdx((size_t)incomingLobbySettings.hotSpotFrequency);
-			m_settingsTab.powerups->setSelectedIdx((size_t)incomingLobbySettings.powerUpFrequency);
+			{ // mineral density
+				const std::shared_ptr<UIFlipSelector>& elementUI = m_settingsTab.minerals;
+				const std::vector<MineralDensityValue>& options = m_lobbySettings_mineralDensityValues;
+				auto compareValue = incomingLobbySettings.mineralDensity;
+
+				auto iter = std::find_if(options.begin(), options.end(), [=](const auto& option) { return compareValue == option.value; });
+				elementUI->setSelectedIdx(iter == options.end() ? 0 : options[iter - options.begin()].value);
+			}
+			{ // map size
+				const std::shared_ptr<UIFlipSelector>& elementUI = m_settingsTab.mapSize;
+				const std::vector<MapSizeValue>& options = m_lobbySettings_mapSizeValues;
+				auto compareValue = incomingLobbySettings.mapsize;
+
+				auto iter = std::find_if(options.begin(), options.end(), [=](const auto& option) { return compareValue == option.value; });
+				elementUI->setSelectedIdx(iter == options.end() ? 0 : options[iter - options.begin()].value);
+			}
+			{ // hotspot frequency
+				const std::shared_ptr<UIFlipSelector>& elementUI = m_settingsTab.hotspots;
+				const std::vector<HotspotFrequencyValue>& options = m_lobbySettings_hotspotFrequencyValues;
+				auto compareValue = incomingLobbySettings.hotSpotFrequency;
+
+				auto iter = std::find_if(options.begin(), options.end(), [=](const auto& option) { return compareValue == option.value; });
+				elementUI->setSelectedIdx(iter == options.end() ? 0 : options[iter - options.begin()].value);
+			}
+			{ // powerup frequency
+				const std::shared_ptr<UIFlipSelector>& elementUI = m_settingsTab.powerups;
+				const std::vector<PowerupFrequencyValue>& options = m_lobbySettings_powerupFrequencyValues;
+				auto compareValue = incomingLobbySettings.powerUpFrequency;
+
+				auto iter = std::find_if(options.begin(), options.end(), [=](const auto& option) { return compareValue == option.value; });
+				elementUI->setSelectedIdx(iter == options.end() ? 0 : options[iter - options.begin()].value);
+			}
 		}
 	}
 
@@ -1759,16 +1791,16 @@ void LobbyV2UIState::update(double dt)
 			newLobbySettings.wormCount = m_settingsTab.larryCount->getValue();
 		}
 		if (m_settingsTab.minerals->updateInteraction(dt)) {
-			newLobbySettings.mineralDensity = (int)m_settingsTab.minerals->getSelectedIdx();
+			newLobbySettings.mineralDensity = m_lobbySettings_mineralDensityValues[m_settingsTab.minerals->getSelectedIdx()].value;
 		}
 		if (m_settingsTab.mapSize->updateInteraction(dt)) {
-			newLobbySettings.mapsize = (float)m_settingsTab.mapSize->getSelectedIdx();
+			newLobbySettings.mapsize = m_lobbySettings_mapSizeValues[m_settingsTab.mapSize->getSelectedIdx()].value;
 		}
 		if (m_settingsTab.hotspots->updateInteraction(dt)) {
-			newLobbySettings.hotSpotFrequency = (int)m_settingsTab.hotspots->getSelectedIdx();
+			newLobbySettings.hotSpotFrequency = m_lobbySettings_hotspotFrequencyValues[m_settingsTab.hotspots->getSelectedIdx()].value;
 		}
 		if (m_settingsTab.powerups->updateInteraction(dt)) {
-			newLobbySettings.powerUpFrequency = (int)m_settingsTab.powerups->getSelectedIdx();
+			newLobbySettings.powerUpFrequency = m_lobbySettings_powerupFrequencyValues[m_settingsTab.powerups->getSelectedIdx()].value;
 		}
 
 		if (newLobbySettings != m_lobbySettings_local) {
