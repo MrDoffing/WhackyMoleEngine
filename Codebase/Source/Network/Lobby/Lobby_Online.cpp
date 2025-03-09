@@ -586,13 +586,13 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 			}
 			// update colors and fill team players
 			for (auto& player : m_lobbyPlayers) {
-				if (player.m_teamIndex > 0) {
+				if (player.m_teamIndex >= 0 && player.m_teamIndex < m_lobbyTeams.size()) {
 					m_lobbyTeams[player.m_teamIndex].m_players.push_back(player.m_steamId);
 					player.m_playerColor = m_lobbyTeams[player.m_teamIndex].m_teamColor;
 				}
 			}
 			for (auto& player : m_botPlayers) {
-				if (player.m_teamIndex > 0) {
+				if (player.m_teamIndex >= 0 && player.m_teamIndex < m_lobbyTeams.size()) {
 					player.m_playerColor = m_lobbyTeams[player.m_teamIndex].m_teamColor;
 				}
 			}
@@ -600,12 +600,12 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 		else {
 			// update colors
 			for (auto& player : m_lobbyPlayers) {
-				if (player.m_teamIndex > 0) {
+				if (player.m_teamIndex >= 0 && player.m_teamIndex < m_lobbyTeams.size()) {
 					player.m_playerColor = m_lobbyTeams[player.m_teamIndex].m_teamColor;
 				}
 			}
 			for (auto& player : m_botPlayers) {
-				if (player.m_teamIndex > 0) {
+				if (player.m_teamIndex >= 0 && player.m_teamIndex < m_lobbyTeams.size()) {
 					player.m_playerColor = m_lobbyTeams[player.m_teamIndex].m_teamColor;
 				}
 			}
