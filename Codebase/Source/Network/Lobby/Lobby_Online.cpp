@@ -444,7 +444,6 @@ void Lobby_Online::getTeamForNewPlayer(int& team, TeamVariables::ColorType& colo
 	* Get team with fewest members
 	*/
 	GameModeInfo gamemodeInfo = GAME_MODE_INFO[(uint8_t)m_lobbySettings.gamemode];
-	TeamVariables::ColorType pickedColor;
 	const std::vector<LobbyPlayerInfo> players = getLobbyPlayers();
 	std::vector<int> headCount;
 	headCount.resize(m_lobbyTeams.size());

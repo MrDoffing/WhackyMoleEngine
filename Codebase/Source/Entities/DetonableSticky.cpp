@@ -248,7 +248,7 @@ void DetonableSticky::explode()
 			float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(powerupBoxes->at(m)->getPosition(), explosionPosition);
 			if (bombDistanceToMineral <= blastRadius)
 			{
-				powerupBoxes->at(m)->takeDamage(m_blastDamage);
+				powerupBoxes->at(m)->takeDamage((float)m_blastDamage);
 			}
 		}
 		Profiler::stop();

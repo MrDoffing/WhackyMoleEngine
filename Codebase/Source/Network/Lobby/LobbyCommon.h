@@ -26,7 +26,7 @@ struct LobbySettings
 	int powerUpFrequency = 30;
 	uint32_t seed = rand();
 	GameModeType gamemode = GameModeType::FFA8P;
-	int playerCapacity = 0;
+	size_t playerCapacity = 0;
 	bool isTeams() const { return gamemode == GameModeType::Teams2 || gamemode == GameModeType::Teams4; }
 };
 //--lobbySettings
@@ -85,19 +85,19 @@ struct LobbyPlayerInfo {
 	int m_teamIndex = -1;
 	TeamVariables::ColorType m_playerColor;
 	PlayerLoadoutInfo m_loadout;
-	LobbyPlayerInfo(CSteamID steamID = k_steamIDNil) : m_steamId(steamID) {}
+	LobbyPlayerInfo(CSteamID steamID = k_steamIDNil) : m_steamId(steamID), m_playerColor(), m_loadout() {}
 };
 
 struct LobbyTeamInfo {
-	TeamVariables::ColorType m_teamColor;
+	TeamVariables::ColorType m_teamColor = TeamVariables::ColorType::Black;
 	std::wstring m_teamName;
 	std::vector<CSteamID> m_players;
 };
 
 struct LobbyBotInfo {
 	std::wstring m_name;
-	int m_teamIndex;
-	TeamVariables::ColorType m_botColor;
+	int m_teamIndex = -1;
+	TeamVariables::ColorType m_botColor = TeamVariables::ColorType::Black;
 };
 inline DataStream& operator <<(DataStream& packet, const LobbyBotInfo& data)
 {

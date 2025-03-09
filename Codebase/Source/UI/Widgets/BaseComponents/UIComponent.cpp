@@ -100,7 +100,7 @@ void UIComponent::setIsRootParent(bool parent)
 {
 	m_isRootParent = parent;
 	if (parent) {
-		const float2 screenSize = float2(Graphics::getInstance()->getScreenSize().x, Graphics::getInstance()->getScreenSize().y);
+		const float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 
 		//// Keep relative position
 		//const float ratioHeight = (float)v->clientHeight / (float)v->prevClientHeight;

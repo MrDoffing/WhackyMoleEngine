@@ -94,7 +94,7 @@ void PostMatchScoreState::initScoreboard(std::vector<ServerToClient::ScoreBoardE
 		// set colors on moles
 		const std::vector<std::shared_ptr<AnimationObject>>* animatedObjects = m_rootScene->getGameObjects<AnimationObject>();
 		if (animatedObjects) {
-			int nrOfAnimationToColor = min(entries.size(), (int)animatedObjects->size());
+			int nrOfAnimationToColor = (int)min(entries.size(), animatedObjects->size());
 			std::vector<std::shared_ptr<AnimationObject>> animatedObjectsCopy = *animatedObjects;
 			for (int i = 0; i < animatedObjectsCopy.size(); i++) {
 				if (i < nrOfAnimationToColor)

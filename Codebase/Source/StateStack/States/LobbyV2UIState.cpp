@@ -42,7 +42,7 @@ void LobbyV2UIState::updateColorPicker(double dt)
 		float desiredPos = (shardActive && shardAvailable ? (isHovered ? -2 * 60.f / 3 - 15.f - 10.f : -2 * 60.f / 3 - 15.f) : 0);
 		shard.vel += (desiredPos - shard.pos) * (float)dt * 250.f;
 		shard.pos += shard.vel * (float)dt;
-		shard.vel += (0.f - shard.vel) * (1.f - pow(0.000001f, dt)); // decrease velocity
+		shard.vel = SmoothInterpolate(shard.vel, 0.f, 6.f, dt); // decrease velocity
 		shard.partGroup->setScale(Saturate(Map(shard.pos, -2 * 60.f / 3 - 15.f, 0, 1.f, 0.7f)));
 		if (shard.pos > 0.f) {
 			shard.pos = 0.f;
@@ -54,7 +54,7 @@ void LobbyV2UIState::updateColorPicker(double dt)
 			lobbyCom.requestColor((TeamVariables::ColorType)i);
 		}
 		{ // selected highlight behaviour
-			shard.highlightOpacity += ((isSelected ? 1.f : 0.f) - shard.highlightOpacity) * (1.f - pow(0.0001f, dt));
+			shard.highlightOpacity = SmoothInterpolate(shard.highlightOpacity, isSelected ? 1.f : 0.f, 4.f, dt);
 			shard.highlight->getFillBrush().setOpacity(shard.highlightOpacity);
 
 			float3 topCol = Lerp(ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(i), ShapeLib::Mineral::PartType::Top).getRGB(), float3::One, shard.highlightOpacity * 0.3f);
@@ -119,7 +119,7 @@ void LobbyV2UIState::updateCharacterOverview(double dt)
 	if (IO::mouseReleased(IO::LEFT))
 		m_camOrbitEnabled = false;
 	if (m_camOrbitEnabled) {
-		float2 mouseMovement = float2(IO::getMouseMovement().x, IO::getMouseMovement().y);
+		float2 mouseMovement = float2((float)IO::getMouseMovement().x, (float)IO::getMouseMovement().y);
 		m_camOrbit += -mouseMovement.x * 0.01f;
 		if (m_camOrbit > DirectX::XM_PI)
 			m_camOrbit -= DirectX::XM_2PI;
@@ -142,7 +142,7 @@ void LobbyV2UIState::updateCharacterOverview(double dt)
 		const float3 focusWorldPoint(0, 0.2f, 0); // center of mole
 		float4 homogeneousSpace = float4::Transform(float4(focusWorldPoint.x, focusWorldPoint.y, focusWorldPoint.z, 1), camera.getPerspectiveMatrix());
 		homogeneousSpace = homogeneousSpace / homogeneousSpace.w; // perspective divide
-		const float2 screenSpaceCoords = float2(homogeneousSpace.x * 0.5 + 0.5f, 1.f - (homogeneousSpace.y * 0.5f + 0.5f)); // homogeneous space to screen space
+		const float2 screenSpaceCoords = float2(homogeneousSpace.x * 0.5f + 0.5f, 1.f - (homogeneousSpace.y * 0.5f + 0.5f)); // homogeneous space to screen space
 		const float2 screenSpacePos = screenSpaceCoords * screenSize;
 		m_camOrbitHitbox->setTranslation(screenSpacePos);
 	}
@@ -435,13 +435,13 @@ void LobbyV2UIState::setVisibleMeleeTool(size_t index)
 		m_meleeTools_descComponents.icon->load(str2wstr(desc.iconName));
 		for (size_t i = 0; i < m_meleeTools_descComponents.damagePins.size(); i++)
 		{
-			int statIndex = m_meleeTools_descComponents.damagePins.size() - i;
+			int statIndex = (int)m_meleeTools_descComponents.damagePins.size() - (int)i;
 			bool visible = (statIndex <= desc.damageStat);
 			m_meleeTools_descComponents.damagePins[i]->setVisibility(visible);
 		}
 		for (size_t i = 0; i < m_meleeTools_descComponents.speedPins.size(); i++)
 		{
-			int statIndex = m_meleeTools_descComponents.damagePins.size() - i;
+			int statIndex = (int)m_meleeTools_descComponents.damagePins.size() - (int)i;
 			bool visible = (statIndex <= desc.speedStat);
 			m_meleeTools_descComponents.speedPins[i]->setVisibility(visible);
 		}
@@ -508,7 +508,7 @@ void LobbyV2UIState::setVisibleDamageTool(size_t index)
 		m_damageTools_descComponents.icon->load(str2wstr(desc.iconName));
 		for (size_t i = 0; i < m_damageTools_descComponents.damagePins.size(); i++)
 		{
-			int statIndex = m_damageTools_descComponents.damagePins.size() - i;
+			int statIndex = (int)m_damageTools_descComponents.damagePins.size() - (int)i;
 			bool visible = (statIndex <= desc.damageStat);
 			m_damageTools_descComponents.damagePins[i]->setVisibility(visible);
 		}
@@ -919,7 +919,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					playerUI.group = cellGroup;
 					int columnI = i % cellColumnCount;
 					int rowI = i / cellColumnCount;
-					const D2D1_RECT_F cellRect = moveRect(D2D1::RectF(innerBodyRect.left, innerBodyRect.top, innerBodyRect.left + cellSize.x, innerBodyRect.top + cellSize.y), float2(outlineSize) + float2(columnI, rowI) * (cellSize + float2(outlineSize)));
+					const D2D1_RECT_F cellRect = moveRect(D2D1::RectF(innerBodyRect.left, innerBodyRect.top, innerBodyRect.left + cellSize.x, innerBodyRect.top + cellSize.y), float2(outlineSize) + float2((float)columnI, (float)rowI) * (cellSize + float2(outlineSize)));
 					const float2 checkboxSize(27, 27);
 					const D2D1_RECT_F checkboxRect = moveRect(D2D1::RectF(cellRect.left, (cellRect.top + cellRect.bottom) / 2 - checkboxSize.y / 2, cellRect.left + checkboxSize.x, (cellRect.top + cellRect.bottom) / 2 + checkboxSize.y / 2), float2(12.f + (cellSize.y - checkboxSize.y) / 2, 0.f));
 					{ // bounding area

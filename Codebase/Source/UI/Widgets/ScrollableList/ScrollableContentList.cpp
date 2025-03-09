@@ -34,7 +34,7 @@ bool ScrollableContentList::checkMouseHover()
 
 D2D1_RECT_F ScrollableContentList::getItemContentRect()
 {
-	D2D1_RECT_F maxRect;
+	D2D1_RECT_F maxRect{};
 	for (size_t i = 0; i < m_items.size(); i++) {
 		std::shared_ptr<UIComponent> item = m_items[i];
 		D2D1_RECT_F itemRect = item->getLocalRect();
@@ -110,7 +110,7 @@ void ScrollableContentList::updateInteraction(double dt)
 		m_scrollOffset = Clamp<float>(m_scrollOffset, allowedScroll, 0.f);
 
 		// Animate desired scroll
-		m_scrollActualOffset += (m_scrollOffset - m_scrollActualOffset) * (1.f - pow(0.00001f, dt));
+		m_scrollActualOffset = SmoothInterpolate(m_scrollActualOffset, m_scrollOffset, 5.f, dt);
 
 		// update scroll handle position
 		float scrollbarFactor = Clamp(-m_scrollActualOffset / m_contentHeight, 0.f, 1.f);

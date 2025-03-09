@@ -40,7 +40,7 @@ void Lobby_Sandbox::createLobby(const LobbyCreationInfo& lobbyCreationInfo)
 		bot.m_isBot = true;
 		bot.m_name = L"Bot " + std::to_wstring(i);
 		bot.m_readyState = true;
-		bot.m_teamIndex = 1 + (i % (m_lobbyTeams.size() - 1));
+		bot.m_teamIndex = 1 + (i % ((int)m_lobbyTeams.size() - 1));
 		bot.m_playerColor = m_lobbyTeams[bot.m_teamIndex].m_teamColor;
 		m_botPlayers.push_back(bot);
 	}

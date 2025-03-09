@@ -437,7 +437,7 @@ void BotPlayer::updateState(double dt)
 					else {
 						Mineral* mineral = static_cast<Mineral*>(target);
 						// damage mineral and gain score
-						mineral->takeDamage(m_pickaxeDamageToMineral, getClientId());
+						mineral->takeDamage((float)m_pickaxeDamageToMineral, getClientId());
 
 						// use pickaxe
 						usePickaxe();

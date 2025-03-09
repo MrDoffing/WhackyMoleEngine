@@ -197,7 +197,7 @@ private:
 	};
 	// Damage tool components
 	struct DamageToolDescription {
-		ExplosionToolType type;
+		ExplosionToolType type = ExplosionToolType::Dynamite;
 		std::string name;
 		std::string iconName;
 		std::string description;
@@ -224,7 +224,7 @@ private:
 
 	// Movement tool components
 	struct MovementToolDescription {
-		MovementToolType type;
+		MovementToolType type = MovementToolType::Grapple;
 		std::string name;
 		std::string iconName;
 		std::string description;
@@ -243,7 +243,7 @@ private:
 
 	// Melee tool components
 	struct MeleeToolDescription {
-		MeleeToolType type;
+		MeleeToolType type = MeleeToolType::Pickaxe;
 		std::string name;
 		std::string iconName;
 		std::string description;

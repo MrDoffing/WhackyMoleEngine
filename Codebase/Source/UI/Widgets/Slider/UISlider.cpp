@@ -52,7 +52,7 @@ bool UISlider::updateInteraction(double dt)
 		float newPos = Clamp<float>(m_dragSliderButtonPos.x + (relativeMousePos.x - m_dragMouseStartPos.x), 0, movementWidthLimit);
 		newPos = round(newPos / stepSize) * stepSize;
 		// update value
-		m_value = round(Map(newPos / movementWidthLimit, 0, 1, (float)m_rangeMin, (float)m_rangeMax));
+		m_value = (int)round(Map(newPos / movementWidthLimit, 0, 1, (float)m_rangeMin, (float)m_rangeMax));
 		// set value box text
 		m_valueBoxText->setText(std::to_wstring(m_value));
 		// handle end drag

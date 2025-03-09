@@ -234,5 +234,5 @@ static bool SphereCylinderIntersection(const float3& cylinderStart, const float3
 */
 template<typename TYPE>
 TYPE SmoothInterpolate(const TYPE& currentValue, const TYPE& desiredValue, float interpolationCoefficient, double dt) {
-	return currentValue + (desiredValue - currentValue) * (1.f - pow(pow(10.f, -interpolationCoefficient), dt));
+	return currentValue + (desiredValue - currentValue) * (1.f - (float)pow(pow(10.f, -interpolationCoefficient), dt));
 }

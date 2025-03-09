@@ -789,7 +789,7 @@ void SceneManager::createBots(size_t count)
 	{
 		ClientID clientId = clientIdCounter++;
 		std::wstring name = L"Bot " + std::to_wstring(i);
-		int teamIndex = 1 + (i % (lobbyTeamInfo.size() - 1));
+		int teamIndex = 1 + ((int)i % ((int)lobbyTeamInfo.size() - 1));
 
 		LobbyPlayerInfo botInfo;
 		botInfo.m_name = name;
