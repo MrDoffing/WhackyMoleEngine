@@ -7,7 +7,6 @@ public:
 	virtual std::string getLobbyName() const = 0;
 	virtual LobbyState getLobbyState() const = 0;
 	virtual const LobbySettings& getLobbySettings() const = 0;
-	virtual void setLobbySettings(const LobbySettings& settings) = 0;
 
 	virtual CSteamID getLobbyOwner() const = 0;
 	virtual bool isLobbyOwner() const = 0;
@@ -21,6 +20,7 @@ public:
 	virtual void requestColor(TeamVariables::ColorType color) = 0;
 	virtual void requestReadyState(bool readyState) = 0;
 	virtual void requestBot() = 0;
+	virtual void requestSettings(const LobbySettings& settings) = 0;
 
 	/* --------------------- */
 };

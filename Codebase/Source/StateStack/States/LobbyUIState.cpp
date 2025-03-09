@@ -548,7 +548,7 @@ void LobbyUIState::updateSetupTab_matchSettings(double dt)
 	}
 	if (optionsChanged)
 	{
-		lobbyCom.setLobbySettings(lobbySettings);
+		lobbyCom.requestSettings(lobbySettings);
 	}
 
 	m_gameRuleSliders[GameTime]->ruleDescriptor->setText(L"Game time: " + std::to_wstring((UINT)m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue()) + L" min");

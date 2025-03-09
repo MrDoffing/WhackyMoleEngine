@@ -536,6 +536,14 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 		}
 		break;
 	}
+	case Lobby_Online::RequestSettings: {
+		if (isLobbyOwner()) {
+			LobbySettings lobbySettings;
+			message >> lobbySettings;
+			setLobbySettings(lobbySettings);
+		}
+		break;
+	}
 	case Lobby_Online::AddBot: {
 		if (!isSender) {
 			std::wstring name;
@@ -578,21 +586,31 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 			}
 			// update colors and fill team players
 			for (auto& player : m_lobbyPlayers) {
-				m_lobbyTeams[player.m_teamIndex].m_players.push_back(player.m_steamId);
-				player.m_playerColor = m_lobbyTeams[player.m_teamIndex].m_teamColor;
+				if (player.m_teamIndex > 0) {
+					m_lobbyTeams[player.m_teamIndex].m_players.push_back(player.m_steamId);
+					player.m_playerColor = m_lobbyTeams[player.m_teamIndex].m_teamColor;
+				}
 			}
-			for (auto& player : m_botPlayers)
-				player.m_playerColor = m_lobbyTeams[player.m_teamIndex].m_teamColor;
+			for (auto& player : m_botPlayers) {
+				if (player.m_teamIndex > 0) {
+					player.m_playerColor = m_lobbyTeams[player.m_teamIndex].m_teamColor;
+				}
+			}
 		}
 		else {
 			// update colors
 			for (auto& player : m_lobbyPlayers) {
-				player.m_playerColor = m_lobbyTeams[player.m_teamIndex].m_teamColor;
+				if (player.m_teamIndex > 0) {
+					player.m_playerColor = m_lobbyTeams[player.m_teamIndex].m_teamColor;
+				}
 			}
-			for (auto& player : m_botPlayers)
-				player.m_playerColor = m_lobbyTeams[player.m_teamIndex].m_teamColor;
+			for (auto& player : m_botPlayers) {
+				if (player.m_teamIndex > 0) {
+					player.m_playerColor = m_lobbyTeams[player.m_teamIndex].m_teamColor;
+				}
+			}
 		}
-		
+
 		break;
 	}
 	case Lobby_Online::SetReadyState: {
@@ -741,6 +759,14 @@ void Lobby_Online::requestBot()
 	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
 }
 
+void Lobby_Online::requestSettings(const LobbySettings& settings)
+{
+	DataStream msg;
+	msg << ChatMessageType::RequestSettings;
+	msg << settings;
+	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
+}
+
 Lobby_Online::Lobby_Online()
 {
 	EventListener::attach<GameOverEvent>();
@@ -839,13 +865,11 @@ void Lobby_Online::setLobbySettings(const LobbySettings& settings)
 			bool gamemodeSwitched = (settings.gamemode != m_lobbySettings.gamemode);
 			m_lobbySettings = settings;
 			message_syncLobbySettings(settings);
-			if (isLobbyOwner()) {
-				if (gamemodeSwitched) {
-					setupLobbyTeams();
-					message_syncTeamInfo(); // sync to all others which team colors
-					// fix player teams
-					fixPlayerTeams();
-				}
+			if (gamemodeSwitched) {
+				setupLobbyTeams();
+				message_syncTeamInfo(); // sync to all others which team colors
+				// fix player teams
+				fixPlayerTeams();
 			}
 		}
 	}

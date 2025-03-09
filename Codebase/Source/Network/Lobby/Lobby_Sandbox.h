@@ -18,7 +18,6 @@ public:
 	std::string getLobbyName() const override;
 	LobbyState getLobbyState() const override;
 	const LobbySettings& getLobbySettings() const override;
-	void setLobbySettings(const LobbySettings& settings) override;
 
 	CSteamID getLobbyOwner() const override;
 	bool isLobbyOwner() const override;
@@ -39,6 +38,7 @@ public:
 	void requestColor(TeamVariables::ColorType color) override {}
 	void requestReadyState(bool readyState) override {}
 	void requestBot() override {}
+	void requestSettings(const LobbySettings& settings) {};
 
 	/* --------------------- */
 

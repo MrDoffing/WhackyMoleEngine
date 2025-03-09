@@ -1650,46 +1650,49 @@ void LobbyV2UIState::update(double dt)
 		playerUI.addBotButton->setVisibility(false);
 		if (i < playerInfos.size()) {
 			const LobbyPlayerInfo& playerInfo = playerInfos[i];
-			bool isLocalPlayer = (playerInfo.m_steamId == Network::getInstance()->getSteamId());
-			if (playerInfo.m_isBot)
-				playerUI.setState(PlayerUI::State::Bot);
-			else
-				playerUI.setState(playerInfo.m_readyState ? PlayerUI::State::Ready : PlayerUI::State::NotReady);
-			playerUI.setColor((ShapeLib::Mineral::ColorType)playerInfo.m_playerColor);
-			if (playerUI.nameText->getText() != playerInfo.m_name)
-				playerUI.nameText->setText(wstr2str(playerInfo.m_name));
-			playerUI.loadoutSetGroup->setVisibility(isLocalPlayer);
-			if (isLocalPlayer) {
-				{ // update damage tool icon
-					auto iterTool = std::find_if(m_damageToolDescriptions.begin(), m_damageToolDescriptions.end(), [&](const DamageToolDescription& desc) {
-						return desc.type == loadoutInfo.m_explosionToolType;
-						});
-					playerUI.loadoutDamageIcon->load(iterTool == m_damageToolDescriptions.end() ? L"lobby_player_state_undecided.png" : str2wstr(iterTool->iconName));
+			bool validPlayer = (playerInfo.m_teamIndex >= 0);
+			if (validPlayer) {
+				bool isLocalPlayer = (playerInfo.m_steamId == Network::getInstance()->getSteamId());
+				if (playerInfo.m_isBot)
+					playerUI.setState(PlayerUI::State::Bot);
+				else
+					playerUI.setState(playerInfo.m_readyState ? PlayerUI::State::Ready : PlayerUI::State::NotReady);
+				playerUI.setColor((ShapeLib::Mineral::ColorType)playerInfo.m_playerColor);
+				if (playerUI.nameText->getText() != playerInfo.m_name)
+					playerUI.nameText->setText(wstr2str(playerInfo.m_name));
+				playerUI.loadoutSetGroup->setVisibility(isLocalPlayer);
+				if (isLocalPlayer) {
+					{ // update damage tool icon
+						auto iterTool = std::find_if(m_damageToolDescriptions.begin(), m_damageToolDescriptions.end(), [&](const DamageToolDescription& desc) {
+							return desc.type == loadoutInfo.m_explosionToolType;
+							});
+						playerUI.loadoutDamageIcon->load(iterTool == m_damageToolDescriptions.end() ? L"lobby_player_state_undecided.png" : str2wstr(iterTool->iconName));
+					}
+					{ // update movement tool icon
+						auto iterTool = std::find_if(m_movementToolDescriptions.begin(), m_movementToolDescriptions.end(), [&](const MovementToolDescription& desc) {
+							return desc.type == loadoutInfo.m_movementToolType;
+							});
+						playerUI.loadoutMovementIcon->load(iterTool == m_movementToolDescriptions.end() ? L"lobby_player_state_undecided.png" : str2wstr(iterTool->iconName));
+					}
+					{ // update melee tool icon
+						auto iterTool = std::find_if(m_meleeToolDescriptions.begin(), m_meleeToolDescriptions.end(), [&](const MeleeToolDescription& desc) {
+							return desc.type == loadoutInfo.m_meleeToolType;
+							});
+						playerUI.loadoutMeleeIcon->load(iterTool == m_meleeToolDescriptions.end() ? L"lobby_player_state_undecided.png" : str2wstr(iterTool->iconName));
+					}
 				}
-				{ // update movement tool icon
-					auto iterTool = std::find_if(m_movementToolDescriptions.begin(), m_movementToolDescriptions.end(), [&](const MovementToolDescription& desc) {
-						return desc.type == loadoutInfo.m_movementToolType;
-						});
-					playerUI.loadoutMovementIcon->load(iterTool == m_movementToolDescriptions.end() ? L"lobby_player_state_undecided.png" : str2wstr(iterTool->iconName));
+				// Kick button behaviour
+				if (localPlayerIsLobbyOwner) // only lobby owner can kick
+				{
+					playerUI.kickButton->updateInteraction(dt);
+					playerUI.kickButton->setVisibility(playerUI.cellBoundingArea->checkMouseIntersection() && !isLocalPlayer);
+					if (playerUI.kickButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
+						// TODO: kick player
+					}
 				}
-				{ // update melee tool icon
-					auto iterTool = std::find_if(m_meleeToolDescriptions.begin(), m_meleeToolDescriptions.end(), [&](const MeleeToolDescription& desc) {
-						return desc.type == loadoutInfo.m_meleeToolType;
-						});
-					playerUI.loadoutMeleeIcon->load(iterTool == m_meleeToolDescriptions.end() ? L"lobby_player_state_undecided.png" : str2wstr(iterTool->iconName));
-				}
+				else
+					playerUI.kickButton->setVisibility(false);
 			}
-			// Kick button behaviour
-			if (localPlayerIsLobbyOwner) // only lobby owner can kick
-			{
-				playerUI.kickButton->updateInteraction(dt);
-				playerUI.kickButton->setVisibility(playerUI.cellBoundingArea->checkMouseIntersection() && !isLocalPlayer);
-				if (playerUI.kickButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
-					// TODO: kick player
-				}
-			}
-			else
-				playerUI.kickButton->setVisibility(false);
 		}
 		else {
 			playerUI.setState(PlayerUI::State::Empty);
@@ -1770,7 +1773,7 @@ void LobbyV2UIState::update(double dt)
 
 		if (newLobbySettings != m_lobbySettings_local) {
 			m_lobbySettings_local = newLobbySettings;
-			lobbyCom.setLobbySettings(newLobbySettings); // sync new settings
+			lobbyCom.requestSettings(newLobbySettings); // sync new settings
 		}
 	}
 
