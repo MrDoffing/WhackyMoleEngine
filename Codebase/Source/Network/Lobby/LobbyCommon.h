@@ -58,7 +58,7 @@ inline DataStream& operator >>(DataStream& packet, LobbySettings& data)
 	packet.extract(&data.gamemode, sizeof(uint8_t));
 	return packet;
 }
-inline bool operator!=(LobbySettings& left, LobbySettings& right)
+inline bool operator!=(const LobbySettings& left, const LobbySettings& right)
 {
 	bool different = false;
 	if (left.lockedSettings != right.lockedSettings ||

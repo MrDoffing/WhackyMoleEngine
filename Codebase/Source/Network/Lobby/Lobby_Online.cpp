@@ -568,17 +568,31 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 			std::vector<int> teamColors; // std::vector<TeamVariables::ColorType>
 			std::vector<std::wstring> teamNames;
 			message >> teamColors >> teamNames;
-			if (teamColors.size() == m_lobbyTeams.size() && teamNames.size() == m_lobbyTeams.size()) {
+			if (teamColors.size() == teamNames.size()) {
+				m_lobbyTeams.clear();
+				m_lobbyTeams.resize(teamColors.size());
 				for (size_t i = 0; i < m_lobbyTeams.size(); i++) {
 					m_lobbyTeams[i].m_teamColor = (TeamVariables::ColorType)teamColors[i];
 					m_lobbyTeams[i].m_teamName = teamNames[i];
 				}
 			}
+			// update colors and fill team players
+			for (auto& player : m_lobbyPlayers) {
+				m_lobbyTeams[player.m_teamIndex].m_players.push_back(player.m_steamId);
+				player.m_playerColor = m_lobbyTeams[player.m_teamIndex].m_teamColor;
+			}
+			for (auto& player : m_botPlayers)
+				player.m_playerColor = m_lobbyTeams[player.m_teamIndex].m_teamColor;
 		}
-		for (auto& player : m_lobbyPlayers)
-			player.m_playerColor = m_lobbyTeams[player.m_teamIndex].m_teamColor;
-		for (auto& player : m_botPlayers)
-			player.m_playerColor = m_lobbyTeams[player.m_teamIndex].m_teamColor;
+		else {
+			// update colors
+			for (auto& player : m_lobbyPlayers) {
+				player.m_playerColor = m_lobbyTeams[player.m_teamIndex].m_teamColor;
+			}
+			for (auto& player : m_botPlayers)
+				player.m_playerColor = m_lobbyTeams[player.m_teamIndex].m_teamColor;
+		}
+		
 		break;
 	}
 	case Lobby_Online::SetReadyState: {
@@ -818,15 +832,20 @@ const LobbySettings& Lobby_Online::getLobbySettings() const
 void Lobby_Online::setLobbySettings(const LobbySettings& settings)
 {
 	if (!settings.lockedSettings) {
-		bool gamemodeSwitched = (settings.gamemode != m_lobbySettings.gamemode);
-		m_lobbySettings = settings;
-		setupLobbyTeams();
-		message_syncLobbySettings(settings);
-		if (isLobbyOwner()) {
-			message_syncTeamInfo(); // sync to all others which team colors
-			if (gamemodeSwitched) {
-				// fix player teams
-				fixPlayerTeams();
+		GameModeInfo gamemodeInfo = GAME_MODE_INFO[(uint8_t)settings.gamemode];
+		size_t numberOfPlayers = getLobbyPlayers().size();
+		bool validSettings = (settings.gamemode != GameModeType::None && numberOfPlayers <= gamemodeInfo.playerCapacity);
+		if (validSettings) {
+			bool gamemodeSwitched = (settings.gamemode != m_lobbySettings.gamemode);
+			m_lobbySettings = settings;
+			message_syncLobbySettings(settings);
+			if (isLobbyOwner()) {
+				if (gamemodeSwitched) {
+					setupLobbyTeams();
+					message_syncTeamInfo(); // sync to all others which team colors
+					// fix player teams
+					fixPlayerTeams();
+				}
 			}
 		}
 	}

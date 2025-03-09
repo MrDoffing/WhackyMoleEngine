@@ -134,6 +134,9 @@ private:
 	void setActiveSetupTab(SetupTabs tab);
 
 	// Settings tab
+	LobbySettings m_lobbySettings_local;
+	LobbySettings m_lobbySettings_previousIncoming;
+
 	std::shared_ptr<ScrollableContentList> m_settingsTab_contentList;
 	struct SettingsTabElements {
 		std::shared_ptr<UIFlipSelector> gamemode;

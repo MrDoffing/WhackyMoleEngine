@@ -104,7 +104,7 @@ UISlider::UISlider(GridPosition position)
 		{ // text
 			std::shared_ptr<Text> node = std::make_shared<Text>(
 				GridPosition(numbRect),
-				UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", numbSize * 0.5f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+				UITextFormats::CreateFormat(L"Lilita One", numbSize * 0.5f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 				L"");
 			m_group->addChild(node);
 			m_valueBoxText = node;
@@ -113,7 +113,7 @@ UISlider::UISlider(GridPosition position)
 	{ // left text
 		std::shared_ptr<Text> node = std::make_shared<Text>(
 			GridPosition(UIRect(rect.left - 100, rect.top, rect.left, rect.bottom).move(-15.f, 0.f)),
-			UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 20.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+			UITextFormats::CreateFormat(L"Lilita One", 20.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 			L"<Min>");
 		node->setColor(Color(0x625465, 1.f));
 		m_group->addChild(node);
@@ -183,7 +183,7 @@ UISlider::UISlider(GridPosition position)
 	{ // right text
 		std::shared_ptr<Text> node = std::make_shared<Text>(
 			GridPosition(UIRect(rect.right, rect.top, rect.right + 100, rect.bottom).move(15.f, 0.f)),
-			UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 20.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+			UITextFormats::CreateFormat(L"Lilita One", 20.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 			L"<Min>");
 		node->setColor(Color(0x625465, 1.f));
 		m_group->addChild(node);

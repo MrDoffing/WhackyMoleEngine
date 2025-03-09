@@ -241,7 +241,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			node->setEdgeRoundess(10.f);
 			node->setShadowOffset(8.f);
 			node->setText(
-				UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 40.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+				UITextFormats::CreateFormat(L"Lilita One", 40.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 				L"READY");
 			node->setColor(Color(0xf79617, 1.f), Color(0xfb6b1d, 1.f), UIPalette::White);
 			node->init();
@@ -434,7 +434,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			{ // title text
 				std::shared_ptr<Text> node = std::make_shared<Text>(
 					GridPosition(headerRect),
-					UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", headerSize.y - 10.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+					UITextFormats::CreateFormat(L"Lilita One", headerSize.y - 10.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 					L"LOBBY NAME");
 				parent->addChild(node);
 				node->setColor(UIPalette::White);
@@ -503,7 +503,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						D2D1_RECT_F rect = D2D1::RectF(cellRect.left + 60.f, cellRect.top, cellRect.right, cellRect.bottom);
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							GridPosition(rect),
-							UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", cellSize.y / 2, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							UITextFormats::CreateFormat(L"Lilita One", cellSize.y / 2, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 							L"NAME");
 						cellGroup->addChild(node);
 						playerUI.nameText = node;
@@ -517,7 +517,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						node->setEdgeRoundess(5.f);
 						node->setShadowOffset(shadowOffset);
 						node->setColor(UIPalette::V2::Blue, UIPalette::V2::DarkBlue, UIPalette::White);
-						node->setText(UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 20.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"ADD BOT");
+						node->setText(UITextFormats::CreateFormat(L"Lilita One", 20.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"ADD BOT");
 						node->setVisibility(false);
 						node->init();
 						cellGroup->addChild(node);
@@ -531,7 +531,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						node->setEdgeRoundess(5.f);
 						node->setShadowOffset(shadowOffset);
 						node->setColor(UIPalette::V2::Red, UIPalette::V2::DarkRed, UIPalette::White);
-						node->setText(UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 20.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"KICK");
+						node->setText(UITextFormats::CreateFormat(L"Lilita One", 20.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"KICK");
 						node->setVisibility(false);
 						node->init();
 						cellGroup->addChild(node);
@@ -673,13 +673,13 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(L"Lilita One", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"Game Mode");
 								itemGroup->addChild(node);
 							}
 							{ // element
 								const std::vector<std::wstring> gamemodesStr = {
-									L"FFA 8", L"FFA 4", L"4v4", L"2v2v2v2"
+									L"FFA 4", L"FFA 8", L"4v4", L"2v2v2v2"
 								};
 								const float2 size(500.f, 50.f);
 								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(GridPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
@@ -701,7 +701,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(L"Lilita One", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"Game Time");
 								itemGroup->addChild(node);
 							}
@@ -727,7 +727,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(L"Lilita One", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"Point To Win");
 								itemGroup->addChild(node);
 							}
@@ -753,7 +753,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(L"Lilita One", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"Larry Count");
 								itemGroup->addChild(node);
 							}
@@ -779,13 +779,13 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(L"Lilita One", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"Minerals");
 								itemGroup->addChild(node);
 							}
 							{ // element
 								const std::vector<std::wstring> options = {
-									L"None", L"Low", L"Medium", L"High", L"Too High"
+									L"NONE", L"LOW", L"MEDIUM", L"HIGH", L"TOO HIGH"
 								};
 								const float2 size(500.f, 50.f);
 								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(GridPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
@@ -807,13 +807,13 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(L"Lilita One", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"Map Size");
 								itemGroup->addChild(node);
 							}
 							{ // element
 								const std::vector<std::wstring> options = {
-									L"None", L"Low", L"Medium", L"High", L"Too High"
+									L"NONE", L"LOW", L"MEDIUM", L"HIGH", L"TOO HIGH"
 								};
 								const float2 size(500.f, 50.f);
 								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(GridPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
@@ -835,13 +835,13 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(L"Lilita One", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"Hotspots");
 								itemGroup->addChild(node);
 							}
 							{ // element
 								const std::vector<std::wstring> options = {
-									L"None", L"Low", L"Medium", L"High", L"Too High"
+									L"NONE", L"LOW", L"MEDIUM", L"HIGH", L"TOO HIGH"
 								};
 								const float2 size(500.f, 50.f);
 								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(GridPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
@@ -863,13 +863,13 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(L"Lilita One", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"Powerups");
 								itemGroup->addChild(node);
 							}
 							{ // element
 								const std::vector<std::wstring> options = {
-									L"None", L"Low", L"Medium", L"High", L"Too High"
+									L"NONE", L"LOW", L"MEDIUM", L"HIGH", L"TOO HIGH"
 								};
 								const float2 size(500.f, 50.f);
 								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(GridPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
@@ -921,7 +921,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(damageStatRect),
-									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(L"Lilita One", 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"DAMAGE");
 								contentGroup->addChild(node);
 								node->setColor(UIPalette::White);
@@ -954,7 +954,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(typeStatRect),
-									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(L"Lilita One", 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"TYPE");
 								contentGroup->addChild(node);
 								node->setColor(UIPalette::White);
@@ -962,7 +962,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // value
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(typeStatRect),
-									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(L"Lilita One", 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"VALUE");
 								contentGroup->addChild(node);
 								node->setColor(Color(0xf79617, 1.f));
@@ -973,7 +973,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(movementStatRect),
-									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(L"Lilita One", 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"MOVEMENT");
 								contentGroup->addChild(node);
 								node->setColor(UIPalette::White);
@@ -981,7 +981,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // value
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(movementStatRect),
-									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(L"Lilita One", 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"VALUE");
 								contentGroup->addChild(node);
 								node->setColor(Color(0xf79617, 1.f));
@@ -992,7 +992,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(detonationStatRect),
-									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(L"Lilita One", 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"DETONATION");
 								contentGroup->addChild(node);
 								node->setColor(UIPalette::White);
@@ -1000,7 +1000,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // value
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(detonationStatRect),
-									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(L"Lilita One", 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"VALUE");
 								contentGroup->addChild(node);
 								node->setColor(Color(0xf79617, 1.f));
@@ -1019,7 +1019,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{ // tool name
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							GridPosition(rectToolHeader),
-							UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							UITextFormats::CreateFormat(L"Lilita One", 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 							L"TOOL NAME");
 						contentGroup->addChild(node);
 						node->setColor(Color(0xf79617, 1.f));
@@ -1028,7 +1028,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{ // description
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							GridPosition(rectToolDesc),
-							UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
+							UITextFormats::CreateFormat(L"Lilita One", 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
 							L"Tool description");
 						contentGroup->addChild(node);
 						node->setColor(UIPalette::White);
@@ -1135,7 +1135,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{ // tool name
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							GridPosition(rectToolHeader),
-							UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							UITextFormats::CreateFormat(L"Lilita One", 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 							L"TOOL NAME");
 						contentGroup->addChild(node);
 						node->setColor(Color(0xf79617, 1.f));
@@ -1144,7 +1144,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{ // description
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							GridPosition(rectToolDesc),
-							UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
+							UITextFormats::CreateFormat(L"Lilita One", 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
 							L"Tool description");
 						contentGroup->addChild(node);
 						node->setColor(UIPalette::White);
@@ -1247,7 +1247,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(damageStatRect),
-									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(L"Lilita One", 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"DAMAGE");
 								contentGroup->addChild(node);
 								node->setColor(UIPalette::White);
@@ -1280,7 +1280,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(speedStatRect),
-									UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(L"Lilita One", 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"SPEED");
 								contentGroup->addChild(node);
 								node->setColor(UIPalette::White);
@@ -1321,7 +1321,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{ // tool name
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							GridPosition(rectToolHeader),
-							UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							UITextFormats::CreateFormat(L"Lilita One", 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 							L"TOOL NAME");
 						contentGroup->addChild(node);
 						node->setColor(Color(0xf79617, 1.f));
@@ -1330,7 +1330,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{ // description
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							GridPosition(rectToolDesc),
-							UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
+							UITextFormats::CreateFormat(L"Lilita One", 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
 							L"Tool description");
 						contentGroup->addChild(node);
 						node->setColor(UIPalette::White);
@@ -1428,7 +1428,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				button->setEdgeRoundess(5.f, 8);
 				button->setShadowOffset(0.f);
 				button->setColor(Color(0x625565, 1.f), UIPalette::Transparent, UIPalette::White);
-				button->setText(UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"LB");
+				button->setText(UITextFormats::CreateFormat(L"Lilita One", 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"LB");
 				button->init();
 
 				nodePositionX += size.x + buttonOffsetX;
@@ -1445,7 +1445,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				button->setEdgeRoundess(5.f, 8);
 				button->setShadowOffset(shadowOffset);
 				button->setColor(Color(0x2d71b7, 1.f), Color(0x2b3c75, 1.f), UIPalette::White);
-				button->setText(UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"SETTINGS");
+				button->setText(UITextFormats::CreateFormat(L"Lilita One", 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"SETTINGS");
 				button->init();
 
 				nodePositionX += size.x + buttonOffsetX;
@@ -1462,7 +1462,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				button->setEdgeRoundess(5.f, 8);
 				button->setShadowOffset(shadowOffset);
 				button->setColor(Color(0xf79617, 1.f), Color(0xfb6b1d, 1.f), UIPalette::White);
-				button->setText(UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"DAMAGE");
+				button->setText(UITextFormats::CreateFormat(L"Lilita One", 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"DAMAGE");
 				button->init();
 
 				nodePositionX += size.x + buttonOffsetX;
@@ -1479,7 +1479,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				button->setEdgeRoundess(5.f, 8);
 				button->setShadowOffset(shadowOffset);
 				button->setColor(Color(0xf79617, 1.f), Color(0xfb6b1d, 1.f), UIPalette::White);
-				button->setText(UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"MOVEMENT");
+				button->setText(UITextFormats::CreateFormat(L"Lilita One", 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"MOVEMENT");
 				button->init();
 
 				nodePositionX += size.x + buttonOffsetX;
@@ -1496,7 +1496,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				button->setEdgeRoundess(5.f, 8);
 				button->setShadowOffset(shadowOffset);
 				button->setColor(Color(0xf79617, 1.f), Color(0xfb6b1d, 1.f), UIPalette::White);
-				button->setText(UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"MELEE");
+				button->setText(UITextFormats::CreateFormat(L"Lilita One", 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"MELEE");
 				button->init();
 
 				nodePositionX += size.x + buttonOffsetX;
@@ -1512,7 +1512,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				button->setEdgeRoundess(5.f, 8);
 				button->setShadowOffset(0.f);
 				button->setColor(Color(0x625565, 1.f), UIPalette::Transparent, UIPalette::White);
-				button->setText(UITextFormats::CreateFormat(L"Gogono Cocoa Mochi", 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"RB");
+				button->setText(UITextFormats::CreateFormat(L"Lilita One", 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"RB");
 				button->init();
 
 				nodePositionX += size.x + buttonOffsetX;
@@ -1711,33 +1711,66 @@ void LobbyV2UIState::update(double dt)
 		}
 	}
 
+	// update lobby settings
+	// Note: update local ui when settings have changed and local settings dont match
+	if (m_lobbySettings_previousIncoming != incomingLobbySettings) {
+		m_lobbySettings_previousIncoming = incomingLobbySettings;
+
+		if (m_lobbySettings_local != incomingLobbySettings) {
+			m_lobbySettings_local = incomingLobbySettings;
+			// update local ui
+			if (incomingLobbySettings.gamemode != GameModeType::None) { // is valid game mode
+				size_t gamemodeIdx = (size_t)incomingLobbySettings.gamemode - 1; // None type is not a valid selection
+				m_settingsTab.gamemode->setSelectedIdx(gamemodeIdx);
+			}
+			else {
+				m_settingsTab.gamemode->setSelectedIdx(0); // reset
+			}
+			m_settingsTab.gameTime->setValue(incomingLobbySettings.gameTime);
+			m_settingsTab.pointToWin->setValue(incomingLobbySettings.pointsGoal);
+			m_settingsTab.larryCount->setValue(incomingLobbySettings.wormCount);
+			m_settingsTab.minerals->setSelectedIdx((size_t)incomingLobbySettings.mineralDensity);
+			m_settingsTab.mapSize->setSelectedIdx((size_t)incomingLobbySettings.mapsize);
+			m_settingsTab.hotspots->setSelectedIdx((size_t)incomingLobbySettings.hotSpotFrequency);
+			m_settingsTab.powerups->setSelectedIdx((size_t)incomingLobbySettings.powerUpFrequency);
+		}
+	}
+
 	// Update settings tab
 	if (m_activeSetupTab == SetupTabs::Settings) {
 		m_settingsTab_contentList->updateInteraction(dt);
 
-		if (m_settingsTab.gamemode->updateInteraction(dt)) {
+		LobbySettings newLobbySettings = m_lobbySettings_local; // ui operates within local context
 
+		if (m_settingsTab.gamemode->updateInteraction(dt)) {
+			GameModeType gamemode = (GameModeType)(m_settingsTab.gamemode->getSelectedIdx() + 1); // None type is not a valid selection
+			newLobbySettings.gamemode = gamemode;
 		}
 		if (m_settingsTab.gameTime->updateInteraction(dt)) {
-
+			newLobbySettings.gameTime = m_settingsTab.gameTime->getValue();
 		}
 		if (m_settingsTab.pointToWin->updateInteraction(dt)) {
-
+			newLobbySettings.pointsGoal = m_settingsTab.pointToWin->getValue();
 		}
 		if (m_settingsTab.larryCount->updateInteraction(dt)) {
-
+			newLobbySettings.wormCount = m_settingsTab.larryCount->getValue();
 		}
 		if (m_settingsTab.minerals->updateInteraction(dt)) {
-
+			newLobbySettings.mineralDensity = (int)m_settingsTab.minerals->getSelectedIdx();
 		}
 		if (m_settingsTab.mapSize->updateInteraction(dt)) {
-
+			newLobbySettings.mapsize = (float)m_settingsTab.mapSize->getSelectedIdx();
 		}
 		if (m_settingsTab.hotspots->updateInteraction(dt)) {
-
+			newLobbySettings.hotSpotFrequency = (int)m_settingsTab.hotspots->getSelectedIdx();
 		}
 		if (m_settingsTab.powerups->updateInteraction(dt)) {
+			newLobbySettings.powerUpFrequency = (int)m_settingsTab.powerups->getSelectedIdx();
+		}
 
+		if (newLobbySettings != m_lobbySettings_local) {
+			m_lobbySettings_local = newLobbySettings;
+			lobbyCom.setLobbySettings(newLobbySettings); // sync new settings
 		}
 	}
 
