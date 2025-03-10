@@ -150,7 +150,7 @@ private:
 	const float m_attackingRange = 0.6f; // minimum attacking distance
 	const float m_sensingRange = 5.f; // distance bug can sense minerals and players
 	const float2 m_destructionRadiusRange = float2(0.24f, 0.43f);
-	const float m_attackDamage = 15.f; // damage done each attack cycle
+	const float m_attackDamage = 8.f; // damage done each attack cycle
 	const float m_attackTime = 0.5f; // time between attacks
 	const float m_submissionTime = 3.f; // seconds until bug gives up on hunting player
 
