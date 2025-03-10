@@ -1,27 +1,27 @@
 #include "pch.h"
 #include "UIRect.h"
 
-UIRect UIRect::move(float x, float y)
+UIRect UIRect::move(float x, float y) const
 {
 	return UIRect(left + x, top + y, right + x, bottom + y);
 }
 
-UIRect UIRect::move(float2 movement)
+UIRect UIRect::move(float2 movement) const
 {
 	return UIRect(left + movement.x, top + movement.y, right + movement.x, bottom + movement.y);
 }
 
-UIRect UIRect::inset(float leftEdge, float topEdge, float rightEdge, float bottomEdge)
+UIRect UIRect::inset(float leftEdge, float topEdge, float rightEdge, float bottomEdge) const
 {
 	return UIRect(left + leftEdge, top + topEdge, right - rightEdge, bottom - bottomEdge);
 }
 
-UIRect UIRect::inset(float horEdge, float verEdge)
+UIRect UIRect::inset(float horEdge, float verEdge) const
 {
 	return inset(horEdge, verEdge, horEdge, verEdge);
 }
 
-UIRect UIRect::inset(float padding)
+UIRect UIRect::inset(float padding) const
 {
 	return inset(padding, padding, padding, padding);
 }

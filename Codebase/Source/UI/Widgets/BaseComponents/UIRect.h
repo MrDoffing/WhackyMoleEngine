@@ -11,11 +11,11 @@ class UIRect : public D2D1_RECT_F
 {
 public:
 
-	UIRect move(float x, float y);
-	UIRect move(float2 movement);
-	UIRect inset(float leftEdge, float topEdge, float rightEdge, float bottomEdge);
-	UIRect inset(float horEdge, float verEdge);
-	UIRect inset(float padding);
+	UIRect move(float x, float y) const;
+	UIRect move(float2 movement) const;
+	UIRect inset(float leftEdge, float topEdge, float rightEdge, float bottomEdge) const;
+	UIRect inset(float horEdge, float verEdge) const;
+	UIRect inset(float padding) const;
 
 	float2 edge(HorAlign horAlign = HorAlign::Left, VerAlign verAlign = VerAlign::Top);
 	float2 center() const;

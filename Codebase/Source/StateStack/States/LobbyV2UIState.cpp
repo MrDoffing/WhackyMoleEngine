@@ -7,6 +7,196 @@
 #include "_ShapeLib.h"
 #include "AnimationObject.h"
 
+void PlayerUI::setState(PlayerUI::State state) {
+	switch (state)
+	{
+	case State::Ready:
+		checkboxRectangle->setSolidFillColor(Color(0x72a934, 1.f));
+		checkboxRectangle->getOutlineBrush().setSolidColor(UIPalette::White);
+		checkboxIcon->load(L"lobby_player_state_ready.png"); // only loads if new image
+		checkboxIcon->setVisibility(true);
+		colorRectangle->setVisibility(true);
+		nameText->setVisibility(true);
+		break;
+	case State::Choosing:
+		checkboxRectangle->setSolidFillColor(Color(0xf79615, 1.f));
+		checkboxRectangle->getOutlineBrush().setSolidColor(UIPalette::White);
+		checkboxIcon->load(L"lobby_player_state_not_ready.png"); // only loads if new image
+		checkboxIcon->setVisibility(true);
+		colorRectangle->setVisibility(true);
+		nameText->setVisibility(true);
+		break;
+	case State::NotReady:
+		checkboxRectangle->setSolidFillColor(Color(0xe83b3b, 1.f));
+		checkboxRectangle->getOutlineBrush().setSolidColor(UIPalette::White);
+		checkboxIcon->load(L"lobby_player_state_not_ready.png"); // only loads if new image
+		checkboxIcon->setVisibility(true);
+		colorRectangle->setVisibility(true);
+		nameText->setVisibility(true);
+		break;
+	case State::Bot:
+		checkboxRectangle->setSolidFillColor(Color(0x2d71b7, 1.f));
+		checkboxRectangle->getOutlineBrush().setSolidColor(UIPalette::White);
+		checkboxIcon->load(L"lobby_player_state_bot.png"); // only loads if new image
+		checkboxIcon->setVisibility(true);
+		colorRectangle->setVisibility(true);
+		nameText->setVisibility(true);
+		break;
+	case State::Empty:
+		checkboxRectangle->setSolidFillColor(Color(0x2b212a, 1.f));
+		checkboxRectangle->getOutlineBrush().setSolidColor(Color(0x7f708a, 1.f));
+		checkboxIcon->setVisibility(false);
+		colorRectangle->setVisibility(false);
+		nameText->setVisibility(false);
+		break;
+	}
+}
+void PlayerUI::setColor(ShapeLib::Mineral::ColorType colorType) {
+	Color col1 = ShapeLib::Mineral::getPartColor(colorType, ShapeLib::Mineral::PartType::Right);
+	Color col2 = ShapeLib::Mineral::getPartColor(colorType, ShapeLib::Mineral::PartType::Left);
+	Color col3 = ShapeLib::Mineral::getPartColor(colorType, ShapeLib::Mineral::PartType::Top);
+	D2D1_RECT_F rect = colorRectangle->getLocalRect();
+	colorRectangle->getFillBrush().createLinearGradient(float2(rect.left, rect.top), float2(rect.left, rect.bottom), {
+		D2D1::GradientStop(0.0f, D2D1::ColorF(col1.m_color, col1.m_opacity)),
+		D2D1::GradientStop(0.5f, D2D1::ColorF(col2.m_color, col2.m_opacity)),
+		D2D1::GradientStop(1.0f, D2D1::ColorF(col3.m_color, col3.m_opacity)),
+		});
+}
+
+PlayerUI::PlayerUI(GridPosition position) {
+	setGridPosition(position);
+	std::shared_ptr<UIGroup> cellGroup = std::make_shared<UIGroup>();
+	UIComponent::addChild(cellGroup);
+	this->group = cellGroup;
+	const UIRect cellRect = UIRect(UIComponent::getLocalRect());
+	const float2 cellSize = cellRect.size();
+	const float2 checkboxSize(27, 27);
+	const UIRect checkboxRect = UIRect(cellRect.left, (cellRect.top + cellRect.bottom) / 2 - checkboxSize.y / 2, cellRect.left + checkboxSize.x, (cellRect.top + cellRect.bottom) / 2 + checkboxSize.y / 2).move(float2(12.f + (cellSize.y - checkboxSize.y) / 2, 0.f));
+	{ // bounding area
+		std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(cellRect));
+		cellGroup->addChild(node);
+		node->setSolidFillColor(UIPalette::V2::Transparent);
+		this->cellBoundingArea = node;
+	}
+	{ // team color box
+		D2D1_RECT_F rect = D2D1::RectF(cellRect.left, cellRect.top, cellRect.left + 12.f, cellRect.bottom);
+		std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(rect));
+		cellGroup->addChild(node);
+		node->setSolidFillColor(Color(0x3d3445, 1.f));
+		this->colorRectangle = node;
+	}
+	{ // checkbox
+		D2D1_RECT_F rect = checkboxRect;
+		std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(rect));
+		cellGroup->addChild(node);
+		this->checkboxRectangle = node;
+		node->setSolidFillColor(UIPalette::DarkPurple);
+		node->setSolidOutline(UIPalette::White, 3.f);
+		node->setRoundness(2.f);
+	}
+	{ // icon
+		D2D1_RECT_F rect = checkboxRect.inset(5.f);
+		std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(rect), L"");
+		cellGroup->addChild(node);
+		this->checkboxIcon = node;
+	}
+	{ // name
+		float2 pos(10 + 27 + 10 + 17 + 10, 0);
+		float2 size = cellSize;
+		D2D1_RECT_F rect = D2D1::RectF(cellRect.left + 60.f, cellRect.top, cellRect.right, cellRect.bottom);
+		std::shared_ptr<Text> node = std::make_shared<Text>(
+			GridPosition(rect),
+			UITextFormats::CreateFormat(L"Lilita One", cellSize.y / 2, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+			L"NAME");
+		cellGroup->addChild(node);
+		this->nameText = node;
+		node->setColor(UIPalette::White);
+	}
+	{ // add bot button
+		float shadowOffset = 5.f;
+		float2 size(90, 27 - 4);
+		D2D1_RECT_F rect = UIRect(cellRect.right - size.x, (cellRect.top + cellRect.bottom) / 2 - size.y / 2, cellRect.right, (cellRect.top + cellRect.bottom) / 2 + size.y / 2).move(float2(-15.f, -shadowOffset / 2));
+		std::shared_ptr<UIButton> node = std::make_shared<UIButton>(GridPosition(rect));
+		node->setEdgeRoundess(5.f);
+		node->setShadowOffset(shadowOffset);
+		node->setColor(UIPalette::V2::Blue, UIPalette::V2::DarkBlue, UIPalette::White);
+		node->setText(UITextFormats::CreateFormat(L"Lilita One", 20.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"ADD BOT");
+		node->setVisibility(false);
+		node->init();
+		cellGroup->addChild(node);
+		this->addBotButton = node;
+	}
+	{ // kick button
+		float shadowOffset = 5.f;
+		float2 size(70, 27 - 4);
+		D2D1_RECT_F rect = UIRect(cellRect.right - size.x, (cellRect.top + cellRect.bottom) / 2 - size.y / 2, cellRect.right, (cellRect.top + cellRect.bottom) / 2 + size.y / 2).move(float2(-15.f, -shadowOffset / 2));
+		std::shared_ptr<UIButton> node = std::make_shared<UIButton>(GridPosition(rect));
+		node->setEdgeRoundess(5.f);
+		node->setShadowOffset(shadowOffset);
+		node->setColor(UIPalette::V2::Red, UIPalette::V2::DarkRed, UIPalette::White);
+		node->setText(UITextFormats::CreateFormat(L"Lilita One", 20.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"KICK");
+		node->setVisibility(false);
+		node->init();
+		cellGroup->addChild(node);
+		this->kickButton = node;
+	}
+	{ // loadout set
+		std::shared_ptr<UIGroup> loadoutGroup = UIGroup::Create(cellGroup);
+		this->loadoutSetGroup = loadoutGroup;
+		loadoutGroup->setVisibility(false);
+		UIRect loadoutItemRect = UIRect(-checkboxSize.x / 2, -checkboxSize.y / 2, checkboxSize.x / 2, checkboxSize.y / 2).move(float2(cellRect.right, (cellRect.top + cellRect.bottom) / 2));
+		float itemStepOffset = 10;
+		{ // Damage tool
+			UIRect itemRect = loadoutItemRect.move(float2(checkboxSize.x / 2 + (-checkboxSize.x - itemStepOffset) * 3, 0));
+			{ // Background
+				std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+				loadoutGroup->addChild(node);
+				node->setSolidFillColor(UIPalette::V2::DarkPurple);
+				node->setSolidOutline(UIPalette::V2::White, 3.f);
+				node->setRoundness(2.f);
+			}
+			{ // Icon
+				std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(itemRect.inset(5.f)));
+				loadoutGroup->addChild(node);
+				this->loadoutDamageIcon = node;
+				node->load(L"lobby_player_state_undecided.png");
+			}
+		}
+		{ // Movement tool
+			UIRect itemRect = loadoutItemRect.move(float2(checkboxSize.x / 2 + (-checkboxSize.x - itemStepOffset) * 2, 0));
+			{ // Background
+				std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+				loadoutGroup->addChild(node);
+				node->setSolidFillColor(UIPalette::V2::DarkPurple);
+				node->setSolidOutline(UIPalette::V2::White, 3.f);
+				node->setRoundness(2.f);
+			}
+			{ // Icon
+				std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(itemRect.inset(5.f)));
+				loadoutGroup->addChild(node);
+				this->loadoutMovementIcon = node;
+				node->load(L"lobby_player_state_undecided.png");
+			}
+		}
+		{ // Melee tool
+			UIRect itemRect = loadoutItemRect.move(float2(checkboxSize.x / 2 + (-checkboxSize.x - itemStepOffset) * 1, 0));
+			{ // Background
+				std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+				loadoutGroup->addChild(node);
+				node->setSolidFillColor(UIPalette::V2::DarkPurple);
+				node->setSolidOutline(UIPalette::V2::White, 3.f);
+				node->setRoundness(2.f);
+			}
+			{ // Icon
+				std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(itemRect.inset(5.f)));
+				loadoutGroup->addChild(node);
+				this->loadoutMeleeIcon = node;
+				node->load(L"lobby_player_state_undecided.png");
+			}
+		}
+	}
+}
+
 void LobbyV2UIState::updateReadyButton(double dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
@@ -148,73 +338,228 @@ void LobbyV2UIState::updateCharacterOverview(double dt)
 	}
 }
 
+void LobbyV2UIState::setupLobbyStateUI()
+{
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	const LobbySettings& lobbySettings = lobbyCom.getLobbySettings();
+	const std::vector<LobbyTeamInfo>& teamInfos = lobbyCom.getLobbyTeams();
+
+	const size_t playerCapacity = GAME_MODE_INFO[(int)lobbySettings.gamemode].playerCapacity;
+	const size_t teamCapacity = GAME_MODE_INFO[(int)lobbySettings.gamemode].teamCapacity;
+	const size_t playerPerTeam = playerCapacity / teamCapacity;
+
+	const float outlineSize = 3.f;
+	const int cellColumnCount = 2;
+	const int cellRowCount = lobbySettings.isTeams() ?
+		(playerCapacity + teamCapacity) / cellColumnCount :
+		playerCapacity / cellColumnCount;
+	const float2 cellSize(500, 50);
+	const float2 bodySize = cellSize * float2(cellColumnCount, cellRowCount) + float2(outlineSize) * float2(cellColumnCount + 1, cellRowCount + 1);
+	const UIRect bodyRect = D2D1::RectF(-bodySize.x / 2, 0.f, bodySize.x / 2, bodySize.y);
+
+	for (size_t i = 0; i < m_playerUIs.size(); i++)
+		m_playerUIs[i].reset();
+	m_lobbyStateContentGroup->clearChildren();
+
+	m_lobbyStateUI->setGridPosition(GridPosition(bodyRect));
+
+	{ // Body
+		std::shared_ptr<UIGroup> bodyGroup = UIGroup::Create(m_lobbyStateContentGroup);
+
+		for (size_t i = 0; i < cellRowCount + 1; i++)
+		{
+			D2D1_RECT_F rect = UIRect(bodyRect.left, bodyRect.top, bodyRect.right, bodyRect.top + outlineSize).move(float2(0, (outlineSize + cellSize.y) * i));
+			std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(rect));
+			bodyGroup->addChild(node);
+			node->setSolidFillColor(Color(0x7f708a, 1.f));
+		}
+		for (size_t i = 0; i < cellColumnCount + 1; i++)
+		{
+			D2D1_RECT_F rect = UIRect(bodyRect.left, bodyRect.top, bodyRect.left + outlineSize, bodyRect.bottom).move(float2((outlineSize + cellSize.x) * i, 0));
+			std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(rect));
+			bodyGroup->addChild(node);
+			node->setSolidFillColor(Color(0x7f708a, 1.f));
+		}
+
+		{ // Players
+			const UIRect cellRect = UIRect(bodyRect.left, bodyRect.top, bodyRect.left + cellSize.x, bodyRect.top + cellSize.y);
+			if (lobbySettings.gamemode == GameModeType::FFA4P || lobbySettings.gamemode == GameModeType::FFA8P) {
+				for (int i = 0; i < m_playerUIs.size(); i++)
+				{
+					int columnI = i % cellColumnCount;
+					int rowI = i / cellColumnCount;
+					const UIRect rect = cellRect.move(float2(outlineSize) + float2((float)columnI, (float)rowI) * (cellSize + float2(outlineSize)));
+
+					std::shared_ptr<PlayerUI> node = std::make_shared<PlayerUI>(GridPosition(rect));
+					bodyGroup->addChild(node);
+					m_playerUIs[i] = node;
+					if (i >= playerCapacity)
+						node->setVisibility(false);
+				}
+			}
+			else if (lobbySettings.gamemode == GameModeType::Teams2 || lobbySettings.gamemode == GameModeType::Teams4) {
+				// teams
+				size_t playerIdx = 0;
+				for (size_t iTeam = 0; iTeam < teamCapacity; iTeam++)
+				{
+					const LobbyTeamInfo& teamInfo = teamInfos[iTeam];
+					int teamColumnI = (int)iTeam % cellColumnCount;
+					int teamRowI = ((int)iTeam / cellColumnCount) * (playerPerTeam + 1);
+					{ // team header
+						const UIRect rect = cellRect.move(float2(outlineSize) + float2((float)teamColumnI, (float)teamRowI) * (cellSize + float2(outlineSize)));
+						{ // background
+							std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(rect));
+							node->setSolidFillColor(TeamVariables::getTeamColor(teamInfo.m_teamColor));
+							bodyGroup->addChild(node);
+						}
+						{ // team name
+							{ // shadow
+								std::shared_ptr<Text> node = std::make_shared<Text>(
+									GridPosition(rect.move(10.f, 4.f)),
+									UITextFormats::CreateFormat(L"Lilita One", rect.height() * 0.6f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									teamInfo.m_teamName);
+								Color col = TeamVariables::getTeamColor(teamInfo.m_teamColor);
+								float3 hsv = rgb2hsv(col.getRGB());
+								hsv.z *= 0.5f;
+								col = Color(hsv2rgb(hsv), col.m_opacity);
+								node->setColor(col);
+								bodyGroup->addChild(node);
+							}
+							{ // text
+								std::shared_ptr<Text> node = std::make_shared<Text>(
+									GridPosition(rect.move(10.f, 0)),
+									UITextFormats::CreateFormat(L"Lilita One", rect.height() * 0.6f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									teamInfo.m_teamName);
+								bodyGroup->addChild(node);
+							}
+						}
+						{ // refresh button
+							const UIRect btnRect = UIRect(float2(rect.right, rect.center().y), float2(rect.height()), HorAlign::Right, VerAlign::Center).inset(rect.height() * 0.15f);
+							{ // background
+								std::shared_ptr<UIEllipse> node = std::make_shared<UIEllipse>(GridPosition(btnRect));
+								Color col = TeamVariables::getTeamColor(teamInfo.m_teamColor);
+								float3 hsv = rgb2hsv(col.getRGB());
+								hsv.z *= 0.5f;
+								col = Color(hsv2rgb(hsv), col.m_opacity);
+								node->setSolidFillColor(col);
+								bodyGroup->addChild(node);
+							}
+							{ // icon
+								std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(btnRect.inset(5.f)));
+								node->load(L"lobby_refresh.png");
+								bodyGroup->addChild(node);
+							}
+						}
+					}
+					for (size_t iPlayer = 0; iPlayer < playerPerTeam; iPlayer++)
+					{
+						int columnI = teamColumnI;
+						int rowI = teamRowI + (int)iPlayer + 1;
+						const UIRect rect = cellRect.move(float2(outlineSize) + float2((float)columnI, (float)rowI) * (cellSize + float2(outlineSize)));
+
+						std::shared_ptr<PlayerUI> node = std::make_shared<PlayerUI>(GridPosition(rect));
+						bodyGroup->addChild(node);
+						m_playerUIs[playerIdx] = node;
+						playerIdx++;
+					}
+				}
+			}
+		}
+	}
+}
+
 void LobbyV2UIState::updateLobbyPlayers(double dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
 	const std::vector<LobbyPlayerInfo> playerInfos = lobbyCom.getLobbyPlayers();
+	const std::vector<LobbyTeamInfo> teamInfos = lobbyCom.getLobbyTeams();
+	const LobbySettings& lobbySettings = lobbyCom.getLobbySettings();
 	PlayerLoadoutInfo& loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
 
 	const bool localPlayerIsLobbyOwner = (lobbyCom.getLobbyOwner() == Network::getInstance()->getSteamId());
 
-	for (int i = 0; i < MAX_PLAYERS_LOBBY; i++)
-	{
-		PlayerUI& playerUI = m_playerUIs[i];
-		playerUI.addBotButton->updateInteraction(dt);
-		playerUI.addBotButton->setVisibility(false);
-		if (i < playerInfos.size()) {
-			const LobbyPlayerInfo& playerInfo = playerInfos[i];
-			bool validPlayer = (playerInfo.m_teamIndex >= 0);
-			if (validPlayer) {
-				bool isLocalPlayer = (playerInfo.m_steamId == Network::getInstance()->getSteamId());
-				if (playerInfo.m_isBot)
-					playerUI.setState(PlayerUI::State::Bot);
-				else
-					playerUI.setState(playerInfo.m_readyState ? PlayerUI::State::Ready : PlayerUI::State::NotReady);
-				playerUI.setColor((ShapeLib::Mineral::ColorType)playerInfo.m_playerColor);
-				if (playerUI.nameText->getText() != playerInfo.m_name)
-					playerUI.nameText->setText(wstr2str(playerInfo.m_name));
-				playerUI.loadoutSetGroup->setVisibility(isLocalPlayer);
-				if (isLocalPlayer) {
-					{ // update damage tool icon
-						auto iterTool = std::find_if(m_damageToolDescriptions.begin(), m_damageToolDescriptions.end(), [&](const DamageToolDescription& desc) {
-							return desc.type == loadoutInfo.m_explosionToolType;
-							});
-						playerUI.loadoutDamageIcon->load(iterTool == m_damageToolDescriptions.end() ? L"lobby_player_state_undecided.png" : str2wstr(iterTool->iconName));
-					}
-					{ // update movement tool icon
-						auto iterTool = std::find_if(m_movementToolDescriptions.begin(), m_movementToolDescriptions.end(), [&](const MovementToolDescription& desc) {
-							return desc.type == loadoutInfo.m_movementToolType;
-							});
-						playerUI.loadoutMovementIcon->load(iterTool == m_movementToolDescriptions.end() ? L"lobby_player_state_undecided.png" : str2wstr(iterTool->iconName));
-					}
-					{ // update melee tool icon
-						auto iterTool = std::find_if(m_meleeToolDescriptions.begin(), m_meleeToolDescriptions.end(), [&](const MeleeToolDescription& desc) {
-							return desc.type == loadoutInfo.m_meleeToolType;
-							});
-						playerUI.loadoutMeleeIcon->load(iterTool == m_meleeToolDescriptions.end() ? L"lobby_player_state_undecided.png" : str2wstr(iterTool->iconName));
-					}
-				}
-				// Kick button behaviour
-				if (localPlayerIsLobbyOwner) // only lobby owner can kick
-				{
-					playerUI.kickButton->updateInteraction(dt);
-					playerUI.kickButton->setVisibility(playerUI.cellBoundingArea->checkMouseIntersection() && !isLocalPlayer);
-					if (playerUI.kickButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
-						// TODO: kick player
-					}
-				}
-				else
-					playerUI.kickButton->setVisibility(false);
-			}
-		}
-		else {
-			playerUI.setState(PlayerUI::State::Empty);
-		}
-		playerUI.addBotButton->setVisibility(i == playerInfos.size()); // first empty shall have add bot button
+	const size_t playerCapacity = GAME_MODE_INFO[(int)lobbySettings.gamemode].playerCapacity;
+	const size_t teamCapacity = GAME_MODE_INFO[(int)lobbySettings.gamemode].teamCapacity;
+	const size_t playerPerTeam = playerCapacity / teamCapacity;
 
-		if (playerUI.addBotButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
-			lobbyCom.requestBot();
+	std::vector<size_t> headCount;
+	for (size_t i = 0; i < teamCapacity; i++)
+		headCount.push_back(0);
+	for (size_t iPlayer = 0; iPlayer < playerInfos.size(); iPlayer++)
+	{
+		const LobbyPlayerInfo& playerInfo = playerInfos[iPlayer];
+		bool validPlayer = (playerInfo.m_teamIndex >= 0);
+		if (validPlayer) {
+			size_t playerUIIdx = playerInfo.m_teamIndex * playerPerTeam + headCount[playerInfo.m_teamIndex];
+			headCount[playerInfo.m_teamIndex]++;
+			PlayerUI& playerUI = *m_playerUIs[playerUIIdx];
+			bool isLocalPlayer = (playerInfo.m_steamId == Network::getInstance()->getSteamId());
+			if (playerInfo.m_isBot)
+				playerUI.setState(PlayerUI::State::Bot);
+			else
+				playerUI.setState(playerInfo.m_readyState ? PlayerUI::State::Ready : PlayerUI::State::NotReady);
+			playerUI.setColor((ShapeLib::Mineral::ColorType)playerInfo.m_playerColor);
+			if (playerUI.nameText->getText() != playerInfo.m_name)
+				playerUI.nameText->setText(wstr2str(playerInfo.m_name));
+			playerUI.loadoutSetGroup->setVisibility(isLocalPlayer);
+			if (isLocalPlayer) {
+				{ // update damage tool icon
+					auto iterTool = std::find_if(m_damageToolDescriptions.begin(), m_damageToolDescriptions.end(), [&](const DamageToolDescription& desc) {
+						return desc.type == loadoutInfo.m_explosionToolType;
+						});
+					playerUI.loadoutDamageIcon->load(iterTool == m_damageToolDescriptions.end() ? L"lobby_player_state_undecided.png" : str2wstr(iterTool->iconName));
+				}
+				{ // update movement tool icon
+					auto iterTool = std::find_if(m_movementToolDescriptions.begin(), m_movementToolDescriptions.end(), [&](const MovementToolDescription& desc) {
+						return desc.type == loadoutInfo.m_movementToolType;
+						});
+					playerUI.loadoutMovementIcon->load(iterTool == m_movementToolDescriptions.end() ? L"lobby_player_state_undecided.png" : str2wstr(iterTool->iconName));
+				}
+				{ // update melee tool icon
+					auto iterTool = std::find_if(m_meleeToolDescriptions.begin(), m_meleeToolDescriptions.end(), [&](const MeleeToolDescription& desc) {
+						return desc.type == loadoutInfo.m_meleeToolType;
+						});
+					playerUI.loadoutMeleeIcon->load(iterTool == m_meleeToolDescriptions.end() ? L"lobby_player_state_undecided.png" : str2wstr(iterTool->iconName));
+				}
+			}
+			// Kick button behaviour
+			if (localPlayerIsLobbyOwner) // only lobby owner can kick
+			{
+				playerUI.kickButton->updateInteraction(dt);
+				playerUI.kickButton->setVisibility(playerUI.cellBoundingArea->checkMouseIntersection() && !isLocalPlayer);
+				if (playerUI.kickButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
+					// TODO: kick player
+				}
+			}
+			else
+				playerUI.kickButton->setVisibility(false);
+			playerUI.addBotButton->setVisibility(false);
+		}
+	}
+	// reset empty player slots
+	bool firstEmpty = true;
+	for (size_t iTeam = 0; iTeam < teamCapacity; iTeam++)
+	{
+		size_t remaining = playerPerTeam - headCount[iTeam];
+		for (size_t iPlayer = 0; iPlayer < remaining; iPlayer++)
+		{
+			PlayerUI& playerUI = *m_playerUIs[iTeam * playerPerTeam + headCount[iTeam] + iPlayer];
+			playerUI.setState(PlayerUI::State::Empty);
+
+			if (firstEmpty) {
+				firstEmpty = false;
+				playerUI.addBotButton->setVisibility(true); // first empty shall have add bot button
+				playerUI.addBotButton->updateInteraction(dt);
+
+				if (playerUI.addBotButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
+					lobbyCom.requestBot();
+				}
+			}
+			else {
+				playerUI.addBotButton->setVisibility(false);
+			}
 		}
 	}
 }
@@ -414,6 +759,9 @@ void LobbyV2UIState::updateLobbySettings(double dt)
 	// Note: update local ui when settings have changed and local settings dont match
 	const LobbySettings& incomingLobbySettings = lobbyCom.getLobbySettings();
 	if (m_lobbySettings_previousIncoming != incomingLobbySettings) {
+		if (m_lobbySettings_previousIncoming.gamemode != incomingLobbySettings.gamemode) {
+			setupLobbyStateUI();
+		}
 		m_lobbySettings_previousIncoming = incomingLobbySettings;
 
 		if (m_lobbySettings_local != incomingLobbySettings) {
@@ -675,7 +1023,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 		};
 
 	// Debug: Quick and dirty way of rendering a rect
-	auto visualizeRect = [](std::shared_ptr<UIGroup>& parent, D2D1_RECT_F rect, Color color) {
+	auto visualizeRect = [](std::shared_ptr<UIComponent> parent, D2D1_RECT_F rect, Color color) {
 		std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(rect));
 		parent->addChild(node);
 		node->setSolidFillColor(color);
@@ -816,244 +1164,22 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 	}
 
 	{ // lobby state
-		std::shared_ptr<UIGroup> parent = fNewParentScope(m_UIRoot);
-		parent->setIsRootParent(true);
-		parent->setTranslation(screenSize* float2(600, 75) / float2(1920.f, 1080.f));
+		std::shared_ptr<LobbyStateUI> lobbyStateUI = std::make_shared<LobbyStateUI>();
+		lobbyStateUI->setIsRootParent(true);
+		lobbyStateUI->setTranslation(screenSize* float2(600, 100) / float2(1920.f, 1080.f));
+		m_UIRoot->addChild(lobbyStateUI);
+		m_lobbyStateUI = lobbyStateUI;
 
-		const float edgeIndent = 25.f;
-		const float outlineSize = 3.f;
-		const int cellRowCount = 4;
-		const int cellColumnCount = 2;
-		const float2 bodySize(514 * 2, 263);
-		const float2 cellSize = (bodySize - float2(2 * edgeIndent) - outlineSize * float2(cellColumnCount + 1, cellRowCount + 1)) / float2(cellColumnCount, cellRowCount);
+		m_lobbyStateContentGroup = std::make_shared<UIGroup>();
+		lobbyStateUI->addChild(m_lobbyStateContentGroup);
 
-		const D2D1_RECT_F bodyRect = D2D1::RectF(-bodySize.x / 2, 0.f, bodySize.x / 2, bodySize.y);
-		const D2D1_RECT_F innerBodyRect = insetRect(bodyRect, edgeIndent);
-		{ // header
-			const float2 headerSize(514, edgeIndent * 2);
-			const D2D1_RECT_F headerRect = D2D1::RectF(-headerSize.x / 2, -edgeIndent, headerSize.x / 2, edgeIndent);
-			const D2D1_RECT_F footerRect = D2D1::RectF(-headerSize.x / 2, bodySize.y - edgeIndent, headerSize.x / 2, bodySize.y + edgeIndent);
-			{ // background
-				std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
-				parent->addChild(node);
-				node->getFillBrush().createLinearGradient(float2(bodyRect.left, 0), float2(bodyRect.right, 0), {
-					{0.0f, D2D1::ColorF(UIPalette::V2::Purple.m_color, 1.f)},
-					{0.5f, D2D1::ColorF(UIPalette::V2::DarkPurple.m_color, 1.f)},
-					{1.0f, D2D1::ColorF(UIPalette::V2::Purple.m_color, 1.f)},
-					});
-				node->createShape({
-					float2(bodyRect.left, bodyRect.top + edgeIndent),
-					float2(bodyRect.left + edgeIndent, bodyRect.top),
-					float2(bodyRect.right - edgeIndent, bodyRect.top),
-					float2(bodyRect.right, bodyRect.top + edgeIndent),
-					float2(bodyRect.right, bodyRect.bottom - edgeIndent),
-					float2(bodyRect.right - edgeIndent, bodyRect.bottom),
-					float2(bodyRect.left + edgeIndent, bodyRect.bottom),
-					float2(bodyRect.left, bodyRect.bottom - edgeIndent),
-					float2(bodyRect.left, bodyRect.top + edgeIndent),
-					float2(bodyRect.left + edgeIndent, bodyRect.top + edgeIndent),
-					float2(bodyRect.left + edgeIndent, bodyRect.bottom - edgeIndent),
-					float2(bodyRect.right - edgeIndent, bodyRect.bottom - edgeIndent),
-					float2(bodyRect.right - edgeIndent, bodyRect.top + edgeIndent)
-					});
-			}
-			{ // background fade
-				std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(innerBodyRect));
-				parent->addChild(node);
-				node->setSolidFillColor(UIPalette::V2::FadedDarkPurple);
-			}
-			{ // background upper
-				std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
-				parent->addChild(node);
-				node->setSolidFillColor(UIPalette::V2::Purple);
-				node->createShape({
-					float2(headerRect.left + edgeIndent * 2, headerRect.top),
-					float2(headerRect.right - edgeIndent * 2, headerRect.top),
-					float2(headerRect.right, headerRect.bottom),
-					float2(headerRect.left, headerRect.bottom),
-					});
-			}
-			{ // background lower
-				std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
-				parent->addChild(node);
-				node->setSolidFillColor(UIPalette::V2::Purple);
-				node->createShape({
-					float2(footerRect.left, footerRect.top),
-					float2(footerRect.right, footerRect.top),
-					float2(footerRect.right - edgeIndent * 2, footerRect.bottom),
-					float2(footerRect.left + edgeIndent * 2, footerRect.bottom),
-					});
-			}
-			{ // title text
-				std::shared_ptr<Text> node = std::make_shared<Text>(
-					GridPosition(headerRect),
-					UITextFormats::CreateFormat(L"Lilita One", headerSize.y - 10.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-					L"LOBBY NAME");
-				parent->addChild(node);
-				node->setColor(UIPalette::White);
-			}
-		}
-		{ // Body
-			std::shared_ptr<UIGroup> bodyGroup = fNewParentScope(parent);
-
-			for (size_t i = 0; i < cellRowCount + 1; i++)
-			{
-				D2D1_RECT_F rect = moveRect(D2D1::RectF(innerBodyRect.left, innerBodyRect.top, innerBodyRect.right, innerBodyRect.top + outlineSize), float2(0, (outlineSize + cellSize.y) * i));
-				std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(rect));
-				bodyGroup->addChild(node);
-				node->setSolidFillColor(Color(0x7f708a, 1.f));
-			}
-			for (size_t i = 0; i < cellColumnCount + 1; i++)
-			{
-				D2D1_RECT_F rect = moveRect(D2D1::RectF(innerBodyRect.left, innerBodyRect.top, innerBodyRect.left + outlineSize, innerBodyRect.bottom), float2((outlineSize + cellSize.x) * i, 0));
-				std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(rect));
-				bodyGroup->addChild(node);
-				node->setSolidFillColor(Color(0x7f708a, 1.f));
-			}
-
-			{ // Players
-				for (int i = 0; i < m_playerUIs.size(); i++)
-				{
-					PlayerUI& playerUI = m_playerUIs[i];
-					std::shared_ptr<UIGroup> cellGroup = fNewParentScope(bodyGroup);
-					playerUI.group = cellGroup;
-					int columnI = i % cellColumnCount;
-					int rowI = i / cellColumnCount;
-					const D2D1_RECT_F cellRect = moveRect(D2D1::RectF(innerBodyRect.left, innerBodyRect.top, innerBodyRect.left + cellSize.x, innerBodyRect.top + cellSize.y), float2(outlineSize) + float2((float)columnI, (float)rowI) * (cellSize + float2(outlineSize)));
-					const float2 checkboxSize(27, 27);
-					const D2D1_RECT_F checkboxRect = moveRect(D2D1::RectF(cellRect.left, (cellRect.top + cellRect.bottom) / 2 - checkboxSize.y / 2, cellRect.left + checkboxSize.x, (cellRect.top + cellRect.bottom) / 2 + checkboxSize.y / 2), float2(12.f + (cellSize.y - checkboxSize.y) / 2, 0.f));
-					{ // bounding area
-						std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(cellRect));
-						cellGroup->addChild(node);
-						node->setSolidFillColor(UIPalette::V2::Transparent);
-						playerUI.cellBoundingArea = node;
-					}
-					{ // team color box
-						D2D1_RECT_F rect = D2D1::RectF(cellRect.left, cellRect.top, cellRect.left + 12.f, cellRect.bottom);
-						std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(rect));
-						cellGroup->addChild(node);
-						node->setSolidFillColor(Color(0x3d3445, 1.f));
-						playerUI.colorRectangle = node;
-					}
-					{ // checkbox
-						D2D1_RECT_F rect = checkboxRect;
-						std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(rect));
-						cellGroup->addChild(node);
-						playerUI.checkboxRectangle = node;
-						node->setSolidFillColor(UIPalette::DarkPurple);
-						node->setSolidOutline(UIPalette::White, 3.f);
-						node->setRoundness(2.f);
-					}
-					{ // icon
-						D2D1_RECT_F rect = insetRect(checkboxRect, 5.f);
-						std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(rect), L"");
-						cellGroup->addChild(node);
-						playerUI.checkboxIcon = node;
-					}
-					{ // name
-						float2 pos(10 + 27 + 10 + 17 + 10, 0);
-						float2 size = cellSize;
-						D2D1_RECT_F rect = D2D1::RectF(cellRect.left + 60.f, cellRect.top, cellRect.right, cellRect.bottom);
-						std::shared_ptr<Text> node = std::make_shared<Text>(
-							GridPosition(rect),
-							UITextFormats::CreateFormat(L"Lilita One", cellSize.y / 2, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-							L"NAME");
-						cellGroup->addChild(node);
-						playerUI.nameText = node;
-						node->setColor(UIPalette::White);
-					}
-					{ // add bot button
-						float shadowOffset = 5.f;
-						float2 size(90, 27 - 4);
-						D2D1_RECT_F rect = moveRect(D2D1::RectF(cellRect.right - size.x, (cellRect.top + cellRect.bottom) / 2 - size.y / 2, cellRect.right, (cellRect.top + cellRect.bottom) / 2 + size.y / 2), float2(-15.f, -shadowOffset / 2));
-						std::shared_ptr<UIButton> node = std::make_shared<UIButton>(GridPosition(rect));
-						node->setEdgeRoundess(5.f);
-						node->setShadowOffset(shadowOffset);
-						node->setColor(UIPalette::V2::Blue, UIPalette::V2::DarkBlue, UIPalette::White);
-						node->setText(UITextFormats::CreateFormat(L"Lilita One", 20.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"ADD BOT");
-						node->setVisibility(false);
-						node->init();
-						cellGroup->addChild(node);
-						playerUI.addBotButton = node;
-					}
-					{ // kick button
-						float shadowOffset = 5.f;
-						float2 size(70, 27 - 4);
-						D2D1_RECT_F rect = moveRect(D2D1::RectF(cellRect.right - size.x, (cellRect.top + cellRect.bottom) / 2 - size.y / 2, cellRect.right, (cellRect.top + cellRect.bottom) / 2 + size.y / 2), float2(-15.f, -shadowOffset / 2));
-						std::shared_ptr<UIButton> node = std::make_shared<UIButton>(GridPosition(rect));
-						node->setEdgeRoundess(5.f);
-						node->setShadowOffset(shadowOffset);
-						node->setColor(UIPalette::V2::Red, UIPalette::V2::DarkRed, UIPalette::White);
-						node->setText(UITextFormats::CreateFormat(L"Lilita One", 20.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"KICK");
-						node->setVisibility(false);
-						node->init();
-						cellGroup->addChild(node);
-						playerUI.kickButton = node;
-					}
-					{ // loadout set
-						std::shared_ptr<UIGroup> loadoutGroup = fNewParentScope(cellGroup);
-						playerUI.loadoutSetGroup = loadoutGroup;
-						loadoutGroup->setVisibility(false);
-						D2D1_RECT_F loadoutItemRect = moveRect(D2D1::RectF(-checkboxSize.x / 2, -checkboxSize.y / 2, checkboxSize.x / 2, checkboxSize.y / 2), float2(cellRect.right, (cellRect.top + cellRect.bottom) / 2));
-						float itemStepOffset = 10;
-						{ // Damage tool
-							D2D1_RECT_F itemRect = moveRect(loadoutItemRect, float2(checkboxSize.x / 2 + (-checkboxSize.x - itemStepOffset) * 3, 0));
-							{ // Background
-								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
-								loadoutGroup->addChild(node);
-								node->setSolidFillColor(UIPalette::V2::DarkPurple);
-								node->setSolidOutline(UIPalette::V2::White, 3.f);
-								node->setRoundness(2.f);
-							}
-							{ // Icon
-								std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(insetRect(itemRect, 5.f)));
-								loadoutGroup->addChild(node);
-								playerUI.loadoutDamageIcon = node;
-								node->load(L"lobby_player_state_undecided.png");
-							}
-						}
-						{ // Movement tool
-							D2D1_RECT_F itemRect = moveRect(loadoutItemRect, float2(checkboxSize.x / 2 + (-checkboxSize.x - itemStepOffset) * 2, 0));
-							{ // Background
-								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
-								loadoutGroup->addChild(node);
-								node->setSolidFillColor(UIPalette::V2::DarkPurple);
-								node->setSolidOutline(UIPalette::V2::White, 3.f);
-								node->setRoundness(2.f);
-							}
-							{ // Icon
-								std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(insetRect(itemRect, 5.f)));
-								loadoutGroup->addChild(node);
-								playerUI.loadoutMovementIcon = node;
-								node->load(L"lobby_player_state_undecided.png");
-							}
-						}
-						{ // Melee tool
-							D2D1_RECT_F itemRect = moveRect(loadoutItemRect, float2(checkboxSize.x / 2 + (-checkboxSize.x - itemStepOffset) * 1, 0));
-							{ // Background
-								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
-								loadoutGroup->addChild(node);
-								node->setSolidFillColor(UIPalette::V2::DarkPurple);
-								node->setSolidOutline(UIPalette::V2::White, 3.f);
-								node->setRoundness(2.f);
-							}
-							{ // Icon
-								std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(insetRect(itemRect, 5.f)));
-								loadoutGroup->addChild(node);
-								playerUI.loadoutMeleeIcon = node;
-								node->load(L"lobby_player_state_undecided.png");
-							}
-						}
-					}
-				}
-			}
-		}
+		setupLobbyStateUI();
 	}
 	{ // setup tabs
 		std::shared_ptr<UIGroup> parent = fNewParentScope(m_UIRoot);
 		parent->setIsRootParent(true);
-		parent->setTranslation(screenSize* float2(600, 1080 - 560 - 100) / float2(1920.f, 1080.f));
-		const float2 bodySize(1088, 560);
+		const float2 bodySize(1088, 520);
+		parent->setTranslation(screenSize * float2(600, 1080 - bodySize.y - 75) / float2(1920.f, 1080.f));
 		const float indent = 25.f;
 		const D2D1_RECT_F bodyRect = D2D1::RectF(-bodySize.x / 2, 0, bodySize.x / 2, bodySize.y);
 		{ // background
@@ -2083,6 +2209,8 @@ void LobbyV2UIState::play()
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
 	setLocalSettings(lobbyCom.getLobbySettings());
+
+	m_lobbyStateUI->setTitle(str2wstr(lobbyCom.getLobbyName()));
 }
 
 void LobbyV2UIState::pause()
@@ -2091,4 +2219,92 @@ void LobbyV2UIState::pause()
 
 void LobbyV2UIState::restart()
 {
+}
+
+void LobbyStateUI::onRectChange(const D2D1_RECT_F& _rect)
+{
+	m_group->clearChildren();
+
+	const float edgeIndent = 25.f;
+	UIRect bodyRect = UIRect(UIComponent::getLocalRect()).inset(-edgeIndent);
+	float2 bodySize = bodyRect.size();
+
+	const float2 headerSize(bodySize.x / 2, edgeIndent * 2);
+	const D2D1_RECT_F headerRect = D2D1::RectF(bodyRect.center().x - headerSize.x / 2, bodyRect.top - edgeIndent, bodyRect.center().x + headerSize.x / 2, bodyRect.top + edgeIndent);
+	const D2D1_RECT_F footerRect = D2D1::RectF(bodyRect.center().x - headerSize.x / 2, bodyRect.bottom - edgeIndent, bodyRect.center().x + headerSize.x / 2, bodyRect.bottom + edgeIndent);
+	{ // background
+		std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
+		m_group->addChild(node);
+		node->getFillBrush().createLinearGradient(float2(bodyRect.left, 0), float2(bodyRect.right, 0), {
+			{0.0f, D2D1::ColorF(UIPalette::V2::Purple.m_color, 1.f)},
+			{0.5f, D2D1::ColorF(UIPalette::V2::DarkPurple.m_color, 1.f)},
+			{1.0f, D2D1::ColorF(UIPalette::V2::Purple.m_color, 1.f)},
+			});
+		node->createShape({
+			float2(bodyRect.left, bodyRect.top + edgeIndent),
+			float2(bodyRect.left + edgeIndent, bodyRect.top),
+			float2(bodyRect.right - edgeIndent, bodyRect.top),
+			float2(bodyRect.right, bodyRect.top + edgeIndent),
+			float2(bodyRect.right, bodyRect.bottom - edgeIndent),
+			float2(bodyRect.right - edgeIndent, bodyRect.bottom),
+			float2(bodyRect.left + edgeIndent, bodyRect.bottom),
+			float2(bodyRect.left, bodyRect.bottom - edgeIndent),
+			float2(bodyRect.left, bodyRect.top + edgeIndent),
+			float2(bodyRect.left + edgeIndent, bodyRect.top + edgeIndent),
+			float2(bodyRect.left + edgeIndent, bodyRect.bottom - edgeIndent),
+			float2(bodyRect.right - edgeIndent, bodyRect.bottom - edgeIndent),
+			float2(bodyRect.right - edgeIndent, bodyRect.top + edgeIndent)
+			});
+	}
+	{ // background fade
+		std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(bodyRect.inset(edgeIndent)));
+		m_group->addChild(node);
+		node->setSolidFillColor(UIPalette::V2::FadedDarkPurple);
+	}
+	{ // background upper
+		std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
+		m_group->addChild(node);
+		node->setSolidFillColor(UIPalette::V2::Purple);
+		node->createShape({
+			float2(headerRect.left + edgeIndent * 2, headerRect.top),
+			float2(headerRect.right - edgeIndent * 2, headerRect.top),
+			float2(headerRect.right, headerRect.bottom),
+			float2(headerRect.left, headerRect.bottom),
+			});
+	}
+	{ // background lower
+		std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
+		m_group->addChild(node);
+		node->setSolidFillColor(UIPalette::V2::Purple);
+		node->createShape({
+			float2(footerRect.left, footerRect.top),
+			float2(footerRect.right, footerRect.top),
+			float2(footerRect.right - edgeIndent * 2, footerRect.bottom),
+			float2(footerRect.left + edgeIndent * 2, footerRect.bottom),
+			});
+	}
+	{ // title text
+		std::shared_ptr<Text> node = std::make_shared<Text>(
+			GridPosition(headerRect),
+			UITextFormats::CreateFormat(L"Lilita One", headerSize.y - 10.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+			m_title);
+		node->setColor(UIPalette::White);
+		m_group->addChild(node);
+		m_titleTextUI = node;
+	}
+}
+
+void LobbyStateUI::setTitle(std::wstring text)
+{
+	m_title = text;
+	if (m_titleTextUI)
+		m_titleTextUI->setText(m_title);
+}
+
+LobbyStateUI::LobbyStateUI(GridPosition position)
+{
+	m_group = std::make_shared<UIGroup>();
+	UIComponent::addChild(m_group);
+
+	setGridPosition(position);
 }

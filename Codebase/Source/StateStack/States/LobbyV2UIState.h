@@ -7,6 +7,46 @@
 #include "TextureRepository.h"
 #include "ShapeLib_Mineral.h"
 
+class PlayerUI : public UIComponent {
+public:
+	std::shared_ptr<UIGroup> group;
+	std::shared_ptr<UIRectangle> cellBoundingArea;
+	std::shared_ptr<UIRectangle> colorRectangle;
+	std::shared_ptr<UIRectangle> checkboxRectangle;
+	std::shared_ptr<Image> checkboxIcon;
+	std::shared_ptr<Text> nameText;
+	std::shared_ptr<UIButton> addBotButton;
+	std::shared_ptr<UIButton> kickButton;
+	std::shared_ptr<UIGroup> loadoutSetGroup;
+	std::shared_ptr<Image> loadoutDamageIcon;
+	std::shared_ptr<Image> loadoutMovementIcon;
+	std::shared_ptr<Image> loadoutMeleeIcon;
+	enum class State {
+		Ready,
+		Choosing,
+		NotReady,
+		Bot,
+		Empty
+	};
+	void setState(PlayerUI::State state);
+	void setColor(ShapeLib::Mineral::ColorType colorType);
+	PlayerUI(GridPosition position = GridPosition());
+};
+
+class LobbyStateUI : public UIComponent
+{
+private:
+	std::shared_ptr<UIGroup> m_group;
+	std::shared_ptr<Text> m_titleTextUI;
+	std::wstring m_title;
+
+	void onRectChange(const D2D1_RECT_F& rect) override;
+public:
+	void setTitle(std::wstring text);
+
+	LobbyStateUI(GridPosition position = GridPosition());
+};
+
 class LobbyV2UIState : public StateItem, public CommonMenuFoundation
 {
 private:
@@ -46,83 +86,10 @@ private:
 	std::shared_ptr<UIEllipse> m_camOrbitHitbox;
 	void updateCharacterOverview(double dt);
 
-	struct PlayerUI {
-		std::shared_ptr<UIGroup> group;
-		std::shared_ptr<UIRectangle> cellBoundingArea;
-		std::shared_ptr<UIRectangle> colorRectangle;
-		std::shared_ptr<UIRectangle> checkboxRectangle;
-		std::shared_ptr<Image> checkboxIcon;
-		std::shared_ptr<Text> nameText;
-		std::shared_ptr<UIButton> addBotButton;
-		std::shared_ptr<UIButton> kickButton;
-		std::shared_ptr<UIGroup> loadoutSetGroup;
-		std::shared_ptr<Image> loadoutDamageIcon;
-		std::shared_ptr<Image> loadoutMovementIcon;
-		std::shared_ptr<Image> loadoutMeleeIcon;
-		enum class State {
-			Ready,
-			Choosing,
-			NotReady,
-			Bot,
-			Empty
-		};
-		void setState(State state) {
-			switch (state)
-			{
-			case LobbyV2UIState::PlayerUI::State::Ready:
-				checkboxRectangle->setSolidFillColor(Color(0x72a934, 1.f));
-				checkboxRectangle->getOutlineBrush().setSolidColor(UIPalette::White);
-				checkboxIcon->load(L"lobby_player_state_ready.png"); // only loads if new image
-				checkboxIcon->setVisibility(true);
-				colorRectangle->setVisibility(true);
-				nameText->setVisibility(true);
-				break;
-			case LobbyV2UIState::PlayerUI::State::Choosing:
-				checkboxRectangle->setSolidFillColor(Color(0xf79615, 1.f));
-				checkboxRectangle->getOutlineBrush().setSolidColor(UIPalette::White);
-				checkboxIcon->load(L"lobby_player_state_not_ready.png"); // only loads if new image
-				checkboxIcon->setVisibility(true);
-				colorRectangle->setVisibility(true);
-				nameText->setVisibility(true);
-				break;
-			case LobbyV2UIState::PlayerUI::State::NotReady:
-				checkboxRectangle->setSolidFillColor(Color(0xe83b3b, 1.f));
-				checkboxRectangle->getOutlineBrush().setSolidColor(UIPalette::White);
-				checkboxIcon->load(L"lobby_player_state_not_ready.png"); // only loads if new image
-				checkboxIcon->setVisibility(true);
-				colorRectangle->setVisibility(true);
-				nameText->setVisibility(true);
-				break;
-			case LobbyV2UIState::PlayerUI::State::Bot:
-				checkboxRectangle->setSolidFillColor(Color(0x2d71b7, 1.f));
-				checkboxRectangle->getOutlineBrush().setSolidColor(UIPalette::White);
-				checkboxIcon->load(L"lobby_player_state_bot.png"); // only loads if new image
-				checkboxIcon->setVisibility(true);
-				colorRectangle->setVisibility(true);
-				nameText->setVisibility(true);
-				break;
-			case LobbyV2UIState::PlayerUI::State::Empty:
-				checkboxRectangle->setSolidFillColor(Color(0x2b212a, 1.f));
-				checkboxRectangle->getOutlineBrush().setSolidColor(Color(0x7f708a, 1.f));
-				checkboxIcon->setVisibility(false);
-				colorRectangle->setVisibility(false);
-				nameText->setVisibility(false);
-				break;
-			}
-		}
-		void setColor(ShapeLib::Mineral::ColorType colorType) {
-			Color col1 = ShapeLib::Mineral::getPartColor(colorType, ShapeLib::Mineral::PartType::Right);
-			Color col2 = ShapeLib::Mineral::getPartColor(colorType, ShapeLib::Mineral::PartType::Left);
-			Color col3 = ShapeLib::Mineral::getPartColor(colorType, ShapeLib::Mineral::PartType::Top);
-			D2D1_RECT_F rect = colorRectangle->getLocalRect();
-			colorRectangle->getFillBrush().createLinearGradient(float2(rect.left, rect.top), float2(rect.left, rect.bottom), {
-				D2D1::GradientStop(0.0f, D2D1::ColorF(col1.m_color, col1.m_opacity)),
-				D2D1::GradientStop(0.5f, D2D1::ColorF(col2.m_color, col2.m_opacity)),
-				D2D1::GradientStop(1.0f, D2D1::ColorF(col3.m_color, col3.m_opacity)),
-				});
-		}
-	};
-	std::array<PlayerUI, MAX_PLAYERS_LOBBY> m_playerUIs;
+	std::array<std::shared_ptr<PlayerUI>, MAX_PLAYERS_LOBBY> m_playerUIs;
+	std::shared_ptr<LobbyStateUI> m_lobbyStateUI;
+	std::shared_ptr<UIGroup> m_lobbyStateContentGroup;
+	void setupLobbyStateUI();
 	void updateLobbyPlayers(double dt);
 
 	enum class SetupTabs {
