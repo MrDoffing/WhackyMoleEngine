@@ -534,10 +534,15 @@ void BotPlayer::updateState(double dt)
 							digArea(intersectPos);
 						}
 						else {
-							// damage player
-							float3 knockback = targetPosition - getPosition();
-							knockback.Normalize();
-							playerObject->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe, knockback * m_pickaxeKnockBackStrength);
+							// Hit Chance
+							const float chanceToHit = (2.f / 3);
+							const bool hitTarget = RandomFloat() < chanceToHit;
+							if (hitTarget) {
+								// damage player
+								float3 knockback = targetPosition - getPosition();
+								knockback.Normalize();
+								playerObject->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe, knockback * m_pickaxeKnockBackStrength);
+							}
 							// use pickaxe
 							usePickaxe();
 						}
