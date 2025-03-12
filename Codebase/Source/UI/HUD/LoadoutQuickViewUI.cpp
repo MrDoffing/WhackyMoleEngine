@@ -3,7 +3,12 @@
 
 void LoadoutQuickViewUI::draw(const D2D1::Matrix3x2F& transform)
 {
-	//m_group->render(transform);
+	// Render background, covering entire screen
+	const float2 screenSize((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
+	D2D1::Matrix3x2F invMat = transform;
+	invMat.Invert();
+	m_background->setGridPosition(GridPosition(float2(0, 0), screenSize, HorAlign::Left, VerAlign::Top)); // force to cover entire screen
+	m_background->render(invMat); // undo transformation to get back to display space.
 }
 
 void LoadoutQuickViewUI::setupUI_ability(std::stack<UIGroup*>& groupQueue, float2 position, std::wstring svgIcon, std::wstring abilityName, Controls::ControlFunction function, std::wstring description)
@@ -123,7 +128,7 @@ void LoadoutQuickViewUI::update(double dt)
 
 		std::function<float(float)> smoothInterpolation = [=](float x) {
 			return 1.f - pow(1.f - sin(x * 3.1415f * 0.5f), 2);
-		};
+			};
 		float backgroundOpacity = Saturate(Map(animFactor, 0.0f, 0.3f, 0, 1));
 		m_backgroundHeader->getFillBrush().setOpacity(backgroundOpacity);
 		m_background->getFillBrush().setOpacity(backgroundOpacity);
@@ -168,7 +173,7 @@ LoadoutQuickViewUI::LoadoutQuickViewUI(GridPosition gridPosition)
 		float2 pos = rectPos;
 		float2 size = rectSize;
 		std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
-		group->addChild(shape);
+		//group->addChild(shape);
 		shape->setSolidFillColor(Color(float3::Zero, 0.75f));
 		m_background = shape;
 	}

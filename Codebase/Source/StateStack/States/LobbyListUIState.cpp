@@ -24,7 +24,7 @@ LobbyListItemInfo createLobbyInfo(const LobbyInfo& lobbyInfo)
 	out.nrOfPlayers = lobbyInfo.playerCount;
 	out.name = str2wstr(lobbyInfo.dataDictionary.getValueFromKey("name"));
 	out.inLobby = !lobbyInfo.dataDictionary.getValueFromKey_asBool("inMatch");
-	out.gamemode = (GameModeType)lobbyInfo.dataDictionary.getValueFromKey_asInt("gamemode", (int)GameModeType::FreeForAll);
+	out.gamemode = (GameModeType)lobbyInfo.dataDictionary.getValueFromKey_asInt("gamemode", (int)GameModeType::FFA8P);
 	bool isCustom = lobbyInfo.dataDictionary.getValueFromKey_asBool("isCustom", true);
 	out.lockedSettings = !isCustom; // unlocked if custom
 	return out;
@@ -69,10 +69,21 @@ public:
 		m_text_status->setText(wstr_status);
 		m_text_settings->setText(lobbyInfo.lockedSettings ? L"Default" : L"Custom");
 		std::wstring wstr_gamemode = L"None";
-		if (lobbyInfo.gamemode == GameModeType::FreeForAll)
-			wstr_gamemode = L"Free For All";
-		else if (lobbyInfo.gamemode == GameModeType::Teams)
-			wstr_gamemode = L"Teams";
+		switch (lobbyInfo.gamemode)
+		{
+		case GameModeType::FFA4P:
+			wstr_gamemode = L"FFA 4P";
+			break;
+		case GameModeType::FFA8P:
+			wstr_gamemode = L"FFA 8P";
+			break;
+		case GameModeType::Teams2:
+			wstr_gamemode = L"Teams 4v4";
+			break;
+		case GameModeType::Teams4:
+			wstr_gamemode = L"Teams 2v2v2v2";
+			break;
+		}
 		m_text_gamemode->setText(wstr_gamemode);
 	}
 	const LobbyListItemInfo& getLobbyInfo() const {
@@ -525,6 +536,8 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 	m_generalTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	m_generalTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
+	const float2 screenSize((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
+
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), m_buttonTextFormat, L"BACK", 10.0f);
 
 	// default settings
@@ -536,14 +549,17 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 	m_lobbyCreationInfo.playerCapacity = MAX_PLAYER_COUNT;
 	m_lobbyCreationInfo.isCustom = true;
 	m_lobbyCreationInfo.isPrivate = false;
-	m_lobbyCreationInfo.gamemode = GameModeType::FreeForAll;
+	m_lobbyCreationInfo.gamemode = GameModeType::FFA8P;
 
-	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
+	m_mainSection = std::make_shared<UIGroup>();
+	m_mainSection->setIsRootParent(true);
+	m_mainSection->setTranslation(screenSize * 0.5f);
+
 	float headerHeight = 50.f;
 	// Server List Section
 	{
 		float padding = 20;
-		float2 sectionPos(screenSize.x / 2, screenSize.y / 2);
+		float2 sectionPos(0, 0);
 		float2 sectionSize(310 + 220 + 150 + 170 + 200, 450);
 		m_serverListSectionPosition = sectionPos;
 		m_serverListSectionSize = sectionSize;
@@ -551,6 +567,7 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 			float2 pos = sectionPos;
 			m_serverListSection = std::make_shared<WindowPanel>(GridPosition(float2(), sectionSize), L"", headerHeight);
 			m_serverListSection->setTranslation(pos);
+			m_mainSection->addChild(m_serverListSection);
 		}
 		{ // title
 			m_title = std::make_shared<Text>(GridPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Bottom), mainTitleTextFormat, L"Lobby list");
@@ -644,6 +661,7 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 		{ // Main Section
 			m_lobbyCreationSection = std::make_shared<WindowPanel>(GridPosition(float2(), sectionSize, HorAlign::Left, VerAlign::Top), L"Lobby Creation", headerHeight);
 			m_lobbyCreationSection->setTranslation(sectionPos);
+			m_mainSection->addChild(m_lobbyCreationSection);
 		}
 		{ // create button
 			float2 pos(0, 0);
@@ -729,6 +747,7 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 		{ // Main Section
 			m_lobbyFilterSection = std::make_shared<WindowPanel>(GridPosition(float2(), sectionSize, HorAlign::Left, VerAlign::Top), L"Lobby Filtering", headerHeight);
 			m_lobbyFilterSection->setTranslation(sectionPos);
+			m_mainSection->addChild(m_lobbyFilterSection);
 		}
 		{ // Body Section
 			std::shared_ptr<UIGroup> bodySection = std::make_shared<UIGroup>();
@@ -806,7 +825,7 @@ void LobbyListUIState::update(double dt)
 	}
 
 	if (Network::getInstance()->getLobbyManager().isConnectedToLobby()) {
-		push<LobbyUIState>();
+		push<LobbyV2UIState>();
 	}
 
 	// update server list
@@ -978,11 +997,7 @@ void LobbyListUIState::drawUI()
 	m_title->render();
 	m_backButton->render();
 
-	m_serverListSection->render();
-
-	m_lobbyCreationSection->render();
-
-	m_lobbyFilterSection->render();
+	m_mainSection->render();
 
 	//m_groupManager->render();
 

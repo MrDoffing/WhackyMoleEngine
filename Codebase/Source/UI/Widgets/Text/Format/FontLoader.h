@@ -20,7 +20,7 @@ private:
 	// When we want to add a new font to the program, 
 	// thier file name together with that the has to be added here.
 	std::vector<Microsoft::WRL::ComPtr<IDWriteFontFile>> m_fonts;
-	static const unsigned int m_numberOfFiles = 7;
+	static const unsigned int m_numberOfFiles = 8;
 	const fontInformation m_fontFiles[m_numberOfFiles]
 	{
 		{L"gogono-cocoa-mochi.regular.ttf", L"Gogono Cocoa Mochi"},
@@ -30,6 +30,7 @@ private:
 		{L"blogger-sans.regular.ttf",L"Blogger Sans"},
 		{L"lekton.bold.ttf", L"Lekton"},
 		{L"lekton.regular.ttf", L"Lekton"},
+		{L"LilitaOne-Regular.ttf", L"Lilita One"},
 	};
 
 	// The basic build components for loading in font files

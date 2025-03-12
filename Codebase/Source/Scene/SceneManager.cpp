@@ -780,23 +780,24 @@ void SceneManager::startBenchmark()
 
 void SceneManager::createBots(size_t count)
 {
+	const std::vector<LobbyTeamInfo> lobbyTeamInfo = Network::getInstance()->getLobbyManager().getLobby().getLobbyTeams();
 	/*
 	* Note: This function is only used in offline mode.
 	*/
 	ClientID clientIdCounter = Network::getInstance()->getClientId() + 1; // use client ids after local player
-	TeamColors teamColors;
 	for (size_t i = 0; i < count; i++)
 	{
 		ClientID clientId = clientIdCounter++;
 		std::wstring name = L"Bot " + std::to_wstring(i);
-		int teamIndex = i + 1;
+		int teamIndex = 1 + ((int)i % ((int)lobbyTeamInfo.size() - 1));
 
 		LobbyPlayerInfo botInfo;
 		botInfo.m_name = name;
 		botInfo.m_steamId = k_steamIDNil;
 		botInfo.m_isBot = true;
 		botInfo.m_readyState = true;
-		botInfo.setTeam(teamIndex);
+		botInfo.m_teamIndex = teamIndex;
+		botInfo.m_playerColor = lobbyTeamInfo[botInfo.m_teamIndex].m_teamColor;
 
 		std::shared_ptr<BotPlayer> bot = std::make_shared<BotPlayer>(botInfo, clientId);
 		m_scene.addGameObject(bot);

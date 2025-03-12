@@ -1,6 +1,6 @@
 #include "pch.h"
 #include "FontLoader.h"
-#include "errorLogger.h"
+#include "ErrorLogger.h"
 
 FontLoader FontLoader::m_this;
 

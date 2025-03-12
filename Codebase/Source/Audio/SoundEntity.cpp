@@ -21,7 +21,7 @@ void SoundEntity::updateSoundItems()
 			for (size_t iSound = 0; iSound < m_soundItems[i].size(); iSound++)
 			{
 				Sound& sound = m_soundItems[i][iSound];
-				updateSound(sound, i);
+				updateSound(sound, (int)i);
 			}
 		}
 	}

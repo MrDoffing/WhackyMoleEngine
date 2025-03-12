@@ -5,7 +5,7 @@
 #include "isteamuser.h"
 #include "LobbyCommon.h"
 #include "EventListener.h"
-#include "TeamColors.h"
+#include "TeamVariables.h"
 #include "NetworkUtility.h"
 
 typedef CSteamID CLobbyID;
@@ -16,10 +16,13 @@ public:
 	enum ChatMessageType {
 		SetPlayerTeam,
 		RequestPlayerTeam,
+		RequestPlayerColor,
 		RequestBot,
+		RequestSettings,
 		ClearBots,
 		AddBot,
 		SyncBots,
+		SyncTeamInfo,
 		SetReadyState,
 		RequestReadyState,
 		SyncLobbySettings,
@@ -48,6 +51,9 @@ private:
 	std::vector<LobbyPlayerInfo> m_lobbyPlayers;
 	std::vector<LobbyPlayerInfo> m_botPlayers;
 
+	std::vector<LobbyTeamInfo> m_lobbyTeams;
+	void setupLobbyTeams();
+
 	LobbySettings m_lobbySettings;
 	bool m_sentMessage_startGame = false; // ensures only one message is sent until received.
 
@@ -59,21 +65,24 @@ private:
 
 	static std::vector<std::string> createBotNameList();
 	std::wstring getRandomBotName() const;
-	void addBot(std::wstring name, int teamIndex);
+	void addBot(std::wstring name, int teamIndex, TeamVariables::ColorType teamColor);
 
 	void fixPlayerTeams();
 
-	int getTeamForNewPlayer() const;
+	void getTeamForNewPlayer(int& team, TeamVariables::ColorType& color) const;
 
 	void handleChatMessage(CSteamID steamIdSender, DataStream& message);
+	
+	void setLobbySettings(const LobbySettings& settings);
 
 	/* Private Lobby Messages */
 
 	void message_setTeam(CSteamID steamIdTarget, int teamIndex);
 	void message_setReadyState(CSteamID steamIdTarget, bool readyState);
-	void message_addBot(std::wstring name, int teamIndex);
+	void message_addBot(std::wstring name, int teamIndex, TeamVariables::ColorType teamColor);
 	void message_clearBots();
 	void message_syncBots();
+	void message_syncTeamInfo();
 	void message_syncLobbySettings(const LobbySettings& settings);
 	void message_startCountdown();
 	void message_abortCountdown();
@@ -91,13 +100,13 @@ public:
 	std::string getLobbyName() const override;
 	LobbyState getLobbyState() const override;
 	const LobbySettings& getLobbySettings() const override;
-	void setLobbySettings(const LobbySettings& settings) override;
 
 	CSteamID getLobbyOwner() const override;
 	bool isLobbyOwner() const override;
 	bool isInLobby() const override;
 	std::vector<LobbyPlayerInfo> getLobbyPlayers() const override;
 	LobbyPlayerInfo* getLobbyPlayer(CSteamID steamId) override;
+	std::vector<LobbyTeamInfo> getLobbyTeams() const override;
 
 	void createLobby(const LobbyCreationInfo& lobbyCreationInfo) override;
 	void joinLobby(CLobbyID lobbyId) override;
@@ -108,8 +117,10 @@ public:
 	/* Public Lobby Messages */
 
 	void requestTeam(int teamIndex) override;
+	void requestColor(TeamVariables::ColorType color) override;
 	void requestReadyState(bool readyState) override;
 	void requestBot() override;
+	void requestSettings(const LobbySettings& settings) override;
 
 	/* --------------------- */
 

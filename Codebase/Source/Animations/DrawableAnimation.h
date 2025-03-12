@@ -74,6 +74,7 @@ public:
 	void setColor(float3 color);
 	void setLooping(bool looping);
 	bool isLooping() const;
+	bool isLoaded() const;
 	/*
 	Defines what space the geometry will be drawn in.
 	Use enum DrawableAnimation::RenderingSpace to set space.

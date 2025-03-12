@@ -17,7 +17,7 @@ private:
 		LENGTH
 	};
 	struct TeamEntry {
-		float3 color;
+		int teamIndex = -1;
 		int bankScore = 0;
 		int inventoryScore = 0;
 		int kills = 0;
@@ -53,6 +53,8 @@ private:
 
 	static int scoreboardEntryCompareFunction(const void* a, const void* b);
 	static int teamEntryCompareFunction(const void* a, const void* b);
+
+	Color getTeamColor(int teamIndex) const;
 
 public:
 	PostMatchScoreState();

@@ -142,7 +142,7 @@ void MineralMagnet::pullInShards(const float3& startPos, const float3& endPos, f
 				if (force.Length() > m_maxPullForce * dt)
 				{
 					force.Normalize();
-					force *= m_maxPullForce * dt;
+					force *= m_maxPullForce * (float)dt;
 				}
 
 				shards[i]->addForce(force);
@@ -342,9 +342,9 @@ void MineralMagnet::_update(double dt)
 	case MineralMagnet::Activating:
 		//ErrorLogger::logWarning("Current State: Activating");
 
-		m_currentCharge = Clamp<float>(m_currentCharge + m_chargeSpeed * dt, 0.0f, 1.0f);
+		m_currentCharge = Clamp<float>(m_currentCharge + m_chargeSpeed * (float)dt, 0.0f, 1.0f);
 
-		m_magnetSound.setPitch(Lerp<float>(0.4, 1.0f, m_currentCharge));
+		m_magnetSound.setPitch(Lerp<float>(0.4f, 1.0f, m_currentCharge));
 		m_magnetField.setPosition(dir);
 		m_magnetField.lookTo(m_forwardDir);
 		m_magnet.setPosition(dir);
@@ -390,9 +390,9 @@ void MineralMagnet::_update(double dt)
 	case MineralMagnet::Deactivating:
 		//ErrorLogger::logWarning("Current State: Deactivating");
 
-		m_currentCharge = Clamp<float>(m_currentCharge - m_chargeSpeed * dt, 0.0f, 1.0f);
+		m_currentCharge = Clamp<float>(m_currentCharge - m_chargeSpeed * (float)dt, 0.0f, 1.0f);
 
-		m_magnetSound.setPitch(Lerp<float>(0.4, 1.0f, m_currentCharge));
+		m_magnetSound.setPitch(Lerp<float>(0.4f, 1.0f, m_currentCharge));
 		m_magnetField.setPosition(dir);
 		m_magnetField.lookTo(m_forwardDir);
 		m_magnet.setPosition(dir);
