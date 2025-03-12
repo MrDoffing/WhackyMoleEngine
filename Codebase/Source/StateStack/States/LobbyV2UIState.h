@@ -16,6 +16,7 @@ public:
 	std::shared_ptr<Image> checkboxIcon;
 	std::shared_ptr<Text> nameText;
 	std::shared_ptr<UIButton> addBotButton;
+	std::shared_ptr<SVGLoader> addBotButtonSymbol;
 	std::shared_ptr<UIButton> kickButton;
 	std::shared_ptr<UIGroup> loadoutSetGroup;
 	std::shared_ptr<Image> loadoutDamageIcon;
@@ -58,6 +59,7 @@ private:
 	std::shared_ptr<UIGroup> m_UIRoot;
 
 	std::shared_ptr<UIButton> m_UIReadyButton;
+	std::shared_ptr<SVGLoader> m_UIReadyButtonSymbol;
 	void updateReadyButton(double dt);
 
 	struct ColorPickerShard {

@@ -6,6 +6,7 @@
 #include "IOHandler.h"
 #include "_ShapeLib.h"
 #include "AnimationObject.h"
+#include "Controls.h"
 
 void PlayerUI::setState(PlayerUI::State state) {
 	switch (state)
@@ -114,17 +115,26 @@ PlayerUI::PlayerUI(GridPosition position) {
 	}
 	{ // add bot button
 		float shadowOffset = 5.f;
-		float2 size(90, 27 - 4);
-		D2D1_RECT_F rect = UIRect(cellRect.right - size.x, (cellRect.top + cellRect.bottom) / 2 - size.y / 2, cellRect.right, (cellRect.top + cellRect.bottom) / 2 + size.y / 2).move(float2(-15.f, -shadowOffset / 2));
-		std::shared_ptr<UIButton> node = std::make_shared<UIButton>(GridPosition(rect));
-		node->setEdgeRoundess(5.f);
-		node->setShadowOffset(shadowOffset);
-		node->setColor(UIPalette::V2::Blue, UIPalette::V2::DarkBlue, UIPalette::White);
-		node->setText(UITextFormats::CreateFormat(L"Lilita One", 20.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"ADD BOT");
-		node->setVisibility(false);
-		node->init();
-		cellGroup->addChild(node);
-		this->addBotButton = node;
+		float2 buttonSize(90, 27 - 4);
+		UIRect buttonRect = UIRect(cellRect.right - buttonSize.x, (cellRect.top + cellRect.bottom) / 2 - buttonSize.y / 2, cellRect.right, (cellRect.top + cellRect.bottom) / 2 + buttonSize.y / 2).move(float2(-15.f, -shadowOffset / 2));
+		{ // button
+			std::shared_ptr<UIButton> node = std::make_shared<UIButton>(GridPosition(buttonRect));
+			node->setEdgeRoundess(5.f);
+			node->setShadowOffset(shadowOffset);
+			node->setColor(UIPalette::V2::Blue, UIPalette::V2::DarkBlue, UIPalette::White);
+			node->setText(UITextFormats::CreateFormat(L"Lilita One", 20.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"ADD BOT");
+			node->setVisibility(false);
+			node->init();
+			cellGroup->addChild(node);
+			this->addBotButton = node;
+		}
+		{ // Symbol
+			float2 size(23, 23);
+			UIRect rect = UIRect(float2(), size, HorAlign::Right, VerAlign::Center).move(buttonRect.left - 10.f, buttonRect.center().y + shadowOffset / 2);
+			std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(GridPosition(rect), L"Xbox_X.svg");
+			cellGroup->addChild(node);
+			this->addBotButtonSymbol = node;
+		}
 	}
 	{ // kick button
 		float shadowOffset = 5.f;
@@ -203,12 +213,13 @@ void LobbyV2UIState::updateReadyButton(double dt)
 	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
 
 	m_UIReadyButton->updateInteraction(dt);
-	if (m_UIReadyButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
+	if ((m_UIReadyButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) || GP::getInstance()->gamePadPressed(GamePadButton::A)) {
 		m_UIReadyButton->setPressed(!m_UIReadyButton->isPressed()); // toggle
 		bool isReady = m_UIReadyButton->isPressed();
 		m_UIReadyButton->updateText(isReady ? L"UNREADY" : L"READY");
 		lobbyCom.requestReadyState(isReady);
 	}
+	m_UIReadyButtonSymbol->setVisibility(Controls::usingGamePad());
 }
 
 void LobbyV2UIState::updateColorPicker(double dt)
@@ -303,14 +314,24 @@ void LobbyV2UIState::updateCharacterOverview(double dt)
 	camera.projectionProperties().m_fieldOfView = DegreeToRadian(60.f);
 
 	// handle cam orbit
+	bool stickActive = abs(GP::getInstance()->leftStickX()) > 0.001f || abs(GP::getInstance()->leftStickY()) > 0.001f;
+	if (!m_camOrbitEnabled && stickActive)
+		m_camOrbitEnabled = true;
+	if(m_camOrbitEnabled && !stickActive)
+		m_camOrbitEnabled = false;
+
 	if (IO::mousePressed(IO::LEFT) && m_camOrbitHitbox->checkMouseIntersection()) {
 		m_camOrbitEnabled = true;
 	}
 	if (IO::mouseReleased(IO::LEFT))
 		m_camOrbitEnabled = false;
 	if (m_camOrbitEnabled) {
+		// mouse input
 		float2 mouseMovement = float2((float)IO::getMouseMovement().x, (float)IO::getMouseMovement().y);
 		m_camOrbit += -mouseMovement.x * 0.01f;
+		// controller input
+		m_camOrbit += -GP::getInstance()->leftStickX() * (float)dt * 4.f;
+		// Wrap orbit
 		if (m_camOrbit > DirectX::XM_PI)
 			m_camOrbit -= DirectX::XM_2PI;
 		if (m_camOrbit < -DirectX::XM_PI)
@@ -536,6 +557,7 @@ void LobbyV2UIState::updateLobbyPlayers(double dt)
 			else
 				playerUI.kickButton->setVisibility(false);
 			playerUI.addBotButton->setVisibility(false);
+			playerUI.addBotButtonSymbol->setVisibility(false);
 		}
 	}
 	// reset empty player slots
@@ -551,6 +573,7 @@ void LobbyV2UIState::updateLobbyPlayers(double dt)
 			if (firstEmpty) {
 				firstEmpty = false;
 				playerUI.addBotButton->setVisibility(true); // first empty shall have add bot button
+				playerUI.addBotButtonSymbol->setVisibility(Controls::usingGamePad());
 				playerUI.addBotButton->updateInteraction(dt);
 
 				if (playerUI.addBotButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
@@ -559,6 +582,7 @@ void LobbyV2UIState::updateLobbyPlayers(double dt)
 			}
 			else {
 				playerUI.addBotButton->setVisibility(false);
+				playerUI.addBotButtonSymbol->setVisibility(false);
 			}
 		}
 	}
@@ -585,6 +609,15 @@ void LobbyV2UIState::updateSetupTabLogic(double dt)
 		if (button->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
 			setActiveSetupTab((SetupTabs)i);
 		}
+	}
+
+	if (GP::getInstance()->gamePadPressed(GamePadButton::LB)) {
+		SetupTabs previousTab = (SetupTabs)((int)m_activeSetupTab == 0 ? (int)SetupTabs::LENGTH - 1 : (int)m_activeSetupTab - 1);
+		setActiveSetupTab(previousTab);
+	}
+	if (GP::getInstance()->gamePadPressed(GamePadButton::RB)) {
+		SetupTabs nextTab = (SetupTabs)((int)m_activeSetupTab == (int)SetupTabs::LENGTH - 1 ? 0 : (int)m_activeSetupTab + 1);
+		setActiveSetupTab(nextTab);
 	}
 
 	// Update settings tab
@@ -679,6 +712,19 @@ void LobbyV2UIState::updateSetupTab_damage(double dt)
 	if (!isHoveringAnyTool)
 		setVisibleDamageTool(damageToolSelected);
 	m_damageToolList->updateInteraction(dt);
+
+	if (GP::getInstance()->gamePadPressed(GamePadButton::D_LEFT)) {
+		if (iterTool != m_damageToolDescriptions.begin()) {
+			auto nextIter = --iterTool;
+			loadoutInfo.m_explosionToolType = nextIter->type;
+		}
+	}
+	if (GP::getInstance()->gamePadPressed(GamePadButton::D_RIGHT)) {
+		auto nextIter = ++iterTool;
+		if (nextIter != m_damageToolDescriptions.end()) {
+			loadoutInfo.m_explosionToolType = nextIter->type;
+		}
+	}
 }
 
 void LobbyV2UIState::updateSetupTab_movement(double dt)
@@ -714,6 +760,19 @@ void LobbyV2UIState::updateSetupTab_movement(double dt)
 	if (!isHoveringAnyTool)
 		setVisibleMovementTool(movementToolSelected);
 	m_movementToolList->updateInteraction(dt);
+
+	if (GP::getInstance()->gamePadPressed(GamePadButton::D_LEFT)) {
+		if (iterTool != m_movementToolDescriptions.begin()) {
+			auto nextIter = --iterTool;
+			loadoutInfo.m_movementToolType = nextIter->type;
+		}
+	}
+	if (GP::getInstance()->gamePadPressed(GamePadButton::D_RIGHT)) {
+		auto nextIter = ++iterTool;
+		if (nextIter != m_movementToolDescriptions.end()) {
+			loadoutInfo.m_movementToolType = nextIter->type;
+		}
+	}
 }
 
 void LobbyV2UIState::updateSetupTab_melee(double dt)
@@ -749,6 +808,19 @@ void LobbyV2UIState::updateSetupTab_melee(double dt)
 	if (!isHoveringAnyTool)
 		setVisibleMeleeTool(meleeToolSelected);
 	m_meleeToolList->updateInteraction(dt);
+
+	if (GP::getInstance()->gamePadPressed(GamePadButton::D_LEFT)) {
+		if (iterTool != m_meleeToolDescriptions.begin()) {
+			auto nextIter = --iterTool;
+			loadoutInfo.m_meleeToolType = nextIter->type;
+		}
+	}
+	if (GP::getInstance()->gamePadPressed(GamePadButton::D_RIGHT)) {
+		auto nextIter = ++iterTool;
+		if (nextIter != m_meleeToolDescriptions.end()) {
+			loadoutInfo.m_meleeToolType = nextIter->type;
+		}
+	}
 }
 
 void LobbyV2UIState::updateLobbySettings(double dt)
@@ -1048,6 +1120,13 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			node->init();
 			parent->addChild(node);
 			m_UIReadyButton = node;
+		}
+		{ // Symbol
+			float2 pos(-170.f / 2 - 15.f, 4);
+			float2 size(40, 40);
+			std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(GridPosition(pos, size, HorAlign::Right, VerAlign::Center), L"Xbox_A.svg");
+			parent->addChild(node);
+			m_UIReadyButtonSymbol = node;
 		}
 	}
 
@@ -2134,6 +2213,11 @@ void LobbyV2UIState::update(double dt)
 	if (!lobbyManager.isConnectedToLobby()) {
 		// In wrong state, pop back one.
 		pop_one(false);
+	}
+
+	// Controller Button Logic
+	if (GP::getInstance()->gamePadPressed(GamePadButton::X)) {
+		Network::getInstance()->getLobbyManager().getLobby().requestBot();
 	}
 
 	// update ready button
