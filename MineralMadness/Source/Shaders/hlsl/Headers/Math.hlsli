@@ -8,22 +8,23 @@
 float3 normalMapping(float3 normal, float3 mappedNormal)
 {
 	// create change of basis matrix to transform the normal
-	float3 tangent = normalize(mappedNormal - normal * dot(mappedNormal, normal));
-	float3 bitangent = cross(normal, tangent);
-	float3x3 tbn = float3x3(tangent, bitangent, normal);
-	return mul(mappedNormal, tbn);
+    float3 tangent = normalize(mappedNormal - normal * dot(mappedNormal, normal));
+    float3 bitangent = cross(normal, tangent);
+    float3x3 tbn = float3x3(tangent, bitangent, normal);
+    return mul(mappedNormal, tbn);
 }
 
-float map(float x, float min, float max, float newMin, float newMax) {
-	float norm = (x - min) / (max - min);
-	return newMin + norm * (newMax - newMin);
+float map(float x, float min, float max, float newMin, float newMax)
+{
+    float norm = (x - min) / (max - min);
+    return newMin + norm * (newMax - newMin);
 }
 
 float gaussian(float x, float dev)
 {
-	float f1 = 1.f / (dev * sqrt(2 * PI));
-	float f2 = -0.5f * pow(x / dev, 2);
-	return f1 * pow(E, f2);
+    float f1 = 1.f / (dev * sqrt(2 * PI));
+    float f2 = -0.5f * pow(x / dev, 2);
+    return f1 * pow(E, f2);
 }
 
 float pointInSphere(float3 p, float3 sphereCenter, float sphereRadius)
@@ -194,6 +195,7 @@ float cellTiling3D(float3 uvw, float degree, int level)
     return ret;
 }
 
+// hue is in range [0, 1]
 float3 RGBtoHSV(float3 rgb)
 {
     float cmax = max(rgb.r, max(rgb.g, rgb.b));
@@ -220,6 +222,7 @@ float3 RGBtoHSV(float3 rgb)
     return float3(h, s, v);
 }
 
+// hue is in range [0, 1]
 float3 HSVtoRGB(float3 hsv)
 {
     float h = hsv.x * 6.0;
@@ -249,7 +252,7 @@ float3 ComplementaryColor(float3 color, float angle = 0.618033988749895)
 {
     float3 hsv = RGBtoHSV(color.rgb);
     //hsv.x = fmod( hsv.x + 0.5, 1.); // Add 180 degro the hue
-    hsv.x = fmod(hsv.x - angle, 360.0); // Add golden ratio conjugate for a vibrant match. (don't even know what this means but it's something
+    hsv.x = frac(hsv.x - angle); // Add golden ratio conjugate for a vibrant match. (don't even know what this means but it's something
     
     hsv.y = min(hsv.y + 0.4, 0.8); // Increase saturation for vibrancy
     hsv.z = min(hsv.z + 0.1, 1.0); // Increase value slightly
@@ -260,13 +263,73 @@ float3 ComplementaryColor(float3 color, float angle = 0.618033988749895)
 
 float3 colorLerp(float3 c1, float3 c2, float val)
 {
-    val = clamp(val, 0, 1);
+    val = saturate(val);
     float3 hsv1 = RGBtoHSV(c1);
     float3 hsv2 = RGBtoHSV(c2);
-    hsv1 = lerp(hsv1, hsv2, val);
+    
+    float hueDiff = hsv1.r - hsv2.r;
+    // if lerping hue 0.8 and 0, it will "travel" 0.8, not 0.2. We want to lerp the closest distance
+    // we do this by adding 1 to the lowest hue
+    if (abs(hueDiff) > 0.5f)
+    {
+        if (hsv1.r < hsv2.r)
+        {
+            hsv1.r = hsv1.r + 1.f;
+        }
+        else
+        {
+            hsv2.r = hsv2.r + 1.f;
+        }
+    }
+    
+    hsv1 = lerp(hsv1, hsv2, val);    
+    hsv1.r = fmod(hsv1.r, 1.f);
     
     return HSVtoRGB(hsv1);
 }
+
+// Flexible multi-color ramp with custom stops
+float4 ColorRamp(float t, float4 colors[5], float stops[4])
+{
+    // Normalize t to 0-1 range
+    t = saturate(t);
+    
+    // Find the segment that contains t
+    int segment = 0;
+    for (segment = 0; segment < 4; segment++)
+    {
+        if (stops[segment] <= t)
+        {
+            break;
+        }
+    }
+    
+    // Normalize t to the segment range
+    float segmentT = (t - stops[segment]) / (stops[segment + 1] - stops[segment]);
+    
+    // Interpolate between the two colors in the segment
+    return lerp(colors[segment], colors[segment + 1], segmentT);
+}
+
+// Flexible multi-color ramp with custom stops. (non lerp)
+float4 ColorRampConstantValue(float t, float4 colors[5], float stops[4])
+{
+    // Normalize t to 0-1 range
+    t = saturate(t);
+    
+    // Find the segment that contains t
+    int segment = 0;
+    for (segment = 0; segment < 4; segment++)
+    {
+        if (stops[segment] <= t)
+        {
+            break;
+        }
+    }
+    
+    return colors[segment];
+}
+
 
 
 #endif // __MATH_HLSLI__

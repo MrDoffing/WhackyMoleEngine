@@ -31,6 +31,7 @@ struct v2p
     float4 color : DIFFUSE;
     float roughness : ROUGHNESS;
     float metallicness : METALLICNESS;
+    float localHeight : LOCALHEIGHT;
 };
 
 cbuffer matrixBuffer : register(b0)
@@ -56,6 +57,6 @@ v2p main(Vertex ip, Material mc /*, PerInstance instanceData*/)
     output.color = mc.color;
     output.roughness = mc.roughness;
     output.metallicness = mc.metallicness;
-
+    output.localHeight = ip.pos.z;
     return output;
 }

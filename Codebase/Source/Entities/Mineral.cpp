@@ -1,10 +1,10 @@
 #include "pch.h"
+#include <algorithm>
 #include "Mineral.h"
 #include "Graphics.h"
 #include "Physics.h"
 #include "MineralShard.h"
 #include "Scene.h"
-
 const std::vector<float3> Mineral::s_mineralColors = {
 	// Pink
 	float3(0.76f, 0.14f, 0.33f),
@@ -79,6 +79,15 @@ void Mineral::_draw(const float4x4& matrix)
 	float dist = float3::DistanceSquared(Graphics::getInstance()->getActiveCamera().getPosition(), getPosition());
 	fillPipelineInstances();
 	Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance, -dist, RenderingSection::RefractionRendering);
+
+	if (getScene() && getScene()->m_player) // to avoid crash at match end. 
+	{
+		float diff = (getScene()->m_player->getPosition() - getPosition()).Length();
+		diff = Map(diff, 0.f, 20.f, 0.8f, 1.3f);
+		diff = Saturate(diff);
+		
+		Graphics::getInstance()->debugDraw_magneticField(m_mesh.getMeshName(), getMatrix(), getColor() * diff);
+	}
 }
 
 void Mineral::fillPipelineInstances()
@@ -114,7 +123,7 @@ void Mineral::read_sceneNode_internal(std::ifstream& file)
 	if (m_editProperties.typeIdx != -1)
 		setModelDestructionSteps(s_mineralSets[m_editProperties.typeIdx]);
 	if (m_editProperties.colorIdx != -1)
-		setColor(s_mineralColors[m_editProperties.colorIdx]);
+		setColorByIndex(m_editProperties.colorIdx);
 	initLight();
 }
 
@@ -191,7 +200,39 @@ void Mineral::setModelDestructionSteps(std::vector<std::string> meshNames)
 void Mineral::setColor(float3 color)
 {
 	m_color = color;
-	m_mesh.setColor(m_color);
+}
+
+void Mineral::setColorBySimilarity(float3 color)
+{
+	float hue = rgb2hsv(color).x;
+
+	auto mostSimilar = [hue](float3 colorFromArray)
+		{
+			float hueFromArray = rgb2hsv(colorFromArray).x;
+			return abs(hue - hueFromArray);
+		};
+
+	float mostSimilarValue = 99;
+	float mostSimilarIndex = 99;
+	for (int i = 0; i < s_mineralColors.size(); i++)
+	{
+		float hueFromArray = rgb2hsv(s_mineralColors.at(i)).x;
+		float similarity = abs(hue - hueFromArray);
+		if (similarity < mostSimilarValue)
+		{
+			mostSimilarValue = similarity;
+			mostSimilarIndex = i;
+		}
+	}
+
+	setColorByIndex(mostSimilarIndex);
+}
+
+void Mineral::setColorByIndex(int colorIndex)
+{
+	colorIndex -= colorIndex % 2; // round to even
+	setColor(s_mineralColors.at(colorIndex));
+
 }
 
 void Mineral::setLightIntensity(float intensity)
@@ -385,7 +426,7 @@ void Mineral::multicast_init(const InitParams& params)
 	setPosition(params.position);
 	setRotation(params.rotation);
 	setScale(params.scale);
-	setColor(params.mineralColor);
+	setColorBySimilarity(params.mineralColor);
 	setLightColor(params.lightColor);
 	setModelDestructionSteps(s_mineralSets[params.setIndex]);
 	setParticleMesh(s_mineralParticles[params.setIndex]);
@@ -408,7 +449,7 @@ void Mineral::imgui_edit()
 			}
 			if (ImGui::InputInt("Mineral Color", &m_editProperties.colorIdx)) {
 				m_editProperties.colorIdx = Clamp<int>(m_editProperties.colorIdx, 0, (int)s_mineralColors.size() - 1);
-				setColor(s_mineralColors[m_editProperties.colorIdx]);
+				setColorByIndex(m_editProperties.colorIdx);
 			}
 			if (ImGui::Button("Init Light")) {
 				initLight();

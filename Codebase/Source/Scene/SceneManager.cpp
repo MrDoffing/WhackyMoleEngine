@@ -164,19 +164,18 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 	int nrOfMinerals = lobbySettings.mineralDensity * int(lobbySettings.mapsize);
 	std::vector<MineralPlacer::MineralInitializer> mineralInitializers = MineralPlacer::placeMinerals(*m_scene.m_mc.get(), nrOfMinerals);
 	if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Host) { // only host should spawn minerals
-		for (int i = 0; i < mineralInitializers.size(); i++)
+		for (const auto& mineralData : mineralInitializers)
 		{
-			const MineralPlacer::MineralInitializer& mineralData = mineralInitializers[i];
 			std::shared_ptr<GameObject> mineral = m_scene.createNetworkGameObject(Scene::NetworkClass::NOT_Mineral);
 			Mineral* mineralObj = static_cast<Mineral*>(mineral.get());
 			Mineral::InitParams params;
-			params.position = mineralInitializers[i].transform.getPosition();
-			params.rotation = mineralInitializers[i].transform.getRotation();
-			params.scale = mineralInitializers[i].transform.getScale();
-			params.mineralColor = mineralInitializers[i].mineralColor;
-			params.lightColor = mineralInitializers[i].lightColor;
-			params.setIndex = mineralInitializers[i].setIndex;
-			params.damage = mineralInitializers[i].damage;
+			params.position = mineralData.transform.getPosition();
+			params.rotation = mineralData.transform.getRotation();
+			params.scale = mineralData.transform.getScale();
+			params.mineralColor = mineralData.mineralColor;
+			params.lightColor = mineralData.lightColor;
+			params.setIndex = mineralData.setIndex;
+			params.damage = mineralData.damage;
 			mineralObj->init(params);
 		}
 	}
