@@ -638,6 +638,7 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 	}
 	case Lobby_Online::StartCountdown:
 		m_lobbyState = LobbyState::Countdown;
+		m_countdownTimer = m_countdownTimerDuration; // reset timer
 		break;
 	case Lobby_Online::AbortCountdown:
 		m_lobbyState = LobbyState::Setup;

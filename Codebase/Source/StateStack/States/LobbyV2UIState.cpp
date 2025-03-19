@@ -212,11 +212,29 @@ void LobbyV2UIState::updateReadyButton(double dt)
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
 
+	bool isLocalPlayerReady = false;
+	LobbyPlayerInfo* localPlayerInfo = lobbyCom.getLobbyPlayer(Network::getInstance()->getSteamId());
+	if (localPlayerInfo)
+		isLocalPlayerReady = localPlayerInfo->m_readyState;
+	m_UIReadyButton->setPressed(isLocalPlayerReady); // toggle
+	m_UIReadyButton->updateText(isLocalPlayerReady ? L"UNREADY" : L"READY");
+
+	bool isStartingGame =
+		lobbyCom.getLobbyState() == LobbyState::Countdown ||
+		lobbyCom.getLobbyState() == LobbyState::Connecting;
+	if (isStartingGame) {
+		m_UIReadyTextCountdown->setVisibility(true);
+		m_readyCountdownTimer -= (float)dt;
+		m_UIReadyTextCountdown->setText(std::to_wstring(int(ceil(m_readyCountdownTimer))));
+	}
+	else {
+		m_UIReadyTextCountdown->setVisibility(false);
+		m_readyCountdownTimer = m_readyCountdownTimerDuration;
+	}
+
 	m_UIReadyButton->updateInteraction(dt);
 	if ((m_UIReadyButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) || GP::getInstance()->gamePadPressed(GamePadButton::A)) {
-		m_UIReadyButton->setPressed(!m_UIReadyButton->isPressed()); // toggle
-		bool isReady = m_UIReadyButton->isPressed();
-		m_UIReadyButton->updateText(isReady ? L"UNREADY" : L"READY");
+		bool isReady = !m_UIReadyButton->isPressed();
 		lobbyCom.requestReadyState(isReady);
 	}
 	m_UIReadyButtonSymbol->setVisibility(Controls::usingGamePad());
@@ -317,7 +335,7 @@ void LobbyV2UIState::updateCharacterOverview(double dt)
 	bool stickActive = abs(GP::getInstance()->leftStickX()) > 0.001f || abs(GP::getInstance()->leftStickY()) > 0.001f;
 	if (!m_camOrbitEnabled && stickActive)
 		m_camOrbitEnabled = true;
-	if(m_camOrbitEnabled && !stickActive)
+	if (m_camOrbitEnabled && !stickActive)
 		m_camOrbitEnabled = false;
 
 	if (IO::mousePressed(IO::LEFT) && m_camOrbitHitbox->checkMouseIntersection()) {
@@ -1092,14 +1110,14 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 		std::shared_ptr<UIGroup> group = std::make_shared<UIGroup>();
 		previousParent->addChild(group);
 		return group;
-		};
+	};
 
 	// Debug: Quick and dirty way of rendering a rect
 	auto visualizeRect = [](std::shared_ptr<UIComponent> parent, D2D1_RECT_F rect, Color color) {
 		std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(rect));
 		parent->addChild(node);
 		node->setSolidFillColor(color);
-		};
+	};
 
 	// Ready button
 	{
@@ -1127,6 +1145,17 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(GridPosition(pos, size, HorAlign::Right, VerAlign::Center), L"Xbox_A.svg");
 			parent->addChild(node);
 			m_UIReadyButtonSymbol = node;
+		}
+		{ // Countdown Text
+			float2 pos(0, 48.f / 2 + 15.f);
+			float2 size(50, 50);
+			std::shared_ptr<Text> node = std::make_shared<Text>(
+				GridPosition(pos, size, HorAlign::Center, VerAlign::Top),
+				UITextFormats::CreateFormat(L"Lilita One", 50.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+				L"X"
+			);
+			parent->addChild(node);
+			m_UIReadyTextCountdown = node;
 		}
 	}
 
