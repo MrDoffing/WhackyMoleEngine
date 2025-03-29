@@ -9,7 +9,19 @@ void PickaxeTool::_draw(const float4x4& matrix)
 {
 	bool isThrowing = (m_state == State::Throwing_Active);
 	if (!isThrowing) {
-		m_animation.draw(matrix);
+		//m_animation.draw(matrix);
+	}
+
+	static float3 toolOffset;
+	//if (ImGui::Begin("Melee Tool Mole Placement")) {
+	//	ImGui::DragFloat3("Offset", &toolOffset.x, 0.01f);
+	//}
+	//ImGui::End();
+
+	if (!isThrowing) {
+		float4x4 boneMatrix = getScene()->getPlayer().getAnimatedCharacter().getBoneMatrix(32);
+		float4x4 toolMatrix = float4x4::CreateRotationX(DirectX::XM_PI / 2) * float4x4::CreateTranslation(toolOffset) * boneMatrix;
+		Graphics::getInstance()->debugDraw_model("Pickaxe.fbx", toolMatrix, float3::One);
 	}
 }
 
@@ -25,6 +37,7 @@ void PickaxeTool::_update(double dt)
 	case State::Idle: {
 		if (m_digActionPressed) {
 			setState(State::Digging);
+			getScene()->getPlayer().triggerDigAnim(1.f / (25.f / 60));
 		}
 		else if (!m_animation.isOngoing()) {
 			setAnimation(getAnimationIdFromState(m_state));
@@ -40,6 +53,7 @@ void PickaxeTool::_update(double dt)
 		if (!m_animation.isOngoing()) {
 			if (m_digActionPressed) {
 				setAnimation(getAnimationIdFromState(m_state));
+				getScene()->getPlayer().triggerDigAnim(1.f / (25.f / 60));
 			}
 			else {
 				setState(State::Idle);
@@ -53,9 +67,9 @@ void PickaxeTool::_update(double dt)
 			// spawn boomerang
 			std::shared_ptr<GameObject> gobj = getScene()->createNetworkGameObject(Scene::NOT_BoomerangPickaxe);
 			BoomerangPickaxe* obj = static_cast<BoomerangPickaxe*>(gobj.get());
-			float3 dir = float3::Transform(float3(0, 0, 1), float4x4::CreateFromQuaternion(Graphics::getInstance()->getActiveCamera().getRotation()));
+			float3 dir = float3::Transform(float3(0, 0, 1), float4x4::CreateFromQuaternion(getRotation()));
 			float3 color = (getScene() ? getScene()->getPlayer().getPlayerState()->getData().teamColor : float3::One);
-			obj->init(Graphics::getInstance()->getActiveCamera().getPosition(), dir, color, Network::getInstance()->getClientId());
+			obj->init(getPosition(), dir, color, Network::getInstance()->getClientId());
 			m_throwedPickaxe = obj->getID();
 		}
 		break;

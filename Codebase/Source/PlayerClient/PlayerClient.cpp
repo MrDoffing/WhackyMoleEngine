@@ -58,6 +58,11 @@ PlayerClient::~PlayerClient()
 {
 }
 
+void PlayerClient::triggerDigAnim(float speed)
+{
+	m_animated_character.setRightArmAnimation(NetShared::AnimationEvent::Dig, speed);
+}
+
 void PlayerClient::_draw(const float4x4& matrix)
 {
 	if (isAlive())
@@ -71,6 +76,9 @@ void PlayerClient::_draw(const float4x4& matrix)
 		if (m_meleeTool && isWeaponActive(ActiveWeaponTool::MeleeTool))
 			m_meleeTool->draw();
 	}
+
+	m_animated_character.draw();
+
 	/* ImGui window to test headlamp properties (DEBUG) */
 	//if (ImGui::Begin("Headlamp"))
 	//{
@@ -122,7 +130,7 @@ void PlayerClient::sendMineralsToHUD()
 void PlayerClient::onEvent(const Event* e)
 {
 	EventID id = e->getID();
-	
+
 	if (PlayerNearDepositStationEvent::getEventID() == id)
 	{
 		const PlayerNearDepositStationEvent* v = static_cast<const PlayerNearDepositStationEvent*>(e);
@@ -188,6 +196,8 @@ void PlayerClient::onInitilization()
 		I_PlayerForwarder::setPlayerInterface(m_playerState);
 	}
 
+	Graphics::getInstance()->setActiveCameraIndex(2);
+
 	m_characterController = Physics::get()->createCharacterController(this, this);
 	initPhysicsFilter();
 
@@ -213,16 +223,20 @@ void PlayerClient::onInitilization()
 	m_meleeTool->onInitilization();
 
 	sendHealthFeedback(0);	// init health UI
+
+	// Mole
+	m_animated_character.load("Mole.fbx");
+	m_animated_character.setPlayerSpecificImplementation(true);
 }
 
 void PlayerClient::updatePowerups(double dt)
 {
 	// Activate stored powerup
-	if (Controls::controlPressed(Controls::ControlFunction::ACTIVATEPOWERUP) && m_powerupQueue.size() > 0) 
+	if (Controls::controlPressed(Controls::ControlFunction::ACTIVATEPOWERUP) && m_powerupQueue.size() > 0)
 	{
 		PowerupType type = m_powerupQueue.front();
 		m_powerupQueue.erase(m_powerupQueue.begin());
-		
+
 		m_powerups.push_back(createPowerupItem(type));
 		m_powerups.back()->activate();
 	}
@@ -247,34 +261,34 @@ std::shared_ptr<PowerupItem> PlayerClient::createPowerupItem(PowerupType type)
 
 	switch (type)
 	{
-		default:
-		{
-			std::string powerupTypeInt = std::to_string((int)type);
-			ErrorLogger::logWarning("Unknown powerup type: " + powerupTypeInt + ", setting default powerup.");
-		} // Intended fallthrough to create Nuke as deafult powerup. 
-		case Nuke:
-		{
-			std::shared_ptr<NuclearBombThrower> nukeThrower = getScene()->createGameObject<NuclearBombThrower>();
-			nukeThrower->init(m_playerId);
-			powerup = nukeThrower;
-		}
-		break;
+	default:
+	{
+		std::string powerupTypeInt = std::to_string((int)type);
+		ErrorLogger::logWarning("Unknown powerup type: " + powerupTypeInt + ", setting default powerup.");
+	} // Intended fallthrough to create Nuke as deafult powerup. 
+	case Nuke:
+	{
+		std::shared_ptr<NuclearBombThrower> nukeThrower = getScene()->createGameObject<NuclearBombThrower>();
+		nukeThrower->init(m_playerId);
+		powerup = nukeThrower;
+	}
+	break;
 
-		case Drill:
-		{
-			std::shared_ptr<DrillRocketThrower> drillRocketThrower = getScene()->createGameObject<DrillRocketThrower>();
-			drillRocketThrower->init(m_playerId);
-			powerup = drillRocketThrower;
-		}
-		break;
+	case Drill:
+	{
+		std::shared_ptr<DrillRocketThrower> drillRocketThrower = getScene()->createGameObject<DrillRocketThrower>();
+		drillRocketThrower->init(m_playerId);
+		powerup = drillRocketThrower;
+	}
+	break;
 
-		case Magnet:
-		{
-			std::shared_ptr<MineralMagnet> mineralMagnet = std::static_pointer_cast<MineralMagnet>(getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_MineralMagnet, getPosition()));
-			mineralMagnet->init(m_playerId);
-			powerup = mineralMagnet;
-		}
-		break;
+	case Magnet:
+	{
+		std::shared_ptr<MineralMagnet> mineralMagnet = std::static_pointer_cast<MineralMagnet>(getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_MineralMagnet, getPosition()));
+		mineralMagnet->init(m_playerId);
+		powerup = mineralMagnet;
+	}
+	break;
 	}
 
 	return powerup;
@@ -380,7 +394,7 @@ void PlayerClient::_update(double dt)
 	GP* gp = GP::getInstance();
 	Camera& camera = Graphics::getInstance()->getCamera(m_linkedCameraIndex);
 
-	if (Graphics::getInstance()->getActiveCameraIndex() == m_linkedCameraIndex)
+	if (Graphics::getInstance()->getActiveCameraIndex() == m_linkedCameraIndex || Graphics::getInstance()->getActiveCameraIndex() == 2)
 	{
 		//Emotes
 		if (io->keyPressed(DirectX::Keyboard::Keys::D1))
@@ -537,6 +551,7 @@ void PlayerClient::_update(double dt)
 				changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint, velocity.Length());
 			}
 			else if (isOnGroundContinuous() && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dance
+				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig
 				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Pose
 				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::IdleNoseScratch
 				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Yes
@@ -580,6 +595,21 @@ void PlayerClient::_update(double dt)
 		if (m_meleeTool)
 			m_meleeTool->setEquipped(isAlive() && isWeaponActive(ActiveWeaponTool::MeleeTool));
 
+		float3 desiredToolTarget = camera.getPosition() + camera.getForward() * 2.f;
+		if (Graphics::getInstance()->getActiveCameraIndex() == 2) {
+			Camera& thirdPersonCam = Graphics::getInstance()->getCamera(2);
+			const float3 headPos = camera.getPosition();
+			const float3 thirdPersPos = thirdPersonCam.getPosition();
+			const float3 thirdPersNormal = thirdPersonCam.getForward();
+			const float3 rayPos = thirdPersonCam.getPosition() + (headPos - thirdPersPos).Dot(thirdPersNormal) * thirdPersNormal;
+			const float3 rayDir = thirdPersonCam.getForward();
+			float rayDist = 1000.f;
+			float3 interPos, interNormal;
+			if (getScene()->raycast(rayPos, rayDir, rayDist, interPos, interNormal)) {
+				desiredToolTarget = interPos;
+			}
+		}
+
 		// Update Explosion Tool
 		if (m_explosionTool.get()) {
 			//float3 bobbingOffset;
@@ -587,13 +617,15 @@ void PlayerClient::_update(double dt)
 			//	bobbingOffset = m_toolBobbingPosOffset; // apply bobbing if idle
 			//}
 			m_explosionTool->setPosition(camera.getPosition());
-			m_explosionTool->setRotation(camera.getRotation());
+			//m_explosionTool->setRotation(camera.getRotation());
+			m_explosionTool->lookAt(desiredToolTarget);
 			m_explosionTool->update(dt);
 		}
 		// Update Movement Tool
 		if (m_movementTool.get()) {
 			m_movementTool->setPosition(camera.getPosition() + m_toolBobbingPosOffset);
-			m_movementTool->setRotation(camera.getRotation());
+			//m_movementTool->setRotation(camera.getRotation());
+			m_movementTool->lookAt(desiredToolTarget);
 			m_movementTool->update(dt);
 
 			// Handle animation for grapple
@@ -611,7 +643,8 @@ void PlayerClient::_update(double dt)
 				bobbingOffset = m_toolBobbingPosOffset; // apply bobbing if idle
 			}
 			m_meleeTool->setPosition(camera.getPosition() + bobbingOffset);
-			m_meleeTool->setRotation(camera.getRotation());
+			//m_meleeTool->setRotation(camera.getRotation());
+			m_meleeTool->lookAt(desiredToolTarget);
 			m_meleeTool->update(dt);
 		}
 	}
@@ -647,6 +680,59 @@ void PlayerClient::_update(double dt)
 	}
 
 	handleRegeneration();
+
+	{
+		Camera& thirdPersonCam = Graphics::getInstance()->getCamera(2);
+		static float3 thirdPersonCamOffset(0.25f, 0.2f, -0.8f);
+		static float thirdPersonCamLookAtDist = 10.f;
+		static float intersectionOffset = 0.1f;
+
+		//if (ImGui::Begin("Third Person Debug")) {
+		//	ImGui::DragFloat3("Offset", &thirdPersonCamOffset.x, 0.01f);
+		//	ImGui::SliderFloat("LookAtDist", &thirdPersonCamLookAtDist, 0.01f, 100.f);
+		//	ImGui::SliderFloat("IntersectionOffset", &intersectionOffset, 0.01f, 1.f);
+		//}
+		//ImGui::End();
+
+		float3 desiredThirdPersonCamPos = float3::Transform(thirdPersonCamOffset, camera.getViewMatrix().Invert());
+
+		float3 rayDir = (desiredThirdPersonCamPos - camera.getPosition());
+		float rayDist = rayDir.Length();
+		rayDir /= rayDist;
+		float3 intersectionPos, intersectionNormal;
+		if (getScene()->raycast(camera.getPosition(), Normalize(desiredThirdPersonCamPos - camera.getPosition()), rayDist, intersectionPos, intersectionNormal)) {
+			desiredThirdPersonCamPos = intersectionPos - rayDir * intersectionOffset;
+		}
+
+		thirdPersonCam.setPosition(desiredThirdPersonCamPos);
+		thirdPersonCam.lookAt(camera.getPosition() + camera.getForward() * thirdPersonCamLookAtDist);
+
+
+
+		if (IO::keyPressed(DirectX::Keyboard::K)) {
+			Graphics::getInstance()->setActiveCameraIndex(Graphics::getInstance()->getActiveCameraIndex() == 0 ? 2 : 0);
+		}
+
+		m_animated_character.setPosition(getPosition() + float3(0.f, -0.15f - 0.1f, 0.f));
+		const float3 camEuler = VectorToEulerAngles(camera.getForward());
+		m_animated_character.setYawPitchRoll(camEuler.y, 0.f, camEuler.z);
+		m_animated_character.update(dt);
+		m_animated_character.setLooping(true);
+
+		if (m_animated_character.getCurrentAnimationId() != m_syncAnimation.type)
+			m_animated_character.setAnimation(m_syncAnimation.type);
+
+		//if (CharacterController::getVelocity().Length() > 0.1f) {
+		//	if (m_animated_character.getCurrentAnimationId() != 13) {
+		//		m_animated_character.setAnimation(13);
+		//	}
+		//}
+		//else {
+		//	if (m_animated_character.getCurrentAnimationId() != 4) {
+		//		m_animated_character.setAnimation(4);
+		//	}
+		//}
+	}
 }
 
 std::string PlayerClient::getName()
@@ -677,6 +763,7 @@ float3 PlayerClient::getCenterPosition() const
 void PlayerClient::setGodMode(bool state)
 {
 	m_godMode = state;
+	Graphics::getInstance()->setActiveCameraIndex(state ? 0 : 2);
 	if (state) { // larry and bot shall not target player if in god mode
 		Taggable::attachTag(Taggable::Tag_ExcludeAsTargetForLarry);
 		Taggable::attachTag(Taggable::Tag_ExcludeAsTargetForBot);
