@@ -332,11 +332,13 @@ void LobbyV2UIState::updateCharacterOverview(double dt)
 	camera.projectionProperties().m_fieldOfView = DegreeToRadian(60.f);
 
 	// handle cam orbit
-	bool stickActive = abs(GP::getInstance()->leftStickX()) > 0.001f || abs(GP::getInstance()->leftStickY()) > 0.001f;
-	if (!m_camOrbitEnabled && stickActive)
-		m_camOrbitEnabled = true;
-	if (m_camOrbitEnabled && !stickActive)
-		m_camOrbitEnabled = false;
+	if (Controls::usingGamePad()) {
+		bool stickActive = abs(GP::getInstance()->leftStickX()) > 0.001f || abs(GP::getInstance()->leftStickY()) > 0.001f;
+		if (!m_camOrbitEnabled && stickActive)
+			m_camOrbitEnabled = true;
+		if (m_camOrbitEnabled && !stickActive)
+			m_camOrbitEnabled = false;
+	}
 
 	if (IO::mousePressed(IO::LEFT) && m_camOrbitHitbox->checkMouseIntersection()) {
 		m_camOrbitEnabled = true;
