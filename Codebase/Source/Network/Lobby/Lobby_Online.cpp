@@ -525,13 +525,16 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 	}
 	case Lobby_Online::RequestBot: {
 		if (isLobbyOwner()) {
-			std::wstring name = getRandomBotName();
-			int teamIdx;
-			TeamVariables::ColorType teamCol;
-			getTeamForNewPlayer(teamIdx, teamCol);
+			bool isNotFull = getLobbyPlayers().size() < GAME_MODE_INFO[(uint8_t)m_lobbySettings.gamemode].playerCapacity;
+			if (isNotFull) {
+				std::wstring name = getRandomBotName();
+				int teamIdx;
+				TeamVariables::ColorType teamCol;
+				getTeamForNewPlayer(teamIdx, teamCol);
 
-			addBot(name, teamIdx, teamCol);
-			message_addBot(name, teamIdx, teamCol);
+				addBot(name, teamIdx, teamCol);
+				message_addBot(name, teamIdx, teamCol);
+			}
 		}
 		break;
 	}
