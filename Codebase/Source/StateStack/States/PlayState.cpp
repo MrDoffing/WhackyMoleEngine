@@ -558,11 +558,6 @@ PlayState::PlayState() : StateItem("PlayState")
 
 	m_tipsText->setText(m_tipsLibrary[rand() % m_tipsLibrary.size()]);
 
-	m_UIPowerupSlots = std::make_unique<PowerupSlots>();
-	m_UIPowerupSlots->setTranslation(screenSize - float2(430, 75));
-	m_UIPowerupSlots->setIsRootParent();
-	//m_UIPowerupSlots->setSkew(float2(0.f, 5.f));
-
 	// Music
 	m_loadingMusic.setSound("LoadingScreenMusic", SoundType::Music);
 	m_loadingMusic.setEffects(false);
