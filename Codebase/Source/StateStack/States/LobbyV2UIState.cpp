@@ -731,6 +731,11 @@ void LobbyV2UIState::updateSetupTab_damage(double dt)
 		const Color selectedColor = Color(0xf79617, 1.f);
 		components.highlightColor = Color(SmoothInterpolate(components.highlightColor.getRGBA(), isSelected ? selectedColor.getRGBA() : defaultColor.getRGBA(), 8.f, dt));
 		components.highlight->getOutlineBrush().setSolidColor(components.highlightColor);
+		{ // handle icon hovering animation
+			float scale = components.icon->getScale().x;
+			scale = SmoothInterpolate(scale, isHovering ? 1.1f : 1.f, 8.f, dt);
+			components.icon->setScale(scale);
+		}
 	}
 	if (!isHoveringAnyTool)
 		setVisibleDamageTool(damageToolSelected);
@@ -779,6 +784,11 @@ void LobbyV2UIState::updateSetupTab_movement(double dt)
 		const Color selectedColor = Color(0xf79617, 1.f);
 		components.highlightColor = Color(SmoothInterpolate(components.highlightColor.getRGBA(), isSelected ? selectedColor.getRGBA() : defaultColor.getRGBA(), 8.f, dt));
 		components.highlight->getOutlineBrush().setSolidColor(components.highlightColor);
+		{ // handle icon hovering animation
+			float scale = components.icon->getScale().x;
+			scale = SmoothInterpolate(scale, isHovering ? 1.1f : 1.f, 8.f, dt);
+			components.icon->setScale(scale);
+		}
 	}
 	if (!isHoveringAnyTool)
 		setVisibleMovementTool(movementToolSelected);
@@ -827,6 +837,11 @@ void LobbyV2UIState::updateSetupTab_melee(double dt)
 		const Color selectedColor = Color(0xf79617, 1.f);
 		components.highlightColor = Color(SmoothInterpolate(components.highlightColor.getRGBA(), isSelected ? selectedColor.getRGBA() : defaultColor.getRGBA(), 8.f, dt));
 		components.highlight->getOutlineBrush().setSolidColor(components.highlightColor);
+		{ // handle icon hovering animation
+			float scale = components.icon->getScale().x;
+			scale = SmoothInterpolate(scale, isHovering ? 1.1f : 1.f, 8.f, dt);
+			components.icon->setScale(scale);
+		}
 	}
 	if (!isHoveringAnyTool)
 		setVisibleMeleeTool(meleeToolSelected);
@@ -1115,14 +1130,14 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 		std::shared_ptr<UIGroup> group = std::make_shared<UIGroup>();
 		previousParent->addChild(group);
 		return group;
-	};
+		};
 
 	// Debug: Quick and dirty way of rendering a rect
 	auto visualizeRect = [](std::shared_ptr<UIComponent> parent, D2D1_RECT_F rect, Color color) {
 		std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(rect));
 		parent->addChild(node);
 		node->setSolidFillColor(color);
-	};
+		};
 
 	// Ready button
 	{
@@ -1594,7 +1609,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						//node->setSolidFillColor(UIPalette::White);
 					}
 
-					D2D1_RECT_F iconRect = insetRect(D2D1::RectF(toolInfoRect.left, toolInfoRect.top, toolInfoRect.right, toolInfoRect.top + (toolInfoRect.right - toolInfoRect.left)), 10.f);
+					UIRect iconRect = insetRect(D2D1::RectF(toolInfoRect.left, toolInfoRect.top, toolInfoRect.right, toolInfoRect.top + (toolInfoRect.right - toolInfoRect.left)), 10.f);
 					{ // background for icon
 						std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(iconRect));
 						contentGroup->addChild(node);
@@ -1603,7 +1618,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						node->setRoundness(15.f);
 					}
 					{ // icon
-						std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(insetRect(iconRect, 30.f)));
+						std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(iconRect.inset(30)));
 						contentGroup->addChild(node);
 						descComponents.icon = node;
 					}
@@ -1779,7 +1794,9 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 									listComponents[i].highlight = node;
 							}
 							{ // icon
-								std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(insetRect(itemRect, 20.f)));
+								UIRect iconRect = insetRect(itemRect, 20.f);
+								std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center));
+								node->setTranslation(iconRect.center());
 								itemGroup->addChild(node);
 								node->load(str2wstr(desc.iconName));
 								if (i < itemCount)
@@ -1895,7 +1912,9 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 									m_movementTools_listComponents[i].highlight = node;
 							}
 							{ // icon
-								std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(insetRect(itemRect, 20.f)));
+								UIRect iconRect = insetRect(itemRect, 20.f);
+								std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center));
+								node->setTranslation(iconRect.center());
 								itemGroup->addChild(node);
 								node->load(str2wstr(desc.iconName));
 								if (i < itemCount)
@@ -2081,7 +2100,9 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 									m_meleeTools_listComponents[i].highlight = node;
 							}
 							{ // icon
-								std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(insetRect(itemRect, 20.f)));
+								UIRect iconRect = insetRect(itemRect, 20.f);
+								std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center));
+								node->setTranslation(iconRect.center());
 								itemGroup->addChild(node);
 								node->load(str2wstr(desc.iconName));
 								if (i < itemCount)
