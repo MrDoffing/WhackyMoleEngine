@@ -50,6 +50,7 @@ class DebugDrawSRVs {
 private:
 	struct SRVInstance {
 		std::shared_ptr<PipelineInstance> m_pipeInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_PasteSRV);
+		RenderingSection section; // LateRendering for infront, BackgroundRendering for behind deferred rendering
 		ConstantBuffer<float4> m_cbuffer_screenCoords;
 	};
 	VertexBuffer<float4> m_vbuffer_quad; // screen quad
@@ -60,6 +61,7 @@ public:
 
 	void init();
 
-	void add(Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> srv, float2 topLeftUV, float2 bottomRightUV);
+	void addInfrontDeferred(Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> srv, float2 topLeftUV, float2 bottomRightUV);
+	void addBehindDeferred(Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> srv, float2 topLeftUV, float2 bottomRightUV);
 	void draw();
 };

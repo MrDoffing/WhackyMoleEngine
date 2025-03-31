@@ -428,6 +428,8 @@ public: // --- PUBLIC FUNCTIONS ---
 	void debugDraw_line(float3 startPosition, float3 endPosition, float3 color);
 	/* Create request to draw srv at target location. Should be used for debug purposes. */
 	void debugDraw_srv(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, float2 topLeftUV = float2(0, 0), float2 bottomRightUV = float2(1, 1));
+	/* Create request to draw background srv at target location. Should be used for debug purposes. */
+	void debugDraw_srvOnBackground(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, float2 topLeftUV = float2(0, 0), float2 bottomRightUV = float2(1, 1));
 
 	/* Draw bounding box shape using debug draw calls */
 	void debugDraw_boundingBox(const DirectX::BoundingBox& bb, float3 color);

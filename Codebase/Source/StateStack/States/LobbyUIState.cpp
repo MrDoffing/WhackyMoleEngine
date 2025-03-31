@@ -319,7 +319,7 @@ void LobbyUIState::setColorSelectionSectionPosition(CSteamID steamId)
 
 	float itemHeight = 25;
 	float itemStep = 25;
-	if (lobbyCom.getLobbySettings().teams) {
+	if (lobbyCom.getLobbySettings().isTeams()) {
 		for (size_t iTeam = 0; iTeam < ARRAYSIZE(m_teamPlayers); iTeam++)
 		{
 			for (size_t iPlayer = 0; iPlayer < m_teamPlayers[iTeam].size(); iPlayer++)
@@ -377,7 +377,7 @@ void LobbyUIState::updateLobbyPlayer(LobbyPlayer& lobbyPlayer, const LobbyPlayer
 	lobbyPlayer.m_playerName->setColor(localPlayer ? Color(0xf79617, 1.0f) : Color(0xffffff, 1.0f));
 	lobbyPlayer.m_playerReady->setCheckedStatus(playerInfo.m_readyState);
 	lobbyPlayer.m_playerReady->setVisibility(!lobbyPlayer.m_isBot); // bots dont need ready check
-	float3 color = playerInfo.m_teamColor;
+	float3 color = TeamVariables::getTeamColor(playerInfo.m_playerColor).getRGB();
 	float darkenFactor = 0.65f;
 	unsigned long colorHex = (((int)(color.x * 255) & 0xff) << 16) + (((int)(color.y * 255) & 0xff) << 8) + ((int)(color.z * 255) & 0xff);
 	unsigned long hoverHex = (((int)(color.x * 255 * darkenFactor) & 0xff) << 16) + (((int)(color.y * 255 * darkenFactor) & 0xff) << 8) + ((int)(color.z * 255 * darkenFactor) & 0xff);
@@ -397,7 +397,7 @@ void LobbyUIState::resetLobbyPlayer(LobbyPlayer& lobbyPlayer)
 	lobbyPlayer.m_steamId = k_steamIDNil;
 	lobbyPlayer.m_isBot = false;
 	// empty slot
-	if (lobbyCom.getLobbySettings().teams)
+	if (lobbyCom.getLobbySettings().isTeams())
 		lobbyPlayer.m_playerName->setText(L"");
 	else
 		lobbyPlayer.m_playerName->setText(L"----------");
@@ -437,7 +437,7 @@ void LobbyUIState::updateSetupTab_matchSettings(double dt)
 		lobbySettings.mapsize = float(m_currentFlipThroughSetOption[MapSize]);
 		lobbySettings.hotSpotFrequency = m_currentFlipThroughSetOption[HotSpotFreq];
 		lobbySettings.powerUpFrequency = m_currentFlipThroughSetOption[PowerUpFreq];
-		lobbySettings.teams = false;
+		lobbySettings.gamemode = GameModeType::FFA8P;
 
 		optionsChanged = true;
 	}
@@ -507,12 +507,12 @@ void LobbyUIState::updateSetupTab_matchSettings(double dt)
 	//Teams toggle
 	if (m_teamsCheck->checkIfMouseChecked())
 	{
-		lobbySettings.teams = true;
+		lobbySettings.gamemode = GameModeType::Teams4;
 		optionsChanged = true;
 	}
 	else if (m_teamsCheck->checkIfMouseUnchecked())
 	{
-		lobbySettings.teams = false;
+		lobbySettings.gamemode = GameModeType::FFA8P;
 		optionsChanged = true;
 	}
 
@@ -548,7 +548,7 @@ void LobbyUIState::updateSetupTab_matchSettings(double dt)
 	}
 	if (optionsChanged)
 	{
-		lobbyCom.setLobbySettings(lobbySettings);
+		lobbyCom.requestSettings(lobbySettings);
 	}
 
 	m_gameRuleSliders[GameTime]->ruleDescriptor->setText(L"Game time: " + std::to_wstring((UINT)m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue()) + L" min");
@@ -654,6 +654,8 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+
+	const std::vector<LobbyTeamInfo> lobbyTeamInfo = lobbyCom.getLobbyTeams();
 
 	// Create the most common formats we will use
 	m_buttonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
@@ -847,13 +849,14 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			std::shared_ptr<WindowPanel>& section = m_teamSections[iTeam];
 			m_teamPlayers[iTeam].resize(teamCount);
 			std::vector<LobbyPlayer>& players = m_teamPlayers[iTeam];
-			std::wstring teamName = std::wstring(m_teamColors.m_teamNames[iTeam].begin(), m_teamColors.m_teamNames[iTeam].end());
+			std::wstring teamName = lobbyTeamInfo[iTeam].m_teamName;
 			section = std::make_shared<WindowPanel>(GridPosition(float2(), sectionSize), teamName);
 			section->setIsRootParent();
 			int teamSectionX = (int)iTeam % teamColumnCount;
 			int teamSectionY = (int)iTeam / teamColumnCount;
 			section->setTranslation(screenSize / 2 - totalSectionsSize / 2 + float2(teamSectionX * (panelSize.x + padding), teamSectionY * (panelSize.y + padding)) + sectionSize / 2);
-			section->setHeaderGradient(Color(m_teamColors.m_colorList[iTeam], 1.f), Color(m_teamColors.m_colorList[iTeam] * 0.4f, 1.f));
+			Color teamColor = TeamVariables::getTeamColor(lobbyTeamInfo[iTeam].m_teamColor);
+			section->setHeaderGradient(Color(teamColor.getRGB(), 1.f), Color(teamColor.getRGB() * 0.4f, 1.f));
 			section->getBodyRectangle()->getFillBrush().setSolidColor(UIPalette::Black);
 			for (size_t iPlayer = 0; iPlayer < teamSize; iPlayer++)
 			{
@@ -1239,6 +1242,8 @@ void LobbyUIState::update(double dt)
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
 
+	const std::vector<LobbyTeamInfo> lobbyTeamInfo = lobbyCom.getLobbyTeams();
+
 	auto pos = m_playerListSectionPosition;
 	{
 		static double t = 0;
@@ -1255,7 +1260,7 @@ void LobbyUIState::update(double dt)
 	{
 		m_backButton->setGamepadDown(false);
 		// Request to leave lobby
-		Network::getInstance()->getLobbyManager().leaveLobby();
+		lobbyManager.leaveLobby();
 		pop_one(false);
 	}
 
@@ -1285,7 +1290,7 @@ void LobbyUIState::update(double dt)
 	{
 		const LobbyPlayerInfo& playerInfo = playerInfos[i];
 		bool localPlayer = (localPlayerIndex != -1 && localPlayerIndex == i);
-		if (!incomingLobbySettings.teams) {
+		if (!incomingLobbySettings.isTeams()) {
 			// Free for all
 			if (i < ARRAYSIZE(m_playerNames)) {
 				LobbyPlayer& player = m_playerNames[i];
@@ -1307,7 +1312,7 @@ void LobbyUIState::update(double dt)
 			m_readyButton->setText(playerInfo.m_readyState ? L"UNREADY" : L"READY");
 	}
 	// Reset empty lobby players
-	if (incomingLobbySettings.teams) {
+	if (incomingLobbySettings.isTeams()) {
 		for (size_t iTeam = 0; iTeam < MAX_TEAM_COUNT; iTeam++)
 		{
 			for (size_t iPlayer = teamCounter[iTeam]; iPlayer < m_teamPlayers[iTeam].size(); iPlayer++)
@@ -1325,7 +1330,7 @@ void LobbyUIState::update(double dt)
 
 	// update switch team buttons (only for teams)
 	bool isLocalSpectator = (localPlayerIndex == -1);
-	if (incomingLobbySettings.teams) {
+	if (incomingLobbySettings.isTeams()) {
 		for (size_t iTeam = 0; iTeam < MAX_TEAM_COUNT; iTeam++)
 		{
 			// update position and visibility
@@ -1370,7 +1375,7 @@ void LobbyUIState::update(double dt)
 	m_gameRuleSliders[PointsToWin]->ruleSlider->setCurrentValue((float)incomingLobbySettings.pointsGoal);
 	m_gameRuleSliders[WormCount]->ruleSlider->setCurrentValue((float)incomingLobbySettings.wormCount);
 	m_seedOption->setText(L"Seed: " + std::to_wstring(incomingLobbySettings.seed));
-	m_teamsCheck->setCheckedStatus(incomingLobbySettings.teams);
+	m_teamsCheck->setCheckedStatus(incomingLobbySettings.isTeams());
 	syncFlipThroughSetting(MineralDensity, incomingLobbySettings.mineralDensity);
 	syncFlipThroughSetting(MapSize, int(incomingLobbySettings.mapsize));
 	syncFlipThroughSetting(HotSpotFreq, incomingLobbySettings.hotSpotFrequency);
@@ -1379,7 +1384,7 @@ void LobbyUIState::update(double dt)
 	//m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(1.f, float(max(float(m_currentFlipThroughSetOption[MineralDensity] * m_currentFlipThroughSetOption[MapSize] / tempNrOfPlayers) * 1.2f, 10.f)));
 	if (localPlayerIndex != -1) {
 		// update color options
-		if (!incomingLobbySettings.teams) {
+		if (!incomingLobbySettings.isTeams()) {
 			if (m_playerNames[localPlayerIndex].m_color->checkMouseClick()) {
 				showColorOptions = !showColorOptions;
 				if (showColorOptions)
@@ -1407,7 +1412,7 @@ void LobbyUIState::update(double dt)
 	{
 		int nrOfOptions;
 
-		if (incomingLobbySettings.teams)
+		if (incomingLobbySettings.isTeams())
 			nrOfOptions = 4;
 		else
 			nrOfOptions = (int)m_colorOptions.size();
@@ -1415,14 +1420,14 @@ void LobbyUIState::update(double dt)
 
 		for (int i = 0; i < nrOfOptions; i++)
 		{
-			float3 color = m_teamColors.m_colorList[i];
+			float3 color = TeamVariables::teamColors[i].getRGB();
 
 			float colorMod = 1;
 
-			if (!incomingLobbySettings.teams)
+			if (!incomingLobbySettings.isTeams())
 			{
 				for (const auto& playerInfo : playerInfos) {
-					if (playerInfo.m_teamColor == color)
+					if (TeamVariables::getTeamColor(playerInfo.m_playerColor).getRGB() == color)
 						colorMod = 0.15f;
 				}
 			}
@@ -1438,7 +1443,7 @@ void LobbyUIState::update(double dt)
 			}
 			// if team is false, then show all options.
 			// if team is true and color option is valid team color, then show option.
-			m_colorOptions.at(i)->setVisibility(!incomingLobbySettings.teams || i < 4);
+			m_colorOptions.at(i)->setVisibility(!incomingLobbySettings.isTeams() || i < 4);
 		}
 	}
 
@@ -1551,7 +1556,7 @@ void LobbyUIState::drawUI()
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
 
-	bool teams = lobbyCom.getLobbySettings().teams;
+	bool teams = lobbyCom.getLobbySettings().isTeams();
 	if (teams) {
 		for (size_t i = 0; i < ARRAYSIZE(m_teamSections); i++)
 			m_teamSections[i]->render();

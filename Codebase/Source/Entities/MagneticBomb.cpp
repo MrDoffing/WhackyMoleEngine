@@ -420,7 +420,7 @@ void MagneticBomb::applyTickDamage()
 		{
 			if (inRange(sharedMineral->getPosition()))
 			{
-				sharedMineral->takeDamage((int)getTickDamage(), CLIENT_ID_NULL);
+				sharedMineral->takeDamage(getTickDamage(), CLIENT_ID_NULL);
 			}
 		}
 	}

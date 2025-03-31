@@ -55,7 +55,7 @@ void MineralDrop::_update(double dt)
 				if (player.isAlive() && distance < PICKUP_RANGE)
 				{
 					// Player is close enough to pick up the mineral drop
-					player.giveBagScore(m_minerals);
+					player.giveBagScore((int)m_minerals);
 					playPickupSound();
 					markForDeletion();
 				}

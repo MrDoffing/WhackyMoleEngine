@@ -437,7 +437,7 @@ void BotPlayer::updateState(double dt)
 					else {
 						Mineral* mineral = static_cast<Mineral*>(target);
 						// damage mineral and gain score
-						mineral->takeDamage(m_pickaxeDamageToMineral, getClientId());
+						mineral->takeDamage((float)m_pickaxeDamageToMineral, getClientId());
 
 						// use pickaxe
 						usePickaxe();
@@ -534,10 +534,15 @@ void BotPlayer::updateState(double dt)
 							digArea(intersectPos);
 						}
 						else {
-							// damage player
-							float3 knockback = targetPosition - getPosition();
-							knockback.Normalize();
-							playerObject->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe, knockback * m_pickaxeKnockBackStrength);
+							// Hit Chance
+							const float chanceToHit = (2.f / 3);
+							const bool hitTarget = RandomFloat() < chanceToHit;
+							if (hitTarget) {
+								// damage player
+								float3 knockback = targetPosition - getPosition();
+								knockback.Normalize();
+								playerObject->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe, knockback * m_pickaxeKnockBackStrength);
+							}
 							// use pickaxe
 							usePickaxe();
 						}
@@ -1239,7 +1244,8 @@ void BotPlayer::onInitilization()
 		PlayerState::PlayerData data;
 		data.clientId = m_clientId;
 		data.name = m_playerInfo.m_name;
-		data.teamColor = m_playerInfo.m_teamColor;
+		data.teamIndex = m_playerInfo.m_teamIndex;
+		data.teamColor = TeamVariables::getTeamColor(m_playerInfo.m_playerColor).getRGB();
 		data.maxHealth = 100.f;
 		data.health = 100.f;
 		data.scoreBank = 0;
@@ -1277,7 +1283,7 @@ void BotPlayer::onInitilization()
 	const LobbyPlayerInfo* localPlayerInfo = Network::getInstance()->getLobbyManager().getLobby().getLobbyPlayer(Network::getInstance()->getSteamId());
 	bool isTeammate = false;
 	if (localPlayerInfo)
-		isTeammate = (m_playerState->getData().teamColor == localPlayerInfo->m_teamColor);
+		isTeammate = (m_playerState->getData().teamIndex == localPlayerInfo->m_teamIndex);
 	setTeammate(isTeammate);
 
 	// Sounds
@@ -1624,7 +1630,7 @@ BotPlayer::BotPlayer(const LobbyPlayerInfo& playerInfo, ClientID clientId) :
 	m_clientId = clientId;
 	m_playerInfo = playerInfo;
 
-	m_animated_character.setColor(m_playerInfo.m_teamColor);
+	m_animated_character.setColor(TeamVariables::getTeamColor(m_playerInfo.m_playerColor).getRGB());
 	// Setup hitbox (used for sweeps when hitting with pickaxe)
 	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
 	physx::PxFilterData queryFilterData(0, FilterGroups::GROUP0, 0, 0);

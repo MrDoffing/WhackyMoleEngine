@@ -147,8 +147,7 @@ void ControlsUIState::update(double dt)
 		m_backButton->setGamepadDown(true);
 	CommonMenuFoundation::update(dt);
 	if (m_backButton->checkMouseClick()
-		|| GP::getInstance()->gamePadReleased(GamePadButton::B)
-		|| Network::getInstance()->getGameConnectionType() == GameConnectionType::Offline)
+		|| GP::getInstance()->gamePadReleased(GamePadButton::B))
 	{
 		m_backButton->setGamepadDown(false);
 		pop_one(false);

@@ -27,7 +27,6 @@ private:
 	std::shared_ptr<TextFormat> m_rulesTextFormat;
 	std::shared_ptr<TextFormat> m_sliderFormat;
 
-	const TeamColors m_teamColors;
 	struct LobbyPlayer
 	{
 		CSteamID m_steamId = k_steamIDNil;

@@ -12,7 +12,7 @@
 // This is the starting class for all widgets used for the UI.
 // It's purpose is the be the commmon ground between all widgets, preventing code repetition.
 // If a new widget class had to be created it would have to be based on this class.
-class UIComponent : public UINode, EventListener 
+class UIComponent : public UINode, public EventListener 
 {
 private:
 	bool m_visibility = true;
@@ -55,7 +55,7 @@ public:
 	void setVisibility(bool visible);
 	bool isVisible() const;
 
-	bool checkMouseIntersection();
+	virtual bool checkMouseIntersection();
 
 	float2 getRelativeMousePosition() const;
 	D2D1_RECT_F getLocalRect();

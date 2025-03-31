@@ -15,18 +15,18 @@ void PostMatchScoreState::initScoreboard(std::vector<ServerToClient::ScoreBoardE
 		std::vector<TeamEntry> teamEntries;
 		for (const auto& playerEntry : entries)
 		{
-			int teamIdx = -1;
+			int teamEntryIdx = -1;
 			for (size_t iTeam = 0; iTeam < teamEntries.size(); iTeam++)
 			{
-				if (playerEntry.color == teamEntries[iTeam].color)
-					teamIdx = (int)iTeam;
+				if (playerEntry.teamIndex == teamEntries[iTeam].teamIndex)
+					teamEntryIdx = (int)iTeam;
 			}
-			if (teamIdx == -1) {
+			if (teamEntryIdx == -1) {
 				teamEntries.push_back(TeamEntry());
-				teamEntries.back().color = playerEntry.color;
-				teamIdx = (int)teamEntries.size() - 1;
+				teamEntries.back().teamIndex = playerEntry.teamIndex;
+				teamEntryIdx = (int)teamEntries.size() - 1;
 			}
-			TeamEntry& team = teamEntries[teamIdx];
+			TeamEntry& team = teamEntries[teamEntryIdx];
 			team.bankScore += playerEntry.bankedScore;
 			team.inventoryScore += playerEntry.inventoryScore;
 			team.kills += playerEntry.kills;
@@ -67,7 +67,7 @@ void PostMatchScoreState::initScoreboard(std::vector<ServerToClient::ScoreBoardE
 			std::vector<std::shared_ptr<AnimationObject>> animatedObjectsCopy = *animatedObjects;
 			for (size_t i = 0; i < animatedObjectsCopy.size(); i++) {
 				if (i < nrOfAnimationToColor)
-					animatedObjectsCopy[i]->getAnimation().setColor(entries[i].color);
+					animatedObjectsCopy[i]->getAnimation().setColor(getTeamColor(entries[i].teamIndex).getRGB());
 				else
 					animatedObjectsCopy[i]->detachFromParent();
 			}
@@ -94,11 +94,11 @@ void PostMatchScoreState::initScoreboard(std::vector<ServerToClient::ScoreBoardE
 		// set colors on moles
 		const std::vector<std::shared_ptr<AnimationObject>>* animatedObjects = m_rootScene->getGameObjects<AnimationObject>();
 		if (animatedObjects) {
-			int nrOfAnimationToColor = min(entries.size(), (int)animatedObjects->size());
+			int nrOfAnimationToColor = (int)min(entries.size(), animatedObjects->size());
 			std::vector<std::shared_ptr<AnimationObject>> animatedObjectsCopy = *animatedObjects;
 			for (int i = 0; i < animatedObjectsCopy.size(); i++) {
 				if (i < nrOfAnimationToColor)
-					animatedObjectsCopy[i]->getAnimation().setColor(entries[i].color);
+					animatedObjectsCopy[i]->getAnimation().setColor(getTeamColor(entries[i].teamIndex).getRGB());
 				else
 					animatedObjectsCopy[i]->detachFromParent();
 			}
@@ -170,7 +170,7 @@ std::shared_ptr<UIGroup> PostMatchScoreState::createPlayerEntry(const ServerToCl
 		std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
 		shape->setSolidFillColor(Color(0xffffff, 0.15f));
 		if (isPlayer)
-			shape->setSolidFillColor(Color(scoreEntry.color, 0.5f));
+			shape->setSolidFillColor(Color(getTeamColor(scoreEntry.teamIndex).m_color, 0.5f));
 		shape->setRoundness(5.f);
 		group->addChild(shape);
 	}
@@ -203,15 +203,9 @@ std::shared_ptr<UIGroup> PostMatchScoreState::createTeamHeaderEntry(const TeamEn
 {
 	std::shared_ptr<UIGroup> group = std::make_shared<UIGroup>();
 
-	TeamColors cols;
-	std::wstring teamName;
-	for (size_t i = 0; i < cols.m_colorList.size(); i++)
-	{
-		if (cols.m_colorList[i] == teamEntry.color) {
-			teamName = std::wstring(cols.m_teamNames[i].begin(), cols.m_teamNames[i].end());
-			break;
-		}
-	}
+	const std::vector<LobbyTeamInfo> teamInfo = Network::getInstance()->getLobbyManager().getLobby().getLobbyTeams();
+	std::wstring teamName = teamInfo[teamEntry.teamIndex].m_teamName;
+	Color teamColor = TeamVariables::getTeamColor(teamInfo[teamEntry.teamIndex].m_teamColor);
 
 	std::wstring texts[(uint8_t)ScoreboardElements::LENGTH] = {
 		teamName,
@@ -232,7 +226,7 @@ std::shared_ptr<UIGroup> PostMatchScoreState::createTeamHeaderEntry(const TeamEn
 		//float2 size(widgetSize.x, (1+(int)teamEntry.entries.size()) * (50.f + itemStep));
 		float2 size(widgetSize.x, 50.f);
 		std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
-		shape->setSolidFillColor(Color(teamEntry.color * 0.5f, 1.f));
+		shape->setSolidFillColor(Color(teamColor.getRGB() * 0.5f, 1.f));
 		shape->setRoundness(5.f);
 		group->addChild(shape);
 	}
@@ -241,7 +235,7 @@ std::shared_ptr<UIGroup> PostMatchScoreState::createTeamHeaderEntry(const TeamEn
 		float2 pos(0, 50.f);
 		float2 size(widgetSize.x, 5.f);
 		std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Bottom));
-		shape->setSolidFillColor(Color(Lerp<float3>(teamEntry.color, float3(1.f), 0.75f), 1.0f));
+		shape->setSolidFillColor(Color(Lerp<float3>(teamColor.getRGB(), float3(1.f), 0.75f), 1.0f));
 		shape->setRoundness(2.5f);
 		group->addChild(shape);
 	}
@@ -285,6 +279,12 @@ int PostMatchScoreState::teamEntryCompareFunction(const void* a, const void* b)
 		return tb->inventoryScore - ta->inventoryScore; // sort on inventory score
 	else
 		return tb->bankScore - ta->bankScore; // sort on bank score
+}
+
+Color PostMatchScoreState::getTeamColor(int teamIndex) const
+{
+	const std::vector<LobbyTeamInfo> teamInfo = Network::getInstance()->getLobbyManager().getLobby().getLobbyTeams();
+	return TeamVariables::getTeamColor(teamInfo[teamIndex].m_teamColor);
 }
 
 PostMatchScoreState::PostMatchScoreState() : StateItem("PostMatchScoreState")
@@ -351,7 +351,7 @@ void PostMatchScoreState::update(double dt)
 	if (playerScores.size() > 0 && !m_hasInitScore) {
 		m_hasInitScore = true;
 
-		initScoreboard(playerScores, Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().teams);
+		initScoreboard(playerScores, Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().isTeams());
 	}
 
 	m_rootScene->update(dt);

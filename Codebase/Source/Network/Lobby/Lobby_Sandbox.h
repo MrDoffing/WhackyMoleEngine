@@ -9,6 +9,8 @@ private:
 	std::vector<LobbyPlayerInfo> m_lobbyPlayers;
 	std::vector<LobbyPlayerInfo> m_botPlayers;
 
+	std::vector<LobbyTeamInfo> m_lobbyTeams;
+
 	LobbyCreationInfo m_activeLobbyCreationInfo;
 	LobbySettings m_lobbySettings;
 
@@ -19,13 +21,13 @@ public:
 	std::string getLobbyName() const override;
 	LobbyState getLobbyState() const override;
 	const LobbySettings& getLobbySettings() const override;
-	void setLobbySettings(const LobbySettings& settings) override;
 
 	CSteamID getLobbyOwner() const override;
 	bool isLobbyOwner() const override;
 	bool isInLobby() const override;
 	std::vector<LobbyPlayerInfo> getLobbyPlayers() const override;
 	LobbyPlayerInfo* getLobbyPlayer(CSteamID steamId) override;
+	std::vector<LobbyTeamInfo> getLobbyTeams() const override;
 
 	void createLobby(const LobbyCreationInfo& lobbyCreationInfo) override;
 	void joinLobby(CLobbyID lobbyId) override {}
@@ -36,8 +38,10 @@ public:
 	/* Public Lobby Messages */
 
 	void requestTeam(int teamIndex) override {}
+	void requestColor(TeamVariables::ColorType color) override {}
 	void requestReadyState(bool readyState) override {}
 	void requestBot() override {}
+	void requestSettings(const LobbySettings& settings) {};
 
 	/* --------------------- */
 
