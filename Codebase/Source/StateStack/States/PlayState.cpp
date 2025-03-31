@@ -507,7 +507,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_objectiveText = std::make_shared<Text>(GridPosition(float2(0.f, 3.f * 24.f), float2(250.0f, 50.0f), HorAlign::Center, VerAlign::Top), textObjective, L"<UNSET>");
 	m_topGroupHUD->addChild(m_objectiveText);
 	m_larryWarning = std::make_shared<SVGLoader>(GridPosition(float2(0.f, 250.f), float2(80.0f, 80.0f), HorAlign::Center, VerAlign::Center), L"LarryWarning.svg");
-	m_topGroupHUD->addChild(m_larryWarning);
+	//m_topGroupHUD->addChild(m_larryWarning); // Larry warning is disabled for now
 	m_depositInfo = std::make_shared<DepositInfo>();
 	m_depositInfo->setTranslation(150.f, 10.f);
 	m_topGroupHUD->addChild(m_depositInfo);
