@@ -565,17 +565,20 @@ void LobbyV2UIState::updateLobbyPlayers(double dt)
 					playerUI.loadoutMeleeIcon->load(iterTool == m_meleeToolDescriptions.end() ? L"lobby_player_state_undecided.png" : str2wstr(iterTool->iconName));
 				}
 			}
+
 			// Kick button behaviour
-			if (localPlayerIsLobbyOwner) // only lobby owner can kick
-			{
-				playerUI.kickButton->updateInteraction(dt);
-				playerUI.kickButton->setVisibility(playerUI.cellBoundingArea->checkMouseIntersection() && !isLocalPlayer);
-				if (playerUI.kickButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
-					// TODO: kick player
-				}
-			}
-			else
-				playerUI.kickButton->setVisibility(false);
+			// Note: Kick behaviour not supported in LobbyManager and is temporarily hidden
+			//if (localPlayerIsLobbyOwner) // only lobby owner can kick
+			//{
+			//	playerUI.kickButton->updateInteraction(dt);
+			//	playerUI.kickButton->setVisibility(playerUI.cellBoundingArea->checkMouseIntersection() && !isLocalPlayer);
+			//	if (playerUI.kickButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
+			//		// TODO: kick player
+			//	}
+			//}
+			//else
+			//	playerUI.kickButton->setVisibility(false);
+
 			playerUI.addBotButton->setVisibility(false);
 			playerUI.addBotButtonSymbol->setVisibility(false);
 		}
