@@ -34,6 +34,7 @@ private:
 
 	SoundEntity m_sound_hit_hard;
 	SoundEntity m_sound_hit_soft;
+	SoundEntity m_sound_dig;
 
 	// Particles
 	std::shared_ptr<ParticleSystem> m_diggingParticles;
