@@ -72,6 +72,7 @@ public:
 	void setPlayerSpecificImplementation(bool state);
 
 	void setColor(float3 color);
+	void setColorAlpha(float visibility);
 	void setLooping(bool looping);
 	bool isLooping() const;
 	/*

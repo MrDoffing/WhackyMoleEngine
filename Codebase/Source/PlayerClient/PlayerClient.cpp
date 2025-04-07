@@ -713,6 +713,12 @@ void PlayerClient::_update(double dt)
 			Graphics::getInstance()->setActiveCameraIndex(Graphics::getInstance()->getActiveCameraIndex() == 0 ? 2 : 0);
 		}
 
+		if (Graphics::getInstance()->getActiveCameraIndex() == 0)
+			updateVisibility(0); // TODO: quick fix while I was at it. better to not render in first place
+		else
+			updateVisibility(rayDist);
+
+
 		m_animated_character.setPosition(getPosition() + float3(0.f, -0.15f - 0.1f, 0.f));
 		const float3 camEuler = VectorToEulerAngles(camera.getForward());
 		m_animated_character.setYawPitchRoll(camEuler.y, 0.f, camEuler.z);
@@ -875,6 +881,26 @@ physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxC
 physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxObstacle& obstacle)
 {
 	return physx::PxControllerBehaviorFlags();
+}
+
+void PlayerClient::updateVisibility(float distanceToCamera)
+{
+	static float maxFactor = 0.7f;
+	static float minFactor = 0.2f;
+
+	if (ImGui::Begin("Visibility"))
+	{
+		ImGui::DragFloat("max factor", &maxFactor, 1.0f, 0.5f, 0.8f);
+		ImGui::DragFloat("min factor", &minFactor, 1.0f, 0.f, 0.7f);
+		ImGui::Text("Camera distance is: %f", distanceToCamera);
+	}
+
+	float visibility = Map(distanceToCamera, minFactor, maxFactor, 0.f, 1.f);
+	if (ImGui::Begin("Visibility"))
+	{
+		ImGui::Text("calculated visibility: %f", visibility);
+	}
+	m_animated_character.setColorAlpha(visibility);
 }
 
 DirectX::BoundingBox PlayerClient::getLocalBoundingBox() const
