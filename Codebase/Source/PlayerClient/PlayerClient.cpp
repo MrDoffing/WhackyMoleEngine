@@ -672,8 +672,8 @@ void PlayerClient::_update(double dt)
 	// Sync enemy
 	if (m_playerState) {
 		UpdateEnemyData data;
-		data.position = Graphics::getInstance()->getActiveCamera().getPosition();
-		data.rotation = Graphics::getInstance()->getActiveCamera().getRotation();
+		data.position = getPosition() + float3(0.f, -0.15f - 0.1f, 0.f);
+		data.rotation = camera.getRotation();
 		data.direction = float3(0, 0, 1);
 		data.animation = m_syncAnimation;
 		m_playerState->updateEnemy(data);
@@ -721,17 +721,6 @@ void PlayerClient::_update(double dt)
 
 		if (m_animated_character.getCurrentAnimationId() != m_syncAnimation.type)
 			m_animated_character.setAnimation(m_syncAnimation.type);
-
-		//if (CharacterController::getVelocity().Length() > 0.1f) {
-		//	if (m_animated_character.getCurrentAnimationId() != 13) {
-		//		m_animated_character.setAnimation(13);
-		//	}
-		//}
-		//else {
-		//	if (m_animated_character.getCurrentAnimationId() != 4) {
-		//		m_animated_character.setAnimation(4);
-		//	}
-		//}
 	}
 }
 
