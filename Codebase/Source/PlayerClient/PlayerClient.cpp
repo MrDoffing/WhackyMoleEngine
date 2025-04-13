@@ -885,21 +885,10 @@ physx::PxControllerBehaviorFlags PlayerClient::getBehaviorFlags(const physx::PxO
 
 void PlayerClient::updateVisibility(float distanceToCamera)
 {
-	static float maxFactor = 0.7f;
-	static float minFactor = 0.2f;
+	constexpr float maxFactor = 0.7f;
+	constexpr float minFactor = 0.2f;
 
-	if (ImGui::Begin("Visibility"))
-	{
-		ImGui::DragFloat("max factor", &maxFactor, 1.0f, 0.5f, 0.8f);
-		ImGui::DragFloat("min factor", &minFactor, 1.0f, 0.f, 0.7f);
-		ImGui::Text("Camera distance is: %f", distanceToCamera);
-	}
-
-	float visibility = Map(distanceToCamera, minFactor, maxFactor, 0.f, 1.f);
-	if (ImGui::Begin("Visibility"))
-	{
-		ImGui::Text("calculated visibility: %f", visibility);
-	}
+	const float visibility = Map(distanceToCamera, minFactor, maxFactor, 0.f, 1.f);	
 	m_animated_character.setColorAlpha(visibility);
 }
 

@@ -61,11 +61,7 @@ void DrawableAnimation::setColor(float3 color)
 
 void DrawableAnimation::setColorAlpha(float visibility)
 {
-	m_cbuffer_color.w = std::clamp(visibility, 0.f, 1.f);
-	if (ImGui::Begin("Visibility"))
-	{
-		ImGui::Text("alpha set to: %f", m_cbuffer_color.w);
-	}
+	m_cbuffer_color.w = std::clamp(visibility, 0.f, 1.f);	
 	m_cbuffer_color.updateBuffer();
 }
 
