@@ -13,6 +13,11 @@
 #include "Color.h"
 #include "ErrorLogger.h"
 
+namespace CameraMode
+{
+	enum { firstPerson = 0, thirdPerson = 2 };
+}
+
 PlayerClient::PlayerClient() :
 	PlayerObject(Identifier::GetClassID<PlayerClient>(), PhysicsType::Kinematic),
 	CharacterController(*static_cast<GameObject*>(this))
@@ -77,7 +82,8 @@ void PlayerClient::_draw(const float4x4& matrix)
 			m_meleeTool->draw();
 	}
 
-	m_animated_character.draw();
+	if (Graphics::getInstance()->getActiveCameraIndex() == CameraMode::thirdPerson)
+		m_animated_character.draw();
 
 	/* ImGui window to test headlamp properties (DEBUG) */
 	//if (ImGui::Begin("Headlamp"))
@@ -394,7 +400,7 @@ void PlayerClient::_update(double dt)
 	GP* gp = GP::getInstance();
 	Camera& camera = Graphics::getInstance()->getCamera(m_linkedCameraIndex);
 
-	if (Graphics::getInstance()->getActiveCameraIndex() == m_linkedCameraIndex || Graphics::getInstance()->getActiveCameraIndex() == 2)
+	if (Graphics::getInstance()->getActiveCameraIndex() == m_linkedCameraIndex || Graphics::getInstance()->getActiveCameraIndex() == CameraMode::thirdPerson)
 	{
 		//Emotes
 		if (io->keyPressed(DirectX::Keyboard::Keys::D1))
@@ -453,7 +459,11 @@ void PlayerClient::_update(double dt)
 				rotation.x += (gp->rightStickY() * abs(gp->rightStickY()) * -controllerRotationSpeed);
 			}
 
-			rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
+			const bool isThirdPerson = Graphics::getInstance()->getActiveCameraIndex() == CameraMode::thirdPerson;
+			const float downAngle = isThirdPerson ? 0.9f : 0.999f;  // quick fix for third person camera turning to the side when looking up or down.
+
+			rotation.x = Clamp(rotation.x, downAngle * -DirectX::XM_PI / 2, downAngle * DirectX::XM_PI / 2);
+
 			setYawPitchRoll(rotation.y, rotation.x, rotation.z);
 			camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
 
@@ -596,7 +606,7 @@ void PlayerClient::_update(double dt)
 			m_meleeTool->setEquipped(isAlive() && isWeaponActive(ActiveWeaponTool::MeleeTool));
 
 		float3 desiredToolTarget = camera.getPosition() + camera.getForward() * 2.f;
-		if (Graphics::getInstance()->getActiveCameraIndex() == 2) {
+		if (Graphics::getInstance()->getActiveCameraIndex() == CameraMode::thirdPerson) {
 			Camera& thirdPersonCam = Graphics::getInstance()->getCamera(2);
 			const float3 headPos = camera.getPosition();
 			const float3 thirdPersPos = thirdPersonCam.getPosition();
@@ -707,17 +717,12 @@ void PlayerClient::_update(double dt)
 		thirdPersonCam.setPosition(desiredThirdPersonCamPos);
 		thirdPersonCam.lookAt(camera.getPosition() + camera.getForward() * thirdPersonCamLookAtDist);
 
-
-
 		if (IO::keyPressed(DirectX::Keyboard::K)) {
-			Graphics::getInstance()->setActiveCameraIndex(Graphics::getInstance()->getActiveCameraIndex() == 0 ? 2 : 0);
+			Graphics::getInstance()->setActiveCameraIndex(Graphics::getInstance()->getActiveCameraIndex() == CameraMode::firstPerson ? CameraMode::thirdPerson : CameraMode::firstPerson);
 		}
 
-		if (Graphics::getInstance()->getActiveCameraIndex() == 0)
-			updateVisibility(0); // TODO: quick fix while I was at it. better to not render in first place
-		else
+		if (Graphics::getInstance()->getActiveCameraIndex() == CameraMode::thirdPerson)
 			updateVisibility(rayDist);
-
 
 		m_animated_character.setPosition(getPosition() + float3(0.f, -0.15f - 0.1f, 0.f));
 		const float3 camEuler = VectorToEulerAngles(camera.getForward());
@@ -888,7 +893,7 @@ void PlayerClient::updateVisibility(float distanceToCamera)
 	constexpr float maxFactor = 0.7f;
 	constexpr float minFactor = 0.2f;
 
-	const float visibility = Map(distanceToCamera, minFactor, maxFactor, 0.f, 1.f);	
+	const float visibility = Map(distanceToCamera, minFactor, maxFactor, 0.f, 1.f);
 	m_animated_character.setColorAlpha(visibility);
 }
 
