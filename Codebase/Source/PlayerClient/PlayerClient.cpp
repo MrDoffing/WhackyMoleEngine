@@ -714,8 +714,11 @@ void PlayerClient::_update(double dt)
 		}
 
 		m_animated_character.setPosition(getPosition() + float3(0.f, -0.15f - 0.1f, 0.f));
-		const float3 camEuler = VectorToEulerAngles(camera.getForward());
-		m_animated_character.setYawPitchRoll(camEuler.y, 0.f, camEuler.z);
+		if (isAlive())
+		{
+			const float3 camEuler = VectorToEulerAngles(camera.getForward());
+			m_animated_character.setYawPitchRoll(camEuler.y, 0.f, camEuler.z);
+		}
 		m_animated_character.update(dt);
 		m_animated_character.setLooping(true);
 
@@ -986,9 +989,6 @@ void PlayerClient::onDeath()
 	event.timer = 5.f; // hardcoded value (PlayerState responsible for respawning)
 	event.inventoryScore = getBagScore();
 	event.dispatch();
-
-	setPosition(float3(getScene()->m_mc->getScale().x / 2.f, getScene()->m_mc->getScale().y / 2.f, -5));
-	Graphics::getInstance()->getCamera(0).setRotation(DirectX::SimpleMath::Quaternion());
 }
 
 void PlayerClient::onRespawn()
