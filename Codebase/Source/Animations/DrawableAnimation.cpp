@@ -59,6 +59,12 @@ void DrawableAnimation::setColor(float3 color)
 	m_cbuffer_color.updateBuffer();
 }
 
+void DrawableAnimation::setColorAlpha(float visibility)
+{
+	m_cbuffer_color.w = std::clamp(visibility, 0.f, 1.f);	
+	m_cbuffer_color.updateBuffer();
+}
+
 void DrawableAnimation::setLooping(bool looping)
 {
 	m_looping = looping;

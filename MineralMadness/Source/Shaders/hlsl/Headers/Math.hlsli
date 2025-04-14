@@ -52,8 +52,9 @@ float stepify(float value, int steps)
     value /= steps;
     return value;
 }
-
-float dither(int2 position, float alpha)
+    
+// usage ex: clip(dither(screenPos, alpha));
+float dither(int2 screenPosition, float alpha)
 {
     // Bayer 4x4 matrix values normalized to range [0, 1]
     static const float4x4 bayerMatrix = float4x4(
@@ -64,7 +65,7 @@ float dither(int2 position, float alpha)
     );
 
     // Modulate the position to fit the Bayer matrix
-    int2 modPos = position % 4;
+    int2 modPos = screenPosition % 4;
 
     // Get the dither threshold from the Bayer matrix
     float ditherThreshold = bayerMatrix[modPos.y][modPos.x];

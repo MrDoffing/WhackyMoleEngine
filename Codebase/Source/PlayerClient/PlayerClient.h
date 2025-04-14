@@ -158,6 +158,8 @@ private:
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxController& controller) override;
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxObstacle& obstacle) override;
 
+	// Third person visibility
+	void updateVisibility(float distanceToCamera);
 
 	/* I_PlayerEvents Interface */
 	void onHealthChanged(float previousHealth) override;
