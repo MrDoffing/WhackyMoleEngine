@@ -319,7 +319,7 @@ void EnemyPlayer::_update(double dt)
 	float3 viewForward = Normalize(float3::Transform(float3(0, 0, 1), float4x4::CreateFromQuaternion(m_targetRot)));
 	lookTo(Normalize(viewForward * float3(1, 0, 1))); // look to horizontal forward
 
-	m_animated_character.setPosition(this->getPosition() + float3(0, -0.33f, 0));
+	m_animated_character.setPosition(this->getPosition());
 	float3 euler = VectorToEulerAngles(viewForward);
 	float limitXRotation = 0.30f;
 	euler.x = Clamp(euler.x, limitXRotation * -DirectX::XM_PI / 2, limitXRotation * DirectX::XM_PI / 2);

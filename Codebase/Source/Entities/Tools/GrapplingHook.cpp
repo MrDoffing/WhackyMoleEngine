@@ -52,10 +52,15 @@ void GrapplingHook::_draw(const float4x4& matrix)
 {
 	m_rope.draw();
 
-	m_hookAnim.setRenderingSpace(m_enemy || m_hookState != HookState::Hook_Inactive ?
-		DrawableMesh::RenderingSpace::WorldSpace :
-		DrawableMesh::RenderingSpace::ViewSpace | DrawableMesh::RenderingSpace::WorldSpace);
+	//m_hookAnim.setRenderingSpace(m_enemy || m_hookState != HookState::Hook_Inactive ?
+	//	DrawableMesh::RenderingSpace::WorldSpace :
+	//	DrawableMesh::RenderingSpace::ViewSpace | DrawableMesh::RenderingSpace::WorldSpace);
 	m_hookAnim.draw();
+}
+
+void GrapplingHook::setLocalHookBasePosition(float3 pos)
+{
+	m_hookLocalBasePosition = pos;
 }
 
 GrapplingHook::HookState GrapplingHook::getHookState() const

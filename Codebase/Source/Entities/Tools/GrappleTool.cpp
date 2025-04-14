@@ -2,6 +2,7 @@
 #include "GrappleTool.h"
 #include "Controls.h"
 #include "Events.h"
+#include "Scene.h"
 
 void GrappleTool::_draw(const float4x4& matrix)
 {
@@ -33,6 +34,13 @@ void GrappleTool::_update(double dt)
 		event.chargesRemaining = m_grapple.getRemainingCharges();
 		event.dispatch();
 	}
+
+	DrawableAnimation& anim = getScene()->getPlayer().getAnimatedCharacter();
+	float4x4 boneMatrix = anim.getBoneMatrix(8) * m_grapple.getMatrix().Invert();
+	//float4x4 toolMatrix = float4x4::CreateRotationX(DirectX::XM_PI / 2) * boneMatrix;
+	float4x4 toolMatrix = boneMatrix;
+
+	m_grapple.setLocalHookBasePosition(float3::Transform(float3(), toolMatrix));
 }
 
 void GrappleTool::updateInteraction(double dt)

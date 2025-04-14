@@ -19,7 +19,7 @@ struct PerInstance
 {
     float4x4 worldMatrix : WORLD;
     float4x4 invTraWorldMatrix : INVTRAWORLD;
-    float3 color : COLOR;
+    float3 color : COLOR; // TODO: change to float 4 and use dithering
 };
 
 struct v2p

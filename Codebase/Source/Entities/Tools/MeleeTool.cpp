@@ -164,8 +164,8 @@ bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
 	case HitType::Terrain: // terrain
 	{
 		if (!onlyCheck) {
-			m_sound_hit_hard.setPosition(getPosition());
-			m_sound_hit_hard.play();
+			m_sound_dig.setPosition(getPosition());
+			m_sound_dig.play();
 
 			//GamePad vibration
 			GP::getInstance()->startDigVibration();
@@ -468,14 +468,17 @@ void MeleeTool::onInitilization()
 	case MeleeToolType::Pickaxe:
 		m_sound_hit_hard.setSound("pickaxeHitHard");
 		m_sound_hit_soft.setSound("pickaxeHitSoft");
+		m_sound_dig.setSound("pickaxeHitHard");
 		break;
 	case MeleeToolType::Shovel:
 		m_sound_hit_hard.setSound("shovelHitHard");
 		m_sound_hit_soft.setSound("shovelHitSoft");
+		m_sound_dig.setSound("shovelDig");
 		break;
 	default:
 		m_sound_hit_hard.setSound("silence");
-		m_sound_hit_hard.setSound("silence");
+		m_sound_hit_soft.setSound("silence");
+		m_sound_dig.setSound("silence");
 		break;
 	}
 	

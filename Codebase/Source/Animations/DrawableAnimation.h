@@ -72,6 +72,7 @@ public:
 	void setPlayerSpecificImplementation(bool state);
 
 	void setColor(float3 color);
+	void setColorAlpha(float visibility);
 	void setLooping(bool looping);
 	bool isLooping() const;
 	bool isLoaded() const;
@@ -104,6 +105,8 @@ public:
 	void getChildIndices(Bone* parentBone, std::vector<int>& indexes);
 	float getCurrentAnimationLastFrameTime() const;
 	float getFrameTime() const;
+
+	void setRightArmAnimation(int animId, float speed);
 
 	void setAnimationOnBone(int boneIndex, int animationIndex);
 	std::shared_ptr<OutlineRequest> getOutline();

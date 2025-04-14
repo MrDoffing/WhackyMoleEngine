@@ -59,6 +59,12 @@ void DrawableAnimation::setColor(float3 color)
 	m_cbuffer_color.updateBuffer();
 }
 
+void DrawableAnimation::setColorAlpha(float visibility)
+{
+	m_cbuffer_color.w = std::clamp(visibility, 0.f, 1.f);	
+	m_cbuffer_color.updateBuffer();
+}
+
 void DrawableAnimation::setLooping(bool looping)
 {
 	m_looping = looping;
@@ -239,7 +245,7 @@ void DrawableAnimation::update(double dt)
 		}
 
 
-		if (m_playerSpecificImplementation) {
+		/*if (m_playerSpecificImplementation)*/ {
 			//---Mix the current animation with annother animation on the right arm (For now hardcoded)-------------------------------------
 			if (m_mixAnimation != nullptr) // If there is a animation to mix with 
 			{
@@ -478,6 +484,19 @@ int DrawableAnimation::interpolateAnimation(const Keyframe& currentFrame, const 
 	return 0;
 }
 
+void imGuiRecursiveShow(Bone* bone) {
+	std::string name = bone->getName() + " (" + "id: " + std::to_string(bone->getId()) + " index: " + std::to_string(bone->getIndex()) + ")";
+	ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_None;
+	if (bone->getChildren().empty())
+		flags |= ImGuiTreeNodeFlags_Leaf;
+	if (ImGui::TreeNodeEx(bone, flags, name.c_str())) {
+		for (Bone* bone : bone->getChildren())
+		{
+			imGuiRecursiveShow(bone);
+		}
+		ImGui::TreePop();
+	}
+};
 void DrawableAnimation::imgui_properties()
 {
 	if (!m_meshAnimation.isLoaded())
@@ -499,6 +518,11 @@ void DrawableAnimation::imgui_properties()
 				}
 			}
 		}
+		ImGui::TreePop();
+	}
+	if (ImGui::TreeNode("Bones")) {
+		Bone* rootBone = m_meshAnimation.get().getRootBone();
+		imGuiRecursiveShow(rootBone);
 		ImGui::TreePop();
 	}
 
@@ -635,6 +659,14 @@ float DrawableAnimation::getCurrentAnimationLastFrameTime() const
 float DrawableAnimation::getFrameTime() const
 {
 	return m_currentFrameTime;
+}
+
+void DrawableAnimation::setRightArmAnimation(int animId, float speed)
+{
+	m_mixAnimation = m_meshAnimation.get().getAnimation(animId);
+	m_mixAnimationTime = 0.f;
+	m_mixKeyframeIndex = 0;
+	m_mixSpeed = speed;
 }
 
 void DrawableAnimation::setAnimationOnBone(int boneIndex, int animationIndex)

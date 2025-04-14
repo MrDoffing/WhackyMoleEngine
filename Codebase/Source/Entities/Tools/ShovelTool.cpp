@@ -5,7 +5,17 @@
 
 void ShovelTool::_draw(const float4x4& matrix)
 {
-	m_animation.draw(matrix);
+	//m_animation.draw(matrix);
+
+	static float3 toolOffset(0,0,-0.24f);
+	//if (ImGui::Begin("Tool Mole Placement")) {
+	//	ImGui::DragFloat3("Offset", &toolOffset.x, 0.01f);
+	//}
+	//ImGui::End();
+
+	float4x4 boneMatrix = getScene()->getPlayer().getAnimatedCharacter().getBoneMatrix(32);
+	float4x4 toolMatrix = float4x4::CreateScale(0.02f) * float4x4::CreateTranslation(toolOffset) * float4x4::CreateRotationX(DirectX::XM_PI) * boneMatrix;
+	Graphics::getInstance()->debugDraw_model("shovel.fbx", toolMatrix, float3::One);
 }
 
 void ShovelTool::_update(double dt)
@@ -19,6 +29,7 @@ void ShovelTool::_update(double dt)
 		if (m_digActionPressed) {
 			setState(State::Digging);
 			setAnimation(canReachTerrain ? AnimationId::Dig : AnimationId::Hit);
+			getScene()->getPlayer().triggerDigAnim(1.f / (50.f / 60));
 		}
 		else if (!m_animation.isOngoing()) {
 			setAnimation(AnimationId::Idle);
@@ -28,6 +39,7 @@ void ShovelTool::_update(double dt)
 		if (!m_animation.isOngoing()) {
 			if (m_digActionPressed) {
 				setAnimation(canReachTerrain ? AnimationId::Dig : AnimationId::Hit);
+				getScene()->getPlayer().triggerDigAnim(1.f / (50.f / 60));
 			}
 			else {
 				setState(State::Idle);

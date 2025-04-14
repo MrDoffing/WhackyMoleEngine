@@ -36,6 +36,8 @@ private:
 	ClientID m_playerId = CLIENT_ID_NULL;
 	bool m_godMode = false;
 
+	DrawableAnimation m_animated_character;
+
 	enum RegenerateState {
 		Inactive, Begin, Active, End
 	} m_regenerateState = RegenerateState::Inactive;
@@ -156,6 +158,8 @@ private:
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxController& controller) override;
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxObstacle& obstacle) override;
 
+	// Third person visibility
+	void updateVisibility(float distanceToCamera);
 
 	/* I_PlayerEvents Interface */
 	void onHealthChanged(float previousHealth) override;
@@ -168,6 +172,9 @@ private:
 public:
 	PlayerClient();
 	~PlayerClient();
+
+	void triggerDigAnim(float speed);
+	DrawableAnimation& getAnimatedCharacter() { return m_animated_character; }
 
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
