@@ -36,6 +36,8 @@ private:
 	ClientID m_playerId = CLIENT_ID_NULL;
 	bool m_godMode = false;
 
+	DrawableAnimation m_animated_character;
+
 	enum RegenerateState {
 		Inactive, Begin, Active, End
 	} m_regenerateState = RegenerateState::Inactive;
@@ -168,6 +170,9 @@ private:
 public:
 	PlayerClient();
 	~PlayerClient();
+
+	void triggerDigAnim(float speed);
+	DrawableAnimation& getAnimatedCharacter() { return m_animated_character; }
 
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 

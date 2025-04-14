@@ -5,7 +5,11 @@
 
 void DrillTool::_draw(const float4x4& matrix)
 {
-	m_animation.draw(matrix);
+	//m_animation.draw(matrix);
+
+	float4x4 boneMatrix = getScene()->getPlayer().getAnimatedCharacter().getBoneMatrix(32);
+	float4x4 toolMatrix = float4x4::CreateScale(0.02f) * float4x4::CreateRotationX(0.f) * boneMatrix;
+	Graphics::getInstance()->debugDraw_model("drill.fbx", toolMatrix, float3::One);
 }
 
 void DrillTool::_update(double dt)
@@ -59,6 +63,7 @@ void DrillTool::_update(double dt)
 			if (m_drillTimer > m_drillDestructionDuration) {
 				m_drillTimer -= m_drillDestructionDuration;
 				bool hit = hitWorld();
+				getScene()->getPlayer().triggerDigAnim(1.f / m_drillDestructionDuration);
 			}
 			// shake
 			const float shakeIntensity = (canReach ? 0.0025f : 0.0005f);

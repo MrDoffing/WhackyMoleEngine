@@ -30,8 +30,8 @@ void AnimatedModel::addBoneData(int cpIndex, float weight, int boneId)
 	std::vector<int> bufferIndex = getControllPointMapping(cpIndex);
 	for (int index : bufferIndex)
 	{
-		VertexBoneData boneData = { {-1,-1,-1,-1 }, { 0,0,0,0 }};
-	
+		VertexBoneData boneData = { {-1,-1,-1,-1 }, { 0,0,0,0 } };
+
 		for (int i = 0; i < MAX_BONE_COUNT; i++)
 		{
 			boneData.boneIndexes[i] = m_boneVertexBuffer[index].boneIndexes[i];
@@ -62,8 +62,8 @@ void AnimatedModel::reserveBoneVertexBuffer(const int size)
 		VertexBoneData boneWeights;
 		for (int i = 0; i < MAX_BONE_COUNT; i++)
 		{
-			boneWeights.boneIndexes[i] =  -1;
-			boneWeights.weights[i] =  0;
+			boneWeights.boneIndexes[i] = -1;
+			boneWeights.weights[i] = 0;
 		}
 		m_boneVertexBuffer.push_back(boneWeights);
 		m_inverseBinds.push_back(float4x4());
@@ -72,7 +72,10 @@ void AnimatedModel::reserveBoneVertexBuffer(const int size)
 
 Animation* AnimatedModel::getAnimation(int index)
 {
-	return &m_animations[index];
+	if (index >= 0 && index < m_animations.size())
+		return &m_animations[index];
+	else
+		return nullptr;
 }
 
 int AnimatedModel::getAnimationCount() const
@@ -118,20 +121,20 @@ void AnimatedModel::setupFromData()
 void AnimatedModel::checkWeights()
 {
 	//To check if the weights add up to 1 and normalize if not. Not in use right now. 
-	float totalWeight; 
-	for (int i= 0; i < m_boneVertexBuffer.size(); i++)
+	float totalWeight;
+	for (int i = 0; i < m_boneVertexBuffer.size(); i++)
 	{
 		totalWeight = 0;
 		for (int j = 0; j < MAX_BONE_COUNT; j++)
 		{
-			if(m_boneVertexBuffer[i].weights[j] >= 0)
-			totalWeight += m_boneVertexBuffer[i].weights[j];
+			if (m_boneVertexBuffer[i].weights[j] >= 0)
+				totalWeight += m_boneVertexBuffer[i].weights[j];
 		}
-		
+
 		for (int j = 0; j < MAX_BONE_COUNT; j++)
 		{
 			if (m_boneVertexBuffer[i].weights[j] >= 0)
-			m_boneVertexBuffer[i].weights[j] /= totalWeight;
+				m_boneVertexBuffer[i].weights[j] /= totalWeight;
 		}
 
 		totalWeight = 0;
@@ -140,7 +143,7 @@ void AnimatedModel::checkWeights()
 			if (m_boneVertexBuffer[i].weights[j] >= 0)
 				totalWeight += m_boneVertexBuffer[i].weights[j];
 		}
-		if(totalWeight < 0.99)
+		if (totalWeight < 0.99)
 			std::cout << totalWeight << std::endl;
 	}
 }
@@ -197,7 +200,7 @@ float4x4 AnimatedModel::blendMatrix(float4x4& a, float4x4& b, float weight)
 	//
 	//float4x4 resultMat = float4x4() * scaleMat * rotMat * posMat;
 
-	float4x4 resultMat; 
+	float4x4 resultMat;
 	//DirectX::SimpleMath::Matrix::Lerp(a, b, weight, resultMat);
 
 	return   resultMat;

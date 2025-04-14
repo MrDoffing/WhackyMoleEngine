@@ -104,6 +104,8 @@ public:
 	float getCurrentAnimationLastFrameTime() const;
 	float getFrameTime() const;
 
+	void setRightArmAnimation(int animId, float speed);
+
 	void setAnimationOnBone(int boneIndex, int animationIndex);
 	std::shared_ptr<OutlineRequest> getOutline();
 	void renderOutline(bool state);
