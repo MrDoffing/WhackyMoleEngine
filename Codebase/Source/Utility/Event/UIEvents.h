@@ -20,6 +20,7 @@ struct PlayerNearDepositStationEvent : TypedEvent<PlayerNearDepositStationEvent>
 {
 	bool nearby = false;
 	bool depositing = false;
+	bool contested = false;
 	int depositNumber = 0;
 	float3 depositStationPosition;
 	float speed = 0;
