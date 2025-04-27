@@ -693,9 +693,29 @@ void PlayerClient::_update(double dt)
 
 	{
 		Camera& thirdPersonCam = Graphics::getInstance()->getCamera(2);
-		static float3 thirdPersonCamOffset(0.25f, 0.2f, -0.8f);
+
+		const float3 aliveThirdPersonCamOffset(0.25f, 0.2f, -0.8f);
+		const float3 deadThirdPersonCamOffset(0.0f, 0.0f, -1.5f);
+		const float animationTime = 1.0f;
+
+		static float currentTime = 0.f;
+		static float3 currentThirdPersonCamOffset = aliveThirdPersonCamOffset;
 		static float thirdPersonCamLookAtDist = 10.f;
 		static float intersectionOffset = 0.1f;
+
+		if (isAlive())
+		{
+			currentTime = 0.0f;
+			currentThirdPersonCamOffset = aliveThirdPersonCamOffset;
+		}
+		else
+		{
+			currentTime += (float)dt;
+			if (currentTime > animationTime)
+				currentTime = animationTime;
+
+			currentThirdPersonCamOffset = Lerp<float3>(aliveThirdPersonCamOffset, deadThirdPersonCamOffset, currentTime / animationTime);
+		}
 
 		//if (ImGui::Begin("Third Person Debug")) {
 		//	ImGui::DragFloat3("Offset", &thirdPersonCamOffset.x, 0.01f);
@@ -704,7 +724,7 @@ void PlayerClient::_update(double dt)
 		//}
 		//ImGui::End();
 
-		float3 desiredThirdPersonCamPos = float3::Transform(thirdPersonCamOffset, camera.getViewMatrix().Invert());
+		float3 desiredThirdPersonCamPos = float3::Transform(currentThirdPersonCamOffset, camera.getViewMatrix().Invert());
 
 		float3 rayDir = (desiredThirdPersonCamPos - camera.getPosition());
 		float rayDist = rayDir.Length();
