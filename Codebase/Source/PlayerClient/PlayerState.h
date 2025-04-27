@@ -25,6 +25,8 @@ public: /* STRUCTS */
 		float health = 0;
 		int scoreBag = 0;
 		int scoreBank = 0;
+		int nrOfkills = 0;
+		int nrOfDeaths = 0;
 		PlayerLoadoutInfo loadoutInfo{};
 	};
 
@@ -61,6 +63,7 @@ private: /* FUNCTION */
 	void setHealth(float health);
 	void setBag(int score);
 	void setBank(int score);
+	void setKills(int kills);
 
 	// Health Regeneration Methods
 	void regenerateHealth(double dt);
@@ -103,6 +106,7 @@ public: /* FUNCTION */
 	int getBankScore() const override;
 	void giveBankScore(int score) override;
 	bool isAlive() const override;
+	void earnKill() override;
 	void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback) override;
 	/* ----------------- */
 

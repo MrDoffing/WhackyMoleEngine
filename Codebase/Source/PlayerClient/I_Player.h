@@ -18,6 +18,7 @@ public:
 	virtual int getBankScore() const = 0;
 	virtual void giveBankScore(int score) = 0;
 	virtual bool isAlive() const = 0;
+	virtual void earnKill() = 0;
 
 	virtual void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback) = 0;
 };
@@ -45,6 +46,7 @@ public:
 	int getBankScore() const override { return (m_player ? m_player->getBankScore() : 0); }
 	void giveBankScore(int score) override { if (m_player) m_player->giveBankScore(score); }
 	bool isAlive() const override { return (m_player ? m_player->isAlive() : false); }
+	void earnKill() override { if (m_player) m_player->earnKill(); }
 	void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback) override {
 		if (m_player) 
 			m_player->dealDamage(damage, sourceID, damageType, knockback);

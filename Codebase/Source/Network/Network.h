@@ -103,7 +103,7 @@ public:
 	//True if Steam connection was succesful
 	bool m_steamConnected = false;
 
-	std::vector<ServerToClient::ScoreBoardEntry> m_scoreBoard; // only used to transfer info from playState to scoreUIState
+	std::vector<ServerToClient::ScoreBoardEntry> m_scoreBoard; // only used to transfer info from PlayState to PostMatchScoreState
 
 };
 
