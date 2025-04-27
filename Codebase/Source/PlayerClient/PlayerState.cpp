@@ -98,9 +98,12 @@ void PlayerState::onInternalMessage(int type, DataStream& message)
 	case PlayerStateMessage::OnDeath:
 		onDeath();
 		break;
-	case PlayerStateMessage::OnRespawn:
-		onRespawn();
+	case PlayerStateMessage::OnRespawn: {
+		float3 position;
+		message >> position;
+		onRespawn(position);
 		break;
+	}
 	case PlayerStateMessage::OnRegenerate:
 		bool isStarting;
 		message >> isStarting;
@@ -407,7 +410,9 @@ void PlayerState::handleRespawning(double dt)
 			m_respawnTimer = 0.f;
 
 			setHealth(getMaxHealth());
-			onRespawn();
+
+			float3 respawnPoint = getScene()->m_mc->getStructurePoints().at(rand() % getScene()->m_mc->getStructurePoints().size()).pos;
+			onRespawn(respawnPoint);
 		}
 	}
 	else {
@@ -489,13 +494,14 @@ void PlayerState::onDeath()
 	}
 }
 
-void PlayerState::onRespawn()
+void PlayerState::onRespawn(float3 position)
 {
 	if (m_playerObject)
-		m_playerObject->onRespawn();
+		m_playerObject->onRespawn(position);
 
 	if (isHost()) {
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::OnRespawn, NetworkMessageDestination::Clients);
+		msg << position;
 		msg.send();
 	}
 }

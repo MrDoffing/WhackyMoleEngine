@@ -1011,11 +1011,9 @@ void PlayerClient::onDeath()
 	event.dispatch();
 }
 
-void PlayerClient::onRespawn()
+void PlayerClient::onRespawn(float3 position)
 {
-	Scene* scene = SceneItem::getScene();
-	float3 respawnPoint = scene->m_mc->getStructurePoints().at(rand() % scene->m_mc->getStructurePoints().size()).pos;
-	setPosition(respawnPoint);
+	setPosition(position);
 
 	PlayerDeadEvent event;
 	event.dead = false;

@@ -1616,11 +1616,9 @@ void BotPlayer::onDeath()
 	}
 }
 
-void BotPlayer::onRespawn()
+void BotPlayer::onRespawn(float3 position)
 {
-	const std::vector<CaveCarver::StructurePoint>& points = getScene()->m_mc->getStructurePoints();
-	float3 randomPoint = points[rand() % (int)points.size()].pos;
-	setPosition(randomPoint);
+	setPosition(position);
 }
 
 void BotPlayer::onKnockback(float3 knockback)

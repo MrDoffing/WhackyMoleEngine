@@ -505,4 +505,10 @@ void EnemyPlayer::onDeath()
 	m_deathSound.play();
 }
 
+void EnemyPlayer::onRespawn(float3 position)
+{
+	lerpToPos(position);
+	setPosition(position);
+}
+
 
