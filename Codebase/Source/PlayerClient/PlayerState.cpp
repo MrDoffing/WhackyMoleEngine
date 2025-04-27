@@ -479,7 +479,7 @@ void PlayerState::onDeath()
 
 	// Spawn Drop
 	const bool isHostOfMatch = Network::getInstance()->getGameConnectionType() == GameConnectionType::Host;
-	if (isHostOfMatch) {
+	if (isHostOfMatch && lostScore > 0) {
 		std::shared_ptr<GameObject> obj = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_BagDrop, m_playerObject->getPosition());
 		MineralDrop* drop = dynamic_cast<MineralDrop*>(obj.get());
 		MineralDrop::InitParams params;
