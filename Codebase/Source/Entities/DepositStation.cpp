@@ -611,7 +611,11 @@ void DepositStation::_update(double dt)
 	}
 	else
 	{
-		if (m_withinDistance)
+		if (canDeposit && stationContested)
+		{
+			sendInteractUIEvent(stationContested);
+		}
+		else if (m_withinDistance)
 		{
 			m_withinDistance = false;
 			m_depositing = false;
@@ -619,10 +623,6 @@ void DepositStation::_update(double dt)
 			m_depositNumber = 0;
 			m_originalInventory = 0;
 			sendInteractUIEvent();
-		}
-		if (canDeposit && stationContested)
-		{
-			sendInteractUIEvent(stationContested);
 		}
 	}
 
