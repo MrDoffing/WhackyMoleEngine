@@ -538,7 +538,10 @@ void DepositStation::_update(double dt)
 		}
 	}
 
-	if (m_active && depositDistance <= m_stationRadius && playersInRange < 2)
+	bool canDeposit = m_active && depositDistance <= m_stationRadius && SceneItem::getScene()->getPlayer().isAlive();
+	bool stationContested = playersInRange > 1;
+
+	if (canDeposit && !stationContested)
 	{
 		// If player is within range send out UI event
 		if (!m_withinDistance)
@@ -617,9 +620,9 @@ void DepositStation::_update(double dt)
 			m_originalInventory = 0;
 			sendInteractUIEvent();
 		}
-		if (m_active && depositDistance <= m_stationRadius && playersInRange > 1)
+		if (canDeposit && stationContested)
 		{
-			sendInteractUIEvent(true);
+			sendInteractUIEvent(stationContested);
 		}
 	}
 
