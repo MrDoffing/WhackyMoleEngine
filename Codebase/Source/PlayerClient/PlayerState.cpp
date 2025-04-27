@@ -298,6 +298,7 @@ void PlayerState::dealDamage(float damage, ClientID sourceID, NetShared::DamageT
 		float newHealth = Clamp<float>(m_data.health - damage, 0, m_data.maxHealth);
 		setHealth(newHealth);
 		resetRegen();
+		onKnockback(knockback);
 		if (!isAlive()) {
 			onDeath();
 
@@ -466,6 +467,12 @@ void PlayerState::onRegenerate(bool isStarting)
 		msg << isStarting;
 		msg.send();
 	}
+}
+
+void PlayerState::onKnockback(float3 knockback)
+{
+	if (m_playerObject)
+		m_playerObject->onKnockback(knockback);
 }
 
 void PlayerState::syncJetpackThruster(bool active)

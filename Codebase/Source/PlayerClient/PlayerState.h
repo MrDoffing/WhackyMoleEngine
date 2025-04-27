@@ -76,6 +76,7 @@ private: /* FUNCTION */
 	void onDeath() override;
 	void onRespawn() override;
 	void onRegenerate(bool isStarting) override;
+	void onKnockback(float3 knockback) override;
 	void onPlayerStateMessage(PlayerStateMessage messageType, DataStream& message) override {}
 
 public: /* FUNCTION */

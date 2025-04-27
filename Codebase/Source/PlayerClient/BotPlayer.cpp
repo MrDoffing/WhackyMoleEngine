@@ -1623,6 +1623,12 @@ void BotPlayer::onRespawn()
 	setPosition(randomPoint);
 }
 
+void BotPlayer::onKnockback(float3 knockback)
+{
+	CharacterController::addForce(knockback);
+	m_knockbackFrictionTimer = m_knockbackNoFrictionTime;
+}
+
 BotPlayer::BotPlayer(const LobbyPlayerInfo& playerInfo, ClientID clientId) :
 	PlayerObject(Identifier::GetClassID<BotPlayer>(), PhysicsType::Kinematic),
 	CharacterController(*static_cast<GameObject*>(this))

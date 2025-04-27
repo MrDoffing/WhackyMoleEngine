@@ -93,6 +93,7 @@ private:
 	void onDeath() override;
 	void onRespawn() override {}
 	void onRegenerate(bool isStarting) override {}
+	void onKnockback(float3 knockback) override {}
 
 public:
 	EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health, bool isTeammate);

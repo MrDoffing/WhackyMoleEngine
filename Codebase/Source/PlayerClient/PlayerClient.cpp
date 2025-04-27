@@ -1031,6 +1031,12 @@ void PlayerClient::onRegenerate(bool isStarting)
 	m_regenerateState = (isStarting ? RegenerateState::Begin : RegenerateState::End);
 }
 
+void PlayerClient::onKnockback(float3 knockback)
+{
+	CharacterController::addForce(knockback);
+	m_knockbackFrictionTimer = m_knockbackNoFrictionTime;
+}
+
 void PlayerClient::dropMinerals()
 {
 	for (size_t i = 0; i < 5; i++)

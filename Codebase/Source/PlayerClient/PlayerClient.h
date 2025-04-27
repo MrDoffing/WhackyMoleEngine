@@ -168,6 +168,7 @@ private:
 	void onDeath() override;
 	void onRespawn() override;
 	void onRegenerate(bool isStarting) override;
+	void onKnockback(float3 knockback) override;
 
 public:
 	PlayerClient();
