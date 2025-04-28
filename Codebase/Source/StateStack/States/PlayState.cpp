@@ -88,9 +88,11 @@ void PlayState::onEvent(const Event* e)
 		if (!m_gameWon)
 		{
 			const PlayerNearDepositStationEvent* v = static_cast<const PlayerNearDepositStationEvent*>(e);
-			m_renderNearDeposit = v->nearby;
+			m_renderNearDeposit = v->nearby || v->contested;
 			if (v->depositing)
 				m_nearDeposit->setText(L"Depositing - " + std::to_wstring(v->depositNumber) + L"\n(" + std::to_wstring(100 * v->stationInventory / v->stationCapacity) + L"%)");
+			else if (v->contested)
+				m_nearDeposit->setText(L"Station Contested!\n(" + std::to_wstring(100 * v->stationInventory / v->stationCapacity) + L"%)");
 			else
 				m_nearDeposit->setText(L"Collect minerals to deposit\n(" + std::to_wstring(100 * v->stationInventory / v->stationCapacity) + L"%)");
 		}

@@ -153,11 +153,12 @@ void DepositStation::updatePileAnimation(double dt)
 	m_depositedAmountTotalAnimated += increaseThisFrame;
 }
 
-void DepositStation::sendInteractUIEvent()
+void DepositStation::sendInteractUIEvent(bool contested)
 {
 	PlayerNearDepositStationEvent event;
 	event.nearby = m_withinDistance;
 	event.depositing = m_depositing;
+	event.contested = contested;
 	event.depositNumber = m_depositNumber;
 	event.depositStationPosition = getPosition();
 	event.speed = Map(m_depositRate, m_minDepositRate, m_maxDepositRate, 0, 1); // value between [0, 1], 0 = min speed, 1 = max speed
@@ -537,7 +538,10 @@ void DepositStation::_update(double dt)
 		}
 	}
 
-	if (m_active && depositDistance <= m_stationRadius && playersInRange < 2)
+	bool canDeposit = m_active && depositDistance <= m_stationRadius && SceneItem::getScene()->getPlayer().isAlive();
+	bool stationContested = playersInRange > 1;
+
+	if (canDeposit && !stationContested)
 	{
 		// If player is within range send out UI event
 		if (!m_withinDistance)
@@ -607,7 +611,11 @@ void DepositStation::_update(double dt)
 	}
 	else
 	{
-		if (m_withinDistance)
+		if (canDeposit && stationContested)
+		{
+			sendInteractUIEvent(stationContested);
+		}
+		else if (m_withinDistance)
 		{
 			m_withinDistance = false;
 			m_depositing = false;

@@ -83,7 +83,7 @@ private:
 	void updateSpotlightAnimationDirections();
 	void updateSpotlights(double dt);
 	void updatePileAnimation(double dt);
-	void sendInteractUIEvent();
+	void sendInteractUIEvent(bool contested = false);
 	void startActiveAnimation();
 	void startInactiveAnimation();
 	void updateAnimation(double dt);

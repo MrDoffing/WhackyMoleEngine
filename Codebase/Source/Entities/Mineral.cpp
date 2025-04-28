@@ -80,7 +80,7 @@ void Mineral::_draw(const float4x4& matrix)
 	fillPipelineInstances();
 	Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance, -dist, RenderingSection::RefractionRendering);
 
-	if (getScene() && getScene()->m_player) // to avoid crash at match end. 
+	if (isLinked())
 	{
 		float diff = (getScene()->m_player->getPosition() - getPosition()).Length();
 		diff = Map(diff, 0.f, 20.f, 0.8f, 1.3f);

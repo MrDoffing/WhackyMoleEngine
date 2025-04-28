@@ -148,7 +148,7 @@ void MineralShard::attemptToClaimForPlayer(I_Player* player, float3 position)
 		return; // already claimed (waiting to be deleted)
 
 	float distanceToPlayer = (position - getPosition()).Length();
-	if (distanceToPlayer < m_grabDistance)
+	if (player->isAlive() && distanceToPlayer < m_grabDistance)
 	{
 		// send event to clients
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Claim, NetworkMessageDestination::Clients);

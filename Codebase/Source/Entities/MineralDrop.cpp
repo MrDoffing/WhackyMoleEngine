@@ -56,7 +56,8 @@ void MineralDrop::_update(double dt)
 				{
 					// Player is close enough to pick up the mineral drop
 					player.giveBagScore((int)m_minerals);
-					playPickupSound();
+					if (Network::getInstance()->getClientId() == player.getClientId()) // is local player
+						playPickupSound();
 					markForDeletion();
 				}
 			}

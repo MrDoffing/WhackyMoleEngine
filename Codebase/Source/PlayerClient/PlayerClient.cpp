@@ -1031,11 +1031,9 @@ void PlayerClient::onDeath()
 	event.dispatch();
 }
 
-void PlayerClient::onRespawn()
+void PlayerClient::onRespawn(float3 position)
 {
-	Scene* scene = SceneItem::getScene();
-	float3 respawnPoint = scene->m_mc->getStructurePoints().at(rand() % scene->m_mc->getStructurePoints().size()).pos;
-	setPosition(respawnPoint);
+	setPosition(position);
 
 	PlayerDeadEvent event;
 	event.dead = false;
@@ -1049,6 +1047,12 @@ void PlayerClient::onRespawn()
 void PlayerClient::onRegenerate(bool isStarting)
 {
 	m_regenerateState = (isStarting ? RegenerateState::Begin : RegenerateState::End);
+}
+
+void PlayerClient::onKnockback(float3 knockback)
+{
+	CharacterController::addForce(knockback);
+	m_knockbackFrictionTimer = m_knockbackNoFrictionTime;
 }
 
 void PlayerClient::dropMinerals()

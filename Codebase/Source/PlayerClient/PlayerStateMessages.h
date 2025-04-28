@@ -5,12 +5,14 @@ enum class PlayerStateMessage {
 	// Setup
 	Initialize,
 	GiveBagScore,
-	Set_BagScore,
-	Set_BankScore,
-	Set_Health,
-	Request_giveBagScore,
-	Request_giveBankScore,
+	SetBagScore,
+	SetBankScore,
+	SetHealth,
+	SetKills,
+	Request_GiveBagScore,
+	Request_GiveBankScore,
 	Request_DealDamage,
+	Request_EarnKill,
 
 	// Player Events
 	OnHealthChanged,

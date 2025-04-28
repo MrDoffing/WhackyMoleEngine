@@ -91,8 +91,9 @@ private:
 	void onBagChanged(int previousBag)  override {}
 	void onBankChanged(int previousBank) override {}
 	void onDeath() override;
-	void onRespawn() override {}
+	void onRespawn(float3 position) override;
 	void onRegenerate(bool isStarting) override {}
+	void onKnockback(float3 knockback) override {}
 
 public:
 	EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health, bool isTeammate);

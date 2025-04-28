@@ -166,8 +166,9 @@ private:
 	void onBagChanged(int previousBag)  override;
 	void onBankChanged(int previousBank) override;
 	void onDeath() override;
-	void onRespawn() override;
+	void onRespawn(float3 position) override;
 	void onRegenerate(bool isStarting) override;
+	void onKnockback(float3 knockback) override;
 
 public:
 	PlayerClient();
