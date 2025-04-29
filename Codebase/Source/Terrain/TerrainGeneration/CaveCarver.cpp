@@ -51,14 +51,16 @@ void CaveCarver::createStructurePoints(std::string str, float3 startPos, float3 
 	{
 		Transformation transform;
 		float speed = 0.8f;
-		float angle = 0.5f;
+		//float angle = 0.5f;
+		float angle = DegreeToRadian(30.f);
 		float radius = 0.4f;	// how large the ball will be later
 	} turtle;
 
 	turtle.transform.setPosition(startPos);
 	turtle.transform.lookTo(dir);
 
-	float angleIncrement = 3.14f * 0.1f;
+	//float angleIncrement = 3.14f * 0.1f;
+	float angleIncrement = DegreeToRadian(15.f);
 	float speedIncrement = 0.1f;
 
 	std::vector<Turtle> turtleStack;
@@ -80,10 +82,10 @@ void CaveCarver::createStructurePoints(std::string str, float3 startPos, float3 
 			turtle.transform.rotateByAxis(float3::Up, -turtle.angle);
 			break;
 		case 'U':
-			turtle.transform.rotateByAxis(float3(1, 0, 0), - turtle.angle);
+			turtle.transform.rotateByAxis(turtle.transform.getRight(), -turtle.angle);
 			break;
 		case 'D':
-			turtle.transform.rotateByAxis(float3(1, 0, 0), turtle.angle);
+			turtle.transform.rotateByAxis(turtle.transform.getRight(), turtle.angle);
 			break;
 		case 'O':
 			turtle.angle += angleIncrement;

@@ -214,12 +214,21 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 		float3(1,boxWallWidth,1),
 		float3(1,1,boxWallWidth),
 	};
+	float3 boxColors[6] = {
+		float3(1,0,0),
+		float3(0,1,0),
+		float3(0,0,1),
+		float3(1,0,0),
+		float3(0,1,0),
+		float3(0,0,1)
+	};
 	float4x4 mcMatrix = m_scene.m_mc->getMatrix();
 	for (size_t i = 0; i < 6; i++)
 	{
 		float3 pos = float3::Transform(float3(0.5f) + boxPositions[i] * 0.5f, mcMatrix);
 		float3 scale = boxScales[i] * m_scene.m_mc->getScale();
 		std::shared_ptr<ImpenetrableBox> box = std::make_shared<ImpenetrableBox>(pos, scale);
+		box->setColor(boxColors[i]);
 		m_scene.addGameObject(box);
 	}
 

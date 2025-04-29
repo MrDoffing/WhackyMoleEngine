@@ -1,0 +1,84 @@
+/*	Alphabet Table
+ ___________________________________	
+| F | Move forward		              |		
+|---|-------------------------------|	
+| R | Yaw clockwise		              |		
+|---|-------------------------------|	
+| L | Yaw counterclockwise          |	
+|---|-------------------------------|	
+| U | Pitch up			                |			
+|---|-------------------------------|	
+| D | Pitch down	                  |		
+|---|-------------------------------|	
+| O | Increase the angle	          |
+|---|-------------------------------|	
+| A | Decrease the angle	          |
+|---|-------------------------------|	
+| B | Step increase		              |		
+|---|-------------------------------|
+| S | Step decrease		              |
+|---|-------------------------------|
+| Z | The tip of a branch	          | [UNUSED]
+|---|-------------------------------|
+| 0 | Stop connecting other branches| [UNUSED]
+|---|-------------------------------|
+|[ ]| Start/End branch              |
+|---|-------------------------------|
+|( )| Start/End Group               |
+|---|-------------------------------|
+|{ }| Start/End Loop Counter        |
+------------------------------------
+Note Feature: Loop Unrolling Example. "(<Expression>){<Loops>}"
+	"(AB){3}" => "ABABAB"
+	"(C(AB){3}){2}" => "CABABABCABAB" // is nestable
+*/
+{
+	"rules": {
+		// Random rotation (360 degrees)
+		"M": [
+			"(R){1}", //30
+			"(R){2}", //60
+			"(R){3}", //90
+			"(R){4}", //120
+			"(R){5}", //150
+			"(R){6}", //180
+			"(R){7}", //210
+			"(R){8}", //240
+			"(R){9}", //270
+			"(R){10}", //300
+			"(R){11}", //330
+			"(R){12}" //360
+		],
+		// A curve
+		"C": [
+			"RFRF",
+			"LFLF",
+			"RFRFRFRF",
+			"LFLFLFLF",
+			"LUFLFLD",
+			"LDFLFLU",
+			"RUFRFRD",
+			"RDFRFRU"
+		],
+		"V": [
+			"FFF",
+			"FF"
+		],
+		// A branching structure that generates a room
+		"Q": [
+			"RRR(FL){8}[(FL){4}F]RRRK", // donut 1
+			"RRR(FL){4}[(FL){8}F]RRRK", // donut 2
+			"FFF[([FFF]R){12}FFF]MFFFK", // circle room
+			"FFF[([FFF]R){12}FFF][MFFFK]MFFFK", // circle room (2 exits)
+			"FFF[([FFF]R){12}FFF]UUUFFFDDD[([FFF]R){12}FFF]MFFFK", // Down dual bed circle room
+			"FFF[([FFF]R){12}FFF][MFFFK]UUUFFFDDD[([FFF]R){12}FFF]MFFFK", // Down dual bed circle room (2 exits)
+			"FFF[([FFF]R){12}FFF]DDDFFFUUU[([FFF]R){12}FFF]MFFFK", // Up dual bed circle room
+			"FFF[([FFF]R){12}FFF][MFFFK]DDDFFFUUU[([FFF]R){12}FFF]MFFFK", // Up dual bed circle room (2 exists)
+			"FFF[([V]R){12}FFF]UUUBFSDDD[M([V]R){8}FFF]UUUBFSDDD[([V]R){12}FFF]UUUBFSDDD[M([V]R){8}FFF]UUUBFSDDD[([V]R){12}FFF]MFFFK" // Thick cylinder with 2 platforms (2 exists)
+		],
+		// branching
+		"K": [
+			"CCCCCCCQ"
+		]
+	}
+}

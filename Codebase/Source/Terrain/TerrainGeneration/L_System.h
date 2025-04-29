@@ -71,7 +71,12 @@ public:
 	void setSentence(std::string axiom);
 	std::string getSentence();
 	void runIteration(int iterations = 1);
+	bool unrollSentence();
 
 	std::string runSentence(std::string axiom, int iterations);
+
+	void readRulesFromJson(std::string path);
+
+	void imgui_rules();
 
 };

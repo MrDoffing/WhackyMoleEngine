@@ -34,3 +34,5 @@ namespace Logger {
 
 #define LOG_ERROR(message) Logger::PrintColoredMessage(__FILE__, __LINE__, message, 4);
 #define LOG_ERROR_CODE(message, errorCode) Logger::PrintColoredErrorCode(__FILE__, __LINE__, message, errorCode, 4);
+
+#define LOG_ASSERT(expr) if (!(expr)) Logger::PrintColoredMessage(__FILE__, __LINE__, "Assert failed: " + std::string(#expr), 4);

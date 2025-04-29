@@ -5,7 +5,7 @@
 class ImpenetrableBox : public GameObject
 {
 private:
-	const float3 m_borderColor = float3(0.18f, 0.15f, 0.15f);
+	float3 m_borderColor = float3(0.18f, 0.15f, 0.15f);
 	DrawableMesh m_mesh;
 
 private:
@@ -14,6 +14,8 @@ private:
 	void createCollisionShape(float3 scale);
 public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
+
+	void setColor(float3 color) { m_mesh.setColor(color); }
 
 	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 

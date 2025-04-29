@@ -315,6 +315,46 @@ void MarchingCubeHandler::_update(double dt)
 	if (!isLinked())
 		return;
 
+	static L_System tmp_ls;
+	if (ImGui::Begin("L_System")) {
+		tmp_ls.imgui_rules();
+		if (ImGui::Button("Gen Basic Rule Set")) {
+			tmp_ls = L_System();
+			tmp_ls.createBasicRuleSet();
+		}
+		if (ImGui::Button("Read From Json")) {
+			tmp_ls.readRulesFromJson("Assets/LSystemRules.json");
+		}
+		static int iterations = 3;
+		ImGui::InputInt("Iterations", &iterations, 1, 5);
+		if (ImGui::Button("Generate")) {
+			generateData_fill();
+
+			//L_System ls;
+			CaveCarver cc;
+
+			// replace with custom rule set
+			//ls.createBasicRuleSet(); 
+
+			const std::string turtleInstructions = tmp_ls.runSentence("K", iterations);
+			const float3 randomCavePos = getPosition() + float3(RandomFloat(0, 1), RandomFloat(0, 0.4f), RandomFloat(0, 1)) * getScale();
+			//const float3 randomCaveDir = float3(RandomFloat(-1.f, 1.f), RandomFloat(-0.1f, 0.1f), RandomFloat(-1.f, 1.f));
+			const float3 randomCaveDir = float3(RandomFloat(-1.f, 1.f), 0.f, RandomFloat(-1.f, 1.f));
+			cc.createStructurePoints(turtleInstructions, randomCavePos, randomCaveDir);
+
+			cc.ajustPointsToTerrain(*this);
+			m_structurePoints = cc.getStructurePoints();
+			cc.carveData(*this);
+
+			// smooth terrain with 4 iterations
+			for (size_t i = 0; i < 4; i++)
+				smoothTerrain();
+
+			runAllMarchingCubes(*Physics::get());
+		}
+	}
+	ImGui::End();
+
 	// DEBUG voronoi terrain coloring
 	//if (ImGui::Begin("Voronoi Coloring")) {
 	//	ImGui::InputInt("NrOfPalettePoints", &m_voronoiColoringParams.nrOfPalettePoints);
@@ -1411,6 +1451,8 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 	CaveCarver cc;
 	std::string str;
 
+	L_System ls_main;
+
 	float sx = getScale().x;
 	float sy = getScale().y;
 	float sz = getScale().z;
@@ -1433,27 +1475,35 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 	m_latestSeed = seed;
 	ls.createBasicRuleSet();
 
-	std::vector<CaveCarver::StructurePoint> newPoints;
+	//std::vector<CaveCarver::StructurePoint> newPoints;
 
-	int nrOfCaves[] = { 10,0,0 };	// caveSize 3,4,5
+	//int nrOfCaves[] = { 10,0,0 };	// caveSize 3,4,5
 
-	if (sx > 21.f)
-	{
-		nrOfCaves[1] += 2;
-	}
-	if (sx > 41.f)
-	{
-		nrOfCaves[2] += 2;
-	}
+	//if (sx > 21.f)
+	//{
+	//	nrOfCaves[1] += 2;
+	//}
+	//if (sx > 41.f)
+	//{
+	//	nrOfCaves[2] += 2;
+	//}
 
-	for (int iCaveSize = 0; iCaveSize < 3; iCaveSize++)
+	//for (int iCaveSize = 0; iCaveSize < 3; iCaveSize++)
+	//{
+	//	for (size_t i = 0; i < nrOfCaves[iCaveSize]; i++)
+	//	{
+	//		str = ls.runSentence("K", iCaveSize + 3);
+	//		float3 pos = getPosition() + float3(RandomFloat(0, 1), RandomFloat(0, 0.4f), RandomFloat(0, 1)) * getScale();
+	//		cc.createStructurePoints(str, pos, float3(RandomFloat(-1.f, 1.f), RandomFloat(-0.1f, 0.1f), RandomFloat(-1.f, 1.f)));
+	//	}
+	//}
+
 	{
-		for (size_t i = 0; i < nrOfCaves[iCaveSize]; i++)
-		{
-			str = ls.runSentence("K", iCaveSize + 3);
-			float3 pos = getPosition() + float3(RandomFloat(0, 1), RandomFloat(0, 0.4f), RandomFloat(0, 1)) * getScale();
-			cc.createStructurePoints(str, pos, float3(RandomFloat(-1.f, 1.f), RandomFloat(-0.1f, 0.1f), RandomFloat(-1.f, 1.f)));
-		}
+		ls_main.readRulesFromJson("Assets/LSystemRules.json");
+		str = ls_main.runSentence("K", 11);
+		float3 mainCavePos = getPosition() + float3(RandomFloat(0, 1), RandomFloat(0, 0.4f), RandomFloat(0, 1)) * getScale();
+		float3 mainCaveDir = float3(RandomFloat(-1.f, 1.f), 0.f, RandomFloat(-1.f, 1.f));
+		cc.createStructurePoints(str, mainCavePos, mainCaveDir);
 	}
 
 	cc.ajustPointsToTerrain(*this);
