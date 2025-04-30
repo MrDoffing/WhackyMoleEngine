@@ -1,5 +1,17 @@
 #include "pch.h"
 #include "MatchmakingManager.h"
+#include "GameplayEvents.h"
+
+void MatchmakingManager::onEvent(const Event* e)
+{
+	EventID id = e->getID();
+	if (StartGameEvent::getEventID() == id) {
+		if (m_state == MatchmakingState::WaitingForMatch) {
+			stopMatchmaking();
+			m_autoRequeue = true; // force to auto enter matchmaking next update cycle
+		}
+	}
+}
 
 GameModeType MatchmakingManager::pickRandomGamemodeFromFilter(const MatchmakingFilterSettings& filter) const
 {
@@ -17,12 +29,12 @@ GameModeType MatchmakingManager::pickRandomGamemodeFromFilter(const MatchmakingF
 
 void MatchmakingManager::setAutoRequeue(bool autoRequeue)
 {
-	m_autoRequeue = autoRequeue;
+	m_autoRequeueEnabled = autoRequeue;
 }
 
 bool MatchmakingManager::getAutoRequeue() const
 {
-	return m_autoRequeue;
+	return m_autoRequeueEnabled;
 }
 
 void MatchmakingManager::setFilterSettings(const MatchmakingFilterSettings& filter)
@@ -58,6 +70,7 @@ void MatchmakingManager::stopMatchmaking()
 	m_lobbyId = k_steamIDNil; // reset lobby id
 	m_state = MatchmakingState::Idle; // reset state
 	m_matchmakingDuration = 0.f; // reset matchmaking duration
+	m_autoRequeue = false; // reset auto requeue
 }
 
 void MatchmakingManager::update(double dt)
@@ -66,7 +79,10 @@ void MatchmakingManager::update(double dt)
 	switch (m_state)
 	{
 	case MatchmakingState::Idle: {
-		// do nothing
+		if (m_autoRequeue) {
+			m_autoRequeue = false;
+			startMatchmaking();
+		}
 		m_matchmakingFeedback = "";
 		break;
 	}
@@ -201,22 +217,6 @@ void MatchmakingManager::update(double dt)
 		}
 		else {
 			m_matchmakingFeedback = "Starting Match";
-			if (lobbyMan.getLobby().getLobbyState() == LobbyState::Setup) {
-				// match is done
-				if (m_autoRequeue) {
-					// reset matchmaking
-					stopMatchmaking();
-					startMatchmaking();
-					if (m_enableDebugging)
-						LOG_MESSAGE("Matchmaking: Resetting matchmaking!");
-				}
-				else {
-					// stop matchmaking
-					stopMatchmaking();
-					if (m_enableDebugging)
-						LOG_MESSAGE("Matchmaking: Stopping matchmaking!");
-				}
-			}
 		}
 		break;
 	}

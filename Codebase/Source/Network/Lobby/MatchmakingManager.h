@@ -1,6 +1,7 @@
 #pragma once
 #include "Network.h"
 #include "LobbyListManager.h"
+#include "EventListener.h"
 
 enum class MatchmakingState
 {
@@ -11,10 +12,11 @@ enum class MatchmakingState
 	WaitingForMatch,
 };
 
-class MatchmakingManager
+class MatchmakingManager : EventListener
 {
 private:
 	const bool m_enableDebugging = true;
+	bool m_autoRequeueEnabled = false;
 	bool m_autoRequeue = false;
 	LobbyListManager m_lobbyListManager;
 	MatchmakingFilterSettings m_filterSettings;
@@ -25,13 +27,16 @@ private:
 
 	float m_matchmakingDuration = 0.f; // seconds in matchmaking
 	float m_waitingForPlayersTimer = 0.f;
-	const float m_waitingForPlayersTimerTimeout = 60.f; // in seconds
+	const float m_waitingForPlayersTimerTimeout = 10.f; // in seconds
+
 
 	MatchmakingState m_state = MatchmakingState::Idle;
 
 	std::string m_matchmakingFeedback;
 
 private:
+
+	void onEvent(const Event* e) override;
 
 	GameModeType pickRandomGamemodeFromFilter(const MatchmakingFilterSettings& filter) const;
 
