@@ -95,9 +95,14 @@ void ShovelTool::_update(double dt)
 	}
 	if (m_state == State::Reflecting) {
 		const std::vector<ECS_Entity*>& objects = getScene()->getECSEntitiesWithComponent<TagInterface_Reflectable>();
-		for (ECS_Entity* object : objects) {
-			TagInterface_Reflectable* objInterface = object->getComponent<TagInterface_Reflectable>();
-			objInterface->onReflect(getPosition(), getScene()->getPlayer().getClientId());
+		for (ECS_Entity* entity : objects) {
+			GameObject* object = entity->getComponent<GameObject>();
+			float dotProduct = getForward().Dot(object->getPosition() - getPosition());
+			float distance = (object->getPosition() - getPosition()).Length();
+			if (distance < 1.f && dotProduct > 0.f) {
+				TagInterface_Reflectable* objInterface = entity->getComponent<TagInterface_Reflectable>();
+				objInterface->onReflect(getPosition(), getScene()->getPlayer().getClientId());
+			}
 		}
 	}
 }
