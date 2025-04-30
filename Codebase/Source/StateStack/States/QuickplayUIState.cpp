@@ -197,22 +197,26 @@ void QuickplayUIState::update(double dt)
 
 	m_modeOption_4ffa->updateInteraction(dt);
 	if (m_modeOption_4ffa->checkMouseClick()) {
-		m_modeOption_4ffa->toggleLocked();
+		if (!m_inMatchmaking)
+			m_modeOption_4ffa->toggleLocked();
 	}
 
 	m_modeOption_8ffa->updateInteraction(dt);
 	if (m_modeOption_8ffa->checkMouseClick()) {
-		m_modeOption_8ffa->toggleLocked();
+		if (!m_inMatchmaking)
+			m_modeOption_8ffa->toggleLocked();
 	}
 
 	m_modeOption_2tms->updateInteraction(dt);
 	if (m_modeOption_2tms->checkMouseClick()) {
-		m_modeOption_2tms->toggleLocked();
+		if (!m_inMatchmaking)
+			m_modeOption_2tms->toggleLocked();
 	}
 
 	m_modeOption_4tms->updateInteraction(dt);
 	if (m_modeOption_4tms->checkMouseClick()) {
-		m_modeOption_4tms->toggleLocked();
+		if (!m_inMatchmaking)
+			m_modeOption_4tms->toggleLocked();
 	}
 
 	if (m_button_matchmake->checkMouseClick()) {
