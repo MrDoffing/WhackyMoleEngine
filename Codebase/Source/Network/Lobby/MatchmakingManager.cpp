@@ -28,6 +28,25 @@ GameModeType MatchmakingManager::pickRandomGamemodeFromFilter(const MatchmakingF
 		return gamemodes[rand() % gamemodes.size()];
 }
 
+std::string MatchmakingManager::toReadableTime(int seconds)
+{
+	int hours = seconds / 3600;
+	int minutes = (seconds % 3600) / 60;
+	int secs = seconds % 60;
+	std::string result;
+	if (hours > 0)
+		result += std::to_string(hours) + "h ";
+	if (minutes > 0)
+		result += std::to_string(minutes) + "m ";
+	if (secs > 0)
+		result += std::to_string(secs) + "s";
+	if (result.empty())
+		result = "0s";
+	if (result.back() == ' ')
+		result.pop_back(); // remove trailing space
+	return result;
+}
+
 void MatchmakingManager::setAutoRequeue(bool autoRequeue)
 {
 	m_autoRequeueEnabled = autoRequeue;
@@ -70,10 +89,10 @@ void MatchmakingManager::stopMatchmaking()
 	lobbyMan.leaveLobby();
 	m_lobbyId = k_steamIDNil; // reset lobby id
 	m_state = MatchmakingState::Idle; // reset state
-	m_matchmakingDuration = 0.f; // reset matchmaking duration
-	m_autoRequeue = false; // reset auto requeue
-	m_receivedStartMatchEvent = false;
 	m_lobbyBlacklist.clear();
+	m_matchmakingDuration = 0.f; // reset matchmaking duration
+	m_autoRequeueTimer = 0.f;
+	m_receivedStartMatchEvent = false;
 }
 
 void MatchmakingManager::update(double dt)
@@ -82,10 +101,6 @@ void MatchmakingManager::update(double dt)
 	switch (m_state)
 	{
 	case MatchmakingState::Idle: {
-		if (m_autoRequeue) {
-			m_autoRequeue = false;
-			startMatchmaking();
-		}
 		m_matchmakingFeedback = "";
 		break;
 	}
@@ -219,9 +234,11 @@ void MatchmakingManager::update(double dt)
 	case MatchmakingState::WaitingForMatch: {
 		if (m_receivedStartMatchEvent) {
 			m_receivedStartMatchEvent = false;
-			stopMatchmaking();
-			if (m_autoRequeueEnabled)
-				m_autoRequeue = true; // force to auto enter matchmaking next update cycle
+			stopMatchmaking(); // reset matchmaking
+			if (m_autoRequeueEnabled) {
+				m_autoRequeueTimer = 0.f; // reset timer
+				m_state = MatchmakingState::AutoRequeue; // go to auto requeue
+			}
 		}
 		else {
 			bool validLobby = lobbyMan.isConnectedToLobby() && lobbyMan.getLobbyStatus() == LobbyStatus::Healthy;
@@ -237,6 +254,20 @@ void MatchmakingManager::update(double dt)
 				m_matchmakingFeedback = "Starting Match";
 			}
 		}
+		break;
+	}
+	case MatchmakingState::AutoRequeue: {
+		m_autoRequeueTimer += (float)dt;
+		if (m_autoRequeueTimer >= m_autoRequeueWaitTime) {
+			m_autoRequeueTimer = 0.f;
+			if (m_enableDebugging)
+				LOG_MESSAGE("Matchmaking: Auto requeuing!");
+			stopMatchmaking();
+			startMatchmaking();
+		}
+		const float remainingTime = m_autoRequeueWaitTime - m_autoRequeueTimer;
+		const int remainingSeconds = (int)floor(remainingTime);
+		m_matchmakingFeedback = "Requeuing in " + toReadableTime(remainingSeconds);
 		break;
 	}
 	}

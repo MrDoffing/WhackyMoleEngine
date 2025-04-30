@@ -10,6 +10,7 @@ enum class MatchmakingState
 	ConnectingToLobby,
 	WaitingForPlayers,
 	WaitingForMatch,
+	AutoRequeue,
 };
 
 class MatchmakingManager : EventListener
@@ -17,7 +18,6 @@ class MatchmakingManager : EventListener
 private:
 	const bool m_enableDebugging = true;
 	bool m_autoRequeueEnabled = false;
-	bool m_autoRequeue = false;
 	LobbyListManager m_lobbyListManager;
 	MatchmakingFilterSettings m_filterSettings;
 
@@ -27,10 +27,12 @@ private:
 
 	float m_matchmakingDuration = 0.f; // seconds in matchmaking
 	float m_waitingForPlayersTimer = 0.f;
-	const float m_waitingForPlayersTimerTimeout = 10.f; // in seconds
+	const float m_waitingForPlayersTimerTimeout = 60.f; // in seconds
 
 	bool m_receivedStartMatchEvent = false;
 
+	float m_autoRequeueTimer = 0.f;
+	const float m_autoRequeueWaitTime = 6.f; // in seconds
 
 	MatchmakingState m_state = MatchmakingState::Idle;
 
@@ -41,6 +43,8 @@ private:
 	void onEvent(const Event* e) override;
 
 	GameModeType pickRandomGamemodeFromFilter(const MatchmakingFilterSettings& filter) const;
+
+	static std::string toReadableTime(int seconds);
 
 public:
 
