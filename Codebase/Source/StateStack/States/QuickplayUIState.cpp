@@ -108,6 +108,7 @@ QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 		shape->setTranslation(125 + 20, 100);
 		m_group->addChild(shape);
 		m_checkbox_autoRequeue = shape;
+		m_checkbox_autoRequeue->setCheckedStatus(m_matchmakingManager.getAutoRequeue());
 	}
 	{ // auto requeue text
 		float2 pos(0, 0);
@@ -234,10 +235,10 @@ void QuickplayUIState::update(double dt)
 			m_matchmakingManager.stopMatchmaking();
 	}
 	if (m_checkbox_autoRequeue->checkIfMouseChecked()) {
-
+		m_matchmakingManager.setAutoRequeue(true);
 	}
 	if (m_checkbox_autoRequeue->checkIfMouseUnchecked()) {
-
+		m_matchmakingManager.setAutoRequeue(false);
 	}
 
 	m_matchmakingManager.update(dt);
