@@ -60,7 +60,6 @@ private:
 	// Movement
 	const float m_velocitySpeed = 7.f;
 	const float m_mass = 100.f;
-	float3 m_startPos;
 	float3 m_pathPosition;
 	float3 m_startDir;
 	float m_flyPathAcc = 0.f;

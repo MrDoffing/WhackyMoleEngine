@@ -109,7 +109,6 @@ void Rocket::InitPhysics()
 
 void Rocket::initParams(float flyPathArcOffset)
 {
-	m_startPos = getPosition();
 	m_pathPosition = getPosition();
 	m_startDir = getForward();
 	m_flyPathArcOffset = flyPathArcOffset;
@@ -133,23 +132,20 @@ void Rocket::updateMovement(double dt)
 {
 	if (isHost()) {
 		// homing towards enemies
-		const std::vector<std::shared_ptr<BotPlayer>>& bots = *getScene()->getGameObjects<BotPlayer>();
-		const std::vector<std::shared_ptr<EnemyPlayer>>& enemies = *getScene()->getGameObjects<EnemyPlayer>();
-		std::vector<GameObject*> candidates;
-		for (size_t i = 0; i < bots.size(); i++)
-			candidates.push_back(bots[i].get());
-		for (size_t i = 0; i < enemies.size(); i++)
-			candidates.push_back(enemies[i].get());
+		const std::vector<std::shared_ptr<PlayerState>>& players = *getScene()->getGameObjects<PlayerState>();
 		// find optimal target
 		float targetScore = 0.f;
 		GameObject* target = nullptr;
-		for (size_t i = 0; i < candidates.size(); i++)
+		for (size_t i = 0; i < players.size(); i++)
 		{
-			GameObject* enemy = candidates[i];
+			PlayerState* player = players[i].get();
+			if (player->getClientId() == m_owner || !player->isAlive())
+				continue;
+			PlayerObject* object = player->getPlayerObject();
 			float3 srcPos = getPosition();
 			float3 srcDir = m_startDir;
 			const float3 feetToBodyOffset(0, 0.22f, 0);
-			float3 trgPos = enemy->getPosition() + feetToBodyOffset;
+			float3 trgPos = object->getPosition() + feetToBodyOffset;
 
 			float3 toTarget = trgPos - srcPos;
 			float targetDist = toTarget.Length();
@@ -161,7 +157,7 @@ void Rocket::updateMovement(double dt)
 					float3 interPos, interDir;
 					if (!getScene()->m_mc->raycast(srcPos, toTarget, targetDist, interPos, interDir)) { // if free path to target
 						targetScore = score;
-						target = enemy;
+						target = object;
 					}
 				}
 			}
@@ -394,7 +390,7 @@ void Rocket::onReflect(float3 sourcePosition, ClientID ownerId)
 		float3 toSource = sourcePosition - getPosition();
 		toSource.Normalize();
 		lookTo(-toSource);
-		initParams(m_flyPathArcOffset); // reset path
+		m_startDir = getForward();
 		// Change owner
 		m_owner = ownerId;
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::ChangeOwner, NetworkMessageDestination::Clients);
