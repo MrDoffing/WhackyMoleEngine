@@ -1,6 +1,20 @@
 #include "pch.h"
 #include "MatchmakingManager.h"
 
+GameModeType MatchmakingManager::pickRandomGamemodeFromFilter(const MatchmakingFilterSettings& filter) const
+{
+	std::vector<GameModeType> gamemodes;
+	for (size_t i = 0; i < (size_t)GameModeType::LENGTH; i++)
+	{
+		if (filter.m_gamemodeFilter.test(i))
+			gamemodes.push_back((GameModeType)i);
+	}
+	if (gamemodes.empty())
+		return GameModeType::None;
+	else
+		return gamemodes[rand() % gamemodes.size()];
+}
+
 void MatchmakingManager::setAutoRequeue(bool autoRequeue)
 {
 	m_autoRequeue = autoRequeue;
@@ -13,7 +27,9 @@ bool MatchmakingManager::getAutoRequeue() const
 
 void MatchmakingManager::setFilterSettings(const MatchmakingFilterSettings& filter)
 {
-	m_filterSettings = filter;
+	bool isValid = filter.m_gamemodeFilter.any() && !filter.m_gamemodeFilter.test((size_t)GameModeType::None);
+	if (isValid)
+		m_filterSettings = filter;
 }
 
 void MatchmakingManager::startMatchmaking()
@@ -95,7 +111,7 @@ void MatchmakingManager::update(double dt)
 				lobbyCreationInfo.name = L"Lobby " + str2wstr(Network::getInstance()->getName());
 				lobbyCreationInfo.isCustom = false;
 				lobbyCreationInfo.isPrivate = false;
-				lobbyCreationInfo.gamemode = GameModeType::FFA8P; // TODO, randomize gamemode based on search filters
+				lobbyCreationInfo.gamemode = pickRandomGamemodeFromFilter(m_filterSettings);
 				lobbyMan.createLobby(lobbyCreationInfo);
 				m_state = MatchmakingState::ConnectingToLobby;
 				if (m_enableDebugging)
@@ -223,4 +239,10 @@ std::string MatchmakingManager::getMatchmakingFeedback() const
 float MatchmakingManager::getMatchmakingDuration() const
 {
 	return m_matchmakingDuration;
+}
+
+MatchmakingManager::~MatchmakingManager()
+{
+	if (m_state != MatchmakingState::Idle)
+		stopMatchmaking();
 }

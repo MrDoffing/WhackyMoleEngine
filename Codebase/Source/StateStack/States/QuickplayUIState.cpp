@@ -154,6 +154,8 @@ void QuickplayUIState::init()
 
 void QuickplayUIState::destruct()
 {
+	if (m_matchmakingManager.getState() != MatchmakingState::Idle)
+		m_matchmakingManager.stopMatchmaking();
 }
 
 void QuickplayUIState::update(double dt)

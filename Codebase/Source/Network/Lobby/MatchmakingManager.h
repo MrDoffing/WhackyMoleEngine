@@ -31,6 +31,10 @@ private:
 
 	std::string m_matchmakingFeedback;
 
+private:
+
+	GameModeType pickRandomGamemodeFromFilter(const MatchmakingFilterSettings& filter) const;
+
 public:
 
 	void setAutoRequeue(bool autoRequeue);
@@ -44,4 +48,6 @@ public:
 	MatchmakingState getState() const;
 	std::string getMatchmakingFeedback() const;
 	float getMatchmakingDuration() const;
+
+	~MatchmakingManager();
 };
