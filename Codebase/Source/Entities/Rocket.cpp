@@ -387,7 +387,7 @@ void Rocket::onReflect(float3 sourcePosition, ClientID ownerId)
 {
 	if (isHost()) {
 		// Reflect the rocket
-		float3 toSource = sourcePosition - getPosition();
+		float3 toSource = sourcePosition - m_pathPosition;
 		toSource.Normalize();
 		lookTo(-toSource);
 		m_startDir = getForward();
