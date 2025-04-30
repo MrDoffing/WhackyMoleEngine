@@ -1,0 +1,226 @@
+#include "pch.h"
+#include "MatchmakingManager.h"
+
+void MatchmakingManager::setAutoRequeue(bool autoRequeue)
+{
+	m_autoRequeue = autoRequeue;
+}
+
+bool MatchmakingManager::getAutoRequeue() const
+{
+	return m_autoRequeue;
+}
+
+void MatchmakingManager::setFilterSettings(const MatchmakingFilterSettings& filter)
+{
+	m_filterSettings = filter;
+}
+
+void MatchmakingManager::startMatchmaking()
+{
+	if (m_state == MatchmakingState::Idle) {
+		if (!m_lobbyListManager.isSearchingForLobbies()) {
+			m_lobbyListManager.addQuickmatchSearchFilters(m_filterSettings);
+			m_lobbyListManager.findLobbies();
+			m_state = MatchmakingState::Searching;
+			if (m_enableDebugging)
+				LOG_MESSAGE("Matchmaking: Searching for lobby!");
+		}
+		else {
+			LOG_WARNING("Already searching for lobbies!");
+		}
+	}
+	else {
+		LOG_WARNING("Matchmaking already started!");
+	}
+}
+
+void MatchmakingManager::stopMatchmaking()
+{
+	LobbyManager& lobbyMan = Network::getInstance()->getLobbyManager();
+	lobbyMan.leaveLobby();
+	m_lobbyId = k_steamIDNil; // reset lobby id
+	m_state = MatchmakingState::Idle; // reset state
+	m_matchmakingDuration = 0.f; // reset matchmaking duration
+}
+
+void MatchmakingManager::update(double dt)
+{
+	LobbyManager& lobbyMan = Network::getInstance()->getLobbyManager();
+	switch (m_state)
+	{
+	case MatchmakingState::Idle: {
+		// do nothing
+		m_matchmakingFeedback = "";
+		break;
+	}
+	case MatchmakingState::Searching: {
+		const bool finishedSearchingForLobbies = !m_lobbyListManager.isSearchingForLobbies();
+		if (finishedSearchingForLobbies) {
+			const std::vector<LobbyInfo>& lobbies = m_lobbyListManager.getLobbies();
+			if (m_enableDebugging) {
+				LOG_MESSAGE("Matchmaking: Logging found lobbies:");
+				for (const LobbyInfo& info : lobbies) {
+					std::string logInfo = " - SteamID: " + std::to_string(info.gameServer.ConvertToUint64());
+					if (std::find(m_lobbyBlacklist.begin(), m_lobbyBlacklist.end(), info.gameServer) != m_lobbyBlacklist.end())
+						logInfo += " (blacklisted)";
+					LOG_MESSAGE(logInfo);
+				}
+				if (lobbies.empty())
+					LOG_MESSAGE(" - No lobbies found!");
+			}
+			// Try to connect to lobby
+			// find best, non blacklisted lobby
+			m_lobbyId = k_steamIDNil; // reset lobby id
+			const LobbyInfo* lobbyInfo = nullptr; // lobby info to connect to
+			for (const LobbyInfo& info : lobbies) {
+				const CLobbyID lobbyId = info.gameServer;
+				if (std::find(m_lobbyBlacklist.begin(), m_lobbyBlacklist.end(), lobbyId) != m_lobbyBlacklist.end())
+					continue; // skip blacklisted lobby
+				lobbyInfo = &info;
+				break;
+			}
+			if (lobbyInfo) {
+				m_lobbyId = lobbyInfo->gameServer;
+				lobbyMan.joinLobby(m_lobbyId);
+				m_state = MatchmakingState::ConnectingToLobby;
+				if (m_enableDebugging)
+					LOG_MESSAGE("Matchmaking: Connecting to lobby!");
+			}
+			else {
+				// Note: Maybe try and search for new lobbies again? (with other filter settings)
+				// didnt find lobby
+				// create a new lobby
+				LobbyCreationInfo lobbyCreationInfo;
+				lobbyCreationInfo.name = L"Lobby " + str2wstr(Network::getInstance()->getName());
+				lobbyCreationInfo.isCustom = false;
+				lobbyCreationInfo.isPrivate = false;
+				lobbyCreationInfo.gamemode = GameModeType::FFA8P; // TODO, randomize gamemode based on search filters
+				lobbyMan.createLobby(lobbyCreationInfo);
+				m_state = MatchmakingState::ConnectingToLobby;
+				if (m_enableDebugging)
+					LOG_MESSAGE("Matchmaking: Didnt find lobby, creating lobby!");
+			}
+		}
+		else {
+			m_matchmakingFeedback = "Searching for lobbies";
+		}
+		break;
+	}
+	case MatchmakingState::ConnectingToLobby: {
+		m_matchmakingFeedback = "Connecting to lobby";
+		const bool finishedConnectingToLobby = lobbyMan.isConnectedToLobby() && lobbyMan.getLobbyStatus() == LobbyStatus::Healthy;
+		if (finishedConnectingToLobby) {
+			m_waitingForPlayersTimer = 0;
+			m_state = MatchmakingState::WaitingForPlayers; // go to waiting for players
+		}
+		else if (lobbyMan.getLobbyStatus() == LobbyStatus::Broken) {
+			// failed to connect to lobby
+			lobbyMan.leaveLobby(); // leave lobby
+			m_lobbyBlacklist.push_back(m_lobbyId); // blacklist lobby
+			m_lobbyId = k_steamIDNil; // reset lobby id
+			m_state = MatchmakingState::Searching; // go back to searching
+			if (m_enableDebugging)
+				LOG_MESSAGE("Matchmaking: invalid lobby, going back to searching!");
+		}
+		break;
+	}
+	case MatchmakingState::WaitingForPlayers: {
+		bool validLobby = lobbyMan.isConnectedToLobby() && lobbyMan.getLobbyStatus() == LobbyStatus::Healthy;
+		if (!validLobby) {
+			lobbyMan.leaveLobby();
+			m_lobbyBlacklist.push_back(m_lobbyId); // blacklist lobby
+			m_lobbyId = k_steamIDNil; // reset lobby id
+			m_state = MatchmakingState::Searching; // go back to searching
+			if (m_enableDebugging)
+				LOG_MESSAGE("Matchmaking: invalid lobby, going back to searching!");
+		}
+		else {
+			const std::vector<LobbyPlayerInfo> players = lobbyMan.getLobby().getLobbyPlayers();
+			int nrOfRealPlayers = 0;
+			std::for_each(players.begin(), players.end(), [&nrOfRealPlayers](const LobbyPlayerInfo& player) {
+				nrOfRealPlayers += player.m_isBot ? 0 : 1;
+				});
+			const LobbySettings& settings = lobbyMan.getLobby().getLobbySettings();
+			const GameModeInfo& gamemodeInfo = GAME_MODE_INFO[(int)settings.gamemode];
+			if (lobbyMan.getLobby().isLobbyOwner()) {
+				// check if lobby is full
+				if (players.size() >= gamemodeInfo.playerCapacity) {
+					// lobby is full, start game
+					lobbyMan.getLobby().requestForceStartGame();
+					m_state = MatchmakingState::WaitingForMatch; // go to waiting for match
+					if (m_enableDebugging)
+						LOG_MESSAGE("Matchmaking: Lobby became full, start match!");
+				}
+				// update waiting timer
+				// start match if timer is up and has more than 1 connected players
+				// - fill empty slots with bots
+				m_waitingForPlayersTimer += (float)dt;
+				if (m_waitingForPlayersTimer >= m_waitingForPlayersTimerTimeout && nrOfRealPlayers >= 2) {
+					// fill empty slotsd with bots
+					const int botsToAdd = gamemodeInfo.playerCapacity - nrOfRealPlayers;
+					for (size_t i = 0; i < botsToAdd; i++)
+						lobbyMan.getLobby().requestBot();
+					// force start game
+					lobbyMan.getLobby().requestForceStartGame();
+					m_state = MatchmakingState::WaitingForMatch; // go to waiting for match
+					if (m_enableDebugging)
+						LOG_MESSAGE("Matchmaking: Lobby timed out, starting match with bots!");
+				}
+			}
+
+			m_matchmakingFeedback = std::string("Waiting for players (") + std::to_string(nrOfRealPlayers) + "/" + std::to_string(gamemodeInfo.playerCapacity) + ")";
+		}
+		break;
+	}
+	case MatchmakingState::WaitingForMatch: {
+		bool validLobby = lobbyMan.isConnectedToLobby() && lobbyMan.getLobbyStatus() == LobbyStatus::Healthy;
+		if (!validLobby) {
+			lobbyMan.leaveLobby();
+			m_lobbyBlacklist.push_back(m_lobbyId); // blacklist lobby
+			m_lobbyId = k_steamIDNil; // reset lobby id
+			m_state = MatchmakingState::Searching; // go back to searching
+			if (m_enableDebugging)
+				LOG_MESSAGE("Matchmaking: invalid lobby, going back to searching!");
+		}
+		else {
+			m_matchmakingFeedback = "Starting Match";
+			if (lobbyMan.getLobby().getLobbyState() == LobbyState::Setup) {
+				// match is done
+				if (m_autoRequeue) {
+					// reset matchmaking
+					stopMatchmaking();
+					startMatchmaking();
+					if (m_enableDebugging)
+						LOG_MESSAGE("Matchmaking: Resetting matchmaking!");
+				}
+				else {
+					// stop matchmaking
+					stopMatchmaking();
+					if (m_enableDebugging)
+						LOG_MESSAGE("Matchmaking: Stopping matchmaking!");
+				}
+			}
+		}
+		break;
+	}
+	}
+	if (m_state != MatchmakingState::Idle) {
+		m_matchmakingDuration += (float)dt;
+	}
+}
+
+MatchmakingState MatchmakingManager::getState() const
+{
+	return m_state;
+}
+
+std::string MatchmakingManager::getMatchmakingFeedback() const
+{
+	return m_matchmakingFeedback;
+}
+
+float MatchmakingManager::getMatchmakingDuration() const
+{
+	return m_matchmakingDuration;
+}

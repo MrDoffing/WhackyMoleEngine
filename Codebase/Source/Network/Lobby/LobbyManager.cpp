@@ -15,6 +15,11 @@ bool LobbyManager::isConnectedToLobby() const
 	return getActive().isInLobby();
 }
 
+LobbyStatus LobbyManager::getLobbyStatus() const
+{
+	return getActive().getStatus();
+}
+
 LobbyType LobbyManager::getType() const
 {
 	return m_type;

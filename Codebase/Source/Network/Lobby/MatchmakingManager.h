@@ -1,0 +1,47 @@
+#pragma once
+#include "Network.h"
+#include "LobbyListManager.h"
+
+enum class MatchmakingState
+{
+	Idle,
+	Searching,
+	ConnectingToLobby,
+	WaitingForPlayers,
+	WaitingForMatch,
+};
+
+class MatchmakingManager
+{
+private:
+	const bool m_enableDebugging = true;
+	bool m_autoRequeue = false;
+	LobbyListManager m_lobbyListManager;
+	MatchmakingFilterSettings m_filterSettings;
+
+	CLobbyID m_lobbyId = k_steamIDNil; // steam lobby id of joined lobby
+
+	std::vector<CLobbyID> m_lobbyBlacklist;
+
+	float m_matchmakingDuration = 0.f; // seconds in matchmaking
+	float m_waitingForPlayersTimer = 0.f;
+	const float m_waitingForPlayersTimerTimeout = 60.f; // in seconds
+
+	MatchmakingState m_state = MatchmakingState::Idle;
+
+	std::string m_matchmakingFeedback;
+
+public:
+
+	void setAutoRequeue(bool autoRequeue);
+	bool getAutoRequeue() const;
+	void setFilterSettings(const MatchmakingFilterSettings& filter);
+	void startMatchmaking();
+	void stopMatchmaking();
+
+	void update(double dt);
+
+	MatchmakingState getState() const;
+	std::string getMatchmakingFeedback() const;
+	float getMatchmakingDuration() const;
+};

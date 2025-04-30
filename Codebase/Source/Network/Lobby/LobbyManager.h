@@ -23,6 +23,7 @@ public:
 	* If an online lobby, then it might take a sec for player to actually connect.
 	*/
 	bool isConnectedToLobby() const;
+	LobbyStatus getLobbyStatus() const;
 	LobbyType getType() const;
 	/*
 	* Returns lobby communication interface.

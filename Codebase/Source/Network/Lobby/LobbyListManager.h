@@ -15,6 +15,8 @@ private:
 
 public:
 
+	void addQuickmatchSearchFilters(MatchmakingFilterSettings filter);
+
 	bool isSearchingForLobbies() const;
 
 	const std::vector<LobbyInfo>& getLobbies() const;

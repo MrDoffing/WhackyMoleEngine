@@ -10,8 +10,8 @@ void Lobby_Online::OnLobbyCreated(LobbyCreated_t* pCallback)
 	switch (pCallback->m_eResult)
 	{
 	case EResult::k_EResultOK:
+		m_lobbyStatus = LobbyStatus::Healthy;
 		LOG_MESSAGE("Lobby created. LobbyId: " + std::to_string(pCallback->m_ulSteamIDLobby));
-		//m_gameServer = std::make_unique<GameServer>();
 		SteamMatchmaking()->SetLobbyGameServer(lobbyId, INADDR_ANY, SERVER_PORT, lobbyId);
 		SteamMatchmaking()->SetLobbyData(lobbyId, "name", wstr2str(m_activeLobbyCreationInfo.name).c_str()); // string
 		SteamMatchmaking()->SetLobbyData(lobbyId, "inMatch", std::to_string(false).c_str()); // bool
@@ -20,30 +20,37 @@ void Lobby_Online::OnLobbyCreated(LobbyCreated_t* pCallback)
 		break;
 	case EResult::k_EResultNoConnection:
 		LOG_WARNING("Failed creating lobby. Returned with failure (No Connection)!");
+		m_lobbyStatus = LobbyStatus::Broken;
 		break;
 	case EResult::k_EResultTimeout:
 		LOG_WARNING("Failed creating lobby. Returned with failure (Timeout)!");
+		m_lobbyStatus = LobbyStatus::Broken;
 		break;
 	case EResult::k_EResultFail:
 		LOG_WARNING("Failed creating lobby. Returned with failure (Fail)!");
+		m_lobbyStatus = LobbyStatus::Broken;
 		break;
 	case EResult::k_EResultAccessDenied:
 		LOG_WARNING("Failed creating lobby. Returned with failure (Denied)!");
+		m_lobbyStatus = LobbyStatus::Broken;
 		break;
 	case EResult::k_EResultLimitExceeded:
 		LOG_WARNING("Failed creating lobby. Returned with failure (Limit Exceeded)!");
+		m_lobbyStatus = LobbyStatus::Broken;
 		break;
 	default:
+		LOG_WARNING("Failed creating lobby. Unhandled result!");
+		m_lobbyStatus = LobbyStatus::Broken;
 		break;
 	}
 }
 
 void Lobby_Online::OnLobbyEnter(LobbyEnter_t* pCallback)
 {
-	//bool isServerHost = (m_gameServer.get() != nullptr);
 	switch (pCallback->m_EChatRoomEnterResponse)
 	{
 	case k_EChatRoomEnterResponseSuccess: {
+		m_lobbyStatus = LobbyStatus::Healthy;
 		m_activeLobbyId = pCallback->m_ulSteamIDLobby;
 
 		LOG_MESSAGE("Entered Lobby. LobbyId: " + std::to_string(m_activeLobbyId.ConvertToUint64()));
@@ -58,27 +65,17 @@ void Lobby_Online::OnLobbyEnter(LobbyEnter_t* pCallback)
 		m_lobbySettings.lockedSettings = !isCustom;
 
 		setupLobbyTeams();
-
-		//if (isServerHost) {
-		//	// Game server aleady created
-		//}
-		//else {
-		//	// Create GameClient
-		//	m_gameClient = std::make_unique<GameClient>();
-		//	// Connect to game server
-		//	CSteamID lobbyOwnerSteamId = SteamMatchmaking()->GetLobbyOwner(m_activeLobbyId);
-		//	m_gameClient->connect(lobbyOwnerSteamId);
-		//}
-
 		updateLobbyMembers();
 
 		break;
 	}
 	case k_EChatRoomEnterResponseError:
 		LOG_WARNING("Failed entering lobby! (ResponseError)");
+		m_lobbyStatus = LobbyStatus::Broken;
 		break;
 	default:
 		LOG_ERROR("Failed entering lobby. LobbyEnter_t callback returned invalid enter response!");
+		m_lobbyStatus = LobbyStatus::Broken;
 		break;
 	}
 }
@@ -654,6 +651,9 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 				SteamMatchmaking()->SetLobbyJoinable(m_activeLobbyId, false);
 			}
 			Network::getInstance()->networkInitiate();
+
+			// reset send message switch
+			m_sentMessage_connect = false;
 		}
 		break;
 	}
@@ -795,9 +795,12 @@ void Lobby_Online::message_abortCountdown()
 
 void Lobby_Online::message_connect()
 {
-	DataStream msg;
-	msg << ChatMessageType::Connect;
-	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
+	if (!m_sentMessage_connect) {
+		m_sentMessage_connect = true;
+		DataStream msg;
+		msg << ChatMessageType::Connect;
+		SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
+	}
 }
 
 void Lobby_Online::message_startGame()
@@ -881,6 +884,11 @@ void Lobby_Online::setLobbySettings(const LobbySettings& settings)
 bool Lobby_Online::isInLobby() const
 {
 	return m_activeLobbyId != k_steamIDNil;
+}
+
+LobbyStatus Lobby_Online::getStatus() const
+{
+	return m_lobbyStatus;
 }
 
 std::vector<LobbyPlayerInfo> Lobby_Online::getLobbyPlayers() const
@@ -976,6 +984,12 @@ void Lobby_Online::update(double dt)
 			}
 		}
 	}
+}
+
+void Lobby_Online::requestForceStartGame()
+{
+	if (isLobbyOwner())
+		message_connect();
 }
 
 void Lobby_Online::requestTeam(int teamIndex)

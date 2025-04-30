@@ -16,6 +16,7 @@ public:
 
 	/* Public Lobby Messages */
 
+	virtual void requestForceStartGame() = 0; // only lobby owner can call this
 	virtual void requestTeam(int teamIndex) = 0;
 	virtual void requestColor(TeamVariables::ColorType color) = 0;
 	virtual void requestReadyState(bool readyState) = 0;

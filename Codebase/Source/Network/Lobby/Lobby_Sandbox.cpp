@@ -90,6 +90,11 @@ bool Lobby_Sandbox::isInLobby() const
 	return m_lobbyCreated;
 }
 
+LobbyStatus Lobby_Sandbox::getStatus() const
+{
+	return LobbyStatus::Healthy;
+}
+
 std::vector<LobbyPlayerInfo> Lobby_Sandbox::getLobbyPlayers() const
 {
 	std::vector<LobbyPlayerInfo> players;

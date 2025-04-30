@@ -69,6 +69,18 @@ void LobbyListManager::extractLobbyInfo(CSteamID lobbyId, LobbyInfo& lobbyInfo) 
 	extractLobbyData(lobbyId, lobbyInfo.dataDictionary.data);
 }
 
+void LobbyListManager::addQuickmatchSearchFilters(MatchmakingFilterSettings filter)
+{
+	SteamMatchmaking()->AddRequestLobbyListNumericalFilter("isCustom", false, ELobbyComparison::k_ELobbyComparisonEqual); // ignore custom lobbies
+	for (size_t i = 0; i < filter.m_gamemodeFilter.count(); i++)
+	{
+		bool bit = filter.m_gamemodeFilter[i];
+		if (!bit) {
+			SteamMatchmaking()->AddRequestLobbyListNumericalFilter("gamemode", i, ELobbyComparison::k_ELobbyComparisonNotEqual); // ignore gamemode
+		}
+	}
+}
+
 bool LobbyListManager::isSearchingForLobbies() const
 {
 	return m_callResultLobbyMatchList.IsActive();

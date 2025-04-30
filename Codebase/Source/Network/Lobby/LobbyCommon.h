@@ -137,6 +137,9 @@ inline DataStream& operator >>(DataStream& packet, LobbyCreationInfo& data)
 	return packet;
 }
 
+struct MatchmakingFilterSettings {
+	std::bitset<(size_t)GameModeType::LENGTH> m_gamemodeFilter; // true bit represents desired gamemode to search for
+};
 
 struct DataPair {
 	std::string key;

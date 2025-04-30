@@ -36,6 +36,7 @@ public:
 private:
 
 	/* Lobby */
+	LobbyStatus m_lobbyStatus = LobbyStatus::Healthy;
 	std::string m_lobbyName;
 	LobbyState m_lobbyState = LobbyState::Setup;
 	const float m_countdownTimerDuration = 4.f;
@@ -56,6 +57,7 @@ private:
 
 	LobbySettings m_lobbySettings;
 	bool m_sentMessage_startGame = false; // ensures only one message is sent until received.
+	bool m_sentMessage_connect = false; // ensures only one message is sent until received.
 
 	STEAM_CALLBACK(Lobby_Online, OnPersonaStateChange, PersonaStateChange_t);
 	STEAM_CALLBACK(Lobby_Online, OnLobbyChatMsg, LobbyChatMsg_t);
@@ -104,6 +106,7 @@ public:
 	CSteamID getLobbyOwner() const override;
 	bool isLobbyOwner() const override;
 	bool isInLobby() const override;
+	LobbyStatus getStatus() const override;
 	std::vector<LobbyPlayerInfo> getLobbyPlayers() const override;
 	LobbyPlayerInfo* getLobbyPlayer(CSteamID steamId) override;
 	std::vector<LobbyTeamInfo> getLobbyTeams() const override;
@@ -116,6 +119,7 @@ public:
 
 	/* Public Lobby Messages */
 
+	void requestForceStartGame() override;
 	void requestTeam(int teamIndex) override;
 	void requestColor(TeamVariables::ColorType color) override;
 	void requestReadyState(bool readyState) override;

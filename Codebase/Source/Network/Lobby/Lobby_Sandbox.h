@@ -25,6 +25,7 @@ public:
 	CSteamID getLobbyOwner() const override;
 	bool isLobbyOwner() const override;
 	bool isInLobby() const override;
+	LobbyStatus getStatus() const override;
 	std::vector<LobbyPlayerInfo> getLobbyPlayers() const override;
 	LobbyPlayerInfo* getLobbyPlayer(CSteamID steamId) override;
 	std::vector<LobbyTeamInfo> getLobbyTeams() const override;
@@ -37,6 +38,7 @@ public:
 
 	/* Public Lobby Messages */
 
+	void requestForceStartGame() override {}
 	void requestTeam(int teamIndex) override {}
 	void requestColor(TeamVariables::ColorType color) override {}
 	void requestReadyState(bool readyState) override {}
