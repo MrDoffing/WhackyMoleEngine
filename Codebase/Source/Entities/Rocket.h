@@ -6,14 +6,17 @@
 #include "ParticleSystem.h"
 #include "NetworkUtility.h"
 #include "PointLight.h"
+#include "ECS_Components.h"
 
-class Rocket : public GameObject 
+class Rocket : public GameObject, public TagInterface_Reflectable
 {
 private:
 	enum class InternalMessage {
 		Init,
 		Transform,
-		Explode
+		Explode,
+		Reflect,
+		ChangeOwner,
 	};
 
 	bool m_isInitialized = false;
@@ -92,6 +95,8 @@ private:
 	void onCollision(GameObject* object) override;
 
 	float3 calcLocalPath(float t) const;
+
+	void onReflect(float3 sourcePosition, ClientID ownerId) override;
 
 public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;

@@ -33,6 +33,19 @@ void Rocket::onInternalMessage(int type, DataStream& message)
 		explode();
 		break;
 	}
+	case InternalMessage::Reflect: {
+		float3 sourcePosition;
+		ClientID ownerId;
+		message >> sourcePosition >> ownerId;
+		onReflect(sourcePosition, ownerId);
+		break;
+	}
+	case InternalMessage::ChangeOwner: {
+		ClientID clientId;
+		message >> clientId;
+		m_owner = clientId;
+		break;
+	}
 	}
 }
 
@@ -57,7 +70,7 @@ void Rocket::_update(double dt)
 		}
 	}
 	else {
-		
+
 	}
 
 	// Movement
@@ -100,6 +113,7 @@ void Rocket::initParams(float flyPathArcOffset)
 	m_pathPosition = getPosition();
 	m_startDir = getForward();
 	m_flyPathArcOffset = flyPathArcOffset;
+	m_flyPathAcc = 0.f;
 
 	m_light.setIntensity(m_lightIntensity);
 	m_light.setColor(m_lightColor);
@@ -373,6 +387,27 @@ float3 Rocket::calcLocalPath(float t) const
 	return localPos;
 }
 
+void Rocket::onReflect(float3 sourcePosition, ClientID ownerId)
+{
+	if (isHost()) {
+		// Reflect the rocket
+		float3 toSource = sourcePosition - getPosition();
+		toSource.Normalize();
+		lookTo(-toSource);
+		initParams(m_flyPathArcOffset); // reset path
+		// Change owner
+		m_owner = ownerId;
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::ChangeOwner, NetworkMessageDestination::Clients);
+		msg << m_owner;
+		msg.send();
+	}
+	else {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Reflect, NetworkMessageDestination::Host);
+		msg << sourcePosition << ownerId;
+		msg.send();
+	}
+}
+
 DirectX::BoundingBox Rocket::getLocalBoundingBox() const
 {
 	return DirectX::BoundingBox();
@@ -399,6 +434,8 @@ void Rocket::init(ClientID clientIdOwner)
 
 Rocket::Rocket() : GameObject(Identifier::GetClassID<Rocket>(), PhysicsType::Kinematic)
 {
+	ECS_Entity::addComponent<TagInterface_Reflectable>(static_cast<TagInterface_Reflectable*>(this));
+
 	InitPhysics();
 
 	m_mesh.load(m_meshName);

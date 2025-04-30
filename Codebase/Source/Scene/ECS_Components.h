@@ -1,4 +1,5 @@
 #pragma once
+#include "ClientID.h"
 
 class TagInterface_Health {
 private:
@@ -19,4 +20,9 @@ public:
 			onDeath();
 		}
 	}
+};
+
+class TagInterface_Reflectable {
+public:
+	virtual void onReflect(float3 sourcePosition, ClientID ownerId) = 0;
 };

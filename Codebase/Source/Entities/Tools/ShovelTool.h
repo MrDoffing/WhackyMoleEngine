@@ -8,7 +8,8 @@ class ShovelTool : public MeleeTool
 private:
 	enum class State {
 		Idle,
-		Digging
+		Digging,
+		Reflecting,
 	};
 	enum class AnimationId {
 		Hit,
@@ -21,6 +22,7 @@ private:
 	AnimationId m_animId = AnimationId::Idle;
 
 	bool m_digActionPressed = false;
+	bool m_reflectActionPressed = false;
 	DrawableAnimation m_animation;
 	float m_hitThresholdForAnimation = 10.f / 60.f; // hit is on 10:th frame. Animation is 60 hz.
 

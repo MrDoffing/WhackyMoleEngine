@@ -2,6 +2,7 @@
 #include "ShovelTool.h"
 #include "Scene.h"
 #include "Controls.h"
+#include "ECS_Components.h"
 
 void ShovelTool::_draw(const float4x4& matrix)
 {
@@ -31,6 +32,11 @@ void ShovelTool::_update(double dt)
 			setAnimation(canReachTerrain ? AnimationId::Dig : AnimationId::Hit);
 			getScene()->getPlayer().triggerDigAnim(1.f / (50.f / 60));
 		}
+		else if (m_reflectActionPressed) {
+			setState(State::Reflecting);
+			setAnimation(AnimationId::Hit);
+			getScene()->getPlayer().triggerDigAnim(1.f / (50.f / 60));
+		}
 		else if (!m_animation.isOngoing()) {
 			setAnimation(AnimationId::Idle);
 		}
@@ -39,6 +45,18 @@ void ShovelTool::_update(double dt)
 		if (!m_animation.isOngoing()) {
 			if (m_digActionPressed) {
 				setAnimation(canReachTerrain ? AnimationId::Dig : AnimationId::Hit);
+				getScene()->getPlayer().triggerDigAnim(1.f / (50.f / 60));
+			}
+			else {
+				setState(State::Idle);
+				setAnimation(AnimationId::Idle);
+			}
+		}
+		break;
+	case State::Reflecting:
+		if (!m_animation.isOngoing()) {
+			if (m_reflectActionPressed) {
+				setAnimation(AnimationId::Hit);
 				getScene()->getPlayer().triggerDigAnim(1.f / (50.f / 60));
 			}
 			else {
@@ -75,6 +93,13 @@ void ShovelTool::_update(double dt)
 			}
 		}
 	}
+	if (m_state == State::Reflecting) {
+		const std::vector<ECS_Entity*>& objects = getScene()->getECSEntitiesWithComponent<TagInterface_Reflectable>();
+		for (ECS_Entity* object : objects) {
+			TagInterface_Reflectable* objInterface = object->getComponent<TagInterface_Reflectable>();
+			objInterface->onReflect(getPosition(), getScene()->getPlayer().getClientId());
+		}
+	}
 }
 
 bool ShovelTool::canReachTerrain() const
@@ -109,6 +134,7 @@ void ShovelTool::onUnequipped()
 	setState(State::Idle);
 	setAnimation(AnimationId::Idle);
 	m_digActionPressed = false;
+	m_reflectActionPressed = false;
 }
 
 bool ShovelTool::isActive() const
@@ -119,6 +145,7 @@ bool ShovelTool::isActive() const
 void ShovelTool::updateInteraction(double dt)
 {
 	m_digActionPressed = (Controls::controlDown(Controls::PRIMARY) && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE);
+	m_reflectActionPressed = (Controls::controlDown(Controls::SECONDARY) && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE);
 }
 
 void ShovelTool::reset()
