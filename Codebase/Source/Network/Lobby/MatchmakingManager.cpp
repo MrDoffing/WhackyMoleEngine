@@ -73,6 +73,7 @@ void MatchmakingManager::stopMatchmaking()
 	m_matchmakingDuration = 0.f; // reset matchmaking duration
 	m_autoRequeue = false; // reset auto requeue
 	m_receivedStartMatchEvent = false;
+	m_lobbyBlacklist.clear();
 }
 
 void MatchmakingManager::update(double dt)
@@ -222,17 +223,19 @@ void MatchmakingManager::update(double dt)
 			if (m_autoRequeueEnabled)
 				m_autoRequeue = true; // force to auto enter matchmaking next update cycle
 		}
-		bool validLobby = lobbyMan.isConnectedToLobby() && lobbyMan.getLobbyStatus() == LobbyStatus::Healthy;
-		if (!validLobby) {
-			lobbyMan.leaveLobby();
-			m_lobbyBlacklist.push_back(m_lobbyId); // blacklist lobby
-			m_lobbyId = k_steamIDNil; // reset lobby id
-			m_state = MatchmakingState::Searching; // go back to searching
-			if (m_enableDebugging)
-				LOG_MESSAGE("Matchmaking: invalid lobby, going back to searching!");
-		}
 		else {
-			m_matchmakingFeedback = "Starting Match";
+			bool validLobby = lobbyMan.isConnectedToLobby() && lobbyMan.getLobbyStatus() == LobbyStatus::Healthy;
+			if (!validLobby) {
+				lobbyMan.leaveLobby();
+				m_lobbyBlacklist.push_back(m_lobbyId); // blacklist lobby
+				m_lobbyId = k_steamIDNil; // reset lobby id
+				m_state = MatchmakingState::Searching; // go back to searching
+				if (m_enableDebugging)
+					LOG_MESSAGE("Matchmaking: invalid lobby, going back to searching!");
+			}
+			else {
+				m_matchmakingFeedback = "Starting Match";
+			}
 		}
 		break;
 	}
