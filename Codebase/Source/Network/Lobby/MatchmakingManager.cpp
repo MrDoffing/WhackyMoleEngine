@@ -202,12 +202,26 @@ void MatchmakingManager::update(double dt)
 						LOG_MESSAGE("Matchmaking: Lobby timed out, starting match with bots!");
 				}
 			}
+			else {
+				// is not lobby owner
+				if (lobbyMan.getLobby().getLobbyState() == LobbyState::Connecting) {
+					m_state = MatchmakingState::WaitingForMatch; // go to waiting for match
+					if (m_enableDebugging)
+						LOG_MESSAGE("Matchmaking: Connecting to match!");
+				}
+			}
 
 			m_matchmakingFeedback = std::string("Waiting for players (") + std::to_string(nrOfRealPlayers) + "/" + std::to_string(gamemodeInfo.playerCapacity) + ")";
 		}
 		break;
 	}
 	case MatchmakingState::WaitingForMatch: {
+		if (m_receivedStartMatchEvent) {
+			m_receivedStartMatchEvent = false;
+			stopMatchmaking();
+			if (m_autoRequeueEnabled)
+				m_autoRequeue = true; // force to auto enter matchmaking next update cycle
+		}
 		bool validLobby = lobbyMan.isConnectedToLobby() && lobbyMan.getLobbyStatus() == LobbyStatus::Healthy;
 		if (!validLobby) {
 			lobbyMan.leaveLobby();
@@ -219,12 +233,6 @@ void MatchmakingManager::update(double dt)
 		}
 		else {
 			m_matchmakingFeedback = "Starting Match";
-			if (m_receivedStartMatchEvent) {
-				m_receivedStartMatchEvent = false;
-				stopMatchmaking();
-				if (m_autoRequeueEnabled)
-					m_autoRequeue = true; // force to auto enter matchmaking next update cycle
-			}
 		}
 		break;
 	}
