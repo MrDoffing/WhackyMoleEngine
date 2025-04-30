@@ -7,8 +7,9 @@ void MatchmakingManager::onEvent(const Event* e)
 	EventID id = e->getID();
 	if (StartGameEvent::getEventID() == id) {
 		if (m_state == MatchmakingState::WaitingForMatch) {
-			stopMatchmaking();
-			m_autoRequeue = true; // force to auto enter matchmaking next update cycle
+			if (m_enableDebugging)
+				LOG_MESSAGE("Matchmaking: Starting Game!");
+			m_receivedStartMatchEvent = true;
 		}
 	}
 }
@@ -71,6 +72,7 @@ void MatchmakingManager::stopMatchmaking()
 	m_state = MatchmakingState::Idle; // reset state
 	m_matchmakingDuration = 0.f; // reset matchmaking duration
 	m_autoRequeue = false; // reset auto requeue
+	m_receivedStartMatchEvent = false;
 }
 
 void MatchmakingManager::update(double dt)
@@ -217,6 +219,12 @@ void MatchmakingManager::update(double dt)
 		}
 		else {
 			m_matchmakingFeedback = "Starting Match";
+			if (m_receivedStartMatchEvent) {
+				m_receivedStartMatchEvent = false;
+				stopMatchmaking();
+				if (m_autoRequeueEnabled)
+					m_autoRequeue = true; // force to auto enter matchmaking next update cycle
+			}
 		}
 		break;
 	}
@@ -239,6 +247,11 @@ std::string MatchmakingManager::getMatchmakingFeedback() const
 float MatchmakingManager::getMatchmakingDuration() const
 {
 	return m_matchmakingDuration;
+}
+
+MatchmakingManager::MatchmakingManager()
+{
+	EventListener::attach<StartGameEvent>();
 }
 
 MatchmakingManager::~MatchmakingManager()

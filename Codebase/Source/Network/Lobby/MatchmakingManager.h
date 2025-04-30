@@ -29,6 +29,8 @@ private:
 	float m_waitingForPlayersTimer = 0.f;
 	const float m_waitingForPlayersTimerTimeout = 10.f; // in seconds
 
+	bool m_receivedStartMatchEvent = false;
+
 
 	MatchmakingState m_state = MatchmakingState::Idle;
 
@@ -54,5 +56,6 @@ public:
 	std::string getMatchmakingFeedback() const;
 	float getMatchmakingDuration() const;
 
+	MatchmakingManager();
 	~MatchmakingManager();
 };
