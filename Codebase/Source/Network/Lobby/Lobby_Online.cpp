@@ -17,6 +17,7 @@ void Lobby_Online::OnLobbyCreated(LobbyCreated_t* pCallback)
 		SteamMatchmaking()->SetLobbyData(lobbyId, "inMatch", std::to_string(false).c_str()); // bool
 		SteamMatchmaking()->SetLobbyData(lobbyId, "gamemode", std::to_string((int)m_activeLobbyCreationInfo.gamemode).c_str()); // int
 		SteamMatchmaking()->SetLobbyData(lobbyId, "isCustom", std::to_string((int)m_activeLobbyCreationInfo.isCustom).c_str()); // bool
+		SteamMatchmaking()->SetLobbyData(lobbyId, "isLockedSettings", std::to_string((int)m_activeLobbyCreationInfo.isLockedSettings).c_str()); // bool
 		break;
 	case EResult::k_EResultNoConnection:
 		LOG_WARNING("Failed creating lobby. Returned with failure (No Connection)!");
@@ -56,13 +57,11 @@ void Lobby_Online::OnLobbyEnter(LobbyEnter_t* pCallback)
 		LOG_MESSAGE("Entered Lobby. LobbyId: " + std::to_string(m_activeLobbyId.ConvertToUint64()));
 
 		// Fetch lobby properties
-		m_lobbySettings.playerCapacity = SteamMatchmaking()->GetLobbyMemberLimit(m_activeLobbyId);
-
 		DataDictionary lobbyDataDict = ExtractLobbyData(m_activeLobbyId);
 		m_lobbyName = lobbyDataDict.getValueFromKey("name");
 		m_lobbySettings.gamemode = (GameModeType)lobbyDataDict.getValueFromKey_asInt("gamemode"); // GameModeType
-		bool isCustom = lobbyDataDict.getValueFromKey_asBool("isCustom");
-		m_lobbySettings.lockedSettings = !isCustom;
+		m_isCustom = lobbyDataDict.getValueFromKey_asBool("isCustom");
+		m_isLockedSettings = lobbyDataDict.getValueFromKey_asBool("isCustom");
 
 		setupLobbyTeams();
 		updateLobbyMembers();
@@ -684,8 +683,7 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 			SteamMatchmaking()->SetLobbyData(m_activeLobbyId, "inMatch", std::to_string(false).c_str()); // bool
 			// Note: Custom lobbies will return to lobby when match is over but quickplay/matchmaking will not return.
 			//		 Player's matchmaking shall not accidently join an ended game.
-			bool isCustomLobby = !m_lobbySettings.lockedSettings; // only custom lobbies have unlocked settings
-			if (isCustomLobby)
+			if (m_isCustom)
 				SteamMatchmaking()->SetLobbyJoinable(m_activeLobbyId, true); 
 		}
 
@@ -867,7 +865,7 @@ const LobbySettings& Lobby_Online::getLobbySettings() const
 
 void Lobby_Online::setLobbySettings(const LobbySettings& settings)
 {
-	if (!settings.lockedSettings) {
+	if (!m_isLockedSettings) {
 		GameModeInfo gamemodeInfo = GAME_MODE_INFO[(uint8_t)settings.gamemode];
 		size_t numberOfPlayers = getLobbyPlayers().size();
 		bool validSettings = (settings.gamemode != GameModeType::None && numberOfPlayers <= gamemodeInfo.playerCapacity);
@@ -910,7 +908,8 @@ void Lobby_Online::createLobby(const LobbyCreationInfo& lobbyCreationInfo)
 {
 	m_activeLobbyCreationInfo = lobbyCreationInfo;
 	ELobbyType lobbyType = (lobbyCreationInfo.isPrivate ? ELobbyType::k_ELobbyTypePrivate : ELobbyType::k_ELobbyTypePublic);
-	SteamAPICall_t call = SteamMatchmaking()->CreateLobby(lobbyType, (int)lobbyCreationInfo.playerCapacity);
+	GameModeInfo gamemodeInfo = GAME_MODE_INFO[(size_t)lobbyCreationInfo.gamemode];
+	SteamAPICall_t call = SteamMatchmaking()->CreateLobby(lobbyType, (int)gamemodeInfo.playerCapacity);
 }
 
 void Lobby_Online::joinLobby(CLobbyID lobbyId)

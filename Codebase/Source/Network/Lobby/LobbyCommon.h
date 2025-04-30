@@ -16,7 +16,6 @@ enum LobbyState {
 
 struct LobbySettings
 {
-	bool lockedSettings = false;
 	int gameTime = 10;
 	int pointsGoal = 100;	//Default value only used for sandbox, gets overwritten everywhere else.
 	int wormCount = 1;
@@ -26,13 +25,11 @@ struct LobbySettings
 	int powerUpFrequency = 30;
 	uint32_t seed = rand();
 	GameModeType gamemode = GameModeType::FFA8P;
-	size_t playerCapacity = 0;
 	bool isTeams() const { return gamemode == GameModeType::Teams2 || gamemode == GameModeType::Teams4; }
 };
 //--lobbySettings
 inline DataStream& operator << (DataStream& packet, const LobbySettings& data)
 {
-	packet << data.lockedSettings;
 	packet << data.gameTime;
 	packet << data.pointsGoal;
 	packet << data.wormCount;
@@ -46,7 +43,6 @@ inline DataStream& operator << (DataStream& packet, const LobbySettings& data)
 }
 inline DataStream& operator >>(DataStream& packet, LobbySettings& data)
 {
-	packet >> data.lockedSettings;
 	packet >> data.gameTime;
 	packet >> data.pointsGoal;
 	packet >> data.wormCount;
@@ -61,8 +57,7 @@ inline DataStream& operator >>(DataStream& packet, LobbySettings& data)
 inline bool operator!=(const LobbySettings& left, const LobbySettings& right)
 {
 	bool different = false;
-	if (left.lockedSettings != right.lockedSettings ||
-		left.gameTime != right.gameTime ||
+	if (left.gameTime != right.gameTime ||
 		left.mapsize != right.mapsize ||
 		left.hotSpotFrequency != right.hotSpotFrequency ||
 		left.powerUpFrequency != right.powerUpFrequency ||
@@ -111,26 +106,26 @@ inline DataStream& operator >>(DataStream& packet, LobbyBotInfo& data)
 struct LobbyCreationInfo
 {
 	std::wstring name = L"Lobby";
-	size_t playerCapacity = 8;
 	bool isPrivate = false;
-	bool isCustom = true;
+	bool isCustom = true; // quickmatch(matchmaking) or custom match
+	bool isLockedSettings = true;
 	GameModeType gamemode = GameModeType::FFA8P;
 };
 inline DataStream& operator << (DataStream& packet, const LobbyCreationInfo& data)
 {
 	packet << data.name;
-	packet << data.playerCapacity;
 	packet << data.isPrivate;
 	packet << data.isCustom;
+	packet << data.isLockedSettings;
 	packet << (uint8_t)data.gamemode;
 	return packet;
 }
 inline DataStream& operator >>(DataStream& packet, LobbyCreationInfo& data)
 {
 	packet >> data.name;
-	packet >> data.playerCapacity;
 	packet >> data.isPrivate;
 	packet >> data.isCustom;
+	packet >> data.isLockedSettings;
 	uint8_t gamemode;
 	packet >> gamemode;
 	data.gamemode = (GameModeType)gamemode;

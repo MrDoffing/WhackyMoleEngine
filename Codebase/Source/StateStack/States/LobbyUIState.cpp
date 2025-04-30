@@ -1504,8 +1504,9 @@ void LobbyUIState::update(double dt)
 		m_setupTabSection->setTranslation(pos);
 	}
 
-	bool openSettings = !incomingLobbySettings.lockedSettings;
-	if (openSettings) {
+	//bool lockedSettings = !incomingLobbySettings.lockedSettings;
+	bool lockedSettings = false; // not retrievable currently
+	if (!lockedSettings) {
 		// settings open
 		float2 size(160, 30 + 20);
 		m_setupTabButton->setGridPosition(GridPosition(float2(), size, HorAlign::Left, VerAlign::Center));

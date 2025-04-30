@@ -63,8 +63,8 @@ void LobbyManager::createLobby_Sandbox()
 	lobbyCreationInfo.gamemode = GameModeType::FFA8P;
 	lobbyCreationInfo.isCustom = false;
 	lobbyCreationInfo.isPrivate = true;
+	lobbyCreationInfo.isLockedSettings = false;
 	lobbyCreationInfo.name = L"Local Lobby";
-	lobbyCreationInfo.playerCapacity = 1;
 
 	m_type = LobbyType::Sandbox;
 	getActive().createLobby(lobbyCreationInfo);

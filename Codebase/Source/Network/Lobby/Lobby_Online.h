@@ -44,6 +44,8 @@ private:
 	SteamAPICall_t m_steamCall_joinLobby = k_uAPICallInvalid;
 	static const uint64 INVALID_LOBBY_ID = 0u;
 	LobbyCreationInfo m_activeLobbyCreationInfo;
+	bool m_isCustom = true;
+	bool m_isLockedSettings = false;
 	CLobbyID m_activeLobbyId = k_steamIDNil; // steam lobby id of joined lobby
 	STEAM_CALLBACK(Lobby_Online, OnLobbyCreated, LobbyCreated_t);
 	STEAM_CALLBACK(Lobby_Online, OnLobbyEnter, LobbyEnter_t);

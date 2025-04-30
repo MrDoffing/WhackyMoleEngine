@@ -9,9 +9,7 @@ void Lobby_Sandbox::createLobby(const LobbyCreationInfo& lobbyCreationInfo)
 
 	// Setup settings
 	LobbySettings settings;
-	settings.lockedSettings = !lobbyCreationInfo.isCustom;
 	settings.gamemode = lobbyCreationInfo.gamemode;
-	settings.playerCapacity = lobbyCreationInfo.playerCapacity;
 	m_lobbySettings = settings;
 
 	// Setup lobby teams

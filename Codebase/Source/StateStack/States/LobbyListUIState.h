@@ -40,9 +40,8 @@ private:
 	LobbyCreationInfo m_lobbyCreationInfo;
 	std::shared_ptr<WindowPanel> m_lobbyCreationSection;
 	std::shared_ptr<Input> m_lobbyCreation_name;
-	std::shared_ptr<IntegerStepper> m_lobbyCreation_playerCapacity;
 	std::shared_ptr<Checkbox> m_lobbyCreation_visibility;
-	std::shared_ptr<Checkbox> m_lobbyCreation_customSettings;
+	std::shared_ptr<Checkbox> m_lobbyCreation_lockedSettings;
 	const std::wstring GAMEMODE_TYPE_STRING[(uint8_t)GameModeType::LENGTH] = {
 		L"None",
 		L"FFA 4P",
@@ -63,7 +62,6 @@ private:
 	};
 	struct LobbyFilter {
 		std::wstring nameSearch;
-		bool showCustom = true;
 		bool showOpen = false;
 		GameModeType gamemode = GameModeType::None; // None means to show all
 	};
@@ -71,7 +69,6 @@ private:
 	bool m_lobbyFilterSettingsUpdated = false;
 	std::shared_ptr<WindowPanel> m_lobbyFilterSection;
 	std::shared_ptr<Input> m_lobbyFilter_nameSearch;
-	std::shared_ptr<Checkbox> m_lobbyFilter_showCustom;
 	std::shared_ptr<Checkbox> m_lobbyFilter_showOpen;
 	std::shared_ptr<DropDownSelection> m_lobbyFilter_gamemodes;
 	
