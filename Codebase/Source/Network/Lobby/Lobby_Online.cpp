@@ -682,7 +682,11 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 
 		if (isLobbyOwner()) {
 			SteamMatchmaking()->SetLobbyData(m_activeLobbyId, "inMatch", std::to_string(false).c_str()); // bool
-			SteamMatchmaking()->SetLobbyJoinable(m_activeLobbyId, true);
+			// Note: Custom lobbies will return to lobby when match is over but quickplay/matchmaking will not return.
+			//		 Player's matchmaking shall not accidently join an ended game.
+			bool isCustomLobby = !m_lobbySettings.lockedSettings; // only custom lobbies have unlocked settings
+			if (isCustomLobby)
+				SteamMatchmaking()->SetLobbyJoinable(m_activeLobbyId, true); 
 		}
 
 		break;
