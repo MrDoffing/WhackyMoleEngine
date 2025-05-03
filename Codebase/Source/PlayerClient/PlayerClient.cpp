@@ -720,10 +720,11 @@ void PlayerClient::_update(double dt)
 		}
 
 		desiredThirdPersonCamPos = float3::Transform(desiredThirdPersonCamPos, camera.getViewMatrix());
-		if (desiredThirdPersonCamPos.Length() > maxThirdPersonCamOffset.Length())
-			desiredThirdPersonCamPos = maxThirdPersonCamOffset;
 
 		currentThirdPersonCamOffset += (desiredThirdPersonCamPos - currentThirdPersonCamOffset) * cameraSpeed * (float)dt;
+		if (currentThirdPersonCamOffset.Length() > desiredThirdPersonCamPos.Length())
+			currentThirdPersonCamOffset = desiredThirdPersonCamPos;
+
 		float3 worldThirdPersonCamPos = float3::Transform(currentThirdPersonCamOffset, camera.getViewMatrix().Invert());
 
 		thirdPersonCam.setPosition(worldThirdPersonCamPos);
