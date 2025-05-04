@@ -582,7 +582,7 @@ void SceneManager::createCave()
 	if (isLobbyOwner) {
 		// Create worms
 		size_t playerCount = players.size();
-		size_t wormCount = lobbySettings.wormCount * playerCount;
+		size_t wormCount = lobbySettings.wormCount;
 		createWorms(wormCount);
 
 		// Create bots

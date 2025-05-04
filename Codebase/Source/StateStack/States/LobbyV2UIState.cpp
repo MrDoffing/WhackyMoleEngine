@@ -1468,7 +1468,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								const float textPadding = 50.f;
 								const float2 size(500.f - textPadding - 100.f, 50.f);
 								std::shared_ptr<UISlider> node = std::make_shared<UISlider>(GridPosition(float2(itemRect.right - 25.f - textPadding, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
-								node->setRange(0, 5);
+								node->setRange(0, 10);
 								itemGroup->addChild(node);
 								m_settingsTab.larryCount = node;
 							}

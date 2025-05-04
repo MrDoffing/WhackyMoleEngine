@@ -19,7 +19,7 @@ struct LobbySettings
 	bool lockedSettings = false;
 	int gameTime = 10;
 	int pointsGoal = 100;	//Default value only used for sandbox, gets overwritten everywhere else.
-	int wormCount = 1;
+	int wormCount = 3;
 	int mineralDensity = 12;
 	float mapsize = 20;
 	int hotSpotFrequency = 60;
