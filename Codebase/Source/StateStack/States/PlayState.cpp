@@ -246,12 +246,15 @@ void PlayState::onEvent(const Event* e)
 		//Determine who is the winner
 		ClientID winner = CLIENT_ID_NULL;
 		ServerToClient::ScoreBoardEntry winner_entry;
+		ServerToClient::ScoreBoardEntry client_entry;
 		for (size_t i = 0; i < Network::getInstance()->m_scoreBoard.size(); i++)
 		{
 			bool isBetter = false;
 			const ServerToClient::ScoreBoardEntry& player_entry = Network::getInstance()->m_scoreBoard[i];
 			if (player_entry.id == CLIENT_ID_NULL)
 				continue;
+			if (player_entry.id == Network::getInstance()->getClientId())
+				client_entry = player_entry;
 			if (winner == CLIENT_ID_NULL) {
 				isBetter = true;
 			}
@@ -284,6 +287,10 @@ void PlayState::onEvent(const Event* e)
 
 		bool isWinner = (winner == Network::getInstance()->getClientId());
 		m_gameWonText->setText(isWinner ? "VICTORY" : "DEFEAT");
+
+		//Log match info to file
+		if (!m_matchLogged)
+			logMatchInfo(client_entry);
 	}
 	else if (SupplyLoadoutQuickViewEvent::getEventID() == id) {
 		const SupplyLoadoutQuickViewEvent* data = static_cast<const SupplyLoadoutQuickViewEvent*>(e);
@@ -291,6 +298,7 @@ void PlayState::onEvent(const Event* e)
 	}
 	else if (StartMatchEvent::getEventID() == id) {
 		m_matchStarted = true;
+		m_matchLogged = false;
 	}
 }
 
@@ -390,6 +398,75 @@ void PlayState::addControlWidget(std::wstring svgIcon, Controls::ControlFunction
 
 	m_controlWidgets.push_back(widget);
 	m_controlWidgetGroup->addChild(widget);
+}
+
+void PlayState::logMatchInfo(ServerToClient::ScoreBoardEntry playerResults)
+{
+	std::ofstream file("matchLog.txt", std::ios_base::app);
+	if (file.is_open())
+	{
+		time_t timestamp;
+		time(&timestamp);
+		file << ctime(&timestamp);
+		
+		file << "Name: " << Network::getInstance()->getName();
+		file << "\nBank score: " << std::to_string(playerResults.bankedScore);
+		file << "\nInventory score: " << std::to_string(playerResults.inventoryScore);
+		file << "\nKills: " << std::to_string(playerResults.kills);
+		file << "\nDeaths: " << std::to_string(playerResults.deaths);
+
+		PlayerLoadoutInfo loadout = Network::getInstance()->getPlayerLoadoutInfo();
+		file << "\n";
+		switch (loadout.m_explosionToolType)
+		{
+		case ExplosionToolType::Dynamite:
+			file << "Explosion tool: Dynamite";
+			break;
+		case ExplosionToolType::RocketLauncher:
+			file << "Explosion tool: Rocket";
+			break;
+		case ExplosionToolType::DetonableSticky:
+			file << "Explosion tool: Detonable";
+			break;
+		case ExplosionToolType::MagneticBomb:
+			file << "Explosion tool: Magnetic";
+			break;
+		}
+		file << "\n";
+		switch (loadout.m_meleeToolType)
+		{
+		case MeleeToolType::Pickaxe:
+			file << "Melee tool: Pickaxe";
+			break;
+		case MeleeToolType::Shovel:
+			file << "Melee tool: Shovel";
+			break;
+		case MeleeToolType::Drill:
+			file << "Melee tool: Drill";
+			break;
+		}
+		file << "\n";
+		switch (loadout.m_movementToolType)
+		{
+		case MovementToolType::Grapple:
+			file << "Movement tool: Grapple";
+			break;
+		case MovementToolType::Jetpack:
+			file << "Movement tool: Jetpack";
+			break;
+		case MovementToolType::RocketJump:
+			file << "Movement tool: RocketJump";
+			break;
+		}
+		file << "\n--------------------------------------------------------\n";
+		file.close();
+
+		m_matchLogged = true;
+	}
+	else
+	{
+		ErrorLogger::logWarning("Failed to open match log file");
+	}
 }
 
 PlayState::PlayState() : StateItem("PlayState")

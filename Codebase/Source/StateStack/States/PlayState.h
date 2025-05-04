@@ -185,6 +185,9 @@ private:
 
 	void addControlWidget(std::wstring svgIcon, Controls::ControlFunction function);
 
+	bool m_matchLogged = false;
+	void logMatchInfo(ServerToClient::ScoreBoardEntry playerResults);
+
 public:
 	PlayState();
 	~PlayState();
