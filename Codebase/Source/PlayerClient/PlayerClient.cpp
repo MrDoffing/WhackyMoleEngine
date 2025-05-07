@@ -696,35 +696,20 @@ void PlayerClient::_update(double dt)
 
 		const float3 aliveThirdPersonCamOffset(0.25f, 0.2f, -0.8f);
 		const float3 deadThirdPersonCamOffset(0.0f, 0.0f, -1.5f);
-		const float animationTime = 1.0f;
+		const float cameraSpeed = 5.0f;
 
-		static float currentTime = 0.f;
-		static float3 currentThirdPersonCamOffset = aliveThirdPersonCamOffset;
-		static float thirdPersonCamLookAtDist = 10.f;
-		static float intersectionOffset = 0.1f;
+		float3 maxThirdPersonCamOffset = aliveThirdPersonCamOffset;
+		float thirdPersonCamLookAtDist = 10.f;
+		float intersectionOffset = 0.1f;
 
-		if (isAlive())
+		static float3 currentThirdPersonCamOffset = maxThirdPersonCamOffset;
+
+		if (!isAlive())
 		{
-			currentTime = 0.0f;
-			currentThirdPersonCamOffset = aliveThirdPersonCamOffset;
-		}
-		else
-		{
-			currentTime += (float)dt;
-			if (currentTime > animationTime)
-				currentTime = animationTime;
-
-			currentThirdPersonCamOffset = Lerp<float3>(aliveThirdPersonCamOffset, deadThirdPersonCamOffset, currentTime / animationTime);
+			maxThirdPersonCamOffset = deadThirdPersonCamOffset;
 		}
 
-		//if (ImGui::Begin("Third Person Debug")) {
-		//	ImGui::DragFloat3("Offset", &thirdPersonCamOffset.x, 0.01f);
-		//	ImGui::SliderFloat("LookAtDist", &thirdPersonCamLookAtDist, 0.01f, 100.f);
-		//	ImGui::SliderFloat("IntersectionOffset", &intersectionOffset, 0.01f, 1.f);
-		//}
-		//ImGui::End();
-
-		float3 desiredThirdPersonCamPos = float3::Transform(currentThirdPersonCamOffset, camera.getViewMatrix().Invert());
+		float3 desiredThirdPersonCamPos = float3::Transform(maxThirdPersonCamOffset, camera.getViewMatrix().Invert());
 
 		float3 rayDir = (desiredThirdPersonCamPos - camera.getPosition());
 		float rayDist = rayDir.Length();
@@ -734,7 +719,15 @@ void PlayerClient::_update(double dt)
 			desiredThirdPersonCamPos = intersectionPos - rayDir * intersectionOffset;
 		}
 
-		thirdPersonCam.setPosition(desiredThirdPersonCamPos);
+		desiredThirdPersonCamPos = float3::Transform(desiredThirdPersonCamPos, camera.getViewMatrix());
+
+		currentThirdPersonCamOffset += (desiredThirdPersonCamPos - currentThirdPersonCamOffset) * cameraSpeed * (float)dt;
+		if (currentThirdPersonCamOffset.Length() > desiredThirdPersonCamPos.Length())
+			currentThirdPersonCamOffset = desiredThirdPersonCamPos;
+
+		float3 worldThirdPersonCamPos = float3::Transform(currentThirdPersonCamOffset, camera.getViewMatrix().Invert());
+
+		thirdPersonCam.setPosition(worldThirdPersonCamPos);
 		thirdPersonCam.lookAt(camera.getPosition() + camera.getForward() * thirdPersonCamLookAtDist);
 
 		if (IO::keyPressed(DirectX::Keyboard::K)) {
