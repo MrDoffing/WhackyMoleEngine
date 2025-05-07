@@ -174,7 +174,8 @@ public:
 	PlayerClient();
 	~PlayerClient();
 
-	void triggerDigAnim(float speed);
+	void triggerDigAnim(NetShared::AnimationEvent::AnimationType anim, float speed, RightArmAnimMode mode = RightArmAnimMode::Single);
+	void resetDigAnim();
 	DrawableAnimation& getAnimatedCharacter() { return m_animated_character; }
 
 	DirectX::BoundingBox getLocalBoundingBox() const override;

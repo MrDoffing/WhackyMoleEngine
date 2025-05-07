@@ -63,9 +63,15 @@ PlayerClient::~PlayerClient()
 {
 }
 
-void PlayerClient::triggerDigAnim(float speed)
+void PlayerClient::triggerDigAnim(NetShared::AnimationEvent::AnimationType anim, float speed, RightArmAnimMode mode)
 {
-	m_animated_character.setRightArmAnimation(NetShared::AnimationEvent::Dig, speed);
+	m_animated_character.setRightArmMode(mode);
+	m_animated_character.setRightArmAnimation(anim, speed);
+}
+
+void PlayerClient::resetDigAnim()
+{
+	m_animated_character.resetRightArmAnimation();
 }
 
 void PlayerClient::_draw(const float4x4& matrix)

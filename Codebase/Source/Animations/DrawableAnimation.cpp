@@ -253,11 +253,24 @@ void DrawableAnimation::update(double dt)
 				std::vector<Keyframe>& mixKeyframes = m_mixAnimation->getKeyframes(); // get the keyframes of the mix animation
 				if (m_mixAnimationTime >= mixKeyframes[20].timestamp) //Check if the mix animation has ended
 				{
-					//Reset mix animation to null
-					m_mixAnimation = nullptr;
-					m_mixAnimationTime = 0.f;
-					m_mixKeyframeIndex = 0;
-					//setNextAnimation(m_currentAnimation->getId(), 1.0f);
+					switch (m_rightArmMode)
+					{
+					case Single: {
+						//Reset mix animation to null
+						m_mixAnimation = nullptr;
+						m_mixAnimationTime = 0.f;
+						m_mixKeyframeIndex = 0;
+					} break;
+					case Looping: {
+						if (m_mixAnimationTime > mixKeyframes[20].timestamp)
+							m_mixAnimationTime -= mixKeyframes[20].timestamp;
+						else if (m_mixAnimationTime < mixKeyframes.front().timestamp)
+							m_mixAnimationTime += mixKeyframes[20].timestamp;
+					} break;
+					case Freeze: {
+						m_mixAnimationTime = Clamp(m_mixAnimationTime, 0.f, mixKeyframes[20].timestamp);
+					} break;
+					}
 				}
 
 				if (m_mixAnimation != nullptr)
@@ -667,6 +680,18 @@ void DrawableAnimation::setRightArmAnimation(int animId, float speed)
 	m_mixAnimationTime = 0.f;
 	m_mixKeyframeIndex = 0;
 	m_mixSpeed = speed;
+}
+
+void DrawableAnimation::setRightArmMode(RightArmAnimMode mode)
+{
+	m_rightArmMode = mode;
+}
+
+void DrawableAnimation::resetRightArmAnimation()
+{
+	m_mixAnimation = nullptr;
+	m_mixAnimationTime = 0.f;
+	m_mixKeyframeIndex = 0;
 }
 
 void DrawableAnimation::setAnimationOnBone(int boneIndex, int animationIndex)

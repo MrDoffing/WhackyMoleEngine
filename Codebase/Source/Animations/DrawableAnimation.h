@@ -4,6 +4,12 @@
 #include "PipelineState.h"
 #include "Outline.h"
 
+enum RightArmAnimMode {
+	Single,
+	Looping,
+	Freeze
+};
+
 class DrawableAnimation : public DrawableObject
 {
 public:
@@ -33,6 +39,7 @@ private:
 	float m_currentFrameTime = 0.f;
 	Keyframe m_lastResult; 
 	bool m_looping = false; // doesnt work for player specific implementation
+	RightArmAnimMode m_rightArmMode = RightArmAnimMode::Single; // doesnt work for player specific implementation
 
 	std::vector<Keyframe> m_currentKeyframes;
 
@@ -107,6 +114,8 @@ public:
 	float getFrameTime() const;
 
 	void setRightArmAnimation(int animId, float speed);
+	void setRightArmMode(RightArmAnimMode mode);
+	void resetRightArmAnimation();
 
 	void setAnimationOnBone(int boneIndex, int animationIndex);
 	std::shared_ptr<OutlineRequest> getOutline();
