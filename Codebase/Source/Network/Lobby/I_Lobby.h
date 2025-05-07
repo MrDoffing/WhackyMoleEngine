@@ -6,7 +6,12 @@ class I_Lobby : public I_LobbyCom
 {
 public:
 
-	CSteamID getSteamId() const { return SteamUser()->GetSteamID(); }
+	CSteamID getSteamId() const {
+		if (SteamUser())
+			return SteamUser()->GetSteamID();
+		else
+			return k_steamIDNil;
+	}
 
 	virtual bool isInLobby() const = 0;
 

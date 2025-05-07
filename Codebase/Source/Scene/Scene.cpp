@@ -160,7 +160,7 @@ std::shared_ptr<GameObject> Scene::createObjectFromNetworkClass(NetworkClass net
 	case NetworkClass::NOT_Hotspot:
 		obj = std::make_shared<MineralHotspot>();
 		break;
-	case NetworkClass::NOT_Mineral :
+	case NetworkClass::NOT_Mineral:
 		obj = std::make_shared<Mineral>();
 		break;
 	case NetworkClass::NOT_Decoration:
@@ -399,6 +399,21 @@ void Scene::imgui_properties()
 		for (size_t i = 0; i < Taggable::Tag::NrOfTags; i++)
 			ImGui::Text("Ref[%i]: %i", i, m_gameObjects_tagReference[i]->size());
 		ImGui::TreePop();
+	}
+}
+
+void Scene::imgui_cheatSheet()
+{
+	const std::vector<std::shared_ptr<PlayerState>>& playerStates = *this->getGameObjects<PlayerState>();
+	for (std::shared_ptr<PlayerState> state : playerStates) {
+		const ImVec4 imColor = ImVec4(state->getData().teamColor.x, state->getData().teamColor.y, state->getData().teamColor.z, 1.f);
+		ImGui::PushStyleColor(ImGuiCol_Text, imColor);
+		const bool treeOpen = ImGui::TreeNode(static_cast<const void*>(state.get()), wstr2str(state->getData().name).c_str());
+		ImGui::PopStyleColor();
+		if (treeOpen) {
+			state->imgui_cheatSheet();
+			ImGui::TreePop();
+		}
 	}
 }
 

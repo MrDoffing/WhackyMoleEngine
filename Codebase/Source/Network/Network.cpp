@@ -23,7 +23,10 @@ Network* Network::getInstance()
 
 std::string Network::getName() const
 {
-	return std::string(SteamFriends()->GetPersonaName());
+	if (SteamFriends())
+		return std::string(SteamFriends()->GetPersonaName());
+	else
+		return "Local Player";
 }
 
 void Network::networkInitiate()
@@ -185,7 +188,10 @@ ClientID Network::getClientId() const
 
 CSteamID Network::getSteamId() const
 {
-	return SteamUser()->GetSteamID();
+	if (SteamUser())
+		return SteamUser()->GetSteamID();
+	else 
+		return k_steamIDNil;
 }
 
 NetworkID Network::generateNetworkId()

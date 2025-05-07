@@ -821,6 +821,9 @@ void Lobby_Online::message_reset()
 
 void Lobby_Online::onEvent(const Event* e)
 {
+	if (!isInLobby())
+		return; // only handle event if lobby is active.
+
 	EventID id = e->getID();
 	if (GameOverEvent::getEventID() == id)
 	{

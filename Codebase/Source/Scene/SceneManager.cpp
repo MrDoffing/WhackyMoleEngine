@@ -433,6 +433,7 @@ void SceneManager::update(double dt)
 
 #if DEV_MODE
 	static bool showSceneProperties = false;
+	static bool showCheatSheetProperties = false;
 	static bool showReverbSettings = false;
 	static bool showTerrainFlow = false;
 	static bool showBotMenu = false;
@@ -445,6 +446,7 @@ void SceneManager::update(double dt)
 			if (ImGui::BeginMenu("Scene"))
 			{
 				ImGui::Checkbox("Show Scene Properties", &showSceneProperties);
+				ImGui::Checkbox("Show Cheat Sheet Properties", &showCheatSheetProperties);
 				ImGui::Checkbox("Show Reverb Settings", &showReverbSettings);
 				ImGui::Checkbox("Show Terrain flow settings", &showTerrainFlow);
 				ImGui::Checkbox("Show Bot settings", &showBotMenu);
@@ -459,6 +461,12 @@ void SceneManager::update(double dt)
 	{
 		if (ImGui::Begin("Scene properties", &showSceneProperties, ImGuiWindowFlags_AlwaysAutoResize))
 			m_scene.imgui_properties();
+		ImGui::End();
+	}
+	if (showCheatSheetProperties)
+	{
+		if (ImGui::Begin("Cheat sheet properties", &showCheatSheetProperties, ImGuiWindowFlags_AlwaysAutoResize))
+			m_scene.imgui_cheatSheet();
 		ImGui::End();
 	}
 	if (showReverbSettings)
