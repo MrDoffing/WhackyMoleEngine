@@ -581,7 +581,7 @@ PlayerInformation::PlayerInformation(GridPosition position) noexcept
 	this->updateSVG();
 }
 
-void PlayerInformation::updateInformation(ClientID id, int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color, int ping)
+void PlayerInformation::updateLeaderboard(ClientID id, int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color, int ping)
 {
 	for (int i = 0; i < m_scoreBoardInfo.size(); i++)
 	{

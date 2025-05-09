@@ -84,7 +84,7 @@ public:
 	PlayerInformation(GridPosition position) noexcept;
 	virtual ~PlayerInformation() = default;
 
-	void updateInformation(ClientID id, int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color, int ping);
+	void updateLeaderboard(ClientID id, int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color, int ping);
 	
 	void createNewEntry(ClientID id, int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color, int ping);
 	void clearEntries();

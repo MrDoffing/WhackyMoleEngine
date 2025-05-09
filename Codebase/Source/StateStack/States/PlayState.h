@@ -12,6 +12,7 @@
 #include "Cooldown.h"
 #include "Healthbar.h"
 #include "PlayerInformation.h"
+#include "GameInformation.h"
 #include "HotSpotEventNotice.h"
 #include "ThreadedResource.h"
 #include "PowerupSlots.h"
@@ -23,6 +24,10 @@
 class PlayState : public StateItem, public EventListener
 {
 private:
+	//TEST
+	std::shared_ptr<Image> HUDTest;
+	//TEST
+
 	//SceneManager m_sceneManager;
 	ThreadedResource<SceneManagerLoader> m_sceneManager;
 	bool m_loaded = false;
@@ -35,7 +40,8 @@ private:
 	std::unique_ptr<ScannerUI> m_scannerUI;
 
 	std::unique_ptr<Killfeed> m_killfeed;
-	std::unique_ptr<PlayerInformation> m_playerInformation;
+	//std::unique_ptr<PlayerInformation> m_playerInformation;
+	std::unique_ptr<GameInformation> m_leaderboard;
 
 	std::shared_ptr<PauseMenu> m_pauseMenu;
 	bool m_inPauseMenu = false;

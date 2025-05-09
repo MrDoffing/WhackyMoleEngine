@@ -61,4 +61,8 @@
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_MagneticField.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_MagneticField.hlsl" />
   </ItemGroup>
+  <ItemGroup>
+    <Image Include="Assets\UI\Images\MineralMadnessHUD.png" />
+    <Image Include="Assets\UI\Images\MineralMadnessHUD2.png" />
+  </ItemGroup>
 </Project>

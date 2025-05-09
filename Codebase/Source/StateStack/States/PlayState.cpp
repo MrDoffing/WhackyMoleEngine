@@ -79,7 +79,8 @@ void PlayState::onEvent(const Event* e)
 			teamColor = TeamVariables::getTeamColor(infoIter->m_playerColor);
 
 		if (lobbyCom.getLobbySettings().isTeams())
-			m_playerInformation->updateInformation(CLIENT_ID_NULL, 0, name, inventory, deposit, teamColor.m_color, 0);
+			m_leaderboard->updateLeaderboard(CLIENT_ID_NULL, 0, name, inventory, deposit, teamColor.m_color, 0);
+			//m_playerInformation->updateInformation(CLIENT_ID_NULL, 0, name, inventory, deposit, teamColor.m_color, 0);
 
 		m_objectiveText->setText(L"Deposit  " + std::to_wstring(lobbyCom.getLobbySettings().pointsGoal - v->mineralBank) + L" minerals");
 	}
@@ -147,7 +148,8 @@ void PlayState::onEvent(const Event* e)
 	{
 		const DropAmountEvent* v = static_cast<const DropAmountEvent*>(e);
 
-		m_playerInformation->inventoryChange(v->minerals, 1.0f);
+		//m_playerInformation->inventoryChange(v->minerals, 1.0f);
+		m_leaderboard->bagChange(v->minerals, 1.0f);
 	}
 	else if (BombCooldownEvent::getEventID() == id)
 	{
@@ -497,6 +499,9 @@ PlayState::PlayState() : StateItem("PlayState")
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
+	// UI TEST
+	HUDTest = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"MineralMadnessHUD.png");
+
 	// UI
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
 	std::shared_ptr<TextFormat> textBodyFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
@@ -567,11 +572,17 @@ PlayState::PlayState() : StateItem("PlayState")
 	addControlWidget(L"weapon_switch_icon.svg", Controls::INTERACT);
 
 	// Bottom left corner of the HUD
-	m_playerInformation = std::make_unique<PlayerInformation>(GridPosition(float2::Zero, float2(300, 100), HorAlign::Left, VerAlign::Bottom));
-	m_playerInformation->setTranslation(screenSize * float2(24.f, 1080.f - 24.f) / float2(1920.f, 1080.f));
+	//m_playerInformation = std::make_unique<PlayerInformation>(GridPosition(float2::Zero, float2(300, 100), HorAlign::Left, VerAlign::Bottom));
+	//m_playerInformation->setTranslation(screenSize * float2(24.f, 1080.f - 24.f) / float2(1920.f, 1080.f));
 	//m_playerInformation->setTranslation(screenSize * 0.5f);
-	m_playerInformation->setSkew(0.0f, -5.0f);
-	m_playerInformation->setIsRootParent(true);
+	//m_playerInformation->setSkew(0.0f, -5.0f);
+	//m_playerInformation->setIsRootParent(true);
+
+	// Leaderboard at the bottom left corner of the HUD
+	m_leaderboard = std::make_unique<GameInformation>(GridPosition(float2::Zero, float2(300, 100), HorAlign::Left, VerAlign::Bottom));
+	m_leaderboard->setTranslation(screenSize* float2(24.f, 1080.f - 24.f) / float2(1920.f, 1080.f));
+	m_leaderboard->setSkew(0.0f, -2.5f);
+	m_leaderboard->setIsRootParent(true);
 
 	// Top of the HUD
 	m_topGroupHUD = std::make_shared<UIGroup>();
@@ -793,7 +804,7 @@ void PlayState::update(double dt)
 
 		const bool isTeams = lobbyCom.getLobbySettings().isTeams();
 
-		Profiler::start("Update scoreboard");
+		Profiler::start("Update leaderboard");
 		const std::vector<ServerToClient::ScoreBoardEntry> scoreboardEntries = MatchState::getScoreBoardEntries(scene);
 		std::vector<ServerToClient::ScoreBoardData> playerStats;
 		for (const auto& entry : scoreboardEntries) {
@@ -831,9 +842,9 @@ void PlayState::update(double dt)
 		else
 			sortedStatsGroupedByTeam[0] = sortedStats;
 
-		//Update info in scoreboard
+		//Update info in leaderboard
 		const std::vector<LobbyTeamInfo> lobbyTeams = lobbyCom.getLobbyTeams();
-		int entryIndex = 0;
+		int leaderboardPosition = 0;
 		int colorIndex = 0;
 		for (int iTeam = 0; iTeam < sortedStatsGroupedByTeam.size(); iTeam++)
 		{
@@ -850,18 +861,18 @@ void PlayState::update(double dt)
 			{
 				std::wstring teamName = lobbyTeams[iTeam].m_teamName;
 				TeamVariables::ColorType teamColor = lobbyTeams[iTeam].m_teamColor;
-				if (entryIndex < m_scoreBoard.size())
+				if (leaderboardPosition < m_scoreBoard.size())
 				{
-					m_scoreBoard.at(entryIndex).text->setText(teamName);
+					m_scoreBoard.at(leaderboardPosition).text->setText(teamName);
 				}
 				else
 				{
-					createNewEntry(entryIndex, teamName, true);
+					createNewEntry(leaderboardPosition, teamName, true);
 
-					m_scoreBoard.at(entryIndex).background->setColor(TeamVariables::getTeamColor(teamColor).m_color);
+					m_scoreBoard.at(leaderboardPosition).background->setColor(TeamVariables::getTeamColor(teamColor).m_color);
 				}
 
-				entryIndex++;
+				leaderboardPosition++;
 			}
 
 			//Display players + stats
@@ -882,38 +893,42 @@ void PlayState::update(double dt)
 				std::wstring deposit = std::to_wstring(playerScoreboard.bank);
 				int ping = (int)std::ceil(playerScoreboard.ping);
 
-				if (entryIndex < m_scoreBoard.size())
+				//Update leaderboard UI
+				if (leaderboardPosition < m_scoreBoard.size())
 				{
-					m_scoreBoard.at(entryIndex).text->setText(stats);
-					m_scoreBoard.at(entryIndex).background->setColor(color.m_color);
+					m_scoreBoard.at(leaderboardPosition).text->setText(stats);
+					m_scoreBoard.at(leaderboardPosition).background->setColor(color.m_color);
 
 					if (!isTeams)
-						m_playerInformation->updateInformation(id, entryIndex, name, inventory, deposit, color.m_color, ping);
+						m_leaderboard->updateLeaderboard(id, leaderboardPosition, name, inventory, deposit, color.m_color, ping);
+						//m_playerInformation->updateInformation(id, entryIndex, name, inventory, deposit, color.m_color, ping);
 				}
 				else
 				{
-					createNewEntry(entryIndex, stats, false);
+					createNewEntry(leaderboardPosition, stats, false);
 
 					if (!isTeams)
-						m_playerInformation->createNewEntry(id, entryIndex, name, inventory, deposit, color.m_color, ping);
+						m_leaderboard->createPlayerEntry(id, leaderboardPosition, name, inventory, deposit, color.m_color, ping);
+						//m_playerInformation->createNewEntry(id, leaderboardPosition, name, inventory, deposit, color.m_color, ping);
 				}
 
-				entryIndex++;
+				leaderboardPosition++;
 				colorIndex++;
 			}
 		}
 
 		//If m_scoreBoard.size() > entryIndex -> someone has left the game -> clear vectors for next Update()
-		if (m_scoreBoard.size() > entryIndex)
+		if (m_scoreBoard.size() > leaderboardPosition)
 		{
 			m_scoreBoard.clear();
 
 			if (!isTeams)
-				m_playerInformation->clearEntries();
+				m_leaderboard->clearEntries();
+				//m_playerInformation->clearEntries();
 		}
 
-		m_playerInformation->setSkew(0.0f, -5.0f);
-		m_playerInformation->update(dt);
+		m_leaderboard->update(dt);
+		//m_playerInformation->update(dt);
 		Profiler::stop();
 
 		// Should the damage flash be rendered
@@ -1072,9 +1087,14 @@ void PlayState::drawUI()
 		{
 			if (m_matchStarted && m_renderHud)
 			{
+				
 				Profiler::start("SceneManager");
 				m_sceneManager->drawUI();
 				Profiler::stop();
+
+				//TEST
+				HUDTest->render();
+				//TEST
 
 				Profiler::start("Damage Effect");
 				m_damageEffect.render();
@@ -1087,7 +1107,8 @@ void PlayState::drawUI()
 				Profiler::stop();
 
 				Profiler::start("Leaderboard");
-				m_playerInformation->render();
+				//m_playerInformation->render();
+				m_leaderboard->render();
 				Profiler::stop();
 
 				Profiler::start("Jetpack UI");
@@ -1197,11 +1218,20 @@ void PlayState::play()
 {
 	IO::get()->setMouseModeAbsolute();
 
+	/*
 	if (m_playerInformation) {
 		I_LobbyCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();
 		if (lobbyCom.getLobbySettings().isTeams() && m_playerInformation->getSize() == 0)
 			m_playerInformation->createNewEntry(CLIENT_ID_NULL, 0, str2wstr(Network::getInstance()->getName()), L"0", L"0", 0xffffff, 0);
 	}
+	*/
+	
+	if (m_leaderboard) {
+		I_LobbyCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();
+		if (lobbyCom.getLobbySettings().isTeams() && m_leaderboard->getSize() == 0)
+			m_leaderboard->createPlayerEntry(CLIENT_ID_NULL, 0, str2wstr(Network::getInstance()->getName()), L"0", L"0", 0xffffff, 0);
+	}
+	
 }
 
 void PlayState::pause()
