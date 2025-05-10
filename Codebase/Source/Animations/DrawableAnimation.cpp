@@ -356,8 +356,14 @@ bool DrawableAnimation::isOngoing() const
 {
 	if (m_currentAnimation == nullptr)
 		return false;
-	std::vector<Keyframe>& keyframes = m_currentAnimation->getKeyframes();
-	return m_currentAnimationTime < keyframes.back().timestamp;
+	const std::vector<Keyframe>& keyframes = m_currentAnimation->getKeyframes();
+	const bool currentIsOngoing = m_currentAnimationTime < keyframes.back().timestamp;
+	bool blendIsOngoing = false;
+	if (m_blendAnimation) {
+		std::vector<Keyframe>& blendKeyframes =  m_blendAnimation->getKeyframes();
+		blendIsOngoing = m_blendAnimationTime < keyframes.back().timestamp;
+	}
+	return currentIsOngoing || blendIsOngoing;
 }
 
 DrawableAnimation::DrawableAnimation()

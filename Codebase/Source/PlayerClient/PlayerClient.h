@@ -27,15 +27,145 @@ enum class ActiveWeaponTool {
 	LENGTH
 };
 
+namespace StateMachineEvent {
+	enum Enum : UINT64 {
+		OnDeath,
+		OnRespawn,
+		OnDamage,
+		NoMovement, // wasd not pressed
+		AnyMovement, // any of wasd pressed
+		OnGrapple, // grappling hook is active
+		OnGrappleRelease, // release grappling
+		OnJump,
+		OnFalling,
+		OnLanding,
+		Finished, // animation is finished
+		OnEmote0,
+		OnEmote1,
+		OnEmote2,
+		OnEmote3,
+		OnEmote4,
+		OnEmote5,
+		OnEmote6,
+		OnEmote7,
+		OnEmote8,
+		OnEmote9,
+		LENGTH
+	};
+	const std::array<std::string, StateMachineEvent::LENGTH> AsStr = {
+		"OnDeath",
+		"OnRespawn",
+		"OnDamage",
+		"NoMovement",
+		"AnyMovement",
+		"OnGrapple",
+		"OnGrappleRelease",
+		"OnJump",
+		"OnFalling",
+		"OnLanding",
+		"Finished",
+		"OnEmote0",
+		"OnEmote1",
+		"OnEmote2",
+		"OnEmote3",
+		"OnEmote4",
+		"OnEmote5",
+		"OnEmote6",
+		"OnEmote7",
+		"OnEmote8",
+		"OnEmote9"
+	};
+};
+namespace StateMachineModeId {
+	enum Enum : UINT64 {
+		Idle,
+		Run,
+		JumpStart,
+		Fall,
+		Land,
+		Die,
+		TakeDamage,
+		Grapple,
+		Emote0,
+		Emote1,
+		Emote2,
+		Emote3,
+		Emote4,
+		Emote5,
+		Emote6,
+		Emote7,
+		Emote8,
+		Emote9,
+
+		LENGTH
+	};
+	const std::array<std::string, StateMachineModeId::LENGTH> AsStr = {
+		"Idle",
+		"Run",
+		"JumpStart",
+		"Fall",
+		"Land",
+		"Die",
+		"TakeDamage",
+		"Grapple",
+		"Emote0",
+		"Emote1",
+		"Emote2",
+		"Emote3",
+		"Emote4",
+		"Emote5",
+		"Emote6",
+		"Emote7",
+		"Emote8",
+		"Emote9",
+	};
+};
+
 class PlayerClient : public PlayerObject, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener
 {
 private:
+	class StateMachineGroup {
+	private:
+		UINT64 m_bits;
+	public:
+		StateMachineGroup() : m_bits(0) {}
+		StateMachineGroup(UINT64 bits) : m_bits(bits) {}
+		StateMachineGroup operator+(UINT64 bit) { return StateMachineGroup(m_bits + (1 << bit)); }
+		StateMachineGroup operator+(StateMachineGroup group) { return StateMachineGroup(m_bits + group.m_bits); }
+		StateMachineGroup operator-(UINT64 bit) { return StateMachineGroup(m_bits - (1 << bit)); }
+		StateMachineGroup operator-(StateMachineGroup group) { return StateMachineGroup(m_bits - group.m_bits); }
+		StateMachineGroup& operator+=(UINT64 bit) { m_bits += (1 << bit); return *this; }
+		StateMachineGroup& operator+=(StateMachineGroup group) { m_bits += group.m_bits; return *this; }
+		StateMachineGroup& operator-=(UINT64 bit) { m_bits -= (1 << bit); return *this; }
+		StateMachineGroup& operator-=(StateMachineGroup group) { m_bits -= group.m_bits; return *this; }
+		bool operator[](UINT64 bit) { return (m_bits >> bit) & 1; }
+	};
+
+	struct StateMachineTransition {
+		StateMachineEvent::Enum m_event;
+		StateMachineModeId::Enum m_target;
+	};
+	struct StateMachineMode {
+		NetShared::AnimationEvent::AnimationType m_animationType;
+		float m_animationSpeed = 1.f;
+		std::vector<StateMachineTransition> m_transitions;
+		StateMachineMode(NetShared::AnimationEvent::AnimationType animationType = NetShared::AnimationEvent::Idle, float animationSpeed = 1.f) : m_animationType(animationType), m_animationSpeed(animationSpeed) {}
+	};
+	std::array<StateMachineMode, StateMachineModeId::LENGTH> m_stateMachineModes;
+	StateMachineModeId::Enum m_currentStateMachineMode = StateMachineModeId::Idle;
+	void addStateMachineTransition(StateMachineModeId::Enum from, StateMachineModeId::Enum to, StateMachineEvent::Enum event);
+	void addStateMachineTransition(StateMachineGroup fromGroup, StateMachineModeId::Enum to, StateMachineEvent::Enum stateEvent);
+	void setupStateMachine();
+	void updateStateMachine(double dt);
+	void onStateMachineEvent(StateMachineEvent::Enum stateEvent);
+
 	// Player information
 	PlayerState* m_playerState = nullptr;
 	std::string m_name;
 	ClientID m_playerId = CLIENT_ID_NULL;
 	bool m_godMode = false;
 
+	bool m_stateMachine_isOngoing = false;
 	DrawableAnimation m_animated_character;
 
 	enum RegenerateState {
@@ -43,7 +173,7 @@ private:
 	} m_regenerateState = RegenerateState::Inactive;
 
 	NetShared::AnimationEvent m_syncAnimation;
-	NetShared::AnimationEvent::AnimationType m_currentAnimation = NetShared::AnimationEvent::AnimationType::Idle;
+	//NetShared::AnimationEvent::AnimationType m_currentAnimation = NetShared::AnimationEvent::AnimationType::Idle;
 	float m_landingTimer = 0.f;
 	float m_pickaxeTimer = 0.f;
 
@@ -57,7 +187,7 @@ private:
 
 	// Particles
 	std::shared_ptr<ParticleSystem> m_diggingParticles;
-	
+
 	// Mineral deposit effect
 	MineralDepositEffect m_depositEffect;
 
@@ -74,7 +204,7 @@ private:
 	float m_toolBobbingPosReturnAnimationValue = 0.f;	// input value for bobbing animation
 	float m_toolBobbingPosAnimationSpeed = 5.f;	// multiplier for value
 	float3 m_toolBobbingOldPos = float3(0.0f); // player pos previous frame
-	
+
 	// on ground continuous
 	float m_timeNotOnGround = 0.f;	// m_onGround constantly fluctuates while on ground, even standing still. This hopes to be more reliable for continuous onGround behaviur
 
@@ -196,8 +326,6 @@ public:
 
 	void setPosition(float3 position) override;
 	float3 getCenterPosition() const;
-
-	void changeAnimation( NetShared::AnimationEvent::AnimationType enumType, float speed = 1.f);
 
 	// Character Controller Interface
 	bool isJumping() const override; // Returns true if jumped current frame, false otherwise.
