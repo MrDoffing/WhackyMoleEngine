@@ -240,7 +240,7 @@ void PlayerClient::onInitilization()
 
 	// Mole
 	m_animated_character.load("Mole.fbx");
-	m_animated_character.setPlayerSpecificImplementation(false);
+	StateMachine::triggerEvent(StateMachine_Player_Event::Finished);
 }
 
 void PlayerClient::updatePowerups(double dt)
