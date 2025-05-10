@@ -4,10 +4,16 @@
 	{
 		"attenuation" : 
 		{
-			"clamp" : null,
+			"clamp" : 
+			{
+				"max" : 1.0,
+				"maxEnd" : 0.0,
+				"min" : 0.0,
+				"minStart" : 5.0
+			},
 			"func" : "NegativeExponential",
-			"offset" : 0.0,
-			"rolloff" : 0.0
+			"offset" : 3.0,
+			"rolloff" : 0.96399998664855957
 		},
 		"muffle" : 
 		{
@@ -20,7 +26,7 @@
 	[
 		{
 			"pitch" : 2.0,
-			"sound" : "drill_idle_loop",
+			"sound" : "sparkly",
 			"volume" : 1.0
 		}
 	],
