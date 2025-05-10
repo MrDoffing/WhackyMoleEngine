@@ -9,6 +9,8 @@ void JetpackTool::_draw(const float4x4& matrix)
 	m_system_rightThruster.draw();
 	m_system_leftThrusterDash.draw();
 	m_system_rightThrusterDash.draw();
+
+	m_jetpackMesh.draw(matrix);
 }
 
 void JetpackTool::_update(double dt)
@@ -214,6 +216,9 @@ JetpackTool::JetpackTool(CharacterController& controller, PlayerState& playerSta
 	m_lowFuelSputtering.setSound("jetpack_low_fuel_sputtering");
 	m_lowFuelSputtering.setVolume(1.5f);
 	m_lowFuelSputtering.setEffects(true);
+
+	m_jetpackMesh.load("jetpack.fbx");
+	m_jetpackMesh.setScale(0.2f);
 
 	// update loadout quick view with info
 	SupplyLoadoutQuickViewEvent event;
