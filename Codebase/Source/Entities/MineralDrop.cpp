@@ -127,6 +127,7 @@ void MineralDrop::updateAnimation(double dt)
 
 	m_mesh.rotateByAxis(float3(0, 1, 0), (float)dt * rotationSpeed);
 	m_mesh.setPosition(hoverOffset);
+	m_particlesIdle->setPosition(getPosition() + hoverOffset + float3(0.f, 0.2f, 0.f) );
 }
 
 void MineralDrop::playPickupSound()
