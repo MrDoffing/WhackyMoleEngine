@@ -31,6 +31,7 @@ private:
 
 	void onInternalMessage(int type, DataStream& message) override;
 
+	void updateAnimation(double dt);
 	void playPickupSound();
 
 public:

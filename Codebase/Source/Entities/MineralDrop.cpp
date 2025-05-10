@@ -55,6 +55,8 @@ void MineralDrop::_update(double dt)
 		return;
 	Scene& scene = *getScene();
 
+	updateAnimation(dt);
+
 	if (isHost()) {
 		// Check if player is close enough to pick up the mineral drop
 		const auto& playerStates = *scene.getGameObjects<PlayerState>();
@@ -104,11 +106,27 @@ void MineralDrop::onDestruction()
 		m_particlesIdle->setEmitingState(false);
 		m_particlesIdle->markForDeletion();
 	}
+
+	m_sound_idle.stop();
 }
 
 size_t MineralDrop::getMineralCount()
 {
 	return m_minerals;
+}
+
+void MineralDrop::updateAnimation(double dt)
+{
+	const float rotationSpeed = 1.0f;
+	const float hoverSpeed = 1.0f;
+	const float maxOffset = 0.05f;
+
+	static float currentSin = 0.0f;
+	currentSin += (float)dt * hoverSpeed;
+	float3 hoverOffset = float3(0.f, sinf(currentSin), 0.f) * maxOffset;
+
+	m_mesh.rotateByAxis(float3(0, 1, 0), (float)dt * rotationSpeed);
+	m_mesh.setPosition(hoverOffset);
 }
 
 void MineralDrop::playPickupSound()
