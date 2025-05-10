@@ -208,6 +208,8 @@ void PlayerClient::onInitilization()
 		m_playerState = static_cast<PlayerState*>(playerState.get());
 		m_playerState->initialize(data, this);
 		I_PlayerForwarder::setPlayerInterface(m_playerState);
+
+		m_animated_character.setColor(data.teamColor);
 	}
 
 	Graphics::getInstance()->setActiveCameraIndex(2);
