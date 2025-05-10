@@ -86,7 +86,7 @@ void Mineral::_draw(const float4x4& matrix)
 		diff = Map(diff, 0.f, 20.f, 0.8f, 1.3f);
 		diff = Saturate(diff);
 		
-		//Graphics::getInstance()->debugDraw_magneticField(m_mesh.getMeshName(), getMatrix(), getColor() * diff);
+		Graphics::getInstance()->debugDraw_magneticField(m_mesh.getMeshName(), getMatrix(), getColor() * diff);
 	}
 }
 
