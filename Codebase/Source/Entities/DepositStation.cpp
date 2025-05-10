@@ -153,12 +153,12 @@ void DepositStation::updatePileAnimation(double dt)
 	m_depositedAmountTotalAnimated += increaseThisFrame;
 }
 
-void DepositStation::sendInteractUIEvent(bool contested)
+void DepositStation::sendInteractUIEvent()
 {
 	PlayerNearDepositStationEvent event;
 	event.nearby = m_withinDistance;
 	event.depositing = m_depositing;
-	event.contested = contested;
+	event.contested = m_contested;
 	event.depositNumber = m_depositNumber;
 	event.depositStationPosition = getPosition();
 	event.speed = Map(m_depositRate, m_minDepositRate, m_maxDepositRate, 0, 1); // value between [0, 1], 0 = min speed, 1 = max speed
@@ -537,11 +537,8 @@ void DepositStation::_update(double dt)
 			}
 		}
 	}
-
-	bool canDeposit = m_active && depositDistance <= m_stationRadius && SceneItem::getScene()->getPlayer().isAlive();
-	bool stationContested = playersInRange > 1;
-
-	if (canDeposit && !stationContested)
+	
+	if (m_active && depositDistance <= m_stationRadius && SceneItem::getScene()->getPlayer().isAlive())
 	{
 		// If player is within range send out UI event
 		if (!m_withinDistance)
@@ -550,8 +547,27 @@ void DepositStation::_update(double dt)
 			this->sendInteractUIEvent();
 		}
 
-		//if (Controls::controlDown(Controls::INTERACT))
+		// Check if station is contested and updated UI
+		if (playersInRange > 1)
 		{
+			if (!m_contested)
+			{
+				m_contested = true;
+				m_depositing = false;
+				m_depositTimer = 0.0;
+				m_depositNumber = 0;
+				m_originalInventory = 0;
+				sendInteractUIEvent();
+			}
+		}
+		else // Deposit
+		{
+			if (m_contested)
+			{
+				m_contested = false;
+				this->sendInteractUIEvent();
+			}
+
 			if (!m_depositing && mineralsInventory > 0)
 			{
 				m_originalInventory = SceneItem::getScene()->getPlayer().getBagScore();
@@ -593,30 +609,12 @@ void DepositStation::_update(double dt)
 				this->sendInteractUIEvent();
 			}
 		}
-
-		/*if (Controls::controlReleased(Controls::INTERACT))
-		{
-			m_depositing = false;
-			m_depositTimer = 0.0;
-			m_depositNumber = 0;
-			m_originalInventory = 0;
-			this->sendInteractUIEvent();
-		}
-
-		if (Controls::controlPressed(Controls::INTERACT) && mineralsInventory <= 0)
-		{
-			// Player could not deposit
-			m_depositDeniedSound.play();
-		}*/
 	}
 	else
 	{
-		if (canDeposit && stationContested)
+		if (m_withinDistance)
 		{
-			sendInteractUIEvent(stationContested);
-		}
-		else if (m_withinDistance)
-		{
+			m_contested = false;
 			m_withinDistance = false;
 			m_depositing = false;
 			m_depositTimer = 0.0;
