@@ -20,6 +20,7 @@
 #include "NuclearBombThrower.h"
 #include "MineralMagnet.h"
 #include "DrillRocketThrower.h"
+#include "StateMachine.h"
 
 enum class ActiveWeaponTool {
 	MeleeTool,
@@ -27,7 +28,7 @@ enum class ActiveWeaponTool {
 	LENGTH
 };
 
-namespace StateMachineEvent {
+namespace StateMachine_Player_Event {
 	enum Enum : UINT64 {
 		OnDeath,
 		OnRespawn,
@@ -52,31 +53,8 @@ namespace StateMachineEvent {
 		OnEmote9,
 		LENGTH
 	};
-	const std::array<std::string, StateMachineEvent::LENGTH> AsStr = {
-		"OnDeath",
-		"OnRespawn",
-		"OnDamage",
-		"NoMovement",
-		"AnyMovement",
-		"OnGrapple",
-		"OnGrappleRelease",
-		"OnJump",
-		"OnFalling",
-		"OnLanding",
-		"Finished",
-		"OnEmote0",
-		"OnEmote1",
-		"OnEmote2",
-		"OnEmote3",
-		"OnEmote4",
-		"OnEmote5",
-		"OnEmote6",
-		"OnEmote7",
-		"OnEmote8",
-		"OnEmote9"
-	};
 };
-namespace StateMachineModeId {
+namespace StateMachine_Player_ModeId {
 	enum Enum : UINT64 {
 		Idle,
 		Run,
@@ -99,66 +77,16 @@ namespace StateMachineModeId {
 
 		LENGTH
 	};
-	const std::array<std::string, StateMachineModeId::LENGTH> AsStr = {
-		"Idle",
-		"Run",
-		"JumpStart",
-		"Fall",
-		"Land",
-		"Die",
-		"TakeDamage",
-		"Grapple",
-		"Emote0",
-		"Emote1",
-		"Emote2",
-		"Emote3",
-		"Emote4",
-		"Emote5",
-		"Emote6",
-		"Emote7",
-		"Emote8",
-		"Emote9",
-	};
 };
 
-class PlayerClient : public PlayerObject, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener
+struct StateMachine_PlayerAnimationData {
+	NetShared::AnimationEvent::AnimationType m_animationType;
+	float m_animationSpeed = 1.f;
+};
+
+class PlayerClient : public PlayerObject, StateMachine<StateMachine_PlayerAnimationData>, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener
 {
 private:
-	class StateMachineGroup {
-	private:
-		UINT64 m_bits;
-	public:
-		StateMachineGroup() : m_bits(0) {}
-		StateMachineGroup(UINT64 bits) : m_bits(bits) {}
-		StateMachineGroup operator+(UINT64 bit) { return StateMachineGroup(m_bits + (1 << bit)); }
-		StateMachineGroup operator+(StateMachineGroup group) { return StateMachineGroup(m_bits + group.m_bits); }
-		StateMachineGroup operator-(UINT64 bit) { return StateMachineGroup(m_bits - (1 << bit)); }
-		StateMachineGroup operator-(StateMachineGroup group) { return StateMachineGroup(m_bits - group.m_bits); }
-		StateMachineGroup& operator+=(UINT64 bit) { m_bits += (1 << bit); return *this; }
-		StateMachineGroup& operator+=(StateMachineGroup group) { m_bits += group.m_bits; return *this; }
-		StateMachineGroup& operator-=(UINT64 bit) { m_bits -= (1 << bit); return *this; }
-		StateMachineGroup& operator-=(StateMachineGroup group) { m_bits -= group.m_bits; return *this; }
-		bool operator[](UINT64 bit) { return (m_bits >> bit) & 1; }
-	};
-
-	struct StateMachineTransition {
-		StateMachineEvent::Enum m_event;
-		StateMachineModeId::Enum m_target;
-	};
-	struct StateMachineMode {
-		NetShared::AnimationEvent::AnimationType m_animationType;
-		float m_animationSpeed = 1.f;
-		std::vector<StateMachineTransition> m_transitions;
-		StateMachineMode(NetShared::AnimationEvent::AnimationType animationType = NetShared::AnimationEvent::Idle, float animationSpeed = 1.f) : m_animationType(animationType), m_animationSpeed(animationSpeed) {}
-	};
-	std::array<StateMachineMode, StateMachineModeId::LENGTH> m_stateMachineModes;
-	StateMachineModeId::Enum m_currentStateMachineMode = StateMachineModeId::Idle;
-	void addStateMachineTransition(StateMachineModeId::Enum from, StateMachineModeId::Enum to, StateMachineEvent::Enum event);
-	void addStateMachineTransition(StateMachineGroup fromGroup, StateMachineModeId::Enum to, StateMachineEvent::Enum stateEvent);
-	void setupStateMachine();
-	void updateStateMachine(double dt);
-	void onStateMachineEvent(StateMachineEvent::Enum stateEvent);
-
 	// Player information
 	PlayerState* m_playerState = nullptr;
 	std::string m_name;
@@ -299,6 +227,11 @@ private:
 	void onRespawn(float3 position) override;
 	void onRegenerate(bool isStarting) override;
 	void onKnockback(float3 knockback) override;
+
+	// Animation State Machine
+	void setupAnimationStateMachine();
+	void updateAnimationStateMachine(double dt);
+	void onStateMachineTransition(StateMachineModeId from, StateMachineModeId to, StateMachineEvent event) override;
 
 public:
 	PlayerClient();
