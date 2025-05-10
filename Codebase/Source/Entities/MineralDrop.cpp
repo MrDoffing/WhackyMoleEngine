@@ -12,6 +12,17 @@ void MineralDrop::init(const InitParams& params)
 	float scale = Map((float)params.minerals, MINERAL_SCALE_RANGE.x, MINERAL_SCALE_RANGE.y, SCALE_RANGE.x, SCALE_RANGE.y);
 	scale = Clamp<float>(scale, SCALE_RANGE.x, SCALE_RANGE.y);
 	Transformation::rescale(scale);
+	m_sound_idle.setPosition(getPosition());
+	m_sound_idle.play();
+
+	m_particlesIdle = getScene()->createGameObject<ParticleSystem>();
+	// update sparkle effect
+	if (m_particlesIdle.get()) {
+		m_particlesIdle->loadPreset("bagSparkle");
+		m_particlesIdle->setPosition(getPosition());
+		m_particlesIdle->setRotation(getRotation());
+		m_particlesIdle->setScale(getScale());
+	}
 
 	if (isHost()) {
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Init, NetworkMessageDestination::Clients);
@@ -30,6 +41,7 @@ MineralDrop::MineralDrop() : GameObject(Identifier::GetClassID<MineralDrop>(), P
 	//setMass(10.0f);
 
 	m_sound_pickup.setSound("bagPickup");
+	m_sound_idle.setSound("bagIdle");
 }
 
 void MineralDrop::_draw(const float4x4& matrix)
@@ -58,6 +70,7 @@ void MineralDrop::_update(double dt)
 					player.giveBagScore((int)m_minerals);
 					if (Network::getInstance()->getClientId() == player.getClientId()) // is local player
 						playPickupSound();
+					m_sound_idle.stop();
 					markForDeletion();
 				}
 			}
@@ -83,6 +96,14 @@ void MineralDrop::onInternalMessage(int type, DataStream& message)
 DirectX::BoundingBox MineralDrop::getLocalBoundingBox() const
 {
 	return m_mesh.getLocalBoundingBox();
+}
+
+void MineralDrop::onDestruction()
+{
+	if (m_particlesIdle.get()) {
+		m_particlesIdle->setEmitingState(false);
+		m_particlesIdle->markForDeletion();
+	}
 }
 
 size_t MineralDrop::getMineralCount()

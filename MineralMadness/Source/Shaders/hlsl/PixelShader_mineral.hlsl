@@ -88,34 +88,36 @@ float4 colorNew(v2p ip)
     
     float3 modelColor = ip.color.xyz * 1.f;
     modelColor *= lerp(cb_color.xyz, compColor, 1 - modeColorInterpolationValue);
-    
-    
-    // add to modelcolor with fake phong lighting
-    PointLight light;
-    light.position = ip.vPos.xyz + float3(0.f, 0.f, .1f) * uvBump * 0.1;
-    light.radius = 0.f;
-    light.color = float3(1.f, 1.f, 1.f) * 0.9f;
-    light.intensity = 1.f;
-    
-    // TODO replace with reflection-ish effect
-    float3 reflectionColor = 0 * lighting_PBR_pointLight(light, ip.vPos.xyz, ip.vNormal, modelColor, 0.5f, 0.5f) + alpha * alpha * alpha * alpha / 4;
-    
-    
+        
     // combine refraction and local color
     float lerpValue = dot(normalize(-ip.vPos.xyz), normalMapping(ip.vNormal.xyz, normalize(uvBump)));
     float3 color = lerp(modelColor, lerp(modelColor * refractionColor, refractionColor, 0.2f), lerpValue * lerpValue * 0.95f * (1 -
     alpha * 1));
     color *= exp(-length(ip.vPos.xyz) * cb_vls.absorbptionCoefficient_toEye);
     
-    return saturate(float4(color + reflectionColor, 1.f) * 0.8);
+    return saturate(float4(color, 1.f) * 0.8);
 }
 
 DeferredViews main(v2p ip)
 {
     DeferredViews output;
-        
-    output.finalColor = colorNew(ip);
-    //output.finalColor = colorOld(ip);       
+    
+    float3 camToPoint = ip.vPos; // ip.vPos - 0
+    camToPoint = normalize(camToPoint);
+    float3 reflectVector = reflect(camToPoint, ip.vNormal);
+    reflectVector = rotate3D(reflectVector, float3(0, 0, 1), 18.1f * 3.14f / 180);
+    reflectVector = reflectVector * 9.4f;
+    float reflectValue = reflectVector.y;
+    
+    float4 reflectColor = float4(0, 0, 0, 0);
+    if (0.2 < reflectValue && reflectValue < 0.5 || 0.6 < reflectValue && reflectValue < 0.7)
+    {
+        const float brightness = 0.7;
+        reflectColor = float4(cb_color.xyz, 1) * brightness;
+    }
+    
+    const float glowBonusLuminocity = 1.4; // todo replace with glow?
+    output.finalColor = saturate(colorNew(ip) * glowBonusLuminocity + reflectColor);
     
     return output;
 }

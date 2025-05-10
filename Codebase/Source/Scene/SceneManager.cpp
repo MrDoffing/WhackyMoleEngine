@@ -439,6 +439,8 @@ void SceneManager::update(double dt)
 	static bool showBotMenu = false;
 	static bool showGlobalBuffer = false;
 	static bool showPowerupDebugger = false;
+	static bool showCreateObject = false;
+
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{
 		if (ImGui::BeginMainMenuBar())
@@ -452,6 +454,7 @@ void SceneManager::update(double dt)
 				ImGui::Checkbox("Show Bot settings", &showBotMenu);
 				ImGui::Checkbox("Show global cbuffer settings", &showGlobalBuffer);
 				ImGui::Checkbox("Powerup Debugger", &showPowerupDebugger);
+				ImGui::Checkbox("Create object", &showCreateObject);
 				ImGui::EndMenu();
 			}
 			ImGui::EndMainMenuBar();
@@ -512,6 +515,25 @@ void SceneManager::update(double dt)
 		if (ImGui::Begin("Powerup debugger", &showPowerupDebugger, ImGuiWindowFlags_AlwaysAutoResize))
 			m_scene.m_powerupDebugger.imGuiProperties();
 		ImGui::End();
+	}
+	if (showCreateObject)
+	{
+		if (ImGui::Begin("Create object", &showCreateObject, ImGuiWindowFlags_AlwaysAutoResize))
+		{
+			if (ImGui::Button("Create drop bag"))
+			{
+				float3 forward = m_scene.getPlayer().getForward() * 2.f;
+				float3 pos = m_scene.getPlayer().getPosition();
+
+				std::shared_ptr<GameObject> obj = m_scene.createNetworkGameObject(Scene::NetworkClass::NOT_BagDrop, pos + forward);
+				MineralDrop* drop = dynamic_cast<MineralDrop*>(obj.get());
+				MineralDrop::InitParams params;
+				params.minerals = 10;
+				params.dropSource = m_scene.getPlayer().getClientId();
+				drop->init(params);
+			}
+		}
+
 	}
 #endif
 
