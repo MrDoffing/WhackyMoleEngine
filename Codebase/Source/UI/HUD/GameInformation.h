@@ -20,19 +20,27 @@ private:
 	block m_ping;
 
 	//sizes and margins for editing
-	const float2 m_backgroundSize = float2(725.0f, 112.0f); //(W, H)
-	const float m_outlineSize = 25.0f;
-	const float m_screenPadding = 40.0f;
+	const float m_scoreboardPadding = 15.0f;
+	const float2 m_backgroundSize = float2(492.0f, 84.0f); //(W, H)		//DONE
+	const float2 m_nameTextBoxSize = float2(415.0f, 68.0f); //(W ,H )
+	const float m_backgroundRoundness = 9.0f; //DONE
 
-	const float m_ItemBoxPadding = 11.0f; //between bag, deposit and background outline
-	const float m_ItemBoxPaddingInternal = 16.0f; //between the bag and deposit box & Name and position
-	const float2 m_itemBackgroundSize = float2(100.0f, 90.0f); //(W, H)
-	
-	const float m_positionBoxPadding = 6.0f; //between position background and background outline
-	const float2 m_positionBackgroundSize = float2(75.0f,100.0f); //(W, H)
+	const float m_outlineSize = 10.0f; //DONE
+	const float m_screenPaddingLeft = 22.0f; //DONE
+	const float m_screenPaddingBottom = 31.0f; //DONE
 
-	const float m_positionFontSize = 72.0f;
-	const float m_playerAndItemFontSize = 48.0f;
+	const float m_ItemBoxPadding = 12.0f; //between bag, deposit and background outline
+	const float m_ItemBoxPaddingInternal = 12.0f; //between the bag and deposit box & Name and position
+	const float2 m_itemBackgroundSize = float2(65.0f, 60.0f); //(W, H) //DONE
+
+	const float m_item_roundness = 5.0f; //DONE
+	const float m_positionBoxPadding = 8.0f; //between position background and background outline
+	const float2 m_positionBackgroundSize = float2(52.0f, 68.0f); //(W, H) //DONE
+
+	const float m_positionFontSize = 72.0f; //DONE
+	const float m_playerFontSize = 36.0f;
+	const float m_itemFontSize = 48.0f; //DONE
+	const float m_pingFontSize = 24.0f;
 
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
@@ -47,6 +55,9 @@ public:
 	void updateDeposit(int deposit);
 	void updatePlayerColor(UINT32 color);
 	void updatePing(int ping);
+
+	void updateScoreboard(int i, int nrOfPlayers);
+	const float2 getCellSize();
 };
 
 class GameInformation : public UIComponent
@@ -56,13 +67,11 @@ private:
 	PlayerInfo m_localPlayer;
 
 	const float m_padding = 36.6f; //padding between the leaderboard boxes
-	const float2 m_backgroundSize = float2(725.0f, 112.0f); //(W, H)
-	float m_cellSize = 130.0f;
 
-	std::shared_ptr<TextFormat> m_playerAnditemformat;
-	std::shared_ptr<TextFormat> m_positionformat;
-	const float m_positionFontSize = 72.0f;
-	const float m_playerAndItemFontSize = 48.0f;
+	//std::shared_ptr<TextFormat> m_playerAnditemformat;
+	//std::shared_ptr<TextFormat> m_positionformat;
+	//const float m_positionFontSize = 72.0f;
+	//const float m_itemFontSize = 48.0f;
 
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
@@ -79,10 +88,3 @@ public:
 	void update() override;
 	int getSize() const;
 };
-
-/*
-TODO:
-1. add players to leaderboard
-need name, color and ID to create them, rest is 0
-
-*/

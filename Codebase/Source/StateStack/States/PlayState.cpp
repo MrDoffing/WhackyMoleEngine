@@ -500,7 +500,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
 	// UI TEST
-	HUDTest = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"MineralMadnessHUD.png");
+	HUDTest = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"MineralMadnessHUD2.png");
 
 	// UI
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
@@ -582,7 +582,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_leaderboard = std::make_unique<GameInformation>();
 	//m_leaderboard = std::make_unique<GameInformation>(GridPosition(float2::Zero, float2(300, 100), HorAlign::Left, VerAlign::Bottom));
 	//m_leaderboard->setTranslation(screenSize* float2(24.f, 1080.f - 24.f) / float2(1920.f, 1080.f));
-	m_leaderboard->setSkew(0.0f, -2.5f);
+	//m_leaderboard->setSkew(0.0f, -2.5f);
 	m_leaderboard->setIsRootParent(true);
 
 	// Top of the HUD
