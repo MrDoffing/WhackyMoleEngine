@@ -33,6 +33,7 @@ private:
 	const double m_inactiveDuration = 30.0;
 	double m_inactiveTimer = 0.0;
 
+	bool m_contested = false;
 	
 	const int m_shardsToDrop = 8; 
 	int m_nrOfDroppedShards = m_shardsToDrop; // Controls if station should spawn shards on ascension
@@ -83,7 +84,7 @@ private:
 	void updateSpotlightAnimationDirections();
 	void updateSpotlights(double dt);
 	void updatePileAnimation(double dt);
-	void sendInteractUIEvent(bool contested = false);
+	void sendInteractUIEvent();
 	void startActiveAnimation();
 	void startInactiveAnimation();
 	void updateAnimation(double dt);

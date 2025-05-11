@@ -20,6 +20,7 @@
 #include "NuclearBombThrower.h"
 #include "MineralMagnet.h"
 #include "DrillRocketThrower.h"
+#include "StateMachine.h"
 
 enum class ActiveWeaponTool {
 	MeleeTool,
@@ -27,7 +28,63 @@ enum class ActiveWeaponTool {
 	LENGTH
 };
 
-class PlayerClient : public PlayerObject, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener
+namespace StateMachine_Player_Event {
+	enum Enum : UINT64 {
+		OnDeath,
+		OnRespawn,
+		OnDamage,
+		NoMovement, // wasd not pressed
+		AnyMovement, // any of wasd pressed
+		OnGrapple, // grappling hook is active
+		OnGrappleRelease, // release grappling
+		OnJump,
+		OnFalling,
+		OnLanding,
+		Finished, // animation is finished
+		OnEmote0,
+		OnEmote1,
+		OnEmote2,
+		OnEmote3,
+		OnEmote4,
+		OnEmote5,
+		OnEmote6,
+		OnEmote7,
+		OnEmote8,
+		OnEmote9,
+		LENGTH
+	};
+};
+namespace StateMachine_Player_ModeId {
+	enum Enum : UINT64 {
+		Idle,
+		Run,
+		JumpStart,
+		Fall,
+		Land,
+		Die,
+		TakeDamage,
+		Grapple,
+		Emote0,
+		Emote1,
+		Emote2,
+		Emote3,
+		Emote4,
+		Emote5,
+		Emote6,
+		Emote7,
+		Emote8,
+		Emote9,
+
+		LENGTH
+	};
+};
+
+struct StateMachine_PlayerAnimationData {
+	NetShared::AnimationEvent::AnimationType m_animationType;
+	float m_animationSpeed = 1.f;
+};
+
+class PlayerClient : public PlayerObject, StateMachine<StateMachine_PlayerAnimationData>, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener
 {
 private:
 	// Player information
@@ -36,6 +93,7 @@ private:
 	ClientID m_playerId = CLIENT_ID_NULL;
 	bool m_godMode = false;
 
+	bool m_stateMachine_isOngoing = false;
 	DrawableAnimation m_animated_character;
 
 	enum RegenerateState {
@@ -43,7 +101,7 @@ private:
 	} m_regenerateState = RegenerateState::Inactive;
 
 	NetShared::AnimationEvent m_syncAnimation;
-	NetShared::AnimationEvent::AnimationType m_currentAnimation = NetShared::AnimationEvent::AnimationType::Idle;
+	//NetShared::AnimationEvent::AnimationType m_currentAnimation = NetShared::AnimationEvent::AnimationType::Idle;
 	float m_landingTimer = 0.f;
 	float m_pickaxeTimer = 0.f;
 
@@ -57,7 +115,7 @@ private:
 
 	// Particles
 	std::shared_ptr<ParticleSystem> m_diggingParticles;
-	
+
 	// Mineral deposit effect
 	MineralDepositEffect m_depositEffect;
 
@@ -74,7 +132,7 @@ private:
 	float m_toolBobbingPosReturnAnimationValue = 0.f;	// input value for bobbing animation
 	float m_toolBobbingPosAnimationSpeed = 5.f;	// multiplier for value
 	float3 m_toolBobbingOldPos = float3(0.0f); // player pos previous frame
-	
+
 	// on ground continuous
 	float m_timeNotOnGround = 0.f;	// m_onGround constantly fluctuates while on ground, even standing still. This hopes to be more reliable for continuous onGround behaviur
 
@@ -170,6 +228,11 @@ private:
 	void onRegenerate(bool isStarting) override;
 	void onKnockback(float3 knockback) override;
 
+	// Animation State Machine
+	void setupAnimationStateMachine();
+	void updateAnimationStateMachine(double dt);
+	void onStateMachineTransition(StateMachineModeId from, StateMachineModeId to, StateMachineEvent event) override;
+
 public:
 	PlayerClient();
 	~PlayerClient();
@@ -196,8 +259,6 @@ public:
 
 	void setPosition(float3 position) override;
 	float3 getCenterPosition() const;
-
-	void changeAnimation( NetShared::AnimationEvent::AnimationType enumType, float speed = 1.f);
 
 	// Character Controller Interface
 	bool isJumping() const override; // Returns true if jumped current frame, false otherwise.

@@ -269,6 +269,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Engine\NetworkObjectSystem\ObjectMessage.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\MutexProtected.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\Profiler\GPUMeasurement.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\StateMachine\StateMachine.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\TeamVariables.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\ThreadedResource.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Network.h" />
@@ -556,6 +557,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Engine\NetworkObjectSystem\NetworkIdSystem.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Engine\NetworkObjectSystem\ObjectMessage.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Utility\Profiler\GPUMeasurement.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\Utility\StateMachine\StateMachine.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Utility\ThreadedResource.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Network.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Utility\Profiler\GPUProfiler.cpp" />

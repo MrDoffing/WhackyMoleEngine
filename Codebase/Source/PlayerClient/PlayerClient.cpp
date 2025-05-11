@@ -44,6 +44,8 @@ PlayerClient::PlayerClient() :
 
 	setId();
 
+	setupAnimationStateMachine();
+
 	m_headlamp.setLightCookie(m_headlampLightCookie);
 
 	m_takeDamageSound.setSound("playerTakeDamage");
@@ -206,6 +208,8 @@ void PlayerClient::onInitilization()
 		m_playerState = static_cast<PlayerState*>(playerState.get());
 		m_playerState->initialize(data, this);
 		I_PlayerForwarder::setPlayerInterface(m_playerState);
+
+		m_animated_character.setColor(data.teamColor);
 	}
 
 	Graphics::getInstance()->setActiveCameraIndex(2);
@@ -238,7 +242,7 @@ void PlayerClient::onInitilization()
 
 	// Mole
 	m_animated_character.load("Mole.fbx");
-	m_animated_character.setPlayerSpecificImplementation(true);
+	StateMachine::triggerEvent(StateMachine_Player_Event::Finished);
 }
 
 void PlayerClient::updatePowerups(double dt)
@@ -398,10 +402,6 @@ void PlayerClient::_update(double dt)
 	if (m_godMode)
 		return; // player is unused during god mode
 
-	if (m_currentAnimation != m_syncAnimation.type)
-	{
-		m_currentAnimation = m_syncAnimation.type;
-	}
 	IO* io = IO::get();
 	GP* gp = GP::getInstance();
 	Camera& camera = Graphics::getInstance()->getCamera(m_linkedCameraIndex);
@@ -409,31 +409,18 @@ void PlayerClient::_update(double dt)
 	if (Graphics::getInstance()->getActiveCameraIndex() == m_linkedCameraIndex || Graphics::getInstance()->getActiveCameraIndex() == CameraMode::thirdPerson)
 	{
 		//Emotes
-		if (io->keyPressed(DirectX::Keyboard::Keys::D1))
-		{
-			changeAnimation(NetShared::AnimationEvent::AnimationType::Dance);
-
-		}
-		else if (io->keyPressed(DirectX::Keyboard::Keys::D2))
-		{
-			changeAnimation(NetShared::AnimationEvent::AnimationType::Pose);
-		}
-		else if (io->keyPressed(DirectX::Keyboard::Keys::D3))
-		{
-			changeAnimation(NetShared::AnimationEvent::AnimationType::IdleNoseScratch);
-		}
+		if (io->keyPressed(DirectX::Keyboard::Keys::D3))
+			StateMachine::triggerEvent(StateMachine_Player_Event::OnEmote0);
 		else if (io->keyPressed(DirectX::Keyboard::Keys::D4))
-		{
-			changeAnimation(NetShared::AnimationEvent::AnimationType::Yes);
-		}
+			StateMachine::triggerEvent(StateMachine_Player_Event::OnEmote1);
 		else if (io->keyPressed(DirectX::Keyboard::Keys::D5))
-		{
-			changeAnimation(NetShared::AnimationEvent::AnimationType::No);
-		}
+			StateMachine::triggerEvent(StateMachine_Player_Event::OnEmote2);
 		else if (io->keyPressed(DirectX::Keyboard::Keys::D6))
-		{
-			changeAnimation(NetShared::AnimationEvent::AnimationType::Wave);
-		}
+			StateMachine::triggerEvent(StateMachine_Player_Event::OnEmote3);
+		else if (io->keyPressed(DirectX::Keyboard::Keys::D7))
+			StateMachine::triggerEvent(StateMachine_Player_Event::OnEmote4);
+		else if (io->keyPressed(DirectX::Keyboard::Keys::D8))
+			StateMachine::triggerEvent(StateMachine_Player_Event::OnEmote5);
 
 		float3 horizontalMovement = float3(0.0f);
 		bool jump = false;
@@ -446,7 +433,7 @@ void PlayerClient::_update(double dt)
 			jump = Controls::controlDown(Controls::JUMP);
 
 			if (jump)
-				changeAnimation(NetShared::AnimationEvent::AnimationType::JumpStart);
+				StateMachine::triggerEvent(StateMachine_Player_Event::OnJump);
 
 			// Rotation (delta time should not be applied here)
 			DirectX::XMINT2 mouseMovement = io->getMouseMovement();
@@ -543,10 +530,8 @@ void PlayerClient::_update(double dt)
 				m_jumpedDuringFrame = false;
 			}
 			m_jumpTimer = Clamp<float>(m_jumpTimer - (float)dt, 0, 1); // reduce jump timer when in air
-			if (m_pickaxeTimer > 0.1 && !isOnGroundContinuous(0.3f) && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Landing && m_currentAnimation != NetShared::AnimationEvent::AnimationType::JumpStart
-				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Falling
-				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Die)
-				changeAnimation(NetShared::AnimationEvent::AnimationType::Falling, 1.0f);
+			if (m_pickaxeTimer > 0.1 && !isOnGroundContinuous(0.3f))
+				StateMachine::triggerEvent(StateMachine_Player_Event::OnFalling);
 
 			{ // apply gravity
 				float gravity = 9.82f;
@@ -562,23 +547,9 @@ void PlayerClient::_update(double dt)
 		if (/*!m_pickaxe.isAnimationPlaying()*/ m_pickaxeTimer > 0.1 && isAlive())
 		{
 			float3 velocity = getVelocity();
-			if ((abs(velocity.x) >= 0.05 || abs(velocity.z) >= 0.05) && isOnGroundContinuous())
-			{
-				changeAnimation(NetShared::AnimationEvent::AnimationType::Sprint, velocity.Length());
-			}
-			else if (isOnGroundContinuous() && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dance
-				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig
-				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Pose
-				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::IdleNoseScratch
-				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Yes
-				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::No
-				&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::Wave
-				&& (m_currentAnimation != NetShared::AnimationEvent::AnimationType::Landing
-					|| (m_currentAnimation == NetShared::AnimationEvent::AnimationType::Landing && m_landingTimer >= 0.5f)
-					&& m_currentAnimation != NetShared::AnimationEvent::AnimationType::JumpStart)
-				)
-			{
-				changeAnimation(NetShared::AnimationEvent::AnimationType::Idle);
+			if (isOnGroundContinuous()) {
+				bool anyMovement = (abs(velocity.x) >= 0.05 || abs(velocity.z) >= 0.05);
+				StateMachine::triggerEvent(anyMovement ? StateMachine_Player_Event::AnyMovement : StateMachine_Player_Event::NoMovement);
 			}
 		}
 
@@ -646,11 +617,13 @@ void PlayerClient::_update(double dt)
 
 			// Handle animation for grapple
 			if (m_movementTool->isMovementActive() && m_movementTool->getToolType() == MovementToolType::Grapple) {
-				if (m_pickaxeTimer > 0.1 && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Grapple && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
+				if (m_pickaxeTimer > 0.1)
 				{
-					changeAnimation(NetShared::AnimationEvent::AnimationType::Grapple, 1.0f);
+					StateMachine::triggerEvent(StateMachine_Player_Event::OnGrapple);
 				}
 			}
+			else
+				StateMachine::triggerEvent(StateMachine_Player_Event::OnGrappleRelease);
 		}
 		// Update Melee Tool
 		if (m_meleeTool.get()) {
@@ -696,6 +669,9 @@ void PlayerClient::_update(double dt)
 	}
 
 	handleRegeneration();
+
+	// State Machine
+	updateAnimationStateMachine(dt);
 
 	{
 		Camera& thirdPersonCam = Graphics::getInstance()->getCamera(2);
@@ -750,10 +726,7 @@ void PlayerClient::_update(double dt)
 			m_animated_character.setYawPitchRoll(camEuler.y, 0.f, camEuler.z);
 		}
 		m_animated_character.update(dt);
-		m_animated_character.setLooping(true);
-
-		if (m_animated_character.getCurrentAnimationId() != m_syncAnimation.type)
-			m_animated_character.setAnimation(m_syncAnimation.type);
+		m_animated_character.setLooping(false);
 	}
 }
 
@@ -825,11 +798,11 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 
 	if (collidedWithGround && flatGround && hasControlOfMovement)
 	{
+		StateMachine::triggerEvent(StateMachine_Player_Event::OnLanding); // spam event every frame to ensure animation dont get stuck in falling animation
 		if (m_airTime > m_airTimeLimit)
 		{
 			float3 impactVelocity = getVelocity();
 
-			changeAnimation(NetShared::AnimationEvent::AnimationType::Landing, 1.0f);
 			m_landingTimer = 0.f;
 			m_landed = true;
 
@@ -908,56 +881,109 @@ void PlayerClient::updateVisibility(float distanceToCamera)
 	m_animated_character.setColorAlpha(visibility);
 }
 
+void PlayerClient::setupAnimationStateMachine()
+{
+	std::array<StateMachine_PlayerAnimationData, StateMachine_Player_ModeId::LENGTH> modesData;
+	modesData[StateMachine_Player_ModeId::Idle] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Idle, 1.f);
+	modesData[StateMachine_Player_ModeId::Run] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Sprint, 1.f);
+	modesData[StateMachine_Player_ModeId::JumpStart] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::JumpStart, 1.f);
+	modesData[StateMachine_Player_ModeId::Fall] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Falling, 1.f);
+	modesData[StateMachine_Player_ModeId::Land] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Landing, 1.f);
+	modesData[StateMachine_Player_ModeId::Die] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Die, 0.8f);
+	modesData[StateMachine_Player_ModeId::TakeDamage] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::TakeDamage, 1.f);
+	modesData[StateMachine_Player_ModeId::Grapple] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Grapple, 1.f);
+	modesData[StateMachine_Player_ModeId::Emote0] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Dance, 1.f);
+	modesData[StateMachine_Player_ModeId::Emote1] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Pose, 1.f);
+	modesData[StateMachine_Player_ModeId::Emote2] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::IdleNoseScratch, 1.f);
+	modesData[StateMachine_Player_ModeId::Emote3] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Yes, 1.f);
+	modesData[StateMachine_Player_ModeId::Emote4] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::No, 1.f);
+	modesData[StateMachine_Player_ModeId::Emote5] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Wave, 1.f);
+	modesData[StateMachine_Player_ModeId::Emote6] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::OTPose, 1.f); // unused
+	modesData[StateMachine_Player_ModeId::Emote7] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::OTPose, 1.f); // unused
+	modesData[StateMachine_Player_ModeId::Emote8] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::OTPose, 1.f); // unused
+	modesData[StateMachine_Player_ModeId::Emote9] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::OTPose, 1.f); // unused
+	for (const auto& data : modesData)
+		StateMachine::addMode(data);
+
+	StateMachineGroup group_movement = StateMachineGroup() + StateMachine_Player_ModeId::Idle + StateMachine_Player_ModeId::Run;
+	StateMachineGroup group_all;
+	for (size_t i = 0; i < StateMachine_Player_ModeId::LENGTH; i++)
+		group_all += i;
+	StateMachineGroup group_emotes;
+	for (size_t i = StateMachine_Player_ModeId::Emote0; i <= StateMachine_Player_ModeId::Emote9; i++)
+		group_emotes += i;
+
+	// Movement
+	StateMachine::addTransition(StateMachine_Player_ModeId::Idle, StateMachine_Player_ModeId::Run, StateMachine_Player_Event::AnyMovement);
+	StateMachine::addTransition(StateMachine_Player_ModeId::Run, StateMachine_Player_ModeId::Idle, StateMachine_Player_Event::NoMovement);
+	StateMachine::addTransition(StateMachine_Player_ModeId::Idle, StateMachine_Player_ModeId::Idle, StateMachine_Player_Event::Finished); // Idle Looping
+	StateMachine::addTransition(StateMachine_Player_ModeId::Run, StateMachine_Player_ModeId::Run, StateMachine_Player_Event::Finished); // Run Looping
+	// Movement -> Jumping
+	StateMachine::addTransition(group_movement, StateMachine_Player_ModeId::JumpStart, StateMachine_Player_Event::OnJump);
+	StateMachine::addTransition(group_movement, StateMachine_Player_ModeId::Fall, StateMachine_Player_Event::OnFalling);
+	// Jumping transitions
+	StateMachine::addTransition(StateMachine_Player_ModeId::JumpStart, StateMachine_Player_ModeId::Fall, StateMachine_Player_Event::Finished);
+	StateMachine::addTransition(StateMachine_Player_ModeId::Fall, StateMachine_Player_ModeId::Land, StateMachine_Player_Event::OnLanding);
+	StateMachine::addTransition(StateMachine_Player_ModeId::JumpStart, StateMachine_Player_ModeId::Land, StateMachine_Player_Event::OnLanding);
+	StateMachine::addTransition(StateMachine_Player_ModeId::Land, StateMachine_Player_ModeId::Idle, StateMachine_Player_Event::Finished);
+	StateMachine::addTransition(StateMachine_Player_ModeId::Fall, StateMachine_Player_ModeId::Fall, StateMachine_Player_Event::Finished); // Fall Looping
+	// Death
+	StateMachine::addTransition(group_all, StateMachine_Player_ModeId::Die, StateMachine_Player_Event::OnDeath);
+	StateMachine::addTransition(StateMachine_Player_ModeId::Die, StateMachine_Player_ModeId::Idle, StateMachine_Player_Event::OnRespawn);
+	// Take Damage
+	StateMachine::addTransition(group_all - StateMachine_Player_ModeId::Die, StateMachine_Player_ModeId::TakeDamage, StateMachine_Player_Event::OnDamage);
+	StateMachine::addTransition(StateMachine_Player_ModeId::TakeDamage, StateMachine_Player_ModeId::Idle, StateMachine_Player_Event::Finished);
+	// Grapple
+	StateMachine::addTransition(group_all - StateMachine_Player_ModeId::Die - StateMachine_Player_ModeId::TakeDamage - StateMachine_Player_ModeId::Grapple, StateMachine_Player_ModeId::Grapple, StateMachine_Player_Event::OnGrapple);
+	StateMachine::addTransition(StateMachine_Player_ModeId::Grapple, StateMachine_Player_ModeId::Idle, StateMachine_Player_Event::OnGrappleRelease); // Grapple Looping
+	StateMachine::addTransition(StateMachine_Player_ModeId::Grapple, StateMachine_Player_ModeId::Grapple, StateMachine_Player_Event::Finished); // Grapple Looping
+	// Emote
+	std::array<bool, StateMachine_Player_ModeId::LENGTH> emoteIsLooping;
+	emoteIsLooping[StateMachine_Player_ModeId::Emote0] = true; // Dance emote shall loop
+	for (size_t i = StateMachine_Player_ModeId::Emote0; i <= StateMachine_Player_ModeId::Emote9; i++) {
+		UINT64 emoteIdx = i - StateMachine_Player_ModeId::Emote0;
+		StateMachine_Player_Event::Enum onEmoteI = StateMachine_Player_Event::Enum(StateMachine_Player_Event::OnEmote0 + emoteIdx);
+		StateMachine_Player_ModeId::Enum modeEmoteI = StateMachine_Player_ModeId::Enum(i);
+		StateMachine::addTransition(group_emotes + StateMachine_Player_ModeId::Idle, modeEmoteI, onEmoteI);
+		if (emoteIsLooping[i]) {
+			StateMachine::addTransition(modeEmoteI, modeEmoteI, StateMachine_Player_Event::Finished); // Emote looping
+		}
+		else {
+			StateMachine::addTransition(modeEmoteI, StateMachine_Player_ModeId::Idle, StateMachine_Player_Event::Finished);
+		}
+	}
+	StateMachine::addTransition(group_emotes, StateMachine_Player_ModeId::Run, StateMachine_Player_Event::AnyMovement);
+	StateMachine::addTransition(group_emotes, StateMachine_Player_ModeId::JumpStart, StateMachine_Player_Event::OnJump);
+	StateMachine::addTransition(group_emotes, StateMachine_Player_ModeId::Fall, StateMachine_Player_Event::OnFalling);
+
+}
+
+void PlayerClient::updateAnimationStateMachine(double dt)
+{
+	if (m_stateMachine_isOngoing != m_animated_character.isOngoing()) {
+		m_stateMachine_isOngoing = m_animated_character.isOngoing();
+		if (!m_stateMachine_isOngoing) {
+			StateMachine::triggerEvent(StateMachine_Player_Event::Finished);
+		}
+	}
+}
+
+void PlayerClient::onStateMachineTransition(StateMachineModeId from, StateMachineModeId to, StateMachineEvent event)
+{
+	const StateMachine_PlayerAnimationData& nextMode = StateMachine::getModeData(to);
+	// Set animation
+	m_animated_character.setNextAnimation(nextMode.m_animationType, nextMode.m_animationSpeed);
+	// Sync animation
+	NetShared::AnimationEvent animation;
+	animation.playerId = Network::getInstance()->getClientId();
+	animation.type = nextMode.m_animationType;
+	animation.animationSpeed = nextMode.m_animationSpeed;
+	m_syncAnimation = animation;
+}
+
 DirectX::BoundingBox PlayerClient::getLocalBoundingBox() const
 {
 	return DirectX::BoundingBox();
-}
-
-void PlayerClient::changeAnimation(NetShared::AnimationEvent::AnimationType enumType, float speed)
-{
-
-	if (m_currentAnimation != enumType)
-	{
-		//Ugly code, was a quick fix
-		if (enumType == -2)
-		{
-			m_currentAnimation = NetShared::AnimationEvent::AnimationType::Idle;
-			NetShared::AnimationEvent animation;
-			animation.playerId = Network::getInstance()->getClientId();
-			animation.type = enumType;
-			animation.animationSpeed = speed;
-			m_syncAnimation = animation;
-
-		}
-		else if (m_currentAnimation != 1)
-		{
-			m_currentAnimation = enumType;
-			NetShared::AnimationEvent animation;
-			animation.playerId = Network::getInstance()->getClientId();
-			animation.type = enumType;
-			animation.animationSpeed = speed;
-			m_syncAnimation = animation;
-
-		}
-		else if (m_currentAnimation == 1 && isAlive())
-		{
-			m_currentAnimation = enumType;
-			NetShared::AnimationEvent animation;
-			animation.playerId = Network::getInstance()->getClientId();
-			animation.type = enumType;//NetShared::AnimationEvent::AnimationType::Sprint;
-			animation.animationSpeed = speed;
-			m_syncAnimation = animation;
-		}
-	}
-	if (m_currentAnimation == NetShared::AnimationEvent::AnimationType::Sprint && enumType == NetShared::AnimationEvent::AnimationType::Sprint)
-	{
-		m_currentAnimation = enumType;
-		NetShared::AnimationEvent animation;
-		animation.playerId = Network::getInstance()->getClientId();
-		animation.type = enumType;
-		animation.animationSpeed = speed;
-		m_syncAnimation = animation;
-	}
 }
 
 bool PlayerClient::isJumping() const
@@ -1007,7 +1033,7 @@ void PlayerClient::onBankChanged(int previousBank)
 void PlayerClient::onDeath()
 {
 	dropMinerals();
-	changeAnimation(NetShared::AnimationEvent::AnimationType::Die, 0.8f);
+	StateMachine::triggerEvent(StateMachine_Player_Event::OnDeath);
 	// Handle Explosion Tool on Death
 	if (m_explosionTool.get())
 		m_explosionTool->reset(); // reset on death
@@ -1039,8 +1065,7 @@ void PlayerClient::onRespawn(float3 position)
 	event.timer = 0;
 	event.dispatch();
 
-	// Unsure why this is needed. Keeping old code for now.
-	changeAnimation(NetShared::AnimationEvent::AnimationType::Throw, 1.0f); // Throw is not in game, only to signal going from dead to alive for now 
+	StateMachine::triggerEvent(StateMachine_Player_Event::OnRespawn);
 }
 
 void PlayerClient::onRegenerate(bool isStarting)
