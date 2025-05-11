@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "Lobby_Sandbox.h"
 #include "Network.h"
+#include "GameplayEvents.h"
+#include "UIEvents.h"
 
 void Lobby_Sandbox::createLobby(const LobbyCreationInfo& lobbyCreationInfo)
 {
@@ -12,38 +14,23 @@ void Lobby_Sandbox::createLobby(const LobbyCreationInfo& lobbyCreationInfo)
 	settings.lockedSettings = !lobbyCreationInfo.isCustom;
 	settings.gamemode = lobbyCreationInfo.gamemode;
 	settings.playerCapacity = lobbyCreationInfo.playerCapacity;
-	m_lobbySettings = settings;
+	m_lobby.m_lobbySettings = settings;
 
 	// Setup lobby teams
-	m_lobbyTeams.clear();
-	GameModeInfo gamemodeInfo = GAME_MODE_INFO[(uint8_t)m_lobbySettings.gamemode];
-	m_lobbyTeams.resize(gamemodeInfo.teamCapacity);
-	for (size_t i = 0; i < m_lobbyTeams.size(); i++)
-		m_lobbyTeams[i].m_teamColor = (TeamVariables::ColorType)i;
+	m_lobby.setupLobbyTeams();
 
 	// Add local player
 	LobbyPlayerInfo localPlayer = LobbyPlayerInfo(this->getSteamId());
 	localPlayer.m_name = str2wstr(Network::getInstance()->getName());
 	localPlayer.m_isBot = false;
-	localPlayer.m_readyState = true;
-	localPlayer.m_teamIndex = 0;
-	localPlayer.m_playerColor = m_lobbyTeams[localPlayer.m_teamIndex].m_teamColor;
-	m_lobbyPlayers.push_back(localPlayer);
-
-	m_lobbyTeams[localPlayer.m_teamIndex].m_players.push_back(localPlayer.m_steamId);
+	localPlayer.m_readyState = false;
+	m_lobby.getTeamForNewPlayer(localPlayer.m_teamIndex, localPlayer.m_playerColor);
+	m_lobby.addPlayer(localPlayer);
 
 	// add bots
 	const size_t nrOfBots = 4;
 	for (size_t i = 0; i < nrOfBots; i++)
-	{
-		LobbyPlayerInfo bot = LobbyPlayerInfo(k_steamIDNil);
-		bot.m_isBot = true;
-		bot.m_name = L"Bot " + std::to_wstring(i);
-		bot.m_readyState = true;
-		bot.m_teamIndex = 1 + (i % ((int)m_lobbyTeams.size() - 1));
-		bot.m_playerColor = m_lobbyTeams[bot.m_teamIndex].m_teamColor;
-		m_botPlayers.push_back(bot);
-	}
+		requestBot();
 }
 
 void Lobby_Sandbox::leaveLobby()
@@ -51,13 +38,149 @@ void Lobby_Sandbox::leaveLobby()
 	clear();
 }
 
+void Lobby_Sandbox::update(double dt)
+{
+	switch (m_lobbyState)
+	{
+	case Setup: {
+		if (m_lobby.isPlayersReady()) {
+			m_lobbyState = LobbyState::Countdown;
+			m_countdownTimer = m_countdownDuration;
+		}
+	} break;
+	case Countdown: {
+		if (m_lobby.isPlayersReady()) {
+			m_countdownTimer -= (float)dt;
+			if (m_countdownTimer <= 0.f) {
+				startMatch();
+			}
+		}
+		else {
+			// abort countdown
+			m_lobbyState = LobbyState::Setup;
+			m_countdownTimer = m_countdownDuration;
+		}
+	} break;
+	case Connecting: {
+
+	} break;
+	case InGame: {
+
+	} break;
+	}
+}
+
+void Lobby_Sandbox::requestTeam(int teamIndex)
+{
+	LobbyPlayerInfo* player = m_lobby.getLobbyPlayer(getSteamId());
+	if (player) {
+		std::vector<LobbyPlayerInfo> players = m_lobby.getAllPlayers();
+		int teamMemberCount = 0;
+		for (const LobbyPlayerInfo& player : players)
+			teamMemberCount += (player.m_teamIndex == teamIndex);
+		GameModeInfo gameModeInfo = GAME_MODE_INFO[(int)m_lobby.m_lobbySettings.gamemode];
+		int playersPerTeam = gameModeInfo.playerCapacity / gameModeInfo.teamCapacity;
+		if (teamMemberCount < playersPerTeam) // if team not full
+			player->m_teamIndex = teamIndex;
+	}
+}
+
+void Lobby_Sandbox::requestColor(TeamVariables::ColorType color)
+{
+	bool isTeams = m_lobby.m_lobbySettings.isTeams(); // may only request colors if free for all
+	if (!isTeams) {
+		LobbyPlayerInfo* player = m_lobby.getLobbyPlayer(getSteamId());
+		if (player) {
+			m_lobby.giveColorToTeam(player->m_teamIndex, color);
+		}
+	}
+}
+
+void Lobby_Sandbox::requestReadyState(bool readyState)
+{
+	LobbyPlayerInfo* player = m_lobby.getLobbyPlayer(getSteamId());
+	if (player)
+		player->m_readyState = readyState;
+}
+
+void Lobby_Sandbox::requestBot()
+{
+	std::wstring botName = m_lobby.getRandomBotName();
+	int botTeam;
+	TeamVariables::ColorType botColor;
+	if (m_lobby.getTeamForNewPlayer(botTeam, botColor))
+		m_lobby.addBot(botName, botTeam, botColor);
+}
+
+void Lobby_Sandbox::requestSettings(const LobbySettings& settings)
+{
+	const bool updateGameMode = m_lobby.m_lobbySettings.gamemode != settings.gamemode;
+	m_lobby.m_lobbySettings = settings;
+	if (updateGameMode) {
+		m_lobby.setupLobbyTeams();
+		fixPlayerTeams();
+	}
+}
+
+Lobby_Sandbox::Lobby_Sandbox()
+{
+	EventListener::attach<GameOverEvent>();
+}
+
 void Lobby_Sandbox::clear()
 {
+	m_lobby.clear();
+	m_lobbyState = LobbyState::Setup;
 	m_lobbyCreated = false;
-	m_lobbyPlayers.clear();
-	m_botPlayers.clear();
+	m_countdownTimer = m_countdownDuration;
 	m_activeLobbyCreationInfo = LobbyCreationInfo();
-	m_lobbySettings = LobbySettings();
+}
+
+void Lobby_Sandbox::startMatch()
+{
+	m_lobbyState = LobbyState::InGame;
+
+	Network::getInstance()->networkInitiate();
+	StartGameEvent event;
+	event.dispatch();
+}
+
+void Lobby_Sandbox::fixPlayerTeams()
+{
+	GameModeInfo gameModeInfo = GAME_MODE_INFO[(int)m_lobby.m_lobbySettings.gamemode];
+	int overflowCount = (int)m_lobby.getAllPlayers().size() - (int)gameModeInfo.playerCapacity;
+	if (overflowCount > 0) { // if too many players in new gamemode
+		// Remove overflowing bots
+		for (size_t i = 0; i < overflowCount; i++) {
+			if (!m_lobby.m_botPlayers.empty())
+				m_lobby.m_botPlayers.pop_back();
+		}
+	}
+
+	// Readd all players
+	std::vector<LobbyPlayerInfo> players = m_lobby.getAllPlayers(); // copy players
+	m_lobby.m_lobbyPlayers.clear();
+	m_lobby.m_botPlayers.clear();
+	for (auto& player : players) {
+		m_lobby.getTeamForNewPlayer(player.m_teamIndex, player.m_playerColor);
+		m_lobby.addPlayer(player);
+	}
+}
+
+void Lobby_Sandbox::onEvent(const Event* e)
+{
+	if (!isInLobby())
+		return; // only handle event if lobby is active.
+
+	EventID id = e->getID();
+	if (GameOverEvent::getEventID() == id)
+	{
+		// reset ready state
+		for (LobbyPlayerInfo& player : m_lobby.m_lobbyPlayers)
+			player.m_readyState = false;
+		// reset state
+		m_lobbyState = LobbyState::Setup;
+	}
 }
 
 std::string Lobby_Sandbox::getLobbyName() const
@@ -67,12 +190,12 @@ std::string Lobby_Sandbox::getLobbyName() const
 
 LobbyState Lobby_Sandbox::getLobbyState() const
 {
-	return LobbyState::Setup;
+	return m_lobbyState;
 }
 
 const LobbySettings& Lobby_Sandbox::getLobbySettings() const
 {
-	return m_lobbySettings;
+	return m_lobby.m_lobbySettings;
 }
 
 CSteamID Lobby_Sandbox::getLobbyOwner() const
@@ -92,28 +215,15 @@ bool Lobby_Sandbox::isInLobby() const
 
 std::vector<LobbyPlayerInfo> Lobby_Sandbox::getLobbyPlayers() const
 {
-	std::vector<LobbyPlayerInfo> players;
-	players.reserve(m_lobbyPlayers.size() + m_botPlayers.size());
-	for (auto& player : m_lobbyPlayers)
-		players.push_back(player);
-	for (auto& player : m_botPlayers)
-		players.push_back(player);
-	return players;
+	return m_lobby.getAllPlayers();
 }
 
 LobbyPlayerInfo* Lobby_Sandbox::getLobbyPlayer(CSteamID steamId)
 {
-	for (size_t i = 0; i < m_lobbyPlayers.size(); i++)
-	{
-		if (m_lobbyPlayers[i].m_steamId == steamId)
-		{
-			return &m_lobbyPlayers[i];
-		}
-	}
-	return nullptr;
+	return m_lobby.getLobbyPlayer(steamId);
 }
 
 std::vector<LobbyTeamInfo> Lobby_Sandbox::getLobbyTeams() const
 {
-	return m_lobbyTeams;
+	return m_lobby.m_lobbyTeams;
 }

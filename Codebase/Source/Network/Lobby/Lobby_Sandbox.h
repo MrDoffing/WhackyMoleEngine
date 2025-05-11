@@ -1,21 +1,30 @@
 #pragma once
 #include "I_Lobby.h"
 #include "LobbyCommon.h"
+#include "EventListener.h"
 
-class Lobby_Sandbox : public I_Lobby
+class Lobby_Sandbox : public I_Lobby, EventListener
 {
 private:
 	bool m_lobbyCreated = false;
-	std::vector<LobbyPlayerInfo> m_lobbyPlayers;
-	std::vector<LobbyPlayerInfo> m_botPlayers;
 
-	std::vector<LobbyTeamInfo> m_lobbyTeams;
+	LobbyBasic m_lobby;
 
 	LobbyCreationInfo m_activeLobbyCreationInfo;
-	LobbySettings m_lobbySettings;
+
+	LobbyState m_lobbyState = LobbyState::Setup;
+
+	const float m_countdownDuration = 4.f;
+	float m_countdownTimer = m_countdownDuration;
 
 private:
 	void clear();
+
+	void startMatch();
+
+	void fixPlayerTeams();
+
+	void onEvent(const Event* e) override;
 
 public:
 	std::string getLobbyName() const override;
@@ -33,16 +42,17 @@ public:
 	void joinLobby(CLobbyID lobbyId) override {}
 	void leaveLobby() override;
 
-	void update(double dt) override {}
+	void update(double dt) override;
 
 	/* Public Lobby Messages */
 
-	void requestTeam(int teamIndex) override {}
-	void requestColor(TeamVariables::ColorType color) override {}
-	void requestReadyState(bool readyState) override {}
-	void requestBot() override {}
-	void requestSettings(const LobbySettings& settings) {};
+	void requestTeam(int teamIndex) override;
+	void requestColor(TeamVariables::ColorType color) override;
+	void requestReadyState(bool readyState) override;
+	void requestBot() override;
+	void requestSettings(const LobbySettings& settings) override;
 
 	/* --------------------- */
 
+	Lobby_Sandbox();
 };

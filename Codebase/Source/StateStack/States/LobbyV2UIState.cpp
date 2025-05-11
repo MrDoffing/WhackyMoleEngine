@@ -225,7 +225,8 @@ void LobbyV2UIState::updateReadyButton(double dt)
 	if (isStartingGame) {
 		m_UIReadyTextCountdown->setVisibility(true);
 		m_readyCountdownTimer -= (float)dt;
-		m_UIReadyTextCountdown->setText(std::to_wstring(int(ceil(m_readyCountdownTimer))));
+		int presentableCountdown = int(max(0.f, ceil(m_readyCountdownTimer)));
+		m_UIReadyTextCountdown->setText(std::to_wstring(presentableCountdown));
 	}
 	else {
 		m_UIReadyTextCountdown->setVisibility(false);
@@ -2264,8 +2265,7 @@ void LobbyV2UIState::update(double dt)
 		lobbyManager.leaveLobby();
 		pop_one(false);
 	}
-
-	if (!lobbyManager.isConnectedToLobby()) {
+	else if (!lobbyManager.isConnectedToLobby()) {
 		// In wrong state, pop back one.
 		pop_one(false);
 	}
