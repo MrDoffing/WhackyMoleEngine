@@ -579,8 +579,9 @@ PlayState::PlayState() : StateItem("PlayState")
 	//m_playerInformation->setIsRootParent(true);
 
 	// Leaderboard at the bottom left corner of the HUD
-	m_leaderboard = std::make_unique<GameInformation>(GridPosition(float2::Zero, float2(300, 100), HorAlign::Left, VerAlign::Bottom));
-	m_leaderboard->setTranslation(screenSize* float2(24.f, 1080.f - 24.f) / float2(1920.f, 1080.f));
+	m_leaderboard = std::make_unique<GameInformation>();
+	//m_leaderboard = std::make_unique<GameInformation>(GridPosition(float2::Zero, float2(300, 100), HorAlign::Left, VerAlign::Bottom));
+	//m_leaderboard->setTranslation(screenSize* float2(24.f, 1080.f - 24.f) / float2(1920.f, 1080.f));
 	m_leaderboard->setSkew(0.0f, -2.5f);
 	m_leaderboard->setIsRootParent(true);
 
@@ -927,7 +928,7 @@ void PlayState::update(double dt)
 				//m_playerInformation->clearEntries();
 		}
 
-		m_leaderboard->update(dt);
+		m_leaderboard->update();
 		//m_playerInformation->update(dt);
 		Profiler::stop();
 
@@ -1093,7 +1094,7 @@ void PlayState::drawUI()
 				Profiler::stop();
 
 				//TEST
-				HUDTest->render();
+				//HUDTest->render();
 				//TEST
 
 				Profiler::start("Damage Effect");

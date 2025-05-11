@@ -21,6 +21,8 @@ private:
 
 	//sizes and margins for editing
 	const float2 m_backgroundSize = float2(725.0f, 112.0f); //(W, H)
+	const float m_outlineSize = 25.0f;
+	const float m_screenPadding = 40.0f;
 
 	const float m_ItemBoxPadding = 11.0f; //between bag, deposit and background outline
 	const float m_ItemBoxPaddingInternal = 16.0f; //between the bag and deposit box & Name and position
@@ -34,7 +36,7 @@ private:
 
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
-	PlayerInfo(GridPosition position = GridPosition()) noexcept;
+	PlayerInfo() noexcept;
 	virtual ~PlayerInfo() = default;
 
 	const int getLeaderboardPosition();
@@ -53,16 +55,18 @@ private:
 	std::vector<PlayerInfo> m_leaderboard;
 	PlayerInfo m_localPlayer;
 
-	float m_padding = 36.6f; //padding between the leaderboard boxes
+	const float m_padding = 36.6f; //padding between the leaderboard boxes
+	const float2 m_backgroundSize = float2(725.0f, 112.0f); //(W, H)
+	float m_cellSize = 130.0f;
 
-	std::shared_ptr<TextFormat> PlayerAnditemformat;
-	std::shared_ptr<TextFormat> Positionformat;
+	std::shared_ptr<TextFormat> m_playerAnditemformat;
+	std::shared_ptr<TextFormat> m_positionformat;
+	const float m_positionFontSize = 72.0f;
+	const float m_playerAndItemFontSize = 48.0f;
 
-
-	void update() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
-	GameInformation(GridPosition position) noexcept;
+	GameInformation() noexcept;
 	virtual ~GameInformation() = default;
 
 
@@ -72,7 +76,7 @@ public:
 
 
 	void bagChange(int change, float timer);
-	void update(double dt);
+	void update() override;
 	int getSize() const;
 };
 
