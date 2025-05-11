@@ -7,23 +7,23 @@ private:
 public:
 	StateMachineGroup() : m_bits(0) {}
 	StateMachineGroup(UINT64 bits) : m_bits(bits) {}
-	StateMachineGroup operator+(UINT64 bit) { return StateMachineGroup(m_bits + (1 << bit)); }
+	StateMachineGroup operator+(UINT64 bit) { return StateMachineGroup(m_bits + ((UINT64)1 << bit)); }
 	StateMachineGroup operator+(StateMachineGroup group) { return StateMachineGroup(m_bits + group.m_bits); }
-	StateMachineGroup operator-(UINT64 bit) { return StateMachineGroup(m_bits - (1 << bit)); }
+	StateMachineGroup operator-(UINT64 bit) { return StateMachineGroup(m_bits - ((UINT64)1 << bit)); }
 	StateMachineGroup operator-(StateMachineGroup group) { return StateMachineGroup(m_bits - group.m_bits); }
-	StateMachineGroup& operator+=(UINT64 bit) { m_bits += (1 << bit); return *this; }
+	StateMachineGroup& operator+=(UINT64 bit) { m_bits += ((UINT64)1 << bit); return *this; }
 	StateMachineGroup& operator+=(StateMachineGroup group) { m_bits += group.m_bits; return *this; }
-	StateMachineGroup& operator-=(UINT64 bit) { m_bits -= (1 << bit); return *this; }
+	StateMachineGroup& operator-=(UINT64 bit) { m_bits -= ((UINT64)1 << bit); return *this; }
 	StateMachineGroup& operator-=(StateMachineGroup group) { m_bits -= group.m_bits; return *this; }
-	bool operator[](UINT64 bit) { return (m_bits >> bit) & 1; }
+	bool operator[](UINT64 bit) { return (m_bits >> bit) & (UINT64)1; }
 	void for_each_true(std::function<void(UINT64 bit)> func) const {
 		UINT64 bits = m_bits;
 		UINT64 idx = 0;
 		while (bits != 0)
 		{
-			if (bits & 1) // if first bit true
+			if (bits & (UINT64)1) // if first bit true
 				func(idx);
-			bits = (bits >> 1);
+			bits = (bits >> (UINT64)1);
 			idx++;
 		}
 	}
