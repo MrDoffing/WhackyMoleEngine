@@ -135,17 +135,38 @@ void PlayerInfo::updatePosition(int position)
 	if (position == 1) 
 	{
 		//change color to gold
-		m_position.text->setColor(UIPalette::V2::LightOrange);
+		m_position.text->getFillBrush().createLinearGradient(
+			float2(m_position.background->getLocalRect().bottom, m_position.background->getLocalRect().left + m_positionBoxPadding),
+			float2(m_position.background->getLocalRect().top, m_position.background->getLocalRect().right - m_positionBoxPadding),
+			{
+			D2D1::GradientStop(0.0f, D2D1::ColorF(0xF9C22B, 1.0f)),
+			D2D1::GradientStop(1.0f, D2D1::ColorF(0xF4851C, 1.0f)),
+			});
+		//m_position.text->setColor(UIPalette::V2::LightOrange);
 	}
 	else if (position == 2)
 	{
 		//change color to silver
-		m_position.text->setColor(UIPalette::V2::Blue);
+		//m_position.text->setColor(UIPalette::V2::Blue);
+		m_position.text->getFillBrush().createLinearGradient(
+			float2(m_position.background->getLocalRect().bottom, m_position.background->getLocalRect().left + m_positionBoxPadding),
+			float2(m_position.background->getLocalRect().top, m_position.background->getLocalRect().right - m_positionBoxPadding),
+			{
+			D2D1::GradientStop(0.0f, D2D1::ColorF(0x9BABB2, 1.0f)),
+			D2D1::GradientStop(1.0f, D2D1::ColorF(0x7E718A, 1.0f)),
+			});
 	}
 	else if (position == 3)
 	{
 		//change color to bronze
-		m_position.text->setColor(UIPalette::V2::Green);
+		//m_position.text->setColor(UIPalette::V2::Green);
+		m_position.text->getFillBrush().createLinearGradient(
+			float2(m_position.background->getLocalRect().bottom, m_position.background->getLocalRect().left + m_positionBoxPadding),
+			float2(m_position.background->getLocalRect().top, m_position.background->getLocalRect().right - m_positionBoxPadding),
+			{
+			D2D1::GradientStop(0.0f, D2D1::ColorF(0xE6904E, 1.0f)),
+			D2D1::GradientStop(1.0f, D2D1::ColorF(0xCD683D, 1.0f)),
+			});
 	}
 	else
 	{
@@ -235,6 +256,7 @@ void GameInformation::update()
 	{
 		m_leaderboard.at(i).updateScoreboard(i, m_leaderboard.size() - 1);
 	}
+	m_localPlayer.updateScoreboard(0, 0);
 }
 
 void GameInformation::draw(const D2D1::Matrix3x2F& transform)
