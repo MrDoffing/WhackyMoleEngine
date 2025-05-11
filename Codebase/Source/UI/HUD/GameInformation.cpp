@@ -6,25 +6,41 @@
 #include "GameInformation.h"
 
 
+void PlayerInfo::draw(const D2D1::Matrix3x2F& transform)
+{
+	m_position.background->render();
+	m_player.background->render();
+	m_bag.background->render();
+	m_deposit.background->render();
+	m_ping.background->render();
+
+	m_position.text->render();
+	m_player.text->render();
+	m_bag.text->render();
+	m_deposit.text->render();
+	m_ping.text->render();
+}
+
 PlayerInfo::PlayerInfo(GridPosition position) noexcept
 {
+	m_UIRoot = std::make_shared<UIGroup>();
 	//TODO: figure out UI groups maybe?
 	// I do not care were things are located in the leaderboard here, just within the individual component
 	// 
 	// 
 	//Base leaderboard
-	const UIRect cellRect = UIRect(UIComponent::getLocalRect());
-	const float2 cellSize = cellRect.size();
-	const float2 checkboxSize(27, 27);
-	const UIRect checkboxRect = UIRect(
-		cellRect.left, 
-		(cellRect.top + cellRect.bottom) / 2 - checkboxSize.y / 2, 
-		cellRect.left + checkboxSize.x, 
-		(cellRect.top + cellRect.bottom) / 2 + checkboxSize.y / 2).move(float2(12.f + (cellSize.y - checkboxSize.y) / 2, 0.f)
-		);
-	const UIRect base = UIRect(UIComponent::getLocalRect());
+	//const UIRect cellRect = UIRect(UIComponent::getLocalRect());
+	//const float2 cellSize = cellRect.size();
+	//const float2 checkboxSize(27, 27);
+	//const UIRect checkboxRect = UIRect(
+	//	cellRect.left, 
+	//	(cellRect.top + cellRect.bottom) / 2 - checkboxSize.y / 2, 
+	//	cellRect.left + checkboxSize.x, 
+	//	(cellRect.top + cellRect.bottom) / 2 + checkboxSize.y / 2).move(float2(12.f + (cellSize.y - checkboxSize.y) / 2, 0.f)
+	//	);
+	//const UIRect base = UIRect(UIComponent::getLocalRect());
 
-	D2D1_RECT_F rect = checkboxRect;
+	//D2D1_RECT_F rect = checkboxRect;
 	//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(rect));
 	//cellGroup->addChild(node);
 	//this->checkboxRectangle = node;
@@ -36,27 +52,32 @@ PlayerInfo::PlayerInfo(GridPosition position) noexcept
 
 	const float backgroundWidth = 725.0f;
 	const float backgroundHight = 115.0f;
+
 	D2D1_RECT_F background;
-	m_player.background = std::make_shared<UIRectangle>(GridPosition(rect)); //??? how do I set size and position again
+
+	//Player
+	m_player.background = std::make_shared<UIRectangle>(GridPosition(position)); //??? how do I set size and position again
 	m_player.background->setRoundness(2.0f);
 	m_player.background->setSolidFillColor(UIPalette::BlackPurple);
-	m_player.background->setSolidOutline(playerColor, 10.0f);
-
-	D2D1_RECT_F textPosition;
-	m_player.text = std::make_shared<Text>(
-		GridPosition(textPosition),
-		UITextFormats::CreateFormat(UIFonts::GameUI::General, cellSize.y / 2, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"NAME");
+	m_player.background->setSolidOutline(UIPalette::V2::DarkRed, 10.0f);
+	m_player.text = std::make_shared<Text>(GridPosition(position),UITextFormats::CreateFormat(UIFonts::GameUI::General, m_playerAndItemFontSize, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"NAME");
 
 
 	//Leaderboard position
-	
+	m_position.background = std::make_shared<UIRectangle>(GridPosition(position));
+	m_position.text = std::make_shared<Text>(GridPosition(position), UITextFormats::CreateFormat(UIFonts::GameUI::General, m_positionFontSize, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"POSITION");
 
 	//Bag
+	m_bag.background = std::make_shared<UIRectangle>(GridPosition(position));
+	m_bag.text = std::make_shared<Text>(GridPosition(position), UITextFormats::CreateFormat(UIFonts::GameUI::General, m_playerAndItemFontSize, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"BAG");
 
 	//Deposit
-
+	m_deposit.background = std::make_shared<UIRectangle>(GridPosition(position));
+	m_deposit.text = std::make_shared<Text>(GridPosition(position), UITextFormats::CreateFormat(UIFonts::GameUI::General, m_playerAndItemFontSize, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"DEPOSIT");
 
 	//Ping
+	m_ping.background = std::make_shared<UIRectangle>(GridPosition(position));
+	m_ping.text = std::make_shared<Text>(GridPosition(position), UITextFormats::CreateFormat(UIFonts::GameUI::General, m_playerAndItemFontSize, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"PING");
 }
 
 const int PlayerInfo::getLeaderboardPosition()
@@ -128,16 +149,17 @@ void GameInformation::draw(const D2D1::Matrix3x2F& transform)
 	*/
 	if (Controls::controlDown(Controls::SCOREBOARD))
 	{
-		//Draw full leaderboard
 		for (int i = 0; i < m_leaderboard.size(); i++)
 		{
-
+			//Draw full leaderboard
+			m_leaderboard.at(i).render();
 		}
 
 	}
 	else
 	{
-
+		//Draw only player
+		m_localPlayer.render();
 	}
 }
 
@@ -161,7 +183,12 @@ void GameInformation::updateLeaderboard(ClientID id, int leaderboardPosition, st
 
 			// Update which entry the player is
 			if (id == Network::getInstance()->getClientId())
-				m_leaderboard.at(i).updatePosition(i);
+			{
+				m_localPlayer.updateBag(bag);
+				m_localPlayer.updateDeposit(deposit);
+				m_localPlayer.updatePing(ping);
+				//m_leaderboard.at(i).updatePosition(i);
+			}
 		}
 	}
 }
@@ -172,31 +199,28 @@ void GameInformation::createPlayerEntry(ClientID id, int leaderboardPosition, st
 	PlayerInfo newEntry;
 
 	newEntry.updateID(id);
+	newEntry.updatePosition(leaderboardPosition);
+	newEntry.updateName(name);
+	newEntry.updateBag(bag);
+	newEntry.updateDeposit(deposit);
+	newEntry.updatePlayerColor(color);
+	newEntry.updatePing(ping);
 
 	m_leaderboard.push_back(newEntry);
 
+	if (id == Network::getInstance()->getClientId())
+	{
+		m_localPlayer.updateID(id);
+		m_localPlayer.updatePosition(leaderboardPosition);
+		m_localPlayer.updateName(name);
+		m_localPlayer.updateBag(bag);
+		m_localPlayer.updateDeposit(deposit);
+		m_localPlayer.updatePlayerColor(color);
+		m_localPlayer.updatePing(ping);
+	}
 
 
-
-	newEntry.id = id;
-	newEntry.entryIndex = entryIndex;
-
-	newEntry.name.item.setText(name);
-	newEntry.inventory.item.setText(inventoryAmount);
-	newEntry.deposit.item.setText(depositAmount);
-	newEntry.ping.item.setText(std::to_wstring(ping) + L" ms");
-
-	newEntry.name.item.setFormat(textFormat);
-	newEntry.inventory.item.setFormat(textFormat);
-	newEntry.deposit.item.setFormat(textFormat);
-	newEntry.ping.item.setFormat(pingFormat);
-
-	newEntry.color.m_color = color;
-
-	this->updateBackground();
-	this->updateBars();
-	this->updateTextAndColor();
-	this->updateSVG();
+	this->update();
 }
 
 void GameInformation::clearEntries()
@@ -226,14 +250,21 @@ void GameInformation::bagChange(int change, float timer)
 
 	m_pickUpTimer = timer;
 	m_pickUpTimer2 = 0.0f;
-	m_pickUpText.setOpacity(1.0f);
+	//m_localPlayer.updateBag();
+	//m_pickUpText.setOpacity(1.0f);
 
 	if (m_pickUpChange < 0)
-		m_pickUpText.setText(std::to_wstring(m_pickUpChange));
+	{
+		//m_pickUpText.setText(std::to_wstring(m_pickUpChange));
+	}
 	else if (m_pickUpChange == 0)
-		m_pickUpText.setText(L"-" + std::to_wstring(m_pickUpChange));
+	{
+		//m_pickUpText.setText(L"-" + std::to_wstring(m_pickUpChange));
+	}
 	else
-		m_pickUpText.setText(L"+" + std::to_wstring(m_pickUpChange));
+	{
+		//m_pickUpText.setText(L"+" + std::to_wstring(m_pickUpChange));
+	}
 }
 
 void GameInformation::update(double dt)

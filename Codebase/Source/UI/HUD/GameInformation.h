@@ -4,11 +4,14 @@ class PlayerInfo : public UIComponent {
 private:
 	struct block
 	{
-		std::shared_ptr<TextFormat> format;
 		std::shared_ptr<UIRectangle> background;
 		std::shared_ptr<Text> text;
 	};
 	
+	//smoother layout and movement of UI
+	std::shared_ptr<UIGroup> m_UIRoot;
+
+	//Base components of the leaderboard
 	ClientID m_id;
 	block m_position;
 	block m_player;
@@ -16,7 +19,20 @@ private:
 	block m_deposit;
 	block m_ping;
 
+	//sizes and margins for editing
+	const float2 m_backgroundSize = float2(725.0f, 112.0f); //(W, H)
 
+	const float m_ItemBoxPadding = 11.0f; //between bag, deposit and background outline
+	const float m_ItemBoxPaddingInternal = 16.0f; //between the bag and deposit box & Name and position
+	const float2 m_itemBackgroundSize = float2(100.0f, 90.0f); //(W, H)
+	
+	const float m_positionBoxPadding = 6.0f; //between position background and background outline
+	const float2 m_positionBackgroundSize = float2(75.0f,100.0f); //(W, H)
+
+	const float m_positionFontSize = 72.0f;
+	const float m_playerAndItemFontSize = 48.0f;
+
+	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
 	PlayerInfo(GridPosition position = GridPosition()) noexcept;
 	virtual ~PlayerInfo() = default;
@@ -35,8 +51,14 @@ class GameInformation : public UIComponent
 {
 private:
 	std::vector<PlayerInfo> m_leaderboard;
+	PlayerInfo m_localPlayer;
 
-	void scale() override;
+	float m_padding = 36.6f; //padding between the leaderboard boxes
+
+	std::shared_ptr<TextFormat> PlayerAnditemformat;
+	std::shared_ptr<TextFormat> Positionformat;
+
+
 	void update() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:

@@ -79,7 +79,7 @@ void PlayState::onEvent(const Event* e)
 			teamColor = TeamVariables::getTeamColor(infoIter->m_playerColor);
 
 		if (lobbyCom.getLobbySettings().isTeams())
-			m_leaderboard->updateLeaderboard(CLIENT_ID_NULL, 0, name, inventory, deposit, teamColor.m_color, 0);
+			m_leaderboard->updateLeaderboard(CLIENT_ID_NULL, 0, name, v->mineralInventory, v->mineralBank, teamColor.m_color, 0);
 			//m_playerInformation->updateInformation(CLIENT_ID_NULL, 0, name, inventory, deposit, teamColor.m_color, 0);
 
 		m_objectiveText->setText(L"Deposit  " + std::to_wstring(lobbyCom.getLobbySettings().pointsGoal - v->mineralBank) + L" minerals");
@@ -900,7 +900,7 @@ void PlayState::update(double dt)
 					m_scoreBoard.at(leaderboardPosition).background->setColor(color.m_color);
 
 					if (!isTeams)
-						m_leaderboard->updateLeaderboard(id, leaderboardPosition, name, inventory, deposit, color.m_color, ping);
+						m_leaderboard->updateLeaderboard(id, leaderboardPosition, name, playerScoreboard.inventory, playerScoreboard.bank, color.m_color, ping);
 						//m_playerInformation->updateInformation(id, entryIndex, name, inventory, deposit, color.m_color, ping);
 				}
 				else
@@ -908,7 +908,7 @@ void PlayState::update(double dt)
 					createNewEntry(leaderboardPosition, stats, false);
 
 					if (!isTeams)
-						m_leaderboard->createPlayerEntry(id, leaderboardPosition, name, inventory, deposit, color.m_color, ping);
+						m_leaderboard->createPlayerEntry(id, leaderboardPosition, name, playerScoreboard.inventory, playerScoreboard.bank, color.m_color, ping);
 						//m_playerInformation->createNewEntry(id, leaderboardPosition, name, inventory, deposit, color.m_color, ping);
 				}
 
@@ -1229,7 +1229,7 @@ void PlayState::play()
 	if (m_leaderboard) {
 		I_LobbyCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();
 		if (lobbyCom.getLobbySettings().isTeams() && m_leaderboard->getSize() == 0)
-			m_leaderboard->createPlayerEntry(CLIENT_ID_NULL, 0, str2wstr(Network::getInstance()->getName()), L"0", L"0", 0xffffff, 0);
+			m_leaderboard->createPlayerEntry(CLIENT_ID_NULL, 0, str2wstr(Network::getInstance()->getName()), 0, 0, 0xffffff, 0);
 	}
 	
 }
