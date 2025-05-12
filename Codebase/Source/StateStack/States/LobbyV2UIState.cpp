@@ -238,7 +238,11 @@ void LobbyV2UIState::updateReadyButton(double dt)
 		bool isReady = !m_UIReadyButton->isPressed();
 		lobbyCom.requestReadyState(isReady);
 	}
+
+	//Set controller button visibility
 	m_UIReadyButtonSymbol->setVisibility(Controls::usingGamePad());
+	m_lbButtonReference->setVisibility(Controls::usingGamePad());
+	m_rbButtonReference->setVisibility(Controls::usingGamePad());
 }
 
 void LobbyV2UIState::updateColorPicker(double dt)
@@ -2115,7 +2119,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			}
 		}
 		{ // footer
-			float footWidth = 682.f;
+			float footWidth = 720.f;
 			float footIndent = 33.f;
 			std::shared_ptr<UIGroup> footerGroup = fNewParentScope(parent);
 			footerGroup->setTranslation(0, bodySize.y - indent / 2 + footIndent);
@@ -2140,6 +2144,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				float2 pos(nodePositionX + size.x / 2, -shadowOffset / 2);
 
 				std::shared_ptr<UIButton> button = std::make_shared<UIButton>(GridPosition(float2(), size, HorAlign::Center, VerAlign::Center));
+				m_lbButtonReference = button;
 				buttonGroup->addChild(button);
 				button->setTranslation(pos);
 				button->setEdgeIndentation(0.f, buttonIndent, buttonIndent, 0.f);
@@ -2169,7 +2174,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				nodePositionX += size.x + buttonOffsetX;
 			}
 			{ // Damage button
-				float2 size(123.f, 35.f);
+				float2 size(157.f, 35.f);
 				float2 pos(nodePositionX + size.x / 2, -shadowOffset);
 
 				std::shared_ptr<UIButton> button = std::make_shared<UIButton>(GridPosition(float2(), size, HorAlign::Center, VerAlign::Center));
@@ -2180,7 +2185,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				button->setEdgeRoundess(5.f, 8);
 				button->setShadowOffset(shadowOffset);
 				button->setColor(Color(0xf79617, 1.f), Color(0xfb6b1d, 1.f), UIPalette::White);
-				button->setText(UITextFormats::CreateFormat(L"Lilita One", 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"DAMAGE");
+				button->setText(UITextFormats::CreateFormat(L"Lilita One", 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"THROWABLE");
 				button->init();
 
 				nodePositionX += size.x + buttonOffsetX;
@@ -2203,7 +2208,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				nodePositionX += size.x + buttonOffsetX;
 			}
 			{ // Melee button
-				float2 size(93.f, 35.f);
+				float2 size(97.f, 35.f);
 				float2 pos(nodePositionX + size.x / 2, -shadowOffset);
 
 				std::shared_ptr<UIButton> button = std::make_shared<UIButton>(GridPosition(float2(), size, HorAlign::Center, VerAlign::Center));
@@ -2224,6 +2229,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				float2 pos(nodePositionX + size.x / 2, -shadowOffset / 2);
 
 				std::shared_ptr<UIButton> button = std::make_shared<UIButton>(GridPosition(float2(), size, HorAlign::Center, VerAlign::Center));
+				m_rbButtonReference = button;
 				buttonGroup->addChild(button);
 				button->setTranslation(pos);
 				button->setEdgeIndentation(buttonIndent, 0.f, 0.f, buttonIndent);
