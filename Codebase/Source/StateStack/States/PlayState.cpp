@@ -126,6 +126,7 @@ void PlayState::onEvent(const Event* e)
 	}
 	else if (BombCooldownEvent::getEventID() == id)
 	{
+		//m_playerInformationUI
 		//const BombCooldownEvent* v = static_cast<const BombCooldownEvent*>(e);
 		//if (!m_powerupEffectStateList[PowerupType::Cluster].isActive())
 		//	m_bombCooldown->updateCooldown(v->percentage);
@@ -544,18 +545,8 @@ PlayState::PlayState() : StateItem("PlayState")
 	addControlWidget(L"scan.svg", Controls::SCAN);
 	addControlWidget(L"weapon_switch_icon.svg", Controls::INTERACT);
 
-	// Bottom left corner of the HUD
-	//m_playerInformation = std::make_unique<PlayerInformation>(GridPosition(float2::Zero, float2(300, 100), HorAlign::Left, VerAlign::Bottom));
-	//m_playerInformation->setTranslation(screenSize * float2(24.f, 1080.f - 24.f) / float2(1920.f, 1080.f));
-	//m_playerInformation->setTranslation(screenSize * 0.5f);
-	//m_playerInformation->setSkew(0.0f, -5.0f);
-	//m_playerInformation->setIsRootParent(true);
-
 	// Leaderboard at the bottom left corner of the HUD
 	m_leaderboardUI = std::make_unique<GameInformation>();
-	//m_leaderboardUI = std::make_unique<GameInformation>(GridPosition(float2::Zero, float2(300, 100), HorAlign::Left, VerAlign::Bottom));
-	//m_leaderboardUI->setTranslation(screenSize* float2(24.f, 1080.f - 24.f) / float2(1920.f, 1080.f));
-	//m_leaderboardUI->setSkew(0.0f, -2.5f);
 	m_leaderboardUI->setIsRootParent(true);
 
 	// Top of the HUD
@@ -578,6 +569,8 @@ PlayState::PlayState() : StateItem("PlayState")
 
 
 	// Botton of the HUD
+	m_playerInformationUI = std::make_unique<PlayerInformation>();
+
 	m_powerUpText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y3, 500.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM), textPowerupPickup, L":");
 	m_powerUpText->setIsRootParent(true);
 
@@ -1085,6 +1078,10 @@ void PlayState::drawUI()
 				m_leaderboardUI->render();
 				Profiler::stop();
 
+				Profiler::start("PlayerInformation");
+				m_playerInformationUI->render();
+				Profiler::stop();
+
 				Profiler::start("Jetpack UI");
 				m_jetpackUI->render();
 				Profiler::stop();
@@ -1115,8 +1112,6 @@ void PlayState::drawUI()
 				}
 
 				m_larryWarning->setVisibility(m_showLarryWarning);
-
-				//calculateTimeLimit((int)std::ceil(m_timeLimit));
 
 				m_timeLimitUI->calculateTimeLimit((int)std::ceil(m_timeLimit));
 				m_timeLimitUI->render();
@@ -1195,14 +1190,6 @@ void PlayState::drawUI()
 void PlayState::play()
 {
 	IO::get()->setMouseModeAbsolute();
-
-	/*
-	if (m_playerInformation) {
-		I_LobbyCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();
-		if (lobbyCom.getLobbySettings().isTeams() && m_playerInformation->getSize() == 0)
-			m_playerInformation->createNewEntry(CLIENT_ID_NULL, 0, str2wstr(Network::getInstance()->getName()), L"0", L"0", 0xffffff, 0);
-	}
-	*/
 	
 	if (m_leaderboardUI) {
 		I_LobbyCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();

@@ -41,7 +41,7 @@ private:
 	std::unique_ptr<ScannerUI> m_scannerUI;
 	std::unique_ptr<TimeLimitUI> m_timeLimitUI;
 	std::unique_ptr<GameInformation> m_leaderboardUI;
-
+	std::unique_ptr<PlayerInformation> m_playerInformationUI;
 	std::unique_ptr<Killfeed> m_killfeed;
 
 	std::shared_ptr<PauseMenu> m_pauseMenu;
