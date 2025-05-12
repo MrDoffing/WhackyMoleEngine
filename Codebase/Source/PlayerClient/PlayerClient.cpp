@@ -658,11 +658,11 @@ void PlayerClient::_update(double dt)
 	m_depositEffect.setPosition(getPosition() + float3(0, 0.25f, 0));
 	m_depositEffect.update(dt);
 
-	// Sync enemy
+	// Sync to enemy
 	if (m_playerState) {
 		UpdateEnemyData data;
-		data.position = getPosition() + float3(0.f, -0.15f - 0.1f, 0.f);
-		data.rotation = camera.getRotation();
+		data.position = getPosition() + float3(0.f, -0.15f - 0.1f, 0.f);		
+		data.rotation = isAlive() ? getRotation() : m_animated_character.getRotation(); // don't sync rotating dead body.
 		data.direction = float3(0, 0, 1);
 		data.animation = m_syncAnimation;
 		m_playerState->updateEnemy(data);
