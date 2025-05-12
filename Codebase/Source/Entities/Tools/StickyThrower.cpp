@@ -77,6 +77,8 @@ void StickyThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite)
 
 	m_throwSound.setPosition(dynamitePos);
 	m_throwSound.play();
+
+	getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::AnimationType::Dig, 2.f, RightArmAnimMode::Single);
 }
 
 void StickyThrower::explodeDynamite(std::shared_ptr<GameObject>& heldDynamite) const

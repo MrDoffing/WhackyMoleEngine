@@ -67,6 +67,8 @@ void RocketThrower::updateInteraction(double dt)
 		std::shared_ptr<GameObject> objectPtr = scene.createNetworkGameObject(Scene::NetworkClass::NOT_Rocket, pos, rot);
 		Rocket* rocketPtr = static_cast<Rocket*>(objectPtr.get());
 		rocketPtr->init(Network::getInstance()->getClientId());
+
+		getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::AnimationType::Dig, 2.f, RightArmAnimMode::Single);
 	}
 }
 
