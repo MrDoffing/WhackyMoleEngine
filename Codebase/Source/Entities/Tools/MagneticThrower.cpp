@@ -47,8 +47,15 @@ void MagneticThrower::updateHeldDynamite(std::shared_ptr<GameObject>& heldDynami
 	if (heldDynamite.get() == nullptr)
 		return;
 
-	heldDynamite->setRotation(getRotation());
-	heldDynamite->setPosition(calcThrowPos());
+	float3 toolOffset{};
+	float4x4 boneMatrix = getScene()->getPlayer().getAnimatedCharacter().getBoneMatrix(32);
+	float4x4 toolMatrix = float4x4::CreateRotationX(DirectX::XM_PI / 2) * float4x4::CreateTranslation(toolOffset) * boneMatrix;
+	float3 scale, position;
+	Quaternion rotation;
+	toolMatrix.Decompose(scale, rotation, position);
+
+	heldDynamite->setRotation(rotation);
+	heldDynamite->setPosition(position);
 }
 
 void MagneticThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite)
