@@ -934,7 +934,6 @@ void BotPlayer::setAnimation(NetShared::AnimationEvent::AnimationType anim, bool
 	if (m_animation != anim) {
 		m_animation = anim;
 		m_animated_character.setNextAnimation((int)anim, speed);
-		//std::cout << "set anim " << anim << std::endl; // DEBUG
 
 		m_syncAnimation.animationSpeed = speed;
 		m_syncAnimation.type = anim;
@@ -949,7 +948,10 @@ void BotPlayer::forceAnimation(NetShared::AnimationEvent::AnimationType anim, bo
 	if (m_animation != anim) {
 		m_animation = anim;
 		m_animated_character.setNextAnimation((int)anim, speed);
-		//std::cout << "set anim " << anim << std::endl;
+
+		m_syncAnimation.animationSpeed = speed;
+		m_syncAnimation.type = anim;
+		m_syncAnimation.playerId = m_clientId;
 	}
 	m_animated_character.setAnimationSpeed(speed);
 	m_animated_character.setLooping(looping);
