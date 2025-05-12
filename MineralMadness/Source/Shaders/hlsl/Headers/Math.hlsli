@@ -249,7 +249,7 @@ float3 HSVtoRGB(float3 hsv)
     
     return float3(v, p, q);
 }
-float3 ComplementaryColor(float3 color, float angle = 0.618033988749895)
+float3 ComplementaryColor(float3 color, float angle = 0.08)
 {
     float3 hsv = RGBtoHSV(color.rgb);
     //hsv.x = fmod( hsv.x + 0.5, 1.); // Add 180 degro the hue

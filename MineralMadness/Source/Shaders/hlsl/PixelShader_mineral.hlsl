@@ -107,7 +107,7 @@ float4 colorNew(v2p ip)
     alpha * 1));
     color *= exp(-length(ip.vPos.xyz) * cb_vls.absorbptionCoefficient_toEye);
     
-    return saturate(float4(color + reflectionColor, 1.f) * 0.8);
+    return saturate(float4(color + reflectionColor, 1.f) * 1.2f);
 }
 
 DeferredViews main(v2p ip)
