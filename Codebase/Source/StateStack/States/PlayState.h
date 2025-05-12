@@ -112,9 +112,6 @@ private:
 	// Time limit
 	std::shared_ptr<UIGroup> m_topGroupHUD;
 	float m_timeLimit;
-	std::shared_ptr<Text> m_timeLimitText;
-	std::shared_ptr<SVGLoader> m_timeLimitIcon;
-	int m_timeIntervalCounter = 7;
 
 	// Objective
 	std::shared_ptr<Text> m_objectiveText;
@@ -185,7 +182,6 @@ private:
 	float m_postMatchDelayTimer = 0.f;
 	std::unique_ptr<Text> m_gameWonText;
 
-	void calculateTimeLimit(int seconds);
 	void onEvent(const Event* e) override;
 
 	void drawLoadingScreen();

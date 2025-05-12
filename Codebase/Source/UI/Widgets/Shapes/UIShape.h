@@ -3,6 +3,14 @@
 #include "UIComponent.h"
 #include "DynamicBrush.h"
 
+class Arc
+{
+public:
+	float2 m_point;
+	float2 m_size;
+	float m_rotationAngle;
+};
+
 class UIShape : public UIComponent
 {
 private:
@@ -17,6 +25,11 @@ private:
 	void draw(const D2D1::Matrix3x2F& transform) override;
 
 public:
+	enum class ShapeType {
+		Line,
+		Arc,
+		Bezier
+	};
 	bool checkMouseIntersection() override;
 
 	DynamicBrush& getFillBrush();

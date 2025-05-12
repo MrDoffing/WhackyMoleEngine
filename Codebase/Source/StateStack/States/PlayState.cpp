@@ -6,33 +6,6 @@
 #include "Worm.h"
 #include "MatchState.h"
 
-void PlayState::calculateTimeLimit(int seconds)
-{
-	I_LobbyCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();
-
-	//Calculate time for the string
-	std::wstring minutesLeft = std::to_wstring(seconds / 60);
-	std::wstring secondsLeft = std::to_wstring(seconds % 60);
-	if (secondsLeft.size() < 2)
-	{
-		secondsLeft = L"0" + secondsLeft;
-	}
-	if (minutesLeft.size() < 2)
-	{
-		minutesLeft = L"0" + minutesLeft;
-	}
-
-	// Calculate time for the icon
-	float gameTime = (float)(lobbyCom.getLobbySettings().gameTime * 60);
-	if (seconds < m_timeIntervalCounter * (gameTime / 8.0f))
-	{
-		m_timeLimitIcon = std::make_unique<SVGLoader>(GridPosition(GRID_X::X7, GRID_Y::Y1, 40.0f, 40.0f, GRID_POSITION_TYPE::TOP), (L"time" + std::to_wstring(m_timeIntervalCounter) + L"_8.svg"));
-		m_timeIntervalCounter--;
-	}
-
-	m_timeLimitText->setText(minutesLeft + L" : " + secondsLeft);
-}
-
 void PlayState::onEvent(const Event* e)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
@@ -591,18 +564,16 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_topGroupHUD = std::make_shared<UIGroup>();
 	m_topGroupHUD->setTranslation(screenSize.x / 2.f, 0.f);
 	m_topGroupHUD->setIsRootParent(true);
-	m_timeLimitText = std::make_shared<Text>(GridPosition(float2(-45.f + 10.f, 24.f), float2(200.0f, 80.0f), HorAlign::Left, VerAlign::Top), textTimeLimit, L"Time Left:");
-	m_topGroupHUD->addChild(m_timeLimitText);
-	m_timeLimitIcon = std::make_shared<SVGLoader>(GridPosition(float2(-45.f - 10.f, 24.f), float2(40.0f, 40.0f), HorAlign::Right, VerAlign::Top), L"time8_8.svg");
-	m_topGroupHUD->addChild(m_timeLimitIcon);
+
+
 	m_hotspotNotice = std::make_shared<HotspotEventNotice>(GridPosition(float2(0.f, 7.f * 24.f), float2(800.0f, 80.0f), HorAlign::Center, VerAlign::Top), textHotspotSpawnNotice, L"A hotspot has spawned!");
 	m_topGroupHUD->addChild(m_hotspotNotice);
-	m_objectiveText = std::make_shared<Text>(GridPosition(float2(0.f, 3.f * 24.f), float2(250.0f, 50.0f), HorAlign::Center, VerAlign::Top), textObjective, L"<UNSET>");
+	m_objectiveText = std::make_shared<Text>(GridPosition(float2(0.f, 125.0f), float2(250.0f, 50.0f), HorAlign::Center, VerAlign::Top), textObjective, L"<UNSET>");
 	m_topGroupHUD->addChild(m_objectiveText);
 	m_larryWarning = std::make_shared<SVGLoader>(GridPosition(float2(0.f, 250.f), float2(80.0f, 80.0f), HorAlign::Center, VerAlign::Center), L"LarryWarning.svg");
 	//m_topGroupHUD->addChild(m_larryWarning); // Larry warning is disabled for now
 	m_depositInfo = std::make_shared<DepositInfo>();
-	m_depositInfo->setTranslation(150.f, 10.f);
+	m_depositInfo->setTranslation(150.f, 100.f);
 	m_topGroupHUD->addChild(m_depositInfo);
 
 
@@ -1096,7 +1067,7 @@ void PlayState::drawUI()
 				Profiler::stop();
 
 				//TEST
-				HUDTest->render();
+				//HUDTest->render();
 				//TEST
 
 				Profiler::start("Damage Effect");
@@ -1145,7 +1116,7 @@ void PlayState::drawUI()
 
 				m_larryWarning->setVisibility(m_showLarryWarning);
 
-				calculateTimeLimit((int)std::ceil(m_timeLimit));
+				//calculateTimeLimit((int)std::ceil(m_timeLimit));
 
 				m_timeLimitUI->calculateTimeLimit((int)std::ceil(m_timeLimit));
 				m_timeLimitUI->render();

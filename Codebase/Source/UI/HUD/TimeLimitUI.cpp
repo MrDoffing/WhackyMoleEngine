@@ -29,7 +29,7 @@ TimeLimitUI::TimeLimitUI() noexcept
 
 	float2 baseCoordinates = float2(0.0f, m_screenPaddingTop);
 	m_background = std::make_shared<UIRectangle>(GridPosition(baseCoordinates, m_backgroundSize, HorAlign::Center, VerAlign::Top));
-	m_background->setSolidFillColor(Color(0x251F25, 0.5f));
+	m_background->setSolidFillColor(Color(0x251F25, 1.0f));
 	m_UIRoot->addChild(m_background);
 
 	float2 textBackgroundSize = float2(m_backgroundSize.x - (m_textPadding * 2.0f), m_backgroundSize.y);
@@ -43,7 +43,7 @@ TimeLimitUI::TimeLimitUI() noexcept
 			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 		L"TIME:"
 	);
-	m_timeText->setColor(UIPalette::CarrotOrange);
+	m_timeText->setColor(UIPalette::White);
 	m_background->addChild(m_timeText);
 
 	m_timeLimitText = std::make_shared<Text>(
@@ -55,7 +55,7 @@ TimeLimitUI::TimeLimitUI() noexcept
 			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 		L"00:00:"
 	);
-	m_timeLimitText->setColor(UIPalette::CarrotOrange);
+	m_timeLimitText->setColor(UIPalette::White);
 	m_background->addChild(m_timeLimitText);
 
 
@@ -64,6 +64,12 @@ TimeLimitUI::TimeLimitUI() noexcept
 	m_timeLimitIcon = std::make_shared<SVGLoader>(GridPosition(iconCoordinates, m_iconSize, HorAlign::Center, VerAlign::Center), L"time8_8.svg");
 	m_background->addChild(m_clockIcon);
 	m_clockIcon->addChild(m_timeLimitIcon);
+
+	//m_timeLimitVisual = std::make_shared<UIShape>();
+	//m_timeLimitVisual->setSolidFillColor(Color(UIPalette::Purple));
+	//m_timeLimitVisual->setGridPosition(GridPosition(iconCoordinates, m_iconSize, HorAlign::Center, VerAlign::Center));
+	//m_timeLimitVisual->createSingleUseShape(float2(0,100.0f), float2(0,200.0f), float2(1.0f,1.0f), 0.0f);
+	//m_clockIcon->addChild(m_timeLimitVisual);
 }
 
 void TimeLimitUI::calculateTimeLimit(int seconds)
@@ -85,10 +91,11 @@ void TimeLimitUI::calculateTimeLimit(int seconds)
 	}
 
 	// Calculate time for the icon
+	float2 iconCoordinates = float2(0.0f, m_screenPaddingTop + -m_iconPadding + (m_backgroundSize.y * 0.5f)); //I want to place it not quite in the middle of the background
 	float gameTime = (float)(Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().gameTime * 60);
 	if (seconds < m_timeIntervalCounter * (gameTime / 8.0f))
 	{
-		m_timeLimitIcon = std::make_unique<SVGLoader>(GridPosition(GRID_X::X7, GRID_Y::Y1, 40.0f, 40.0f, GRID_POSITION_TYPE::TOP), (L"time" + std::to_wstring(m_timeIntervalCounter) + L"_8.svg"));
+		m_timeLimitIcon->load(L"time" + std::to_wstring(m_timeIntervalCounter) + L"_8.svg");
 		m_timeIntervalCounter--;
 	}
 

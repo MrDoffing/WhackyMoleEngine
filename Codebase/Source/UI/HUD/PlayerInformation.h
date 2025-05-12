@@ -5,6 +5,11 @@
 #include "PlainSquare.h"
 #include "NetworkUtility.h"
 
+class PlayerInformation2 : public UIComponent
+{
+
+};
+
 class PlayerInformation : public UIComponent
 {
 private:
