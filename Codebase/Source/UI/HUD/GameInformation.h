@@ -57,16 +57,27 @@ public:
 	void updatePing(int ping);
 
 	void updateScoreboard(int i, int nrOfPlayers);
-	const float2 getCellSize();
+	const float2 getBackgroundSize();
+	const float2 getItemSize();
+	const float getScreenPaddingLeft();
+	const float getScreenPaddingBottom();
+	const float getItemPaddingInternal();
+	const float getItemPadding();
+	const float getScoreboardPadding();
 };
 
 class GameInformation : public UIComponent
 {
 private:
+	const float m_iconPadding = 9.0f;
+	const float2 m_iconSize = float2(92.3f, 67.2f);
+	SVGLoader m_bagIcon;
+	SVGLoader m_depositIcon;
+
 	std::vector<PlayerInfo> m_leaderboard;
 	PlayerInfo m_localPlayer;
 
-	const float m_padding = 36.6f; //padding between the leaderboard boxes
+	//const float m_padding = 36.6f; //padding between the leaderboard boxes
 
 	//std::shared_ptr<TextFormat> m_playerAnditemformat;
 	//std::shared_ptr<TextFormat> m_positionformat;

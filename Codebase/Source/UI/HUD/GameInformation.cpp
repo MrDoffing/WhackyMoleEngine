@@ -136,11 +136,11 @@ void PlayerInfo::updatePosition(int position)
 	{
 		//change color to gold
 		m_position.text->getFillBrush().createLinearGradient(
-			float2(m_position.background->getLocalRect().bottom, m_position.background->getLocalRect().left + m_positionBoxPadding),
-			float2(m_position.background->getLocalRect().top, m_position.background->getLocalRect().right - m_positionBoxPadding),
+			float2(m_position.background->getLocalRect().bottom, m_position.background->getLocalRect().left),
+			float2(m_position.background->getLocalRect().top, m_position.background->getLocalRect().right),
 			{
-			D2D1::GradientStop(0.0f, D2D1::ColorF(0xF9C22B, 1.0f)),
-			D2D1::GradientStop(1.0f, D2D1::ColorF(0xF4851C, 1.0f)),
+			D2D1::GradientStop(0.3f, D2D1::ColorF(0xF9C22B, 1.0f)),
+			D2D1::GradientStop(0.7f, D2D1::ColorF(0xF4851C, 1.0f)),
 			});
 		//m_position.text->setColor(UIPalette::V2::LightOrange);
 	}
@@ -245,13 +245,65 @@ void PlayerInfo::updateScoreboard(int i, int nrOfPlayers)
 	//m_UIRoot->move(float2(left, up));
 }
 
-const float2 PlayerInfo::getCellSize()
+const float2 PlayerInfo::getBackgroundSize()
 {
 	return m_backgroundSize;
 }
 
+const float2 PlayerInfo::getItemSize()
+{
+	return m_itemBackgroundSize;
+}
+
+const float PlayerInfo::getScreenPaddingLeft()
+{
+	return m_screenPaddingLeft;
+}
+
+const float PlayerInfo::getScreenPaddingBottom()
+{
+	return m_screenPaddingBottom;
+}
+
+const float PlayerInfo::getItemPaddingInternal()
+{
+	return m_ItemBoxPaddingInternal;
+}
+
+const float PlayerInfo::getItemPadding()
+{
+	return m_ItemBoxPadding;
+}
+
+const float PlayerInfo::getScoreboardPadding()
+{
+	return m_scoreboardPadding;
+}
+
 void GameInformation::update()
 {
+	float2 screenSize((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
+
+	float xCoord = m_localPlayer.getScreenPaddingLeft() + m_localPlayer.getBackgroundSize().x - m_localPlayer.getItemPadding() - m_localPlayer.getItemSize().x;
+	float yCoord = screenSize.y - m_localPlayer.getScreenPaddingBottom() - m_localPlayer.getBackgroundSize().y - m_iconPadding;
+	float2 DepositCoordinates = float2(xCoord, yCoord);
+	float2 bagCoordinates = float2(xCoord - m_localPlayer.getItemPaddingInternal() - m_localPlayer.getItemSize().x, yCoord);
+
+
+	if (Controls::controlDown(Controls::SCOREBOARD))
+	{
+		float up = float(this->getSize() - 1) * (m_localPlayer.getBackgroundSize().y + m_localPlayer.getScoreboardPadding());
+		bagCoordinates = float2(bagCoordinates.x, bagCoordinates.y - up);
+		DepositCoordinates = float2(DepositCoordinates.x, DepositCoordinates.y - up);
+		m_bagIcon.setGridPosition(GridPosition(bagCoordinates, m_iconSize, HorAlign::Left, VerAlign::Bottom));
+		m_depositIcon.setGridPosition(GridPosition(DepositCoordinates, m_iconSize, HorAlign::Left, VerAlign::Bottom));
+	}
+	else 
+	{
+		m_bagIcon.setGridPosition(GridPosition(bagCoordinates, m_iconSize, HorAlign::Left, VerAlign::Bottom));
+		m_depositIcon.setGridPosition(GridPosition(DepositCoordinates, m_iconSize, HorAlign::Left, VerAlign::Bottom));
+	}
+
 	for (int i = 0; i < m_leaderboard.size(); i++)
 	{
 		m_leaderboard.at(i).updateScoreboard(i, m_leaderboard.size() - 1);
@@ -261,6 +313,8 @@ void GameInformation::update()
 
 void GameInformation::draw(const D2D1::Matrix3x2F& transform)
 {
+	m_bagIcon.render();
+	m_depositIcon.render();
 	//test version
 	/*
 	if (Controls::controlDown(Controls::SCOREBOARD))
@@ -289,6 +343,8 @@ GameInformation::GameInformation() noexcept
 {
 	//m_playerAnditemformat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_itemFontSize, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 	//m_positionformat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_positionFontSize, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+	m_bagIcon = SVGLoader(GridPosition(0.0f, 0.0f, m_iconSize.y, m_iconSize.x), L"LeaderboardBag.svg");
+	m_depositIcon = SVGLoader(GridPosition(0.0f, 0.0f, m_iconSize.y, m_iconSize.x), L"LeaderboardDeposit.svg");
 }
 
 void GameInformation::updateLeaderboard(ClientID id, int leaderboardPosition, std::wstring name, int bag, int deposit, UINT32 color, int ping)
@@ -302,6 +358,7 @@ void GameInformation::updateLeaderboard(ClientID id, int leaderboardPosition, st
 			m_leaderboard.at(i).updateDeposit(deposit);
 			m_leaderboard.at(i).updatePlayerColor(color);
 			m_leaderboard.at(i).updatePing(ping);
+			m_leaderboard.at(i).updatePosition(leaderboardPosition + 1);
 
 			// Update which entry the player is
 			if (id == Network::getInstance()->getClientId())
@@ -309,7 +366,7 @@ void GameInformation::updateLeaderboard(ClientID id, int leaderboardPosition, st
 				m_localPlayer.updateBag(bag);
 				m_localPlayer.updateDeposit(deposit);
 				m_localPlayer.updatePing(ping);
-				//m_leaderboard.at(i).updatePosition(i);
+				m_localPlayer.updatePosition(leaderboardPosition + 1);
 			}
 		}
 	}
@@ -336,7 +393,7 @@ void GameInformation::createPlayerEntry(ClientID id, int leaderboardPosition, st
 		//m_localPlayer = newEntry;
 		//m_localPlayer = PlayerInfo();
 		m_localPlayer.updateID(id);
-		m_localPlayer.updatePosition(leaderboardPosition);
+		m_localPlayer.updatePosition(leaderboardPosition + 1);
 		m_localPlayer.updateName(name);
 		m_localPlayer.updateBag(bag);
 		m_localPlayer.updateDeposit(deposit);

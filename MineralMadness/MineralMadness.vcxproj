@@ -189,6 +189,9 @@
     </FxCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <None Include="Assets\UI\Images\DepositStation.svg" />
+    <None Include="Assets\UI\Images\LeaderboardBag.svg" />
+    <None Include="Assets\UI\Images\LeaderboardDeposit.svg" />
     <None Include="packages.config" />
     <None Include="Source\Shaders\hlsl\Headers\Common.hlsli" />
     <None Include="Source\Shaders\hlsl\Headers\IntersectionTests.hlsli" />

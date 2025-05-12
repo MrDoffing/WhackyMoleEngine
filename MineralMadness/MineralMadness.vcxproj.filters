@@ -11,6 +11,9 @@
     <None Include="Source\Shaders\hlsl\Headers\IntersectionTests.hlsli" />
     <None Include="Source\Shaders\hlsl\Headers\VolumetricLighting.hlsli" />
     <None Include="Source\Shaders\hlsl\Headers\Terrain.hlsli" />
+    <None Include="Assets\UI\Images\DepositStation.svg" />
+    <None Include="Assets\UI\Images\LeaderboardBag.svg" />
+    <None Include="Assets\UI\Images\LeaderboardDeposit.svg" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\main.cpp" />
