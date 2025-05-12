@@ -10,6 +10,7 @@ private:
 	MeleeToolType m_leftFirstHand;
 	MovementToolType m_rightHand;
 
+	std::shared_ptr<SVGLoader> m_background;
 	std::shared_ptr<SVGLoader> m_movementIcon;
 	std::shared_ptr<SVGLoader> m_meeleIcon;
 	std::shared_ptr<SVGLoader> m_explosionIcon;
