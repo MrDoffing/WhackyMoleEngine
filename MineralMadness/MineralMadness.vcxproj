@@ -198,6 +198,7 @@
     <None Include="Assets\UI\Images\PlayerInfo_Firework.svg" />
     <None Include="Assets\UI\Images\PlayerInfo_Grabble.svg" />
     <None Include="Assets\UI\Images\PlayerInfo_Jetpack.svg" />
+    <None Include="Assets\UI\Images\PlayerInfo_leftSecond.svg" />
     <None Include="Assets\UI\Images\PlayerInfo_Pickaxe.svg" />
     <None Include="Assets\UI\Images\PlayerInfo_RocketJump.svg" />
     <None Include="Assets\UI\Images\PlayerInfo_Shovel.svg" />

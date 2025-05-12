@@ -24,6 +24,7 @@
     <None Include="Assets\UI\Images\PlayerInfo_Drill.svg" />
     <None Include="Assets\UI\Images\PlayerInfo_Pickaxe.svg" />
     <None Include="Assets\UI\Images\PlayerInfo_RocketJump.svg" />
+    <None Include="Assets\UI\Images\PlayerInfo_leftSecond.svg" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\main.cpp" />

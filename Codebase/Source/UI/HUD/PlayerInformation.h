@@ -15,14 +15,23 @@ private:
 	//std::shared_ptr<SVGLoader> m_backgroundRightCooldown; later?
 	std::shared_ptr<SVGLoader> m_movementIcon;
 	std::shared_ptr<SVGLoader> m_meeleIcon;
+	std::shared_ptr<SVGLoader> m_meeleMiniIcon;
 	std::shared_ptr<SVGLoader> m_explosionIcon;
+	std::shared_ptr<SVGLoader> m_explosionMiniIcon;
 
 	const float2 m_backgroundSize = float2(488.6f, 177.3f);
-	const float2 m_iconSize = float2(50.0f, 50.0f);
+	const float2 m_miniBackgroundSize = float2(86.6f, 86.0f);
 
+	const float2 m_iconSize = float2(83.0f, 83.0f);
+	const float2 m_miniIconSize = float2(45.0f, 45.0f);
+
+
+	const float m_miniBackgroundPadding = 160.0f;
 	const float m_screenPaddingBottom = 38.0f;
-	const float m_miniIconPaddingBottom = 20.0f;
-	const float m_IconPaddingBottom = 40.0;
+	const float m_miniIconPaddingBottom = 15.0f;
+	const float m_miniIconPaddingRight = 110.0f;
+	const float m_IconPaddingBottom = 35.0;
+	const float m_IconCenterOffset = 80.0;
 
 	void renderGrappleCharges();
 
@@ -34,6 +43,8 @@ private:
 public:
 	PlayerInformation() noexcept;
 	virtual ~PlayerInformation() = default;
+
+	void weaponSwitch();
 
 	void setMovementTool(MovementToolType tool);
 	void setMeeleTool(MeleeToolType tool);

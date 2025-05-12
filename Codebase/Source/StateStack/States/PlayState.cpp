@@ -1060,7 +1060,7 @@ void PlayState::drawUI()
 				Profiler::stop();
 
 				//TEST
-				HUDTest->render();
+				//HUDTest->render();
 				//TEST
 
 				Profiler::start("Damage Effect");
