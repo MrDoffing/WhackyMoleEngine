@@ -1040,18 +1040,18 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			desc.statDetonation = "Timer";
 			m_damageToolDescriptions.push_back(desc);
 		}
-		{ // Detonable Sticky
-			DamageToolDescription desc;
-			desc.type = ExplosionToolType::DetonableSticky;
-			desc.name = "Detonable Sticky";
-			desc.iconName = "icon_dynamite.png";
-			desc.description = "Detonate at your own will. Great for when you want to take control in to your own paws. Simply pick it up ... Eeew! why is it sticky?";
-			desc.damageStat = 2;
-			desc.statType = "Explosive";
-			desc.statMovement = "Arc";
-			desc.statDetonation = "Manual";
-			m_damageToolDescriptions.push_back(desc);
-		}
+		//{ // Detonable Sticky
+		//	DamageToolDescription desc;
+		//	desc.type = ExplosionToolType::DetonableSticky;
+		//	desc.name = "Detonable Sticky";
+		//	desc.iconName = "icon_dynamite.png";
+		//	desc.description = "Detonate at your own will. Great for when you want to take control in to your own paws. Simply pick it up ... Eeew! why is it sticky?";
+		//	desc.damageStat = 2;
+		//	desc.statType = "Explosive";
+		//	desc.statMovement = "Arc";
+		//	desc.statDetonation = "Manual";
+		//	m_damageToolDescriptions.push_back(desc);
+		//}
 	}
 	{ // Movement
 		{ // Grappling Hook
