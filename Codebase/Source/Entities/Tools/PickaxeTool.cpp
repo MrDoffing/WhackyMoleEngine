@@ -71,6 +71,8 @@ void PickaxeTool::_update(double dt)
 			float3 color = (getScene() ? getScene()->getPlayer().getPlayerState()->getData().teamColor : float3::One);
 			obj->init(getPosition(), dir, color, Network::getInstance()->getClientId());
 			m_throwedPickaxe = obj->getID();
+
+			getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::AnimationType::Dig, 2.f, RightArmAnimMode::Single);
 		}
 		break;
 	}
