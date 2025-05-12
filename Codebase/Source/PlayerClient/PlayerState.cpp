@@ -333,6 +333,15 @@ void PlayerState::dealDamage(float damage, ClientID sourceID, NetShared::DamageT
 		setHealth(newHealth);
 		resetRegen();
 		onKnockback(knockback);
+
+		// Dispatch PlayerDamagedEvent
+		PlayerDamagedEvent event;
+		event.damage = damage;
+		event.sourceId = sourceID;
+		event.targetId = getClientId();
+		event.damageType = (int)damageType;
+		event.dispatch();
+
 		if (!isAlive()) {
 			onDeath();
 
