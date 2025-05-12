@@ -30,6 +30,8 @@ private:
 	//const float m_fuelWarningPercentage = 0.10f;
 	const float m_fuelSputteringPercentage = 0.50f;
 
+	DrawableMesh m_jetpackMesh;
+
 	Sound m_jetpackThrusterSound;
 	SoundEntity m_jetpackActivateSound;
 	SoundEntity m_jetpackDashSound;
