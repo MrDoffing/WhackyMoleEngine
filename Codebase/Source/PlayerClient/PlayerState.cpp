@@ -328,19 +328,20 @@ void PlayerState::dealDamage(float damage, ClientID sourceID, NetShared::DamageT
 	if (!isAlive())
 		return;
 
+	// Dispatch PlayerDamagedEvent
+	PlayerDamagedEvent event;
+	event.damage = damage;
+	event.sourceId = sourceID;
+	event.targetId = getClientId();
+	event.damageType = (int)damageType;
+	event.dispatch();
+
 	if (NetworkObjectIdentifier::isHost()) {
 		float newHealth = Clamp<float>(m_data.health - damage, 0, m_data.maxHealth);
 		setHealth(newHealth);
 		resetRegen();
 		onKnockback(knockback);
 
-		// Dispatch PlayerDamagedEvent
-		PlayerDamagedEvent event;
-		event.damage = damage;
-		event.sourceId = sourceID;
-		event.targetId = getClientId();
-		event.damageType = (int)damageType;
-		event.dispatch();
 
 		if (!isAlive()) {
 			onDeath();
