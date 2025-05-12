@@ -2,6 +2,7 @@
 #include "JetpackTool.h"
 #include "Controls.h"
 #include "Events.h"
+#include "Scene.h"
 
 void JetpackTool::_draw(const float4x4& matrix)
 {
@@ -9,6 +10,11 @@ void JetpackTool::_draw(const float4x4& matrix)
 	m_system_rightThruster.draw();
 	m_system_leftThrusterDash.draw();
 	m_system_rightThrusterDash.draw();
+
+	const float3 toolOffset(0.f, 0.21, -0.11f);
+	float4x4 boneMatrix = getScene()->getPlayer().getAnimatedCharacter().getBoneMatrix(0);
+	float4x4 toolMatrix = float4x4::CreateRotationX(DirectX::XM_PI / 2) * float4x4::CreateTranslation(toolOffset) * boneMatrix;
+	m_jetpackMesh.draw(toolMatrix);
 }
 
 void JetpackTool::_update(double dt)
@@ -214,6 +220,9 @@ JetpackTool::JetpackTool(CharacterController& controller, PlayerState& playerSta
 	m_lowFuelSputtering.setSound("jetpack_low_fuel_sputtering");
 	m_lowFuelSputtering.setVolume(1.5f);
 	m_lowFuelSputtering.setEffects(true);
+
+	m_jetpackMesh.load("jetpack.fbx");
+	m_jetpackMesh.setScale(0.1f);
 
 	// update loadout quick view with info
 	SupplyLoadoutQuickViewEvent event;
