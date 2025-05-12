@@ -11,10 +11,18 @@ private:
 	MovementToolType m_rightHand;
 
 	std::shared_ptr<SVGLoader> m_background;
+	std::shared_ptr<SVGLoader> m_backgroundLeftSecond;
+	//std::shared_ptr<SVGLoader> m_backgroundRightCooldown; later?
 	std::shared_ptr<SVGLoader> m_movementIcon;
 	std::shared_ptr<SVGLoader> m_meeleIcon;
 	std::shared_ptr<SVGLoader> m_explosionIcon;
 
+	const float2 m_backgroundSize = float2(488.6f, 177.3f);
+	const float2 m_iconSize = float2(50.0f, 50.0f);
+
+	const float m_screenPaddingBottom = 38.0f;
+	const float m_miniIconPaddingBottom = 20.0f;
+	const float m_IconPaddingBottom = 40.0;
 
 	void renderGrappleCharges();
 

@@ -15,6 +15,15 @@
     <None Include="Assets\UI\Images\LeaderboardBag.svg" />
     <None Include="Assets\UI\Images\LeaderboardDeposit.svg" />
     <None Include="Assets\UI\Images\Timer.svg" />
+    <None Include="Assets\UI\Images\PlayerInformationHolder.svg" />
+    <None Include="Assets\UI\Images\PlayerInfo_Bomb.svg" />
+    <None Include="Assets\UI\Images\PlayerInfo_Shovel.svg" />
+    <None Include="Assets\UI\Images\PlayerInfo_Grabble.svg" />
+    <None Include="Assets\UI\Images\PlayerInfo_Jetpack.svg" />
+    <None Include="Assets\UI\Images\PlayerInfo_Firework.svg" />
+    <None Include="Assets\UI\Images\PlayerInfo_Drill.svg" />
+    <None Include="Assets\UI\Images\PlayerInfo_Pickaxe.svg" />
+    <None Include="Assets\UI\Images\PlayerInfo_RocketJump.svg" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\main.cpp" />

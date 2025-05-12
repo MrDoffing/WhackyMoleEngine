@@ -39,12 +39,18 @@ PlayerInformation::PlayerInformation() noexcept
 	m_UIRoot->setTranslation(screenSize.x / 2.0f, screenSize.y);
 	m_UIRoot->setIsRootParent(true);
 
-	float2 iconCoordinates = float2(0.0f,0.0f);
-	//m_background = std::make_shared<SVGLoader>(GridPosition(iconCoordinates, m_iconSize, HorAlign::Center, VerAlign::Center), L"time8_8.svg");
-	m_background;
-	m_movementIcon;
-	m_meeleIcon;
-	m_explosionIcon;
+	float2 baseCoordinates = float2(0.0f, - m_screenPaddingBottom);
+	float2 iconCoordinates = float2(0.0f, baseCoordinates.y - m_IconPaddingBottom);
+	
+	m_background = std::make_shared<SVGLoader>(GridPosition(baseCoordinates, m_backgroundSize, HorAlign::Center, VerAlign::Bottom), L"PlayerInformationHolder.svg");
+	m_UIRoot->addChild(m_background);
+
+	m_movementIcon = std::make_shared<SVGLoader>(GridPosition(iconCoordinates, m_iconSize, HorAlign::Center, VerAlign::Bottom), L"Playerinfo_Jetpack.svg");
+	m_meeleIcon = std::make_shared<SVGLoader>(GridPosition(iconCoordinates, m_iconSize, HorAlign::Center, VerAlign::Bottom), L"Playerinfo_Pickaxe.svg");
+	m_explosionIcon = std::make_shared<SVGLoader>(GridPosition(iconCoordinates, m_iconSize, HorAlign::Center, VerAlign::Bottom), L"Playerinfo_Bomb.svg");
+	m_background->addChild(m_movementIcon);
+	m_background->addChild(m_meeleIcon);
+	m_background->addChild(m_explosionIcon);
 }
 
 void PlayerInformation::setMovementTool(MovementToolType tool)
