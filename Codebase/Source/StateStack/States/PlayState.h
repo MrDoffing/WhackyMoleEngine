@@ -8,6 +8,7 @@
 #include "PauseMenu.h"
 #include "DamageFlash.h"
 #include "Killfeed.h"
+#include "TimeLimitUI.h"
 #include "Crosshair.h"
 #include "Cooldown.h"
 #include "Healthbar.h"
@@ -38,10 +39,10 @@ private:
 	std::unique_ptr<Crosshair> m_crosshair;
 	std::unique_ptr<JetpackUI> m_jetpackUI;
 	std::unique_ptr<ScannerUI> m_scannerUI;
+	std::unique_ptr<TimeLimitUI> m_timeLimitUI;
+	std::unique_ptr<GameInformation> m_leaderboardUI;
 
 	std::unique_ptr<Killfeed> m_killfeed;
-	//std::unique_ptr<PlayerInformation> m_playerInformation;
-	std::unique_ptr<GameInformation> m_leaderboard;
 
 	std::shared_ptr<PauseMenu> m_pauseMenu;
 	bool m_inPauseMenu = false;

@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "UIFonts.h"
 #include "UITextFormats.h"
 
 namespace UITextFormats
