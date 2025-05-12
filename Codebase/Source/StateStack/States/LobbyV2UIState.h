@@ -237,6 +237,9 @@ private:
 	size_t m_meleeToolVisible = -1;
 	void setVisibleMeleeTool(size_t index);
 
+	// Controller button references
+	std::shared_ptr<UIButton> m_lbButtonReference;
+	std::shared_ptr<UIButton> m_rbButtonReference;
 
 	static D2D1_RECT_F insetRect(const D2D1_RECT_F& rect, float padding) {
 		if (padding == 0.f)
