@@ -1,6 +1,6 @@
 #pragma once
 
-class PlayerInformation : public UIComponent 
+class PlayerInformation : public UIComponent
 {
 private:
 	//smoother layout and movement of UI
@@ -35,6 +35,10 @@ private:
 	//Bomb only UI
 	std::shared_ptr<Text> m_bombFuseText;
 	std::shared_ptr<SVGLoader> m_bombExplosion;
+	float m_detonationCountDown;
+	bool m_ignited;
+	float m_explosionAnimationTimer = 1.0f;
+
 	const float m_fontSize = 64.0f;
 	const float m_textPadding = 40.0f;
 	const float2 m_bombExplosionIconOffset = float2(75.0f,20.0f);
@@ -42,6 +46,7 @@ private:
 
 	void renderGrappleCharges();
 	void renderBombUI(double dt);
+	void onEvent(const Event* e);
 
 	void scale() override;
 	void update() override;

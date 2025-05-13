@@ -11,9 +11,51 @@ void PlayerInformation::renderGrappleCharges()
 
 }
 
+
 void PlayerInformation::renderBombUI(double dt)
 {
+	if (m_ignited) {
+		m_detonationCountDown = max(m_detonationCountDown - (float)dt, 0.f);
+		//std::floor(m_detonationCountDown * 100.);
+		m_bombFuseText->setText(std::to_wstring((int)std::floor(((m_detonationCountDown * 10.0f * 0.5f)) * 1.)));
+		m_bombFuseText->setVisibility(true);
 
+		if (m_detonationCountDown <= 0.0)
+		{
+			m_explosionAnimationTimer = 1.0f;
+			m_bombFuseText->setVisibility(false);
+			m_bombExplosion->setVisibility(true);
+			m_ignited = false;
+		}
+	}
+	else
+	{
+		if (m_explosionAnimationTimer > 0.0f)
+		{
+			m_explosionAnimationTimer = m_explosionAnimationTimer - (float)dt;
+			//m_explosionIcon->setScale(2.2f - (float)dt);
+			//m_explosionIcon->setRotation(90.0f - (float)dt);
+			//Do explosion animation
+		}
+		else
+		{
+			m_bombExplosion->setVisibility(false);
+		}
+		//m_bombFuseText->setVisibility(false);
+		//m_explosionIcon->setVisibility(false);
+	}
+}
+
+void PlayerInformation::onEvent(const Event* e)
+{
+	EventID id = e->getID();
+	if (BombFuseAndExplosionEvent::getEventID() == id)
+	{
+		const BombFuseAndExplosionEvent* data = static_cast<const BombFuseAndExplosionEvent*>(e);
+		m_detonationCountDown = data->detonationCountDown;
+		m_ignited = true;
+		m_bombExplosion->setVisibility(false);
+	}
 }
 
 void PlayerInformation::scale()
@@ -34,6 +76,7 @@ void PlayerInformation::draw(const D2D1::Matrix3x2F& transform)
 PlayerInformation::PlayerInformation() noexcept
 {
 	float2 screenSize((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
+	attach<BombFuseAndExplosionEvent>();
 
 	m_UIRoot = std::make_shared<UIGroup>();
 	m_UIRoot->setTranslation(screenSize.x / 2.0f, screenSize.y);
@@ -78,6 +121,8 @@ PlayerInformation::PlayerInformation() noexcept
 
 	m_meeleMiniIcon->setVisibility(false);
 	m_explosionIcon->setVisibility(false);
+	m_bombExplosion->setVisibility(false);
+	m_bombFuseText->setVisibility(false);
 
 	m_background->addChild(m_movementIcon);
 	m_background->addChild(m_meeleIcon);

@@ -167,7 +167,7 @@ ScannerUI::ScannerUI()
 		std::shared_ptr<UIEllipse> shape = std::make_shared<UIEllipse>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center));
 		m_group->addChild(shape);
 		shape->setSolidFillColor(UIPalette::Transparent);
-		shape->setSolidOutline(UIPalette::White, m_outlineThickness);
+		//shape->setSolidOutline(UIPalette::White, m_outlineThickness);
 	}
 	{ // outline line inner
 		float2 pos(0, 0);

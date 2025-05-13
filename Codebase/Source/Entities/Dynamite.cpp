@@ -442,8 +442,11 @@ void Dynamite::_update(double dt)
 
 	if (m_ignited)
 	{
-
 		m_detonationCountDown = max(m_detonationCountDown - (float)dt, 0.f);
+
+		BombFuseAndExplosionEvent event;
+		event.detonationCountDown = m_detonationCountDown;
+		event.dispatch();
 
 		if (m_flashingWarningColor)
 		{

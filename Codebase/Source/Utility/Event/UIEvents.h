@@ -53,6 +53,11 @@ struct BombCooldownEvent : TypedEvent<BombCooldownEvent>
 	float percentage = 1.0f;
 };
 
+struct BombFuseAndExplosionEvent : TypedEvent<BombFuseAndExplosionEvent>
+{
+	float detonationCountDown = 0.0f;
+};
+
 struct PlayerDeadEvent : TypedEvent<PlayerDeadEvent>
 {
 	bool dead = false;
