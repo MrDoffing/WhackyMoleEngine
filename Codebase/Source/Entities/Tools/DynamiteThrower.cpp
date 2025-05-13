@@ -3,6 +3,7 @@
 #include "Dynamite.h"
 #include "Controls.h"
 #include "Scene.h"
+#include "UIEvents.h"
 
 float3 DynamiteThrower::calcThrowPos() const
 {
@@ -97,6 +98,10 @@ void DynamiteThrower::igniteDynamite(std::shared_ptr<GameObject>& heldDynamite)
 	heldDynamitePtr->ignite(m_fuseTime);
 
 	m_heldIgnited = true;
+
+	BombFuseAndExplosionEvent event;
+	event.detonationCountDown = m_fuseTime;
+	event.dispatch();
 }
 
 void DynamiteThrower::_draw(const float4x4& matrix)
