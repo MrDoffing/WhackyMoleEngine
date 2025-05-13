@@ -927,6 +927,7 @@ void PlayState::update(double dt)
 		}
 
 		// Update UI animation and feedback
+		m_playerInformationUI->updatePlayerInformation(dt);
 		m_crosshair->updateHitmarker(dt);
 		m_hotspotNotice->update(dt);
 		m_depositInfo->update(dt);

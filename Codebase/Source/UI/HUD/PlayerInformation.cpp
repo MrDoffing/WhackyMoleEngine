@@ -57,6 +57,10 @@ PlayerInformation::PlayerInformation() noexcept
 	m_meeleMiniIcon = std::make_shared<SVGLoader>(GridPosition(miniIconCoordinatesLeft, m_miniIconSize, HorAlign::Right, VerAlign::Bottom), L"Playerinfo_Pickaxe.svg");
 	m_explosionIcon = std::make_shared<SVGLoader>(GridPosition(iconCoordinatesLeft, m_iconSize, HorAlign::Right, VerAlign::Bottom), L"Playerinfo_Bomb.svg");
 	m_explosionMiniIcon = std::make_shared<SVGLoader>(GridPosition(miniIconCoordinatesLeft, m_miniIconSize, HorAlign::Right, VerAlign::Bottom), L"Playerinfo_Bomb.svg");
+
+	m_meeleMiniIcon->setVisibility(false);
+	m_explosionIcon->setVisibility(false);
+
 	m_background->addChild(m_movementIcon);
 	m_background->addChild(m_meeleIcon);
 	m_background->addChild(m_explosionIcon);
@@ -90,15 +94,12 @@ void PlayerInformation::setMovementTool(MovementToolType tool)
 	{
 	case MovementToolType::Grapple:
 		m_movementIcon->load(L"Playerinfo_Grabble.svg");
-		m_explosionMiniIcon->load(L"Playerinfo_Grabble.svg");
 		break;
 	case MovementToolType::Jetpack:
 		m_movementIcon->load(L"Playerinfo_Jetpack.svg");
-		m_explosionMiniIcon->load(L"Playerinfo_Jetpack.svg");
 		break;
 	case MovementToolType::RocketJump:
 		m_movementIcon->load(L"Playerinfo_RocketJump.svg");
-		m_explosionMiniIcon->load(L"Playerinfo_RocketJump.svg");
 		break;
 	}
 }
@@ -129,15 +130,19 @@ void PlayerInformation::setExplosionTool(ExplosionToolType tool)
 	{
 		case ExplosionToolType::Dynamite:
 			m_explosionIcon->load(L"Playerinfo_Bomb.svg");
+			m_explosionMiniIcon->load(L"Playerinfo_Bomb.svg");
 			break;
 		case ExplosionToolType::RocketLauncher:
 			m_explosionIcon->load(L"Playerinfo_Firework.svg");
+			m_explosionMiniIcon->load(L"Playerinfo_Firework.svg");
 			break;
 		case ExplosionToolType::DetonableSticky:
 			m_explosionIcon->load(L"Playerinfo_Bomb.svg");
+			m_explosionMiniIcon->load(L"Playerinfo_Bomb.svg");
 			break;
 		case ExplosionToolType::MagneticBomb:
 			m_explosionIcon->load(L"Playerinfo_Bomb.svg");
+			m_explosionMiniIcon->load(L"Playerinfo_Bomb.svg");
 			break;
 	}
 }
@@ -149,8 +154,7 @@ void PlayerInformation::updatePlayerInformation(double dt)
 	this->setMeeleTool(loadoutInfo.m_meleeToolType);
 	this->setMovementTool(loadoutInfo.m_movementToolType);
 
-	if (Controls::controlPressed(Controls::JUMP))
-	{
-		this->weaponSwitch();
+	if (Controls::controlPressed(Controls::INTERACT) || IO::scrollWheelDelta() != 0) {
+		this->weaponSwitch(); // cycle weapon
 	}
 }
