@@ -633,7 +633,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	}
 	{ // scanner UI
 		m_scannerUI = std::make_unique<ScannerUI>();
-		m_scannerUI->setTranslation(float2(screenSize.x / 2.f, screenSize.y));
+		m_scannerUI->setTranslation(float2(screenSize.x / 2.f, screenSize.y - 126.5f));
 		m_scannerUI->setIsRootParent(true);
 	}
 	{ // Loadout Quick View UI

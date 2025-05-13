@@ -23,7 +23,7 @@ void PlayerInformation::scale()
 
 void PlayerInformation::update()
 {
-	//position update
+	//position update?
 }
 
 void PlayerInformation::draw(const D2D1::Matrix3x2F& transform)
@@ -47,7 +47,7 @@ PlayerInformation::PlayerInformation() noexcept
 
 	float2 iconCoordinatesRight = float2(0.0f + m_IconCenterOffset, baseCoordinates.y - m_IconPaddingBottom);
 
-	m_background = std::make_shared<SVGLoader>(GridPosition(baseCoordinates, m_backgroundSize, HorAlign::Center, VerAlign::Bottom), L"PlayerInformationHolder.svg");
+	m_background = std::make_shared<SVGLoader>(GridPosition(baseCoordinates, m_backgroundSize, HorAlign::Center, VerAlign::Bottom), L"PlayerInformation_background.svg");
 	m_UIRoot->addChild(m_background);
 	m_backgroundLeftSecond = std::make_shared<SVGLoader>(GridPosition(baseLeftCoordinates, m_miniBackgroundSize, HorAlign::Right, VerAlign::Bottom), L"PlayerInfo_leftSecond.svg");
 	m_background->addChild(m_backgroundLeftSecond);
@@ -66,6 +66,21 @@ PlayerInformation::PlayerInformation() noexcept
 
 void PlayerInformation::weaponSwitch()
 {
+	if (m_explosionIcon->isVisible())
+	{
+		m_explosionIcon->setVisibility(false);
+		m_explosionMiniIcon->setVisibility(true);
+
+		m_meeleIcon->setVisibility(true);
+		m_meeleMiniIcon->setVisibility(false);
+	}
+	else {
+		m_explosionIcon->setVisibility(true);
+		m_explosionMiniIcon->setVisibility(false);
+
+		m_meeleIcon->setVisibility(false);
+		m_meeleMiniIcon->setVisibility(true);
+	}
 }
 
 void PlayerInformation::setMovementTool(MovementToolType tool)
@@ -75,12 +90,15 @@ void PlayerInformation::setMovementTool(MovementToolType tool)
 	{
 	case MovementToolType::Grapple:
 		m_movementIcon->load(L"Playerinfo_Grabble.svg");
+		m_explosionMiniIcon->load(L"Playerinfo_Grabble.svg");
 		break;
 	case MovementToolType::Jetpack:
 		m_movementIcon->load(L"Playerinfo_Jetpack.svg");
+		m_explosionMiniIcon->load(L"Playerinfo_Jetpack.svg");
 		break;
 	case MovementToolType::RocketJump:
 		m_movementIcon->load(L"Playerinfo_RocketJump.svg");
+		m_explosionMiniIcon->load(L"Playerinfo_RocketJump.svg");
 		break;
 	}
 }
@@ -91,12 +109,15 @@ void PlayerInformation::setMeeleTool(MeleeToolType tool)
 	{
 	case MeleeToolType::Pickaxe:
 		m_meeleIcon->load(L"Playerinfo_Pickaxe.svg");
+		m_meeleMiniIcon->load(L"Playerinfo_Pickaxe.svg");
 		break;
 	case MeleeToolType::Shovel:
 		m_meeleIcon->load(L"Playerinfo_Shovel.svg");
+		m_meeleMiniIcon->load(L"Playerinfo_Shovel.svg");
 		break;
 	case MeleeToolType::Drill:
 		m_meeleIcon->load(L"Playerinfo_Drill.svg");
+		m_meeleMiniIcon->load(L"Playerinfo_Drill.svg");
 		break;
 	}
 }
@@ -118,5 +139,18 @@ void PlayerInformation::setExplosionTool(ExplosionToolType tool)
 		case ExplosionToolType::MagneticBomb:
 			m_explosionIcon->load(L"Playerinfo_Bomb.svg");
 			break;
+	}
+}
+
+void PlayerInformation::updatePlayerInformation(double dt)
+{
+	PlayerLoadoutInfo& loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
+	this->setExplosionTool(loadoutInfo.m_explosionToolType);
+	this->setMeeleTool(loadoutInfo.m_meleeToolType);
+	this->setMovementTool(loadoutInfo.m_movementToolType);
+
+	if (Controls::controlPressed(Controls::JUMP))
+	{
+		this->weaponSwitch();
 	}
 }

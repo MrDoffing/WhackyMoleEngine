@@ -28,8 +28,8 @@ private:
 
 	const float m_miniBackgroundPadding = 160.0f;
 	const float m_screenPaddingBottom = 38.0f;
-	const float m_miniIconPaddingBottom = 15.0f;
-	const float m_miniIconPaddingRight = 110.0f;
+	const float m_miniIconPaddingBottom = 25.0f;
+	const float m_miniIconPaddingRight = 100.0f;
 	const float m_IconPaddingBottom = 35.0;
 	const float m_IconCenterOffset = 80.0;
 
@@ -49,4 +49,5 @@ public:
 	void setMovementTool(MovementToolType tool);
 	void setMeeleTool(MeleeToolType tool);
 	void setExplosionTool(ExplosionToolType tool);
+	void updatePlayerInformation(double dt);
 };
