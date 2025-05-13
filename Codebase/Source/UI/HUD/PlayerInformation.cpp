@@ -11,7 +11,7 @@ void PlayerInformation::renderGrappleCharges()
 
 }
 
-void PlayerInformation::iconSelection()
+void PlayerInformation::renderBombUI(double dt)
 {
 
 }
@@ -58,6 +58,24 @@ PlayerInformation::PlayerInformation() noexcept
 	m_explosionIcon = std::make_shared<SVGLoader>(GridPosition(iconCoordinatesLeft, m_iconSize, HorAlign::Right, VerAlign::Bottom), L"Playerinfo_Bomb.svg");
 	m_explosionMiniIcon = std::make_shared<SVGLoader>(GridPosition(miniIconCoordinatesLeft, m_miniIconSize, HorAlign::Right, VerAlign::Bottom), L"Playerinfo_Bomb.svg");
 
+	float2 bombCoordinates = float2(baseCoordinates.x - m_bombExplosionIconOffset.x, baseCoordinates.y - m_bombExplosionIconOffset.y);
+	m_bombExplosion = std::make_shared<SVGLoader>(GridPosition(bombCoordinates, m_bombExplosionSize, HorAlign::Right, VerAlign::Bottom), L"Playerinfo_Bomb_Explosion.svg");
+	float2 bombTextCoordinates = float2(iconCoordinatesLeft.x - m_textPadding, iconCoordinatesLeft.y - m_textPadding);
+	m_bombFuseText = std::make_shared<Text>(
+		GridPosition(bombTextCoordinates, m_iconSize, HorAlign::Center, VerAlign::Center),
+		UITextFormats::CreateFormat(
+			UIFonts::GameUI::General,
+			m_fontSize,
+			DWRITE_TEXT_ALIGNMENT_CENTER,
+			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+		L"5"
+	);
+	m_bombFuseText->setColor(UIPalette::V2::Red);
+	m_explosionIcon->addChild(m_bombExplosion);
+	m_explosionIcon->addChild(m_bombFuseText);
+	//m_explosionIcon->addChild(m_bombExplosion);
+
+
 	m_meeleMiniIcon->setVisibility(false);
 	m_explosionIcon->setVisibility(false);
 
@@ -89,7 +107,7 @@ void PlayerInformation::weaponSwitch()
 
 void PlayerInformation::setMovementTool(MovementToolType tool)
 {
-	m_rightHand = tool;
+	m_MovementTool = tool;
 	switch (tool)
 	{
 	case MovementToolType::Grapple:
@@ -106,6 +124,7 @@ void PlayerInformation::setMovementTool(MovementToolType tool)
 
 void PlayerInformation::setMeeleTool(MeleeToolType tool)
 {
+	m_meleeTool = tool;
 	switch (tool)
 	{
 	case MeleeToolType::Pickaxe:
@@ -125,7 +144,7 @@ void PlayerInformation::setMeeleTool(MeleeToolType tool)
 
 void PlayerInformation::setExplosionTool(ExplosionToolType tool)
 {
-	m_leftSecondHand = tool;
+	m_explosionTool = tool;
 	switch (tool)
 	{
 		case ExplosionToolType::Dynamite:
@@ -156,5 +175,9 @@ void PlayerInformation::updatePlayerInformation(double dt)
 
 	if (Controls::controlPressed(Controls::INTERACT) || IO::scrollWheelDelta() != 0) {
 		this->weaponSwitch(); // cycle weapon
+	}
+
+	if (m_explosionTool == ExplosionToolType::Dynamite) {
+		this->renderBombUI(dt);
 	}
 }
