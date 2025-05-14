@@ -216,13 +216,13 @@ void PlayerInfo::updateScoreboard()
 	m_position.text->setGridPosition(m_position.background->getLocalRect());
 
 	m_ping.background->setGridPosition(GridPosition(pingCoordinates, m_itemBackgroundSize, HorAlign::Left, VerAlign::Bottom));
-	m_ping.text->setGridPosition(m_ping.background->getLocalRect());
+	m_ping.text->setGridPosition(UIRect(m_ping.background->getLocalRect()).inset(-100));
 
 	m_deposit.background->setGridPosition(GridPosition(depositCoordinates, m_itemBackgroundSize, HorAlign::Left, VerAlign::Bottom));
-	m_deposit.text->setGridPosition(m_deposit.background->getLocalRect());
+	m_deposit.text->setGridPosition(UIRect(m_deposit.background->getLocalRect()).inset(-100));
 
 	m_bag.background->setGridPosition(GridPosition(bagCoordinates, m_itemBackgroundSize, HorAlign::Left, VerAlign::Bottom));
-	m_bag.text->setGridPosition(m_bag.background->getLocalRect());
+	m_bag.text->setGridPosition(UIRect(m_bag.background->getLocalRect()).inset(-100));
 }
 
 const float2 PlayerInfo::getBackgroundSize()
