@@ -26,11 +26,6 @@ void Lobby_Sandbox::createLobby(const LobbyCreationInfo& lobbyCreationInfo)
 	localPlayer.m_readyState = false;
 	m_lobby.getTeamForNewPlayer(localPlayer.m_teamIndex, localPlayer.m_playerColor);
 	m_lobby.addPlayer(localPlayer);
-
-	// add bots
-	const size_t nrOfBots = 4;
-	for (size_t i = 0; i < nrOfBots; i++)
-		requestBot();
 }
 
 void Lobby_Sandbox::leaveLobby()
