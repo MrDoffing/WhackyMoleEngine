@@ -38,7 +38,7 @@ private:
 	Cursor m_mouse;
 	std::unique_ptr<Crosshair> m_crosshair;
 	std::unique_ptr<JetpackUI> m_jetpackUI;
-	std::unique_ptr<ScannerUI> m_scannerUI;
+	std::shared_ptr<ScannerUI> m_scannerUI;
 	std::unique_ptr<TimeLimitUI> m_timeLimitUI;
 	std::unique_ptr<GameInformation> m_leaderboardUI;
 	std::unique_ptr<PlayerInformation> m_playerInformationUI;

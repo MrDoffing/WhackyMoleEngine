@@ -370,21 +370,36 @@ void PlayerClient::updateWeaponSwitching(double dt)
 	if (IO::get()->getMouseMode() != DirectX::Mouse::MODE_RELATIVE) // in menu
 		return;
 
+	const ActiveWeaponTool preTool = m_activeWeaponTool;
+
 	if (Controls::controlPressed(Controls::INTERACT) || IO::scrollWheelDelta() != 0) {
 		m_toolSwappingSound.play();
 		m_activeWeaponTool = (ActiveWeaponTool)((int(m_activeWeaponTool) + 1) % int(ActiveWeaponTool::LENGTH)); // cycle weapon
 	}
 	if (IO::keyPressed(DirectX::Keyboard::D1))
 	{
-		if (m_activeWeaponTool != ActiveWeaponTool::MeleeTool)
+		if (m_activeWeaponTool != ActiveWeaponTool::MeleeTool) {
 			m_toolSwappingSound.play();
-		m_activeWeaponTool = ActiveWeaponTool::MeleeTool;
+			m_activeWeaponTool = ActiveWeaponTool::MeleeTool;
+		}
 	}
 	if (IO::keyPressed(DirectX::Keyboard::D2))
 	{
-		if (m_activeWeaponTool != ActiveWeaponTool::ExplosiveTool)
+		if (m_activeWeaponTool != ActiveWeaponTool::ExplosiveTool) {
 			m_toolSwappingSound.play();
-		m_activeWeaponTool = ActiveWeaponTool::ExplosiveTool;
+			m_activeWeaponTool = ActiveWeaponTool::ExplosiveTool;
+		}
+	}
+
+	// send event when switched
+	if(preTool != m_activeWeaponTool) {
+		const std::array<WeaponSwitchEvent::ActiveTool, (int)ActiveWeaponTool::LENGTH> toolMap = {
+			WeaponSwitchEvent::ActiveTool::MeleeTool, // ActiveWeaponTool::MeleeTool
+			WeaponSwitchEvent::ActiveTool::ExplosiveTool, // ActiveWeaponTool::ExplosiveTool
+		};
+		WeaponSwitchEvent ev;
+		ev.activeTool = toolMap[(int)m_activeWeaponTool];
+		ev.dispatch();
 	}
 }
 

@@ -58,6 +58,14 @@ struct BombFuseAndExplosionEvent : TypedEvent<BombFuseAndExplosionEvent>
 	float detonationCountDown = 0.0f;
 };
 
+struct WeaponSwitchEvent : TypedEvent<WeaponSwitchEvent>
+{
+	enum class ActiveTool {
+		MeleeTool,
+		ExplosiveTool
+	} activeTool;
+};
+
 struct PlayerDeadEvent : TypedEvent<PlayerDeadEvent>
 {
 	bool dead = false;

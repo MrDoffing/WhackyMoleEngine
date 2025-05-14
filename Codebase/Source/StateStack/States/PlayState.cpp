@@ -570,6 +570,9 @@ PlayState::PlayState() : StateItem("PlayState")
 
 	// Botton of the HUD
 	m_playerInformationUI = std::make_unique<PlayerInformation>();
+	m_playerInformationUI->setTranslation(screenSize.x / 2.0f, screenSize.y - 100.f);
+	m_playerInformationUI->setScale(0.85f);
+	m_playerInformationUI->setIsRootParent(true);
 
 	m_powerUpText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y3, 500.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM), textPowerupPickup, L":");
 	m_powerUpText->setIsRootParent(true);
@@ -632,9 +635,8 @@ PlayState::PlayState() : StateItem("PlayState")
 		m_jetpackUI->setIsRootParent(true);
 	}
 	{ // scanner UI
-		m_scannerUI = std::make_unique<ScannerUI>();
-		m_scannerUI->setTranslation(float2(screenSize.x / 2.f, screenSize.y - 126.5f));
-		m_scannerUI->setIsRootParent(true);
+		m_scannerUI = std::make_shared<ScannerUI>();
+		m_playerInformationUI->addChild(m_scannerUI);
 	}
 	{ // Loadout Quick View UI
 		m_loadoutQuickViewUI = std::make_unique<LoadoutQuickViewUI>(GridPosition(float2(0, 0), screenSize, HorAlign::Left, VerAlign::Top));
@@ -1086,8 +1088,6 @@ void PlayState::drawUI()
 				Profiler::start("Jetpack UI");
 				m_jetpackUI->render();
 				Profiler::stop();
-
-				m_scannerUI->render();
 
 				//m_scoreboardCooldown->render();
 					//m_scoreboardControl->render();
