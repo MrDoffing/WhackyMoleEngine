@@ -189,6 +189,20 @@
     </FxCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <None Include="Assets\UI\Images\DepositStation.svg" />
+    <None Include="Assets\UI\Images\LeaderboardBag.svg" />
+    <None Include="Assets\UI\Images\LeaderboardDeposit.svg" />
+    <None Include="Assets\UI\Images\PlayerInformationHolder.svg" />
+    <None Include="Assets\UI\Images\PlayerInfo_Bomb.svg" />
+    <None Include="Assets\UI\Images\PlayerInfo_Drill.svg" />
+    <None Include="Assets\UI\Images\PlayerInfo_Firework.svg" />
+    <None Include="Assets\UI\Images\PlayerInfo_Grabble.svg" />
+    <None Include="Assets\UI\Images\PlayerInfo_Jetpack.svg" />
+    <None Include="Assets\UI\Images\PlayerInfo_leftSecond.svg" />
+    <None Include="Assets\UI\Images\PlayerInfo_Pickaxe.svg" />
+    <None Include="Assets\UI\Images\PlayerInfo_RocketJump.svg" />
+    <None Include="Assets\UI\Images\PlayerInfo_Shovel.svg" />
+    <None Include="Assets\UI\Images\Timer.svg" />
     <None Include="packages.config" />
     <None Include="Source\Shaders\hlsl\Headers\Common.hlsli" />
     <None Include="Source\Shaders\hlsl\Headers\IntersectionTests.hlsli" />
@@ -584,6 +598,10 @@
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">5.0</ShaderModel>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="Assets\UI\Images\MineralMadnessHUD.png" />
+    <Image Include="Assets\UI\Images\MineralMadnessHUD2.png" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
