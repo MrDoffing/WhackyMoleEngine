@@ -176,7 +176,7 @@ void StationLocaliser::drawUI()
 		else if (highlightedStation)
 		{
 			float angle = 0;
-			float2 uv = camera.getScreenEdgeCoordinateFromWorldPosition(position, 0.25f, angle);
+			float2 uv = camera.getScreenEdgeCoordinateFromWorldPosition(position, m_outOfFrustumIconEdgeOffset, angle);
 			drawIcon(m_iconBackground, uv, 0, scale * stationBackgroundScaleFactor, iconAlpha * stationBackgroundAlphaFactor);
 			drawIcon(m_icons[0], uv, 0, scale, iconAlpha * 2.f);
 			drawIcon(m_arrow,
@@ -216,7 +216,7 @@ void StationLocaliser::drawUI()
 		}
 		else {
 			float angle = 0;
-			float2 uv = camera.getScreenEdgeCoordinateFromWorldPosition(position, 0.25f, angle);
+			float2 uv = camera.getScreenEdgeCoordinateFromWorldPosition(position, m_outOfFrustumIconEdgeOffset, angle);
 			if (drawHotspotBackground)
 				drawIcon(m_iconBackground, uv, 0, scale * m_backgroundScaleFactor, iconAlpha * m_backgroundAlphaFactor);
 			drawIcon(m_icons[1], uv, 0, scale, iconAlpha);

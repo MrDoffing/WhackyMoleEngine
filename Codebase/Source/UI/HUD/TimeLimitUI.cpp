@@ -14,18 +14,12 @@ void TimeLimitUI::update()
 	//position update
 }
 
-void TimeLimitUI::draw(const D2D1::Matrix3x2F& transform)
-{
-	m_UIRoot->render();
-}
-
 TimeLimitUI::TimeLimitUI() noexcept
 {
 	float2 screenSize((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
 	m_UIRoot = std::make_shared<UIGroup>();
-	m_UIRoot->setTranslation(screenSize.x / 2.0f, 0.f);
-	m_UIRoot->setIsRootParent(true);
+	UINode::addChild(m_UIRoot);
 
 	float2 baseCoordinates = float2(0.0f, m_screenPaddingTop);
 	m_background = std::make_shared<UIRectangle>(GridPosition(baseCoordinates, m_backgroundSize, HorAlign::Center, VerAlign::Top));

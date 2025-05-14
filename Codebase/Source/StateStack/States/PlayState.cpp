@@ -53,7 +53,7 @@ void PlayState::onEvent(const Event* e)
 
 		if (lobbyCom.getLobbySettings().isTeams())
 			m_leaderboardUI->updateLeaderboard(CLIENT_ID_NULL, 0, name, v->mineralInventory, v->mineralBank, teamColor.m_color, 0);
-			//m_playerInformation->updateInformation(CLIENT_ID_NULL, 0, name, inventory, deposit, teamColor.m_color, 0);
+		//m_playerInformation->updateInformation(CLIENT_ID_NULL, 0, name, inventory, deposit, teamColor.m_color, 0);
 
 		m_objectiveText->setText(L"Deposit  " + std::to_wstring(lobbyCom.getLobbySettings().pointsGoal - v->mineralBank) + L" minerals");
 	}
@@ -384,7 +384,7 @@ void PlayState::logMatchInfo(ServerToClient::ScoreBoardEntry playerResults)
 		time_t timestamp;
 		time(&timestamp);
 		file << ctime(&timestamp);
-		
+
 		file << "Name: " << Network::getInstance()->getName();
 		file << "\nBank score: " << std::to_string(playerResults.bankedScore);
 		file << "\nInventory score: " << std::to_string(playerResults.inventoryScore);
@@ -553,6 +553,9 @@ PlayState::PlayState() : StateItem("PlayState")
 
 	// Top of the HUD
 	m_timeLimitUI = std::make_unique<TimeLimitUI>();
+	m_timeLimitUI->setTranslation(screenSize.x / 2, 0.f);
+	m_timeLimitUI->setScale(0.8f);
+	m_timeLimitUI->setIsRootParent(true);
 
 	m_topGroupHUD = std::make_shared<UIGroup>();
 	m_topGroupHUD->setTranslation(screenSize.x / 2.f, 0.f);
@@ -872,7 +875,7 @@ void PlayState::update(double dt)
 
 					if (!isTeams)
 						m_leaderboardUI->updateLeaderboard(id, leaderboardPosition, name, playerScoreboard.inventory, playerScoreboard.bank, color.m_color, ping);
-						//m_playerInformation->updateInformation(id, entryIndex, name, inventory, deposit, color.m_color, ping);
+					//m_playerInformation->updateInformation(id, entryIndex, name, inventory, deposit, color.m_color, ping);
 				}
 				else
 				{
@@ -880,7 +883,7 @@ void PlayState::update(double dt)
 
 					if (!isTeams)
 						m_leaderboardUI->createPlayerEntry(id, leaderboardPosition, name, playerScoreboard.inventory, playerScoreboard.bank, color.m_color, ping);
-						//m_playerInformation->createNewEntry(id, leaderboardPosition, name, inventory, deposit, color.m_color, ping);
+					//m_playerInformation->createNewEntry(id, leaderboardPosition, name, inventory, deposit, color.m_color, ping);
 				}
 
 				leaderboardPosition++;
@@ -895,7 +898,7 @@ void PlayState::update(double dt)
 
 			if (!isTeams)
 				m_leaderboardUI->clearEntries();
-				//m_playerInformation->clearEntries();
+			//m_playerInformation->clearEntries();
 		}
 
 		m_leaderboardUI->update();
@@ -1059,7 +1062,7 @@ void PlayState::drawUI()
 		{
 			if (m_matchStarted && m_renderHud)
 			{
-				
+
 				Profiler::start("SceneManager");
 				m_sceneManager->drawUI();
 				Profiler::stop();
@@ -1193,13 +1196,13 @@ void PlayState::drawUI()
 void PlayState::play()
 {
 	IO::get()->setMouseModeAbsolute();
-	
+
 	if (m_leaderboardUI) {
 		I_LobbyCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();
 		if (lobbyCom.getLobbySettings().isTeams() && m_leaderboardUI->getSize() == 0)
 			m_leaderboardUI->createPlayerEntry(CLIENT_ID_NULL, 0, str2wstr(Network::getInstance()->getName()), 0, 0, 0xffffff, 0);
 	}
-	
+
 }
 
 void PlayState::pause()
