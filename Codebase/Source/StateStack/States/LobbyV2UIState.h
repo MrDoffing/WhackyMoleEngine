@@ -149,6 +149,8 @@ private:
 	};
 
 	std::shared_ptr<ScrollableContentList> m_settingsTab_contentList;
+	std::shared_ptr<UIGroup> m_settingsTab_lockedScreen;
+	bool m_settingsTab_firstToolUpdate = true;
 	struct SettingsTabElements {
 		std::shared_ptr<UIFlipSelector> gamemode;
 		std::shared_ptr<UISlider> gameTime;

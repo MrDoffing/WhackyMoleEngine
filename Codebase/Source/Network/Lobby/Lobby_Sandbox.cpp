@@ -114,6 +114,9 @@ void Lobby_Sandbox::requestBot()
 
 void Lobby_Sandbox::requestSettings(const LobbySettings& settings)
 {
+	if (m_lobby.m_lobbySettings.lockedSettings)
+		return; // cannot change locked settings
+
 	const bool updateGameMode = m_lobby.m_lobbySettings.gamemode != settings.gamemode;
 	m_lobby.m_lobbySettings = settings;
 	if (updateGameMode) {

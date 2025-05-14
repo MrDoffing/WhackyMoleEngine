@@ -675,30 +675,35 @@ void LobbyV2UIState::updateSetupTab_settings(double dt)
 
 	LobbySettings newLobbySettings = m_lobbySettings_local; // ui operates within local context
 
-	if (m_settingsTab.gamemode->updateInteraction(dt)) {
-		GameModeType gamemode = (GameModeType)(m_settingsTab.gamemode->getSelectedIdx() + 1); // None type is not a valid selection
-		newLobbySettings.gamemode = gamemode;
-	}
-	if (m_settingsTab.gameTime->updateInteraction(dt)) {
-		newLobbySettings.gameTime = m_settingsTab.gameTime->getValue();
-	}
-	if (m_settingsTab.pointToWin->updateInteraction(dt)) {
-		newLobbySettings.pointsGoal = m_settingsTab.pointToWin->getValue();
-	}
-	if (m_settingsTab.larryCount->updateInteraction(dt)) {
-		newLobbySettings.wormCount = m_settingsTab.larryCount->getValue();
-	}
-	if (m_settingsTab.minerals->updateInteraction(dt)) {
-		newLobbySettings.mineralDensity = m_lobbySettings_mineralDensityValues[m_settingsTab.minerals->getSelectedIdx()].value;
-	}
-	if (m_settingsTab.mapSize->updateInteraction(dt)) {
-		newLobbySettings.mapsize = m_lobbySettings_mapSizeValues[m_settingsTab.mapSize->getSelectedIdx()].value;
-	}
-	if (m_settingsTab.hotspots->updateInteraction(dt)) {
-		newLobbySettings.hotSpotFrequency = m_lobbySettings_hotspotFrequencyValues[m_settingsTab.hotspots->getSelectedIdx()].value;
-	}
-	if (m_settingsTab.powerups->updateInteraction(dt)) {
-		newLobbySettings.powerUpFrequency = m_lobbySettings_powerupFrequencyValues[m_settingsTab.powerups->getSelectedIdx()].value;
+	m_settingsTab_lockedScreen->setVisibility(newLobbySettings.lockedSettings);
+
+	if (!newLobbySettings.lockedSettings || m_settingsTab_firstToolUpdate) {
+		m_settingsTab_firstToolUpdate = false;
+		if (m_settingsTab.gamemode->updateInteraction(dt)) {
+			GameModeType gamemode = (GameModeType)(m_settingsTab.gamemode->getSelectedIdx() + 1); // None type is not a valid selection
+			newLobbySettings.gamemode = gamemode;
+		}
+		if (m_settingsTab.gameTime->updateInteraction(dt)) {
+			newLobbySettings.gameTime = m_settingsTab.gameTime->getValue();
+		}
+		if (m_settingsTab.pointToWin->updateInteraction(dt)) {
+			newLobbySettings.pointsGoal = m_settingsTab.pointToWin->getValue();
+		}
+		if (m_settingsTab.larryCount->updateInteraction(dt)) {
+			newLobbySettings.wormCount = m_settingsTab.larryCount->getValue();
+		}
+		if (m_settingsTab.minerals->updateInteraction(dt)) {
+			newLobbySettings.mineralDensity = m_lobbySettings_mineralDensityValues[m_settingsTab.minerals->getSelectedIdx()].value;
+		}
+		if (m_settingsTab.mapSize->updateInteraction(dt)) {
+			newLobbySettings.mapsize = m_lobbySettings_mapSizeValues[m_settingsTab.mapSize->getSelectedIdx()].value;
+		}
+		if (m_settingsTab.hotspots->updateInteraction(dt)) {
+			newLobbySettings.hotSpotFrequency = m_lobbySettings_hotspotFrequencyValues[m_settingsTab.hotspots->getSelectedIdx()].value;
+		}
+		if (m_settingsTab.powerups->updateInteraction(dt)) {
+			newLobbySettings.powerUpFrequency = m_lobbySettings_powerupFrequencyValues[m_settingsTab.powerups->getSelectedIdx()].value;
+		}
 	}
 
 	if (newLobbySettings != m_lobbySettings_local) {
@@ -1361,9 +1366,9 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				std::shared_ptr<UIGroup> contentGroup = fNewParentScope(parent);
 				contentGroup->setVisibility(false);
 				m_setupTabContent[0] = contentGroup;
-				D2D1_RECT_F contentRect = insetRect(bodyRect, indent);
+				UIRect contentRect = insetRect(bodyRect, indent);
 				{ // scrollable content
-					D2D1_RECT_F contentListRect = D2D1::RectF(contentRect.left, contentRect.top, contentRect.right - 37, contentRect.bottom);
+					UIRect contentListRect = D2D1::RectF(contentRect.left, contentRect.top, contentRect.right - 37, contentRect.bottom);
 					std::shared_ptr<ScrollableContentList> contentList = std::make_shared<ScrollableContentList>(GridPosition(contentListRect));
 					contentGroup->addChild(contentList);
 					const float itemHeight = 75.f;
@@ -1594,6 +1599,36 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								m_settingsTab.powerups = node;
 							}
 						}
+					}
+				}
+				{ // locked screen
+					std::shared_ptr<UIGroup> lockedScreenGroup = std::make_shared<UIGroup>();
+					contentGroup->addChild(lockedScreenGroup);
+					m_settingsTab_lockedScreen = lockedScreenGroup;
+					UIRect lockedScreenRect = UIRect(contentRect.left, contentRect.top, contentRect.right - 37.f, contentRect.bottom);
+					{ // background
+						UIRect rect = lockedScreenRect;
+						std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(rect));
+						node->setSolidFillColor(Color(UIPalette::Black.getRGB(), 0.5f));
+						lockedScreenGroup->addChild(node);
+					}
+					// text
+					const int itemsPerWidth = 5;
+					const int itemsPerHeight = 6;
+					for (size_t i = 0; i < itemsPerWidth * itemsPerHeight; i++)
+					{
+						float stepX = contentRect.width() / itemsPerWidth;
+						float stepY = contentRect.height() / itemsPerHeight;
+						float2 size(200.f, 35.f);
+						float2 pos = float2((i % itemsPerWidth) * stepX, (i / itemsPerWidth) * stepY) + lockedScreenRect.edge(HorAlign::Left, VerAlign::Top) + float2(0.f, 20.f);
+						std::shared_ptr<Text> node = std::make_shared<Text>(
+							GridPosition(float2::Zero, size),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General, 35.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							L"LOCKED");
+						node->setTranslation(pos + size / 2);
+						node->setColor(Color(float3(0.3f), 0.5f));
+						node->setRotation(-30.f);
+						lockedScreenGroup->addChild(node);
 					}
 				}
 			}

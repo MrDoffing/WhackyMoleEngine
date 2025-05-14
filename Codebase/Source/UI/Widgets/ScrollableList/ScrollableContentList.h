@@ -46,6 +46,7 @@ private:
 public:
 
 	void setContentHeight(float height);
+	float getContentHeight() const;
 
 	void updateInteraction(double dt);
 
