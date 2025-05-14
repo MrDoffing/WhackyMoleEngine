@@ -168,6 +168,9 @@ void PlayerInformation::updatePlayerInformation(double dt)
 				m_explosionAnimationTimer = m_explosionAnimationDuration;
 				m_ignited = false;
 			}
+			else {
+				m_explosionAnimationTimer = 0.f;
+			}
 		}
 		else {
 			if (m_explosionAnimationTimer > 0.0f)
