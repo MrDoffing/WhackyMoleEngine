@@ -547,6 +547,8 @@ PlayState::PlayState() : StateItem("PlayState")
 
 	// Leaderboard at the bottom left corner of the HUD
 	m_leaderboardUI = std::make_unique<GameInformation>();
+	m_leaderboardUI->setTranslation(22.f, screenSize.y - 31.f);
+	m_leaderboardUI->setScale(0.8f);
 	m_leaderboardUI->setIsRootParent(true);
 
 	// Top of the HUD

@@ -20,14 +20,11 @@ private:
 	block m_ping;
 
 	//sizes and margins for editing
-	const float m_scoreboardPadding = 15.0f;
 	const float2 m_backgroundSize = float2(492.0f, 84.0f); //(W, H)		//DONE
 	const float2 m_nameTextBoxSize = float2(415.0f, 68.0f); //(W ,H )
 	const float m_backgroundRoundness = 9.0f; //DONE
 
 	const float m_outlineSize = 10.0f; //DONE
-	const float m_screenPaddingLeft = 22.0f; //DONE
-	const float m_screenPaddingBottom = 31.0f; //DONE
 
 	const float m_ItemBoxPadding = 12.0f; //between bag, deposit and background outline
 	const float m_ItemBoxPaddingInternal = 12.0f; //between the bag and deposit box & Name and position
@@ -42,7 +39,7 @@ private:
 	const float m_itemFontSize = 48.0f; //DONE
 	const float m_pingFontSize = 24.0f;
 
-	void draw(const D2D1::Matrix3x2F& transform) override;
+	void draw(const D2D1::Matrix3x2F& transform) override {}
 public:
 	PlayerInfo() noexcept;
 	virtual ~PlayerInfo() = default;
@@ -56,14 +53,11 @@ public:
 	void updatePlayerColor(UINT32 color);
 	void updatePing(int ping);
 
-	void updateScoreboard(int i, int nrOfPlayers);
+	void updateScoreboard();
 	const float2 getBackgroundSize();
 	const float2 getItemSize();
-	const float getScreenPaddingLeft();
-	const float getScreenPaddingBottom();
 	const float getItemPaddingInternal();
 	const float getItemPadding();
-	const float getScoreboardPadding();
 };
 
 class GameInformation : public UIComponent
@@ -71,11 +65,13 @@ class GameInformation : public UIComponent
 private:
 	const float m_iconPadding = 9.0f;
 	const float2 m_iconSize = float2(92.3f, 67.2f);
-	SVGLoader m_bagIcon;
-	SVGLoader m_depositIcon;
+	std::shared_ptr<SVGLoader> m_bagIcon;
+	std::shared_ptr<SVGLoader> m_depositIcon;
 
 	std::vector<PlayerInfo> m_leaderboard;
 	PlayerInfo m_localPlayer;
+
+	const float m_scoreboardPadding = 15.0f;
 
 	//const float m_padding = 36.6f; //padding between the leaderboard boxes
 
