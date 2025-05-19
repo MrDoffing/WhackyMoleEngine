@@ -10,6 +10,17 @@ I_Lobby& LobbyManager::getActive() const
 	return *m_lobbyTypes[(int)m_type];
 }
 
+void LobbyManager::OnGameLobbyJoinRequest(GameLobbyJoinRequested_t* pCallback) {
+	if (getType() == LobbyType::Online) {
+		// If we are already in a lobby, leave and join new one
+		leaveLobby();
+	}
+
+	// Handle the lobby join request
+	const CLobbyID lobbyId = pCallback->m_steamIDLobby;
+	joinLobby(lobbyId);
+}
+
 bool LobbyManager::isConnectedToLobby() const
 {
 	return getActive().isInLobby();
