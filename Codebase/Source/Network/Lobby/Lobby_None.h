@@ -9,6 +9,7 @@ private:
 
 public:
 	std::string getLobbyName() const override { return "INVALID LOBBY"; }
+	CLobbyID getLobbyId() const override { return k_steamIDNil; }
 	LobbyState getLobbyState() const override { return LobbyState::Setup; }
 	const LobbySettings& getLobbySettings() const override { return m_settings; }
 

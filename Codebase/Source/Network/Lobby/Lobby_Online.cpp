@@ -851,6 +851,11 @@ std::string Lobby_Online::getLobbyName() const
 	return m_lobbyName;
 }
 
+CLobbyID Lobby_Online::getLobbyId() const
+{
+	return m_activeLobbyId;
+}
+
 LobbyState Lobby_Online::getLobbyState() const
 {
 	return m_lobbyState;

@@ -186,6 +186,11 @@ std::string Lobby_Sandbox::getLobbyName() const
 	return wstr2str(m_activeLobbyCreationInfo.name);
 }
 
+CLobbyID Lobby_Sandbox::getLobbyId() const
+{
+	return k_steamIDNil; // sandbox lobby has no id
+}
+
 LobbyState Lobby_Sandbox::getLobbyState() const
 {
 	return m_lobbyState;

@@ -26,7 +26,7 @@ UIRect UIRect::inset(float padding) const
 	return inset(padding, padding, padding, padding);
 }
 
-float2 UIRect::edge(HorAlign horAlign, VerAlign verAlign)
+float2 UIRect::edge(HorAlign horAlign, VerAlign verAlign) const
 {
 	float horFactor = (horAlign == HorAlign::Left ? 0.f : (horAlign == HorAlign::Center ? 0.5f : 1.f));
 	float verFactor = (verAlign == VerAlign::Top ? 0.f : (verAlign == VerAlign::Center ? 0.5f : 1.f));

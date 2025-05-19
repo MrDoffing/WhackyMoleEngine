@@ -7,6 +7,7 @@
 #include "_ShapeLib.h"
 #include "AnimationObject.h"
 #include "Controls.h"
+#include "UIFonts.h"
 
 void PlayerUI::setState(PlayerUI::State state) {
 	switch (state)
@@ -107,7 +108,7 @@ PlayerUI::PlayerUI(GridPosition position) {
 		D2D1_RECT_F rect = D2D1::RectF(cellRect.left + 60.f, cellRect.top, cellRect.right, cellRect.bottom);
 		std::shared_ptr<Text> node = std::make_shared<Text>(
 			GridPosition(rect),
-			UITextFormats::CreateFormat(L"Lilita One", cellSize.y / 2, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+			UITextFormats::CreateFormat(UIFonts::GameUI::General, cellSize.y / 2, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 			L"NAME");
 		cellGroup->addChild(node);
 		this->nameText = node;
@@ -122,7 +123,7 @@ PlayerUI::PlayerUI(GridPosition position) {
 			node->setEdgeRoundess(5.f);
 			node->setShadowOffset(shadowOffset);
 			node->setColor(UIPalette::V2::Blue, UIPalette::V2::DarkBlue, UIPalette::White);
-			node->setText(UITextFormats::CreateFormat(L"Lilita One", 20.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"ADD BOT");
+			node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"ADD BOT");
 			node->setVisibility(false);
 			node->init();
 			cellGroup->addChild(node);
@@ -144,7 +145,7 @@ PlayerUI::PlayerUI(GridPosition position) {
 		node->setEdgeRoundess(5.f);
 		node->setShadowOffset(shadowOffset);
 		node->setColor(UIPalette::V2::Red, UIPalette::V2::DarkRed, UIPalette::White);
-		node->setText(UITextFormats::CreateFormat(L"Lilita One", 20.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"KICK");
+		node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"KICK");
 		node->setVisibility(false);
 		node->init();
 		cellGroup->addChild(node);
@@ -428,9 +429,26 @@ void LobbyV2UIState::setupLobbyStateUI()
 			node->setSolidFillColor(Color(0x7f708a, 1.f));
 		}
 
+		{ // invite button
+			float shadowOffset = 5.f;
+			float2 pos = bodyRect.edge(HorAlign::Center, VerAlign::Bottom) + float2(-125.f, 25.f - shadowOffset / 2);
+			float2 size(100, 28);
+			std::shared_ptr<UIButton> node = std::make_shared<UIButton>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center));
+			node->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
+			node->setEdgeRoundess(5.f);
+			node->setShadowOffset(shadowOffset);
+			node->setText(
+				UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+				L"INVITE");
+			node->setColor(UIPalette::V2::Green, UIPalette::V2::DarkGreen, UIPalette::White);
+			node->init();
+			bodyGroup->addChild(node);
+			m_lobbyState_inviteButton = node;
+		}
+
 		{ // Players
 			const UIRect cellRect = UIRect(bodyRect.left, bodyRect.top, bodyRect.left + cellSize.x, bodyRect.top + cellSize.y);
-			if (lobbySettings.gamemode == GameModeType::FFA4P || lobbySettings.gamemode == GameModeType::FFA8P) {
+			if (!lobbySettings.isTeams()) {
 				for (int i = 0; i < m_playerUIs.size(); i++)
 				{
 					int columnI = i % cellColumnCount;
@@ -444,7 +462,7 @@ void LobbyV2UIState::setupLobbyStateUI()
 						node->setVisibility(false);
 				}
 			}
-			else if (lobbySettings.gamemode == GameModeType::Teams2 || lobbySettings.gamemode == GameModeType::Teams4) {
+			else {
 				// teams
 				size_t playerIdx = 0;
 				for (size_t iTeam = 0; iTeam < teamCapacity; iTeam++)
@@ -463,7 +481,7 @@ void LobbyV2UIState::setupLobbyStateUI()
 							{ // shadow
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(rect.move(10.f, 4.f)),
-									UITextFormats::CreateFormat(L"Lilita One", rect.height() * 0.6f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General, rect.height() * 0.6f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									teamInfo.m_teamName);
 								Color col = TeamVariables::getTeamColor(teamInfo.m_teamColor);
 								float3 hsv = rgb2hsv(col.getRGB());
@@ -475,7 +493,7 @@ void LobbyV2UIState::setupLobbyStateUI()
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(rect.move(10.f, 0)),
-									UITextFormats::CreateFormat(L"Lilita One", rect.height() * 0.6f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General, rect.height() * 0.6f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									teamInfo.m_teamName);
 								bodyGroup->addChild(node);
 							}
@@ -612,6 +630,16 @@ void LobbyV2UIState::updateLobbyPlayers(double dt)
 				playerUI.addBotButton->setVisibility(false);
 				playerUI.addBotButtonSymbol->setVisibility(false);
 			}
+		}
+	}
+
+	const bool showInviteButton = (lobbyManager.getType() == LobbyType::Online);
+	m_lobbyState_inviteButton->setVisibility(showInviteButton);
+	if (m_lobbyState_inviteButton->isVisible()) {
+		m_lobbyState_inviteButton->updateInteraction(dt);
+		if (m_lobbyState_inviteButton->checkMouseIntersection() && IO::mousePressed(IO::MouseButton::LEFT)) {
+			if (SteamFriends())
+				SteamFriends()->ActivateGameOverlayInviteDialog(lobbyCom.getLobbyId());
 		}
 	}
 }
@@ -1162,7 +1190,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			node->setEdgeRoundess(10.f);
 			node->setShadowOffset(8.f);
 			node->setText(
-				UITextFormats::CreateFormat(L"Lilita One", 40.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+				UITextFormats::CreateFormat(UIFonts::GameUI::General, 40.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 				L"READY");
 			node->setColor(Color(0xf79617, 1.f), Color(0xfb6b1d, 1.f), UIPalette::White);
 			node->init();
@@ -1181,7 +1209,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			float2 size(50, 50);
 			std::shared_ptr<Text> node = std::make_shared<Text>(
 				GridPosition(pos, size, HorAlign::Center, VerAlign::Top),
-				UITextFormats::CreateFormat(L"Lilita One", 50.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+				UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 				L"X"
 			);
 			parent->addChild(node);
@@ -1390,7 +1418,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(L"Lilita One", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"Game Mode");
 								itemGroup->addChild(node);
 							}
@@ -1418,7 +1446,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(L"Lilita One", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"Game Time");
 								itemGroup->addChild(node);
 							}
@@ -1444,7 +1472,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(L"Lilita One", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"Point To Win");
 								itemGroup->addChild(node);
 							}
@@ -1470,7 +1498,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(L"Lilita One", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"Larry Count");
 								itemGroup->addChild(node);
 							}
@@ -1496,7 +1524,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(L"Lilita One", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"Minerals");
 								itemGroup->addChild(node);
 							}
@@ -1525,7 +1553,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(L"Lilita One", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"Map Size");
 								itemGroup->addChild(node);
 							}
@@ -1554,7 +1582,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(L"Lilita One", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"Hotspots");
 								itemGroup->addChild(node);
 							}
@@ -1583,7 +1611,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(L"Lilita One", itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"Powerups");
 								itemGroup->addChild(node);
 							}
@@ -1672,7 +1700,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(damageStatRect),
-									UITextFormats::CreateFormat(L"Lilita One", 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"DAMAGE");
 								contentGroup->addChild(node);
 								node->setColor(UIPalette::White);
@@ -1705,7 +1733,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(typeStatRect),
-									UITextFormats::CreateFormat(L"Lilita One", 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"TYPE");
 								contentGroup->addChild(node);
 								node->setColor(UIPalette::White);
@@ -1713,7 +1741,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // value
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(typeStatRect),
-									UITextFormats::CreateFormat(L"Lilita One", 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"VALUE");
 								contentGroup->addChild(node);
 								node->setColor(Color(0xf79617, 1.f));
@@ -1724,7 +1752,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(movementStatRect),
-									UITextFormats::CreateFormat(L"Lilita One", 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"MOVEMENT");
 								contentGroup->addChild(node);
 								node->setColor(UIPalette::White);
@@ -1732,7 +1760,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // value
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(movementStatRect),
-									UITextFormats::CreateFormat(L"Lilita One", 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"VALUE");
 								contentGroup->addChild(node);
 								node->setColor(Color(0xf79617, 1.f));
@@ -1743,7 +1771,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(detonationStatRect),
-									UITextFormats::CreateFormat(L"Lilita One", 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"DETONATION");
 								contentGroup->addChild(node);
 								node->setColor(UIPalette::White);
@@ -1751,7 +1779,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // value
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(detonationStatRect),
-									UITextFormats::CreateFormat(L"Lilita One", 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"VALUE");
 								contentGroup->addChild(node);
 								node->setColor(Color(0xf79617, 1.f));
@@ -1770,7 +1798,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{ // tool name
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							GridPosition(rectToolHeader),
-							UITextFormats::CreateFormat(L"Lilita One", 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General, 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 							L"TOOL NAME");
 						contentGroup->addChild(node);
 						node->setColor(Color(0xf79617, 1.f));
@@ -1779,7 +1807,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{ // description
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							GridPosition(rectToolDesc),
-							UITextFormats::CreateFormat(L"Lilita One", 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
 							L"Tool description");
 						contentGroup->addChild(node);
 						node->setColor(UIPalette::White);
@@ -1888,7 +1916,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{ // tool name
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							GridPosition(rectToolHeader),
-							UITextFormats::CreateFormat(L"Lilita One", 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General, 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 							L"TOOL NAME");
 						contentGroup->addChild(node);
 						node->setColor(Color(0xf79617, 1.f));
@@ -1897,7 +1925,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{ // description
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							GridPosition(rectToolDesc),
-							UITextFormats::CreateFormat(L"Lilita One", 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
 							L"Tool description");
 						contentGroup->addChild(node);
 						node->setColor(UIPalette::White);
@@ -2002,7 +2030,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(damageStatRect),
-									UITextFormats::CreateFormat(L"Lilita One", 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"DAMAGE");
 								contentGroup->addChild(node);
 								node->setColor(UIPalette::White);
@@ -2035,7 +2063,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(speedStatRect),
-									UITextFormats::CreateFormat(L"Lilita One", 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"SPEED");
 								contentGroup->addChild(node);
 								node->setColor(UIPalette::White);
@@ -2076,7 +2104,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{ // tool name
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							GridPosition(rectToolHeader),
-							UITextFormats::CreateFormat(L"Lilita One", 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General, 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 							L"TOOL NAME");
 						contentGroup->addChild(node);
 						node->setColor(Color(0xf79617, 1.f));
@@ -2085,7 +2113,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{ // description
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							GridPosition(rectToolDesc),
-							UITextFormats::CreateFormat(L"Lilita One", 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
 							L"Tool description");
 						contentGroup->addChild(node);
 						node->setColor(UIPalette::White);
@@ -2186,7 +2214,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				button->setEdgeRoundess(5.f, 8);
 				button->setShadowOffset(0.f);
 				button->setColor(Color(0x625565, 1.f), UIPalette::Transparent, UIPalette::White);
-				button->setText(UITextFormats::CreateFormat(L"Lilita One", 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"LB");
+				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"LB");
 				button->init();
 
 				nodePositionX += size.x + buttonOffsetX;
@@ -2203,7 +2231,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				button->setEdgeRoundess(5.f, 8);
 				button->setShadowOffset(shadowOffset);
 				button->setColor(Color(0x2d71b7, 1.f), Color(0x2b3c75, 1.f), UIPalette::White);
-				button->setText(UITextFormats::CreateFormat(L"Lilita One", 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"SETTINGS");
+				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"SETTINGS");
 				button->init();
 
 				nodePositionX += size.x + buttonOffsetX;
@@ -2220,7 +2248,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				button->setEdgeRoundess(5.f, 8);
 				button->setShadowOffset(shadowOffset);
 				button->setColor(Color(0xf79617, 1.f), Color(0xfb6b1d, 1.f), UIPalette::White);
-				button->setText(UITextFormats::CreateFormat(L"Lilita One", 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"THROWABLE");
+				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"THROWABLE");
 				button->init();
 
 				nodePositionX += size.x + buttonOffsetX;
@@ -2237,7 +2265,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				button->setEdgeRoundess(5.f, 8);
 				button->setShadowOffset(shadowOffset);
 				button->setColor(Color(0xf79617, 1.f), Color(0xfb6b1d, 1.f), UIPalette::White);
-				button->setText(UITextFormats::CreateFormat(L"Lilita One", 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"MOVEMENT");
+				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"MOVEMENT");
 				button->init();
 
 				nodePositionX += size.x + buttonOffsetX;
@@ -2254,7 +2282,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				button->setEdgeRoundess(5.f, 8);
 				button->setShadowOffset(shadowOffset);
 				button->setColor(Color(0xf79617, 1.f), Color(0xfb6b1d, 1.f), UIPalette::White);
-				button->setText(UITextFormats::CreateFormat(L"Lilita One", 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"MELEE");
+				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"MELEE");
 				button->init();
 
 				nodePositionX += size.x + buttonOffsetX;
@@ -2271,7 +2299,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				button->setEdgeRoundess(5.f, 8);
 				button->setShadowOffset(0.f);
 				button->setColor(Color(0x625565, 1.f), UIPalette::Transparent, UIPalette::White);
-				button->setText(UITextFormats::CreateFormat(L"Lilita One", 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"RB");
+				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"RB");
 				button->init();
 
 				nodePositionX += size.x + buttonOffsetX;
@@ -2466,7 +2494,7 @@ void LobbyStateUI::onRectChange(const D2D1_RECT_F& _rect)
 	{ // title text
 		std::shared_ptr<Text> node = std::make_shared<Text>(
 			GridPosition(headerRect),
-			UITextFormats::CreateFormat(L"Lilita One", headerSize.y - 10.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+			UITextFormats::CreateFormat(UIFonts::GameUI::General, headerSize.y - 10.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 			m_title);
 		node->setColor(UIPalette::White);
 		m_group->addChild(node);

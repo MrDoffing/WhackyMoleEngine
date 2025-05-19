@@ -5,6 +5,7 @@ class I_LobbyCom
 {
 public:
 	virtual std::string getLobbyName() const = 0;
+	virtual CLobbyID getLobbyId() const = 0;
 	virtual LobbyState getLobbyState() const = 0;
 	virtual const LobbySettings& getLobbySettings() const = 0;
 

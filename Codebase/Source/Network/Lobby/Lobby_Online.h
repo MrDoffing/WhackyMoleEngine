@@ -98,6 +98,7 @@ private:
 
 public:
 	std::string getLobbyName() const override;
+	CLobbyID getLobbyId() const override;
 	LobbyState getLobbyState() const override;
 	const LobbySettings& getLobbySettings() const override;
 

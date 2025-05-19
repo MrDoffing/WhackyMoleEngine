@@ -94,6 +94,7 @@ private:
 	std::array<std::shared_ptr<PlayerUI>, MAX_PLAYERS_LOBBY> m_playerUIs;
 	std::shared_ptr<LobbyStateUI> m_lobbyStateUI;
 	std::shared_ptr<UIGroup> m_lobbyStateContentGroup;
+	std::shared_ptr<UIButton> m_lobbyState_inviteButton;
 	void setupLobbyStateUI();
 	void updateLobbyPlayers(double dt);
 
