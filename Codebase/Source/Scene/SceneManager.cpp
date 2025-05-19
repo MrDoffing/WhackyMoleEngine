@@ -142,7 +142,7 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 
 	// Create the deposit stations
 	if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Host) { // only host should spawn deposit stations
-		int nrOfStations = nrOfPlayers > 3 ? 2 : 1;
+		int nrOfStations = 2;
 		for (size_t i = 0; i < nrOfStations; i++) {
 			std::shared_ptr<GameObject> obj = m_scene.createNetworkGameObject(Scene::NetworkClass::NOT_DepositStation, float3(-5.0f));
 			DepositStation* station = static_cast<DepositStation*>(obj.get());
