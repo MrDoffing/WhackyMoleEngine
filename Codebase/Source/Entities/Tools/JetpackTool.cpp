@@ -207,6 +207,11 @@ bool JetpackTool::isMovementActive() const
 	return m_active;
 }
 
+void JetpackTool::setColorAlpha(float alpha)
+{
+	m_jetpackMesh.setColorAlpha(alpha);
+}
+
 JetpackTool::JetpackTool(CharacterController& controller, PlayerState& playerState) :
 	MovementTool(MovementToolType::Jetpack, controller, playerState)
 {

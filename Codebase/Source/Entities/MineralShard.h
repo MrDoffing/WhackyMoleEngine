@@ -87,9 +87,9 @@ public:
 	float3 getVelocity() const;
 
 	void setModel(std::string modelName);
-	void setColor(float3 color);
+	void setColor(Color color);
 	std::string getModelName() const;
-	float3 getColor() const;
+	Color getColor() const;
 
 	void init(std::string modelName, float3 color);
 

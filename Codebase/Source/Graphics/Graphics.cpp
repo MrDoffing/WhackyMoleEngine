@@ -2571,7 +2571,7 @@ void Graphics::createShaders()
 		{"INVTRAWORLD", 1, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
 		{"INVTRAWORLD", 2, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
 		{"INVTRAWORLD", 3, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
-		{"COLOR", 0, DXGI_FORMAT_R32G32B32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
+		{"COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
 	};
 
 	m_shaderCollection[PipelineStateIdentifier::State_Model].createShaders(
@@ -3359,7 +3359,7 @@ void Graphics::pushLight(std::shared_ptr<DrawableSpotlight> light)
 	}
 }
 
-bool Graphics::debugDraw_model(std::string fbxName, float3 position, DirectX::SimpleMath::Quaternion rotation, float3 scale, float3 color)
+bool Graphics::debugDraw_model(std::string fbxName, float3 position, DirectX::SimpleMath::Quaternion rotation, float3 scale, Color color)
 {
 	Transformation transformation;
 	transformation.setPosition(position);
@@ -3368,7 +3368,7 @@ bool Graphics::debugDraw_model(std::string fbxName, float3 position, DirectX::Si
 	return debugDraw_model(fbxName, transformation.getMatrix(), color);
 }
 
-bool Graphics::debugDraw_model(std::string fbxName, const float4x4& worldMatrix, float3 color)
+bool Graphics::debugDraw_model(std::string fbxName, const float4x4& worldMatrix, Color color)
 {
 	// find
 	int idx = -1;

@@ -153,6 +153,9 @@ struct Color
 		float3 col = UINT32ToRGB(m_color);
 		return float4(col.x, col.y, col.z, m_opacity);
 	}
+    float getOpacity() const {
+        return m_opacity;
+    }
 	Color(UINT32 color = 0xffffff, float opacity = 1.0f)
 	{
 		m_color = color;
@@ -162,7 +165,7 @@ struct Color
 		m_color = rgbToUINT32(color.r, color.g, color.b);
 		m_opacity = color.a;
 	}
-	Color(float3 color, float opacity) {
+	Color(float3 color, float opacity = 1.f) {
 		m_color = rgbToUINT32(color.x, color.y, color.z);
 		m_opacity = opacity;
 	}

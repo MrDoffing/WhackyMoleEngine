@@ -396,7 +396,7 @@ void PlayerClient::updateWeaponSwitching(double dt)
 	}
 
 	// send event when switched
-	if(preTool != m_activeWeaponTool) {
+	if (preTool != m_activeWeaponTool) {
 		const std::array<WeaponSwitchEvent::ActiveTool, (int)ActiveWeaponTool::LENGTH> toolMap = {
 			WeaponSwitchEvent::ActiveTool::MeleeTool, // ActiveWeaponTool::MeleeTool
 			WeaponSwitchEvent::ActiveTool::ExplosiveTool, // ActiveWeaponTool::ExplosiveTool
@@ -676,7 +676,7 @@ void PlayerClient::_update(double dt)
 	// Sync to enemy
 	if (m_playerState) {
 		UpdateEnemyData data;
-		data.position = getPosition() + float3(0.f, -0.15f - 0.1f, 0.f);		
+		data.position = getPosition() + float3(0.f, -0.15f - 0.1f, 0.f);
 		data.rotation = isAlive() ? getRotation() : m_animated_character.getRotation(); // don't sync rotating dead body.
 		data.direction = float3(0, 0, 1);
 		data.animation = m_syncAnimation;
@@ -894,6 +894,13 @@ void PlayerClient::updateVisibility(float distanceToCamera)
 
 	const float visibility = Map(distanceToCamera, minFactor, maxFactor, 0.f, 1.f);
 	m_animated_character.setColorAlpha(visibility);
+
+	//if (m_explosionTool)
+	//	m_explosionTool->setColorAlpha(visibility); // maybe todo
+	if (m_movementTool)
+		m_movementTool->setColorAlpha(visibility);
+	//if (m_meleeTool)
+	//	m_meleeTool->setColorAlpha(visibility); // // maybe todo
 }
 
 void PlayerClient::setupAnimationStateMachine()

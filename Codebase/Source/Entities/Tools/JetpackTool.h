@@ -55,6 +55,8 @@ public:
 	void reset() override;
 	bool isMovementActive() const override;
 	/* ------------------------------ */
+	void setColorAlpha(float alpha) override;
+
 
 	JetpackTool(CharacterController& controller, PlayerState& playerState);
 };

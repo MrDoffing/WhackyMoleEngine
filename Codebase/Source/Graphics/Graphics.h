@@ -422,8 +422,8 @@ public: // --- PUBLIC FUNCTIONS ---
 	void pushDrawableOctree(std::shared_ptr<DrawableOctree<DrawableObject*>> octree);
 
 	/* Create request to draw model, using parameter data. Should be used for debug purposes. */
-	bool debugDraw_model(std::string fbxName, float3 position, DirectX::SimpleMath::Quaternion rotation, float3 scale, float3 color);
-	bool debugDraw_model(std::string fbxName, const float4x4& worldMatrix, float3 color);
+	bool debugDraw_model(std::string fbxName, float3 position, DirectX::SimpleMath::Quaternion rotation, float3 scale, Color color);
+	bool debugDraw_model(std::string fbxName, const float4x4& worldMatrix, Color color);
 	/* Create request to draw line, using parameter data. Should be used for debug purposes. */
 	void debugDraw_line(float3 startPosition, float3 endPosition, float3 color);
 	/* Create request to draw srv at target location. Should be used for debug purposes. */
