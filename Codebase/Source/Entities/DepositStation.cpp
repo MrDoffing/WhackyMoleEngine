@@ -387,6 +387,8 @@ DepositStation::DepositStation() : GameObject(Identifier::GetClassID<DepositStat
 
 	m_stationRadius = 1.0f;
 	m_animationTime = 0.f;
+
+	m_stationCapacity = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().pointsPerCart;
 }
 
 DepositStation::~DepositStation()
