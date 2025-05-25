@@ -797,7 +797,7 @@ void PlayState::update(double dt)
 		qsort(sortedStats.data(), sortedStats.size(), sizeof(ServerToClient::ScoreBoardData), [](const void* a, const void* b) {
 			ServerToClient::ScoreBoardData* ta = (ServerToClient::ScoreBoardData*)a;
 			ServerToClient::ScoreBoardData* tb = (ServerToClient::ScoreBoardData*)b;
-			return (tb->bank + tb->inventory) - (ta->bank + ta->inventory);
+			return (ta->bank == tb->bank ? tb->inventory - ta->inventory : tb->bank - ta->bank);
 			});
 
 		//If teams -> Divide into seperate vectors dependent on color. Otherwise, put them all at index=0
