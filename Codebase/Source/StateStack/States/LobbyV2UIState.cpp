@@ -717,6 +717,12 @@ void LobbyV2UIState::updateSetupTab_settings(double dt)
 		if (m_settingsTab.pointToWin->updateInteraction(dt)) {
 			newLobbySettings.pointsGoal = m_settingsTab.pointToWin->getValue();
 		}
+		if (m_settingsTab.numberOfCarts->updateInteraction(dt)) {
+			newLobbySettings.numberOfCarts = m_settingsTab.numberOfCarts->getValue();
+		}
+		if (m_settingsTab.pointsPerCart->updateInteraction(dt)) {
+			newLobbySettings.pointsPerCart = m_settingsTab.pointsPerCart->getValue();
+		}
 		if (m_settingsTab.larryCount->updateInteraction(dt)) {
 			newLobbySettings.wormCount = m_settingsTab.larryCount->getValue();
 		}
@@ -957,6 +963,8 @@ void LobbyV2UIState::setLocalSettings(const LobbySettings& lobbySettings)
 	}
 	m_settingsTab.gameTime->setValue(lobbySettings.gameTime);
 	m_settingsTab.pointToWin->setValue(lobbySettings.pointsGoal);
+	m_settingsTab.numberOfCarts->setValue(lobbySettings.numberOfCarts);
+	m_settingsTab.pointsPerCart->setValue(lobbySettings.pointsPerCart);
 	m_settingsTab.larryCount->setValue(lobbySettings.wormCount);
 	{ // mineral density
 		const std::shared_ptr<UIFlipSelector>& elementUI = m_settingsTab.minerals;
@@ -1483,6 +1491,58 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								node->setRange(1, 500);
 								itemGroup->addChild(node);
 								m_settingsTab.pointToWin = node;
+							}
+						}
+						itemRect = moveRect(itemRect, float2(0.f, itemHeight + itemVerOffset));
+						{ // Number of Carts
+							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
+							contentList->addItem(itemGroup);
+							{ // Background
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								node->setRoundness(10.f);
+								node->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
+								itemGroup->addChild(node);
+							}
+							{ // Text
+								std::shared_ptr<Text> node = std::make_shared<Text>(
+									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									L"Number of Depositstations");
+								itemGroup->addChild(node);
+							}
+							{ // element
+								const float textPadding = 50.f;
+								const float2 size(500.f - textPadding - 100.f, 50.f);
+								std::shared_ptr<UISlider> node = std::make_shared<UISlider>(GridPosition(float2(itemRect.right - 25.f - textPadding, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
+								node->setRange(1, 8);
+								itemGroup->addChild(node);
+								m_settingsTab.numberOfCarts = node;
+							}
+						}
+						itemRect = moveRect(itemRect, float2(0.f, itemHeight + itemVerOffset));
+						{ // Point per cart
+							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
+							contentList->addItem(itemGroup);
+							{ // Background
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								node->setRoundness(10.f);
+								node->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
+								itemGroup->addChild(node);
+							}
+							{ // Text
+								std::shared_ptr<Text> node = std::make_shared<Text>(
+									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									L"Depositstation Mineral Capacity");
+								itemGroup->addChild(node);
+							}
+							{ // element
+								const float textPadding = 50.f;
+								const float2 size(500.f - textPadding - 100.f, 50.f);
+								std::shared_ptr<UISlider> node = std::make_shared<UISlider>(GridPosition(float2(itemRect.right - 25.f - textPadding, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
+								node->setRange(1, 100);
+								itemGroup->addChild(node);
+								m_settingsTab.pointsPerCart = node;
 							}
 						}
 						itemRect = moveRect(itemRect, float2(0.f, itemHeight + itemVerOffset));

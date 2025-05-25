@@ -17,7 +17,7 @@ private:
 	int m_stationId = -1; // Unique ID for each bank in a match. Used for network stuff.
 
 	int m_stationInventory = 0;
-	const int m_stationCapacity = 20;
+	int m_stationCapacity = 20;
 	const float m_stationRadius = 1.0f;
 
 	const float m_minDepositRate = 0.4f; // Inital interval between deposits in seconds
