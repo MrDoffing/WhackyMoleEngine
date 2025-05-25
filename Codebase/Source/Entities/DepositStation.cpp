@@ -83,6 +83,22 @@ void DepositStation::owner_depositScore(const int& score, const ClientID& deposi
 	}
 }
 
+int DepositStation::getNrOfPlayersInStationRange()
+{
+	const std::vector<std::shared_ptr<PlayerState>>& players = *getScene()->getGameObjects<PlayerState>();
+	int playersInRange = 0;
+	for (auto player : players)
+	{
+		if (player->isInitialized()) {
+			float dist = DirectX::SimpleMath::Vector3::Distance(player->getPlayerObject()->getPosition(), this->getPosition());
+			if (dist < m_stationRadius && player->isAlive()) {
+				playersInRange++;
+			}
+		}
+	}
+	return playersInRange;
+}
+
 std::wstring DepositStation::getInventoryPercentage()
 {
 	return std::to_wstring(100 * m_stationInventory / m_stationCapacity) + L"%";
@@ -385,7 +401,6 @@ DepositStation::DepositStation() : GameObject(Identifier::GetClassID<DepositStat
 	m_depositAvailableSound.setSound("deposit_available");
 	m_depositCloseSound.setSound("depositClose");
 
-	m_stationRadius = 1.0f;
 	m_animationTime = 0.f;
 }
 
@@ -526,17 +541,7 @@ void DepositStation::_update(double dt)
 	int mineralsInventory = SceneItem::getScene()->getPlayer().getBagScore();
 
 	// Check how many players is within range
-	const std::vector<std::shared_ptr<PlayerState>>& players = *getScene()->getGameObjects<PlayerState>();
-	int playersInRange = 0;
-	for (auto player : players)
-	{
-		if (player->isInitialized()) {
-			float dist = DirectX::SimpleMath::Vector3::Distance(player->getPlayerObject()->getPosition(), this->getPosition());
-			if (dist < m_stationRadius && player->isAlive()) {
-				playersInRange++;
-			}
-		}
-	}
+	int playersInRange = this->getNrOfPlayersInStationRange();
 	
 	if (m_active && depositDistance <= m_stationRadius && SceneItem::getScene()->getPlayer().isAlive())
 	{

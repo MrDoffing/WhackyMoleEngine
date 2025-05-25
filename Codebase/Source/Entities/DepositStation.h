@@ -18,7 +18,7 @@ private:
 
 	int m_stationInventory = 0;
 	const int m_stationCapacity = 20;
-	float m_stationRadius;
+	const float m_stationRadius = 1.0f;
 
 	const float m_minDepositRate = 0.4f; // Inital interval between deposits in seconds
 	const float m_maxDepositRate = 0.12f; // Interval between deposits in seconds
@@ -96,8 +96,7 @@ private:
 	void spawnPlatform();
 
 	BIND_MULTICAST1(onInventoryChange, int);
-	BIND_OWNER2(depositScore, int, ClientID);
-
+	
 	BIND_MULTICAST(closeStation);
 
 	BIND_MULTICAST1(onMoveStation, float3);
@@ -112,12 +111,17 @@ public:
 	bool getActive() const;
 	int getStationId() const;
 
+	//Return number of players and bots within deposit radius. Used by BotPlayer as well.
+	int getNrOfPlayersInStationRange();
+	
 	std::wstring getInventoryPercentage();
 	void setTargetPosition(float3 target);
 
 	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 
 	BIND_MULTICAST2(init, float, int); // init: mapHeight, stationId
+
+	BIND_OWNER2(depositScore, int, ClientID);
 
 	DepositStation();
 	~DepositStation();

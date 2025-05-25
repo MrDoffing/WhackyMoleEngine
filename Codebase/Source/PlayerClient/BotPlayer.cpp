@@ -379,15 +379,16 @@ void BotPlayer::updateState(double dt)
 				}
 				else { // may deposit
 					DepositStation* station = static_cast<DepositStation*>(target);
+					// Check how many players is within range
+					int playersInRange = station->getNrOfPlayersInStationRange();
 					// handle deposit
-					if (getBagScore() > 0 && station->getActive()) {
+					if (getBagScore() > 0 && station->getActive() && playersInRange <= 1) {
 						isDepositing = true;
 						m_depositEffect.setTarget(station->getPosition() + float3(0, 0.2f, 0));
 						if (m_depositLogic.update(dt)) {
 							// store mineral
 							int count = 1;
-							if (m_playerState)
-								m_playerState->giveBankScore(count);
+							station->depositScore(count, m_clientId);
 						}
 					}
 					else {
