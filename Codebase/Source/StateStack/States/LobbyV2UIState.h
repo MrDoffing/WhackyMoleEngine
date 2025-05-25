@@ -156,6 +156,8 @@ private:
 		std::shared_ptr<UIFlipSelector> gamemode;
 		std::shared_ptr<UISlider> gameTime;
 		std::shared_ptr<UISlider> pointToWin;
+		std::shared_ptr<UISlider> numberOfCarts;
+		std::shared_ptr<UISlider> pointsPerCart;
 		std::shared_ptr<UISlider> larryCount;
 		std::shared_ptr<UIFlipSelector> minerals;
 		std::shared_ptr<UIFlipSelector> mapSize;

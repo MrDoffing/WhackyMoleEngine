@@ -19,6 +19,8 @@ struct LobbySettings
 	bool lockedSettings = false;
 	int gameTime = 10;
 	int pointsGoal = 100;	//Default value only used for sandbox, gets overwritten everywhere else.
+	int numberOfCarts = 2;
+	int pointsPerCart = 20;
 	int wormCount = 3;
 	int mineralDensity = 12;
 	float mapsize = 20;
@@ -35,6 +37,8 @@ inline DataStream& operator << (DataStream& packet, const LobbySettings& data)
 	packet << data.lockedSettings;
 	packet << data.gameTime;
 	packet << data.pointsGoal;
+	packet << data.numberOfCarts;
+	packet << data.pointsPerCart;
 	packet << data.wormCount;
 	packet << data.mineralDensity;
 	packet << data.mapsize;
@@ -49,6 +53,8 @@ inline DataStream& operator >>(DataStream& packet, LobbySettings& data)
 	packet >> data.lockedSettings;
 	packet >> data.gameTime;
 	packet >> data.pointsGoal;
+	packet >> data.numberOfCarts;
+	packet >> data.pointsPerCart;
 	packet >> data.wormCount;
 	packet >> data.mineralDensity;
 	packet >> data.mapsize;
@@ -68,6 +74,8 @@ inline bool operator!=(const LobbySettings& left, const LobbySettings& right)
 		left.powerUpFrequency != right.powerUpFrequency ||
 		left.mineralDensity != right.mineralDensity ||
 		left.pointsGoal != right.pointsGoal ||
+		left.numberOfCarts != right.numberOfCarts ||
+		left.pointsPerCart != right.pointsPerCart ||
 		left.wormCount != right.wormCount ||
 		left.seed != right.seed ||
 		left.gamemode != right.gamemode)
