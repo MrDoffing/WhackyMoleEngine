@@ -62,6 +62,9 @@ public:
 	static bool usingGamePad();
 	static void setUsingGamePad(bool value);
 
+	// Returns string describing current controller type, including PC, primarely for UI key purposes
+	static std::wstring getControllerType(ControlFunction function);
+
 	// Returns string describing current binding for given function
 	static std::wstring getBinding(ControlFunction function);
 	static std::wstring getKeyboardString(ControlFunction function);

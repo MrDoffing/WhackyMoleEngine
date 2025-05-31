@@ -341,6 +341,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Audio\SoundLab.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Audio\SoundInstance.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\TimeLimitUI.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\KeyController\UIKey.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\GameInformation.cpp" />
@@ -670,6 +671,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Audio\SoundLab.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Audio\SoundInstance.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\TimeLimitUI.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\KeyController\UIKey.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)JsonCpp\src\lib_json\json_valueiterator.inl" />
