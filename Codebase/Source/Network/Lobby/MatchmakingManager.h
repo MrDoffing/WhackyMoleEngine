@@ -16,7 +16,7 @@ enum class MatchmakingState
 class MatchmakingManager : EventListener
 {
 private:
-	const bool m_enableDebugging = true;
+	const bool m_enableDebugging = false;
 	bool m_autoRequeueEnabled = false;
 	LobbyListManager m_lobbyListManager;
 	MatchmakingFilterSettings m_filterSettings;
