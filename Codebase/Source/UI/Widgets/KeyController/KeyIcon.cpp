@@ -1,6 +1,6 @@
 #include "pch.h"
-#include "_UIWidgets.h"
 #include "Controls.h"
+#include "_UIWidgets.h"
 #include "KeyIcon.h"
 
 keyInfo keyIcon::findXboxIcon(std::wstring binding)
