@@ -21,7 +21,7 @@ bool DebugDrawModelBatch::load(std::string fbxName)
 	return true;
 }
 
-void DebugDrawModelBatch::add(float3 position, DirectX::SimpleMath::Quaternion rotation, float3 scale, float3 color)
+void DebugDrawModelBatch::add(float3 position, DirectX::SimpleMath::Quaternion rotation, float3 scale, Color color)
 {
 	Transformation transformation;
 	transformation.setPosition(position);
@@ -30,7 +30,7 @@ void DebugDrawModelBatch::add(float3 position, DirectX::SimpleMath::Quaternion r
 	add(transformation.getMatrix(), color);
 }
 
-void DebugDrawModelBatch::add(const float4x4& worldMatrix, float3 color)
+void DebugDrawModelBatch::add(const float4x4& worldMatrix, Color color)
 {
 	ModelInstanceBuffer* instanceBuffer = nullptr;
 	// get instance
@@ -50,7 +50,7 @@ void DebugDrawModelBatch::add(const float4x4& worldMatrix, float3 color)
 	// set instance
 	instanceBuffer->worldMatrix = worldMatrix.Transpose();
 	instanceBuffer->invTraWorldMatrix = worldMatrix.Invert(); // double transpose
-	instanceBuffer->color = color;
+	instanceBuffer->color = color.getRGBA();
 }
 
 void DebugDrawModelBatch::draw()

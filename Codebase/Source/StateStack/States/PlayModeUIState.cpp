@@ -85,6 +85,10 @@ void PlayModeUIState::update(double dt)
 	m_lobbyListCard->setLocked(multiplayerCardsLocked);
 	m_quickplayCard->setLocked(multiplayerCardsLocked);
 
+	if (Network::getInstance()->getLobbyManager().isConnectedToLobby()) {
+		push<LobbyV2UIState>();
+	}
+
 	// Back button
 	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
 		m_backButton->setGamepadDown(true);
@@ -157,13 +161,6 @@ void PlayModeUIState::update(double dt)
 	if (m_sandboxCard->checkMouseClick() || sandboxClicked) {
 		// Setup sandbox lobby
 		Network::getInstance()->getLobbyManager().createLobby_Sandbox();
-
-		// Setup server
-		Network::getInstance()->networkInitiate();
-
-		// Start game
-		StartGameEvent event;
-		event.dispatch();
 	}
 }
 

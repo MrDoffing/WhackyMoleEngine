@@ -9,11 +9,33 @@ void DepositInfo::checkStationId(int id)
 		m_stationIcons[id] = StationInfo();
 		m_nrOfStations++;
 
-		m_stationIcons[id].stationIcon = std::make_shared<SVGLoader>(GridPosition(float2(m_nrOfStations * 75.f, 0.f), float2(60.0f, 60.0f), HorAlign::Center, VerAlign::Top), L"depositIconV2.svg");
+		float spacing = 100.0f;
+		float2 baseCoords = float2(50.0f + m_nrOfStations * spacing, 0.f);
+		float2 iconSize = float2(80.0f, 80.0f);
+		float textBellowDeposit = 50.0f;
+		m_stationIcons[id].background = std::make_shared<UIRectangle>(GridPosition(baseCoords, iconSize, HorAlign::Center, VerAlign::Top));
+		m_stationIcons[id].background->setRoundness(20.0f);
+		m_stationIcons[id].background->setSolidFillColor(Color(0x251F25, 1.0f));
 
-		std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
+		m_stationIcons[id].stationIcon = std::make_shared<SVGLoader>(GridPosition(baseCoords, float2(60.0f, 60.0f), HorAlign::Center, VerAlign::Top), L"DepositStation.svg");
+
+		std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
 		titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-		m_stationIcons[id].inventoryText = std::make_shared<Text>(GridPosition(float2(m_nrOfStations * 75.f, 48.f), float2(60.0f, 60.0f), HorAlign::Center, VerAlign::Top), titleTextFormat, L"TEMP");
+
+		m_stationIcons[id].inventoryText = std::make_shared<Text>(
+			GridPosition(float2(baseCoords.x, 20.0f),
+				float2(60.0f, 60.0f), 
+				HorAlign::Center, 
+				VerAlign::Top), 
+			titleTextFormat, L"TEMP");
+
+		m_stationIcons[id].countdownText = std::make_shared<Text>(
+			GridPosition(float2(baseCoords.x, textBellowDeposit),
+				float2(60.0f, 60.0f), 
+				HorAlign::Center, 
+				VerAlign::Top), 
+			titleTextFormat, 
+			L"TEMP");
 	}
 }
 
@@ -40,7 +62,7 @@ void DepositInfo::update(double dt)
 		if (si.second.inactiveTimer > 0.0)
 		{
 			si.second.inactiveTimer -= dt;
-			si.second.inventoryText->setText(std::to_wstring(int(ceil(si.second.inactiveTimer))));
+			si.second.countdownText->setText(std::to_wstring(int(ceil(si.second.inactiveTimer))));
 		}
 	}
 }
@@ -61,16 +83,21 @@ void DepositInfo::onEvent(const Event* e)
 		if (v->active)
 		{
 			m_stationIcons[id].inventoryText->setText(L"0%");
+			m_stationIcons[id].countdownText->setText(L"");
 			m_stationIcons[id].inactiveTimer = 0.0;
+			m_stationIcons[id].stationIcon->load(m_DepositNormal);
 			m_stationIcons[id].stationIcon->setOpacity(1.f);
 			m_stationIcons[id].inventoryText->setOpacity(1.f);
+			m_stationIcons[id].inventoryText->setColor(Color(0x251F25, 1.0f));
 		}
 		else
 		{
-			m_stationIcons[id].inventoryText->setText(std::to_wstring(int(ceil(v->inactiveDuration))));
+			m_stationIcons[id].countdownText->setText(std::to_wstring(int(ceil(v->inactiveDuration))));
 			m_stationIcons[id].inactiveTimer = v->inactiveDuration;
-			m_stationIcons[id].stationIcon->setOpacity(0.7f);
-			m_stationIcons[id].inventoryText->setOpacity(0.7f);
+			m_stationIcons[id].stationIcon->load(m_DepositEmpty);
+
+			m_stationIcons[id].inventoryText->setColor(Color(0x251F25, 1.0f));
+			m_stationIcons[id].inventoryText->setText(L"X");
 		}
 	}
 	if (DepositInfoEvent::getEventID() == id)
@@ -82,5 +109,11 @@ void DepositInfo::onEvent(const Event* e)
 
 		if (m_stationIcons[id].inactiveTimer <= 0.0)
 			m_stationIcons[id].inventoryText->setText(std::to_wstring(100 * v->stationInventory / v->stationCapacity) + L"%");
+
+		if ((100 * v->stationInventory / v->stationCapacity) > 50) 
+		{
+			m_stationIcons[id].stationIcon->load(m_DepositFull);
+			m_stationIcons[id].inventoryText->setColor(Color(0xFFFFFF, 1.0f));
+		}
 	}
 }

@@ -61,15 +61,28 @@ DirectX::BoundingBox DrawableMesh::getLocalBoundingBox() const
 	}
 }
 
-void DrawableMesh::setColor(float3 color)
+void DrawableMesh::setColor(Color color)
 {
-	m_cbuffer_color.set(float4(color.x, color.y, color.z, 1));
+	m_cbuffer_color.set(color.getRGBA());
+	m_cbuffer_color.updateBuffer();
 }
 
-float3 DrawableMesh::getColor() const
+void DrawableMesh::setColorRGB(Color color)
 {
-	float4 c = m_cbuffer_color;
-	return float3(c.x, c.y, c.z);
+	color.m_opacity = m_cbuffer_color.w;
+	m_cbuffer_color.set(color.getRGBA());
+	m_cbuffer_color.updateBuffer();
+}
+
+void DrawableMesh::setColorAlpha(float alpha)
+{
+	m_cbuffer_color.w = alpha;
+	m_cbuffer_color.updateBuffer();
+}
+
+Color DrawableMesh::getColor() const
+{
+	return Color(m_cbuffer_color);
 }
 
 Mesh* DrawableMesh::getMesh() const

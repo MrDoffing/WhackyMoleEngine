@@ -328,11 +328,21 @@ void PlayerState::dealDamage(float damage, ClientID sourceID, NetShared::DamageT
 	if (!isAlive())
 		return;
 
+	// Dispatch PlayerDamagedEvent
+	PlayerDamagedEvent event;
+	event.damage = damage;
+	event.sourceId = sourceID;
+	event.targetId = getClientId();
+	event.damageType = (int)damageType;
+	event.dispatch();
+
 	if (NetworkObjectIdentifier::isHost()) {
 		float newHealth = Clamp<float>(m_data.health - damage, 0, m_data.maxHealth);
 		setHealth(newHealth);
 		resetRegen();
 		onKnockback(knockback);
+
+
 		if (!isAlive()) {
 			onDeath();
 
@@ -542,6 +552,30 @@ void PlayerState::syncJetpackDash(float3 direction)
 	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::JetpackDash, NetworkMessageDestination::Clients);
 	msg << direction;
 	msg.send();
+}
+
+void PlayerState::imgui_cheatSheet()
+{
+	static float s_damage = 50.f;
+	if (ImGui::Button("Deal Damage")) {
+		dealDamage(s_damage, Network::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, float3::Zero);
+	}
+	ImGui::SameLine();
+	ImGui::InputFloat("Damage", &s_damage);
+
+	static int s_bagCount = 1;
+	if (ImGui::Button("Give To Bag")) {
+		giveBagScore(s_bagCount);
+	}
+	ImGui::SameLine();
+	ImGui::InputInt("Minerals##1", &s_bagCount);
+
+	static int s_bankCount = 1;
+	if (ImGui::Button("Transfer To Bank")) {
+		giveBankScore(s_bankCount);
+	}
+	ImGui::SameLine();
+	ImGui::InputInt("Minerals##2", &s_bankCount);
 }
 
 PlayerState::PlayerState() : GameObject(Identifier::GetClassID<PlayerState>(), PhysicsType::None)

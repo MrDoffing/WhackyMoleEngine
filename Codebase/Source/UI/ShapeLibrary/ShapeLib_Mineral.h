@@ -52,7 +52,6 @@ namespace ShapeLib::Mineral {
 
 	// Need to match TeamVariables::ColorType
 	enum class ColorType {
-		Black,
 		Purple,
 		Pink,
 		Red,
@@ -62,7 +61,6 @@ namespace ShapeLib::Mineral {
 		DarkGreen,
 		LightBlue,
 		DarkBlue,
-		White,
 		Grey,
 		LENGTH
 	};
@@ -75,7 +73,6 @@ namespace ShapeLib::Mineral {
 
 	const std::array<std::array<Color, (int)PartType::LENGTH>, (int)ColorType::LENGTH> colors = {
 		/*      Part Top         Part Right       Part Left  */
-		std::array{ Color(0x908090), Color(0x221f24), Color(0x56535f) }, // Black
 		std::array{ Color(0xda7ac8), Color(0x9352b3), Color(0x8970c3) }, // Purple
 		std::array{ Color(0xffa1ba), Color(0xff4e8a), Color(0xff8cd3) }, // Pink
 		std::array{ Color(0xe94931), Color(0xb22334), Color(0xe02f51) }, // Red
@@ -85,7 +82,6 @@ namespace ShapeLib::Mineral {
 		std::array{ Color(0x39cf8b), Color(0x296a38), Color(0x5ba648) }, // DarkGreen
 		std::array{ Color(0x9aebfa), Color(0x44bfd1), Color(0x52e4c0) }, // LightBlue
 		std::array{ Color(0x67a8f9), Color(0x124e89), Color(0x1d95c5) }, // DarkBlue
-		std::array{ Color(0xefedef), Color(0xb5b3bc), Color(0xd1d1d6) }, // White
 		std::array{ Color(0xbdafc0), Color(0x6b6478), Color(0x818192) }, // Grey
 	};
 	static Color getPartColor(ColorType color, PartType part) {

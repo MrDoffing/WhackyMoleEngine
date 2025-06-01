@@ -10,6 +10,17 @@ I_Lobby& LobbyManager::getActive() const
 	return *m_lobbyTypes[(int)m_type];
 }
 
+void LobbyManager::OnGameLobbyJoinRequest(GameLobbyJoinRequested_t* pCallback) {
+	if (getType() == LobbyType::Online) {
+		// If we are already in a lobby, leave and join new one
+		leaveLobby();
+	}
+
+	// Handle the lobby join request
+	const CLobbyID lobbyId = pCallback->m_steamIDLobby;
+	joinLobby(lobbyId);
+}
+
 bool LobbyManager::isConnectedToLobby() const
 {
 	return getActive().isInLobby();
@@ -61,10 +72,11 @@ void LobbyManager::createLobby_Sandbox()
 
 	LobbyCreationInfo lobbyCreationInfo;
 	lobbyCreationInfo.gamemode = GameModeType::FFA8P;
-	lobbyCreationInfo.isCustom = false;
+	lobbyCreationInfo.isCustom = true;
 	lobbyCreationInfo.isPrivate = true;
 	lobbyCreationInfo.isLockedSettings = false;
-	lobbyCreationInfo.name = L"Local Lobby";
+	lobbyCreationInfo.name = L"Sandbox";
+	lobbyCreationInfo.playerCapacity = 1;
 
 	m_type = LobbyType::Sandbox;
 	getActive().createLobby(lobbyCreationInfo);

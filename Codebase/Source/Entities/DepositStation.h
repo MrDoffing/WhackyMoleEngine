@@ -17,8 +17,8 @@ private:
 	int m_stationId = -1; // Unique ID for each bank in a match. Used for network stuff.
 
 	int m_stationInventory = 0;
-	const int m_stationCapacity = 20;
-	float m_stationRadius;
+	int m_stationCapacity = 20;
+	const float m_stationRadius = 1.0f;
 
 	const float m_minDepositRate = 0.4f; // Inital interval between deposits in seconds
 	const float m_maxDepositRate = 0.12f; // Interval between deposits in seconds
@@ -33,6 +33,7 @@ private:
 	const double m_inactiveDuration = 30.0;
 	double m_inactiveTimer = 0.0;
 
+	bool m_contested = false;
 	
 	const int m_shardsToDrop = 8; 
 	int m_nrOfDroppedShards = m_shardsToDrop; // Controls if station should spawn shards on ascension
@@ -83,7 +84,7 @@ private:
 	void updateSpotlightAnimationDirections();
 	void updateSpotlights(double dt);
 	void updatePileAnimation(double dt);
-	void sendInteractUIEvent(bool contested = false);
+	void sendInteractUIEvent();
 	void startActiveAnimation();
 	void startInactiveAnimation();
 	void updateAnimation(double dt);
@@ -95,8 +96,7 @@ private:
 	void spawnPlatform();
 
 	BIND_MULTICAST1(onInventoryChange, int);
-	BIND_OWNER2(depositScore, int, ClientID);
-
+	
 	BIND_MULTICAST(closeStation);
 
 	BIND_MULTICAST1(onMoveStation, float3);
@@ -111,12 +111,17 @@ public:
 	bool getActive() const;
 	int getStationId() const;
 
+	//Return number of players and bots within deposit radius. Used by BotPlayer as well.
+	int getNrOfPlayersInStationRange();
+	
 	std::wstring getInventoryPercentage();
 	void setTargetPosition(float3 target);
 
 	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 
 	BIND_MULTICAST2(init, float, int); // init: mapHeight, stationId
+
+	BIND_OWNER2(depositScore, int, ClientID);
 
 	DepositStation();
 	~DepositStation();

@@ -9,6 +9,7 @@ private:
 
 private:
 	float4x4 calcThrowPosOffset() const;
+	float4x4 calcHandMatrix() const;
 	void _draw(const float4x4& matrix) override;
 	void _update(double dt) override;
 

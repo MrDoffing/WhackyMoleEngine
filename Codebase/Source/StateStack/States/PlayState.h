@@ -8,10 +8,12 @@
 #include "PauseMenu.h"
 #include "DamageFlash.h"
 #include "Killfeed.h"
+#include "TimeLimitUI.h"
 #include "Crosshair.h"
 #include "Cooldown.h"
 #include "Healthbar.h"
 #include "PlayerInformation.h"
+#include "GameInformation.h"
 #include "HotSpotEventNotice.h"
 #include "ThreadedResource.h"
 #include "PowerupSlots.h"
@@ -23,6 +25,10 @@
 class PlayState : public StateItem, public EventListener
 {
 private:
+	//TEST
+	std::shared_ptr<Image> HUDTest;
+	//TEST
+
 	//SceneManager m_sceneManager;
 	ThreadedResource<SceneManagerLoader> m_sceneManager;
 	bool m_loaded = false;
@@ -32,10 +38,11 @@ private:
 	Cursor m_mouse;
 	std::unique_ptr<Crosshair> m_crosshair;
 	std::unique_ptr<JetpackUI> m_jetpackUI;
-	std::unique_ptr<ScannerUI> m_scannerUI;
-
+	std::shared_ptr<ScannerUI> m_scannerUI;
+	std::unique_ptr<TimeLimitUI> m_timeLimitUI;
+	std::unique_ptr<GameInformation> m_leaderboardUI;
+	std::unique_ptr<PlayerInformation> m_playerInformationUI;
 	std::unique_ptr<Killfeed> m_killfeed;
-	std::unique_ptr<PlayerInformation> m_playerInformation;
 
 	std::shared_ptr<PauseMenu> m_pauseMenu;
 	bool m_inPauseMenu = false;
@@ -105,9 +112,6 @@ private:
 	// Time limit
 	std::shared_ptr<UIGroup> m_topGroupHUD;
 	float m_timeLimit;
-	std::shared_ptr<Text> m_timeLimitText;
-	std::shared_ptr<SVGLoader> m_timeLimitIcon;
-	int m_timeIntervalCounter = 7;
 
 	// Objective
 	std::shared_ptr<Text> m_objectiveText;
@@ -178,12 +182,14 @@ private:
 	float m_postMatchDelayTimer = 0.f;
 	std::unique_ptr<Text> m_gameWonText;
 
-	void calculateTimeLimit(int seconds);
 	void onEvent(const Event* e) override;
 
 	void drawLoadingScreen();
 
 	void addControlWidget(std::wstring svgIcon, Controls::ControlFunction function);
+
+	bool m_matchLogged = false;
+	void logMatchInfo(ServerToClient::ScoreBoardEntry playerResults);
 
 public:
 	PlayState();

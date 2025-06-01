@@ -379,15 +379,16 @@ void BotPlayer::updateState(double dt)
 				}
 				else { // may deposit
 					DepositStation* station = static_cast<DepositStation*>(target);
+					// Check how many players is within range
+					int playersInRange = station->getNrOfPlayersInStationRange();
 					// handle deposit
-					if (getBagScore() > 0 && station->getActive()) {
+					if (getBagScore() > 0 && station->getActive() && playersInRange <= 1) {
 						isDepositing = true;
 						m_depositEffect.setTarget(station->getPosition() + float3(0, 0.2f, 0));
 						if (m_depositLogic.update(dt)) {
 							// store mineral
 							int count = 1;
-							if (m_playerState)
-								m_playerState->giveBankScore(count);
+							station->depositScore(count, m_clientId);
 						}
 					}
 					else {
@@ -934,7 +935,6 @@ void BotPlayer::setAnimation(NetShared::AnimationEvent::AnimationType anim, bool
 	if (m_animation != anim) {
 		m_animation = anim;
 		m_animated_character.setNextAnimation((int)anim, speed);
-		//std::cout << "set anim " << anim << std::endl; // DEBUG
 
 		m_syncAnimation.animationSpeed = speed;
 		m_syncAnimation.type = anim;
@@ -949,7 +949,10 @@ void BotPlayer::forceAnimation(NetShared::AnimationEvent::AnimationType anim, bo
 	if (m_animation != anim) {
 		m_animation = anim;
 		m_animated_character.setNextAnimation((int)anim, speed);
-		//std::cout << "set anim " << anim << std::endl;
+
+		m_syncAnimation.animationSpeed = speed;
+		m_syncAnimation.type = anim;
+		m_syncAnimation.playerId = m_clientId;
 	}
 	m_animated_character.setAnimationSpeed(speed);
 	m_animated_character.setLooping(looping);

@@ -204,6 +204,10 @@ void StartUIState::update(double dt)
 		}
 	}
 
+	if (Network::getInstance()->getLobbyManager().isConnectedToLobby()) {
+		push<LobbyV2UIState>();
+	}
+
 	if (m_loadSandbox)
 	{
 		// For single player
@@ -211,13 +215,6 @@ void StartUIState::update(double dt)
 
 		// Setup sandbox lobby
 		Network::getInstance()->getLobbyManager().createLobby_Sandbox();
-
-		// Setup server
-		Network::getInstance()->networkInitiate();
-
-		// Start game
-		StartGameEvent event;
-		event.dispatch();
 	}
 
 	bool sandboxButtonClicked = false;

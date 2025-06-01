@@ -61,7 +61,7 @@ private:
 	std::shared_ptr<UIButton> m_UIReadyButton;
 	std::shared_ptr<SVGLoader> m_UIReadyButtonSymbol;
 	std::shared_ptr<Text> m_UIReadyTextCountdown;
-	const float m_readyCountdownTimerDuration = 5.f;
+	const float m_readyCountdownTimerDuration = 4.f;
 	float m_readyCountdownTimer = m_readyCountdownTimerDuration;
 	void updateReadyButton(double dt);
 
@@ -94,6 +94,7 @@ private:
 	std::array<std::shared_ptr<PlayerUI>, MAX_PLAYERS_LOBBY> m_playerUIs;
 	std::shared_ptr<LobbyStateUI> m_lobbyStateUI;
 	std::shared_ptr<UIGroup> m_lobbyStateContentGroup;
+	std::shared_ptr<UIButton> m_lobbyState_inviteButton;
 	void setupLobbyStateUI();
 	void updateLobbyPlayers(double dt);
 
@@ -149,10 +150,14 @@ private:
 	};
 
 	std::shared_ptr<ScrollableContentList> m_settingsTab_contentList;
+	std::shared_ptr<UIGroup> m_settingsTab_lockedScreen;
+	bool m_settingsTab_firstToolUpdate = true;
 	struct SettingsTabElements {
 		std::shared_ptr<UIFlipSelector> gamemode;
 		std::shared_ptr<UISlider> gameTime;
 		std::shared_ptr<UISlider> pointToWin;
+		std::shared_ptr<UISlider> numberOfCarts;
+		std::shared_ptr<UISlider> pointsPerCart;
 		std::shared_ptr<UISlider> larryCount;
 		std::shared_ptr<UIFlipSelector> minerals;
 		std::shared_ptr<UIFlipSelector> mapSize;
@@ -237,6 +242,9 @@ private:
 	size_t m_meleeToolVisible = -1;
 	void setVisibleMeleeTool(size_t index);
 
+	// Controller button references
+	std::shared_ptr<UIButton> m_lbButtonReference;
+	std::shared_ptr<UIButton> m_rbButtonReference;
 
 	static D2D1_RECT_F insetRect(const D2D1_RECT_F& rect, float padding) {
 		if (padding == 0.f)

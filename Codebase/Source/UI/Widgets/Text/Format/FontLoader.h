@@ -1,4 +1,5 @@
 #pragma once
+#include "UIFonts.h"
 
 #define PATH_FONTS L"\\Assets\\UI\\Fonts\\"
 
@@ -23,14 +24,14 @@ private:
 	static const unsigned int m_numberOfFiles = 8;
 	const fontInformation m_fontFiles[m_numberOfFiles]
 	{
-		{L"gogono-cocoa-mochi.regular.ttf", L"Gogono Cocoa Mochi"},
-		{L"blok.heavy.ttf", L"Blok"},
-		{L"luckiest-guy.regular.ttf", L"Luckiest Guy"},
-		{L"sofija.regular.ttf", L"Sofija"},
-		{L"blogger-sans.regular.ttf",L"Blogger Sans"},
-		{L"lekton.bold.ttf", L"Lekton"},
-		{L"lekton.regular.ttf", L"Lekton"},
-		{L"LilitaOne-Regular.ttf", L"Lilita One"},
+		{L"gogono-cocoa-mochi.regular.ttf", UIFonts::Fonts::GogonoCocoaMochi},
+		{L"blok.heavy.ttf", UIFonts::Fonts::Blok},
+		{L"luckiest-guy.regular.ttf", UIFonts::Fonts::LuckiestGuy},
+		{L"sofija.regular.ttf", UIFonts::Fonts::Sofija},
+		{L"blogger-sans.regular.ttf",UIFonts::Fonts::BloggerSans},
+		{L"lekton.bold.ttf", UIFonts::Fonts::Lekton},
+		{L"lekton.regular.ttf", UIFonts::Fonts::Lekton},
+		{L"LilitaOne-Regular.ttf", UIFonts::Fonts::LilitaOne},
 	};
 
 	// The basic build components for loading in font files

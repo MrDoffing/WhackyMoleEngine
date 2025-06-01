@@ -17,7 +17,7 @@ public:
 	UIRect inset(float horEdge, float verEdge) const;
 	UIRect inset(float padding) const;
 
-	float2 edge(HorAlign horAlign = HorAlign::Left, VerAlign verAlign = VerAlign::Top);
+	float2 edge(HorAlign horAlign = HorAlign::Left, VerAlign verAlign = VerAlign::Top) const;
 	float2 center() const;
 	float2 size() const;
 	float width() const;

@@ -146,6 +146,7 @@ public:
 	void draw();
 
 	void imgui_properties();
+	void imgui_cheatSheet();
 
 	PlayerClient& getPlayer() const;
 

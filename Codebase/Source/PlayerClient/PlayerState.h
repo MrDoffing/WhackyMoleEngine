@@ -110,6 +110,8 @@ public: /* FUNCTION */
 	void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback) override;
 	/* ----------------- */
 
+	void imgui_cheatSheet();
+
 	PlayerState();
 };
 

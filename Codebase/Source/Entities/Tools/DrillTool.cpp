@@ -7,8 +7,19 @@ void DrillTool::_draw(const float4x4& matrix)
 {
 	//m_animation.draw(matrix);
 
+	// DEBUG drill placement
+	//static float3 toolOffset = float3(0.f, 0.21f, -0.01f);
+	//static float rotX = -1.66f;
+	//if (ImGui::Begin("Drill Tool")) {
+	//	ImGui::DragFloat3("Offset", &toolOffset.x, 0.01f);
+	//	ImGui::DragFloat("RotX", &rotX, 0.01f);
+	//}
+	//ImGui::End();
+
+	const float3 toolOffset = float3(0.f, 0.21f, -0.01f);
+	const float rotX = -1.66f;
 	float4x4 boneMatrix = getScene()->getPlayer().getAnimatedCharacter().getBoneMatrix(32);
-	float4x4 toolMatrix = float4x4::CreateScale(0.02f) * float4x4::CreateRotationX(0.f) * boneMatrix;
+	float4x4 toolMatrix = float4x4::CreateScale(0.02f) * float4x4::CreateRotationX(rotX) * float4x4::CreateTranslation(toolOffset) * boneMatrix;
 	Graphics::getInstance()->debugDraw_model("drill.fbx", toolMatrix, float3::One);
 }
 
@@ -41,10 +52,11 @@ void DrillTool::_update(double dt)
 	case State::DrillBegin:
 
 		if (!m_animation.isOngoing()) { // if animation done
-			
+
 			setState(State::Digging);
 			m_drillWindDown.stop();
 			m_drillActive.play();
+			getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::Pose, 1.f, RightArmAnimMode::Freeze);
 		}
 		break;
 	case State::DrillEnd:
@@ -53,6 +65,7 @@ void DrillTool::_update(double dt)
 			setState(State::Idle);
 			setAnimation(AnimationId::Idle);
 			//m_drillIdle.play();
+			getScene()->getPlayer().resetDigAnim();
 		}
 		break;
 	case State::Digging:
@@ -63,7 +76,6 @@ void DrillTool::_update(double dt)
 			if (m_drillTimer > m_drillDestructionDuration) {
 				m_drillTimer -= m_drillDestructionDuration;
 				bool hit = hitWorld();
-				getScene()->getPlayer().triggerDigAnim(1.f / m_drillDestructionDuration);
 			}
 			// shake
 			const float shakeIntensity = (canReach ? 0.0025f : 0.0005f);
@@ -134,6 +146,8 @@ void DrillTool::onUnequipped()
 	m_drillActive.stop();
 	m_drillWindUp.stop();
 	m_drillWindDown.stop();
+
+	getScene()->getPlayer().resetDigAnim();
 }
 
 bool DrillTool::isActive() const

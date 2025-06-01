@@ -16,6 +16,8 @@ private:
 
 	I_Lobby& getActive() const;
 
+	STEAM_CALLBACK(LobbyManager, OnGameLobbyJoinRequest, GameLobbyJoinRequested_t);
+
 public:
 
 	/*

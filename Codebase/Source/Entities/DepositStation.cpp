@@ -83,6 +83,22 @@ void DepositStation::owner_depositScore(const int& score, const ClientID& deposi
 	}
 }
 
+int DepositStation::getNrOfPlayersInStationRange()
+{
+	const std::vector<std::shared_ptr<PlayerState>>& players = *getScene()->getGameObjects<PlayerState>();
+	int playersInRange = 0;
+	for (auto player : players)
+	{
+		if (player->isInitialized()) {
+			float dist = DirectX::SimpleMath::Vector3::Distance(player->getPlayerObject()->getPosition(), this->getPosition());
+			if (dist < m_stationRadius && player->isAlive()) {
+				playersInRange++;
+			}
+		}
+	}
+	return playersInRange;
+}
+
 std::wstring DepositStation::getInventoryPercentage()
 {
 	return std::to_wstring(100 * m_stationInventory / m_stationCapacity) + L"%";
@@ -153,12 +169,12 @@ void DepositStation::updatePileAnimation(double dt)
 	m_depositedAmountTotalAnimated += increaseThisFrame;
 }
 
-void DepositStation::sendInteractUIEvent(bool contested)
+void DepositStation::sendInteractUIEvent()
 {
 	PlayerNearDepositStationEvent event;
 	event.nearby = m_withinDistance;
 	event.depositing = m_depositing;
-	event.contested = contested;
+	event.contested = m_contested;
 	event.depositNumber = m_depositNumber;
 	event.depositStationPosition = getPosition();
 	event.speed = Map(m_depositRate, m_minDepositRate, m_maxDepositRate, 0, 1); // value between [0, 1], 0 = min speed, 1 = max speed
@@ -385,8 +401,9 @@ DepositStation::DepositStation() : GameObject(Identifier::GetClassID<DepositStat
 	m_depositAvailableSound.setSound("deposit_available");
 	m_depositCloseSound.setSound("depositClose");
 
-	m_stationRadius = 1.0f;
 	m_animationTime = 0.f;
+
+	m_stationCapacity = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().pointsPerCart;
 }
 
 DepositStation::~DepositStation()
@@ -526,22 +543,9 @@ void DepositStation::_update(double dt)
 	int mineralsInventory = SceneItem::getScene()->getPlayer().getBagScore();
 
 	// Check how many players is within range
-	const std::vector<std::shared_ptr<PlayerState>>& players = *getScene()->getGameObjects<PlayerState>();
-	int playersInRange = 0;
-	for (auto player : players)
-	{
-		if (player->isInitialized()) {
-			float dist = DirectX::SimpleMath::Vector3::Distance(player->getPlayerObject()->getPosition(), this->getPosition());
-			if (dist < m_stationRadius && player->isAlive()) {
-				playersInRange++;
-			}
-		}
-	}
-
-	bool canDeposit = m_active && depositDistance <= m_stationRadius && SceneItem::getScene()->getPlayer().isAlive();
-	bool stationContested = playersInRange > 1;
-
-	if (canDeposit && !stationContested)
+	int playersInRange = this->getNrOfPlayersInStationRange();
+	
+	if (m_active && depositDistance <= m_stationRadius && SceneItem::getScene()->getPlayer().isAlive())
 	{
 		// If player is within range send out UI event
 		if (!m_withinDistance)
@@ -550,8 +554,27 @@ void DepositStation::_update(double dt)
 			this->sendInteractUIEvent();
 		}
 
-		//if (Controls::controlDown(Controls::INTERACT))
+		// Check if station is contested and updated UI
+		if (playersInRange > 1)
 		{
+			if (!m_contested)
+			{
+				m_contested = true;
+				m_depositing = false;
+				m_depositTimer = 0.0;
+				m_depositNumber = 0;
+				m_originalInventory = 0;
+				sendInteractUIEvent();
+			}
+		}
+		else // Deposit
+		{
+			if (m_contested)
+			{
+				m_contested = false;
+				this->sendInteractUIEvent();
+			}
+
 			if (!m_depositing && mineralsInventory > 0)
 			{
 				m_originalInventory = SceneItem::getScene()->getPlayer().getBagScore();
@@ -593,36 +616,18 @@ void DepositStation::_update(double dt)
 				this->sendInteractUIEvent();
 			}
 		}
-
-		/*if (Controls::controlReleased(Controls::INTERACT))
-		{
-			m_depositing = false;
-			m_depositTimer = 0.0;
-			m_depositNumber = 0;
-			m_originalInventory = 0;
-			this->sendInteractUIEvent();
-		}
-
-		if (Controls::controlPressed(Controls::INTERACT) && mineralsInventory <= 0)
-		{
-			// Player could not deposit
-			m_depositDeniedSound.play();
-		}*/
 	}
 	else
 	{
 		if (m_withinDistance)
 		{
+			m_contested = false;
 			m_withinDistance = false;
 			m_depositing = false;
 			m_depositTimer = 0.0;
 			m_depositNumber = 0;
 			m_originalInventory = 0;
 			sendInteractUIEvent();
-		}
-		if (canDeposit && stationContested)
-		{
-			sendInteractUIEvent(stationContested);
 		}
 	}
 

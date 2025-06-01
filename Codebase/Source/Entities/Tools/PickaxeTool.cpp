@@ -37,7 +37,7 @@ void PickaxeTool::_update(double dt)
 	case State::Idle: {
 		if (m_digActionPressed) {
 			setState(State::Digging);
-			getScene()->getPlayer().triggerDigAnim(1.f / (25.f / 60));
+			getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::Dig, 1.f / (25.f / 60));
 		}
 		else if (!m_animation.isOngoing()) {
 			setAnimation(getAnimationIdFromState(m_state));
@@ -53,7 +53,7 @@ void PickaxeTool::_update(double dt)
 		if (!m_animation.isOngoing()) {
 			if (m_digActionPressed) {
 				setAnimation(getAnimationIdFromState(m_state));
-				getScene()->getPlayer().triggerDigAnim(1.f / (25.f / 60));
+				getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::Dig, 1.f / (25.f / 60));
 			}
 			else {
 				setState(State::Idle);
@@ -71,6 +71,8 @@ void PickaxeTool::_update(double dt)
 			float3 color = (getScene() ? getScene()->getPlayer().getPlayerState()->getData().teamColor : float3::One);
 			obj->init(getPosition(), dir, color, Network::getInstance()->getClientId());
 			m_throwedPickaxe = obj->getID();
+
+			getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::AnimationType::Dig, 2.f, RightArmAnimMode::Single);
 		}
 		break;
 	}
