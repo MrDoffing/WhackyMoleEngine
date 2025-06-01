@@ -12,6 +12,7 @@ public:
 	CLobbyID getLobbyId() const override { return k_steamIDNil; }
 	LobbyState getLobbyState() const override { return LobbyState::Setup; }
 	const LobbySettings& getLobbySettings() const override { return m_settings; }
+	bool isSettingsLocked() const { return true; };
 
 	CSteamID getLobbyOwner() const override { return getSteamId(); }
 	bool isLobbyOwner() const override { return false; }

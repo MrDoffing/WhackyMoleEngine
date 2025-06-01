@@ -698,14 +698,15 @@ void LobbyV2UIState::updateSetupTab_settings(double dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	const bool isSettingsLocked = lobbyCom.isSettingsLocked();
 
 	m_settingsTab_contentList->updateInteraction(dt);
 
 	LobbySettings newLobbySettings = m_lobbySettings_local; // ui operates within local context
 
-	m_settingsTab_lockedScreen->setVisibility(newLobbySettings.lockedSettings);
+	m_settingsTab_lockedScreen->setVisibility(isSettingsLocked);
 
-	if (!newLobbySettings.lockedSettings || m_settingsTab_firstToolUpdate) {
+	if (!isSettingsLocked || m_settingsTab_firstToolUpdate) {
 		m_settingsTab_firstToolUpdate = false;
 		if (m_settingsTab.gamemode->updateInteraction(dt)) {
 			GameModeType gamemode = (GameModeType)(m_settingsTab.gamemode->getSelectedIdx() + 1); // None type is not a valid selection

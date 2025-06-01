@@ -871,6 +871,11 @@ const LobbySettings& Lobby_Online::getLobbySettings() const
 	return m_lobbySettings;
 }
 
+bool Lobby_Online::isSettingsLocked() const
+{
+	return m_isLockedSettings;
+}
+
 void Lobby_Online::setLobbySettings(const LobbySettings& settings)
 {
 	if (!m_isLockedSettings) {

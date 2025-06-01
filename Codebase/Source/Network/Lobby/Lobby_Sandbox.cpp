@@ -12,7 +12,6 @@ void Lobby_Sandbox::createLobby(const LobbyCreationInfo& lobbyCreationInfo)
 	// Setup settings
 	LobbySettings settings;
 	settings.gamemode = lobbyCreationInfo.gamemode;
-	settings.playerCapacity = lobbyCreationInfo.playerCapacity;
 	m_lobby.m_lobbySettings = settings;
 
 	// Setup lobby teams
@@ -108,7 +107,7 @@ void Lobby_Sandbox::requestBot()
 
 void Lobby_Sandbox::requestSettings(const LobbySettings& settings)
 {
-	if (m_lobby.m_lobbySettings.lockedSettings)
+	if (m_activeLobbyCreationInfo.isLockedSettings)
 		return; // cannot change locked settings
 
 	const bool updateGameMode = m_lobby.m_lobbySettings.gamemode != settings.gamemode;
@@ -198,6 +197,11 @@ LobbyState Lobby_Sandbox::getLobbyState() const
 const LobbySettings& Lobby_Sandbox::getLobbySettings() const
 {
 	return m_lobby.m_lobbySettings;
+}
+
+bool Lobby_Sandbox::isSettingsLocked() const
+{
+	return m_activeLobbyCreationInfo.isLockedSettings;
 }
 
 CSteamID Lobby_Sandbox::getLobbyOwner() const

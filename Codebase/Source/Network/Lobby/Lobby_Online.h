@@ -105,6 +105,7 @@ public:
 	CLobbyID getLobbyId() const override;
 	LobbyState getLobbyState() const override;
 	const LobbySettings& getLobbySettings() const override;
+	bool isSettingsLocked() const override;
 
 	CSteamID getLobbyOwner() const override;
 	bool isLobbyOwner() const override;
