@@ -191,6 +191,22 @@ private:
 	bool m_matchLogged = false;
 	void logMatchInfo(ServerToClient::ScoreBoardEntry playerResults);
 
+	//Tutorial stuff
+	struct TutorialObjective
+	{
+		int minedMinerals = 0;
+		int shardPickups = 0;
+		double scannerTime = 0;
+		double grappleTime = 0;
+		int depositMinerals = 0;
+	};
+	TutorialObjective m_tutorialObjective;
+	TutorialObjective m_tutorialCurrent;
+	std::unique_ptr<Text> m_tutorialText;
+	void initTutorial();
+	void updateTutorial(double dt);
+	void drawTutorialUI();
+
 public:
 	PlayState();
 	~PlayState();

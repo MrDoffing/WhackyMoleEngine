@@ -14,6 +14,7 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_Tutorial.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\GameInformation.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\LobbyV2UIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Entities\Powerups\PowerupDebugger.h" />
@@ -343,6 +344,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\TimeLimitUI.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_Tutorial.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\GameInformation.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\LobbyV2UIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\Powerups\PowerupDebugger.cpp" />

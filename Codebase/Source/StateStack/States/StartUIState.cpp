@@ -217,6 +217,12 @@ void StartUIState::update(double dt)
 		Network::getInstance()->getLobbyManager().createLobby_Sandbox();
 	}
 
+	// For tutorial testing
+	if (Controls::controlPressed(Controls::INTERACT))
+	{
+		Network::getInstance()->getLobbyManager().createLobby_Tutorial();
+	}
+
 	bool sandboxButtonClicked = false;
 	if (Controls::usingGamePad() && m_selectedButton == 1)
 	{

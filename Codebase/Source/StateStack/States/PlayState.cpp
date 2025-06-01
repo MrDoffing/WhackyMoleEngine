@@ -69,6 +69,9 @@ void PlayState::onEvent(const Event* e)
 				m_nearDeposit->setText(L"Station Contested!\n(" + std::to_wstring(100 * v->stationInventory / v->stationCapacity) + L"%)");
 			else
 				m_nearDeposit->setText(L"Collect minerals to deposit\n(" + std::to_wstring(100 * v->stationInventory / v->stationCapacity) + L"%)");
+
+			//Tutorial hack
+			m_tutorialCurrent.depositMinerals = min(max(v->stationInventory, m_tutorialCurrent.depositMinerals), m_tutorialObjective.depositMinerals);
 		}
 	}
 	else if (PlayerDeadEvent::getEventID() == id)
@@ -276,6 +279,12 @@ void PlayState::onEvent(const Event* e)
 		m_matchStarted = true;
 		m_matchLogged = false;
 	}
+	else if (Event_ClaimedPowerupShard::getEventID() == id) {
+		m_tutorialCurrent.shardPickups = min(m_tutorialCurrent.shardPickups++, m_tutorialObjective.shardPickups);
+	}
+	else if (HitMineralEvent::getEventID() == id) {
+		m_tutorialCurrent.minedMinerals = min(m_tutorialCurrent.minedMinerals++, m_tutorialObjective.minedMinerals);
+	}
 }
 
 void PlayState::drawLoadingScreen()
@@ -470,6 +479,9 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<GameOverEvent>();
 	EventListener::attach<SupplyLoadoutQuickViewEvent>();
 	EventListener::attach<StartMatchEvent>();
+	//Tutorial
+	EventListener::attach<Event_ClaimedPowerupShard>();
+	EventListener::attach<HitMineralEvent>();
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
@@ -661,6 +673,11 @@ void PlayState::init()
 	m_loadingMusic.fadeIn(2.0f);
 
 	m_gameWon = false;
+
+	// Tutorial init
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	if (lobbyManager.getType() == LobbyType::Tutorial)
+		initTutorial();
 }
 
 void PlayState::destruct()
@@ -955,6 +972,10 @@ void PlayState::update(double dt)
 		if (Controls::controlPressed(Controls::CONTROLS_OVERVIEW) && !m_inPauseMenu)
 			m_loadoutQuickViewUI->activate();
 		m_loadoutQuickViewUI->update(dt);
+
+		// Tutorial update
+		if (lobbyManager.getType() == LobbyType::Tutorial)
+			updateTutorial(dt);
 	}
 
 	// update loading screen
@@ -1062,7 +1083,6 @@ void PlayState::drawUI()
 		{
 			if (m_matchStarted && m_renderHud)
 			{
-
 				Profiler::start("SceneManager");
 				m_sceneManager->drawUI();
 				Profiler::stop();
@@ -1152,6 +1172,10 @@ void PlayState::drawUI()
 				m_fpsText->render();
 				Profiler::stop();
 
+				// Tutorial UI
+				if (lobbyManager.getType() == LobbyType::Tutorial)
+					drawTutorialUI();
+
 #if DEV_MODE
 				std::wstring protocolText;
 				switch (lobbyManager.getType())
@@ -1161,6 +1185,9 @@ void PlayState::drawUI()
 					break;
 				case LobbyType::Online:
 					protocolText = L"Online";
+					break;
+				case LobbyType::Tutorial:
+					protocolText = L"Tutorial";
 					break;
 				default:
 					protocolText = L"INVALID STATE";
@@ -1213,4 +1240,44 @@ void PlayState::pause()
 void PlayState::restart()
 {
 
+}
+
+void PlayState::initTutorial()
+{
+	m_tutorialObjective.minedMinerals = 10;
+	m_tutorialObjective.shardPickups = 10;
+	m_tutorialObjective.grappleTime = 5.0;
+	m_tutorialObjective.scannerTime = 2.0;
+	m_tutorialObjective.depositMinerals = 20;
+
+	m_tutorialCurrent.minedMinerals = 0;
+	m_tutorialCurrent.shardPickups = 0;
+	m_tutorialCurrent.grappleTime = 0;
+	m_tutorialCurrent.scannerTime = 0;
+	m_tutorialCurrent.depositMinerals = 0;
+
+	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
+	textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	m_tutorialText = std::make_unique<Text>(GridPosition(GRID_X::X1, GRID_Y::Y3, 500.0f, 500.0f, GRID_POSITION_TYPE::TOP_LEFT), textFormat, L"");
+	m_tutorialText->setIsRootParent(true);
+}
+
+void PlayState::updateTutorial(double dt)
+{
+	if (Controls::controlDown(Controls::GRAPPLE))
+		m_tutorialCurrent.grappleTime = min(m_tutorialCurrent.grappleTime + dt, m_tutorialObjective.grappleTime);
+	if (Controls::controlDown(Controls::SCAN))
+		m_tutorialCurrent.scannerTime = min(m_tutorialCurrent.scannerTime + dt, m_tutorialObjective.scannerTime);
+
+	std::string mineText = "Mine Minerals using Pickaxe: " + std::to_string(m_tutorialCurrent.minedMinerals) + "/" + std::to_string(m_tutorialObjective.minedMinerals) + "\n";
+	std::string shardText = "Mine Mineral Shards from Bomb: " + std::to_string(m_tutorialCurrent.shardPickups) + "/" + std::to_string(m_tutorialObjective.shardPickups) + "\n";
+	std::string grappleText = "Use Grappling Hook: " + std::to_string(m_tutorialCurrent.grappleTime) + "/" + std::to_string(m_tutorialObjective.grappleTime) + "s\n";
+	std::string scannerText = "Use Scanner: " + std::to_string(m_tutorialCurrent.scannerTime) + "/" + std::to_string(m_tutorialObjective.scannerTime) + "s\n";
+	std::string depositText = "Deposit Minerals: " + std::to_string(m_tutorialCurrent.depositMinerals) + "/" + std::to_string(m_tutorialObjective.depositMinerals) + "\n";
+	m_tutorialText->setText("Tutorial:\n" + mineText + shardText + grappleText + scannerText + depositText);
+}
+
+void PlayState::drawTutorialUI()
+{
+	m_tutorialText->render();
 }
