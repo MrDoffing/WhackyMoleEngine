@@ -142,7 +142,7 @@ void MatchmakingManager::update(double dt)
 				// didnt find lobby
 				// create a new lobby
 				LobbyCreationInfo lobbyCreationInfo;
-				lobbyCreationInfo.name = L"Lobby " + str2wstr(Network::getInstance()->getName());
+				lobbyCreationInfo.name = L"Quickplay";
 				lobbyCreationInfo.isCustom = false;
 				lobbyCreationInfo.isPrivate = false;
 				lobbyCreationInfo.gamemode = pickRandomGamemodeFromFilter(m_filterSettings);
