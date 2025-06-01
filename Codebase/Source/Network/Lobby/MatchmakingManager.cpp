@@ -219,11 +219,17 @@ void MatchmakingManager::update(double dt)
 				}
 			}
 			else {
-				// is not lobby owner
-				if (lobbyMan.getLobby().getLobbyState() == LobbyState::Connecting) {
+				// is not lobby 
+				if (lobbyMan.getLobby().getLobbyState() == LobbyState::Connecting) { // in case match start before lobby is full
 					m_state = MatchmakingState::WaitingForMatch; // go to waiting for match
 					if (m_enableDebugging)
 						LOG_MESSAGE("Matchmaking: Connecting to match!");
+				}
+				else if (players.size() >= gamemodeInfo.playerCapacity) { // if lobby is full
+					// lobby is full, wait for match
+					m_state = MatchmakingState::WaitingForMatch; // go to waiting for match
+					if (m_enableDebugging)
+						LOG_MESSAGE("Matchmaking: Lobby became full, start match!");
 				}
 			}
 
