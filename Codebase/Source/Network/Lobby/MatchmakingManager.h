@@ -28,6 +28,7 @@ private:
 	float m_matchmakingDuration = 0.f; // seconds in matchmaking
 	float m_waitingForPlayersTimer = 0.f;
 	const float m_waitingForPlayersTimerTimeout = 60.f; // in seconds
+	const float m_lobbyTimeLimit = 30.f; // in seconds. How long until lobby auto starts match
 
 	bool m_receivedStartMatchEvent = false;
 

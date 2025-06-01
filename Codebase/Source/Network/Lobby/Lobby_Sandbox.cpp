@@ -204,6 +204,16 @@ bool Lobby_Sandbox::isSettingsLocked() const
 	return m_activeLobbyCreationInfo.isLockedSettings;
 }
 
+bool Lobby_Sandbox::isCountdownActive() const
+{
+	return m_lobbyState == LobbyState::Countdown;
+}
+
+size_t Lobby_Sandbox::getCountdown() const
+{
+	return (size_t)ceil(max(m_countdownTimer, 0.f));
+}
+
 CSteamID Lobby_Sandbox::getLobbyOwner() const
 {
 	return getSteamId();

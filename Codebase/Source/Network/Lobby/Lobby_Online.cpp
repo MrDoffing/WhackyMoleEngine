@@ -497,6 +497,13 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 		}
 		break;
 	}
+	case Lobby_Online::RequestTimeLimit: {
+		size_t duration = 0;
+		message >> duration;
+		m_enableTimeLimit = true;
+		m_countdownTimer = duration;
+		break;
+	}
 	case Lobby_Online::RequestPlayerColor: {
 		bool isTeams = m_lobbySettings.isTeams(); // may only request colors if free for all
 		if (isLobbyOwner() && validSender && !isTeams) {
@@ -638,6 +645,7 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 	case Lobby_Online::StartCountdown:
 		m_lobbyState = LobbyState::Countdown;
 		m_countdownTimer = m_countdownTimerDuration; // reset timer
+		m_sentMessage_startCountdown = false; // reset send message switch
 		break;
 	case Lobby_Online::AbortCountdown:
 		m_lobbyState = LobbyState::Setup;
@@ -684,7 +692,7 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 			// Note: Custom lobbies will return to lobby when match is over but quickplay/matchmaking will not return.
 			//		 Player's matchmaking shall not accidently join an ended game.
 			if (m_isCustom)
-				SteamMatchmaking()->SetLobbyJoinable(m_activeLobbyId, true); 
+				SteamMatchmaking()->SetLobbyJoinable(m_activeLobbyId, true);
 		}
 
 		break;
@@ -779,11 +787,14 @@ Lobby_Online::Lobby_Online()
 
 void Lobby_Online::message_startCountdown()
 {
-	SteamMatchmaking()->SetLobbyJoinable(m_activeLobbyId, false);
+	if (!m_sentMessage_startCountdown) {
+		m_sentMessage_startCountdown = true;
+		SteamMatchmaking()->SetLobbyJoinable(m_activeLobbyId, false);
 
-	DataStream msg;
-	msg << ChatMessageType::StartCountdown;
-	SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
+		DataStream msg;
+		msg << ChatMessageType::StartCountdown;
+		SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
+	}
 }
 
 void Lobby_Online::message_abortCountdown()
@@ -849,6 +860,7 @@ void Lobby_Online::clear()
 	m_sentMessage_startGame = false;
 	m_lobbyState = LobbyState::Setup;
 	m_countdownTimer = m_countdownTimerDuration;
+	m_enableTimeLimit = false;
 }
 
 std::string Lobby_Online::getLobbyName() const
@@ -874,6 +886,21 @@ const LobbySettings& Lobby_Online::getLobbySettings() const
 bool Lobby_Online::isSettingsLocked() const
 {
 	return m_isLockedSettings;
+}
+
+bool Lobby_Online::isCountdownActive() const
+{
+	if (m_lobbyState == LobbyState::Setup && m_enableTimeLimit)
+		return true;
+	else if (m_lobbyState == LobbyState::Countdown)
+		return true;
+	else
+		return false;
+}
+
+size_t Lobby_Online::getCountdown() const
+{
+	return (size_t)ceil(max(m_countdownTimer, 0.f));
 }
 
 void Lobby_Online::setLobbySettings(const LobbySettings& settings)
@@ -966,6 +993,12 @@ void Lobby_Online::update(double dt)
 				if (allPlayersReady) {
 					message_startCountdown();
 				}
+				if (m_enableTimeLimit) {
+					m_countdownTimer = max(m_countdownTimer - (float)dt, 0.f);
+					if (m_countdownTimer < m_countdownTimerDuration) {
+						message_startCountdown();
+					}
+				}
 			}
 			else if (m_lobbyState == LobbyState::Countdown) {
 				// update countdown
@@ -975,15 +1008,19 @@ void Lobby_Online::update(double dt)
 					message_connect();
 				}
 				else {
-					// handle countdown abort
-					bool allPlayersReady = true;
-					for (size_t i = 0; i < m_lobbyPlayers.size(); i++)
-					{
-						if (!m_lobbyPlayers[i].m_readyState)
-							allPlayersReady = false;
-					}
-					if (!allPlayersReady) {
-						message_abortCountdown();
+					// Note: Aborting is disabled when time limit is enabled
+					//		 Unsure how to handle this behaviour.
+					if (!m_enableTimeLimit) {
+						// handle countdown abort
+						bool allPlayersReady = true;
+						for (size_t i = 0; i < m_lobbyPlayers.size(); i++)
+						{
+							if (!m_lobbyPlayers[i].m_readyState)
+								allPlayersReady = false;
+						}
+						if (!allPlayersReady) {
+							message_abortCountdown();
+						}
 					}
 				}
 			}
@@ -999,13 +1036,24 @@ void Lobby_Online::update(double dt)
 				}
 			}
 		}
+		else { // non lobby owner logic
+			if (m_lobbyState == LobbyState::Setup && m_enableTimeLimit) {
+				m_countdownTimer = max(m_countdownTimer - (float)dt, 0.f);
+			}
+			else if (m_lobbyState == LobbyState::Countdown) {
+				m_countdownTimer = max(m_countdownTimer - (float)dt, 0.f);
+			}
+		}
 	}
 }
 
-void Lobby_Online::requestForceStartGame()
+void Lobby_Online::requestTimeLimit(size_t duration)
 {
-	if (isLobbyOwner())
-		message_connect();
+	if (isLobbyOwner()) {
+		DataStream msg;
+		msg << ChatMessageType::RequestTimeLimit << duration;
+		SteamMatchmaking()->SendLobbyChatMsg(m_activeLobbyId, msg.getDataPtr(), (int)msg.getDataSize());
+	}
 }
 
 void Lobby_Online::requestTeam(int teamIndex)

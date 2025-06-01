@@ -12,7 +12,9 @@ public:
 	CLobbyID getLobbyId() const override { return k_steamIDNil; }
 	LobbyState getLobbyState() const override { return LobbyState::Setup; }
 	const LobbySettings& getLobbySettings() const override { return m_settings; }
-	bool isSettingsLocked() const { return true; };
+	bool isSettingsLocked() const override { return true; };
+	bool isCountdownActive() const override { return false; }
+	size_t getCountdown() const override { return 0; }
 
 	CSteamID getLobbyOwner() const override { return getSteamId(); }
 	bool isLobbyOwner() const override { return false; }
@@ -30,7 +32,7 @@ public:
 
 	/* Public Lobby Messages */
 
-	void requestForceStartGame() override {}
+	void requestTimeLimit(size_t duration) override {}
 	void requestTeam(int teamIndex) override {}
 	void requestColor(TeamVariables::ColorType color) override {}
 	void requestReadyState(bool readyState) override {}

@@ -32,6 +32,8 @@ public:
 	LobbyState getLobbyState() const override;
 	const LobbySettings& getLobbySettings() const override;
 	bool isSettingsLocked() const override;
+	bool isCountdownActive() const override;
+	size_t getCountdown() const override;
 
 	CSteamID getLobbyOwner() const override;
 	bool isLobbyOwner() const override;
@@ -49,7 +51,7 @@ public:
 
 	/* Public Lobby Messages */
 
-	void requestForceStartGame() override {}
+	void requestTimeLimit(size_t duration) override {}
 	void requestTeam(int teamIndex) override;
 	void requestColor(TeamVariables::ColorType color) override;
 	void requestReadyState(bool readyState) override;

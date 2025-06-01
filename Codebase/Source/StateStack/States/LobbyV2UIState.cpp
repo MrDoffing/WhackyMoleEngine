@@ -220,19 +220,8 @@ void LobbyV2UIState::updateReadyButton(double dt)
 	m_UIReadyButton->setPressed(isLocalPlayerReady); // toggle
 	m_UIReadyButton->updateText(isLocalPlayerReady ? L"UNREADY" : L"READY");
 
-	bool isStartingGame =
-		lobbyCom.getLobbyState() == LobbyState::Countdown ||
-		lobbyCom.getLobbyState() == LobbyState::Connecting;
-	if (isStartingGame) {
-		m_UIReadyTextCountdown->setVisibility(true);
-		m_readyCountdownTimer -= (float)dt;
-		int presentableCountdown = int(max(0.f, ceil(m_readyCountdownTimer)));
-		m_UIReadyTextCountdown->setText(std::to_wstring(presentableCountdown));
-	}
-	else {
-		m_UIReadyTextCountdown->setVisibility(false);
-		m_readyCountdownTimer = m_readyCountdownTimerDuration;
-	}
+	m_UIReadyTextCountdown->setVisibility(lobbyCom.isCountdownActive());
+	m_UIReadyTextCountdown->setText(std::to_wstring(lobbyCom.getCountdown()));
 
 	m_UIReadyButton->updateInteraction(dt);
 	if ((m_UIReadyButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) || GP::getInstance()->gamePadPressed(GamePadButton::A)) {
@@ -1215,7 +1204,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 		}
 		{ // Countdown Text
 			float2 pos(0, 48.f / 2 + 15.f);
-			float2 size(50, 50);
+			float2 size(100, 50);
 			std::shared_ptr<Text> node = std::make_shared<Text>(
 				GridPosition(pos, size, HorAlign::Center, VerAlign::Top),
 				UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),

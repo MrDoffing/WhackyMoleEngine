@@ -197,7 +197,7 @@ void MatchmakingManager::update(double dt)
 				// check if lobby is full
 				if (players.size() >= gamemodeInfo.playerCapacity) {
 					// lobby is full, start game
-					lobbyMan.getLobby().requestForceStartGame();
+					lobbyMan.getLobby().requestTimeLimit(m_lobbyTimeLimit);
 					m_state = MatchmakingState::WaitingForMatch; // go to waiting for match
 					if (m_enableDebugging)
 						LOG_MESSAGE("Matchmaking: Lobby became full, start match!");
@@ -207,12 +207,12 @@ void MatchmakingManager::update(double dt)
 				// - fill empty slots with bots
 				m_waitingForPlayersTimer += (float)dt;
 				if (m_waitingForPlayersTimer >= m_waitingForPlayersTimerTimeout && nrOfRealPlayers >= 2) {
-					// fill empty slotsd with bots
+					// fill empty slots with bots
 					const int botsToAdd = gamemodeInfo.playerCapacity - nrOfRealPlayers;
 					for (size_t i = 0; i < botsToAdd; i++)
 						lobbyMan.getLobby().requestBot();
 					// force start game
-					lobbyMan.getLobby().requestForceStartGame();
+					lobbyMan.getLobby().requestTimeLimit(m_lobbyTimeLimit);
 					m_state = MatchmakingState::WaitingForMatch; // go to waiting for match
 					if (m_enableDebugging)
 						LOG_MESSAGE("Matchmaking: Lobby timed out, starting match with bots!");

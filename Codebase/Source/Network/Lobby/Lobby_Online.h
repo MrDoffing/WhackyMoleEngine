@@ -15,6 +15,7 @@ class Lobby_Online : public I_Lobby, EventListener
 public:
 	enum ChatMessageType {
 		SetPlayerTeam,
+		RequestTimeLimit,
 		RequestPlayerTeam,
 		RequestPlayerColor,
 		RequestBot,
@@ -39,13 +40,14 @@ private:
 	LobbyStatus m_lobbyStatus = LobbyStatus::Healthy;
 	std::string m_lobbyName;
 	LobbyState m_lobbyState = LobbyState::Setup;
-	const float m_countdownTimerDuration = 4.f;
+	float m_countdownTimerDuration = 4.f;
 	float m_countdownTimer = m_countdownTimerDuration;
 	SteamAPICall_t m_steamCall_joinLobby = k_uAPICallInvalid;
 	static const uint64 INVALID_LOBBY_ID = 0u;
 	LobbyCreationInfo m_activeLobbyCreationInfo;
 	bool m_isCustom = true;
 	bool m_isLockedSettings = false;
+	bool m_enableTimeLimit = false;
 	CLobbyID m_activeLobbyId = k_steamIDNil; // steam lobby id of joined lobby
 	STEAM_CALLBACK(Lobby_Online, OnLobbyCreated, LobbyCreated_t);
 	STEAM_CALLBACK(Lobby_Online, OnLobbyEnter, LobbyEnter_t);
@@ -58,6 +60,7 @@ private:
 	void setupLobbyTeams();
 
 	LobbySettings m_lobbySettings;
+	bool m_sentMessage_startCountdown = false; // ensures only one message is sent until received.
 	bool m_sentMessage_startGame = false; // ensures only one message is sent until received.
 	bool m_sentMessage_connect = false; // ensures only one message is sent until received.
 
@@ -106,6 +109,8 @@ public:
 	LobbyState getLobbyState() const override;
 	const LobbySettings& getLobbySettings() const override;
 	bool isSettingsLocked() const override;
+	bool isCountdownActive() const override;
+	size_t getCountdown() const override;
 
 	CSteamID getLobbyOwner() const override;
 	bool isLobbyOwner() const override;
@@ -123,7 +128,7 @@ public:
 
 	/* Public Lobby Messages */
 
-	void requestForceStartGame() override;
+	void requestTimeLimit(size_t duration) override;
 	void requestTeam(int teamIndex) override;
 	void requestColor(TeamVariables::ColorType color) override;
 	void requestReadyState(bool readyState) override;

@@ -172,6 +172,10 @@ void QuickplayUIState::update(double dt)
 		pop_one(false);
 	}
 
+	if (m_matchmakingManager.getState() == MatchmakingState::WaitingForMatch && Network::getInstance()->getLobbyManager().isConnectedToLobby()) {
+		push<LobbyV2UIState>();
+	}
+
 	const bool inMatchmaking = m_matchmakingManager.getState() != MatchmakingState::Idle;
 	bool matchmakingStateUpdated = m_inMatchmaking != inMatchmaking;
 	if (matchmakingStateUpdated) {
