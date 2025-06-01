@@ -632,7 +632,11 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 		if (isLobbyOwner() && validSender) {
 			bool readyState;
 			message >> readyState;
-			message_setReadyState(steamIdSender, readyState);
+			bool mayChangeState = true;
+			if (m_lobbyState == LobbyState::Countdown && m_enableTimeLimit) // lock ready state if countdown is active and lobby has time limit
+				mayChangeState = false;
+			if (mayChangeState)
+				message_setReadyState(steamIdSender, readyState);
 		}
 		break;
 	}
