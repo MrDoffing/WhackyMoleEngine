@@ -2,6 +2,7 @@
 
 #include "UIPalette.h"
 #include "UIFonts.h"
+#include "UITextFormats.h"
 #include "Text.h"
 #include "Button.h"
 #include "UIButton.h"
