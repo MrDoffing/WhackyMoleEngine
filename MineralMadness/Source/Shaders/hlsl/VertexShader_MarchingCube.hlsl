@@ -76,6 +76,7 @@ v2p main(VertexInput vertex, MaterialInput material)
     
     output.wPos = mul(float4(vertex.pos, 1), cb_objMatrices.worldMatrix); // world space
     output.wNormal = mul(float4(vertex.norm, 0), cb_objMatrices.worldInvTransMatrix).xyz; // world space
+    output.wNormal = normalize(output.wNormal);
     output.color = material.color;
     output.roughness = material.roughness;
     output.metallicness = material.metallicness;
