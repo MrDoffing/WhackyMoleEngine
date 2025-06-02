@@ -39,13 +39,13 @@ private:
 	std::shared_ptr<SVGLoader> m_keyPressed;
 
 
-	keyInfo findMouseIcon(std::wstring binding);
-	keyInfo findKeyboardIcon(std::wstring binding);
-	keyInfo findXboxIcon(std::wstring binding);
-	keyInfo findPlaystationIcon(std::wstring binding);		//We do not have any icons for this yet
-	keyInfo findSwitchIcon(std::wstring binding);			//We do not have any icons for this yet
+	keyInfo findMouseIcon(keyInfo &key, std::wstring binding);
+	keyInfo findKeyboardIcon(keyInfo& key, std::wstring binding);
+	keyInfo findXboxIcon(keyInfo& key, std::wstring binding);
+	keyInfo findPlaystationIcon(keyInfo& key, std::wstring binding);		//We do not have any icons for this yet
+	keyInfo findSwitchIcon(keyInfo& key, std::wstring binding);			//We do not have any icons for this yet
 
-	void draw(const D2D1::Matrix3x2F& transform) override {}
+	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
 	keyIcon(GridPosition position = GridPosition()) noexcept;
 	virtual ~keyIcon() = default;

@@ -475,6 +475,8 @@ PlayState::PlayState() : StateItem("PlayState")
 
 	// UI TEST
 	HUDTest = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"MineralMadnessHUD2.png");
+	ButtonPain = std::make_shared<keyIcon>(GridPosition(float2(0.0f, 0.0f), float2(100.0f, 100.0f), HorAlign::Center, VerAlign::Center));
+	ButtonPain->setKey(float2(100.0f, 100.0f), Controls::ControlFunction::INTERACT);
 
 	// UI
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
@@ -1069,6 +1071,7 @@ void PlayState::drawUI()
 
 				//TEST
 				//HUDTest->render();
+				ButtonPain->render();
 				//TEST
 
 				Profiler::start("Damage Effect");
