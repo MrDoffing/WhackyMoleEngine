@@ -40,6 +40,16 @@ public:
 		NR_OF_CONTROLS
 	};
 
+	// mostly for UI, but could also be used to keep track of current input type
+	/*
+	enum ControllerType {
+		MOUSE,
+		KEYBOARD,
+		XBOX,
+		PLAYSTATION,
+		SWITCH
+	};*/
+
 	static DirectX::Keyboard::Keys getKeyboardBinding(ControlFunction function);
 	static IO::MouseButton getMouseBinding(ControlFunction function);
 	static GamePadButton getGamePadBinding(ControlFunction function);

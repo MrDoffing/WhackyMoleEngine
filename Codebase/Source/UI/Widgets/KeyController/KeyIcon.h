@@ -38,6 +38,9 @@ private:
 	std::shared_ptr<SVGLoader> m_keyNormal;
 	std::shared_ptr<SVGLoader> m_keyPressed;
 
+	//Controls::ControllerType m_controller;
+	Controls::ControlFunction m_function;
+
 
 	keyInfo findMouseIcon(keyInfo &key, std::wstring binding);
 	keyInfo findKeyboardIcon(keyInfo& key, std::wstring binding);
@@ -51,6 +54,6 @@ public:
 	virtual ~keyIcon() = default;
 
 	void setKey(float2 position, Controls::ControlFunction function);
-	void updateKey(Controls::ControlFunction function);
+	void updateKey();
 };
 

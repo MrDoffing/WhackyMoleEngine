@@ -63,6 +63,7 @@ keyInfo keyIcon::findSwitchIcon(keyInfo& key, std::wstring binding)
 
 void keyIcon::draw(const D2D1::Matrix3x2F& transform)
 {
+
 	if (m_keyNormal->isVisible())
 	{
 		m_keyNormal->render(transform);
@@ -178,6 +179,8 @@ void keyIcon::setKey(float2 position, Controls::ControlFunction function)
 	std::wstring controllerType = Controls::getControllerType(function);
 	std::wstring binding = Controls::getBinding(function);
 
+	m_function = function;
+
 	keyInfo key;
 
 	//because different keys have different shapes, we need to adjust based on the key icon
@@ -202,16 +205,17 @@ void keyIcon::setKey(float2 position, Controls::ControlFunction function)
 	m_keyPressed->addChild(m_keyTextPressed);
 }
 
-void keyIcon::updateKey(Controls::ControlFunction function)
+void keyIcon::updateKey()
 {
+
 	/*
 	if (Controls::usingGamePad())
 	{
 		m_keyTextNormal->setVisibility(false);
 		m_keyPressed->setVisibility(false);
-	}
+	}*/
 	//pos.y = SmoothInterpolate(pos.y, desiredYPos, 8.f, dt);
-	if (Controls::controlPressed(function)) {
+	if (Controls::controlDown(m_function)) {
 		m_keyNormal->setVisibility(false);
 		m_keyPressed->setVisibility(true);
 	}
@@ -220,5 +224,4 @@ void keyIcon::updateKey(Controls::ControlFunction function)
 		m_keyNormal->setVisibility(true);
 		m_keyPressed->setVisibility(false);
 	}
-	*/
 }

@@ -75,12 +75,12 @@ PlayerInformation::PlayerInformation() noexcept
 	);
 	m_bombFuseText->setColor(UIPalette::V2::Red);
 
-	m_weaponSwitch = std::make_shared<keyIcon>(GridPosition(iconCoordinatesLeft, m_iconSize, HorAlign::Center, VerAlign::Center));
-	m_movementAbility = std::make_shared<keyIcon>(GridPosition(iconCoordinatesLeft, m_iconSize, HorAlign::Center, VerAlign::Center));
+	m_weaponSwitch = std::make_shared<keyIcon>(GridPosition(miniIconCoordinatesLeft, m_iconSize, HorAlign::Center, VerAlign::Center));
+	m_movementAbility = std::make_shared<keyIcon>(GridPosition(iconCoordinatesRight, m_iconSize, HorAlign::Center, VerAlign::Center));
 	m_weaponAbility = std::make_shared<keyIcon>(GridPosition(iconCoordinatesLeft, m_iconSize, HorAlign::Center, VerAlign::Center));
 	
-	m_weaponSwitch->setKey(iconCoordinatesLeft, Controls::ControlFunction::INTERACT);
-	m_movementAbility->setKey(iconCoordinatesLeft, Controls::ControlFunction::GRAPPLE);
+	m_weaponSwitch->setKey(miniIconCoordinatesLeft, Controls::ControlFunction::INTERACT);
+	m_movementAbility->setKey(iconCoordinatesRight, Controls::ControlFunction::GRAPPLE);
 	m_weaponAbility->setKey(iconCoordinatesLeft, Controls::ControlFunction::PRIMARY);
 
 	m_meleeMiniIcon->setVisibility(false);
@@ -219,4 +219,8 @@ void PlayerInformation::updatePlayerInformation(double dt)
 		}
 	} break;
 	}
+
+	m_weaponSwitch->updateKey();
+	m_movementAbility->updateKey();
+	m_weaponAbility->updateKey();
 }
