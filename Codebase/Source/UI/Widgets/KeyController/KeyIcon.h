@@ -14,6 +14,14 @@ struct keyInfo
 };
 
 class keyIcon : public UIComponent {
+public:
+	//For size testing only atm
+	enum ButtonSize {
+		LARGE = 3, //90, 90 for square shapes, 100, 100 for circle
+		MEDIUM = 2, //65, 65
+		SMALL = 1, //40, 40
+		DEFAULT = 0	//file svg size, good for keybinds
+	};
 private:
 	//smoother layout and movement of UI
 	std::shared_ptr<UIGroup> m_UIRoot;
@@ -34,6 +42,8 @@ private:
 	//Controls::ControllerType m_controller;
 	std::wstring m_controllerType;
 	Controls::ControlFunction m_function;
+	keyIcon::ButtonSize m_size;
+	float2 m_position;
 
 
 	keyInfo findMouseIcon(keyInfo &key, std::wstring binding);
@@ -42,19 +52,12 @@ private:
 	keyInfo findPlaystationIcon(keyInfo& key, std::wstring binding);		//We do not have any icons for this yet
 	keyInfo findSwitchIcon(keyInfo& key, std::wstring binding);			//We do not have any icons for this yet
 
-	void setKey(Controls::ControlFunction function);
+	void setKey();
 	void draw(const D2D1::Matrix3x2F& transform) override;
+	float2 calcuateSize(keyIcon::ButtonSize size, float2 currentSize, float diffNormalPressed);
 public:
-	keyIcon(GridPosition position, Controls::ControlFunction function) noexcept;
+	keyIcon(float2 position, keyIcon::ButtonSize size, Controls::ControlFunction function) noexcept;
 	virtual ~keyIcon() = default;
-
-	//For size testing only atm
-	enum ButtonSize {
-		LARGE = 3, //90, 90 for square shapes, 100, 100 for circle
-		MEDIUM = 2, //65, 65
-		SMALL = 1, //40, 40
-		DEFAULT = 0	//file svg size, good for keybinds
-	};
 	void updateKey();
 };
 

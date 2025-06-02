@@ -75,9 +75,9 @@ PlayerInformation::PlayerInformation() noexcept
 	);
 	m_bombFuseText->setColor(UIPalette::V2::Red);
 
-	m_weaponSwitch = std::make_shared<keyIcon>(GridPosition(miniIconCoordinatesLeft, m_iconSize, HorAlign::Center, VerAlign::Bottom), Controls::ControlFunction::INTERACT);
-	m_movementAbility = std::make_shared<keyIcon>(GridPosition(iconCoordinatesRight, m_iconSize, HorAlign::Center, VerAlign::Bottom), Controls::ControlFunction::GRAPPLE);
-	m_weaponAbility = std::make_shared<keyIcon>(GridPosition(iconCoordinatesLeft, m_iconSize, HorAlign::Center, VerAlign::Bottom), Controls::ControlFunction::PRIMARY);
+	m_weaponSwitch = std::make_shared<keyIcon>(miniIconCoordinatesLeft, keyIcon::ButtonSize::SMALL, Controls::ControlFunction::INTERACT);
+	m_movementAbility = std::make_shared<keyIcon>(iconCoordinatesRight, keyIcon::ButtonSize::MEDIUM, Controls::ControlFunction::GRAPPLE);
+	m_weaponAbility = std::make_shared<keyIcon>(iconCoordinatesLeft, keyIcon::ButtonSize::MEDIUM, Controls::ControlFunction::PRIMARY);
 
 	m_meleeMiniIcon->setVisibility(false);
 	m_explosionIcon->setVisibility(false);
@@ -169,7 +169,7 @@ void PlayerInformation::updatePlayerInformation(double dt)
 	if (m_explosionTool == ExplosionToolType::Dynamite) {
 		if (m_ignited) {
 			m_detonationCountDown = max(m_detonationCountDown - (float)dt, 0.f);
-			m_bombFuseText->setText(std::to_wstring((int)std::floor(((m_detonationCountDown * 10.0f * 0.5f)) * 1.)));
+			m_bombFuseText->setText(std::to_wstring((int)std::floor((m_detonationCountDown * 5.0f) * 1.)));
 			if (m_detonationCountDown <= 0.0f) {
 				m_explosionAnimationTimer = m_explosionAnimationDuration;
 				m_ignited = false;
