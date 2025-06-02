@@ -1,7 +1,8 @@
 #include "pch.h"
-#include "Controls.h"
-#include "_UIWidgets.h"
+#include "UIFonts.h"
 #include "KeyIcon.h"
+#include "UIPalette.h"
+#include "UITextFormats.h"
 
 keyInfo keyIcon::findXboxIcon(std::wstring binding)
 {
@@ -28,7 +29,7 @@ keyInfo keyIcon::findXboxIcon(std::wstring binding)
 	else if (binding == L"D-down")
 	{
 		key.normalSize = float2(110.0f, 110.0f);
-		key.pressedSize = float2(110.0f, 110.0f);
+		key.pressedSize = key.normalSize;
 	}
 	else if (binding == L"LB" || binding == L"RB")
 	{
@@ -65,8 +66,14 @@ keyInfo keyIcon::findSwitchIcon(std::wstring binding)
 
 keyInfo keyIcon::findMouseIcon(std::wstring binding)
 {
-	//TODO:
+	//Size is the same no matter the key for now
 	keyInfo key;
+
+	key.normalFilepath = L"Xbox_" + binding + L"_Normal";
+	key.pressedFilepath = L"Xbox_" + binding + L"_Pressed";
+	key.normalSize = float2(70.0f, 110.0f);
+	key.pressedSize = key.normalSize;
+
 	return key;
 }
 
@@ -128,10 +135,13 @@ keyInfo keyIcon::findKeyboardIcon(std::wstring binding)
 	return key;
 }
 
-keyIcon::keyIcon() noexcept
+keyIcon::keyIcon(GridPosition position) noexcept
 {
+	m_UIRoot = std::make_shared<UIGroup>();
+	UINode::addChild(m_UIRoot);
+
 	m_keyTextNormal = std::make_shared<Text>(
-		GridPosition(float2(), float2(), HorAlign::Center, VerAlign::Center),
+		position,
 		UITextFormats::CreateFormat(
 			UIFonts::GameUI::General,
 			m_keyFontSize,
@@ -141,7 +151,7 @@ keyIcon::keyIcon() noexcept
 	);
 
 	m_keyTextPressed = std::make_shared<Text>(
-		GridPosition(float2(), float2(), HorAlign::Center, VerAlign::Center),
+		position,
 		UITextFormats::CreateFormat(
 			UIFonts::GameUI::General,
 			m_keyFontSize,

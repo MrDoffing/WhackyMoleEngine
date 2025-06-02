@@ -28,3 +28,4 @@
 #include "IntegerStepper.h"
 #include "WindowPanel.h"
 #include "DigitInput.h"
+#include "KeyIcon.h"

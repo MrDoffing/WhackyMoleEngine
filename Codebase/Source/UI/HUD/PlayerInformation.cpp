@@ -3,7 +3,6 @@
 #include "NetworkUtility.h"
 #include "PlayerInformation.h"
 #include "Network.h"
-#include "Controls.h"
 
 void PlayerInformation::renderGrappleCharges()
 {
@@ -76,6 +75,11 @@ PlayerInformation::PlayerInformation() noexcept
 	);
 	m_bombFuseText->setColor(UIPalette::V2::Red);
 
+	m_weaponSwitch = std::make_shared<keyIcon>(GridPosition(iconCoordinatesLeft, m_iconSize, HorAlign::Center, VerAlign::Center));
+	//m_movementAbility = std::make_shared<keyIcon>();
+	//m_weaponAbility = std::make_shared<keyIcon>();
+	m_weaponSwitch->setKey(float2(200,200), Controls::ControlFunction::PRIMARY);
+
 	m_meleeMiniIcon->setVisibility(false);
 	m_explosionIcon->setVisibility(false);
 	m_bombExplosion->setVisibility(false);
@@ -88,6 +92,10 @@ PlayerInformation::PlayerInformation() noexcept
 	m_background->addChild(m_explosionMiniIcon);
 	m_background->addChild(m_bombExplosion);
 	m_background->addChild(m_bombFuseText);
+
+	m_background->addChild(m_weaponSwitch);
+	//m_background->addChild(m_movementAbility);
+	//m_background->addChild(m_weaponAbility);
 }
 
 void PlayerInformation::setMovementTool(MovementToolType tool)

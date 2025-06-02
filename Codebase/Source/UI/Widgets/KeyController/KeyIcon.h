@@ -1,4 +1,9 @@
 #pragma once
+#include "Controls.h"
+#include "UIComponent.h"
+#include "UIGroup.h"
+#include "Text.h"
+#include "SVGLoader.h"
 
 struct keyInfo
 {
@@ -39,8 +44,10 @@ private:
 	keyInfo findXboxIcon(std::wstring binding);
 	keyInfo findPlaystationIcon(std::wstring binding);		//We do not have any icons for this yet
 	keyInfo findSwitchIcon(std::wstring binding);			//We do not have any icons for this yet
+
+	void draw(const D2D1::Matrix3x2F& transform) override {}
 public:
-	keyIcon() noexcept;
+	keyIcon(GridPosition position = GridPosition()) noexcept;
 	virtual ~keyIcon() = default;
 
 	void setKey(float2 position, Controls::ControlFunction function);
