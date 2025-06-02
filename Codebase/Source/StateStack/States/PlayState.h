@@ -27,7 +27,6 @@ class PlayState : public StateItem, public EventListener
 private:
 	//TEST
 	std::shared_ptr<Image> HUDTest;
-	std::shared_ptr<keyIcon> ButtonPain;
 	//TEST
 
 	//SceneManager m_sceneManager;

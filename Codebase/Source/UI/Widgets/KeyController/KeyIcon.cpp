@@ -45,6 +45,13 @@ keyInfo keyIcon::findXboxIcon(keyInfo& key, std::wstring binding)
 		key.normalSize = float2(153.8f, 97.7f);
 		key.pressedSize = float2(153.8f, 97.7f);
 	}
+	else 
+	{
+		key.normalFilepath = L"NA_NA.svg";
+		key.pressedFilepath = key.normalFilepath;
+		key.normalSize = float2(100.0f, 100.0f);
+		key.pressedSize = key.normalSize;
+	}
 
 	return key;
 }
@@ -52,12 +59,22 @@ keyInfo keyIcon::findXboxIcon(keyInfo& key, std::wstring binding)
 keyInfo keyIcon::findPlaystationIcon(keyInfo& key, std::wstring binding)
 {
 	//TODO:
+	key.normalFilepath = L"NA_NA.svg";
+	key.pressedFilepath = key.normalFilepath;
+	key.normalSize = float2(100.0f, 100.0f);
+	key.pressedSize = key.normalSize;
+
 	return key;
 }
 
 keyInfo keyIcon::findSwitchIcon(keyInfo& key, std::wstring binding)
 {
 	//TODO:
+	key.normalFilepath = L"NA_NA.svg";
+	key.pressedFilepath = key.normalFilepath;
+	key.normalSize = float2(100.0f, 100.0f);
+	key.pressedSize = key.normalSize;
+
 	return key;
 }
 
@@ -144,7 +161,7 @@ keyInfo keyIcon::findKeyboardIcon(keyInfo& key, std::wstring binding)
 	return key;
 }
 
-keyIcon::keyIcon(GridPosition position) noexcept
+keyIcon::keyIcon(GridPosition position, Controls::ControlFunction function) noexcept
 {
 	m_UIRoot = std::make_shared<UIGroup>();
 	//UINode::addChild(m_UIRoot);
@@ -171,57 +188,86 @@ keyIcon::keyIcon(GridPosition position) noexcept
 
 	m_keyTextNormal->setColor(UIPalette::V2::DarkRed);
 	m_keyTextPressed->setColor(Color(0x7F708A, 1.0f));
-}
+	m_keyTextNormal->setVisibility(false);
+	m_keyTextPressed->setVisibility(false);
 
-void keyIcon::setKey(float2 position, Controls::ControlFunction function)
-{
-	//check controller type and keybinding to read the correct file
-	std::wstring controllerType = Controls::getControllerType(function);
-	std::wstring binding = Controls::getBinding(function);
+	m_keyNormal = std::make_shared<SVGLoader>(position, L"NA_NA.svg");
+	m_keyPressed = std::make_shared<SVGLoader>(position, L"NA_NA.svg");
 
-	m_function = function;
-
-	keyInfo key;
-
-	//because different keys have different shapes, we need to adjust based on the key icon
-	if (controllerType == L"Keyboard")
-		key = findKeyboardIcon(key, Controls::getBinding(function));
-	else if (controllerType == L"Mouse")
-		key = findMouseIcon(key, Controls::getBinding(function));
-	else if (controllerType == L"Xbox")
-		key = findXboxIcon(key, Controls::getBinding(function));
-	else if (controllerType == L"Playstation")
-		key = findPlaystationIcon(key, Controls::getBinding(function));
-	else if (controllerType == L"Switch")
-		key = findSwitchIcon(key, Controls::getBinding(function));
-
-	//because of the "pushdown" visual the icons have to be alligned at the bottom.
-	m_keyNormal = std::make_shared<SVGLoader>(GridPosition(position, key.normalSize, HorAlign::Center, VerAlign::Center), key.normalFilepath);
-	m_keyPressed = std::make_shared<SVGLoader>(GridPosition(position, key.pressedSize, HorAlign::Center, VerAlign::Center), key.pressedFilepath);
+	this->setKey(function);
 
 	m_UIRoot->addChild(m_keyNormal);
 	m_UIRoot->addChild(m_keyPressed);
 	m_keyNormal->addChild(m_keyTextNormal);
 	m_keyPressed->addChild(m_keyTextPressed);
+
+}
+
+void keyIcon::setKey(Controls::ControlFunction function)
+{
+	//check controller type and keybinding to read the correct file
+	if (m_controllerType != Controls::getControllerType(function)) 
+	{
+		m_controllerType = Controls::getControllerType(function);
+		std::wstring binding = Controls::getBinding(function);
+		m_function = function;
+		keyInfo key;
+
+		//because different keys have different shapes, we need to adjust based on the key icon
+		if (m_controllerType == L"Keyboard")
+			key = findKeyboardIcon(key, Controls::getBinding(function));
+		else if (m_controllerType == L"Mouse")
+			key = findMouseIcon(key, Controls::getBinding(function));
+		else if (m_controllerType == L"Xbox")
+			key = findXboxIcon(key, Controls::getBinding(function));
+		else if (m_controllerType == L"Playstation")
+			key = findPlaystationIcon(key, Controls::getBinding(function));
+		else if (m_controllerType == L"Switch")
+			key = findSwitchIcon(key, Controls::getBinding(function));
+		else
+		{
+			key.normalFilepath = L"NA_NA.svg";
+			key.pressedFilepath = key.normalFilepath;
+			key.normalSize = float2(100.0f, 100.0f);
+			key.pressedSize = key.normalSize;
+		}
+
+		//because of the "pushdown" visual the icons have to be alligned at the bottom.
+		m_keyNormal->load(key.normalFilepath);
+		m_keyPressed->load(key.pressedFilepath);
+
+		float2 position = float2(m_keyNormal->getAbsolutePositon().m_center.x, m_keyNormal->getAbsolutePositon().m_bottom);
+
+		m_keyNormal->setGridPosition(GridPosition(position, key.normalSize, HorAlign::Center, VerAlign::Bottom));
+		m_keyPressed->setGridPosition(GridPosition(position, key.pressedSize, HorAlign::Center, VerAlign::Bottom));
+		m_keyTextNormal->setGridPosition(GridPosition(position, key.normalSize, HorAlign::Center, VerAlign::Bottom));
+		m_keyTextNormal->setGridPosition(GridPosition(position, key.pressedSize, HorAlign::Center, VerAlign::Bottom));
+	}
+
 }
 
 void keyIcon::updateKey()
 {
+	this->setKey(m_function);
 
-	/*
-	if (Controls::usingGamePad())
-	{
-		m_keyTextNormal->setVisibility(false);
-		m_keyPressed->setVisibility(false);
-	}*/
 	//pos.y = SmoothInterpolate(pos.y, desiredYPos, 8.f, dt);
 	if (Controls::controlDown(m_function)) {
 		m_keyNormal->setVisibility(false);
 		m_keyPressed->setVisibility(true);
+		if (m_controllerType == L"Keyboard")
+		{
+			m_keyTextNormal->setVisibility(false);
+			m_keyTextPressed->setVisibility(true);
+		}
 	}
 	else
 	{
 		m_keyNormal->setVisibility(true);
 		m_keyPressed->setVisibility(false);
+		if (m_controllerType == L"Keyboard")
+		{
+			m_keyTextNormal->setVisibility(false);
+			m_keyTextPressed->setVisibility(true);
+		}
 	}
 }

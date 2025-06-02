@@ -18,13 +18,6 @@ private:
 	//smoother layout and movement of UI
 	std::shared_ptr<UIGroup> m_UIRoot;
 
-	//For size testing only atm
-	enum { 
-		LARGE = 2, //90, 90
-		MEDIUM = 1, //65, 65
-		SMALL = 0 //40, 40
-	};
-
 	//KEYBOARD ONLY
 	const float m_keyFontSize = 14.0f;
 	std::shared_ptr<Text> m_keyTextNormal;
@@ -39,6 +32,7 @@ private:
 	std::shared_ptr<SVGLoader> m_keyPressed;
 
 	//Controls::ControllerType m_controller;
+	std::wstring m_controllerType;
 	Controls::ControlFunction m_function;
 
 
@@ -48,12 +42,19 @@ private:
 	keyInfo findPlaystationIcon(keyInfo& key, std::wstring binding);		//We do not have any icons for this yet
 	keyInfo findSwitchIcon(keyInfo& key, std::wstring binding);			//We do not have any icons for this yet
 
+	void setKey(Controls::ControlFunction function);
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
-	keyIcon(GridPosition position = GridPosition()) noexcept;
+	keyIcon(GridPosition position, Controls::ControlFunction function) noexcept;
 	virtual ~keyIcon() = default;
 
-	void setKey(float2 position, Controls::ControlFunction function);
+	//For size testing only atm
+	enum ButtonSize {
+		LARGE = 3, //90, 90 for square shapes, 100, 100 for circle
+		MEDIUM = 2, //65, 65
+		SMALL = 1, //40, 40
+		DEFAULT = 0	//file svg size, good for keybinds
+	};
 	void updateKey();
 };
 
