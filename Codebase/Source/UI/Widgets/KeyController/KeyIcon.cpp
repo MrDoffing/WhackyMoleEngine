@@ -149,20 +149,20 @@ keyInfo keyIcon::findKeyboardIcon(keyInfo& key, std::wstring binding)
 	//Enter
 	else if (binding == L"Enter")
 	{
-		key.normalSize = float2(140.5f, 202.8f);
-		key.pressedSize = float2(151.3f, 90.1f);
+		key.normalSize = float2(100.0f, 110.0f);
+		key.pressedSize = float2(100.0f, 105.0f);
 	}
 	else if (binding == L"Back")
 	{
-		key.normalSize = float2(153.8f, 97.7f);
-		key.pressedSize = float2(151.3f, 90.1f);
+		key.normalSize = float2(175.0f, 90.0f);
+		key.pressedSize = float2(175.0f, 85.0f);
 	}
 	else if (binding == L"Left Shift" || binding == L"Right Shift")
 	{
 		key.normalFilepath = L"Keyboard_Shift_Normal.svg";
 		key.pressedFilepath = L"Keyboard_Shift_Pressed.svg";
-		key.normalSize = float2(153.8f, 97.7f);
-		key.pressedSize = float2(151.3f, 90.1f);
+		key.normalSize = float2(175.0f, 90.0f);
+		key.pressedSize = float2(175.0f, 85.0f);
 	}
 	//Long key
 	else if (binding == L"Tab" ||
@@ -176,8 +176,8 @@ keyInfo keyIcon::findKeyboardIcon(keyInfo& key, std::wstring binding)
 		m_keyTextPressed->setText(binding);
 		key.normalFilepath = L"Keyboard_KeyLong_Normal.svg";
 		key.pressedFilepath = L"Keyboard_KeyLong_Pressed.svg";
-		key.normalSize = float2(153.8f, 97.7f);
-		key.pressedSize = float2(151.3f, 90.1f);
+		key.normalSize = float2(175.0f, 90.0f);
+		key.pressedSize = float2(175.0f, 85.0f);
 	}
 	//Short key
 	else
