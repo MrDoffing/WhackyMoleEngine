@@ -42,11 +42,12 @@ keyInfo keyIcon::findXboxIcon(keyInfo& key, std::wstring binding)
 	}
 	else if (binding == L"LS" || binding == L"RS")
 	{
-		key.normalSize = float2(153.8f, 97.7f);
-		key.pressedSize = float2(153.8f, 97.7f);
+		key.normalSize = float2(100.0f, 100.0f);
+		key.pressedSize = float2(100.0f, 100.0f);
 	}
 	else 
 	{
+		//Start, view
 		key = setErrorIcon(key);
 	}
 
@@ -55,14 +56,102 @@ keyInfo keyIcon::findXboxIcon(keyInfo& key, std::wstring binding)
 
 keyInfo keyIcon::findPlaystationIcon(keyInfo& key, std::wstring binding)
 {
-	//TODO:
-	return setErrorIcon(key);
+	//Do not change the float2 coords to change size, they reflect the dimensions of the image
+	key.normalFilepath = L"Playstation_" + binding + L"_Normal.svg";
+	key.pressedFilepath = L"Playstation_" + binding + L"_Pressed.svg";
+
+	if (binding == L"X" || binding == L"Circle" || binding == L"Square" || binding == L"Triangle")
+	{
+		key.normalSize = float2(100.0f, 110.0f);
+		key.pressedSize = float2(100.0f, 100.0f);
+	}
+	else if (binding == L"D-left" || binding == L"D-right")
+	{
+		key.normalSize = float2(115.0f, 110.0f);
+		key.pressedSize = float2(111.5f, 110.0f);
+	}
+	else if (binding == L"D-up")
+	{
+		key.normalSize = float2(110.0f, 115.0f);
+		key.pressedSize = float2(110.0f, 111.5f);
+	}
+	else if (binding == L"D-down")
+	{
+		key.normalSize = float2(110.0f, 110.0f);
+		key.pressedSize = key.normalSize;
+	}
+	else if (binding == L"L1" || binding == L"R1")
+	{
+		key.normalSize = float2(153.8f, 97.7f);
+		key.pressedSize = float2(151.3f, 90.1f);
+	}
+	else if (binding == L"L2" || binding == L"R2")
+	{
+		key.normalSize = float2(153.8f, 97.7f);
+		key.pressedSize = float2(151.3f, 90.1f);
+	}
+	else if (binding == L"L3" || binding == L"R3")
+	{
+		key.normalSize = float2(100.0f, 100.0f);
+		key.pressedSize = float2(100.0f, 100.0f);
+	}
+	else
+	{
+		//options, share
+		key = setErrorIcon(key);
+	}
+
+	return key;
 }
 
 keyInfo keyIcon::findSwitchIcon(keyInfo& key, std::wstring binding)
 {
-	//TODO:
-	return setErrorIcon(key);
+	//Do not change the float2 coords to change size, they reflect the dimensions of the image
+	key.normalFilepath = L"Switch_" + binding + L"_Normal.svg";
+	key.pressedFilepath = L"Switch_" + binding + L"_Pressed.svg";
+
+	if (binding == L"A" || binding == L"B" || binding == L"X" || binding == L"Y")
+	{
+		key.normalSize = float2(100.0f, 110.0f);
+		key.pressedSize = float2(100.0f, 100.0f);
+	}
+	else if (binding == L"D-left" || binding == L"D-right")
+	{
+		key.normalSize = float2(115.0f, 110.0f);
+		key.pressedSize = float2(111.5f, 110.0f);
+	}
+	else if (binding == L"D-up")
+	{
+		key.normalSize = float2(110.0f, 115.0f);
+		key.pressedSize = float2(110.0f, 111.5f);
+	}
+	else if (binding == L"D-down")
+	{
+		key.normalSize = float2(110.0f, 110.0f);
+		key.pressedSize = key.normalSize;
+	}
+	else if (binding == L"L" || binding == L"R")
+	{
+		key.normalSize = float2(153.8f, 97.7f);
+		key.pressedSize = float2(151.3f, 90.1f);
+	}
+	else if (binding == L"ZL" || binding == L"ZR")
+	{
+		key.normalSize = float2(153.8f, 97.7f);
+		key.pressedSize = float2(151.3f, 90.1f);
+	}
+	else if (binding == L"LS" || binding == L"RS")
+	{
+		key.normalSize = float2(100.0f, 100.0f);
+		key.pressedSize = float2(100.0f, 100.0f);
+	}
+	else
+	{
+		//plus, minus
+		key = setErrorIcon(key);
+	}
+
+	return key;
 }
 
 void keyIcon::draw(const D2D1::Matrix3x2F& transform)
