@@ -47,10 +47,7 @@ keyInfo keyIcon::findXboxIcon(keyInfo& key, std::wstring binding)
 	}
 	else 
 	{
-		key.normalFilepath = L"NA_NA.svg";
-		key.pressedFilepath = key.normalFilepath;
-		key.normalSize = float2(100.0f, 100.0f);
-		key.pressedSize = key.normalSize;
+		key = setErrorIcon(key);
 	}
 
 	return key;
@@ -59,23 +56,13 @@ keyInfo keyIcon::findXboxIcon(keyInfo& key, std::wstring binding)
 keyInfo keyIcon::findPlaystationIcon(keyInfo& key, std::wstring binding)
 {
 	//TODO:
-	key.normalFilepath = L"NA_NA.svg";
-	key.pressedFilepath = key.normalFilepath;
-	key.normalSize = float2(100.0f, 100.0f);
-	key.pressedSize = key.normalSize;
-
-	return key;
+	return setErrorIcon(key);
 }
 
 keyInfo keyIcon::findSwitchIcon(keyInfo& key, std::wstring binding)
 {
 	//TODO:
-	key.normalFilepath = L"NA_NA.svg";
-	key.pressedFilepath = key.normalFilepath;
-	key.normalSize = float2(100.0f, 100.0f);
-	key.pressedSize = key.normalSize;
-
-	return key;
+	return setErrorIcon(key);
 }
 
 void keyIcon::draw(const D2D1::Matrix3x2F& transform)
@@ -117,12 +104,24 @@ float2 keyIcon::calcuateSize(keyIcon::ButtonSize size, float2 currentSize, float
 		}
 	}
 
+
 	float ratio = currentSize.x / currentSize.y;
 	float test = 1.0f;
 	newSize.y = maxSize - (diffNormalPressed * ratio);
 	newSize.x = ratio * (maxSize - (diffNormalPressed * ratio));
 
 	return newSize;
+}
+
+//Gets called when we either cant find an icon, or icon does not exist
+keyInfo keyIcon::setErrorIcon(keyInfo& key)
+{
+	key.normalFilepath = L"NA_NA.svg";
+	key.pressedFilepath = key.normalFilepath;
+	key.normalSize = float2(50.0f, 50.0f);
+	key.pressedSize = key.normalSize;
+
+	return key;
 }
 
 keyInfo keyIcon::findMouseIcon(keyInfo& key, std::wstring binding)
@@ -144,8 +143,8 @@ keyInfo keyIcon::findKeyboardIcon(keyInfo& key, std::wstring binding)
 
 	if (binding == L"Space")
 	{
-		key.normalSize = float2(275.1f, 100.0f);
-		key.pressedSize = float2(275.1f, 95.1f);
+		key.normalSize = float2(250.0f, 90.0f);
+		key.pressedSize = float2(250.0f, 85.0f);
 	}
 	//Enter
 	else if (binding == L"Enter")
@@ -187,8 +186,8 @@ keyInfo keyIcon::findKeyboardIcon(keyInfo& key, std::wstring binding)
 		m_keyTextPressed->setText(binding);
 		key.normalFilepath = L"Keyboard_Key_Normal.svg";
 		key.pressedFilepath = L"Keyboard_Key_Pressed.svg";
-		key.normalSize = float2(90.0f, 100.0f);
-		key.pressedSize = float2(90.0f, 95.0f);
+		key.normalSize = float2(80.0f, 90.0f);
+		key.pressedSize = float2(80.0f, 85.0f);
 	}
 	return key;
 }
@@ -244,14 +243,18 @@ keyIcon::keyIcon(float2 position, keyIcon::ButtonSize size, Controls::ControlFun
 void keyIcon::setKey()
 {
 	//check controller type and keybinding to read the correct file
-	if (m_controllerType == L"" || m_controllerType != Controls::getControllerType(m_function))
-	{
-		m_controllerType = Controls::getControllerType(m_function);
-		std::wstring binding = Controls::getBinding(m_function);
-		keyInfo key;
+	m_controllerType = Controls::getControllerType(m_function);
+	std::wstring binding = Controls::getBinding(m_function);
+	keyInfo key;
 
 		//because different keys have different shapes, we need to adjust based on the key icon
-		if (m_controllerType == L"Keyboard")
+		if (m_controllerType == L"NA" || binding == L"NA") {
+			key.normalFilepath = L"NA_NA.svg";
+			key.pressedFilepath = key.normalFilepath;
+			key.normalSize = float2(50.0f, 50.0f);
+			key.pressedSize = key.normalSize;
+		}
+		else if (m_controllerType == L"Keyboard")
 			key = findKeyboardIcon(key, Controls::getBinding(m_function));
 		else if (m_controllerType == L"Mouse")
 			key = findMouseIcon(key, Controls::getBinding(m_function));
@@ -265,27 +268,37 @@ void keyIcon::setKey()
 		{
 			key.normalFilepath = L"NA_NA.svg";
 			key.pressedFilepath = key.normalFilepath;
-			key.normalSize = float2(100.0f, 100.0f);
+			key.normalSize = float2(50.0f, 50.0f);
 			key.pressedSize = key.normalSize;
 		}
+
+		std::wstring test = m_keyNormal->getFile();
+
+		//float diff = key.normalSize.y - key.pressedSize.y;
+		//key.normalSize = calcuateSize(m_size, key.normalSize, 0.0f);
 		float diff = key.normalSize.y - key.pressedSize.y;
-		key.normalSize = calcuateSize(m_size, key.normalSize, 0.0f);
-		key.pressedSize = calcuateSize(m_size, key.pressedSize, diff);
+		//key.pressedSize = calcuateSize(m_size, key.pressedSize, 0.0f);
+
 
 		//because of the "pushdown" visual the icons have to be alligned at the bottom.
-		m_keyNormal->load(key.normalFilepath);
-		m_keyPressed->load(key.pressedFilepath);
 
-		m_keyNormal->setGridPosition(GridPosition(m_position, key.normalSize, HorAlign::Center, VerAlign::Bottom));
-		m_keyPressed->setGridPosition(GridPosition(m_position, key.pressedSize, HorAlign::Center, VerAlign::Bottom));
-		m_keyTextNormal->setGridPosition(GridPosition(m_position, key.normalSize, HorAlign::Center, VerAlign::Bottom));
-		m_keyTextNormal->setGridPosition(GridPosition(m_position, key.pressedSize, HorAlign::Center, VerAlign::Bottom));
-	}
+		//if (m_keyNormal->getFile() != key.normalFilepath) {
+			m_keyNormal->load(key.normalFilepath);
+			m_keyPressed->load(key.pressedFilepath);
+
+			test = m_keyNormal->getFile();
+
+			m_keyNormal->setGridPosition(GridPosition(m_position, key.normalSize, HorAlign::Center, VerAlign::Bottom));
+			m_keyPressed->setGridPosition(GridPosition(m_position, key.pressedSize, HorAlign::Center, VerAlign::Bottom));
+			m_keyTextNormal->setGridPosition(GridPosition(m_position, key.normalSize, HorAlign::Center, VerAlign::Bottom));
+			m_keyTextPressed->setGridPosition(GridPosition(m_position, key.pressedSize, HorAlign::Center, VerAlign::Bottom));
+		//}
 
 }
 
 void keyIcon::updateKey()
 {
+	//m_controllerType = Controls::getControllerType(m_function);
 	setKey();
 
 	//pos.y = SmoothInterpolate(pos.y, desiredYPos, 8.f, dt);

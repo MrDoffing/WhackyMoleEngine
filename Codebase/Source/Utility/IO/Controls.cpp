@@ -169,7 +169,7 @@ void Controls::setUsingGamePad(bool value)
 
 std::wstring Controls::getControllerType(ControlFunction function)
 {
-	std::wstring controllerType = L"N/A";
+	std::wstring controllerType = L"NA";
 
 	GP* gp = GP::getInstance();
 	if (m_this.m_usingGamePad)
@@ -183,9 +183,9 @@ std::wstring Controls::getControllerType(ControlFunction function)
 	}
 	else
 	{
-		if (m_this.m_bindings[function].m_keyboardKey == DirectX::Keyboard::Keys(-1) && m_this.m_bindings[function].m_mouseButton != -1)
+		if (m_this.m_bindings[function].m_mouseButton != IO::MouseButton(-1))
 			controllerType = L"Mouse";
-		else if (m_this.m_bindings[function].m_keyboardKey != DirectX::Keyboard::Keys(-1) && m_this.m_bindings[function].m_mouseButton == -1)
+		else if (m_this.m_bindings[function].m_keyboardKey != DirectX::Keyboard::Keys(-1))
 			controllerType = L"Keyboard";
 	}
 
@@ -194,7 +194,7 @@ std::wstring Controls::getControllerType(ControlFunction function)
 
 std::wstring Controls::getBinding(ControlFunction function)
 {
-	std::wstring keyBinding = L"N/A";
+	std::wstring keyBinding = L"NA";
 
 	GP* gp = GP::getInstance();
 
@@ -202,7 +202,7 @@ std::wstring Controls::getBinding(ControlFunction function)
 	{
 		// Find the right string depending on function and current controller type
 		if (m_this.m_bindings[function].m_gamePadButton == GamePadButton::EMPTY)
-			keyBinding = L"N/A";
+			keyBinding = L"NA";
 		else if (gp->getControllerType() == ControllerType::XBOX)
 			keyBinding = m_this.m_xboxButtons[m_this.m_bindings[function].m_gamePadButton];
 		else if ((gp->getControllerType() == ControllerType::DS4) || (gp->getControllerType() == ControllerType::DS5))
@@ -213,14 +213,14 @@ std::wstring Controls::getBinding(ControlFunction function)
 	else
 	{
 		// Find the right string depending on function and whether keyboard, mouse or both are used
-		if (m_this.m_bindings[function].m_keyboardKey == DirectX::Keyboard::Keys(-1) && m_this.m_bindings[function].m_mouseButton == -1)
-			keyBinding = L"[N/A]";
-		else if (m_this.m_bindings[function].m_keyboardKey == DirectX::Keyboard::Keys(-1) && m_this.m_bindings[function].m_mouseButton != -1)
+		if (m_this.m_bindings[function].m_keyboardKey == DirectX::Keyboard::Keys(-1) && m_this.m_bindings[function].m_mouseButton == IO::MouseButton(-1))
+			keyBinding = L"NA";
+		else if (m_this.m_bindings[function].m_mouseButton != IO::MouseButton(-1))
 			keyBinding = m_this.m_mouseButtons[m_this.m_bindings[function].m_mouseButton];
-		else if (m_this.m_bindings[function].m_keyboardKey != DirectX::Keyboard::Keys(-1) && m_this.m_bindings[function].m_mouseButton == -1)
+		else if (m_this.m_bindings[function].m_keyboardKey != DirectX::Keyboard::Keys(-1))
 			keyBinding = m_this.m_keyboardKeys[m_this.m_bindings[function].m_keyboardKey];
-		else
-			keyBinding = m_this.m_keyboardKeys[m_this.m_bindings[function].m_keyboardKey] + L" or " + m_this.m_mouseButtons[m_this.m_bindings[function].m_mouseButton];
+		//else
+			//keyBinding = m_this.m_keyboardKeys[m_this.m_bindings[function].m_keyboardKey] + L" or " + m_this.m_mouseButtons[m_this.m_bindings[function].m_mouseButton];
 	}
 
 	return keyBinding;

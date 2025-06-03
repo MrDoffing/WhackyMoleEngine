@@ -27,13 +27,9 @@ private:
 	std::shared_ptr<UIGroup> m_UIRoot;
 
 	//KEYBOARD ONLY
-	const float m_keyFontSize = 14.0f;
+	const float m_keyFontSize = 72.0f;
 	std::shared_ptr<Text> m_keyTextNormal;
 	std::shared_ptr<Text> m_keyTextPressed;
-
-	//MOUSE
-	const float2 m_MouseNormal = float2(153.8f, 97.7f);
-	const float2 m_MousePressed = float2(151.3f, 90.1f);
 
 	//Base
 	std::shared_ptr<SVGLoader> m_keyNormal;
@@ -45,7 +41,7 @@ private:
 	keyIcon::ButtonSize m_size;
 	float2 m_position;
 
-
+	keyInfo setErrorIcon(keyInfo& key);
 	keyInfo findMouseIcon(keyInfo &key, std::wstring binding);
 	keyInfo findKeyboardIcon(keyInfo& key, std::wstring binding);
 	keyInfo findXboxIcon(keyInfo& key, std::wstring binding);
