@@ -71,15 +71,15 @@ keyInfo keyIcon::findPlaystationIcon(keyInfo& key, std::wstring binding)
 		key.normalSize = float2(115.0f, 115.0f);
 		key.pressedSize = float2(115.0f, 117.5f);
 	}
-	else if (binding == L"L1" || binding == L"R1") //TODO
+	else if (binding == L"L1" || binding == L"R1")
 	{
-		key.normalSize = float2(153.8f, 97.7f);
-		key.pressedSize = float2(151.3f, 90.1f);
+		key.normalSize = float2(100.0f, 100.0f);
+		key.pressedSize = float2(100.0f, 95.0f);
 	}
-	else if (binding == L"L2" || binding == L"R2") //TODO
+	else if (binding == L"L2" || binding == L"R2")
 	{
-		key.normalSize = float2(153.8f, 97.7f);
-		key.pressedSize = float2(151.3f, 90.1f);
+		key.normalSize = float2(110.0f, 105.0f);
+		key.normalSize = float2(110.0f, 100.0f);
 	}
 	else if (binding == L"L3" || binding == L"R3")
 	{
