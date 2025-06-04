@@ -10,7 +10,7 @@ keyInfo keyIcon::findXboxIcon(keyInfo& key, std::wstring binding)
 	key.normalFilepath = L"Xbox_" + binding + L"_Normal.svg";
 	key.pressedFilepath = L"Xbox_" + binding + L"_Pressed.svg";
 
-	if (binding == L"A" || binding == L"B" || binding == L"X" || binding == L"Y")
+	if (binding == L"A" || binding == L"B" || binding == L"X" || binding == L"Y" || binding == L"Start" || binding == L"View")
 	{
 		key.normalSize = float2(95.0f, 100.0f);
 		key.pressedSize = float2(95.0f, 95.0f);
@@ -30,10 +30,10 @@ keyInfo keyIcon::findXboxIcon(keyInfo& key, std::wstring binding)
 		key.normalSize = float2(150.0f, 90.0f);
 		key.pressedSize = float2(150.0f, 83.0f);
 	}
-	else if (binding == L"LT" || binding == L"RT") //TODO
+	else if (binding == L"LT" || binding == L"RT")
 	{
-		key.normalSize = float2(153.8f, 97.7f);
-		key.pressedSize = float2(151.3f, 90.1f);
+		key.normalSize = float2(110.0f, 105.0f);
+		key.pressedSize = float2(110.0f, 100.0f);
 	}
 	else if (binding == L"LS" || binding == L"RS")
 	{
@@ -79,17 +79,20 @@ keyInfo keyIcon::findPlaystationIcon(keyInfo& key, std::wstring binding)
 	else if (binding == L"L2" || binding == L"R2")
 	{
 		key.normalSize = float2(110.0f, 105.0f);
-		key.normalSize = float2(110.0f, 100.0f);
+		key.pressedSize = float2(110.0f, 100.0f);
 	}
 	else if (binding == L"L3" || binding == L"R3")
 	{
 		key.normalSize = float2(100.0f, 100.0f);
 		key.pressedSize = float2(100.0f, 100.0f);
 	}
+	else if (binding == L"Options" || binding == L"Share")
+	{
+		key.normalSize = float2(60.0f, 100.0f);
+		key.pressedSize = float2(60.0f, 95.0f);
+	}
 	else
 	{
-		//TODO
-		//options, share
 		key = setErrorIcon(key);
 	}
 
