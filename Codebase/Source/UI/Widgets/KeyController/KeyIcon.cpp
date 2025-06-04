@@ -15,27 +15,22 @@ keyInfo keyIcon::findXboxIcon(keyInfo& key, std::wstring binding)
 		key.normalSize = float2(95.0f, 100.0f);
 		key.pressedSize = float2(95.0f, 95.0f);
 	}
-	else if (binding == L"D-left" || binding == L"D-right")
+	else if (binding == L"D-left" || binding == L"D-right" || binding == L"D-down")
 	{
-		key.normalSize = float2(115.0f, 110.0f);
-		key.pressedSize = float2(111.5f, 110.0f);
+		key.normalSize = float2(115.0f, 120.0f);
+		key.pressedSize = float2(115.0f, 120.0f);
 	}
 	else if (binding == L"D-up")
 	{
-		key.normalSize = float2(110.0f, 115.0f);
-		key.pressedSize = float2(110.0f, 111.5f);
-	}
-	else if (binding == L"D-down")
-	{
-		key.normalSize = float2(110.0f, 110.0f);
-		key.pressedSize = key.normalSize;
+		key.normalSize = float2(115.0f, 115.0f);
+		key.pressedSize = float2(115.0f, 117.5f);
 	}
 	else if (binding == L"LB" || binding == L"RB")
 	{
-		key.normalSize = float2(153.8f, 97.7f);
-		key.pressedSize = float2(151.3f, 90.1f);
+		key.normalSize = float2(150.0f, 90.0f);
+		key.pressedSize = float2(150.0f, 83.0f);
 	}
-	else if (binding == L"LT" || binding == L"RT")
+	else if (binding == L"LT" || binding == L"RT") //TODO
 	{
 		key.normalSize = float2(153.8f, 97.7f);
 		key.pressedSize = float2(151.3f, 90.1f);
@@ -47,6 +42,7 @@ keyInfo keyIcon::findXboxIcon(keyInfo& key, std::wstring binding)
 	}
 	else 
 	{
+		//TODO
 		//Start, view
 		key = setErrorIcon(key);
 	}
@@ -65,27 +61,22 @@ keyInfo keyIcon::findPlaystationIcon(keyInfo& key, std::wstring binding)
 		key.normalSize = float2(95.0f, 100.0f);
 		key.pressedSize = float2(95.0f, 95.0f);
 	}
-	else if (binding == L"D-left" || binding == L"D-right")
+	else if (binding == L"D-left" || binding == L"D-right" || binding == L"D-down")
 	{
-		key.normalSize = float2(115.0f, 110.0f);
-		key.pressedSize = float2(111.5f, 110.0f);
+		key.normalSize = float2(115.0f, 120.0f);
+		key.pressedSize = float2(115.0f, 120.0f);
 	}
 	else if (binding == L"D-up")
 	{
-		key.normalSize = float2(110.0f, 115.0f);
-		key.pressedSize = float2(110.0f, 111.5f);
+		key.normalSize = float2(115.0f, 115.0f);
+		key.pressedSize = float2(115.0f, 117.5f);
 	}
-	else if (binding == L"D-down")
-	{
-		key.normalSize = float2(110.0f, 110.0f);
-		key.pressedSize = key.normalSize;
-	}
-	else if (binding == L"L1" || binding == L"R1")
+	else if (binding == L"L1" || binding == L"R1") //TODO
 	{
 		key.normalSize = float2(153.8f, 97.7f);
 		key.pressedSize = float2(151.3f, 90.1f);
 	}
-	else if (binding == L"L2" || binding == L"R2")
+	else if (binding == L"L2" || binding == L"R2") //TODO
 	{
 		key.normalSize = float2(153.8f, 97.7f);
 		key.pressedSize = float2(151.3f, 90.1f);
@@ -97,6 +88,7 @@ keyInfo keyIcon::findPlaystationIcon(keyInfo& key, std::wstring binding)
 	}
 	else
 	{
+		//TODO
 		//options, share
 		key = setErrorIcon(key);
 	}
@@ -115,27 +107,22 @@ keyInfo keyIcon::findSwitchIcon(keyInfo& key, std::wstring binding)
 		key.normalSize = float2(95.0f, 100.0f);
 		key.pressedSize = float2(95.0f, 95.0f);
 	}
-	else if (binding == L"D-left" || binding == L"D-right")
+	else if (binding == L"D-left" || binding == L"D-right" || binding == L"D-down")
 	{
-		key.normalSize = float2(115.0f, 110.0f);
-		key.pressedSize = float2(111.5f, 110.0f);
+		key.normalSize = float2(115.0f, 120.0f);
+		key.pressedSize = float2(115.0f, 120.0f);
 	}
 	else if (binding == L"D-up")
 	{
-		key.normalSize = float2(110.0f, 115.0f);
-		key.pressedSize = float2(110.0f, 111.5f);
+		key.normalSize = float2(115.0f, 115.0f);
+		key.pressedSize = float2(115.0f, 117.5f);
 	}
-	else if (binding == L"D-down")
-	{
-		key.normalSize = float2(110.0f, 110.0f);
-		key.pressedSize = key.normalSize;
-	}
-	else if (binding == L"L" || binding == L"R")
+	else if (binding == L"L" || binding == L"R") //TODO
 	{
 		key.normalSize = float2(153.8f, 97.7f);
 		key.pressedSize = float2(151.3f, 90.1f);
 	}
-	else if (binding == L"ZL" || binding == L"ZR")
+	else if (binding == L"ZL" || binding == L"ZR") //TODO
 	{
 		key.normalSize = float2(153.8f, 97.7f);
 		key.pressedSize = float2(151.3f, 90.1f);
@@ -147,6 +134,7 @@ keyInfo keyIcon::findSwitchIcon(keyInfo& key, std::wstring binding)
 	}
 	else
 	{
+		//TODO
 		//plus, minus
 		key = setErrorIcon(key);
 	}
