@@ -134,10 +134,13 @@ void RemapUIState::update(double dt)
 	{
 		for (int i = 0; i < m_remapButtons.size(); i++)
 		{
-			m_remapButtons.at(i).m_keyboardButton->setText(Controls::getKeyboardString(m_remapButtons.at(i).m_function));
+			//m_remapButtons.at(i).m_keyboardButton->setText(Controls::getKeyboardString(m_remapButtons.at(i).m_function));
 			m_remapButtons.at(i).m_keyboardIcon->updateKey();
-			m_remapButtons.at(i).m_mouseButton->setText(Controls::getMouseString(m_remapButtons.at(i).m_function));
-			m_remapButtons.at(i).m_gamepadButton->setText(Controls::getGamePadString(m_remapButtons.at(i).m_function));
+			//m_remapButtons.at(i).m_mouseButton->setText(Controls::getMouseString(m_remapButtons.at(i).m_function));
+			m_remapButtons.at(i).m_MouseIcon->updateKey();
+			//m_remapButtons.at(i).m_gamepadButton->setText(Controls::getGamePadString(m_remapButtons.at(i).m_function));
+			m_remapButtons.at(i).m_gamepadIcon->updateKey();
+
 
 			if (m_remapButtons.at(i).m_keyboardButton->checkMouseClick())
 			{
@@ -187,7 +190,9 @@ void RemapUIState::drawUI()
 		m_remapButtons.at(i).m_keyboardButton->render();
 		m_remapButtons.at(i).m_keyboardIcon->render();
 		m_remapButtons.at(i).m_mouseButton->render();
+		m_remapButtons.at(i).m_MouseIcon->render();
 		m_remapButtons.at(i).m_gamepadButton->render();
+		m_remapButtons.at(i).m_gamepadIcon->render();
 		m_remapButtons.at(i).m_text->render();
 	}
 

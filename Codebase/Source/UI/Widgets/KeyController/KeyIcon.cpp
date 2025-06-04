@@ -255,10 +255,10 @@ keyInfo keyIcon::findKeyboardIcon(keyInfo& key, std::wstring binding)
 keyIcon::keyIcon(float2 position, keyIcon::ButtonSize size, Controls::ControlFunction function, keyIcon::ControllerType type) noexcept
 {
 	m_UIRoot = std::make_shared<UIGroup>();
-	//UINode::addChild(m_UIRoot);
+	UINode::addChild(m_UIRoot);
 
 	m_controllerType = L"";
-	m_type = type;
+	m_controller = type;
 	m_position = position;
 	m_size = size;
 	m_function = function;
@@ -303,17 +303,17 @@ keyIcon::keyIcon(float2 position, keyIcon::ButtonSize size, Controls::ControlFun
 void keyIcon::setKey()
 {
 	//check controller type and keybinding to read the correct file
-	if (m_type == keyIcon::ControllerType::DYNAMIC) 
+	if (m_controller == keyIcon::ControllerType::DYNAMIC)
 		m_controllerType = Controls::getControllerType(m_function);
-	else if (m_type == keyIcon::ControllerType::KEYBOARD)
+	else if (m_controller == keyIcon::ControllerType::KEYBOARD)
 		m_controllerType = L"Keyboard";
-	else if (m_type == keyIcon::ControllerType::MOUSE)
+	else if (m_controller == keyIcon::ControllerType::MOUSE)
 		m_controllerType = L"Mouse";
-	else if (m_type == keyIcon::ControllerType::XBOX)
+	else if (m_controller == keyIcon::ControllerType::XBOX)
 		m_controllerType = L"Xbox";
-	else if (m_type == keyIcon::ControllerType::PLAYSTATION)
+	else if (m_controller == keyIcon::ControllerType::PLAYSTATION)
 		m_controllerType = L"Playstation";
-	else if (m_type == keyIcon::ControllerType::SWITCH)
+	else if (m_controller == keyIcon::ControllerType::SWITCH)
 		m_controllerType = L"Switch";
 	else
 		m_controllerType = L"NA";
@@ -374,7 +374,7 @@ void keyIcon::setKey()
 	m_keyTextNormal->setFontSize(calcuateSize(m_size, m_keyFontSize));
 	m_keyTextPressed->setFontSize(calcuateSize(m_size, m_keyFontSize));
 		//}
-
+	//ErrorLogger::logError("(SVGLoader::loadSVG) Failed creating an svg document!", hr);
 }
 
 void keyIcon::updateKey()

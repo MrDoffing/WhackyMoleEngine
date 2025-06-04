@@ -46,7 +46,7 @@ private:
 	//Controls::ControllerType m_controller;
 	std::wstring m_controllerType;
 	Controls::ControlFunction m_function;
-	keyIcon::ControllerType m_type;
+	keyIcon::ControllerType m_controller;
 	keyIcon::ButtonSize m_size;
 	float2 m_position;
 
