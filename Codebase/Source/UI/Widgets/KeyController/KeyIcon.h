@@ -15,12 +15,20 @@ struct keyInfo
 
 class keyIcon : public UIComponent {
 public:
-	//For size testing only atm
 	enum ButtonSize {
-		LARGE = 3, //90, 90 for square shapes, 100, 100 for circle
-		MEDIUM = 2, //65, 65
-		SMALL = 1, //40, 40
-		DEFAULT = 0	//file svg size, good for keybinds
+		LARGE = 3, 
+		MEDIUM = 2, 
+		SMALL = 1, 
+		DEFAULT = 0	
+	};
+
+	enum ControllerType {
+		XBOX = 5,
+		PLAYSTATION = 4,
+		SWITCH = 3,
+		KEYBOARD = 2,
+		MOUSE = 1,
+		DYNAMIC = 0
 	};
 private:
 	//smoother layout and movement of UI
@@ -38,6 +46,7 @@ private:
 	//Controls::ControllerType m_controller;
 	std::wstring m_controllerType;
 	Controls::ControlFunction m_function;
+	keyIcon::ControllerType m_type;
 	keyIcon::ButtonSize m_size;
 	float2 m_position;
 
@@ -50,9 +59,9 @@ private:
 
 	void setKey();
 	void draw(const D2D1::Matrix3x2F& transform) override;
-	float2 calcuateSize(keyIcon::ButtonSize size, float2 currentSize, float diffNormalPressed);
+	float calcuateSize(keyIcon::ButtonSize size, float current);
 public:
-	keyIcon(float2 position, keyIcon::ButtonSize size, Controls::ControlFunction function) noexcept;
+	keyIcon(float2 position, keyIcon::ButtonSize size, Controls::ControlFunction function, keyIcon::ControllerType type) noexcept;
 	virtual ~keyIcon() = default;
 	void updateKey();
 };

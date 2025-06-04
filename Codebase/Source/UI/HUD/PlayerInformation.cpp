@@ -75,9 +75,9 @@ PlayerInformation::PlayerInformation() noexcept
 	);
 	m_bombFuseText->setColor(UIPalette::V2::Red);
 
-	m_weaponSwitch = std::make_shared<keyIcon>(miniIconCoordinatesLeft, keyIcon::ButtonSize::SMALL, Controls::ControlFunction::INTERACT);
-	m_movementAbility = std::make_shared<keyIcon>(iconCoordinatesRight, keyIcon::ButtonSize::MEDIUM, Controls::ControlFunction::GRAPPLE);
-	m_weaponAbility = std::make_shared<keyIcon>(iconCoordinatesLeft, keyIcon::ButtonSize::MEDIUM, Controls::ControlFunction::PRIMARY);
+	m_weaponSwitch = std::make_shared<keyIcon>(miniIconCoordinatesLeft, keyIcon::ButtonSize::SMALL, Controls::ControlFunction::INTERACT, keyIcon::ControllerType::DYNAMIC);
+	m_movementAbility = std::make_shared<keyIcon>(iconCoordinatesRight, keyIcon::ButtonSize::MEDIUM, Controls::ControlFunction::GRAPPLE, keyIcon::ControllerType::DYNAMIC);
+	m_weaponAbility = std::make_shared<keyIcon>(iconCoordinatesLeft, keyIcon::ButtonSize::MEDIUM, Controls::ControlFunction::PRIMARY, keyIcon::ControllerType::DYNAMIC);
 
 	m_meleeMiniIcon->setVisibility(false);
 	m_explosionIcon->setVisibility(false);
