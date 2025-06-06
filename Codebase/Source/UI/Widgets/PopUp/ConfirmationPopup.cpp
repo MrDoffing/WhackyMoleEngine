@@ -77,6 +77,25 @@ ConfirmationPopup::ConfirmationPopup(std::wstring text, float2 size)
 
 
 
+void ConfirmationPopup::updateButtons(double dt)
+{
+	m_yesButton->updateInteraction(dt);
+	m_noButton->updateInteraction(dt);
+
+	if (m_yesButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT))
+		m_yesButton->setPressed(true);
+	else 
+		m_yesButton->setPressed(false);
+
+	if (m_noButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT))
+		m_noButton->setPressed(true);
+	else
+		m_noButton->setPressed(false);
+
+}
+
+
+
 void ConfirmationPopup::setText(std::wstring text)
 {
 	m_text->setText(text);
@@ -90,6 +109,18 @@ std::wstring ConfirmationPopup::getText() const
 void ConfirmationPopup::setTextFormat(std::shared_ptr<TextFormat> format)
 {
 	m_text->setFormat(format);
+}
+
+
+
+bool ConfirmationPopup::isYesButtonPressed() const
+{
+	return m_yesButton->isPressed();
+}
+
+bool ConfirmationPopup::isNoButtonPressed() const
+{
+	return m_noButton->isPressed();
 }
 
 

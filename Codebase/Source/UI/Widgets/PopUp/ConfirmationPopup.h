@@ -21,8 +21,13 @@ public:
 	ConfirmationPopup(std::wstring text, float2 size = float2(800.0f, 600.0f));
 	virtual ~ConfirmationPopup() = default;
 
+	void updateButtons(double dt);
+
 	void setText(std::wstring text);
 	std::wstring getText() const;
 	void setTextFormat(std::shared_ptr<TextFormat> format);
+
+	bool isYesButtonPressed() const;
+	bool isNoButtonPressed() const;
 };
 
