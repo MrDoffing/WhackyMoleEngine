@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "_UIWidgets.h"
 #include "UITextFormats.h"
+#include "GamePadHandler.h"
 #include "ConfirmationPopup.h"
 
 
@@ -79,19 +80,21 @@ ConfirmationPopup::ConfirmationPopup(std::wstring text, float2 size)
 
 void ConfirmationPopup::updateButtons(double dt)
 {
-	m_yesButton->updateInteraction(dt);
-	m_noButton->updateInteraction(dt);
+	if (isVisible())
+	{
+		m_yesButton->updateInteraction(dt);
+		m_noButton->updateInteraction(dt);
 
-	if (m_yesButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT))
-		m_yesButton->setPressed(true);
-	else 
-		m_yesButton->setPressed(false);
+		if ((m_yesButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) || GP::getInstance()->gamePadReleased(GamePadButton::A))
+			m_yesButton->setPressed(true);
+		else
+			m_yesButton->setPressed(false);
 
-	if (m_noButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT))
-		m_noButton->setPressed(true);
-	else
-		m_noButton->setPressed(false);
-
+		if ((m_noButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) || GP::getInstance()->gamePadReleased(GamePadButton::B))
+			m_noButton->setPressed(true);
+		else
+			m_noButton->setPressed(false);
+	}
 }
 
 
