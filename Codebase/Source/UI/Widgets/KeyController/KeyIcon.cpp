@@ -200,12 +200,14 @@ keyInfo keyIcon::findKeyboardIcon(keyInfo& key, std::wstring binding)
 	key.normalFilepath = L"Keyboard_" + binding + L"_Normal.svg";
 	key.pressedFilepath = L"Keyboard_" + binding + L"_Pressed.svg";
 
-	if (binding == L"Space")
+	if (binding == L"NA") {
+		key = setErrorIcon(key);
+	}
+	else if (binding == L"Space")
 	{
 		key.normalSize = float2(250.0f, 90.0f);
 		key.pressedSize = float2(250.0f, 85.0f);
 	}
-	//Enter
 	else if (binding == L"Enter")
 	{
 		key.normalSize = float2(100.0f, 110.0f);
@@ -252,13 +254,13 @@ keyInfo keyIcon::findKeyboardIcon(keyInfo& key, std::wstring binding)
 }
 
 //because of the unique ratio between all icons, size has to be calcuated, icons will always be HorAlign::Center, VerAlign::Bottom because of animation
-keyIcon::keyIcon(float2 position, keyIcon::ButtonSize size, Controls::ControlFunction function, keyIcon::ControllerType type) noexcept
+keyIcon::keyIcon(float2 position, keyIcon::ButtonSize size, Controls::ControlFunction function, ConsoleType type) noexcept
 {
 	m_UIRoot = std::make_shared<UIGroup>();
 	UINode::addChild(m_UIRoot);
 
 	m_controllerType = L"";
-	m_controller = type;
+	m_console = type;
 	m_position = position;
 	m_size = size;
 	m_function = function;
@@ -303,17 +305,17 @@ keyIcon::keyIcon(float2 position, keyIcon::ButtonSize size, Controls::ControlFun
 void keyIcon::setKey()
 {
 	//check controller type and keybinding to read the correct file
-	if (m_controller == keyIcon::ControllerType::DYNAMIC)
+	if (m_console == ConsoleType::DYNAMIC)
 		m_controllerType = Controls::getControllerType(m_function);
-	else if (m_controller == keyIcon::ControllerType::KEYBOARD)
+	else if (m_console == ConsoleType::KEYBOARD)
 		m_controllerType = L"Keyboard";
-	else if (m_controller == keyIcon::ControllerType::MOUSE)
+	else if (m_console == ConsoleType::MOUSE)
 		m_controllerType = L"Mouse";
-	else if (m_controller == keyIcon::ControllerType::XBOX)
+	else if (m_console == ConsoleType::XBOX)
 		m_controllerType = L"Xbox";
-	else if (m_controller == keyIcon::ControllerType::PLAYSTATION)
+	else if (m_console == ConsoleType::PLAYSTATION)
 		m_controllerType = L"Playstation";
-	else if (m_controller == keyIcon::ControllerType::SWITCH)
+	else if (m_console == ConsoleType::SWITCH)
 		m_controllerType = L"Switch";
 	else
 		m_controllerType = L"NA";
@@ -357,22 +359,23 @@ void keyIcon::setKey()
 	key.pressedSize.y = calcuateSize(m_size, key.pressedSize.y);
 
 
-		//because of the "pushdown" visual the icons have to be alligned at the bottom.
-
-
-		//all of this only needs to be called when we change controller, but it stops refreshing when I try an if statement :( 
+	//all of this only needs to be called when we change controller, but it stops refreshing when I try an if statement :( 
 		//if (m_keyNormal->getFile() != key.normalFilepath) {
 	m_keyNormal->load(key.normalFilepath);
 	m_keyPressed->load(key.pressedFilepath);
 
 	test = m_keyNormal->getFile();
 
+	//because of the "pushdown" visual the icons have to be alligned at the bottom.
 	m_keyNormal->setGridPosition(GridPosition(m_position, key.normalSize, HorAlign::Center, VerAlign::Bottom));
 	m_keyPressed->setGridPosition(GridPosition(m_position, key.pressedSize, HorAlign::Center, VerAlign::Bottom));
 	m_keyTextNormal->setGridPosition(GridPosition(m_position, key.normalSize, HorAlign::Center, VerAlign::Bottom));
 	m_keyTextPressed->setGridPosition(GridPosition(m_position, key.pressedSize, HorAlign::Center, VerAlign::Bottom));
 	m_keyTextNormal->setFontSize(calcuateSize(m_size, m_keyFontSize));
 	m_keyTextPressed->setFontSize(calcuateSize(m_size, m_keyFontSize));
+	//TEST
+	m_keyTextNormal->setFontSize(8.0f);
+	m_keyTextPressed->setFontSize(16.0f);
 		//}
 	//ErrorLogger::logError("(SVGLoader::loadSVG) Failed creating an svg document!", hr);
 }
@@ -383,33 +386,41 @@ void keyIcon::updateKey()
 	setKey();
 
 	//pos.y = SmoothInterpolate(pos.y, desiredYPos, 8.f, dt);
-	if (Controls::controlDown(m_function)) {
-		m_keyNormal->setVisibility(false);
-		m_keyPressed->setVisibility(true);
-		if (m_controllerType == L"Keyboard")
-		{
-			m_keyTextNormal->setVisibility(false);
-			m_keyTextPressed->setVisibility(true);
+
+	//Only play the press animation if the controller matches the input
+	if (m_console == DYNAMIC || m_controllerType == Controls::getControllerType(m_function)) {
+		if (Controls::controlDown(m_function)) {
+			m_keyNormal->setVisibility(false);
+			m_keyPressed->setVisibility(true);
+
+			//We only need to show text for keyboard
+			if (m_controllerType == L"Keyboard")
+			{
+				m_keyTextNormal->setVisibility(false);
+				m_keyTextPressed->setVisibility(true);
+			}
+			else
+			{
+				m_keyTextNormal->setVisibility(false);
+				m_keyTextPressed->setVisibility(false);
+			}
 		}
 		else
 		{
-			m_keyTextNormal->setVisibility(false);
-			m_keyTextPressed->setVisibility(false);
-		}
-	}
-	else
-	{
-		m_keyNormal->setVisibility(true);
-		m_keyPressed->setVisibility(false);
-		if (m_controllerType == L"Keyboard")
-		{
-			m_keyTextNormal->setVisibility(true);
-			m_keyTextPressed->setVisibility(false);
-		}
-		else
-		{
-			m_keyTextNormal->setVisibility(false);
-			m_keyTextPressed->setVisibility(false);
+			m_keyNormal->setVisibility(true);
+			m_keyPressed->setVisibility(false);
+
+			//We only need to show text for keyboard
+			if (m_controllerType == L"Keyboard")
+			{
+				m_keyTextNormal->setVisibility(true);
+				m_keyTextPressed->setVisibility(false);
+			}
+			else
+			{
+				m_keyTextNormal->setVisibility(false);
+				m_keyTextPressed->setVisibility(false);
+			}
 		}
 	}
 }

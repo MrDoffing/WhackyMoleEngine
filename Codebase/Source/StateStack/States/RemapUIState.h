@@ -23,9 +23,7 @@ private:
 
 		ControlEntry(std::wstring title, Controls::ControlFunction function, int entryNr)
 		{
-			std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 24.0f);
 			std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
-			buttonTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 			titleTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 			titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 
@@ -35,15 +33,16 @@ private:
 			//m_mouseButton = std::make_shared<Button>(GridPosition(GRID_X::X14, GRID_Y(5 + entryNr * 2), 140.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, Controls::getMouseString(function), 10.0f);
 			//m_gamepadButton = std::make_shared<Button>(GridPosition(GRID_X::X20, GRID_Y(5 + entryNr * 2), 140.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, Controls::getGamePadString(function), 10.0f);
 
-			m_keyboardButton = std::make_shared<Button>(GridPosition(keyboardPosition, float2(140.0f, 45.0f), HorAlign::Center, VerAlign::Bottom), buttonTextFormat, L"", 10.0f);
-			m_keyboardIcon = std::make_shared<keyIcon>(keyboardPosition, keyIcon::ButtonSize::LARGE, function, keyIcon::ControllerType::KEYBOARD);
+			m_keyboardButton = std::make_shared<Button>(GridPosition(keyboardPosition, float2(140.0f, 45.0f), HorAlign::Center, VerAlign::Bottom), titleTextFormat, L"", 10.0f);
+			ControllerType::
+			m_keyboardIcon = std::make_shared<keyIcon>(keyboardPosition, keyIcon::ButtonSize::LARGE, function, keyIcon::ControllerType::SWITCH);
 
 			float2 mousePosition = float2(keyboardPosition.x + 100.0f, keyboardPosition.y);
-			m_mouseButton = std::make_shared<Button>(GridPosition(mousePosition, float2(140.0f, 45.0f), HorAlign::Center, VerAlign::Bottom), buttonTextFormat, L"", 10.0f);
-			m_MouseIcon = std::make_shared<keyIcon>(mousePosition, keyIcon::ButtonSize::LARGE, function, keyIcon::ControllerType::MOUSE);
+			m_mouseButton = std::make_shared<Button>(GridPosition(mousePosition, float2(140.0f, 45.0f), HorAlign::Center, VerAlign::Bottom), titleTextFormat, L"", 10.0f);
+			m_MouseIcon = std::make_shared<keyIcon>(mousePosition, keyIcon::ButtonSize::LARGE, function, keyIcon::ControllerType::PLAYSTATION);
 
 			float2 GamepadPosition = float2(keyboardPosition.x + 200.0f, keyboardPosition.y);
-			m_gamepadButton = std::make_shared<Button>(GridPosition(GamepadPosition, float2(140.0f, 45.0f), HorAlign::Center, VerAlign::Bottom), buttonTextFormat, L"", 10.0f);
+			m_gamepadButton = std::make_shared<Button>(GridPosition(GamepadPosition, float2(140.0f, 45.0f), HorAlign::Center, VerAlign::Bottom), titleTextFormat, L"", 10.0f);
 			m_gamepadIcon = std::make_shared<keyIcon>(GamepadPosition, keyIcon::ButtonSize::LARGE, function, keyIcon::ControllerType::XBOX);
 
 			float2 TextPosition = float2(keyboardPosition.x - 100.0f, keyboardPosition.y);

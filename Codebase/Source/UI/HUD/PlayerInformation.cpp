@@ -76,8 +76,9 @@ PlayerInformation::PlayerInformation() noexcept
 	m_bombFuseText->setColor(UIPalette::V2::Red);
 
 	m_weaponSwitch = std::make_shared<keyIcon>(miniIconCoordinatesLeft, keyIcon::ButtonSize::SMALL, Controls::ControlFunction::INTERACT, keyIcon::ControllerType::DYNAMIC);
-	m_movementAbility = std::make_shared<keyIcon>(iconCoordinatesRight, keyIcon::ButtonSize::MEDIUM, Controls::ControlFunction::GRAPPLE, keyIcon::ControllerType::DYNAMIC);
-	m_weaponAbility = std::make_shared<keyIcon>(iconCoordinatesLeft, keyIcon::ButtonSize::MEDIUM, Controls::ControlFunction::PRIMARY, keyIcon::ControllerType::DYNAMIC);
+	m_movementAbility = std::make_shared<keyIcon>(iconCoordinatesRight, keyIcon::ButtonSize::SMALL, Controls::ControlFunction::GRAPPLE, keyIcon::ControllerType::DYNAMIC);
+	m_weaponAbility = std::make_shared<keyIcon>(iconCoordinatesLeft, keyIcon::ButtonSize::SMALL, Controls::ControlFunction::PRIMARY, keyIcon::ControllerType::DYNAMIC);
+	m_scannerAbility = std::make_shared<keyIcon>(float2::Zero, keyIcon::ButtonSize::SMALL, Controls::ControlFunction::PRIMARY, keyIcon::ControllerType::DYNAMIC);
 
 	m_meleeMiniIcon->setVisibility(false);
 	m_explosionIcon->setVisibility(false);
@@ -95,6 +96,7 @@ PlayerInformation::PlayerInformation() noexcept
 	m_background->addChild(m_weaponSwitch);
 	m_background->addChild(m_movementAbility);
 	m_background->addChild(m_weaponAbility);
+	m_background->addChild(m_scannerAbility);
 }
 
 void PlayerInformation::setMovementTool(MovementToolType tool)
@@ -219,4 +221,5 @@ void PlayerInformation::updatePlayerInformation(double dt)
 	m_weaponSwitch->updateKey();
 	m_movementAbility->updateKey();
 	m_weaponAbility->updateKey();
+	m_scannerAbility->updateKey();
 }

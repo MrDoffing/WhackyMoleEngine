@@ -15,6 +15,8 @@ private:
 		DirectX::Keyboard::Keys m_keyboardKey;
 		IO::MouseButton m_mouseButton;
 		GamePadButton m_gamePadButton;
+		PlaystaionButton m_playstaionButton;
+		SwitchButton m_switchButtom;
 	};
 
 public:
@@ -40,15 +42,27 @@ public:
 		NR_OF_CONTROLS
 	};
 
-	// mostly for UI, but could also be used to keep track of current input type
 	/*
-	enum ControllerType {
-		MOUSE,
-		KEYBOARD,
-		XBOX,
-		PLAYSTATION,
-		SWITCH
-	};*/
+	enum ControlFunction {
+		UP,
+		DOWN,
+		LEFT,
+		RIGHT,
+		JUMP,
+		PRIMARY,
+		SECONDARY,
+		SCANNER,
+		SPECIAL,
+		POWERUP,
+		INTERACT,
+		SCOREBOARD,
+		PAUSE,
+		SETTINGS,
+		CONFIRM,
+		BACK,
+		NR_OF_CONTROLS
+	};
+	*/
 
 	static DirectX::Keyboard::Keys getKeyboardBinding(ControlFunction function);
 	static IO::MouseButton getMouseBinding(ControlFunction function);
@@ -79,6 +93,11 @@ public:
 	static std::wstring getBinding(ControlFunction function);
 	static std::wstring getKeyboardString(ControlFunction function);
 	static std::wstring getMouseString(ControlFunction function);
+	static std::wstring getXboxString(ControlFunction function);
+	static std::wstring getPlaystationString(ControlFunction function);
+	static std::wstring getSwitchString(ControlFunction function);
+
+	//Should be more generic rather than just xbox
 	static std::wstring getGamePadString(ControlFunction function);
 
 	// Reset default bindings
@@ -92,7 +111,7 @@ private:
 	Function m_bindings[ControlFunction::NR_OF_CONTROLS];
 	bool m_usingGamePad = false;
 
-	// Lists describing all buttons on all controllers
+	// Lists describing all buttons on all controllers (if any name gets changed, the corresponding UI icon name also have to be changed)
 	std::wstring m_xboxButtons[GamePadButton::NR_OF_BUTTONS] = { L"A", L"B", L"X", L"Y", L"D-left", L"D-right", L"D-up", L"D-down", L"LB", L"RB", L"LT", L"RT", L"LS", L"RS", L"Start", L"View" };
 	std::wstring m_playstationButtons[GamePadButton::NR_OF_BUTTONS] = { L"X", L"Circle", L"Square", L"Triangle", L"D-left", L"D-right", L"D-up", L"D-down", L"L1", L"R1", L"L2", L"R2", L"L3", L"R3", L"Options", L"Share" };
 	std::wstring m_nintendoButtons[GamePadButton::NR_OF_BUTTONS] = { L"B", L"A", L"Y", L"X", L"D-left", L"D-right", L"D-up", L"D-down", L"L", L"R", L"ZL", L"ZR", L"LS", L"RS", L"Plus", L"Minus" };

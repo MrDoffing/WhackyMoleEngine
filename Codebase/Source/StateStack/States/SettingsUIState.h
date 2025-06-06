@@ -8,6 +8,11 @@ class SettingsUIState : public StateItem, public CommonMenuFoundation
 private:
 	enum Tab { VIDEO, AUDIO, CONTROLS };
 
+	//TEST
+	std::shared_ptr<Image> SettingsTest;
+	//TEST
+
+
 	std::unique_ptr<Text> m_title;
 
 	std::unique_ptr<Button> m_backButton;

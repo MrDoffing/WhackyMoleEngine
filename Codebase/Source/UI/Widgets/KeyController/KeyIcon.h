@@ -22,14 +22,6 @@ public:
 		DEFAULT = 0	
 	};
 
-	enum ControllerType {
-		XBOX = 5,
-		PLAYSTATION = 4,
-		SWITCH = 3,
-		KEYBOARD = 2,
-		MOUSE = 1,
-		DYNAMIC = 0
-	};
 private:
 	//smoother layout and movement of UI
 	std::shared_ptr<UIGroup> m_UIRoot;
@@ -46,7 +38,7 @@ private:
 	//Controls::ControllerType m_controller;
 	std::wstring m_controllerType;
 	Controls::ControlFunction m_function;
-	keyIcon::ControllerType m_controller;
+	ConsoleType m_console;
 	keyIcon::ButtonSize m_size;
 	float2 m_position;
 
@@ -61,7 +53,7 @@ private:
 	void draw(const D2D1::Matrix3x2F& transform) override;
 	float calcuateSize(keyIcon::ButtonSize size, float current);
 public:
-	keyIcon(float2 position, keyIcon::ButtonSize size, Controls::ControlFunction function, keyIcon::ControllerType type) noexcept;
+	keyIcon(float2 position, keyIcon::ButtonSize size, Controls::ControlFunction function, ConsoleType type) noexcept;
 	virtual ~keyIcon() = default;
 	void updateKey();
 };

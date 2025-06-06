@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "_UIWidgets.h"
 #include "Killfeed.h"
 
 D2D1_RECT_F Killfeed::calculatePosition(float width, float right, int row)
@@ -65,7 +66,7 @@ void Killfeed::addKill(KillFeedInput input)
 	std::replace(noSpaceMurder.begin(), noSpaceMurder.end(), ' ', '^');
 
 	// Create objects and place them out correctly based on the amount currently in the killfeed
-	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Lilita One", 24.0f);
+	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 24.0f);
 	textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	int row = (int)m_killfeed.size();
 

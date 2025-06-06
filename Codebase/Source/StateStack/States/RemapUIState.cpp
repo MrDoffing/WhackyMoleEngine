@@ -68,9 +68,9 @@ void RemapUIState::resetCurrentBindings()
 RemapUIState::RemapUIState() : StateItem("RemapUIState")
 {
 	//Create text formats
-	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	std::shared_ptr<TextFormat> promptTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 24.0f);
-	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 60.0f);
+	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	std::shared_ptr<TextFormat> promptTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 24.0f);
+	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 60.0f);
 
 	m_title = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 1000.0f, 150.0f, GRID_POSITION_TYPE::CENTER), mainTitleTextFormat, L"Controls");
 	m_keyboardTitle = std::make_unique<Text>(GridPosition(GRID_X::X8, GRID_Y::Y3, 1000.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"Keyboard");

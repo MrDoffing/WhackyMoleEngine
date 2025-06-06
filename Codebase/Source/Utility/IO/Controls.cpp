@@ -229,17 +229,41 @@ std::wstring Controls::getBinding(ControlFunction function)
 std::wstring Controls::getKeyboardString(ControlFunction function)
 {
 	if (m_this.m_bindings[function].m_keyboardKey == DirectX::Keyboard::Keys(-1))
-		return L"-";
+		return L"NA";
 	else
-		return L"[" + m_this.m_keyboardKeys[m_this.m_bindings[function].m_keyboardKey] + L"]";
+		return m_this.m_keyboardKeys[m_this.m_bindings[function].m_keyboardKey];
 }
 
 std::wstring Controls::getMouseString(ControlFunction function)
 {
 	if (m_this.m_bindings[function].m_mouseButton == -1)
-		return L"-";
+		return L"NA";
 	else
-		return L"[" + m_this.m_mouseButtons[m_this.m_bindings[function].m_mouseButton] + L"]";
+		return m_this.m_mouseButtons[m_this.m_bindings[function].m_mouseButton];
+}
+
+std::wstring Controls::getXboxString(ControlFunction function)
+{
+	if (m_this.m_bindings[function].m_mouseButton == -1)
+		return L"NA";
+	else
+		return m_this.m_mouseButtons[m_this.m_bindings[function].m_mouseButton];
+}
+
+std::wstring Controls::getPlaystationString(ControlFunction function)
+{
+	if (m_this.m_bindings[function].m_mouseButton == -1)
+		return L"NA";
+	else
+		return m_this.m_playstationButtons[m_this.m_bindings[function].m_mouseButton];
+}
+
+std::wstring Controls::getSwitchString(ControlFunction function)
+{
+	if (m_this.m_bindings[function].m_mouseButton == -1)
+		return L"NA";
+	else
+		return m_this.m_nintendoButtons[m_this.m_bindings[function].m_mouseButton];
 }
 
 std::wstring Controls::getGamePadString(ControlFunction function)
@@ -247,7 +271,7 @@ std::wstring Controls::getGamePadString(ControlFunction function)
 	GP* gp = GP::getInstance();
 
 	if (m_this.m_bindings[function].m_gamePadButton == GamePadButton::EMPTY)
-		return L"-";
+		return L"NA";
 	else if (gp->getControllerType() == ControllerType::XBOX)
 		return L"[" + m_this.m_xboxButtons[m_this.m_bindings[function].m_gamePadButton] + L"]";
 	else if ((gp->getControllerType() == ControllerType::DS4) || (gp->getControllerType() == ControllerType::DS5))
