@@ -218,13 +218,12 @@ void FbxLoader::getBones(FbxNode* node, Bone* parentBone, AnimatedModel& model)
 		return;
 	}
 	Bone* bone = nullptr;
-	if (node->GetNodeAttribute() && node->GetNodeAttribute()->GetAttributeType() && node->GetNodeAttribute()->GetAttributeType() == FbxNodeAttribute::eSkeleton)
+	if (node->GetNodeAttribute() && node->GetNodeAttribute()->GetAttributeType() == FbxNodeAttribute::eSkeleton)
 	{
 		//If rootbone found
 		fbxsdk::FbxSkeleton* skeleton = (fbxsdk::FbxSkeleton*)node;
 		if (skeleton->IsSkeletonRoot() && model.getRootBone() == nullptr)
 		{
-
 			std::shared_ptr<Bone> rootBone = std::make_shared<Bone>();
 			rootBone->setId((int)node->GetUniqueID());
 			rootBone->setIndex(model.getBoneCount());

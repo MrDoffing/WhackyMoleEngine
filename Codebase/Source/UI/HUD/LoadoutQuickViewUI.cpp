@@ -129,7 +129,7 @@ void LoadoutQuickViewUI::update(double dt)
 		float animFactor = 1.f - m_animTimer / m_animDuration;
 
 		std::function<float(float)> smoothInterpolation = [=](float x) {
-			return 1.f - pow(1.f - sin(x * 3.1415f * 0.5f), 2);
+			return 1.f - powf(1.f - sin(x * 3.1415f * 0.5f), 2);
 			};
 		float backgroundOpacity = Saturate(Map(animFactor, 0.0f, 0.3f, 0, 1));
 		m_backgroundHeader->getFillBrush().setOpacity(backgroundOpacity);
