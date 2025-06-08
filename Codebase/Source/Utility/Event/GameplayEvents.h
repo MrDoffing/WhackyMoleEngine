@@ -105,3 +105,8 @@ struct HitMineralEvent : TypedEvent<HitMineralEvent>
 {
 	
 };
+
+struct TutorialStationEvent : TypedEvent<TutorialStationEvent>
+{
+
+};

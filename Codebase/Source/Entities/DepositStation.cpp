@@ -387,6 +387,7 @@ void DepositStation::_draw(const float4x4& matrix)
 DepositStation::DepositStation() : GameObject(Identifier::GetClassID<DepositStation>(), PhysicsType::Static, false)
 {
 	EventListener::attach<GameOverEvent>();
+	EventListener::attach<TutorialStationEvent>();
 
 	Taggable::attachTag(Tag_IconDrawable);
 
@@ -404,6 +405,8 @@ DepositStation::DepositStation() : GameObject(Identifier::GetClassID<DepositStat
 	m_animationTime = 0.f;
 
 	m_stationCapacity = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().pointsPerCart;
+
+	m_tutorialCart = Network::getInstance()->getLobbyManager().getType() == LobbyType::Tutorial;
 }
 
 DepositStation::~DepositStation()
@@ -455,6 +458,9 @@ void DepositStation::moveStation()
 		attempts--;
 	} while (scene.m_mc->isInGround(pos) && attempts > 0);
 
+	if (m_tutorialCart)
+		pos = float3(6.0f, 5.4f, 5.6f);
+
 	float3 forward = float3(0.f, -1.f, 0.f);
 	float rayDistance = 10.f;
 	float3 intersectionPoint, intersectionNormal;
@@ -486,7 +492,8 @@ void DepositStation::_update(double dt)
 	if (isHost()) {
 		if (!m_active)
 		{
-			m_inactiveTimer += dt;
+			if (!m_tutorialCart)
+				m_inactiveTimer += dt;
 
 			if (m_inactiveTimer > m_inactiveDuration)
 			{
@@ -662,6 +669,10 @@ void DepositStation::onEvent(const Event* e)
 	{
 		if (m_active && isHost())
 			closeStation();
+	}
+	if (TutorialStationEvent::getEventID() == id)
+	{
+		m_inactiveTimer = m_inactiveDuration + 1.0;
 	}
 }
 

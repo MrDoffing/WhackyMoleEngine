@@ -974,7 +974,7 @@ void PlayState::update(double dt)
 		m_loadoutQuickViewUI->update(dt);
 
 		// Tutorial update
-		if (lobbyManager.getType() == LobbyType::Tutorial)
+		if (m_isTutorial)
 			updateTutorial(dt);
 	}
 
@@ -1137,12 +1137,15 @@ void PlayState::drawUI()
 					}
 				}
 
-				m_larryWarning->setVisibility(m_showLarryWarning);
+				if (!m_isTutorial)
+				{
+					m_larryWarning->setVisibility(m_showLarryWarning);
 
-				m_timeLimitUI->calculateTimeLimit((int)std::ceil(m_timeLimit));
-				m_timeLimitUI->render();
+					m_timeLimitUI->calculateTimeLimit((int)std::ceil(m_timeLimit));
+					m_timeLimitUI->render();
 
-				m_topGroupHUD->render();
+					m_topGroupHUD->render();
+				}
 
 				if (Controls::controlDown(Controls::SCOREBOARD) && lobbyCom.getLobbySettings().isTeams())
 				{
@@ -1173,7 +1176,7 @@ void PlayState::drawUI()
 				Profiler::stop();
 
 				// Tutorial UI
-				if (lobbyManager.getType() == LobbyType::Tutorial)
+				if (m_isTutorial)
 					drawTutorialUI();
 
 #if DEV_MODE
@@ -1244,6 +1247,8 @@ void PlayState::restart()
 
 void PlayState::initTutorial()
 {
+	m_isTutorial = true;
+
 	m_tutorialObjective.minedMinerals = 10;
 	m_tutorialObjective.shardPickups = 10;
 	m_tutorialObjective.grappleTime = 5.0;
@@ -1275,6 +1280,18 @@ void PlayState::updateTutorial(double dt)
 	std::string scannerText = "Use Scanner: " + std::to_string(m_tutorialCurrent.scannerTime) + "/" + std::to_string(m_tutorialObjective.scannerTime) + "s\n";
 	std::string depositText = "Deposit Minerals: " + std::to_string(m_tutorialCurrent.depositMinerals) + "/" + std::to_string(m_tutorialObjective.depositMinerals) + "\n";
 	m_tutorialText->setText("Tutorial:\n" + mineText + shardText + grappleText + scannerText + depositText);
+
+	if (!m_stationActivated
+		&& m_tutorialCurrent.minedMinerals >= m_tutorialObjective.minedMinerals
+		&& m_tutorialCurrent.shardPickups >= m_tutorialObjective.shardPickups
+		&& m_tutorialCurrent.grappleTime >= m_tutorialObjective.grappleTime
+		&& m_tutorialCurrent.scannerTime >= m_tutorialObjective.scannerTime)
+	{
+		// Activate station when other objectives are done
+		m_stationActivated = true;
+		TutorialStationEvent e;
+		e.dispatch();
+	}
 }
 
 void PlayState::drawTutorialUI()

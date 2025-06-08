@@ -32,6 +32,8 @@ private:
 	bool m_activeEventSent = false;
 	const double m_inactiveDuration = 30.0;
 	double m_inactiveTimer = 0.0;
+	
+	bool m_tutorialCart = false;
 
 	bool m_contested = false;
 	

@@ -200,6 +200,8 @@ private:
 		double grappleTime = 0;
 		int depositMinerals = 0;
 	};
+	bool m_isTutorial = false;
+	bool m_stationActivated = false;
 	TutorialObjective m_tutorialObjective;
 	TutorialObjective m_tutorialCurrent;
 	std::unique_ptr<Text> m_tutorialText;
