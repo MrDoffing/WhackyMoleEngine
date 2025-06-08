@@ -155,7 +155,7 @@ void PickaxeTool::updateInteraction(double dt)
 {
 	if (m_state == State::Idle || m_state == State::Digging) {
 		m_digActionPressed = (Controls::controlDown(Controls::PRIMARY) && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE);
-		if (Controls::controlDown(Controls::SECONDARY)) {
+		if (Controls::controlDown(Controls::PRIMARY_SPECIAL)) {
 			setState(State::Throwing_Begin);
 		}
 	}
@@ -188,7 +188,7 @@ void PickaxeTool::onInitilization()
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
 		L"pickaxe.svg",
 			L"Throw",
-			(int)Controls::ControlFunction::SECONDARY,
+			(int)Controls::ControlFunction::PRIMARY_SPECIAL,
 			L"Throw weapon like a boomerang."
 	});
 	event.dispatch();

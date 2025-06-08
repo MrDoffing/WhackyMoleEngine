@@ -2,7 +2,7 @@
 #include "IOHandler.h"
 #include "GamePadHandler.h"
 
-// Use this class for user actions and remapable controls. For example "Controls::controlDown(FORWARD)" instead of "IO:keyDown(W)"
+// Use this class for user actions and remapable controls. For example "Controls::controlDown(UP)" instead of "IO:keyDown(W)"
 class Controls {
 private:
 	// Singleton
@@ -15,8 +15,6 @@ private:
 		DirectX::Keyboard::Keys m_keyboardKey;
 		IO::MouseButton m_mouseButton;
 		GamePadButton m_gamePadButton;
-		PlaystaionButton m_playstaionButton;
-		SwitchButton m_switchButtom;
 	};
 
 public:
@@ -25,16 +23,17 @@ public:
 
 	// List of supported functions. Anything added here should also be added to the bindings list.
 	enum ControlFunction {
-		FORWARD,
-		BACKWARD,
+		UP,
+		DOWN,
 		LEFT,
 		RIGHT,
 		JUMP,
-		GRAPPLE,
-		SECONDARY,
-		PRIMARY,
-		SCAN,
-		ACTIVATEPOWERUP,
+		MOVEMENT,
+		PRIMARY,	//MELEE and THROWABLE based on current weapon in hand
+		PRIMARY_SPECIAL,	//For example the throwable pickaxe for the pickaxe
+		SCANNER,
+		TOOL_SWITCH,
+		ACTIVATE_POWER_UP,
 		INTERACT,
 		PAUSE,
 		SCOREBOARD,
@@ -50,7 +49,7 @@ public:
 		RIGHT,
 		JUMP,
 		PRIMARY,
-		SECONDARY,
+		PRIMARY_SPECIAL,
 		SCANNER,
 		SPECIAL,
 		POWERUP,

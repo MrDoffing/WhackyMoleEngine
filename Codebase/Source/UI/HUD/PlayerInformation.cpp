@@ -75,10 +75,10 @@ PlayerInformation::PlayerInformation() noexcept
 	);
 	m_bombFuseText->setColor(UIPalette::V2::Red);
 
-	m_weaponSwitch = std::make_shared<keyIcon>(miniIconCoordinatesLeft, keyIcon::ButtonSize::SMALL, Controls::ControlFunction::INTERACT, keyIcon::ControllerType::DYNAMIC);
-	m_movementAbility = std::make_shared<keyIcon>(iconCoordinatesRight, keyIcon::ButtonSize::SMALL, Controls::ControlFunction::GRAPPLE, keyIcon::ControllerType::DYNAMIC);
-	m_weaponAbility = std::make_shared<keyIcon>(iconCoordinatesLeft, keyIcon::ButtonSize::SMALL, Controls::ControlFunction::PRIMARY, keyIcon::ControllerType::DYNAMIC);
-	m_scannerAbility = std::make_shared<keyIcon>(float2::Zero, keyIcon::ButtonSize::SMALL, Controls::ControlFunction::PRIMARY, keyIcon::ControllerType::DYNAMIC);
+	m_weaponSwitch = std::make_shared<keyIcon>(miniIconCoordinatesLeft, keyIcon::ButtonSize::SMALL, Controls::ControlFunction::INTERACT, ConsoleType::DYNAMIC);
+	m_movementAbility = std::make_shared<keyIcon>(iconCoordinatesRight, keyIcon::ButtonSize::SMALL, Controls::ControlFunction::MOVEMENT, ConsoleType::DYNAMIC);
+	m_weaponAbility = std::make_shared<keyIcon>(iconCoordinatesLeft, keyIcon::ButtonSize::SMALL, Controls::ControlFunction::PRIMARY, ConsoleType::DYNAMIC);
+	m_scannerAbility = std::make_shared<keyIcon>(float2::Zero, keyIcon::ButtonSize::SMALL, Controls::ControlFunction::PRIMARY, ConsoleType::DYNAMIC);
 
 	m_meleeMiniIcon->setVisibility(false);
 	m_explosionIcon->setVisibility(false);

@@ -47,7 +47,7 @@ void LoadoutQuickViewUI::setupUI_ability(std::stack<UIGroup*>& groupQueue, float
 	{ // Control text
 		float2 pos(0, 35);
 		float2 size(300, 20);
-		std::shared_ptr<keyIcon> shape = std::make_shared<keyIcon>(pos, keyIcon::ButtonSize::SMALL, function, keyIcon::ControllerType::DYNAMIC);
+		std::shared_ptr<keyIcon> shape = std::make_shared<keyIcon>(pos, keyIcon::ButtonSize::SMALL, function, ConsoleType::DYNAMIC);
 		//std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_textFormat_small, Controls::getBinding(function));
 		group->addChild(shape);
 		//shape->setColor(Color(0x7a7979, 1.f));

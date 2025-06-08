@@ -83,10 +83,10 @@ RemapUIState::RemapUIState() : StateItem("RemapUIState")
 
 	m_remapButtons.push_back(ControlEntry(L"JUMP:", Controls::JUMP, (int)m_remapButtons.size()));
 	m_remapButtons.push_back(ControlEntry(L"PRIMARY:", Controls::PRIMARY, (int)m_remapButtons.size()));
-	m_remapButtons.push_back(ControlEntry(L"SECONDARY:", Controls::SECONDARY, (int)m_remapButtons.size()));
-	m_remapButtons.push_back(ControlEntry(L"GRAPPLE:", Controls::GRAPPLE, (int)m_remapButtons.size()));
-	m_remapButtons.push_back(ControlEntry(L"SCAN:", Controls::SCAN, (int)m_remapButtons.size()));
-	m_remapButtons.push_back(ControlEntry(L"ACTIVATE POWER:", Controls::ACTIVATEPOWERUP, (int)m_remapButtons.size()));
+	m_remapButtons.push_back(ControlEntry(L"PRIMARY_SPECIAL:", Controls::PRIMARY_SPECIAL, (int)m_remapButtons.size()));
+	m_remapButtons.push_back(ControlEntry(L"GRAPPLE:", Controls::MOVEMENT, (int)m_remapButtons.size()));
+	m_remapButtons.push_back(ControlEntry(L"SCANNER:", Controls::SCANNER, (int)m_remapButtons.size()));
+	m_remapButtons.push_back(ControlEntry(L"ACTIVATE POWER:", Controls::ACTIVATE_POWER_UP, (int)m_remapButtons.size()));
 	m_remapButtons.push_back(ControlEntry(L"INTERACT:", Controls::INTERACT, (int)m_remapButtons.size()));
 	m_remapButtons.push_back(ControlEntry(L"SCOREBOARD:", Controls::SCOREBOARD, (int)m_remapButtons.size()));
 }

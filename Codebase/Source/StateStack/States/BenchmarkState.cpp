@@ -348,7 +348,7 @@ void BenchmarkState::update(double dt)
 		}
 		case BenchmarkState::Tips_Visible: {
 			bool activated = Controls::controlPressed(Controls::ControlFunction::PRIMARY) ||
-				Controls::controlPressed(Controls::ControlFunction::GRAPPLE) ||
+				Controls::controlPressed(Controls::ControlFunction::MOVEMENT) ||
 				Controls::controlPressed(Controls::ControlFunction::INTERACT) ||
 				Controls::controlPressed(Controls::ControlFunction::JUMP);
 			if (activated) {

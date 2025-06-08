@@ -542,7 +542,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	// Control Widgets
 	addControlWidget(L"listIcon.svg", Controls::CONTROLS_OVERVIEW); // shows controls for loadout
 	addControlWidget(L"podium.svg", Controls::SCOREBOARD);
-	addControlWidget(L"scan.svg", Controls::SCAN);
+	addControlWidget(L"scan.svg", Controls::SCANNER);
 	addControlWidget(L"weapon_switch_icon.svg", Controls::INTERACT);
 
 	// Leaderboard at the bottom left corner of the HUD
@@ -721,9 +721,9 @@ void PlayState::update(double dt)
 			Network::getInstance()->doneLoadingMap();
 		}
 
-		//m_bombControl->setText(Controls::getBinding(Controls::SECONDARY));
-		//m_grappleControl->setText(Controls::getBinding(Controls::GRAPPLE));
-		//m_scannerControl->setText(Controls::getBinding(Controls::SCAN));
+		//m_bombControl->setText(Controls::getBinding(Controls::PRIMARY_SPECIAL));
+		//m_grappleControl->setText(Controls::getBinding(Controls::MOVEMENT));
+		//m_scannerControl->setText(Controls::getBinding(Controls::SCANNER));
 		//m_pickaxeControl->setText(Controls::getBinding(Controls::PRIMARY));
 		//m_scoreboardControl->setText(Controls::getBinding(Controls::SCOREBOARD));
 
@@ -974,7 +974,7 @@ void PlayState::update(double dt)
 		}
 		case PlayState::Tips_Visible: {
 			bool activated = Controls::controlPressed(Controls::ControlFunction::PRIMARY) ||
-				Controls::controlPressed(Controls::ControlFunction::GRAPPLE) ||
+				Controls::controlPressed(Controls::ControlFunction::MOVEMENT) ||
 				Controls::controlPressed(Controls::ControlFunction::INTERACT) ||
 				Controls::controlPressed(Controls::ControlFunction::JUMP);
 			if (activated) {

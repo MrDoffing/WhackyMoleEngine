@@ -388,7 +388,7 @@ void keyIcon::updateKey()
 	//pos.y = SmoothInterpolate(pos.y, desiredYPos, 8.f, dt);
 
 	//Only play the press animation if the controller matches the input
-	if (m_console == DYNAMIC || m_controllerType == Controls::getControllerType(m_function)) {
+	if (m_console == ConsoleType::DYNAMIC || m_controllerType == Controls::getControllerType(m_function)) {
 		if (Controls::controlDown(m_function)) {
 			m_keyNormal->setVisibility(false);
 			m_keyPressed->setVisibility(true);
