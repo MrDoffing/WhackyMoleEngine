@@ -27,8 +27,8 @@ enum class ConsoleType {
 	SWITCH,
 	KEYBOARD,
 	MOUSE,
-	DYNAMIC,
 	NR_OF_CONSOLES,
+	DYNAMIC,
 	EMPTY,
 };
 

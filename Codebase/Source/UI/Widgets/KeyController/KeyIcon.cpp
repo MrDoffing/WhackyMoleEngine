@@ -259,11 +259,28 @@ keyIcon::keyIcon(float2 position, keyIcon::ButtonSize size, Controls::ControlFun
 	m_UIRoot = std::make_shared<UIGroup>();
 	UINode::addChild(m_UIRoot);
 
-	m_controllerType = L"";
 	m_console = type;
 	m_position = position;
 	m_size = size;
 	m_function = function;
+	m_keyFontSize = 72.0f;
+
+	//check controller type and keybinding to read the correct file
+	if (m_console == ConsoleType::DYNAMIC)
+		m_controllerType = Controls::getControllerType(m_function);
+	else if (m_console == ConsoleType::KEYBOARD)
+		m_controllerType = L"Keyboard";
+	else if (m_console == ConsoleType::MOUSE)
+		m_controllerType = L"Mouse";
+	else if (m_console == ConsoleType::XBOX)
+		m_controllerType = L"Xbox";
+	else if (m_console == ConsoleType::PLAYSTATION)
+		m_controllerType = L"Playstation";
+	else if (m_console == ConsoleType::SWITCH)
+		m_controllerType = L"Switch";
+	else
+		m_controllerType = L"NA";
+
 
 	m_keyTextNormal = std::make_shared<Text>(
 		GridPosition(position, float2(100.0f, 100.0f), HorAlign::Center, VerAlign::Bottom),
@@ -292,7 +309,10 @@ keyIcon::keyIcon(float2 position, keyIcon::ButtonSize size, Controls::ControlFun
 
 	m_keyNormal = std::make_shared<SVGLoader>(GridPosition(position, float2(100.0f, 100.0f), HorAlign::Center, VerAlign::Bottom), L"NA_NA.svg");
 	m_keyPressed = std::make_shared<SVGLoader>(GridPosition(position, float2(100.0f, 100.0f), HorAlign::Center, VerAlign::Bottom), L"NA_NA.svg");
+	m_keyPressed->setVisibility(false);
 
+	//I do not understand at all why I have to call this function twice in the beginning to update the size of the icons, everything else works just fine
+	setKey();
 	setKey();
 
 	m_UIRoot->addChild(m_keyNormal);
@@ -304,63 +324,37 @@ keyIcon::keyIcon(float2 position, keyIcon::ButtonSize size, Controls::ControlFun
 
 void keyIcon::setKey()
 {
-	//check controller type and keybinding to read the correct file
-	if (m_console == ConsoleType::DYNAMIC)
-		m_controllerType = Controls::getControllerType(m_function);
-	else if (m_console == ConsoleType::KEYBOARD)
-		m_controllerType = L"Keyboard";
-	else if (m_console == ConsoleType::MOUSE)
-		m_controllerType = L"Mouse";
-	else if (m_console == ConsoleType::XBOX)
-		m_controllerType = L"Xbox";
-	else if (m_console == ConsoleType::PLAYSTATION)
-		m_controllerType = L"Playstation";
-	else if (m_console == ConsoleType::SWITCH)
-		m_controllerType = L"Switch";
-	else
-		m_controllerType = L"NA";
-
-
-	std::wstring binding = Controls::getBinding(m_function);
 	keyInfo key;
 
 	//because different keys have different shapes, we need to adjust based on the key icon
-	if (m_controllerType == L"NA" || binding == L"NA") {
-		key.normalFilepath = L"NA_NA.svg";
-		key.pressedFilepath = key.normalFilepath;
-		key.normalSize = float2(50.0f, 50.0f);
-		key.pressedSize = key.normalSize;
+	if (m_controllerType == L"Keyboard") {
+		key = findKeyboardIcon(key, Controls::getKeyboardString(m_function));
+		m_keyTextNormal->setText(Controls::getKeyboardString(m_function));
+		m_keyTextPressed->setText(Controls::getKeyboardString(m_function));
 	}
-	else if (m_controllerType == L"Keyboard")
-		key = findKeyboardIcon(key, Controls::getBinding(m_function));
 	else if (m_controllerType == L"Mouse")
-		key = findMouseIcon(key, Controls::getBinding(m_function));
+		key = findMouseIcon(key, Controls::getMouseString(m_function));
 	else if (m_controllerType == L"Xbox")
-		key = findXboxIcon(key, Controls::getBinding(m_function));
+		key = findXboxIcon(key, Controls::getXboxString(m_function));
 	else if (m_controllerType == L"Playstation")
-		key = findPlaystationIcon(key, Controls::getBinding(m_function));
+		key = findPlaystationIcon(key, Controls::getPlaystationString(m_function));
 	else if (m_controllerType == L"Switch")
-		key = findSwitchIcon(key, Controls::getBinding(m_function));
+		key = findSwitchIcon(key, Controls::getSwitchString(m_function));
 	else
-	{
-		key.normalFilepath = L"NA_NA.svg";
-		key.pressedFilepath = key.normalFilepath;
-		key.normalSize = float2(50.0f, 50.0f);
-		key.pressedSize = key.normalSize;
-	}
+		key = setErrorIcon(key);
 
 	std::wstring test = m_keyNormal->getFile();
 
-		//float diff = key.normalSize.y - key.pressedSize.y;
+	
+
 	key.normalSize.x = calcuateSize(m_size, key.normalSize.x);
 	key.normalSize.y = calcuateSize(m_size, key.normalSize.y);
-		//float diff = key.normalSize.y - key.pressedSize.y;
+
 	key.pressedSize.x = calcuateSize(m_size, key.pressedSize.x);
 	key.pressedSize.y = calcuateSize(m_size, key.pressedSize.y);
 
+	m_keyFontSize = calcuateSize(m_size, m_keyFontSize);
 
-	//all of this only needs to be called when we change controller, but it stops refreshing when I try an if statement :( 
-		//if (m_keyNormal->getFile() != key.normalFilepath) {
 	m_keyNormal->load(key.normalFilepath);
 	m_keyPressed->load(key.pressedFilepath);
 
@@ -371,19 +365,22 @@ void keyIcon::setKey()
 	m_keyPressed->setGridPosition(GridPosition(m_position, key.pressedSize, HorAlign::Center, VerAlign::Bottom));
 	m_keyTextNormal->setGridPosition(GridPosition(m_position, key.normalSize, HorAlign::Center, VerAlign::Bottom));
 	m_keyTextPressed->setGridPosition(GridPosition(m_position, key.pressedSize, HorAlign::Center, VerAlign::Bottom));
-	m_keyTextNormal->setFontSize(calcuateSize(m_size, m_keyFontSize));
-	m_keyTextPressed->setFontSize(calcuateSize(m_size, m_keyFontSize));
+	
+	m_keyTextNormal->setScale(0.5f);
+	m_keyTextPressed->setScale(0.35f);
 	//TEST
-	m_keyTextNormal->setFontSize(8.0f);
-	m_keyTextPressed->setFontSize(16.0f);
+	//m_keyTextNormal->setFontSize(8.0f);
+	//m_keyTextPressed->setFontSize(58.0f);
 		//}
 	//ErrorLogger::logError("(SVGLoader::loadSVG) Failed creating an svg document!", hr);
 }
 
 void keyIcon::updateKey()
 {
-	//m_controllerType = Controls::getControllerType(m_function);
-	setKey();
+	if (m_console == ConsoleType::DYNAMIC && m_controllerType != Controls::getControllerType(m_function)) {
+		m_controllerType = Controls::getControllerType(m_function);
+		setKey();
+	}
 
 	//pos.y = SmoothInterpolate(pos.y, desiredYPos, 8.f, dt);
 

@@ -27,7 +27,7 @@ private:
 	std::shared_ptr<UIGroup> m_UIRoot;
 
 	//KEYBOARD ONLY
-	const float m_keyFontSize = 72.0f;
+	float m_keyFontSize;
 	std::shared_ptr<Text> m_keyTextNormal;
 	std::shared_ptr<Text> m_keyTextPressed;
 

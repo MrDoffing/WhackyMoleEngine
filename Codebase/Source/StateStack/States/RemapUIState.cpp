@@ -3,6 +3,32 @@
 #include "Network.h"
 #include "Settings.h"
 
+
+ControlEntry::ControlEntry(float2 pos, GridPosition position, Controls::ControlFunction function, ConsoleType type) noexcept
+{
+	m_inputButton = std::make_shared<UIButton>(position);
+	m_inputButton->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 10.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),L"");
+	m_inputButton->setColor(Color(0xf79617, 1.f), Color(0xfb6b1d, 1.f), UIPalette::White);
+
+	m_buttonIcon = std::make_shared<keyIcon>(pos, keyIcon::ButtonSize::LARGE, function, type);
+	m_function = function;
+}
+
+Controls::ControlFunction ControlEntry::getFunction()
+{
+	return m_function;
+}
+
+bool ControlEntry::checkMouseClick()
+{
+	return m_inputButton->isPressed();
+}
+
+void ControlEntry::updateIcon()
+{
+	m_buttonIcon->updateKey();
+}
+
 bool RemapUIState::remapKeyboard()
 {
 	DirectX::Keyboard::Keys key = IO::get()->checkKeyPress();
@@ -72,23 +98,60 @@ RemapUIState::RemapUIState() : StateItem("RemapUIState")
 	std::shared_ptr<TextFormat> promptTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 24.0f);
 	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 60.0f);
 
-	m_title = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 1000.0f, 150.0f, GRID_POSITION_TYPE::CENTER), mainTitleTextFormat, L"Controls");
-	m_keyboardTitle = std::make_unique<Text>(GridPosition(GRID_X::X8, GRID_Y::Y3, 1000.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"Keyboard");
-	m_mouseTitle = std::make_unique<Text>(GridPosition(GRID_X::X14, GRID_Y::Y3, 1000.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"Mouse");
-	m_gamePadTitle = std::make_unique<Text>(GridPosition(GRID_X::X20, GRID_Y::Y3, 1000.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"Gamepad");
-	m_inputPrompt = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y(23), 1000.0f, 150.0f, GRID_POSITION_TYPE::CENTER), promptTextFormat, L"");
+	m_title = std::make_unique<Text>(GridPosition(float2(0.0f, 25.0f), float2(1000.0f, 150.0f), HorAlign::Center, VerAlign::Top), mainTitleTextFormat, L"CONTROLS");
+	m_keyboardTitle = std::make_unique<Text>(GridPosition(float2(-400.0f, 150.0f), float2(1000.0f, 45.0f), HorAlign::Center, VerAlign::Top), buttonTextFormat, L"KEYBOARD");
+	m_mouseTitle = std::make_unique<Text>(GridPosition(float2(-200.0f, 150.0f), float2(1000.0f, 45.0f), HorAlign::Center, VerAlign::Top), buttonTextFormat, L"MOUSE");
+	m_playstationTitle = std::make_unique<Text>(GridPosition(float2(0.0f, 150.0f), float2(1000.0f, 45.0f), HorAlign::Center, VerAlign::Top), buttonTextFormat, L"PLAYSTATION");
+	m_xboxTitle = std::make_unique<Text>(GridPosition(float2(200.0f, 150.0f), float2(1000.0f, 45.0f), HorAlign::Center, VerAlign::Top), buttonTextFormat, L"XBOX");
+	m_switchTitle = std::make_unique<Text>(GridPosition(float2(400.0f, 150.0f), float2(1000.0f, 45.0f), HorAlign::Center, VerAlign::Top), buttonTextFormat, L"SWITCH");
 
-	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"Back", 10.0f);
-	m_resetButton = std::make_unique<Button>(GridPosition(GRID_X::X8, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"Reset", 10.0f);
+	m_inputPrompt = std::make_unique<Text>(GridPosition(float2(0.0f, 75.0f), float2(1000.0f, 45.0f), HorAlign::Center, VerAlign::Top), promptTextFormat, L"");
 
-	m_remapButtons.push_back(ControlEntry(L"JUMP:", Controls::JUMP, (int)m_remapButtons.size()));
-	m_remapButtons.push_back(ControlEntry(L"PRIMARY:", Controls::PRIMARY, (int)m_remapButtons.size()));
-	m_remapButtons.push_back(ControlEntry(L"PRIMARY_SPECIAL:", Controls::PRIMARY_SPECIAL, (int)m_remapButtons.size()));
-	m_remapButtons.push_back(ControlEntry(L"GRAPPLE:", Controls::MOVEMENT, (int)m_remapButtons.size()));
-	m_remapButtons.push_back(ControlEntry(L"SCANNER:", Controls::SCANNER, (int)m_remapButtons.size()));
-	m_remapButtons.push_back(ControlEntry(L"ACTIVATE POWER:", Controls::ACTIVATE_POWER_UP, (int)m_remapButtons.size()));
-	m_remapButtons.push_back(ControlEntry(L"INTERACT:", Controls::INTERACT, (int)m_remapButtons.size()));
-	m_remapButtons.push_back(ControlEntry(L"SCOREBOARD:", Controls::SCOREBOARD, (int)m_remapButtons.size()));
+	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"BACK", 10.0f);
+	m_resetButton = std::make_unique<Button>(GridPosition(GRID_X::X8, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"RESET", 10.0f);
+
+	float2 screenSize((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
+	m_UIRoot = std::make_shared<UIGroup>();
+	m_UIRoot->setTranslation(screenSize.x / 2.f, 0.0f);
+	m_UIRoot->setIsRootParent(true);
+
+	m_UIRoot->addChild(m_title);
+	m_UIRoot->addChild(m_keyboardTitle);
+	m_UIRoot->addChild(m_mouseTitle);
+	m_UIRoot->addChild(m_xboxTitle);
+	m_UIRoot->addChild(m_playstationTitle);
+	m_UIRoot->addChild(m_switchTitle);
+
+	float2 pos;
+	for (size_t i = 0; i < Controls::ControlFunction::NR_OF_CONTROLS; i++)
+	{
+		pos = float2(-500.0f, 250.0f + (50.0f * i));
+		std::shared_ptr<Text> textNode = std::make_shared<Text>(GridPosition(pos, float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), buttonTextFormat, L"NAME");
+		m_functions.push_back(textNode);
+		m_UIRoot->addChild(textNode);
+
+		for (size_t y = 0; y < static_cast<int>(ConsoleType::NR_OF_CONSOLES); y++)
+		{
+			//from left to right, then top to bottom
+			Controls::ControlFunction test = Controls::ControlFunction(i);
+			ConsoleType tests = ConsoleType(y);
+
+			pos = float2(-400.0f - (200.0f * y), 250.0f + (50.0f * i));
+			std::shared_ptr<ControlEntry> node = std::make_shared<ControlEntry>(pos, GridPosition(pos, float2(50.0f, 50.0f), HorAlign::Center, VerAlign::Bottom), static_cast<Controls::ControlFunction>(i), static_cast<ConsoleType>(y));
+			m_UIRoot->addChild(node);
+
+			if (i == static_cast<int>(ConsoleType::KEYBOARD))
+				m_keyboardButtons.push_back(node);
+			else if (i == static_cast<int>(ConsoleType::MOUSE))
+				m_mouseButtons.push_back(node);
+			else if (i == static_cast<int>(ConsoleType::XBOX))
+				m_xboxButtons.push_back(node);
+			else if (i == static_cast<int>(ConsoleType::PLAYSTATION))
+				m_playstationButtons.push_back(node);
+			else if (i == static_cast<int>(ConsoleType::SWITCH))
+				m_switchButtons.push_back(node);
+		}
+	}
 }
 
 void RemapUIState::init()
@@ -132,33 +195,42 @@ void RemapUIState::update(double dt)
 	}
 	else
 	{
-		for (int i = 0; i < m_remapButtons.size(); i++)
+		for (int i = 0; i < m_keyboardButtons.size(); i++)
 		{
-			//m_remapButtons.at(i).m_keyboardButton->setText(Controls::getKeyboardString(m_remapButtons.at(i).m_function));
-			m_remapButtons.at(i).m_keyboardIcon->updateKey();
-			//m_remapButtons.at(i).m_mouseButton->setText(Controls::getMouseString(m_remapButtons.at(i).m_function));
-			m_remapButtons.at(i).m_MouseIcon->updateKey();
-			//m_remapButtons.at(i).m_gamepadButton->setText(Controls::getGamePadString(m_remapButtons.at(i).m_function));
-			m_remapButtons.at(i).m_gamepadIcon->updateKey();
+			m_keyboardButtons.at(i)->updateIcon();
+			m_mouseButtons.at(i)->updateIcon();
+			m_xboxButtons.at(i)->updateIcon();
+			m_playstationButtons.at(i)->updateIcon();
+			m_switchButtons.at(i)->updateIcon();
 
 
-			if (m_remapButtons.at(i).m_keyboardButton->checkMouseClick())
+			if (m_keyboardButtons.at(i)->checkMouseClick())
 			{
 				m_remapKeyboard = true;
-				m_remapFunction = m_remapButtons.at(i).m_function;
-				m_remapButtons.at(i).m_keyboardButton->setText(L"...");
+				m_remapFunction = m_keyboardButtons.at(i)->getFunction();
 			}
-			else if (m_remapButtons.at(i).m_mouseButton->checkMouseClick())
+			else if (m_mouseButtons.at(i)->checkMouseClick())
 			{
 				m_remapMouse = true;
-				m_remapFunction = m_remapButtons.at(i).m_function;
-				m_remapButtons.at(i).m_mouseButton->setText(L"...");
+				m_remapFunction = m_mouseButtons.at(i)->getFunction();
 			}
-			else if (m_remapButtons.at(i).m_gamepadButton->checkMouseClick())
+			else if (m_xboxButtons.at(i)->checkMouseClick())
 			{
+				//currently we remap xbox, switch and playstation at the same time
 				m_remapGamePad = true;
-				m_remapFunction = m_remapButtons.at(i).m_function;
-				m_remapButtons.at(i).m_gamepadButton->setText(L"...");
+				m_remapFunction = m_xboxButtons.at(i)->getFunction();
+			}
+			else if (m_playstationButtons.at(i)->checkMouseClick())
+			{
+				//currently we remap xbox, switch and playstation at the same time
+				m_remapGamePad = true;
+				m_remapFunction = m_playstationButtons.at(i)->getFunction();
+			}
+			else if (m_switchButtons.at(i)->checkMouseClick())
+			{
+				//currently we remap xbox, switch and playstation at the same time
+				m_remapGamePad = true;
+				m_remapFunction = m_switchButtons.at(i)->getFunction();
 			}
 		}
 	}
@@ -174,27 +246,13 @@ void RemapUIState::drawUI()
 
 	CommonMenuFoundation::drawUI_background();
 
-	m_title->render();
-	m_keyboardTitle->render();
-	m_mouseTitle->render();
-	m_gamePadTitle->render();
+	m_UIRoot->render();
 
 	m_backButton->render();
 	m_resetButton->render();
 
 	if (m_remapKeyboard || m_remapMouse || m_remapGamePad)
 		m_inputPrompt->render();
-
-	for (int i = 0; i < m_remapButtons.size(); i++)
-	{
-		m_remapButtons.at(i).m_keyboardButton->render();
-		m_remapButtons.at(i).m_keyboardIcon->render();
-		m_remapButtons.at(i).m_mouseButton->render();
-		m_remapButtons.at(i).m_MouseIcon->render();
-		m_remapButtons.at(i).m_gamepadButton->render();
-		m_remapButtons.at(i).m_gamepadIcon->render();
-		m_remapButtons.at(i).m_text->render();
-	}
 
 	CommonMenuFoundation::drawUI_cursor();
 
