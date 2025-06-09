@@ -97,7 +97,7 @@ struct LobbyPlayerInfo {
 };
 
 struct LobbyTeamInfo {
-	TeamVariables::ColorType m_teamColor = TeamVariables::ColorType::Black;
+	TeamVariables::ColorType m_teamColor = TeamVariables::ColorType::Grey;
 	std::wstring m_teamName;
 	std::vector<CSteamID> m_players;
 };
@@ -105,7 +105,7 @@ struct LobbyTeamInfo {
 struct LobbyBotInfo {
 	std::wstring m_name;
 	int m_teamIndex = -1;
-	TeamVariables::ColorType m_botColor = TeamVariables::ColorType::Black;
+	TeamVariables::ColorType m_botColor = TeamVariables::ColorType::Grey;
 };
 inline DataStream& operator <<(DataStream& packet, const LobbyBotInfo& data)
 {
