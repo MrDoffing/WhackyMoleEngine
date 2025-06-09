@@ -10,6 +10,9 @@ keyInfo keyIcon::findXboxIcon(keyInfo& key, std::wstring binding)
 	key.normalFilepath = L"Xbox_" + binding + L"_Normal.svg";
 	key.pressedFilepath = L"Xbox_" + binding + L"_Pressed.svg";
 
+	if (binding == L"NA") {
+		key = setErrorIcon(key);
+	}
 	if (binding == L"A" || binding == L"B" || binding == L"X" || binding == L"Y" || binding == L"Start" || binding == L"View")
 	{
 		key.normalSize = float2(95.0f, 100.0f);
@@ -54,6 +57,9 @@ keyInfo keyIcon::findPlaystationIcon(keyInfo& key, std::wstring binding)
 	key.normalFilepath = L"Playstation_" + binding + L"_Normal.svg";
 	key.pressedFilepath = L"Playstation_" + binding + L"_Pressed.svg";
 
+	if (binding == L"NA") {
+		key = setErrorIcon(key);
+	}
 	if (binding == L"X" || binding == L"Circle" || binding == L"Square" || binding == L"Triangle")
 	{
 		key.normalSize = float2(95.0f, 100.0f);
@@ -103,6 +109,9 @@ keyInfo keyIcon::findSwitchIcon(keyInfo& key, std::wstring binding)
 	key.normalFilepath = L"Switch_" + binding + L"_Normal.svg";
 	key.pressedFilepath = L"Switch_" + binding + L"_Pressed.svg";
 
+	if (binding == L"NA") {
+		key = setErrorIcon(key);
+	}
 	if (binding == L"A" || binding == L"B" || binding == L"X" || binding == L"Y")
 	{
 		key.normalSize = float2(95.0f, 100.0f);
@@ -120,13 +129,11 @@ keyInfo keyIcon::findSwitchIcon(keyInfo& key, std::wstring binding)
 	}
 	else if (binding == L"L" || binding == L"R") //TODO
 	{
-		key.normalSize = float2(153.8f, 97.7f);
-		key.pressedSize = float2(151.3f, 90.1f);
+		key = setErrorIcon(key);
 	}
 	else if (binding == L"ZL" || binding == L"ZR") //TODO
 	{
-		key.normalSize = float2(153.8f, 97.7f);
-		key.pressedSize = float2(151.3f, 90.1f);
+		key = setErrorIcon(key);
 	}
 	else if (binding == L"LS" || binding == L"RS")
 	{
@@ -177,8 +184,8 @@ keyInfo keyIcon::setErrorIcon(keyInfo& key)
 {
 	key.normalFilepath = L"NA_NA.svg";
 	key.pressedFilepath = key.normalFilepath;
-	key.normalSize = float2(50.0f, 50.0f);
-	key.pressedSize = key.normalSize;
+	key.normalSize = float2(100.0f, 100.0f);
+	key.pressedSize = float2(100.0f, 100.0f);
 
 	return key;
 }
@@ -186,10 +193,16 @@ keyInfo keyIcon::setErrorIcon(keyInfo& key)
 keyInfo keyIcon::findMouseIcon(keyInfo& key, std::wstring binding)
 {
 	//Size is the same no matter the key for now
-	key.normalFilepath = L"Mouse_" + binding + L"_Normal.svg";
-	key.pressedFilepath = L"Mouse_" + binding + L"_Pressed.svg";
-	key.normalSize = float2(70.0f, 110.0f);
-	key.pressedSize = key.normalSize;
+	if (binding == L"NA") {
+		key = setErrorIcon(key);
+	}
+	else
+	{
+		key.normalFilepath = L"Mouse_" + binding + L"_Normal.svg";
+		key.pressedFilepath = L"Mouse_" + binding + L"_Pressed.svg";
+		key.normalSize = float2(70.0f, 110.0f);
+		key.pressedSize = key.normalSize;
+	}
 
 	return key;
 }

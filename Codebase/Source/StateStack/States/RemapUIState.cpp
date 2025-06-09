@@ -13,10 +13,10 @@ void ControlEntry::draw(const D2D1::Matrix3x2F& transform)
 ControlEntry::ControlEntry(float2 pos, GridPosition position, Controls::ControlFunction function, ConsoleType type) noexcept
 {
 	m_inputButton = std::make_shared<UIButton>(position);
-	m_inputButton->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 10.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),L"");
+	m_inputButton->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 10.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),L". . . . .");
 	m_inputButton->setColor(Color(0x3e3546, 1.f), Color(0x2e222f, 1.f), UIPalette::White);
 	m_inputButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
-	m_inputButton->setEdgeRoundess(10.f);
+	m_inputButton->setEdgeRoundess(5.f);
 	m_inputButton->setShadowOffset(5.f);
 	m_inputButton->init();
 
@@ -118,7 +118,7 @@ RemapUIState::RemapUIState() : StateItem("RemapUIState")
 	m_xboxTitle = std::make_unique<Text>(GridPosition(float2(200.0f, 150.0f), float2(1000.0f, 45.0f), HorAlign::Center, VerAlign::Top), buttonTextFormat, L"PLAYSTATION");
 	m_switchTitle = std::make_unique<Text>(GridPosition(float2(400.0f, 150.0f), float2(1000.0f, 45.0f), HorAlign::Center, VerAlign::Top), buttonTextFormat, L"SWITCH");
 
-	m_inputPrompt = std::make_unique<Text>(GridPosition(float2(0.0f, 75.0f), float2(1000.0f, 45.0f), HorAlign::Center, VerAlign::Top), promptTextFormat, L"");
+	m_inputPrompt = std::make_unique<Text>(GridPosition(float2(0.0f, 75.0f), float2(1000.0f, 45.0f), HorAlign::Center, VerAlign::Top), promptTextFormat, L"TEST TEST");
 
 	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"BACK", 10.0f);
 	m_resetButton = std::make_unique<Button>(GridPosition(GRID_X::X8, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"RESET", 10.0f);
@@ -149,17 +149,18 @@ RemapUIState::RemapUIState() : StateItem("RemapUIState")
 		{Controls::ControlFunction::SCOREBOARD, L"SCOREBOARD"}
 	};
 	int row = 0;
+	float rowSize = 100.0f;
 	for (auto keys : keybinds)
 	{
-		pos = float2(-500.0f, 250.0f + (70.0f * row));
-		std::shared_ptr<Text> textNode = std::make_shared<Text>(GridPosition(pos, float2(500.0f, 50.0f), HorAlign::Right, VerAlign::Bottom), functionTextFormat, keys.second);
+		pos = float2(-500.0f, 250.0f + (rowSize * row));
+		std::shared_ptr<Text> textNode = std::make_shared<Text>(GridPosition(pos, float2(500.0f, 70.0f), HorAlign::Right, VerAlign::Center), functionTextFormat, keys.second);
 		m_functions.push_back(textNode);
 		m_UIRoot->addChild(textNode);
 
 		for (size_t column = 0; column < static_cast<int>(ConsoleType::NR_OF_CONSOLES); column++)
 		{
-			pos = float2(-400.0f + (200.0f * column), 250.0f + (70.0f * row));
-			std::shared_ptr<ControlEntry> node = std::make_shared<ControlEntry>(pos, GridPosition(pos, float2(100.0f, 60.0f), HorAlign::Center, VerAlign::Bottom), keys.first, static_cast<ConsoleType>(column));
+			pos = float2(-400.0f + (200.0f * column), 250.0f + (rowSize * row));
+			std::shared_ptr<ControlEntry> node = std::make_shared<ControlEntry>(pos, GridPosition(float2(pos.x, pos.y + 5.0f), float2(75.0f, 20.0f), HorAlign::Center, VerAlign::Top), keys.first, static_cast<ConsoleType>(column));
 			m_UIRoot->addChild(node);
 
 			if (column == static_cast<int>(ConsoleType::KEYBOARD))
