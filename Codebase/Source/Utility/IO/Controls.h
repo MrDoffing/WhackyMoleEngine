@@ -37,6 +37,8 @@ public:
 		INTERACT,
 		PAUSE,
 		SCOREBOARD,
+		BACK,
+		CONFIRM,
 		CONTROLS_OVERVIEW,
 		NR_OF_CONTROLS		//Anything up to this point can be remapable
 	};
