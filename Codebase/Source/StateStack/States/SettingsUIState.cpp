@@ -328,12 +328,12 @@ void SettingsUIState::updateMossQuality()
 SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 {
 	//Create text formats
-	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 60.0f);
-	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 18.0f);
-	std::shared_ptr<TextFormat> sliderBodyFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 14.0f);
-	std::shared_ptr<TextFormat> dropDownBodyFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 16.0f);
-	std::shared_ptr<TextFormat> mapButtonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 24.0f);
+	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 60.0f);
+	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 18.0f);
+	std::shared_ptr<TextFormat> sliderBodyFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 14.0f);
+	std::shared_ptr<TextFormat> dropDownBodyFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 16.0f);
+	std::shared_ptr<TextFormat> mapButtonFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 24.0f);
 
 	titleTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 	dropDownBodyFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);

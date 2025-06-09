@@ -14,7 +14,11 @@ ControlEntry::ControlEntry(float2 pos, GridPosition position, Controls::ControlF
 {
 	m_inputButton = std::make_shared<UIButton>(position);
 	m_inputButton->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 10.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),L"");
-	m_inputButton->setColor(Color(0xf79617, 1.f), Color(0xfb6b1d, 1.f), UIPalette::White);
+	m_inputButton->setColor(Color(0x3e3546, 1.f), Color(0x2e222f, 1.f), UIPalette::White);
+	m_inputButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
+	m_inputButton->setEdgeRoundess(10.f);
+	m_inputButton->setShadowOffset(5.f);
+	m_inputButton->init();
 
 	m_buttonIcon = std::make_shared<keyIcon>(pos, keyIcon::ButtonSize::MEDIUM, function, type);
 	m_function = function;
@@ -30,8 +34,9 @@ bool ControlEntry::checkMouseClick()
 	return m_inputButton->isPressed();
 }
 
-void ControlEntry::updateIcon()
+void ControlEntry::updateIcon(double dt)
 {
+	m_inputButton->updateInteraction(dt);
 	m_buttonIcon->updateKey();
 }
 
@@ -132,24 +137,6 @@ RemapUIState::RemapUIState() : StateItem("RemapUIState")
 
 	float2 pos;
 
-	/*
-	UP,
-		DOWN,
-		LEFT,
-		RIGHT,
-		JUMP,
-		MOVEMENT,
-		PRIMARY,			//MELEE and THROWABLE based on current weapon in hand
-		PRIMARY_SPECIAL,	//For example the throwable pickaxe for the pickaxe
-		SCANNER,
-		TOOL_SWITCH,
-		ACTIVATE_POWER_UP,
-		INTERACT,
-		PAUSE,
-		SCOREBOARD,
-		CONTROLS_OVERVIEW,
-	*/
-
 	//To keep the list shorter and more relevant, only add functions here that should be mappable
 	std::unordered_map<Controls::ControlFunction, std::wstring> keybinds = {
 		{Controls::ControlFunction::JUMP, L"JUMP"},
@@ -172,7 +159,7 @@ RemapUIState::RemapUIState() : StateItem("RemapUIState")
 		for (size_t column = 0; column < static_cast<int>(ConsoleType::NR_OF_CONSOLES); column++)
 		{
 			pos = float2(-400.0f + (200.0f * column), 250.0f + (70.0f * row));
-			std::shared_ptr<ControlEntry> node = std::make_shared<ControlEntry>(pos, GridPosition(pos, float2(50.0f, 50.0f), HorAlign::Center, VerAlign::Bottom), keys.first, static_cast<ConsoleType>(column));
+			std::shared_ptr<ControlEntry> node = std::make_shared<ControlEntry>(pos, GridPosition(pos, float2(100.0f, 60.0f), HorAlign::Center, VerAlign::Bottom), keys.first, static_cast<ConsoleType>(column));
 			m_UIRoot->addChild(node);
 
 			if (column == static_cast<int>(ConsoleType::KEYBOARD))
@@ -206,6 +193,7 @@ void RemapUIState::update(double dt)
 
 	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
 		m_backButton->setGamepadDown(true);
+
 	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
 	{
 		m_backButton->setGamepadDown(false);
@@ -234,11 +222,11 @@ void RemapUIState::update(double dt)
 	{
 		for (int i = 0; i < m_keyboardButtons.size(); i++)
 		{
-			m_keyboardButtons.at(i)->updateIcon();
-			m_mouseButtons.at(i)->updateIcon();
-			m_xboxButtons.at(i)->updateIcon();
-			m_playstationButtons.at(i)->updateIcon();
-			m_switchButtons.at(i)->updateIcon();
+			m_keyboardButtons.at(i)->updateIcon(dt);
+			m_mouseButtons.at(i)->updateIcon(dt);
+			m_xboxButtons.at(i)->updateIcon(dt);
+			m_playstationButtons.at(i)->updateIcon(dt);
+			m_switchButtons.at(i)->updateIcon(dt);
 
 
 			if (m_keyboardButtons.at(i)->checkMouseClick())

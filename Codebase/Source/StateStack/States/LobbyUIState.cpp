@@ -45,11 +45,11 @@ public:
 	}
 
 	GameRuleSlider() {
-		std::shared_ptr<TextFormat> buttonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-		std::shared_ptr<TextFormat> optionsTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
-		std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
-		std::shared_ptr<TextFormat> rulesTextFormat = std::make_shared<TextFormat>(L"Blogger Sans", 18.0f);
-		std::shared_ptr<TextFormat> sliderFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 10.0f);
+		std::shared_ptr<TextFormat> buttonFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+		std::shared_ptr<TextFormat> optionsTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
+		std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
+		std::shared_ptr<TextFormat> rulesTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 18.0f);
+		std::shared_ptr<TextFormat> sliderFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 10.0f);
 		optionsTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 		titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 		rulesTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
@@ -132,7 +132,7 @@ public:
 		m_background = std::make_shared<UIRectangle>(GridPosition(float2(), rectSize, HorAlign::Left, VerAlign::Top));
 		m_background->setRoundness(5.f);
 
-		std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 17.0f);
+		std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 17.0f);
 		textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 		textFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 		m_text = std::make_shared<Text>(GridPosition(float2(), rectSize, HorAlign::Left, VerAlign::Top), textFormat, text);
@@ -169,10 +169,10 @@ public:
 
 	FlipThroughOptions(std::wstring explainerText, int explainerBackgroundWidth, int explainerBackgroundHeight)
 	{
-		std::shared_ptr<TextFormat> optionsTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 18.0f);
-		std::shared_ptr<TextFormat> titleFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 21.0f);
-		std::shared_ptr<TextFormat> buttonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
-		std::shared_ptr<TextFormat> explainerTextFormat = std::make_shared<TextFormat>(L"Blogger Sans", 18.0f);
+		std::shared_ptr<TextFormat> optionsTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 18.0f);
+		std::shared_ptr<TextFormat> titleFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 21.0f);
+		std::shared_ptr<TextFormat> buttonFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
+		std::shared_ptr<TextFormat> explainerTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 18.0f);
 
 		buttonFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_CENTER);
 		titleFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_CENTER);
@@ -658,14 +658,14 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	const std::vector<LobbyTeamInfo> lobbyTeamInfo = lobbyCom.getLobbyTeams();
 
 	// Create the most common formats we will use
-	m_buttonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	m_titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
-	m_generalTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
-	m_generalLargeTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	m_listTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
-	m_optionsTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
-	m_rulesTextFormat = std::make_shared<TextFormat>(L"Blogger Sans", 18.0f);
-	m_sliderFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 10.0f);
+	m_buttonFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	m_titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 50.0f);
+	m_generalTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
+	m_generalLargeTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	m_listTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
+	m_optionsTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
+	m_rulesTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 18.0f);
+	m_sliderFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 10.0f);
 	m_titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	m_generalTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	m_generalLargeTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
@@ -681,8 +681,8 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), m_buttonFormat, L"BACK", 10.0f);
 	m_lobbyName = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP), m_titleTextFormat, str2wstr(lobbyCom.getLobbyName()));
 
-	std::shared_ptr<TextFormat> colorTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	std::shared_ptr<TextFormat> colorButtonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
+	std::shared_ptr<TextFormat> colorTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	std::shared_ptr<TextFormat> colorButtonFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
 	colorTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
 	m_loadingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), m_titleTextFormat, L"Loading ...");
@@ -902,7 +902,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			}
 		}
 		{ // Switch Team Buttons
-			std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
+			std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 50.0f);
 			textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 			textFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 			for (size_t i = 0; i < ARRAYSIZE(m_switchTeamButtons); i++)

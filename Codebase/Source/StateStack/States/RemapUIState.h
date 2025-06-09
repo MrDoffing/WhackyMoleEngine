@@ -17,7 +17,7 @@ public:
 	virtual ~ControlEntry() = default;
 	Controls::ControlFunction getFunction();
 	bool checkMouseClick();
-	void updateIcon();
+	void updateIcon(double dt);
 };
 
 
