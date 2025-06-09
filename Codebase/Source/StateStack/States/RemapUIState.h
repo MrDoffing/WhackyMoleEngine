@@ -15,9 +15,9 @@ private:
 public:
 	ControlEntry(float2 pos, GridPosition position, Controls::ControlFunction function, ConsoleType type) noexcept;
 	virtual ~ControlEntry() = default;
+	bool newKeyBind(double dt);
 	Controls::ControlFunction getFunction();
-	bool checkMouseClick();
-	void updateIcon(double dt);
+	void updateInput(double dt);
 };
 
 

@@ -28,6 +28,7 @@ private:
 
 	//KEYBOARD ONLY
 	float m_keyFontSize;
+	std::shared_ptr<TextFormat> m_keyboardFormat;
 	std::shared_ptr<Text> m_keyTextNormal;
 	std::shared_ptr<Text> m_keyTextPressed;
 

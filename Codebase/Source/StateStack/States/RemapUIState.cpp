@@ -24,17 +24,21 @@ ControlEntry::ControlEntry(float2 pos, GridPosition position, Controls::ControlF
 	m_function = function;
 }
 
+bool ControlEntry::newKeyBind(double dt)
+{
+	bool pressed = false;
+	if (m_inputButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
+		pressed = true;
+	}
+	return pressed;
+}
+
 Controls::ControlFunction ControlEntry::getFunction()
 {
 	return m_function;
 }
 
-bool ControlEntry::checkMouseClick()
-{
-	return m_inputButton->isPressed();
-}
-
-void ControlEntry::updateIcon(double dt)
+void ControlEntry::updateInput(double dt)
 {
 	m_inputButton->updateInteraction(dt);
 	m_buttonIcon->updateKey();
@@ -118,14 +122,16 @@ RemapUIState::RemapUIState() : StateItem("RemapUIState")
 	m_xboxTitle = std::make_unique<Text>(GridPosition(float2(200.0f, 150.0f), float2(1000.0f, 45.0f), HorAlign::Center, VerAlign::Top), buttonTextFormat, L"PLAYSTATION");
 	m_switchTitle = std::make_unique<Text>(GridPosition(float2(400.0f, 150.0f), float2(1000.0f, 45.0f), HorAlign::Center, VerAlign::Top), buttonTextFormat, L"SWITCH");
 
-	m_inputPrompt = std::make_unique<Text>(GridPosition(float2(0.0f, 75.0f), float2(1000.0f, 45.0f), HorAlign::Center, VerAlign::Top), promptTextFormat, L"TEST TEST");
+	m_inputPrompt = std::make_unique<Text>(GridPosition(float2(0.0f, 80.0f), float2(1000.0f, 45.0f), HorAlign::Center, VerAlign::Top), promptTextFormat, L"TEST TEST");
+	m_inputPrompt->setText(L"Waiting for input . . . Press " + Controls::getBinding(Controls::PAUSE) + L" to clear slot");
+	m_inputPrompt->setVisibility(false);
 
 	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"BACK", 10.0f);
 	m_resetButton = std::make_unique<Button>(GridPosition(GRID_X::X8, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"RESET", 10.0f);
 
 	float2 screenSize((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
+
 	m_UIRoot = std::make_shared<UIGroup>();
-	m_UIRoot->setTranslation(screenSize.x / 2.f, 0.0f);
 	m_UIRoot->setIsRootParent(true);
 
 	m_UIRoot->addChild(m_title);
@@ -134,6 +140,9 @@ RemapUIState::RemapUIState() : StateItem("RemapUIState")
 	m_UIRoot->addChild(m_xboxTitle);
 	m_UIRoot->addChild(m_playstationTitle);
 	m_UIRoot->addChild(m_switchTitle);
+	m_UIRoot->addChild(m_inputPrompt);
+
+	m_UIRoot->setTranslation(screenSize.x / 2.f, 0.0f);
 
 	float2 pos;
 
@@ -190,10 +199,20 @@ void RemapUIState::destruct()
 void RemapUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
-	m_inputPrompt->setText(L"Waiting for input...\nPress " + Controls::getBinding(Controls::PAUSE) + L" to clear slot");
 
 	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
 		m_backButton->setGamepadDown(true);
+
+
+	if (m_remapKeyboard || m_remapMouse || m_remapGamePad)
+	{
+		m_inputPrompt->setVisibility(true);
+	}
+	else
+	{
+		m_inputPrompt->setVisibility(false);
+	}
+
 
 	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
 	{
@@ -204,55 +223,52 @@ void RemapUIState::update(double dt)
 	{
 		resetCurrentBindings();
 	}
-	else if (m_remapKeyboard)
+	else if (m_remapKeyboard && !m_backButton->checkMouseHover())
 	{
-		if (!m_backButton->checkMouseHover())
-			m_remapKeyboard = !remapKeyboard();
+		m_remapKeyboard = !remapKeyboard();
 	}
-	else if (m_remapMouse)
+	else if (m_remapMouse && !m_backButton->checkMouseHover())
 	{
-		if (!m_backButton->checkMouseHover())
-			m_remapMouse = !remapMouse();
+		m_remapMouse = !remapMouse();
 	}
-	else if (m_remapGamePad)
+	else if (m_remapGamePad && !m_backButton->checkMouseHover())
 	{
-		if (!m_backButton->checkMouseHover())
-			m_remapGamePad = !remapGamePad();
+		m_remapGamePad = !remapGamePad();
 	}
 	else
 	{
 		for (int i = 0; i < m_keyboardButtons.size(); i++)
 		{
-			m_keyboardButtons.at(i)->updateIcon(dt);
-			m_mouseButtons.at(i)->updateIcon(dt);
-			m_xboxButtons.at(i)->updateIcon(dt);
-			m_playstationButtons.at(i)->updateIcon(dt);
-			m_switchButtons.at(i)->updateIcon(dt);
+			m_keyboardButtons.at(i)->updateInput(dt);
+			m_mouseButtons.at(i)->updateInput(dt);
+			m_xboxButtons.at(i)->updateInput(dt);
+			m_playstationButtons.at(i)->updateInput(dt);
+			m_switchButtons.at(i)->updateInput(dt);
 
 
-			if (m_keyboardButtons.at(i)->checkMouseClick())
+			if (m_keyboardButtons.at(i)->newKeyBind(dt))
 			{
 				m_remapKeyboard = true;
 				m_remapFunction = m_keyboardButtons.at(i)->getFunction();
 			}
-			else if (m_mouseButtons.at(i)->checkMouseClick())
+			else if (m_mouseButtons.at(i)->newKeyBind(dt))
 			{
 				m_remapMouse = true;
 				m_remapFunction = m_mouseButtons.at(i)->getFunction();
 			}
-			else if (m_xboxButtons.at(i)->checkMouseClick())
+			else if (m_xboxButtons.at(i)->newKeyBind(dt))
 			{
 				//currently we remap xbox, switch and playstation at the same time
 				m_remapGamePad = true;
 				m_remapFunction = m_xboxButtons.at(i)->getFunction();
 			}
-			else if (m_playstationButtons.at(i)->checkMouseClick())
+			else if (m_playstationButtons.at(i)->newKeyBind(dt))
 			{
 				//currently we remap xbox, switch and playstation at the same time
 				m_remapGamePad = true;
 				m_remapFunction = m_playstationButtons.at(i)->getFunction();
 			}
-			else if (m_switchButtons.at(i)->checkMouseClick())
+			else if (m_switchButtons.at(i)->newKeyBind(dt))
 			{
 				//currently we remap xbox, switch and playstation at the same time
 				m_remapGamePad = true;
@@ -276,9 +292,6 @@ void RemapUIState::drawUI()
 
 	m_backButton->render();
 	m_resetButton->render();
-
-	if (m_remapKeyboard || m_remapMouse || m_remapGamePad)
-		m_inputPrompt->render();
 
 	CommonMenuFoundation::drawUI_cursor();
 

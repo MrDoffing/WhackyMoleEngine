@@ -294,24 +294,17 @@ keyIcon::keyIcon(float2 position, keyIcon::ButtonSize size, Controls::ControlFun
 	else
 		m_controllerType = L"NA";
 
+	m_keyboardFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, calcuateSize(m_size, m_keyFontSize));
 
 	m_keyTextNormal = std::make_shared<Text>(
 		GridPosition(position, float2(100.0f, 100.0f), HorAlign::Center, VerAlign::Bottom),
-		UITextFormats::CreateFormat(
-			UIFonts::GameUI::General,
-			m_keyFontSize,
-			DWRITE_TEXT_ALIGNMENT_CENTER,
-			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+		m_keyboardFormat,
 		L""
 	);
 
 	m_keyTextPressed = std::make_shared<Text>(
 		GridPosition(position, float2(100.0f, 100.0f), HorAlign::Center, VerAlign::Bottom),
-		UITextFormats::CreateFormat(
-			UIFonts::GameUI::General,
-			m_keyFontSize,
-			DWRITE_TEXT_ALIGNMENT_CENTER,
-			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+		m_keyboardFormat,
 		L""
 	);
 
@@ -325,7 +318,6 @@ keyIcon::keyIcon(float2 position, keyIcon::ButtonSize size, Controls::ControlFun
 	m_keyPressed->setVisibility(false);
 
 	//I do not understand at all why I have to call this function twice in the beginning to update the size of the icons, everything else works just fine
-	setKey();
 	setKey();
 
 	m_UIRoot->addChild(m_keyNormal);
@@ -356,9 +348,6 @@ void keyIcon::setKey()
 	else
 		key = setErrorIcon(key);
 
-	std::wstring test = m_keyNormal->getFile();
-
-	
 
 	key.normalSize.x = calcuateSize(m_size, key.normalSize.x);
 	key.normalSize.y = calcuateSize(m_size, key.normalSize.y);
@@ -366,36 +355,22 @@ void keyIcon::setKey()
 	key.pressedSize.x = calcuateSize(m_size, key.pressedSize.x);
 	key.pressedSize.y = calcuateSize(m_size, key.pressedSize.y);
 
-	m_keyFontSize = calcuateSize(m_size, m_keyFontSize);
-
 	m_keyNormal->load(key.normalFilepath);
 	m_keyPressed->load(key.pressedFilepath);
-
-	test = m_keyNormal->getFile();
 
 	//because of the "pushdown" visual the icons have to be alligned at the bottom.
 	m_keyNormal->setGridPosition(GridPosition(m_position, key.normalSize, HorAlign::Center, VerAlign::Bottom));
 	m_keyPressed->setGridPosition(GridPosition(m_position, key.pressedSize, HorAlign::Center, VerAlign::Bottom));
 	m_keyTextNormal->setGridPosition(GridPosition(m_position, key.normalSize, HorAlign::Center, VerAlign::Bottom));
 	m_keyTextPressed->setGridPosition(GridPosition(m_position, key.pressedSize, HorAlign::Center, VerAlign::Bottom));
-	
-	//m_keyTextNormal->setScale(0.5f);
-	//m_keyTextPressed->setScale(0.35f);
-	//TEST
-	//m_keyTextNormal->setFontSize(8.0f);
-	//m_keyTextPressed->setFontSize(58.0f);
-		//}
-	//ErrorLogger::logError("(SVGLoader::loadSVG) Failed creating an svg document!", hr);
 }
 
 void keyIcon::updateKey()
 {
 	if (m_console == ConsoleType::DYNAMIC && m_controllerType != Controls::getControllerType(m_function)) {
 		m_controllerType = Controls::getControllerType(m_function);
-		setKey();
 	}
-
-	//pos.y = SmoothInterpolate(pos.y, desiredYPos, 8.f, dt);
+	setKey();
 
 	//Only play the press animation if the controller matches the input
 	if (m_console == ConsoleType::DYNAMIC || m_controllerType == Controls::getControllerType(m_function)) {
