@@ -1,10 +1,8 @@
 #include "pch.h"
 #include "_UIWidgets.h"
-#include "UITextFormats.h"
 #include "NetworkUtility.h"
 #include "PlayerInformation.h"
 #include "Network.h"
-#include "Controls.h"
 
 void PlayerInformation::renderGrappleCharges()
 {
@@ -77,6 +75,11 @@ PlayerInformation::PlayerInformation() noexcept
 	);
 	m_bombFuseText->setColor(UIPalette::V2::Red);
 
+	m_weaponSwitch = std::make_shared<keyIcon>(miniIconCoordinatesLeft, keyIcon::ButtonSize::SMALL, Controls::ControlFunction::INTERACT, ConsoleType::DYNAMIC);
+	m_movementAbility = std::make_shared<keyIcon>(iconCoordinatesRight, keyIcon::ButtonSize::SMALL, Controls::ControlFunction::MOVEMENT, ConsoleType::DYNAMIC);
+	m_weaponAbility = std::make_shared<keyIcon>(iconCoordinatesLeft, keyIcon::ButtonSize::SMALL, Controls::ControlFunction::PRIMARY, ConsoleType::DYNAMIC);
+	m_scannerAbility = std::make_shared<keyIcon>(float2::Zero, keyIcon::ButtonSize::SMALL, Controls::ControlFunction::PRIMARY, ConsoleType::DYNAMIC);
+
 	m_meleeMiniIcon->setVisibility(false);
 	m_explosionIcon->setVisibility(false);
 	m_bombExplosion->setVisibility(false);
@@ -89,6 +92,11 @@ PlayerInformation::PlayerInformation() noexcept
 	m_background->addChild(m_explosionMiniIcon);
 	m_background->addChild(m_bombExplosion);
 	m_background->addChild(m_bombFuseText);
+
+	m_background->addChild(m_weaponSwitch);
+	m_background->addChild(m_movementAbility);
+	m_background->addChild(m_weaponAbility);
+	m_background->addChild(m_scannerAbility);
 }
 
 void PlayerInformation::setMovementTool(MovementToolType tool)
@@ -163,7 +171,7 @@ void PlayerInformation::updatePlayerInformation(double dt)
 	if (m_explosionTool == ExplosionToolType::Dynamite) {
 		if (m_ignited) {
 			m_detonationCountDown = max(m_detonationCountDown - (float)dt, 0.f);
-			m_bombFuseText->setText(std::to_wstring((int)std::floor(((m_detonationCountDown * 10.0f * 0.5f)) * 1.)));
+			m_bombFuseText->setText(std::to_wstring((int)std::floor((m_detonationCountDown * 5.0f) * 1.)));
 			if (m_detonationCountDown <= 0.0f) {
 				m_explosionAnimationTimer = m_explosionAnimationDuration;
 				m_ignited = false;
@@ -209,4 +217,9 @@ void PlayerInformation::updatePlayerInformation(double dt)
 		}
 	} break;
 	}
+
+	m_weaponSwitch->updateKey();
+	m_movementAbility->updateKey();
+	m_weaponAbility->updateKey();
+	m_scannerAbility->updateKey();
 }

@@ -67,12 +67,12 @@ ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 		L"[X]\n";
 
 	// UI
-	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 	m_howToPlayTitle = std::make_unique<Text>(GridPosition(GRID_X::X1, GRID_Y::YMIN, 300.0f, 30.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"How to play");
 	m_controlsTitle = std::make_unique<Text>(GridPosition(GRID_X::X19, GRID_Y::YMIN, 300.0f, 30.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Controls");
 	m_iconsTitle = std::make_unique<Text>(GridPosition(GRID_X::X19, GRID_Y::Y16, 300.0f, 30.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Scanner Icons");
 
-	std::shared_ptr<TextFormat> dropDowTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 16.0f);
+	std::shared_ptr<TextFormat> dropDowTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 16.0f);
 	dropDowTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 	m_presetSelector = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X19, GRID_Y::Y12, 200.0f, 30.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDowTextFormat, L"", L"Keyboard", 175.0f);
 	m_presetSelector->addDropDownOption(L"Xbox Controller", dropDowTextFormat);
@@ -82,9 +82,9 @@ ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 	m_presetSelector->changeOptionColor(Color(0x0eaf9b, 1), Color(0x0b8a8f, 1), Color(0x0b8a8f, 1));
 	m_presetSelector->changeSelectedColor(Color(0x0eaf9b, 1), Color(0x0b8a8f, 1), Color(0x0b8a8f, 1));
 
-	std::shared_ptr<TextFormat> mainTextFormatLeading = std::make_shared<TextFormat>(L"sofija.regular", 18.0f);
-	std::shared_ptr<TextFormat> controllerTextFormatLeading = std::make_shared<TextFormat>(L"sofija.regular", 18.0f);
-	std::shared_ptr<TextFormat> controllerTextFormatTrailing = std::make_shared<TextFormat>(L"sofija.regular", 18.0f);
+	std::shared_ptr<TextFormat> mainTextFormatLeading = std::make_shared<TextFormat>(UIFonts::GameUI::General, 18.0f);
+	std::shared_ptr<TextFormat> controllerTextFormatLeading = std::make_shared<TextFormat>(UIFonts::GameUI::General, 18.0f);
+	std::shared_ptr<TextFormat> controllerTextFormatTrailing = std::make_shared<TextFormat>(UIFonts::GameUI::General, 18.0f);
 
 	mainTextFormatLeading->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	mainTextFormatLeading->setFontWeight(DWRITE_FONT_WEIGHT_MEDIUM);
@@ -101,7 +101,7 @@ ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 	m_hotspot = std::make_unique<Text>(GridPosition(GRID_X::X19, GRID_Y::YMAX, 140.0f, 50.0f, GRID_POSITION_TYPE::CENTER), controllerTextFormatLeading, L"Mineral Hotspot");
 	m_deposit->setTranslation(20, 20);
 	m_hotspot->setTranslation(20, 20);
-	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"BACK", 10.0f);
 
 	m_backgroundBoxInfo = std::make_unique<PlainSquare>(GridPosition(GRID_X::X1, GRID_Y::Y11, 500.0f, 600.0f, GRID_POSITION_TYPE::CENTER));

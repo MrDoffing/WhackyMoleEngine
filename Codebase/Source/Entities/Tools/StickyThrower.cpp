@@ -198,7 +198,7 @@ StickyThrower::StickyThrower()
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
 		L"bomb.svg",
 			L"Detonate",
-			(int)Controls::ControlFunction::SECONDARY,
+			(int)Controls::ControlFunction::PRIMARY_SPECIAL,
 			L"Detonates any bombs thrown."
 	});
 	event.dispatch();

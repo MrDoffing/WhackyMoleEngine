@@ -80,7 +80,7 @@ private:
 		void draw(const D2D1::Matrix3x2F& transform) override {}
 	public:
 		void init(std::wstring svgIcon, Controls::ControlFunction function) {
-			static std::shared_ptr<TextFormat> textControlsFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+			static std::shared_ptr<TextFormat> textControlsFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
 			textControlsFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 
 			const float2 widgetSize(50.f, 50.f);

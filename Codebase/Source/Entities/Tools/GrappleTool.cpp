@@ -67,7 +67,7 @@ void GrappleTool::updateInteraction(double dt)
 		}
 	}
 	// Grapple Activation
-	if (Controls::getInstance()->controlDown(Controls::ControlFunction::GRAPPLE) && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
+	if (Controls::getInstance()->controlDown(Controls::ControlFunction::MOVEMENT) && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
 	{
 		m_grapple.activate();
 		/* OLD CODE TO HANDLE PLAYER ANIMATION */
@@ -99,7 +99,7 @@ GrappleTool::GrappleTool(CharacterController& controller, PlayerState& playerSta
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
 		L"grapple.svg",
 			L"Grapple",
-			(int)Controls::ControlFunction::GRAPPLE,
+			(int)Controls::ControlFunction::MOVEMENT,
 			L"Ejects grapple arm and pulls to attached terrain."
 	});
 	event.dispatch();

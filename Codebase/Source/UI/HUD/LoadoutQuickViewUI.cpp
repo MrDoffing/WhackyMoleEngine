@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "LoadoutQuickViewUI.h"
+#include "_UIWidgets.h"
 
 void LoadoutQuickViewUI::draw(const D2D1::Matrix3x2F& transform)
 {
@@ -46,9 +47,10 @@ void LoadoutQuickViewUI::setupUI_ability(std::stack<UIGroup*>& groupQueue, float
 	{ // Control text
 		float2 pos(0, 35);
 		float2 size(300, 20);
-		std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_textFormat_small, Controls::getBinding(function));
+		std::shared_ptr<keyIcon> shape = std::make_shared<keyIcon>(pos, keyIcon::ButtonSize::SMALL, function, ConsoleType::DYNAMIC);
+		//std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_textFormat_small, Controls::getBinding(function));
 		group->addChild(shape);
-		shape->setColor(Color(0x7a7979, 1.f));
+		//shape->setColor(Color(0x7a7979, 1.f));
 	}
 	{ // Description text
 		float2 pos(0, 35 + 25);
@@ -148,22 +150,22 @@ LoadoutQuickViewUI::LoadoutQuickViewUI(GridPosition gridPosition)
 	float2 rectPos(rect.left, rect.top);
 	float2 rectSize(rect.right - rect.left, rect.bottom - rect.top);
 
-	m_textFormat_header = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 100.0f);
+	m_textFormat_header = std::make_shared<TextFormat>(UIFonts::GameUI::General, 100.0f);
 	m_textFormat_header->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
-	m_textFormat_large = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 40.0f);
+	m_textFormat_large = std::make_shared<TextFormat>(UIFonts::GameUI::General, 40.0f);
 	m_textFormat_large->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-	m_textFormat_largeCentered = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 40.0f);
+	m_textFormat_largeCentered = std::make_shared<TextFormat>(UIFonts::GameUI::General, 40.0f);
 	m_textFormat_largeCentered->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
-	m_textFormat_medium = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	m_textFormat_medium = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 	m_textFormat_medium->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-	m_textFormat_mediumCentered = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	m_textFormat_mediumCentered = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 	m_textFormat_mediumCentered->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
-	m_textFormat_small = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+	m_textFormat_small = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
 	m_textFormat_small->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-	m_textFormat_smallCentered = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+	m_textFormat_smallCentered = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
 	m_textFormat_smallCentered->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
 	std::stack<UIGroup*> groupQueue;

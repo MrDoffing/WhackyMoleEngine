@@ -34,6 +34,7 @@ public:
 	void setColor(Color color);
 	void setOpacity(float alpha);
 	void setFormat(std::shared_ptr<TextFormat> textFormat);
+	void setFontSize(float size);
 
 	IDWriteTextLayout* getTextLayout();
 	std::wstring getText() const;
