@@ -132,6 +132,7 @@ RemapUIState::RemapUIState() : StateItem("RemapUIState")
 	float2 screenSize((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
 	m_UIRoot = std::make_shared<UIGroup>();
+	m_UIRoot->setTranslation(screenSize.x / 2.f, 0.0f);
 	m_UIRoot->setIsRootParent(true);
 
 	m_UIRoot->addChild(m_title);
@@ -141,8 +142,6 @@ RemapUIState::RemapUIState() : StateItem("RemapUIState")
 	m_UIRoot->addChild(m_playstationTitle);
 	m_UIRoot->addChild(m_switchTitle);
 	m_UIRoot->addChild(m_inputPrompt);
-
-	m_UIRoot->setTranslation(screenSize.x / 2.f, 0.0f);
 
 	float2 pos;
 
