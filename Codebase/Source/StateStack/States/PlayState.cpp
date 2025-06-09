@@ -782,17 +782,6 @@ void PlayState::update(double dt)
 			Profiler::stop();
 		}
 
-		if (m_gameWon)
-		{
-			m_postMatchDelayTimer -= (float)dt;
-
-			if (m_postMatchDelayTimer <= 0)
-			{
-				push<PostMatchScoreState>();
-				AudioController::getInstance()->flush(SoundType::Effect);
-			}
-		}
-
 		const bool isTeams = lobbyCom.getLobbySettings().isTeams();
 
 		Profiler::start("Update leaderboard");
@@ -976,6 +965,24 @@ void PlayState::update(double dt)
 		// Tutorial update
 		if (m_isTutorial)
 			updateTutorial(dt);
+
+		if (m_gameWon)
+		{
+			m_postMatchDelayTimer -= (float)dt;
+
+			if (m_postMatchDelayTimer <= 0)
+			{
+				AudioController::getInstance()->flush(SoundType::Effect);
+				if (m_isTutorial)
+				{
+					pop_one(false);
+					lobbyManager.leaveLobby();
+					return;
+				}
+				else
+					push<PostMatchScoreState>();
+			}
+		}
 	}
 
 	// update loading screen

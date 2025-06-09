@@ -96,7 +96,6 @@ void Lobby_Tutorial::requestSettings(const LobbySettings& settings)
 
 Lobby_Tutorial::Lobby_Tutorial()
 {
-	EventListener::attach<GameOverEvent>();
 }
 
 void Lobby_Tutorial::clear()
@@ -126,14 +125,6 @@ void Lobby_Tutorial::onEvent(const Event* e)
 		return; // only handle event if lobby is active.
 
 	EventID id = e->getID();
-	if (GameOverEvent::getEventID() == id)
-	{
-		// reset ready state
-		for (LobbyPlayerInfo& player : m_lobby.m_lobbyPlayers)
-			player.m_readyState = false;
-		// reset state
-		m_lobbyState = LobbyState::Setup;
-	}
 }
 
 std::string Lobby_Tutorial::getLobbyName() const
