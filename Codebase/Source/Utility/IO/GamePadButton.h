@@ -22,11 +22,11 @@ enum GamePadButton {
 };
 
 enum class ConsoleType {
+	MOUSE,
+	KEYBOARD,
 	XBOX,
 	PLAYSTATION,
 	SWITCH,
-	KEYBOARD,
-	MOUSE,
 	NR_OF_CONSOLES,
 	DYNAMIC,
 	EMPTY,

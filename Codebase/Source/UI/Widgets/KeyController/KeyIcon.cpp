@@ -366,8 +366,8 @@ void keyIcon::setKey()
 	m_keyTextNormal->setGridPosition(GridPosition(m_position, key.normalSize, HorAlign::Center, VerAlign::Bottom));
 	m_keyTextPressed->setGridPosition(GridPosition(m_position, key.pressedSize, HorAlign::Center, VerAlign::Bottom));
 	
-	m_keyTextNormal->setScale(0.5f);
-	m_keyTextPressed->setScale(0.35f);
+	//m_keyTextNormal->setScale(0.5f);
+	//m_keyTextPressed->setScale(0.35f);
 	//TEST
 	//m_keyTextNormal->setFontSize(8.0f);
 	//m_keyTextPressed->setFontSize(58.0f);

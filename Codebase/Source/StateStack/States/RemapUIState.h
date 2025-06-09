@@ -11,6 +11,7 @@ private:
 	Controls::ControlFunction m_function;
 	std::shared_ptr<UIButton> m_inputButton;
 	std::shared_ptr<keyIcon> m_buttonIcon;
+	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
 	ControlEntry(float2 pos, GridPosition position, Controls::ControlFunction function, ConsoleType type) noexcept;
 	virtual ~ControlEntry() = default;
