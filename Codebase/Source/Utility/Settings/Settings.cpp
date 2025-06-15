@@ -123,13 +123,13 @@ void Settings::loadAllSettingsJson()
 	if (node_keyBinds)
 	{
 		getControlSettingJson(node_keyBinds["jump"], Controls::JUMP);
-		getControlSettingJson(node_keyBinds["grapple"], Controls::GRAPPLE);
-		getControlSettingJson(node_keyBinds["secondary"], Controls::SECONDARY);
+		getControlSettingJson(node_keyBinds["grapple"], Controls::MOVEMENT);
+		getControlSettingJson(node_keyBinds["secondary"], Controls::PRIMARY_SPECIAL);
 		getControlSettingJson(node_keyBinds["primary"], Controls::PRIMARY);
-		getControlSettingJson(node_keyBinds["scan"], Controls::SCAN);
+		getControlSettingJson(node_keyBinds["scan"], Controls::SCANNER);
 		getControlSettingJson(node_keyBinds["interact"], Controls::INTERACT);
 		getControlSettingJson(node_keyBinds["scoreboard"], Controls::SCOREBOARD);
-		getControlSettingJson(node_keyBinds["activatePowerup"], Controls::ACTIVATEPOWERUP);
+		getControlSettingJson(node_keyBinds["activatePowerup"], Controls::ACTIVATE_POWER_UP);
 	}
 }
 
@@ -178,13 +178,13 @@ void Settings::saveAllSettingsJson()
 
 	Json::Value& node_keybinds = node_root["keybinds"];
 	node_keybinds["jump"] = makeKeybind(Controls::JUMP);
-	node_keybinds["grapple"] = makeKeybind(Controls::GRAPPLE);
-	node_keybinds["secondary"] = makeKeybind(Controls::SECONDARY);
+	node_keybinds["grapple"] = makeKeybind(Controls::MOVEMENT);
+	node_keybinds["secondary"] = makeKeybind(Controls::PRIMARY_SPECIAL);
 	node_keybinds["primary"] = makeKeybind(Controls::PRIMARY);
-	node_keybinds["scan"] = makeKeybind(Controls::SCAN);
+	node_keybinds["scan"] = makeKeybind(Controls::SCANNER);
 	node_keybinds["interact"] = makeKeybind(Controls::INTERACT);
 	node_keybinds["scoreboard"] = makeKeybind(Controls::SCOREBOARD);
-	node_keybinds["activatePowerup"] = makeKeybind(Controls::ACTIVATEPOWERUP);
+	node_keybinds["activatePowerup"] = makeKeybind(Controls::ACTIVATE_POWER_UP);
 	file << node_root;
 	file.close();
 }

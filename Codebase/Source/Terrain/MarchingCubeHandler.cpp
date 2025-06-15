@@ -382,7 +382,7 @@ void MarchingCubeHandler::_update(double dt)
 	{
 	case MarchingCubeHandler::Scan_Inactive:
 		m_scannerCooldown = Clamp<float>(m_scannerCooldown - (float)dt, 0, m_scannerMaxCooldown);
-		if (Controls::controlDown(Controls::ControlFunction::SCAN) && !m_waitForCooldown)
+		if (Controls::controlDown(Controls::ControlFunction::SCANNER) && !m_waitForCooldown)
 		{
 			m_scanningState = Scan_Active;
 			// On Activation
@@ -397,7 +397,7 @@ void MarchingCubeHandler::_update(double dt)
 		if (!m_scannerUnlimitedCooldown)
 			m_scannerCooldown = Clamp<float>(m_scannerCooldown + (float)dt, 0, m_scannerMaxCooldown);
 		m_scannerActivationTimer = Clamp<float>(m_scannerActivationTimer + (float)dt, 0, m_scannerMinimumActivationTime);
-		if ((!Controls::controlDown(Controls::ControlFunction::SCAN) && m_scannerActivationTimer == m_scannerMinimumActivationTime) || m_waitForCooldown)
+		if ((!Controls::controlDown(Controls::ControlFunction::SCANNER) && m_scannerActivationTimer == m_scannerMinimumActivationTime) || m_waitForCooldown)
 		{
 			m_scanningState = Scan_Fade;
 			// On Fade

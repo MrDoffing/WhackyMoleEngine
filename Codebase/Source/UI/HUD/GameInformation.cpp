@@ -8,6 +8,8 @@
 PlayerInfo::PlayerInfo() noexcept
 {
 	float2 screenSize((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
+	
+	
 	m_UIRoot = std::make_shared<UIGroup>();
 	UINode::addChild(m_UIRoot);
 

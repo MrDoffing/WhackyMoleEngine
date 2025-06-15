@@ -2,6 +2,7 @@
 
 #include "UIPalette.h"
 #include "UIFonts.h"
+#include "UITextFormats.h"
 #include "Text.h"
 #include "Button.h"
 #include "UIButton.h"
@@ -27,3 +28,4 @@
 #include "IntegerStepper.h"
 #include "WindowPanel.h"
 #include "DigitInput.h"
+#include "KeyIcon.h"

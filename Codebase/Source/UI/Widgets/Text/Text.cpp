@@ -56,6 +56,11 @@ void Text::setFormat(std::shared_ptr<TextFormat> textFormat)
 	this->m_format = this->m_textFormat->GetFormat();
 }
 
+void Text::setFontSize(float size)
+{
+	this->m_textFormat->setFontSize(size);
+}
+
 IDWriteTextLayout* Text::getTextLayout()
 {
 	if (this->createTextLayout())

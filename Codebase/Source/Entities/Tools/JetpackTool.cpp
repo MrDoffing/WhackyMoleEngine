@@ -163,7 +163,7 @@ void JetpackTool::updateInteraction(double dt)
 	}
 	// Dash logic
 	float3 horMov = Controls::getHorizontalMovementInput();
-	if (IO::keyPressed(DirectX::Keyboard::LeftShift) || Controls::controlPressed(Controls::GRAPPLE)) {
+	if (IO::keyPressed(DirectX::Keyboard::LeftShift) || Controls::controlPressed(Controls::MOVEMENT)) {
 		if (m_dashChargeCost <= m_charge) {
 			m_charge -= m_dashChargeCost;
 
@@ -242,7 +242,7 @@ JetpackTool::JetpackTool(CharacterController& controller, PlayerState& playerSta
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
 		L"grapple.svg",
 			L"Dash",
-			(int)Controls::ControlFunction::GRAPPLE,
+			(int)Controls::ControlFunction::MOVEMENT,
 			L"Throws you in your directed direction."
 	});
 	event.dispatch();
