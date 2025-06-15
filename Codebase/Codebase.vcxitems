@@ -15,6 +15,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_Tutorial.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\Tutorial\Tutorial.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\PopUp\ConfirmationPopup.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\GameInformation.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\LobbyV2UIState.h" />
@@ -346,6 +347,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\KeyController\KeyIcon.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\Tutorial\Tutorial.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\PopUp\ConfirmationPopup.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_Tutorial.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\GameInformation.cpp" />
