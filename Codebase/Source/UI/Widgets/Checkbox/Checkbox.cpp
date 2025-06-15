@@ -154,6 +154,12 @@ void Checkbox::setText(std::wstring text)
 	this->m_text->setText(text);
 }
 
+void Checkbox::setText(std::string text)
+{
+	std::wstring wText = std::wstring(text.begin(), text.end());
+	setText(wText);
+}
+
 void Checkbox::setCheckBoxColor(Color baseColor, Color hoverColor, Color clickColor)
 {
 	this->m_checkBoxColor->setBaseColor(baseColor);

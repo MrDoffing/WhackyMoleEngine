@@ -14,9 +14,16 @@ private:
 	};
 	
 	bool m_stationActivated = false;
+
 	TutorialObjective m_tutorialObjective;
 	TutorialObjective m_tutorialCurrent;
+
 	std::unique_ptr<Text> m_tutorialText;
+	std::unique_ptr<Checkbox> m_mineBox;
+	std::unique_ptr<Checkbox> m_shardBox;
+	std::unique_ptr<Checkbox> m_grappleBox;
+	std::unique_ptr<Checkbox> m_scannerBox;
+	std::unique_ptr<Checkbox> m_depositBox;
 
 	void onEvent(const Event* e) override;
 

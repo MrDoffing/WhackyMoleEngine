@@ -43,10 +43,18 @@ void Tutorial::init()
 	m_tutorialCurrent.scannerTime = 0;
 	m_tutorialCurrent.depositMinerals = 0;
 
-	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
-	textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-	m_tutorialText = std::make_unique<Text>(GridPosition(GRID_X::X1, GRID_Y::Y3, 500.0f, 500.0f, GRID_POSITION_TYPE::TOP_LEFT), textFormat, L"");
+	std::shared_ptr<TextFormat> titleFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 22.0f);
+	titleFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	m_tutorialText = std::make_unique<Text>(GridPosition(GRID_X::X1, GRID_Y::Y3, 200.0f, 25.0f, GRID_POSITION_TYPE::TOP_LEFT), titleFormat, L"Tutorial:");
 	m_tutorialText->setIsRootParent(true);
+
+	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 18.0f);
+	textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	m_mineBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X12, GRID_Y::Y4, 20.0f, 20.0f, GRID_POSITION_TYPE::TOP_LEFT), textFormat, L"", 255.f);
+	m_shardBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X12, GRID_Y::Y5, 20.0f, 20.0f, GRID_POSITION_TYPE::TOP_LEFT), textFormat, L"", 255.f);
+	m_grappleBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X12, GRID_Y::Y6, 20.0f, 20.0f, GRID_POSITION_TYPE::TOP_LEFT), textFormat, L"", 255.f);
+	m_scannerBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X12, GRID_Y::Y7, 20.0f, 20.0f, GRID_POSITION_TYPE::TOP_LEFT), textFormat, L"", 255.f);
+	m_depositBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X12, GRID_Y::Y8, 20.0f, 20.0f, GRID_POSITION_TYPE::TOP_LEFT), textFormat, L"", 255.f);
 }
 
 void Tutorial::update(double dt)
@@ -56,12 +64,16 @@ void Tutorial::update(double dt)
 	if (Controls::controlDown(Controls::SCANNER))
 		m_tutorialCurrent.scannerTime = min(m_tutorialCurrent.scannerTime + dt, m_tutorialObjective.scannerTime);
 
-	std::string mineText = "Mine Minerals using Pickaxe: " + std::to_string(m_tutorialCurrent.minedMinerals) + "/" + std::to_string(m_tutorialObjective.minedMinerals) + "\n";
-	std::string shardText = "Mine Mineral Shards from Bomb: " + std::to_string(m_tutorialCurrent.shardPickups) + "/" + std::to_string(m_tutorialObjective.shardPickups) + "\n";
-	std::string grappleText = "Use Grappling Hook: " + std::to_string(m_tutorialCurrent.grappleTime) + "/" + std::to_string(m_tutorialObjective.grappleTime) + "s\n";
-	std::string scannerText = "Use Scanner: " + std::to_string(m_tutorialCurrent.scannerTime) + "/" + std::to_string(m_tutorialObjective.scannerTime) + "s\n";
-	std::string depositText = "Deposit Minerals: " + std::to_string(m_tutorialCurrent.depositMinerals) + "/" + std::to_string(m_tutorialObjective.depositMinerals) + "\n";
-	m_tutorialText->setText("Tutorial:\n" + mineText + shardText + grappleText + scannerText + depositText);
+	m_mineBox->setText("Mine Minerals (" + std::to_string(m_tutorialCurrent.minedMinerals) + "/" + std::to_string(m_tutorialObjective.minedMinerals) + ")");
+	m_mineBox->setCheckedStatus(m_tutorialCurrent.minedMinerals >= m_tutorialObjective.minedMinerals);
+	m_shardBox->setText("Pick up Shards (" + std::to_string(m_tutorialCurrent.shardPickups) + "/" + std::to_string(m_tutorialObjective.shardPickups) + ")");
+	m_shardBox->setCheckedStatus(m_tutorialCurrent.shardPickups >= m_tutorialObjective.shardPickups);
+	m_grappleBox->setText("Use Grappling Hook (" + std::format("{0:.1f}", m_tutorialCurrent.grappleTime) + "/" + std::format("{0:.1f}", m_tutorialObjective.grappleTime) + "s)");
+	m_grappleBox->setCheckedStatus(m_tutorialCurrent.grappleTime >= m_tutorialObjective.grappleTime);
+	m_scannerBox->setText("Use Scanner (" + std::format("{0:.1f}", m_tutorialCurrent.scannerTime) + "/" + std::format("{0:.1f}", m_tutorialObjective.scannerTime) + "s)");
+	m_scannerBox->setCheckedStatus(m_tutorialCurrent.scannerTime >= m_tutorialObjective.scannerTime);
+	m_depositBox->setText("Deposit Minerals (" + std::to_string(m_tutorialCurrent.depositMinerals) + "/" + std::to_string(m_tutorialObjective.depositMinerals) + ")");
+	m_depositBox->setCheckedStatus(m_tutorialCurrent.depositMinerals >= m_tutorialObjective.depositMinerals);
 
 	if (!m_stationActivated
 		&& m_tutorialCurrent.minedMinerals >= m_tutorialObjective.minedMinerals
@@ -79,4 +91,9 @@ void Tutorial::update(double dt)
 void Tutorial::drawUI()
 {
 	m_tutorialText->render();
+	m_mineBox->render();
+	m_shardBox->render();
+	m_grappleBox->render();
+	m_scannerBox->render();
+	m_depositBox->render();
 }
