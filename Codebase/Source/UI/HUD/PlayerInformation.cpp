@@ -171,7 +171,11 @@ void PlayerInformation::updatePlayerInformation(double dt)
 	if (m_explosionTool == ExplosionToolType::Dynamite) {
 		if (m_ignited) {
 			m_detonationCountDown = max(m_detonationCountDown - (float)dt, 0.f);
-			m_bombFuseText->setText(std::to_wstring((int)std::floor((m_detonationCountDown * 5.0f) * 1.)));
+
+			std::stringstream stream;
+			stream << std::fixed << std::setprecision(1) << m_detonationCountDown;
+			m_bombFuseText->setText(stream.str());
+
 			if (m_detonationCountDown <= 0.0f) {
 				m_explosionAnimationTimer = m_explosionAnimationDuration;
 				m_ignited = false;
