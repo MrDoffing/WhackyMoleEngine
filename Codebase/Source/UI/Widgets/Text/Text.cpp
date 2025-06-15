@@ -19,6 +19,24 @@ DynamicBrush& Text::getFillBrush()
 	return m_textBrush;
 }
 
+std::wstring Text::clipText(float maxPixelWidth)
+{
+	std::wstring clippedText;
+
+	if (getPixelSize().x > maxPixelWidth)
+	{
+		std::wstring tempText = getText();
+		while (getPixelSize().x > maxPixelWidth && tempText.length() > 0)
+		{
+			clippedText = tempText.back() + clippedText;
+			tempText.pop_back();
+			setText(tempText);
+		}
+	}
+
+	return clippedText;
+}
+
 void Text::setText(std::wstring text)
 {
 	this->m_text = text;
@@ -163,31 +181,4 @@ bool Text::createTextLayout()
 	{
 		return true;
 	}
-}
-
-
-
-std::wstring clipText(std::shared_ptr<Text>& text, float maxPixelWidth)
-{
-	std::wstring clippedText;
-
-	if (!text)
-	{
-		ErrorLogger::logWarning("(clipText) Text is null!");
-	}
-	else
-	{
-		if (text->getPixelSize().x > maxPixelWidth)
-		{
-			std::wstring tempText = text->getText();
-			while (text->getPixelSize().x > maxPixelWidth && tempText.length() > 0)
-			{
-				clippedText = tempText.back() + clippedText;
-				tempText.pop_back();
-				text->setText(tempText);
-			}
-		}
-	}
-
-	return clippedText;
 }

@@ -28,6 +28,11 @@ public:
 
 	DynamicBrush& getFillBrush();
 
+	// This function is used to clip the text to a maximum pixel width.
+	// Characters at the end of the text will be removed untile the text is at specified pixel width.
+	// The removed text will be returned as a wstring.
+	std::wstring clipText(float maxPixelWidth);
+
 	void setText(std::wstring text);
 	void setText(std::string text);
 	void setColor(UINT32 hexColor, float opacity);
@@ -42,7 +47,3 @@ public:
 	float2 getPixelSize();
 	void update() override;
 };
-
-// This function is used to clip the text to a maximum pixel width.
-// The text will be cut off at the specified pixel width and the removed text will be returned.
-std::wstring clipText(std::shared_ptr<Text>& text, float maxPixelWidth);
