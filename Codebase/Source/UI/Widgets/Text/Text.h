@@ -39,6 +39,10 @@ public:
 	IDWriteTextLayout* getTextLayout();
 	std::wstring getText() const;
 	D2D1_RECT_F getPosition() const;
+	float2 getPixelSize();
 	void update() override;
 };
 
+// This function is used to clip the text to a maximum pixel width.
+// The text will be cut off at the specified pixel width and the removed text will be returned.
+std::wstring clipText(std::shared_ptr<Text>& text, float maxPixelWidth);

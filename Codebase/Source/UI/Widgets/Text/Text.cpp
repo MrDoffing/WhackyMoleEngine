@@ -83,6 +83,27 @@ D2D1_RECT_F Text::getPosition() const
 	return m_position;
 }
 
+float2 Text::getPixelSize()
+{
+	float2 pixelSize = float2::Zero;
+	IDWriteTextLayout* layout = getTextLayout();
+
+	if (!layout)
+	{
+		ErrorLogger::logError("(Text::getPixelSize) Unable to get text layout!");
+	}
+	else
+	{
+		DWRITE_TEXT_METRICS textMatrix;
+		layout->GetMetrics(&textMatrix);
+
+		pixelSize.x = textMatrix.width;
+		pixelSize.y = textMatrix.height;
+	}
+
+	return pixelSize;
+}
+
 void Text::scale()
 {
 	this->m_textFormat->scaleFont(this->m_currentScale);
@@ -142,4 +163,31 @@ bool Text::createTextLayout()
 	{
 		return true;
 	}
+}
+
+
+
+std::wstring clipText(std::shared_ptr<Text>& text, float maxPixelWidth)
+{
+	std::wstring clippedText;
+
+	if (!text)
+	{
+		ErrorLogger::logWarning("(clipText) Text is null!");
+	}
+	else
+	{
+		if (text->getPixelSize().x > maxPixelWidth)
+		{
+			std::wstring tempText = text->getText();
+			while (text->getPixelSize().x > maxPixelWidth && tempText.length() > 0)
+			{
+				clippedText = tempText.back() + clippedText;
+				tempText.pop_back();
+				text->setText(tempText);
+			}
+		}
+	}
+
+	return clippedText;
 }
