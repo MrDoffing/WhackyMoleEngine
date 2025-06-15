@@ -231,7 +231,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Slider\Slider.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Images\SVGLoader.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\Text.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\PopUp\Tutorial.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\PopUp\Notification.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UIComponent.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\Format\TextFormat.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\UIGroup\UIGroup.h" />
@@ -541,7 +541,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Slider\Slider.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Images\SVGLoader.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\Text.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\PopUp\Tutorial.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\PopUp\Notification.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UIComponent.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\Format\TextFormat.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\UIGroup\UIGroup.cpp" />

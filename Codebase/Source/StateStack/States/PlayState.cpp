@@ -1276,9 +1276,9 @@ void PlayState::initTutorial()
 
 void PlayState::updateTutorial(double dt)
 {
-	if (Controls::controlDown(Controls::GRAPPLE))
+	if (Controls::controlDown(Controls::MOVEMENT))
 		m_tutorialCurrent.grappleTime = min(m_tutorialCurrent.grappleTime + dt, m_tutorialObjective.grappleTime);
-	if (Controls::controlDown(Controls::SCAN))
+	if (Controls::controlDown(Controls::SCANNER))
 		m_tutorialCurrent.scannerTime = min(m_tutorialCurrent.scannerTime + dt, m_tutorialObjective.scannerTime);
 
 	std::string mineText = "Mine Minerals using Pickaxe: " + std::to_string(m_tutorialCurrent.minedMinerals) + "/" + std::to_string(m_tutorialObjective.minedMinerals) + "\n";

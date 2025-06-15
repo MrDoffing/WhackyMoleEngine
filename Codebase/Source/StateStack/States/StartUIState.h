@@ -28,7 +28,7 @@ private:
 
 	bool m_loadSandbox = false;
 
-	std::shared_ptr<Tutorial> disconnectedPopup;
+	std::shared_ptr<Notification> disconnectedPopup;
 	int m_selectedButton = -1;
 
 	void updateHover();

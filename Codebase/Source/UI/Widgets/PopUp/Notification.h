@@ -2,7 +2,7 @@
 #include "UIComponent.h"
 #include "Text.h"
 
-class Tutorial : public UIComponent
+class Notification : public UIComponent
 {
 private:
 	D2D1_RECT_F m_titleBackground;
@@ -26,8 +26,8 @@ private:
 	void update() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
-	Tutorial(GridPosition position = GridPosition(), std::wstring title = L"", std::wstring text = L"", float secondsVisiable = 20.0f)  noexcept;
-	virtual ~Tutorial() = default;
+	Notification(GridPosition position = GridPosition(), std::wstring title = L"", std::wstring text = L"", float secondsVisiable = 20.0f)  noexcept;
+	virtual ~Notification() = default;
 
 	void setTitleFormat(std::shared_ptr<TextFormat> textFormat);
 	void setTextFormat(std::shared_ptr<TextFormat> textFormat);
