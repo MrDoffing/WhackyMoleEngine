@@ -3,6 +3,14 @@
 #include "TextFormat.h"
 #include "DynamicBrush.h"
 
+
+
+
+float2 MeasureText(const std::wstring& text, std::shared_ptr<TextFormat>& format);
+
+
+
+
 // This is the text UI component.
 // This class is used for creating all type of text objects.
 // It is part of other widgets, but can also be used on it's own.
@@ -28,10 +36,8 @@ public:
 
 	DynamicBrush& getFillBrush();
 
-	// This function is used to clip the text to a maximum pixel width.
-	// Characters at the end of the text will be removed untile the text is at specified pixel width.
-	// The removed text will be returned as a wstring.
 	std::wstring clipText(float maxPixelWidth);
+	std::wstring shortenText(float maxPixelWidth);
 
 	void setText(std::wstring text);
 	void setText(std::string text);

@@ -2,6 +2,36 @@
 #include "FontLoader.h"
 #include "Text.h"
 
+
+
+float2 MeasureText(const std::wstring& text, std::shared_ptr<TextFormat>& format)
+{
+	float2 size;
+	
+	Microsoft::WRL::ComPtr<IDWriteTextFormat> textFormat = format->GetFormat();
+
+	Microsoft::WRL::ComPtr<IDWriteTextLayout> textLayout;
+	HRESULT check = FontLoader::getInstance()->getTextFactory()->CreateTextLayout(
+		text.c_str(),
+		(UINT32)text.length(),
+		textFormat.Get(),
+		FLT_MAX,
+		FLT_MAX,
+		&textLayout
+	);
+
+	DWRITE_TEXT_METRICS metrics;
+	textLayout->GetMetrics(&metrics);
+
+	size.x = metrics.width;
+	size.y = metrics.height;
+
+	return size;
+}
+
+
+
+
 Text::Text(GridPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text) noexcept
 {
 	this->m_textFormat = textFormat;
@@ -19,6 +49,9 @@ DynamicBrush& Text::getFillBrush()
 	return m_textBrush;
 }
 
+// This function is used to clip the text to a maximum pixel width.
+// Characters at the end of the text will be removed untile the text is at specified pixel width.
+// The removed text will be returned as a wstring.
 std::wstring Text::clipText(float maxPixelWidth)
 {
 	std::wstring clippedText;
@@ -31,6 +64,27 @@ std::wstring Text::clipText(float maxPixelWidth)
 			clippedText = tempText.back() + clippedText;
 			tempText.pop_back();
 			setText(tempText);
+		}
+	}
+
+	return clippedText;
+}
+
+// This function is used to clip the text to a maximum pixel width and appends '...' at the end.
+// Characters at the end of the text will be removed untile the text is at specified pixel width.
+// The removed text will be returned as a wstring.
+std::wstring Text::shortenText(float maxPixelWidth)
+{
+	std::wstring clippedText;
+
+	if (getPixelSize().x > maxPixelWidth)
+	{
+		std::wstring tempText = getText();
+		while (getPixelSize().x > maxPixelWidth && tempText.length() > 0)
+		{
+			clippedText = tempText.back() + clippedText;
+			tempText.pop_back();
+			setText(tempText + L"...");
 		}
 	}
 
