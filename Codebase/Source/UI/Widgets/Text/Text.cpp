@@ -19,6 +19,24 @@ DynamicBrush& Text::getFillBrush()
 	return m_textBrush;
 }
 
+std::wstring Text::clipText(float maxPixelWidth)
+{
+	std::wstring clippedText;
+
+	if (getPixelSize().x > maxPixelWidth)
+	{
+		std::wstring tempText = getText();
+		while (getPixelSize().x > maxPixelWidth && tempText.length() > 0)
+		{
+			clippedText = tempText.back() + clippedText;
+			tempText.pop_back();
+			setText(tempText);
+		}
+	}
+
+	return clippedText;
+}
+
 void Text::setText(std::wstring text)
 {
 	this->m_text = text;
@@ -81,6 +99,27 @@ std::wstring Text::getText() const
 D2D1_RECT_F Text::getPosition() const
 {
 	return m_position;
+}
+
+float2 Text::getPixelSize()
+{
+	float2 pixelSize = float2::Zero;
+	IDWriteTextLayout* layout = getTextLayout();
+
+	if (!layout)
+	{
+		ErrorLogger::logError("(Text::getPixelSize) Unable to get text layout!");
+	}
+	else
+	{
+		DWRITE_TEXT_METRICS textMatrix;
+		layout->GetMetrics(&textMatrix);
+
+		pixelSize.x = textMatrix.width;
+		pixelSize.y = textMatrix.height;
+	}
+
+	return pixelSize;
 }
 
 void Text::scale()

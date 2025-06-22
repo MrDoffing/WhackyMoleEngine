@@ -50,7 +50,7 @@ private:
 	const float m_explosionAnimationDuration = 1.f;
 	float m_explosionAnimationTimer = 0.f;
 
-	const float m_fontSize = 64.0f;
+	const float m_fontSize = 54.0f;
 	const float m_textPadding = 40.0f;
 	const float2 m_bombExplosionSize = float2(103.7f, 138.0f);
 
