@@ -478,6 +478,7 @@ public: // --- PUBLIC FUNCTIONS ---
 	void setEditorBackgroundAndGrid(bool state);
 
 	void setFov(float value);
+	void setFov(float value, size_t cameraID);
 
 	void setFogColor(float3 color);
 
