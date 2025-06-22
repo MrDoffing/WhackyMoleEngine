@@ -62,7 +62,7 @@ void Settings::loadAllSettingsJson()
 	if (node_graphics)
 	{
 		auto graphics = Graphics::getInstance();
-		graphics->setFov(node_graphics.get("fov", 72.f).asFloat());
+		graphics->setFov(node_graphics.get("fov", 72.f).asFloat(), 2);
 		graphics->setFxaaEnabled(node_graphics.get("fxaa", true).asBool());
 		graphics->setVsyncEnabled(node_graphics.get("vsync", false).asBool());
 		graphics->setBloomEnabled(node_graphics.get("bloom", true).asBool());
@@ -165,7 +165,7 @@ void Settings::saveAllSettingsJson()
 	node_controlls["vibrationIntensity"] = GP::getInstance()->getVibrationIntensity();
 
 	Json::Value& node_graphics = node_root["graphics"];
-	node_graphics["fov"] = Graphics::getInstance()->getActiveCamera().projectionProperties().m_fieldOfView * 180.0f / 3.14159f;
+	node_graphics["fov"] = Graphics::getInstance()->getCamera(2).projectionProperties().m_fieldOfView * 180.0f / 3.14159f;
 	node_graphics["fxaa"] = Graphics::getInstance()->getFxaaEnabled();
 	node_graphics["vsync"] = Graphics::getInstance()->getVsyncEnabled();
 	node_graphics["bloom"] = Graphics::getInstance()->getBloomEnabled();
