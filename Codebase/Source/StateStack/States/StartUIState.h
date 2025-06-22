@@ -26,6 +26,7 @@ private:
 	//std::unique_ptr<Button> m_feedbackButton;
 
 	std::unique_ptr<ConfirmationPopup> m_feedbackPopup;
+	std::unique_ptr<ConfirmationPopup> m_tutorialPopup;
 
 	std::unique_ptr<Input> m_ipInput;
 

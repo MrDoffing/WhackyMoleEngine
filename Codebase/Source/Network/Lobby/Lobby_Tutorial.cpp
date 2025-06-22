@@ -4,6 +4,7 @@
 #include "GameplayEvents.h"
 #include "UIEvents.h"
 #include "Controls.h"
+#include "Settings.h"
 
 void Lobby_Tutorial::createLobby(const LobbyCreationInfo& lobbyCreationInfo)
 {
@@ -43,6 +44,8 @@ void Lobby_Tutorial::createLobby(const LobbyCreationInfo& lobbyCreationInfo)
 
 void Lobby_Tutorial::leaveLobby()
 {
+	Settings::setShowTutorialPrompt(false);
+	Settings::saveAllSettingsJson();
 	clear();
 }
 

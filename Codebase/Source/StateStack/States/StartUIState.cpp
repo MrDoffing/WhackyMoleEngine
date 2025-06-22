@@ -127,6 +127,9 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_feedbackPopup->setTranslation(screenSize / 2.0f);
 	m_feedbackPopup->setVisibility(false);
 
+	m_tutorialPopup = std::make_unique<ConfirmationPopup>(L"Welcome to Mineral Madness! \n\nPlay a quick tutorial?", float2(500.f, 400.f));
+	m_tutorialPopup->setTranslation(screenSize / 2.0f);
+
 #if DEV_MODE
 	m_testingStateButton = std::make_unique<Button>(GridPosition(float2::Zero, float2(300.0f, 45.0f), HorAlign::Center, VerAlign::Bottom), buttonTextFormat, L"TESTING STATE", 10.0f);
 	m_testingStateButton->setTranslation(screenSize.x * 0.5f, screenSize.y - 20.f);
@@ -162,8 +165,9 @@ void StartUIState::update(double dt)
 	CommonMenuFoundation::update(dt);
 
 	m_feedbackPopup->updateButtons(dt);
+	m_tutorialPopup->updateButtons(dt);
 
-	if (!m_feedbackPopup->isVisible())
+	if (!m_feedbackPopup->isVisible() && !m_tutorialPopup->isVisible())
 	{
 		if (Controls::usingGamePad())
 		{
@@ -275,13 +279,6 @@ void StartUIState::update(double dt)
 			push<ControlsUIState>();
 		}
 
-		disconnectedPopup->updateTimeVisiable((float)dt);
-		// On disconnect, show disconnect popup
-		//if (/* is disconnected */) {
-		//	disconnectedPopup->setText(L"Connection to server was lost.");
-		//	disconnectedPopup->setTimeVisiable(3.0f);
-		//}
-
 		/*if (m_feedbackButton->checkMouseClick())
 		{
 			ShellExecute(NULL, TEXT("open"), TEXT("https://forms.gle/1uMeBqQqf6uZNJTM7"), NULL, NULL, 0);
@@ -312,9 +309,19 @@ void StartUIState::update(double dt)
 		}
 		if (m_exitButton->checkMouseClick() || exitButtonClicked)
 		{
-			m_feedbackPopup->setVisibility(true);
+			if (Settings::getShowFeedbackPrompt())
+				m_feedbackPopup->setVisibility(true);
+			else
+				pop_one(false);
 		}
 	}
+
+	disconnectedPopup->updateTimeVisiable((float)dt);
+	// On disconnect, show disconnect popup
+	//if (/* is disconnected */) {
+	//	disconnectedPopup->setText(L"Connection to server was lost.");
+	//	disconnectedPopup->setTimeVisiable(3.0f);
+	//}
 
 	if (m_feedbackPopup->isYesButtonPressed())
 	{
@@ -326,6 +333,16 @@ void StartUIState::update(double dt)
 		pop_one(false);
 	}
 
+	if (m_tutorialPopup->isYesButtonPressed())
+	{
+		Network::getInstance()->getLobbyManager().createLobby_Tutorial();
+	}
+	else if (m_tutorialPopup->isNoButtonPressed())
+	{
+		m_tutorialPopup->setVisibility(false);
+		Settings::setShowTutorialPrompt(false);
+		Settings::saveAllSettingsJson();
+	}
 
 	// Title animation
 	updateTitleAnimation(dt);
@@ -357,6 +374,8 @@ void StartUIState::drawUI()
 
 	m_feedbackPopup->render();
 
+	m_tutorialPopup->render();
+
 	disconnectedPopup->render();
 
 	CommonMenuFoundation::drawUI_cursor();
@@ -366,6 +385,7 @@ void StartUIState::drawUI()
 
 void StartUIState::play()
 {
+	m_tutorialPopup->setVisibility(Settings::getShowTutorialPrompt());
 }
 
 void StartUIState::pause()
