@@ -374,7 +374,7 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 
 	/* ------ VIDEO TAB ------ */
 	//Get current value and create FOV slider
-	float currentFov = Graphics::getInstance()->getActiveCamera().projectionProperties().m_fieldOfView * 180.0f / 3.14159f;
+	float currentFov = Graphics::getInstance()->getCamera(2).projectionProperties().m_fieldOfView * 180.0f / 3.14159f;
 	m_fovSlider = std::make_unique<Slider>(GridPosition(GRID_X::X18, GRID_Y::Y3, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, L"Field of View", 60.0f, 90.0f, currentFov, 200.0f);
 
 	//Get current FXAA state and create checkbox

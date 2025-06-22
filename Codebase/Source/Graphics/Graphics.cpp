@@ -2464,6 +2464,14 @@ void Graphics::setFov(float value)
 		m_cameras[m_activeCamera].projectionProperties().m_farPlane);
 }
 
+void Graphics::setFov(float value, size_t cameraID)
+{
+	m_cameras[cameraID].setProjection(value * 3.14159f / 180.0f,
+		m_cameras[cameraID].projectionProperties().m_aspectRatio,
+		m_cameras[cameraID].projectionProperties().m_nearPlane,
+		m_cameras[cameraID].projectionProperties().m_farPlane);
+}
+
 void Graphics::drawColoredRectangle(float2 uvBegin, float2 uvEnd, float4 color, bool additive)
 {
 	// Bind BackBuffer, DepthBuffer and viewport

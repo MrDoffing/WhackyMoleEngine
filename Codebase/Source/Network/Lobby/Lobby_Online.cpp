@@ -56,6 +56,7 @@ void Lobby_Online::OnLobbyEnter(LobbyEnter_t* pCallback)
 		m_lobbySettings.gamemode = (GameModeType)lobbyDataDict.getValueFromKey_asInt("gamemode"); // GameModeType
 		bool isCustom = lobbyDataDict.getValueFromKey_asBool("isCustom");
 		m_lobbySettings.lockedSettings = !isCustom;
+		m_lobbySettings.seed = rand();
 
 		setupLobbyTeams();
 
