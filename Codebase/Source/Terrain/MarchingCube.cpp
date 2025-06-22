@@ -183,8 +183,10 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 
 void MarchingCube::fillOctree(const std::vector<VertexData>& vertices)
 {
-	if (vertices.size() <= 0)
+	if (vertices.size() <= 0) {
+		m_octreeMesh.clear();
 		return;
+	}
 	size_t triangleCount = vertices.size() / 3;
 	m_octreeMesh.initilize(DirectX::BoundingBox(float3(0.5f), float3(0.5f)), 3, 5, triangleCount);
 	for (size_t i = 0; i < triangleCount; i++)
