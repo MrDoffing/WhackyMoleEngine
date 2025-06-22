@@ -1,20 +1,26 @@
 #include "pch.h"
 #include "FontLoader.h"
+#include "UITextFormats.h"
 #include "Text.h"
+#include "SplitString.h"
 
 
-
-float2 MeasureText(const std::wstring& text, std::shared_ptr<TextFormat>& format)
+// Measures a text in pixels based on the font and font size.
+float2 measureText(const std::wstring& text, const std::wstring& fontName, float fontSize)
 {
-	float2 size;
-	
-	Microsoft::WRL::ComPtr<IDWriteTextFormat> textFormat = format->GetFormat();
+	float2 pixelSize;
+
+	std::shared_ptr<TextFormat> textFormat = UITextFormats::CreateFormat(
+		fontName,
+		fontSize,
+		DWRITE_TEXT_ALIGNMENT_JUSTIFIED,
+		DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
 	Microsoft::WRL::ComPtr<IDWriteTextLayout> textLayout;
 	HRESULT check = FontLoader::getInstance()->getTextFactory()->CreateTextLayout(
 		text.c_str(),
 		(UINT32)text.length(),
-		textFormat.Get(),
+		textFormat->GetFormat(),
 		FLT_MAX,
 		FLT_MAX,
 		&textLayout
@@ -23,12 +29,90 @@ float2 MeasureText(const std::wstring& text, std::shared_ptr<TextFormat>& format
 	DWRITE_TEXT_METRICS metrics;
 	textLayout->GetMetrics(&metrics);
 
-	size.x = metrics.width;
-	size.y = metrics.height;
+	pixelSize.x = metrics.width;
+	pixelSize.y = metrics.height;
 
-	return size;
+	return pixelSize;
 }
 
+// Clips the text to fit within a specified pixel width, removing characters from the end until it fits.
+std::wstring clipTextWidth(const std::wstring& text, const std::wstring& fontName, float fontSize, float maxPixelWidth)
+{
+	std::wstring finalText;
+
+	std::vector<std::wstring> lines = splitWString(text, L'\n');
+
+	float2 lineSize;
+	std::wstring currentLine;
+	for (unsigned int i = 0; i < lines.size(); i++)
+	{
+		currentLine = lines[i];
+		lineSize = measureText(currentLine, fontName, fontSize);
+
+		while (lineSize.x > maxPixelWidth && currentLine.length() > 0)
+		{
+			currentLine.pop_back();
+			lineSize = measureText(currentLine, fontName, fontSize);
+		}
+
+		lines[i] = currentLine;
+	}
+
+	for (unsigned int i = 0; i < lines.size(); i++)
+	{
+		finalText += lines[i];
+		if (i < lines.size() - 1)
+		{
+			finalText += L"\n"; // Add line break if not the last line
+		}
+	}
+
+	return finalText;
+}
+
+// Truncates the text to fit within a specified pixel width, adding "..." at the end if it exceeds the width.
+// The added "..." is still within the pixel width limit.
+std::wstring truncateTextWidth(const std::wstring& text, const std::wstring& fontName, float fontSize, float maxPixelWidth)
+{
+	std::wstring finalText;
+
+	std::vector<std::wstring> lines = splitWString(text, L'\n');
+
+	float2 lineSize;
+	std::wstring currentLine;
+	for (unsigned int i = 0; i < lines.size(); i++)
+	{
+		bool characterWasRemoved = false;
+
+		currentLine = lines[i];
+		lineSize = measureText(currentLine + L"...", fontName, fontSize);
+
+		while (lineSize.x > maxPixelWidth && currentLine.length() > 0)
+		{
+			characterWasRemoved = true;
+			currentLine.pop_back();
+			lineSize = measureText(currentLine + L"...", fontName, fontSize);
+		}
+
+		if (characterWasRemoved)
+		{
+			currentLine += L"...";
+		}
+
+		lines[i] = currentLine;
+	}
+
+	for (unsigned int i = 0; i < lines.size(); i++)
+	{
+		finalText += lines[i];
+		if (i < lines.size() - 1)
+		{
+			finalText += L"\n"; // Add line break if not the last line
+		}
+	}
+
+	return finalText;
+}
 
 
 
@@ -47,48 +131,6 @@ Text::Text(GridPosition position, std::shared_ptr<TextFormat> textFormat, std::w
 DynamicBrush& Text::getFillBrush()
 {
 	return m_textBrush;
-}
-
-// This function is used to clip the text to a maximum pixel width.
-// Characters at the end of the text will be removed untile the text is at specified pixel width.
-// The removed text will be returned as a wstring.
-std::wstring Text::clipText(float maxPixelWidth)
-{
-	std::wstring clippedText;
-
-	if (getPixelSize().x > maxPixelWidth)
-	{
-		std::wstring tempText = getText();
-		while (getPixelSize().x > maxPixelWidth && tempText.length() > 0)
-		{
-			clippedText = tempText.back() + clippedText;
-			tempText.pop_back();
-			setText(tempText);
-		}
-	}
-
-	return clippedText;
-}
-
-// This function is used to clip the text to a maximum pixel width and appends '...' at the end.
-// Characters at the end of the text will be removed untile the text is at specified pixel width.
-// The removed text will be returned as a wstring.
-std::wstring Text::shortenText(float maxPixelWidth)
-{
-	std::wstring clippedText;
-
-	if (getPixelSize().x > maxPixelWidth)
-	{
-		std::wstring tempText = getText();
-		while (getPixelSize().x > maxPixelWidth && tempText.length() > 0)
-		{
-			clippedText = tempText.back() + clippedText;
-			tempText.pop_back();
-			setText(tempText + L"...");
-		}
-	}
-
-	return clippedText;
 }
 
 void Text::setText(std::wstring text)
@@ -153,27 +195,6 @@ std::wstring Text::getText() const
 D2D1_RECT_F Text::getPosition() const
 {
 	return m_position;
-}
-
-float2 Text::getPixelSize()
-{
-	float2 pixelSize = float2::Zero;
-	IDWriteTextLayout* layout = getTextLayout();
-
-	if (!layout)
-	{
-		ErrorLogger::logError("(Text::getPixelSize) Unable to get text layout!");
-	}
-	else
-	{
-		DWRITE_TEXT_METRICS textMatrix;
-		layout->GetMetrics(&textMatrix);
-
-		pixelSize.x = textMatrix.width;
-		pixelSize.y = textMatrix.height;
-	}
-
-	return pixelSize;
 }
 
 void Text::scale()

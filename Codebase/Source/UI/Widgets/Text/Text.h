@@ -4,11 +4,9 @@
 #include "DynamicBrush.h"
 
 
-
-
-float2 MeasureText(const std::wstring& text, std::shared_ptr<TextFormat>& format);
-
-
+float2 measureText(const std::wstring& text, const std::wstring& fontName, float fontSize);
+std::wstring clipTextWidth(const std::wstring& text, const std::wstring& fontName, float fontSize, float maxPixelWidth);
+std::wstring truncateTextWidth(const std::wstring& text, const std::wstring& fontName, float fontSize, float maxPixelWidth);
 
 
 // This is the text UI component.
@@ -36,9 +34,6 @@ public:
 
 	DynamicBrush& getFillBrush();
 
-	std::wstring clipText(float maxPixelWidth);
-	std::wstring shortenText(float maxPixelWidth);
-
 	void setText(std::wstring text);
 	void setText(std::string text);
 	void setColor(UINT32 hexColor, float opacity);
@@ -50,6 +45,5 @@ public:
 	IDWriteTextLayout* getTextLayout();
 	std::wstring getText() const;
 	D2D1_RECT_F getPosition() const;
-	float2 getPixelSize();
 	void update() override;
 };
