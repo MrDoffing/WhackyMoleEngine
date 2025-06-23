@@ -18,7 +18,7 @@
 #include "UIEllipse.h"
 #include "SVGLoader.h"
 #include "Input.h"
-#include "Tutorial.h"
+#include "Notification.h"
 #include "Cursor.h"
 #include "UIGroup.h"
 #include "UIClipRegion.h"

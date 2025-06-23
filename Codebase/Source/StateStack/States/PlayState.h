@@ -21,6 +21,7 @@
 #include "JetpackUI.h"
 #include "ScannerUI.h"
 #include "LoadoutQuickViewUI.h"
+#include "Tutorial/Tutorial.h"
 
 class PlayState : public StateItem, public EventListener
 {
@@ -190,6 +191,10 @@ private:
 
 	bool m_matchLogged = false;
 	void logMatchInfo(ServerToClient::ScoreBoardEntry playerResults);
+
+	// Tutorial stuff
+	bool m_isTutorial = false;
+	Tutorial m_tutorial;
 
 public:
 	PlayState();

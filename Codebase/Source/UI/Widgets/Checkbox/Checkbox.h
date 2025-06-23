@@ -45,6 +45,7 @@ public:
 	bool checkIfMouseUnchecked();
 
 	void setText(std::wstring text);
+	void setText(std::string text);
 	void setCheckBoxColor(Color baseColor, Color hoverColor, Color clickColor);
 	void setTextColor(Color baseColor);
 	void setCheckedStatus(bool status);

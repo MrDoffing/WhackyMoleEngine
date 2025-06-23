@@ -661,6 +661,14 @@ void PlayState::init()
 	m_loadingMusic.fadeIn(2.0f);
 
 	m_gameWon = false;
+
+	// Tutorial init
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	if (lobbyManager.getType() == LobbyType::Tutorial)
+	{
+		m_isTutorial = true;
+		m_tutorial.init();
+	}
 }
 
 void PlayState::destruct()
@@ -763,17 +771,6 @@ void PlayState::update(double dt)
 			Profiler::start("SceneManager");
 			m_sceneManager->update(dt);
 			Profiler::stop();
-		}
-
-		if (m_gameWon)
-		{
-			m_postMatchDelayTimer -= (float)dt;
-
-			if (m_postMatchDelayTimer <= 0)
-			{
-				push<PostMatchScoreState>();
-				AudioController::getInstance()->flush(SoundType::Effect);
-			}
 		}
 
 		const bool isTeams = lobbyCom.getLobbySettings().isTeams();
@@ -955,6 +952,28 @@ void PlayState::update(double dt)
 		if (Controls::controlPressed(Controls::CONTROLS_OVERVIEW) && !m_inPauseMenu)
 			m_loadoutQuickViewUI->activate();
 		m_loadoutQuickViewUI->update(dt);
+
+		// Tutorial update
+		if (m_isTutorial)
+			m_tutorial.update(dt);
+
+		if (m_gameWon)
+		{
+			m_postMatchDelayTimer -= (float)dt;
+
+			if (m_postMatchDelayTimer <= 0)
+			{
+				AudioController::getInstance()->flush(SoundType::Effect);
+				if (m_isTutorial)
+				{
+					pop_one(false);
+					lobbyManager.leaveLobby();
+					return;
+				}
+				else
+					push<PostMatchScoreState>();
+			}
+		}
 	}
 
 	// update loading screen
@@ -1062,7 +1081,6 @@ void PlayState::drawUI()
 		{
 			if (m_matchStarted && m_renderHud)
 			{
-
 				Profiler::start("SceneManager");
 				m_sceneManager->drawUI();
 				Profiler::stop();
@@ -1117,12 +1135,15 @@ void PlayState::drawUI()
 					}
 				}
 
-				m_larryWarning->setVisibility(m_showLarryWarning);
+				if (!m_isTutorial)
+				{
+					m_larryWarning->setVisibility(m_showLarryWarning);
 
-				m_timeLimitUI->calculateTimeLimit((int)std::ceil(m_timeLimit));
-				m_timeLimitUI->render();
+					m_timeLimitUI->calculateTimeLimit((int)std::ceil(m_timeLimit));
+					m_timeLimitUI->render();
 
-				m_topGroupHUD->render();
+					m_topGroupHUD->render();
+				}
 
 				if (Controls::controlDown(Controls::SCOREBOARD) && lobbyCom.getLobbySettings().isTeams())
 				{
@@ -1152,6 +1173,10 @@ void PlayState::drawUI()
 				m_fpsText->render();
 				Profiler::stop();
 
+				// Tutorial UI
+				if (m_isTutorial)
+					m_tutorial.drawUI();
+
 #if DEV_MODE
 				std::wstring protocolText;
 				switch (lobbyManager.getType())
@@ -1161,6 +1186,9 @@ void PlayState::drawUI()
 					break;
 				case LobbyType::Online:
 					protocolText = L"Online";
+					break;
+				case LobbyType::Tutorial:
+					protocolText = L"Tutorial";
 					break;
 				default:
 					protocolText = L"INVALID STATE";

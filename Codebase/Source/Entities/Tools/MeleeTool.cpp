@@ -98,6 +98,9 @@ bool MeleeTool::handleSweep(GameObject* gobj, bool onlyCheck)
 			// Plat hit sound
 			m_sound_hit_hard.setPosition(getPosition());
 			m_sound_hit_hard.play();
+			//Hit mineral event
+			HitMineralEvent event;
+			event.dispatch();
 
 			GP::getInstance()->startMineralVibration();
 		}

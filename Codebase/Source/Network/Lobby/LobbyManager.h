@@ -5,6 +5,7 @@ enum class LobbyType {
 	None,
 	Sandbox,
 	Online,
+	Tutorial,
 	LENGTH
 };
 
@@ -43,6 +44,8 @@ public:
 	void createLobby(const LobbyCreationInfo& lobbyCreationInfo);
 	// Create lobby (sandbox)
 	void createLobby_Sandbox();
+	// Create lobby (tutorial)
+	void createLobby_Tutorial();
 
 	void update(double dt);
 

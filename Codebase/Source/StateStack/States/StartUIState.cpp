@@ -122,6 +122,14 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_controlsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y16, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"HOW TO PLAY", 10.0f);
 	m_exitButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y18, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"EXIT", 10.0f);
 	//m_feedbackButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"FEEDBACK", 10.0f);
+
+	m_feedbackPopup = std::make_unique<ConfirmationPopup>(L"Got a minute to share your thoughts? \n\nYour feedback is anonymous and really helps us improve the game!");
+	m_feedbackPopup->setTranslation(screenSize / 2.0f);
+	m_feedbackPopup->setVisibility(false);
+
+	m_tutorialPopup = std::make_unique<ConfirmationPopup>(L"Welcome to Mineral Madness! \n\nPlay a quick tutorial?", float2(500.f, 400.f));
+	m_tutorialPopup->setTranslation(screenSize / 2.0f);
+
 #if DEV_MODE
 	m_testingStateButton = std::make_unique<Button>(GridPosition(float2::Zero, float2(300.0f, 45.0f), HorAlign::Center, VerAlign::Bottom), buttonTextFormat, L"TESTING STATE", 10.0f);
 	m_testingStateButton->setTranslation(screenSize.x * 0.5f, screenSize.y - 20.f);
@@ -136,7 +144,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	std::shared_ptr<TextFormat> dropDownBodyFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 18.0f);
 	dropDownBodyFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
-	disconnectedPopup = std::make_shared<Tutorial>(GridPosition(GRID_X::X1, GRID_Y::Y1, 200.0f, 100.0f, GRID_POSITION_TYPE::TOP_LEFT), L"Error", L"Connection to server was lost.", 0.0f);
+	disconnectedPopup = std::make_shared<Notification>(GridPosition(GRID_X::X1, GRID_Y::Y1, 200.0f, 100.0f, GRID_POSITION_TYPE::TOP_LEFT), L"Error", L"Connection to server was lost.", 0.0f);
 }
 
 StartUIState::~StartUIState()
@@ -156,114 +164,156 @@ void StartUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
 
-	if (Controls::usingGamePad())
-	{
-		if (m_selectedButton == -1) {
-			m_selectedButton = 0;
-			updateHover();
-		}
-		if (GP::getInstance()->gamePadPressed(GamePadButton::D_DOWN)) {
-			m_selectedButton = min(m_selectedButton + 1, 4);
-			updateHover();
-		}
-		if (GP::getInstance()->gamePadPressed(GamePadButton::D_UP)) {
-			m_selectedButton = max(m_selectedButton - 1, 0);
-			updateHover();
-		}
-	}
-	else
-	{
-		m_playButton->setGamepadHover(false);
-		m_sandboxButton->setGamepadHover(false);
-		m_settingsButton->setGamepadHover(false);
-		m_controlsButton->setGamepadHover(false);
-		m_exitButton->setGamepadHover(false);
-	}
+	m_feedbackPopup->updateButtons(dt);
+	m_tutorialPopup->updateButtons(dt);
 
-	bool playButtonClicked = false;
-	if (Controls::usingGamePad() && m_selectedButton == 0)
+	if (!m_feedbackPopup->isVisible() && !m_tutorialPopup->isVisible())
 	{
-		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
-			m_playButton->setGamepadDown(true);
-		if (GP::getInstance()->gamePadReleased(GamePadButton::A))
+		if (Controls::usingGamePad())
 		{
-			m_playButton->setGamepadDown(false);
-			playButtonClicked = true;
-		}
-	}
-	if (m_playButton->checkMouseClick() || playButtonClicked)
-	{
-		if (Network::getInstance()->m_steamConnected)
-		{
-			// For lobby
-			push<PlayModeUIState>();
+			if (m_selectedButton == -1) {
+				m_selectedButton = 0;
+				updateHover();
+			}
+			if (GP::getInstance()->gamePadPressed(GamePadButton::D_DOWN)) {
+				m_selectedButton = min(m_selectedButton + 1, 4);
+				updateHover();
+			}
+			if (GP::getInstance()->gamePadPressed(GamePadButton::D_UP)) {
+				m_selectedButton = max(m_selectedButton - 1, 0);
+				updateHover();
+			}
 		}
 		else
 		{
-			disconnectedPopup->setText(L"Steam not connected.");
-			disconnectedPopup->setTimeVisiable(3.0f);
+			m_playButton->setGamepadHover(false);
+			m_sandboxButton->setGamepadHover(false);
+			m_settingsButton->setGamepadHover(false);
+			m_controlsButton->setGamepadHover(false);
+			m_exitButton->setGamepadHover(false);
 		}
-	}
 
-	if (Network::getInstance()->getLobbyManager().isConnectedToLobby()) {
-		push<LobbyV2UIState>();
-	}
-
-	if (m_loadSandbox)
-	{
-		// For single player
-		m_loadSandbox = false;
-
-		// Setup sandbox lobby
-		Network::getInstance()->getLobbyManager().createLobby_Sandbox();
-	}
-
-	bool sandboxButtonClicked = false;
-	if (Controls::usingGamePad() && m_selectedButton == 1)
-	{
-		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
-			m_sandboxButton->setGamepadDown(true);
-		if (GP::getInstance()->gamePadReleased(GamePadButton::A))
+		bool playButtonClicked = false;
+		if (Controls::usingGamePad() && m_selectedButton == 0)
 		{
-			m_sandboxButton->setGamepadDown(false);
-			sandboxButtonClicked = true;
+			if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+				m_playButton->setGamepadDown(true);
+			if (GP::getInstance()->gamePadReleased(GamePadButton::A))
+			{
+				m_playButton->setGamepadDown(false);
+				playButtonClicked = true;
+			}
 		}
-	}
-	if (m_sandboxButton->checkMouseClick() || sandboxButtonClicked)
-	{
-		m_loadSandbox = true;
-	}
-
-	bool settingsButtonClicked = false;
-	if (Controls::usingGamePad() && m_selectedButton == 2)
-	{
-		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
-			m_settingsButton->setGamepadDown(true);
-		if (GP::getInstance()->gamePadReleased(GamePadButton::A))
+		if (m_playButton->checkMouseClick() || playButtonClicked)
 		{
-			m_settingsButton->setGamepadDown(false);
-			settingsButtonClicked = true;
+			if (Network::getInstance()->m_steamConnected)
+			{
+				// For lobby
+				push<PlayModeUIState>();
+			}
+			else
+			{
+				disconnectedPopup->setText(L"Steam not connected.");
+				disconnectedPopup->setTimeVisiable(3.0f);
+			}
 		}
-	}
-	if (m_settingsButton->checkMouseClick() || settingsButtonClicked)
-	{
-		push<SettingsUIState>();
-	}
 
-	bool controlsButtonClicked = false;
-	if (Controls::usingGamePad() && m_selectedButton == 3)
-	{
-		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
-			m_controlsButton->setGamepadDown(true);
-		if (GP::getInstance()->gamePadReleased(GamePadButton::A))
-		{
-			m_controlsButton->setGamepadDown(false);
-			controlsButtonClicked = true;
+		if (Network::getInstance()->getLobbyManager().isConnectedToLobby()) {
+			push<LobbyV2UIState>();
 		}
-	}
-	if (m_controlsButton->checkMouseClick() || controlsButtonClicked)
-	{
-		push<ControlsUIState>();
+
+		if (m_loadSandbox)
+		{
+			// For single player
+			m_loadSandbox = false;
+
+			// Setup sandbox lobby
+			Network::getInstance()->getLobbyManager().createLobby_Sandbox();
+		}
+
+		bool sandboxButtonClicked = false;
+		if (Controls::usingGamePad() && m_selectedButton == 1)
+		{
+			if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+				m_sandboxButton->setGamepadDown(true);
+			if (GP::getInstance()->gamePadReleased(GamePadButton::A))
+			{
+				m_sandboxButton->setGamepadDown(false);
+				sandboxButtonClicked = true;
+			}
+		}
+		if (m_sandboxButton->checkMouseClick() || sandboxButtonClicked)
+		{
+			m_loadSandbox = true;
+		}
+
+		bool settingsButtonClicked = false;
+		if (Controls::usingGamePad() && m_selectedButton == 2)
+		{
+			if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+				m_settingsButton->setGamepadDown(true);
+			if (GP::getInstance()->gamePadReleased(GamePadButton::A))
+			{
+				m_settingsButton->setGamepadDown(false);
+				settingsButtonClicked = true;
+			}
+		}
+		if (m_settingsButton->checkMouseClick() || settingsButtonClicked)
+		{
+			push<SettingsUIState>();
+		}
+
+		bool controlsButtonClicked = false;
+		if (Controls::usingGamePad() && m_selectedButton == 3)
+		{
+			if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+				m_controlsButton->setGamepadDown(true);
+			if (GP::getInstance()->gamePadReleased(GamePadButton::A))
+			{
+				m_controlsButton->setGamepadDown(false);
+				controlsButtonClicked = true;
+			}
+		}
+		if (m_controlsButton->checkMouseClick() || controlsButtonClicked)
+		{
+			push<ControlsUIState>();
+		}
+
+		/*if (m_feedbackButton->checkMouseClick())
+		{
+			ShellExecute(NULL, TEXT("open"), TEXT("https://forms.gle/1uMeBqQqf6uZNJTM7"), NULL, NULL, 0);
+		}*/
+
+#if DEV_MODE
+		if (m_testingStateButton->checkMouseClick())
+		{
+			push<TestingState>();
+		}
+		if (m_editorStateButton->checkMouseClick())
+		{
+			StartEditorEvent event;
+			event.dispatch();
+		}
+#endif
+
+		bool exitButtonClicked = false;
+		if (Controls::usingGamePad() && m_selectedButton == 4)
+		{
+			if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+				m_exitButton->setGamepadDown(true);
+			if (GP::getInstance()->gamePadReleased(GamePadButton::A))
+			{
+				m_exitButton->setGamepadDown(false);
+				exitButtonClicked = true;
+			}
+		}
+		if (m_exitButton->checkMouseClick() || exitButtonClicked)
+		{
+			if (Settings::getShowFeedbackPrompt())
+				m_feedbackPopup->setVisibility(true);
+			else
+				pop_one(false);
+		}
 	}
 
 	disconnectedPopup->updateTimeVisiable((float)dt);
@@ -273,37 +323,25 @@ void StartUIState::update(double dt)
 	//	disconnectedPopup->setTimeVisiable(3.0f);
 	//}
 
-	/*if (m_feedbackButton->checkMouseClick())
+	if (m_feedbackPopup->isYesButtonPressed())
 	{
-		ShellExecute(NULL, TEXT("open"), TEXT("https://forms.gle/1uMeBqQqf6uZNJTM7"), NULL, NULL, 0);
-	}*/
-
-#if DEV_MODE
-	if (m_testingStateButton->checkMouseClick())
-	{
-		push<TestingState>();
+		ShellExecute(NULL, TEXT("open"), TEXT("https://www.youtube.com/watch?v=dQw4w9WgXcQ"), NULL, NULL, 0);
+		pop_one(false);
 	}
-	if (m_editorStateButton->checkMouseClick())
-	{
-		StartEditorEvent event;
-		event.dispatch();
-	}
-#endif
-
-	bool exitButtonClicked = false;
-	if (Controls::usingGamePad() && m_selectedButton == 4)
-	{
-		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
-			m_exitButton->setGamepadDown(true);
-		if (GP::getInstance()->gamePadReleased(GamePadButton::A))
-		{
-			m_exitButton->setGamepadDown(false);
-			exitButtonClicked = true;
-		}
-	}
-	if (m_exitButton->checkMouseClick() || exitButtonClicked)
+	else if (m_feedbackPopup->isNoButtonPressed())
 	{
 		pop_one(false);
+	}
+
+	if (m_tutorialPopup->isYesButtonPressed())
+	{
+		Network::getInstance()->getLobbyManager().createLobby_Tutorial();
+	}
+	else if (m_tutorialPopup->isNoButtonPressed())
+	{
+		m_tutorialPopup->setVisibility(false);
+		Settings::setShowTutorialPrompt(false);
+		Settings::saveAllSettingsJson();
 	}
 
 	// Title animation
@@ -334,6 +372,10 @@ void StartUIState::drawUI()
 #endif
 	m_exitButton->render();
 
+	m_feedbackPopup->render();
+
+	m_tutorialPopup->render();
+
 	disconnectedPopup->render();
 
 	CommonMenuFoundation::drawUI_cursor();
@@ -343,6 +385,7 @@ void StartUIState::drawUI()
 
 void StartUIState::play()
 {
+	m_tutorialPopup->setVisibility(Settings::getShowTutorialPrompt());
 }
 
 void StartUIState::pause()

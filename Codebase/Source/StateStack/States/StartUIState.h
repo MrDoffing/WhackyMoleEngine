@@ -3,6 +3,7 @@
 #include "_UIWidgets.h"
 #include "CommonMenuFoundation.h"
 #include "IpAddress.h"
+#include "ConfirmationPopup.h"
 
 // UI examples to showcase how they work
 class StartUIState : public StateItem, public CommonMenuFoundation
@@ -24,11 +25,14 @@ private:
 	std::unique_ptr<Button> m_exitButton;
 	//std::unique_ptr<Button> m_feedbackButton;
 
+	std::unique_ptr<ConfirmationPopup> m_feedbackPopup;
+	std::unique_ptr<ConfirmationPopup> m_tutorialPopup;
+
 	std::unique_ptr<Input> m_ipInput;
 
 	bool m_loadSandbox = false;
 
-	std::shared_ptr<Tutorial> disconnectedPopup;
+	std::shared_ptr<Notification> disconnectedPopup;
 	int m_selectedButton = -1;
 
 	void updateHover();

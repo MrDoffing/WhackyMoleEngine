@@ -9,6 +9,8 @@
 
 static const std::string c_filePathJson = "playerSettings.json";
 
+Settings Settings::m_this;
+
 int getSsaoSetting()
 {
 	if (Graphics::getInstance()->getSSAOquality() == L"OFF")
@@ -29,6 +31,15 @@ void getControlSettingJson(const Json::Value node, Controls::ControlFunction fun
 	Controls::reMapControl(function, DirectX::Keyboard::Keys(node.get("key", -1).asInt()));
 	Controls::reMapControl(function, IO::MouseButton(node.get("mouse", -1).asInt()));
 	Controls::reMapControl(function, GamePadButton(node.get("gamepad", -1).asInt()));
+}
+
+Settings::Settings()
+{
+}
+
+Settings* Settings::getInstance()
+{
+	return &m_this;
 }
 
 void Settings::loadAllSettingsJson()
@@ -131,6 +142,13 @@ void Settings::loadAllSettingsJson()
 		getControlSettingJson(node_keyBinds["scoreboard"], Controls::SCOREBOARD);
 		getControlSettingJson(node_keyBinds["activatePowerup"], Controls::ACTIVATE_POWER_UP);
 	}
+
+	const Json::Value& node_misc = node_root["misc"];
+	if (node_misc)
+	{
+		m_this.m_showTutorialPrompt = node_misc.get("showTutorialPrompt", true).asBool();
+		m_this.m_showFeedbackPrompt = node_misc.get("showFeedbackPrompt", false).asBool();
+	}
 }
 
 Json::Value makeKeybind(Controls::ControlFunction function)
@@ -185,6 +203,31 @@ void Settings::saveAllSettingsJson()
 	node_keybinds["interact"] = makeKeybind(Controls::INTERACT);
 	node_keybinds["scoreboard"] = makeKeybind(Controls::SCOREBOARD);
 	node_keybinds["activatePowerup"] = makeKeybind(Controls::ACTIVATE_POWER_UP);
+
+	Json::Value& node_misc = node_root["misc"];
+	node_misc["showTutorialPrompt"] = m_this.m_showTutorialPrompt;
+	node_misc["showFeedbackPrompt"] = m_this.m_showFeedbackPrompt;
+
 	file << node_root;
 	file.close();
+}
+
+bool Settings::getShowTutorialPrompt()
+{
+	return m_this.m_showTutorialPrompt;
+}
+
+void Settings::setShowTutorialPrompt(bool show)
+{
+	m_this.m_showTutorialPrompt = show;
+}
+
+bool Settings::getShowFeedbackPrompt()
+{
+	return m_this.m_showFeedbackPrompt;
+}
+
+void Settings::setShowFeedbackPrompt(bool show)
+{
+	m_this.m_showFeedbackPrompt = show;
 }

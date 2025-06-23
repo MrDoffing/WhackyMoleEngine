@@ -118,12 +118,12 @@ void ConfirmationPopup::setTextFormat(std::shared_ptr<TextFormat> format)
 
 bool ConfirmationPopup::isYesButtonPressed() const
 {
-	return m_yesButton->isPressed();
+	return isVisible() && m_yesButton->isPressed();
 }
 
 bool ConfirmationPopup::isNoButtonPressed() const
 {
-	return m_noButton->isPressed();
+	return isVisible() && m_noButton->isPressed();
 }
 
 
