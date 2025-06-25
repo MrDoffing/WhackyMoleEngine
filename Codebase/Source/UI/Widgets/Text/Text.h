@@ -6,6 +6,7 @@
 
 float2 measureText(const std::wstring& text, const std::wstring& fontName, float fontSize);
 std::wstring clipTextWidth(const std::wstring& text, const std::wstring& fontName, float fontSize, float maxPixelWidth);
+std::wstring clipTextHeight(const std::wstring& text, const std::wstring& fontName, float fontSize, float maxPixelHeight);
 std::wstring truncateTextWidth(const std::wstring& text, const std::wstring& fontName, float fontSize, float maxPixelWidth);
 
 

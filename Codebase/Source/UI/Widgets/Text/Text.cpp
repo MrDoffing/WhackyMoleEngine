@@ -70,6 +70,39 @@ std::wstring clipTextWidth(const std::wstring& text, const std::wstring& fontNam
 	return finalText;
 }
 
+// Clips the text to fit within a specified pixel height, removing text lines from the end until it fits.
+std::wstring clipTextHeight(const std::wstring& text, const std::wstring& fontName, float fontSize, float maxPixelHeight)
+{
+	std::wstring finalText;
+
+	std::vector<std::wstring> lines = splitWString(text, L'\n');
+
+	float textHeight = 0.0f;
+	float currentLineHeight = 0.0f;
+	for (unsigned int i = 0; i < lines.size(); i++)
+	{
+		currentLineHeight = measureText(lines[i], fontName, fontSize).y;
+
+		if (textHeight + currentLineHeight <= maxPixelHeight)
+		{
+			finalText += lines[i];
+			textHeight += currentLineHeight;
+		}
+		else
+		{
+			break;
+		}
+
+		if (i < lines.size() - 1)
+		{
+			finalText += L"\n"; // Add line break if not the last line
+		}
+	}
+
+	return finalText;
+}
+
+
 // Truncates the text to fit within a specified pixel width, adding "..." at the end if it exceeds the width.
 // The added "..." is still within the pixel width limit.
 std::wstring truncateTextWidth(const std::wstring& text, const std::wstring& fontName, float fontSize, float maxPixelWidth)
