@@ -110,6 +110,7 @@ PlayerUI::PlayerUI(GridPosition position) {
 			GridPosition(rect),
 			UITextFormats::CreateFormat(UIFonts::GameUI::General, cellSize.y / 2, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 			L"NAME");
+		node->setLineBreakFormat(LineBreakFormat::Truncating);
 		cellGroup->addChild(node);
 		this->nameText = node;
 		node->setColor(UIPalette::White);
@@ -566,7 +567,7 @@ void LobbyV2UIState::updateLobbyPlayers(double dt)
 				playerUI.setState(playerInfo.m_readyState ? PlayerUI::State::Ready : PlayerUI::State::NotReady);
 			playerUI.setColor((ShapeLib::Mineral::ColorType)playerInfo.m_playerColor);
 			if (playerUI.nameText->getText() != playerInfo.m_name)
-				playerUI.nameText->setText(wstr2str(playerInfo.m_name));
+				playerUI.nameText->setText(playerInfo.m_name);
 			playerUI.loadoutSetGroup->setVisibility(isLocalPlayer);
 			if (isLocalPlayer) {
 				{ // update damage tool icon

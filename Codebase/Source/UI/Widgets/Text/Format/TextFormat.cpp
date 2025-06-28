@@ -74,6 +74,16 @@ void TextFormat::setFontSize(float size)
 	createFormat();
 }
 
+std::wstring TextFormat::getFontName() const
+{
+	return m_fontName;
+}
+
+float TextFormat::getFontSize() const
+{
+	return m_size;
+}
+
 void TextFormat::scaleFont(float percentage)
 {
 	this->m_currentSize = m_size * percentage;

@@ -681,5 +681,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)JsonCpp\src\lib_json\json_valueiterator.inl" />
+    <None Include="$(MSBuildThisFileDirectory)Source\Utility\SplitString.h" />
   </ItemGroup>
 </Project>
