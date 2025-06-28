@@ -285,12 +285,10 @@ void Text::adjustLineBreakFormat()
 		m_displayText = m_text;
 		break;
 	case Clipping:
-		m_displayText = clipTextHeight(m_text, m_textFormat->getFontName(), m_textFormat->getFontSize(), m_gridPosition.getAbsolutePosition().m_height);
-		m_displayText = clipTextWidth(m_displayText, m_textFormat->getFontName(), m_textFormat->getFontSize(), m_gridPosition.getAbsolutePosition().m_width);
+		m_displayText = clipTextWidth(m_text, m_textFormat->getFontName(), m_textFormat->getFontSize(), m_gridPosition.getAbsolutePosition().m_width);
 		break;
 	case Truncating:
-		m_displayText = clipTextHeight(m_text, m_textFormat->getFontName(), m_textFormat->getFontSize(), m_gridPosition.getAbsolutePosition().m_height);
-		m_displayText = truncateTextWidth(m_displayText, m_textFormat->getFontName(), m_textFormat->getFontSize(), m_gridPosition.getAbsolutePosition().m_width);
+		m_displayText = truncateTextWidth(m_text, m_textFormat->getFontName(), m_textFormat->getFontSize(), m_gridPosition.getAbsolutePosition().m_width);
 		break;
 	}
 }

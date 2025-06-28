@@ -59,12 +59,6 @@ Killfeed::Killfeed(GridPosition position) noexcept
 
 void Killfeed::addKill(KillFeedInput input)
 {
-	// Get rid of spaces in order to calculate text width
-	std::wstring noSpaceVictim = input.victimName;
-	std::wstring noSpaceMurder = input.murderName;
-	std::replace(noSpaceVictim.begin(), noSpaceVictim.end(), ' ', '^');
-	std::replace(noSpaceMurder.begin(), noSpaceMurder.end(), ' ', '^');
-
 	// Create objects and place them out correctly based on the amount currently in the killfeed
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 24.0f);
 	textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
@@ -74,12 +68,10 @@ void Killfeed::addKill(KillFeedInput input)
 	Kill killEvent;
 
 	// The victim
-	killEvent.victim = std::make_shared<Text>(GridPosition(), textFormat, noSpaceVictim);
-	float width = 0.0f;
-	killEvent.victim->getTextLayout()->DetermineMinWidth(&width);
-	killEvent.victim->setText(input.victimName);
+	killEvent.victim = std::make_shared<Text>(GridPosition(), textFormat, input.victimName);
+	float width = 200.0f + m_textPadding * 2.0f;
 	killEvent.victim->setColor(input.victimColor);
-	width = width + m_textPadding * 2.0f;
+	killEvent.victim->setLineBreakFormat(LineBreakFormat::Truncating);
 	D2D1_RECT_F victimPosition = calculatePosition(width, m_gridPosition.getAbsolutePosition().m_right, row);
 	killEvent.victim->setAbsolutePosition(victimPosition);
 
@@ -92,10 +84,9 @@ void Killfeed::addKill(KillFeedInput input)
 	killEvent.weapon = std::make_shared<SVGLoader>(weaponPosition, input.weaponImageFile);
 
 	// The murder
-	killEvent.murder = std::make_shared<Text>(GridPosition(), textFormat, noSpaceMurder);
-	killEvent.murder->getTextLayout()->DetermineMinWidth(&width);
-	killEvent.murder->setText(input.murderName);
+	killEvent.murder = std::make_shared<Text>(GridPosition(), textFormat, input.murderName);
 	killEvent.murder->setColor(input.murderColor);
+	killEvent.murder->setLineBreakFormat(LineBreakFormat::Truncating);
 
 	width = width + m_textPadding * 2.0f;
 	D2D1_RECT_F murderPosition = calculatePosition(width, weaponPosition.left, row);

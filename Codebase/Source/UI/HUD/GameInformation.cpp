@@ -179,6 +179,7 @@ void PlayerInfo::updateName(std::wstring name)
 	std::transform(str.begin(), str.end(), str.begin(), ::toupper);
 	std::wstring upperName = str2wstr(str);
 	m_player.text->setText(upperName);
+	m_player.text->setLineBreakFormat(LineBreakFormat::Truncating);
 }
 
 void PlayerInfo::updateBag(int bag)
