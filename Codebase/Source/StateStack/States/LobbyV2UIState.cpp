@@ -706,6 +706,8 @@ void LobbyV2UIState::updateSetupTab_settings(double dt)
 
 	m_settingsTab_lockedScreen->setVisibility(newLobbySettings.lockedSettings);
 
+	bool settingsReverted = false;
+
 	if (!newLobbySettings.lockedSettings || m_settingsTab_firstToolUpdate) {
 		m_settingsTab_firstToolUpdate = false;
 		if (m_settingsTab.gamemode->updateInteraction(dt)) {
@@ -739,11 +741,21 @@ void LobbyV2UIState::updateSetupTab_settings(double dt)
 		if (m_settingsTab.powerups->updateInteraction(dt)) {
 			newLobbySettings.powerUpFrequency = m_lobbySettings_powerupFrequencyValues[m_settingsTab.powerups->getSelectedIdx()].value;
 		}
+
+		m_settingsTab.resetButton->updateInteraction(dt);
+		if (m_settingsTab.resetButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
+			const LobbySettings defaultSettings;
+			newLobbySettings = defaultSettings;
+			settingsReverted = true;
+		}
 	}
 
 	if (newLobbySettings != m_lobbySettings_local) {
 		m_lobbySettings_local = newLobbySettings;
 		lobbyCom.requestSettings(newLobbySettings); // sync new settings
+
+		if (settingsReverted)
+			setLocalSettings(m_lobbySettings_local); // Update local UI
 	}
 }
 
@@ -1410,7 +1422,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					contentGroup->addChild(contentList);
 					const float itemHeight = 75.f;
 					const float itemVerOffset = 10.f;
-					const int numberOfItems = 8;
+					const int numberOfItems = 11;
 					contentList->setContentHeight(itemHeight * numberOfItems + itemVerOffset * (numberOfItems - 1));
 					m_settingsTab_contentList = contentList;
 					{ // items
@@ -1482,7 +1494,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-									L"Point To Win");
+									L"Points To Win");
 								itemGroup->addChild(node);
 							}
 							{ // element
@@ -1686,6 +1698,34 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								node->setSelections(options);
 								itemGroup->addChild(node);
 								m_settingsTab.powerups = node;
+							}
+						}
+						itemRect = moveRect(itemRect, float2(0.f, itemHeight + itemVerOffset));
+						{ // Reset Button
+							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
+							contentList->addItem(itemGroup);
+							{ // Background
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								node->setRoundness(10.f);
+								node->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
+								itemGroup->addChild(node);
+							}
+							{ // Text
+								std::shared_ptr<Text> node = std::make_shared<Text>(
+									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									L"Reset Settings");
+								itemGroup->addChild(node);
+							}
+							{ // element
+								const float2 size(200.f, 45.f);
+								std::shared_ptr<UIButton> node = std::make_shared<UIButton>(GridPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
+								node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"Reset");
+								node->setColor(UIPalette::V2::Red, UIPalette::V2::DarkRed);
+								node->setEdgeRoundess(10.f);
+								node->init();
+								itemGroup->addChild(node);
+								m_settingsTab.resetButton = node;
 							}
 						}
 					}

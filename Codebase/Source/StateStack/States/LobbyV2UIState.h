@@ -163,6 +163,7 @@ private:
 		std::shared_ptr<UIFlipSelector> mapSize;
 		std::shared_ptr<UIFlipSelector> hotspots;
 		std::shared_ptr<UIFlipSelector> powerups;
+		std::shared_ptr<UIButton> resetButton;
 	} m_settingsTab;
 	void setLocalSettings(const LobbySettings& lobbySettings);
 
