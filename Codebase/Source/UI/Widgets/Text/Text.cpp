@@ -208,6 +208,11 @@ void Text::setFontSize(float size)
 	this->m_textFormat->setFontSize(size);
 }
 
+void Text::setLineBreakFormat(LineBreakFormat format)
+{
+	m_lineBreakFormat = format;
+}
+
 IDWriteTextLayout* Text::getTextLayout()
 {
 	if (this->createTextLayout())
@@ -249,9 +254,11 @@ void Text::update()
 // Then the text object needs to know the position, format and length before it can render.
 void Text::draw(const D2D1::Matrix3x2F& transform)
 {
+	adjustLineBreakFormat();
+
 	Graphics2D::DrawTextW(
-		this->m_text.c_str(),
-		(UINT32)m_text.length(),
+		this->m_displayText.c_str(),
+		(UINT32)m_displayText.length(),
 		this->m_format.Get(),
 		this->m_position,
 		this->m_textBrush.getBrush()
@@ -267,6 +274,25 @@ void Text::draw(const D2D1::Matrix3x2F& transform)
 void Text::renderTextBox()
 {
 	this->m_renderTextBox = true;
+}
+
+void Text::adjustLineBreakFormat()
+{
+	switch (m_lineBreakFormat)
+	{
+	default:	// Wrapping is the default case
+	case Wrapping:
+		m_displayText = m_text;
+		break;
+	case Clipping:
+		m_displayText = clipTextHeight(m_text, m_textFormat->getFontName(), m_textFormat->getFontSize(), m_gridPosition.getAbsolutePosition().m_height);
+		m_displayText = clipTextWidth(m_displayText, m_textFormat->getFontName(), m_textFormat->getFontSize(), m_gridPosition.getAbsolutePosition().m_width);
+		break;
+	case Truncating:
+		m_displayText = clipTextHeight(m_text, m_textFormat->getFontName(), m_textFormat->getFontSize(), m_gridPosition.getAbsolutePosition().m_height);
+		m_displayText = truncateTextWidth(m_displayText, m_textFormat->getFontName(), m_textFormat->getFontSize(), m_gridPosition.getAbsolutePosition().m_width);
+		break;
+	}
 }
 
 bool Text::createTextLayout()
