@@ -110,7 +110,7 @@ void SVGLoader::setOpacity(float alpha)
 void SVGLoader::load(std::wstring imageFile)
 {
 	std::wstring filePath = getSVGFilePath(imageFile);
-	if (m_file == filePath)
+	if (m_file == imageFile)
 		return; // already loaded
 	if (imageFile == L"")
 		return; // invalid file
