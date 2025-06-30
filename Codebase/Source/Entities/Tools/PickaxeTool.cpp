@@ -31,6 +31,9 @@ void PickaxeTool::_update(double dt)
 	float preAnimationTime = m_animation.getAnimationTime();
 	m_animation.update(dt);
 
+	// Update throw cooldown
+	m_throwedCooldownTimer = max(m_throwedCooldownTimer - (float)dt, 0.f);
+
 	// update state
 	switch (m_state)
 	{
@@ -84,12 +87,6 @@ void PickaxeTool::_update(double dt)
 			}
 		}
 		if (m_throwedPickaxe == INSTANCE_ID_NULL) {
-			setState(State::Throwing_End);
-		}
-		break;
-	}
-	case State::Throwing_End: {
-		if (!m_animation.isOngoing()) {
 			setState(State::Idle);
 		}
 		break;
@@ -111,8 +108,6 @@ PickaxeTool::AnimationId PickaxeTool::getAnimationIdFromState(State state) const
 		return AnimationId::Throw;
 	case State::Throwing_Active:
 		return AnimationId::Idle;
-	case State::Throwing_End:
-		return AnimationId::Catch;
 		break;
 	}
 	return AnimationId::Idle;
@@ -139,9 +134,7 @@ void PickaxeTool::onUnequipped()
 {
 	m_digActionPressed = false;
 	// Note: To remove exploitation of reseting throw cooldown, tool isnt reset for specific cases.
-	bool isThrowingState = (
-		m_state == State::Throwing_Active ||
-		m_state == State::Throwing_End);
+	bool isThrowingState = (m_state == State::Throwing_Active);
 	if (!isThrowingState)
 		setState(State::Idle);
 }
@@ -155,8 +148,10 @@ void PickaxeTool::updateInteraction(double dt)
 {
 	if (m_state == State::Idle || m_state == State::Digging) {
 		m_digActionPressed = (Controls::controlDown(Controls::PRIMARY) && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE);
-		if (Controls::controlDown(Controls::PRIMARY_SPECIAL)) {
+		const bool isReadyToThrow = m_throwedCooldownTimer <= 0.f;
+		if (Controls::controlDown(Controls::PRIMARY_SPECIAL) && isReadyToThrow) {
 			setState(State::Throwing_Begin);
+			m_throwedCooldownTimer = THROWED_PICKAXE_COOLDOWN;
 		}
 	}
 }

@@ -295,8 +295,9 @@ void DepositStation::updateAnimation(double dt)
 
 			if (m_activeAnimationTimer > 1.8f && m_nrOfDroppedShards < m_shardsToDrop / 2)
 				dropMineralShards();
-			else if (m_activeAnimationTimer > 3.0f && m_nrOfDroppedShards < m_shardsToDrop)
-				dropMineralShards();
+			/* Note: Second wave of minerals is spawning outside terrain. Is problematic so we remove it for now. */
+			//else if (m_activeAnimationTimer > 3.0f && m_nrOfDroppedShards < m_shardsToDrop)
+			//	dropMineralShards();
 		}
 		else
 		{
