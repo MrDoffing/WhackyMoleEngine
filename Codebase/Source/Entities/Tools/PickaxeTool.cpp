@@ -65,18 +65,16 @@ void PickaxeTool::_update(double dt)
 		break;
 	}
 	case State::Throwing_Begin: {
-		if (!m_animation.isOngoing()) {
-			setState(State::Throwing_Active);
-			// spawn boomerang
-			std::shared_ptr<GameObject> gobj = getScene()->createNetworkGameObject(Scene::NOT_BoomerangPickaxe);
-			BoomerangPickaxe* obj = static_cast<BoomerangPickaxe*>(gobj.get());
-			float3 dir = float3::Transform(float3(0, 0, 1), float4x4::CreateFromQuaternion(getRotation()));
-			float3 color = (getScene() ? getScene()->getPlayer().getPlayerState()->getData().teamColor : float3::One);
-			obj->init(getPosition(), dir, color, Network::getInstance()->getClientId());
-			m_throwedPickaxe = obj->getID();
+		setState(State::Throwing_Active);
+		// spawn boomerang
+		std::shared_ptr<GameObject> gobj = getScene()->createNetworkGameObject(Scene::NOT_BoomerangPickaxe);
+		BoomerangPickaxe* obj = static_cast<BoomerangPickaxe*>(gobj.get());
+		float3 dir = float3::Transform(float3(0, 0, 1), float4x4::CreateFromQuaternion(getRotation()));
+		float3 color = (getScene() ? getScene()->getPlayer().getPlayerState()->getData().teamColor : float3::One);
+		obj->init(getPosition(), dir, color, Network::getInstance()->getClientId());
+		m_throwedPickaxe = obj->getID();
 
-			getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::AnimationType::Dig, 2.f, RightArmAnimMode::Single);
-		}
+		getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::AnimationType::Dig, 2.f, RightArmAnimMode::Single);
 		break;
 	}
 	case State::Throwing_Active: {
