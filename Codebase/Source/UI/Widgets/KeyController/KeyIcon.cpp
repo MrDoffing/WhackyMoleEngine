@@ -43,7 +43,7 @@ keyInfo keyIcon::findXboxIcon(keyInfo& key, std::wstring binding)
 		key.normalSize = float2(100.0f, 100.0f);
 		key.pressedSize = float2(100.0f, 100.0f);
 	}
-	else 
+	else
 	{
 		key = setErrorIcon(key);
 	}
@@ -158,7 +158,7 @@ void keyIcon::draw(const D2D1::Matrix3x2F& transform)
 		m_keyNormal->render(transform);
 		m_keyTextNormal->render(transform);
 	}
-	else 
+	else
 	{
 		m_keyPressed->render(transform);
 		m_keyTextPressed->render(transform);
@@ -173,7 +173,7 @@ float keyIcon::calcuateSize(keyIcon::ButtonSize size, float current)
 		newSize = current * 0.66f;
 	else if (size == keyIcon::ButtonSize::MEDIUM)
 		newSize = current * 0.5f;
-	else if (size == keyIcon::ButtonSize::SMALL) 
+	else if (size == keyIcon::ButtonSize::SMALL)
 		newSize = current * 0.33f;
 
 	return newSize;
@@ -369,8 +369,8 @@ void keyIcon::updateKey()
 {
 	if (m_console == ConsoleType::DYNAMIC && m_controllerType != Controls::getControllerType(m_function)) {
 		m_controllerType = Controls::getControllerType(m_function);
+		setKey();
 	}
-	setKey();
 
 	//Only play the press animation if the controller matches the input
 	if (m_console == ConsoleType::DYNAMIC || m_controllerType == Controls::getControllerType(m_function)) {
