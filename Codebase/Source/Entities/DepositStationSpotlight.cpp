@@ -119,8 +119,8 @@ void DepositStationSpotlight::update(double dt)
 			}
 			else
 			{
-				m_spotLight.setColor(m_spotLightColors[1]);
-				m_currentMeshIndex = 1;
+				m_spotLight.setColor(m_spotLightColors[0]);
+				m_currentMeshIndex = 0;
 			}
 			m_blinkRed = !m_blinkRed;
 		}
