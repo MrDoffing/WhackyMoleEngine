@@ -1,0 +1,348 @@
+{
+	"ui": {
+		"common": {
+			"back": "Tilbake",
+			"cancel": "Avbryt",
+			"confirm": "Bekreft",
+			"continue": "Fortsett",
+			"exit": "Avslutt",
+			"next": "Neste",
+			"ok": "OK",
+			"play": "Spill",
+			"reset": "Tilbakestill",
+			"settings": "Innstillinger",
+			"name": "Navn",
+			"title": "Tittel",
+			"description": "Beskrivelse",
+			"players": "Spillere",
+			"status": "Status",
+			"game_mode": "Spillmodus",
+			"game_modes": "Spillmoduser",
+			"none": "Ingen",
+			"all": "Alle",
+			"low": "Lav",
+			"medium": "Middels",
+			"high": "Høy",
+			"basic": "Grunnleggende",
+			"windowed": "Vindu",
+			"fullscreen": "Fullskjerm",
+			"resolution": "Oppløsning",
+			"loading": "Laster..."
+		},
+		"tools": {
+			"dynamite": "Dynamitt",
+			"rocket": "Rakett",
+			"magnetic": "Magnet",
+			"grapple": "Krok",
+			"jetpack": "Jetpack",
+			"pickaxe": "Hakke",
+			"shovel": "Spade",
+			"drill": "Boremaskin",
+			"controls": {
+				"grapple": {
+					"hook": "Krok",
+					"hook_desc": "Kast kroken for å svinge fremover",
+					"dash": "Sprint",
+					"dash_desc": "Utfør en rask sprint i retningen du ser"
+				},
+				"pickaxe": {
+					"swing": "Slag",
+					"swing_desc": "Utfør et kraftig slag med hakken",
+					"throw": "Kast",
+					"throw_desc": "Kast hakken for å nå fjerne mineraler"
+				},
+				"dynamite": {
+					"throw": "Kast",
+					"throw_desc": "Kast dynamitt på avstand",
+					"detonate": "Detoner",
+					"detonate_desc": "Detoner plassert dynamitt"
+				}
+			},
+			"descriptions": {
+				"dynamite": "Dronningen av eksplosiver! Vil du rydde vei? Spreng alt og bli sjefen i gruva!",
+				"rocket": "Skyt en rakett som eksploderer ved første treff! Ingen slipper unna!",
+				"magnetic": "Kast en magnetbombe som drar alt til seg... ekte underjordisk fest!",
+				"grapple": "Korte armer? Null stress! Krok deg dit muldvarphjertet vil!",
+				"jetpack": "Ta på jetpacken og fly som en supermuldvarp i skyene!",
+				"pickaxe": "Muldvarpens beste venn. Mestre hakka og bli kongen under bakken!",
+				"shovel": "Det mest logiske for å grave... og perfekt for å gi rivaler en på hodet!",
+				"drill": "Rå gravekraft, men skjør i duell – bruk den smart!"
+			},
+			"stats": {
+				"explosive": "Eksplosiv",
+				"magnetic": "Magnetisk",
+				"arc": "Bue",
+				"homing": "Målsøkende",
+				"timer": "Timer",
+				"impact": "Nedslag",
+				"damage": "Skade",
+				"type": "Type",
+				"movement": "Bevegelse",
+				"detonation": "Detonasjon"
+			}
+		},
+		"start": {
+			"play": "Spill",
+			"sandbox": "Sandkasse",
+			"settings": "Innstillinger",
+			"how_to_play": "Hvordan spille",
+			"exit": "Avslutt",
+			"testing_state": "Testmodus",
+			"editor_state": "Editormodus",
+			"connection_lost": "Tilkobling mistet",
+			"error": "Feil",
+			"feedback_prompt": "Vil du gi tilbakemelding?",
+			"tutorial_prompt": "Vil du se opplæringen?"
+		},
+		"play_mode": {
+			"title": "Spillmodus",
+			"back": "Tilbake",
+			"lobby_list": {
+				"title": "Lobbyliste",
+				"description": "Bli med eller opprett kamper med tilpassbare parametere og spill som du vil"
+			},
+			"quickplay": {
+				"title": "Hurtigspill",
+				"description": "Bli raskt med i et spill og spill med standardinnstillinger"
+			},
+			"sandbox": {
+				"title": "Sandkasse",
+				"description": "Gå alene inn i sandkassemodus og utforsk i ditt eget tempo"
+			}
+		},
+		"benchmark": {
+			"fps": "FPS",
+			"run_again": "Kjør igjen",
+			"settings": "Oppløsning:\nV-Sync:\nFXAA:\nBloom:\nVolumetrisk lys:\nSSAO:\nSynsfelt:",
+			"show_graph": "Vis graf",
+			"table_header": "\tGjennomsnitt\t\t1% lav",
+			"tips": {
+				"deposit_stations": "Depotstasjoner er muldvarpens skattekiste – all fangst hit!",
+				"global_warming": "Klimaendringer gjør gruva uforutsigbar – eksplosjoner og kaos venter!",
+				"moles_competitive": "Muldvarper deler aldri – under bakken er det alle mot alle!",
+				"moles_digging": "Muldvarper kan grave opptil 5,5 meter i timen – ekte gravemaskiner!",
+				"moles_insectivores": "Muldvarper spiser 70–100% av kroppsvekten sin hver dag – alltid sultne!",
+				"moles_miners": "Med krok og dynamitt er muldvarper gruvearbeiderens mareritt!",
+				"moles_mystery": "Muldvarpens mineralbesettelse er fortsatt et mysterium – kanskje de vet noe vi ikke gjør?",
+				"moles_pets": "Søte, men muldvarper er ikke kjæledyr – altfor ville!",
+				"moles_stress": "Muldvarper blir fort stressa – derfor graver de i korte runder!",
+				"moles_underground": "Under bakken er det blod, svette og tårer – muldvarplivet er beinhardt!",
+				"power_ups": "Power-ups er som Kinder-egg under jorda – du vet aldri hva du får!",
+				"title": "Tips"
+			},
+			"cpu_update": "CPU oppdatering",
+			"cpu_draw": "CPU tegning"
+		},
+		"lobby": {
+			"all": "Alle",
+			"column_game_mode": "Spillmodus",
+			"column_name": "Navn",
+			"column_players": "Spillere",
+			"column_settings": "Innstillinger",
+			"column_status": "Status",
+			"create": "Opprett",
+			"creation_title": "Opprett lobby",
+			"custom": "Tilpasset",
+			"default": "Standard",
+			"filter_title": "Lobbyfilter",
+			"ffa_4p": "Alle mot alle (4P)",
+			"ffa_8p": "Alle mot alle (8P)",
+			"full": "Fullt",
+			"game_mode": "Spillmodus",
+			"game_modes": "Spillmoduser",
+			"in_match": "I kamp",
+			"join": "Bli med",
+			"list_title": "Lobbyliste",
+			"name": "Navn",
+			"name_prefix": "Muldvarp",
+			"none": "Ingen",
+			"open": "Åpen",
+			"players": "Spillere",
+			"private": "Privat",
+			"search_name": "Søk navn",
+			"settings": "Innstillinger",
+			"show_custom": "Vis tilpassede",
+			"show_open": "Vis kun åpne",
+			"status": "Status",
+			"teams_2v2v2v2": "Lag (2v2v2v2)",
+			"teams_4v4": "Lag (4v4)",
+			"add_bot": "Legg til bot",
+			"kick": "Spark",
+			"invite": "Inviter",
+			"ready": "Klar",
+			"unready": "Ikke klar"
+		},
+		"main_menu": {
+			"benchmark": "Ytelsestest",
+			"credits": "Krediteringer",
+			"exit": "Avslutt",
+			"multiplayer": "Flerspiller",
+			"options": "Alternativer",
+			"play": "Spill",
+			"quit": "Avslutt",
+			"settings": "Innstillinger",
+			"singleplayer": "Enspiller",
+			"title": "Mineralgalskap"
+		},
+		"settings": {
+			"audio": "Lyd",
+			"benchmark": "Ytelsestest",
+			"video": "Video",
+			"controls": "Kontroller",
+			"master_volume": "Hovedvolum",
+			"music_volume": "Musikkvolum",
+			"effects_volume": "Effektlyd",
+			"mouse_sensitivity": "Musfølsomhet",
+			"controller_sensitivity": "Controllerfølsomhet",
+			"vibration": "Vibrasjon",
+			"customize_controls": "Tilpass kontroller",
+			"field_of_view": "Synsfelt",
+			"fxaa": "FXAA",
+			"vsync": "V-Sync",
+			"bloom": "Bloom",
+			"volumetric_light": "Volumetrisk lys",
+			"ssao": "SSAO",
+			"low": "Lav",
+			"medium": "Middels",
+			"high": "Høy",
+			"basic": "Grunnleggende",
+			"none": "Ingen",
+			"windowed": "Vindu",
+			"display_mode": "Visningsmodus",
+			"borderless_fullscreen": "Kantløs fullskjerm",
+			"fullscreen": "Fullskjerm",
+			"resolution": "Oppløsning",
+			"moss_quality": "Moskvalitet",
+			"title": "Innstillinger"
+		},
+		"controls": {
+			"instructions": "Instruksjoner",
+			"actions": "Handlinger",
+			"how_to_play": "Hvordan spille",
+			"controls": "Kontroller",
+			"scanner_icons": "Skannerikoner",
+			"keyboard": "Tastatur",
+			"xbox_controller": "Xbox controller",
+			"playstation_controller": "PlayStation controller",
+			"nintendo_controller": "Nintendo controller",
+			"deposit_station": "Depotstasjon",
+			"mineral_hotspot": "Mineralhotspot"
+		},
+		"ping_ms": "ms",
+		"position": "Posisjon",
+		"ping": "Ping",
+		"deposit": "Depot",
+		"bag": "Pose",
+		"name": "Navn",
+		"pause": {
+			"settings": "Innstillinger",
+			"how_to_play": "Hvordan spille",
+			"leave": "Forlat"
+		},
+		"quickplay": {
+			"title": "Hurtigspill",
+			"back": "Tilbake",
+			"find_match": "Finn kamp",
+			"stop_searching": "Stopp søk",
+			"auto_requeue": "Automatisk gjenkø",
+			"searching": "Søker kamp",
+			"expected_time": "Forventet ventetid:",
+			"time": "Tid:",
+			"seconds": "s",
+			"disabled": "Deaktivert",
+			"game_modes": {
+				"brawl": {
+					"title": "Slåsskamp",
+					"description": "4 spillere, alle klare for kamp!"
+				},
+				"mayhem": {
+					"title": "Totalt kaos",
+					"description": "8 spillere, kun en vinner!"
+				},
+				"armageddon": {
+					"title": "Armageddon",
+					"description": "Lag 4v4, hvem dominerer?"
+				},
+				"war": {
+					"title": "Muldvarpekrig",
+					"description": "Lag 2v2v2v2, komplett kaos!"
+				}
+			}
+		},
+		"post_match": {
+			"title": "Poengtavle",
+			"back": "Tilbake",
+			"scoreboard": {
+				"name": "Navn",
+				"score": "Poeng",
+				"inventory": "Inventar",
+				"eliminations": "Kills",
+				"defeats": "Deaths",
+				"disabled": "Deaktivert"
+			},
+			"victory": "Seier",
+			"defeat": "Nederlag"
+		},
+		"game": {
+			"deposit_minerals": "Lever nå!",
+			"minerals": "Mineraler",
+			"depositing": "Leverer...",
+			"station_contested": "Stasjon under angrep!",
+			"collect_minerals_to_deposit": "Samle mineraler for depot!",
+			"nuclear_bomb_picked_up": "Atombombe plukket opp! Nå blir det alvor!",
+			"drill_rocket_launcher_picked_up": "Borerakettkaster plukket opp! Gjør deg klar for ødeleggelse!",
+			"mineral_magnet_picked_up": "Mineralmagnet plukket opp! Alt kommer til deg!",
+			"hotspot_spawned": "Hotspot dukket opp! Angrep!",
+			"powerup_pickup": ":",
+			"fps": "FPS",
+			"protocol": "Protokoll",
+			"you_are_dead": "Du ble til muldvarpemøkk!",
+			"respawning_in": "Gjenopplives om",
+			"loading": "Laster...",
+			"tips": {
+				"moles_insectivores": "Muldvarper spiser 70-100% av sin vekt hver dag - alltid sultne!",
+				"moles_digging": "Muldvarper kan grave opptil 5,5 meter i timen - ekte gravemaskiner!",
+				"moles_pets": "Så søte som de er, muldvarper er ikke kjæledyr - for ville!",
+				"moles_miners": "Med en krok og litt dynamitt blir muldvarper gruvearbeidernes skrekk!",
+				"moles_underground": "Under jorden er det blod, svette og tårer - muldvarpelivet er tøft, kompis!",
+				"power_ups": "Power-ups er underjordiske overraskelser - du vet aldri hva du finner!",
+				"deposit_stations": "Depotstasjoner er muldvarpenes skattekister - her går all byttet inn!",
+				"moles_competitive": "Muldvarper deler aldri - under jorden er det enhver for seg!",
+				"global_warming": "Klimaendringer gjør gruver uforutsigbare - eksplosjoner og kaos garantert!",
+				"moles_stress": "Muldvarper er stressfølsomme - derfor graver de i korte utbrudd!",
+				"moles_mystery": "Muldvarpenes besettelse av mineraler forblir et evig mysterium - hva vet de som vi ikke vet?"
+			},
+			"waiting_for_players": "Venter på spillere...",
+			"bank": "Bank",
+			"inventory": "Inventar",
+			"victory": "Seier",
+			"defeat": "Nederlag",
+			"sandbox": "Sandkasse",
+			"online": "Online",
+			"invalid_state": "Ugyldig tilstand"
+		},
+		"tutorial": {
+			"title": "Opplæring:",
+			"objective": {
+				"mine_minerals": "Grav mineraler med din hakke!",
+				"mine_minerals_with_pickaxe": "Grav mineraler med din hakke!",
+				"pick_up_shards": "Plukk opp biter fra eksploderte mineraler.",
+				"switch_to_bomb": "Bytt til bombe med:",
+				"use_grappling_hook": "Bruk din gripehake!",
+				"use_scanner": "Bruk skanneren din!",
+				"deposit_minerals": "Lever mineralene dine i innleveringsstasjonen!"
+			},
+			"task": {
+				"mine_minerals": "Grave mineraler",
+				"pick_up_shards": "Plukke opp biter",
+				"use_grappling_hook": "Bruke gripehake",
+				"use_scanner": "Bruke skanner",
+				"deposit_minerals": "Levere mineraler"
+			}
+		}
+	},
+	"confirmation": {
+		"yes": "Ja",
+		"no": "Nei"
+	}
+}

@@ -3,6 +3,7 @@
 #include "MagneticBomb.h"
 #include "Controls.h"
 #include "Scene.h"
+#include "Localization.h"
 
 float3 MagneticThrower::calcThrowPos() const
 {
@@ -194,12 +195,12 @@ MagneticThrower::MagneticThrower()
 	// update loadout quick view with info
 	SupplyLoadoutQuickViewEvent event;
 	event.toolType = SupplyLoadoutQuickViewEvent::ExplosiveTool;
-	event.toolName = L"Magnetic Bomb";
+	event.toolName = Localization::getWString(L"ui.tools.magnetic");
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
-		L"bomb.svg",
-			L"Throw",
+		L"dynamite.svg",
+			Localization::getWString(L"ui.tools.controls.magnetic.throw"),
 			(int)Controls::ControlFunction::PRIMARY,
-			L"Throw magnetic bomb, damaging enemies and attracting minerals."
+			Localization::getWString(L"ui.tools.controls.magnetic.throw_desc")
 	});
 	event.dispatch();
 }

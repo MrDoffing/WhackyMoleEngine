@@ -1,0 +1,348 @@
+{
+	"ui": {
+		"common": {
+			"back": "Wstecz",
+			"cancel": "Anuluj",
+			"confirm": "Potwierdź",
+			"continue": "Kontynuuj",
+			"exit": "Wyjście",
+			"next": "Dalej",
+			"ok": "OK",
+			"play": "Graj",
+			"reset": "Reset",
+			"settings": "Ustawienia",
+			"name": "Nazwa",
+			"title": "Tytuł",
+			"description": "Opis",
+			"players": "Gracze",
+			"status": "Status",
+			"game_mode": "Tryb gry",
+			"game_modes": "Tryby gry",
+			"none": "Brak",
+			"all": "Wszystkie",
+			"low": "Niski",
+			"medium": "Średni",
+			"high": "Wysoki",
+			"basic": "Podstawowy",
+			"windowed": "W oknie",
+			"fullscreen": "Pełny ekran",
+			"resolution": "Rozdzielczość",
+			"loading": "Ładowanie..."
+		},
+		"tools": {
+			"dynamite": "Dynamit",
+			"rocket": "Rakieta",
+			"magnetic": "Magnes",
+			"grapple": "Hak",
+			"jetpack": "Plecak odrzutowy",
+			"pickaxe": "Kilof",
+			"shovel": "Łopata",
+			"drill": "Wiertło",
+			"controls": {
+				"grapple": {
+					"hook": "Hak",
+					"hook_desc": "Rzuć hak, aby huśtać się do przodu",
+					"dash": "Szybki skok",
+					"dash_desc": "Wykonaj szybki skok w kierunku, w którym patrzysz"
+				},
+				"pickaxe": {
+					"swing": "Cios",
+					"swing_desc": "Wykonaj potężny cios kilofem",
+					"throw": "Rzuć",
+					"throw_desc": "Rzuć kilof, aby dotrzeć do odległych minerałów"
+				},
+				"dynamite": {
+					"throw": "Rzuć",
+					"throw_desc": "Rzuć dynamit na odległość",
+					"detonate": "Detonuj",
+					"detonate_desc": "Zdetonuj umieszczony dynamit"
+				}
+			},
+			"descriptions": {
+				"dynamite": "Królowa wszystkich wybuchów! Chcesz zrobić przejście? Wysadź wszystko i zostań szefem kopalni!",
+				"rocket": "Wystrzel rakietę, która wybucha przy pierwszym kontakcie! Nikt nie ucieknie!",
+				"magnetic": "Rzuć bombę magnetyczną, która przyciąga wszystko wokół... podziemna impreza!",
+				"grapple": "Za krótkie ręce? Luz! Hak cię zabierze tam, gdzie krecie serce zapragnie!",
+				"jetpack": "Załóż plecak odrzutowy i leć jak superkret w chmurach!",
+				"pickaxe": "Najlepszy kumpel kreta. Opanuj kilof i rządź pod ziemią!",
+				"shovel": "Najbardziej oczywiste narzędzie do kopania... i idealne do stukania kretów po głowie!",
+				"drill": "Moc kopania na maxa, ale w pojedynku delikatny – używaj z głową!"
+			},
+			"stats": {
+				"explosive": "Wybuchowy",
+				"magnetic": "Magnetyczny",
+				"arc": "Łuk",
+				"homing": "Naprowadzany",
+				"timer": "Timer",
+				"impact": "Uderzenie",
+				"damage": "Obrażenia",
+				"type": "Typ",
+				"movement": "Ruch",
+				"detonation": "Detonacja"
+			}
+		},
+		"start": {
+			"play": "Graj",
+			"sandbox": "Piaskownica",
+			"settings": "Ustawienia",
+			"how_to_play": "Jak grać",
+			"exit": "Wyjdź",
+			"testing_state": "Tryb testowy",
+			"editor_state": "Tryb edytora",
+			"connection_lost": "Połączenie utracone",
+			"error": "Błąd",
+			"feedback_prompt": "Czy chcesz przekazać opinię?",
+			"tutorial_prompt": "Czy chcesz zobaczyć samouczek?"
+		},
+		"play_mode": {
+			"title": "Tryb gry",
+			"back": "Wstecz",
+			"lobby_list": {
+				"title": "Lista lobby",
+				"description": "Dołącz lub twórz mecze z konfigurowalnymi parametrami i graj jak chcesz"
+			},
+			"quickplay": {
+				"title": "Szybka gra",
+				"description": "Szybko dołącz do gry i graj z domyślnymi ustawieniami"
+			},
+			"sandbox": {
+				"title": "Piaskownica",
+				"description": "Wejdź sam do trybu piaskownicy i eksploruj we własnym tempie"
+			}
+		},
+		"benchmark": {
+			"fps": "FPS",
+			"run_again": "Uruchom ponownie",
+			"settings": "Rozdzielczość:\nV-Sync:\nFXAA:\nBloom:\nŚwiatło wolumetryczne:\nSSAO:\nPole widzenia:",
+			"show_graph": "Pokaż wykres",
+			"table_header": "\tŚrednia\t\t1% niski",
+			"tips": {
+				"deposit_stations": "Stacje depozytowe to skarbiec kreta – tu trafia cały łup!",
+				"global_warming": "Zmiany klimatu sprawiają, że kopalnie są nieprzewidywalne – eksplozje i chaos gwarantowane!",
+				"moles_competitive": "Krety nigdy się nie dzielą – pod ziemią każdy gra na siebie!",
+				"moles_digging": "Krety potrafią wykopać nawet 5,5 metra na godzinę – prawdziwe koparki!",
+				"moles_insectivores": "Krety jedzą 70–100% swojej wagi dziennie – zawsze głodne!",
+				"moles_miners": "Z hakiem i dynamitem krety są postrachem kopalni!",
+				"moles_mystery": "Kretowa obsesja na punkcie minerałów to wieczna zagadka – może wiedzą coś, czego my nie wiemy?",
+				"moles_pets": "Choć słodkie, krety nie nadają się na zwierzaki – za bardzo dzikie!",
+				"moles_stress": "Krety łatwo się stresują – dlatego kopią na sprinty!",
+				"moles_underground": "Pod ziemią to krew, pot i łzy – życie kreta to hardcore!",
+				"power_ups": "Power-upy są jak Kinder-niespodzianki pod ziemią – nigdy nie wiesz, co wypadnie!",
+				"title": "Wskazówki"
+			},
+			"cpu_update": "Aktualizacja CPU",
+			"cpu_draw": "Rysowanie CPU"
+		},
+		"lobby": {
+			"all": "Wszystkie",
+			"column_game_mode": "Tryb gry",
+			"column_name": "Nazwa",
+			"column_players": "Gracze",
+			"column_settings": "Ustawienia",
+			"column_status": "Status",
+			"create": "Utwórz",
+			"creation_title": "Utwórz lobby",
+			"custom": "Niestandardowe",
+			"default": "Domyślne",
+			"filter_title": "Filtr lobby",
+			"ffa_4p": "Wszyscy przeciw wszystkim (4P)",
+			"ffa_8p": "Wszyscy przeciw wszystkim (8P)",
+			"full": "Pełne",
+			"game_mode": "Tryb gry",
+			"game_modes": "Tryby gry",
+			"in_match": "W meczu",
+			"join": "Dołącz",
+			"list_title": "Lista lobby",
+			"name": "Nazwa",
+			"name_prefix": "Kret",
+			"none": "Brak",
+			"open": "Otwarte",
+			"players": "Gracze",
+			"private": "Prywatne",
+			"search_name": "Szukaj nazwy",
+			"settings": "Ustawienia",
+			"show_custom": "Pokaż niestandardowe",
+			"show_open": "Pokaż tylko otwarte",
+			"status": "Status",
+			"teams_2v2v2v2": "Drużyny (2v2v2v2)",
+			"teams_4v4": "Drużyny (4v4)",
+			"add_bot": "Dodaj bota",
+			"kick": "Wyrzuć",
+			"invite": "Zaproś",
+			"ready": "Gotowy",
+			"unready": "Nie gotowy"
+		},
+		"main_menu": {
+			"benchmark": "Test wydajności",
+			"credits": "Autorzy",
+			"exit": "Wyjście",
+			"multiplayer": "Multiplayer",
+			"options": "Opcje",
+			"play": "Graj",
+			"quit": "Wyjście",
+			"settings": "Ustawienia",
+			"singleplayer": "Gra pojedyncza",
+			"title": "Mineralne szaleństwo"
+		},
+		"settings": {
+			"audio": "Dźwięk",
+			"benchmark": "Test wydajności",
+			"video": "Wideo",
+			"controls": "Sterowanie",
+			"master_volume": "Główna głośność",
+			"music_volume": "Głośność muzyki",
+			"effects_volume": "Głośność efektów",
+			"mouse_sensitivity": "Czułość myszy",
+			"controller_sensitivity": "Czułość kontrolera",
+			"vibration": "Wibracja",
+			"customize_controls": "Dostosuj sterowanie",
+			"field_of_view": "Pole widzenia",
+			"fxaa": "FXAA",
+			"vsync": "V-Sync",
+			"bloom": "Bloom",
+			"volumetric_light": "Światło wolumetryczne",
+			"ssao": "SSAO",
+			"low": "Niski",
+			"medium": "Średni",
+			"high": "Wysoki",
+			"basic": "Podstawowy",
+			"none": "Brak",
+			"windowed": "W oknie",
+			"display_mode": "Tryb wyświetlania",
+			"borderless_fullscreen": "Pełny ekran bez ramki",
+			"fullscreen": "Pełny ekran",
+			"resolution": "Rozdzielczość",
+			"moss_quality": "Jakość mchu",
+			"title": "Ustawienia"
+		},
+		"controls": {
+			"instructions": "Instrukcje",
+			"actions": "Akcje",
+			"how_to_play": "Jak grać",
+			"controls": "Sterowanie",
+			"scanner_icons": "Ikony skanera",
+			"keyboard": "Klawiatura",
+			"xbox_controller": "Xbox controller",
+			"playstation_controller": "PlayStation controller",
+			"nintendo_controller": "Nintendo controller",
+			"deposit_station": "Stacja depozytowa",
+			"mineral_hotspot": "Gorący punkt minerałów"
+		},
+		"ping_ms": "ms",
+		"position": "Pozycja",
+		"ping": "Ping",
+		"deposit": "Depozyt",
+		"bag": "Torba",
+		"name": "Nazwa",
+		"pause": {
+			"settings": "Ustawienia",
+			"how_to_play": "Jak grać",
+			"leave": "Opuść"
+		},
+		"quickplay": {
+			"title": "Szybka gra",
+			"back": "Wstecz",
+			"find_match": "Znajdź mecz",
+			"stop_searching": "Przestań szukać",
+			"auto_requeue": "Automatyczne ponowne dołączenie",
+			"searching": "Szukanie meczu",
+			"expected_time": "Oczekiwany czas oczekiwania:",
+			"time": "Czas:",
+			"seconds": "s",
+			"disabled": "Wyłączone",
+			"game_modes": {
+				"brawl": {
+					"title": "Bójka",
+					"description": "4 graczy, wszyscy gotowi do walki!"
+				},
+				"mayhem": {
+					"title": "Totalny chaos",
+					"description": "8 graczy, tylko jeden zwycięzca!"
+				},
+				"armageddon": {
+					"title": "Armagedon",
+					"description": "Drużyny 4v4, kto zdominuje?"
+				},
+				"war": {
+					"title": "Wojna kretów",
+					"description": "Drużyny 2v2v2v2, kompletny chaos!"
+				}
+			}
+		},
+		"post_match": {
+			"title": "Tabela wyników",
+			"back": "Wstecz",
+			"scoreboard": {
+				"name": "Nazwa",
+				"score": "Wynik",
+				"inventory": "Ekwipunek",
+				"eliminations": "Kills",
+				"defeats": "Deaths",
+				"disabled": "Wyłączone"
+			},
+			"victory": "Zwycięstwo",
+			"defeat": "Porażka"
+		},
+		"game": {
+			"deposit_minerals": "Złóż teraz!",
+			"minerals": "Minerały",
+			"depositing": "Składanie...",
+			"station_contested": "Stacja pod atakiem!",
+			"collect_minerals_to_deposit": "Zbierz minerały do depozytu!",
+			"nuclear_bomb_picked_up": "Bomba atomowa podniesiona! Teraz będzie poważnie!",
+			"drill_rocket_launcher_picked_up": "Wyrzutnia rakiet wiertniczych podniesiona! Przygotuj się na zniszczenie!",
+			"mineral_magnet_picked_up": "Magnes minerałów podniesiony! Wszystko leci do ciebie!",
+			"hotspot_spawned": "Gorący punkt się pojawił! Do ataku!",
+			"powerup_pickup": ":",
+			"fps": "FPS",
+			"protocol": "Protokół",
+			"you_are_dead": "Stałeś się krecim mięsem!",
+			"respawning_in": "Odradzanie się za",
+			"loading": "Ładowanie...",
+			"tips": {
+				"moles_insectivores": "Krety jedzą 70-100% swojej wagi każdego dnia - zawsze głodne!",
+				"moles_digging": "Krety mogą kopać do 5,5 metra na godzinę - prawdziwe maszyny do kopania!",
+				"moles_pets": "Choć słodkie, krety nie są zwierzętami domowymi - za dzikie!",
+				"moles_miners": "Z hakiem i trochą dynamitu krety stają się postrachem kopalni!",
+				"moles_underground": "Pod ziemią to krew, pot i łzy - życie kreta jest ciężkie, kolego!",
+				"power_ups": "Power-upy to podziemne niespodzianki - nigdy nie wiesz, co znajdziesz!",
+				"deposit_stations": "Stacje depozytowe to skarbce kretów - tu idzie cały łup!",
+				"moles_competitive": "Krety nigdy się nie dzielą - pod ziemią każdy dla siebie!",
+				"global_warming": "Zmiany klimatyczne sprawiają, że kopalnie są nieprzewidywalne - eksplozje i chaos gwarantowane!",
+				"moles_stress": "Krety są wrażliwe na stres - dlatego kopią w krótkich wybuchach!",
+				"moles_mystery": "Obsesja kretów na punkcie minerałów pozostaje wieczną zagadką - co wiedzą, czego my nie wiemy?"
+			},
+			"waiting_for_players": "Oczekiwanie na graczy...",
+			"bank": "Bank",
+			"inventory": "Ekwipunek",
+			"victory": "Zwycięstwo",
+			"defeat": "Porażka",
+			"sandbox": "Piaskownica",
+			"online": "Online",
+			"invalid_state": "Nieprawidłowy stan"
+		},
+		"tutorial": {
+			"title": "Samouczek:",
+			"objective": {
+				"mine_minerals": "Wydobywaj minerały swoim kilofem!",
+				"mine_minerals_with_pickaxe": "Wydobywaj minerały swoim kilofem!",
+				"pick_up_shards": "Zbierz odłamki z wybuchniętych minerałów.",
+				"switch_to_bomb": "Przełącz na bombę za pomocą:",
+				"use_grappling_hook": "Użyj swojego haka!",
+				"use_scanner": "Użyj swojego skanera!",
+				"deposit_minerals": "Złóż swoje minerały w stacji depozytowej!"
+			},
+			"task": {
+				"mine_minerals": "Wydobywanie minerałów",
+				"pick_up_shards": "Zbieranie odłamków",
+				"use_grappling_hook": "Używanie haka",
+				"use_scanner": "Używanie skanera",
+				"deposit_minerals": "Złożenie minerałów"
+			}
+		}
+	},
+	"confirmation": {
+		"yes": "Tak",
+		"no": "Nie"
+	}
+}

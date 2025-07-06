@@ -4,6 +4,7 @@
 #include "Network.h"
 #include "Controls.h"
 #include "GameInformation.h"
+#include "Localization.h"
 
 PlayerInfo::PlayerInfo() noexcept
 {
@@ -35,7 +36,7 @@ PlayerInfo::PlayerInfo() noexcept
 			m_positionFontSize,
 			DWRITE_TEXT_ALIGNMENT_CENTER,
 			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		L"POSITION"
+		Localization::getInstance().getWString(L"ui.position")
 	);
 	m_position.text->setColor(UIPalette::White);
 
@@ -52,7 +53,8 @@ PlayerInfo::PlayerInfo() noexcept
 			m_pingFontSize,
 			DWRITE_TEXT_ALIGNMENT_CENTER,
 			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		L"PING");
+		Localization::getInstance().getWString(L"ui.ping")
+	);
 	m_ping.text->setColor(UIPalette::White);
 
 	//Deposit
@@ -68,7 +70,8 @@ PlayerInfo::PlayerInfo() noexcept
 			m_itemFontSize,
 			DWRITE_TEXT_ALIGNMENT_CENTER,
 			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		L"DEPOSIT");
+		Localization::getInstance().getWString(L"ui.deposit")
+	);
 	m_deposit.text->setColor(UIPalette::White);
 
 	//Bag
@@ -84,7 +87,8 @@ PlayerInfo::PlayerInfo() noexcept
 			m_itemFontSize,
 			DWRITE_TEXT_ALIGNMENT_CENTER,
 			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		L"BAG");
+		Localization::getInstance().getWString(L"ui.bag")
+	);
 	m_bag.text->setColor(Color(0x7F708A, 1.0f));
 
 	//Player name
@@ -96,7 +100,7 @@ PlayerInfo::PlayerInfo() noexcept
 			m_playerFontSize,
 			DWRITE_TEXT_ALIGNMENT_LEADING,
 			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		L"NAME"
+		Localization::getInstance().getWString(L"ui.name")
 	);
 	m_player.text->setColor(Color(UIPalette::White));
 
@@ -200,7 +204,9 @@ void PlayerInfo::updatePlayerColor(UINT32 color)
 
 void PlayerInfo::updatePing(int ping)
 {
-	m_ping.text->setText(std::to_wstring(ping) + L" ms");
+	std::wstring pingText = std::to_wstring(ping);
+	std::wstring msText = Localization::getWString(L"ui.ping_ms");
+	m_ping.text->setText(pingText + L" " + msText);
 }
 
 void PlayerInfo::updateScoreboard()

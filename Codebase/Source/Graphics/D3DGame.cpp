@@ -137,6 +137,13 @@ bool D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight
 	else
 		ErrorLogger::logError("Fatal Error: Steam must be running to play this game (SteamAPI_Init() failed).");
 	
+	// Initialize localization system
+	try {
+		Localization::getInstance().initialize();
+	}
+	catch (const std::exception& e) {
+		ErrorLogger::logError(e.what());
+	}
 
 	return true;
 }

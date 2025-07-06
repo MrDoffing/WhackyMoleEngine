@@ -3,6 +3,7 @@
 #include "Controls.h"
 #include "Events.h"
 #include "Scene.h"
+#include "Localization.h"
 
 void GrappleTool::_draw(const float4x4& matrix)
 {
@@ -95,12 +96,12 @@ GrappleTool::GrappleTool(CharacterController& controller, PlayerState& playerSta
 	// update loadout quick view with info
 	SupplyLoadoutQuickViewEvent event;
 	event.toolType = SupplyLoadoutQuickViewEvent::MovementTool;
-	event.toolName = L"Grappling Hook";
+	event.toolName = Localization::getWString(L"ui.tools.grapple");
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
 		L"grapple.svg",
-			L"Grapple",
+			Localization::getWString(L"ui.tools.controls.grapple.hook"),
 			(int)Controls::ControlFunction::MOVEMENT,
-			L"Ejects grapple arm and pulls to attached terrain."
+			Localization::getWString(L"ui.tools.controls.grapple.dash_desc")
 	});
 	event.dispatch();
 }

@@ -38,7 +38,7 @@ void UIButton::setText(std::shared_ptr<TextFormat> textFormat, std::wstring text
 
 void UIButton::updateText(std::wstring text)
 {
-	m_textUI->setText(wstr2str(text));
+	m_textUI->setText(text);
 }
 
 void UIButton::setColor(Color front, Color shadow, Color text)

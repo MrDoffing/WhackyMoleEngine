@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Tutorial.h"
 #include "Controls.h"
+#include "Localization.h"
 
 void Tutorial::onEvent(const Event* e)
 {
@@ -45,7 +46,7 @@ void Tutorial::init()
 
 	std::shared_ptr<TextFormat> titleFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 22.0f);
 	titleFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-	m_tutorialText = std::make_unique<Text>(GridPosition(GRID_X::X1, GRID_Y::Y3, 200.0f, 25.0f, GRID_POSITION_TYPE::TOP_LEFT), titleFormat, L"Tutorial:");
+	m_tutorialText = std::make_unique<Text>(GridPosition(GRID_X::X1, GRID_Y::Y3, 200.0f, 25.0f, GRID_POSITION_TYPE::TOP_LEFT), titleFormat, Localization::getWString(L"ui.tutorial.title"));
 
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 18.0f);
 	textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
@@ -57,7 +58,7 @@ void Tutorial::init()
 
 	std::shared_ptr<TextFormat> objectiveFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 32.0f);
 	objectiveFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-	m_currentObjectiveText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y3, 800.0f, 50.0f, GRID_POSITION_TYPE::TOP), objectiveFormat, L"Mine Minerals using Pickaxe");
+	m_currentObjectiveText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y3, 800.0f, 50.0f, GRID_POSITION_TYPE::TOP), objectiveFormat, Localization::getWString(L"ui.tutorial.objective.mine_minerals"));
 }
 
 void Tutorial::update(double dt)
@@ -73,25 +74,25 @@ void Tutorial::update(double dt)
 	m_scannerDone = m_tutorialCurrent.scannerTime >= m_tutorialObjective.scannerTime;
 
 	if (!m_miningDone)
-		m_currentObjectiveText->setText(L"Mine Minerals using Pickaxe [" + Controls::getBinding(Controls::PRIMARY) + L"]");
+		m_currentObjectiveText->setText(Localization::getWString(L"ui.tutorial.objective.mine_minerals_with_pickaxe") + L" [" + Controls::getBinding(Controls::PRIMARY) + L"]");
 	else if (!m_shardsDone)
-		m_currentObjectiveText->setText(L"Pick up Shards from Exploded Minerals. \nSwitch to Bomb using: [" + Controls::getBinding(Controls::INTERACT) + L"]");
+		m_currentObjectiveText->setText(Localization::getWString(L"ui.tutorial.objective.pick_up_shards") + L"\n" + Localization::getWString(L"ui.tutorial.objective.switch_to_bomb") + L" [" + Controls::getBinding(Controls::INTERACT) + L"]");
 	else if (!m_grappleDone)
-		m_currentObjectiveText->setText(L"Use your Grappling Hook [" + Controls::getBinding(Controls::MOVEMENT) + L"]");
+		m_currentObjectiveText->setText(Localization::getWString(L"ui.tutorial.objective.use_grappling_hook") + L" [" + Controls::getBinding(Controls::MOVEMENT) + L"]");
 	else if (!m_scannerDone)
-		m_currentObjectiveText->setText(L"Use your Scanner [" + Controls::getBinding(Controls::SCANNER) + L"]");
+		m_currentObjectiveText->setText(Localization::getWString(L"ui.tutorial.objective.use_scanner") + L" [" + Controls::getBinding(Controls::SCANNER) + L"]");
 	else
-		m_currentObjectiveText->setText(L"Deposit your Minerals in the Deposit Station");
+		m_currentObjectiveText->setText(Localization::getWString(L"ui.tutorial.objective.deposit_minerals"));
 
-	m_mineBox->setText("Mine Minerals (" + std::to_string(m_tutorialCurrent.minedMinerals) + "/" + std::to_string(m_tutorialObjective.minedMinerals) + ")");
+	m_mineBox->setText(Localization::getWString(L"ui.tutorial.task.mine_minerals") + L" (" + std::to_wstring(m_tutorialCurrent.minedMinerals) + L"/" + std::to_wstring(m_tutorialObjective.minedMinerals) + L")");
 	m_mineBox->setCheckedStatus(m_miningDone);
-	m_shardBox->setText("Pick up Shards (" + std::to_string(m_tutorialCurrent.shardPickups) + "/" + std::to_string(m_tutorialObjective.shardPickups) + ")");
+	m_shardBox->setText(Localization::getWString(L"ui.tutorial.task.pick_up_shards") + L" (" + std::to_wstring(m_tutorialCurrent.shardPickups) + L"/" + std::to_wstring(m_tutorialObjective.shardPickups) + L")");
 	m_shardBox->setCheckedStatus(m_shardsDone);
-	m_grappleBox->setText("Use Grappling Hook (" + std::format("{0:.1f}", m_tutorialCurrent.grappleTime) + "/" + std::format("{0:.1f}", m_tutorialObjective.grappleTime) + "s)");
+	m_grappleBox->setText(Localization::getWString(L"ui.tutorial.task.use_grappling_hook") + L" (" + std::format(L"{0:.1f}", m_tutorialCurrent.grappleTime) + L"/" + std::format(L"{0:.1f}", m_tutorialObjective.grappleTime) + L"s)");
 	m_grappleBox->setCheckedStatus(m_grappleDone);
-	m_scannerBox->setText("Use Scanner (" + std::format("{0:.1f}", m_tutorialCurrent.scannerTime) + "/" + std::format("{0:.1f}", m_tutorialObjective.scannerTime) + "s)");
+	m_scannerBox->setText(Localization::getWString(L"ui.tutorial.task.use_scanner") + L" (" + std::format(L"{0:.1f}", m_tutorialCurrent.scannerTime) + L"/" + std::format(L"{0:.1f}", m_tutorialObjective.scannerTime) + L"s)");
 	m_scannerBox->setCheckedStatus(m_scannerDone);
-	m_depositBox->setText("Deposit Minerals (" + std::to_string(m_tutorialCurrent.depositMinerals) + "/" + std::to_string(m_tutorialObjective.depositMinerals) + ")");
+	m_depositBox->setText(Localization::getWString(L"ui.tutorial.task.deposit_minerals") + L" (" + std::to_wstring(m_tutorialCurrent.depositMinerals) + L"/" + std::to_wstring(m_tutorialObjective.depositMinerals) + L")");
 	m_depositBox->setCheckedStatus(m_tutorialCurrent.depositMinerals >= m_tutorialObjective.depositMinerals);
 
 	if (!m_stationActivated	&& m_miningDone	&& m_shardsDone	&& m_grappleDone && m_scannerDone)

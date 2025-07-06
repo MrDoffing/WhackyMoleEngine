@@ -3,6 +3,7 @@
 #include "Rocket.h"
 #include "Controls.h"
 #include "Scene.h"
+#include "Localization.h"
 
 static constexpr float c_rocketModelScale{ 0.035f };
 float4x4 RocketThrower::calcThrowPosOffset() const
@@ -82,12 +83,12 @@ RocketThrower::RocketThrower()
 	// update loadout quick view with info
 	SupplyLoadoutQuickViewEvent event;
 	event.toolType = SupplyLoadoutQuickViewEvent::ExplosiveTool;
-	event.toolName = L"Rocket";
+	event.toolName = Localization::getWString(L"ui.tools.rocket");
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo{
-		L"bomb.svg",
-			L"Fire",
+		L"rocket.svg",
+			Localization::getWString(L"ui.tools.controls.rocket.fire"),
 			(int)Controls::ControlFunction::PRIMARY,
-			L"Shoots homing firework at enemies, exploding on contact."
+			Localization::getWString(L"ui.tools.controls.rocket.fire_desc")
 		});
 	event.dispatch();
 }

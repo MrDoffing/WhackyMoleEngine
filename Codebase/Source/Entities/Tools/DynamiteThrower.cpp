@@ -4,6 +4,7 @@
 #include "Controls.h"
 #include "Scene.h"
 #include "UIEvents.h"
+#include "Localization.h"
 
 // Yes, I'm bad at naming. Calculate position while held (but in process of throwing). For 1:st person
 float3 DynamiteThrower::calcThrowPos() const
@@ -217,12 +218,12 @@ DynamiteThrower::DynamiteThrower()
 	// update loadout quick view with info
 	SupplyLoadoutQuickViewEvent event;
 	event.toolType = SupplyLoadoutQuickViewEvent::ExplosiveTool;
-	event.toolName = L"Dynamite";
+	event.toolName = Localization::getWString(L"ui.tools.dynamite");
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
-		L"bomb.svg",
-			L"Throw",
+		L"dynamite.svg",
+			Localization::getWString(L"ui.tools.controls.dynamite.throw"),
 			(int)Controls::ControlFunction::PRIMARY,
-			L"Throw explosive bomb, exploding after a short delay."
+			Localization::getWString(L"ui.tools.controls.dynamite.throw_desc")
 		});
 	event.dispatch();
 }

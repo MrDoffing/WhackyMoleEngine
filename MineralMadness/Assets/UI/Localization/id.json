@@ -1,0 +1,348 @@
+{
+	"ui": {
+		"common": {
+			"back": "Kembali",
+			"cancel": "Batal",
+			"confirm": "Konfirmasi",
+			"continue": "Lanjutkan",
+			"exit": "Keluar",
+			"next": "Berikutnya",
+			"ok": "OK",
+			"play": "Main",
+			"reset": "Atur ulang",
+			"settings": "Pengaturan",
+			"name": "Nama",
+			"title": "Judul",
+			"description": "Deskripsi",
+			"players": "Pemain",
+			"status": "Status",
+			"game_mode": "Mode permainan",
+			"game_modes": "Mode permainan",
+			"none": "Tidak ada",
+			"all": "Semua",
+			"low": "Rendah",
+			"medium": "Sedang",
+			"high": "Tinggi",
+			"basic": "Dasar",
+			"windowed": "Jendela",
+			"fullscreen": "Layar penuh",
+			"resolution": "Resolusi",
+			"loading": "Memuat..."
+		},
+		"tools": {
+			"dynamite": "Dinamit",
+			"rocket": "Roket",
+			"magnetic": "Magnet",
+			"grapple": "Kait",
+			"jetpack": "Jetpack",
+			"pickaxe": "Beliung",
+			"shovel": "Sekop",
+			"drill": "Bor",
+			"controls": {
+				"grapple": {
+					"hook": "Kait",
+					"hook_desc": "Tembakkan kait untuk berayun ke depan",
+					"dash": "Serangan",
+					"dash_desc": "Lakukan serangan cepat ke arah yang kamu lihat"
+				},
+				"pickaxe": {
+					"swing": "Ayunkan",
+					"swing_desc": "Lakukan ayunan kuat dengan beliung",
+					"throw": "Lempar",
+					"throw_desc": "Lempar beliung untuk mencapai mineral jauh"
+				},
+				"dynamite": {
+					"throw": "Lempar",
+					"throw_desc": "Lempar dinamit dari jarak jauh",
+					"detonate": "Ledakkan",
+					"detonate_desc": "Ledakkan dinamit yang ditempatkan"
+				}
+			},
+			"descriptions": {
+				"dynamite": "Ratu segala peledak! Mau buka jalan? Ledakkan semuanya dan jadi penguasa tambang!",
+				"rocket": "Tembakkan roket yang meledak di sentuhan pertama! Nggak ada yang bisa kabur!",
+				"magnetic": "Lempar bom magnet yang narik semua barang di sekitar... pesta magnet bawah tanah!",
+				"grapple": "Lengan pendek? Tenang aja! Kait ini bawa kamu ke mana pun hati tikus tanahmu mau!",
+				"jetpack": "Pakai jetpack dan terbang kayak tikus tanah super di langit!",
+				"pickaxe": "Sahabat sejati tikus tanah. Kuasai beliung dan jadi raja tambang!",
+				"shovel": "Alat paling logis buat gali... dan mantap buat ngetok kepala lawan!",
+				"drill": "Tenaga gali luar biasa, tapi rapuh kalau duel—pakai dengan cerdik!"
+			},
+			"stats": {
+				"explosive": "Eksplosif",
+				"magnetic": "Magnetik",
+				"arc": "Busur",
+				"homing": "Mengarahkan",
+				"timer": "Pengatur waktu",
+				"impact": "Dampak",
+				"damage": "Kerusakan",
+				"type": "Tipe",
+				"movement": "Gerakan",
+				"detonation": "Detonasi"
+			}
+		},
+		"start": {
+			"play": "Mainkan",
+			"sandbox": "Kotak pasir",
+			"settings": "Pengaturan",
+			"how_to_play": "Cara bermain",
+			"exit": "Keluar",
+			"testing_state": "Mode pengujian",
+			"editor_state": "Mode editor",
+			"connection_lost": "Koneksi hilang",
+			"error": "Kesalahan",
+			"feedback_prompt": "Apakah Anda ingin memberikan umpan balik?",
+			"tutorial_prompt": "Apakah Anda ingin melihat tutorial?"
+		},
+		"play_mode": {
+			"title": "Mode permainan",
+			"back": "Kembali",
+			"lobby_list": {
+				"title": "Daftar lobi",
+				"description": "Bergabung atau buat pertandingan dengan pengaturan kustom dan main sesuka hati"
+			},
+			"quickplay": {
+				"title": "Main cepat",
+				"description": "Bergabung cepat ke pertandingan dan main dengan pengaturan default"
+			},
+			"sandbox": {
+				"title": "Kotak pasir",
+				"description": "Masuk sendiri ke mode kotak pasir dan jelajahi dengan kecepatanmu sendiri"
+			}
+		},
+		"benchmark": {
+			"fps": "FPS",
+			"run_again": "Jalankan lagi",
+			"settings": "Resolusi:\nV-Sync:\nFXAA:\nBloom:\nPencahayaan volumetrik:\nSSAO:\nBidang pandang:",
+			"show_graph": "Tampilkan grafik",
+			"table_header": "\tRata-rata\t\t1% rendah",
+			"tips": {
+				"deposit_stations": "Stasiun deposit itu brankas tikus tanah—semua harta masuk sini!",
+				"global_warming": "Pemanasan global bikin tambang makin nggak ketebak—siap-siap ledakan dan kekacauan!",
+				"moles_competitive": "Tikus tanah nggak suka berbagi—semua buat diri sendiri!",
+				"moles_digging": "Tikus tanah bisa gali sampai 5,5 meter per jam—mesin bawah tanah sejati!",
+				"moles_insectivores": "Tikus tanah makan 70-100% berat badannya tiap hari—nggak pernah kenyang!",
+				"moles_miners": "Dengan kait dan dinamit, tikus tanah jadi penambang paling ditakuti!",
+				"moles_mystery": "Obsesi tikus tanah sama mineral tetap misteri—mungkin mereka tahu sesuatu yang kita nggak tahu?",
+				"moles_pets": "Walau imut, tikus tanah bukan hewan peliharaan—terlalu liar!",
+				"moles_stress": "Tikus tanah gampang stres—makanya nambang harus cepat dan seru!",
+				"moles_underground": "Di bawah tanah, hidup itu darah, keringat, dan air mata—hidup tikus tanah keras, bro!",
+				"power_ups": "Power-up itu kayak kejutan Kinder bawah tanah—nggak pernah tahu dapat apa!",
+				"title": "Tips"
+			},
+			"cpu_update": "Pembaruan CPU",
+			"cpu_draw": "CPU render"
+		},
+		"lobby": {
+			"all": "Semua",
+			"column_game_mode": "Mode permainan",
+			"column_name": "Nama",
+			"column_players": "Pemain",
+			"column_settings": "Pengaturan",
+			"column_status": "Status",
+			"create": "Buat",
+			"creation_title": "Buat lobi",
+			"custom": "Kustom",
+			"default": "Default",
+			"filter_title": "Filter lobi",
+			"ffa_4p": "Semua lawan semua (4P)",
+			"ffa_8p": "Semua lawan semua (8P)",
+			"full": "Penuh",
+			"game_mode": "Mode permainan",
+			"game_modes": "Mode permainan",
+			"in_match": "Dalam pertandingan",
+			"join": "Bergabung",
+			"list_title": "Daftar lobi",
+			"name": "Nama",
+			"name_prefix": "Tikus tanah",
+			"none": "Tidak ada",
+			"open": "Terbuka",
+			"players": "Pemain",
+			"private": "Privat",
+			"search_name": "Cari nama",
+			"settings": "Pengaturan",
+			"show_custom": "Tampilkan kustom",
+			"show_open": "Tampilkan hanya terbuka",
+			"status": "Status",
+			"teams_2v2v2v2": "Tim (2v2v2v2)",
+			"teams_4v4": "Tim (4v4)",
+			"add_bot": "Tambahkan bot",
+			"kick": "Tendang",
+			"invite": "Undang",
+			"ready": "Siap",
+			"unready": "Belum siap"
+		},
+		"main_menu": {
+			"benchmark": "Tes kinerja",
+			"credits": "Kredit",
+			"exit": "Keluar",
+			"multiplayer": "Multipemain",
+			"options": "Opsi",
+			"play": "Main",
+			"quit": "Keluar",
+			"settings": "Pengaturan",
+			"singleplayer": "Satu pemain",
+			"title": "Mineral Madness"
+		},
+		"settings": {
+			"audio": "Audio",
+			"benchmark": "Tes kinerja",
+			"video": "Video",
+			"controls": "Kontrol",
+			"master_volume": "Volume utama",
+			"music_volume": "Volume musik",
+			"effects_volume": "Volume efek",
+			"mouse_sensitivity": "Sensitivitas mouse",
+			"controller_sensitivity": "Sensitivitas kontrol",
+			"vibration": "Getaran",
+			"customize_controls": "Kustomisasi kontrol",
+			"field_of_view": "Bidang pandang",
+			"fxaa": "FXAA",
+			"vsync": "V-Sync",
+			"bloom": "Bloom",
+			"volumetric_light": "Cahaya volumetrik",
+			"ssao": "SSAO",
+			"low": "Rendah",
+			"medium": "Sedang",
+			"high": "Tinggi",
+			"basic": "Dasar",
+			"none": "Tidak ada",
+			"windowed": "Jendela",
+			"display_mode": "Mode tampilan",
+			"borderless_fullscreen": "Layar penuh tanpa batas",
+			"fullscreen": "Layar penuh",
+			"resolution": "Resolusi",
+			"moss_quality": "Kualitas lumut",
+			"title": "Pengaturan"
+		},
+		"controls": {
+			"instructions": "Petunjuk",
+			"actions": "Tindakan",
+			"how_to_play": "Panduan bermain",
+			"controls": "Kontrol",
+			"scanner_icons": "Ikon pemindai",
+			"keyboard": "Keyboard",
+			"xbox_controller": "Kontrol Xbox",
+			"playstation_controller": "Kontrol PlayStation",
+			"nintendo_controller": "Kontrol Nintendo",
+			"deposit_station": "Stasiun deposit",
+			"mineral_hotspot": "Titik panas mineral"
+		},
+		"ping_ms": "ms",
+		"position": "Posisi",
+		"ping": "Ping",
+		"deposit": "Deposit",
+		"bag": "Tas",
+		"name": "Nama",
+		"pause": {
+			"settings": "Pengaturan",
+			"how_to_play": "Panduan bermain",
+			"leave": "Tinggalkan"
+		},
+		"quickplay": {
+			"title": "Main cepat",
+			"back": "Kembali",
+			"find_match": "Temukan pertandingan",
+			"stop_searching": "Berhenti mencari",
+			"auto_requeue": "Antri ulang otomatis",
+			"searching": "Mencari pertandingan",
+			"expected_time": "Waktu tunggu yang diharapkan:",
+			"time": "Waktu:",
+			"seconds": "s",
+			"disabled": "Dinonaktifkan",
+			"game_modes": {
+				"brawl": {
+					"title": "Keributan",
+					"description": "4 pemain, semua ngamuk!"
+				},
+				"mayhem": {
+					"title": "Kegilaan",
+					"description": "8 pemain, siapa paling gila?"
+				},
+				"armageddon": {
+					"title": "Tambang kiamat",
+					"description": "Tim 4v4, siapa jagoan?"
+				},
+				"war": {
+					"title": "Perang tikus tanah",
+					"description": "Tim 2v2v2v2, total chaos!"
+				}
+			}
+		},
+		"post_match": {
+			"title": "Skor akhir",
+			"back": "Kembali",
+			"scoreboard": {
+				"name": "Nama",
+				"score": "Skor",
+				"inventory": "Inventori",
+				"eliminations": "Eliminasi",
+				"defeats": "Kekalahan",
+				"disabled": "Dinonaktifkan"
+			},
+			"victory": "Kemenangan",
+			"defeat": "Kekalahan"
+		},
+		"game": {
+			"deposit_minerals": "Deposit sekarang",
+			"minerals": "mineral",
+			"depositing": "Mendeposit...",
+			"station_contested": "Stasiun diserbu!",
+			"collect_minerals_to_deposit": "Kumpulkan mineral buat deposit!",
+			"nuclear_bomb_picked_up": "Bom nuklir diambil! Siap-siap hancur!",
+			"drill_rocket_launcher_picked_up": "Peluncur roket bor diambil! Saatnya rusuh!",
+			"mineral_magnet_picked_up": "Magnet mineral diambil! Semua tertarik ke kamu!",
+			"hotspot_spawned": "Titik panas muncul! Serbu!",
+			"powerup_pickup": ":",
+			"fps": "FPS",
+			"protocol": "protokol",
+			"you_are_dead": "Kamu jadi tikus tanah geprek!",
+			"respawning_in": "Hidup lagi dalam",
+			"loading": "Memuat...",
+			"tips": {
+				"moles_insectivores": "Tikus tanah makan 70-100% berat badannya tiap hari—nggak pernah kenyang!",
+				"moles_digging": "Tikus tanah bisa gali sampai 5,5 meter per jam—mesin bawah tanah sejati!",
+				"moles_pets": "Walau imut, tikus tanah bukan hewan peliharaan—terlalu liar!",
+				"moles_miners": "Dengan kait dan dinamit, tikus tanah jadi penambang paling ditakuti!",
+				"moles_underground": "Di bawah tanah, hidup itu darah, keringat, dan air mata—hidup tikus tanah keras, bro!",
+				"power_ups": "Power-up itu kayak kejutan Kinder bawah tanah—nggak pernah tahu dapat apa!",
+				"deposit_stations": "Stasiun deposit itu brankas tikus tanah—semua harta masuk sini!",
+				"moles_competitive": "Tikus tanah nggak suka berbagi—semua buat diri sendiri!",
+				"global_warming": "Pemanasan global bikin tambang makin nggak ketebak—siap-siap ledakan dan kekacauan!",
+				"moles_stress": "Tikus tanah gampang stres—makanya nambang harus cepat dan seru!",
+				"moles_mystery": "Obsesi tikus tanah sama mineral tetap misteri—mungkin mereka tahu sesuatu yang kita nggak tahu?"
+			},
+			"waiting_for_players": "Menunggu pemain...",
+			"bank": "Bank",
+			"inventory": "Inventori",
+			"victory": "Kemenangan",
+			"defeat": "Kekalahan",
+			"sandbox": "Kotak pasir",
+			"online": "Daring",
+			"invalid_state": "Keadaan tidak valid"
+		},
+		"tutorial": {
+			"title": "Tutorial:",
+			"objective": {
+				"mine_minerals": "Tambang mineral pakai beliungmu!",
+				"mine_minerals_with_pickaxe": "Tambang mineral pakai beliungmu!",
+				"pick_up_shards": "Ambil pecahan mineral yang meledak.",
+				"switch_to_bomb": "Beralih ke bom dengan:",
+				"use_grappling_hook": "Pakai kaitmu!",
+				"use_scanner": "Pakai pemindai!",
+				"deposit_minerals": "Setorkan mineralmu di stasiun deposit!"
+			},
+			"task": {
+				"mine_minerals": "Menambang mineral",
+				"pick_up_shards": "Mengambil pecahan",
+				"use_grappling_hook": "Menggunakan kait",
+				"use_scanner": "Menggunakan pemindai",
+				"deposit_minerals": "Menyetorkan mineral"
+			}
+		}
+	},
+	"confirmation": {
+		"yes": "Ya",
+		"no": "Tidak"
+	}
+}

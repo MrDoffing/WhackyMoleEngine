@@ -4,6 +4,7 @@
 #include "States.h"
 #include "Network.h"
 #include "Settings.h"
+#include "Localization.h"
 #include "_UIWidgets.h"
 
 #define NOMINMAX
@@ -116,25 +117,25 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_mineralMadness->addChild(m_sparkleE);
 
 	// Create buttons
-	m_playButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"PLAY", 10.0f);
-	m_sandboxButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y12, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"SANDBOX", 10.0f);
-	m_settingsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y14, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"SETTINGS", 10.0f);
-	m_controlsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y16, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"HOW TO PLAY", 10.0f);
-	m_exitButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y18, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"EXIT", 10.0f);
+	m_playButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, Localization::getWString(L"ui.start.play"), 10.0f);
+	m_sandboxButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y12, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, Localization::getWString(L"ui.start.sandbox"), 10.0f);
+	m_settingsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y14, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, Localization::getWString(L"ui.start.settings"), 10.0f);
+	m_controlsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y16, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, Localization::getWString(L"ui.start.how_to_play"), 10.0f);
+	m_exitButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y18, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, Localization::getWString(L"ui.start.exit"), 10.0f);
 	//m_feedbackButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"FEEDBACK", 10.0f);
 
-	m_feedbackPopup = std::make_unique<ConfirmationPopup>(L"Got a minute to share your thoughts? \n\nYour feedback is anonymous and really helps us improve the game!");
+	m_feedbackPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.start.feedback_prompt"));
 	m_feedbackPopup->setTranslation(screenSize / 2.0f);
 	m_feedbackPopup->setVisibility(false);
 
-	m_tutorialPopup = std::make_unique<ConfirmationPopup>(L"Welcome to Mineral Madness! \n\nPlay a quick tutorial?", float2(500.f, 400.f));
+	m_tutorialPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.start.tutorial_prompt"), float2(500.f, 400.f));
 	m_tutorialPopup->setTranslation(screenSize / 2.0f);
 
 #if DEV_MODE
-	m_testingStateButton = std::make_unique<Button>(GridPosition(float2::Zero, float2(300.0f, 45.0f), HorAlign::Center, VerAlign::Bottom), buttonTextFormat, L"TESTING STATE", 10.0f);
+	m_testingStateButton = std::make_unique<Button>(GridPosition(float2::Zero, float2(300.0f, 45.0f), HorAlign::Center, VerAlign::Bottom), buttonTextFormat, Localization::getWString(L"ui.start.testing_state"), 10.0f);
 	m_testingStateButton->setTranslation(screenSize.x * 0.5f, screenSize.y - 20.f);
 	m_testingStateButton->setIsRootParent(true);
-	m_editorStateButton = std::make_unique<Button>(GridPosition(float2::Zero, float2(300, 45), HorAlign::Left, VerAlign::Bottom), buttonTextFormat, L"EDITOR STATE", 10.0f);
+	m_editorStateButton = std::make_unique<Button>(GridPosition(float2::Zero, float2(300, 45), HorAlign::Left, VerAlign::Bottom), buttonTextFormat, Localization::getWString(L"ui.start.editor_state"), 10.0f);
 	m_editorStateButton->setTranslation(20.f, screenSize.y - 20.f);
 	m_editorStateButton->setIsRootParent(true);
 #endif
@@ -143,8 +144,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	dropDownTitleFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 	std::shared_ptr<TextFormat> dropDownBodyFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 18.0f);
 	dropDownBodyFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-
-	disconnectedPopup = std::make_shared<Notification>(GridPosition(GRID_X::X1, GRID_Y::Y1, 200.0f, 100.0f, GRID_POSITION_TYPE::TOP_LEFT), L"Error", L"Connection to server was lost.", 0.0f);
+	disconnectedPopup = std::make_shared<Notification>(GridPosition(GRID_X::X1, GRID_Y::Y1, 200.0f, 100.0f, GRID_POSITION_TYPE::TOP_LEFT), Localization::getWString(L"ui.start.error"), Localization::getWString(L"ui.start.connection_lost"), 0.0f);
 }
 
 StartUIState::~StartUIState()

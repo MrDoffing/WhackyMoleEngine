@@ -185,6 +185,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\LoadoutQuickViewUI.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\PowerupSlots.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\ScannerUI.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Localization.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\ShapeLibrary\ShapeLib_Mineral.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\ShapeLibrary\ShapeLib_Utility.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\ShapeLibrary\_ShapeLib.h" />
@@ -500,6 +501,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\LoadoutQuickViewUI.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\PowerupSlots.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\ScannerUI.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Localization.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\ShapeLibrary\ShapeLib_Utility.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\Color.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\DynamicBrush.cpp" />

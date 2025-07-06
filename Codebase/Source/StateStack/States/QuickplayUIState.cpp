@@ -2,6 +2,7 @@
 #include "QuickplayUIState.h"
 #include "States.h"
 #include "Network.h"
+#include "Localization.h"
 
 QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 {
@@ -29,8 +30,8 @@ QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
-	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"BACK", 10.0f);
-	m_title = std::make_shared<Text>(GridPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Bottom), mainTitleTextFormat, L"Quickplay");
+	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, Localization::getInstance().getWString(L"ui.quickplay.back"), 10.0f);
+	m_title = std::make_shared<Text>(GridPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Bottom), mainTitleTextFormat, Localization::getInstance().getWString(L"ui.quickplay.title"));
 	m_title->setTranslation(screenSize.x / 2, 200);
 
 	m_group = std::make_shared<UIGroup>();
@@ -40,10 +41,18 @@ QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 	m_modeOptiongroup->setTranslation(0, -100.f);
 	m_group->addChild(m_modeOptiongroup);
 
-	m_modeOption_4ffa = std::make_shared<GameModeOption>(L"listIcon.svg", L"Brawl", L"4 Player Free For All");
-	m_modeOption_8ffa = std::make_shared<GameModeOption>(L"listIcon.svg", L"Mayhem", L"8 Player Free For All");
-	m_modeOption_2tms = std::make_shared<GameModeOption>(L"listIcon.svg", L"Armageddon", L"4v4 Teams");
-	m_modeOption_4tms = std::make_shared<GameModeOption>(L"listIcon.svg", L"War", L"2v2v2v2 Teams");
+	m_modeOption_4ffa = std::make_shared<GameModeOption>(L"listIcon.svg", 
+		Localization::getInstance().getWString(L"ui.quickplay.game_modes.brawl.title"),
+		Localization::getInstance().getWString(L"ui.quickplay.game_modes.brawl.description"));
+	m_modeOption_8ffa = std::make_shared<GameModeOption>(L"listIcon.svg", 
+		Localization::getInstance().getWString(L"ui.quickplay.game_modes.mayhem.title"),
+		Localization::getInstance().getWString(L"ui.quickplay.game_modes.mayhem.description"));
+	m_modeOption_2tms = std::make_shared<GameModeOption>(L"listIcon.svg", 
+		Localization::getInstance().getWString(L"ui.quickplay.game_modes.armageddon.title"),
+		Localization::getInstance().getWString(L"ui.quickplay.game_modes.armageddon.description"));
+	m_modeOption_4tms = std::make_shared<GameModeOption>(L"listIcon.svg", 
+		Localization::getInstance().getWString(L"ui.quickplay.game_modes.war.title"),
+		Localization::getInstance().getWString(L"ui.quickplay.game_modes.war.description"));
 	m_modeOptiongroup->addChild(m_modeOption_4ffa);
 	m_modeOptiongroup->addChild(m_modeOption_8ffa);
 	m_modeOptiongroup->addChild(m_modeOption_2tms);
@@ -77,7 +86,7 @@ QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 	{ // matchmake button
 		float2 pos(0, 0);
 		float2 size(250, 40);
-		std::shared_ptr<Button> shape = std::make_shared<Button>(GridPosition(pos, size), buttonTextFormat, L"Find Match");
+		std::shared_ptr<Button> shape = std::make_shared<Button>(GridPosition(pos, size), buttonTextFormat, Localization::getInstance().getWString(L"ui.quickplay.find_match"));
 		shape->setTranslation(0, 100);
 		m_group->addChild(shape);
 		m_button_matchmake = shape;
@@ -93,7 +102,7 @@ QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 	{ // auto requeue text
 		float2 pos(0, 0);
 		float2 size(200, 30);
-		std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), descriptiveTextFormat, L"Auto Requeue");
+		std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), descriptiveTextFormat, Localization::getInstance().getWString(L"ui.quickplay.auto_requeue"));
 		shape->setTranslation(125 + 20 + 30 + 20, 100);
 		m_group->addChild(shape);
 	}
@@ -159,23 +168,23 @@ void QuickplayUIState::update(double dt)
 
 		m_searchingSection->setVisibility(m_inMatchmaking);
 		if (m_inMatchmaking) {
-			m_button_matchmake->setText(L"Stop Searching");
+			m_button_matchmake->setText(Localization::getInstance().getWString(L"ui.quickplay.stop_searching"));
 			m_searchAnimtimer = 0.f; // reset anim
 		}
 		else {
-			m_button_matchmake->setText(L"Find Match");
+			m_button_matchmake->setText(Localization::getInstance().getWString(L"ui.quickplay.find_match"));
 		}
 	}
 	if (m_inMatchmaking) {
-		std::wstring text = L"Seaching For Match\n";
-		text += L"(Expected Queue Time: ";
+		std::wstring text = Localization::getInstance().getWString(L"ui.quickplay.searching") + L"\n";
+		text += L"(" + Localization::getInstance().getWString(L"ui.quickplay.expected_time") + L" ";
 		//int expectedQueueTime = (int)Network::getInstance()->m_matchmakingInfo.expectedQueueTime;
 		int expectedQueueTime = 0;
 		text += std::to_wstring(expectedQueueTime);
-		text += L" s)\n";
+		text += L" " + Localization::getInstance().getWString(L"ui.quickplay.seconds") + L")\n";
 		//int timeInQueue = (int)Network::getInstance()->m_matchmakingInfo.timeInQueue;
 		int timeInQueue = 0;
-		text += L"Time: " + std::to_wstring(timeInQueue) + L" s";
+		text += Localization::getInstance().getWString(L"ui.quickplay.time") + L" " + std::to_wstring(timeInQueue) + L" " + Localization::getInstance().getWString(L"ui.quickplay.seconds");
 		m_searching_text->setText(text);
 	}
 

@@ -3,6 +3,7 @@
 #include "UITextFormats.h"
 #include "GamePadHandler.h"
 #include "ConfirmationPopup.h"
+#include "Localization.h"
 
 
 
@@ -52,7 +53,7 @@ ConfirmationPopup::ConfirmationPopup(std::wstring text, float2 size)
 			buttonSize, 
 			HorAlign::Left, VerAlign::Center)
 	);
-	m_yesButton->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 32.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"Yes");
+	m_yesButton->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 32.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.confirmation.yes"));
 	m_yesButton->setShadowOffset(buttonShadow);
 	m_yesButton->setColor(UIPalette::V2::Orange, UIPalette::V2::DarkOrange, UIPalette::White);
 	m_yesButton->setEdgeRoundess(8.f);
@@ -66,7 +67,7 @@ ConfirmationPopup::ConfirmationPopup(std::wstring text, float2 size)
 			buttonSize, 
 			HorAlign::Right, VerAlign::Center)
 	);
-	m_noButton->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 32.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"No");
+	m_noButton->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 32.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.confirmation.no"));
 	m_noButton->setShadowOffset(buttonShadow);
 	m_noButton->setColor(UIPalette::V2::Orange, UIPalette::V2::DarkOrange, UIPalette::White);
 	m_noButton->setEdgeRoundess(8.f);

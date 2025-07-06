@@ -1,0 +1,348 @@
+{
+	"ui": {
+		"common": {
+			"back": "Terug",
+			"cancel": "Annuleren",
+			"confirm": "Bevestigen",
+			"continue": "Doorgaan",
+			"exit": "Afsluiten",
+			"next": "Volgende",
+			"ok": "OK",
+			"play": "Spelen",
+			"reset": "Resetten",
+			"settings": "Instellingen",
+			"name": "Naam",
+			"title": "Titel",
+			"description": "Beschrijving",
+			"players": "Spelers",
+			"status": "Status",
+			"game_mode": "Spelmodus",
+			"game_modes": "Spelmodi",
+			"none": "Geen",
+			"all": "Alle",
+			"low": "Laag",
+			"medium": "Gemiddeld",
+			"high": "Hoog",
+			"basic": "Basis",
+			"windowed": "In venster",
+			"fullscreen": "Volledig scherm",
+			"resolution": "Resolutie",
+			"loading": "Laden..."
+		},
+		"tools": {
+			"dynamite": "Dynamiet",
+			"rocket": "Raket",
+			"magnetic": "Magneet",
+			"grapple": "Haak",
+			"jetpack": "Jetpack",
+			"pickaxe": "Houweel",
+			"shovel": "Schep",
+			"drill": "Boor",
+			"controls": {
+				"grapple": {
+					"hook": "Haak",
+					"hook_desc": "Gooi de haak om naar voren te slingeren",
+					"dash": "Sprint",
+					"dash_desc": "Voer een snelle sprint uit in de richting waar je kijkt"
+				},
+				"pickaxe": {
+					"swing": "Slaag",
+					"swing_desc": "Voer een krachtige slag uit met de houweel",
+					"throw": "Gooi",
+					"throw_desc": "Gooi de houweel om verre mineralen te bereiken"
+				},
+				"dynamite": {
+					"throw": "Gooi",
+					"throw_desc": "Gooi dynamiet over een afstand",
+					"detonate": "Ontsteken",
+					"detonate_desc": "Steek geplaatste dynamiet af"
+				}
+			},
+			"descriptions": {
+				"dynamite": "De koningin van de explosieven! Wil je de weg vrijmaken? Blaas alles op en word de baas van de mijn!",
+				"rocket": "Vuur een raket af die bij de eerste aanraking ontploft! Niemand ontsnapt!",
+				"magnetic": "Gooi een magneetbom die alles in de buurt aantrekt... ondergronds feestje!",
+				"grapple": "Korte armpjes? Geen probleem! Met de haak vlieg je waar je molshart wil!",
+				"jetpack": "Zet je jetpack aan en vlieg als een supermol door de lucht!",
+				"pickaxe": "De beste vriend van een mol. Beheers de houweel en heers onder de grond!",
+				"shovel": "Het logische gereedschap om te graven... en perfect om mollen op hun kop te meppen!",
+				"drill": "Brute graafkracht, maar kwetsbaar in een duel – gebruik 'm slim!"
+			},
+			"stats": {
+				"explosive": "Explosief",
+				"magnetic": "Magnetisch",
+				"arc": "Boog",
+				"homing": "Zoekend",
+				"timer": "Timer",
+				"impact": "Impact",
+				"damage": "Schade",
+				"type": "Type",
+				"movement": "Beweging",
+				"detonation": "Detonatie"
+			}
+		},
+		"start": {
+			"play": "Spelen",
+			"sandbox": "Zandbak",
+			"settings": "Instellingen",
+			"how_to_play": "Hoe te spelen",
+			"exit": "Afsluiten",
+			"testing_state": "Testmodus",
+			"editor_state": "Editor modus",
+			"connection_lost": "Verbinding verbroken",
+			"error": "Fout",
+			"feedback_prompt": "Wilt u feedback geven?",
+			"tutorial_prompt": "Wilt u de tutorial bekijken?"
+		},
+		"play_mode": {
+			"title": "Spelmodus",
+			"back": "Terug",
+			"lobby_list": {
+				"title": "Lobby lijst",
+				"description": "Doe mee of maak wedstrijden met configureerbare parameters en speel zoals je wilt"
+			},
+			"quickplay": {
+				"title": "Snel spelen",
+				"description": "Doe snel mee aan een spel en speel met standaardinstellingen"
+			},
+			"sandbox": {
+				"title": "Zandbak",
+				"description": "Ga alleen de zandbakmodus in en verken in je eigen tempo"
+			}
+		},
+		"benchmark": {
+			"fps": "FPS",
+			"run_again": "Opnieuw uitvoeren",
+			"settings": "Resolutie:\nV-Sync:\nFXAA:\nBloom:\nVolumetrisch licht:\nSSAO:\nGezichtsveld:",
+			"show_graph": "Toon grafiek",
+			"table_header": "\tGemiddelde\t\t1% laag",
+			"tips": {
+				"deposit_stations": "Depotstations zijn de schatkisten van mollen – hier gaat alle buit in!",
+				"global_warming": "Klimaatverandering maakt de mijnen onvoorspelbaar – explosies en chaos gegarandeerd!",
+				"moles_competitive": "Mollen delen nooit – ondergronds is het ieder voor zich!",
+				"moles_digging": "Mollen kunnen tot 5,5 meter per uur graven – echte graafmachines!",
+				"moles_insectivores": "Mollen eten elke dag 70-100% van hun gewicht – altijd honger!",
+				"moles_miners": "Met een haak en dynamiet zijn mollen de schrik van de mijn!",
+				"moles_mystery": "De mineralenobsessie van mollen blijft een mysterie – misschien weten ze iets wat wij niet weten?",
+				"moles_pets": "Hoe schattig ook, mollen zijn geen huisdieren – veel te wild!",
+				"moles_stress": "Mollen zijn snel gestrest – daarom graven ze in korte sprints!",
+				"moles_underground": "Ondergronds is het bloed, zweet en tranen – het leven van een mol is keihard!",
+				"power_ups": "Power-ups zijn als Kinder-surprises onder de grond – je weet nooit wat je krijgt!",
+				"title": "Tips"
+			},
+			"cpu_update": "CPU update",
+			"cpu_draw": "CPU tekenen"
+		},
+		"lobby": {
+			"all": "Alle",
+			"column_game_mode": "Spelmodus",
+			"column_name": "Naam",
+			"column_players": "Spelers",
+			"column_settings": "Instellingen",
+			"column_status": "Status",
+			"create": "Maken",
+			"creation_title": "Lobby maken",
+			"custom": "Aangepast",
+			"default": "Standaard",
+			"filter_title": "Lobby filter",
+			"ffa_4p": "Iedereen tegen iedereen (4P)",
+			"ffa_8p": "Iedereen tegen iedereen (8P)",
+			"full": "Vol",
+			"game_mode": "Spelmodus",
+			"game_modes": "Spelmodi",
+			"in_match": "In wedstrijd",
+			"join": "Doe mee",
+			"list_title": "Lobby lijst",
+			"name": "Naam",
+			"name_prefix": "Mol",
+			"none": "Geen",
+			"open": "Open",
+			"players": "Spelers",
+			"private": "Privé",
+			"search_name": "Zoek naam",
+			"settings": "Instellingen",
+			"show_custom": "Toon aangepaste",
+			"show_open": "Toon alleen open",
+			"status": "Status",
+			"teams_2v2v2v2": "Teams (2v2v2v2)",
+			"teams_4v4": "Teams (4v4)",
+			"add_bot": "Bot toevoegen",
+			"kick": "Kick",
+			"invite": "Uitnodigen",
+			"ready": "Klaar",
+			"unready": "Niet klaar"
+		},
+		"main_menu": {
+			"benchmark": "Prestatietest",
+			"credits": "Credits",
+			"exit": "Afsluiten",
+			"multiplayer": "Multiplayer",
+			"options": "Opties",
+			"play": "Spelen",
+			"quit": "Afsluiten",
+			"settings": "Instellingen",
+			"singleplayer": "Enkelspeler",
+			"title": "Mineraal Waanzin"
+		},
+		"settings": {
+			"audio": "Audio",
+			"benchmark": "Prestatietest",
+			"video": "Video",
+			"controls": "Bediening",
+			"master_volume": "Hoofdvolume",
+			"music_volume": "Muziekvolume",
+			"effects_volume": "Effectvolume",
+			"mouse_sensitivity": "Muisgevoeligheid",
+			"controller_sensitivity": "Controller gevoeligheid",
+			"vibration": "Vibratie",
+			"customize_controls": "Bediening aanpassen",
+			"field_of_view": "Gezichtsveld",
+			"fxaa": "FXAA",
+			"vsync": "V-Sync",
+			"bloom": "Bloom",
+			"volumetric_light": "Volumetrisch licht",
+			"ssao": "SSAO",
+			"low": "Laag",
+			"medium": "Gemiddeld",
+			"high": "Hoog",
+			"basic": "Basis",
+			"none": "Geen",
+			"windowed": "In venster",
+			"display_mode": "Weergavemodus",
+			"borderless_fullscreen": "Randloos volledig scherm",
+			"fullscreen": "Volledig scherm",
+			"resolution": "Resolutie",
+			"moss_quality": "Mos kwaliteit",
+			"title": "Instellingen"
+		},
+		"controls": {
+			"instructions": "Instructies",
+			"actions": "Acties",
+			"how_to_play": "Hoe te spelen",
+			"controls": "Bediening",
+			"scanner_icons": "Scanner pictogrammen",
+			"keyboard": "Toetsenbord",
+			"xbox_controller": "Xbox controller",
+			"playstation_controller": "PlayStation controller",
+			"nintendo_controller": "Nintendo controller",
+			"deposit_station": "Depot station",
+			"mineral_hotspot": "Mineraal hotspot"
+		},
+		"ping_ms": "ms",
+		"position": "Positie",
+		"ping": "Ping",
+		"deposit": "Depot",
+		"bag": "Tas",
+		"name": "Naam",
+		"pause": {
+			"settings": "Instellingen",
+			"how_to_play": "Hoe te spelen",
+			"leave": "Verlaten"
+		},
+		"quickplay": {
+			"title": "Snel spelen",
+			"back": "Terug",
+			"find_match": "Wedstrijd zoeken",
+			"stop_searching": "Zoeken stoppen",
+			"auto_requeue": "Automatisch herqueuen",
+			"searching": "Wedstrijd zoeken",
+			"expected_time": "Verwachte wachttijd:",
+			"time": "Tijd:",
+			"seconds": "s",
+			"disabled": "Uitgeschakeld",
+			"game_modes": {
+				"brawl": {
+					"title": "Geweld",
+					"description": "4 spelers, allemaal klaar voor de strijd!"
+				},
+				"mayhem": {
+					"title": "Totale chaos",
+					"description": "8 spelers, alleen één winnaar!"
+				},
+				"armageddon": {
+					"title": "Armageddon",
+					"description": "Teams 4v4, wie domineert?"
+				},
+				"war": {
+					"title": "Molenoorlog",
+					"description": "Teams 2v2v2v2, complete chaos!"
+				}
+			}
+		},
+		"post_match": {
+			"title": "Scoreboard",
+			"back": "Terug",
+			"scoreboard": {
+				"name": "Naam",
+				"score": "Score",
+				"inventory": "Inventaris",
+				"eliminations": "Kills",
+				"defeats": "Deaths",
+				"disabled": "Uitgeschakeld"
+			},
+			"victory": "Overwinning",
+			"defeat": "Nederlaag"
+		},
+		"game": {
+			"deposit_minerals": "Nu deponeren!",
+			"minerals": "Mineralen",
+			"depositing": "Deponeren...",
+			"station_contested": "Station wordt aangevallen!",
+			"collect_minerals_to_deposit": "Verzamel mineralen om te deponeren!",
+			"nuclear_bomb_picked_up": "Atoombom opgepakt! Nu wordt het serieus!",
+			"drill_rocket_launcher_picked_up": "Boor raketwerper opgepakt! Maak je klaar voor vernietiging!",
+			"mineral_magnet_picked_up": "Mineraal magneet opgepakt! Alles komt naar je toe!",
+			"hotspot_spawned": "Hotspot verschenen! Aanvallen!",
+			"powerup_pickup": ":",
+			"fps": "FPS",
+			"protocol": "Protocol",
+			"you_are_dead": "Je bent molenpasta geworden!",
+			"respawning_in": "Herleven in",
+			"loading": "Laden...",
+			"tips": {
+				"moles_insectivores": "Mollen eten elke dag 70-100% van hun gewicht - altijd hongerig!",
+				"moles_digging": "Mollen kunnen tot 5,5 meter per uur graven - echte graafmachines!",
+				"moles_pets": "Hoe schattig ook, mollen zijn geen huisdieren - te wild!",
+				"moles_miners": "Met een haak en wat dynamiet worden mollen de schrik van de mijn!",
+				"moles_underground": "Ondergronds is het bloed, zweet en tranen - het molenleven is hard, vriend!",
+				"power_ups": "Power-ups zijn ondergrondse verrassingen - je weet nooit wat je vindt!",
+				"deposit_stations": "Depotstations zijn de schatkisten van mollen - hier gaat alle buit in!",
+				"moles_competitive": "Mollen delen nooit - ondergronds is het ieder voor zich!",
+				"global_warming": "Klimaatverandering maakt mijnen onvoorspelbaar - explosies en chaos gegarandeerd!",
+				"moles_stress": "Mollen zijn stressgevoelig - daarom graven ze in korte uitbarstingen!",
+				"moles_mystery": "De obsessie van mollen voor mineralen blijft een eeuwig mysterie - wat weten ze dat wij niet weten?"
+			},
+			"waiting_for_players": "Wachten op spelers...",
+			"bank": "Bank",
+			"inventory": "Inventaris",
+			"victory": "Overwinning",
+			"defeat": "Nederlaag",
+			"sandbox": "Zandbak",
+			"online": "Online",
+			"invalid_state": "Ongeldige status"
+		},
+		"tutorial": {
+			"title": "Handleiding:",
+			"objective": {
+				"mine_minerals": "Mijn mineralen met je houweel!",
+				"mine_minerals_with_pickaxe": "Mijn mineralen met je houweel!",
+				"pick_up_shards": "Raap scherven op van geëxplodeerde mineralen.",
+				"switch_to_bomb": "Schakel naar bom met:",
+				"use_grappling_hook": "Gebruik je grijphaak!",
+				"use_scanner": "Gebruik je scanner!",
+				"deposit_minerals": "Stort je mineralen in het stortstation!"
+			},
+			"task": {
+				"mine_minerals": "Mineralen mijnen",
+				"pick_up_shards": "Scherven oprapen",
+				"use_grappling_hook": "Grijphaak gebruiken",
+				"use_scanner": "Scanner gebruiken",
+				"deposit_minerals": "Mineralen storten"
+			}
+		}
+	},
+	"confirmation": {
+		"yes": "Ja",
+		"no": "Nee"
+	}
+}

@@ -6,6 +6,7 @@
 #include "CommonMenuFoundation.h"
 #include "LobbyListManager.h"
 #include "isteamfriends.h"
+#include "Localization.h"
 
 class LobbyListItem;
 class PlayerGroupWidget;
@@ -43,24 +44,10 @@ private:
 	std::shared_ptr<IntegerStepper> m_lobbyCreation_playerCapacity;
 	std::shared_ptr<Checkbox> m_lobbyCreation_visibility;
 	std::shared_ptr<Checkbox> m_lobbyCreation_customSettings;
-	const std::wstring GAMEMODE_TYPE_STRING[(uint8_t)GameModeType::LENGTH] = {
-		L"None",
-		L"FFA 4P",
-		L"FFA 8P",
-		L"Teams 4v4",
-		L"Teams 2v2v2v2"
-	};
 	std::shared_ptr<DropDownSelection> m_lobbyCreation_gamemode;
 	std::shared_ptr<Button> m_lobbyCreation_createButton;
 	std::shared_ptr<SVGLoader> m_lobbyCreation_createButtonSymbol;
 
-	const std::wstring GAMEMODE_FILTER_STRING[(uint8_t)GameModeType::LENGTH] = {
-		L"All",
-		L"FFA 4P",
-		L"FFA 8P",
-		L"Teams 4v4",
-		L"Teams 2v2v2v2"
-	};
 	struct LobbyFilter {
 		std::wstring nameSearch;
 		bool showCustom = true;

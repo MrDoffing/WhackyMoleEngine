@@ -3,6 +3,7 @@
 #include "States.h"
 #include "GamePadHandler.h"
 #include "Network.h"
+#include "Localization.h"
 
 void PlayModeUIState::updateHover()
 {
@@ -46,19 +47,27 @@ PlayModeUIState::PlayModeUIState() : StateItem("PlayModeUIState")
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
-	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"BACK", 10.0f);
-	m_title = std::make_shared<Text>(GridPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Bottom), mainTitleTextFormat, L"Play Selection");
+	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, Localization::getInstance().getWString(L"ui.play_mode.back"), 10.0f);
+	m_title = std::make_shared<Text>(GridPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Bottom), mainTitleTextFormat, Localization::getInstance().getWString(L"ui.play_mode.title"));
 	m_title->setTranslation(screenSize.x / 2, 200);
 	m_title->setIsRootParent();
 
 	float2 sectionSize(300, 450);
-	m_lobbyListCard = std::make_shared<SelectionCard>(L"listIcon.svg", L"Lobby List", L"Join or create matches with custom settings and play around to your heart's content");
+	m_lobbyListCard = std::make_shared<SelectionCard>(L"listIcon.svg", 
+		Localization::getInstance().getWString(L"ui.play_mode.lobby_list.title"),
+		Localization::getInstance().getWString(L"ui.play_mode.lobby_list.description"));
 	m_lobbyListCard->setSkew(0, 0);
 	m_lobbyListCard->setTranslation(0, 0);
-	m_quickplayCard = std::make_shared<SelectionCard>(L"Flag.svg", L"Quickplay", L"Join a match quickly and play with the default match settings");
+	
+	m_quickplayCard = std::make_shared<SelectionCard>(L"Flag.svg", 
+		Localization::getInstance().getWString(L"ui.play_mode.quickplay.title"),
+		Localization::getInstance().getWString(L"ui.play_mode.quickplay.description"));
 	m_quickplayCard->setSkew(0, -10);
 	m_quickplayCard->setTranslation(-sectionSize.x - 40, tan(10.f * (3.1415f / 180.f)) * sectionSize.x / 2);
-	m_sandboxCard = std::make_shared<SelectionCard>(L"depositIcon.svg", L"Sandbox", L"Go in alone to the sandbox mode and explore at your own pace");
+	
+	m_sandboxCard = std::make_shared<SelectionCard>(L"depositIcon.svg", 
+		Localization::getInstance().getWString(L"ui.play_mode.sandbox.title"),
+		Localization::getInstance().getWString(L"ui.play_mode.sandbox.description"));
 	m_sandboxCard->setSkew(0, 10);
 	m_sandboxCard->setTranslation(sectionSize.x + 40, tan(10.f * (3.1415f / 180.f)) * sectionSize.x / 2);
 

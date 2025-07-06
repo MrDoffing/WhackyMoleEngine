@@ -1,0 +1,348 @@
+{
+	"ui": {
+		"common": {
+			"back": "Geri",
+			"cancel": "İptal",
+			"confirm": "Onayla",
+			"continue": "Devam Et",
+			"exit": "Çıkış",
+			"next": "Sonraki",
+			"ok": "Tamam",
+			"play": "Oyna",
+			"reset": "Sıfırla",
+			"settings": "Ayarlar",
+			"name": "İsim",
+			"title": "Başlık",
+			"description": "Açıklama",
+			"players": "Oyuncular",
+			"status": "Durum",
+			"game_mode": "Oyun Modu",
+			"game_modes": "Oyun Modları",
+			"none": "Hiçbiri",
+			"all": "Tümü",
+			"low": "Düşük",
+			"medium": "Orta",
+			"high": "Yüksek",
+			"basic": "Temel",
+			"windowed": "Pencere",
+			"fullscreen": "Tam Ekran",
+			"resolution": "Çözünürlük",
+			"loading": "Yükleniyor..."
+		},
+		"tools": {
+			"dynamite": "Dinamit",
+			"rocket": "Roket",
+			"magnetic": "Mıknatıs",
+			"grapple": "Kanca",
+			"jetpack": "Jetpack",
+			"pickaxe": "Kazma",
+			"shovel": "Kürek",
+			"drill": "Matkap",
+			"controls": {
+				"grapple": {
+					"hook": "Kanca",
+					"hook_desc": "İleri sallanmak için kanca at",
+					"dash": "Hamle",
+					"dash_desc": "Baktığın yönde hızlı bir hamle yap"
+				},
+				"pickaxe": {
+					"swing": "Salla",
+					"swing_desc": "Kazma ile güçlü bir salınım yap",
+					"throw": "At",
+					"throw_desc": "Uzak minerallere ulaşmak için kazmayı at"
+				},
+				"dynamite": {
+					"throw": "At",
+					"throw_desc": "Uzaktan dinamit at",
+					"detonate": "Patlat",
+					"detonate_desc": "Yerleştirilmiş dinamiti patlat"
+				}
+			},
+			"descriptions": {
+				"dynamite": "Patlayıcıların kraliçesi! Yol mu tıkalı? Her şeyi havaya uçur ve madenin patronu ol!",
+				"rocket": "Temas ettiği anda patlayan bir roket fırlat! Kimse kaçamaz!",
+				"magnetic": "Etrafa her şeyi çeken manyetik bomba fırlat... yeraltında parti var!",
+				"grapple": "Kısa kollar mı? Sorun değil! Kanca seni köstebek kalbinin istediği yere götürür!",
+				"jetpack": "Jetpack'i aç, süper köstebek gibi bulutların üstünde süzül!",
+				"pickaxe": "Köstebeğin en iyi dostu. Kazmayı ustaca kullan, yeraltının kralı ol!",
+				"shovel": "Kazmak için en mantıklı alet... rakibin kafasına indirmek için de birebir!",
+				"drill": "Kazmada güç, dövüşte narin – akıllıca kullan!"
+			},
+			"stats": {
+				"explosive": "Patlayıcı",
+				"magnetic": "Manyetik",
+				"arc": "Yay",
+				"homing": "Hedefleyen",
+				"timer": "Zamanlayıcı",
+				"impact": "Darbe",
+				"damage": "Hasar",
+				"type": "Tür",
+				"movement": "Hareket",
+				"detonation": "Patlama"
+			}
+		},
+		"start": {
+			"play": "Oyna",
+			"sandbox": "Kum Havuzu",
+			"settings": "Ayarlar",
+			"how_to_play": "Nasıl Oynanır",
+			"exit": "Çıkış",
+			"testing_state": "Test Modu",
+			"editor_state": "Editör Modu",
+			"connection_lost": "Bağlantı Kesildi",
+			"error": "Hata",
+			"feedback_prompt": "Geri bildirim vermek ister misin?",
+			"tutorial_prompt": "Öğreticiyi görmek ister misin?"
+		},
+		"play_mode": {
+			"title": "Oyun Modu",
+			"back": "Geri",
+			"lobby_list": {
+				"title": "Lobi Listesi",
+				"description": "Özel ayarlarla maçlara katıl veya oluştur ve istediğin gibi oyna"
+			},
+			"quickplay": {
+				"title": "Hızlı Oyun",
+				"description": "Hızlıca bir maça katıl ve varsayılan ayarlarla oyna"
+			},
+			"sandbox": {
+				"title": "Kum Havuzu",
+				"description": "Kum havuzu moduna tek başına gir ve kendi hızında keşfet"
+			}
+		},
+		"benchmark": {
+			"fps": "FPS",
+			"run_again": "Tekrar Çalıştır",
+			"settings": "Çözünürlük:\nV-Sync:\nFXAA:\nBloom:\nHacimsel Aydınlatma:\nSSAO:\nGörüş Alanı:",
+			"show_graph": "Grafiği Göster",
+			"table_header": "\tOrtalama\t\t1% Düşük",
+			"tips": {
+				"deposit_stations": "Depozit istasyonları köstebeklerin kasasıdır – tüm ganimet buraya gelir!",
+				"global_warming": "Küresel ısınma madenleri öngörülemez yapar – patlama ve kaos garanti!",
+				"moles_competitive": "Köstebek paylaşmaz – yeraltında herkes kendi başının çaresine bakar!",
+				"moles_digging": "Köstebekler saatte 5,5 metre kazabilir – tam birer kazı makinesi!",
+				"moles_insectivores": "Köstebekler her gün ağırlıklarının %70–100'ünü yer – hep açlar!",
+				"moles_miners": "Kanca ve dinamitle köstebek madende korku salar!",
+				"moles_mystery": "Köstebeklerin mineral aşkı sonsuz bir gizem – acaba ne biliyorlar?",
+				"moles_pets": "Ne kadar tatlı olsalar da köstebek evcil olmaz – fazla vahşi!",
+				"moles_stress": "Köstebekler kolayca strese girer – bu yüzden kısa kısa kazarlar!",
+				"moles_underground": "Yeraltında kan, ter ve gözyaşı var – köstebek hayatı zor!",
+				"power_ups": "Güçlendiriciler yeraltının sürpriz yumurtası – ne çıkacak bilinmez!",
+				"title": "İpuçları"
+			},
+			"cpu_update": "CPU Güncelleme",
+			"cpu_draw": "CPU Çizim"
+		},
+		"lobby": {
+			"all": "Tümü",
+			"column_game_mode": "Oyun Modu",
+			"column_name": "İsim",
+			"column_players": "Oyuncular",
+			"column_settings": "Ayarlar",
+			"column_status": "Durum",
+			"create": "Oluştur",
+			"creation_title": "Lobi Oluştur",
+			"custom": "Özel",
+			"default": "Varsayılan",
+			"filter_title": "Lobi Filtrele",
+			"ffa_4p": "Herkes Kendi İçin (4P)",
+			"ffa_8p": "Herkes Kendi İçin (8P)",
+			"full": "Dolu",
+			"game_mode": "Oyun Modu",
+			"game_modes": "Oyun Modları",
+			"in_match": "Maçta",
+			"join": "Katıl",
+			"list_title": "Lobi Listesi",
+			"name": "İsim",
+			"name_prefix": "Köstebek",
+			"none": "Hiçbiri",
+			"open": "Açık",
+			"players": "Oyuncular",
+			"private": "Özel",
+			"search_name": "İsim Ara",
+			"settings": "Ayarlar",
+			"show_custom": "Özel Olanları Göster",
+			"show_open": "Sadece Açık Olanları Göster",
+			"status": "Durum",
+			"teams_2v2v2v2": "Takım (2v2v2v2)",
+			"teams_4v4": "Takım (4v4)",
+			"add_bot": "Bot Ekle",
+			"kick": "At",
+			"invite": "Davet Et",
+			"ready": "Hazır",
+			"unready": "Hazır Değil"
+		},
+		"main_menu": {
+			"benchmark": "Performans Testi",
+			"credits": "Jenerik",
+			"exit": "Çıkış",
+			"multiplayer": "Çok Oyunculu",
+			"options": "Seçenekler",
+			"play": "Oyna",
+			"quit": "Çıkış",
+			"settings": "Ayarlar",
+			"singleplayer": "Tek Oyunculu",
+			"title": "Mineral Çılgınlığı"
+		},
+		"settings": {
+			"audio": "Ses",
+			"benchmark": "Performans Testi",
+			"video": "Video",
+			"controls": "Kontroller",
+			"master_volume": "Ana Ses",
+			"music_volume": "Müzik Sesi",
+			"effects_volume": "Efekt Sesi",
+			"mouse_sensitivity": "Fare Hassasiyeti",
+			"controller_sensitivity": "Kontrol Hassasiyeti",
+			"vibration": "Titreşim",
+			"customize_controls": "Kontrolleri Özelleştir",
+			"field_of_view": "Görüş Alanı",
+			"fxaa": "FXAA",
+			"vsync": "V-Sync",
+			"bloom": "Bloom",
+			"volumetric_light": "Hacimsel Işık",
+			"ssao": "SSAO",
+			"low": "Düşük",
+			"medium": "Orta",
+			"high": "Yüksek",
+			"basic": "Temel",
+			"none": "Hiçbiri",
+			"windowed": "Pencere",
+			"display_mode": "Görüntü Modu",
+			"borderless_fullscreen": "Kenarlıksız Tam Ekran",
+			"fullscreen": "Tam Ekran",
+			"resolution": "Çözünürlük",
+			"moss_quality": "Yosun Kalitesi",
+			"title": "Ayarlar"
+		},
+		"controls": {
+			"instructions": "Talimatlar",
+			"actions": "Eylemler",
+			"how_to_play": "Oyun Rehberi",
+			"controls": "Kontroller",
+			"scanner_icons": "Tarayıcı İkonları",
+			"keyboard": "Klavye",
+			"xbox_controller": "Xbox Kontrol",
+			"playstation_controller": "PlayStation Kontrol",
+			"nintendo_controller": "Nintendo Kontrol",
+			"deposit_station": "Depozit İstasyonu",
+			"mineral_hotspot": "Mineral Noktası"
+		},
+		"ping_ms": "ms",
+		"position": "Pozisyon",
+		"ping": "Ping",
+		"deposit": "Depozit",
+		"bag": "Çanta",
+		"name": "İsim",
+		"pause": {
+			"settings": "Ayarlar",
+			"how_to_play": "Oyun Rehberi",
+			"leave": "Ayrıl"
+		},
+		"quickplay": {
+			"title": "Hızlı Oyun",
+			"back": "Geri",
+			"find_match": "Maç Bul",
+			"stop_searching": "Aramayı Durdur",
+			"auto_requeue": "Otomatik Yeniden Sıraya Gir",
+			"searching": "Maç Aranıyor",
+			"expected_time": "Tahmini Bekleme Süresi:",
+			"time": "Süre:",
+			"seconds": "saniye",
+			"disabled": "Devre Dışı",
+			"game_modes": {
+				"brawl": {
+					"title": "Kavga",
+					"description": "4 Oyuncu Herkes Kendi İçin"
+				},
+				"mayhem": {
+					"title": "Kaos",
+					"description": "8 Oyuncu Herkes Kendi İçin"
+				},
+				"armageddon": {
+					"title": "Armageddon",
+					"description": "4v4 Takım"
+				},
+				"war": {
+					"title": "Savaş",
+					"description": "2v2v2v2 Takım"
+				}
+			}
+		},
+		"post_match": {
+			"title": "Skor Tablosu",
+			"back": "Geri",
+			"scoreboard": {
+				"name": "İsim",
+				"score": "Skor",
+				"inventory": "Envanter",
+				"eliminations": "Eliminasyonlar",
+				"defeats": "Yenilgiler",
+				"disabled": "Devre Dışı"
+			},
+			"victory": "Zafer",
+			"defeat": "Yenilgi"
+		},
+		"game": {
+			"deposit_minerals": "Depozit Et",
+			"minerals": "Mineraller",
+			"depositing": "Depozit Ediliyor",
+			"station_contested": "İstasyon Tartışmalı!",
+			"collect_minerals_to_deposit": "Depozit Etmek İçin Mineral Topla",
+			"nuclear_bomb_picked_up": "Nükleer Bomba Alındı!",
+			"drill_rocket_launcher_picked_up": "Matkap Roket Fırlatıcısı Alındı!",
+			"mineral_magnet_picked_up": "Mineral Mıknatısı Alındı!",
+			"hotspot_spawned": "Bir Mineral Noktası Oluştu!",
+			"powerup_pickup": ":",
+			"fps": "FPS",
+			"protocol": "Protokol",
+			"you_are_dead": "Öldün!",
+			"respawning_in": "Yeniden Doğma Süresi",
+			"loading": "Yükleniyor...",
+			"tips": {
+				"moles_insectivores": "Köstebekler, her gün vücut ağırlıklarının %70-100'ü kadar solucan, larva ve böcek yiyen böcekçil hayvanlardır",
+				"moles_digging": "Köstebekler saatte 5,5 metreye kadar kazabilir",
+				"moles_pets": "Maalesef, sevimli görünümlerine rağmen, köstebekler evcil hayvan olarak tutulmamalıdır",
+				"moles_miners": "Bir kanca ve birkaç dinamit parçasıyla köstebekler ölümcül madenciler haline gelir",
+				"moles_underground": "Yerin derinliklerinde köstebekler çoğunlukla düşmanlarının kanı, teri ve gözyaşlarıyla yaşar",
+				"power_ups": "Köstebeklere farklı avantajlar sağlayan güçlendiriciler yeraltında jeodlarda bulunabilir",
+				"deposit_stations": "Depozit istasyonları, köstebekler tarafından toplanan tüm mineralleri depolamak için kullanılır",
+				"moles_competitive": "Köstebeklerin rekabet içgüdüsü nedeniyle, başkalarıyla paylaşmakta zorlanırlar",
+				"global_warming": "Küresel ısınma nedeniyle, kararsız mineral yatakları patlayabilir ve yüksek yoğunluklu mineral kabarcığı oluşturabilir",
+				"moles_stress": "Köstebekler strese duyarlı hayvanlardır, bu yüzden madencilik seansları kısa aralıklarla yapılır",
+				"moles_mystery": "Köstebeklerin minerallere olan arzusu her zaman dünyanın en büyük gizemlerinden biri olmuştur"
+			},
+			"waiting_for_players": "Oyuncular Bekleniyor...",
+			"bank": "Banka",
+			"inventory": "Envanter",
+			"victory": "Zafer",
+			"defeat": "Yenilgi",
+			"sandbox": "Kum Havuzu",
+			"online": "Çevrimiçi",
+			"invalid_state": "Geçersiz Durum"
+		},
+		"tutorial": {
+			"title": "Öğretici:",
+			"objective": {
+				"mine_minerals": "Kazma ile Mineral Kaz",
+				"mine_minerals_with_pickaxe": "Kazma ile Mineral Kaz",
+				"pick_up_shards": "Patlamış Minerallerden Parça Topla",
+				"switch_to_bomb": "Bomba ile Değiştir:",
+				"use_grappling_hook": "Kanca Kullan",
+				"use_scanner": "Tarayıcı Kullan",
+				"deposit_minerals": "Minerallerini Depozit İstasyonuna Yatır"
+			},
+			"task": {
+				"mine_minerals": "Mineral Kaz",
+				"pick_up_shards": "Parça Topla",
+				"use_grappling_hook": "Kanca Kullan",
+				"use_scanner": "Tarayıcı Kullan",
+				"deposit_minerals": "Mineral Yatır"
+			}
+		}
+	},
+	"confirmation": {
+		"yes": "Evet",
+		"no": "Hayır"
+	}
+}

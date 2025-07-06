@@ -1,0 +1,348 @@
+{
+	"ui": {
+		"common": {
+			"back": "Înapoi",
+			"cancel": "Anulează",
+			"confirm": "Confirmă",
+			"continue": "Continuă",
+			"exit": "Ieșire",
+			"next": "Următorul",
+			"ok": "OK",
+			"play": "Joacă",
+			"reset": "Resetează",
+			"settings": "Setări",
+			"name": "Nume",
+			"title": "Titlu",
+			"description": "Descriere",
+			"players": "Jucători",
+			"status": "Status",
+			"game_mode": "Mod joc",
+			"game_modes": "Moduri joc",
+			"none": "Niciunul",
+			"all": "Toate",
+			"low": "Scăzut",
+			"medium": "Mediu",
+			"high": "Ridicat",
+			"basic": "De bază",
+			"windowed": "Fereastră",
+			"fullscreen": "Ecran complet",
+			"resolution": "Rezoluție",
+			"loading": "Se încarcă..."
+		},
+		"tools": {
+			"dynamite": "Dynamită",
+			"rocket": "Rachetă",
+			"magnetic": "Magnet",
+			"grapple": "Cârlig",
+			"jetpack": "Jetpack",
+			"pickaxe": "Târnăcop",
+			"shovel": "Lopată",
+			"drill": "Burghiu",
+			"controls": {
+				"grapple": {
+					"hook": "Cârlig",
+					"hook_desc": "Trage un cârlig pentru a te balansa înainte",
+					"dash": "Săgeată",
+					"dash_desc": "Execută o săgeată rapidă în direcția în care privești"
+				},
+				"pickaxe": {
+					"swing": "Rotație",
+					"swing_desc": "Execută o rotație puternică cu târnăcopul",
+					"throw": "Aruncă",
+					"throw_desc": "Aruncă târnăcopul pentru a ajunge la minerale îndepărtate"
+				},
+				"dynamite": {
+					"throw": "Aruncă",
+					"throw_desc": "Aruncă dinamită la distanță",
+					"detonate": "Detonează",
+					"detonate_desc": "Detonează dinamita plasată"
+				}
+			},
+			"descriptions": {
+				"dynamite": "Regina explozivilor! Vrei să faci loc? Detonează totul și devino șeful minei!",
+				"rocket": "Lansează o rachetă care explodează la primul contact! Nimeni nu scapă!",
+				"magnetic": "Aruncă o bombă magnetică ce trage totul în jur... e petrecere subterană!",
+				"grapple": "Brațe scurte? Nicio grijă! Cârligul te duce oriunde vrea inima ta de cârtiță!",
+				"jetpack": "Activează jetpack-ul și zboară ca o supercârtiță printre nori!",
+				"pickaxe": "Cel mai bun prieten al cârtiței. Stăpânește târnăcopul și fii regele subteranului!",
+				"shovel": "Instrumentul logic pentru săpat... și perfect să dai una peste cap rivalilor!",
+				"drill": "Forță brută la săpat, dar fragil în bătaie – folosește cu cap!"
+			},
+			"stats": {
+				"explosive": "Exploziv",
+				"magnetic": "Magnetic",
+				"arc": "Arc",
+				"homing": "Autoghidat",
+				"timer": "Temporizator",
+				"impact": "Impact",
+				"damage": "Daune",
+				"type": "Tip",
+				"movement": "Mișcare",
+				"detonation": "Detonare"
+			}
+		},
+		"start": {
+			"play": "Joacă",
+			"sandbox": "Cutie de nisip",
+			"settings": "Setări",
+			"how_to_play": "Cum să joci",
+			"exit": "Ieșire",
+			"testing_state": "Mod test",
+			"editor_state": "Mod editor",
+			"connection_lost": "Conexiune pierdută",
+			"error": "Eroare",
+			"feedback_prompt": "Vrei să oferi feedback?",
+			"tutorial_prompt": "Vrei să vezi tutorialul?"
+		},
+		"play_mode": {
+			"title": "Mod joc",
+			"back": "Înapoi",
+			"lobby_list": {
+				"title": "Lista lobby",
+				"description": "Alătură-te sau creează meciuri cu setări personalizate și joacă după plac"
+			},
+			"quickplay": {
+				"title": "Joc rapid",
+				"description": "Alătură-te rapid unui meci și joacă cu setările implicite"
+			},
+			"sandbox": {
+				"title": "Sandbox",
+				"description": "Intră singur în modul sandbox și explorează în propriul ritm"
+			}
+		},
+		"benchmark": {
+			"fps": "FPS",
+			"run_again": "Rulează din nou",
+			"settings": "Rezoluție:\nV-Sync:\nFXAA:\nBloom:\nIluminare volumetrică:\nSSAO:\nCâmp vizual:",
+			"show_graph": "Arată graficul",
+			"table_header": "\tMedie\t\t1% scăzut",
+			"tips": {
+				"deposit_stations": "Stațiile de depozitare sunt seiful cârtițelor – aici ajunge tot loot-ul!",
+				"global_warming": "Schimbările climatice fac minele imprevizibile – explozii și haos garantat!",
+				"moles_competitive": "Cârtițele nu împart nimic – sub pământ fiecare pentru el!",
+				"moles_digging": "Cârtițele sapă până la 5,5 metri pe oră – adevărate excavatoare!",
+				"moles_insectivores": "Cârtițele mănâncă 70–100% din greutate pe zi – mereu flămânde!",
+				"moles_miners": "Cu cârlig și dinamită, cârtița devine spaima minei!",
+				"moles_mystery": "Pasiunea cârtițelor pentru minerale e un mister – oare știu ele ceva ce noi nu știm?",
+				"moles_pets": "Oricât de drăguțe, cârtițele nu-s animale de companie – prea sălbatice!",
+				"moles_stress": "Cârtițele se stresează ușor – de-aia sapă în rafale!",
+				"moles_underground": "Sub pământ e sânge, sudoare și lacrimi – viața de cârtiță nu-i ușoară!",
+				"power_ups": "Power-up-urile sunt ca ouăle Kinder subterane – nu știi niciodată ce găsești!",
+				"title": "Sfaturi"
+			},
+			"cpu_update": "Actualizare CPU",
+			"cpu_draw": "Desenare CPU"
+		},
+		"lobby": {
+			"all": "Toate",
+			"column_game_mode": "Mod joc",
+			"column_name": "Nume",
+			"column_players": "Jucători",
+			"column_settings": "Setări",
+			"column_status": "Status",
+			"create": "Creează",
+			"creation_title": "Creează lobby",
+			"custom": "Personalizat",
+			"default": "Implicit",
+			"filter_title": "Filtrează lobby",
+			"ffa_4p": "Liber pentru toți (4P)",
+			"ffa_8p": "Liber pentru toți (8P)",
+			"full": "Plin",
+			"game_mode": "Mod joc",
+			"game_modes": "Moduri joc",
+			"in_match": "În meci",
+			"join": "Alătură-te",
+			"list_title": "Lista lobby",
+			"name": "Nume",
+			"name_prefix": "Cârtiță",
+			"none": "Niciunul",
+			"open": "Deschis",
+			"players": "Jucători",
+			"private": "Privat",
+			"search_name": "Caută nume",
+			"settings": "Setări",
+			"show_custom": "Arată personalizate",
+			"show_open": "Arată doar deschise",
+			"status": "Status",
+			"teams_2v2v2v2": "Echipe (2v2v2v2)",
+			"teams_4v4": "Echipe (4v4)",
+			"add_bot": "Adaugă bot",
+			"kick": "Exclude",
+			"invite": "Invită",
+			"ready": "Gata",
+			"unready": "Nu e gata"
+		},
+		"main_menu": {
+			"benchmark": "Test performanță",
+			"credits": "Credite",
+			"exit": "Ieșire",
+			"multiplayer": "Multiplayer",
+			"options": "Opțiuni",
+			"play": "Joacă",
+			"quit": "Ieșire",
+			"settings": "Setări",
+			"singleplayer": "Singleplayer",
+			"title": "Mineral Madness"
+		},
+		"settings": {
+			"audio": "Audio",
+			"benchmark": "Test performanță",
+			"video": "Video",
+			"controls": "Controale",
+			"master_volume": "Volum principal",
+			"music_volume": "Volum muzică",
+			"effects_volume": "Volum efecte",
+			"mouse_sensitivity": "Senzitivitate mouse",
+			"controller_sensitivity": "Senzitivitate controller",
+			"vibration": "Vibrație",
+			"customize_controls": "Personalizează controalele",
+			"field_of_view": "Câmp vizual",
+			"fxaa": "FXAA",
+			"vsync": "V-Sync",
+			"bloom": "Bloom",
+			"volumetric_light": "Iluminare volumetrică",
+			"ssao": "SSAO",
+			"low": "Scăzut",
+			"medium": "Mediu",
+			"high": "Ridicat",
+			"basic": "De bază",
+			"none": "Niciunul",
+			"windowed": "Fereastră",
+			"display_mode": "Mod afișare",
+			"borderless_fullscreen": "Ecran complet fără borduri",
+			"fullscreen": "Ecran complet",
+			"resolution": "Rezoluție",
+			"moss_quality": "Calitate mușchi",
+			"title": "Setări"
+		},
+		"controls": {
+			"instructions": "Instrucțiuni",
+			"actions": "Acțiuni",
+			"how_to_play": "Ghid joc",
+			"controls": "Controale",
+			"scanner_icons": "Iconițe scanner",
+			"keyboard": "Tastatură",
+			"xbox_controller": "Controller Xbox",
+			"playstation_controller": "Controller PlayStation",
+			"nintendo_controller": "Controller Nintendo",
+			"deposit_station": "Stație depozitare",
+			"mineral_hotspot": "Zonă minerale"
+		},
+		"ping_ms": "ms",
+		"position": "Poziție",
+		"ping": "Ping",
+		"deposit": "Depozitare",
+		"bag": "Sac",
+		"name": "Nume",
+		"pause": {
+			"settings": "Setări",
+			"how_to_play": "Ghid joc",
+			"leave": "Pleacă"
+		},
+		"quickplay": {
+			"title": "Joc rapid",
+			"back": "Înapoi",
+			"find_match": "Găsește meci",
+			"stop_searching": "Oprește căutarea",
+			"auto_requeue": "Reînscriere automată",
+			"searching": "Se caută meci",
+			"expected_time": "Timp estimat de așteptare:",
+			"time": "Timp:",
+			"seconds": "s",
+			"disabled": "Dezactivat",
+			"game_modes": {
+				"brawl": {
+					"title": "Încruntare",
+					"description": "4 jucători, toți gata de luptă!"
+				},
+				"mayhem": {
+					"title": "Haos total",
+					"description": "8 jucători, doar un învingător!"
+				},
+				"armageddon": {
+					"title": "Armagedon",
+					"description": "Echipe 4v4, cine domină?"
+				},
+				"war": {
+					"title": "Războiul cârtițelor",
+					"description": "Echipe 2v2v2v2, haos complet!"
+				}
+			}
+		},
+		"post_match": {
+			"title": "Tabel scor",
+			"back": "Înapoi",
+			"scoreboard": {
+				"name": "Nume",
+				"score": "Scor",
+				"inventory": "Inventar",
+				"eliminations": "Kills",
+				"defeats": "Deaths",
+				"disabled": "Dezactivat"
+			},
+			"victory": "Victorie",
+			"defeat": "Înfrângere"
+		},
+		"game": {
+			"deposit_minerals": "Depozitează acum!",
+			"minerals": "Minerale",
+			"depositing": "Se depozitează...",
+			"station_contested": "Stație sub atac!",
+			"collect_minerals_to_deposit": "Colectează minerale pentru a depozita!",
+			"nuclear_bomb_picked_up": "Bombă nucleară ridicată! Acum e serios!",
+			"drill_rocket_launcher_picked_up": "Lansator rachetă-burghiu ridicat! Pregătește-te pentru distrugere!",
+			"mineral_magnet_picked_up": "Magnet mineral ridicat! Totul vine la tine!",
+			"hotspot_spawned": "O zonă minerală a apărut! La atac!",
+			"powerup_pickup": ":",
+			"fps": "FPS",
+			"protocol": "Protocol",
+			"you_are_dead": "Ai devenit carne de cârtiță!",
+			"respawning_in": "Reînviere în",
+			"loading": "Se încarcă...",
+			"tips": {
+				"moles_insectivores": "Cârtițele mănâncă 70-100% din greutatea corporală pe zi - mereu flămânde!",
+				"moles_digging": "Cârtițele pot săpa până la 5,5 metri pe oră - adevărate mașini de săpat!",
+				"moles_pets": "Deși sunt drăguțe, cârtițele nu ar trebui ținute ca animale de companie - prea sălbatice!",
+				"moles_miners": "Cu un cârlig și puțină dinamită, cârtițele devin teroarea minei!",
+				"moles_underground": "Sub pământ e sânge, sudoare și lacrimi - viața cârtiței e grea, prietene!",
+				"power_ups": "Power-up-urile sunt surprize subterane - nu știi niciodată ce vei găsi!",
+				"deposit_stations": "Stațiile de depozitare sunt comoarele cârtițelor - aici se duce tot prada!",
+				"moles_competitive": "Cârtițele nu împărtășesc niciodată - sub pământ fiecare pentru sine!",
+				"global_warming": "Schimbările climatice fac minele imprevizibile - explozii și haos garantat!",
+				"moles_stress": "Cârtițele sunt sensibile la stres - de aceea sapă în explozii scurte!",
+				"moles_mystery": "Obsesia cârtițelor pentru minerale rămâne un mister etern - ce știu ele ce nu știm noi?"
+			},
+			"waiting_for_players": "Se așteaptă jucători...",
+			"bank": "Bancă",
+			"inventory": "Inventar",
+			"victory": "Victorie",
+			"defeat": "Înfrângere",
+			"sandbox": "Sandbox",
+			"online": "Online",
+			"invalid_state": "Stare invalidă"
+		},
+		"tutorial": {
+			"title": "Tutorial:",
+			"objective": {
+				"mine_minerals": "Extrage minerale cu târnăcopul!",
+				"mine_minerals_with_pickaxe": "Extrage minerale cu târnăcopul!",
+				"pick_up_shards": "Ridica cioburi din mineralele explodate.",
+				"switch_to_bomb": "Comută la bombă cu:",
+				"use_grappling_hook": "Folosește cârligul!",
+				"use_scanner": "Folosește scannerul!",
+				"deposit_minerals": "Depozitează mineralele la stația de depozit!"
+			},
+			"task": {
+				"mine_minerals": "Extragerea mineralelor",
+				"pick_up_shards": "Ridicarea cioburilor",
+				"use_grappling_hook": "Folosirea cârligului",
+				"use_scanner": "Folosirea scannerului",
+				"deposit_minerals": "Depozitarea mineralelor"
+			}
+		}
+	},
+	"confirmation": {
+		"yes": "Da",
+		"no": "Nu"
+	}
+}

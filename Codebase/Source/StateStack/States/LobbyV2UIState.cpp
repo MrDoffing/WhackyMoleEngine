@@ -8,6 +8,8 @@
 #include "AnimationObject.h"
 #include "Controls.h"
 #include "UIFonts.h"
+#include "Localization.h"
+#include "UIEvents.h"
 
 void PlayerUI::setState(PlayerUI::State state) {
 	switch (state)
@@ -124,7 +126,7 @@ PlayerUI::PlayerUI(GridPosition position) {
 			node->setEdgeRoundess(5.f);
 			node->setShadowOffset(shadowOffset);
 			node->setColor(UIPalette::V2::Blue, UIPalette::V2::DarkBlue, UIPalette::White);
-			node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"ADD BOT");
+			node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.lobby.add_bot"));
 			node->setVisibility(false);
 			node->init();
 			cellGroup->addChild(node);
@@ -146,7 +148,7 @@ PlayerUI::PlayerUI(GridPosition position) {
 		node->setEdgeRoundess(5.f);
 		node->setShadowOffset(shadowOffset);
 		node->setColor(UIPalette::V2::Red, UIPalette::V2::DarkRed, UIPalette::White);
-		node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"KICK");
+		node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.lobby.kick"));
 		node->setVisibility(false);
 		node->init();
 		cellGroup->addChild(node);
@@ -219,7 +221,7 @@ void LobbyV2UIState::updateReadyButton(double dt)
 	if (localPlayerInfo)
 		isLocalPlayerReady = localPlayerInfo->m_readyState;
 	m_UIReadyButton->setPressed(isLocalPlayerReady); // toggle
-	m_UIReadyButton->updateText(isLocalPlayerReady ? L"UNREADY" : L"READY");
+	m_UIReadyButton->updateText(isLocalPlayerReady ? Localization::getWString(L"ui.lobby.unready") : Localization::getWString(L"ui.lobby.ready"));
 
 	bool isStartingGame =
 		lobbyCom.getLobbyState() == LobbyState::Countdown ||
@@ -440,7 +442,7 @@ void LobbyV2UIState::setupLobbyStateUI()
 			node->setShadowOffset(shadowOffset);
 			node->setText(
 				UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-				L"INVITE");
+				Localization::getWString(L"ui.lobby.invite"));
 			node->setColor(UIPalette::V2::Green, UIPalette::V2::DarkGreen, UIPalette::White);
 			node->init();
 			bodyGroup->addChild(node);
@@ -1061,85 +1063,65 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 		{ // Dynamite
 			DamageToolDescription desc;
 			desc.type = ExplosionToolType::Dynamite;
-			desc.name = "Dynamite";
+			desc.name = Localization::getWString(L"ui.tools.dynamite");
 			desc.iconName = "icon_dynamite.png";
-			desc.description = "The mother of all explosives! The very first to grace a moles hand. With its power, a new superior species was born. Use it to dominate anyone who stands in your way.";
-			desc.damageStat = 4;
-			desc.statType = "Explosive";
-			desc.statMovement = "Arc";
-			desc.statDetonation = "Timer";
+			desc.description = Localization::getWString(L"ui.tools.descriptions.dynamite");
+				desc.damageStat = 4;
+			desc.statType = Localization::getWString(L"ui.tools.stats.explosive");
+			desc.statMovement = Localization::getWString(L"ui.tools.stats.arc");
+			desc.statDetonation = Localization::getWString(L"ui.tools.stats.timer");
 			m_damageToolDescriptions.push_back(desc);
 		}
 		{ // Rocket 
 			DamageToolDescription desc;
 			desc.type = ExplosionToolType::RocketLauncher;
-			desc.name = "Rocket";
+			desc.name = Localization::getWString(L"ui.tools.rocket");
 			desc.iconName = "icon_rocket.png";
-			desc.description = "On some occasions you really need your personal space but you still dont want to miss out interacting with your favourite moles. Fire these colorful displays of affection and they will never forget about you.";
+			desc.description = Localization::getWString(L"ui.tools.descriptions.rocket");
 			desc.damageStat = 3;
-			desc.statType = "Explosive";
-			desc.statMovement = "Homing";
-			desc.statDetonation = "Impact";
+			desc.statType = Localization::getWString(L"ui.tools.stats.explosive");
+			desc.statMovement = Localization::getWString(L"ui.tools.stats.homing");
+			desc.statDetonation = Localization::getWString(L"ui.tools.stats.impact");
 			m_damageToolDescriptions.push_back(desc);
 		}
 		{ // Magnetic Bomb
 			DamageToolDescription desc;
 			desc.type = ExplosionToolType::MagneticBomb;
-			desc.name = "Magnetic Bomb";
+			desc.name = Localization::getWString(L"ui.tools.magnetic");
 			desc.iconName = "icon_dynamite.png";
-			desc.description = "There are some moles who dares to go away from explosives and tinker with forces beyond the mole society. They call it magnetism and it is suppose to pull all minerals in close proximity. This is blasphemy and shall not be used in any circumstance.";
+			desc.description = Localization::getWString(L"ui.tools.descriptions.magnetic");
 			desc.damageStat = 1;
-			desc.statType = "Magnetic";
-			desc.statMovement = "Arc";
-			desc.statDetonation = "Timer";
+			desc.statType = Localization::getWString(L"ui.tools.stats.magnetic");
+			desc.statMovement = Localization::getWString(L"ui.tools.stats.arc");
+			desc.statDetonation = Localization::getWString(L"ui.tools.stats.timer");
 			m_damageToolDescriptions.push_back(desc);
 		}
-		//{ // Detonable Sticky
-		//	DamageToolDescription desc;
-		//	desc.type = ExplosionToolType::DetonableSticky;
-		//	desc.name = "Detonable Sticky";
-		//	desc.iconName = "icon_dynamite.png";
-		//	desc.description = "Detonate at your own will. Great for when you want to take control in to your own paws. Simply pick it up ... Eeew! why is it sticky?";
-		//	desc.damageStat = 2;
-		//	desc.statType = "Explosive";
-		//	desc.statMovement = "Arc";
-		//	desc.statDetonation = "Manual";
-		//	m_damageToolDescriptions.push_back(desc);
-		//}
 	}
 	{ // Movement
 		{ // Grappling Hook
 			MovementToolDescription desc;
 			desc.type = MovementToolType::Grapple;
-			desc.name = "Grappling Hook";
+			desc.name = Localization::getWString(L"ui.tools.grapple");
 			desc.iconName = "icon_grappling.png";
-			//desc.description = "Ever wanted longer arms? Well now you have it. Grab and pull yourself wherever your heart desire. Soon you will forget what you where even suppose to do in the first place.";
-			desc.description = "For those that think their arms are too short. Its not your fault, its your ancestors. But with these it doesnt have to be this way. Grab and pull yourself wherever your heart desire. Be free like a Larry!";
+			desc.description = Localization::getWString(L"ui.tools.descriptions.grapple");
 			m_movementToolDescriptions.push_back(desc);
 		}
 		{ // Jetpack 
 			MovementToolDescription desc;
 			desc.type = MovementToolType::Jetpack;
-			desc.name = "Jetpack";
+			desc.name = Localization::getWString(L"ui.tools.jetpack");
 			desc.iconName = "icon_jetpack.png";
-			desc.description = "Someone thought rocket were really cool and came up with the idea of sticking it on themself. We havent seem him since but he had some extra laying around. Fun? Yes! Safe? Maybe.";
+			desc.description = Localization::getWString(L"ui.tools.descriptions.jetpack");
 			m_movementToolDescriptions.push_back(desc);
 		}
-		//{ // Rocket Dash
-		//	MovementToolDescription desc;
-		//	desc.name = "Rocket Dash";
-		//	desc.iconName = "icon_dynamite.png";
-		//	desc.description = "Description";
-		//	m_movementToolDescriptions.push_back(desc);
-		//}
 	}
 	{ // Melee
 		{ // Pickaxe
 			MeleeToolDescription desc;
 			desc.type = MeleeToolType::Pickaxe;
-			desc.name = "Pickaxe";
+			desc.name = Localization::getWString(L"ui.tools.pickaxe");
 			desc.iconName = "icon_pickaxe.png";
-			desc.description = "A moles best friend. Moles are required to master the way of the pickaxe while they are mer-pups, before they are sent to the mines.";
+			desc.description = Localization::getWString(L"ui.tools.descriptions.pickaxe");
 			desc.damageStat = 3;
 			desc.speedStat = 2;
 			desc.specialDescription = "";
@@ -1148,9 +1130,9 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 		{ // Shovel
 			MeleeToolDescription desc;
 			desc.type = MeleeToolType::Shovel;
-			desc.name = "Shovel";
+			desc.name = Localization::getWString(L"ui.tools.shovel");
 			desc.iconName = "icon_shovel.png";
-			desc.description = "Some moles simply think that the pickaxe is the wrong tool for the job as the the most logical tool to use when digging is of course a shovel. Great for smacking moles in the head as well.";
+			desc.description = Localization::getWString(L"ui.tools.descriptions.shovel");
 			desc.damageStat = 4;
 			desc.speedStat = 1;
 			desc.specialDescription = "";
@@ -1159,9 +1141,9 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 		{ // Drill
 			MeleeToolDescription desc;
 			desc.type = MeleeToolType::Drill;
-			desc.name = "Drill";
+			desc.name = Localization::getWString(L"ui.tools.drill");
 			desc.iconName = "icon_drill.png";
-			desc.description = "Primitive tools has its benefits but when the industrial age came in to fruition. Why not use a drill? It comes with superior digging power but is flimsical in a duel.";
+			desc.description = Localization::getWString(L"ui.tools.descriptions.drill");
 			desc.damageStat = 1;
 			desc.speedStat = 4;
 			desc.specialDescription = "";
@@ -1172,7 +1154,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 	m_UIRoot = std::make_shared<UIGroup>();
 
 	// Back Button
-	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), UITextFormats::GetFormat(UITextFormats::Button), L"BACK", 10.0f);
+	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), UITextFormats::GetFormat(UITextFormats::Button), Localization::getInstance().getWString(L"ui.common.back"), 10.0f);
 	m_UIRoot->addChild(m_backButton);
 
 	{ // Cam orbit hitbox
@@ -1212,7 +1194,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			node->setShadowOffset(8.f);
 			node->setText(
 				UITextFormats::CreateFormat(UIFonts::GameUI::General, 40.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-				L"READY");
+				Localization::getWString(L"ui.lobby.ready"));
 			node->setColor(Color(0xf79617, 1.f), Color(0xfb6b1d, 1.f), UIPalette::White);
 			node->init();
 			parent->addChild(node);
@@ -1802,7 +1784,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(damageStatRect),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-									L"DAMAGE");
+									Localization::getWString(L"ui.tools.stats.damage"));
 								contentGroup->addChild(node);
 								node->setColor(UIPalette::White);
 							}
@@ -1835,7 +1817,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(typeStatRect),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-									L"TYPE");
+									Localization::getWString(L"ui.tools.stats.type"));
 								contentGroup->addChild(node);
 								node->setColor(UIPalette::White);
 							}
@@ -1854,7 +1836,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(movementStatRect),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-									L"MOVEMENT");
+									Localization::getWString(L"ui.tools.stats.movement"));
 								contentGroup->addChild(node);
 								node->setColor(UIPalette::White);
 							}
@@ -1873,7 +1855,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									GridPosition(detonationStatRect),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-									L"DETONATION");
+									Localization::getWString(L"ui.tools.stats.detonation"));
 								contentGroup->addChild(node);
 								node->setColor(UIPalette::White);
 							}

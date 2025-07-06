@@ -3,6 +3,7 @@
 #include "Controls.h"
 #include "Events.h"
 #include "Scene.h"
+#include "Localization.h"
 
 void JetpackTool::_draw(const float4x4& matrix)
 {
@@ -232,18 +233,18 @@ JetpackTool::JetpackTool(CharacterController& controller, PlayerState& playerSta
 	// update loadout quick view with info
 	SupplyLoadoutQuickViewEvent event;
 	event.toolType = SupplyLoadoutQuickViewEvent::MovementTool;
-	event.toolName = L"Jetpack";
+	event.toolName = Localization::getWString(L"ui.tools.jetpack");
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
-		L"grapple.svg",
-			L"Boosters",
+		L"jetpack.svg",
+			Localization::getWString(L"ui.tools.controls.jetpack.boost"),
 			(int)Controls::ControlFunction::JUMP,
-			L"Propels you straight up."
+			Localization::getWString(L"ui.tools.controls.jetpack.boost_desc")
 	});
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
-		L"grapple.svg",
-			L"Dash",
+		L"jetpack.svg",
+			Localization::getWString(L"ui.tools.controls.jetpack.dash"),
 			(int)Controls::ControlFunction::MOVEMENT,
-			L"Throws you in your directed direction."
+			Localization::getWString(L"ui.tools.controls.jetpack.dash_desc")
 	});
 	event.dispatch();
 }

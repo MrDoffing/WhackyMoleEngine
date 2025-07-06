@@ -176,13 +176,13 @@ private:
 	// Damage tool components
 	struct DamageToolDescription {
 		ExplosionToolType type = ExplosionToolType::Dynamite;
-		std::string name;
+		std::wstring name;
 		std::string iconName;
-		std::string description;
+		std::wstring description;
 		int damageStat = 0; // out of 5
-		std::string statType;
-		std::string statMovement;
-		std::string statDetonation;
+		std::wstring statType;
+		std::wstring statMovement;
+		std::wstring statDetonation;
 	};
 	struct DamageToolDescComponents {
 		std::shared_ptr<Text> title;
@@ -203,9 +203,9 @@ private:
 	// Movement tool components
 	struct MovementToolDescription {
 		MovementToolType type = MovementToolType::Grapple;
-		std::string name;
+		std::wstring name;
 		std::string iconName;
-		std::string description;
+		std::wstring description;
 	};
 	struct MovementToolDescComponents {
 		std::shared_ptr<Text> title;
@@ -222,9 +222,9 @@ private:
 	// Melee tool components
 	struct MeleeToolDescription {
 		MeleeToolType type = MeleeToolType::Pickaxe;
-		std::string name;
+		std::wstring name;
 		std::string iconName;
-		std::string description;
+		std::wstring description;
 		int damageStat = 0; // out of 5
 		int speedStat = 0; // out of 5
 		std::string specialDescription;

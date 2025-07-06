@@ -4,6 +4,7 @@
 #include "Controls.h"
 #include "UIEvents.h"
 #include "BoomerangPickaxe.h"
+#include "Localization.h"
 
 void PickaxeTool::_draw(const float4x4& matrix)
 {
@@ -171,18 +172,18 @@ void PickaxeTool::onInitilization()
 	// update loadout quick view with info
 	SupplyLoadoutQuickViewEvent event;
 	event.toolType = SupplyLoadoutQuickViewEvent::MeleeTool;
-	event.toolName = L"Pickaxe";
+	event.toolName = Localization::getWString(L"ui.tools.pickaxe");
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
 		L"pickaxe.svg",
-			L"Swing",
+			Localization::getWString(L"ui.tools.controls.pickaxe.swing"),
 			(int)Controls::ControlFunction::PRIMARY,
-			L"Close-range melee weapon."
+			Localization::getWString(L"ui.tools.controls.pickaxe.swing_desc")
 	});
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
 		L"pickaxe.svg",
-			L"Throw",
+			Localization::getWString(L"ui.tools.controls.pickaxe.throw"),
 			(int)Controls::ControlFunction::PRIMARY_SPECIAL,
-			L"Throw weapon like a boomerang."
+			Localization::getWString(L"ui.tools.controls.pickaxe.throw_desc")
 	});
 	event.dispatch();
 }
