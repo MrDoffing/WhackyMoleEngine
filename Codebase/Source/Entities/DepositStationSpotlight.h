@@ -41,7 +41,7 @@ private:
 	float2 m_animationRange;
 	float m_animationTime = 0.0f;
 
-	const float m_blinkTime = 0.5f;
+	const float m_blinkTime = 0.25f;
 	float m_currentBlinkTime = 0.0f;
 	bool m_blinkRed = false;
 
