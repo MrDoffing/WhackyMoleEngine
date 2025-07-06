@@ -27,7 +27,9 @@
 			"windowed": "Ablakban",
 			"fullscreen": "Teljes képernyő",
 			"resolution": "Felbontás",
-			"loading": "Betöltés..."
+			"loading": "Betöltés...",
+			"yes": "Igen",
+			"no": "Nem"
 		},
 		"tools": {
 			"dynamite": "Dinamit",
@@ -86,9 +88,10 @@
 			"sandbox": "Homokozó",
 			"settings": "Beállítások",
 			"how_to_play": "Hogyan játssz",
+			"credits": "Készítők",
 			"exit": "Kilépés",
 			"testing_state": "Teszt mód",
-			"editor_state": "Szerkesztő mód",
+			"editor_state": "Szerkesztő",
 			"connection_lost": "Kapcsolat megszakadt",
 			"error": "Hiba",
 			"feedback_prompt": "Szeretne visszajelzést adni?",
@@ -96,7 +99,6 @@
 		},
 		"play_mode": {
 			"title": "Játékmód",
-			"back": "Vissza",
 			"lobby_list": {
 				"title": "Lobby lista",
 				"description": "Csatlakozz vagy hozz létre meccseket testreszabható paraméterekkel és játssz kedved szerint"
@@ -213,7 +215,9 @@
 			"fullscreen": "Teljes képernyő",
 			"resolution": "Felbontás",
 			"moss_quality": "Mohá minőség",
-			"title": "Beállítások"
+			"title": "Beállítások",
+			"off": "Kikapcsolva",
+			"on": "Bekapcsolva"
 		},
 		"controls": {
 			"instructions": "Utasítások",
@@ -241,7 +245,6 @@
 		},
 		"quickplay": {
 			"title": "Gyors játék",
-			"back": "Vissza",
 			"find_match": "Meccs keresése",
 			"stop_searching": "Keresés leállítása",
 			"auto_requeue": "Automatikus újrajelentkezés",
@@ -271,7 +274,6 @@
 		},
 		"post_match": {
 			"title": "Ponttábla",
-			"back": "Vissza",
 			"scoreboard": {
 				"name": "Név",
 				"score": "Pont",
@@ -322,6 +324,7 @@
 			"invalid_state": "Érvénytelen állapot"
 		},
 		"tutorial": {
+			"play_tutorial": "OKTATÓANYAG JÁTÉKA",
 			"title": "Oktató mód:",
 			"objective": {
 				"mine_minerals": "Bányássz ásványokat csákánnyal",
@@ -339,10 +342,14 @@
 				"use_scanner": "Szkennerek használata",
 				"deposit_minerals": "Ásványok lerakása"
 			}
+		},
+		"credits": {
+			"title": "KÉSZÍTŐK",
+			"developers": "FEJLESZTŐK",
+			"audio": "HANG",
+			"music": "ZENE",
+			"marketing": "MARKETING",
+			"special_thanks": "KÜLÖN KÖSZÖNET"
 		}
-	},
-	"confirmation": {
-		"yes": "Igen",
-		"no": "Nem"
 	}
 }

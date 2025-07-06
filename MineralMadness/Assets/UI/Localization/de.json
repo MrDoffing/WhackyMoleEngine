@@ -27,7 +27,9 @@
 			"windowed": "FENSTERMODE",
 			"fullscreen": "VOLLBILD",
 			"resolution": "AUFLÖSUNG",
-			"loading": "LÄDT..."
+			"loading": "LÄDT...",
+			"yes": "JA",
+			"no": "NEIN"
 		},
 		"tools": {
 			"dynamite": "Dynamit",
@@ -86,9 +88,10 @@
 			"sandbox": "Sandbox",
 			"settings": "Einstellungen",
 			"how_to_play": "Spielanleitung",
+			"credits": "Credits",
 			"exit": "Beenden",
 			"testing_state": "Testmodus",
-			"editor_state": "Editor-Modus",
+			"editor_state": "Editor",
 			"connection_lost": "Verbindung verloren",
 			"error": "Fehler",
 			"feedback_prompt": "Möchten Sie Feedback geben?",
@@ -213,7 +216,9 @@
 			"fullscreen": "VOLLBILD",
 			"resolution": "AUFLÖSUNG",
 			"moss_quality": "MOOSQUALITÄT",
-			"title": "EINSTELLUNGEN"
+			"title": "EINSTELLUNGEN",
+			"off": "AUS",
+			"on": "AN"
 		},
 		"controls": {
 			"instructions": "ANWEISUNGEN",
@@ -322,6 +327,7 @@
 			"invalid_state": "UNGÜLTIGER ZUSTAND"
 		},
 		"tutorial": {
+			"play_tutorial": "TUTORIAL SPIELEN",
 			"title": "Tutorial:",
 			"objective": {
 				"mine_minerals": "Baue Mineralien mit der Spitzhacke ab wie ein professioneller Maulwurf!",
@@ -339,10 +345,14 @@
 				"use_scanner": "Scanner benutzen",
 				"deposit_minerals": "Mineralien ablagern"
 			}
+		},
+		"credits": {
+			"title": "CREDITS",
+			"developers": "ENTWICKLER",
+			"audio": "AUDIO",
+			"music": "MUSIK",
+			"marketing": "MARKETING",
+			"special_thanks": "BESONDERER DANK"
 		}
-	},
-	"confirmation": {
-		"yes": "Ja",
-		"no": "Nein"
 	}
 }

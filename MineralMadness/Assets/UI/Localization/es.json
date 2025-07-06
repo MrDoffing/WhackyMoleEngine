@@ -27,7 +27,9 @@
 			"windowed": "VENTANA",
 			"fullscreen": "PANTALLA COMPLETA",
 			"resolution": "RESOLUCIÓN",
-			"loading": "CARGANDO..."
+			"loading": "CARGANDO...",
+			"yes": "SÍ",
+			"no": "NO"
 		},
 		"tools": {
 			"dynamite": "Dinamita",
@@ -83,15 +85,16 @@
 		},
 		"start": {
 			"play": "Jugar",
-			"sandbox": "Sandbox",
+			"sandbox": "Modo libre",
 			"settings": "Configuración",
 			"how_to_play": "Cómo jugar",
+			"credits": "Créditos",
 			"exit": "Salir",
-			"testing_state": "Modo de prueba",
-			"editor_state": "Modo editor",
+			"testing_state": "Estado de prueba",
+			"editor_state": "Editor",
 			"connection_lost": "Conexión perdida",
 			"error": "Error",
-			"feedback_prompt": "¿Te gustaría dar comentarios?",
+			"feedback_prompt": "¿Te gustaría dar feedback?",
 			"tutorial_prompt": "¿Te gustaría ver el tutorial?"
 		},
 		"play_mode": {
@@ -213,7 +216,9 @@
 			"fullscreen": "PANTALLA COMPLETA",
 			"resolution": "RESOLUCIÓN",
 			"moss_quality": "CALIDAD MUSGO",
-			"title": "CONFIGURACIÓN"
+			"title": "CONFIGURACIÓN",
+			"off": "APAGADO",
+			"on": "ENCENDIDO"
 		},
 		"controls": {
 			"instructions": "INSTRUCCIONES",
@@ -241,7 +246,6 @@
 		},
 		"quickplay": {
 			"title": "PARTIDA RÁPIDA",
-			"back": "ATRÁS",
 			"find_match": "ENCONTRAR PARTIDA",
 			"stop_searching": "DETENER BÚSQUEDA",
 			"auto_requeue": "REENCUADERNACIÓN AUTOMÁTICA",
@@ -271,7 +275,6 @@
 		},
 		"post_match": {
 			"title": "TABLA DE PUNTUACIONES",
-			"back": "ATRÁS",
 			"scoreboard": {
 				"name": "NOMBRE",
 				"score": "PUNTUACIÓN",
@@ -322,6 +325,7 @@
 			"invalid_state": "ESTADO NO VÁLIDO"
 		},
 		"tutorial": {
+			"play_tutorial": "JUGAR TUTORIAL",
 			"title": "Tutorial:",
 			"objective": {
 				"mine_minerals": "Extrae minerales con tu pico como un topo profesional!",
@@ -339,6 +343,14 @@
 				"use_scanner": "Usar escáner",
 				"deposit_minerals": "Depositar minerales"
 			}
+		},
+		"credits": {
+			"title": "CRÉDITOS",
+			"developers": "DESARROLLADORES",
+			"audio": "AUDIO",
+			"music": "MÚSICA",
+			"marketing": "MARKETING",
+			"special_thanks": "AGRADECIMIENTOS ESPECIALES"
 		}
 	},
 	"confirmation": {

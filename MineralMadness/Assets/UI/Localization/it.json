@@ -27,7 +27,9 @@
 			"windowed": "Finestrato",
 			"fullscreen": "Schermo intero",
 			"resolution": "Risoluzione",
-			"loading": "Caricamento..."
+			"loading": "Caricamento...",
+			"yes": "Sì",
+			"no": "No"
 		},
 		"tools": {
 			"dynamite": "Dinamite",
@@ -86,9 +88,10 @@
 			"sandbox": "Sandbox",
 			"settings": "Impostazioni",
 			"how_to_play": "Come giocare",
+			"credits": "Crediti",
 			"exit": "Esci",
 			"testing_state": "Modalità test",
-			"editor_state": "Modalità editor",
+			"editor_state": "Editor",
 			"connection_lost": "Connessione persa",
 			"error": "Errore",
 			"feedback_prompt": "Vuoi fornire un feedback?",
@@ -213,7 +216,9 @@
 			"fullscreen": "Schermo intero",
 			"resolution": "Risoluzione",
 			"moss_quality": "Qualità muschio",
-			"title": "Impostazioni"
+			"title": "Impostazioni",
+			"off": "Spento",
+			"on": "Acceso"
 		},
 		"controls": {
 			"instructions": "Istruzioni",
@@ -322,6 +327,7 @@
 			"invalid_state": "Stato non valido"
 		},
 		"tutorial": {
+			"play_tutorial": "GIOCA TUTORIAL",
 			"title": "Tutorial:",
 			"objective": {
 				"mine_minerals": "Estrai minerali con il tuo piccone!",
@@ -339,10 +345,14 @@
 				"use_scanner": "Usare lo scanner",
 				"deposit_minerals": "Depositare minerali"
 			}
+		},
+		"credits": {
+			"title": "CREDITI",
+			"developers": "SVILUPPATORI",
+			"audio": "AUDIO",
+			"music": "MUSICA",
+			"marketing": "MARKETING",
+			"special_thanks": "RINGRAZIAMENTI SPECIALI"
 		}
-	},
-	"confirmation": {
-		"yes": "Sì",
-		"no": "No"
 	}
 }

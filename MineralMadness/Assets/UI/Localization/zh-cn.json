@@ -27,7 +27,9 @@
 			"windowed": "窗口模式",
 			"fullscreen": "全屏",
 			"resolution": "分辨率",
-			"loading": "加载中..."
+			"loading": "加载中...",
+			"yes": "是",
+			"no": "否"
 		},
 		"tools": {
 			"dynamite": "炸药",
@@ -86,6 +88,7 @@
 			"sandbox": "沙盒模式",
 			"settings": "设置",
 			"how_to_play": "游戏说明",
+			"credits": "制作人员",
 			"exit": "退出",
 			"testing_state": "测试模式",
 			"editor_state": "编辑模式",
@@ -213,7 +216,9 @@
 			"fullscreen": "全屏",
 			"resolution": "分辨率",
 			"moss_quality": "苔藓质量",
-			"title": "设置"
+			"title": "设置",
+			"off": "关闭",
+			"on": "开启"
 		},
 		"controls": {
 			"instructions": "说明",
@@ -322,15 +327,16 @@
 			"invalid_state": "无效状态"
 		},
 		"tutorial": {
+			"play_tutorial": "开始教程",
 			"title": "教程:",
 			"objective": {
-				"mine_minerals": "使用镐子挖掘矿物",
-				"mine_minerals_with_pickaxe": "使用镐子挖掘矿物",
-				"pick_up_shards": "拾取爆炸矿物的碎片",
+				"mine_minerals": "像专业鼹鼠一样用镐子挖掘矿物！",
+				"mine_minerals_with_pickaxe": "像专业鼹鼠一样用镐子挖掘矿物！",
+				"pick_up_shards": "拾取爆炸矿物的碎片。",
 				"switch_to_bomb": "切换到炸弹:",
-				"use_grappling_hook": "使用抓钩",
-				"use_scanner": "使用扫描器",
-				"deposit_minerals": "在存储站存储你的矿物"
+				"use_grappling_hook": "使用你的抓钩",
+				"use_scanner": "使用你的扫描器",
+				"deposit_minerals": "在存储站存储你的宝藏！"
 			},
 			"task": {
 				"mine_minerals": "挖掘矿物",
@@ -339,10 +345,14 @@
 				"use_scanner": "使用扫描器",
 				"deposit_minerals": "存储矿物"
 			}
+		},
+		"credits": {
+			"title": "制作人员",
+			"developers": "开发人员",
+			"audio": "音频",
+			"music": "音乐",
+			"marketing": "营销",
+			"special_thanks": "特别感谢"
 		}
-	},
-	"confirmation": {
-		"yes": "是",
-		"no": "否"
 	}
 }

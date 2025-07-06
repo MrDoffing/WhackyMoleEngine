@@ -27,7 +27,9 @@
 			"windowed": "หน้าต่าง",
 			"fullscreen": "เต็มหน้าจอ",
 			"resolution": "ความละเอียด",
-			"loading": "กำลังโหลด..."
+			"loading": "กำลังโหลด...",
+			"yes": "ใช่",
+			"no": "ไม่"
 		},
 		"tools": {
 			"dynamite": "ไดนาไมต์",
@@ -83,16 +85,17 @@
 		},
 		"start": {
 			"play": "เล่น",
-			"sandbox": "กล่องทราย",
-			"settings": "ตั้งค่า",
+			"sandbox": "แซนด์บ็อกซ์",
+			"settings": "การตั้งค่า",
 			"how_to_play": "วิธีเล่น",
+			"credits": "เครดิต",
 			"exit": "ออก",
 			"testing_state": "โหมดทดสอบ",
-			"editor_state": "โหมดแก้ไข",
+			"editor_state": "ตัวแก้ไข",
 			"connection_lost": "การเชื่อมต่อขาดหาย",
 			"error": "ข้อผิดพลาด",
-			"feedback_prompt": "ต้องการให้ข้อเสนอแนะไหม?",
-			"tutorial_prompt": "ต้องการดูบทเรียนไหม?"
+			"feedback_prompt": "คุณต้องการให้ข้อเสนอแนะหรือไม่?",
+			"tutorial_prompt": "คุณต้องการดูบทแนะนำหรือไม่?"
 		},
 		"play_mode": {
 			"title": "โหมดการเล่น",
@@ -213,7 +216,9 @@
 			"fullscreen": "เต็มหน้าจอ",
 			"resolution": "ความละเอียด",
 			"moss_quality": "คุณภาพมอส",
-			"title": "ตั้งค่า"
+			"title": "ตั้งค่า",
+			"off": "ปิด",
+			"on": "เปิด"
 		},
 		"controls": {
 			"instructions": "คำแนะนำ",
@@ -241,7 +246,6 @@
 		},
 		"quickplay": {
 			"title": "เล่นเร็ว",
-			"back": "ย้อนกลับ",
 			"find_match": "หาคู่ต่อสู้",
 			"stop_searching": "หยุดค้นหา",
 			"auto_requeue": "เข้าคิวอัตโนมัติ",
@@ -271,7 +275,6 @@
 		},
 		"post_match": {
 			"title": "ตารางคะแนน",
-			"back": "ย้อนกลับ",
 			"scoreboard": {
 				"name": "ชื่อ",
 				"score": "คะแนน",
@@ -289,10 +292,10 @@
 			"depositing": "กำลังฝาก",
 			"station_contested": "สถานีถูกแย่งชิง!",
 			"collect_minerals_to_deposit": "เก็บแร่เพื่อฝาก",
-			"nuclear_bomb_picked_up": "ระเบิดนิวเคลียร์ถูกหยิบขึ้นมา!",
-			"drill_rocket_launcher_picked_up": "เครื่องยิงจรวดสว่านถูกหยิบขึ้นมา!",
-			"mineral_magnet_picked_up": "แม่เหล็กแร่ถูกหยิบขึ้นมา!",
-			"hotspot_spawned": "จุดปรากฏขึ้น!",
+			"nuclear_bomb_picked_up": "ระเบิดนิวเคลียร์! ระวัง!",
+			"drill_rocket_launcher_picked_up": "เครื่องยิงจรวดสว่าน! ไปกันเลย!",
+			"mineral_magnet_picked_up": "แม่เหล็กแร่! ดูดทุกอย่าง!",
+			"hotspot_spawned": "จุดแร่ปรากฏขึ้น!",
 			"powerup_pickup": ":",
 			"fps": "FPS",
 			"protocol": "โปรโตคอล",
@@ -322,6 +325,7 @@
 			"invalid_state": "สถานะไม่ถูกต้อง"
 		},
 		"tutorial": {
+			"play_tutorial": "เล่นบทเรียน",
 			"title": "บทเรียน:",
 			"objective": {
 				"mine_minerals": "ขุดแร่ด้วยขวาน",
@@ -339,10 +343,14 @@
 				"use_scanner": "ใช้เครื่องสแกน",
 				"deposit_minerals": "ฝากแร่"
 			}
+		},
+		"credits": {
+			"title": "เครดิต",
+			"developers": "นักพัฒนา",
+			"audio": "เสียง",
+			"music": "เพลง",
+			"marketing": "การตลาด",
+			"special_thanks": "ขอบคุณเป็นพิเศษ"
 		}
-	},
-	"confirmation": {
-		"yes": "ใช่",
-		"no": "ไม่"
 	}
 }

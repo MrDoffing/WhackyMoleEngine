@@ -27,7 +27,9 @@
 			"windowed": "ウィンドウ",
 			"fullscreen": "フルスクリーン",
 			"resolution": "解像度",
-			"loading": "読み込み中..."
+			"loading": "読み込み中...",
+			"yes": "はい",
+			"no": "いいえ"
 		},
 		"tools": {
 			"dynamite": "ダイナマイト",
@@ -86,9 +88,10 @@
 			"sandbox": "サンドボックス",
 			"settings": "設定",
 			"how_to_play": "遊び方",
+			"credits": "クレジット",
 			"exit": "終了",
 			"testing_state": "テストモード",
-			"editor_state": "エディターモード",
+			"editor_state": "エディター",
 			"connection_lost": "接続が切断されました",
 			"error": "エラー",
 			"feedback_prompt": "フィードバックを提供しますか？",
@@ -213,7 +216,9 @@
 			"fullscreen": "フルスクリーン",
 			"resolution": "解像度",
 			"moss_quality": "コケ品質",
-			"title": "設定"
+			"title": "設定",
+			"off": "オフ",
+			"on": "オン"
 		},
 		"controls": {
 			"instructions": "説明",
@@ -322,6 +327,7 @@
 			"invalid_state": "無効な状態"
 		},
 		"tutorial": {
+			"play_tutorial": "チュートリアルをプレイ",
 			"title": "チュートリアル:",
 			"objective": {
 				"mine_minerals": "ピッケルで鉱石を採掘しよう！",
@@ -339,10 +345,14 @@
 				"use_scanner": "スキャナーを使う",
 				"deposit_minerals": "鉱石を預ける"
 			}
+		},
+		"credits": {
+			"title": "クレジット",
+			"developers": "開発者",
+			"audio": "オーディオ",
+			"music": "音楽",
+			"marketing": "マーケティング",
+			"special_thanks": "特別な感謝"
 		}
-	},
-	"confirmation": {
-		"yes": "はい",
-		"no": "いいえ"
 	}
 }

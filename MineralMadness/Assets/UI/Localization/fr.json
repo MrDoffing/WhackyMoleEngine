@@ -27,7 +27,9 @@
 			"windowed": "Fenêtré",
 			"fullscreen": "Plein écran",
 			"resolution": "Résolution",
-			"loading": "Chargement..."
+			"loading": "Chargement...",
+			"yes": "Oui",
+			"no": "Non"
 		},
 		"tools": {
 			"dynamite": "Dynamite",
@@ -86,12 +88,13 @@
 			"sandbox": "Bac à sable",
 			"settings": "Paramètres",
 			"how_to_play": "Comment jouer",
+			"credits": "Crédits",
 			"exit": "Quitter",
 			"testing_state": "Mode test",
-			"editor_state": "Mode éditeur",
+			"editor_state": "Éditeur",
 			"connection_lost": "Connexion perdue",
 			"error": "Erreur",
-			"feedback_prompt": "Voulez-vous fournir des commentaires ?",
+			"feedback_prompt": "Voulez-vous donner votre avis ?",
 			"tutorial_prompt": "Voulez-vous voir le tutoriel ?"
 		},
 		"play_mode": {
@@ -213,7 +216,9 @@
 			"fullscreen": "Plein écran",
 			"resolution": "Résolution",
 			"moss_quality": "Qualité mousse",
-			"title": "Paramètres"
+			"title": "Paramètres",
+			"off": "Désactivé",
+			"on": "Activé"
 		},
 		"controls": {
 			"instructions": "Instructions",
@@ -241,7 +246,6 @@
 		},
 		"quickplay": {
 			"title": "Partie rapide",
-			"back": "Retour",
 			"find_match": "Trouver une partie",
 			"stop_searching": "Arrêter la recherche",
 			"auto_requeue": "Réinscription automatique",
@@ -271,7 +275,6 @@
 		},
 		"post_match": {
 			"title": "Tableau des scores",
-			"back": "Retour",
 			"scoreboard": {
 				"name": "Nom",
 				"score": "Score",
@@ -322,6 +325,7 @@
 			"invalid_state": "État invalide"
 		},
 		"tutorial": {
+			"play_tutorial": "JOUER AU TUTORIEL",
 			"title": "Tutoriel :",
 			"objective": {
 				"mine_minerals": "Minez des minéraux avec votre pioche",
@@ -339,6 +343,14 @@
 				"use_scanner": "Utiliser le scanner",
 				"deposit_minerals": "Déposer des minéraux"
 			}
+		},
+		"credits": {
+			"title": "CRÉDITS",
+			"developers": "DÉVELOPPEURS",
+			"audio": "AUDIO",
+			"music": "MUSIQUE",
+			"marketing": "MARKETING",
+			"special_thanks": "REMERCIEMENTS SPÉCIAUX"
 		}
 	},
 	"confirmation": {

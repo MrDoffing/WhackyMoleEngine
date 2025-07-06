@@ -27,7 +27,9 @@
 			"windowed": "WINDOWED",
 			"fullscreen": "FULLSCREEN",
 			"resolution": "RESOLUTION",
-			"loading": "LOADING..."
+			"loading": "LOADING...",
+			"yes": "YES",
+			"no": "NO"
 		},
 		"tools": {
 			"dynamite": "Dynamite",
@@ -86,6 +88,7 @@
 			"sandbox": "Sandbox",
 			"settings": "Settings",
 			"how_to_play": "How to Play",
+			"credits": "Credits",
 			"exit": "Exit",
 			"testing_state": "Testing State",
 			"editor_state": "Editor State",
@@ -96,7 +99,6 @@
 		},
 		"play_mode": {
 			"title": "Play Mode",
-			"back": "Back",
 			"lobby_list": {
 				"title": "Lobby List",
 				"description": "Join or create matches with custom settings and play to your heart's content"
@@ -213,7 +215,9 @@
 			"fullscreen": "FULLSCREEN",
 			"resolution": "RESOLUTION",
 			"moss_quality": "MOSS QUALITY",
-			"title": "SETTINGS"
+			"title": "SETTINGS",
+			"off": "OFF",
+			"on": "ON"
 		},
 		"controls": {
 			"instructions": "INSTRUCTIONS",
@@ -241,7 +245,6 @@
 		},
 		"quickplay": {
 			"title": "QUICKPLAY",
-			"back": "BACK",
 			"find_match": "FIND MATCH",
 			"stop_searching": "STOP SEARCHING",
 			"auto_requeue": "AUTO REQUEUE",
@@ -271,7 +274,6 @@
 		},
 		"post_match": {
 			"title": "SCOREBOARD",
-			"back": "BACK",
 			"scoreboard": {
 				"name": "NAME",
 				"score": "SCORE",
@@ -322,6 +324,7 @@
 			"invalid_state": "INVALID STATE"
 		},
 		"tutorial": {
+			"play_tutorial": "PLAY TUTORIAL",
 			"title": "Tutorial:",
 			"objective": {
 				"mine_minerals": "Mine minerals using your pickaxe like a professional mole!",
@@ -339,10 +342,14 @@
 				"use_scanner": "Use scanner",
 				"deposit_minerals": "Deposit minerals"
 			}
+		},
+		"credits": {
+			"title": "CREDITS",
+			"developers": "DEVELOPERS",
+			"audio": "AUDIO",
+			"music": "MUSIC",
+			"marketing": "MARKETING",
+			"special_thanks": "SPECIAL THANKS"
 		}
-	},
-	"confirmation": {
-		"yes": "Yes",
-		"no": "No"
 	}
 } 

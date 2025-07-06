@@ -27,7 +27,9 @@
 			"windowed": "FÖNSTERLÄGE",
 			"fullscreen": "HELSKÄRM",
 			"resolution": "UPPLÖSNING",
-			"loading": "LADDAR..."
+			"loading": "LADDAR...",
+			"yes": "JA",
+			"no": "NEJ"
 		},
 		"tools": {
 			"dynamite": "Dynamit",
@@ -41,21 +43,21 @@
 			"controls": {
 				"grapple": {
 					"hook": "KROK",
-					"hook_desc": "Skjut ut en krok för att svinga dig framåt",
+					"hook_desc": "Skjut ut grapplern och dra dig till målet",
 					"dash": "SPURT",
-					"dash_desc": "Utför en snabb spurt i riktning du tittar"
+					"dash_desc": "Utför en snabb spurt i din rörelseriktning"
 				},
 				"pickaxe": {
 					"swing": "SVÄNGA",
-					"swing_desc": "Utför en kraftfull svingning med hackan",
+					"swing_desc": "Slå med hackan för att gräva och skada fiender",
 					"throw": "KASTA",
-					"throw_desc": "Kasta hackan för att nå avlägsna mineraler"
+					"throw_desc": "Kasta hackan som en bumerang för att träffa avlägsna mål"
 				},
 				"dynamite": {
 					"throw": "KASTA",
-					"throw_desc": "Kasta dynamit på avstånd",
+					"throw_desc": "Kasta en dynamitgubbe som exploderar efter kort fördröjning",
 					"detonate": "DETONERA",
-					"detonate_desc": "Detonera placerad dynamit"
+					"detonate_desc": "Utlös explosionen av din kastade dynamit"
 				}
 			},
 			"descriptions": {
@@ -86,9 +88,10 @@
 			"sandbox": "Sandlåda",
 			"settings": "Inställningar",
 			"how_to_play": "Hur man spelar",
+			"credits": "Krediter",
 			"exit": "Avsluta",
 			"testing_state": "Testläge",
-			"editor_state": "Redigeringsläge",
+			"editor_state": "Redigerare",
 			"connection_lost": "Anslutning förlorad",
 			"error": "Fel",
 			"feedback_prompt": "Vill du ge feedback?",
@@ -213,7 +216,9 @@
 			"fullscreen": "HELSKÄRM",
 			"resolution": "UPPLÖSNING",
 			"moss_quality": "MOSSKVALITET",
-			"title": "INSTÄLLNINGAR"
+			"title": "INSTÄLLNINGAR",
+			"off": "AV",
+			"on": "PÅ"
 		},
 		"controls": {
 			"instructions": "INSTRUKTIONER",
@@ -256,7 +261,7 @@
 					"description": "4-SPELARE FRI FÖR ALLA"
 				},
 				"mayhem": {
-					"title": "MAYHEM",
+					"title": "TOTAL MAYHEM",
 					"description": "8-SPELARE FRI FÖR ALLA"
 				},
 				"armageddon": {
@@ -264,7 +269,7 @@
 					"description": "4V4 LAG"
 				},
 				"war": {
-					"title": "KRIG",
+					"title": "TOTAL KRIG",
 					"description": "2V2V2V2 LAG"
 				}
 			}
@@ -285,32 +290,32 @@
 		},
 		"game": {
 			"deposit_minerals": "Deponera",
-			"minerals": "mineraler",
+			"minerals": "Mineraler",
 			"depositing": "Deponerar",
-			"station_contested": "Station ifrågasatt!",
+			"station_contested": "Station under attack!",
 			"collect_minerals_to_deposit": "Samla mineraler för att deponera",
-			"nuclear_bomb_picked_up": "Kärnvapenbomb upplockad!",
-			"drill_rocket_launcher_picked_up": "Borrraketkastare upplockad!",
-			"mineral_magnet_picked_up": "Mineralmagnet upplockad!",
+			"nuclear_bomb_picked_up": "Kärnvapenbomb! Akta dig!",
+			"drill_rocket_launcher_picked_up": "Borrraketkastare! Nu kör vi!",
+			"mineral_magnet_picked_up": "Mineralmagnet! Dra till dig allt!",
 			"hotspot_spawned": "En hotspot har spawnat!",
 			"powerup_pickup": ":",
 			"fps": "FPS",
-			"protocol": "protokoll",
+			"protocol": "Protokoll",
 			"you_are_dead": "Du är död!",
 			"respawning_in": "Återuppstår om",
 			"loading": "Laddar...",
 			"tips": {
-				"moles_insectivores": "Mullvadar är insektsätare som äter 70-100% av sin kroppsvikt i maskar, larver och insekter varje dag",
-				"moles_digging": "Mullvadar kan gräva upp till 5,5 meter på en timme",
-				"moles_pets": "Tyvärr, trots sitt söta utseende, bör mullvadar inte hållas som husdjur",
-				"moles_miners": "Med en grapplare och några dynamitgubbar blir mullvadar dödliga gruvarbetare",
-				"moles_underground": "Djupt under jorden lever mullvadar mest på blod, svett och tårar från sina fiender",
-				"power_ups": "Power-ups som ger mullvadar olika fördelar kan hittas under jorden i geoder",
-				"deposit_stations": "Insättningsstationer används för att lagra alla mineraler som samlats in av mullvadar",
-				"moles_competitive": "På grund av mullvadars konkurrensinstinkt har de svårt att dela med andra",
-				"global_warming": "På grund av den globala uppvärmningen kan instabila mineralavlagringar explodera och generera en högdensitetsbubbla av mineraler",
-				"moles_stress": "Mullvadar är stresskänsliga djur, vilket är anledningen till att gruvarbetspass görs i korta intervaller",
-				"moles_mystery": "Mullvadars begär efter mineraler har alltid varit ett av världens största mysterier"
+				"moles_insectivores": "Mullvadar är insektsätare som äter 70-100% av sin kroppsvikt i maskar, larver och insekter varje dag – de blir aldrig mätta!",
+				"moles_digging": "Mullvadar kan gräva upp till 5,5 meter på en timme – de är som levande grävmaskiner!",
+				"moles_pets": "Tyvärr, trots sitt söta utseende, bör mullvadar inte hållas som husdjur – de är alldeles för vilda för det!",
+				"moles_miners": "Med grappler och några dynamitgubbar blir mullvadar dödliga gruvarbetare – farligare än någon proffs!",
+				"moles_underground": "Djupt under jorden lever mullvadar mest på blod, svett och tårar från sina fiender – det är en hård värld där nere!",
+				"power_ups": "Power-ups som ger mullvadar olika fördelar kan hittas under jorden i geoder – som en skattjakt!",
+				"deposit_stations": "Insättningsstationer används för att lagra alla mineraler som samlats in av mullvadar – som en skattkista!",
+				"moles_competitive": "På grund av mullvadars konkurrensinstinkt har de svårt att dela med andra – de är som små giriga skattjägare!",
+				"global_warming": "På grund av klimatförändringarna kan instabila mineralavlagringar explodera och skapa en högdensitetsbubbla av mineraler – kaos under jorden!",
+				"moles_stress": "Mullvadar är stresskänsliga djur, vilket är anledningen till att gruvarbetspass görs i korta intervaller – de behöver pauser!",
+				"moles_mystery": "Mullvadars begär efter mineraler har alltid varit ett av världens största mysterier – vad gömmer de?"
 			},
 			"waiting_for_players": "Väntar på spelare...",
 			"bank": "Bank",
@@ -322,27 +327,32 @@
 			"invalid_state": "OGILTIGT TILLSTÅND"
 		},
 		"tutorial": {
+			"play_tutorial": "SPELA HANDLEDNING",
 			"title": "Handledning:",
 			"objective": {
-				"mine_minerals": "Bryt mineraler med hackan",
-				"mine_minerals_with_pickaxe": "Bryt mineraler med hackan",
-				"pick_up_shards": "Plocka upp skärvor från exploderade mineraler",
+				"mine_minerals": "Bryt mineraler med hackan som en proffsmullvad!",
+				"mine_minerals_with_pickaxe": "Bryt mineraler med hackan som en proffsmullvad!",
+				"pick_up_shards": "Plocka upp skärvor från exploderade mineraler.",
 				"switch_to_bomb": "Byt till bomb med:",
-				"use_grappling_hook": "Använd din grappling",
+				"use_grappling_hook": "Använd din grappler",
 				"use_scanner": "Använd din scanner",
-				"deposit_minerals": "Deponera dina mineraler på insättningsstationen"
+				"deposit_minerals": "Deponera dina skatter på insättningsstationen!"
 			},
 			"task": {
 				"mine_minerals": "Bryta mineraler",
 				"pick_up_shards": "Plocka upp skärvor",
-				"use_grappling_hook": "Använda grappling",
+				"use_grappling_hook": "Använda grappler",
 				"use_scanner": "Använda scanner",
 				"deposit_minerals": "Deponera mineraler"
 			}
+		},
+		"credits": {
+			"title": "KREDITER",
+			"developers": "UTVECKLARE",
+			"audio": "LJUD",
+			"music": "MUSIK",
+			"marketing": "MARKNADSFÖRING",
+			"special_thanks": "SÄRSKILDA TACK"
 		}
-	},
-	"confirmation": {
-		"yes": "Ja",
-		"no": "Nej"
 	}
 }

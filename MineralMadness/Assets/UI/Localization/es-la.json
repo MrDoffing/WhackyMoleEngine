@@ -27,7 +27,9 @@
 			"windowed": "VENTANA",
 			"fullscreen": "PANTALLA COMPLETA",
 			"resolution": "RESOLUCIÓN",
-			"loading": "CARGANDO..."
+			"loading": "CARGANDO...",
+			"yes": "SÍ",
+			"no": "NO"
 		},
 		"tools": {
 			"dynamite": "Dinamita",
@@ -86,6 +88,7 @@
 			"sandbox": "Caja de arena",
 			"settings": "Configuración",
 			"how_to_play": "Cómo jugar",
+			"credits": "Créditos",
 			"exit": "Salir",
 			"testing_state": "Modo de prueba",
 			"editor_state": "Modo editor",
@@ -213,7 +216,9 @@
 			"fullscreen": "PANTALLA COMPLETA",
 			"resolution": "RESOLUCIÓN",
 			"moss_quality": "CALIDAD DEL MUSGO",
-			"title": "CONFIGURACIÓN"
+			"title": "CONFIGURACIÓN",
+			"off": "APAGADO",
+			"on": "ENCENDIDO"
 		},
 		"controls": {
 			"instructions": "INSTRUCCIONES",
@@ -322,6 +327,7 @@
 			"invalid_state": "ESTADO INVÁLIDO"
 		},
 		"tutorial": {
+			"play_tutorial": "JUGAR TUTORIAL",
 			"title": "Tutorial:",
 			"objective": {
 				"mine_minerals": "Extrae minerales con tu pico como un topo profesional!",
@@ -339,6 +345,14 @@
 				"use_scanner": "Usar escáner",
 				"deposit_minerals": "Depositar minerales"
 			}
+		},
+		"credits": {
+			"title": "CRÉDITOS",
+			"developers": "DESARROLLADORES",
+			"audio": "AUDIO",
+			"music": "MÚSICA",
+			"marketing": "MERCADOTECNIA",
+			"special_thanks": "AGRADECIMIENTOS ESPECIALES"
 		}
 	},
 	"confirmation": {
