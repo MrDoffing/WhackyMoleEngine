@@ -77,6 +77,8 @@ private:
 	float m_foamUpdateTickrate = 0.25f/4;
 	bool m_foamActive = false;
 
+	void initSpotLights();
+	void updateSpotlights(double dt);
 	void updatePileAnimation(double dt);
 	void sendInteractUIEvent();
 	void startActiveAnimation();

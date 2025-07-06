@@ -7,6 +7,55 @@
 #include "MeshRepository.h"
 
 
+void DepositStation::initSpotLights()
+{
+	float2 animRange[2] = { float2(0.1f, 1.f), float2(-1.f, -0.1f) };
+	for (size_t i = 0; i < 2; i++)
+	{
+		float3 pos = float3::Transform(float3(powf(-1, i) * 0.1f, 0.53f, 0.f), getMatrix());
+		float3 dir = float3::TransformNormal(float3(powf(-1, i), 1.f, 0.f), getRotationMatrix());
+		m_spotLights[i].initSpotLight(pos, dir, animRange[i]);
+	}
+}
+
+void DepositStation::updateSpotlights(double dt)
+{
+	int nrOfPlayersInRange = getNrOfPlayersInStationRange();
+	if (!m_active || m_animationState == Descending || m_animationState == Ascending)
+	{
+		for (int i = 0; i < 2; i++)
+		{
+			m_spotLights[i].setState(DepositStationSpotlight::SpotlightState::Inactive);
+		}
+	}
+	else if (m_depositing)
+	{
+		for (int i = 0; i < 2; i++)
+		{
+			m_spotLights[i].setState(DepositStationSpotlight::SpotlightState::Depositing);
+		}
+	}
+	else if (m_contested)
+	{
+		for (int i = 0; i < 2; i++)
+		{
+			m_spotLights[i].setState(DepositStationSpotlight::SpotlightState::Contested);
+		}
+	}
+	else
+	{
+		for (int i = 0; i < 2; i++)
+		{
+			m_spotLights[i].setState(DepositStationSpotlight::SpotlightState::Available);
+		}
+	}
+
+	for (int i = 0; i < 2; i++)
+	{
+		m_spotLights[i].update(dt);
+	}
+}
+
 void DepositStation::updateSpotLightsPosition()
 {
 	for (size_t i = 0; i < 2; i++)
@@ -374,11 +423,7 @@ void DepositStation::multicast_onMoveStation(const float3& position)
 
 	setTargetPosition(position);
 
-	float2 animRange[2] = { float2(0.1f, 1.f), float2(-1.f, -0.1f) };
-	for (size_t i = 0; i < 2; i++)
-	{
-		m_spotLights[i].initSpotLight((float)i, animRange[i]);
-	}
+	initSpotLights();
 
 	MoveDepositStation ev;
 	ev.stationId = this->getStationId();
@@ -595,10 +640,8 @@ void DepositStation::_update(double dt)
 	// Update pile animation
 	updatePileAnimation(dt);
 
-	for (int i = 0; i < 2; i++)
-	{
-		m_spotLights[i].update(dt);
-	}
+	// Update spotlights
+	updateSpotlights(dt);
 
 	// Set Sticky Tag
 	if (m_active)
@@ -642,11 +685,7 @@ void DepositStation::multicast_init(const float& mapHeight, const int& stationId
 	UIevent.inactiveDuration = m_inactiveDuration;
 	UIevent.dispatch();
 
-	float2 animRange[2] = { float2(0.1f, 1.f), float2(-1.f, -0.1f) };
-	for (size_t i = 0; i < 2; i++)
-	{
-		m_spotLights[i].initSpotLight((float)i, animRange[i]);
-	}
+	initSpotLights();
 
 	// Set hitbox
 	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);

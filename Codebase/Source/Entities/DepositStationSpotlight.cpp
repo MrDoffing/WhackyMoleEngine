@@ -6,7 +6,6 @@
 
 void DepositStationSpotlight::updateSpotlightAnimationDirections()
 {
-	//float x = RandomFloat(0.1f, 1.f);//, RandomFloat(-1.f,-0.1f) };
 	float x = RandomFloat(m_animationRange.x, m_animationRange.y);
 
 	m_animationDirStart = m_spotLight.getDirection();
@@ -16,7 +15,7 @@ void DepositStationSpotlight::updateSpotlightAnimationDirections()
 	m_animationDirEnd = direction;
 }
 
-void DepositStationSpotlight::updateSpotlights(double dt)
+void DepositStationSpotlight::updateAnimation(double dt)
 {
 	m_animationTime += (float)dt;
 	const float phaseTime = 2.f;
@@ -28,7 +27,11 @@ void DepositStationSpotlight::updateSpotlights(double dt)
 	float inter = m_animationTime / phaseTime;
 	float3 dir = Lerp(m_animationDirStart, m_animationDirEnd, inter);
 	m_spotLight.setDirection(dir);
-	m_spotLightMesh.lookTo(dir);
+
+	for (int i = 0; i < SpotlightState::Count; i++)
+	{
+		m_spotLightMeshs[i].lookTo(dir);
+	}
 }
 
 void DepositStationSpotlight::_draw(const float4x4& matrix)
@@ -36,9 +39,9 @@ void DepositStationSpotlight::_draw(const float4x4& matrix)
 }
 
 
+
 DepositStationSpotlight::DepositStationSpotlight() :GameObject(Identifier::GetClassID<DepositStationSpotlight>(), PhysicsType::Static, false)
 {
-	m_animationTime = 0.f;
 }
 
 DepositStationSpotlight::~DepositStationSpotlight()
@@ -47,54 +50,96 @@ DepositStationSpotlight::~DepositStationSpotlight()
 
 
 
-void DepositStationSpotlight::initSpotLight(float i, float2 animRange)
+void DepositStationSpotlight::initSpotLight(float3 position, float3 direction, float2 animRange)
 {
-	float3 pos = float3::Transform(float3(powf(-1, i) * 0.1f, 0.53f, 0.f), getMatrix());
-	float3 dir = float3::TransformNormal(float3(powf(-1, i), 1.f, 0.f), getRotationMatrix());
+	m_animationRange = animRange;
+	setPosition(position);
 
-	m_spotLight = Spotlight(pos, 5, m_spotLightColors[1], dir, DirectX::XM_PI / 5, 2);
+	m_spotLight = Spotlight(position, 5, m_spotLightColors[m_currentState], direction, DirectX::XM_PI / 5, 2);
 	m_spotLight.setLightCookie("mine-wagon.png");
 	m_spotLight.enableShadowMapping();
 	m_spotLight.setVolymetricLight(true);
 
-	m_spotLightMesh.setPosition(pos);
-	m_spotLightMesh.load("BankSpotlight.fbx");
+	for (int i = 0; i < SpotlightState::Count; i++)
+	{
+		m_spotLightMeshs[i].load(m_spotLightMeshNames[i]);
+	}
 
 	updateSpotlightAnimationDirections();
 	updateSpotlightAnimationDirections();
 }
 
-
-void DepositStationSpotlight::setPosition(float3 position)
+void DepositStationSpotlight::setState(SpotlightState state)
 {
-	GameObject::setPosition(position);
-	//m_spotLightMesh.setPosition(position);
-	m_spotLight.setPosition(position);
+	if (m_currentState != state)
+	{
+		m_currentState = state;
+		m_currentMeshIndex = state;
+		m_spotLight.setColor(m_spotLightColors[state]);
+		bool m_blinkRed = false;
+	}
 }
 
 
 
 void DepositStationSpotlight::draw(const float4x4& matrix)
 {
-	m_spotLightMesh.draw(matrix);
+	float3 position = getPosition();
+
+	ErrorLogger::log(std::to_string(m_currentMeshIndex));
+
+	m_spotLightMeshs[m_currentMeshIndex].setPosition(position);
+	m_spotLightMeshs[m_currentMeshIndex].draw();
+	m_spotLight.setPosition(position);
 	m_spotLight.draw();
 }
 
 void DepositStationSpotlight::update(double dt)
 {
-	//updateSpotlightAnimationDirections();
-	updateSpotlights(dt);
-
-	float3 lightPos = m_spotLight.getPosition();
-	float3 meshPos = m_spotLightMesh.getPosition();
 	
-	//ErrorLogger::log("DepositStationSpotlight::update: lightPos: " + std::to_string(lightPos.x) + ", " + std::to_string(lightPos.y) + ", " + std::to_string(lightPos.z));
-	//ErrorLogger::log("DepositStationSpotlight::update: meshPos:  " + std::to_string(meshPos.x) + ", " + std::to_string(meshPos.y) + ", " + std::to_string(meshPos.z));
+	switch (m_currentState)
+	{
+	case SpotlightState::Inactive:
+		break;
+	case SpotlightState::Available:
+		updateAnimation(dt);
+		break;
+	case SpotlightState::Depositing:
+		updateAnimation(dt);
+		break;
+	case SpotlightState::Contested:
+		m_currentBlinkTime += (float)dt;
+
+		if (m_currentBlinkTime >= m_blinkTime)
+		{
+			m_currentBlinkTime -= m_blinkTime;
+
+			if (m_blinkRed)
+			{
+				m_spotLight.setColor(m_spotLightColors[3]);
+				m_currentMeshIndex = 3;
+			}
+			else
+			{
+				m_spotLight.setColor(m_spotLightColors[0]);
+				m_currentMeshIndex = 0;
+			}
+			m_blinkRed = !m_blinkRed;
+		}
+
+		updateAnimation(dt * 2.f);
+		break;
+	default:
+		m_currentMeshIndex = SpotlightState::Inactive;
+		m_spotLight.setColor(m_spotLightColors[0]);
+		break;
+	}
+
 }
 
 
 
 DirectX::BoundingBox DepositStationSpotlight::getLocalBoundingBox() const
 {
-	return DirectX::BoundingBox();
+	return m_spotLightMeshs[m_currentMeshIndex].getLocalBoundingBox();
 }

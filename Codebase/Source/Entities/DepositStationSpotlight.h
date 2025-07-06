@@ -6,13 +6,17 @@
 
 class DepositStationSpotlight : public GameObject
 {
-private:
-
+public:
 	enum SpotlightState {
 		Inactive = 0,
-
+		Available,
+		Depositing,
+		Contested,
+		Count
 	};
 
+private:
+	
 	const float3 m_spotLightColors[4] = {
 		float3(0.f, 0.f, 0.f),  // Off
 		float3(1.f, 1.f, 0.8f), // Yellow
@@ -20,15 +24,29 @@ private:
 		float3(0.8f, 0.f, 0.f)  // Red
 	};
 
-	DrawableMesh m_spotLightMesh;
+	const std::string m_spotLightMeshNames[4] = { 
+		"BankSpotlightOff.fbx",
+		"BankSpotlight.fbx",
+		"BankSpotlightGreen.fbx",
+		"BankSpotlightRed.fbx"
+	};
+
+	SpotlightState m_currentState = SpotlightState::Inactive;
+	int m_currentMeshIndex = 0;
+
+	DrawableMesh m_spotLightMeshs[4];
 	Spotlight m_spotLight;
 	float3 m_animationDirEnd;
 	float3 m_animationDirStart;
-	float m_animationTime;
 	float2 m_animationRange;
+	float m_animationTime = 0.0f;
+
+	const float m_blinkTime = 0.5f;
+	float m_currentBlinkTime = 0.0f;
+	bool m_blinkRed = false;
 
 	void updateSpotlightAnimationDirections();
-	void updateSpotlights(double dt);
+	void updateAnimation(double dt);
 
 	void _draw(const float4x4& matrix) override;
 
@@ -36,8 +54,8 @@ public:
 	DepositStationSpotlight();
 	~DepositStationSpotlight();
 
-	void initSpotLight(float i, float2 animRange);
-	void setPosition(float3 position) override;
+	void initSpotLight(float3 position, float3 direction, float2 animRange);
+	void setState(SpotlightState state);
 
 	void draw(const float4x4& matrix) override;
 	void update(double dt) override;
