@@ -34,7 +34,7 @@ void DepositStation::updateSpotlights(double dt)
 			m_spotLights[i].setState(DepositStationSpotlight::SpotlightState::Depositing);
 		}
 	}
-	else if (m_contested)
+	else if (getNrOfPlayersInStationRange() > 1)
 	{
 		for (int i = 0; i < 2; i++)
 		{
