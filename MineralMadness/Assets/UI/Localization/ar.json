@@ -27,7 +27,9 @@
 			"windowed": "نافذة",
 			"fullscreen": "ملء الشاشة",
 			"resolution": "الدقة",
-			"loading": "جاري التحميل..."
+			"loading": "جاري التحميل...",
+			"yes": "نعم",
+			"no": "لا"
 		},
 		"tools": {
 			"dynamite": "ديناميت",
@@ -86,6 +88,7 @@
 			"sandbox": "ملعب الرمل",
 			"settings": "الإعدادات",
 			"how_to_play": "كيفية اللعب",
+			"credits": "الاعتمادات",
 			"exit": "خروج",
 			"testing_state": "وضع الاختبار",
 			"editor_state": "وضع المحرر",
@@ -213,7 +216,9 @@
 			"fullscreen": "ملء الشاشة",
 			"resolution": "الدقة",
 			"moss_quality": "جودة الطحالب",
-			"title": "الإعدادات"
+			"title": "الإعدادات",
+			"off": "إيقاف",
+			"on": "تشغيل"
 		},
 		"controls": {
 			"instructions": "التعليمات",
@@ -292,7 +297,7 @@
 			"nuclear_bomb_picked_up": "قنبلة نووية! احترس!",
 			"drill_rocket_launcher_picked_up": "قاذف صواريخ المثقاب! انطلق!",
 			"mineral_magnet_picked_up": "مغناطيس المعادن! اجذب الكنوز!",
-			"hotspot_spawned": "نقطة معادن ساخنة! انطلق!",
+			"hotspot_spawned": "ظهرت نقطة معادن ساخنة!",
 			"powerup_pickup": ":",
 			"fps": "إطار في الثانية",
 			"protocol": "بروتوكول",
@@ -322,6 +327,7 @@
 			"invalid_state": "حالة غير صالحة"
 		},
 		"tutorial": {
+			"play_tutorial": "العب البرنامج التعليمي",
 			"title": "البرنامج التعليمي:",
 			"objective": {
 				"mine_minerals": "احفر المعادن بالفأس كخلد محترف!",
@@ -339,10 +345,14 @@
 				"use_scanner": "استخدم الماسح",
 				"deposit_minerals": "إيداع المعادن"
 			}
+		},
+		"credits": {
+			"title": "الاعتمادات",
+			"developers": "المطورون",
+			"audio": "الصوت",
+			"music": "الموسيقى",
+			"marketing": "التسويق",
+			"special_thanks": "شكر خاص"
 		}
-	},
-	"confirmation": {
-		"yes": "نعم",
-		"no": "لا"
 	}
 }

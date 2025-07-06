@@ -20,6 +20,7 @@ private:
 	std::unique_ptr<Button> m_sandboxButton;
 	std::unique_ptr<Button> m_settingsButton;
 	std::unique_ptr<Button> m_controlsButton;
+	std::unique_ptr<Button> m_creditsButton;
 	std::unique_ptr<Button> m_testingStateButton;
 	std::unique_ptr<Button> m_editorStateButton;
 	std::unique_ptr<Button> m_exitButton;

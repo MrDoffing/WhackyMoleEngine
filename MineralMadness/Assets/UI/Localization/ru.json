@@ -27,7 +27,9 @@
 			"windowed": "Оконный",
 			"fullscreen": "Полноэкранный",
 			"resolution": "Разрешение",
-			"loading": "Загрузка..."
+			"loading": "Загрузка...",
+			"yes": "Да",
+			"no": "Нет"
 		},
 		"tools": {
 			"dynamite": "Динамит",
@@ -41,21 +43,21 @@
 			"controls": {
 				"grapple": {
 					"hook": "Крюк",
-					"hook_desc": "Бросьте крюк, чтобы качаться вперед",
+					"hook_desc": "Бросьте крюк и подтянитесь к цели",
 					"dash": "Рывок",
-					"dash_desc": "Выполните быстрый рывок в направлении, куда смотрите"
+					"dash_desc": "Выполните быстрый рывок в направлении движения"
 				},
 				"pickaxe": {
 					"swing": "Удар",
-					"swing_desc": "Выполните мощный удар киркой",
+					"swing_desc": "Ударьте киркой, чтобы копать и наносить урон врагам",
 					"throw": "Бросок",
-					"throw_desc": "Бросьте кирку, чтобы достичь далеких минералов"
+					"throw_desc": "Бросьте кирку как бумеранг, чтобы поразить дальние цели"
 				},
 				"dynamite": {
 					"throw": "Бросок",
-					"throw_desc": "Бросьте динамит на расстояние",
+					"throw_desc": "Бросьте палку динамита, которая взорвётся через короткое время",
 					"detonate": "Взрыв",
-					"detonate_desc": "Взорвите размещенный динамит"
+					"detonate_desc": "Подорвите брошенный динамит"
 				}
 			},
 			"descriptions": {
@@ -86,9 +88,10 @@
 			"sandbox": "Песочница",
 			"settings": "Настройки",
 			"how_to_play": "Как играть",
+			"credits": "Создатели",
 			"exit": "Выход",
 			"testing_state": "Тестовый режим",
-			"editor_state": "Режим редактора",
+			"editor_state": "Редактор",
 			"connection_lost": "Соединение потеряно",
 			"error": "Ошибка",
 			"feedback_prompt": "Хотите оставить отзыв?",
@@ -213,7 +216,9 @@
 			"fullscreen": "Полноэкранный",
 			"resolution": "Разрешение",
 			"moss_quality": "Качество мха",
-			"title": "Настройки"
+			"title": "Настройки",
+			"off": "Выкл",
+			"on": "Вкл"
 		},
 		"controls": {
 			"instructions": "Инструкции",
@@ -241,7 +246,6 @@
 		},
 		"quickplay": {
 			"title": "Быстрая игра",
-			"back": "Назад",
 			"find_match": "Найти матч",
 			"stop_searching": "Остановить поиск",
 			"auto_requeue": "Автоматическая перепостановка",
@@ -253,50 +257,49 @@
 			"game_modes": {
 				"brawl": {
 					"title": "Драка",
-					"description": "4 игрока, все готовы к бою!"
+					"description": "4 ИГРОКА, КАЖДЫЙ ЗА СЕБЯ"
 				},
 				"mayhem": {
 					"title": "Полный хаос",
-					"description": "8 игроков, только один победитель!"
+					"description": "8 ИГРОКОВ, КАЖДЫЙ ЗА СЕБЯ"
 				},
 				"armageddon": {
 					"title": "Армагеддон",
-					"description": "Команды 4v4, кто доминирует?"
+					"description": "КОМАНДЫ 4V4"
 				},
 				"war": {
 					"title": "Война кротов",
-					"description": "Команды 2v2v2v2, полный хаос!"
+					"description": "КОМАНДЫ 2V2V2V2"
 				}
 			}
 		},
 		"post_match": {
 			"title": "Таблица результатов",
-			"back": "Назад",
 			"scoreboard": {
 				"name": "Имя",
 				"score": "Счет",
 				"inventory": "Инвентарь",
-				"eliminations": "Kills",
-				"defeats": "Deaths",
+				"eliminations": "Уничтожения",
+				"defeats": "Поражения",
 				"disabled": "Отключено"
 			},
 			"victory": "Победа",
 			"defeat": "Поражение"
 		},
 		"game": {
-			"deposit_minerals": "Депозит сейчас!",
+			"deposit_minerals": "Депозит",
 			"minerals": "Минералы",
 			"depositing": "Депозит...",
 			"station_contested": "Станция под атакой!",
-			"collect_minerals_to_deposit": "Собирайте минералы для депозита!",
-			"nuclear_bomb_picked_up": "Ядерная бомба подобрана! Теперь серьезно!",
-			"drill_rocket_launcher_picked_up": "Буровая ракетная установка подобрана! Готовься к разрушению!",
-			"mineral_magnet_picked_up": "Минеральный магнит подобран! Все летит к тебе!",
-			"hotspot_spawned": "Появилась точка! В атаку!",
+			"collect_minerals_to_deposit": "Собирайте минералы для депозита",
+			"nuclear_bomb_picked_up": "Ядерная бомба! Берегись!",
+			"drill_rocket_launcher_picked_up": "Буровая ракетная установка! Поехали!",
+			"mineral_magnet_picked_up": "Минеральный магнит! Притягивай всё!",
+			"hotspot_spawned": "Появилась точка!",
 			"powerup_pickup": ":",
 			"fps": "FPS",
 			"protocol": "Протокол",
-			"you_are_dead": "Ты стал кротовым мясом!",
+			"you_are_dead": "Ты мертв!",
 			"respawning_in": "Возрождение через",
 			"loading": "Загрузка...",
 			"tips": {
@@ -322,15 +325,16 @@
 			"invalid_state": "Недействительное состояние"
 		},
 		"tutorial": {
+			"play_tutorial": "ИГРАТЬ В ОБУЧЕНИЕ",
 			"title": "Обучение:",
 			"objective": {
-				"mine_minerals": "Добывайте минералы с помощью кирки!",
-				"mine_minerals_with_pickaxe": "Добывайте минералы с помощью кирки!",
+				"mine_minerals": "Добывайте минералы с помощью кирки как профессиональный крот!",
+				"mine_minerals_with_pickaxe": "Добывайте минералы с помощью кирки как профессиональный крот!",
 				"pick_up_shards": "Подбирайте осколки из взорванных минералов.",
 				"switch_to_bomb": "Переключитесь на бомбу с помощью:",
-				"use_grappling_hook": "Используйте крюк!",
-				"use_scanner": "Используйте сканер!",
-				"deposit_minerals": "Депозируйте минералы на станции депозита!"
+				"use_grappling_hook": "Используйте крюк",
+				"use_scanner": "Используйте сканер",
+				"deposit_minerals": "Депозируйте сокровища на станции депозита!"
 			},
 			"task": {
 				"mine_minerals": "Добыча минералов",
@@ -339,10 +343,14 @@
 				"use_scanner": "Использование сканера",
 				"deposit_minerals": "Депозит минералов"
 			}
+		},
+		"credits": {
+			"title": "СОЗДАТЕЛИ",
+			"developers": "РАЗРАБОТЧИКИ",
+			"audio": "АУДИО",
+			"music": "МУЗЫКА",
+			"marketing": "МАРКЕТИНГ",
+			"special_thanks": "ОСОБАЯ БЛАГОДАРНОСТЬ"
 		}
-	},
-	"confirmation": {
-		"yes": "Да",
-		"no": "Нет"
 	}
 }

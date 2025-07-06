@@ -27,7 +27,9 @@
 			"windowed": "I VINDU",
 			"fullscreen": "FULD SKÆRM",
 			"resolution": "OPLØSNING",
-			"loading": "INDLÆSER..."
+			"loading": "INDLÆSER...",
+			"yes": "JA",
+			"no": "NEJ"
 		},
 		"tools": {
 			"dynamite": "Dynamit",
@@ -86,9 +88,10 @@
 			"sandbox": "Sandkasse",
 			"settings": "Indstillinger",
 			"how_to_play": "Sådan spiller du",
+			"credits": "Krediteringer",
 			"exit": "Afslut",
 			"testing_state": "Testtilstand",
-			"editor_state": "Editortilstand",
+			"editor_state": "Editor",
 			"connection_lost": "Forbindelse mistet",
 			"error": "Fejl",
 			"feedback_prompt": "Vil du give feedback?",
@@ -213,7 +216,9 @@
 			"fullscreen": "FULD SKÆRM",
 			"resolution": "OPLØSNING",
 			"moss_quality": "MOS KVALITET",
-			"title": "INDSTILLINGER"
+			"title": "INDSTILLINGER",
+			"off": "FRA",
+			"on": "TIL"
 		},
 		"controls": {
 			"instructions": "INSTRUKTIONER",
@@ -241,7 +246,6 @@
 		},
 		"quickplay": {
 			"title": "HURTIG SPIL",
-			"back": "TILBAGE",
 			"find_match": "FIND KAMP",
 			"stop_searching": "STOP SØGNING",
 			"auto_requeue": "AUTOMATISK GENKØ",
@@ -271,7 +275,6 @@
 		},
 		"post_match": {
 			"title": "SCOREBOARD",
-			"back": "TILBAGE",
 			"scoreboard": {
 				"name": "NAVN",
 				"score": "SCORE",
@@ -322,6 +325,7 @@
 			"invalid_state": "UGYLDIG TILSTAND"
 		},
 		"tutorial": {
+			"play_tutorial": "SPIL TUTORIAL",
 			"title": "Tutorial:",
 			"objective": {
 				"mine_minerals": "Minér mineraler med din hakke som en professionel muldvarp!",
@@ -339,10 +343,14 @@
 				"use_scanner": "Brug scanner",
 				"deposit_minerals": "Aflever mineraler"
 			}
+		},
+		"credits": {
+			"title": "KREDITERINGER",
+			"developers": "UDVIKLERE",
+			"audio": "LYD",
+			"music": "MUSIK",
+			"marketing": "MARKEDSFØRING",
+			"special_thanks": "SÆRLIG TAK"
 		}
-	},
-	"confirmation": {
-		"yes": "Ja",
-		"no": "Nej"
 	}
 }

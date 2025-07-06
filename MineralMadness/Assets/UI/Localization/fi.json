@@ -27,7 +27,9 @@
 			"windowed": "Ikkunassa",
 			"fullscreen": "Koko näyttö",
 			"resolution": "Tarkkuus",
-			"loading": "Ladataan..."
+			"loading": "Ladataan...",
+			"yes": "Kyllä",
+			"no": "Ei"
 		},
 		"tools": {
 			"dynamite": "Dynamiitti",
@@ -86,9 +88,10 @@
 			"sandbox": "Hiekkalaatikko",
 			"settings": "Asetukset",
 			"how_to_play": "Miten pelataan",
-			"exit": "Poistu",
+			"credits": "Kiitokset",
+			"exit": "Lopeta",
 			"testing_state": "Testitila",
-			"editor_state": "Editoritila",
+			"editor_state": "Editori",
 			"connection_lost": "Yhteys katkaistu",
 			"error": "Virhe",
 			"feedback_prompt": "Haluatko antaa palautetta?",
@@ -213,7 +216,9 @@
 			"fullscreen": "Koko näyttö",
 			"resolution": "Tarkkuus",
 			"moss_quality": "Sammalen laatu",
-			"title": "Asetukset"
+			"title": "Asetukset",
+			"off": "Pois",
+			"on": "Päällä"
 		},
 		"controls": {
 			"instructions": "Ohjeet",
@@ -322,6 +327,7 @@
 			"invalid_state": "Virheellinen tila"
 		},
 		"tutorial": {
+			"play_tutorial": "Pelaa opastus",
 			"title": "Opastus:",
 			"objective": {
 				"mine_minerals": "Louhi mineraaleja hakulla",
@@ -339,10 +345,14 @@
 				"use_scanner": "Käytä skanneria",
 				"deposit_minerals": "Talleta mineraalit"
 			}
+		},
+		"credits": {
+			"title": "Kiitokset",
+			"developers": "Kehittäjät",
+			"audio": "Ääni",
+			"music": "Musiikki",
+			"marketing": "Markkinointi",
+			"special_thanks": "Erityiskiitokset"
 		}
-	},
-	"confirmation": {
-		"yes": "Kyllä",
-		"no": "Ei"
 	}
 }

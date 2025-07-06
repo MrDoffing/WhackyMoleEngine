@@ -27,7 +27,9 @@
 			"windowed": "W oknie",
 			"fullscreen": "Pełny ekran",
 			"resolution": "Rozdzielczość",
-			"loading": "Ładowanie..."
+			"loading": "Ładowanie...",
+			"yes": "Tak",
+			"no": "Nie"
 		},
 		"tools": {
 			"dynamite": "Dynamit",
@@ -41,32 +43,32 @@
 			"controls": {
 				"grapple": {
 					"hook": "Hak",
-					"hook_desc": "Rzuć hak, aby huśtać się do przodu",
+					"hook_desc": "Wystrzel hak i przyciągnij się do wybranego miejsca",
 					"dash": "Szybki skok",
-					"dash_desc": "Wykonaj szybki skok w kierunku, w którym patrzysz"
+					"dash_desc": "Wykonaj szybki skok w kierunku ruchu"
 				},
 				"pickaxe": {
 					"swing": "Cios",
-					"swing_desc": "Wykonaj potężny cios kilofem",
+					"swing_desc": "Uderz kilofem, aby kopać i zadawać obrażenia wrogom",
 					"throw": "Rzuć",
-					"throw_desc": "Rzuć kilof, aby dotrzeć do odległych minerałów"
+					"throw_desc": "Rzuć kilof jak bumerang, aby trafić odległe cele"
 				},
 				"dynamite": {
 					"throw": "Rzuć",
-					"throw_desc": "Rzuć dynamit na odległość",
+					"throw_desc": "Rzuć laskę dynamitu, która wybuchnie po krótkim opóźnieniu",
 					"detonate": "Detonuj",
-					"detonate_desc": "Zdetonuj umieszczony dynamit"
+					"detonate_desc": "Wywołaj eksplozję rzuconego dynamitu"
 				}
 			},
 			"descriptions": {
-				"dynamite": "Królowa wszystkich wybuchów! Chcesz zrobić przejście? Wysadź wszystko i zostań szefem kopalni!",
+				"dynamite": "Królowa wszystkich wybuchów! Chcesz zrobić przejście? Wysadź wszystko w powietrze!",
 				"rocket": "Wystrzel rakietę, która wybucha przy pierwszym kontakcie! Nikt nie ucieknie!",
-				"magnetic": "Rzuć bombę magnetyczną, która przyciąga wszystko wokół... podziemna impreza!",
-				"grapple": "Za krótkie ręce? Luz! Hak cię zabierze tam, gdzie krecie serce zapragnie!",
-				"jetpack": "Załóż plecak odrzutowy i leć jak superkret w chmurach!",
+				"magnetic": "Rzuć bombę magnetyczną, która przyciąga każdy minerał i obiekt w pobliżu... to magnetyczna impreza!",
+				"grapple": "Jeśli masz za krótkie ręce, złap hak - zabierze cię tam, gdzie zapragnie krecie serce!",
+				"jetpack": "Załóż plecak odrzutowy i leć jak superkret przez chmury!",
 				"pickaxe": "Najlepszy kumpel kreta. Opanuj kilof i rządź pod ziemią!",
 				"shovel": "Najbardziej oczywiste narzędzie do kopania... i idealne do stukania kretów po głowie!",
-				"drill": "Moc kopania na maxa, ale w pojedynku delikatny – używaj z głową!"
+				"drill": "Moc kopania na maksa, ale w walce... uważaj na plecy!"
 			},
 			"stats": {
 				"explosive": "Wybuchowy",
@@ -83,12 +85,13 @@
 		},
 		"start": {
 			"play": "Graj",
-			"sandbox": "Piaskownica",
+			"sandbox": "Tryb swobodny",
 			"settings": "Ustawienia",
 			"how_to_play": "Jak grać",
-			"exit": "Wyjdź",
+			"credits": "Autorzy",
+			"exit": "Wyjście",
 			"testing_state": "Tryb testowy",
-			"editor_state": "Tryb edytora",
+			"editor_state": "Edytor",
 			"connection_lost": "Połączenie utracone",
 			"error": "Błąd",
 			"feedback_prompt": "Czy chcesz przekazać opinię?",
@@ -118,16 +121,16 @@
 			"table_header": "\tŚrednia\t\t1% niski",
 			"tips": {
 				"deposit_stations": "Stacje depozytowe to skarbiec kreta – tu trafia cały łup!",
-				"global_warming": "Zmiany klimatu sprawiają, że kopalnie są nieprzewidywalne – eksplozje i chaos gwarantowane!",
-				"moles_competitive": "Krety nigdy się nie dzielą – pod ziemią każdy gra na siebie!",
-				"moles_digging": "Krety potrafią wykopać nawet 5,5 metra na godzinę – prawdziwe koparki!",
-				"moles_insectivores": "Krety jedzą 70–100% swojej wagi dziennie – zawsze głodne!",
-				"moles_miners": "Z hakiem i dynamitem krety są postrachem kopalni!",
-				"moles_mystery": "Kretowa obsesja na punkcie minerałów to wieczna zagadka – może wiedzą coś, czego my nie wiemy?",
-				"moles_pets": "Choć słodkie, krety nie nadają się na zwierzaki – za bardzo dzikie!",
-				"moles_stress": "Krety łatwo się stresują – dlatego kopią na sprinty!",
-				"moles_underground": "Pod ziemią to krew, pot i łzy – życie kreta to hardcore!",
-				"power_ups": "Power-upy są jak Kinder-niespodzianki pod ziemią – nigdy nie wiesz, co wypadnie!",
+				"global_warming": "Zmiany klimatu sprawiają, że niestabilne minerały mogą wybuchnąć – wtedy w kopalniach panuje chaos!",
+				"moles_competitive": "Krety są super konkurencyjne – dzielenie się nie jest ich mocną stroną. Każdy to łowca skarbów!",
+				"moles_digging": "Krety potrafią wykopać 5,5 metra na godzinę! To prawdziwe koparki!",
+				"moles_insectivores": "Krety jedzą więcej robaków i owadów niż ważą – nigdy nie są nasycone!",
+				"moles_miners": "Z hakiem i trochą dynamitu kret staje się maszyną do kopania – nie lekceważ ich!",
+				"moles_mystery": "Dlaczego krety kochają minerały? To zagadka... kto to wie?",
+				"moles_pets": "Choć wyglądają słodko, krety nie są zwierzętami domowymi – są za bardzo dzikie!",
+				"moles_stress": "Krety są super wrażliwe na stres, więc potrzebują dużo przerw podczas kopania!",
+				"moles_underground": "Głęboko pod ziemią krety przeżywają przygody pełne wyzwań i skarbów!",
+				"power_ups": "Power-upy są ukryte w geodach pod ziemią – prawdziwe polowanie na skarby!",
 				"title": "Wskazówki"
 			},
 			"cpu_update": "Aktualizacja CPU",
@@ -213,7 +216,9 @@
 			"fullscreen": "Pełny ekran",
 			"resolution": "Rozdzielczość",
 			"moss_quality": "Jakość mchu",
-			"title": "Ustawienia"
+			"title": "Ustawienia",
+			"off": "Wyłączone",
+			"on": "Włączone"
 		},
 		"controls": {
 			"instructions": "Instrukcje",
@@ -241,7 +246,6 @@
 		},
 		"quickplay": {
 			"title": "Szybka gra",
-			"back": "Wstecz",
 			"find_match": "Znajdź mecz",
 			"stop_searching": "Przestań szukać",
 			"auto_requeue": "Automatyczne ponowne dołączenie",
@@ -253,64 +257,63 @@
 			"game_modes": {
 				"brawl": {
 					"title": "Bójka",
-					"description": "4 graczy, wszyscy gotowi do walki!"
+					"description": "4 GRACZY, WSZYSCY PRZECIW WSZYSTKIM"
 				},
 				"mayhem": {
 					"title": "Totalny chaos",
-					"description": "8 graczy, tylko jeden zwycięzca!"
+					"description": "8 GRACZY, WSZYSCY PRZECIW WSZYSTKIM"
 				},
 				"armageddon": {
 					"title": "Armagedon",
-					"description": "Drużyny 4v4, kto zdominuje?"
+					"description": "DRUŻYNY 4V4"
 				},
 				"war": {
 					"title": "Wojna kretów",
-					"description": "Drużyny 2v2v2v2, kompletny chaos!"
+					"description": "DRUŻYNY 2V2V2V2"
 				}
 			}
 		},
 		"post_match": {
 			"title": "Tabela wyników",
-			"back": "Wstecz",
 			"scoreboard": {
 				"name": "Nazwa",
 				"score": "Wynik",
 				"inventory": "Ekwipunek",
-				"eliminations": "Kills",
-				"defeats": "Deaths",
+				"eliminations": "Eliminacje",
+				"defeats": "Porażki",
 				"disabled": "Wyłączone"
 			},
 			"victory": "Zwycięstwo",
 			"defeat": "Porażka"
 		},
 		"game": {
-			"deposit_minerals": "Złóż teraz!",
+			"deposit_minerals": "Złóż",
 			"minerals": "Minerały",
 			"depositing": "Składanie...",
 			"station_contested": "Stacja pod atakiem!",
-			"collect_minerals_to_deposit": "Zbierz minerały do depozytu!",
-			"nuclear_bomb_picked_up": "Bomba atomowa podniesiona! Teraz będzie poważnie!",
-			"drill_rocket_launcher_picked_up": "Wyrzutnia rakiet wiertniczych podniesiona! Przygotuj się na zniszczenie!",
-			"mineral_magnet_picked_up": "Magnes minerałów podniesiony! Wszystko leci do ciebie!",
-			"hotspot_spawned": "Gorący punkt się pojawił! Do ataku!",
+			"collect_minerals_to_deposit": "Zbierz minerały do depozytu",
+			"nuclear_bomb_picked_up": "Bomba atomowa! Uważaj!",
+			"drill_rocket_launcher_picked_up": "Wyrzutnia rakiet wiertniczych! Do dzieła!",
+			"mineral_magnet_picked_up": "Magnes minerałów! Przyciągnij wszystko!",
+			"hotspot_spawned": "Pojawił się gorący punkt!",
 			"powerup_pickup": ":",
 			"fps": "FPS",
 			"protocol": "Protokół",
-			"you_are_dead": "Stałeś się krecim mięsem!",
+			"you_are_dead": "Jesteś martwy!",
 			"respawning_in": "Odradzanie się za",
 			"loading": "Ładowanie...",
 			"tips": {
-				"moles_insectivores": "Krety jedzą 70-100% swojej wagi każdego dnia - zawsze głodne!",
-				"moles_digging": "Krety mogą kopać do 5,5 metra na godzinę - prawdziwe maszyny do kopania!",
-				"moles_pets": "Choć słodkie, krety nie są zwierzętami domowymi - za dzikie!",
-				"moles_miners": "Z hakiem i trochą dynamitu krety stają się postrachem kopalni!",
-				"moles_underground": "Pod ziemią to krew, pot i łzy - życie kreta jest ciężkie, kolego!",
-				"power_ups": "Power-upy to podziemne niespodzianki - nigdy nie wiesz, co znajdziesz!",
-				"deposit_stations": "Stacje depozytowe to skarbce kretów - tu idzie cały łup!",
-				"moles_competitive": "Krety nigdy się nie dzielą - pod ziemią każdy dla siebie!",
-				"global_warming": "Zmiany klimatyczne sprawiają, że kopalnie są nieprzewidywalne - eksplozje i chaos gwarantowane!",
-				"moles_stress": "Krety są wrażliwe na stres - dlatego kopią w krótkich wybuchach!",
-				"moles_mystery": "Obsesja kretów na punkcie minerałów pozostaje wieczną zagadką - co wiedzą, czego my nie wiemy?"
+				"moles_insectivores": "Krety są owadożerne, jedzą 70-100% swojej wagi w robakach, larwach i owadach każdego dnia - nigdy nie są nasycone!",
+				"moles_digging": "Krety potrafią wykopać do 5,5 metra w jedną godzinę - to żywe koparki!",
+				"moles_pets": "Niestety, choć wyglądają uroczo, krety nie nadają się na zwierzęta domowe - są za bardzo dzikie!",
+				"moles_miners": "Z hakiem i paroma laskami dynamitu krety stają się zabójczymi górnikami - bardziej niebezpieczni niż jakikolwiek profesjonalista!",
+				"moles_underground": "Głęboko pod ziemią krety żyją głównie krwią, potem i łzami swoich wrogów - to surowy świat tam na dole!",
+				"power_ups": "Power-upy, które dają kretom różne wzmocnienia, można znaleźć pod ziemią w geodach - jak polowanie na skarby!",
+				"deposit_stations": "Stacje depozytowe służą do przechowywania wszystkich minerałów zebranych przez krety - jak skrzynia ze skarbami!",
+				"moles_competitive": "Ze względu na konkurencyjną naturę kretów, mają trudności z dzieleniem się z innymi - to mali chciwi łowcy skarbów!",
+				"global_warming": "Ze względu na zmiany klimatu niestabilne złoża minerałów mogą wybuchnąć i wygenerować bąbel wysokiej gęstości minerałów - chaos pod ziemią!",
+				"moles_stress": "Krety to zwierzęta wrażliwe na stres, dlatego sesje kopania odbywają się w krótkich odstępach - potrzebują przerw!",
+				"moles_mystery": "Pragnienie kretów do minerałów zawsze było jedną z największych zagadek świata - co ukrywają?"
 			},
 			"waiting_for_players": "Oczekiwanie na graczy...",
 			"bank": "Bank",
@@ -322,15 +325,16 @@
 			"invalid_state": "Nieprawidłowy stan"
 		},
 		"tutorial": {
+			"play_tutorial": "GRAJ W SAMOUCZEK",
 			"title": "Samouczek:",
 			"objective": {
-				"mine_minerals": "Wydobywaj minerały swoim kilofem!",
-				"mine_minerals_with_pickaxe": "Wydobywaj minerały swoim kilofem!",
+				"mine_minerals": "Wydobywaj minerały swoim kilofem jak profesjonalny kret!",
+				"mine_minerals_with_pickaxe": "Wydobywaj minerały swoim kilofem jak profesjonalny kret!",
 				"pick_up_shards": "Zbierz odłamki z wybuchniętych minerałów.",
 				"switch_to_bomb": "Przełącz na bombę za pomocą:",
-				"use_grappling_hook": "Użyj swojego haka!",
-				"use_scanner": "Użyj swojego skanera!",
-				"deposit_minerals": "Złóż swoje minerały w stacji depozytowej!"
+				"use_grappling_hook": "Użyj swojego haka",
+				"use_scanner": "Użyj swojego skanera",
+				"deposit_minerals": "Złóż swoje skarby w stacji depozytowej!"
 			},
 			"task": {
 				"mine_minerals": "Wydobywanie minerałów",
@@ -339,10 +343,14 @@
 				"use_scanner": "Używanie skanera",
 				"deposit_minerals": "Złożenie minerałów"
 			}
+		},
+		"credits": {
+			"title": "Autorzy",
+			"developers": "DEVELOPERZY",
+			"audio": "DŹWIĘK",
+			"music": "MUZYKA",
+			"marketing": "MARKETING",
+			"special_thanks": "SPECJALNE PODZIĘKOWANIA"
 		}
-	},
-	"confirmation": {
-		"yes": "Tak",
-		"no": "Nie"
 	}
 }

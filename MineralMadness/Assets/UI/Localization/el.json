@@ -27,7 +27,9 @@
 			"windowed": "ΠΑΡΑΘΥΡΟ",
 			"fullscreen": "ΠΛΗΡΗΣ ΟΘΟΝΗ",
 			"resolution": "ΑΝΑΛΥΣΗ",
-			"loading": "ΦΟΡΤΩΣΗ..."
+			"loading": "ΦΟΡΤΩΣΗ...",
+			"yes": "ΝΑΙ",
+			"no": "ΟΧΙ"
 		},
 		"tools": {
 			"dynamite": "Δυναμίτης",
@@ -82,17 +84,18 @@
 			}
 		},
 		"start": {
-			"play": "Παίξε",
-			"sandbox": "Κουτί άμμου",
+			"play": "Παίξιμο",
+			"sandbox": "Χώρος δοκιμών",
 			"settings": "Ρυθμίσεις",
-			"how_to_play": "Πώς να παίξεις",
+			"how_to_play": "Πώς να παίξετε",
+			"credits": "Ευχαριστίες",
 			"exit": "Έξοδος",
-			"testing_state": "Κατάσταση δοκιμής",
-			"editor_state": "Κατάσταση επεξεργαστή",
+			"testing_state": "Λειτουργία δοκιμών",
+			"editor_state": "Επεξεργαστής",
 			"connection_lost": "Η σύνδεση χάθηκε",
 			"error": "Σφάλμα",
-			"feedback_prompt": "Θέλεις να δώσεις ανατροφοδότηση;",
-			"tutorial_prompt": "Θέλεις να δεις το σεμινάριο;"
+			"feedback_prompt": "Θέλετε να δώσετε ανατροφοδότηση;",
+			"tutorial_prompt": "Θέλετε να δείτε το σεμινάριο;"
 		},
 		"play_mode": {
 			"title": "Τρόπος παιξίματος",
@@ -322,6 +325,7 @@
 			"invalid_state": "ΑΚΥΡΗ ΚΑΤΑΣΤΑΣΗ"
 		},
 		"tutorial": {
+			"play_tutorial": "ΠΑΙΞΙΜΟ ΕΚΜΑΘΗΣΗΣ",
 			"title": "Εκμάθηση:",
 			"objective": {
 				"mine_minerals": "Σκάψε ορυκτά με την αξίνα σου σαν επαγγελματίας τυφλοπόντικας!",
@@ -339,10 +343,14 @@
 				"use_scanner": "Χρήση σαρωτή",
 				"deposit_minerals": "Κατάθεση ορυκτών"
 			}
+		},
+		"credits": {
+			"title": "ΕΥΧΑΡΙΣΤΙΕΣ",
+			"developers": "ΑΝΑΠΤΥΚΤΕΣ",
+			"audio": "ΗΧΟΣ",
+			"music": "ΜΟΥΣΙΚΗ",
+			"marketing": "ΜΑΡΚΕΤΙΝΓΚ",
+			"special_thanks": "ΕΙΔΙΚΕΣ ΕΥΧΑΡΙΣΤΙΕΣ"
 		}
-	},
-	"confirmation": {
-		"yes": "Ναι",
-		"no": "Όχι"
 	}
 }

@@ -92,7 +92,7 @@ ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
   
 	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, Localization::getWString(L"ui.common.back"), 10.0f);
-	m_tutorialButton = std::make_unique<Button>(GridPosition(GRID_X::X8, GRID_Y::Y1, 250.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, Localization::getWString(L"PLAY TUTORIAL"), 10.0f);
+	m_tutorialButton = std::make_unique<Button>(GridPosition(GRID_X::X8, GRID_Y::Y1, 250.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, Localization::getWString(L"ui.tutorial.play_tutorial"), 10.0f);
 
 	m_backgroundBoxInfo = std::make_unique<PlainSquare>(GridPosition(GRID_X::X1, GRID_Y::Y11, 500.0f, 600.0f, GRID_POSITION_TYPE::CENTER));
 	m_backgroundBoxInfo->setColor(0x374e4a);

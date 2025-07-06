@@ -27,7 +27,9 @@
 			"windowed": "창 모드",
 			"fullscreen": "전체 화면",
 			"resolution": "해상도",
-			"loading": "로딩 중..."
+			"loading": "로딩 중...",
+			"yes": "예",
+			"no": "아니오"
 		},
 		"tools": {
 			"dynamite": "다이너마이트",
@@ -41,32 +43,32 @@
 			"controls": {
 				"grapple": {
 					"hook": "훅",
-					"hook_desc": "앞으로 스윙하기 위해 훅을 던지세요",
+					"hook_desc": "그래플링 훅을 발사하여 목표 지점으로 이동하세요",
 					"dash": "대시",
-					"dash_desc": "보는 방향으로 빠른 대시를 수행하세요"
+					"dash_desc": "이동 방향으로 빠른 대시를 수행하세요"
 				},
 				"pickaxe": {
 					"swing": "휘두르기",
-					"swing_desc": "곡괭이로 강력한 공격을 수행하세요",
+					"swing_desc": "곡괭이로 공격하여 땅을 파고 적에게 피해를 주세요",
 					"throw": "던지기",
-					"throw_desc": "멀리 있는 광물에 도달하기 위해 곡괭이를 던지세요"
+					"throw_desc": "부메랑처럼 곡괭이를 던져서 멀리 있는 목표를 맞추세요"
 				},
 				"dynamite": {
 					"throw": "던지기",
-					"throw_desc": "멀리 다이너마이트를 던지세요",
+					"throw_desc": "짧은 지연 후 폭발하는 다이너마이트를 던지세요",
 					"detonate": "폭발",
-					"detonate_desc": "배치된 다이너마이트를 폭발시키세요"
+					"detonate_desc": "던진 다이너마이트를 폭발시키세요"
 				}
 			},
 			"descriptions": {
-				"dynamite": "폭발물의 여왕! 길을 뚫고 싶어? 다 날려버리고 광산의 주인이 되자!",
+				"dynamite": "폭발물의 여왕! 길을 뚫고 싶어? 모든 걸 하늘로 날려버리고 광산의 주인이 되자!",
 				"rocket": "로켓을 쏘면 맞는 순간 대폭발! 아무도 못 도망가!",
-				"magnetic": "자석 폭탄을 던져서 주변을 싹 끌어모아… 지하 파티 시작!",
-				"grapple": "팔이 짧아도 걱정 마! 그랩으로 두더지 마음대로 어디든 날아가자!",
-				"jetpack": "제트팩을 메고 슈퍼 두더지처럼 하늘을 날아봐!",
-				"pickaxe": "두더지의 진정한 친구. 곡괭이 마스터하면 땅속의 왕!",
-				"shovel": "땅을 파는 데 최고! 그리고 라이벌 머리 콩 때리기에도 딱!",
-				"drill": "엄청난 굴착력, 하지만 1:1 싸움엔 약해―센스 있게 써야 해!"
+				"magnetic": "자석 폭탄을 던져서 주변의 모든 광물과 물체를 끌어모아… 진짜 자석 파티!",
+				"grapple": "팔이 짧아도 걱정 마! 그래플링 훅을 잡고 두더지 마음대로 어디든 날아가자!",
+				"jetpack": "제트팩을 메고 슈퍼 두더지처럼 구름 사이를 날아봐!",
+				"pickaxe": "두더지의 진정한 친구. 곡괭이 마스터하면 지하의 왕!",
+				"shovel": "땅을 파는 데 최고의 도구… 그리고 라이벌 두더지 머리 콩 때리기에도 딱!",
+				"drill": "최대 굴착력, 하지만 싸움에서는 조심해야 해―뒤를 잘 봐야 해!"
 			},
 			"stats": {
 				"explosive": "폭발성",
@@ -86,9 +88,10 @@
 			"sandbox": "샌드박스",
 			"settings": "설정",
 			"how_to_play": "게임 방법",
+			"credits": "크레딧",
 			"exit": "종료",
 			"testing_state": "테스트 모드",
-			"editor_state": "에디터 모드",
+			"editor_state": "에디터",
 			"connection_lost": "연결이 끊어졌습니다",
 			"error": "오류",
 			"feedback_prompt": "피드백을 제공하시겠습니까?",
@@ -117,17 +120,17 @@
 			"show_graph": "그래프 표시",
 			"table_header": "\t평균\t\t1% 낮음",
 			"tips": {
-				"deposit_stations": "보관소는 두더지의 보물상자―전리품은 전부 여기로!",
-				"global_warming": "지구 온난화로 광산은 예측 불가―폭발과 카오스가 기다린다!",
-				"moles_competitive": "두더지는 절대 안 나눠―땅속은 각자도생!",
-				"moles_digging": "두더지는 한 시간에 5.5미터도 판다―진짜 굴착 머신!",
-				"moles_insectivores": "두더지는 매일 체중의 70~100%를 먹는다―항상 배고픔!",
-				"moles_miners": "그랩과 다이너마이트만 있으면 두더지는 광산의 악몽!",
-				"moles_mystery": "두더지의 광물 사랑은 영원한 미스터리―뭔가 아는 게 있을지도?",
-				"moles_pets": "귀여워 보여도 두더지는 애완동물로 부적합―너무 야생적!",
-				"moles_stress": "두더지는 스트레스에 약하다―그래서 한 번에 몰아서 판다!",
-				"moles_underground": "지하 세계는 피, 땀, 눈물―두더지 인생은 서바이벌!",
-				"power_ups": "파워업은 지하의 킨더 서프라이즈―뭐가 나올지 모른다!",
+				"deposit_stations": "보관소는 두더지의 비밀 보물 금고―진짜 지하 전리품!",
+				"global_warming": "지구 온난화로 불안정한 광물이 폭발할 수 있어―그러면 광산은 카오스!",
+				"moles_competitive": "두더지는 엄청 경쟁적이야―나누는 건 안 해. 모두 보물 사냥꾼!",
+				"moles_digging": "두더지는 한 시간에 5.5미터도 판다! 자연의 굴착기!",
+				"moles_insectivores": "두더지는 체중보다 더 많은 벌레와 곤충을 먹어―절대 만족하지 않아!",
+				"moles_miners": "훅과 다이너마이트만 있으면 두더지는 광산 기계가 돼―절대 얕보지 마!",
+				"moles_mystery": "왜 두더지들이 광물을 좋아할까? 미스터리야… 누가 알겠어?",
+				"moles_pets": "귀여워 보여도 두더지는 애완동물이 아니야―너무 야생적이야!",
+				"moles_stress": "두더지는 스트레스에 엄청 민감해서 땅을 팔 때 휴식이 많이 필요해!",
+				"moles_underground": "깊은 지하에서 두더지들은 도전과 보물이 가득한 모험을 해!",
+				"power_ups": "파워업은 지하의 보석에 숨겨져 있어―진짜 보물 사냥!",
 				"title": "팁"
 			},
 			"cpu_update": "CPU 업데이트",
@@ -213,7 +216,9 @@
 			"fullscreen": "전체 화면",
 			"resolution": "해상도",
 			"moss_quality": "이끼 품질",
-			"title": "설정"
+			"title": "설정",
+			"off": "끄기",
+			"on": "켜기"
 		},
 		"controls": {
 			"instructions": "지시사항",
@@ -241,7 +246,6 @@
 		},
 		"quickplay": {
 			"title": "빠른 게임",
-			"back": "뒤로",
 			"find_match": "게임 찾기",
 			"stop_searching": "검색 중지",
 			"auto_requeue": "자동 재대기열",
@@ -253,25 +257,24 @@
 			"game_modes": {
 				"brawl": {
 					"title": "난투",
-					"description": "4명, 모두 전투 준비 완료!"
+					"description": "4명 자유 대전"
 				},
 				"mayhem": {
 					"title": "대혼돈",
-					"description": "8명, 승자는 단 한 명!"
+					"description": "8명 자유 대전"
 				},
 				"armageddon": {
 					"title": "아마겟돈",
-					"description": "4V4 팀, 누가 제패할까?"
+					"description": "4V4 팀"
 				},
 				"war": {
-					"title": "두더지 전쟁",
-					"description": "2V2V2V2 팀, 완전한 카오스!"
+					"title": "총력전",
+					"description": "2V2V2V2 팀"
 				}
 			}
 		},
 		"post_match": {
 			"title": "점수판",
-			"back": "뒤로",
 			"scoreboard": {
 				"name": "이름",
 				"score": "점수",
@@ -284,33 +287,33 @@
 			"defeat": "패배"
 		},
 		"game": {
-			"deposit_minerals": "지금 바로 보관!",
+			"deposit_minerals": "보관",
 			"minerals": "광물",
-			"depositing": "보관 중...",
+			"depositing": "보관 중",
 			"station_contested": "보관소가 공격받고 있다!",
-			"collect_minerals_to_deposit": "보관할 광물을 수집해라!",
-			"nuclear_bomb_picked_up": "핵폭탄을 획득했다! 이제 진짜다!",
-			"drill_rocket_launcher_picked_up": "드릴 로켓 발사기를 획득했다! 파괴 준비해라!",
-			"mineral_magnet_picked_up": "광물 자석을 획득했다! 다 여기로 온다!",
-			"hotspot_spawned": "핫스팟이 생성되었다! 돌격하자!",
+			"collect_minerals_to_deposit": "보관할 광물을 수집하세요!",
+			"nuclear_bomb_picked_up": "핵폭탄! 조심해!",
+			"drill_rocket_launcher_picked_up": "드릴 로켓 발사기! 가자!",
+			"mineral_magnet_picked_up": "광물 자석! 모든 걸 끌어모아!",
+			"hotspot_spawned": "핫스팟이 생성되었다!",
 			"powerup_pickup": ":",
 			"fps": "FPS",
 			"protocol": "프로토콜",
-			"you_are_dead": "두더지 고기덩이가 되었다!",
+			"you_are_dead": "죽었다!",
 			"respawning_in": "리스폰까지",
 			"loading": "로딩 중...",
 			"tips": {
-				"moles_insectivores": "두더지들은 매일 체중의 70-100%를 먹어 - 영원히 배고파!",
-				"moles_digging": "두더지들은 한 시간에 5.5미터까지 팔 수 있어 - 진짜 굴착 기계!",
-				"moles_pets": "귀여운 외모지만, 두더지는 애완동물로 키우면 안 돼 - 너무 야생적이야!",
-				"moles_miners": "훅과 다이너마이트로 두더지들은 광산의 공포가 된다!",
-				"moles_underground": "지하에서는 피와 땀과 눈물 - 두더지 인생은 힘들어!",
-				"power_ups": "파워업은 지하의 놀라움 - 뭐가 나올지 모른다!",
-				"deposit_stations": "보관소는 두더지의 보물상자 - 여기에 전리품을 모두 넣어라!",
-				"moles_competitive": "두더지들은 절대 공유하지 않아 - 지하에서는 각자 알아서!",
-				"global_warming": "지구 온난화로 광산이 예측 불가능해져 - 폭발과 카오스가 보장된다!",
-				"moles_stress": "두더지들은 스트레스에 약해 - 그래서 짧은 시간에 파고파고!",
-				"moles_mystery": "두더지들의 광물에 대한 집착은 영원한 미스터리 - 뭘 알고 있는 거지?"
+				"moles_insectivores": "두더지는 육식동물로, 매일 체중의 70-100%를 벌레, 애벌레, 곤충으로 먹어 - 절대 배부르지 않아!",
+				"moles_digging": "두더지는 한 시간에 5.5미터까지 팔 수 있어 - 살아있는 굴착기 같아!",
+				"moles_pets": "안타깝게도, 외모는 귀엽지만 두더지는 애완동물로 키우면 안 돼 - 너무 야생적이야!",
+				"moles_miners": "그래플링 훅과 다이너마이트 몇 개만 있으면 두더지는 치명적인 광부가 돼 - 어떤 전문가보다 위험해!",
+				"moles_underground": "깊은 지하에서 두더지들은 주로 적들의 피, 땀, 눈물로 살아 - 아래는 혹독한 세계야!",
+				"power_ups": "두더지에게 다양한 부스트를 주는 파워업은 지하의 보석에서 찾을 수 있어 - 보물 사냥 같아!",
+				"deposit_stations": "보관소는 두더지들이 수집한 모든 광물을 저장하는 데 사용돼 - 보물상자 같아!",
+				"moles_competitive": "두더지의 경쟁 본성 때문에 다른 이들과 나누는 게 어려워 - 작은 욕심쟁이 보물 사냥꾼 같아!",
+				"global_warming": "지구 온난화 때문에 불안정한 광물 퇴적물이 폭발하고 고밀도 광물 거품을 생성할 수 있어 - 지하 카오스!",
+				"moles_stress": "두더지는 스트레스에 민감한 동물이라서 광업 세션은 짧은 간격으로 해 - 휴식이 필요해!",
+				"moles_mystery": "두더지의 광물에 대한 욕망은 항상 세계의 가장 큰 미스터리 중 하나였어 - 뭘 숨기고 있는 거지?"
 			},
 			"waiting_for_players": "플레이어 대기 중...",
 			"bank": "은행",
@@ -322,15 +325,16 @@
 			"invalid_state": "잘못된 상태"
 		},
 		"tutorial": {
+			"play_tutorial": "튜토리얼 플레이",
 			"title": "튜토리얼:",
 			"objective": {
-				"mine_minerals": "곡괭이로 광물을 캐자!",
-				"mine_minerals_with_pickaxe": "곡괭이로 광물을 캐자!",
-				"pick_up_shards": "폭발한 광물의 조각을 주워라.",
+				"mine_minerals": "전문 두더지처럼 곡괭이로 광물을 캐세요!",
+				"mine_minerals_with_pickaxe": "전문 두더지처럼 곡괭이로 광물을 캐세요!",
+				"pick_up_shards": "폭발한 광물의 조각을 주우세요.",
 				"switch_to_bomb": "폭탄으로 전환:",
-				"use_grappling_hook": "그래플링 훅을 사용해라!",
-				"use_scanner": "스캐너를 사용해라!",
-				"deposit_minerals": "광물을 보관소에 보관하자!"
+				"use_grappling_hook": "그래플링 훅을 사용하세요",
+				"use_scanner": "스캐너를 사용하세요",
+				"deposit_minerals": "보물을 보관소에 보관하세요!"
 			},
 			"task": {
 				"mine_minerals": "광물 캐기",
@@ -339,10 +343,14 @@
 				"use_scanner": "스캐너 사용",
 				"deposit_minerals": "광물 보관"
 			}
+		},
+		"credits": {
+			"title": "크레딧",
+			"developers": "개발자",
+			"audio": "오디오",
+			"music": "음악",
+			"marketing": "마케팅",
+			"special_thanks": "특별 감사"
 		}
-	},
-	"confirmation": {
-		"yes": "예",
-		"no": "아니오"
 	}
 }

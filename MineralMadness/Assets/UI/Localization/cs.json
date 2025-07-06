@@ -83,16 +83,17 @@
 		},
 		"start": {
 			"play": "Hrát",
-			"sandbox": "Písková aréna",
+			"sandbox": "Pískoviště",
 			"settings": "Nastavení",
 			"how_to_play": "Jak hrát",
+			"credits": "Tvůrci",
 			"exit": "Ukončit",
 			"testing_state": "Testovací režim",
-			"editor_state": "Režim editoru",
-			"connection_lost": "Spojení ztraceno",
+			"editor_state": "Editor",
+			"connection_lost": "Připojení ztraceno",
 			"error": "Chyba",
-			"feedback_prompt": "Chtěli byste poskytnout zpětnou vazbu?",
-			"tutorial_prompt": "Chtěli byste vidět tutoriál?"
+			"feedback_prompt": "Chcete poskytnout zpětnou vazbu?",
+			"tutorial_prompt": "Chcete vidět návod?"
 		},
 		"play_mode": {
 			"title": "Herní režim",
@@ -339,6 +340,14 @@
 				"use_scanner": "Použít skener",
 				"deposit_minerals": "Uložit minerály"
 			}
+		},
+		"credits": {
+			"title": "TVŮRCI",
+			"developers": "VÝVOJÁŘI",
+			"audio": "ZVUK",
+			"music": "HUDEBA",
+			"marketing": "MARKETING",
+			"special_thanks": "ZVLÁŠTNÍ PODĚKOVÁNÍ"
 		}
 	},
 	"confirmation": {

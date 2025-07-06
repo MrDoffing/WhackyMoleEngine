@@ -27,7 +27,9 @@
 			"windowed": "Em janela",
 			"fullscreen": "Ecrã completo",
 			"resolution": "Resolução",
-			"loading": "A carregar..."
+			"loading": "A carregar...",
+			"yes": "Sim",
+			"no": "Não"
 		},
 		"tools": {
 			"dynamite": "Dinamite",
@@ -86,6 +88,7 @@
 			"sandbox": "Caixa de areia",
 			"settings": "Definições",
 			"how_to_play": "Como jogar",
+			"credits": "Créditos",
 			"exit": "Sair",
 			"testing_state": "Modo de teste",
 			"editor_state": "Modo editor",
@@ -213,7 +216,9 @@
 			"fullscreen": "Ecrã completo",
 			"resolution": "Resolução",
 			"moss_quality": "Qualidade do musgo",
-			"title": "Definições"
+			"title": "Definições",
+			"off": "Desligado",
+			"on": "Ligado"
 		},
 		"controls": {
 			"instructions": "Instruções",
@@ -241,7 +246,6 @@
 		},
 		"quickplay": {
 			"title": "Jogo rápido",
-			"back": "Voltar",
 			"find_match": "Encontrar partida",
 			"stop_searching": "Parar pesquisa",
 			"auto_requeue": "Reentrar automaticamente",
@@ -253,64 +257,63 @@
 			"game_modes": {
 				"brawl": {
 					"title": "Luta",
-					"description": "4 jogadores, todos prontos para a luta!"
+					"description": "4 JOGADORES, TODOS CONTRA TODOS"
 				},
 				"mayhem": {
 					"title": "Caos total",
-					"description": "8 jogadores, apenas um vencedor!"
+					"description": "8 JOGADORES, TODOS CONTRA TODOS"
 				},
 				"armageddon": {
 					"title": "Armagedão",
-					"description": "Equipas 4v4, quem domina?"
+					"description": "EQUIPAS 4V4"
 				},
 				"war": {
-					"title": "Guerra das toupeiras",
-					"description": "Equipas 2v2v2v2, caos completo!"
+					"title": "Guerra total",
+					"description": "EQUIPAS 2V2V2V2"
 				}
 			}
 		},
 		"post_match": {
 			"title": "Tabela de pontuação",
-			"back": "Voltar",
 			"scoreboard": {
 				"name": "Nome",
 				"score": "Pontuação",
 				"inventory": "Inventário",
-				"eliminations": "Kills",
-				"defeats": "Deaths",
+				"eliminations": "Eliminações",
+				"defeats": "Derrotas",
 				"disabled": "Desativado"
 			},
 			"victory": "Vitória",
 			"defeat": "Derrota"
 		},
 		"game": {
-			"deposit_minerals": "Depositar agora!",
+			"deposit_minerals": "Depositar",
 			"minerals": "Minerais",
-			"depositing": "A depositar...",
+			"depositing": "A depositar",
 			"station_contested": "Estação sob ataque!",
-			"collect_minerals_to_deposit": "Recolhe minerais para depositar!",
-			"nuclear_bomb_picked_up": "Bomba nuclear apanhada! Agora é sério!",
-			"drill_rocket_launcher_picked_up": "Lançador de foguetes de broca apanhado! Prepara-te para a destruição!",
-			"mineral_magnet_picked_up": "Ímã mineral apanhado! Tudo vem para ti!",
-			"hotspot_spawned": "Ponto quente apareceu! Ao ataque!",
+			"collect_minerals_to_deposit": "Recolhe minerais para depositar",
+			"nuclear_bomb_picked_up": "Bomba nuclear! Cuidado!",
+			"drill_rocket_launcher_picked_up": "Lançador de foguetes de broca! Vamos lá!",
+			"mineral_magnet_picked_up": "Ímã mineral! Atrai tudo!",
+			"hotspot_spawned": "Apareceu um ponto quente!",
 			"powerup_pickup": ":",
 			"fps": "FPS",
 			"protocol": "Protocolo",
-			"you_are_dead": "Viraste carne de toupeira!",
+			"you_are_dead": "Estás morto!",
 			"respawning_in": "A renascer em",
 			"loading": "A carregar...",
 			"tips": {
-				"moles_insectivores": "As toupeiras comem 70-100% do seu peso corporal por dia - sempre famintas!",
-				"moles_digging": "As toupeiras podem cavar até 5,5 metros por hora - verdadeiras máquinas de escavação!",
-				"moles_pets": "Por mais fofas que sejam, as toupeiras não devem ser mantidas como animais de estimação - muito selvagens!",
-				"moles_miners": "Com um gancho e um pouco de dinamite, as toupeiras tornam-se o terror da mina!",
-				"moles_underground": "No subsolo é sangue, suor e lágrimas - a vida da toupeira é dura, amigo!",
-				"power_ups": "Os power-ups são surpresas subterrâneas - nunca sabes o que vais encontrar!",
-				"deposit_stations": "As estações de depósito são os baús de tesouro das toupeiras - aqui vai todo o saque!",
-				"moles_competitive": "As toupeiras nunca partilham - no subsolo é cada um por si!",
-				"global_warming": "As alterações climáticas tornam as minas imprevisíveis - explosões e caos garantidos!",
-				"moles_stress": "As toupeiras são sensíveis ao stress - por isso elas cavam em explosões curtas!",
-				"moles_mystery": "A obsessão das toupeiras por minerais permanece um mistério eterno - o que é que elas sabem que nós não sabemos?"
+				"moles_insectivores": "As toupeiras são insetívoras, comendo 70-100% do seu peso em minhocas, larvas e insetos por dia - nunca estão satisfeitas!",
+				"moles_digging": "As toupeiras podem cavar até 5,5 metros por hora - são como escavadoras vivas!",
+				"moles_pets": "Infelizmente, apesar de adoráveis na aparência, as toupeiras não devem ser mantidas como animais de estimação - são demasiado selvagens!",
+				"moles_miners": "Com um gancho e algumas dinamites, as toupeiras tornam-se mineiros mortais - mais perigosas que qualquer profissional!",
+				"moles_underground": "No subsolo, as toupeiras vivem principalmente de sangue, suor e lágrimas dos seus inimigos - é um mundo duro lá em baixo!",
+				"power_ups": "Power-ups que dão às toupeiras vários impulsos podem ser encontrados no subsolo em geodos - como uma caça ao tesouro!",
+				"deposit_stations": "As estações de depósito são usadas para armazenar todos os minerais recolhidos pelas toupeiras - como um baú de tesouro!",
+				"moles_competitive": "Devido à natureza competitiva das toupeiras, têm dificuldade em partilhar com outros - são como pequenos caçadores de tesouro gananciosos!",
+				"global_warming": "Devido ao aquecimento global, depósitos de minerais instáveis podem explodir e gerar uma bolha de alta densidade de minerais - caos no subsolo!",
+				"moles_stress": "As toupeiras são animais sensíveis ao stress, por isso as sessões de mineração são feitas em intervalos curtos - precisam de pausas!",
+				"moles_mystery": "O desejo das toupeiras por minerais sempre foi um dos maiores mistérios do mundo - o que é que elas estão a esconder?"
 			},
 			"waiting_for_players": "À espera de jogadores...",
 			"bank": "Banco",
@@ -322,15 +325,16 @@
 			"invalid_state": "Estado inválido"
 		},
 		"tutorial": {
+			"play_tutorial": "JOGAR TUTORIAL",
 			"title": "Tutorial:",
 			"objective": {
-				"mine_minerals": "Extrai minerais com a picareta!",
-				"mine_minerals_with_pickaxe": "Extrai minerais com a picareta!",
+				"mine_minerals": "Extrai minerais usando a tua picareta como uma toupeira profissional!",
+				"mine_minerals_with_pickaxe": "Extrai minerais usando a tua picareta como uma toupeira profissional!",
 				"pick_up_shards": "Recolhe fragmentos de minerais explodidos.",
 				"switch_to_bomb": "Muda para bomba usando:",
-				"use_grappling_hook": "Usa o gancho!",
-				"use_scanner": "Usa o scanner!",
-				"deposit_minerals": "Deposita os teus minerais na estação de depósito!"
+				"use_grappling_hook": "Usa o teu gancho",
+				"use_scanner": "Usa o teu scanner",
+				"deposit_minerals": "Deposita os teus tesouros na estação de depósito!"
 			},
 			"task": {
 				"mine_minerals": "Extrair minerais",
@@ -339,10 +343,14 @@
 				"use_scanner": "Usar scanner",
 				"deposit_minerals": "Depositar minerais"
 			}
+		},
+		"credits": {
+			"title": "Créditos",
+			"developers": "Desenvolvedores",
+			"audio": "Áudio",
+			"music": "Música",
+			"marketing": "Marketing",
+			"special_thanks": "Agradecimentos especiais"
 		}
-	},
-	"confirmation": {
-		"yes": "Sim",
-		"no": "Não"
 	}
 }

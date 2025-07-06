@@ -20,6 +20,7 @@ void StartUIState::updateHover()
 		m_sandboxButton->setGamepadHover(false);
 		m_settingsButton->setGamepadHover(false);
 		m_controlsButton->setGamepadHover(false);
+		m_creditsButton->setGamepadHover(false);
 		m_exitButton->setGamepadHover(false);
 	}
 	else if (m_selectedButton == 1)
@@ -28,6 +29,7 @@ void StartUIState::updateHover()
 		m_sandboxButton->setGamepadHover(true);
 		m_settingsButton->setGamepadHover(false);
 		m_controlsButton->setGamepadHover(false);
+		m_creditsButton->setGamepadHover(false);
 		m_exitButton->setGamepadHover(false);
 	}
 	else if (m_selectedButton == 2)
@@ -36,6 +38,7 @@ void StartUIState::updateHover()
 		m_sandboxButton->setGamepadHover(false);
 		m_settingsButton->setGamepadHover(true);
 		m_controlsButton->setGamepadHover(false);
+		m_creditsButton->setGamepadHover(false);
 		m_exitButton->setGamepadHover(false);
 	}
 	else if (m_selectedButton == 3)
@@ -44,6 +47,7 @@ void StartUIState::updateHover()
 		m_sandboxButton->setGamepadHover(false);
 		m_settingsButton->setGamepadHover(false);
 		m_controlsButton->setGamepadHover(true);
+		m_creditsButton->setGamepadHover(false);
 		m_exitButton->setGamepadHover(false);
 	}
 	else if (m_selectedButton == 4)
@@ -52,6 +56,16 @@ void StartUIState::updateHover()
 		m_sandboxButton->setGamepadHover(false);
 		m_settingsButton->setGamepadHover(false);
 		m_controlsButton->setGamepadHover(false);
+		m_creditsButton->setGamepadHover(true);
+		m_exitButton->setGamepadHover(false);
+	}
+	else if (m_selectedButton == 5)
+	{
+		m_playButton->setGamepadHover(false);
+		m_sandboxButton->setGamepadHover(false);
+		m_settingsButton->setGamepadHover(false);
+		m_controlsButton->setGamepadHover(false);
+		m_creditsButton->setGamepadHover(false);
 		m_exitButton->setGamepadHover(true);
 	}
 }
@@ -121,7 +135,8 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_sandboxButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y12, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, Localization::getWString(L"ui.start.sandbox"), 10.0f);
 	m_settingsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y14, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, Localization::getWString(L"ui.start.settings"), 10.0f);
 	m_controlsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y16, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, Localization::getWString(L"ui.start.how_to_play"), 10.0f);
-	m_exitButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y18, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, Localization::getWString(L"ui.start.exit"), 10.0f);
+	m_creditsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y18, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, Localization::getWString(L"ui.start.credits"), 10.0f);
+	m_exitButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, Localization::getWString(L"ui.start.exit"), 10.0f);
 	//m_feedbackButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"FEEDBACK", 10.0f);
 
 	m_feedbackPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.start.feedback_prompt"));
@@ -176,7 +191,7 @@ void StartUIState::update(double dt)
 				updateHover();
 			}
 			if (GP::getInstance()->gamePadPressed(GamePadButton::D_DOWN)) {
-				m_selectedButton = min(m_selectedButton + 1, 4);
+				m_selectedButton = min(m_selectedButton + 1, 5);
 				updateHover();
 			}
 			if (GP::getInstance()->gamePadPressed(GamePadButton::D_UP)) {
@@ -190,6 +205,7 @@ void StartUIState::update(double dt)
 			m_sandboxButton->setGamepadHover(false);
 			m_settingsButton->setGamepadHover(false);
 			m_controlsButton->setGamepadHover(false);
+			m_creditsButton->setGamepadHover(false);
 			m_exitButton->setGamepadHover(false);
 		}
 
@@ -279,6 +295,22 @@ void StartUIState::update(double dt)
 			push<ControlsUIState>();
 		}
 
+		bool creditsButtonClicked = false;
+		if (Controls::usingGamePad() && m_selectedButton == 4)
+		{
+			if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+				m_creditsButton->setGamepadDown(true);
+			if (GP::getInstance()->gamePadReleased(GamePadButton::A))
+			{
+				m_creditsButton->setGamepadDown(false);
+				creditsButtonClicked = true;
+			}
+		}
+		if (m_creditsButton->checkMouseClick() || creditsButtonClicked)
+		{
+			push<CreditsUIState>();
+		}
+
 		/*if (m_feedbackButton->checkMouseClick())
 		{
 			ShellExecute(NULL, TEXT("open"), TEXT("https://forms.gle/1uMeBqQqf6uZNJTM7"), NULL, NULL, 0);
@@ -297,7 +329,7 @@ void StartUIState::update(double dt)
 #endif
 
 		bool exitButtonClicked = false;
-		if (Controls::usingGamePad() && m_selectedButton == 4)
+		if (Controls::usingGamePad() && m_selectedButton == 5)
 		{
 			if (GP::getInstance()->gamePadPressed(GamePadButton::A))
 				m_exitButton->setGamepadDown(true);
@@ -365,6 +397,7 @@ void StartUIState::drawUI()
 	m_sandboxButton->render();
 	m_settingsButton->render();
 	m_controlsButton->render();
+	m_creditsButton->render();
 	//m_feedbackButton->render();
 #if DEV_MODE
 	m_testingStateButton->render();
