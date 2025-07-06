@@ -6,32 +6,13 @@
 #include "Scene.h"
 #include "MeshRepository.h"
 
-void DepositStation::initSpotLights()
-{
-	for (size_t i = 0; i < 2; i++)
-	{
-		float3 pos = float3::Transform(float3(powf(-1, (float)i) * 0.1f, 0.53f, 0.f), getMatrix());
-		float3 dir = float3::TransformNormal(float3(powf(-1, (float)i), 1.f, 0.f), getRotationMatrix());
-
-		m_spotLight[i] = Spotlight(pos, 5, float3(1.f, 1.f, 0.75f), dir, DirectX::XM_PI / 5, 2);
-		m_spotLight[i].setLightCookie("mine-wagon.png");
-		m_spotLight[i].enableShadowMapping();
-		m_spotLight[i].setVolymetricLight(true);
-
-		m_spotLightMesh[i].setPosition(pos);
-		m_spotLightMesh[i].load("BankSpotlight.fbx");
-	}
-	updateSpotlightAnimationDirections();
-	updateSpotlightAnimationDirections();
-}
 
 void DepositStation::updateSpotLightsPosition()
 {
 	for (size_t i = 0; i < 2; i++)
 	{
 		float3 pos = float3::Transform(float3(powf(-1, (float)i) * 0.1f, 0.53f, 0.f), getMatrix());
-		m_spotLightMesh[i].setPosition(pos);
-		m_spotLight[i].setPosition(pos);
+		m_spotLights[i].setPosition(pos);
 	}
 }
 
@@ -120,36 +101,6 @@ int DepositStation::getStationId() const
 	return m_stationId;
 }
 
-void DepositStation::updateSpotlightAnimationDirections()
-{
-	float x[] = { RandomFloat(0.1f,1.f), RandomFloat(-1.f,-0.1f) };
-	for (size_t i = 0; i < 2; i++)
-	{
-		m_animationDirStart[i] = m_spotLight[i].getDirection();
-
-		float3 direction = float3(x[i], RandomFloat(-0.2f, 0.8f), RandomFloat(-0.7f, 0.7f));
-		direction = float3::TransformNormal(direction, getRotationMatrix());
-		m_animationDirEnd[i] = direction;
-	}
-}
-
-void DepositStation::updateSpotlights(double dt)
-{
-	m_animationTime += (float)dt;
-	const float phaseTime = 2.f;
-	if (m_animationTime > phaseTime)
-	{
-		m_animationTime -= phaseTime;
-		updateSpotlightAnimationDirections();
-	}
-	float inter = m_animationTime / phaseTime;
-	for (size_t i = 0; i < 2; i++)
-	{
-		float3 dir = Lerp(m_animationDirStart[i], m_animationDirEnd[i], inter);
-		m_spotLight[i].setDirection(dir);
-		m_spotLightMesh[i].lookTo(dir);
-	}
-}
 
 void DepositStation::updatePileAnimation(double dt)
 {
@@ -368,8 +319,7 @@ void DepositStation::_draw(const float4x4& matrix)
 
 		for (size_t i = 0; i < 2; i++)
 		{
-			m_spotLight[i].draw();
-			m_spotLightMesh[i].draw();
+			m_spotLights[i].draw(matrix);
 		}
 
 		// draw chain	
@@ -403,8 +353,6 @@ DepositStation::DepositStation() : GameObject(Identifier::GetClassID<DepositStat
 	m_depositAvailableSound.setSound("deposit_available");
 	m_depositCloseSound.setSound("depositClose");
 
-	m_animationTime = 0.f;
-
 	m_stationCapacity = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().pointsPerCart;
 
 	m_tutorialCart = Network::getInstance()->getLobbyManager().getType() == LobbyType::Tutorial;
@@ -425,7 +373,12 @@ void DepositStation::multicast_onMoveStation(const float3& position)
 	m_stationInventory = 0; // reset
 
 	setTargetPosition(position);
-	initSpotLights();
+
+	float2 animRange[2] = { float2(0.1f, 1.f), float2(-1.f, -0.1f) };
+	for (size_t i = 0; i < 2; i++)
+	{
+		m_spotLights[i].initSpotLight((float)i, animRange[i]);
+	}
 
 	MoveDepositStation ev;
 	ev.stationId = this->getStationId();
@@ -639,14 +592,13 @@ void DepositStation::_update(double dt)
 		}
 	}
 
-	// Update spotlight animation
-	updateSpotlights(dt);
-
 	// Update pile animation
 	updatePileAnimation(dt);
 
-	for (size_t i = 0; i < 2; i++)
-		m_spotLight[i].draw();
+	for (int i = 0; i < 2; i++)
+	{
+		m_spotLights[i].update(dt);
+	}
 
 	// Set Sticky Tag
 	if (m_active)
@@ -690,7 +642,11 @@ void DepositStation::multicast_init(const float& mapHeight, const int& stationId
 	UIevent.inactiveDuration = m_inactiveDuration;
 	UIevent.dispatch();
 
-	initSpotLights();
+	float2 animRange[2] = { float2(0.1f, 1.f), float2(-1.f, -0.1f) };
+	for (size_t i = 0; i < 2; i++)
+	{
+		m_spotLights[i].initSpotLight((float)i, animRange[i]);
+	}
 
 	// Set hitbox
 	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
