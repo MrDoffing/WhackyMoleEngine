@@ -86,8 +86,6 @@ void DepositStationSpotlight::draw(const float4x4& matrix)
 {
 	float3 position = getPosition();
 
-	ErrorLogger::log(std::to_string(m_currentMeshIndex));
-
 	m_spotLightMeshs[m_currentMeshIndex].setPosition(position);
 	m_spotLightMeshs[m_currentMeshIndex].draw();
 	m_spotLight.setPosition(position);
@@ -121,8 +119,8 @@ void DepositStationSpotlight::update(double dt)
 			}
 			else
 			{
-				m_spotLight.setColor(m_spotLightColors[0]);
-				m_currentMeshIndex = 0;
+				m_spotLight.setColor(m_spotLightColors[1]);
+				m_currentMeshIndex = 1;
 			}
 			m_blinkRed = !m_blinkRed;
 		}

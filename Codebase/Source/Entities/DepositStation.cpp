@@ -20,7 +20,6 @@ void DepositStation::initSpotLights()
 
 void DepositStation::updateSpotlights(double dt)
 {
-	int nrOfPlayersInRange = getNrOfPlayersInStationRange();
 	if (!m_active || m_animationState == Descending || m_animationState == Ascending)
 	{
 		for (int i = 0; i < 2; i++)
@@ -28,7 +27,7 @@ void DepositStation::updateSpotlights(double dt)
 			m_spotLights[i].setState(DepositStationSpotlight::SpotlightState::Inactive);
 		}
 	}
-	else if (m_depositing)
+	else if (isPlayerDepositing())
 	{
 		for (int i = 0; i < 2; i++)
 		{
@@ -127,6 +126,27 @@ int DepositStation::getNrOfPlayersInStationRange()
 		}
 	}
 	return playersInRange;
+}
+
+bool DepositStation::isPlayerDepositing()
+{
+	bool depositing = false;
+
+	const std::vector<std::shared_ptr<PlayerState>>& players = *getScene()->getGameObjects<PlayerState>();
+	std::vector<std::shared_ptr<PlayerState>> playersInRange;
+	for (auto player : players)
+	{
+		if (player->isInitialized()) {
+			float dist = DirectX::SimpleMath::Vector3::Distance(player->getPlayerObject()->getPosition(), this->getPosition());
+			if (dist < m_stationRadius && player->isAlive()) {
+				playersInRange.push_back(player);
+			}
+		}
+	}
+
+	depositing = playersInRange.size() == 1 && playersInRange[0]->getBagScore() > 0;
+
+	return depositing;
 }
 
 std::wstring DepositStation::getInventoryPercentage()
