@@ -1,10 +1,8 @@
 #pragma once
 #include "GameObject.h"
-#include "SpotLight.h"
-#include "DrawableMesh.h"
-#include "DrawableAnimation.h"
 #include "SoundEntity.h"
 #include "EventListener.h"
+#include "DepositStationSpotlight.h"
 
 class DepositStation : public GameObject , public EventListener
 {
@@ -51,11 +49,7 @@ private:
 		"depositing_mineral_4"
 	};
 
-	DrawableMesh m_spotLightMesh[2];
-	Spotlight m_spotLight[2]; 
-	float3 m_animationDirEnd[2];
-	float3 m_animationDirStart[2];
-	float m_animationTime;
+	DepositStationSpotlight m_spotLights[2];
 
 	float m_mapHeight = 0;	// Height of map. (mc.scale.y) Used for creating chain into ceiling
 
@@ -83,7 +77,7 @@ private:
 	float m_foamUpdateTickrate = 0.25f/4;
 	bool m_foamActive = false;
 
-	void updateSpotlightAnimationDirections();
+	void initSpotLights();
 	void updateSpotlights(double dt);
 	void updatePileAnimation(double dt);
 	void sendInteractUIEvent();
@@ -107,7 +101,6 @@ private:
 public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
-	void initSpotLights();
 	void updateSpotLightsPosition();
 	
 	bool getActive() const;
@@ -115,6 +108,8 @@ public:
 
 	//Return number of players and bots within deposit radius. Used by BotPlayer as well.
 	int getNrOfPlayersInStationRange();
+	// Return true if one player is within deposit radius and have minerals in bag.
+	bool isPlayerDepositing();
 	
 	std::wstring getInventoryPercentage();
 	void setTargetPosition(float3 target);
