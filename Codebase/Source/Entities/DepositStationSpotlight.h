@@ -18,10 +18,10 @@ public:
 private:
 	
 	const float3 m_spotLightColors[4] = {
-		float3(0.f, 0.f, 0.f),  // Off
-		float3(1.f, 1.f, 0.8f), // Yellow
-		float3(0.f, 0.8f, 0.f), // Green
-		float3(0.8f, 0.f, 0.f)  // Red
+		float3(0.0f, 0.0f, 0.0f), // Off
+		float3(1.0f, 1.0f, 0.8f), // Yellow
+		float3(0.3f, 1.0f, 0.3f), // Green
+		float3(0.8f, 0.0f, 0.0f)  // Red
 	};
 
 	const std::string m_spotLightMeshNames[4] = { 
