@@ -219,7 +219,7 @@
 			"on": "Bekapcsolva"
 		},
 		"controls": {
-			"instructions": "Utasítások",
+			"instructions": "Használd a csákányodat és a bombákat, hogy szétzúzd a sziklákat és begyűjtsd a kristályokat!\n\nA barlangok felfedezéséhez a főnököd adott neked egy kampót és egy szkennert—hatékonyság mindenek felett!\n\nTedd biztonságba a zsákmányt valamelyik kocsiba, amit a pályán találsz. A többi vakondnak rövid a karja, nem érik el!\n\nHa összefutsz egy másik vakonddal, dobd meg bombával, hogy elejtse a kristályait, vagy menj közel és csákányozd meg!\n\nFigyelj a power-upokra! El vannak rejtve a pályán, és komoly extrákat adnak.\n\nAz a vakond nyer, aki először elég kristályt lead—vagy akinek a legtöbb van, mikor lejár az idő! Áss okosan, sok szerencsét!",
 			"actions": "Műveletek",
 			"how_to_play": "Hogyan kell játszani",
 			"controls": "Irányítás",

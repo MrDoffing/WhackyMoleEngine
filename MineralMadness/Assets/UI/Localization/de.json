@@ -220,7 +220,7 @@
 			"on": "AN"
 		},
 		"controls": {
-			"instructions": "ANWEISUNGEN",
+			"instructions": "Benutze deine Spitzhacke und Bomben, um Felsen zu sprengen und Mineralien zu sammeln.\n\nDamit du die Höhlen besser erkunden kannst, hat dir dein Auftraggeber einen Enterhaken und einen Bodenscanner spendiert—Effizienz ist alles!\n\nVerstaue deine Schätze in einem der Karren, die auf der Karte verteilt sind. Die anderen Maulwürfe haben kurze Arme und kommen da nicht ran!\n\nTriffst du auf einen anderen Maulwurf, spreng ihn mit einer Bombe, damit er seine Mineralien verliert, oder geh nah ran und benutze die Spitzhacke!\n\nHalte Ausschau nach Power-ups! Sie sind überall versteckt und bringen dir coole Upgrades.\n\nDer erste Maulwurf, der genug Mineralien abliefert—oder am Ende die meisten hat—gewinnt! Grabe clever und viel Glück!",
 			"actions": "AKTIONEN",
 			"how_to_play": "SPIELANLEITUNG",
 			"controls": "STEUERUNG",

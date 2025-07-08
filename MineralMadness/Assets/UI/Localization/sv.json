@@ -220,7 +220,7 @@
 			"on": "PÅ"
 		},
 		"controls": {
-			"instructions": "INSTRUKTIONER",
+			"instructions": "Använd din hacka och bomber för att krossa sten och samla mineraler.\n\nFör att göra grottutforskningen enklare har din chef gett dig en grappler och en terrängscanner—effektivitet är allt!\n\nGöm dina mineraler i en av vagnarna som står utplacerade på kartan. Andra mullvadar har korta armar, så de når inte in!\n\nStöter du på en annan mullvad? Kasta en bomb så tappar de sina mineraler, eller gå nära och använd hackan!\n\nHåll utkik efter power-ups! De är gömda i banan och ger dig grymma uppgraderingar.\n\nDen första mullvaden som lämnar in tillräckligt med mineraler—eller den som har flest när tiden är slut—vinner! Gräv smart och lycka till!",
 			"actions": "ÅTGÄRDER",
 			"how_to_play": "SPELGUIDE",
 			"controls": "KONTROLLER",

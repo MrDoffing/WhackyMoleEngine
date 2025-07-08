@@ -220,7 +220,7 @@
 			"on": "Ligado"
 		},
 		"controls": {
-			"instructions": "Instruções",
+			"instructions": "Usa a tua picareta e bombas para partir rochas e recolher minerais.\n\nPara facilitar a exploração das grutas, o teu chefe equipou-te com um gancho e um scanner de terreno—a eficiência é tudo!\n\nGuarda os teus minerais num dos carrinhos espalhados pelo mapa. As outras toupeiras têm braços curtos, não chegam lá dentro!\n\nSe encontrares outra toupeira, atira-lhe uma bomba para ela largar os minerais, ou aproxima-te e usa a picareta!\n\nAtenção aos power-ups! Estão escondidos pelo nível e dão-te upgrades brutais.\n\nA primeira toupeira a depositar minerais suficientes—ou quem tiver mais quando o tempo acabar—vence! Escava com inteligência e boa sorte!",
 			"actions": "Ações",
 			"how_to_play": "Como jogar",
 			"controls": "Controles",

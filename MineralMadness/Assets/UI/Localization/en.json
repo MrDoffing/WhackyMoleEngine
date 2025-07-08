@@ -219,7 +219,7 @@
 			"on": "ON"
 		},
 		"controls": {
-			"instructions": "INSTRUCTIONS",
+			"instructions": "Use your pickaxe and bombs to smash through rocks and collect minerals.\n\nTo make exploring the caves easier, your contractor has equipped you with a grappling hook and a terrain scanner—efficiency is everything!\n\nKeep your minerals safe by stashing them in one of the carts scattered around the map. Other moles have short arms, so they can't reach inside!\n\nIf you run into another mole, try to blast them with your bombs to make them drop their minerals. Or get up close and personal with your pickaxe!\n\nWatch out for power-ups! They're hidden throughout the level and offer some seriously useful upgrades.\n\nThe first mole to deposit enough minerals—or the one with the most when time runs out—wins! Good luck, and dig smart!",
 			"actions": "ACTIONS",
 			"how_to_play": "HOW TO PLAY",
 			"controls": "CONTROLS",

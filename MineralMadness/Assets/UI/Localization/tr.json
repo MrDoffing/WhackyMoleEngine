@@ -220,7 +220,7 @@
 			"on": "AÇIK"
 		},
 		"controls": {
-			"instructions": "TALİMATLAR",
+			"instructions": "Kazmanı ve bombalarını kullanarak kayaları parçala ve mineralleri topla.\n\nMağaraları keşfetmeni kolaylaştırmak için patronun sana bir kanca ve arazi tarayıcı verdi—verimlilik her şeydir!\n\nMinerallerini haritaya dağılmış vagonlardan birine sakla. Diğer köstebeklerin kolları kısa, ulaşamazlar!\n\nBaşka bir köstebekle karşılaşırsan, ona bomba at ki minerallerini düşürsün, ya da yaklaş ve kazmanı kullan!\n\nPower-up’lara dikkat et! Haritanın dört bir yanında gizliler ve harika yükseltmeler sağlarlar.\n\nYeterince mineral yatıran ilk köstebek—ya da süre bittiğinde en çok kimdeyse—kazanır! Akıllıca kaz ve bol şans!",
 			"actions": "EYLEMLER",
 			"how_to_play": "NASIL OYNANIR",
 			"controls": "KONTROLLER",

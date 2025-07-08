@@ -220,7 +220,7 @@
 			"on": "Päällä"
 		},
 		"controls": {
-			"instructions": "Ohjeet",
+			"instructions": "Käytä hakkuusi ja pommeja murskataksesi kivet ja kerätäksesi mineraaleja.\n\nLuolien tutkiminen on helpompaa, kun pomo antoi sinulle tartuntakoukun ja maaskannerin—tehokkuus ratkaisee!\n\nSäilö aarteesi johonkin kartalla olevista kärryistä. Muilla myyrillä on lyhyet kädet, eivätkä ne yllä sisään!\n\nJos kohtaat toisen myyrän, räjäytä se pommilla niin se pudottaa mineraalinsa, tai mene lähelle ja käytä hakkuusi!\n\nPidä silmällä power-upeja! Ne ovat piilossa kentällä ja antavat huikeita päivityksiä.\n\nEnsimmäinen myyrä, joka tallettaa tarpeeksi mineraaleja—tai jolla on eniten ajan lopussa—voittaa! Kaiva fiksusti ja onnea matkaan!",
 			"actions": "Toiminnot",
 			"how_to_play": "Miten pelataan",
 			"controls": "Ohjaus",

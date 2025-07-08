@@ -220,7 +220,7 @@
 			"on": "Włączone"
 		},
 		"controls": {
-			"instructions": "Instrukcje",
+			"instructions": "Użyj kilofa i bomb, aby rozbijać skały i zbierać minerały.\n\nAby ułatwić eksplorację jaskiń, twój szef wyposażył cię w hak i skaner terenu—liczy się wydajność!\n\nZabezpiecz swoje minerały w jednym z wózków rozstawionych na mapie. Inne krety mają krótkie łapki, więc nie sięgną do środka!\n\nJeśli spotkasz innego kreta, rzuć bombę, żeby upuścił minerały, albo podejdź bliżej i użyj kilofa!\n\nUważaj na power-upy! Są ukryte w poziomie i dają świetne ulepszenia.\n\nPierwszy kret, który zdeponuje wystarczająco minerałów—albo ten z największą ilością po upływie czasu—wygrywa! Kop mądrze i powodzenia!",
 			"actions": "Akcje",
 			"how_to_play": "Jak grać",
 			"controls": "Sterowanie",

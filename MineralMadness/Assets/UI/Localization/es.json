@@ -220,7 +220,7 @@
 			"on": "ENCENDIDO"
 		},
 		"controls": {
-			"instructions": "INSTRUCCIONES",
+			"instructions": "Usa tu pico y bombas para romper rocas y recolectar minerales.\n\nPara explorar las cuevas más fácilmente, tu jefe te ha dado un gancho y un escáner de terreno—¡la eficiencia lo es todo!\n\nGuarda tus tesoros en uno de los carritos repartidos por el mapa. ¡Los demás topos tienen brazos cortos y no llegan dentro!\n\nSi te cruzas con otro topo, lánzale una bomba para que suelte sus minerales, o acércate y usa el pico.\n\n¡Atento a los power-ups! Están escondidos por el nivel y te dan mejoras geniales.\n\n¡El primer topo en depositar suficientes minerales—o el que tenga más cuando se acabe el tiempo—gana! ¡Cava con cabeza y mucha suerte!",
 			"actions": "ACCIONES",
 			"how_to_play": "GUÍA DE JUEGO",
 			"controls": "CONTROLES",
