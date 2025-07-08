@@ -88,7 +88,6 @@
 			"sandbox": "Sandbox",
 			"settings": "Einstellungen",
 			"how_to_play": "Spielanleitung",
-			"credits": "Credits",
 			"exit": "Beenden",
 			"testing_state": "Testmodus",
 			"editor_state": "Editor",
@@ -347,7 +346,7 @@
 			}
 		},
 		"credits": {
-			"title": "CREDITS",
+			"title": "Abspann",
 			"developers": "ENTWICKLER",
 			"audio": "AUDIO",
 			"music": "MUSIK",

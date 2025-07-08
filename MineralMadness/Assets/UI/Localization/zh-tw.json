@@ -88,7 +88,6 @@
 			"sandbox": "沙盒模式",
 			"settings": "設定",
 			"how_to_play": "遊戲說明",
-			"credits": "製作人員",
 			"exit": "離開",
 			"testing_state": "測試模式",
 			"editor_state": "編輯器",
@@ -347,7 +346,7 @@
 			}
 		},
 		"credits": {
-			"title": "製作人員",
+			"title": "演職員表",
 			"developers": "開發者",
 			"audio": "音訊",
 			"music": "音樂",

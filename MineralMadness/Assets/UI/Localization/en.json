@@ -88,7 +88,6 @@
 			"sandbox": "Sandbox",
 			"settings": "Settings",
 			"how_to_play": "How to Play",
-			"credits": "Credits",
 			"exit": "Exit",
 			"testing_state": "Testing State",
 			"editor_state": "Editor State",
@@ -345,6 +344,7 @@
 		},
 		"credits": {
 			"title": "CREDITS",
+			"title_context": "As in credits at the end of a movie. credits/cast/crew",
 			"developers": "DEVELOPERS",
 			"audio": "AUDIO",
 			"music": "MUSIC",

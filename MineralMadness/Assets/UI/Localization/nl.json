@@ -88,7 +88,6 @@
 			"sandbox": "Zandbak",
 			"settings": "Instellingen",
 			"how_to_play": "Hoe te spelen",
-			"credits": "Credits",
 			"exit": "Afsluiten",
 			"testing_state": "Testmodus",
 			"editor_state": "Editor",
@@ -345,7 +344,7 @@
 			}
 		},
 		"credits": {
-			"title": "CREDITS",
+			"title": "Eindtiteling",
 			"developers": "ONTWIKKELAARS",
 			"audio": "AUDIO",
 			"music": "MUZIEK",

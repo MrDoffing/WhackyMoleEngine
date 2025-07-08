@@ -88,7 +88,6 @@
 			"sandbox": "Tryb swobodny",
 			"settings": "Ustawienia",
 			"how_to_play": "Jak grać",
-			"credits": "Autorzy",
 			"exit": "Wyjście",
 			"testing_state": "Tryb testowy",
 			"editor_state": "Edytor",
@@ -345,7 +344,7 @@
 			}
 		},
 		"credits": {
-			"title": "Autorzy",
+			"title": "Napisy końcowe",
 			"developers": "DEVELOPERZY",
 			"audio": "DŹWIĘK",
 			"music": "MUZYKA",

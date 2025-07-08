@@ -88,7 +88,6 @@
 			"sandbox": "Homokozó",
 			"settings": "Beállítások",
 			"how_to_play": "Hogyan játssz",
-			"credits": "Készítők",
 			"exit": "Kilépés",
 			"testing_state": "Teszt mód",
 			"editor_state": "Szerkesztő",
@@ -344,7 +343,7 @@
 			}
 		},
 		"credits": {
-			"title": "KÉSZÍTŐK",
+			"title": "STÁB",
 			"developers": "FEJLESZTŐK",
 			"audio": "HANG",
 			"music": "ZENE",

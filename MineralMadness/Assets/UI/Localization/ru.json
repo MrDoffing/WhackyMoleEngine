@@ -88,7 +88,6 @@
 			"sandbox": "Песочница",
 			"settings": "Настройки",
 			"how_to_play": "Как играть",
-			"credits": "Создатели",
 			"exit": "Выход",
 			"testing_state": "Тестовый режим",
 			"editor_state": "Редактор",
@@ -345,7 +344,7 @@
 			}
 		},
 		"credits": {
-			"title": "СОЗДАТЕЛИ",
+			"title": "ТИТРЫ",
 			"developers": "РАЗРАБОТЧИКИ",
 			"audio": "АУДИО",
 			"music": "МУЗЫКА",

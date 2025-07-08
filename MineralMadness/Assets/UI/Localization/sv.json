@@ -88,7 +88,6 @@
 			"sandbox": "Sandlåda",
 			"settings": "Inställningar",
 			"how_to_play": "Hur man spelar",
-			"credits": "Krediter",
 			"exit": "Avsluta",
 			"testing_state": "Testläge",
 			"editor_state": "Redigerare",
@@ -347,7 +346,7 @@
 			}
 		},
 		"credits": {
-			"title": "KREDITER",
+			"title": "Medverkande",
 			"developers": "UTVECKLARE",
 			"audio": "LJUD",
 			"music": "MUSIK",
