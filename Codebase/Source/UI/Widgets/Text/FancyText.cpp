@@ -157,6 +157,9 @@ FancyText::FancyText(GridPosition position, std::shared_ptr<TextFormat> textForm
 	m_outlineWidth = 5.0f;
 	m_textFormat = textFormat;
 
+	this->m_format = this->m_textFormat->GetFormat();
+	this->m_gridPosition = position;
+
     if (createPathGeometry()) {
         if (createGeometrySink()) {
             //we have gemoetry!

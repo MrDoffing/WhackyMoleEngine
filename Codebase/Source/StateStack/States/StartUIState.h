@@ -16,6 +16,10 @@ private:
 	std::shared_ptr<SVGLoader> m_sparkleE;
 	float m_titleAnimationTimer = 0;
 
+	//TEST
+	std::shared_ptr<FancyText> m_test;
+	//TEST
+
 	std::unique_ptr<Button> m_playButton;
 	std::unique_ptr<Button> m_sandboxButton;
 	std::unique_ptr<Button> m_settingsButton;

@@ -130,6 +130,19 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_mineralMadness->addChild(m_sparkleM);
 	m_mineralMadness->addChild(m_sparkleE);
 
+
+	//TEST
+	m_test = std::make_shared<FancyText>(GridPosition(),
+		UITextFormats::CreateFormat(
+			UIFonts::GameUI::General,
+			50.0f,
+			DWRITE_TEXT_ALIGNMENT_CENTER,
+			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+		L"please work",
+		textStyle::Custom
+	);
+
+
 	// Create buttons
 	m_playButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, Localization::getWString(L"ui.start.play"), 10.0f);
 	m_sandboxButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y12, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, Localization::getWString(L"ui.start.sandbox"), 10.0f);
@@ -391,13 +404,16 @@ void StartUIState::drawUI()
 
 	CommonMenuFoundation::drawUI_background();
 
-	m_mineralMadness->render();
+	//m_mineralMadness->render();
 
-	m_playButton->render();
-	m_sandboxButton->render();
-	m_settingsButton->render();
-	m_controlsButton->render();
-	m_creditsButton->render();
+	//TEST
+	m_test->render();
+
+	//m_playButton->render();
+	//m_sandboxButton->render();
+	//m_settingsButton->render();
+	//m_controlsButton->render();
+	//m_creditsButton->render();
 	//m_feedbackButton->render();
 #if DEV_MODE
 	m_testingStateButton->render();
