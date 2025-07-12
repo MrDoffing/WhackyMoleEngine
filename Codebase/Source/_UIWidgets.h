@@ -29,3 +29,4 @@
 #include "WindowPanel.h"
 #include "DigitInput.h"
 #include "KeyIcon.h"
+#include "FancyText.h"
