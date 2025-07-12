@@ -18,9 +18,9 @@ namespace UIFonts {
 		const std::wstring LuckiestGuy = L"LuckiestGuy";
 		const std::wstring Sofija = L"Sofija";
 		const std::wstring Lekton = L"Lekton";
-		const std::wstring Korean = L"Jalnan2TTF";
-		const std::wstring Japanese = L"futomaru401";
-		const std::wstring SimplifiedChinese = L"ZCOOLQingKeHuangYou-Regular";
+		const std::wstring Jalnan = L"Jalnan2TTF";		//Korean
+		const std::wstring Futomaru = L"futomaru401";	//Japanese
+		const std::wstring QingKeHuangYou = L"ZCOOLQingKeHuangYou-Regular";	//Simplified Chinese
 	}
 	namespace GameUI {
 		const std::wstring General = L"Lilita One";

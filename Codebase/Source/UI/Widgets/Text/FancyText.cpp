@@ -25,27 +25,99 @@ bool FancyText::createPathGeometry()
 	if (FAILED(check)){
 		ErrorLogger::logError("(FancyText::createPathGeometry) Failed using the 2Dfactory to create a pathGeometry!\n", check);
 	}
+
+    return SUCCEEDED(check);
+    /*
 	else
 	{
-		HRESULT check = m_pathGeometry->Open(&m_gemetrySink);
+		HRESULT check = m_pathGeometry->Open(&m_geometrySink);
 		if (FAILED(check)) {
 			ErrorLogger::logError("(FancyText::createPathGeometry) Failed opening the geometry sink!\n", check);
 		}
 		else
 		{
-			m_layout.Get()
-			HRESULT check = glyphRun->fontFace->GetGlyphRunOutline(
-				glyphRun->fontEmSize,
-				glyphRun->glyphIndices,
-				glyphRun->glyphAdvances,
-				glyphRun->glyphOffsets,
-				glyphRun->glyphCount,
-				glyphRun->isSideways,
-				glyphRun->bidiLevel % 2,
-				m_gemetrySink
-			);
+			float pointSize = (m_textFormat->getFontSize() / 72.0f) * 96.0f;
+			UINT16* pGlyphIndices = new UINT16[m_text.length()];
+
+			HRESULT check = FontLoader::getInstance()->getFontFace(m_textFormat->getFontName())->GetGlyphRunOutline(
+				pointSize,
+				pGlyphIndices,
+				NULL,
+				NULL,
+				m_text.length(),
+				FALSE,
+				FALSE,
+				&m_geometrySink);
+
+			if (FAILED(check)) {
+				ErrorLogger::logError("(FancyText::createPathGeometry) Failed opening the geometry sink!\n", check);
+			}
+			else
+			{
+				HRESULT check = m_geometrySink->Close();
+				if (FAILED(check)) {
+					ErrorLogger::logError("(FancyText::createPathGeometry) Failed closing the sink!\n", check);
+				}
+			}
 		}
 	}
+    */
+}
+
+bool FancyText::createGeometrySink()
+{
+    HRESULT check = m_pathGeometry->Open(&m_geometrySink);
+    if (FAILED(check)) {
+        ErrorLogger::logError("(FancyText::createGeometrySink) Failed opening the geometry sink!\n", check);
+    }
+    else
+    {
+        // Get the glyph run outline geometries back from DirectWrite 
+        // and place them within the geometry sink.
+        check = FontLoader::getInstance()->getFontFace(m_textFormat->getFontName())->GetGlyphRunOutline(
+
+        );
+
+        if (FAILED(check)) {
+            ErrorLogger::logError("(FancyText::createGeometrySink) Failed opening the geometry sink!\n", check);
+        }
+        else
+        {
+            check = m_geometrySink.Get()->Close();
+            if (FAILED(check)) {
+                ErrorLogger::logError("(FancyText::createGeometrySink) Failed closing the geometry sink!\n", check);
+            }
+        }
+
+        if (SUCCEEDED(hr))
+        {
+            hr = glyphRun->fontFace->GetGlyphRunOutline(
+                glyphRun->fontEmSize,
+                glyphRun->glyphIndices,
+                glyphRun->glyphAdvances,
+                glyphRun->glyphOffsets,
+                glyphRun->glyphCount,
+                glyphRun->isSideways,
+                glyphRun->bidiLevel % 2,
+                m_geometrySink.Get());
+        }
+    }
+    return SUCCEEDED(check);
+}
+
+bool FancyText::createTransformedGeometry()
+{
+	/*
+	ID2D1TransformedGeometry* pTransformedGeometry = NULL;
+	if (SUCCEEDED(hr))
+	{
+    hr = pD2DFactory_->CreateTransformedGeometry(
+        pPathGeometry,
+        &matrix,
+        &pTransformedGeometry
+        );
+	}
+	*/
 	return false;
 }
 
@@ -62,4 +134,26 @@ FancyText::FancyText(GridPosition position = GridPosition(), std::shared_ptr<Tex
 {
 	m_drawOutline = true;
 	m_outlineWidth = 5.0f;
+
+    if (createPathGeometry()) {
+        if (createGeometrySink()) {
+            //we have gemoetry!
+        }
+    }
+
+        // Get the glyph run outline geometries back from DirectWrite 
+        // and place them within the geometry sink.
+        if (SUCCEEDED(hr))
+        {
+            hr = glyphRun->fontFace->GetGlyphRunOutline(
+                glyphRun->fontEmSize,
+                glyphRun->glyphIndices,
+                glyphRun->glyphAdvances,
+                glyphRun->glyphOffsets,
+                glyphRun->glyphCount,
+                glyphRun->isSideways,
+                glyphRun->bidiLevel % 2,
+                sink.Get());
+        }
+    }
 }
