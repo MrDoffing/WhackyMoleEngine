@@ -72,14 +72,48 @@ bool FancyText::createGeometrySink()
     }
     else
     {
-        // Get the glyph run outline geometries back from DirectWrite 
+		//stupid text to glyph conversion is stupid.
+		float pointSize = (m_textFormat->getFontSize() / 72.0f) * 96.0f;
+
+		//I need to turn each character into an ASCII so that it then can be found in the font glyph table or whatever
+		UINT* pCodePoints = new UINT[m_text.length()];
+		UINT16* glyphIndices = new UINT16[m_text.length()];
+		ZeroMemory(pCodePoints, sizeof(UINT) * m_text.length());
+		ZeroMemory(glyphIndices, sizeof(UINT16) * m_text.length());
+		for (int i = 0; i < m_text.length(); ++i)
+		{
+			pCodePoints[i] = m_text.at(i);
+		}
+		FontLoader::getInstance()->getFontFace(m_textFormat->getFontName())->GetGlyphIndicesW(pCodePoints, m_text.length(), glyphIndices);
+
         // and place them within the geometry sink.
         check = FontLoader::getInstance()->getFontFace(m_textFormat->getFontName())->GetGlyphRunOutline(
-
+			pointSize,
+			glyphIndices,
+			nullptr,
+			nullptr,
+			m_text.length(),
+			false,
+			false,
+			m_geometrySink.Get()
         );
 
+		//dirty clean-up
+		if (pCodePoints)
+		{
+			delete[] pCodePoints;
+			pCodePoints = NULL;
+		}
+
+		if (glyphIndices)
+		{
+			delete[] glyphIndices;
+			glyphIndices = NULL;
+		}
+
+
         if (FAILED(check)) {
-            ErrorLogger::logError("(FancyText::createGeometrySink) Failed opening the geometry sink!\n", check);
+            ErrorLogger::logError("(FancyText::createGeometrySink) Failed creating the geometry sink based on the text font!\n", check);
         }
         else
         {
@@ -87,19 +121,6 @@ bool FancyText::createGeometrySink()
             if (FAILED(check)) {
                 ErrorLogger::logError("(FancyText::createGeometrySink) Failed closing the geometry sink!\n", check);
             }
-        }
-
-        if (SUCCEEDED(hr))
-        {
-            hr = glyphRun->fontFace->GetGlyphRunOutline(
-                glyphRun->fontEmSize,
-                glyphRun->glyphIndices,
-                glyphRun->glyphAdvances,
-                glyphRun->glyphOffsets,
-                glyphRun->glyphCount,
-                glyphRun->isSideways,
-                glyphRun->bidiLevel % 2,
-                m_geometrySink.Get());
         }
     }
     return SUCCEEDED(check);
@@ -130,30 +151,15 @@ void FancyText::draw(const D2D1::Matrix3x2F& transform)
 	Graphics2D::FillGeometry(m_pathGeometry.Get(), m_brush.Get());
 }
 
-FancyText::FancyText(GridPosition position = GridPosition(), std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(), std::wstring text = L"Text holder", textStyle style = textStyle::Custom) noexcept
+FancyText::FancyText(GridPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text, textStyle style) noexcept
 {
 	m_drawOutline = true;
 	m_outlineWidth = 5.0f;
+	m_textFormat = textFormat;
 
     if (createPathGeometry()) {
         if (createGeometrySink()) {
             //we have gemoetry!
-        }
-    }
-
-        // Get the glyph run outline geometries back from DirectWrite 
-        // and place them within the geometry sink.
-        if (SUCCEEDED(hr))
-        {
-            hr = glyphRun->fontFace->GetGlyphRunOutline(
-                glyphRun->fontEmSize,
-                glyphRun->glyphIndices,
-                glyphRun->glyphAdvances,
-                glyphRun->glyphOffsets,
-                glyphRun->glyphCount,
-                glyphRun->isSideways,
-                glyphRun->bidiLevel % 2,
-                sink.Get());
         }
     }
 }
