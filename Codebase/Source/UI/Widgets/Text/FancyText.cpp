@@ -2,6 +2,7 @@
 #include "FancyText.h"
 #include "FontLoader.h"
 
+/*
 bool FancyText::createTextLayout()
 {
 	HRESULT check = FontLoader::getInstance()->getTextFactory()->CreateTextLayout(
@@ -18,6 +19,7 @@ bool FancyText::createTextLayout()
 	}
 	return false;
 }
+*/
 
 bool FancyText::createPathGeometry()
 {
@@ -27,41 +29,6 @@ bool FancyText::createPathGeometry()
 	}
 
     return SUCCEEDED(check);
-    /*
-	else
-	{
-		HRESULT check = m_pathGeometry->Open(&m_geometrySink);
-		if (FAILED(check)) {
-			ErrorLogger::logError("(FancyText::createPathGeometry) Failed opening the geometry sink!\n", check);
-		}
-		else
-		{
-			float pointSize = (m_textFormat->getFontSize() / 72.0f) * 96.0f;
-			UINT16* pGlyphIndices = new UINT16[m_text.length()];
-
-			HRESULT check = FontLoader::getInstance()->getFontFace(m_textFormat->getFontName())->GetGlyphRunOutline(
-				pointSize,
-				pGlyphIndices,
-				NULL,
-				NULL,
-				m_text.length(),
-				FALSE,
-				FALSE,
-				&m_geometrySink);
-
-			if (FAILED(check)) {
-				ErrorLogger::logError("(FancyText::createPathGeometry) Failed opening the geometry sink!\n", check);
-			}
-			else
-			{
-				HRESULT check = m_geometrySink->Close();
-				if (FAILED(check)) {
-					ErrorLogger::logError("(FancyText::createPathGeometry) Failed closing the sink!\n", check);
-				}
-			}
-		}
-	}
-    */
 }
 
 bool FancyText::createGeometrySink()
@@ -98,6 +65,17 @@ bool FancyText::createGeometrySink()
 			m_geometrySink.Get()
         );
 
+		if (FAILED(check)) {
+			ErrorLogger::logError("(FancyText::createGeometrySink) Failed creating the geometry sink based on the text font!\n", check);
+		}
+		else
+		{
+			check = m_geometrySink.Get()->Close();
+			if (FAILED(check)) {
+				ErrorLogger::logError("(FancyText::createGeometrySink) Failed closing the geometry sink!\n", check);
+			}
+		}
+
 		//dirty clean-up
 		if (pCodePoints)
 		{
@@ -110,41 +88,14 @@ bool FancyText::createGeometrySink()
 			delete[] glyphIndices;
 			glyphIndices = NULL;
 		}
-
-
-        if (FAILED(check)) {
-            ErrorLogger::logError("(FancyText::createGeometrySink) Failed creating the geometry sink based on the text font!\n", check);
-        }
-        else
-        {
-            check = m_geometrySink.Get()->Close();
-            if (FAILED(check)) {
-                ErrorLogger::logError("(FancyText::createGeometrySink) Failed closing the geometry sink!\n", check);
-            }
-        }
     }
     return SUCCEEDED(check);
-}
-
-bool FancyText::createTransformedGeometry()
-{
-	/*
-	ID2D1TransformedGeometry* pTransformedGeometry = NULL;
-	if (SUCCEEDED(hr))
-	{
-    hr = pD2DFactory_->CreateTransformedGeometry(
-        pPathGeometry,
-        &matrix,
-        &pTransformedGeometry
-        );
-	}
-	*/
-	return false;
 }
 
 bool FancyText::createTextGeometry()
 {
 	bool created = false;
+
 	if (createPathGeometry()) {
 		if (createGeometrySink()) {
 			created = true;
@@ -166,6 +117,7 @@ DynamicBrush& FancyText::getOutlineBrush()
 
 void FancyText::draw(const D2D1::Matrix3x2F& transform)
 {
+	//setAbsolutePosition(500.0f,500.0f);
 	if(m_pathGeometry != nullptr){
 		// Outline
 		if (m_outlineWidth > 0.f && !m_outlineBrush.isNull()){
@@ -189,16 +141,13 @@ void FancyText::setVictoryStyle()
 
 FancyText::FancyText(GridPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text, textStyle style) noexcept
 {
-	m_drawOutline = true;
+	UIComponent::setGridPosition(position);
 	m_outlineWidth = 5.0f;
 	m_textFormat = textFormat;
 	m_text = text;
 
 	m_textBrush.setSolidColor(Color(0xffffff, 0.75f));
 	m_outlineBrush.setSolidColor(Color(0x8FD3FF, 1.0f));
-
-	this->m_format = this->m_textFormat->GetFormat();
-	this->m_gridPosition = position;
 
 	createTextGeometry();
 }

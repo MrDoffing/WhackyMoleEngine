@@ -1,6 +1,10 @@
 #include "pch.h"
 #include "UIButton.h"
 #include "ShapeLib_Utility.h"
+#include "Controls.h"
+
+std::unique_ptr<Sound> UIButton::m_hoverSound;
+std::unique_ptr<Sound> UIButton::m_clickSound;
 
 bool UIButton::checkMouseIntersection()
 {
@@ -98,29 +102,65 @@ void UIButton::init()
 void UIButton::updateInteraction(double dt)
 {
 	// Positioning
-	bool isHovering = checkMouseIntersection();
-	if (isHovering && IO::mousePressed(IO::LEFT)) {
+	if (!Controls::usingGamePad()) {
+		m_hover = checkMouseIntersection();
+		 
+		if (m_hover) {
+			if (m_hoverSound->isPlaying()) {
+				m_hoverSound->stop();
+			}
+
+			m_hoverSound->play();
+		}
+
+		m_front->setOutlineThickness(0.0f);
+	}
+	else
+	{
+		m_front->setOutlineThickness(m_outlineThickness);
+	}
+
+	if (m_hover && Controls::controlPressed(Controls::CONFIRM)) {
 		m_playingPressAnimation = true;
 	}
 	bool isPressed = (m_pressed || m_playingPressAnimation);
 	float2 pos = m_frontGroup->getTranslation();
-	float desiredYPos = (isPressed ? m_shadowOffset : (isHovering ? m_shadowOffset / 2 : 0.f));
+	float desiredYPos = (isPressed ? m_shadowOffset : (m_hover ? m_shadowOffset / 2 : 0.f));
 	pos.y = SmoothInterpolate(pos.y, desiredYPos, 8.f, dt);
 	m_frontGroup->setTranslation(pos);
+
 	// Coloring
 	float4 color = m_interpolatedFrontColor.getRGBA();
 	float4 desiredColor = (isPressed ? m_shadowColor.getRGBA() : m_frontColor.getRGBA());
 	color = SmoothInterpolate(color, desiredColor, 8.f, dt);
 	m_interpolatedFrontColor = Color(color);
 	m_front->setSolidFillColor(m_interpolatedFrontColor);
+
+	// Outline Coloring
+	float4 outlineColor = m_interpolatedFrontColor.getRGBA();
+	float4 desiredOutlineColor = (isPressed ? m_frontColor.getRGBA() : m_OutlineColor.getRGBA());
+	color = SmoothInterpolate(outlineColor, desiredOutlineColor, 8.f, dt);
+	m_interpolatedOutlineColor = Color(color);
+	m_front->setSolidOutline(m_interpolatedOutlineColor, m_outlineThickness);
+
 	if (m_playingPressAnimation && abs(pos.y - desiredYPos) < 0.001f) {
 		m_playingPressAnimation = false;
 	}
 }
 
+void UIButton::setOutlineThickness(float thickness)
+{
+	m_outlineThickness = thickness;
+}
+
 void UIButton::setPressed(bool state)
 {
 	m_pressed = state;
+	if (m_clickSound->isPlaying()){
+		m_clickSound->stop();
+	}
+
+	m_clickSound->play();
 }
 
 bool UIButton::isPressed() const
@@ -128,7 +168,34 @@ bool UIButton::isPressed() const
 	return m_pressed;
 }
 
+void UIButton::setGamepadHover(bool state)
+{
+	m_hover = state;
+	if (m_hoverSound->isPlaying()){
+		m_hoverSound->stop();
+	}
+
+	m_hoverSound->play();
+}
+
+bool UIButton::isHovered() const
+{
+	return m_hover;
+}
+
 UIButton::UIButton(GridPosition position)
 {
 	UIComponent::setGridPosition(position);
+
+	if (m_hoverSound.get() == nullptr) {
+		m_hoverSound = std::make_unique<Sound>();
+		m_hoverSound->setSound("button_hover");
+		m_hoverSound->setEffects(false);
+	}
+
+	if (m_clickSound.get() == nullptr) {
+		m_clickSound = std::make_unique<Sound>();
+		m_clickSound->setSound("button_click");
+		m_clickSound->setEffects(false);
+	}
 }

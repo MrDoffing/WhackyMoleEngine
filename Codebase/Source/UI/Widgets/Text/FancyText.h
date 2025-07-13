@@ -30,23 +30,19 @@ private:
 
 	std::wstring m_text;
 	float m_outlineWidth;
-	bool m_drawOutline;
 
 	//All types of text need a format and a layout to render.
 	std::shared_ptr<TextFormat> m_textFormat;
-	Microsoft::WRL::ComPtr<IDWriteTextFormat> m_format;
-	Microsoft::WRL::ComPtr<IDWriteTextLayout> m_layout;
+	//Microsoft::WRL::ComPtr<IDWriteTextFormat> m_format;
+	//Microsoft::WRL::ComPtr<IDWriteTextLayout> m_layout;
 
 	//To create fancy text we need to turn the text into a pathshape.
 	Microsoft::WRL::ComPtr<ID2D1PathGeometry> m_pathGeometry;
 	Microsoft::WRL::ComPtr<ID2D1GeometrySink> m_geometrySink;
-	Microsoft::WRL::ComPtr<IDWriteFontFace3> m_fontFace;
 
 	bool createTextLayout();
 	bool createPathGeometry();
 	bool createGeometrySink();
-	bool createTransformedGeometry();
-	bool createTextGeometry();
 	void draw(const D2D1::Matrix3x2F& transform) override;
 	void setDefeatStyle();
 	void setVictoryStyle();
@@ -57,8 +53,11 @@ public:
 	DynamicBrush& getFillBrush();
 	DynamicBrush& getOutlineBrush();
 
+	bool createTextGeometry();
+
 	void setOutlineColor(Color color);
 	void setTextFillColor(Color color);
 	void setOutlineWidth(float size);
+	void setText(std::wstring text);
 };
 

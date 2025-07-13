@@ -9,6 +9,7 @@
 class StartUIState : public StateItem, public CommonMenuFoundation
 {
 private:
+	//Logo
 	std::shared_ptr<SVGLoader> m_mineralMadness;
 	std::shared_ptr<SVGLoader> m_fuse;
 	std::shared_ptr<SVGLoader> m_sparkleBomb;
@@ -17,20 +18,23 @@ private:
 	float m_titleAnimationTimer = 0;
 
 	//TEST
-	std::shared_ptr<FancyText> m_test;
-	std::shared_ptr<UIButton> m_inputButton;
+	std::shared_ptr<Image> UITest;
 	//TEST
 
+	//TEST
+	std::shared_ptr<FancyText> m_test;
+
+	std::shared_ptr<UIGroup> m_root;
+	std::shared_ptr<UIButton> m_playButton;
+	std::shared_ptr<UIButton> m_sandboxButton;
+	std::shared_ptr<UIButton> m_tutorialButton;
+	std::shared_ptr<UIButton> m_settingsButton;
+	std::shared_ptr<UIButton> m_creditsButton;
+	std::shared_ptr<UIButton> m_exitButton;
 
 
-	std::unique_ptr<Button> m_playButton;
-	std::unique_ptr<Button> m_sandboxButton;
-	std::unique_ptr<Button> m_settingsButton;
-	std::unique_ptr<Button> m_controlsButton;
-	std::unique_ptr<Button> m_creditsButton;
 	std::unique_ptr<Button> m_testingStateButton;
 	std::unique_ptr<Button> m_editorStateButton;
-	std::unique_ptr<Button> m_exitButton;
 	//std::unique_ptr<Button> m_feedbackButton;
 
 	std::unique_ptr<ConfirmationPopup> m_feedbackPopup;
