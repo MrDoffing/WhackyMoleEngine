@@ -31,12 +31,12 @@ std::string Network::getName() const
 
 void Network::networkInitiate()
 {
-	if (m_lobbyManager.getType() == LobbyType::None) {
+	if (m_lobbyManager.getType() == LobbyMatchType::None) {
 		LOG_WARNING("Tried to initiate server with invalid lobby type!");
 		return;
 	}
 
-	I_LobbyCom& lobbyCom = m_lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = m_lobbyManager.getLobby();
 	bool isHost = lobbyCom.isLobbyOwner();
 	if (isHost) {
 		// initiate server

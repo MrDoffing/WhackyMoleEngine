@@ -86,7 +86,7 @@ void MatchmakingManager::startMatchmaking()
 void MatchmakingManager::stopMatchmaking()
 {
 	LobbyManager& lobbyMan = Network::getInstance()->getLobbyManager();
-	lobbyMan.leaveLobby();
+	lobbyMan.leaveMatchLobby();
 	m_lobbyId = k_steamIDNil; // reset lobby id
 	m_state = MatchmakingState::Idle; // reset state
 	m_lobbyBlacklist.clear();
@@ -132,7 +132,7 @@ void MatchmakingManager::update(double dt)
 			}
 			if (lobbyInfo) {
 				m_lobbyId = lobbyInfo->gameServer;
-				lobbyMan.joinLobby(m_lobbyId);
+				lobbyMan.joinMatchLobby(m_lobbyId);
 				m_state = MatchmakingState::ConnectingToLobby;
 				if (m_enableDebugging)
 					LOG_MESSAGE("Matchmaking: Connecting to lobby!");
@@ -146,7 +146,7 @@ void MatchmakingManager::update(double dt)
 				lobbyCreationInfo.isCustom = false;
 				lobbyCreationInfo.isPrivate = false;
 				lobbyCreationInfo.gamemode = pickRandomGamemodeFromFilter(m_filterSettings);
-				lobbyMan.createLobby(lobbyCreationInfo);
+				lobbyMan.createMatchLobby(lobbyCreationInfo);
 				m_state = MatchmakingState::ConnectingToLobby;
 				if (m_enableDebugging)
 					LOG_MESSAGE("Matchmaking: Didnt find lobby, creating lobby!");
@@ -166,7 +166,7 @@ void MatchmakingManager::update(double dt)
 		}
 		else if (lobbyMan.getLobbyStatus() == LobbyStatus::Broken) {
 			// failed to connect to lobby
-			lobbyMan.leaveLobby(); // leave lobby
+			lobbyMan.leaveMatchLobby(); // leave lobby
 			m_lobbyBlacklist.push_back(m_lobbyId); // blacklist lobby
 			m_lobbyId = k_steamIDNil; // reset lobby id
 			m_state = MatchmakingState::Searching; // go back to searching
@@ -178,7 +178,7 @@ void MatchmakingManager::update(double dt)
 	case MatchmakingState::WaitingForPlayers: {
 		bool validLobby = lobbyMan.isConnectedToLobby() && lobbyMan.getLobbyStatus() == LobbyStatus::Healthy;
 		if (!validLobby) {
-			lobbyMan.leaveLobby();
+			lobbyMan.leaveMatchLobby();
 			m_lobbyBlacklist.push_back(m_lobbyId); // blacklist lobby
 			m_lobbyId = k_steamIDNil; // reset lobby id
 			m_state = MatchmakingState::Searching; // go back to searching
@@ -197,7 +197,7 @@ void MatchmakingManager::update(double dt)
 				// check if lobby is full
 				if (players.size() >= gamemodeInfo.playerCapacity) {
 					// lobby is full, start game
-					lobbyMan.getLobby().requestTimeLimit(m_lobbyTimeLimit);
+					lobbyMan.getLobby().requestTimeLimit((size_t)m_lobbyTimeLimit);
 					m_state = MatchmakingState::WaitingForMatch; // go to waiting for match
 					if (m_enableDebugging)
 						LOG_MESSAGE("Matchmaking: Lobby became full, start match!");
@@ -208,11 +208,11 @@ void MatchmakingManager::update(double dt)
 				m_waitingForPlayersTimer += (float)dt;
 				if (m_waitingForPlayersTimer >= m_waitingForPlayersTimerTimeout && nrOfRealPlayers >= 2) {
 					// fill empty slots with bots
-					const int botsToAdd = gamemodeInfo.playerCapacity - nrOfRealPlayers;
+					const int botsToAdd = (int)gamemodeInfo.playerCapacity - nrOfRealPlayers;
 					for (size_t i = 0; i < botsToAdd; i++)
 						lobbyMan.getLobby().requestBot();
 					// force start game
-					lobbyMan.getLobby().requestTimeLimit(m_lobbyTimeLimit);
+					lobbyMan.getLobby().requestTimeLimit((size_t)m_lobbyTimeLimit);
 					m_state = MatchmakingState::WaitingForMatch; // go to waiting for match
 					if (m_enableDebugging)
 						LOG_MESSAGE("Matchmaking: Lobby timed out, starting match with bots!");
@@ -249,7 +249,7 @@ void MatchmakingManager::update(double dt)
 		else {
 			bool validLobby = lobbyMan.isConnectedToLobby() && lobbyMan.getLobbyStatus() == LobbyStatus::Healthy;
 			if (!validLobby) {
-				lobbyMan.leaveLobby();
+				lobbyMan.leaveMatchLobby();
 				m_lobbyBlacklist.push_back(m_lobbyId); // blacklist lobby
 				m_lobbyId = k_steamIDNil; // reset lobby id
 				m_state = MatchmakingState::Searching; // go back to searching

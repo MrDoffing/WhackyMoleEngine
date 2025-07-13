@@ -1,11 +1,10 @@
 #pragma once
 #include "LobbyCommon.h"
 
-class I_LobbyCom
+class I_LobbyMatchCom
 {
 public:
 	virtual std::string getLobbyName() const = 0;
-	virtual CLobbyID getLobbyId() const = 0;
 	virtual LobbyState getLobbyState() const = 0;
 	virtual const LobbySettings& getLobbySettings() const = 0;
 	virtual bool isSettingsLocked() const = 0;

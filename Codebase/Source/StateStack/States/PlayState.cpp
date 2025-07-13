@@ -9,7 +9,7 @@
 void PlayState::onEvent(const Event* e)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 
 	EventID id = e->getID();
 	if (DelegatePlayerHealthEvent::getEventID() == id)
@@ -674,7 +674,7 @@ void PlayState::destruct()
 void PlayState::update(double dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 
 	if (m_sceneManager.isLoaded())
 	{
@@ -682,7 +682,7 @@ void PlayState::update(double dt)
 
 		// Handle disconnect
 		if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Offline) {
-			Network::getInstance()->getLobbyManager().leaveLobby();
+			Network::getInstance()->getLobbyManager().leaveMatchLobby();
 			pop_one(false);
 			AudioController::getInstance()->flush(SoundType::Effect);
 			return; // Must exit func as will crash due to Lobby reset.
@@ -703,7 +703,7 @@ void PlayState::update(double dt)
 			}
 			if (m_pauseMenu->backButtonPressed())
 			{
-				Network::getInstance()->getLobbyManager().leaveLobby();
+				Network::getInstance()->getLobbyManager().leaveMatchLobby();
 				pop_one(false);
 				AudioController::getInstance()->flush(SoundType::Effect);
 				return; // Must exit func as will crash due to Lobby reset
@@ -743,7 +743,7 @@ void PlayState::update(double dt)
 #if DEV_MODE
 		if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
 		{
-			Network::getInstance()->getLobbyManager().leaveLobby();
+			Network::getInstance()->getLobbyManager().leaveMatchLobby();
 			pop_one(false);
 			AudioController::getInstance()->flush(SoundType::Effect);
 			return; // Must exit func as will crash due to Lobby reset
@@ -1050,7 +1050,7 @@ void PlayState::drawUI()
 	Profiler::stop();
 
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 
 	if (m_inLoadingScreen)
 	{
@@ -1153,19 +1153,7 @@ void PlayState::drawUI()
 				Profiler::stop();
 
 #if DEV_MODE
-				std::wstring protocolText;
-				switch (lobbyManager.getType())
-				{
-				case LobbyType::Sandbox:
-					protocolText = L"Sandbox";
-					break;
-				case LobbyType::Online:
-					protocolText = L"Online";
-					break;
-				default:
-					protocolText = L"INVALID STATE";
-					break;
-				}
+				std::wstring protocolText = str2wstr(LobbyMatchTypeToString(lobbyManager.getType()));
 				m_protocolText->setText(protocolText);
 				m_protocolText->render();
 #endif
@@ -1198,7 +1186,7 @@ void PlayState::play()
 	IO::get()->setMouseModeAbsolute();
 
 	if (m_leaderboardUI) {
-		I_LobbyCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();
+		I_LobbyMatchCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();
 		if (lobbyCom.getLobbySettings().isTeams() && m_leaderboardUI->getSize() == 0)
 			m_leaderboardUI->createPlayerEntry(CLIENT_ID_NULL, 0, str2wstr(Network::getInstance()->getName()), 0, 0, 0xffffff, 0);
 	}

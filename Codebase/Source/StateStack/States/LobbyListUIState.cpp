@@ -843,7 +843,7 @@ void LobbyListUIState::update(double dt)
 			m_serverList_joinButton->setGamepadDown(false);
 			if (joinVisibility) {
 				const LobbyListItemInfo& lobby = m_lobbyListItems[lobbySelection]->getLobbyInfo();
-				Network::getInstance()->getLobbyManager().joinLobby(lobby.lobbyId);
+				Network::getInstance()->getLobbyManager().joinMatchLobby(lobby.lobbyId);
 				//if (lobby.inLobby)
 				//	Network::getInstance()->joinLobby(lobby.lobbyId);
 				//else
@@ -907,7 +907,7 @@ void LobbyListUIState::update(double dt)
 		if (m_lobbyCreation_createButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::X)) {
 			m_lobbyCreation_createButton->setGamepadDown(false);
 			if (mayCreateLobby)
-				Network::getInstance()->getLobbyManager().createLobby(m_lobbyCreationInfo);
+				Network::getInstance()->getLobbyManager().createMatchLobby(m_lobbyCreationInfo);
 		}
 	}
 

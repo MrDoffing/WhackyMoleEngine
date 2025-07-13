@@ -7,6 +7,11 @@
 
 typedef CSteamID CLobbyID;
 
+enum class LobbyType {
+	Group,
+	Match
+};
+
 enum LobbyState {
 	Setup,
 	Countdown,

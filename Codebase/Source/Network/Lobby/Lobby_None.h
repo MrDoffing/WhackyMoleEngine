@@ -1,15 +1,14 @@
 #pragma once
-#include "I_Lobby.h"
+#include "I_LobbyMatch.h"
 #include "LobbyCommon.h"
 
-class Lobby_None : public I_Lobby
+class Lobby_None : public I_LobbyMatch
 {
 private:
 	LobbySettings m_settings;
 
 public:
 	std::string getLobbyName() const override { return "INVALID LOBBY"; }
-	CLobbyID getLobbyId() const override { return k_steamIDNil; }
 	LobbyState getLobbyState() const override { return LobbyState::Setup; }
 	const LobbySettings& getLobbySettings() const override { return m_settings; }
 	bool isSettingsLocked() const override { return true; };
@@ -19,7 +18,6 @@ public:
 	CSteamID getLobbyOwner() const override { return getSteamId(); }
 	bool isLobbyOwner() const override { return false; }
 	bool isInLobby() const override { return false; }
-	LobbyStatus getStatus() const override { return LobbyStatus::Broken; }
 	std::vector<LobbyPlayerInfo> getLobbyPlayers() const override { return std::vector<LobbyPlayerInfo>(); }
 	LobbyPlayerInfo* getLobbyPlayer(CSteamID steamId) override { return nullptr; }
 	std::vector<LobbyTeamInfo> getLobbyTeams() const override { return std::vector<LobbyTeamInfo>(); }

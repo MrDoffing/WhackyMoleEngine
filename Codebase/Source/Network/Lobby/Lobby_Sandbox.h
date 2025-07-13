@@ -1,9 +1,9 @@
 #pragma once
-#include "I_Lobby.h"
+#include "I_LobbyMatch.h"
 #include "LobbyCommon.h"
 #include "EventListener.h"
 
-class Lobby_Sandbox : public I_Lobby, EventListener
+class Lobby_Sandbox : public I_LobbyMatch, EventListener
 {
 private:
 	bool m_lobbyCreated = false;
@@ -28,7 +28,6 @@ private:
 
 public:
 	std::string getLobbyName() const override;
-	CLobbyID getLobbyId() const override;
 	LobbyState getLobbyState() const override;
 	const LobbySettings& getLobbySettings() const override;
 	bool isSettingsLocked() const override;
@@ -38,7 +37,6 @@ public:
 	CSteamID getLobbyOwner() const override;
 	bool isLobbyOwner() const override;
 	bool isInLobby() const override;
-	LobbyStatus getStatus() const override;
 	std::vector<LobbyPlayerInfo> getLobbyPlayers() const override;
 	LobbyPlayerInfo* getLobbyPlayer(CSteamID steamId) override;
 	std::vector<LobbyTeamInfo> getLobbyTeams() const override;

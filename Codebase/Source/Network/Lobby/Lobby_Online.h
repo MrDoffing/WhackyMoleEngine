@@ -1,16 +1,16 @@
 #pragma once
-#include "I_Lobby.h"
+#include "I_LobbyMatch.h"
+#include "I_LobbyCallback.h"
 #include "LobbyID.h"
 #include "isteammatchmaking.h"
 #include "isteamuser.h"
+#include "isteamfriends.h"
 #include "LobbyCommon.h"
 #include "EventListener.h"
 #include "TeamVariables.h"
 #include "NetworkUtility.h"
 
-typedef CSteamID CLobbyID;
-
-class Lobby_Online : public I_Lobby, EventListener
+class Lobby_Online : public I_LobbyMatch, public I_LobbyCallback, EventListener
 {
 public:
 	enum ChatMessageType {
@@ -36,6 +36,12 @@ public:
 
 private:
 
+	struct LobbyMetadata {
+		CLobbyID id;
+		bool joined = false;
+	};
+	std::vector<LobbyMetadata> m_lobbies;
+
 	/* Lobby */
 	LobbyStatus m_lobbyStatus = LobbyStatus::Healthy;
 	std::string m_lobbyName;
@@ -48,10 +54,6 @@ private:
 	bool m_isCustom = true;
 	bool m_isLockedSettings = false;
 	bool m_enableTimeLimit = false;
-	CLobbyID m_activeLobbyId = k_steamIDNil; // steam lobby id of joined lobby
-	STEAM_CALLBACK(Lobby_Online, OnLobbyCreated, LobbyCreated_t);
-	STEAM_CALLBACK(Lobby_Online, OnLobbyEnter, LobbyEnter_t);
-	STEAM_CALLBACK(Lobby_Online, OnLobbyDataUpdate, LobbyDataUpdate_t);
 
 	std::vector<LobbyPlayerInfo> m_lobbyPlayers;
 	std::vector<LobbyPlayerInfo> m_botPlayers;
@@ -64,8 +66,12 @@ private:
 	bool m_sentMessage_startGame = false; // ensures only one message is sent until received.
 	bool m_sentMessage_connect = false; // ensures only one message is sent until received.
 
-	STEAM_CALLBACK(Lobby_Online, OnPersonaStateChange, PersonaStateChange_t);
-	STEAM_CALLBACK(Lobby_Online, OnLobbyChatMsg, LobbyChatMsg_t);
+	/* I_LobbyCallback Interface */
+	void OnLobbyCreated(LobbyCreated_t* pCallback, bool bIOFailure) override;
+	void OnLobbyEnter(LobbyEnter_t* pCallback) override;
+	void OnLobbyChatMsg(LobbyChatMsg_t* pCallback) override;
+	void OnLobbyChatUpdate(LobbyChatUpdate_t* pCallback) override;
+	void OnLobbyDataUpdate(LobbyDataUpdate_t* pCallback) override;
 
 	void updateLobbyMembers();
 	void syncLobbyMemberInfo();
@@ -105,7 +111,6 @@ private:
 
 public:
 	std::string getLobbyName() const override;
-	CLobbyID getLobbyId() const override;
 	LobbyState getLobbyState() const override;
 	const LobbySettings& getLobbySettings() const override;
 	bool isSettingsLocked() const override;
@@ -114,8 +119,6 @@ public:
 
 	CSteamID getLobbyOwner() const override;
 	bool isLobbyOwner() const override;
-	bool isInLobby() const override;
-	LobbyStatus getStatus() const override;
 	std::vector<LobbyPlayerInfo> getLobbyPlayers() const override;
 	LobbyPlayerInfo* getLobbyPlayer(CSteamID steamId) override;
 	std::vector<LobbyTeamInfo> getLobbyTeams() const override;

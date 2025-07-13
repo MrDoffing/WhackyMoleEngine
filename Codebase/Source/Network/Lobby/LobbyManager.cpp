@@ -4,21 +4,177 @@
 #include "Lobby_None.h"
 #include "Lobby_Sandbox.h"
 #include "Lobby_Online.h"
+#include "Lobby_Group.h"
 
-I_Lobby& LobbyManager::getActive() const
+I_LobbyMatch& LobbyManager::getActive() const
 {
 	return *m_lobbyTypes[(int)m_type];
 }
 
 void LobbyManager::OnGameLobbyJoinRequest(GameLobbyJoinRequested_t* pCallback) {
-	if (getType() == LobbyType::Online) {
-		// If we are already in a lobby, leave and join new one
-		leaveLobby();
+	const DataDictionary lobbyDataDictionary = ExtractLobbyData(pCallback->m_steamIDLobby);
+	LobbyType lobbyType = (LobbyType)lobbyDataDictionary.getValueFromKey_asInt("lobbyType", -1);
+	if((int)lobbyType == -1)
+	{
+		LOG_WARNING("Received GameLobbyJoinRequest with invalid lobby type. LobbyId: " + std::to_string(pCallback->m_steamIDLobby.ConvertToUint64()));
+		return;
 	}
 
-	// Handle the lobby join request
-	const CLobbyID lobbyId = pCallback->m_steamIDLobby;
-	joinLobby(lobbyId);
+	switch (lobbyType)
+	{
+	case LobbyType::Group: {
+		if(m_lobbyGroup->isInLobby()) {
+			// If we are already in a group lobby, leave and join new one
+			m_lobbyGroup->leaveLobby();
+		}
+		// Handle the group lobby join request
+		const CLobbyID lobbyId = pCallback->m_steamIDLobby;
+		m_lobbyGroup->joinLobby(lobbyId);
+	} break;
+	case LobbyType::Match: {
+		if (getType() == LobbyMatchType::Online) {
+			// If we are already in a match lobby, leave and join new one
+			leaveMatchLobby();
+		}
+		// Handle the match lobby join request
+		const CLobbyID lobbyId = pCallback->m_steamIDLobby;
+		joinMatchLobby(lobbyId);
+	} break;
+	default:
+		break;
+	}
+}
+
+void LobbyManager::OnLobbyEnter(LobbyEnter_t* pCallback)
+{
+	const CLobbyID lobbyId = pCallback->m_ulSteamIDLobby;
+	if (lobbyId == m_lobbyGroup->getLobbyId()) {
+		I_LobbyCallback* pLobby = m_lobbyGroup.get();
+		pLobby->OnLobbyEnter(pCallback);
+	}
+	else if (lobbyId == m_lobbyTypes[(int)LobbyMatchType::Online]->getLobbyId()) {
+		I_LobbyCallback* pLobby = m_lobbyOnline;
+		pLobby->OnLobbyEnter(pCallback);
+		// handle group join
+		if (m_lobbyGroup->isInLobby()) {
+			m_lobbyGroup->command_joinMatchLobby(lobbyId);
+		}
+	}
+}
+
+void LobbyManager::OnLobbyDataUpdate(LobbyDataUpdate_t* pCallback)
+{
+	I_LobbyCallback* pLobby = getLobbyCallback(pCallback->m_ulSteamIDLobby);
+	if (pLobby)
+		pLobby->OnLobbyDataUpdate(pCallback);
+}
+
+void LobbyManager::OnPersonaStateChange(PersonaStateChange_t* pCallback)
+{
+	CSteamID steamId(pCallback->m_ulSteamID);
+	LOG_MESSAGE("Persona state update received. SteamID: " + std::to_string(pCallback->m_ulSteamID));
+	int flags = pCallback->m_nChangeFlags;
+	EPersonaChange flagBit = EPersonaChange::k_EPersonaChangeName;
+	if (flags & flagBit) {
+		flags -= flagBit;
+		LOG_MESSAGE(" - ChangeName");
+		//LobbyPlayerInfo* player = getLobbyPlayer(steamId);
+		//if (player) {
+		//	std::string personaName = SteamFriends()->GetFriendPersonaName(steamId);
+		//	player->m_name = str2wstr(personaName);
+		//	LOG_MESSAGE("Received Persona Name (" + personaName + ") for steamId: " + std::to_string(player->m_steamId.ConvertToUint64()));
+		//}
+	}
+	flagBit = EPersonaChange::k_EPersonaChangeStatus;
+	if (flags & flagBit) {
+		flags -= flagBit;
+		LOG_MESSAGE(" - ChangeStatus");
+	}
+	flagBit = EPersonaChange::k_EPersonaChangeComeOnline;
+	if (flags & flagBit) {
+		flags -= flagBit;
+		LOG_MESSAGE(" - ComeOnline");
+	}
+	flagBit = EPersonaChange::k_EPersonaChangeGoneOffline;
+	if (flags & flagBit) {
+		flags -= flagBit;
+		LOG_MESSAGE(" - GoneOffline");
+	}
+	flagBit = EPersonaChange::k_EPersonaChangeGamePlayed;
+	if (flags & flagBit) {
+		flags -= flagBit;
+		LOG_MESSAGE(" - GamePlayed");
+	}
+	flagBit = EPersonaChange::k_EPersonaChangeGameServer;
+	if (flags & flagBit) {
+		flags -= flagBit;
+		LOG_MESSAGE(" - GameServer");
+	}
+	flagBit = EPersonaChange::k_EPersonaChangeAvatar;
+	if (flags & flagBit) {
+		flags -= flagBit;
+		LOG_MESSAGE(" - Avatar");
+	}
+	flagBit = EPersonaChange::k_EPersonaChangeJoinedSource;
+	if (flags & flagBit) {
+		flags -= flagBit;
+		LOG_MESSAGE(" - JoinedSource");
+	}
+	flagBit = EPersonaChange::k_EPersonaChangeLeftSource;
+	if (flags & flagBit) {
+		flags -= flagBit;
+		LOG_MESSAGE(" - LeftSource");
+	}
+	flagBit = EPersonaChange::k_EPersonaChangeRelationshipChanged;
+	if (flags & flagBit) {
+		flags -= flagBit;
+		LOG_MESSAGE(" - RelationshipChanged");
+	}
+	flagBit = EPersonaChange::k_EPersonaChangeNameFirstSet;
+	if (flags & flagBit) {
+		flags -= flagBit;
+		LOG_MESSAGE(" - FirstSet");
+	}
+	//if (flags & EPersonaChange::k_EPersonaChangeFacebookInfo) { // not available
+
+	//}
+	flagBit = EPersonaChange::k_EPersonaChangeNickname;
+	if (flags & flagBit) {
+		flags -= flagBit;
+		LOG_MESSAGE(" - Nickname");
+	}
+	flagBit = EPersonaChange::k_EPersonaChangeSteamLevel;
+	if (flags & flagBit) {
+		flags -= flagBit;
+		LOG_MESSAGE(" - SteamLevel");
+	}
+	if (flags) {
+		LOG_MESSAGE("Unhandled persona change flags: " + std::to_string(flags));
+	}
+}
+
+void LobbyManager::OnLobbyChatMsg(LobbyChatMsg_t* pCallback)
+{
+	I_LobbyCallback* pLobby = getLobbyCallback(pCallback->m_ulSteamIDLobby);
+	if (pLobby)
+		pLobby->OnLobbyChatMsg(pCallback);
+}
+
+void LobbyManager::OnLobbyChatUpdate(LobbyChatUpdate_t* pCallback)
+{
+	I_LobbyCallback* pLobby = getLobbyCallback(pCallback->m_ulSteamIDLobby);
+	if (pLobby)
+		pLobby->OnLobbyChatUpdate(pCallback);
+}
+
+I_LobbyCallback* LobbyManager::getLobbyCallback(CLobbyID lobbyId)
+{
+	I_LobbyCallback* pLobby = nullptr;
+	if (lobbyId == m_lobbyGroup->getLobbyId())
+		pLobby = m_lobbyGroup.get();
+	else if (lobbyId == m_lobbyTypes[(int)LobbyMatchType::Online]->getLobbyId())
+		pLobby = m_lobbyOnline;
+	return pLobby;
 }
 
 bool LobbyManager::isConnectedToLobby() const
@@ -31,44 +187,50 @@ LobbyStatus LobbyManager::getLobbyStatus() const
 	return getActive().getStatus();
 }
 
-LobbyType LobbyManager::getType() const
+LobbyMatchType LobbyManager::getType() const
 {
 	return m_type;
 }
 
-I_LobbyCom& LobbyManager::getLobby() const
+I_LobbyMatchCom& LobbyManager::getLobby() const
 {
 	return getActive();
 }
 
-void LobbyManager::joinLobby(CLobbyID id)
+void LobbyManager::joinMatchLobby(CLobbyID id)
 {
-	if (m_type != LobbyType::None)
-		leaveLobby(); // leave if already in lobby
+	if (m_type != LobbyMatchType::None)
+		leaveMatchLobby(); // leave if already in lobby
 
-	m_type = LobbyType::Online;
+	m_type = LobbyMatchType::Online;
 	getActive().joinLobby(id);
 }
 
-void LobbyManager::leaveLobby()
+void LobbyManager::leaveMatchLobby()
 {
-	getActive().leaveLobby(); // leave previous lobby type
-	m_type = LobbyType::None;
+	getActive().leaveLobby();
+	
+	// handle group leave
+	if (m_type == LobbyMatchType::Online && m_lobbyGroup->isInLobby()) {
+		m_lobbyGroup->command_leaveMatchLobby();
+	}
+
+	m_type = LobbyMatchType::None;
 }
 
-void LobbyManager::createLobby(const LobbyCreationInfo& lobbyCreationInfo)
+void LobbyManager::createMatchLobby(const LobbyCreationInfo& lobbyCreationInfo)
 {
-	if (m_type != LobbyType::None)
-		leaveLobby(); // leave if already in lobby
+	if (m_type != LobbyMatchType::None)
+		leaveMatchLobby(); // leave if already in lobby
 
-	m_type = LobbyType::Online;
+	m_type = LobbyMatchType::Online;
 	getActive().createLobby(lobbyCreationInfo);
 }
 
 void LobbyManager::createLobby_Sandbox()
 {
-	if (m_type != LobbyType::None)
-		leaveLobby(); // leave if already in lobby
+	if (m_type != LobbyMatchType::None)
+		leaveMatchLobby(); // leave if already in lobby
 
 	LobbyCreationInfo lobbyCreationInfo;
 	lobbyCreationInfo.gamemode = GameModeType::FFA8P;
@@ -77,29 +239,72 @@ void LobbyManager::createLobby_Sandbox()
 	lobbyCreationInfo.isLockedSettings = false;
 	lobbyCreationInfo.name = L"Sandbox";
 
-	m_type = LobbyType::Sandbox;
+	m_type = LobbyMatchType::Sandbox;
 	getActive().createLobby(lobbyCreationInfo);
+}
+
+void LobbyManager::inviteToMatchLobby()
+{
+	const bool validLobby = getActive().isInLobby() && getActive().getLobbyId().IsLobby() && getActive().getLobbyId().IsValid();
+	if (SteamFriends() && validLobby)
+		SteamFriends()->ActivateGameOverlayInviteDialog(getActive().getLobbyId());
+}
+
+void LobbyManager::createGroupLobby()
+{
+	if (m_lobbyGroup->isInLobby())
+		m_lobbyGroup->leaveLobby();
+	m_lobbyGroup->createLobby(LobbyCreationInfo());
+}
+
+void LobbyManager::leaveGroupLobby()
+{
+	m_lobbyGroup->leaveLobby();
+}
+
+void LobbyManager::inviteToGroupLobby()
+{
+	if (SteamFriends() && m_lobbyGroup->isInLobby())
+		SteamFriends()->ActivateGameOverlayInviteDialog(m_lobbyGroup->getLobbyId());
 }
 
 void LobbyManager::update(double dt)
 {
 	getActive().update(dt);
+	m_lobbyGroup->update(dt);
+
+	// Debug
+	if (ImGui::Begin("Group Manager")) {
+		if (ImGui::Button("Create Group")) {
+			createGroupLobby();
+		}
+		if (ImGui::Button("Leave Group")) {
+			leaveGroupLobby();
+		}
+		if (ImGui::Button("Invite to group")) {
+			inviteToGroupLobby();
+		}
+		m_lobbyGroup->imgui_properties();
+	}
+	ImGui::End();
 }
 
 LobbyManager::LobbyManager()
 {
 	for (size_t i = 0; i < m_lobbyTypes.size(); i++) {
-		switch ((LobbyType)i)
+		switch ((LobbyMatchType)i)
 		{
-		case LobbyType::Sandbox:
+		case LobbyMatchType::Sandbox:
 			m_lobbyTypes[i] = std::make_unique<Lobby_Sandbox>();
 			break;
-		case LobbyType::Online:
+		case LobbyMatchType::Online:
 			m_lobbyTypes[i] = std::make_unique<Lobby_Online>();
+			m_lobbyOnline = static_cast<Lobby_Online*>(m_lobbyTypes[i].get());
 			break;
 		default:
 			m_lobbyTypes[i] = std::make_unique<Lobby_None>();
 			break;
 		}
 	}
+	m_lobbyGroup = std::make_unique<Lobby_Group>();
 }

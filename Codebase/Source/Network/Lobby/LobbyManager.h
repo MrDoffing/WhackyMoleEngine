@@ -1,22 +1,46 @@
 #pragma once
-#include "I_Lobby.h"
+#include "I_LobbyMatch.h"
+#include "I_LobbyCallback.h"
+#include "Lobby_Group.h"
 
-enum class LobbyType {
+enum class LobbyMatchType {
 	None,
 	Sandbox,
 	Online,
 	LENGTH
 };
+static std::string LobbyMatchTypeToString(LobbyMatchType type) {
+	switch (type)
+	{
+	case LobbyMatchType::None: return "None";
+	case LobbyMatchType::Sandbox: return "Sandbox";
+	case LobbyMatchType::Online: return "Online";
+	default: return "Unknown";
+	}
+}
 
 class LobbyManager {
 private:
 
-	LobbyType m_type = LobbyType::None;
-	std::array<std::unique_ptr<I_Lobby>, (int)LobbyType::LENGTH> m_lobbyTypes;
+	LobbyMatchType m_type = LobbyMatchType::None;
+	std::array<std::unique_ptr<I_LobbyMatch>, (int)LobbyMatchType::LENGTH> m_lobbyTypes;
 
-	I_Lobby& getActive() const;
+	I_LobbyCallback* m_lobbyOnline = nullptr;
+
+	std::unique_ptr<Lobby_Group> m_lobbyGroup;
+
+	I_LobbyMatch& getActive() const;
 
 	STEAM_CALLBACK(LobbyManager, OnGameLobbyJoinRequest, GameLobbyJoinRequested_t);
+
+	STEAM_CALLBACK(LobbyManager, OnLobbyEnter, LobbyEnter_t);
+	STEAM_CALLBACK(LobbyManager, OnLobbyDataUpdate, LobbyDataUpdate_t);
+
+	STEAM_CALLBACK(LobbyManager, OnPersonaStateChange, PersonaStateChange_t);
+	STEAM_CALLBACK(LobbyManager, OnLobbyChatMsg, LobbyChatMsg_t);
+	STEAM_CALLBACK(LobbyManager, OnLobbyChatUpdate, LobbyChatUpdate_t);
+
+	I_LobbyCallback* getLobbyCallback(CLobbyID lobbyId);
 
 public:
 
@@ -26,24 +50,30 @@ public:
 	*/
 	bool isConnectedToLobby() const;
 	LobbyStatus getLobbyStatus() const;
-	LobbyType getType() const;
+	LobbyMatchType getType() const;
 	/*
 	* Returns lobby communication interface.
 	* If type is None, it will return dummy interface.
 	* Note: Might not be connected to lobby yet. Check with isConnectedToLobby().
 	*/
-	I_LobbyCom& getLobby() const;
+	I_LobbyMatchCom& getLobby() const;
 
 	//Join lobby (online)
-	void joinLobby(CLobbyID id);
+	void joinMatchLobby(CLobbyID id);
 
 	// Leave lobby (sandbox/online)
-	void leaveLobby();
+	void leaveMatchLobby();
 
 	// Create lobby (online)
-	void createLobby(const LobbyCreationInfo& lobbyCreationInfo);
+	void createMatchLobby(const LobbyCreationInfo& lobbyCreationInfo);
 	// Create lobby (sandbox)
 	void createLobby_Sandbox();
+
+	void inviteToMatchLobby();
+
+	void createGroupLobby();
+	void leaveGroupLobby();
+	void inviteToGroupLobby();
 
 	void update(double dt);
 

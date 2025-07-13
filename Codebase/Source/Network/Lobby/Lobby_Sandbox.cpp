@@ -184,11 +184,6 @@ std::string Lobby_Sandbox::getLobbyName() const
 	return wstr2str(m_activeLobbyCreationInfo.name);
 }
 
-CLobbyID Lobby_Sandbox::getLobbyId() const
-{
-	return k_steamIDNil; // sandbox lobby has no id
-}
-
 LobbyState Lobby_Sandbox::getLobbyState() const
 {
 	return m_lobbyState;
@@ -227,11 +222,6 @@ bool Lobby_Sandbox::isLobbyOwner() const
 bool Lobby_Sandbox::isInLobby() const
 {
 	return m_lobbyCreated;
-}
-
-LobbyStatus Lobby_Sandbox::getStatus() const
-{
-	return LobbyStatus::Healthy;
 }
 
 std::vector<LobbyPlayerInfo> Lobby_Sandbox::getLobbyPlayers() const
