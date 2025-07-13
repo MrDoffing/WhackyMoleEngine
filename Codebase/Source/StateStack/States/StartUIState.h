@@ -18,7 +18,10 @@ private:
 
 	//TEST
 	std::shared_ptr<FancyText> m_test;
+	std::shared_ptr<UIButton> m_inputButton;
 	//TEST
+
+
 
 	std::unique_ptr<Button> m_playButton;
 	std::unique_ptr<Button> m_sandboxButton;

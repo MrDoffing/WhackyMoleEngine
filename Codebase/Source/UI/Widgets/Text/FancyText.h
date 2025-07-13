@@ -46,9 +46,19 @@ private:
 	bool createPathGeometry();
 	bool createGeometrySink();
 	bool createTransformedGeometry();
+	bool createTextGeometry();
 	void draw(const D2D1::Matrix3x2F& transform) override;
+	void setDefeatStyle();
+	void setVictoryStyle();
 public:
 	FancyText(GridPosition position = GridPosition(), std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(), std::wstring text = L"Text holder", textStyle style = textStyle::Custom) noexcept;
 	virtual ~FancyText() = default;
+
+	DynamicBrush& getFillBrush();
+	DynamicBrush& getOutlineBrush();
+
+	void setOutlineColor(Color color);
+	void setTextFillColor(Color color);
+	void setOutlineWidth(float size);
 };
 

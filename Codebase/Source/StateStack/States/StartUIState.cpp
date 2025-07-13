@@ -132,14 +132,14 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 
 	//TEST
-	m_test = std::make_shared<FancyText>(GridPosition(),
+	m_test = std::make_shared<FancyText>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER),
 		UITextFormats::CreateFormat(
 			UIFonts::GameUI::General,
 			50.0f,
 			DWRITE_TEXT_ALIGNMENT_CENTER,
 			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		L"please work",
-		textStyle::Custom
+		L"please",
+		textStyle::Victory
 	);
 
 

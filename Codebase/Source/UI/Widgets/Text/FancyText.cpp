@@ -142,13 +142,49 @@ bool FancyText::createTransformedGeometry()
 	return false;
 }
 
-void FancyText::draw(const D2D1::Matrix3x2F& transform)
+bool FancyText::createTextGeometry()
 {
-	if (m_drawOutline) {
-		Graphics2D::DrawGeometry(m_pathGeometry.Get(), m_brush.Get(), m_outlineWidth);
+	bool created = false;
+	if (createPathGeometry()) {
+		if (createGeometrySink()) {
+			created = true;
+		}
 	}
 
-	Graphics2D::FillGeometry(m_pathGeometry.Get(), m_brush.Get());
+	return created;
+}
+
+DynamicBrush& FancyText::getFillBrush()
+{
+	return m_textBrush;
+}
+
+DynamicBrush& FancyText::getOutlineBrush()
+{
+	return m_outlineBrush;
+}
+
+void FancyText::draw(const D2D1::Matrix3x2F& transform)
+{
+	if(m_pathGeometry != nullptr){
+		// Outline
+		if (m_outlineWidth > 0.f && !m_outlineBrush.isNull()){
+			Graphics2D::DrawGeometry(m_pathGeometry.Get(), m_outlineBrush.getBrush(), m_outlineWidth);
+		}
+
+		// Fill shape
+		if (!m_textBrush.isNull()){
+			Graphics2D::FillGeometry(m_pathGeometry.Get(), m_textBrush.getBrush());
+		}
+	}
+}
+
+void FancyText::setDefeatStyle()
+{
+}
+
+void FancyText::setVictoryStyle()
+{
 }
 
 FancyText::FancyText(GridPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text, textStyle style) noexcept
@@ -156,13 +192,28 @@ FancyText::FancyText(GridPosition position, std::shared_ptr<TextFormat> textForm
 	m_drawOutline = true;
 	m_outlineWidth = 5.0f;
 	m_textFormat = textFormat;
+	m_text = text;
+
+	m_textBrush.setSolidColor(Color(0xffffff, 0.75f));
+	m_outlineBrush.setSolidColor(Color(0x8FD3FF, 1.0f));
 
 	this->m_format = this->m_textFormat->GetFormat();
 	this->m_gridPosition = position;
 
-    if (createPathGeometry()) {
-        if (createGeometrySink()) {
-            //we have gemoetry!
-        }
-    }
+	createTextGeometry();
+}
+
+void FancyText::setOutlineColor(Color color)
+{
+	m_outlineBrush.setSolidColor(color);
+}
+
+void FancyText::setTextFillColor(Color color)
+{
+	m_textBrush.setSolidColor(color);
+}
+
+void FancyText::setOutlineWidth(float size)
+{
+	m_outlineWidth = size;
 }
