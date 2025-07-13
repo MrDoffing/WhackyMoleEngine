@@ -47,11 +47,15 @@ void LobbyManager::OnGameLobbyJoinRequest(GameLobbyJoinRequested_t* pCallback) {
 
 void LobbyManager::OnLobbyEnter(LobbyEnter_t* pCallback)
 {
-
+	bool joinWithGroup = false;
 	const CLobbyID lobbyId = pCallback->m_ulSteamIDLobby;
-	I_LobbyCallback* lobbyCallback = getLobbyCallback(lobbyId);
-	if (lobbyCallback) { // use existing lobby with matching lobby id
-		lobbyCallback->OnLobbyEnter(pCallback);
+	I_LobbyCallback* pLobby = nullptr;
+	if (lobbyId == m_lobbyGroup->getLobbyId()) { // use group lobby
+		pLobby = m_lobbyGroup.get();
+	}
+	else if (lobbyId == m_lobbyTypes[(int)LobbyMatchType::Online]->getLobbyId()) { // use match lobby
+		pLobby = m_lobbyOnline; 
+		joinWithGroup = true;
 	}
 	else { // lobby with matching id not found, use meta data 'lobbyType' to determine if group or match.
 		const DataDictionary lobbyDataDictionary = ExtractLobbyData(lobbyId);
@@ -59,28 +63,34 @@ void LobbyManager::OnLobbyEnter(LobbyEnter_t* pCallback)
 		if ((int)lobbyType == -1)
 		{
 			LOG_WARNING("Received OnLobbyEnter with invalid lobby type. LobbyId: " + std::to_string(lobbyId.ConvertToUint64()));
-			LOG_MESSAGE("Leaving lobby: " + std::to_string(lobbyId.ConvertToUint64()));
-			SteamMatchmaking()->LeaveLobby(lobbyId);
-			return;
 		}
-
-		switch (lobbyType)
-		{
-		case LobbyType::Group: {
-			I_LobbyCallback* pLobby = m_lobbyGroup.get();
-			pLobby->OnLobbyEnter(pCallback);
-		} break;
-		case LobbyType::Match: {
-			I_LobbyCallback* pLobby = m_lobbyOnline;
-			pLobby->OnLobbyEnter(pCallback);
-			// handle group join
-			if (m_lobbyGroup->isInLobby()) {
-				m_lobbyGroup->command_joinMatchLobby(pCallback->m_ulSteamIDLobby);
+		else {
+			switch (lobbyType)
+			{
+			case LobbyType::Group: {
+				pLobby = m_lobbyGroup.get();
+			} break;
+			case LobbyType::Match: {
+				pLobby = m_lobbyOnline;
+				joinWithGroup = true;
+			} break;
+			default:
+				break;
 			}
-		} break;
-		default:
-			break;
 		}
+	}
+	// Handle event
+	if(pLobby)
+		pLobby->OnLobbyEnter(pCallback);
+	else {
+		// Something went wrong
+		LOG_MESSAGE("Leaving lobby: " + std::to_string(lobbyId.ConvertToUint64()));
+		SteamMatchmaking()->LeaveLobby(lobbyId);
+	}
+
+	// handle group join
+	if (joinWithGroup && m_lobbyGroup->isInLobby() && m_lobbyGroup->isLobbyOwner()) {
+		m_lobbyGroup->command_joinMatchLobby(pCallback->m_ulSteamIDLobby);
 	}
 }
 
@@ -233,7 +243,7 @@ void LobbyManager::leaveMatchLobby()
 	getActive().leaveLobby();
 
 	// handle group leave
-	if (m_type == LobbyMatchType::Online && m_lobbyGroup->isInLobby()) {
+	if (m_type == LobbyMatchType::Online && m_lobbyGroup->isInLobby() && m_lobbyGroup->isLobbyOwner()) {
 		m_lobbyGroup->command_leaveMatchLobby();
 	}
 
@@ -305,6 +315,16 @@ void LobbyManager::update(double dt)
 		}
 		if (ImGui::Button("Invite to group")) {
 			inviteToGroupLobby();
+		}
+		if (ImGui::Button("Group Join Lobby")) {
+			if (m_lobbyGroup->isInLobby() && getActive().isInLobby()) {
+				m_lobbyGroup->command_joinMatchLobby(getActive().getLobbyId());
+			}
+		}
+		if (ImGui::Button("Group Leave Lobby")) {
+			if (m_lobbyGroup->isInLobby()) {
+				m_lobbyGroup->command_joinMatchLobby(getActive().getLobbyId());
+			}
 		}
 		m_lobbyGroup->imgui_properties();
 	}

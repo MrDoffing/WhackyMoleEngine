@@ -35,6 +35,8 @@ public:
 	LobbyStatus getStatus() const { return m_lobbyStatus; };
 	CSteamID getSteamId() const { return (SteamUser() ? SteamUser()->GetSteamID() : k_steamIDNil); }
 	virtual bool isInLobby() const { return m_lobbyId != k_steamIDNil; }
+	CSteamID getLobbyOwner() const { return (SteamMatchmaking() ? SteamMatchmaking()->GetLobbyOwner(m_lobbyId) : k_steamIDNil); }
+	bool isLobbyOwner() const { return getLobbyOwner() == getSteamId(); }
 
 	virtual void createLobby(const LobbyCreationInfo& lobbyCreationInfo) = 0;
 	virtual void joinLobby(CLobbyID lobbyId) = 0;
