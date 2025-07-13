@@ -117,7 +117,7 @@ void Lobby_Group::handleChatMessage(CSteamID steamIdSender, DataStream& message)
 	message >> tempType;
 	const ChatMessageType messageType = (ChatMessageType)tempType;
 	const CSteamID ownerId = SteamMatchmaking()->GetLobbyOwner(m_lobbyId);
-	const bool isGroupOwner = (steamIdSender == ownerId);
+	const bool isGroupOwner = (getSteamId() == ownerId);
 	switch (messageType)
 	{
 	case ChatMessageType::Command_JoinMatchLobby: {

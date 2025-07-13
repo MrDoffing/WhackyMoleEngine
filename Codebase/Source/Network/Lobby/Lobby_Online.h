@@ -43,7 +43,6 @@ private:
 	std::vector<LobbyMetadata> m_lobbies;
 
 	/* Lobby */
-	LobbyStatus m_lobbyStatus = LobbyStatus::Healthy;
 	std::string m_lobbyName;
 	LobbyState m_lobbyState = LobbyState::Setup;
 	float m_countdownTimerDuration = 4.f;
