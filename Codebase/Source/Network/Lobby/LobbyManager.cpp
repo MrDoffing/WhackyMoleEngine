@@ -14,7 +14,7 @@ I_LobbyMatch& LobbyManager::getActive() const
 void LobbyManager::OnGameLobbyJoinRequest(GameLobbyJoinRequested_t* pCallback) {
 	const DataDictionary lobbyDataDictionary = ExtractLobbyData(pCallback->m_steamIDLobby);
 	LobbyType lobbyType = (LobbyType)lobbyDataDictionary.getValueFromKey_asInt("lobbyType", -1);
-	if((int)lobbyType == -1)
+	if ((int)lobbyType == -1)
 	{
 		LOG_WARNING("Received GameLobbyJoinRequest with invalid lobby type. LobbyId: " + std::to_string(pCallback->m_steamIDLobby.ConvertToUint64()));
 		return;
@@ -23,7 +23,7 @@ void LobbyManager::OnGameLobbyJoinRequest(GameLobbyJoinRequested_t* pCallback) {
 	switch (lobbyType)
 	{
 	case LobbyType::Group: {
-		if(m_lobbyGroup->isInLobby()) {
+		if (m_lobbyGroup->isInLobby()) {
 			// If we are already in a group lobby, leave and join new one
 			m_lobbyGroup->leaveLobby();
 		}
@@ -47,17 +47,39 @@ void LobbyManager::OnGameLobbyJoinRequest(GameLobbyJoinRequested_t* pCallback) {
 
 void LobbyManager::OnLobbyEnter(LobbyEnter_t* pCallback)
 {
+
 	const CLobbyID lobbyId = pCallback->m_ulSteamIDLobby;
-	if (lobbyId == m_lobbyGroup->getLobbyId()) {
-		I_LobbyCallback* pLobby = m_lobbyGroup.get();
-		pLobby->OnLobbyEnter(pCallback);
+	I_LobbyCallback* lobbyCallback = getLobbyCallback(lobbyId);
+	if (lobbyCallback) { // use existing lobby with matching lobby id
+		lobbyCallback->OnLobbyEnter(pCallback);
 	}
-	else if (lobbyId == m_lobbyTypes[(int)LobbyMatchType::Online]->getLobbyId()) {
-		I_LobbyCallback* pLobby = m_lobbyOnline;
-		pLobby->OnLobbyEnter(pCallback);
-		// handle group join
-		if (m_lobbyGroup->isInLobby()) {
-			m_lobbyGroup->command_joinMatchLobby(lobbyId);
+	else { // lobby with matching id not found, use meta data 'lobbyType' to determine if group or match.
+		const DataDictionary lobbyDataDictionary = ExtractLobbyData(lobbyId);
+		LobbyType lobbyType = (LobbyType)lobbyDataDictionary.getValueFromKey_asInt("lobbyType", -1);
+		if ((int)lobbyType == -1)
+		{
+			LOG_WARNING("Received OnLobbyEnter with invalid lobby type. LobbyId: " + std::to_string(lobbyId.ConvertToUint64()));
+			LOG_MESSAGE("Leaving lobby: " + std::to_string(lobbyId.ConvertToUint64()));
+			SteamMatchmaking()->LeaveLobby(lobbyId);
+			return;
+		}
+
+		switch (lobbyType)
+		{
+		case LobbyType::Group: {
+			I_LobbyCallback* pLobby = m_lobbyGroup.get();
+			pLobby->OnLobbyEnter(pCallback);
+		} break;
+		case LobbyType::Match: {
+			I_LobbyCallback* pLobby = m_lobbyOnline;
+			pLobby->OnLobbyEnter(pCallback);
+			// handle group join
+			if (m_lobbyGroup->isInLobby()) {
+				m_lobbyGroup->command_joinMatchLobby(pCallback->m_ulSteamIDLobby);
+			}
+		} break;
+		default:
+			break;
 		}
 	}
 }
@@ -209,7 +231,7 @@ void LobbyManager::joinMatchLobby(CLobbyID id)
 void LobbyManager::leaveMatchLobby()
 {
 	getActive().leaveLobby();
-	
+
 	// handle group leave
 	if (m_type == LobbyMatchType::Online && m_lobbyGroup->isInLobby()) {
 		m_lobbyGroup->command_leaveMatchLobby();
