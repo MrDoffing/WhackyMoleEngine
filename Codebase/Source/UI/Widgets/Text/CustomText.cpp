@@ -103,19 +103,6 @@ bool CustomText::createTransformedGeometry()
 	return SUCCEEDED(check);
 }
 
-bool CustomText::createTextGeometry()
-{
-	bool created = false;
-
-	if (createPathGeometry()) {
-		if (createGeometrySink()) {
-			created = true;
-		}
-	}
-
-	return created;
-}
-
 DynamicBrush& CustomText::getFillBrush()
 {
 	return m_textBrush;
@@ -153,14 +140,14 @@ void CustomText::setVictoryStyle()
 CustomText::CustomText(GridPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text, textStyle style) noexcept
 {
 	UIComponent::setGridPosition(position);
-	m_outlineWidth = 5.0f;
+	m_outlineWidth = 50.0f;
 	m_textFormat = textFormat;
 	m_text = text;
 
 	m_textBrush.setSolidColor(Color(0xffffff, 0.75f));
 	m_outlineBrush.setSolidColor(Color(0x8FD3FF, 1.0f));
 
-	createTextGeometry();
+	this->init();
 }
 
 void CustomText::setOutlineColor(Color color)
@@ -176,4 +163,16 @@ void CustomText::setTextFillColor(Color color)
 void CustomText::setOutlineWidth(float size)
 {
 	m_outlineWidth = size;
+}
+
+void CustomText::init()
+{
+	if (createTextLayout()) {
+		if (createPathGeometry()) {
+			convertWstringToGlyph();
+			if (createGeometrySink()) {
+				createTransformedGeometry();
+			}
+		}
+	}
 }

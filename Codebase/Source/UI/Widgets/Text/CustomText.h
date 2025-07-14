@@ -57,11 +57,10 @@ public:
 	DynamicBrush& getFillBrush();
 	DynamicBrush& getOutlineBrush();
 
-	bool createTextGeometry();
-
 	void setOutlineColor(Color color);
 	void setTextFillColor(Color color);
 	void setOutlineWidth(float size);
 	void setText(std::wstring text);
+	void init();
 };
 

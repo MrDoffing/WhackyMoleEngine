@@ -136,15 +136,12 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_test = std::make_shared<CustomText>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER),
 		UITextFormats::CreateFormat(
 			UIFonts::GameUI::General,
-			50.0f,
+			500.0f,
 			DWRITE_TEXT_ALIGNMENT_CENTER,
 			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 		L"please",
 		textStyle::Victory
 	);
-
-	UITest = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"MineralMadnessUIStart.png");
-
 
 	m_root = std::make_shared<UIGroup>();
 	m_root->setTranslation(screenSize.x / 2.f, screenSize.y / 2.f);
@@ -599,9 +596,6 @@ void StartUIState::drawUI()
 	Graphics2D::BeginDraw();
 
 	CommonMenuFoundation::drawUI_background();
-
-	//TEST
-	//UITest->render();
 
 	m_mineralMadness->render();
 

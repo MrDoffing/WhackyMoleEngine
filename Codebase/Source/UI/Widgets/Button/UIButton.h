@@ -18,12 +18,12 @@ private:
 
 	float m_shadowOffset = 5.f;
 
-	float m_outlineThickness = 10.f;
+	float m_outlineThickness = 9.f;
 
 	Color m_frontColor = Color(float3(0.5f), 1.f);
 	Color m_shadowColor = Color(float3::Zero, 1.f);
-	Color m_textColor = Color(float3::One, 1.f);
-	Color m_OutlineColor = Color(float3::One, 0.5f);
+	Color m_textColor = Color(0xffffff, 1.f);
+	Color m_OutlineColor = Color(0xffffff, 1.0f);
 
 	std::wstring m_text;
 	std::shared_ptr<TextFormat> m_textFormat;

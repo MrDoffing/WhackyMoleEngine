@@ -18,10 +18,6 @@ private:
 	float m_titleAnimationTimer = 0;
 
 	//TEST
-	std::shared_ptr<Image> UITest;
-	//TEST
-
-	//TEST
 	std::shared_ptr<CustomText> m_test;
 
 	std::shared_ptr<UIGroup> m_root;
