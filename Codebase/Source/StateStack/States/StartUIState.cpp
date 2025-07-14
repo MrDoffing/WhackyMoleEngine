@@ -105,9 +105,6 @@ void StartUIState::updateTitleAnimation(double dt)
 StartUIState::StartUIState() : StateItem("StartUIState")
 {
 	// Create the most common formats we will use
-	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
-	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 120.0f);
-
 	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 
 	float scale = 1.0f;
@@ -153,74 +150,72 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_root->setTranslation(screenSize.x / 2.f, screenSize.y / 2.f);
 	m_root->setIsRootParent(true);
 
+	std::shared_ptr<TextFormat> buttonTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 	float2 buttonSize = float2(445.0f, 60.0f);
 	float2 buttonPos = float2(screenSize.x * 0.5f, (screenSize.y * 0.5f) - 175.0f);
 	float buttonPadding = 30.0f;
+	float buttonShadow = 10.0f;
+	float buttonRoundness = 15.0f;
+	m_leftStickinUse = false;
 
 
 	m_playButton = std::make_shared<UIButton>(GridPosition(buttonPos, buttonSize, HorAlign::Center, VerAlign::Top));
-	m_playButton->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.start.play"));
+	m_playButton->setText(buttonTextFormat, Localization::getWString(L"ui.start.play"));
 	m_playButton->setColor(Color(0xF79617, 1.0f), Color(0xFB6B1D, 1.0f), UIPalette::White);
 	m_playButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
-	m_playButton->setEdgeRoundess(15.0f);
-	m_playButton->setShadowOffset(10.0f);
+	m_playButton->setEdgeRoundess(buttonRoundness);
+	m_playButton->setShadowOffset(buttonShadow);
 	m_playButton->init();
 
 	float2 sandboxButtonPos = float2(buttonPos.x, buttonPos.y + buttonSize.y + buttonPadding);
 	m_sandboxButton = std::make_shared<UIButton>(GridPosition(sandboxButtonPos, buttonSize, HorAlign::Center, VerAlign::Top));
-	m_sandboxButton->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.start.sandbox"));
+	m_sandboxButton->setText(buttonTextFormat, Localization::getWString(L"ui.start.sandbox"));
 	m_sandboxButton->setColor(Color(0xF79617, 1.0f), Color(0xFB6B1D, 1.0f), UIPalette::White);
 	m_sandboxButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
-	m_sandboxButton->setEdgeRoundess(15.0f);
-	m_sandboxButton->setShadowOffset(10.0f);
+	m_sandboxButton->setEdgeRoundess(buttonRoundness);
+	m_sandboxButton->setShadowOffset(buttonShadow);
 	m_sandboxButton->init();
 
 	float2 tutorialButtonPos = float2(buttonPos.x, sandboxButtonPos.y + buttonSize.y + buttonPadding);
 	m_tutorialButton = std::make_shared<UIButton>(GridPosition(tutorialButtonPos, buttonSize, HorAlign::Center, VerAlign::Top));
-	m_tutorialButton->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.start.how_to_play"));
+	m_tutorialButton->setText(buttonTextFormat, Localization::getWString(L"ui.start.how_to_play"));
 	m_tutorialButton->setColor(Color(0xF79617, 1.0f), Color(0xFB6B1D, 1.0f), UIPalette::White);
 	m_tutorialButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
-	m_tutorialButton->setEdgeRoundess(15.0f);
-	m_tutorialButton->setShadowOffset(10.0f);
+	m_tutorialButton->setEdgeRoundess(buttonRoundness);
+	m_tutorialButton->setShadowOffset(buttonShadow);
 	m_tutorialButton->init();
 
 	float2 settingsButtonPos = float2(buttonPos.x, tutorialButtonPos.y + buttonSize.y + buttonPadding);
 	m_settingsButton = std::make_shared<UIButton>(GridPosition(settingsButtonPos, buttonSize, HorAlign::Center, VerAlign::Top));
-	m_settingsButton->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.start.settings"));
+	m_settingsButton->setText(buttonTextFormat, Localization::getWString(L"ui.start.settings"));
 	m_settingsButton->setColor(Color(0x2D71B7, 1.0f), Color(0x2B3C75, 1.0f), UIPalette::White);
 	m_settingsButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
-	m_settingsButton->setEdgeRoundess(15.0f);
-	m_settingsButton->setShadowOffset(10.0f);
+	m_settingsButton->setEdgeRoundess(buttonRoundness);
+	m_settingsButton->setShadowOffset(buttonShadow);
 	m_settingsButton->init();
 
 	float2 creditsButtonPos = float2(buttonPos.x, settingsButtonPos.y + buttonSize.y + buttonPadding);
 	m_creditsButton = std::make_shared<UIButton>(GridPosition(creditsButtonPos, buttonSize, HorAlign::Center, VerAlign::Top));
-	m_creditsButton->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.credits.title"));
+	m_creditsButton->setText(buttonTextFormat, Localization::getWString(L"ui.credits.title"));
 	m_creditsButton->setColor(Color(0x625565, 1.0f), Color(0x3E3546, 1.0f), UIPalette::White);
 	m_creditsButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
-	m_creditsButton->setEdgeRoundess(15.0f);
-	m_creditsButton->setShadowOffset(10.0f);
+	m_creditsButton->setEdgeRoundess(buttonRoundness);
+	m_creditsButton->setShadowOffset(buttonShadow);
 	m_creditsButton->init();
 
 	float2 exitButtonPos = float2(buttonPos.x, creditsButtonPos.y + (buttonSize.y + buttonPadding) * 2.0f);
 	m_exitButton = std::make_shared<UIButton>(GridPosition(exitButtonPos, buttonSize, HorAlign::Center, VerAlign::Top));
-	m_exitButton->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.start.exit"));
+	m_exitButton->setText(buttonTextFormat, Localization::getWString(L"ui.start.exit"));
 	m_exitButton->setColor(Color(0xE83B3B, 1.0f), Color(0xAE2334, 1.0f), UIPalette::White);
 	m_exitButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
-	m_exitButton->setEdgeRoundess(15.0f);
-	m_exitButton->setShadowOffset(10.0f);
+	m_exitButton->setEdgeRoundess(buttonRoundness);
+	m_exitButton->setShadowOffset(buttonShadow);
 	m_exitButton->init();
 
 	//m_root->addChild(m_playButton);
 
 
 	// Create buttons
-	//m_playButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, Localization::getWString(L"ui.start.play"), 10.0f);
-	//m_sandboxButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y12, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, Localization::getWString(L"ui.start.sandbox"), 10.0f);
-	//m_settingsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y14, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, Localization::getWString(L"ui.start.settings"), 10.0f);
-	//m_controlsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y16, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, Localization::getWString(L"ui.start.how_to_play"), 10.0f);
-	//m_creditsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y18, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, Localization::getWString(L"ui.credits.title"), 10.0f);
-	//m_exitButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, Localization::getWString(L"ui.start.exit"), 10.0f);
 	//m_feedbackButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"FEEDBACK", 10.0f);
 
 	m_feedbackPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.start.feedback_prompt"));
@@ -285,13 +280,21 @@ void StartUIState::update(double dt)
 				m_selectedButton = 0;
 				updateHover();
 			}
-			if (Controls::controlPressed(Controls::DOWN) || GP::getInstance()->leftStickY() < -0.9f) {
+			if (GP::getInstance()->leftStickY() == 0.0f) {
+				m_leftStickinUse = false;
+			}
+			if (Controls::controlPressed(Controls::DOWN) || (GP::getInstance()->leftStickY() < -0.5f && m_leftStickinUse == false)) {
+				m_leftStickinUse = true;
 				m_selectedButton = min(m_selectedButton + 1, 5);
 				updateHover();
 			}
-			if (Controls::controlPressed(Controls::UP) || GP::getInstance()->leftStickY() > 0.9f) {
+			if (Controls::controlPressed(Controls::UP) || (GP::getInstance()->leftStickY() > 0.5f && m_leftStickinUse == false)) {
+				m_leftStickinUse = true;
 				m_selectedButton = max(m_selectedButton - 1, 0);
 				updateHover();
+			}
+			if (GP::getInstance()->leftStickY() == 0.0f) {
+
 			}
 		}
 		else

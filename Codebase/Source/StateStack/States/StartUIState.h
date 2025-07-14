@@ -31,6 +31,7 @@ private:
 	std::shared_ptr<UIButton> m_settingsButton;
 	std::shared_ptr<UIButton> m_creditsButton;
 	std::shared_ptr<UIButton> m_exitButton;
+	bool m_leftStickinUse;
 
 
 	std::unique_ptr<Button> m_testingStateButton;
