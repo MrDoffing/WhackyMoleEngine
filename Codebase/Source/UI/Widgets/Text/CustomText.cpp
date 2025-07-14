@@ -71,12 +71,13 @@ void CustomText::convertWstringToGlyph()
 		str32[i] = m_text[i];
 	}
 
+	m_glyphRun.fontFace = FontLoader::getInstance()->getFontFace(m_textFormat->getFontName());
+
 	std::vector<uint16> m_glyphIndices = std::vector<uint16>(glyphCount);
 	m_glyphRun.fontFace->GetGlyphIndices(str32.data(), glyphCount, m_glyphIndices.data());
 	std::vector<DWRITE_GLYPH_OFFSET> m_glyphOffsets = std::vector<DWRITE_GLYPH_OFFSET>(glyphCount);
 	float EMSize = m_textFormat->getFontSize() / 16.0f;
 
-	m_glyphRun.fontFace = FontLoader::getInstance()->getFontFace(m_textFormat->getFontName());
 	m_glyphRun.fontEmSize = EMSize;
 	m_glyphRun.glyphCount = glyphCount;
 	m_glyphRun.glyphIndices = m_glyphIndices.data();
@@ -92,7 +93,7 @@ bool CustomText::createTransformedGeometry()
 	D2D1::Matrix3x2F const translation = D2D1::Matrix3x2F(
 		1.0f, 0.0f,
 		0.0f, 1.0f,
-		500.0f, 500.0f
+		0.0f, 0.0f
 	);
 
 	HRESULT check = Graphics2DFactory::CreateTransformedGeometry(m_pathGeometry.Get(), &translation, &m_transformedGeometry);
@@ -167,6 +168,12 @@ void CustomText::setOutlineWidth(float size)
 
 void CustomText::init()
 {
+	createTextLayout();
+	createPathGeometry();
+	convertWstringToGlyph();
+	createGeometrySink();
+	createTransformedGeometry();
+	/*
 	if (createTextLayout()) {
 		if (createPathGeometry()) {
 			convertWstringToGlyph();
@@ -175,4 +182,5 @@ void CustomText::init()
 			}
 		}
 	}
+	*/
 }
