@@ -133,7 +133,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 
 	//TEST
-	m_test = std::make_shared<FancyText>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER),
+	m_test = std::make_shared<CustomText>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER),
 		UITextFormats::CreateFormat(
 			UIFonts::GameUI::General,
 			50.0f,
@@ -330,6 +330,7 @@ void StartUIState::update(double dt)
 
 
 		if (m_playButton->isPressed()) {
+			m_playButton->setPressed(false);
 			if (Network::getInstance()->m_steamConnected)
 			{
 				// For lobby
@@ -343,22 +344,27 @@ void StartUIState::update(double dt)
 		}
 
 		if (m_sandboxButton->isPressed()) {
+			m_sandboxButton->setPressed(false);
 			m_loadSandbox = true;
 		}
 
 		if (m_tutorialButton->isPressed()) {
+			m_tutorialButton->setPressed(false);
 			push<ControlsUIState>();
 		}
 
 		if (m_settingsButton->isPressed()) {
+			m_settingsButton->setPressed(false);
 			push<SettingsUIState>();
 		}
 
 		if (m_creditsButton->isPressed()) {
+			m_creditsButton->setPressed(false);
 			push<CreditsUIState>();
 		}
 
 		if (m_exitButton->isPressed()) {
+			m_exitButton->setPressed(false);
 			if (Settings::getShowFeedbackPrompt())
 				m_feedbackPopup->setVisibility(true);
 			else

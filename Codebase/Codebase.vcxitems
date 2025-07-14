@@ -14,7 +14,7 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\FancyText.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\CustomText.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Entities\DepositStationSpotlight.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_Tutorial.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\Tutorial\Tutorial.h" />
@@ -350,7 +350,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\KeyController\KeyIcon.h" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\FancyText.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\CustomText.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\DepositStationSpotlight.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\Tutorial\Tutorial.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\PopUp\ConfirmationPopup.cpp" />

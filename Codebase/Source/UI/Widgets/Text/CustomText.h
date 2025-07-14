@@ -15,6 +15,7 @@
 //https://learn.microsoft.com/en-us/windows/win32/directwrite/how-to-add-custom-drawing-efffects-to-a-text-layout
 //https://www.codeproject.com/Articles/376597/Outline-Text-With-DirectWrite
 //https://www.codeproject.com/Articles/5279848/Direct2D-Tutorial-Part-4-Gradient-Brush
+//https://github.com/microsoft/Windows-classic-samples/blob/main/Samples/Win7Samples/multimedia/DirectWrite/HelloWorld/CustomTextRenderer.cpp
 
 enum textStyle
 {
@@ -23,7 +24,7 @@ enum textStyle
 	Custom
 };
 
-class FancyText : public UIComponent {
+class CustomText : public UIComponent {
 private:
 	DynamicBrush m_textBrush;
 	DynamicBrush m_outlineBrush;
@@ -33,22 +34,25 @@ private:
 
 	//All types of text need a format and a layout to render.
 	std::shared_ptr<TextFormat> m_textFormat;
-	//Microsoft::WRL::ComPtr<IDWriteTextFormat> m_format;
-	//Microsoft::WRL::ComPtr<IDWriteTextLayout> m_layout;
+	Microsoft::WRL::ComPtr<IDWriteTextLayout> m_layout;
 
 	//To create fancy text we need to turn the text into a pathshape.
 	Microsoft::WRL::ComPtr<ID2D1PathGeometry> m_pathGeometry;
 	Microsoft::WRL::ComPtr<ID2D1GeometrySink> m_geometrySink;
+	Microsoft::WRL::ComPtr<ID2D1TransformedGeometry> m_transformedGeometry;
+	DWRITE_GLYPH_RUN m_glyphRun;
 
 	bool createTextLayout();
 	bool createPathGeometry();
 	bool createGeometrySink();
+	void convertWstringToGlyph();
+	bool createTransformedGeometry();
 	void draw(const D2D1::Matrix3x2F& transform) override;
 	void setDefeatStyle();
 	void setVictoryStyle();
 public:
-	FancyText(GridPosition position = GridPosition(), std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(), std::wstring text = L"Text holder", textStyle style = textStyle::Custom) noexcept;
-	virtual ~FancyText() = default;
+	CustomText(GridPosition position = GridPosition(), std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(), std::wstring text = L"Text holder", textStyle style = textStyle::Custom) noexcept;
+	virtual ~CustomText() = default;
 
 	DynamicBrush& getFillBrush();
 	DynamicBrush& getOutlineBrush();

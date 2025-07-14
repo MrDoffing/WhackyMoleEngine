@@ -102,9 +102,22 @@ void UIButton::init()
 void UIButton::updateInteraction(double dt)
 {
 	// Positioning
-	if (!Controls::usingGamePad()) {
+	if (Controls::usingGamePad()) {
+		if (m_hover) {
+			if (m_hoverSound->isPlaying()) {
+				m_hoverSound->stop();
+			}
+
+			m_hoverSound->play();
+			m_hitbox->setSolidOutline(m_OutlineColor, m_outlineThickness);
+		}
+		else {
+			m_hitbox->setSolidOutline(m_OutlineColor, 0.0f);
+		}
+	}
+	else
+	{
 		m_hover = checkMouseIntersection();
-		 
 		if (m_hover) {
 			if (m_hoverSound->isPlaying()) {
 				m_hoverSound->stop();
@@ -112,12 +125,7 @@ void UIButton::updateInteraction(double dt)
 
 			m_hoverSound->play();
 		}
-
-		m_front->setOutlineThickness(0.0f);
-	}
-	else
-	{
-		m_front->setOutlineThickness(m_outlineThickness);
+		m_hitbox->setSolidOutline(m_OutlineColor, 0.0f);
 	}
 
 	if (m_hover && Controls::controlPressed(Controls::CONFIRM)) {
@@ -138,10 +146,10 @@ void UIButton::updateInteraction(double dt)
 
 	// Outline Coloring
 	float4 outlineColor = m_interpolatedFrontColor.getRGBA();
-	float4 desiredOutlineColor = (isPressed ? m_frontColor.getRGBA() : m_OutlineColor.getRGBA());
+	float4 desiredOutlineColor = (isPressed ? m_OutlineColor.getRGBA() : m_OutlineColor.getRGBA());
 	color = SmoothInterpolate(outlineColor, desiredOutlineColor, 8.f, dt);
 	m_interpolatedOutlineColor = Color(color);
-	m_front->setSolidOutline(m_interpolatedOutlineColor, m_outlineThickness);
+	//m_hitbox->setSolidOutline(m_interpolatedOutlineColor, m_outlineThickness);
 
 	if (m_playingPressAnimation && abs(pos.y - desiredYPos) < 0.001f) {
 		m_playingPressAnimation = false;
@@ -171,11 +179,13 @@ bool UIButton::isPressed() const
 void UIButton::setGamepadHover(bool state)
 {
 	m_hover = state;
+	/*
 	if (m_hoverSound->isPlaying()){
 		m_hoverSound->stop();
 	}
 
 	m_hoverSound->play();
+	*/
 }
 
 bool UIButton::isHovered() const

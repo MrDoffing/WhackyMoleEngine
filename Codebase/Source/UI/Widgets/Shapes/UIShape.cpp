@@ -6,16 +6,16 @@ void UIShape::draw(const D2D1::Matrix3x2F& transform)
 	if (m_pathGeometry == nullptr)
 		return;
 
-	// Fill shape
-	if (!m_brush_fill.isNull())
-	{
-		Graphics2D::FillGeometry(m_pathGeometry.Get(), m_brush_fill.getBrush());
-	}
-
 	// Outline
 	if (m_outlineThickness > 0.f && !m_brush_outline.isNull())
 	{
 		Graphics2D::DrawGeometry(m_pathGeometry.Get(), m_brush_outline.getBrush(), m_outlineThickness);
+	}
+
+	// Fill shape
+	if (!m_brush_fill.isNull())
+	{
+		Graphics2D::FillGeometry(m_pathGeometry.Get(), m_brush_fill.getBrush());
 	}
 }
 

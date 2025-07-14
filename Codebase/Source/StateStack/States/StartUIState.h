@@ -22,7 +22,7 @@ private:
 	//TEST
 
 	//TEST
-	std::shared_ptr<FancyText> m_test;
+	std::shared_ptr<CustomText> m_test;
 
 	std::shared_ptr<UIGroup> m_root;
 	std::shared_ptr<UIButton> m_playButton;
