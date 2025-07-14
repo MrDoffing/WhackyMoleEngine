@@ -64,3 +64,133 @@ public:
 	void init();
 };
 
+
+
+class CustomTextTest
+{
+public:
+    CustomTextTest();
+    ~CustomTextTest();
+
+    HRESULT Initialize(HWND hwndParent);
+
+    HWND GetHwnd() { return hwnd_; }
+
+private:
+    HRESULT CreateDeviceIndependentResources(
+    );
+
+    void DiscardDeviceIndependentResources(
+    );
+
+    HRESULT CreateDeviceResources(
+    );
+
+    void DiscardDeviceResources(
+    );
+
+    HRESULT DrawD2DContent(
+    );
+
+    HRESULT LoadResourceBitmap(
+        ID2D1RenderTarget* pRT,
+        IWICImagingFactory* pIWICFactory,
+        PCWSTR resourceName,
+        PCWSTR resourceType,
+        __deref_out ID2D1Bitmap** ppBitmap
+    );
+
+    HRESULT DrawText(
+    );
+
+    void OnResize(
+        UINT width,
+        UINT height
+    );
+
+    static LRESULT CALLBACK WndProc(
+        HWND hWnd,
+        UINT message,
+        WPARAM wParam,
+        LPARAM lParam
+    );
+
+private:
+    HWND hwnd_;
+
+    // how much to scale a design that assumes 96-DPI pixels.
+    float dpiScaleX_;
+    float dpiScaleY_;
+
+    // Direct2D
+    ID2D1Factory* pD2DFactory_;
+    ID2D1HwndRenderTarget* pRT_;
+    ID2D1SolidColorBrush* pBlackBrush_;
+    ID2D1BitmapBrush* pBitmapBrush_;
+
+    // DirectWrite
+    IDWriteFactory* pDWriteFactory_;
+    IDWriteTextFormat* pTextFormat_;
+    IDWriteTextLayout* pTextLayout_;
+    IDWriteTextRenderer* pTextRenderer_;
+
+    // WIC
+    IWICImagingFactory* pWICFactory_;
+
+    const wchar_t* wszText_;
+    UINT32 cTextLength_;
+};
+
+
+
+class CustomTextRenderer : public IDWriteTextRenderer
+{
+public:
+    CustomTextRenderer(
+        ID2D1Factory* pD2DFactory,
+        ID2D1HwndRenderTarget* pRT,
+        ID2D1SolidColorBrush* pOutlineBrush,
+        ID2D1BitmapBrush* pFillBrush
+    );
+
+    ~CustomTextRenderer();
+
+    IFACEMETHOD(IsPixelSnappingDisabled)(
+        __maybenull void* clientDrawingContext,
+        __out BOOL* isDisabled
+        );
+
+    IFACEMETHOD(GetCurrentTransform)(
+        __maybenull void* clientDrawingContext,
+        __out DWRITE_MATRIX* transform
+        );
+
+    IFACEMETHOD(GetPixelsPerDip)(
+        __maybenull void* clientDrawingContext,
+        __out FLOAT* pixelsPerDip
+        );
+
+    IFACEMETHOD(DrawGlyphRun)(
+        __maybenull void* clientDrawingContext,
+        FLOAT baselineOriginX,
+        FLOAT baselineOriginY,
+        DWRITE_MEASURING_MODE measuringMode,
+        __in DWRITE_GLYPH_RUN const* glyphRun,
+        __in DWRITE_GLYPH_RUN_DESCRIPTION const* glyphRunDescription,
+        IUnknown* clientDrawingEffect
+        );
+
+public:
+    IFACEMETHOD(QueryInterface) (
+        IID const& riid,
+        void** ppvObject
+        );
+
+private:
+    unsigned long cRefCount_;
+    ID2D1Factory* pD2DFactory_;
+    ID2D1HwndRenderTarget* pRT_;
+    ID2D1SolidColorBrush* pOutlineBrush_;
+    ID2D1BitmapBrush* pFillBrush_;
+};
+
