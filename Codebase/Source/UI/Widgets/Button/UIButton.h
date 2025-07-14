@@ -66,7 +66,7 @@ public:
 	void setPressed(bool state);
 	bool isPressed() const;
 
-	void setGamepadHover(bool state);
+	void setHover(bool state);
 	bool isHovered() const;
 
 	UIButton(GridPosition position = GridPosition());

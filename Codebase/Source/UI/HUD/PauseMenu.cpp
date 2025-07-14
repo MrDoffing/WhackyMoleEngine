@@ -7,21 +7,21 @@ void PauseMenu::updateHover()
 {
 	if (m_selectedButton == 0)
 	{
-		m_settingsButton->setGamepadHover(true);
-		m_controlsButton->setGamepadHover(false);
-		m_exitButton->setGamepadHover(false);
+		m_settingsButton->setHover(true);
+		m_controlsButton->setHover(false);
+		m_exitButton->setHover(false);
 	}
 	else if (m_selectedButton == 1)
 	{
-		m_settingsButton->setGamepadHover(false);
-		m_controlsButton->setGamepadHover(true);
-		m_exitButton->setGamepadHover(false);
+		m_settingsButton->setHover(false);
+		m_controlsButton->setHover(true);
+		m_exitButton->setHover(false);
 	}
 	else if (m_selectedButton == 2)
 	{
-		m_settingsButton->setGamepadHover(false);
-		m_controlsButton->setGamepadHover(false);
-		m_exitButton->setGamepadHover(true);
+		m_settingsButton->setHover(false);
+		m_controlsButton->setHover(false);
+		m_exitButton->setHover(true);
 	}
 }
 

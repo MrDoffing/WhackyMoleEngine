@@ -106,34 +106,27 @@ void UIButton::init()
 
 void UIButton::updateInteraction(double dt)
 {
-	// Positioning
+	//Display outline for controller only when hover
 	if (Controls::usingGamePad()) {
 		if (m_hover) {
-			if (m_hoverSound->isPlaying()) {
-				m_hoverSound->stop();
-			}
-
-			m_hoverSound->play();
 			m_hitbox->setSolidOutline(m_OutlineColor, m_outlineThickness);
 		}
 		else {
 			m_hitbox->setSolidOutline(m_OutlineColor, 0.0f);
 		}
 	}
+	//Do check mouse interaction more mose only
 	else
 	{
-		m_hover = checkMouseIntersection();
-		if (m_hover) {
-			if (m_hoverSound->isPlaying()) {
-				m_hoverSound->stop();
-			}
-
-			m_hoverSound->play();
+		//We only do this because we want to hover sound to only play when something changes
+		if ((!m_hover && checkMouseIntersection()) || (m_hover && !checkMouseIntersection())) {
+			setHover(checkMouseIntersection());
 		}
 		m_hitbox->setSolidOutline(m_OutlineColor, 0.0f);
 	}
 
-	if (m_hover && Controls::controlPressed(Controls::CONFIRM)) {
+	//Press animation
+	if (m_pressed) {
 		m_playingPressAnimation = true;
 	}
 	bool isPressed = (m_pressed || m_playingPressAnimation);
@@ -149,13 +142,6 @@ void UIButton::updateInteraction(double dt)
 	m_interpolatedFrontColor = Color(color);
 	m_front->setSolidFillColor(m_interpolatedFrontColor);
 
-	// Outline Coloring
-	float4 outlineColor = m_interpolatedFrontColor.getRGBA();
-	float4 desiredOutlineColor = (isPressed ? m_OutlineColor.getRGBA() : m_OutlineColor.getRGBA());
-	color = SmoothInterpolate(outlineColor, desiredOutlineColor, 8.f, dt);
-	m_interpolatedOutlineColor = Color(color);
-	//m_hitbox->setSolidOutline(m_interpolatedOutlineColor, m_outlineThickness);
-
 	if (m_playingPressAnimation && abs(pos.y - desiredYPos) < 0.001f) {
 		m_playingPressAnimation = false;
 	}
@@ -169,11 +155,13 @@ void UIButton::setOutlineThickness(float thickness)
 void UIButton::setPressed(bool state)
 {
 	m_pressed = state;
-	if (m_clickSound->isPlaying()){
-		m_clickSound->stop();
-	}
+	if (m_pressed) {
+		if (m_clickSound->isPlaying()) {
+			m_clickSound->stop();
+		}
 
-	m_clickSound->play();
+		m_clickSound->play();
+	}
 }
 
 bool UIButton::isPressed() const
@@ -181,16 +169,16 @@ bool UIButton::isPressed() const
 	return m_pressed;
 }
 
-void UIButton::setGamepadHover(bool state)
+void UIButton::setHover(bool state)
 {
 	m_hover = state;
-	/*
-	if (m_hoverSound->isPlaying()){
-		m_hoverSound->stop();
-	}
+	if (m_hover) {
+		if (m_hoverSound->isPlaying()) {
+			m_hoverSound->stop();
+		}
 
-	m_hoverSound->play();
-	*/
+		m_hoverSound->play();
+	}
 }
 
 bool UIButton::isHovered() const
