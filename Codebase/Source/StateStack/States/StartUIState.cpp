@@ -145,7 +145,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 	std::shared_ptr<TextFormat> buttonTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 	float2 buttonSize = float2(445.0f, 60.0f);
-	float2 buttonPos = float2(screenSize.x * 0.5f, (screenSize.y * 0.5f) - 175.0f);
+	float2 buttonStartPos = float2(screenSize.x * 0.5f, (screenSize.y * 0.5f) - 175.0f);
 	float buttonPadding = 30.0f;
 	float buttonShadow = 10.0f;
 	float buttonRoundness = 15.0f;
@@ -153,7 +153,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 	m_root = std::make_shared<UIGroup>();
 	m_root->setIsRootParent(true);
-	m_root->setTranslation(screenSize.x / 2.f, screenSize.y / 2.f);
+	m_root->setTranslation(buttonStartPos);
 
 	m_playButton = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_playButton->setText(buttonTextFormat, Localization::getWString(L"ui.start.play"));
@@ -161,68 +161,60 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_playButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
 	m_playButton->setEdgeRoundess(buttonRoundness);
 	m_playButton->setShadowOffset(buttonShadow);
-	m_playButton->setTranslation(buttonPos);
-	m_playButton->setIsRootParent();
 	m_playButton->init();
+	m_root->addChild(m_playButton);
 
-	//m_root->addChild(m_playButton);
-
-	float2 sandboxButtonPos = float2(buttonPos.x, buttonPos.y + buttonSize.y + buttonPadding);
+	float2 sandboxButtonPosTest = float2(0.0f, buttonSize.y + buttonPadding);
 	m_sandboxButton = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_sandboxButton->setText(buttonTextFormat, Localization::getWString(L"ui.start.sandbox"));
 	m_sandboxButton->setColor(Color(0xF79617, 1.0f), Color(0xFB6B1D, 1.0f), UIPalette::White);
 	m_sandboxButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
 	m_sandboxButton->setEdgeRoundess(buttonRoundness);
 	m_sandboxButton->setShadowOffset(buttonShadow);
-	m_sandboxButton->setTranslation(sandboxButtonPos);
-	m_sandboxButton->setIsRootParent();
+	m_sandboxButton->setTranslation(float2(0.0f, buttonSize.y + buttonPadding));
 	m_sandboxButton->init();
+	m_playButton->addChild(m_sandboxButton);
 
-	float2 tutorialButtonPos = float2(buttonPos.x, sandboxButtonPos.y + buttonSize.y + buttonPadding);
 	m_tutorialButton = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_tutorialButton->setText(buttonTextFormat, Localization::getWString(L"ui.start.how_to_play"));
 	m_tutorialButton->setColor(Color(0xF79617, 1.0f), Color(0xFB6B1D, 1.0f), UIPalette::White);
 	m_tutorialButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
 	m_tutorialButton->setEdgeRoundess(buttonRoundness);
 	m_tutorialButton->setShadowOffset(buttonShadow);
-	m_tutorialButton->setTranslation(tutorialButtonPos);
-	m_tutorialButton->setIsRootParent();
+	m_tutorialButton->setTranslation(float2(0.0f, buttonSize.y + buttonPadding));
 	m_tutorialButton->init();
+	m_sandboxButton->addChild(m_tutorialButton);
 
-	float2 settingsButtonPos = float2(buttonPos.x, tutorialButtonPos.y + buttonSize.y + buttonPadding);
 	m_settingsButton = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_settingsButton->setText(buttonTextFormat, Localization::getWString(L"ui.start.settings"));
 	m_settingsButton->setColor(Color(0x2D71B7, 1.0f), Color(0x2B3C75, 1.0f), UIPalette::White);
 	m_settingsButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
 	m_settingsButton->setEdgeRoundess(buttonRoundness);
 	m_settingsButton->setShadowOffset(buttonShadow);
-	m_settingsButton->setTranslation(settingsButtonPos);
-	m_settingsButton->setIsRootParent();
+	m_settingsButton->setTranslation(float2(0.0f, buttonSize.y + buttonPadding));
 	m_settingsButton->init();
+	m_tutorialButton->addChild(m_settingsButton);
 
-	float2 creditsButtonPos = float2(buttonPos.x, settingsButtonPos.y + buttonSize.y + buttonPadding);
 	m_creditsButton = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_creditsButton->setText(buttonTextFormat, Localization::getWString(L"ui.credits.title"));
 	m_creditsButton->setColor(Color(0x625565, 1.0f), Color(0x3E3546, 1.0f), UIPalette::White);
 	m_creditsButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
 	m_creditsButton->setEdgeRoundess(buttonRoundness);
 	m_creditsButton->setShadowOffset(buttonShadow);
-	m_creditsButton->setTranslation(creditsButtonPos);
-	m_creditsButton->setIsRootParent();
+	m_creditsButton->setTranslation(float2(0.0f, buttonSize.y + buttonPadding));
 	m_creditsButton->init();
+	m_settingsButton->addChild(m_creditsButton);
 
-	float2 exitButtonPos = float2(buttonPos.x, creditsButtonPos.y + (buttonSize.y + buttonPadding) * 2.0f);
 	m_exitButton = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_exitButton->setText(buttonTextFormat, Localization::getWString(L"ui.start.exit"));
 	m_exitButton->setColor(Color(0xE83B3B, 1.0f), Color(0xAE2334, 1.0f), UIPalette::White);
 	m_exitButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
 	m_exitButton->setEdgeRoundess(buttonRoundness);
 	m_exitButton->setShadowOffset(buttonShadow);
-	m_exitButton->setTranslation(exitButtonPos);
-	m_exitButton->setIsRootParent();
+	m_exitButton->setTranslation(float2(0.0f, (buttonSize.y + buttonPadding) * 2.0f));
 	m_exitButton->init();
+	m_creditsButton->addChild(m_exitButton);
 
-	//m_root->addChild(m_playButton);
 
 
 	// Create buttons
@@ -455,17 +447,13 @@ void StartUIState::drawUI()
 	//TEST
 	m_test->render();
 
-	m_playButton->render();
-	m_sandboxButton->render();
-	m_tutorialButton->render();
-	m_settingsButton->render();
-	m_creditsButton->render();
-	//m_feedbackButton->render();
+	//Buttons
+	m_root->render();
+
 #if DEV_MODE
 	m_testingStateButton->render();
 	m_editorStateButton->render();
 #endif
-	m_exitButton->render();
 
 	m_feedbackPopup->render();
 
