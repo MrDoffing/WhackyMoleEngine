@@ -49,6 +49,7 @@ private:
 public:
 
 	bool checkMouseIntersection() override;
+	bool checkPlayingAnimation();
 
 	void setEdgeIndentation(float indentTopLeft, float indentTopRight, float indentBottomLeft, float indentBottomRight);
 	void setEdgeRoundess(float radius = 5.f, size_t quality = 8);

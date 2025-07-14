@@ -15,6 +15,11 @@ bool UIButton::checkMouseIntersection()
 	return m_hitbox->checkMouseIntersection();
 }
 
+bool UIButton::checkPlayingAnimation()
+{
+	return m_playingPressAnimation;
+}
+
 void UIButton::setEdgeIndentation(float indentTopLeft, float indentTopRight, float indentBottomLeft, float indentBottomRight)
 {
 	m_indentTopLeft = indentTopLeft;
