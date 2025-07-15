@@ -6,7 +6,7 @@
 
 void TextFormat::createFormat()
 {
-	HRESULT check = FontLoader::getInstance()->getTextFactory()->CreateTextFormat(
+	HRESULT check = Graphics::getInstance()->getDirectWriteFactory()->CreateTextFormat(
 		this->m_fontName.c_str(),
 		FontLoader::getInstance()->getFontCollection(),
 		this->m_fontWeight,

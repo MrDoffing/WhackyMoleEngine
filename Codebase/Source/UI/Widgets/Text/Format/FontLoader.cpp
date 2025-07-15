@@ -1,22 +1,14 @@
 #include "pch.h"
 #include "FontLoader.h"
 #include "ErrorLogger.h"
+#include "graphics.h"
+
 
 FontLoader FontLoader::m_this;
 
-bool FontLoader::createTextFactory()
-{
-	HRESULT check = DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory5), &m_textFactory);
-	if (FAILED(check))
-	{
-		ErrorLogger::logError("(FontLoader::createTextFactory) Failed creating the textFactory! Are we using a older windows version?\n", check);
-	}
-	return SUCCEEDED(check);
-}
-
 bool FontLoader::createFontBuilder()
 {
-	HRESULT check = m_textFactory->CreateFontSetBuilder(&m_fontBuilder);
+	HRESULT check = Graphics::getInstance()->getDirectWriteFactory()->CreateFontSetBuilder(&m_fontBuilder);
 	if (FAILED(check))
 	{
 		ErrorLogger::logError("(FontLoader::createFontBuilder) Failed creating the fontBuilder! Are we using a older windows version?\n", check);
@@ -47,7 +39,7 @@ void FontLoader::loadInFontFiles()
 	{
 		IDWriteFontFile* pFontFile;
 		std::wstring filepath = getFontFilePath(m_fontFiles[i].fontFile);
-		HRESULT check = m_textFactory->CreateFontFileReference(filepath.c_str(), nullptr, &pFontFile);
+		HRESULT check = Graphics::getInstance()->getDirectWriteFactory()->CreateFontFileReference(filepath.c_str(), nullptr, &pFontFile);
 		if (FAILED(check))
 		{
 			ErrorLogger::logError("(FontLoader::loadInFontFiles) Failed creating a refrence to the font file!\n", check);
@@ -103,7 +95,7 @@ bool FontLoader::createFontFaces()
 
 void FontLoader::createCustomFontCollection()
 {
-	HRESULT check = m_textFactory->CreateFontCollectionFromFontSet(m_fontSet.Get(), &m_fontCollection);
+	HRESULT check = Graphics::getInstance()->getDirectWriteFactory()->CreateFontCollectionFromFontSet(m_fontSet.Get(), &m_fontCollection);
 	if (FAILED(check))
 	{
 		ErrorLogger::logError("(FontLoader::createCustomFontCollection) Failed creating the font collection!\n", check);
@@ -121,21 +113,13 @@ FontLoader::~FontLoader()
 
 void FontLoader::initilize()
 {
-	// We need to make sure we have a factory or builder first
-	// before we load in the fonts.
-	if (createTextFactory())
+	if (createFontBuilder())
 	{
-		if (createFontBuilder())
+		loadInFontFiles();
+		if (createCustomFontSet())
 		{
-			loadInFontFiles();
-			// Once all files have been read in we want to create a custom fontset
-			// Which we then will use to create a font collection,
-			// which we then will use to access the fonts
-			if (createCustomFontSet())
-			{
-				createFontFaces();				//used for fancy text
-				createCustomFontCollection();	//used for regular text
-			}
+			createFontFaces();				//used for fancy text
+			createCustomFontCollection();	//used for regular text
 		}
 	}
 }
@@ -143,11 +127,6 @@ void FontLoader::initilize()
 FontLoader* FontLoader::getInstance()
 {
 	return &m_this;
-}
-
-IDWriteFactory5* FontLoader::getTextFactory()
-{
-	return getInstance()->m_textFactory.Get();
 }
 
 IDWriteFontCollection1* FontLoader::getFontCollection()

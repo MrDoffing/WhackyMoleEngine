@@ -17,7 +17,7 @@ float2 measureText(const std::wstring& text, const std::wstring& fontName, float
 		DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
 	Microsoft::WRL::ComPtr<IDWriteTextLayout> textLayout;
-	HRESULT check = FontLoader::getInstance()->getTextFactory()->CreateTextLayout(
+	HRESULT check = Graphics::getInstance()->getDirectWriteFactory()->CreateTextLayout(
 		text.c_str(),
 		(UINT32)text.length(),
 		textFormat->GetFormat(),
@@ -295,7 +295,7 @@ void Text::adjustLineBreakFormat()
 
 bool Text::createTextLayout()
 {
-	HRESULT check = FontLoader::getInstance()->getTextFactory()->CreateTextLayout(
+	HRESULT check = Graphics::getInstance()->getDirectWriteFactory()->CreateTextLayout(
 		this->m_text.c_str(),
 		(UINT32)m_text.length(),
 		this->m_format.Get(),

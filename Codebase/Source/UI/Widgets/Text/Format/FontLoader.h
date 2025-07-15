@@ -20,9 +20,6 @@ private:
 
 	// When we want to add a new font to the program, 
 	// thier file name together with that the has to be added here.
-	//std::vector<Microsoft::WRL::ComPtr<IDWriteFontFile>> m_fonts;
-	std::vector<Microsoft::WRL::ComPtr<IDWriteFontFace3>> m_fonts;
-
 	static const unsigned int m_numberOfFiles = 11;
 	const fontInformation m_fontFiles[m_numberOfFiles]
 	{
@@ -40,13 +37,12 @@ private:
 	};
 
 	// The basic build components for loading in font files
-	Microsoft::WRL::ComPtr<IDWriteFactory5> m_textFactory;
 	Microsoft::WRL::ComPtr<IDWriteFontSetBuilder1> m_fontBuilder;
 	Microsoft::WRL::ComPtr<IDWriteFontSet> m_fontSet;
 	Microsoft::WRL::ComPtr<IDWriteFontCollection1> m_fontCollection;
+	std::vector<Microsoft::WRL::ComPtr<IDWriteFontFace3>> m_fonts;
 
 	std::wstring getFontFilePath(std::wstring file);
-	bool createTextFactory();
 	bool createFontBuilder();
 	void loadInFontFiles();
 	bool createCustomFontSet();
@@ -58,7 +54,6 @@ public:
 
 	void initilize();
 	static FontLoader* getInstance();
-	static IDWriteFactory5* getTextFactory();
 	static IDWriteFontCollection1* getFontCollection();
 	static IDWriteFontFace3* getFontFace(std::wstring fontName);
 };
