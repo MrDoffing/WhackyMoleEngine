@@ -133,7 +133,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 
 	//TEST
-	m_test = std::make_shared<CustomText>(GridPosition(float2(500.0f, 500.0f), float2(500.0f,500.0f), HorAlign::Center, VerAlign::Top),
+	m_test = std::make_shared<CustomText>(GridPosition(float2(1000.0f, 1000.0f), float2(500.0f,500.0f), HorAlign::Center, VerAlign::Top),
 		UITextFormats::CreateFormat(
 			UIFonts::GameUI::General,
 			500.0f,

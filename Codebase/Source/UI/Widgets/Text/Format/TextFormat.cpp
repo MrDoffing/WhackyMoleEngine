@@ -2,11 +2,12 @@
 #include "TextFormat.h"
 #include "graphics.h"
 #include "FontLoader.h"
+#include "Text2D.h"
 
 
 void TextFormat::createFormat()
 {
-	HRESULT check = Graphics::getInstance()->getDirectWriteFactory()->CreateTextFormat(
+	HRESULT check = Text2D::CreateTextFormat(
 		this->m_fontName.c_str(),
 		FontLoader::getInstance()->getFontCollection(),
 		this->m_fontWeight,

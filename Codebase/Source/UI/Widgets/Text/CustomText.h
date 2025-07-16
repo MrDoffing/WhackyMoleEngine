@@ -2,7 +2,6 @@
 #include "UIComponent.h"
 #include "UIRectangle.h"
 #include "Text.h"
-#include "text2D.h"
 
 /*
 * Fancy text, or as windows puts it "glyphs" are shapes rendered to look like text but are actually curves.
@@ -50,12 +49,10 @@ private:
 	Microsoft::WRL::ComPtr<ID2D1GeometrySink> m_geometrySink;
 	Microsoft::WRL::ComPtr<ID2D1TransformedGeometry> m_transformedGeometry;
 	Microsoft::WRL::ComPtr<IDWriteTextRenderer> m_TextRender;
-	//DWRITE_GLYPH_RUN m_glyphRun;
 
 	bool createTextLayout();
 	bool createPathGeometry();
 	bool createGeometrySink();
-	void convertWstringToGlyph();
 	bool createTransformedGeometry();
 	float ConvertPointSizeToDIP(float points);
 	void draw(const D2D1::Matrix3x2F& transform) override;

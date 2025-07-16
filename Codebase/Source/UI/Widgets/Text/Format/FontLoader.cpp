@@ -2,13 +2,14 @@
 #include "FontLoader.h"
 #include "ErrorLogger.h"
 #include "graphics.h"
-
+#include "text2D.h"
+ 
 
 FontLoader FontLoader::m_this;
 
 bool FontLoader::createFontBuilder()
 {
-	HRESULT check = Graphics::getInstance()->getDirectWriteFactory()->CreateFontSetBuilder(&m_fontBuilder);
+	HRESULT check = Text2D::CreateFontSetBuilder(&m_fontBuilder);
 	if (FAILED(check))
 	{
 		ErrorLogger::logError("(FontLoader::createFontBuilder) Failed creating the fontBuilder! Are we using a older windows version?\n", check);
@@ -39,7 +40,7 @@ void FontLoader::loadInFontFiles()
 	{
 		IDWriteFontFile* pFontFile;
 		std::wstring filepath = getFontFilePath(m_fontFiles[i].fontFile);
-		HRESULT check = Graphics::getInstance()->getDirectWriteFactory()->CreateFontFileReference(filepath.c_str(), nullptr, &pFontFile);
+		HRESULT check = Text2D::CreateFontFileReference(filepath.c_str(), nullptr, &pFontFile);
 		if (FAILED(check))
 		{
 			ErrorLogger::logError("(FontLoader::loadInFontFiles) Failed creating a refrence to the font file!\n", check);
@@ -95,7 +96,7 @@ bool FontLoader::createFontFaces()
 
 void FontLoader::createCustomFontCollection()
 {
-	HRESULT check = Graphics::getInstance()->getDirectWriteFactory()->CreateFontCollectionFromFontSet(m_fontSet.Get(), &m_fontCollection);
+	HRESULT check = Text2D::CreateFontCollectionFromFontSet(m_fontSet.Get(), &m_fontCollection);
 	if (FAILED(check))
 	{
 		ErrorLogger::logError("(FontLoader::createCustomFontCollection) Failed creating the font collection!\n", check);

@@ -3,6 +3,7 @@
 #include "UITextFormats.h"
 #include "Text.h"
 #include "SplitString.h"
+#include "text2D.h"
 
 
 // Measures a text in pixels based on the font and font size.
@@ -17,7 +18,7 @@ float2 measureText(const std::wstring& text, const std::wstring& fontName, float
 		DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
 	Microsoft::WRL::ComPtr<IDWriteTextLayout> textLayout;
-	HRESULT check = Graphics::getInstance()->getDirectWriteFactory()->CreateTextLayout(
+	HRESULT check = Text2D::CreateTextLayout(
 		text.c_str(),
 		(UINT32)text.length(),
 		textFormat->GetFormat(),
@@ -295,7 +296,7 @@ void Text::adjustLineBreakFormat()
 
 bool Text::createTextLayout()
 {
-	HRESULT check = Graphics::getInstance()->getDirectWriteFactory()->CreateTextLayout(
+	HRESULT check = Text2D::CreateTextLayout(
 		this->m_text.c_str(),
 		(UINT32)m_text.length(),
 		this->m_format.Get(),
