@@ -19,6 +19,7 @@ private:
 
 	//TEST
 	std::shared_ptr<CustomText> m_test;
+	std::shared_ptr<Image> UITest;
 
 	std::shared_ptr<UIGroup> m_root;
 	std::shared_ptr<UIButton> m_playButton;

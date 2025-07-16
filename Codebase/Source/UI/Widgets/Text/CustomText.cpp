@@ -206,10 +206,14 @@ void CustomText::draw(const D2D1::Matrix3x2F& transform)
 	// Fill in the glyph run
 	//Graphics2D::DrawGeometry(pTransformedGeometry,pFillBrush_);s
 	*/
+	if (m_renderUnderline) {
+
+	}
+
 
 	if(m_transformedGeometry != nullptr){
 		// Outline
-		if (m_outlineWidth > 0.f && !m_outlineBrush.isNull()){
+		if (m_outlineWidth > 0.f && !m_outlineBrush.isNull() && m_renderOutline){
 			Graphics2D::DrawGeometry(m_transformedGeometry.Get(), m_outlineBrush.getBrush(), m_outlineWidth);
 		}
 
@@ -218,28 +222,100 @@ void CustomText::draw(const D2D1::Matrix3x2F& transform)
 			Graphics2D::FillGeometry(m_transformedGeometry.Get(), m_textBrush.getBrush());
 		}
 	}
+
+	if (m_renderStrikeThrough) {
+		float2 start = float2(0.0f, -m_hight * 0.5f);
+		float2 end = float2(m_width * 2.0f, 0.0f);
+		Graphics2D::DrawLine(
+			D2D1::Point2F(start.x, start.y),
+			D2D1::Point2F(end.x, end.y),
+			m_textBrush.getBrush(),
+			100.0f
+		);
+	}
+}
+
+void CustomText::getTextMesurement()
+{
+	float2 widthHight = measureText(m_text, m_textFormat->getFontName(), m_textFormat->getFontSize());
+	m_width = widthHight.x;
+	m_hight = widthHight.y;
 }
 
 void CustomText::setDefeatStyle()
 {
+	m_textFormat->setFontSize(158.0f);
+	m_renderOutline = true;
+	m_outlineWidth = 40.0f;
+
+	//we need to measure text whenever we change the font or fontsize.
+	getTextMesurement();
+
+	m_outlineBrush.setSolidColor(Color(0xffffff, 1.0f));
+	m_textBrush.createLinearGradient(
+		float2(0.0f, -m_hight),
+		float2(0.0f, 0.0f),
+		{
+			D2D1::GradientStop(0.0f, D2D1::ColorF(0xB44D74, 1.0f)),
+			D2D1::GradientStop(0.5f, D2D1::ColorF(0xE83B3B, 1.0f)),
+			D2D1::GradientStop(1.0f, D2D1::ColorF(0xAE2334, 1.0f)),
+		}
+	);
+
+	m_backgroundBrush.createLinearGradient(
+		float2(0.0f, -m_hight * 0.5f),
+		float2(m_width * 2.0f, 0.0f),
+		{
+			D2D1::GradientStop(0.0f, D2D1::ColorF(0xB44D74, 1.0f)),
+			D2D1::GradientStop(0.5f, D2D1::ColorF(0xE83B3B, 1.0f)),
+			D2D1::GradientStop(1.0f, D2D1::ColorF(0xAE2334, 1.0f)),
+		}
+		);
+
+	/*
+	m_position.text->getFillBrush().createLinearGradient(
+		float2(m_position.background->getLocalRect().bottom, m_position.background->getLocalRect().left),
+		float2(m_position.background->getLocalRect().top, m_position.background->getLocalRect().right),
+		{
+		D2D1::GradientStop(0.3f, D2D1::ColorF(0xF9C22B, 1.0f)),
+		D2D1::GradientStop(0.7f, D2D1::ColorF(0xF4851C, 1.0f)),
+		});
+	*/
+	//m_textBrush.setLinearGradientPoints();
+	//m_headerBackground->getFillBrush().setLinearGradientPoints(float2(headerRect.left, headerRect.top), float2(headerRect.left, headerRect.bottom));
 }
 
 void CustomText::setVictoryStyle()
 {
+	m_renderOutline = true;
 }
 
 CustomText::CustomText(GridPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text, textStyle style) noexcept
 {
 	UIComponent::setGridPosition(position);
 	m_origin = position.getOrigin();
-	m_outlineWidth = 50.0f;
+	m_outlineWidth = 0.0f;
 	m_textFormat = textFormat;
 	m_text = text;
+	m_width = 0.0f;
+	m_hight = 0.0f;
 
-	m_textBrush.setSolidColor(Color(0xffffff, 0.75f));
-	m_outlineBrush.setSolidColor(Color(0x8FD3FF, 1.0f));
+	m_renderOutline = true;
+	m_renderStrikeThrough = true;
+	m_renderUnderline = true;
 
-	this->init();
+	//m_strikeThrough->thickness = 5.0f;
+	//m_strikeThrough->width = 500.0f;
+
+	m_textBrush.setSolidColor(Color(0xffffff, 1.0f));
+	m_outlineBrush.setSolidColor(Color(0x8FD3FF, 0.5f));
+
+	if (style == textStyle::Defeat) {
+		setDefeatStyle();
+	}
+	else if (style == textStyle::Victory) {
+		setVictoryStyle();
+	}
 }
 
 void CustomText::setOutlineColor(Color color)
@@ -252,18 +328,40 @@ void CustomText::setTextFillColor(Color color)
 	m_textBrush.setSolidColor(color);
 }
 
+void CustomText::setUnderline()
+{
+}
+
+void CustomText::setstrikeThrough()
+{
+	//m_strikeThrough->thickness = 5.0f;
+	//m_strikeThrough->width = 500.0f;
+}
+
 void CustomText::setOutlineWidth(float size)
 {
 	m_outlineWidth = size;
 }
 
-void CustomText::setPremadeStyle(textStyle style)
+void CustomText::setOutline(Color color, float size)
 {
+	m_outlineBrush.setSolidColor(color);
+	m_outlineWidth = size;
 }
 
-void CustomText::setTextRenderStyle(textRenderStyle style)
+void CustomText::renderUnderline(bool render)
 {
-	m_style = style;
+	m_renderUnderline = render;
+}
+
+void CustomText::renderStrikeThrough(bool render)
+{
+	m_renderStrikeThrough = render;
+}
+
+void CustomText::renderOutline(bool render)
+{
+	m_renderOutline = render;
 }
 
 void CustomText::init()

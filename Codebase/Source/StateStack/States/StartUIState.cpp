@@ -133,17 +133,26 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 
 	//TEST
-	m_test = std::make_shared<CustomText>(GridPosition(float2(0.0f, 0.0f), float2(500.0f,500.0f), HorAlign::Center, VerAlign::Top),
+	UITest = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"MineralMadnessUIDefeat.png");
+	//UITest->setIsRootParent();
+
+	m_test = std::make_shared<CustomText>(GridPosition(float2(0.0f, 0.0f), float2(500.0f,318.0f), HorAlign::Center, VerAlign::Center),
 		UITextFormats::CreateFormat(
 			UIFonts::GameUI::General,
-			500.0f,
+			150.0f,
 			DWRITE_TEXT_ALIGNMENT_CENTER,
 			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		L"please",
-		textStyle::Victory
+		L"DEFEAT",
+		textStyle::Defeat
 	);
+	m_test->init();
 	m_test->setIsRootParent();
-	m_test->setTranslation(float2(screenSize.x * 0.5f, 500.0f));
+	//position needs to be improved as it is currently hardcoded to the text length
+	m_test->setTranslation(float2((screenSize.x * 0.5f) - 322.0f, 318.0f));
+
+
+
+
 
 	std::shared_ptr<TextFormat> buttonTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 	float2 buttonSize = float2(445.0f, 60.0f);
@@ -446,11 +455,12 @@ void StartUIState::drawUI()
 
 	m_mineralMadness->render();
 
-	//TEST
-	m_test->render();
-
 	//Buttons
 	m_root->render();
+
+	//TEST
+	UITest->render();
+	m_test->render();
 
 #if DEV_MODE
 	m_testingStateButton->render();

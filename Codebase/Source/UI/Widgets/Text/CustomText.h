@@ -16,13 +16,8 @@
 //https://www.codeproject.com/Articles/376597/Outline-Text-With-DirectWrite
 //https://www.codeproject.com/Articles/5279848/Direct2D-Tutorial-Part-4-Gradient-Brush
 //https://github.com/microsoft/Windows-classic-samples/blob/main/Samples/Win7Samples/multimedia/DirectWrite/HelloWorld/CustomTextRenderer.cpp
-
-enum textRenderStyle
-{
-	outline,
-	underline,
-	strikeThrough
-};
+//https://www.charlespetzold.com/blog/2014/01/Character-Formatting-Extensions-with-DirectWrite.html
+//https://learn.microsoft.com/en-us/windows/win32/direct2d/id2d1geometry-getbounds
 
 enum textStyle
 {
@@ -35,12 +30,20 @@ class CustomText : public UIComponent {
 private:
 	DynamicBrush m_textBrush;
 	DynamicBrush m_outlineBrush;
+	DynamicBrush m_backgroundBrush;
 
 	float2 m_origin;
 
+	//The text isn't bound by a box, only the font size and start pos
+	float m_width;
+	float m_hight;
+
 	std::wstring m_text;
 	float m_outlineWidth;
-	textRenderStyle m_style;
+
+	bool m_renderOutline;
+	bool m_renderUnderline;
+	bool m_renderStrikeThrough;
 
 	//All types of text need a format and a layout to render.
 	std::shared_ptr<TextFormat> m_textFormat;
@@ -52,12 +55,16 @@ private:
 	Microsoft::WRL::ComPtr<ID2D1TransformedGeometry> m_transformedGeometry;
 	Microsoft::WRL::ComPtr<IDWriteTextRenderer> m_TextRender;
 
+	std::shared_ptr<DWRITE_UNDERLINE> m_underline;
+	std::shared_ptr<DWRITE_STRIKETHROUGH> m_strikeThrough;
+
 	bool createTextLayout();
 	bool createPathGeometry();
 	bool createGeometrySink();
 	bool createTransformedGeometry();
 	float ConvertPointSizeToDIP(float points);
 	void draw(const D2D1::Matrix3x2F& transform) override;
+	void getTextMesurement();
 	void setDefeatStyle();
 	void setVictoryStyle();
 public:
@@ -66,13 +73,18 @@ public:
 
 	DynamicBrush& getFillBrush();
 	DynamicBrush& getOutlineBrush();
+	DynamicBrush& getBackgroundBrush();
 
-	void setOutlineColor(Color color);
 	void setTextFillColor(Color color);
+	void setOutlineColor(Color color);
 	void setOutlineWidth(float size);
+	void setOutline(Color color, float size);
 	void setText(std::wstring text);
-	void setPremadeStyle(textStyle style);
-	void setTextRenderStyle(textRenderStyle style);
+	void setUnderline();
+	void setstrikeThrough();
+	void renderUnderline(bool render);
+	void renderStrikeThrough(bool render);
+	void renderOutline(bool render);
 	void init();
 };
 
