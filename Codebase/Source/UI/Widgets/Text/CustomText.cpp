@@ -119,6 +119,11 @@ DynamicBrush& CustomText::getOutlineBrush()
 	return m_outlineBrush;
 }
 
+DynamicBrush& CustomText::getBackgroundBrush()
+{
+	return m_backgroundBrush;
+}
+
 void CustomText::draw(const D2D1::Matrix3x2F& transform)
 {
 	//Draw underline
@@ -206,6 +211,22 @@ void CustomText::draw(const D2D1::Matrix3x2F& transform)
 	// Fill in the glyph run
 	//Graphics2D::DrawGeometry(pTransformedGeometry,pFillBrush_);s
 	*/
+
+	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
+	float2 begin = float2(-getTranslation().x, 0.0f);
+	float2 end = float2(screenSize.x -getTranslation().x, 0.0f);
+
+	float offset = 15.0f;
+	m_backgroundBrush.setLinearGradientPoints(begin, end);
+	m_background = D2D1::RectF(
+		-getTranslation().x,
+		(-m_hight * 0.5f) - m_backgroundHight + offset,
+		screenSize.x - getTranslation().x,
+		(-m_hight * 0.5f) + m_backgroundHight + offset
+	);
+
+	Graphics2D::FillRectangle(m_background, m_backgroundBrush.getBrush());
+
 	if (m_renderUnderline) {
 
 	}
@@ -246,6 +267,7 @@ void CustomText::setDefeatStyle()
 {
 	m_textFormat->setFontSize(158.0f);
 	m_renderOutline = true;
+	m_renderStrikeThrough = false;
 	m_outlineWidth = 40.0f;
 
 	//we need to measure text whenever we change the font or fontsize.
@@ -263,26 +285,15 @@ void CustomText::setDefeatStyle()
 	);
 
 	m_backgroundBrush.createLinearGradient(
-		float2(0.0f, -m_hight * 0.5f),
-		float2(m_width * 2.0f, 0.0f),
+		float2(0.0f, 0.0f),
+		float2(m_width, 0.0f),
 		{
-			D2D1::GradientStop(0.0f, D2D1::ColorF(0xB44D74, 1.0f)),
-			D2D1::GradientStop(0.5f, D2D1::ColorF(0xE83B3B, 1.0f)),
-			D2D1::GradientStop(1.0f, D2D1::ColorF(0xAE2334, 1.0f)),
+			D2D1::GradientStop(0.0f, D2D1::ColorF(0x323353, 0.0f)),
+			D2D1::GradientStop(0.4f, D2D1::ColorF(0xE83B3B, 1.0f)),
+			D2D1::GradientStop(0.6f, D2D1::ColorF(0xE83B3B, 1.0f)),
+			D2D1::GradientStop(1.0f, D2D1::ColorF(0x323353, 0.0f)),
 		}
 		);
-
-	/*
-	m_position.text->getFillBrush().createLinearGradient(
-		float2(m_position.background->getLocalRect().bottom, m_position.background->getLocalRect().left),
-		float2(m_position.background->getLocalRect().top, m_position.background->getLocalRect().right),
-		{
-		D2D1::GradientStop(0.3f, D2D1::ColorF(0xF9C22B, 1.0f)),
-		D2D1::GradientStop(0.7f, D2D1::ColorF(0xF4851C, 1.0f)),
-		});
-	*/
-	//m_textBrush.setLinearGradientPoints();
-	//m_headerBackground->getFillBrush().setLinearGradientPoints(float2(headerRect.left, headerRect.top), float2(headerRect.left, headerRect.bottom));
 }
 
 void CustomText::setVictoryStyle()

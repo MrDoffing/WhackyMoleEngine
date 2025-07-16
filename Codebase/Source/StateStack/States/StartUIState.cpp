@@ -459,7 +459,7 @@ void StartUIState::drawUI()
 	m_root->render();
 
 	//TEST
-	UITest->render();
+	//UITest->render();
 	m_test->render();
 
 #if DEV_MODE

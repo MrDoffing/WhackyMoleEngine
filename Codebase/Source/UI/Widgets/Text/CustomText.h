@@ -58,6 +58,9 @@ private:
 	std::shared_ptr<DWRITE_UNDERLINE> m_underline;
 	std::shared_ptr<DWRITE_STRIKETHROUGH> m_strikeThrough;
 
+	D2D1_RECT_F m_background;
+	float m_backgroundHight = 50.0f;
+
 	bool createTextLayout();
 	bool createPathGeometry();
 	bool createGeometrySink();
