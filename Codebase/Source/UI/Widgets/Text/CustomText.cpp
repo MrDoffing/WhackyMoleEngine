@@ -93,7 +93,7 @@ bool CustomText::createTransformedGeometry()
 	D2D1::Matrix3x2F const translation = D2D1::Matrix3x2F(
 		1.0f, 0.0f,
 		0.0f, 1.0f,
-		0.0f, 500.0f
+		m_origin.x, m_origin.y
 	);
 
 	HRESULT check = Graphics2DFactory::CreateTransformedGeometry(m_pathGeometry.Get(), &translation, &m_transformedGeometry);
@@ -121,14 +121,93 @@ DynamicBrush& CustomText::getOutlineBrush()
 
 void CustomText::draw(const D2D1::Matrix3x2F& transform)
 {
-	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
+	//Draw underline
+	/*
+	DWRITE_UNDERLINE const* underline.
 
-	HRESULT check = Graphics2DFactory::CreateTransformedGeometry(m_pathGeometry.Get(), &transform, &m_transformedGeometry);
-	if (FAILED(check)) {
-		ErrorLogger::logError("(CustomText::createTransformedGeometry) Failed creating a transformed geometry!\n", check);
+	D2D1_RECT_F rect = D2D1::RectF(
+		0,
+		underline->offset,
+		underline->width,
+		underline->offset + underline->thickness
+	);
+
+	* pRectangleGeometry = NULL;
+	hr = Graphics::getInstance()->get2Dfactory()->CreateRectangleGeometry(
+		&rect,
+		&pRectangleGeometry
+	);
+
+
+		// Initialize a matrix to translate the origin of the underline
+	D2D1::Matrix3x2F const matrix = D2D1::Matrix3x2F(
+		1.0f, 0.0f,
+		0.0f, 1.0f,
+		baselineOriginX, baselineOriginY
+	);
+
+	ID2D1TransformedGeometry* pTransformedGeometry = NULL;
+	if (SUCCEEDED(hr))
+	{
+		hr = Graphics::getInstance()->get2Dfactory()->CreateTransformedGeometry(
+			pRectangleGeometry,
+			&matrix,
+			&pTransformedGeometry
+		);
 	}
 
-	if(m_pathGeometry != nullptr){
+	// Draw the outline of the rectangle
+   // Draw the outline of the glyph run
+	//Graphics2D::DrawGeometry(pTransformedGeometry, pOutlineBrush_);
+
+	// Fill in the glyph run
+	//Graphics2D::DrawGeometry(pTransformedGeometry,pFillBrush_);
+	*/
+
+	// Strikethough
+
+	/*
+	__in DWRITE_STRIKETHROUGH const* strikethrough,
+
+	D2D1_RECT_F rect = D2D1::RectF(
+		0,
+		strikethrough->offset,
+		strikethrough->width,
+		strikethrough->offset + strikethrough->thickness
+	);
+
+	ID2D1RectangleGeometry* pRectangleGeometry = NULL;
+	hr = Graphics::getInstance()->get2Dfactory()->CreateRectangleGeometry(
+		&rect,
+		&pRectangleGeometry
+	);
+
+	// Initialize a matrix to translate the origin of the strikethrough
+	D2D1::Matrix3x2F const matrix = D2D1::Matrix3x2F(
+		1.0f, 0.0f,
+		0.0f, 1.0f,
+		baselineOriginX, baselineOriginY
+	);
+
+	ID2D1TransformedGeometry* pTransformedGeometry = NULL;
+	if (SUCCEEDED(hr))
+	{
+		hr = Graphics::getInstance()->get2Dfactory()->CreateTransformedGeometry(
+			pRectangleGeometry,
+			&matrix,
+			&pTransformedGeometry
+		);
+	}
+
+	// Draw the outline of the rectangle
+   // Draw the outline of the glyph run
+	//Graphics2D::DrawGeometry(pTransformedGeometry, pOutlineBrush_);
+
+	// Fill in the glyph run
+	//Graphics2D::DrawGeometry(pTransformedGeometry,pFillBrush_);s
+	*/
+
+	if(m_transformedGeometry != nullptr){
 		// Outline
 		if (m_outlineWidth > 0.f && !m_outlineBrush.isNull()){
 			Graphics2D::DrawGeometry(m_transformedGeometry.Get(), m_outlineBrush.getBrush(), m_outlineWidth);
@@ -152,6 +231,7 @@ void CustomText::setVictoryStyle()
 CustomText::CustomText(GridPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text, textStyle style) noexcept
 {
 	UIComponent::setGridPosition(position);
+	m_origin = position.getOrigin();
 	m_outlineWidth = 50.0f;
 	m_textFormat = textFormat;
 	m_text = text;
@@ -193,10 +273,3 @@ void CustomText::init()
 	createGeometrySink();
 	createTransformedGeometry();
 }
-
-
-// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-
-
-
-// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

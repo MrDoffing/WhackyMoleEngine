@@ -130,6 +130,7 @@ GridPosition::GridPosition(GRID_X x, GRID_Y y, float width, float height, GRID_P
 	this->m_originalPosition = this->m_gridSystem.getPosition(this->m_relativePosition, this->m_currentPosition, width, height);
 	this->m_originalPosition.m_center = calculateCenterPosition(this->m_originalPosition);
 	this->m_currentPosition = this->m_originalPosition;
+	m_origin = float2(m_originalPosition.m_center.x, m_originalPosition.m_center.y);
 }
 
 // Special constructor for when a widget is created within a widget as we do not want it to readjust without it's parent element
@@ -153,6 +154,7 @@ GridPosition::GridPosition(float left, float top, float right, float bottom)
 	this->m_originalPosition.m_height = calculateHeight(this->m_originalPosition);
 	this->m_originalPosition.m_center = calculateCenterPosition(this->m_originalPosition);
 	this->m_currentPosition = this->m_originalPosition;
+	m_origin = float2(m_originalPosition.m_center.x, m_originalPosition.m_center.y);
 }
 
 GridPosition::GridPosition(float2 position, float2 size, HorAlign horAlign, VerAlign verAlign)
@@ -177,6 +179,7 @@ GridPosition::GridPosition(float2 position, float2 size, HorAlign horAlign, VerA
 	this->m_originalPosition.m_height = calculateHeight(this->m_originalPosition);
 	this->m_originalPosition.m_center = calculateCenterPosition(this->m_originalPosition);
 	this->m_currentPosition = this->m_originalPosition;
+	m_origin = position;
 }
 
 GridPosition::GridPosition(const D2D1_RECT_F& rect)
@@ -199,6 +202,7 @@ GridPosition::GridPosition(const D2D1_RECT_F& rect)
 	this->m_originalPosition.m_height = calculateHeight(this->m_originalPosition);
 	this->m_originalPosition.m_center = calculateCenterPosition(this->m_originalPosition);
 	this->m_currentPosition = this->m_originalPosition;
+	m_origin = float2(m_originalPosition.m_center.x, m_originalPosition.m_center.y);
 }
 
 // Because we do not want widgets to scale outside of screen, we scale them based on what position type they have.
@@ -278,6 +282,11 @@ AbsolutePosition GridPosition::getAbsolutePosition()
 RelativePosition GridPosition::getRelativePosition()
 {
 	return this->m_relativePosition;
+}
+
+float2 GridPosition::getOrigin()
+{
+	return m_origin;
 }
 
 GRID_POSITION_TYPE GridPosition::getGridPositionType()

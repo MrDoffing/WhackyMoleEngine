@@ -36,6 +36,8 @@ private:
 	DynamicBrush m_textBrush;
 	DynamicBrush m_outlineBrush;
 
+	float2 m_origin;
+
 	std::wstring m_text;
 	float m_outlineWidth;
 	textRenderStyle m_style;

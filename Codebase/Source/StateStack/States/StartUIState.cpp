@@ -133,7 +133,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 
 	//TEST
-	m_test = std::make_shared<CustomText>(GridPosition(float2(1000.0f, 1000.0f), float2(500.0f,500.0f), HorAlign::Center, VerAlign::Top),
+	m_test = std::make_shared<CustomText>(GridPosition(float2(0.0f, 0.0f), float2(500.0f,500.0f), HorAlign::Center, VerAlign::Top),
 		UITextFormats::CreateFormat(
 			UIFonts::GameUI::General,
 			500.0f,
@@ -142,6 +142,8 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 		L"please",
 		textStyle::Victory
 	);
+	m_test->setIsRootParent();
+	m_test->setTranslation(float2(screenSize.x * 0.5f, 500.0f));
 
 	std::shared_ptr<TextFormat> buttonTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 	float2 buttonSize = float2(445.0f, 60.0f);
