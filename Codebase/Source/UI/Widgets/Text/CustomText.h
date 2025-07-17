@@ -31,6 +31,7 @@ private:
 	DynamicBrush m_textBrush;
 	DynamicBrush m_outlineBrush;
 	DynamicBrush m_backgroundBrush;
+	DynamicBrush m_shadowBrush;
 
 	float2 m_origin;
 
@@ -40,10 +41,12 @@ private:
 
 	std::wstring m_text;
 	float m_outlineWidth;
+	float m_shadowHeight;
 
 	bool m_renderOutline;
 	bool m_renderUnderline;
 	bool m_renderStrikeThrough;
+	bool m_renderShadow;
 
 	//All types of text need a format and a layout to render.
 	std::shared_ptr<TextFormat> m_textFormat;
@@ -53,6 +56,7 @@ private:
 	Microsoft::WRL::ComPtr<ID2D1PathGeometry> m_pathGeometry;
 	Microsoft::WRL::ComPtr<ID2D1GeometrySink> m_geometrySink;
 	Microsoft::WRL::ComPtr<ID2D1TransformedGeometry> m_transformedGeometry;
+	Microsoft::WRL::ComPtr<ID2D1TransformedGeometry> m_transformedShadowGeometry;
 	Microsoft::WRL::ComPtr<IDWriteTextRenderer> m_TextRender;
 
 	std::shared_ptr<DWRITE_UNDERLINE> m_underline;
@@ -64,7 +68,7 @@ private:
 	bool createTextLayout();
 	bool createPathGeometry();
 	bool createGeometrySink();
-	bool createTransformedGeometry();
+	bool createTransformedGeometry(float2 pos, ID2D1TransformedGeometry** transformedGeometry);
 	float ConvertPointSizeToDIP(float points);
 	void draw(const D2D1::Matrix3x2F& transform) override;
 	void getTextMesurement();
@@ -77,6 +81,7 @@ public:
 	DynamicBrush& getFillBrush();
 	DynamicBrush& getOutlineBrush();
 	DynamicBrush& getBackgroundBrush();
+	DynamicBrush& getShadowBrush();
 
 	void setTextFillColor(Color color);
 	void setOutlineColor(Color color);
@@ -85,9 +90,11 @@ public:
 	void setText(std::wstring text);
 	void setUnderline();
 	void setstrikeThrough();
+	void setShadowHeight(float hight);
 	void renderUnderline(bool render);
 	void renderStrikeThrough(bool render);
 	void renderOutline(bool render);
+	void renderShadow(bool render);
 	void init();
 };
 

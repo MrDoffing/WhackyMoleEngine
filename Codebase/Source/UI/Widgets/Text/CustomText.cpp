@@ -87,16 +87,16 @@ bool CustomText::createGeometrySink()
     return SUCCEEDED(check);
 }
 
-bool CustomText::createTransformedGeometry()
+bool CustomText::createTransformedGeometry(float2 pos, ID2D1TransformedGeometry** transformedGeometry)
 {
 	// Transform the geometry based on the baseline
 	D2D1::Matrix3x2F const translation = D2D1::Matrix3x2F(
 		1.0f, 0.0f,
 		0.0f, 1.0f,
-		m_origin.x, m_origin.y
+		pos.x, pos.y
 	);
 
-	HRESULT check = Graphics2DFactory::CreateTransformedGeometry(m_pathGeometry.Get(), &translation, &m_transformedGeometry);
+	HRESULT check = Graphics2DFactory::CreateTransformedGeometry(m_pathGeometry.Get(), &translation, transformedGeometry);
 	if (FAILED(check)) {
 		ErrorLogger::logError("(CustomText::createTransformedGeometry) Failed creating a transformed geometry!\n", check);
 	}
@@ -122,6 +122,11 @@ DynamicBrush& CustomText::getOutlineBrush()
 DynamicBrush& CustomText::getBackgroundBrush()
 {
 	return m_backgroundBrush;
+}
+
+DynamicBrush& CustomText::getShadowBrush()
+{
+	return m_shadowBrush;
 }
 
 void CustomText::draw(const D2D1::Matrix3x2F& transform)
@@ -216,7 +221,7 @@ void CustomText::draw(const D2D1::Matrix3x2F& transform)
 	float2 begin = float2(-getTranslation().x, 0.0f);
 	float2 end = float2(screenSize.x -getTranslation().x, 0.0f);
 
-	float offset = 15.0f;
+	float offset = 20.0f;
 	m_backgroundBrush.setLinearGradientPoints(begin, end);
 	m_background = D2D1::RectF(
 		-getTranslation().x,
@@ -226,6 +231,17 @@ void CustomText::draw(const D2D1::Matrix3x2F& transform)
 	);
 
 	Graphics2D::FillRectangle(m_background, m_backgroundBrush.getBrush());
+
+	if (m_renderShadow) {
+		if (m_outlineWidth > 0.f && !m_shadowBrush.isNull() && m_renderOutline) {
+			Graphics2D::DrawGeometry(m_transformedShadowGeometry.Get(), m_shadowBrush.getBrush(), m_outlineWidth);
+		}
+
+		// Fill shape
+		if (!m_shadowBrush.isNull()) {
+			Graphics2D::FillGeometry(m_transformedShadowGeometry.Get(), m_shadowBrush.getBrush());
+		}
+	}
 
 	if (m_renderUnderline) {
 
@@ -267,8 +283,9 @@ void CustomText::setDefeatStyle()
 {
 	m_textFormat->setFontSize(158.0f);
 	m_renderOutline = true;
-	m_renderStrikeThrough = false;
+	m_renderShadow = true;
 	m_outlineWidth = 40.0f;
+	m_shadowHeight = 15.0f;
 
 	//we need to measure text whenever we change the font or fontsize.
 	getTextMesurement();
@@ -294,6 +311,7 @@ void CustomText::setDefeatStyle()
 			D2D1::GradientStop(1.0f, D2D1::ColorF(0x323353, 0.0f)),
 		}
 		);
+	m_shadowBrush.setSolidColor(Color(0x552429, 1.0f));
 }
 
 void CustomText::setVictoryStyle()
@@ -310,16 +328,19 @@ CustomText::CustomText(GridPosition position, std::shared_ptr<TextFormat> textFo
 	m_text = text;
 	m_width = 0.0f;
 	m_hight = 0.0f;
+	m_shadowHeight = 0.0f;
 
-	m_renderOutline = true;
-	m_renderStrikeThrough = true;
-	m_renderUnderline = true;
+	m_renderOutline = false;
+	m_renderStrikeThrough = false;
+	m_renderUnderline = false;
+	m_renderShadow = false;
 
 	//m_strikeThrough->thickness = 5.0f;
 	//m_strikeThrough->width = 500.0f;
 
 	m_textBrush.setSolidColor(Color(0xffffff, 1.0f));
 	m_outlineBrush.setSolidColor(Color(0x8FD3FF, 0.5f));
+	m_textBrush.setSolidColor(Color(0xffffff, 1.0f));
 
 	if (style == textStyle::Defeat) {
 		setDefeatStyle();
@@ -349,6 +370,10 @@ void CustomText::setstrikeThrough()
 	//m_strikeThrough->width = 500.0f;
 }
 
+void CustomText::setShadowHeight(float hight)
+{
+}
+
 void CustomText::setOutlineWidth(float size)
 {
 	m_outlineWidth = size;
@@ -375,10 +400,17 @@ void CustomText::renderOutline(bool render)
 	m_renderOutline = render;
 }
 
+void CustomText::renderShadow(bool render)
+{
+	m_renderShadow = render;
+}
+
 void CustomText::init()
 {
 	createTextLayout();
 	createPathGeometry();
 	createGeometrySink();
-	createTransformedGeometry();
+	createTransformedGeometry(m_origin, &m_transformedGeometry);
+	float2 shadow = float2(m_origin.x, m_origin.y + m_shadowHeight);
+	createTransformedGeometry(shadow, &m_transformedShadowGeometry);
 }
