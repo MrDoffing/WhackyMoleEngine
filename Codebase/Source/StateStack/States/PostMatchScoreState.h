@@ -4,6 +4,7 @@
 #include "Network.h"
 #include "ObjectRoot.h"
 #include "CommonMenuFoundation.h"
+#include "ScoreboardUI.h"
 
 class PostMatchScoreState : public StateItem, public CommonMenuFoundation
 {
