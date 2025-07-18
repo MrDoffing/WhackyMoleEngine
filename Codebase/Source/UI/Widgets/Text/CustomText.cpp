@@ -131,92 +131,6 @@ DynamicBrush& CustomText::getShadowBrush()
 
 void CustomText::draw(const D2D1::Matrix3x2F& transform)
 {
-	//Draw underline
-	/*
-	DWRITE_UNDERLINE const* underline.
-
-	D2D1_RECT_F rect = D2D1::RectF(
-		0,
-		underline->offset,
-		underline->width,
-		underline->offset + underline->thickness
-	);
-
-	* pRectangleGeometry = NULL;
-	hr = Graphics::getInstance()->get2Dfactory()->CreateRectangleGeometry(
-		&rect,
-		&pRectangleGeometry
-	);
-
-
-		// Initialize a matrix to translate the origin of the underline
-	D2D1::Matrix3x2F const matrix = D2D1::Matrix3x2F(
-		1.0f, 0.0f,
-		0.0f, 1.0f,
-		baselineOriginX, baselineOriginY
-	);
-
-	ID2D1TransformedGeometry* pTransformedGeometry = NULL;
-	if (SUCCEEDED(hr))
-	{
-		hr = Graphics::getInstance()->get2Dfactory()->CreateTransformedGeometry(
-			pRectangleGeometry,
-			&matrix,
-			&pTransformedGeometry
-		);
-	}
-
-	// Draw the outline of the rectangle
-   // Draw the outline of the glyph run
-	//Graphics2D::DrawGeometry(pTransformedGeometry, pOutlineBrush_);
-
-	// Fill in the glyph run
-	//Graphics2D::DrawGeometry(pTransformedGeometry,pFillBrush_);
-	*/
-
-	// Strikethough
-
-	/*
-	__in DWRITE_STRIKETHROUGH const* strikethrough,
-
-	D2D1_RECT_F rect = D2D1::RectF(
-		0,
-		strikethrough->offset,
-		strikethrough->width,
-		strikethrough->offset + strikethrough->thickness
-	);
-
-	ID2D1RectangleGeometry* pRectangleGeometry = NULL;
-	hr = Graphics::getInstance()->get2Dfactory()->CreateRectangleGeometry(
-		&rect,
-		&pRectangleGeometry
-	);
-
-	// Initialize a matrix to translate the origin of the strikethrough
-	D2D1::Matrix3x2F const matrix = D2D1::Matrix3x2F(
-		1.0f, 0.0f,
-		0.0f, 1.0f,
-		baselineOriginX, baselineOriginY
-	);
-
-	ID2D1TransformedGeometry* pTransformedGeometry = NULL;
-	if (SUCCEEDED(hr))
-	{
-		hr = Graphics::getInstance()->get2Dfactory()->CreateTransformedGeometry(
-			pRectangleGeometry,
-			&matrix,
-			&pTransformedGeometry
-		);
-	}
-
-	// Draw the outline of the rectangle
-   // Draw the outline of the glyph run
-	//Graphics2D::DrawGeometry(pTransformedGeometry, pOutlineBrush_);
-
-	// Fill in the glyph run
-	//Graphics2D::DrawGeometry(pTransformedGeometry,pFillBrush_);s
-	*/
-
 	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 	float2 begin = float2(-getTranslation().x, 0.0f);
 	float2 end = float2(screenSize.x -getTranslation().x, 0.0f);
@@ -244,7 +158,12 @@ void CustomText::draw(const D2D1::Matrix3x2F& transform)
 	}
 
 	if (m_renderUnderline) {
-
+		Graphics2D::DrawLine(
+			D2D1::Point2F(0.0f - (m_outlineWidth * 0.5f), m_outlineWidth + m_shadowHeight),
+			D2D1::Point2F(m_width + (m_outlineWidth * 0.5f), m_outlineWidth + m_shadowHeight),
+			m_outlineBrush.getBrush(),
+			m_underlineWidth
+		);
 	}
 
 
@@ -261,13 +180,11 @@ void CustomText::draw(const D2D1::Matrix3x2F& transform)
 	}
 
 	if (m_renderStrikeThrough) {
-		float2 start = float2(0.0f, 0.0f);
-		float2 end = float2(0.0f, -m_hight);
 		Graphics2D::DrawLine(
-			D2D1::Point2F(start.x, start.y),
-			D2D1::Point2F(end.x, end.y),
-			m_textBrush.getBrush(),
-			100.0f
+			D2D1::Point2F(0.0f - (m_outlineWidth * 0.5f), (-m_hight * 0.5f) + m_strikeThroughOffset),
+			D2D1::Point2F(m_width + (m_outlineWidth * 0.5f), (-m_hight * 0.5f) + m_strikeThroughOffset),
+			m_outlineBrush.getBrush(),
+			m_strikeThroughWidth
 		);
 	}
 }
@@ -321,8 +238,6 @@ void CustomText::setVictoryStyle()
 	m_outlineWidth = 40.0f;
 	m_shadowHeight = 15.0f;
 
-	m_renderStrikeThrough = true;
-
 	m_outlineBrush.setSolidColor(Color(0xffffff, 1.0f));
 	m_textBrush.createLinearGradient(
 		float2(0.0f, -m_hight),
@@ -357,14 +272,14 @@ CustomText::CustomText(GridPosition position, std::shared_ptr<TextFormat> textFo
 	m_width = 0.0f;
 	m_hight = 0.0f;
 	m_shadowHeight = 0.0f;
+	m_strikeThroughOffset = 0.0f;
+	m_strikeThroughWidth = 10.0f;
+	m_underlineWidth = 10.0f;
 
 	m_renderOutline = false;
-	m_renderStrikeThrough = false;
-	m_renderUnderline = false;
+	m_renderStrikeThrough = true;
+	m_renderUnderline = true;
 	m_renderShadow = false;
-
-	//m_strikeThrough->thickness = 5.0f;
-	//m_strikeThrough->width = 500.0f;
 
 	m_textBrush.setSolidColor(Color(0xffffff, 1.0f));
 	m_outlineBrush.setSolidColor(Color(0x8FD3FF, 0.5f));
@@ -388,16 +303,6 @@ void CustomText::setTextFillColor(Color color)
 	m_textBrush.setSolidColor(color);
 }
 
-void CustomText::setUnderline()
-{
-}
-
-void CustomText::setstrikeThrough()
-{
-	//m_strikeThrough->thickness = 5.0f;
-	//m_strikeThrough->width = 500.0f;
-}
-
 void CustomText::setShadowHeight(float hight)
 {
 }
@@ -411,6 +316,17 @@ void CustomText::setOutline(Color color, float size)
 {
 	m_outlineBrush.setSolidColor(color);
 	m_outlineWidth = size;
+}
+
+void CustomText::setUnderline(float width)
+{
+	m_underlineWidth = width;
+}
+
+void CustomText::setstrikeThrough(float width, float offset)
+{
+	m_strikeThroughWidth = width;
+	m_strikeThroughOffset = offset;
 }
 
 void CustomText::renderUnderline(bool render)

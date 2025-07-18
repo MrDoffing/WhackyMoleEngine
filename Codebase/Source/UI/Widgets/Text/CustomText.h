@@ -42,6 +42,9 @@ private:
 	std::wstring m_text;
 	float m_outlineWidth;
 	float m_shadowHeight;
+	float m_strikeThroughOffset;
+	float m_strikeThroughWidth;
+	float m_underlineWidth;
 
 	bool m_renderOutline;
 	bool m_renderUnderline;
@@ -89,8 +92,8 @@ public:
 	void setOutlineWidth(float size);
 	void setOutline(Color color, float size);
 	void setText(std::wstring text);
-	void setUnderline();
-	void setstrikeThrough();
+	void setUnderline(float width);
+	void setstrikeThrough(float width, float offset);
 	void setShadowHeight(float hight);
 	void renderUnderline(bool render);
 	void renderStrikeThrough(bool render);
