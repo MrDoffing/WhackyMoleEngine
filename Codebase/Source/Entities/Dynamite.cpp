@@ -578,7 +578,7 @@ void Dynamite::onInternalMessage(int type, DataStream& message)
 
 void Dynamite::onCollision(GameObject* object)
 {
-	if (m_bouncCurrentColdown <= 0.0f)
+	if (!m_held && m_bouncCurrentColdown <= 0.0f)
 	{
 		m_bouncCurrentColdown = m_bouncSoundColdown;
 		m_bounceSound.setPosition(getPosition());

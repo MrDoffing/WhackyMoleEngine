@@ -60,7 +60,7 @@ Killfeed::Killfeed(GridPosition position) noexcept
 void Killfeed::addKill(KillFeedInput input)
 {
 	// Create objects and place them out correctly based on the amount currently in the killfeed
-	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 24.0f);
+	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, m_fontSize);
 	textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	int row = (int)m_killfeed.size();
 
@@ -68,11 +68,15 @@ void Killfeed::addKill(KillFeedInput input)
 	Kill killEvent;
 
 	// The victim
+	float2 victimTextSize = measureText(input.victimName, textFormat->getFontName(), textFormat->getFontSize());
+	if (victimTextSize.x > m_maxNameAreaWidth)
+		victimTextSize.x = m_maxNameAreaWidth;
+	float victimWidth = victimTextSize.x + m_textPadding * 2.0f;
+
 	killEvent.victim = std::make_shared<Text>(GridPosition(), textFormat, input.victimName);
-	float width = 200.0f + m_textPadding * 2.0f;
 	killEvent.victim->setColor(input.victimColor);
 	killEvent.victim->setLineBreakFormat(LineBreakFormat::Truncating);
-	D2D1_RECT_F victimPosition = calculatePosition(width, m_gridPosition.getAbsolutePosition().m_right, row);
+	D2D1_RECT_F victimPosition = calculatePosition(victimWidth, m_gridPosition.getAbsolutePosition().m_right, row);
 	killEvent.victim->setAbsolutePosition(victimPosition);
 
 	// The arrow
@@ -84,12 +88,16 @@ void Killfeed::addKill(KillFeedInput input)
 	killEvent.weapon = std::make_shared<SVGLoader>(weaponPosition, input.weaponImageFile);
 
 	// The murder
+	float2 murderTextSize = measureText(input.murderName, textFormat->getFontName(), textFormat->getFontSize());
+	if (murderTextSize.x > m_maxNameAreaWidth)
+		murderTextSize.x = m_maxNameAreaWidth;
+	float murderWidth = murderTextSize.x + m_textPadding * 2.0f;
+
 	killEvent.murder = std::make_shared<Text>(GridPosition(), textFormat, input.murderName);
 	killEvent.murder->setColor(input.murderColor);
 	killEvent.murder->setLineBreakFormat(LineBreakFormat::Truncating);
 
-	width = width + m_textPadding * 2.0f;
-	D2D1_RECT_F murderPosition = calculatePosition(width, weaponPosition.left, row);
+	D2D1_RECT_F murderPosition = calculatePosition(murderWidth, weaponPosition.left, row);
 	killEvent.murder->setAbsolutePosition(murderPosition);
 
 	// The background
