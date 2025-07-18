@@ -133,7 +133,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 
 	//TEST
-	UITest = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"MineralMadnessUIDefeat.png");
+	UITest = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"MineralMadnessUIVictory.png");
 	//UITest->setIsRootParent();
 
 	m_test = std::make_shared<CustomText>(GridPosition(float2(0.0f, 0.0f), float2(500.0f,318.0f), HorAlign::Center, VerAlign::Center),
@@ -142,13 +142,14 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 			150.0f,
 			DWRITE_TEXT_ALIGNMENT_CENTER,
 			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		L"DEFEAT",
-		textStyle::Defeat
+		L"VICTORY",
+		textStyle::Victory
 	);
 	m_test->init();
 	m_test->setIsRootParent();
 	//position needs to be improved as it is currently hardcoded to the text length
-	m_test->setTranslation(float2((screenSize.x * 0.5f) - 322.0f, 318.0f));
+	m_test->setTranslation(float2((screenSize.x * 0.5f) - (m_test->getTextMesurement().x * 0.5f), 150.0f + m_test->getTextMesurement().y));
+	//m_test->setTranslation(float2((screenSize.x * 0.5f) - 322.0f, 318.0f));
 
 
 

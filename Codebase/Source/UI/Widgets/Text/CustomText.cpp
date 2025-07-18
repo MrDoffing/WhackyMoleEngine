@@ -261,8 +261,8 @@ void CustomText::draw(const D2D1::Matrix3x2F& transform)
 	}
 
 	if (m_renderStrikeThrough) {
-		float2 start = float2(0.0f, -m_hight * 0.5f);
-		float2 end = float2(m_width * 2.0f, 0.0f);
+		float2 start = float2(0.0f, 0.0f);
+		float2 end = float2(0.0f, -m_hight);
 		Graphics2D::DrawLine(
 			D2D1::Point2F(start.x, start.y),
 			D2D1::Point2F(end.x, end.y),
@@ -272,11 +272,13 @@ void CustomText::draw(const D2D1::Matrix3x2F& transform)
 	}
 }
 
-void CustomText::getTextMesurement()
+float2 CustomText::getTextMesurement()
 {
-	float2 widthHight = measureText(m_text, m_textFormat->getFontName(), m_textFormat->getFontSize());
-	m_width = widthHight.x;
-	m_hight = widthHight.y;
+	D2D1_RECT_F bounds;
+	m_transformedGeometry->GetBounds(getMatrix(), &bounds);
+	m_width = bounds.right - bounds.left;
+	m_hight = bounds.bottom - bounds.top;
+	return float2(m_width, m_hight);
 }
 
 void CustomText::setDefeatStyle()
@@ -288,7 +290,7 @@ void CustomText::setDefeatStyle()
 	m_shadowHeight = 15.0f;
 
 	//we need to measure text whenever we change the font or fontsize.
-	getTextMesurement();
+	//getTextMesurement();
 
 	m_outlineBrush.setSolidColor(Color(0xffffff, 1.0f));
 	m_textBrush.createLinearGradient(
@@ -316,7 +318,39 @@ void CustomText::setDefeatStyle()
 
 void CustomText::setVictoryStyle()
 {
+	m_textFormat->setFontSize(158.0f);
 	m_renderOutline = true;
+	m_renderShadow = true;
+	m_outlineWidth = 40.0f;
+	m_shadowHeight = 15.0f;
+
+	m_renderStrikeThrough = true;
+
+	//we need to measure text whenever we change the font or fontsize.
+	//getTextMesurement();
+
+	m_outlineBrush.setSolidColor(Color(0xffffff, 1.0f));
+	m_textBrush.createLinearGradient(
+		float2(0.0f, -m_hight),
+		float2(0.0f, 0.0f),
+		{
+			D2D1::GradientStop(0.0f, D2D1::ColorF(0xB44D74, 1.0f)),
+			D2D1::GradientStop(0.5f, D2D1::ColorF(0xE83B3B, 1.0f)),
+			D2D1::GradientStop(1.0f, D2D1::ColorF(0xAE2334, 1.0f)),
+		}
+		);
+
+	m_backgroundBrush.createLinearGradient(
+		float2(0.0f, 0.0f),
+		float2(m_width, 0.0f),
+		{
+			D2D1::GradientStop(0.0f, D2D1::ColorF(0x323353, 0.0f)),
+			D2D1::GradientStop(0.4f, D2D1::ColorF(0xE83B3B, 1.0f)),
+			D2D1::GradientStop(0.6f, D2D1::ColorF(0xE83B3B, 1.0f)),
+			D2D1::GradientStop(1.0f, D2D1::ColorF(0x323353, 0.0f)),
+		}
+		);
+	m_shadowBrush.setSolidColor(Color(0x552429, 1.0f));
 }
 
 CustomText::CustomText(GridPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text, textStyle style) noexcept
@@ -410,7 +444,13 @@ void CustomText::init()
 	createTextLayout();
 	createPathGeometry();
 	createGeometrySink();
+
 	createTransformedGeometry(m_origin, &m_transformedGeometry);
 	float2 shadow = float2(m_origin.x, m_origin.y + m_shadowHeight);
 	createTransformedGeometry(shadow, &m_transformedShadowGeometry);
+
+	//we need to measure text whenever we change the font or fontsize.
+	getTextMesurement();
+	m_textBrush.setLinearGradientPoints(float2(0.0f, -m_hight), float2(0.0f, 0.0f));
+	m_backgroundBrush.setLinearGradientPoints(float2(0.0f, 0.0f), float2(m_width, 0.0f));
 }

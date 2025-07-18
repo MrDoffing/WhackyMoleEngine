@@ -71,7 +71,6 @@ private:
 	bool createTransformedGeometry(float2 pos, ID2D1TransformedGeometry** transformedGeometry);
 	float ConvertPointSizeToDIP(float points);
 	void draw(const D2D1::Matrix3x2F& transform) override;
-	void getTextMesurement();
 	void setDefeatStyle();
 	void setVictoryStyle();
 public:
@@ -82,6 +81,8 @@ public:
 	DynamicBrush& getOutlineBrush();
 	DynamicBrush& getBackgroundBrush();
 	DynamicBrush& getShadowBrush();
+
+	float2 getTextMesurement();
 
 	void setTextFillColor(Color color);
 	void setOutlineColor(Color color);
