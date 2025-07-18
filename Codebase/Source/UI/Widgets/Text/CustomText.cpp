@@ -289,9 +289,6 @@ void CustomText::setDefeatStyle()
 	m_outlineWidth = 40.0f;
 	m_shadowHeight = 15.0f;
 
-	//we need to measure text whenever we change the font or fontsize.
-	//getTextMesurement();
-
 	m_outlineBrush.setSolidColor(Color(0xffffff, 1.0f));
 	m_textBrush.createLinearGradient(
 		float2(0.0f, -m_hight),
@@ -326,17 +323,14 @@ void CustomText::setVictoryStyle()
 
 	m_renderStrikeThrough = true;
 
-	//we need to measure text whenever we change the font or fontsize.
-	//getTextMesurement();
-
 	m_outlineBrush.setSolidColor(Color(0xffffff, 1.0f));
 	m_textBrush.createLinearGradient(
 		float2(0.0f, -m_hight),
 		float2(0.0f, 0.0f),
 		{
-			D2D1::GradientStop(0.0f, D2D1::ColorF(0xB44D74, 1.0f)),
-			D2D1::GradientStop(0.5f, D2D1::ColorF(0xE83B3B, 1.0f)),
-			D2D1::GradientStop(1.0f, D2D1::ColorF(0xAE2334, 1.0f)),
+			D2D1::GradientStop(0.0f, D2D1::ColorF(0xF9C22B, 1.0f)),
+			D2D1::GradientStop(0.5f, D2D1::ColorF(0xF79617, 1.0f)),
+			D2D1::GradientStop(1.0f, D2D1::ColorF(0xFB6B1D, 1.0f)),
 		}
 		);
 
@@ -344,13 +338,13 @@ void CustomText::setVictoryStyle()
 		float2(0.0f, 0.0f),
 		float2(m_width, 0.0f),
 		{
-			D2D1::GradientStop(0.0f, D2D1::ColorF(0x323353, 0.0f)),
-			D2D1::GradientStop(0.4f, D2D1::ColorF(0xE83B3B, 1.0f)),
-			D2D1::GradientStop(0.6f, D2D1::ColorF(0xE83B3B, 1.0f)),
-			D2D1::GradientStop(1.0f, D2D1::ColorF(0x323353, 0.0f)),
+			D2D1::GradientStop(0.0f, D2D1::ColorF(0xE83B3B, 0.0f)),
+			D2D1::GradientStop(0.4f, D2D1::ColorF(0xF79617, 1.0f)),
+			D2D1::GradientStop(0.6f, D2D1::ColorF(0xF79617, 1.0f)),
+			D2D1::GradientStop(1.0f, D2D1::ColorF(0xE83B3B, 0.0f)),
 		}
 		);
-	m_shadowBrush.setSolidColor(Color(0x552429, 1.0f));
+	m_shadowBrush.setSolidColor(Color(0xAE5211, 1.0f));
 }
 
 CustomText::CustomText(GridPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text, textStyle style) noexcept
