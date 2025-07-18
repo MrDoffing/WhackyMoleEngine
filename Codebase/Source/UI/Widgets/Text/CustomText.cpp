@@ -277,8 +277,8 @@ CustomText::CustomText(GridPosition position, std::shared_ptr<TextFormat> textFo
 	m_underlineWidth = 10.0f;
 
 	m_renderOutline = false;
-	m_renderStrikeThrough = true;
-	m_renderUnderline = true;
+	m_renderStrikeThrough = false;
+	m_renderUnderline = false;
 	m_renderShadow = false;
 
 	m_textBrush.setSolidColor(Color(0xffffff, 1.0f));

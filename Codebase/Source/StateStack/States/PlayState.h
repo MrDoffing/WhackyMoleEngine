@@ -49,6 +49,12 @@ private:
 	bool m_inPauseMenu = false;
 	bool m_renderHud = true;
 
+	//Victory and defeat text
+	bool m_gameWon = false;
+	float m_postMatchDelayTimer = 0.f;
+	std::shared_ptr<CustomText> m_victoryText;
+	std::shared_ptr<CustomText> m_defeatText;
+
 	// Pop up text for powerup pick up
 	const float m_powerupPickUpPopupDuration = 2.f;
 	float m_powerupPickUpPopupTimer = 0.f;
@@ -178,10 +184,6 @@ private:
 	};
 
 	std::vector<TeamEntry> m_scoreBoard;
-
-	bool m_gameWon = false;
-	float m_postMatchDelayTimer = 0.f;
-	std::unique_ptr<Text> m_gameWonText;
 
 	void onEvent(const Event* e) override;
 

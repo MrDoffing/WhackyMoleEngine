@@ -217,8 +217,7 @@ void PlayState::onEvent(const Event* e)
 	else if (GameOverEvent::getEventID() == id)
 	{
 		m_gameWon = true;
-		m_postMatchDelayTimer = 5.f;
-		m_gameWonText->setVisibility(true);
+		m_postMatchDelayTimer = 10.f;
 
 		//Determine who is the winner
 		ClientID winner = CLIENT_ID_NULL;
@@ -263,7 +262,14 @@ void PlayState::onEvent(const Event* e)
 		}
 
 		bool isWinner = (winner == Network::getInstance()->getClientId());
-		m_gameWonText->setText(isWinner ? Localization::getWString(L"ui.game.victory") : Localization::getWString(L"ui.game.defeat"));
+		if (isWinner) {
+			m_victoryText->setVisibility(true);
+			m_defeatText->setVisibility(false);
+		}
+		else {
+			m_defeatText->setVisibility(true);
+			m_victoryText->setVisibility(false);
+		}
 
 		//Log match info to file
 		if (!m_matchLogged)
@@ -507,6 +513,35 @@ PlayState::PlayState() : StateItem("PlayState")
 	textHotspotSpawnNotice->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	textControlsFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 
+	//Victory and Defeat
+	m_victoryText = std::make_shared<CustomText>(GridPosition(float2(0.0f, 0.0f), float2(500.0f, 318.0f), HorAlign::Center, VerAlign::Center),
+		UITextFormats::CreateFormat(
+			UIFonts::GameUI::General,
+			150.0f,
+			DWRITE_TEXT_ALIGNMENT_CENTER,
+			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+		Localization::getWString(L"ui.game.victory"),
+		textStyle::Victory
+	);
+	m_victoryText->init();
+	m_victoryText->setIsRootParent();
+	m_victoryText->setTranslation(float2((screenSize.x * 0.5f) - (m_victoryText->getTextMesurement().x * 0.5f), 150.0f + m_victoryText->getTextMesurement().y));
+
+	m_defeatText = std::make_shared<CustomText>(GridPosition(float2(0.0f, 0.0f), float2(500.0f, 318.0f), HorAlign::Center, VerAlign::Center),
+		UITextFormats::CreateFormat(
+			UIFonts::GameUI::General,
+			150.0f,
+			DWRITE_TEXT_ALIGNMENT_CENTER,
+			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+		Localization::getWString(L"ui.game.defeat"),
+		textStyle::Defeat
+	);
+	m_defeatText->init();
+	m_defeatText->setIsRootParent();
+	m_defeatText->setTranslation(float2((screenSize.x * 0.5f) - (m_defeatText->getTextMesurement().x * 0.5f), 150.0f + m_defeatText->getTextMesurement().y));
+
+
+
 	// Crosshair
 	m_crosshair = std::make_unique<Crosshair>();
 	m_crosshair->setTranslation(screenSize / 2.f);
@@ -629,10 +664,6 @@ PlayState::PlayState() : StateItem("PlayState")
 
 	m_healingFlash.setHealing(true);
 	m_healingFlash.setVisibility(false);
-
-	m_gameWonText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y15, 200.0f, 80.0f, GRID_POSITION_TYPE::TOP), textTimeLimit, Localization::getWString(L"ui.game.defeat"));
-	m_gameWonText->setVisibility(false);
-	m_gameWonText->setIsRootParent(true);
 
 	{ // jetpack UI
 		m_jetpackUI = std::make_unique<JetpackUI>();
@@ -1213,7 +1244,9 @@ void PlayState::drawUI()
 		}
 		else
 		{
-			m_gameWonText->render();
+			m_victoryText->render();
+			m_defeatText->render();
+			//m_gameWonText->render();
 		}
 	}
 	Profiler::start("End 2D Draw");
