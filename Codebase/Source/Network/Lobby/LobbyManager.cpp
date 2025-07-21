@@ -14,37 +14,8 @@ I_LobbyMatch& LobbyManager::getActive() const
 }
 
 void LobbyManager::OnGameLobbyJoinRequest(GameLobbyJoinRequested_t* pCallback) {
-	const DataDictionary lobbyDataDictionary = ExtractLobbyData(pCallback->m_steamIDLobby);
-	LobbyType lobbyType = (LobbyType)lobbyDataDictionary.getValueFromKey_asInt("lobbyType", -1);
-	if ((int)lobbyType == -1)
-	{
-		LOG_WARNING("Received GameLobbyJoinRequest with invalid lobby type. LobbyId: " + std::to_string(pCallback->m_steamIDLobby.ConvertToUint64()));
-		return;
-	}
-
-	switch (lobbyType)
-	{
-	case LobbyType::Group: {
-		if (m_lobbyGroup->isInLobby()) {
-			// If we are already in a group lobby, leave and join new one
-			m_lobbyGroup->leaveLobby();
-		}
-		// Handle the group lobby join request
-		const CLobbyID lobbyId = pCallback->m_steamIDLobby;
-		m_lobbyGroup->joinLobby(lobbyId);
-	} break;
-	case LobbyType::Match: {
-		if (getType() == LobbyMatchType::Online) {
-			// If we are already in a match lobby, leave and join new one
-			leaveMatchLobby();
-		}
-		// Handle the match lobby join request
-		const CLobbyID lobbyId = pCallback->m_steamIDLobby;
-		joinMatchLobby(lobbyId);
-	} break;
-	default:
-		break;
-	}
+	if (SteamMatchmaking()->RequestLobbyData(pCallback->m_steamIDLobby)) // Request lobby data to determine lobby type
+		m_lobbyJoinRequestId = pCallback->m_steamIDLobby; // Store the lobby ID for later use
 }
 
 void LobbyManager::OnLobbyEnter(LobbyEnter_t* pCallback)
@@ -90,9 +61,45 @@ void LobbyManager::OnLobbyEnter(LobbyEnter_t* pCallback)
 
 void LobbyManager::OnLobbyDataUpdate(LobbyDataUpdate_t* pCallback)
 {
-	I_LobbyCallback* pLobby = getLobbyCallback(pCallback->m_ulSteamIDLobby);
-	if (pLobby)
-		pLobby->OnLobbyDataUpdate(pCallback);
+	const CLobbyID lobbyId = pCallback->m_ulSteamIDLobby;
+	if (m_lobbyJoinRequestId == lobbyId) {
+		m_lobbyJoinRequestId = k_steamIDNil; // reset lobby request id
+		// handle join request
+		const DataDictionary lobbyDataDictionary = ExtractLobbyData(lobbyId);
+		LobbyType lobbyType = (LobbyType)lobbyDataDictionary.getValueFromKey_asInt("lobbyType", -1);
+		if ((int)lobbyType == -1)
+		{
+			LOG_WARNING("Received GameLobbyJoinRequest with invalid lobby type. LobbyId: " + std::to_string(lobbyId.ConvertToUint64()));
+			return;
+		}
+
+		switch (lobbyType)
+		{
+		case LobbyType::Group: {
+			if (m_lobbyGroup->isInLobby()) {
+				// If we are already in a group lobby, leave and join new one
+				m_lobbyGroup->leaveLobby();
+			}
+			// Handle the group lobby join request
+			m_lobbyGroup->joinLobby(lobbyId);
+		} break;
+		case LobbyType::Match: {
+			if (getType() == LobbyMatchType::Online) {
+				// If we are already in a match lobby, leave and join new one
+				leaveMatchLobby();
+			}
+			// Handle the match lobby join request
+			joinMatchLobby(lobbyId);
+		} break;
+		default:
+			break;
+		}
+	}
+	else {
+		I_LobbyCallback* pLobby = getLobbyCallback(lobbyId);
+		if (pLobby)
+			pLobby->OnLobbyDataUpdate(pCallback);
+	}
 }
 
 void LobbyManager::OnPersonaStateChange(PersonaStateChange_t* pCallback)

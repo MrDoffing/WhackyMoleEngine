@@ -33,6 +33,8 @@ private:
 
 	MatchmakingManager m_matchmakingManager;
 
+	CLobbyID m_lobbyJoinRequestId = k_steamIDNil; // Lobby ID of the lobby request we are trying to join (received from OnGameLobbyJoinRequest)
+
 	I_LobbyMatch& getActive() const;
 
 	STEAM_CALLBACK(LobbyManager, OnGameLobbyJoinRequest, GameLobbyJoinRequested_t);
