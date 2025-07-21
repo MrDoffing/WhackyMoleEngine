@@ -79,7 +79,7 @@ void LobbyManager::OnLobbyEnter(LobbyEnter_t* pCallback)
 		}
 	}
 	// Handle event
-	if(pLobby)
+	if (pLobby)
 		pLobby->OnLobbyEnter(pCallback);
 	else {
 		// Something went wrong
@@ -205,13 +205,11 @@ I_LobbyCallback* LobbyManager::getLobbyCallback(CLobbyID lobbyId)
 
 void LobbyManager::handleNonGroupHostExecutiveCall()
 {
-	if (m_ignoreNonGroupHostExecutiveCall)
-		return;
 	// Handle group member integrity
 	if (m_lobbyGroup->isInLobby() && !m_lobbyGroup->isLobbyOwner()) {
 		// Not allowed as non-host member to make matchmaking calls.
-		m_lobbyGroup->leaveLobby();
 		LOG_MESSAGE("Non-host member made executive call. Leaving group!");
+		m_lobbyGroup->leaveLobby();
 	}
 }
 
@@ -235,20 +233,22 @@ I_LobbyMatchCom& LobbyManager::getLobby() const
 	return getActive();
 }
 
-void LobbyManager::joinMatchLobby(CLobbyID id)
+void LobbyManager::joinMatchLobby(CLobbyID id, bool ignoreGroupLogic)
 {
 	if (m_type != LobbyMatchType::None)
 		leaveMatchLobby(); // leave if already in lobby
 
-	this->handleNonGroupHostExecutiveCall();
+	if (!ignoreGroupLogic)
+		this->handleNonGroupHostExecutiveCall();
 
 	m_type = LobbyMatchType::Online;
 	getActive().joinLobby(id);
 }
 
-void LobbyManager::leaveMatchLobby()
+void LobbyManager::leaveMatchLobby(bool ignoreGroupLogic)
 {
-	this->handleNonGroupHostExecutiveCall();
+	if (!ignoreGroupLogic)
+		this->handleNonGroupHostExecutiveCall();
 
 	getActive().leaveLobby();
 
@@ -318,7 +318,7 @@ void LobbyManager::inviteToGroupLobby()
 
 void LobbyManager::inviteToGroupLobby(CSteamID steamIdInvitee)
 {
-	if(SteamMatchmaking() && m_lobbyGroup->isInLobby())
+	if (SteamMatchmaking() && m_lobbyGroup->isInLobby())
 		SteamMatchmaking()->InviteUserToLobby(m_lobbyGroup->getLobbyId(), steamIdInvitee);
 	else
 		LOG_WARNING("Cannot invite friend to group lobby, not in a group lobby.");
@@ -380,18 +380,16 @@ void LobbyManager::update(double dt)
 				if (followGroupHost) {
 					// connect to owner
 					LOG_MESSAGE("Following group host. Joining group host's match lobby: " + std::to_string(matchLobbyId.ConvertToUint64()));
-					m_ignoreNonGroupHostExecutiveCall = true; // bypass logic
-					this->joinMatchLobby(matchLobbyId);
-					m_ignoreNonGroupHostExecutiveCall = false;
+					const bool ignoreGroupLogic = true;
+					this->joinMatchLobby(matchLobbyId, ignoreGroupLogic);
 				}
 			}
 			else {
 				// Member is not expected to be in lobby, so leave the lobby if in one.
 				if (getActive().isInLobby()) {
 					LOG_MESSAGE("Following group host. Leaving match lobby.");
-					m_ignoreNonGroupHostExecutiveCall = true;  // bypass logic
-					this->leaveMatchLobby();
-					m_ignoreNonGroupHostExecutiveCall = false;
+					const bool ignoreGroupLogic = true;
+					this->leaveMatchLobby(ignoreGroupLogic);
 				}
 			}
 		}

@@ -682,7 +682,8 @@ void PlayState::update(double dt)
 
 		// Handle disconnect
 		if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Offline) {
-			Network::getInstance()->getLobbyManager().leaveMatchLobby();
+			const bool ignoreGroupLogic = true; // shall not leave group lobby
+			Network::getInstance()->getLobbyManager().leaveMatchLobby(ignoreGroupLogic);
 			pop_one(false);
 			AudioController::getInstance()->flush(SoundType::Effect);
 			return; // Must exit func as will crash due to Lobby reset.

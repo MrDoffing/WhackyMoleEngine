@@ -161,6 +161,8 @@ void Lobby_Group::updateMembers()
 void Lobby_Group::clear()
 {
 	m_members.clear();
+	m_groupState = GroupState::Idle;
+	m_matchLobbyId = k_steamIDNil;
 	I_Lobby::clear();
 }
 

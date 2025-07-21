@@ -30,7 +30,6 @@ private:
 	I_LobbyCallback* m_lobbyOnline = nullptr;
 
 	std::unique_ptr<Lobby_Group> m_lobbyGroup;
-	bool m_ignoreNonGroupHostExecutiveCall = false; // used to disable non-group host executive call handling temporarily so that members can join/leave lobbies without accidently leaving group lobby.
 
 	MatchmakingManager m_matchmakingManager;
 
@@ -82,10 +81,10 @@ public:
 	I_LobbyMatchCom& getLobby() const;
 
 	//Join lobby (online)
-	void joinMatchLobby(CLobbyID id);
+	void joinMatchLobby(CLobbyID id, bool ignoreGroupLogic = false);
 
 	// Leave lobby (sandbox/online)
-	void leaveMatchLobby();
+	void leaveMatchLobby(bool ignoreGroupLogic = false);
 
 	// Create lobby (online)
 	void createMatchLobby(const LobbyCreationInfo& lobbyCreationInfo);
