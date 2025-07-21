@@ -4,7 +4,63 @@
 namespace GamePalette
 {
 	const Color Headlamp = Color(0xFBFF86, 1.f);
+	namespace DepositStationLight {
+		const Color Off = Color(0x000000, 0.f);
+		const Color Green = Color(0x63C74D, 1.f);
+		const Color Yellow = Color(0xFEAE34, 1.f);
+		const Color Red = Color(0xE43B44, 1.f);
+	}
+	namespace UIMineral {
+		namespace Purple {}
+		namespace Pink {}
+		namespace Red {}
+		namespace Orange {}
+		namespace Yellow {}
+		namespace LightGreen {}
+		namespace DarkGreen {}
+		namespace LightBlue {}
+		namespace DarkBlue {}
+	}
 }
+
+/*
+	enum class ColorType {
+		Purple,
+		Pink,
+		Red,
+		Orange,
+		Yellow,
+		LightGreen,
+		DarkGreen,
+		LightBlue,
+		DarkBlue,
+		Grey,
+		LENGTH
+	};
+	enum class PartType {
+		Top,
+		Right,
+		Left,
+		LENGTH
+	};
+
+	const std::array<std::array<Color, (int)PartType::LENGTH>, (int)ColorType::LENGTH> colors = {
+		//      Part Top         Part Right       Part Left
+std::array{ Color(0xda7ac8), Color(0x9352b3), Color(0x8970c3) }, // Purple
+std::array{ Color(0xffa1ba), Color(0xff4e8a), Color(0xff8cd3) }, // Pink
+std::array{ Color(0xe94931), Color(0xb22334), Color(0xe02f51) }, // Red
+std::array{ Color(0xf2ad26), Color(0xf45924), Color(0xfb821d) }, // Orange
+std::array{ Color(0xf0e775), Color(0xf9962b), Color(0xf9c22b) }, // Yellow
+std::array{ Color(0xc5e045), Color(0x71b234), Color(0x7dcd56) }, // LightGreen
+std::array{ Color(0x39cf8b), Color(0x296a38), Color(0x5ba648) }, // DarkGreen
+std::array{ Color(0x9aebfa), Color(0x44bfd1), Color(0x52e4c0) }, // LightBlue
+std::array{ Color(0x67a8f9), Color(0x124e89), Color(0x1d95c5) }, // DarkBlue
+std::array{ Color(0xbdafc0), Color(0x6b6478), Color(0x818192) }, // Grey
+	};
+	static Color getPartColor(ColorType color, PartType part) {
+		return colors[static_cast<int>(color)][static_cast<int>(part)];
+	}
+*/
 
 namespace UIPalette
 {
@@ -22,6 +78,29 @@ namespace UIPalette
 		const Color SectionHeaderText = White;
 		const Color SectionHeaderFadeBegin = Purple;
 		const Color SectionHeaderFadeEnd = DarkPurple;
+	}
+
+	namespace Button {
+		namespace Standard {	//The orange one for [CONFITM] and [PLAY]
+			const Color Text = Color(0xffffff, 1.0f);
+			const Color Base = Color(0xF79617, 1.0f);
+			const Color Shadow = Color(0xFB6B1D, 1.0f);
+		}
+		namespace Settings { //Blue custom things, such as [SETTINGS]
+			const Color Text = Color(0xffffff, 1.0f);
+			const Color Base = Color(0x2D71B7, 1.0f);
+			const Color Shadow = Color(0x2B3C75, 1.0f);
+		}
+		namespace Miscellaneous { //Grey for the ones you do not have to press, such as [CREDITS]
+			const Color Text = Color(0xffffff, 1.0f);
+			const Color Base = Color(0x625565, 1.0f);
+			const Color Shadow = Color(0x3E3546, 1.0f);
+		}
+		namespace Back { //Red for [EXIT] and [BACK]
+			const Color Text = Color(0xffffff, 1.0f);
+			const Color Base = Color(0xE83B3B, 1.0f);
+			const Color Shadow = Color(0xAE2334, 1.0f);
+		}
 	}
 
 	namespace V2 {
