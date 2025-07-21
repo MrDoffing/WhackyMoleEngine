@@ -48,6 +48,16 @@ std::string MatchmakingManager::toReadableTime(int seconds)
 	return result;
 }
 
+void MatchmakingManager::reset()
+{
+	m_lobbyId = k_steamIDNil; // reset lobby id
+	m_state = MatchmakingState::Idle; // reset state
+	m_lobbyBlacklist.clear();
+	m_matchmakingDuration = 0.f; // reset matchmaking duration
+	m_autoRequeueTimer = 0.f;
+	m_receivedStartMatchEvent = false;
+}
+
 void MatchmakingManager::setAutoRequeue(bool autoRequeue)
 {
 	m_autoRequeueEnabled = autoRequeue;
@@ -88,12 +98,7 @@ void MatchmakingManager::stopMatchmaking()
 {
 	LobbyManager& lobbyMan = *m_lobbyManager;
 	lobbyMan.leaveMatchLobby();
-	m_lobbyId = k_steamIDNil; // reset lobby id
-	m_state = MatchmakingState::Idle; // reset state
-	m_lobbyBlacklist.clear();
-	m_matchmakingDuration = 0.f; // reset matchmaking duration
-	m_autoRequeueTimer = 0.f;
-	m_receivedStartMatchEvent = false;
+	this->reset();
 }
 
 void MatchmakingManager::update(double dt)
@@ -238,7 +243,7 @@ void MatchmakingManager::update(double dt)
 	case MatchmakingState::WaitingForMatch: {
 		if (m_receivedStartMatchEvent) {
 			m_receivedStartMatchEvent = false;
-			stopMatchmaking(); // reset matchmaking
+			reset(); // reset matchmaking (but dont leave match lobby)
 			if (m_autoRequeueEnabled) {
 				m_autoRequeueTimer = 0.f; // reset timer
 				m_state = MatchmakingState::AutoRequeue; // go to auto requeue

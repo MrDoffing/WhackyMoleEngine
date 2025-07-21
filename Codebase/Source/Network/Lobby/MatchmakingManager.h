@@ -40,6 +40,8 @@ private:
 
 	static std::string toReadableTime(int seconds);
 
+	void reset();
+
 public:
 
 	void setAutoRequeue(bool autoRequeue);
