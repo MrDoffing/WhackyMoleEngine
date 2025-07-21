@@ -1094,10 +1094,11 @@ void PlayState::createNewEntry(int i, std::wstring stats, bool header)
 
 void PlayState::draw()
 {
+	if (m_sceneManager.isLoaded() && !m_inLoadingScreen)
+		m_sceneManager->draw();
+
 	if (m_inPauseMenu && !m_pauseStateStack.isEmpty())
 		m_pauseStateStack.draw();
-	else if (m_sceneManager.isLoaded() && !m_inLoadingScreen)
-		m_sceneManager->draw();
 }
 
 void PlayState::drawUI()
