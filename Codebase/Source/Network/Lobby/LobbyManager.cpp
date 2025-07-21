@@ -6,6 +6,8 @@
 #include "Lobby_Online.h"
 #include "Lobby_Group.h"
 
+#include <isteamutils.h>
+
 I_LobbyMatch& LobbyManager::getActive() const
 {
 	return *m_lobbyTypes[(int)m_type];
@@ -282,6 +284,15 @@ void LobbyManager::inviteToMatchLobby()
 		SteamFriends()->ActivateGameOverlayInviteDialog(getActive().getLobbyId());
 }
 
+void LobbyManager::inviteToMatchLobby(CSteamID steamIdInvitee)
+{
+	const bool validLobby = getActive().isInLobby() && getActive().getLobbyId().IsLobby() && getActive().getLobbyId().IsValid();
+	if (SteamMatchmaking() && validLobby)
+		SteamMatchmaking()->InviteUserToLobby(getActive().getLobbyId(), steamIdInvitee);
+	else
+		LOG_WARNING("Cannot invite friend to match lobby, not in a match lobby.");
+}
+
 void LobbyManager::createGroupLobby()
 {
 	if (m_lobbyGroup->isInLobby())
@@ -298,6 +309,14 @@ void LobbyManager::inviteToGroupLobby()
 {
 	if (SteamFriends() && m_lobbyGroup->isInLobby())
 		SteamFriends()->ActivateGameOverlayInviteDialog(m_lobbyGroup->getLobbyId());
+}
+
+void LobbyManager::inviteToGroupLobby(CSteamID steamIdInvitee)
+{
+	if(SteamMatchmaking() && m_lobbyGroup->isInLobby())
+		SteamMatchmaking()->InviteUserToLobby(m_lobbyGroup->getLobbyId(), steamIdInvitee);
+	else
+		LOG_WARNING("Cannot invite friend to group lobby, not in a group lobby.");
 }
 
 void LobbyManager::update(double dt)
@@ -327,6 +346,25 @@ void LobbyManager::update(double dt)
 			}
 		}
 		m_lobbyGroup->imgui_properties();
+		// Handle friend invites
+		if (ImGui::TreeNode("Friends playing game")) {
+			const EFriendFlags friendFlags = EFriendFlags::k_EFriendFlagImmediate;
+			const int friendCount = SteamFriends()->GetFriendCount(friendFlags);
+			for (size_t iFriend = 0; iFriend < friendCount; iFriend++)
+			{
+				const CSteamID steamIdForFriend = SteamFriends()->GetFriendByIndex(iFriend, friendFlags);
+				FriendGameInfo_t gameInfo;
+				SteamFriends()->GetFriendGamePlayed(steamIdForFriend, &gameInfo);
+				const bool isPlayingSameGame = (gameInfo.m_gameID == CGameID(SteamUtils()->GetAppID())); // Check if friend is playing the same game
+				if (isPlayingSameGame) {
+					const std::string name = SteamFriends()->GetFriendPersonaName(steamIdForFriend);
+					if (ImGui::Button(name.c_str())) {
+						this->inviteToGroupLobby(steamIdForFriend);
+					}
+				}
+			}
+			ImGui::TreePop();
+		}
 	}
 	ImGui::End();
 }

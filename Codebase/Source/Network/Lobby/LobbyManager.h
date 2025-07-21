@@ -70,10 +70,12 @@ public:
 	void createLobby_Sandbox();
 
 	void inviteToMatchLobby();
+	void inviteToMatchLobby(CSteamID steamIdInvitee);
 
 	void createGroupLobby();
 	void leaveGroupLobby();
 	void inviteToGroupLobby();
+	void inviteToGroupLobby(CSteamID steamIdInvitee);
 
 	void update(double dt);
 
