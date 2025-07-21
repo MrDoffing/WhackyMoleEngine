@@ -110,3 +110,8 @@ struct TutorialStationEvent : TypedEvent<TutorialStationEvent>
 {
 
 };
+
+struct LobbyCountdownStartedEvent : TypedEvent<LobbyCountdownStartedEvent>
+{
+
+};

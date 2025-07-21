@@ -106,8 +106,17 @@ void RemapUIState::resetCurrentBindings()
 	Controls::resetDefaults();
 }
 
+void RemapUIState::onEvent(const Event* e)
+{
+	EventID id = e->getID();
+	if (LobbyCountdownStartedEvent::getEventID() == id)
+		m_leaveState = true;
+}
+
 RemapUIState::RemapUIState() : StateItem("RemapUIState")
 {
+	EventListener::attach<LobbyCountdownStartedEvent>();
+
 	//Create text formats
 	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 	std::shared_ptr<TextFormat> functionTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
@@ -213,7 +222,7 @@ void RemapUIState::update(double dt)
 	}
 
 
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
+	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B) || m_leaveState)
 	{
 		m_backButton->setGamepadDown(false);
 		pop_one(false);

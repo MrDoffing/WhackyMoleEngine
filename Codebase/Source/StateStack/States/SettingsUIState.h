@@ -2,8 +2,9 @@
 #include "StateItem.h"
 #include "_UIWidgets.h"
 #include "CommonMenuFoundation.h"
+#include "Events.h"
 
-class SettingsUIState : public StateItem, public CommonMenuFoundation
+class SettingsUIState : public StateItem, public CommonMenuFoundation, public EventListener
 {
 private:
 	enum Tab { VIDEO, AUDIO, CONTROLS };
@@ -59,6 +60,9 @@ private:
 	void updateScreenMode();
 	void updateResolution();
 	void updateMossQuality();
+
+	bool m_leaveState = false;
+	void onEvent(const Event* e) override;
 
 public:
 	SettingsUIState();

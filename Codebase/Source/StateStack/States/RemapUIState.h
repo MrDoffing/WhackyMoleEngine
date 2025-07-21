@@ -4,7 +4,8 @@
 #include "Controls.h"
 #include "CommonMenuFoundation.h"
 
-class ControlEntry : public UIComponent {
+class ControlEntry : public UIComponent
+{
 private:
 	std::shared_ptr<UIGroup> m_UIRoot;
 
@@ -21,7 +22,7 @@ public:
 };
 
 
-class RemapUIState : public StateItem, public CommonMenuFoundation
+class RemapUIState : public StateItem, public CommonMenuFoundation, public EventListener
 {
 private:
 	std::shared_ptr<UIGroup> m_UIRoot;
@@ -57,6 +58,9 @@ private:
 	bool remapMouse();
 	bool remapGamePad();
 	void resetCurrentBindings();
+
+	bool m_leaveState = false;
+	void onEvent(const Event* e) override;
 
 public:
 	RemapUIState();

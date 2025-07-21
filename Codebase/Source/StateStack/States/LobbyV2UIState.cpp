@@ -10,6 +10,7 @@
 #include "UIFonts.h"
 #include "Localization.h"
 #include "UIEvents.h"
+#include "SettingsUIState.h"
 
 void PlayerUI::setState(PlayerUI::State state) {
 	switch (state)
@@ -1066,7 +1067,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			desc.name = Localization::getWString(L"ui.tools.dynamite");
 			desc.iconName = "icon_dynamite.png";
 			desc.description = Localization::getWString(L"ui.tools.descriptions.dynamite");
-				desc.damageStat = 4;
+			desc.damageStat = 4;
 			desc.statType = Localization::getWString(L"ui.tools.stats.explosive");
 			desc.statMovement = Localization::getWString(L"ui.tools.stats.arc");
 			desc.statDetonation = Localization::getWString(L"ui.tools.stats.timer");
@@ -1156,6 +1157,10 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 	// Back Button
 	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), UITextFormats::GetFormat(UITextFormats::Button), Localization::getInstance().getWString(L"ui.common.back"), 10.0f);
 	m_UIRoot->addChild(m_backButton);
+
+	// Settings Button
+	m_settingsButton = std::make_shared<Button>(GridPosition(GRID_X::X10, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), UITextFormats::GetFormat(UITextFormats::Button), Localization::getInstance().getWString(L"ui.common.settings"), 10.0f);
+	m_UIRoot->addChild(m_settingsButton);
 
 	{ // Cam orbit hitbox
 		// Note: translation is set in update
@@ -2427,6 +2432,10 @@ void LobbyV2UIState::update(double dt)
 		Network::getInstance()->getLobbyManager().getLobby().requestBot();
 	}
 
+	// Settings state
+	if (m_settingsButton->checkMouseClick())
+		push<SettingsUIState>();
+
 	// update ready button
 	updateReadyButton(dt);
 
@@ -2472,7 +2481,6 @@ void LobbyV2UIState::draw()
 
 	// Draw character overview
 	m_sceneRoot.draw();
-
 }
 
 void LobbyV2UIState::drawUI()
@@ -2487,6 +2495,7 @@ void LobbyV2UIState::drawUI()
 
 	// Stuff to draw
 	m_backButton->render();
+	m_settingsButton->render();
 
 	m_UIRoot->render();
 
