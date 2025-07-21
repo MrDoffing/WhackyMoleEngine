@@ -333,10 +333,15 @@ void LobbyManager::inviteToGroupLobby(CSteamID steamIdInvitee)
 void LobbyManager::update(double dt)
 {
 	getActive().update(dt);
+	if (getActive().getStatus() == LobbyStatus::Broken)
+		this->leaveMatchLobby(); // Note: Will also leave group lobby if in one.
+
 	m_lobbyGroup->update(dt);
 	m_matchmakingManager.update(dt);
 
 	// Handle Group
+	if (m_lobbyGroup->getStatus() == LobbyStatus::Broken)
+		this->leaveGroupLobby();
 	if (m_lobbyGroup->isInLobby()) {
 		if (m_lobbyGroup->isLobbyOwner()) {
 			// Handle syncing of matchLobbyId
@@ -370,7 +375,9 @@ void LobbyManager::update(double dt)
 					I_LobbyMatch& lobbyMatch = getActive();
 					switch (lobbyMatch.getStatus())
 					{
-					case LobbyStatus::Broken:  // passthrough
+					case LobbyStatus::Broken:
+						followGroupHost = false; // do nothing with broken match lobby
+						break;
 					case LobbyStatus::Healthy:
 						followGroupHost = (lobbyMatch.getLobbyId() != matchLobbyId); // connect if not in same lobby
 						break;

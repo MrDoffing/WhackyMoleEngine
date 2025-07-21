@@ -59,6 +59,7 @@ void Lobby_Group::OnLobbyEnter(LobbyEnter_t* pCallback)
 		break;
 	default:
 		LOG_WARNING("Failed entering group lobby: " + std::to_string(pCallback->m_ulSteamIDLobby) + " with response: " + std::to_string(pCallback->m_EChatRoomEnterResponse));
+		m_lobbyStatus = LobbyStatus::Broken;
 		break;
 	}
 }
