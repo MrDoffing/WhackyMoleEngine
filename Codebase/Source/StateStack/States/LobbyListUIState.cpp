@@ -822,6 +822,7 @@ void LobbyListUIState::update(double dt)
 				// reset timer
 				m_lobbyListAutoRefreshTimer = 0;
 				// refresh lobby search
+				m_lobbyListManager.addCustomLobbiesSearchFilters();
 				m_lobbyListManager.findLobbies();
 				m_lobbyListRefreshed = true;
 			}
@@ -974,6 +975,7 @@ void LobbyListUIState::drawUI()
 void LobbyListUIState::play()
 {
 	IO::get()->setMouseModeAbsolute();
+	m_lobbyListManager.addCustomLobbiesSearchFilters();
 	m_lobbyListManager.findLobbies();
 	m_lobbyListRefreshed = true;
 }

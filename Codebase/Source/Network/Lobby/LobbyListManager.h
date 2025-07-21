@@ -15,6 +15,7 @@ private:
 
 public:
 
+	void addCustomLobbiesSearchFilters();
 	void addQuickmatchSearchFilters(MatchmakingFilterSettings filter);
 
 	bool isSearchingForLobbies() const;
