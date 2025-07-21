@@ -1,21 +1,14 @@
 #pragma once
-#include "Network.h"
+#include "I_Matchmaking.h"
 #include "LobbyListManager.h"
 #include "EventListener.h"
 
-enum class MatchmakingState
-{
-	Idle,
-	Searching,
-	ConnectingToLobby,
-	WaitingForPlayers,
-	WaitingForMatch,
-	AutoRequeue,
-};
+class LobbyManager; // Forward declaration
 
 class MatchmakingManager : EventListener
 {
 private:
+	LobbyManager* m_lobbyManager = nullptr;
 	const bool m_enableDebugging = false;
 	bool m_autoRequeueEnabled = false;
 	LobbyListManager m_lobbyListManager;
@@ -61,6 +54,6 @@ public:
 	std::string getMatchmakingFeedback() const;
 	float getMatchmakingDuration() const;
 
-	MatchmakingManager();
+	MatchmakingManager(LobbyManager* pLobbyManager);
 	~MatchmakingManager();
 };

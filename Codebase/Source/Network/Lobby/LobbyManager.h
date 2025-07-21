@@ -2,6 +2,8 @@
 #include "I_LobbyMatch.h"
 #include "I_LobbyCallback.h"
 #include "Lobby_Group.h"
+#include "MatchmakingManager.h"
+#include "I_Matchmaking.h"
 
 enum class LobbyMatchType {
 	None,
@@ -19,7 +21,7 @@ static std::string LobbyMatchTypeToString(LobbyMatchType type) {
 	}
 }
 
-class LobbyManager {
+class LobbyManager : private I_Matchmaking {
 private:
 
 	LobbyMatchType m_type = LobbyMatchType::None;
@@ -28,6 +30,8 @@ private:
 	I_LobbyCallback* m_lobbyOnline = nullptr;
 
 	std::unique_ptr<Lobby_Group> m_lobbyGroup;
+
+	MatchmakingManager m_matchmakingManager;
 
 	I_LobbyMatch& getActive() const;
 
@@ -41,6 +45,24 @@ private:
 	STEAM_CALLBACK(LobbyManager, OnLobbyChatUpdate, LobbyChatUpdate_t);
 
 	I_LobbyCallback* getLobbyCallback(CLobbyID lobbyId);
+
+	/*
+	* Non-host member will leave group.
+	* Used for when non-host member makes an executive call, which is not allowed in groups.
+	*/
+	void handleNonGroupHostExecutiveCall();
+
+private:
+
+	/* I_Matchmaking Interface */
+	void setAutoRequeue(bool autoRequeue) override;
+	bool getAutoRequeue() const override;
+	void setFilterSettings(const MatchmakingFilterSettings& filter) override;
+	void startMatchmaking() override;
+	void stopMatchmaking() override;
+	MatchmakingState getMatchmakingState() const override;
+	std::string getMatchmakingFeedback() const override;
+	float getMatchmakingDuration() const override;
 
 public:
 
@@ -78,6 +100,10 @@ public:
 	void inviteToGroupLobby(CSteamID steamIdInvitee);
 
 	void update(double dt);
+
+	bool isReadyToDisplayLobby() const;
+
+	I_Matchmaking& getMatchmaker() { return *this; }
 
 	LobbyManager();
 	~LobbyManager() = default;

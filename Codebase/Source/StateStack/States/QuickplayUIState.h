@@ -3,7 +3,6 @@
 #include "_UIWidgets.h"
 #include "NetworkUtility.h"
 #include "CommonMenuFoundation.h"
-#include "MatchmakingManager.h"
 
 class GameModeOption : public UIComponent
 {
@@ -161,8 +160,6 @@ private:
 	// Menu Foundation
 	std::shared_ptr<Text> m_title;
 	std::shared_ptr<Button> m_backButton;
-
-	MatchmakingManager m_matchmakingManager;
 
 	std::shared_ptr<UIGroup> m_group;
 

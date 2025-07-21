@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "LobbyManager.h"
 #include "MatchmakingManager.h"
 #include "GameplayEvents.h"
 
@@ -85,7 +86,7 @@ void MatchmakingManager::startMatchmaking()
 
 void MatchmakingManager::stopMatchmaking()
 {
-	LobbyManager& lobbyMan = Network::getInstance()->getLobbyManager();
+	LobbyManager& lobbyMan = *m_lobbyManager;
 	lobbyMan.leaveMatchLobby();
 	m_lobbyId = k_steamIDNil; // reset lobby id
 	m_state = MatchmakingState::Idle; // reset state
@@ -97,7 +98,7 @@ void MatchmakingManager::stopMatchmaking()
 
 void MatchmakingManager::update(double dt)
 {
-	LobbyManager& lobbyMan = Network::getInstance()->getLobbyManager();
+	LobbyManager& lobbyMan = *m_lobbyManager;
 	switch (m_state)
 	{
 	case MatchmakingState::Idle: {
@@ -188,9 +189,7 @@ void MatchmakingManager::update(double dt)
 		else {
 			const std::vector<LobbyPlayerInfo> players = lobbyMan.getLobby().getLobbyPlayers();
 			int nrOfRealPlayers = 0;
-			std::for_each(players.begin(), players.end(), [&nrOfRealPlayers](const LobbyPlayerInfo& player) {
-				nrOfRealPlayers += player.m_isBot ? 0 : 1;
-				});
+			std::for_each(players.begin(), players.end(), [&nrOfRealPlayers](const LobbyPlayerInfo& player) { nrOfRealPlayers += player.m_isBot ? 0 : 1; });
 			const LobbySettings& settings = lobbyMan.getLobby().getLobbySettings();
 			const GameModeInfo& gamemodeInfo = GAME_MODE_INFO[(int)settings.gamemode];
 			if (lobbyMan.getLobby().isLobbyOwner()) {
@@ -218,8 +217,7 @@ void MatchmakingManager::update(double dt)
 						LOG_MESSAGE("Matchmaking: Lobby timed out, starting match with bots!");
 				}
 			}
-			else {
-				// is not lobby 
+			else { // is not lobby owner
 				if (lobbyMan.getLobby().getLobbyState() == LobbyState::Connecting) { // in case match start before lobby is full
 					m_state = MatchmakingState::WaitingForMatch; // go to waiting for match
 					if (m_enableDebugging)
@@ -297,7 +295,7 @@ float MatchmakingManager::getMatchmakingDuration() const
 	return m_matchmakingDuration;
 }
 
-MatchmakingManager::MatchmakingManager()
+MatchmakingManager::MatchmakingManager(LobbyManager* pLobbyManager) : m_lobbyManager(pLobbyManager)
 {
 	EventListener::attach<StartGameEvent>();
 }

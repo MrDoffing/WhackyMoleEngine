@@ -211,6 +211,16 @@ I_LobbyCallback* LobbyManager::getLobbyCallback(CLobbyID lobbyId)
 	return pLobby;
 }
 
+void LobbyManager::handleNonGroupHostExecutiveCall()
+{
+	// Handle group member integrity
+	if (m_lobbyGroup->isInLobby() && !m_lobbyGroup->isLobbyOwner()) {
+		// Not allowed as non-host member to make matchmaking calls.
+		m_lobbyGroup->leaveLobby();
+		LOG_MESSAGE("Non-host member made executive call. Leaving group!");
+	}
+}
+
 bool LobbyManager::isConnectedToLobby() const
 {
 	return getActive().isInLobby();
@@ -236,6 +246,8 @@ void LobbyManager::joinMatchLobby(CLobbyID id)
 	if (m_type != LobbyMatchType::None)
 		leaveMatchLobby(); // leave if already in lobby
 
+	this->handleNonGroupHostExecutiveCall();
+
 	m_type = LobbyMatchType::Online;
 	getActive().joinLobby(id);
 }
@@ -243,6 +255,8 @@ void LobbyManager::joinMatchLobby(CLobbyID id)
 void LobbyManager::leaveMatchLobby()
 {
 	getActive().leaveLobby();
+
+	this->handleNonGroupHostExecutiveCall();
 
 	// handle group leave
 	if (m_type == LobbyMatchType::Online && m_lobbyGroup->isInLobby() && m_lobbyGroup->isLobbyOwner()) {
@@ -256,6 +270,8 @@ void LobbyManager::createMatchLobby(const LobbyCreationInfo& lobbyCreationInfo)
 {
 	if (m_type != LobbyMatchType::None)
 		leaveMatchLobby(); // leave if already in lobby
+
+	this->handleNonGroupHostExecutiveCall();
 
 	m_type = LobbyMatchType::Online;
 	getActive().createLobby(lobbyCreationInfo);
@@ -323,6 +339,7 @@ void LobbyManager::update(double dt)
 {
 	getActive().update(dt);
 	m_lobbyGroup->update(dt);
+	m_matchmakingManager.update(dt);
 
 	// Debug
 	if (ImGui::Begin("Group Manager")) {
@@ -369,7 +386,64 @@ void LobbyManager::update(double dt)
 	ImGui::End();
 }
 
-LobbyManager::LobbyManager()
+bool LobbyManager::isReadyToDisplayLobby() const
+{
+	if (getType() == LobbyMatchType::Online) {
+		if (m_lobbyGroup->isInLobby()) {
+			// 
+		}
+		else {
+			return this->isConnectedToLobby();
+		}
+	}
+	else {
+		return this->isConnectedToLobby();
+	}
+}
+
+void LobbyManager::setAutoRequeue(bool autoRequeue)
+{
+	m_matchmakingManager.setAutoRequeue(autoRequeue);
+}
+
+bool LobbyManager::getAutoRequeue() const
+{
+	return m_matchmakingManager.getAutoRequeue();
+}
+
+void LobbyManager::setFilterSettings(const MatchmakingFilterSettings& filter)
+{
+	m_matchmakingManager.setFilterSettings(filter);
+}
+
+void LobbyManager::startMatchmaking()
+{
+	this->handleNonGroupHostExecutiveCall();
+
+	m_matchmakingManager.startMatchmaking();
+}
+
+void LobbyManager::stopMatchmaking()
+{
+	m_matchmakingManager.stopMatchmaking();
+}
+
+MatchmakingState LobbyManager::getMatchmakingState() const
+{
+	return m_matchmakingManager.getState();
+}
+
+std::string LobbyManager::getMatchmakingFeedback() const
+{
+	return m_matchmakingManager.getMatchmakingFeedback();
+}
+
+float LobbyManager::getMatchmakingDuration() const
+{
+	return m_matchmakingManager.getMatchmakingDuration();
+}
+
+LobbyManager::LobbyManager() : m_matchmakingManager(this)
 {
 	for (size_t i = 0; i < m_lobbyTypes.size(); i++) {
 		switch ((LobbyMatchType)i)
