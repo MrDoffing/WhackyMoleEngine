@@ -4,12 +4,50 @@
 namespace GamePalette
 {
 	const Color Headlamp = Color(0xFBFF86, 1.f);
+
 	namespace DepositStationLight {
 		const Color Off = Color(0x000000, 0.f);
 		const Color Green = Color(0x63C74D, 1.f);
 		const Color Yellow = Color(0xFEAE34, 1.f);
 		const Color Red = Color(0xE43B44, 1.f);
 	}
+
+	namespace Mineral {
+		namespace Purple {
+			const Color Top = Color(0x8970C4, 1.f);
+			const Color Bottom = Color(0x44BFD1, 1.f);
+		}
+		namespace Pink {
+			const Color Top = Color(0xFF8CD3, 1.f);
+			const Color Bottom = Color(0x8970C4, 1.f);
+		}
+		namespace Red {
+			const Color Top = Color(0xF55F4E, 1.f);
+			const Color Bottom = Color(0xD23D6C, 1.f);
+		}
+		namespace Orange {
+			const Color Top = Color(0xFB821D, 1.f);
+			const Color Bottom = Color(0xE02F51, 1.f);
+		}
+		namespace Yellow {
+			const Color Top = Color(0xF9C71D, 1.f);
+			const Color Bottom = Color(0xF45924, 1.f);
+		}
+		namespace Green {
+			const Color Top = Color(0x7DCD56, 1.f);
+			const Color Bottom = Color(0xF9C22B, 1.f);
+		}
+
+		namespace Cyan {
+			const Color Top = Color(0x52E4C0, 1.f);
+			const Color Bottom = Color(0x9BE045, 1.f);
+		}
+		namespace Blue {
+			const Color Top = Color(0x1D96C5, 1.f);
+			const Color Bottom = Color(0x2FD293, 1.f);
+		}
+	}
+	/*
 	namespace UIMineral {
 		namespace Purple {}
 		namespace Pink {}
@@ -21,6 +59,7 @@ namespace GamePalette
 		namespace LightBlue {}
 		namespace DarkBlue {}
 	}
+	*/
 }
 
 /*
