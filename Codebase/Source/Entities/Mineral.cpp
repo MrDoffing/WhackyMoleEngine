@@ -5,37 +5,33 @@
 #include "Physics.h"
 #include "MineralShard.h"
 #include "Scene.h"
+#include "Palette.h"
+
 const std::vector<float3> Mineral::s_mineralColors = {
-	// Pink
-	float3(0.76f, 0.14f, 0.33f),
-	float3(0.94f, 0.31f, 0.47f),
-
 	// Purple
-	float3(0.56f, 0.37f, 0.66f),
-	float3(0.66f, 0.52f, 0.95f),
-
-	// Blue
-	float3(0.30f, 0.61f, 0.90f),
-	float3(0.56f, 0.83f, 1.00f),
-
-	// Cyan
-	float3(0.04f, 0.69f, 0.61f),
-	float3(0.19f, 0.88f, 0.73f),
-
+	GamePalette::Mineral::Purple::Top.getRGB(),
+	GamePalette::Mineral::Purple::Bottom.getRGB(),
+	// Pink
+	GamePalette::Mineral::Pink::Top.getRGB(),
+	GamePalette::Mineral::Pink::Bottom.getRGB(),
+	// Red
+	GamePalette::Mineral::Red::Top.getRGB(),
+	GamePalette::Mineral::Red::Bottom.getRGB(),
+	// Orange
+	GamePalette::Mineral::Orange::Top.getRGB(),
+	GamePalette::Mineral::Orange::Bottom.getRGB(),
+	// Yellow
+	GamePalette::Mineral::Yellow::Top.getRGB(),
+	GamePalette::Mineral::Yellow::Bottom.getRGB(),
 	// Green
-	float3(0.57f, 0.86f, 0.41f),
-	float3(0.80f, 0.87f, 0.42f),
-
-	// Red 
-	float3(0.68f, 0.14f, 0.20f),
-	float3(0.91f, 0.23f, 0.23f),
-
-	////Orange
-	float3(0.98f, 0.42f, 0.11f),
-	float3(0.98f, 0.76f, 0.17f),
-
-	//White
-	//float3(1.00f, 1.00f, 1.00f),
+	GamePalette::Mineral::Green::Top.getRGB(),
+	GamePalette::Mineral::Green::Bottom.getRGB(),
+	// Cyan
+	GamePalette::Mineral::Cyan::Top.getRGB(),
+	GamePalette::Mineral::Cyan::Bottom.getRGB(),
+	// Blue
+	GamePalette::Mineral::Blue::Top.getRGB(),
+	GamePalette::Mineral::Blue::Bottom.getRGB()
 };
 
 const std::vector<std::vector<std::string>> Mineral::s_mineralSets = {
