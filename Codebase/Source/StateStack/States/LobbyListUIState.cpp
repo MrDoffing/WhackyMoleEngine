@@ -793,6 +793,8 @@ void LobbyListUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
 
+	LobbyManager& lobbyMan = Network::getInstance()->getLobbyManager();
+
 	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
 		m_backButton->setGamepadDown(true);
 	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
@@ -801,7 +803,7 @@ void LobbyListUIState::update(double dt)
 		pop_one(false);
 	}
 
-	if (Network::getInstance()->getLobbyManager().isConnectedToLobby()) {
+	if (lobbyMan.isReadyToDisplayLobby()) {
 		push<LobbyV2UIState>();
 	}
 
@@ -843,7 +845,7 @@ void LobbyListUIState::update(double dt)
 			m_serverList_joinButton->setGamepadDown(false);
 			if (joinVisibility) {
 				const LobbyListItemInfo& lobby = m_lobbyListItems[lobbySelection]->getLobbyInfo();
-				Network::getInstance()->getLobbyManager().joinMatchLobby(lobby.lobbyId);
+				lobbyMan.joinMatchLobby(lobby.lobbyId);
 				//if (lobby.inLobby)
 				//	Network::getInstance()->joinLobby(lobby.lobbyId);
 				//else
@@ -907,7 +909,7 @@ void LobbyListUIState::update(double dt)
 		if (m_lobbyCreation_createButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::X)) {
 			m_lobbyCreation_createButton->setGamepadDown(false);
 			if (mayCreateLobby)
-				Network::getInstance()->getLobbyManager().createMatchLobby(m_lobbyCreationInfo);
+				lobbyMan.createMatchLobby(m_lobbyCreationInfo);
 		}
 	}
 

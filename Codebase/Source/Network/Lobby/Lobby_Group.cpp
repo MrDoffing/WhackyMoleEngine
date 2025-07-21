@@ -4,7 +4,7 @@
 
 void Lobby_Group::OnLobbyCreated(LobbyCreated_t* pCallback, bool bIOFailure)
 {
-	if(bIOFailure)
+	if (bIOFailure)
 	{
 		LOG_ERROR("Failed creating group lobby. IO Failure!");
 		m_lobbyStatus = LobbyStatus::Broken;
@@ -18,6 +18,7 @@ void Lobby_Group::OnLobbyCreated(LobbyCreated_t* pCallback, bool bIOFailure)
 		m_lobbyStatus = LobbyStatus::Partial;
 		m_lobbyId = lobbyId;
 		SteamMatchmaking()->SetLobbyData(lobbyId, "lobbyType", std::to_string((int)LobbyType::Group).c_str()); // int
+		this->setGroupState(GroupState::Idle);
 	} break;
 	case EResult::k_EResultNoConnection:
 		LOG_WARNING("Failed creating group lobby. Returned with failure (No Connection)!");
@@ -75,9 +76,10 @@ void Lobby_Group::OnLobbyChatMsg(LobbyChatMsg_t* pCallback)
 	EChatEntryType type;
 	int actualDataSize = SteamMatchmaking()->GetLobbyChatEntry(pCallback->m_ulSteamIDLobby, pCallback->m_iChatID, &steamIdSender, data, dataSize, &type);
 	if (type == EChatEntryType::k_EChatEntryTypeChatMsg) {
-		DataStream message;
-		message.append(data, actualDataSize);
-		handleChatMessage(steamIdSender, message);
+		/* UNUSED but kept to easily add message functionality */
+		//DataStream message;
+		//message.append(data, actualDataSize);
+		//handleChatMessage(steamIdSender, message);
 	}
 	else {
 		LOG_MESSAGE("Unhandled ChatEntryType " + std::to_string(type));
@@ -109,36 +111,34 @@ void Lobby_Group::OnLobbyChatUpdate(LobbyChatUpdate_t* pCallback)
 
 void Lobby_Group::OnLobbyDataUpdate(LobbyDataUpdate_t* pCallback)
 {
+	if (pCallback->m_bSuccess) {
+		const bool lobbyUpdated = (pCallback->m_ulSteamIDLobby == pCallback->m_ulSteamIDMember);
+		if (lobbyUpdated) { // lobby was updated
+			DataDictionary dataDictionary = ExtractLobbyData(pCallback->m_ulSteamIDLobby);
+			m_groupState = (GroupState)dataDictionary.getValueFromKey_asInt("groupState", (int)GroupState::Idle); // enum GroupState
+			const std::string matchLobbyIdStrValue = dataDictionary.getValueFromKey("matchLobbyId");
+			m_matchLobbyId = (matchLobbyIdStrValue == "" ? CLobbyID(k_steamIDNil) : CLobbyID(std::stoull(matchLobbyIdStrValue)));
+		}
+		else { // member was updated
+			// do nothing
+		}
+	}
 }
 
 void Lobby_Group::handleChatMessage(CSteamID steamIdSender, DataStream& message)
 {
-	int tempType;
-	message >> tempType;
-	const ChatMessageType messageType = (ChatMessageType)tempType;
-	const CSteamID ownerId = SteamMatchmaking()->GetLobbyOwner(m_lobbyId);
-	const bool isGroupOwner = (getSteamId() == ownerId);
-	switch (messageType)
-	{
-	case ChatMessageType::Command_JoinMatchLobby: {
-		uint64 lobbyIdUint64;
-		message >> lobbyIdUint64;
-		const CLobbyID lobbyIdToJoin(lobbyIdUint64);
-		if (!isGroupOwner) {
-			// TODO refactor, this is bad architecture.
-			Network::getInstance()->getLobbyManager().joinMatchLobby(lobbyIdToJoin);
-		}
-	} break;
-	case ChatMessageType::Command_LeaveMatchLobby: {
-		if (!isGroupOwner) {
-			// TODO refactor, this is bad architecture.
-			Network::getInstance()->getLobbyManager().leaveMatchLobby();
-		}
-	} break;
-	default:
-		LOG_MESSAGE("Unhandled message type: " + std::to_string(tempType));
-		break;
-	}
+	/* UNUSED but kept to easily add message functionality */
+	//int tempType;
+	//message >> tempType;
+	//const ChatMessageType messageType = (ChatMessageType)tempType;
+	//const CSteamID ownerId = SteamMatchmaking()->GetLobbyOwner(m_lobbyId);
+	//const bool isGroupOwner = (getSteamId() == ownerId);
+	//switch (messageType)
+	//{
+	//default:
+	//	LOG_MESSAGE("Unhandled message type: " + std::to_string(tempType));
+	//	break;
+	//}
 }
 
 void Lobby_Group::updateMembers()
@@ -158,18 +158,45 @@ void Lobby_Group::updateMembers()
 	}
 }
 
-void Lobby_Group::command_joinMatchLobby(CLobbyID lobbyId)
+void Lobby_Group::clear()
 {
-	DataStream msg;
-	msg << ChatMessageType::Command_JoinMatchLobby << lobbyId.ConvertToUint64();
-	SteamMatchmaking()->SendLobbyChatMsg(m_lobbyId, msg.getDataPtr(), (int)msg.getDataSize());
+	m_members.clear();
+	I_Lobby::clear();
 }
 
-void Lobby_Group::command_leaveMatchLobby()
+void Lobby_Group::setGroupState(GroupState state)
 {
-	DataStream msg;
-	msg << ChatMessageType::Command_LeaveMatchLobby;
-	SteamMatchmaking()->SendLobbyChatMsg(m_lobbyId, msg.getDataPtr(), (int)msg.getDataSize());
+	if (SteamMatchmaking() && this->isLobbyOwner()) {
+		if (m_groupState != state) {
+			m_groupState = state;
+			SteamMatchmaking()->SetLobbyData(getLobbyId(), "groupState", std::to_string((int)state).c_str()); // int
+		}
+	}
+}
+
+GroupState Lobby_Group::getGroupState() const
+{
+	return m_groupState;
+}
+
+void Lobby_Group::setMatchLobbyId(CLobbyID matchLobbyId)
+{
+	if (SteamMatchmaking() && this->isLobbyOwner()) {
+		if (m_matchLobbyId != matchLobbyId) {
+			m_matchLobbyId = matchLobbyId;
+			if (matchLobbyId == k_steamIDNil) {
+				SteamMatchmaking()->DeleteLobbyData(getLobbyId(), "matchLobbyId");
+			}
+			else {
+				SteamMatchmaking()->SetLobbyData(getLobbyId(), "matchLobbyId", std::to_string(matchLobbyId.ConvertToUint64()).c_str()); // int
+			}
+		}
+	}
+}
+
+CLobbyID Lobby_Group::getMatchLobbyId() const
+{
+	return m_matchLobbyId;
 }
 
 void Lobby_Group::createLobby(const LobbyCreationInfo& lobbyCreationInfo)
@@ -196,7 +223,7 @@ void Lobby_Group::leaveLobby()
 	if (lobbyId.IsValid() && lobbyId.IsLobby()) {
 		LOG_MESSAGE("Leaving lobby: " + std::to_string(lobbyId.ConvertToUint64()));
 		SteamMatchmaking()->LeaveLobby(lobbyId);
-		I_Lobby::clear();
+		this->clear();
 	}
 	else {
 		LOG_MESSAGE("Failed leaving lobby: Lobby Id invalid: " + std::to_string(lobbyId.ConvertToUint64()));
@@ -210,9 +237,11 @@ void Lobby_Group::update(double dt)
 void Lobby_Group::imgui_properties()
 {
 	ImGui::Text("Lobby Group Properties:");
-	ImGui::Text(" - Lobby ID: %u", m_lobbyId.ConvertToUint64());
+	ImGui::Text(" - Lobby ID: %s", std::to_string(m_lobbyId.ConvertToUint64()).c_str());
 	ImGui::Text(" - Lobby Status: %s", LobbyStatusAsString(m_lobbyStatus).c_str());
 	ImGui::Text(" - Members Count: %u", m_members.size());
+	ImGui::Text(" - Group State: %s", GroupStateAsString(getGroupState()).c_str());
+	ImGui::Text(" - Match Lobby Id: %s", std::to_string(getMatchLobbyId().ConvertToUint64()).c_str());
 	for (const auto& member : m_members) {
 		std::string personaName = std::string(SteamFriends()->GetFriendPersonaName(member));
 		ImGui::Text(" | - Member: %s", personaName.c_str());

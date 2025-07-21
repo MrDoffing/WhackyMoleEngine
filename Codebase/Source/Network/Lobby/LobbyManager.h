@@ -30,6 +30,7 @@ private:
 	I_LobbyCallback* m_lobbyOnline = nullptr;
 
 	std::unique_ptr<Lobby_Group> m_lobbyGroup;
+	bool m_ignoreNonGroupHostExecutiveCall = false; // used to disable non-group host executive call handling temporarily so that members can join/leave lobbies without accidently leaving group lobby.
 
 	MatchmakingManager m_matchmakingManager;
 
@@ -70,8 +71,8 @@ public:
 	* Returns true if lobby is created and has been connected to.
 	* If an online lobby, then it might take a sec for player to actually connect.
 	*/
-	bool isConnectedToLobby() const;
-	LobbyStatus getLobbyStatus() const;
+	bool isConnectedToMatchLobby() const;
+	LobbyStatus getMatchLobbyStatus() const;
 	LobbyMatchType getType() const;
 	/*
 	* Returns lobby communication interface.

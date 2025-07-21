@@ -1264,7 +1264,7 @@ void LobbyUIState::update(double dt)
 		pop_one(false);
 	}
 
-	if (!lobbyManager.isConnectedToLobby()) {
+	if (!lobbyManager.isConnectedToMatchLobby()) {
 		// In wrong state, pop back one.
 		pop_one(false);
 	}

@@ -49,15 +49,13 @@ void LobbyManager::OnGameLobbyJoinRequest(GameLobbyJoinRequested_t* pCallback) {
 
 void LobbyManager::OnLobbyEnter(LobbyEnter_t* pCallback)
 {
-	bool joinWithGroup = false;
 	const CLobbyID lobbyId = pCallback->m_ulSteamIDLobby;
 	I_LobbyCallback* pLobby = nullptr;
 	if (lobbyId == m_lobbyGroup->getLobbyId()) { // use group lobby
 		pLobby = m_lobbyGroup.get();
 	}
 	else if (lobbyId == m_lobbyTypes[(int)LobbyMatchType::Online]->getLobbyId()) { // use match lobby
-		pLobby = m_lobbyOnline; 
-		joinWithGroup = true;
+		pLobby = m_lobbyOnline;
 	}
 	else { // lobby with matching id not found, use meta data 'lobbyType' to determine if group or match.
 		const DataDictionary lobbyDataDictionary = ExtractLobbyData(lobbyId);
@@ -74,7 +72,6 @@ void LobbyManager::OnLobbyEnter(LobbyEnter_t* pCallback)
 			} break;
 			case LobbyType::Match: {
 				pLobby = m_lobbyOnline;
-				joinWithGroup = true;
 			} break;
 			default:
 				break;
@@ -88,11 +85,6 @@ void LobbyManager::OnLobbyEnter(LobbyEnter_t* pCallback)
 		// Something went wrong
 		LOG_MESSAGE("Leaving lobby: " + std::to_string(lobbyId.ConvertToUint64()));
 		SteamMatchmaking()->LeaveLobby(lobbyId);
-	}
-
-	// handle group join
-	if (joinWithGroup && m_lobbyGroup->isInLobby() && m_lobbyGroup->isLobbyOwner()) {
-		m_lobbyGroup->command_joinMatchLobby(pCallback->m_ulSteamIDLobby);
 	}
 }
 
@@ -213,6 +205,8 @@ I_LobbyCallback* LobbyManager::getLobbyCallback(CLobbyID lobbyId)
 
 void LobbyManager::handleNonGroupHostExecutiveCall()
 {
+	if (m_ignoreNonGroupHostExecutiveCall)
+		return;
 	// Handle group member integrity
 	if (m_lobbyGroup->isInLobby() && !m_lobbyGroup->isLobbyOwner()) {
 		// Not allowed as non-host member to make matchmaking calls.
@@ -221,12 +215,12 @@ void LobbyManager::handleNonGroupHostExecutiveCall()
 	}
 }
 
-bool LobbyManager::isConnectedToLobby() const
+bool LobbyManager::isConnectedToMatchLobby() const
 {
 	return getActive().isInLobby();
 }
 
-LobbyStatus LobbyManager::getLobbyStatus() const
+LobbyStatus LobbyManager::getMatchLobbyStatus() const
 {
 	return getActive().getStatus();
 }
@@ -254,14 +248,9 @@ void LobbyManager::joinMatchLobby(CLobbyID id)
 
 void LobbyManager::leaveMatchLobby()
 {
-	getActive().leaveLobby();
-
 	this->handleNonGroupHostExecutiveCall();
 
-	// handle group leave
-	if (m_type == LobbyMatchType::Online && m_lobbyGroup->isInLobby() && m_lobbyGroup->isLobbyOwner()) {
-		m_lobbyGroup->command_leaveMatchLobby();
-	}
+	getActive().leaveLobby();
 
 	m_type = LobbyMatchType::None;
 }
@@ -341,6 +330,73 @@ void LobbyManager::update(double dt)
 	m_lobbyGroup->update(dt);
 	m_matchmakingManager.update(dt);
 
+	// Handle Group
+	if (m_lobbyGroup->isInLobby()) {
+		if (m_lobbyGroup->isLobbyOwner()) {
+			// Handle syncing of matchLobbyId
+			m_lobbyGroup->setMatchLobbyId(getActive().isInLobby() ? getActive().getLobbyId() : k_steamIDNil); // sync lobbyId to members
+			// Handle syncing of group state
+			if (m_matchmakingManager.getState() != MatchmakingState::Idle) {
+				if (m_matchmakingManager.getState() == MatchmakingState::WaitingForMatch) {
+					m_lobbyGroup->setGroupState(GroupState::InMatchLobby);
+				}
+				else {
+					m_lobbyGroup->setGroupState(GroupState::Matchmaking);
+				}
+			}
+			else if (getActive().isInLobby()) {
+				m_lobbyGroup->setGroupState(GroupState::InMatchLobby);
+			}
+			else {
+				m_lobbyGroup->setGroupState(GroupState::Idle);
+			}
+		}
+		else { // if non-host member
+			// sync members to align with lobby owner
+			const bool isExpectedToBeInLobby = (m_lobbyGroup->getGroupState() == GroupState::InMatchLobby || m_lobbyGroup->getGroupState() == GroupState::Matchmaking);
+			if (isExpectedToBeInLobby) {
+				// Member is expected to be in lobby so attempt to join the group owners lobby.
+				const CLobbyID matchLobbyId = m_lobbyGroup->getMatchLobbyId();
+				bool followGroupHost = false;
+				if (m_type == LobbyMatchType::None)
+					followGroupHost = true; // connect to owner if not in any lobby
+				else {
+					I_LobbyMatch& lobbyMatch = getActive();
+					switch (lobbyMatch.getStatus())
+					{
+					case LobbyStatus::Inactive: // passthrough
+					case LobbyStatus::Broken:  // passthrough
+					case LobbyStatus::Healthy:
+						followGroupHost = (lobbyMatch.getLobbyId() != matchLobbyId); // connect if not in same lobby
+						break;
+					case LobbyStatus::Partial:
+						followGroupHost = false; // is still connecting so wait
+						break;
+					default:
+						followGroupHost = false;
+						break;
+					}
+				}
+				if (followGroupHost) {
+					// connect to owner
+					LOG_MESSAGE("Following group host. Joining group host's match lobby: " + std::to_string(matchLobbyId.ConvertToUint64()));
+					m_ignoreNonGroupHostExecutiveCall = true; // bypass logic
+					this->joinMatchLobby(matchLobbyId);
+					m_ignoreNonGroupHostExecutiveCall = false;
+				}
+			}
+			else {
+				// Member is not expected to be in lobby, so leave the lobby if in one.
+				if (getActive().isInLobby()) {
+					LOG_MESSAGE("Following group host. Leaving match lobby.");
+					m_ignoreNonGroupHostExecutiveCall = true;  // bypass logic
+					this->leaveMatchLobby();
+					m_ignoreNonGroupHostExecutiveCall = false;
+				}
+			}
+		}
+	}
+
 	// Debug
 	if (ImGui::Begin("Group Manager")) {
 		if (ImGui::Button("Create Group")) {
@@ -351,16 +407,6 @@ void LobbyManager::update(double dt)
 		}
 		if (ImGui::Button("Invite to group")) {
 			inviteToGroupLobby();
-		}
-		if (ImGui::Button("Group Join Lobby")) {
-			if (m_lobbyGroup->isInLobby() && getActive().isInLobby()) {
-				m_lobbyGroup->command_joinMatchLobby(getActive().getLobbyId());
-			}
-		}
-		if (ImGui::Button("Group Leave Lobby")) {
-			if (m_lobbyGroup->isInLobby()) {
-				m_lobbyGroup->command_joinMatchLobby(getActive().getLobbyId());
-			}
 		}
 		m_lobbyGroup->imgui_properties();
 		// Handle friend invites
@@ -388,16 +434,14 @@ void LobbyManager::update(double dt)
 
 bool LobbyManager::isReadyToDisplayLobby() const
 {
-	if (getType() == LobbyMatchType::Online) {
-		if (m_lobbyGroup->isInLobby()) {
-			// 
-		}
-		else {
-			return this->isConnectedToLobby();
-		}
+	if (m_matchmakingManager.getState() != MatchmakingState::Idle) {
+		return this->isConnectedToMatchLobby() && m_matchmakingManager.getState() == MatchmakingState::WaitingForMatch;
+	}
+	else if (m_lobbyGroup->isInLobby()) {
+		return this->isConnectedToMatchLobby() && m_lobbyGroup->getGroupState() == GroupState::InMatchLobby;
 	}
 	else {
-		return this->isConnectedToLobby();
+		return this->isConnectedToMatchLobby();
 	}
 }
 

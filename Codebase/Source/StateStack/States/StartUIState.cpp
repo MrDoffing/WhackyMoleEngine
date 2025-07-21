@@ -204,7 +204,7 @@ void StartUIState::update(double dt)
 		}
 	}
 
-	if (Network::getInstance()->getLobbyManager().isConnectedToLobby()) {
+	if (Network::getInstance()->getLobbyManager().isReadyToDisplayLobby()) {
 		push<LobbyV2UIState>();
 	}
 

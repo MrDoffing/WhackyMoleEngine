@@ -2,7 +2,7 @@
 #include "isteamuser.h"
 #include "LobbyCommon.h"
 
-enum LobbyStatus {
+enum class LobbyStatus {
 	Healthy, // all is OK
 	Partial, // lobby is created but is waiting to enter it.
 	Broken, // lobby has received error
@@ -10,8 +10,8 @@ enum LobbyStatus {
 };
 static std::string LobbyStatusAsString(LobbyStatus status) {
 	switch (status) {
-	case Healthy: return "Healthy";
-	case Broken: return "Broken";
+	case LobbyStatus::Healthy: return "Healthy";
+	case LobbyStatus::Broken: return "Broken";
 	default: return "Unknown";
 	}
 }

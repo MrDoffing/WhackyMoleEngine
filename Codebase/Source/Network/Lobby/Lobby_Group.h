@@ -3,19 +3,32 @@
 #include "I_Lobby.h"
 #include "I_LobbyCallback.h"
 
+enum class GroupState {
+	Idle,
+	Matchmaking,
+	InMatchLobby
+};
+static std::string GroupStateAsString(GroupState state) {
+	switch (state) {
+	case GroupState::Idle: return "Idle";
+	case GroupState::Matchmaking: return "Matchmaking";
+	case GroupState::InMatchLobby: return "InMatchLobby";
+	default: return "Unknown";
+	}
+}
+
 class Lobby_Group : public I_Lobby, public I_LobbyCallback
 {
 private:
-	enum ChatMessageType {
-		Command_JoinMatchLobby,
-		Command_LeaveMatchLobby,
-	};
 
 	// Lobby name
 	//std::string m_lobbyName;
 
 	// List of members in the group lobby
 	std::vector<CSteamID> m_members;
+
+	GroupState m_groupState = GroupState::Idle;
+	CLobbyID m_matchLobbyId = k_steamIDNil;
 
 private:
 	/* I_LobbyCallback Interface */
@@ -25,14 +38,18 @@ private:
 	void OnLobbyChatUpdate(LobbyChatUpdate_t* pCallback) override;
 	void OnLobbyDataUpdate(LobbyDataUpdate_t* pCallback) override;
 
-	void handleChatMessage(CSteamID steamIdSender, DataStream& message);
+	void handleChatMessage(CSteamID steamIdSender, DataStream& message); // UNUSED
 
 	void updateMembers();
 
+	void clear();
+
 public:
 
-	void command_joinMatchLobby(CLobbyID lobbyId);
-	void command_leaveMatchLobby();
+	void setGroupState(GroupState state);
+	GroupState getGroupState() const;
+	void setMatchLobbyId(CLobbyID matchLobbyId);
+	CLobbyID getMatchLobbyId() const;
 
 	/* I_Lobby Interface */
 	void createLobby(const LobbyCreationInfo& lobbyCreationInfo) override;

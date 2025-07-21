@@ -2383,7 +2383,7 @@ void LobbyV2UIState::update(double dt)
 		lobbyManager.leaveMatchLobby();
 		pop_one(false);
 	}
-	else if (!lobbyManager.isConnectedToLobby()) {
+	else if (!lobbyManager.isConnectedToMatchLobby()) {
 		// In wrong state, pop back one.
 		pop_one(false);
 	}

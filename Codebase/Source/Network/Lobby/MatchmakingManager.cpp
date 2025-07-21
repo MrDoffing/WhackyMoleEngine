@@ -160,12 +160,12 @@ void MatchmakingManager::update(double dt)
 	}
 	case MatchmakingState::ConnectingToLobby: {
 		m_matchmakingFeedback = "Connecting to lobby";
-		const bool finishedConnectingToLobby = lobbyMan.isConnectedToLobby() && lobbyMan.getLobbyStatus() == LobbyStatus::Healthy;
+		const bool finishedConnectingToLobby = lobbyMan.isConnectedToMatchLobby() && lobbyMan.getMatchLobbyStatus() == LobbyStatus::Healthy;
 		if (finishedConnectingToLobby) {
 			m_waitingForPlayersTimer = 0;
 			m_state = MatchmakingState::WaitingForPlayers; // go to waiting for players
 		}
-		else if (lobbyMan.getLobbyStatus() == LobbyStatus::Broken) {
+		else if (lobbyMan.getMatchLobbyStatus() == LobbyStatus::Broken) {
 			// failed to connect to lobby
 			lobbyMan.leaveMatchLobby(); // leave lobby
 			m_lobbyBlacklist.push_back(m_lobbyId); // blacklist lobby
@@ -177,7 +177,7 @@ void MatchmakingManager::update(double dt)
 		break;
 	}
 	case MatchmakingState::WaitingForPlayers: {
-		bool validLobby = lobbyMan.isConnectedToLobby() && lobbyMan.getLobbyStatus() == LobbyStatus::Healthy;
+		bool validLobby = lobbyMan.isConnectedToMatchLobby() && lobbyMan.getMatchLobbyStatus() == LobbyStatus::Healthy;
 		if (!validLobby) {
 			lobbyMan.leaveMatchLobby();
 			m_lobbyBlacklist.push_back(m_lobbyId); // blacklist lobby
@@ -245,7 +245,7 @@ void MatchmakingManager::update(double dt)
 			}
 		}
 		else {
-			bool validLobby = lobbyMan.isConnectedToLobby() && lobbyMan.getLobbyStatus() == LobbyStatus::Healthy;
+			bool validLobby = lobbyMan.isConnectedToMatchLobby() && lobbyMan.getMatchLobbyStatus() == LobbyStatus::Healthy;
 			if (!validLobby) {
 				lobbyMan.leaveMatchLobby();
 				m_lobbyBlacklist.push_back(m_lobbyId); // blacklist lobby
