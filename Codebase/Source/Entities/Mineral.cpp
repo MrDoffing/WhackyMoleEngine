@@ -205,7 +205,7 @@ void Mineral::setColorBySimilarity(float3 color)
 	auto mostSimilar = [hue](float3 colorFromArray)
 		{
 			float hueFromArray = rgb2hsv(colorFromArray).x;
-			return abs(hue - hueFromArray);
+			return min(360.0f - abs(hue - hueFromArray), abs(hue - hueFromArray));
 		};
 
 	float mostSimilarValue = 99;

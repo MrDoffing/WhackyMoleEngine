@@ -297,27 +297,27 @@ void StartUIState::update(double dt)
 		}
 
 		//check if pressed
-		if (m_playButton->isHovered() && Controls::controlPressed(Controls::CONFIRM)) {
+		if (m_playButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
 			m_playButton->setPressed(true);
 		}
 
-		if (m_sandboxButton->isHovered() && Controls::controlPressed(Controls::CONFIRM)) {
+		if (m_sandboxButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
 			m_sandboxButton->setPressed(true);
 		}
 
-		if (m_tutorialButton->isHovered() && Controls::controlPressed(Controls::CONFIRM)) {
+		if (m_tutorialButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
 			m_tutorialButton->setPressed(true);
 		}
 
-		if (m_settingsButton->isHovered() && Controls::controlPressed(Controls::CONFIRM)) {
+		if (m_settingsButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
 			m_settingsButton->setPressed(true);
 		}
 
-		if (m_creditsButton->isHovered() && Controls::controlPressed(Controls::CONFIRM)) {
+		if (m_creditsButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
 			m_creditsButton->setPressed(true);
 		}
 
-		if (m_exitButton->isHovered() && Controls::controlPressed(Controls::CONFIRM)) {
+		if (m_exitButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
 			m_exitButton->setPressed(true);
 		}
 

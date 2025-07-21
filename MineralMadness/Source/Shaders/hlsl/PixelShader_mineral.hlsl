@@ -110,12 +110,28 @@ float4 colorNew(v2p ip)
     return saturate(float4(color + reflectionColor, 1.f) * 1.2f);
 }
 
+float4 MineralTest(v2p ip)
+{
+    //The refraction we no longer want
+    float2 uv = ip.hPos.xy / cb_screenSizes.xy; // Get screen uv
+    float3 uvBump = tex_crystalMap.Sample(smp, ip.uv * 2).xyz * 2 - 0.5; // Sample from normal map  
+    float3 color = tex_maps[0].Sample(smp, uv).xyz * 5.0f;
+    
+    
+    //float3 modelColor = cb_color.xyz * ip.color.xyz * 1.65f;
+    //The color we get in
+    float3 modelColorTest = cb_color.xyz;
+    
+    return float4(modelColorTest, 1.f);
+}
+
 DeferredViews main(v2p ip)
 {
     DeferredViews output;
         
-    output.finalColor = colorNew(ip);
-    //output.finalColor = colorOld(ip);       
+    //output.finalColor = colorNew(ip);
+    //output.finalColor = colorOld(ip); 
+    output.finalColor = MineralTest(ip);
     
     return output;
 }

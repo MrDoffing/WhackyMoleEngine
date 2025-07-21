@@ -1,4 +1,5 @@
 #pragma once
+#include "_UIWidgets.h"
 
 class playerScoreBlock : public UIComponent {
 private:
