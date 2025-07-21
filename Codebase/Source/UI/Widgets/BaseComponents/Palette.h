@@ -1,6 +1,11 @@
 #pragma once
 #include "Color.h"
 
+namespace GamePalette
+{
+	const Color Headlamp = Color(0xFBFF86, 1.f);
+}
+
 namespace UIPalette
 {
 	const Color Transparent = Color(0xffffff, 0.f);

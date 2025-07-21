@@ -2152,6 +2152,7 @@ void MarchingCubeHandler::relayColorToGraphics()
 	//{
 	//	color = Lerp(m_terrainColorData.colorCeil[index], m_terrainColorData.colorCeil[index + 1], Map(rest, 0.8f, 1.f, 0.f, 1.f));
 	//}
+	//color = float4(1, 0, 1, 0);
 	color = float4(1, 0, 1, 0);
 	Graphics::getInstance()->setFogColor(float3(color.x, color.y, color.z));
 }
