@@ -21,6 +21,7 @@
 #include "MineralMagnet.h"
 #include "DrillRocketThrower.h"
 #include "StateMachine.h"
+#include "Palette.h"
 
 enum class ActiveWeaponTool {
 	MeleeTool,
@@ -139,7 +140,7 @@ private:
 	// Headlamp
 	const std::string m_headlampLightCookie = "lightCookie.jpg";
 	const float m_headlampIntensity = 6.f;
-	Spotlight m_headlamp = Spotlight(float3(), m_headlampIntensity, float3(1.f), float3(1.f), DegreeToRadian(30.f), 2);
+	Spotlight m_headlamp = Spotlight(float3(), m_headlampIntensity, GamePalette::Headlamp.getRGB(), float3(1.f), DegreeToRadian(30.f), 2);
 	const float m_headlampFadeDuration = 0.3f;
 	float m_headlampFadeTimer = m_headlampFadeDuration;
 

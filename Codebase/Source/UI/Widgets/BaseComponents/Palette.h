@@ -47,59 +47,60 @@ namespace GamePalette
 			const Color Bottom = Color(0x2FD293, 1.f);
 		}
 	}
-	/*
-	namespace UIMineral {
-		namespace Purple {}
-		namespace Pink {}
-		namespace Red {}
-		namespace Orange {}
-		namespace Yellow {}
-		namespace LightGreen {}
-		namespace DarkGreen {}
-		namespace LightBlue {}
-		namespace DarkBlue {}
+
+	namespace Player {
+		namespace Purple {
+			const Color Highlight = Color(0xDA7AC8, 1.f);
+			const Color Base = Color(0x867AC9, 1.f);
+			const Color Shadow = Color(0x9352B3, 1.f);
+		}
+		namespace Pink {
+			const Color Highlight = Color(0xFFA1BA, 1.f);
+			const Color Base = Color(0xFFA1EB, 1.f);
+			const Color Shadow = Color(0xFF4E8A, 1.f);
+		}
+		namespace Red {
+			const Color Highlight = Color(0xE94931, 1.f);
+			const Color Base = Color(0xEF335B, 1.f);
+			const Color Shadow = Color(0xB22334, 1.f);
+		}
+		namespace Orange {
+			const Color Highlight = Color(0xF2AD26, 1.f);
+			const Color Base = Color(0xFB821D, 1.f);
+			const Color Shadow = Color(0xF24C26, 1.f);
+		}
+		namespace Yellow {
+			const Color Highlight = Color(0xF0E775, 1.f);
+			const Color Base = Color(0xF9C22B, 1.f);
+			const Color Shadow = Color(0xF9882B, 1.f);
+		}
+		namespace LightGreen {
+			const Color Highlight = Color(0xC5E045, 1.f);
+			const Color Base = Color(0x81D661, 1.f);
+			const Color Shadow = Color(0x71B234, 1.f);
+		}
+		namespace DarkGreen {
+			const Color Highlight = Color(0x39CF8B, 1.f);
+			const Color Base = Color(0x6CBB4E, 1.f);
+			const Color Shadow = Color(0x296A38, 1.f);
+		}
+		namespace LightBlue {
+			const Color Highlight = Color(0x9AEBFA, 1.f);
+			const Color Base = Color(0x57F0BB, 1.f);
+			const Color Shadow = Color(0x44BFD1, 1.f);
+		}
+		namespace DarkBlue {
+			const Color Highlight = Color(0x67A8F9, 1.f);
+			const Color Base = Color(0x21ADD9, 1.f);
+			const Color Shadow = Color(0x124E89, 1.f);
+		}
+		namespace Grey {
+			const Color Highlight = Color(0xBDAFC0, 1.f);
+			const Color Base = Color(0x888B9B, 1.f);
+			const Color Shadow = Color(0x6B6478, 1.f);
+		}
 	}
-	*/
 }
-
-/*
-	enum class ColorType {
-		Purple,
-		Pink,
-		Red,
-		Orange,
-		Yellow,
-		LightGreen,
-		DarkGreen,
-		LightBlue,
-		DarkBlue,
-		Grey,
-		LENGTH
-	};
-	enum class PartType {
-		Top,
-		Right,
-		Left,
-		LENGTH
-	};
-
-	const std::array<std::array<Color, (int)PartType::LENGTH>, (int)ColorType::LENGTH> colors = {
-		//      Part Top         Part Right       Part Left
-std::array{ Color(0xda7ac8), Color(0x9352b3), Color(0x8970c3) }, // Purple
-std::array{ Color(0xffa1ba), Color(0xff4e8a), Color(0xff8cd3) }, // Pink
-std::array{ Color(0xe94931), Color(0xb22334), Color(0xe02f51) }, // Red
-std::array{ Color(0xf2ad26), Color(0xf45924), Color(0xfb821d) }, // Orange
-std::array{ Color(0xf0e775), Color(0xf9962b), Color(0xf9c22b) }, // Yellow
-std::array{ Color(0xc5e045), Color(0x71b234), Color(0x7dcd56) }, // LightGreen
-std::array{ Color(0x39cf8b), Color(0x296a38), Color(0x5ba648) }, // DarkGreen
-std::array{ Color(0x9aebfa), Color(0x44bfd1), Color(0x52e4c0) }, // LightBlue
-std::array{ Color(0x67a8f9), Color(0x124e89), Color(0x1d95c5) }, // DarkBlue
-std::array{ Color(0xbdafc0), Color(0x6b6478), Color(0x818192) }, // Grey
-	};
-	static Color getPartColor(ColorType color, PartType part) {
-		return colors[static_cast<int>(color)][static_cast<int>(part)];
-	}
-*/
 
 namespace UIPalette
 {
