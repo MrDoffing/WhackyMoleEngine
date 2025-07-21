@@ -163,6 +163,16 @@ struct DataPair {
 struct DataDictionary {
 	std::vector<DataPair> data;
 
+	bool getValueFromKey(std::string key, std::string& value) const {
+		for (size_t i = 0; i < data.size(); i++)
+		{
+			if (data[i].key == key) {
+				value = data[i].value;
+				return true;
+			}
+		}
+		return false; // key not found
+	}
 	std::string getValueFromKey(std::string key) const {
 		for (size_t i = 0; i < data.size(); i++)
 		{
@@ -172,31 +182,31 @@ struct DataDictionary {
 		return ""; // key not found
 	}
 	int getValueFromKey_asInt(std::string key, int defaultValue = 0) const {
-		std::string value = getValueFromKey(key);
-		int out;
-		if (key == "")
-			out = defaultValue;
-		else
-			out = std::atoi(value.c_str());
-		return out;
+		std::string value;
+		if (getValueFromKey(key, value)) {
+			return std::atoi(value.c_str());
+		}
+		else {
+			return defaultValue; // key not found, return default value
+		}
 	}
 	bool getValueFromKey_asBool(std::string key, bool defaultValue = false) const {
-		std::string value = getValueFromKey(key);
-		bool out;
-		if (key == "")
-			out = defaultValue;
-		else
-			out = (bool)std::atoi(value.c_str());
-		return out;
+		std::string value;
+		if (getValueFromKey(key, value)) {
+			return (bool)std::atoi(value.c_str());
+		}
+		else {
+			return defaultValue; // key not found, return default value
+		}
 	}
 	float getValueFromKey_asFloat(std::string key, float defaultValue = 0.f) const {
-		std::string value = getValueFromKey(key);
-		float out;
-		if (key == "")
-			out = defaultValue;
-		else
-			out = (float)std::atof(value.c_str());
-		return out;
+		std::string value;
+		if (getValueFromKey(key, value)) {
+			return (float)std::atof(value.c_str());
+		}
+		else {
+			return defaultValue; // key not found, return default value
+		}
 	}
 };
 /* Unused struct. Currrently not using lobby member data. */
