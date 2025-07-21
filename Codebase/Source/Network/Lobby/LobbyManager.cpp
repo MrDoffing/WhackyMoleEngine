@@ -359,7 +359,7 @@ void LobbyManager::update(double dt)
 		}
 		else { // if non-host member
 			// sync members to align with lobby owner
-			const bool isExpectedToBeInLobby = (m_lobbyGroup->getGroupState() == GroupState::InMatchLobby || m_lobbyGroup->getGroupState() == GroupState::Matchmaking);
+			const bool isExpectedToBeInLobby = (m_lobbyGroup->getMatchLobbyId() != k_steamIDNil);
 			if (isExpectedToBeInLobby) {
 				// Member is expected to be in lobby so attempt to join the group owners lobby.
 				const CLobbyID matchLobbyId = m_lobbyGroup->getMatchLobbyId();
