@@ -209,7 +209,7 @@ void LobbyManager::handleNonGroupHostExecutiveCall()
 	if (m_lobbyGroup->isInLobby() && !m_lobbyGroup->isLobbyOwner()) {
 		// Not allowed as non-host member to make matchmaking calls.
 		LOG_MESSAGE("Non-host member made executive call. Leaving group!");
-		m_lobbyGroup->leaveLobby();
+		this->leaveGroupLobby();
 	}
 }
 
@@ -235,8 +235,10 @@ I_LobbyMatchCom& LobbyManager::getLobby() const
 
 void LobbyManager::joinMatchLobby(CLobbyID id, bool ignoreGroupLogic)
 {
-	if (m_type != LobbyMatchType::None)
-		leaveMatchLobby(); // leave if already in lobby
+	if (m_type != LobbyMatchType::None) {
+		const bool ignoreGroupLogic = true;
+		this->leaveMatchLobby(ignoreGroupLogic); // leave if already in lobby
+	}
 
 	if (!ignoreGroupLogic)
 		this->handleNonGroupHostExecutiveCall();
@@ -257,8 +259,10 @@ void LobbyManager::leaveMatchLobby(bool ignoreGroupLogic)
 
 void LobbyManager::createMatchLobby(const LobbyCreationInfo& lobbyCreationInfo)
 {
-	if (m_type != LobbyMatchType::None)
-		leaveMatchLobby(); // leave if already in lobby
+	if (m_type != LobbyMatchType::None) {
+		const bool ignoreGroupLogic = true;
+		this->leaveMatchLobby(ignoreGroupLogic); // leave if already in lobby
+	}
 
 	this->handleNonGroupHostExecutiveCall();
 
@@ -268,8 +272,10 @@ void LobbyManager::createMatchLobby(const LobbyCreationInfo& lobbyCreationInfo)
 
 void LobbyManager::createLobby_Sandbox()
 {
-	if (m_type != LobbyMatchType::None)
-		leaveMatchLobby(); // leave if already in lobby
+	if (m_type != LobbyMatchType::None) {
+		const bool ignoreGroupLogic = true;
+		this->leaveMatchLobby(ignoreGroupLogic); // leave if already in lobby
+	}
 
 	LobbyCreationInfo lobbyCreationInfo;
 	lobbyCreationInfo.gamemode = GameModeType::FFA8P;
@@ -364,11 +370,11 @@ void LobbyManager::update(double dt)
 					I_LobbyMatch& lobbyMatch = getActive();
 					switch (lobbyMatch.getStatus())
 					{
-					case LobbyStatus::Inactive: // passthrough
 					case LobbyStatus::Broken:  // passthrough
 					case LobbyStatus::Healthy:
 						followGroupHost = (lobbyMatch.getLobbyId() != matchLobbyId); // connect if not in same lobby
 						break;
+					case LobbyStatus::Inactive: // passthrough
 					case LobbyStatus::Partial:
 						followGroupHost = false; // is still connecting so wait
 						break;
