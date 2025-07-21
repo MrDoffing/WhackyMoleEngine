@@ -20,42 +20,50 @@ void LobbyManager::OnGameLobbyJoinRequest(GameLobbyJoinRequested_t* pCallback) {
 
 void LobbyManager::OnLobbyEnter(LobbyEnter_t* pCallback)
 {
-	const CLobbyID lobbyId = pCallback->m_ulSteamIDLobby;
-	I_LobbyCallback* pLobby = nullptr;
-	if (lobbyId == m_lobbyGroup->getLobbyId()) { // use group lobby
-		pLobby = m_lobbyGroup.get();
-	}
-	else if (lobbyId == m_lobbyTypes[(int)LobbyMatchType::Online]->getLobbyId()) { // use match lobby
-		pLobby = m_lobbyOnline;
-	}
-	else { // lobby with matching id not found, use meta data 'lobbyType' to determine if group or match.
-		const DataDictionary lobbyDataDictionary = ExtractLobbyData(lobbyId);
-		LobbyType lobbyType = (LobbyType)lobbyDataDictionary.getValueFromKey_asInt("lobbyType", -1);
-		if ((int)lobbyType == -1)
-		{
-			LOG_WARNING("Received OnLobbyEnter with invalid lobby type. LobbyId: " + std::to_string(lobbyId.ConvertToUint64()));
+	switch (pCallback->m_EChatRoomEnterResponse)
+	{
+	case EChatRoomEnterResponse::k_EChatRoomEnterResponseSuccess: {
+		const CLobbyID lobbyId = pCallback->m_ulSteamIDLobby;
+		I_LobbyCallback* pLobby = nullptr;
+		if (lobbyId == m_lobbyGroup->getLobbyId()) { // use group lobby
+			pLobby = m_lobbyGroup.get();
 		}
-		else {
-			switch (lobbyType)
+		else if (lobbyId == m_lobbyTypes[(int)LobbyMatchType::Online]->getLobbyId()) { // use match lobby
+			pLobby = m_lobbyOnline;
+		}
+		else { // lobby with matching id not found, use meta data 'lobbyType' to determine if group or match.
+			const DataDictionary lobbyDataDictionary = ExtractLobbyData(lobbyId);
+			LobbyType lobbyType = (LobbyType)lobbyDataDictionary.getValueFromKey_asInt("lobbyType", -1);
+			if ((int)lobbyType == -1)
 			{
-			case LobbyType::Group: {
-				pLobby = m_lobbyGroup.get();
-			} break;
-			case LobbyType::Match: {
-				pLobby = m_lobbyOnline;
-			} break;
-			default:
-				break;
+				LOG_WARNING("Received OnLobbyEnter with invalid lobby type. LobbyId: " + std::to_string(lobbyId.ConvertToUint64()));
+			}
+			else {
+				switch (lobbyType)
+				{
+				case LobbyType::Group: {
+					pLobby = m_lobbyGroup.get();
+				} break;
+				case LobbyType::Match: {
+					pLobby = m_lobbyOnline;
+				} break;
+				default:
+					break;
+				}
 			}
 		}
-	}
-	// Handle event
-	if (pLobby)
-		pLobby->OnLobbyEnter(pCallback);
-	else {
-		// Something went wrong
-		LOG_MESSAGE("Leaving lobby: " + std::to_string(lobbyId.ConvertToUint64()));
-		SteamMatchmaking()->LeaveLobby(lobbyId);
+		// Handle event
+		if (pLobby)
+			pLobby->OnLobbyEnter(pCallback);
+		else {
+			// Something went wrong
+			this->leaveMatchLobby(); // Leave lobby if we cannot enter it
+		}
+	} break;
+	default:
+		LOG_WARNING("Failed entering lobby: " + std::to_string(pCallback->m_ulSteamIDLobby) + " with response: " + std::to_string(pCallback->m_EChatRoomEnterResponse));
+		this->leaveMatchLobby(); // Leave lobby if we cannot enter it
+		break;
 	}
 }
 
