@@ -202,6 +202,23 @@ CLobbyID Lobby_Group::getMatchLobbyId() const
 	return m_matchLobbyId;
 }
 
+LobbyGroupInfo Lobby_Group::getGroupInfo() const
+{
+	if (this->isInLobby()) {
+		LobbyGroupInfo groupInfo;
+		groupInfo.isInGroup = true;
+		groupInfo.members.reserve(m_members.size());
+		for (const auto& member : m_members) {
+			groupInfo.members.push_back(SteamFriends()->GetFriendPersonaName(member));
+		}
+		groupInfo.m_groupState = m_groupState;
+		return groupInfo;
+	}
+	else {
+		return LobbyGroupInfo();
+	}
+}
+
 void Lobby_Group::createLobby(const LobbyCreationInfo& lobbyCreationInfo)
 {
 	ELobbyType lobbyType = ELobbyType::k_ELobbyTypePrivate;

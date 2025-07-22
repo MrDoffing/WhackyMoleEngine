@@ -69,6 +69,11 @@ void LobbyListManager::extractLobbyInfo(CSteamID lobbyId, LobbyInfo& lobbyInfo) 
 	extractLobbyData(lobbyId, lobbyInfo.dataDictionary.data);
 }
 
+void LobbyListManager::addFilter_slotsAvailable(int slotsAvailable)
+{
+	SteamMatchmaking()->AddRequestLobbyListFilterSlotsAvailable(slotsAvailable);
+}
+
 void LobbyListManager::addCustomLobbiesSearchFilters()
 {
 	SteamMatchmaking()->AddRequestLobbyListNumericalFilter("isCustom", true, ELobbyComparison::k_ELobbyComparisonEqual); // only show custom lobbies

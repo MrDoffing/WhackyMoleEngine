@@ -100,6 +100,7 @@ public:
 	void leaveGroupLobby();
 	void inviteToGroupLobby();
 	void inviteToGroupLobby(CSteamID steamIdInvitee);
+	LobbyGroupInfo getGroupInfo() const;
 
 	void update(double dt);
 

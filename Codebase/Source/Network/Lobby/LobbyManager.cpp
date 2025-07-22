@@ -345,6 +345,11 @@ void LobbyManager::inviteToGroupLobby(CSteamID steamIdInvitee)
 		LOG_WARNING("Cannot invite friend to group lobby, not in a group lobby.");
 }
 
+LobbyGroupInfo LobbyManager::getGroupInfo() const
+{
+	return m_lobbyGroup->getGroupInfo();
+}
+
 void LobbyManager::update(double dt)
 {
 	getActive().update(dt);

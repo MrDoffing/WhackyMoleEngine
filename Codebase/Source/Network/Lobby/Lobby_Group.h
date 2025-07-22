@@ -17,6 +17,12 @@ static std::string GroupStateAsString(GroupState state) {
 	}
 }
 
+struct LobbyGroupInfo {
+	bool isInGroup = false;
+	std::vector<std::string> members;
+	GroupState m_groupState = GroupState::Idle;
+};
+
 class Lobby_Group : public I_Lobby, public I_LobbyCallback
 {
 private:
@@ -50,6 +56,8 @@ public:
 	GroupState getGroupState() const;
 	void setMatchLobbyId(CLobbyID matchLobbyId);
 	CLobbyID getMatchLobbyId() const;
+
+	LobbyGroupInfo getGroupInfo() const;
 
 	/* I_Lobby Interface */
 	void createLobby(const LobbyCreationInfo& lobbyCreationInfo) override;
