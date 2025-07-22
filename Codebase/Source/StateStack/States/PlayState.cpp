@@ -688,7 +688,7 @@ PlayState::~PlayState()
 
 void PlayState::init()
 {
-	m_loadingMusic.play();
+	m_loadingMusic.play(true);
 	m_loadingMusic.fadeIn(2.0f);
 
 	m_gameWon = false;
