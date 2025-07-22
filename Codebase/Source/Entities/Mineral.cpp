@@ -219,7 +219,7 @@ void Mineral::setColor(float3 topColor, float3 bottomColor, float3 shineColor)
 {
 	m_topColor = topColor;
 	m_bottomColor = bottomColor;
-	m_shineColor = m_shineColor;
+	m_shineColor = shineColor;
 }
 
 void Mineral::setColorBySimilarity(float3 color)
@@ -234,8 +234,9 @@ void Mineral::setColorBySimilarity(float3 color)
 
 	float mostSimilarValue = 99;
 	float mostSimilarIndex = 99;
+	int size = s_mineralColors.size();
 	//We only want to compare every 3 colors as the rest are complimentary
-	for (int i = 0; i < s_mineralColors.size(); i + 3)
+	for (int i = 0; i < s_mineralColors.size(); i+= 3)
 	{
 		float hueFromArray = rgb2hsv(s_mineralColors.at(i)).x;
 		float similarity = abs(hue - hueFromArray);
@@ -251,8 +252,11 @@ void Mineral::setColorBySimilarity(float3 color)
 
 void Mineral::setColorByIndex(int colorIndex)
 {
+	int top = colorIndex;
+	int bottom = colorIndex + 1;
+	int shine = colorIndex + 2;
 	//colorIndex -= colorIndex % 2; // round to even
-	setColor(s_mineralColors.at(colorIndex), s_mineralColors.at(colorIndex + 1), s_mineralColors.at(colorIndex + 2));
+	setColor(s_mineralColors.at(top), s_mineralColors.at(bottom), s_mineralColors.at(shine));
 
 }
 

@@ -118,17 +118,13 @@ float4 colorNew(v2p ip)
 
 float4 MineralTest(v2p ip)
 {
-    //The refraction we no longer want
-    float2 screenUV = ip.hPos.xy / cb_screenSizes.xy; // Get screen uv
-    float3 uvBump = tex_crystalMap.Sample(smp, ip.uv * 2).xyz * 2 - 0.5; // Sample from normal map  
-    //float3 color = tex_maps[0].Sample(smp, uv).xyz * 5.0f;
-    
-    
     //The color we get in
     float3 TopColor = cb_topColor.xyz;
     float3 BottomColor = cb_bottomColor.xyz;
+    float3 ShineColor = cb_shineColor.xyz;
     
-    const float generalMineralHeight = 0.30f; //Will also be the hight of the gradient
+    //Set gradient based on mineral hight
+    const float generalMineralHeight = 0.25f; //actual hight is 0.15, but it looks better it if's taller
     float GradientHightValue = saturate(ip.localHeight / generalMineralHeight);
     TopColor *= lerp(TopColor, cb_bottomColor.xyz, 1 - GradientHightValue);
 
@@ -136,8 +132,8 @@ float4 MineralTest(v2p ip)
     It is basically the dot product of view vector and surface normal. 
     For straight on view to surface, it results in full value 1.0 and for glancing angle it is zero 0.0.
     */
-    float3 shineValue = dot(ip.vNormal, cb_camProps.forward.xyz) + 2.0f;
-    float3 TestColor = lerp(cb_topColor.xyz, cb_bottomColor.xyz, shineValue);
+    float3 shineValue = dot(ip.vNormal, cb_camProps.forward.xyz);
+    float3 TestColor = lerp(cb_shineColor.xyz, cb_bottomColor.xyz, shineValue);
     
     /*
     vec2 local_uv = (SCREEN_UV * 2.0 - 1.0) * NODE_POSITION_CLIP.w - NODE_POSITION_CLIP.xy;
@@ -153,7 +149,7 @@ float4 MineralTest(v2p ip)
     float3 bigTest = float3(shineValue.z, 0.0f, 0.0f);
     
     
-    return float4(cb_camProps.forward.xyz, 1.f);
+    return float4(shineValue, 1.f);
 }
 
 DeferredViews main(v2p ip)
