@@ -333,4 +333,240 @@ float4 ColorRampConstantValue(float t, float4 colors[5], float stops[4])
 
 
 
+
+//****************************************************************************
+// COMMON COLOR BLEND MODES (like in blender and photoshop)
+//****************************************************************************
+
+//Selects the blend color, ignoring the base.
+float3 BlendModeNormal(float3 base, float3 blend)
+{
+    return blend;
+}
+
+//Selects whichever color is darker.
+float3 BlendModeDarken(float3 base, float3 blend)
+{
+    return min(base, blend);
+}
+
+//Multiplies the base with the blend color.
+float3 BlendModeMultiply(float3 base, float3 blend)
+{
+    return base * blend;
+}
+
+//darkens the base color to reflect the blend color by increasing the contrast between the two.
+float BlendModeColorBurn(float base, float blend)
+{
+    if (base >= 1.0)
+        return 1.0;
+    else if (blend <= 0.0)
+        return 0.0;
+    else
+        return 1.0 - min(1.0, (1.0 - base) / blend);
+}
+
+float3 BlendModeColorBurn(float3 base, float3 blend)
+{
+    return float3(
+    BlendModeColorBurn(base.r, blend.r),
+	BlendModeColorBurn(base.g, blend.g),
+	BlendModeColorBurn(base.b, blend.b)
+    );
+}
+
+//darkens the base color to reflect the blend color by decreasing the brightness.
+float BlendModeLinearBurn(float base, float blend)
+{
+    return max(0, base + blend - 1);
+}
+
+float3 BlendModeLinearBurn(float3 base, float3 blend)
+{
+    return float3(
+    BlendModeLinearBurn(base.r, blend.r),
+	BlendModeLinearBurn(base.g, blend.g),
+	BlendModeLinearBurn(base.b, blend.b)
+    );
+}
+
+//elects the base or blend color—whichever is lighter—as the result color.
+float3 BlendModeLighten(float3 base, float3 blend)
+{
+    return max(base, blend);
+}
+
+//multiplies the inverse of the blend and base colors.
+float3 BlendModeScreen(float3 base, float3 blend)
+{
+    return base + blend - base * blend;
+}
+
+//brightens the base color to reflect the blend color by decreasing contrast between the two.
+float BlendModeColorDodge(float base, float blend)
+{
+    if (base <= 0.0)
+        return 0.0;
+    if (blend >= 1.0)
+        return 1.0;
+    else
+        return min(1.0, base / (1.0 - blend));
+}
+
+float3 BlendMode_ColorDodge(float3 base, float3 blend)
+{
+    return float3(BlendModeColorDodge(base.r, blend.r),
+					BlendModeColorDodge(base.g, blend.g),
+					BlendModeColorDodge(base.b, blend.b));
+}
+
+//brightens the base color to reflect the blend color by decreasing contrast between the two.
+float BlendModeLinearDodge(float base, float blend)
+{
+    return min(1, base + blend);
+}
+
+float3 BlendModeLinearDodge(float3 base, float3 blend)
+{
+    return float3(BlendModeLinearDodge(base.r, blend.r),
+					BlendModeLinearDodge(base.g, blend.g),
+					BlendModeLinearDodge(base.b, blend.b));
+}
+
+//Multiplies or screens the colors, depending on the base color.
+float BlendModeOverlay(float base, float blend)
+{
+    return (base <= 0.5) ? 2 * base * blend : 1 - 2 * (1 - base) * (1 - blend);
+}
+
+float3 BlendMode_Overlay(float3 base, float3 blend)
+{
+    return float3(BlendModeOverlay(base.r, blend.r),
+					BlendModeOverlay(base.g, blend.g),
+					BlendModeOverlay(base.b, blend.b));
+}
+
+//Darkens or lightens the colors, depending on the blend color. 
+float BlendModeSoftLight(float base, float blend)
+{
+    if (blend <= 0.5)
+    {
+        return base - (1 - 2 * blend) * base * (1 - base);
+    }
+    else
+    {
+        float d = (base <= 0.25) ? ((16 * base - 12) * base + 4) * base : sqrt(base);
+        return base + (2 * blend - 1) * (d - base);
+    }
+}
+
+float3 BlendModeSoftLight(float3 base, float3 blend)
+{
+    return float3(BlendModeSoftLight(base.r, blend.r),
+					BlendModeSoftLight(base.g, blend.g),
+					BlendModeSoftLight(base.b, blend.b));
+}
+
+//Multiplies or screens the colors, depending on the blend color.
+float BlendModeHardLight(float base, float blend)
+{
+    return (blend <= 0.5) ? 2 * base * blend : 1 - 2 * (1 - base) * (1 - blend);
+}
+
+float3 BlendModeHardLight(float3 base, float3 blend)
+{
+    return float3(BlendModeHardLight(base.r, blend.r),
+					BlendModeHardLight(base.g, blend.g),
+					BlendModeHardLight(base.b, blend.b));
+}
+
+//Burns or dodges the colors by increasing or decreasing the contrast depending on the blend color.
+float BlendModeVividLight(float base, float blend)
+{
+    return (blend <= 0.5) ? BlendModeColorBurn(base, 2 * blend) : BlendModeColorDodge(base, 2 * (blend - 0.5));
+}
+
+float3 BlendModeVividLight(float3 base, float3 blend)
+{
+    return float3(BlendModeVividLight(base.r, blend.r),
+					BlendModeVividLight(base.g, blend.g),
+					BlendModeVividLight(base.b, blend.b));
+}
+
+//Burns or dodges the colors by decreasing or increasing the brightness depending on the blend color.
+float BlendModeLinearLight(float base, float blend)
+{
+    return (blend <= 0.5) ? BlendModeLinearBurn(base, 2 * blend) : BlendModeLinearDodge(base, 2 * (blend - 0.5));
+}
+
+float3 BlendMode_LinearLight(float3 base, float3 blend)
+{
+    return float3(BlendModeLinearLight(base.r, blend.r),
+					BlendModeLinearLight(base.g, blend.g),
+					BlendModeLinearLight(base.b, blend.b));
+}
+
+//Replaces the colors, depending on the blend color.
+float BlendModePinLight(float base, float blend)
+{
+    return (blend <= 0.5) ? min(base, 2 * blend) : max(base, 2 * (blend - 0.5));
+}
+
+float3 BlendModePinLight(float3 base, float3 blend)
+{
+    return float3(BlendModePinLight(base.r, blend.r),
+					BlendModePinLight(base.g, blend.g),
+					BlendModePinLight(base.b, blend.b));
+}
+
+//Adds the red, green and blue channel values of the blend color to the RGB values of the base color.
+float BlendModeHardMix(float base, float blend)
+{
+    return (base + blend >= 1.0) ? 1.0 : 0.0;
+}
+
+float3 BlendModeHardMix(float3 base, float3 blend)
+{
+    return float3(BlendModeHardMix(base.r, blend.r),
+					BlendModeHardMix(base.g, blend.g),
+					BlendModeHardMix(base.b, blend.b));
+}
+
+//subtracts either the blend color from the base color or the base color from the blend color, depending on which has the greater brightness value. 
+float3 BlendModeDifference(float3 base, float3 blend)
+{
+    return abs(base - blend);
+}
+
+
+//Creates an effect similar to but lower in contrast than the Difference mode.
+float3 BlendModeExclusion(float3 base, float3 blend)
+{
+    return base + blend - 2 * base * blend;
+}
+
+//subtracts the blend color from the base color.
+float3 BlendModeSubtract(float3 base, float3 blend)
+{
+    return max(0, base - blend);
+}
+
+//divides the blend color from the base color.
+float BlendModeDivide(float base, float blend)
+{
+    return blend > 0 ? min(1, base / blend) : 1;
+}
+
+float3 BlendModeDivide(float3 base, float3 blend)
+{
+    return float3(BlendModeDivide(base.r, blend.r),
+					BlendModeDivide(base.g, blend.g),
+					BlendModeDivide(base.b, blend.b));
+}
+
+
+
+
+
 #endif // __MATH_HLSLI__

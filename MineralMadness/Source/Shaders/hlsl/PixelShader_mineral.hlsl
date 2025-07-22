@@ -123,18 +123,49 @@ float4 MineralTest(v2p ip)
     float3 BottomColor = cb_bottomColor.xyz;
     float3 ShineColor = cb_shineColor.xyz;
     
-    //Set gradient based on mineral hight
+    //Step 1: Set gradient based on mineral hight
     const float generalMineralHeight = 0.25f; //actual hight is 0.15, but it looks better it if's taller
     float GradientHightValue = saturate(ip.localHeight / generalMineralHeight);
     TopColor *= lerp(TopColor, cb_bottomColor.xyz, 1 - GradientHightValue);
 
-    /*
-    It is basically the dot product of view vector and surface normal. 
-    For straight on view to surface, it results in full value 1.0 and for glancing angle it is zero 0.0.
-    */
+    //Step 2: create reflextion based on camera angle
     float3 shineValue = dot(ip.vNormal, cb_camProps.forward.xyz);
-    float3 TestColor = lerp(cb_shineColor.xyz, cb_bottomColor.xyz, shineValue);
+    float3 shineColor = lerp(cb_shineColor.xyz, cb_bottomColor.xyz, shineValue);
+    //Blender does something called "soft light" I do not know how to do this, this is the best i got
+    shineValue *= shineColor * 0.1f;
+    TopColor += shineValue;
     
+    //Step 3: Voroni texture for color variation and shatter effect
+    //float noise = cellTiling3D(ip.uv,);
+    const float degree = 33.; // default values for preview
+    const int level = 5;
+    float rockScale = 0.5f; // Scale of the rock pattern
+    float3 scaledPos = ip.vPos.xyz; //should maybe be world position
+    float noise = cellTiling3D(scaledPos * rockScale, degree, level);
+    
+    //Step 4: Lineart? Maybe that special corner function?
+
+    
+    //Step 5: Voroni texture but cracks based on camera angle
+    
+    //Step 6: Ambient Color (can propably skip)
+    
+    //Step 7: Reflections
+    float3 reflectionValue = saturate(dot(ip.vNormal, cb_camProps.forward.xyz)) * 10.0f;
+    float4 white = float4(1.0f, 1.0f, 1.0f, 1.0f);
+    float4 black = float4(0.0f, 0.0f, 0.0f, 1.0f);
+    
+    float t = 1.0f;
+    /*
+    float4[5] colors = {black, white, black, white, black};
+    float4[4]
+
+        stops = {
+        };
+    float4 reflection = ColorRampConstantValue();
+    */
+    
+    //TopColor = TopColor - TestColor;
     /*
     vec2 local_uv = (SCREEN_UV * 2.0 - 1.0) * NODE_POSITION_CLIP.w - NODE_POSITION_CLIP.xy;
 	
@@ -146,10 +177,10 @@ float4 MineralTest(v2p ip)
     */
     
     float3 mediumTest = float3(ip.localHeight, ip.localHeight, ip.localHeight);
-    float3 bigTest = float3(shineValue.z, 0.0f, 0.0f);
+    float3 bigTest = float3(-reflectionValue.z, 0.0f, 0.0f);
     
     
-    return float4(shineValue, 1.f);
+    return float4(bigTest, 1.f);
 }
 
 DeferredViews main(v2p ip)
