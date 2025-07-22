@@ -12,7 +12,9 @@ class Mineral : public GameObject
 private:
 	struct ObjectBufferData
 	{
-		float4 cb_color;
+		float4 cb_topColor;
+		float4 cb_bottomColor;
+		float4 cb_shineColor;
 		float4 cb_refractionSettings;
 	};
 	
@@ -23,7 +25,9 @@ private:
 	DrawableMesh m_mesh;
 	std::vector<std::string> m_meshFrameNames;
 	std::string m_particleMeshName;
-	float3 m_color = float3(1.f);
+	float3 m_topColor = float3(1.f);
+	float3 m_bottomColor = float3(1.f);
+	float3 m_shineColor = float3(1.f);
 	std::vector<std::string> m_soundNames = { "mineral_hit_1" ,"mineral_hit_2" ,"mineral_hit_3" };
 	Resource<Texture> m_texResource = TextureRepository::getInstance()->get("Crystal_normal_map_withAlpha.png", true);
 
@@ -69,7 +73,7 @@ protected:
 	virtual void setHitbox();
 	void setModelDestructionSteps(std::vector<std::string> meshNames);
 	void setParticleMesh(std::string meshName);
-	void setColor(float3 color);
+	void setColor(float3 topColor, float3 bottomColor, float3 shineColor);
 	void setColorBySimilarity(float3 color);
 	void setColorByIndex(int colorIndex);
 	void setLightColor(float3 color);

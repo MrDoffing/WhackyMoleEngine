@@ -30,9 +30,15 @@ cbuffer screenSize : register(b0)
 {
     float4 cb_screenSizes;
 }
+cbuffer camProps : register(b1)
+{
+    CameraProperties cb_camProps;
+};
 cbuffer objectBuffer : register(b2)
 {
-    float4 cb_color;
+    float4 cb_topColor;
+    float4 cb_bottomColor;
+    float4 cb_shineColor;
     float4 cb_refracSetting; // uv multiplier, sampleColorMultiplier, 
 }
 cbuffer VolymetricLightSettings : register(b3)
@@ -60,7 +66,7 @@ float4 colorOld(v2p ip)
         uv += uvBump.xy;
     
     float3 color = tex_maps[0].Sample(smp, uv).xyz * 2;
-    float3 modelColor = cb_color.xyz * ip.color.xyz * 1.65f;
+    float3 modelColor = cb_topColor.xyz * ip.color.xyz * 1.65f;
     float lerpValue = dot(normalize(-ip.vPos.xyz), normalMapping(ip.vNormal.xyz, normalize(uvBump)));
     color = lerp(modelColor, lerp(modelColor * color, color, 0.2f), lerpValue * lerpValue * 0.75f);
     color *= exp(-length(ip.vPos.xyz) * cb_vls.absorbptionCoefficient_toEye);
@@ -84,10 +90,10 @@ float4 colorNew(v2p ip)
     const float generalMineralHeight = 0.15f; // 0.15f
     float modeColorInterpolationValue = saturate(ip.localHeight / generalMineralHeight);
     //modeColorInterpolationValue = stepify(modeColorInterpolationValue, 4);
-    float3 compColor = ComplementaryColor(cb_color.xyz);
+    float3 compColor = ComplementaryColor(cb_topColor.xyz);
     
     float3 modelColor = ip.color.xyz * 1.f;
-    modelColor *= lerp(cb_color.xyz, compColor, 1 - modeColorInterpolationValue);
+    modelColor *= lerp(cb_topColor.xyz, compColor, 1 - modeColorInterpolationValue);
     
     
     // add to modelcolor with fake phong lighting
@@ -113,16 +119,41 @@ float4 colorNew(v2p ip)
 float4 MineralTest(v2p ip)
 {
     //The refraction we no longer want
-    float2 uv = ip.hPos.xy / cb_screenSizes.xy; // Get screen uv
+    float2 screenUV = ip.hPos.xy / cb_screenSizes.xy; // Get screen uv
     float3 uvBump = tex_crystalMap.Sample(smp, ip.uv * 2).xyz * 2 - 0.5; // Sample from normal map  
-    float3 color = tex_maps[0].Sample(smp, uv).xyz * 5.0f;
+    //float3 color = tex_maps[0].Sample(smp, uv).xyz * 5.0f;
     
     
-    //float3 modelColor = cb_color.xyz * ip.color.xyz * 1.65f;
     //The color we get in
-    float3 modelColorTest = cb_color.xyz;
+    float3 TopColor = cb_topColor.xyz;
+    float3 BottomColor = cb_bottomColor.xyz;
     
-    return float4(modelColorTest, 1.f);
+    const float generalMineralHeight = 0.30f; //Will also be the hight of the gradient
+    float GradientHightValue = saturate(ip.localHeight / generalMineralHeight);
+    TopColor *= lerp(TopColor, cb_bottomColor.xyz, 1 - GradientHightValue);
+
+    /*
+    It is basically the dot product of view vector and surface normal. 
+    For straight on view to surface, it results in full value 1.0 and for glancing angle it is zero 0.0.
+    */
+    float3 shineValue = dot(ip.vNormal, cb_camProps.forward.xyz) + 2.0f;
+    float3 TestColor = lerp(cb_topColor.xyz, cb_bottomColor.xyz, shineValue);
+    
+    /*
+    vec2 local_uv = (SCREEN_UV * 2.0 - 1.0) * NODE_POSITION_CLIP.w - NODE_POSITION_CLIP.xy;
+	
+	// Adjust for aspect ratio and FOV
+	local_uv.x *= VIEWPORT_SIZE.x / VIEWPORT_SIZE.y;
+	local_uv *= -1.0 / PROJECTION_MATRIX[1][1];
+	
+	ALBEDO = texture(image, local_uv * tiling + 0.5 + offset).rgb;
+    */
+    
+    float3 mediumTest = float3(ip.localHeight, ip.localHeight, ip.localHeight);
+    float3 bigTest = float3(shineValue.z, 0.0f, 0.0f);
+    
+    
+    return float4(cb_camProps.forward.xyz, 1.f);
 }
 
 DeferredViews main(v2p ip)
