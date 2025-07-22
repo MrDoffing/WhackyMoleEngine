@@ -3,6 +3,7 @@
 #include "DetonableSticky.h"
 #include "Controls.h"
 #include "Scene.h"
+#include "Localization.h"
 
 float3 StickyThrower::calcThrowPos() const
 {
@@ -188,18 +189,18 @@ StickyThrower::StickyThrower()
 	// update loadout quick view with info
 	SupplyLoadoutQuickViewEvent event;
 	event.toolType = SupplyLoadoutQuickViewEvent::ExplosiveTool;
-	event.toolName = L"Detonable Bomb";
+	event.toolName = Localization::getWString(L"ui.tools.sticky");
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
-		L"bomb.svg",
-			L"Throw",
+		L"sticky.svg",
+			Localization::getWString(L"ui.tools.controls.sticky.throw"),
 			(int)Controls::ControlFunction::PRIMARY,
-			L"Throws explosive bomb."
+			Localization::getWString(L"ui.tools.controls.sticky.throw_desc")
 	});
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
 		L"bomb.svg",
-			L"Detonate",
-			(int)Controls::ControlFunction::SECONDARY,
-			L"Detonates any bombs thrown."
+			Localization::getWString(L"ui.tools.controls.sticky.detonate"),
+			(int)Controls::ControlFunction::PRIMARY_SPECIAL,
+			Localization::getWString(L"ui.tools.controls.sticky.detonate_desc")
 	});
 	event.dispatch();
 }

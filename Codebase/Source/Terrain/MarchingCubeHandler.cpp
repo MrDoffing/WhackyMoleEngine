@@ -118,18 +118,23 @@ bool MarchingCubeHandler::queueMarchingCube_pixelIndex(int3 pixelIdx)
 	// add to queue
 	bool addedAnyCubeToQueue = queueMarchingCube(cubeIdx);
 	// check if adjacent
-	if (restIdx.x == 0)
-		addedAnyCubeToQueue |= queueMarchingCube(cubeIdx + int3(-1, 0, 0));
-	if (restIdx.y == 0)
-		addedAnyCubeToQueue |= queueMarchingCube(cubeIdx + int3(0, -1, 0));
-	if (restIdx.z == 0)
-		addedAnyCubeToQueue |= queueMarchingCube(cubeIdx + int3(0, 0, -1));
-	if (restIdx.x == m_sizeX - 1)
-		addedAnyCubeToQueue |= queueMarchingCube(cubeIdx + int3(1, 0, 0));
-	if (restIdx.y == m_sizeY - 1)
-		addedAnyCubeToQueue |= queueMarchingCube(cubeIdx + int3(0, 1, 0));
-	if (restIdx.z == m_sizeZ - 1)
-		addedAnyCubeToQueue |= queueMarchingCube(cubeIdx + int3(0, 0, 1));
+	bool isAtEdge = (restIdx.x == 0 || restIdx.y == 0 || restIdx.z == 0 || 
+					 restIdx.x == dataStride.x - 1 || restIdx.y == dataStride.y - 1 || restIdx.z == dataStride.z - 1);
+	if (isAtEdge) {
+		// add adjacent cubes
+		for (int ix = 0; ix < 3; ix++)
+		{
+			for (int iy = 0; iy < 3; iy++)
+			{
+				for (int iz = 0; iz < 3; iz++)
+				{
+					int3 sampleIdx = int3(pixelIdx.x + ix - 1, pixelIdx.y + iy - 1, pixelIdx.z + iz - 1);
+					int3 cubeIdx = sampleIdx / dataStride;
+					addedAnyCubeToQueue |= queueMarchingCube(cubeIdx);
+				}
+			}
+		}
+	}
 
 	return addedAnyCubeToQueue;
 }
@@ -382,7 +387,7 @@ void MarchingCubeHandler::_update(double dt)
 	{
 	case MarchingCubeHandler::Scan_Inactive:
 		m_scannerCooldown = Clamp<float>(m_scannerCooldown - (float)dt, 0, m_scannerMaxCooldown);
-		if (Controls::controlDown(Controls::ControlFunction::SCAN) && !m_waitForCooldown)
+		if (Controls::controlDown(Controls::ControlFunction::SCANNER) && !m_waitForCooldown)
 		{
 			m_scanningState = Scan_Active;
 			// On Activation
@@ -397,7 +402,7 @@ void MarchingCubeHandler::_update(double dt)
 		if (!m_scannerUnlimitedCooldown)
 			m_scannerCooldown = Clamp<float>(m_scannerCooldown + (float)dt, 0, m_scannerMaxCooldown);
 		m_scannerActivationTimer = Clamp<float>(m_scannerActivationTimer + (float)dt, 0, m_scannerMinimumActivationTime);
-		if ((!Controls::controlDown(Controls::ControlFunction::SCAN) && m_scannerActivationTimer == m_scannerMinimumActivationTime) || m_waitForCooldown)
+		if ((!Controls::controlDown(Controls::ControlFunction::SCANNER) && m_scannerActivationTimer == m_scannerMinimumActivationTime) || m_waitForCooldown)
 		{
 			m_scanningState = Scan_Fade;
 			// On Fade

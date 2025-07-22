@@ -1,5 +1,6 @@
 #pragma once
 #include "StateItem.h"
+#include "StateStack.h"
 #include "MenuState.h"
 #include "SceneManager.h"
 #include "_UIWidgets.h"
@@ -21,6 +22,7 @@
 #include "JetpackUI.h"
 #include "ScannerUI.h"
 #include "LoadoutQuickViewUI.h"
+#include "Tutorial/Tutorial.h"
 
 class PlayState : public StateItem, public EventListener
 {
@@ -44,9 +46,16 @@ private:
 	std::unique_ptr<PlayerInformation> m_playerInformationUI;
 	std::unique_ptr<Killfeed> m_killfeed;
 
+	StateStack m_pauseStateStack = StateStack("PauseStates");
 	std::shared_ptr<PauseMenu> m_pauseMenu;
 	bool m_inPauseMenu = false;
 	bool m_renderHud = true;
+
+	//Victory and defeat text
+	bool m_gameWon = false;
+	float m_postMatchDelayTimer = 0.f;
+	std::shared_ptr<CustomText> m_victoryText;
+	std::shared_ptr<CustomText> m_defeatText;
 
 	// Pop up text for powerup pick up
 	const float m_powerupPickUpPopupDuration = 2.f;
@@ -80,7 +89,7 @@ private:
 		void draw(const D2D1::Matrix3x2F& transform) override {}
 	public:
 		void init(std::wstring svgIcon, Controls::ControlFunction function) {
-			static std::shared_ptr<TextFormat> textControlsFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+			static std::shared_ptr<TextFormat> textControlsFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
 			textControlsFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 
 			const float2 widgetSize(50.f, 50.f);
@@ -178,10 +187,6 @@ private:
 
 	std::vector<TeamEntry> m_scoreBoard;
 
-	bool m_gameWon = false;
-	float m_postMatchDelayTimer = 0.f;
-	std::unique_ptr<Text> m_gameWonText;
-
 	void onEvent(const Event* e) override;
 
 	void drawLoadingScreen();
@@ -190,6 +195,10 @@ private:
 
 	bool m_matchLogged = false;
 	void logMatchInfo(ServerToClient::ScoreBoardEntry playerResults);
+
+	// Tutorial stuff
+	bool m_isTutorial = false;
+	Tutorial m_tutorial;
 
 public:
 	PlayState();

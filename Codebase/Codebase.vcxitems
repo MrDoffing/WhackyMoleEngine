@@ -18,6 +18,11 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\I_LobbyMatch.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\I_Matchmaking.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_Group.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\CustomText.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Entities\DepositStationSpotlight.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_Tutorial.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\Tutorial\Tutorial.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\PopUp\ConfirmationPopup.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\GameInformation.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\MatchmakingManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\LobbyV2UIState.h" />
@@ -187,6 +192,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\LoadoutQuickViewUI.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\PowerupSlots.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\ScannerUI.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Localization.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\ShapeLibrary\ShapeLib_Mineral.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\ShapeLibrary\ShapeLib_Utility.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\ShapeLibrary\_ShapeLib.h" />
@@ -234,7 +240,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Slider\Slider.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Images\SVGLoader.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\Text.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\PopUp\Tutorial.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\PopUp\Notification.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UIComponent.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\Format\TextFormat.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\UIGroup\UIGroup.h" />
@@ -346,9 +352,16 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Audio\SoundLab.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Audio\SoundInstance.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\TimeLimitUI.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\KeyController\KeyIcon.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Graphics\Text2D.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_Group.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\CustomText.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\DepositStationSpotlight.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\Tutorial\Tutorial.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\PopUp\ConfirmationPopup.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_Tutorial.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\GameInformation.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\MatchmakingManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\LobbyV2UIState.cpp" />
@@ -500,6 +513,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\LoadoutQuickViewUI.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\PowerupSlots.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\ScannerUI.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Localization.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\ShapeLibrary\ShapeLib_Utility.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\Color.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\DynamicBrush.cpp" />
@@ -543,7 +557,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Slider\Slider.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Images\SVGLoader.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\Text.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\PopUp\Tutorial.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\PopUp\Notification.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UIComponent.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\Format\TextFormat.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\UIGroup\UIGroup.cpp" />
@@ -677,8 +691,11 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Audio\SoundLab.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Audio\SoundInstance.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\TimeLimitUI.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\KeyController\KeyIcon.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\Graphics\Text2D.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)JsonCpp\src\lib_json\json_valueiterator.inl" />
+    <None Include="$(MSBuildThisFileDirectory)Source\Utility\SplitString.h" />
   </ItemGroup>
 </Project>

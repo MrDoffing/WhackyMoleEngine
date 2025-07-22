@@ -100,3 +100,18 @@ struct BotKnockBackEvent : TypedEvent<BotKnockBackEvent>
 	ClientID botID = CLIENT_ID_NULL;
 	float3 knockback;
 };
+
+struct HitMineralEvent : TypedEvent<HitMineralEvent>
+{
+	
+};
+
+struct TutorialStationEvent : TypedEvent<TutorialStationEvent>
+{
+
+};
+
+struct LobbyCountdownStartedEvent : TypedEvent<LobbyCountdownStartedEvent>
+{
+
+};

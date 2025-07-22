@@ -9,6 +9,8 @@
 
 static const std::string c_filePathJson = "playerSettings.json";
 
+Settings Settings::m_this;
+
 int getSsaoSetting()
 {
 	if (Graphics::getInstance()->getSSAOquality() == L"OFF")
@@ -29,6 +31,15 @@ void getControlSettingJson(const Json::Value node, Controls::ControlFunction fun
 	Controls::reMapControl(function, DirectX::Keyboard::Keys(node.get("key", -1).asInt()));
 	Controls::reMapControl(function, IO::MouseButton(node.get("mouse", -1).asInt()));
 	Controls::reMapControl(function, GamePadButton(node.get("gamepad", -1).asInt()));
+}
+
+Settings::Settings()
+{
+}
+
+Settings* Settings::getInstance()
+{
+	return &m_this;
 }
 
 void Settings::loadAllSettingsJson()
@@ -62,7 +73,7 @@ void Settings::loadAllSettingsJson()
 	if (node_graphics)
 	{
 		auto graphics = Graphics::getInstance();
-		graphics->setFov(node_graphics.get("fov", 72.f).asFloat());
+		graphics->setFov(node_graphics.get("fov", 72.f).asFloat(), 2);
 		graphics->setFxaaEnabled(node_graphics.get("fxaa", true).asBool());
 		graphics->setVsyncEnabled(node_graphics.get("vsync", false).asBool());
 		graphics->setBloomEnabled(node_graphics.get("bloom", true).asBool());
@@ -123,13 +134,20 @@ void Settings::loadAllSettingsJson()
 	if (node_keyBinds)
 	{
 		getControlSettingJson(node_keyBinds["jump"], Controls::JUMP);
-		getControlSettingJson(node_keyBinds["grapple"], Controls::GRAPPLE);
-		getControlSettingJson(node_keyBinds["secondary"], Controls::SECONDARY);
+		getControlSettingJson(node_keyBinds["grapple"], Controls::MOVEMENT);
+		getControlSettingJson(node_keyBinds["secondary"], Controls::PRIMARY_SPECIAL);
 		getControlSettingJson(node_keyBinds["primary"], Controls::PRIMARY);
-		getControlSettingJson(node_keyBinds["scan"], Controls::SCAN);
+		getControlSettingJson(node_keyBinds["scan"], Controls::SCANNER);
 		getControlSettingJson(node_keyBinds["interact"], Controls::INTERACT);
 		getControlSettingJson(node_keyBinds["scoreboard"], Controls::SCOREBOARD);
-		getControlSettingJson(node_keyBinds["activatePowerup"], Controls::ACTIVATEPOWERUP);
+		getControlSettingJson(node_keyBinds["activatePowerup"], Controls::ACTIVATE_POWER_UP);
+	}
+
+	const Json::Value& node_misc = node_root["misc"];
+	if (node_misc)
+	{
+		m_this.m_showTutorialPrompt = node_misc.get("showTutorialPrompt", true).asBool();
+		m_this.m_showFeedbackPrompt = node_misc.get("showFeedbackPrompt", false).asBool();
 	}
 }
 
@@ -165,7 +183,7 @@ void Settings::saveAllSettingsJson()
 	node_controlls["vibrationIntensity"] = GP::getInstance()->getVibrationIntensity();
 
 	Json::Value& node_graphics = node_root["graphics"];
-	node_graphics["fov"] = Graphics::getInstance()->getActiveCamera().projectionProperties().m_fieldOfView * 180.0f / 3.14159f;
+	node_graphics["fov"] = Graphics::getInstance()->getCamera(2).projectionProperties().m_fieldOfView * 180.0f / 3.14159f;
 	node_graphics["fxaa"] = Graphics::getInstance()->getFxaaEnabled();
 	node_graphics["vsync"] = Graphics::getInstance()->getVsyncEnabled();
 	node_graphics["bloom"] = Graphics::getInstance()->getBloomEnabled();
@@ -178,13 +196,38 @@ void Settings::saveAllSettingsJson()
 
 	Json::Value& node_keybinds = node_root["keybinds"];
 	node_keybinds["jump"] = makeKeybind(Controls::JUMP);
-	node_keybinds["grapple"] = makeKeybind(Controls::GRAPPLE);
-	node_keybinds["secondary"] = makeKeybind(Controls::SECONDARY);
+	node_keybinds["grapple"] = makeKeybind(Controls::MOVEMENT);
+	node_keybinds["secondary"] = makeKeybind(Controls::PRIMARY_SPECIAL);
 	node_keybinds["primary"] = makeKeybind(Controls::PRIMARY);
-	node_keybinds["scan"] = makeKeybind(Controls::SCAN);
+	node_keybinds["scan"] = makeKeybind(Controls::SCANNER);
 	node_keybinds["interact"] = makeKeybind(Controls::INTERACT);
 	node_keybinds["scoreboard"] = makeKeybind(Controls::SCOREBOARD);
-	node_keybinds["activatePowerup"] = makeKeybind(Controls::ACTIVATEPOWERUP);
+	node_keybinds["activatePowerup"] = makeKeybind(Controls::ACTIVATE_POWER_UP);
+
+	Json::Value& node_misc = node_root["misc"];
+	node_misc["showTutorialPrompt"] = m_this.m_showTutorialPrompt;
+	node_misc["showFeedbackPrompt"] = m_this.m_showFeedbackPrompt;
+
 	file << node_root;
 	file.close();
+}
+
+bool Settings::getShowTutorialPrompt()
+{
+	return m_this.m_showTutorialPrompt;
+}
+
+void Settings::setShowTutorialPrompt(bool show)
+{
+	m_this.m_showTutorialPrompt = show;
+}
+
+bool Settings::getShowFeedbackPrompt()
+{
+	return m_this.m_showFeedbackPrompt;
+}
+
+void Settings::setShowFeedbackPrompt(bool show)
+{
+	m_this.m_showFeedbackPrompt = show;
 }

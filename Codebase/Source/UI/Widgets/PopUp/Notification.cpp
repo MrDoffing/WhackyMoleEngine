@@ -1,12 +1,12 @@
 #include "pch.h"
-#include "Tutorial.h"
+#include "Notification.h"
 
-void Tutorial::scale()
+void Notification::scale()
 {
 	// Will scale later
 }
 
-void Tutorial::update()
+void Notification::update()
 {
 	this->m_titleBackground = D2D1::RectF(
 		this->m_gridPosition.getAbsolutePosition().m_left,
@@ -34,7 +34,7 @@ void Tutorial::update()
 		this->m_background.bottom - this->m_padding);
 }
 
-void Tutorial::draw(const D2D1::Matrix3x2F& transform)
+void Notification::draw(const D2D1::Matrix3x2F& transform)
 {
 	this->setBrush(this->m_backgroundColor.m_color, this->m_backgroundColor.m_opacity);
 	Graphics2D::FillRectangle(this->m_background, this->m_brush.Get());
@@ -46,7 +46,7 @@ void Tutorial::draw(const D2D1::Matrix3x2F& transform)
 	this->m_text.render(transform);
 }
 
-Tutorial::Tutorial(GridPosition position, std::wstring title, std::wstring text, float secondsVisiable) noexcept
+Notification::Notification(GridPosition position, std::wstring title, std::wstring text, float secondsVisiable) noexcept
 {
 	std::shared_ptr<TextFormat> titleFormat = std::make_shared<TextFormat>(L"Luckiest Guy", 23.0f);
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Blogger Sans", 20.0f);
@@ -90,29 +90,29 @@ Tutorial::Tutorial(GridPosition position, std::wstring title, std::wstring text,
 	this->m_titleBackgroundColor = Color(0xfb6b1d, 1.0f);
 }
 
-void Tutorial::setTitleFormat(std::shared_ptr<TextFormat> textFormat)
+void Notification::setTitleFormat(std::shared_ptr<TextFormat> textFormat)
 {
 	this->m_title.setFormat(textFormat);
 }
 
-void Tutorial::setTextFormat(std::shared_ptr<TextFormat> textFormat)
+void Notification::setTextFormat(std::shared_ptr<TextFormat> textFormat)
 {
 	this->m_text.setFormat(textFormat);
 }
 
-void Tutorial::setText(std::wstring text)
+void Notification::setText(std::wstring text)
 {
 	this->m_text.setText(text);
 }
 
-void Tutorial::setTitle(std::wstring title)
+void Notification::setTitle(std::wstring title)
 {
 	this->m_title.setText(title);
 }
 
 // Function used for fading in and out of the widget
 // Currently the class does this, but it can also be done manually
-void Tutorial::setOpacity(float alpha)
+void Notification::setOpacity(float alpha)
 {
 	this->m_backgroundColor.m_opacity = alpha - 0.2f;
 	this->m_titleBackgroundColor.m_opacity = alpha;
@@ -121,14 +121,14 @@ void Tutorial::setOpacity(float alpha)
 }
 
 // Used if you want to reset the timer
-void Tutorial::setTimeVisiable(float seconds)
+void Notification::setTimeVisiable(float seconds)
 {
 	this->m_timeVisiable = seconds;
 	this->m_opacity = 1.0f;
 	this->setOpacity(this->m_opacity);
 }
 
-void Tutorial::setFade(bool willFade)
+void Notification::setFade(bool willFade)
 {
 	this->m_fade = willFade;
 	if (!this->m_fade)
@@ -138,7 +138,7 @@ void Tutorial::setFade(bool willFade)
 }
 
 // Need to be put in update to work
-void Tutorial::updateTimeVisiable(float dt)
+void Notification::updateTimeVisiable(float dt)
 {
 	if (this->m_fade) 
 	{

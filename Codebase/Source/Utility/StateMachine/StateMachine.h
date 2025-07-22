@@ -1,30 +1,32 @@
 #pragma once
-
+#include <bitset>
 
 class StateMachineGroup {
 private:
-	UINT64 m_bits;
+	static constexpr int c_maxNrOfBits{ 64 };
+	using Bits = std::bitset<c_maxNrOfBits>;
+
+	Bits m_bits;
+	Bits copy() const { return m_bits; }
 public:
 	StateMachineGroup() : m_bits(0) {}
 	StateMachineGroup(UINT64 bits) : m_bits(bits) {}
-	StateMachineGroup operator+(UINT64 bit) { return StateMachineGroup(m_bits + ((UINT64)1 << bit)); }
-	StateMachineGroup operator+(StateMachineGroup group) { return StateMachineGroup(m_bits + group.m_bits); }
-	StateMachineGroup operator-(UINT64 bit) { return StateMachineGroup(m_bits - ((UINT64)1 << bit)); }
-	StateMachineGroup operator-(StateMachineGroup group) { return StateMachineGroup(m_bits - group.m_bits); }
-	StateMachineGroup& operator+=(UINT64 bit) { m_bits += ((UINT64)1 << bit); return *this; }
-	StateMachineGroup& operator+=(StateMachineGroup group) { m_bits += group.m_bits; return *this; }
-	StateMachineGroup& operator-=(UINT64 bit) { m_bits -= ((UINT64)1 << bit); return *this; }
-	StateMachineGroup& operator-=(StateMachineGroup group) { m_bits -= group.m_bits; return *this; }
-	bool operator[](UINT64 bit) { return (m_bits >> bit) & (UINT64)1; }
+	StateMachineGroup(Bits bits) : m_bits(bits) {}
+	StateMachineGroup operator+(UINT64 bit) const { return { copy().set(bit) }; }
+	StateMachineGroup operator+(StateMachineGroup group) const { return { m_bits | group.m_bits }; }
+	StateMachineGroup operator-(UINT64 bit) const { return { copy().reset(bit) }; }
+	StateMachineGroup operator-(StateMachineGroup group) const { return { m_bits & ~group.m_bits }; }
+	StateMachineGroup& operator+=(UINT64 bit) { m_bits.set(bit); return *this; }
+	StateMachineGroup& operator+=(StateMachineGroup group) { m_bits |= group.m_bits; return *this; }
+	StateMachineGroup& operator-=(UINT64 bit) { m_bits.reset(bit); return *this; }
+	StateMachineGroup& operator-=(StateMachineGroup group) { m_bits &= ~group.m_bits; return *this; }
+	bool operator[](UINT64 bit) const { return m_bits[bit]; }
+
 	void for_each_true(std::function<void(UINT64 bit)> func) const {
-		UINT64 bits = m_bits;
-		UINT64 idx = 0;
-		while (bits != 0)
+		for (int i = 0; i < m_bits.size(); ++i)
 		{
-			if (bits & (UINT64)1) // if first bit true
-				func(idx);
-			bits = (bits >> (UINT64)1);
-			idx++;
+			if (m_bits[i])
+				func(i);
 		}
 	}
 };

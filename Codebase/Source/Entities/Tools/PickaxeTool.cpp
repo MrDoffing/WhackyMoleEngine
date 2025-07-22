@@ -4,6 +4,7 @@
 #include "Controls.h"
 #include "UIEvents.h"
 #include "BoomerangPickaxe.h"
+#include "Localization.h"
 
 void PickaxeTool::_draw(const float4x4& matrix)
 {
@@ -30,6 +31,9 @@ void PickaxeTool::_update(double dt)
 	// update animation
 	float preAnimationTime = m_animation.getAnimationTime();
 	m_animation.update(dt);
+
+	// Update throw cooldown
+	m_throwedCooldownTimer = max(m_throwedCooldownTimer - (float)dt, 0.f);
 
 	// update state
 	switch (m_state)
@@ -62,18 +66,16 @@ void PickaxeTool::_update(double dt)
 		break;
 	}
 	case State::Throwing_Begin: {
-		if (!m_animation.isOngoing()) {
-			setState(State::Throwing_Active);
-			// spawn boomerang
-			std::shared_ptr<GameObject> gobj = getScene()->createNetworkGameObject(Scene::NOT_BoomerangPickaxe);
-			BoomerangPickaxe* obj = static_cast<BoomerangPickaxe*>(gobj.get());
-			float3 dir = float3::Transform(float3(0, 0, 1), float4x4::CreateFromQuaternion(getRotation()));
-			float3 color = (getScene() ? getScene()->getPlayer().getPlayerState()->getData().teamColor : float3::One);
-			obj->init(getPosition(), dir, color, Network::getInstance()->getClientId());
-			m_throwedPickaxe = obj->getID();
+		setState(State::Throwing_Active);
+		// spawn boomerang
+		std::shared_ptr<GameObject> gobj = getScene()->createNetworkGameObject(Scene::NOT_BoomerangPickaxe);
+		BoomerangPickaxe* obj = static_cast<BoomerangPickaxe*>(gobj.get());
+		float3 dir = float3::Transform(float3(0, 0, 1), float4x4::CreateFromQuaternion(getRotation()));
+		float3 color = (getScene() ? getScene()->getPlayer().getPlayerState()->getData().teamColor : float3::One);
+		obj->init(getPosition(), dir, color, Network::getInstance()->getClientId());
+		m_throwedPickaxe = obj->getID();
 
-			getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::AnimationType::Dig, 2.f, RightArmAnimMode::Single);
-		}
+		getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::AnimationType::Dig, 2.f, RightArmAnimMode::Single);
 		break;
 	}
 	case State::Throwing_Active: {
@@ -84,12 +86,6 @@ void PickaxeTool::_update(double dt)
 			}
 		}
 		if (m_throwedPickaxe == INSTANCE_ID_NULL) {
-			setState(State::Throwing_End);
-		}
-		break;
-	}
-	case State::Throwing_End: {
-		if (!m_animation.isOngoing()) {
 			setState(State::Idle);
 		}
 		break;
@@ -111,8 +107,6 @@ PickaxeTool::AnimationId PickaxeTool::getAnimationIdFromState(State state) const
 		return AnimationId::Throw;
 	case State::Throwing_Active:
 		return AnimationId::Idle;
-	case State::Throwing_End:
-		return AnimationId::Catch;
 		break;
 	}
 	return AnimationId::Idle;
@@ -139,9 +133,7 @@ void PickaxeTool::onUnequipped()
 {
 	m_digActionPressed = false;
 	// Note: To remove exploitation of reseting throw cooldown, tool isnt reset for specific cases.
-	bool isThrowingState = (
-		m_state == State::Throwing_Active ||
-		m_state == State::Throwing_End);
+	bool isThrowingState = (m_state == State::Throwing_Active);
 	if (!isThrowingState)
 		setState(State::Idle);
 }
@@ -155,8 +147,10 @@ void PickaxeTool::updateInteraction(double dt)
 {
 	if (m_state == State::Idle || m_state == State::Digging) {
 		m_digActionPressed = (Controls::controlDown(Controls::PRIMARY) && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE);
-		if (Controls::controlDown(Controls::SECONDARY)) {
+		const bool isReadyToThrow = m_throwedCooldownTimer <= 0.f;
+		if (Controls::controlDown(Controls::PRIMARY_SPECIAL) && isReadyToThrow) {
 			setState(State::Throwing_Begin);
+			m_throwedCooldownTimer = THROWED_PICKAXE_COOLDOWN;
 		}
 	}
 }
@@ -178,18 +172,18 @@ void PickaxeTool::onInitilization()
 	// update loadout quick view with info
 	SupplyLoadoutQuickViewEvent event;
 	event.toolType = SupplyLoadoutQuickViewEvent::MeleeTool;
-	event.toolName = L"Pickaxe";
+	event.toolName = Localization::getWString(L"ui.tools.pickaxe");
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
 		L"pickaxe.svg",
-			L"Swing",
+			Localization::getWString(L"ui.tools.controls.pickaxe.swing"),
 			(int)Controls::ControlFunction::PRIMARY,
-			L"Close-range melee weapon."
+			Localization::getWString(L"ui.tools.controls.pickaxe.swing_desc")
 	});
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
 		L"pickaxe.svg",
-			L"Throw",
-			(int)Controls::ControlFunction::SECONDARY,
-			L"Throw weapon like a boomerang."
+			Localization::getWString(L"ui.tools.controls.pickaxe.throw"),
+			(int)Controls::ControlFunction::PRIMARY_SPECIAL,
+			Localization::getWString(L"ui.tools.controls.pickaxe.throw_desc")
 	});
 	event.dispatch();
 }

@@ -2,6 +2,7 @@
 #include "ShovelTool.h"
 #include "Scene.h"
 #include "Controls.h"
+#include "Localization.h"
 
 void ShovelTool::_draw(const float4x4& matrix)
 {
@@ -142,12 +143,12 @@ void ShovelTool::onInitilization()
 	// update loadout quick view with info
 	SupplyLoadoutQuickViewEvent event;
 	event.toolType = SupplyLoadoutQuickViewEvent::MeleeTool;
-	event.toolName = L"Shovel Tool";
+	event.toolName = Localization::getWString(L"ui.tools.shovel");
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
-		L"pickaxe.svg",
-			L"Swing",
+		L"shovel.svg",
+			Localization::getWString(L"ui.tools.controls.shovel.dig"),
 			(int)Controls::ControlFunction::PRIMARY,
-			L"Close-range melee weapon."
+			Localization::getWString(L"ui.tools.controls.shovel.dig_desc")
 	});
 	event.dispatch();
 }

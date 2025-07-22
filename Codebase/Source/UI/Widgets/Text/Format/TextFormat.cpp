@@ -2,11 +2,12 @@
 #include "TextFormat.h"
 #include "graphics.h"
 #include "FontLoader.h"
+#include "Text2D.h"
 
 
 void TextFormat::createFormat()
 {
-	HRESULT check = FontLoader::getInstance()->getTextFactory()->CreateTextFormat(
+	HRESULT check = Text2D::CreateTextFormat(
 		this->m_fontName.c_str(),
 		FontLoader::getInstance()->getFontCollection(),
 		this->m_fontWeight,
@@ -72,6 +73,16 @@ void TextFormat::setFontSize(float size)
 	m_size = size;
 	this->m_currentSize = m_size;
 	createFormat();
+}
+
+std::wstring TextFormat::getFontName() const
+{
+	return m_fontName;
+}
+
+float TextFormat::getFontSize() const
+{
+	return m_size;
 }
 
 void TextFormat::scaleFont(float percentage)

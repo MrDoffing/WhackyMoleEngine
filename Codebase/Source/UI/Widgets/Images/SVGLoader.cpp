@@ -6,7 +6,7 @@ HRESULT SVGLoader::createBitMapFactory()
 	HRESULT hr = CoCreateInstance(CLSID_WICImagingFactory, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(m_bitMapFactory.ReleaseAndGetAddressOf()));
 	if (FAILED(hr))
 	{
-		ErrorLogger::logError("(SVGLoader::loadSVG) Failed creating the bitMapFactory!", hr);
+		ErrorLogger::logError("(SVGLoader::createBitMapFactory) Failed creating the bitMapFactory!", hr);
 	}
 	return hr;
 }
@@ -16,14 +16,14 @@ HRESULT SVGLoader::createStream(std::wstring filePath)
 	HRESULT hr = m_bitMapFactory->CreateStream(m_stream.ReleaseAndGetAddressOf());
 	if (FAILED(hr))
 	{
-		ErrorLogger::logError("(SVGLoader::loadSVG) Failed creating an svg document!", hr);
+		ErrorLogger::logError("(SVGLoader::createStream) Failed creating a Stream!", hr);
 	}
 	else
 	{
 		hr = m_stream->InitializeFromFilename(filePath.c_str(), GENERIC_READ);
 		if (FAILED(hr))
 		{
-			ErrorLogger::logError("(SVGLoader::loadSVG) Failed creating an svg document!", hr);
+			ErrorLogger::logError("(SVGLoader::createStream) failed Initialize from filename!", hr);
 		}
 	}
 	return hr;
@@ -49,7 +49,7 @@ HRESULT SVGLoader::createSVGdocument()
 
 	if (FAILED(check))
 	{
-		ErrorLogger::logError("(SVGLoader::loadSVG) Failed creating an svg document!", check);
+		ErrorLogger::logError("(SVGLoader::createSVGdocument) Failed creating an svg document!", check);
 	}
 	return check;
 }
@@ -110,7 +110,7 @@ void SVGLoader::setOpacity(float alpha)
 void SVGLoader::load(std::wstring imageFile)
 {
 	std::wstring filePath = getSVGFilePath(imageFile);
-	if (m_file == filePath)
+	if (m_file == imageFile)
 		return; // already loaded
 	if (imageFile == L"")
 		return; // invalid file

@@ -19,6 +19,11 @@ private:
 	std::shared_ptr<SVGLoader> m_explosionIcon;
 	std::shared_ptr<SVGLoader> m_explosionMiniIcon;
 
+	std::shared_ptr<keyIcon> m_weaponSwitch;
+	std::shared_ptr<keyIcon> m_movementAbility;
+	std::shared_ptr<keyIcon> m_weaponAbility;
+	std::shared_ptr<keyIcon> m_scannerAbility;
+
 	const float2 m_backgroundSize = float2(488.6f, 177.3f);
 	const float2 m_miniBackgroundSize = float2(86.6f, 86.0f);
 
@@ -45,7 +50,7 @@ private:
 	const float m_explosionAnimationDuration = 1.f;
 	float m_explosionAnimationTimer = 0.f;
 
-	const float m_fontSize = 64.0f;
+	const float m_fontSize = 54.0f;
 	const float m_textPadding = 40.0f;
 	const float2 m_bombExplosionSize = float2(103.7f, 138.0f);
 

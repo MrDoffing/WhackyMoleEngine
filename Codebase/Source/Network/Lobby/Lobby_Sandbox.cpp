@@ -58,7 +58,7 @@ void Lobby_Sandbox::update(double dt)
 
 	} break;
 	case InGame: {
-
+		
 	} break;
 	}
 }

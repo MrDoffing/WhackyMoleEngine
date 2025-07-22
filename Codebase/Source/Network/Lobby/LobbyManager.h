@@ -9,6 +9,7 @@ enum class LobbyMatchType {
 	None,
 	Sandbox,
 	Online,
+	Tutorial,
 	LENGTH
 };
 static std::string LobbyMatchTypeToString(LobbyMatchType type) {
@@ -92,6 +93,8 @@ public:
 	void createMatchLobby(const LobbyCreationInfo& lobbyCreationInfo);
 	// Create lobby (sandbox)
 	void createLobby_Sandbox();
+	// Create lobby (tutorial)
+	void createLobby_Tutorial();
 
 	void inviteToMatchLobby();
 	void inviteToMatchLobby(CSteamID steamIdInvitee);

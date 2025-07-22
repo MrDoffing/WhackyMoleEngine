@@ -21,6 +21,17 @@ enum GamePadButton {
 	EMPTY
 };
 
+enum class ConsoleType {
+	MOUSE,
+	KEYBOARD,
+	XBOX,
+	PLAYSTATION,
+	SWITCH,
+	NR_OF_CONSOLES,
+	DYNAMIC,
+	EMPTY,
+};
+
 enum ControllerType {
 	XBOX,
 	DS4,

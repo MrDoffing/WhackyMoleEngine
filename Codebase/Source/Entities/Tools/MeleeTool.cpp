@@ -98,6 +98,9 @@ bool MeleeTool::handleSweep(GameObject* gobj, bool onlyCheck)
 			// Plat hit sound
 			m_sound_hit_hard.setPosition(getPosition());
 			m_sound_hit_hard.play();
+			//Hit mineral event
+			HitMineralEvent event;
+			event.dispatch();
 
 			GP::getInstance()->startMineralVibration();
 		}
@@ -211,11 +214,11 @@ bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
 
 bool MeleeTool::raycastForHitables(bool onlyCheck)
 {
-	Camera& camera = Graphics::getInstance()->getCamera(0);
+	Camera& camera = Graphics::getInstance()->getActiveCamera();
 	float3 pos = camera.getPosition();
 	float3 dir = camera.getForward();
 
-	float distance = 0.84f;
+	float distance = 1.84f;
 	float3 intersectionPos;
 	float3 intersectionNorm;
 

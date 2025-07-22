@@ -210,7 +210,7 @@ void Button::setGamepadDown(bool gpDown)
 	}
 }
 
-void Button::setGamepadHover(bool gpHover)
+void Button::setHover(bool gpHover)
 {
 	m_gamepadHover = gpHover;
 	if (gpHover)

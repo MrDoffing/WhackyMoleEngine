@@ -11,6 +11,7 @@ private:
 
 	RelativePosition m_relativePosition;
 	AbsolutePosition m_currentPosition;
+	float2 m_origin;
 
 	// Only used when scaling a widget
 	AbsolutePosition m_originalPosition;
@@ -40,6 +41,7 @@ public:
 
 	AbsolutePosition getAbsolutePosition();
 	RelativePosition getRelativePosition();
+	float2 getOrigin();
 	GRID_POSITION_TYPE getGridPositionType();
 
 	void setAdjustable(bool adjustable);

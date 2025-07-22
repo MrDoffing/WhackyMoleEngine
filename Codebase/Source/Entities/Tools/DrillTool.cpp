@@ -2,6 +2,7 @@
 #include "DrillTool.h"
 #include "Scene.h"
 #include "Controls.h"
+#include "Localization.h"
 
 void DrillTool::_draw(const float4x4& matrix)
 {
@@ -182,12 +183,12 @@ void DrillTool::onInitilization()
 	// update loadout quick view with info
 	SupplyLoadoutQuickViewEvent event;
 	event.toolType = SupplyLoadoutQuickViewEvent::MeleeTool;
-	event.toolName = L"Drill";
+	event.toolName = Localization::getWString(L"ui.tools.drill");
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
 		L"pickaxe.svg",
-			L"Excavate",
+			Localization::getWString(L"ui.tools.controls.drill.excavate"),
 			(int)Controls::ControlFunction::PRIMARY,
-			L"Close-range melee weapon."
+			Localization::getWString(L"ui.tools.controls.drill.excavate_desc")
 	});
 	event.dispatch();
 }

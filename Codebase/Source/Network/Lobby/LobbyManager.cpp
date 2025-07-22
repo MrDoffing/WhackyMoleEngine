@@ -5,6 +5,7 @@
 #include "Lobby_Sandbox.h"
 #include "Lobby_Online.h"
 #include "Lobby_Group.h"
+#include "Lobby_Tutorial.h"
 
 #include <isteamutils.h>
 
@@ -350,6 +351,22 @@ LobbyGroupInfo LobbyManager::getGroupInfo() const
 	return m_lobbyGroup->getGroupInfo();
 }
 
+void LobbyManager::createLobby_Tutorial()
+{
+	if (m_type != LobbyType::None)
+		leaveLobby(); // leave if already in lobby
+
+	LobbyCreationInfo lobbyCreationInfo;
+	lobbyCreationInfo.gamemode = GameModeType::FFA8P;
+	lobbyCreationInfo.isCustom = false;
+	lobbyCreationInfo.isPrivate = true;
+	lobbyCreationInfo.name = L"Tutorial";
+	lobbyCreationInfo.playerCapacity = 1;
+
+	m_type = LobbyType::Tutorial;
+	getActive().createLobby(lobbyCreationInfo);
+}
+
 void LobbyManager::update(double dt)
 {
 	getActive().update(dt);
@@ -529,6 +546,9 @@ LobbyManager::LobbyManager() : m_matchmakingManager(this)
 		case LobbyMatchType::Online:
 			m_lobbyTypes[i] = std::make_unique<Lobby_Online>();
 			m_lobbyOnline = static_cast<Lobby_Online*>(m_lobbyTypes[i].get());
+			break;
+		case LobbyType::Tutorial:
+			m_lobbyTypes[i] = std::make_unique<Lobby_Tutorial>();
 			break;
 		default:
 			m_lobbyTypes[i] = std::make_unique<Lobby_None>();

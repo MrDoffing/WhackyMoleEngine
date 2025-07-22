@@ -2,6 +2,7 @@
 #include "UIComponent.h"
 #include "UIGroup.h"
 #include "UIShape.h"
+#include "Sound.h"
 #include "Text.h"
 
 class UIButton : public UIComponent
@@ -17,9 +18,12 @@ private:
 
 	float m_shadowOffset = 5.f;
 
+	float m_outlineThickness = 9.f;
+
 	Color m_frontColor = Color(float3(0.5f), 1.f);
 	Color m_shadowColor = Color(float3::Zero, 1.f);
-	Color m_textColor = Color(float3::One, 1.f);
+	Color m_textColor = Color(0xffffff, 1.f);
+	Color m_OutlineColor = Color(0xffffff, 1.0f);
 
 	std::wstring m_text;
 	std::shared_ptr<TextFormat> m_textFormat;
@@ -28,10 +32,16 @@ private:
 	std::shared_ptr<UIShape> m_hitbox;
 	std::shared_ptr<UIShape> m_front;
 	std::shared_ptr<Text> m_textUI;
+	bool m_hover = false;
 	bool m_pressed = false;
 	Color m_interpolatedFrontColor;
+	Color m_interpolatedOutlineColor;
 
 	bool m_playingPressAnimation = false;
+
+	// Sound
+	static std::unique_ptr<Sound> m_hoverSound;
+	static std::unique_ptr<Sound> m_clickSound;
 
 private:
 	void draw(const D2D1::Matrix3x2F& transform) override {};
@@ -39,6 +49,7 @@ private:
 public:
 
 	bool checkMouseIntersection() override;
+	bool checkPlayingAnimation();
 
 	void setEdgeIndentation(float indentTopLeft, float indentTopRight, float indentBottomLeft, float indentBottomRight);
 	void setEdgeRoundess(float radius = 5.f, size_t quality = 8);
@@ -46,6 +57,7 @@ public:
 	void setText(std::shared_ptr<TextFormat> textFormat, std::wstring text);
 	void updateText(std::wstring text);
 	void setColor(Color front, Color shadow, Color text = Color(float3::One, 1.f));
+	void setOutlineThickness(float thickness);
 
 	void init();
 
@@ -53,6 +65,9 @@ public:
 
 	void setPressed(bool state);
 	bool isPressed() const;
+
+	void setHover(bool state);
+	bool isHovered() const;
 
 	UIButton(GridPosition position = GridPosition());
 };

@@ -94,13 +94,13 @@
 #include <windowsx.h>
 
 // Don't think we will need the effects so for now they are like this
-//#include <d2d1effectauthor.h>
-//#include <d2d1effectauthor_1.h>
+#include <d2d1effectauthor.h>
+#include <d2d1effectauthor_1.h>
 //#include <d2d1effecthelpers.h>
 //#include <d2d1effecthelpers.hlsli>
-//#include <d2d1effects.h>
-//#include <d2d1effects_1.h>
-//#include <d2d1effects_2.h>
+#include <d2d1effects.h>
+#include <d2d1effects_1.h>
+#include <d2d1effects_2.h>
 //#include <dcommon.h>
 
 

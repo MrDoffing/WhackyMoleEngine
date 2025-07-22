@@ -101,6 +101,8 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	{
 		create2DRenderTarget(m_swapChain.Get());
 	}
+	// create resources for 2D Text rendering
+	createDirectWriteContext();
 
 	// set viewport
 	m_swapChain->GetDesc1(&scd);
@@ -869,10 +871,17 @@ ID2D1DeviceContext6* Graphics::get2DdeviceContext()
 	return getInstance()->m_2DdeviceContext.Get();
 }
 
+IDWriteFactory5* Graphics::getDirectWriteFactory()
+{
+	if (getInstance()->m_DCLocked == false)
+		ErrorLogger::logWarning("(Graphics::getDirectWriteFactory) Write Factory isn't mutex locked! (Not thread safe)");
+	return getInstance()->m_WriteFactory.Get();
+}
+
 ID2D1Factory* Graphics::get2Dfactory()
 {
 	if (getInstance()->m_DCLocked == false)
-		ErrorLogger::logWarning("(Graphics::get2Dfactory) Factory isn't mutex locked! (Not thread safe)");
+		ErrorLogger::logWarning("(Graphics::get2Dfactory) 2D Factory isn't mutex locked! (Not thread safe)");
 	return getInstance()->m_2Dfactory.Get();
 }
 
@@ -2462,6 +2471,14 @@ void Graphics::setFov(float value)
 		m_cameras[m_activeCamera].projectionProperties().m_aspectRatio,
 		m_cameras[m_activeCamera].projectionProperties().m_nearPlane,
 		m_cameras[m_activeCamera].projectionProperties().m_farPlane);
+}
+
+void Graphics::setFov(float value, size_t cameraID)
+{
+	m_cameras[cameraID].setProjection(value * 3.14159f / 180.0f,
+		m_cameras[cameraID].projectionProperties().m_aspectRatio,
+		m_cameras[cameraID].projectionProperties().m_nearPlane,
+		m_cameras[cameraID].projectionProperties().m_farPlane);
 }
 
 void Graphics::drawColoredRectangle(float2 uvBegin, float2 uvEnd, float4 color, bool additive)
@@ -4654,6 +4671,17 @@ HRESULT Graphics::createDirect2DContext()
 	}
 
 	return hr1;
+}
+
+HRESULT Graphics::createDirectWriteContext()
+{
+	HRESULT hr = DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory5), &m_WriteFactory);
+	if (FAILED(hr))
+	{
+		ErrorLogger::logError("(Graphics::createDirectWriteContext) Failed creating the DirectWrite factory!", hr);
+	}
+
+	return hr;
 }
 
 std::string Graphics::toString(DeferredResource dr)
