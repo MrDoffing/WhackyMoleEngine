@@ -36,12 +36,6 @@ public:
 
 private:
 
-	struct LobbyMetadata {
-		CLobbyID id;
-		bool joined = false;
-	};
-	std::vector<LobbyMetadata> m_lobbies;
-
 	/* Lobby */
 	std::string m_lobbyName;
 	LobbyState m_lobbyState = LobbyState::Setup;

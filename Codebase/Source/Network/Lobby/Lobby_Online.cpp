@@ -15,9 +15,6 @@ void Lobby_Online::OnLobbyCreated(LobbyCreated_t* pCallback, bool bIOFailure)
 	switch (pCallback->m_eResult)
 	{
 	case EResult::k_EResultOK: {
-		LobbyMetadata lmd;
-		lmd.id = lobbyId;
-		m_lobbies.push_back(lmd);
 		m_lobbyStatus = LobbyStatus::Partial;
 		m_lobbyId = lobbyId;
 		LOG_MESSAGE("Lobby created. LobbyId: " + std::to_string(pCallback->m_ulSteamIDLobby));
@@ -969,33 +966,6 @@ void Lobby_Online::leaveLobby()
 
 void Lobby_Online::update(double dt)
 {
-	if (ImGui::Begin("Lobbies")) {
-		if (ImGui::Button("Create Invisible")) {
-			SteamMatchmaking()->CreateLobby(ELobbyType::k_ELobbyTypeInvisible, 2);
-		}
-		if (ImGui::Button("Create Public")) {
-			SteamMatchmaking()->CreateLobby(ELobbyType::k_ELobbyTypePublic, 3);
-		}
-		if (ImGui::Button("Create FriendsOnly")) {
-			SteamMatchmaking()->CreateLobby(ELobbyType::k_ELobbyTypeFriendsOnly, 4);
-		}
-		for (size_t i = 0; i < m_lobbies.size(); i++)
-		{
-			const LobbyMetadata& lobbyData = m_lobbies[i];
-			if (ImGui::TreeNode(&lobbyData, "Lobby: %ull", lobbyData.id.ConvertToUint64())) {
-				if (ImGui::Button("Leave")) {
-					SteamMatchmaking()->LeaveLobby(lobbyData.id);
-					m_lobbies.erase(m_lobbies.begin() + i);
-					i--;
-				}
-				CSteamID cidOwner = SteamMatchmaking()->GetLobbyOwner(lobbyData.id);
-				ImGui::Text("Owner: %s", SteamFriends()->GetFriendPersonaName(cidOwner));
-				ImGui::TreePop();
-			}
-		}
-	}
-	ImGui::End();
-
 	if (isInLobby() && getStatus() == LobbyStatus::Healthy) {
 		updateLobbyMembers();
 
