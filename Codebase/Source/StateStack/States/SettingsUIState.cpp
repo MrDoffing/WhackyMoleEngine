@@ -570,7 +570,7 @@ void SettingsUIState::play()
 {
 	// For specific scenario when in lobby and returning from button remap state because countdown started.
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 	if (lobbyCom.getLobbyState() == LobbyState::Countdown)
 		m_leaveState = true;
 }

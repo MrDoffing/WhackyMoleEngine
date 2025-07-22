@@ -36,7 +36,7 @@ void CommonMenuFoundation::drawUI_background()
 {
 	// General solution to not draw menu background when in game, for example in settings. 
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 	if (lobbyCom.getLobbyState() != LobbyState::InGame)
 		m_background->render();
 }

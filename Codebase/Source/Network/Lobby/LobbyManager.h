@@ -18,6 +18,7 @@ static std::string LobbyMatchTypeToString(LobbyMatchType type) {
 	case LobbyMatchType::None: return "None";
 	case LobbyMatchType::Sandbox: return "Sandbox";
 	case LobbyMatchType::Online: return "Online";
+	case LobbyMatchType::Tutorial: return "Tutorial";
 	default: return "Unknown";
 	}
 }

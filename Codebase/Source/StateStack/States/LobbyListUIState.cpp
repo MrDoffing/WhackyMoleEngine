@@ -711,15 +711,6 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 				bodySection->addChild(m_lobbyCreation_name);
 				itemOffset += size.y;
 			}
-			itemOffset += itemPadding + 10;
-			{ // player capacity (doesnt hurt to have it)
-				float2 pos(150, 0);
-				float2 size(150 - 10 - 10, 30);
-				m_lobbyCreation_playerCapacity = std::make_shared<IntegerStepper>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), descriptiveTextFormat, Localization::getWString(L"ui.lobby.players"), (int)m_lobbyCreationInfo.playerCapacity, 1, MAX_PLAYER_COUNT, 150.f);
-				m_lobbyCreation_playerCapacity->setTranslation(10, itemOffset);
-				bodySection->addChild(m_lobbyCreation_playerCapacity);
-				itemOffset += size.y;
-			}
 			itemOffset += itemPadding;
 			{ // visibility (public, private) ? (Checkbox)
 				float2 pos(220, 0);

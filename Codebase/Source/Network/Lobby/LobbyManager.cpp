@@ -353,17 +353,16 @@ LobbyGroupInfo LobbyManager::getGroupInfo() const
 
 void LobbyManager::createLobby_Tutorial()
 {
-	if (m_type != LobbyType::None)
-		leaveLobby(); // leave if already in lobby
+	if (m_type != LobbyMatchType::None)
+		this->leaveMatchLobby(); // leave if already in lobby
 
 	LobbyCreationInfo lobbyCreationInfo;
 	lobbyCreationInfo.gamemode = GameModeType::FFA8P;
 	lobbyCreationInfo.isCustom = false;
 	lobbyCreationInfo.isPrivate = true;
 	lobbyCreationInfo.name = L"Tutorial";
-	lobbyCreationInfo.playerCapacity = 1;
 
-	m_type = LobbyType::Tutorial;
+	m_type = LobbyMatchType::Tutorial;
 	getActive().createLobby(lobbyCreationInfo);
 }
 
@@ -547,7 +546,7 @@ LobbyManager::LobbyManager() : m_matchmakingManager(this)
 			m_lobbyTypes[i] = std::make_unique<Lobby_Online>();
 			m_lobbyOnline = static_cast<Lobby_Online*>(m_lobbyTypes[i].get());
 			break;
-		case LobbyType::Tutorial:
+		case LobbyMatchType::Tutorial:
 			m_lobbyTypes[i] = std::make_unique<Lobby_Tutorial>();
 			break;
 		default:

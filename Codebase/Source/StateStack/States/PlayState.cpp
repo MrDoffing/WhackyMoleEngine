@@ -695,7 +695,7 @@ void PlayState::init()
 
 	// Tutorial init
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	if (lobbyManager.getType() == LobbyType::Tutorial)
+	if (lobbyManager.getType() == LobbyMatchType::Tutorial)
 	{
 		m_isTutorial = true;
 		m_tutorial.init();
@@ -1004,7 +1004,7 @@ void PlayState::update(double dt)
 				if (m_isTutorial)
 				{
 					pop_one(false);
-					lobbyManager.leaveLobby();
+					lobbyManager.leaveMatchLobby();
 					return;
 				}
 				else
@@ -1226,13 +1226,13 @@ void PlayState::drawUI()
 				std::wstring protocolText;
 				switch (lobbyManager.getType())
 				{
-				case LobbyType::Sandbox:
+				case LobbyMatchType::Sandbox:
 					protocolText = Localization::getWString(L"ui.game.sandbox");
 					break;
-				case LobbyType::Online:
+				case LobbyMatchType::Online:
 					protocolText = Localization::getWString(L"ui.game.online");
 					break;
-				case LobbyType::Tutorial:
+				case LobbyMatchType::Tutorial:
 					protocolText = L"Tutorial";
 					break;
 				default:
