@@ -331,7 +331,135 @@ float4 ColorRampConstantValue(float t, float4 colors[5], float stops[4])
     return colors[segment];
 }
 
+//****************************************************************************
+// COMMON NOISE TEXTURES
+//****************************************************************************
 
+//Support function
+float rand2dTo1d(float2 value, float2 dotDir = float2(12.9898, 78.233))
+{
+    float2 smallValue = sin(value);
+    float random = dot(smallValue, dotDir);
+    random = frac(sin(random) * 143758.5453);
+    return random;
+}
+
+//Support function
+float2 rand2dTo2d(float2 value)
+{
+    return float2(
+		rand2dTo1d(value, float2(12.989, 78.233)),
+		rand2dTo1d(value, float2(39.346, 11.135))
+	);
+}
+
+float rand3dTo1d(float3 value, float3 dotDir = float3(12.9898, 78.233, 37.719))
+{
+	//make value smaller to avoid artefacts
+    float3 smallValue = sin(value);
+	//get scalar value from 3d vector
+    float random = dot(smallValue, dotDir);
+	//make value more random by making it bigger and then taking the factional part
+    random = frac(sin(random) * 143758.5453);
+    return random;
+}
+
+float3 rand3dTo3d(float3 value)
+{
+    return float3(
+		rand3dTo1d(value, float3(12.989, 78.233, 37.719)),
+		rand3dTo1d(value, float3(39.346, 11.135, 83.155)),
+		rand3dTo1d(value, float3(73.156, 52.235, 09.151))
+	);
+}
+
+float voronoiNoise(float2 value)
+{
+    float2 baseCell = floor(value);
+
+    float minDistToCell = 10;
+    [unroll]
+    for (int x = -1; x <= 1; x++)
+    {
+        [unroll]
+        for (int y = -1; y <= 1; y++)
+        {
+            float2 cell = baseCell + float2(x, y);
+            float2 cellPosition = cell + rand2dTo2d(cell);
+            float2 toCell = cellPosition - value;
+            float distToCell = length(toCell);
+            if (distToCell < minDistToCell)
+            {
+                minDistToCell = distToCell;
+            }
+        }
+    }
+    return minDistToCell;
+}
+
+
+float3 voronoiNoise(float3 value)
+{
+    float3 baseCell = floor(value);
+
+    //first pass to find the closest cell
+    float minDistToCell = 10;
+    float3 toClosestCell;
+    float3 closestCell;
+    [unroll]
+    for (int x1 = -1; x1 <= 1; x1++)
+    {
+        [unroll]
+        for (int y1 = -1; y1 <= 1; y1++)
+        {
+            [unroll]
+            for (int z1 = -1; z1 <= 1; z1++)
+            {
+                float3 cell = baseCell + float3(x1, y1, z1);
+                float3 cellPosition = cell + rand3dTo3d(cell);
+                float3 toCell = cellPosition - value;
+                float distToCell = length(toCell);
+                if (distToCell < minDistToCell)
+                {
+                    minDistToCell = distToCell;
+                    closestCell = cell;
+                    toClosestCell = toCell;
+                }
+            }
+        }
+    }
+
+    //second pass to find the distance to the closest edge
+    float minEdgeDistance = 10;
+    [unroll]
+    for (int x2 = -1; x2 <= 1; x2++)
+    {
+        [unroll]
+        for (int y2 = -1; y2 <= 1; y2++)
+        {
+            [unroll]
+            for (int z2 = -1; z2 <= 1; z2++)
+            {
+                float3 cell = baseCell + float3(x2, y2, z2);
+                float3 cellPosition = cell + rand3dTo3d(cell);
+                float3 toCell = cellPosition - value;
+
+                float3 diffToClosestCell = abs(closestCell - cell);
+                bool isClosestCell = diffToClosestCell.x + diffToClosestCell.y + diffToClosestCell.z < 0.1;
+                if (!isClosestCell)
+                {
+                    float3 toCenter = (toClosestCell + toCell) * 0.5;
+                    float3 cellDifference = normalize(toCell - toClosestCell);
+                    float edgeDistance = dot(toCenter, cellDifference);
+                    minEdgeDistance = min(minEdgeDistance, edgeDistance);
+                }
+            }
+        }
+    }
+
+    float random = rand3dTo1d(closestCell);
+    return float3(minDistToCell, random, minEdgeDistance);
+}
 
 
 //****************************************************************************
@@ -348,6 +476,12 @@ float3 BlendModeNormal(float3 base, float3 blend)
 float3 BlendModeDarken(float3 base, float3 blend)
 {
     return min(base, blend);
+}
+//performs a linear interpolation between x and y using a to weight between them, factor goes from [0-1] for color bias
+float3 BlendModeMix(float3 base, float3 blend, float factor = 0.5f)
+{
+    return lerp(base, blend, factor);
+    //return pow(base, pow(base, 1.0f - factor)) + (pow(blend, base) * factor);
 }
 
 //Multiplies the base with the blend color.
@@ -414,7 +548,7 @@ float BlendModeColorDodge(float base, float blend)
         return min(1.0, base / (1.0 - blend));
 }
 
-float3 BlendMode_ColorDodge(float3 base, float3 blend)
+float3 BlendModeColorDodge(float3 base, float3 blend)
 {
     return float3(BlendModeColorDodge(base.r, blend.r),
 					BlendModeColorDodge(base.g, blend.g),
@@ -440,7 +574,7 @@ float BlendModeOverlay(float base, float blend)
     return (base <= 0.5) ? 2 * base * blend : 1 - 2 * (1 - base) * (1 - blend);
 }
 
-float3 BlendMode_Overlay(float3 base, float3 blend)
+float3 BlendModeOverlay(float3 base, float3 blend)
 {
     return float3(BlendModeOverlay(base.r, blend.r),
 					BlendModeOverlay(base.g, blend.g),
@@ -500,7 +634,7 @@ float BlendModeLinearLight(float base, float blend)
     return (blend <= 0.5) ? BlendModeLinearBurn(base, 2 * blend) : BlendModeLinearDodge(base, 2 * (blend - 0.5));
 }
 
-float3 BlendMode_LinearLight(float3 base, float3 blend)
+float3 BlendModeLinearLight(float3 base, float3 blend)
 {
     return float3(BlendModeLinearLight(base.r, blend.r),
 					BlendModeLinearLight(base.g, blend.g),

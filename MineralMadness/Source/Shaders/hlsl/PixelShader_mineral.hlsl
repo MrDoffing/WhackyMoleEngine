@@ -17,6 +17,8 @@ struct v2p
 {
     float4 hPos : SV_Position;
     float4 vPos : VIEW_POSITION;
+    float4 wPos : WORLD_POSITION;
+    float3 oPos : OBJECT_POSITION;
     float2 uv : TEXCOORD;
     float3 vNormal : NORMAL;
     float4 color : DIFFUSE; // Not actually used currently, this is the color baked in to the model vertices. Usually white.
@@ -119,68 +121,74 @@ float4 colorNew(v2p ip)
 float4 MineralTest(v2p ip)
 {
     //The color we get in
-    float3 TopColor = cb_topColor.xyz;
-    float3 BottomColor = cb_bottomColor.xyz;
-    float3 ShineColor = cb_shineColor.xyz;
     float3 mineralColor = float3(1.0f, 0.0f, 0.0f);
-    
-    //Step 1: Set gradient based on mineral hight
-    const float generalMineralHeight = 0.25f; //actual hight is 0.15, but it looks better it if's taller
-    float GradientHightValue = saturate(ip.localHeight / generalMineralHeight);
-    mineralColor = lerp(cb_topColor.xyz, cb_bottomColor.xyz, 1 - GradientHightValue);
+
+    //Step 1: Voroni texture for color variation and shatter effect
+    const float shatterSize = 18.0f;
+    float3 voronoi = voronoiNoise(ip.wPos.xyz * shatterSize);
+    float3 colorVariation = lerp(cb_bottomColor.xyz, cb_topColor.xyz, voronoi.y);
     
     //Step 2: create reflextion based on camera angle
     float3 shineValue = dot(ip.vNormal, cb_camProps.forward.xyz);
-    float3 shineColor = lerp(cb_bottomColor.xyz, cb_topColor.xyz, shineValue);
-    mineralColor = BlendModeSoftLight(mineralColor, shineColor);
+    float3 shineColor = lerp(cb_topColor.xyz, cb_bottomColor.xyz, shineValue);
+    mineralColor = BlendModeSoftLight(shineColor, colorVariation);
+    
+    //Step 3: Set gradient based on mineral hight 
+    const float generalMineralHeight = 0.25f; //actual hight is 0.15, but it looks better it if's taller
+    float GradientHightValue = saturate(ip.localHeight / generalMineralHeight);
+    float3 gradientColor = colorLerp(cb_topColor.xyz, cb_bottomColor.xyz, 1 - GradientHightValue);
+    mineralColor = colorLerp(mineralColor, gradientColor, 0.5f);
 
-    
-    //Step 3: Voroni texture for color variation and shatter effect
-    //float noise = cellTiling3D(ip.uv,);
-    const float degree = 33.; // default values for preview
-    const int level = 5;
-    float rockScale = 0.5f; // Scale of the rock pattern
-    float3 scaledPos = ip.vPos.xyz; //should maybe be world position
-    float noise = cellTiling3D(scaledPos * rockScale, degree, level);
-    
-    //Step 4: Lineart? Maybe that special corner function?
+    //Step 4: Voroni texture cracks based view space
+    const float crackSize = 3.0f;
+    const float lineThickness = 100.0f;
+    const float intensity = 0.8f;
+    float3 voronoiCamera = voronoiNoise(ip.vPos.xyz * crackSize);
+    float cracks = voronoiCamera.x - (voronoiCamera.z * lineThickness);
+    cracks = saturate(cracks);
+    cracks = cracks * intensity;
+    float3 crackColor = BlendModeMultiply(cb_shineColor.xyz, float3(cracks, cracks, cracks));
+    mineralColor = BlendModeColorDodge(mineralColor, crackColor);
 
-    
-    //Step 5: Voroni texture but cracks based on camera angle
-    
     //Step 6: Ambient Color (can propably skip)
-    
     //Step 7: Reflections
+    
+    /*
+    QUICK REFRENCE
+    
+    BlendModeNormal
+    BlendModeDarken
+    BlendModeMultiply
+    BlendModeMix
+    BlendModeColorBurn
+    BlendModeLinearBurn
+    BlendModeLighten
+    BlendModeScreen
+    BlendModeColorDodge
+    BlendModeLinearDodge
+    BlendModeOverlay
+    BlendModeSoftLight
+    BlendModeHardLight
+    BlendModeVividLight
+    BlendModeLinearLight
+    BlendModePinLight
+    BlendModeHardMix
+    BlendModeDifference
+    BlendModeExclusion
+    BlendModeSubtract
+    BlendModeDivide
+    */
     float3 reflectionValue = saturate(dot(ip.vNormal, cb_camProps.forward.xyz)) * 10.0f;
     float4 white = float4(1.0f, 1.0f, 1.0f, 1.0f);
     float4 black = float4(0.0f, 0.0f, 0.0f, 1.0f);
-    
     float t = 1.0f;
-    /*
-    float4[5] colors = {black, white, black, white, black};
-    float4[4]
 
-        stops = {
-        };
-    float4 reflection = ColorRampConstantValue();
-    */
-    
-    //TopColor = TopColor - TestColor;
-    /*
-    vec2 local_uv = (SCREEN_UV * 2.0 - 1.0) * NODE_POSITION_CLIP.w - NODE_POSITION_CLIP.xy;
-	
-	// Adjust for aspect ratio and FOV
-	local_uv.x *= VIEWPORT_SIZE.x / VIEWPORT_SIZE.y;
-	local_uv *= -1.0 / PROJECTION_MATRIX[1][1];
-	
-	ALBEDO = texture(image, local_uv * tiling + 0.5 + offset).rgb;
-    */
     
     float3 mediumTest = float3(ip.localHeight, ip.localHeight, ip.localHeight);
-    float3 bigTest = float3(-reflectionValue.z, 0.0f, 0.0f);
+    float3 bigTest = float3(cracks, 0.0f, 0.0f);
     
     
-    return float4(mineralColor, 1.f);
+    return float4(mineralColor, 1.0f);
 }
 
 DeferredViews main(v2p ip)

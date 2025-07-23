@@ -20,7 +20,7 @@ namespace GamePalette
 		}
 		namespace Pink {
 			const Color Top = Color(0xFF8CD3, 1.f);
-			const Color Bottom = Color(0x8970C4, 1.f);
+			const Color Bottom = Color(0x6F4AC5, 1.f);
 			const Color Shine = Color(0xFBA0FF, 1.f);
 		}
 		namespace Red {
