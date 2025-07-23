@@ -469,7 +469,7 @@ float3 voronoiNoise(float3 value)
 //Selects the blend color, ignoring the base.
 float3 BlendModeNormal(float3 base, float3 blend)
 {
-    return blend;
+    return base + blend;
 }
 
 //Selects whichever color is darker.

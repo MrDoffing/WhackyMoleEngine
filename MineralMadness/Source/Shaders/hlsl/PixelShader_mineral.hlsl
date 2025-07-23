@@ -120,39 +120,87 @@ float4 colorNew(v2p ip)
 
 float4 MineralTest(v2p ip)
 {
-    //The color we get in
+    //Our starting color, will be written over
     float3 mineralColor = float3(1.0f, 0.0f, 0.0f);
 
     //Step 1: Voroni texture for color variation and shatter effect
     const float shatterSize = 18.0f;
     float3 voronoi = voronoiNoise(ip.wPos.xyz * shatterSize);
     float3 colorVariation = lerp(cb_bottomColor.xyz, cb_topColor.xyz, voronoi.y);
+    mineralColor = colorVariation;
     
     //Step 2: create reflextion based on camera angle
     float3 shineValue = dot(ip.vNormal, cb_camProps.forward.xyz);
     float3 shineColor = lerp(cb_topColor.xyz, cb_bottomColor.xyz, shineValue);
-    mineralColor = BlendModeSoftLight(shineColor, colorVariation);
+    mineralColor = BlendModeSoftLight(shineColor, mineralColor);
+    
+    //Step 8: Our old refraction code
+    float2 uv = ip.hPos.xy / cb_screenSizes.xy; // Get screen uv
+    float3 uvBump = tex_crystalMap.Sample(smp, ip.uv * 0.5f).xyz * 2 - 0.5; // Sample from normal map
+    uvBump = normalize(uvBump) * cb_refracSetting.x;
+    if (ip.vPos.z < linearizeDepth(tex_maps[1].Sample(smp, uv + uvBump.xy).x, cb_frustum))
+    { // if sample offset is behind origin, it's safe to use
+        uv += uvBump.xy;
+    }
+    float3 refractionColor = tex_maps[0].Sample(smp, uv).xyz * 2;
+    float3 modelColor = cb_topColor.xyz * ip.color.xyz;
+    float lerpValue = dot(normalize(-ip.vPos.xyz), normalMapping(ip.vNormal.xyz, normalize(uvBump)));
+    refractionColor = lerp(modelColor, lerp(modelColor * refractionColor, refractionColor, 0.05f), lerpValue * lerpValue * 0.95f);
+    mineralColor = BlendModeMultiply(mineralColor, refractionColor);
     
     //Step 3: Set gradient based on mineral hight 
     const float generalMineralHeight = 0.25f; //actual hight is 0.15, but it looks better it if's taller
     float GradientHightValue = saturate(ip.localHeight / generalMineralHeight);
     float3 gradientColor = colorLerp(cb_topColor.xyz, cb_bottomColor.xyz, 1 - GradientHightValue);
-    mineralColor = colorLerp(mineralColor, gradientColor, 0.5f);
+    mineralColor = colorLerp(mineralColor, gradientColor, 0.4f);
 
     //Step 4: Voroni texture cracks based view space
-    const float crackSize = 3.0f;
-    const float lineThickness = 100.0f;
-    const float intensity = 0.8f;
-    float3 voronoiCamera = voronoiNoise(ip.vPos.xyz * crackSize);
+    const float crackSize = 8.0f;
+    const float lineThickness = 70.0f; //higher number is thiner
+    const float intensity = 0.6f;
+    float3 voronoiCamera = voronoiNoise(ip.wPos.xyz * crackSize);
     float cracks = voronoiCamera.x - (voronoiCamera.z * lineThickness);
     cracks = saturate(cracks);
     cracks = cracks * intensity;
     float3 crackColor = BlendModeMultiply(cb_shineColor.xyz, float3(cracks, cracks, cracks));
     mineralColor = BlendModeColorDodge(mineralColor, crackColor);
-
-    //Step 6: Ambient Color (can propably skip)
-    //Step 7: Reflections
     
+    //Step 7: Reflections
+    //black, white, black, white, black
+    static const float3 reflectColors[5] =
+    {
+        float3(0.0f, 0.0f, 0.0f),
+        float3(1.0f, 1.0f, 1.0f),
+        float3(0.0f, 0.0f, 0.0f),
+        float3(1.0f, 1.0f, 1.0f),
+        float3(0.0f, 0.0f, 0.0f)
+    };
+    
+    static const float reflectStops[5] =
+    {
+        0.2f,
+        0.5f,
+        0.55f,
+        0.62f,
+        0.78f,
+    };
+    
+    // I have no clue what I did, but somehow this worked, yay?
+    float3 viewVec = normalize(cb_camProps.position.xyz - ip.wPos.xyz);
+    float3 reflectionArea = saturate(dot(ip.vNormal, viewVec)) * GradientHightValue + (generalMineralHeight - 0.1f);
+    float3 reflectionColor = float3(0.0f, 0.0f, 0.0f);
+    
+    for (int stops = 0; stops < 5; stops++)
+    {
+        if (reflectStops[stops] <= reflectionArea.z)
+        {
+            reflectionColor = reflectColors[stops];
+
+        }
+
+    }
+    reflectionColor = BlendModeMultiply(reflectionColor, cb_shineColor.xyz);
+    mineralColor = BlendModeColorDodge(mineralColor, reflectionColor * 0.5f);
     /*
     QUICK REFRENCE
     
@@ -178,16 +226,6 @@ float4 MineralTest(v2p ip)
     BlendModeSubtract
     BlendModeDivide
     */
-    float3 reflectionValue = saturate(dot(ip.vNormal, cb_camProps.forward.xyz)) * 10.0f;
-    float4 white = float4(1.0f, 1.0f, 1.0f, 1.0f);
-    float4 black = float4(0.0f, 0.0f, 0.0f, 1.0f);
-    float t = 1.0f;
-
-    
-    float3 mediumTest = float3(ip.localHeight, ip.localHeight, ip.localHeight);
-    float3 bigTest = float3(cracks, 0.0f, 0.0f);
-    
-    
     return float4(mineralColor, 1.0f);
 }
 

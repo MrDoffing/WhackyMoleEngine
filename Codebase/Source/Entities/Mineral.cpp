@@ -99,8 +99,9 @@ void Mineral::fillPipelineInstances()
 	m_pipelineInstance->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
 	m_pipelineInstance->setConstantBuffer(2, m_objectBuffer, PipelineStage::Stage_Fragment);
 	Mesh* mesh = m_mesh.getMesh();
-	if (mesh)
+	if (mesh) {
 		mesh->fillPipelineInstance(*m_pipelineInstance);
+	}
 	m_pipelineInstance->setShaderResourceView(4, m_texResource.get().getSRV(), PipelineStage::Stage_Fragment);
 }
 
