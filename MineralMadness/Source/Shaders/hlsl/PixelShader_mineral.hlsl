@@ -122,18 +122,18 @@ float4 MineralTest(v2p ip)
     float3 TopColor = cb_topColor.xyz;
     float3 BottomColor = cb_bottomColor.xyz;
     float3 ShineColor = cb_shineColor.xyz;
+    float3 mineralColor = float3(1.0f, 0.0f, 0.0f);
     
     //Step 1: Set gradient based on mineral hight
     const float generalMineralHeight = 0.25f; //actual hight is 0.15, but it looks better it if's taller
     float GradientHightValue = saturate(ip.localHeight / generalMineralHeight);
-    TopColor *= lerp(TopColor, cb_bottomColor.xyz, 1 - GradientHightValue);
-
+    mineralColor = lerp(cb_topColor.xyz, cb_bottomColor.xyz, 1 - GradientHightValue);
+    
     //Step 2: create reflextion based on camera angle
     float3 shineValue = dot(ip.vNormal, cb_camProps.forward.xyz);
-    float3 shineColor = lerp(cb_shineColor.xyz, cb_bottomColor.xyz, shineValue);
-    //Blender does something called "soft light" I do not know how to do this, this is the best i got
-    shineValue *= shineColor * 0.1f;
-    TopColor += shineValue;
+    float3 shineColor = lerp(cb_bottomColor.xyz, cb_topColor.xyz, shineValue);
+    mineralColor = BlendModeSoftLight(mineralColor, shineColor);
+
     
     //Step 3: Voroni texture for color variation and shatter effect
     //float noise = cellTiling3D(ip.uv,);
@@ -180,7 +180,7 @@ float4 MineralTest(v2p ip)
     float3 bigTest = float3(-reflectionValue.z, 0.0f, 0.0f);
     
     
-    return float4(bigTest, 1.f);
+    return float4(mineralColor, 1.f);
 }
 
 DeferredViews main(v2p ip)
