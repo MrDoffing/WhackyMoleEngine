@@ -338,8 +338,17 @@ void SettingsUIState::updateMossQuality()
 		send(MQ::none);
 }
 
+void SettingsUIState::onEvent(const Event* e)
+{
+	EventID id = e->getID();
+	if (LobbyCountdownStartedEvent::getEventID() == id)
+		m_leaveState = true;
+}
+
 SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 {
+	EventListener::attach<LobbyCountdownStartedEvent>();
+
 	//Create text formats
 	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 60.0f);
@@ -488,6 +497,11 @@ void SettingsUIState::update(double dt)
 	default:
 		break;
 	}
+
+	if (m_leaveState) {
+		Settings::saveAllSettingsJson();
+		pop_one(false);
+	}
 }
 
 void SettingsUIState::draw()
@@ -554,6 +568,11 @@ void SettingsUIState::drawUI()
 
 void SettingsUIState::play()
 {
+	// For specific scenario when in lobby and returning from button remap state because countdown started.
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	if (lobbyCom.getLobbyState() == LobbyState::Countdown)
+		m_leaveState = true;
 }
 
 void SettingsUIState::pause()

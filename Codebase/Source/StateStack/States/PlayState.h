@@ -1,5 +1,6 @@
 #pragma once
 #include "StateItem.h"
+#include "StateStack.h"
 #include "MenuState.h"
 #include "SceneManager.h"
 #include "_UIWidgets.h"
@@ -45,6 +46,7 @@ private:
 	std::unique_ptr<PlayerInformation> m_playerInformationUI;
 	std::unique_ptr<Killfeed> m_killfeed;
 
+	StateStack m_pauseStateStack = StateStack("PauseStates");
 	std::shared_ptr<PauseMenu> m_pauseMenu;
 	bool m_inPauseMenu = false;
 	bool m_renderHud = true;

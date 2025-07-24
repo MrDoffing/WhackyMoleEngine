@@ -688,7 +688,7 @@ PlayState::~PlayState()
 
 void PlayState::init()
 {
-	m_loadingMusic.play();
+	m_loadingMusic.play(true);
 	m_loadingMusic.fadeIn(2.0f);
 
 	m_gameWon = false;
@@ -729,27 +729,32 @@ void PlayState::update(double dt)
 
 		if (m_inPauseMenu)
 		{
-			m_pauseMenu->update();
-
-			if (m_pauseMenu->settingsButtonPressed())
+			if (!m_pauseStateStack.isEmpty())
+				m_pauseStateStack.update(dt);
+			else
 			{
-				push<SettingsUIState>();
-			}
+				m_pauseMenu->update();
 
-			if (m_pauseMenu->controlsButtonPressed())
-			{
-				push<ControlsUIState>();
-			}
-			if (m_pauseMenu->backButtonPressed())
-			{
-				Network::getInstance()->getLobbyManager().leaveLobby();
-				pop_one(false);
-				AudioController::getInstance()->flush(SoundType::Effect);
-				return; // Must exit func as will crash due to Lobby reset
-			}
+				if (m_pauseMenu->settingsButtonPressed())
+				{
+					m_pauseStateStack.push<SettingsUIState>();
+				}
 
-			if (GP::getInstance()->gamePadPressed(GamePadButton::B))
-				m_inPauseMenu = false;
+				if (m_pauseMenu->controlsButtonPressed())
+				{
+					m_pauseStateStack.push<ControlsUIState>();
+				}
+				if (m_pauseMenu->backButtonPressed())
+				{
+					Network::getInstance()->getLobbyManager().leaveLobby();
+					pop_one(false);
+					AudioController::getInstance()->flush(SoundType::Effect);
+					return; // Must exit func as will crash due to Lobby reset
+				}
+
+				if (GP::getInstance()->gamePadPressed(GamePadButton::B))
+					m_inPauseMenu = false;
+			}
 		}
 
 		// check if done loading scene this frame
@@ -766,7 +771,7 @@ void PlayState::update(double dt)
 		//m_pickaxeControl->setText(Controls::getBinding(Controls::PRIMARY));
 		//m_scoreboardControl->setText(Controls::getBinding(Controls::SCOREBOARD));
 
-		if (Controls::controlPressed(Controls::PAUSE))
+		if (Controls::controlPressed(Controls::PAUSE) && m_pauseStateStack.isEmpty())
 			m_inPauseMenu = !m_inPauseMenu;
 
 #if DEV_MODE
@@ -1091,10 +1096,18 @@ void PlayState::draw()
 {
 	if (m_sceneManager.isLoaded() && !m_inLoadingScreen)
 		m_sceneManager->draw();
+
+	if (m_inPauseMenu && !m_pauseStateStack.isEmpty())
+		m_pauseStateStack.draw();
 }
 
 void PlayState::drawUI()
 {
+	if (m_inPauseMenu && !m_pauseStateStack.isEmpty()) {
+		m_pauseStateStack.drawUI();
+		return;
+	}
+
 	Profiler::start("Begin 2D Draw");
 	Graphics2D::BeginDraw();
 	Profiler::stop();
