@@ -137,6 +137,16 @@ void Notification::setFade(bool willFade)
 	}
 }
 
+float Notification::getOpacity() const
+{
+	return m_opacity;
+}
+
+bool Notification::isFinished() const
+{
+	return m_timeVisiable <= 0.0f && m_opacity <= 0.0f;
+}
+
 // Need to be put in update to work
 void Notification::updateTimeVisiable(float dt)
 {

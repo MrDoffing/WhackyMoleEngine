@@ -173,6 +173,7 @@ int D3DGame::run()
 	bool showAudioLogger = false;
 	bool showAudioSystem = false;
 	bool showSoundEntityEditor = false;
+	bool showNotifMsngr = false;
 
 	while (msg.message != WM_QUIT)
 	{
@@ -204,6 +205,7 @@ int D3DGame::run()
 			Profiler::stop();
 			IO::get()->update();
 			GP::getInstance()->update(dt);
+			m_notificationHandler.update(dt);
 
 #if DEV_MODE
 			Profiler::getInstance()->update(dt);
@@ -254,6 +256,7 @@ int D3DGame::run()
 						ImGui::Checkbox("Audio Logger", &showAudioLogger);
 						ImGui::Checkbox("Audio System", &showAudioSystem);
 						ImGui::Checkbox("Sound Entity Editor", &showSoundEntityEditor);
+						ImGui::Checkbox("Notification Messanger", &showNotifMsngr);
 						ImGui::EndMenu();
 					}
 					ImGui::EndMainMenuBar();
@@ -343,6 +346,13 @@ int D3DGame::run()
 				}
 				ImGui::End();
 			}
+			if (showNotifMsngr) {
+				if (ImGui::Begin("Notification messanger", &showNotifMsngr, ImGuiWindowFlags_AlwaysAutoResize))
+				{
+					m_notificationHandler.imGuiWindow();
+				}
+				ImGui::End();
+			}
 			Profiler::stop();
 #endif
 			Profiler::stop();
@@ -374,6 +384,7 @@ int D3DGame::run()
 			Profiler::start("Draw 2D");
 			Graphics::getInstance()->bindBackAndDepthBuffer(); // setup 2d rendering
 			m_stateStack.drawUI(); // draw 2d
+			m_notificationHandler.draw();
 			Profiler::stop();
 
 			/* -- Draw ImGui -- */

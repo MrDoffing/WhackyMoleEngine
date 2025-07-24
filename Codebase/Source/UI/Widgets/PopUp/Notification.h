@@ -38,5 +38,8 @@ public:
 
 	void setFade(bool willFade);
 
+	float getOpacity() const;
+	bool isFinished() const;
+
 	void updateTimeVisiable(float dt);
 };
