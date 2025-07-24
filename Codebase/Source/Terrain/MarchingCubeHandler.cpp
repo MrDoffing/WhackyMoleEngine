@@ -964,8 +964,8 @@ void MarchingCubeHandler::setupVoronoiColoring() {
 	for (size_t i = 0; i < perlinPoints.size(); i++)
 	{
 		perlinPoints[i].pos = float3(RandomFloat(), RandomFloat(), RandomFloat());
-		int colCount = (int)Mineral::s_mineralColors.size() / 2; // Note: list contains 2 similar color variation for each unique color. Only pick the unique colors and not their slight variations.
-		int colIdx = (i % colCount) * 2;
+		int colCount = (int)Mineral::s_mineralColors.size() / 3; // Note: list contains 3 similar color variation for each unique color. Only pick the unique colors and not their slight variations.
+		int colIdx = (i % colCount) * 3;
 		float3 color = Mineral::s_mineralColors[colIdx];
 		perlinPoints[i].color = color;
 	}

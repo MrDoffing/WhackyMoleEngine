@@ -124,7 +124,7 @@ private:
 	} editInfo;
 
 	struct VoronoiColoringParams {
-		int nrOfPalettePoints = 7;
+		int nrOfPalettePoints = 16;	//we have 8 different color compinations in the mineral class, 16 made the cave a bit more diverse
 		int nrOfVoronoiPoints = 2000;
 		float paletteBlurExponent = 10000.f;
 	} m_voronoiColoringParams;
