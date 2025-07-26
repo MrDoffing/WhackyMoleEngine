@@ -3191,6 +3191,7 @@ void Graphics::updatePipelineStates()
 		// ConstantBuffers
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
 		state->setConstantBuffer(0, m_cbuffer_screenSize, PipelineStage::Stage_Fragment);
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties(), PipelineStage::Stage_Fragment);
 		state->setConstantBuffer(3, m_cbuffer_volymetricLightSettings, PipelineStage::Stage_Fragment);
 		state->setConstantBuffer(4, m_cameras[m_activeCamera].getConstantBuffer_CameraProjectionProperties(), PipelineStage::Stage_Fragment);
 	}

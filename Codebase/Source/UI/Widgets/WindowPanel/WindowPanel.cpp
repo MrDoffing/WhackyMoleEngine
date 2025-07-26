@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "WindowPanel.h"
 #include "UIFonts.h"
-#include "UIPalette.h"
+#include "Palette.h"
 
 void WindowPanel::draw(const D2D1::Matrix3x2F& transform)
 {

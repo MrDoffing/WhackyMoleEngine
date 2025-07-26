@@ -14,6 +14,7 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\ScoreboardUI.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\NotificationHandler.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\CustomText.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Entities\DepositStationSpotlight.h" />
@@ -196,7 +197,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\DynamicBrush.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UIFonts.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UINode.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UIPalette.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\Palette.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UIRect.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UITextFormats.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UITransform.h" />
@@ -352,6 +353,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Graphics\Text2D.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\ScoreboardUI.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\NotificationHandler.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\CustomText.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\DepositStationSpotlight.cpp" />

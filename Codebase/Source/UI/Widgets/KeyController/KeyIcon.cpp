@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "UIFonts.h"
 #include "KeyIcon.h"
-#include "UIPalette.h"
+#include "Palette.h"
 #include "UITextFormats.h"
 
 keyInfo keyIcon::findXboxIcon(keyInfo& key, std::wstring binding)

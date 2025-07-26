@@ -12,6 +12,7 @@
 #include "EventListener.h"
 #include "PlayerStateMessages.h"
 #include "SoundEntity.h"
+#include "Palette.h"
 
 class EnemyPlayer : public PlayerObject, EventListener
 {
@@ -52,7 +53,7 @@ private:
 
 	// Headlamp
 	const std::string m_headlampLightCookie = "lightCookie.jpg";
-	Spotlight m_headlamp = Spotlight(float3(), 6.f, float3(1.f), float3(1.f), DegreeToRadian(30.f), 2);
+	Spotlight m_headlamp = Spotlight(float3(), 6.f, GamePalette::Headlamp.getRGB(), float3(1.f), DegreeToRadian(30.f), 2);
 
 	// Jetpack
 	ParticleSystem m_system_leftThruster;

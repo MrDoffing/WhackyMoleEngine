@@ -162,8 +162,9 @@ void PowerupBox::initConstantBuffer()
 {
 	m_objectBuffer.init();
 	//float3 color = float3(0.24f, 0.02f, 0.47f);
-	float3 color = Mineral::s_mineralColors[0];
-	m_objectBuffer.cb_color = float4(color.x, color.y, color.z, 1);
+	m_objectBuffer.cb_topColor = float4(Mineral::s_mineralColors[0].x, Mineral::s_mineralColors[0].y, Mineral::s_mineralColors[0].z, 1.0f);
+	m_objectBuffer.cb_bottomColor = float4(Mineral::s_mineralColors[1].x, Mineral::s_mineralColors[1].y, Mineral::s_mineralColors[1].z, 1.0f);
+	m_objectBuffer.cb_shineColor = float4(Mineral::s_mineralColors[2].x, Mineral::s_mineralColors[2].y, Mineral::s_mineralColors[2].z, 1.0f);
 	m_objectBuffer.cb_refractionSettings = float4(0.1f, 0.f, 0.f, 0.f);
 	m_objectBuffer.updateBuffer();
 }
@@ -180,7 +181,9 @@ void PowerupBox::updateColor(float3 color)
 	color.Normalize();
 
 	// update color buffer
-	m_objectBuffer.cb_color = float4(color.x, color.y, color.z, 1);
+	m_objectBuffer.cb_topColor = float4(color.x, color.y, color.z, 1);
+	m_objectBuffer.cb_bottomColor = float4(color.x, color.y, color.z, 1);
+	m_objectBuffer.cb_shineColor = float4(color.x, color.y, color.z, 1);
 	m_objectBuffer.updateBuffer();
 
 	// update light

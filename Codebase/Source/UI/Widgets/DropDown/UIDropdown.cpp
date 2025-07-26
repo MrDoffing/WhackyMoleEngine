@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "UIDropdown.h"
 #include "UIFonts.h"
-#include "UIPalette.h"
+#include "Palette.h"
 #include "UITextFormats.h"
 
 void UIDropdown::onRectChange(const D2D1_RECT_F& rect)

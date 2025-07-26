@@ -3,7 +3,7 @@
 #include "UIGroup.h"
 #include "UIEllipse.h"
 #include "UIRectangle.h"
-#include "UIPalette.h"
+#include "Palette.h"
 #include "Text.h"
 #include "SVGLoader.h"
 #include "UIEvents.h"

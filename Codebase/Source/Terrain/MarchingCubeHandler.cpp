@@ -964,8 +964,8 @@ void MarchingCubeHandler::setupVoronoiColoring() {
 	for (size_t i = 0; i < perlinPoints.size(); i++)
 	{
 		perlinPoints[i].pos = float3(RandomFloat(), RandomFloat(), RandomFloat());
-		int colCount = (int)Mineral::s_mineralColors.size() / 2; // Note: list contains 2 similar color variation for each unique color. Only pick the unique colors and not their slight variations.
-		int colIdx = (i % colCount) * 2;
+		int colCount = (int)Mineral::s_mineralColors.size() / 3; // Note: list contains 3 similar color variation for each unique color. Only pick the unique colors and not their slight variations.
+		int colIdx = (i % colCount) * 3;
 		float3 color = Mineral::s_mineralColors[colIdx];
 		perlinPoints[i].color = color;
 	}
@@ -2152,6 +2152,7 @@ void MarchingCubeHandler::relayColorToGraphics()
 	//{
 	//	color = Lerp(m_terrainColorData.colorCeil[index], m_terrainColorData.colorCeil[index + 1], Map(rest, 0.8f, 1.f, 0.f, 1.f));
 	//}
+	//color = float4(1, 0, 1, 0);
 	color = float4(1, 0, 1, 0);
 	Graphics::getInstance()->setFogColor(float3(color.x, color.y, color.z));
 }
