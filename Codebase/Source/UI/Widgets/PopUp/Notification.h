@@ -10,7 +10,7 @@ private:
 	const float m_widthPadding = 10.0f;
 	const float m_titleTextPadding = 5.0f;
 	const float2 m_iconSize = float2(50.0f, 50.0f);
-	const float m_maxTextWidth = 600.0f;
+	const float m_maxTextWidth = 400.0f;
 
 	// UI components
 	std::shared_ptr<UIGroup> m_UIRoot;
@@ -18,8 +18,6 @@ private:
 	std::shared_ptr<UIRectangle> m_background;
 	std::shared_ptr<Text> m_title;
 	std::shared_ptr<Text> m_text;
-	std::shared_ptr<TextFormat> m_titleFormat;
-	std::shared_ptr<TextFormat> m_textFormat;
 	float2 m_titleSize;
 	float2 m_textSize;
 	std::shared_ptr<SVGLoader> m_icon;

@@ -89,20 +89,17 @@ GridPosition Notification::calculateGridPosition(float2 position, std::wstring t
 
 Notification::Notification(float2 position, std::wstring title, std::wstring text, std::wstring icon, float secondsVisiable) noexcept
 {
-	m_titleFormat = std::make_shared<TextFormat>(L"Luckiest Guy", 23.0f);
-	m_textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
-	m_titleFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-	m_textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	std::shared_ptr<TextFormat> titleFormat = std::make_shared<TextFormat>(L"Luckiest Guy", 23.0f);
+	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
+	titleFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
-	m_gridPosition = calculateGridPosition(position, title, m_titleFormat, text, m_textFormat);
+	m_gridPosition = calculateGridPosition(position, title, titleFormat, text, textFormat);
 	
 
 
-	m_titleSize = measureText(title, m_titleFormat->getFontName(), m_titleFormat->getFontSize(), m_maxTextWidth) + float2(5.0f, 0.0f);
-	if (m_titleSize.x > m_maxTextWidth)
-	{
-		m_titleSize.x = m_maxTextWidth;
-	}
+	m_titleSize = measureText(title, titleFormat->getFontName(), titleFormat->getFontSize(), m_maxTextWidth);
+	m_titleSize.x = m_maxTextWidth;
 
 	float2 titlePosition = float2(m_gridPosition.getAbsolutePosition().m_left + m_widthPadding * 2.0f + m_iconSize.x, m_gridPosition.getAbsolutePosition().m_top + m_heightPadding + m_titleSize.y / 2.0f);
 	m_title = std::make_shared<Text>(
@@ -111,23 +108,20 @@ Notification::Notification(float2 position, std::wstring title, std::wstring tex
 			m_titleSize,
 			HorAlign::Left, VerAlign::Center
 		),
-		m_titleFormat,
+		titleFormat,
 		title
 	);
 	m_title->setColor(UIPalette::CarrotOrange);
 
 
 	
-	m_textSize = measureText(text, m_textFormat->getFontName(), m_textFormat->getFontSize(), m_maxTextWidth) + float2(5.0f, 0.0f);
-	if (m_textSize.x > m_maxTextWidth)
-	{
-		m_textSize.x = m_maxTextWidth;
-	}
+	m_textSize = measureText(text, textFormat->getFontName(), textFormat->getFontSize(), m_maxTextWidth);
+	m_textSize.x = m_maxTextWidth;
 
 	float2 textPosition = float2(titlePosition.x, titlePosition.y + m_titleSize.y / 2.0f + m_titleTextPadding + m_textSize.y / 2.0f);
 	m_text = std::make_shared<Text>(
 		GridPosition(textPosition, m_textSize, HorAlign::Left, VerAlign::Center),
-		m_textFormat,
+		textFormat,
 		text
 	);
 	
