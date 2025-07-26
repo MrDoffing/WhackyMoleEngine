@@ -232,7 +232,10 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	dropDownTitleFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 	std::shared_ptr<TextFormat> dropDownBodyFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 18.0f);
 	dropDownBodyFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-	disconnectedPopup = std::make_shared<Notification>(GridPosition(GRID_X::X1, GRID_Y::Y1, 200.0f, 100.0f, GRID_POSITION_TYPE::TOP_LEFT), Localization::getWString(L"ui.start.error"), Localization::getWString(L"ui.start.connection_lost"), 0.0f);
+
+	GridPosition popupGridPosition = GridPosition(GRID_X::X1, GRID_Y::Y1, 200.0f, 100.0f, GRID_POSITION_TYPE::TOP_LEFT);
+	float2 popupPosition = float2(popupGridPosition.getAbsolutePosition().m_left, popupGridPosition.getAbsolutePosition().m_top);
+	disconnectedPopup = std::make_shared<Notification>(popupPosition, Localization::getWString(L"ui.start.error"), Localization::getWString(L"ui.start.connection_lost"));
 }
 
 StartUIState::~StartUIState()
@@ -394,7 +397,7 @@ void StartUIState::update(double dt)
 		#endif
 	}
 	
-	disconnectedPopup->updateTimeVisiable((float)dt);
+	disconnectedPopup->update(dt);
 	// On disconnect, show disconnect popup
 	//if (/* is disconnected */) {
 	//	disconnectedPopup->setText(L"Connection to server was lost.");

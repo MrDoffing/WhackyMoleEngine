@@ -164,7 +164,7 @@ struct SupplyLoadoutQuickViewEvent : TypedEvent<SupplyLoadoutQuickViewEvent>
 
 struct NotificationEvent : TypedEvent<NotificationEvent>
 {
-	enum class NotificationType
+	enum NotificationType
 	{
 		Info,
 		Warning,

@@ -6,8 +6,8 @@
 #include "text2D.h"
 
 
-// Measures a text in pixels based on the font and font size.
-float2 measureText(const std::wstring& text, const std::wstring& fontName, float fontSize)
+// Measures a text in pixels based on the font and font size. Set maxWidth to measure height with line wrapping.
+float2 measureText(const std::wstring& text, const std::wstring& fontName, float fontSize, float maxWidth)
 {
 	float2 pixelSize;
 
@@ -22,7 +22,7 @@ float2 measureText(const std::wstring& text, const std::wstring& fontName, float
 		text.c_str(),
 		(UINT32)text.length(),
 		textFormat->GetFormat(),
-		FLT_MAX,
+		maxWidth,
 		FLT_MAX,
 		&textLayout
 	);

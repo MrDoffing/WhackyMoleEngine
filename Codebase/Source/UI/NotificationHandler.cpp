@@ -8,13 +8,8 @@ bool NotificationHandler::createNotification(const std::wstring& title, const st
 {
 	bool notificationCreated = false;
 
-	std::shared_ptr<Notification> notification = std::make_shared<Notification>(
-		GridPosition(
-			float2(0.0f, -100.0f),
-			float2(200.0f, 100.0f),
-			HorAlign::Left, VerAlign::Top),
-		title, message, m_visibilityDuration
-	);
+	std::wstring iconName = m_notificationIcons[(int)type];
+	std::shared_ptr<Notification> notification = std::make_shared<Notification>(float2(-1000.0f, -1000.0f), title, message, iconName, m_visibilityDuration);
 
 	if (notification == nullptr)
 	{
@@ -25,7 +20,7 @@ bool NotificationHandler::createNotification(const std::wstring& title, const st
 	else
 	{
 		notificationCreated = true;
-		notification->setTimeVisiable(m_visibilityDuration);
+		notification->setPosition(float2(m_leftPadding, -notification->getAbsolutePositon().m_height));
 		m_notifications.push_back(notification);
 	}
 
@@ -46,7 +41,7 @@ void NotificationHandler::onEvent(const Event* e)
 void NotificationHandler::updateMovement(double dt)
 {
 	const int size = (int)m_notifications.size();
-	float desiredPos = m_padding;
+	float desiredPos = m_upperPadding;
 
 	for (int i = size - 1; i >= 0; i--)
 	{
@@ -60,16 +55,11 @@ void NotificationHandler::updateMovement(double dt)
 		}
 
 		float xPos = m_notifications[i]->getAbsolutePositon().m_left;
-		xPos = Lerp(50.0f, 0.0f, m_notifications[i]->getOpacity());
+		xPos = Lerp(50.0f, m_leftPadding, m_notifications[i]->getOpacity());
 
-		m_notifications[i]->setGridPosition(
-			GridPosition(
-				float2(xPos, yPos),
-				float2(200.0f, 100.0f),
-				HorAlign::Left, VerAlign::Top)
-		);
+		m_notifications[i]->setPosition(float2(xPos, yPos));
 
-		desiredPos += m_padding + 100.0f;
+		desiredPos += m_upperPadding + m_notifications[i]->getAbsolutePositon().m_height;
 	}
 }
 
@@ -104,7 +94,7 @@ void NotificationHandler::update(double dt)
 
 	for (unsigned int i = 0; i < m_notifications.size(); i++)
 	{
-		m_notifications[i]->updateTimeVisiable((float)dt);
+		m_notifications[i]->update((float)dt);
 		if (m_notifications[i]->isFinished())
 		{
 			m_notifications.erase(m_notifications.begin() + i);
@@ -119,24 +109,23 @@ void NotificationHandler::imGuiWindow()
 	static std::string title = "Hello";
 	static std::string message = "How are you doing?";
 
-	/*
-	static std::string currentItem = m_selectedPowerupName;
+	static NotificationEvent::NotificationType selectedType = NotificationEvent::NotificationType::Info;
+	static std::wstring currentItem = m_notificationIcons[(int)NotificationEvent::NotificationType::Info];
 	bool selected = false;
 
-	if (ImGui::BeginCombo("Powerups", currentItem.c_str()))
+	if (ImGui::BeginCombo("Notification Icons", wstr2str(currentItem).c_str()))
 	{
-		for (unsigned int i = 0; i < ; i++)
+		for (unsigned int i = 0; i < 3; i++)
 		{
-			selected = (currentItem == powerupNames[i]);
-			if (ImGui::Selectable(powerupNames[i].c_str(), selected))
+			selected = (currentItem == m_notificationIcons[i]);
+			if (ImGui::Selectable(wstr2str(m_notificationIcons[i]).c_str(), selected))
 			{
-				currentItem = powerupNames[i];
-				m_selectedPowerupName = powerupNames[i];
-				m_selectedPowerupType = (PowerupType)i;
+				currentItem = m_notificationIcons[i];
+				selectedType = (NotificationEvent::NotificationType)i;
 			}
 		}
 		ImGui::EndCombo();
-	}*/
+	}
 
 	ImGui::InputText("Title", &title);
 	ImGui::InputText("Message", &message);
@@ -145,7 +134,7 @@ void NotificationHandler::imGuiWindow()
 		NotificationEvent event;
 		event.title = str2wstr(title);
 		event.message = str2wstr(message);
-		event.type = NotificationEvent::NotificationType::Info;
+		event.type = selectedType;
 		event.dispatch();
 	}
 

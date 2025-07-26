@@ -173,7 +173,7 @@ int D3DGame::run()
 	bool showAudioLogger = false;
 	bool showAudioSystem = false;
 	bool showSoundEntityEditor = false;
-	bool showNotifMsngr = false;
+	bool showNotifMsngr = true;
 
 	while (msg.message != WM_QUIT)
 	{
@@ -205,7 +205,10 @@ int D3DGame::run()
 			Profiler::stop();
 			IO::get()->update();
 			GP::getInstance()->update(dt);
+
+			Profiler::start("Notification Handler update");
 			m_notificationHandler.update(dt);
+			Profiler::stop();
 
 #if DEV_MODE
 			Profiler::getInstance()->update(dt);
