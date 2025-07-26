@@ -173,7 +173,6 @@ int D3DGame::run()
 	bool showAudioLogger = false;
 	bool showAudioSystem = false;
 	bool showSoundEntityEditor = false;
-	bool showNotifMsngr = true;
 
 	while (msg.message != WM_QUIT)
 	{
@@ -205,10 +204,7 @@ int D3DGame::run()
 			Profiler::stop();
 			IO::get()->update();
 			GP::getInstance()->update(dt);
-
-			Profiler::start("Notification Handler update");
 			m_notificationHandler.update(dt);
-			Profiler::stop();
 
 #if DEV_MODE
 			Profiler::getInstance()->update(dt);
@@ -259,7 +255,6 @@ int D3DGame::run()
 						ImGui::Checkbox("Audio Logger", &showAudioLogger);
 						ImGui::Checkbox("Audio System", &showAudioSystem);
 						ImGui::Checkbox("Sound Entity Editor", &showSoundEntityEditor);
-						ImGui::Checkbox("Notification Messanger", &showNotifMsngr);
 						ImGui::EndMenu();
 					}
 					ImGui::EndMainMenuBar();
@@ -346,13 +341,6 @@ int D3DGame::run()
 				if (ImGui::Begin("Sound Entity Editor", &showSoundEntityEditor, ImGuiWindowFlags_AlwaysAutoResize))
 				{
 					SoundEntityManager::getInstance().imgui_soundEntityEditor();
-				}
-				ImGui::End();
-			}
-			if (showNotifMsngr) {
-				if (ImGui::Begin("Notification messanger", &showNotifMsngr, ImGuiWindowFlags_AlwaysAutoResize))
-				{
-					m_notificationHandler.imGuiWindow();
 				}
 				ImGui::End();
 			}
