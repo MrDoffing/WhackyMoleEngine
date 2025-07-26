@@ -233,9 +233,15 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	std::shared_ptr<TextFormat> dropDownBodyFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 18.0f);
 	dropDownBodyFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
-	GridPosition popupGridPosition = GridPosition(GRID_X::X1, GRID_Y::Y1, 200.0f, 100.0f, GRID_POSITION_TYPE::TOP_LEFT);
-	float2 popupPosition = float2(popupGridPosition.getAbsolutePosition().m_left, popupGridPosition.getAbsolutePosition().m_top);
-	disconnectedPopup = std::make_shared<Notification>(popupPosition, Localization::getWString(L"ui.start.error"), Localization::getWString(L"ui.start.connection_lost"));
+
+	if (!Network::getInstance()->m_steamConnected)
+	{
+		NotificationEvent disconnectedNotification;
+		disconnectedNotification.title = Localization::getWString(L"ui.start.error");
+		disconnectedNotification.message = Localization::getWString(L"ui.start.connection_lost");
+		disconnectedNotification.type = NotificationEvent::NotificationType::Error;
+		disconnectedNotification.dispatch();
+	}
 }
 
 StartUIState::~StartUIState()
@@ -335,8 +341,11 @@ void StartUIState::update(double dt)
 			}
 			else
 			{
-				disconnectedPopup->setText(L"Steam not connected.");
-				disconnectedPopup->setTimeVisiable(3.0f);
+				NotificationEvent disconnectedNotification;
+				disconnectedNotification.title = Localization::getWString(L"ui.start.error");
+				disconnectedNotification.message = L"Steam not connected.";
+				disconnectedNotification.type = NotificationEvent::NotificationType::Error;
+				disconnectedNotification.dispatch();
 			}
 		}
 
@@ -396,13 +405,6 @@ void StartUIState::update(double dt)
 		}
 		#endif
 	}
-	
-	disconnectedPopup->update(dt);
-	// On disconnect, show disconnect popup
-	//if (/* is disconnected */) {
-	//	disconnectedPopup->setText(L"Connection to server was lost.");
-	//	disconnectedPopup->setTimeVisiable(3.0f);
-	//}
 
 	if (m_feedbackPopup->isYesButtonPressed())
 	{
@@ -453,8 +455,6 @@ void StartUIState::drawUI()
 	m_feedbackPopup->render();
 
 	m_tutorialPopup->render();
-
-	disconnectedPopup->render();
 
 	CommonMenuFoundation::drawUI_cursor();
 
