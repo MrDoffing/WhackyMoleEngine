@@ -349,6 +349,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Audio\SoundLab.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Audio\SoundInstance.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\TimeLimitUI.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Entities\Tools\ToolVisual.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\KeyController\KeyIcon.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Graphics\Text2D.h" />
   </ItemGroup>
@@ -688,6 +689,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Audio\SoundLab.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Audio\SoundInstance.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\TimeLimitUI.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\Tools\ToolVisual.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\KeyController\KeyIcon.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Graphics\Text2D.cpp" />
   </ItemGroup>

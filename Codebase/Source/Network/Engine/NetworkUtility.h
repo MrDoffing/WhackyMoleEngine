@@ -149,6 +149,11 @@ namespace NetShared
 
 		} type = OTPose;
 	};
+	enum class ActiveWeaponTool {
+		MeleeTool,
+		ExplosiveTool,
+		LENGTH
+	};
 };
 
 struct ClientToServer

@@ -23,11 +23,7 @@
 #include "StateMachine.h"
 #include "Palette.h"
 
-enum class ActiveWeaponTool {
-	MeleeTool,
-	ExplosiveTool,
-	LENGTH
-};
+using ActiveWeaponTool = NetShared::ActiveWeaponTool;
 
 namespace StateMachine_Player_Event {
 	enum Enum : UINT64 {
