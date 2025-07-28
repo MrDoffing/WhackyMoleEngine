@@ -12,7 +12,6 @@
 #include "Powerup.h"
 #include "ClusterBomb.h"
 #include "Worm.h"
-#include "Controls.h"
 #include "MatchState.h"
 #include "PowerupDebugger.h"
 
@@ -51,20 +50,20 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 		}
 		if (io->keyDown(DirectX::Keyboard::N))
 		{
-			m_cameraRotationSpeed += (float)dt * 0.01;
+			m_cameraRotationSpeed += float(dt) * 0.001;
 		}
 		if (io->keyDown(DirectX::Keyboard::M))
 		{
-			m_cameraRotationSpeed -= (float)dt * 0.01;
+			m_cameraRotationSpeed -= float(dt) * 0.001;
 		}
 		if (io->keyDown(DirectX::Keyboard::V))
 		{
-			m_cameraMovementSpeed += (float)dt * 1.0f;
+			m_cameraMovementSpeed += float(dt) * 1.0f;
 		}
 
 		if (io->keyDown(DirectX::Keyboard::B))
 		{
-			m_cameraMovementSpeed -= (float)dt * 1.0f;
+			m_cameraMovementSpeed -= float(dt) * 1.0f;
 		}
 
 #endif

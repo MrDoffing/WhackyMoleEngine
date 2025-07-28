@@ -66,6 +66,6 @@ private:
 	std::vector<playerScoreBlock> m_scoreboard;
 public:
 	ScoreboardUI();
-	~ScoreboardUI();
+	~ScoreboardUI() = default;
 };
 
