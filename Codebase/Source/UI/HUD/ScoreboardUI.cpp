@@ -87,8 +87,20 @@ ScoreboardUI::ScoreboardUI()
 	m_bottomBackground = std::make_shared<UIRectangle>(GridPosition(pos, m_verticalBackgroundSize, HorAlign::Left, VerAlign::Top));
 	m_bottomBackground->setSolidFillColor(Color(0xD62939, 1.0f));
 
+	m_leftBackground = std::make_shared<UIShape>();
+	m_leftBackground->setSolidFillColor(Color(0xF9C22B, 1.0f));
+	m_leftBackground->createShape({
+		float2(0.0f, 0.0f),
+		float2(0.0f, m_horizonalBackgroundSize.y),
+		float2(-m_horizonalBackgroundSize.x, m_horizonalBackgroundSize.y),
+		float2(-m_horizonalBackgroundSize.x, 0.0f),
+		});
+
 	m_root->addChild(m_topBackground);
 	m_root->addChild(m_bottomBackground);
+	m_root->addChild(m_leftBackground);
+
+
 	m_root->setTranslation(screenSize.x * 0.03f, screenSize.y * 0.08f);
 }
 

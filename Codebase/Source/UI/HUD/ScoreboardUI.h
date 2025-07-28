@@ -72,8 +72,8 @@ private:
 	const float2 m_horizonalBackgroundSize = float2(25.0f, 600.0f);
 	std::shared_ptr<UIRectangle> m_topBackground;
 	std::shared_ptr<UIRectangle> m_bottomBackground;
-	std::shared_ptr<UIRectangle> m_leftBackground;
-	std::shared_ptr<UIRectangle> m_rightBackground;
+	std::shared_ptr<UIShape> m_leftBackground;
+	std::shared_ptr<UIShape> m_rightBackground;
 
 	std::shared_ptr<SVGLoader> m_winnerCrown;
 
