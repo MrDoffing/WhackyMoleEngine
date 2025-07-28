@@ -134,6 +134,8 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 	//TEST
 	UITest = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"MineralMadnessUIScoreboard.png");
+	m_scoreboard = std::make_shared<ScoreboardUI>();
+
 
 	std::shared_ptr<TextFormat> buttonTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 	float2 buttonSize = float2(445.0f, 60.0f);
@@ -440,7 +442,8 @@ void StartUIState::drawUI()
 	m_root->render();
 
 	//TEST
-	//UITest->render();
+	UITest->render();
+	m_scoreboard->render();
 
 #if DEV_MODE
 	m_testingStateButton->render();

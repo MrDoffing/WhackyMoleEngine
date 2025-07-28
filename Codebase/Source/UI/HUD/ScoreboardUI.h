@@ -9,7 +9,6 @@ private:
 		std::shared_ptr<Text> text;
 	};
 
-	ClientID m_id;
 	block m_position;
 	block m_player;
 	block m_throwable;
@@ -17,17 +16,18 @@ private:
 	block m_melee;
 	block m_kills;
 	block m_deaths;
-	block m_inventory;
-	block m_score;
+	block m_inventory; //what's left in the bag
+	block m_score;	//what is in the deposit station
+
+	std::shared_ptr<UIRectangle> m_background;
 
 	const float m_textFontSize = 25.0f;
 	const float m_backgroundHeight = 10.0f;
 
-
+	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
 	playerScoreBlock() noexcept;
 	~playerScoreBlock() = default;
-	float2 getTotalSize();
 
 	enum scoreCategory {
 		POSITION,
@@ -39,8 +39,19 @@ public:
 		SCORE
 	};
 
-	float getBlockWidth(scoreCategory category);
-	void setBlockWidth(scoreCategory category);
+	//float getBlockWidth(scoreCategory category);
+	//void setBlockWidth(scoreCategory category);
+
+	void setLeaderboardPosition(int position);
+	void setPlayerName(std::wstring name);
+	void setPlayerColor(UINT32 color);
+	void setThrowableTool();
+	void setMovementTool();
+	void setMeleeTool();
+	void setPlayerKills(int kills);
+	void setPlayerDeaths(int deaths);
+	void setBagAmount(int amount);
+	void setDepositAmount(int amount);
 };
 
 
@@ -56,6 +67,9 @@ private:
 	std::shared_ptr<Text> m_inventoryHeader;
 	std::shared_ptr<Text> m_scoreHeader;
 
+
+	const float2 m_verticalBackgroundSize = float2(1000.0f, 25.0f);
+	const float2 m_horizonalBackgroundSize = float2(25.0f, 600.0f);
 	std::shared_ptr<UIRectangle> m_topBackground;
 	std::shared_ptr<UIRectangle> m_bottomBackground;
 	std::shared_ptr<UIRectangle> m_leftBackground;
@@ -64,8 +78,11 @@ private:
 	std::shared_ptr<SVGLoader> m_winnerCrown;
 
 	std::vector<playerScoreBlock> m_scoreboard;
+
+	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
 	ScoreboardUI();
 	~ScoreboardUI() = default;
+	void createPlayerEntry(std::wstring name, UINT32 color, int kills, int deaths, int bagAmount, int depositAmount);
 };
 

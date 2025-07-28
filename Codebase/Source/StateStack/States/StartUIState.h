@@ -4,6 +4,8 @@
 #include "CommonMenuFoundation.h"
 #include "IpAddress.h"
 #include "ConfirmationPopup.h"
+//TEST
+#include "ScoreboardUI.h"
 
 // UI examples to showcase how they work
 class StartUIState : public StateItem, public CommonMenuFoundation
@@ -19,6 +21,8 @@ private:
 
 	//TEST
 	std::shared_ptr<Image> UITest;
+	std::shared_ptr<ScoreboardUI> m_scoreboard;
+	//TEST
 
 	std::shared_ptr<UIGroup> m_root;
 	std::shared_ptr<UIButton> m_playButton;
