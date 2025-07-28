@@ -8,15 +8,23 @@ void ShovelTool::_draw(const float4x4& matrix)
 {
 	//m_animation.draw(matrix);
 
-	static float3 toolOffset(0,0,-0.24f);
 	//if (ImGui::Begin("Tool Mole Placement")) {
 	//	ImGui::DragFloat3("Offset", &toolOffset.x, 0.01f);
 	//}
 	//ImGui::End();
 
-	float4x4 boneMatrix = getScene()->getPlayer().getAnimatedCharacter().getBoneMatrix(32);
-	float4x4 toolMatrix = float4x4::CreateScale(0.02f) * float4x4::CreateTranslation(toolOffset) * float4x4::CreateRotationX(DirectX::XM_PI) * boneMatrix;
+	float4x4 toolMatrix = getDrawTransform(getScene()->getPlayer().getAnimatedCharacter());
 	Graphics::getInstance()->debugDraw_model("shovel.fbx", toolMatrix, float3::One);
+}
+
+float4x4 ShovelTool::getDrawTransform(DrawableAnimation& player)
+{
+	static float3 toolOffset(0, 0, -0.24f);
+
+	float4x4 boneMatrix = player.getBoneMatrix(32);
+	float4x4 toolMatrix = float4x4::CreateScale(0.02f) * float4x4::CreateTranslation(toolOffset) * float4x4::CreateRotationX(DirectX::XM_PI) * boneMatrix;
+
+	return toolMatrix;
 }
 
 void ShovelTool::_update(double dt)

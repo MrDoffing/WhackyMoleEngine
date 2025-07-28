@@ -49,4 +49,6 @@ public:
 	void onInitilization() override;
 
 	ShovelTool();
+
+	static float4x4 getDrawTransform(DrawableAnimation& player);
 };

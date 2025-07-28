@@ -109,7 +109,7 @@ public:
 	int getMixAnimationId();
 	void moveBone(int index, float4x4 matrix);
 	Bone* getBone(Bone* parentBone, int index);
-	void getChildIndices(Bone* parentBone, std::vector<int>& indexes);
+	static void getChildIndices(Bone* parentBone, std::vector<int>& indexes);
 	float getCurrentAnimationLastFrameTime() const;
 	float getFrameTime() const;
 

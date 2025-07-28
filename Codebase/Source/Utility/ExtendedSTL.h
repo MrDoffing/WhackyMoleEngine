@@ -1,6 +1,6 @@
 #pragma once
 #include <functional>
-namespace xtd	// extended std
+namespace xtd	// extended template std library
 {
 	// Define a concept to check if a type T is a container
 	template<typename T>
@@ -55,5 +55,22 @@ namespace xtd	// extended std
 		{
 			vec.push_back(value);
 		}
+	}
+
+
+	// available in c++23
+	template<typename EnumT>
+	constexpr auto to_underlying(EnumT e)
+	{
+		return static_cast<std::underlying_type_t<EnumT>>(e);
+	}
+		
+	auto incrementEnum(auto e, int increment = 1)
+		requires std::is_enum_v<decltype(e)> &&
+		requires {decltype(e)::LENGTH; }
+	{
+		const auto temp = to_underlying(e) + increment;
+		constexpr auto length = to_underlying(decltype(e)::LENGTH);
+		return static_cast<decltype(e)>((temp + length) % length);
 	}
 }
