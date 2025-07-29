@@ -69,7 +69,7 @@ private:
 
 
 	const float2 m_verticalBackgroundSize = float2(1000.0f, 25.0f);
-	const float2 m_horizonalBackgroundSize = float2(25.0f, 600.0f);
+	const float2 m_horizonalBackgroundSize = float2(25.0f, 500.0f);
 	std::shared_ptr<UIRectangle> m_topBackground;
 	std::shared_ptr<UIRectangle> m_bottomBackground;
 	std::shared_ptr<UIShape> m_leftBackground;

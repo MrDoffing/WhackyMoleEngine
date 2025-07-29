@@ -90,9 +90,9 @@ ScoreboardUI::ScoreboardUI()
 	m_leftBackground = std::make_shared<UIShape>();
 	m_leftBackground->setSolidFillColor(Color(0xF9C22B, 1.0f));
 	m_leftBackground->createShape({
-		float2(0.0f, 0.0f),
+		float2(.0f,  -m_horizonalBackgroundSize.x),
 		float2(0.0f, m_horizonalBackgroundSize.y),
-		float2(-m_horizonalBackgroundSize.x, m_horizonalBackgroundSize.y),
+		float2(-m_horizonalBackgroundSize.x, m_horizonalBackgroundSize.y - m_horizonalBackgroundSize.x),
 		float2(-m_horizonalBackgroundSize.x, 0.0f),
 		});
 
