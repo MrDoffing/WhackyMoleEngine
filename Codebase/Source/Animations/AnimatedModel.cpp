@@ -55,19 +55,9 @@ AnimatedModel::VertexBoneData& AnimatedModel::getBoneData(int pos)
 
 void AnimatedModel::reserveBoneVertexBuffer(const int size)
 {
-	m_inverseBinds.reserve(size);
-	m_boneVertexBuffer.reserve(size);
-	for (int i = 0; i < size; i++)
-	{
-		VertexBoneData boneWeights;
-		for (int i = 0; i < MAX_BONE_COUNT; i++)
-		{
-			boneWeights.boneIndexes[i] = -1;
-			boneWeights.weights[i] = 0;
-		}
-		m_boneVertexBuffer.push_back(boneWeights);
-		m_inverseBinds.push_back(float4x4());
-	}
+	constexpr VertexBoneData boneData = { .boneIndexes{-1,-1,-1,-1 }, .weights{ 0,0,0,0 } };
+	m_boneVertexBuffer.resize(size, boneData);
+	m_inverseBinds.resize(size);
 }
 
 Animation* AnimatedModel::getAnimation(int index)

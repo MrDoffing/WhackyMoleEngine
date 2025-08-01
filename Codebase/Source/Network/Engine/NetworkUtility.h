@@ -149,6 +149,11 @@ namespace NetShared
 
 		} type = OTPose;
 	};
+	enum class ActiveWeaponTool {
+		MeleeTool,
+		ExplosiveTool,
+		LENGTH
+	};
 };
 
 struct ClientToServer
@@ -197,6 +202,7 @@ struct ServerToClient
 		int teamIndex = -1;
 		int kills = -1;
 		int deaths = -1;
+		PlayerLoadoutInfo loadout{};
 	};
 
 	struct Killfeed

@@ -77,3 +77,21 @@ inline void DataStream::extract(STRUCT& val)
 {
 	extract(static_cast<void*>(&val), sizeof(STRUCT));
 }
+
+//Helper for Enums
+template<typename ENUM>
+inline DataStream& operator <<(DataStream& packet, ENUM& data)
+	requires std::is_enum_v<ENUM>
+{
+	packet << xtd::to_underlying(data);
+	return packet;
+}
+template<typename ENUM>
+inline DataStream& operator >>(DataStream& packet, ENUM& data)
+	requires std::is_enum_v<ENUM>
+{
+	std::underlying_type_t<ENUM> rawData;
+	packet >> rawData;
+	data = static_cast<ENUM>(rawData);
+	return packet;
+}

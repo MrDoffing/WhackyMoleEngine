@@ -12,14 +12,16 @@
 #include "EventListener.h"
 #include "PlayerStateMessages.h"
 #include "SoundEntity.h"
+#include "Toolvisual.h"
 #include "Palette.h"
 
 class EnemyPlayer : public PlayerObject, EventListener
 {
+	using ActiveWeaponTool = NetShared::ActiveWeaponTool;
 private:
 	DrawableAnimation m_animated_character;
 	float lastY = 0.f;
-
+	ActiveWeaponTool m_activeTool;
 	//DrawableMesh m_mesh_character;
 	float3 m_dir; //Dont think we need this here
 	float3 m_color;
@@ -67,6 +69,7 @@ private:
 	void _draw(const float4x4& matrix)override;
 	void _update(double dt) override;
 
+	void drawTools();
 	void initMineralBagParticleSystem();
 
 	void setTeammate(bool state);
@@ -99,7 +102,7 @@ private:
 public:
 	EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health, bool isTeammate);
 	~EnemyPlayer();
-	
+
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
 	void onPlayerStateMessage(PlayerStateMessage messageType, DataStream& message) override;

@@ -59,4 +59,6 @@ public:
 
 
 	JetpackTool(CharacterController& controller, PlayerState& playerState);
+
+	static float4x4 getDrawTransform(DrawableAnimation& player);	
 };

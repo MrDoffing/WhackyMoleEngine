@@ -1,17 +1,26 @@
 #pragma once
 #include "UIComponent.h"
-#include "Text.h"
+#include "_UIWidgets.h"
 
 class Notification : public UIComponent
 {
 private:
-	D2D1_RECT_F m_titleBackground;
-	D2D1_RECT_F m_background;
-	Text m_title;
-	Text m_text;
+	// Constants
+	const float m_heightPadding = 10.0f;
+	const float m_widthPadding = 10.0f;
+	const float m_titleTextPadding = 5.0f;
+	const float2 m_iconSize = float2(50.0f, 50.0f);
+	const float m_maxTextWidth = 400.0f;
 
-	float m_titlebarHeight = 30.0f;
-	float m_padding = 5.0f;
+	// UI components
+	std::shared_ptr<UIGroup> m_UIRoot;
+	std::shared_ptr<UIRectangle> m_titleBackground;
+	std::shared_ptr<UIRectangle> m_background;
+	std::shared_ptr<Text> m_title;
+	std::shared_ptr<Text> m_text;
+	float2 m_titleSize;
+	float2 m_textSize;
+	std::shared_ptr<SVGLoader> m_icon;
 
 	// Logic
 	float m_timeVisiable = 20.0f;
@@ -19,18 +28,19 @@ private:
 	bool m_fade = true;
 
 	// Color
-	Color m_backgroundColor;
-	Color m_titleBackgroundColor;
+	Color m_backgroundColor = UIPalette::Purple;
+	Color m_outlineColor = UIPalette::CarrotOrange;
 
 	void scale() override;
-	void update() override;
-	void draw(const D2D1::Matrix3x2F& transform) override;
+	void updatePosition();
+	void updateTimeVisiable(double dt);
+	GridPosition calculateGridPosition(float2 position, std::wstring title, std::shared_ptr<TextFormat> titleFormat, std::wstring text, std::shared_ptr<TextFormat> textFormat);
+
 public:
-	Notification(GridPosition position = GridPosition(), std::wstring title = L"", std::wstring text = L"", float secondsVisiable = 20.0f)  noexcept;
+	Notification(float2 position, std::wstring title = L"", std::wstring text = L"", std::wstring icon = L"Info_icon.svg", float secondsVisiable = 20.0f)  noexcept;
 	virtual ~Notification() = default;
 
-	void setTitleFormat(std::shared_ptr<TextFormat> textFormat);
-	void setTextFormat(std::shared_ptr<TextFormat> textFormat);
+	void setPosition(float2 position);
 	void setText(std::wstring text);
 	void setTitle(std::wstring title);
 	void setOpacity(float alpha);
@@ -38,5 +48,8 @@ public:
 
 	void setFade(bool willFade);
 
-	void updateTimeVisiable(float dt);
+	float getOpacity() const;
+	bool isFinished() const;
+
+	void update(double dt);
 };

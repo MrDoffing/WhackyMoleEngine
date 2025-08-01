@@ -161,3 +161,16 @@ struct SupplyLoadoutQuickViewEvent : TypedEvent<SupplyLoadoutQuickViewEvent>
 	};
 	std::vector<ControlSetupInfo> controlsInfo;
 };
+
+struct NotificationEvent : TypedEvent<NotificationEvent>
+{
+	enum NotificationType
+	{
+		Info,
+		Warning,
+		Error
+	};
+	NotificationType type = NotificationType::Info;
+	std::wstring title;
+	std::wstring message;
+};

@@ -376,28 +376,20 @@ void PlayerClient::updateWeaponSwitching(double dt)
 
 	const ActiveWeaponTool preTool = m_activeWeaponTool;
 
-	if (Controls::controlPressed(Controls::INTERACT) || IO::scrollWheelDelta() != 0) {
-		m_toolSwappingSound.play();
-		m_activeWeaponTool = (ActiveWeaponTool)((int(m_activeWeaponTool) + 1) % int(ActiveWeaponTool::LENGTH)); // cycle weapon
-	}
-	if (IO::keyPressed(DirectX::Keyboard::D1))
-	{
-		if (m_activeWeaponTool != ActiveWeaponTool::MeleeTool) {
-			m_toolSwappingSound.play();
-			m_activeWeaponTool = ActiveWeaponTool::MeleeTool;
-		}
-	}
-	if (IO::keyPressed(DirectX::Keyboard::D2))
-	{
-		if (m_activeWeaponTool != ActiveWeaponTool::ExplosiveTool) {
-			m_toolSwappingSound.play();
-			m_activeWeaponTool = ActiveWeaponTool::ExplosiveTool;
-		}
-	}
+	if (Controls::controlPressed(Controls::INTERACT) || IO::scrollWheelDelta() != 0)
+		m_activeWeaponTool = xtd::incrementEnum(m_activeWeaponTool, 1); // cycle weapon
 
-	// send event when switched
+	if (IO::keyPressed(DirectX::Keyboard::D1))
+		m_activeWeaponTool = ActiveWeaponTool::MeleeTool;
+
+	if (IO::keyPressed(DirectX::Keyboard::D2))
+		m_activeWeaponTool = ActiveWeaponTool::ExplosiveTool;
+
 	if (preTool != m_activeWeaponTool) {
-		const std::array<WeaponSwitchEvent::ActiveTool, (int)ActiveWeaponTool::LENGTH> toolMap = {
+		m_toolSwappingSound.play();
+
+		// send event when switched (used by UI)
+		constexpr std::array toolMap = {
 			WeaponSwitchEvent::ActiveTool::MeleeTool, // ActiveWeaponTool::MeleeTool
 			WeaponSwitchEvent::ActiveTool::ExplosiveTool, // ActiveWeaponTool::ExplosiveTool
 		};
@@ -680,6 +672,10 @@ void PlayerClient::_update(double dt)
 		data.rotation = isAlive() ? getRotation() : m_animated_character.getRotation(); // don't sync rotating dead body.
 		data.direction = float3(0, 0, 1);
 		data.animation = m_syncAnimation;
+		data.activeTool = m_activeWeaponTool;
+
+		// TODO: can sync grapple here?
+		//       data.grappleData
 		m_playerState->updateEnemy(data);
 	}
 
@@ -982,11 +978,12 @@ void PlayerClient::setupAnimationStateMachine()
 
 void PlayerClient::updateAnimationStateMachine(double dt)
 {
-	if (m_stateMachine_isOngoing != m_animated_character.isOngoing()) {
-		m_stateMachine_isOngoing = m_animated_character.isOngoing();
-		if (!m_stateMachine_isOngoing) {
-			StateMachine::triggerEvent(StateMachine_Player_Event::Finished);
-		}
+	if (bool noChange = m_stateMachine_isOngoing == m_animated_character.isOngoing(); noChange)
+		return;
+
+	m_stateMachine_isOngoing = m_animated_character.isOngoing();
+	if (!m_stateMachine_isOngoing) {
+		StateMachine::triggerEvent(StateMachine_Player_Event::Finished);
 	}
 }
 

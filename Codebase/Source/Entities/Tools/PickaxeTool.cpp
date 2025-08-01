@@ -13,17 +13,17 @@ void PickaxeTool::_draw(const float4x4& matrix)
 		//m_animation.draw(matrix);
 	}
 
-	static float3 toolOffset;
-	//if (ImGui::Begin("Melee Tool Mole Placement")) {
-	//	ImGui::DragFloat3("Offset", &toolOffset.x, 0.01f);
-	//}
-	//ImGui::End();
-
 	if (!isThrowing) {
-		float4x4 boneMatrix = getScene()->getPlayer().getAnimatedCharacter().getBoneMatrix(32);
-		float4x4 toolMatrix = float4x4::CreateRotationX(DirectX::XM_PI / 2) * float4x4::CreateTranslation(toolOffset) * boneMatrix;
+		float4x4 toolMatrix = getDrawTransform(getScene()->getPlayer().getAnimatedCharacter());
 		Graphics::getInstance()->debugDraw_model("Pickaxe.fbx", toolMatrix, float3::One);
 	}
+}
+
+float4x4 PickaxeTool::getDrawTransform(DrawableAnimation& player)
+{
+	float4x4 boneMatrix = player.getBoneMatrix(32);
+	float4x4 toolMatrix = float4x4::CreateRotationX(DirectX::XM_PI / 2) * boneMatrix;
+	return toolMatrix;
 }
 
 void PickaxeTool::_update(double dt)

@@ -16,12 +16,18 @@ void DrillTool::_draw(const float4x4& matrix)
 	//	ImGui::DragFloat("RotX", &rotX, 0.01f);
 	//}
 	//ImGui::End();
+	auto toolMatrix = getDrawTransform(getScene()->getPlayer().getAnimatedCharacter());
+	Graphics::getInstance()->debugDraw_model("drill.fbx", toolMatrix, float3::One);
+}
 
+float4x4 DrillTool::getDrawTransform(DrawableAnimation& player)
+{
 	const float3 toolOffset = float3(0.f, 0.21f, -0.01f);
 	const float rotX = -1.66f;
-	float4x4 boneMatrix = getScene()->getPlayer().getAnimatedCharacter().getBoneMatrix(32);
+	float4x4 boneMatrix = player.getBoneMatrix(32);
 	float4x4 toolMatrix = float4x4::CreateScale(0.02f) * float4x4::CreateRotationX(rotX) * float4x4::CreateTranslation(toolOffset) * boneMatrix;
-	Graphics::getInstance()->debugDraw_model("drill.fbx", toolMatrix, float3::One);
+
+	return toolMatrix;
 }
 
 void DrillTool::_update(double dt)

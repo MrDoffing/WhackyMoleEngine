@@ -9,6 +9,8 @@
 #include "Mineral.h"
 #include "MineralShard.h"
 #include "DepositStation.h"
+#include "toolvisual.h"
+
 
 #include "IOHandler.h" // DEBUG
 
@@ -85,7 +87,7 @@ void EnemyPlayer::onEvent(const Event* e)
 
 
 EnemyPlayer::EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health, bool isTeammate) :
-	PlayerObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Kinematic)
+	PlayerObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Kinematic)	
 {
 	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
 	physx::PxFilterData queryFilterData(FilterGroups::ALL, FilterGroups::GROUP0, 0, 0);
@@ -125,6 +127,8 @@ EnemyPlayer::EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 po
 	m_takeDamageSound.setSound("takeDamage");
 	m_hitSound.setSound("moleHit");
 	m_deathSound.setSound("death");
+
+	
 }
 
 EnemyPlayer::~EnemyPlayer()
@@ -176,6 +180,8 @@ void EnemyPlayer::onPlayerStateMessage(PlayerStateMessage messageType, DataStrea
 		stopGrapple(data.grappleData.stopGrapple);
 		setAnimation(data.animation);
 		setDig(data.animation.type == NetShared::AnimationEvent::Dig);
+		m_activeTool = data.activeTool;
+		// TODO: update active weapon
 		break;
 	}
 	}
@@ -240,6 +246,23 @@ void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
 	}
 }
 
+void EnemyPlayer::drawTools()
+{
+	Scene* scene = SceneItem::getScene();
+
+	const auto& playerStates = *scene->getGameObjects<PlayerState>();
+	const auto playerState = std::ranges::find(playerStates, getClientId(), &PlayerState::getClientId);
+	if (playerState == playerStates.end())
+	{
+		ErrorLogger::logError("Enemy player state not found");
+	}
+	
+	const auto& loadout = playerState->get()->getData().loadoutInfo;
+	if (m_activeTool == ActiveWeaponTool::MeleeTool)
+		ToolVisual::drawStatic(loadout.m_meleeToolType, m_animated_character, playerState->get()->getData().teamColor);
+	ToolVisual::drawStatic(loadout.m_movementToolType, m_animated_character, playerState->get()->getData().teamColor);
+}
+
 void EnemyPlayer::_draw(const float4x4& matrix)
 {
 	Scene* scene = SceneItem::getScene();
@@ -255,6 +278,8 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 		if (m_grapplingHook.getHookState() != GrapplingHook::HookState::Hook_Inactive)
 			m_grapplingHook.draw();
 		m_meshMineralBag.draw(m_animated_character.getMatrix());
+
+		drawTools();		
 	}
 	else
 	{

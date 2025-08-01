@@ -647,22 +647,14 @@ void SceneManager::createCave()
 	const size_t nrOfPlayers = players.size();
 	const float caveScale = lobbySettings.mapsize;
 
-	// Get spawn index
-	int spawnIndex = 0; // default to zero
-	for (size_t i = 0; i < players.size(); i++)
-	{
-		const LobbyPlayerInfo& player = players[i];
-		if (player.m_steamId == Network::getInstance()->getSteamId()) {
-			spawnIndex = (int)i;
-			break;
-		}
-	}
-
 	// Setup scene
 	float3 sceneSize = float3::One * caveScale;
 	DirectX::BoundingBox sceneArea = DirectX::BoundingBox(sceneSize / 2.f, sceneSize / 2.f);
 	m_scene.init(sceneArea);
 
+	// Get spawn index
+	auto playerIter = std::ranges::find(players, Network::getInstance()->getSteamId(), &LobbyPlayerInfo::m_steamId);
+	int spawnIndex = std::distance(players.begin(), playerIter);
 	// Setup cave
 	generateCave(caveScale, (int)nrOfPlayers, lobbySettings.seed, spawnIndex);
 
