@@ -70,10 +70,19 @@ private:
 
 	const float2 m_verticalBackgroundSize = float2(1000.0f, 25.0f);
 	const float2 m_horizonalBackgroundSize = float2(25.0f, 500.0f);
+	const float m_backgroundLength = 1000.0f;
+	const float m_backgroundWidth = 25.0f;
+	float m_paddingWidth = 2.5f;
+	float m_nrOfPlayers = 8.0f;
+	float m_playerScoreboardBlockWidth = 50.0f;
 	std::shared_ptr<UIRectangle> m_topBackground;
+	std::shared_ptr<UIRectangle> m_topPadding;
 	std::shared_ptr<UIRectangle> m_bottomBackground;
+	std::shared_ptr<UIRectangle> m_bottomPadding;
 	std::shared_ptr<UIShape> m_leftBackground;
+	std::shared_ptr<UIRectangle> m_leftPadding;
 	std::shared_ptr<UIShape> m_rightBackground;
+	std::shared_ptr<UIRectangle> m_rightPadding;
 
 	std::shared_ptr<SVGLoader> m_winnerCrown;
 
