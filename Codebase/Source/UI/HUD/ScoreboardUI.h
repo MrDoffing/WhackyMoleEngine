@@ -67,6 +67,8 @@ private:
 	std::shared_ptr<Text> m_inventoryHeader;
 	std::shared_ptr<Text> m_scoreHeader;
 
+	const Color m_backgroundColor = Color(0x3D3445, 1.0f);
+	const Color m_paddingColor = Color(0x7F708A, 1.0f);
 
 	const float2 m_verticalBackgroundSize = float2(1000.0f, 25.0f);
 	const float2 m_horizonalBackgroundSize = float2(25.0f, 500.0f);
