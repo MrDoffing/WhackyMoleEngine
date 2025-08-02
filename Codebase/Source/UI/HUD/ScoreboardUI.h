@@ -10,6 +10,9 @@ private:
 	};
 
 	std::shared_ptr<TextFormat> m_generalBlockTextFormat;
+	const float m_generalBlockTextFontSize = 25.0f;
+
+	std::shared_ptr<UIGroup> m_root;
 
 	block m_position;
 	block m_player;
@@ -22,20 +25,21 @@ private:
 	block m_score;	//what is in the deposit station
 
 	std::shared_ptr<UIRectangle> m_background;
+	Color m_playerColor = Color(0x71AA34, 1.0f);	//This is only a temp color
+	Color m_blockBackgroundColor = Color(0x2E222F, 1.0f);
+	Color m_generalTextColor = Color(0x7F708A, 1.0f);
 
-	const float m_textFontSize = 25.0f;
+	const float m_backgroundHight = 50.0f;
+	const float m_generalBlockHeight = 40.0f;
+	const float m_blockPadding = 5.0f;
 
-	const float m_backgroundHight = 100.0f;
-	const float m_generalBlockHeight = 80.0f;
-	const float m_blockPadding = 10.0f;
-
-	const float m_positionBlockWidth = 65.0f;
-	const float m_playerNameBlockWidth = 600.0f;
-	const float m_toolBlockWidth = 60.0f;
-	const float m_killsBlockWidth = 300.0f;
-	const float m_deathsBlockWidth = 300.0f;
-	const float m_InventoryBlockWidth = 250.0f;
-	const float m_scoreBlockWidth = 200.0f;
+	const float m_positionBlockWidth = 32.5f;
+	const float m_playerNameBlockWidth = 300.0f;
+	const float m_toolBlockWidth = 30.0f;
+	const float m_killsBlockWidth = 150.0f;
+	const float m_deathsBlockWidth = 150.0f;
+	const float m_InventoryBlockWidth = 125.0f;
+	const float m_scoreBlockWidth = 100.0f;
 
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
@@ -45,7 +49,9 @@ public:
 	enum scoreCategory {
 		POSITION,
 		NAME,
-		TOOL,
+		THROWABLE_TOOL,
+		MOVEMENT_TOOL,
+		MELEE_TOOL,
 		KILLS,
 		DEATHS,
 		INVENTORY,
@@ -55,6 +61,7 @@ public:
 	float2 getBlockPosition(scoreCategory category);
 	float getBlockWidth(scoreCategory category);
 	float getTotalWidth();
+	float getTotalHight();
 
 	void setLeaderboardPosition(int position);
 	void setPlayerName(std::wstring name);
@@ -84,30 +91,36 @@ private:
 	const float m_headerFontSize = 20.0f;
 
 	const Color m_headerTextColor = Color(0xFFFFFF, 1.0f);
-	const Color m_backgroundColor = Color(0x3D3445, 1.0f);
+	const Color m_baseBackgroundColor = Color(0x2E222F, 1.0f);
+	const Color m_FrameColor = Color(0x3D3445, 1.0f);
 	const Color m_paddingColor = Color(0x7F708A, 1.0f);
 
-	const float m_backgroundWidth = 25.0f;
-	float m_backgroundLength;
+	const float m_frameWidth = 25.0f;
 	const float m_paddingWidth = 2.5f;
-	float m_nrOfPlayers = 8.0f;
+
+	float m_scoreboardWidth;
+	float m_scoreboardHeight;
+	float m_nrOfPlayers;
+
 	float m_playerScoreboardBlockWidth = 50.0f;
-	std::shared_ptr<UIRectangle> m_topBackground;
-	std::shared_ptr<UIRectangle> m_topPadding;
-	std::shared_ptr<UIRectangle> m_bottomBackground;
-	std::shared_ptr<UIRectangle> m_bottomPadding;
-	std::shared_ptr<UIShape> m_leftBackground;
-	std::shared_ptr<UIRectangle> m_leftPadding;
-	std::shared_ptr<UIShape> m_rightBackground;
-	std::shared_ptr<UIRectangle> m_rightPadding;
+	std::shared_ptr<UIRectangle> m_baseBackground;
+	std::shared_ptr<UIRectangle> m_topFrame;
+	std::shared_ptr<UIRectangle> m_topFramePadding;
+	std::shared_ptr<UIRectangle> m_bottomFrame;
+	std::shared_ptr<UIRectangle> m_bottomFramePadding;
+	std::shared_ptr<UIShape> m_leftFrame;
+	std::shared_ptr<UIRectangle> m_leftFramePadding;
+	std::shared_ptr<UIShape> m_rightFrame;
+	std::shared_ptr<UIRectangle> m_rightFramePadding;
 
 	std::shared_ptr<SVGLoader> m_winnerCrown;
 
-	std::vector<playerScoreBlock> m_scoreboard;
+	std::vector<std::shared_ptr<playerScoreBlock>> m_scoreboard;
 
+	float getInteralScoreboardHeight();
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
-	ScoreboardUI();
+	ScoreboardUI(int nrOfPlayers);
 	~ScoreboardUI() = default;
 	void createPlayerEntry(std::wstring name, UINT32 color, int kills, int deaths, int bagAmount, int depositAmount);
 };

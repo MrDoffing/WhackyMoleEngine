@@ -134,8 +134,15 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 	//TEST
 	UITest = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"MineralMadnessUIScoreboard.png");
-	m_scoreboard = std::make_shared<ScoreboardUI>();
-
+	m_scoreboard = std::make_shared<ScoreboardUI>(8);
+	m_scoreboard->createPlayerEntry(L"Abel", UIPalette::CarrotOrange.m_color, 5, 31, 4214, 234);
+	m_scoreboard->createPlayerEntry(L"Berry", UIPalette::V2::Blue.m_color, 2, 200, 745, 12);
+	m_scoreboard->createPlayerEntry(L"Cerry", UIPalette::V2::Green.m_color, 1, 200, 12, 456);
+	m_scoreboard->createPlayerEntry(L"David", UIPalette::V2::LightOrange.m_color, 50, 220, 586, 12);
+	m_scoreboard->createPlayerEntry(L"Evverest", UIPalette::V2::ShardStatRed.m_color, 3400, 200, 586, 345);
+	m_scoreboard->createPlayerEntry(L"Gerald", UIPalette::V2::DarkGreen.m_color, 60, 0, 586, 234);
+	m_scoreboard->createPlayerEntry(L"Haraold", UIPalette::V2::GreenAlt.m_color, 1, 2, 586, 865);
+	m_scoreboard->createPlayerEntry(L"Ivan", UIPalette::V2::LightPurple.m_color, 0, 23, 586, 2);
 
 	std::shared_ptr<TextFormat> buttonTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 	float2 buttonSize = float2(445.0f, 60.0f);
@@ -447,7 +454,7 @@ void StartUIState::drawUI()
 	m_root->render();
 
 	//TEST
-	UITest->render();
+	//UITest->render();
 	m_scoreboard->render();
 
 #if DEV_MODE
