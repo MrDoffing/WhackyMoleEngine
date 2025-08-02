@@ -9,6 +9,8 @@ private:
 		std::shared_ptr<Text> text;
 	};
 
+	std::shared_ptr<TextFormat> m_generalBlockTextFormat;
+
 	block m_position;
 	block m_player;
 	block m_throwable;
@@ -22,7 +24,18 @@ private:
 	std::shared_ptr<UIRectangle> m_background;
 
 	const float m_textFontSize = 25.0f;
-	const float m_backgroundHeight = 10.0f;
+
+	const float m_backgroundHight = 100.0f;
+	const float m_generalBlockHeight = 80.0f;
+	const float m_blockPadding = 10.0f;
+
+	const float m_positionBlockWidth = 65.0f;
+	const float m_playerNameBlockWidth = 600.0f;
+	const float m_toolBlockWidth = 60.0f;
+	const float m_killsBlockWidth = 300.0f;
+	const float m_deathsBlockWidth = 300.0f;
+	const float m_InventoryBlockWidth = 250.0f;
+	const float m_scoreBlockWidth = 200.0f;
 
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
@@ -39,8 +52,9 @@ public:
 		SCORE
 	};
 
-	//float getBlockWidth(scoreCategory category);
-	//void setBlockWidth(scoreCategory category);
+	float2 getBlockPosition(scoreCategory category);
+	float getBlockWidth(scoreCategory category);
+	float getTotalWidth();
 
 	void setLeaderboardPosition(int position);
 	void setPlayerName(std::wstring name);
@@ -60,21 +74,22 @@ private:
 	std::shared_ptr<UIGroup> m_root;
 
 	std::shared_ptr<CustomText> m_scoreboardHeader;
+	std::shared_ptr<TextFormat> m_headerTextFormat;
 	std::shared_ptr<Text> m_playerNameHeader;
 	std::shared_ptr<Text> m_toolsHeader;
 	std::shared_ptr<Text> m_killsHeader;
 	std::shared_ptr<Text> m_deathsHeader;
 	std::shared_ptr<Text> m_inventoryHeader;
 	std::shared_ptr<Text> m_scoreHeader;
+	const float m_headerFontSize = 20.0f;
 
+	const Color m_headerTextColor = Color(0xFFFFFF, 1.0f);
 	const Color m_backgroundColor = Color(0x3D3445, 1.0f);
 	const Color m_paddingColor = Color(0x7F708A, 1.0f);
 
-	const float2 m_verticalBackgroundSize = float2(1000.0f, 25.0f);
-	const float2 m_horizonalBackgroundSize = float2(25.0f, 500.0f);
-	const float m_backgroundLength = 1000.0f;
 	const float m_backgroundWidth = 25.0f;
-	float m_paddingWidth = 2.5f;
+	float m_backgroundLength;
+	const float m_paddingWidth = 2.5f;
 	float m_nrOfPlayers = 8.0f;
 	float m_playerScoreboardBlockWidth = 50.0f;
 	std::shared_ptr<UIRectangle> m_topBackground;
