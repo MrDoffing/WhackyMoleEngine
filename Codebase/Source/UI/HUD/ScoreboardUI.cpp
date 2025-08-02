@@ -22,6 +22,14 @@ playerScoreBlock::playerScoreBlock() noexcept
 	m_generalBlockTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	m_generalBlockTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
+	m_bigBlockTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, m_bigBlockTextFontSize);
+	m_bigBlockTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+	m_bigBlockTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+
+	m_nameTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, m_bigBlockTextFontSize);
+	m_nameTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+	m_nameTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+
 	//General Background
 	pos = float2(origo.x, origo.y);
 	size = float2(getTotalWidth(), m_backgroundHight);
@@ -35,12 +43,13 @@ playerScoreBlock::playerScoreBlock() noexcept
 	size = float2(getBlockWidth(scoreCategory::POSITION), getBlockWidth(scoreCategory::POSITION));
 	m_position.background = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_position.background->setSolidFillColor(m_blockBackgroundColor);
+	m_position.background->setRoundness(m_miniRoundness);
 
 	m_position.text = std::make_shared<Text>(
 		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
-		m_generalBlockTextFormat,	//TODO
+		m_bigBlockTextFormat,
 		Localization::getInstance().getWString(L"X"));
-	m_position.text->setColor(m_generalTextColor);
+	m_position.text->setColor(m_HightlightTextColor);
 	m_background->addChild(m_position.background);
 	m_position.background->addChild(m_position.text);
 
@@ -50,10 +59,11 @@ playerScoreBlock::playerScoreBlock() noexcept
 	size = float2(getBlockWidth(scoreCategory::NAME), m_generalBlockHeight);
 	m_player.background = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_player.background->setSolidFillColor(m_blockBackgroundColor);
+	m_player.background->setRoundness(m_roundness);
 
 	m_player.text = std::make_shared<Text>(
-		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
-		m_generalBlockTextFormat,	//TODO
+		GridPosition(float2(pos.x + (m_generalBlockHeight * 0.2f), pos.y), size, HorAlign::Left, VerAlign::Top),
+		m_nameTextFormat,
 		Localization::getInstance().getWString(L"PLAYER NAME"));
 	m_player.text->setColor(m_playerColor);
 	m_background->addChild(m_player.background);
@@ -65,6 +75,7 @@ playerScoreBlock::playerScoreBlock() noexcept
 	size = float2(getBlockWidth(scoreCategory::THROWABLE_TOOL), getBlockWidth(scoreCategory::THROWABLE_TOOL));
 	m_throwable.background = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_throwable.background->setSolidFillColor(m_blockBackgroundColor);
+	m_throwable.background->setRoundness(m_miniRoundness);
 
 	m_throwable.text = std::make_shared<Text>(
 		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
@@ -80,6 +91,8 @@ playerScoreBlock::playerScoreBlock() noexcept
 	size = float2(getBlockWidth(scoreCategory::MOVEMENT_TOOL), getBlockWidth(scoreCategory::MOVEMENT_TOOL));
 	m_movement.background = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_movement.background->setSolidFillColor(m_blockBackgroundColor);
+	m_movement.background->setRoundness(m_miniRoundness);
+
 	m_movement.text = std::make_shared<Text>(
 		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
 		m_generalBlockTextFormat,
@@ -93,6 +106,8 @@ playerScoreBlock::playerScoreBlock() noexcept
 	size = float2(getBlockWidth(scoreCategory::MELEE_TOOL), getBlockWidth(scoreCategory::MELEE_TOOL));
 	m_melee.background = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_melee.background->setSolidFillColor(m_blockBackgroundColor);
+	m_melee.background->setRoundness(m_miniRoundness);
+
 	m_melee.text = std::make_shared<Text>(
 		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
 		m_generalBlockTextFormat,
@@ -106,6 +121,8 @@ playerScoreBlock::playerScoreBlock() noexcept
 	size = float2(getBlockWidth(scoreCategory::KILLS), m_generalBlockHeight);
 	m_kills.background = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_kills.background->setSolidFillColor(m_blockBackgroundColor);
+	m_kills.background->setRoundness(m_roundness);
+
 	m_kills.text = std::make_shared<Text>(
 		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
 		m_generalBlockTextFormat,
@@ -119,6 +136,8 @@ playerScoreBlock::playerScoreBlock() noexcept
 	size = float2(getBlockWidth(scoreCategory::DEATHS), m_generalBlockHeight);
 	m_deaths.background = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_deaths.background->setSolidFillColor(m_blockBackgroundColor);
+	m_deaths.background->setRoundness(m_roundness);
+
 	m_deaths.text = std::make_shared<Text>(
 		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
 		m_generalBlockTextFormat,
@@ -133,6 +152,8 @@ playerScoreBlock::playerScoreBlock() noexcept
 	size = float2(getBlockWidth(scoreCategory::INVENTORY), m_generalBlockHeight);
 	m_inventory.background = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_inventory.background->setSolidFillColor(m_blockBackgroundColor);
+	m_inventory.background->setRoundness(m_roundness);
+
 	m_inventory.text = std::make_shared<Text>(
 		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
 		m_generalBlockTextFormat,
@@ -146,6 +167,8 @@ playerScoreBlock::playerScoreBlock() noexcept
 	size = float2(getBlockWidth(scoreCategory::SCORE), m_generalBlockHeight);
 	m_score.background = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_score.background->setSolidFillColor(m_blockBackgroundColor);
+	m_score.background->setRoundness(m_roundness);
+
 	m_score.text = std::make_shared<Text>(
 		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
 		m_generalBlockTextFormat,
@@ -308,6 +331,39 @@ float playerScoreBlock::getTotalHight()
 
 void playerScoreBlock::setLeaderboardPosition(int position)
 {
+	if (position == 1)
+	{
+		//change color to gold
+		m_position.text->getFillBrush().createLinearGradient(
+			float2(m_position.background->getLocalRect().bottom, m_position.background->getLocalRect().left),
+			float2(m_position.background->getLocalRect().top, m_position.background->getLocalRect().right),
+			{
+			D2D1::GradientStop(0.3f, D2D1::ColorF(0xF9C22B, 1.0f)),
+			D2D1::GradientStop(0.6f, D2D1::ColorF(0xF4851C, 1.0f)),
+			});
+	}
+	else if (position == 2)
+	{
+		//change color to silver
+		m_position.text->getFillBrush().createLinearGradient(
+			float2(m_position.background->getLocalRect().bottom, m_position.background->getLocalRect().left),
+			float2(m_position.background->getLocalRect().top, m_position.background->getLocalRect().right),
+			{
+			D2D1::GradientStop(0.3f, D2D1::ColorF(0x9BABB2, 1.0f)),
+			D2D1::GradientStop(0.6f, D2D1::ColorF(0x7E718A, 1.0f)),
+			});
+	}
+	else if (position == 3)
+	{
+		//change color to bronze
+		m_position.text->getFillBrush().createLinearGradient(
+			float2(m_position.background->getLocalRect().bottom, m_position.background->getLocalRect().left),
+			float2(m_position.background->getLocalRect().top, m_position.background->getLocalRect().right),
+			{
+			D2D1::GradientStop(0.3f, D2D1::ColorF(0xE6904E, 1.0f)),
+			D2D1::GradientStop(0.6f, D2D1::ColorF(0xCD683D, 1.0f)),
+			});
+	}
 	m_position.text->setText(std::to_wstring(position));
 }
 
@@ -503,6 +559,15 @@ ScoreboardUI::ScoreboardUI(int nrOfPlayers)
 		Localization::getInstance().getWString(L"ui.post_match.scoreboard.score"));
 	m_scoreHeader->setColor(m_headerTextColor);
 	m_topFrame->addChild(m_scoreHeader);
+
+
+	//Crown icon
+	float offset = 1.0f; //I dunno, it just looked better
+	pos = float2(m_frameWidth + m_paddingWidth + 
+		temp.getBlockPosition(temp.scoreCategory::POSITION).x + (temp.getBlockWidth(temp.scoreCategory::POSITION) * 0.5f) + offset,
+		m_frameWidth + m_paddingWidth + temp.getBlockPosition(temp.scoreCategory::POSITION).y + offset);
+	m_winnerCrown = std::make_shared<SVGLoader>(GridPosition(pos, m_crownSize, HorAlign::Center, VerAlign::Bottom), L"Scoreboard_Crown.svg");
+	m_root->addChild(m_winnerCrown);
 }
 
 void ScoreboardUI::createPlayerEntry(std::wstring name, UINT32 color, int kills, int deaths, int bagAmount, int depositAmount)
@@ -519,7 +584,7 @@ void ScoreboardUI::createPlayerEntry(std::wstring name, UINT32 color, int kills,
 
 	float2 pos = float2(m_frameWidth + m_paddingWidth, m_frameWidth + m_paddingWidth + ((float)m_scoreboard.size() * newEntry->getTotalHight()) + ((float)m_scoreboard.size() * m_paddingWidth));
 	newEntry->setTranslation(pos);
-	m_root->addChild(newEntry);
+	m_baseBackground->addChild(newEntry);
 
 	m_scoreboard.push_back(newEntry);
 }

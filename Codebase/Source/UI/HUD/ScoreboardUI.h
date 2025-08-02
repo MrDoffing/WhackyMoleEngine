@@ -10,15 +10,21 @@ private:
 	};
 
 	std::shared_ptr<TextFormat> m_generalBlockTextFormat;
+	std::shared_ptr<TextFormat> m_bigBlockTextFormat;
+	std::shared_ptr<TextFormat> m_nameTextFormat;
 	const float m_generalBlockTextFontSize = 25.0f;
+	const float m_bigBlockTextFontSize = 32.0f;
 
 	std::shared_ptr<UIGroup> m_root;
 
 	block m_position;
 	block m_player;
 	block m_throwable;
+	std::shared_ptr<SVGLoader> m_throwableIcon;
 	block m_movement;
+	std::shared_ptr<SVGLoader> m_movementIcon;
 	block m_melee;
+	std::shared_ptr<SVGLoader> m_meleeIcon;
 	block m_kills;
 	block m_deaths;
 	block m_inventory; //what's left in the bag
@@ -28,10 +34,13 @@ private:
 	Color m_playerColor = Color(0x71AA34, 1.0f);	//This is only a temp color
 	Color m_blockBackgroundColor = Color(0x2E222F, 1.0f);
 	Color m_generalTextColor = Color(0x7F708A, 1.0f);
+	Color m_HightlightTextColor = Color(0xFFFFFF, 1.0f);
 
 	const float m_backgroundHight = 50.0f;
 	const float m_generalBlockHeight = 40.0f;
 	const float m_blockPadding = 5.0f;
+	const float m_roundness = 7.5f;
+	const float m_miniRoundness = 3.5f;
 
 	const float m_positionBlockWidth = 32.5f;
 	const float m_playerNameBlockWidth = 300.0f;
@@ -113,6 +122,7 @@ private:
 	std::shared_ptr<UIShape> m_rightFrame;
 	std::shared_ptr<UIRectangle> m_rightFramePadding;
 
+	const float2 m_crownSize = float2(45.0f, 33.4f);
 	std::shared_ptr<SVGLoader> m_winnerCrown;
 
 	std::vector<std::shared_ptr<playerScoreBlock>> m_scoreboard;
