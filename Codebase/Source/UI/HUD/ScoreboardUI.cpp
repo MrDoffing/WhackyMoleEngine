@@ -401,16 +401,16 @@ void playerScoreBlock::setThrowableTool(ExplosionToolType tool)
 	switch (tool)
 	{
 	case ExplosionToolType::Dynamite:
-		m_throwableIcon->load(L"Playerinfo_Bomb.svg");
+		m_throwableIcon->load(L"loadout_Melee_Pickaxe_Small.svg");
 		break;
 	case ExplosionToolType::RocketLauncher:
-		m_throwableIcon->load(L"Playerinfo_Firework.svg");
+		m_throwableIcon->load(L"loadout_Melee_Pickaxe_Small.svg");
 		break;
 	case ExplosionToolType::DetonableSticky:
-		m_throwableIcon->load(L"Playerinfo_Bomb.svg");
+		m_throwableIcon->load(L"loadout_Melee_Pickaxe_Small.svg");
 		break;
 	case ExplosionToolType::MagneticBomb:
-		m_throwableIcon->load(L"Playerinfo_Bomb.svg");
+		m_throwableIcon->load(L"loadout_Melee_Pickaxe_Small.svg");
 		break;
 	}
 }
@@ -420,13 +420,13 @@ void playerScoreBlock::setMovementTool(MovementToolType tool)
 	switch (tool)
 	{
 	case MovementToolType::Grapple:
-		m_movementIcon->load(L"Playerinfo_Grabble.svg");
+		m_movementIcon->load(L"loadout_Movement_Grapple_Small.svg");
 		break;
 	case MovementToolType::Jetpack:
-		m_movementIcon->load(L"Playerinfo_Jetpack.svg");
+		m_movementIcon->load(L"loadout_Movement_Jetpack_Small.svg");
 		break;
 	case MovementToolType::RocketJump:
-		m_movementIcon->load(L"Playerinfo_RocketJump.svg");
+		m_movementIcon->load(L"loadout_Movement_RocketJump_Small.svg");
 		break;
 	}
 }
@@ -436,13 +436,13 @@ void playerScoreBlock::setMeleeTool(MeleeToolType tool)
 	switch (tool)
 	{
 	case MeleeToolType::Pickaxe:
-		m_meleeIcon->load(L"Playerinfo_Pickaxe.svg");
+		m_meleeIcon->load(L"loadout_Melee_Pickaxe_Small.svg");
 		break;
 	case MeleeToolType::Shovel:
-		m_meleeIcon->load(L"Playerinfo_Shovel.svg");
+		m_meleeIcon->load(L"loadout_Melee_Shovel_Small.svg");
 		break;
 	case MeleeToolType::Drill:
-		m_meleeIcon->load(L"Playerinfo_Drill.svg");
+		m_meleeIcon->load(L"loadout_Melee_Drill_Small.svg");
 		break;
 	}
 }
