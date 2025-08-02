@@ -404,12 +404,12 @@ ScoreboardUI::ScoreboardUI(int nrOfPlayers)
 
 	//Top frame
 	pos = float2(origo.x + m_frameWidth, origo.y);
-	size = float2(m_scoreboardWidth, m_frameWidth);
+	size = float2(m_paddingWidth + m_scoreboardWidth + m_paddingWidth, m_frameWidth);
 	m_topFrame = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_topFrame->setSolidFillColor(m_FrameColor);
 
 	pos = float2(origo.x + m_frameWidth, origo.y + m_frameWidth);
-	size = float2(m_scoreboardWidth, m_paddingWidth);
+	size = float2(m_paddingWidth + m_scoreboardWidth + m_paddingWidth, m_paddingWidth);
 	m_topFramePadding = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_topFramePadding->setSolidFillColor(m_paddingColor);
 
@@ -418,12 +418,12 @@ ScoreboardUI::ScoreboardUI(int nrOfPlayers)
 
 	//Bottom frame
 	pos = float2(origo.x + m_frameWidth, origo.y + m_frameWidth + m_paddingWidth + m_scoreboardHeight + m_paddingWidth);
-	size = float2(m_scoreboardWidth, m_frameWidth);
+	size = float2(m_paddingWidth + m_scoreboardWidth + m_paddingWidth, m_frameWidth);
 	m_bottomFrame = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_bottomFrame->setSolidFillColor(m_FrameColor);
 
 	pos = float2(origo.x + m_frameWidth, origo.y + m_frameWidth + m_paddingWidth + m_scoreboardHeight);
-	size = float2(m_scoreboardWidth, m_paddingWidth);
+	size = float2(m_paddingWidth + m_scoreboardWidth + m_paddingWidth, m_paddingWidth);
 	m_bottomFramePadding = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_bottomFramePadding->setSolidFillColor(m_paddingColor);
 
@@ -441,7 +441,7 @@ ScoreboardUI::ScoreboardUI(int nrOfPlayers)
 		});
 
 	pos = float2(origo.x + m_frameWidth, origo.y + m_frameWidth);
-	size = float2(m_paddingWidth, m_scoreboardHeight);
+	size = float2(m_paddingWidth, m_paddingWidth + m_scoreboardHeight + m_paddingWidth);
 	m_leftFramePadding = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_leftFramePadding->setSolidFillColor(m_paddingColor);
 
@@ -459,8 +459,8 @@ ScoreboardUI::ScoreboardUI(int nrOfPlayers)
 	float2(origo.x + m_frameWidth + m_paddingWidth + m_scoreboardWidth + m_paddingWidth + m_frameWidth, origo.y + m_frameWidth),	//top right
 		});
 
-	pos = float2(origo.x + m_frameWidth + m_paddingWidth + m_scoreboardWidth, origo.y + m_frameWidth + m_paddingWidth);
-	size = float2(m_paddingWidth, m_scoreboardHeight);
+	pos = float2(origo.x + m_frameWidth + m_paddingWidth + m_scoreboardWidth, origo.y + m_frameWidth);
+	size = float2(m_paddingWidth, m_paddingWidth + m_scoreboardHeight + m_paddingWidth);
 	m_rightFramePadding = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_rightFramePadding->setSolidFillColor(m_paddingColor);
 
