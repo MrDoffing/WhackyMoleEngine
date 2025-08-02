@@ -468,7 +468,7 @@ ScoreboardUI::ScoreboardUI(int nrOfPlayers)
 	m_root->addChild(m_rightFramePadding);
 
 	//Header text
-	pos = float2(temp.getBlockPosition(temp.scoreCategory::KILLS).x, 0.0f);
+	pos = float2(m_frameWidth + m_paddingWidth + temp.getBlockPosition(temp.scoreCategory::KILLS).x, 0.0f);
 	size = float2(temp.getBlockWidth(temp.scoreCategory::KILLS), m_frameWidth);
 	m_killsHeader = std::make_shared<Text>(
 		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
@@ -477,7 +477,7 @@ ScoreboardUI::ScoreboardUI(int nrOfPlayers)
 	m_killsHeader->setColor(m_headerTextColor);
 	m_topFrame->addChild(m_killsHeader);
 
-	pos = float2(temp.getBlockPosition(temp.scoreCategory::DEATHS).x, 0.0f);
+	pos = float2(m_frameWidth + m_paddingWidth + temp.getBlockPosition(temp.scoreCategory::DEATHS).x, 0.0f);
 	size = float2(temp.getBlockWidth(temp.scoreCategory::DEATHS), m_frameWidth);
 	m_deathsHeader = std::make_shared<Text>(
 		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
@@ -486,7 +486,7 @@ ScoreboardUI::ScoreboardUI(int nrOfPlayers)
 	m_deathsHeader->setColor(m_headerTextColor);
 	m_topFrame->addChild(m_deathsHeader);
 
-	pos = float2(temp.getBlockPosition(temp.scoreCategory::INVENTORY).x, 0.0f);
+	pos = float2(m_frameWidth + m_paddingWidth + temp.getBlockPosition(temp.scoreCategory::INVENTORY).x, 0.0f);
 	size = float2(temp.getBlockWidth(temp.scoreCategory::INVENTORY), m_frameWidth);
 	m_inventoryHeader = std::make_shared<Text>(
 		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
@@ -495,7 +495,7 @@ ScoreboardUI::ScoreboardUI(int nrOfPlayers)
 	m_inventoryHeader->setColor(m_headerTextColor);
 	m_topFrame->addChild(m_inventoryHeader);
 
-	pos = float2(temp.getBlockPosition(temp.scoreCategory::SCORE).x, 0.0f);
+	pos = float2(m_frameWidth + m_paddingWidth + temp.getBlockPosition(temp.scoreCategory::SCORE).x, 0.0f);
 	size = float2(temp.getBlockWidth(temp.scoreCategory::SCORE), m_frameWidth);
 	m_scoreHeader = std::make_shared<Text>(
 		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
@@ -517,9 +517,9 @@ void ScoreboardUI::createPlayerEntry(std::wstring name, UINT32 color, int kills,
 	newEntry->setBagAmount(bagAmount);
 	newEntry->setDepositAmount(depositAmount);
 
-	float2 pos = float2(m_frameWidth + m_paddingWidth, m_frameWidth + ((float)m_scoreboard.size() * newEntry->getTotalHight()) + ((float)m_scoreboard.size() * m_paddingWidth));
+	float2 pos = float2(m_frameWidth + m_paddingWidth, m_frameWidth + m_paddingWidth + ((float)m_scoreboard.size() * newEntry->getTotalHight()) + ((float)m_scoreboard.size() * m_paddingWidth));
 	newEntry->setTranslation(pos);
-	//m_root->addChild(newEntry);
+	m_root->addChild(newEntry);
 
 	m_scoreboard.push_back(newEntry);
 }
