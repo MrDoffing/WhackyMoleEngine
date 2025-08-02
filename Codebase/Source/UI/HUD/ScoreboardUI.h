@@ -41,6 +41,7 @@ private:
 	const float m_blockPadding = 5.0f;
 	const float m_roundness = 7.5f;
 	const float m_miniRoundness = 3.5f;
+	const float m_iconOffset = 5.0f;
 
 	const float m_positionBlockWidth = 32.5f;
 	const float m_playerNameBlockWidth = 300.0f;
@@ -75,9 +76,9 @@ public:
 	void setLeaderboardPosition(int position);
 	void setPlayerName(std::wstring name);
 	void setPlayerColor(UINT32 color);
-	void setThrowableTool();
-	void setMovementTool();
-	void setMeleeTool();
+	void setThrowableTool(ExplosionToolType tool);
+	void setMovementTool(MovementToolType tool);
+	void setMeleeTool(MeleeToolType tool);
 	void setPlayerKills(int kills);
 	void setPlayerDeaths(int deaths);
 	void setBagAmount(int amount);

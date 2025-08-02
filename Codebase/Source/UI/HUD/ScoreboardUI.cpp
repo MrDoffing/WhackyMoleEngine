@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "ScoreboardUI.h"
+#include "Network.h"
 #include "Localization.h"
 
 void playerScoreBlock::draw(const D2D1::Matrix3x2F& transform)
@@ -48,7 +49,7 @@ playerScoreBlock::playerScoreBlock() noexcept
 	m_position.text = std::make_shared<Text>(
 		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
 		m_bigBlockTextFormat,
-		Localization::getInstance().getWString(L"X"));
+		L"X");
 	m_position.text->setColor(m_HightlightTextColor);
 	m_background->addChild(m_position.background);
 	m_position.background->addChild(m_position.text);
@@ -64,7 +65,7 @@ playerScoreBlock::playerScoreBlock() noexcept
 	m_player.text = std::make_shared<Text>(
 		GridPosition(float2(pos.x + (m_generalBlockHeight * 0.2f), pos.y), size, HorAlign::Left, VerAlign::Top),
 		m_nameTextFormat,
-		Localization::getInstance().getWString(L"PLAYER NAME"));
+		L"PLAYER NAME");
 	m_player.text->setColor(m_playerColor);
 	m_background->addChild(m_player.background);
 	m_player.background->addChild(m_player.text);
@@ -80,10 +81,15 @@ playerScoreBlock::playerScoreBlock() noexcept
 	m_throwable.text = std::make_shared<Text>(
 		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
 		m_generalBlockTextFormat,
-		Localization::getInstance().getWString(L"?"));
+		L"");
 	m_throwable.text->setColor(m_generalTextColor);
 	m_background->addChild(m_throwable.background);
 	m_throwable.background->addChild(m_throwable.text);
+
+	pos = float2(getBlockPosition(scoreCategory::THROWABLE_TOOL).x + (getBlockWidth(scoreCategory::THROWABLE_TOOL) * 0.5f), getBlockPosition(scoreCategory::THROWABLE_TOOL).y + (getBlockWidth(scoreCategory::THROWABLE_TOOL) * 0.5f));
+	size = float2(getBlockWidth(scoreCategory::THROWABLE_TOOL) - m_iconOffset, getBlockWidth(scoreCategory::THROWABLE_TOOL) - m_iconOffset);
+	m_throwableIcon = std::make_shared<SVGLoader>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), L"Scoreboard_Crown.svg");
+	m_throwable.background->addChild(m_throwableIcon);
 
 
 	//Movement tool
@@ -96,10 +102,16 @@ playerScoreBlock::playerScoreBlock() noexcept
 	m_movement.text = std::make_shared<Text>(
 		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
 		m_generalBlockTextFormat,
-		Localization::getInstance().getWString(L"?"));
+		L"");
 	m_movement.text->setColor(m_generalTextColor);
 	m_background->addChild(m_movement.background);
 	m_movement.background->addChild(m_movement.text);
+
+	pos = float2(getBlockPosition(scoreCategory::MOVEMENT_TOOL).x + (getBlockWidth(scoreCategory::MOVEMENT_TOOL) * 0.5f), getBlockPosition(scoreCategory::MOVEMENT_TOOL).y + (getBlockWidth(scoreCategory::MOVEMENT_TOOL) * 0.5f));
+	size = float2(getBlockWidth(scoreCategory::MOVEMENT_TOOL) - m_iconOffset, getBlockWidth(scoreCategory::MOVEMENT_TOOL) - m_iconOffset);
+	m_movementIcon = std::make_shared<SVGLoader>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), L"Scoreboard_Crown.svg");
+	m_movement.background->addChild(m_movementIcon);
+
 
 	//Meele tool
 	pos = getBlockPosition(scoreCategory::MELEE_TOOL);
@@ -111,10 +123,16 @@ playerScoreBlock::playerScoreBlock() noexcept
 	m_melee.text = std::make_shared<Text>(
 		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
 		m_generalBlockTextFormat,
-		Localization::getInstance().getWString(L"?"));
+		L"");
 	m_melee.text->setColor(m_generalTextColor);
 	m_background->addChild(m_melee.background);
 	m_melee.background->addChild(m_melee.text);
+
+	pos = float2(getBlockPosition(scoreCategory::MELEE_TOOL).x + (getBlockWidth(scoreCategory::MELEE_TOOL) * 0.5f), getBlockPosition(scoreCategory::MELEE_TOOL).y + (getBlockWidth(scoreCategory::MELEE_TOOL) * 0.5f));
+	size = float2(getBlockWidth(scoreCategory::MELEE_TOOL) - m_iconOffset, getBlockWidth(scoreCategory::MELEE_TOOL) - m_iconOffset);
+	m_meleeIcon = std::make_shared<SVGLoader>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), L"Scoreboard_Crown.svg");
+	m_melee.background->addChild(m_meleeIcon);
+
 
 	//Kills
 	pos = getBlockPosition(scoreCategory::KILLS);
@@ -126,7 +144,7 @@ playerScoreBlock::playerScoreBlock() noexcept
 	m_kills.text = std::make_shared<Text>(
 		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
 		m_generalBlockTextFormat,
-		Localization::getInstance().getWString(L"X"));
+		L"X");
 	m_kills.text->setColor(m_generalTextColor);
 	m_background->addChild(m_kills.background);
 	m_kills.background->addChild(m_kills.text);
@@ -141,7 +159,7 @@ playerScoreBlock::playerScoreBlock() noexcept
 	m_deaths.text = std::make_shared<Text>(
 		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
 		m_generalBlockTextFormat,
-		Localization::getInstance().getWString(L"X"));
+		L"X");
 	m_deaths.text->setColor(m_generalTextColor);
 	m_background->addChild(m_deaths.background);
 	m_deaths.background->addChild(m_deaths.text);
@@ -157,7 +175,7 @@ playerScoreBlock::playerScoreBlock() noexcept
 	m_inventory.text = std::make_shared<Text>(
 		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
 		m_generalBlockTextFormat,
-		Localization::getInstance().getWString(L"XXX"));
+		L"XXX");
 	m_inventory.text->setColor(m_generalTextColor);
 	m_background->addChild(m_inventory.background);
 	m_inventory.background->addChild(m_inventory.text);
@@ -172,7 +190,7 @@ playerScoreBlock::playerScoreBlock() noexcept
 	m_score.text = std::make_shared<Text>(
 		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
 		m_generalBlockTextFormat,
-		Localization::getInstance().getWString(L"XXX"));
+		L"XXX");
 	m_score.text->setColor(m_generalTextColor);
 	m_background->addChild(m_score.background);
 	m_score.background->addChild(m_score.text);
@@ -378,19 +396,55 @@ void playerScoreBlock::setPlayerColor(UINT32 color)
 	m_player.text->setColor(color);
 }
 
-void playerScoreBlock::setThrowableTool()
+void playerScoreBlock::setThrowableTool(ExplosionToolType tool)
 {
-	//set what picture to load
+	switch (tool)
+	{
+	case ExplosionToolType::Dynamite:
+		m_throwableIcon->load(L"Playerinfo_Bomb.svg");
+		break;
+	case ExplosionToolType::RocketLauncher:
+		m_throwableIcon->load(L"Playerinfo_Firework.svg");
+		break;
+	case ExplosionToolType::DetonableSticky:
+		m_throwableIcon->load(L"Playerinfo_Bomb.svg");
+		break;
+	case ExplosionToolType::MagneticBomb:
+		m_throwableIcon->load(L"Playerinfo_Bomb.svg");
+		break;
+	}
 }
 
-void playerScoreBlock::setMovementTool()
+void playerScoreBlock::setMovementTool(MovementToolType tool)
 {
-	//set what picture to load
+	switch (tool)
+	{
+	case MovementToolType::Grapple:
+		m_movementIcon->load(L"Playerinfo_Grabble.svg");
+		break;
+	case MovementToolType::Jetpack:
+		m_movementIcon->load(L"Playerinfo_Jetpack.svg");
+		break;
+	case MovementToolType::RocketJump:
+		m_movementIcon->load(L"Playerinfo_RocketJump.svg");
+		break;
+	}
 }
 
-void playerScoreBlock::setMeleeTool()
+void playerScoreBlock::setMeleeTool(MeleeToolType tool)
 {
-	//set what picture to load
+	switch (tool)
+	{
+	case MeleeToolType::Pickaxe:
+		m_meleeIcon->load(L"Playerinfo_Pickaxe.svg");
+		break;
+	case MeleeToolType::Shovel:
+		m_meleeIcon->load(L"Playerinfo_Shovel.svg");
+		break;
+	case MeleeToolType::Drill:
+		m_meleeIcon->load(L"Playerinfo_Drill.svg");
+		break;
+	}
 }
 
 void playerScoreBlock::setPlayerKills(int kills)
@@ -576,7 +630,9 @@ void ScoreboardUI::createPlayerEntry(std::wstring name, UINT32 color, int kills,
 	newEntry->setLeaderboardPosition((int)m_scoreboard.size() + 1);
 	newEntry->setPlayerName(name);
 	newEntry->setPlayerColor(color);
-
+	//newEntry->setThrowableTool();
+	//newEntry->setMovementTool();
+	//newEntry->setMeleeTool();
 	newEntry->setPlayerKills(kills);
 	newEntry->setPlayerDeaths(deaths);
 	newEntry->setBagAmount(bagAmount);
