@@ -237,7 +237,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	if (!Network::getInstance()->m_steamConnected)
 	{
 		NotificationEvent disconnectedNotification;
-		disconnectedNotification.title = Localization::getWString(L"ui.start.error");
+		disconnectedNotification.title = Localization::getWString(L"ui.start.connection_lost_title");
 		disconnectedNotification.message = Localization::getWString(L"ui.start.connection_lost");
 		disconnectedNotification.type = NotificationEvent::NotificationType::Error;
 		disconnectedNotification.dispatch();
@@ -342,8 +342,8 @@ void StartUIState::update(double dt)
 			else
 			{
 				NotificationEvent disconnectedNotification;
-				disconnectedNotification.title = Localization::getWString(L"ui.start.error");
-				disconnectedNotification.message = L"Steam not connected.";
+				disconnectedNotification.title = Localization::getWString(L"ui.start.steam_not_connected_title");
+				disconnectedNotification.message = Localization::getWString(L"ui.start.multiplayer_ununavailable");
 				disconnectedNotification.type = NotificationEvent::NotificationType::Error;
 				disconnectedNotification.dispatch();
 			}

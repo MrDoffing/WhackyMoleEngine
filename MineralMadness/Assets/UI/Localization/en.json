@@ -91,7 +91,10 @@
 			"exit": "Exit",
 			"testing_state": "Testing State",
 			"editor_state": "Editor State",
-			"connection_lost": "Connection Lost",
+			"connection_lost_title": "Unable to Connect to Steam",
+			"connection_lost": "Game was unable to connect to Steam, game is now offline.",
+			"steam_not_connected_title": "Steam not connected",
+			"multiplayer_ununavailable": "Multiplayer is unavailable.",
 			"error": "Error",
 			"feedback_prompt": "Would you like to provide feedback?",
 			"tutorial_prompt": "Would you like to see the tutorial?"
@@ -300,6 +303,8 @@
 			"you_are_dead": "You are dead!",
 			"respawning_in": "Respawning in",
 			"loading": "Loading...",
+			"disconected_title": "Disconnected from the game",
+			"disconected_message": "Server connection lost, you have been disconnected from the match.",
 			"tips": {
 				"moles_insectivores": "Moles are insectivores, eating 70-100% of their weight in worms, grubs and insects each day - they're never full!",
 				"moles_digging": "Moles can dig up to 18 feet in one hour - they're like living excavators!",

@@ -721,6 +721,13 @@ void PlayState::update(double dt)
 
 		// Handle disconnect
 		if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Offline) {
+
+			NotificationEvent ev;
+			ev.title = Localization::getWString(L"ui.game.disconected_title");
+			ev.message = Localization::getWString(L"ui.game.disconected_message");
+			ev.type = NotificationEvent::NotificationType::Error;
+			ev.dispatch();
+
 			Network::getInstance()->getLobbyManager().leaveLobby();
 			pop_one(false);
 			AudioController::getInstance()->flush(SoundType::Effect);
