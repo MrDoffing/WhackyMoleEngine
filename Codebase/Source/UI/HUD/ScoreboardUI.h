@@ -41,7 +41,7 @@ private:
 	const float m_blockPadding = 5.0f;
 	const float m_roundness = 7.5f;
 	const float m_miniRoundness = 3.5f;
-	const float m_iconOffset = 5.0f;
+	const float m_iconOffset = 7.5f;
 
 	const float m_positionBlockWidth = 32.5f;
 	const float m_playerNameBlockWidth = 300.0f;
@@ -133,6 +133,6 @@ private:
 public:
 	ScoreboardUI(int nrOfPlayers);
 	~ScoreboardUI() = default;
-	void createPlayerEntry(std::wstring name, UINT32 color, int kills, int deaths, int bagAmount, int depositAmount);
+	void createPlayerEntry(std::wstring name, UINT32 color, ExplosionToolType explosionTool, MovementToolType movementTool, MeleeToolType meleeTool, int kills, int deaths, int bagAmount, int depositAmount);
 };
 

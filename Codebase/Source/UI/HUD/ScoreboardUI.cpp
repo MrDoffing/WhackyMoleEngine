@@ -401,16 +401,16 @@ void playerScoreBlock::setThrowableTool(ExplosionToolType tool)
 	switch (tool)
 	{
 	case ExplosionToolType::Dynamite:
-		m_throwableIcon->load(L"loadout_Melee_Pickaxe_Small.svg");
+		m_throwableIcon->load(L"loadout_Explosion_Dynamite_Small.svg");
 		break;
 	case ExplosionToolType::RocketLauncher:
-		m_throwableIcon->load(L"loadout_Melee_Pickaxe_Small.svg");
+		m_throwableIcon->load(L"loadout_Explosion_RocketLauncher_Small.svg");
 		break;
 	case ExplosionToolType::DetonableSticky:
-		m_throwableIcon->load(L"loadout_Melee_Pickaxe_Small.svg");
+		m_throwableIcon->load(L"loadout_Explosion_DetonableSticky_Small.svg");
 		break;
 	case ExplosionToolType::MagneticBomb:
-		m_throwableIcon->load(L"loadout_Melee_Pickaxe_Small.svg");
+		m_throwableIcon->load(L"loadout_Explosion_MagneticBomb_Small.svg");
 		break;
 	}
 }
@@ -624,15 +624,15 @@ ScoreboardUI::ScoreboardUI(int nrOfPlayers)
 	m_root->addChild(m_winnerCrown);
 }
 
-void ScoreboardUI::createPlayerEntry(std::wstring name, UINT32 color, int kills, int deaths, int bagAmount, int depositAmount)
+void ScoreboardUI::createPlayerEntry(std::wstring name, UINT32 color, ExplosionToolType explosionTool, MovementToolType movementTool, MeleeToolType meleeTool, int kills, int deaths, int bagAmount, int depositAmount)
 {
 	std::shared_ptr<playerScoreBlock> newEntry = std::make_shared<playerScoreBlock>();
 	newEntry->setLeaderboardPosition((int)m_scoreboard.size() + 1);
 	newEntry->setPlayerName(name);
 	newEntry->setPlayerColor(color);
-	//newEntry->setThrowableTool();
-	//newEntry->setMovementTool();
-	//newEntry->setMeleeTool();
+	newEntry->setThrowableTool(explosionTool);
+	newEntry->setMovementTool(movementTool);
+	newEntry->setMeleeTool(meleeTool);
 	newEntry->setPlayerKills(kills);
 	newEntry->setPlayerDeaths(deaths);
 	newEntry->setBagAmount(bagAmount);

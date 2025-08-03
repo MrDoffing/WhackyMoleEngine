@@ -29,6 +29,10 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 		{
 			bool godMode = m_scene.getPlayer().getGodMode();
 			m_scene.getPlayer().setGodMode(!godMode);
+			m_cameraSpeedMin = 0.7f;
+			m_cameraSpeedMax = 1.0f;
+			m_cameraRotationSpeedMin = 0.4f;
+			m_cameraRotationSpeedMax = 1.0f;
 		}
 		if (io->keyDown(DirectX::Keyboard::Y))
 		{
@@ -47,23 +51,33 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			m_cameraSteps.clear();
 			m_cameraMovementSpeed = 3.f;
 			m_cameraRotationSpeed = 0.0025f;
+			m_cameraRotationSpeedMin = 0.5f;
+			m_cameraSpeedMin = 0.7f;
 		}
 		if (io->keyDown(DirectX::Keyboard::N))
 		{
-			m_cameraRotationSpeed += float(dt) * 0.001;
+			m_cameraRotationSpeedMin = m_cameraRotationSpeedMin + float(dt) * 0.1f;
 		}
 		if (io->keyDown(DirectX::Keyboard::M))
 		{
-			m_cameraRotationSpeed -= float(dt) * 0.001;
+			m_cameraRotationSpeedMin = m_cameraRotationSpeedMin - float(dt)* 0.1f;
 		}
 		if (io->keyDown(DirectX::Keyboard::V))
 		{
-			m_cameraMovementSpeed += float(dt) * 1.0f;
+			m_cameraSpeedMin = m_cameraSpeedMin + float(dt) * 0.1f;
 		}
 
 		if (io->keyDown(DirectX::Keyboard::B))
 		{
-			m_cameraMovementSpeed -= float(dt) * 1.0f;
+			m_cameraSpeedMin = m_cameraSpeedMin - float(dt) * 0.1f;
+		}
+		if (io->keyDown(DirectX::Keyboard::L))
+		{
+			m_smoothCamera = true;
+		}
+		if (io->keyDown(DirectX::Keyboard::O))
+		{
+			m_smoothCamera = true;
 		}
 
 #endif
@@ -130,6 +144,39 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 						m_cameraTravel = false;
 					}
 				}
+			}
+			else if (m_smoothCamera)
+			{
+				float3 forward = camera.getForward();
+				forward.y = 0;
+				forward.Normalize();
+				float3 right = camera.getRight();
+
+				// Movement
+				float3 movement = float3(
+					float(io->keyDown(DirectX::Keyboard::D) - io->keyDown(DirectX::Keyboard::A)),
+					float(io->keyDown(DirectX::Keyboard::Space) - io->keyDown(DirectX::Keyboard::LeftShift)),
+					float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
+
+				movement += float3(gp->leftStickX(), float(gp->gamePadDown(GamePadButton::A) - gp->gamePadDown(GamePadButton::X)), gp->leftStickY());
+				float camMoveSpeed = m_cameraMovementSpeed * (io->keyDown(DirectX::Keyboard::LeftControl) ? m_cameraSpeedMin : m_cameraSpeedMax);
+
+				camera.move(camera.getRight()* movement.x* camMoveSpeed* float(dt));
+				camera.move(camera.getUp()* movement.y* camMoveSpeed* float(dt));
+				camera.move(camera.getForward()* movement.z* camMoveSpeed* float(dt));
+
+				// Rotation (delta time should not be applied here)
+				DirectX::XMINT2 mouseMovement = io->getMouseMovement();
+				float3 rotation = VectorToEulerAngles(camera.getForward());
+				float controllerRotationSpeed = float(dt) * 6.0f * gp->getControllerSensitivity();
+				rotation.y += (io->keyDown(DirectX::Keyboard::LeftControl) ? m_cameraRotationSpeedMin : m_cameraRotationSpeedMax) * (mouseMovement.x * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickX() * controllerRotationSpeed);
+				rotation.x += (io->keyDown(DirectX::Keyboard::LeftControl) ? m_cameraRotationSpeedMin : m_cameraRotationSpeedMax) * (mouseMovement.y * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickY() * -controllerRotationSpeed);
+
+				rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
+				camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
+
+				//Player movment - Player model moves after camera atm
+				m_scene.getPlayer().setPosition(camera.getPosition());
 			}
 			else
 			{
