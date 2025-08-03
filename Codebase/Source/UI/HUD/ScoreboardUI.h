@@ -42,6 +42,7 @@ private:
 	const float m_roundness = 7.5f;
 	const float m_miniRoundness = 3.5f;
 	const float m_iconOffset = 7.5f;
+	const float m_miniIconOffset = 12.5f;
 
 	const float m_positionBlockWidth = 32.5f;
 	const float m_playerNameBlockWidth = 300.0f;
