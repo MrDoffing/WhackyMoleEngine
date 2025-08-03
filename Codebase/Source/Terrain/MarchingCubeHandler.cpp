@@ -387,7 +387,7 @@ void MarchingCubeHandler::_update(double dt)
 	{
 	case MarchingCubeHandler::Scan_Inactive:
 		m_scannerCooldown = Clamp<float>(m_scannerCooldown - (float)dt, 0, m_scannerMaxCooldown);
-		if (Controls::controlDown(Controls::ControlFunction::SCANNER) && !m_waitForCooldown)
+		if (Controls::controlDown(Controls::ControlFunction::SCANNER) && !m_waitForCooldown && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
 		{
 			m_scanningState = Scan_Active;
 			// On Activation
