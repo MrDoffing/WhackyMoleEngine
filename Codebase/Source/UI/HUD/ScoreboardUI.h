@@ -91,8 +91,9 @@ class ScoreboardUI : public UIComponent {
 private:
 	std::shared_ptr<UIGroup> m_root;
 
-	std::shared_ptr<CustomText> m_scoreboardHeader;
+	std::shared_ptr<Text> m_scoreboardTitle;
 	std::shared_ptr<TextFormat> m_headerTextFormat;
+	std::shared_ptr<TextFormat> m_titleTextFormat;
 	std::shared_ptr<Text> m_playerNameHeader;
 	std::shared_ptr<Text> m_toolsHeader;
 	std::shared_ptr<Text> m_killsHeader;
@@ -100,6 +101,7 @@ private:
 	std::shared_ptr<Text> m_inventoryHeader;
 	std::shared_ptr<Text> m_scoreHeader;
 	const float m_headerFontSize = 20.0f;
+	const float m_titleFontSize = 65.0f;
 
 	const Color m_headerTextColor = Color(0xFFFFFF, 1.0f);
 	const Color m_baseBackgroundColor = Color(0x2E222F, 1.0f);
@@ -135,5 +137,6 @@ public:
 	ScoreboardUI(int nrOfPlayers);
 	~ScoreboardUI() = default;
 	void createPlayerEntry(std::wstring name, UINT32 color, ExplosionToolType explosionTool, MovementToolType movementTool, MeleeToolType meleeTool, int kills, int deaths, int bagAmount, int depositAmount);
+	void clearPlayerEntries();
 };
 

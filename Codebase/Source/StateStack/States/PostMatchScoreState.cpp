@@ -75,21 +75,27 @@ void PostMatchScoreState::initScoreboard(std::vector<ServerToClient::ScoreBoardE
 		}
 
 		sectionSize = float2(770.f + 20.f, ((int)teamEntries.size() + entries.size()) * (50.f + itemStep) - itemStep + ((int)teamEntries.size() - 1) * teamStep);
+		setupBackgroundPanel(sectionSize);
+		m_scoreboardPanelContent->setTranslation(-sectionSize.x / 2, -sectionSize.y / 2);
+		m_scoreboardPanel->addChild(m_scoreboardPanelContent);
 	}
 	else {
 		// sort scoreboard
 		qsort(entries.data(), entries.size(), sizeof(ServerToClient::ScoreBoardEntry), scoreboardEntryCompareFunction);
 
 		// set scoreboard entries
-		m_scoreboardPanelContent->clearChildren();
 		for (size_t i = 0; i < entries.size(); i++)
 		{
-			ServerToClient::ScoreBoardEntry entryInfo;
-			if (i < entries.size())
-				entryInfo = entries[i];
-			std::shared_ptr<UIGroup> entry = createPlayerEntry(entries[i]);
-			entry->setTranslation(0, (50.f + itemStep) * i);
-			m_scoreboardPanelContent->addChild(entry);
+			m_scoreboard->createPlayerEntry(
+				entries[i].playerName, 
+				getTeamColor(entries[i].teamIndex).m_color,
+				entries[i].loadout.m_explosionToolType, 
+				entries[i].loadout.m_movementToolType, 
+				entries[i].loadout.m_meleeToolType, 
+				entries[i].kills, entries[i].deaths, 
+				entries[i].inventoryScore, 
+				entries[i].bankedScore
+			);
 		}
 
 		// set colors on moles
@@ -104,11 +110,7 @@ void PostMatchScoreState::initScoreboard(std::vector<ServerToClient::ScoreBoardE
 					animatedObjectsCopy[i]->detachFromParent();
 			}
 		}
-		sectionSize = float2(770.f + 20.f, 50.f * MAX_PLAYERS_LOBBY + itemStep * (MAX_PLAYERS_LOBBY - 1));
 	}
-	setupBackgroundPanel(sectionSize);
-	m_scoreboardPanelContent->setTranslation(-sectionSize.x / 2, -sectionSize.y / 2);
-	m_scoreboardPanel->addChild(m_scoreboardPanelContent);
 }
 
 void PostMatchScoreState::setupBackgroundPanel(float2 size)
@@ -290,6 +292,9 @@ Color PostMatchScoreState::getTeamColor(int teamIndex) const
 
 PostMatchScoreState::PostMatchScoreState() : StateItem("PostMatchScoreState")
 {
+	m_scoreboard = std::make_shared<ScoreboardUI>(Network::getInstance()->m_scoreBoard.size());
+
+
 	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 60.0f);
 	std::shared_ptr<TextFormat> descriptiveTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
 	descriptiveTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
@@ -388,7 +393,9 @@ void PostMatchScoreState::drawUI()
 {
 	Graphics2D::BeginDraw();
 
-	m_title->render();
+	m_scoreboard->render();
+
+	//m_title->render();
 	m_backButton->render();
 
 	m_group->render();

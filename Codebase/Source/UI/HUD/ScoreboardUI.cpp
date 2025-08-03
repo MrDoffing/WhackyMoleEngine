@@ -539,6 +539,10 @@ ScoreboardUI::ScoreboardUI(int nrOfPlayers)
 	m_headerTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	m_headerTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
+	m_titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, m_titleFontSize);
+	m_titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+	m_titleTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+
 
 	//Scoreboard frame and background
 	pos = float2(origo.x + m_frameWidth + m_paddingWidth, origo.y + m_frameWidth + m_paddingWidth);
@@ -649,6 +653,16 @@ ScoreboardUI::ScoreboardUI(int nrOfPlayers)
 	m_scoreHeader->setColor(m_headerTextColor);
 	m_topFrame->addChild(m_scoreHeader);
 
+	//Scoreboard Title
+	pos = float2(m_frameWidth + m_paddingWidth + (m_scoreboardWidth * 0.5f), (screenSize.y * 0.02f) - m_frameWidth - m_paddingWidth);
+	size = float2(m_scoreboardWidth, m_frameWidth * 2.0f);
+	m_scoreboardTitle = std::make_shared<Text>(
+		GridPosition(pos, size, HorAlign::Center, VerAlign::Bottom),
+		m_titleTextFormat,
+		Localization::getInstance().getWString(L"ui.post_match.title"));
+	m_scoreboardTitle->setColor(m_headerTextColor);
+	m_topFrame->addChild(m_scoreboardTitle);
+
 
 	//Crown icon
 	float offset = 1.0f; //I dunno, it just looked better
@@ -678,4 +692,9 @@ void ScoreboardUI::createPlayerEntry(std::wstring name, UINT32 color, ExplosionT
 	m_baseBackground->addChild(newEntry);
 
 	m_scoreboard.push_back(newEntry);
+}
+
+void ScoreboardUI::clearPlayerEntries()
+{
+	//Do we need to? Turns out no
 }
