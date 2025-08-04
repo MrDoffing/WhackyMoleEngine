@@ -504,11 +504,6 @@ void LobbyListUIState::updateLobbyListItems()
 			}
 		}
 
-		// check custom (true -> accepts all, false -> hide lobbies with unlocked settings)
-		if (!m_lobbyFilterSettings.showCustom && !lobbyInfo.lockedSettings) {
-			add = false;
-		}
-
 		// check open (true -> hide full and ongoing lobbies )
 		if (m_lobbyFilterSettings.showOpen && (lobbyInfo.nrOfPlayers >= lobbyInfo.nrOfMaxPlayers || !lobbyInfo.inLobby)) {
 			add = false;
@@ -566,9 +561,9 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 	if (name.size() > 0)
 		lobbyName = L"Lobby " + std::wstring(name.begin(), name.end());
 	m_lobbyCreationInfo.name = lobbyName;
-	m_lobbyCreationInfo.playerCapacity = MAX_PLAYER_COUNT;
 	m_lobbyCreationInfo.isCustom = true;
 	m_lobbyCreationInfo.isPrivate = false;
+	m_lobbyCreationInfo.isLockedSettings = false;
 	m_lobbyCreationInfo.gamemode = GameModeType::FFA8P;
 
 	m_mainSection = std::make_shared<UIGroup>();
@@ -716,18 +711,9 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 				bodySection->addChild(m_lobbyCreation_name);
 				itemOffset += size.y;
 			}
-			itemOffset += itemPadding + 10;
-			{ // player capacity (doesnt hurt to have it)
-				float2 pos(150, 0);
-				float2 size(150 - 10 - 10, 30);
-				m_lobbyCreation_playerCapacity = std::make_shared<IntegerStepper>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), descriptiveTextFormat, Localization::getWString(L"ui.lobby.players"), (int)m_lobbyCreationInfo.playerCapacity, 1, MAX_PLAYER_COUNT, 150.f);
-				m_lobbyCreation_playerCapacity->setTranslation(10, itemOffset);
-				bodySection->addChild(m_lobbyCreation_playerCapacity);
-				itemOffset += size.y;
-			}
 			itemOffset += itemPadding;
 			{ // visibility (public, private) ? (Checkbox)
-				float2 pos(150, 0);
+				float2 pos(220, 0);
 				float2 size(25, 25);
 				m_lobbyCreation_visibility = std::make_shared<Checkbox>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), descriptiveTextFormat, Localization::getWString(L"ui.lobby.private"), 150.f);
 				m_lobbyCreation_visibility->setTranslation(10, itemOffset);
@@ -736,13 +722,13 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 				itemOffset += size.y;
 			}
 			itemOffset += itemPadding;
-			{ // Settings (Default, Custom) (Checkbox)
-				float2 pos(150, 0);
+			{ // Locked Settings (locked, unlocked) (Checkbox)
+				float2 pos(220, 0);
 				float2 size(25, 25);
-				m_lobbyCreation_customSettings = std::make_shared<Checkbox>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), descriptiveTextFormat, Localization::getWString(L"ui.lobby.custom"), 150.f);
-				m_lobbyCreation_customSettings->setTranslation(10, itemOffset);
-				m_lobbyCreation_customSettings->setCheckedStatus(m_lobbyCreationInfo.isCustom);
-				bodySection->addChild(m_lobbyCreation_customSettings);
+				m_lobbyCreation_lockedSettings = std::make_shared<Checkbox>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), descriptiveTextFormat, Localization::getWString(L"ui.lobby.custom"), 150.f);
+				m_lobbyCreation_lockedSettings->setTranslation(10, itemOffset);
+				m_lobbyCreation_lockedSettings->setCheckedStatus(m_lobbyCreationInfo.isLockedSettings);
+				bodySection->addChild(m_lobbyCreation_lockedSettings);
 				itemOffset += size.y;
 			}
 			itemOffset += itemPadding;
@@ -784,15 +770,6 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 				m_lobbyFilter_nameSearch->setTranslation(10, itemOffset);
 				bodySection->addChild(m_lobbyFilter_nameSearch);
 				itemOffset += size.y + itemPadding + 20;
-			}
-			{ // Filter Settings (Default, Custom)
-				float2 pos(200.f, 0);
-				float2 size(25, 25);
-				m_lobbyFilter_showCustom = std::make_shared<Checkbox>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), descriptiveTextFormat, Localization::getWString(L"ui.lobby.show_custom"), 200.f);
-				m_lobbyFilter_showCustom->setTranslation(10, itemOffset);
-				m_lobbyFilter_showCustom->setCheckedStatus(m_lobbyFilterSettings.showCustom);
-				bodySection->addChild(m_lobbyFilter_showCustom);
-				itemOffset += size.y + itemPadding;
 			}
 			{ // show only open lobbies (not ongoing and not full)
 				float2 pos(200.f, 0);
@@ -836,6 +813,8 @@ void LobbyListUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
 
+	LobbyManager& lobbyMan = Network::getInstance()->getLobbyManager();
+
 	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
 		m_backButton->setGamepadDown(true);
 	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
@@ -844,7 +823,7 @@ void LobbyListUIState::update(double dt)
 		pop_one(false);
 	}
 
-	if (Network::getInstance()->getLobbyManager().isConnectedToLobby()) {
+	if (lobbyMan.isReadyToDisplayLobby()) {
 		push<LobbyV2UIState>();
 	}
 
@@ -863,6 +842,7 @@ void LobbyListUIState::update(double dt)
 				// reset timer
 				m_lobbyListAutoRefreshTimer = 0;
 				// refresh lobby search
+				m_lobbyListManager.addCustomLobbiesSearchFilters();
 				m_lobbyListManager.findLobbies();
 				m_lobbyListRefreshed = true;
 			}
@@ -886,7 +866,7 @@ void LobbyListUIState::update(double dt)
 			m_serverList_joinButton->setGamepadDown(false);
 			if (joinVisibility) {
 				const LobbyListItemInfo& lobby = m_lobbyListItems[lobbySelection]->getLobbyInfo();
-				Network::getInstance()->getLobbyManager().joinLobby(lobby.lobbyId);
+				lobbyMan.joinMatchLobby(lobby.lobbyId);
 				//if (lobby.inLobby)
 				//	Network::getInstance()->joinLobby(lobby.lobbyId);
 				//else
@@ -911,10 +891,6 @@ void LobbyListUIState::update(double dt)
 			m_lobbyCreationInfo.name = m_lobbyCreation_name->getInput();
 		}
 
-		// player capacity
-		m_lobbyCreation_playerCapacity->updateInteraction();
-		m_lobbyCreationInfo.playerCapacity = m_lobbyCreation_playerCapacity->getValue();
-
 		// visibility checkbox
 		if (m_lobbyCreation_visibility->checkIfMouseChecked()) {
 			m_lobbyCreationInfo.isPrivate = true;
@@ -923,12 +899,12 @@ void LobbyListUIState::update(double dt)
 			m_lobbyCreationInfo.isPrivate = false;
 		}
 
-		// custom setting checkbox
-		if (m_lobbyCreation_customSettings->checkIfMouseChecked()) {
-			m_lobbyCreationInfo.isCustom = true;
+		// locked setting checkbox
+		if (m_lobbyCreation_lockedSettings->checkIfMouseChecked()) {
+			m_lobbyCreationInfo.isLockedSettings = true;
 		}
-		else if (m_lobbyCreation_customSettings->checkIfMouseUnchecked()) {
-			m_lobbyCreationInfo.isCustom = false;
+		else if (m_lobbyCreation_lockedSettings->checkIfMouseUnchecked()) {
+			m_lobbyCreationInfo.isLockedSettings = false;
 		}
 
 		// gamemode dropdown
@@ -954,7 +930,7 @@ void LobbyListUIState::update(double dt)
 		if (m_lobbyCreation_createButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::X)) {
 			m_lobbyCreation_createButton->setGamepadDown(false);
 			if (mayCreateLobby)
-				Network::getInstance()->getLobbyManager().createLobby(m_lobbyCreationInfo);
+				lobbyMan.createMatchLobby(m_lobbyCreationInfo);
 		}
 	}
 
@@ -963,16 +939,6 @@ void LobbyListUIState::update(double dt)
 		// name search
 		if (m_lobbyFilter_nameSearch->checkInput((float)dt)) {
 			m_lobbyFilterSettings.nameSearch = m_lobbyFilter_nameSearch->getInput();
-			m_lobbyFilterSettingsUpdated = true;
-		}
-
-		// show custom
-		if (m_lobbyFilter_showCustom->checkIfMouseChecked()) {
-			m_lobbyFilterSettings.showCustom = true;
-			m_lobbyFilterSettingsUpdated = true;
-		}
-		else if (m_lobbyFilter_showCustom->checkIfMouseUnchecked()) {
-			m_lobbyFilterSettings.showCustom = false;
 			m_lobbyFilterSettingsUpdated = true;
 		}
 
@@ -1029,6 +995,7 @@ void LobbyListUIState::drawUI()
 void LobbyListUIState::play()
 {
 	IO::get()->setMouseModeAbsolute();
+	m_lobbyListManager.addCustomLobbiesSearchFilters();
 	m_lobbyListManager.findLobbies();
 	m_lobbyListRefreshed = true;
 }

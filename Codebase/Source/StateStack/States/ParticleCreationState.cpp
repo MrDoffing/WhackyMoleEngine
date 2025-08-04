@@ -9,7 +9,7 @@ ParticleCreationState::ParticleCreationState() : StateItem("ParticleCreation")
 
 ParticleCreationState::~ParticleCreationState()
 {
-	Network::getInstance()->getLobbyManager().leaveLobby();
+	Network::getInstance()->getLobbyManager().leaveMatchLobby();
 }
 
 void ParticleCreationState::init()

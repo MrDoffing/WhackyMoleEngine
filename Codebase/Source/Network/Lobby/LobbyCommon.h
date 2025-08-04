@@ -7,6 +7,11 @@
 
 typedef CSteamID CLobbyID;
 
+enum class LobbyType {
+	Group,
+	Match
+};
+
 enum LobbyState {
 	Setup,
 	Countdown,
@@ -14,9 +19,19 @@ enum LobbyState {
 	InGame
 };
 
+struct MatchmakingFilterSettings {
+	std::bitset<(size_t)GameModeType::LENGTH> m_gamemodeFilter; // true bit represents desired gamemode to search for
+
+	MatchmakingFilterSettings() {
+		// all gamemodes are set to true, except for None
+		for (size_t i = 0; i < m_gamemodeFilter.size(); i++)
+			m_gamemodeFilter[i] = true;
+		m_gamemodeFilter[(size_t)GameModeType::None] = false;
+	}
+};
+
 struct LobbySettings
 {
-	bool lockedSettings = false;
 	int gameTime = 10;
 	int pointsGoal = 100;	//Default value only used for sandbox, gets overwritten everywhere else.
 	int numberOfCarts = 2;
@@ -28,13 +43,11 @@ struct LobbySettings
 	int powerUpFrequency = 30;
 	uint32_t seed = rand();
 	GameModeType gamemode = GameModeType::FFA8P;
-	size_t playerCapacity = 0;
 	bool isTeams() const { return gamemode == GameModeType::Teams2 || gamemode == GameModeType::Teams4; }
 };
 //--lobbySettings
 inline DataStream& operator << (DataStream& packet, const LobbySettings& data)
 {
-	packet << data.lockedSettings;
 	packet << data.gameTime;
 	packet << data.pointsGoal;
 	packet << data.numberOfCarts;
@@ -50,7 +63,6 @@ inline DataStream& operator << (DataStream& packet, const LobbySettings& data)
 }
 inline DataStream& operator >>(DataStream& packet, LobbySettings& data)
 {
-	packet >> data.lockedSettings;
 	packet >> data.gameTime;
 	packet >> data.pointsGoal;
 	packet >> data.numberOfCarts;
@@ -67,8 +79,7 @@ inline DataStream& operator >>(DataStream& packet, LobbySettings& data)
 inline bool operator!=(const LobbySettings& left, const LobbySettings& right)
 {
 	bool different = false;
-	if (left.lockedSettings != right.lockedSettings ||
-		left.gameTime != right.gameTime ||
+	if (left.gameTime != right.gameTime ||
 		left.mapsize != right.mapsize ||
 		left.hotSpotFrequency != right.hotSpotFrequency ||
 		left.powerUpFrequency != right.powerUpFrequency ||
@@ -119,32 +130,31 @@ inline DataStream& operator >>(DataStream& packet, LobbyBotInfo& data)
 struct LobbyCreationInfo
 {
 	std::wstring name = L"Lobby";
-	size_t playerCapacity = 8;
 	bool isPrivate = false;
-	bool isCustom = true;
+	bool isCustom = true; // quickmatch(matchmaking) or custom match
+	bool isLockedSettings = true;
 	GameModeType gamemode = GameModeType::FFA8P;
 };
 inline DataStream& operator << (DataStream& packet, const LobbyCreationInfo& data)
 {
 	packet << data.name;
-	packet << data.playerCapacity;
 	packet << data.isPrivate;
 	packet << data.isCustom;
+	packet << data.isLockedSettings;
 	packet << (uint8_t)data.gamemode;
 	return packet;
 }
 inline DataStream& operator >>(DataStream& packet, LobbyCreationInfo& data)
 {
 	packet >> data.name;
-	packet >> data.playerCapacity;
 	packet >> data.isPrivate;
 	packet >> data.isCustom;
+	packet >> data.isLockedSettings;
 	uint8_t gamemode;
 	packet >> gamemode;
 	data.gamemode = (GameModeType)gamemode;
 	return packet;
 }
-
 
 struct DataPair {
 	std::string key;
@@ -153,6 +163,16 @@ struct DataPair {
 struct DataDictionary {
 	std::vector<DataPair> data;
 
+	bool getValueFromKey(std::string key, std::string& value) const {
+		for (size_t i = 0; i < data.size(); i++)
+		{
+			if (data[i].key == key) {
+				value = data[i].value;
+				return true;
+			}
+		}
+		return false; // key not found
+	}
 	std::string getValueFromKey(std::string key) const {
 		for (size_t i = 0; i < data.size(); i++)
 		{
@@ -162,31 +182,31 @@ struct DataDictionary {
 		return ""; // key not found
 	}
 	int getValueFromKey_asInt(std::string key, int defaultValue = 0) const {
-		std::string value = getValueFromKey(key);
-		int out;
-		if (key == "")
-			out = defaultValue;
-		else
-			out = std::atoi(value.c_str());
-		return out;
+		std::string value;
+		if (getValueFromKey(key, value)) {
+			return std::atoi(value.c_str());
+		}
+		else {
+			return defaultValue; // key not found, return default value
+		}
 	}
 	bool getValueFromKey_asBool(std::string key, bool defaultValue = false) const {
-		std::string value = getValueFromKey(key);
-		bool out;
-		if (key == "")
-			out = defaultValue;
-		else
-			out = (bool)std::atoi(value.c_str());
-		return out;
+		std::string value;
+		if (getValueFromKey(key, value)) {
+			return (bool)std::atoi(value.c_str());
+		}
+		else {
+			return defaultValue; // key not found, return default value
+		}
 	}
 	float getValueFromKey_asFloat(std::string key, float defaultValue = 0.f) const {
-		std::string value = getValueFromKey(key);
-		float out;
-		if (key == "")
-			out = defaultValue;
-		else
-			out = (float)std::atof(value.c_str());
-		return out;
+		std::string value;
+		if (getValueFromKey(key, value)) {
+			return (float)std::atof(value.c_str());
+		}
+		else {
+			return defaultValue; // key not found, return default value
+		}
 	}
 };
 /* Unused struct. Currrently not using lobby member data. */

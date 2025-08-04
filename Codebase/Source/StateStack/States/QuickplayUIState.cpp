@@ -4,6 +4,25 @@
 #include "Network.h"
 #include "Localization.h"
 
+std::string QuickplayUIState::toReadableTime(int seconds)
+{
+	int hours = seconds / 3600;
+	int minutes = (seconds % 3600) / 60;
+	int secs = seconds % 60;
+	std::string result;
+	if (hours > 0)
+		result += std::to_string(hours) + "h ";
+	if (minutes > 0)
+		result += std::to_string(minutes) + "m ";
+	if (secs > 0)
+		result += std::to_string(secs) + "s";
+	if (result.empty())
+		result = "0s";
+	if (result.back() == ' ')
+		result.pop_back(); // remove trailing space
+	return result;
+}
+
 QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 {
 	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 60.0f);
@@ -98,6 +117,8 @@ QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 		shape->setTranslation(125 + 20, 100);
 		m_group->addChild(shape);
 		m_checkbox_autoRequeue = shape;
+		I_Matchmaking& matchmaker = Network::getInstance()->getLobbyManager().getMatchmaker();
+		m_checkbox_autoRequeue->setCheckedStatus(matchmaker.getAutoRequeue());
 	}
 	{ // auto requeue text
 		float2 pos(0, 0);
@@ -144,15 +165,18 @@ void QuickplayUIState::init()
 
 void QuickplayUIState::destruct()
 {
+	I_Matchmaking& matchmaker = Network::getInstance()->getLobbyManager().getMatchmaker();
+	if (matchmaker.getMatchmakingState() != MatchmakingState::Idle)
+		matchmaker.stopMatchmaking();
 }
 
 void QuickplayUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
-	if (Network::getInstance()->getLobbyManager().isConnectedToLobby())
-	{
-		push<LobbyUIState>();
-	}
+
+	LobbyManager& lobbyMan = Network::getInstance()->getLobbyManager();
+	I_Matchmaking& matchmaker = lobbyMan.getMatchmaker();
+
 	// Back button
 	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
 		m_backButton->setGamepadDown(true);
@@ -162,9 +186,14 @@ void QuickplayUIState::update(double dt)
 		pop_one(false);
 	}
 
-	bool matchmakingStateUpdated = false; // if m_inMatchmaking != Network::getInstance()->m_inMatchmaking
+	if (Network::getInstance()->getLobbyManager().isReadyToDisplayLobby()) {
+		push<LobbyV2UIState>();
+	}
+
+	const bool inMatchmaking = matchmaker.getMatchmakingState() != MatchmakingState::Idle;
+	bool matchmakingStateUpdated = m_inMatchmaking != inMatchmaking;
 	if (matchmakingStateUpdated) {
-		//m_inMatchmaking = Network::getInstance()->m_inMatchmaking;
+		m_inMatchmaking = inMatchmaking;
 
 		m_searchingSection->setVisibility(m_inMatchmaking);
 		if (m_inMatchmaking) {
@@ -176,60 +205,72 @@ void QuickplayUIState::update(double dt)
 		}
 	}
 	if (m_inMatchmaking) {
-		std::wstring text = Localization::getInstance().getWString(L"ui.quickplay.searching") + L"\n";
-		text += L"(" + Localization::getInstance().getWString(L"ui.quickplay.expected_time") + L" ";
-		//int expectedQueueTime = (int)Network::getInstance()->m_matchmakingInfo.expectedQueueTime;
-		int expectedQueueTime = 0;
-		text += std::to_wstring(expectedQueueTime);
-		text += L" " + Localization::getInstance().getWString(L"ui.quickplay.seconds") + L")\n";
-		//int timeInQueue = (int)Network::getInstance()->m_matchmakingInfo.timeInQueue;
-		int timeInQueue = 0;
-		text += Localization::getInstance().getWString(L"ui.quickplay.time") + L" " + std::to_wstring(timeInQueue) + L" " + Localization::getInstance().getWString(L"ui.quickplay.seconds");
+		/* TODO refactor text to use localization */
+		//std::wstring text = Localization::getInstance().getWString(L"ui.quickplay.searching") + L"\n";
+		//text += L"(" + Localization::getInstance().getWString(L"ui.quickplay.expected_time") + L" ";
+		////int expectedQueueTime = (int)Network::getInstance()->m_matchmakingInfo.expectedQueueTime;
+		//int expectedQueueTime = 0;
+		//text += std::to_wstring(expectedQueueTime);
+		//text += L" " + Localization::getInstance().getWString(L"ui.quickplay.seconds") + L")\n";
+		////int timeInQueue = (int)Network::getInstance()->m_matchmakingInfo.timeInQueue;
+		//int timeInQueue = 0;
+		//text += Localization::getInstance().getWString(L"ui.quickplay.time") + L" " + std::to_wstring(timeInQueue) + L" " + Localization::getInstance().getWString(L"ui.quickplay.seconds");
+		std::wstring text = str2wstr(matchmaker.getMatchmakingFeedback());
+		text += L"\n";
+		int duration = (int)floor(matchmaker.getMatchmakingDuration());
+		text += L"Time in Matchmaking: " + str2wstr(toReadableTime(duration));
 		m_searching_text->setText(text);
 	}
 
 
 	m_modeOption_4ffa->updateInteraction(dt);
 	if (m_modeOption_4ffa->checkMouseClick()) {
-		m_modeOption_4ffa->toggleLocked();
+		if (!m_inMatchmaking)
+			m_modeOption_4ffa->toggleLocked();
 	}
 
 	m_modeOption_8ffa->updateInteraction(dt);
 	if (m_modeOption_8ffa->checkMouseClick()) {
-		m_modeOption_8ffa->toggleLocked();
+		if (!m_inMatchmaking)
+			m_modeOption_8ffa->toggleLocked();
 	}
 
 	m_modeOption_2tms->updateInteraction(dt);
 	if (m_modeOption_2tms->checkMouseClick()) {
-		m_modeOption_2tms->toggleLocked();
+		if (!m_inMatchmaking)
+			m_modeOption_2tms->toggleLocked();
 	}
 
 	m_modeOption_4tms->updateInteraction(dt);
 	if (m_modeOption_4tms->checkMouseClick()) {
-		m_modeOption_4tms->toggleLocked();
+		if (!m_inMatchmaking)
+			m_modeOption_4tms->toggleLocked();
 	}
-
 
 	if (m_button_matchmake->checkMouseClick()) {
-		if (!m_inMatchmaking) {
-			// request to join matchmaking
-			MatchmakingSearchInfo info;
-			info.searchFlags[(uint8_t)MatchmakeGamemodeType::FFA4P] = !m_modeOption_4ffa->isLocked();
-			info.searchFlags[(uint8_t)MatchmakeGamemodeType::FFA8P] = !m_modeOption_8ffa->isLocked();
-			info.searchFlags[(uint8_t)MatchmakeGamemodeType::Teams2] = !m_modeOption_2tms->isLocked();
-			info.searchFlags[(uint8_t)MatchmakeGamemodeType::Teams4] = !m_modeOption_4tms->isLocked();
-			//Network::getInstance()->joinMatchmaking(info);
+		if (matchmaker.getMatchmakingState() == MatchmakingState::Idle) {
+			const bool allGamemodesInactive = m_modeOption_4ffa->isLocked() && m_modeOption_8ffa->isLocked() && m_modeOption_2tms->isLocked() && m_modeOption_4tms->isLocked();
+			if (!allGamemodesInactive) {
+				MatchmakingFilterSettings filterSettings;
+				filterSettings.m_gamemodeFilter.set((size_t)GameModeType::FFA4P, !m_modeOption_4ffa->isLocked());
+				filterSettings.m_gamemodeFilter.set((size_t)GameModeType::FFA8P, !m_modeOption_8ffa->isLocked());
+				filterSettings.m_gamemodeFilter.set((size_t)GameModeType::Teams2, !m_modeOption_2tms->isLocked());
+				filterSettings.m_gamemodeFilter.set((size_t)GameModeType::Teams4, !m_modeOption_4tms->isLocked());
+				matchmaker.setFilterSettings(filterSettings);
+				matchmaker.startMatchmaking();
+			}
+			else {
+				LOG_WARNING("No gamemode selected!"); // TODO hint player that no gamemode is selected
+			}
 		}
-		else {
-			// request to leave matchmaking
-			//Network::getInstance()->leaveMatchmaking();
-		}
+		else
+			matchmaker.stopMatchmaking();
 	}
 	if (m_checkbox_autoRequeue->checkIfMouseChecked()) {
-
+		matchmaker.setAutoRequeue(true);
 	}
 	if (m_checkbox_autoRequeue->checkIfMouseUnchecked()) {
-
+		matchmaker.setAutoRequeue(false);
 	}
 
 	m_searchAnimtimer += (float)dt;

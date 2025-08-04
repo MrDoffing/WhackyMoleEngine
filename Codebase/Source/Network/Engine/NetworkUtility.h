@@ -72,33 +72,6 @@ const std::array<const GameModeInfo, (uint8_t)GameModeType::LENGTH> GAME_MODE_IN
 	},
 };
 
-enum class MatchmakeGamemodeType : uint8_t {
-	FFA4P,
-	FFA8P,
-	Teams2,
-	Teams4,
-	LENGTH
-};
-
-struct MatchmakingSearchInfo {
-	std::bitset<static_cast<uint8_t>(MatchmakeGamemodeType::LENGTH)> searchFlags;
-};
-inline DataStream& operator << (DataStream& packet, const MatchmakingSearchInfo& data)
-{
-	for (size_t i = 0; i < data.searchFlags.size(); i++)
-		packet << data.searchFlags[i];
-	return packet;
-}
-inline DataStream& operator >>(DataStream& packet, MatchmakingSearchInfo& data)
-{
-	for (size_t i = 0; i < data.searchFlags.size(); i++) {
-		bool bit;
-		packet >> bit;
-		data.searchFlags[i] = bit;
-	}
-	return packet;
-}
-
 namespace NetShared
 {
 

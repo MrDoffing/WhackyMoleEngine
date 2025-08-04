@@ -1,0 +1,269 @@
+#include "pch.h"
+#include "Lobby_Group.h"
+#include "Network.h"
+
+void Lobby_Group::OnLobbyCreated(LobbyCreated_t* pCallback, bool bIOFailure)
+{
+	if (bIOFailure)
+	{
+		LOG_ERROR("Failed creating group lobby. IO Failure!");
+		m_lobbyStatus = LobbyStatus::Broken;
+		return;
+	}
+	CLobbyID lobbyId = CSteamID(pCallback->m_ulSteamIDLobby);
+	switch (pCallback->m_eResult)
+	{
+	case EResult::k_EResultOK: {
+		LOG_MESSAGE("Group lobby created. LobbyId: " + std::to_string(pCallback->m_ulSteamIDLobby));
+		m_lobbyStatus = LobbyStatus::Partial;
+		m_lobbyId = lobbyId;
+		SteamMatchmaking()->SetLobbyData(lobbyId, "lobbyType", std::to_string((int)LobbyType::Group).c_str()); // int
+		this->setGroupState(GroupState::Idle);
+	} break;
+	case EResult::k_EResultNoConnection:
+		LOG_WARNING("Failed creating group lobby. Returned with failure (No Connection)!");
+		m_lobbyStatus = LobbyStatus::Broken;
+		break;
+	case EResult::k_EResultTimeout:
+		LOG_WARNING("Failed creating group lobby. Returned with failure (Timeout)!");
+		m_lobbyStatus = LobbyStatus::Broken;
+		break;
+	case EResult::k_EResultFail:
+		LOG_WARNING("Failed creating group lobby. Returned with failure (Fail)!");
+		m_lobbyStatus = LobbyStatus::Broken;
+		break;
+	case EResult::k_EResultAccessDenied:
+		LOG_WARNING("Failed creating group lobby. Returned with failure (Denied)!");
+		m_lobbyStatus = LobbyStatus::Broken;
+		break;
+	case EResult::k_EResultLimitExceeded:
+		LOG_WARNING("Failed creating group lobby. Returned with failure (Limit Exceeded)!");
+		m_lobbyStatus = LobbyStatus::Broken;
+		break;
+	default:
+		LOG_WARNING("Failed creating group lobby. Unhandled result!");
+		m_lobbyStatus = LobbyStatus::Broken;
+		break;
+	}
+}
+
+void Lobby_Group::OnLobbyEnter(LobbyEnter_t* pCallback)
+{
+	switch (pCallback->m_EChatRoomEnterResponse)
+	{
+	case EChatRoomEnterResponse::k_EChatRoomEnterResponseSuccess:
+		LOG_MESSAGE("Successfully entered group lobby: " + std::to_string(pCallback->m_ulSteamIDLobby));
+		m_lobbyStatus = LobbyStatus::Healthy;
+		m_lobbyId = CSteamID(pCallback->m_ulSteamIDLobby);
+		updateMembers();
+		break;
+	default:
+		LOG_WARNING("Failed entering group lobby: " + std::to_string(pCallback->m_ulSteamIDLobby) + " with response: " + std::to_string(pCallback->m_EChatRoomEnterResponse));
+		m_lobbyStatus = LobbyStatus::Broken;
+		break;
+	}
+}
+
+void Lobby_Group::OnLobbyChatMsg(LobbyChatMsg_t* pCallback)
+{
+	if (pCallback->m_ulSteamIDLobby != m_lobbyId.ConvertToUint64()) {
+		LOG_WARNING("Received chat message for a different lobby. Ignoring.");
+		return;
+	}
+
+	const size_t dataSize = 4 * 1024; // 4kb
+	BYTE data[dataSize];
+	CSteamID steamIdSender;
+	EChatEntryType type;
+	int actualDataSize = SteamMatchmaking()->GetLobbyChatEntry(pCallback->m_ulSteamIDLobby, pCallback->m_iChatID, &steamIdSender, data, dataSize, &type);
+	if (type == EChatEntryType::k_EChatEntryTypeChatMsg) {
+		/* UNUSED but kept to easily add message functionality */
+		//DataStream message;
+		//message.append(data, actualDataSize);
+		//handleChatMessage(steamIdSender, message);
+	}
+	else {
+		LOG_MESSAGE("Unhandled ChatEntryType " + std::to_string(type));
+	}
+}
+
+void Lobby_Group::OnLobbyChatUpdate(LobbyChatUpdate_t* pCallback)
+{
+	if (pCallback->m_ulSteamIDLobby != m_lobbyId.ConvertToUint64()) {
+		LOG_WARNING("Received chat update for a different lobby. Ignoring.");
+		return;
+	}
+
+	CSteamID steamIdMember = pCallback->m_ulSteamIDUserChanged;
+	switch (pCallback->m_rgfChatMemberStateChange)
+	{
+	case EChatMemberStateChange::k_EChatMemberStateChangeEntered:
+		LOG_MESSAGE("Group member entered: " + std::to_string(steamIdMember.ConvertToUint64()));
+		break;
+	case EChatMemberStateChange::k_EChatMemberStateChangeLeft: // passthrough
+	case EChatMemberStateChange::k_EChatMemberStateChangeDisconnected: // passthrough
+	case EChatMemberStateChange::k_EChatMemberStateChangeBanned: // passthrough
+	case EChatMemberStateChange::k_EChatMemberStateChangeKicked:
+		LOG_MESSAGE("Group member left: " + std::to_string(steamIdMember.ConvertToUint64()));
+		break;
+	}
+	updateMembers();
+}
+
+void Lobby_Group::OnLobbyDataUpdate(LobbyDataUpdate_t* pCallback)
+{
+	if (pCallback->m_bSuccess) {
+		const bool lobbyUpdated = (pCallback->m_ulSteamIDLobby == pCallback->m_ulSteamIDMember);
+		if (lobbyUpdated) { // lobby was updated
+			DataDictionary dataDictionary = ExtractLobbyData(pCallback->m_ulSteamIDLobby);
+			m_groupState = (GroupState)dataDictionary.getValueFromKey_asInt("groupState", (int)GroupState::Idle); // enum GroupState
+			const std::string matchLobbyIdStrValue = dataDictionary.getValueFromKey("matchLobbyId");
+			m_matchLobbyId = (matchLobbyIdStrValue == "" ? CLobbyID(k_steamIDNil) : CLobbyID(std::stoull(matchLobbyIdStrValue)));
+		}
+		else { // member was updated
+			// do nothing
+		}
+	}
+}
+
+void Lobby_Group::handleChatMessage(CSteamID steamIdSender, DataStream& message)
+{
+	/* UNUSED but kept to easily add message functionality */
+	//int tempType;
+	//message >> tempType;
+	//const ChatMessageType messageType = (ChatMessageType)tempType;
+	//const CSteamID ownerId = SteamMatchmaking()->GetLobbyOwner(m_lobbyId);
+	//const bool isGroupOwner = (getSteamId() == ownerId);
+	//switch (messageType)
+	//{
+	//default:
+	//	LOG_MESSAGE("Unhandled message type: " + std::to_string(tempType));
+	//	break;
+	//}
+}
+
+void Lobby_Group::updateMembers()
+{
+	if (SteamMatchmaking() == nullptr)
+		return;
+	if (!isInLobby())
+		return;
+
+	// Reset member data
+	m_members.clear();
+	// Add members
+	int nrOfMembers = SteamMatchmaking()->GetNumLobbyMembers(m_lobbyId);
+	for (size_t i = 0; i < nrOfMembers; i++)
+	{
+		m_members.push_back(SteamMatchmaking()->GetLobbyMemberByIndex(m_lobbyId, i));
+	}
+}
+
+void Lobby_Group::clear()
+{
+	m_members.clear();
+	m_groupState = GroupState::Idle;
+	m_matchLobbyId = k_steamIDNil;
+	I_Lobby::clear();
+}
+
+void Lobby_Group::setGroupState(GroupState state)
+{
+	if (SteamMatchmaking() && this->isLobbyOwner()) {
+		if (m_groupState != state) {
+			m_groupState = state;
+			SteamMatchmaking()->SetLobbyData(getLobbyId(), "groupState", std::to_string((int)state).c_str()); // int
+		}
+	}
+}
+
+GroupState Lobby_Group::getGroupState() const
+{
+	return m_groupState;
+}
+
+void Lobby_Group::setMatchLobbyId(CLobbyID matchLobbyId)
+{
+	if (SteamMatchmaking() && this->isLobbyOwner()) {
+		if (m_matchLobbyId != matchLobbyId) {
+			m_matchLobbyId = matchLobbyId;
+			if (matchLobbyId == k_steamIDNil) {
+				SteamMatchmaking()->DeleteLobbyData(getLobbyId(), "matchLobbyId");
+			}
+			else {
+				SteamMatchmaking()->SetLobbyData(getLobbyId(), "matchLobbyId", std::to_string(matchLobbyId.ConvertToUint64()).c_str()); // int
+			}
+		}
+	}
+}
+
+CLobbyID Lobby_Group::getMatchLobbyId() const
+{
+	return m_matchLobbyId;
+}
+
+LobbyGroupInfo Lobby_Group::getGroupInfo() const
+{
+	if (this->isInLobby()) {
+		LobbyGroupInfo groupInfo;
+		groupInfo.isInGroup = true;
+		groupInfo.members.reserve(m_members.size());
+		for (const auto& member : m_members) {
+			groupInfo.members.push_back(SteamFriends()->GetFriendPersonaName(member));
+		}
+		groupInfo.m_groupState = m_groupState;
+		return groupInfo;
+	}
+	else {
+		return LobbyGroupInfo();
+	}
+}
+
+void Lobby_Group::createLobby(const LobbyCreationInfo& lobbyCreationInfo)
+{
+	ELobbyType lobbyType = ELobbyType::k_ELobbyTypePrivate;
+	SteamAPICall_t call = SteamMatchmaking()->CreateLobby(lobbyType, MAX_PLAYERS_LOBBY);
+	I_LobbyCallback::connectCallback_LobbyCreated(call);
+}
+
+void Lobby_Group::joinLobby(CLobbyID lobbyId)
+{
+	if (lobbyId.IsValid() && lobbyId.IsLobby()) {
+		SteamMatchmaking()->JoinLobby(lobbyId);
+		LOG_MESSAGE("Joining group lobby: " + std::to_string(lobbyId.ConvertToUint64()));
+	}
+	else {
+		LOG_MESSAGE("Failed joining group lobby. Lobby Id invalid: " + std::to_string(lobbyId.ConvertToUint64()));
+	}
+}
+
+void Lobby_Group::leaveLobby()
+{
+	CLobbyID lobbyId = m_lobbyId;
+	if (lobbyId.IsValid() && lobbyId.IsLobby()) {
+		LOG_MESSAGE("Leaving lobby: " + std::to_string(lobbyId.ConvertToUint64()));
+		SteamMatchmaking()->LeaveLobby(lobbyId);
+		this->clear();
+	}
+	else {
+		LOG_MESSAGE("Failed leaving lobby: Lobby Id invalid: " + std::to_string(lobbyId.ConvertToUint64()));
+	}
+}
+
+void Lobby_Group::update(double dt)
+{
+}
+
+void Lobby_Group::imgui_properties()
+{
+	ImGui::Text("Lobby Group Properties:");
+	ImGui::Text(" - Lobby ID: %s", std::to_string(m_lobbyId.ConvertToUint64()).c_str());
+	ImGui::Text(" - Lobby Status: %s", LobbyStatusAsString(m_lobbyStatus).c_str());
+	ImGui::Text(" - Members Count: %u", m_members.size());
+	ImGui::Text(" - Group State: %s", GroupStateAsString(getGroupState()).c_str());
+	ImGui::Text(" - Match Lobby Id: %s", std::to_string(getMatchLobbyId().ConvertToUint64()).c_str());
+	for (const auto& member : m_members) {
+		std::string personaName = std::string(SteamFriends()->GetFriendPersonaName(member));
+		ImGui::Text(" | - Member: %s", personaName.c_str());
+	}
+}

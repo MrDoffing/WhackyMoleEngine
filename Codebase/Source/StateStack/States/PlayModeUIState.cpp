@@ -94,7 +94,7 @@ void PlayModeUIState::update(double dt)
 	m_lobbyListCard->setLocked(multiplayerCardsLocked);
 	m_quickplayCard->setLocked(multiplayerCardsLocked);
 
-	if (Network::getInstance()->getLobbyManager().isConnectedToLobby()) {
+	if (Network::getInstance()->getLobbyManager().isReadyToDisplayLobby()) {
 		push<LobbyV2UIState>();
 	}
 

@@ -10,7 +10,7 @@
 void PlayState::onEvent(const Event* e)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 
 	EventID id = e->getID();
 	if (DelegatePlayerHealthEvent::getEventID() == id)
@@ -695,7 +695,7 @@ void PlayState::init()
 
 	// Tutorial init
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	if (lobbyManager.getType() == LobbyType::Tutorial)
+	if (lobbyManager.getType() == LobbyMatchType::Tutorial)
 	{
 		m_isTutorial = true;
 		m_tutorial.init();
@@ -713,7 +713,7 @@ void PlayState::destruct()
 void PlayState::update(double dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 
 	if (m_sceneManager.isLoaded())
 	{
@@ -721,6 +721,8 @@ void PlayState::update(double dt)
 
 		// Handle disconnect
 		if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Offline) {
+			const bool ignoreGroupLogic = true; // shall not leave group lobby
+			Network::getInstance()->getLobbyManager().leaveMatchLobby(ignoreGroupLogic);
 
 			NotificationEvent ev;
 			ev.title = Localization::getWString(L"ui.game.disconected_title");
@@ -728,7 +730,6 @@ void PlayState::update(double dt)
 			ev.type = NotificationEvent::NotificationType::Error;
 			ev.dispatch();
 
-			Network::getInstance()->getLobbyManager().leaveLobby();
 			pop_one(false);
 			AudioController::getInstance()->flush(SoundType::Effect);
 			return; // Must exit func as will crash due to Lobby reset.
@@ -753,7 +754,7 @@ void PlayState::update(double dt)
 				}
 				if (m_pauseMenu->backButtonPressed())
 				{
-					Network::getInstance()->getLobbyManager().leaveLobby();
+					Network::getInstance()->getLobbyManager().leaveMatchLobby();
 					pop_one(false);
 					AudioController::getInstance()->flush(SoundType::Effect);
 					return; // Must exit func as will crash due to Lobby reset
@@ -794,7 +795,7 @@ void PlayState::update(double dt)
 #if DEV_MODE
 		if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
 		{
-			Network::getInstance()->getLobbyManager().leaveLobby();
+			Network::getInstance()->getLobbyManager().leaveMatchLobby();
 			pop_one(false);
 			AudioController::getInstance()->flush(SoundType::Effect);
 			return; // Must exit func as will crash due to Lobby reset
@@ -1010,7 +1011,7 @@ void PlayState::update(double dt)
 				if (m_isTutorial)
 				{
 					pop_one(false);
-					lobbyManager.leaveLobby();
+					lobbyManager.leaveMatchLobby();
 					return;
 				}
 				else
@@ -1120,7 +1121,7 @@ void PlayState::drawUI()
 	Profiler::stop();
 
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 
 	if (m_inLoadingScreen)
 	{
@@ -1232,13 +1233,13 @@ void PlayState::drawUI()
 				std::wstring protocolText;
 				switch (lobbyManager.getType())
 				{
-				case LobbyType::Sandbox:
+				case LobbyMatchType::Sandbox:
 					protocolText = Localization::getWString(L"ui.game.sandbox");
 					break;
-				case LobbyType::Online:
+				case LobbyMatchType::Online:
 					protocolText = Localization::getWString(L"ui.game.online");
 					break;
-				case LobbyType::Tutorial:
+				case LobbyMatchType::Tutorial:
 					protocolText = L"Tutorial";
 					break;
 				default:
@@ -1279,7 +1280,7 @@ void PlayState::play()
 	IO::get()->setMouseModeAbsolute();
 
 	if (m_leaderboardUI) {
-		I_LobbyCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();
+		I_LobbyMatchCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();
 		if (lobbyCom.getLobbySettings().isTeams() && m_leaderboardUI->getSize() == 0)
 			m_leaderboardUI->createPlayerEntry(CLIENT_ID_NULL, 0, str2wstr(Network::getInstance()->getName()), 0, 0, 0xffffff, 0);
 	}

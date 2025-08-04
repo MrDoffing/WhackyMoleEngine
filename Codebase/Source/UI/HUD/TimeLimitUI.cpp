@@ -68,7 +68,7 @@ TimeLimitUI::TimeLimitUI() noexcept
 
 void TimeLimitUI::calculateTimeLimit(int seconds)
 {
-	I_LobbyCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();
+	I_LobbyMatchCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();
 
 	//Calculate time for the string
 	std::wstring minutesLeft = std::to_wstring(seconds / 60);

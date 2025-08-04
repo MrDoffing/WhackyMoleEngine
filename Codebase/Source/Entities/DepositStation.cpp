@@ -424,7 +424,7 @@ DepositStation::DepositStation() : GameObject(Identifier::GetClassID<DepositStat
 
 	m_stationCapacity = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().pointsPerCart;
 
-	m_tutorialCart = Network::getInstance()->getLobbyManager().getType() == LobbyType::Tutorial;
+	m_tutorialCart = Network::getInstance()->getLobbyManager().getType() == LobbyMatchType::Tutorial;
 }
 
 DepositStation::~DepositStation()

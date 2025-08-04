@@ -277,7 +277,7 @@ void StartUIState::update(double dt)
 		m_creditsButton->updateInteraction(dt);
 		m_exitButton->updateInteraction(dt);
 
-		if (Controls::usingGamePad()) 
+		if (Controls::usingGamePad())
 		{
 			if (m_selectedButton == -1) {
 				m_selectedButton = 0;
@@ -349,6 +349,10 @@ void StartUIState::update(double dt)
 			}
 		}
 
+		if (Network::getInstance()->getLobbyManager().isReadyToDisplayLobby()) {
+			push<LobbyV2UIState>();
+		}
+
 		if (m_sandboxButton->isPressed()) {
 			m_sandboxButton->setPressed(false);
 			m_loadSandbox = true;
@@ -378,7 +382,7 @@ void StartUIState::update(double dt)
 		}
 
 
-		if (Network::getInstance()->getLobbyManager().isConnectedToLobby()) {
+		if (Network::getInstance()->getLobbyManager().isReadyToDisplayLobby()) {
 			push<LobbyV2UIState>();
 		}
 
@@ -393,7 +397,7 @@ void StartUIState::update(double dt)
 		ShellExecute(NULL, TEXT("open"), TEXT("https://forms.gle/1uMeBqQqf6uZNJTM7"), NULL, NULL, 0);
 		}*/
 
-		#if DEV_MODE
+#if DEV_MODE
 		if (m_testingStateButton->checkMouseClick())
 		{
 			push<TestingState>();
@@ -403,8 +407,14 @@ void StartUIState::update(double dt)
 			StartEditorEvent event;
 			event.dispatch();
 		}
-		#endif
+#endif
 	}
+
+	// On disconnect, show disconnect popup
+	//if (/* is disconnected */) {
+	//	disconnectedPopup->setText(L"Connection to server was lost.");
+	//	disconnectedPopup->setTimeVisiable(3.0f);
+	//}
 
 	if (m_feedbackPopup->isYesButtonPressed())
 	{

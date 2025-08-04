@@ -371,8 +371,6 @@ void GameInformation::createPlayerEntry(ClientID id, int leaderboardPosition, st
 void GameInformation::clearEntries()
 {
 	m_leaderboard.clear();
-	m_leaderboard.at(0).updatePosition(0);
-	//m_playerIndex = 0;
 }
 
 void GameInformation::bagChange(int change, float timer)

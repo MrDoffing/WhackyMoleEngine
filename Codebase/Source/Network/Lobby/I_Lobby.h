@@ -1,19 +1,42 @@
 #pragma once
-#include "I_LobbyCom.h"
 #include "isteamuser.h"
+#include "LobbyCommon.h"
 
-class I_Lobby : public I_LobbyCom
+enum class LobbyStatus {
+	Healthy, // all is OK
+	Partial, // lobby is created but is waiting to enter it.
+	Broken, // lobby has received error
+	Inactive // lobby doesnt exist
+};
+static std::string LobbyStatusAsString(LobbyStatus status) {
+	switch (status) {
+	case LobbyStatus::Healthy: return "Healthy";
+	case LobbyStatus::Broken: return "Broken";
+	default: return "Unknown";
+	}
+}
+
+class I_Lobby
 {
-public:
+protected:
+	// Group lobby ID
+	CLobbyID m_lobbyId = k_steamIDNil;
+	// Status of the group lobby
+	LobbyStatus m_lobbyStatus = LobbyStatus::Inactive;
 
-	CSteamID getSteamId() const {
-		if (SteamUser())
-			return SteamUser()->GetSteamID();
-		else
-			return k_steamIDNil;
+protected:
+	void clear() {
+		m_lobbyId = k_steamIDNil;
+		m_lobbyStatus = LobbyStatus::Inactive;
 	}
 
-	virtual bool isInLobby() const = 0;
+public:
+	CLobbyID getLobbyId() const { return m_lobbyId; }
+	LobbyStatus getStatus() const { return m_lobbyStatus; };
+	CSteamID getSteamId() const { return (SteamUser() ? SteamUser()->GetSteamID() : k_steamIDNil); }
+	virtual bool isInLobby() const { return m_lobbyId != k_steamIDNil; }
+	CSteamID getLobbyOwner() const { return (SteamMatchmaking() ? SteamMatchmaking()->GetLobbyOwner(m_lobbyId) : k_steamIDNil); }
+	bool isLobbyOwner() const { return getLobbyOwner() == getSteamId(); }
 
 	virtual void createLobby(const LobbyCreationInfo& lobbyCreationInfo) = 0;
 	virtual void joinLobby(CLobbyID lobbyId) = 0;
