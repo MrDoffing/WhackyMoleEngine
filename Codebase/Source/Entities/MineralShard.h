@@ -54,9 +54,11 @@ private:
 	const float m_syncInterval = 1.f / 15.f;
 
 	// Graphics
-	struct ObjectBufferData
+	struct ObjectBufferData	//it uses the same shader as Mineral
 	{
-		float4 cb_color;
+		float4 cb_topColor;
+		float4 cb_bottomColor;
+		float4 cb_shineColor;
 		float4 cb_refractionSetting;
 	};
 	std::shared_ptr<PipelineInstance> m_pipelineInstance;

@@ -334,7 +334,7 @@ void GameInformation::updateLeaderboard(ClientID id, int leaderboardPosition, st
 			}
 		}
 	}
-	this->update();
+	//this->update();
 }
 
 //Gets called when

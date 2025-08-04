@@ -688,7 +688,7 @@ PlayState::~PlayState()
 
 void PlayState::init()
 {
-	m_loadingMusic.play();
+	m_loadingMusic.play(true);
 	m_loadingMusic.fadeIn(2.0f);
 
 	m_gameWon = false;
@@ -723,6 +723,13 @@ void PlayState::update(double dt)
 		if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Offline) {
 			const bool ignoreGroupLogic = true; // shall not leave group lobby
 			Network::getInstance()->getLobbyManager().leaveMatchLobby(ignoreGroupLogic);
+
+			NotificationEvent ev;
+			ev.title = Localization::getWString(L"ui.game.disconected_title");
+			ev.message = Localization::getWString(L"ui.game.disconected_message");
+			ev.type = NotificationEvent::NotificationType::Error;
+			ev.dispatch();
+
 			pop_one(false);
 			AudioController::getInstance()->flush(SoundType::Effect);
 			return; // Must exit func as will crash due to Lobby reset.

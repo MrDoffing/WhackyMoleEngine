@@ -12,10 +12,17 @@ void JetpackTool::_draw(const float4x4& matrix)
 	m_system_leftThrusterDash.draw();
 	m_system_rightThrusterDash.draw();
 
-	const float3 toolOffset(0.f, 0.21, -0.11f);
-	float4x4 boneMatrix = getScene()->getPlayer().getAnimatedCharacter().getBoneMatrix(0);
-	float4x4 toolMatrix = float4x4::CreateRotationX(DirectX::XM_PI / 2) * float4x4::CreateTranslation(toolOffset) * boneMatrix;
+	float4x4 toolMatrix = getDrawTransform(getScene()->getPlayer().getAnimatedCharacter());
 	m_jetpackMesh.draw(toolMatrix);
+}
+
+float4x4 JetpackTool::getDrawTransform(DrawableAnimation& player)
+{
+	const float3 toolOffset(0.f, 0.21, -0.11f);
+	float4x4 boneMatrix = player.getBoneMatrix(0);
+	float4x4 toolMatrix = float4x4::CreateScale(0.1f) * float4x4::CreateRotationX(DirectX::XM_PI / 2) * float4x4::CreateTranslation(toolOffset) * boneMatrix;
+
+	return toolMatrix;
 }
 
 void JetpackTool::_update(double dt)
@@ -228,7 +235,6 @@ JetpackTool::JetpackTool(CharacterController& controller, PlayerState& playerSta
 	m_lowFuelSputtering.setEffects(true);
 
 	m_jetpackMesh.load("jetpack.fbx");
-	m_jetpackMesh.setScale(0.1f);
 
 	// update loadout quick view with info
 	SupplyLoadoutQuickViewEvent event;

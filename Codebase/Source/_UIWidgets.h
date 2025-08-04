@@ -1,6 +1,6 @@
 #pragma once
 
-#include "UIPalette.h"
+#include "Palette.h"
 #include "UIFonts.h"
 #include "UITextFormats.h"
 #include "Text.h"

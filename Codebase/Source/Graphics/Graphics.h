@@ -198,8 +198,8 @@ private: // --- PRIVATE VARIABLES ---
 
 	// Glow Resources
 	struct GlowSettings {
-		int size = 10;
-		float gaussianDeviation = 0.3f;
+		int size = 15;
+		float gaussianDeviation = 0.05f;
 		float2 padding;
 	};
 	ConstantBuffer<GlowSettings> m_cbuffer_glowIntensity;
@@ -210,10 +210,10 @@ private: // --- PRIVATE VARIABLES ---
 	//Bloom effect resources, move to own class? Feels overkill
 	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_bloomRTV[2];
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_bloomSRV[2];
-	float m_bloomExtractParameter = 0.2f;
-	float m_bloomBlurSize = 4.0f;
-	float m_bloomEffect = 0.5f;
-	float m_bloomSaturation = 0.4f;
+	float m_bloomExtractParameter = 0.1f;
+	float m_bloomBlurSize = 2.0f;
+	float m_bloomEffect = 0.4f;
+	float m_bloomSaturation = 0.7f;
 	std::function<void()> m_setBlendStateFunction = [this]() {
 		float blendFactor[4] = { 0 };
 		m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);

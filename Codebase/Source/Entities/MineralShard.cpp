@@ -43,7 +43,9 @@ void MineralShard::_draw(const float4x4& matrix)
 	DrawableObject::updateMatrixBuffer(transform.getMatrix() * matrix);
 
 	if (m_objectBuffer.isInitilized()) {
-		m_objectBuffer.cb_color = m_mesh.getColor().getRGBA();
+		m_objectBuffer.cb_topColor = m_mesh.getColor().getRGBA();
+		m_objectBuffer.cb_bottomColor = m_mesh.getColor().getRGBA();
+		m_objectBuffer.cb_shineColor = m_mesh.getColor().getRGBA();
 		m_objectBuffer.updateBuffer();
 	}
 

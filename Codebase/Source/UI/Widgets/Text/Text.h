@@ -4,7 +4,7 @@
 #include "DynamicBrush.h"
 
 
-float2 measureText(const std::wstring& text, const std::wstring& fontName, float fontSize);
+float2 measureText(const std::wstring& text, const std::wstring& fontName, float fontSize, float maxWidth = FLT_MAX);
 std::wstring clipTextWidth(const std::wstring& text, const std::wstring& fontName, float fontSize, float maxPixelWidth);
 std::wstring clipTextHeight(const std::wstring& text, const std::wstring& fontName, float fontSize, float maxPixelHeight);
 std::wstring truncateTextWidth(const std::wstring& text, const std::wstring& fontName, float fontSize, float maxPixelWidth);

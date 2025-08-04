@@ -110,8 +110,16 @@ void SVGLoader::setOpacity(float alpha)
 void SVGLoader::load(std::wstring imageFile)
 {
 	std::wstring filePath = getSVGFilePath(imageFile);
-	if (m_file == imageFile)
-		return; // already loaded
+	
+	if (m_svgDocument)
+	{
+		float2 currentSize = float2(m_svgDocument->GetViewportSize().height, m_svgDocument->GetViewportSize().width);
+		float2 newSize = float2(m_gridPosition.getAbsolutePosition().m_height, m_gridPosition.getAbsolutePosition().m_width);
+		if (m_file == imageFile && newSize == currentSize)
+			return; // already loaded and size has not changed
+	}
+	//if (m_file == imageFile)
+	//	return; // already loaded
 	if (imageFile == L"")
 		return; // invalid file
 

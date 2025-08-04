@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "UISlider.h"
 #include "UITextFormats.h"
-#include "UIPalette.h"
+#include "Palette.h"
 
 void UISlider::setValue(int value)
 {

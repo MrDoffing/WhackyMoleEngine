@@ -133,7 +133,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 
 	//TEST
-	UITest = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"MineralMadnessUIVictory.png");
+	UITest = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"MineralMadnessUIScoreboard.png");
 
 	std::shared_ptr<TextFormat> buttonTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 	float2 buttonSize = float2(445.0f, 60.0f);
@@ -149,7 +149,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 	m_playButton = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_playButton->setText(buttonTextFormat, Localization::getWString(L"ui.start.play"));
-	m_playButton->setColor(Color(0xF79617, 1.0f), Color(0xFB6B1D, 1.0f), UIPalette::White);
+	m_playButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
 	m_playButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
 	m_playButton->setEdgeRoundess(buttonRoundness);
 	m_playButton->setShadowOffset(buttonShadow);
@@ -159,7 +159,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	float2 sandboxButtonPosTest = float2(0.0f, buttonSize.y + buttonPadding);
 	m_sandboxButton = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_sandboxButton->setText(buttonTextFormat, Localization::getWString(L"ui.start.sandbox"));
-	m_sandboxButton->setColor(Color(0xF79617, 1.0f), Color(0xFB6B1D, 1.0f), UIPalette::White);
+	m_sandboxButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
 	m_sandboxButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
 	m_sandboxButton->setEdgeRoundess(buttonRoundness);
 	m_sandboxButton->setShadowOffset(buttonShadow);
@@ -169,7 +169,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 	m_tutorialButton = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_tutorialButton->setText(buttonTextFormat, Localization::getWString(L"ui.start.how_to_play"));
-	m_tutorialButton->setColor(Color(0xF79617, 1.0f), Color(0xFB6B1D, 1.0f), UIPalette::White);
+	m_tutorialButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
 	m_tutorialButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
 	m_tutorialButton->setEdgeRoundess(buttonRoundness);
 	m_tutorialButton->setShadowOffset(buttonShadow);
@@ -179,7 +179,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 	m_settingsButton = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_settingsButton->setText(buttonTextFormat, Localization::getWString(L"ui.start.settings"));
-	m_settingsButton->setColor(Color(0x2D71B7, 1.0f), Color(0x2B3C75, 1.0f), UIPalette::White);
+	m_settingsButton->setColor(UIPalette::Button::Settings::Base, UIPalette::Button::Settings::Shadow, UIPalette::Button::Settings::Text);
 	m_settingsButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
 	m_settingsButton->setEdgeRoundess(buttonRoundness);
 	m_settingsButton->setShadowOffset(buttonShadow);
@@ -189,7 +189,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 	m_creditsButton = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_creditsButton->setText(buttonTextFormat, Localization::getWString(L"ui.credits.title"));
-	m_creditsButton->setColor(Color(0x625565, 1.0f), Color(0x3E3546, 1.0f), UIPalette::White);
+	m_creditsButton->setColor(UIPalette::Button::Miscellaneous::Base, UIPalette::Button::Miscellaneous::Shadow, UIPalette::Button::Miscellaneous::Text);
 	m_creditsButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
 	m_creditsButton->setEdgeRoundess(buttonRoundness);
 	m_creditsButton->setShadowOffset(buttonShadow);
@@ -199,7 +199,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 	m_exitButton = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_exitButton->setText(buttonTextFormat, Localization::getWString(L"ui.start.exit"));
-	m_exitButton->setColor(Color(0xE83B3B, 1.0f), Color(0xAE2334, 1.0f), UIPalette::White);
+	m_exitButton->setColor(UIPalette::Button::Back::Base, UIPalette::Button::Back::Shadow, UIPalette::Button::Back::Text);
 	m_exitButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
 	m_exitButton->setEdgeRoundess(buttonRoundness);
 	m_exitButton->setShadowOffset(buttonShadow);
@@ -232,7 +232,16 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	dropDownTitleFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 	std::shared_ptr<TextFormat> dropDownBodyFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 18.0f);
 	dropDownBodyFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-	disconnectedPopup = std::make_shared<Notification>(GridPosition(GRID_X::X1, GRID_Y::Y1, 200.0f, 100.0f, GRID_POSITION_TYPE::TOP_LEFT), Localization::getWString(L"ui.start.error"), Localization::getWString(L"ui.start.connection_lost"), 0.0f);
+
+
+	if (!Network::getInstance()->m_steamConnected)
+	{
+		NotificationEvent disconnectedNotification;
+		disconnectedNotification.title = Localization::getWString(L"ui.start.connection_lost_title");
+		disconnectedNotification.message = Localization::getWString(L"ui.start.connection_lost");
+		disconnectedNotification.type = NotificationEvent::NotificationType::Error;
+		disconnectedNotification.dispatch();
+	}
 }
 
 StartUIState::~StartUIState()
@@ -297,27 +306,27 @@ void StartUIState::update(double dt)
 		}
 
 		//check if pressed
-		if (m_playButton->isHovered() && Controls::controlPressed(Controls::CONFIRM)) {
+		if (m_playButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
 			m_playButton->setPressed(true);
 		}
 
-		if (m_sandboxButton->isHovered() && Controls::controlPressed(Controls::CONFIRM)) {
+		if (m_sandboxButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
 			m_sandboxButton->setPressed(true);
 		}
 
-		if (m_tutorialButton->isHovered() && Controls::controlPressed(Controls::CONFIRM)) {
+		if (m_tutorialButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
 			m_tutorialButton->setPressed(true);
 		}
 
-		if (m_settingsButton->isHovered() && Controls::controlPressed(Controls::CONFIRM)) {
+		if (m_settingsButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
 			m_settingsButton->setPressed(true);
 		}
 
-		if (m_creditsButton->isHovered() && Controls::controlPressed(Controls::CONFIRM)) {
+		if (m_creditsButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
 			m_creditsButton->setPressed(true);
 		}
 
-		if (m_exitButton->isHovered() && Controls::controlPressed(Controls::CONFIRM)) {
+		if (m_exitButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
 			m_exitButton->setPressed(true);
 		}
 
@@ -332,8 +341,11 @@ void StartUIState::update(double dt)
 			}
 			else
 			{
-				disconnectedPopup->setText(L"Steam not connected.");
-				disconnectedPopup->setTimeVisiable(3.0f);
+				NotificationEvent disconnectedNotification;
+				disconnectedNotification.title = Localization::getWString(L"ui.start.steam_not_connected_title");
+				disconnectedNotification.message = Localization::getWString(L"ui.start.multiplayer_ununavailable");
+				disconnectedNotification.type = NotificationEvent::NotificationType::Error;
+				disconnectedNotification.dispatch();
 			}
 		}
 
@@ -454,8 +466,6 @@ void StartUIState::drawUI()
 	m_feedbackPopup->render();
 
 	m_tutorialPopup->render();
-
-	disconnectedPopup->render();
 
 	CommonMenuFoundation::drawUI_cursor();
 

@@ -40,15 +40,17 @@ struct UpdateEnemyData {
 	float3 direction;
 	NetShared::AnimationEvent animation;
 	GrappleData grappleData;
+	NetShared::ActiveWeaponTool activeTool;
 };
+
 
 inline DataStream& operator>>(DataStream& packet, UpdateEnemyData& data)
 {
-	packet >> data.position >> data.rotation >> data.direction >> data.animation >> data.grappleData;
+	packet >> data.position >> data.rotation >> data.direction >> data.animation >> data.grappleData >> data.activeTool;
 	return packet;
 }
 inline DataStream& operator<<(DataStream& packet, const UpdateEnemyData& data)
 {
-	packet << data.position << data.rotation << data.direction << data.animation << data.grappleData;
+	packet << data.position << data.rotation << data.direction << data.animation << data.grappleData << data.activeTool;
 	return packet;
 }

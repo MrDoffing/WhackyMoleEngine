@@ -1,6 +1,6 @@
 #include "pch.h"
 #include "UIFlipSelector.h"
-#include "UIPalette.h"
+#include "Palette.h"
 #include "UITextFormats.h"
 
 void UIFlipSelector::onRectChange(const D2D1_RECT_F& rect)

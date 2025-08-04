@@ -387,6 +387,7 @@ const ServerToClient::ScoreBoardEntry PlayerState::getScoreBoardEntry() const
 	entry.teamIndex = m_data.teamIndex;
 	entry.kills = m_data.nrOfkills;
 	entry.deaths = m_data.nrOfDeaths;
+	entry.loadout = m_data.loadoutInfo;
 	return entry;
 }
 

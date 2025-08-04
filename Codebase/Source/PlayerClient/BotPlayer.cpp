@@ -2,7 +2,8 @@
 #include "BotPlayer.h"
 #include "Scene.h"
 #include "IOHandler.h"
-#include <numeric>
+#include "PickaxeTool.h"
+#include "ToolVisual.h"
 
 void BotPlayer::setBombThrowLocation(float3 position)
 {
@@ -42,6 +43,8 @@ void BotPlayer::evaluateOption(const GoalOption& option, std::list<GoalOption>& 
 
 void BotPlayer::_draw(const float4x4& matrix)
 {
+	ToolVisual::drawStatic(MeleeToolType::Pickaxe, m_animated_character, m_playerState->getData().teamColor);
+
 	Scene* scene = SceneItem::getScene();
 	UINT renderingSpace = DrawableAnimation::RenderingSpace::WorldSpace;
 	m_animated_character.setRenderingSpace(renderingSpace);

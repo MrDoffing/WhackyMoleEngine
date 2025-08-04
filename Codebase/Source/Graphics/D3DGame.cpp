@@ -204,6 +204,7 @@ int D3DGame::run()
 			Profiler::stop();
 			IO::get()->update();
 			GP::getInstance()->update(dt);
+			m_notificationHandler.update(dt);
 
 #if DEV_MODE
 			Profiler::getInstance()->update(dt);
@@ -374,6 +375,7 @@ int D3DGame::run()
 			Profiler::start("Draw 2D");
 			Graphics::getInstance()->bindBackAndDepthBuffer(); // setup 2d rendering
 			m_stateStack.drawUI(); // draw 2d
+			m_notificationHandler.draw();
 			Profiler::stop();
 
 			/* -- Draw ImGui -- */

@@ -1,153 +1,227 @@
 #include "pch.h"
 #include "Notification.h"
+#include "UITextFormats.h"
+
+
 
 void Notification::scale()
 {
 	// Will scale later
 }
 
-void Notification::update()
+void Notification::updatePosition()
 {
-	this->m_titleBackground = D2D1::RectF(
-		this->m_gridPosition.getAbsolutePosition().m_left,
-		this->m_gridPosition.getAbsolutePosition().m_top,
-		this->m_gridPosition.getAbsolutePosition().m_right,
-		this->m_gridPosition.getAbsolutePosition().m_top + this->m_titlebarHeight);
+	m_background->setGridPosition(m_gridPosition);
 
-	this->m_background = D2D1::RectF(
-		this->m_titleBackground.left,
-		this->m_titleBackground.bottom,
-		this->m_titleBackground.right,
-		this->m_gridPosition.getAbsolutePosition().m_bottom);
+	if (m_icon != nullptr)
+	{
+		float2 iconPosition = float2(m_gridPosition.getAbsolutePosition().m_left + m_widthPadding + m_iconSize.x / 2.0f, (m_gridPosition.getAbsolutePosition().m_top + m_gridPosition.getAbsolutePosition().m_bottom) / 2.0f);
+		m_icon->setGridPosition(
+			GridPosition(
+				iconPosition,
+				m_iconSize
+			)
+		);
+	}
 
-	this->m_title.setAbsolutePosition(
-		this->m_titleBackground.left + this->m_padding,
-		this->m_titleBackground.right - this->m_padding,
-		this->m_titleBackground.top,
-		this->m_titleBackground.bottom);
-	this->m_title.setColor(0xffffff, 1.0f);
+	float2 titlePosition = float2(m_gridPosition.getAbsolutePosition().m_left + m_widthPadding * 2.0f + m_iconSize.x, m_gridPosition.getAbsolutePosition().m_top + m_heightPadding + m_titleSize.y / 2.0f);
+	m_title->setGridPosition(
+		GridPosition(
+			titlePosition,
+			m_titleSize,
+			HorAlign::Left, VerAlign::Center
+		)
+	);
 
-	this->m_text.setAbsolutePosition(
-		this->m_background.left + this->m_padding,
-		this->m_background.right - this->m_padding,
-		this->m_background.top + this->m_padding,
-		this->m_background.bottom - this->m_padding);
+	float2 textPosition = float2(titlePosition.x, titlePosition.y + m_titleSize.y / 2.0f + m_titleTextPadding + m_textSize.y / 2.0f);
+	m_text->setGridPosition(
+		GridPosition(
+			textPosition,
+			m_textSize,
+			HorAlign::Left, VerAlign::Center
+		)
+	);
+
 }
 
-void Notification::draw(const D2D1::Matrix3x2F& transform)
+void Notification::updateTimeVisiable(double dt)
 {
-	this->setBrush(this->m_backgroundColor.m_color, this->m_backgroundColor.m_opacity);
-	Graphics2D::FillRectangle(this->m_background, this->m_brush.Get());
-
-	this->setBrush(this->m_titleBackgroundColor.m_color, this->m_titleBackgroundColor.m_opacity);
-	Graphics2D::FillRectangle(this->m_titleBackground, this->m_brush.Get());
-
-	this->m_title.render(transform);
-	this->m_text.render(transform);
+	if (m_fade)
+	{
+		m_timeVisiable -= dt;
+		if (m_timeVisiable < 0.0f)
+		{
+			//update fade
+			m_opacity -= dt * 1.0f;
+			setOpacity(m_opacity);
+		}
+	}
 }
 
-Notification::Notification(GridPosition position, std::wstring title, std::wstring text, float secondsVisiable) noexcept
+GridPosition Notification::calculateGridPosition(float2 position, std::wstring title, std::shared_ptr<TextFormat> titleFormat, std::wstring text, std::shared_ptr<TextFormat> textFormat)
+{
+	float2 titleSize = measureText(title, titleFormat->getFontName(), titleFormat->getFontSize(), m_maxTextWidth);
+	if (titleSize.x > m_maxTextWidth)
+	{
+		titleSize.x = m_maxTextWidth;
+	}
+
+	float2 textSize = measureText(text, textFormat->getFontName(), textFormat->getFontSize(), m_maxTextWidth);
+	if (textSize.x > m_maxTextWidth)
+	{
+		textSize.x = m_maxTextWidth;
+	}
+
+	float width = max(titleSize.x, textSize.x) + m_iconSize.x + m_widthPadding * 3.0f;
+	float height = titleSize.y + textSize.y + m_heightPadding * 2.0f + m_titleTextPadding;
+
+	GridPosition gridPosition = GridPosition(
+		position.x,
+		position.y,
+		position.x + width,
+		position.y + height
+	);
+
+	return gridPosition;
+}
+
+
+
+Notification::Notification(float2 position, std::wstring title, std::wstring text, std::wstring icon, float secondsVisiable) noexcept
 {
 	std::shared_ptr<TextFormat> titleFormat = std::make_shared<TextFormat>(L"Luckiest Guy", 23.0f);
-	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Blogger Sans", 20.0f);
+	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
 	titleFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
-	this->m_timeVisiable = secondsVisiable;
-
-	this->m_gridPosition = position;
-	this->m_titleBackground = D2D1::RectF(
-		this->m_gridPosition.getAbsolutePosition().m_left,
-		this->m_gridPosition.getAbsolutePosition().m_top,
-		this->m_gridPosition.getAbsolutePosition().m_right,
-		this->m_gridPosition.getAbsolutePosition().m_top + this->m_titlebarHeight);
-
-	this->m_background = D2D1::RectF(
-		this->m_titleBackground.left,
-		this->m_titleBackground.bottom,
-		this->m_titleBackground.right,
-		this->m_gridPosition.getAbsolutePosition().m_bottom);
+	m_gridPosition = calculateGridPosition(position, title, titleFormat, text, textFormat);
 	
-	this->m_title.setText(title);
-	this->m_title.setFormat(titleFormat);
-	this->m_title.setAbsolutePosition(
-		this->m_titleBackground.left + this->m_padding,
-		this->m_titleBackground.right - this->m_padding,
-		this->m_titleBackground.top,
-		this->m_titleBackground.bottom);
-	this->m_title.setColor(0xffffff, 1.0f);
 
-	this->m_text.setText(text);
-	this->m_text.setFormat(textFormat);
-	this->m_text.setAbsolutePosition(
-		this->m_background.left + this->m_padding,
-		this->m_background.right - this->m_padding,
-		this->m_background.top + this->m_padding,
-		this->m_background.bottom - this->m_padding);
-	this->m_text.setColor(0xffffff, 1.0f);
 
-	this->m_backgroundColor = Color(0x2e222f, 0.8f);
-	this->m_titleBackgroundColor = Color(0xfb6b1d, 1.0f);
+	m_titleSize = measureText(title, titleFormat->getFontName(), titleFormat->getFontSize(), m_maxTextWidth);
+	m_titleSize.x = m_maxTextWidth;
+
+	float2 titlePosition = float2(m_gridPosition.getAbsolutePosition().m_left + m_widthPadding * 2.0f + m_iconSize.x, m_gridPosition.getAbsolutePosition().m_top + m_heightPadding + m_titleSize.y / 2.0f);
+	m_title = std::make_shared<Text>(
+		GridPosition(
+			titlePosition,
+			m_titleSize,
+			HorAlign::Left, VerAlign::Center
+		),
+		titleFormat,
+		title
+	);
+	m_title->setColor(UIPalette::CarrotOrange);
+
+
+	
+	m_textSize = measureText(text, textFormat->getFontName(), textFormat->getFontSize(), m_maxTextWidth);
+	m_textSize.x = m_maxTextWidth;
+
+	float2 textPosition = float2(titlePosition.x, titlePosition.y + m_titleSize.y / 2.0f + m_titleTextPadding + m_textSize.y / 2.0f);
+	m_text = std::make_shared<Text>(
+		GridPosition(textPosition, m_textSize, HorAlign::Left, VerAlign::Center),
+		textFormat,
+		text
+	);
+	
+
+
+	float2 iconPosition = float2(m_gridPosition.getAbsolutePosition().m_left + m_widthPadding + m_iconSize.x / 2.0f, (m_gridPosition.getAbsolutePosition().m_top + m_gridPosition.getAbsolutePosition().m_bottom) / 2.0f);
+	m_icon = std::make_shared<SVGLoader>(
+		GridPosition(iconPosition, m_iconSize), 
+		icon
+	);
+
+
+
+	m_background = std::make_shared<UIRectangle>(m_gridPosition);
+	m_background->setSolidFillColor(m_backgroundColor);
+	m_background->setSolidOutline(m_outlineColor, 3.0f);
+	m_background->setRoundness(5.0f);
+
+
+
+	m_UIRoot = std::make_shared<UIGroup>();
+	UINode::addChild(m_UIRoot);
+	m_UIRoot->addChild(m_background);
+	if (m_icon != nullptr)
+		m_UIRoot->addChild(m_icon);
+	m_UIRoot->addChild(m_title);
+	m_UIRoot->addChild(m_text);
+
+	setTimeVisiable(secondsVisiable);
 }
 
-void Notification::setTitleFormat(std::shared_ptr<TextFormat> textFormat)
-{
-	this->m_title.setFormat(textFormat);
-}
 
-void Notification::setTextFormat(std::shared_ptr<TextFormat> textFormat)
+
+void Notification::setPosition(float2 position)
 {
-	this->m_text.setFormat(textFormat);
+	GridPosition oldGridPosition = m_gridPosition;
+	m_gridPosition = GridPosition(
+		position.x,
+		position.y,
+		position.x + oldGridPosition.getAbsolutePosition().m_width,
+		position.y + oldGridPosition.getAbsolutePosition().m_height
+	);
 }
 
 void Notification::setText(std::wstring text)
 {
-	this->m_text.setText(text);
+	m_text->setText(text);
 }
 
 void Notification::setTitle(std::wstring title)
 {
-	this->m_title.setText(title);
+	m_title->setText(title);
 }
 
 // Function used for fading in and out of the widget
 // Currently the class does this, but it can also be done manually
 void Notification::setOpacity(float alpha)
 {
-	this->m_backgroundColor.m_opacity = alpha - 0.2f;
-	this->m_titleBackgroundColor.m_opacity = alpha;
-	this->m_title.setOpacity(alpha);
-	this->m_text.setOpacity(alpha);
+	m_backgroundColor.m_opacity = alpha - 0.2f;
+	m_outlineColor.m_opacity = alpha - 0.2f;
+	m_background->setSolidFillColor(m_backgroundColor);
+	m_background->setSolidOutline(m_outlineColor, 3.0f);
+	m_title->setOpacity(alpha);
+	m_text->setOpacity(alpha);
+	if (m_icon != nullptr)
+		m_icon->setOpacity(alpha);
 }
 
 // Used if you want to reset the timer
 void Notification::setTimeVisiable(float seconds)
 {
-	this->m_timeVisiable = seconds;
-	this->m_opacity = 1.0f;
-	this->setOpacity(this->m_opacity);
+	m_timeVisiable = seconds;
+	m_opacity = 1.0f;
+	setOpacity(m_opacity);
 }
 
 void Notification::setFade(bool willFade)
 {
-	this->m_fade = willFade;
-	if (!this->m_fade)
+	m_fade = willFade;
+	if (!m_fade)
 	{
-		this->m_opacity = 1.0f;
+		m_opacity = 1.0f;
 	}
 }
 
-// Need to be put in update to work
-void Notification::updateTimeVisiable(float dt)
+float Notification::getOpacity() const
 {
-	if (this->m_fade) 
-	{
-		this->m_timeVisiable -= dt;
-		if (this->m_timeVisiable < 0.0f)
-		{
-			//update fade
-			this->m_opacity -= dt * 5.0f;
-			this->setOpacity(this->m_opacity);
-		}
-	}
+	return m_opacity;
+}
+
+bool Notification::isFinished() const
+{
+	return m_timeVisiable <= 0.0f && m_opacity <= 0.0f;
+}
+
+
+
+// Need to be put in update to work
+void Notification::update(double dt)
+{
+	updateTimeVisiable(dt);
+	updatePosition();
 }

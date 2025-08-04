@@ -331,6 +331,376 @@ float4 ColorRampConstantValue(float t, float4 colors[5], float stops[4])
     return colors[segment];
 }
 
+//****************************************************************************
+// COMMON NOISE TEXTURES
+//****************************************************************************
+
+//Support function
+float rand2dTo1d(float2 value, float2 dotDir = float2(12.9898, 78.233))
+{
+    float2 smallValue = sin(value);
+    float random = dot(smallValue, dotDir);
+    random = frac(sin(random) * 143758.5453);
+    return random;
+}
+
+//Support function
+float2 rand2dTo2d(float2 value)
+{
+    return float2(
+		rand2dTo1d(value, float2(12.989, 78.233)),
+		rand2dTo1d(value, float2(39.346, 11.135))
+	);
+}
+
+float rand3dTo1d(float3 value, float3 dotDir = float3(12.9898, 78.233, 37.719))
+{
+	//make value smaller to avoid artefacts
+    float3 smallValue = sin(value);
+	//get scalar value from 3d vector
+    float random = dot(smallValue, dotDir);
+	//make value more random by making it bigger and then taking the factional part
+    random = frac(sin(random) * 143758.5453);
+    return random;
+}
+
+float3 rand3dTo3d(float3 value)
+{
+    return float3(
+		rand3dTo1d(value, float3(12.989, 78.233, 37.719)),
+		rand3dTo1d(value, float3(39.346, 11.135, 83.155)),
+		rand3dTo1d(value, float3(73.156, 52.235, 09.151))
+	);
+}
+
+float voronoiNoise(float2 value)
+{
+    float2 baseCell = floor(value);
+
+    float minDistToCell = 10;
+    [unroll]
+    for (int x = -1; x <= 1; x++)
+    {
+        [unroll]
+        for (int y = -1; y <= 1; y++)
+        {
+            float2 cell = baseCell + float2(x, y);
+            float2 cellPosition = cell + rand2dTo2d(cell);
+            float2 toCell = cellPosition - value;
+            float distToCell = length(toCell);
+            if (distToCell < minDistToCell)
+            {
+                minDistToCell = distToCell;
+            }
+        }
+    }
+    return minDistToCell;
+}
+
+
+float3 voronoiNoise(float3 value)
+{
+    float3 baseCell = floor(value);
+
+    //first pass to find the closest cell
+    float minDistToCell = 10;
+    float3 toClosestCell;
+    float3 closestCell;
+    [unroll]
+    for (int x1 = -1; x1 <= 1; x1++)
+    {
+        [unroll]
+        for (int y1 = -1; y1 <= 1; y1++)
+        {
+            [unroll]
+            for (int z1 = -1; z1 <= 1; z1++)
+            {
+                float3 cell = baseCell + float3(x1, y1, z1);
+                float3 cellPosition = cell + rand3dTo3d(cell);
+                float3 toCell = cellPosition - value;
+                float distToCell = length(toCell);
+                if (distToCell < minDistToCell)
+                {
+                    minDistToCell = distToCell;
+                    closestCell = cell;
+                    toClosestCell = toCell;
+                }
+            }
+        }
+    }
+
+    //second pass to find the distance to the closest edge
+    float minEdgeDistance = 10;
+    [unroll]
+    for (int x2 = -1; x2 <= 1; x2++)
+    {
+        [unroll]
+        for (int y2 = -1; y2 <= 1; y2++)
+        {
+            [unroll]
+            for (int z2 = -1; z2 <= 1; z2++)
+            {
+                float3 cell = baseCell + float3(x2, y2, z2);
+                float3 cellPosition = cell + rand3dTo3d(cell);
+                float3 toCell = cellPosition - value;
+
+                float3 diffToClosestCell = abs(closestCell - cell);
+                bool isClosestCell = diffToClosestCell.x + diffToClosestCell.y + diffToClosestCell.z < 0.1;
+                if (!isClosestCell)
+                {
+                    float3 toCenter = (toClosestCell + toCell) * 0.5;
+                    float3 cellDifference = normalize(toCell - toClosestCell);
+                    float edgeDistance = dot(toCenter, cellDifference);
+                    minEdgeDistance = min(minEdgeDistance, edgeDistance);
+                }
+            }
+        }
+    }
+
+    float random = rand3dTo1d(closestCell);
+    return float3(minDistToCell, random, minEdgeDistance);
+}
+
+
+//****************************************************************************
+// COMMON COLOR BLEND MODES (like in blender and photoshop)
+//****************************************************************************
+
+//Selects the blend color, ignoring the base.
+float3 BlendModeNormal(float3 base, float3 blend)
+{
+    return base + blend;
+}
+
+//Selects whichever color is darker.
+float3 BlendModeDarken(float3 base, float3 blend)
+{
+    return min(base, blend);
+}
+//performs a linear interpolation between x and y using a to weight between them, factor goes from [0-1] for color bias
+float3 BlendModeMix(float3 base, float3 blend, float factor = 0.5f)
+{
+    return lerp(base, blend, factor);
+    //return pow(base, pow(base, 1.0f - factor)) + (pow(blend, base) * factor);
+}
+
+//Multiplies the base with the blend color.
+float3 BlendModeMultiply(float3 base, float3 blend)
+{
+    return base * blend;
+}
+
+//darkens the base color to reflect the blend color by increasing the contrast between the two.
+float BlendModeColorBurn(float base, float blend)
+{
+    if (base >= 1.0)
+        return 1.0;
+    else if (blend <= 0.0)
+        return 0.0;
+    else
+        return 1.0 - min(1.0, (1.0 - base) / blend);
+}
+
+float3 BlendModeColorBurn(float3 base, float3 blend)
+{
+    return float3(
+    BlendModeColorBurn(base.r, blend.r),
+	BlendModeColorBurn(base.g, blend.g),
+	BlendModeColorBurn(base.b, blend.b)
+    );
+}
+
+//darkens the base color to reflect the blend color by decreasing the brightness.
+float BlendModeLinearBurn(float base, float blend)
+{
+    return max(0, base + blend - 1);
+}
+
+float3 BlendModeLinearBurn(float3 base, float3 blend)
+{
+    return float3(
+    BlendModeLinearBurn(base.r, blend.r),
+	BlendModeLinearBurn(base.g, blend.g),
+	BlendModeLinearBurn(base.b, blend.b)
+    );
+}
+
+//elects the base or blend color—whichever is lighter—as the result color.
+float3 BlendModeLighten(float3 base, float3 blend)
+{
+    return max(base, blend);
+}
+
+//multiplies the inverse of the blend and base colors.
+float3 BlendModeScreen(float3 base, float3 blend)
+{
+    return base + blend - base * blend;
+}
+
+//brightens the base color to reflect the blend color by decreasing contrast between the two.
+float BlendModeColorDodge(float base, float blend)
+{
+    if (base <= 0.0)
+        return 0.0;
+    if (blend >= 1.0)
+        return 1.0;
+    else
+        return min(1.0, base / (1.0 - blend));
+}
+
+float3 BlendModeColorDodge(float3 base, float3 blend)
+{
+    return float3(BlendModeColorDodge(base.r, blend.r),
+					BlendModeColorDodge(base.g, blend.g),
+					BlendModeColorDodge(base.b, blend.b));
+}
+
+//brightens the base color to reflect the blend color by decreasing contrast between the two.
+float BlendModeLinearDodge(float base, float blend)
+{
+    return min(1, base + blend);
+}
+
+float3 BlendModeLinearDodge(float3 base, float3 blend)
+{
+    return float3(BlendModeLinearDodge(base.r, blend.r),
+					BlendModeLinearDodge(base.g, blend.g),
+					BlendModeLinearDodge(base.b, blend.b));
+}
+
+//Multiplies or screens the colors, depending on the base color.
+float BlendModeOverlay(float base, float blend)
+{
+    return (base <= 0.5) ? 2 * base * blend : 1 - 2 * (1 - base) * (1 - blend);
+}
+
+float3 BlendModeOverlay(float3 base, float3 blend)
+{
+    return float3(BlendModeOverlay(base.r, blend.r),
+					BlendModeOverlay(base.g, blend.g),
+					BlendModeOverlay(base.b, blend.b));
+}
+
+//Darkens or lightens the colors, depending on the blend color. 
+float BlendModeSoftLight(float base, float blend)
+{
+    if (blend <= 0.5)
+    {
+        return base - (1 - 2 * blend) * base * (1 - base);
+    }
+    else
+    {
+        float d = (base <= 0.25) ? ((16 * base - 12) * base + 4) * base : sqrt(base);
+        return base + (2 * blend - 1) * (d - base);
+    }
+}
+
+float3 BlendModeSoftLight(float3 base, float3 blend)
+{
+    return float3(BlendModeSoftLight(base.r, blend.r),
+					BlendModeSoftLight(base.g, blend.g),
+					BlendModeSoftLight(base.b, blend.b));
+}
+
+//Multiplies or screens the colors, depending on the blend color.
+float BlendModeHardLight(float base, float blend)
+{
+    return (blend <= 0.5) ? 2 * base * blend : 1 - 2 * (1 - base) * (1 - blend);
+}
+
+float3 BlendModeHardLight(float3 base, float3 blend)
+{
+    return float3(BlendModeHardLight(base.r, blend.r),
+					BlendModeHardLight(base.g, blend.g),
+					BlendModeHardLight(base.b, blend.b));
+}
+
+//Burns or dodges the colors by increasing or decreasing the contrast depending on the blend color.
+float BlendModeVividLight(float base, float blend)
+{
+    return (blend <= 0.5) ? BlendModeColorBurn(base, 2 * blend) : BlendModeColorDodge(base, 2 * (blend - 0.5));
+}
+
+float3 BlendModeVividLight(float3 base, float3 blend)
+{
+    return float3(BlendModeVividLight(base.r, blend.r),
+					BlendModeVividLight(base.g, blend.g),
+					BlendModeVividLight(base.b, blend.b));
+}
+
+//Burns or dodges the colors by decreasing or increasing the brightness depending on the blend color.
+float BlendModeLinearLight(float base, float blend)
+{
+    return (blend <= 0.5) ? BlendModeLinearBurn(base, 2 * blend) : BlendModeLinearDodge(base, 2 * (blend - 0.5));
+}
+
+float3 BlendModeLinearLight(float3 base, float3 blend)
+{
+    return float3(BlendModeLinearLight(base.r, blend.r),
+					BlendModeLinearLight(base.g, blend.g),
+					BlendModeLinearLight(base.b, blend.b));
+}
+
+//Replaces the colors, depending on the blend color.
+float BlendModePinLight(float base, float blend)
+{
+    return (blend <= 0.5) ? min(base, 2 * blend) : max(base, 2 * (blend - 0.5));
+}
+
+float3 BlendModePinLight(float3 base, float3 blend)
+{
+    return float3(BlendModePinLight(base.r, blend.r),
+					BlendModePinLight(base.g, blend.g),
+					BlendModePinLight(base.b, blend.b));
+}
+
+//Adds the red, green and blue channel values of the blend color to the RGB values of the base color.
+float BlendModeHardMix(float base, float blend)
+{
+    return (base + blend >= 1.0) ? 1.0 : 0.0;
+}
+
+float3 BlendModeHardMix(float3 base, float3 blend)
+{
+    return float3(BlendModeHardMix(base.r, blend.r),
+					BlendModeHardMix(base.g, blend.g),
+					BlendModeHardMix(base.b, blend.b));
+}
+
+//subtracts either the blend color from the base color or the base color from the blend color, depending on which has the greater brightness value. 
+float3 BlendModeDifference(float3 base, float3 blend)
+{
+    return abs(base - blend);
+}
+
+
+//Creates an effect similar to but lower in contrast than the Difference mode.
+float3 BlendModeExclusion(float3 base, float3 blend)
+{
+    return base + blend - 2 * base * blend;
+}
+
+//subtracts the blend color from the base color.
+float3 BlendModeSubtract(float3 base, float3 blend)
+{
+    return max(0, base - blend);
+}
+
+//divides the blend color from the base color.
+float BlendModeDivide(float base, float blend)
+{
+    return blend > 0 ? min(1, base / blend) : 1;
+}
+
+float3 BlendModeDivide(float3 base, float3 blend)
+{
+    return float3(BlendModeDivide(base.r, blend.r),
+					BlendModeDivide(base.g, blend.g),
+					BlendModeDivide(base.b, blend.b));
+}
+
+
+
 
 
 #endif // __MATH_HLSLI__

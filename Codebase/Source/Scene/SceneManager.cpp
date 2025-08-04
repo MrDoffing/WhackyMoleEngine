@@ -31,6 +31,42 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			bool godMode = m_scene.getPlayer().getGodMode();
 			m_scene.getPlayer().setGodMode(!godMode);
 		}
+		if (io->keyDown(DirectX::Keyboard::Y))
+		{
+			m_cameraSteps.push_back(camera.getPosition());
+		}
+		if (io->keyDown(DirectX::Keyboard::U))
+		{
+			if (m_cameraSteps.size() > 0)
+			{
+				m_curCameraStepIndex = 0;
+				m_cameraTravel = true;
+			}
+		}
+		if (io->keyDown(DirectX::Keyboard::I))
+		{
+			m_cameraSteps.clear();
+			m_cameraMovementSpeed = 3.f;
+			m_cameraRotationSpeed = 0.0025f;
+		}
+		if (io->keyDown(DirectX::Keyboard::N))
+		{
+			m_cameraRotationSpeed += (float)dt * 0.01;
+		}
+		if (io->keyDown(DirectX::Keyboard::M))
+		{
+			m_cameraRotationSpeed -= (float)dt * 0.01;
+		}
+		if (io->keyDown(DirectX::Keyboard::V))
+		{
+			m_cameraMovementSpeed += (float)dt * 1.0f;
+		}
+
+		if (io->keyDown(DirectX::Keyboard::B))
+		{
+			m_cameraMovementSpeed -= (float)dt * 1.0f;
+		}
+
 #endif
 
 		if (m_scene.getPlayer().getGodMode())
@@ -74,6 +110,28 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			{
 				updateBenchmark(dt);
 			}
+			else if (m_cameraTravel)
+			{
+				float3 currentDir = camera.getForward();
+				float3 targetDir = m_cameraSteps.at(m_curCameraStepIndex) - camera.getPosition();
+				float3 newDir = currentDir + (targetDir / targetDir.Length()) * 1.0f * (float)dt;
+				newDir.Normalize();
+
+				float3 rotation = VectorToEulerAngles(newDir);
+				rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
+				camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
+				camera.setPosition(camera.getPosition() + newDir * 0.003f);
+
+				if (targetDir.Length() < 0.2f)
+				{
+					m_curCameraStepIndex++;
+					if (m_curCameraStepIndex >= m_cameraSteps.size())
+					{
+						m_curCameraStepIndex = 0;
+						m_cameraTravel = false;
+					}
+				}
+			}
 			else
 			{
 				float3 forward = camera.getForward();
@@ -88,8 +146,8 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 					float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
 
 				movement += float3(gp->leftStickX(), float(gp->gamePadDown(GamePadButton::A) - gp->gamePadDown(GamePadButton::X)), gp->leftStickY());
-
 				float camMoveSpeed = m_cameraMovementSpeed * (io->keyDown(DirectX::Keyboard::LeftControl) ? 0.3f : 1.f);
+
 				camera.move(camera.getRight() * movement.x * camMoveSpeed * float(dt));
 				camera.move(camera.getUp() * movement.y * camMoveSpeed * float(dt));
 				camera.move(camera.getForward() * movement.z * camMoveSpeed * float(dt));
@@ -100,6 +158,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				float controllerRotationSpeed = float(dt) * 6.0f * gp->getControllerSensitivity();
 				rotation.y += (mouseMovement.x * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickX() * controllerRotationSpeed);
 				rotation.x += (mouseMovement.y * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickY() * -controllerRotationSpeed);
+
 				rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
 				camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
 
@@ -589,22 +648,14 @@ void SceneManager::createCave()
 	const size_t nrOfPlayers = players.size();
 	const float caveScale = lobbySettings.mapsize;
 
-	// Get spawn index
-	int spawnIndex = 0; // default to zero
-	for (size_t i = 0; i < players.size(); i++)
-	{
-		const LobbyPlayerInfo& player = players[i];
-		if (player.m_steamId == Network::getInstance()->getSteamId()) {
-			spawnIndex = (int)i;
-			break;
-		}
-	}
-
 	// Setup scene
 	float3 sceneSize = float3::One * caveScale;
 	DirectX::BoundingBox sceneArea = DirectX::BoundingBox(sceneSize / 2.f, sceneSize / 2.f);
 	m_scene.init(sceneArea);
 
+	// Get spawn index
+	auto playerIter = std::ranges::find(players, Network::getInstance()->getSteamId(), &LobbyPlayerInfo::m_steamId);
+	int spawnIndex = std::distance(players.begin(), playerIter);
 	// Setup cave
 	generateCave(caveScale, (int)nrOfPlayers, lobbySettings.seed, spawnIndex);
 

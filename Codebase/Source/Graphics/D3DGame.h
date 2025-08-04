@@ -7,6 +7,7 @@
 #include "ShaderSet.h"
 #include "StateStack.h"
 #include "ScreenMode.h"
+#include "NotificationHandler.h"
 
 #include "steam_api.h"
 
@@ -21,7 +22,7 @@ private:
 	ScreenMode m_previousScreenMode = ScreenMode::Screen_Windowed;
 
 	Timer m_timer;
-
+	NotificationHandler m_notificationHandler;
 	StateStack m_stateStack = StateStack("Main");
 
 private: // --- PRIVATE FUNCTIONS ---

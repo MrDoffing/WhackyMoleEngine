@@ -52,6 +52,6 @@ public:
 	/* ------------------------------ */
 
 	void onInitilization() override;
-
+	static float4x4 getDrawTransform(DrawableAnimation& player);
 	PickaxeTool();
 };
