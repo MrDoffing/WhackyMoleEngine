@@ -408,7 +408,7 @@ void StartUIState::update(double dt)
 
 	if (m_feedbackPopup->isYesButtonPressed())
 	{
-		ShellExecute(NULL, TEXT("open"), TEXT("https://www.youtube.com/watch?v=dQw4w9WgXcQ"), NULL, NULL, 0);
+		ShellExecute(NULL, TEXT("open"), TEXT("https://bit.ly/WMSFEEDBACK"), NULL, NULL, 0);
 		pop_one(false);
 	}
 	else if (m_feedbackPopup->isNoButtonPressed())
