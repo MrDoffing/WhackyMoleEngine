@@ -410,7 +410,6 @@ void StartUIState::update(double dt)
 #endif
 	}
 
-	disconnectedPopup->updateTimeVisiable((float)dt);
 	// On disconnect, show disconnect popup
 	//if (/* is disconnected */) {
 	//	disconnectedPopup->setText(L"Connection to server was lost.");
