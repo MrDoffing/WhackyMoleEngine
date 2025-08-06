@@ -8,12 +8,12 @@
     },
     "common": {
       "all": "Alla",
-      "back": "Tillbaka",
+      "back": "Backa",
       "basic": "Grundläggande",
       "cancel": "Avbryt",
       "confirm": "Bekräfta",
       "continue": "Fortsätt",
-      "deposit": "Insättning",
+      "deposit": "Sätt in",
       "description": "Beskrivning",
       "disabled": "Inaktiverad",
       "enabled": "Aktiverad",
@@ -21,9 +21,9 @@
       "game_mode": "Spelläge",
       "game_modes": "Spellägen",
       "high": "Hög",
-      "loading": "Laddar...",
+      "loading": "Laddar ...",
       "low": "Låg",
-      "medium": "Medium",
+      "medium": "Mellan",
       "name": "Namn",
       "next": "Nästa",
       "no": "Nej",
@@ -44,7 +44,7 @@
       "controls": "Kontroller",
       "deposit_station": "Insättningsstation",
       "how_to_play": "Hur man spelar",
-      "instructions": "Använd din hacka och bomber för att förstöra och samla in mineraler.\n\nFör att du lättare ska kunna navigera i grottorna har din entreprenör försett dig med en gripklo och en terrängskanner, eftersom de tror starkt på effektivitet.\n\nFör att hålla dina mineraler säkra kan du förvara dem i en av de olika vagnarna som finns utplacerade på kartan. De andra mullvadarna har korta armar och kommer inte att kunna nå in i den.\n\nOm du stöter på en annan mullvad, försök att slå ut den med dina bomber för att få den att släppa sina mineraler. Du kan också använda din hacka på nära håll.\n\nHåll utkik efter powerups. De finns utspridda över hela nivån och innehåller några mycket användbara uppgraderingar.\n\nDen första mullvaden som deponerar tillräckligt med mineraler eller den som har högst mineralantal när tiden går ut vinner!",
+      "instructions": "Använd din hacka och bomber för att förstöra och samla in mineraler.\n\nFör att du lättare ska kunna navigera i grottorna har din chef försett dig med en änterhake och en terrängskanner, eftersom de tror starkt på effektivitet.\n\nFör att hålla dina mineraler säkra kan du förvara dem i en av de olika vagnliknande insättningstationerna som finns utplacerade på kartan. De andra mullvadarna har korta armar och kommer inte att kunna nå in i dem.\n\nOm du stöter på en annan mullvad, försök att slå ut den med dina bomber för att få den att släppa sina mineraler. Du kan också använda din hacka på nära håll.\n\nHåll utkik efter powerups. De finns utspridda under marken och innehåller några mycket användbara uppgraderingar.\n\nDen första mullvaden som sätter in tillräckligt med mineraler eller den som har högst mineralantal när tiden går ut, vinner!",
       "keyboard": "Tangentbord",
       "mineral_hotspot": "Hotspot för mineraler",
       "nintendo_controller": "Nintendo-kontroll",
@@ -57,31 +57,31 @@
       "developers": "Utvecklare",
       "marketing": "Marknadsföring",
       "music": "Musik",
-      "special_thanks": "Särskilt tack",
-      "title": "Krediter"
+      "special_thanks": "Särskilda tack",
+      "title": "Medverkande"
     },
     "game": {
       "bank": "Bank",
-      "collect_minerals_to_deposit": "Samla mineraler för att deponera.",
-      "defeat": "Nederlag",
-      "depositing": "Insättning...",
+      "collect_minerals_to_deposit": "Samla mineraler för att sätta in.",
+      "defeat": "Förlust",
+      "depositing": "Sätter in ...",
       "drill_rocket_launcher_picked_up": "Raketborr!",
       "hotspot_spawned": "En hotspot har skapats!",
-      "inventory": "Inventarieförteckning",
-      "loading": "Laddar...",
-      "mineral_magnet_picked_up": "Mineral magnet plockas upp!",
+      "inventory": "I väskan",
+      "loading": "Laddar ...",
+      "mineral_magnet_picked_up": "Mineralmagnet upplockad!",
       "minerals": "Mineraler",
-      "nuclear_bomb_picked_up": "Kärnvapenbomb upphämtad!",
+      "nuclear_bomb_picked_up": "Kärnvapenbomb upplockad!",
       "protocol": "Protokoll",
-      "respawning_in": "Omstart i",
-      "station_contested": "Insättningsstation ifrågasatt!",
+      "respawning_in": "Återuppstår om",
+      "station_contested": "Fiender vid insättningsstationen!",
       "tips": {
-        "deposit_stations": "Deponeringsstationer används för att lagra alla mineraler som samlas in av mullvadar!",
+        "deposit_stations": "Insättningsstationer används för att lagra alla mineraler som samlas in av mullvadar!",
         "global_warming": "På grund av den globala uppvärmningen kan instabila mineralfyndigheter explodera och generera en bubbla av mineraler med hög densitet!",
         "moles_competitive": "På grund av mullvadens tävlingsinriktade natur har de svårt att dela med sig till andra!",
         "moles_digging": "Mullvadar kan gräva upp till 18 meter på en timme!",
         "moles_insectivores": "Mullvadar är insektsätare och äter 70-100% av sin vikt i maskar, larver och insekter varje dag!",
-        "moles_miners": "Med en gripklo och ett par dynamiter blir mullvadar till livsfarliga gruvarbetare!",
+        "moles_miners": "Med en änterhake och ett par dynamiter blir mullvadar till livsfarliga gruvarbetare!",
         "moles_mystery": "Mullvadars längtan efter mineraler har alltid varit ett av världens största mysterier!",
         "moles_pets": "Även om mullvadar ser bedårande ut bör de tyvärr inte hållas som husdjur!",
         "moles_stress": "Mullvadar är stresskänsliga djur, vilket är anledningen till att mineringarna görs med korta intervall!",
@@ -89,7 +89,7 @@
         "power_ups": "Power-ups som ger mullvadarna olika boostar finns under jorden i geoder!"
       },
       "victory": "Seger",
-      "waiting_for_players": "Väntar på spelare...",
+      "waiting_for_players": "Väntar på spelare ...",
       "you_are_dead": "Du är död!"
     },
     "lobby": {
@@ -101,33 +101,33 @@
       "creation_title": "Skapa lobby",
       "custom": "Anpassad",
       "default": "Standard",
-      "ffa_8p": "Gratis för alla (8 spelare)",
+      "ffa_8p": "Alla mot alla (8 spelare)",
       "filter_title": "Lobbyfilter",
       "full": "Full",
       "in_match": "I matchen",
       "invite": "Inbjudan",
       "join": "Gå med",
-      "kick": "Spark",
+      "kick": "Sparka",
       "list_title": "Lobbylista",
       "name_prefix": "Mullvad",
-      "open": "Öppna",
+      "open": "Öppen",
       "players": "Spelare",
       "private": "Privat",
       "ready": "Redo",
       "search_name": "Sök namn",
-      "show_custom": "Visa anpassad",
-      "show_open": "Visa endast öppet",
+      "show_custom": "Visa anpassade",
+      "show_open": "Visa endast öppna",
       "status": "Status",
       "teams_2v2v2v2": "Lag (2v2v2v2v2v2)",
       "unready": "Inte redo"
     },
     "main_menu": {
-      "contributers": "Krediter",
-      "multiplayer": "Multiplayer",
+      "contributers": "Medverkande",
+      "multiplayer": "Flerspelarläge",
       "options": "Alternativ",
       "play": "Spela",
-      "singleplayer": "En spelare",
-      "title": "Mineralisk galenskap"
+      "singleplayer": "Enspelarläge",
+      "title": "Mineral Madness"
     },
     "pause": {
       "how_to_play": "Hur man spelar",
@@ -143,7 +143,7 @@
         "title": "Snabbspel"
       },
       "sandbox": {
-        "description": "Gå in ensam i sandlåde-läget och utforska i din egen takt",
+        "description": "Gå in ensam i sandlådeläget och utforska i din egen takt",
         "title": "Sandlådeläge"
       },
       "title": "Spelläge"
@@ -153,26 +153,26 @@
       "scoreboard": {
         "defeats": "Dödsfall",
         "eliminations": "Elimineringar",
-        "inventory": "Inventarieförteckning",
+        "inventory": "I väskan",
         "score": "Poäng"
       },
       "title": "Resultattavla"
     },
     "quickplay": {
-      "auto_requeue": "Automatisk återkö",
+      "auto_requeue": "Auto återkö",
       "expected_time": "Beräknad väntetid:",
-      "find_match": "Hitta matchning",
+      "find_match": "Hitta match",
       "game_modes": {
         "armageddon": {
           "description": "Lag (4v4)",
           "title": "Armageddon"
         },
         "brawl": {
-          "description": "Gratis för alla (4 spelare)",
+          "description": "Alla mot alla (4 spelare)",
           "title": "Slagsmål"
         },
         "mayhem": {
-          "description": "Gratis för alla (8 spelare)",
+          "description": "Alla mot alla (8 spelare)",
           "title": "Förödelse"
         },
         "war": {
@@ -180,7 +180,7 @@
           "title": "Totalt krig"
         }
       },
-      "searching": "Söker...",
+      "searching": "Söker ...",
       "stop_searching": "Sluta söka",
       "time": "Tid:",
       "title": "Snabbspel"
@@ -189,14 +189,14 @@
       "audio": "Ljud",
       "basic": "Grundläggande",
       "benchmark": "Riktmärke",
-      "borderless_fullscreen": "Fullskärm utan gränser",
-      "controller_sensitivity": "Styrenhetens känslighet",
+      "borderless_fullscreen": "Fullskärm utan border",
+      "controller_sensitivity": "Kontrollerspakkänslighet",
       "controls": "Kontroller",
       "customize_controls": "Anpassa kontrollerna",
-      "display_mode": "Visningsläge",
+      "display_mode": "Fönsterläge",
       "effects_volume": "Effektvolym",
       "fullscreen": "Helskärm",
-      "master_volume": "Master-volym",
+      "master_volume": "Huvudvolym",
       "moss_quality": "Mossans kvalitet",
       "mouse_sensitivity": "Musens känslighet",
       "music_volume": "Musikvolym",
@@ -206,7 +206,7 @@
       "windowed": "Fönster"
     },
     "start": {
-      "connection_lost": "Förbindelsen bruten",
+      "connection_lost": "Uppkopplingen bröts",
       "error": "Fel",
       "feedback_prompt": "Vill du ge oss feedback?",
       "how_to_play": "Hur man spelar",
@@ -222,13 +222,13 @@
           "throw_desc": "Kastar explosiv bomb som exploderar efter en kort fördröjning."
         },
         "grapple": {
-          "dash": "Dash",
+          "dash": "Dasha",
           "dash_desc": "Gör en snabb språngmarsch i din rörelseriktning.",
-          "hook": "Grapple",
+          "hook": "Grappla",
           "hook_desc": "Skjuter ut griparmen och drar till ansluten terräng."
         },
         "pickaxe": {
-          "swing": "Swing",
+          "swing": "Swinga",
           "swing_desc": "Närstridsvapen på nära håll.",
           "throw": "Kasta",
           "throw_desc": "Kasta hackan som en bumerang för att träffa avlägsna mål."
@@ -238,27 +238,27 @@
         "drill": "Primitiva verktyg har sina fördelar, men när den industriella tidsåldern kom till sin rätt. Varför inte använda en borr? Den kommer med överlägsen grävkraft men är obetydlig i en duell.",
         "dynamite": "Alla sprängämnens moder! Den allra första att pryda en mullvads hand. Med dess kraft föddes en ny överlägsen art. Använd den för att dominera alla som står i din väg.",
         "grapple": "För dem som tycker att deras armar är för korta. Det är inte ditt fel, det är dina förfäders. Men med dessa behöver det inte vara så. Ta tag och dra dig dit ditt hjärta önskar. Var fri som en Larry!",
-        "jetpack": "Någon tyckte att raketer var riktigt coola och kom på idén att klistra den på sig själv. Vi har inte sett honom sedan dess, men han hade några extra liggande. Kul? Ja! Säkert? Kanske det.",
+        "jetpack": "Någon tyckte att raketer var riktigt coola och kom på idén att tejpa fast dem på ryggen. Vi har inte sett honom sedan dess ... men han hade några extra. Kul? Ja! Säkert? Kanske det.",
         "magnetic": "Det finns några mullvadar som vågar gå ifrån sprängämnen och pyssla med krafter bortom mullvadssamhället. De kallar det magnetism och det är meningen att det ska dra till sig alla mineraler i närheten. Detta är blasfemi och ska inte användas under några omständigheter.",
-        "pickaxe": "En mullvads bästa vän. Mullvadar måste lära sig hantera hackan när de är mer-pups, innan de skickas till gruvorna.",
+        "pickaxe": "En mullvads bästa vän. Mullvadar måste lära sig att hantera hackan redan som små valpar innan de skickas till gruvorna.",
         "rocket": "Vid vissa tillfällen behöver du verkligen ditt personliga utrymme, men du vill ändå inte missa att interagera med dina favoritmullvadar. Avfyra dessa färgglada kärleksförklaringar och de kommer aldrig att glömma dig.",
         "shovel": "Vissa mullvadar tycker helt enkelt att hackan är fel verktyg för jobbet eftersom det mest logiska verktyget att använda när man gräver naturligtvis är en spade. Perfekt för att slå mullvadar i huvudet med också."
       },
       "drill": "Borra",
       "dynamite": "Dynamit",
-      "grapple": "Gripklo",
+      "grapple": "Änterhake",
       "jetpack": "Jetpack",
       "magnetic": "Magnetisk",
-      "pickaxe": "Pickaxe",
+      "pickaxe": "Hacka",
       "rocket": "Raket",
       "shovel": "Spade",
       "stats": {
         "arc": "Båge",
-        "damage": "Skador",
+        "damage": "Skada",
         "detonation": "Detonation",
         "explosive": "Explosiv",
-        "homing": "Homing",
-        "impact": "Påverkan",
+        "homing": "Målsökande",
+        "impact": "Träff",
         "magnetic": "Magnetisk",
         "movement": "Rörelse",
         "timer": "Timer",
@@ -268,21 +268,21 @@
     "tutorial": {
       "objective": {
         "deposit_minerals": "Sätt in dina mineraler i insättningsstationen.",
-        "mine_minerals": "Bryt mineraler med hjälp av Pickaxe.",
+        "mine_minerals": "Bryt mineraler med hjälp av Hackan.",
         "pick_up_shards": "Plocka upp skärvor från krossade mineraler.",
-        "switch_to_bomb": "Växla till att bomba med:",
-        "use_grappling_hook": "Använd din grapplingkrok:",
+        "switch_to_bomb": "Växla till att bomb med:",
+        "use_grappling_hook": "Använd din änterhake:",
         "use_scanner": "Använd din scanner:"
       },
       "play_tutorial": "Spela tutorialen",
       "task": {
-        "deposit_minerals": "Mineraler i fyndigheten",
-        "mine_minerals": "Minera mineraler",
+        "deposit_minerals": "Sätt in mineraler",
+        "mine_minerals": "Hacka mineraler",
         "pick_up_shards": "Plocka upp skärvor",
-        "use_grappling_hook": "Använd grapplingkrok",
+        "use_grappling_hook": "Använd änterhake",
         "use_scanner": "Använd skanner"
       },
-      "title": "Handledning:"
+      "title": "Tutorial:"
     }
   }
 }
