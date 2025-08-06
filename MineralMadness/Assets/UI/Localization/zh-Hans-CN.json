@@ -1,0 +1,288 @@
+{
+  "ui": {
+    "bag": "袋子",
+    "benchmark": {
+      "run_again": "再跑一次",
+      "show_graph": "显示图表",
+      "table_header": "平均 1% 低"
+    },
+    "common": {
+      "all": "全部",
+      "back": "返回",
+      "basic": "基本",
+      "cancel": "取消",
+      "confirm": "确认",
+      "continue": "继续",
+      "deposit": "存款",
+      "description": "说明",
+      "disabled": "残疾",
+      "enabled": "已启用",
+      "exit": "退出",
+      "game_mode": "游戏模式",
+      "game_modes": "游戏模式",
+      "high": "高",
+      "loading": "正在加载...",
+      "low": "低",
+      "medium": "中型",
+      "name": "名称",
+      "next": "下一页",
+      "no": "没有",
+      "none": "无",
+      "off": "关闭",
+      "ok": "好的",
+      "play": "播放",
+      "players": "球员",
+      "reset": "重置",
+      "settings": "设置",
+      "status": "现状",
+      "title": "标题",
+      "windowed": "窗口式",
+      "yes": "是"
+    },
+    "controls": {
+      "actions": "行动",
+      "controls": "控制装置",
+      "deposit_station": "存款站",
+      "how_to_play": "如何玩",
+      "instructions": "使用镐和炸弹摧毁和收集矿物。\n\n为了方便您在洞穴中穿梭，承包商为您提供了抓钩和地形扫描仪，因为他们坚信效率的重要性。\n\n为了保证矿石的安全，请将它们存放在地图上的各种推车中。其他鼹鼠的手臂很短，够不到里面。\n\n如果遇到其他鼹鼠，尽量用炸弹把它们炸死，让它们扔掉矿石。您还可以近距离使用镐。\n\n留意电源。它们散布在整个关卡中，包含一些非常有用的升级。\n\n在时间耗尽时，第一个存入足够矿石的鼹鼠或矿石数量最多的鼹鼠获胜！",
+      "keyboard": "键盘",
+      "mineral_hotspot": "矿产热点",
+      "nintendo_controller": "任天堂控制器",
+      "playstation_controller": "游戏机控制器",
+      "scanner_icons": "扫描仪图标",
+      "xbox_controller": "Xbox 控制器"
+    },
+    "credits": {
+      "audio": "音频",
+      "developers": "开发人员",
+      "marketing": "市场营销",
+      "music": "音乐",
+      "special_thanks": "特别感谢",
+      "title": "荣誉"
+    },
+    "game": {
+      "bank": "银行",
+      "collect_minerals_to_deposit": "收集矿石，以便存放。",
+      "defeat": "失败",
+      "depositing": "存款...",
+      "drill_rocket_launcher_picked_up": "火箭演习",
+      "hotspot_spawned": "一个热点诞生了！",
+      "inventory": "库存",
+      "loading": "正在加载...",
+      "mineral_magnet_picked_up": "捡起矿物磁铁",
+      "minerals": "矿物",
+      "nuclear_bomb_picked_up": "捡到核弹",
+      "protocol": "规程",
+      "respawning_in": "在",
+      "station_contested": "存款站有争议！",
+      "tips": {
+        "deposit_stations": "储藏站用于储存鼹鼠收集的所有矿物！",
+        "global_warming": "由于全球变暖，不稳定的矿藏可能会爆炸，产生高密度的矿物气泡！",
+        "moles_competitive": "由于鼹鼠争强好胜的天性，他们很难与他人分享！",
+        "moles_digging": "鼹鼠一小时能挖 18 英尺！",
+        "moles_insectivores": "鼹鼠是食虫动物，每天要吃掉体重 70%-100% 的蠕虫、蛴螬和昆虫！",
+        "moles_miners": "有了抓钩和几个炸药，鼹鼠就成了致命的矿工！",
+        "moles_mystery": "鼹鼠对矿物的渴望一直是世界上最大的谜团之一！",
+        "moles_pets": "遗憾的是，虽然鼹鼠外表可爱，但却不能作为宠物饲养！",
+        "moles_stress": "鼹鼠是一种对压力很敏感的动物，这也是为什么要在短时间内进行开采的原因！",
+        "moles_underground": "在地下深处，鼹鼠主要以敌人的血、汗和泪为生！",
+        "power_ups": "鼹鼠们可以在地下的地洞中找到能给鼹鼠带来各种提升的强力道具！"
+      },
+      "victory": "胜利",
+      "waiting_for_players": "等待球员...",
+      "you_are_dead": "你已经死了"
+    },
+    "lobby": {
+      "add_bot": "添加机器人",
+      "column_game_mode": "游戏模式",
+      "column_players": "球员",
+      "column_status": "现状",
+      "create": "创建",
+      "creation_title": "创建大厅",
+      "custom": "定制",
+      "default": "默认值",
+      "ffa_8p": "全民免费（8 人）",
+      "filter_title": "大厅过滤器",
+      "full": "全部",
+      "in_match": "在比赛中",
+      "invite": "邀请",
+      "join": "加入我们",
+      "kick": "踢球",
+      "list_title": "大厅名单",
+      "name_prefix": "鼹鼠",
+      "open": "开放",
+      "players": "球员",
+      "private": "私人",
+      "ready": "准备就绪",
+      "search_name": "搜索名称",
+      "show_custom": "查看自定义",
+      "show_open": "只开放演出",
+      "status": "现状",
+      "teams_2v2v2v2": "团队（2V2V2V2V2V2）",
+      "unready": "未就绪"
+    },
+    "main_menu": {
+      "contributers": "荣誉",
+      "multiplayer": "多人游戏",
+      "options": "选项",
+      "play": "播放",
+      "singleplayer": "单人游戏",
+      "title": "疯狂矿物"
+    },
+    "pause": {
+      "how_to_play": "如何玩",
+      "leave": "离开"
+    },
+    "play_mode": {
+      "lobby_list": {
+        "description": "加入或创建具有自定义设置的比赛，尽情玩耍",
+        "title": "大厅名单"
+      },
+      "quickplay": {
+        "description": "快速加入比赛并使用默认比赛设置进行比赛",
+        "title": "快速播放"
+      },
+      "sandbox": {
+        "description": "独自进入沙盒模式，按自己的节奏进行探索",
+        "title": "沙盒模式"
+      },
+      "title": "游戏模式"
+    },
+    "position": "职位",
+    "post_match": {
+      "scoreboard": {
+        "defeats": "死亡人数",
+        "eliminations": "消除",
+        "inventory": "库存",
+        "score": "得分"
+      },
+      "title": "记分牌"
+    },
+    "quickplay": {
+      "auto_requeue": "自动请求",
+      "expected_time": "预计等待时间：",
+      "find_match": "查找匹配",
+      "game_modes": {
+        "armageddon": {
+          "description": "团队（4V4）",
+          "title": "世界末日"
+        },
+        "brawl": {
+          "description": "全部免费（4 名玩家）",
+          "title": "争吵"
+        },
+        "mayhem": {
+          "description": "全民免费（8 人）",
+          "title": "混乱"
+        },
+        "war": {
+          "description": "团队（2v2v2v2）",
+          "title": "全面战争"
+        }
+      },
+      "searching": "搜索...",
+      "stop_searching": "停止搜索",
+      "time": "时间",
+      "title": "快速播放"
+    },
+    "settings": {
+      "audio": "音频",
+      "basic": "基本",
+      "benchmark": "基准",
+      "borderless_fullscreen": "无边框全屏",
+      "controller_sensitivity": "控制器灵敏度",
+      "controls": "控制装置",
+      "customize_controls": "自定义控件",
+      "display_mode": "显示模式",
+      "effects_volume": "效果音量",
+      "fullscreen": "全屏",
+      "master_volume": "主音量",
+      "moss_quality": "苔藓质量",
+      "mouse_sensitivity": "小鼠灵敏度",
+      "music_volume": "音乐音量",
+      "resolution": "屏幕分辨率",
+      "vibration": "振动",
+      "video": "视频",
+      "windowed": "窗口式"
+    },
+    "start": {
+      "connection_lost": "连接丢失",
+      "error": "错误",
+      "feedback_prompt": "您想给我们反馈意见吗？",
+      "how_to_play": "如何玩",
+      "play": "播放",
+      "tutorial_prompt": "您想玩教程吗？"
+    },
+    "tools": {
+      "controls": {
+        "dynamite": {
+          "detonate": "引爆",
+          "detonate_desc": "引爆所有投掷的炸弹。",
+          "throw": "投掷",
+          "throw_desc": "投掷爆炸性炸弹，短暂延迟后爆炸。"
+        },
+        "grapple": {
+          "dash": "短跑",
+          "dash_desc": "向你的移动方向快速冲刺。",
+          "hook": "抓斗",
+          "hook_desc": "弹出抓斗臂，拉向附着地形。"
+        },
+        "pickaxe": {
+          "swing": "摇摆",
+          "swing_desc": "近距离近战武器。",
+          "throw": "投掷",
+          "throw_desc": "将镐像回旋镖一样扔出去，击中远处的目标。"
+        }
+      },
+      "descriptions": {
+        "drill": "原始工具有它的好处，但当工业时代到来时。为什么不用钻头呢？它具有超强的挖掘能力，但在决斗中却显得微不足道。",
+        "dynamite": "炸药之母鼹鼠手中的第一颗炸弹凭借它的威力，一个新的高级物种诞生了用它来统治任何阻碍你的人。",
+        "grapple": "对于那些认为自己胳膊太短的人来说。这不是你的错，是你祖先的错。但有了这些，就不必这样了。抓住并拉动自己，随心所欲。像拉里一样自由！",
+        "jetpack": "有人觉得火箭很酷，就想出了把它粘在自己身上的主意。后来我们就没再见过他了，不过他还有些多余的东西。好玩吗？安全吗？也许吧。",
+        "magnetic": "有一些鼹鼠敢于远离炸药，并在鼹鼠社会之外捣鼓一些力量。他们称其为磁力，并认为它能将所有矿物吸到近处。这是亵渎神明的行为，在任何情况下都不得使用。",
+        "pickaxe": "鼹鼠最好的朋友鼹鼠在被送往矿场之前，必须掌握锄头的使用方法。",
+        "rocket": "在某些场合，你确实需要个人空间，但你仍然不想错过与你最喜欢的鼹鼠互动。发射这些色彩斑斓的示爱弹吧，它们将永远不会忘记你。",
+        "shovel": "有些鼹鼠认为镐是错误的工具，因为挖掘时最合理的工具当然是铲子。这也是敲打鼹鼠头部的好帮手。"
+      },
+      "drill": "钻孔",
+      "dynamite": "炸药",
+      "grapple": "抓钩",
+      "jetpack": "喷气背包",
+      "magnetic": "磁性",
+      "pickaxe": "镐",
+      "rocket": "火箭",
+      "shovel": "铲子",
+      "stats": {
+        "arc": "弧形",
+        "damage": "损坏",
+        "detonation": "引爆",
+        "explosive": "爆炸性",
+        "homing": "归宿",
+        "impact": "影响",
+        "magnetic": "磁性",
+        "movement": "运动",
+        "timer": "计时器",
+        "type": "类型"
+      }
+    },
+    "tutorial": {
+      "objective": {
+        "deposit_minerals": "将您的矿石存入存款站。",
+        "mine_minerals": "使用镐开采矿物。",
+        "pick_up_shards": "从破碎的矿物中拾取碎片。",
+        "switch_to_bomb": "切换到炸弹：",
+        "use_grappling_hook": "使用抓钩",
+        "use_scanner": "使用扫描仪"
+      },
+      "play_tutorial": "播放教程",
+      "task": {
+        "deposit_minerals": "矿床矿物",
+        "mine_minerals": "开采矿物",
+        "pick_up_shards": "拾取碎片",
+        "use_grappling_hook": "使用抓钩",
+        "use_scanner": "使用扫描仪"
+      },
+      "title": "教程："
+    }
+  }
+}

@@ -383,3 +383,4 @@ FodyWeavers.xsd
 !x64/Release/PhysXPvdSDK_static_64.pdb
 /MineralMadness/Source/Shaders/cso/*
 
+/MineralMadness/lost_keys.txt

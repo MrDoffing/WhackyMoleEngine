@@ -8,12 +8,21 @@
 #include "steam_api.h"
 #include <iostream>
 #include "ErrorLogger.h"
+#include <chrono>
+#include <iomanip>
+#include <filesystem>
 
 std::unordered_map<std::string, std::unordered_map<std::string, std::string>> Localization::m_translations;
 std::string Localization::m_currentLanguage = "sv";
 
 void Localization::initialize() {
     m_languageFilePath = "Assets/UI/Localization/en.json";
+    
+    // Clear the lost keys file at startup
+    std::ofstream clearFile("lost_keys.txt", std::ios::trunc);
+    if (clearFile.is_open()) {
+        clearFile.close();
+    }
     
     // Try to get language from Steam if available
     if (SteamAPI_Init() && SteamApps()) {       
@@ -22,12 +31,12 @@ void Localization::initialize() {
             // Map Steam language codes to our language codes
             std::string langCode = steamLanguage;
             if (langCode == "english") langCode = "en";
-            else if (langCode == "german") langCode = "de";
-            else if (langCode == "french") langCode = "fr";
+            else if (langCode == "german") langCode = "de-DE";
+            else if (langCode == "french") langCode = "fr-FR";
             else if (langCode == "italian") langCode = "it";
             else if (langCode == "koreana") langCode = "ko";
-            else if (langCode == "spanish") langCode = "es";
-            else if (langCode == "schinese") langCode = "zh-cn";
+            else if (langCode == "spanish") langCode = "es-ES";
+            else if (langCode == "schinese") langCode = "zh-Hans-CN";
             else if (langCode == "tchinese") langCode = "zh-tw";
             else if (langCode == "russian") langCode = "ru";
             else if (langCode == "thai") langCode = "th";
@@ -38,7 +47,7 @@ void Localization::initialize() {
             else if (langCode == "dutch") langCode = "nl";
             else if (langCode == "finnish") langCode = "fi";
             else if (langCode == "norwegian") langCode = "no";
-            else if (langCode == "swedish") langCode = "sv";
+            else if (langCode == "swedish") langCode = "sv-SE";
             else if (langCode == "hungarian") langCode = "hu";
             else if (langCode == "czech") langCode = "cs";
             else if (langCode == "romanian") langCode = "ro";
@@ -103,6 +112,9 @@ std::wstring Localization::getWString(const std::wstring& key) {
         }
         else {
             ErrorLogger::logWarning("Translation not found for key: " + keyStr + " in language: " + m_currentLanguage);
+#ifdef _DEBUG
+            logMissingKey(keyStr, m_currentLanguage);
+#endif
         }
     }
     else {
@@ -137,4 +149,28 @@ std::string Localization::convertToString(const std::wstring& wstr) {
     std::string strTo(size_needed, 0);
     WideCharToMultiByte(CP_UTF8, 0, &wstr[0], (int)wstr.size(), &strTo[0], size_needed, NULL, NULL);
     return strTo;
+}
+
+void Localization::logMissingKey(const std::string& key, const std::string& language) {
+    const std::string filename = "lost_keys.txt";
+    
+    // Check if key already exists in the file
+    std::ifstream checkFile(filename);
+    if (checkFile.is_open()) {
+        std::string line;
+        while (std::getline(checkFile, line)) {
+            if (line == key) {
+                checkFile.close();
+                return; // Key already exists, don't add it again
+            }
+        }
+        checkFile.close();
+    }
+    
+    // Open file in append mode and add the key
+    std::ofstream file(filename, std::ios::app);
+    if (file.is_open()) {
+        file << key << std::endl;
+        file.close();
+    }
 }

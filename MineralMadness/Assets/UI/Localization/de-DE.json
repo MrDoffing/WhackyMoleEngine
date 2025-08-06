@@ -1,0 +1,288 @@
+{
+  "ui": {
+    "bag": "Tasche",
+    "benchmark": {
+      "run_again": "Wieder laufen",
+      "show_graph": "Grafik anzeigen",
+      "table_header": "Durchschnittlich 1% niedrig"
+    },
+    "common": {
+      "all": "Alle",
+      "back": "Zurück",
+      "basic": "Grundlegend",
+      "cancel": "Abbrechen",
+      "confirm": "Bestätigen Sie",
+      "continue": "Weiter",
+      "deposit": "Einzahlung",
+      "description": "Beschreibung",
+      "disabled": "Behinderte",
+      "enabled": "Aktiviert",
+      "exit": "Ausfahrt",
+      "game_mode": "Spiel-Modus",
+      "game_modes": "Spiel-Modi",
+      "high": "Hoch",
+      "loading": "Laden...",
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "name": "Name",
+      "next": "Weiter",
+      "no": "Nein",
+      "none": "Keine",
+      "off": "Aus",
+      "ok": "Ok",
+      "play": "Spielen",
+      "players": "Spieler",
+      "reset": "Zurücksetzen",
+      "settings": "Einstellungen",
+      "status": "Status",
+      "title": "Titel",
+      "windowed": "Mit Fenster",
+      "yes": "Ja"
+    },
+    "controls": {
+      "actions": "Aktionen",
+      "controls": "Kontrolliert",
+      "deposit_station": "Ablagestation",
+      "how_to_play": "Wie man spielt",
+      "instructions": "Benutze deine Spitzhacke und Bomben, um Mineralien zu zerstören und zu sammeln.\n\nUm sich in den Höhlen leichter zurechtzufinden, hat Ihr Auftraggeber Ihnen einen Enterhaken und einen Geländescanner zur Verfügung gestellt, da er sehr auf Effizienz setzt.\n\nUm Ihre Mineralien sicher aufzubewahren, lagern Sie sie in einem der verschiedenen Karren, die auf der Karte verteilt sind. Die anderen Maulwürfe haben kurze Arme und werden nicht in der Lage sein, in den Wagen zu greifen.\n\nWenn du einem anderen Maulwurf begegnest, versuche, ihn mit deinen Bomben auszuschalten, damit er seine Mineralien fallen lässt. Du kannst auch deine Spitzhacke aus der Nähe benutzen.\n\nHalten Sie Ausschau nach Powerups. Sie sind im ganzen Level verstreut und enthalten einige sehr nützliche Upgrades.\n\nDer erste Maulwurf, der genügend Mineralien einlagert, oder derjenige mit der höchsten Mineralienzahl, wenn die Zeit abläuft, gewinnt!",
+      "keyboard": "Tastatur",
+      "mineral_hotspot": "Mineralien-Hotspot",
+      "nintendo_controller": "Nintendo-Controller",
+      "playstation_controller": "Playstation-Controller",
+      "scanner_icons": "Scanner-Symbole",
+      "xbox_controller": "Xbox-Controller"
+    },
+    "credits": {
+      "audio": "Audio",
+      "developers": "Entwickler",
+      "marketing": "Marketing",
+      "music": "Musik",
+      "special_thanks": "Besonderer Dank",
+      "title": "Kredite"
+    },
+    "game": {
+      "bank": "Bank",
+      "collect_minerals_to_deposit": "Sammeln Sie Mineralien, um sie abzulagern.",
+      "defeat": "Besiegen Sie",
+      "depositing": "Einzahlung...",
+      "drill_rocket_launcher_picked_up": "Raketenbohrer!",
+      "hotspot_spawned": "Ein Hotspot hat sich gebildet!",
+      "inventory": "Bestandsaufnahme",
+      "loading": "Laden...",
+      "mineral_magnet_picked_up": "Mineralienmagnet aufgefangen!",
+      "minerals": "Mineralien",
+      "nuclear_bomb_picked_up": "Atombombe abgeholt!",
+      "protocol": "Protokoll",
+      "respawning_in": "Wiedererscheinen in",
+      "station_contested": "Einzahlungsstation angefochten!",
+      "tips": {
+        "deposit_stations": "Depotstationen dienen der Lagerung aller von Maulwürfen gesammelten Mineralien!",
+        "global_warming": "Aufgrund der globalen Erwärmung können instabile Mineralvorkommen explodieren und eine Blase aus Mineralien mit hoher Dichte erzeugen!",
+        "moles_competitive": "Da Maulwürfe sehr wettbewerbsorientiert sind, fällt es ihnen schwer, mit anderen zu teilen!",
+        "moles_digging": "Maulwürfe können in einer Stunde bis zu 18 Meter tief graben!",
+        "moles_insectivores": "Maulwürfe sind Insektenfresser und fressen täglich 70-100% ihres Gewichts an Würmern, Larven und Insekten!",
+        "moles_miners": "Mit einem Enterhaken und ein paar Dynamitstangen werden Maulwürfe zu tödlichen Minenarbeitern!",
+        "moles_mystery": "Der Wunsch der Maulwürfe nach Mineralien war schon immer eines der größten Rätsel der Welt!",
+        "moles_pets": "Leider sollten Maulwürfe, so liebenswert sie auch aussehen, nicht als Haustiere gehalten werden!",
+        "moles_stress": "Maulwürfe sind stressempfindliche Tiere, weshalb die Minensuche in kurzen Abständen durchgeführt wird!",
+        "moles_underground": "Tief unter der Erde leben Maulwürfe hauptsächlich von Blut, Schweiß und Tränen ihrer Feinde!",
+        "power_ups": "Power-Ups, die den Maulwürfen verschiedene Vorteile verschaffen, finden sich unter der Erde in Geoden!"
+      },
+      "victory": "Sieg",
+      "waiting_for_players": "Warten auf Spieler...",
+      "you_are_dead": "Du bist tot!"
+    },
+    "lobby": {
+      "add_bot": "Bot hinzufügen",
+      "column_game_mode": "Spiel-Modus",
+      "column_players": "Spieler",
+      "column_status": "Status",
+      "create": "erstellen.",
+      "creation_title": "Lobby erstellen",
+      "custom": "Benutzerdefiniert",
+      "default": "Standard",
+      "ffa_8p": "Frei für alle (8 Spieler)",
+      "filter_title": "Lobby-Filter",
+      "full": "Vollständig",
+      "in_match": "Im Spiel",
+      "invite": "Einladen",
+      "join": "Beitreten",
+      "kick": "Kick",
+      "list_title": "Lobby-Liste",
+      "name_prefix": "Maulwurf",
+      "open": "Öffnen Sie",
+      "players": "Spieler",
+      "private": "Privat",
+      "ready": "Bereit",
+      "search_name": "Name suchen",
+      "show_custom": "Benutzerdefinierte Ansicht",
+      "show_open": "Nur anzeigen offen",
+      "status": "Status",
+      "teams_2v2v2v2": "Mannschaften (2v2v2v2v2)",
+      "unready": "Nicht bereit"
+    },
+    "main_menu": {
+      "contributers": "Kredite",
+      "multiplayer": "Multiplayer",
+      "options": "Optionen",
+      "play": "Spielen",
+      "singleplayer": "Einzelspieler",
+      "title": "Mineralien-Wahnsinn"
+    },
+    "pause": {
+      "how_to_play": "Wie man spielt",
+      "leave": "Verlassen Sie"
+    },
+    "play_mode": {
+      "lobby_list": {
+        "description": "Nehmen Sie an Spielen teil oder erstellen Sie Spiele mit eigenen Einstellungen und spielen Sie nach Herzenslust",
+        "title": "Lobby-Liste"
+      },
+      "quickplay": {
+        "description": "Schnell einem Spiel beitreten und mit den Standardeinstellungen spielen",
+        "title": "Schnelles Spiel"
+      },
+      "sandbox": {
+        "description": "Geh allein in den Sandkastenmodus und erkunde ihn in deinem eigenen Tempo",
+        "title": "Sandkasten-Modus"
+      },
+      "title": "Spiel-Modus"
+    },
+    "position": "Position",
+    "post_match": {
+      "scoreboard": {
+        "defeats": "Todesfälle",
+        "eliminations": "Eliminierungen",
+        "inventory": "Bestandsaufnahme",
+        "score": "Ergebnis"
+      },
+      "title": "Anzeiger"
+    },
+    "quickplay": {
+      "auto_requeue": "Automatische Abfrage",
+      "expected_time": "Geschätzte Wartezeit:",
+      "find_match": "Übereinstimmung finden",
+      "game_modes": {
+        "armageddon": {
+          "description": "Mannschaften (4v4)",
+          "title": "Armageddon"
+        },
+        "brawl": {
+          "description": "Frei für alle (4 Spieler)",
+          "title": "Schlägerei"
+        },
+        "mayhem": {
+          "description": "Frei für alle (8 Spieler)",
+          "title": "Mayhem"
+        },
+        "war": {
+          "description": "Mannschaften (2v2v2v2)",
+          "title": "Totaler Krieg"
+        }
+      },
+      "searching": "Ich suche...",
+      "stop_searching": "Suche beenden",
+      "time": "Zeit:",
+      "title": "Quickplay"
+    },
+    "settings": {
+      "audio": "Audio",
+      "basic": "Grundlegend",
+      "benchmark": "Benchmark",
+      "borderless_fullscreen": "Randloser Vollbildschirm",
+      "controller_sensitivity": "Empfindlichkeit des Controllers",
+      "controls": "Kontrolliert",
+      "customize_controls": "Anpassen von Steuerelementen",
+      "display_mode": "Anzeigemodus",
+      "effects_volume": "Effekt-Volumen",
+      "fullscreen": "Vollbild",
+      "master_volume": "Master-Lautstärke",
+      "moss_quality": "Qualität von Moos",
+      "mouse_sensitivity": "Empfindlichkeit der Maus",
+      "music_volume": "Lautstärke der Musik",
+      "resolution": "Bildschirmauflösung",
+      "vibration": "Vibration",
+      "video": "Video",
+      "windowed": "Mit Fenster"
+    },
+    "start": {
+      "connection_lost": "Verbindung verloren",
+      "error": "Fehler",
+      "feedback_prompt": "Möchten Sie uns ein Feedback geben?",
+      "how_to_play": "Wie man spielt",
+      "play": "Spielen",
+      "tutorial_prompt": "Möchten Sie das Lernprogramm spielen?"
+    },
+    "tools": {
+      "controls": {
+        "dynamite": {
+          "detonate": "Detonieren",
+          "detonate_desc": "Lässt alle geworfenen Bomben detonieren.",
+          "throw": "Werfen",
+          "throw_desc": "Wirf eine explosive Bombe, die nach einer kurzen Verzögerung explodiert."
+        },
+        "grapple": {
+          "dash": "Gedankenstrich",
+          "dash_desc": "Führe einen schnellen Sprint in deine Bewegungsrichtung aus.",
+          "hook": "Enterhaken",
+          "hook_desc": "Wirft den Greifarm aus und zieht ihn zum befestigten Terrain."
+        },
+        "pickaxe": {
+          "swing": "Schaukel",
+          "swing_desc": "Nahkampfwaffe für den Nahkampf.",
+          "throw": "Werfen",
+          "throw_desc": "Werfen Sie die Spitzhacke wie einen Bumerang, um weit entfernte Ziele zu treffen."
+        }
+      },
+      "descriptions": {
+        "drill": "Primitive Werkzeuge haben ihre Vorteile, aber als das Industriezeitalter Einzug hielt. Warum nicht einen Bohrer benutzen? Er verfügt über eine überlegene Grabungskraft, ist aber im Zweikampf winzig.",
+        "dynamite": "Die Mutter aller Sprengstoffe! Die allererste, die die Hand eines Maulwurfs ziert. Mit ihrer Kraft wurde eine neue, überlegene Spezies geboren. Benutze sie, um jeden zu dominieren, der sich dir in den Weg stellt.",
+        "grapple": "Für diejenigen, die denken, dass ihre Arme zu kurz sind. Es ist nicht eure Schuld, sondern die eurer Vorfahren. Aber mit diesen muss es nicht so sein. Greifen Sie zu und ziehen Sie sich, wohin Ihr Herz begehrt. Sei frei wie ein Larry!",
+        "jetpack": "Jemand fand die Rakete richtig cool und kam auf die Idee, sie sich selbst anzukleben. Seitdem haben wir ihn nicht mehr gesehen, aber er hatte noch ein paar mehr herumliegen. Lustig? Ja! Sicher? Vielleicht.",
+        "magnetic": "Es gibt einige Maulwürfe, die es wagen, sich vom Sprengstoff zu entfernen und mit Kräften jenseits der Maulwurfsgesellschaft zu basteln. Sie nennen es Magnetismus und es soll alle Mineralien in die Nähe ziehen. Das ist Blasphemie und darf unter keinen Umständen angewendet werden.",
+        "pickaxe": "Der beste Freund des Maulwurfs. Maulwürfe müssen schon als Welpen den Umgang mit der Spitzhacke lernen, bevor sie in die Minen geschickt werden.",
+        "rocket": "Es gibt Gelegenheiten, bei denen du wirklich deinen persönlichen Freiraum brauchst, aber du willst trotzdem nicht auf die Interaktion mit deinen Lieblingsmaulwürfen verzichten. Feuern Sie diese farbenfrohen Zeichen der Zuneigung ab, und sie werden Sie nie vergessen.",
+        "shovel": "Manche Maulwürfe halten die Spitzhacke einfach für das falsche Werkzeug, denn das logischste Werkzeug zum Graben ist natürlich die Schaufel. Sie eignet sich auch hervorragend, um Maulwürfen auf den Kopf zu hauen."
+      },
+      "drill": "Bohrer",
+      "dynamite": "Dynamit",
+      "grapple": "Enterhaken",
+      "jetpack": "Jetpack",
+      "magnetic": "Magnetisch",
+      "pickaxe": "Spitzhacke",
+      "rocket": "Rakete",
+      "shovel": "Schaufel",
+      "stats": {
+        "arc": "Bogen",
+        "damage": "Schaden",
+        "detonation": "Detonation",
+        "explosive": "Explosiv",
+        "homing": "Referenzliste",
+        "impact": "Auswirkungen",
+        "magnetic": "Magnetisch",
+        "movement": "Bewegung",
+        "timer": "Zeitschaltuhr",
+        "type": "Typ"
+      }
+    },
+    "tutorial": {
+      "objective": {
+        "deposit_minerals": "Deponieren Sie Ihre Mineralien in der Deponiestation.",
+        "mine_minerals": "Minerale mit der Spitzhacke abbauen.",
+        "pick_up_shards": "Sammle Scherben von zerbrochenen Mineralien auf.",
+        "switch_to_bomb": "Wechseln Sie zu Bombe mit:",
+        "use_grappling_hook": "Benutze deinen Enterhaken:",
+        "use_scanner": "Verwenden Sie Ihren Scanner:"
+      },
+      "play_tutorial": "Spielen Sie das Tutorial",
+      "task": {
+        "deposit_minerals": "Mineralien ablagern",
+        "mine_minerals": "Mineralien abbauen",
+        "pick_up_shards": "Scherben aufsammeln",
+        "use_grappling_hook": "Enterhaken verwenden",
+        "use_scanner": "Scanner verwenden"
+      },
+      "title": "Anleitung:"
+    }
+  }
+}
