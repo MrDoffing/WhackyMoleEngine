@@ -1,0 +1,288 @@
+{
+  "ui": {
+    "bag": "Geantă",
+    "benchmark": {
+      "run_again": "Aleargă din nou",
+      "show_graph": "Arată graficul",
+      "table_header": "Mediu 1% scăzut"
+    },
+    "common": {
+      "all": "Toate",
+      "back": "Înapoi",
+      "basic": "De bază",
+      "cancel": "Anulează",
+      "confirm": "Confirmați",
+      "continue": "Continuați",
+      "deposit": "Depozit",
+      "description": "Descriere",
+      "disabled": "Dezactivat",
+      "enabled": "Activat",
+      "exit": "Ieșire",
+      "game_mode": "Modul de joc",
+      "game_modes": "Moduri de joc",
+      "high": "Înaltă",
+      "loading": "Încărcare...",
+      "low": "Scăzut",
+      "medium": "Mediu",
+      "name": "Nume și prenume",
+      "next": "Următorul",
+      "no": "Nu",
+      "none": "Niciuna",
+      "off": "Oprit",
+      "ok": "Bine",
+      "play": "Joc",
+      "players": "Jucători",
+      "reset": "Resetare",
+      "settings": "Setări",
+      "status": "Statut",
+      "title": "Titlu",
+      "windowed": "Cu fereastră",
+      "yes": "Da"
+    },
+    "controls": {
+      "actions": "Acțiuni",
+      "controls": "Controale",
+      "deposit_station": "Stație de depunere",
+      "how_to_play": "Cum să joci",
+      "instructions": "Utilizați Pickaxe și bombe pentru a distruge și colecta minerale.\n\nPentru a naviga mai ușor prin peșteri, antreprenorul tău ți-a pus la dispoziție un cârlig de prindere și un scaner de teren, deoarece ei cred cu tărie în eficiență.\n\nPentru a vă păstra mineralele în siguranță, depozitați-le în unul dintre diferitele cărucioare amplasate pe hartă. Celelalte cârtițe au brațe scurte și nu vor putea ajunge în interiorul acestuia.\n\nDacă întâlnești o altă cârtiță, încearcă să o elimini cu bombele tale pentru a o face să își arunce mineralele. De asemenea, puteți folosi târnăcopul de aproape.\n\nFii cu ochii în patru pentru powerups. Acestea pot fi găsite împrăștiate prin nivel și conțin unele upgrade-uri foarte utile.\n\nPrima cârtiță care depune suficiente minerale sau cea cu cel mai mare număr de minerale la expirarea timpului câștigă!",
+      "keyboard": "Tastatură",
+      "mineral_hotspot": "Hotspot mineral",
+      "nintendo_controller": "Controler Nintendo",
+      "playstation_controller": "Controler Playstation",
+      "scanner_icons": "Pictograme scaner",
+      "xbox_controller": "Controler Xbox"
+    },
+    "credits": {
+      "audio": "Audio",
+      "developers": "Dezvoltatori",
+      "marketing": "Marketing",
+      "music": "Muzică",
+      "special_thanks": "Mulțumiri speciale",
+      "title": "Credite"
+    },
+    "game": {
+      "bank": "Banca",
+      "collect_minerals_to_deposit": "Colectați minerale pentru a le depozita.",
+      "defeat": "Înfrângere",
+      "depositing": "Depunerea...",
+      "drill_rocket_launcher_picked_up": "Exercițiu cu rachetă!",
+      "hotspot_spawned": "Un hotspot a luat naștere!",
+      "inventory": "Inventar",
+      "loading": "Încărcare...",
+      "mineral_magnet_picked_up": "Magnet mineral ridicat!",
+      "minerals": "Minerale",
+      "nuclear_bomb_picked_up": "Bombă nucleară ridicată!",
+      "protocol": "Protocol",
+      "respawning_in": "Respawning în",
+      "station_contested": "Stație de depozitare contestată!",
+      "tips": {
+        "deposit_stations": "Stațiile de depozitare sunt folosite pentru a stoca toate mineralele colectate de cârtițe!",
+        "global_warming": "Din cauza încălzirii globale, depozitele minerale instabile pot exploda și pot genera o bulă de minerale de mare densitate!",
+        "moles_competitive": "Din cauza naturii competitive a cârtițelor, acestora le este greu să împartă cu alții!",
+        "moles_digging": "Cârtițele pot săpa până la 18 picioare într-o oră!",
+        "moles_insectivores": "Cârtițele sunt insectivore, mâncând în fiecare zi 70-100% din greutatea lor în viermi, larve și insecte!",
+        "moles_miners": "Cu un cârlig de prindere și câteva dinamite, cârtițele devin mineri mortali!",
+        "moles_mystery": "Dorința cârtițelor pentru minerale a fost întotdeauna unul dintre cele mai mari mistere ale lumii!",
+        "moles_pets": "Din păcate, deși au un aspect adorabil, cârtițele nu ar trebui să fie ținute ca animale de companie!",
+        "moles_stress": "Cârtițele sunt animale sensibile la stres, motiv pentru care ședințele de extracție se fac la intervale scurte!",
+        "moles_underground": "Adânc sub pământ, cârtițele trăiesc mai ales din sângele, sudoarea și lacrimile dușmanilor lor!",
+        "power_ups": "Power-up-urile care oferă cârtițelor diverse impulsuri pot fi găsite în subteran, în geode!"
+      },
+      "victory": "Victorie",
+      "waiting_for_players": "În așteptarea jucătorilor...",
+      "you_are_dead": "Ești mort!"
+    },
+    "lobby": {
+      "add_bot": "Adaugă bot",
+      "column_game_mode": "Modul de joc",
+      "column_players": "Jucători",
+      "column_status": "Statut",
+      "create": "Creați",
+      "creation_title": "Creați lobby",
+      "custom": "Personalizat",
+      "default": "Implicit",
+      "ffa_8p": "Gratuit pentru toți (8 jucători)",
+      "filter_title": "Filtru de lobby",
+      "full": "Complet",
+      "in_match": "În meci",
+      "invite": "Invitați",
+      "join": "Alăturați-vă",
+      "kick": "Lovitură",
+      "list_title": "Lista lobby-urilor",
+      "name_prefix": "Mole",
+      "open": "Deschis",
+      "players": "Jucători",
+      "private": "Privat",
+      "ready": "Gata",
+      "search_name": "Nume căutare",
+      "show_custom": "Vezi personalizat",
+      "show_open": "Doar spectacol deschis",
+      "status": "Statut",
+      "teams_2v2v2v2": "Echipe (2v2v2v2v2v2)",
+      "unready": "Nepregătit"
+    },
+    "main_menu": {
+      "contributers": "Credite",
+      "multiplayer": "Multiplayer",
+      "options": "Opțiuni",
+      "play": "Joc",
+      "singleplayer": "Singleplayer",
+      "title": "Nebunia minerală"
+    },
+    "pause": {
+      "how_to_play": "Cum să joci",
+      "leave": "Plecați"
+    },
+    "play_mode": {
+      "lobby_list": {
+        "description": "Alăturați-vă sau creați meciuri cu setări personalizate și jucați-vă după bunul plac",
+        "title": "Lista lobby-urilor"
+      },
+      "quickplay": {
+        "description": "Alăturați-vă rapid unui meci și jucați cu setările implicite ale meciului",
+        "title": "Joc rapid"
+      },
+      "sandbox": {
+        "description": "Intră singur în modul sandbox și explorează în propriul tău ritm",
+        "title": "Modul Sandbox"
+      },
+      "title": "Modul de joc"
+    },
+    "position": "Poziția",
+    "post_match": {
+      "scoreboard": {
+        "defeats": "Decese",
+        "eliminations": "Eliminări",
+        "inventory": "Inventar",
+        "score": "Punctaj"
+      },
+      "title": "Tabloul de bord"
+    },
+    "quickplay": {
+      "auto_requeue": "Solicitare automată",
+      "expected_time": "Timpul de așteptare estimat:",
+      "find_match": "Găsiți potrivire",
+      "game_modes": {
+        "armageddon": {
+          "description": "Echipe (4v4)",
+          "title": "Armaghedon"
+        },
+        "brawl": {
+          "description": "Liber pentru toți (4 jucători)",
+          "title": "Brawl"
+        },
+        "mayhem": {
+          "description": "Gratuit pentru toți (8 jucători)",
+          "title": "Mayhem"
+        },
+        "war": {
+          "description": "Echipe (2v2v2v2)",
+          "title": "Război total"
+        }
+      },
+      "searching": "Căutarea...",
+      "stop_searching": "Nu mai căutați",
+      "time": "Timp:",
+      "title": "Joc rapid"
+    },
+    "settings": {
+      "audio": "Audio",
+      "basic": "De bază",
+      "benchmark": "Parametru de referință",
+      "borderless_fullscreen": "Fullscreen fără margini",
+      "controller_sensitivity": "Sensibilitatea controlerului",
+      "controls": "Controale",
+      "customize_controls": "Personalizați comenzile",
+      "display_mode": "Modul de afișare",
+      "effects_volume": "Volumul efectului",
+      "fullscreen": "Ecran complet",
+      "master_volume": "Volum master",
+      "moss_quality": "Calitatea mușchiului",
+      "mouse_sensitivity": "Sensibilitate la șoarece",
+      "music_volume": "Volumul muzicii",
+      "resolution": "Rezoluția ecranului",
+      "vibration": "Vibrații",
+      "video": "Video",
+      "windowed": "Cu fereastră"
+    },
+    "start": {
+      "connection_lost": "Conexiune pierdută",
+      "error": "Eroare",
+      "feedback_prompt": "Doriți să ne oferiți feedback?",
+      "how_to_play": "Cum să joci",
+      "play": "Joc",
+      "tutorial_prompt": "Doriți să jucați tutorialul?"
+    },
+    "tools": {
+      "controls": {
+        "dynamite": {
+          "detonate": "Detonare",
+          "detonate_desc": "Detonează orice bombă aruncată.",
+          "throw": "Aruncați",
+          "throw_desc": "Aruncă o bombă explozivă, care explodează după o scurtă întârziere."
+        },
+        "grapple": {
+          "dash": "Dash",
+          "dash_desc": "Execută o cursă rapidă în direcția ta de mișcare.",
+          "hook": "Grapple",
+          "hook_desc": "Ejectează brațul de prindere și trage la terenul atașat."
+        },
+        "pickaxe": {
+          "swing": "Leagăn",
+          "swing_desc": "Armă corp la corp cu rază mică de acțiune.",
+          "throw": "Aruncați",
+          "throw_desc": "Aruncați târnăcopul ca un bumerang pentru a lovi ținte îndepărtate."
+        }
+      },
+      "descriptions": {
+        "drill": "Uneltele primitive au avantajele lor, dar când epoca industrială a intrat în vigoare. De ce să nu folosiți un burghiu? Are o putere de săpare superioară, dar este slabă într-un duel.",
+        "dynamite": "Mama tuturor explozivilor! Primul care a împodobit mâna unei cârtițe. Cu puterea sa, s-a născut o nouă specie superioară. Folosește-l pentru a domina pe oricine îți stă în cale.",
+        "grapple": "Pentru cei care cred că brațele lor sunt prea scurte. Nu este vina voastră, ci a strămoșilor voștri. Dar cu acestea nu trebuie să fie așa. Prindeți-vă și trageți oriunde vă dorește inima. Fii liber ca un Larry!",
+        "jetpack": "Cineva a crezut că rachetele sunt foarte cool și a venit cu ideea de a le lipi pe el însuși. Nu l-am mai văzut de atunci, dar avea câteva în plus prin preajmă. Distractiv? Da! Sigur? Poate.",
+        "magnetic": "Există unele cârtițe care îndrăznesc să se îndepărteze de explozibili și să se joace cu forțe care depășesc societatea cârtițelor. O numesc magnetism și se presupune că atrage toate mineralele aflate în imediata apropiere. Aceasta este o blasfemie și nu trebuie folosită în nicio circumstanță.",
+        "pickaxe": "Cel mai bun prieten al cârtițelor. Moluștelor li se cere să învețe să mânuiască târnăcopul încă de când sunt pui, înainte de a fi trimise la mină.",
+        "rocket": "În unele ocazii chiar ai nevoie de spațiul tău personal, dar totuși nu vrei să ratezi interacțiunea cu cârtițele tale preferate. Aprindeți aceste mostre colorate de afecțiune și nu vă vor uita niciodată.",
+        "shovel": "Unele cârtițe cred pur și simplu că târnăcopul este unealta nepotrivită pentru această sarcină, deoarece cea mai logică unealtă de folosit la săpat este, desigur, lopata. Ideală și pentru a lovi cârtițele în cap."
+      },
+      "drill": "Foraj",
+      "dynamite": "Dinamită",
+      "grapple": "Cârlig de prindere",
+      "jetpack": "Jetpack",
+      "magnetic": "Magnetic",
+      "pickaxe": "Pickaxe",
+      "rocket": "Rachetă",
+      "shovel": "Lopata",
+      "stats": {
+        "arc": "Arc",
+        "damage": "Daune",
+        "detonation": "Detonarea",
+        "explosive": "Exploziv",
+        "homing": "Homing",
+        "impact": "Impact",
+        "magnetic": "Magnetic",
+        "movement": "Mișcarea",
+        "timer": "Cronometru",
+        "type": "Tip"
+      }
+    },
+    "tutorial": {
+      "objective": {
+        "deposit_minerals": "Depozitați mineralele în stația de depozitare.",
+        "mine_minerals": "Mine Minerals folosind Pickaxe.",
+        "pick_up_shards": "Adunați cioburi din mineralele sfărâmate.",
+        "switch_to_bomb": "Comutator pentru a bombarda cu:",
+        "use_grappling_hook": "Folosește-ți cârligul de prindere:",
+        "use_scanner": "Utilizați scanerul:"
+      },
+      "play_tutorial": "Redați tutorialul",
+      "task": {
+        "deposit_minerals": "Depozit de minerale",
+        "mine_minerals": "Minerale miniere",
+        "pick_up_shards": "Ridicați cioburi",
+        "use_grappling_hook": "Utilizați cârligul de prindere",
+        "use_scanner": "Utilizați scanerul"
+      },
+      "title": "Tutorial:"
+    }
+  }
+}

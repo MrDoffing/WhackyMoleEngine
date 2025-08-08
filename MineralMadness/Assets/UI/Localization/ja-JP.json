@@ -1,0 +1,288 @@
+{
+  "ui": {
+    "bag": "バッグ",
+    "benchmark": {
+      "run_again": "もう一度走る",
+      "show_graph": "グラフ表示",
+      "table_header": "平均1％以下"
+    },
+    "common": {
+      "all": "すべて",
+      "back": "バック",
+      "basic": "ベーシック",
+      "cancel": "キャンセル",
+      "confirm": "確認",
+      "continue": "続ける",
+      "deposit": "デポジット",
+      "description": "説明",
+      "disabled": "無効",
+      "enabled": "有効",
+      "exit": "出口",
+      "game_mode": "ゲームモード",
+      "game_modes": "ゲームモード",
+      "high": "高い",
+      "loading": "読み込み中...",
+      "low": "低い",
+      "medium": "ミディアム",
+      "name": "名称",
+      "next": "次のページ",
+      "no": "いいえ",
+      "none": "なし",
+      "off": "オフ",
+      "ok": "オッケー",
+      "play": "プレー",
+      "players": "選手",
+      "reset": "リセット",
+      "settings": "設定",
+      "status": "ステータス",
+      "title": "タイトル",
+      "windowed": "窓付き",
+      "yes": "はい"
+    },
+    "controls": {
+      "actions": "行動",
+      "controls": "コントロール",
+      "deposit_station": "デポジット・ステーション",
+      "how_to_play": "プレーの仕方",
+      "instructions": "ツルハシとボムを使って鉱物を破壊し、集めよう。\n\n洞窟内を移動しやすくするため、請負業者は効率性を重視し、グラップリングフックと地形スキャナーを用意している。\n\n鉱物を安全に保管するには、マップ上に配置された様々なカートのいずれかに保管すること。他のモグラは腕が短いので、中に手を入れることはできないだろう。\n\n他のモグラに遭遇した場合は、爆弾で倒して鉱物を落とさせましょう。近くでツルハシを使うこともできます。\n\nパワーアップに注意しましょう。これらはレベル中に散らばっていて、とても便利なアップグレードが含まれています。\n\n最初に十分な鉱物を沈殿させたモグラ、または時間切れで鉱物の数が最も多いモグラの勝ちです！",
+      "keyboard": "キーボード",
+      "mineral_hotspot": "鉱物ホットスポット",
+      "nintendo_controller": "任天堂コントローラー",
+      "playstation_controller": "プレイステーションコントローラ",
+      "scanner_icons": "スキャナーアイコン",
+      "xbox_controller": "Xboxコントローラー"
+    },
+    "credits": {
+      "audio": "オーディオ",
+      "developers": "開発者",
+      "marketing": "マーケティング",
+      "music": "音楽",
+      "special_thanks": "特別感謝",
+      "title": "クレジット"
+    },
+    "game": {
+      "bank": "銀行",
+      "collect_minerals_to_deposit": "鉱物を集めて堆積させる。",
+      "defeat": "敗北",
+      "depositing": "入金...",
+      "drill_rocket_launcher_picked_up": "ロケットドリル",
+      "hotspot_spawned": "ホットスポットが誕生した！",
+      "inventory": "インベントリー",
+      "loading": "読み込み中...",
+      "mineral_magnet_picked_up": "鉱物の磁石を拾った！",
+      "minerals": "鉱物",
+      "nuclear_bomb_picked_up": "核爆弾を拾った",
+      "protocol": "プロトコル",
+      "respawning_in": "でのリスポーン",
+      "station_contested": "デポジット・ステーションが争われた！",
+      "tips": {
+        "deposit_stations": "デポジット・ステーションは、モグラが収集したすべての鉱物を保管するために使用される！",
+        "global_warming": "地球温暖化のため、不安定な鉱床が爆発し、鉱物の高密度バブルが発生する可能性がある！",
+        "moles_competitive": "モグラは競争心が強いため、他人と分かち合うことが苦手だ！",
+        "moles_digging": "モグラは1時間で18フィート（約9メートル）も掘ることができる！",
+        "moles_insectivores": "モグラは昆虫食で、1日に体重の70～100％のミミズ、ガラムシ、昆虫を食べる！",
+        "moles_miners": "グラップリングフックとダイナマイトがあれば、モグラは致命的な鉱夫になる！",
+        "moles_mystery": "モグラの鉱物に対する欲求は、常に世界最大の謎のひとつである！",
+        "moles_pets": "残念ながら、外見は愛らしいが、モグラはペットとして飼うべきものではない！",
+        "moles_stress": "モグラはストレスに弱い動物であるため、採掘セッションは短い間隔で行われる！",
+        "moles_underground": "モグラは地中深くで、敵の血と汗と涙を吸って生きている！",
+        "power_ups": "モグラに様々なブーストを与えるパワーアップは、地下のジオードで見つけることができる！"
+      },
+      "victory": "勝利",
+      "waiting_for_players": "選手を待っている",
+      "you_are_dead": "あなたは死んでいる！"
+    },
+    "lobby": {
+      "add_bot": "ボット追加",
+      "column_game_mode": "ゲームモード",
+      "column_players": "選手",
+      "column_status": "ステータス",
+      "create": "作成",
+      "creation_title": "ロビーを作る",
+      "custom": "カスタム",
+      "default": "デフォルト",
+      "ffa_8p": "フリー（8人制）",
+      "filter_title": "ロビーフィルター",
+      "full": "フル",
+      "in_match": "試合で",
+      "invite": "招待",
+      "join": "参加",
+      "kick": "キック",
+      "list_title": "ロビーリスト",
+      "name_prefix": "モグラ",
+      "open": "オープン",
+      "players": "選手",
+      "private": "プライベート",
+      "ready": "準備完了",
+      "search_name": "検索名",
+      "show_custom": "カスタムを見る",
+      "show_open": "ショーのみオープン",
+      "status": "ステータス",
+      "teams_2v2v2v2": "チーム (2v2v2v2v2)",
+      "unready": "未完成"
+    },
+    "main_menu": {
+      "contributers": "クレジット",
+      "multiplayer": "マルチプレイ",
+      "options": "オプション",
+      "play": "プレー",
+      "singleplayer": "シングルプレイ",
+      "title": "鉱物の狂気"
+    },
+    "pause": {
+      "how_to_play": "プレーの仕方",
+      "leave": "出発"
+    },
+    "play_mode": {
+      "lobby_list": {
+        "description": "カスタム設定で試合に参加したり、試合を作ったりして、心ゆくまで遊びつくそう。",
+        "title": "ロビーリスト"
+      },
+      "quickplay": {
+        "description": "素早く試合に参加し、デフォルトの試合設定でプレーする",
+        "title": "クイックプレー"
+      },
+      "sandbox": {
+        "description": "サンドボックス・モードに一人で入り、自分のペースで探検する。",
+        "title": "サンドボックス・モード"
+      },
+      "title": "ゲームモード"
+    },
+    "position": "ポジション",
+    "post_match": {
+      "scoreboard": {
+        "defeats": "死亡者数",
+        "eliminations": "消去法",
+        "inventory": "インベントリー",
+        "score": "スコア"
+      },
+      "title": "スコアボード"
+    },
+    "quickplay": {
+      "auto_requeue": "自動リクエ",
+      "expected_time": "待ち時間の目安",
+      "find_match": "マッチを探す",
+      "game_modes": {
+        "armageddon": {
+          "description": "チーム（4対4）",
+          "title": "ハルマゲドン"
+        },
+        "brawl": {
+          "description": "フリー（4人）",
+          "title": "乱闘"
+        },
+        "mayhem": {
+          "description": "フリー（8人制）",
+          "title": "メイヘム"
+        },
+        "war": {
+          "description": "チーム (2v2v2v2)",
+          "title": "総力戦"
+        }
+      },
+      "searching": "検索...",
+      "stop_searching": "検索をやめる",
+      "time": "時間だ：",
+      "title": "クイックプレー"
+    },
+    "settings": {
+      "audio": "オーディオ",
+      "basic": "ベーシック",
+      "benchmark": "ベンチマーク",
+      "borderless_fullscreen": "ボーダレス・フルスクリーン",
+      "controller_sensitivity": "コントローラー感度",
+      "controls": "コントロール",
+      "customize_controls": "コントロールのカスタマイズ",
+      "display_mode": "表示モード",
+      "effects_volume": "効果量",
+      "fullscreen": "フルスクリーン",
+      "master_volume": "マスターボリューム",
+      "moss_quality": "コケの質",
+      "mouse_sensitivity": "マウス感度",
+      "music_volume": "音楽の音量",
+      "resolution": "画面解像度",
+      "vibration": "振動",
+      "video": "ビデオ",
+      "windowed": "窓付き"
+    },
+    "start": {
+      "connection_lost": "接続が切れた",
+      "error": "エラー",
+      "feedback_prompt": "ご意見をお聞かせください。",
+      "how_to_play": "プレーの仕方",
+      "play": "プレー",
+      "tutorial_prompt": "チュートリアルをやってみたい？"
+    },
+    "tools": {
+      "controls": {
+        "dynamite": {
+          "detonate": "爆発させる",
+          "detonate_desc": "投げられた爆弾を爆発させる。",
+          "throw": "投げる",
+          "throw_desc": "爆弾を投げ、少し遅れて爆発する。"
+        },
+        "grapple": {
+          "dash": "ダッシュ",
+          "dash_desc": "進行方向に素早くダッシュする。",
+          "hook": "グラップル",
+          "hook_desc": "グラップルアームを取り出し、付属の地形に引き寄せる。"
+        },
+        "pickaxe": {
+          "swing": "スイング",
+          "swing_desc": "近距離用の近接武器。",
+          "throw": "投げる",
+          "throw_desc": "ツルハシをブーメランのように投げて遠くの目標に当てる。"
+        }
+      },
+      "descriptions": {
+        "drill": "原始的な道具には利点がある。なぜドリルを使わないのか？ドリルには優れた掘削力があるが、決闘の場では微々たるものだ。",
+        "dynamite": "すべての爆発物の母！モグラの手に初めてもたらされた。その力により、新たな優れた種が誕生した。邪魔者を支配するために使用する。",
+        "grapple": "腕が短いと思っている人へ。それはあなたのせいではなく、あなたの先祖のせいです。でも、これを使えばそんなことはない。思いのままに自分を掴み、引っ張る。ラリーのように自由に！",
+        "jetpack": "誰かがロケットを本当にクールだと思って、自分に貼ることを思いついたんだ。それ以来、その人とは会っていないけど、余分なものを隠し持っていたんだ。楽しい？安全？安全？",
+        "magnetic": "爆発物からあえて離れ、モグラ社会を超えた力をいじくるモグラがいる。彼らはそれを磁力と呼び、近接するすべての鉱物を引き寄せると仮定している。これは神への冒涜であり、いかなる場合にも使用してはならない。",
+        "pickaxe": "モグラの親友。モグラは鉱山に送られる前に、まだ子犬のうちにツルハシの使い方をマスターする必要がある。",
+        "rocket": "プライベートな空間が必要なときもあるけれど、大好きなモグラたちとの交流は逃したくない。色とりどりの愛情表現を放てば、モグラたちはあなたのことを決して忘れることはないだろう。",
+        "shovel": "モグラの中には、ツルハシは間違った道具だと思っているものもいる。モグラの頭を叩くのにも最適だ。"
+      },
+      "drill": "ドリル",
+      "dynamite": "ダイナマイト",
+      "grapple": "グラップリングフック",
+      "jetpack": "ジェットパック",
+      "magnetic": "マグネティック",
+      "pickaxe": "つるはし",
+      "rocket": "ロケット",
+      "shovel": "ショベル",
+      "stats": {
+        "arc": "アーク",
+        "damage": "ダメージ",
+        "detonation": "爆発",
+        "explosive": "爆発的",
+        "homing": "ホーミング",
+        "impact": "インパクト",
+        "magnetic": "マグネティック",
+        "movement": "ムーブメント",
+        "timer": "タイマー",
+        "type": "タイプ"
+      }
+    },
+    "tutorial": {
+      "objective": {
+        "deposit_minerals": "ミネラルをデポジット・ステーションに預ける。",
+        "mine_minerals": "ツルハシを使って鉱物を採掘する。",
+        "pick_up_shards": "粉々になった鉱物の破片を拾う。",
+        "switch_to_bomb": "で爆弾に切り替える：",
+        "use_grappling_hook": "グラップリングフックを使う：",
+        "use_scanner": "スキャナーを使う："
+      },
+      "play_tutorial": "チュートリアルを再生する",
+      "task": {
+        "deposit_minerals": "鉱床鉱物",
+        "mine_minerals": "鉱物の採掘",
+        "pick_up_shards": "破片を拾う",
+        "use_grappling_hook": "グラップリングフックを使う",
+        "use_scanner": "スキャナー使用"
+      },
+      "title": "チュートリアル"
+    }
+  }
+}

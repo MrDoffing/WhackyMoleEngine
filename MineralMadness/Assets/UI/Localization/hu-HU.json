@@ -1,0 +1,288 @@
+{
+  "ui": {
+    "bag": "Táska",
+    "benchmark": {
+      "run_again": "Fuss újra",
+      "show_graph": "Grafikon megjelenítése",
+      "table_header": "Átlagos 1% alacsony"
+    },
+    "common": {
+      "all": "Minden",
+      "back": "Vissza",
+      "basic": "Alapvető",
+      "cancel": "Törölje",
+      "confirm": "Megerősítés",
+      "continue": "Folytatás",
+      "deposit": "Letét",
+      "description": "Leírás",
+      "disabled": "Mozgáskorlátozottak",
+      "enabled": "Engedélyezve",
+      "exit": "Kilépés",
+      "game_mode": "Játékmód",
+      "game_modes": "Játékmódok",
+      "high": "Magas",
+      "loading": "Betöltés...",
+      "low": "Alacsony",
+      "medium": "Közepes",
+      "name": "Név",
+      "next": "Következő",
+      "no": "Nem",
+      "none": "Nincs",
+      "off": "Off",
+      "ok": "Oké",
+      "play": "Játsszon",
+      "players": "Játékosok",
+      "reset": "Reset",
+      "settings": "Beállítások",
+      "status": "Állapot",
+      "title": "Cím",
+      "windowed": "Ablakos",
+      "yes": "Igen"
+    },
+    "controls": {
+      "actions": "Tevékenységek",
+      "controls": "Vezérlők",
+      "deposit_station": "Betétállomás",
+      "how_to_play": "Hogyan kell játszani",
+      "instructions": "Használd a csákányt és a bombákat, hogy elpusztítsd és összegyűjtsd az ásványi anyagokat.\n\nA barlangokban való könnyebb navigáláshoz a vállalkozód egy csáklyával és egy terepszkennerrel látott el, mivel erősen hisznek a hatékonyságban.\n\nHogy az ásványaidat biztonságban tudd, tárold őket a térképen kihelyezett különböző kocsik egyikében. A többi vakondnak rövid a karja, és nem fognak tudni belenyúlni.\n\nHa egy másik vakonddal találkozol, próbáld meg kiiktatni őket a bombáiddal, hogy eldobják az ásványokat. A csákányt is használhatod közelről.\n\nTartsd szemmel a powerupokat. Ezek elszórtan találhatók a pályán, és tartalmaznak néhány nagyon hasznos fejlesztést.\n\nAz nyer, aki először rak le elég ásványt, vagy akinek a legmagasabb az ásványok száma, amikor lejár az idő!",
+      "keyboard": "Billentyűzet",
+      "mineral_hotspot": "Ásványi forró pont",
+      "nintendo_controller": "Nintendo kontroller",
+      "playstation_controller": "Playstation vezérlő",
+      "scanner_icons": "Szkenner ikonok",
+      "xbox_controller": "Xbox vezérlő"
+    },
+    "credits": {
+      "audio": "Audio",
+      "developers": "Fejlesztők",
+      "marketing": "Marketing",
+      "music": "Zene",
+      "special_thanks": "Külön köszönet",
+      "title": "Hitelek"
+    },
+    "game": {
+      "bank": "Bank",
+      "collect_minerals_to_deposit": "Ásványok gyűjtése a lerakáshoz.",
+      "defeat": "Győzd le a",
+      "depositing": "Befizetés...",
+      "drill_rocket_launcher_picked_up": "Rakétafúró!",
+      "hotspot_spawned": "Egy hotspot született!",
+      "inventory": "Leltár",
+      "loading": "Betöltés...",
+      "mineral_magnet_picked_up": "Ásványi mágnes felszedve!",
+      "minerals": "Ásványok",
+      "nuclear_bomb_picked_up": "Nukleáris bombát vettünk fel!",
+      "protocol": "Jegyzőkönyv",
+      "respawning_in": "Újraélesztés",
+      "station_contested": "Betétállomás megtámadva!",
+      "tips": {
+        "deposit_stations": "A lerakóállomások a vakondok által gyűjtött ásványi anyagok tárolására szolgálnak!",
+        "global_warming": "A globális felmelegedés miatt az instabil ásványi lelőhelyek felrobbanhatnak, és nagy sűrűségű ásványi buborékot hozhatnak létre!",
+        "moles_competitive": "A vakondok versengő természete miatt nehezen osztoznak másokkal!",
+        "moles_digging": "A vakondok egy óra alatt akár 18 láb mélyre is képesek ásni!",
+        "moles_insectivores": "A vakondok rovarevők, naponta testsúlyuk 70-100%-át fogyasztják el férgekből, lárvákból és rovarokból!",
+        "moles_miners": "Egy csáklyával és néhány dinamittal a vakondok halálos bányászokká válnak!",
+        "moles_mystery": "A vakondok ásványok iránti vágya mindig is a világ egyik legnagyobb rejtélye volt!",
+        "moles_pets": "Sajnos, bár imádnivalóan néz ki, a vakondokat nem szabad háziállatként tartani!",
+        "moles_stress": "A vakondok stresszérzékeny állatok, ezért a bányászatot rövid időközönként végezzük!",
+        "moles_underground": "A föld mélyén a vakondok többnyire ellenségeik vérén, verejtékén és könnyein élnek!",
+        "power_ups": "A geodákban a föld alatt találhatsz olyan power-upokat, amelyek különböző erősítéseket adnak a vakondoknak!"
+      },
+      "victory": "Győzelem",
+      "waiting_for_players": "Várjuk a játékosokat...",
+      "you_are_dead": "Halott vagy!"
+    },
+    "lobby": {
+      "add_bot": "Robot hozzáadása",
+      "column_game_mode": "Játékmód",
+      "column_players": "Játékosok",
+      "column_status": "Állapot",
+      "create": "Hozzon létre",
+      "creation_title": "Lobby létrehozása",
+      "custom": "Custom",
+      "default": "Alapértelmezett",
+      "ffa_8p": "Mindenki számára ingyenes (8 játékos)",
+      "filter_title": "Lobby szűrő",
+      "full": "Teljes",
+      "in_match": "A mérkőzésen",
+      "invite": "Meghívó",
+      "join": "Csatlakozzon a",
+      "kick": "Kick",
+      "list_title": "Lobby lista",
+      "name_prefix": "Vakondok",
+      "open": "Nyissa meg a  címet.",
+      "players": "Játékosok",
+      "private": "Privát",
+      "ready": "Kész",
+      "search_name": "Keresés neve",
+      "show_custom": "Egyedi megtekintés",
+      "show_open": "Csak a show nyitva",
+      "status": "Állapot",
+      "teams_2v2v2v2": "Csapatok (2v2v2v2v2v2)",
+      "unready": "Nem kész"
+    },
+    "main_menu": {
+      "contributers": "Hitelek",
+      "multiplayer": "Többjátékos",
+      "options": "Opciók",
+      "play": "Játsszon",
+      "singleplayer": "Egyjátékos",
+      "title": "Ásványi őrület"
+    },
+    "pause": {
+      "how_to_play": "Hogyan kell játszani",
+      "leave": "Hagyja el a  címet."
+    },
+    "play_mode": {
+      "lobby_list": {
+        "description": "Csatlakozzon vagy hozzon létre mérkőzéseket egyéni beállításokkal, és játsszon kedvére",
+        "title": "Lobby lista"
+      },
+      "quickplay": {
+        "description": "Gyorsan csatlakozzon egy mérkőzéshez, és játsszon az alapértelmezett beállításokkal.",
+        "title": "Quickplay"
+      },
+      "sandbox": {
+        "description": "Menj egyedül a sandbox módba és fedezd fel a saját tempódban",
+        "title": "Sandbox mód"
+      },
+      "title": "Játékmód"
+    },
+    "position": "Pozíció",
+    "post_match": {
+      "scoreboard": {
+        "defeats": "Halálesetek",
+        "eliminations": "Kizárások",
+        "inventory": "Leltár",
+        "score": "Score"
+      },
+      "title": "Eredményjelző"
+    },
+    "quickplay": {
+      "auto_requeue": "Automatikus kérés",
+      "expected_time": "Becsült várakozási idő:",
+      "find_match": "Találd meg a megfelelőt",
+      "game_modes": {
+        "armageddon": {
+          "description": "Csapatok (4v4)",
+          "title": "Armageddon"
+        },
+        "brawl": {
+          "description": "Mindenki számára ingyenes (4 játékos)",
+          "title": "Brawl"
+        },
+        "mayhem": {
+          "description": "Mindenki számára ingyenes (8 játékos)",
+          "title": "Mayhem"
+        },
+        "war": {
+          "description": "Csapatok (2v2v2v2v2)",
+          "title": "Totális háború"
+        }
+      },
+      "searching": "Keresem...",
+      "stop_searching": "Ne keress tovább",
+      "time": "Idő:",
+      "title": "Quickplay"
+    },
+    "settings": {
+      "audio": "Audio",
+      "basic": "Alapvető",
+      "benchmark": "Benchmark",
+      "borderless_fullscreen": "Határ nélküli teljes képernyő",
+      "controller_sensitivity": "Vezérlő érzékenysége",
+      "controls": "Vezérlők",
+      "customize_controls": "Vezérlők testreszabása",
+      "display_mode": "Megjelenítési mód",
+      "effects_volume": "Hatás hangerő",
+      "fullscreen": "Teljes képernyő",
+      "master_volume": "Fő hangerő",
+      "moss_quality": "Moha minősége",
+      "mouse_sensitivity": "Egér érzékenység",
+      "music_volume": "Zene hangereje",
+      "resolution": "Képernyő felbontása",
+      "vibration": "Rezgés",
+      "video": "Videó",
+      "windowed": "Ablakos"
+    },
+    "start": {
+      "connection_lost": "Kapcsolat megszakadt",
+      "error": "Hiba",
+      "feedback_prompt": "Szeretne visszajelzést adni nekünk?",
+      "how_to_play": "Hogyan kell játszani",
+      "play": "Játsszon",
+      "tutorial_prompt": "Szeretne játszani a bemutatót?"
+    },
+    "tools": {
+      "controls": {
+        "dynamite": {
+          "detonate": "Detonálni",
+          "detonate_desc": "Felrobbantja az eldobott bombákat.",
+          "throw": "Dobás",
+          "throw_desc": "Dobj robbanó bombát, amely rövid késleltetés után felrobban."
+        },
+        "grapple": {
+          "dash": "Dash",
+          "dash_desc": "Végezz egy gyors rohanást a mozgásod irányába.",
+          "hook": "Grapple",
+          "hook_desc": "Kilöki a markolókart, és a csatolt terepre húzza."
+        },
+        "pickaxe": {
+          "swing": "Swing",
+          "swing_desc": "Közelharci közelharci fegyver.",
+          "throw": "Dobás",
+          "throw_desc": "Dobd a csákányt, mint egy bumerángot, hogy eltaláld a távoli célpontokat."
+        }
+      },
+      "descriptions": {
+        "drill": "A primitív eszközöknek megvannak az előnyei, de amikor az ipari korszak bejött. Miért nem használunk fúrót? Ez kiváló ásóerővel rendelkezik, de párbajban gyenge.",
+        "dynamite": "Minden robbanóanyagok anyja! A legelső, amely a vakondok kezét díszítette. Hatalmával egy új, felsőbbrendű faj született. Használd, hogy uralj mindenkit, aki az utadba áll.",
+        "grapple": "Azoknak, akik úgy gondolják, hogy túl rövid a karjuk. Nem a te hibád, hanem az őseidé. De ezekkel nem kell így lennie. Fogd és húzd magad, ahová a szíved vágyik. Légy szabad, mint egy Larry!",
+        "jetpack": "Valaki úgy gondolta, hogy a rakéták nagyon menők, és azzal az ötlettel állt elő, hogy magára ragasztja őket. Azóta nem láttuk őt, de volt néhány felesleges darabja. Vicces? Igen! Biztonságos? Talán.",
+        "magnetic": "Vannak olyan vakondok, akik el merik hagyni a robbanóanyagokat, és a vakondtársadalmon kívüli erőkkel bütykölnek. Mágnesességnek hívják, és állítólag minden ásványt magához vonz a közelükben. Ez istenkáromlás, és semmilyen körülmények között nem szabad használni.",
+        "pickaxe": "A vakond legjobb barátja. A vakondoknak már kölyökkorukban el kell sajátítaniuk a csákány használatát, mielőtt a bányákba küldik őket.",
+        "rocket": "Bizonyos alkalmakkor tényleg szükséged van a személyes térre, de mégsem akarod kihagyni a kedvenc vakondjaiddal való interakciót. Tüzeld ki ezeket a színes szeretetnyilvánításokat, és ők soha nem fognak elfelejteni téged.",
+        "shovel": "Egyes vakondok egyszerűen úgy gondolják, hogy a csákány nem megfelelő eszköz a munkához, mivel az ásáshoz a leglogikusabb eszköz természetesen az ásó. A vakondok fejbecsapására is kiválóan alkalmas."
+      },
+      "drill": "Fúró",
+      "dynamite": "Dinamit",
+      "grapple": "Grappling Hook",
+      "jetpack": "Jetpack",
+      "magnetic": "Mágneses",
+      "pickaxe": "Csákány",
+      "rocket": "Rocket",
+      "shovel": "Lapát",
+      "stats": {
+        "arc": "Arc",
+        "damage": "Kár",
+        "detonation": "Detonáció",
+        "explosive": "Robbanásveszélyes",
+        "homing": "Homing",
+        "impact": "Hatás",
+        "magnetic": "Mágneses",
+        "movement": "Mozgás",
+        "timer": "Időzítő",
+        "type": "Típus"
+      }
+    },
+    "tutorial": {
+      "objective": {
+        "deposit_minerals": "Helyezze el az ásványokat a Deposit Stationben.",
+        "mine_minerals": "Ásványok bányászása csákány segítségével.",
+        "pick_up_shards": "Vedd fel a szilánkokat a széttört ásványokból.",
+        "switch_to_bomb": "Váltson bombára:",
+        "use_grappling_hook": "Használd a Grappling Hookot:",
+        "use_scanner": "Használja a szkennert:"
+      },
+      "play_tutorial": "Játssza le a bemutatót",
+      "task": {
+        "deposit_minerals": "Ásványok lerakódása",
+        "mine_minerals": "Ásványi anyagok bányászata",
+        "pick_up_shards": "Vedd fel a szilánkokat",
+        "use_grappling_hook": "Grappling Hook használata",
+        "use_scanner": "Szkenner használata"
+      },
+      "title": "Tutorial:"
+    }
+  }
+}

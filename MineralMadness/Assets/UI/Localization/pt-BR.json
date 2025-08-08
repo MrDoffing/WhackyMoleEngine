@@ -1,0 +1,288 @@
+{
+  "ui": {
+    "bag": "Saco",
+    "benchmark": {
+      "run_again": "Voltar a correr",
+      "show_graph": "Mostrar gráfico",
+      "table_header": "Média 1% baixa"
+    },
+    "common": {
+      "all": "Todos",
+      "back": "Voltar",
+      "basic": "Básico",
+      "cancel": "Cancelar",
+      "confirm": "Confirmar",
+      "continue": "Continuar",
+      "deposit": "Depósito",
+      "description": "Descrição",
+      "disabled": "Desativado",
+      "enabled": "Ativado",
+      "exit": "Sair",
+      "game_mode": "Modo de jogo",
+      "game_modes": "Modos de jogo",
+      "high": "Elevado",
+      "loading": "Carregando...",
+      "low": "Baixa",
+      "medium": "Médio",
+      "name": "Nome",
+      "next": "Seguinte",
+      "no": "Não",
+      "none": "Nenhum",
+      "off": "Desligado",
+      "ok": "Ok",
+      "play": "Jogar",
+      "players": "Jogadores",
+      "reset": "Reiniciar",
+      "settings": "Definições",
+      "status": "Estado",
+      "title": "Título",
+      "windowed": "Com janela",
+      "yes": "Sim"
+    },
+    "controls": {
+      "actions": "Acções",
+      "controls": "Controlos",
+      "deposit_station": "Estação de depósito",
+      "how_to_play": "Como jogar",
+      "instructions": "Utiliza a tua picareta e as tuas bombas para destruir e recolher minerais.\n\nPara navegar mais facilmente nas grutas, o teu contratante forneceu-te um gancho e um scanner de terreno, pois acredita fortemente na eficiência.\n\nPara manteres os teus minerais em segurança, guarda-os num dos vários carrinhos colocados no mapa. As outras toupeiras têm braços curtos e não vão conseguir chegar lá dentro.\n\nSe encontrares outra toupeira, tenta eliminá-la com as tuas bombas para que ela largue os minerais. Também podes usar a tua picareta de perto.\n\nFica atento aos powerups. Eles podem ser encontrados espalhados pelo nível e contêm algumas actualizações muito úteis.\n\nA primeira toupeira a depositar minerais suficientes ou a que tiver o maior número de minerais quando o tempo acabar ganha!",
+      "keyboard": "Teclado",
+      "mineral_hotspot": "Hotspot mineral",
+      "nintendo_controller": "Comando Nintendo",
+      "playstation_controller": "Controlador da Playstation",
+      "scanner_icons": "Ícones do scanner",
+      "xbox_controller": "Controlador da Xbox"
+    },
+    "credits": {
+      "audio": "Áudio",
+      "developers": "Programadores",
+      "marketing": "Marketing",
+      "music": "Música",
+      "special_thanks": "Agradecimentos especiais",
+      "title": "Créditos"
+    },
+    "game": {
+      "bank": "Banco",
+      "collect_minerals_to_deposit": "Recolher minerais para depositar.",
+      "defeat": "Derrota",
+      "depositing": "Depositar...",
+      "drill_rocket_launcher_picked_up": "Broca de foguetão!",
+      "hotspot_spawned": "Surgiu um ponto de acesso!",
+      "inventory": "Inventário",
+      "loading": "Carregando...",
+      "mineral_magnet_picked_up": "Íman de minerais recolhido!",
+      "minerals": "Minerais",
+      "nuclear_bomb_picked_up": "Bomba nuclear apanhada!",
+      "protocol": "Protocolo",
+      "respawning_in": "Reaparecer em",
+      "station_contested": "Estação de depósito contestada!",
+      "tips": {
+        "deposit_stations": "As estações de depósito são utilizadas para armazenar todos os minerais recolhidos pelas toupeiras!",
+        "global_warming": "Devido ao aquecimento global, os depósitos minerais instáveis podem explodir e gerar uma bolha de minerais de alta densidade!",
+        "moles_competitive": "Devido à sua natureza competitiva, as toupeiras têm dificuldade em partilhar com os outros!",
+        "moles_digging": "As toupeiras podem escavar até 18 pés numa hora!",
+        "moles_insectivores": "As toupeiras são insectívoras, comendo 70-100% do seu peso em vermes, larvas e insectos por dia!",
+        "moles_miners": "Com um gancho e um par de dinamites, as toupeiras transformam-se em mineiros mortíferos!",
+        "moles_mystery": "O desejo das toupeiras por minerais sempre foi um dos maiores mistérios do mundo!",
+        "moles_pets": "Infelizmente, apesar do seu aspeto adorável, as toupeiras não devem ser mantidas como animais de estimação!",
+        "moles_stress": "As toupeiras são animais sensíveis ao stress e é por isso que as sessões de extração são feitas em intervalos curtos!",
+        "moles_underground": "Nas profundezas do subsolo, as toupeiras vivem sobretudo do sangue, suor e lágrimas dos seus inimigos!",
+        "power_ups": "Os power-ups que dão às toupeiras vários impulsos podem ser encontrados no subsolo em geodes!"
+      },
+      "victory": "Vitória",
+      "waiting_for_players": "À espera de jogadores...",
+      "you_are_dead": "Estás morto!"
+    },
+    "lobby": {
+      "add_bot": "Adicionar bot",
+      "column_game_mode": "Modo de jogo",
+      "column_players": "Jogadores",
+      "column_status": "Estado",
+      "create": "Criar",
+      "creation_title": "Criar lobby",
+      "custom": "Personalizado",
+      "default": "Predefinição",
+      "ffa_8p": "Livre para todos (8 jogadores)",
+      "filter_title": "Filtro do átrio",
+      "full": "Completo",
+      "in_match": "Em jogo",
+      "invite": "Convite",
+      "join": "Aderir",
+      "kick": "Pontapé de saída",
+      "list_title": "Lista de lobbies",
+      "name_prefix": "Toupeira",
+      "open": "Aberto",
+      "players": "Jogadores",
+      "private": "Privado",
+      "ready": "Pronto",
+      "search_name": "Nome de pesquisa",
+      "show_custom": "Ver personalizado",
+      "show_open": "Apenas espetáculo aberto",
+      "status": "Estado",
+      "teams_2v2v2v2": "Equipas (2v2v2v2v2v2)",
+      "unready": "Não preparado"
+    },
+    "main_menu": {
+      "contributers": "Créditos",
+      "multiplayer": "Multijogador",
+      "options": "Opções",
+      "play": "Jogar",
+      "singleplayer": "Um jogador",
+      "title": "Loucura mineral"
+    },
+    "pause": {
+      "how_to_play": "Como jogar",
+      "leave": "Sair"
+    },
+    "play_mode": {
+      "lobby_list": {
+        "description": "Participe ou crie partidas com configurações personalizadas e jogue à vontade",
+        "title": "Lista de lobbies"
+      },
+      "quickplay": {
+        "description": "Junte-se a uma partida rapidamente e jogue com as definições de partida predefinidas",
+        "title": "Jogo rápido"
+      },
+      "sandbox": {
+        "description": "Entra sozinho no modo de caixa de areia e explora ao teu próprio ritmo",
+        "title": "Modo Sandbox"
+      },
+      "title": "Modo de jogo"
+    },
+    "position": "Posição",
+    "post_match": {
+      "scoreboard": {
+        "defeats": "Mortes",
+        "eliminations": "Eliminações",
+        "inventory": "Inventário",
+        "score": "Pontuação"
+      },
+      "title": "Painel de avaliação"
+    },
+    "quickplay": {
+      "auto_requeue": "Pedido automático",
+      "expected_time": "Tempo de espera estimado:",
+      "find_match": "Encontrar correspondência",
+      "game_modes": {
+        "armageddon": {
+          "description": "Equipas (4v4)",
+          "title": "Armagedão"
+        },
+        "brawl": {
+          "description": "Livre para todos (4 jogadores)",
+          "title": "Brawl"
+        },
+        "mayhem": {
+          "description": "Livre para todos (8 jogadores)",
+          "title": "Caos"
+        },
+        "war": {
+          "description": "Equipas (2v2v2v2)",
+          "title": "Guerra total"
+        }
+      },
+      "searching": "Procurar...",
+      "stop_searching": "Parar de procurar",
+      "time": "Tempo:",
+      "title": "Jogo rápido"
+    },
+    "settings": {
+      "audio": "Áudio",
+      "basic": "Básico",
+      "benchmark": "Referência",
+      "borderless_fullscreen": "Ecrã completo sem margens",
+      "controller_sensitivity": "Sensibilidade do controlador",
+      "controls": "Controlos",
+      "customize_controls": "Personalizar os controlos",
+      "display_mode": "Modo de visualização",
+      "effects_volume": "Volume do efeito",
+      "fullscreen": "Ecrã completo",
+      "master_volume": "Volume principal",
+      "moss_quality": "Qualidade do musgo",
+      "mouse_sensitivity": "Sensibilidade do rato",
+      "music_volume": "Volume da música",
+      "resolution": "Resolução do ecrã",
+      "vibration": "Vibração",
+      "video": "Vídeo",
+      "windowed": "Com janela"
+    },
+    "start": {
+      "connection_lost": "Perda de ligação",
+      "error": "Erro",
+      "feedback_prompt": "Quer dar-nos a sua opinião?",
+      "how_to_play": "Como jogar",
+      "play": "Jogar",
+      "tutorial_prompt": "Gostaria de jogar o tutorial?"
+    },
+    "tools": {
+      "controls": {
+        "dynamite": {
+          "detonate": "Detonar",
+          "detonate_desc": "Detona as bombas lançadas.",
+          "throw": "Atirador",
+          "throw_desc": "Atira uma bomba explosiva que explode após um curto período de tempo."
+        },
+        "grapple": {
+          "dash": "Traço",
+          "dash_desc": "Executar uma corrida rápida na direção do seu movimento.",
+          "hook": "Agarrar",
+          "hook_desc": "Ejecta o braço da garra e puxa-o para o terreno anexado."
+        },
+        "pickaxe": {
+          "swing": "Balanço",
+          "swing_desc": "Arma corpo a corpo de curto alcance.",
+          "throw": "Atirador",
+          "throw_desc": "Atira a picareta como um boomerang para atingir alvos distantes."
+        }
+      },
+      "descriptions": {
+        "drill": "As ferramentas primitivas têm as suas vantagens, mas quando a era industrial se tornou realidade. Porque não usar um berbequim? Tem um poder de escavação superior, mas é frágil num duelo.",
+        "dynamite": "A mãe de todos os explosivos! O primeiro a agraciar a mão de uma toupeira. Com o seu poder, nasceu uma nova espécie superior. Usa-o para dominar todos os que se atravessarem no teu caminho.",
+        "grapple": "Para aqueles que acham que os seus braços são demasiado curtos. A culpa não é vossa, é dos vossos antepassados. Mas com estes não tem de ser assim. Agarrem-se e puxem-se para onde o vosso coração desejar. Sê livre como um Larry!",
+        "jetpack": "Alguém achou que os rockets eram muito fixes e teve a ideia de os colar a si próprio. Nunca mais o vimos, mas ele tinha alguns a mais por aí. Divertido? Sim! Seguro? Talvez.",
+        "magnetic": "Há algumas toupeiras que se atrevem a afastar-se dos explosivos e a mexer com forças que estão para além da sociedade das toupeiras. Chamam-lhe magnetismo e é suposto puxar todos os minerais que estejam próximos. Isto é uma blasfémia e não deve ser usado em nenhuma circunstância.",
+        "pickaxe": "A melhor amiga das toupeiras. As toupeiras são obrigadas a dominar a picareta enquanto são apenas crias, antes de serem enviadas para as minas.",
+        "rocket": "Nalgumas ocasiões, precisas mesmo do teu espaço pessoal, mas não queres deixar de interagir com as tuas toupeiras preferidas. Dispara estas demonstrações coloridas de afeto e elas nunca se esquecerão de ti.",
+        "shovel": "Algumas toupeiras pensam simplesmente que a picareta é a ferramenta errada para o trabalho, uma vez que a ferramenta mais lógica para escavar é, obviamente, a pá. Também é óptima para bater na cabeça das toupeiras."
+      },
+      "drill": "Perfurar",
+      "dynamite": "Dinamite",
+      "grapple": "Gancho",
+      "jetpack": "Jetpack",
+      "magnetic": "Magnético",
+      "pickaxe": "Picareta",
+      "rocket": "Foguetão",
+      "shovel": "Pá",
+      "stats": {
+        "arc": "Arco",
+        "damage": "Danos",
+        "detonation": "Detonação",
+        "explosive": "Explosivo",
+        "homing": "Homing",
+        "impact": "Impacto",
+        "magnetic": "Magnético",
+        "movement": "Movimento",
+        "timer": "Temporizador",
+        "type": "Tipo"
+      }
+    },
+    "tutorial": {
+      "objective": {
+        "deposit_minerals": "Depositar os seus Minerais na Estação de Depósito.",
+        "mine_minerals": "Extrair minerais com a picareta.",
+        "pick_up_shards": "Apanhar fragmentos de minerais estilhaçados.",
+        "switch_to_bomb": "Mudar para a bomba com:",
+        "use_grappling_hook": "Usa o teu gancho:",
+        "use_scanner": "Utilize o seu scanner:"
+      },
+      "play_tutorial": "Reproduzir o tutorial",
+      "task": {
+        "deposit_minerals": "Minerais de depósito",
+        "mine_minerals": "Minerar minerais",
+        "pick_up_shards": "Apanhar fragmentos",
+        "use_grappling_hook": "Utilizar o gancho",
+        "use_scanner": "Utilizar o scanner"
+      },
+      "title": "Tutorial:"
+    }
+  }
+}

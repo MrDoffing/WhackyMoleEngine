@@ -1,0 +1,288 @@
+{
+  "ui": {
+    "bag": "Çanta",
+    "benchmark": {
+      "run_again": "Tekrar koş.",
+      "show_graph": "Grafiği göster",
+      "table_header": "Ortalama %1 düşük"
+    },
+    "common": {
+      "all": "Tümü",
+      "back": "Geri",
+      "basic": "Temel",
+      "cancel": "İptal",
+      "confirm": "Onaylayın",
+      "continue": "Devam et",
+      "deposit": "Depozito",
+      "description": "Açıklama",
+      "disabled": "Engelli",
+      "enabled": "Etkin",
+      "exit": "Çıkış",
+      "game_mode": "Oyun modu",
+      "game_modes": "Oyun modları",
+      "high": "Yüksek",
+      "loading": "Yükleniyor...",
+      "low": "Düşük",
+      "medium": "Orta",
+      "name": "İsim",
+      "next": "Sonraki",
+      "no": "Hayır",
+      "none": "Hiçbiri",
+      "off": "Kapalı",
+      "ok": "Tamam.",
+      "play": "Oyun",
+      "players": "Oyuncular",
+      "reset": "Sıfırla",
+      "settings": "Ayarlar",
+      "status": "Durum",
+      "title": "Başlık",
+      "windowed": "Pencereli",
+      "yes": "Evet"
+    },
+    "controls": {
+      "actions": "Eylemler",
+      "controls": "Kontroller",
+      "deposit_station": "Depozito istasyonu",
+      "how_to_play": "Nasıl oynanır",
+      "instructions": "Mineralleri yok etmek ve toplamak için Kazma ve Bombalarınızı kullanın.\n\nMağaralarda daha kolay gezinebilmeniz için yükleniciniz size bir kanca ve bir arazi tarayıcısı temin etti, çünkü verimliliğe çok önem veriyorlar.\n\nMinerallerinizi güvende tutmak için onları harita üzerine yerleştirilmiş çeşitli arabalardan birinde saklayın. Diğer köstebeklerin kolları kısadır ve içine ulaşamazlar.\n\nBaşka bir köstebekle karşılaşırsanız, minerallerini düşürmelerini sağlamak için bombalarınızla onları indirmeye çalışın. Kazmanızı yakından da kullanabilirsiniz.\n\nGüçlendiriciler için gözünüzü dört açın. Seviye boyunca dağınık olarak bulunabilirler ve bazı çok kullanışlı yükseltmeler içerirler.\n\nYeterince mineral yatıran ilk köstebek veya süre bittiğinde en yüksek mineral sayısına sahip olan kazanır!",
+      "keyboard": "Klavye",
+      "mineral_hotspot": "Mineral sıcak noktası",
+      "nintendo_controller": "Nintendo kumandası",
+      "playstation_controller": "Playstation kumandası",
+      "scanner_icons": "Tarayıcı simgeleri",
+      "xbox_controller": "Xbox kumandası"
+    },
+    "credits": {
+      "audio": "Ses",
+      "developers": "Geliştiriciler",
+      "marketing": "Pazarlama",
+      "music": "Müzik",
+      "special_thanks": "Özel teşekkürler",
+      "title": "Krediler"
+    },
+    "game": {
+      "bank": "Banka",
+      "collect_minerals_to_deposit": "Yatırmak için mineral toplayın.",
+      "defeat": "Yenilgi",
+      "depositing": "Para yatırma...",
+      "drill_rocket_launcher_picked_up": "Roket matkabı!",
+      "hotspot_spawned": "Bir sıcak nokta ortaya çıktı!",
+      "inventory": "Envanter",
+      "loading": "Yükleniyor...",
+      "mineral_magnet_picked_up": "Maden mıknatısı alındı!",
+      "minerals": "Mineraller",
+      "nuclear_bomb_picked_up": "Nükleer bomba yakalandı!",
+      "protocol": "Protokol",
+      "respawning_in": "Yeniden doğma",
+      "station_contested": "Depozito istasyonuna itiraz edildi!",
+      "tips": {
+        "deposit_stations": "Depo istasyonları köstebekler tarafından toplanan tüm mineralleri depolamak için kullanılır!",
+        "global_warming": "Küresel ısınma nedeniyle, kararsız maden yatakları patlayabilir ve yüksek yoğunluklu bir mineral balonu oluşturabilir!",
+        "moles_competitive": "Köstebekler rekabetçi yapıları nedeniyle başkalarıyla paylaşmakta zorlanırlar!",
+        "moles_digging": "Köstebekler bir saat içinde 18 metreye kadar kazabilirler!",
+        "moles_insectivores": "Köstebekler böcekoburdur ve her gün ağırlıklarının %70-100'ü kadar solucan, kurtçuk ve böcek yerler!",
+        "moles_miners": "Bir kanca ve birkaç dinamitle köstebekler ölümcül madencilere dönüşüyor!",
+        "moles_mystery": "Köstebeklerin minerallere olan arzuları her zaman dünyanın en büyük gizemlerinden biri olmuştur!",
+        "moles_pets": "Ne yazık ki, görünüşleri sevimli olsa da, köstebekler evcil hayvan olarak beslenmemelidir!",
+        "moles_stress": "Köstebekler strese duyarlı hayvanlardır, bu yüzden madencilik seansları kısa aralıklarla yapılır!",
+        "moles_underground": "Yeraltının derinliklerindeki köstebekler çoğunlukla düşmanlarının kan, ter ve gözyaşlarıyla yaşarlar!",
+        "power_ups": "Köstebeklere çeşitli avantajlar sağlayan güçlendiriciler yeraltındaki jeotlarda bulunabilir!"
+      },
+      "victory": "Zafer",
+      "waiting_for_players": "Oyuncuları bekliyorum...",
+      "you_are_dead": "Sen öldün!"
+    },
+    "lobby": {
+      "add_bot": "Bot ekle",
+      "column_game_mode": "Oyun modu",
+      "column_players": "Oyuncular",
+      "column_status": "Durum",
+      "create": "Oluştur",
+      "creation_title": "Lobi oluşturun",
+      "custom": "Özel",
+      "default": "Varsayılan",
+      "ffa_8p": "Herkes için ücretsiz (8 oyuncu)",
+      "filter_title": "Lobi filtresi",
+      "full": "Tam",
+      "in_match": "Maçta",
+      "invite": "Davetiye",
+      "join": "Katılın",
+      "kick": "Tekme",
+      "list_title": "Lobi listesi",
+      "name_prefix": "Köstebek",
+      "open": "Açık",
+      "players": "Oyuncular",
+      "private": "Özel",
+      "ready": "Hazır",
+      "search_name": "Arama adı",
+      "show_custom": "Özel görüntüle",
+      "show_open": "Sadece açık göster",
+      "status": "Durum",
+      "teams_2v2v2v2": "Takımlar (2v2v2v2v2)",
+      "unready": "Hazır Değil"
+    },
+    "main_menu": {
+      "contributers": "Krediler",
+      "multiplayer": "Çok Oyunculu",
+      "options": "Seçenekler",
+      "play": "Oyun",
+      "singleplayer": "Tek Oyunculu",
+      "title": "Mineral Çılgınlığı"
+    },
+    "pause": {
+      "how_to_play": "Nasıl oynanır",
+      "leave": "Ayrılın"
+    },
+    "play_mode": {
+      "lobby_list": {
+        "description": "Özel ayarlarla eşleşmelere katılın veya eşleşmeler oluşturun ve gönlünüzce oynayın",
+        "title": "Lobi listesi"
+      },
+      "quickplay": {
+        "description": "Bir maça hızlıca katılın ve varsayılan maç ayarlarıyla oynayın",
+        "title": "Hızlı oyun"
+      },
+      "sandbox": {
+        "description": "Sandbox moduna tek başınıza girin ve kendi hızınızda keşfedin",
+        "title": "Sandbox modu"
+      },
+      "title": "Oyun modu"
+    },
+    "position": "Pozisyon",
+    "post_match": {
+      "scoreboard": {
+        "defeats": "Ölümler",
+        "eliminations": "Eliminasyonlar",
+        "inventory": "Envanter",
+        "score": "Skor"
+      },
+      "title": "Skorbord"
+    },
+    "quickplay": {
+      "auto_requeue": "Otomatik talep",
+      "expected_time": "Tahmini bekleme süresi:",
+      "find_match": "Eşleşme bul",
+      "game_modes": {
+        "armageddon": {
+          "description": "Takımlar (4v4)",
+          "title": "Armageddon"
+        },
+        "brawl": {
+          "description": "Herkes için ücretsiz (4 oyuncu)",
+          "title": "Kavga"
+        },
+        "mayhem": {
+          "description": "Herkes için ücretsiz (8 oyuncu)",
+          "title": "Kargaşa"
+        },
+        "war": {
+          "description": "Takımlar (2v2v2v2)",
+          "title": "Topyekün savaş"
+        }
+      },
+      "searching": "Aranıyor.",
+      "stop_searching": "Aramayı bırak",
+      "time": "Zaman:",
+      "title": "Hızlı oyun"
+    },
+    "settings": {
+      "audio": "Ses",
+      "basic": "Temel",
+      "benchmark": "Benchmark",
+      "borderless_fullscreen": "Kenarlıksız tam ekran",
+      "controller_sensitivity": "Kontrolör hassasiyeti",
+      "controls": "Kontroller",
+      "customize_controls": "Kontrolleri özelleştirme",
+      "display_mode": "Ekran modu",
+      "effects_volume": "Efekt hacmi",
+      "fullscreen": "Tam Ekran",
+      "master_volume": "Ana ses seviyesi",
+      "moss_quality": "Yosun kalitesi",
+      "mouse_sensitivity": "Fare hassasiyeti",
+      "music_volume": "Müzik sesi",
+      "resolution": "Ekran çözünürlüğü",
+      "vibration": "Titreşim",
+      "video": "Video",
+      "windowed": "Pencereli"
+    },
+    "start": {
+      "connection_lost": "Bağlantı kesildi",
+      "error": "Hata",
+      "feedback_prompt": "Bize geri bildirimde bulunmak ister misiniz?",
+      "how_to_play": "Nasıl oynanır",
+      "play": "Oyun",
+      "tutorial_prompt": "Öğreticiyi oynamak ister misiniz?"
+    },
+    "tools": {
+      "controls": {
+        "dynamite": {
+          "detonate": "Patlatmak",
+          "detonate_desc": "Atılan tüm bombaları patlatır.",
+          "throw": "Atmak",
+          "throw_desc": "Patlayıcı bomba fırlatın, kısa bir gecikmeden sonra patlar."
+        },
+        "grapple": {
+          "dash": "Dash",
+          "dash_desc": "Hareket yönünüze doğru hızlı bir sıçrama yapın.",
+          "hook": "Kıskaç",
+          "hook_desc": "Kıskaç kolunu çıkarır ve bağlı araziye çeker."
+        },
+        "pickaxe": {
+          "swing": "Salıncak",
+          "swing_desc": "Yakın mesafe yakın dövüş silahı.",
+          "throw": "Atmak",
+          "throw_desc": "Uzaktaki hedefleri vurmak için kazmayı bir bumerang gibi fırlatın."
+        }
+      },
+      "descriptions": {
+        "drill": "İlkel aletlerin faydaları var ama endüstri çağı meyvelerini vermeye başladığında. Neden matkap kullanmıyorsunuz? Üstün kazma gücüne sahiptir ama düelloda dayanıksızdır.",
+        "dynamite": "Tüm patlayıcıların anası! Bir köstebeğin elini süsleyen ilk şey. Onun gücüyle yeni bir üstün tür doğdu. Yolunuza çıkan herkese hükmetmek için kullanın.",
+        "grapple": "Kollarının çok kısa olduğunu düşünenler için. Bu sizin suçunuz değil, atalarınızın suçu. Ama bunlarla böyle olmak zorunda değil. Tutun ve kalbinizin istediği yere çekin kendinizi. Bir Larry gibi özgür olun!",
+        "jetpack": "Birisi roketlerin gerçekten havalı olduğunu düşündü ve kendi üzerine yapıştırma fikrini ortaya attı. O zamandan beri onu görmedik ama etrafta fazladan biraz vardı. Eğlenceli mi? Evet! Güvenli mi? Belki.",
+        "magnetic": "Patlayıcılardan uzaklaşmaya ve köstebek toplumunun ötesindeki güçlerle uğraşmaya cesaret eden bazı köstebekler var. Buna manyetizma diyorlar ve tüm mineralleri yakınına çektiği varsayılıyor. Bu küfürdür ve hiçbir koşulda kullanılmamalıdır.",
+        "pickaxe": "Köstebeklerin en iyi arkadaşı. Köstebeklerin madenlere gönderilmeden önce henüz yavruyken kazma kullanmayı öğrenmeleri gerekir.",
+        "rocket": "Bazı durumlarda kişisel alanınıza gerçekten ihtiyaç duyarsınız ama yine de en sevdiğiniz benlerle etkileşimi kaçırmak istemezsiniz. Bu renkli sevgi gösterilerini ateşleyin ve sizi asla unutmasınlar.",
+        "shovel": "Bazı köstebekler kazmanın bu iş için yanlış bir alet olduğunu düşünür, çünkü kazarken kullanılacak en mantıklı alet elbette kürektir. Köstebeklerin kafasına vurmak için de harikadır."
+      },
+      "drill": "Matkap",
+      "dynamite": "Dinamit",
+      "grapple": "Kıskaçlı Kanca",
+      "jetpack": "Jetpack",
+      "magnetic": "Manyetik",
+      "pickaxe": "Kazma",
+      "rocket": "Roket",
+      "shovel": "Kürek",
+      "stats": {
+        "arc": "Ark",
+        "damage": "Hasar",
+        "detonation": "Patlama",
+        "explosive": "Patlayıcı",
+        "homing": "Homing",
+        "impact": "Etki",
+        "magnetic": "Manyetik",
+        "movement": "Hareket",
+        "timer": "Zamanlayıcı",
+        "type": "Tip"
+      }
+    },
+    "tutorial": {
+      "objective": {
+        "deposit_minerals": "Minerallerinizi Para Yatırma İstasyonuna yatırın.",
+        "mine_minerals": "Kazma kullanarak Maden Çıkarın.",
+        "pick_up_shards": "Parçalanmış Minerallerden Parçalar toplayın.",
+        "switch_to_bomb": "Bombalamaya geç:",
+        "use_grappling_hook": "Kancanı kullan:",
+        "use_scanner": "Tarayıcınızı kullanın:"
+      },
+      "play_tutorial": "Öğreticiyi oynatın",
+      "task": {
+        "deposit_minerals": "Maden yatakları",
+        "mine_minerals": "Maden mineralleri",
+        "pick_up_shards": "Parçaları topla",
+        "use_grappling_hook": "Kıskaçlı Kanca Kullan",
+        "use_scanner": "Tarayıcı kullanın"
+      },
+      "title": "Öğretici:"
+    }
+  }
+}
