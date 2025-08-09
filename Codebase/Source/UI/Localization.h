@@ -3,6 +3,7 @@
 #include <unordered_map>
 #include <memory>
 #include <filesystem>
+#include <functional>
 #include "../../JsonCpp/include/json/json.h"
 #include "../../JsonCpp/include/json/reader.h"
 #include "../../JsonCpp/include/json/value.h"
@@ -29,6 +30,7 @@ private:
     void loadLanguageFile(const std::filesystem::path& filePath);
     static std::wstring convertToWString(const std::string& str);
     static std::string convertToString(const std::wstring& wstr);
+    static void logMissingKey(const std::string& key, const std::string& language);
 
     static std::unordered_map<std::string, std::unordered_map<std::string, std::string>> m_translations;
     static std::string m_currentLanguage;
