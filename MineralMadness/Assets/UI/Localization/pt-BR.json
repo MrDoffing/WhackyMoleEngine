@@ -20,37 +20,37 @@
       "exit": "Sair",
       "game_mode": "Modo de jogo",
       "game_modes": "Modos de jogo",
-      "high": "Elevado",
+      "high": "Alto",
       "loading": "Carregando...",
-      "low": "Baixa",
+      "low": "Baixo",
       "medium": "Médio",
       "name": "Nome",
       "next": "Seguinte",
       "no": "Não",
       "none": "Nenhum",
       "off": "Desligado",
-      "ok": "Ok",
+      "ok": "OK",
       "play": "Jogar",
       "players": "Jogadores",
       "reset": "Reiniciar",
       "settings": "Definições",
       "status": "Estado",
       "title": "Título",
-      "windowed": "Com janela",
+      "windowed": "Modo janela",
       "yes": "Sim"
     },
     "controls": {
-      "actions": "Acções",
-      "controls": "Controlos",
+      "actions": "Ações",
+      "controls": "Controles",
       "deposit_station": "Estação de depósito",
       "how_to_play": "Como jogar",
       "instructions": "Utiliza a tua picareta e as tuas bombas para destruir e recolher minerais.\n\nPara navegar mais facilmente nas grutas, o teu contratante forneceu-te um gancho e um scanner de terreno, pois acredita fortemente na eficiência.\n\nPara manteres os teus minerais em segurança, guarda-os num dos vários carrinhos colocados no mapa. As outras toupeiras têm braços curtos e não vão conseguir chegar lá dentro.\n\nSe encontrares outra toupeira, tenta eliminá-la com as tuas bombas para que ela largue os minerais. Também podes usar a tua picareta de perto.\n\nFica atento aos powerups. Eles podem ser encontrados espalhados pelo nível e contêm algumas actualizações muito úteis.\n\nA primeira toupeira a depositar minerais suficientes ou a que tiver o maior número de minerais quando o tempo acabar ganha!",
       "keyboard": "Teclado",
       "mineral_hotspot": "Hotspot mineral",
       "nintendo_controller": "Comando Nintendo",
-      "playstation_controller": "Controlador da Playstation",
+      "playstation_controller": "Controle PlayStation",
       "scanner_icons": "Ícones do scanner",
-      "xbox_controller": "Controlador da Xbox"
+      "xbox_controller": "Controle Xbox"
     },
     "credits": {
       "audio": "Áudio",
@@ -62,18 +62,18 @@
     },
     "game": {
       "bank": "Banco",
-      "collect_minerals_to_deposit": "Recolher minerais para depositar.",
+      "collect_minerals_to_deposit": "Coletar minerais para depositar.",
       "defeat": "Derrota",
       "depositing": "Depositar...",
-      "drill_rocket_launcher_picked_up": "Broca de foguetão!",
-      "hotspot_spawned": "Surgiu um ponto de acesso!",
+      "drill_rocket_launcher_picked_up": "Broca-foguete!",
+      "hotspot_spawned": "Um hotspot surgiu!",
       "inventory": "Inventário",
       "loading": "Carregando...",
-      "mineral_magnet_picked_up": "Íman de minerais recolhido!",
+      "mineral_magnet_picked_up": "Ímã de minerais obtido!",
       "minerals": "Minerais",
-      "nuclear_bomb_picked_up": "Bomba nuclear apanhada!",
+      "nuclear_bomb_picked_up": "Bomba nuclear obtida!",
       "protocol": "Protocolo",
-      "respawning_in": "Reaparecer em",
+      "respawning_in": "Renascimento em:",
       "station_contested": "Estação de depósito contestada!",
       "tips": {
         "deposit_stations": "As estações de depósito são utilizadas para armazenar todos os minerais recolhidos pelas toupeiras!",
@@ -90,7 +90,7 @@
       },
       "victory": "Vitória",
       "waiting_for_players": "À espera de jogadores...",
-      "you_are_dead": "Estás morto!"
+      "you_are_dead": "Você está morto."
     },
     "lobby": {
       "add_bot": "Adicionar bot",
@@ -102,12 +102,12 @@
       "custom": "Personalizado",
       "default": "Predefinição",
       "ffa_8p": "Livre para todos (8 jogadores)",
-      "filter_title": "Filtro do átrio",
+      "filter_title": "Filtro do lobby",
       "full": "Completo",
       "in_match": "Em jogo",
-      "invite": "Convite",
-      "join": "Aderir",
-      "kick": "Pontapé de saída",
+      "invite": "Convidar",
+      "join": "Entrar",
+      "kick": "Expulsar",
       "list_title": "Lista de lobbies",
       "name_prefix": "Toupeira",
       "open": "Aberto",
@@ -115,10 +115,10 @@
       "private": "Privado",
       "ready": "Pronto",
       "search_name": "Nome de pesquisa",
-      "show_custom": "Ver personalizado",
-      "show_open": "Apenas espetáculo aberto",
+      "show_custom": "Mostrar personalizados",
+      "show_open": "Mostrar apenas abertos",
       "status": "Estado",
-      "teams_2v2v2v2": "Equipas (2v2v2v2v2v2)",
+      "teams_2v2v2v2": "Equipes (2v2v2v2)",
       "unready": "Não preparado"
     },
     "main_menu": {
@@ -159,9 +159,9 @@
       "title": "Painel de avaliação"
     },
     "quickplay": {
-      "auto_requeue": "Pedido automático",
+      "auto_requeue": "Reenfileirar automaticamente",
       "expected_time": "Tempo de espera estimado:",
-      "find_match": "Encontrar correspondência",
+      "find_match": "Encontrar partida",
       "game_modes": {
         "armageddon": {
           "description": "Equipas (4v4)",
@@ -180,30 +180,30 @@
           "title": "Guerra total"
         }
       },
-      "searching": "Procurar...",
-      "stop_searching": "Parar de procurar",
+      "searching": "Procurando...",
+      "stop_searching": "Parar busca",
       "time": "Tempo:",
       "title": "Jogo rápido"
     },
     "settings": {
       "audio": "Áudio",
       "basic": "Básico",
-      "benchmark": "Referência",
+      "benchmark": "Benchmark",
       "borderless_fullscreen": "Ecrã completo sem margens",
       "controller_sensitivity": "Sensibilidade do controlador",
-      "controls": "Controlos",
-      "customize_controls": "Personalizar os controlos",
-      "display_mode": "Modo de visualização",
-      "effects_volume": "Volume do efeito",
-      "fullscreen": "Ecrã completo",
+      "controls": "Controles",
+      "customize_controls": "Personalizar controles",
+      "display_mode": "Modo de exibição",
+      "effects_volume": "Volume dos efeitos",
+      "fullscreen": "Tela cheia",
       "master_volume": "Volume principal",
       "moss_quality": "Qualidade do musgo",
-      "mouse_sensitivity": "Sensibilidade do rato",
+      "mouse_sensitivity": "Sensibilidade do mouse",
       "music_volume": "Volume da música",
-      "resolution": "Resolução do ecrã",
+      "resolution": "Resolução",
       "vibration": "Vibração",
       "video": "Vídeo",
-      "windowed": "Com janela"
+      "windowed": "Modo janela"
     },
     "start": {
       "connection_lost": "Perda de ligação",
@@ -222,15 +222,15 @@
           "throw_desc": "Atira uma bomba explosiva que explode após um curto período de tempo."
         },
         "grapple": {
-          "dash": "Traço",
+          "dash": "Sprint",
           "dash_desc": "Executar uma corrida rápida na direção do seu movimento.",
-          "hook": "Agarrar",
+          "hook": "Gancho",
           "hook_desc": "Ejecta o braço da garra e puxa-o para o terreno anexado."
         },
         "pickaxe": {
           "swing": "Balanço",
           "swing_desc": "Arma corpo a corpo de curto alcance.",
-          "throw": "Atirador",
+          "throw": "Arremessar",
           "throw_desc": "Atira a picareta como um boomerang para atingir alvos distantes."
         }
       },

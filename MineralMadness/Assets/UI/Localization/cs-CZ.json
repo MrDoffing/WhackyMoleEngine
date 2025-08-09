@@ -11,13 +11,13 @@
       "back": "Zpět",
       "basic": "Základní",
       "cancel": "Zrušit",
-      "confirm": "Potvrďte",
+      "confirm": "Potvrdit",
       "continue": "Pokračovat",
       "deposit": "Vklad",
       "description": "Popis",
-      "disabled": "Bezbariérový",
-      "enabled": "Povoleno",
-      "exit": "Exit",
+      "disabled": "Vypnuto",
+      "enabled": "Zapnuto",
+      "exit": "Odejít",
       "game_mode": "Herní režim",
       "game_modes": "Herní režimy",
       "high": "Vysoká",
@@ -29,14 +29,14 @@
       "no": "Ne",
       "none": "Žádné",
       "off": "Vypnuto",
-      "ok": "Ok",
-      "play": "Přehrát",
+      "ok": "OK",
+      "play": "Hrát",
       "players": "Hráči",
-      "reset": "Obnovení",
+      "reset": "Obnovit",
       "settings": "Nastavení",
       "status": "Stav",
       "title": "Název",
-      "windowed": "Okénko",
+      "windowed": "Režim v okně",
       "yes": "Ano"
     },
     "controls": {
@@ -58,22 +58,22 @@
       "marketing": "Marketing",
       "music": "Hudba",
       "special_thanks": "Zvláštní poděkování",
-      "title": "Kredity"
+      "title": "Autoři"
     },
     "game": {
       "bank": "Banka",
       "collect_minerals_to_deposit": "Sbírejte minerály k uložení.",
-      "defeat": "Porážka",
+      "defeat": "Prohra",
       "depositing": "Ukládání...",
       "drill_rocket_launcher_picked_up": "Raketový vrták!",
       "hotspot_spawned": "Vznikl hotspot!",
-      "inventory": "Inventura",
+      "inventory": "Inventář",
       "loading": "Načítání...",
       "mineral_magnet_picked_up": "Magnet na minerály vyzvednut!",
       "minerals": "Minerály",
       "nuclear_bomb_picked_up": "Jaderná bomba vyzvednuta!",
       "protocol": "Protokol",
-      "respawning_in": "Znovuobjevení v",
+      "respawning_in": "Oživení za:",
       "station_contested": "Sporná vkladní stanice!",
       "tips": {
         "deposit_stations": "Depozitní stanice slouží k ukládání všech minerálů nasbíraných krtky!",
@@ -88,9 +88,9 @@
         "moles_underground": "Hluboko pod zemí se krtci živí hlavně krví, potem a slzami svých nepřátel!",
         "power_ups": "V podzemí se v geodách nacházejí bonusy, které krtkům dávají různá vylepšení!"
       },
-      "victory": "Victory",
+      "victory": "Vítězství",
       "waiting_for_players": "Čekání na hráče...",
-      "you_are_dead": "Jsi mrtvý!"
+      "you_are_dead": "Jsi mrtev!"
     },
     "lobby": {
       "add_bot": "Přidat bota",
@@ -107,31 +107,31 @@
       "in_match": "V zápase",
       "invite": "Pozvánka",
       "join": "Připojte se k",
-      "kick": "Kick",
+      "kick": "Vyhodit",
       "list_title": "Seznam lobby",
       "name_prefix": "Krtek",
-      "open": "Otevřít",
+      "open": "Otevřené",
       "players": "Hráči",
       "private": "Soukromé",
       "ready": "Připraveno",
       "search_name": "Vyhledávání názvu",
-      "show_custom": "Zobrazit na zakázku",
+      "show_custom": "Zobrazit vlastní",
       "show_open": "Zobrazit pouze otevřené",
       "status": "Stav",
-      "teams_2v2v2v2": "Týmy (2v2v2v2v2)",
+      "teams_2v2v2v2": "Týmy (2v2v2v2)",
       "unready": "Nepřipravené"
     },
     "main_menu": {
-      "contributers": "Kredity",
-      "multiplayer": "Multiplayer",
-      "options": "Možnosti",
-      "play": "Přehrát",
-      "singleplayer": "Hra pro jednoho hráče",
+      "contributers": "Autoři",
+      "multiplayer": "Více hráčů",
+      "options": "Nastavení",
+      "play": "Hrát",
+      "singleplayer": "Jeden hráč",
       "title": "Minerální šílenství"
     },
     "pause": {
       "how_to_play": "Jak hrát",
-      "leave": "Opusťte"
+      "leave": "Opustit"
     },
     "play_mode": {
       "lobby_list": {
@@ -151,9 +151,9 @@
     "position": "Pozice",
     "post_match": {
       "scoreboard": {
-        "defeats": "Úmrtí",
+        "defeats": "Prohry",
         "eliminations": "Vyřazení",
-        "inventory": "Inventura",
+        "inventory": "Inventář",
         "score": "Skóre"
       },
       "title": "Výsledková tabule"
@@ -161,7 +161,7 @@
     "quickplay": {
       "auto_requeue": "Automatická žádost",
       "expected_time": "Odhadovaná čekací doba:",
-      "find_match": "Najít shodu",
+      "find_match": "Najít zápas",
       "game_modes": {
         "armageddon": {
           "description": "Týmy (4v4)",
@@ -173,7 +173,7 @@
         },
         "mayhem": {
           "description": "Zdarma pro všechny (8 hráčů)",
-          "title": "Mayhem"
+          "title": "Chaos"
         },
         "war": {
           "description": "Týmy (2v2v2v2)",
@@ -191,26 +191,26 @@
       "benchmark": "Srovnávací test",
       "borderless_fullscreen": "Bezokrajové zobrazení na celou obrazovku",
       "controller_sensitivity": "Citlivost ovladače",
-      "controls": "Ovládací prvky",
-      "customize_controls": "Přizpůsobení ovládacích prvků",
+      "controls": "Ovládání",
+      "customize_controls": "Přizpůsobení ovládání",
       "display_mode": "Režim zobrazení",
-      "effects_volume": "Objem efektu",
+      "effects_volume": "Hlasitost efektů",
       "fullscreen": "Celá obrazovka",
       "master_volume": "Hlavní hlasitost",
       "moss_quality": "Kvalita mechu",
-      "mouse_sensitivity": "Citlivost myší",
+      "mouse_sensitivity": "Citlivost myši",
       "music_volume": "Hlasitost hudby",
-      "resolution": "Rozlišení obrazovky",
+      "resolution": "Rozlišení",
       "vibration": "Vibrace",
       "video": "Video",
-      "windowed": "Okénko"
+      "windowed": "Režim v okně"
     },
     "start": {
-      "connection_lost": "Ztráta spojení",
+      "connection_lost": "Spojení ztraceno",
       "error": "Chyba",
       "feedback_prompt": "Chcete nám poskytnout zpětnou vazbu?",
       "how_to_play": "Jak hrát",
-      "play": "Přehrát",
+      "play": "Hrát",
       "tutorial_prompt": "Chcete si zahrát výukový program?"
     },
     "tools": {
@@ -222,13 +222,13 @@
           "throw_desc": "Vrhněte výbušnou bombu, která po krátkém zpoždění exploduje."
         },
         "grapple": {
-          "dash": "Dash",
+          "dash": "Sprintovat",
           "dash_desc": "Proveďte rychlý úprk ve směru svého pohybu.",
-          "hook": "Grapple",
-          "hook_desc": "Vysune rameno drapáku a přitáhne se k připojenému terénu."
+          "hook": "Háček na chytání",
+          "hook_desc": "Vysune háček na chytání a přitáhne se k připojenému terénu."
         },
         "pickaxe": {
-          "swing": "Swing",
+          "swing": "Mávat",
           "swing_desc": "Zbraň pro boj zblízka.",
           "throw": "Hodit",
           "throw_desc": "Házejte krumpáčem jako bumerangem a zasáhněte vzdálené cíle."
@@ -248,7 +248,7 @@
       "dynamite": "Dynamit",
       "grapple": "Háček na chytání",
       "jetpack": "Jetpack",
-      "magnetic": "Magnetické",
+      "magnetic": "Magnetický",
       "pickaxe": "Krumpáč",
       "rocket": "Raketa",
       "shovel": "Lopata",
@@ -257,9 +257,9 @@
         "damage": "Poškození",
         "detonation": "Detonace",
         "explosive": "Výbušnina",
-        "homing": "Homing",
+        "homing": "Navádění",
         "impact": "Dopad",
-        "magnetic": "Magnetické",
+        "magnetic": "Magnetický",
         "movement": "Pohyb",
         "timer": "Časovač",
         "type": "Typ"
@@ -271,18 +271,18 @@
         "mine_minerals": "Těžba minerálů pomocí krumpáče.",
         "pick_up_shards": "Sbírejte střepy z rozbitých minerálů.",
         "switch_to_bomb": "Přepněte na bombu s:",
-        "use_grappling_hook": "Použijte hák:",
+        "use_grappling_hook": "Použijte háček na chytání:",
         "use_scanner": "Použijte skener:"
       },
       "play_tutorial": "Přehrajte si výukový program",
       "task": {
-        "deposit_minerals": "Ložiska minerálů",
+        "deposit_minerals": "Uložení minerálů",
         "mine_minerals": "Těžba minerálů",
         "pick_up_shards": "Vyzvednutí střepů",
-        "use_grappling_hook": "Použití háku",
+        "use_grappling_hook": "Použití háčku na chytání",
         "use_scanner": "Použití skeneru"
       },
-      "title": "Výukový program:"
+      "title": "Návod:"
     }
   }
 }

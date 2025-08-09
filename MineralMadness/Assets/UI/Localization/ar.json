@@ -7,36 +7,36 @@
       "table_header": "متوسط 1٪ منخفض"
     },
     "common": {
-      "all": "الكل",
-      "back": "رجوع",
+      "all": "جميع",
+      "back": "الرجوع",
       "basic": "الأساسيات",
       "cancel": "إلغاء",
       "confirm": "تأكيد",
-      "continue": "تابع",
+      "continue": "متابعة",
       "deposit": "الإيداع",
       "description": "الوصف",
-      "disabled": "معاق",
-      "enabled": "ممكّنة",
-      "exit": "الخروج",
+      "disabled": "معطل",
+      "enabled": "مفعل",
+      "exit": "خروج",
       "game_mode": "وضع اللعب",
       "game_modes": "أوضاع اللعبة",
-      "high": "عالية",
-      "loading": "جاري التحميل...",
-      "low": "منخفضة",
+      "high": "مرتفع",
+      "loading": "تحميل...",
+      "low": "متدني",
       "medium": "متوسط",
       "name": "الاسم",
       "next": "التالي",
-      "no": "لا يوجد",
-      "none": "لا يوجد",
-      "off": "إيقاف التشغيل",
-      "ok": "حسناً",
-      "play": "اللعب",
+      "no": "لا",
+      "none": "لا شيء",
+      "off": "إيقاف",
+      "ok": "موافق",
+      "play": "لعب",
       "players": "اللاعبون",
       "reset": "إعادة تعيين",
       "settings": "الإعدادات",
       "status": "الحالة",
       "title": "العنوان",
-      "windowed": "نافذ",
+      "windowed": "الشاشة المصغرة",
       "yes": "نعم"
     },
     "controls": {
@@ -63,17 +63,17 @@
     "game": {
       "bank": "البنك",
       "collect_minerals_to_deposit": "جمع المعادن لإيداعها.",
-      "defeat": "الهزيمة",
+      "defeat": "خسارة",
       "depositing": "الإيداع...",
       "drill_rocket_launcher_picked_up": "المثقاب الصاروخي",
       "hotspot_spawned": "لقد ظهرت نقطة ساخنة!",
       "inventory": "المخزون",
-      "loading": "جاري التحميل...",
+      "loading": "تحميل...",
       "mineral_magnet_picked_up": "تم التقاط المغناطيس المعدني!",
       "minerals": "المعادن",
       "nuclear_bomb_picked_up": "تم التقاط القنبلة النووية",
       "protocol": "البروتوكول",
-      "respawning_in": "إعادة التفريخ في",
+      "respawning_in": "إعادة الإحياء في",
       "station_contested": "محطة الإيداع المتنازع عليها",
       "tips": {
         "deposit_stations": "تُستخدم محطات الإيداع لتخزين جميع المعادن التي تجمعها الشامات!",
@@ -88,9 +88,9 @@
         "moles_underground": "في أعماق الأرض، تعيش حيوانات الخلد في الغالب على دماء وعرق ودموع أعدائها!",
         "power_ups": "يمكن العثور على شكا من القوة التي تمنح الشامات تعزيزات مختلفة تحت الأرض في الجيود!"
       },
-      "victory": "النصر",
+      "victory": "انتصار",
       "waiting_for_players": "في انتظار اللاعبين...",
-      "you_are_dead": "أنت ميت!"
+      "you_are_dead": "أنت ميّت!"
     },
     "lobby": {
       "add_bot": "إضافة روبوت",
@@ -107,7 +107,7 @@
       "in_match": "في المباراة",
       "invite": "دعوة",
       "join": "انضم إلى",
-      "kick": "ركلة",
+      "kick": "طرد",
       "list_title": "قائمة الردهة",
       "name_prefix": "الخلد",
       "open": "مفتوح",
@@ -118,20 +118,20 @@
       "show_custom": "عرض مخصص",
       "show_open": "عرض مفتوح فقط",
       "status": "الحالة",
-      "teams_2v2v2v2": "الفرق (2 ضد 2 ضد 2 ضد 2 ضد 2 ضد 2)",
+      "teams_2v2v2v2": "الفرق (2 ضد 2 ضد 2 ضد 2)",
       "unready": "غير جاهز"
     },
     "main_menu": {
-      "contributers": "الاعتمادات",
+      "contributers": "القائمون على اللعبة",
       "multiplayer": "متعدد اللاعبين",
-      "options": "الخيارات",
-      "play": "اللعب",
+      "options": "خيارات",
+      "play": "لعب",
       "singleplayer": "لاعب واحد",
       "title": "جنون المعادن"
     },
     "pause": {
       "how_to_play": "كيفية اللعب",
-      "leave": "الإجازة"
+      "leave": "مغادرة"
     },
     "play_mode": {
       "lobby_list": {
@@ -151,7 +151,7 @@
     "position": "المنصب",
     "post_match": {
       "scoreboard": {
-        "defeats": "الوفيات",
+        "defeats": "الخسائر",
         "eliminations": "الإقصاءات",
         "inventory": "المخزون",
         "score": "النتيجة"
@@ -161,7 +161,7 @@
     "quickplay": {
       "auto_requeue": "إعادة الطلب التلقائي",
       "expected_time": "وقت الانتظار المقدر:",
-      "find_match": "البحث عن تطابق",
+      "find_match": "البحث عن مباراة",
       "game_modes": {
         "armageddon": {
           "description": "الفرق (4 ضد 4)",
@@ -176,7 +176,7 @@
           "title": "فوضى"
         },
         "war": {
-          "description": "الفرق (2 ضد 2 ضد 2 ضد 2 ضد 2)",
+          "description": "الفرق (2 ضد 2 ضد 2 ضد 2)",
           "title": "الحرب الشاملة"
         }
       },
@@ -191,26 +191,26 @@
       "benchmark": "المعيار",
       "borderless_fullscreen": "شاشة كاملة بلا حدود",
       "controller_sensitivity": "حساسية وحدة التحكم",
-      "controls": "عناصر التحكم",
-      "customize_controls": "تخصيص عناصر التحكم",
+      "controls": "مفاتيح التحكم",
+      "customize_controls": "تخصيص مفاتيح التحكم",
       "display_mode": "وضع العرض",
-      "effects_volume": "حجم التأثير",
-      "fullscreen": "ملء الشاشة",
+      "effects_volume": "مستوى المؤثرات الصوتية",
+      "fullscreen": "تكبير الشاشة",
       "master_volume": "مستوى الصوت الرئيسي",
       "moss_quality": "جودة الطحالب",
-      "mouse_sensitivity": "حساسية الفأر",
-      "music_volume": "حجم الموسيقى",
-      "resolution": "دقة الشاشة",
+      "mouse_sensitivity": "حساسية الفأرة",
+      "music_volume": "مستوى الموسيقى",
+      "resolution": "الدقة",
       "vibration": "الاهتزاز",
       "video": "فيديو",
-      "windowed": "نافذ"
+      "windowed": "الشاشة المصغرة"
     },
     "start": {
-      "connection_lost": "فقد الاتصال",
+      "connection_lost": "انقطع الإتصال",
       "error": "خطأ",
       "feedback_prompt": "هل تريد إبداء رأيك لنا؟",
       "how_to_play": "كيفية اللعب",
-      "play": "اللعب",
+      "play": "لعب",
       "tutorial_prompt": "هل ترغب في تشغيل البرنامج التعليمي؟"
     },
     "tools": {
@@ -218,19 +218,19 @@
         "dynamite": {
           "detonate": "تفجير",
           "detonate_desc": "يفجر أي قنابل يتم إلقاؤها.",
-          "throw": "الرمي",
+          "throw": "رمي",
           "throw_desc": "إلقاء قنبلة متفجرة، تنفجر بعد تأخير قصير."
         },
         "grapple": {
           "dash": "اندفاعة",
           "dash_desc": "قم باندفاعة سريعة في اتجاه حركتك.",
-          "hook": "تصارع",
-          "hook_desc": "يخرج ذراع المصارع ويسحب إلى التضاريس المرفقة."
+          "hook": "خطاف الجذب",
+          "hook_desc": "يخرج خطاف الجذب ويسحب إلى التضاريس المرفقة."
         },
         "pickaxe": {
           "swing": "التأرجح",
           "swing_desc": "سلاح اشتباك من مسافة قريبة.",
-          "throw": "الرمي",
+          "throw": "رمي",
           "throw_desc": "قم برمي المعول مثل البومرانغ لضرب الأهداف البعيدة."
         }
       },
@@ -244,7 +244,7 @@
         "rocket": "في بعض المناسبات تحتاج حقًا إلى مساحتك الشخصية ولكنك لا تريد أن يفوتك التفاعل مع حيواناتك المفضلة. أطلق هذه العروض الملونة من المودة ولن ينسوك أبداً.",
         "shovel": "يعتقد بعض حيوانات الخلد ببساطة أن المعول هو الأداة غير المناسبة للمهمة حيث أن الأداة الأكثر منطقية لاستخدامها عند الحفر هي المجرفة بالطبع. رائع لضرب الشامات في الرأس أيضاً."
       },
-      "drill": "الحفر",
+      "drill": "المثقاب",
       "dynamite": "ديناميت",
       "grapple": "خطاف الجذب",
       "jetpack": "الحقيبة النفاثة",
@@ -254,10 +254,10 @@
       "shovel": "مجرفة",
       "stats": {
         "arc": "القوس",
-        "damage": "الأضرار",
+        "damage": "الضرر",
         "detonation": "التفجير",
         "explosive": "متفجر",
-        "homing": "التوطين",
+        "homing": "التوجيه",
         "impact": "التأثير",
         "magnetic": "مغناطيسي",
         "movement": "الحركة",
@@ -277,12 +277,12 @@
       "play_tutorial": "تشغيل البرنامج التعليمي",
       "task": {
         "deposit_minerals": "إيداع المعادن",
-        "mine_minerals": "معادن المناجم",
+        "mine_minerals": "التنقيب عن المعادن",
         "pick_up_shards": "التقاط الشظايا",
         "use_grappling_hook": "استخدام خطاف الجذب",
         "use_scanner": "استخدام الماسح الضوئي"
       },
-      "title": "برنامج تعليمي:"
+      "title": "كيفية اللعب:"
     }
   }
 }

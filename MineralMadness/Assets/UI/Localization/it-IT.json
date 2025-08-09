@@ -10,14 +10,14 @@
       "all": "Tutti",
       "back": "Indietro",
       "basic": "Base",
-      "cancel": "Annullamento",
-      "confirm": "Confermare",
+      "cancel": "Annulla",
+      "confirm": "Conferma",
       "continue": "Continua",
-      "deposit": "Deposito",
+      "deposit": "Deposita",
       "description": "Descrizione",
-      "disabled": "Disabili",
+      "disabled": "Disattivato",
       "enabled": "Abilitato",
-      "exit": "Uscita",
+      "exit": "Esci",
       "game_mode": "Modalità di gioco",
       "game_modes": "Modalità di gioco",
       "high": "Alto",
@@ -29,10 +29,10 @@
       "no": "No",
       "none": "Nessuno",
       "off": "Spento",
-      "ok": "Ok",
-      "play": "Gioco",
+      "ok": "OK",
+      "play": "Gioca",
       "players": "Giocatori",
-      "reset": "Reset",
+      "reset": "Reimposta",
       "settings": "Impostazioni",
       "status": "Stato",
       "title": "Titolo",
@@ -44,11 +44,11 @@
       "controls": "Controlli",
       "deposit_station": "Stazione di deposito",
       "how_to_play": "Come giocare",
-      "instructions": "Usa il piccone e le bombe per distruggere e raccogliere i minerali.\n\nPer facilitare la navigazione nelle grotte, il vostro appaltatore vi ha fornito un rampino e uno scanner del terreno, poiché crede fermamente nell'efficienza.\n\nPer tenere al sicuro i minerali, riponeteli in uno dei vari carrelli sparsi per la mappa. Le altre talpe hanno braccia corte e non riusciranno a raggiungerlo.\n\nSe incontrate un'altra talpa, cercate di eliminarla con le bombe per farle cadere i minerali. Potete anche usare il piccone da vicino.\n\nTenete d'occhio i potenziamenti. Si trovano sparsi per il livello e contengono alcuni potenziamenti molto utili.\n\nLa prima talpa che deposita abbastanza minerali o quella con il numero di minerali più alto allo scadere del tempo vince!",
+      "instructions": "Usa il piccone e le bombe per distruggere e raccogliere i minerali.\n\nPer muoverti più facilmente nelle grotte, l'appaltatore ti ha fornito un rampino e uno scanner del terreno, nel nome dell'efficienza.\n\nPer tenere al sicuro i minerali, riponili in uno dei carrelli presenti sulla mappa. Le altre talpe hanno le braccia corte e non riusciranno a raggiungerli.\n\nSe incontri un'altra talpa, prova a eliminarla con le bombe così lascerà cadere i minerali. Da vicino puoi usare anche il piccone.\n\nTieni d'occhio i potenziamenti: sono sparsi per il livello e forniscono utili miglioramenti.\n\nVince la talpa che deposita per prima abbastanza minerali o che ha più minerali allo scadere del tempo!",
       "keyboard": "Tastiera",
       "mineral_hotspot": "Hotspot minerario",
       "nintendo_controller": "Controller Nintendo",
-      "playstation_controller": "Controller Playstation",
+      "playstation_controller": "Controller PlayStation",
       "scanner_icons": "Icone dello scanner",
       "xbox_controller": "Controller Xbox"
     },
@@ -62,18 +62,18 @@
     },
     "game": {
       "bank": "Banca",
-      "collect_minerals_to_deposit": "Raccogliere minerali da depositare.",
+      "collect_minerals_to_deposit": "Raccogli minerali da depositare.",
       "defeat": "Sconfitta",
-      "depositing": "Deposito...",
-      "drill_rocket_launcher_picked_up": "Esercitazione a razzo!",
-      "hotspot_spawned": "È nato un hotspot!",
+      "depositing": "Deposito in corso...",
+      "drill_rocket_launcher_picked_up": "Trapano razzo!",
+      "hotspot_spawned": "È apparso un hotspot!",
       "inventory": "Inventario",
       "loading": "Caricamento...",
       "mineral_magnet_picked_up": "Magnete minerale raccolto!",
       "minerals": "Minerali",
-      "nuclear_bomb_picked_up": "Raccolta di una bomba nucleare!",
+      "nuclear_bomb_picked_up": "Bomba nucleare raccolta!",
       "protocol": "Protocollo",
-      "respawning_in": "Ripartenza in",
+      "respawning_in": "Respawn tra:",
       "station_contested": "Stazione di deposito contestata!",
       "tips": {
         "deposit_stations": "Le stazioni di deposito sono utilizzate per immagazzinare tutti i minerali raccolti dalle talpe!",
@@ -88,70 +88,70 @@
         "moles_underground": "Nelle profondità del sottosuolo, le talpe vivono soprattutto di sangue, sudore e lacrime dei loro nemici!",
         "power_ups": "Sottoterra, nei geodi, si trovano i potenziamenti che danno alle talpe diversi vantaggi!"
       },
-      "victory": "La vittoria",
+      "victory": "Vittoria",
       "waiting_for_players": "In attesa di giocatori...",
-      "you_are_dead": "Sei morto!"
+      "you_are_dead": "Sei morto."
     },
     "lobby": {
       "add_bot": "Aggiungi bot",
       "column_game_mode": "Modalità di gioco",
       "column_players": "Giocatori",
       "column_status": "Stato",
-      "create": "Creare",
-      "creation_title": "Creare una lobby",
+      "create": "Crea",
+      "creation_title": "Crea una lobby",
       "custom": "Personalizzato",
       "default": "Predefinito",
       "ffa_8p": "Libero per tutti (8 giocatori)",
       "filter_title": "Filtro lobby",
-      "full": "Completo",
+      "full": "Pieno",
       "in_match": "In partita",
-      "invite": "Invito",
-      "join": "Unirsi",
-      "kick": "Calcio",
+      "invite": "Invita",
+      "join": "Unisciti",
+      "kick": "Espelli",
       "list_title": "Elenco delle lobby",
       "name_prefix": "Talpa",
-      "open": "Aperto",
+      "open": "Aperte",
       "players": "Giocatori",
       "private": "Privato",
       "ready": "Pronto",
-      "search_name": "Nome della ricerca",
-      "show_custom": "Vista personalizzata",
-      "show_open": "Mostra solo aperta",
+      "search_name": "Cerca nome",
+      "show_custom": "Mostra personalizzati",
+      "show_open": "Mostra solo aperte",
       "status": "Stato",
-      "teams_2v2v2v2": "Squadre (2v2v2v2v2)",
+      "teams_2v2v2v2": "Squadre (2v2v2v2)",
       "unready": "Non pronto"
     },
     "main_menu": {
       "contributers": "Crediti",
       "multiplayer": "Multigiocatore",
       "options": "Opzioni",
-      "play": "Gioco",
+      "play": "Gioca",
       "singleplayer": "Giocatore singolo",
       "title": "Follia minerale"
     },
     "pause": {
       "how_to_play": "Come giocare",
-      "leave": "Lasciare"
+      "leave": "Esci"
     },
     "play_mode": {
       "lobby_list": {
-        "description": "Partecipate o create partite con impostazioni personalizzate e giocate a piacere.",
+        "description": "Partecipa o crea partite con impostazioni personalizzate e gioca come preferisci.",
         "title": "Elenco delle lobby"
       },
       "quickplay": {
-        "description": "Partecipate rapidamente a una partita e giocate con le impostazioni predefinite della partita.",
+        "description": "Partecipa rapidamente a una partita e gioca con le impostazioni predefinite.",
         "title": "Gioco rapido"
       },
       "sandbox": {
-        "description": "Entrate da soli nella modalità sandbox ed esplorate al vostro ritmo",
-        "title": "Modalità Sandbox"
+        "description": "Entra da solo nella modalità sandbox ed esplora al tuo ritmo",
+        "title": "Modalità sandbox"
       },
       "title": "Modalità di gioco"
     },
     "position": "Posizione",
     "post_match": {
       "scoreboard": {
-        "defeats": "Decessi",
+        "defeats": "Sconfitte",
         "eliminations": "Eliminazioni",
         "inventory": "Inventario",
         "score": "Punteggio"
@@ -159,9 +159,9 @@
       "title": "Tabellone"
     },
     "quickplay": {
-      "auto_requeue": "Richiamo automatico",
+      "auto_requeue": "Accodamento automatico",
       "expected_time": "Tempo di attesa stimato:",
-      "find_match": "Trova corrispondenza",
+      "find_match": "Trova partita",
       "game_modes": {
         "armageddon": {
           "description": "Squadre (4v4)",
@@ -173,7 +173,7 @@
         },
         "mayhem": {
           "description": "Libero per tutti (8 giocatori)",
-          "title": "Tumulto"
+          "title": "Caos"
         },
         "war": {
           "description": "Squadre (2v2v2v2)",
@@ -181,7 +181,7 @@
         }
       },
       "searching": "Ricerca...",
-      "stop_searching": "Smettere di cercare",
+      "stop_searching": "Interrompi ricerca",
       "time": "Tempo:",
       "title": "Gioco rapido"
     },
@@ -190,17 +190,17 @@
       "basic": "Base",
       "benchmark": "Benchmark",
       "borderless_fullscreen": "Schermo intero senza bordi",
-      "controller_sensitivity": "Sensibilità del controllore",
+      "controller_sensitivity": "Sensibilità del controller",
       "controls": "Controlli",
-      "customize_controls": "Personalizzazione dei controlli",
+      "customize_controls": "Personalizza controlli",
       "display_mode": "Modalità di visualizzazione",
-      "effects_volume": "Volume dell'effetto",
+      "effects_volume": "Volume degli effetti sonori",
       "fullscreen": "Schermo intero",
       "master_volume": "Volume master",
       "moss_quality": "Qualità del muschio",
       "mouse_sensitivity": "Sensibilità del mouse",
       "music_volume": "Volume della musica",
-      "resolution": "Risoluzione dello schermo",
+      "resolution": "Risoluzione",
       "vibration": "Vibrazioni",
       "video": "Video",
       "windowed": "A finestra"
@@ -216,26 +216,26 @@
     "tools": {
       "controls": {
         "dynamite": {
-          "detonate": "Detonare",
+      "detonate": "Detona",
           "detonate_desc": "Fa esplodere le bombe lanciate.",
           "throw": "Lancio",
           "throw_desc": "Lancia una bomba esplosiva che esplode dopo un breve ritardo."
         },
         "grapple": {
-          "dash": "Trattino",
-          "dash_desc": "Eseguire un rapido scatto nella propria direzione di movimento.",
+      "dash": "Sprint",
+      "dash_desc": "Esegui uno scatto rapido nella direzione di movimento.",
           "hook": "Rampino",
           "hook_desc": "Espelle il braccio di presa e lo tira verso il terreno attaccato."
         },
         "pickaxe": {
-          "swing": "Altalena",
+      "swing": "Colpo",
           "swing_desc": "Arma da mischia a distanza ravvicinata.",
           "throw": "Lancio",
           "throw_desc": "Lanciate il piccone come un boomerang per colpire bersagli lontani."
         }
       },
       "descriptions": {
-        "drill": "Gli strumenti primitivi hanno i loro vantaggi, ma quando è arrivata l'era industriale. Perché non usare un trapano? Ha una potenza di scavo superiore, ma è inconsistente in un duello.",
+        "drill": "Gli strumenti primitivi hanno i loro vantaggi, ma con l'arrivo dell'era industriale, perché non usare un trapano? Ha una potenza di scavo superiore, ma è poco efficace in duello.",
         "dynamite": "La madre di tutti gli esplosivi! Il primo ad abbellire le mani delle talpe. Con il suo potere, è nata una nuova specie superiore. Usatela per dominare chiunque vi ostacoli.",
         "grapple": "Per coloro che pensano di avere le braccia troppo corte. Non è colpa vostra, ma dei vostri antenati. Ma con questi non deve essere per forza così. Afferrate e tirate ovunque il vostro cuore desideri. Siate liberi come un Larry!",
         "jetpack": "Qualcuno ha pensato che i razzi fossero molto belli e ha avuto l'idea di appiccicarseli addosso. Non l'abbiamo più visto da allora, ma ne aveva qualcuno in più in giro. Divertente? Sì! Sicuro? Forse.",
@@ -246,7 +246,7 @@
       },
       "drill": "Trapano",
       "dynamite": "Dinamite",
-      "grapple": "Gancio di presa",
+      "grapple": "Rampino",
       "jetpack": "Jetpack",
       "magnetic": "Magnetico",
       "pickaxe": "Piccone",
@@ -254,10 +254,10 @@
       "shovel": "Pala",
       "stats": {
         "arc": "Arco",
-        "damage": "Danni",
+        "damage": "Danno",
         "detonation": "Detonazione",
         "explosive": "Esplosivo",
-        "homing": "Homing",
+        "homing": "A ricerca",
         "impact": "Impatto",
         "magnetic": "Magnetico",
         "movement": "Movimento",
@@ -267,20 +267,20 @@
     },
     "tutorial": {
       "objective": {
-        "deposit_minerals": "Depositare i minerali nella stazione di deposito.",
-        "mine_minerals": "Estrarre minerali con il piccone.",
-        "pick_up_shards": "Raccogliere i frammenti dei minerali in frantumi.",
-        "switch_to_bomb": "Passare alla bomba con:",
-        "use_grappling_hook": "Usa il tuo rampino:",
-        "use_scanner": "Utilizzare lo scanner:"
+      "deposit_minerals": "Deposita i minerali nella stazione di deposito.",
+      "mine_minerals": "Estrai minerali con il piccone.",
+      "pick_up_shards": "Raccogli i frammenti dei minerali in frantumi.",
+      "switch_to_bomb": "Passa alla bomba con:",
+      "use_grappling_hook": "Usa il rampino:",
+      "use_scanner": "Usa lo scanner:"
       },
-      "play_tutorial": "Eseguire l'esercitazione",
+      "play_tutorial": "Gioca il tutorial",
       "task": {
-        "deposit_minerals": "Minerali di deposito",
-        "mine_minerals": "Minerali di miniera",
-        "pick_up_shards": "Raccogliere i frammenti",
-        "use_grappling_hook": "Utilizzare il rampino",
-        "use_scanner": "Utilizzare lo scanner"
+        "deposit_minerals": "Deposita i minerali",
+        "mine_minerals": "Estrai i minerali",
+        "pick_up_shards": "Raccogli i frammenti",
+        "use_grappling_hook": "Usa il rampino",
+        "use_scanner": "Usa lo scanner"
       },
       "title": "Tutorial:"
     }

@@ -11,13 +11,13 @@
       "back": "Powrót",
       "basic": "Podstawowy",
       "cancel": "Anuluj",
-      "confirm": "Potwierdzenie",
+      "confirm": "Potwierdź",
       "continue": "Kontynuuj",
-      "deposit": "Depozyt",
+      "deposit": "Zdeponuj",
       "description": "Opis",
-      "disabled": "Wyłączony",
+      "disabled": "Wyłączone",
       "enabled": "Włączone",
-      "exit": "Wyjście",
+      "exit": "Wyjdź",
       "game_mode": "Tryb gry",
       "game_modes": "Tryby gry",
       "high": "Wysoki",
@@ -25,18 +25,18 @@
       "low": "Niski",
       "medium": "Średni",
       "name": "Nazwa",
-      "next": "Następny",
+      "next": "Dalej",
       "no": "Nie",
       "none": "Brak",
-      "off": "Wył.",
-      "ok": "Ok",
-      "play": "Grać",
+      "off": "Wyłączone",
+      "ok": "OK",
+      "play": "Graj",
       "players": "Gracze",
       "reset": "Reset",
       "settings": "Ustawienia",
       "status": "Status",
       "title": "Tytuł",
-      "windowed": "Windowed",
+      "windowed": "Tryb okienkowy",
       "yes": "Tak"
     },
     "controls": {
@@ -46,9 +46,9 @@
       "how_to_play": "Jak grać",
       "instructions": "Używaj kilofa i bomb do niszczenia i zbierania minerałów.\n\nAby ułatwić poruszanie się po jaskiniach, wykonawca dostarczył ci hak i skaner terenu, ponieważ mocno wierzy w wydajność.\n\nAby zachować bezpieczeństwo minerałów, przechowuj je w jednym z różnych wózków rozmieszczonych na mapie. Pozostałe krety mają krótkie ramiona i nie będą w stanie sięgnąć do środka.\n\nJeśli napotkasz innego kreta, spróbuj zlikwidować go bombami, aby upuścił swoje minerały. Możesz także użyć kilofa z bliska.\n\nWypatruj ulepszeń. Można je znaleźć rozrzucone po całym poziomie i zawierają kilka bardzo przydatnych ulepszeń.\n\nPierwszy kret, który zdeponuje wystarczającą ilość minerałów lub ten z największą liczbą minerałów, gdy skończy się czas, wygrywa!",
       "keyboard": "Klawiatura",
-      "mineral_hotspot": "Mineralny hotspot",
+      "mineral_hotspot": "Hotspot minerałów",
       "nintendo_controller": "Kontroler Nintendo",
-      "playstation_controller": "Kontroler Playstation",
+      "playstation_controller": "Kontroler PlayStation",
       "scanner_icons": "Ikony skanera",
       "xbox_controller": "Kontroler Xbox"
     },
@@ -58,7 +58,7 @@
       "marketing": "Marketing",
       "music": "Muzyka",
       "special_thanks": "Specjalne podziękowania",
-      "title": "Kredyty"
+      "title": "Twórcy"
     },
     "game": {
       "bank": "Bank",
@@ -67,13 +67,13 @@
       "depositing": "Deponowanie...",
       "drill_rocket_launcher_picked_up": "Wiertarka rakietowa!",
       "hotspot_spawned": "Pojawił się hotspot!",
-      "inventory": "Inwentaryzacja",
+      "inventory": "Ekwipunek",
       "loading": "Ładowanie...",
-      "mineral_magnet_picked_up": "Magnes mineralny odebrany!",
+      "mineral_magnet_picked_up": "Magnes do minerałów zdobyty!",
       "minerals": "Minerały",
-      "nuclear_bomb_picked_up": "Bomba atomowa odebrana!",
+      "nuclear_bomb_picked_up": "Bomba atomowa zdobyta!",
       "protocol": "Protokół",
-      "respawning_in": "Odradzanie się w",
+      "respawning_in": "Odrodzenie za:",
       "station_contested": "Stacja depozytowa zakwestionowana!",
       "tips": {
         "deposit_stations": "Stacje depozytowe służą do przechowywania wszystkich minerałów zebranych przez krety!",
@@ -105,18 +105,18 @@
       "filter_title": "Filtr w holu",
       "full": "Pełny",
       "in_match": "W meczu",
-      "invite": "Zaproszenie",
+      "invite": "Zaproś",
       "join": "Dołącz",
-      "kick": "Kopnięcie",
+      "kick": "Wyrzuć",
       "list_title": "Lista lobby",
       "name_prefix": "Kret",
-      "open": "Otwarty",
+      "open": "Otwarte",
       "players": "Gracze",
       "private": "Prywatny",
       "ready": "Gotowy",
-      "search_name": "Nazwa wyszukiwania",
-      "show_custom": "Wyświetl niestandardowe",
-      "show_open": "Pokaz tylko otwarty",
+      "search_name": "Szukaj nazwy",
+      "show_custom": "Pokaż niestandardowe",
+      "show_open": "Pokaż tylko otwarte",
       "status": "Status",
       "teams_2v2v2v2": "Drużyny (2v2v2v2)",
       "unready": "Niegotowy"
@@ -151,17 +151,17 @@
     "position": "Pozycja",
     "post_match": {
       "scoreboard": {
-        "defeats": "Zgony",
+      "defeats": "Porażki",
         "eliminations": "Eliminacje",
-        "inventory": "Inwentaryzacja",
+      "inventory": "Ekwipunek",
         "score": "Wynik"
       },
       "title": "Tabela wyników"
     },
     "quickplay": {
-      "auto_requeue": "Automatyczne żądanie",
+      "auto_requeue": "Automatyczne ponowne ustawienie w kolejce",
       "expected_time": "Szacowany czas oczekiwania:",
-      "find_match": "Znajdź dopasowanie",
+      "find_match": "Znajdź mecz",
       "game_modes": {
         "armageddon": {
           "description": "Drużyny (4v4)",
@@ -181,7 +181,7 @@
         }
       },
       "searching": "Wyszukiwanie...",
-      "stop_searching": "Przestań szukać",
+      "stop_searching": "Zatrzymaj wyszukiwanie",
       "time": "Czas:",
       "title": "Quickplay"
     },
@@ -194,16 +194,16 @@
       "controls": "Elementy sterujące",
       "customize_controls": "Dostosowywanie elementów sterujących",
       "display_mode": "Tryb wyświetlania",
-      "effects_volume": "Głośność efektu",
+      "effects_volume": "Głośność efektów",
       "fullscreen": "Pełny ekran",
       "master_volume": "Głośność główna",
       "moss_quality": "Jakość mchu",
       "mouse_sensitivity": "Wrażliwość myszy",
       "music_volume": "Głośność muzyki",
-      "resolution": "Rozdzielczość ekranu",
+      "resolution": "Rozdzielczość",
       "vibration": "Wibracje",
       "video": "Wideo",
-      "windowed": "Windowed"
+      "windowed": "Tryb okienkowy"
     },
     "start": {
       "connection_lost": "Połączenie utracone",
@@ -222,13 +222,13 @@
           "throw_desc": "Rzuca wybuchową bombą, która eksploduje po krótkim czasie."
         },
         "grapple": {
-          "dash": "Kreska",
+          "dash": "Sprint",
           "dash_desc": "Wykonaj szybki skok w kierunku, w którym się poruszasz.",
-          "hook": "Chwytak",
+          "hook": "Hak",
           "hook_desc": "Wysuwa ramię chwytaka i przyciąga je do terenu."
         },
         "pickaxe": {
-          "swing": "Huśtawka",
+          "swing": "Zamach",
           "swing_desc": "Broń do walki wręcz na bliskim dystansie.",
           "throw": "Rzut",
           "throw_desc": "Rzucaj kilofem jak bumerangiem, aby trafiać w odległe cele."

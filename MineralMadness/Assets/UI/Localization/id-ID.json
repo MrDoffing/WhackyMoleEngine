@@ -13,9 +13,9 @@
       "cancel": "Batal",
       "confirm": "Konfirmasi",
       "continue": "Lanjutkan",
-      "deposit": "Deposit",
+      "deposit": "Setor",
       "description": "Deskripsi",
-      "disabled": "Dinonaktifkan",
+      "disabled": "Nonaktif",
       "enabled": "Diaktifkan",
       "exit": "Keluar",
       "game_mode": "Mode permainan",
@@ -26,29 +26,29 @@
       "medium": "Sedang",
       "name": "Nama",
       "next": "Berikutnya",
-      "no": "Tidak.",
+      "no": "Tidak",
       "none": "Tidak ada",
       "off": "Mati",
-      "ok": "Baiklah.",
-      "play": "Bermain",
+      "ok": "OK",
+      "play": "Main",
       "players": "Pemain",
-      "reset": "Atur ulang",
+      "reset": "Setel ulang",
       "settings": "Pengaturan",
       "status": "Status",
       "title": "Judul",
       "windowed": "Berjendela",
-      "yes": "Ya."
+      "yes": "Ya"
     },
     "controls": {
-      "actions": "Tindakan",
+      "actions": "Aksi",
       "controls": "Kontrol",
       "deposit_station": "Stasiun penyetoran",
       "how_to_play": "Cara bermain",
-      "instructions": "Gunakan Beliung dan Bom untuk menghancurkan dan mengumpulkan mineral.\n\nUntuk menavigasi gua dengan lebih mudah, kontraktor Anda telah memberi Anda pengait dan pemindai medan, karena mereka sangat percaya pada efisiensi.\n\nAgar mineral Anda tetap aman, simpanlah di salah satu gerobak yang tersedia di peta. Tahi lalat lainnya memiliki lengan yang pendek dan tidak akan bisa menjangkau ke dalamnya.\n\nJika Anda menemukan tahi lalat lain, cobalah untuk menghabisi mereka dengan bom untuk membuat mereka menjatuhkan mineralnya. Anda juga bisa menggunakan beliung dari dekat.\n\nPerhatikan terus powerup. Mereka dapat ditemukan tersebar di seluruh level dan berisi beberapa peningkatan yang sangat berguna.\n\nTahi lalat pertama yang menyimpan mineral yang cukup atau yang memiliki jumlah mineral tertinggi saat waktu habis adalah pemenangnya!",
+      "instructions": "Gunakan beliung dan bom untuk menghancurkan dan mengumpulkan mineral.\n\nAgar lebih mudah menavigasi gua, kontraktor Anda membekali Anda dengan pengait dan pemindai medan, karena percaya pada efisiensi.\n\nAgar mineral Anda tetap aman, simpan di salah satu gerobak yang tersedia di peta. Tahi lalat lain bertangan pendek dan tidak akan bisa meraihnya.\n\nJika Anda bertemu tahi lalat lain, coba habisi dengan bom agar mereka menjatuhkan mineralnya. Anda juga bisa menggunakan beliung dari jarak dekat.\n\nPerhatikan power-up. Mereka tersebar di level dan berisi peningkatan yang sangat berguna.\n\nPemenang adalah tahi lalat pertama yang menyetor cukup mineral atau yang memiliki mineral terbanyak saat waktu habis!",
       "keyboard": "Keyboard",
       "mineral_hotspot": "Hotspot mineral",
       "nintendo_controller": "Pengontrol Nintendo",
-      "playstation_controller": "Pengontrol Playstation",
+      "playstation_controller": "Pengontrol PlayStation",
       "scanner_icons": "Ikon pemindai",
       "xbox_controller": "Pengontrol Xbox"
     },
@@ -62,18 +62,18 @@
     },
     "game": {
       "bank": "Bank",
-      "collect_minerals_to_deposit": "Mengumpulkan mineral untuk disimpan.",
+      "collect_minerals_to_deposit": "Kumpulkan mineral untuk disetor.",
       "defeat": "Kekalahan",
-      "depositing": "Penyetoran...",
+      "depositing": "Menyetor...",
       "drill_rocket_launcher_picked_up": "Bor roket!",
       "hotspot_spawned": "Sebuah hotspot telah muncul!",
-      "inventory": "Persediaan",
+      "inventory": "Inventaris",
       "loading": "Memuat...",
-      "mineral_magnet_picked_up": "Magnet mineral terangkat!",
+      "mineral_magnet_picked_up": "Magnet mineral diambil!",
       "minerals": "Mineral",
-      "nuclear_bomb_picked_up": "Bom nuklir dijemput!",
+      "nuclear_bomb_picked_up": "Bom nuklir diambil!",
       "protocol": "Protokol",
-      "respawning_in": "Respawning dalam",
+      "respawning_in": "Muncul kembali dalam:",
       "station_contested": "Stasiun penyimpanan diperebutkan!",
       "tips": {
         "deposit_stations": "Stasiun penyimpanan digunakan untuk menyimpan semua mineral yang dikumpulkan oleh tahi lalat!",
@@ -89,15 +89,15 @@
         "power_ups": "Power-up yang memberikan berbagai peningkatan pada tahi lalat dapat ditemukan di bawah tanah dalam geode!"
       },
       "victory": "Kemenangan",
-      "waiting_for_players": "Menunggu para pemain...",
-      "you_are_dead": "Kau mati!"
+      "waiting_for_players": "Menunggu pemain...",
+      "you_are_dead": "Kamu mati."
     },
     "lobby": {
       "add_bot": "Tambahkan bot",
       "column_game_mode": "Mode permainan",
       "column_players": "Pemain",
       "column_status": "Status",
-      "create": "Membuat",
+      "create": "Buat",
       "creation_title": "Buat lobi",
       "custom": "Kustom",
       "default": "Default",
@@ -105,45 +105,45 @@
       "filter_title": "Filter lobi",
       "full": "Penuh",
       "in_match": "Dalam pertandingan",
-      "invite": "Mengundang",
-      "join": "Bergabung",
-      "kick": "Tendangan",
+      "invite": "Undang",
+      "join": "Gabung",
+      "kick": "Keluarkan",
       "list_title": "Daftar lobi",
-      "name_prefix": "Mole",
-      "open": "Buka",
+      "name_prefix": "Tahi Lalat",
+      "open": "Terbuka",
       "players": "Pemain",
       "private": "Pribadi",
       "ready": "Siap",
-      "search_name": "Nama pencarian",
-      "show_custom": "Lihat kustom",
-      "show_open": "Tampilkan hanya terbuka",
+      "search_name": "Cari nama",
+      "show_custom": "Tampilkan kustom",
+      "show_open": "Hanya tampilkan yang terbuka",
       "status": "Status",
-      "teams_2v2v2v2": "Tim (2v2v2v2v2)",
+      "teams_2v2v2v2": "Tim (2v2v2v2)",
       "unready": "Belum siap"
     },
     "main_menu": {
       "contributers": "Kredit",
-      "multiplayer": "Multiplayer",
-      "options": "Pilihan",
-      "play": "Bermain",
+      "multiplayer": "Multipemain",
+      "options": "Opsi",
+      "play": "Main",
       "singleplayer": "Pemain tunggal",
       "title": "Kegilaan Mineral"
     },
     "pause": {
       "how_to_play": "Cara bermain",
-      "leave": "Pergi."
+      "leave": "Keluar"
     },
     "play_mode": {
       "lobby_list": {
-        "description": "Bergabunglah atau buat pertandingan dengan pengaturan khusus dan mainkan sesuka hati Anda",
+        "description": "Gabung atau buat pertandingan dengan pengaturan kustom, dan main sesukamu.",
         "title": "Daftar lobi"
       },
       "quickplay": {
-        "description": "Bergabunglah dengan pertandingan dengan cepat dan mainkan dengan pengaturan pertandingan default",
-        "title": "Quickplay"
+        "description": "Gabung cepat ke pertandingan dan main dengan pengaturan default.",
+        "title": "Main cepat"
       },
       "sandbox": {
-        "description": "Masuklah sendiri ke mode kotak pasir dan jelajahi sesuai keinginan Anda",
+        "description": "Masuk sendiri ke mode kotak pasir dan jelajahi sesukamu.",
         "title": "Mode kotak pasir"
       },
       "title": "Mode permainan"
@@ -151,17 +151,17 @@
     "position": "Posisi",
     "post_match": {
       "scoreboard": {
-        "defeats": "Kematian",
+        "defeats": "Kekalahan",
         "eliminations": "Eliminasi",
-        "inventory": "Persediaan",
+        "inventory": "Inventaris",
         "score": "Skor"
       },
       "title": "Papan skor"
     },
     "quickplay": {
-      "auto_requeue": "Permintaan otomatis",
+      "auto_requeue": "Antri ulang otomatis",
       "expected_time": "Perkiraan waktu tunggu:",
-      "find_match": "Temukan kecocokan",
+      "find_match": "Cari pertandingan",
       "game_modes": {
         "armageddon": {
           "description": "Tim (4v4)",
@@ -183,16 +183,16 @@
       "searching": "Mencari...",
       "stop_searching": "Berhenti mencari",
       "time": "Waktu:",
-      "title": "Quickplay"
+      "title": "Main cepat"
     },
     "settings": {
       "audio": "Audio",
       "basic": "Dasar",
-      "benchmark": "Tolok ukur",
-      "borderless_fullscreen": "Layar penuh tanpa batas",
+      "benchmark": "Benchmark",
+      "borderless_fullscreen": "Layar penuh tanpa bingkai",
       "controller_sensitivity": "Sensitivitas pengontrol",
       "controls": "Kontrol",
-      "customize_controls": "Menyesuaikan kontrol",
+      "customize_controls": "Sesuaikan kontrol",
       "display_mode": "Mode tampilan",
       "effects_volume": "Volume efek",
       "fullscreen": "Layar penuh",
@@ -200,7 +200,7 @@
       "moss_quality": "Kualitas lumut",
       "mouse_sensitivity": "Sensitivitas mouse",
       "music_volume": "Volume musik",
-      "resolution": "Resolusi layar",
+      "resolution": "Resolusi",
       "vibration": "Getaran",
       "video": "Video",
       "windowed": "Berjendela"
@@ -210,43 +210,43 @@
       "error": "Kesalahan",
       "feedback_prompt": "Apakah Anda ingin memberikan umpan balik kepada kami?",
       "how_to_play": "Cara bermain",
-      "play": "Bermain",
+      "play": "Main",
       "tutorial_prompt": "Apakah Anda ingin memainkan tutorialnya?"
     },
     "tools": {
       "controls": {
         "dynamite": {
-          "detonate": "Meledakkan",
+          "detonate": "Detonasi",
           "detonate_desc": "Meledakkan bom apa pun yang dilemparkan.",
           "throw": "Lempar",
           "throw_desc": "Melempar bom peledak, meledak setelah penundaan singkat."
         },
         "grapple": {
-          "dash": "Dash",
+          "dash": "Sprint",
           "dash_desc": "Lakukan lari cepat ke arah gerakan Anda.",
-          "hook": "Bergulat",
-          "hook_desc": "Mengeluarkan lengan cengkeraman dan menarik ke medan yang terpasang."
+          "hook": "Pengait",
+          "hook_desc": "Menembakkan pengait dan menarik Anda ke permukaan."
         },
         "pickaxe": {
           "swing": "Ayunan",
-          "swing_desc": "Senjata jarak dekat.",
+          "swing_desc": "Senjata jarak dekat jarak pendek.",
           "throw": "Lempar",
           "throw_desc": "Lemparkan beliung seperti bumerang untuk mengenai target yang jauh."
         }
       },
       "descriptions": {
-        "drill": "Alat-alat primitif memiliki manfaatnya sendiri, tetapi ketika era industri mulai berkembang, alat ini pun mulai ditinggalkan. Mengapa tidak menggunakan bor? Alat ini memiliki daya gali yang unggul namun sangat lemah dalam duel.",
-        "dynamite": "Induk dari semua bahan peledak! Yang pertama menghiasi tangan mol. Dengan kekuatannya, lahirlah spesies baru yang lebih unggul. Gunakan untuk mendominasi siapa pun yang menghalangi Anda.",
-        "grapple": "Bagi mereka yang merasa lengan mereka terlalu pendek. Itu bukan salah Anda, itu salah nenek moyang Anda. Tapi dengan ini, tidak harus seperti ini. Pegang dan tarik diri Anda ke mana pun yang Anda inginkan. Jadilah bebas seperti Larry!",
-        "jetpack": "Seseorang berpikir bahwa roket itu sangat keren dan muncul dengan ide untuk menempelkannya pada dirinya sendiri. Kami tidak pernah melihatnya lagi sejak saat itu, tetapi dia masih memiliki beberapa lagi. Menyenangkan? Ya! Aman? Mungkin.",
-        "magnetic": "Ada beberapa tahi lalat yang berani menjauh dari bahan peledak dan mengutak-atik kekuatan di luar masyarakat tahi lalat. Mereka menyebutnya magnetisme dan dianggap dapat menarik semua mineral yang berada di dekatnya. Ini adalah penghujatan dan tidak boleh digunakan dalam keadaan apa pun.",
-        "pickaxe": "Sahabat terbaik para tikus tanah. Tahi lalat diharuskan untuk menguasai cara menggunakan beliung saat mereka masih anakan, sebelum dikirim ke tambang.",
-        "rocket": "Pada beberapa kesempatan, Anda benar-benar membutuhkan ruang pribadi Anda, tetapi Anda tetap tidak ingin melewatkan interaksi dengan tahi lalat kesayangan Anda. Tunjukkan kasih sayang yang penuh warna dan mereka tidak akan pernah melupakan Anda.",
-        "shovel": "Sebagian orang beranggapan bahwa beliung adalah alat yang salah untuk pekerjaan itu, karena alat yang paling logis untuk digunakan saat menggali tentu saja sekop. Juga bagus untuk memukul tahi lalat di kepala."
+        "drill": "Alat-alat primitif memiliki kelebihannya, tetapi ketika era industri tiba, mengapa tidak memakai bor? Daya galinya unggul, meski lemah dalam duel.",
+        "dynamite": "Induk dari semua bahan peledak! Yang pertama menghiasi tangan tahi lalat. Dengan kekuatannya, lahirlah spesies baru yang lebih unggul. Gunakan untuk mendominasi siapa pun yang menghalangi jalanmu.",
+        "grapple": "Untuk mereka yang merasa lengannya terlalu pendek. Bukan salahmu, itu warisan nenek moyang. Namun dengan ini, tidak harus begitu. Raih dan tarik dirimu ke mana pun yang kau mau. Bebaslah seperti Larry!",
+        "jetpack": "Seseorang merasa roket itu keren lalu menempelkannya ke dirinya. Sejak itu tak pernah terlihat lagi, tapi masih ada beberapa sisa. Seru? Ya! Aman? Mungkin.",
+        "magnetic": "Ada tahi lalat yang berani menjauh dari bahan peledak dan bereksperimen dengan kekuatan di luar masyarakat. Mereka menyebutnya magnetisme, konon bisa menarik semua mineral di dekatnya. Ini penghujatan dan sebaiknya tidak digunakan kapan pun.",
+        "pickaxe": "Sahabat terbaik si tahi lalat. Mereka wajib menguasai beliung sejak kecil sebelum dikirim ke tambang.",
+        "rocket": "Kadang kamu butuh ruang pribadi, tapi tetap ingin berinteraksi dengan sesama tahi lalat favorit. Tembakkan kembang api penuh warna ini dan mereka tak akan melupakanmu.",
+        "shovel": "Sebagian tahi lalat menganggap beliung bukan alat yang tepat, karena untuk menggali tentu yang paling logis adalah sekop. Juga ampuh untuk mengetuk kepala tahi lalat."
       },
       "drill": "Bor",
       "dynamite": "Dinamit",
-      "grapple": "Grappling Hook",
+      "grapple": "Pengait",
       "jetpack": "Jetpack",
       "magnetic": "Magnetik",
       "pickaxe": "Beliung",
@@ -256,9 +256,9 @@
         "arc": "Busur",
         "damage": "Kerusakan",
         "detonation": "Detonasi",
-        "explosive": "Mudah meledak",
-        "homing": "Homing",
-        "impact": "Dampak",
+        "explosive": "Peledak",
+        "homing": "Pelacak",
+        "impact": "Tumbukan",
         "magnetic": "Magnetik",
         "movement": "Gerakan",
         "timer": "Pengatur waktu",
@@ -267,19 +267,19 @@
     },
     "tutorial": {
       "objective": {
-        "deposit_minerals": "Simpan Mineral Anda di Stasiun Penyimpanan.",
-        "mine_minerals": "Menambang Mineral dengan menggunakan Beliung.",
-        "pick_up_shards": "Mengambil pecahan dari Mineral yang hancur.",
+        "deposit_minerals": "Simpan mineral Anda di stasiun penyimpanan.",
+        "mine_minerals": "Tambang mineral dengan beliung.",
+        "pick_up_shards": "Ambil pecahan dari mineral yang hancur.",
         "switch_to_bomb": "Beralih ke bom dengan:",
-        "use_grappling_hook": "Gunakan Grappling Hook Anda:",
-        "use_scanner": "Gunakan Pemindai Anda:"
+        "use_grappling_hook": "Gunakan pengait:",
+        "use_scanner": "Gunakan pemindai:"
       },
-      "play_tutorial": "Putar tutorial",
+      "play_tutorial": "Mainkan tutorial",
       "task": {
-        "deposit_minerals": "Deposit mineral",
-        "mine_minerals": "Mineral tambang",
-        "pick_up_shards": "Ambil Pecahan",
-        "use_grappling_hook": "Gunakan Grappling Hook",
+        "deposit_minerals": "Setor mineral",
+        "mine_minerals": "Tambang mineral",
+        "pick_up_shards": "Ambil pecahan",
+        "use_grappling_hook": "Gunakan pengait",
         "use_scanner": "Gunakan pemindai"
       },
       "title": "Tutorial:"

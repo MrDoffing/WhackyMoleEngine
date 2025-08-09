@@ -2,7 +2,7 @@
   "ui": {
     "bag": "Çanta",
     "benchmark": {
-      "run_again": "Tekrar koş.",
+      "run_again": "Yeniden çalıştır",
       "show_graph": "Grafiği göster",
       "table_header": "Ortalama %1 düşük"
     },
@@ -11,11 +11,11 @@
       "back": "Geri",
       "basic": "Temel",
       "cancel": "İptal",
-      "confirm": "Onaylayın",
+      "confirm": "Onayla",
       "continue": "Devam et",
-      "deposit": "Depozito",
+      "deposit": "Yatır",
       "description": "Açıklama",
-      "disabled": "Engelli",
+      "disabled": "Devre dışı",
       "enabled": "Etkin",
       "exit": "Çıkış",
       "game_mode": "Oyun modu",
@@ -29,14 +29,14 @@
       "no": "Hayır",
       "none": "Hiçbiri",
       "off": "Kapalı",
-      "ok": "Tamam.",
-      "play": "Oyun",
+      "ok": "Tamam",
+      "play": "Oyna",
       "players": "Oyuncular",
       "reset": "Sıfırla",
       "settings": "Ayarlar",
       "status": "Durum",
       "title": "Başlık",
-      "windowed": "Pencereli",
+      "windowed": "Pencere modu",
       "yes": "Evet"
     },
     "controls": {
@@ -48,7 +48,7 @@
       "keyboard": "Klavye",
       "mineral_hotspot": "Mineral sıcak noktası",
       "nintendo_controller": "Nintendo kumandası",
-      "playstation_controller": "Playstation kumandası",
+      "playstation_controller": "PlayStation kumandası",
       "scanner_icons": "Tarayıcı simgeleri",
       "xbox_controller": "Xbox kumandası"
     },
@@ -58,22 +58,22 @@
       "marketing": "Pazarlama",
       "music": "Müzik",
       "special_thanks": "Özel teşekkürler",
-      "title": "Krediler"
+      "title": "Künye"
     },
     "game": {
       "bank": "Banka",
-      "collect_minerals_to_deposit": "Yatırmak için mineral toplayın.",
+      "collect_minerals_to_deposit": "Yatırmak için mineralleri topla.",
       "defeat": "Yenilgi",
-      "depositing": "Para yatırma...",
-      "drill_rocket_launcher_picked_up": "Roket matkabı!",
-      "hotspot_spawned": "Bir sıcak nokta ortaya çıktı!",
+      "depositing": "Yatırılıyor...",
+      "drill_rocket_launcher_picked_up": "Roket-matkap!",
+      "hotspot_spawned": "Bir sıcak nokta belirdi!",
       "inventory": "Envanter",
       "loading": "Yükleniyor...",
-      "mineral_magnet_picked_up": "Maden mıknatısı alındı!",
+      "mineral_magnet_picked_up": "Mineral mıknatısı alındı!",
       "minerals": "Mineraller",
-      "nuclear_bomb_picked_up": "Nükleer bomba yakalandı!",
+      "nuclear_bomb_picked_up": "Nükleer bomba alındı!",
       "protocol": "Protokol",
-      "respawning_in": "Yeniden doğma",
+      "respawning_in": "Yeniden doğma:",
       "station_contested": "Depozito istasyonuna itiraz edildi!",
       "tips": {
         "deposit_stations": "Depo istasyonları köstebekler tarafından toplanan tüm mineralleri depolamak için kullanılır!",
@@ -90,7 +90,7 @@
       },
       "victory": "Zafer",
       "waiting_for_players": "Oyuncuları bekliyorum...",
-      "you_are_dead": "Sen öldün!"
+      "you_are_dead": "Öldün."
     },
     "lobby": {
       "add_bot": "Bot ekle",
@@ -98,16 +98,16 @@
       "column_players": "Oyuncular",
       "column_status": "Durum",
       "create": "Oluştur",
-      "creation_title": "Lobi oluşturun",
+      "creation_title": "Lobi oluştur",
       "custom": "Özel",
       "default": "Varsayılan",
       "ffa_8p": "Herkes için ücretsiz (8 oyuncu)",
       "filter_title": "Lobi filtresi",
       "full": "Tam",
       "in_match": "Maçta",
-      "invite": "Davetiye",
-      "join": "Katılın",
-      "kick": "Tekme",
+      "invite": "Davet et",
+      "join": "Katıl",
+      "kick": "At",
       "list_title": "Lobi listesi",
       "name_prefix": "Köstebek",
       "open": "Açık",
@@ -115,14 +115,14 @@
       "private": "Özel",
       "ready": "Hazır",
       "search_name": "Arama adı",
-      "show_custom": "Özel görüntüle",
-      "show_open": "Sadece açık göster",
+      "show_custom": "Özel olanları göster",
+      "show_open": "Yalnızca açık olanları göster",
       "status": "Durum",
-      "teams_2v2v2v2": "Takımlar (2v2v2v2v2)",
+      "teams_2v2v2v2": "Takımlar (2v2v2v2)",
       "unready": "Hazır Değil"
     },
     "main_menu": {
-      "contributers": "Krediler",
+      "contributers": "Künye",
       "multiplayer": "Çok Oyunculu",
       "options": "Seçenekler",
       "play": "Oyun",
@@ -159,7 +159,7 @@
       "title": "Skorbord"
     },
     "quickplay": {
-      "auto_requeue": "Otomatik talep",
+      "auto_requeue": "Otomatik yeniden sıraya al",
       "expected_time": "Tahmini bekleme süresi:",
       "find_match": "Eşleşme bul",
       "game_modes": {
@@ -180,7 +180,7 @@
           "title": "Topyekün savaş"
         }
       },
-      "searching": "Aranıyor.",
+      "searching": "Aranıyor...",
       "stop_searching": "Aramayı bırak",
       "time": "Zaman:",
       "title": "Hızlı oyun"

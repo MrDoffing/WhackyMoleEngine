@@ -11,16 +11,16 @@
       "back": "Volver",
       "basic": "Básico",
       "cancel": "Cancelar",
-      "confirm": "Confirme",
-      "continue": "Continúe en",
+      "confirm": "Confirmar",
+      "continue": "Continuar",
       "deposit": "Depósito",
       "description": "Descripción",
-      "disabled": "Discapacitados",
+      "disabled": "Desactivado",
       "enabled": "Activado",
-      "exit": "Salida",
+      "exit": "Salir",
       "game_mode": "Modo de juego",
       "game_modes": "Modos de juego",
-      "high": "Alta",
+      "high": "Alto",
       "loading": "Cargando...",
       "low": "Bajo",
       "medium": "Medio",
@@ -28,8 +28,8 @@
       "next": "Siguiente",
       "no": "No",
       "none": "Ninguno",
-      "off": "Fuera de",
-      "ok": "Ok",
+      "off": "Desactivado",
+      "ok": "OK",
       "play": "Jugar",
       "players": "Jugadores",
       "reset": "Restablecer",
@@ -73,8 +73,8 @@
       "minerals": "Minerales",
       "nuclear_bomb_picked_up": "¡Bomba nuclear recogida!",
       "protocol": "Protocolo",
-      "respawning_in": "Reaparición en",
-      "station_contested": "¡Posición de depósito impugnada!",
+      "respawning_in": "Reaparecer en:",
+      "station_contested": "¡Estación de depósito disputada!",
       "tips": {
         "deposit_stations": "Las estaciones de depósito sirven para almacenar todos los minerales recogidos por los topos.",
         "global_warming": "Debido al calentamiento global, ¡los depósitos minerales inestables pueden explotar y generar una burbuja de minerales de alta densidad!",
@@ -90,36 +90,36 @@
       },
       "victory": "Victoria",
       "waiting_for_players": "Esperando a los jugadores...",
-      "you_are_dead": "¡Estás muerto!"
+      "you_are_dead": "Estás muerto."
     },
     "lobby": {
       "add_bot": "Añadir bot",
       "column_game_mode": "Modo de juego",
       "column_players": "Jugadores",
       "column_status": "Estado",
-      "create": "Cree",
-      "creation_title": "Crear vestíbulo",
-      "custom": "A medida",
+      "create": "Crear",
+      "creation_title": "Crear lobby",
+      "custom": "Personalizado",
       "default": "Por defecto",
       "ffa_8p": "Gratis para todos (8 jugadores)",
-      "filter_title": "Filtro de vestíbulo",
+      "filter_title": "Filtro de lobby",
       "full": "Completo",
-      "in_match": "En partido",
-      "invite": "Invite a",
-      "join": "Únete a",
-      "kick": "Patada",
-      "list_title": "Lista de grupos de presión",
+      "in_match": "En partida",
+      "invite": "Invitar",
+      "join": "Unirse",
+      "kick": "Expulsar",
+      "list_title": "Lista de lobbies",
       "name_prefix": "Topo",
-      "open": "Abrir",
+      "open": "Abierto",
       "players": "Jugadores",
       "private": "Privado",
       "ready": "Listo",
       "search_name": "Buscar nombre",
-      "show_custom": "Ver personalizado",
-      "show_open": "Sólo espectáculo abierto",
+      "show_custom": "Mostrar personalizados",
+      "show_open": "Mostrar solo abiertos",
       "status": "Estado",
-      "teams_2v2v2v2": "Equipos (2v2v2v2v2)",
-      "unready": "Unready"
+      "teams_2v2v2v2": "Equipos (2v2v2v2)",
+      "unready": "No listo"
     },
     "main_menu": {
       "contributers": "Créditos",
@@ -131,12 +131,12 @@
     },
     "pause": {
       "how_to_play": "Cómo jugar",
-      "leave": "Deja"
+      "leave": "Salir"
     },
     "play_mode": {
       "lobby_list": {
         "description": "Únete o crea partidas con ajustes personalizados y juega hasta hartarte.",
-        "title": "Lista de grupos de presión"
+        "title": "Lista de lobbies"
       },
       "quickplay": {
         "description": "Únete a un partido rápidamente y juega con los ajustes predeterminados del partido",
@@ -151,7 +151,7 @@
     "position": "Posición",
     "post_match": {
       "scoreboard": {
-        "defeats": "Fallecimientos",
+        "defeats": "Derrotas",
         "eliminations": "Eliminaciones",
         "inventory": "Inventario",
         "score": "Puntuación"
@@ -161,7 +161,7 @@
     "quickplay": {
       "auto_requeue": "Auto requeue",
       "expected_time": "Tiempo estimado de espera:",
-      "find_match": "Encontrar coincidencia",
+      "find_match": "Encontrar partida",
       "game_modes": {
         "armageddon": {
           "description": "Equipos (4v4)",
@@ -191,16 +191,16 @@
       "benchmark": "Punto de referencia",
       "borderless_fullscreen": "Pantalla completa sin bordes",
       "controller_sensitivity": "Sensibilidad del controlador",
-      "controls": "Controla",
-      "customize_controls": "Personalizar los controles",
+      "controls": "Controles",
+      "customize_controls": "Personalizar controles",
       "display_mode": "Modo de visualización",
-      "effects_volume": "Volumen del efecto",
+      "effects_volume": "Volumen de efectos de sonido",
       "fullscreen": "Pantalla completa",
       "master_volume": "Volumen principal",
       "moss_quality": "Calidad del musgo",
       "mouse_sensitivity": "Sensibilidad del ratón",
       "music_volume": "Volumen de la música",
-      "resolution": "Resolución de pantalla",
+      "resolution": "Resolución",
       "vibration": "Vibración",
       "video": "Vídeo",
       "windowed": "Ventana"
@@ -208,7 +208,7 @@
     "start": {
       "connection_lost": "Conexión perdida",
       "error": "Error",
-      "feedback_prompt": "¿Quiere darnos su opinión?",
+      "feedback_prompt": "¿Quieres darnos tu opinión?",
       "how_to_play": "Cómo jugar",
       "play": "Jugar",
       "tutorial_prompt": "¿Quieres jugar al tutorial?"
@@ -222,13 +222,13 @@
           "throw_desc": "Lanza una bomba explosiva que explota tras un breve retardo."
         },
         "grapple": {
-          "dash": "Dash",
+          "dash": "Esprintar",
           "dash_desc": "Realiza una carrera rápida en la dirección de tu movimiento.",
-          "hook": "Pinza",
-          "hook_desc": "Expulsa el brazo de agarre y tira hacia el terreno fijado."
+          "hook": "Gancho de agarre",
+          "hook_desc": "Expulsa el gancho de agarre y tira hacia el terreno fijado."
         },
         "pickaxe": {
-          "swing": "Swing",
+          "swing": "Balancear",
           "swing_desc": "Arma cuerpo a cuerpo a corta distancia.",
           "throw": "Lanzar",
           "throw_desc": "Lanza el pico como un bumerán para alcanzar objetivos lejanos."
@@ -254,10 +254,10 @@
       "shovel": "Pala",
       "stats": {
         "arc": "Arco",
-        "damage": "Daños",
+        "damage": "Daño",
         "detonation": "Detonación",
         "explosive": "Explosivo",
-        "homing": "Homing",
+        "homing": "Autodirigido",
         "impact": "Impacto",
         "magnetic": "Magnético",
         "movement": "Movimiento",
@@ -267,20 +267,20 @@
     },
     "tutorial": {
       "objective": {
-        "deposit_minerals": "Deposite sus minerales en la estación de depósito.",
+        "deposit_minerals": "Deposita tus minerales en la estación de depósito.",
         "mine_minerals": "Extrae minerales con el pico.",
         "pick_up_shards": "Recoge fragmentos de minerales rotos.",
         "switch_to_bomb": "Cambia a bomba con:",
-        "use_grappling_hook": "Usa tu garfio:",
-        "use_scanner": "Utilice su escáner:"
+        "use_grappling_hook": "Usa tu gancho de agarre:",
+        "use_scanner": "Usa tu escáner:"
       },
       "play_tutorial": "Reproducir el tutorial",
       "task": {
-        "deposit_minerals": "Minerales de yacimiento",
-        "mine_minerals": "Minerales",
+        "deposit_minerals": "Depositar minerales",
+        "mine_minerals": "Extraer minerales",
         "pick_up_shards": "Recoger fragmentos",
-        "use_grappling_hook": "Usar garfio",
-        "use_scanner": "Utilizar escáner"
+        "use_grappling_hook": "Usar gancho de agarre",
+        "use_scanner": "Usar escáner"
       },
       "title": "Tutorial:"
     }

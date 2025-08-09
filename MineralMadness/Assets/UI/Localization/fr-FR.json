@@ -15,9 +15,9 @@
       "continue": "Continuer",
       "deposit": "Dépôt",
       "description": "Description",
-      "disabled": "Handicapés",
+      "disabled": "Désactivé",
       "enabled": "Activé",
-      "exit": "Sortie",
+      "exit": "Sortir",
       "game_mode": "Mode de jeu",
       "game_modes": "Modes de jeu",
       "high": "Haut",
@@ -28,8 +28,8 @@
       "next": "Suivant",
       "no": "Non",
       "none": "Aucun",
-      "off": "Arrêt",
-      "ok": "Ok",
+      "off": "Désactivé",
+      "ok": "OK",
       "play": "Jouer",
       "players": "Joueurs",
       "reset": "Remise à zéro",
@@ -58,7 +58,7 @@
       "marketing": "Marketing",
       "music": "Musique",
       "special_thanks": "Remerciements particuliers",
-      "title": "Crédits"
+      "title": "Remerciements"
     },
     "game": {
       "bank": "Banque",
@@ -73,8 +73,8 @@
       "minerals": "Minéraux",
       "nuclear_bomb_picked_up": "Une bombe nucléaire ramassée !",
       "protocol": "Protocole",
-      "respawning_in": "Renaître en",
-      "station_contested": "Poste de dépôt contesté !",
+      "respawning_in": "Réapparition dans :",
+      "station_contested": "Station de dépôt contestée !",
       "tips": {
         "deposit_stations": "Les stations de dépôt servent à stocker tous les minéraux collectés par les taupes !",
         "global_warming": "En raison du réchauffement climatique, les gisements de minéraux instables peuvent exploser et générer une bulle de minéraux à haute densité !",
@@ -90,7 +90,7 @@
       },
       "victory": "Victoire",
       "waiting_for_players": "En attente de joueurs...",
-      "you_are_dead": "Tu es mort !"
+      "you_are_dead": "Vous êtes mort."
     },
     "lobby": {
       "add_bot": "Ajouter un bot",
@@ -98,40 +98,40 @@
       "column_players": "Joueurs",
       "column_status": "Statut",
       "create": "Créer",
-      "creation_title": "Créer un hall d'entrée",
-      "custom": "Sur mesure",
+      "creation_title": "Créer un lobby",
+      "custom": "Personnalisé",
       "default": "Défaut",
       "ffa_8p": "Gratuit pour tous (8 joueurs)",
       "filter_title": "Filtre de lobby",
       "full": "Complet",
       "in_match": "En match",
-      "invite": "Invitation",
+      "invite": "Inviter",
       "join": "Rejoindre",
-      "kick": "Coup de pied",
+      "kick": "Expulser",
       "list_title": "Liste des lobbies",
       "name_prefix": "Taupe",
-      "open": "Ouvrir",
+      "open": "Ouvert",
       "players": "Joueurs",
       "private": "Privé",
       "ready": "Prêt",
-      "search_name": "Nom de la recherche",
-      "show_custom": "Voir la coutume",
-      "show_open": "Spectacle uniquement ouvert",
+      "search_name": "Rechercher un nom",
+      "show_custom": "Afficher les personnalisés",
+      "show_open": "Afficher uniquement les ouverts",
       "status": "Statut",
-      "teams_2v2v2v2": "Équipes (2v2v2v2v2)",
-      "unready": "En attente"
+      "teams_2v2v2v2": "Équipes (2v2v2v2)",
+      "unready": "Pas prêt"
     },
     "main_menu": {
-      "contributers": "Crédits",
-      "multiplayer": "Multijoueurs",
+      "contributers": "Remerciements",
+      "multiplayer": "Multijoueur",
       "options": "Options",
       "play": "Jouer",
-      "singleplayer": "Jeu solo",
+      "singleplayer": "Solo",
       "title": "La folie des minéraux"
     },
     "pause": {
       "how_to_play": "Comment jouer",
-      "leave": "Laisser"
+      "leave": "Quitter"
     },
     "play_mode": {
       "lobby_list": {
@@ -151,7 +151,7 @@
     "position": "Position",
     "post_match": {
       "scoreboard": {
-        "defeats": "Décès",
+        "defeats": "Défaites",
         "eliminations": "Éliminations",
         "inventory": "Inventaire",
         "score": "Score"
@@ -161,7 +161,7 @@
     "quickplay": {
       "auto_requeue": "Demande automatique",
       "expected_time": "Temps d'attente estimé :",
-      "find_match": "Trouver une correspondance",
+      "find_match": "Trouver un match",
       "game_modes": {
         "armageddon": {
           "description": "Équipes (4v4)",
@@ -173,7 +173,7 @@
         },
         "mayhem": {
           "description": "Gratuit pour tous (8 joueurs)",
-          "title": "Le chaos"
+          "title": "Chaos"
         },
         "war": {
           "description": "Équipes (2v2v2v2)",
@@ -181,8 +181,8 @@
         }
       },
       "searching": "Recherche...",
-      "stop_searching": "Cessez de chercher",
-      "time": "Le temps :",
+      "stop_searching": "Arrêter la recherche",
+      "time": "Temps :",
       "title": "Jeu rapide"
     },
     "settings": {
@@ -194,13 +194,13 @@
       "controls": "Contrôles",
       "customize_controls": "Personnaliser les contrôles",
       "display_mode": "Mode d'affichage",
-      "effects_volume": "Volume de l'effet",
+      "effects_volume": "Volume des effets sonores",
       "fullscreen": "Plein écran",
       "master_volume": "Volume principal",
       "moss_quality": "Qualité de la mousse",
       "mouse_sensitivity": "Sensibilité de la souris",
       "music_volume": "Volume de la musique",
-      "resolution": "Résolution de l'écran",
+      "resolution": "Résolution",
       "vibration": "Vibrations",
       "video": "Vidéo",
       "windowed": "Fenêtré"
@@ -211,7 +211,7 @@
       "feedback_prompt": "Voulez-vous nous faire part de vos commentaires ?",
       "how_to_play": "Comment jouer",
       "play": "Jouer",
-      "tutorial_prompt": "Voulez-vous jouer au tutoriel ?"
+      "tutorial_prompt": "Voulez-vous jouer au didacticiel ?"
     },
     "tools": {
       "controls": {
@@ -222,13 +222,13 @@
           "throw_desc": "Lance une bombe explosive, qui explose après un court délai."
         },
         "grapple": {
-          "dash": "Tiret",
+          "dash": "Sprint",
           "dash_desc": "Effectuez une course rapide dans la direction de votre mouvement.",
           "hook": "Grappin",
-          "hook_desc": "Ejecte le bras du grappin et le tire vers le terrain attenant."
+          "hook_desc": "Ejecte le grappin et le tire vers le terrain attenant."
         },
         "pickaxe": {
-          "swing": "Balançoire",
+          "swing": "Balancer",
           "swing_desc": "Arme de mêlée à courte portée.",
           "throw": "Lancer",
           "throw_desc": "Lancez la pioche comme un boomerang pour atteindre des cibles éloignées."
@@ -254,10 +254,10 @@
       "shovel": "Pelle",
       "stats": {
         "arc": "Arc",
-        "damage": "Dommages",
+        "damage": "Dégâts",
         "detonation": "Détonation",
         "explosive": "Explosif",
-        "homing": "Le repérage",
+        "homing": "Guidage",
         "impact": "Impact",
         "magnetic": "Magnétique",
         "movement": "Mouvement",
@@ -270,19 +270,19 @@
         "deposit_minerals": "Déposez vos minéraux dans la station de dépôt.",
         "mine_minerals": "Extraire des minerais à l'aide de la pioche.",
         "pick_up_shards": "Ramasser les éclats des minéraux brisés.",
-        "switch_to_bomb": "Commutateur pour bombarder avec :",
+        "switch_to_bomb": "Passer à la bombe avec :",
         "use_grappling_hook": "Utilisez votre grappin :",
         "use_scanner": "Utilisez votre scanner :"
       },
-      "play_tutorial": "Jouer le tutoriel",
+      "play_tutorial": "Jouer le didacticiel",
       "task": {
-        "deposit_minerals": "Dépôt de minéraux",
+        "deposit_minerals": "Déposer les minéraux",
         "mine_minerals": "Extraire des minéraux",
         "pick_up_shards": "Ramasser les éclats",
         "use_grappling_hook": "Utiliser le grappin",
         "use_scanner": "Utiliser le scanner"
       },
-      "title": "Tutoriel :"
+      "title": "Didacticiel :"
     }
   }
 }

@@ -12,31 +12,31 @@
       "basic": "Βασικό",
       "cancel": "Ακύρωση",
       "confirm": "Επιβεβαίωση",
-      "continue": "Συνεχίστε",
+      "continue": "Συνέχεια",
       "deposit": "Κατάθεση",
       "description": "Περιγραφή",
-      "disabled": "Άτομα με ειδικές ανάγκες",
+      "disabled": "Απενεργοποιημένο",
       "enabled": "Ενεργοποιημένο",
       "exit": "Έξοδος",
       "game_mode": "Λειτουργία παιχνιδιού",
       "game_modes": "Τρόποι παιχνιδιού",
-      "high": "Υψηλή",
-      "loading": "Φόρτωση...",
-      "low": "Χαμηλή",
-      "medium": "Μεσαίο",
+      "high": "Υψηλό",
+      "loading": "Φορτώνει",
+      "low": "Χαμηλό",
+      "medium": "Μέτριο",
       "name": "Όνομα",
       "next": "Επόμενο",
       "no": "Όχι",
       "none": "Κανένα",
-      "off": "Off",
-      "ok": "Εντάξει",
-      "play": "Παίξτε",
+      "off": "Απενεργοποιημένο",
+      "ok": "ΟΚ",
+      "play": "Παίξε",
       "players": "Παίκτες",
       "reset": "Επαναφορά",
       "settings": "Ρυθμίσεις",
       "status": "Κατάσταση",
       "title": "Τίτλος",
-      "windowed": "Windowed",
+      "windowed": "Σε παράθυρο",
       "yes": "Ναι"
     },
     "controls": {
@@ -58,22 +58,22 @@
       "marketing": "Μάρκετινγκ",
       "music": "Μουσική",
       "special_thanks": "Ιδιαίτερες ευχαριστίες",
-      "title": "Πιστώσεις"
+      "title": "Συντελεστές"
     },
     "game": {
       "bank": "Τράπεζα",
       "collect_minerals_to_deposit": "Συλλέξτε ορυκτά για να τα καταθέσετε.",
-      "defeat": "Νικήστε το",
+      "defeat": "Ήττα",
       "depositing": "Κατάθεση...",
-      "drill_rocket_launcher_picked_up": "Ασκήσεις με ρουκέτες!",
+      "drill_rocket_launcher_picked_up": "Τρυπάνι ρουκέτας!",
       "hotspot_spawned": "Ένα hotspot γεννήθηκε!",
-      "inventory": "Απογραφή",
-      "loading": "Φόρτωση...",
+      "inventory": "Αντικείμενα",
+      "loading": "Φορτώνει",
       "mineral_magnet_picked_up": "Μαγνήτης ορυκτών μαζεύτηκε!",
       "minerals": "Ορυκτά",
       "nuclear_bomb_picked_up": "Πυρηνική βόμβα παραλήφθηκε!",
       "protocol": "Πρωτόκολλο",
-      "respawning_in": "Επανασύνδεση σε",
+      "respawning_in": "Αναγέννηση σε:",
       "station_contested": "Ο σταθμός κατάθεσης αμφισβητείται!",
       "tips": {
         "deposit_stations": "Οι σταθμοί απόθεσης χρησιμοποιούνται για την αποθήκευση όλων των ορυκτών που συλλέγονται από τους τυφλοπόντικες!",
@@ -90,7 +90,7 @@
       },
       "victory": "Νίκη",
       "waiting_for_players": "Αναμονή για παίκτες...",
-      "you_are_dead": "Είσαι νεκρός!"
+      "you_are_dead": "Έχεις πεθάνει"
     },
     "lobby": {
       "add_bot": "Προσθήκη bot",
@@ -106,32 +106,32 @@
       "full": "Πλήρης",
       "in_match": "Σε αγώνα",
       "invite": "Πρόσκληση",
-      "join": "Εγγραφείτε στο",
-      "kick": "Kick",
+      "join": "Συμμετοχή",
+      "kick": "Αποβολή",
       "list_title": "Λίστα λόμπι",
       "name_prefix": "Τυφλοπόντικας",
-      "open": "Ανοίξτε το",
+      "open": "Ανοιχτό",
       "players": "Παίκτες",
       "private": "Ιδιωτικό",
       "ready": "Έτοιμο",
       "search_name": "Όνομα αναζήτησης",
-      "show_custom": "Προβολή συνήθειας",
-      "show_open": "Εμφάνιση μόνο ανοιχτή",
+      "show_custom": "Εμφάνιση προσαρμοσμένων",
+      "show_open": "Εμφάνιση μόνο ανοιχτών",
       "status": "Κατάσταση",
-      "teams_2v2v2v2": "Ομάδες (2v2v2v2v2v2)",
+      "teams_2v2v2v2": "Ομάδες (2v2v2v2)",
       "unready": "Μη έτοιμο"
     },
     "main_menu": {
-      "contributers": "Πιστώσεις",
-      "multiplayer": "Multiplayer",
+      "contributers": "Συντελεστές",
+      "multiplayer": "Πολλαπλοί παίχτες",
       "options": "Επιλογές",
-      "play": "Παίξτε",
-      "singleplayer": "Singleplayer",
+      "play": "Παίξε",
+      "singleplayer": "Μονός παίκτης",
       "title": "Τρέλα των ορυκτών"
     },
     "pause": {
       "how_to_play": "Πώς να παίξετε",
-      "leave": "Αφήστε το"
+      "leave": "Αποχώρηση"
     },
     "play_mode": {
       "lobby_list": {
@@ -151,9 +151,9 @@
     "position": "Θέση",
     "post_match": {
       "scoreboard": {
-        "defeats": "Θάνατοι",
+        "defeats": "Ήττες",
         "eliminations": "Εξαλείψεις",
-        "inventory": "Απογραφή",
+        "inventory": "Αντικείμενα",
         "score": "Βαθμολογία"
       },
       "title": "Πίνακας αποτελεσμάτων"
@@ -161,7 +161,7 @@
     "quickplay": {
       "auto_requeue": "Αυτόματη επανάκληση",
       "expected_time": "Εκτιμώμενος χρόνος αναμονής:",
-      "find_match": "Εύρεση ταιριάσματος",
+      "find_match": "Εύρεση αγώνα",
       "game_modes": {
         "armageddon": {
           "description": "Ομάδες (4v4)",
@@ -173,10 +173,10 @@
         },
         "mayhem": {
           "description": "Δωρεάν για όλους (8 παίκτες)",
-          "title": "Μακελειό"
+          "title": "Χάος"
         },
         "war": {
-          "description": "Ομάδες (2v2v2v2v2)",
+          "description": "Ομάδες (2v2v2v2)",
           "title": "Ολοκληρωτικός πόλεμος"
         }
       },
@@ -191,27 +191,27 @@
       "benchmark": "Σημείο αναφοράς",
       "borderless_fullscreen": "Πλήρης οθόνη χωρίς όρια",
       "controller_sensitivity": "Ευαισθησία ελεγκτή",
-      "controls": "Έλεγχοι",
-      "customize_controls": "Προσαρμογή χειριστηρίων",
+      "controls": "Χειρισμός",
+      "customize_controls": "Προσαρμογή χειρισμού",
       "display_mode": "Λειτουργία οθόνης",
-      "effects_volume": "Όγκος επίδρασης",
+      "effects_volume": "Ένταση ηχητικών εφέ",
       "fullscreen": "Πλήρης οθόνη",
       "master_volume": "Κύρια ένταση ήχου",
       "moss_quality": "Ποιότητα βρύων",
       "mouse_sensitivity": "Ευαισθησία ποντικιού",
       "music_volume": "Ένταση μουσικής",
-      "resolution": "Ανάλυση οθόνης",
+      "resolution": "Ανάλυση",
       "vibration": "Δονήσεις",
       "video": "Βίντεο",
-      "windowed": "Windowed"
+      "windowed": "Σε παράθυρο"
     },
     "start": {
-      "connection_lost": "Η σύνδεση χάθηκε",
+      "connection_lost": "Χάθηκε η σύνδεση",
       "error": "Σφάλμα",
       "feedback_prompt": "Θέλετε να μας δώσετε ανατροφοδότηση;",
       "how_to_play": "Πώς να παίξετε",
-      "play": "Παίξτε",
-      "tutorial_prompt": "Θα θέλατε να παίξετε το σεμινάριο;"
+      "play": "Παίξε",
+      "tutorial_prompt": "Θα θέλατε να παίξετε το εκμάθηση;"
     },
     "tools": {
       "controls": {
@@ -222,13 +222,13 @@
           "throw_desc": "Ρίξτε εκρηκτική βόμβα, η οποία εκρήγνυται μετά από σύντομη καθυστέρηση."
         },
         "grapple": {
-          "dash": "Dash",
+          "dash": "Τρέξε",
           "dash_desc": "Εκτελέστε μια γρήγορη εξόρμηση προς την κατεύθυνση της κίνησής σας.",
-          "hook": "Αρπάγη",
-          "hook_desc": "Εκτοξεύει τον βραχίονα αρπάγης και τον τραβάει προς το έδαφος που έχει προσκολληθεί."
+          "hook": "Άγκιστρο αρπάγης",
+          "hook_desc": "Εκτοξεύει το άγκιστρο αρπάγης και τον τραβάει προς το έδαφος που έχει προσκολληθεί."
         },
         "pickaxe": {
-          "swing": "Swing",
+          "swing": "Κουνήσου",
           "swing_desc": "Όπλο κοντινής εγγύτητας.",
           "throw": "Ρίψη",
           "throw_desc": "Πετάξτε την αξίνα σαν μπούμερανγκ για να χτυπήσετε μακρινούς στόχους."
@@ -253,11 +253,11 @@
       "rocket": "Πύραυλος",
       "shovel": "Φτυάρι",
       "stats": {
-        "arc": "Arc",
-        "damage": "Ζημιές",
+        "arc": "Τόξο",
+        "damage": "Ζημιά",
         "detonation": "Έκρηξη",
         "explosive": "Εκρηκτικά",
-        "homing": "Homing",
+        "homing": "Αυτόματη κατεύθυνση",
         "impact": "Επιπτώσεις",
         "magnetic": "Μαγνητικό",
         "movement": "Κίνηση",
@@ -271,18 +271,18 @@
         "mine_minerals": "Εξορύξτε ορυκτά χρησιμοποιώντας την αξίνα.",
         "pick_up_shards": "Μαζέψτε θραύσματα από θρυμματισμένα ορυκτά.",
         "switch_to_bomb": "Αλλαγή σε βόμβα με:",
-        "use_grappling_hook": "Χρησιμοποιήστε τον γάντζο σας:",
+        "use_grappling_hook": "Χρησιμοποιήστε το άγκιστρο αρπάγης σας:",
         "use_scanner": "Χρησιμοποιήστε τον σαρωτή σας:"
       },
-      "play_tutorial": "Παίξτε το σεμινάριο",
+      "play_tutorial": "Παίξτε το εκμάθηση",
       "task": {
-        "deposit_minerals": "Ορυκτά κατάθεσης",
-        "mine_minerals": "Ορυχεία ορυκτών",
+        "deposit_minerals": "Κατάθεση ορυκτών",
+        "mine_minerals": "Εξόρυξη ορυκτών",
         "pick_up_shards": "Σήκωσε θραύσματα",
-        "use_grappling_hook": "Χρήση γάντζου αρπάγης",
+        "use_grappling_hook": "Χρήση άγκιστρου αρπάγης",
         "use_scanner": "Χρήση σαρωτή"
       },
-      "title": "Σεμινάριο:"
+      "title": "Εκμάθηση:"
     }
   }
 }

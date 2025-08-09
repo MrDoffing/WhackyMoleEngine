@@ -11,17 +11,17 @@
       "back": "Zurück",
       "basic": "Grundlegend",
       "cancel": "Abbrechen",
-      "confirm": "Bestätigen Sie",
-      "continue": "Weiter",
+      "confirm": "Bestätigen",
+      "continue": "Fortsetzen",
       "deposit": "Einzahlung",
       "description": "Beschreibung",
-      "disabled": "Behinderte",
+      "disabled": "Deaktiviert",
       "enabled": "Aktiviert",
-      "exit": "Ausfahrt",
+      "exit": "Beenden",
       "game_mode": "Spiel-Modus",
       "game_modes": "Spiel-Modi",
       "high": "Hoch",
-      "loading": "Laden...",
+      "loading": "Lädt...",
       "low": "Niedrig",
       "medium": "Mittel",
       "name": "Name",
@@ -29,14 +29,14 @@
       "no": "Nein",
       "none": "Keine",
       "off": "Aus",
-      "ok": "Ok",
+      "ok": "OK",
       "play": "Spielen",
       "players": "Spieler",
       "reset": "Zurücksetzen",
       "settings": "Einstellungen",
       "status": "Status",
       "title": "Titel",
-      "windowed": "Mit Fenster",
+      "windowed": "Fenstermodus",
       "yes": "Ja"
     },
     "controls": {
@@ -58,22 +58,22 @@
       "marketing": "Marketing",
       "music": "Musik",
       "special_thanks": "Besonderer Dank",
-      "title": "Kredite"
+      "title": "Credits"
     },
     "game": {
       "bank": "Bank",
       "collect_minerals_to_deposit": "Sammeln Sie Mineralien, um sie abzulagern.",
-      "defeat": "Besiegen Sie",
+      "defeat": "Niederlage",
       "depositing": "Einzahlung...",
       "drill_rocket_launcher_picked_up": "Raketenbohrer!",
       "hotspot_spawned": "Ein Hotspot hat sich gebildet!",
-      "inventory": "Bestandsaufnahme",
-      "loading": "Laden...",
+      "inventory": "Inventar",
+      "loading": "Lädt...",
       "mineral_magnet_picked_up": "Mineralienmagnet aufgefangen!",
       "minerals": "Mineralien",
       "nuclear_bomb_picked_up": "Atombombe abgeholt!",
       "protocol": "Protokoll",
-      "respawning_in": "Wiedererscheinen in",
+      "respawning_in": "Wiederbelebung in:",
       "station_contested": "Einzahlungsstation angefochten!",
       "tips": {
         "deposit_stations": "Depotstationen dienen der Lagerung aller von Maulwürfen gesammelten Mineralien!",
@@ -90,14 +90,14 @@
       },
       "victory": "Sieg",
       "waiting_for_players": "Warten auf Spieler...",
-      "you_are_dead": "Du bist tot!"
+      "you_are_dead": "Du bist tot."
     },
     "lobby": {
       "add_bot": "Bot hinzufügen",
       "column_game_mode": "Spiel-Modus",
       "column_players": "Spieler",
       "column_status": "Status",
-      "create": "erstellen.",
+      "create": "Erstellen",
       "creation_title": "Lobby erstellen",
       "custom": "Benutzerdefiniert",
       "default": "Standard",
@@ -105,25 +105,25 @@
       "filter_title": "Lobby-Filter",
       "full": "Vollständig",
       "in_match": "Im Spiel",
-      "invite": "Einladen",
+      "invite": "Einladung",
       "join": "Beitreten",
-      "kick": "Kick",
+      "kick": "Kicken",
       "list_title": "Lobby-Liste",
       "name_prefix": "Maulwurf",
-      "open": "Öffnen Sie",
+      "open": "Offen",
       "players": "Spieler",
       "private": "Privat",
       "ready": "Bereit",
       "search_name": "Name suchen",
-      "show_custom": "Benutzerdefinierte Ansicht",
-      "show_open": "Nur anzeigen offen",
+      "show_custom": "Benutzerdefinierte anzeigen",
+      "show_open": "Nur offene anzeigen",
       "status": "Status",
-      "teams_2v2v2v2": "Mannschaften (2v2v2v2v2)",
+      "teams_2v2v2v2": "Mannschaften (2v2v2v2)",
       "unready": "Nicht bereit"
     },
     "main_menu": {
-      "contributers": "Kredite",
-      "multiplayer": "Multiplayer",
+      "contributers": "Credits",
+      "multiplayer": "Mehrspieler",
       "options": "Optionen",
       "play": "Spielen",
       "singleplayer": "Einzelspieler",
@@ -131,7 +131,7 @@
     },
     "pause": {
       "how_to_play": "Wie man spielt",
-      "leave": "Verlassen Sie"
+      "leave": "Verlassen"
     },
     "play_mode": {
       "lobby_list": {
@@ -151,17 +151,17 @@
     "position": "Position",
     "post_match": {
       "scoreboard": {
-        "defeats": "Todesfälle",
+        "defeats": "Niederlagen",
         "eliminations": "Eliminierungen",
-        "inventory": "Bestandsaufnahme",
-        "score": "Ergebnis"
+        "inventory": "Inventar",
+        "score": "Punktzahl"
       },
       "title": "Anzeiger"
     },
     "quickplay": {
       "auto_requeue": "Automatische Abfrage",
       "expected_time": "Geschätzte Wartezeit:",
-      "find_match": "Übereinstimmung finden",
+      "find_match": "Spiel finden",
       "game_modes": {
         "armageddon": {
           "description": "Mannschaften (4v4)",
@@ -173,14 +173,14 @@
         },
         "mayhem": {
           "description": "Frei für alle (8 Spieler)",
-          "title": "Mayhem"
+          "title": "Chaos"
         },
         "war": {
           "description": "Mannschaften (2v2v2v2)",
           "title": "Totaler Krieg"
         }
       },
-      "searching": "Ich suche...",
+      "searching": "Suche...",
       "stop_searching": "Suche beenden",
       "time": "Zeit:",
       "title": "Quickplay"
@@ -191,19 +191,19 @@
       "benchmark": "Benchmark",
       "borderless_fullscreen": "Randloser Vollbildschirm",
       "controller_sensitivity": "Empfindlichkeit des Controllers",
-      "controls": "Kontrolliert",
-      "customize_controls": "Anpassen von Steuerelementen",
+      "controls": "Tastenbelegung",
+      "customize_controls": "Tastenbelegung anpassen",
       "display_mode": "Anzeigemodus",
-      "effects_volume": "Effekt-Volumen",
+      "effects_volume": "Soundeffektlautstärke",
       "fullscreen": "Vollbild",
       "master_volume": "Master-Lautstärke",
       "moss_quality": "Qualität von Moos",
-      "mouse_sensitivity": "Empfindlichkeit der Maus",
-      "music_volume": "Lautstärke der Musik",
-      "resolution": "Bildschirmauflösung",
+      "mouse_sensitivity": "Mausempfindlichkeit",
+      "music_volume": "Musiklautstärke",
+      "resolution": "Auflösung",
       "vibration": "Vibration",
       "video": "Video",
-      "windowed": "Mit Fenster"
+      "windowed": "Fenstermodus"
     },
     "start": {
       "connection_lost": "Verbindung verloren",
@@ -211,7 +211,7 @@
       "feedback_prompt": "Möchten Sie uns ein Feedback geben?",
       "how_to_play": "Wie man spielt",
       "play": "Spielen",
-      "tutorial_prompt": "Möchten Sie das Lernprogramm spielen?"
+      "tutorial_prompt": "Möchten Sie das Tutorial spielen?"
     },
     "tools": {
       "controls": {
@@ -222,13 +222,13 @@
           "throw_desc": "Wirf eine explosive Bombe, die nach einer kurzen Verzögerung explodiert."
         },
         "grapple": {
-          "dash": "Gedankenstrich",
+          "dash": "Sprinten",
           "dash_desc": "Führe einen schnellen Sprint in deine Bewegungsrichtung aus.",
           "hook": "Enterhaken",
-          "hook_desc": "Wirft den Greifarm aus und zieht ihn zum befestigten Terrain."
+          "hook_desc": "Wirft den Enterhaken aus und zieht ihn zum befestigten Terrain."
         },
         "pickaxe": {
-          "swing": "Schaukel",
+          "swing": "Schwingen",
           "swing_desc": "Nahkampfwaffe für den Nahkampf.",
           "throw": "Werfen",
           "throw_desc": "Werfen Sie die Spitzhacke wie einen Bumerang, um weit entfernte Ziele zu treffen."
@@ -257,7 +257,7 @@
         "damage": "Schaden",
         "detonation": "Detonation",
         "explosive": "Explosiv",
-        "homing": "Referenzliste",
+        "homing": "Zielsuchend",
         "impact": "Auswirkungen",
         "magnetic": "Magnetisch",
         "movement": "Bewegung",
@@ -282,7 +282,7 @@
         "use_grappling_hook": "Enterhaken verwenden",
         "use_scanner": "Scanner verwenden"
       },
-      "title": "Anleitung:"
+      "title": "Tutorial:"
     }
   }
 }

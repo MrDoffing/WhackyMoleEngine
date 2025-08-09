@@ -29,7 +29,7 @@
       "no": "No",
       "none": "None",
       "off": "Off",
-      "ok": "Ok",
+      "ok": "OK",
       "play": "Play",
       "players": "Players",
       "reset": "Reset",
@@ -73,7 +73,7 @@
       "minerals": "Minerals",
       "nuclear_bomb_picked_up": "Nuclear bomb picked up!",
       "protocol": "Protocol",
-      "respawning_in": "Respawning in",
+      "respawning_in": "Respawn in:",
       "station_contested": "Deposit station contested!",
       "tips": {
         "deposit_stations": "Deposit stations are used to store all minerals collected by moles!",
@@ -90,7 +90,7 @@
       },
       "victory": "Victory",
       "waiting_for_players": "Waiting for players...",
-      "you_are_dead": "You are dead!"
+      "you_are_dead": "You are dead."
     },
     "lobby": {
       "add_bot": "Add bot",
@@ -115,10 +115,10 @@
       "private": "Private",
       "ready": "Ready",
       "search_name": "Search name",
-      "show_custom": "View custom",
+      "show_custom": "Show custom",
       "show_open": "Show only open",
       "status": "Status",
-      "teams_2v2v2v2": "Teams (2v2v2v2v2)",
+      "teams_2v2v2v2": "Teams (2v2v2v2)",
       "unready": "Unready"
     },
     "main_menu": {
@@ -194,13 +194,13 @@
       "controls": "Controls",
       "customize_controls": "Customize controls",
       "display_mode": "Display mode",
-      "effects_volume": "Effect volume",
+      "effects_volume": "Sound effect volume",
       "fullscreen": "Fullscreen",
       "master_volume": "Master volume",
       "moss_quality": "Moss quality",
       "mouse_sensitivity": "Mouse sensitivity",
       "music_volume": "Music volume",
-      "resolution": "Screen resolution",
+      "resolution": "Resolution",
       "vibration": "Vibration",
       "video": "Video",
       "windowed": "Windowed"
@@ -224,8 +224,8 @@
         "grapple": {
           "dash": "Dash",
           "dash_desc": "Perform a quick dash in your movement direction.",
-          "hook": "Grapple",
-          "hook_desc": "Ejects grapple arm and pulls to attached terrain."
+          "hook": "Grappling hook",
+          "hook_desc": "Ejects grappling hook and pulls to attached terrain."
         },
         "pickaxe": {
           "swing": "Swing",
@@ -235,14 +235,14 @@
         }
       },
       "descriptions": {
-        "drill": "Primitive tools has its benefits but when the industrial age came in to fruition. Why not use a drill? It comes with superior digging power but is flimsical in a duel.",
-        "dynamite": "The mother of all explosives! The very first to grace a moles hand. With its power, a new superior species was born. Use it to dominate anyone who stands in your way.",
-        "grapple": "For those that think their arms are too short. Its not your fault, its your ancestors. But with these it doesnt have to be this way. Grab and pull yourself wherever your heart desire. Be free like a Larry!",
-        "jetpack": "Someone thought rocket were really cool and came up with the idea of sticking it on themself. We havent seem him since but he had some extra laying around. Fun? Yes! Safe? Maybe.",
-        "magnetic": "There are some moles who dares to go away from explosives and tinker with forces beyond the mole society. They call it magnetism and it is suppose to pull all minerals in close proximity. This is blasphemy and shall not be used in any circumstance.",
-        "pickaxe": "A moles best friend. Moles are required to master the way of the pickaxe while they are mere pups, before they are sent to the mines.",
-        "rocket": "On some occasions you really need your personal space but you still dont want to miss out interacting with your favourite moles. Fire these colorful displays of affection and they will never forget about you.",
-        "shovel": "Some moles simply think that the pickaxe is the wrong tool for the job as the the most logical tool to use when digging is of course a shovel. Great for smacking moles in the head as well."
+        "drill": "Primitive tools have their benefits, but when the industrial age came to fruition, why not use a drill? It comes with superior digging power but is flimsy in a duel.",
+        "dynamite": "The mother of all explosives! The very first to grace a mole's hand. With its power, a new superior species was born. Use it to dominate anyone who stands in your way.",
+        "grapple": "For those who think their arms are too short. It's not your fault, it's your ancestors'. But with these, it doesn't have to be this way. Grab and pull yourself wherever your heart desires. Be free like Larry!",
+        "jetpack": "Someone thought rockets were really cool and came up with the idea of sticking them on themselves. We haven't seen them since, but they had some extra laying around. Fun? Yes! Safe? Maybe.",
+        "magnetic": "There are some moles who dare to go away from explosives and tinker with forces beyond mole society. They call it magnetism and it is supposed to pull all minerals in close proximity. This is blasphemy and shall not be used under any circumstances.",
+        "pickaxe": "A mole's best friend. Moles are required to master the way of the pickaxe while they are mere pups, before they are sent to the mines.",
+        "rocket": "On some occasions, you really need your personal space, but you still don't want to miss out on interacting with your favourite moles. Fire these colourful displays of affection and they will never forget about you.",
+        "shovel": "Some moles simply think that the pickaxe is the wrong tool for the job, as the most logical tool to use when digging is, of course, a shovel. Great for smacking moles in the head as well."
       },
       "drill": "Drill",
       "dynamite": "Dynamite",
@@ -267,19 +267,19 @@
     },
     "tutorial": {
       "objective": {
-        "deposit_minerals": "Deposit your Minerals in the Deposit Station.",
-        "mine_minerals": "Mine Minerals using Pickaxe.",
-        "pick_up_shards": "Pick up Shards from shattered Minerals.",
+        "deposit_minerals": "Deposit your minerals in the deposit station.",
+        "mine_minerals": "Mine minerals using pickaxe.",
+        "pick_up_shards": "Pick up shards from shattered minerals.",
         "switch_to_bomb": "Switch to bomb with:",
-        "use_grappling_hook": "Use your Grappling Hook:",
-        "use_scanner": "Use your Scanner:"
+        "use_grappling_hook": "Use your grappling hook:",
+        "use_scanner": "Use your scanner:"
       },
       "play_tutorial": "Play the tutorial",
       "task": {
         "deposit_minerals": "Deposit minerals",
         "mine_minerals": "Mine minerals",
-        "pick_up_shards": "Pick up Shards",
-        "use_grappling_hook": "Use Grappling Hook",
+        "pick_up_shards": "Pick up shards",
+        "use_grappling_hook": "Use grappling hook",
         "use_scanner": "Use scanner"
       },
       "title": "Tutorial:"

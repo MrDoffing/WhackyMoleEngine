@@ -9,13 +9,13 @@
     "common": {
       "all": "Kaikki",
       "back": "Takaisin",
-      "basic": "Basic",
+      "basic": "Perus",
       "cancel": "Peruuta",
       "confirm": "Vahvista",
       "continue": "Jatka",
       "deposit": "Talletus",
       "description": "Kuvaus",
-      "disabled": "Vammaiset",
+      "disabled": "Pois käytöstä",
       "enabled": "Käytössä",
       "exit": "Poistu",
       "game_mode": "Pelitila",
@@ -23,13 +23,13 @@
       "high": "Korkea",
       "loading": "Ladataan...",
       "low": "Matala",
-      "medium": "Medium",
+      "medium": "Normaali",
       "name": "Nimi",
       "next": "Seuraava",
       "no": "Ei",
-      "none": "Ei ole",
-      "off": "Off",
-      "ok": "Ok",
+      "none": "Ei mitään",
+      "off": "Pois",
+      "ok": "OK",
       "play": "Pelaa",
       "players": "Pelaajat",
       "reset": "Nollaa",
@@ -58,22 +58,22 @@
       "marketing": "Markkinointi",
       "music": "Musiikki",
       "special_thanks": "Erityiset kiitokset",
-      "title": "Krediitit"
+      "title": "Lopputekstit"
     },
     "game": {
       "bank": "Pankki",
       "collect_minerals_to_deposit": "Kerää mineraaleja talletettavaksi.",
-      "defeat": "Päihitä",
+      "defeat": "Häviö",
       "depositing": "Tallettaminen...",
       "drill_rocket_launcher_picked_up": "Rakettipora!",
       "hotspot_spawned": "Hotspot on syntynyt!",
-      "inventory": "Inventaario",
+      "inventory": "Tavarat",
       "loading": "Ladataan...",
       "mineral_magnet_picked_up": "Mineraalimagneetti poimittu!",
       "minerals": "Mineraalit",
       "nuclear_bomb_picked_up": "Ydinpommi poimittu!",
-      "protocol": "Pöytäkirja",
-      "respawning_in": "Respawning in",
+      "protocol": "Protokolla",
+      "respawning_in": "Syntyy uudelleen:",
       "station_contested": "Talletusasema kiistetty!",
       "tips": {
         "deposit_stations": "Talletusasemia käytetään varastoimaan kaikki myyrän keräämät mineraalit!",
@@ -88,9 +88,9 @@
         "moles_underground": "Syvällä maan alla myyrät elävät enimmäkseen vihollisensa verellä, hiellä ja kyynelillä!",
         "power_ups": "Maan alta geodeista löytyy tehokeinoja, jotka antavat myyrille erilaisia tehoja!"
       },
-      "victory": "Victory",
+      "victory": "Voitto",
       "waiting_for_players": "Odotamme pelaajia...",
-      "you_are_dead": "Sinä olet kuollut!"
+      "you_are_dead": "Olet kuollut."
     },
     "lobby": {
       "add_bot": "Lisää robotti",
@@ -98,45 +98,45 @@
       "column_players": "Pelaajat",
       "column_status": "Tila",
       "create": "Luo",
-      "creation_title": "Luo aula",
-      "custom": "Custom",
+      "creation_title": "Luo lobby",
+      "custom": "Mukautettu",
       "default": "Oletusarvo",
       "ffa_8p": "Ilmainen kaikille (8 pelaajaa)",
-      "filter_title": "Aulan suodatin",
+      "filter_title": "Lobbyn suodatin",
       "full": "Täysi",
       "in_match": "Ottelussa",
       "invite": "Kutsu",
       "join": "Liity",
-      "kick": "Potku",
-      "list_title": "Aulaluettelo",
+      "kick": "Potkaise",
+      "list_title": "Lobbyluettelo",
       "name_prefix": "Myyrä",
-      "open": "Avaa",
+      "open": "Avoin",
       "players": "Pelaajat",
       "private": "Yksityinen",
       "ready": "Valmis",
       "search_name": "Etsi nimi",
-      "show_custom": "Näytä mukautettu",
-      "show_open": "Näytä vain avoin",
+      "show_custom": "Näytä mukautetut",
+      "show_open": "Näytä vain avoimet",
       "status": "Tila",
-      "teams_2v2v2v2": "Joukkueet (2v2v2v2v2v2)",
-      "unready": "Valmistautumaton"
+      "teams_2v2v2v2": "Joukkueet (2v2v2v2)",
+      "unready": "Ei valmis"
     },
     "main_menu": {
-      "contributers": "Krediitit",
+      "contributers": "Lopputekstit",
       "multiplayer": "Moninpeli",
-      "options": "Vaihtoehdot",
+      "options": "Asetukset",
       "play": "Pelaa",
       "singleplayer": "Yksinpeli",
       "title": "Mineraalihulluus"
     },
     "pause": {
       "how_to_play": "Kuinka pelata",
-      "leave": "Jätä"
+      "leave": "Poistu"
     },
     "play_mode": {
       "lobby_list": {
         "description": "Liity otteluihin tai luo otteluita mukautetuilla asetuksilla ja leiki sydämesi kyllyydestä.",
-        "title": "Aulaluettelo"
+        "title": "Lobbyluettelo"
       },
       "quickplay": {
         "description": "Liity otteluun nopeasti ja pelaa ottelun oletusasetuksilla.",
@@ -151,9 +151,9 @@
     "position": "Asema",
     "post_match": {
       "scoreboard": {
-        "defeats": "Kuolemantapaukset",
+        "defeats": "Häviöt",
         "eliminations": "Poistot",
-        "inventory": "Inventaario",
+        "inventory": "Tavarat",
         "score": "Pisteet"
       },
       "title": "Tulostaulu"
@@ -176,7 +176,7 @@
           "title": "Mayhem"
         },
         "war": {
-          "description": "Joukkueet (2v2v2v2v2)",
+          "description": "Joukkueet (2v2v2v2)",
           "title": "Täydellinen sota"
         }
       },
@@ -187,20 +187,20 @@
     },
     "settings": {
       "audio": "Audio",
-      "basic": "Basic",
+      "basic": "Perus",
       "benchmark": "Vertailukohta",
       "borderless_fullscreen": "Rajaton koko näyttö",
       "controller_sensitivity": "Säätimen herkkyys",
       "controls": "Ohjaimet",
       "customize_controls": "Mukauta ohjaimia",
       "display_mode": "Näyttötila",
-      "effects_volume": "Efektin äänenvoimakkuus",
+      "effects_volume": "Ääniefektien voimakkuus",
       "fullscreen": "Koko näyttö",
       "master_volume": "Päävoimakkuus",
       "moss_quality": "Sammaleen laatu",
       "mouse_sensitivity": "Hiiren herkkyys",
       "music_volume": "Musiikin äänenvoimakkuus",
-      "resolution": "Näytön resoluutio",
+      "resolution": "Resoluutio",
       "vibration": "Tärinä",
       "video": "Video",
       "windowed": "Ikkunoitu"
@@ -222,13 +222,13 @@
           "throw_desc": "Heitä räjähtävä pommi, joka räjähtää lyhyen viiveen jälkeen."
         },
         "grapple": {
-          "dash": "Dash",
+          "dash": "Pikajuokse",
           "dash_desc": "Suorita nopea syöksy liikkumissuuntaasi.",
-          "hook": "Grapple",
-          "hook_desc": "Irrottaa kouravarren ja vetää sen kiinnitettyyn maastoon."
+          "hook": "Tarttumiskoukku",
+          "hook_desc": "Irrottaa tarttumiskoukun ja vetää sen kiinnitettyyn maastoon."
         },
         "pickaxe": {
-          "swing": "Swing",
+          "swing": "Heilutus",
           "swing_desc": "Lähitaisteluase.",
           "throw": "Heitto",
           "throw_desc": "Heittämällä haketta kuin bumerangia voit osua kaukaisiin kohteisiin."
@@ -253,11 +253,11 @@
       "rocket": "Rocket",
       "shovel": "Lapio",
       "stats": {
-        "arc": "Arc",
-        "damage": "Vahingot",
+        "arc": "Kaari",
+        "damage": "Vaurio",
         "detonation": "Räjähdys",
         "explosive": "Räjähdysaltis",
-        "homing": "Kotipaikka",
+        "homing": "Ohjautuva",
         "impact": "Vaikutus",
         "magnetic": "Magneettinen",
         "movement": "Liike",
@@ -276,13 +276,13 @@
       },
       "play_tutorial": "Toista opetusohjelma",
       "task": {
-        "deposit_minerals": "Esiintymismineraalit",
-        "mine_minerals": "Mineraalien louhinta",
+        "deposit_minerals": "Talleta mineraalit",
+        "mine_minerals": "Louhi mineraaleja",
         "pick_up_shards": "Poimi sirpaleet",
-        "use_grappling_hook": "Käytä koukkua",
+        "use_grappling_hook": "Käytä tarttumakoukkua",
         "use_scanner": "Käytä skanneria"
       },
-      "title": "Tutorial:"
+      "title": "Opetusohjelma:"
     }
   }
 }

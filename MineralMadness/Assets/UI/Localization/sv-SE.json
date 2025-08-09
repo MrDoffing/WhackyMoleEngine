@@ -29,14 +29,14 @@
       "no": "Nej",
       "none": "Ingen",
       "off": "Av",
-      "ok": "Ok",
+      "ok": "OK",
       "play": "Spela",
       "players": "Spelare",
       "reset": "Återställ",
       "settings": "Inställningar",
       "status": "Status",
       "title": "Titel",
-      "windowed": "Fönster",
+      "windowed": "Fönsterläge",
       "yes": "Ja"
     },
     "controls": {
@@ -73,7 +73,7 @@
       "minerals": "Mineraler",
       "nuclear_bomb_picked_up": "Kärnvapenbomb upplockad!",
       "protocol": "Protokoll",
-      "respawning_in": "Återuppstår om",
+      "respawning_in": "Återuppstår om:",
       "station_contested": "Fiender vid insättningsstationen!",
       "tips": {
         "deposit_stations": "Insättningsstationer används för att lagra alla mineraler som samlas in av mullvadar!",
@@ -118,15 +118,15 @@
       "show_custom": "Visa anpassade",
       "show_open": "Visa endast öppna",
       "status": "Status",
-      "teams_2v2v2v2": "Lag (2v2v2v2v2v2)",
+      "teams_2v2v2v2": "Lag (2v2v2v2)",
       "unready": "Inte redo"
     },
     "main_menu": {
       "contributers": "Medverkande",
-      "multiplayer": "Flerspelarläge",
-      "options": "Alternativ",
+      "multiplayer": "Flera spelare",
+      "options": "Inställningar",
       "play": "Spela",
-      "singleplayer": "Enspelarläge",
+      "singleplayer": "En spelare",
       "title": "Mineral Madness"
     },
     "pause": {
@@ -176,7 +176,7 @@
           "title": "Förödelse"
         },
         "war": {
-          "description": "Lag (2v2v2v2v2)",
+          "description": "Lag (2v2v2v2)",
           "title": "Totalt krig"
         }
       },
@@ -195,18 +195,18 @@
       "customize_controls": "Anpassa kontrollerna",
       "display_mode": "Fönsterläge",
       "effects_volume": "Effektvolym",
-      "fullscreen": "Helskärm",
+      "fullscreen": "Fullskärm",
       "master_volume": "Huvudvolym",
       "moss_quality": "Mossans kvalitet",
-      "mouse_sensitivity": "Musens känslighet",
+      "mouse_sensitivity": "Muskänslighet",
       "music_volume": "Musikvolym",
       "resolution": "Skärmupplösning",
       "vibration": "Vibrationer",
       "video": "Video",
-      "windowed": "Fönster"
+      "windowed": "Fönsterläge"
     },
     "start": {
-      "connection_lost": "Uppkopplingen bröts",
+      "connection_lost": "Anslutningen bröts",
       "error": "Fel",
       "feedback_prompt": "Vill du ge oss feedback?",
       "how_to_play": "Hur man spelar",
@@ -224,11 +224,11 @@
         "grapple": {
           "dash": "Dasha",
           "dash_desc": "Gör en snabb språngmarsch i din rörelseriktning.",
-          "hook": "Grappla",
-          "hook_desc": "Skjuter ut griparmen och drar till ansluten terräng."
+          "hook": "Änterhake",
+          "hook_desc": "Skjuter ut änterhaken och drar till ansluten terräng."
         },
         "pickaxe": {
-          "swing": "Swinga",
+          "swing": "Svinga",
           "swing_desc": "Närstridsvapen på nära håll.",
           "throw": "Kasta",
           "throw_desc": "Kasta hackan som en bumerang för att träffa avlägsna mål."
@@ -244,7 +244,7 @@
         "rocket": "Vid vissa tillfällen behöver du verkligen ditt personliga utrymme, men du vill ändå inte missa att interagera med dina favoritmullvadar. Avfyra dessa färgglada kärleksförklaringar och de kommer aldrig att glömma dig.",
         "shovel": "Vissa mullvadar tycker helt enkelt att hackan är fel verktyg för jobbet eftersom det mest logiska verktyget att använda när man gräver naturligtvis är en spade. Perfekt för att slå mullvadar i huvudet med också."
       },
-      "drill": "Borra",
+      "drill": "Borr",
       "dynamite": "Dynamit",
       "grapple": "Änterhake",
       "jetpack": "Jetpack",
@@ -268,19 +268,19 @@
     "tutorial": {
       "objective": {
         "deposit_minerals": "Sätt in dina mineraler i insättningsstationen.",
-        "mine_minerals": "Bryt mineraler med hjälp av Hackan.",
+        "mine_minerals": "Bryt mineraler med hjälp av hackan.",
         "pick_up_shards": "Plocka upp skärvor från krossade mineraler.",
-        "switch_to_bomb": "Växla till att bomb med:",
+        "switch_to_bomb": "Växla till bomb med:",
         "use_grappling_hook": "Använd din änterhake:",
         "use_scanner": "Använd din scanner:"
       },
       "play_tutorial": "Spela tutorialen",
       "task": {
         "deposit_minerals": "Sätt in mineraler",
-        "mine_minerals": "Hacka mineraler",
+        "mine_minerals": "Bryt mineraler",
         "pick_up_shards": "Plocka upp skärvor",
         "use_grappling_hook": "Använd änterhake",
-        "use_scanner": "Använd skanner"
+        "use_scanner": "Använd skannern"
       },
       "title": "Tutorial:"
     }

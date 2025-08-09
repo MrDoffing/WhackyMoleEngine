@@ -11,32 +11,32 @@
       "back": "Tilbage",
       "basic": "Grundlæggende",
       "cancel": "Annuller",
-      "confirm": "Bekræft",
+      "confirm": "Godkend",
       "continue": "Fortsæt",
       "deposit": "Indskud",
       "description": "Beskrivelse",
-      "disabled": "Handicappet",
+      "disabled": "Deaktiveret",
       "enabled": "Aktiveret",
-      "exit": "Udgang",
+      "exit": "Afslut",
       "game_mode": "Spiltilstand",
       "game_modes": "Spiltilstande",
       "high": "Høj",
       "loading": "Indlæser...",
       "low": "Lav",
-      "medium": "Medium",
+      "medium": "Mellem",
       "name": "Navn",
       "next": "Næste",
       "no": "Nej",
       "none": "Ingen",
       "off": "Fra",
-      "ok": "Ok",
+      "ok": "OK",
       "play": "Spil",
       "players": "Spillere",
       "reset": "Nulstil",
       "settings": "Indstillinger",
       "status": "Status",
       "title": "Titel",
-      "windowed": "Med vindue",
+      "windowed": "Vindue",
       "yes": "Ja"
     },
     "controls": {
@@ -58,14 +58,14 @@
       "marketing": "Markedsføring",
       "music": "Musik",
       "special_thanks": "Særlig tak",
-      "title": "Kreditter"
+      "title": "Credits"
     },
     "game": {
       "bank": "Bank",
       "collect_minerals_to_deposit": "Saml mineraler til deponering.",
       "defeat": "Nederlag",
       "depositing": "Indskud...",
-      "drill_rocket_launcher_picked_up": "Raketøvelse!",
+      "drill_rocket_launcher_picked_up": "Raketbor!",
       "hotspot_spawned": "Et hotspot er opstået!",
       "inventory": "Inventar",
       "loading": "Indlæser...",
@@ -73,7 +73,7 @@
       "minerals": "Mineraler",
       "nuclear_bomb_picked_up": "Atombombe afhentet!",
       "protocol": "Protokol",
-      "respawning_in": "Respawner i",
+      "respawning_in": "Genopstår om:",
       "station_contested": "Indskudsstation bestridt!",
       "tips": {
         "deposit_stations": "Depotstationer bruges til at opbevare alle mineraler, der er indsamlet af muldvarpe!",
@@ -90,7 +90,7 @@
       },
       "victory": "Sejr",
       "waiting_for_players": "Venter på spillere...",
-      "you_are_dead": "Du er død!"
+      "you_are_død": "Du er død."
     },
     "lobby": {
       "add_bot": "Tilføj bot",
@@ -105,9 +105,9 @@
       "filter_title": "Lobby-filter",
       "full": "Fuld",
       "in_match": "I kamp",
-      "invite": "Inviterer",
-      "join": "Bliv medlem",
-      "kick": "Spark",
+      "invite": "Invitation",
+      "join": "Tilslut",
+      "kick": "Spark ud",
       "list_title": "Lobby-liste",
       "name_prefix": "Muldvarp",
       "open": "Åben",
@@ -115,23 +115,23 @@
       "private": "Privat",
       "ready": "Klar",
       "search_name": "Søg efter navn",
-      "show_custom": "Se brugerdefineret",
+      "show_custom": "Vis brugerdefineret",
       "show_open": "Vis kun åbent",
       "status": "Status",
-      "teams_2v2v2v2": "Hold (2v2v2v2v2)",
+      "teams_2v2v2v2": "Hold (2v2v2v2)",
       "unready": "Ikke klar"
     },
     "main_menu": {
-      "contributers": "Kreditter",
-      "multiplayer": "Multiplayer",
-      "options": "Valgmuligheder",
+      "contributers": "Credits",
+      "multiplayer": "Flere spillere",
+      "options": "Indstillinger",
       "play": "Spil",
-      "singleplayer": "Singleplayer",
+      "singleplayer": "Enkel spiller",
       "title": "Mineralsk galskab"
     },
     "pause": {
       "how_to_play": "Sådan spiller du",
-      "leave": "Lad være"
+      "leave": "Forlad"
     },
     "play_mode": {
       "lobby_list": {
@@ -151,17 +151,17 @@
     "position": "Position",
     "post_match": {
       "scoreboard": {
-        "defeats": "Dødsfald",
+        "defeats": "Nederlag",
         "eliminations": "Elimineringer",
         "inventory": "Inventar",
-        "score": "Score"
+        "score": "Point"
       },
       "title": "Resultattavle"
     },
     "quickplay": {
       "auto_requeue": "Automatisk besvarelse",
       "expected_time": "Anslået ventetid:",
-      "find_match": "Find et match",
+      "find_match": "Find en kamp",
       "game_modes": {
         "armageddon": {
           "description": "Hold (4v4)",
@@ -191,22 +191,22 @@
       "benchmark": "Benchmark",
       "borderless_fullscreen": "Fuld skærm uden kanter",
       "controller_sensitivity": "Controller-følsomhed",
-      "controls": "Kontroller",
-      "customize_controls": "Tilpas kontroller",
+      "controls": "Tastindstillinger",
+      "customize_controls": "Tilpas tastindstillinger",
       "display_mode": "Visningstilstand",
-      "effects_volume": "Effekt-volumen",
+      "effects_volume": "Lydeffekt volumen",
       "fullscreen": "Fuld skærm",
       "master_volume": "Master-volumen",
       "moss_quality": "Kvalitet af mos",
-      "mouse_sensitivity": "Musens følsomhed",
-      "music_volume": "Musikkens lydstyrke",
-      "resolution": "Skærmopløsning",
+      "mouse_sensitivity": "Musefølsomhed",
+      "music_volume": "Musik volumen",
+      "resolution": "Opløsning",
       "vibration": "Vibrationer",
       "video": "Video",
-      "windowed": "Med vindue"
+      "windowed": "Vindue"
     },
     "start": {
-      "connection_lost": "Forbindelse mistet",
+      "connection_lost": "Mistet forbindelse",
       "error": "Fejl",
       "feedback_prompt": "Har du lyst til at give os feedback?",
       "how_to_play": "Sådan spiller du",
@@ -222,13 +222,13 @@
           "throw_desc": "Kast en eksplosiv bombe, der eksploderer efter en kort forsinkelse."
         },
         "grapple": {
-          "dash": "Dash",
+          "dash": "Sprint",
           "dash_desc": "Udfør et hurtigt sprint i din bevægelsesretning.",
-          "hook": "Grapple",
-          "hook_desc": "Skyder gribearmen ud og trækker til det fastgjorte terræn."
+          "hook": "Gribekrog",
+          "hook_desc": "Skyder gribekrogen ud og trækker til det fastgjorte terræn."
         },
         "pickaxe": {
-          "swing": "Svinge",
+          "swing": "Sving",
           "swing_desc": "Nærkampsvåben på kort afstand.",
           "throw": "Kast",
           "throw_desc": "Kast hakken som en boomerang for at ramme fjerne mål."
@@ -254,10 +254,10 @@
       "shovel": "Spade",
       "stats": {
         "arc": "Bue",
-        "damage": "Skader",
+        "damage": "Skade",
         "detonation": "Detonation",
         "explosive": "Eksplosiv",
-        "homing": "Hjemkomst",
+        "homing": "Målsøgende",
         "impact": "Påvirkning",
         "magnetic": "Magnetisk",
         "movement": "Bevægelse",
@@ -271,15 +271,15 @@
         "mine_minerals": "Udvind mineraler ved hjælp af hakke.",
         "pick_up_shards": "Saml skår op fra knuste mineraler.",
         "switch_to_bomb": "Skift til at bombe med:",
-        "use_grappling_hook": "Brug din grappling hook:",
+        "use_grappling_hook": "Brug din gribekrog:",
         "use_scanner": "Brug din scanner:"
       },
       "play_tutorial": "Spil selvstudiet",
       "task": {
         "deposit_minerals": "Aflejring af mineraler",
-        "mine_minerals": "Mine mineraler",
+        "mine_minerals": "Udvind mineraler",
         "pick_up_shards": "Saml skår op",
-        "use_grappling_hook": "Brug grabbekrog",
+        "use_grappling_hook": "Brug gribekrog",
         "use_scanner": "Brug scanner"
       },
       "title": "Vejledning:"
