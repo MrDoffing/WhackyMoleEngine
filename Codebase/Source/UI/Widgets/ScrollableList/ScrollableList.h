@@ -69,6 +69,7 @@ public:
 	void removeItem(const std::shared_ptr<UIComponent>& component);
 	std::shared_ptr<UIComponent> getItem(size_t index) const;
 	void clearItems();
+	int getItemCount() const;
 
 	void setSelectedIndex(int index = -1);
 	int getSelectedIndex() const;

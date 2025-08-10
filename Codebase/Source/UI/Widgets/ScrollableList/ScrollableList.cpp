@@ -227,6 +227,11 @@ void ScrollableList::clearItems()
 	onListUpdate();
 }
 
+int ScrollableList::getItemCount() const
+{
+	return m_items.size();
+}
+
 void ScrollableList::setSelectedIndex(int index)
 {
 	if (index == -1 || (index >= 0 && index < m_items.size()))

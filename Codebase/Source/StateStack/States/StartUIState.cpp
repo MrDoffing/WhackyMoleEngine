@@ -219,6 +219,8 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_tutorialPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.start.tutorial_prompt"), float2(500.f, 400.f));
 	m_tutorialPopup->setTranslation(screenSize / 2.0f);
 
+	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
+
 #if DEV_MODE
 	m_testingStateButton = std::make_unique<Button>(GridPosition(float2::Zero, float2(300.0f, 45.0f), HorAlign::Center, VerAlign::Bottom), buttonTextFormat, Localization::getWString(L"ui.start.testing_state"), 10.0f);
 	m_testingStateButton->setTranslation(screenSize.x * 0.5f, screenSize.y - 20.f);
@@ -276,6 +278,8 @@ void StartUIState::update(double dt)
 		m_settingsButton->updateInteraction(dt);
 		m_creditsButton->updateInteraction(dt);
 		m_exitButton->updateInteraction(dt);
+
+		m_groupMatchmakingWidget->update(dt);
 
 		if (Controls::usingGamePad())
 		{
@@ -461,6 +465,8 @@ void StartUIState::drawUI()
 	m_testingStateButton->render();
 	m_editorStateButton->render();
 #endif
+
+	m_groupMatchmakingWidget->render();
 
 	m_feedbackPopup->render();
 
