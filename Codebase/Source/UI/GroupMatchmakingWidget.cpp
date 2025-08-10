@@ -16,6 +16,7 @@ private:
 	std::shared_ptr<UIButton> m_inviteButton;
 	CSteamID m_friendSteamId;
 	bool m_isPlayingSameGame = false;
+	bool m_invite = false;
 
 	float m_currentTime = 0.0f;
 
@@ -89,11 +90,21 @@ public:
 		if (m_inviteButton->isPressed())
 		{
 			LobbyGroupInfo groupInfo = Network::getInstance()->getLobbyManager().getGroupInfo();
-			if (groupInfo.members.size() == 0)
+			if (!groupInfo.isInGroup)
 				Network::getInstance()->getLobbyManager().createGroupLobby();
-			Network::getInstance()->getLobbyManager().inviteToGroupLobby(m_friendSteamId);
+			m_invite = true;
 		}
 		
+		if (m_invite)
+		{
+			LobbyGroupInfo groupInfo = Network::getInstance()->getLobbyManager().getGroupInfo();
+			if (groupInfo.isInGroup)
+			{
+				Network::getInstance()->getLobbyManager().inviteToGroupLobby(m_friendSteamId);
+				m_invite = false;
+			}
+		}
+
 		m_currentTime += dt;
 		if (m_currentTime >= m_updateOnlineStatusInterval)
 		{
@@ -123,6 +134,38 @@ public:
 
 
 
+void GroupMatchmakingWidget::updateWidgets(double dt)
+{
+	m_button->updateInteraction(dt);
+	m_togglButton->updateInteraction(dt);
+	m_createGroupButton->updateInteraction(dt);
+	m_leaveGroupButton->updateInteraction(dt);
+	m_friendList->updateInteraction();
+
+	if (m_button->checkMouseIntersection() && IO::mousePressed(IO::LEFT))
+		m_button->setPressed(true);
+	else
+		m_button->setPressed(false);
+
+	if (m_togglButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT))
+		m_togglButton->setPressed(true);
+	else
+		m_togglButton->setPressed(false);
+
+	if (m_createGroupButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT))
+		m_createGroupButton->setPressed(true);
+	else
+		m_createGroupButton->setPressed(false);
+
+	if (m_leaveGroupButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT))
+		m_leaveGroupButton->setPressed(true);
+	else
+		m_leaveGroupButton->setPressed(false);
+
+}
+
+
+
 GroupMatchmakingWidget::GroupMatchmakingWidget(GRID_X gridX, GRID_Y gridY, GRID_POSITION_TYPE gridPositionType)
 {
 	GridPosition gridPosition = GridPosition(
@@ -149,26 +192,10 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GRID_X gridX, GRID_Y gridY, GRID_
 		gridPosition.getAbsolutePosition().m_top - m_groupWindowOffset.y
 	);
 
-	m_groupWindow = std::make_shared<UIRectangle>(groupWindowPosition);
-	m_groupWindow->setSolidFillColor(UIPalette::Purple);
-	m_groupWindow->setSolidOutline(UIPalette::CarrotOrange, 8.0f);
-	m_groupWindow->setRoundness(5.0f);
-	m_groupWindow->setVisibility(false);
-
-	/*
-	GridPosition togglBackgroundPosition = GridPosition(
-		float2(
-			(backgroundPosition.getAbsolutePosition().m_left + backgroundPosition.getAbsolutePosition().m_right) / 2.0f,
-			backgroundPosition.getAbsolutePosition().m_top + 45.0f
-		),
-		m_togleBackgroundSize,
-		HorAlign::Center, VerAlign::Center
-	);
-	m_togglBackground = std::make_shared<UIRectangle>(togglBackgroundPosition);
-	m_togglBackground->setRoundness(10.0f);
-	m_togglBackground->setSolidFillColor(UIPalette::DarkPurple);
-	m_togglBackground->setVisibility(false);
-	*/
+	m_window = std::make_shared<UIRectangle>(groupWindowPosition);
+	m_window->setSolidFillColor(UIPalette::Purple);
+	m_window->setSolidOutline(UIPalette::CarrotOrange, 8.0f);
+	m_window->setRoundness(5.0f);
 
 	GridPosition togglButtonPosition = GridPosition(
 		float2(
@@ -187,8 +214,6 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GRID_X gridX, GRID_Y gridY, GRID_
 	m_togglButton->setColor(UIPalette::V2::Orange, UIPalette::V2::DarkOrange, UIPalette::White);
 	m_togglButton->setEdgeRoundess(8.f);
 	m_togglButton->init();
-	m_togglButton->setVisibility(false);
-
 
 	GridPosition friendListPosition = GridPosition(
 		groupWindowPosition.getAbsolutePosition().m_left + 10.0f,
@@ -199,7 +224,22 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GRID_X gridX, GRID_Y gridY, GRID_
 	m_friendList = std::make_shared<ScrollableList>(friendListPosition);
 	m_friendList->setItemPadding(15);
 	m_friendList->setEdgePadding(0, 0, 15, 15);
-	m_friendList->setVisibility(false);
+
+	GridPosition createGroupButtonPosition = GridPosition(
+		groupWindowPosition.getAbsolutePosition().m_left + 10.0f,
+		togglButtonPosition.getAbsolutePosition().m_bottom + 10.0f + m_togglButtonSize.y / 2.0f,
+		groupWindowPosition.getAbsolutePosition().m_right - 10.0f,
+		togglButtonPosition.getAbsolutePosition().m_bottom + m_togglButtonSize.y / 2.0f + 50.0f
+	);
+	m_createGroupButton = std::make_shared<UIButton>(createGroupButtonPosition);
+	m_createGroupButton->setText(
+		UITextFormats::CreateFormat(UIFonts::GameUI::General, 32.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+		L"Create a Group"
+	);
+	m_createGroupButton->setShadowOffset(5.0f);
+	m_createGroupButton->setColor(UIPalette::V2::Orange, UIPalette::V2::DarkOrange, UIPalette::White);
+	m_createGroupButton->setEdgeRoundess(8.f);
+	m_createGroupButton->init();
 
 	GridPosition leaveGroupButtonPosition = GridPosition(
 		groupWindowPosition.getAbsolutePosition().m_right - m_leaveGroupButtonSize.x - 10.0f,
@@ -216,7 +256,6 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GRID_X gridX, GRID_Y gridY, GRID_
 	m_leaveGroupButton->setColor(UIPalette::V2::Orange, UIPalette::V2::DarkOrange, UIPalette::White);
 	m_leaveGroupButton->setEdgeRoundess(8.f);
 	m_leaveGroupButton->init();
-	m_leaveGroupButton->setVisibility(false);
 
 	GridPosition numberOfGroupMembersPosition = GridPosition(
 		groupWindowPosition.getAbsolutePosition().m_left + 10.0f,
@@ -230,7 +269,6 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GRID_X gridX, GRID_Y gridY, GRID_
 		L"Group: 0/8"
 	);
 	m_numberOfGroupMembers->setColor(UIPalette::V2::Orange);
-	m_numberOfGroupMembers->setVisibility(false);
 
 	for (int i = 0; i < 8; i++)
 	{
@@ -245,158 +283,129 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GRID_X gridX, GRID_Y gridY, GRID_
 			L""
 		);
 		groupMember->setLineBreakFormat(LineBreakFormat::Truncating);
-		groupMember->setVisibility(false);
 		m_groupMembers.push_back(groupMember);
 	}
 
 	m_UIRoot = std::make_shared<UIGroup>();
+	m_windowGroup = std::make_shared<UIGroup>();
+	m_friendListGroup = std::make_shared<UIGroup>();
+	m_groupListGroup = std::make_shared<UIGroup>();
+	m_groupMembersGroup = std::make_shared<UIGroup>();
 	UINode::addChild(m_UIRoot);
-	m_UIRoot->addChild(m_groupWindow);
-	m_UIRoot->addChild(m_button);
-	//m_UIRoot->addChild(m_togglBackground);
-	m_UIRoot->addChild(m_togglButton);
-	m_UIRoot->addChild(m_friendList);
-	m_UIRoot->addChild(m_leaveGroupButton);
-	m_UIRoot->addChild(m_numberOfGroupMembers);
 
+	m_UIRoot->addChild(m_button);
+	m_UIRoot->addChild(m_windowGroup);
+
+	m_windowGroup->addChild(m_window);
+	m_windowGroup->addChild(m_friendListGroup);
+	m_windowGroup->addChild(m_groupListGroup);
+	m_windowGroup->addChild(m_togglButton);
+	m_windowGroup->setVisibility(false);
+
+	m_friendListGroup->addChild(m_friendList);
+	m_friendListGroup->setVisibility(false);
+
+	m_groupListGroup->addChild(m_createGroupButton);
+	m_groupListGroup->addChild(m_groupMembersGroup);
+
+	m_groupMembersGroup->addChild(m_leaveGroupButton);
+	m_groupMembersGroup->addChild(m_numberOfGroupMembers);
 	for (int i = 0; i < m_groupMembers.size(); i++)
 	{
-		m_UIRoot->addChild(m_groupMembers[i]);
+		m_groupMembersGroup->addChild(m_groupMembers[i]);
 	}
+	m_groupMembersGroup->setVisibility(false);
+	
 }
 
 
 
 void GroupMatchmakingWidget::update(double dt)
 {
-	m_button->updateInteraction(dt);
-	if (m_button->checkMouseIntersection() && IO::mousePressed(IO::LEFT))
-	{
-		m_button->setPressed(true);
-	}
-	else
-	{
-		m_button->setPressed(false);
-	}
+	updateWidgets(dt);
 
 	if (m_button->isPressed())
 	{
-		m_groupWindow->setVisibility(!m_groupWindow->isVisible());
-		m_togglButton->setVisibility(!m_togglButton->isVisible());
-		m_friendList->setVisibility(m_isFriendListOpen && m_groupWindow->isVisible());
-		m_leaveGroupButton->setVisibility(!m_isFriendListOpen && m_groupWindow->isVisible());
-		m_numberOfGroupMembers->setVisibility(!m_isFriendListOpen && m_groupWindow->isVisible());
-		for (int i = 0; i < m_groupMembers.size(); i++)
+		m_windowGroup->setVisibility(!m_windowGroup->isVisible());
+	}
+
+	if (m_togglButton->isPressed())
+	{
+		LobbyGroupInfo groupInfo = Network::getInstance()->getLobbyManager().getGroupInfo();
+
+		m_groupListGroup->setVisibility(m_friendListGroup->isVisible());
+		m_friendListGroup->setVisibility(!m_friendListGroup->isVisible());
+
+		if (m_friendListGroup->isVisible())
 		{
-			m_groupMembers[i]->setVisibility(!m_isFriendListOpen && m_groupWindow->isVisible());
+			m_friendList->clearItems();
+
+			const EFriendFlags friendFlags = EFriendFlags::k_EFriendFlagImmediate;
+			const int friendCount = SteamFriends()->GetFriendCount(friendFlags);
+
+			GridPosition gridPosition = GridPosition(float2(0, 0), float2(m_groupWindowSize.x - 50.0f, 50.0f), HorAlign::Left, VerAlign::Center);
+
+			for (size_t iFriend = 0; iFriend < friendCount; iFriend++)
+			{
+				const CSteamID steamIdForFriend = SteamFriends()->GetFriendByIndex(iFriend, friendFlags);
+				std::shared_ptr<FriendListItem> friendItem = std::make_shared<FriendListItem>(steamIdForFriend, gridPosition);
+
+				m_friendList->addItem(friendItem);
+			}
+		}
+		else
+		{
+			for (int i = 0; i < m_groupMembers.size(); i++)
+			{
+				if (i < groupInfo.members.size())
+					m_groupMembers[i]->setText(groupInfo.members[i]);
+				else
+					m_groupMembers[i]->setText(L"");
+			}
+			m_currentTime = 0.0f;
 		}
 	}
 
-	m_leaveGroupButton->updateInteraction(dt);
-	if (m_leaveGroupButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT))
+	if (m_friendListGroup->isVisible())
 	{
-		m_leaveGroupButton->setPressed(true);
+		for (int i = 0; i < m_friendList->getItemCount(); i++)
+		{
+			static_cast<FriendListItem*>(m_friendList->getItem(i).get())->update(dt);
+		}
 	}
 	else
 	{
-		m_leaveGroupButton->setPressed(false);
-	}
-
-	if (m_groupWindow->isVisible())
-	{
-		if (m_togglButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT))
+		if (m_createGroupButton->isPressed())
 		{
-			m_togglButton->setPressed(true);
-		}
-		else
-		{
-			m_togglButton->setPressed(false);
+			Network::getInstance()->getLobbyManager().createGroupLobby();
+			m_currentTime += m_updateGroupMembersInterval;
 		}
 
-		if (m_togglButton->isPressed())
+		if (m_leaveGroupButton->isPressed())
 		{
-			m_isFriendListOpen = !m_isFriendListOpen;
-			m_friendList->setVisibility(m_isFriendListOpen && m_groupWindow->isVisible());
-			m_leaveGroupButton->setVisibility(!m_isFriendListOpen && m_groupWindow->isVisible());
-			m_numberOfGroupMembers->setVisibility(!m_isFriendListOpen && m_groupWindow->isVisible());
+			Network::getInstance()->getLobbyManager().leaveGroupLobby();
+			m_currentTime += m_updateGroupMembersInterval;
+		}
+		
+		m_currentTime += dt;
+		if (m_currentTime >= m_updateGroupMembersInterval)
+		{
+			m_currentTime = 0.0f;
+			LobbyGroupInfo groupInfo = Network::getInstance()->getLobbyManager().getGroupInfo();
+
+			m_groupMembersGroup->setVisibility(groupInfo.isInGroup);
+			m_createGroupButton->setVisibility(!groupInfo.isInGroup);
+
 			for (int i = 0; i < m_groupMembers.size(); i++)
 			{
-				m_groupMembers[i]->setVisibility(!m_isFriendListOpen && m_groupWindow->isVisible());
+				if (i < groupInfo.members.size())
+					m_groupMembers[i]->setText(groupInfo.members[i]);
+				else
+					m_groupMembers[i]->setText(L"");
 			}
 
-			if (m_isFriendListOpen)
-			{
-				m_friendList->clearItems();
-
-				const EFriendFlags friendFlags = EFriendFlags::k_EFriendFlagImmediate;
-				const int friendCount = SteamFriends()->GetFriendCount(friendFlags);
-
-				GridPosition gridPosition = GridPosition(float2(0, 0), float2(m_groupWindowSize.x - 50.0f, 50.0f), HorAlign::Left, VerAlign::Center);
-
-				for (size_t iFriend = 0; iFriend < friendCount; iFriend++)
-				{
-					const CSteamID steamIdForFriend = SteamFriends()->GetFriendByIndex(iFriend, friendFlags);
-					std::shared_ptr<FriendListItem> friendItem = std::make_shared<FriendListItem>(steamIdForFriend, gridPosition);
-
-					m_friendList->addItem(friendItem);
-				}
-			}
-			else
-			{
-				LobbyGroupInfo groupInfo = Network::getInstance()->getLobbyManager().getGroupInfo();
-				for (int i = 0; i < m_groupMembers.size(); i++)
-				{
-					if (i < groupInfo.members.size())
-						m_groupMembers[i]->setText(groupInfo.members[i]);
-					else
-						m_groupMembers[i]->setText(L"");
-				}
-				m_currentTime = 0.0f;
-			}
-		}
-
-		if (m_isFriendListOpen)
-		{
-			m_friendList->updateInteraction();
-
-			for (int i = 0; i < m_friendList->getItemCount(); i++)
-			{
-				static_cast<FriendListItem*>(m_friendList->getItem(i).get())->update(dt);
-			}
 			std::string numberOfGroupMembersText = "Group: " + std::to_string(Network::getInstance()->getLobbyManager().getGroupInfo().members.size()) + "/8";
 			m_numberOfGroupMembers->setText(str2wstr(numberOfGroupMembersText));
-		}
-		else
-		{
-			if (m_leaveGroupButton->isPressed())
-			{
-				Network::getInstance()->getLobbyManager().leaveGroupLobby();
-				m_currentTime += m_updateGroupMembersInterval;
-			}
-			
-			m_currentTime += dt;
-			if (m_currentTime >= m_updateGroupMembersInterval)
-			{
-				m_currentTime = 0.0f;
-				LobbyGroupInfo groupInfo = Network::getInstance()->getLobbyManager().getGroupInfo();
-
-				if (groupInfo.members.size() == 1)
-				{
-					Network::getInstance()->getLobbyManager().leaveGroupLobby();
-					groupInfo.members.clear();
-				}
-
-				for (int i = 0; i < m_groupMembers.size(); i++)
-				{
-					if (i < groupInfo.members.size())
-						m_groupMembers[i]->setText(groupInfo.members[i]);
-					else
-						m_groupMembers[i]->setText(L"");
-				}
-
-				std::string numberOfGroupMembersText = "Group: " + std::to_string(Network::getInstance()->getLobbyManager().getGroupInfo().members.size()) + "/8";
-				m_numberOfGroupMembers->setText(str2wstr(numberOfGroupMembersText));
-			}
 		}
 	}
 }
