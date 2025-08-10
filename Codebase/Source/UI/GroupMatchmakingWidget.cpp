@@ -89,7 +89,7 @@ public:
 		if (m_inviteButton->isPressed())
 		{
 			LobbyGroupInfo groupInfo = Network::getInstance()->getLobbyManager().getGroupInfo();
-			if (!groupInfo.isInGroup)
+			if (groupInfo.members.size() == 0)
 				Network::getInstance()->getLobbyManager().createGroupLobby();
 			Network::getInstance()->getLobbyManager().inviteToGroupLobby(m_friendSteamId);
 		}
