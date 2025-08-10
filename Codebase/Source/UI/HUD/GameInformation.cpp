@@ -53,7 +53,7 @@ PlayerInfo::PlayerInfo() noexcept
 			m_pingFontSize,
 			DWRITE_TEXT_ALIGNMENT_CENTER,
 			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		Localization::getInstance().getWString(L"ui.ping")
+		L"ping"
 	);
 	m_ping.text->setColor(UIPalette::White);
 
@@ -70,7 +70,7 @@ PlayerInfo::PlayerInfo() noexcept
 			m_itemFontSize,
 			DWRITE_TEXT_ALIGNMENT_CENTER,
 			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		Localization::getInstance().getWString(L"ui.deposit")
+		Localization::getInstance().getWString(L"ui.common.deposit")
 	);
 	m_deposit.text->setColor(UIPalette::White);
 
@@ -100,7 +100,7 @@ PlayerInfo::PlayerInfo() noexcept
 			m_playerFontSize,
 			DWRITE_TEXT_ALIGNMENT_LEADING,
 			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		Localization::getInstance().getWString(L"ui.name")
+		Localization::getInstance().getWString(L"ui.common.name")
 	);
 	m_player.text->setColor(Color(UIPalette::White));
 
@@ -205,7 +205,7 @@ void PlayerInfo::updatePlayerColor(UINT32 color)
 void PlayerInfo::updatePing(int ping)
 {
 	std::wstring pingText = std::to_wstring(ping);
-	std::wstring msText = Localization::getWString(L"ui.ping_ms");
+	std::wstring msText = L"ms";
 	m_ping.text->setText(pingText + L" " + msText);
 }
 

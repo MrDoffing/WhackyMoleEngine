@@ -158,7 +158,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 	float2 sandboxButtonPosTest = float2(0.0f, buttonSize.y + buttonPadding);
 	m_sandboxButton = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
-	m_sandboxButton->setText(buttonTextFormat, Localization::getWString(L"ui.start.sandbox"));
+	m_sandboxButton->setText(buttonTextFormat, Localization::getWString(L"ui.play_mode.sandbox.title"));
 	m_sandboxButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
 	m_sandboxButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
 	m_sandboxButton->setEdgeRoundess(buttonRoundness);
@@ -178,7 +178,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_sandboxButton->addChild(m_tutorialButton);
 
 	m_settingsButton = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
-	m_settingsButton->setText(buttonTextFormat, Localization::getWString(L"ui.start.settings"));
+	m_settingsButton->setText(buttonTextFormat, Localization::getWString(L"ui.common.settings"));
 	m_settingsButton->setColor(UIPalette::Button::Settings::Base, UIPalette::Button::Settings::Shadow, UIPalette::Button::Settings::Text);
 	m_settingsButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
 	m_settingsButton->setEdgeRoundess(buttonRoundness);
@@ -198,7 +198,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_settingsButton->addChild(m_creditsButton);
 
 	m_exitButton = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
-	m_exitButton->setText(buttonTextFormat, Localization::getWString(L"ui.start.exit"));
+	m_exitButton->setText(buttonTextFormat, Localization::getWString(L"ui.common.exit"));
 	m_exitButton->setColor(UIPalette::Button::Back::Base, UIPalette::Button::Back::Shadow, UIPalette::Button::Back::Text);
 	m_exitButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
 	m_exitButton->setEdgeRoundess(buttonRoundness);
@@ -222,10 +222,10 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
 
 #if DEV_MODE
-	m_testingStateButton = std::make_unique<Button>(GridPosition(float2::Zero, float2(300.0f, 45.0f), HorAlign::Center, VerAlign::Bottom), buttonTextFormat, Localization::getWString(L"ui.start.testing_state"), 10.0f);
+	m_testingStateButton = std::make_unique<Button>(GridPosition(float2::Zero, float2(300.0f, 45.0f), HorAlign::Center, VerAlign::Bottom), buttonTextFormat, L"Testing state", 10.0f);
 	m_testingStateButton->setTranslation(screenSize.x * 0.5f, screenSize.y - 20.f);
 	m_testingStateButton->setIsRootParent(true);
-	m_editorStateButton = std::make_unique<Button>(GridPosition(float2::Zero, float2(300, 45), HorAlign::Left, VerAlign::Bottom), buttonTextFormat, Localization::getWString(L"ui.start.editor_state"), 10.0f);
+	m_editorStateButton = std::make_unique<Button>(GridPosition(float2::Zero, float2(300, 45), HorAlign::Left, VerAlign::Bottom), buttonTextFormat, L"Editor state", 10.0f);
 	m_editorStateButton->setTranslation(20.f, screenSize.y - 20.f);
 	m_editorStateButton->setIsRootParent(true);
 #endif

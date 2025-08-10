@@ -1,0 +1,288 @@
+{
+  "ui": {
+    "bag": "Taske",
+    "benchmark": {
+      "run_again": "Løb igen",
+      "show_graph": "Vis graf",
+      "table_header": "Gennemsnit 1% lav"
+    },
+    "common": {
+      "all": "Alle",
+      "back": "Tilbage",
+      "basic": "Grundlæggende",
+      "cancel": "Annuller",
+      "confirm": "Godkend",
+      "continue": "Fortsæt",
+      "deposit": "Indskud",
+      "description": "Beskrivelse",
+      "disabled": "Deaktiveret",
+      "enabled": "Aktiveret",
+      "exit": "Afslut",
+      "game_mode": "Spiltilstand",
+      "game_modes": "Spiltilstande",
+      "high": "Høj",
+      "loading": "Indlæser...",
+      "low": "Lav",
+      "medium": "Mellem",
+      "name": "Navn",
+      "next": "Næste",
+      "no": "Nej",
+      "none": "Ingen",
+      "off": "Fra",
+      "ok": "OK",
+      "play": "Spil",
+      "players": "Spillere",
+      "reset": "Nulstil",
+      "settings": "Indstillinger",
+      "status": "Status",
+      "title": "Titel",
+      "windowed": "Vindue",
+      "yes": "Ja"
+    },
+    "controls": {
+      "actions": "Handlinger",
+      "controls": "Kontroller",
+      "deposit_station": "Indbetalingsstation",
+      "how_to_play": "Sådan spiller du",
+      "instructions": "Brug din hakke og dine bomber til at ødelægge og indsamle mineraler.\n\nFor at gøre det lettere at navigere i hulerne har din entreprenør givet dig en gribekrog og en terrænscanner, da de tror meget på effektivitet.\n\nFor at holde dine mineraler i sikkerhed skal du opbevare dem i en af de forskellige vogne, der er placeret på kortet. De andre muldvarpe har korte arme og vil ikke kunne nå ind i den.\n\nHvis du møder en anden muldvarp, så prøv at slå den ud med dine bomber for at få den til at smide sine mineraler. Du kan også bruge din hakke på tæt hold.\n\nHold udkig efter powerups. De findes spredt over hele banen og indeholder nogle meget nyttige opgraderinger.\n\nDen første muldvarp, der deponerer nok mineraler, eller den, der har det højeste antal mineraler, når tiden løber ud, har vundet!",
+      "keyboard": "Tastatur",
+      "mineral_hotspot": "Mineralsk hotspot",
+      "nintendo_controller": "Nintendo-controller",
+      "playstation_controller": "Playstation-controller",
+      "scanner_icons": "Scanner-ikoner",
+      "xbox_controller": "Xbox-controller"
+    },
+    "credits": {
+      "audio": "Lyd",
+      "developers": "Udviklere",
+      "marketing": "Markedsføring",
+      "music": "Musik",
+      "special_thanks": "Særlig tak",
+      "title": "Credits"
+    },
+    "game": {
+      "bank": "Bank",
+      "collect_minerals_to_deposit": "Saml mineraler til deponering.",
+      "defeat": "Nederlag",
+      "depositing": "Indskud...",
+      "drill_rocket_launcher_picked_up": "Raketbor!",
+      "hotspot_spawned": "Et hotspot er opstået!",
+      "inventory": "Inventar",
+      "loading": "Indlæser...",
+      "mineral_magnet_picked_up": "Mineralsk magnet samlet op!",
+      "minerals": "Mineraler",
+      "nuclear_bomb_picked_up": "Atombombe afhentet!",
+      "protocol": "Protokol",
+      "respawning_in": "Genopstår om:",
+      "station_contested": "Indskudsstation bestridt!",
+      "tips": {
+        "deposit_stations": "Depotstationer bruges til at opbevare alle mineraler, der er indsamlet af muldvarpe!",
+        "global_warming": "På grund af den globale opvarmning kan ustabile mineralforekomster eksplodere og skabe en boble af mineraler med høj tæthed!",
+        "moles_competitive": "På grund af muldvarpens konkurrenceprægede natur har de svært ved at dele med andre!",
+        "moles_digging": "Muldvarpe kan grave op til 18 meter på en time!",
+        "moles_insectivores": "Muldvarpe er insektædere og spiser 70-100% af deres vægt i orme, larver og insekter hver dag!",
+        "moles_miners": "Med en gribekrog og et par dynamitter bliver muldvarpe til livsfarlige minearbejdere!",
+        "moles_mystery": "Muldvarpens lyst til mineraler har altid været et af verdens største mysterier!",
+        "moles_pets": "Selvom muldvarpe ser søde ud, bør de desværre ikke holdes som kæledyr!",
+        "moles_stress": "Muldvarpe er stressfølsomme dyr, hvilket er grunden til, at minedrift foregår med korte intervaller!",
+        "moles_underground": "Dybt under jorden lever muldvarpe mest af blod, sved og tårer fra deres fjender!",
+        "power_ups": "Power-ups, der giver muldvarpe forskellige boost, kan findes under jorden i geoder!"
+      },
+      "victory": "Sejr",
+      "waiting_for_players": "Venter på spillere...",
+      "you_are_død": "Du er død."
+    },
+    "lobby": {
+      "add_bot": "Tilføj bot",
+      "column_game_mode": "Spiltilstand",
+      "column_players": "Spillere",
+      "column_status": "Status",
+      "create": "Opret",
+      "creation_title": "Opret lobby",
+      "custom": "Brugerdefineret",
+      "default": "Standard",
+      "ffa_8p": "Gratis for alle (8 spillere)",
+      "filter_title": "Lobby-filter",
+      "full": "Fuld",
+      "in_match": "I kamp",
+      "invite": "Invitation",
+      "join": "Tilslut",
+      "kick": "Spark ud",
+      "list_title": "Lobby-liste",
+      "name_prefix": "Muldvarp",
+      "open": "Åben",
+      "players": "Spillere",
+      "private": "Privat",
+      "ready": "Klar",
+      "search_name": "Søg efter navn",
+      "show_custom": "Vis brugerdefineret",
+      "show_open": "Vis kun åbent",
+      "status": "Status",
+      "teams_2v2v2v2": "Hold (2v2v2v2)",
+      "unready": "Ikke klar"
+    },
+    "main_menu": {
+      "contributers": "Credits",
+      "multiplayer": "Flere spillere",
+      "options": "Indstillinger",
+      "play": "Spil",
+      "singleplayer": "Enkel spiller",
+      "title": "Mineralsk galskab"
+    },
+    "pause": {
+      "how_to_play": "Sådan spiller du",
+      "leave": "Forlad"
+    },
+    "play_mode": {
+      "lobby_list": {
+        "description": "Deltag i eller opret kampe med brugerdefinerede indstillinger, og leg så meget du vil.",
+        "title": "Lobby-liste"
+      },
+      "quickplay": {
+        "description": "Deltag hurtigt i en kamp, og spil med standardindstillingerne for kampen",
+        "title": "Hurtigt spil"
+      },
+      "sandbox": {
+        "description": "Gå alene ind i sandkassetilstanden og udforsk i dit eget tempo",
+        "title": "Sandkassetilstand"
+      },
+      "title": "Spiltilstand"
+    },
+    "position": "Position",
+    "post_match": {
+      "scoreboard": {
+        "defeats": "Nederlag",
+        "eliminations": "Elimineringer",
+        "inventory": "Inventar",
+        "score": "Point"
+      },
+      "title": "Resultattavle"
+    },
+    "quickplay": {
+      "auto_requeue": "Automatisk besvarelse",
+      "expected_time": "Anslået ventetid:",
+      "find_match": "Find en kamp",
+      "game_modes": {
+        "armageddon": {
+          "description": "Hold (4v4)",
+          "title": "Armageddon"
+        },
+        "brawl": {
+          "description": "Gratis for alle (4 spillere)",
+          "title": "Slagsmål"
+        },
+        "mayhem": {
+          "description": "Gratis for alle (8 spillere)",
+          "title": "Kaos"
+        },
+        "war": {
+          "description": "Hold (2v2v2v2)",
+          "title": "Total krig"
+        }
+      },
+      "searching": "Søger...",
+      "stop_searching": "Stop med at søge",
+      "time": "Tid:",
+      "title": "Hurtigt spil"
+    },
+    "settings": {
+      "audio": "Lyd",
+      "basic": "Grundlæggende",
+      "benchmark": "Benchmark",
+      "borderless_fullscreen": "Fuld skærm uden kanter",
+      "controller_sensitivity": "Controller-følsomhed",
+      "controls": "Tastindstillinger",
+      "customize_controls": "Tilpas tastindstillinger",
+      "display_mode": "Visningstilstand",
+      "effects_volume": "Lydeffekt volumen",
+      "fullscreen": "Fuld skærm",
+      "master_volume": "Master-volumen",
+      "moss_quality": "Kvalitet af mos",
+      "mouse_sensitivity": "Musefølsomhed",
+      "music_volume": "Musik volumen",
+      "resolution": "Opløsning",
+      "vibration": "Vibrationer",
+      "video": "Video",
+      "windowed": "Vindue"
+    },
+    "start": {
+      "connection_lost": "Mistet forbindelse",
+      "error": "Fejl",
+      "feedback_prompt": "Har du lyst til at give os feedback?",
+      "how_to_play": "Sådan spiller du",
+      "play": "Spil",
+      "tutorial_prompt": "Vil du gerne spille tutorialen?"
+    },
+    "tools": {
+      "controls": {
+        "dynamite": {
+          "detonate": "Detonér",
+          "detonate_desc": "Detonerer alle bomber, der kastes.",
+          "throw": "Kast",
+          "throw_desc": "Kast en eksplosiv bombe, der eksploderer efter en kort forsinkelse."
+        },
+        "grapple": {
+          "dash": "Sprint",
+          "dash_desc": "Udfør et hurtigt sprint i din bevægelsesretning.",
+          "hook": "Gribekrog",
+          "hook_desc": "Skyder gribekrogen ud og trækker til det fastgjorte terræn."
+        },
+        "pickaxe": {
+          "swing": "Sving",
+          "swing_desc": "Nærkampsvåben på kort afstand.",
+          "throw": "Kast",
+          "throw_desc": "Kast hakken som en boomerang for at ramme fjerne mål."
+        }
+      },
+      "descriptions": {
+        "drill": "Primitivt værktøj har sine fordele, men da den industrielle tidsalder kom til, var der ingen tvivl. Hvorfor ikke bruge et bor? Den har en overlegen gravekraft, men er spinkel i en duel.",
+        "dynamite": "Alle sprængstoffers moder! Den allerførste, der prydede en muldvarps hånd. Med dens kraft blev en ny overlegen art født. Brug den til at dominere alle, der står i vejen for dig.",
+        "grapple": "Til dem, der synes, at deres arme er for korte. Det er ikke din skyld, det er dine forfædres. Men med disse behøver det ikke at være sådan. Grib og træk dig selv derhen, hvor dit hjerte ønsker. Vær fri som en Larry!",
+        "jetpack": "Nogen syntes, at raketter var virkelig seje og fik den idé at sætte dem på sig selv. Vi har ikke set ham siden, men han havde nogle ekstra liggende. Sjovt? Ja! Sikkert? Ja, måske.",
+        "magnetic": "Der er nogle muldvarpe, som tør gå væk fra sprængstoffer og lege med kræfter uden for muldvarpesamfundet. De kalder det magnetisme, og det er meningen, at det skal trække alle mineraler i nærheden. Det er blasfemi og må ikke bruges under nogen omstændigheder.",
+        "pickaxe": "En muldvarps bedste ven. Muldvarpe skal lære at bruge hakken, mens de kun er hvalpe, før de bliver sendt ud i minerne.",
+        "rocket": "Ved nogle lejligheder har du virkelig brug for dit personlige rum, men du vil stadig ikke gå glip af at interagere med dine yndlingsmuldvarpe. Affyr disse farverige udstillinger af kærlighed, og de vil aldrig glemme dig.",
+        "shovel": "Nogle muldvarpe synes simpelthen, at hakken er det forkerte værktøj til opgaven, da det mest logiske værktøj at bruge, når man graver, selvfølgelig er en spade. Den er også god til at slå muldvarpe i hovedet med."
+      },
+      "drill": "Bor",
+      "dynamite": "Dynamit",
+      "grapple": "Gribekrog",
+      "jetpack": "Jetpack",
+      "magnetic": "Magnetisk",
+      "pickaxe": "Hakke",
+      "rocket": "Raket",
+      "shovel": "Spade",
+      "stats": {
+        "arc": "Bue",
+        "damage": "Skade",
+        "detonation": "Detonation",
+        "explosive": "Eksplosiv",
+        "homing": "Målsøgende",
+        "impact": "Påvirkning",
+        "magnetic": "Magnetisk",
+        "movement": "Bevægelse",
+        "timer": "Timer",
+        "type": "Type"
+      }
+    },
+    "tutorial": {
+      "objective": {
+        "deposit_minerals": "Læg dine mineraler i deponeringsstationen.",
+        "mine_minerals": "Udvind mineraler ved hjælp af hakke.",
+        "pick_up_shards": "Saml skår op fra knuste mineraler.",
+        "switch_to_bomb": "Skift til at bombe med:",
+        "use_grappling_hook": "Brug din gribekrog:",
+        "use_scanner": "Brug din scanner:"
+      },
+      "play_tutorial": "Spil selvstudiet",
+      "task": {
+        "deposit_minerals": "Aflejring af mineraler",
+        "mine_minerals": "Udvind mineraler",
+        "pick_up_shards": "Saml skår op",
+        "use_grappling_hook": "Brug gribekrog",
+        "use_scanner": "Brug scanner"
+      },
+      "title": "Vejledning:"
+    }
+  }
+}

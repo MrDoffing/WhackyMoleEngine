@@ -56,7 +56,7 @@ void PlayState::onEvent(const Event* e)
 			m_leaderboardUI->updateLeaderboard(CLIENT_ID_NULL, 0, name, v->mineralInventory, v->mineralBank, teamColor.m_color, 0);
 		//m_playerInformation->updateInformation(CLIENT_ID_NULL, 0, name, inventory, deposit, teamColor.m_color, 0);
 
-		m_objectiveText->setText(Localization::getWString(L"ui.game.deposit_minerals") + L" " + std::to_wstring(lobbyCom.getLobbySettings().pointsGoal - v->mineralBank) + L" " + Localization::getWString(L"ui.game.minerals"));
+		m_objectiveText->setText(Localization::getWString(L"ui.common.deposit") + L" " + std::to_wstring(lobbyCom.getLobbySettings().pointsGoal - v->mineralBank) + L" " + Localization::getWString(L"ui.game.minerals"));
 	}
 	else if (PlayerNearDepositStationEvent::getEventID() == id)
 	{
@@ -618,7 +618,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_powerUpText->setIsRootParent(true);
 
 	// Top left of the HUD, currently server information
-	m_fpsText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textFPS, Localization::getWString(L"ui.game.fps"));
+	m_fpsText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textFPS, L"FPS");
 	m_fpsText->setIsRootParent(true);
 	//m_fpsText->setColor(0xd5e04b, 1.0f);
 	m_protocolText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::Y1, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textNetworkProtocol, Localization::getWString(L"ui.game.protocol"));
@@ -1221,7 +1221,7 @@ void PlayState::drawUI()
 				}
 
 				Profiler::start("FPS");
-				m_fpsText->setText(Localization::getWString(L"ui.game.fps") + L": " + std::to_wstring((int)std::ceil(m_fps)));
+				m_fpsText->setText(L"FPS: " + std::to_wstring((int)std::ceil(m_fps)));
 				m_fpsText->render();
 				Profiler::stop();
 
@@ -1234,16 +1234,16 @@ void PlayState::drawUI()
 				switch (lobbyManager.getType())
 				{
 				case LobbyMatchType::Sandbox:
-					protocolText = Localization::getWString(L"ui.game.sandbox");
+					protocolText = L"Sandbox";
 					break;
 				case LobbyMatchType::Online:
-					protocolText = Localization::getWString(L"ui.game.online");
+					protocolText = L"Online";
 					break;
 				case LobbyMatchType::Tutorial:
 					protocolText = L"Tutorial";
 					break;
 				default:
-					protocolText = Localization::getWString(L"ui.game.invalid_state");
+					protocolText = L"Invalid state";
 					break;
 				}
 				m_protocolText->setText(protocolText);
