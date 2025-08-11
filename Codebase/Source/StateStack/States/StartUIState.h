@@ -20,6 +20,7 @@ private:
 
 	//TEST
 	std::shared_ptr<Image> UITest;
+	//TEST
 
 	std::shared_ptr<UIGroup> m_root;
 	std::shared_ptr<UIButton> m_playButton;

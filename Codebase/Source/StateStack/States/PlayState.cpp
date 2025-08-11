@@ -636,7 +636,7 @@ PlayState::PlayState() : StateItem("PlayState")
 
 	// Waiting for players
 	m_waitingText = std::make_unique<Text>(GridPosition(float2(), float2(300, 75)), textLoading, Localization::getWString(L"ui.game.loading"));
-	m_tipsText = std::make_unique<Text>(GridPosition(0, 0, 1000, 50), textTips, Localization::getWString(L"ui.game.tips"));
+	m_tipsText = std::make_unique<Text>(GridPosition(0, 0, 1000, 50), textTips, L"");
 	m_blackImage = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Black.png");
 	m_waitingImage = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
 
