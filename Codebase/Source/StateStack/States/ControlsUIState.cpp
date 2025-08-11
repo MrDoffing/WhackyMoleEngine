@@ -143,7 +143,7 @@ void ControlsUIState::update(double dt)
 		pop_one(false);
 	}
 
-	m_tutorialButton->setVisibility(!Network::getInstance()->getLobbyManager().isConnectedToLobby());
+	m_tutorialButton->setVisibility(!Network::getInstance()->getLobbyManager().isConnectedToMatchLobby());
 	if (m_tutorialButton->checkMouseClick())
 		Network::getInstance()->getLobbyManager().createLobby_Tutorial();
 

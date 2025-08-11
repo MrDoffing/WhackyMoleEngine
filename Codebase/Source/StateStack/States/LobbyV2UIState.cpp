@@ -215,7 +215,7 @@ PlayerUI::PlayerUI(GridPosition position) {
 void LobbyV2UIState::updateReadyButton(double dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 
 	bool isLocalPlayerReady = false;
 	LobbyPlayerInfo* localPlayerInfo = lobbyCom.getLobbyPlayer(Network::getInstance()->getSteamId());
@@ -224,19 +224,8 @@ void LobbyV2UIState::updateReadyButton(double dt)
 	m_UIReadyButton->setPressed(isLocalPlayerReady); // toggle
 	m_UIReadyButton->updateText(isLocalPlayerReady ? Localization::getWString(L"ui.lobby.unready") : Localization::getWString(L"ui.lobby.ready"));
 
-	bool isStartingGame =
-		lobbyCom.getLobbyState() == LobbyState::Countdown ||
-		lobbyCom.getLobbyState() == LobbyState::Connecting;
-	if (isStartingGame) {
-		m_UIReadyTextCountdown->setVisibility(true);
-		m_readyCountdownTimer -= (float)dt;
-		int presentableCountdown = int(max(0.f, ceil(m_readyCountdownTimer)));
-		m_UIReadyTextCountdown->setText(std::to_wstring(presentableCountdown));
-	}
-	else {
-		m_UIReadyTextCountdown->setVisibility(false);
-		m_readyCountdownTimer = m_readyCountdownTimerDuration;
-	}
+	m_UIReadyTextCountdown->setVisibility(lobbyCom.isCountdownActive());
+	m_UIReadyTextCountdown->setText(std::to_wstring(lobbyCom.getCountdown()));
 
 	m_UIReadyButton->updateInteraction(dt);
 	if ((m_UIReadyButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) || GP::getInstance()->gamePadPressed(GamePadButton::A)) {
@@ -253,7 +242,7 @@ void LobbyV2UIState::updateReadyButton(double dt)
 void LobbyV2UIState::updateColorPicker(double dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 	const std::vector<LobbyPlayerInfo> playerInfos = lobbyCom.getLobbyPlayers();
 
 	bool isWithinColorPicker = m_colorPickerBoundingArea->checkMouseIntersection();
@@ -392,7 +381,7 @@ void LobbyV2UIState::updateCharacterOverview(double dt)
 void LobbyV2UIState::setupLobbyStateUI()
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 	const LobbySettings& lobbySettings = lobbyCom.getLobbySettings();
 	const std::vector<LobbyTeamInfo>& teamInfos = lobbyCom.getLobbyTeams();
 
@@ -540,7 +529,7 @@ void LobbyV2UIState::setupLobbyStateUI()
 void LobbyV2UIState::updateLobbyPlayers(double dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 	const std::vector<LobbyPlayerInfo> playerInfos = lobbyCom.getLobbyPlayers();
 	const std::vector<LobbyTeamInfo> teamInfos = lobbyCom.getLobbyTeams();
 	const LobbySettings& lobbySettings = lobbyCom.getLobbySettings();
@@ -637,13 +626,12 @@ void LobbyV2UIState::updateLobbyPlayers(double dt)
 		}
 	}
 
-	const bool showInviteButton = (lobbyManager.getType() == LobbyType::Online);
+	const bool showInviteButton = (lobbyManager.getType() == LobbyMatchType::Online);
 	m_lobbyState_inviteButton->setVisibility(showInviteButton);
 	if (m_lobbyState_inviteButton->isVisible()) {
 		m_lobbyState_inviteButton->updateInteraction(dt);
 		if (m_lobbyState_inviteButton->checkMouseIntersection() && IO::mousePressed(IO::MouseButton::LEFT)) {
-			if (SteamFriends())
-				SteamFriends()->ActivateGameOverlayInviteDialog(lobbyCom.getLobbyId());
+			lobbyManager.inviteToMatchLobby();
 		}
 	}
 }
@@ -701,17 +689,18 @@ void LobbyV2UIState::updateSetupTabLogic(double dt)
 void LobbyV2UIState::updateSetupTab_settings(double dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
+	const bool isSettingsLocked = lobbyCom.isSettingsLocked();
 
 	m_settingsTab_contentList->updateInteraction(dt);
 
 	LobbySettings newLobbySettings = m_lobbySettings_local; // ui operates within local context
 
-	m_settingsTab_lockedScreen->setVisibility(newLobbySettings.lockedSettings);
+	m_settingsTab_lockedScreen->setVisibility(isSettingsLocked);
 
 	bool settingsReverted = false;
 
-	if (!newLobbySettings.lockedSettings || m_settingsTab_firstToolUpdate) {
+	if (!isSettingsLocked || m_settingsTab_firstToolUpdate) {
 		m_settingsTab_firstToolUpdate = false;
 		if (m_settingsTab.gamemode->updateInteraction(dt)) {
 			GameModeType gamemode = (GameModeType)(m_settingsTab.gamemode->getSelectedIdx() + 1); // None type is not a valid selection
@@ -765,7 +754,7 @@ void LobbyV2UIState::updateSetupTab_settings(double dt)
 void LobbyV2UIState::updateSetupTab_damage(double dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 	PlayerLoadoutInfo& loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
 
 	auto iterTool = std::find_if(m_damageToolDescriptions.begin(), m_damageToolDescriptions.end(), [&](const DamageToolDescription& desc) {
@@ -818,7 +807,7 @@ void LobbyV2UIState::updateSetupTab_damage(double dt)
 void LobbyV2UIState::updateSetupTab_movement(double dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 	PlayerLoadoutInfo& loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
 
 	auto iterTool = std::find_if(m_movementToolDescriptions.begin(), m_movementToolDescriptions.end(), [&](const MovementToolDescription& desc) {
@@ -871,7 +860,7 @@ void LobbyV2UIState::updateSetupTab_movement(double dt)
 void LobbyV2UIState::updateSetupTab_melee(double dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 	PlayerLoadoutInfo& loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
 
 	auto iterTool = std::find_if(m_meleeToolDescriptions.begin(), m_meleeToolDescriptions.end(), [&](const MeleeToolDescription& desc) {
@@ -924,7 +913,7 @@ void LobbyV2UIState::updateSetupTab_melee(double dt)
 void LobbyV2UIState::updateLobbySettings(double dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 
 	// Note: update local ui when settings have changed and local settings dont match
 	const LobbySettings& incomingLobbySettings = lobbyCom.getLobbySettings();
@@ -1214,7 +1203,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 		}
 		{ // Countdown Text
 			float2 pos(0, 48.f / 2 + 15.f);
-			float2 size(50, 50);
+			float2 size(100, 50);
 			std::shared_ptr<Text> node = std::make_shared<Text>(
 				GridPosition(pos, size, HorAlign::Center, VerAlign::Top),
 				UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
@@ -2419,10 +2408,10 @@ void LobbyV2UIState::update(double dt)
 	{
 		m_backButton->setGamepadDown(false);
 		// Request to leave lobby
-		lobbyManager.leaveLobby();
+		lobbyManager.leaveMatchLobby();
 		pop_one(false);
 	}
-	else if (!lobbyManager.isConnectedToLobby()) {
+	else if (!lobbyManager.isConnectedToMatchLobby()) {
 		// In wrong state, pop back one.
 		pop_one(false);
 	}
@@ -2507,7 +2496,7 @@ void LobbyV2UIState::drawUI()
 void LobbyV2UIState::play()
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 	setLocalSettings(lobbyCom.getLobbySettings());
 
 	m_lobbyStateUI->setTitle(str2wstr(lobbyCom.getLobbyName()));

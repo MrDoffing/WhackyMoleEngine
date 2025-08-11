@@ -10,7 +10,7 @@
 void PlayState::onEvent(const Event* e)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 
 	EventID id = e->getID();
 	if (DelegatePlayerHealthEvent::getEventID() == id)
@@ -56,7 +56,7 @@ void PlayState::onEvent(const Event* e)
 			m_leaderboardUI->updateLeaderboard(CLIENT_ID_NULL, 0, name, v->mineralInventory, v->mineralBank, teamColor.m_color, 0);
 		//m_playerInformation->updateInformation(CLIENT_ID_NULL, 0, name, inventory, deposit, teamColor.m_color, 0);
 
-		m_objectiveText->setText(Localization::getWString(L"ui.game.deposit_minerals") + L" " + std::to_wstring(lobbyCom.getLobbySettings().pointsGoal - v->mineralBank) + L" " + Localization::getWString(L"ui.game.minerals"));
+		m_objectiveText->setText(Localization::getWString(L"ui.common.deposit") + L" " + std::to_wstring(lobbyCom.getLobbySettings().pointsGoal - v->mineralBank) + L" " + Localization::getWString(L"ui.game.minerals"));
 	}
 	else if (PlayerNearDepositStationEvent::getEventID() == id)
 	{
@@ -618,7 +618,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_powerUpText->setIsRootParent(true);
 
 	// Top left of the HUD, currently server information
-	m_fpsText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textFPS, Localization::getWString(L"ui.game.fps"));
+	m_fpsText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textFPS, L"FPS");
 	m_fpsText->setIsRootParent(true);
 	//m_fpsText->setColor(0xd5e04b, 1.0f);
 	m_protocolText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::Y1, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textNetworkProtocol, Localization::getWString(L"ui.game.protocol"));
@@ -695,7 +695,7 @@ void PlayState::init()
 
 	// Tutorial init
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	if (lobbyManager.getType() == LobbyType::Tutorial)
+	if (lobbyManager.getType() == LobbyMatchType::Tutorial)
 	{
 		m_isTutorial = true;
 		m_tutorial.init();
@@ -713,7 +713,7 @@ void PlayState::destruct()
 void PlayState::update(double dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 
 	if (m_sceneManager.isLoaded())
 	{
@@ -721,7 +721,15 @@ void PlayState::update(double dt)
 
 		// Handle disconnect
 		if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Offline) {
-			Network::getInstance()->getLobbyManager().leaveLobby();
+			const bool ignoreGroupLogic = true; // shall not leave group lobby
+			Network::getInstance()->getLobbyManager().leaveMatchLobby(ignoreGroupLogic);
+
+			NotificationEvent ev;
+			ev.title = Localization::getWString(L"ui.game.disconected_title");
+			ev.message = Localization::getWString(L"ui.game.disconected_message");
+			ev.type = NotificationEvent::NotificationType::Error;
+			ev.dispatch();
+
 			pop_one(false);
 			AudioController::getInstance()->flush(SoundType::Effect);
 			return; // Must exit func as will crash due to Lobby reset.
@@ -746,7 +754,7 @@ void PlayState::update(double dt)
 				}
 				if (m_pauseMenu->backButtonPressed())
 				{
-					Network::getInstance()->getLobbyManager().leaveLobby();
+					Network::getInstance()->getLobbyManager().leaveMatchLobby();
 					pop_one(false);
 					AudioController::getInstance()->flush(SoundType::Effect);
 					return; // Must exit func as will crash due to Lobby reset
@@ -787,7 +795,7 @@ void PlayState::update(double dt)
 #if DEV_MODE
 		if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
 		{
-			Network::getInstance()->getLobbyManager().leaveLobby();
+			Network::getInstance()->getLobbyManager().leaveMatchLobby();
 			pop_one(false);
 			AudioController::getInstance()->flush(SoundType::Effect);
 			return; // Must exit func as will crash due to Lobby reset
@@ -1003,7 +1011,7 @@ void PlayState::update(double dt)
 				if (m_isTutorial)
 				{
 					pop_one(false);
-					lobbyManager.leaveLobby();
+					lobbyManager.leaveMatchLobby();
 					return;
 				}
 				else
@@ -1113,7 +1121,7 @@ void PlayState::drawUI()
 	Profiler::stop();
 
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 
 	if (m_inLoadingScreen)
 	{
@@ -1213,7 +1221,7 @@ void PlayState::drawUI()
 				}
 
 				Profiler::start("FPS");
-				m_fpsText->setText(Localization::getWString(L"ui.game.fps") + L": " + std::to_wstring((int)std::ceil(m_fps)));
+				m_fpsText->setText(L"FPS: " + std::to_wstring((int)std::ceil(m_fps)));
 				m_fpsText->render();
 				Profiler::stop();
 
@@ -1225,17 +1233,17 @@ void PlayState::drawUI()
 				std::wstring protocolText;
 				switch (lobbyManager.getType())
 				{
-				case LobbyType::Sandbox:
-					protocolText = Localization::getWString(L"ui.game.sandbox");
+				case LobbyMatchType::Sandbox:
+					protocolText = L"Sandbox";
 					break;
-				case LobbyType::Online:
-					protocolText = Localization::getWString(L"ui.game.online");
+				case LobbyMatchType::Online:
+					protocolText = L"Online";
 					break;
-				case LobbyType::Tutorial:
+				case LobbyMatchType::Tutorial:
 					protocolText = L"Tutorial";
 					break;
 				default:
-					protocolText = Localization::getWString(L"ui.game.invalid_state");
+					protocolText = L"Invalid state";
 					break;
 				}
 				m_protocolText->setText(protocolText);
@@ -1272,7 +1280,7 @@ void PlayState::play()
 	IO::get()->setMouseModeAbsolute();
 
 	if (m_leaderboardUI) {
-		I_LobbyCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();
+		I_LobbyMatchCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();
 		if (lobbyCom.getLobbySettings().isTeams() && m_leaderboardUI->getSize() == 0)
 			m_leaderboardUI->createPlayerEntry(CLIENT_ID_NULL, 0, str2wstr(Network::getInstance()->getName()), 0, 0, 0xffffff, 0);
 	}

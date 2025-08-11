@@ -687,7 +687,7 @@ void SceneManager::createCave()
 	m_srandTimesCalled = 0;
 
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	const I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	const I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 	const bool isLobbyOwner = lobbyCom.isLobbyOwner();
 	const std::vector<LobbyPlayerInfo> players = lobbyCom.getLobbyPlayers();
 	const LobbySettings& lobbySettings = lobbyCom.getLobbySettings();

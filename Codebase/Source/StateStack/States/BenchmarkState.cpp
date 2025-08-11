@@ -153,7 +153,7 @@ void BenchmarkState::calculateResults()
 	//Convert to FPS and update text
 	m_averageFps = round(sortedGameLoop.size() / m_averageFps * 1000.0f);
 	m_lowFps = round(counter / m_lowFps * 1000.0f);
-	m_gameLoopText->setText(Localization::getWString(L"ui.benchmark.fps") + L"\t\t" + std::to_wstring((int)m_averageFps) + L"\t\t" + std::to_wstring((int)m_lowFps));
+	m_gameLoopText->setText(L"FPS\t\t" + std::to_wstring((int)m_averageFps) + L"\t\t" + std::to_wstring((int)m_lowFps));
 
 	//Loop through vector to get averages
 	counter = 0;
@@ -169,7 +169,7 @@ void BenchmarkState::calculateResults()
 	//Convert to FPS and update text
 	m_averageUpdate = round(sortedUpdate.size() / m_averageUpdate * 1000.0f);
 	m_lowUpdate = round(counter / m_lowUpdate * 1000.0f);
-	m_updateText->setText(Localization::getWString(L"ui.benchmark.cpu_update") + L"\t" + std::to_wstring((int)m_averageUpdate) + L"\t\t" + std::to_wstring((int)m_lowUpdate));
+	m_updateText->setText(L"CPU Update\t" + std::to_wstring((int)m_averageUpdate) + L"\t\t" + std::to_wstring((int)m_lowUpdate));
 
 	//Loop through vector to get averages
 	counter = 0;
@@ -185,9 +185,9 @@ void BenchmarkState::calculateResults()
 	//Convert to FPS and update text
 	m_averageDraw = round(sortedDraw.size() / m_averageDraw * 1000.0f);
 	m_lowDraw = round(counter / m_lowDraw * 1000.0f);
-	m_drawText->setText(Localization::getWString(L"ui.benchmark.cpu_draw") + L"\t" + std::to_wstring((int)m_averageDraw) + L"\t\t" + std::to_wstring((int)m_lowDraw));
+	m_drawText->setText(L"CPU Draw\t" + std::to_wstring((int)m_averageDraw) + L"\t\t" + std::to_wstring((int)m_lowDraw));
 
-	m_resultsText->setText(std::to_wstring((int)m_averageFps) + L" " + Localization::getWString(L"ui.benchmark.fps"));
+	m_resultsText->setText(std::to_wstring((int)m_averageFps) + L" " + L"FPS");
 }
 
 BenchmarkState::BenchmarkState() : StateItem("BenchmarkState")
@@ -209,7 +209,7 @@ BenchmarkState::BenchmarkState() : StateItem("BenchmarkState")
 	settingsLeftTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 	settingsRightTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
-	m_fpsText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textFPS, Localization::getWString(L"ui.benchmark.fps"));
+	m_fpsText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textFPS, L"FPS");
 
 	m_resultsText = std::make_unique<Text>(GridPosition(GRID_X::X11, GRID_Y::Y2, 600.0f, 80.0f, GRID_POSITION_TYPE::CENTER), resultsTextFormat, L"");
 	m_tableHeadText = std::make_unique<Text>(GridPosition(GRID_X::X8, GRID_Y::Y7, 600.0f, 80.0f, GRID_POSITION_TYPE::CENTER), settingsLeftTextFormat, Localization::getWString(L"ui.benchmark.table_header"));
@@ -218,7 +218,7 @@ BenchmarkState::BenchmarkState() : StateItem("BenchmarkState")
 	m_drawText = std::make_unique<Text>(GridPosition(GRID_X::X8, GRID_Y::Y13, 600.0f, 80.0f, GRID_POSITION_TYPE::CENTER), settingsLeftTextFormat, L"");
 	
 	m_settingsTextLeft = std::make_unique<Text>(GridPosition(GRID_X::X1, GRID_Y::Y7, 300.0f, 80.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), settingsLeftTextFormat, L"");
-	m_settingsTextLeft->setText(Localization::getWString(L"ui.benchmark.settings"));
+	m_settingsTextLeft->setText(Localization::getWString(L"ui.common.settings"));
 	
 	m_settingsTextRight = std::make_unique<Text>(GridPosition(GRID_X::X14, GRID_Y::Y7, 200.0f, 80.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), settingsRightTextFormat, L"");
 	m_settingsTextRight->setText(std::to_wstring(Graphics::getInstance()->getScreenSize().x) + L"x" + std::to_wstring(Graphics::getInstance()->getScreenSize().y)
@@ -235,22 +235,22 @@ BenchmarkState::BenchmarkState() : StateItem("BenchmarkState")
 
 	// Loading screen
 	m_waitingText = std::make_unique<Text>(GridPosition(0, 0, 1000, 50), textLoading, Localization::getWString(L"ui.common.loading"));
-	m_tipsText = std::make_unique<Text>(GridPosition(0, 0, 1000, 50), textTips, Localization::getWString(L"ui.benchmark.tips.title"));
+	m_tipsText = std::make_unique<Text>(GridPosition(0, 0, 1000, 50), textTips, L"");
 	m_blackImage = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Black.png");
 	m_waitingImage = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
 	m_svg_pickaxe = std::make_unique<SVGLoader>(GridPosition(0.f, 0.f, 80.0f, 80.0f), L"pickaxe.svg");
 	m_svg_mineral = std::make_unique<SVGLoader>(GridPosition(GRID_X::X7, GRID_Y::Y1, 80.0f, 80.0f, GRID_POSITION_TYPE::TOP), L"minerals.svg");
-	m_tipsLibrary.push_back(Localization::getWString(L"ui.benchmark.tips.moles_insectivores"));
-	m_tipsLibrary.push_back(Localization::getWString(L"ui.benchmark.tips.moles_digging"));
-	m_tipsLibrary.push_back(Localization::getWString(L"ui.benchmark.tips.moles_pets"));
-	m_tipsLibrary.push_back(Localization::getWString(L"ui.benchmark.tips.moles_miners"));
-	m_tipsLibrary.push_back(Localization::getWString(L"ui.benchmark.tips.moles_underground"));
-	m_tipsLibrary.push_back(Localization::getWString(L"ui.benchmark.tips.power_ups"));
-	m_tipsLibrary.push_back(Localization::getWString(L"ui.benchmark.tips.deposit_stations"));
-	m_tipsLibrary.push_back(Localization::getWString(L"ui.benchmark.tips.moles_competitive"));
-	m_tipsLibrary.push_back(Localization::getWString(L"ui.benchmark.tips.global_warming"));
-	m_tipsLibrary.push_back(Localization::getWString(L"ui.benchmark.tips.moles_stress"));
-	m_tipsLibrary.push_back(Localization::getWString(L"ui.benchmark.tips.moles_mystery"));
+	m_tipsLibrary.push_back(Localization::getWString(L"ui.game.tips.moles_insectivores"));
+	m_tipsLibrary.push_back(Localization::getWString(L"ui.game.tips.moles_digging"));
+	m_tipsLibrary.push_back(Localization::getWString(L"ui.game.tips.moles_pets"));
+	m_tipsLibrary.push_back(Localization::getWString(L"ui.game.tips.moles_miners"));
+	m_tipsLibrary.push_back(Localization::getWString(L"ui.game.tips.moles_underground"));
+	m_tipsLibrary.push_back(Localization::getWString(L"ui.game.tips.power_ups"));
+	m_tipsLibrary.push_back(Localization::getWString(L"ui.game.tips.deposit_stations"));
+	m_tipsLibrary.push_back(Localization::getWString(L"ui.game.tips.moles_competitive"));
+	m_tipsLibrary.push_back(Localization::getWString(L"ui.game.tips.global_warming"));
+	m_tipsLibrary.push_back(Localization::getWString(L"ui.game.tips.moles_stress"));
+	m_tipsLibrary.push_back(Localization::getWString(L"ui.game.tips.moles_mystery"));
 	m_tipsText->setText(m_tipsLibrary[rand() % m_tipsLibrary.size()]);
 }
 
@@ -415,7 +415,7 @@ void BenchmarkState::drawUI()
 			m_mouse.render();
 		}
 
-		m_fpsText->setText(Localization::getWString(L"ui.benchmark.fps") + L": " + std::to_wstring((int)std::ceil(m_fps)));
+		m_fpsText->setText(L"FPS: " + std::to_wstring((int)std::ceil(m_fps)));
 		m_fpsText->render();
 	}
 	Graphics2D::EndDraw();

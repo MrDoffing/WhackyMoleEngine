@@ -14,6 +14,10 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\I_LobbyCallback.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\I_LobbyMatch.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\I_Matchmaking.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_Group.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\ScoreboardUI.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\NotificationHandler.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\CustomText.h" />
@@ -22,12 +26,13 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\Tutorial\Tutorial.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\PopUp\ConfirmationPopup.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\GameInformation.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\MatchmakingManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\LobbyV2UIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Entities\Powerups\PowerupDebugger.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Entities\Powerups\NuclearBombThrower.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Entities\Powerups\PowerupItem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\I_Lobby.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\I_LobbyCom.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\I_LobbyMatchCom.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\LobbyManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_None.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_Sandbox.h" />
@@ -354,6 +359,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Graphics\Text2D.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_Group.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\ScoreboardUI.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\NotificationHandler.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\CustomText.cpp" />
@@ -362,6 +368,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\PopUp\ConfirmationPopup.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_Tutorial.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\GameInformation.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\MatchmakingManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\LobbyV2UIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\Powerups\PowerupDebugger.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\Powerups\NuclearBombThrower.cpp" />

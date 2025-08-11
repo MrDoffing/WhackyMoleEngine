@@ -376,15 +376,27 @@ void PlayerClient::updateWeaponSwitching(double dt)
 
 	const ActiveWeaponTool preTool = m_activeWeaponTool;
 
-	if (Controls::controlPressed(Controls::INTERACT) || IO::scrollWheelDelta() != 0)
+	// Toggle button (Controller, Keyboard and Mouse)
+	if (Controls::controlPressed(Controls::INTERACT))
 		m_activeWeaponTool = xtd::incrementEnum(m_activeWeaponTool, 1); // cycle weapon
+	
+	// Scroll wheel
+	if (IO::scrollWheelDelta() != 0 && m_scrollWeaponSwitchCooldown <= 0.0)
+	{
+		m_activeWeaponTool = xtd::incrementEnum(m_activeWeaponTool, 1); // cycle weapon
+		m_scrollWeaponSwitchCooldown = 0.2;
+	}
+	else if (m_scrollWeaponSwitchCooldown > 0.0)
+		m_scrollWeaponSwitchCooldown -= dt;
 
+	// Keboard digits
 	if (IO::keyPressed(DirectX::Keyboard::D1))
 		m_activeWeaponTool = ActiveWeaponTool::MeleeTool;
 
 	if (IO::keyPressed(DirectX::Keyboard::D2))
 		m_activeWeaponTool = ActiveWeaponTool::ExplosiveTool;
 
+	// Switching stuff
 	if (preTool != m_activeWeaponTool) {
 		m_toolSwappingSound.play();
 

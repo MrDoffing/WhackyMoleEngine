@@ -316,7 +316,7 @@ void LobbyUIState::setColorSelectionSectionPosition(CSteamID steamId)
 		return;
 
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 
 	float itemHeight = 25;
 	float itemStep = 25;
@@ -393,7 +393,7 @@ void LobbyUIState::updateLobbyPlayer(LobbyPlayer& lobbyPlayer, const LobbyPlayer
 
 void LobbyUIState::resetLobbyPlayer(LobbyPlayer& lobbyPlayer)
 {
-	I_LobbyCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();
+	I_LobbyMatchCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();
 
 	lobbyPlayer.m_steamId = k_steamIDNil;
 	lobbyPlayer.m_isBot = false;
@@ -411,7 +411,7 @@ void LobbyUIState::resetLobbyPlayer(LobbyPlayer& lobbyPlayer)
 
 void LobbyUIState::updateSetupTab_matchSettings(double dt)
 {
-	I_LobbyCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();
+	I_LobbyMatchCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();
 	LobbySettings lobbySettings = lobbyCom.getLobbySettings();
 	bool optionsChanged = false;
 
@@ -654,7 +654,7 @@ void LobbyUIState::updateSetupTab_loadout(double dt)
 LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 
 	const std::vector<LobbyTeamInfo> lobbyTeamInfo = lobbyCom.getLobbyTeams();
 
@@ -1248,7 +1248,7 @@ void LobbyUIState::destruct()
 void LobbyUIState::update(double dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 
 	const std::vector<LobbyTeamInfo> lobbyTeamInfo = lobbyCom.getLobbyTeams();
 
@@ -1268,11 +1268,11 @@ void LobbyUIState::update(double dt)
 	{
 		m_backButton->setGamepadDown(false);
 		// Request to leave lobby
-		lobbyManager.leaveLobby();
+		lobbyManager.leaveMatchLobby();
 		pop_one(false);
 	}
 
-	if (!lobbyManager.isConnectedToLobby()) {
+	if (!lobbyManager.isConnectedToMatchLobby()) {
 		// In wrong state, pop back one.
 		pop_one(false);
 	}
@@ -1512,8 +1512,9 @@ void LobbyUIState::update(double dt)
 		m_setupTabSection->setTranslation(pos);
 	}
 
-	bool openSettings = !incomingLobbySettings.lockedSettings;
-	if (openSettings) {
+	//bool lockedSettings = !incomingLobbySettings.lockedSettings;
+	bool lockedSettings = false; // not retrievable currently
+	if (!lockedSettings) {
 		// settings open
 		float2 size(160, 30 + 20);
 		m_setupTabButton->setGridPosition(GridPosition(float2(), size, HorAlign::Left, VerAlign::Center));
@@ -1562,7 +1563,7 @@ void LobbyUIState::drawUI()
 	CommonMenuFoundation::drawUI_background();
 
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 
 	bool teams = lobbyCom.getLobbySettings().isTeams();
 	if (teams) {

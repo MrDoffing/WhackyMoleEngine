@@ -11,9 +11,7 @@ void Lobby_Sandbox::createLobby(const LobbyCreationInfo& lobbyCreationInfo)
 
 	// Setup settings
 	LobbySettings settings;
-	settings.lockedSettings = !lobbyCreationInfo.isCustom;
 	settings.gamemode = lobbyCreationInfo.gamemode;
-	settings.playerCapacity = lobbyCreationInfo.playerCapacity;
 	m_lobby.m_lobbySettings = settings;
 
 	// Setup lobby teams
@@ -109,7 +107,7 @@ void Lobby_Sandbox::requestBot()
 
 void Lobby_Sandbox::requestSettings(const LobbySettings& settings)
 {
-	if (m_lobby.m_lobbySettings.lockedSettings)
+	if (m_activeLobbyCreationInfo.isLockedSettings)
 		return; // cannot change locked settings
 
 	const bool updateGameMode = m_lobby.m_lobbySettings.gamemode != settings.gamemode;
@@ -186,11 +184,6 @@ std::string Lobby_Sandbox::getLobbyName() const
 	return wstr2str(m_activeLobbyCreationInfo.name);
 }
 
-CLobbyID Lobby_Sandbox::getLobbyId() const
-{
-	return k_steamIDNil; // sandbox lobby has no id
-}
-
 LobbyState Lobby_Sandbox::getLobbyState() const
 {
 	return m_lobbyState;
@@ -199,6 +192,21 @@ LobbyState Lobby_Sandbox::getLobbyState() const
 const LobbySettings& Lobby_Sandbox::getLobbySettings() const
 {
 	return m_lobby.m_lobbySettings;
+}
+
+bool Lobby_Sandbox::isSettingsLocked() const
+{
+	return m_activeLobbyCreationInfo.isLockedSettings;
+}
+
+bool Lobby_Sandbox::isCountdownActive() const
+{
+	return m_lobbyState == LobbyState::Countdown;
+}
+
+size_t Lobby_Sandbox::getCountdown() const
+{
+	return (size_t)ceil(max(m_countdownTimer, 0.f));
 }
 
 CSteamID Lobby_Sandbox::getLobbyOwner() const

@@ -18,12 +18,12 @@ void SettingsUIState::updateVideoTab()
 		if (m_ssaoList->checkMouseClick())
 		{
 			auto option = m_ssaoList->getSelectedTextOption();
-			if (option == Localization::getWString(L"ui.settings.off"))
-				g->setSSAOquality(Localization::getWString(L"ui.settings.off"));
-			else if (option == Localization::getWString(L"ui.settings.low"))
-				g->setSSAOquality(Localization::getWString(L"ui.settings.low"));
-			else if (option == Localization::getWString(L"ui.settings.high"))
-				g->setSSAOquality(Localization::getWString(L"ui.settings.high"));
+			if (option == Localization::getWString(L"ui.common.off"))
+				g->setSSAOquality(Localization::getWString(L"ui.common.off"));
+			else if (option == Localization::getWString(L"ui.common.low"))
+				g->setSSAOquality(Localization::getWString(L"ui.common.low"));
+			else if (option == Localization::getWString(L"ui.common.high"))
+				g->setSSAOquality(Localization::getWString(L"ui.common.high"));
 		}
 	}
 	else if (m_screenModeList->renderingDropdown())
@@ -70,10 +70,10 @@ void SettingsUIState::updateVideoTab()
 			m_volLightBox->setCheckedStatus(true);
 			g->setVsyncEnabled(false);
 			m_vsyncBox->setCheckedStatus(false);
-			g->setSSAOquality(Localization::getWString(L"ui.settings.high"));
-			m_ssaoList->setSelectedOption(Localization::getWString(L"ui.settings.high"));
+			g->setSSAOquality(Localization::getWString(L"ui.common.high"));
+			m_ssaoList->setSelectedOption(Localization::getWString(L"ui.common.high"));
 
-			m_mossQualityList->setSelectedOption(Localization::getWString(L"ui.settings.high"));
+			m_mossQualityList->setSelectedOption(Localization::getWString(L"ui.common.high"));
 		}
 
 		if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Offline && m_benchmarkButton->checkMouseClick())
@@ -129,12 +129,12 @@ void SettingsUIState::updateVideoTab()
 		if (m_ssaoList->checkMouseClick())
 		{
 			auto option = m_ssaoList->getSelectedTextOption();
-			if (option == Localization::getWString(L"ui.settings.off"))
-				g->setSSAOquality(Localization::getWString(L"ui.settings.off"));
-			else if (option == Localization::getWString(L"ui.settings.low"))
-				g->setSSAOquality(Localization::getWString(L"ui.settings.low"));
-			else if (option == Localization::getWString(L"ui.settings.high"))
-				g->setSSAOquality(Localization::getWString(L"ui.settings.high"));
+			if (option == Localization::getWString(L"ui.common.off"))
+				g->setSSAOquality(Localization::getWString(L"ui.common.off"));
+			else if (option == Localization::getWString(L"ui.common.low"))
+				g->setSSAOquality(Localization::getWString(L"ui.common.low"));
+			else if (option == Localization::getWString(L"ui.common.high"))
+				g->setSSAOquality(Localization::getWString(L"ui.common.high"));
 		}
 
 		if (m_screenModeList->checkMouseClick())
@@ -242,19 +242,19 @@ void SettingsUIState::setCurrentMossQuality()
 	switch (Graphics::getInstance()->getMossQuality())
 	{
 	case MQ::high:
-		m_mossQualityList->setSelectedOption(Localization::getWString(L"ui.settings.high"));
+		m_mossQualityList->setSelectedOption(Localization::getWString(L"ui.common.high"));
 		break;
 	case MQ::medium:
-		m_mossQualityList->setSelectedOption(Localization::getWString(L"ui.settings.medium"));
+		m_mossQualityList->setSelectedOption(Localization::getWString(L"ui.common.medium"));
 		break;
 	case MQ::low:
-		m_mossQualityList->setSelectedOption(Localization::getWString(L"ui.settings.low"));
+		m_mossQualityList->setSelectedOption(Localization::getWString(L"ui.common.low"));
 		break;
 	case MQ::basic:
-		m_mossQualityList->setSelectedOption(Localization::getWString(L"ui.settings.basic"));
+		m_mossQualityList->setSelectedOption(Localization::getWString(L"ui.common.basic"));
 		break;
 	case MQ::none:
-		m_mossQualityList->setSelectedOption(Localization::getWString(L"ui.settings.none"));
+		m_mossQualityList->setSelectedOption(Localization::getWString(L"ui.common.none"));
 		break;
 	default:
 		ErrorLogger::logWarning("Wrong moss setting");
@@ -275,7 +275,7 @@ void SettingsUIState::createResizeEvent(UINT width, UINT height)
 
 void SettingsUIState::updateScreenMode()
 {
-	if (m_screenModeList->getSelectedTextOption() == Localization::getWString(L"ui.settings.fullscreen"))
+	if (m_screenModeList->getSelectedTextOption() == L"Fullscreen")
 	{
 		WinModeEvent event;
 		event.width = m_windowWidth;
@@ -283,7 +283,7 @@ void SettingsUIState::updateScreenMode()
 		event.mode = ScreenMode::Screen_Fullscreen;
 		event.dispatch();
 	}
-	else if (m_screenModeList->getSelectedTextOption() == Localization::getWString(L"ui.settings.borderless_fullscreen"))
+	else if (m_screenModeList->getSelectedTextOption() == L"Borderless fullscreen")
 	{
 		RECT desktop;
 		HWND hDesktop = GetDesktopWindow();
@@ -297,7 +297,7 @@ void SettingsUIState::updateScreenMode()
 		event.mode = ScreenMode::Screen_Borderless;
 		event.dispatch();
 	}
-	else if (m_screenModeList->getSelectedTextOption() == Localization::getWString(L"ui.settings.windowed"))
+	else if (m_screenModeList->getSelectedTextOption() == L"Windowed")
 	{
 		WinModeEvent event;
 		event.width = m_windowWidth;
@@ -326,15 +326,15 @@ void SettingsUIState::updateMossQuality()
 	auto setting = m_mossQualityList->getSelectedTextOption();
 	auto send = [](MQ mossQuality) { Graphics::getInstance()->setMossQuality(mossQuality); };
 
-	if (setting == Localization::getWString(L"ui.settings.high"))
+	if (setting == Localization::getWString(L"ui.common.high"))
 		send(MQ::high);
-	else if (setting == Localization::getWString(L"ui.settings.medium"))
+	else if (setting == Localization::getWString(L"ui.common.medium"))
 		send(MQ::medium);
-	else if (setting == Localization::getWString(L"ui.settings.low"))
+	else if (setting == Localization::getWString(L"ui.common.low"))
 		send(MQ::low);
-	else if (setting == Localization::getWString(L"ui.settings.basic"))
+	else if (setting == Localization::getWString(L"ui.common.basic"))
 		send(MQ::basic);
-	else if (setting == Localization::getWString(L"ui.settings.none"))
+	else if (setting == Localization::getWString(L"ui.common.none"))
 		send(MQ::none);
 }
 
@@ -365,7 +365,7 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	m_buttonBackground->setOpacity(0.0f);
 	m_buttonBackground->setOutlineRender(true);
 
-	m_title = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 1000.0f, 150.0f, GRID_POSITION_TYPE::CENTER), mainTitleTextFormat, Localization::getWString(L"ui.settings.title"));
+	m_title = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 1000.0f, 150.0f, GRID_POSITION_TYPE::CENTER), mainTitleTextFormat, Localization::getWString(L"ui.common.settings"));
 	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, Localization::getWString(L"ui.common.back"), 10.0f);
 	m_resetButton = std::make_unique<Button>(GridPosition(GRID_X::X8, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, Localization::getWString(L"ui.common.reset"), 10.0f);
 	m_benchmarkButton = std::make_unique<Button>(GridPosition(GRID_X::X15, GRID_Y::Y1, 200.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, Localization::getWString(L"ui.settings.benchmark"), 10.0f);
@@ -397,29 +397,29 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	/* ------ VIDEO TAB ------ */
 	//Get current value and create FOV slider
 	float currentFov = Graphics::getInstance()->getCamera(2).projectionProperties().m_fieldOfView * 180.0f / 3.14159f;
-	m_fovSlider = std::make_unique<Slider>(GridPosition(GRID_X::X18, GRID_Y::Y3, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, Localization::getWString(L"ui.settings.field_of_view"), 60.0f, 90.0f, currentFov, 200.0f);
+	m_fovSlider = std::make_unique<Slider>(GridPosition(GRID_X::X18, GRID_Y::Y3, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, L"FOV", 60.0f, 90.0f, currentFov, 200.0f);
 
 	//Get current FXAA state and create checkbox
-	m_fxaaBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X18, GRID_Y::Y6, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, Localization::getWString(L"ui.settings.fxaa"), 200.0f);
+	m_fxaaBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X18, GRID_Y::Y6, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"FXAA", 200.0f);
 	m_fxaaBox->setCheckedStatus(Graphics::getInstance()->getFxaaEnabled());
 
 	//Get current v-sync state and create checkbox
-	m_vsyncBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X18, GRID_Y::Y8, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, Localization::getWString(L"ui.settings.vsync"), 200.0f);
+	m_vsyncBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X18, GRID_Y::Y8, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"V-Sync", 200.0f);
 	m_vsyncBox->setCheckedStatus(Graphics::getInstance()->getVsyncEnabled());
 
 	//Get current bloom state and create checkbox
-	m_bloomBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X18, GRID_Y::Y10, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, Localization::getWString(L"ui.settings.bloom"), 200.0f);
+	m_bloomBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X18, GRID_Y::Y10, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Bloom", 200.0f);
 	m_bloomBox->setCheckedStatus(Graphics::getInstance()->getBloomEnabled());
 
 	//Get current volumetric light state and create checkbox
-	m_volLightBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X18, GRID_Y::Y12, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, Localization::getWString(L"ui.settings.volumetric_light"), 200.0f);
+	m_volLightBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X18, GRID_Y::Y12, 25.0f, 25.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Volumetric light", 200.0f);
 	m_volLightBox->setCheckedStatus(Graphics::getInstance()->getVolymetricLight());
 
 	constexpr float listHeight = 37.f;
 	//Create list of SSAO options and set current option
-	m_ssaoList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X18, GRID_Y::Y14, 150.0f, listHeight, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, Localization::getWString(L"ui.settings.ssao"), Localization::getWString(L"ui.settings.off"), 130.0f);
-	m_ssaoList->addDropDownOption(Localization::getWString(L"ui.settings.low"), dropDownBodyFormat);
-	m_ssaoList->addDropDownOption(Localization::getWString(L"ui.settings.high"), dropDownBodyFormat);
+	m_ssaoList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X18, GRID_Y::Y14, 150.0f, listHeight, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, L"SSAO", Localization::getWString(L"ui.common.off"), 130.0f);
+	m_ssaoList->addDropDownOption(Localization::getWString(L"ui.common.low"), dropDownBodyFormat);
+	m_ssaoList->addDropDownOption(Localization::getWString(L"ui.common.high"), dropDownBodyFormat);
 	m_ssaoList->setSelectedOption(Graphics::getInstance()->getSSAOquality());
 
 	//Create list of display modes
@@ -447,11 +447,11 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	setCurrentResolution();
 
 	//Create list of moss qualities
-	m_mossQualityList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X18, GRID_Y::Y20, 150.0f, listHeight, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, Localization::getWString(L"ui.settings.moss_quality"), Localization::getWString(L"ui.settings.high"), 130.0f);
-	m_mossQualityList->addDropDownOption(Localization::getWString(L"ui.settings.medium"), dropDownBodyFormat);
-	m_mossQualityList->addDropDownOption(Localization::getWString(L"ui.settings.low"), dropDownBodyFormat);
+	m_mossQualityList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X18, GRID_Y::Y20, 150.0f, listHeight, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, Localization::getWString(L"ui.settings.moss_quality"), Localization::getWString(L"ui.common.high"), 130.0f);
+	m_mossQualityList->addDropDownOption(Localization::getWString(L"ui.common.medium"), dropDownBodyFormat);
+	m_mossQualityList->addDropDownOption(Localization::getWString(L"ui.common.low"), dropDownBodyFormat);
 	m_mossQualityList->addDropDownOption(Localization::getWString(L"ui.settings.basic"), dropDownBodyFormat);
-	m_mossQualityList->addDropDownOption(Localization::getWString(L"ui.settings.none"), dropDownBodyFormat);
+	m_mossQualityList->addDropDownOption(Localization::getWString(L"ui.common.none"), dropDownBodyFormat);
 	setCurrentMossQuality();
 }
 
@@ -570,7 +570,7 @@ void SettingsUIState::play()
 {
 	// For specific scenario when in lobby and returning from button remap state because countdown started.
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 	if (lobbyCom.getLobbyState() == LobbyState::Countdown)
 		m_leaveState = true;
 }

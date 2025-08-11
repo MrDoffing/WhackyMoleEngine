@@ -16,9 +16,7 @@ void Lobby_Tutorial::createLobby(const LobbyCreationInfo& lobbyCreationInfo)
 
 	// Setup settings
 	LobbySettings settings;
-	settings.lockedSettings = !lobbyCreationInfo.isCustom;
 	settings.gamemode = lobbyCreationInfo.gamemode;
-	settings.playerCapacity = lobbyCreationInfo.playerCapacity;
 	settings.mapsize = 8;
 	settings.mineralDensity = 8;
 	settings.seed = 4;
@@ -135,11 +133,6 @@ std::string Lobby_Tutorial::getLobbyName() const
 	return wstr2str(m_activeLobbyCreationInfo.name);
 }
 
-CLobbyID Lobby_Tutorial::getLobbyId() const
-{
-	return k_steamIDNil; // tutorial lobby has no id
-}
-
 LobbyState Lobby_Tutorial::getLobbyState() const
 {
 	return m_lobbyState;
@@ -148,6 +141,21 @@ LobbyState Lobby_Tutorial::getLobbyState() const
 const LobbySettings& Lobby_Tutorial::getLobbySettings() const
 {
 	return m_lobby.m_lobbySettings;
+}
+
+bool Lobby_Tutorial::isSettingsLocked() const
+{
+	return m_activeLobbyCreationInfo.isLockedSettings;
+}
+
+bool Lobby_Tutorial::isCountdownActive() const
+{
+	return m_lobbyState == LobbyState::Countdown;
+}
+
+size_t Lobby_Tutorial::getCountdown() const
+{
+	return 0;
 }
 
 CSteamID Lobby_Tutorial::getLobbyOwner() const

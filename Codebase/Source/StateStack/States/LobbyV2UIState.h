@@ -62,8 +62,6 @@ private:
 	std::shared_ptr<UIButton> m_UIReadyButton;
 	std::shared_ptr<SVGLoader> m_UIReadyButtonSymbol;
 	std::shared_ptr<Text> m_UIReadyTextCountdown;
-	const float m_readyCountdownTimerDuration = 4.f;
-	float m_readyCountdownTimer = m_readyCountdownTimerDuration;
 	void updateReadyButton(double dt);
 
 	struct ColorPickerShard {

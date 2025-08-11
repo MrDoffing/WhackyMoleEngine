@@ -121,6 +121,7 @@ private:
 	std::unique_ptr<ExplosionTool> m_explosionTool;
 	std::unique_ptr<MovementTool> m_movementTool;
 	ActiveWeaponTool m_activeWeaponTool = ActiveWeaponTool::MeleeTool;
+	double m_scrollWeaponSwitchCooldown = 0.0;
 
 	// Tool bobbing
 	float3 m_toolBobbingPosOffset = float3(0.f);
