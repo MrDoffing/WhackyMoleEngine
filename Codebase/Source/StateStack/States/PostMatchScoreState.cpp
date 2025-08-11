@@ -131,7 +131,7 @@ void PostMatchScoreState::setupBackgroundPanel(float2 size)
 			float width;
 		};
 		std::vector<HeaderInfo> headers = {
-			HeaderInfo{Localization::getInstance().getWString(L"ui.post_match.scoreboard.name"), 250},
+			HeaderInfo{Localization::getInstance().getWString(L"ui.common.name"), 250},
 			HeaderInfo{Localization::getInstance().getWString(L"ui.post_match.scoreboard.score"), 90},
 			HeaderInfo{Localization::getInstance().getWString(L"ui.post_match.scoreboard.inventory"), 140},
 			HeaderInfo{Localization::getInstance().getWString(L"ui.post_match.scoreboard.eliminations"), 150},
@@ -321,7 +321,7 @@ PostMatchScoreState::PostMatchScoreState() : StateItem("PostMatchScoreState")
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
-	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, Localization::getInstance().getWString(L"ui.post_match.back"), 10.0f);
+	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, Localization::getInstance().getWString(L"ui.common.back"), 10.0f);
 	m_title = std::make_shared<Text>(GridPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Top), mainTitleTextFormat, Localization::getInstance().getWString(L"ui.post_match.title"));
 	m_title->setTranslation(screenSize.x / 4, 50.f);
 
