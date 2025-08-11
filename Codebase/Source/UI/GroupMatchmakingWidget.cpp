@@ -138,7 +138,7 @@ public:
 void GroupMatchmakingWidget::updateWidgets(double dt)
 {
 	m_button->updateInteraction(dt);
-	m_togglButton->updateInteraction(dt);
+	m_toggleButton->updateInteraction(dt);
 	m_createGroupButton->updateInteraction(dt);
 	m_leaveGroupButton->updateInteraction(dt);
 	m_friendList->updateInteraction();
@@ -148,10 +148,10 @@ void GroupMatchmakingWidget::updateWidgets(double dt)
 	else
 		m_button->setPressed(false);
 
-	if (m_togglButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT))
-		m_togglButton->setPressed(true);
+	if (m_toggleButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT))
+		m_toggleButton->setPressed(true);
 	else
-		m_togglButton->setPressed(false);
+		m_toggleButton->setPressed(false);
 
 	if (m_createGroupButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT))
 		m_createGroupButton->setPressed(true);
@@ -203,22 +203,22 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GRID_X gridX, GRID_Y gridY, GRID_
 			(groupWindowPosition.getAbsolutePosition().m_left + groupWindowPosition.getAbsolutePosition().m_right) / 2.0f,
 			groupWindowPosition.getAbsolutePosition().m_top + 45.0f
 		),
-		m_togglButtonSize,
+		m_toggleButtonSize,
 		HorAlign::Center, VerAlign::Center
 	);
-	m_togglButton = std::make_shared<UIButton>(togglButtonPosition);
-	m_togglButton->setText(
+	m_toggleButton = std::make_shared<UIButton>(togglButtonPosition);
+	m_toggleButton->setText(
 		UITextFormats::CreateFormat(UIFonts::GameUI::General, 32.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		Localization::getWString(L"ui.group.toggl")
+		Localization::getWString(L"ui.group.toggle")
 	);
-	m_togglButton->setShadowOffset(5.0f);
-	m_togglButton->setColor(UIPalette::V2::Orange, UIPalette::V2::DarkOrange, UIPalette::White);
-	m_togglButton->setEdgeRoundess(8.f);
-	m_togglButton->init();
+	m_toggleButton->setShadowOffset(5.0f);
+	m_toggleButton->setColor(UIPalette::V2::Orange, UIPalette::V2::DarkOrange, UIPalette::White);
+	m_toggleButton->setEdgeRoundess(8.f);
+	m_toggleButton->init();
 
 	GridPosition friendListPosition = GridPosition(
 		groupWindowPosition.getAbsolutePosition().m_left + 10.0f,
-		togglButtonPosition.getAbsolutePosition().m_bottom + 10.0f + m_togglButtonSize.y / 2.0f,
+		togglButtonPosition.getAbsolutePosition().m_bottom + 10.0f + m_toggleButtonSize.y / 2.0f,
 		groupWindowPosition.getAbsolutePosition().m_right - 10.0f,
 		groupWindowPosition.getAbsolutePosition().m_bottom - 10.0f
 	);
@@ -228,9 +228,9 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GRID_X gridX, GRID_Y gridY, GRID_
 
 	GridPosition createGroupButtonPosition = GridPosition(
 		groupWindowPosition.getAbsolutePosition().m_left + 10.0f,
-		togglButtonPosition.getAbsolutePosition().m_bottom + 10.0f + m_togglButtonSize.y / 2.0f,
+		togglButtonPosition.getAbsolutePosition().m_bottom + 10.0f + m_toggleButtonSize.y / 2.0f,
 		groupWindowPosition.getAbsolutePosition().m_right - 10.0f,
-		togglButtonPosition.getAbsolutePosition().m_bottom + m_togglButtonSize.y / 2.0f + 50.0f
+		togglButtonPosition.getAbsolutePosition().m_bottom + m_toggleButtonSize.y / 2.0f + 50.0f
 	);
 	m_createGroupButton = std::make_shared<UIButton>(createGroupButtonPosition);
 	m_createGroupButton->setText(
@@ -244,9 +244,9 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GRID_X gridX, GRID_Y gridY, GRID_
 
 	GridPosition leaveGroupButtonPosition = GridPosition(
 		groupWindowPosition.getAbsolutePosition().m_right - m_leaveGroupButtonSize.x - 10.0f,
-		togglButtonPosition.getAbsolutePosition().m_bottom + 10.0f + m_togglButtonSize.y / 2.0f,
+		togglButtonPosition.getAbsolutePosition().m_bottom + 10.0f + m_toggleButtonSize.y / 2.0f,
 		groupWindowPosition.getAbsolutePosition().m_right - 10.0f,
-		togglButtonPosition.getAbsolutePosition().m_bottom + m_togglButtonSize.y / 2.0f + m_leaveGroupButtonSize.y
+		togglButtonPosition.getAbsolutePosition().m_bottom + m_toggleButtonSize.y / 2.0f + m_leaveGroupButtonSize.y
 	);
 	m_leaveGroupButton = std::make_shared<UIButton>(leaveGroupButtonPosition);
 	m_leaveGroupButton->setText(
@@ -260,9 +260,9 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GRID_X gridX, GRID_Y gridY, GRID_
 
 	GridPosition numberOfGroupMembersPosition = GridPosition(
 		groupWindowPosition.getAbsolutePosition().m_left + 10.0f,
-		togglButtonPosition.getAbsolutePosition().m_bottom + 10.0f + m_togglButtonSize.y / 2.0f,
+		togglButtonPosition.getAbsolutePosition().m_bottom + 10.0f + m_toggleButtonSize.y / 2.0f,
 		groupWindowPosition.getAbsolutePosition().m_right - 10.0f,
-		togglButtonPosition.getAbsolutePosition().m_bottom + m_togglButtonSize.y / 2.0f + 50.0f
+		togglButtonPosition.getAbsolutePosition().m_bottom + m_toggleButtonSize.y / 2.0f + 50.0f
 	);
 	m_numberOfGroupMembers = std::make_shared<Text>(
 		numberOfGroupMembersPosition,
@@ -300,7 +300,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GRID_X gridX, GRID_Y gridY, GRID_
 	m_windowGroup->addChild(m_window);
 	m_windowGroup->addChild(m_friendListGroup);
 	m_windowGroup->addChild(m_groupListGroup);
-	m_windowGroup->addChild(m_togglButton);
+	m_windowGroup->addChild(m_toggleButton);
 	m_windowGroup->setVisibility(false);
 
 	m_friendListGroup->addChild(m_friendList);
@@ -330,7 +330,7 @@ void GroupMatchmakingWidget::update(double dt)
 		m_windowGroup->setVisibility(!m_windowGroup->isVisible());
 	}
 
-	if (m_togglButton->isPressed())
+	if (m_toggleButton->isPressed())
 	{
 		LobbyGroupInfo groupInfo = Network::getInstance()->getLobbyManager().getGroupInfo();
 

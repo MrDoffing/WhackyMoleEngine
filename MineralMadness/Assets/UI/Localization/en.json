@@ -267,7 +267,7 @@
     },
     "group": {
       "group": "Group",
-      "toggl": "Friends/Group",
+      "toggle": "Friends/Group",
       "create_group": "Create a Group",
       "leave": "Leave"
     },

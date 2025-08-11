@@ -9,7 +9,7 @@ private:
 	const float2 m_groupWindowSize = float2(400.0f, 600.0f);
 	const float2 m_buttonSize = float2(150.0f, 50.0f);
 	const float2 m_groupWindowOffset = float2(0.0f, 25.0f);
-	const float2 m_togglButtonSize = float2(250.0f, 50.0f);
+	const float2 m_toggleButtonSize = float2(250.0f, 50.0f);
 	const float2 m_leaveGroupButtonSize = float2(150.0f, 50.0f);
 	const float m_updateGroupMembersInterval = 1.0f;
 
@@ -21,7 +21,7 @@ private:
 
 	std::shared_ptr<UIRectangle> m_window;
 	std::shared_ptr<UIButton> m_button;
-	std::shared_ptr<UIButton> m_togglButton;
+	std::shared_ptr<UIButton> m_toggleButton;
 	std::shared_ptr<ScrollableList> m_friendList;
 	std::shared_ptr<UIButton> m_createGroupButton;
 	std::shared_ptr<UIButton> m_leaveGroupButton;
