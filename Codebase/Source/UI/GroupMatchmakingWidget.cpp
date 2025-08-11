@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "GroupMatchmakingWidget.h"
 #include "Network.h"
+#include "Localization.h"
 
 
 class FriendListItem : public UIComponent
@@ -177,8 +178,8 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GRID_X gridX, GRID_Y gridY, GRID_
 
 	m_button = std::make_shared<UIButton>(gridPosition);
 	m_button->setText(
-		UITextFormats::CreateFormat(UIFonts::GameUI::General, 32.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), 
-		L"Group"
+		UITextFormats::CreateFormat(UIFonts::GameUI::General, 32.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+		Localization::getWString(L"ui.group.group")
 	);
 	m_button->setShadowOffset(5.0f);
 	m_button->setColor(UIPalette::V2::Orange, UIPalette::V2::DarkOrange, UIPalette::White);
@@ -208,7 +209,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GRID_X gridX, GRID_Y gridY, GRID_
 	m_togglButton = std::make_shared<UIButton>(togglButtonPosition);
 	m_togglButton->setText(
 		UITextFormats::CreateFormat(UIFonts::GameUI::General, 32.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		L"Friends/Group"
+		Localization::getWString(L"ui.group.toggl")
 	);
 	m_togglButton->setShadowOffset(5.0f);
 	m_togglButton->setColor(UIPalette::V2::Orange, UIPalette::V2::DarkOrange, UIPalette::White);
@@ -234,7 +235,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GRID_X gridX, GRID_Y gridY, GRID_
 	m_createGroupButton = std::make_shared<UIButton>(createGroupButtonPosition);
 	m_createGroupButton->setText(
 		UITextFormats::CreateFormat(UIFonts::GameUI::General, 32.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		L"Create a Group"
+		Localization::getWString(L"ui.group.create_group")
 	);
 	m_createGroupButton->setShadowOffset(5.0f);
 	m_createGroupButton->setColor(UIPalette::V2::Orange, UIPalette::V2::DarkOrange, UIPalette::White);
@@ -250,7 +251,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GRID_X gridX, GRID_Y gridY, GRID_
 	m_leaveGroupButton = std::make_shared<UIButton>(leaveGroupButtonPosition);
 	m_leaveGroupButton->setText(
 		UITextFormats::CreateFormat(UIFonts::GameUI::General, 32.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		L"Leave"
+		Localization::getWString(L"ui.group.leave")
 	);
 	m_leaveGroupButton->setShadowOffset(5.0f);
 	m_leaveGroupButton->setColor(UIPalette::V2::Orange, UIPalette::V2::DarkOrange, UIPalette::White);
@@ -266,7 +267,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GRID_X gridX, GRID_Y gridY, GRID_
 	m_numberOfGroupMembers = std::make_shared<Text>(
 		numberOfGroupMembersPosition,
 		UITextFormats::CreateFormat(UIFonts::GameUI::General, 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		L"Group: 0/8"
+		Localization::getWString(L"ui.group.group") + L": 0/8"
 	);
 	m_numberOfGroupMembers->setColor(UIPalette::V2::Orange);
 
@@ -340,17 +341,20 @@ void GroupMatchmakingWidget::update(double dt)
 		{
 			m_friendList->clearItems();
 
-			const EFriendFlags friendFlags = EFriendFlags::k_EFriendFlagImmediate;
-			const int friendCount = SteamFriends()->GetFriendCount(friendFlags);
-
-			GridPosition gridPosition = GridPosition(float2(0, 0), float2(m_groupWindowSize.x - 50.0f, 50.0f), HorAlign::Left, VerAlign::Center);
-
-			for (size_t iFriend = 0; iFriend < friendCount; iFriend++)
+			if (Network::getInstance()->m_steamConnected)
 			{
-				const CSteamID steamIdForFriend = SteamFriends()->GetFriendByIndex(iFriend, friendFlags);
-				std::shared_ptr<FriendListItem> friendItem = std::make_shared<FriendListItem>(steamIdForFriend, gridPosition);
+				const EFriendFlags friendFlags = EFriendFlags::k_EFriendFlagImmediate;
+				const int friendCount = SteamFriends()->GetFriendCount(friendFlags);
 
-				m_friendList->addItem(friendItem);
+				GridPosition gridPosition = GridPosition(float2(0, 0), float2(m_groupWindowSize.x - 50.0f, 50.0f), HorAlign::Left, VerAlign::Center);
+
+				for (size_t iFriend = 0; iFriend < friendCount; iFriend++)
+				{
+					const CSteamID steamIdForFriend = SteamFriends()->GetFriendByIndex(iFriend, friendFlags);
+					std::shared_ptr<FriendListItem> friendItem = std::make_shared<FriendListItem>(steamIdForFriend, gridPosition);
+
+					m_friendList->addItem(friendItem);
+				}
 			}
 		}
 		else
@@ -375,10 +379,22 @@ void GroupMatchmakingWidget::update(double dt)
 	}
 	else
 	{
+
 		if (m_createGroupButton->isPressed())
 		{
-			Network::getInstance()->getLobbyManager().createGroupLobby();
-			m_currentTime += m_updateGroupMembersInterval;
+			if (Network::getInstance()->m_steamConnected)
+			{
+				Network::getInstance()->getLobbyManager().createGroupLobby();
+				m_currentTime += m_updateGroupMembersInterval;
+			}
+			else
+			{
+				NotificationEvent disconnectedNotification;
+				disconnectedNotification.title = Localization::getWString(L"ui.start.steam_not_connected_title");
+				disconnectedNotification.message = Localization::getWString(L"ui.start.multiplayer_ununavailable");
+				disconnectedNotification.type = NotificationEvent::NotificationType::Error;
+				disconnectedNotification.dispatch();
+			}
 		}
 
 		if (m_leaveGroupButton->isPressed())
@@ -404,8 +420,9 @@ void GroupMatchmakingWidget::update(double dt)
 					m_groupMembers[i]->setText(L"");
 			}
 
-			std::string numberOfGroupMembersText = "Group: " + std::to_string(Network::getInstance()->getLobbyManager().getGroupInfo().members.size()) + "/8";
-			m_numberOfGroupMembers->setText(str2wstr(numberOfGroupMembersText));
+			int numberOfMembers = groupInfo.members.size();
+			std::wstring numberOfGroupMembersText = Localization::getWString(L"ui.group.group") + L": " + std::to_wstring(numberOfMembers) + L"/8";
+			m_numberOfGroupMembers->setText(numberOfGroupMembersText);
 		}
 	}
 }

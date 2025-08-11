@@ -265,6 +265,12 @@
         "type": "Type"
       }
     },
+    "group": {
+      "group": "Group",
+      "toggl": "Friends/Group",
+      "create_group": "Create a Group",
+      "leave": "Leave"
+    },
     "tutorial": {
       "objective": {
         "deposit_minerals": "Deposit your minerals in the deposit station.",
