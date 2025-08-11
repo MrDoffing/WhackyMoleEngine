@@ -12,8 +12,8 @@ void Cursor::update()
 	this->m_position.x = static_cast<float>(IO::getMouseCoordinates().x);
 	this->m_position.y = static_cast<float>(IO::getMouseCoordinates().y);
 
-	m_mouseDefault->setGridPosition(GridPosition(m_position, m_cursorSize, HorAlign::Center, VerAlign::Top));
-	m_mouseClick->setGridPosition(GridPosition(m_position, m_cursorSize, HorAlign::Center, VerAlign::Top));
+	m_mouseDefault->setGridPosition(GridPosition(m_position, m_cursorSize, HorAlign::Left, VerAlign::Top));
+	m_mouseClick->setGridPosition(GridPosition(m_position, m_cursorSize, HorAlign::Left, VerAlign::Top));
 }
 
 void Cursor::draw(const D2D1::Matrix3x2F& transform)
@@ -34,6 +34,6 @@ void Cursor::draw(const D2D1::Matrix3x2F& transform)
 Cursor::Cursor() noexcept
 {
 	m_position = float2(static_cast<float>(IO::getMouseCoordinates().x), static_cast<float>(IO::getMouseCoordinates().y));
-	m_mouseDefault = std::make_shared<SVGLoader>(GridPosition(m_position, m_cursorSize, HorAlign::Center, VerAlign::Top), L"Cursor_Default.svg");
-	m_mouseClick = std::make_shared<SVGLoader>(GridPosition(m_position, m_cursorSize, HorAlign::Center, VerAlign::Top), L"Cursor_Click.svg");
+	m_mouseDefault = std::make_shared<SVGLoader>(GridPosition(m_position, m_cursorSize, HorAlign::Left, VerAlign::Top), L"Cursor_Default.svg");
+	m_mouseClick = std::make_shared<SVGLoader>(GridPosition(m_position, m_cursorSize, HorAlign::Left, VerAlign::Top), L"Cursor_Click.svg");
 }
