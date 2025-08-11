@@ -12,13 +12,16 @@
 #include "EventListener.h"
 #include "PlayerStateMessages.h"
 #include "SoundEntity.h"
+#include "Toolvisual.h"
+#include "Palette.h"
 
 class EnemyPlayer : public PlayerObject, EventListener
 {
+	using ActiveWeaponTool = NetShared::ActiveWeaponTool;
 private:
 	DrawableAnimation m_animated_character;
 	float lastY = 0.f;
-
+	ActiveWeaponTool m_activeTool;
 	//DrawableMesh m_mesh_character;
 	float3 m_dir; //Dont think we need this here
 	float3 m_color;
@@ -41,6 +44,7 @@ private:
 
 	// Sounds
 	SoundEntity m_takeDamageSound;
+	SoundEntity m_hitSound;
 	SoundEntity m_deathSound;
 
 	// MineralBag
@@ -51,7 +55,7 @@ private:
 
 	// Headlamp
 	const std::string m_headlampLightCookie = "lightCookie.jpg";
-	Spotlight m_headlamp = Spotlight(float3(), 6.f, float3(1.f), float3(1.f), DegreeToRadian(30.f), 2);
+	Spotlight m_headlamp = Spotlight(float3(), 6.f, GamePalette::Headlamp.getRGB(), float3(1.f), DegreeToRadian(30.f), 2);
 
 	// Jetpack
 	ParticleSystem m_system_leftThruster;
@@ -65,6 +69,7 @@ private:
 	void _draw(const float4x4& matrix)override;
 	void _update(double dt) override;
 
+	void drawTools();
 	void initMineralBagParticleSystem();
 
 	void setTeammate(bool state);
@@ -90,13 +95,14 @@ private:
 	void onBagChanged(int previousBag)  override {}
 	void onBankChanged(int previousBank) override {}
 	void onDeath() override;
-	void onRespawn() override {}
+	void onRespawn(float3 position) override;
 	void onRegenerate(bool isStarting) override {}
+	void onKnockback(float3 knockback) override {}
 
 public:
 	EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health, bool isTeammate);
 	~EnemyPlayer();
-	
+
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
 	void onPlayerStateMessage(PlayerStateMessage messageType, DataStream& message) override;

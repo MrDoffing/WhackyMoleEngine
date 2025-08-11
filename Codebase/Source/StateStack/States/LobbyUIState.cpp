@@ -5,6 +5,7 @@
 #include "GamePadHandler.h"
 #include "Settings.h"
 #include "Graphics.h"
+#include "Localization.h"
 
 // Helper classes
 struct GameRuleSliderInfo {
@@ -45,11 +46,11 @@ public:
 	}
 
 	GameRuleSlider() {
-		std::shared_ptr<TextFormat> buttonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-		std::shared_ptr<TextFormat> optionsTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
-		std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
-		std::shared_ptr<TextFormat> rulesTextFormat = std::make_shared<TextFormat>(L"Blogger Sans", 18.0f);
-		std::shared_ptr<TextFormat> sliderFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 10.0f);
+		std::shared_ptr<TextFormat> buttonFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+		std::shared_ptr<TextFormat> optionsTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
+		std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
+		std::shared_ptr<TextFormat> rulesTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 18.0f);
+		std::shared_ptr<TextFormat> sliderFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 10.0f);
 		optionsTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 		titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 		rulesTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
@@ -61,7 +62,7 @@ public:
 		ruleDescriptor = std::make_shared<Text>(GridPosition(float2(0, -sliderSize.y / 2 - 5), descriptorSize, HorAlign::Center, VerAlign::Bottom), titleTextFormat, L"");
 		ruleExplainerButton = std::make_shared<Button>(GridPosition(float2(0, -sliderSize.y / 2 - 5), descriptorSize, HorAlign::Center, VerAlign::Bottom), buttonFormat, L"", 10.0f);
 		ruleExplainerBackground = std::make_shared<PlainSquare>(GridPosition(float2(sliderSize.x / 2 + 25, -20), explainerSize, HorAlign::Left, VerAlign::Center));
-		ruleExplainer = std::make_shared<Text>(GridPosition(float2(sliderSize.x / 2 + 25, -20), float2(explainerSize.x, 50.f), HorAlign::Left, VerAlign::Center), rulesTextFormat, L"Explaination");
+		ruleExplainer = std::make_shared<Text>(GridPosition(float2(sliderSize.x / 2 + 25, -20), float2(explainerSize.x, 50.f), HorAlign::Left, VerAlign::Center), rulesTextFormat, Localization::getWString(L"ui.lobby.explanation"));
 
 		ruleSlider->setShowHoverText(false);
 		ruleExplainerBackground->setRoundness(5.0f);
@@ -132,7 +133,7 @@ public:
 		m_background = std::make_shared<UIRectangle>(GridPosition(float2(), rectSize, HorAlign::Left, VerAlign::Top));
 		m_background->setRoundness(5.f);
 
-		std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 17.0f);
+		std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 17.0f);
 		textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 		textFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 		m_text = std::make_shared<Text>(GridPosition(float2(), rectSize, HorAlign::Left, VerAlign::Top), textFormat, text);
@@ -169,10 +170,10 @@ public:
 
 	FlipThroughOptions(std::wstring explainerText, int explainerBackgroundWidth, int explainerBackgroundHeight)
 	{
-		std::shared_ptr<TextFormat> optionsTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 18.0f);
-		std::shared_ptr<TextFormat> titleFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 21.0f);
-		std::shared_ptr<TextFormat> buttonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
-		std::shared_ptr<TextFormat> explainerTextFormat = std::make_shared<TextFormat>(L"Blogger Sans", 18.0f);
+		std::shared_ptr<TextFormat> optionsTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 18.0f);
+		std::shared_ptr<TextFormat> titleFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 21.0f);
+		std::shared_ptr<TextFormat> buttonFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
+		std::shared_ptr<TextFormat> explainerTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 18.0f);
 
 		buttonFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_CENTER);
 		titleFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_CENTER);
@@ -189,10 +190,10 @@ public:
 		const int height = 30;
 		const int buttonPadding = 5;
 		optionBackground = std::make_shared<PlainSquare>(GridPosition(float2(0, 0), float2(width, height)));
-		optionText = std::make_shared<Text>(GridPosition(float2(0, 0), float2(width, height)), optionsTextFormat, L"None");
-		optionTitle = std::make_shared<Text>(GridPosition(float2(0, -25), float2(width, height)), titleFormat, L"Title");
-		leftButton = std::make_shared<Button>(GridPosition(float2(-width / 2 - 20, 0), float2(flipButtonSize.x + buttonPadding, flipButtonSize.y + buttonPadding)), buttonFormat, L"«");
-		rightButton = std::make_shared<Button>(GridPosition(float2(width / 2 + 20, 0), float2(flipButtonSize.x + buttonPadding, flipButtonSize.y + buttonPadding)), buttonFormat, L"»");
+		optionText = std::make_shared<Text>(GridPosition(float2(0, 0), float2(width, height)), optionsTextFormat, Localization::getWString(L"ui.lobby.none"));
+		optionTitle = std::make_shared<Text>(GridPosition(float2(0, -25), float2(width, height)), titleFormat, Localization::getWString(L"ui.lobby.title"));
+		leftButton = std::make_shared<Button>(GridPosition(float2(-width / 2 - 20, 0), float2(flipButtonSize.x + buttonPadding, flipButtonSize.y + buttonPadding)), buttonFormat, L"ï¿½");
+		rightButton = std::make_shared<Button>(GridPosition(float2(width / 2 + 20, 0), float2(flipButtonSize.x + buttonPadding, flipButtonSize.y + buttonPadding)), buttonFormat, L"ï¿½");
 		ruleExplainerButton = std::make_shared<Button>(GridPosition(float2(0, -25), float2(width, height)), explainerTextFormat, L"", 10.0f);
 		ruleExplainerBackground = std::make_shared<PlainSquare>(GridPosition(float2(width / 2 + 20, -25), float2((float)explainerBackgroundWidth, (float)explainerBackgroundHeight), HorAlign::Left));
 		ruleExplainer = std::make_shared<Text>(GridPosition(float2(width / 2 + 20, -25), float2((float)explainerBackgroundWidth, (float)explainerBackgroundHeight), HorAlign::Left), explainerTextFormat, explainerText);
@@ -315,11 +316,11 @@ void LobbyUIState::setColorSelectionSectionPosition(CSteamID steamId)
 		return;
 
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 
 	float itemHeight = 25;
 	float itemStep = 25;
-	if (lobbyCom.getLobbySettings().teams) {
+	if (lobbyCom.getLobbySettings().isTeams()) {
 		for (size_t iTeam = 0; iTeam < ARRAYSIZE(m_teamPlayers); iTeam++)
 		{
 			for (size_t iPlayer = 0; iPlayer < m_teamPlayers[iTeam].size(); iPlayer++)
@@ -377,7 +378,7 @@ void LobbyUIState::updateLobbyPlayer(LobbyPlayer& lobbyPlayer, const LobbyPlayer
 	lobbyPlayer.m_playerName->setColor(localPlayer ? Color(0xf79617, 1.0f) : Color(0xffffff, 1.0f));
 	lobbyPlayer.m_playerReady->setCheckedStatus(playerInfo.m_readyState);
 	lobbyPlayer.m_playerReady->setVisibility(!lobbyPlayer.m_isBot); // bots dont need ready check
-	float3 color = playerInfo.m_teamColor;
+	float3 color = TeamVariables::getTeamColor(playerInfo.m_playerColor).getRGB();
 	float darkenFactor = 0.65f;
 	unsigned long colorHex = (((int)(color.x * 255) & 0xff) << 16) + (((int)(color.y * 255) & 0xff) << 8) + ((int)(color.z * 255) & 0xff);
 	unsigned long hoverHex = (((int)(color.x * 255 * darkenFactor) & 0xff) << 16) + (((int)(color.y * 255 * darkenFactor) & 0xff) << 8) + ((int)(color.z * 255 * darkenFactor) & 0xff);
@@ -392,12 +393,12 @@ void LobbyUIState::updateLobbyPlayer(LobbyPlayer& lobbyPlayer, const LobbyPlayer
 
 void LobbyUIState::resetLobbyPlayer(LobbyPlayer& lobbyPlayer)
 {
-	I_LobbyCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();
+	I_LobbyMatchCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();
 
 	lobbyPlayer.m_steamId = k_steamIDNil;
 	lobbyPlayer.m_isBot = false;
 	// empty slot
-	if (lobbyCom.getLobbySettings().teams)
+	if (lobbyCom.getLobbySettings().isTeams())
 		lobbyPlayer.m_playerName->setText(L"");
 	else
 		lobbyPlayer.m_playerName->setText(L"----------");
@@ -410,7 +411,7 @@ void LobbyUIState::resetLobbyPlayer(LobbyPlayer& lobbyPlayer)
 
 void LobbyUIState::updateSetupTab_matchSettings(double dt)
 {
-	I_LobbyCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();
+	I_LobbyMatchCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();
 	LobbySettings lobbySettings = lobbyCom.getLobbySettings();
 	bool optionsChanged = false;
 
@@ -437,7 +438,7 @@ void LobbyUIState::updateSetupTab_matchSettings(double dt)
 		lobbySettings.mapsize = float(m_currentFlipThroughSetOption[MapSize]);
 		lobbySettings.hotSpotFrequency = m_currentFlipThroughSetOption[HotSpotFreq];
 		lobbySettings.powerUpFrequency = m_currentFlipThroughSetOption[PowerUpFreq];
-		lobbySettings.teams = false;
+		lobbySettings.gamemode = GameModeType::FFA8P;
 
 		optionsChanged = true;
 	}
@@ -455,7 +456,7 @@ void LobbyUIState::updateSetupTab_matchSettings(double dt)
 			}
 			catch (const std::exception&)
 			{
-				m_seedInput->setError(L"Invalid number");
+				m_seedInput->setError(Localization::getWString(L"ui.lobby.invalid_number"));
 			}
 			catch (int i)
 			{
@@ -469,12 +470,12 @@ void LobbyUIState::updateSetupTab_matchSettings(double dt)
 			}
 			else
 			{
-				m_seedInput->setError(L"Invalid number");
+				m_seedInput->setError(Localization::getWString(L"ui.lobby.invalid_number"));
 			}
 		}
 		else
 		{
-			m_seedInput->setError(L"Please enter a number");
+			m_seedInput->setError(Localization::getWString(L"ui.lobby.enter_number"));
 		}
 	};
 
@@ -507,12 +508,12 @@ void LobbyUIState::updateSetupTab_matchSettings(double dt)
 	//Teams toggle
 	if (m_teamsCheck->checkIfMouseChecked())
 	{
-		lobbySettings.teams = true;
+		lobbySettings.gamemode = GameModeType::Teams4;
 		optionsChanged = true;
 	}
 	else if (m_teamsCheck->checkIfMouseUnchecked())
 	{
-		lobbySettings.teams = false;
+		lobbySettings.gamemode = GameModeType::FFA8P;
 		optionsChanged = true;
 	}
 
@@ -548,12 +549,12 @@ void LobbyUIState::updateSetupTab_matchSettings(double dt)
 	}
 	if (optionsChanged)
 	{
-		lobbyCom.setLobbySettings(lobbySettings);
+		lobbyCom.requestSettings(lobbySettings);
 	}
 
-	m_gameRuleSliders[GameTime]->ruleDescriptor->setText(L"Game time: " + std::to_wstring((UINT)m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue()) + L" min");
-	m_gameRuleSliders[PointsToWin]->ruleDescriptor->setText(L"Points to win: " + std::to_wstring((UINT)m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue()));
-	m_gameRuleSliders[WormCount]->ruleDescriptor->setText(L"Larry Count: " + std::to_wstring((UINT)m_gameRuleSliders[WormCount]->ruleSlider->getSliderValue()));
+	m_gameRuleSliders[GameTime]->ruleDescriptor->setText(Localization::getWString(L"ui.lobby.game_time") + L": " + std::to_wstring((UINT)m_gameRuleSliders[GameTime]->ruleSlider->getSliderValue()) + L" " + Localization::getWString(L"ui.lobby.min"));
+	m_gameRuleSliders[PointsToWin]->ruleDescriptor->setText(Localization::getWString(L"ui.lobby.points_to_win") + L": " + std::to_wstring((UINT)m_gameRuleSliders[PointsToWin]->ruleSlider->getSliderValue()));
+	m_gameRuleSliders[WormCount]->ruleDescriptor->setText(Localization::getWString(L"ui.lobby.larry_count") + L": " + std::to_wstring((UINT)m_gameRuleSliders[WormCount]->ruleSlider->getSliderValue()));
 }
 
 void LobbyUIState::updateSetupTab_loadout(double dt)
@@ -653,17 +654,19 @@ void LobbyUIState::updateSetupTab_loadout(double dt)
 LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
+
+	const std::vector<LobbyTeamInfo> lobbyTeamInfo = lobbyCom.getLobbyTeams();
 
 	// Create the most common formats we will use
-	m_buttonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	m_titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
-	m_generalTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
-	m_generalLargeTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	m_listTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
-	m_optionsTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
-	m_rulesTextFormat = std::make_shared<TextFormat>(L"Blogger Sans", 18.0f);
-	m_sliderFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 10.0f);
+	m_buttonFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	m_titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 50.0f);
+	m_generalTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
+	m_generalLargeTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	m_listTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
+	m_optionsTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
+	m_rulesTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 18.0f);
+	m_sliderFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 10.0f);
 	m_titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	m_generalTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	m_generalLargeTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
@@ -676,14 +679,14 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_countDownEndSound.setSound("lobbyCountdownEnd");
 
 	// Create button
-	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), m_buttonFormat, L"BACK", 10.0f);
+	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), m_buttonFormat, Localization::getWString(L"ui.common.back"), 10.0f);
 	m_lobbyName = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP), m_titleTextFormat, str2wstr(lobbyCom.getLobbyName()));
 
-	std::shared_ptr<TextFormat> colorTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	std::shared_ptr<TextFormat> colorButtonFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
+	std::shared_ptr<TextFormat> colorTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	std::shared_ptr<TextFormat> colorButtonFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
 	colorTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
-	m_loadingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), m_titleTextFormat, L"Loading ...");
+	m_loadingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), m_titleTextFormat, Localization::getWString(L"ui.common.loading"));
 	m_loadingImage = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
 
 	m_blackImage = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Black.png");
@@ -692,29 +695,29 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 
 	//Flip through options
 
-	m_dropDownTypeOptions[MineralDensity][0] = L"None";
-	m_dropDownTypeOptions[MineralDensity][1] = L"Low";
-	m_dropDownTypeOptions[MineralDensity][2] = L"Medium";
-	m_dropDownTypeOptions[MineralDensity][3] = L"High";
-	m_dropDownTypeOptions[MineralDensity][4] = L"Too high";
+	m_dropDownTypeOptions[MineralDensity][0] = Localization::getWString(L"ui.lobby.none");
+	m_dropDownTypeOptions[MineralDensity][1] = Localization::getWString(L"ui.lobby.low");
+	m_dropDownTypeOptions[MineralDensity][2] = Localization::getWString(L"ui.lobby.medium");
+	m_dropDownTypeOptions[MineralDensity][3] = Localization::getWString(L"ui.lobby.high");
+	m_dropDownTypeOptions[MineralDensity][4] = Localization::getWString(L"ui.lobby.too_high");
 
-	m_dropDownTypeOptions[MapSize][0] = L"Tiny";
-	m_dropDownTypeOptions[MapSize][1] = L"Small";
-	m_dropDownTypeOptions[MapSize][2] = L"Medium";
-	m_dropDownTypeOptions[MapSize][3] = L"Large";
-	m_dropDownTypeOptions[MapSize][4] = L"Too big";
+	m_dropDownTypeOptions[MapSize][0] = Localization::getWString(L"ui.lobby.tiny");
+	m_dropDownTypeOptions[MapSize][1] = Localization::getWString(L"ui.lobby.small");
+	m_dropDownTypeOptions[MapSize][2] = Localization::getWString(L"ui.lobby.medium");
+	m_dropDownTypeOptions[MapSize][3] = Localization::getWString(L"ui.lobby.large");
+	m_dropDownTypeOptions[MapSize][4] = Localization::getWString(L"ui.lobby.too_big");
 
-	m_dropDownTypeOptions[HotSpotFreq][0] = L"None";
-	m_dropDownTypeOptions[HotSpotFreq][1] = L"Low";
-	m_dropDownTypeOptions[HotSpotFreq][2] = L"Medium";
-	m_dropDownTypeOptions[HotSpotFreq][3] = L"High";
-	m_dropDownTypeOptions[HotSpotFreq][4] = L"Too high";
+	m_dropDownTypeOptions[HotSpotFreq][0] = Localization::getWString(L"ui.lobby.none");
+	m_dropDownTypeOptions[HotSpotFreq][1] = Localization::getWString(L"ui.lobby.low");
+	m_dropDownTypeOptions[HotSpotFreq][2] = Localization::getWString(L"ui.lobby.medium");
+	m_dropDownTypeOptions[HotSpotFreq][3] = Localization::getWString(L"ui.lobby.high");
+	m_dropDownTypeOptions[HotSpotFreq][4] = Localization::getWString(L"ui.lobby.too_high");
 
-	m_dropDownTypeOptions[PowerUpFreq][0] = L"None";
-	m_dropDownTypeOptions[PowerUpFreq][1] = L"Low";
-	m_dropDownTypeOptions[PowerUpFreq][2] = L"Medium";
-	m_dropDownTypeOptions[PowerUpFreq][3] = L"High";
-	m_dropDownTypeOptions[PowerUpFreq][4] = L"Too high";
+	m_dropDownTypeOptions[PowerUpFreq][0] = Localization::getWString(L"ui.lobby.none");
+	m_dropDownTypeOptions[PowerUpFreq][1] = Localization::getWString(L"ui.lobby.low");
+	m_dropDownTypeOptions[PowerUpFreq][2] = Localization::getWString(L"ui.lobby.medium");
+	m_dropDownTypeOptions[PowerUpFreq][3] = Localization::getWString(L"ui.lobby.high");
+	m_dropDownTypeOptions[PowerUpFreq][4] = Localization::getWString(L"ui.lobby.too_high");
 
 	// player list section
 	float2 screenSize((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
@@ -726,7 +729,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		m_playerListSectionSize = float2(400, 20 + MAX_PLAYER_COUNT * itemHeight + (MAX_PLAYER_COUNT - 1) * itemStep + 20);
 		{ // main section
 			float2 pos = m_playerListSectionPosition;
-			m_playerListSection = std::make_shared<WindowPanel>(GridPosition(float2(), m_playerListSectionSize, HorAlign::Center, VerAlign::Top), L"Players", headerHeight);
+			m_playerListSection = std::make_shared<WindowPanel>(GridPosition(float2(), m_playerListSectionSize, HorAlign::Center, VerAlign::Top), Localization::getWString(L"ui.lobby.players"), headerHeight);
 			m_playerListSection->setIsRootParent();
 			m_playerListSection->setTranslation(pos);
 		}
@@ -847,13 +850,14 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			std::shared_ptr<WindowPanel>& section = m_teamSections[iTeam];
 			m_teamPlayers[iTeam].resize(teamCount);
 			std::vector<LobbyPlayer>& players = m_teamPlayers[iTeam];
-			std::wstring teamName = std::wstring(m_teamColors.m_teamNames[iTeam].begin(), m_teamColors.m_teamNames[iTeam].end());
+			std::wstring teamName = lobbyTeamInfo[iTeam].m_teamName;
 			section = std::make_shared<WindowPanel>(GridPosition(float2(), sectionSize), teamName);
 			section->setIsRootParent();
 			int teamSectionX = (int)iTeam % teamColumnCount;
 			int teamSectionY = (int)iTeam / teamColumnCount;
 			section->setTranslation(screenSize / 2 - totalSectionsSize / 2 + float2(teamSectionX * (panelSize.x + padding), teamSectionY * (panelSize.y + padding)) + sectionSize / 2);
-			section->setHeaderGradient(Color(m_teamColors.m_colorList[iTeam], 1.f), Color(m_teamColors.m_colorList[iTeam] * 0.4f, 1.f));
+			Color teamColor = TeamVariables::getTeamColor(lobbyTeamInfo[iTeam].m_teamColor);
+			section->setHeaderGradient(Color(teamColor.getRGB(), 1.f), Color(teamColor.getRGB() * 0.4f, 1.f));
 			section->getBodyRectangle()->getFillBrush().setSolidColor(UIPalette::Black);
 			for (size_t iPlayer = 0; iPlayer < teamSize; iPlayer++)
 			{
@@ -899,7 +903,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			}
 		}
 		{ // Switch Team Buttons
-			std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
+			std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 50.0f);
 			textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 			textFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 			for (size_t i = 0; i < ARRAYSIZE(m_switchTeamButtons); i++)
@@ -937,7 +941,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		{ // tab button
 			float2 size(160, 30 + 20);
 			float2 pos(sectionSize.x, 105);
-			std::shared_ptr<Button> shape = std::make_shared<Button>(GridPosition(float2(), size, HorAlign::Left, VerAlign::Center), m_buttonFormat, L"Settings");
+			std::shared_ptr<Button> shape = std::make_shared<Button>(GridPosition(float2(), size, HorAlign::Left, VerAlign::Center), m_buttonFormat, Localization::getWString(L"ui.lobby.settings"));
 			shape->setTranslation(pos);
 			shape->setButtonColor(UIPalette::Purple, UIPalette::Purple, UIPalette::Purple);
 			shape->setButtonOutlineColor(UIPalette::White, UIPalette::White, UIPalette::CarrotOrange);
@@ -948,7 +952,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		{ // tab button (loadout)
 			float2 size(160, 30 + 20);
 			float2 pos(sectionSize.x, 105.f + size.y + 20.f);
-			std::shared_ptr<Button> shape = std::make_shared<Button>(GridPosition(float2(), size, HorAlign::Left, VerAlign::Center), m_buttonFormat, L"Loadout");
+			std::shared_ptr<Button> shape = std::make_shared<Button>(GridPosition(float2(), size, HorAlign::Left, VerAlign::Center), m_buttonFormat, Localization::getWString(L"ui.lobby.loadout"));
 			shape->setTranslation(pos);
 			shape->setButtonColor(UIPalette::Purple, UIPalette::Purple, UIPalette::Purple);
 			shape->setButtonOutlineColor(UIPalette::White, UIPalette::White, UIPalette::CarrotOrange);
@@ -975,14 +979,14 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			{ // add bot button
 				float2 size(160, 50);
 				float2 pos = float2(0, -300);
-				m_addBotButton = std::make_shared<Button>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), m_buttonFormat, L"Add Bot");
+				m_addBotButton = std::make_shared<Button>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), m_buttonFormat, Localization::getWString(L"ui.lobby.add_bot"));
 				m_setupTabContent->addChild(m_addBotButton);
 			}
 			{ // teams checkbox
 				float textOffset = 110;
 				float2 size(30, 30);
 				float2 pos = float2(-size.x + (textOffset + size.x) / 2, -300 + size.y / 2 + 50);
-				m_teamsCheck = std::make_shared<Checkbox>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), colorTextFormat, L"Teams:", textOffset);
+				m_teamsCheck = std::make_shared<Checkbox>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), colorTextFormat, Localization::getWString(L"ui.lobby.teams"), textOffset);
 				m_setupTabContent->addChild(m_teamsCheck);
 			}
 			{ // Game Sliders
@@ -999,31 +1003,31 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 				GameRuleSliderInfo slider_gameTime;
 				slider_gameTime.sliderBoundaries = float2(1.f, 60.f);
 				slider_gameTime.defaultValue = m_standardGameTime;
-				slider_gameTime.title = L"Game time";
-				slider_gameTime.description = L"Time limit of the match, in minutes";
+				slider_gameTime.title = Localization::getWString(L"ui.lobby.game_time");
+				slider_gameTime.description = Localization::getWString(L"ui.lobby.game_time_desc");
 				m_gameRuleSliders[GameTime]->set(slider_gameTime);
 
 				GameRuleSliderInfo slider_pointsToWin;
 				slider_pointsToWin.sliderBoundaries = float2(1.0f, 500.f);
 				slider_pointsToWin.defaultValue = m_standardPointsToWin;
-				slider_pointsToWin.title = L"Points goal";
-				slider_pointsToWin.description = L"Number of banked minerals required to win";
+				slider_pointsToWin.title = Localization::getWString(L"ui.lobby.points_to_win");
+				slider_pointsToWin.description = Localization::getWString(L"ui.lobby.points_to_win_desc");
 				m_gameRuleSliders[PointsToWin]->set(slider_pointsToWin);
 
 				GameRuleSliderInfo slider_WormCount;
 				slider_WormCount.sliderBoundaries = float2(0.f, 5.f);
 				slider_WormCount.defaultValue = (float)m_standardWormCount;
-				slider_WormCount.title = L"Larry Count";
-				slider_WormCount.description = L"Number of Larrys that spawn for each player";
+				slider_WormCount.title = Localization::getWString(L"ui.lobby.larry_count");
+				slider_WormCount.description = Localization::getWString(L"ui.lobby.larry_count_desc");
 				m_gameRuleSliders[WormCount]->set(slider_WormCount);
 			}
 			{ // flipThroughOptions
 				uint8_t spacing = 75;
 
-				m_flipThroughOptions[FlipThroughTypes::MineralDensity] = std::make_shared<FlipThroughOptions>(L"Amount of minerals placed on the map. Scales with number of players & map size", 185, 90);
-				m_flipThroughOptions[FlipThroughTypes::MapSize] = std::make_shared<FlipThroughOptions>(L"Size of map. Scales with number of players", 185, 50);
-				m_flipThroughOptions[FlipThroughTypes::HotSpotFreq] = std::make_shared<FlipThroughOptions>(L"Spawn rate of mineral hot spots", 185, 50);
-				m_flipThroughOptions[FlipThroughTypes::PowerUpFreq] = std::make_shared<FlipThroughOptions>(L"Spawn rate of power ups", 185, 25);
+				m_flipThroughOptions[FlipThroughTypes::MineralDensity] = std::make_shared<FlipThroughOptions>(Localization::getWString(L"ui.lobby.mineral_density_desc"), 185, 90);
+				m_flipThroughOptions[FlipThroughTypes::MapSize] = std::make_shared<FlipThroughOptions>(Localization::getWString(L"ui.lobby.map_size_desc"), 185, 50);
+				m_flipThroughOptions[FlipThroughTypes::HotSpotFreq] = std::make_shared<FlipThroughOptions>(Localization::getWString(L"ui.lobby.hotspot_freq_desc"), 185, 50);
+				m_flipThroughOptions[FlipThroughTypes::PowerUpFreq] = std::make_shared<FlipThroughOptions>(Localization::getWString(L"ui.lobby.powerup_freq_desc"), 185, 25);
 
 				for (size_t i = 0; i < FlipThroughTypes::FlipThroughTypesMax; i++)
 				{
@@ -1038,16 +1042,16 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 					m_flipThroughOptions[i]->flipRight();
 				}
 
-				m_flipThroughOptions[MineralDensity]->optionTitle->setText(L"Minerals");
-				m_flipThroughOptions[MapSize]->optionTitle->setText(L"Map size");
-				m_flipThroughOptions[HotSpotFreq]->optionTitle->setText(L"Hot spots");
-				m_flipThroughOptions[PowerUpFreq]->optionTitle->setText(L"Power ups");
+				m_flipThroughOptions[MineralDensity]->optionTitle->setText(Localization::getWString(L"ui.lobby.minerals"));
+				m_flipThroughOptions[MapSize]->optionTitle->setText(Localization::getWString(L"ui.lobby.map_size"));
+				m_flipThroughOptions[HotSpotFreq]->optionTitle->setText(Localization::getWString(L"ui.lobby.hotspots"));
+				m_flipThroughOptions[PowerUpFreq]->optionTitle->setText(Localization::getWString(L"ui.lobby.powerups"));
 			}
 			{ // Seed
 				{ // option
 					float2 size(300, 50);
 					float2 pos(0, -sectionSize.y / 2 + 50);
-					m_seedOption = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Center, VerAlign::Top), m_buttonFormat, L"Seed: :)");
+					m_seedOption = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Center, VerAlign::Top), m_buttonFormat, Localization::getWString(L"ui.lobby.seed"));
 					m_setupTabContent->addChild(m_seedOption);
 				}
 				{ // input
@@ -1061,7 +1065,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			{ // reset button
 				float2 size(150, 50);
 				float2 pos(0, sectionSize.y / 2 - 20);
-				m_resetOption = std::make_shared<Button>(GridPosition(pos, size, HorAlign::Center, VerAlign::Bottom), m_buttonFormat, L"Reset");
+				m_resetOption = std::make_shared<Button>(GridPosition(pos, size, HorAlign::Center, VerAlign::Bottom), m_buttonFormat, Localization::getWString(L"ui.lobby.reset"));
 				m_setupTabContent->addChild(m_resetOption);
 			}
 		}
@@ -1074,7 +1078,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			{ // Title
 				float2 size(200, 50);
 				float2 pos = float2(0, 25 + 50 / 2);
-				std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), m_titleTextFormat, L"Loadout");
+				std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), m_titleTextFormat, Localization::getWString(L"ui.lobby.loadout"));
 				loadoutTab_content->addChild(text);
 			}
 			{ // Title Underline
@@ -1092,7 +1096,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 					{ // Title
 						float2 size(270, 30);
 						float2 pos = float2(0, 0);
-						std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, L"Explosion Tool");
+						std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, Localization::getWString(L"ui.lobby.explosion_tool"));
 						toolGroup->addChild(text);
 						m_explosionRect = std::make_shared<PlainSquare>(GridPosition(float2(-8, -10), float2(340, 135), HorAlign::Left, VerAlign::Top));
 						m_explosionRect->setOutlineRender(true);
@@ -1104,7 +1108,10 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 					// Tools
 					auto& selectors = m_toolSelectors_explosion;
 					std::wstring toolNames[(UINT8)ExplosionToolType::LENGTH] = {
-						L"Dynamite", L"Detonable", L"Rocket", L"Magnetic Bomb"
+						Localization::getWString(L"ui.tools.dynamite"),
+						Localization::getWString(L"ui.tools.sticky"),
+						Localization::getWString(L"ui.tools.rocket"),
+						Localization::getWString(L"ui.tools.magnetic")
 					};
 
 					// Parameters
@@ -1134,7 +1141,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 					{ // Title
 						float2 size(270, 30);
 						float2 pos = float2(0, 0);
-						std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, L"Melee Tool");
+						std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, Localization::getWString(L"ui.lobby.melee_tool"));
 						toolGroup->addChild(text);
 						m_meleeRect = std::make_shared<PlainSquare>(GridPosition(float2(-8, -10), float2(340, 135), HorAlign::Left, VerAlign::Top));
 						m_meleeRect->setOutlineRender(true);
@@ -1147,7 +1154,9 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 					// Tools
 					auto& selectors = m_toolSelectors_melee;
 					std::wstring toolNames[(UINT8)MeleeToolType::LENGTH] = {
-						L"Pickaxe", L"Shovel", L"Drill"
+						Localization::getWString(L"ui.tools.pickaxe"),
+						Localization::getWString(L"ui.tools.shovel"),
+						Localization::getWString(L"ui.tools.drill")
 					};
 					for (size_t i = 0; i < selectors.size(); i++)
 					{
@@ -1165,7 +1174,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 					{ // Title
 						float2 size(270, 30);
 						float2 pos = float2(0, 0);
-						std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, L"Movement Tool");
+						std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, Localization::getWString(L"ui.lobby.movement_tool"));
 						toolGroup->addChild(text);
 						m_movementRect = std::make_shared<PlainSquare>(GridPosition(float2(-8, -10), float2(340, 135), HorAlign::Left, VerAlign::Top));
 						m_movementRect->setOutlineRender(true);
@@ -1178,7 +1187,9 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 					// Tools
 					auto& selectors = m_toolSelectors_movement;
 					std::wstring toolNames[(UINT8)MovementToolType::LENGTH] = {
-						L"Grapple", L"Jetpack", L"RocketJump"
+						Localization::getWString(L"ui.tools.grapple"),
+						Localization::getWString(L"ui.tools.jetpack"),
+						Localization::getWString(L"ui.tools.rocket_jump")
 					};
 					for (size_t i = 0; i < selectors.size(); i++)
 					{
@@ -1196,7 +1207,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 					{ // Title
 						float2 size(270, 30);
 						float2 pos = float2(0, 0);
-						std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, L"Scanner Tool");
+						std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, Localization::getWString(L"ui.lobby.scanner_tool"));
 						toolGroup->addChild(text);
 						m_scannerRect = std::make_shared<PlainSquare>(GridPosition(float2(-8, -10), float2(340, 135), HorAlign::Left, VerAlign::Top));
 						m_scannerRect->setOutlineRender(true);
@@ -1209,7 +1220,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 					// Tools
 					auto& selectors = m_toolSelectors_scanner;
 					std::wstring toolNames[(UINT8)ScannerToolType::LENGTH] = {
-						L"Terrain"
+						Localization::getWString(L"ui.tools.terrain")
 					};
 					for (size_t i = 0; i < selectors.size(); i++)
 					{
@@ -1237,7 +1248,9 @@ void LobbyUIState::destruct()
 void LobbyUIState::update(double dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
+
+	const std::vector<LobbyTeamInfo> lobbyTeamInfo = lobbyCom.getLobbyTeams();
 
 	auto pos = m_playerListSectionPosition;
 	{
@@ -1255,11 +1268,11 @@ void LobbyUIState::update(double dt)
 	{
 		m_backButton->setGamepadDown(false);
 		// Request to leave lobby
-		Network::getInstance()->getLobbyManager().leaveLobby();
+		lobbyManager.leaveMatchLobby();
 		pop_one(false);
 	}
 
-	if (!lobbyManager.isConnectedToLobby()) {
+	if (!lobbyManager.isConnectedToMatchLobby()) {
 		// In wrong state, pop back one.
 		pop_one(false);
 	}
@@ -1285,7 +1298,7 @@ void LobbyUIState::update(double dt)
 	{
 		const LobbyPlayerInfo& playerInfo = playerInfos[i];
 		bool localPlayer = (localPlayerIndex != -1 && localPlayerIndex == i);
-		if (!incomingLobbySettings.teams) {
+		if (!incomingLobbySettings.isTeams()) {
 			// Free for all
 			if (i < ARRAYSIZE(m_playerNames)) {
 				LobbyPlayer& player = m_playerNames[i];
@@ -1307,7 +1320,7 @@ void LobbyUIState::update(double dt)
 			m_readyButton->setText(playerInfo.m_readyState ? L"UNREADY" : L"READY");
 	}
 	// Reset empty lobby players
-	if (incomingLobbySettings.teams) {
+	if (incomingLobbySettings.isTeams()) {
 		for (size_t iTeam = 0; iTeam < MAX_TEAM_COUNT; iTeam++)
 		{
 			for (size_t iPlayer = teamCounter[iTeam]; iPlayer < m_teamPlayers[iTeam].size(); iPlayer++)
@@ -1325,7 +1338,7 @@ void LobbyUIState::update(double dt)
 
 	// update switch team buttons (only for teams)
 	bool isLocalSpectator = (localPlayerIndex == -1);
-	if (incomingLobbySettings.teams) {
+	if (incomingLobbySettings.isTeams()) {
 		for (size_t iTeam = 0; iTeam < MAX_TEAM_COUNT; iTeam++)
 		{
 			// update position and visibility
@@ -1369,8 +1382,8 @@ void LobbyUIState::update(double dt)
 	m_gameRuleSliders[GameTime]->ruleSlider->setCurrentValue((float)incomingLobbySettings.gameTime);
 	m_gameRuleSliders[PointsToWin]->ruleSlider->setCurrentValue((float)incomingLobbySettings.pointsGoal);
 	m_gameRuleSliders[WormCount]->ruleSlider->setCurrentValue((float)incomingLobbySettings.wormCount);
-	m_seedOption->setText(L"Seed: " + std::to_wstring(incomingLobbySettings.seed));
-	m_teamsCheck->setCheckedStatus(incomingLobbySettings.teams);
+	m_seedOption->setText(Localization::getWString(L"ui.lobby.seed") + L": " + std::to_wstring(incomingLobbySettings.seed));
+	m_teamsCheck->setCheckedStatus(incomingLobbySettings.isTeams());
 	syncFlipThroughSetting(MineralDensity, incomingLobbySettings.mineralDensity);
 	syncFlipThroughSetting(MapSize, int(incomingLobbySettings.mapsize));
 	syncFlipThroughSetting(HotSpotFreq, incomingLobbySettings.hotSpotFrequency);
@@ -1379,7 +1392,7 @@ void LobbyUIState::update(double dt)
 	//m_gameRuleSliders[PointsToWin].ruleSlider->setSliderBoundries(1.f, float(max(float(m_currentFlipThroughSetOption[MineralDensity] * m_currentFlipThroughSetOption[MapSize] / tempNrOfPlayers) * 1.2f, 10.f)));
 	if (localPlayerIndex != -1) {
 		// update color options
-		if (!incomingLobbySettings.teams) {
+		if (!incomingLobbySettings.isTeams()) {
 			if (m_playerNames[localPlayerIndex].m_color->checkMouseClick()) {
 				showColorOptions = !showColorOptions;
 				if (showColorOptions)
@@ -1407,7 +1420,7 @@ void LobbyUIState::update(double dt)
 	{
 		int nrOfOptions;
 
-		if (incomingLobbySettings.teams)
+		if (incomingLobbySettings.isTeams())
 			nrOfOptions = 4;
 		else
 			nrOfOptions = (int)m_colorOptions.size();
@@ -1415,14 +1428,14 @@ void LobbyUIState::update(double dt)
 
 		for (int i = 0; i < nrOfOptions; i++)
 		{
-			float3 color = m_teamColors.m_colorList[i];
+			float3 color = TeamVariables::teamColors[i].getRGB();
 
 			float colorMod = 1;
 
-			if (!incomingLobbySettings.teams)
+			if (!incomingLobbySettings.isTeams())
 			{
 				for (const auto& playerInfo : playerInfos) {
-					if (playerInfo.m_teamColor == color)
+					if (TeamVariables::getTeamColor(playerInfo.m_playerColor).getRGB() == color)
 						colorMod = 0.15f;
 				}
 			}
@@ -1438,7 +1451,7 @@ void LobbyUIState::update(double dt)
 			}
 			// if team is false, then show all options.
 			// if team is true and color option is valid team color, then show option.
-			m_colorOptions.at(i)->setVisibility(!incomingLobbySettings.teams || i < 4);
+			m_colorOptions.at(i)->setVisibility(!incomingLobbySettings.isTeams() || i < 4);
 		}
 	}
 
@@ -1499,8 +1512,9 @@ void LobbyUIState::update(double dt)
 		m_setupTabSection->setTranslation(pos);
 	}
 
-	bool openSettings = !incomingLobbySettings.lockedSettings;
-	if (openSettings) {
+	//bool lockedSettings = !incomingLobbySettings.lockedSettings;
+	bool lockedSettings = false; // not retrievable currently
+	if (!lockedSettings) {
 		// settings open
 		float2 size(160, 30 + 20);
 		m_setupTabButton->setGridPosition(GridPosition(float2(), size, HorAlign::Left, VerAlign::Center));
@@ -1549,9 +1563,9 @@ void LobbyUIState::drawUI()
 	CommonMenuFoundation::drawUI_background();
 
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 
-	bool teams = lobbyCom.getLobbySettings().teams;
+	bool teams = lobbyCom.getLobbySettings().isTeams();
 	if (teams) {
 		for (size_t i = 0; i < ARRAYSIZE(m_teamSections); i++)
 			m_teamSections[i]->render();

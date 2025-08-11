@@ -64,6 +64,8 @@ bool MeleeTool::handleSweep(GameObject* gobj, bool onlyCheck)
 			event.dispatch();
 			// Play hit sound
 			m_sound_hitmarker.play();
+			m_sound_hit_soft.setPosition(getPosition());
+			m_sound_hit_soft.play();
 
 			GP::getInstance()->startMineralVibration(); // Better than no vibration
 		}
@@ -82,6 +84,8 @@ bool MeleeTool::handleSweep(GameObject* gobj, bool onlyCheck)
 			event.dispatch();
 			// Play hit sound
 			m_sound_hitmarker.play();
+			m_sound_hit_soft.setPosition(getPosition());
+			m_sound_hit_soft.play();
 
 			GP::getInstance()->startMineralVibration(); // Better than no vibration
 		}
@@ -91,6 +95,12 @@ bool MeleeTool::handleSweep(GameObject* gobj, bool onlyCheck)
 		if (!onlyCheck) {
 			// damage mineral and gain score
 			mineralPtr->takeDamage(11, Network::getInstance()->getClientId());
+			// Plat hit sound
+			m_sound_hit_hard.setPosition(getPosition());
+			m_sound_hit_hard.play();
+			//Hit mineral event
+			HitMineralEvent event;
+			event.dispatch();
 
 			GP::getInstance()->startMineralVibration();
 		}
@@ -157,6 +167,8 @@ bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
 	case HitType::Terrain: // terrain
 	{
 		if (!onlyCheck) {
+			m_sound_dig.setPosition(getPosition());
+			m_sound_dig.play();
 
 			//GamePad vibration
 			GP::getInstance()->startDigVibration();
@@ -202,11 +214,11 @@ bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
 
 bool MeleeTool::raycastForHitables(bool onlyCheck)
 {
-	Camera& camera = Graphics::getInstance()->getCamera(0);
+	Camera& camera = Graphics::getInstance()->getActiveCamera();
 	float3 pos = camera.getPosition();
 	float3 dir = camera.getForward();
 
-	float distance = 0.84f;
+	float distance = 1.84f;
 	float3 intersectionPos;
 	float3 intersectionNorm;
 
@@ -222,6 +234,8 @@ bool MeleeTool::raycastForHitables(bool onlyCheck)
 			objectHit = true;
 			if (!onlyCheck) {
 				boxes->at(i)->takeDamage(11);
+				m_sound_hit_hard.setPosition(getPosition());
+				m_sound_hit_hard.play();
 
 				GP::getInstance()->startMineralVibration();
 			}
@@ -240,6 +254,8 @@ bool MeleeTool::raycastForHitables(bool onlyCheck)
 				int decorId = -1;
 
 				decor->at(i)->takeDamage(false);
+				m_sound_hit_soft.setPosition(getPosition());
+				m_sound_hit_soft.play();
 
 				GP::getInstance()->startMineralVibration();
 			}
@@ -326,6 +342,12 @@ bool MeleeTool::damageRayWorms(bool onlyCheck)
 		}
 		else {
 			anyHits |= worms[i]->damageRay(pos, dir, distance, iPos, iNorm, getStats().damage, Network::getInstance()->getClientId());
+
+			if (anyHits)
+			{
+				m_sound_hit_soft.setPosition(getPosition());
+				m_sound_hit_soft.play();
+			}
 		}
 	}
 	return anyHits;
@@ -443,6 +465,26 @@ void MeleeTool::onInitilization()
 
 	m_sound_hitmarker.setSound("hitmarker");
 	m_sound_hitIndestructable.setSound("hitIndestructable");
+
+	switch (m_toolType)
+	{
+	case MeleeToolType::Pickaxe:
+		m_sound_hit_hard.setSound("pickaxeHitHard");
+		m_sound_hit_soft.setSound("pickaxeHitSoft");
+		m_sound_dig.setSound("pickaxeHitHard");
+		break;
+	case MeleeToolType::Shovel:
+		m_sound_hit_hard.setSound("shovelHitHard");
+		m_sound_hit_soft.setSound("shovelHitSoft");
+		m_sound_dig.setSound("shovelDig");
+		break;
+	default:
+		m_sound_hit_hard.setSound("silence");
+		m_sound_hit_soft.setSound("silence");
+		m_sound_dig.setSound("silence");
+		break;
+	}
+	
 }
 
 MeleeTool::MeleeTool(MeleeToolType toolType)

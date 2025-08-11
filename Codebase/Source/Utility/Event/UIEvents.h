@@ -20,6 +20,7 @@ struct PlayerNearDepositStationEvent : TypedEvent<PlayerNearDepositStationEvent>
 {
 	bool nearby = false;
 	bool depositing = false;
+	bool contested = false;
 	int depositNumber = 0;
 	float3 depositStationPosition;
 	float speed = 0;
@@ -50,6 +51,19 @@ struct JetpackChargeEvent : TypedEvent<JetpackChargeEvent>
 struct BombCooldownEvent : TypedEvent<BombCooldownEvent>
 {
 	float percentage = 1.0f;
+};
+
+struct BombFuseAndExplosionEvent : TypedEvent<BombFuseAndExplosionEvent>
+{
+	float detonationCountDown = 0.0f;
+};
+
+struct WeaponSwitchEvent : TypedEvent<WeaponSwitchEvent>
+{
+	enum class ActiveTool {
+		MeleeTool,
+		ExplosiveTool
+	} activeTool;
 };
 
 struct PlayerDeadEvent : TypedEvent<PlayerDeadEvent>
@@ -146,4 +160,17 @@ struct SupplyLoadoutQuickViewEvent : TypedEvent<SupplyLoadoutQuickViewEvent>
 		std::wstring description;
 	};
 	std::vector<ControlSetupInfo> controlsInfo;
+};
+
+struct NotificationEvent : TypedEvent<NotificationEvent>
+{
+	enum NotificationType
+	{
+		Info,
+		Warning,
+		Error
+	};
+	NotificationType type = NotificationType::Info;
+	std::wstring title;
+	std::wstring message;
 };

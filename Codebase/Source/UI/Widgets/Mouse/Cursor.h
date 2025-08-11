@@ -1,15 +1,14 @@
 #pragma once
 #include "UIComponent.h"
+#include "SVGLoader.h"
 
 class Cursor : public UIComponent
 {
 private:
-	float m_dotSize;
-	D2D1_POINT_2F m_position;
-	D2D1_ELLIPSE m_mouseCircle;
-	Color m_color;
-	Color m_clickColor;
-	Color m_outline;
+	float2 m_position;
+	float2 m_cursorSize = float2(25.0f, 30.5f);
+	std::shared_ptr<SVGLoader> m_mouseDefault;
+	std::shared_ptr<SVGLoader> m_mouseClick;
 
 	void scale() override;
 	void update() override;

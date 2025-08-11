@@ -14,5 +14,7 @@ private:
 
 public:
 
+	static std::shared_ptr<UIGroup> Create(std::shared_ptr<UIComponent> parent);
+
 };
 

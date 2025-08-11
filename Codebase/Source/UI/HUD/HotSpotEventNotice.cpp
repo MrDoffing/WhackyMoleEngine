@@ -3,13 +3,14 @@
 
 HotspotEventNotice::HotspotEventNotice(GridPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text)	
 {
-	m_text = std::make_unique<Text>(position, textFormat, text);
+	m_text = std::make_shared<Text>(position, textFormat, text);
 	m_visibilityDuration = 3.5f;
 	m_timer = m_visibilityDuration;
 	m_hotspotSound.setSound("hotspotNotification");
 
 	attach<HotspotSpawnedEvent>();
 
+	UIComponent::addChild(m_text);
 }
 
 HotspotEventNotice::~HotspotEventNotice()
@@ -43,10 +44,11 @@ void HotspotEventNotice::setTimer(float time)
 
 void HotspotEventNotice::onEvent(const Event* e)
 {
-	setTimer();
-}
+	UIComponent::onEvent(e);
 
-void HotspotEventNotice::render()
-{
-	m_text->render();
+	EventID id = e->getID();
+	if (HotspotSpawnedEvent::getEventID() == id)
+	{
+		setTimer(0.f);
+	}
 }

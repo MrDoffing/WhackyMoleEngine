@@ -83,6 +83,7 @@ void SoundInstance::updateFadeInOut(double dt)
 		{
 			m_currentFadeOutTime = 0.0;
 			m_maxFadeOutTime = 0.0;
+			stop();
 		}
 	}
 }

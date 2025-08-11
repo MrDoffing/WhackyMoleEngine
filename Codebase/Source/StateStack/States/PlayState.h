@@ -1,5 +1,6 @@
 #pragma once
 #include "StateItem.h"
+#include "StateStack.h"
 #include "MenuState.h"
 #include "SceneManager.h"
 #include "_UIWidgets.h"
@@ -8,10 +9,12 @@
 #include "PauseMenu.h"
 #include "DamageFlash.h"
 #include "Killfeed.h"
+#include "TimeLimitUI.h"
 #include "Crosshair.h"
 #include "Cooldown.h"
 #include "Healthbar.h"
 #include "PlayerInformation.h"
+#include "GameInformation.h"
 #include "HotSpotEventNotice.h"
 #include "ThreadedResource.h"
 #include "PowerupSlots.h"
@@ -19,10 +22,15 @@
 #include "JetpackUI.h"
 #include "ScannerUI.h"
 #include "LoadoutQuickViewUI.h"
+#include "Tutorial/Tutorial.h"
 
 class PlayState : public StateItem, public EventListener
 {
 private:
+	//TEST
+	std::shared_ptr<Image> HUDTest;
+	//TEST
+
 	//SceneManager m_sceneManager;
 	ThreadedResource<SceneManagerLoader> m_sceneManager;
 	bool m_loaded = false;
@@ -30,16 +38,24 @@ private:
 
 	// General UI components for the HUD
 	Cursor m_mouse;
-	Crosshair m_crosshair;
+	std::unique_ptr<Crosshair> m_crosshair;
 	std::unique_ptr<JetpackUI> m_jetpackUI;
-	std::unique_ptr<ScannerUI> m_scannerUI;
-
+	std::shared_ptr<ScannerUI> m_scannerUI;
+	std::unique_ptr<TimeLimitUI> m_timeLimitUI;
+	std::unique_ptr<GameInformation> m_leaderboardUI;
+	std::unique_ptr<PlayerInformation> m_playerInformationUI;
 	std::unique_ptr<Killfeed> m_killfeed;
-	std::unique_ptr<PlayerInformation> m_playerInformation;
 
-	PauseMenu m_pauseMenu;
+	StateStack m_pauseStateStack = StateStack("PauseStates");
+	std::shared_ptr<PauseMenu> m_pauseMenu;
 	bool m_inPauseMenu = false;
 	bool m_renderHud = true;
+
+	//Victory and defeat text
+	bool m_gameWon = false;
+	float m_postMatchDelayTimer = 0.f;
+	std::shared_ptr<CustomText> m_victoryText;
+	std::shared_ptr<CustomText> m_defeatText;
 
 	// Pop up text for powerup pick up
 	const float m_powerupPickUpPopupDuration = 2.f;
@@ -47,7 +63,7 @@ private:
 	std::unique_ptr<Text> m_powerUpText;
 
 	// Powerup slot UI
-	std::unique_ptr<PowerupSlots> m_UIPowerupSlots;
+	std::shared_ptr<PowerupSlots> m_UIPowerupSlots;
 
 	//Cooldown widgets ( not used )
 	//std::shared_ptr<Cooldown> m_bombCooldown;
@@ -73,7 +89,7 @@ private:
 		void draw(const D2D1::Matrix3x2F& transform) override {}
 	public:
 		void init(std::wstring svgIcon, Controls::ControlFunction function) {
-			static std::shared_ptr<TextFormat> textControlsFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+			static std::shared_ptr<TextFormat> textControlsFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
 			textControlsFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 
 			const float2 widgetSize(50.f, 50.f);
@@ -92,28 +108,25 @@ private:
 	std::shared_ptr<UIGroup> m_controlWidgetGroup;
 
 	//HUD elements
-	std::shared_ptr<UIGroup> m_bottomRightGroup;
-	std::shared_ptr<Image> m_depositStation;
-	std::shared_ptr<Text> m_depositStationAmount;
-	std::shared_ptr<Image> m_minerals;
-	std::shared_ptr<Text> m_mineralsAmount;
+	std::shared_ptr<UIGroup> m_bottomRightGroupHUD;
 	std::shared_ptr<Healthbar> m_healthBar;
 	std::shared_ptr<DepositInfo> m_depositInfo;
 
 	//Larry warning
-	std::unique_ptr<SVGLoader> m_larryWarning;
+	std::shared_ptr<SVGLoader> m_larryWarning;
 	bool m_showLarryWarning = false;
 	double m_larryWarningSize = 1.0;
 	double m_larryWarningTimer = 0.0;
 
 	// Time limit
+	std::shared_ptr<UIGroup> m_topGroupHUD;
 	float m_timeLimit;
-	std::unique_ptr<Text> m_timeLimitText;
-	std::unique_ptr<SVGLoader> m_timeLimitIcon;
-	int m_timeIntervalCounter = 7;
 
 	// Objective
-	std::unique_ptr<Text> m_objectiveText;
+	std::shared_ptr<Text> m_objectiveText;
+
+	// Loading Music
+	Sound m_loadingMusic;
 
 	// Loadout Quick View UI
 	std::unique_ptr<LoadoutQuickViewUI> m_loadoutQuickViewUI;
@@ -163,7 +176,7 @@ private:
 	std::unique_ptr<Text> m_protocolText;
 
 	// Mineral hotspot notice
-	std::unique_ptr<HotspotEventNotice> m_hotspotNotice;
+	std::shared_ptr<HotspotEventNotice> m_hotspotNotice;
 
 	//Teams scoreboard
 	struct TeamEntry
@@ -174,16 +187,18 @@ private:
 
 	std::vector<TeamEntry> m_scoreBoard;
 
-	bool m_gameWon = false;
-	float m_postMatchDelayTimer = 0.f;
-	std::unique_ptr<Text> m_gameWonText;
-
-	void calculateTimeLimit(int seconds);
 	void onEvent(const Event* e) override;
 
 	void drawLoadingScreen();
 
 	void addControlWidget(std::wstring svgIcon, Controls::ControlFunction function);
+
+	bool m_matchLogged = false;
+	void logMatchInfo(ServerToClient::ScoreBoardEntry playerResults);
+
+	// Tutorial stuff
+	bool m_isTutorial = false;
+	Tutorial m_tutorial;
 
 public:
 	PlayState();

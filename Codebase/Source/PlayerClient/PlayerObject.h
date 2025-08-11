@@ -26,7 +26,7 @@ public:
 	virtual void onBagChanged(int previousBag)  override {};
 	virtual void onBankChanged(int previousBank) override {};
 	virtual void onDeath() override {};
-	virtual void onRespawn() override {};
+	virtual void onRespawn(float3 position) override {};
 	virtual void onRegenerate(bool isStarting) override {};
 	virtual void onPlayerStateMessage(PlayerStateMessage messageType, DataStream& message) {};
 	/* -------------------------*/

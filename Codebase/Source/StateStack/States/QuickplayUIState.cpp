@@ -2,35 +2,55 @@
 #include "QuickplayUIState.h"
 #include "States.h"
 #include "Network.h"
+#include "Localization.h"
+
+std::string QuickplayUIState::toReadableTime(int seconds)
+{
+	int hours = seconds / 3600;
+	int minutes = (seconds % 3600) / 60;
+	int secs = seconds % 60;
+	std::string result;
+	if (hours > 0)
+		result += std::to_string(hours) + "h ";
+	if (minutes > 0)
+		result += std::to_string(minutes) + "m ";
+	if (secs > 0)
+		result += std::to_string(secs) + "s";
+	if (result.empty())
+		result = "0s";
+	if (result.back() == ' ')
+		result.pop_back(); // remove trailing space
+	return result;
+}
 
 QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 {
-	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 60.0f);
-	std::shared_ptr<TextFormat> descriptiveTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
+	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 60.0f);
+	std::shared_ptr<TextFormat> descriptiveTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
 	descriptiveTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	descriptiveTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-	std::shared_ptr<TextFormat> smallDescriptiveTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.f);
+	std::shared_ptr<TextFormat> smallDescriptiveTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.f);
 	smallDescriptiveTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	smallDescriptiveTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 	buttonTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	buttonTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-	std::shared_ptr<TextFormat> generalTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	std::shared_ptr<TextFormat> generalTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 	generalTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	generalTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
-	std::shared_ptr<TextFormat> sectionHeaderTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	std::shared_ptr<TextFormat> sectionHeaderTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 	sectionHeaderTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	sectionHeaderTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
-	std::shared_ptr<TextFormat> descriptiveTextFormat_topCenter = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
+	std::shared_ptr<TextFormat> descriptiveTextFormat_topCenter = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
 	descriptiveTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	descriptiveTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
-	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"BACK", 10.0f);
-	m_title = std::make_shared<Text>(GridPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Bottom), mainTitleTextFormat, L"Quickplay");
+	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, Localization::getInstance().getWString(L"ui.common.back"), 10.0f);
+	m_title = std::make_shared<Text>(GridPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Bottom), mainTitleTextFormat, Localization::getInstance().getWString(L"ui.quickplay.title"));
 	m_title->setTranslation(screenSize.x / 2, 200);
 
 	m_group = std::make_shared<UIGroup>();
@@ -40,10 +60,18 @@ QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 	m_modeOptiongroup->setTranslation(0, -100.f);
 	m_group->addChild(m_modeOptiongroup);
 
-	m_modeOption_4ffa = std::make_shared<GameModeOption>(L"listIcon.svg", L"Brawl", L"4 Player Free For All");
-	m_modeOption_8ffa = std::make_shared<GameModeOption>(L"listIcon.svg", L"Mayhem", L"8 Player Free For All");
-	m_modeOption_2tms = std::make_shared<GameModeOption>(L"listIcon.svg", L"Armageddon", L"4v4 Teams");
-	m_modeOption_4tms = std::make_shared<GameModeOption>(L"listIcon.svg", L"War", L"2v2v2v2 Teams");
+	m_modeOption_4ffa = std::make_shared<GameModeOption>(L"listIcon.svg", 
+		Localization::getInstance().getWString(L"ui.quickplay.game_modes.brawl.title"),
+		Localization::getInstance().getWString(L"ui.quickplay.game_modes.brawl.description"));
+	m_modeOption_8ffa = std::make_shared<GameModeOption>(L"listIcon.svg", 
+		Localization::getInstance().getWString(L"ui.quickplay.game_modes.mayhem.title"),
+		Localization::getInstance().getWString(L"ui.quickplay.game_modes.mayhem.description"));
+	m_modeOption_2tms = std::make_shared<GameModeOption>(L"listIcon.svg", 
+		Localization::getInstance().getWString(L"ui.quickplay.game_modes.armageddon.title"),
+		Localization::getInstance().getWString(L"ui.quickplay.game_modes.armageddon.description"));
+	m_modeOption_4tms = std::make_shared<GameModeOption>(L"listIcon.svg", 
+		Localization::getInstance().getWString(L"ui.quickplay.game_modes.war.title"),
+		Localization::getInstance().getWString(L"ui.quickplay.game_modes.war.description"));
 	m_modeOptiongroup->addChild(m_modeOption_4ffa);
 	m_modeOptiongroup->addChild(m_modeOption_8ffa);
 	m_modeOptiongroup->addChild(m_modeOption_2tms);
@@ -77,7 +105,7 @@ QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 	{ // matchmake button
 		float2 pos(0, 0);
 		float2 size(250, 40);
-		std::shared_ptr<Button> shape = std::make_shared<Button>(GridPosition(pos, size), buttonTextFormat, L"Find Match");
+		std::shared_ptr<Button> shape = std::make_shared<Button>(GridPosition(pos, size), buttonTextFormat, Localization::getInstance().getWString(L"ui.quickplay.find_match"));
 		shape->setTranslation(0, 100);
 		m_group->addChild(shape);
 		m_button_matchmake = shape;
@@ -89,11 +117,13 @@ QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 		shape->setTranslation(125 + 20, 100);
 		m_group->addChild(shape);
 		m_checkbox_autoRequeue = shape;
+		I_Matchmaking& matchmaker = Network::getInstance()->getLobbyManager().getMatchmaker();
+		m_checkbox_autoRequeue->setCheckedStatus(matchmaker.getAutoRequeue());
 	}
 	{ // auto requeue text
 		float2 pos(0, 0);
 		float2 size(200, 30);
-		std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), descriptiveTextFormat, L"Auto Requeue");
+		std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), descriptiveTextFormat, Localization::getInstance().getWString(L"ui.quickplay.auto_requeue"));
 		shape->setTranslation(125 + 20 + 30 + 20, 100);
 		m_group->addChild(shape);
 	}
@@ -135,15 +165,18 @@ void QuickplayUIState::init()
 
 void QuickplayUIState::destruct()
 {
+	I_Matchmaking& matchmaker = Network::getInstance()->getLobbyManager().getMatchmaker();
+	if (matchmaker.getMatchmakingState() != MatchmakingState::Idle)
+		matchmaker.stopMatchmaking();
 }
 
 void QuickplayUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
-	if (Network::getInstance()->getLobbyManager().isConnectedToLobby())
-	{
-		push<LobbyUIState>();
-	}
+
+	LobbyManager& lobbyMan = Network::getInstance()->getLobbyManager();
+	I_Matchmaking& matchmaker = lobbyMan.getMatchmaker();
+
 	// Back button
 	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
 		m_backButton->setGamepadDown(true);
@@ -153,74 +186,91 @@ void QuickplayUIState::update(double dt)
 		pop_one(false);
 	}
 
-	bool matchmakingStateUpdated = false; // if m_inMatchmaking != Network::getInstance()->m_inMatchmaking
+	if (Network::getInstance()->getLobbyManager().isReadyToDisplayLobby()) {
+		push<LobbyV2UIState>();
+	}
+
+	const bool inMatchmaking = matchmaker.getMatchmakingState() != MatchmakingState::Idle;
+	bool matchmakingStateUpdated = m_inMatchmaking != inMatchmaking;
 	if (matchmakingStateUpdated) {
-		//m_inMatchmaking = Network::getInstance()->m_inMatchmaking;
+		m_inMatchmaking = inMatchmaking;
 
 		m_searchingSection->setVisibility(m_inMatchmaking);
 		if (m_inMatchmaking) {
-			m_button_matchmake->setText(L"Stop Searching");
+			m_button_matchmake->setText(Localization::getInstance().getWString(L"ui.quickplay.stop_searching"));
 			m_searchAnimtimer = 0.f; // reset anim
 		}
 		else {
-			m_button_matchmake->setText(L"Find Match");
+			m_button_matchmake->setText(Localization::getInstance().getWString(L"ui.quickplay.find_match"));
 		}
 	}
 	if (m_inMatchmaking) {
-		std::wstring text = L"Seaching For Match\n";
-		text += L"(Expected Queue Time: ";
-		//int expectedQueueTime = (int)Network::getInstance()->m_matchmakingInfo.expectedQueueTime;
-		int expectedQueueTime = 0;
-		text += std::to_wstring(expectedQueueTime);
-		text += L" s)\n";
-		//int timeInQueue = (int)Network::getInstance()->m_matchmakingInfo.timeInQueue;
-		int timeInQueue = 0;
-		text += L"Time: " + std::to_wstring(timeInQueue) + L" s";
+		/* TODO refactor text to use localization */
+		//std::wstring text = Localization::getInstance().getWString(L"ui.quickplay.searching") + L"\n";
+		//text += L"(" + Localization::getInstance().getWString(L"ui.quickplay.expected_time") + L" ";
+		////int expectedQueueTime = (int)Network::getInstance()->m_matchmakingInfo.expectedQueueTime;
+		//int expectedQueueTime = 0;
+		//text += std::to_wstring(expectedQueueTime);
+		//text += L" " + Localization::getInstance().getWString(L"ui.quickplay.seconds") + L")\n";
+		////int timeInQueue = (int)Network::getInstance()->m_matchmakingInfo.timeInQueue;
+		//int timeInQueue = 0;
+		//text += Localization::getInstance().getWString(L"ui.quickplay.time") + L" " + std::to_wstring(timeInQueue) + L" " + Localization::getInstance().getWString(L"ui.quickplay.seconds");
+		std::wstring text = str2wstr(matchmaker.getMatchmakingFeedback());
+		text += L"\n";
+		int duration = (int)floor(matchmaker.getMatchmakingDuration());
+		text += L"Time in Matchmaking: " + str2wstr(toReadableTime(duration));
 		m_searching_text->setText(text);
 	}
 
 
 	m_modeOption_4ffa->updateInteraction(dt);
 	if (m_modeOption_4ffa->checkMouseClick()) {
-		m_modeOption_4ffa->toggleLocked();
+		if (!m_inMatchmaking)
+			m_modeOption_4ffa->toggleLocked();
 	}
 
 	m_modeOption_8ffa->updateInteraction(dt);
 	if (m_modeOption_8ffa->checkMouseClick()) {
-		m_modeOption_8ffa->toggleLocked();
+		if (!m_inMatchmaking)
+			m_modeOption_8ffa->toggleLocked();
 	}
 
 	m_modeOption_2tms->updateInteraction(dt);
 	if (m_modeOption_2tms->checkMouseClick()) {
-		m_modeOption_2tms->toggleLocked();
+		if (!m_inMatchmaking)
+			m_modeOption_2tms->toggleLocked();
 	}
 
 	m_modeOption_4tms->updateInteraction(dt);
 	if (m_modeOption_4tms->checkMouseClick()) {
-		m_modeOption_4tms->toggleLocked();
+		if (!m_inMatchmaking)
+			m_modeOption_4tms->toggleLocked();
 	}
-
 
 	if (m_button_matchmake->checkMouseClick()) {
-		if (!m_inMatchmaking) {
-			// request to join matchmaking
-			MatchmakingSearchInfo info;
-			info.searchFlags[(uint8_t)MatchmakeGamemodeType::FFA4P] = !m_modeOption_4ffa->isLocked();
-			info.searchFlags[(uint8_t)MatchmakeGamemodeType::FFA8P] = !m_modeOption_8ffa->isLocked();
-			info.searchFlags[(uint8_t)MatchmakeGamemodeType::Teams2] = !m_modeOption_2tms->isLocked();
-			info.searchFlags[(uint8_t)MatchmakeGamemodeType::Teams4] = !m_modeOption_4tms->isLocked();
-			//Network::getInstance()->joinMatchmaking(info);
+		if (matchmaker.getMatchmakingState() == MatchmakingState::Idle) {
+			const bool allGamemodesInactive = m_modeOption_4ffa->isLocked() && m_modeOption_8ffa->isLocked() && m_modeOption_2tms->isLocked() && m_modeOption_4tms->isLocked();
+			if (!allGamemodesInactive) {
+				MatchmakingFilterSettings filterSettings;
+				filterSettings.m_gamemodeFilter.set((size_t)GameModeType::FFA4P, !m_modeOption_4ffa->isLocked());
+				filterSettings.m_gamemodeFilter.set((size_t)GameModeType::FFA8P, !m_modeOption_8ffa->isLocked());
+				filterSettings.m_gamemodeFilter.set((size_t)GameModeType::Teams2, !m_modeOption_2tms->isLocked());
+				filterSettings.m_gamemodeFilter.set((size_t)GameModeType::Teams4, !m_modeOption_4tms->isLocked());
+				matchmaker.setFilterSettings(filterSettings);
+				matchmaker.startMatchmaking();
+			}
+			else {
+				LOG_WARNING("No gamemode selected!"); // TODO hint player that no gamemode is selected
+			}
 		}
-		else {
-			// request to leave matchmaking
-			//Network::getInstance()->leaveMatchmaking();
-		}
+		else
+			matchmaker.stopMatchmaking();
 	}
 	if (m_checkbox_autoRequeue->checkIfMouseChecked()) {
-
+		matchmaker.setAutoRequeue(true);
 	}
 	if (m_checkbox_autoRequeue->checkIfMouseUnchecked()) {
-
+		matchmaker.setAutoRequeue(false);
 	}
 
 	m_searchAnimtimer += (float)dt;

@@ -150,7 +150,7 @@ void DrillRocket::updateMovement(double dt)
 	if (isHost())
 	{
 		float3 curPosition = getPosition();
-		curPosition += getForward() * m_currentSpeed * dt;
+		curPosition += getForward() * m_currentSpeed * (float)dt;
 		setPosition(curPosition);
 	}
 }
@@ -161,7 +161,7 @@ void DrillRocket::updateChargeUp(double dt)
 	{
 		if (m_currentChargeUpTime < m_chargUpTime)
 		{
-			m_currentChargeUpTime += dt;
+			m_currentChargeUpTime += (float)dt;
 		}
 		Clamp<float>(m_currentChargeUpTime, 0.0f, m_chargUpTime);
 

@@ -16,6 +16,7 @@
 #include "SettingsUIState.h"
 #include "StartUIState.h"
 #include "LobbyUIState.h"
+#include "LobbyV2UIState.h"
 #include "LobbyListUIState.h"
 #include "CreditsUIState.h"
 #include "ControlsUIState.h"

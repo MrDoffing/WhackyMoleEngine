@@ -75,7 +75,7 @@ public:
 
 	void setButtonOutlineThickness(float thickness = 1.f);
 	void setGamepadDown(bool gpDown);
-	void setGamepadHover(bool gpHover);
+	void setHover(bool gpHover);
 
 	std::wstring getText() const;
 	AbsolutePosition getPosition();

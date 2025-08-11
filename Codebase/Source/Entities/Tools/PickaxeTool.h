@@ -10,8 +10,7 @@ private:
 		Idle,
 		Digging,
 		Throwing_Begin,
-		Throwing_Active,
-		Throwing_End,
+		Throwing_Active
 	};
 	enum class AnimationId {
 		Idle,
@@ -30,6 +29,9 @@ private:
 	float m_hitThresholdForAnimation = 10.f / 60.f; // hit is on 10:th frame. Animation is 60 hz.
 
 	InstanceID m_throwedPickaxe = INSTANCE_ID_NULL;
+
+	const float THROWED_PICKAXE_COOLDOWN = 1.f; // Time until player can throw pickaxe again
+	float m_throwedCooldownTimer = 0.f;
 
 private:
 	AnimationId getAnimationIdFromState(State state) const;
@@ -50,6 +52,6 @@ public:
 	/* ------------------------------ */
 
 	void onInitilization() override;
-
+	static float4x4 getDrawTransform(DrawableAnimation& player);
 	PickaxeTool();
 };

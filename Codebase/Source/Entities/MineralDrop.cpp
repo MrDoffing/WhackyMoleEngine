@@ -12,6 +12,17 @@ void MineralDrop::init(const InitParams& params)
 	float scale = Map((float)params.minerals, MINERAL_SCALE_RANGE.x, MINERAL_SCALE_RANGE.y, SCALE_RANGE.x, SCALE_RANGE.y);
 	scale = Clamp<float>(scale, SCALE_RANGE.x, SCALE_RANGE.y);
 	Transformation::rescale(scale);
+	m_sound_idle.setPosition(getPosition());
+	m_sound_idle.play();
+
+	m_particlesIdle = getScene()->createGameObject<ParticleSystem>();
+	// update sparkle effect
+	if (m_particlesIdle.get()) {
+		m_particlesIdle->loadPreset("bagSparkle");
+		m_particlesIdle->setPosition(getPosition());
+		m_particlesIdle->setRotation(getRotation());
+		m_particlesIdle->setScale(getScale());
+	}
 
 	if (isHost()) {
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Init, NetworkMessageDestination::Clients);
@@ -30,6 +41,7 @@ MineralDrop::MineralDrop() : GameObject(Identifier::GetClassID<MineralDrop>(), P
 	//setMass(10.0f);
 
 	m_sound_pickup.setSound("bagPickup");
+	m_sound_idle.setSound("bagIdle");
 }
 
 void MineralDrop::_draw(const float4x4& matrix)
@@ -43,6 +55,8 @@ void MineralDrop::_update(double dt)
 		return;
 	Scene& scene = *getScene();
 
+	updateAnimation(dt);
+
 	if (isHost()) {
 		// Check if player is close enough to pick up the mineral drop
 		const auto& playerStates = *scene.getGameObjects<PlayerState>();
@@ -55,8 +69,10 @@ void MineralDrop::_update(double dt)
 				if (player.isAlive() && distance < PICKUP_RANGE)
 				{
 					// Player is close enough to pick up the mineral drop
-					player.giveBagScore(m_minerals);
-					playPickupSound();
+					player.giveBagScore((int)m_minerals);
+					if (Network::getInstance()->getClientId() == player.getClientId()) // is local player
+						playPickupSound();
+					m_sound_idle.stop();
 					markForDeletion();
 				}
 			}
@@ -84,9 +100,35 @@ DirectX::BoundingBox MineralDrop::getLocalBoundingBox() const
 	return m_mesh.getLocalBoundingBox();
 }
 
+void MineralDrop::onDestruction()
+{
+	if (m_particlesIdle.get()) {
+		m_particlesIdle->setEmitingState(false);
+		m_particlesIdle->markForDeletion();
+	}
+
+	m_sound_idle.stop();
+}
+
 size_t MineralDrop::getMineralCount()
 {
 	return m_minerals;
+}
+
+void MineralDrop::updateAnimation(double dt)
+{
+	const float rotationSpeed = 1.0f;
+	const float hoverSpeed = 1.0f;
+	const float maxOffset = 0.05f;
+
+	static float currentSin = 0.0f;
+	currentSin += (float)dt * hoverSpeed;
+	float3 hoverOffset = float3(0.f, sinf(currentSin), 0.f) * maxOffset;
+
+	m_mesh.rotateByAxis(float3(0, 1, 0), (float)dt * rotationSpeed);
+	m_mesh.setPosition(hoverOffset);
+	if (m_particlesIdle)
+		m_particlesIdle->setPosition(getPosition() + hoverOffset + float3(0.f, 0.2f, 0.f));
 }
 
 void MineralDrop::playPickupSound()

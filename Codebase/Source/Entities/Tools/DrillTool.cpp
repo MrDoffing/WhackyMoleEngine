@@ -2,10 +2,32 @@
 #include "DrillTool.h"
 #include "Scene.h"
 #include "Controls.h"
+#include "Localization.h"
 
 void DrillTool::_draw(const float4x4& matrix)
 {
-	m_animation.draw(matrix);
+	//m_animation.draw(matrix);
+
+	// DEBUG drill placement
+	//static float3 toolOffset = float3(0.f, 0.21f, -0.01f);
+	//static float rotX = -1.66f;
+	//if (ImGui::Begin("Drill Tool")) {
+	//	ImGui::DragFloat3("Offset", &toolOffset.x, 0.01f);
+	//	ImGui::DragFloat("RotX", &rotX, 0.01f);
+	//}
+	//ImGui::End();
+	auto toolMatrix = getDrawTransform(getScene()->getPlayer().getAnimatedCharacter());
+	Graphics::getInstance()->debugDraw_model("drill.fbx", toolMatrix, float3::One);
+}
+
+float4x4 DrillTool::getDrawTransform(DrawableAnimation& player)
+{
+	const float3 toolOffset = float3(0.f, 0.21f, -0.01f);
+	const float rotX = -1.66f;
+	float4x4 boneMatrix = player.getBoneMatrix(32);
+	float4x4 toolMatrix = float4x4::CreateScale(0.02f) * float4x4::CreateRotationX(rotX) * float4x4::CreateTranslation(toolOffset) * boneMatrix;
+
+	return toolMatrix;
 }
 
 void DrillTool::_update(double dt)
@@ -37,10 +59,11 @@ void DrillTool::_update(double dt)
 	case State::DrillBegin:
 
 		if (!m_animation.isOngoing()) { // if animation done
-			
+
 			setState(State::Digging);
 			m_drillWindDown.stop();
 			m_drillActive.play();
+			getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::Pose, 1.f, RightArmAnimMode::Freeze);
 		}
 		break;
 	case State::DrillEnd:
@@ -49,6 +72,7 @@ void DrillTool::_update(double dt)
 			setState(State::Idle);
 			setAnimation(AnimationId::Idle);
 			//m_drillIdle.play();
+			getScene()->getPlayer().resetDigAnim();
 		}
 		break;
 	case State::Digging:
@@ -129,6 +153,8 @@ void DrillTool::onUnequipped()
 	m_drillActive.stop();
 	m_drillWindUp.stop();
 	m_drillWindDown.stop();
+
+	getScene()->getPlayer().resetDigAnim();
 }
 
 bool DrillTool::isActive() const
@@ -163,12 +189,12 @@ void DrillTool::onInitilization()
 	// update loadout quick view with info
 	SupplyLoadoutQuickViewEvent event;
 	event.toolType = SupplyLoadoutQuickViewEvent::MeleeTool;
-	event.toolName = L"Drill";
+	event.toolName = Localization::getWString(L"ui.tools.drill");
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
 		L"pickaxe.svg",
-			L"Excavate",
+			Localization::getWString(L"ui.tools.controls.drill.excavate"),
 			(int)Controls::ControlFunction::PRIMARY,
-			L"Close-range melee weapon."
+			Localization::getWString(L"ui.tools.controls.drill.excavate_desc")
 	});
 	event.dispatch();
 }

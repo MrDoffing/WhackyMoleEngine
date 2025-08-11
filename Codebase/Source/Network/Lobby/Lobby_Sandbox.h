@@ -1,41 +1,62 @@
 #pragma once
-#include "I_Lobby.h"
+#include "I_LobbyMatch.h"
 #include "LobbyCommon.h"
+#include "EventListener.h"
 
-class Lobby_Sandbox : public I_Lobby
+class Lobby_Sandbox : public I_LobbyMatch, EventListener
 {
 private:
 	bool m_lobbyCreated = false;
-	std::vector<LobbyPlayerInfo> m_lobbyPlayers;
-	std::vector<LobbyPlayerInfo> m_botPlayers;
+
+	LobbyBasic m_lobby;
 
 	LobbyCreationInfo m_activeLobbyCreationInfo;
-	LobbySettings m_lobbySettings;
+
+	LobbyState m_lobbyState = LobbyState::Setup;
+
+	const float m_countdownDuration = 4.f;
+	float m_countdownTimer = m_countdownDuration;
+
+private:
+	void clear();
+
+	void startMatch();
+
+	void fixPlayerTeams();
+
+	void onEvent(const Event* e) override;
 
 public:
 	std::string getLobbyName() const override;
 	LobbyState getLobbyState() const override;
 	const LobbySettings& getLobbySettings() const override;
-	void setLobbySettings(const LobbySettings& settings) override;
+	bool isSettingsLocked() const override;
+	bool isCountdownActive() const override;
+	size_t getCountdown() const override;
 
 	CSteamID getLobbyOwner() const override;
 	bool isLobbyOwner() const override;
 	bool isInLobby() const override;
 	std::vector<LobbyPlayerInfo> getLobbyPlayers() const override;
 	LobbyPlayerInfo* getLobbyPlayer(CSteamID steamId) override;
+	std::vector<LobbyTeamInfo> getLobbyTeams() const override;
 
 	void createLobby(const LobbyCreationInfo& lobbyCreationInfo) override;
 	void joinLobby(CLobbyID lobbyId) override {}
 	void leaveLobby() override;
 
-	void update(double dt) override {}
+	void update(double dt) override;
 
 	/* Public Lobby Messages */
 
-	void requestTeam(int teamIndex) override {}
-	void requestReadyState(bool readyState) override {}
-	void requestBot() override {}
+	void requestTimeLimit(size_t duration) override {}
+	void requestTeam(int teamIndex) override;
+	void requestColor(TeamVariables::ColorType color) override;
+	void requestReadyState(bool readyState) override;
+	void requestBot() override;
+	void requestSettings(const LobbySettings& settings) override;
 
 	/* --------------------- */
 
+	Lobby_Sandbox();
 };

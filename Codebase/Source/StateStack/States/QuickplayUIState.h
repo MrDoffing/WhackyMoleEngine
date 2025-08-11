@@ -58,10 +58,10 @@ public:
 	}
 
 	GameModeOption(std::wstring iconName, std::wstring title, std::wstring description) {
-		std::shared_ptr<TextFormat> sectionHeaderTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+		std::shared_ptr<TextFormat> sectionHeaderTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 		sectionHeaderTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 		sectionHeaderTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-		std::shared_ptr<TextFormat> smallDescriptiveTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.f);
+		std::shared_ptr<TextFormat> smallDescriptiveTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.f);
 		smallDescriptiveTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 		smallDescriptiveTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
@@ -161,7 +161,6 @@ private:
 	std::shared_ptr<Text> m_title;
 	std::shared_ptr<Button> m_backButton;
 
-
 	std::shared_ptr<UIGroup> m_group;
 
 	std::shared_ptr<UIGroup> m_modeOptiongroup;
@@ -184,6 +183,8 @@ private:
 	float searchAnimation(float x) {
 		return (1 - cos(x * DirectX::XM_PI)) * 0.5f;
 	}
+
+	static std::string toReadableTime(int seconds);
 
 public:
 	QuickplayUIState();

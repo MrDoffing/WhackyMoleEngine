@@ -19,7 +19,7 @@ NetworkState::~NetworkState()
 
 void NetworkState::init()
 {
-	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 	m_backButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textFormat, L"Back", 10.0f));
 
 	Graphics::getInstance()->getCamera(0).setPosition(float3(0, 0, -2.5f));

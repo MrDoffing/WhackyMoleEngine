@@ -2,7 +2,8 @@
 #include "BotPlayer.h"
 #include "Scene.h"
 #include "IOHandler.h"
-#include <numeric>
+#include "PickaxeTool.h"
+#include "ToolVisual.h"
 
 void BotPlayer::setBombThrowLocation(float3 position)
 {
@@ -42,6 +43,8 @@ void BotPlayer::evaluateOption(const GoalOption& option, std::list<GoalOption>& 
 
 void BotPlayer::_draw(const float4x4& matrix)
 {
+	ToolVisual::drawStatic(MeleeToolType::Pickaxe, m_animated_character, m_playerState->getData().teamColor);
+
 	Scene* scene = SceneItem::getScene();
 	UINT renderingSpace = DrawableAnimation::RenderingSpace::WorldSpace;
 	m_animated_character.setRenderingSpace(renderingSpace);
@@ -379,15 +382,16 @@ void BotPlayer::updateState(double dt)
 				}
 				else { // may deposit
 					DepositStation* station = static_cast<DepositStation*>(target);
+					// Check how many players is within range
+					int playersInRange = station->getNrOfPlayersInStationRange();
 					// handle deposit
-					if (getBagScore() > 0 && station->getActive()) {
+					if (getBagScore() > 0 && station->getActive() && playersInRange <= 1) {
 						isDepositing = true;
 						m_depositEffect.setTarget(station->getPosition() + float3(0, 0.2f, 0));
 						if (m_depositLogic.update(dt)) {
 							// store mineral
 							int count = 1;
-							if (m_playerState)
-								m_playerState->giveBankScore(count);
+							station->depositScore(count, m_clientId);
 						}
 					}
 					else {
@@ -437,7 +441,7 @@ void BotPlayer::updateState(double dt)
 					else {
 						Mineral* mineral = static_cast<Mineral*>(target);
 						// damage mineral and gain score
-						mineral->takeDamage(m_pickaxeDamageToMineral, getClientId());
+						mineral->takeDamage((float)m_pickaxeDamageToMineral, getClientId());
 
 						// use pickaxe
 						usePickaxe();
@@ -534,10 +538,15 @@ void BotPlayer::updateState(double dt)
 							digArea(intersectPos);
 						}
 						else {
-							// damage player
-							float3 knockback = targetPosition - getPosition();
-							knockback.Normalize();
-							playerObject->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe, knockback * m_pickaxeKnockBackStrength);
+							// Hit Chance
+							const float chanceToHit = (2.f / 3);
+							const bool hitTarget = RandomFloat() < chanceToHit;
+							if (hitTarget) {
+								// damage player
+								float3 knockback = targetPosition - getPosition();
+								knockback.Normalize();
+								playerObject->dealDamage(m_pickaxeDamage, getClientId(), NetShared::DamageType::Pickaxe, knockback * m_pickaxeKnockBackStrength);
+							}
 							// use pickaxe
 							usePickaxe();
 						}
@@ -929,7 +938,6 @@ void BotPlayer::setAnimation(NetShared::AnimationEvent::AnimationType anim, bool
 	if (m_animation != anim) {
 		m_animation = anim;
 		m_animated_character.setNextAnimation((int)anim, speed);
-		//std::cout << "set anim " << anim << std::endl; // DEBUG
 
 		m_syncAnimation.animationSpeed = speed;
 		m_syncAnimation.type = anim;
@@ -944,7 +952,10 @@ void BotPlayer::forceAnimation(NetShared::AnimationEvent::AnimationType anim, bo
 	if (m_animation != anim) {
 		m_animation = anim;
 		m_animated_character.setNextAnimation((int)anim, speed);
-		//std::cout << "set anim " << anim << std::endl;
+
+		m_syncAnimation.animationSpeed = speed;
+		m_syncAnimation.type = anim;
+		m_syncAnimation.playerId = m_clientId;
 	}
 	m_animated_character.setAnimationSpeed(speed);
 	m_animated_character.setLooping(looping);
@@ -1239,7 +1250,8 @@ void BotPlayer::onInitilization()
 		PlayerState::PlayerData data;
 		data.clientId = m_clientId;
 		data.name = m_playerInfo.m_name;
-		data.teamColor = m_playerInfo.m_teamColor;
+		data.teamIndex = m_playerInfo.m_teamIndex;
+		data.teamColor = TeamVariables::getTeamColor(m_playerInfo.m_playerColor).getRGB();
 		data.maxHealth = 100.f;
 		data.health = 100.f;
 		data.scoreBank = 0;
@@ -1277,11 +1289,12 @@ void BotPlayer::onInitilization()
 	const LobbyPlayerInfo* localPlayerInfo = Network::getInstance()->getLobbyManager().getLobby().getLobbyPlayer(Network::getInstance()->getSteamId());
 	bool isTeammate = false;
 	if (localPlayerInfo)
-		isTeammate = (m_playerState->getData().teamColor == localPlayerInfo->m_teamColor);
+		isTeammate = (m_playerState->getData().teamIndex == localPlayerInfo->m_teamIndex);
 	setTeammate(isTeammate);
 
 	// Sounds
 	m_takeDamageSound.setSound("takeDamage");
+	m_hitSound.setSound("moleHit");
 	m_deathSound.setSound("death");
 }
 
@@ -1482,7 +1495,7 @@ void BotPlayer::_update(double dt)
 	// Sync enemy
 	if (m_playerState) {
 		UpdateEnemyData data;
-		data.position = getHeadPosition();
+		data.position = getFeetPosition();
 		data.rotation = getRotation();
 		data.direction = float3(0, 0, 1);
 		data.animation = m_syncAnimation;
@@ -1556,6 +1569,8 @@ void BotPlayer::onHealthChanged(float previousHealth)
 		{
 			m_takeDamageSound.setPosition(getBodyPosition());
 			m_takeDamageSound.play();
+			m_hitSound.setPosition(getPosition());
+			m_hitSound.play();
 			setAnimation(NetShared::AnimationEvent::AnimationType::TakeDamage, false);
 			m_waitForAnimation = true;
 
@@ -1607,11 +1622,15 @@ void BotPlayer::onDeath()
 	}
 }
 
-void BotPlayer::onRespawn()
+void BotPlayer::onRespawn(float3 position)
 {
-	const std::vector<CaveCarver::StructurePoint>& points = getScene()->m_mc->getStructurePoints();
-	float3 randomPoint = points[rand() % (int)points.size()].pos;
-	setPosition(randomPoint);
+	setPosition(position);
+}
+
+void BotPlayer::onKnockback(float3 knockback)
+{
+	CharacterController::addForce(knockback);
+	m_knockbackFrictionTimer = m_knockbackNoFrictionTime;
 }
 
 BotPlayer::BotPlayer(const LobbyPlayerInfo& playerInfo, ClientID clientId) :
@@ -1621,7 +1640,7 @@ BotPlayer::BotPlayer(const LobbyPlayerInfo& playerInfo, ClientID clientId) :
 	m_clientId = clientId;
 	m_playerInfo = playerInfo;
 
-	m_animated_character.setColor(m_playerInfo.m_teamColor);
+	m_animated_character.setColor(TeamVariables::getTeamColor(m_playerInfo.m_playerColor).getRGB());
 	// Setup hitbox (used for sweeps when hitting with pickaxe)
 	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
 	physx::PxFilterData queryFilterData(0, FilterGroups::GROUP0, 0, 0);

@@ -226,3 +226,13 @@ static bool SphereCylinderIntersection(const float3& cylinderStart, const float3
 
 	return hit;
 }
+
+/*
+* Function smoothly interpolates value towards desired value overtime. Is framerate independent but requires delta time to operate.
+* Returns interpolated value for frame. Call once per frame.
+* interpolationCoefficient -> How fast it interpolates. Higher value is a faster interpolation. Dont go below zero.
+*/
+template<typename TYPE>
+TYPE SmoothInterpolate(const TYPE& currentValue, const TYPE& desiredValue, float interpolationCoefficient, double dt) {
+	return currentValue + (desiredValue - currentValue) * (1.f - (float)pow(pow(10.f, -interpolationCoefficient), dt));
+}

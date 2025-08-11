@@ -2,29 +2,17 @@
 #include "ControlsUIState.h"
 #include "Controls.h"
 #include "Network.h"
+#include "Localization.h"
 
 ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 {
-	std::wstring instructions = L"Use your Pickaxe and Bombs to destroy and collect minerals.\n\n"
-		L"To navigate the caves easier, your contractor has provided you with a grappling hook and a terrain scanner, as they strongly believe in efficiency.\n\n"
-		L"To keep your minerals safe, store them in one of the various carts placed out on the map. The other moles have short arms and will not be able to reach inside it.\n\n"
-		L"If you encounter another mole, try to take them out with your bombs to make them drop their minerals. You can also use your pickaxe up close.\n\n"
-		L"Keep a lookout for powerups. They can be found scattered across the level and contains some very useful upgrades.\n\n"
-		L"First mole to deposit enough minerals or the one with highest mineral count when the time runs out wins!\n";
+	std::wstring instructions = Localization::getWString(L"ui.controls.instructions");
 
 	// At the moment there is no easy way to translate enum to string, so currently we do not fetch the data from controller.
 	// Even if manually matched the current controlers to string, we would still have the problem later if we where to do keybinds, as there is alot of keys which would have to be manually matched.
 	// So for the MVP, we just have a string here.
 
-	m_actionsString = L"Move:\n"
-		L"Jump:\n"
-		L"Grapple:\n"
-		L"Use tool:\n"
-		L"Swap tool:\n"
-		L"Show tools:\n"
-		L"Scan:\n"
-		L"Pause:\n"
-		L"Scoreboard:\n";
+	m_actionsString = Localization::getWString(L"ui.controls.actions");
 
 	m_keyboardControls = L"[W][A][S][D]\n"
 		L"[Space]\n"
@@ -67,24 +55,24 @@ ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 		L"[X]\n";
 
 	// UI
-	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	m_howToPlayTitle = std::make_unique<Text>(GridPosition(GRID_X::X1, GRID_Y::YMIN, 300.0f, 30.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"How to play");
-	m_controlsTitle = std::make_unique<Text>(GridPosition(GRID_X::X19, GRID_Y::YMIN, 300.0f, 30.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Controls");
-	m_iconsTitle = std::make_unique<Text>(GridPosition(GRID_X::X19, GRID_Y::Y16, 300.0f, 30.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, L"Scanner Icons");
+	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	m_howToPlayTitle = std::make_unique<Text>(GridPosition(GRID_X::X1, GRID_Y::YMIN, 300.0f, 30.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, Localization::getWString(L"ui.controls.how_to_play"));
+	m_controlsTitle = std::make_unique<Text>(GridPosition(GRID_X::X19, GRID_Y::YMIN, 300.0f, 30.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, Localization::getWString(L"ui.controls.controls"));
+	m_iconsTitle = std::make_unique<Text>(GridPosition(GRID_X::X19, GRID_Y::Y16, 300.0f, 30.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, Localization::getWString(L"ui.controls.scanner_icons"));
 
-	std::shared_ptr<TextFormat> dropDowTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 16.0f);
+	std::shared_ptr<TextFormat> dropDowTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 16.0f);
 	dropDowTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-	m_presetSelector = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X19, GRID_Y::Y12, 200.0f, 30.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDowTextFormat, L"", L"Keyboard", 175.0f);
-	m_presetSelector->addDropDownOption(L"Xbox Controller", dropDowTextFormat);
-	m_presetSelector->addDropDownOption(L"Playstation Controller", dropDowTextFormat);
-	m_presetSelector->addDropDownOption(L"Nintendo Controller", dropDowTextFormat);
+	m_presetSelector = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X19, GRID_Y::Y12, 200.0f, 30.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDowTextFormat, L"", Localization::getWString(L"ui.controls.keyboard"), 175.0f);
+	m_presetSelector->addDropDownOption(Localization::getWString(L"ui.controls.xbox_controller"), dropDowTextFormat);
+	m_presetSelector->addDropDownOption(Localization::getWString(L"ui.controls.playstation_controller"), dropDowTextFormat);
+	m_presetSelector->addDropDownOption(Localization::getWString(L"ui.controls.nintendo_controller"), dropDowTextFormat);
 
 	m_presetSelector->changeOptionColor(Color(0x0eaf9b, 1), Color(0x0b8a8f, 1), Color(0x0b8a8f, 1));
 	m_presetSelector->changeSelectedColor(Color(0x0eaf9b, 1), Color(0x0b8a8f, 1), Color(0x0b8a8f, 1));
 
-	std::shared_ptr<TextFormat> mainTextFormatLeading = std::make_shared<TextFormat>(L"sofija.regular", 18.0f);
-	std::shared_ptr<TextFormat> controllerTextFormatLeading = std::make_shared<TextFormat>(L"sofija.regular", 18.0f);
-	std::shared_ptr<TextFormat> controllerTextFormatTrailing = std::make_shared<TextFormat>(L"sofija.regular", 18.0f);
+	std::shared_ptr<TextFormat> mainTextFormatLeading = std::make_shared<TextFormat>(UIFonts::GameUI::General, 18.0f);
+	std::shared_ptr<TextFormat> controllerTextFormatLeading = std::make_shared<TextFormat>(UIFonts::GameUI::General, 18.0f);
+	std::shared_ptr<TextFormat> controllerTextFormatTrailing = std::make_shared<TextFormat>(UIFonts::GameUI::General, 18.0f);
 
 	mainTextFormatLeading->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	mainTextFormatLeading->setFontWeight(DWRITE_FONT_WEIGHT_MEDIUM);
@@ -97,12 +85,14 @@ ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 	m_controls = std::make_unique<Text>(GridPosition(GRID_X::XMAX, GRID_Y::Y12, 100.0f, 500.0f, GRID_POSITION_TYPE::CENTER), controllerTextFormatLeading, m_keyboardControls);
 	m_actions = std::make_unique<Text>(GridPosition(GRID_X::X15, GRID_Y::Y12, 160.0f, 500.0f, GRID_POSITION_TYPE::CENTER), controllerTextFormatTrailing, m_actionsString);
 
-	m_deposit = std::make_unique<Text>(GridPosition(GRID_X::X19, GRID_Y::Y18, 140.0f, 50.0f, GRID_POSITION_TYPE::CENTER), controllerTextFormatLeading, L"Deposit Station");
-	m_hotspot = std::make_unique<Text>(GridPosition(GRID_X::X19, GRID_Y::YMAX, 140.0f, 50.0f, GRID_POSITION_TYPE::CENTER), controllerTextFormatLeading, L"Mineral Hotspot");
+	m_deposit = std::make_unique<Text>(GridPosition(GRID_X::X19, GRID_Y::Y18, 140.0f, 50.0f, GRID_POSITION_TYPE::CENTER), controllerTextFormatLeading, Localization::getWString(L"ui.controls.deposit_station"));
+	m_hotspot = std::make_unique<Text>(GridPosition(GRID_X::X19, GRID_Y::YMAX, 140.0f, 50.0f, GRID_POSITION_TYPE::CENTER), controllerTextFormatLeading, Localization::getWString(L"ui.controls.mineral_hotspot"));
 	m_deposit->setTranslation(20, 20);
 	m_hotspot->setTranslation(20, 20);
-	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"BACK", 10.0f);
+  
+	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	m_backButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, Localization::getWString(L"ui.common.back"), 10.0f);
+	m_tutorialButton = std::make_unique<Button>(GridPosition(GRID_X::X8, GRID_Y::Y1, 250.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, Localization::getWString(L"ui.tutorial.play_tutorial"), 10.0f);
 
 	m_backgroundBoxInfo = std::make_unique<PlainSquare>(GridPosition(GRID_X::X1, GRID_Y::Y11, 500.0f, 600.0f, GRID_POSITION_TYPE::CENTER));
 	m_backgroundBoxInfo->setColor(0x374e4a);
@@ -147,28 +137,31 @@ void ControlsUIState::update(double dt)
 		m_backButton->setGamepadDown(true);
 	CommonMenuFoundation::update(dt);
 	if (m_backButton->checkMouseClick()
-		|| GP::getInstance()->gamePadReleased(GamePadButton::B)
-		|| Network::getInstance()->getGameConnectionType() == GameConnectionType::Offline)
+		|| GP::getInstance()->gamePadReleased(GamePadButton::B))
 	{
 		m_backButton->setGamepadDown(false);
 		pop_one(false);
 	}
 
+	m_tutorialButton->setVisibility(!Network::getInstance()->getLobbyManager().isConnectedToMatchLobby());
+	if (m_tutorialButton->checkMouseClick())
+		Network::getInstance()->getLobbyManager().createLobby_Tutorial();
+
 	if (m_presetSelector->checkMouseClick())
 	{
-		if (m_presetSelector->getSelectedTextOption() == L"Keyboard")
+		if (m_presetSelector->getSelectedTextOption() == Localization::getWString(L"ui.controls.keyboard"))
 		{
 			m_controls->setText(m_keyboardControls);
 		}
-		else if (m_presetSelector->getSelectedTextOption() == L"Xbox Controller")
+		else if (m_presetSelector->getSelectedTextOption() == Localization::getWString(L"ui.controls.xbox_controller"))
 		{
 			m_controls->setText(m_xboxController);
 		}
-		else if (m_presetSelector->getSelectedTextOption() == L"Playstation Controller")
+		else if (m_presetSelector->getSelectedTextOption() == Localization::getWString(L"ui.controls.playstation_controller"))
 		{
 			m_controls->setText(m_playstationController);
 		}
-		else if (m_presetSelector->getSelectedTextOption() == L"Nintendo Controller")
+		else if (m_presetSelector->getSelectedTextOption() == Localization::getWString(L"ui.controls.nintendo_controller"))
 		{
 			m_controls->setText(m_nintendoController);
 		}
@@ -194,6 +187,7 @@ void ControlsUIState::drawUI()
 	m_iconsTitle->render();
 	m_howToPlay->render();
 	m_backButton->render();
+	m_tutorialButton->render();
 	m_controls->render();
 	m_actions->render();
 	m_deposit->render();
@@ -213,7 +207,7 @@ void ControlsUIState::play()
 	//Change deafult to Xbox controller if using gamepad
 	if (Controls::usingGamePad())
 	{
-		m_presetSelector->setSelectedOption(L"Xbox Controller");
+		m_presetSelector->setSelectedOption(Localization::getWString(L"ui.controls.xbox_controller"));
 		m_controls->setText(m_xboxController);
 	}
 }

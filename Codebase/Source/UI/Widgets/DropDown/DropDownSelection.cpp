@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "DropDownSelection.h"
 #include "GamePadHandler.h"
+#include "DropDownSelection.h"
 
 DropDownSelection::DropDownSelection(GridPosition position, std::shared_ptr<TextFormat> descriptiveFormat, std::shared_ptr<TextFormat> dropDownFormat, std::wstring description, std::wstring SelectedDropDown, float textDistanceToDropDown) noexcept
 {

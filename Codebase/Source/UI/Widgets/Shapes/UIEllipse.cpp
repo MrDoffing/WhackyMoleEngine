@@ -17,6 +17,18 @@ void UIEllipse::draw(const D2D1::Matrix3x2F& transform)
 	}
 }
 
+bool UIEllipse::checkMouseIntersection()
+{
+	if (!isVisible())
+		return false;
+	D2D1_RECT_F rect = getLocalRect();
+	float2 relativeMP = UIComponent::getRelativeMousePosition();
+	float2 radius((rect.right - rect.left) / 2, (rect.bottom - rect.top) / 2);
+	float2 pos((rect.right + rect.left) / 2, (rect.bottom + rect.top) / 2);
+	bool intersects = pow((relativeMP.x - pos.x) / radius.x, 2) + pow((relativeMP.y - pos.y) / radius.y, 2) < 1.f;
+	return intersects;
+}
+
 DynamicBrush& UIEllipse::getFillBrush()
 {
 	return m_brush_fill;

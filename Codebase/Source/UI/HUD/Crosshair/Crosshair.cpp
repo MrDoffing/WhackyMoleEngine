@@ -179,8 +179,8 @@ Crosshair::Crosshair() noexcept
 	this->m_linePadding = this->m_maxCircleSize * 0.5f;
 
 	this->m_currentCircleSize = this->m_maxCircleSize;
-	this->m_screenCenter.x = static_cast<float>(Graphics::getInstance()->getScreenSize().x) * 0.5f;
-	this->m_screenCenter.y = static_cast<float>(Graphics::getInstance()->getScreenSize().y) * 0.5f;
+	this->m_screenCenter.x = getAbsolutePositon().m_center.x;
+	this->m_screenCenter.y = getAbsolutePositon().m_center.y;
 
 	this->m_crosshairDot = D2D1::Ellipse(
 		this->m_screenCenter,
@@ -269,27 +269,27 @@ void Crosshair::scale()
 
 void Crosshair::update()
 {
-	this->m_screenCenter.x = static_cast<float>(Graphics::getInstance()->getScreenSize().x) * 0.5f;
-	this->m_screenCenter.y = static_cast<float>(Graphics::getInstance()->getScreenSize().y) * 0.5f;
+	//this->m_screenCenter.x = static_cast<float>(Graphics::getInstance()->getScreenSize().x) * 0.5f;
+	//this->m_screenCenter.y = static_cast<float>(Graphics::getInstance()->getScreenSize().y) * 0.5f;
 
 
-	this->m_crosshairDot = D2D1::Ellipse(
-		this->m_screenCenter,
-		this->m_dotSize,
-		this->m_dotSize
-	);
+	//this->m_crosshairDot = D2D1::Ellipse(
+	//	this->m_screenCenter,
+	//	this->m_dotSize,
+	//	this->m_dotSize
+	//);
 
-	this->m_crosshairCooldownCircle = D2D1::Ellipse(
-		this->m_screenCenter,
-		this->m_currentCircleSize,
-		this->m_currentCircleSize
-	);
+	//this->m_crosshairCooldownCircle = D2D1::Ellipse(
+	//	this->m_screenCenter,
+	//	this->m_currentCircleSize,
+	//	this->m_currentCircleSize
+	//);
 
-	this->m_crosshairCircle = D2D1::Ellipse(
-		this->m_screenCenter,
-		this->m_maxCircleSize,
-		this->m_maxCircleSize
-	);
+	//this->m_crosshairCircle = D2D1::Ellipse(
+	//	this->m_screenCenter,
+	//	this->m_maxCircleSize,
+	//	this->m_maxCircleSize
+	//);
 }
 
 void Crosshair::draw(const D2D1::Matrix3x2F& transform)

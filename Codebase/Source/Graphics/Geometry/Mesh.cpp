@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "Mesh.h"
+#include <span>
 
 Mesh::Mesh()
 {
@@ -9,27 +10,20 @@ Mesh::~Mesh()
 {
 }
 
+std::pair<float3, float3> getMinMax(const std::span<const Mesh::Vertex> vertices)
+{
+	const auto minmax_x = std::ranges::minmax(vertices, std::less{}, [](const Mesh::Vertex& v) {return v.position.x; });
+	const auto minmax_y = std::ranges::minmax(vertices, std::less{}, [](const Mesh::Vertex& v) {return v.position.y; });
+	const auto minmax_z = std::ranges::minmax(vertices, std::less{}, [](const Mesh::Vertex& v) {return v.position.z; });
+
+	const float3 pmin = { minmax_x.min.position.x, minmax_y.min.position.y, minmax_z.min.position.z };
+	const float3 pmax = { minmax_x.max.position.x, minmax_y.max.position.y, minmax_z.max.position.z };
+	return { pmin, pmax };
+}
+
 DirectX::BoundingBox Mesh::calcBoundingBox(const std::vector<Mesh::Vertex>& vertices)
 {
-	float3 pmin, pmax;
-	for (size_t i = 0; i < vertices.size(); i++)
-	{
-		if (i == 0)
-		{
-			pmin = vertices[i].position;
-			pmax = vertices[i].position;
-		}
-		else
-		{
-			pmin.x = min(pmin.x, vertices[i].position.x);
-			pmin.y = min(pmin.y, vertices[i].position.y);
-			pmin.z = min(pmin.z, vertices[i].position.z);
-
-			pmax.x = max(pmax.x, vertices[i].position.x);
-			pmax.y = max(pmax.y, vertices[i].position.y);
-			pmax.z = max(pmax.z, vertices[i].position.z);
-		}
-	}
+	auto [pmin, pmax] = getMinMax(vertices);
 	DirectX::BoundingBox bb;
 	DirectX::BoundingBox::CreateFromPoints(bb, pmin, pmax);
 	return bb;
@@ -51,13 +45,8 @@ void Mesh::fillOctree(Octree<Triangle>& octree, std::vector<Vertex>& vertices)
 		triangle.points[1] = vertices[idx + 1];
 		triangle.points[2] = vertices[idx + 2];
 		// calc bounding points
-		float3 pmin, pmax;
-		pmin.x = min(triangle.points[0].position.x, min(triangle.points[1].position.x, triangle.points[2].position.x));
-		pmin.y = min(triangle.points[0].position.y, min(triangle.points[1].position.y, triangle.points[2].position.y));
-		pmin.z = min(triangle.points[0].position.z, min(triangle.points[1].position.z, triangle.points[2].position.z));
-		pmax.x = max(triangle.points[0].position.x, max(triangle.points[1].position.x, triangle.points[2].position.x));
-		pmax.y = max(triangle.points[0].position.y, max(triangle.points[1].position.y, triangle.points[2].position.y));
-		pmax.z = max(triangle.points[0].position.z, max(triangle.points[1].position.z, triangle.points[2].position.z));
+		auto [pmin, pmax] = getMinMax(triangle.points);
+
 		// create bounding box
 		DirectX::BoundingBox bb;
 		DirectX::BoundingBox::CreateFromPoints(bb, pmin, pmax);
@@ -126,7 +115,7 @@ void Mesh::addVertex(const Mesh::Vertex& vert)
 
 void Mesh::setVertices(const std::vector<Vertex>& vertices)
 {
-	m_vertexBuffer.resize(vertices.size());
+	m_vertexBuffer.resize(vertices.size());	
 	memcpy(m_vertexBuffer.data(), vertices.data(), sizeof(Vertex) * vertices.size());
 }
 
@@ -189,16 +178,16 @@ bool Mesh::raycast(float3 rayPosition, float3 rayDirection, float& distance, flo
 	for (size_t i = 0; i < triangles.size(); i++)
 	{
 		float triangleRayDistance = 0;
-		if (DirectX::TriangleTests::Intersects(rayPosition, rayDirection, triangles[i]->points[0].position, triangles[i]->points[1].position, triangles[i]->points[2].position, triangleRayDistance)) 
+		if (DirectX::TriangleTests::Intersects(rayPosition, rayDirection, triangles[i]->points[0].position, triangles[i]->points[1].position, triangles[i]->points[2].position, triangleRayDistance))
 		{
-			if (triangleRayDistance < distance && (tmin == -1 || triangleRayDistance < tmin)) 
+			if (triangleRayDistance < distance && (tmin == -1 || triangleRayDistance < tmin))
 			{
 				tmin = triangleRayDistance;
 				triIdx = i;
 			}
 		}
 	}
-	if (tmin != -1) 
+	if (tmin != -1)
 	{
 		// hit
 		distance = tmin; // distance
@@ -206,7 +195,7 @@ bool Mesh::raycast(float3 rayPosition, float3 rayDirection, float& distance, flo
 		intersectionNormal = triangles[triIdx]->calcFlatNormal(); // normal
 		return true;
 	}
-	else 
+	else
 	{
 		// miss
 		return false;

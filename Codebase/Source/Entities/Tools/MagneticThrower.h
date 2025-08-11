@@ -1,5 +1,6 @@
 #pragma once
 #include "ExplosionTool.h"
+#include "SoundEntity.h"
 #include "CountDownTimer.h"
 
 class MagneticThrower : public ExplosionTool
@@ -8,6 +9,7 @@ private:
 	CooldownTimer m_throwCooldown{1.0};
 	InstanceID m_heldDynamiteInstanceID = INSTANCE_ID_NULL;
 	bool m_heldIgnited = false;
+	SoundEntity m_throwSound;
 public:
 	float3 calcThrowPos() const;
 	bool mayThrow() const;

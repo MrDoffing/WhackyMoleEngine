@@ -61,7 +61,7 @@ struct ColorCalcOutput
 };
 
 
-void pickColorOption(inout float3 color, in float3 otherColor, in int option)
+float3 pickColorOption(float3 color, float3 otherColor, int option)
 {
     //float angle = cb_global.test.x /*+ cb_global.time / 10*/;
     if (option == 1)
@@ -73,7 +73,11 @@ void pickColorOption(inout float3 color, in float3 otherColor, in int option)
     {
         // complement? prone to alien colors. dampen b seems to work. Though now we get black when it wanted just blue
         color = ComplementaryColor(otherColor); // 
+        float2 sv = RGBtoHSV(color).gb;
         color.b *= 0.3;
+        float3 hsv = RGBtoHSV(color);
+        hsv.gb = sv;
+        color = HSVtoRGB(hsv);
     }
     if (option == 3)
     {
@@ -117,18 +121,17 @@ void pickColorOption(inout float3 color, in float3 otherColor, in int option)
             color = color2;
     }
     
-    saturate(color);
+    return saturate(color);
 }
 
 ColorCalcOutput colorCalcRock(v2p ip)
 {
     float3 rockColor = float3(ip.color); // Base color for the rocks
-    float3 mossColor = float3(0.1f, 0.6f, 0.15f); // default color for the moss         
-    float3 mossColor2 = float3(0.5, 0.7f, 0.05f); // default color for the moss tip
+    float3 mossColor = float3(0.5f, 0.6f, 0.05f); // default color for the moss         
     // color experiments
-    pickColorOption(mossColor, rockColor, (int) cb_terrain.coloringSetting); // comment out or set option 0 to disable
-    mossColor *= clamp(ip.displacement.w, 0.5, 1);
-    mossColor2 = ComplementaryColor(mossColor, -0.1);       // set to close color
+    mossColor = pickColorOption(mossColor, rockColor, (int) cb_terrain.coloringSetting); // comment out or set option 0 to disable
+    mossColor *= clamp(ip.displacement.w, 0.5, 1); // make darker when trampled
+    float3 mossColor2 = ComplementaryColor(saturate(mossColor * 1.5), -0.1); // set to a close color
     
     float noiseScale = 3.f; // Scale of the noise
     float mossScale = 1.5f; // Scale of the moss patches
@@ -150,7 +153,7 @@ ColorCalcOutput colorCalcRock(v2p ip)
         fragPos -= ip.wNormal * layerDistance * mossStraightness * ip.layer; // bring to original. idea more oval shape
     }
     fragPos -= ip.displacement.xyz; // so that the "same" moss is moved.
-    float3 scaledPos = fragPos * noiseScale; 
+    float3 scaledPos = fragPos * noiseScale;
 
     const float layerInfluence = ip.layer / cb_terrain.maxLayers;
     float mossTexture = fbm(scaledPos * mossScale);
@@ -165,7 +168,7 @@ ColorCalcOutput colorCalcRock(v2p ip)
         const float fuzzScale = 26;
         float fuzz = smoothNoise(scaledPos * mossScale * fuzzScale);
         const float layerDropoff = 0.25f;
-        clip(fuzz -(0.5 + layerInfluence * layerDropoff));
+        clip(fuzz - (0.5 + layerInfluence * layerDropoff));
 
             // slightly larger patches of color
         fuzz = smoothNoise(scaledPos * mossScale * 3);
@@ -233,16 +236,19 @@ DeferredViews main(v2p ip)
     views.roughness = ip.roughness;
     views.metallicness = ip.metallicness;
     views.emission = float4(0, 0, 0, 1.f);
-    views.vposition = ip.vPos;    
+    views.vposition = ip.vPos;
     
     if (cb_terrain.detailSetting == 0.f)
     {
         return views;
-    }  
+    }
         
     ColorCalcOutput material = (ColorCalcOutput) 0;
-    const float comp[2] = { ip.voxelComponents[0] + ip.voxelComponents[1], 
-                            ip.voxelComponents[3] };
+    const float comp[2] =
+    {
+        ip.voxelComponents[0] + ip.voxelComponents[1],
+                            ip.voxelComponents[3]
+    };
     ip.drawMoss *= comp[0]; // scale with suitable components. This also makes sure no extra layers are present in other materials. IF we want extra layers in another material this might need change...
     if (comp[0])
         material = material.add(colorCalcRock(ip).mul(comp[0])); // Extra layer clipping is done here. Keep this first to save some work.
@@ -252,6 +258,6 @@ DeferredViews main(v2p ip)
     if (comp[1])
         material = material.add(colorCalcFoam(ip).mul(comp[1]));
     views.albedo = float4(material.albedo, 1.f);
-    views.roughness = material.roughness; 
+    views.roughness = material.roughness;
     return views;
-}                                      
+}

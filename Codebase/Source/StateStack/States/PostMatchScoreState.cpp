@@ -3,6 +3,7 @@
 #include "States.h"
 #include "GamePadHandler.h"
 #include "AnimationObject.h"
+#include "Localization.h"
 
 void PostMatchScoreState::initScoreboard(std::vector<ServerToClient::ScoreBoardEntry> entries, bool teams)
 {
@@ -15,18 +16,18 @@ void PostMatchScoreState::initScoreboard(std::vector<ServerToClient::ScoreBoardE
 		std::vector<TeamEntry> teamEntries;
 		for (const auto& playerEntry : entries)
 		{
-			int teamIdx = -1;
+			int teamEntryIdx = -1;
 			for (size_t iTeam = 0; iTeam < teamEntries.size(); iTeam++)
 			{
-				if (playerEntry.color == teamEntries[iTeam].color)
-					teamIdx = (int)iTeam;
+				if (playerEntry.teamIndex == teamEntries[iTeam].teamIndex)
+					teamEntryIdx = (int)iTeam;
 			}
-			if (teamIdx == -1) {
+			if (teamEntryIdx == -1) {
 				teamEntries.push_back(TeamEntry());
-				teamEntries.back().color = playerEntry.color;
-				teamIdx = (int)teamEntries.size() - 1;
+				teamEntries.back().teamIndex = playerEntry.teamIndex;
+				teamEntryIdx = (int)teamEntries.size() - 1;
 			}
-			TeamEntry& team = teamEntries[teamIdx];
+			TeamEntry& team = teamEntries[teamEntryIdx];
 			team.bankScore += playerEntry.bankedScore;
 			team.inventoryScore += playerEntry.inventoryScore;
 			team.kills += playerEntry.kills;
@@ -67,47 +68,49 @@ void PostMatchScoreState::initScoreboard(std::vector<ServerToClient::ScoreBoardE
 			std::vector<std::shared_ptr<AnimationObject>> animatedObjectsCopy = *animatedObjects;
 			for (size_t i = 0; i < animatedObjectsCopy.size(); i++) {
 				if (i < nrOfAnimationToColor)
-					animatedObjectsCopy[i]->getAnimation().setColor(entries[i].color);
+					animatedObjectsCopy[i]->getAnimation().setColor(getTeamColor(entries[i].teamIndex).getRGB());
 				else
 					animatedObjectsCopy[i]->detachFromParent();
 			}
 		}
 
 		sectionSize = float2(770.f + 20.f, ((int)teamEntries.size() + entries.size()) * (50.f + itemStep) - itemStep + ((int)teamEntries.size() - 1) * teamStep);
+		setupBackgroundPanel(sectionSize);
+		m_scoreboardPanelContent->setTranslation(-sectionSize.x / 2, -sectionSize.y / 2);
+		m_scoreboardPanel->addChild(m_scoreboardPanelContent);
 	}
 	else {
 		// sort scoreboard
 		qsort(entries.data(), entries.size(), sizeof(ServerToClient::ScoreBoardEntry), scoreboardEntryCompareFunction);
 
 		// set scoreboard entries
-		m_scoreboardPanelContent->clearChildren();
 		for (size_t i = 0; i < entries.size(); i++)
 		{
-			ServerToClient::ScoreBoardEntry entryInfo;
-			if (i < entries.size())
-				entryInfo = entries[i];
-			std::shared_ptr<UIGroup> entry = createPlayerEntry(entries[i]);
-			entry->setTranslation(0, (50.f + itemStep) * i);
-			m_scoreboardPanelContent->addChild(entry);
+			m_scoreboard->createPlayerEntry(
+				entries[i].playerName, 
+				getTeamColor(entries[i].teamIndex).m_color,
+				entries[i].loadout.m_explosionToolType, 
+				entries[i].loadout.m_movementToolType, 
+				entries[i].loadout.m_meleeToolType, 
+				entries[i].kills, entries[i].deaths, 
+				entries[i].inventoryScore, 
+				entries[i].bankedScore
+			);
 		}
 
 		// set colors on moles
 		const std::vector<std::shared_ptr<AnimationObject>>* animatedObjects = m_rootScene->getGameObjects<AnimationObject>();
 		if (animatedObjects) {
-			int nrOfAnimationToColor = min(entries.size(), (int)animatedObjects->size());
+			int nrOfAnimationToColor = (int)min(entries.size(), animatedObjects->size());
 			std::vector<std::shared_ptr<AnimationObject>> animatedObjectsCopy = *animatedObjects;
 			for (int i = 0; i < animatedObjectsCopy.size(); i++) {
 				if (i < nrOfAnimationToColor)
-					animatedObjectsCopy[i]->getAnimation().setColor(entries[i].color);
+					animatedObjectsCopy[i]->getAnimation().setColor(getTeamColor(entries[i].teamIndex).getRGB());
 				else
 					animatedObjectsCopy[i]->detachFromParent();
 			}
 		}
-		sectionSize = float2(770.f + 20.f, 50.f * MAX_PLAYERS_LOBBY + itemStep * (MAX_PLAYERS_LOBBY - 1));
 	}
-	setupBackgroundPanel(sectionSize);
-	m_scoreboardPanelContent->setTranslation(-sectionSize.x / 2, -sectionSize.y / 2);
-	m_scoreboardPanel->addChild(m_scoreboardPanelContent);
 }
 
 void PostMatchScoreState::setupBackgroundPanel(float2 size)
@@ -128,11 +131,11 @@ void PostMatchScoreState::setupBackgroundPanel(float2 size)
 			float width;
 		};
 		std::vector<HeaderInfo> headers = {
-			HeaderInfo{L"Name", 250},
-			HeaderInfo{L"Score", 90},
-			HeaderInfo{L"Inventory", 140},
-			HeaderInfo{L"Eliminations", 150},
-			HeaderInfo{L"Defeats", 140}
+			HeaderInfo{Localization::getInstance().getWString(L"ui.common.name"), 250},
+			HeaderInfo{Localization::getInstance().getWString(L"ui.post_match.scoreboard.score"), 90},
+			HeaderInfo{Localization::getInstance().getWString(L"ui.post_match.scoreboard.inventory"), 140},
+			HeaderInfo{Localization::getInstance().getWString(L"ui.post_match.scoreboard.eliminations"), 150},
+			HeaderInfo{Localization::getInstance().getWString(L"ui.post_match.scoreboard.defeats"), 140}
 		};
 		float headerXOffset = edgePadding + 10.f;
 		for (size_t i = 0; i < headers.size(); i++)
@@ -170,7 +173,7 @@ std::shared_ptr<UIGroup> PostMatchScoreState::createPlayerEntry(const ServerToCl
 		std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
 		shape->setSolidFillColor(Color(0xffffff, 0.15f));
 		if (isPlayer)
-			shape->setSolidFillColor(Color(scoreEntry.color, 0.5f));
+			shape->setSolidFillColor(Color(getTeamColor(scoreEntry.teamIndex).m_color, 0.5f));
 		shape->setRoundness(5.f);
 		group->addChild(shape);
 	}
@@ -203,15 +206,9 @@ std::shared_ptr<UIGroup> PostMatchScoreState::createTeamHeaderEntry(const TeamEn
 {
 	std::shared_ptr<UIGroup> group = std::make_shared<UIGroup>();
 
-	TeamColors cols;
-	std::wstring teamName;
-	for (size_t i = 0; i < cols.m_colorList.size(); i++)
-	{
-		if (cols.m_colorList[i] == teamEntry.color) {
-			teamName = std::wstring(cols.m_teamNames[i].begin(), cols.m_teamNames[i].end());
-			break;
-		}
-	}
+	const std::vector<LobbyTeamInfo> teamInfo = Network::getInstance()->getLobbyManager().getLobby().getLobbyTeams();
+	std::wstring teamName = teamInfo[teamEntry.teamIndex].m_teamName;
+	Color teamColor = TeamVariables::getTeamColor(teamInfo[teamEntry.teamIndex].m_teamColor);
 
 	std::wstring texts[(uint8_t)ScoreboardElements::LENGTH] = {
 		teamName,
@@ -232,7 +229,7 @@ std::shared_ptr<UIGroup> PostMatchScoreState::createTeamHeaderEntry(const TeamEn
 		//float2 size(widgetSize.x, (1+(int)teamEntry.entries.size()) * (50.f + itemStep));
 		float2 size(widgetSize.x, 50.f);
 		std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
-		shape->setSolidFillColor(Color(teamEntry.color * 0.5f, 1.f));
+		shape->setSolidFillColor(Color(teamColor.getRGB() * 0.5f, 1.f));
 		shape->setRoundness(5.f);
 		group->addChild(shape);
 	}
@@ -241,7 +238,7 @@ std::shared_ptr<UIGroup> PostMatchScoreState::createTeamHeaderEntry(const TeamEn
 		float2 pos(0, 50.f);
 		float2 size(widgetSize.x, 5.f);
 		std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Bottom));
-		shape->setSolidFillColor(Color(Lerp<float3>(teamEntry.color, float3(1.f), 0.75f), 1.0f));
+		shape->setSolidFillColor(Color(Lerp<float3>(teamColor.getRGB(), float3(1.f), 0.75f), 1.0f));
 		shape->setRoundness(2.5f);
 		group->addChild(shape);
 	}
@@ -287,36 +284,45 @@ int PostMatchScoreState::teamEntryCompareFunction(const void* a, const void* b)
 		return tb->bankScore - ta->bankScore; // sort on bank score
 }
 
+Color PostMatchScoreState::getTeamColor(int teamIndex) const
+{
+	const std::vector<LobbyTeamInfo> teamInfo = Network::getInstance()->getLobbyManager().getLobby().getLobbyTeams();
+	return TeamVariables::getTeamColor(teamInfo[teamIndex].m_teamColor);
+}
+
 PostMatchScoreState::PostMatchScoreState() : StateItem("PostMatchScoreState")
 {
-	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 60.0f);
-	std::shared_ptr<TextFormat> descriptiveTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
+	m_scoreboard = std::make_shared<ScoreboardUI>(Network::getInstance()->m_scoreBoard.size());
+
+
+	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 60.0f);
+	std::shared_ptr<TextFormat> descriptiveTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
 	descriptiveTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	descriptiveTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-	std::shared_ptr<TextFormat> smallDescriptiveTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.f);
+	std::shared_ptr<TextFormat> smallDescriptiveTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.f);
 	smallDescriptiveTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	smallDescriptiveTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	std::shared_ptr<TextFormat> generalTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	std::shared_ptr<TextFormat> generalTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 	generalTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	generalTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
-	std::shared_ptr<TextFormat> sectionHeaderTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	std::shared_ptr<TextFormat> sectionHeaderTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 	sectionHeaderTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	sectionHeaderTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
-	m_descriptiveTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+	m_descriptiveTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
 	m_descriptiveTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	m_descriptiveTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
-	m_headerTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	m_headerTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 	m_headerTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	m_headerTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
-	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"BACK", 10.0f);
-	m_title = std::make_shared<Text>(GridPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Top), mainTitleTextFormat, L"Scoreboard");
+	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, Localization::getInstance().getWString(L"ui.common.back"), 10.0f);
+	m_title = std::make_shared<Text>(GridPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Top), mainTitleTextFormat, Localization::getInstance().getWString(L"ui.post_match.title"));
 	m_title->setTranslation(screenSize.x / 4, 50.f);
 
 	m_group = std::make_shared<UIGroup>();
@@ -351,7 +357,7 @@ void PostMatchScoreState::update(double dt)
 	if (playerScores.size() > 0 && !m_hasInitScore) {
 		m_hasInitScore = true;
 
-		initScoreboard(playerScores, Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().teams);
+		initScoreboard(playerScores, Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().isTeams());
 	}
 
 	m_rootScene->update(dt);
@@ -387,7 +393,9 @@ void PostMatchScoreState::drawUI()
 {
 	Graphics2D::BeginDraw();
 
-	m_title->render();
+	m_scoreboard->render();
+
+	//m_title->render();
 	m_backButton->render();
 
 	m_group->render();

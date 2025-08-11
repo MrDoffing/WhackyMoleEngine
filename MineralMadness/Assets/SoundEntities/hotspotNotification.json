@@ -5,9 +5,9 @@
 	"items" : 
 	[
 		{
-			"pitch": 1.0,
-			"sound": "hotspot",
-			"volume": 1.0
+			"pitch" : 0.89999997615814209,
+			"sound" : "hotspot",
+			"volume" : 1.0
 		}
 	],
 	"timeOffset" : 0.0

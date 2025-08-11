@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="100%" height="100%" viewBox="0 0 591 275" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
+    <g transform="matrix(1,0,0,1,-1637.43,-1715.39)">
+        <g transform="matrix(1,0,0,1,-1.44125,225.524)">
+            <g transform="matrix(-0.818901,-0.0716445,0.082223,-0.939813,3289.29,3531.11)">
+                <path d="M1726.8,1988.38L1512.31,1988.38L1531.02,1798.64L1708.1,1798.64L1726.8,1988.38Z" style="fill:#251f25;fill-opacity:0.5;"/>
+            </g>
+        </g>
+        <g transform="matrix(1,0,0,1,-1.44125,225.524)">
+            <g transform="matrix(0.818901,-0.0716445,-0.082223,-0.939813,579.306,3531.11)">
+                <path d="M1726.8,1988.38L1512.31,1988.38L1531.02,1798.64L1708.1,1798.64L1726.8,1988.38Z" style="fill:#251f25;fill-opacity:0.5;"/>
+            </g>
+        </g>
+        <g transform="matrix(1,0,0,1,-1.44125,225.524)">
+            <g transform="matrix(0.81614,0,0,0.81614,286.993,91.1197)">
+                <circle cx="2018.39" cy="1882.33" r="136.619" style="fill:#3c3c3c;"/>
+            </g>
+        </g>
+        <g transform="matrix(1,0,0,1,-1.44125,225.524)">
+            <g transform="matrix(0.911295,0,0,0.911295,94.9325,-87.9936)">
+                <clipPath id="_clip1">
+                    <path d="M2118.45,1811.92L2118.46,1789.35C2093.64,1762.66 2058.29,1745.89 2019.05,1745.71C2018.83,1745.71 2018.61,1745.71 2018.39,1745.71C2018.17,1745.71 2017.96,1745.71 2017.74,1745.71C1978.5,1745.89 1943.15,1762.66 1918.33,1789.35L1918.34,1811.92C1940.49,1780.51 1977.07,1759.97 2018.39,1759.97C2059.72,1759.97 2096.3,1780.51 2118.45,1811.92Z"/>
+                </clipPath>
+                <g clip-path="url(#_clip1)">
+                    <g transform="matrix(1.09734,-0,-0,1.09734,1694.23,1731.44)">
+                        <use xlink:href="#_Image2" x="204.225" y="12.998" width="183px" height="61px"/>
+                    </g>
+                </g>
+            </g>
+        </g>
+        <g transform="matrix(1,0,0,1,-1.44125,225.524)">
+            <g transform="matrix(0.911295,0,0,0.911295,94.9325,-87.9936)">
+                <clipPath id="_clip3">
+                    <path d="M1918.38,1975.36C1943.19,2002.02 1978.53,2018.76 2017.74,2018.94C2017.96,2018.94 2018.17,2018.94 2018.39,2018.94C2018.61,2018.94 2018.83,2018.94 2019.05,2018.94C2058.26,2018.76 2093.6,2002.02 2118.41,1975.36L2118.41,1952.78C2096.25,1984.17 2059.7,2004.68 2018.39,2004.68C1977.09,2004.68 1940.54,1984.17 1918.38,1952.78L1918.38,1975.36Z"/>
+                </clipPath>
+                <g clip-path="url(#_clip3)">
+                    <g transform="matrix(1.09734,-0,-0,1.09734,1694.23,1731.44)">
+                        <use xlink:href="#_Image4" x="204.264" y="201.702" width="183px" height="61px"/>
+                    </g>
+                </g>
+            </g>
+        </g>
+        <g transform="matrix(1,0,0,1,-1.44125,225.524)">
+            <g id="Base-V2" serif:id="Base V2" transform="matrix(-0.9521,-0.083298,0.094166,-1.07632,3482.33,3808.46)">
+                <path d="M1824.39,2012.99C1788.16,2015.66 1753.91,2006.18 1726.8,1988.38L1726.8,1988.38L1512.31,1988.38L1531.02,1798.64L1708.07,1798.64C1731.27,1776.96 1763.13,1762.38 1799.31,1759.44L1800.56,1759.34C1836.77,1756.68 1871,1766.15 1898.11,1783.93L2072.47,1756.74L2128.14,1940.72L1916.9,1973.67L1916.9,1973.67C1893.7,1995.36 1861.83,2009.96 1825.63,2012.9L1824.39,2012.99ZM1527.26,1976.35L1711.75,1976.35L1709.88,1957.17C1694.83,1940.19 1684.99,1919.29 1682.7,1896.21C1680.41,1873 1686.07,1850.79 1697.7,1831.68L1695.66,1810.67L1543.35,1810.67L1527.26,1976.35ZM1927.44,1940.34L1929.37,1959.51L2111.05,1931.17L2062.68,1770.48L1912.69,1793.88L1914.81,1814.88C1930.01,1831.91 1939.95,1852.91 1942.24,1876.12C1944.53,1899.2 1938.93,1921.3 1927.44,1940.34ZM1899.74,1800.64C1873.96,1780.07 1839.01,1768.6 1801.74,1771.33L1801.12,1771.37L1800.5,1771.42C1763.26,1774.46 1731.1,1791.12 1709.74,1815.35L1711.61,1834.32C1706.77,1841.68 1702.93,1849.6 1700.25,1857.91C1696.45,1869.68 1694.98,1882.25 1696.25,1895.16C1697.52,1907.96 1701.38,1920.01 1707.34,1930.94C1711.63,1938.81 1717.01,1946.1 1723.28,1952.68L1725.15,1971.65C1750.94,1992.25 1785.91,2003.74 1823.2,2001.01L1823.83,2000.96L1824.45,2000.91C1861.71,1997.87 1893.89,1981.19 1915.25,1956.94L1913.36,1937.97C1918.26,1930.53 1922.12,1922.52 1924.8,1914.11C1928.52,1902.43 1929.96,1889.97 1928.69,1877.17C1927.41,1864.26 1923.5,1852.11 1917.45,1841.1C1913.18,1833.33 1907.84,1826.12 1901.62,1819.62L1899.74,1800.64Z" style="fill:#fff;"/>
+            </g>
+        </g>
+    </g>
+    <defs>
+        <image id="_Image2" width="183px" height="61px" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALcAAAA9CAYAAADvRfghAAAACXBIWXMAAA7EAAAOxAGVKw4bAAABZ0lEQVR4nO3d4W2DMBAG0FAxRMfqEF0nM9PfUStBTgZ8X99bIJaCP5/Pwiyf31/PBwRal+XuIcA5yg/3to0dCIy2Ph61p7ue+GYF17ihLKn9oJWCd613D+AoewPeZUP5B6tEhjbJfSUTPsNaLIEZyUpxitWzPYHCn2A+7JPcTenE7pPc/0310G7sKC5hQ8khHUNwXbQGmNA2oB8ruZnSiNC1oSSWDSWxJDexJDexJDexJDexJDexJDexyu9QwuyUJcRSlhBLchNLchNLchNLchNLchPr4+4BwFncOEUsJ5TEktzEUnMTSyuQWFqBxJLcxJLcxLKhJJZWILGGXoQ54vJCGGXoRZhujGUmbcsSiwR72l5h3HVSch197oMsFP3ocx/kA0v9tC1L2hAet2m7oeQ3m+xXkjuIoHrla2aUzX5oJ7kpmz0Y1dy0UFkkJDctVEJYn5tYTiiJJbmJJbmJ5TUzYmkFEusHnSkeglJXfL8AAAAASUVORK5CYII="/>
+        <image id="_Image4" width="183px" height="61px" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALcAAAA9CAYAAADvRfghAAAACXBIWXMAAA7EAAAOxAGVKw4bAAABMklEQVR4nO3cS07DMABAwQb5qKy5CUfibGXLAgF16yR9zBwARVX8/BPZ3j5e3y8QNC7b0Y8AawzvNlXKTdbL0Q8Aq4xNuYlSbrLGJt1EKTdZ1txkKTdZzrnJckNJlmUJWTaUZCk3WS5xyFJusqy5yVJuslzikOUShyzlJku5yVp6WnK9rvvb8JtxWbgumR84RgX3O+k599xDmSn4ahz9AI90zoHKUZyWzDJLnJ7TklmTP5wxsR/l3pk99n6U+1mYKW6m3HH/eaZQbr438WKcbTwoNw9ztlli6Q0l/MmiUWFZwhP7+e21LCFLuclSbrKUmyzlJku5yVJusnyUhywfwiRLucmyoSTLhpIs5SZLucmyoSTrpF+cgvspN1nKTZb/oSRLucmy5iZLuclSbrK83GR9Au58ECygpGInAAAAAElFTkSuQmCC"/>
+    </defs>
+</svg>

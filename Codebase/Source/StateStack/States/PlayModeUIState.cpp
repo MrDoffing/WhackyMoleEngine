@@ -3,6 +3,7 @@
 #include "States.h"
 #include "GamePadHandler.h"
 #include "Network.h"
+#include "Localization.h"
 
 void PlayModeUIState::updateHover()
 {
@@ -28,37 +29,45 @@ void PlayModeUIState::updateHover()
 
 PlayModeUIState::PlayModeUIState() : StateItem("PlayModeUIState")
 {
-	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 60.0f);
-	std::shared_ptr<TextFormat> descriptiveTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
+	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 60.0f);
+	std::shared_ptr<TextFormat> descriptiveTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
 	descriptiveTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	descriptiveTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-	std::shared_ptr<TextFormat> smallDescriptiveTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.f);
+	std::shared_ptr<TextFormat> smallDescriptiveTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.f);
 	smallDescriptiveTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	smallDescriptiveTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	std::shared_ptr<TextFormat> generalTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	std::shared_ptr<TextFormat> generalTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 	generalTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	generalTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
-	std::shared_ptr<TextFormat> sectionHeaderTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	std::shared_ptr<TextFormat> sectionHeaderTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 	sectionHeaderTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	sectionHeaderTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
-	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"BACK", 10.0f);
-	m_title = std::make_shared<Text>(GridPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Bottom), mainTitleTextFormat, L"Play Selection");
+	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, Localization::getInstance().getWString(L"ui.common.back"), 10.0f);
+	m_title = std::make_shared<Text>(GridPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Bottom), mainTitleTextFormat, Localization::getInstance().getWString(L"ui.play_mode.title"));
 	m_title->setTranslation(screenSize.x / 2, 200);
 	m_title->setIsRootParent();
 
 	float2 sectionSize(300, 450);
-	m_lobbyListCard = std::make_shared<SelectionCard>(L"listIcon.svg", L"Lobby List", L"Join or create matches with custom settings and play around to your heart's content");
+	m_lobbyListCard = std::make_shared<SelectionCard>(L"listIcon.svg", 
+		Localization::getInstance().getWString(L"ui.play_mode.lobby_list.title"),
+		Localization::getInstance().getWString(L"ui.play_mode.lobby_list.description"));
 	m_lobbyListCard->setSkew(0, 0);
 	m_lobbyListCard->setTranslation(0, 0);
-	m_quickplayCard = std::make_shared<SelectionCard>(L"Flag.svg", L"Quickplay", L"Join a match quickly and play with the default match settings");
+	
+	m_quickplayCard = std::make_shared<SelectionCard>(L"Flag.svg", 
+		Localization::getInstance().getWString(L"ui.play_mode.quickplay.title"),
+		Localization::getInstance().getWString(L"ui.play_mode.quickplay.description"));
 	m_quickplayCard->setSkew(0, -10);
 	m_quickplayCard->setTranslation(-sectionSize.x - 40, tan(10.f * (3.1415f / 180.f)) * sectionSize.x / 2);
-	m_sandboxCard = std::make_shared<SelectionCard>(L"depositIcon.svg", L"Sandbox", L"Go in alone to the sandbox mode and explore at your own pace");
+	
+	m_sandboxCard = std::make_shared<SelectionCard>(L"depositIcon.svg", 
+		Localization::getInstance().getWString(L"ui.play_mode.sandbox.title"),
+		Localization::getInstance().getWString(L"ui.play_mode.sandbox.description"));
 	m_sandboxCard->setSkew(0, 10);
 	m_sandboxCard->setTranslation(sectionSize.x + 40, tan(10.f * (3.1415f / 180.f)) * sectionSize.x / 2);
 
@@ -84,6 +93,10 @@ void PlayModeUIState::update(double dt)
 	bool multiplayerCardsLocked = !Network::getInstance()->m_steamConnected;
 	m_lobbyListCard->setLocked(multiplayerCardsLocked);
 	m_quickplayCard->setLocked(multiplayerCardsLocked);
+
+	if (Network::getInstance()->getLobbyManager().isReadyToDisplayLobby()) {
+		push<LobbyV2UIState>();
+	}
 
 	// Back button
 	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
@@ -157,13 +170,6 @@ void PlayModeUIState::update(double dt)
 	if (m_sandboxCard->checkMouseClick() || sandboxClicked) {
 		// Setup sandbox lobby
 		Network::getInstance()->getLobbyManager().createLobby_Sandbox();
-
-		// Setup server
-		Network::getInstance()->networkInitiate();
-
-		// Start game
-		StartGameEvent event;
-		event.dispatch();
 	}
 }
 

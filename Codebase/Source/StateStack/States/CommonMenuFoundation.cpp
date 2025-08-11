@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "CommonMenuFoundation.h"
 #include "Controls.h"
+#include "Network.h"
 
 CommonMenuFoundation::CommonMenuFoundation()
 {
@@ -33,7 +34,11 @@ void CommonMenuFoundation::update(double dt)
 
 void CommonMenuFoundation::drawUI_background()
 {
-	m_background->render();
+	// General solution to not draw menu background when in game, for example in settings. 
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
+	if (lobbyCom.getLobbyState() != LobbyState::InGame)
+		m_background->render();
 }
 
 void CommonMenuFoundation::drawUI_cursor()

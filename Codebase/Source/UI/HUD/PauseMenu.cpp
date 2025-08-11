@@ -1,36 +1,45 @@
 #include "pch.h"
 #include "PauseMenu.h"
 #include "Controls.h"
+#include "Localization.h"
 
 void PauseMenu::updateHover()
 {
 	if (m_selectedButton == 0)
 	{
-		m_settingsButton->setGamepadHover(true);
-		m_controlsButton->setGamepadHover(false);
-		m_exitButton->setGamepadHover(false);
+		m_settingsButton->setHover(true);
+		m_controlsButton->setHover(false);
+		m_exitButton->setHover(false);
 	}
 	else if (m_selectedButton == 1)
 	{
-		m_settingsButton->setGamepadHover(false);
-		m_controlsButton->setGamepadHover(true);
-		m_exitButton->setGamepadHover(false);
+		m_settingsButton->setHover(false);
+		m_controlsButton->setHover(true);
+		m_exitButton->setHover(false);
 	}
 	else if (m_selectedButton == 2)
 	{
-		m_settingsButton->setGamepadHover(false);
-		m_controlsButton->setGamepadHover(false);
-		m_exitButton->setGamepadHover(true);
+		m_settingsButton->setHover(false);
+		m_controlsButton->setHover(false);
+		m_exitButton->setHover(true);
 	}
 }
 
 PauseMenu::PauseMenu()
 {
-	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 
-	m_settingsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y8, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"SETTINGS", 10.0f);
-	m_controlsButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"HOW TO PLAY", 10.0f);
-	m_exitButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y12, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"LEAVE", 10.0f);
+	const float2 screenSize((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
+
+	m_mainGroup = std::make_shared<UIGroup>();
+	m_mainGroup->setIsRootParent(true);
+	m_mainGroup->setTranslation(screenSize / 2.f);
+	m_settingsButton = std::make_shared<Button>(GridPosition(float2(0.f, -50.f), float2(300.0f, 45.0f)), buttonTextFormat, Localization::getInstance().getWString(L"ui.common.settings"), 10.0f);
+	m_mainGroup->addChild(m_settingsButton);
+	m_controlsButton = std::make_shared<Button>(GridPosition(float2(0.f, 0.f), float2(300.0f, 45.0f)), buttonTextFormat, Localization::getInstance().getWString(L"ui.pause.how_to_play"), 10.0f);
+	m_mainGroup->addChild(m_controlsButton);
+	m_exitButton = std::make_shared<Button>(GridPosition(float2(0.f, 50.f), float2(300.0f, 45.0f)), buttonTextFormat, Localization::getInstance().getWString(L"ui.pause.leave"), 10.0f);
+	m_mainGroup->addChild(m_exitButton);
 }
 
 PauseMenu::~PauseMenu()
@@ -58,9 +67,7 @@ void PauseMenu::update()
 
 void PauseMenu::drawUI()
 {
-	m_settingsButton->render();
-	m_controlsButton->render();
-	m_exitButton->render();
+	m_mainGroup->render();
 }
 
 bool PauseMenu::settingsButtonPressed()

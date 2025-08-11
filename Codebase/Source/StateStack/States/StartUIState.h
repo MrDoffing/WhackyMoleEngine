@@ -3,11 +3,13 @@
 #include "_UIWidgets.h"
 #include "CommonMenuFoundation.h"
 #include "IpAddress.h"
+#include "ConfirmationPopup.h"
 
 // UI examples to showcase how they work
 class StartUIState : public StateItem, public CommonMenuFoundation
 {
 private:
+	//Logo
 	std::shared_ptr<SVGLoader> m_mineralMadness;
 	std::shared_ptr<SVGLoader> m_fuse;
 	std::shared_ptr<SVGLoader> m_sparkleBomb;
@@ -15,20 +17,31 @@ private:
 	std::shared_ptr<SVGLoader> m_sparkleE;
 	float m_titleAnimationTimer = 0;
 
-	std::unique_ptr<Button> m_playButton;
-	std::unique_ptr<Button> m_sandboxButton;
-	std::unique_ptr<Button> m_settingsButton;
-	std::unique_ptr<Button> m_controlsButton;
+	//TEST
+	std::shared_ptr<Image> UITest;
+	//TEST
+
+	std::shared_ptr<UIGroup> m_root;
+	std::shared_ptr<UIButton> m_playButton;
+	std::shared_ptr<UIButton> m_sandboxButton;
+	std::shared_ptr<UIButton> m_tutorialButton;
+	std::shared_ptr<UIButton> m_settingsButton;
+	std::shared_ptr<UIButton> m_creditsButton;
+	std::shared_ptr<UIButton> m_exitButton;
+	bool m_leftStickinUse;
+
+
 	std::unique_ptr<Button> m_testingStateButton;
 	std::unique_ptr<Button> m_editorStateButton;
-	std::unique_ptr<Button> m_exitButton;
 	//std::unique_ptr<Button> m_feedbackButton;
+
+	std::unique_ptr<ConfirmationPopup> m_feedbackPopup;
+	std::unique_ptr<ConfirmationPopup> m_tutorialPopup;
 
 	std::unique_ptr<Input> m_ipInput;
 
 	bool m_loadSandbox = false;
 
-	std::shared_ptr<Tutorial> disconnectedPopup;
 	int m_selectedButton = -1;
 
 	void updateHover();

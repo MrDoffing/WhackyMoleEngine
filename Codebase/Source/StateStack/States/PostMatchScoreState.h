@@ -4,10 +4,13 @@
 #include "Network.h"
 #include "ObjectRoot.h"
 #include "CommonMenuFoundation.h"
+#include "ScoreboardUI.h"
 
 class PostMatchScoreState : public StateItem, public CommonMenuFoundation
 {
 private:
+	std::shared_ptr<ScoreboardUI> m_scoreboard;
+
 	enum class ScoreboardElements : uint8_t {
 		Name,
 		Score,
@@ -17,7 +20,7 @@ private:
 		LENGTH
 	};
 	struct TeamEntry {
-		float3 color;
+		int teamIndex = -1;
 		int bankScore = 0;
 		int inventoryScore = 0;
 		int kills = 0;
@@ -53,6 +56,8 @@ private:
 
 	static int scoreboardEntryCompareFunction(const void* a, const void* b);
 	static int teamEntryCompareFunction(const void* a, const void* b);
+
+	Color getTeamColor(int teamIndex) const;
 
 public:
 	PostMatchScoreState();

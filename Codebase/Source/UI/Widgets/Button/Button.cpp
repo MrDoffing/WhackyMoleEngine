@@ -18,12 +18,13 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 
 	if (m_hover.get() == nullptr) {
 		m_hover = std::make_unique<Sound>();
-		m_hover->setSound("hover");
+		m_hover->setSound("button_hover");
 		m_hover->setEffects(false);
 	}
+
 	if (m_click.get() == nullptr) {
 		m_click = std::make_unique<Sound>();
-		m_click->setSound("click");
+		m_click->setSound("button_click");
 		m_click->setEffects(false);
 	}
 
@@ -79,6 +80,9 @@ bool Button::checkMouseClick()
 	bool isHovering = checkMouseHover() && !Controls::usingGamePad();
 	if (!m_hovering && isHovering)
 	{
+		if (this->m_hover->isPlaying())
+			this->m_hover->stop();
+
 		this->m_hover->play();
 	}
 	m_hovering = isHovering;
@@ -196,14 +200,28 @@ void Button::setGamepadDown(bool gpDown)
 {
 	m_gamepadDown = gpDown;
 	if (gpDown)
+	{
+		if (this->m_hover->isPlaying())
+		{
+			this->m_hover->stop();
+		}
+
 		this->m_hover->play();
+	}
 }
 
-void Button::setGamepadHover(bool gpHover)
+void Button::setHover(bool gpHover)
 {
 	m_gamepadHover = gpHover;
 	if (gpHover)
+	{
+		if (this->m_hover->isPlaying())
+		{
+			this->m_hover->stop();
+		}
+
 		this->m_hover->play();
+	}
 }
 
 AbsolutePosition Button::getPosition()

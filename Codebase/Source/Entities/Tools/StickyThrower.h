@@ -1,5 +1,6 @@
 #pragma once
 #include "ExplosionTool.h"
+#include "SoundEntity.h"
 
 class StickyThrower : public ExplosionTool
 {
@@ -15,12 +16,14 @@ private:
 	BombState m_state = BombState::Inactive;
 	InstanceID m_heldDynamiteInstanceID = INSTANCE_ID_NULL;
 
+	SoundEntity m_throwSound;
+
 private:
 	float3 calcThrowPos() const;
 	bool mayThrow() const;
 	InstanceID createDynamite() const;
 	void updateHeldDynamite(std::shared_ptr<GameObject>& heldDynamite) const;
-	void throwDynamite(std::shared_ptr<GameObject>& heldDynamite) const;
+	void throwDynamite(std::shared_ptr<GameObject>& heldDynamite);
 	void explodeDynamite(std::shared_ptr<GameObject>& heldDynamite) const;
 
 	void _draw(const float4x4& matrix) override;

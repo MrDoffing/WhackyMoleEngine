@@ -52,10 +52,15 @@ void GrapplingHook::_draw(const float4x4& matrix)
 {
 	m_rope.draw();
 
-	m_hookAnim.setRenderingSpace(m_enemy || m_hookState != HookState::Hook_Inactive ?
-		DrawableMesh::RenderingSpace::WorldSpace :
-		DrawableMesh::RenderingSpace::ViewSpace | DrawableMesh::RenderingSpace::WorldSpace);
+	//m_hookAnim.setRenderingSpace(m_enemy || m_hookState != HookState::Hook_Inactive ?
+	//	DrawableMesh::RenderingSpace::WorldSpace :
+	//	DrawableMesh::RenderingSpace::ViewSpace | DrawableMesh::RenderingSpace::WorldSpace);
 	m_hookAnim.draw();
+}
+
+void GrapplingHook::setLocalHookBasePosition(float3 pos)
+{
+	m_hookLocalBasePosition = pos;
 }
 
 GrapplingHook::HookState GrapplingHook::getHookState() const
@@ -98,6 +103,8 @@ void GrapplingHook::retractHook()
 	float hookAnimDuration = remainingHookDist / abs(m_hookRetractSpeed);
 	m_hookAnim.setAnimation(HookAnimId::Return, 1.f / hookAnimDuration);
 
+	m_hookRelease.setPosition(this->getPosition());
+	m_hookRelease.play();
 	m_hookFly.setPosition(this->getPosition());
 	m_hookFly.play();
 }
@@ -440,6 +447,7 @@ GrapplingHook::GrapplingHook(CharacterController* controller)
 
 	m_hookShootSound.setSound("hookShoot");
 	m_hookHitSound.setSound("hookHit");
+	m_hookRelease.setSound("hookRelease");
 	m_hookFly.setSound("hookFly");
 	m_reelInSound.setSound("grapple_reel");
 	m_reelInSound.setSoundAttenuation(exponentialAttenuation, 0.65f, 0.0f);

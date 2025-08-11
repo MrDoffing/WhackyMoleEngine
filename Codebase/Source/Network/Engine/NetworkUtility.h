@@ -39,37 +39,38 @@ enum PowerupType : UINT32
 
 enum class GameModeType : uint8_t {
 	None,
-	FreeForAll,
-	Teams,
-	LENGTH
-};
-
-enum class MatchmakeGamemodeType : uint8_t {
 	FFA4P,
 	FFA8P,
 	Teams2,
 	Teams4,
 	LENGTH
 };
-
-struct MatchmakingSearchInfo {
-	std::bitset<static_cast<uint8_t>(MatchmakeGamemodeType::LENGTH)> searchFlags;
+struct GameModeInfo {
+	size_t playerCapacity;
+	size_t teamCapacity;
 };
-inline DataStream& operator << (DataStream& packet, const MatchmakingSearchInfo& data)
-{
-	for (size_t i = 0; i < data.searchFlags.size(); i++)
-		packet << data.searchFlags[i];
-	return packet;
-}
-inline DataStream& operator >>(DataStream& packet, MatchmakingSearchInfo& data)
-{
-	for (size_t i = 0; i < data.searchFlags.size(); i++) {
-		bool bit;
-		packet >> bit;
-		data.searchFlags[i] = bit;
-	}
-	return packet;
-}
+const std::array<const GameModeInfo, (uint8_t)GameModeType::LENGTH> GAME_MODE_INFO = {
+	GameModeInfo{ // None
+		0, // playerCapacity
+		0, // teamCapacity
+	},
+	GameModeInfo{ // FFA4P
+		4, // playerCapacity
+		4, // teamCapacity
+	},
+	GameModeInfo{ // FFA8P
+		8, // playerCapacity
+		8, // teamCapacity
+	},
+	GameModeInfo{ // Teams2
+		8, // playerCapacity
+		2, // teamCapacity
+	},
+	GameModeInfo{ // Teams4
+		8, // playerCapacity
+		4, // teamCapacity
+	},
+};
 
 namespace NetShared
 {
@@ -121,6 +122,11 @@ namespace NetShared
 
 		} type = OTPose;
 	};
+	enum class ActiveWeaponTool {
+		MeleeTool,
+		ExplosiveTool,
+		LENGTH
+	};
 };
 
 struct ClientToServer
@@ -153,7 +159,7 @@ struct ServerToClient
 	{
 		ClientID id = CLIENT_ID_NULL;
 		std::wstring name;
-		float3 color;
+		int teamIndex = -1;
 
 		float ping = 0.f;
 		int inventory = 0;
@@ -166,9 +172,10 @@ struct ServerToClient
 		int bankedScore = -1;
 		int inventoryScore = -1; //Tie breaker
 		ClientID id = CLIENT_ID_NULL;
-		float3 color;
+		int teamIndex = -1;
 		int kills = -1;
 		int deaths = -1;
+		PlayerLoadoutInfo loadout{};
 	};
 
 	struct Killfeed
@@ -385,7 +392,7 @@ inline DataStream& operator << (DataStream& packet, const ServerToClient::ScoreB
 	packet << data.bankedScore;
 	packet << data.inventoryScore;
 	packet << data.id;
-	packet << data.color;
+	packet << data.teamIndex;
 	packet << data.kills;
 	packet << data.deaths;
 	return packet;
@@ -396,7 +403,7 @@ inline DataStream& operator >>(DataStream& packet, ServerToClient::ScoreBoardEnt
 	packet >> data.bankedScore;
 	packet >> data.inventoryScore;
 	packet >> data.id;
-	packet >> data.color;
+	packet >> data.teamIndex;
 	packet >> data.kills;
 	packet >> data.deaths;
 	return packet;
@@ -409,7 +416,7 @@ inline bool operator!=(ServerToClient::ScoreBoardEntry& left, ServerToClient::Sc
 		left.playerName != right.playerName ||
 		left.bankedScore != right.bankedScore ||
 		left.inventoryScore != right.inventoryScore ||
-		left.color != right.color ||
+		left.teamIndex != right.teamIndex ||
 		left.kills != right.kills ||
 		left.deaths != right.deaths)
 	{

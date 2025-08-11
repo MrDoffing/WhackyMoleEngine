@@ -12,7 +12,6 @@
 #include "Powerup.h"
 #include "ClusterBomb.h"
 #include "Worm.h"
-#include "Controls.h"
 #include "MatchState.h"
 #include "PowerupDebugger.h"
 
@@ -30,7 +29,57 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 		{
 			bool godMode = m_scene.getPlayer().getGodMode();
 			m_scene.getPlayer().setGodMode(!godMode);
+			m_cameraSpeedMin = 0.7f;
+			m_cameraSpeedMax = 1.0f;
+			m_cameraRotationSpeedMin = 0.4f;
+			m_cameraRotationSpeedMax = 1.0f;
 		}
+		if (io->keyDown(DirectX::Keyboard::Y))
+		{
+			m_cameraSteps.push_back(camera.getPosition());
+		}
+		if (io->keyDown(DirectX::Keyboard::U))
+		{
+			if (m_cameraSteps.size() > 0)
+			{
+				m_curCameraStepIndex = 0;
+				m_cameraTravel = true;
+			}
+		}
+		if (io->keyDown(DirectX::Keyboard::I))
+		{
+			m_cameraSteps.clear();
+			m_cameraMovementSpeed = 3.f;
+			m_cameraRotationSpeed = 0.0025f;
+			m_cameraRotationSpeedMin = 0.5f;
+			m_cameraSpeedMin = 0.7f;
+		}
+		if (io->keyDown(DirectX::Keyboard::N))
+		{
+			m_cameraRotationSpeedMin = m_cameraRotationSpeedMin + float(dt) * 0.1f;
+		}
+		if (io->keyDown(DirectX::Keyboard::M))
+		{
+			m_cameraRotationSpeedMin = m_cameraRotationSpeedMin - float(dt)* 0.1f;
+		}
+		if (io->keyDown(DirectX::Keyboard::V))
+		{
+			m_cameraSpeedMin = m_cameraSpeedMin + float(dt) * 0.1f;
+		}
+
+		if (io->keyDown(DirectX::Keyboard::B))
+		{
+			m_cameraSpeedMin = m_cameraSpeedMin - float(dt) * 0.1f;
+		}
+		if (io->keyDown(DirectX::Keyboard::L))
+		{
+			m_smoothCamera = true;
+		}
+		if (io->keyDown(DirectX::Keyboard::O))
+		{
+			m_smoothCamera = true;
+		}
+
 #endif
 
 		if (m_scene.getPlayer().getGodMode())
@@ -74,6 +123,61 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			{
 				updateBenchmark(dt);
 			}
+			else if (m_cameraTravel)
+			{
+				float3 currentDir = camera.getForward();
+				float3 targetDir = m_cameraSteps.at(m_curCameraStepIndex) - camera.getPosition();
+				float3 newDir = currentDir + (targetDir / targetDir.Length()) * 1.0f * (float)dt;
+				newDir.Normalize();
+
+				float3 rotation = VectorToEulerAngles(newDir);
+				rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
+				camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
+				camera.setPosition(camera.getPosition() + newDir * 0.003f);
+
+				if (targetDir.Length() < 0.2f)
+				{
+					m_curCameraStepIndex++;
+					if (m_curCameraStepIndex >= m_cameraSteps.size())
+					{
+						m_curCameraStepIndex = 0;
+						m_cameraTravel = false;
+					}
+				}
+			}
+			else if (m_smoothCamera)
+			{
+				float3 forward = camera.getForward();
+				forward.y = 0;
+				forward.Normalize();
+				float3 right = camera.getRight();
+
+				// Movement
+				float3 movement = float3(
+					float(io->keyDown(DirectX::Keyboard::D) - io->keyDown(DirectX::Keyboard::A)),
+					float(io->keyDown(DirectX::Keyboard::Space) - io->keyDown(DirectX::Keyboard::LeftShift)),
+					float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
+
+				movement += float3(gp->leftStickX(), float(gp->gamePadDown(GamePadButton::A) - gp->gamePadDown(GamePadButton::X)), gp->leftStickY());
+				float camMoveSpeed = m_cameraMovementSpeed * (io->keyDown(DirectX::Keyboard::LeftControl) ? m_cameraSpeedMin : m_cameraSpeedMax);
+
+				camera.move(camera.getRight()* movement.x* camMoveSpeed* float(dt));
+				camera.move(camera.getUp()* movement.y* camMoveSpeed* float(dt));
+				camera.move(camera.getForward()* movement.z* camMoveSpeed* float(dt));
+
+				// Rotation (delta time should not be applied here)
+				DirectX::XMINT2 mouseMovement = io->getMouseMovement();
+				float3 rotation = VectorToEulerAngles(camera.getForward());
+				float controllerRotationSpeed = float(dt) * 6.0f * gp->getControllerSensitivity();
+				rotation.y += (io->keyDown(DirectX::Keyboard::LeftControl) ? m_cameraRotationSpeedMin : m_cameraRotationSpeedMax) * (mouseMovement.x * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickX() * controllerRotationSpeed);
+				rotation.x += (io->keyDown(DirectX::Keyboard::LeftControl) ? m_cameraRotationSpeedMin : m_cameraRotationSpeedMax) * (mouseMovement.y * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickY() * -controllerRotationSpeed);
+
+				rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
+				camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
+
+				//Player movment - Player model moves after camera atm
+				m_scene.getPlayer().setPosition(camera.getPosition());
+			}
 			else
 			{
 				float3 forward = camera.getForward();
@@ -88,8 +192,8 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 					float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
 
 				movement += float3(gp->leftStickX(), float(gp->gamePadDown(GamePadButton::A) - gp->gamePadDown(GamePadButton::X)), gp->leftStickY());
-
 				float camMoveSpeed = m_cameraMovementSpeed * (io->keyDown(DirectX::Keyboard::LeftControl) ? 0.3f : 1.f);
+
 				camera.move(camera.getRight() * movement.x * camMoveSpeed * float(dt));
 				camera.move(camera.getUp() * movement.y * camMoveSpeed * float(dt));
 				camera.move(camera.getForward() * movement.z * camMoveSpeed * float(dt));
@@ -100,6 +204,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				float controllerRotationSpeed = float(dt) * 6.0f * gp->getControllerSensitivity();
 				rotation.y += (mouseMovement.x * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickX() * controllerRotationSpeed);
 				rotation.x += (mouseMovement.y * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickY() * -controllerRotationSpeed);
+
 				rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
 				camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
 
@@ -142,7 +247,7 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 
 	// Create the deposit stations
 	if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Host) { // only host should spawn deposit stations
-		int nrOfStations = nrOfPlayers > 3 ? 2 : 1;
+		int nrOfStations = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().numberOfCarts;
 		for (size_t i = 0; i < nrOfStations; i++) {
 			std::shared_ptr<GameObject> obj = m_scene.createNetworkGameObject(Scene::NetworkClass::NOT_DepositStation, float3(-5.0f));
 			DepositStation* station = static_cast<DepositStation*>(obj.get());
@@ -164,19 +269,18 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 	int nrOfMinerals = lobbySettings.mineralDensity * int(lobbySettings.mapsize);
 	std::vector<MineralPlacer::MineralInitializer> mineralInitializers = MineralPlacer::placeMinerals(*m_scene.m_mc.get(), nrOfMinerals);
 	if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Host) { // only host should spawn minerals
-		for (int i = 0; i < mineralInitializers.size(); i++)
+		for (const auto& mineralData : mineralInitializers)
 		{
-			const MineralPlacer::MineralInitializer& mineralData = mineralInitializers[i];
 			std::shared_ptr<GameObject> mineral = m_scene.createNetworkGameObject(Scene::NetworkClass::NOT_Mineral);
 			Mineral* mineralObj = static_cast<Mineral*>(mineral.get());
 			Mineral::InitParams params;
-			params.position = mineralInitializers[i].transform.getPosition();
-			params.rotation = mineralInitializers[i].transform.getRotation();
-			params.scale = mineralInitializers[i].transform.getScale();
-			params.mineralColor = mineralInitializers[i].mineralColor;
-			params.lightColor = mineralInitializers[i].lightColor;
-			params.setIndex = mineralInitializers[i].setIndex;
-			params.damage = mineralInitializers[i].damage;
+			params.position = mineralData.transform.getPosition();
+			params.rotation = mineralData.transform.getRotation();
+			params.scale = mineralData.transform.getScale();
+			params.mineralColor = mineralData.mineralColor;
+			params.lightColor = mineralData.lightColor;
+			params.setIndex = mineralData.setIndex;
+			params.damage = mineralData.damage;
 			mineralObj->init(params);
 		}
 	}
@@ -434,11 +538,14 @@ void SceneManager::update(double dt)
 
 #if DEV_MODE
 	static bool showSceneProperties = false;
+	static bool showCheatSheetProperties = false;
 	static bool showReverbSettings = false;
 	static bool showTerrainFlow = false;
 	static bool showBotMenu = false;
 	static bool showGlobalBuffer = false;
 	static bool showPowerupDebugger = false;
+	static bool showCreateObject = false;
+
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{
 		if (ImGui::BeginMainMenuBar())
@@ -446,11 +553,13 @@ void SceneManager::update(double dt)
 			if (ImGui::BeginMenu("Scene"))
 			{
 				ImGui::Checkbox("Show Scene Properties", &showSceneProperties);
+				ImGui::Checkbox("Show Cheat Sheet Properties", &showCheatSheetProperties);
 				ImGui::Checkbox("Show Reverb Settings", &showReverbSettings);
 				ImGui::Checkbox("Show Terrain flow settings", &showTerrainFlow);
 				ImGui::Checkbox("Show Bot settings", &showBotMenu);
 				ImGui::Checkbox("Show global cbuffer settings", &showGlobalBuffer);
 				ImGui::Checkbox("Powerup Debugger", &showPowerupDebugger);
+				ImGui::Checkbox("Create object", &showCreateObject);
 				ImGui::EndMenu();
 			}
 			ImGui::EndMainMenuBar();
@@ -460,6 +569,12 @@ void SceneManager::update(double dt)
 	{
 		if (ImGui::Begin("Scene properties", &showSceneProperties, ImGuiWindowFlags_AlwaysAutoResize))
 			m_scene.imgui_properties();
+		ImGui::End();
+	}
+	if (showCheatSheetProperties)
+	{
+		if (ImGui::Begin("Cheat sheet properties", &showCheatSheetProperties, ImGuiWindowFlags_AlwaysAutoResize))
+			m_scene.imgui_cheatSheet();
 		ImGui::End();
 	}
 	if (showReverbSettings)
@@ -505,6 +620,25 @@ void SceneManager::update(double dt)
 		if (ImGui::Begin("Powerup debugger", &showPowerupDebugger, ImGuiWindowFlags_AlwaysAutoResize))
 			m_scene.m_powerupDebugger.imGuiProperties();
 		ImGui::End();
+	}
+	if (showCreateObject)
+	{
+		if (ImGui::Begin("Create object", &showCreateObject, ImGuiWindowFlags_AlwaysAutoResize))
+		{
+			if (ImGui::Button("Create drop bag"))
+			{
+				float3 forward = m_scene.getPlayer().getForward() * 2.f;
+				float3 pos = m_scene.getPlayer().getPosition();
+
+				std::shared_ptr<GameObject> obj = m_scene.createNetworkGameObject(Scene::NetworkClass::NOT_BagDrop, pos + forward);
+				MineralDrop* drop = dynamic_cast<MineralDrop*>(obj.get());
+				MineralDrop::InitParams params;
+				params.minerals = 10;
+				params.dropSource = m_scene.getPlayer().getClientId();
+				drop->init(params);
+			}
+		}
+
 	}
 #endif
 
@@ -553,29 +687,21 @@ void SceneManager::createCave()
 	m_srandTimesCalled = 0;
 
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	const I_LobbyCom& lobbyCom = lobbyManager.getLobby();
+	const I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 	const bool isLobbyOwner = lobbyCom.isLobbyOwner();
 	const std::vector<LobbyPlayerInfo> players = lobbyCom.getLobbyPlayers();
 	const LobbySettings& lobbySettings = lobbyCom.getLobbySettings();
 	const size_t nrOfPlayers = players.size();
 	const float caveScale = lobbySettings.mapsize;
 
-	// Get spawn index
-	int spawnIndex = 0; // default to zero
-	for (size_t i = 0; i < players.size(); i++)
-	{
-		const LobbyPlayerInfo& player = players[i];
-		if (player.m_steamId == Network::getInstance()->getSteamId()) {
-			spawnIndex = (int)i;
-			break;
-		}
-	}
-
 	// Setup scene
 	float3 sceneSize = float3::One * caveScale;
 	DirectX::BoundingBox sceneArea = DirectX::BoundingBox(sceneSize / 2.f, sceneSize / 2.f);
 	m_scene.init(sceneArea);
 
+	// Get spawn index
+	auto playerIter = std::ranges::find(players, Network::getInstance()->getSteamId(), &LobbyPlayerInfo::m_steamId);
+	int spawnIndex = std::distance(players.begin(), playerIter);
 	// Setup cave
 	generateCave(caveScale, (int)nrOfPlayers, lobbySettings.seed, spawnIndex);
 
@@ -583,7 +709,7 @@ void SceneManager::createCave()
 	if (isLobbyOwner) {
 		// Create worms
 		size_t playerCount = players.size();
-		size_t wormCount = lobbySettings.wormCount * playerCount;
+		size_t wormCount = lobbySettings.wormCount;
 		createWorms(wormCount);
 
 		// Create bots
@@ -636,7 +762,7 @@ SceneManager::SceneManager()
 
 	m_sound_terrainPickaxeHit.setSound("hitRock");
 
-	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
+	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 50.0f);
 	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	m_UI_hoveringPlayerName = std::make_shared<Text>(GridPosition(float2(), float2(400.f, 50.f)), titleTextFormat, L"TEMP");
 	attach<PlayerDeadEvent>();
@@ -780,23 +906,24 @@ void SceneManager::startBenchmark()
 
 void SceneManager::createBots(size_t count)
 {
+	const std::vector<LobbyTeamInfo> lobbyTeamInfo = Network::getInstance()->getLobbyManager().getLobby().getLobbyTeams();
 	/*
 	* Note: This function is only used in offline mode.
 	*/
 	ClientID clientIdCounter = Network::getInstance()->getClientId() + 1; // use client ids after local player
-	TeamColors teamColors;
 	for (size_t i = 0; i < count; i++)
 	{
 		ClientID clientId = clientIdCounter++;
 		std::wstring name = L"Bot " + std::to_wstring(i);
-		int teamIndex = i + 1;
+		int teamIndex = 1 + ((int)i % ((int)lobbyTeamInfo.size() - 1));
 
 		LobbyPlayerInfo botInfo;
 		botInfo.m_name = name;
 		botInfo.m_steamId = k_steamIDNil;
 		botInfo.m_isBot = true;
 		botInfo.m_readyState = true;
-		botInfo.setTeam(teamIndex);
+		botInfo.m_teamIndex = teamIndex;
+		botInfo.m_playerColor = lobbyTeamInfo[botInfo.m_teamIndex].m_teamColor;
 
 		std::shared_ptr<BotPlayer> bot = std::make_shared<BotPlayer>(botInfo, clientId);
 		m_scene.addGameObject(bot);

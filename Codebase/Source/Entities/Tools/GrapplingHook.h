@@ -86,6 +86,7 @@ private:
 	// Sound
 	SoundEntity m_hookShootSound;
 	SoundEntity m_hookHitSound;
+	SoundEntity m_hookRelease;
 	SoundEntity m_hookFly;
 	Sound m_reelInSound;
 
@@ -100,6 +101,8 @@ private:
 	void _draw(const float4x4& matrix);
 
 public:
+	void setLocalHookBasePosition(float3 pos);
+
 	/* Returns current hook state (inactive, throwing, grabbed or retracting) */
 	HookState getHookState() const;
 	/* Returns remaining cooldown between [0, 1] (normalized) */

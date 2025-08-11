@@ -26,9 +26,12 @@ private:
 	void scale() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
-	SVGLoader(GridPosition position = GridPosition(), std::wstring imageFile = L"test.svg") noexcept;
+	SVGLoader(GridPosition position = GridPosition(), std::wstring imageFile = L"") noexcept;
 	virtual ~SVGLoader() = default;
 	void update() override;
 	void setOpacity(float alpha);
+
+	void load(std::wstring imageFile);
+
 	std::wstring getFile();
 };

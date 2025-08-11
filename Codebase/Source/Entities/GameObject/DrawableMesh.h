@@ -3,6 +3,7 @@
 #include "FbxLoader.h"
 #include "Outline.h"
 #include "MeshRepository.h"
+#include "Color.h"
 
 class DrawableMesh : public DrawableObject
 {
@@ -24,12 +25,14 @@ private:
 	Resource<Mesh> m_meshResource;
 	ConstantBuffer<float4> m_cbuffer_color;
 
-	virtual void _draw(const float4x4& matrix) override;
+	void _draw(const float4x4& matrix) override;
 
 public:
-	DirectX::BoundingBox getLocalBoundingBox() const override;
-	void setColor(float3 color);
-	float3 getColor() const;
+	DirectX::BoundingBox getLocalBoundingBox() const override;	
+	void setColor(Color color);
+	void setColorRGB(Color color);
+	void setColorAlpha(float alpha);
+	Color getColor() const;
 	Mesh* getMesh() const;
 	std::string getMeshName() const;
 	/*

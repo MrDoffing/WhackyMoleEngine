@@ -9,6 +9,8 @@
 #include "Mineral.h"
 #include "MineralShard.h"
 #include "DepositStation.h"
+#include "toolvisual.h"
+
 
 #include "IOHandler.h" // DEBUG
 
@@ -85,7 +87,7 @@ void EnemyPlayer::onEvent(const Event* e)
 
 
 EnemyPlayer::EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health, bool isTeammate) :
-	PlayerObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Kinematic)
+	PlayerObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Kinematic)	
 {
 	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
 	physx::PxFilterData queryFilterData(FilterGroups::ALL, FilterGroups::GROUP0, 0, 0);
@@ -123,7 +125,10 @@ EnemyPlayer::EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 po
 	setTeammate(isTeammate);
 
 	m_takeDamageSound.setSound("takeDamage");
+	m_hitSound.setSound("moleHit");
 	m_deathSound.setSound("death");
+
+	
 }
 
 EnemyPlayer::~EnemyPlayer()
@@ -175,6 +180,8 @@ void EnemyPlayer::onPlayerStateMessage(PlayerStateMessage messageType, DataStrea
 		stopGrapple(data.grappleData.stopGrapple);
 		setAnimation(data.animation);
 		setDig(data.animation.type == NetShared::AnimationEvent::Dig);
+		m_activeTool = data.activeTool;
+		// TODO: update active weapon
 		break;
 	}
 	}
@@ -239,6 +246,23 @@ void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
 	}
 }
 
+void EnemyPlayer::drawTools()
+{
+	Scene* scene = SceneItem::getScene();
+
+	const auto& playerStates = *scene->getGameObjects<PlayerState>();
+	const auto playerState = std::ranges::find(playerStates, getClientId(), &PlayerState::getClientId);
+	if (playerState == playerStates.end())
+	{
+		ErrorLogger::logError("Enemy player state not found");
+	}
+	
+	const auto& loadout = playerState->get()->getData().loadoutInfo;
+	if (m_activeTool == ActiveWeaponTool::MeleeTool)
+		ToolVisual::drawStatic(loadout.m_meleeToolType, m_animated_character, playerState->get()->getData().teamColor);
+	ToolVisual::drawStatic(loadout.m_movementToolType, m_animated_character, playerState->get()->getData().teamColor);
+}
+
 void EnemyPlayer::_draw(const float4x4& matrix)
 {
 	Scene* scene = SceneItem::getScene();
@@ -254,6 +278,8 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 		if (m_grapplingHook.getHookState() != GrapplingHook::HookState::Hook_Inactive)
 			m_grapplingHook.draw();
 		m_meshMineralBag.draw(m_animated_character.getMatrix());
+
+		drawTools();		
 	}
 	else
 	{
@@ -318,7 +344,7 @@ void EnemyPlayer::_update(double dt)
 	float3 viewForward = Normalize(float3::Transform(float3(0, 0, 1), float4x4::CreateFromQuaternion(m_targetRot)));
 	lookTo(Normalize(viewForward * float3(1, 0, 1))); // look to horizontal forward
 
-	m_animated_character.setPosition(this->getPosition() + float3(0, -0.33f, 0));
+	m_animated_character.setPosition(this->getPosition());
 	float3 euler = VectorToEulerAngles(viewForward);
 	float limitXRotation = 0.30f;
 	euler.x = Clamp(euler.x, limitXRotation * -DirectX::XM_PI / 2, limitXRotation * DirectX::XM_PI / 2);
@@ -479,6 +505,8 @@ void EnemyPlayer::onHealthChanged(float previousHealth)
 
 		m_takeDamageSound.setPosition(getPosition());
 		m_takeDamageSound.play();
+		m_hitSound.setPosition(getPosition());
+		m_hitSound.play();
 
 		//Take damage animation // m_currentAnimation does not get set in playerClient
 		NetShared::AnimationEvent animation;
@@ -500,6 +528,12 @@ void EnemyPlayer::onDeath()
 {
 	m_deathSound.setPosition(getPosition());
 	m_deathSound.play();
+}
+
+void EnemyPlayer::onRespawn(float3 position)
+{
+	lerpToPos(position);
+	setPosition(position);
 }
 
 

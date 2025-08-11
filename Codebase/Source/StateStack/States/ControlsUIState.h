@@ -17,6 +17,7 @@ private:
 	std::unique_ptr<Text> m_controls;
 
 	std::unique_ptr<Button> m_backButton;
+	std::unique_ptr<Button> m_tutorialButton;
 
 	std::unique_ptr<DropDownSelection> m_presetSelector;
 

@@ -420,7 +420,7 @@ void MagneticBomb::applyTickDamage()
 		{
 			if (inRange(sharedMineral->getPosition()))
 			{
-				sharedMineral->takeDamage((int)getTickDamage(), CLIENT_ID_NULL);
+				sharedMineral->takeDamage(getTickDamage(), CLIENT_ID_NULL);
 			}
 		}
 	}
@@ -521,7 +521,7 @@ void MagneticBomb::updateExploded(float dt)
 				const float attractSpeed = 0.007f;
 				mineral->move(dir * attractSpeed);			// bug: pulls through terrain. idea: check wall between first? Think audio does that
 
-				m_colorFromMinerals += mineral->getColor();
+				m_colorFromMinerals += mineral->getColor().getRGB();
 				m_nrColorFromMinerals++;
 			}
 		}
@@ -561,7 +561,7 @@ void MagneticBomb::updateGather(float dt)
 				const float attractSpeed = 0.005f;
 				mineral->move(dir * attractSpeed);			// bug: pulls through terrain. idea: check wall between first? Think audio does that
 
-				m_colorFromMinerals += mineral->getColor();
+				m_colorFromMinerals += mineral->getColor().getRGB();
 				m_nrColorFromMinerals++;
 			}
 		}

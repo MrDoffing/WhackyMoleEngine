@@ -3,7 +3,10 @@
 #include "Dynamite.h"
 #include "Controls.h"
 #include "Scene.h"
+#include "UIEvents.h"
+#include "Localization.h"
 
+// Yes, I'm bad at naming. Calculate position while held (but in process of throwing). For 1:st person
 float3 DynamiteThrower::calcThrowPos() const
 {
 	float3 dynamitePos = getPosition() + getUp() * -0.12f;
@@ -55,9 +58,23 @@ void DynamiteThrower::updateHeldDynamite(std::shared_ptr<GameObject>& heldDynami
 	if (heldDynamite.get() == nullptr)
 		return;
 
-	float3 dynamitePos = calcThrowPos();
-	heldDynamite->setRotation(getRotation());
-	heldDynamite->setPosition(dynamitePos);
+
+	float3 toolOffset{};
+	float4x4 boneMatrix = getScene()->getPlayer().getAnimatedCharacter().getBoneMatrix(32);
+	float4x4 toolMatrix = float4x4::CreateRotationX(DirectX::XM_PI / 2) * float4x4::CreateTranslation(toolOffset) * boneMatrix;
+
+	float3 scale, position;
+	Quaternion rotation;
+	toolMatrix.Decompose(scale, rotation, position);
+
+	heldDynamite->setRotation(rotation);
+	heldDynamite->setPosition(position);
+
+
+	// 1:st person
+	//float3 dynamitePos = calcThrowPos();
+	//heldDynamite->setRotation(getRotation());
+	//heldDynamite->setPosition(dynamitePos);
 }
 
 void DynamiteThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite)
@@ -75,6 +92,8 @@ void DynamiteThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite)
 	heldDynamitePtr->setRotation(getRotation());
 	heldDynamitePtr->setPosition(dynamitePos);
 	heldDynamitePtr->addForce(throwVec * 500.0f);
+	m_throwSound.setPosition(dynamitePos);
+	m_throwSound.play();
 
 	// Start throw cooldown
 	m_throwTimer = m_throwCooldown;
@@ -83,6 +102,8 @@ void DynamiteThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite)
 
 	// clear held dynamite
 	m_heldDynamiteInstanceID = INSTANCE_ID_NULL;
+
+	getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::AnimationType::Dig, 2.f, RightArmAnimMode::Single);
 
 }
 
@@ -95,6 +116,10 @@ void DynamiteThrower::igniteDynamite(std::shared_ptr<GameObject>& heldDynamite)
 	heldDynamitePtr->ignite(m_fuseTime);
 
 	m_heldIgnited = true;
+
+	BombFuseAndExplosionEvent event;
+	event.detonationCountDown = m_fuseTime;
+	event.dispatch();
 }
 
 void DynamiteThrower::_draw(const float4x4& matrix)
@@ -188,15 +213,17 @@ DynamiteThrower::DynamiteThrower()
 {
 	m_heldDynamiteInstanceID = createDynamite();
 
+	m_throwSound.setSound("bombThrow");
+
 	// update loadout quick view with info
 	SupplyLoadoutQuickViewEvent event;
 	event.toolType = SupplyLoadoutQuickViewEvent::ExplosiveTool;
-	event.toolName = L"Dynamite";
+	event.toolName = Localization::getWString(L"ui.tools.dynamite");
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
-		L"bomb.svg",
-			L"Throw",
+		L"dynamite.svg",
+			Localization::getWString(L"ui.tools.controls.dynamite.throw"),
 			(int)Controls::ControlFunction::PRIMARY,
-			L"Throw explosive bomb, exploding after a short delay."
-	});
+			Localization::getWString(L"ui.tools.controls.dynamite.throw_desc")
+		});
 	event.dispatch();
 }

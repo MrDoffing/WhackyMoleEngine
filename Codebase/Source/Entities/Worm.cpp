@@ -253,32 +253,34 @@ void Worm::evaluateGoal()
 	std::shared_ptr<MineralShard> targetShard;
 	float bestScore = 0;
 	// players
-	const auto& playerStates = *getScene()->getGameObjects<PlayerState>();
-	for (auto playerState : playerStates) {
-		if (playerState->isInitialized()) {
-			PlayerObject* playerObj = playerState->getPlayerObject();
-			bool isTargetable = !playerObj->hasTag(Taggable::Tag_ExcludeAsTargetForLarry);
-			if (isTargetable) {
-				float3 position = playerObj->getPosition();
-				float distance = (position - getPosition()).Length();
-				float3 groundPosition;
-				bool validPosition = (m_state == WormState::HuntingPlayer ?
-					true :
-					onReachablePosition(position, groundPosition));
-				if (validPosition)
-				{
-					int mineralCount = playerObj->getBagScore();
-					float score = calcScore(position, mineralCount);
-					if (score != -1 && score > bestScore)
-					{
-						bestScore = score;
-						desiredWormState = WormState::HuntingPlayer;
-						targetPlayer = playerObj;
-					}
-				}
-			}
-		}
-	}
+	// TEMPORARY CODE!
+	// Disable aggro for GDC playtest
+	//const auto& playerStates = *getScene()->getGameObjects<PlayerState>();
+	//for (auto playerState : playerStates) {
+	//	if (playerState->isInitialized()) {
+	//		PlayerObject* playerObj = playerState->getPlayerObject();
+	//		bool isTargetable = !playerObj->hasTag(Taggable::Tag_ExcludeAsTargetForLarry);
+	//		if (isTargetable) {
+	//			float3 position = playerObj->getPosition();
+	//			float distance = (position - getPosition()).Length();
+	//			float3 groundPosition;
+	//			bool validPosition = (m_state == WormState::HuntingPlayer ?
+	//				true :
+	//				onReachablePosition(position, groundPosition));
+	//			if (validPosition)
+	//			{
+	//				int mineralCount = playerObj->getBagScore();
+	//				float score = calcScore(position, mineralCount);
+	//				if (score != -1 && score > bestScore)
+	//				{
+	//					bestScore = score;
+	//					desiredWormState = WormState::HuntingPlayer;
+	//					targetPlayer = playerObj;
+	//				}
+	//			}
+	//		}
+	//	}
+	//}
 	// shards
 	if (m_mineralCount < m_mineralCapacity) // worm isnt full of minerals
 	{
@@ -1196,6 +1198,8 @@ Worm::Worm() : GameObject(Identifier::GetClassID<Worm>(), PhysicsType::None, fal
 Worm::~Worm()
 {
 	m_sound_bugHiss.stop();
+	m_sound_bugWalking.stop();
+	m_sound_bugWalkingAngry.stop();
 }
 
 void Worm::HeadPiece::update(const std::vector<Transformation>& skeleton, size_t i, double dt)

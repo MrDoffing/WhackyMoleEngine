@@ -27,6 +27,9 @@ public:
 	void setFontStrech(DWRITE_FONT_STRETCH strech);
 	void setFontSize(float size);
 
+	std::wstring getFontName() const;
+	float getFontSize() const;
+
 	void scaleFont(float percentage);
 	IDWriteTextFormat* GetFormat();
 };

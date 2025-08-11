@@ -1,41 +1,45 @@
 #include "pch.h"
+#include <algorithm>
 #include "Mineral.h"
 #include "Graphics.h"
 #include "Physics.h"
 #include "MineralShard.h"
 #include "Scene.h"
+#include "Palette.h"
 
 const std::vector<float3> Mineral::s_mineralColors = {
-	// Pink
-	float3(0.76f, 0.14f, 0.33f),
-	float3(0.94f, 0.31f, 0.47f),
-
 	// Purple
-	float3(0.56f, 0.37f, 0.66f),
-	float3(0.66f, 0.52f, 0.95f),
-
-	// Blue
-	float3(0.30f, 0.61f, 0.90f),
-	float3(0.56f, 0.83f, 1.00f),
-
-	// Cyan
-	float3(0.04f, 0.69f, 0.61f),
-	float3(0.19f, 0.88f, 0.73f),
-
+	GamePalette::Mineral::Purple::Top.getRGB(),
+	GamePalette::Mineral::Purple::Bottom.getRGB(),
+	GamePalette::Mineral::Purple::Shine.getRGB(),
+	// Pink
+	GamePalette::Mineral::Pink::Top.getRGB(),
+	GamePalette::Mineral::Pink::Bottom.getRGB(),
+	GamePalette::Mineral::Pink::Shine.getRGB(),
+	// Red
+	GamePalette::Mineral::Red::Top.getRGB(),
+	GamePalette::Mineral::Red::Bottom.getRGB(),
+	GamePalette::Mineral::Red::Shine.getRGB(),
+	// Orange
+	GamePalette::Mineral::Orange::Top.getRGB(),
+	GamePalette::Mineral::Orange::Bottom.getRGB(),
+	GamePalette::Mineral::Orange::Shine.getRGB(),
+	// Yellow
+	GamePalette::Mineral::Yellow::Top.getRGB(),
+	GamePalette::Mineral::Yellow::Bottom.getRGB(),
+	GamePalette::Mineral::Yellow::Shine.getRGB(),
 	// Green
-	float3(0.57f, 0.86f, 0.41f),
-	float3(0.80f, 0.87f, 0.42f),
-
-	// Red 
-	float3(0.68f, 0.14f, 0.20f),
-	float3(0.91f, 0.23f, 0.23f),
-
-	////Orange
-	float3(0.98f, 0.42f, 0.11f),
-	float3(0.98f, 0.76f, 0.17f),
-
-	//White
-	//float3(1.00f, 1.00f, 1.00f),
+	GamePalette::Mineral::Green::Top.getRGB(),
+	GamePalette::Mineral::Green::Bottom.getRGB(),
+	GamePalette::Mineral::Green::Shine.getRGB(),
+	// Cyan
+	GamePalette::Mineral::Cyan::Top.getRGB(),
+	GamePalette::Mineral::Cyan::Bottom.getRGB(),
+	GamePalette::Mineral::Cyan::Shine.getRGB(),
+	// Blue
+	GamePalette::Mineral::Blue::Top.getRGB(),
+	GamePalette::Mineral::Blue::Bottom.getRGB(),
+	GamePalette::Mineral::Blue::Shine.getRGB()
 };
 
 const std::vector<std::vector<std::string>> Mineral::s_mineralSets = {
@@ -79,6 +83,15 @@ void Mineral::_draw(const float4x4& matrix)
 	float dist = float3::DistanceSquared(Graphics::getInstance()->getActiveCamera().getPosition(), getPosition());
 	fillPipelineInstances();
 	Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance, -dist, RenderingSection::RefractionRendering);
+
+	if (isLinked())
+	{
+		float diff = (getScene()->m_player->getPosition() - getPosition()).Length();
+		diff = Map(diff, 0.f, 20.f, 0.8f, 1.3f);
+		diff = Saturate(diff);
+		
+		//Graphics::getInstance()->debugDraw_magneticField(m_mesh.getMeshName(), getMatrix(), getColor() * diff);
+	}
 }
 
 void Mineral::fillPipelineInstances()
@@ -86,8 +99,9 @@ void Mineral::fillPipelineInstances()
 	m_pipelineInstance->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
 	m_pipelineInstance->setConstantBuffer(2, m_objectBuffer, PipelineStage::Stage_Fragment);
 	Mesh* mesh = m_mesh.getMesh();
-	if (mesh)
+	if (mesh) {
 		mesh->fillPipelineInstance(*m_pipelineInstance);
+	}
 	m_pipelineInstance->setShaderResourceView(4, m_texResource.get().getSRV(), PipelineStage::Stage_Fragment);
 }
 
@@ -100,10 +114,24 @@ void Mineral::initConstantBuffer()
 
 void Mineral::updateConstantBuffer()
 {
-	if (m_objectBuffer.cb_color == float4(m_color.x, m_color.y, m_color.z, 1))
-		return;
-	m_objectBuffer.cb_color = float4(m_color.x, m_color.y, m_color.z, 1);
-	m_objectBuffer.updateBuffer();
+	bool updated = false;
+	if (m_objectBuffer.cb_topColor != float4(m_topColor.x, m_topColor.y, m_topColor.z, 1)) {
+		m_objectBuffer.cb_topColor = float4(m_topColor.x, m_topColor.y, m_topColor.z, 1);
+		updated = true;
+	}
+	if (m_objectBuffer.cb_bottomColor != float4(m_bottomColor.x, m_bottomColor.y, m_bottomColor.z, 1)) {
+		m_objectBuffer.cb_bottomColor = float4(m_bottomColor.x, m_bottomColor.y, m_bottomColor.z, 1);
+		updated = true;
+	}
+	if (m_objectBuffer.cb_shineColor != float4(m_shineColor.x, m_shineColor.y, m_shineColor.z, 1)) {
+		m_objectBuffer.cb_shineColor = float4(m_shineColor.x, m_shineColor.y, m_shineColor.z, 1);
+		updated = true;
+	}
+
+
+	if (updated) {
+		m_objectBuffer.updateBuffer();
+	}
 }
 
 void Mineral::read_sceneNode_internal(std::ifstream& file)
@@ -114,7 +142,7 @@ void Mineral::read_sceneNode_internal(std::ifstream& file)
 	if (m_editProperties.typeIdx != -1)
 		setModelDestructionSteps(s_mineralSets[m_editProperties.typeIdx]);
 	if (m_editProperties.colorIdx != -1)
-		setColor(s_mineralColors[m_editProperties.colorIdx]);
+		setColorByIndex(m_editProperties.colorIdx);
 	initLight();
 }
 
@@ -188,10 +216,49 @@ void Mineral::setModelDestructionSteps(std::vector<std::string> meshNames)
 	m_mesh.load(m_meshFrameNames[0]);
 }
 
-void Mineral::setColor(float3 color)
+void Mineral::setColor(float3 topColor, float3 bottomColor, float3 shineColor)
 {
-	m_color = color;
-	m_mesh.setColor(m_color);
+	m_topColor = topColor;
+	m_bottomColor = bottomColor;
+	m_shineColor = shineColor;
+}
+
+void Mineral::setColorBySimilarity(float3 color)
+{
+	float hue = rgb2hsv(color).x;
+
+	auto mostSimilar = [hue](float3 colorFromArray)
+		{
+			float hueFromArray = rgb2hsv(colorFromArray).x;
+			return min(360.0f - abs(hue - hueFromArray), abs(hue - hueFromArray));
+		};
+
+	float mostSimilarValue = 99;
+	float mostSimilarIndex = 99;
+	int size = s_mineralColors.size();
+	//We only want to compare every 3 colors as the rest are complimentary
+	for (int i = 0; i < s_mineralColors.size(); i+= 3)
+	{
+		float hueFromArray = rgb2hsv(s_mineralColors.at(i)).x;
+		float similarity = abs(hue - hueFromArray);
+		if (similarity < mostSimilarValue)
+		{
+			mostSimilarValue = similarity;
+			mostSimilarIndex = i;
+		}
+	}
+
+	setColorByIndex(mostSimilarIndex);
+}
+
+void Mineral::setColorByIndex(int colorIndex)
+{
+	int top = colorIndex;
+	int bottom = colorIndex + 1;
+	int shine = colorIndex + 2;
+	//colorIndex -= colorIndex % 2; // round to even
+	setColor(s_mineralColors.at(top), s_mineralColors.at(bottom), s_mineralColors.at(shine));
+
 }
 
 void Mineral::setLightIntensity(float intensity)
@@ -219,7 +286,7 @@ void Mineral::initLight()
 
 float3 Mineral::getColor() const
 {
-	return m_color;
+	return m_topColor;
 }
 
 PointLight& Mineral::getLight()
@@ -246,7 +313,7 @@ void Mineral::spawnShards(int shardsToSpawn)
 		shardTransform.setScale(float3(1.f) * 1.5f);
 		MineralShard* shardPtr = (MineralShard*)getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Shard,
 			shardTransform.getPosition(), shardTransform.getRotation(), shardTransform.getScale()).get();
-		shardPtr->init(m_particleMeshName, m_color);
+		shardPtr->init(m_particleMeshName, m_topColor);
 		float3 force = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
 		force.Normalize();
 		force *= 2.f;
@@ -306,7 +373,7 @@ void Mineral::damageMineralModel(float damage)
 {
 	m_health = Clamp<float>(m_health - damage, 0, m_maxHealth); // reduce health
 	float healthFactor = (float)m_health / m_maxHealth;
-	m_mesh.setColor(m_color * Map(healthFactor, 0, 1, 0.3f, 1));
+	m_mesh.setColor(m_topColor * Map(healthFactor, 0, 1, 0.3f, 1));
 	scaleLightIntensity(Map(healthFactor, 0, 1, 0.3f, 1) * m_lightIntensity);
 	if (m_meshFrameNames.size() > 0) {
 		int nrOfFrames = (int)m_meshFrameNames.size();
@@ -321,7 +388,7 @@ void Mineral::doHitParticles()
 	hitParticles->loadPreset("mineralHit");
 	std::shared_ptr<ParticleCache> cache = hitParticles->getCache("Cache");
 	if (cache.get()) {
-		cache->getDescription().colors[0] = m_color; // overwrite particle color
+		cache->getDescription().colors[0] = m_topColor; // overwrite particle color
 		cache->getDescription().meshName = m_particleMeshName;
 		cache->reloadMeshFromDescription();
 		cache->getDescription().meshShape.load(m_mesh.getMeshName());
@@ -339,7 +406,7 @@ void Mineral::doDeathParticles()
 	destructionParticles->loadPreset("mineralDestruction");
 	std::shared_ptr<ParticleCache> cache = destructionParticles->getCache("Cache");
 	if (cache.get()) {
-		cache->getDescription().colors[0] = m_color; // overwrite particle color
+		cache->getDescription().colors[0] = m_topColor; // overwrite particle color
 		cache->getDescription().meshName = m_particleMeshName;
 		cache->reloadMeshFromDescription();
 		cache->getDescription().meshShape.load(m_mesh.getMeshName());
@@ -385,7 +452,7 @@ void Mineral::multicast_init(const InitParams& params)
 	setPosition(params.position);
 	setRotation(params.rotation);
 	setScale(params.scale);
-	setColor(params.mineralColor);
+	setColorBySimilarity(params.mineralColor);
 	setLightColor(params.lightColor);
 	setModelDestructionSteps(s_mineralSets[params.setIndex]);
 	setParticleMesh(s_mineralParticles[params.setIndex]);
@@ -408,7 +475,7 @@ void Mineral::imgui_edit()
 			}
 			if (ImGui::InputInt("Mineral Color", &m_editProperties.colorIdx)) {
 				m_editProperties.colorIdx = Clamp<int>(m_editProperties.colorIdx, 0, (int)s_mineralColors.size() - 1);
-				setColor(s_mineralColors[m_editProperties.colorIdx]);
+				setColorByIndex(m_editProperties.colorIdx);
 			}
 			if (ImGui::Button("Init Light")) {
 				initLight();

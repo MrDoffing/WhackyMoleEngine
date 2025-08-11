@@ -12,6 +12,8 @@ private:
 	Microsoft::WRL::ComPtr<IWICBitmapFrameDecode> m_bitMapSource;
 	Microsoft::WRL::ComPtr<IWICFormatConverter> m_bitMapConvert;
 	Microsoft::WRL::ComPtr<ID2D1Bitmap> m_bitmap;
+	std::wstring m_loadedFile;
+	bool m_keepResolutionRatio = true;
 
 	D2D1_RECT_F m_position;
 	float m_opacity;
@@ -25,12 +27,14 @@ private:
 	void scale() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
-	Image(GridPosition position = GridPosition(), std::wstring imageFile = L"Doge.png") noexcept;
+	Image(GridPosition position = GridPosition(), std::wstring imageFile = L"") noexcept;
 	virtual ~Image() = default;
 
+	void load(std::wstring imageFile);
 
 	void setOpacity(float alpha);
 	void setGridPositionType(GRID_POSITION_TYPE positionType);
+	void keepResolutionRatio(bool state);
 
 	void update() override;
 };

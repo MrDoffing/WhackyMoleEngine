@@ -3,6 +3,7 @@
 #include "NetworkUtility.h"
 #include "DrawableMesh.h"
 #include "SoundEntity.h"
+#include "ParticleSystem.h"
 
 class MineralDrop : public GameObject
 {
@@ -16,6 +17,9 @@ private:
 	DrawableMesh m_mesh;
 
 	SoundEntity m_sound_pickup;
+	SoundEntity m_sound_idle; // to guide players
+
+	std::shared_ptr<ParticleSystem> m_particlesIdle;
 
 	const float PICKUP_RANGE = 1.f;
 	const float2 SCALE_RANGE = float2(1.5f, 4.f); // range of scales for the mineral drop
@@ -27,11 +31,13 @@ private:
 
 	void onInternalMessage(int type, DataStream& message) override;
 
+	void updateAnimation(double dt);
 	void playPickupSound();
 
 public:
 	virtual DirectX::BoundingBox getLocalBoundingBox() const override;
-	
+	void onDestruction() override;
+
 	size_t getMineralCount();
 
 	struct InitParams

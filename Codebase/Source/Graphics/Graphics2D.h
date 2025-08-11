@@ -112,6 +112,13 @@ public:
 		ID2D1LinearGradientBrush** linearGradientBrush
 	);
 
+	static void DrawGeometry(
+		ID2D1Geometry* geometry,
+		ID2D1Brush* brush,
+		FLOAT strokeWidth = 1.f,
+		ID2D1StrokeStyle* strokeStyle = nullptr
+	);
+
 	static void FillGeometry(
 		ID2D1Geometry* geometry,
 		ID2D1Brush* brush,

@@ -140,8 +140,7 @@ static float3 hsv2rgb(float3 in)
     return out;
 }
 
-// In majority of the objects there will exist a base color, hover color and click color. 
-// To make widgets less cluttered these classes and structs will manage all of the color storage.
+// Both for UI but also the game in general it would be easier if we stick to the color class so we can support multiple formats across the whole 
 struct Color
 {
 	UINT32 m_color;
@@ -153,22 +152,29 @@ struct Color
 		float3 col = UINT32ToRGB(m_color);
 		return float4(col.x, col.y, col.z, m_opacity);
 	}
+    float getOpacity() const {
+        return m_opacity;
+    }
 	Color(UINT32 color = 0xffffff, float opacity = 1.0f)
 	{
 		m_color = color;
 		m_opacity = opacity;
 	}
+    Color(float red, float green, float blue, float opacity = 1.f) {
+        m_color = rgbToUINT32(red, green, blue);
+        m_opacity = opacity;
+    }
 	Color(D2D1_COLOR_F color) {
 		m_color = rgbToUINT32(color.r, color.g, color.b);
 		m_opacity = color.a;
 	}
-	Color(float3 color, float opacity) {
-		m_color = rgbToUINT32(color.x, color.y, color.z);
+	Color(float3 RGB, float opacity = 1.f) {
+		m_color = rgbToUINT32(RGB.x, RGB.y, RGB.z);
 		m_opacity = opacity;
 	}
-	Color(float4 color) {
-		m_color = rgbToUINT32(color.x, color.y, color.z);
-		m_opacity = color.w;
+	Color(float4 RGBO) {
+		m_color = rgbToUINT32(RGBO.x, RGBO.y, RGBO.z);
+		m_opacity = RGBO.w;
 	}
 };
 

@@ -121,7 +121,7 @@ private:
 	struct TimeStamp
 	{
 		std::string m_identifier;
-		LARGE_INTEGER m_stamp;
+		LARGE_INTEGER m_stamp{};
 		void queryTime()
 		{
 			QueryPerformanceCounter(&m_stamp);

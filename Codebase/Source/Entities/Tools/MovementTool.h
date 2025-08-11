@@ -21,7 +21,7 @@ protected:
 
 public:
 	virtual DirectX::BoundingBox getLocalBoundingBox() const override;
-
+	virtual void setColorAlpha(float alpha) {};
 	bool isEquipped() const;
 	void setEquipped(bool equipped);
 	virtual void onEquipped() {}

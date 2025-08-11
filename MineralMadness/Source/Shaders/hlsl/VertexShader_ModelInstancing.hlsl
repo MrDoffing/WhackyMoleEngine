@@ -19,7 +19,7 @@ struct PerInstance
 {
     float4x4 worldMatrix : WORLD;
     float4x4 invTraWorldMatrix : INVTRAWORLD;
-    float3 color : COLOR;
+    float4 color : COLOR;
 };
 
 struct v2p
@@ -49,7 +49,7 @@ v2p main(Vertex ip, Material mc, PerInstance instanceData)
     output.vNormal = mul(float4(ip.norm, 0), instanceData.invTraWorldMatrix).xyz; // world space
     output.vNormal = mul(float4(output.vNormal, 0), cb_camMatrices.viewMatrix).xyz; // view space
     output.vNormal = normalize(output.vNormal.xyz);
-    output.color = mc.color * float4(instanceData.color, 1);
+    output.color = mc.color * instanceData.color;
     output.roughness = mc.roughness;
     output.metallicness = mc.metallicness;
     output.emission = mc.emission;

@@ -1,9 +1,15 @@
 #include "pch.h"
 #include "LoadoutQuickViewUI.h"
+#include "_UIWidgets.h"
 
 void LoadoutQuickViewUI::draw(const D2D1::Matrix3x2F& transform)
 {
-	//m_group->render(transform);
+	// Render background, covering entire screen
+	const float2 screenSize((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
+	D2D1::Matrix3x2F invMat = transform;
+	invMat.Invert();
+	m_background->setGridPosition(GridPosition(float2(0, 0), screenSize, HorAlign::Left, VerAlign::Top)); // force to cover entire screen
+	m_background->render(invMat); // undo transformation to get back to display space.
 }
 
 void LoadoutQuickViewUI::setupUI_ability(std::stack<UIGroup*>& groupQueue, float2 position, std::wstring svgIcon, std::wstring abilityName, Controls::ControlFunction function, std::wstring description)
@@ -41,9 +47,10 @@ void LoadoutQuickViewUI::setupUI_ability(std::stack<UIGroup*>& groupQueue, float
 	{ // Control text
 		float2 pos(0, 35);
 		float2 size(300, 20);
-		std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_textFormat_small, Controls::getBinding(function));
+		std::shared_ptr<keyIcon> shape = std::make_shared<keyIcon>(pos, keyIcon::ButtonSize::SMALL, function, ConsoleType::DYNAMIC);
+		//std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_textFormat_small, Controls::getBinding(function));
 		group->addChild(shape);
-		shape->setColor(Color(0x7a7979, 1.f));
+		//shape->setColor(Color(0x7a7979, 1.f));
 	}
 	{ // Description text
 		float2 pos(0, 35 + 25);
@@ -122,8 +129,8 @@ void LoadoutQuickViewUI::update(double dt)
 		float animFactor = 1.f - m_animTimer / m_animDuration;
 
 		std::function<float(float)> smoothInterpolation = [=](float x) {
-			return 1.f - pow(1.f - sin(x * 3.1415f * 0.5f), 2);
-		};
+			return 1.f - powf(1.f - sin(x * 3.1415f * 0.5f), 2);
+			};
 		float backgroundOpacity = Saturate(Map(animFactor, 0.0f, 0.3f, 0, 1));
 		m_backgroundHeader->getFillBrush().setOpacity(backgroundOpacity);
 		m_background->getFillBrush().setOpacity(backgroundOpacity);
@@ -143,22 +150,22 @@ LoadoutQuickViewUI::LoadoutQuickViewUI(GridPosition gridPosition)
 	float2 rectPos(rect.left, rect.top);
 	float2 rectSize(rect.right - rect.left, rect.bottom - rect.top);
 
-	m_textFormat_header = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 100.0f);
+	m_textFormat_header = std::make_shared<TextFormat>(UIFonts::GameUI::General, 100.0f);
 	m_textFormat_header->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
-	m_textFormat_large = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 40.0f);
+	m_textFormat_large = std::make_shared<TextFormat>(UIFonts::GameUI::General, 40.0f);
 	m_textFormat_large->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-	m_textFormat_largeCentered = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 40.0f);
+	m_textFormat_largeCentered = std::make_shared<TextFormat>(UIFonts::GameUI::General, 40.0f);
 	m_textFormat_largeCentered->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
-	m_textFormat_medium = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	m_textFormat_medium = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 	m_textFormat_medium->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-	m_textFormat_mediumCentered = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	m_textFormat_mediumCentered = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 	m_textFormat_mediumCentered->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
-	m_textFormat_small = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+	m_textFormat_small = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
 	m_textFormat_small->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-	m_textFormat_smallCentered = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+	m_textFormat_smallCentered = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
 	m_textFormat_smallCentered->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
 	std::stack<UIGroup*> groupQueue;
@@ -168,7 +175,7 @@ LoadoutQuickViewUI::LoadoutQuickViewUI(GridPosition gridPosition)
 		float2 pos = rectPos;
 		float2 size = rectSize;
 		std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
-		group->addChild(shape);
+		//group->addChild(shape);
 		shape->setSolidFillColor(Color(float3::Zero, 0.75f));
 		m_background = shape;
 	}

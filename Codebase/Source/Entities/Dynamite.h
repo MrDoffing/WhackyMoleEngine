@@ -79,7 +79,10 @@ private:
 	SoundEntity m_fuseStartSound;
 	SoundEntity m_fuseSound;
 	SoundEntity m_fuseEndSound;
+	SoundEntity m_bounceSound;
 
+	float m_bouncCurrentColdown = 0.0f;
+	const float m_bouncSoundColdown = 0.1f;
 	const float m_terrainDamageSoundThreshold = 0.1f;
 
 	void setExplosionParticles();
@@ -87,6 +90,7 @@ private:
 	void _update(double dt) override;
 
 	void onInternalMessage(int type, DataStream& message) override;
+	void onCollision(GameObject* object) override;
 
 protected:
 	//Network ID of client throwing the bomb

@@ -2,10 +2,10 @@
 #include "Text.h"
 #include "SoundEntity.h"
 
-class HotspotEventNotice : public EventListener
+class HotspotEventNotice : public UIComponent
 {
 private:
-	std::unique_ptr<Text> m_text;
+	std::shared_ptr<Text> m_text;
 	float m_timer;
 	float m_visibilityDuration;
 
@@ -19,6 +19,5 @@ public:
 	void update(double dt);
 	void setTimer(float time = 0.f);
 	void onEvent(const Event* e) override;
-	void render();
 };
 

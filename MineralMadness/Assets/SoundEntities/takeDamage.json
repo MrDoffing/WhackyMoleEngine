@@ -20,32 +20,32 @@
 	[
 		{
 			"pitch" : 1.0,
-			"sound" : "mole_hit_1",
+			"sound" : "mole_squeal_1",
 			"volume" : 1.0
 		},
 		{
 			"pitch" : 1.0,
-			"sound" : "mole_hit_2",
+			"sound" : "mole_squeal_2",
 			"volume" : 1.0
 		},
 		{
 			"pitch" : 1.0,
-			"sound" : "mole_hit_3",
+			"sound" : "mole_squeal_3",
 			"volume" : 1.0
 		},
 		{
 			"pitch" : 1.0,
-			"sound" : "mole_hit_4",
+			"sound" : "mole_squeal_4",
 			"volume" : 1.0
 		},
 		{
 			"pitch" : 1.0,
-			"sound" : "mole_hit_5",
+			"sound" : "mole_squeal_5",
 			"volume" : 1.0
 		},
 		{
 			"pitch" : 1.0,
-			"sound" : "mole_hit_6",
+			"sound" : "mole_squeal_6",
 			"volume" : 1.0
 		}
 	],

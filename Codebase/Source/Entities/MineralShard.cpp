@@ -43,8 +43,9 @@ void MineralShard::_draw(const float4x4& matrix)
 	DrawableObject::updateMatrixBuffer(transform.getMatrix() * matrix);
 
 	if (m_objectBuffer.isInitilized()) {
-		float3 c = m_mesh.getColor();
-		m_objectBuffer.cb_color = float4(c.x, c.y, c.z, 1);
+		m_objectBuffer.cb_topColor = m_mesh.getColor().getRGBA();
+		m_objectBuffer.cb_bottomColor = m_mesh.getColor().getRGBA();
+		m_objectBuffer.cb_shineColor = m_mesh.getColor().getRGBA();
 		m_objectBuffer.updateBuffer();
 	}
 
@@ -148,7 +149,7 @@ void MineralShard::attemptToClaimForPlayer(I_Player* player, float3 position)
 		return; // already claimed (waiting to be deleted)
 
 	float distanceToPlayer = (position - getPosition()).Length();
-	if (distanceToPlayer < m_grabDistance)
+	if (player->isAlive() && distanceToPlayer < m_grabDistance)
 	{
 		// send event to clients
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Claim, NetworkMessageDestination::Clients);
@@ -341,11 +342,11 @@ void MineralShard::setModel(std::string modelName)
 	m_objectBuffer.cb_refractionSetting = float4(0.2f, 0.f, 0.f, 0.f);
 }
 
-void MineralShard::setColor(float3 color)
+void MineralShard::setColor(Color color)
 {
 	m_mesh.setColor(color);
 
-	m_light.setColor(color);
+	m_light.setColor(color.getRGB());
 }
 
 std::string MineralShard::getModelName() const
@@ -353,7 +354,7 @@ std::string MineralShard::getModelName() const
 	return m_modelName;
 }
 
-float3 MineralShard::getColor() const
+Color MineralShard::getColor() const
 {
 	return m_mesh.getColor();
 }

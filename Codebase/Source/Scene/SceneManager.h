@@ -32,6 +32,16 @@ private:
 	float m_orbitDistance = 1.5f;
 	int m_scrollStep = 0;
 
+	//Cinematic Dev mode only
+	std::vector<float3> m_cameraSteps;
+	int m_curCameraStepIndex;
+	float m_cameraSpeedMin;
+	float m_cameraSpeedMax;
+	float m_cameraRotationSpeedMin;
+	float m_cameraRotationSpeedMax;
+	bool m_cameraTravel = false;
+	bool m_smoothCamera = false;
+
 	//Cave creation
 	bool m_syncedCaveCreated = false;
 	int m_mineralNetIDCount = 0;

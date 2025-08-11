@@ -6,23 +6,53 @@
 #include "Scene.h"
 #include "MeshRepository.h"
 
+
 void DepositStation::initSpotLights()
 {
+	float2 animRange[2] = { float2(0.1f, 1.f), float2(-1.f, -0.1f) };
 	for (size_t i = 0; i < 2; i++)
 	{
-		float3 pos = float3::Transform(float3(powf(-1, (float)i) * 0.1f, 0.53f, 0.f), getMatrix());
-		float3 dir = float3::TransformNormal(float3(powf(-1, (float)i), 1.f, 0.f), getRotationMatrix());
-
-		m_spotLight[i] = Spotlight(pos, 5, float3(1.f, 1.f, 0.75f), dir, DirectX::XM_PI / 5, 2);
-		m_spotLight[i].setLightCookie("mine-wagon.png");
-		m_spotLight[i].enableShadowMapping();
-		m_spotLight[i].setVolymetricLight(true);
-
-		m_spotLightMesh[i].setPosition(pos);
-		m_spotLightMesh[i].load("BankSpotlight.fbx");
+		float3 pos = float3::Transform(float3(powf(-1, i) * 0.1f, 0.53f, 0.f), getMatrix());
+		float3 dir = float3::TransformNormal(float3(powf(-1, i), 1.f, 0.f), getRotationMatrix());
+		m_spotLights[i].initSpotLight(pos, dir, animRange[i]);
 	}
-	updateSpotlightAnimationDirections();
-	updateSpotlightAnimationDirections();
+}
+
+void DepositStation::updateSpotlights(double dt)
+{
+	if (!m_active || m_animationState == Descending || m_animationState == Ascending)
+	{
+		for (int i = 0; i < 2; i++)
+		{
+			m_spotLights[i].setState(DepositStationSpotlight::SpotlightState::Inactive);
+		}
+	}
+	else if (isPlayerDepositing())
+	{
+		for (int i = 0; i < 2; i++)
+		{
+			m_spotLights[i].setState(DepositStationSpotlight::SpotlightState::Depositing);
+		}
+	}
+	else if (getNrOfPlayersInStationRange() > 1)
+	{
+		for (int i = 0; i < 2; i++)
+		{
+			m_spotLights[i].setState(DepositStationSpotlight::SpotlightState::Contested);
+		}
+	}
+	else
+	{
+		for (int i = 0; i < 2; i++)
+		{
+			m_spotLights[i].setState(DepositStationSpotlight::SpotlightState::Available);
+		}
+	}
+
+	for (int i = 0; i < 2; i++)
+	{
+		m_spotLights[i].update(dt);
+	}
 }
 
 void DepositStation::updateSpotLightsPosition()
@@ -30,8 +60,7 @@ void DepositStation::updateSpotLightsPosition()
 	for (size_t i = 0; i < 2; i++)
 	{
 		float3 pos = float3::Transform(float3(powf(-1, (float)i) * 0.1f, 0.53f, 0.f), getMatrix());
-		m_spotLightMesh[i].setPosition(pos);
-		m_spotLight[i].setPosition(pos);
+		m_spotLights[i].setPosition(pos);
 	}
 }
 
@@ -83,6 +112,43 @@ void DepositStation::owner_depositScore(const int& score, const ClientID& deposi
 	}
 }
 
+int DepositStation::getNrOfPlayersInStationRange()
+{
+	const std::vector<std::shared_ptr<PlayerState>>& players = *getScene()->getGameObjects<PlayerState>();
+	int playersInRange = 0;
+	for (auto player : players)
+	{
+		if (player->isInitialized()) {
+			float dist = DirectX::SimpleMath::Vector3::Distance(player->getPlayerObject()->getPosition(), this->getPosition());
+			if (dist < m_stationRadius && player->isAlive()) {
+				playersInRange++;
+			}
+		}
+	}
+	return playersInRange;
+}
+
+bool DepositStation::isPlayerDepositing()
+{
+	bool depositing = false;
+
+	const std::vector<std::shared_ptr<PlayerState>>& players = *getScene()->getGameObjects<PlayerState>();
+	std::vector<std::shared_ptr<PlayerState>> playersInRange;
+	for (auto player : players)
+	{
+		if (player->isInitialized()) {
+			float dist = DirectX::SimpleMath::Vector3::Distance(player->getPlayerObject()->getPosition(), this->getPosition());
+			if (dist < m_stationRadius && player->isAlive()) {
+				playersInRange.push_back(player);
+			}
+		}
+	}
+
+	depositing = playersInRange.size() == 1 && playersInRange[0]->getBagScore() > 0;
+
+	return depositing;
+}
+
 std::wstring DepositStation::getInventoryPercentage()
 {
 	return std::to_wstring(100 * m_stationInventory / m_stationCapacity) + L"%";
@@ -104,36 +170,6 @@ int DepositStation::getStationId() const
 	return m_stationId;
 }
 
-void DepositStation::updateSpotlightAnimationDirections()
-{
-	float x[] = { RandomFloat(0.1f,1.f), RandomFloat(-1.f,-0.1f) };
-	for (size_t i = 0; i < 2; i++)
-	{
-		m_animationDirStart[i] = m_spotLight[i].getDirection();
-
-		float3 direction = float3(x[i], RandomFloat(-0.2f, 0.8f), RandomFloat(-0.7f, 0.7f));
-		direction = float3::TransformNormal(direction, getRotationMatrix());
-		m_animationDirEnd[i] = direction;
-	}
-}
-
-void DepositStation::updateSpotlights(double dt)
-{
-	m_animationTime += (float)dt;
-	const float phaseTime = 2.f;
-	if (m_animationTime > phaseTime)
-	{
-		m_animationTime -= phaseTime;
-		updateSpotlightAnimationDirections();
-	}
-	float inter = m_animationTime / phaseTime;
-	for (size_t i = 0; i < 2; i++)
-	{
-		float3 dir = Lerp(m_animationDirStart[i], m_animationDirEnd[i], inter);
-		m_spotLight[i].setDirection(dir);
-		m_spotLightMesh[i].lookTo(dir);
-	}
-}
 
 void DepositStation::updatePileAnimation(double dt)
 {
@@ -158,6 +194,7 @@ void DepositStation::sendInteractUIEvent()
 	PlayerNearDepositStationEvent event;
 	event.nearby = m_withinDistance;
 	event.depositing = m_depositing;
+	event.contested = m_contested;
 	event.depositNumber = m_depositNumber;
 	event.depositStationPosition = getPosition();
 	event.speed = Map(m_depositRate, m_minDepositRate, m_maxDepositRate, 0, 1); // value between [0, 1], 0 = min speed, 1 = max speed
@@ -278,8 +315,9 @@ void DepositStation::updateAnimation(double dt)
 
 			if (m_activeAnimationTimer > 1.8f && m_nrOfDroppedShards < m_shardsToDrop / 2)
 				dropMineralShards();
-			else if (m_activeAnimationTimer > 3.0f && m_nrOfDroppedShards < m_shardsToDrop)
-				dropMineralShards();
+			/* Note: Second wave of minerals is spawning outside terrain. Is problematic so we remove it for now. */
+			//else if (m_activeAnimationTimer > 3.0f && m_nrOfDroppedShards < m_shardsToDrop)
+			//	dropMineralShards();
 		}
 		else
 		{
@@ -350,8 +388,7 @@ void DepositStation::_draw(const float4x4& matrix)
 
 		for (size_t i = 0; i < 2; i++)
 		{
-			m_spotLight[i].draw();
-			m_spotLightMesh[i].draw();
+			m_spotLights[i].draw(matrix);
 		}
 
 		// draw chain	
@@ -370,6 +407,7 @@ void DepositStation::_draw(const float4x4& matrix)
 DepositStation::DepositStation() : GameObject(Identifier::GetClassID<DepositStation>(), PhysicsType::Static, false)
 {
 	EventListener::attach<GameOverEvent>();
+	EventListener::attach<TutorialStationEvent>();
 
 	Taggable::attachTag(Tag_IconDrawable);
 
@@ -384,8 +422,9 @@ DepositStation::DepositStation() : GameObject(Identifier::GetClassID<DepositStat
 	m_depositAvailableSound.setSound("deposit_available");
 	m_depositCloseSound.setSound("depositClose");
 
-	m_stationRadius = 1.0f;
-	m_animationTime = 0.f;
+	m_stationCapacity = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().pointsPerCart;
+
+	m_tutorialCart = Network::getInstance()->getLobbyManager().getType() == LobbyMatchType::Tutorial;
 }
 
 DepositStation::~DepositStation()
@@ -403,6 +442,7 @@ void DepositStation::multicast_onMoveStation(const float3& position)
 	m_stationInventory = 0; // reset
 
 	setTargetPosition(position);
+
 	initSpotLights();
 
 	MoveDepositStation ev;
@@ -437,6 +477,9 @@ void DepositStation::moveStation()
 		attempts--;
 	} while (scene.m_mc->isInGround(pos) && attempts > 0);
 
+	if (m_tutorialCart)
+		pos = float3(6.0f, 5.4f, 5.6f);
+
 	float3 forward = float3(0.f, -1.f, 0.f);
 	float rayDistance = 10.f;
 	float3 intersectionPoint, intersectionNormal;
@@ -468,7 +511,8 @@ void DepositStation::_update(double dt)
 	if (isHost()) {
 		if (!m_active)
 		{
-			m_inactiveTimer += dt;
+			if (!m_tutorialCart)
+				m_inactiveTimer += dt;
 
 			if (m_inactiveTimer > m_inactiveDuration)
 			{
@@ -525,19 +569,9 @@ void DepositStation::_update(double dt)
 	int mineralsInventory = SceneItem::getScene()->getPlayer().getBagScore();
 
 	// Check how many players is within range
-	const std::vector<std::shared_ptr<PlayerState>>& players = *getScene()->getGameObjects<PlayerState>();
-	int playersInRange = 0;
-	for (auto player : players)
-	{
-		if (player->isInitialized()) {
-			float dist = DirectX::SimpleMath::Vector3::Distance(player->getPlayerObject()->getPosition(), this->getPosition());
-			if (dist < m_stationRadius) {
-				playersInRange++;
-			}
-		}
-	}
-
-	if (m_active && depositDistance <= m_stationRadius && playersInRange < 2)
+	int playersInRange = this->getNrOfPlayersInStationRange();
+	
+	if (m_active && depositDistance <= m_stationRadius && SceneItem::getScene()->getPlayer().isAlive())
 	{
 		// If player is within range send out UI event
 		if (!m_withinDistance)
@@ -546,8 +580,27 @@ void DepositStation::_update(double dt)
 			this->sendInteractUIEvent();
 		}
 
-		//if (Controls::controlDown(Controls::INTERACT))
+		// Check if station is contested and updated UI
+		if (playersInRange > 1)
 		{
+			if (!m_contested)
+			{
+				m_contested = true;
+				m_depositing = false;
+				m_depositTimer = 0.0;
+				m_depositNumber = 0;
+				m_originalInventory = 0;
+				sendInteractUIEvent();
+			}
+		}
+		else // Deposit
+		{
+			if (m_contested)
+			{
+				m_contested = false;
+				this->sendInteractUIEvent();
+			}
+
 			if (!m_depositing && mineralsInventory > 0)
 			{
 				m_originalInventory = SceneItem::getScene()->getPlayer().getBagScore();
@@ -589,26 +642,12 @@ void DepositStation::_update(double dt)
 				this->sendInteractUIEvent();
 			}
 		}
-
-		/*if (Controls::controlReleased(Controls::INTERACT))
-		{
-			m_depositing = false;
-			m_depositTimer = 0.0;
-			m_depositNumber = 0;
-			m_originalInventory = 0;
-			this->sendInteractUIEvent();
-		}
-
-		if (Controls::controlPressed(Controls::INTERACT) && mineralsInventory <= 0)
-		{
-			// Player could not deposit
-			m_depositDeniedSound.play();
-		}*/
 	}
 	else
 	{
 		if (m_withinDistance)
 		{
+			m_contested = false;
 			m_withinDistance = false;
 			m_depositing = false;
 			m_depositTimer = 0.0;
@@ -618,14 +657,11 @@ void DepositStation::_update(double dt)
 		}
 	}
 
-	// Update spotlight animation
-	updateSpotlights(dt);
-
 	// Update pile animation
 	updatePileAnimation(dt);
 
-	for (size_t i = 0; i < 2; i++)
-		m_spotLight[i].draw();
+	// Update spotlights
+	updateSpotlights(dt);
 
 	// Set Sticky Tag
 	if (m_active)
@@ -649,6 +685,10 @@ void DepositStation::onEvent(const Event* e)
 	{
 		if (m_active && isHost())
 			closeStation();
+	}
+	if (TutorialStationEvent::getEventID() == id)
+	{
+		m_inactiveTimer = m_inactiveDuration + 1.0;
 	}
 }
 

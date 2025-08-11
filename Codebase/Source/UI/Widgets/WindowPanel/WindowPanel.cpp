@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "WindowPanel.h"
-#include "UIPalette.h"
+#include "UIFonts.h"
+#include "Palette.h"
 
 void WindowPanel::draw(const D2D1::Matrix3x2F& transform)
 {
@@ -57,7 +58,7 @@ WindowPanel::WindowPanel(
 	m_headerHeight(headerHeight),
 	m_closable(closable)
 {
-	std::shared_ptr<TextFormat> headerTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.f);
+	std::shared_ptr<TextFormat> headerTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.f);
 	headerTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	headerTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 	m_header = std::make_shared<Text>(GridPosition(), headerTextFormat, header);

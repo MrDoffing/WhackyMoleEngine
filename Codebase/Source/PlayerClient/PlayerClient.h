@@ -20,14 +20,68 @@
 #include "NuclearBombThrower.h"
 #include "MineralMagnet.h"
 #include "DrillRocketThrower.h"
+#include "StateMachine.h"
+#include "Palette.h"
 
-enum class ActiveWeaponTool {
-	MeleeTool,
-	ExplosiveTool,
-	LENGTH
+using ActiveWeaponTool = NetShared::ActiveWeaponTool;
+
+namespace StateMachine_Player_Event {
+	enum Enum : UINT64 {
+		OnDeath,
+		OnRespawn,
+		OnDamage,
+		NoMovement, // wasd not pressed
+		AnyMovement, // any of wasd pressed
+		OnGrapple, // grappling hook is active
+		OnGrappleRelease, // release grappling
+		OnJump,
+		OnFalling,
+		OnLanding,
+		Finished, // animation is finished
+		OnEmote0,
+		OnEmote1,
+		OnEmote2,
+		OnEmote3,
+		OnEmote4,
+		OnEmote5,
+		OnEmote6,
+		OnEmote7,
+		OnEmote8,
+		OnEmote9,
+		LENGTH
+	};
+};
+namespace StateMachine_Player_ModeId {
+	enum Enum : UINT64 {
+		Idle,
+		Run,
+		JumpStart,
+		Fall,
+		Land,
+		Die,
+		TakeDamage,
+		Grapple,
+		Emote0,
+		Emote1,
+		Emote2,
+		Emote3,
+		Emote4,
+		Emote5,
+		Emote6,
+		Emote7,
+		Emote8,
+		Emote9,
+
+		LENGTH
+	};
 };
 
-class PlayerClient : public PlayerObject, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener
+struct StateMachine_PlayerAnimationData {
+	NetShared::AnimationEvent::AnimationType m_animationType;
+	float m_animationSpeed = 1.f;
+};
+
+class PlayerClient : public PlayerObject, StateMachine<StateMachine_PlayerAnimationData>, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener
 {
 private:
 	// Player information
@@ -36,12 +90,15 @@ private:
 	ClientID m_playerId = CLIENT_ID_NULL;
 	bool m_godMode = false;
 
+	bool m_stateMachine_isOngoing = false;
+	DrawableAnimation m_animated_character;
+
 	enum RegenerateState {
 		Inactive, Begin, Active, End
 	} m_regenerateState = RegenerateState::Inactive;
 
 	NetShared::AnimationEvent m_syncAnimation;
-	NetShared::AnimationEvent::AnimationType m_currentAnimation = NetShared::AnimationEvent::AnimationType::Idle;
+	//NetShared::AnimationEvent::AnimationType m_currentAnimation = NetShared::AnimationEvent::AnimationType::Idle;
 	float m_landingTimer = 0.f;
 	float m_pickaxeTimer = 0.f;
 
@@ -55,7 +112,7 @@ private:
 
 	// Particles
 	std::shared_ptr<ParticleSystem> m_diggingParticles;
-	
+
 	// Mineral deposit effect
 	MineralDepositEffect m_depositEffect;
 
@@ -64,6 +121,7 @@ private:
 	std::unique_ptr<ExplosionTool> m_explosionTool;
 	std::unique_ptr<MovementTool> m_movementTool;
 	ActiveWeaponTool m_activeWeaponTool = ActiveWeaponTool::MeleeTool;
+	double m_scrollWeaponSwitchCooldown = 0.0;
 
 	// Tool bobbing
 	float3 m_toolBobbingPosOffset = float3(0.f);
@@ -72,14 +130,14 @@ private:
 	float m_toolBobbingPosReturnAnimationValue = 0.f;	// input value for bobbing animation
 	float m_toolBobbingPosAnimationSpeed = 5.f;	// multiplier for value
 	float3 m_toolBobbingOldPos = float3(0.0f); // player pos previous frame
-	
+
 	// on ground continuous
 	float m_timeNotOnGround = 0.f;	// m_onGround constantly fluctuates while on ground, even standing still. This hopes to be more reliable for continuous onGround behaviur
 
 	// Headlamp
 	const std::string m_headlampLightCookie = "lightCookie.jpg";
 	const float m_headlampIntensity = 6.f;
-	Spotlight m_headlamp = Spotlight(float3(), m_headlampIntensity, float3(1.f), float3(1.f), DegreeToRadian(30.f), 2);
+	Spotlight m_headlamp = Spotlight(float3(), m_headlampIntensity, GamePalette::Headlamp.getRGB(), float3(1.f), DegreeToRadian(30.f), 2);
 	const float m_headlampFadeDuration = 0.3f;
 	float m_headlampFadeTimer = m_headlampFadeDuration;
 
@@ -156,18 +214,30 @@ private:
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxController& controller) override;
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxObstacle& obstacle) override;
 
+	// Third person visibility
+	void updateVisibility(float distanceToCamera);
 
 	/* I_PlayerEvents Interface */
 	void onHealthChanged(float previousHealth) override;
 	void onBagChanged(int previousBag)  override;
 	void onBankChanged(int previousBank) override;
 	void onDeath() override;
-	void onRespawn() override;
+	void onRespawn(float3 position) override;
 	void onRegenerate(bool isStarting) override;
+	void onKnockback(float3 knockback) override;
+
+	// Animation State Machine
+	void setupAnimationStateMachine();
+	void updateAnimationStateMachine(double dt);
+	void onStateMachineTransition(StateMachineModeId from, StateMachineModeId to, StateMachineEvent event) override;
 
 public:
 	PlayerClient();
 	~PlayerClient();
+
+	void triggerDigAnim(NetShared::AnimationEvent::AnimationType anim, float speed, RightArmAnimMode mode = RightArmAnimMode::Single);
+	void resetDigAnim();
+	DrawableAnimation& getAnimatedCharacter() { return m_animated_character; }
 
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
@@ -187,8 +257,6 @@ public:
 
 	void setPosition(float3 position) override;
 	float3 getCenterPosition() const;
-
-	void changeAnimation( NetShared::AnimationEvent::AnimationType enumType, float speed = 1.f);
 
 	// Character Controller Interface
 	bool isJumping() const override; // Returns true if jumped current frame, false otherwise.

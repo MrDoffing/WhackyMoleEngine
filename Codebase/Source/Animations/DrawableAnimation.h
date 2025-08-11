@@ -4,6 +4,12 @@
 #include "PipelineState.h"
 #include "Outline.h"
 
+enum RightArmAnimMode {
+	Single,
+	Looping,
+	Freeze
+};
+
 class DrawableAnimation : public DrawableObject
 {
 public:
@@ -33,6 +39,7 @@ private:
 	float m_currentFrameTime = 0.f;
 	Keyframe m_lastResult; 
 	bool m_looping = false; // doesnt work for player specific implementation
+	RightArmAnimMode m_rightArmMode = RightArmAnimMode::Single; // doesnt work for player specific implementation
 
 	std::vector<Keyframe> m_currentKeyframes;
 
@@ -72,8 +79,10 @@ public:
 	void setPlayerSpecificImplementation(bool state);
 
 	void setColor(float3 color);
+	void setColorAlpha(float visibility);
 	void setLooping(bool looping);
 	bool isLooping() const;
+	bool isLoaded() const;
 	/*
 	Defines what space the geometry will be drawn in.
 	Use enum DrawableAnimation::RenderingSpace to set space.
@@ -100,9 +109,13 @@ public:
 	int getMixAnimationId();
 	void moveBone(int index, float4x4 matrix);
 	Bone* getBone(Bone* parentBone, int index);
-	void getChildIndices(Bone* parentBone, std::vector<int>& indexes);
+	static void getChildIndices(Bone* parentBone, std::vector<int>& indexes);
 	float getCurrentAnimationLastFrameTime() const;
 	float getFrameTime() const;
+
+	void setRightArmAnimation(int animId, float speed);
+	void setRightArmMode(RightArmAnimMode mode);
+	void resetRightArmAnimation();
 
 	void setAnimationOnBone(int boneIndex, int animationIndex);
 	std::shared_ptr<OutlineRequest> getOutline();

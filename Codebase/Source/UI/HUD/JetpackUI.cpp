@@ -1,6 +1,6 @@
 #include "pch.h"
 #include "JetpackUI.h"
-#include "UIPalette.h"
+#include "Palette.h"
 
 void JetpackUI::draw(const D2D1::Matrix3x2F& transform)
 {

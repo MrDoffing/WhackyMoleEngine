@@ -86,6 +86,8 @@ void MenuState::play()
 
 	m_menuMusic.setTimeOffset(0.0f);
 	m_menuMusic.play(true);
+
+	Graphics::getInstance()->setActiveCameraIndex(1);
 }
 
 void MenuState::pause()

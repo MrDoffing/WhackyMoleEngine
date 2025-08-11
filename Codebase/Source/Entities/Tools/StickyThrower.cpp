@@ -3,6 +3,7 @@
 #include "DetonableSticky.h"
 #include "Controls.h"
 #include "Scene.h"
+#include "Localization.h"
 
 float3 StickyThrower::calcThrowPos() const
 {
@@ -58,7 +59,7 @@ void StickyThrower::updateHeldDynamite(std::shared_ptr<GameObject>& heldDynamite
 	heldDynamite->setPosition(dynamitePos);
 }
 
-void StickyThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite) const
+void StickyThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite)
 {
 	if (heldDynamite.get() == nullptr)
 		return;
@@ -74,6 +75,11 @@ void StickyThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite) con
 	heldDynamitePtr->setPosition(dynamitePos);
 	heldDynamitePtr->addForce(throwVec * 500.0f);
 	heldDynamitePtr->ignite();
+
+	m_throwSound.setPosition(dynamitePos);
+	m_throwSound.play();
+
+	getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::AnimationType::Dig, 2.f, RightArmAnimMode::Single);
 }
 
 void StickyThrower::explodeDynamite(std::shared_ptr<GameObject>& heldDynamite) const
@@ -178,21 +184,23 @@ void StickyThrower::reset()
 StickyThrower::StickyThrower()
 	: ExplosionTool(ExplosionToolType::DetonableSticky)
 {
+	m_throwSound.setSound("bombThrow");
+
 	// update loadout quick view with info
 	SupplyLoadoutQuickViewEvent event;
 	event.toolType = SupplyLoadoutQuickViewEvent::ExplosiveTool;
-	event.toolName = L"Detonable Bomb";
+	event.toolName = Localization::getWString(L"ui.tools.sticky");
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
-		L"bomb.svg",
-			L"Throw",
+		L"sticky.svg",
+			Localization::getWString(L"ui.tools.controls.sticky.throw"),
 			(int)Controls::ControlFunction::PRIMARY,
-			L"Throws explosive bomb."
+			Localization::getWString(L"ui.tools.controls.sticky.throw_desc")
 	});
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
 		L"bomb.svg",
-			L"Detonate",
-			(int)Controls::ControlFunction::SECONDARY,
-			L"Detonates any bombs thrown."
+			Localization::getWString(L"ui.tools.controls.sticky.detonate"),
+			(int)Controls::ControlFunction::PRIMARY_SPECIAL,
+			Localization::getWString(L"ui.tools.controls.sticky.detonate_desc")
 	});
 	event.dispatch();
 }

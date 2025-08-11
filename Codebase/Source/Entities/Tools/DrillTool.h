@@ -52,4 +52,7 @@ public:
 	void onInitilization() override;
 
 	DrillTool();
+
+	static float4x4 getDrawTransform(DrawableAnimation& player);
+	
 };

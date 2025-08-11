@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "_UIWidgets.h"
 #include "Killfeed.h"
 
 D2D1_RECT_F Killfeed::calculatePosition(float width, float right, int row)
@@ -53,19 +54,13 @@ void Killfeed::draw(const D2D1::Matrix3x2F& transform)
 
 Killfeed::Killfeed(GridPosition position) noexcept
 {
-	m_gridPosition = position;
+	setGridPosition(position);
 }
 
 void Killfeed::addKill(KillFeedInput input)
 {
-	// Get rid of spaces in order to calculate text width
-	std::wstring noSpaceVictim = input.victimName;
-	std::wstring noSpaceMurder = input.murderName;
-	std::replace(noSpaceVictim.begin(), noSpaceVictim.end(), ' ', '^');
-	std::replace(noSpaceMurder.begin(), noSpaceMurder.end(), ' ', '^');
-
 	// Create objects and place them out correctly based on the amount currently in the killfeed
-	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Blogger Sans", 24.0f);
+	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, m_fontSize);
 	textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	int row = (int)m_killfeed.size();
 
@@ -73,13 +68,15 @@ void Killfeed::addKill(KillFeedInput input)
 	Kill killEvent;
 
 	// The victim
-	killEvent.victim = std::make_shared<Text>(GridPosition(), textFormat, noSpaceVictim);
-	float width = 0.0f;
-	killEvent.victim->getTextLayout()->DetermineMinWidth(&width);
-	killEvent.victim->setText(input.victimName);
+	float2 victimTextSize = measureText(input.victimName, textFormat->getFontName(), textFormat->getFontSize());
+	if (victimTextSize.x > m_maxNameAreaWidth)
+		victimTextSize.x = m_maxNameAreaWidth;
+	float victimWidth = victimTextSize.x + m_textPadding * 2.0f;
+
+	killEvent.victim = std::make_shared<Text>(GridPosition(), textFormat, input.victimName);
 	killEvent.victim->setColor(input.victimColor);
-	width = width + m_textPadding * 2.0f;
-	D2D1_RECT_F victimPosition = calculatePosition(width, m_gridPosition.getAbsolutePosition().m_right, row);
+	killEvent.victim->setLineBreakFormat(LineBreakFormat::Truncating);
+	D2D1_RECT_F victimPosition = calculatePosition(victimWidth, m_gridPosition.getAbsolutePosition().m_right, row);
 	killEvent.victim->setAbsolutePosition(victimPosition);
 
 	// The arrow
@@ -91,13 +88,16 @@ void Killfeed::addKill(KillFeedInput input)
 	killEvent.weapon = std::make_shared<SVGLoader>(weaponPosition, input.weaponImageFile);
 
 	// The murder
-	killEvent.murder = std::make_shared<Text>(GridPosition(), textFormat, noSpaceMurder);
-	killEvent.murder->getTextLayout()->DetermineMinWidth(&width);
-	killEvent.murder->setText(input.murderName);
-	killEvent.murder->setColor(input.murderColor);
+	float2 murderTextSize = measureText(input.murderName, textFormat->getFontName(), textFormat->getFontSize());
+	if (murderTextSize.x > m_maxNameAreaWidth)
+		murderTextSize.x = m_maxNameAreaWidth;
+	float murderWidth = murderTextSize.x + m_textPadding * 2.0f;
 
-	width = width + m_textPadding * 2.0f;
-	D2D1_RECT_F murderPosition = calculatePosition(width, weaponPosition.left, row);
+	killEvent.murder = std::make_shared<Text>(GridPosition(), textFormat, input.murderName);
+	killEvent.murder->setColor(input.murderColor);
+	killEvent.murder->setLineBreakFormat(LineBreakFormat::Truncating);
+
+	D2D1_RECT_F murderPosition = calculatePosition(murderWidth, weaponPosition.left, row);
 	killEvent.murder->setAbsolutePosition(murderPosition);
 
 	// The background

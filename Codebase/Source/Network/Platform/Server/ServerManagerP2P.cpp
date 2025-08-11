@@ -192,14 +192,16 @@ bool ServerManagerP2P::initialize()
 	if (!m_isInitialized) {
 		m_isInitialized = true;
 		// Initialize the peer to peer connection process.
-		SteamNetworkingUtils()->InitRelayNetworkAccess(); // TODO move to earlier place. Not useful to call this late.
+		if (SteamNetworkingUtils())
+			SteamNetworkingUtils()->InitRelayNetworkAccess(); // TODO move to earlier place. Not useful to call this late.
 
-		m_steamId = SteamUser()->GetSteamID();
+		m_steamId = (SteamUser() ? SteamUser()->GetSteamID() : k_steamIDNil);
 
 		// Setup listen socket
 		SteamNetworkingIPAddr addr;
 		addr.SetIPv4(INADDR_ANY, SERVER_PORT); // binds to local port
-		m_hListener = SteamNetworkingSockets()->CreateListenSocketP2P(0, 0, nullptr);
+		if (SteamNetworkingSockets())
+			m_hListener = SteamNetworkingSockets()->CreateListenSocketP2P(0, 0, nullptr);
 
 		// create host connection
 		std::shared_ptr<HostConnection> hostConnection = std::make_shared<HostConnection>(m_steamId);

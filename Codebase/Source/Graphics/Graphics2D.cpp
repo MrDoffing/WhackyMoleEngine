@@ -161,6 +161,13 @@ HRESULT Graphics2D::CreateLinearGradientBrush(const D2D1_LINEAR_GRADIENT_BRUSH_P
 	return ret;
 }
 
+void Graphics2D::DrawGeometry(ID2D1Geometry* geometry, ID2D1Brush* brush, FLOAT strokeWidth, ID2D1StrokeStyle* strokeStyle)
+{
+	Graphics::lockDC();
+	Graphics::getInstance()->get2DdeviceContext()->DrawGeometry(geometry, brush, strokeWidth, strokeStyle);
+	Graphics::unlockDC();
+}
+
 void Graphics2D::FillGeometry(ID2D1Geometry* geometry, ID2D1Brush* brush, ID2D1Brush* opacityBrush)
 {
 	Graphics::lockDC();

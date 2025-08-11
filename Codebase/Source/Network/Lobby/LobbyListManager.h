@@ -15,6 +15,10 @@ private:
 
 public:
 
+	void addFilter_slotsAvailable(int slotsAvailable);
+	void addCustomLobbiesSearchFilters();
+	void addQuickmatchSearchFilters(MatchmakingFilterSettings filter);
+
 	bool isSearchingForLobbies() const;
 
 	const std::vector<LobbyInfo>& getLobbies() const;

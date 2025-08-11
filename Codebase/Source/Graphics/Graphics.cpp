@@ -101,6 +101,8 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	{
 		create2DRenderTarget(m_swapChain.Get());
 	}
+	// create resources for 2D Text rendering
+	createDirectWriteContext();
 
 	// set viewport
 	m_swapChain->GetDesc1(&scd);
@@ -869,10 +871,17 @@ ID2D1DeviceContext6* Graphics::get2DdeviceContext()
 	return getInstance()->m_2DdeviceContext.Get();
 }
 
+IDWriteFactory5* Graphics::getDirectWriteFactory()
+{
+	if (getInstance()->m_DCLocked == false)
+		ErrorLogger::logWarning("(Graphics::getDirectWriteFactory) Write Factory isn't mutex locked! (Not thread safe)");
+	return getInstance()->m_WriteFactory.Get();
+}
+
 ID2D1Factory* Graphics::get2Dfactory()
 {
 	if (getInstance()->m_DCLocked == false)
-		ErrorLogger::logWarning("(Graphics::get2Dfactory) Factory isn't mutex locked! (Not thread safe)");
+		ErrorLogger::logWarning("(Graphics::get2Dfactory) 2D Factory isn't mutex locked! (Not thread safe)");
 	return getInstance()->m_2Dfactory.Get();
 }
 
@@ -2185,7 +2194,12 @@ Graphics::~Graphics()
 
 void Graphics::debugDraw_srv(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, float2 topLeftUV, float2 bottomRightUV)
 {
-	m_debugDrawSRVs.add(srv, topLeftUV, bottomRightUV);
+	m_debugDrawSRVs.addInfrontDeferred(srv, topLeftUV, bottomRightUV);
+}
+
+void Graphics::debugDraw_srvOnBackground(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, float2 topLeftUV, float2 bottomRightUV)
+{
+	m_debugDrawSRVs.addBehindDeferred(srv, topLeftUV, bottomRightUV);
 }
 
 void Graphics::pushOutlineRequest(std::shared_ptr<OutlineRequest> request)
@@ -2459,6 +2473,14 @@ void Graphics::setFov(float value)
 		m_cameras[m_activeCamera].projectionProperties().m_farPlane);
 }
 
+void Graphics::setFov(float value, size_t cameraID)
+{
+	m_cameras[cameraID].setProjection(value * 3.14159f / 180.0f,
+		m_cameras[cameraID].projectionProperties().m_aspectRatio,
+		m_cameras[cameraID].projectionProperties().m_nearPlane,
+		m_cameras[cameraID].projectionProperties().m_farPlane);
+}
+
 void Graphics::drawColoredRectangle(float2 uvBegin, float2 uvEnd, float4 color, bool additive)
 {
 	// Bind BackBuffer, DepthBuffer and viewport
@@ -2566,7 +2588,7 @@ void Graphics::createShaders()
 		{"INVTRAWORLD", 1, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
 		{"INVTRAWORLD", 2, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
 		{"INVTRAWORLD", 3, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
-		{"COLOR", 0, DXGI_FORMAT_R32G32B32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
+		{"COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
 	};
 
 	m_shaderCollection[PipelineStateIdentifier::State_Model].createShaders(
@@ -3169,6 +3191,7 @@ void Graphics::updatePipelineStates()
 		// ConstantBuffers
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
 		state->setConstantBuffer(0, m_cbuffer_screenSize, PipelineStage::Stage_Fragment);
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties(), PipelineStage::Stage_Fragment);
 		state->setConstantBuffer(3, m_cbuffer_volymetricLightSettings, PipelineStage::Stage_Fragment);
 		state->setConstantBuffer(4, m_cameras[m_activeCamera].getConstantBuffer_CameraProjectionProperties(), PipelineStage::Stage_Fragment);
 	}
@@ -3354,7 +3377,7 @@ void Graphics::pushLight(std::shared_ptr<DrawableSpotlight> light)
 	}
 }
 
-bool Graphics::debugDraw_model(std::string fbxName, float3 position, DirectX::SimpleMath::Quaternion rotation, float3 scale, float3 color)
+bool Graphics::debugDraw_model(std::string fbxName, float3 position, DirectX::SimpleMath::Quaternion rotation, float3 scale, Color color)
 {
 	Transformation transformation;
 	transformation.setPosition(position);
@@ -3363,7 +3386,7 @@ bool Graphics::debugDraw_model(std::string fbxName, float3 position, DirectX::Si
 	return debugDraw_model(fbxName, transformation.getMatrix(), color);
 }
 
-bool Graphics::debugDraw_model(std::string fbxName, const float4x4& worldMatrix, float3 color)
+bool Graphics::debugDraw_model(std::string fbxName, const float4x4& worldMatrix, Color color)
 {
 	// find
 	int idx = -1;
@@ -3544,6 +3567,11 @@ void Graphics::drawPipelineStates()
 	GPUProfiler::start("EditorBackground");
 	drawEditorBackground();
 	GPUProfiler::stop("EditorBackground");
+
+	// Bind and Call (Background)
+	GPUProfiler::start("Background Rendering");
+	drawPipelineInstances(m_pipelineInstances[RenderingSection::BackgroundRendering]); // Background
+	GPUProfiler::stop("Background Rendering");
 
 	/* --- SECONDS DEFERRED STEP --- */
 	Profiler::start("Deferred 2nd Step");
@@ -4644,6 +4672,17 @@ HRESULT Graphics::createDirect2DContext()
 	}
 
 	return hr1;
+}
+
+HRESULT Graphics::createDirectWriteContext()
+{
+	HRESULT hr = DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory5), &m_WriteFactory);
+	if (FAILED(hr))
+	{
+		ErrorLogger::logError("(Graphics::createDirectWriteContext) Failed creating the DirectWrite factory!", hr);
+	}
+
+	return hr;
 }
 
 std::string Graphics::toString(DeferredResource dr)

@@ -2,6 +2,8 @@
 #include "GrappleTool.h"
 #include "Controls.h"
 #include "Events.h"
+#include "Scene.h"
+#include "Localization.h"
 
 void GrappleTool::_draw(const float4x4& matrix)
 {
@@ -33,6 +35,13 @@ void GrappleTool::_update(double dt)
 		event.chargesRemaining = m_grapple.getRemainingCharges();
 		event.dispatch();
 	}
+
+	DrawableAnimation& anim = getScene()->getPlayer().getAnimatedCharacter();
+	float4x4 boneMatrix = anim.getBoneMatrix(8) * m_grapple.getMatrix().Invert();
+	//float4x4 toolMatrix = float4x4::CreateRotationX(DirectX::XM_PI / 2) * boneMatrix;
+	float4x4 toolMatrix = boneMatrix;
+
+	m_grapple.setLocalHookBasePosition(float3::Transform(float3(), toolMatrix));
 }
 
 void GrappleTool::updateInteraction(double dt)
@@ -59,7 +68,7 @@ void GrappleTool::updateInteraction(double dt)
 		}
 	}
 	// Grapple Activation
-	if (Controls::getInstance()->controlDown(Controls::ControlFunction::GRAPPLE) && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
+	if (Controls::getInstance()->controlDown(Controls::ControlFunction::MOVEMENT) && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
 	{
 		m_grapple.activate();
 		/* OLD CODE TO HANDLE PLAYER ANIMATION */
@@ -87,12 +96,12 @@ GrappleTool::GrappleTool(CharacterController& controller, PlayerState& playerSta
 	// update loadout quick view with info
 	SupplyLoadoutQuickViewEvent event;
 	event.toolType = SupplyLoadoutQuickViewEvent::MovementTool;
-	event.toolName = L"Grappling Hook";
+	event.toolName = Localization::getWString(L"ui.tools.grapple");
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
 		L"grapple.svg",
-			L"Grapple",
-			(int)Controls::ControlFunction::GRAPPLE,
-			L"Ejects grapple arm and pulls to attached terrain."
+			Localization::getWString(L"ui.tools.controls.grapple.hook"),
+			(int)Controls::ControlFunction::MOVEMENT,
+			Localization::getWString(L"ui.tools.controls.grapple.dash_desc")
 	});
 	event.dispatch();
 }

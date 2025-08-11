@@ -140,37 +140,37 @@ bool GP::gamePadPressed(GamePadButton button)
 {
 	switch (button)
 	{
-	case A:
+	case GamePadButton::A:
 		return (m_gamePadTracker.a == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case B:
+	case GamePadButton::B:
 		return (m_gamePadTracker.b == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case X:
+	case GamePadButton::X:
 		return (m_gamePadTracker.x == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case Y:
+	case GamePadButton::Y:
 		return (m_gamePadTracker.y == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case D_LEFT:
+	case GamePadButton::D_LEFT:
 		return (m_gamePadTracker.dpadLeft == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case D_RIGHT:
+	case GamePadButton::D_RIGHT:
 		return (m_gamePadTracker.dpadRight == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case D_UP:
+	case GamePadButton::D_UP:
 		return (m_gamePadTracker.dpadUp == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case D_DOWN:
+	case GamePadButton::D_DOWN:
 		return (m_gamePadTracker.dpadDown == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case LB:
+	case GamePadButton::LB:
 		return (m_gamePadTracker.leftShoulder == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case RB:
+	case GamePadButton::RB:
 		return (m_gamePadTracker.rightShoulder == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case LT:
+	case GamePadButton::LT:
 		return (m_gamePadTracker.leftTrigger == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case RT:
+	case GamePadButton::RT:
 		return (m_gamePadTracker.rightTrigger == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case LS:
+	case GamePadButton::LS:
 		return (m_gamePadTracker.leftStick == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case RS:
+	case GamePadButton::RS:
 		return (m_gamePadTracker.rightStick == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case START:
+	case GamePadButton::START:
 		return (m_gamePadTracker.start == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case VIEW:
+	case GamePadButton::VIEW:
 		return (m_gamePadTracker.view == DirectX::GamePad::ButtonStateTracker::PRESSED);
 	default:
 		return false;
@@ -182,37 +182,37 @@ bool GP::gamePadReleased(GamePadButton button)
 {
 	switch (button)
 	{
-	case A:
+	case GamePadButton::A:
 		return (m_gamePadTracker.a == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case B:
+	case GamePadButton::B:
 		return (m_gamePadTracker.b == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case X:
+	case GamePadButton::X:
 		return (m_gamePadTracker.x == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case Y:
+	case GamePadButton::Y:
 		return (m_gamePadTracker.y == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case D_LEFT:
+	case GamePadButton::D_LEFT:
 		return (m_gamePadTracker.dpadLeft == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case D_RIGHT:
+	case GamePadButton::D_RIGHT:
 		return (m_gamePadTracker.dpadRight == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case D_UP:
+	case GamePadButton::D_UP:
 		return (m_gamePadTracker.dpadUp == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case D_DOWN:
+	case GamePadButton::D_DOWN:
 		return (m_gamePadTracker.dpadDown == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case LB:
+	case GamePadButton::LB:
 		return (m_gamePadTracker.leftShoulder == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case RB:
+	case GamePadButton::RB:
 		return (m_gamePadTracker.rightShoulder == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case LT:
+	case GamePadButton::LT:
 		return (m_gamePadTracker.leftTrigger == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case RT:
+	case GamePadButton::RT:
 		return (m_gamePadTracker.rightTrigger == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case LS:
+	case GamePadButton::LS:
 		return (m_gamePadTracker.leftStick == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case RS:
+	case GamePadButton::RS:
 		return (m_gamePadTracker.rightStick == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case START:
+	case GamePadButton::START:
 		return (m_gamePadTracker.start == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case VIEW:
+	case GamePadButton::VIEW:
 		return (m_gamePadTracker.view == DirectX::GamePad::ButtonStateTracker::RELEASED);
 	default:
 		return false;
@@ -224,37 +224,37 @@ bool GP::gamePadDown(GamePadButton button)
 {
 	switch (button)
 	{
-	case A:
+	case GamePadButton::A:
 		return (m_gamePadTracker.a == DirectX::GamePad::ButtonStateTracker::HELD);
-	case B:
+	case GamePadButton::B:
 		return (m_gamePadTracker.b == DirectX::GamePad::ButtonStateTracker::HELD);
-	case X:
+	case GamePadButton::X:
 		return (m_gamePadTracker.x == DirectX::GamePad::ButtonStateTracker::HELD);
-	case Y:
+	case GamePadButton::Y:
 		return (m_gamePadTracker.y == DirectX::GamePad::ButtonStateTracker::HELD);
-	case D_LEFT:
+	case GamePadButton::D_LEFT:
 		return (m_gamePadTracker.dpadLeft == DirectX::GamePad::ButtonStateTracker::HELD);
-	case D_RIGHT:
+	case GamePadButton::D_RIGHT:
 		return (m_gamePadTracker.dpadRight == DirectX::GamePad::ButtonStateTracker::HELD);
-	case D_UP:
+	case GamePadButton::D_UP:
 		return (m_gamePadTracker.dpadUp == DirectX::GamePad::ButtonStateTracker::HELD);
-	case D_DOWN:
+	case GamePadButton::D_DOWN:
 		return (m_gamePadTracker.dpadDown == DirectX::GamePad::ButtonStateTracker::HELD);
-	case LB:
+	case GamePadButton::LB:
 		return (m_gamePadTracker.leftShoulder == DirectX::GamePad::ButtonStateTracker::HELD);
-	case RB:
+	case GamePadButton::RB:
 		return (m_gamePadTracker.rightShoulder == DirectX::GamePad::ButtonStateTracker::HELD);
-	case LT:
+	case GamePadButton::LT:
 		return (m_gamePadTracker.leftTrigger == DirectX::GamePad::ButtonStateTracker::HELD);
-	case RT:
+	case GamePadButton::RT:
 		return (m_gamePadTracker.rightTrigger == DirectX::GamePad::ButtonStateTracker::HELD);
-	case LS:
+	case GamePadButton::LS:
 		return (m_gamePadTracker.leftStick == DirectX::GamePad::ButtonStateTracker::HELD);
-	case RS:
+	case GamePadButton::RS:
 		return (m_gamePadTracker.rightStick == DirectX::GamePad::ButtonStateTracker::HELD);
-	case START:
+	case GamePadButton::START:
 		return (m_gamePadTracker.start == DirectX::GamePad::ButtonStateTracker::HELD);
-	case VIEW:
+	case GamePadButton::VIEW:
 		return (m_gamePadTracker.view == DirectX::GamePad::ButtonStateTracker::HELD);
 	default:
 		return false;
@@ -266,37 +266,37 @@ bool GP::gamePadUp(GamePadButton button)
 {
 	switch (button)
 	{
-	case A:
+	case GamePadButton::A:
 		return (m_gamePadTracker.a == DirectX::GamePad::ButtonStateTracker::UP);
-	case B:
+	case GamePadButton::B:
 		return (m_gamePadTracker.b == DirectX::GamePad::ButtonStateTracker::UP);
-	case X:
+	case GamePadButton::X:
 		return (m_gamePadTracker.x == DirectX::GamePad::ButtonStateTracker::UP);
-	case Y:
+	case GamePadButton::Y:
 		return (m_gamePadTracker.y == DirectX::GamePad::ButtonStateTracker::UP);
-	case D_LEFT:
+	case GamePadButton::D_LEFT:
 		return (m_gamePadTracker.dpadLeft == DirectX::GamePad::ButtonStateTracker::UP);
-	case D_RIGHT:
+	case GamePadButton::D_RIGHT:
 		return (m_gamePadTracker.dpadRight == DirectX::GamePad::ButtonStateTracker::UP);
-	case D_UP:
+	case GamePadButton::D_UP:
 		return (m_gamePadTracker.dpadUp == DirectX::GamePad::ButtonStateTracker::UP);
-	case D_DOWN:
+	case GamePadButton::D_DOWN:
 		return (m_gamePadTracker.dpadDown == DirectX::GamePad::ButtonStateTracker::UP);
-	case LB:
+	case GamePadButton::LB:
 		return (m_gamePadTracker.leftShoulder == DirectX::GamePad::ButtonStateTracker::UP);
-	case RB:
+	case GamePadButton::RB:
 		return (m_gamePadTracker.rightShoulder == DirectX::GamePad::ButtonStateTracker::UP);
-	case LT:
+	case GamePadButton::LT:
 		return (m_gamePadTracker.leftTrigger == DirectX::GamePad::ButtonStateTracker::UP);
-	case RT:
+	case GamePadButton::RT:
 		return (m_gamePadTracker.rightTrigger == DirectX::GamePad::ButtonStateTracker::UP);
-	case LS:
+	case GamePadButton::LS:
 		return (m_gamePadTracker.leftStick == DirectX::GamePad::ButtonStateTracker::UP);
-	case RS:
+	case GamePadButton::RS:
 		return (m_gamePadTracker.rightStick == DirectX::GamePad::ButtonStateTracker::UP);
-	case START:
+	case GamePadButton::START:
 		return (m_gamePadTracker.start == DirectX::GamePad::ButtonStateTracker::UP);
-	case VIEW:
+	case GamePadButton::VIEW:
 		return (m_gamePadTracker.view == DirectX::GamePad::ButtonStateTracker::UP);
 	default:
 		return false;
@@ -394,22 +394,22 @@ void GP::imgui_properties()
 {
 	switch (m_controllerType)
 	{
-	case XBOX:
+	case ControllerType::XBOX:
 		ImGui::Text("Using Xbox controller");
 		break;
-	case DS4:
+	case ControllerType::DS4:
 		ImGui::Text("Using DS4 controller");
 		break;
-	case DS5:
+	case ControllerType::DS5:
 		ImGui::Text("Using DualSense controller");
 		break;
-	case JOY_CON:
+	case ControllerType::JOY_CON:
 		ImGui::Text("Using Joy-Con controllers");
 		break;
-	case SWITCH_PRO:
+	case ControllerType::SWITCH_PRO:
 		ImGui::Text("Using Switch Pro controller");
 		break;
-	case NONE:
+	case ControllerType::NONE:
 		ImGui::Text("Using no controller");
 		break;
 	}
