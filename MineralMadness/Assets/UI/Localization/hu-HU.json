@@ -9,7 +9,6 @@
     "common": {
       "all": "Minden",
       "back": "Vissza",
-      "basic": "Alap",
       "cancel": "Mégse",
       "confirm": "Megerősítés",
       "continue": "Folytatás",
@@ -24,6 +23,7 @@
       "loading": "Betöltés...",
       "low": "Alacsony",
       "medium": "Közepes",
+      "minimum": "Minimum",
       "name": "Név",
       "next": "Következő",
       "no": "Nem",
@@ -187,7 +187,6 @@
     },
     "settings": {
       "audio": "Hang",
-      "basic": "Alapvető",
       "benchmark": "Teljesítményteszt",
       "borderless_fullscreen": "Keret nélküli teljes képernyő",
       "controller_sensitivity": "Kontroller érzékenység",

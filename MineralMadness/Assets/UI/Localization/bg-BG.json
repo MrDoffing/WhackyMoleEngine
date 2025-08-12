@@ -9,7 +9,6 @@
     "common": {
       "all": "Всички",
       "back": "Назад",
-      "basic": "Основни",
       "cancel": "Отмяна",
       "confirm": "Потвърждаване",
       "continue": "Продължаване",
@@ -24,6 +23,7 @@
       "loading": "Зареждане...",
       "low": "Ниска",
       "medium": "Средна",
+      "minimum": "Минимален",
       "name": "Име",
       "next": "Следващ",
       "no": "Не",
@@ -187,7 +187,6 @@
     },
     "settings": {
       "audio": "Аудио",
-      "basic": "Основен",
       "benchmark": "Бенчмарк",
       "borderless_fullscreen": "Пълен екран без граници",
       "controller_sensitivity": "Чувствителност на контролера",

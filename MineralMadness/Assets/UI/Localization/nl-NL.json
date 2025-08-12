@@ -9,7 +9,6 @@
     "common": {
       "all": "Alle",
       "back": "Terug",
-      "basic": "Basis",
       "cancel": "Annuleren",
       "confirm": "Bevestig",
       "continue": "Doorgaan",
@@ -24,6 +23,7 @@
       "loading": "Aan het laden...",
       "low": "Laag",
       "medium": "Medium",
+      "minimum": "Minimaal",
       "name": "Naam",
       "next": "Volgende",
       "no": "Nee",
@@ -136,7 +136,7 @@
     "play_mode": {
       "lobby_list": {
         "description": "Doe mee of maak wedstrijden met aangepaste instellingen en speel naar hartenlust",
-      "title": "Lobbylijst"
+        "title": "Lobbylijst"
       },
       "quickplay": {
         "description": "Doe snel mee aan een wedstrijd en speel met de standaard wedstrijdinstellingen",
@@ -187,7 +187,6 @@
     },
     "settings": {
       "audio": "Audio",
-      "basic": "Basis",
       "benchmark": "Benchmark",
       "borderless_fullscreen": "Randloze volledig scherm",
       "controller_sensitivity": "Controllergevoeligheid",

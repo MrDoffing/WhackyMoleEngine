@@ -9,7 +9,6 @@
     "common": {
       "all": "Alle",
       "back": "Zurück",
-      "basic": "Grundlegend",
       "cancel": "Abbrechen",
       "confirm": "Bestätigen",
       "continue": "Fortsetzen",
@@ -24,6 +23,7 @@
       "loading": "Lädt...",
       "low": "Niedrig",
       "medium": "Mittel",
+      "minimum": "Minimum",
       "name": "Name",
       "next": "Weiter",
       "no": "Nein",
@@ -151,7 +151,7 @@
     "position": "Position",
     "post_match": {
       "scoreboard": {
-      "defeats": "Tode",
+        "defeats": "Tode",
         "eliminations": "Eliminierungen",
         "inventory": "Inventar",
         "score": "Punktzahl"
@@ -187,7 +187,6 @@
     },
     "settings": {
       "audio": "Audio",
-      "basic": "Grundlegend",
       "benchmark": "Benchmark",
       "borderless_fullscreen": "Randloser Vollbildschirm",
       "controller_sensitivity": "Controller-Empfindlichkeit",

@@ -9,7 +9,6 @@
     "common": {
       "all": "Todos",
       "back": "Volver",
-      "basic": "Básico",
       "cancel": "Cancelar",
       "confirm": "Confirmar",
       "continue": "Continuar",
@@ -24,6 +23,7 @@
       "loading": "Cargando...",
       "low": "Bajo",
       "medium": "Medio",
+      "minimum": "Mínimo",
       "name": "Nombre",
       "next": "Siguiente",
       "no": "No",
@@ -187,7 +187,6 @@
     },
     "settings": {
       "audio": "Audio",
-      "basic": "Básico",
       "benchmark": "Prueba de rendimiento",
       "borderless_fullscreen": "Pantalla completa sin bordes",
       "controller_sensitivity": "Sensibilidad del mando",

@@ -9,7 +9,6 @@
     "common": {
       "all": "Όλα",
       "back": "Πίσω",
-      "basic": "Βασικά",
       "cancel": "Ακύρωση",
       "confirm": "Επιβεβαίωση",
       "continue": "Συνέχεια",
@@ -24,6 +23,7 @@
       "loading": "Φόρτωση...",
       "low": "Χαμηλό",
       "medium": "Μέτριο",
+      "minimum": "Ελάχιστο",
       "name": "Όνομα",
       "next": "Επόμενο",
       "no": "Όχι",
@@ -187,7 +187,6 @@
     },
     "settings": {
       "audio": "Ήχος",
-      "basic": "Βασικά",
       "benchmark": "Σημείο αναφοράς",
       "borderless_fullscreen": "Πλήρης οθόνη χωρίς όρια",
       "controller_sensitivity": "Ευαισθησία χειριστηρίου",

@@ -9,7 +9,6 @@
     "common": {
       "all": "Todos",
       "back": "Voltar",
-      "basic": "Básico",
       "cancel": "Cancelar",
       "confirm": "Confirmar",
       "continue": "Continuar",
@@ -24,6 +23,7 @@
       "loading": "A carregar...",
       "low": "Baixo",
       "medium": "Médio",
+      "minimum": "Mínimo",
       "name": "Nome",
       "next": "Seguinte",
       "no": "Não",
@@ -135,15 +135,15 @@
     },
     "play_mode": {
       "lobby_list": {
-      "description": "Entra ou cria partidas com definições personalizadas e joga à vontade",
+        "description": "Entra ou cria partidas com definições personalizadas e joga à vontade",
         "title": "Lista de lobbies"
       },
       "quickplay": {
-      "description": "Entra rapidamente numa partida e joga com as definições predefinidas",
+        "description": "Entra rapidamente numa partida e joga com as definições predefinidas",
         "title": "Jogo rápido"
       },
       "sandbox": {
-      "description": "Entra sozinho no modo sandbox e explora ao teu ritmo",
+        "description": "Entra sozinho no modo sandbox e explora ao teu ritmo",
         "title": "Modo Sandbox"
       },
       "title": "Modo de jogo"
@@ -187,7 +187,6 @@
     },
     "settings": {
       "audio": "Áudio",
-      "basic": "Básico",
       "benchmark": "Benchmark",
       "borderless_fullscreen": "Ecrã inteiro sem margens",
       "controller_sensitivity": "Sensibilidade do comando",
@@ -225,7 +224,7 @@
           "dash": "Dash",
           "dash_desc": "Executa um dash rápido na direção do movimento.",
           "hook": "Gancho",
-          "hook_desc": "Dispara o gancho e puxa-te até ao terreno onde ficou preso.",
+          "hook_desc": "Dispara o gancho e puxa-te até ao terreno onde ficou preso."
         },
         "pickaxe": {
           "swing": "Golpe",
@@ -244,7 +243,7 @@
         "rocket": "Nalgumas ocasiões, precisas mesmo do teu espaço pessoal, mas não queres deixar de interagir com as tuas toupeiras preferidas. Dispara estas demonstrações coloridas de afeto e elas nunca se esquecerão de ti.",
         "shovel": "Algumas toupeiras pensam simplesmente que a picareta é a ferramenta errada para o trabalho, uma vez que a ferramenta mais lógica para escavar é, obviamente, a pá. Também é óptima para bater na cabeça das toupeiras."
       },
-        "drill": "Broca",
+      "drill": "Broca",
       "dynamite": "Dinamite",
       "grapple": "Gancho",
       "jetpack": "Jetpack",

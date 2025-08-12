@@ -9,7 +9,6 @@
     "common": {
       "all": "Toate",
       "back": "Înapoi",
-      "basic": "De bază",
       "cancel": "Anulează",
       "confirm": "Confirmă",
       "continue": "Continuă",
@@ -24,6 +23,7 @@
       "loading": "Încărcare...",
       "low": "Mic",
       "medium": "Mediu",
+      "minimum": "Minimum",
       "name": "Nume",
       "next": "Următorul",
       "no": "Nu",
@@ -135,15 +135,15 @@
     },
     "play_mode": {
       "lobby_list": {
-      "description": "Alătură-te sau creează meciuri cu setări personalizate și joacă după bunul plac",
+        "description": "Alătură-te sau creează meciuri cu setări personalizate și joacă după bunul plac",
         "title": "Lista lobby-urilor"
       },
       "quickplay": {
-      "description": "Alătură-te rapid unui meci și joacă cu setările implicite",
+        "description": "Alătură-te rapid unui meci și joacă cu setările implicite",
         "title": "Joc rapid"
       },
       "sandbox": {
-      "description": "Intră singur în modul sandbox și explorează în ritmul tău",
+        "description": "Intră singur în modul sandbox și explorează în ritmul tău",
         "title": "Modul Sandbox"
       },
       "title": "Modul de joc"
@@ -187,7 +187,6 @@
     },
     "settings": {
       "audio": "Audio",
-      "basic": "De bază",
       "benchmark": "Benchmark",
       "borderless_fullscreen": "Ecran complet fără margini",
       "controller_sensitivity": "Sensibilitatea controllerului",
@@ -244,7 +243,7 @@
         "rocket": "În unele ocazii chiar ai nevoie de spațiul tău personal, dar totuși nu vrei să ratezi interacțiunea cu cârtițele tale preferate. Aprindeți aceste mostre colorate de afecțiune și nu vă vor uita niciodată.",
         "shovel": "Unele cârtițe cred pur și simplu că târnăcopul este unealta nepotrivită pentru această sarcină, deoarece cea mai logică unealtă de folosit la săpat este, desigur, lopata. Ideală și pentru a lovi cârtițele în cap."
       },
-        "drill": "Burgiu",
+      "drill": "Burgiu",
       "dynamite": "Dinamită",
       "grapple": "Cârlig de prindere",
       "jetpack": "Jetpack",

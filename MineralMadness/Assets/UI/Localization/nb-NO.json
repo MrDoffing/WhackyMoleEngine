@@ -9,7 +9,6 @@
     "common": {
       "all": "Alle",
       "back": "Tilbake",
-      "basic": "Grunnleggende",
       "cancel": "Avbryt",
       "confirm": "Bekreft",
       "continue": "Fortsett",
@@ -24,6 +23,7 @@
       "loading": "Laster...",
       "low": "Lav",
       "medium": "Medium",
+      "minimum": "Minimum",
       "name": "Navn",
       "next": "Neste",
       "no": "Nei",
@@ -139,7 +139,7 @@
         "title": "Lobbyliste"
       },
       "quickplay": {
-      "description": "Bli raskt med i en kamp og spill med standard kampinnstillinger",
+        "description": "Bli raskt med i en kamp og spill med standard kampinnstillinger",
         "title": "Hurtigspill"
       },
       "sandbox": {
@@ -187,7 +187,6 @@
     },
     "settings": {
       "audio": "Lyd",
-      "basic": "Grunnleggende",
       "benchmark": "Ytelsestest",
       "borderless_fullscreen": "Fullskjerm uten rammer",
       "controller_sensitivity": "Kontrollerfølsomhet",
@@ -267,8 +266,8 @@
     },
     "tutorial": {
       "objective": {
-      "deposit_minerals": "Sett inn mineralene på innskuddsstasjonen.",
-      "mine_minerals": "Utvinn mineraler med hakken.",
+        "deposit_minerals": "Sett inn mineralene på innskuddsstasjonen.",
+        "mine_minerals": "Utvinn mineraler med hakken.",
         "pick_up_shards": "Plukk opp skår fra knuste mineraler.",
         "switch_to_bomb": "Bytt til bombe med:",
         "use_grappling_hook": "Bruk gripekroken din:",

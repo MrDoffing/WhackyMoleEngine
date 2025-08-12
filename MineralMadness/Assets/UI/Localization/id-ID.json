@@ -9,7 +9,6 @@
     "common": {
       "all": "Semua",
       "back": "Kembali",
-      "basic": "Dasar",
       "cancel": "Batal",
       "confirm": "Konfirmasi",
       "continue": "Lanjutkan",
@@ -24,6 +23,7 @@
       "loading": "Memuat...",
       "low": "Rendah",
       "medium": "Sedang",
+      "minimum": "Minimum",
       "name": "Nama",
       "next": "Berikutnya",
       "no": "Tidak",
@@ -151,7 +151,7 @@
     "position": "Posisi",
     "post_match": {
       "scoreboard": {
-      "defeats": "Kematian",
+        "defeats": "Kematian",
         "eliminations": "Eliminasi",
         "inventory": "Inventaris",
         "score": "Skor"
@@ -187,7 +187,6 @@
     },
     "settings": {
       "audio": "Audio",
-      "basic": "Dasar",
       "benchmark": "Benchmark",
       "borderless_fullscreen": "Layar penuh tanpa bingkai",
       "controller_sensitivity": "Sensitivitas pengontrol",

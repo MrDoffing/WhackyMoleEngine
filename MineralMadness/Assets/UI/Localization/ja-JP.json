@@ -9,7 +9,6 @@
     "common": {
       "all": "すべて",
       "back": "戻る",
-      "basic": "基本",
       "cancel": "キャンセル",
       "confirm": "確認",
       "continue": "続ける",
@@ -24,6 +23,7 @@
       "loading": "読み込み中...",
       "low": "低",
       "medium": "中",
+      "minimum": "最低限",
       "name": "名前",
       "next": "次へ",
       "no": "いいえ",
@@ -187,7 +187,6 @@
     },
     "settings": {
       "audio": "オーディオ",
-      "basic": "基本",
       "benchmark": "ベンチマーク",
       "borderless_fullscreen": "ボーダレス・フルスクリーン",
       "controller_sensitivity": "コントローラー感度",
@@ -216,19 +215,19 @@
     "tools": {
       "controls": {
         "dynamite": {
-      "detonate": "起爆",
+          "detonate": "起爆",
           "detonate_desc": "投げられた爆弾を爆発させる。",
           "throw": "投げる",
           "throw_desc": "爆弾を投げ、少し遅れて爆発する。"
         },
         "grapple": {
-      "dash": "ダッシュ",
+          "dash": "ダッシュ",
           "dash_desc": "進行方向に素早くダッシュする。",
           "hook": "グラップリングフック",
           "hook_desc": "グラップルアームを取り出し、付属の地形に引き寄せる。"
         },
         "pickaxe": {
-      "swing": "スイング",
+          "swing": "スイング",
           "swing_desc": "近距離用の近接武器。",
           "throw": "投げる",
           "throw_desc": "ツルハシをブーメランのように投げて遠くの目標に当てる。"

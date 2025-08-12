@@ -9,7 +9,6 @@
     "common": {
       "all": "Tous",
       "back": "Retour",
-      "basic": "De base",
       "cancel": "Annuler",
       "confirm": "Confirmer",
       "continue": "Continuer",
@@ -24,6 +23,7 @@
       "loading": "Chargement...",
       "low": "Faible",
       "medium": "Moyen",
+      "minimum": "Minimum",
       "name": "Nom",
       "next": "Suivant",
       "no": "Non",
@@ -187,7 +187,6 @@
     },
     "settings": {
       "audio": "Audio",
-      "basic": "De base",
       "benchmark": "Repère",
       "borderless_fullscreen": "Plein écran sans bordure",
       "controller_sensitivity": "Sensibilité du contrôleur",

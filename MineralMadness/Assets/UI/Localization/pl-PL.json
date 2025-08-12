@@ -9,7 +9,6 @@
     "common": {
       "all": "Wszystkie",
       "back": "Powrót",
-      "basic": "Podstawowe",
       "cancel": "Anuluj",
       "confirm": "Potwierdź",
       "continue": "Kontynuuj",
@@ -24,6 +23,7 @@
       "loading": "Ładowanie...",
       "low": "Niski",
       "medium": "Średni",
+      "minimum": "Minimum",
       "name": "Nazwa",
       "next": "Dalej",
       "no": "Nie",
@@ -135,11 +135,11 @@
     },
     "play_mode": {
       "lobby_list": {
-      "description": "Dołączaj lub twórz mecze z niestandardowymi ustawieniami i graj do woli",
+        "description": "Dołączaj lub twórz mecze z niestandardowymi ustawieniami i graj do woli",
         "title": "Lista lobby"
       },
       "quickplay": {
-      "description": "Szybko dołącz do meczu i graj z domyślnymi ustawieniami",
+        "description": "Szybko dołącz do meczu i graj z domyślnymi ustawieniami",
         "title": "Quickplay"
       },
       "sandbox": {
@@ -153,7 +153,7 @@
       "scoreboard": {
         "defeats": "Zgony",
         "eliminations": "Eliminacje",
-      "inventory": "Ekwipunek",
+        "inventory": "Ekwipunek",
         "score": "Wynik"
       },
       "title": "Tabela wyników"
@@ -187,7 +187,6 @@
     },
     "settings": {
       "audio": "Audio",
-      "basic": "Podstawowy",
       "benchmark": "Benchmark",
       "borderless_fullscreen": "Pełny ekran bez ramek",
       "controller_sensitivity": "Czułość kontrolera",

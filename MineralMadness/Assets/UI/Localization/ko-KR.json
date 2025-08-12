@@ -4,12 +4,11 @@
     "benchmark": {
       "run_again": "다시 실행",
       "show_graph": "그래프 표시",
-      "table_header": "평균 및 하위 1%",
+      "table_header": "평균 및 하위 1%"
     },
     "common": {
       "all": "모두",
       "back": "뒤로",
-      "basic": "기본",
       "cancel": "취소",
       "confirm": "확인",
       "continue": "계속하기",
@@ -24,6 +23,7 @@
       "loading": "로드 중...",
       "low": "낮음",
       "medium": "중간",
+      "minimum": "최소",
       "name": "이름",
       "next": "다음",
       "no": "아니요",
@@ -151,7 +151,7 @@
     "position": "위치",
     "post_match": {
       "scoreboard": {
-      "defeats": "데스",
+        "defeats": "데스",
         "eliminations": "제거",
         "inventory": "인벤토리",
         "score": "점수"
@@ -167,13 +167,13 @@
           "description": "팀(4대4)",
           "title": "아마겟돈"
         },
-      "brawl": {
+        "brawl": {
           "description": "모두 무료(4인)",
-        "title": "난투"
+          "title": "난투"
         },
-      "mayhem": {
+        "mayhem": {
           "description": "모두 무료(8인)",
-        "title": "혼돈"
+          "title": "혼돈"
         },
         "war": {
           "description": "팀(2v2v2v2)",
@@ -187,7 +187,6 @@
     },
     "settings": {
       "audio": "오디오",
-      "basic": "기본",
       "benchmark": "벤치마크",
       "borderless_fullscreen": "테두리 없는 전체 화면",
       "controller_sensitivity": "컨트롤러 감도",

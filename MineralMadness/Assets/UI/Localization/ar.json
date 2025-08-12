@@ -9,7 +9,6 @@
     "common": {
       "all": "جميع",
       "back": "الرجوع",
-      "basic": "الأساسيات",
       "cancel": "إلغاء",
       "confirm": "تأكيد",
       "continue": "متابعة",
@@ -24,6 +23,7 @@
       "loading": "تحميل...",
       "low": "متدني",
       "medium": "متوسط",
+      "minimum": "الحد الأدنى",
       "name": "الاسم",
       "next": "التالي",
       "no": "لا",
@@ -187,7 +187,6 @@
     },
     "settings": {
       "audio": "الصوت",
-      "basic": "الأساسيات",
       "benchmark": "اختبار الأداء",
       "borderless_fullscreen": "شاشة كاملة بلا حدود",
       "controller_sensitivity": "حساسية وحدة التحكّم",

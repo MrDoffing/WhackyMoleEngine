@@ -9,7 +9,6 @@
     "common": {
       "all": "All",
       "back": "Back",
-      "basic": "Basic",
       "cancel": "Cancel",
       "confirm": "Confirm",
       "continue": "Continue",
@@ -24,6 +23,7 @@
       "loading": "Loading...",
       "low": "Low",
       "medium": "Medium",
+      "minimum": "Minimum",
       "name": "Name",
       "next": "Next",
       "no": "No",
@@ -187,7 +187,6 @@
     },
     "settings": {
       "audio": "Audio",
-      "basic": "Basic",
       "benchmark": "Benchmark",
       "borderless_fullscreen": "Borderless fullscreen",
       "controller_sensitivity": "Controller sensitivity",

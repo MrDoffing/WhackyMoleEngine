@@ -9,7 +9,6 @@
     "common": {
       "all": "Všechny",
       "back": "Zpět",
-      "basic": "Základní",
       "cancel": "Zrušit",
       "confirm": "Potvrdit",
       "continue": "Pokračovat",
@@ -24,6 +23,7 @@
       "loading": "Načítání...",
       "low": "Nízká",
       "medium": "Střední",
+      "minimum": "Minimum",
       "name": "Název",
       "next": "Další",
       "no": "Ne",
@@ -187,7 +187,6 @@
     },
     "settings": {
       "audio": "Audio",
-      "basic": "Základní",
       "benchmark": "Srovnávací test",
       "borderless_fullscreen": "Bezokrajové zobrazení na celou obrazovku",
       "controller_sensitivity": "Citlivost ovladače",

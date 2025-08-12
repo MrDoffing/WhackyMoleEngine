@@ -251,7 +251,7 @@ void SettingsUIState::setCurrentMossQuality()
 		m_mossQualityList->setSelectedOption(Localization::getWString(L"ui.common.low"));
 		break;
 	case MQ::basic:
-		m_mossQualityList->setSelectedOption(Localization::getWString(L"ui.common.basic"));
+		m_mossQualityList->setSelectedOption(Localization::getWString(L"ui.common.minimal"));
 		break;
 	case MQ::none:
 		m_mossQualityList->setSelectedOption(Localization::getWString(L"ui.common.none"));
@@ -332,7 +332,7 @@ void SettingsUIState::updateMossQuality()
 		send(MQ::medium);
 	else if (setting == Localization::getWString(L"ui.common.low"))
 		send(MQ::low);
-	else if (setting == Localization::getWString(L"ui.common.basic"))
+	else if (setting == Localization::getWString(L"ui.common.minimal"))
 		send(MQ::basic);
 	else if (setting == Localization::getWString(L"ui.common.none"))
 		send(MQ::none);
@@ -450,7 +450,7 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	m_mossQualityList = std::make_unique<DropDownSelection>(GridPosition(GRID_X::X18, GRID_Y::Y20, 150.0f, listHeight, GRID_POSITION_TYPE::CENTER), titleTextFormat, dropDownBodyFormat, Localization::getWString(L"ui.settings.moss_quality"), Localization::getWString(L"ui.common.high"), 130.0f);
 	m_mossQualityList->addDropDownOption(Localization::getWString(L"ui.common.medium"), dropDownBodyFormat);
 	m_mossQualityList->addDropDownOption(Localization::getWString(L"ui.common.low"), dropDownBodyFormat);
-	m_mossQualityList->addDropDownOption(Localization::getWString(L"ui.settings.basic"), dropDownBodyFormat);
+	m_mossQualityList->addDropDownOption(Localization::getWString(L"ui.common.minimal"), dropDownBodyFormat);
 	m_mossQualityList->addDropDownOption(Localization::getWString(L"ui.common.none"), dropDownBodyFormat);
 	setCurrentMossQuality();
 }

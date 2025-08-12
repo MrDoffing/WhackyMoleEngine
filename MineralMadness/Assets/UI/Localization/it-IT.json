@@ -9,7 +9,6 @@
     "common": {
       "all": "Tutti",
       "back": "Indietro",
-      "basic": "Base",
       "cancel": "Annulla",
       "confirm": "Conferma",
       "continue": "Continua",
@@ -24,6 +23,7 @@
       "loading": "Caricamento...",
       "low": "Basso",
       "medium": "Medio",
+      "minimum": "Minimo",
       "name": "Nome",
       "next": "Avanti",
       "no": "No",
@@ -187,7 +187,6 @@
     },
     "settings": {
       "audio": "Audio",
-      "basic": "Base",
       "benchmark": "Benchmark",
       "borderless_fullscreen": "Schermo intero senza bordi",
       "controller_sensitivity": "Sensibilità del controller",
@@ -216,7 +215,7 @@
     "tools": {
       "controls": {
         "dynamite": {
-      "detonate": "Detona",
+          "detonate": "Detona",
           "detonate_desc": "Fa esplodere le bombe lanciate.",
           "throw": "Lancio",
           "throw_desc": "Lancia una bomba esplosiva che esplode dopo un breve ritardo."
@@ -228,7 +227,7 @@
           "hook_desc": "Lancia il rampino e ti trascina verso il punto agganciato."
         },
         "pickaxe": {
-      "swing": "Colpo",
+          "swing": "Colpo",
           "swing_desc": "Arma da mischia a distanza ravvicinata.",
           "throw": "Lancia",
           "throw_desc": "Lancia il piccone come un boomerang per colpire bersagli lontani."
@@ -267,12 +266,12 @@
     },
     "tutorial": {
       "objective": {
-      "deposit_minerals": "Deposita i minerali nella stazione di deposito.",
-      "mine_minerals": "Estrai minerali con il piccone.",
-      "pick_up_shards": "Raccogli i frammenti dei minerali in frantumi.",
-      "switch_to_bomb": "Passa alla bomba con:",
-      "use_grappling_hook": "Usa il rampino:",
-      "use_scanner": "Usa lo scanner:"
+        "deposit_minerals": "Deposita i minerali nella stazione di deposito.",
+        "mine_minerals": "Estrai minerali con il piccone.",
+        "pick_up_shards": "Raccogli i frammenti dei minerali in frantumi.",
+        "switch_to_bomb": "Passa alla bomba con:",
+        "use_grappling_hook": "Usa il rampino:",
+        "use_scanner": "Usa lo scanner:"
       },
       "play_tutorial": "Gioca il tutorial",
       "task": {

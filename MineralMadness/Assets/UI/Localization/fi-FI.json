@@ -9,7 +9,6 @@
     "common": {
       "all": "Kaikki",
       "back": "Takaisin",
-      "basic": "Perus",
       "cancel": "Peruuta",
       "confirm": "Vahvista",
       "continue": "Jatka",
@@ -24,6 +23,7 @@
       "loading": "Ladataan...",
       "low": "Matala",
       "medium": "Normaali",
+      "minimum": "Vähintään",
       "name": "Nimi",
       "next": "Seuraava",
       "no": "Ei",
@@ -187,7 +187,6 @@
     },
     "settings": {
       "audio": "Audio",
-      "basic": "Perus",
       "benchmark": "Suorituskykytesti",
       "borderless_fullscreen": "Reunaton koko näyttö",
       "controller_sensitivity": "Säätimen herkkyys",

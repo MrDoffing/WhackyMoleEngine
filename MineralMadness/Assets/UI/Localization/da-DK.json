@@ -9,7 +9,6 @@
     "common": {
       "all": "Alle",
       "back": "Tilbage",
-      "basic": "Grundlæggende",
       "cancel": "Annuller",
       "confirm": "Godkend",
       "continue": "Fortsæt",
@@ -24,6 +23,7 @@
       "loading": "Indlæser...",
       "low": "Lav",
       "medium": "Mellem",
+      "minimum": "Minimum",
       "name": "Navn",
       "next": "Næste",
       "no": "Nej",
@@ -151,7 +151,7 @@
     "position": "Position",
     "post_match": {
       "scoreboard": {
-      "defeats": "Dødsfald",
+        "defeats": "Dødsfald",
         "eliminations": "Elimineringer",
         "inventory": "Inventar",
         "score": "Point"
@@ -187,7 +187,6 @@
     },
     "settings": {
       "audio": "Lyd",
-      "basic": "Grundlæggende",
       "benchmark": "Benchmark",
       "borderless_fullscreen": "Fuld skærm uden kanter",
       "controller_sensitivity": "Controller-følsomhed",
@@ -270,13 +269,13 @@
         "deposit_minerals": "Læg dine mineraler i deponeringsstationen.",
         "mine_minerals": "Udvind mineraler ved hjælp af hakke.",
         "pick_up_shards": "Saml skår op fra knuste mineraler.",
-      "switch_to_bomb": "Skift til bombe med:",
+        "switch_to_bomb": "Skift til bombe med:",
         "use_grappling_hook": "Brug din gribekrog:",
         "use_scanner": "Brug din scanner:"
       },
       "play_tutorial": "Spil tutorialen",
       "task": {
-      "deposit_minerals": "Indbetal mineraler",
+        "deposit_minerals": "Indbetal mineraler",
         "mine_minerals": "Udvind mineraler",
         "pick_up_shards": "Saml skår op",
         "use_grappling_hook": "Brug gribekrog",

@@ -9,7 +9,6 @@
     "common": {
       "all": "Tümü",
       "back": "Geri",
-      "basic": "Temel",
       "cancel": "İptal",
       "confirm": "Onayla",
       "continue": "Devam et",
@@ -24,6 +23,7 @@
       "loading": "Yükleniyor...",
       "low": "Düşük",
       "medium": "Orta",
+      "minimum": "Minimum",
       "name": "İsim",
       "next": "Sonraki",
       "no": "Hayır",
@@ -187,7 +187,6 @@
     },
     "settings": {
       "audio": "Ses",
-      "basic": "Temel",
       "benchmark": "Performans testi",
       "borderless_fullscreen": "Kenarlıksız tam ekran",
       "controller_sensitivity": "Kontrolcü hassasiyeti",

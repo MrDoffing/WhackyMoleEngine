@@ -9,7 +9,6 @@
     "common": {
       "all": "全部",
       "back": "返回",
-      "basic": "基本",
       "cancel": "取消",
       "confirm": "确认",
       "continue": "继续",
@@ -24,6 +23,7 @@
       "loading": "正在載入...",
       "low": "低",
       "medium": "中",
+      "minimum": "最低",
       "name": "名称",
       "next": "下一步",
       "no": "否",
@@ -187,7 +187,6 @@
     },
     "settings": {
       "audio": "音訊",
-      "basic": "基本",
       "benchmark": "效能測試",
       "borderless_fullscreen": "無邊框全螢幕",
       "controller_sensitivity": "控制器靈敏度",
