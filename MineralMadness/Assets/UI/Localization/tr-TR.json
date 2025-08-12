@@ -4,7 +4,7 @@
     "benchmark": {
       "run_again": "Yeniden çalıştır",
       "show_graph": "Grafiği göster",
-      "table_header": "Ortalama %1 düşük"
+      "table_header": "Ortalama ve en düşük %1"
     },
     "common": {
       "all": "Tümü",
@@ -42,9 +42,9 @@
     "controls": {
       "actions": "Eylemler",
       "controls": "Kontroller",
-      "deposit_station": "Depozito istasyonu",
+      "deposit_station": "Yatırma istasyonu",
       "how_to_play": "Nasıl oynanır",
-      "instructions": "Mineralleri yok etmek ve toplamak için Kazma ve Bombalarınızı kullanın.\n\nMağaralarda daha kolay gezinebilmeniz için yükleniciniz size bir kanca ve bir arazi tarayıcısı temin etti, çünkü verimliliğe çok önem veriyorlar.\n\nMinerallerinizi güvende tutmak için onları harita üzerine yerleştirilmiş çeşitli arabalardan birinde saklayın. Diğer köstebeklerin kolları kısadır ve içine ulaşamazlar.\n\nBaşka bir köstebekle karşılaşırsanız, minerallerini düşürmelerini sağlamak için bombalarınızla onları indirmeye çalışın. Kazmanızı yakından da kullanabilirsiniz.\n\nGüçlendiriciler için gözünüzü dört açın. Seviye boyunca dağınık olarak bulunabilirler ve bazı çok kullanışlı yükseltmeler içerirler.\n\nYeterince mineral yatıran ilk köstebek veya süre bittiğinde en yüksek mineral sayısına sahip olan kazanır!",
+      "instructions": "Mineralleri yok etmek ve toplamak için kazmanızı ve bombalarınızı kullanın.\n\nMağaralarda yön bulmayı kolaylaştırmak için yükleniciniz verimliliğe çok önem verdiğinden size bir kanca ve arazi tarayıcısı sağladı.\n\nMinerallerinizi güvende tutmak için haritaya yerleştirilmiş çeşitli arabalardan birine bırakın. Diğer köstebeklerin kolları kısadır, içeri uzanamazlar.\n\nBaşka bir köstebekle karşılaşırsanız, bombalarınızla onu düşürüp minerallerini bırakmasını sağlayın. Yakından kazmanızı da kullanabilirsiniz.\n\nGüçlendiricilere dikkat edin. Seviye boyunca dağınık hâlde bulunurlar ve çok faydalı yükseltmeler içerirler.\n\nYeterince mineral yatıran ilk köstebek veya süre bitince en çok minerale sahip olan kazanır!",
       "keyboard": "Klavye",
       "mineral_hotspot": "Mineral sıcak noktası",
       "nintendo_controller": "Nintendo kumandası",
@@ -66,7 +66,7 @@
       "defeat": "Yenilgi",
       "depositing": "Yatırılıyor...",
       "drill_rocket_launcher_picked_up": "Roket-matkap!",
-      "hotspot_spawned": "Bir sıcak nokta belirdi!",
+      "hotspot_spawned": "Bir sıcak nokta ortaya çıktı!",
       "inventory": "Envanter",
       "loading": "Yükleniyor...",
       "mineral_magnet_picked_up": "Mineral mıknatısı alındı!",
@@ -74,7 +74,7 @@
       "nuclear_bomb_picked_up": "Nükleer bomba alındı!",
       "protocol": "Protokol",
       "respawning_in": "Yeniden doğma:",
-      "station_contested": "Depozito istasyonuna itiraz edildi!",
+      "station_contested": "Yatırma istasyonu çekişmeli!",
       "tips": {
         "deposit_stations": "Depo istasyonları köstebekler tarafından toplanan tüm mineralleri depolamak için kullanılır!",
         "global_warming": "Küresel ısınma nedeniyle, kararsız maden yatakları patlayabilir ve yüksek yoğunluklu bir mineral balonu oluşturabilir!",
@@ -90,7 +90,7 @@
       },
       "victory": "Zafer",
       "waiting_for_players": "Oyuncuları bekliyorum...",
-      "you_are_dead": "Öldün."
+      "you_are_dead": "Öldün!"
     },
     "lobby": {
       "add_bot": "Bot ekle",
@@ -114,12 +114,12 @@
       "players": "Oyuncular",
       "private": "Özel",
       "ready": "Hazır",
-      "search_name": "Arama adı",
+      "search_name": "Ada göre ara",
       "show_custom": "Özel olanları göster",
       "show_open": "Yalnızca açık olanları göster",
       "status": "Durum",
       "teams_2v2v2v2": "Takımlar (2v2v2v2)",
-      "unready": "Hazır Değil"
+      "unready": "Hazır değil"
     },
     "main_menu": {
       "contributers": "Künye",
@@ -148,7 +148,7 @@
       },
       "title": "Oyun modu"
     },
-    "position": "Pozisyon",
+    "position": "Sıra",
     "post_match": {
       "scoreboard": {
         "defeats": "Ölümler",
@@ -181,20 +181,20 @@
         }
       },
       "searching": "Aranıyor...",
-      "stop_searching": "Aramayı bırak",
+      "stop_searching": "Aramayı durdur",
       "time": "Zaman:",
       "title": "Hızlı oyun"
     },
     "settings": {
       "audio": "Ses",
       "basic": "Temel",
-      "benchmark": "Benchmark",
+      "benchmark": "Performans testi",
       "borderless_fullscreen": "Kenarlıksız tam ekran",
-      "controller_sensitivity": "Kontrolör hassasiyeti",
+      "controller_sensitivity": "Kontrolcü hassasiyeti",
       "controls": "Kontroller",
       "customize_controls": "Kontrolleri özelleştirme",
       "display_mode": "Ekran modu",
-      "effects_volume": "Efekt hacmi",
+      "effects_volume": "Efekt ses seviyesi",
       "fullscreen": "Tam Ekran",
       "master_volume": "Ana ses seviyesi",
       "moss_quality": "Yosun kalitesi",
@@ -228,14 +228,14 @@
           "hook_desc": "Kıskaç kolunu çıkarır ve bağlı araziye çeker."
         },
         "pickaxe": {
-          "swing": "Salıncak",
-          "swing_desc": "Yakın mesafe yakın dövüş silahı.",
-          "throw": "Atmak",
-          "throw_desc": "Uzaktaki hedefleri vurmak için kazmayı bir bumerang gibi fırlatın."
+          "swing": "Savur",
+          "swing_desc": "Kısa menzilli yakın dövüş silahı.",
+          "throw": "At",
+          "throw_desc": "Uzak hedefleri vurmak için kazmayı bumerang gibi fırlat."
         }
       },
       "descriptions": {
-        "drill": "İlkel aletlerin faydaları var ama endüstri çağı meyvelerini vermeye başladığında. Neden matkap kullanmıyorsunuz? Üstün kazma gücüne sahiptir ama düelloda dayanıksızdır.",
+        "drill": "İlkel aletlerin de avantajı var; ama sanayi çağı gelmişken neden matkap kullanmayalım? Kazmada üstün, düelloda kırılgan.",
         "dynamite": "Tüm patlayıcıların anası! Bir köstebeğin elini süsleyen ilk şey. Onun gücüyle yeni bir üstün tür doğdu. Yolunuza çıkan herkese hükmetmek için kullanın.",
         "grapple": "Kollarının çok kısa olduğunu düşünenler için. Bu sizin suçunuz değil, atalarınızın suçu. Ama bunlarla böyle olmak zorunda değil. Tutun ve kalbinizin istediği yere çekin kendinizi. Bir Larry gibi özgür olun!",
         "jetpack": "Birisi roketlerin gerçekten havalı olduğunu düşündü ve kendi üzerine yapıştırma fikrini ortaya attı. O zamandan beri onu görmedik ama etrafta fazladan biraz vardı. Eğlenceli mi? Evet! Güvenli mi? Belki.",

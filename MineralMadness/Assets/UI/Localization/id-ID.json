@@ -4,7 +4,7 @@
     "benchmark": {
       "run_again": "Jalankan lagi",
       "show_graph": "Tampilkan grafik",
-      "table_header": "Rata-rata 1% rendah"
+      "table_header": "Rata-rata dan 1% terendah"
     },
     "common": {
       "all": "Semua",
@@ -36,15 +36,15 @@
       "settings": "Pengaturan",
       "status": "Status",
       "title": "Judul",
-      "windowed": "Berjendela",
+      "windowed": "Mode jendela",
       "yes": "Ya"
     },
     "controls": {
       "actions": "Aksi",
       "controls": "Kontrol",
-      "deposit_station": "Stasiun penyetoran",
+      "deposit_station": "Stasiun setoran",
       "how_to_play": "Cara bermain",
-      "instructions": "Gunakan beliung dan bom untuk menghancurkan dan mengumpulkan mineral.\n\nAgar lebih mudah menavigasi gua, kontraktor Anda membekali Anda dengan pengait dan pemindai medan, karena percaya pada efisiensi.\n\nAgar mineral Anda tetap aman, simpan di salah satu gerobak yang tersedia di peta. Tahi lalat lain bertangan pendek dan tidak akan bisa meraihnya.\n\nJika Anda bertemu tahi lalat lain, coba habisi dengan bom agar mereka menjatuhkan mineralnya. Anda juga bisa menggunakan beliung dari jarak dekat.\n\nPerhatikan power-up. Mereka tersebar di level dan berisi peningkatan yang sangat berguna.\n\nPemenang adalah tahi lalat pertama yang menyetor cukup mineral atau yang memiliki mineral terbanyak saat waktu habis!",
+      "instructions": "Gunakan beliung dan bom untuk menghancurkan dan mengumpulkan mineral.\n\nAgar lebih mudah menavigasi gua, kontraktor Anda membekali Anda dengan pengait dan pemindai medan — sangat mementingkan efisiensi.\n\nAgar mineral Anda tetap aman, simpan di salah satu gerobak di peta. Tahi lalat lain bertangan pendek, jadi mereka tidak akan bisa menjangkau isinya.\n\nJika Anda bertemu tahi lalat lain, coba habisi dengan bom agar mereka menjatuhkan mineralnya. Anda juga bisa menggunakan beliung dari jarak dekat.\n\nPerhatikan power-up. Mereka tersebar di level dan berisi peningkatan yang sangat berguna.\n\nPemenang adalah tahi lalat pertama yang menyetor cukup mineral, atau yang memiliki mineral terbanyak saat waktu habis!",
       "keyboard": "Keyboard",
       "mineral_hotspot": "Hotspot mineral",
       "nintendo_controller": "Pengontrol Nintendo",
@@ -66,7 +66,7 @@
       "defeat": "Kekalahan",
       "depositing": "Menyetor...",
       "drill_rocket_launcher_picked_up": "Bor roket!",
-      "hotspot_spawned": "Sebuah hotspot telah muncul!",
+      "hotspot_spawned": "Sebuah hotspot muncul!",
       "inventory": "Inventaris",
       "loading": "Memuat...",
       "mineral_magnet_picked_up": "Magnet mineral diambil!",
@@ -74,7 +74,7 @@
       "nuclear_bomb_picked_up": "Bom nuklir diambil!",
       "protocol": "Protokol",
       "respawning_in": "Muncul kembali dalam:",
-      "station_contested": "Stasiun penyimpanan diperebutkan!",
+      "station_contested": "Stasiun setoran diperebutkan!",
       "tips": {
         "deposit_stations": "Stasiun penyimpanan digunakan untuk menyimpan semua mineral yang dikumpulkan oleh tahi lalat!",
         "global_warming": "Karena pemanasan global, deposit mineral yang tidak stabil dapat meledak dan menghasilkan gelembung mineral dengan kepadatan tinggi!",
@@ -151,7 +151,7 @@
     "position": "Posisi",
     "post_match": {
       "scoreboard": {
-        "defeats": "Kekalahan",
+      "defeats": "Kematian",
         "eliminations": "Eliminasi",
         "inventory": "Inventaris",
         "score": "Skor"
@@ -159,7 +159,7 @@
       "title": "Papan skor"
     },
     "quickplay": {
-      "auto_requeue": "Antri ulang otomatis",
+      "auto_requeue": "Antre ulang otomatis",
       "expected_time": "Perkiraan waktu tunggu:",
       "find_match": "Cari pertandingan",
       "game_modes": {
@@ -222,14 +222,14 @@
           "throw_desc": "Melempar bom peledak, meledak setelah penundaan singkat."
         },
         "grapple": {
-          "dash": "Sprint",
-          "dash_desc": "Lakukan lari cepat ke arah gerakan Anda.",
-          "hook": "Pengait",
-          "hook_desc": "Menembakkan pengait dan menarik Anda ke permukaan."
+          "dash": "Dash",
+          "dash_desc": "Lakukan dash cepat ke arah gerakan Anda.",
+          "hook": "Kait",
+          "hook_desc": "Luncurkan kait dan tarik diri Anda ke permukaan yang terkait."
         },
         "pickaxe": {
-          "swing": "Ayunan",
-          "swing_desc": "Senjata jarak dekat jarak pendek.",
+          "swing": "Tebas",
+          "swing_desc": "Senjata melee jarak dekat.",
           "throw": "Lempar",
           "throw_desc": "Lemparkan beliung seperti bumerang untuk mengenai target yang jauh."
         }

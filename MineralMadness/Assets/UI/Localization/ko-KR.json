@@ -4,7 +4,7 @@
     "benchmark": {
       "run_again": "다시 실행",
       "show_graph": "그래프 표시",
-      "table_header": "평균 1% 낮음"
+      "table_header": "평균 및 하위 1%",
     },
     "common": {
       "all": "모두",
@@ -42,11 +42,11 @@
     "controls": {
       "actions": "동작",
       "controls": "조작",
-      "deposit_station": "납품 스테이션",
+      "deposit_station": "납품소",
       "how_to_play": "플레이 방법",
       "instructions": "곡괭이와 폭탄으로 광물을 파괴하고 수집하세요.\n\n동굴 탐색을 돕기 위해 계약자가 그래플링 훅과 지형 스캐너를 제공했습니다.\n\n광물은 지도 곳곳의 카트에 보관해 안전을 확보하세요. 다른 두더지는 팔이 짧아 안까지 닿지 못합니다.\n\n다른 두더지를 만나면 폭탄으로 제압해 광물을 떨어뜨리게 하세요. 근거리에서는 곡괭이도 효과적입니다.\n\n파워업을 주의 깊게 찾으세요. 레벨 곳곳에 있으며 매우 유용한 강화 효과를 제공합니다.\n\n먼저 충분한 광물을 납품하거나 제한 시간이 끝났을 때 광물이 가장 많은 두더지가 승리합니다!",
       "keyboard": "키보드",
-      "mineral_hotspot": "미네랄 핫스팟",
+      "mineral_hotspot": "광물 핫스팟",
       "nintendo_controller": "닌텐도 컨트롤러",
       "playstation_controller": "플레이스테이션 컨트롤러",
       "scanner_icons": "스캐너 아이콘",
@@ -74,7 +74,7 @@
       "nuclear_bomb_picked_up": "핵폭탄을 획득!",
       "protocol": "프로토콜",
       "respawning_in": "부활까지:",
-      "station_contested": "납품 스테이션 점령 중!",
+      "station_contested": "납품소 점령 중!",
       "tips": {
         "deposit_stations": "두더지가 수집한 모든 광물을 저장하는 데는 예금소가 사용됩니다!",
         "global_warming": "지구 온난화로 인해 불안정한 광물 매장지가 폭발하여 고밀도 광물 거품을 생성할 수 있습니다!",
@@ -151,7 +151,7 @@
     "position": "위치",
     "post_match": {
       "scoreboard": {
-      "defeats": "패배",
+      "defeats": "데스",
         "eliminations": "제거",
         "inventory": "인벤토리",
         "score": "점수"
@@ -159,7 +159,7 @@
       "title": "스코어보드"
     },
     "quickplay": {
-      "auto_requeue": "자동 재대기열",
+      "auto_requeue": "자동 재매칭 대기",
       "expected_time": "예상 대기 시간:",
       "find_match": "경기 찾기",
       "game_modes": {
@@ -181,7 +181,7 @@
         }
       },
       "searching": "검색 중...",
-      "stop_searching": "검색 중지",
+      "stop_searching": "검색 중지하기",
       "time": "시간:",
       "title": "퀵플레이"
     },
@@ -222,14 +222,14 @@
           "throw_desc": "폭발성 폭탄을 던져 잠시 후 폭발합니다."
         },
         "grapple": {
-          "dash": "스프린트",
-          "dash_desc": "이동 방향으로 빠른 대시를 수행합니다.",
+          "dash": "대시",
+          "dash_desc": "이동 방향으로 빠르게 대시합니다.",
           "hook": "그래플링 훅",
-          "hook_desc": "그래플링 암을 꺼내 부착된 지형으로 당깁니다."
+          "hook_desc": "훅을 발사해 걸린 지형으로 몸을 끌어당깁니다."
         },
         "pickaxe": {
-          "swing": "휘두르기",
-          "swing_desc": "근거리 근접 무기입니다.",
+          "swing": "베기",
+          "swing_desc": "근접 무기입니다.",
           "throw": "던지기",
           "throw_desc": "곡괭이를 부메랑처럼 던져 멀리 있는 목표물을 타격하세요."
         }

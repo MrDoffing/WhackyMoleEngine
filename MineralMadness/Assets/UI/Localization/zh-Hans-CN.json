@@ -4,7 +4,7 @@
     "benchmark": {
       "run_again": "再次运行",
       "show_graph": "显示图表",
-      "table_header": "底部1%平均值"
+      "table_header": "平均值与底部 1%",
     },
     "common": {
       "all": "全部",
@@ -46,7 +46,7 @@
       "how_to_play": "如何玩",
       "instructions": "使用镐和炸弹来破坏并收集矿物。\n\n为便于在洞穴中行动，你的雇主为你准备了抓钩与地形扫描仪——他们深信效率至上。\n\n为确保矿物安全，请把它们存放到地图上的矿车内。其他鼹鼠胳膊短，够不到里面。\n\n遇到其他鼹鼠时，尝试用炸弹将其击倒，使其丢下矿物；也可以近距离使用镐。\n\n留意强化道具。它们散布在关卡各处，能带来非常实用的加成。\n\n当时间耗尽时，率先存入足够矿物者，或矿物数量最多者获胜！",
       "keyboard": "键盘",
-      "mineral_hotspot": "矿产热点",
+      "mineral_hotspot": "矿点热点",
       "nintendo_controller": "任天堂控制器",
       "playstation_controller": "PlayStation 控制器",
       "scanner_icons": "扫描仪图标",
@@ -66,8 +66,8 @@
       "defeat": "失败",
       "depositing": "正在存放...",
       "drill_rocket_launcher_picked_up": "钻-火箭！",
-      "hotspot_spawned": "矿点已刷新！",
-      "inventory": "背包",
+      "hotspot_spawned": "矿点已出现！",
+      "inventory": "物品栏",
       "loading": "正在加载...",
       "mineral_magnet_picked_up": "获得矿物磁铁！",
       "minerals": "矿物",
@@ -90,7 +90,7 @@
       },
       "victory": "胜利",
       "waiting_for_players": "等待玩家...",
-      "you_are_dead": "你已死亡。"
+      "you_are_dead": "你已死亡！"
     },
     "lobby": {
       "add_bot": "添加机器人",
@@ -100,7 +100,7 @@
       "create": "创建",
       "creation_title": "创建房间",
       "custom": "定制",
-      "default": "默认值",
+      "default": "默认",
       "ffa_8p": "大乱斗（8 人）",
       "filter_title": "大厅过滤器",
       "full": "已满",
@@ -114,9 +114,9 @@
       "players": "玩家",
       "private": "私密",
       "ready": "准备就绪",
-      "search_name": "搜索名称",
-      "show_custom": "只看自定义",
-      "show_open": "只看开放",
+      "search_name": "按名称搜索",
+      "show_custom": "仅看自定义",
+      "show_open": "仅看开放",
       "status": "状态",
       "teams_2v2v2v2": "团队（2v2v2v2）",
       "unready": "未准备"
@@ -125,7 +125,7 @@
       "contributers": "致谢",
       "multiplayer": "多人游戏",
       "options": "选项",
-      "play": "播放",
+      "play": "开始",
       "singleplayer": "单人游戏",
       "title": "疯狂矿物"
     },
@@ -136,7 +136,7 @@
     "play_mode": {
       "lobby_list": {
         "description": "加入或创建具有自定义设置的比赛，尽情玩耍",
-        "title": "大厅名单"
+      "title": "大厅列表"
       },
       "quickplay": {
         "description": "快速加入比赛并使用默认比赛设置进行比赛",
@@ -148,18 +148,18 @@
       },
       "title": "游戏模式"
     },
-    "position": "职位",
+    "position": "名次",
     "post_match": {
       "scoreboard": {
         "defeats": "死亡人数",
-        "eliminations": "消除",
-        "inventory": "库存",
-        "score": "得分"
+        "eliminations": "淘汰",
+        "inventory": "物品栏",
+        "score": "分数"
       },
       "title": "记分牌"
     },
     "quickplay": {
-      "auto_requeue": "自动请求",
+      "auto_requeue": "自动重新排队",
       "expected_time": "预计等待时间：",
       "find_match": "查找匹配",
       "game_modes": {
@@ -182,19 +182,19 @@
       },
       "searching": "搜索...",
       "stop_searching": "停止搜索",
-      "time": "时间",
+      "time": "时间：",
       "title": "快速游玩"
     },
     "settings": {
       "audio": "音频",
       "basic": "基本",
-      "benchmark": "基准",
+      "benchmark": "性能测试",
       "borderless_fullscreen": "无边框全屏",
       "controller_sensitivity": "控制器灵敏度",
       "controls": "控制",
       "customize_controls": "自定义控件",
       "display_mode": "显示模式",
-      "effects_volume": "效果音量",
+      "effects_volume": "音效音量",
       "fullscreen": "全屏",
       "master_volume": "主音量",
       "moss_quality": "苔藓质量",
@@ -222,14 +222,14 @@
           "throw_desc": "投掷爆炸性炸弹，短暂延迟后爆炸。"
         },
         "grapple": {
-          "dash": "短跑",
-          "dash_desc": "向你的移动方向快速冲刺。",
-          "hook": "抓斗",
-          "hook_desc": "弹出抓斗臂，拉向附着地形。"
+          "dash": "冲刺",
+          "dash_desc": "朝移动方向快速冲刺。",
+          "hook": "抓钩",
+          "hook_desc": "发射抓钩，将你拉向挂住的地形。",
         },
         "pickaxe": {
-          "swing": "摇摆",
-          "swing_desc": "近距离近战武器。",
+          "swing": "挥击",
+          "swing_desc": "近距离的近战武器。",
           "throw": "投掷",
           "throw_desc": "将镐像回旋镖一样扔出去，击中远处的目标。"
         }

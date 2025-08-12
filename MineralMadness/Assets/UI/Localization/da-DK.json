@@ -2,9 +2,9 @@
   "ui": {
     "bag": "Taske",
     "benchmark": {
-      "run_again": "Løb igen",
+      "run_again": "Kør igen",
       "show_graph": "Vis graf",
-      "table_header": "Gennemsnit 1% lav"
+      "table_header": "Gennemsnit og 1% laveste"
     },
     "common": {
       "all": "Alle",
@@ -44,11 +44,11 @@
       "controls": "Kontroller",
       "deposit_station": "Indbetalingsstation",
       "how_to_play": "Sådan spiller du",
-      "instructions": "Brug din hakke og dine bomber til at ødelægge og indsamle mineraler.\n\nFor at gøre det lettere at navigere i hulerne har din entreprenør givet dig en gribekrog og en terrænscanner, da de tror meget på effektivitet.\n\nFor at holde dine mineraler i sikkerhed skal du opbevare dem i en af de forskellige vogne, der er placeret på kortet. De andre muldvarpe har korte arme og vil ikke kunne nå ind i den.\n\nHvis du møder en anden muldvarp, så prøv at slå den ud med dine bomber for at få den til at smide sine mineraler. Du kan også bruge din hakke på tæt hold.\n\nHold udkig efter powerups. De findes spredt over hele banen og indeholder nogle meget nyttige opgraderinger.\n\nDen første muldvarp, der deponerer nok mineraler, eller den, der har det højeste antal mineraler, når tiden løber ud, har vundet!",
+      "instructions": "Brug din hakke og dine bomber til at ødelægge og samle mineraler.\n\nFor at gøre det lettere at navigere i hulerne har din entreprenør givet dig en gribekrog og en terrænscanner – effektivitet først.\n\nFor at holde dine mineraler sikre skal du opbevare dem i en af vognene på kortet. De andre muldvarpe har korte arme og kan ikke nå ind i dem.\n\nHvis du møder en anden muldvarp, så prøv at slå den ud med dine bomber, så den taber sine mineraler. Du kan også bruge hakken på tæt hold.\n\nHold udkig efter power-ups – de ligger spredt i banen og giver meget nyttige opgraderinger.\n\nDen første muldvarp, der indbetaler nok mineraler, eller den med flest mineraler, når tiden løber ud, vinder!",
       "keyboard": "Tastatur",
-      "mineral_hotspot": "Mineralsk hotspot",
+      "mineral_hotspot": "Mineral-hotspot",
       "nintendo_controller": "Nintendo-controller",
-      "playstation_controller": "Playstation-controller",
+      "playstation_controller": "PlayStation-controller",
       "scanner_icons": "Scanner-ikoner",
       "xbox_controller": "Xbox-controller"
     },
@@ -64,17 +64,17 @@
       "bank": "Bank",
       "collect_minerals_to_deposit": "Saml mineraler til deponering.",
       "defeat": "Nederlag",
-      "depositing": "Indskud...",
+      "depositing": "Indbetaler...",
       "drill_rocket_launcher_picked_up": "Raketbor!",
-      "hotspot_spawned": "Et hotspot er opstået!",
+      "hotspot_spawned": "Et hotspot er dukket op!",
       "inventory": "Inventar",
       "loading": "Indlæser...",
-      "mineral_magnet_picked_up": "Mineralsk magnet samlet op!",
+      "mineral_magnet_picked_up": "Mineralmagnet samlet op!",
       "minerals": "Mineraler",
-      "nuclear_bomb_picked_up": "Atombombe afhentet!",
+      "nuclear_bomb_picked_up": "Atombombe samlet op!",
       "protocol": "Protokol",
       "respawning_in": "Genopstår om:",
-      "station_contested": "Indskudsstation bestridt!",
+      "station_contested": "Indbetalingsstation bestridt!",
       "tips": {
         "deposit_stations": "Depotstationer bruges til at opbevare alle mineraler, der er indsamlet af muldvarpe!",
         "global_warming": "På grund af den globale opvarmning kan ustabile mineralforekomster eksplodere og skabe en boble af mineraler med høj tæthed!",
@@ -90,7 +90,7 @@
       },
       "victory": "Sejr",
       "waiting_for_players": "Venter på spillere...",
-      "you_are_død": "Du er død."
+      "you_are_dead": "Du er død."
     },
     "lobby": {
       "add_bot": "Tilføj bot",
@@ -102,13 +102,13 @@
       "custom": "Brugerdefineret",
       "default": "Standard",
       "ffa_8p": "Gratis for alle (8 spillere)",
-      "filter_title": "Lobby-filter",
+      "filter_title": "Lobbyfilter",
       "full": "Fuld",
       "in_match": "I kamp",
-      "invite": "Invitation",
-      "join": "Tilslut",
+      "invite": "Invitér",
+      "join": "Deltag",
       "kick": "Spark ud",
-      "list_title": "Lobby-liste",
+      "list_title": "Lobbyliste",
       "name_prefix": "Muldvarp",
       "open": "Åben",
       "players": "Spillere",
@@ -126,7 +126,7 @@
       "multiplayer": "Flere spillere",
       "options": "Indstillinger",
       "play": "Spil",
-      "singleplayer": "Enkel spiller",
+      "singleplayer": "Enkeltspiller",
       "title": "Mineralsk galskab"
     },
     "pause": {
@@ -151,7 +151,7 @@
     "position": "Position",
     "post_match": {
       "scoreboard": {
-        "defeats": "Nederlag",
+      "defeats": "Dødsfald",
         "eliminations": "Elimineringer",
         "inventory": "Inventar",
         "score": "Point"
@@ -159,7 +159,7 @@
       "title": "Resultattavle"
     },
     "quickplay": {
-      "auto_requeue": "Automatisk besvarelse",
+      "auto_requeue": "Automatisk genkø",
       "expected_time": "Anslået ventetid:",
       "find_match": "Find en kamp",
       "game_modes": {
@@ -181,7 +181,7 @@
         }
       },
       "searching": "Søger...",
-      "stop_searching": "Stop med at søge",
+      "stop_searching": "Stop søgning",
       "time": "Tid:",
       "title": "Hurtigt spil"
     },
@@ -191,15 +191,15 @@
       "benchmark": "Benchmark",
       "borderless_fullscreen": "Fuld skærm uden kanter",
       "controller_sensitivity": "Controller-følsomhed",
-      "controls": "Tastindstillinger",
-      "customize_controls": "Tilpas tastindstillinger",
+      "controls": "Kontroller",
+      "customize_controls": "Tilpas kontroller",
       "display_mode": "Visningstilstand",
-      "effects_volume": "Lydeffekt volumen",
+      "effects_volume": "Lyd­effekt-volumen",
       "fullscreen": "Fuld skærm",
       "master_volume": "Master-volumen",
       "moss_quality": "Kvalitet af mos",
-      "mouse_sensitivity": "Musefølsomhed",
-      "music_volume": "Musik volumen",
+      "mouse_sensitivity": "Mussefølsomhed",
+      "music_volume": "Musikvolumen",
       "resolution": "Opløsning",
       "vibration": "Vibrationer",
       "video": "Video",
@@ -270,19 +270,19 @@
         "deposit_minerals": "Læg dine mineraler i deponeringsstationen.",
         "mine_minerals": "Udvind mineraler ved hjælp af hakke.",
         "pick_up_shards": "Saml skår op fra knuste mineraler.",
-        "switch_to_bomb": "Skift til at bombe med:",
+      "switch_to_bomb": "Skift til bombe med:",
         "use_grappling_hook": "Brug din gribekrog:",
         "use_scanner": "Brug din scanner:"
       },
-      "play_tutorial": "Spil selvstudiet",
+      "play_tutorial": "Spil tutorialen",
       "task": {
-        "deposit_minerals": "Aflejring af mineraler",
+      "deposit_minerals": "Indbetal mineraler",
         "mine_minerals": "Udvind mineraler",
         "pick_up_shards": "Saml skår op",
         "use_grappling_hook": "Brug gribekrog",
         "use_scanner": "Brug scanner"
       },
-      "title": "Vejledning:"
+      "title": "Tutorial:"
     }
   }
 }

@@ -4,12 +4,12 @@
     "benchmark": {
       "run_again": "Uruchom ponownie",
       "show_graph": "Pokaż wykres",
-      "table_header": "Średnia 1% niska"
+      "table_header": "Średnia i 1% najniższych"
     },
     "common": {
       "all": "Wszystkie",
       "back": "Powrót",
-      "basic": "Podstawowy",
+      "basic": "Podstawowe",
       "cancel": "Anuluj",
       "confirm": "Potwierdź",
       "continue": "Kontynuuj",
@@ -32,7 +32,7 @@
       "ok": "OK",
       "play": "Graj",
       "players": "Gracze",
-      "reset": "Reset",
+      "reset": "Resetuj",
       "settings": "Ustawienia",
       "status": "Status",
       "title": "Tytuł",
@@ -41,7 +41,7 @@
     },
     "controls": {
       "actions": "Działania",
-      "controls": "Elementy sterujące",
+      "controls": "Sterowanie",
       "deposit_station": "Stacja depozytowa",
       "how_to_play": "Jak grać",
       "instructions": "Używaj kilofa i bomb do niszczenia i zbierania minerałów.\n\nAby ułatwić poruszanie się po jaskiniach, wykonawca dostarczył ci hak i skaner terenu, ponieważ mocno wierzy w wydajność.\n\nAby zachować bezpieczeństwo minerałów, przechowuj je w jednym z różnych wózków rozmieszczonych na mapie. Pozostałe krety mają krótkie ramiona i nie będą w stanie sięgnąć do środka.\n\nJeśli napotkasz innego kreta, spróbuj zlikwidować go bombami, aby upuścił swoje minerały. Możesz także użyć kilofa z bliska.\n\nWypatruj ulepszeń. Można je znaleźć rozrzucone po całym poziomie i zawierają kilka bardzo przydatnych ulepszeń.\n\nPierwszy kret, który zdeponuje wystarczającą ilość minerałów lub ten z największą liczbą minerałów, gdy skończy się czas, wygrywa!",
@@ -64,17 +64,17 @@
       "bank": "Bank",
       "collect_minerals_to_deposit": "Zbieraj minerały do zdeponowania.",
       "defeat": "Porażka",
-      "depositing": "Deponowanie...",
+      "depositing": "Wpłacanie...",
       "drill_rocket_launcher_picked_up": "Wiertarka rakietowa!",
       "hotspot_spawned": "Pojawił się hotspot!",
       "inventory": "Ekwipunek",
       "loading": "Ładowanie...",
-      "mineral_magnet_picked_up": "Magnes do minerałów zdobyty!",
+      "mineral_magnet_picked_up": "Magnes do minerałów podniesiony!",
       "minerals": "Minerały",
-      "nuclear_bomb_picked_up": "Bomba atomowa zdobyta!",
+      "nuclear_bomb_picked_up": "Bomba atomowa podniesiona!",
       "protocol": "Protokół",
       "respawning_in": "Odrodzenie za:",
-      "station_contested": "Stacja depozytowa zakwestionowana!",
+      "station_contested": "Stacja depozytowa jest atakowana!",
       "tips": {
         "deposit_stations": "Stacje depozytowe służą do przechowywania wszystkich minerałów zebranych przez krety!",
         "global_warming": "Z powodu globalnego ocieplenia niestabilne złoża minerałów mogą eksplodować i wygenerować bańkę minerałów o dużej gęstości!",
@@ -102,7 +102,7 @@
       "custom": "Niestandardowe",
       "default": "Domyślny",
       "ffa_8p": "Bezpłatnie dla wszystkich (8 graczy)",
-      "filter_title": "Filtr w holu",
+      "filter_title": "Filtr lobby",
       "full": "Pełny",
       "in_match": "W meczu",
       "invite": "Zaproś",
@@ -119,7 +119,7 @@
       "show_open": "Pokaż tylko otwarte",
       "status": "Status",
       "teams_2v2v2v2": "Drużyny (2v2v2v2)",
-      "unready": "Niegotowy"
+      "unready": "Nie gotowy"
     },
     "main_menu": {
       "contributers": "Kredyty",
@@ -135,11 +135,11 @@
     },
     "play_mode": {
       "lobby_list": {
-        "description": "Dołączaj lub twórz mecze z niestandardowymi ustawieniami i graj do woli.",
+      "description": "Dołączaj lub twórz mecze z niestandardowymi ustawieniami i graj do woli",
         "title": "Lista lobby"
       },
       "quickplay": {
-        "description": "Szybko dołącz do meczu i graj z domyślnymi ustawieniami.",
+      "description": "Szybko dołącz do meczu i graj z domyślnymi ustawieniami",
         "title": "Quickplay"
       },
       "sandbox": {
@@ -148,10 +148,10 @@
       },
       "title": "Tryb gry"
     },
-    "position": "Pozycja",
+    "position": "Miejsce",
     "post_match": {
       "scoreboard": {
-      "defeats": "Porażki",
+        "defeats": "Zgony",
         "eliminations": "Eliminacje",
       "inventory": "Ekwipunek",
         "score": "Wynik"
@@ -159,7 +159,7 @@
       "title": "Tabela wyników"
     },
     "quickplay": {
-      "auto_requeue": "Automatyczne ponowne ustawienie w kolejce",
+      "auto_requeue": "Automatyczne ponowne kolejkowanie",
       "expected_time": "Szacowany czas oczekiwania:",
       "find_match": "Znajdź mecz",
       "game_modes": {
@@ -181,7 +181,7 @@
         }
       },
       "searching": "Wyszukiwanie...",
-      "stop_searching": "Zatrzymaj wyszukiwanie",
+      "stop_searching": "Przestań szukać",
       "time": "Czas:",
       "title": "Quickplay"
     },
@@ -189,12 +189,12 @@
       "audio": "Audio",
       "basic": "Podstawowy",
       "benchmark": "Benchmark",
-      "borderless_fullscreen": "Pełny ekran bez obramowania",
+      "borderless_fullscreen": "Pełny ekran bez ramek",
       "controller_sensitivity": "Czułość kontrolera",
       "controls": "Elementy sterujące",
       "customize_controls": "Dostosowywanie elementów sterujących",
       "display_mode": "Tryb wyświetlania",
-      "effects_volume": "Głośność efektów",
+      "effects_volume": "Głośność efektów dźwiękowych",
       "fullscreen": "Pełny ekran",
       "master_volume": "Głośność główna",
       "moss_quality": "Jakość mchu",
@@ -222,23 +222,23 @@
           "throw_desc": "Rzuca wybuchową bombą, która eksploduje po krótkim czasie."
         },
         "grapple": {
-          "dash": "Sprint",
-          "dash_desc": "Wykonaj szybki skok w kierunku, w którym się poruszasz.",
-          "hook": "Hak",
-          "hook_desc": "Wysuwa ramię chwytaka i przyciąga je do terenu."
+          "dash": "Dash",
+          "dash_desc": "Wykonaj szybki dash w kierunku ruchu.",
+          "hook": "Lina z hakiem",
+          "hook_desc": "Wystrzel linę z hakiem i przyciągnij się do zaczepionego terenu."
         },
         "pickaxe": {
           "swing": "Zamach",
-          "swing_desc": "Broń do walki wręcz na bliskim dystansie.",
+          "swing_desc": "Broń do walki wręcz na krótki dystans.",
           "throw": "Rzut",
           "throw_desc": "Rzucaj kilofem jak bumerangiem, aby trafiać w odległe cele."
         }
       },
       "descriptions": {
-        "drill": "Prymitywne narzędzia mają swoje zalety, ale kiedy nadeszła era przemysłowa. Dlaczego nie użyć wiertarki? Ma większą moc kopania, ale w pojedynku jest bezużyteczna.",
+        "drill": "Prymitywne narzędzia mają swoje zalety, ale wraz z nadejściem ery przemysłowej — czemu nie użyć wiertarki? Ma świetną moc kopania, ale w pojedynku jest krucha.",
         "dynamite": "Matka wszystkich materiałów wybuchowych! Pierwszy, który uświetnił ręce kretów. Dzięki jego mocy narodził się nowy, wyższy gatunek. Użyj jej, by zdominować każdego, kto stanie ci na drodze.",
         "grapple": "Dla tych, którzy uważają, że ich ramiona są za krótkie. To nie twoja wina, tylko twoich przodków. Ale z tymi nie musi tak być. Chwyć i pociągnij się, gdziekolwiek zapragnie twoje serce. Bądź wolny jak Larry!",
-        "jetpack": "Ktoś pomyślał, że rakiety są naprawdę fajne i wpadł na pomysł przyklejenia ich na siebie. Nie widzieliśmy go od tego czasu, ale miał kilka dodatkowych leżących w pobliżu. Zabawa? Tak! Bezpieczne? Być może.",
+        "jetpack": "Ktoś uznał, że rakiety są super, i przykleił je sobie do pleców. Od tamtej pory go nie widzieliśmy, ale zostało mu kilka sztuk. Zabawa? Tak! Bezpieczne? Być może.",
         "magnetic": "Istnieją krety, które odważyły się odejść od materiałów wybuchowych i majstrować przy siłach wykraczających poza społeczeństwo kretów. Nazywają to magnetyzmem, który ma przyciągać wszystkie minerały znajdujące się w pobliżu. To bluźnierstwo i nie powinno być używane w żadnych okolicznościach.",
         "pickaxe": "Najlepszy przyjaciel kretów. Krety muszą opanować posługiwanie się kilofem jeszcze jako szczenięta, zanim zostaną wysłane do kopalni.",
         "rocket": "Czasami naprawdę potrzebujesz swojej osobistej przestrzeni, ale nadal nie chcesz przegapić interakcji ze swoimi ulubionymi kretami. Odpal te kolorowe przejawy uczuć, a nigdy o tobie nie zapomną.",

@@ -2,9 +2,9 @@
   "ui": {
     "bag": "バッグ",
     "benchmark": {
-      "run_again": "もう一度走る",
+      "run_again": "再実行",
       "show_graph": "グラフ表示",
-      "table_header": "平均1％以下"
+      "table_header": "平均と1%低位"
     },
     "common": {
       "all": "すべて",
@@ -36,7 +36,7 @@
       "settings": "設定",
       "status": "ステータス",
       "title": "タイトル",
-      "windowed": "ウィンドウ",
+      "windowed": "ウィンドウモード",
       "yes": "はい"
     },
     "controls": {
@@ -48,7 +48,7 @@
       "keyboard": "キーボード",
       "mineral_hotspot": "鉱物ホットスポット",
       "nintendo_controller": "任天堂コントローラー",
-      "playstation_controller": "プレイステーションコントローラ",
+      "playstation_controller": "PlayStation コントローラー",
       "scanner_icons": "スキャナーアイコン",
       "xbox_controller": "Xboxコントローラー"
     },
@@ -93,12 +93,12 @@
       "you_are_dead": "死亡しました。"
     },
     "lobby": {
-      "add_bot": "ボット追加",
+      "add_bot": "ボットを追加",
       "column_game_mode": "ゲームモード",
       "column_players": "プレイヤー",
       "column_status": "ステータス",
       "create": "作成",
-      "creation_title": "ロビーを作る",
+      "creation_title": "ロビーを作成",
       "custom": "カスタム",
       "default": "デフォルト",
       "ffa_8p": "フリーフォーオール（8人）",
@@ -110,12 +110,12 @@
       "kick": "キック",
       "list_title": "ロビーリスト",
       "name_prefix": "モグラ",
-      "open": "空きあり",
+      "open": "公開",
       "players": "プレイヤー",
       "private": "プライベート",
       "ready": "準備完了",
       "search_name": "名前で検索",
-      "show_custom": "カスタムのみ表示",
+      "show_custom": "カスタムを表示",
       "show_open": "空きのみ表示",
       "status": "ステータス",
       "teams_2v2v2v2": "チーム (2v2v2v2)",
@@ -148,10 +148,10 @@
       },
       "title": "ゲームモード"
     },
-    "position": "ポジション",
+    "position": "順位",
     "post_match": {
       "scoreboard": {
-        "defeats": "敗北",
+        "defeats": "デス",
         "eliminations": "撃破",
         "inventory": "インベントリ",
         "score": "スコア"
@@ -181,20 +181,20 @@
         }
       },
       "searching": "検索中...",
-      "stop_searching": "検索を停止",
+      "stop_searching": "検索を停止する",
       "time": "時間：",
       "title": "クイックプレー"
     },
     "settings": {
       "audio": "オーディオ",
-      "basic": "ベーシック",
+      "basic": "基本",
       "benchmark": "ベンチマーク",
       "borderless_fullscreen": "ボーダレス・フルスクリーン",
       "controller_sensitivity": "コントローラー感度",
       "controls": "コントロール",
       "customize_controls": "コントロールのカスタマイズ",
       "display_mode": "表示モード",
-      "effects_volume": "効果音量",
+      "effects_volume": "効果音",
       "fullscreen": "フルスクリーン",
       "master_volume": "マスターボリューム",
       "moss_quality": "コケの質",
@@ -206,29 +206,29 @@
       "windowed": "ウィンドウモード"
     },
     "start": {
-      "connection_lost": "接続が切れた",
+      "connection_lost": "接続が切断されました",
       "error": "エラー",
       "feedback_prompt": "ご意見をお聞かせください。",
-      "how_to_play": "プレーの仕方",
+      "how_to_play": "遊び方",
       "play": "プレイ",
       "tutorial_prompt": "チュートリアルをプレイしますか？"
     },
     "tools": {
       "controls": {
         "dynamite": {
-          "detonate": "爆発させる",
+      "detonate": "起爆",
           "detonate_desc": "投げられた爆弾を爆発させる。",
           "throw": "投げる",
           "throw_desc": "爆弾を投げ、少し遅れて爆発する。"
         },
         "grapple": {
-          "dash": "スプリント",
+      "dash": "ダッシュ",
           "dash_desc": "進行方向に素早くダッシュする。",
           "hook": "グラップリングフック",
           "hook_desc": "グラップルアームを取り出し、付属の地形に引き寄せる。"
         },
         "pickaxe": {
-          "swing": "振り",
+      "swing": "スイング",
           "swing_desc": "近距離用の近接武器。",
           "throw": "投げる",
           "throw_desc": "ツルハシをブーメランのように投げて遠くの目標に当てる。"

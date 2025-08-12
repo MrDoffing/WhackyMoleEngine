@@ -2,9 +2,9 @@
   "ui": {
     "bag": "Saco",
     "benchmark": {
-      "run_again": "Voltar a correr",
+      "run_again": "Executar novamente",
       "show_graph": "Mostrar gráfico",
-      "table_header": "Média 1% baixa"
+      "table_header": "Média e 1% mais baixo"
     },
     "common": {
       "all": "Todos",
@@ -33,7 +33,7 @@
       "play": "Jogar",
       "players": "Jogadores",
       "reset": "Reiniciar",
-      "settings": "Definições",
+      "settings": "Configurações",
       "status": "Estado",
       "title": "Título",
       "windowed": "Modo janela",
@@ -44,10 +44,10 @@
       "controls": "Controles",
       "deposit_station": "Estação de depósito",
       "how_to_play": "Como jogar",
-      "instructions": "Utiliza a tua picareta e as tuas bombas para destruir e recolher minerais.\n\nPara navegar mais facilmente nas grutas, o teu contratante forneceu-te um gancho e um scanner de terreno, pois acredita fortemente na eficiência.\n\nPara manteres os teus minerais em segurança, guarda-os num dos vários carrinhos colocados no mapa. As outras toupeiras têm braços curtos e não vão conseguir chegar lá dentro.\n\nSe encontrares outra toupeira, tenta eliminá-la com as tuas bombas para que ela largue os minerais. Também podes usar a tua picareta de perto.\n\nFica atento aos powerups. Eles podem ser encontrados espalhados pelo nível e contêm algumas actualizações muito úteis.\n\nA primeira toupeira a depositar minerais suficientes ou a que tiver o maior número de minerais quando o tempo acabar ganha!",
+      "instructions": "Use sua picareta e suas bombas para destruir e coletar minerais.\n\nPara facilitar a navegação nas cavernas, seu contratante lhe forneceu um gancho e um scanner de terreno, pois acredita fortemente na eficiência.\n\nPara manter seus minerais seguros, guarde-os em um dos vários carrinhos posicionados no mapa. As outras toupeiras têm braços curtos e não alcançarão o interior.\n\nSe encontrar outra toupeira, tente eliminá-la com suas bombas para fazê-la largar os minerais. Você também pode usar sua picareta de perto.\n\nFique atento aos power-ups. Eles podem ser encontrados espalhados pelo nível e contêm algumas atualizações muito úteis.\n\nA primeira toupeira a depositar minerais suficientes ou a que tiver a maior quantidade quando o tempo acabar vence!",
       "keyboard": "Teclado",
-      "mineral_hotspot": "Hotspot mineral",
-      "nintendo_controller": "Comando Nintendo",
+      "mineral_hotspot": "Hotspot de minerais",
+      "nintendo_controller": "Controle Nintendo",
       "playstation_controller": "Controle PlayStation",
       "scanner_icons": "Ícones do scanner",
       "xbox_controller": "Controle Xbox"
@@ -64,9 +64,9 @@
       "bank": "Banco",
       "collect_minerals_to_deposit": "Coletar minerais para depositar.",
       "defeat": "Derrota",
-      "depositing": "Depositar...",
+      "depositing": "Depositando...",
       "drill_rocket_launcher_picked_up": "Broca-foguete!",
-      "hotspot_spawned": "Um hotspot surgiu!",
+      "hotspot_spawned": "Um hotspot apareceu!",
       "inventory": "Inventário",
       "loading": "Carregando...",
       "mineral_magnet_picked_up": "Ímã de minerais obtido!",
@@ -90,7 +90,7 @@
       },
       "victory": "Vitória",
       "waiting_for_players": "À espera de jogadores...",
-      "you_are_dead": "Você está morto."
+      "you_are_dead": "Você está morto!"
     },
     "lobby": {
       "add_bot": "Adicionar bot",
@@ -114,12 +114,12 @@
       "players": "Jogadores",
       "private": "Privado",
       "ready": "Pronto",
-      "search_name": "Nome de pesquisa",
+      "search_name": "Pesquisar nome",
       "show_custom": "Mostrar personalizados",
       "show_open": "Mostrar apenas abertos",
       "status": "Estado",
       "teams_2v2v2v2": "Equipes (2v2v2v2)",
-      "unready": "Não preparado"
+      "unready": "Não pronto"
     },
     "main_menu": {
       "contributers": "Créditos",
@@ -148,7 +148,7 @@
       },
       "title": "Modo de jogo"
     },
-    "position": "Posição",
+    "position": "Colocação",
     "post_match": {
       "scoreboard": {
         "defeats": "Mortes",
@@ -159,7 +159,7 @@
       "title": "Painel de avaliação"
     },
     "quickplay": {
-      "auto_requeue": "Reenfileirar automaticamente",
+      "auto_requeue": "Reentrar na fila automaticamente",
       "expected_time": "Tempo de espera estimado:",
       "find_match": "Encontrar partida",
       "game_modes": {
@@ -181,7 +181,7 @@
         }
       },
       "searching": "Procurando...",
-      "stop_searching": "Parar busca",
+      "stop_searching": "Parar de buscar",
       "time": "Tempo:",
       "title": "Jogo rápido"
     },
@@ -189,12 +189,12 @@
       "audio": "Áudio",
       "basic": "Básico",
       "benchmark": "Benchmark",
-      "borderless_fullscreen": "Ecrã completo sem margens",
-      "controller_sensitivity": "Sensibilidade do controlador",
+      "borderless_fullscreen": "Tela cheia sem bordas",
+      "controller_sensitivity": "Sensibilidade do controle",
       "controls": "Controles",
       "customize_controls": "Personalizar controles",
       "display_mode": "Modo de exibição",
-      "effects_volume": "Volume dos efeitos",
+      "effects_volume": "Volume dos efeitos sonoros",
       "fullscreen": "Tela cheia",
       "master_volume": "Volume principal",
       "moss_quality": "Qualidade do musgo",
@@ -206,9 +206,9 @@
       "windowed": "Modo janela"
     },
     "start": {
-      "connection_lost": "Perda de ligação",
+      "connection_lost": "Conexão perdida",
       "error": "Erro",
-      "feedback_prompt": "Quer dar-nos a sua opinião?",
+      "feedback_prompt": "Quer nos enviar um feedback?",
       "how_to_play": "Como jogar",
       "play": "Jogar",
       "tutorial_prompt": "Gostaria de jogar o tutorial?"
@@ -222,13 +222,13 @@
           "throw_desc": "Atira uma bomba explosiva que explode após um curto período de tempo."
         },
         "grapple": {
-          "dash": "Sprint",
-          "dash_desc": "Executar uma corrida rápida na direção do seu movimento.",
+          "dash": "Dash",
+          "dash_desc": "Execute um dash rápido na direção do movimento.",
           "hook": "Gancho",
-          "hook_desc": "Ejecta o braço da garra e puxa-o para o terreno anexado."
+          "hook_desc": "Dispare o gancho e puxe-se até o terreno onde ele prendeu."
         },
         "pickaxe": {
-          "swing": "Balanço",
+          "swing": "Golpe",
           "swing_desc": "Arma corpo a corpo de curto alcance.",
           "throw": "Arremessar",
           "throw_desc": "Atira a picareta como um boomerang para atingir alvos distantes."
@@ -244,7 +244,7 @@
         "rocket": "Nalgumas ocasiões, precisas mesmo do teu espaço pessoal, mas não queres deixar de interagir com as tuas toupeiras preferidas. Dispara estas demonstrações coloridas de afeto e elas nunca se esquecerão de ti.",
         "shovel": "Algumas toupeiras pensam simplesmente que a picareta é a ferramenta errada para o trabalho, uma vez que a ferramenta mais lógica para escavar é, obviamente, a pá. Também é óptima para bater na cabeça das toupeiras."
       },
-      "drill": "Perfurar",
+        "drill": "Broca",
       "dynamite": "Dinamite",
       "grapple": "Gancho",
       "jetpack": "Jetpack",

@@ -2,9 +2,9 @@
   "ui": {
     "bag": "Veske",
     "benchmark": {
-      "run_again": "Løp igjen",
+      "run_again": "Kjør igjen",
       "show_graph": "Vis graf",
-      "table_header": "Gjennomsnittlig 1 % lav"
+      "table_header": "Gjennomsnitt og 1 % laveste"
     },
     "common": {
       "all": "Alle",
@@ -46,7 +46,7 @@
       "how_to_play": "Hvordan spille",
       "instructions": "Bruk hakken og bombene dine til å ødelegge og samle mineraler.\n\nFor å gjøre det enklere å navigere i hulene har entreprenøren din utstyrt deg med en gripekrok og en terrengskanner, siden de tror sterkt på effektivitet.\n\nFor å oppbevare mineralene dine trygt, kan du lagre dem i en av de ulike vognene som er plassert ut på kartet. De andre muldvarpene har korte armer og vil ikke kunne nå inn i den.\n\nHvis du støter på en annen muldvarp, kan du prøve å slå den ut med bombene dine for å få den til å slippe mineralene sine. Du kan også bruke hakken din på nært hold.\n\nHold utkikk etter powerups. De finnes spredt over hele banen og inneholder noen svært nyttige oppgraderinger.\n\nDen første muldvarpen som deponerer nok mineraler, eller den som har flest mineraler når tiden er ute, har vunnet!",
       "keyboard": "Tastatur",
-      "mineral_hotspot": "Mineral-hotspot",
+      "mineral_hotspot": "Hotspot for mineraler",
       "nintendo_controller": "Nintendo-kontroller",
       "playstation_controller": "PlayStation-kontroller",
       "scanner_icons": "Skanner-ikoner",
@@ -66,7 +66,7 @@
       "defeat": "Nederlag",
       "depositing": "Setter inn...",
       "drill_rocket_launcher_picked_up": "Rakettbor!",
-      "hotspot_spawned": "En hotspot har oppstått!",
+      "hotspot_spawned": "En hotspot har dukket opp!",
       "inventory": "Inventar",
       "loading": "Laster...",
       "mineral_magnet_picked_up": "Mineralmagnet plukket opp!",
@@ -74,7 +74,7 @@
       "nuclear_bomb_picked_up": "Atombombe plukket opp!",
       "protocol": "Protokoll",
       "respawning_in": "Gjenoppstår om:",
-      "station_contested": "Innskuddsstasjon bestrides!",
+      "station_contested": "Innskuddsstasjonen bestrides!",
       "tips": {
         "deposit_stations": "Depotstasjoner brukes til å lagre alle mineraler som muldvarpene samler inn!",
         "global_warming": "På grunn av den globale oppvarmingen kan ustabile mineralforekomster eksplodere og skape en boble av mineraler med høy tetthet!",
@@ -110,11 +110,11 @@
       "kick": "Kast ut",
       "list_title": "Lobbyliste",
       "name_prefix": "Muldvarp",
-      "open": "Åpne",
+      "open": "Åpen",
       "players": "Spillere",
       "private": "Privat",
       "ready": "Klar",
-      "search_name": "Søk navn",
+      "search_name": "Søk etter navn",
       "show_custom": "Vis tilpassede",
       "show_open": "Vis kun åpne",
       "status": "Status",
@@ -139,7 +139,7 @@
         "title": "Lobbyliste"
       },
       "quickplay": {
-        "description": "Bli raskt med i en kamp og spill med standard kampinnstillinger",
+      "description": "Bli raskt med i en kamp og spill med standard kampinnstillinger",
         "title": "Hurtigspill"
       },
       "sandbox": {
@@ -148,10 +148,10 @@
       },
       "title": "Spillmodus"
     },
-    "position": "Stilling",
+    "position": "Plassering",
     "post_match": {
       "scoreboard": {
-        "defeats": "Nederlag",
+        "defeats": "Dødsfall",
         "eliminations": "Elimineringer",
         "inventory": "Inventar",
         "score": "Poengsum"
@@ -159,7 +159,7 @@
       "title": "Resultattavle"
     },
     "quickplay": {
-      "auto_requeue": "Automatisk kø",
+      "auto_requeue": "Automatisk pågående kø",
       "expected_time": "Estimert ventetid:",
       "find_match": "Finn kamp",
       "game_modes": {
@@ -181,7 +181,7 @@
         }
       },
       "searching": "Søker...",
-      "stop_searching": "Stopp søk",
+      "stop_searching": "Stopp søkingen",
       "time": "Tid:",
       "title": "Hurtigspill"
     },
@@ -194,7 +194,7 @@
       "controls": "Kontroller",
       "customize_controls": "Tilpass kontrollene",
       "display_mode": "Visningsmodus",
-      "effects_volume": "Effektlyd volum",
+      "effects_volume": "Lydeffekter",
       "fullscreen": "Fullskjerm",
       "master_volume": "Hovedvolum",
       "moss_quality": "Mossekvalitet",
@@ -222,26 +222,26 @@
           "throw_desc": "Kast en eksplosiv bombe som eksploderer etter en kort forsinkelse."
         },
         "grapple": {
-          "dash": "Sprint",
-          "dash_desc": "Utfør en rask sprint i din bevegelsesretning.",
+          "dash": "Dash",
+          "dash_desc": "Utfør en rask dash i bevegelsesretningen.",
           "hook": "Gripekrok",
-          "hook_desc": "Skyter ut gripearmen og trekker til festet terreng."
+          "hook_desc": "Skyt ut gripekroken og trekk deg mot festet terreng."
         },
         "pickaxe": {
           "swing": "Sving",
-          "swing_desc": "Nærkampvåpen på nært hold.",
+          "swing_desc": "Nærkampvåpen på kort hold.",
           "throw": "Kast",
           "throw_desc": "Kast hakken som en bumerang for å treffe mål langt unna."
         }
       },
       "descriptions": {
-        "drill": "Primitive verktøy har sine fordeler, men da den industrielle tidsalderen kom. Hvorfor ikke bruke en drill? Den har overlegen gravekraft, men er svak i en duell.",
+        "drill": "Primitive verktøy har sine fordeler, men med den industrielle tidsalderen – hvorfor ikke bruke en drill? Den har overlegen gravekraft, men er sårbar i en duell.",
         "dynamite": "Alle sprengstoffers mor! Den aller første som prydet en muldvarps hånd. Med dens kraft ble en ny, overlegen art født. Bruk den til å dominere alle som står i veien for deg.",
         "grapple": "For de som synes armene deres er for korte. Det er ikke din feil, det er dine forfedre. Men med disse trenger det ikke å være slik. Ta tak og dra deg dit hjertet ditt ønsker. Vær fri som en Larry!",
         "jetpack": "Noen syntes raketter var veldig kule og kom på ideen om å klistre den på seg selv. Vi har ikke sett ham siden, men han hadde noen ekstra liggende. Morsomt? Ja! Trygt? Kanskje.",
         "magnetic": "Det finnes noen muldvarper som våger å gå bort fra eksplosiver og tukle med krefter utenfor muldvarpsamfunnet. De kaller det magnetisme, og det er meningen at det skal trekke alle mineraler i nærheten. Dette er blasfemi og skal ikke brukes under noen omstendigheter.",
         "pickaxe": "Muldvarpens beste venn. Muldvarper må lære seg å bruke hakken mens de bare er unger, før de blir sendt ut i gruvene.",
-        "rocket": "Noen ganger trenger du virkelig din egen plass, men du vil likevel ikke gå glipp av samspillet med favorittmuldvarpene dine. Fyr av disse fargerike kjærlighetsbevisene, så vil de aldri glemme deg.",
+        "rocket": "Noen ganger trenger du litt armslag, men vil fortsatt ikke gå glipp av å samhandle med favorittmuldvarpene dine. Fyr av disse fargerike kjærlighetserklæringene, så glemmer de deg aldri.",
         "shovel": "Noen muldvarper synes rett og slett at hakken er feil verktøy for jobben, siden det mest logiske verktøyet å bruke når man graver er en spade. Den er også perfekt til å slå muldvarper i hodet med."
       },
       "drill": "Drill",
