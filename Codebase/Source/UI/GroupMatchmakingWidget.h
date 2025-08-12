@@ -27,8 +27,9 @@ private:
 	std::shared_ptr<UIButton> m_leaveGroupButton;
 	std::shared_ptr<Text> m_numberOfGroupMembers;
 	std::vector<std::shared_ptr<Text>> m_groupMembers;
+	std::vector<std::shared_ptr<FriendListItem>> m_friendListItems;
 
-	float m_currentTime = 0.0f;
+	float m_currentTimeGroup = 0.0f;
 
 	void updateWidgets(double dt);
 

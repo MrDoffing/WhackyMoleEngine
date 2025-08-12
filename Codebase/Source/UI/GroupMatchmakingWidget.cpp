@@ -128,6 +128,11 @@ public:
 		}
 
 	}
+
+	bool isOnline()
+	{
+		return m_isPlayingSameGame;
+	}
 };
 
 
@@ -138,10 +143,21 @@ public:
 void GroupMatchmakingWidget::updateWidgets(double dt)
 {
 	m_button->updateInteraction(dt);
-	m_toggleButton->updateInteraction(dt);
-	m_createGroupButton->updateInteraction(dt);
-	m_leaveGroupButton->updateInteraction(dt);
-	m_friendList->updateInteraction();
+
+	if (m_windowGroup->isVisible())
+	{
+		m_toggleButton->updateInteraction(dt);
+
+		if (m_groupListGroup->isVisible())
+		{
+			m_createGroupButton->updateInteraction(dt);
+			m_leaveGroupButton->updateInteraction(dt);
+		}
+		else if (m_friendListGroup->isVisible())
+		{
+			m_friendList->updateInteraction();
+		}
+	}
 
 	if (m_button->checkMouseIntersection() && IO::mousePressed(IO::LEFT))
 		m_button->setPressed(true);
@@ -225,6 +241,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GRID_X gridX, GRID_Y gridY, GRID_
 	m_friendList = std::make_shared<ScrollableList>(friendListPosition);
 	m_friendList->setItemPadding(15);
 	m_friendList->setEdgePadding(0, 0, 15, 15);
+	m_friendList->setListSelectable(false);
 
 	GridPosition createGroupButtonPosition = GridPosition(
 		groupWindowPosition.getAbsolutePosition().m_left + 10.0f,
@@ -340,20 +357,27 @@ void GroupMatchmakingWidget::update(double dt)
 		if (m_friendListGroup->isVisible())
 		{
 			m_friendList->clearItems();
+			m_friendListItems.clear();
 
 			if (Network::getInstance()->m_steamConnected)
 			{
 				const EFriendFlags friendFlags = EFriendFlags::k_EFriendFlagImmediate;
 				const int friendCount = SteamFriends()->GetFriendCount(friendFlags);
-
 				GridPosition gridPosition = GridPosition(float2(0, 0), float2(m_groupWindowSize.x - 50.0f, 50.0f), HorAlign::Left, VerAlign::Center);
 
 				for (size_t iFriend = 0; iFriend < friendCount; iFriend++)
 				{
 					const CSteamID steamIdForFriend = SteamFriends()->GetFriendByIndex(iFriend, friendFlags);
+					FriendGameInfo_t gameInfo;
+					SteamFriends()->GetFriendGamePlayed(steamIdForFriend, &gameInfo);
 					std::shared_ptr<FriendListItem> friendItem = std::make_shared<FriendListItem>(steamIdForFriend, gridPosition);
+					bool isPlayingSameGame = (gameInfo.m_gameID == CGameID(SteamUtils()->GetAppID()));
 
-					m_friendList->addItem(friendItem);
+					m_friendListItems.push_back(friendItem);
+					if (isPlayingSameGame)
+					{
+						m_friendList->addItem(friendItem);
+					}
 				}
 			}
 		}
@@ -366,15 +390,24 @@ void GroupMatchmakingWidget::update(double dt)
 				else
 					m_groupMembers[i]->setText(L"");
 			}
-			m_currentTime = 0.0f;
+			m_currentTimeGroup = 0.0f;
 		}
 	}
 
 	if (m_friendListGroup->isVisible())
 	{
-		for (int i = 0; i < m_friendList->getItemCount(); i++)
+		m_friendList->clearItems();
+
+		if (Network::getInstance()->m_steamConnected)
 		{
-			static_cast<FriendListItem*>(m_friendList->getItem(i).get())->update(dt);
+			for (int i = 0; i < m_friendListItems.size(); i++)
+			{
+				static_cast<FriendListItem*>(m_friendListItems[i].get())->update(dt);
+				if (static_cast<FriendListItem*>(m_friendListItems[i].get())->isOnline())
+				{
+					m_friendList->addItem(m_friendListItems[i]);
+				}
+			}
 		}
 	}
 	else
@@ -385,7 +418,7 @@ void GroupMatchmakingWidget::update(double dt)
 			if (Network::getInstance()->m_steamConnected)
 			{
 				Network::getInstance()->getLobbyManager().createGroupLobby();
-				m_currentTime += m_updateGroupMembersInterval;
+				m_currentTimeGroup += m_updateGroupMembersInterval;
 			}
 			else
 			{
@@ -400,13 +433,13 @@ void GroupMatchmakingWidget::update(double dt)
 		if (m_leaveGroupButton->isPressed())
 		{
 			Network::getInstance()->getLobbyManager().leaveGroupLobby();
-			m_currentTime += m_updateGroupMembersInterval;
+			m_currentTimeGroup += m_updateGroupMembersInterval;
 		}
 		
-		m_currentTime += dt;
-		if (m_currentTime >= m_updateGroupMembersInterval)
+		m_currentTimeGroup += dt;
+		if (m_currentTimeGroup >= m_updateGroupMembersInterval)
 		{
-			m_currentTime = 0.0f;
+			m_currentTimeGroup = 0.0f;
 			LobbyGroupInfo groupInfo = Network::getInstance()->getLobbyManager().getGroupInfo();
 
 			m_groupMembersGroup->setVisibility(groupInfo.isInGroup);
