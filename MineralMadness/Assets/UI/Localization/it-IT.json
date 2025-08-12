@@ -2,14 +2,13 @@
   "ui": {
     "bag": "Borsa",
     "benchmark": {
-      "run_again": "Correre di nuovo",
+      "run_again": "Esegui di nuovo",
       "show_graph": "Mostra il grafico",
-      "table_header": "Media 1% bassa"
+      "table_header": "Media e 1% più basso"
     },
     "common": {
       "all": "Tutti",
       "back": "Indietro",
-      "basic": "Base",
       "cancel": "Annulla",
       "confirm": "Conferma",
       "continue": "Continua",
@@ -24,6 +23,7 @@
       "loading": "Caricamento...",
       "low": "Basso",
       "medium": "Medio",
+      "minimum": "Minimo",
       "name": "Nome",
       "next": "Avanti",
       "no": "No",
@@ -36,7 +36,7 @@
       "settings": "Impostazioni",
       "status": "Stato",
       "title": "Titolo",
-      "windowed": "A finestra",
+      "windowed": "Modalità finestra",
       "yes": "Sì"
     },
     "controls": {
@@ -66,15 +66,15 @@
       "defeat": "Sconfitta",
       "depositing": "Deposito in corso...",
       "drill_rocket_launcher_picked_up": "Trapano razzo!",
-      "hotspot_spawned": "È apparso un hotspot!",
+      "hotspot_spawned": "È comparso un hotspot!",
       "inventory": "Inventario",
       "loading": "Caricamento...",
-      "mineral_magnet_picked_up": "Magnete minerale raccolto!",
+      "mineral_magnet_picked_up": "Magnete per minerali raccolto!",
       "minerals": "Minerali",
       "nuclear_bomb_picked_up": "Bomba nucleare raccolta!",
       "protocol": "Protocollo",
       "respawning_in": "Respawn tra:",
-      "station_contested": "Stazione di deposito contestata!",
+      "station_contested": "Stazione di deposito contesa!",
       "tips": {
         "deposit_stations": "Le stazioni di deposito sono utilizzate per immagazzinare tutti i minerali raccolti dalle talpe!",
         "global_warming": "A causa del riscaldamento globale, i depositi minerari instabili potrebbero esplodere e generare una bolla ad alta densità di minerali!",
@@ -108,7 +108,7 @@
       "invite": "Invita",
       "join": "Unisciti",
       "kick": "Espelli",
-      "list_title": "Elenco delle lobby",
+      "list_title": "Elenco lobby",
       "name_prefix": "Talpa",
       "open": "Aperte",
       "players": "Giocatori",
@@ -151,7 +151,7 @@
     "position": "Posizione",
     "post_match": {
       "scoreboard": {
-        "defeats": "Sconfitte",
+        "defeats": "Morti",
         "eliminations": "Eliminazioni",
         "inventory": "Inventario",
         "score": "Punteggio"
@@ -159,7 +159,7 @@
       "title": "Tabellone"
     },
     "quickplay": {
-      "auto_requeue": "Accodamento automatico",
+      "auto_requeue": "Riaccodamento automatico",
       "expected_time": "Tempo di attesa stimato:",
       "find_match": "Trova partita",
       "game_modes": {
@@ -181,13 +181,12 @@
         }
       },
       "searching": "Ricerca...",
-      "stop_searching": "Interrompi ricerca",
+      "stop_searching": "Interrompi la ricerca",
       "time": "Tempo:",
       "title": "Gioco rapido"
     },
     "settings": {
       "audio": "Audio",
-      "basic": "Base",
       "benchmark": "Benchmark",
       "borderless_fullscreen": "Schermo intero senza bordi",
       "controller_sensitivity": "Sensibilità del controller",
@@ -216,22 +215,22 @@
     "tools": {
       "controls": {
         "dynamite": {
-      "detonate": "Detona",
+          "detonate": "Detona",
           "detonate_desc": "Fa esplodere le bombe lanciate.",
           "throw": "Lancio",
           "throw_desc": "Lancia una bomba esplosiva che esplode dopo un breve ritardo."
         },
         "grapple": {
-      "dash": "Sprint",
-      "dash_desc": "Esegui uno scatto rapido nella direzione di movimento.",
+          "dash": "Scatto",
+          "dash_desc": "Esegui uno scatto rapido nella tua direzione di movimento.",
           "hook": "Rampino",
-          "hook_desc": "Espelle il braccio di presa e lo tira verso il terreno attaccato."
+          "hook_desc": "Lancia il rampino e ti trascina verso il punto agganciato."
         },
         "pickaxe": {
-      "swing": "Colpo",
+          "swing": "Colpo",
           "swing_desc": "Arma da mischia a distanza ravvicinata.",
-          "throw": "Lancio",
-          "throw_desc": "Lanciate il piccone come un boomerang per colpire bersagli lontani."
+          "throw": "Lancia",
+          "throw_desc": "Lancia il piccone come un boomerang per colpire bersagli lontani."
         }
       },
       "descriptions": {
@@ -267,12 +266,12 @@
     },
     "tutorial": {
       "objective": {
-      "deposit_minerals": "Deposita i minerali nella stazione di deposito.",
-      "mine_minerals": "Estrai minerali con il piccone.",
-      "pick_up_shards": "Raccogli i frammenti dei minerali in frantumi.",
-      "switch_to_bomb": "Passa alla bomba con:",
-      "use_grappling_hook": "Usa il rampino:",
-      "use_scanner": "Usa lo scanner:"
+        "deposit_minerals": "Deposita i minerali nella stazione di deposito.",
+        "mine_minerals": "Estrai minerali con il piccone.",
+        "pick_up_shards": "Raccogli i frammenti dei minerali in frantumi.",
+        "switch_to_bomb": "Passa alla bomba con:",
+        "use_grappling_hook": "Usa il rampino:",
+        "use_scanner": "Usa lo scanner:"
       },
       "play_tutorial": "Gioca il tutorial",
       "task": {

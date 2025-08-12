@@ -3,13 +3,12 @@
     "bag": "袋子",
     "benchmark": {
       "run_again": "再次執行",
-      "show_graph": "显示图表",
-      "table_header": "底部1%平均值"
+      "show_graph": "顯示圖表",
+      "table_header": "平均值與最低 1%"
     },
     "common": {
       "all": "全部",
       "back": "返回",
-      "basic": "基本",
       "cancel": "取消",
       "confirm": "确认",
       "continue": "继续",
@@ -24,6 +23,7 @@
       "loading": "正在載入...",
       "low": "低",
       "medium": "中",
+      "minimum": "最低",
       "name": "名称",
       "next": "下一步",
       "no": "否",
@@ -33,20 +33,20 @@
       "play": "開始",
       "players": "玩家",
       "reset": "重置",
-      "settings": "设置",
+      "settings": "設定",
       "status": "狀態",
-      "title": "标题",
+      "title": "標題",
       "windowed": "視窗模式",
       "yes": "是"
     },
     "controls": {
-      "actions": "行动",
+      "actions": "動作",
       "controls": "控制",
       "deposit_station": "存放站",
-      "how_to_play": "如何玩",
+      "how_to_play": "玩法說明",
       "instructions": "使用镐和炸弹摧毁和收集矿物。\n\n为了方便您在洞穴中穿梭，承包商为您提供了抓钩和地形扫描仪，因为他们坚信效率的重要性。\n\n为了保证矿石的安全，请将它们存放在地图上的各种推车中。其他鼹鼠的手臂很短，够不到里面。\n\n如果遇到其他鼹鼠，尽量用炸弹把它们炸死，让它们扔掉矿石。您还可以近距离使用镐。\n\n留意电源。它们散布在整个关卡中，包含一些非常有用的升级。\n\n在时间耗尽时，第一个存入足够矿石的鼹鼠或矿石数量最多的鼹鼠获胜！",
       "keyboard": "鍵盤",
-      "mineral_hotspot": "矿产热点",
+      "mineral_hotspot": "礦點熱區",
       "nintendo_controller": "Nintendo 控制器",
       "playstation_controller": "PlayStation 控制器",
       "scanner_icons": "扫描仪图标",
@@ -66,8 +66,8 @@
       "defeat": "失败",
       "depositing": "正在存放...",
       "drill_rocket_launcher_picked_up": "鑽-火箭！",
-      "hotspot_spawned": "礦點已刷新！",
-      "inventory": "背包",
+      "hotspot_spawned": "礦點已出現！",
+      "inventory": "物品欄",
       "loading": "正在加载...",
       "mineral_magnet_picked_up": "獲得礦物磁鐵！",
       "minerals": "矿物",
@@ -90,7 +90,7 @@
       },
       "victory": "胜利",
       "waiting_for_players": "等待玩家...",
-      "you_are_dead": "你已死亡。"
+      "you_are_dead": "你已死亡！"
     },
     "lobby": {
       "add_bot": "添加机器人",
@@ -110,11 +110,11 @@
       "kick": "踢出",
       "list_title": "房間列表",
       "name_prefix": "鼹鼠",
-      "open": "开放",
-      "players": "球员",
+      "open": "開放",
+      "players": "玩家",
       "private": "私密",
       "ready": "准备就绪",
-      "search_name": "搜索名称",
+      "search_name": "按名稱搜尋",
       "show_custom": "只看自訂",
       "show_open": "只看開放",
       "status": "狀態",
@@ -125,7 +125,7 @@
       "contributers": "製作群",
       "multiplayer": "多人游戏",
       "options": "选项",
-      "play": "播放",
+      "play": "開始",
       "singleplayer": "单人游戏",
       "title": "疯狂矿物"
     },
@@ -148,18 +148,18 @@
       },
       "title": "游戏模式"
     },
-    "position": "职位",
+    "position": "名次",
     "post_match": {
       "scoreboard": {
-        "defeats": "死亡人数",
-        "eliminations": "消除",
-        "inventory": "库存",
-        "score": "得分"
+        "defeats": "死亡",
+        "eliminations": "淘汰",
+        "inventory": "物品欄",
+        "score": "分數"
       },
       "title": "记分牌"
     },
     "quickplay": {
-      "auto_requeue": "自动请求",
+      "auto_requeue": "自動重新排隊",
       "expected_time": "预计等待时间：",
       "find_match": "查找匹配",
       "game_modes": {
@@ -182,12 +182,11 @@
       },
       "searching": "搜索...",
       "stop_searching": "停止搜索",
-      "time": "时间",
+      "time": "時間：",
       "title": "快速遊玩"
     },
     "settings": {
-      "audio": "音频",
-      "basic": "基本",
+      "audio": "音訊",
       "benchmark": "效能測試",
       "borderless_fullscreen": "無邊框全螢幕",
       "controller_sensitivity": "控制器靈敏度",
@@ -206,12 +205,12 @@
       "windowed": "視窗模式"
     },
     "start": {
-      "connection_lost": "连接丢失",
-      "error": "错误",
-      "feedback_prompt": "您想给我们反馈意见吗？",
-      "how_to_play": "如何玩",
-      "play": "播放",
-      "tutorial_prompt": "您想玩教程吗？"
+      "connection_lost": "連線中斷",
+      "error": "錯誤",
+      "feedback_prompt": "您想提供意見回饋嗎？",
+      "how_to_play": "玩法說明",
+      "play": "開始",
+      "tutorial_prompt": "您想遊玩教學關卡嗎？"
     },
     "tools": {
       "controls": {

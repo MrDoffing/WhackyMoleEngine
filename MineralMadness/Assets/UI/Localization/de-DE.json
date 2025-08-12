@@ -2,14 +2,13 @@
   "ui": {
     "bag": "Tasche",
     "benchmark": {
-      "run_again": "Wieder laufen",
+      "run_again": "Erneut ausführen",
       "show_graph": "Grafik anzeigen",
-      "table_header": "Durchschnittlich 1% niedrig"
+      "table_header": "Durchschnitt und 1% niedrig"
     },
     "common": {
       "all": "Alle",
       "back": "Zurück",
-      "basic": "Grundlegend",
       "cancel": "Abbrechen",
       "confirm": "Bestätigen",
       "continue": "Fortsetzen",
@@ -24,6 +23,7 @@
       "loading": "Lädt...",
       "low": "Niedrig",
       "medium": "Mittel",
+      "minimum": "Minimum",
       "name": "Name",
       "next": "Weiter",
       "no": "Nein",
@@ -41,14 +41,14 @@
     },
     "controls": {
       "actions": "Aktionen",
-      "controls": "Kontrolliert",
-      "deposit_station": "Ablagestation",
+      "controls": "Steuerung",
+      "deposit_station": "Einzahlungsstation",
       "how_to_play": "Wie man spielt",
-      "instructions": "Benutze deine Spitzhacke und Bomben, um Mineralien zu zerstören und zu sammeln.\n\nUm sich in den Höhlen leichter zurechtzufinden, hat Ihr Auftraggeber Ihnen einen Enterhaken und einen Geländescanner zur Verfügung gestellt, da er sehr auf Effizienz setzt.\n\nUm Ihre Mineralien sicher aufzubewahren, lagern Sie sie in einem der verschiedenen Karren, die auf der Karte verteilt sind. Die anderen Maulwürfe haben kurze Arme und werden nicht in der Lage sein, in den Wagen zu greifen.\n\nWenn du einem anderen Maulwurf begegnest, versuche, ihn mit deinen Bomben auszuschalten, damit er seine Mineralien fallen lässt. Du kannst auch deine Spitzhacke aus der Nähe benutzen.\n\nHalten Sie Ausschau nach Powerups. Sie sind im ganzen Level verstreut und enthalten einige sehr nützliche Upgrades.\n\nDer erste Maulwurf, der genügend Mineralien einlagert, oder derjenige mit der höchsten Mineralienzahl, wenn die Zeit abläuft, gewinnt!",
+      "instructions": "Nutze deine Spitzhacke und Bomben, um Mineralien zu zerstören und zu sammeln.\n\nDamit du dich leichter in den Höhlen zurechtfindest, hat dir dein Auftraggeber einen Enterhaken und einen Geländescanner spendiert – Effizienz zuerst.\n\nBewahre deine Mineralien in einem der Wagen auf der Karte auf. Die anderen Maulwürfe haben kurze Arme und kommen nicht hinein.\n\nTriffst du auf einen anderen Maulwurf, versuch ihn mit Bomben auszuschalten, sodass er seine Mineralien fallen lässt. Aus nächster Nähe kannst du auch die Spitzhacke einsetzen.\n\nHalt Ausschau nach Power-ups – sie sind im Level verteilt und bieten sehr nützliche Upgrades.\n\nGewinnt der erste Maulwurf, der genug Mineralien einzahlt, oder der mit den meisten Mineralien nach Ablauf der Zeit!",
       "keyboard": "Tastatur",
       "mineral_hotspot": "Mineralien-Hotspot",
       "nintendo_controller": "Nintendo-Controller",
-      "playstation_controller": "Playstation-Controller",
+      "playstation_controller": "PlayStation-Controller",
       "scanner_icons": "Scanner-Symbole",
       "xbox_controller": "Xbox-Controller"
     },
@@ -62,19 +62,19 @@
     },
     "game": {
       "bank": "Bank",
-      "collect_minerals_to_deposit": "Sammeln Sie Mineralien, um sie abzulagern.",
+      "collect_minerals_to_deposit": "Sammle Mineralien zum Einzahlen.",
       "defeat": "Niederlage",
       "depositing": "Einzahlung...",
       "drill_rocket_launcher_picked_up": "Raketenbohrer!",
-      "hotspot_spawned": "Ein Hotspot hat sich gebildet!",
+      "hotspot_spawned": "Ein Hotspot ist erschienen!",
       "inventory": "Inventar",
       "loading": "Lädt...",
-      "mineral_magnet_picked_up": "Mineralienmagnet aufgefangen!",
+      "mineral_magnet_picked_up": "Mineralmagnet aufgehoben!",
       "minerals": "Mineralien",
-      "nuclear_bomb_picked_up": "Atombombe abgeholt!",
+      "nuclear_bomb_picked_up": "Atombombe aufgehoben!",
       "protocol": "Protokoll",
       "respawning_in": "Wiederbelebung in:",
-      "station_contested": "Einzahlungsstation angefochten!",
+      "station_contested": "Einzahlungsstation umkämpft!",
       "tips": {
         "deposit_stations": "Depotstationen dienen der Lagerung aller von Maulwürfen gesammelten Mineralien!",
         "global_warming": "Aufgrund der globalen Erwärmung können instabile Mineralvorkommen explodieren und eine Blase aus Mineralien mit hoher Dichte erzeugen!",
@@ -102,13 +102,13 @@
       "custom": "Benutzerdefiniert",
       "default": "Standard",
       "ffa_8p": "Frei für alle (8 Spieler)",
-      "filter_title": "Lobby-Filter",
-      "full": "Vollständig",
+      "filter_title": "Lobbyfilter",
+      "full": "Voll",
       "in_match": "Im Spiel",
-      "invite": "Einladung",
+      "invite": "Einladen",
       "join": "Beitreten",
       "kick": "Kicken",
-      "list_title": "Lobby-Liste",
+      "list_title": "Lobbyliste",
       "name_prefix": "Maulwurf",
       "open": "Offen",
       "players": "Spieler",
@@ -135,23 +135,23 @@
     },
     "play_mode": {
       "lobby_list": {
-        "description": "Nehmen Sie an Spielen teil oder erstellen Sie Spiele mit eigenen Einstellungen und spielen Sie nach Herzenslust",
-        "title": "Lobby-Liste"
+        "description": "Tritt Spielen bei oder erstelle eigene mit benutzerdefinierten Einstellungen und spiele nach Herzenslust",
+        "title": "Lobbyliste"
       },
       "quickplay": {
         "description": "Schnell einem Spiel beitreten und mit den Standardeinstellungen spielen",
         "title": "Schnelles Spiel"
       },
       "sandbox": {
-        "description": "Geh allein in den Sandkastenmodus und erkunde ihn in deinem eigenen Tempo",
-        "title": "Sandkasten-Modus"
+        "description": "Betritt allein den Sandkastenmodus und erkunde in deinem eigenen Tempo",
+        "title": "Sandkastenmodus"
       },
-      "title": "Spiel-Modus"
+      "title": "Spielmodus"
     },
     "position": "Position",
     "post_match": {
       "scoreboard": {
-        "defeats": "Niederlagen",
+        "defeats": "Tode",
         "eliminations": "Eliminierungen",
         "inventory": "Inventar",
         "score": "Punktzahl"
@@ -159,7 +159,7 @@
       "title": "Anzeiger"
     },
     "quickplay": {
-      "auto_requeue": "Automatische Abfrage",
+      "auto_requeue": "Automatische Neuanmeldung",
       "expected_time": "Geschätzte Wartezeit:",
       "find_match": "Spiel finden",
       "game_modes": {
@@ -183,21 +183,20 @@
       "searching": "Suche...",
       "stop_searching": "Suche beenden",
       "time": "Zeit:",
-      "title": "Quickplay"
+      "title": "Schnelles Spiel"
     },
     "settings": {
       "audio": "Audio",
-      "basic": "Grundlegend",
       "benchmark": "Benchmark",
       "borderless_fullscreen": "Randloser Vollbildschirm",
-      "controller_sensitivity": "Empfindlichkeit des Controllers",
-      "controls": "Tastenbelegung",
-      "customize_controls": "Tastenbelegung anpassen",
+      "controller_sensitivity": "Controller-Empfindlichkeit",
+      "controls": "Steuerung",
+      "customize_controls": "Steuerung anpassen",
       "display_mode": "Anzeigemodus",
-      "effects_volume": "Soundeffektlautstärke",
+      "effects_volume": "Effektlautstärke",
       "fullscreen": "Vollbild",
       "master_volume": "Master-Lautstärke",
-      "moss_quality": "Qualität von Moos",
+      "moss_quality": "Moosqualität",
       "mouse_sensitivity": "Mausempfindlichkeit",
       "music_volume": "Musiklautstärke",
       "resolution": "Auflösung",
@@ -228,16 +227,16 @@
           "hook_desc": "Wirft den Enterhaken aus und zieht ihn zum befestigten Terrain."
         },
         "pickaxe": {
-          "swing": "Schwingen",
-          "swing_desc": "Nahkampfwaffe für den Nahkampf.",
+          "swing": "Hieb",
+          "swing_desc": "Nahkampfwaffe auf kurze Distanz.",
           "throw": "Werfen",
-          "throw_desc": "Werfen Sie die Spitzhacke wie einen Bumerang, um weit entfernte Ziele zu treffen."
+          "throw_desc": "Wirf die Spitzhacke wie einen Bumerang, um entfernte Ziele zu treffen."
         }
       },
       "descriptions": {
-        "drill": "Primitive Werkzeuge haben ihre Vorteile, aber als das Industriezeitalter Einzug hielt. Warum nicht einen Bohrer benutzen? Er verfügt über eine überlegene Grabungskraft, ist aber im Zweikampf winzig.",
+        "drill": "Primitive Werkzeuge haben ihre Vorteile, aber mit dem Industriezeitalter – warum nicht einen Bohrer verwenden? Er bietet überlegene Grabkraft, ist im Duell aber fragil.",
         "dynamite": "Die Mutter aller Sprengstoffe! Die allererste, die die Hand eines Maulwurfs ziert. Mit ihrer Kraft wurde eine neue, überlegene Spezies geboren. Benutze sie, um jeden zu dominieren, der sich dir in den Weg stellt.",
-        "grapple": "Für diejenigen, die denken, dass ihre Arme zu kurz sind. Es ist nicht eure Schuld, sondern die eurer Vorfahren. Aber mit diesen muss es nicht so sein. Greifen Sie zu und ziehen Sie sich, wohin Ihr Herz begehrt. Sei frei wie ein Larry!",
+        "grapple": "Für alle, die meinen, ihre Arme seien zu kurz. Nicht deine Schuld, die deiner Vorfahren. Mit diesem Haken muss es aber nicht so bleiben. Greif zu und zieh dich dorthin, wohin dein Herz will. Sei frei wie Larry!",
         "jetpack": "Jemand fand die Rakete richtig cool und kam auf die Idee, sie sich selbst anzukleben. Seitdem haben wir ihn nicht mehr gesehen, aber er hatte noch ein paar mehr herumliegen. Lustig? Ja! Sicher? Vielleicht.",
         "magnetic": "Es gibt einige Maulwürfe, die es wagen, sich vom Sprengstoff zu entfernen und mit Kräften jenseits der Maulwurfsgesellschaft zu basteln. Sie nennen es Magnetismus und es soll alle Mineralien in die Nähe ziehen. Das ist Blasphemie und darf unter keinen Umständen angewendet werden.",
         "pickaxe": "Der beste Freund des Maulwurfs. Maulwürfe müssen schon als Welpen den Umgang mit der Spitzhacke lernen, bevor sie in die Minen geschickt werden.",
@@ -267,16 +266,16 @@
     },
     "tutorial": {
       "objective": {
-        "deposit_minerals": "Deponieren Sie Ihre Mineralien in der Deponiestation.",
-        "mine_minerals": "Minerale mit der Spitzhacke abbauen.",
+        "deposit_minerals": "Zahle deine Mineralien in der Einzahlungsstation ein.",
+        "mine_minerals": "Baue Mineralien mit der Spitzhacke ab.",
         "pick_up_shards": "Sammle Scherben von zerbrochenen Mineralien auf.",
-        "switch_to_bomb": "Wechseln Sie zu Bombe mit:",
-        "use_grappling_hook": "Benutze deinen Enterhaken:",
-        "use_scanner": "Verwenden Sie Ihren Scanner:"
+        "switch_to_bomb": "Wechsle zur Bombe mit:",
+        "use_grappling_hook": "Benutze den Enterhaken:",
+        "use_scanner": "Benutze den Scanner:"
       },
-      "play_tutorial": "Spielen Sie das Tutorial",
+      "play_tutorial": "Tutorial spielen",
       "task": {
-        "deposit_minerals": "Mineralien ablagern",
+        "deposit_minerals": "Mineralien einzahlen",
         "mine_minerals": "Mineralien abbauen",
         "pick_up_shards": "Scherben aufsammeln",
         "use_grappling_hook": "Enterhaken verwenden",

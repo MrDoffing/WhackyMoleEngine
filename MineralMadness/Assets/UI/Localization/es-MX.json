@@ -2,14 +2,13 @@
   "ui": {
     "bag": "Bolsa",
     "benchmark": {
-      "run_again": "Corre otra vez",
+      "run_again": "Ejecutar de nuevo",
       "show_graph": "Mostrar gráfico",
-      "table_header": "Media 1% baja"
+      "table_header": "Promedio y 1% bajo"
     },
     "common": {
       "all": "Todos",
       "back": "Volver",
-      "basic": "Básico",
       "cancel": "Cancelar",
       "confirm": "Confirmar",
       "continue": "Continuar",
@@ -24,6 +23,7 @@
       "loading": "Cargando...",
       "low": "Bajo",
       "medium": "Medio",
+      "minimum": "Mínimo",
       "name": "Nombre",
       "next": "Siguiente",
       "no": "No",
@@ -36,21 +36,21 @@
       "settings": "Ajustes",
       "status": "Estado",
       "title": "Título",
-      "windowed": "Ventana",
+      "windowed": "Modo ventana",
       "yes": "Sí"
     },
     "controls": {
       "actions": "Acciones",
-      "controls": "Controla",
+      "controls": "Controles",
       "deposit_station": "Estación de depósito",
       "how_to_play": "Cómo jugar",
       "instructions": "Usa tu pico y tus bombas para destruir y recoger minerales.\n\nPara facilitarte la navegación por las cuevas, tu contratista te ha proporcionado un garfio y un escáner del terreno, ya que cree firmemente en la eficiencia.\n\nPara mantener tus minerales a salvo, guárdalos en uno de los diversos carros colocados por el mapa. Los otros topos tienen los brazos cortos y no podrán alcanzar su interior.\n\nSi te encuentras con otro topo, intenta eliminarlo con tus bombas para que suelte sus minerales. También puedes usar tu pico de cerca.\n\nNo pierdas de vista los potenciadores. Se pueden encontrar repartidos por el nivel y contienen algunas mejoras muy útiles.\n\nEl primer topo que deposite suficientes minerales o el que tenga la mayor cantidad de minerales cuando se acabe el tiempo, ¡gana!",
       "keyboard": "Teclado",
-      "mineral_hotspot": "Punto caliente mineral",
+      "mineral_hotspot": "Hotspot de minerales",
       "nintendo_controller": "Mando de Nintendo",
-      "playstation_controller": "Mando de Playstation",
+      "playstation_controller": "Control de PlayStation",
       "scanner_icons": "Iconos de escáner",
-      "xbox_controller": "Mando Xbox"
+      "xbox_controller": "Control de Xbox"
     },
     "credits": {
       "audio": "Audio",
@@ -64,17 +64,17 @@
       "bank": "Banco",
       "collect_minerals_to_deposit": "Recoge minerales para depositarlos.",
       "defeat": "Derrota",
-      "depositing": "Depositar...",
+      "depositing": "Depositando...",
       "drill_rocket_launcher_picked_up": "¡Taladro cohete!",
-      "hotspot_spawned": "Se ha creado un punto caliente.",
+      "hotspot_spawned": "¡Apareció un hotspot!",
       "inventory": "Inventario",
       "loading": "Cargando...",
-      "mineral_magnet_picked_up": "¡Iman mineral recogido!",
+      "mineral_magnet_picked_up": "¡Imán de minerales recogido!",
       "minerals": "Minerales",
       "nuclear_bomb_picked_up": "¡Bomba nuclear recogida!",
       "protocol": "Protocolo",
       "respawning_in": "Reaparecer en:",
-      "station_contested": "¡Estación de depósito disputada!",
+      "station_contested": "¡Estación de depósito en disputa!",
       "tips": {
         "deposit_stations": "Las estaciones de depósito sirven para almacenar todos los minerales recogidos por los topos.",
         "global_warming": "Debido al calentamiento global, ¡los depósitos minerales inestables pueden explotar y generar una burbuja de minerales de alta densidad!",
@@ -181,13 +181,12 @@
         }
       },
       "searching": "Buscando...",
-      "stop_searching": "Deja de buscar",
+      "stop_searching": "Detener búsqueda",
       "time": "Hora:",
-      "title": "Quickplay"
+      "title": "Juego rápido"
     },
     "settings": {
       "audio": "Audio",
-      "basic": "Básico",
       "benchmark": "Punto de referencia",
       "borderless_fullscreen": "Pantalla completa sin bordes",
       "controller_sensitivity": "Sensibilidad del controlador",
@@ -222,22 +221,22 @@
           "throw_desc": "Lanza una bomba explosiva que explota tras un breve retardo."
         },
         "grapple": {
-          "dash": "Esprintar",
-          "dash_desc": "Realiza una carrera rápida en la dirección de tu movimiento.",
-          "hook": "Gancho de agarre",
-          "hook_desc": "Expulsa el gancho de agarre y tira hacia el terreno fijado."
+          "dash": "Embestida",
+          "dash_desc": "Realiza una embestida rápida en la dirección de tu movimiento.",
+          "hook": "Garfio",
+          "hook_desc": "Lanza el garfio y te jala hacia el terreno enganchado."
         },
         "pickaxe": {
-          "swing": "Balancear",
-          "swing_desc": "Arma cuerpo a cuerpo a corta distancia.",
+          "swing": "Golpe",
+          "swing_desc": "Arma de melee de corto alcance.",
           "throw": "Lanzar",
           "throw_desc": "Lanza el pico como un bumerán para alcanzar objetivos lejanos."
         }
       },
       "descriptions": {
-        "drill": "Las herramientas primitivas tienen sus ventajas, pero cuando llegó la era industrial. ¿Por qué no usar un taladro? Tiene una potencia de excavación superior, pero es endeble en un duelo.",
+        "drill": "Las herramientas primitivas tienen sus ventajas, pero con la llegada de la era industrial, ¿por qué no usar un taladro? Ofrece una potencia de excavación superior, pero es endeble en un duelo.",
         "dynamite": "¡La madre de todos los explosivos! El primero en adornar la mano de un topo. Con su poder, ha nacido una nueva especie superior. Úsala para dominar a cualquiera que se interponga en tu camino.",
-        "grapple": "Para los que piensan que sus brazos son demasiado cortos. No es culpa tuya, es de tus antepasados. Pero con estos no tiene por qué ser así. Agarra y tira de ti mismo donde tu corazón desea. Sé libre como un Larry.",
+        "grapple": "Para quienes piensan que sus brazos son demasiado cortos. No es culpa tuya, es de tus antepasados. Pero con esto no tiene por qué ser así. Agárrate y lánzate donde te lleve el corazón. ¡Sé libre como Larry!",
         "jetpack": "Alguien pensó que los cohetes eran muy chulos y se le ocurrió pegárselos a sí mismo. No lo hemos visto desde entonces, pero tenía algunos de sobra por ahí. ¿Divertido? ¡Sí! ¿Seguro? Tal vez.",
         "magnetic": "Hay algunos topos que se atreven a alejarse de los explosivos y juguetear con fuerzas ajenas a la sociedad topo. Lo llaman magnetismo y se supone que atrae a todos los minerales que se encuentran cerca. Esto es una blasfemia y no debe utilizarse en ninguna circunstancia.",
         "pickaxe": "El mejor amigo de los topos. Los topos deben dominar el manejo del pico desde cachorros antes de ser enviados a las minas.",

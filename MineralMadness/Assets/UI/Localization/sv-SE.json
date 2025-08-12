@@ -9,7 +9,6 @@
     "common": {
       "all": "Alla",
       "back": "Backa",
-      "basic": "Grundläggande",
       "cancel": "Avbryt",
       "confirm": "Bekräfta",
       "continue": "Fortsätt",
@@ -24,6 +23,7 @@
       "loading": "Laddar ...",
       "low": "Låg",
       "medium": "Mellan",
+      "minimum": "Minimum",
       "name": "Namn",
       "next": "Nästa",
       "no": "Nej",
@@ -187,7 +187,6 @@
     },
     "settings": {
       "audio": "Ljud",
-      "basic": "Grundläggande",
       "benchmark": "Riktmärke",
       "borderless_fullscreen": "Fullskärm utan border",
       "controller_sensitivity": "Kontrollerspakkänslighet",

@@ -4,12 +4,11 @@
     "benchmark": {
       "run_again": "Rulează din nou",
       "show_graph": "Arată graficul",
-      "table_header": "Medie 1% scăzută"
+      "table_header": "Medie și 1% cel mai mic"
     },
     "common": {
       "all": "Toate",
       "back": "Înapoi",
-      "basic": "De bază",
       "cancel": "Anulează",
       "confirm": "Confirmă",
       "continue": "Continuă",
@@ -24,6 +23,7 @@
       "loading": "Încărcare...",
       "low": "Mic",
       "medium": "Mediu",
+      "minimum": "Minimum",
       "name": "Nume",
       "next": "Următorul",
       "no": "Nu",
@@ -41,14 +41,14 @@
     },
     "controls": {
       "actions": "Acțiuni",
-      "controls": "Controale",
+      "controls": "Controluri",
       "deposit_station": "Stație de depunere",
       "how_to_play": "Cum să joci",
       "instructions": "Utilizați Pickaxe și bombe pentru a distruge și colecta minerale.\n\nPentru a naviga mai ușor prin peșteri, antreprenorul tău ți-a pus la dispoziție un cârlig de prindere și un scaner de teren, deoarece ei cred cu tărie în eficiență.\n\nPentru a vă păstra mineralele în siguranță, depozitați-le în unul dintre diferitele cărucioare amplasate pe hartă. Celelalte cârtițe au brațe scurte și nu vor putea ajunge în interiorul acestuia.\n\nDacă întâlnești o altă cârtiță, încearcă să o elimini cu bombele tale pentru a o face să își arunce mineralele. De asemenea, puteți folosi târnăcopul de aproape.\n\nFii cu ochii în patru pentru powerups. Acestea pot fi găsite împrăștiate prin nivel și conțin unele upgrade-uri foarte utile.\n\nPrima cârtiță care depune suficiente minerale sau cea cu cel mai mare număr de minerale la expirarea timpului câștigă!",
       "keyboard": "Tastatură",
-      "mineral_hotspot": "Hotspot mineral",
+      "mineral_hotspot": "Hotspot de minerale",
       "nintendo_controller": "Controler Nintendo",
-      "playstation_controller": "Controler Playstation",
+      "playstation_controller": "Controller PlayStation",
       "scanner_icons": "Pictograme scaner",
       "xbox_controller": "Controler Xbox"
     },
@@ -90,7 +90,7 @@
       },
       "victory": "Victorie",
       "waiting_for_players": "În așteptarea jucătorilor...",
-      "you_are_dead": "Ești mort."
+      "you_are_dead": "Ești mort!"
     },
     "lobby": {
       "add_bot": "Adaugă bot",
@@ -108,18 +108,18 @@
       "invite": "Invită",
       "join": "Alătură-te",
       "kick": "Elimină",
-      "list_title": "Lista lobby-urilor",
+      "list_title": "Lista lobbyurilor",
       "name_prefix": "Mole",
       "open": "Deschis",
       "players": "Jucători",
       "private": "Privat",
       "ready": "Gata",
-      "search_name": "Nume de căutare",
+      "search_name": "Caută după nume",
       "show_custom": "Arată personalizate",
       "show_open": "Arată doar deschise",
       "status": "Statut",
       "teams_2v2v2v2": "Echipe (2v2v2v2)",
-      "unready": "Nepregătit"
+      "unready": "Nu gata"
     },
     "main_menu": {
       "contributers": "Credite",
@@ -135,20 +135,20 @@
     },
     "play_mode": {
       "lobby_list": {
-      "description": "Alătură-te sau creează meciuri cu setări personalizate și joacă după bunul plac",
+        "description": "Alătură-te sau creează meciuri cu setări personalizate și joacă după bunul plac",
         "title": "Lista lobby-urilor"
       },
       "quickplay": {
-      "description": "Alătură-te rapid unui meci și joacă cu setările implicite",
+        "description": "Alătură-te rapid unui meci și joacă cu setările implicite",
         "title": "Joc rapid"
       },
       "sandbox": {
-      "description": "Intră singur în modul sandbox și explorează în ritmul tău",
+        "description": "Intră singur în modul sandbox și explorează în ritmul tău",
         "title": "Modul Sandbox"
       },
       "title": "Modul de joc"
     },
-    "position": "Poziția",
+    "position": "Locul",
     "post_match": {
       "scoreboard": {
         "defeats": "Decese",
@@ -187,18 +187,17 @@
     },
     "settings": {
       "audio": "Audio",
-      "basic": "De bază",
       "benchmark": "Benchmark",
       "borderless_fullscreen": "Ecran complet fără margini",
-      "controller_sensitivity": "Sensibilitate controller",
+      "controller_sensitivity": "Sensibilitatea controllerului",
       "controls": "Controale",
       "customize_controls": "Personalizează comenzile",
       "display_mode": "Modul de afișare",
-      "effects_volume": "Volum efecte",
+      "effects_volume": "Volum efecte sonore",
       "fullscreen": "Ecran complet",
       "master_volume": "Volum principal",
       "moss_quality": "Calitatea mușchiului",
-      "mouse_sensitivity": "Sensibilitate mouse",
+      "mouse_sensitivity": "Sensibilitatea mouseului",
       "music_volume": "Volumul muzicii",
       "resolution": "Rezoluție",
       "vibration": "Vibrații",
@@ -222,14 +221,14 @@
           "throw_desc": "Aruncă o bombă explozivă, care explodează după o scurtă întârziere."
         },
         "grapple": {
-          "dash": "Sprint",
-          "dash_desc": "Execută o cursă rapidă în direcția ta de mișcare.",
-          "hook": "Cârlig",
-          "hook_desc": "Ejectează brațul de prindere și trage la terenul atașat."
+          "dash": "Dash",
+          "dash_desc": "Execută un dash rapid în direcția de mișcare.",
+          "hook": "Cârlig de prindere",
+          "hook_desc": "Trage cârligul și apropie-te de terenul unde s-a prins."
         },
         "pickaxe": {
           "swing": "Lovitură",
-          "swing_desc": "Armă corp la corp cu rază mică de acțiune.",
+          "swing_desc": "Armă de melee cu rază scurtă.",
           "throw": "Aruncă",
           "throw_desc": "Aruncați târnăcopul ca un bumerang pentru a lovi ținte îndepărtate."
         }
@@ -244,7 +243,7 @@
         "rocket": "În unele ocazii chiar ai nevoie de spațiul tău personal, dar totuși nu vrei să ratezi interacțiunea cu cârtițele tale preferate. Aprindeți aceste mostre colorate de afecțiune și nu vă vor uita niciodată.",
         "shovel": "Unele cârtițe cred pur și simplu că târnăcopul este unealta nepotrivită pentru această sarcină, deoarece cea mai logică unealtă de folosit la săpat este, desigur, lopata. Ideală și pentru a lovi cârtițele în cap."
       },
-      "drill": "Foraj",
+      "drill": "Burgiu",
       "dynamite": "Dinamită",
       "grapple": "Cârlig de prindere",
       "jetpack": "Jetpack",
