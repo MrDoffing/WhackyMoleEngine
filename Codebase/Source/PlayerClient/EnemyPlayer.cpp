@@ -117,6 +117,7 @@ EnemyPlayer::EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 po
 
 	m_animated_character.load("Mole.fbx");
 	m_animated_character.setPlayerSpecificImplementation(true);
+	m_animated_character.setColor(m_color);
 	setUpAnimationIds();
 	m_animated_character.renderOutline(true);
 	//m_mesh_character.load("PlayerNeutral.fbx");
