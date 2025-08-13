@@ -107,6 +107,8 @@ public:
 	LobbyGroupInfo getGroupInfo() const;
 
 	void update(double dt);
+	
+	void imGuiProperties();
 
 	bool isReadyToDisplayLobby() const;
 

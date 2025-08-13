@@ -173,6 +173,7 @@ int D3DGame::run()
 	bool showAudioLogger = false;
 	bool showAudioSystem = false;
 	bool showSoundEntityEditor = false;
+	bool showGroupManager = false;
 
 	while (msg.message != WM_QUIT)
 	{
@@ -255,6 +256,7 @@ int D3DGame::run()
 						ImGui::Checkbox("Audio Logger", &showAudioLogger);
 						ImGui::Checkbox("Audio System", &showAudioSystem);
 						ImGui::Checkbox("Sound Entity Editor", &showSoundEntityEditor);
+						ImGui::Checkbox("Group Manager", &showGroupManager);
 						ImGui::EndMenu();
 					}
 					ImGui::EndMainMenuBar();
@@ -344,6 +346,14 @@ int D3DGame::run()
 				}
 				ImGui::End();
 			}
+			if (showGroupManager) {
+				if (ImGui::Begin("Group Manager", &showGroupManager, ImGuiWindowFlags_AlwaysAutoResize))
+				{
+					Network::getInstance()->getLobbyManager().imGuiProperties();
+				}
+				ImGui::End();
+			}
+			
 			Profiler::stop();
 #endif
 			Profiler::stop();

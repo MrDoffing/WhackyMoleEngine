@@ -68,7 +68,7 @@ void Lobby_Online::OnLobbyEnter(LobbyEnter_t* pCallback)
 		m_lobbyName = lobbyDataDict.getValueFromKey("name");
 		m_lobbySettings.gamemode = (GameModeType)lobbyDataDict.getValueFromKey_asInt("gamemode"); // GameModeType
 		m_isCustom = lobbyDataDict.getValueFromKey_asBool("isCustom");
-		m_isLockedSettings = lobbyDataDict.getValueFromKey_asBool("isCustom");
+		m_isLockedSettings = lobbyDataDict.getValueFromKey_asBool("isLockedSettings");
 		m_lobbySettings.seed = rand();
 
 		setupLobbyTeams();
