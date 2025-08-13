@@ -107,6 +107,19 @@ void Lobby_Online::OnLobbyDataUpdate(LobbyDataUpdate_t* pCallback)
 	}
 }
 
+void Lobby_Online::OnPersonaStateChange(PersonaStateChange_t* pCallback)
+{
+	CSteamID steamId(pCallback->m_ulSteamID);
+	int flags = pCallback->m_nChangeFlags;
+	if (flags & EPersonaChange::k_EPersonaChangeName) {
+		LobbyPlayerInfo* player = getLobbyPlayer(steamId);
+		if (player) {
+			std::string personaName = SteamFriends()->GetFriendPersonaName(steamId);
+			player->m_name = str2wstr(personaName);
+		}
+	}
+}
+
 void Lobby_Online::OnLobbyChatMsg(LobbyChatMsg_t* pCallback)
 {
 	const size_t dataSize = 4 * 1024; // 4kb

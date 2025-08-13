@@ -31,7 +31,11 @@ private:
 	//std::string m_lobbyName;
 
 	// List of members in the group lobby
-	std::vector<CSteamID> m_members;
+	struct MemberInfo {
+		CSteamID steamId = k_steamIDNil;
+		std::string name;
+	};
+	std::vector<MemberInfo> m_members;
 
 	GroupState m_groupState = GroupState::Idle;
 	CLobbyID m_matchLobbyId = k_steamIDNil;
@@ -43,6 +47,7 @@ private:
 	void OnLobbyChatMsg(LobbyChatMsg_t* pCallback) override;
 	void OnLobbyChatUpdate(LobbyChatUpdate_t* pCallback) override;
 	void OnLobbyDataUpdate(LobbyDataUpdate_t* pCallback) override;
+	void OnPersonaStateChange(PersonaStateChange_t* pCallback) override;
 
 	void handleChatMessage(CSteamID steamIdSender, DataStream& message); // UNUSED
 

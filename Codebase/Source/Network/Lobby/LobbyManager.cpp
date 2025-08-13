@@ -114,18 +114,13 @@ void LobbyManager::OnLobbyDataUpdate(LobbyDataUpdate_t* pCallback)
 void LobbyManager::OnPersonaStateChange(PersonaStateChange_t* pCallback)
 {
 	CSteamID steamId(pCallback->m_ulSteamID);
-	LOG_MESSAGE("Persona state update received. SteamID: " + std::to_string(pCallback->m_ulSteamID));
+	LOG_MESSAGE("Persona state update received. SteamID: " + std::to_string(pCallback->m_ulSteamID) + " (" + SteamFriends()->GetFriendPersonaName(steamId) + ")");
 	int flags = pCallback->m_nChangeFlags;
 	EPersonaChange flagBit = EPersonaChange::k_EPersonaChangeName;
 	if (flags & flagBit) {
 		flags -= flagBit;
-		LOG_MESSAGE(" - ChangeName");
-		//LobbyPlayerInfo* player = getLobbyPlayer(steamId);
-		//if (player) {
-		//	std::string personaName = SteamFriends()->GetFriendPersonaName(steamId);
-		//	player->m_name = str2wstr(personaName);
-		//	LOG_MESSAGE("Received Persona Name (" + personaName + ") for steamId: " + std::to_string(player->m_steamId.ConvertToUint64()));
-		//}
+		const std::string personaName = SteamFriends()->GetFriendPersonaName(steamId);
+		LOG_MESSAGE(" - ChangeName: Received Persona Name (" + personaName + ") for steamId: " + std::to_string(steamId.ConvertToUint64()));
 	}
 	flagBit = EPersonaChange::k_EPersonaChangeStatus;
 	if (flags & flagBit) {
@@ -190,8 +185,20 @@ void LobbyManager::OnPersonaStateChange(PersonaStateChange_t* pCallback)
 		flags -= flagBit;
 		LOG_MESSAGE(" - SteamLevel");
 	}
+	flagBit = EPersonaChange::k_EPersonaChangeRichPresence;
+	if (flags & flagBit) {
+		flags -= flagBit;
+		LOG_MESSAGE(" - RichPresence");
+	}
 	if (flags) {
 		LOG_MESSAGE("Unhandled persona change flags: " + std::to_string(flags));
+	}
+	// Forward message to steam lobbies
+	if (m_lobbyOnline)
+		m_lobbyOnline->OnPersonaStateChange(pCallback);
+	if (m_lobbyGroup) {
+		I_LobbyCallback* groupLobbyCallback = static_cast<I_LobbyCallback*>(m_lobbyGroup.get());
+		groupLobbyCallback->OnPersonaStateChange(pCallback);
 	}
 }
 

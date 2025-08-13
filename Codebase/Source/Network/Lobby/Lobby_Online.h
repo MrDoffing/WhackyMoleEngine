@@ -65,6 +65,7 @@ private:
 	void OnLobbyChatMsg(LobbyChatMsg_t* pCallback) override;
 	void OnLobbyChatUpdate(LobbyChatUpdate_t* pCallback) override;
 	void OnLobbyDataUpdate(LobbyDataUpdate_t* pCallback) override;
+	void OnPersonaStateChange(PersonaStateChange_t* pCallback) override;
 
 	void updateLobbyMembers();
 	void syncLobbyMemberInfo();

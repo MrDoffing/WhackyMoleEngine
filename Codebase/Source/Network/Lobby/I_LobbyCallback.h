@@ -15,6 +15,8 @@ public:
 	virtual void OnLobbyChatUpdate(LobbyChatUpdate_t* pCallback) = 0;
 	// The lobby metadata has changed. May be user data or lobby data that has changed.
 	virtual void OnLobbyDataUpdate(LobbyDataUpdate_t* pCallback) = 0;
+	// Received when info of friend changes.
+	virtual void OnPersonaStateChange(PersonaStateChange_t* pCallback) = 0;
 
 public:
 	I_LobbyCallback() = default;

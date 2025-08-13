@@ -126,6 +126,21 @@ void Lobby_Group::OnLobbyDataUpdate(LobbyDataUpdate_t* pCallback)
 	}
 }
 
+void Lobby_Group::OnPersonaStateChange(PersonaStateChange_t* pCallback)
+{
+	CSteamID steamId(pCallback->m_ulSteamID);
+	int flags = pCallback->m_nChangeFlags;
+	if (flags & EPersonaChange::k_EPersonaChangeName) {
+		// fetch name
+		auto memberIter = std::find_if(m_members.begin(), m_members.end(), [&](const MemberInfo& member) {
+			return member.steamId == steamId;
+			});
+		if (memberIter != m_members.end()) {
+			memberIter->name = SteamFriends()->GetFriendPersonaName(steamId);
+		}
+	}
+}
+
 void Lobby_Group::handleChatMessage(CSteamID steamIdSender, DataStream& message)
 {
 	/* UNUSED but kept to easily add message functionality */
@@ -155,7 +170,19 @@ void Lobby_Group::updateMembers()
 	int nrOfMembers = SteamMatchmaking()->GetNumLobbyMembers(m_lobbyId);
 	for (size_t i = 0; i < nrOfMembers; i++)
 	{
-		m_members.push_back(SteamMatchmaking()->GetLobbyMemberByIndex(m_lobbyId, i));
+		MemberInfo memberInfo;
+		// fetch steam id
+		const CSteamID memberSteamId = SteamMatchmaking()->GetLobbyMemberByIndex(m_lobbyId, i);
+		memberInfo.steamId = memberSteamId;
+		// fetch name
+		bool waitForCallback = SteamFriends()->RequestUserInformation(memberSteamId, true); // might create callback (PersonaStateChange)
+		if (!waitForCallback) {
+			const std::string personaName = SteamFriends()->GetFriendPersonaName(memberSteamId);
+			memberInfo.name = personaName;
+			LOG_MESSAGE("Received Persona Name (" + personaName + ") for steamId: " + std::to_string(memberSteamId.ConvertToUint64()));
+		}
+		// add member
+		m_members.push_back(memberInfo);
 	}
 }
 
@@ -209,7 +236,7 @@ LobbyGroupInfo Lobby_Group::getGroupInfo() const
 		groupInfo.isInGroup = true;
 		groupInfo.members.reserve(m_members.size());
 		for (const auto& member : m_members) {
-			groupInfo.members.push_back(SteamFriends()->GetFriendPersonaName(member));
+			groupInfo.members.push_back(member.name);
 		}
 		groupInfo.m_groupState = m_groupState;
 		return groupInfo;
@@ -263,7 +290,6 @@ void Lobby_Group::imgui_properties()
 	ImGui::Text(" - Group State: %s", GroupStateAsString(getGroupState()).c_str());
 	ImGui::Text(" - Match Lobby Id: %s", std::to_string(getMatchLobbyId().ConvertToUint64()).c_str());
 	for (const auto& member : m_members) {
-		std::string personaName = std::string(SteamFriends()->GetFriendPersonaName(member));
-		ImGui::Text(" | - Member: %s", personaName.c_str());
+		ImGui::Text(" | - Member: %s", member.name.c_str());
 	}
 }
