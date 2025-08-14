@@ -157,6 +157,7 @@ QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 		m_searching_text = shape;
 	}
 
+	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(GRID_X::X10, GRID_Y::Y1, GRID_POSITION_TYPE::BOTTOM_RIGHT);
 }
 
 void QuickplayUIState::init()
@@ -173,6 +174,7 @@ void QuickplayUIState::destruct()
 void QuickplayUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
+	m_groupMatchmakingWidget->update(dt);
 
 	LobbyManager& lobbyMan = Network::getInstance()->getLobbyManager();
 	I_Matchmaking& matchmaker = lobbyMan.getMatchmaker();
@@ -292,6 +294,8 @@ void QuickplayUIState::drawUI()
 	m_backButton->render();
 
 	m_group->render();
+
+	m_groupMatchmakingWidget->render();
 
 	CommonMenuFoundation::drawUI_cursor();
 

@@ -7,6 +7,7 @@
 #include "LobbyListManager.h"
 #include "isteamfriends.h"
 #include "Localization.h"
+#include "GroupMatchmakingWidget.h"
 
 class LobbyListItem;
 class PlayerGroupWidget;
@@ -66,7 +67,8 @@ private:
 	std::shared_ptr<Checkbox> m_lobbyFilter_showOpen;
 	std::shared_ptr<DropDownSelection> m_lobbyFilter_gamemodes;
 	
-	std::shared_ptr<PlayerGroupWidget> m_groupManager;
+	//std::shared_ptr<PlayerGroupWidget> m_groupManager;
+	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
 	// Returns true if main string contains sub string.
 	static bool checkForSubString(std::wstring mainStr, std::wstring subStr, bool caseSensitive);

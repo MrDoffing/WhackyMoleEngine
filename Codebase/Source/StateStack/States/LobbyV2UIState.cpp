@@ -1048,6 +1048,8 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 
 	m_sceneRoot.load_rootScene("CharacterOverview");
 
+	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(GRID_X::X20, GRID_Y::Y1, GRID_POSITION_TYPE::BOTTOM_RIGHT);
+
 	// Setup tool descriptions
 	{ // Damage
 		{ // Dynamite
@@ -2399,6 +2401,7 @@ void LobbyV2UIState::destruct()
 void LobbyV2UIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
+	m_groupMatchmakingWidget->update(dt);
 
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 
@@ -2487,6 +2490,8 @@ void LobbyV2UIState::drawUI()
 	m_settingsButton->render();
 
 	m_UIRoot->render();
+
+	m_groupMatchmakingWidget->render();
 
 	CommonMenuFoundation::drawUI_cursor();
 

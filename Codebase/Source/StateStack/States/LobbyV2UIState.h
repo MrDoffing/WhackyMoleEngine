@@ -6,6 +6,7 @@
 #include "ObjectRoot.h"
 #include "TextureRepository.h"
 #include "ShapeLib_Mineral.h"
+#include "GroupMatchmakingWidget.h"
 
 class PlayerUI : public UIComponent {
 public:
@@ -62,6 +63,7 @@ private:
 	std::shared_ptr<UIButton> m_UIReadyButton;
 	std::shared_ptr<SVGLoader> m_UIReadyButtonSymbol;
 	std::shared_ptr<Text> m_UIReadyTextCountdown;
+	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 	void updateReadyButton(double dt);
 
 	struct ColorPickerShard {

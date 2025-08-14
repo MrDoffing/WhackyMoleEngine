@@ -798,6 +798,8 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 	//	m_groupManager = std::make_shared<PlayerGroupWidget>(GridPosition(float2(), size, HorAlign::Right, VerAlign::Bottom));
 	//	m_groupManager->setTranslation(screenSize.x - 300, screenSize.y - 50.f);
 	//}
+
+	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(GRID_X::X10, GRID_Y::Y1, GRID_POSITION_TYPE::BOTTOM_RIGHT);
 }
 
 void LobbyListUIState::init()
@@ -812,6 +814,7 @@ void LobbyListUIState::destruct()
 void LobbyListUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
+	m_groupMatchmakingWidget->update(dt);
 
 	LobbyManager& lobbyMan = Network::getInstance()->getLobbyManager();
 
@@ -986,6 +989,7 @@ void LobbyListUIState::drawUI()
 	m_mainSection->render();
 
 	//m_groupManager->render();
+	m_groupMatchmakingWidget->render();
 
 	CommonMenuFoundation::drawUI_cursor();
 

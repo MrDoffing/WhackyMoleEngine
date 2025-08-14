@@ -5,6 +5,7 @@
 #include "CommonMenuFoundation.h"
 #include "GamePadHandler.h"
 #include "Controls.h"
+#include "GroupMatchmakingWidget.h"
 
 class SelectionCard : public UIComponent
 {
@@ -163,6 +164,8 @@ private:
 	std::shared_ptr<SelectionCard> m_lobbyListCard;
 	std::shared_ptr<SelectionCard> m_quickplayCard;
 	std::shared_ptr<SelectionCard> m_sandboxCard;
+
+	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
 	int m_selectedButton = -1;
 	void updateHover();
