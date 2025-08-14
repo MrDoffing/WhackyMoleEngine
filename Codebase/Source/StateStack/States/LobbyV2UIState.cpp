@@ -68,6 +68,20 @@ void PlayerUI::setColor(ShapeLib::Mineral::ColorType colorType) {
 		});
 }
 
+void PlayerUI::setHost(bool isHost)
+{
+	if (isHost) {
+		hostSymbol->setVisibility(true);
+		const float offset = 15.0f;
+		AbsolutePosition hostAbsPos = hostSymbol->getAbsolutePositon();
+		D2D1_RECT_F nameRect = D2D1::RectF(nameStartRect.left + hostAbsPos.m_width + offset, nameStartRect.top, nameStartRect.right - hostAbsPos.m_width - offset, nameStartRect.bottom);
+		nameText->setAbsolutePosition(nameRect);
+	} else {
+		hostSymbol->setVisibility(false);
+		nameText->setAbsolutePosition(nameStartRect);
+	}
+}
+
 PlayerUI::PlayerUI(GridPosition position) {
 	setGridPosition(position);
 	std::shared_ptr<UIGroup> cellGroup = std::make_shared<UIGroup>();
@@ -105,12 +119,20 @@ PlayerUI::PlayerUI(GridPosition position) {
 		cellGroup->addChild(node);
 		this->checkboxIcon = node;
 	}
+	{ // host symbol
+		float2 offset(40.0f, 0.0f);
+		UIRect rect = D2D1::RectF(checkboxRect.left + offset.x, checkboxRect.top + offset.y, checkboxRect.right + offset.x, checkboxRect.bottom + offset.y);
+		std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(GridPosition(rect), L"Host_Crown.svg");
+		cellGroup->addChild(node);
+		this->hostSymbol = node;
+		node->setVisibility(false);
+	}
 	{ // name
 		float2 pos(10 + 27 + 10 + 17 + 10, 0);
 		float2 size = cellSize;
-		D2D1_RECT_F rect = D2D1::RectF(cellRect.left + 60.f, cellRect.top, cellRect.right, cellRect.bottom);
+		this->nameStartRect = D2D1::RectF(cellRect.left + 60.f, cellRect.top, cellRect.right, cellRect.bottom);
 		std::shared_ptr<Text> node = std::make_shared<Text>(
-			GridPosition(rect),
+			GridPosition(nameStartRect),
 			UITextFormats::CreateFormat(UIFonts::GameUI::General, cellSize.y / 2, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 			L"NAME");
 		node->setLineBreakFormat(LineBreakFormat::Truncating);
@@ -555,8 +577,11 @@ void LobbyV2UIState::updateLobbyPlayers(double dt)
 			bool isLocalPlayer = (playerInfo.m_steamId == Network::getInstance()->getSteamId());
 			if (playerInfo.m_isBot)
 				playerUI.setState(PlayerUI::State::Bot);
-			else
+			else {
 				playerUI.setState(playerInfo.m_readyState ? PlayerUI::State::Ready : PlayerUI::State::NotReady);
+				if (playerInfos[iPlayer].m_steamId == lobbyCom.getLobbyOwner())
+					playerUI.setHost(true);
+			}
 			playerUI.setColor((ShapeLib::Mineral::ColorType)playerInfo.m_playerColor);
 			if (playerUI.nameText->getText() != playerInfo.m_name)
 				playerUI.nameText->setText(playerInfo.m_name);
@@ -614,6 +639,8 @@ void LobbyV2UIState::updateLobbyPlayers(double dt)
 				playerUI.addBotButton->setVisibility(true); // first empty shall have add bot button
 				playerUI.addBotButtonSymbol->setVisibility(Controls::usingGamePad());
 				playerUI.addBotButton->updateInteraction(dt);
+				playerUI.loadoutSetGroup->setVisibility(false);
+				playerUI.setHost(false);
 
 				if (playerUI.addBotButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
 					lobbyCom.requestBot();

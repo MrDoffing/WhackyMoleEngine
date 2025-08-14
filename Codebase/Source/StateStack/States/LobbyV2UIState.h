@@ -16,6 +16,7 @@ public:
 	std::shared_ptr<UIRectangle> checkboxRectangle;
 	std::shared_ptr<Image> checkboxIcon;
 	std::shared_ptr<Text> nameText;
+	D2D1_RECT_F nameStartRect;
 	std::shared_ptr<UIButton> addBotButton;
 	std::shared_ptr<SVGLoader> addBotButtonSymbol;
 	std::shared_ptr<UIButton> kickButton;
@@ -23,6 +24,7 @@ public:
 	std::shared_ptr<Image> loadoutDamageIcon;
 	std::shared_ptr<Image> loadoutMovementIcon;
 	std::shared_ptr<Image> loadoutMeleeIcon;
+	std::shared_ptr<SVGLoader> hostSymbol;
 	enum class State {
 		Ready,
 		Choosing,
@@ -32,6 +34,7 @@ public:
 	};
 	void setState(PlayerUI::State state);
 	void setColor(ShapeLib::Mineral::ColorType colorType);
+	void setHost(bool isHost);
 	PlayerUI(GridPosition position = GridPosition());
 };
 
