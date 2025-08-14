@@ -151,7 +151,9 @@ void GroupMatchmakingWidget::updateWidgets(double dt)
 		if (m_groupListGroup->isVisible())
 		{
 			m_createGroupButton->updateInteraction(dt);
-			m_leaveGroupButton->updateInteraction(dt);
+
+			if (m_groupMembersGroup->isVisible())
+				m_leaveGroupButton->updateInteraction(dt);
 		}
 		else if (m_friendListGroup->isVisible())
 		{
@@ -458,4 +460,9 @@ void GroupMatchmakingWidget::update(double dt)
 			m_numberOfGroupMembers->setText(numberOfGroupMembersText);
 		}
 	}
+}
+
+bool GroupMatchmakingWidget::checkMouseIntersection()
+{
+	return m_window->checkMouseIntersection() && m_windowGroup->isVisible();
 }

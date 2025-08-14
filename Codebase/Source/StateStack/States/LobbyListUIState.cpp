@@ -815,6 +815,10 @@ void LobbyListUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
 	m_groupMatchmakingWidget->update(dt);
+	if (m_groupMatchmakingWidget->checkMouseIntersection())
+		m_serverList_scrollableList->setListSelectable(false);
+	else
+		m_serverList_scrollableList->setListSelectable(true);
 
 	LobbyManager& lobbyMan = Network::getInstance()->getLobbyManager();
 
@@ -938,6 +942,7 @@ void LobbyListUIState::update(double dt)
 	}
 
 	// update lobby filtering
+	if (!m_groupMatchmakingWidget->checkMouseIntersection())
 	{
 		// name search
 		if (m_lobbyFilter_nameSearch->checkInput((float)dt)) {

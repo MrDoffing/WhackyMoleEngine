@@ -249,10 +249,13 @@ void LobbyV2UIState::updateReadyButton(double dt)
 	m_UIReadyTextCountdown->setVisibility(lobbyCom.isCountdownActive());
 	m_UIReadyTextCountdown->setText(std::to_wstring(lobbyCom.getCountdown()));
 
-	m_UIReadyButton->updateInteraction(dt);
-	if ((m_UIReadyButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) || GP::getInstance()->gamePadPressed(GamePadButton::A)) {
-		bool isReady = !m_UIReadyButton->isPressed();
-		lobbyCom.requestReadyState(isReady);
+	if (!m_groupMatchmakingWidget->checkMouseIntersection())
+	{
+		m_UIReadyButton->updateInteraction(dt);
+		if ((m_UIReadyButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) || GP::getInstance()->gamePadPressed(GamePadButton::A)) {
+			bool isReady = !m_UIReadyButton->isPressed();
+			lobbyCom.requestReadyState(isReady);
+		}
 	}
 
 	//Set controller button visibility
@@ -267,7 +270,7 @@ void LobbyV2UIState::updateColorPicker(double dt)
 	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 	const std::vector<LobbyPlayerInfo> playerInfos = lobbyCom.getLobbyPlayers();
 
-	bool isWithinColorPicker = m_colorPickerBoundingArea->checkMouseIntersection();
+	bool isWithinColorPicker = m_colorPickerBoundingArea->checkMouseIntersection() && !m_groupMatchmakingWidget->checkMouseIntersection();
 	m_colorPickerAnim = Clamp<float>(m_colorPickerAnim + (float)dt * (isWithinColorPicker ? 1 : -1), 0, m_colorPickerAnimMax);
 	for (int i = 0; i < m_colorPickerShards.size(); i++)
 	{
@@ -361,7 +364,7 @@ void LobbyV2UIState::updateCharacterOverview(double dt)
 			m_camOrbitEnabled = false;
 	}
 
-	if (IO::mousePressed(IO::LEFT) && m_camOrbitHitbox->checkMouseIntersection()) {
+	if (IO::mousePressed(IO::LEFT) && m_camOrbitHitbox->checkMouseIntersection() && !m_groupMatchmakingWidget->checkMouseIntersection()) {
 		m_camOrbitEnabled = true;
 	}
 	if (IO::mouseReleased(IO::LEFT))
@@ -638,12 +641,15 @@ void LobbyV2UIState::updateLobbyPlayers(double dt)
 				firstEmpty = false;
 				playerUI.addBotButton->setVisibility(true); // first empty shall have add bot button
 				playerUI.addBotButtonSymbol->setVisibility(Controls::usingGamePad());
-				playerUI.addBotButton->updateInteraction(dt);
 				playerUI.loadoutSetGroup->setVisibility(false);
 				playerUI.setHost(false);
 
-				if (playerUI.addBotButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
-					lobbyCom.requestBot();
+				if (!m_groupMatchmakingWidget->checkMouseIntersection())
+				{
+					playerUI.addBotButton->updateInteraction(dt);
+					if (playerUI.addBotButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
+						lobbyCom.requestBot();
+					}
 				}
 			}
 			else {
@@ -680,9 +686,13 @@ void LobbyV2UIState::updateSetupTabLogic(double dt)
 	for (size_t i = 0; i < m_setupTabButtons.size(); i++)
 	{
 		const auto& button = m_setupTabButtons[i];
-		button->updateInteraction(dt);
-		if (button->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
-			setActiveSetupTab((SetupTabs)i);
+
+		if (!m_groupMatchmakingWidget->checkMouseIntersection())
+		{
+			button->updateInteraction(dt);
+			if (button->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
+				setActiveSetupTab((SetupTabs)i);
+			}
 		}
 	}
 
@@ -695,21 +705,25 @@ void LobbyV2UIState::updateSetupTabLogic(double dt)
 		setActiveSetupTab(nextTab);
 	}
 
-	// Update settings tab
-	switch (m_activeSetupTab)
+
+	if (!m_groupMatchmakingWidget->checkMouseIntersection())
 	{
-	case LobbyV2UIState::SetupTabs::Settings:
-		updateSetupTab_settings(dt);
-		break;
-	case LobbyV2UIState::SetupTabs::Damage:
-		updateSetupTab_damage(dt);
-		break;
-	case LobbyV2UIState::SetupTabs::Movement:
-		updateSetupTab_movement(dt);
-		break;
-	case LobbyV2UIState::SetupTabs::Melee:
-		updateSetupTab_melee(dt);
-		break;
+		// Update settings tab
+		switch (m_activeSetupTab)
+		{
+		case LobbyV2UIState::SetupTabs::Settings:
+			updateSetupTab_settings(dt);
+			break;
+		case LobbyV2UIState::SetupTabs::Damage:
+			updateSetupTab_damage(dt);
+			break;
+		case LobbyV2UIState::SetupTabs::Movement:
+			updateSetupTab_movement(dt);
+			break;
+		case LobbyV2UIState::SetupTabs::Melee:
+			updateSetupTab_melee(dt);
+			break;
+		}
 	}
 }
 

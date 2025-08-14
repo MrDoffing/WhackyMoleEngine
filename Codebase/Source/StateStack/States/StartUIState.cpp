@@ -272,12 +272,15 @@ void StartUIState::update(double dt)
 
 	if (!m_feedbackPopup->isVisible() && !m_tutorialPopup->isVisible())
 	{
-		m_playButton->updateInteraction(dt);
-		m_sandboxButton->updateInteraction(dt);
-		m_tutorialButton->updateInteraction(dt);
-		m_settingsButton->updateInteraction(dt);
-		m_creditsButton->updateInteraction(dt);
-		m_exitButton->updateInteraction(dt);
+		if (!m_groupMatchmakingWidget->checkMouseIntersection())
+		{
+			m_playButton->updateInteraction(dt);
+			m_sandboxButton->updateInteraction(dt);
+			m_tutorialButton->updateInteraction(dt);
+			m_settingsButton->updateInteraction(dt);
+			m_creditsButton->updateInteraction(dt);
+			m_exitButton->updateInteraction(dt);
+		}
 
 		m_groupMatchmakingWidget->update(dt);
 

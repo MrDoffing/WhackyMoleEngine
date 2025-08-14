@@ -139,7 +139,7 @@ void PlayModeUIState::update(double dt)
 		}
 	}
 	m_lobbyListCard->updateInteraction(dt);
-	if (m_lobbyListCard->checkMouseClick() || lobbyListClicked) {
+	if ((m_lobbyListCard->checkMouseClick() && !m_groupMatchmakingWidget->checkMouseIntersection()) || lobbyListClicked) {
 		StateItem::push<LobbyListUIState>();
 	}
 
@@ -155,7 +155,7 @@ void PlayModeUIState::update(double dt)
 		}
 	}
 	m_quickplayCard->updateInteraction(dt);
-	if (m_quickplayCard->checkMouseClick() || quickplayClicked) {
+	if ((m_quickplayCard->checkMouseClick() && !m_groupMatchmakingWidget->checkMouseIntersection()) || quickplayClicked) {
 		StateItem::push<QuickplayUIState>();
 	}
 
@@ -171,7 +171,7 @@ void PlayModeUIState::update(double dt)
 		}
 	}
 	m_sandboxCard->updateInteraction(dt);
-	if (m_sandboxCard->checkMouseClick() || sandboxClicked) {
+	if ((m_sandboxCard->checkMouseClick() && !m_groupMatchmakingWidget->checkMouseIntersection()) || sandboxClicked) {
 		// Setup sandbox lobby
 		Network::getInstance()->getLobbyManager().createLobby_Sandbox();
 	}

@@ -182,7 +182,7 @@ void QuickplayUIState::update(double dt)
 	// Back button
 	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
 		m_backButton->setGamepadDown(true);
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
+	if ((m_backButton->checkMouseClick() && !m_groupMatchmakingWidget->checkMouseIntersection()) || GP::getInstance()->gamePadReleased(GamePadButton::B))
 	{
 		m_backButton->setGamepadDown(false);
 		pop_one(false);
@@ -226,30 +226,30 @@ void QuickplayUIState::update(double dt)
 
 
 	m_modeOption_4ffa->updateInteraction(dt);
-	if (m_modeOption_4ffa->checkMouseClick()) {
+	if (m_modeOption_4ffa->checkMouseClick() && !m_groupMatchmakingWidget->checkMouseIntersection()) {
 		if (!m_inMatchmaking)
 			m_modeOption_4ffa->toggleLocked();
 	}
 
 	m_modeOption_8ffa->updateInteraction(dt);
-	if (m_modeOption_8ffa->checkMouseClick()) {
+	if (m_modeOption_8ffa->checkMouseClick() && !m_groupMatchmakingWidget->checkMouseIntersection()) {
 		if (!m_inMatchmaking)
 			m_modeOption_8ffa->toggleLocked();
 	}
 
 	m_modeOption_2tms->updateInteraction(dt);
-	if (m_modeOption_2tms->checkMouseClick()) {
+	if (m_modeOption_2tms->checkMouseClick() && !m_groupMatchmakingWidget->checkMouseIntersection()) {
 		if (!m_inMatchmaking)
 			m_modeOption_2tms->toggleLocked();
 	}
 
 	m_modeOption_4tms->updateInteraction(dt);
-	if (m_modeOption_4tms->checkMouseClick()) {
+	if (m_modeOption_4tms->checkMouseClick() && !m_groupMatchmakingWidget->checkMouseIntersection()) {
 		if (!m_inMatchmaking)
 			m_modeOption_4tms->toggleLocked();
 	}
 
-	if (m_button_matchmake->checkMouseClick()) {
+	if (m_button_matchmake->checkMouseClick() && !m_groupMatchmakingWidget->checkMouseIntersection()) {
 		if (matchmaker.getMatchmakingState() == MatchmakingState::Idle) {
 			const bool allGamemodesInactive = m_modeOption_4ffa->isLocked() && m_modeOption_8ffa->isLocked() && m_modeOption_2tms->isLocked() && m_modeOption_4tms->isLocked();
 			if (!allGamemodesInactive) {
