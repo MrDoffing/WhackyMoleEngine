@@ -1090,6 +1090,10 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 	m_sceneRoot.load_rootScene("CharacterOverview");
 
 	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(GRID_X::X20, GRID_Y::Y1, GRID_POSITION_TYPE::BOTTOM_RIGHT);
+	if (Network::getInstance()->getLobbyManager().getType() == LobbyMatchType::Sandbox)
+	{
+		m_groupMatchmakingWidget->setVisibility(false);
+	}
 
 	// Setup tool descriptions
 	{ // Damage
@@ -2442,7 +2446,9 @@ void LobbyV2UIState::destruct()
 void LobbyV2UIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
-	m_groupMatchmakingWidget->update(dt);
+
+	if (m_groupMatchmakingWidget->isVisible())
+		m_groupMatchmakingWidget->update(dt);
 
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 
