@@ -4,32 +4,63 @@
 #include "Localization.h"
 
 
+class FriendInfo
+{
+private:
+	CSteamID m_steamId;
+
+public:
+
+	FriendInfo(CSteamID steamId)
+	{
+		m_steamId = steamId;
+	}
+
+	bool isOnline()
+	{
+		FriendGameInfo_t gameInfo;
+		SteamFriends()->GetFriendGamePlayed(m_steamId, &gameInfo);
+		bool isPlayingSameGame = (gameInfo.m_gameID == CGameID(SteamUtils()->GetAppID()));
+		return isPlayingSameGame;
+	}
+
+	std::wstring getName()
+	{
+		const char* utf8Name = SteamFriends()->GetFriendPersonaName(m_steamId);
+		
+		// Convert UTF-8 -> UTF-16 (wstring)
+		int sizeNeeded = MultiByteToWideChar(CP_UTF8, 0, utf8Name, -1, nullptr, 0);
+		std::wstring wstr(sizeNeeded - 1, 0);
+		MultiByteToWideChar(CP_UTF8, 0, utf8Name, -1, &wstr[0], sizeNeeded);
+		
+		return wstr;
+	}
+
+	CSteamID getSteamId() const
+	{
+		return m_steamId;
+	}
+};
+
 class FriendListItem : public UIComponent
 {
 private:
 	const float2 m_buttonSize = float2(50.0f, 40.0f);
 	const Color m_textOnlineColor = Color(1.0f, 1.0f, 1.0f);
-	const Color m_textOfflineColor = Color(0.7f, 0.7f, 0.7f);
+	//const Color m_textOfflineColor = Color(0.7f, 0.7f, 0.7f);
 	const float m_updateOnlineStatusInterval = 2.0f;
 
 	std::shared_ptr<UIGroup> m_group;
 	std::shared_ptr<Text> m_friendName;
 	std::shared_ptr<UIButton> m_inviteButton;
-	CSteamID m_friendSteamId;
-	bool m_isPlayingSameGame = false;
+	CSteamID m_steamId;
 	bool m_invite = false;
 
-	float m_currentTime = 0.0f;
-
 public:
-	FriendListItem(CSteamID steamIdForFriend, GridPosition gridPosition)
+	FriendListItem(std::shared_ptr<FriendInfo> friendInfo, GridPosition gridPosition)
 	{
-		m_friendSteamId = steamIdForFriend;
+		m_steamId = friendInfo->getSteamId();
 		setGridPosition(gridPosition);
-
-		FriendGameInfo_t gameInfo;
-		SteamFriends()->GetFriendGamePlayed(m_friendSteamId, &gameInfo);
-		m_isPlayingSameGame = (gameInfo.m_gameID == CGameID(SteamUtils()->GetAppID()));
 
 		GridPosition inviteButtonPosition = GridPosition(
 			float2(gridPosition.getAbsolutePosition().m_width - m_buttonSize.x, 0.0f),
@@ -46,11 +77,6 @@ public:
 		m_inviteButton->setShadowOffset(5.0f);
 		m_inviteButton->init();
 
-		if (!m_isPlayingSameGame) {
-			m_inviteButton->setVisibility(false);
-		}
-
-		const std::string name = SteamFriends()->GetFriendPersonaName(m_friendSteamId);
 		m_friendName = std::make_shared<Text>(
 			GridPosition(
 				float2(),
@@ -58,15 +84,10 @@ public:
 				HorAlign::Left, VerAlign::Top
 			),
 			UITextFormats::CreateFormat(UIFonts::GameUI::General, 32.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-			str2wstr(name)
+			friendInfo->getName()
 		);
+		m_friendName->setColor(m_textOnlineColor);
 		m_friendName->setLineBreakFormat(LineBreakFormat::Truncating);
-		if (m_isPlayingSameGame) {
-			m_friendName->setColor(m_textOnlineColor);
-		}
-		else {
-			m_friendName->setColor(m_textOfflineColor);
-		}
 
 		m_group = std::make_shared<UIGroup>();
 		UINode::addChild(m_group);
@@ -101,41 +122,19 @@ public:
 			LobbyGroupInfo groupInfo = Network::getInstance()->getLobbyManager().getGroupInfo();
 			if (groupInfo.isInGroup)
 			{
-				Network::getInstance()->getLobbyManager().inviteToGroupLobby(m_friendSteamId);
+				Network::getInstance()->getLobbyManager().inviteToGroupLobby(m_steamId);
 				m_invite = false;
 			}
 		}
 
-		m_currentTime += dt;
-		if (m_currentTime >= m_updateOnlineStatusInterval)
-		{
-			m_currentTime = 0.0f;
-
-			FriendGameInfo_t gameInfo;
-			SteamFriends()->GetFriendGamePlayed(m_friendSteamId, &gameInfo);
-			m_isPlayingSameGame = (gameInfo.m_gameID == CGameID(SteamUtils()->GetAppID()));
-
-			if (m_isPlayingSameGame)
-			{
-				m_inviteButton->setVisibility(true);
-				m_friendName->setColor(m_textOnlineColor);
-			}
-			else
-			{
-				m_inviteButton->setVisibility(false);
-				m_friendName->setColor(m_textOfflineColor);
-			}
-		}
-
 	}
 
-	bool isOnline()
+	CSteamID getSteamId() const
 	{
-		return m_isPlayingSameGame;
+		return m_steamId;
 	}
+
 };
-
-
 
 
 
@@ -181,6 +180,24 @@ void GroupMatchmakingWidget::updateWidgets(double dt)
 	else
 		m_leaveGroupButton->setPressed(false);
 
+}
+
+void GroupMatchmakingWidget::getFriends()
+{
+	m_friends.clear();
+
+	if (Network::getInstance()->m_steamConnected)
+	{
+		const EFriendFlags friendFlags = EFriendFlags::k_EFriendFlagImmediate;
+		const int friendCount = SteamFriends()->GetFriendCount(friendFlags);
+
+		for (size_t iFriend = 0; iFriend < friendCount; iFriend++)
+		{
+			const CSteamID steamIdForFriend = SteamFriends()->GetFriendByIndex(iFriend, friendFlags);
+			std::shared_ptr<FriendInfo> friendInfo = std::make_shared<FriendInfo>(steamIdForFriend);
+			m_friends.push_back(friendInfo);
+		}
+	}
 }
 
 
@@ -336,6 +353,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GRID_X gridX, GRID_Y gridY, GRID_
 	}
 	m_groupMembersGroup->setVisibility(false);
 	
+	getFriends();
 }
 
 
@@ -351,44 +369,39 @@ void GroupMatchmakingWidget::update(double dt)
 
 	if (m_toggleButton->isPressed())
 	{
-		LobbyGroupInfo groupInfo = Network::getInstance()->getLobbyManager().getGroupInfo();
-
 		m_groupListGroup->setVisibility(m_friendListGroup->isVisible());
 		m_friendListGroup->setVisibility(!m_friendListGroup->isVisible());
 
 		if (m_friendListGroup->isVisible())
 		{
 			m_friendList->clearItems();
-			m_friendListItems.clear();
-
-			if (Network::getInstance()->m_steamConnected)
+			GridPosition gridPosition = GridPosition(float2(0, 0), float2(m_groupWindowSize.x - 50.0f, 50.0f), HorAlign::Left, VerAlign::Center);
+			for (int i = 0; i < m_friends.size(); i++)
 			{
-				const EFriendFlags friendFlags = EFriendFlags::k_EFriendFlagImmediate;
-				const int friendCount = SteamFriends()->GetFriendCount(friendFlags);
-				GridPosition gridPosition = GridPosition(float2(0, 0), float2(m_groupWindowSize.x - 50.0f, 50.0f), HorAlign::Left, VerAlign::Center);
-
-				for (size_t iFriend = 0; iFriend < friendCount; iFriend++)
+				if (m_friends[i]->isOnline())
 				{
-					const CSteamID steamIdForFriend = SteamFriends()->GetFriendByIndex(iFriend, friendFlags);
-					FriendGameInfo_t gameInfo;
-					SteamFriends()->GetFriendGamePlayed(steamIdForFriend, &gameInfo);
-					std::shared_ptr<FriendListItem> friendItem = std::make_shared<FriendListItem>(steamIdForFriend, gridPosition);
-					bool isPlayingSameGame = (gameInfo.m_gameID == CGameID(SteamUtils()->GetAppID()));
-
-					m_friendListItems.push_back(friendItem);
-					if (isPlayingSameGame)
-					{
-						m_friendList->addItem(friendItem);
-					}
+					std::shared_ptr<FriendListItem> friendItem = std::make_shared<FriendListItem>(m_friends[i], gridPosition);
+					m_friendList->addItem(friendItem);
 				}
 			}
+			m_currentTimeFriendList = 0.0f;
+			
 		}
 		else
 		{
+			LobbyGroupInfo groupInfo = Network::getInstance()->getLobbyManager().getGroupInfo();
+
 			for (int i = 0; i < m_groupMembers.size(); i++)
 			{
 				if (i < groupInfo.members.size())
-					m_groupMembers[i]->setText(groupInfo.members[i]);
+				{
+					// Convert UTF-8 -> UTF-16 (wstring)
+					int sizeNeeded = MultiByteToWideChar(CP_UTF8, 0, groupInfo.members[i].c_str(), -1, nullptr, 0);
+					std::wstring wstr(sizeNeeded - 1, 0);
+					MultiByteToWideChar(CP_UTF8, 0, groupInfo.members[i].c_str(), -1, &wstr[0], sizeNeeded);
+
+					m_groupMembers[i]->setText(wstr);
+				}
 				else
 					m_groupMembers[i]->setText(L"");
 			}
@@ -398,19 +411,39 @@ void GroupMatchmakingWidget::update(double dt)
 
 	if (m_friendListGroup->isVisible())
 	{
-		m_friendList->clearItems();
 
-		if (Network::getInstance()->m_steamConnected)
+		m_currentTimeFriendList += dt;
+		if (m_currentTimeFriendList >= m_updateFriendListInterval)
 		{
-			for (int i = 0; i < m_friendListItems.size(); i++)
+			m_currentTimeFriendList = 0.0f;
+
+			GridPosition gridPosition = GridPosition(float2(0, 0), float2(m_groupWindowSize.x - 50.0f, 50.0f), HorAlign::Left, VerAlign::Center);
+			for (int i = 0; i < m_friends.size(); i++)
 			{
-				static_cast<FriendListItem*>(m_friendListItems[i].get())->update(dt);
-				if (static_cast<FriendListItem*>(m_friendListItems[i].get())->isOnline())
+				bool isOnline = m_friends[i]->isOnline();
+				bool matchFound = false;
+				for (int j = 0; j < m_friendList->getItemCount(); j++)
 				{
-					m_friendList->addItem(m_friendListItems[i]);
+					if (static_cast<FriendListItem*>(m_friendList->getItem(j).get())->getSteamId() == m_friends[i]->getSteamId())
+					{
+						matchFound = true;
+						if (!isOnline)
+							m_friendList->removeItem(m_friendList->getItem(j));
+						break;
+					}
+				}
+
+				if(!matchFound && isOnline)
+				{
+					std::shared_ptr<FriendListItem> friendItem = std::make_shared<FriendListItem>(m_friends[i], gridPosition);
+					m_friendList->addItem(friendItem);
 				}
 			}
 		}
+
+		for (int i = 0; i < m_friendList->getItemCount(); i++)
+			static_cast<FriendListItem*>(m_friendList->getItem(i).get())->update(dt);
+
 	}
 	else
 	{
