@@ -426,6 +426,8 @@ void StartUIState::update(double dt)
 	if (m_feedbackPopup->isYesButtonPressed())
 	{
 		ShellExecute(NULL, TEXT("open"), TEXT("https://bit.ly/WMSFEEDBACK"), NULL, NULL, 0);
+		Settings::setShowFeedbackPrompt(false);
+		Settings::saveAllSettingsJson();
 		pop_one(false);
 	}
 	else if (m_feedbackPopup->isNoButtonPressed())
