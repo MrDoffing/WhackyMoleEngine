@@ -122,7 +122,7 @@ public:
 			float columnWidth = 310;
 			float2 pos(columnOffset + padding, 0);
 			float2 size(columnWidth - padding, columnHeight);
-			m_text_name = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), generalTextFormat, Localization::getWString(L"ui.lobby.name"));
+			m_text_name = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), generalTextFormat, Localization::getWString(L"ui.common.name"));
 			columnOffset += columnWidth;
 		}
 		{ // players
@@ -150,7 +150,7 @@ public:
 			float columnWidth = 200;
 			float2 pos(columnOffset + padding, 0);
 			float2 size(columnWidth - padding, columnHeight);
-			m_text_gamemode = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), generalTextFormat, Localization::getWString(L"ui.lobby.game_mode"));
+			m_text_gamemode = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), generalTextFormat, Localization::getWString(L"ui.common.game_mode"));
 			columnOffset += columnWidth;
 		}
 
@@ -601,7 +601,7 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 
 				float2 pos = columnPos + float2(padding, 0);
 				float2 size = columnSize - float2(padding, 0);
-				std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), m_generalTextFormat, Localization::getWString(L"ui.lobby.column_name"));
+				std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), m_generalTextFormat, Localization::getWString(L"ui.common.name"));
 				headerSection->addChild(shape);
 			}
 			{ // Player count
@@ -631,7 +631,7 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 
 				float2 pos = columnPos + float2(padding, 0);
 				float2 size = columnSize - float2(padding, 0);
-				std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), m_generalTextFormat, Localization::getWString(L"ui.lobby.column_settings"));
+				std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), m_generalTextFormat, Localization::getWString(L"ui.common.settings"));
 				headerSection->addChild(shape);
 			}
 			{ // GameMode (free for all, teams)
@@ -704,7 +704,7 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 			{ // Name
 				float2 pos(0, 0);
 				float2 size(sectionSize.x - 10 * 2, 50);
-				m_lobbyCreation_name = std::make_shared<Input>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), Localization::getWString(L"ui.lobby.name"));
+				m_lobbyCreation_name = std::make_shared<Input>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), Localization::getWString(L"ui.common.name"));
 				m_lobbyCreation_name->setTranslation(10, itemOffset);
 				m_lobbyCreation_name->setInputLimit(20);
 				m_lobbyCreation_name->setInput(m_lobbyCreationInfo.name);
@@ -735,7 +735,7 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 			{ // Game Mode (Free for all, Teams) (Dropdown)
 				float2 pos(150, 0);
 				float2 size(150 - 10 - 10, 40);
-				m_lobbyCreation_gamemode = std::make_shared<DropDownSelection>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), descriptiveTextFormat, smallDescriptiveTextFormat, Localization::getWString(L"ui.lobby.game_mode"), GAMEMODE_TYPE_STRING[1], 150.f);
+				m_lobbyCreation_gamemode = std::make_shared<DropDownSelection>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), descriptiveTextFormat, smallDescriptiveTextFormat, Localization::getWString(L"ui.common.game_mode"), GAMEMODE_TYPE_STRING[1], 150.f);
 				m_lobbyCreation_gamemode->setTranslation(10, itemOffset);
 				for (size_t i = 2; i < (uint8_t)GameModeType::LENGTH; i++)
 					m_lobbyCreation_gamemode->addDropDownOption(GAMEMODE_TYPE_STRING[i], smallDescriptiveTextFormat);
@@ -783,7 +783,7 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 			{ // Filter Game Mode (Free for all, Teams)
 				float2 pos(150.f, 0);
 				float2 size(sectionSize.x - 20 - 150.f, 40);
-				m_lobbyFilter_gamemodes = std::make_shared<DropDownSelection>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), descriptiveTextFormat, smallDescriptiveTextFormat, Localization::getWString(L"ui.lobby.game_modes"), GAMEMODE_FILTER_STRING[0], 150.f);
+				m_lobbyFilter_gamemodes = std::make_shared<DropDownSelection>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), descriptiveTextFormat, smallDescriptiveTextFormat, Localization::getWString(L"ui.common.game_modes"), GAMEMODE_FILTER_STRING[0], 150.f);
 				m_lobbyFilter_gamemodes->setTranslation(10, itemOffset);
 				for (size_t i = 1; i < (uint8_t)GameModeType::LENGTH; i++)
 					m_lobbyFilter_gamemodes->addDropDownOption(GAMEMODE_FILTER_STRING[i], smallDescriptiveTextFormat);
@@ -798,6 +798,8 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 	//	m_groupManager = std::make_shared<PlayerGroupWidget>(GridPosition(float2(), size, HorAlign::Right, VerAlign::Bottom));
 	//	m_groupManager->setTranslation(screenSize.x - 300, screenSize.y - 50.f);
 	//}
+
+	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(GRID_X::X10, GRID_Y::Y1, GRID_POSITION_TYPE::BOTTOM_RIGHT);
 }
 
 void LobbyListUIState::init()
@@ -812,6 +814,11 @@ void LobbyListUIState::destruct()
 void LobbyListUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
+	m_groupMatchmakingWidget->update(dt);
+	if (m_groupMatchmakingWidget->checkMouseIntersection())
+		m_serverList_scrollableList->setListSelectable(false);
+	else
+		m_serverList_scrollableList->setListSelectable(true);
 
 	LobbyManager& lobbyMan = Network::getInstance()->getLobbyManager();
 
@@ -935,6 +942,7 @@ void LobbyListUIState::update(double dt)
 	}
 
 	// update lobby filtering
+	if (!m_groupMatchmakingWidget->checkMouseIntersection())
 	{
 		// name search
 		if (m_lobbyFilter_nameSearch->checkInput((float)dt)) {
@@ -986,6 +994,7 @@ void LobbyListUIState::drawUI()
 	m_mainSection->render();
 
 	//m_groupManager->render();
+	m_groupMatchmakingWidget->render();
 
 	CommonMenuFoundation::drawUI_cursor();
 

@@ -1,360 +1,293 @@
 {
-	"ui": {
-		"common": {
-			"back": "BACK",
-			"cancel": "CANCEL",
-			"confirm": "CONFIRM",
-			"continue": "CONTINUE",
-			"exit": "EXIT",
-			"next": "NEXT",
-			"ok": "OK",
-			"play": "PLAY",
-			"reset": "RESET",
-			"settings": "SETTINGS",
-			"name": "NAME",
-			"title": "TITLE",
-			"description": "DESCRIPTION",
-			"players": "PLAYERS",
-			"status": "STATUS",
-			"game_mode": "GAME MODE",
-			"game_modes": "GAME MODES",
-			"none": "NONE",
-			"all": "ALL",
-			"low": "LOW",
-			"medium": "MEDIUM",
-			"high": "HIGH",
-			"basic": "BASIC",
-			"windowed": "WINDOWED",
-			"fullscreen": "FULLSCREEN",
-			"resolution": "RESOLUTION",
-			"loading": "LOADING...",
-			"yes": "YES",
-			"no": "NO"
-		},
-		"tools": {
-			"dynamite": "Dynamite",
-			"rocket": "Rocket",
-			"magnetic": "Magnetic",
-			"grapple": "Grappling",
-			"jetpack": "Jetpack",
-			"pickaxe": "Pickaxe",
-			"shovel": "Shovel",
-			"drill": "Drill",
-			"controls": {
-				"grapple": {
-					"hook": "HOOK",
-					"hook_desc": "Fire the grappling hook and pull yourself to the target location",
-					"dash": "DASH",
-					"dash_desc": "Perform a quick dash in your movement direction"
-				},
-				"pickaxe": {
-					"swing": "SWING",
-					"swing_desc": "Strike with the pickaxe to dig and damage enemies",
-					"throw": "THROW",
-					"throw_desc": "Throw the pickaxe like a boomerang to hit distant targets"
-				},
-				"dynamite": {
-					"throw": "THROW",
-					"throw_desc": "Toss a stick of dynamite that explodes after a short delay",
-					"detonate": "DETONATE",
-					"detonate_desc": "Trigger the explosion of your thrown dynamite"
-				}
-			},
-			"descriptions": {
-				"dynamite": "The queen of all explosives! Want to clear a path? Blow everything sky-high!",
-				"rocket": "Fire a rocket that explodes on contact! No one escapes!",
-				"magnetic": "Toss a magnet bomb that pulls in every mineral and object nearby... it's a magnetic party!",
-				"grapple": "If your arms feel too short, grab the grappling hook—it'll take you wherever your mole heart wants!",
-				"jetpack": "Strap on the jetpack and soar like a supermole through the clouds!",
-				"pickaxe": "A mole's best buddy. Master the pickaxe and rule the underground!",
-				"shovel": "The obvious tool for digging... and perfect for bonking moles on the head!",
-				"drill": "Digging power to the max, but in a brawl... watch your back!"
-			},
-			"stats": {
-				"explosive": "Explosive",
-				"magnetic": "Magnetic",
-				"arc": "Arc",
-				"homing": "Homing",
-				"timer": "Timer",
-				"impact": "Impact",
-				"damage": "Damage",
-				"type": "Type",
-				"movement": "Movement",
-				"detonation": "Detonation"
-			}
-		},
-		"start": {
-			"play": "Play",
-			"sandbox": "Sandbox",
-			"settings": "Settings",
-			"how_to_play": "How to Play",
-			"exit": "Exit",
-			"testing_state": "Testing State",
-			"editor_state": "Editor State",
-			"connection_lost_title": "Unable to Connect to Steam",
-			"connection_lost": "Game was unable to connect to Steam, game is now offline.",
-			"steam_not_connected_title": "Steam not connected",
-			"multiplayer_ununavailable": "Multiplayer is unavailable.",
-			"error": "Error",
-			"feedback_prompt": "Would you like to provide feedback?",
-			"tutorial_prompt": "Would you like to see the tutorial?"
-		},
-		"play_mode": {
-			"title": "Play Mode",
-			"lobby_list": {
-				"title": "Lobby List",
-				"description": "Join or create matches with custom settings and play to your heart's content"
-			},
-			"quickplay": {
-				"title": "Quickplay",
-				"description": "Join a match quickly and play with default settings"
-			},
-			"sandbox": {
-				"title": "Sandbox",
-				"description": "Go solo into sandbox mode and explore at your own pace"
-			}
-		},
-		"benchmark": {
-			"fps": "FPS",
-			"run_again": "RUN AGAIN",
-			"settings": "Resolution:\nV-sync:\nFXAA:\nBloom:\nVolumetric Light:\nSSAO:\nField of View:",
-			"show_graph": "SHOW GRAPH",
-			"table_header": "\tAverage\t\t1% LOW",
-			"tips": {
-				"deposit_stations": "Deposit stations are a mole's secret treasure vault—real loot underground!",
-				"global_warming": "Global warming can make unstable minerals explode—then it's chaos in the mines!",
-				"moles_competitive": "Moles are super competitive—sharing isn't their thing. Everyone's a treasure hunter!",
-				"moles_digging": "Moles can dig 18 feet an hour! They're nature's excavators!",
-				"moles_insectivores": "Moles eat more worms and bugs than they weigh—never satisfied!",
-				"moles_miners": "With a hook and some dynamite, a mole becomes a mining machine—don't underestimate them!",
-				"moles_mystery": "Why do moles love minerals? It's a mystery... who knows why?",
-				"moles_pets": "Cute as they look, moles aren't pets—they're way too wild!",
-				"moles_stress": "Moles are super sensitive to stress, so they need lots of breaks while digging!",
-				"moles_underground": "Deep underground, moles go on adventures packed with challenges and treasure!",
-				"power_ups": "Power-ups are hidden in geodes below ground—real treasure hunts!",
-				"title": "Tips"
-			},
-			"cpu_update": "CPU UPDATE",
-			"cpu_draw": "CPU DRAW"
-		},
-		"lobby": {
-			"all": "ALL",
-			"column_game_mode": "GAME MODE",
-			"column_name": "NAME",
-			"column_players": "PLAYERS",
-			"column_settings": "SETTINGS",
-			"column_status": "STATUS",
-			"create": "CREATE",
-			"creation_title": "CREATE LOBBY",
-			"custom": "CUSTOM",
-			"default": "DEFAULT",
-			"filter_title": "FILTER LOBBY",
-			"ffa_4p": "FREE FOR ALL (4P)",
-			"ffa_8p": "FREE FOR ALL (8P)",
-			"full": "FULL",
-			"game_mode": "GAME MODE",
-			"game_modes": "GAME MODES",
-			"in_match": "IN MATCH",
-			"join": "JOIN",
-			"list_title": "LOBBY LIST",
-			"name": "NAME",
-			"name_prefix": "Mole",
-			"none": "NONE",
-			"open": "OPEN",
-			"players": "PLAYERS",
-			"private": "PRIVATE",
-			"search_name": "SEARCH NAME",
-			"settings": "SETTINGS",
-			"show_custom": "SHOW CUSTOM",
-			"show_open": "SHOW OPEN ONLY",
-			"status": "STATUS",
-			"teams_2v2v2v2": "TEAMS (2V2V2V2)",
-			"teams_4v4": "TEAMS (4V4)",
-			"add_bot": "ADD BOT",
-			"kick": "KICK",
-			"invite": "INVITE",
-			"ready": "READY",
-			"unready": "UNREADY"
-		},
-		"main_menu": {
-			"benchmark": "BENCHMARK",
-			"credits": "CREDITS",
-			"exit": "EXIT",
-			"multiplayer": "MULTIPLAYER",
-			"options": "OPTIONS",
-			"play": "PLAY",
-			"quit": "QUIT",
-			"settings": "SETTINGS",
-			"singleplayer": "SINGLEPLAYER",
-			"title": "MINERAL MADNESS"
-		},
-		"settings": {
-			"audio": "AUDIO",
-			"benchmark": "BENCHMARK",
-			"video": "VIDEO",
-			"controls": "CONTROLS",
-			"master_volume": "MASTER VOLUME",
-			"music_volume": "MUSIC VOLUME",
-			"effects_volume": "EFFECTS VOLUME",
-			"mouse_sensitivity": "MOUSE SENSITIVITY",
-			"controller_sensitivity": "CONTROLLER SENSITIVITY",
-			"vibration": "VIBRATION",
-			"customize_controls": "CUSTOMIZE CONTROLS",
-			"field_of_view": "FIELD OF VIEW",
-			"fxaa": "FXAA",
-			"vsync": "V-SYNC",
-			"bloom": "BLOOM",
-			"volumetric_light": "VOLUMETRIC LIGHT",
-			"ssao": "SSAO",
-			"low": "LOW",
-			"medium": "MEDIUM",
-			"high": "HIGH",
-			"basic": "BASIC",
-			"none": "NONE",
-			"windowed": "WINDOWED",
-			"display_mode": "DISPLAY MODE",
-			"borderless_fullscreen": "BORDERLESS FULLSCREEN",
-			"fullscreen": "FULLSCREEN",
-			"resolution": "RESOLUTION",
-			"moss_quality": "MOSS QUALITY",
-			"title": "SETTINGS",
-			"off": "OFF",
-			"on": "ON"
-		},
-		"controls": {
-			"instructions": "Use your pickaxe and bombs to smash through rocks and collect minerals.\n\nTo make exploring the caves easier, your contractor has equipped you with a grappling hook and a terrain scanner—efficiency is everything!\n\nKeep your minerals safe by stashing them in one of the carts scattered around the map. Other moles have short arms, so they can't reach inside!\n\nIf you run into another mole, try to blast them with your bombs to make them drop their minerals. Or get up close and personal with your pickaxe!\n\nWatch out for power-ups! They're hidden throughout the level and offer some seriously useful upgrades.\n\nThe first mole to deposit enough minerals—or the one with the most when time runs out—wins! Good luck, and dig smart!",
-			"actions": "ACTIONS",
-			"how_to_play": "HOW TO PLAY",
-			"controls": "CONTROLS",
-			"scanner_icons": "SCANNER ICONS",
-			"keyboard": "KEYBOARD",
-			"xbox_controller": "XBOX CONTROLLER",
-			"playstation_controller": "PLAYSTATION CONTROLLER",
-			"nintendo_controller": "NINTENDO CONTROLLER",
-			"deposit_station": "DEPOSIT STATION",
-			"mineral_hotspot": "MINERAL HOTSPOT"
-		},
-		"ping_ms": "MS",
-		"position": "POSITION",
-		"ping": "PING",
-		"deposit": "DEPOSIT",
-		"bag": "BAG",
-		"name": "NAME",
-		"pause": {
-			"settings": "SETTINGS",
-			"how_to_play": "HOW TO PLAY",
-			"leave": "LEAVE"
-		},
-		"quickplay": {
-			"title": "QUICKPLAY",
-			"find_match": "FIND MATCH",
-			"stop_searching": "STOP SEARCHING",
-			"auto_requeue": "AUTO REQUEUE",
-			"searching": "SEARCHING FOR MATCH",
-			"expected_time": "ESTIMATED QUEUE TIME:",
-			"time": "TIME:",
-			"seconds": "s",
-			"disabled": "DISABLED",
-			"game_modes": {
-				"brawl": {
-					"title": "BRAWL",
-					"description": "4-PLAYER FREE FOR ALL"
-				},
-				"mayhem": {
-					"title": "TOTAL MAYHEM",
-					"description": "8-PLAYER FREE FOR ALL"
-				},
-				"armageddon": {
-					"title": "ARMAGEDDON",
-					"description": "4V4 TEAMS"
-				},
-				"war": {
-					"title": "TOTAL WAR",
-					"description": "2V2V2V2 TEAMS"
-				}
-			}
-		},
-		"post_match": {
-			"title": "SCOREBOARD",
-			"scoreboard": {
-				"name": "NAME",
-				"score": "SCORE",
-				"inventory": "INVENTORY",
-				"eliminations": "ELIMINATIONS",
-				"defeats": "DEFEATS",
-				"disabled": "DISABLED"
-			},
-			"victory": "VICTORY",
-			"defeat": "DEFEAT"
-		},
-		"game": {
-			"deposit_minerals": "Deposit",
-			"minerals": "Minerals",
-			"depositing": "Depositing",
-			"station_contested": "Station under attack!",
-			"collect_minerals_to_deposit": "Collect minerals to deposit",
-			"nuclear_bomb_picked_up": "Nuclear bomb! Watch out!",
-			"drill_rocket_launcher_picked_up": "Drill rocket launcher! Let's go!",
-			"mineral_magnet_picked_up": "Mineral magnet! Attract everything!",
-			"hotspot_spawned": "A hotspot has spawned!",
-			"powerup_pickup": ":",
-			"fps": "FPS",
-			"protocol": "Protocol",
-			"you_are_dead": "You are dead!",
-			"respawning_in": "Respawning in",
-			"loading": "Loading...",
-			"disconected_title": "Disconnected from the game",
-			"disconected_message": "Server connection lost, you have been disconnected from the match.",
-			"tips": {
-				"moles_insectivores": "Moles are insectivores, eating 70-100% of their weight in worms, grubs and insects each day - they're never full!",
-				"moles_digging": "Moles can dig up to 18 feet in one hour - they're like living excavators!",
-				"moles_pets": "Unfortunately, though adorable in appearance, moles should not be kept as pets - they're too wild for that!",
-				"moles_miners": "With a grappling hook and a couple of dynamite sticks, moles become deadly miners - more dangerous than any professional!",
-				"moles_underground": "Deep underground, moles mostly live on blood, sweat and tears from their enemies - it's a harsh world down there!",
-				"power_ups": "Power-ups that give moles various boosts can be found underground in geodes - like a treasure hunt!",
-				"deposit_stations": "Deposit stations are used to store all minerals collected by moles - like a treasure chest!",
-				"moles_competitive": "Because of moles' competitive nature, they have a hard time sharing with others - they're like little greedy treasure hunters!",
-				"global_warming": "Because of global warming, unstable mineral deposits may explode and generate a high-density bubble of minerals - chaos underground!",
-				"moles_stress": "Moles are stress-sensitive animals which is why mining sessions are done in short intervals - they need breaks!",
-				"moles_mystery": "Moles' desire for minerals has always been one of the world's greatest mysteries - what are they hiding?"
-			},
-			"waiting_for_players": "Waiting for players...",
-			"bank": "Bank",
-			"inventory": "Inventory",
-			"victory": "VICTORY",
-			"defeat": "DEFEAT",
-			"sandbox": "Sandbox",
-			"online": "Online",
-			"invalid_state": "INVALID STATE"
-		},
-		"tutorial": {
-			"play_tutorial": "PLAY TUTORIAL",
-			"title": "Tutorial:",
-			"objective": {
-				"mine_minerals": "Mine minerals using your pickaxe like a professional mole!",
-				"mine_minerals_with_pickaxe": "Mine minerals using your pickaxe like a professional mole!",
-				"pick_up_shards": "Pick up shards from exploded minerals.",
-				"switch_to_bomb": "Switch to bomb using:",
-				"use_grappling_hook": "Use your grappling hook",
-				"use_scanner": "Use your scanner",
-				"deposit_minerals": "Deposit your treasures in the deposit station!"
-			},
-			"task": {
-				"mine_minerals": "Mine minerals",
-				"pick_up_shards": "Pick up shards",
-				"use_grappling_hook": "Use grappling hook",
-				"use_scanner": "Use scanner",
-				"deposit_minerals": "Deposit minerals"
-			}
-		},
-		"credits": {
-			"title": "CREDITS",
-			"title_context": "As in credits at the end of a movie. credits/cast/crew",
-			"developers": "DEVELOPERS",
-			"audio": "AUDIO",
-			"music": "MUSIC",
-			"marketing": "MARKETING",
-			"special_thanks": "SPECIAL THANKS"
-		}
-	}
-} 
+  "ui": {
+    "bag": "Bag",
+    "benchmark": {
+      "run_again": "Run again",
+      "show_graph": "Show graph",
+      "table_header": "Average 1% low"
+    },
+    "common": {
+      "all": "All",
+      "back": "Back",
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "continue": "Continue",
+      "deposit": "Deposit",
+      "description": "Description",
+      "disabled": "Disabled",
+      "enabled": "Enabled",
+      "exit": "Exit",
+      "game_mode": "Game mode",
+      "game_modes": "Game modes",
+      "high": "High",
+      "loading": "Loading...",
+      "low": "Low",
+      "medium": "Medium",
+      "minimum": "Minimum",
+      "name": "Name",
+      "next": "Next",
+      "no": "No",
+      "none": "None",
+      "off": "Off",
+      "ok": "OK",
+      "play": "Play",
+      "players": "Players",
+      "reset": "Reset",
+      "settings": "Settings",
+      "status": "Status",
+      "title": "Title",
+      "windowed": "Windowed",
+      "yes": "Yes"
+    },
+    "controls": {
+      "actions": "Actions",
+      "controls": "Controls",
+      "deposit_station": "Deposit station",
+      "how_to_play": "How to play",
+      "instructions": "Use your Pickaxe and Bombs to destroy and collect minerals.\n\nTo navigate the caves easier, your contractor has provided you with a grappling hook and a terrain scanner, as they strongly believe in efficiency.\n\nTo keep your minerals safe, store them in one of the various carts placed out on the map. The other moles have short arms and will not be able to reach inside it.\n\nIf you encounter another mole, try to take them out with your bombs to make them drop their minerals. You can also use your pickaxe up close.\n\nKeep a lookout for powerups. They can be found scattered across the level and contains some very useful upgrades.\n\nFirst mole to deposit enough minerals or the one with highest mineral count when the time runs out wins!",
+      "keyboard": "Keyboard",
+      "mineral_hotspot": "Mineral hotspot",
+      "nintendo_controller": "Nintendo controller",
+      "playstation_controller": "Playstation controller",
+      "scanner_icons": "Scanner icons",
+      "xbox_controller": "Xbox controller"
+    },
+    "credits": {
+      "audio": "Audio",
+      "developers": "Developers",
+      "marketing": "Marketing",
+      "music": "Music",
+      "special_thanks": "Special thanks",
+      "title": "Credits"
+    },
+    "game": {
+      "bank": "Bank",
+      "collect_minerals_to_deposit": "Collect minerals to deposit.",
+      "defeat": "Defeat",
+      "depositing": "Depositing...",
+      "drill_rocket_launcher_picked_up": "Rocket drill!",
+      "hotspot_spawned": "A hotspot has spawned!",
+      "inventory": "Inventory",
+      "loading": "Loading...",
+      "mineral_magnet_picked_up": "Mineral magnet picked up!",
+      "minerals": "Minerals",
+      "nuclear_bomb_picked_up": "Nuclear bomb picked up!",
+      "protocol": "Protocol",
+      "respawning_in": "Respawn in:",
+      "station_contested": "Deposit station contested!",
+      "tips": {
+        "deposit_stations": "Deposit stations are used to store all minerals collected by moles!",
+        "global_warming": "Because of global warming, unstable mineral deposits may explode and generate a high-density bubble of minerals!",
+        "moles_competitive": "Because of moles competitive nature, they have a hard time sharing with others!",
+        "moles_digging": "Moles can dig up to 18 feet in one hour!",
+        "moles_insectivores": "Moles are insectivores, eating 70-100% of their weight in worms, grubs and insects each day!",
+        "moles_miners": "With a grappling hook and couple of dynamites, moles become deadly miners!",
+        "moles_mystery": "Moles' desire for minerals have always been one of the world's greatest mysteries!",
+        "moles_pets": "Unfortunately, though adorable in appearance, moles should not be kept as pets!",
+        "moles_stress": "Moles are stress sensitive animals which is why mining sessions are done in short intervals!",
+        "moles_underground": "Deep underground, moles mostly live on blood, sweat and tears from their enemies!",
+        "power_ups": "Power-ups that give moles various boosts can be found underground in geodes!"
+      },
+      "victory": "Victory",
+      "waiting_for_players": "Waiting for players...",
+      "you_are_dead": "You are dead."
+    },
+    "lobby": {
+      "add_bot": "Add bot",
+      "column_game_mode": "Game mode",
+      "column_players": "Players",
+      "column_status": "Status",
+      "create": "Create",
+      "creation_title": "Create lobby",
+      "custom": "Custom",
+      "default": "Default",
+      "ffa_8p": "Free for all (8 players)",
+      "filter_title": "Lobby filter",
+      "full": "Full",
+      "in_match": "In match",
+      "invite": "Invite",
+      "join": "Join",
+      "kick": "Kick",
+      "list_title": "Lobby list",
+      "name_prefix": "Mole",
+      "open": "Open",
+      "players": "Players",
+      "private": "Private",
+      "ready": "Ready",
+      "search_name": "Search name",
+      "show_custom": "Show custom",
+      "show_open": "Show only open",
+      "status": "Status",
+      "teams_2v2v2v2": "Teams (2v2v2v2)",
+      "unready": "Unready"
+    },
+    "main_menu": {
+      "contributers": "Credits",
+      "multiplayer": "Multiplayer",
+      "options": "Options",
+      "play": "Play",
+      "singleplayer": "Singleplayer",
+      "title": "Mineral Madness"
+    },
+    "pause": {
+      "how_to_play": "How to play",
+      "leave": "Leave"
+    },
+    "play_mode": {
+      "lobby_list": {
+        "description": "Join or create matches with custom settings and play around to your heart's content",
+        "title": "Lobby list"
+      },
+      "quickplay": {
+        "description": "Join a match quickly and play with the default match settings",
+        "title": "Quickplay"
+      },
+      "sandbox": {
+        "description": "Go in alone to the sandbox mode and explore at your own pace",
+        "title": "Sandbox mode"
+      },
+      "title": "Game mode"
+    },
+    "position": "Position",
+    "post_match": {
+      "scoreboard": {
+        "defeats": "Deaths",
+        "eliminations": "Eliminations",
+        "inventory": "Inventory",
+        "score": "Score"
+      },
+      "title": "Scoreboard"
+    },
+    "quickplay": {
+      "auto_requeue": "Auto requeue",
+      "expected_time": "Estimated waiting time:",
+      "find_match": "Find match",
+      "game_modes": {
+        "armageddon": {
+          "description": "Teams (4v4)",
+          "title": "Armageddon"
+        },
+        "brawl": {
+          "description": "Free for all (4 players)",
+          "title": "Brawl"
+        },
+        "mayhem": {
+          "description": "Free for all (8 players)",
+          "title": "Mayhem"
+        },
+        "war": {
+          "description": "Teams (2v2v2v2)",
+          "title": "Total war"
+        }
+      },
+      "searching": "Searching...",
+      "stop_searching": "Stop searching",
+      "time": "Time:",
+      "title": "Quickplay"
+    },
+    "settings": {
+      "audio": "Audio",
+      "benchmark": "Benchmark",
+      "borderless_fullscreen": "Borderless fullscreen",
+      "controller_sensitivity": "Controller sensitivity",
+      "controls": "Controls",
+      "customize_controls": "Customize controls",
+      "display_mode": "Display mode",
+      "effects_volume": "Sound effect volume",
+      "fullscreen": "Fullscreen",
+      "master_volume": "Master volume",
+      "moss_quality": "Moss quality",
+      "mouse_sensitivity": "Mouse sensitivity",
+      "music_volume": "Music volume",
+      "resolution": "Resolution",
+      "vibration": "Vibration",
+      "video": "Video",
+      "windowed": "Windowed"
+    },
+    "start": {
+      "connection_lost": "Connection lost",
+      "error": "Error",
+      "feedback_prompt": "Do you want to give us feedback?",
+      "how_to_play": "How to play",
+      "play": "Play",
+      "tutorial_prompt": "Would you like to play the tutorial?"
+    },
+    "tools": {
+      "controls": {
+        "dynamite": {
+          "detonate": "Detonate",
+          "detonate_desc": "Detonates any bombs thrown.",
+          "throw": "Throw",
+          "throw_desc": "Throw explosive bomb, exploding after a short delay."
+        },
+        "grapple": {
+          "dash": "Dash",
+          "dash_desc": "Perform a quick dash in your movement direction.",
+          "hook": "Grappling hook",
+          "hook_desc": "Ejects grappling hook and pulls to attached terrain."
+        },
+        "pickaxe": {
+          "swing": "Swing",
+          "swing_desc": "Close-range melee weapon.",
+          "throw": "Throw",
+          "throw_desc": "Throw the pickaxe like a boomerang to hit distant targets."
+        }
+      },
+      "descriptions": {
+        "drill": "Primitive tools have their benefits, but when the industrial age came to fruition, why not use a drill? It comes with superior digging power but is flimsy in a duel.",
+        "dynamite": "The mother of all explosives! The very first to grace a mole's hand. With its power, a new superior species was born. Use it to dominate anyone who stands in your way.",
+        "grapple": "For those who think their arms are too short. It's not your fault, it's your ancestors'. But with these, it doesn't have to be this way. Grab and pull yourself wherever your heart desires. Be free like Larry!",
+        "jetpack": "Someone thought rockets were really cool and came up with the idea of sticking them on themselves. We haven't seen them since, but they had some extra laying around. Fun? Yes! Safe? Maybe.",
+        "magnetic": "There are some moles who dare to go away from explosives and tinker with forces beyond mole society. They call it magnetism and it is supposed to pull all minerals in close proximity. This is blasphemy and shall not be used under any circumstances.",
+        "pickaxe": "A mole's best friend. Moles are required to master the way of the pickaxe while they are mere pups, before they are sent to the mines.",
+        "rocket": "On some occasions, you really need your personal space, but you still don't want to miss out on interacting with your favourite moles. Fire these colourful displays of affection and they will never forget about you.",
+        "shovel": "Some moles simply think that the pickaxe is the wrong tool for the job, as the most logical tool to use when digging is, of course, a shovel. Great for smacking moles in the head as well."
+      },
+      "drill": "Drill",
+      "dynamite": "Dynamite",
+      "grapple": "Grappling Hook",
+      "jetpack": "Jetpack",
+      "magnetic": "Magnetic",
+      "pickaxe": "Pickaxe",
+      "rocket": "Rocket",
+      "shovel": "Shovel",
+      "stats": {
+        "arc": "Arc",
+        "damage": "Damage",
+        "detonation": "Detonation",
+        "explosive": "Explosive",
+        "homing": "Homing",
+        "impact": "Impact",
+        "magnetic": "Magnetic",
+        "movement": "Movement",
+        "timer": "Timer",
+        "type": "Type"
+      }
+    },
+    "group": {
+      "group": "Group",
+      "toggle": "Friends/Group",
+      "create_group": "Create a Group",
+      "leave": "Leave"
+    },
+    "tutorial": {
+      "objective": {
+        "deposit_minerals": "Deposit your minerals in the deposit station.",
+        "mine_minerals": "Mine minerals using pickaxe.",
+        "pick_up_shards": "Pick up shards from shattered minerals.",
+        "switch_to_bomb": "Switch to bomb with:",
+        "use_grappling_hook": "Use your grappling hook:",
+        "use_scanner": "Use your scanner:"
+      },
+      "play_tutorial": "Play the tutorial",
+      "task": {
+        "deposit_minerals": "Deposit minerals",
+        "mine_minerals": "Mine minerals",
+        "pick_up_shards": "Pick up shards",
+        "use_grappling_hook": "Use grappling hook",
+        "use_scanner": "Use scanner"
+      },
+      "title": "Tutorial:"
+    }
+  }
+}

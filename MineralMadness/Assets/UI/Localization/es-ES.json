@@ -1,0 +1,287 @@
+{
+  "ui": {
+    "bag": "Bolsa",
+    "benchmark": {
+      "run_again": "Ejecutar de nuevo",
+      "show_graph": "Mostrar gráfico",
+      "table_header": "Promedio y 1% bajo"
+    },
+    "common": {
+      "all": "Todos",
+      "back": "Volver",
+      "cancel": "Cancelar",
+      "confirm": "Confirmar",
+      "continue": "Continuar",
+      "deposit": "Depósito",
+      "description": "Descripción",
+      "disabled": "Desactivado",
+      "enabled": "Activado",
+      "exit": "Salir",
+      "game_mode": "Modo de juego",
+      "game_modes": "Modos de juego",
+      "high": "Alto",
+      "loading": "Cargando...",
+      "low": "Bajo",
+      "medium": "Medio",
+      "minimum": "Mínimo",
+      "name": "Nombre",
+      "next": "Siguiente",
+      "no": "No",
+      "none": "Ninguno",
+      "off": "Desactivado",
+      "ok": "OK",
+      "play": "Jugar",
+      "players": "Jugadores",
+      "reset": "Restablecer",
+      "settings": "Ajustes",
+      "status": "Estado",
+      "title": "Título",
+      "windowed": "Modo ventana",
+      "yes": "Sí"
+    },
+    "controls": {
+      "actions": "Acciones",
+      "controls": "Controles",
+      "deposit_station": "Estación de depósito",
+      "how_to_play": "Cómo jugar",
+      "instructions": "Usa tu pico y tus bombas para destruir y recoger minerales.\n\nPara facilitarte la navegación por las cuevas, tu contratista te ha proporcionado un garfio y un escáner del terreno, ya que cree firmemente en la eficiencia.\n\nPara mantener tus minerales a salvo, guárdalos en uno de los diversos carros colocados por el mapa. Los otros topos tienen los brazos cortos y no podrán alcanzar su interior.\n\nSi te encuentras con otro topo, intenta eliminarlo con tus bombas para que suelte sus minerales. También puedes usar tu pico de cerca.\n\nEstate atento a los potenciadores. Se pueden encontrar repartidos por el nivel y contienen algunas mejoras muy útiles.\n\nEl primer topo que deposite suficientes minerales o el que tenga la mayor cantidad de minerales cuando se acabe el tiempo, ¡gana!",
+      "keyboard": "Teclado",
+      "mineral_hotspot": "Hotspot de minerales",
+      "nintendo_controller": "Mando de Nintendo",
+      "playstation_controller": "Mando de PlayStation",
+      "scanner_icons": "Iconos de escáner",
+      "xbox_controller": "Mando de Xbox"
+    },
+    "credits": {
+      "audio": "Audio",
+      "developers": "Desarrolladores",
+      "marketing": "Marketing",
+      "music": "Música",
+      "special_thanks": "Agradecimientos especiales",
+      "title": "Créditos"
+    },
+    "game": {
+      "bank": "Banco",
+      "collect_minerals_to_deposit": "Recoge minerales para depositarlos.",
+      "defeat": "Derrota",
+      "depositing": "Depositando...",
+      "drill_rocket_launcher_picked_up": "¡Taladro cohete!",
+      "hotspot_spawned": "¡Ha aparecido un hotspot!",
+      "inventory": "Inventario",
+      "loading": "Cargando...",
+      "mineral_magnet_picked_up": "¡Imán de minerales recogido!",
+      "minerals": "Minerales",
+      "nuclear_bomb_picked_up": "¡Bomba nuclear recogida!",
+      "protocol": "Protocolo",
+      "respawning_in": "Reaparecer en:",
+      "station_contested": "¡Estación de depósito en disputa!",
+      "tips": {
+        "deposit_stations": "Las estaciones de depósito sirven para almacenar todos los minerales recogidos por los topos.",
+        "global_warming": "Debido al calentamiento global, ¡los depósitos minerales inestables pueden explotar y generar una burbuja de minerales de alta densidad!",
+        "moles_competitive": "Debido a su naturaleza competitiva, a los topos les cuesta compartir con los demás.",
+        "moles_digging": "Los topos pueden cavar hasta 5 metros en una hora.",
+        "moles_insectivores": "Los topos son insectívoros y comen entre el 70 y el 100% de su peso en gusanos, larvas e insectos cada día.",
+        "moles_miners": "Con un garfio y un par de dinamitas, ¡los topos se convierten en mineros mortales!",
+        "moles_mystery": "El deseo de los topos por los minerales siempre ha sido uno de los mayores misterios del mundo.",
+        "moles_pets": "Por desgracia, aunque de aspecto adorable, los topos no deben tenerse como mascotas.",
+        "moles_stress": "Los topos son animales sensibles al estrés, por lo que las sesiones de extracción se realizan en intervalos cortos.",
+        "moles_underground": "Bajo tierra, los topos viven principalmente de la sangre, el sudor y las lágrimas de sus enemigos.",
+        "power_ups": "Bajo tierra, en las geodas, se pueden encontrar potenciadores que dan a los topos varias ventajas."
+      },
+      "victory": "Victoria",
+      "waiting_for_players": "Esperando a los jugadores...",
+      "you_are_dead": "Estás muerto."
+    },
+    "lobby": {
+      "add_bot": "Añadir bot",
+      "column_game_mode": "Modo de juego",
+      "column_players": "Jugadores",
+      "column_status": "Estado",
+      "create": "Crear",
+      "creation_title": "Crear lobby",
+      "custom": "Personalizado",
+      "default": "Por defecto",
+      "ffa_8p": "Gratis para todos (8 jugadores)",
+      "filter_title": "Filtro de lobby",
+      "full": "Completo",
+      "in_match": "En partida",
+      "invite": "Invitar",
+      "join": "Unirse",
+      "kick": "Expulsar",
+      "list_title": "Lista de lobbies",
+      "name_prefix": "Topo",
+      "open": "Abierto",
+      "players": "Jugadores",
+      "private": "Privado",
+      "ready": "Listo",
+      "search_name": "Buscar nombre",
+      "show_custom": "Mostrar personalizados",
+      "show_open": "Mostrar solo abiertos",
+      "status": "Estado",
+      "teams_2v2v2v2": "Equipos (2v2v2v2)",
+      "unready": "No listo"
+    },
+    "main_menu": {
+      "contributers": "Créditos",
+      "multiplayer": "Multijugador",
+      "options": "Opciones",
+      "play": "Jugar",
+      "singleplayer": "Un jugador",
+      "title": "Locura por los minerales"
+    },
+    "pause": {
+      "how_to_play": "Cómo jugar",
+      "leave": "Salir"
+    },
+    "play_mode": {
+      "lobby_list": {
+        "description": "Únete o crea partidas con ajustes personalizados y juega hasta hartarte.",
+        "title": "Lista de lobbies"
+      },
+      "quickplay": {
+        "description": "Únete a un partido rápidamente y juega con los ajustes predeterminados del partido",
+        "title": "Quickplay"
+      },
+      "sandbox": {
+        "description": "Entra solo en el modo sandbox y explora a tu ritmo",
+        "title": "Modo Sandbox"
+      },
+      "title": "Modo de juego"
+    },
+    "position": "Posición",
+    "post_match": {
+      "scoreboard": {
+        "defeats": "Derrotas",
+        "eliminations": "Eliminaciones",
+        "inventory": "Inventario",
+        "score": "Puntuación"
+      },
+      "title": "Marcador"
+    },
+    "quickplay": {
+      "auto_requeue": "Auto requeue",
+      "expected_time": "Tiempo estimado de espera:",
+      "find_match": "Encontrar partida",
+      "game_modes": {
+        "armageddon": {
+          "description": "Equipos (4v4)",
+          "title": "Armageddon"
+        },
+        "brawl": {
+          "description": "Gratis para todos (4 jugadores)",
+          "title": "Brawl"
+        },
+        "mayhem": {
+          "description": "Gratis para todos (8 jugadores)",
+          "title": "Mayhem"
+        },
+        "war": {
+          "description": "Equipos (2v2v2v2)",
+          "title": "Guerra total"
+        }
+      },
+      "searching": "Buscando...",
+      "stop_searching": "Detener búsqueda",
+      "time": "Hora:",
+      "title": "Juego rápido"
+    },
+    "settings": {
+      "audio": "Audio",
+      "benchmark": "Prueba de rendimiento",
+      "borderless_fullscreen": "Pantalla completa sin bordes",
+      "controller_sensitivity": "Sensibilidad del mando",
+      "controls": "Controles",
+      "customize_controls": "Personalizar controles",
+      "display_mode": "Modo de visualización",
+      "effects_volume": "Volumen de efectos de sonido",
+      "fullscreen": "Pantalla completa",
+      "master_volume": "Volumen principal",
+      "moss_quality": "Calidad del musgo",
+      "mouse_sensitivity": "Sensibilidad del ratón",
+      "music_volume": "Volumen de la música",
+      "resolution": "Resolución",
+      "vibration": "Vibración",
+      "video": "Vídeo",
+      "windowed": "Modo ventana"
+    },
+    "start": {
+      "connection_lost": "Conexión perdida",
+      "error": "Error",
+      "feedback_prompt": "¿Quieres darnos tu opinión?",
+      "how_to_play": "Cómo jugar",
+      "play": "Jugar",
+      "tutorial_prompt": "¿Quieres jugar al tutorial?"
+    },
+    "tools": {
+      "controls": {
+        "dynamite": {
+          "detonate": "Detonar",
+          "detonate_desc": "Detona las bombas lanzadas.",
+          "throw": "Lanzar",
+          "throw_desc": "Lanza una bomba explosiva que explota tras un breve retardo."
+        },
+        "grapple": {
+          "dash": "Embiste",
+          "dash_desc": "Realiza una embestida rápida en la dirección de tu movimiento.",
+          "hook": "Garfio",
+          "hook_desc": "Lanza el garfio y te arrastra hacia el terreno enganchado."
+        },
+        "pickaxe": {
+          "swing": "Golpe",
+          "swing_desc": "Arma de melee de corto alcance.",
+          "throw": "Lanzar",
+          "throw_desc": "Lanza el pico como un bumerán para alcanzar objetivos lejanos."
+        }
+      },
+      "descriptions": {
+        "drill": "Las herramientas primitivas tienen sus ventajas, pero con la llegada de la era industrial, ¿por qué no usar un taladro? Ofrece una potencia de excavación superior, pero es endeble en un duelo.",
+        "dynamite": "¡La madre de todos los explosivos! El primero en adornar la mano de un topo. Con su poder, ha nacido una nueva especie superior. Úsala para dominar a cualquiera que se interponga en tu camino.",
+        "grapple": "Para quienes piensan que sus brazos son demasiado cortos. No es culpa tuya, es de tus antepasados. Pero con esto no tiene por qué ser así. Agárrate y lánzate donde te lleve el corazón. ¡Sé libre como Larry!",
+        "jetpack": "Alguien pensó que los cohetes eran muy chulos y se le ocurrió pegárselos a sí mismo. No lo hemos visto desde entonces, pero tenía algunos de sobra por ahí. ¿Divertido? ¡Sí! ¿Seguro? Tal vez.",
+        "magnetic": "Hay algunos topos que se atreven a alejarse de los explosivos y juguetear con fuerzas ajenas a la sociedad topo. Lo llaman magnetismo y se supone que atrae a todos los minerales que se encuentran cerca. Esto es una blasfemia y no debe utilizarse en ninguna circunstancia.",
+        "pickaxe": "El mejor amigo de los topos. Los topos deben dominar el manejo del pico desde cachorros antes de ser enviados a las minas.",
+        "rocket": "A veces necesitas tu espacio personal, pero no quieres perderte la interacción con tus lunares favoritos. Dispara estas coloridas muestras de afecto y nunca se olvidarán de ti.",
+        "shovel": "Algunos topos simplemente piensan que el pico no es la herramienta adecuada para el trabajo, ya que la herramienta más lógica para cavar es, por supuesto, una pala. También es ideal para golpear a los topos en la cabeza."
+      },
+      "drill": "Taladro",
+      "dynamite": "Dinamita",
+      "grapple": "Gancho de agarre",
+      "jetpack": "Jetpack",
+      "magnetic": "Magnético",
+      "pickaxe": "Piqueta",
+      "rocket": "Cohete",
+      "shovel": "Pala",
+      "stats": {
+        "arc": "Arco",
+        "damage": "Daño",
+        "detonation": "Detonación",
+        "explosive": "Explosivo",
+        "homing": "Autodirigido",
+        "impact": "Impacto",
+        "magnetic": "Magnético",
+        "movement": "Movimiento",
+        "timer": "Temporizador",
+        "type": "Tipo"
+      }
+    },
+    "tutorial": {
+      "objective": {
+        "deposit_minerals": "Deposita tus minerales en la estación de depósito.",
+        "mine_minerals": "Extrae minerales con el pico.",
+        "pick_up_shards": "Recoge fragmentos de minerales rotos.",
+        "switch_to_bomb": "Cambia a bomba con:",
+        "use_grappling_hook": "Usa tu gancho de agarre:",
+        "use_scanner": "Usa tu escáner:"
+      },
+      "play_tutorial": "Jugar el tutorial",
+      "task": {
+        "deposit_minerals": "Depositar minerales",
+        "mine_minerals": "Extraer minerales",
+        "pick_up_shards": "Recoger fragmentos",
+        "use_grappling_hook": "Usar gancho de agarre",
+        "use_scanner": "Usar escáner"
+      },
+      "title": "Tutorial:"
+    }
+  }
+}

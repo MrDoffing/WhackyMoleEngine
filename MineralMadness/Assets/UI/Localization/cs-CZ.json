@@ -1,0 +1,287 @@
+{
+  "ui": {
+    "bag": "Taška",
+    "benchmark": {
+      "run_again": "Spustit znovu",
+      "show_graph": "Zobrazit graf",
+      "table_header": "Průměr a 1 % nízké"
+    },
+    "common": {
+      "all": "Všechny",
+      "back": "Zpět",
+      "cancel": "Zrušit",
+      "confirm": "Potvrdit",
+      "continue": "Pokračovat",
+      "deposit": "Vklad",
+      "description": "Popis",
+      "disabled": "Vypnuto",
+      "enabled": "Zapnuto",
+      "exit": "Odejít",
+      "game_mode": "Herní režim",
+      "game_modes": "Herní režimy",
+      "high": "Vysoká",
+      "loading": "Načítání...",
+      "low": "Nízká",
+      "medium": "Střední",
+      "minimum": "Minimum",
+      "name": "Název",
+      "next": "Další",
+      "no": "Ne",
+      "none": "Žádné",
+      "off": "Vypnuto",
+      "ok": "OK",
+      "play": "Hrát",
+      "players": "Hráči",
+      "reset": "Obnovit",
+      "settings": "Nastavení",
+      "status": "Stav",
+      "title": "Název",
+      "windowed": "Režim v okně",
+      "yes": "Ano"
+    },
+    "controls": {
+      "actions": "Akce",
+      "controls": "Ovládání",
+      "deposit_station": "Vkladová stanice",
+      "how_to_play": "Jak hrát",
+      "instructions": "K ničení a sbírání minerálů používejte krumpáč a bomby.\n\nPro snazší orientaci v jeskyních vám šéf poskytl záchytný hák a skener terénu, protože si potrpí na efektivitu.\n\nAbyste udrželi minerály v bezpečí, ukládejte je do některého z vozíků rozmístěných po mapě. Ostatní krtci mají krátké ruce a nedosáhnou do nich.\n\nNarazíte-li na jiného krtka, zkuste ho vyřadit bombami, aby upustil své minerály. Zblízka můžete použít i krumpáč.\n\nSledujte posilovače – jsou rozházené po celé úrovni a poskytují velmi užitečná vylepšení.\n\nVyhrává první krtek, který uloží dostatek minerálů, nebo ten s nejvyšším počtem minerálů po vypršení času!",
+      "keyboard": "Klávesnice",
+      "mineral_hotspot": "Horké místo minerálů",
+      "nintendo_controller": "Ovladač Nintendo",
+      "playstation_controller": "Ovladač PlayStation",
+      "scanner_icons": "Ikony skeneru",
+      "xbox_controller": "Ovladač Xbox"
+    },
+    "credits": {
+      "audio": "Audio",
+      "developers": "Vývojáři",
+      "marketing": "Marketing",
+      "music": "Hudba",
+      "special_thanks": "Zvláštní poděkování",
+      "title": "Autoři"
+    },
+    "game": {
+      "bank": "Banka",
+      "collect_minerals_to_deposit": "Sbírejte minerály k uložení.",
+      "defeat": "Prohra",
+      "depositing": "Ukládání...",
+      "drill_rocket_launcher_picked_up": "Raketový vrták!",
+      "hotspot_spawned": "Objevilo se horké místo!",
+      "inventory": "Inventář",
+      "loading": "Načítání...",
+      "mineral_magnet_picked_up": "Magnet na minerály sebrán!",
+      "minerals": "Minerály",
+      "nuclear_bomb_picked_up": "Jaderná bomba sebrána!",
+      "protocol": "Protokol",
+      "respawning_in": "Oživení za:",
+      "station_contested": "Vkladová stanice je napadena!",
+      "tips": {
+        "deposit_stations": "Depozitní stanice slouží k ukládání všech minerálů nasbíraných krtky!",
+        "global_warming": "V důsledku globálního oteplování mohou nestabilní ložiska minerálů explodovat a vytvořit bublinu s vysokou hustotou minerálů!",
+        "moles_competitive": "Kvůli své soutěživé povaze se krtci jen těžko dělí s ostatními!",
+        "moles_digging": "Krtci mohou za jednu hodinu vyhrabat až 18 stop!",
+        "moles_insectivores": "Krtci jsou hmyzožravci, kteří denně spořádají 70-100 % své hmotnosti v červech, housenkách a hmyzu!",
+        "moles_miners": "S hákem a několika dynamity se z krtků stanou smrtící horníci!",
+        "moles_mystery": "Touha krtků po minerálech byla vždy jednou z největších záhad na světě!",
+        "moles_pets": "Bohužel, ačkoli vypadají rozkošně, krtci by se neměli chovat jako domácí mazlíčci!",
+        "moles_stress": "Krtci jsou zvířata citlivá na stres, proto se těžba provádí v krátkých intervalech!",
+        "moles_underground": "Hluboko pod zemí se krtci živí hlavně krví, potem a slzami svých nepřátel!",
+        "power_ups": "V podzemí se v geodách nacházejí bonusy, které krtkům dávají různá vylepšení!"
+      },
+      "victory": "Vítězství",
+      "waiting_for_players": "Čekání na hráče...",
+      "you_are_dead": "Jsi mrtev!"
+    },
+    "lobby": {
+      "add_bot": "Přidat bota",
+      "column_game_mode": "Herní režim",
+      "column_players": "Hráči",
+      "column_status": "Stav",
+      "create": "Vytvořit",
+      "creation_title": "Vytvořit lobby",
+      "custom": "Vlastní",
+      "default": "Výchozí",
+      "ffa_8p": "Zdarma pro všechny (8 hráčů)",
+      "filter_title": "Filtr lobby",
+      "full": "Plné",
+      "in_match": "V zápase",
+      "invite": "Pozvat",
+      "join": "Připojit se",
+      "kick": "Vyhodit",
+      "list_title": "Seznam lobby",
+      "name_prefix": "Krtek",
+      "open": "Otevřené",
+      "players": "Hráči",
+      "private": "Soukromé",
+      "ready": "Připraveno",
+      "search_name": "Hledat název",
+      "show_custom": "Zobrazit vlastní",
+      "show_open": "Zobrazit pouze otevřené",
+      "status": "Stav",
+      "teams_2v2v2v2": "Týmy (2v2v2v2)",
+      "unready": "Nepřipraven"
+    },
+    "main_menu": {
+      "contributers": "Autoři",
+      "multiplayer": "Více hráčů",
+      "options": "Nastavení",
+      "play": "Hrát",
+      "singleplayer": "Jeden hráč",
+      "title": "Minerální šílenství"
+    },
+    "pause": {
+      "how_to_play": "Jak hrát",
+      "leave": "Opustit"
+    },
+    "play_mode": {
+      "lobby_list": {
+        "description": "Připojte se k zápasům nebo je vytvářejte s vlastním nastavením a hrajte si podle libosti.",
+        "title": "Seznam lobby"
+      },
+      "quickplay": {
+        "description": "Rychlé připojení k zápasu a hraní s výchozím nastavením zápasu",
+        "title": "Rychlá hra"
+      },
+      "sandbox": {
+        "description": "Vydejte se sami do režimu pískoviště a prozkoumávejte vlastním tempem.",
+        "title": "Režim pískoviště"
+      },
+      "title": "Herní režim"
+    },
+    "position": "Pozice",
+    "post_match": {
+      "scoreboard": {
+        "defeats": "Smrti",
+        "eliminations": "Vyřazení",
+        "inventory": "Inventář",
+        "score": "Skóre"
+      },
+      "title": "Výsledková tabule"
+    },
+    "quickplay": {
+      "auto_requeue": "Automatické znovuzařazení",
+      "expected_time": "Odhadovaná čekací doba:",
+      "find_match": "Najít zápas",
+      "game_modes": {
+        "armageddon": {
+          "description": "Týmy (4v4)",
+          "title": "Armagedon"
+        },
+        "brawl": {
+          "description": "Zdarma pro všechny (4 hráči)",
+          "title": "Rvačka"
+        },
+        "mayhem": {
+          "description": "Zdarma pro všechny (8 hráčů)",
+          "title": "Chaos"
+        },
+        "war": {
+          "description": "Týmy (2v2v2v2)",
+          "title": "Totální válka"
+        }
+      },
+      "searching": "Hledání...",
+      "stop_searching": "Přestat hledat",
+      "time": "Čas:",
+      "title": "Rychlá hra"
+    },
+    "settings": {
+      "audio": "Audio",
+      "benchmark": "Srovnávací test",
+      "borderless_fullscreen": "Bezokrajové zobrazení na celou obrazovku",
+      "controller_sensitivity": "Citlivost ovladače",
+      "controls": "Ovládání",
+      "customize_controls": "Přizpůsobení ovládání",
+      "display_mode": "Režim zobrazení",
+      "effects_volume": "Hlasitost efektů",
+      "fullscreen": "Celá obrazovka",
+      "master_volume": "Hlavní hlasitost",
+      "moss_quality": "Kvalita mechu",
+      "mouse_sensitivity": "Citlivost myši",
+      "music_volume": "Hlasitost hudby",
+      "resolution": "Rozlišení",
+      "vibration": "Vibrace",
+      "video": "Video",
+      "windowed": "Režim v okně"
+    },
+    "start": {
+      "connection_lost": "Spojení ztraceno",
+      "error": "Chyba",
+      "feedback_prompt": "Chcete nám poskytnout zpětnou vazbu?",
+      "how_to_play": "Jak hrát",
+      "play": "Hrát",
+      "tutorial_prompt": "Chcete si zahrát výukový program?"
+    },
+    "tools": {
+      "controls": {
+        "dynamite": {
+          "detonate": "Odpálit",
+          "detonate_desc": "Odpálí všechny hozené bomby.",
+          "throw": "Hodit",
+          "throw_desc": "Vrhněte výbušnou bombu, která po krátkém zpoždění exploduje."
+        },
+        "grapple": {
+          "dash": "Sprintovat",
+          "dash_desc": "Proveďte rychlý sprint směrem pohybu.",
+          "hook": "Záchytný hák",
+          "hook_desc": "Vysune záchytný hák a přitáhne vás k uchycenému terénu."
+        },
+        "pickaxe": {
+          "swing": "Sek",
+          "swing_desc": "Zbraň pro boj zblízka.",
+          "throw": "Hodit",
+          "throw_desc": "Házejte krumpáčem jako bumerangem a zasáhněte vzdálené cíle."
+        }
+      },
+      "descriptions": {
+        "drill": "Primitivní nástroje mají své výhody, ale s nástupem průmyslového věku – proč nepoužít vrtačku? Nabízí vynikající sílu pro kopání, ale v souboji je křehká.",
+        "dynamite": "Matka všech výbušnin! Úplně první, která se dostala do rukou krtků. S její silou se zrodil nový nadřazený druh. Použijte ji k ovládnutí každého, kdo se vám postaví do cesty.",
+        "grapple": "Pro ty, kteří si myslí, že jejich paže jsou příliš krátké. Není to vaše chyba, ale vašich předků. Ale s tímto hákem už to tak být nemusí. Uchopte se a přitáhněte se, kamkoli si vaše srdce přeje. Buďte volní jako Larry!",
+        "jetpack": "Někdo si myslel, že rakety jsou opravdu skvělé, a přišel s nápadem nalepit je na sebe. Od té doby jsme ho neviděli, ale měl nějaké navíc. Zábava? Ano! Bezpečné? Možná.",
+        "magnetic": "Někteří krtci se odváží odejít od výbušnin a zahrávat si se silami mimo krtčí společnost. Říkají tomu magnetismus a předpokládá se, že to přitahuje všechny minerály v těsné blízkosti. To je rouhání a nesmí se používat za žádných okolností.",
+        "pickaxe": "Nejlepší přítel krtků. Krtci se musí naučit zacházet s krumpáčem ještě jako mláďata, než jsou posláni do dolů.",
+        "rocket": "Při některých příležitostech opravdu potřebujete svůj osobní prostor, ale přesto nechcete přijít o interakci se svými oblíbenými krtky. Vystřelte tyto barevné projevy náklonnosti a oni na vás nikdy nezapomenou.",
+        "shovel": "Někteří krtci si jednoduše myslí, že krumpáč je špatný nástroj pro tuto práci, protože nejlogičtějším nástrojem pro kopání je samozřejmě lopata. Skvěle se hodí i na mlácení krtků do hlavy."
+      },
+      "drill": "Vrtačka",
+      "dynamite": "Dynamit",
+      "grapple": "Záchytný hák",
+      "jetpack": "Jetpack",
+      "magnetic": "Magnetický",
+      "pickaxe": "Krumpáč",
+      "rocket": "Raketa",
+      "shovel": "Lopata",
+      "stats": {
+        "arc": "Oblouk",
+        "damage": "Poškození",
+        "detonation": "Detonace",
+        "explosive": "Výbušný",
+        "homing": "Navádění",
+        "impact": "Dopad",
+        "magnetic": "Magnetický",
+        "movement": "Pohyb",
+        "timer": "Časovač",
+        "type": "Typ"
+      }
+    },
+    "tutorial": {
+      "objective": {
+        "deposit_minerals": "Uložte minerály do vkladové stanice.",
+        "mine_minerals": "Těžte minerály pomocí krumpáče.",
+        "pick_up_shards": "Sbírejte střepy z rozbitých minerálů.",
+        "switch_to_bomb": "Přepněte na bombu pomocí:",
+        "use_grappling_hook": "Použijte záchytný hák:",
+        "use_scanner": "Použijte skener:"
+      },
+      "play_tutorial": "Spustit tutoriál",
+      "task": {
+        "deposit_minerals": "Uložení minerálů",
+        "mine_minerals": "Těžba minerálů",
+        "pick_up_shards": "Vyzvednutí střepů",
+        "use_grappling_hook": "Použití záchytného háku",
+        "use_scanner": "Použití skeneru"
+      },
+      "title": "Tutoriál:"
+    }
+  }
+}

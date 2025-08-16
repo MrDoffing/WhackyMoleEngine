@@ -1,0 +1,287 @@
+{
+  "ui": {
+    "bag": "Sac",
+    "benchmark": {
+      "run_again": "Relancer",
+      "show_graph": "Afficher le graphique",
+      "table_header": "Moyenne et 1 % bas"
+    },
+    "common": {
+      "all": "Tous",
+      "back": "Retour",
+      "cancel": "Annuler",
+      "confirm": "Confirmer",
+      "continue": "Continuer",
+      "deposit": "Dépôt",
+      "description": "Description",
+      "disabled": "Désactivé",
+      "enabled": "Activé",
+      "exit": "Sortir",
+      "game_mode": "Mode de jeu",
+      "game_modes": "Modes de jeu",
+      "high": "Haut",
+      "loading": "Chargement...",
+      "low": "Faible",
+      "medium": "Moyen",
+      "minimum": "Minimum",
+      "name": "Nom",
+      "next": "Suivant",
+      "no": "Non",
+      "none": "Aucun",
+      "off": "Désactivé",
+      "ok": "OK",
+      "play": "Jouer",
+      "players": "Joueurs",
+      "reset": "Réinitialiser",
+      "settings": "Paramètres",
+      "status": "Statut",
+      "title": "Titre",
+      "windowed": "Mode fenêtré",
+      "yes": "Oui"
+    },
+    "controls": {
+      "actions": "Actions",
+      "controls": "Contrôles",
+      "deposit_station": "Station de dépôt",
+      "how_to_play": "Comment jouer",
+      "instructions": "Utilisez votre pioche et vos bombes pour détruire et collecter des minéraux.\n\nPour faciliter la navigation dans les grottes, votre entrepreneur vous a fourni un grappin et un scanner de terrain, car il croit fermement à l'efficacité.\n\nPour garder vos minerais en sécurité, rangez-les dans l'un des différents chariots placés sur la carte. Les autres taupes ont des bras courts et ne pourront pas atteindre l'intérieur du chariot.\n\nSi vous rencontrez une autre taupe, essayez de l'éliminer avec vos bombes pour qu'elle laisse tomber ses minéraux. Vous pouvez également utiliser votre pioche à proximité.\n\nGardez l'œil ouvert pour trouver des bonus. Ils sont disséminés dans le niveau et contiennent des améliorations très utiles.\n\nLa première taupe à déposer suffisamment de minéraux ou celle qui a le plus grand nombre de minéraux à la fin du temps imparti gagne !",
+      "keyboard": "Clavier",
+      "mineral_hotspot": "Hotspot de minéraux",
+      "nintendo_controller": "Manette Nintendo",
+      "playstation_controller": "Manette PlayStation",
+      "scanner_icons": "Icônes du scanner",
+      "xbox_controller": "Manette Xbox"
+    },
+    "credits": {
+      "audio": "Audio",
+      "developers": "Développeurs",
+      "marketing": "Marketing",
+      "music": "Musique",
+      "special_thanks": "Remerciements particuliers",
+      "title": "Crédits"
+    },
+    "game": {
+      "bank": "Banque",
+      "collect_minerals_to_deposit": "Collecter des minéraux pour les déposer.",
+      "defeat": "Défaite",
+      "depositing": "Dépôt en cours...",
+      "drill_rocket_launcher_picked_up": "Foreuse à fusée !",
+      "hotspot_spawned": "Un hotspot est apparu !",
+      "inventory": "Inventaire",
+      "loading": "Chargement...",
+      "mineral_magnet_picked_up": "Aimant à minéraux ramassé !",
+      "minerals": "Minéraux",
+      "nuclear_bomb_picked_up": "Bombe nucléaire ramassée !",
+      "protocol": "Protocole",
+      "respawning_in": "Réapparition dans :",
+      "station_contested": "Station de dépôt contestée !",
+      "tips": {
+        "deposit_stations": "Les stations de dépôt servent à stocker tous les minéraux collectés par les taupes !",
+        "global_warming": "En raison du réchauffement climatique, les gisements de minéraux instables peuvent exploser et générer une bulle de minéraux à haute densité !",
+        "moles_competitive": "En raison de leur nature compétitive, les taupes ont du mal à partager avec les autres !",
+        "moles_digging": "Les taupes peuvent creuser jusqu'à 10 mètres en une heure !",
+        "moles_insectivores": "Les taupes sont des insectivores qui mangent chaque jour 70 à 100 % de leur poids en vers, larves et insectes !",
+        "moles_miners": "Avec un grappin et quelques dynamites, les taupes deviennent des mineurs mortels !",
+        "moles_mystery": "Le désir des taupes pour les minéraux a toujours été l'un des plus grands mystères du monde !",
+        "moles_pets": "Malheureusement, bien qu'elles soient adorables, les taupes ne doivent pas être gardées comme animaux de compagnie !",
+        "moles_stress": "Les taupes sont des animaux sensibles au stress, c'est pourquoi les séances de minage sont effectuées à intervalles rapprochés !",
+        "moles_underground": "Dans les profondeurs de la terre, les taupes vivent principalement du sang, de la sueur et des larmes de leurs ennemis !",
+        "power_ups": "Les bonus qui permettent aux taupes d'obtenir divers avantages se trouvent sous terre, dans les géodes !"
+      },
+      "victory": "Victoire",
+      "waiting_for_players": "En attente de joueurs...",
+      "you_are_dead": "Vous êtes mort."
+    },
+    "lobby": {
+      "add_bot": "Ajouter un bot",
+      "column_game_mode": "Mode de jeu",
+      "column_players": "Joueurs",
+      "column_status": "Statut",
+      "create": "Créer",
+      "creation_title": "Créer un lobby",
+      "custom": "Personnalisé",
+      "default": "Défaut",
+      "ffa_8p": "Gratuit pour tous (8 joueurs)",
+      "filter_title": "Filtre de lobby",
+      "full": "Complet",
+      "in_match": "En match",
+      "invite": "Inviter",
+      "join": "Rejoindre",
+      "kick": "Expulser",
+      "list_title": "Liste des lobbies",
+      "name_prefix": "Taupe",
+      "open": "Ouvert",
+      "players": "Joueurs",
+      "private": "Privé",
+      "ready": "Prêt",
+      "search_name": "Rechercher un nom",
+      "show_custom": "Afficher les personnalisés",
+      "show_open": "Afficher uniquement les ouverts",
+      "status": "Statut",
+      "teams_2v2v2v2": "Équipes (2v2v2v2)",
+      "unready": "Pas prêt"
+    },
+    "main_menu": {
+      "contributers": "Crédits",
+      "multiplayer": "Multijoueur",
+      "options": "Options",
+      "play": "Jouer",
+      "singleplayer": "Solo",
+      "title": "La folie des minéraux"
+    },
+    "pause": {
+      "how_to_play": "Comment jouer",
+      "leave": "Quitter"
+    },
+    "play_mode": {
+      "lobby_list": {
+        "description": "Rejoignez ou créez des matchs avec des paramètres personnalisés et jouez à votre guise.",
+        "title": "Liste des lobbies"
+      },
+      "quickplay": {
+        "description": "Rejoindre un match rapidement et jouer avec les paramètres de match par défaut",
+        "title": "Jeu rapide"
+      },
+      "sandbox": {
+        "description": "Entrez seul dans le mode bac à sable et explorez à votre rythme.",
+        "title": "Mode bac à sable"
+      },
+      "title": "Mode de jeu"
+    },
+    "position": "Position",
+    "post_match": {
+      "scoreboard": {
+        "defeats": "Défaites",
+        "eliminations": "Éliminations",
+        "inventory": "Inventaire",
+        "score": "Score"
+      },
+      "title": "Tableau des scores"
+    },
+    "quickplay": {
+      "auto_requeue": "Réinscription automatique",
+      "expected_time": "Temps d'attente estimé :",
+      "find_match": "Trouver un match",
+      "game_modes": {
+        "armageddon": {
+          "description": "Équipes (4v4)",
+          "title": "Armageddon"
+        },
+        "brawl": {
+          "description": "Gratuit pour tous (4 joueurs)",
+          "title": "Bagarre"
+        },
+        "mayhem": {
+          "description": "Gratuit pour tous (8 joueurs)",
+          "title": "Chaos"
+        },
+        "war": {
+          "description": "Équipes (2v2v2v2)",
+          "title": "Guerre totale"
+        }
+      },
+      "searching": "Recherche...",
+      "stop_searching": "Arrêter la recherche",
+      "time": "Temps :",
+      "title": "Jeu rapide"
+    },
+    "settings": {
+      "audio": "Audio",
+      "benchmark": "Repère",
+      "borderless_fullscreen": "Plein écran sans bordure",
+      "controller_sensitivity": "Sensibilité du contrôleur",
+      "controls": "Contrôles",
+      "customize_controls": "Personnaliser les contrôles",
+      "display_mode": "Mode d'affichage",
+      "effects_volume": "Volume des effets sonores",
+      "fullscreen": "Plein écran",
+      "master_volume": "Volume principal",
+      "moss_quality": "Qualité de la mousse",
+      "mouse_sensitivity": "Sensibilité de la souris",
+      "music_volume": "Volume de la musique",
+      "resolution": "Résolution",
+      "vibration": "Vibrations",
+      "video": "Vidéo",
+      "windowed": "Fenêtré"
+    },
+    "start": {
+      "connection_lost": "Connexion perdue",
+      "error": "Erreur",
+      "feedback_prompt": "Voulez-vous nous faire part de vos commentaires ?",
+      "how_to_play": "Comment jouer",
+      "play": "Jouer",
+      "tutorial_prompt": "Voulez-vous jouer au didacticiel ?"
+    },
+    "tools": {
+      "controls": {
+        "dynamite": {
+          "detonate": "Détoner",
+          "detonate_desc": "Déclenche toutes les bombes lancées.",
+          "throw": "Lancer",
+          "throw_desc": "Lance une bombe explosive, qui explose après un court délai."
+        },
+        "grapple": {
+          "dash": "Ruée",
+          "dash_desc": "Effectue une ruée rapide dans ta direction de déplacement.",
+          "hook": "Grappin",
+          "hook_desc": "Lance le grappin et te tire vers le terrain accroché."
+        },
+        "pickaxe": {
+          "swing": "Coup",
+          "swing_desc": "Arme de mêlée à courte portée.",
+          "throw": "Lancer",
+          "throw_desc": "Lancez la pioche comme un boomerang pour atteindre des cibles éloignées."
+        }
+      },
+      "descriptions": {
+        "drill": "Les outils primitifs ont leurs avantages, mais avec l'ère industrielle, pourquoi ne pas utiliser une perceuse ? Elle offre une puissance de creusage supérieure, mais reste fragile en duel.",
+        "dynamite": "La mère de tous les explosifs ! Le premier à être utilisé par les taupes. Avec son pouvoir, une nouvelle espèce supérieure est née. Utilisez-le pour dominer tous ceux qui se trouvent sur votre chemin.",
+        "grapple": "Pour ceux qui pensent que leurs bras sont trop courts. Ce n'est pas votre faute, ce sont vos ancêtres. Mais avec ceci, il n'y a pas de raison que ce soit ainsi. Saisissez et tirez où vous voulez. Soyez libre comme un Larry !",
+        "jetpack": "Quelqu'un a pensé que les fusées étaient vraiment cool et a eu l'idée de les coller sur lui-même. Nous ne l'avons pas revu depuis, mais il en avait en trop. Amusant ? oui ! Sûr ? Peut-être.",
+        "magnetic": "Il y a des taupes qui osent s'éloigner des explosifs et bricoler avec des forces qui dépassent la société des taupes. Ils appellent cela le magnétisme et c'est supposé attirer tous les minéraux à proximité. Il s'agit d'un blasphème qui ne doit être utilisé en aucune circonstance.",
+        "pickaxe": "Le meilleur ami de la taupe. Les taupes doivent apprendre le maniement de la pioche alors qu'elles ne sont encore que des chiots, avant d'être envoyées dans les mines.",
+        "rocket": "Parfois, tu as besoin d'espace, sans rater une occasion d'interagir avec tes taupes préférées. Tire ces fusées colorées et on ne t'oubliera pas.",
+        "shovel": "Certaines taupes pensent simplement que la pioche n'est pas l'outil adéquat, car l'outil le plus logique à utiliser pour creuser est bien sûr la pelle. Cet outil est également idéal pour frapper les taupes à la tête."
+      },
+      "drill": "Perceuse",
+      "dynamite": "Dynamite",
+      "grapple": "Grappin",
+      "jetpack": "Jetpack",
+      "magnetic": "Magnétique",
+      "pickaxe": "Pioche",
+      "rocket": "Fusée",
+      "shovel": "Pelle",
+      "stats": {
+        "arc": "Arc",
+        "damage": "Dégâts",
+        "detonation": "Détonation",
+        "explosive": "Explosif",
+        "homing": "Guidage",
+        "impact": "Impact",
+        "magnetic": "Magnétique",
+        "movement": "Mouvement",
+        "timer": "Minuterie",
+        "type": "Type"
+      }
+    },
+    "tutorial": {
+      "objective": {
+        "deposit_minerals": "Déposez vos minéraux dans la station de dépôt.",
+        "mine_minerals": "Extraire des minerais à l'aide de la pioche.",
+        "pick_up_shards": "Ramasser les éclats des minéraux brisés.",
+        "switch_to_bomb": "Passer à la bombe avec :",
+        "use_grappling_hook": "Utilisez votre grappin :",
+        "use_scanner": "Utilisez votre scanner :"
+      },
+      "play_tutorial": "Jouer le didacticiel",
+      "task": {
+        "deposit_minerals": "Déposer les minéraux",
+        "mine_minerals": "Extraire des minéraux",
+        "pick_up_shards": "Ramasser les éclats",
+        "use_grappling_hook": "Utiliser le grappin",
+        "use_scanner": "Utiliser le scanner"
+      },
+      "title": "Didacticiel :"
+    }
+  }
+}

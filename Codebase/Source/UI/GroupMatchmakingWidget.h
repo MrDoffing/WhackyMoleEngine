@@ -1,0 +1,46 @@
+#pragma once
+#include "_UIWidgets.h"
+
+class FriendInfo;
+class FriendListItem;
+
+class GroupMatchmakingWidget : public UIComponent
+{
+private:
+	const float2 m_groupWindowSize = float2(400.0f, 600.0f);
+	const float2 m_buttonSize = float2(150.0f, 50.0f);
+	const float2 m_groupWindowOffset = float2(0.0f, 25.0f);
+	const float2 m_toggleButtonSize = float2(250.0f, 50.0f);
+	const float2 m_leaveGroupButtonSize = float2(150.0f, 50.0f);
+	const float m_updateGroupMembersInterval = 1.0f;
+	const float m_updateFriendListInterval = 2.0f;
+
+	std::shared_ptr<UIGroup> m_UIRoot;
+	std::shared_ptr<UIGroup> m_windowGroup;
+	std::shared_ptr<UIGroup> m_friendListGroup;
+	std::shared_ptr<UIGroup> m_groupListGroup;
+	std::shared_ptr<UIGroup> m_groupMembersGroup;
+
+	std::shared_ptr<UIRectangle> m_window;
+	std::shared_ptr<UIButton> m_button;
+	std::shared_ptr<UIButton> m_toggleButton;
+	std::shared_ptr<ScrollableList> m_friendList;
+	std::shared_ptr<UIButton> m_createGroupButton;
+	std::shared_ptr<UIButton> m_leaveGroupButton;
+	std::shared_ptr<Text> m_numberOfGroupMembers;
+	std::vector<std::shared_ptr<Text>> m_groupMembers;
+	std::vector<std::shared_ptr<FriendInfo>> m_friends;
+
+	float m_currentTimeFriendList = 0.0f;
+	float m_currentTimeGroup = 0.0f;
+
+	void updateWidgets(double dt);
+	void getFriends();
+
+public:
+	GroupMatchmakingWidget(GRID_X gridX = GRID_X::X1, GRID_Y gridY = GRID_Y::Y1, GRID_POSITION_TYPE gridPositionType = GRID_POSITION_TYPE::BOTTOM_RIGHT);
+
+	void update(double dt);
+	bool checkMouseIntersection() override;
+};
+

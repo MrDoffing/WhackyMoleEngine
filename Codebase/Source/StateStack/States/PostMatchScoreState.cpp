@@ -75,21 +75,27 @@ void PostMatchScoreState::initScoreboard(std::vector<ServerToClient::ScoreBoardE
 		}
 
 		sectionSize = float2(770.f + 20.f, ((int)teamEntries.size() + entries.size()) * (50.f + itemStep) - itemStep + ((int)teamEntries.size() - 1) * teamStep);
+		setupBackgroundPanel(sectionSize);
+		m_scoreboardPanelContent->setTranslation(-sectionSize.x / 2, -sectionSize.y / 2);
+		m_scoreboardPanel->addChild(m_scoreboardPanelContent);
 	}
 	else {
 		// sort scoreboard
 		qsort(entries.data(), entries.size(), sizeof(ServerToClient::ScoreBoardEntry), scoreboardEntryCompareFunction);
 
 		// set scoreboard entries
-		m_scoreboardPanelContent->clearChildren();
 		for (size_t i = 0; i < entries.size(); i++)
 		{
-			ServerToClient::ScoreBoardEntry entryInfo;
-			if (i < entries.size())
-				entryInfo = entries[i];
-			std::shared_ptr<UIGroup> entry = createPlayerEntry(entries[i]);
-			entry->setTranslation(0, (50.f + itemStep) * i);
-			m_scoreboardPanelContent->addChild(entry);
+			m_scoreboard->createPlayerEntry(
+				entries[i].playerName, 
+				getTeamColor(entries[i].teamIndex).m_color,
+				entries[i].loadout.m_explosionToolType, 
+				entries[i].loadout.m_movementToolType, 
+				entries[i].loadout.m_meleeToolType, 
+				entries[i].kills, entries[i].deaths, 
+				entries[i].inventoryScore, 
+				entries[i].bankedScore
+			);
 		}
 
 		// set colors on moles
@@ -104,11 +110,7 @@ void PostMatchScoreState::initScoreboard(std::vector<ServerToClient::ScoreBoardE
 					animatedObjectsCopy[i]->detachFromParent();
 			}
 		}
-		sectionSize = float2(770.f + 20.f, 50.f * MAX_PLAYERS_LOBBY + itemStep * (MAX_PLAYERS_LOBBY - 1));
 	}
-	setupBackgroundPanel(sectionSize);
-	m_scoreboardPanelContent->setTranslation(-sectionSize.x / 2, -sectionSize.y / 2);
-	m_scoreboardPanel->addChild(m_scoreboardPanelContent);
 }
 
 void PostMatchScoreState::setupBackgroundPanel(float2 size)
@@ -129,7 +131,7 @@ void PostMatchScoreState::setupBackgroundPanel(float2 size)
 			float width;
 		};
 		std::vector<HeaderInfo> headers = {
-			HeaderInfo{Localization::getInstance().getWString(L"ui.post_match.scoreboard.name"), 250},
+			HeaderInfo{Localization::getInstance().getWString(L"ui.common.name"), 250},
 			HeaderInfo{Localization::getInstance().getWString(L"ui.post_match.scoreboard.score"), 90},
 			HeaderInfo{Localization::getInstance().getWString(L"ui.post_match.scoreboard.inventory"), 140},
 			HeaderInfo{Localization::getInstance().getWString(L"ui.post_match.scoreboard.eliminations"), 150},
@@ -290,6 +292,9 @@ Color PostMatchScoreState::getTeamColor(int teamIndex) const
 
 PostMatchScoreState::PostMatchScoreState() : StateItem("PostMatchScoreState")
 {
+	m_scoreboard = std::make_shared<ScoreboardUI>(Network::getInstance()->m_scoreBoard.size());
+
+
 	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 60.0f);
 	std::shared_ptr<TextFormat> descriptiveTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
 	descriptiveTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
@@ -316,7 +321,7 @@ PostMatchScoreState::PostMatchScoreState() : StateItem("PostMatchScoreState")
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
-	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, Localization::getInstance().getWString(L"ui.post_match.back"), 10.0f);
+	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, Localization::getInstance().getWString(L"ui.common.back"), 10.0f);
 	m_title = std::make_shared<Text>(GridPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Top), mainTitleTextFormat, Localization::getInstance().getWString(L"ui.post_match.title"));
 	m_title->setTranslation(screenSize.x / 4, 50.f);
 
@@ -388,7 +393,9 @@ void PostMatchScoreState::drawUI()
 {
 	Graphics2D::BeginDraw();
 
-	m_title->render();
+	m_scoreboard->render();
+
+	//m_title->render();
 	m_backButton->render();
 
 	m_group->render();

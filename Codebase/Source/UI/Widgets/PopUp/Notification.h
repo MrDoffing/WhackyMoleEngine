@@ -14,7 +14,6 @@ private:
 
 	// UI components
 	std::shared_ptr<UIGroup> m_UIRoot;
-	std::shared_ptr<UIRectangle> m_titleBackground;
 	std::shared_ptr<UIRectangle> m_background;
 	std::shared_ptr<Text> m_title;
 	std::shared_ptr<Text> m_text;

@@ -1,0 +1,287 @@
+{
+  "ui": {
+    "bag": "Laukku",
+    "benchmark": {
+      "run_again": "Suorita uudelleen",
+      "show_graph": "Näytä kuvaaja",
+      "table_header": "Keskiarvo ja 1 % alhaisin"
+    },
+    "common": {
+      "all": "Kaikki",
+      "back": "Takaisin",
+      "cancel": "Peruuta",
+      "confirm": "Vahvista",
+      "continue": "Jatka",
+      "deposit": "Talletus",
+      "description": "Kuvaus",
+      "disabled": "Pois käytöstä",
+      "enabled": "Käytössä",
+      "exit": "Poistu",
+      "game_mode": "Pelitila",
+      "game_modes": "Pelitilat",
+      "high": "Korkea",
+      "loading": "Ladataan...",
+      "low": "Matala",
+      "medium": "Normaali",
+      "minimum": "Vähintään",
+      "name": "Nimi",
+      "next": "Seuraava",
+      "no": "Ei",
+      "none": "Ei mitään",
+      "off": "Pois",
+      "ok": "OK",
+      "play": "Pelaa",
+      "players": "Pelaajat",
+      "reset": "Nollaa",
+      "settings": "Asetukset",
+      "status": "Tila",
+      "title": "Otsikko",
+      "windowed": "Ikkunatila",
+      "yes": "Kyllä"
+    },
+    "controls": {
+      "actions": "Toimet",
+      "controls": "Ohjaimet",
+      "deposit_station": "Talletusasema",
+      "how_to_play": "Kuinka pelata",
+      "instructions": "Käytä hakkua ja pommeja mineraalien tuhoamiseen ja keräämiseen.\n\nLuolissa suunnistamista helpottaaksesi urakoitsijasi on antanut sinulle tarttumakoukun ja maastoskannerin – tehokkuus ennen kaikkea.\n\nPidä mineraalit turvassa tallettamalla ne kartalle sijoitettuihin kärryihin. Muilla myyrillä on lyhyet kädet, eivätkä he yllä sisälle.\n\nJos kohtaat toisen myyrän, yritä pudottaa se pommeillasi, jotta se tiputtaa mineraalinsa. Voit myös käyttää hakkua lähietäisyydeltä.\n\nPidä silmällä tehosteita. Niitä löytyy tasoista ja ne sisältävät hyödyllisiä parannuksia.\n\nEnsimmäinen myyrä, joka tallettaa tarpeeksi mineraaleja – tai jolla on eniten mineraaleja ajan lopussa – voittaa!",
+      "keyboard": "Näppäimistö",
+      "mineral_hotspot": "Mineraalihotspot",
+      "nintendo_controller": "Nintendo-ohjain",
+      "playstation_controller": "PlayStation-ohjain",
+      "scanner_icons": "Skannerin kuvakkeet",
+      "xbox_controller": "Xbox-ohjain"
+    },
+    "credits": {
+      "audio": "Audio",
+      "developers": "Kehittäjät",
+      "marketing": "Markkinointi",
+      "music": "Musiikki",
+      "special_thanks": "Erityiset kiitokset",
+      "title": "Lopputekstit"
+    },
+    "game": {
+      "bank": "Pankki",
+      "collect_minerals_to_deposit": "Kerää mineraaleja talletettavaksi.",
+      "defeat": "Häviö",
+      "depositing": "Talletetaan...",
+      "drill_rocket_launcher_picked_up": "Rakettipora!",
+      "hotspot_spawned": "Hotspot on ilmestynyt!",
+      "inventory": "Tavarat",
+      "loading": "Ladataan...",
+      "mineral_magnet_picked_up": "Mineraalimagneetti poimittu!",
+      "minerals": "Mineraalit",
+      "nuclear_bomb_picked_up": "Ydinpommi poimittu!",
+      "protocol": "Protokolla",
+      "respawning_in": "Uudelleensyntyy:",
+      "station_contested": "Talletusasemasta kiistellään!",
+      "tips": {
+        "deposit_stations": "Talletusasemia käytetään varastoimaan kaikki myyrän keräämät mineraalit!",
+        "global_warming": "Ilmaston lämpenemisen vuoksi epävakaat mineraaliesiintymät voivat räjähtää ja synnyttää tiheän mineraalikuplan!",
+        "moles_competitive": "Koska myyrät ovat luonteeltaan kilpailuhenkisiä, niiden on vaikea jakaa muiden kanssa!",
+        "moles_digging": "Myyrät voivat kaivautua jopa 18 jalkaa tunnissa!",
+        "moles_insectivores": "Myyrät ovat hyönteissyöjiä, jotka syövät päivittäin 70-100 prosenttia painostaan matoja, toukkia ja hyönteisiä!",
+        "moles_miners": "Myyristä tulee tappavia kaivostyöläisiä, kun niillä on koukku ja pari dynamiittia!",
+        "moles_mystery": "Myyrien halu mineraaleihin on aina ollut yksi maailman suurimmista mysteereistä!",
+        "moles_pets": "Vaikka myyrät ovatkin ihastuttavan näköisiä, niitä ei valitettavasti pidä pitää lemmikkeinä!",
+        "moles_stress": "Myyrät ovat stressiherkkiä eläimiä, minkä vuoksi louhintaistunnot tehdään lyhyin väliajoin!",
+        "moles_underground": "Syvällä maan alla myyrät elävät enimmäkseen vihollisensa verellä, hiellä ja kyynelillä!",
+        "power_ups": "Maan alta geodeista löytyy tehokeinoja, jotka antavat myyrille erilaisia tehoja!"
+      },
+      "victory": "Voitto",
+      "waiting_for_players": "Odotetaan pelaajia...",
+      "you_are_dead": "Olet kuollut."
+    },
+    "lobby": {
+      "add_bot": "Lisää robotti",
+      "column_game_mode": "Pelitila",
+      "column_players": "Pelaajat",
+      "column_status": "Tila",
+      "create": "Luo",
+      "creation_title": "Luo lobby",
+      "custom": "Mukautettu",
+      "default": "Oletusarvo",
+      "ffa_8p": "Ilmainen kaikille (8 pelaajaa)",
+      "filter_title": "Lobbyn suodatin",
+      "full": "Täysi",
+      "in_match": "Ottelussa",
+      "invite": "Kutsu",
+      "join": "Liity",
+      "kick": "Potkaise",
+      "list_title": "Lobbyluettelo",
+      "name_prefix": "Myyrä",
+      "open": "Avoin",
+      "players": "Pelaajat",
+      "private": "Yksityinen",
+      "ready": "Valmis",
+      "search_name": "Etsi nimi",
+      "show_custom": "Näytä mukautetut",
+      "show_open": "Näytä vain avoimet",
+      "status": "Tila",
+      "teams_2v2v2v2": "Joukkueet (2v2v2v2)",
+      "unready": "Ei valmis"
+    },
+    "main_menu": {
+      "contributers": "Lopputekstit",
+      "multiplayer": "Moninpeli",
+      "options": "Asetukset",
+      "play": "Pelaa",
+      "singleplayer": "Yksinpeli",
+      "title": "Mineraalihulluus"
+    },
+    "pause": {
+      "how_to_play": "Kuinka pelata",
+      "leave": "Poistu"
+    },
+    "play_mode": {
+      "lobby_list": {
+        "description": "Liity otteluihin tai luo otteluita mukautetuilla asetuksilla ja leiki sydämesi kyllyydestä.",
+        "title": "Lobbyluettelo"
+      },
+      "quickplay": {
+        "description": "Liity otteluun nopeasti ja pelaa ottelun oletusasetuksilla.",
+        "title": "Pikapeli"
+      },
+      "sandbox": {
+        "description": "Mene yksin hiekkalaatikkotilaan ja tutki sitä omaan tahtiisi.",
+        "title": "Hiekkalaatikkotila"
+      },
+      "title": "Pelitila"
+    },
+    "position": "Sijoitus",
+    "post_match": {
+      "scoreboard": {
+        "defeats": "Kuolemat",
+        "eliminations": "Poistot",
+        "inventory": "Tavarat",
+        "score": "Pisteet"
+      },
+      "title": "Tulostaulu"
+    },
+    "quickplay": {
+      "auto_requeue": "Automaattinen uudelleenjonotus",
+      "expected_time": "Arvioitu odotusaika:",
+      "find_match": "Etsi ottelu",
+      "game_modes": {
+        "armageddon": {
+          "description": "Joukkueet (4v4)",
+          "title": "Harmageddon"
+        },
+        "brawl": {
+          "description": "Ilmainen kaikille (4 pelaajaa)",
+          "title": "Brawl"
+        },
+        "mayhem": {
+          "description": "Ilmainen kaikille (8 pelaajaa)",
+          "title": "Mayhem"
+        },
+        "war": {
+          "description": "Joukkueet (2v2v2v2)",
+          "title": "Täydellinen sota"
+        }
+      },
+      "searching": "Etsitään...",
+      "stop_searching": "Lopeta etsiminen",
+      "time": "Aika:",
+      "title": "Pikapeli"
+    },
+    "settings": {
+      "audio": "Audio",
+      "benchmark": "Suorituskykytesti",
+      "borderless_fullscreen": "Reunaton koko näyttö",
+      "controller_sensitivity": "Säätimen herkkyys",
+      "controls": "Ohjaimet",
+      "customize_controls": "Mukauta ohjaimia",
+      "display_mode": "Näyttötila",
+      "effects_volume": "Ääniefektien voimakkuus",
+      "fullscreen": "Koko näyttö",
+      "master_volume": "Päävoimakkuus",
+      "moss_quality": "Sammaleen laatu",
+      "mouse_sensitivity": "Hiiren herkkyys",
+      "music_volume": "Musiikin äänenvoimakkuus",
+      "resolution": "Resoluutio",
+      "vibration": "Tärinä",
+      "video": "Video",
+      "windowed": "Ikkunatila"
+    },
+    "start": {
+      "connection_lost": "Yhteys katkennut",
+      "error": "Virhe",
+      "feedback_prompt": "Haluatko antaa meille palautetta?",
+      "how_to_play": "Kuinka pelata",
+      "play": "Pelaa",
+      "tutorial_prompt": "Haluaisitko pelata opetusohjelmaa?"
+    },
+    "tools": {
+      "controls": {
+        "dynamite": {
+          "detonate": "Räjäytä",
+          "detonate_desc": "Räjäyttää kaikki heitetyt pommit.",
+          "throw": "Heitä",
+          "throw_desc": "Heitä räjähtävä pommi, joka räjähtää lyhyen viiveen jälkeen."
+        },
+        "grapple": {
+          "dash": "Syöksy",
+          "dash_desc": "Suorita nopea syöksy liikkumissuuntaasi.",
+          "hook": "Tarttumiskoukku",
+          "hook_desc": "Laukaisee tarttumakoukun ja vetää sinut kiinnittyneeseen maastoon."
+        },
+        "pickaxe": {
+          "swing": "Lyönti",
+          "swing_desc": "Lähitaisteluase.",
+          "throw": "Heitä",
+          "throw_desc": "Heitä hakkua kuin bumerangia osuaksesi kaukaisiin kohteisiin."
+        }
+      },
+      "descriptions": {
+        "drill": "Alkeellisilla työkaluilla on etunsa, mutta teollisen aikakauden myötä – miksi et käyttäisi poraa? Se tarjoaa ylivoimaista kaivuvoimaa, mutta on heikko kaksintaistelussa.",
+        "dynamite": "Kaikkien räjähteiden äiti! Ensimmäinen, joka on ollut myyrän kädessä. Sen voimalla syntyi uusi ylivoimainen laji. Käytä sitä hallitsemaan kaikkia tielläsi olevia.",
+        "grapple": "Niille, joiden mielestä heidän kätensä ovat liian lyhyet. Se ei ole teidän vikanne, vaan esi-isienne. Mutta näiden kanssa sen ei tarvitse olla näin. Tartu ja vedä itsesi minne sydämesi haluaa. Ole vapaa kuin Larry!",
+        "jetpack": "Jonkun mielestä raketit olivat todella siistejä ja hän keksi kiinnittää ne itseensä. Emme ole nähneet häntä sen jälkeen, mutta hänellä oli ylimääräisiä. Hauskaa? Turvallinen? Ehkä.",
+        "magnetic": "On joitakin myyriä, jotka uskaltautuvat pois räjähteistä ja puuhastelevat myyräyhteiskunnan ulkopuolisten voimien kanssa. He kutsuvat sitä magnetismiksi, ja sen oletetaan vetävän puoleensa kaikkia mineraaleja lähietäisyydeltä. Tämä on rienausta, eikä sitä saa käyttää missään olosuhteissa.",
+        "pickaxe": "Myyrän paras ystävä. Myyrien on opeteltava käyttämään piikkiä jo pentuina, ennen kuin ne lähetetään kaivoksiin.",
+        "rocket": "Joskus tarvitset omaa tilaa, mutta et halua jäädä paitsi suosikkimyyriesi seurasta. Ammu nämä värikkäät raketit, eikä sinua unohdeta.",
+        "shovel": "Jotkut myyrät ovat yksinkertaisesti sitä mieltä, että piikki on väärä työkalu työhön, sillä loogisin työkalu kaivamiseen on tietysti lapio. Se sopii myös loistavasti myyrän lyömiseen päähän."
+      },
+      "drill": "Pora",
+      "dynamite": "Dynamiitti",
+      "grapple": "Tarttumiskoukku",
+      "jetpack": "Jetpack",
+      "magnetic": "Magneettinen",
+      "pickaxe": "Hakku",
+      "rocket": "Raketti",
+      "shovel": "Lapio",
+      "stats": {
+        "arc": "Kaari",
+        "damage": "Vaurio",
+        "detonation": "Räjähdys",
+        "explosive": "Räjähdysaltis",
+        "homing": "Ohjautuva",
+        "impact": "Vaikutus",
+        "magnetic": "Magneettinen",
+        "movement": "Liike",
+        "timer": "Ajastin",
+        "type": "Tyyppi"
+      }
+    },
+    "tutorial": {
+      "objective": {
+        "deposit_minerals": "Talleta mineraalit talletusasemalle.",
+        "mine_minerals": "Louhi mineraaleja piikillä.",
+        "pick_up_shards": "Poimi sirpaleita hajonneista mineraaleista.",
+        "switch_to_bomb": "Vaihda pommiin:",
+        "use_grappling_hook": "Käytä tarttumakoukkua:",
+        "use_scanner": "Käytä skanneria:"
+      },
+      "play_tutorial": "Toista opetusohjelma",
+      "task": {
+        "deposit_minerals": "Talleta mineraalit",
+        "mine_minerals": "Louhi mineraaleja",
+        "pick_up_shards": "Poimi sirpaleet",
+        "use_grappling_hook": "Käytä tarttumakoukkua",
+        "use_scanner": "Käytä skanneria"
+      },
+      "title": "Opetusohjelma:"
+    }
+  }
+}

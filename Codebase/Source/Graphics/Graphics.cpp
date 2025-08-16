@@ -3625,7 +3625,14 @@ void Graphics::drawPipelineStates()
 	filterRenderable(m_outlineRequests);
 	GPUProfiler::start("Outlines");
 	Profiler::start("Outlines");
-	drawOutlines();
+	static bool drawOutline = true;
+#if DEV_MODE
+	if (IO::get()->keyPressed(DirectX::Keyboard::D9))
+		drawOutline = !drawOutline;
+#endif
+	if (drawOutline)
+		drawOutlines();
+
 	Profiler::stop();
 	GPUProfiler::stop("Outlines");
 

@@ -50,7 +50,13 @@ void BotPlayer::_draw(const float4x4& matrix)
 	m_animated_character.setRenderingSpace(renderingSpace);
 
 	m_animated_character.draw();
-	m_headlamp.draw();
+	static bool drawHeadlamp = true;
+#if DEV_MODE
+	if (IO::get()->keyPressed(DirectX::Keyboard::D8))
+		drawHeadlamp = !drawHeadlamp;
+#endif
+	if (drawHeadlamp)
+		m_headlamp.draw();
 	if (isAlive()) {
 		m_meshMineralBag.draw(m_animated_character.getMatrix());
 	}

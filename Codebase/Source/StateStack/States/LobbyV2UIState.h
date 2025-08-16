@@ -6,6 +6,7 @@
 #include "ObjectRoot.h"
 #include "TextureRepository.h"
 #include "ShapeLib_Mineral.h"
+#include "GroupMatchmakingWidget.h"
 
 class PlayerUI : public UIComponent {
 public:
@@ -15,6 +16,7 @@ public:
 	std::shared_ptr<UIRectangle> checkboxRectangle;
 	std::shared_ptr<Image> checkboxIcon;
 	std::shared_ptr<Text> nameText;
+	D2D1_RECT_F nameStartRect;
 	std::shared_ptr<UIButton> addBotButton;
 	std::shared_ptr<SVGLoader> addBotButtonSymbol;
 	std::shared_ptr<UIButton> kickButton;
@@ -22,6 +24,7 @@ public:
 	std::shared_ptr<Image> loadoutDamageIcon;
 	std::shared_ptr<Image> loadoutMovementIcon;
 	std::shared_ptr<Image> loadoutMeleeIcon;
+	std::shared_ptr<SVGLoader> hostSymbol;
 	enum class State {
 		Ready,
 		Choosing,
@@ -31,6 +34,7 @@ public:
 	};
 	void setState(PlayerUI::State state);
 	void setColor(ShapeLib::Mineral::ColorType colorType);
+	void setHost(bool isHost);
 	PlayerUI(GridPosition position = GridPosition());
 };
 
@@ -62,6 +66,7 @@ private:
 	std::shared_ptr<UIButton> m_UIReadyButton;
 	std::shared_ptr<SVGLoader> m_UIReadyButtonSymbol;
 	std::shared_ptr<Text> m_UIReadyTextCountdown;
+	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 	void updateReadyButton(double dt);
 
 	struct ColorPickerShard {
@@ -171,6 +176,8 @@ private:
 		std::shared_ptr<UIRectangle> highlight;
 		Color highlightColor;
 		std::shared_ptr<Image> icon;
+		std::shared_ptr<SVGLoader> lockIcon;
+		std::shared_ptr<UIRectangle> greyout;
 	};
 	// Damage tool components
 	struct DamageToolDescription {
@@ -182,6 +189,7 @@ private:
 		std::wstring statType;
 		std::wstring statMovement;
 		std::wstring statDetonation;
+		bool isLocked = false;
 	};
 	struct DamageToolDescComponents {
 		std::shared_ptr<Text> title;
@@ -205,6 +213,7 @@ private:
 		std::wstring name;
 		std::string iconName;
 		std::wstring description;
+		bool isLocked = false;
 	};
 	struct MovementToolDescComponents {
 		std::shared_ptr<Text> title;
@@ -227,6 +236,7 @@ private:
 		int damageStat = 0; // out of 5
 		int speedStat = 0; // out of 5
 		std::string specialDescription;
+		bool isLocked = false;
 	};
 	struct MeleeToolDescComponents {
 		std::shared_ptr<Text> title;

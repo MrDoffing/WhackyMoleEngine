@@ -34,7 +34,7 @@ PauseMenu::PauseMenu()
 	m_mainGroup = std::make_shared<UIGroup>();
 	m_mainGroup->setIsRootParent(true);
 	m_mainGroup->setTranslation(screenSize / 2.f);
-	m_settingsButton = std::make_shared<Button>(GridPosition(float2(0.f, -50.f), float2(300.0f, 45.0f)), buttonTextFormat, Localization::getInstance().getWString(L"ui.pause.settings"), 10.0f);
+	m_settingsButton = std::make_shared<Button>(GridPosition(float2(0.f, -50.f), float2(300.0f, 45.0f)), buttonTextFormat, Localization::getInstance().getWString(L"ui.common.settings"), 10.0f);
 	m_mainGroup->addChild(m_settingsButton);
 	m_controlsButton = std::make_shared<Button>(GridPosition(float2(0.f, 0.f), float2(300.0f, 45.0f)), buttonTextFormat, Localization::getInstance().getWString(L"ui.pause.how_to_play"), 10.0f);
 	m_mainGroup->addChild(m_controlsButton);

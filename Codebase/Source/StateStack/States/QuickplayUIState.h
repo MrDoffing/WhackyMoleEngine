@@ -3,6 +3,7 @@
 #include "_UIWidgets.h"
 #include "NetworkUtility.h"
 #include "CommonMenuFoundation.h"
+#include "GroupMatchmakingWidget.h"
 
 class GameModeOption : public UIComponent
 {
@@ -171,6 +172,8 @@ private:
 
 	std::shared_ptr<Button> m_button_matchmake;
 	std::shared_ptr<Checkbox> m_checkbox_autoRequeue;
+
+	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
 	std::shared_ptr<UIGroup> m_searchingSection;
 	std::shared_ptr<UIGroup> m_searching_animGroup;

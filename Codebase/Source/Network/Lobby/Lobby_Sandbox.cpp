@@ -176,6 +176,9 @@ void Lobby_Sandbox::onEvent(const Event* e)
 			player.m_readyState = false;
 		// reset state
 		m_lobbyState = LobbyState::Setup;
+		
+		// Update seed for next match
+		m_lobby.m_lobbySettings.seed = rand();
 	}
 }
 

@@ -68,6 +68,20 @@ void PlayerUI::setColor(ShapeLib::Mineral::ColorType colorType) {
 		});
 }
 
+void PlayerUI::setHost(bool isHost)
+{
+	if (isHost) {
+		hostSymbol->setVisibility(true);
+		const float offset = 15.0f;
+		AbsolutePosition hostAbsPos = hostSymbol->getAbsolutePositon();
+		D2D1_RECT_F nameRect = D2D1::RectF(nameStartRect.left + hostAbsPos.m_width + offset, nameStartRect.top, nameStartRect.right - hostAbsPos.m_width - offset, nameStartRect.bottom);
+		nameText->setAbsolutePosition(nameRect);
+	} else {
+		hostSymbol->setVisibility(false);
+		nameText->setAbsolutePosition(nameStartRect);
+	}
+}
+
 PlayerUI::PlayerUI(GridPosition position) {
 	setGridPosition(position);
 	std::shared_ptr<UIGroup> cellGroup = std::make_shared<UIGroup>();
@@ -105,12 +119,20 @@ PlayerUI::PlayerUI(GridPosition position) {
 		cellGroup->addChild(node);
 		this->checkboxIcon = node;
 	}
+	{ // host symbol
+		float2 offset(40.0f, 0.0f);
+		UIRect rect = D2D1::RectF(checkboxRect.left + offset.x, checkboxRect.top + offset.y, checkboxRect.right + offset.x, checkboxRect.bottom + offset.y);
+		std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(GridPosition(rect), L"Host_Crown.svg");
+		cellGroup->addChild(node);
+		this->hostSymbol = node;
+		node->setVisibility(false);
+	}
 	{ // name
 		float2 pos(10 + 27 + 10 + 17 + 10, 0);
 		float2 size = cellSize;
-		D2D1_RECT_F rect = D2D1::RectF(cellRect.left + 60.f, cellRect.top, cellRect.right, cellRect.bottom);
+		this->nameStartRect = D2D1::RectF(cellRect.left + 60.f, cellRect.top, cellRect.right, cellRect.bottom);
 		std::shared_ptr<Text> node = std::make_shared<Text>(
-			GridPosition(rect),
+			GridPosition(nameStartRect),
 			UITextFormats::CreateFormat(UIFonts::GameUI::General, cellSize.y / 2, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 			L"NAME");
 		node->setLineBreakFormat(LineBreakFormat::Truncating);
@@ -227,10 +249,13 @@ void LobbyV2UIState::updateReadyButton(double dt)
 	m_UIReadyTextCountdown->setVisibility(lobbyCom.isCountdownActive());
 	m_UIReadyTextCountdown->setText(std::to_wstring(lobbyCom.getCountdown()));
 
-	m_UIReadyButton->updateInteraction(dt);
-	if ((m_UIReadyButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) || GP::getInstance()->gamePadPressed(GamePadButton::A)) {
-		bool isReady = !m_UIReadyButton->isPressed();
-		lobbyCom.requestReadyState(isReady);
+	if (!m_groupMatchmakingWidget->checkMouseIntersection())
+	{
+		m_UIReadyButton->updateInteraction(dt);
+		if ((m_UIReadyButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) || GP::getInstance()->gamePadPressed(GamePadButton::A)) {
+			bool isReady = !m_UIReadyButton->isPressed();
+			lobbyCom.requestReadyState(isReady);
+		}
 	}
 
 	//Set controller button visibility
@@ -245,7 +270,7 @@ void LobbyV2UIState::updateColorPicker(double dt)
 	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 	const std::vector<LobbyPlayerInfo> playerInfos = lobbyCom.getLobbyPlayers();
 
-	bool isWithinColorPicker = m_colorPickerBoundingArea->checkMouseIntersection();
+	bool isWithinColorPicker = m_colorPickerBoundingArea->checkMouseIntersection() && !m_groupMatchmakingWidget->checkMouseIntersection();
 	m_colorPickerAnim = Clamp<float>(m_colorPickerAnim + (float)dt * (isWithinColorPicker ? 1 : -1), 0, m_colorPickerAnimMax);
 	for (int i = 0; i < m_colorPickerShards.size(); i++)
 	{
@@ -339,7 +364,7 @@ void LobbyV2UIState::updateCharacterOverview(double dt)
 			m_camOrbitEnabled = false;
 	}
 
-	if (IO::mousePressed(IO::LEFT) && m_camOrbitHitbox->checkMouseIntersection()) {
+	if (IO::mousePressed(IO::LEFT) && m_camOrbitHitbox->checkMouseIntersection() && !m_groupMatchmakingWidget->checkMouseIntersection()) {
 		m_camOrbitEnabled = true;
 	}
 	if (IO::mouseReleased(IO::LEFT))
@@ -555,8 +580,11 @@ void LobbyV2UIState::updateLobbyPlayers(double dt)
 			bool isLocalPlayer = (playerInfo.m_steamId == Network::getInstance()->getSteamId());
 			if (playerInfo.m_isBot)
 				playerUI.setState(PlayerUI::State::Bot);
-			else
+			else {
 				playerUI.setState(playerInfo.m_readyState ? PlayerUI::State::Ready : PlayerUI::State::NotReady);
+				if (playerInfos[iPlayer].m_steamId == lobbyCom.getLobbyOwner())
+					playerUI.setHost(true);
+			}
 			playerUI.setColor((ShapeLib::Mineral::ColorType)playerInfo.m_playerColor);
 			if (playerUI.nameText->getText() != playerInfo.m_name)
 				playerUI.nameText->setText(playerInfo.m_name);
@@ -613,10 +641,15 @@ void LobbyV2UIState::updateLobbyPlayers(double dt)
 				firstEmpty = false;
 				playerUI.addBotButton->setVisibility(true); // first empty shall have add bot button
 				playerUI.addBotButtonSymbol->setVisibility(Controls::usingGamePad());
-				playerUI.addBotButton->updateInteraction(dt);
+				playerUI.loadoutSetGroup->setVisibility(false);
+				playerUI.setHost(false);
 
-				if (playerUI.addBotButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
-					lobbyCom.requestBot();
+				if (!m_groupMatchmakingWidget->checkMouseIntersection())
+				{
+					playerUI.addBotButton->updateInteraction(dt);
+					if (playerUI.addBotButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
+						lobbyCom.requestBot();
+					}
 				}
 			}
 			else {
@@ -653,9 +686,13 @@ void LobbyV2UIState::updateSetupTabLogic(double dt)
 	for (size_t i = 0; i < m_setupTabButtons.size(); i++)
 	{
 		const auto& button = m_setupTabButtons[i];
-		button->updateInteraction(dt);
-		if (button->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
-			setActiveSetupTab((SetupTabs)i);
+
+		if (!m_groupMatchmakingWidget->checkMouseIntersection())
+		{
+			button->updateInteraction(dt);
+			if (button->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
+				setActiveSetupTab((SetupTabs)i);
+			}
 		}
 	}
 
@@ -668,21 +705,25 @@ void LobbyV2UIState::updateSetupTabLogic(double dt)
 		setActiveSetupTab(nextTab);
 	}
 
-	// Update settings tab
-	switch (m_activeSetupTab)
+
+	if (!m_groupMatchmakingWidget->checkMouseIntersection())
 	{
-	case LobbyV2UIState::SetupTabs::Settings:
-		updateSetupTab_settings(dt);
-		break;
-	case LobbyV2UIState::SetupTabs::Damage:
-		updateSetupTab_damage(dt);
-		break;
-	case LobbyV2UIState::SetupTabs::Movement:
-		updateSetupTab_movement(dt);
-		break;
-	case LobbyV2UIState::SetupTabs::Melee:
-		updateSetupTab_melee(dt);
-		break;
+		// Update settings tab
+		switch (m_activeSetupTab)
+		{
+		case LobbyV2UIState::SetupTabs::Settings:
+			updateSetupTab_settings(dt);
+			break;
+		case LobbyV2UIState::SetupTabs::Damage:
+			updateSetupTab_damage(dt);
+			break;
+		case LobbyV2UIState::SetupTabs::Movement:
+			updateSetupTab_movement(dt);
+			break;
+		case LobbyV2UIState::SetupTabs::Melee:
+			updateSetupTab_melee(dt);
+			break;
+		}
 	}
 }
 
@@ -768,7 +809,7 @@ void LobbyV2UIState::updateSetupTab_damage(double dt)
 		const DamageToolDescription& description = m_damageToolDescriptions[i];
 		ToolListComponents& components = m_damageTools_listComponents[i];
 		bool isSelected = (damageToolSelected == i);
-		bool isHovering = components.boundingArea->checkMouseIntersection();
+		bool isHovering = components.boundingArea->checkMouseIntersection() && !description.isLocked;
 		if (isHovering) {
 			isHoveringAnyTool = true;
 			setVisibleDamageTool(i);
@@ -821,7 +862,7 @@ void LobbyV2UIState::updateSetupTab_movement(double dt)
 		const MovementToolDescription& description = m_movementToolDescriptions[i];
 		ToolListComponents& components = m_movementTools_listComponents[i];
 		bool isSelected = (movementToolSelected == i);
-		bool isHovering = components.boundingArea->checkMouseIntersection();
+		bool isHovering = components.boundingArea->checkMouseIntersection() && !description.isLocked;
 		if (isHovering) {
 			isHoveringAnyTool = true;
 			setVisibleMovementTool(i);
@@ -874,7 +915,7 @@ void LobbyV2UIState::updateSetupTab_melee(double dt)
 		const MeleeToolDescription& description = m_meleeToolDescriptions[i];
 		ToolListComponents& components = m_meleeTools_listComponents[i];
 		bool isSelected = (meleeToolSelected == i);
-		bool isHovering = components.boundingArea->checkMouseIntersection();
+		bool isHovering = components.boundingArea->checkMouseIntersection() && !description.isLocked;
 		if (isHovering) {
 			isHoveringAnyTool = true;
 			setVisibleMeleeTool(i);
@@ -1047,6 +1088,12 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 	m_backgroundTexture = TextureRepository::getInstance()->get("mine.png", false);
 
 	m_sceneRoot.load_rootScene("CharacterOverview");
+
+	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(GRID_X::X20, GRID_Y::Y1, GRID_POSITION_TYPE::BOTTOM_RIGHT);
+	if (Network::getInstance()->getLobbyManager().getType() == LobbyMatchType::Sandbox)
+	{
+		m_groupMatchmakingWidget->setVisibility(false);
+	}
 
 	// Setup tool descriptions
 	{ // Damage
@@ -1947,6 +1994,25 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								if (i < itemCount)
 									listComponents[i].icon = node;
 							}
+							{ // lock icon
+								const float padding = 7.5f;
+								const D2D1_RECT_F greyoutSize = D2D1::RectF(padding, padding, itemSize - padding, itemSize - padding);
+								std::shared_ptr<UIRectangle> greyout = std::make_shared<UIRectangle>(GridPosition(greyoutSize));
+								itemGroup->addChild(greyout);
+								greyout->setSolidFillColor(Color(0.1f, 0.1f, 0.1f, 0.6f));
+								if (i < itemCount)
+									listComponents[i].greyout = greyout;
+
+								UIRect iconRect = insetRect(itemRect, 20.f);
+								std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(GridPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center), L"Lobby_Lock.svg");
+								node->setTranslation(iconRect.center());
+								itemGroup->addChild(node);
+								if (i < itemCount)
+									listComponents[i].lockIcon = node;
+
+								greyout->setVisibility(desc.isLocked);
+								node->setVisibility(desc.isLocked);
+							}
 						}
 					}
 				}
@@ -2064,6 +2130,25 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								node->load(str2wstr(desc.iconName));
 								if (i < itemCount)
 									m_movementTools_listComponents[i].icon = node;
+							}
+							{ // lock icon
+								const float padding = 7.5f;
+								const D2D1_RECT_F greyoutSize = D2D1::RectF(padding, padding, itemSize - padding, itemSize - padding);
+								std::shared_ptr<UIRectangle> greyout = std::make_shared<UIRectangle>(GridPosition(greyoutSize));
+								itemGroup->addChild(greyout);
+								greyout->setSolidFillColor(Color(0.1f, 0.1f, 0.1f, 0.6f));
+								if (i < itemCount)
+									listComponents[i].greyout = greyout;
+
+								UIRect iconRect = insetRect(itemRect, 20.f);
+								std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(GridPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center), L"Lobby_Lock.svg");
+								node->setTranslation(iconRect.center());
+								itemGroup->addChild(node);
+								if (i < itemCount)
+									listComponents[i].lockIcon = node;
+
+								greyout->setVisibility(desc.isLocked);
+								node->setVisibility(desc.isLocked);
 							}
 						}
 					}
@@ -2253,6 +2338,25 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								if (i < itemCount)
 									m_meleeTools_listComponents[i].icon = node;
 							}
+							{ // lock icon
+								const float padding = 7.5f;
+								const D2D1_RECT_F greyoutSize = D2D1::RectF(padding, padding, itemSize - padding, itemSize - padding);
+								std::shared_ptr<UIRectangle> greyout = std::make_shared<UIRectangle>(GridPosition(greyoutSize));
+								itemGroup->addChild(greyout);
+								greyout->setSolidFillColor(Color(0.1f, 0.1f, 0.1f, 0.6f));
+								if (i < itemCount)
+									listComponents[i].greyout = greyout;
+
+								UIRect iconRect = insetRect(itemRect, 20.f);
+								std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(GridPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center), L"Lobby_Lock.svg");
+								node->setTranslation(iconRect.center());
+								itemGroup->addChild(node);
+								if (i < itemCount)
+									listComponents[i].lockIcon = node;
+
+								greyout->setVisibility(desc.isLocked);
+								node->setVisibility(desc.isLocked);
+							}
 						}
 					}
 				}
@@ -2400,6 +2504,9 @@ void LobbyV2UIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
 
+	if (m_groupMatchmakingWidget->isVisible())
+		m_groupMatchmakingWidget->update(dt);
+
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 
 	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
@@ -2487,6 +2594,8 @@ void LobbyV2UIState::drawUI()
 	m_settingsButton->render();
 
 	m_UIRoot->render();
+
+	m_groupMatchmakingWidget->render();
 
 	CommonMenuFoundation::drawUI_cursor();
 

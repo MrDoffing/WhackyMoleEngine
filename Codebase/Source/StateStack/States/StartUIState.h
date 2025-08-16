@@ -4,6 +4,7 @@
 #include "CommonMenuFoundation.h"
 #include "IpAddress.h"
 #include "ConfirmationPopup.h"
+#include "GroupMatchmakingWidget.h"
 
 // UI examples to showcase how they work
 class StartUIState : public StateItem, public CommonMenuFoundation
@@ -19,6 +20,7 @@ private:
 
 	//TEST
 	std::shared_ptr<Image> UITest;
+	//TEST
 
 	std::shared_ptr<UIGroup> m_root;
 	std::shared_ptr<UIButton> m_playButton;
@@ -36,6 +38,8 @@ private:
 
 	std::unique_ptr<ConfirmationPopup> m_feedbackPopup;
 	std::unique_ptr<ConfirmationPopup> m_tutorialPopup;
+
+	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
 	std::unique_ptr<Input> m_ipInput;
 

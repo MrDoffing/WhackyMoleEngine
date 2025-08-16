@@ -117,6 +117,7 @@ EnemyPlayer::EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 po
 
 	m_animated_character.load("Mole.fbx");
 	m_animated_character.setPlayerSpecificImplementation(true);
+	m_animated_character.setColor(m_color);
 	setUpAnimationIds();
 	m_animated_character.renderOutline(true);
 	//m_mesh_character.load("PlayerNeutral.fbx");
@@ -260,6 +261,18 @@ void EnemyPlayer::drawTools()
 	const auto& loadout = playerState->get()->getData().loadoutInfo;
 	if (m_activeTool == ActiveWeaponTool::MeleeTool)
 		ToolVisual::drawStatic(loadout.m_meleeToolType, m_animated_character, playerState->get()->getData().teamColor);
+
+	// Quick fix for not showing held bomb when active tool isn't ExplosiveTool. 
+	// Could probably be smarter and more general to work with other explosive tools as well.
+	const std::vector<std::shared_ptr<Dynamite>>* dynamites = scene->getGameObjects<Dynamite>();
+	for (size_t i = 0; i < dynamites->size(); i++)
+	{
+		std::shared_ptr<Dynamite> dynamite = dynamites->at(i);
+		if (dynamite->getOwner() == this->getClientId())
+			dynamite->setVisibility(dynamite->isIgnited() || m_activeTool == ActiveWeaponTool::ExplosiveTool);
+	}
+
+
 	ToolVisual::drawStatic(loadout.m_movementToolType, m_animated_character, playerState->get()->getData().teamColor);
 }
 
@@ -360,7 +373,13 @@ void EnemyPlayer::_update(double dt)
 	m_animated_character.setScale(m_scale);
 
 	// Headlamp
-	m_headlamp.draw();
+	static bool drawHeadlamp = true;
+#if DEV_MODE
+	if (IO::get()->keyPressed(DirectX::Keyboard::D8))
+		drawHeadlamp = !drawHeadlamp;
+#endif
+	if (drawHeadlamp)
+		m_headlamp.draw();
 
 	// Grappling Hook
 	float3 grapplingPosition = m_animated_character.getBonePosition(8);

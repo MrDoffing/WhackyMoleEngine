@@ -49,7 +49,7 @@ QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
-	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, Localization::getInstance().getWString(L"ui.quickplay.back"), 10.0f);
+	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, Localization::getInstance().getWString(L"ui.common.back"), 10.0f);
 	m_title = std::make_shared<Text>(GridPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Bottom), mainTitleTextFormat, Localization::getInstance().getWString(L"ui.quickplay.title"));
 	m_title->setTranslation(screenSize.x / 2, 200);
 
@@ -157,6 +157,7 @@ QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 		m_searching_text = shape;
 	}
 
+	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(GRID_X::X10, GRID_Y::Y1, GRID_POSITION_TYPE::BOTTOM_RIGHT);
 }
 
 void QuickplayUIState::init()
@@ -173,6 +174,7 @@ void QuickplayUIState::destruct()
 void QuickplayUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
+	m_groupMatchmakingWidget->update(dt);
 
 	LobbyManager& lobbyMan = Network::getInstance()->getLobbyManager();
 	I_Matchmaking& matchmaker = lobbyMan.getMatchmaker();
@@ -180,7 +182,7 @@ void QuickplayUIState::update(double dt)
 	// Back button
 	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
 		m_backButton->setGamepadDown(true);
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
+	if ((m_backButton->checkMouseClick() && !m_groupMatchmakingWidget->checkMouseIntersection()) || GP::getInstance()->gamePadReleased(GamePadButton::B))
 	{
 		m_backButton->setGamepadDown(false);
 		pop_one(false);
@@ -224,30 +226,30 @@ void QuickplayUIState::update(double dt)
 
 
 	m_modeOption_4ffa->updateInteraction(dt);
-	if (m_modeOption_4ffa->checkMouseClick()) {
+	if (m_modeOption_4ffa->checkMouseClick() && !m_groupMatchmakingWidget->checkMouseIntersection()) {
 		if (!m_inMatchmaking)
 			m_modeOption_4ffa->toggleLocked();
 	}
 
 	m_modeOption_8ffa->updateInteraction(dt);
-	if (m_modeOption_8ffa->checkMouseClick()) {
+	if (m_modeOption_8ffa->checkMouseClick() && !m_groupMatchmakingWidget->checkMouseIntersection()) {
 		if (!m_inMatchmaking)
 			m_modeOption_8ffa->toggleLocked();
 	}
 
 	m_modeOption_2tms->updateInteraction(dt);
-	if (m_modeOption_2tms->checkMouseClick()) {
+	if (m_modeOption_2tms->checkMouseClick() && !m_groupMatchmakingWidget->checkMouseIntersection()) {
 		if (!m_inMatchmaking)
 			m_modeOption_2tms->toggleLocked();
 	}
 
 	m_modeOption_4tms->updateInteraction(dt);
-	if (m_modeOption_4tms->checkMouseClick()) {
+	if (m_modeOption_4tms->checkMouseClick() && !m_groupMatchmakingWidget->checkMouseIntersection()) {
 		if (!m_inMatchmaking)
 			m_modeOption_4tms->toggleLocked();
 	}
 
-	if (m_button_matchmake->checkMouseClick()) {
+	if (m_button_matchmake->checkMouseClick() && !m_groupMatchmakingWidget->checkMouseIntersection()) {
 		if (matchmaker.getMatchmakingState() == MatchmakingState::Idle) {
 			const bool allGamemodesInactive = m_modeOption_4ffa->isLocked() && m_modeOption_8ffa->isLocked() && m_modeOption_2tms->isLocked() && m_modeOption_4tms->isLocked();
 			if (!allGamemodesInactive) {
@@ -292,6 +294,8 @@ void QuickplayUIState::drawUI()
 	m_backButton->render();
 
 	m_group->render();
+
+	m_groupMatchmakingWidget->render();
 
 	CommonMenuFoundation::drawUI_cursor();
 

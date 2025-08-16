@@ -9,6 +9,8 @@
 class PostMatchScoreState : public StateItem, public CommonMenuFoundation
 {
 private:
+	std::shared_ptr<ScoreboardUI> m_scoreboard;
+
 	enum class ScoreboardElements : uint8_t {
 		Name,
 		Score,
