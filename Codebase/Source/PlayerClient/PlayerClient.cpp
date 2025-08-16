@@ -81,7 +81,14 @@ void PlayerClient::_draw(const float4x4& matrix)
 	if (isAlive())
 	{
 		//m_pickaxe.draw();
-		m_headlamp.draw();
+		static bool drawHeadlamp = true;
+#if DEV_MODE
+		if (IO::get()->keyPressed(DirectX::Keyboard::D7))
+			drawHeadlamp = !drawHeadlamp;
+#endif
+		if (drawHeadlamp)
+			m_headlamp.draw();
+
 		if (m_explosionTool && isWeaponActive(ActiveWeaponTool::ExplosiveTool))
 			m_explosionTool->draw();
 		if (m_movementTool)

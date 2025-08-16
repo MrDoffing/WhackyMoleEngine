@@ -361,7 +361,13 @@ void EnemyPlayer::_update(double dt)
 	m_animated_character.setScale(m_scale);
 
 	// Headlamp
-	m_headlamp.draw();
+	static bool drawHeadlamp = true;
+#if DEV_MODE
+	if (IO::get()->keyPressed(DirectX::Keyboard::D8))
+		drawHeadlamp = !drawHeadlamp;
+#endif
+	if (drawHeadlamp)
+		m_headlamp.draw();
 
 	// Grappling Hook
 	float3 grapplingPosition = m_animated_character.getBonePosition(8);
