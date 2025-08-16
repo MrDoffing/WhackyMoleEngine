@@ -809,7 +809,7 @@ void LobbyV2UIState::updateSetupTab_damage(double dt)
 		const DamageToolDescription& description = m_damageToolDescriptions[i];
 		ToolListComponents& components = m_damageTools_listComponents[i];
 		bool isSelected = (damageToolSelected == i);
-		bool isHovering = components.boundingArea->checkMouseIntersection();
+		bool isHovering = components.boundingArea->checkMouseIntersection() && !description.isLocked;
 		if (isHovering) {
 			isHoveringAnyTool = true;
 			setVisibleDamageTool(i);
@@ -862,7 +862,7 @@ void LobbyV2UIState::updateSetupTab_movement(double dt)
 		const MovementToolDescription& description = m_movementToolDescriptions[i];
 		ToolListComponents& components = m_movementTools_listComponents[i];
 		bool isSelected = (movementToolSelected == i);
-		bool isHovering = components.boundingArea->checkMouseIntersection();
+		bool isHovering = components.boundingArea->checkMouseIntersection() && !description.isLocked;
 		if (isHovering) {
 			isHoveringAnyTool = true;
 			setVisibleMovementTool(i);
@@ -915,7 +915,7 @@ void LobbyV2UIState::updateSetupTab_melee(double dt)
 		const MeleeToolDescription& description = m_meleeToolDescriptions[i];
 		ToolListComponents& components = m_meleeTools_listComponents[i];
 		bool isSelected = (meleeToolSelected == i);
-		bool isHovering = components.boundingArea->checkMouseIntersection();
+		bool isHovering = components.boundingArea->checkMouseIntersection() && !description.isLocked;
 		if (isHovering) {
 			isHoveringAnyTool = true;
 			setVisibleMeleeTool(i);
@@ -1994,6 +1994,25 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								if (i < itemCount)
 									listComponents[i].icon = node;
 							}
+							{ // lock icon
+								const float padding = 7.5f;
+								const D2D1_RECT_F greyoutSize = D2D1::RectF(padding, padding, itemSize - padding, itemSize - padding);
+								std::shared_ptr<UIRectangle> greyout = std::make_shared<UIRectangle>(GridPosition(greyoutSize));
+								itemGroup->addChild(greyout);
+								greyout->setSolidFillColor(Color(0.1f, 0.1f, 0.1f, 0.6f));
+								if (i < itemCount)
+									listComponents[i].greyout = greyout;
+
+								UIRect iconRect = insetRect(itemRect, 20.f);
+								std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(GridPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center), L"Lobby_Lock.svg");
+								node->setTranslation(iconRect.center());
+								itemGroup->addChild(node);
+								if (i < itemCount)
+									listComponents[i].lockIcon = node;
+
+								greyout->setVisibility(desc.isLocked);
+								node->setVisibility(desc.isLocked);
+							}
 						}
 					}
 				}
@@ -2111,6 +2130,25 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								node->load(str2wstr(desc.iconName));
 								if (i < itemCount)
 									m_movementTools_listComponents[i].icon = node;
+							}
+							{ // lock icon
+								const float padding = 7.5f;
+								const D2D1_RECT_F greyoutSize = D2D1::RectF(padding, padding, itemSize - padding, itemSize - padding);
+								std::shared_ptr<UIRectangle> greyout = std::make_shared<UIRectangle>(GridPosition(greyoutSize));
+								itemGroup->addChild(greyout);
+								greyout->setSolidFillColor(Color(0.1f, 0.1f, 0.1f, 0.6f));
+								if (i < itemCount)
+									listComponents[i].greyout = greyout;
+
+								UIRect iconRect = insetRect(itemRect, 20.f);
+								std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(GridPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center), L"Lobby_Lock.svg");
+								node->setTranslation(iconRect.center());
+								itemGroup->addChild(node);
+								if (i < itemCount)
+									listComponents[i].lockIcon = node;
+
+								greyout->setVisibility(desc.isLocked);
+								node->setVisibility(desc.isLocked);
 							}
 						}
 					}
@@ -2299,6 +2337,25 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								node->load(str2wstr(desc.iconName));
 								if (i < itemCount)
 									m_meleeTools_listComponents[i].icon = node;
+							}
+							{ // lock icon
+								const float padding = 7.5f;
+								const D2D1_RECT_F greyoutSize = D2D1::RectF(padding, padding, itemSize - padding, itemSize - padding);
+								std::shared_ptr<UIRectangle> greyout = std::make_shared<UIRectangle>(GridPosition(greyoutSize));
+								itemGroup->addChild(greyout);
+								greyout->setSolidFillColor(Color(0.1f, 0.1f, 0.1f, 0.6f));
+								if (i < itemCount)
+									listComponents[i].greyout = greyout;
+
+								UIRect iconRect = insetRect(itemRect, 20.f);
+								std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(GridPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center), L"Lobby_Lock.svg");
+								node->setTranslation(iconRect.center());
+								itemGroup->addChild(node);
+								if (i < itemCount)
+									listComponents[i].lockIcon = node;
+
+								greyout->setVisibility(desc.isLocked);
+								node->setVisibility(desc.isLocked);
 							}
 						}
 					}

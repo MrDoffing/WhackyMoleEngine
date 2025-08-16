@@ -176,6 +176,8 @@ private:
 		std::shared_ptr<UIRectangle> highlight;
 		Color highlightColor;
 		std::shared_ptr<Image> icon;
+		std::shared_ptr<SVGLoader> lockIcon;
+		std::shared_ptr<UIRectangle> greyout;
 	};
 	// Damage tool components
 	struct DamageToolDescription {
@@ -187,6 +189,7 @@ private:
 		std::wstring statType;
 		std::wstring statMovement;
 		std::wstring statDetonation;
+		bool isLocked = false;
 	};
 	struct DamageToolDescComponents {
 		std::shared_ptr<Text> title;
@@ -210,6 +213,7 @@ private:
 		std::wstring name;
 		std::string iconName;
 		std::wstring description;
+		bool isLocked = false;
 	};
 	struct MovementToolDescComponents {
 		std::shared_ptr<Text> title;
@@ -232,6 +236,7 @@ private:
 		int damageStat = 0; // out of 5
 		int speedStat = 0; // out of 5
 		std::string specialDescription;
+		bool isLocked = false;
 	};
 	struct MeleeToolDescComponents {
 		std::shared_ptr<Text> title;
