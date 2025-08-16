@@ -688,6 +688,9 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 		}
 		// Reset game state
 		m_lobbyState = LobbyState::Setup;
+		
+		// Update seed for next match
+		m_lobbySettings.seed = rand();
 
 		if (isLobbyOwner()) {
 			SteamMatchmaking()->SetLobbyData(m_lobbyId, "inMatch", std::to_string(false).c_str()); // bool
