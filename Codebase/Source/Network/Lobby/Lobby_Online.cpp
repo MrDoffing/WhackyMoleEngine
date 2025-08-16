@@ -688,9 +688,13 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 		}
 		// Reset game state
 		m_lobbyState = LobbyState::Setup;
+		
+		// Update seed for next match
+		m_lobbySettings.seed = rand();
 
 		if (isLobbyOwner()) {
 			SteamMatchmaking()->SetLobbyData(m_lobbyId, "inMatch", std::to_string(false).c_str()); // bool
+			message_syncLobbySettings(m_lobbySettings);
 			// Note: Custom lobbies will return to lobby when match is over but quickplay/matchmaking will not return.
 			//		 Player's matchmaking shall not accidently join an ended game.
 			if (m_isCustom)
