@@ -703,7 +703,6 @@ void SceneManager::createCave()
 	auto playerIter = std::ranges::find(players, Network::getInstance()->getSteamId(), &LobbyPlayerInfo::m_steamId);
 	int spawnIndex = std::distance(players.begin(), playerIter);
 	// Setup cave
-	LOG_ERROR(std::to_string(lobbySettings.seed));
 	generateCave(caveScale, (int)nrOfPlayers, lobbySettings.seed, spawnIndex);
 
 	// Setup host specific objects
