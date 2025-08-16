@@ -261,6 +261,18 @@ void EnemyPlayer::drawTools()
 	const auto& loadout = playerState->get()->getData().loadoutInfo;
 	if (m_activeTool == ActiveWeaponTool::MeleeTool)
 		ToolVisual::drawStatic(loadout.m_meleeToolType, m_animated_character, playerState->get()->getData().teamColor);
+
+	// Quick fix for not showing held bomb when active tool isn't ExplosiveTool. 
+	// Could probably be smarter and more general to work with other explosive tools as well.
+	const std::vector<std::shared_ptr<Dynamite>>* dynamites = scene->getGameObjects<Dynamite>();
+	for (size_t i = 0; i < dynamites->size(); i++)
+	{
+		std::shared_ptr<Dynamite> dynamite = dynamites->at(i);
+		if (dynamite->getOwner() == this->getClientId())
+			dynamite->setVisibility(dynamite->isIgnited() || m_activeTool == ActiveWeaponTool::ExplosiveTool);
+	}
+
+
 	ToolVisual::drawStatic(loadout.m_movementToolType, m_animated_character, playerState->get()->getData().teamColor);
 }
 
