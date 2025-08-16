@@ -267,6 +267,7 @@
     "group": {
       "group": "Group",
       "toggle": "Friends/Group",
+      "no_friends_online": "No Friends Online",
       "create_group": "Create a Group",
       "leave": "Leave"
     },

@@ -25,6 +25,7 @@ private:
 	std::shared_ptr<UIButton> m_button;
 	std::shared_ptr<UIButton> m_toggleButton;
 	std::shared_ptr<ScrollableList> m_friendList;
+	std::shared_ptr<Text> m_noFriendsOnline;
 	std::shared_ptr<UIButton> m_createGroupButton;
 	std::shared_ptr<UIButton> m_leaveGroupButton;
 	std::shared_ptr<Text> m_numberOfGroupMembers;

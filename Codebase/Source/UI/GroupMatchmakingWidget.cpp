@@ -251,6 +251,18 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GRID_X gridX, GRID_Y gridY, GRID_
 	m_toggleButton->setEdgeRoundess(8.f);
 	m_toggleButton->init();
 
+	GridPosition noFriendsOnlinePosition = GridPosition(
+		groupWindowPosition.getAbsolutePosition().m_left + 10.0f,
+		togglButtonPosition.getAbsolutePosition().m_bottom + 10.0f + m_toggleButtonSize.y / 2.0f,
+		groupWindowPosition.getAbsolutePosition().m_right - 10.0f,
+		togglButtonPosition.getAbsolutePosition().m_bottom + m_toggleButtonSize.y / 2.0f + 50.0f
+	);
+	m_noFriendsOnline = std::make_shared<Text>(
+		noFriendsOnlinePosition,
+		UITextFormats::CreateFormat(UIFonts::GameUI::General, 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+		Localization::getWString(L"ui.group.no_friends_online")
+	);
+
 	GridPosition friendListPosition = GridPosition(
 		groupWindowPosition.getAbsolutePosition().m_left + 10.0f,
 		togglButtonPosition.getAbsolutePosition().m_bottom + 10.0f + m_toggleButtonSize.y / 2.0f,
@@ -340,6 +352,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GRID_X gridX, GRID_Y gridY, GRID_
 	m_windowGroup->setVisibility(false);
 
 	m_friendListGroup->addChild(m_friendList);
+	m_friendListGroup->addChild(m_noFriendsOnline);
 	m_friendListGroup->setVisibility(false);
 
 	m_groupListGroup->addChild(m_createGroupButton);
@@ -386,6 +399,10 @@ void GroupMatchmakingWidget::update(double dt)
 			}
 			m_currentTimeFriendList = 0.0f;
 			
+			if (m_friendList->getItemCount() == 0)
+				m_noFriendsOnline->setVisibility(true);
+			else
+				m_noFriendsOnline->setVisibility(false);
 		}
 		else
 		{
