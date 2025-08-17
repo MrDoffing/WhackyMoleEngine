@@ -372,6 +372,12 @@ struct LobbyBasic {
 
 		addPlayer(newBot);
 	}
+	void removeBot(std::wstring botName) {
+		auto iter = std::find_if(m_botPlayers.begin(), m_botPlayers.end(), [botName](const LobbyPlayerInfo& bot) { return bot.m_isBot && bot.m_name == botName; });
+		if (iter != m_botPlayers.end()) {
+			m_botPlayers.erase(iter);
+		}
+	}
 
 	void setupLobbyTeams() {
 		m_lobbyTeams.clear();

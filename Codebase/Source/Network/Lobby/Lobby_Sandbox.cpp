@@ -118,6 +118,16 @@ void Lobby_Sandbox::requestSettings(const LobbySettings& settings)
 	}
 }
 
+void Lobby_Sandbox::requestKickPlayer(CSteamID steamId)
+{
+	// sandbox has no other players
+}
+
+void Lobby_Sandbox::requestKickBot(std::wstring botName)
+{
+	m_lobby.removeBot(botName);
+}
+
 Lobby_Sandbox::Lobby_Sandbox()
 {
 	EventListener::attach<GameOverEvent>();

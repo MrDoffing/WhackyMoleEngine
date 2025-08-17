@@ -25,6 +25,8 @@ public:
 	virtual void requestReadyState(bool readyState) = 0;
 	virtual void requestBot() = 0;
 	virtual void requestSettings(const LobbySettings& settings) = 0;
+	virtual void requestKickPlayer(CSteamID steamId) = 0;
+	virtual void requestKickBot(std::wstring botName) = 0;
 
 	/* --------------------- */
 };

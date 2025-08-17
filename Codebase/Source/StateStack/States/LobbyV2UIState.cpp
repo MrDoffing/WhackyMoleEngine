@@ -612,16 +612,22 @@ void LobbyV2UIState::updateLobbyPlayers(double dt)
 
 			// Kick button behaviour
 			// Note: Kick behaviour not supported in LobbyManager and is temporarily hidden
-			//if (localPlayerIsLobbyOwner) // only lobby owner can kick
-			//{
-			//	playerUI.kickButton->updateInteraction(dt);
-			//	playerUI.kickButton->setVisibility(playerUI.cellBoundingArea->checkMouseIntersection() && !isLocalPlayer);
-			//	if (playerUI.kickButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
-			//		// TODO: kick player
-			//	}
-			//}
-			//else
-			//	playerUI.kickButton->setVisibility(false);
+			if (localPlayerIsLobbyOwner) // only lobby owner can kick
+			{
+				playerUI.kickButton->updateInteraction(dt);
+				playerUI.kickButton->setVisibility(playerUI.cellBoundingArea->checkMouseIntersection() && !isLocalPlayer);
+				if (playerUI.kickButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
+					// kick player
+					if (playerInfo.m_isBot) {
+						lobbyCom.requestKickBot(playerInfo.m_name);
+					}
+					else {
+						lobbyCom.requestKickPlayer(playerInfo.m_steamId);
+					}
+				}
+			}
+			else
+				playerUI.kickButton->setVisibility(false);
 
 			playerUI.addBotButton->setVisibility(false);
 			playerUI.addBotButtonSymbol->setVisibility(false);
@@ -641,6 +647,7 @@ void LobbyV2UIState::updateLobbyPlayers(double dt)
 				firstEmpty = false;
 				playerUI.addBotButton->setVisibility(true); // first empty shall have add bot button
 				playerUI.addBotButtonSymbol->setVisibility(Controls::usingGamePad());
+				playerUI.kickButton->setVisibility(false);
 				playerUI.loadoutSetGroup->setVisibility(false);
 				playerUI.setHost(false);
 

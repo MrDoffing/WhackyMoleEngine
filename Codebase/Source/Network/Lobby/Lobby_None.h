@@ -35,7 +35,9 @@ public:
 	void requestColor(TeamVariables::ColorType color) override {}
 	void requestReadyState(bool readyState) override {}
 	void requestBot() override {}
-	void requestSettings(const LobbySettings& settings) {}
+	void requestSettings(const LobbySettings& settings) override {}
+	void requestKickPlayer(CSteamID steamId) override {}
+	void requestKickBot(std::wstring botName) override {}
 
 	/* --------------------- */
 

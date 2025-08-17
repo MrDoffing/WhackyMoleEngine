@@ -574,6 +574,31 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 		}
 		break;
 	}
+	case Lobby_Online::RequestKickPlayer: {
+		const bool isSenderLobbyOwner = (sender->m_steamId == SteamMatchmaking()->GetLobbyOwner(m_lobbyId));
+		if (isSenderLobbyOwner) {
+			UINT64 uint64_steamId;
+			message >> uint64_steamId;
+			CSteamID steamId(uint64_steamId);
+			const bool isKickedPlayer = (getSteamId() == steamId);
+			if (isKickedPlayer) {
+				this->leaveLobby(); // leave lobby if kicked
+			}
+		}
+		break;
+	}
+	case Lobby_Online::RequestKickBot: {
+		if (isLobbyOwner()) {
+			std::wstring botName;
+			message >> botName;
+			auto iter = std::find_if(m_botPlayers.begin(), m_botPlayers.end(), [=](const LobbyPlayerInfo& bot) { return bot.m_isBot && bot.m_name == botName; });
+			if (iter != m_botPlayers.end()) {
+				m_botPlayers.erase(iter);
+				fixPlayerTeams(); // will fix teams and sync bots
+			}
+		}
+		break;
+	}
 	case Lobby_Online::AddBot: {
 		if (!isSender) {
 			std::wstring name;
@@ -816,6 +841,22 @@ void Lobby_Online::requestSettings(const LobbySettings& settings)
 	DataStream msg;
 	msg << ChatMessageType::RequestSettings;
 	msg << settings;
+	SteamMatchmaking()->SendLobbyChatMsg(m_lobbyId, msg.getDataPtr(), (int)msg.getDataSize());
+}
+
+void Lobby_Online::requestKickPlayer(CSteamID steamId)
+{
+	DataStream msg;
+	msg << ChatMessageType::RequestKickPlayer;
+	msg << steamId.ConvertToUint64();
+	SteamMatchmaking()->SendLobbyChatMsg(m_lobbyId, msg.getDataPtr(), (int)msg.getDataSize());
+}
+
+void Lobby_Online::requestKickBot(std::wstring botName)
+{
+	DataStream msg;
+	msg << ChatMessageType::RequestKickBot;
+	msg << botName;
 	SteamMatchmaking()->SendLobbyChatMsg(m_lobbyId, msg.getDataPtr(), (int)msg.getDataSize());
 }
 
