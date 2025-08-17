@@ -1,5 +1,6 @@
 #pragma once
 #include "_UIWidgets.h"
+#include "Network.h"
 
 class FriendInfo;
 class FriendListItem;
@@ -25,8 +26,10 @@ private:
 	std::shared_ptr<UIButton> m_button;
 	std::shared_ptr<UIButton> m_toggleButton;
 	std::shared_ptr<ScrollableList> m_friendList;
+	std::shared_ptr<Text> m_noFriendsOnline;
 	std::shared_ptr<UIButton> m_createGroupButton;
 	std::shared_ptr<UIButton> m_leaveGroupButton;
+	std::shared_ptr<Text> m_groupState;
 	std::shared_ptr<Text> m_numberOfGroupMembers;
 	std::vector<std::shared_ptr<Text>> m_groupMembers;
 	std::vector<std::shared_ptr<FriendInfo>> m_friends;
@@ -36,9 +39,10 @@ private:
 
 	void updateWidgets(double dt);
 	void getFriends();
+	std::wstring convertGroupStateToString(GroupState state);
 
 public:
-	GroupMatchmakingWidget(GRID_X gridX = GRID_X::X1, GRID_Y gridY = GRID_Y::Y1, GRID_POSITION_TYPE gridPositionType = GRID_POSITION_TYPE::BOTTOM_RIGHT);
+	GroupMatchmakingWidget(GridPosition gridPosition = GridPosition());
 
 	void update(double dt);
 	bool checkMouseIntersection() override;

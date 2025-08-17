@@ -214,12 +214,20 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 	m_feedbackPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.start.feedback_prompt"));
 	m_feedbackPopup->setTranslation(screenSize / 2.0f);
+	m_feedbackPopup->setIsRootParent(true);
 	m_feedbackPopup->setVisibility(false);
 
 	m_tutorialPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.start.tutorial_prompt"), float2(500.f, 400.f));
 	m_tutorialPopup->setTranslation(screenSize / 2.0f);
+	m_tutorialPopup->setIsRootParent(true);
 
-	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
+
+
+	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(GridPosition());
+	m_groupMatchmakingWidget->setTranslation(screenSize.x - 150.0f, screenSize.y - 50.f);
+	m_groupMatchmakingWidget->setIsRootParent();
+
+
 
 #if DEV_MODE
 	m_testingStateButton = std::make_unique<Button>(GridPosition(float2::Zero, float2(300.0f, 45.0f), HorAlign::Center, VerAlign::Bottom), buttonTextFormat, L"Testing state", 10.0f);
@@ -265,8 +273,6 @@ void StartUIState::update(double dt)
 
 	//updates animation and hover
 	updateTitleAnimation(dt);
-	m_feedbackPopup->updateButtons(dt);
-	m_tutorialPopup->updateButtons(dt);
 
 	//if (Controls::controlPressed(Controls::PAUSE))
 
@@ -445,6 +451,9 @@ void StartUIState::update(double dt)
 		Settings::setShowTutorialPrompt(false);
 		Settings::saveAllSettingsJson();
 	}
+
+	m_feedbackPopup->updateButtons(dt);
+	m_tutorialPopup->updateButtons(dt);
 }
 
 void StartUIState::draw()

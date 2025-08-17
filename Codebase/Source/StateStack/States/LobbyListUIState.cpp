@@ -799,7 +799,9 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 	//	m_groupManager->setTranslation(screenSize.x - 300, screenSize.y - 50.f);
 	//}
 
-	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(GRID_X::X10, GRID_Y::Y1, GRID_POSITION_TYPE::BOTTOM_RIGHT);
+	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(GridPosition());
+	m_groupMatchmakingWidget->setTranslation(screenSize.x - 300.f, screenSize.y - 50.f);
+	m_groupMatchmakingWidget->setIsRootParent();
 }
 
 void LobbyListUIState::init()

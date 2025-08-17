@@ -79,6 +79,8 @@
       "protocol": "Protocol",
       "respawning_in": "Respawn in:",
       "station_contested": "Deposit station contested!",
+      "disconected_title": "Disconnected from the game",
+			"disconected_message": "Server connection lost, you have been disconnected from the match.",
       "tips": {
         "deposit_stations": "Deposit stations are used to store all minerals collected by moles!",
         "global_warming": "Because of global warming, unstable mineral deposits may explode and generate a high-density bubble of minerals!",
@@ -209,7 +211,10 @@
       "windowed": "Windowed"
     },
     "start": {
-      "connection_lost": "Connection lost",
+      "connection_lost_title": "Unable to Connect to Steam",
+			"connection_lost": "Game was unable to connect to Steam, game is now offline.",
+			"steam_not_connected_title": "Steam not connected",
+			"multiplayer_ununavailable": "Multiplayer is unavailable.",
       "error": "Error",
       "feedback_prompt": "Do you want to give us feedback?",
       "how_to_play": "How to play",
@@ -271,8 +276,12 @@
     "group": {
       "group": "Group",
       "toggle": "Friends/Group",
+      "no_friends_online": "No Friends Online",
       "create_group": "Create a Group",
-      "leave": "Leave"
+      "leave": "Leave",
+      "idle": "Waiting for group host",
+      "matchmaking": "Searching for a Match...",
+      "in_match_lobby": "In a Match Lobby"
     },
     "tutorial": {
       "objective": {
