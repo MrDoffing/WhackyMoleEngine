@@ -314,6 +314,24 @@ void Lobby_Online::updateLobbyMembers()
 	// sync
 	if (isLobbyOwner()) {
 		if (addedNewPlayer) { // sync to new player
+			{ // remove bot if too many players
+				const std::vector<LobbyPlayerInfo> players = getLobbyPlayers();
+				int nrOfExceedingPlayers = (int)players.size() - GAME_MODE_INFO[(uint8_t)m_lobbySettings.gamemode].playerCapacity;
+				if (nrOfExceedingPlayers > 0) {
+					if (m_botPlayers.size() > 0) {
+						for (size_t i = 0; i < nrOfExceedingPlayers; i++)
+						{
+							if (!m_botPlayers.empty())
+								m_botPlayers.pop_back();
+							else
+								break;
+						}
+						message_syncBots();
+						fixPlayerTeams();
+					}
+				}
+			}
+
 			message_syncLobbySettings(m_lobbySettings);
 			message_syncBots();
 			message_syncTeamInfo();
@@ -701,7 +719,7 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 		}
 		// Reset game state
 		m_lobbyState = LobbyState::Setup;
-		
+
 		// Update seed for next match
 		m_lobbySettings.seed = rand();
 
