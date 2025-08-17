@@ -265,8 +265,6 @@ void StartUIState::update(double dt)
 
 	//updates animation and hover
 	updateTitleAnimation(dt);
-	m_feedbackPopup->updateButtons(dt);
-	m_tutorialPopup->updateButtons(dt);
 
 	//if (Controls::controlPressed(Controls::PAUSE))
 
@@ -445,6 +443,9 @@ void StartUIState::update(double dt)
 		Settings::setShowTutorialPrompt(false);
 		Settings::saveAllSettingsJson();
 	}
+
+	m_feedbackPopup->updateButtons(dt);
+	m_tutorialPopup->updateButtons(dt);
 }
 
 void StartUIState::draw()
