@@ -214,10 +214,12 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 	m_feedbackPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.start.feedback_prompt"));
 	m_feedbackPopup->setTranslation(screenSize / 2.0f);
+	m_feedbackPopup->setIsRootParent(true);
 	m_feedbackPopup->setVisibility(false);
 
 	m_tutorialPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.start.tutorial_prompt"), float2(500.f, 400.f));
 	m_tutorialPopup->setTranslation(screenSize / 2.0f);
+	m_tutorialPopup->setIsRootParent(true);
 
 
 
