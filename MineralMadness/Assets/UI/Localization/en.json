@@ -274,7 +274,10 @@
       "toggle": "Friends/Group",
       "no_friends_online": "No Friends Online",
       "create_group": "Create a Group",
-      "leave": "Leave"
+      "leave": "Leave",
+      "idle": "Waiting for group host",
+      "matchmaking": "Searching for a Match...",
+      "in_match_lobby": "In a Match Lobby"
     },
     "tutorial": {
       "objective": {
