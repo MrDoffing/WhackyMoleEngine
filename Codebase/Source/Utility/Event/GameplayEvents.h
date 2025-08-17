@@ -115,3 +115,8 @@ struct LobbyCountdownStartedEvent : TypedEvent<LobbyCountdownStartedEvent>
 {
 
 };
+
+struct ForceLeaveScoreboardStateEvent : TypedEvent<ForceLeaveScoreboardStateEvent>
+{
+
+};

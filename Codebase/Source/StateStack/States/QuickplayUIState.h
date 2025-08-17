@@ -172,6 +172,7 @@ private:
 
 	std::shared_ptr<Button> m_button_matchmake;
 	std::shared_ptr<Checkbox> m_checkbox_autoRequeue;
+	std::shared_ptr<Text> m_text_autoRequeue;
 
 	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
@@ -181,6 +182,11 @@ private:
 	float m_searchAnimtimer = 0;
 
 	bool m_inMatchmaking = false;
+
+	bool m_autoRequeueToggle = false;
+	bool m_autoRequeueEnabled = false;
+	float m_autoRequeueTimer = 0.f;
+	const float m_autoRequeueTimerDuration = 6.f;
 
 private:
 	float searchAnimation(float x) {

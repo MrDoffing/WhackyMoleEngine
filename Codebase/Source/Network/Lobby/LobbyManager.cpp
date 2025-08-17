@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "LobbyManager.h"
+#include "GameplayEvents.h" 
 
 #include "Lobby_None.h"
 #include "Lobby_Sandbox.h"
@@ -438,6 +439,9 @@ void LobbyManager::update(double dt)
 					LOG_MESSAGE("Following group host. Joining group host's match lobby: " + std::to_string(matchLobbyId.ConvertToUint64()));
 					const bool ignoreGroupLogic = true;
 					this->joinMatchLobby(matchLobbyId, ignoreGroupLogic);
+					// Note: in case player is idling in PostMatchScoreState, we will leave the scoreboard state and enter the match lobby.
+					ForceLeaveScoreboardStateEvent ev;
+					ev.dispatch();
 				}
 			}
 			else {
@@ -496,16 +500,6 @@ bool LobbyManager::isReadyToDisplayLobby() const
 	else {
 		return this->isConnectedToMatchLobby();
 	}
-}
-
-void LobbyManager::setAutoRequeue(bool autoRequeue)
-{
-	m_matchmakingManager.setAutoRequeue(autoRequeue);
-}
-
-bool LobbyManager::getAutoRequeue() const
-{
-	return m_matchmakingManager.getAutoRequeue();
 }
 
 void LobbyManager::setFilterSettings(const MatchmakingFilterSettings& filter)

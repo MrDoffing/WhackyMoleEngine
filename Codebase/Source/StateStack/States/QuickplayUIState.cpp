@@ -118,7 +118,7 @@ QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 		m_group->addChild(shape);
 		m_checkbox_autoRequeue = shape;
 		I_Matchmaking& matchmaker = Network::getInstance()->getLobbyManager().getMatchmaker();
-		m_checkbox_autoRequeue->setCheckedStatus(matchmaker.getAutoRequeue());
+		m_checkbox_autoRequeue->setCheckedStatus(m_autoRequeueToggle);
 	}
 	{ // auto requeue text
 		float2 pos(0, 0);
@@ -126,6 +126,14 @@ QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 		std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), descriptiveTextFormat, Localization::getInstance().getWString(L"ui.quickplay.auto_requeue"));
 		shape->setTranslation(125 + 20 + 30 + 20, 100);
 		m_group->addChild(shape);
+	}
+	{ // auto requeue timer text
+		float2 size(400, 30);
+		float2 pos(0, 220);
+		std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Center, VerAlign::Top), descriptiveTextFormat_topCenter, L"-----");
+		m_group->addChild(shape);
+		m_text_autoRequeue = shape;
+		m_text_autoRequeue->setVisibility(false);
 	}
 
 	m_searchingSection = std::make_shared<UIGroup>();
@@ -269,16 +277,29 @@ void QuickplayUIState::update(double dt)
 			matchmaker.stopMatchmaking();
 	}
 	if (m_checkbox_autoRequeue->checkIfMouseChecked()) {
-		matchmaker.setAutoRequeue(true);
+		m_autoRequeueToggle = true;
 	}
 	if (m_checkbox_autoRequeue->checkIfMouseUnchecked()) {
-		matchmaker.setAutoRequeue(false);
+		m_autoRequeueToggle = false;
 	}
 
 	m_searchAnimtimer += (float)dt;
 	float searchAnimFactor = fmod(m_searchAnimtimer, 1.f);
 	float searchAnim = searchAnimation(searchAnimation(searchAnimFactor));
 	m_searching_animGroup->setRotation(searchAnim * 360.f);
+
+	m_text_autoRequeue->setVisibility(m_autoRequeueEnabled);
+	if (m_autoRequeueEnabled) {
+		m_autoRequeueTimer += (float)dt;
+		if (m_autoRequeueTimer >= m_autoRequeueTimerDuration) {
+			m_autoRequeueTimer = 0.f;
+			m_autoRequeueEnabled = false;
+			matchmaker.startMatchmaking();
+		}
+
+		const std::wstring requeueString = L"Requeuing in " + std::to_wstring((int)ceil(m_autoRequeueTimerDuration - m_autoRequeueTimer));
+		m_text_autoRequeue->setText(requeueString);
+	}
 }
 
 void QuickplayUIState::draw()
@@ -309,6 +330,9 @@ void QuickplayUIState::play()
 
 void QuickplayUIState::pause()
 {
+	if (m_autoRequeueToggle) {
+		m_autoRequeueEnabled = true;
+	}
 }
 
 void QuickplayUIState::restart()

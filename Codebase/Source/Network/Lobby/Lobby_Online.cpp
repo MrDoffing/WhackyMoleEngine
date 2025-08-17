@@ -705,6 +705,8 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 		// Update seed for next match
 		m_lobbySettings.seed = rand();
 
+		m_enableTimeLimit = false; // disable time limit (might cause issues if kept true)
+
 		if (isLobbyOwner()) {
 			SteamMatchmaking()->SetLobbyData(m_lobbyId, "inMatch", std::to_string(false).c_str()); // bool
 			message_syncLobbySettings(m_lobbySettings);
@@ -801,7 +803,7 @@ void Lobby_Online::requestSettings(const LobbySettings& settings)
 
 Lobby_Online::Lobby_Online()
 {
-	EventListener::attach<GameOverEvent>();
+	EventListener::attach<GameCompletedEvent>();
 }
 
 void Lobby_Online::message_startCountdown()
@@ -860,7 +862,7 @@ void Lobby_Online::onEvent(const Event* e)
 		return; // only handle event if lobby is active.
 
 	EventID id = e->getID();
-	if (GameOverEvent::getEventID() == id)
+	if (GameCompletedEvent::getEventID() == id)
 	{
 		if (isLobbyOwner()) {
 			message_reset();

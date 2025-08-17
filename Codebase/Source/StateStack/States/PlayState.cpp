@@ -1014,8 +1014,11 @@ void PlayState::update(double dt)
 					lobbyManager.leaveMatchLobby();
 					return;
 				}
-				else
+				else {
 					push<PostMatchScoreState>();
+					GameCompletedEvent ev;
+					ev.dispatch();
+				}
 			}
 		}
 	}

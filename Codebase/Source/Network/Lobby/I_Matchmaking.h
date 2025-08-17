@@ -7,14 +7,12 @@ enum class MatchmakingState
 	ConnectingToLobby,
 	WaitingForPlayers,
 	WaitingForMatch,
-	AutoRequeue,
+	WaitingForMatchFinish
 };
 
 class I_Matchmaking {
 public:
 	/* Matchmaking Interface */
-	virtual void setAutoRequeue(bool autoRequeue) = 0;
-	virtual bool getAutoRequeue() const = 0;
 	virtual void setFilterSettings(const MatchmakingFilterSettings& filter) = 0;
 	virtual void startMatchmaking() = 0;
 	virtual void stopMatchmaking() = 0;

@@ -6,7 +6,7 @@
 #include "CommonMenuFoundation.h"
 #include "ScoreboardUI.h"
 
-class PostMatchScoreState : public StateItem, public CommonMenuFoundation
+class PostMatchScoreState : public StateItem, public CommonMenuFoundation, EventListener
 {
 private:
 	std::shared_ptr<ScoreboardUI> m_scoreboard;
@@ -58,6 +58,8 @@ private:
 	static int teamEntryCompareFunction(const void* a, const void* b);
 
 	Color getTeamColor(int teamIndex) const;
+
+	void onEvent(const Event* e) override;
 
 public:
 	PostMatchScoreState();

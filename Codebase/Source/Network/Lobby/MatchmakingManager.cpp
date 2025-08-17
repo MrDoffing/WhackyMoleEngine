@@ -54,18 +54,7 @@ void MatchmakingManager::reset()
 	m_state = MatchmakingState::Idle; // reset state
 	m_lobbyBlacklist.clear();
 	m_matchmakingDuration = 0.f; // reset matchmaking duration
-	m_autoRequeueTimer = 0.f;
 	m_receivedStartMatchEvent = false;
-}
-
-void MatchmakingManager::setAutoRequeue(bool autoRequeue)
-{
-	m_autoRequeueEnabled = autoRequeue;
-}
-
-bool MatchmakingManager::getAutoRequeue() const
-{
-	return m_autoRequeueEnabled;
 }
 
 void MatchmakingManager::setFilterSettings(const MatchmakingFilterSettings& filter)
@@ -246,11 +235,7 @@ void MatchmakingManager::update(double dt)
 	case MatchmakingState::WaitingForMatch: {
 		if (m_receivedStartMatchEvent) {
 			m_receivedStartMatchEvent = false;
-			reset(); // reset matchmaking (but dont leave match lobby)
-			if (m_autoRequeueEnabled) {
-				m_autoRequeueTimer = 0.f; // reset timer
-				m_state = MatchmakingState::AutoRequeue; // go to auto requeue
-			}
+			m_state = MatchmakingState::WaitingForMatchFinish;
 		}
 		else {
 			bool validLobby = lobbyMan.isConnectedToMatchLobby() && lobbyMan.getMatchLobbyStatus() == LobbyStatus::Healthy;
@@ -268,20 +253,14 @@ void MatchmakingManager::update(double dt)
 		}
 		break;
 	}
-	case MatchmakingState::AutoRequeue: {
-		m_autoRequeueTimer += (float)dt;
-		if (m_autoRequeueTimer >= m_autoRequeueWaitTime) {
-			m_autoRequeueTimer = 0.f;
-			if (m_enableDebugging)
-				LOG_MESSAGE("Matchmaking: Auto requeuing!");
-			stopMatchmaking();
-			startMatchmaking();
+	case MatchmakingState::WaitingForMatchFinish: {
+		const bool validLobby = lobbyMan.isConnectedToMatchLobby() && lobbyMan.getMatchLobbyStatus() == LobbyStatus::Healthy;
+		const bool inGame = lobbyMan.getLobby().getLobbyState() == LobbyState::InGame;
+		if (!validLobby || !inGame) {
+			lobbyMan.leaveMatchLobby();
+			reset(); // reset matchmaking
 		}
-		const float remainingTime = m_autoRequeueWaitTime - m_autoRequeueTimer;
-		const int remainingSeconds = (int)floor(remainingTime);
-		m_matchmakingFeedback = "Requeuing in " + toReadableTime(remainingSeconds);
-		break;
-	}
+	} break;
 	}
 	if (m_state != MatchmakingState::Idle) {
 		m_matchmakingDuration += (float)dt;

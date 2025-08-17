@@ -4,6 +4,7 @@
 #include "GamePadHandler.h"
 #include "AnimationObject.h"
 #include "Localization.h"
+#include "GameplayEvents.h"
 
 void PostMatchScoreState::initScoreboard(std::vector<ServerToClient::ScoreBoardEntry> entries, bool teams)
 {
@@ -290,8 +291,19 @@ Color PostMatchScoreState::getTeamColor(int teamIndex) const
 	return TeamVariables::getTeamColor(teamInfo[teamIndex].m_teamColor);
 }
 
+void PostMatchScoreState::onEvent(const Event* e)
+{
+	EventID id = e->getID();
+	if (ForceLeaveScoreboardStateEvent::getEventID() == id)
+	{
+		StateItem::pop_one(false);
+	}
+}
+
 PostMatchScoreState::PostMatchScoreState() : StateItem("PostMatchScoreState")
 {
+	EventListener::attach<ForceLeaveScoreboardStateEvent>();
+
 	m_scoreboard = std::make_shared<ScoreboardUI>(Network::getInstance()->m_scoreBoard.size());
 
 

@@ -10,7 +10,6 @@ class MatchmakingManager : EventListener
 private:
 	LobbyManager* m_lobbyManager = nullptr;
 	const bool m_enableDebugging = false;
-	bool m_autoRequeueEnabled = false;
 	LobbyListManager m_lobbyListManager;
 	MatchmakingFilterSettings m_filterSettings;
 
@@ -24,9 +23,6 @@ private:
 	const float m_lobbyTimeLimit = 30.f; // in seconds. How long until lobby auto starts match
 
 	bool m_receivedStartMatchEvent = false;
-
-	float m_autoRequeueTimer = 0.f;
-	const float m_autoRequeueWaitTime = 6.f; // in seconds
 
 	MatchmakingState m_state = MatchmakingState::Idle;
 
@@ -44,8 +40,6 @@ private:
 
 public:
 
-	void setAutoRequeue(bool autoRequeue);
-	bool getAutoRequeue() const;
 	void setFilterSettings(const MatchmakingFilterSettings& filter);
 	void startMatchmaking();
 	void stopMatchmaking();

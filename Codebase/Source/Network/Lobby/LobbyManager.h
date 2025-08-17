@@ -59,8 +59,6 @@ private:
 private:
 
 	/* I_Matchmaking Interface */
-	void setAutoRequeue(bool autoRequeue) override;
-	bool getAutoRequeue() const override;
 	void setFilterSettings(const MatchmakingFilterSettings& filter) override;
 	void startMatchmaking() override;
 	void stopMatchmaking() override;

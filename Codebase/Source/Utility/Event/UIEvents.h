@@ -78,7 +78,13 @@ struct GameTimeEvent : TypedEvent<GameTimeEvent>
 	float timeLeft = 0.0f;
 };
 
+// Triggered when player/team wins game
 struct GameOverEvent : TypedEvent<GameOverEvent>
+{
+};
+
+// Triggered after player/teams has won and post game match delay is over
+struct GameCompletedEvent : TypedEvent<GameCompletedEvent>
 {
 };
 
