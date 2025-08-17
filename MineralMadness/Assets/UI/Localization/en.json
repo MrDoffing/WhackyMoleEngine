@@ -1,5 +1,9 @@
 {
   "ui": {
+    "notifications": {
+      "title_kicked": "Kicked from lobby",
+      "msg_kicked": "The host has kicked you from the lobby"
+    },
     "bag": "Bag",
     "benchmark": {
       "run_again": "Run again",

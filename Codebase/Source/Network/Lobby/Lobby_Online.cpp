@@ -3,6 +3,7 @@
 #include "GameplayEvents.h"
 #include "Network.h"
 #include "UIEvents.h"
+#include "Localization.h"
 
 void Lobby_Online::OnLobbyCreated(LobbyCreated_t* pCallback, bool bIOFailure)
 {
@@ -583,6 +584,11 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 			const bool isKickedPlayer = (getSteamId() == steamId);
 			if (isKickedPlayer) {
 				this->leaveLobby(); // leave lobby if kicked
+				NotificationEvent ev;
+				ev.type = NotificationEvent::Info;
+				ev.title = Localization::getWString(L"ui.notifications.title_kicked");
+				ev.message = Localization::getWString(L"ui.notifications.msg_kicked");
+				ev.dispatch();
 			}
 		}
 		break;
