@@ -1089,7 +1089,9 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 
 	m_sceneRoot.load_rootScene("CharacterOverview");
 
-	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(GRID_X::X20, GRID_Y::Y1, GRID_POSITION_TYPE::BOTTOM_RIGHT);
+	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(GridPosition());
+	m_groupMatchmakingWidget->setTranslation(float2(screenSize.x - 500.f, screenSize.y - 50.f));
+	m_groupMatchmakingWidget->setIsRootParent();
 	if (Network::getInstance()->getLobbyManager().getType() == LobbyMatchType::Sandbox)
 	{
 		m_groupMatchmakingWidget->setVisibility(false);

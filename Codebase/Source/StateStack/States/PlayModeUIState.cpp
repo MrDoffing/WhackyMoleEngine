@@ -71,7 +71,9 @@ PlayModeUIState::PlayModeUIState() : StateItem("PlayModeUIState")
 	m_sandboxCard->setSkew(0, 10);
 	m_sandboxCard->setTranslation(sectionSize.x + 40, tan(10.f * (3.1415f / 180.f)) * sectionSize.x / 2);
 
-	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(GRID_X::X10, GRID_Y::Y1, GRID_POSITION_TYPE::BOTTOM_RIGHT);
+	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(GridPosition());
+	m_groupMatchmakingWidget->setTranslation(screenSize.x - 300.f, screenSize.y - 50.f);
+	m_groupMatchmakingWidget->setIsRootParent();
 
 	m_group = std::make_shared<UIGroup>();
 	m_group->setIsRootParent();

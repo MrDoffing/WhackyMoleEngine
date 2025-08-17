@@ -221,16 +221,11 @@ std::wstring GroupMatchmakingWidget::convertGroupStateToString(GroupState state)
 
 
 
-GroupMatchmakingWidget::GroupMatchmakingWidget(GRID_X gridX, GRID_Y gridY, GRID_POSITION_TYPE gridPositionType)
+GroupMatchmakingWidget::GroupMatchmakingWidget(GridPosition gridPosition)
 {
-	GridPosition gridPosition = GridPosition(
-		gridX, gridY,
-		m_buttonSize.x, m_buttonSize.y,
-		gridPositionType
-	);
+	this->setGridPosition(gridPosition);
 
-
-	m_button = std::make_shared<UIButton>(gridPosition);
+	m_button = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), m_buttonSize));
 	m_button->setText(
 		UITextFormats::CreateFormat(UIFonts::GameUI::General, 32.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 		Localization::getWString(L"ui.group.group")
@@ -241,10 +236,10 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GRID_X gridX, GRID_Y gridY, GRID_
 	m_button->init();
 
 	GridPosition groupWindowPosition = GridPosition(
-		gridPosition.getAbsolutePosition().m_right - m_groupWindowOffset.x - m_groupWindowSize.x,
-		gridPosition.getAbsolutePosition().m_top - m_groupWindowOffset.y - m_groupWindowSize.y,
-		gridPosition.getAbsolutePosition().m_right,
-		gridPosition.getAbsolutePosition().m_top - m_groupWindowOffset.y
+		m_button->getAbsolutePositon().m_right - m_groupWindowOffset.x - m_groupWindowSize.x,
+		m_button->getAbsolutePositon().m_top - m_groupWindowOffset.y - m_groupWindowSize.y,
+		m_button->getAbsolutePositon().m_right,
+		m_button->getAbsolutePositon().m_top - m_groupWindowOffset.y
 	);
 
 	m_window = std::make_shared<UIRectangle>(groupWindowPosition);

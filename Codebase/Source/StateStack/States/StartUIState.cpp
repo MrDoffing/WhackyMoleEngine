@@ -219,7 +219,13 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_tutorialPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.start.tutorial_prompt"), float2(500.f, 400.f));
 	m_tutorialPopup->setTranslation(screenSize / 2.0f);
 
-	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
+
+
+	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(GridPosition());
+	m_groupMatchmakingWidget->setTranslation(screenSize.x - 150.0f, screenSize.y - 50.f);
+	m_groupMatchmakingWidget->setIsRootParent();
+
+
 
 #if DEV_MODE
 	m_testingStateButton = std::make_unique<Button>(GridPosition(float2::Zero, float2(300.0f, 45.0f), HorAlign::Center, VerAlign::Bottom), buttonTextFormat, L"Testing state", 10.0f);
