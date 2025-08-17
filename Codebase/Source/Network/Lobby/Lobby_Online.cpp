@@ -339,6 +339,7 @@ void Lobby_Online::updateLobbyMembers()
 		}
 		if (addedNewPlayer || removedPlayer) {
 			syncLobbyMemberInfo();
+			fixPlayerTeams();
 		}
 	}
 }
