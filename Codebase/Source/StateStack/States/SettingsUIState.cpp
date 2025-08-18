@@ -275,7 +275,7 @@ void SettingsUIState::createResizeEvent(UINT width, UINT height)
 
 void SettingsUIState::updateScreenMode()
 {
-	if (m_screenModeList->getSelectedTextOption() == L"Fullscreen")
+	if (m_screenModeList->getSelectedTextOption() == Localization::getWString(L"ui.settings.fullscreen"))
 	{
 		WinModeEvent event;
 		event.width = m_windowWidth;
@@ -283,7 +283,7 @@ void SettingsUIState::updateScreenMode()
 		event.mode = ScreenMode::Screen_Fullscreen;
 		event.dispatch();
 	}
-	else if (m_screenModeList->getSelectedTextOption() == L"Borderless fullscreen")
+	else if (m_screenModeList->getSelectedTextOption() == Localization::getWString(L"ui.settings.borderless_fullscreen"))
 	{
 		RECT desktop;
 		HWND hDesktop = GetDesktopWindow();
@@ -297,7 +297,7 @@ void SettingsUIState::updateScreenMode()
 		event.mode = ScreenMode::Screen_Borderless;
 		event.dispatch();
 	}
-	else if (m_screenModeList->getSelectedTextOption() == L"Windowed")
+	else if (m_screenModeList->getSelectedTextOption() == Localization::getWString(L"ui.settings.windowed"))
 	{
 		WinModeEvent event;
 		event.width = m_windowWidth;
