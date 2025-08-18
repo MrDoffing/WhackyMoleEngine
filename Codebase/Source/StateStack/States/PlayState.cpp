@@ -760,7 +760,7 @@ void PlayState::update(double dt)
 					return; // Must exit func as will crash due to Lobby reset
 				}
 
-				if (GP::getInstance()->gamePadPressed(GamePadButton::B))
+				if (Controls::controlPressed(Controls::BACK))
 					m_inPauseMenu = false;
 			}
 		}

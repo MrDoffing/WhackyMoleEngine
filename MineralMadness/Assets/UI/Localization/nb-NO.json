@@ -23,6 +23,7 @@
       "loading": "Laster...",
       "low": "Lav",
       "medium": "Medium",
+      "minimal": "Minimal",
       "minimum": "Minimum",
       "name": "Navn",
       "next": "Neste",
@@ -91,6 +92,16 @@
       "victory": "Seier",
       "waiting_for_players": "Venter på spillere...",
       "you_are_dead": "Du er død!"
+    },
+    "group": {
+      "create_group": "Opprett en gruppe",
+      "group": "Gruppe",
+      "idle": "Venter på gruppevert",
+      "in_match_lobby": "I en kamplobby",
+      "leave": "Gå",
+      "matchmaking": "På leting etter en match ...",
+      "no_friends_online": "Ingen venner på nettet",
+      "toggle": "Venner/Gruppe"
     },
     "lobby": {
       "add_bot": "Legg til bot",
@@ -206,10 +217,13 @@
     },
     "start": {
       "connection_lost": "Forbindelsen mistet",
+      "connection_lost_title": "Kan ikke koble til Steam",
       "error": "Feil",
       "feedback_prompt": "Vil du gi oss tilbakemelding?",
       "how_to_play": "Hvordan spille",
+      "multiplayer_ununavailable": "Flerspiller er ikke tilgjengelig.",
       "play": "Spill",
+      "steam_not_connected_title": "Damp ikke tilkoblet",
       "tutorial_prompt": "Har du lyst til å spille veiledningen?"
     },
     "tools": {

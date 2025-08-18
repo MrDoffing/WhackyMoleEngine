@@ -23,6 +23,7 @@
       "loading": "로드 중...",
       "low": "낮음",
       "medium": "중간",
+      "minimal": "최소",
       "minimum": "최소",
       "name": "이름",
       "next": "다음",
@@ -91,6 +92,16 @@
       "victory": "승리",
       "waiting_for_players": "플레이어 대기 중...",
       "you_are_dead": "사망했습니다."
+    },
+    "group": {
+      "create_group": "그룹 만들기",
+      "group": "그룹",
+      "idle": "그룹 호스트 대기 중",
+      "in_match_lobby": "경기 로비에서",
+      "leave": "Leave",
+      "matchmaking": "경기 검색 중 ...",
+      "no_friends_online": "온라인 친구 없음",
+      "toggle": "친구/그룹"
     },
     "lobby": {
       "add_bot": "봇 추가",
@@ -206,10 +217,13 @@
     },
     "start": {
       "connection_lost": "연결 끊김",
+      "connection_lost_title": "Steam에 연결할 수 없습니다.",
       "error": "오류",
       "feedback_prompt": "피드백을 주고 싶으신가요?",
       "how_to_play": "플레이 방법",
+      "multiplayer_ununavailable": "멀티플레이어를 사용할 수 없습니다.",
       "play": "플레이",
+      "steam_not_connected_title": "스팀이 연결되지 않음",
       "tutorial_prompt": "튜토리얼을 플레이해 보시겠어요?"
     },
     "tools": {

@@ -126,8 +126,11 @@ void CreditsUIState::update(double dt)
 {
     CommonMenuFoundation::update(dt);
 
-    if (m_backButton->checkMouseClick())
+    if (Controls::controlDown(Controls::BACK))
+        m_backButton->setGamepadDown(true);
+    if (m_backButton->checkMouseClick() || Controls::controlReleased(Controls::BACK))
     {
+        m_backButton->setGamepadDown(false);
         StateItem::pop_one(false);
     }
 }

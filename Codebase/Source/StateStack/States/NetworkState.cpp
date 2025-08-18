@@ -124,9 +124,9 @@ void NetworkState::update(double dt)
 	updateEnemies(dt);
 	updateBombs(dt);
 
-	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
+	if (Controls::controlDown(Controls::BACK))
 		m_backButton->setGamepadDown(true);
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
+	if (m_backButton->checkMouseClick() || Controls::controlReleased(Controls::BACK))
 	{
 		m_backButton->setGamepadDown(false);
 		pop_one(false);

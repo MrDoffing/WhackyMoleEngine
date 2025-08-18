@@ -23,6 +23,7 @@
       "loading": "Φόρτωση...",
       "low": "Χαμηλό",
       "medium": "Μέτριο",
+      "minimal": "Ελάχιστο",
       "minimum": "Ελάχιστο",
       "name": "Όνομα",
       "next": "Επόμενο",
@@ -91,6 +92,16 @@
       "victory": "Νίκη",
       "waiting_for_players": "Αναμονή για παίκτες...",
       "you_are_dead": "Έχεις πεθάνει!"
+    },
+    "group": {
+      "create_group": "Δημιουργία ομάδας",
+      "group": "Ομάδα",
+      "idle": "Αναμονή για ξενιστή ομάδας",
+      "in_match_lobby": "Σε ένα λόμπι αγώνα",
+      "leave": "Αφήστε το",
+      "matchmaking": "Αναζητώντας ένα ταίρι ...",
+      "no_friends_online": "Δεν υπάρχουν φίλοι online",
+      "toggle": "Φίλοι/Ομάδα"
     },
     "lobby": {
       "add_bot": "Προσθήκη bot",
@@ -206,10 +217,13 @@
     },
     "start": {
       "connection_lost": "Χάθηκε η σύνδεση",
+      "connection_lost_title": "Αδυναμία σύνδεσης στο Steam",
       "error": "Σφάλμα",
       "feedback_prompt": "Θέλετε να μας δώσετε ανατροφοδότηση;",
       "how_to_play": "Πώς να παίξετε",
+      "multiplayer_ununavailable": "Το παιχνίδι πολλαπλών παικτών δεν είναι διαθέσιμο.",
       "play": "Παίξε",
+      "steam_not_connected_title": "Ο ατμός δεν είναι συνδεδεμένος",
       "tutorial_prompt": "Θα θέλατε να παίξετε το εκμάθηση;"
     },
     "tools": {

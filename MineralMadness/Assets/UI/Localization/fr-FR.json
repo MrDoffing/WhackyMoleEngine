@@ -23,6 +23,7 @@
       "loading": "Chargement...",
       "low": "Faible",
       "medium": "Moyen",
+      "minimal": "Minime",
       "minimum": "Minimum",
       "name": "Nom",
       "next": "Suivant",
@@ -91,6 +92,16 @@
       "victory": "Victoire",
       "waiting_for_players": "En attente de joueurs...",
       "you_are_dead": "Vous êtes mort."
+    },
+    "group": {
+      "create_group": "Créer un groupe",
+      "group": "Groupe",
+      "idle": "Attente de l'hôte du groupe",
+      "in_match_lobby": "Dans un lobby de match",
+      "leave": "Laisser",
+      "matchmaking": "Recherche d'une correspondance ...",
+      "no_friends_online": "Pas d'amis en ligne",
+      "toggle": "Amis/Groupe"
     },
     "lobby": {
       "add_bot": "Ajouter un bot",
@@ -206,10 +217,13 @@
     },
     "start": {
       "connection_lost": "Connexion perdue",
+      "connection_lost_title": "Impossible de se connecter à Steam",
       "error": "Erreur",
       "feedback_prompt": "Voulez-vous nous faire part de vos commentaires ?",
       "how_to_play": "Comment jouer",
+      "multiplayer_ununavailable": "Le mode multijoueur n'est pas disponible.",
       "play": "Jouer",
+      "steam_not_connected_title": "La vapeur n'est pas connectée",
       "tutorial_prompt": "Voulez-vous jouer au didacticiel ?"
     },
     "tools": {

@@ -74,7 +74,7 @@ void Tutorial::update(double dt)
 	m_scannerDone = m_tutorialCurrent.scannerTime >= m_tutorialObjective.scannerTime;
 
 	if (!m_miningDone)
-		m_currentObjectiveText->setText(Localization::getWString(L"ui.tutorial.objective.mine_minerals_with_pickaxe") + L" [" + Controls::getBinding(Controls::PRIMARY) + L"]");
+		m_currentObjectiveText->setText(Localization::getWString(L"ui.tutorial.objective.mine_minerals") + L" [" + Controls::getBinding(Controls::PRIMARY) + L"]");
 	else if (!m_shardsDone)
 		m_currentObjectiveText->setText(Localization::getWString(L"ui.tutorial.objective.pick_up_shards") + L"\n" + Localization::getWString(L"ui.tutorial.objective.switch_to_bomb") + L" [" + Controls::getBinding(Controls::INTERACT) + L"]");
 	else if (!m_grappleDone)

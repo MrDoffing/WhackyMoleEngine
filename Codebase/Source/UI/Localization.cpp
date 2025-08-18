@@ -13,7 +13,7 @@
 #include <filesystem>
 
 std::unordered_map<std::string, std::unordered_map<std::string, std::string>> Localization::m_translations;
-std::string Localization::m_currentLanguage = "sv";
+std::string Localization::m_currentLanguage = "en";
 
 void Localization::initialize() {
     m_languageFilePath = "Assets/UI/Localization/en.json";
@@ -108,14 +108,14 @@ std::wstring Localization::getWString(const std::wstring& key) {
             return convertToWString(transIt->second);
         }
         else {
-            ErrorLogger::logWarning("Translation not found for key: " + keyStr + " in language: " + m_currentLanguage);
+            LOG_WARNING("Translation not found for key: " + keyStr + " in language: " + m_currentLanguage);
 #ifdef _DEBUG
             logMissingKey(keyStr, m_currentLanguage);
 #endif
         }
     }
     else {
-        ErrorLogger::logWarning("Language not found: " + m_currentLanguage);
+        LOG_WARNING("Language not found: " + m_currentLanguage);
     }
     return key;
 }

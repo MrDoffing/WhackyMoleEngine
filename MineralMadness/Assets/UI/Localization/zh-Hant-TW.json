@@ -23,6 +23,7 @@
       "loading": "正在載入...",
       "low": "低",
       "medium": "中",
+      "minimal": "最低限度",
       "minimum": "最低",
       "name": "名称",
       "next": "下一步",
@@ -91,6 +92,16 @@
       "victory": "胜利",
       "waiting_for_players": "等待玩家...",
       "you_are_dead": "你已死亡！"
+    },
+    "group": {
+      "create_group": "创建小组",
+      "group": "组别",
+      "idle": "等待群组主机",
+      "in_match_lobby": "在比赛大厅",
+      "leave": "离开",
+      "matchmaking": "寻找匹配...",
+      "no_friends_online": "没有在线好友",
+      "toggle": "朋友/团体"
     },
     "lobby": {
       "add_bot": "添加机器人",
@@ -206,10 +217,13 @@
     },
     "start": {
       "connection_lost": "連線中斷",
+      "connection_lost_title": "无法连接蒸汽",
       "error": "錯誤",
       "feedback_prompt": "您想提供意見回饋嗎？",
       "how_to_play": "玩法說明",
+      "multiplayer_ununavailable": "多人游戏不可用。",
       "play": "開始",
+      "steam_not_connected_title": "蒸汽未连接",
       "tutorial_prompt": "您想遊玩教學關卡嗎？"
     },
     "tools": {

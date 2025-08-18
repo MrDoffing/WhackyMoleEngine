@@ -6,6 +6,7 @@
 #include "GPUProfiler.h"
 #include "IOHandler.h"
 #include "MagneticField.h"	// name to be decided
+#include <Localization.h>
 
 #define SMALLDEPTHSIZE 4
 
@@ -2408,19 +2409,19 @@ bool Graphics::getShadowMappingEnabled() const
 
 void Graphics::setSSAOquality(std::wstring setting)
 {
-	if (setting == L"OFF")
+	if (setting == Localization::getWString(L"ui.common.off"))
 	{
 		m_ssao.setEnabled(false);
 		m_ssao.setRadius(0.0f);
 		m_ssao.setRadius2(0.0f);
 	}
-	else if (setting == L"LOW")
+	else if (setting == Localization::getWString(L"ui.common.low"))
 	{
 		m_ssao.setEnabled(true);
 		m_ssao.setRadius(0.3f);
 		m_ssao.setRadius2(0.0f);
 	}
-	else if (setting == L"HIGH")
+	else if (setting == Localization::getWString(L"ui.common.high"))
 	{
 		m_ssao.setEnabled(true);
 		m_ssao.setRadius(0.3f);
@@ -2433,15 +2434,15 @@ std::wstring Graphics::getSSAOquality() const
 	std::wstring setting = L"";
 	if (!m_ssao.isEnabled())
 	{
-		setting = L"OFF";
+		setting = Localization::getWString(L"ui.common.off");
 	}
 	else if (m_ssao.getRadius2Setting() < 3.0)
 	{
-		setting = L"LOW";
+		setting = Localization::getWString(L"ui.common.low");
 	}
 	else
 	{
-		setting = L"HIGH";
+		setting = Localization::getWString(L"ui.common.high");
 	}
 
 	return setting;

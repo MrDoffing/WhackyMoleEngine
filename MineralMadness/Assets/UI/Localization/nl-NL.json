@@ -23,6 +23,7 @@
       "loading": "Aan het laden...",
       "low": "Laag",
       "medium": "Medium",
+      "minimal": "Minimaal",
       "minimum": "Minimaal",
       "name": "Naam",
       "next": "Volgende",
@@ -91,6 +92,16 @@
       "victory": "Overwinning",
       "waiting_for_players": "Wachten op spelers...",
       "you_are_dead": "Je bent dood!"
+    },
+    "group": {
+      "create_group": "Een groep maken",
+      "group": "Groep",
+      "idle": "Wachten op groepshost",
+      "in_match_lobby": "In een wedstrijdlobby",
+      "leave": "Verlaat",
+      "matchmaking": "Op zoek naar een match ...",
+      "no_friends_online": "Geen vrienden online",
+      "toggle": "Vrienden/Groep"
     },
     "lobby": {
       "add_bot": "Bot toevoegen",
@@ -206,10 +217,13 @@
     },
     "start": {
       "connection_lost": "Verbinding verloren",
+      "connection_lost_title": "Kan geen verbinding maken met Steam",
       "error": "Fout",
       "feedback_prompt": "Wil je ons feedback geven?",
       "how_to_play": "Hoe te spelen",
+      "multiplayer_ununavailable": "Multiplayer is niet beschikbaar.",
       "play": "Speel",
+      "steam_not_connected_title": "Stoom niet aangesloten",
       "tutorial_prompt": "Wil je de tutorial spelen?"
     },
     "tools": {

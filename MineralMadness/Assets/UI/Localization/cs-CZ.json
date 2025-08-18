@@ -23,6 +23,7 @@
       "loading": "Načítání...",
       "low": "Nízká",
       "medium": "Střední",
+      "minimal": "Minimální",
       "minimum": "Minimum",
       "name": "Název",
       "next": "Další",
@@ -91,6 +92,16 @@
       "victory": "Vítězství",
       "waiting_for_players": "Čekání na hráče...",
       "you_are_dead": "Jsi mrtev!"
+    },
+    "group": {
+      "create_group": "Vytvoření skupiny",
+      "group": "Skupina",
+      "idle": "Čekání na hostitele skupiny",
+      "in_match_lobby": "V zápasové hale",
+      "leave": "Opusťte",
+      "matchmaking": "Hledání shody ...",
+      "no_friends_online": "Žádní přátelé online",
+      "toggle": "Přátelé/skupina"
     },
     "lobby": {
       "add_bot": "Přidat bota",
@@ -206,10 +217,13 @@
     },
     "start": {
       "connection_lost": "Spojení ztraceno",
+      "connection_lost_title": "Nelze se připojit ke službě Steam",
       "error": "Chyba",
       "feedback_prompt": "Chcete nám poskytnout zpětnou vazbu?",
       "how_to_play": "Jak hrát",
+      "multiplayer_ununavailable": "Hra pro více hráčů není k dispozici.",
       "play": "Hrát",
+      "steam_not_connected_title": "Pára není připojena",
       "tutorial_prompt": "Chcete si zahrát výukový program?"
     },
     "tools": {

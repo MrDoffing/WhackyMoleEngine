@@ -23,6 +23,7 @@
       "loading": "Caricamento...",
       "low": "Basso",
       "medium": "Medio",
+      "minimal": "Minimo",
       "minimum": "Minimo",
       "name": "Nome",
       "next": "Avanti",
@@ -91,6 +92,16 @@
       "victory": "Vittoria",
       "waiting_for_players": "In attesa di giocatori...",
       "you_are_dead": "Sei morto."
+    },
+    "group": {
+      "create_group": "Creare un gruppo",
+      "group": "Gruppo",
+      "idle": "In attesa dell'host di gruppo",
+      "in_match_lobby": "In una lobby di partite",
+      "leave": "Lasciare",
+      "matchmaking": "Alla ricerca di una corrispondenza ...",
+      "no_friends_online": "Nessun amico online",
+      "toggle": "Amici/Gruppo"
     },
     "lobby": {
       "add_bot": "Aggiungi bot",
@@ -206,10 +217,13 @@
     },
     "start": {
       "connection_lost": "Connessione persa",
+      "connection_lost_title": "Impossibile connettersi a Steam",
       "error": "Errore",
       "feedback_prompt": "Volete darci un feedback?",
       "how_to_play": "Come giocare",
+      "multiplayer_ununavailable": "Il multiplayer non è disponibile.",
       "play": "Gioco",
+      "steam_not_connected_title": "Vapore non collegato",
       "tutorial_prompt": "Volete giocare con il tutorial?"
     },
     "tools": {

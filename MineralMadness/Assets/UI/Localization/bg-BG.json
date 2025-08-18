@@ -23,6 +23,7 @@
       "loading": "Зареждане...",
       "low": "Ниска",
       "medium": "Средна",
+      "minimal": "Минимален",
       "minimum": "Минимален",
       "name": "Име",
       "next": "Следващ",
@@ -91,6 +92,16 @@
       "victory": "Победа",
       "waiting_for_players": "В очакване на играчи...",
       "you_are_dead": "Мъртви сте!"
+    },
+    "group": {
+      "create_group": "Създаване на група",
+      "group": "Група",
+      "idle": "Изчакване за групов хост",
+      "in_match_lobby": "В лобито на мача",
+      "leave": "Напуснете",
+      "matchmaking": "Търсене на съвпадение ...",
+      "no_friends_online": "Няма приятели онлайн",
+      "toggle": "Приятели/група"
     },
     "lobby": {
       "add_bot": "Добавяне на бот",
@@ -206,10 +217,13 @@
     },
     "start": {
       "connection_lost": "Връзката е изгубена",
+      "connection_lost_title": "Невъзможност за свързване със Steam",
       "error": "Грешка",
       "feedback_prompt": "Искате ли да ни дадете обратна връзка?",
       "how_to_play": "Как се играе",
+      "multiplayer_ununavailable": "Мултиплейърът не е достъпен.",
       "play": "Пускане",
+      "steam_not_connected_title": "Steam не е свързан",
       "tutorial_prompt": "Искате ли да изиграете урока?"
     },
     "tools": {

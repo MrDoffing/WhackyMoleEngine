@@ -190,9 +190,9 @@ void QuickplayUIState::update(double dt)
 	I_Matchmaking& matchmaker = lobbyMan.getMatchmaker();
 
 	// Back button
-	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
+	if (Controls::controlDown(Controls::BACK))
 		m_backButton->setGamepadDown(true);
-	if ((m_backButton->checkMouseClick() && !m_groupMatchmakingWidget->checkMouseIntersection()) || GP::getInstance()->gamePadReleased(GamePadButton::B))
+	if ((m_backButton->checkMouseClick() && !m_groupMatchmakingWidget->checkMouseIntersection()) || Controls::controlReleased(Controls::BACK))
 	{
 		m_backButton->setGamepadDown(false);
 		pop_one(false);
