@@ -725,8 +725,8 @@ void PlayState::update(double dt)
 			Network::getInstance()->getLobbyManager().leaveMatchLobby(ignoreGroupLogic);
 
 			NotificationEvent ev;
-			ev.title = Localization::getWString(L"ui.game.disconected_title");
-			ev.message = Localization::getWString(L"ui.game.disconected_message");
+			ev.title = Localization::getWString(L"ui.game.disconnected_title");
+			ev.message = Localization::getWString(L"ui.game.disconnected_message");
 			ev.type = NotificationEvent::NotificationType::Error;
 			ev.dispatch();
 
