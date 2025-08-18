@@ -316,7 +316,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GridPosition gridPosition)
 		Localization::getWString(L"ui.group.leave")
 	);
 	m_leaveGroupButton->setShadowOffset(5.0f);
-	m_leaveGroupButton->setColor(UIPalette::V2::Orange, UIPalette::V2::DarkOrange, UIPalette::White);
+	m_leaveGroupButton->setColor(UIPalette::V2::Red, UIPalette::V2::DarkRed, UIPalette::White);
 	m_leaveGroupButton->setEdgeRoundess(8.f);
 	m_leaveGroupButton->init();
 
@@ -344,6 +344,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GridPosition gridPosition)
 		UITextFormats::CreateFormat(UIFonts::GameUI::General, 35.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 		L""
 	);
+	m_groupState->setColor(UIPalette::V2::Orange);
 
 	for (int i = 0; i < 8; i++)
 	{
