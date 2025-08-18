@@ -224,7 +224,7 @@ void RemapUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
 
-	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
+	if (Controls::controlDown(Controls::BACK))
 		m_backButton->setGamepadDown(true);
 
 
@@ -238,7 +238,7 @@ void RemapUIState::update(double dt)
 	}
 
 
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B) || m_leaveState)
+	if (m_backButton->checkMouseClick() || Controls::controlReleased(Controls::BACK) || m_leaveState)
 	{
 		m_backButton->setGamepadDown(false);
 		pop_one(false);

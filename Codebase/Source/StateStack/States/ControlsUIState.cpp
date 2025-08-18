@@ -133,11 +133,11 @@ void ControlsUIState::destruct()
 
 void ControlsUIState::update(double dt)
 {
-	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
+	if (Controls::controlDown(Controls::BACK))
 		m_backButton->setGamepadDown(true);
 	CommonMenuFoundation::update(dt);
 	if (m_backButton->checkMouseClick()
-		|| GP::getInstance()->gamePadReleased(GamePadButton::B))
+		|| Controls::controlReleased(Controls::BACK))
 	{
 		m_backButton->setGamepadDown(false);
 		pop_one(false);

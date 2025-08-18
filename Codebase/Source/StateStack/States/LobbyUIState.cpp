@@ -1262,9 +1262,9 @@ void LobbyUIState::update(double dt)
 
 
 	CommonMenuFoundation::update(dt);
-	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
+	if (Controls::controlDown(Controls::BACK))
 		m_backButton->setGamepadDown(true);
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
+	if (m_backButton->checkMouseClick() || Controls::controlReleased(Controls::BACK))
 	{
 		m_backButton->setGamepadDown(false);
 		// Request to leave lobby

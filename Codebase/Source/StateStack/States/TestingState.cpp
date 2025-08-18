@@ -372,8 +372,13 @@ void TestingState::update(double dt)
 		ImGui::End();
 	}
 
-	if (m_backButton->checkMouseClick())
+	if (Controls::controlDown(Controls::BACK))
+		m_backButton->setGamepadDown(true);
+	if (m_backButton->checkMouseClick() || Controls::controlReleased(Controls::BACK))
+	{
+		m_backButton->setGamepadDown(false);
 		pop_one(false);
+	}
 
 	if (m_networkButton->checkMouseClick())
 		push<NetworkState>();
