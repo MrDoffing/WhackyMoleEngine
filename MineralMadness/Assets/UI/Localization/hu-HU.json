@@ -23,6 +23,7 @@
       "loading": "Betöltés...",
       "low": "Alacsony",
       "medium": "Közepes",
+      "minimal": "Minimális",
       "minimum": "Minimum",
       "name": "Név",
       "next": "Következő",
@@ -91,6 +92,16 @@
       "victory": "Győzelem",
       "waiting_for_players": "Várakozás játékosokra...",
       "you_are_dead": "Meghaltál."
+    },
+    "group": {
+      "create_group": "Csoport létrehozása",
+      "group": "Csoport",
+      "idle": "Várakozás a csoport hostjára",
+      "in_match_lobby": "Egy mérkőzés lobbyjában",
+      "leave": "Hagyja el a  címet.",
+      "matchmaking": "Párkeresés ...",
+      "no_friends_online": "Nincsenek online barátok",
+      "toggle": "Barátok/csoport"
     },
     "lobby": {
       "add_bot": "Robot hozzáadása",
@@ -206,10 +217,13 @@
     },
     "start": {
       "connection_lost": "Kapcsolat megszakadt",
+      "connection_lost_title": "Nem tudok csatlakozni a Steamhez",
       "error": "Hiba",
       "feedback_prompt": "Szeretne visszajelzést adni nekünk?",
       "how_to_play": "Hogyan kell játszani",
+      "multiplayer_ununavailable": "A többjátékos mód nem érhető el.",
       "play": "Játszás",
+      "steam_not_connected_title": "Gőz nincs csatlakoztatva",
       "tutorial_prompt": "Szeretnéd lejátszani az oktatóanyagot?"
     },
     "tools": {

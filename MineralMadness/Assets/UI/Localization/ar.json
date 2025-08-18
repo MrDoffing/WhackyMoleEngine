@@ -23,6 +23,7 @@
       "loading": "تحميل...",
       "low": "متدني",
       "medium": "متوسط",
+      "minimal": "الحد الأدنى",
       "minimum": "الحد الأدنى",
       "name": "الاسم",
       "next": "التالي",
@@ -91,6 +92,16 @@
       "victory": "انتصار",
       "waiting_for_players": "في انتظار اللاعبين...",
       "you_are_dead": "أنت ميّت!"
+    },
+    "group": {
+      "create_group": "إنشاء مجموعة",
+      "group": "المجموعة",
+      "idle": "في انتظار مضيف المجموعة",
+      "in_match_lobby": "في ردهة المباراة",
+      "leave": "الإجازة",
+      "matchmaking": "البحث عن تطابق ...",
+      "no_friends_online": "لا يوجد أصدقاء على الإنترنت",
+      "toggle": "الأصدقاء/المجموعة"
     },
     "lobby": {
       "add_bot": "إضافة روبوت",
@@ -206,10 +217,13 @@
     },
     "start": {
       "connection_lost": "انقطع الإتصال",
+      "connection_lost_title": "تعذر الاتصال ب Steam",
       "error": "خطأ",
       "feedback_prompt": "هل تريد إبداء رأيك لنا؟",
       "how_to_play": "كيفية اللعب",
+      "multiplayer_ununavailable": "تعدد اللاعبين غير متاح.",
       "play": "لعب",
+      "steam_not_connected_title": "البخار غير متصل",
       "tutorial_prompt": "هل ترغب في تشغيل البرنامج التعليمي؟"
     },
     "tools": {

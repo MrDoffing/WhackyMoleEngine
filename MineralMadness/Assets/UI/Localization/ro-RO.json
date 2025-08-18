@@ -23,6 +23,7 @@
       "loading": "Încărcare...",
       "low": "Mic",
       "medium": "Mediu",
+      "minimal": "Minimală",
       "minimum": "Minimum",
       "name": "Nume",
       "next": "Următorul",
@@ -91,6 +92,16 @@
       "victory": "Victorie",
       "waiting_for_players": "În așteptarea jucătorilor...",
       "you_are_dead": "Ești mort!"
+    },
+    "group": {
+      "create_group": "Crearea unui grup",
+      "group": "Grup",
+      "idle": "În așteptare pentru gazda grupului",
+      "in_match_lobby": "În lobby-ul unui meci",
+      "leave": "Plecați",
+      "matchmaking": "În căutarea unei potriviri ...",
+      "no_friends_online": "Fără prieteni online",
+      "toggle": "Prieteni/Grup"
     },
     "lobby": {
       "add_bot": "Adaugă bot",
@@ -206,10 +217,13 @@
     },
     "start": {
       "connection_lost": "Conexiune pierdută",
+      "connection_lost_title": "Nu se poate conecta la Steam",
       "error": "Eroare",
       "feedback_prompt": "Doriți să ne oferiți feedback?",
       "how_to_play": "Cum să joci",
+      "multiplayer_ununavailable": "Multiplayer nu este disponibil.",
       "play": "Joc",
+      "steam_not_connected_title": "Aburul nu este conectat",
       "tutorial_prompt": "Doriți să jucați tutorialul?"
     },
     "tools": {

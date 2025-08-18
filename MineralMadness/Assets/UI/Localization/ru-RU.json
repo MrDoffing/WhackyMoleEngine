@@ -23,6 +23,7 @@
       "loading": "Загрузка...",
       "low": "Низкий",
       "medium": "Средний",
+      "minimal": "Минимум",
       "minimum": "Минимум",
       "name": "Имя",
       "next": "Далее",
@@ -91,6 +92,16 @@
       "victory": "Победа",
       "waiting_for_players": "Ожидание игроков...",
       "you_are_dead": "Вы мертвы!"
+    },
+    "group": {
+      "create_group": "Создать группу",
+      "group": "Группа",
+      "idle": "Ожидание группового хоста",
+      "in_match_lobby": "В лобби матча",
+      "leave": "Оставить",
+      "matchmaking": "Поиск пары ...",
+      "no_friends_online": "Нет друзей онлайн",
+      "toggle": "Друзья/группа"
     },
     "lobby": {
       "add_bot": "Добавить бота",
@@ -206,10 +217,13 @@
     },
     "start": {
       "connection_lost": "Соединение потеряно",
+      "connection_lost_title": "Невозможно подключиться к Steam",
       "error": "Ошибка",
       "feedback_prompt": "Хотите дать нам обратную связь?",
       "how_to_play": "Как играть",
+      "multiplayer_ununavailable": "Мультиплеер недоступен.",
       "play": "Играть",
+      "steam_not_connected_title": "Пар не подключен",
       "tutorial_prompt": "Хотите поиграть в учебник?"
     },
     "tools": {

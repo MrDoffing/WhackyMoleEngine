@@ -23,6 +23,7 @@
       "loading": "A carregar...",
       "low": "Baixo",
       "medium": "Médio",
+      "minimal": "Mínimo",
       "minimum": "Mínimo",
       "name": "Nome",
       "next": "Seguinte",
@@ -91,6 +92,16 @@
       "victory": "Vitória",
       "waiting_for_players": "À espera de jogadores...",
       "you_are_dead": "Estás morto!"
+    },
+    "group": {
+      "create_group": "Criar um grupo",
+      "group": "Grupo",
+      "idle": "À espera de um anfitrião de grupo",
+      "in_match_lobby": "Numa sala de espera de jogos",
+      "leave": "Sair",
+      "matchmaking": "À procura de um par ...",
+      "no_friends_online": "Sem amigos online",
+      "toggle": "Amigos/Grupo"
     },
     "lobby": {
       "add_bot": "Adicionar bot",
@@ -206,10 +217,13 @@
     },
     "start": {
       "connection_lost": "Perda de ligação",
+      "connection_lost_title": "Não é possível ligar ao Steam",
       "error": "Erro",
       "feedback_prompt": "Quer dar-nos a sua opinião?",
       "how_to_play": "Como jogar",
+      "multiplayer_ununavailable": "O modo multijogador não está disponível.",
       "play": "Jogar",
+      "steam_not_connected_title": "Vapor não ligado",
       "tutorial_prompt": "Gostaria de jogar o tutorial?"
     },
     "tools": {

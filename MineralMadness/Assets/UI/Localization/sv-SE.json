@@ -23,6 +23,7 @@
       "loading": "Laddar ...",
       "low": "Låg",
       "medium": "Mellan",
+      "minimal": "Minimal",
       "minimum": "Minimum",
       "name": "Namn",
       "next": "Nästa",
@@ -91,6 +92,16 @@
       "victory": "Seger",
       "waiting_for_players": "Väntar på spelare ...",
       "you_are_dead": "Du är död!"
+    },
+    "group": {
+      "create_group": "Skapa en grupp",
+      "group": "Grupp",
+      "idle": "Väntar på gruppvärd",
+      "in_match_lobby": "I en matchlobby",
+      "leave": "Lämna",
+      "matchmaking": "Söker efter en match ...",
+      "no_friends_online": "Inga vänner online",
+      "toggle": "Vänner/Grupp"
     },
     "lobby": {
       "add_bot": "Lägg till bot",
@@ -206,10 +217,13 @@
     },
     "start": {
       "connection_lost": "Anslutningen bröts",
+      "connection_lost_title": "Det går inte att ansluta till Steam",
       "error": "Fel",
       "feedback_prompt": "Vill du ge oss feedback?",
       "how_to_play": "Hur man spelar",
+      "multiplayer_ununavailable": "Multiplayer är inte tillgängligt.",
       "play": "Spela",
+      "steam_not_connected_title": "Ånga inte ansluten",
       "tutorial_prompt": "Skulle du vilja spela tutorialen?"
     },
     "tools": {

@@ -23,6 +23,7 @@
       "loading": "Ladataan...",
       "low": "Matala",
       "medium": "Normaali",
+      "minimal": "Minimaalinen",
       "minimum": "Vähintään",
       "name": "Nimi",
       "next": "Seuraava",
@@ -91,6 +92,16 @@
       "victory": "Voitto",
       "waiting_for_players": "Odotetaan pelaajia...",
       "you_are_dead": "Olet kuollut."
+    },
+    "group": {
+      "create_group": "Luo ryhmä",
+      "group": "Ryhmä",
+      "idle": "Ryhmän isäntää odotetaan",
+      "in_match_lobby": "Ottelun aulassa",
+      "leave": "Jätä",
+      "matchmaking": "Matchin etsiminen ...",
+      "no_friends_online": "Ei ystäviä verkossa",
+      "toggle": "Ystävät/ryhmä"
     },
     "lobby": {
       "add_bot": "Lisää robotti",
@@ -206,10 +217,13 @@
     },
     "start": {
       "connection_lost": "Yhteys katkennut",
+      "connection_lost_title": "Steam-yhteyden muodostaminen ei onnistu",
       "error": "Virhe",
       "feedback_prompt": "Haluatko antaa meille palautetta?",
       "how_to_play": "Kuinka pelata",
+      "multiplayer_ununavailable": "Moninpeli ei ole käytettävissä.",
       "play": "Pelaa",
+      "steam_not_connected_title": "Höyryä ei ole kytketty",
       "tutorial_prompt": "Haluaisitko pelata opetusohjelmaa?"
     },
     "tools": {

@@ -23,6 +23,7 @@
       "loading": "Ładowanie...",
       "low": "Niski",
       "medium": "Średni",
+      "minimal": "Minimalny",
       "minimum": "Minimum",
       "name": "Nazwa",
       "next": "Dalej",
@@ -91,6 +92,16 @@
       "victory": "Zwycięstwo",
       "waiting_for_players": "Czekam na graczy...",
       "you_are_dead": "Jesteś martwy!"
+    },
+    "group": {
+      "create_group": "Utwórz grupę",
+      "group": "Grupa",
+      "idle": "Oczekiwanie na hosta grupy",
+      "in_match_lobby": "W lobby meczowym",
+      "leave": "Urlop",
+      "matchmaking": "Poszukiwanie dopasowania ...",
+      "no_friends_online": "Brak znajomych online",
+      "toggle": "Przyjaciele/grupa"
     },
     "lobby": {
       "add_bot": "Dodaj bota",
@@ -206,10 +217,13 @@
     },
     "start": {
       "connection_lost": "Połączenie utracone",
+      "connection_lost_title": "Nie można połączyć się ze Steam",
       "error": "Błąd",
       "feedback_prompt": "Czy chcesz przekazać nam swoją opinię?",
       "how_to_play": "Jak grać",
+      "multiplayer_ununavailable": "Tryb wieloosobowy jest niedostępny.",
       "play": "Grać",
+      "steam_not_connected_title": "Para nie jest podłączona",
       "tutorial_prompt": "Chcesz zagrać w samouczek?"
     },
     "tools": {

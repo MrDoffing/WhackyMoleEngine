@@ -23,6 +23,7 @@
       "loading": "Lädt...",
       "low": "Niedrig",
       "medium": "Mittel",
+      "minimal": "Minimal",
       "minimum": "Minimum",
       "name": "Name",
       "next": "Weiter",
@@ -91,6 +92,16 @@
       "victory": "Sieg",
       "waiting_for_players": "Warten auf Spieler...",
       "you_are_dead": "Du bist tot."
+    },
+    "group": {
+      "create_group": "Eine Gruppe erstellen",
+      "group": "Gruppe",
+      "idle": "Warten auf Gruppenleiter",
+      "in_match_lobby": "In einer Spiel-Lobby",
+      "leave": "Verlassen Sie",
+      "matchmaking": "Auf der Suche nach einer Übereinstimmung ...",
+      "no_friends_online": "Keine Freunde online",
+      "toggle": "Freunde/Gruppe"
     },
     "lobby": {
       "add_bot": "Bot hinzufügen",
@@ -206,10 +217,13 @@
     },
     "start": {
       "connection_lost": "Verbindung verloren",
+      "connection_lost_title": "Verbindung zu Steam nicht möglich",
       "error": "Fehler",
       "feedback_prompt": "Möchten Sie uns ein Feedback geben?",
       "how_to_play": "Wie man spielt",
+      "multiplayer_ununavailable": "Multiplayer ist nicht verfügbar.",
       "play": "Spielen",
+      "steam_not_connected_title": "Dampf nicht angeschlossen",
       "tutorial_prompt": "Möchten Sie das Tutorial spielen?"
     },
     "tools": {

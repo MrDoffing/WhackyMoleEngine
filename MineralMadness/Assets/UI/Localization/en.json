@@ -23,6 +23,7 @@
       "loading": "Loading...",
       "low": "Low",
       "medium": "Medium",
+      "minimal": "Minimal",
       "minimum": "Minimum",
       "name": "Name",
       "next": "Next",
@@ -75,8 +76,6 @@
       "protocol": "Protocol",
       "respawning_in": "Respawn in:",
       "station_contested": "Deposit station contested!",
-      "disconected_title": "Disconnected from the game",
-			"disconected_message": "Server connection lost, you have been disconnected from the match.",
       "tips": {
         "deposit_stations": "Deposit stations are used to store all minerals collected by moles!",
         "global_warming": "Because of global warming, unstable mineral deposits may explode and generate a high-density bubble of minerals!",
@@ -93,6 +92,16 @@
       "victory": "Victory",
       "waiting_for_players": "Waiting for players...",
       "you_are_dead": "You are dead."
+    },
+    "group": {
+      "create_group": "Create a Group",
+      "group": "Group",
+      "idle": "Waiting for group host",
+      "in_match_lobby": "In a Match Lobby",
+      "leave": "Leave",
+      "matchmaking": "Searching for a Match ...",
+      "no_friends_online": "No Friends Online",
+      "toggle": "Friends/Group"
     },
     "lobby": {
       "add_bot": "Add bot",
@@ -207,14 +216,14 @@
       "windowed": "Windowed"
     },
     "start": {
+      "connection_lost": "Connection lost",
       "connection_lost_title": "Unable to Connect to Steam",
-			"connection_lost": "Game was unable to connect to Steam, game is now offline.",
-			"steam_not_connected_title": "Steam not connected",
-			"multiplayer_ununavailable": "Multiplayer is unavailable.",
       "error": "Error",
       "feedback_prompt": "Do you want to give us feedback?",
       "how_to_play": "How to play",
+      "multiplayer_ununavailable": "Multiplayer is unavailable.",
       "play": "Play",
+      "steam_not_connected_title": "Steam not connected",
       "tutorial_prompt": "Would you like to play the tutorial?"
     },
     "tools": {
@@ -268,16 +277,6 @@
         "timer": "Timer",
         "type": "Type"
       }
-    },
-    "group": {
-      "group": "Group",
-      "toggle": "Friends/Group",
-      "no_friends_online": "No Friends Online",
-      "create_group": "Create a Group",
-      "leave": "Leave",
-      "idle": "Waiting for group host",
-      "matchmaking": "Searching for a Match...",
-      "in_match_lobby": "In a Match Lobby"
     },
     "tutorial": {
       "objective": {

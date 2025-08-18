@@ -23,6 +23,7 @@
       "loading": "読み込み中...",
       "low": "低",
       "medium": "中",
+      "minimal": "最小限",
       "minimum": "最低限",
       "name": "名前",
       "next": "次へ",
@@ -91,6 +92,16 @@
       "victory": "勝利",
       "waiting_for_players": "プレイヤーを待っています...",
       "you_are_dead": "死亡しました。"
+    },
+    "group": {
+      "create_group": "グループの作成",
+      "group": "グループ",
+      "idle": "グループホスト待ち",
+      "in_match_lobby": "試合ロビーにて",
+      "leave": "出発",
+      "matchmaking": "マッチを探す ...",
+      "no_friends_online": "オンライン友達なし",
+      "toggle": "友人/グループ"
     },
     "lobby": {
       "add_bot": "ボットを追加",
@@ -206,10 +217,13 @@
     },
     "start": {
       "connection_lost": "接続が切断されました",
+      "connection_lost_title": "Steamに接続できない",
       "error": "エラー",
       "feedback_prompt": "ご意見をお聞かせください。",
       "how_to_play": "遊び方",
+      "multiplayer_ununavailable": "マルチプレイはできません。",
       "play": "プレイ",
+      "steam_not_connected_title": "スチームが接続されていない",
       "tutorial_prompt": "チュートリアルをプレイしますか？"
     },
     "tools": {

@@ -23,6 +23,7 @@
       "loading": "Memuat...",
       "low": "Rendah",
       "medium": "Sedang",
+      "minimal": "Minimal",
       "minimum": "Minimum",
       "name": "Nama",
       "next": "Berikutnya",
@@ -91,6 +92,16 @@
       "victory": "Kemenangan",
       "waiting_for_players": "Menunggu pemain...",
       "you_are_dead": "Kamu mati."
+    },
+    "group": {
+      "create_group": "Membuat Grup",
+      "group": "Kelompok",
+      "idle": "Menunggu tuan rumah grup",
+      "in_match_lobby": "Dalam Lobi Pertandingan",
+      "leave": "Pergi.",
+      "matchmaking": "Mencari Pasangan yang Cocok ...",
+      "no_friends_online": "Tidak Ada Teman Online",
+      "toggle": "Teman/Kelompok"
     },
     "lobby": {
       "add_bot": "Tambahkan bot",
@@ -206,10 +217,13 @@
     },
     "start": {
       "connection_lost": "Koneksi terputus",
+      "connection_lost_title": "Tidak dapat terhubung ke Steam",
       "error": "Kesalahan",
       "feedback_prompt": "Apakah Anda ingin memberikan umpan balik kepada kami?",
       "how_to_play": "Cara bermain",
+      "multiplayer_ununavailable": "Multiplayer tidak tersedia.",
       "play": "Main",
+      "steam_not_connected_title": "Uap tidak terhubung",
       "tutorial_prompt": "Apakah Anda ingin memainkan tutorialnya?"
     },
     "tools": {

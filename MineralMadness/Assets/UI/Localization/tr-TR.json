@@ -23,6 +23,7 @@
       "loading": "Yükleniyor...",
       "low": "Düşük",
       "medium": "Orta",
+      "minimal": "Minimal",
       "minimum": "Minimum",
       "name": "İsim",
       "next": "Sonraki",
@@ -91,6 +92,16 @@
       "victory": "Zafer",
       "waiting_for_players": "Oyuncuları bekliyorum...",
       "you_are_dead": "Öldün!"
+    },
+    "group": {
+      "create_group": "Grup Oluşturma",
+      "group": "Grup",
+      "idle": "Grup ev sahibi bekleniyor",
+      "in_match_lobby": "Bir Maç Lobisinde",
+      "leave": "Ayrılın",
+      "matchmaking": "Eşleşme Arayışı ...",
+      "no_friends_online": "Çevrimiçi Arkadaş Yok",
+      "toggle": "Arkadaşlar/Grup"
     },
     "lobby": {
       "add_bot": "Bot ekle",
@@ -206,10 +217,13 @@
     },
     "start": {
       "connection_lost": "Bağlantı kesildi",
+      "connection_lost_title": "Steam'e Bağlanılamıyor",
       "error": "Hata",
       "feedback_prompt": "Bize geri bildirimde bulunmak ister misiniz?",
       "how_to_play": "Nasıl oynanır",
+      "multiplayer_ununavailable": "Çoklu oyuncu kullanılamıyor.",
       "play": "Oyun",
+      "steam_not_connected_title": "Buhar bağlı değil",
       "tutorial_prompt": "Öğreticiyi oynamak ister misiniz?"
     },
     "tools": {
