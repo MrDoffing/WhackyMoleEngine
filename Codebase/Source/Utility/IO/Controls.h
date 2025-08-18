@@ -96,7 +96,7 @@ private:
 	std::wstring m_nintendoButtons[16] = { L"B", L"A", L"Y", L"X", L"D-left", L"D-right", L"D-up", L"D-down", L"L", L"R", L"ZL", L"ZR", L"LS", L"RS", L"Plus", L"Minus" };
 
 	// List of all mouse buttons
-	std::wstring m_mouseButtons[5] = { L"LMB", L"MMB", L"RMB", L"Side 1", L"Side 2" };
+	std::wstring m_mouseButtons[5] = { L"LMB", L"MMB", L"RMB", L"Side-1", L"Side-2" };
 
 	// List of all keyboard keys
 	std::wstring m_keyboardKeys[255] = {

@@ -196,6 +196,12 @@ keyInfo keyIcon::findMouseIcon(keyInfo& key, std::wstring binding)
 	if (binding == L"NA") {
 		key = setErrorIcon(key);
 	}
+	else if (binding == L"Side-1" || binding == L"Side-2") {
+		key.normalFilepath = L"Mouse_" + binding + L"_Normal.svg";
+		key.pressedFilepath = L"Mouse_" + binding + L"_Pressed.svg";
+		key.normalSize = float2(75.0f, 110.0f);
+		key.pressedSize = key.normalSize;
+	}
 	else
 	{
 		key.normalFilepath = L"Mouse_" + binding + L"_Normal.svg";
