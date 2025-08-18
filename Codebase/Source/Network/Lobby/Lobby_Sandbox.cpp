@@ -45,6 +45,9 @@ void Lobby_Sandbox::update(double dt)
 		if (m_lobby.isPlayersReady()) {
 			m_countdownTimer -= (float)dt;
 			if (m_countdownTimer <= 0.f) {
+				// Update seed for next match
+				srand((unsigned int)time(NULL));
+				m_lobby.m_lobbySettings.seed = rand();
 				startMatch();
 			}
 		}
@@ -176,9 +179,6 @@ void Lobby_Sandbox::onEvent(const Event* e)
 			player.m_readyState = false;
 		// reset state
 		m_lobbyState = LobbyState::Setup;
-		
-		// Update seed for next match
-		m_lobby.m_lobbySettings.seed = rand();
 	}
 }
 
