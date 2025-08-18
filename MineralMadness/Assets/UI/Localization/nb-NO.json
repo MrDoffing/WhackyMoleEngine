@@ -66,6 +66,8 @@
       "collect_minerals_to_deposit": "Samle mineraler til innskudd.",
       "defeat": "Nederlag",
       "depositing": "Setter inn...",
+      "disconnected_message": "Serverforbindelsen er brutt, du har blitt koblet fra kampen.",
+      "disconnected_title": "Frakoblet fra spillet.",
       "drill_rocket_launcher_picked_up": "Rakettbor!",
       "hotspot_spawned": "En hotspot har dukket opp!",
       "inventory": "Inventar",
@@ -139,6 +141,10 @@
       "play": "Spill",
       "singleplayer": "Enspiller",
       "title": "Mineralsk galskap"
+    },
+    "notifications": {
+      "msg_kicked": "Verten har sparket deg ut av lobbyen.",
+      "title_kicked": "Sparket ut av lobbyen"
     },
     "pause": {
       "how_to_play": "Hvordan spille",

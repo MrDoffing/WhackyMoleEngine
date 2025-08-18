@@ -66,6 +66,8 @@
       "collect_minerals_to_deposit": "Събирайте минерали, за да ги депонирате.",
       "defeat": "Поражение",
       "depositing": "Депозиране...",
+      "disconnected_message": "Връзката със сървъра е изгубена, прекъснато е участието ви в мача.",
+      "disconnected_title": "Прекъснахте връзката с играта.",
       "drill_rocket_launcher_picked_up": "Ракетна бормашина!",
       "hotspot_spawned": "Създадена е гореща точка!",
       "inventory": "Инвентар",
@@ -139,6 +141,10 @@
       "play": "Пускане",
       "singleplayer": "Самостоятелна игра",
       "title": "Минерална лудост"
+    },
+    "notifications": {
+      "msg_kicked": "Домакинът ви е изгонил от фоайето.",
+      "title_kicked": "Изхвърлен от фоайето"
     },
     "pause": {
       "how_to_play": "Как се играе",

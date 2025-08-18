@@ -66,6 +66,8 @@
       "collect_minerals_to_deposit": "Kerää mineraaleja talletettavaksi.",
       "defeat": "Häviö",
       "depositing": "Talletetaan...",
+      "disconnected_message": "Palvelinyhteys katkaistiin, sinut on erotettu ottelusta.",
+      "disconnected_title": "Yhteys peliin katkaistiin.",
       "drill_rocket_launcher_picked_up": "Rakettipora!",
       "hotspot_spawned": "Hotspot on ilmestynyt!",
       "inventory": "Tavarat",
@@ -139,6 +141,10 @@
       "play": "Pelaa",
       "singleplayer": "Yksinpeli",
       "title": "Mineraalihulluus"
+    },
+    "notifications": {
+      "msg_kicked": "Isäntä on potkaissut sinut ulos aulasta.",
+      "title_kicked": "Potkittiin ulos aulasta"
     },
     "pause": {
       "how_to_play": "Kuinka pelata",

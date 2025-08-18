@@ -190,7 +190,7 @@ public:
 		const int height = 30;
 		const int buttonPadding = 5;
 		optionBackground = std::make_shared<PlainSquare>(GridPosition(float2(0, 0), float2(width, height)));
-		optionText = std::make_shared<Text>(GridPosition(float2(0, 0), float2(width, height)), optionsTextFormat, Localization::getWString(L"ui.lobby.none"));
+		optionText = std::make_shared<Text>(GridPosition(float2(0, 0), float2(width, height)), optionsTextFormat, Localization::getWString(L"ui.common.none"));
 		optionTitle = std::make_shared<Text>(GridPosition(float2(0, -25), float2(width, height)), titleFormat, Localization::getWString(L"ui.lobby.title"));
 		leftButton = std::make_shared<Button>(GridPosition(float2(-width / 2 - 20, 0), float2(flipButtonSize.x + buttonPadding, flipButtonSize.y + buttonPadding)), buttonFormat, L"�");
 		rightButton = std::make_shared<Button>(GridPosition(float2(width / 2 + 20, 0), float2(flipButtonSize.x + buttonPadding, flipButtonSize.y + buttonPadding)), buttonFormat, L"�");
@@ -695,7 +695,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 
 	//Flip through options
 
-	m_dropDownTypeOptions[MineralDensity][0] = Localization::getWString(L"ui.lobby.none");
+	m_dropDownTypeOptions[MineralDensity][0] = Localization::getWString(L"ui.common.none");
 	m_dropDownTypeOptions[MineralDensity][1] = Localization::getWString(L"ui.lobby.low");
 	m_dropDownTypeOptions[MineralDensity][2] = Localization::getWString(L"ui.lobby.medium");
 	m_dropDownTypeOptions[MineralDensity][3] = Localization::getWString(L"ui.lobby.high");
@@ -707,13 +707,13 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_dropDownTypeOptions[MapSize][3] = Localization::getWString(L"ui.lobby.large");
 	m_dropDownTypeOptions[MapSize][4] = Localization::getWString(L"ui.lobby.too_big");
 
-	m_dropDownTypeOptions[HotSpotFreq][0] = Localization::getWString(L"ui.lobby.none");
+	m_dropDownTypeOptions[HotSpotFreq][0] = Localization::getWString(L"ui.common.none");
 	m_dropDownTypeOptions[HotSpotFreq][1] = Localization::getWString(L"ui.lobby.low");
 	m_dropDownTypeOptions[HotSpotFreq][2] = Localization::getWString(L"ui.lobby.medium");
 	m_dropDownTypeOptions[HotSpotFreq][3] = Localization::getWString(L"ui.lobby.high");
 	m_dropDownTypeOptions[HotSpotFreq][4] = Localization::getWString(L"ui.lobby.too_high");
 
-	m_dropDownTypeOptions[PowerUpFreq][0] = Localization::getWString(L"ui.lobby.none");
+	m_dropDownTypeOptions[PowerUpFreq][0] = Localization::getWString(L"ui.common.none");
 	m_dropDownTypeOptions[PowerUpFreq][1] = Localization::getWString(L"ui.lobby.low");
 	m_dropDownTypeOptions[PowerUpFreq][2] = Localization::getWString(L"ui.lobby.medium");
 	m_dropDownTypeOptions[PowerUpFreq][3] = Localization::getWString(L"ui.lobby.high");
@@ -941,7 +941,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		{ // tab button
 			float2 size(160, 30 + 20);
 			float2 pos(sectionSize.x, 105);
-			std::shared_ptr<Button> shape = std::make_shared<Button>(GridPosition(float2(), size, HorAlign::Left, VerAlign::Center), m_buttonFormat, Localization::getWString(L"ui.lobby.settings"));
+			std::shared_ptr<Button> shape = std::make_shared<Button>(GridPosition(float2(), size, HorAlign::Left, VerAlign::Center), m_buttonFormat, Localization::getWString(L"ui.common.settings"));
 			shape->setTranslation(pos);
 			shape->setButtonColor(UIPalette::Purple, UIPalette::Purple, UIPalette::Purple);
 			shape->setButtonOutlineColor(UIPalette::White, UIPalette::White, UIPalette::CarrotOrange);

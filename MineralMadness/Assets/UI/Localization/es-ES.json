@@ -66,6 +66,8 @@
       "collect_minerals_to_deposit": "Recoge minerales para depositarlos.",
       "defeat": "Derrota",
       "depositing": "Depositando...",
+      "disconnected_message": "Se ha perdido la conexión con el servidor, has sido desconectado de la partida.",
+      "disconnected_title": "Desconectado del juego.",
       "drill_rocket_launcher_picked_up": "¡Taladro cohete!",
       "hotspot_spawned": "¡Ha aparecido un hotspot!",
       "inventory": "Inventario",
@@ -139,6 +141,10 @@
       "play": "Jugar",
       "singleplayer": "Un jugador",
       "title": "Locura por los minerales"
+    },
+    "notifications": {
+      "msg_kicked": "El anfitrión te ha echado del vestíbulo.",
+      "title_kicked": "Expulsado del vestíbulo"
     },
     "pause": {
       "how_to_play": "Cómo jugar",

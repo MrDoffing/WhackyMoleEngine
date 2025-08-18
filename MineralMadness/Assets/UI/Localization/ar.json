@@ -66,6 +66,8 @@
       "collect_minerals_to_deposit": "اجمع المعادن لإيداعها.",
       "defeat": "خسارة",
       "depositing": "جارٍ الإيداع...",
+      "disconnected_message": "فقد الاتصال بالخادم، تم قطع اتصالك بالخادم، تم قطع اتصالك بالمباراة.",
+      "disconnected_title": "منفصل عن اللعبة",
       "drill_rocket_launcher_picked_up": "المثقاب الصاروخي!",
       "hotspot_spawned": "ظهرت منطقة ساخنة!",
       "inventory": "المخزون",
@@ -139,6 +141,10 @@
       "play": "لعب",
       "singleplayer": "لاعب واحد",
       "title": "جنون المعادن"
+    },
+    "notifications": {
+      "msg_kicked": "قام المضيف بطردك من الردهة.",
+      "title_kicked": "الطرد من الردهة"
     },
     "pause": {
       "how_to_play": "كيفية اللعب",

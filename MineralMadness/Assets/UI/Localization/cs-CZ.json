@@ -66,6 +66,8 @@
       "collect_minerals_to_deposit": "Sbírejte minerály k uložení.",
       "defeat": "Prohra",
       "depositing": "Ukládání...",
+      "disconnected_message": "Spojení se serverem bylo ztraceno, byli jste odpojeni od zápasu.",
+      "disconnected_title": "Odpojení od hry.",
       "drill_rocket_launcher_picked_up": "Raketový vrták!",
       "hotspot_spawned": "Objevilo se horké místo!",
       "inventory": "Inventář",
@@ -139,6 +141,10 @@
       "play": "Hrát",
       "singleplayer": "Jeden hráč",
       "title": "Minerální šílenství"
+    },
+    "notifications": {
+      "msg_kicked": "Hostitel vás vyhodil z haly.",
+      "title_kicked": "Vykopnutí z haly"
     },
     "pause": {
       "how_to_play": "Jak hrát",

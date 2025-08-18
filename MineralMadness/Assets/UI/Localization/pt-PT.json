@@ -66,6 +66,8 @@
       "collect_minerals_to_deposit": "Apanhar minerais para depositar.",
       "defeat": "Derrota",
       "depositing": "A depositar...",
+      "disconnected_message": "Perdeu-se a ligação ao servidor, foi desligado do jogo.",
+      "disconnected_title": "Desconectado do jogo.",
       "drill_rocket_launcher_picked_up": "Furadora-foguetão!",
       "hotspot_spawned": "Apareceu um hotspot!",
       "inventory": "Inventário",
@@ -139,6 +141,10 @@
       "play": "Jogar",
       "singleplayer": "Um jogador",
       "title": "Loucura mineral"
+    },
+    "notifications": {
+      "msg_kicked": "O anfitrião expulsou-o do átrio.",
+      "title_kicked": "Expulso do átrio"
     },
     "pause": {
       "how_to_play": "Como jogar",

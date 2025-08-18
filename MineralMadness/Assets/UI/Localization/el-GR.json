@@ -66,6 +66,8 @@
       "collect_minerals_to_deposit": "Συλλέξτε ορυκτά για να τα καταθέσετε.",
       "defeat": "Ήττα",
       "depositing": "Κατάθεση...",
+      "disconnected_message": "Η σύνδεση με τον διακομιστή χάθηκε, αποσυνδεθήκατε από τον αγώνα.",
+      "disconnected_title": "Αποσυνδέθηκε από το παιχνίδι.",
       "drill_rocket_launcher_picked_up": "Τρυπάνι ρουκέτας!",
       "hotspot_spawned": "Ένα hotspot γεννήθηκε!",
       "inventory": "Αποθέματα",
@@ -139,6 +141,10 @@
       "play": "Παίξε",
       "singleplayer": "Μονός παίκτης",
       "title": "Τρέλα των ορυκτών"
+    },
+    "notifications": {
+      "msg_kicked": "Ο οικοδεσπότης σας έδιωξε από το λόμπι.",
+      "title_kicked": "Εκδιώχθηκε από το λόμπι"
     },
     "pause": {
       "how_to_play": "Πώς να παίξετε",

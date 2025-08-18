@@ -12,7 +12,7 @@ static std::wstring GAMEMODE_FILTER_STRING[(uint8_t)GameModeType::LENGTH];
 
 // Initialize the game mode strings
 static void InitializeGameModeStrings() {
-	GAMEMODE_TYPE_STRING[0] = Localization::getWString(L"ui.lobby.none");
+	GAMEMODE_TYPE_STRING[0] = Localization::getWString(L"ui.common.none");
 	GAMEMODE_TYPE_STRING[1] = Localization::getWString(L"ui.lobby.ffa_4p");
 	GAMEMODE_TYPE_STRING[2] = Localization::getWString(L"ui.lobby.ffa_8p");
 	GAMEMODE_TYPE_STRING[3] = Localization::getWString(L"ui.lobby.teams_4v4");
@@ -88,7 +88,7 @@ public:
 			wstr_status = Localization::getWString(L"ui.lobby.open");
 		m_text_status->setText(wstr_status);
 		m_text_settings->setText(lobbyInfo.lockedSettings ? Localization::getWString(L"ui.lobby.default") : Localization::getWString(L"ui.lobby.custom"));
-		std::wstring wstr_gamemode = Localization::getWString(L"ui.lobby.none");
+		std::wstring wstr_gamemode = Localization::getWString(L"ui.common.none");
 		switch (lobbyInfo.gamemode)
 		{
 		case GameModeType::FFA4P:
@@ -143,7 +143,7 @@ public:
 			float columnWidth = 170;
 			float2 pos(columnOffset + padding, 0);
 			float2 size(columnWidth - padding, columnHeight);
-			m_text_settings = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), generalTextFormat, Localization::getWString(L"ui.lobby.settings"));
+			m_text_settings = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), generalTextFormat, Localization::getWString(L"ui.common.settings"));
 			columnOffset += columnWidth;
 		}
 		{ // settings

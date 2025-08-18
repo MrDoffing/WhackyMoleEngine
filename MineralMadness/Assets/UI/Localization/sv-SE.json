@@ -66,6 +66,8 @@
       "collect_minerals_to_deposit": "Samla mineraler för att sätta in.",
       "defeat": "Förlust",
       "depositing": "Sätter in ...",
+      "disconnected_message": "Serveranslutningen bröts, du har kopplats bort från matchen.",
+      "disconnected_title": "Bortkopplad från spelet.",
       "drill_rocket_launcher_picked_up": "Raketborr!",
       "hotspot_spawned": "En hotspot har skapats!",
       "inventory": "I väskan",
@@ -139,6 +141,10 @@
       "play": "Spela",
       "singleplayer": "En spelare",
       "title": "Mineral Madness"
+    },
+    "notifications": {
+      "msg_kicked": "Värden har sparkat ut dig från lobbyn.",
+      "title_kicked": "Utsparkad från lobbyn"
     },
     "pause": {
       "how_to_play": "Hur man spelar",

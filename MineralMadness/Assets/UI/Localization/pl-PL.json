@@ -66,6 +66,8 @@
       "collect_minerals_to_deposit": "Zbieraj minerały do zdeponowania.",
       "defeat": "Porażka",
       "depositing": "Wpłacanie...",
+      "disconnected_message": "Połączenie z serwerem zostało utracone, użytkownik został odłączony od meczu.",
+      "disconnected_title": "Odłączony od gry.",
       "drill_rocket_launcher_picked_up": "Wiertarka rakietowa!",
       "hotspot_spawned": "Pojawił się hotspot!",
       "inventory": "Ekwipunek",
@@ -139,6 +141,10 @@
       "play": "Grać",
       "singleplayer": "Singleplayer",
       "title": "Mineralne szaleństwo"
+    },
+    "notifications": {
+      "msg_kicked": "Gospodarz wyrzucił cię z lobby.",
+      "title_kicked": "Wyrzucony z lobby"
     },
     "pause": {
       "how_to_play": "Jak grać",

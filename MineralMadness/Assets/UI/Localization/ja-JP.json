@@ -66,6 +66,8 @@
       "collect_minerals_to_deposit": "鉱物を集めて納品しよう。",
       "defeat": "敗北",
       "depositing": "納品中...",
+      "disconnected_message": "サーバー接続が切断されました。",
+      "disconnected_title": "試合から切り離された。",
       "drill_rocket_launcher_picked_up": "ロケットドリル！",
       "hotspot_spawned": "ホットスポットが出現！",
       "inventory": "インベントリ",
@@ -139,6 +141,10 @@
       "play": "プレー",
       "singleplayer": "シングルプレイ",
       "title": "鉱物の狂気"
+    },
+    "notifications": {
+      "msg_kicked": "ホストはあなたをロビーから追い出した。",
+      "title_kicked": "ロビーから追い出される"
     },
     "pause": {
       "how_to_play": "遊び方",

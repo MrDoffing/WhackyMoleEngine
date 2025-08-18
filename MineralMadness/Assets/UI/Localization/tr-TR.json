@@ -66,6 +66,8 @@
       "collect_minerals_to_deposit": "Yatırmak için mineralleri topla.",
       "defeat": "Yenilgi",
       "depositing": "Yatırılıyor...",
+      "disconnected_message": "Sunucu bağlantısı kesildi, maçla bağlantınız kesildi.",
+      "disconnected_title": "Oyunla bağlantım kesildi.",
       "drill_rocket_launcher_picked_up": "Roket-matkap!",
       "hotspot_spawned": "Bir sıcak nokta ortaya çıktı!",
       "inventory": "Envanter",
@@ -139,6 +141,10 @@
       "play": "Oyun",
       "singleplayer": "Tek Oyunculu",
       "title": "Mineral Çılgınlığı"
+    },
+    "notifications": {
+      "msg_kicked": "Ev sahibi sizi lobiden kovdu.",
+      "title_kicked": "Lobiden atıldı"
     },
     "pause": {
       "how_to_play": "Nasıl oynanır",

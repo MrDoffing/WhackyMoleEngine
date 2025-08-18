@@ -66,6 +66,8 @@
       "collect_minerals_to_deposit": "Verzamel mineralen om te storten.",
       "defeat": "Nederlaag",
       "depositing": "Storten...",
+      "disconnected_message": "Serververbinding verbroken, de verbinding met de wedstrijd is verbroken.",
+      "disconnected_title": "Verbinding met het spel verbroken.",
       "drill_rocket_launcher_picked_up": "Raketboor!",
       "hotspot_spawned": "Er is een hotspot verschenen!",
       "inventory": "Inventaris",
@@ -139,6 +141,10 @@
       "play": "Speel",
       "singleplayer": "Voor één speler",
       "title": "Mineral Madness"
+    },
+    "notifications": {
+      "msg_kicked": "De gastheer heeft je uit de lobby geschopt.",
+      "title_kicked": "Uit de lobby geschopt"
     },
     "pause": {
       "how_to_play": "Hoe speel je",

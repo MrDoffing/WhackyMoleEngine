@@ -66,6 +66,8 @@
       "collect_minerals_to_deposit": "Собирайте минералы для сдачи.",
       "defeat": "Поражение",
       "depositing": "Сдача...",
+      "disconnected_message": "Соединение с сервером потеряно, вы были отключены от матча.",
+      "disconnected_title": "Отключился от игры.",
       "drill_rocket_launcher_picked_up": "Бур-ракета!",
       "hotspot_spawned": "Появился хотспот!",
       "inventory": "Инвентарь",
@@ -139,6 +141,10 @@
       "play": "Играть",
       "singleplayer": "Одиночная игра",
       "title": "Минеральное безумие"
+    },
+    "notifications": {
+      "msg_kicked": "Хозяин выгнал вас из холла.",
+      "title_kicked": "Выброшен из вестибюля"
     },
     "pause": {
       "how_to_play": "Как играть",

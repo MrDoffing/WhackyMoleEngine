@@ -66,6 +66,8 @@
       "collect_minerals_to_deposit": "Gyűjts ásványokat a lerakáshoz.",
       "defeat": "Vereség",
       "depositing": "Lerakás folyamatban...",
+      "disconnected_message": "A szerverkapcsolat megszakadt, megszakadt a kapcsolatod a mérkőzéssel.",
+      "disconnected_title": "Megszakadt a kapcsolat a játékkal.",
       "drill_rocket_launcher_picked_up": "Rakétafúró!",
       "hotspot_spawned": "Megjelent egy lelőhely!",
       "inventory": "Leltár",
@@ -139,6 +141,10 @@
       "play": "Játszás",
       "singleplayer": "Egyjátékos",
       "title": "Ásványi őrület"
+    },
+    "notifications": {
+      "msg_kicked": "A házigazda kirúgta önt az előcsarnokból.",
+      "title_kicked": "Kirúgták az előcsarnokból"
     },
     "pause": {
       "how_to_play": "Hogyan kell játszani",

@@ -1,9 +1,5 @@
 {
   "ui": {
-    "notifications": {
-      "title_kicked": "Kicked from lobby",
-      "msg_kicked": "The host has kicked you from the lobby"
-    },
     "bag": "Bag",
     "benchmark": {
       "run_again": "Run again",
@@ -70,6 +66,8 @@
       "collect_minerals_to_deposit": "Collect minerals to deposit.",
       "defeat": "Defeat",
       "depositing": "Depositing...",
+      "disconnected_message": "Server connection lost, you have been disconnected from the match.",
+      "disconnected_title": "Disconnected from the game.",
       "drill_rocket_launcher_picked_up": "Rocket drill!",
       "hotspot_spawned": "A hotspot has spawned!",
       "inventory": "Inventory",
@@ -143,6 +141,10 @@
       "play": "Play",
       "singleplayer": "Singleplayer",
       "title": "Mineral Madness"
+    },
+    "notifications": {
+      "msg_kicked": "The host has kicked you from the lobby.",
+      "title_kicked": "Kicked from lobby"
     },
     "pause": {
       "how_to_play": "How to play",

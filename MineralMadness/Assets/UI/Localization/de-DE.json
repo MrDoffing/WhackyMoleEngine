@@ -66,6 +66,8 @@
       "collect_minerals_to_deposit": "Sammle Mineralien zum Einzahlen.",
       "defeat": "Niederlage",
       "depositing": "Einzahlung...",
+      "disconnected_message": "Serververbindung verloren, Sie wurden vom Spiel getrennt.",
+      "disconnected_title": "Die Verbindung zum Spiel wurde unterbrochen.",
       "drill_rocket_launcher_picked_up": "Raketenbohrer!",
       "hotspot_spawned": "Ein Hotspot ist erschienen!",
       "inventory": "Inventar",
@@ -139,6 +141,10 @@
       "play": "Spielen",
       "singleplayer": "Einzelspieler",
       "title": "Mineralien-Wahnsinn"
+    },
+    "notifications": {
+      "msg_kicked": "Der Gastgeber hat Sie aus der Lobby geworfen.",
+      "title_kicked": "Aus der Lobby geworfen"
     },
     "pause": {
       "how_to_play": "Wie man spielt",

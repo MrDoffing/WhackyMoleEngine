@@ -66,6 +66,8 @@
       "collect_minerals_to_deposit": "Colectează minerale pentru a le depune.",
       "defeat": "Înfrângere",
       "depositing": "Se depune...",
+      "disconnected_message": "Conexiunea cu serverul s-a pierdut, ați fost deconectat de la meci.",
+      "disconnected_title": "Deconectat de la joc.",
       "drill_rocket_launcher_picked_up": "Burghiu-rachetă!",
       "hotspot_spawned": "A apărut un hotspot!",
       "inventory": "Inventar",
@@ -139,6 +141,10 @@
       "play": "Joc",
       "singleplayer": "Singleplayer",
       "title": "Nebunia minerală"
+    },
+    "notifications": {
+      "msg_kicked": "Gazda v-a dat afară din hol.",
+      "title_kicked": "Dat afară din hol"
     },
     "pause": {
       "how_to_play": "Cum să joci",

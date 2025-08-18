@@ -66,6 +66,8 @@
       "collect_minerals_to_deposit": "Raccogli minerali da depositare.",
       "defeat": "Sconfitta",
       "depositing": "Deposito in corso...",
+      "disconnected_message": "Connessione al server persa, sei stato disconnesso dalla partita.",
+      "disconnected_title": "Disconnesso dal gioco.",
       "drill_rocket_launcher_picked_up": "Trapano razzo!",
       "hotspot_spawned": "È comparso un hotspot!",
       "inventory": "Inventario",
@@ -139,6 +141,10 @@
       "play": "Gioca",
       "singleplayer": "Giocatore singolo",
       "title": "Follia minerale"
+    },
+    "notifications": {
+      "msg_kicked": "Il padrone di casa vi ha cacciato dall'atrio.",
+      "title_kicked": "Cacciati dall'atrio"
     },
     "pause": {
       "how_to_play": "Come giocare",

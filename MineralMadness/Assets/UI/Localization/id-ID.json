@@ -66,6 +66,8 @@
       "collect_minerals_to_deposit": "Kumpulkan mineral untuk disetor.",
       "defeat": "Kekalahan",
       "depositing": "Menyetor...",
+      "disconnected_message": "Koneksi server terputus, Anda telah terputus dari pertandingan.",
+      "disconnected_title": "Terputus dari permainan.",
       "drill_rocket_launcher_picked_up": "Bor roket!",
       "hotspot_spawned": "Sebuah hotspot muncul!",
       "inventory": "Inventaris",
@@ -139,6 +141,10 @@
       "play": "Main",
       "singleplayer": "Pemain tunggal",
       "title": "Kegilaan Mineral"
+    },
+    "notifications": {
+      "msg_kicked": "Tuan rumah telah mengusir Anda dari lobi.",
+      "title_kicked": "Ditendang dari lobi"
     },
     "pause": {
       "how_to_play": "Cara bermain",

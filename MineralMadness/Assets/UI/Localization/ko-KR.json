@@ -66,6 +66,8 @@
       "collect_minerals_to_deposit": "납품할 광물을 수집하세요.",
       "defeat": "패배",
       "depositing": "납품 중...",
+      "disconnected_message": "서버 연결이 끊어져 경기와 연결이 끊겼습니다.",
+      "disconnected_title": "게임에서 연결이 끊겼습니다.",
       "drill_rocket_launcher_picked_up": "로켓 드릴!",
       "hotspot_spawned": "핫스팟이 생성되었습니다!",
       "inventory": "인벤토리",
@@ -139,6 +141,10 @@
       "play": "플레이",
       "singleplayer": "싱글플레이어",
       "title": "미네랄 광기"
+    },
+    "notifications": {
+      "msg_kicked": "호스트가 로비에서 여러분을 쫓아냈습니다.",
+      "title_kicked": "로비에서 쫓겨남"
     },
     "pause": {
       "how_to_play": "플레이 방법",

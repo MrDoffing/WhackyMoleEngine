@@ -66,6 +66,8 @@
       "collect_minerals_to_deposit": "收集矿物以便存放。",
       "defeat": "失败",
       "depositing": "正在存放...",
+      "disconnected_message": "服务器连接丢失，您已从比赛中断开连接。",
+      "disconnected_title": "与游戏断开连接。",
       "drill_rocket_launcher_picked_up": "钻-火箭！",
       "hotspot_spawned": "矿点已出现！",
       "inventory": "物品栏",
@@ -139,6 +141,10 @@
       "play": "开始",
       "singleplayer": "单人游戏",
       "title": "疯狂矿物"
+    },
+    "notifications": {
+      "msg_kicked": "主人把你赶出了大厅。",
+      "title_kicked": "被踢出大厅"
     },
     "pause": {
       "how_to_play": "如何玩",

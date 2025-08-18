@@ -66,6 +66,8 @@
       "collect_minerals_to_deposit": "Collecter des minéraux pour les déposer.",
       "defeat": "Défaite",
       "depositing": "Dépôt en cours...",
+      "disconnected_message": "Connexion serveur perdue, vous avez été déconnecté du match.",
+      "disconnected_title": "Déconnecté du jeu.",
       "drill_rocket_launcher_picked_up": "Foreuse à fusée !",
       "hotspot_spawned": "Un hotspot est apparu !",
       "inventory": "Inventaire",
@@ -139,6 +141,10 @@
       "play": "Jouer",
       "singleplayer": "Solo",
       "title": "La folie des minéraux"
+    },
+    "notifications": {
+      "msg_kicked": "L'hôte vous a expulsé du hall d'entrée.",
+      "title_kicked": "Expulsé du hall d'entrée"
     },
     "pause": {
       "how_to_play": "Comment jouer",
