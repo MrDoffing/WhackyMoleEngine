@@ -431,6 +431,7 @@ void GroupMatchmakingWidget::update(double dt)
 				m_noFriendsOnline->setVisibility(true);
 			else
 				m_noFriendsOnline->setVisibility(false);
+
 		}
 		else
 		{
@@ -484,6 +485,12 @@ void GroupMatchmakingWidget::update(double dt)
 					m_friendList->addItem(friendItem);
 				}
 			}
+
+			if (m_friendList->getItemCount() == 0)
+				m_noFriendsOnline->setVisibility(true);
+			else
+				m_noFriendsOnline->setVisibility(false);
+
 		}
 
 		for (int i = 0; i < m_friendList->getItemCount(); i++)
