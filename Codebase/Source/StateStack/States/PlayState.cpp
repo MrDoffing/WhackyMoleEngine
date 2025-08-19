@@ -759,9 +759,6 @@ void PlayState::update(double dt)
 					AudioController::getInstance()->flush(SoundType::Effect);
 					return; // Must exit func as will crash due to Lobby reset
 				}
-
-				if (Controls::controlPressed(Controls::BACK))
-					m_inPauseMenu = false;
 			}
 		}
 
