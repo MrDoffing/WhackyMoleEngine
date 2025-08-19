@@ -56,15 +56,19 @@ bool RemapUIState::remapKeyboard()
 	DirectX::Keyboard::Keys key = IO::get()->checkKeyPress();
 	bool remapped = false;
 
-	if (Controls::controlPressed(Controls::PAUSE))
+	if (Controls::controlReleased(Controls::PAUSE))
 	{
 		Controls::reMapControl(m_remapFunction, DirectX::Keyboard::Keys(-1));
 		remapped = true;
 	}
 	else if (key != DirectX::Keyboard::Keys(-1))
 	{
-		Controls::reMapControl(m_remapFunction, key);
-		remapped = true;
+		// Prevent mapping to the escape key
+		if (key != DirectX::Keyboard::Keys::Escape)
+		{
+			Controls::reMapControl(m_remapFunction, key);
+			remapped = true;
+		}
 	}
 
 	return remapped;
@@ -75,7 +79,7 @@ bool RemapUIState::remapMouse()
 	IO::MouseButton mb = IO::get()->checkMousePress();
 	bool remapped = false;
 
-	if (Controls::controlPressed(Controls::PAUSE))
+	if (Controls::controlReleased(Controls::PAUSE))
 	{
 		Controls::reMapControl(m_remapFunction, IO::MouseButton(-1));
 		remapped = true;
@@ -94,7 +98,7 @@ bool RemapUIState::remapGamePad()
 	GamePadButton gpb = GP::getInstance()->checkGamePadPress();
 	bool remapped = false;
 
-	if (Controls::controlPressed(Controls::PAUSE))
+	if (Controls::controlReleased(Controls::PAUSE))
 	{
 		Controls::reMapControl(m_remapFunction, GamePadButton::EMPTY);
 		remapped = true;
@@ -224,7 +228,7 @@ void RemapUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
 
-	if (Controls::controlDown(Controls::BACK))
+	if (Controls::controlDown(Controls::BACK) && !(m_remapKeyboard || m_remapMouse || m_remapGamePad))
 		m_backButton->setGamepadDown(true);
 
 
@@ -241,7 +245,18 @@ void RemapUIState::update(double dt)
 	if (m_backButton->checkMouseClick() || Controls::controlReleased(Controls::BACK) || m_leaveState)
 	{
 		m_backButton->setGamepadDown(false);
-		pop_one(false);
+		
+		// If we're currently remapping, just stop the remapping instead of popping the state
+		if (m_remapKeyboard || m_remapMouse || m_remapGamePad)
+		{
+			m_remapKeyboard = false;
+			m_remapMouse = false;
+			m_remapGamePad = false;
+		}
+		else
+		{
+			pop_one(false);
+		}
 	}
 	else if (m_resetButton->checkMouseClick())
 	{
