@@ -146,7 +146,9 @@
       "msg_kicked": "The host has kicked you from the lobby.",
       "title_kicked": "Kicked from lobby",
       "msg_prohibited_group_action": "You did a forbidden action when in a group.",
-      "title_prohibited_group_action": "Leaving Group!"
+      "title_prohibited_group_action": "Leaving Group!",
+      "msg_prohibited_join_request_to_group": "Cannot join a group when in match.",
+      "title_prohibited_join_request_to_group": "Join Request Failed!"
     },
     "pause": {
       "how_to_play": "How to play",

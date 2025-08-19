@@ -88,12 +88,22 @@ void LobbyManager::OnLobbyDataUpdate(LobbyDataUpdate_t* pCallback)
 		switch (lobbyType)
 		{
 		case LobbyType::Group: {
-			if (m_lobbyGroup->isInLobby()) {
-				// If we are already in a group lobby, leave and join new one
-				m_lobbyGroup->leaveLobby();
+			if (getActive().getLobbyState() != LobbyState::InGame) {
+				if (m_lobbyGroup->isInLobby()) {
+					// If we are already in a group lobby, leave and join new one
+					m_lobbyGroup->leaveLobby();
+				}
+				// Handle the group lobby join request
+				m_lobbyGroup->joinLobby(lobbyId);
 			}
-			// Handle the group lobby join request
-			m_lobbyGroup->joinLobby(lobbyId);
+			else {
+				LOG_WARNING("Not allowed to change lobby when in match. Ignoring lobby join request!");
+				NotificationEvent ev;
+				ev.type = NotificationEvent::Info;
+				ev.title = Localization::getWString(L"ui.notifications.title_prohibited_join_request_to_group");
+				ev.message = Localization::getWString(L"ui.notifications.msg_prohibited_join_request_to_group");
+				ev.dispatch();
+			}
 		} break;
 		case LobbyType::Match: {
 			if (getType() == LobbyMatchType::Online) {
