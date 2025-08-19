@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "LobbyManager.h"
 #include "GameplayEvents.h" 
+#include "UIEvents.h" 
+#include "Localization.h"
 
 #include "Lobby_None.h"
 #include "Lobby_Sandbox.h"
@@ -233,6 +235,30 @@ void LobbyManager::handleNonGroupHostExecutiveCall()
 	if (m_lobbyGroup->isInLobby() && !m_lobbyGroup->isLobbyOwner()) {
 		// Not allowed as non-host member to make matchmaking calls.
 		LOG_MESSAGE("Non-host member made executive call. Leaving group!");
+
+		NotificationEvent ev;
+		ev.type = NotificationEvent::Info;
+		ev.title = Localization::getWString(L"ui.notifications.title_prohibited_group_action");
+		ev.message = Localization::getWString(L"ui.notifications.msg_prohibited_group_action");
+		ev.dispatch();
+
+		this->leaveGroupLobby();
+	}
+}
+
+void LobbyManager::handleProhibitedGroupExecutiveCall()
+{
+	// Handle group member integrity
+	if (m_lobbyGroup->isInLobby()) {
+		// Not allowed as non-host member to make matchmaking calls.
+		LOG_MESSAGE("Member made prohibited call. Leaving group!");
+
+		NotificationEvent ev;
+		ev.type = NotificationEvent::Info;
+		ev.title = Localization::getWString(L"ui.notifications.title_prohibited_group_action");
+		ev.message = Localization::getWString(L"ui.notifications.msg_prohibited_group_action");
+		ev.dispatch();
+
 		this->leaveGroupLobby();
 	}
 }
@@ -301,6 +327,8 @@ void LobbyManager::createLobby_Sandbox()
 		this->leaveMatchLobby(ignoreGroupLogic); // leave if already in lobby
 	}
 
+	this->handleProhibitedGroupExecutiveCall();
+
 	LobbyCreationInfo lobbyCreationInfo;
 	lobbyCreationInfo.gamemode = GameModeType::FFA8P;
 	lobbyCreationInfo.isCustom = true;
@@ -363,6 +391,8 @@ void LobbyManager::createLobby_Tutorial()
 {
 	if (m_type != LobbyMatchType::None)
 		this->leaveMatchLobby(); // leave if already in lobby
+
+	this->handleProhibitedGroupExecutiveCall();
 
 	LobbyCreationInfo lobbyCreationInfo;
 	lobbyCreationInfo.gamemode = GameModeType::FFA8P;

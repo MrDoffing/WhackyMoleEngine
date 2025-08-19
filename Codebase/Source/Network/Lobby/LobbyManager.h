@@ -55,6 +55,11 @@ private:
 	* Used for when non-host member makes an executive call, which is not allowed in groups.
 	*/
 	void handleNonGroupHostExecutiveCall();
+	/*
+	* Member will leave group.
+	* Used for when any member makes a prohibited call.
+	*/
+	void handleProhibitedGroupExecutiveCall();
 
 private:
 

@@ -144,7 +144,9 @@
     },
     "notifications": {
       "msg_kicked": "The host has kicked you from the lobby.",
-      "title_kicked": "Kicked from lobby"
+      "title_kicked": "Kicked from lobby",
+      "msg_prohibited_group_action": "You did a forbidden action when in a group.",
+      "title_prohibited_group_action": "Leaving Group!"
     },
     "pause": {
       "how_to_play": "How to play",
