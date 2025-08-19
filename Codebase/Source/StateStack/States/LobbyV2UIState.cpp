@@ -738,7 +738,7 @@ void LobbyV2UIState::updateSetupTab_settings(double dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
-	const bool isSettingsLocked = lobbyCom.isSettingsLocked();
+	const bool isSettingsLocked = lobbyCom.isSettingsLocked() || (m_lobbySettings_local.settingLocked && !lobbyCom.isLobbyOwner());
 
 	m_settingsTab_contentList->updateInteraction(dt);
 
@@ -748,8 +748,28 @@ void LobbyV2UIState::updateSetupTab_settings(double dt)
 
 	bool settingsReverted = false;
 
+	m_settingsTab.lockSettingsGreyout->setVisibility(!lobbyCom.isLobbyOwner());
+
 	if (!isSettingsLocked || m_settingsTab_firstToolUpdate) {
 		m_settingsTab_firstToolUpdate = false;
+
+		if (lobbyCom.isLobbyOwner())
+		{
+			m_settingsTab.lockSettings->updateInteraction(dt);
+			if (m_settingsTab.lockSettings->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
+				m_settingsTab.lockSettings->setPressed(true);
+				newLobbySettings.settingLocked = !m_lobbySettings_local.settingLocked;
+				if (newLobbySettings.settingLocked)
+					m_settingsTab.lockSettings->updateText(L"Locked");
+				else
+					m_settingsTab.lockSettings->updateText(L"Unlocked");
+			}
+			else
+				m_settingsTab.lockSettings->setPressed(false);
+		}
+		else
+			m_settingsTab.lockSettings->setPressed(false);
+
 		if (m_settingsTab.gamemode->updateInteraction(dt)) {
 			GameModeType gamemode = (GameModeType)(m_settingsTab.gamemode->getSelectedIdx() + 1); // None type is not a valid selection
 			newLobbySettings.gamemode = gamemode;
@@ -784,10 +804,15 @@ void LobbyV2UIState::updateSetupTab_settings(double dt)
 
 		m_settingsTab.resetButton->updateInteraction(dt);
 		if (m_settingsTab.resetButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
+			m_settingsTab.resetButton->setPressed(true);
+			bool settingsLockedOld = newLobbySettings.settingLocked;
 			const LobbySettings defaultSettings;
 			newLobbySettings = defaultSettings;
+			newLobbySettings.settingLocked = settingsLockedOld;
 			settingsReverted = true;
 		}
+		else
+			m_settingsTab.resetButton->setPressed(false);
 	}
 
 	if (newLobbySettings != m_lobbySettings_local) {
@@ -1007,6 +1032,10 @@ void LobbyV2UIState::setLocalSettings(const LobbySettings& lobbySettings)
 {
 	m_lobbySettings_local = lobbySettings;
 
+	if (lobbySettings.settingLocked)
+		m_settingsTab.lockSettings->updateText(L"Locked");
+	else
+		m_settingsTab.lockSettings->updateText(L"Unlocked");
 	if (lobbySettings.gamemode != GameModeType::None) { // is valid game mode
 		size_t gamemodeIdx = (size_t)lobbySettings.gamemode - 1; // None type is not a valid selection
 		m_settingsTab.gamemode->setSelectedIdx(gamemodeIdx);
@@ -1454,11 +1483,46 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					contentGroup->addChild(contentList);
 					const float itemHeight = 75.f;
 					const float itemVerOffset = 10.f;
-					const int numberOfItems = 11;
+					const int numberOfItems = 12;
 					contentList->setContentHeight(itemHeight * numberOfItems + itemVerOffset * (numberOfItems - 1));
 					m_settingsTab_contentList = contentList;
 					{ // items
 						D2D1_RECT_F itemRect = D2D1::RectF(contentListRect.left, contentListRect.top, contentListRect.right, contentListRect.top + itemHeight);
+						{ // Lock Settings
+							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
+							contentList->addItem(itemGroup);
+							{ // Background
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								node->setRoundness(10.f);
+								node->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
+								itemGroup->addChild(node);
+							}
+							{ // Text
+								std::shared_ptr<Text> node = std::make_shared<Text>(
+									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									L"Lock Settings");
+								itemGroup->addChild(node);
+							}
+							{ // element
+								const float2 size(200.f, 45.f);
+								std::shared_ptr<UIButton> node = std::make_shared<UIButton>(GridPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
+								node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 30.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"Locked");
+								node->setColor(UIPalette::V2::Blue, UIPalette::V2::DarkBlue);
+								node->setEdgeRoundess(10.f);
+								node->init();
+								itemGroup->addChild(node);
+								m_settingsTab.lockSettings = node;
+							}
+							{ // Greyout
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								node->setRoundness(10.f);
+								node->setSolidFillColor(Color(0.1f, 0.1f, 0.1f, 0.5f));
+								itemGroup->addChild(node);
+								m_settingsTab.lockSettingsGreyout = node;
+							}
+						}
+						itemRect = moveRect(itemRect, float2(0.f, itemHeight + itemVerOffset));
 						{ // Teams
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
 							contentList->addItem(itemGroup);

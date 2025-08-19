@@ -32,6 +32,7 @@ struct MatchmakingFilterSettings {
 
 struct LobbySettings
 {
+	bool settingLocked = true;
 	int gameTime = 10;
 	int pointsGoal = 100;	//Default value only used for sandbox, gets overwritten everywhere else.
 	int numberOfCarts = 2;
@@ -48,6 +49,7 @@ struct LobbySettings
 //--lobbySettings
 inline DataStream& operator << (DataStream& packet, const LobbySettings& data)
 {
+	packet << data.settingLocked;
 	packet << data.gameTime;
 	packet << data.pointsGoal;
 	packet << data.numberOfCarts;
@@ -63,6 +65,7 @@ inline DataStream& operator << (DataStream& packet, const LobbySettings& data)
 }
 inline DataStream& operator >>(DataStream& packet, LobbySettings& data)
 {
+	packet >> data.settingLocked;
 	packet >> data.gameTime;
 	packet >> data.pointsGoal;
 	packet >> data.numberOfCarts;
@@ -79,7 +82,8 @@ inline DataStream& operator >>(DataStream& packet, LobbySettings& data)
 inline bool operator!=(const LobbySettings& left, const LobbySettings& right)
 {
 	bool different = false;
-	if (left.gameTime != right.gameTime ||
+	if (left.settingLocked != right.settingLocked ||
+		left.gameTime != right.gameTime ||
 		left.mapsize != right.mapsize ||
 		left.hotSpotFrequency != right.hotSpotFrequency ||
 		left.powerUpFrequency != right.powerUpFrequency ||
