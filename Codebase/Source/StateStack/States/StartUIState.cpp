@@ -72,15 +72,6 @@ void StartUIState::updateHover()
 
 void StartUIState::updateTitleAnimation(double dt)
 {
-	// Set position of all the objects
-	D2D1_POINT_2F clientSize = D2D1::Point2F((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
-	D2D1_POINT_2F titleCenter = D2D1::Point2F(clientSize.x * 0.5f - 15.0f, clientSize.y * 0.5f - 175.0f);
-	float scale = 0.8f;
-
-	D2D1_POINT_2F FusePosition = D2D1::Point2F(titleCenter.x + (scale * 325.0f), titleCenter.y - (scale * 120.0f));
-	D2D1_POINT_2F SparkleBombPosition = D2D1::Point2F(titleCenter.x + (scale * 225.0f), titleCenter.y - (scale * 90.0f));
-	D2D1_POINT_2F SparkleEPosition = D2D1::Point2F(titleCenter.x + (scale * 105.0f), titleCenter.y + (scale * 140.0f));
-	D2D1_POINT_2F SparkleMPosition = D2D1::Point2F(titleCenter.x - (scale * 350.0f), titleCenter.y - (scale * 120.0f));
 	// Update animation of the objects
 	m_titleAnimationTimer += (float)dt;
 	float animationLoop = 2.f;
@@ -130,6 +121,15 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_mineralMadness->addChild(m_sparkleBomb);
 	m_mineralMadness->addChild(m_sparkleM);
 	m_mineralMadness->addChild(m_sparkleE);
+
+	//Discord logo
+	float discordScale = 0.5f;
+	float2 discordSize = float2(126.6f * discordScale, 96.0f * discordScale);
+	m_discord = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), discordSize, HorAlign::Left, VerAlign::Bottom), L"Discord-Symbol-White.svg");
+	m_discord->setIsRootParent();
+
+	float2 discordPos = float2(0.0f, screenSize.y);
+	m_discord->setTranslation(discordPos);
 
 
 	//TEST
@@ -468,6 +468,7 @@ void StartUIState::drawUI()
 	CommonMenuFoundation::drawUI_background();
 
 	m_mineralMadness->render();
+	//m_discord->render();
 
 	//Buttons
 	m_root->render();
