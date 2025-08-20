@@ -33,7 +33,7 @@ private:
 
 	//Join our discord
 	std::shared_ptr<SVGLoader> m_discord;
-
+	std::unique_ptr<Button> m_discordButton;
 
 	std::unique_ptr<Button> m_testingStateButton;
 	std::unique_ptr<Button> m_editorStateButton;

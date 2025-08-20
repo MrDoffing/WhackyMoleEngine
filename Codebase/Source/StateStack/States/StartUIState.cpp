@@ -129,16 +129,6 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	float2 logoPos = float2(0.0f, -(logoSize.y * 0.5f) - logoPadding);
 	m_mineralMadness->setTranslation(logoPos);
 
-	//Discord logo
-	float discordScale = 0.5f;
-	float2 discordSize = float2(126.6f * discordScale, 96.0f * discordScale);
-	m_discord = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), discordSize, HorAlign::Left, VerAlign::Bottom), L"Discord-Symbol-White.svg");
-	m_discord->setIsRootParent();
-
-	float2 discordPos = float2(0.0f, screenSize.y);
-	m_discord->setTranslation(discordPos);
-
-
 	//TEST
 	UITest = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"MineralMadnessUIScoreboard.png");
 
@@ -150,6 +140,20 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	float buttonRoundness = 15.0f;
 	m_leftStickinUse = false;
 	m_root->setTranslation(buttonStartPos);
+
+	//Discord logo - positioned at editor state button location
+	float discordScale = 0.75f;
+	float2 discordSize = float2(126.6f * discordScale, 96.0f * discordScale);
+	m_discord = std::make_shared<SVGLoader>(GridPosition(float2(50, 0), discordSize, HorAlign::Left, VerAlign::Bottom), L"Discord-Symbol-White.svg");
+	m_discord->setIsRootParent();
+
+	float2 discordPos = float2(20.f + 40.f - (discordSize.x * 0.5f), screenSize.y - 20.f - (discordSize.y * 0.5f)); // Center within the 80x80 button
+	m_discord->setTranslation(discordPos);
+
+	//Discord button (no text) - positioned at editor state button location
+	m_discordButton = std::make_unique<Button>(GridPosition(float2(50, 0), discordSize * 1.5f, HorAlign::Left, VerAlign::Bottom), buttonTextFormat, L"", 10.0f);
+	m_discordButton->setTranslation(discordPos.x - (discordSize.x * 0.16f), discordPos.y + (discordSize.y * 0.16f));
+	m_discordButton->setIsRootParent(true);
 
 	m_playButton = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_playButton->setText(buttonTextFormat, Localization::getWString(L"ui.start.play"));
@@ -234,12 +238,12 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 
 #if DEV_MODE
-	m_testingStateButton = std::make_unique<Button>(GridPosition(float2::Zero, float2(300.0f, 45.0f), HorAlign::Center, VerAlign::Bottom), buttonTextFormat, L"Testing state", 10.0f);
-	m_testingStateButton->setTranslation(screenSize.x * 0.5f, screenSize.y - 20.f);
-	m_testingStateButton->setIsRootParent(true);
-	m_editorStateButton = std::make_unique<Button>(GridPosition(float2::Zero, float2(300, 45), HorAlign::Left, VerAlign::Bottom), buttonTextFormat, L"Editor state", 10.0f);
-	m_editorStateButton->setTranslation(20.f, screenSize.y - 20.f);
-	m_editorStateButton->setIsRootParent(true);
+	//m_testingStateButton = std::make_unique<Button>(GridPosition(float2::Zero, float2(300.0f, 45.0f), HorAlign::Center, VerAlign::Bottom), buttonTextFormat, L"Testing state", 10.0f);
+	//m_testingStateButton->setTranslation(screenSize.x * 0.5f, screenSize.y - 20.f);
+	//m_testingStateButton->setIsRootParent(true);
+	//m_editorStateButton = std::make_unique<Button>(GridPosition(float2::Zero, float2(300, 45), HorAlign::Left, VerAlign::Bottom), buttonTextFormat, L"Editor state", 10.0f);
+	//m_editorStateButton->setTranslation(20.f, screenSize.y - 20.f);
+	//m_editorStateButton->setIsRootParent(true);
 #endif
 
 	std::shared_ptr<TextFormat> dropDownTitleFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 24.0f);
@@ -415,16 +419,20 @@ void StartUIState::update(double dt)
 		}*/
 
 #if DEV_MODE
-		if (m_testingStateButton->checkMouseClick())
-		{
-			push<TestingState>();
-		}
-		if (m_editorStateButton->checkMouseClick())
-		{
-			StartEditorEvent event;
-			event.dispatch();
-		}
+		//if (m_testingStateButton->checkMouseClick())
+		//{
+		//	push<TestingState>();
+		//}
+		//if (m_editorStateButton->checkMouseClick())
+		//{
+		//	StartEditorEvent event;
+		//	event.dispatch();
+		//}
 #endif
+		if (m_discordButton->checkMouseClick())
+		{
+			ShellExecute(NULL, TEXT("open"), TEXT("https://discord.gg/sZZy9ty7es"), NULL, NULL, 0);
+		}
 	}
 
 	// On disconnect, show disconnect popup
@@ -472,7 +480,6 @@ void StartUIState::drawUI()
 	CommonMenuFoundation::drawUI_background();
 
 	//m_mineralMadness->render();
-	//m_discord->render();
 
 	//Buttons
 	m_root->render();
@@ -481,9 +488,11 @@ void StartUIState::drawUI()
 	//UITest->render();
 
 #if DEV_MODE
-	m_testingStateButton->render();
-	m_editorStateButton->render();
+	//m_testingStateButton->render();
+	//m_editorStateButton->render();
 #endif
+	m_discordButton->render();
+	m_discord->render();
 
 	m_groupMatchmakingWidget->render();
 
