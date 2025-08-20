@@ -20,6 +20,7 @@
       "game_mode": "게임 모드",
       "game_modes": "게임 모드",
       "high": "높음",
+      "leave": "Leave",
       "loading": "로드 중...",
       "low": "낮음",
       "medium": "중간",
@@ -100,7 +101,7 @@
       "group": "그룹",
       "idle": "그룹 호스트 대기 중",
       "in_match_lobby": "경기 로비에서",
-      "leave": "Leave",
+      "leave": "그룹 탈퇴",
       "matchmaking": "경기 검색 중 ...",
       "no_friends_online": "온라인 친구 없음",
       "toggle": "친구/그룹"
@@ -144,11 +145,15 @@
     },
     "notifications": {
       "msg_kicked": "호스트가 로비에서 여러분을 쫓아냈습니다.",
-      "title_kicked": "로비에서 쫓겨남"
+      "msg_prohibited_group_action": "그룹에 있을 때 금지된 행동을 했습니다.",
+      "msg_prohibited_join_request_to_group": "매치 중일 때는 그룹에 참여할 수 없습니다.",
+      "title_kicked": "로비에서 쫓겨남",
+      "title_prohibited_group_action": "그룹을 떠납니다!",
+      "title_prohibited_join_request_to_group": "가입 요청이 실패했습니다!"
     },
     "pause": {
       "how_to_play": "플레이 방법",
-      "leave": "나가기"
+      "leave": "경기 종료"
     },
     "play_mode": {
       "lobby_list": {

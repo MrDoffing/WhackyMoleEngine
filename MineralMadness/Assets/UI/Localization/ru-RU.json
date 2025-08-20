@@ -20,6 +20,7 @@
       "game_mode": "Режим игры",
       "game_modes": "Режимы игры",
       "high": "Высокий",
+      "leave": "Оставить",
       "loading": "Загрузка...",
       "low": "Низкий",
       "medium": "Средний",
@@ -100,7 +101,7 @@
       "group": "Группа",
       "idle": "Ожидание группового хоста",
       "in_match_lobby": "В лобби матча",
-      "leave": "Оставить",
+      "leave": "Покинуть группу",
       "matchmaking": "Поиск пары ...",
       "no_friends_online": "Нет друзей онлайн",
       "toggle": "Друзья/группа"
@@ -144,11 +145,15 @@
     },
     "notifications": {
       "msg_kicked": "Хозяин выгнал вас из холла.",
-      "title_kicked": "Выброшен из вестибюля"
+      "msg_prohibited_group_action": "Вы совершили запрещенное действие, находясь в группе.",
+      "msg_prohibited_join_request_to_group": "Невозможно присоединиться к группе во время матча.",
+      "title_kicked": "Выброшен из вестибюля",
+      "title_prohibited_group_action": "Покидаем группу!",
+      "title_prohibited_join_request_to_group": "Запрос на присоединение не прошел!"
     },
     "pause": {
       "how_to_play": "Как играть",
-      "leave": "Оставить"
+      "leave": "Оставить матч"
     },
     "play_mode": {
       "lobby_list": {

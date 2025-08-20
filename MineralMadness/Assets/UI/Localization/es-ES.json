@@ -20,6 +20,7 @@
       "game_mode": "Modo de juego",
       "game_modes": "Modos de juego",
       "high": "Alto",
+      "leave": "Deja",
       "loading": "Cargando...",
       "low": "Bajo",
       "medium": "Medio",
@@ -100,7 +101,7 @@
       "group": "Grupo",
       "idle": "Esperando al anfitrión del grupo",
       "in_match_lobby": "En el vestíbulo de un partido",
-      "leave": "Deja",
+      "leave": "Dejar grupo",
       "matchmaking": "En busca de una pareja ...",
       "no_friends_online": "Sin amigos en línea",
       "toggle": "Amigos/Grupo"
@@ -144,11 +145,15 @@
     },
     "notifications": {
       "msg_kicked": "El anfitrión te ha echado del vestíbulo.",
-      "title_kicked": "Expulsado del vestíbulo"
+      "msg_prohibited_group_action": "Has realizado una acción prohibida estando en grupo.",
+      "msg_prohibited_join_request_to_group": "No se puede entrar en un grupo estando en partido.",
+      "title_kicked": "Expulsado del vestíbulo",
+      "title_prohibited_group_action": "¡Dejando el Grupo!",
+      "title_prohibited_join_request_to_group": "Solicitud de registro fallida"
     },
     "pause": {
       "how_to_play": "Cómo jugar",
-      "leave": "Salir"
+      "leave": "Dejar partido"
     },
     "play_mode": {
       "lobby_list": {

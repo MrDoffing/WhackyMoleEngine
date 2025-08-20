@@ -20,6 +20,7 @@
       "game_mode": "Spiltilstand",
       "game_modes": "Spiltilstande",
       "high": "Høj",
+      "leave": "Lad være",
       "loading": "Indlæser...",
       "low": "Lav",
       "medium": "Mellem",
@@ -100,7 +101,7 @@
       "group": "Gruppe",
       "idle": "Venter på gruppevært",
       "in_match_lobby": "I en kamp-lobby",
-      "leave": "Lad være",
+      "leave": "Forlad gruppen",
       "matchmaking": "På jagt efter et match ...",
       "no_friends_online": "Ingen venner online",
       "toggle": "Venner/gruppe"
@@ -144,11 +145,15 @@
     },
     "notifications": {
       "msg_kicked": "Værten har smidt dig ud af lobbyen.",
-      "title_kicked": "Sparket ud af lobbyen"
+      "msg_prohibited_group_action": "Du foretog en forbudt handling, når du var i en gruppe.",
+      "msg_prohibited_join_request_to_group": "Kan ikke deltage i en gruppe, når man er i kamp.",
+      "title_kicked": "Sparket ud af lobbyen",
+      "title_prohibited_group_action": "Forlader gruppen!",
+      "title_prohibited_join_request_to_group": "Anmodning om tilslutning mislykkedes!"
     },
     "pause": {
       "how_to_play": "Sådan spiller du",
-      "leave": "Forlad"
+      "leave": "Forlad kampen"
     },
     "play_mode": {
       "lobby_list": {

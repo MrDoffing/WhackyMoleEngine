@@ -20,6 +20,7 @@
       "game_mode": "Modo de jogo",
       "game_modes": "Modos de jogo",
       "high": "Alto",
+      "leave": "Sair",
       "loading": "Carregando...",
       "low": "Baixo",
       "medium": "Médio",
@@ -100,7 +101,7 @@
       "group": "Grupo",
       "idle": "À espera de um anfitrião de grupo",
       "in_match_lobby": "Numa sala de espera de jogos",
-      "leave": "Sair",
+      "leave": "Deixar o grupo",
       "matchmaking": "À procura de um par ...",
       "no_friends_online": "Sem amigos online",
       "toggle": "Amigos/Grupo"
@@ -144,11 +145,15 @@
     },
     "notifications": {
       "msg_kicked": "O anfitrião expulsou-o do átrio.",
-      "title_kicked": "Expulso do átrio"
+      "msg_prohibited_group_action": "Praticou uma ação proibida quando estava em grupo.",
+      "msg_prohibited_join_request_to_group": "Não é possível juntar-se a um grupo quando se está numa partida.",
+      "title_kicked": "Expulso do átrio",
+      "title_prohibited_group_action": "Grupo de partida!",
+      "title_prohibited_join_request_to_group": "O pedido de adesão falhou!"
     },
     "pause": {
       "how_to_play": "Como jogar",
-      "leave": "Sair"
+      "leave": "Sair do jogo"
     },
     "play_mode": {
       "lobby_list": {

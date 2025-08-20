@@ -20,6 +20,7 @@
       "game_mode": "游戏模式",
       "game_modes": "游戏模式",
       "high": "高",
+      "leave": "离开",
       "loading": "正在載入...",
       "low": "低",
       "medium": "中",
@@ -100,7 +101,7 @@
       "group": "组别",
       "idle": "等待群组主机",
       "in_match_lobby": "在比赛大厅",
-      "leave": "离开",
+      "leave": "离开小组",
       "matchmaking": "寻找匹配...",
       "no_friends_online": "没有在线好友",
       "toggle": "朋友/团体"
@@ -144,11 +145,15 @@
     },
     "notifications": {
       "msg_kicked": "主人把你赶出了大厅。",
-      "title_kicked": "被踢出大厅"
+      "msg_prohibited_group_action": "你在群体中做了一个禁止的动作。",
+      "msg_prohibited_join_request_to_group": "匹配时无法加入组。",
+      "title_kicked": "被踢出大厅",
+      "title_prohibited_group_action": "离队！",
+      "title_prohibited_join_request_to_group": "加入请求失败！"
     },
     "pause": {
       "how_to_play": "如何玩",
-      "leave": "离开"
+      "leave": "离开比赛"
     },
     "play_mode": {
       "lobby_list": {

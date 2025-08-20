@@ -20,6 +20,7 @@
       "game_mode": "Modalità di gioco",
       "game_modes": "Modalità di gioco",
       "high": "Alto",
+      "leave": "Lasciare",
       "loading": "Caricamento...",
       "low": "Basso",
       "medium": "Medio",
@@ -100,7 +101,7 @@
       "group": "Gruppo",
       "idle": "In attesa dell'host di gruppo",
       "in_match_lobby": "In una lobby di partite",
-      "leave": "Lasciare",
+      "leave": "Lasciare il gruppo",
       "matchmaking": "Alla ricerca di una corrispondenza ...",
       "no_friends_online": "Nessun amico online",
       "toggle": "Amici/Gruppo"
@@ -144,11 +145,15 @@
     },
     "notifications": {
       "msg_kicked": "Il padrone di casa vi ha cacciato dall'atrio.",
-      "title_kicked": "Cacciati dall'atrio"
+      "msg_prohibited_group_action": "Avete fatto un'azione proibita quando siete in gruppo.",
+      "msg_prohibited_join_request_to_group": "Non è possibile unirsi a un gruppo durante la partita.",
+      "title_kicked": "Cacciati dall'atrio",
+      "title_prohibited_group_action": "Lasciare il gruppo!",
+      "title_prohibited_join_request_to_group": "Richiesta di adesione fallita!"
     },
     "pause": {
       "how_to_play": "Come giocare",
-      "leave": "Esci"
+      "leave": "Lascia la partita"
     },
     "play_mode": {
       "lobby_list": {

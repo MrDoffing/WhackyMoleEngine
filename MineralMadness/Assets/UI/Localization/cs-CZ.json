@@ -20,6 +20,7 @@
       "game_mode": "Herní režim",
       "game_modes": "Herní režimy",
       "high": "Vysoká",
+      "leave": "Opusťte",
       "loading": "Načítání...",
       "low": "Nízká",
       "medium": "Střední",
@@ -100,7 +101,7 @@
       "group": "Skupina",
       "idle": "Čekání na hostitele skupiny",
       "in_match_lobby": "V zápasové hale",
-      "leave": "Opusťte",
+      "leave": "Opustit skupinu",
       "matchmaking": "Hledání shody ...",
       "no_friends_online": "Žádní přátelé online",
       "toggle": "Přátelé/skupina"
@@ -144,11 +145,15 @@
     },
     "notifications": {
       "msg_kicked": "Hostitel vás vyhodil z haly.",
-      "title_kicked": "Vykopnutí z haly"
+      "msg_prohibited_group_action": "Ve skupině jste provedli zakázanou akci.",
+      "msg_prohibited_join_request_to_group": "Nelze se připojit ke skupině, když je v zápase.",
+      "title_kicked": "Vykopnutí z haly",
+      "title_prohibited_group_action": "Odchod ze skupiny!",
+      "title_prohibited_join_request_to_group": "Žádost o připojení se nezdařila!"
     },
     "pause": {
       "how_to_play": "Jak hrát",
-      "leave": "Opustit"
+      "leave": "Odejít ze zápasu"
     },
     "play_mode": {
       "lobby_list": {

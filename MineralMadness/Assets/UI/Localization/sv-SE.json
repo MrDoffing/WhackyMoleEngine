@@ -20,6 +20,7 @@
       "game_mode": "Spelläge",
       "game_modes": "Spellägen",
       "high": "Hög",
+      "leave": "Lämna",
       "loading": "Laddar ...",
       "low": "Låg",
       "medium": "Mellan",
@@ -100,7 +101,7 @@
       "group": "Grupp",
       "idle": "Väntar på gruppvärd",
       "in_match_lobby": "I en matchlobby",
-      "leave": "Lämna",
+      "leave": "Lämna gruppen",
       "matchmaking": "Söker efter en match ...",
       "no_friends_online": "Inga vänner online",
       "toggle": "Vänner/Grupp"
@@ -144,11 +145,15 @@
     },
     "notifications": {
       "msg_kicked": "Värden har sparkat ut dig från lobbyn.",
-      "title_kicked": "Utsparkad från lobbyn"
+      "msg_prohibited_group_action": "Du gjorde en förbjuden handling när du var i en grupp.",
+      "msg_prohibited_join_request_to_group": "Det går inte att gå med i en grupp när du är i match.",
+      "title_kicked": "Utsparkad från lobbyn",
+      "title_prohibited_group_action": "Lämnar gruppen!",
+      "title_prohibited_join_request_to_group": "Join Request misslyckades!"
     },
     "pause": {
       "how_to_play": "Hur man spelar",
-      "leave": "Lämna"
+      "leave": "Lämna matchen"
     },
     "play_mode": {
       "lobby_list": {
@@ -204,7 +209,7 @@
     },
     "settings": {
       "audio": "Ljud",
-      "benchmark": "Riktmärke",
+      "benchmark": "Benchmark",
       "borderless_fullscreen": "Fullskärm utan border",
       "controller_sensitivity": "Kontrollerspakkänslighet",
       "controls": "Kontroller",

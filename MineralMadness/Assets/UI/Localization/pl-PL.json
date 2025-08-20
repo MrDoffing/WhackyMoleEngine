@@ -20,6 +20,7 @@
       "game_mode": "Tryb gry",
       "game_modes": "Tryby gry",
       "high": "Wysoki",
+      "leave": "Urlop",
       "loading": "Ładowanie...",
       "low": "Niski",
       "medium": "Średni",
@@ -100,7 +101,7 @@
       "group": "Grupa",
       "idle": "Oczekiwanie na hosta grupy",
       "in_match_lobby": "W lobby meczowym",
-      "leave": "Urlop",
+      "leave": "Opuścić grupę",
       "matchmaking": "Poszukiwanie dopasowania ...",
       "no_friends_online": "Brak znajomych online",
       "toggle": "Przyjaciele/grupa"
@@ -144,11 +145,15 @@
     },
     "notifications": {
       "msg_kicked": "Gospodarz wyrzucił cię z lobby.",
-      "title_kicked": "Wyrzucony z lobby"
+      "msg_prohibited_group_action": "Wykonałeś zakazaną czynność w grupie.",
+      "msg_prohibited_join_request_to_group": "Nie można dołączyć do grupy podczas meczu.",
+      "title_kicked": "Wyrzucony z lobby",
+      "title_prohibited_group_action": "Opuszczanie grupy!",
+      "title_prohibited_join_request_to_group": "Dołączenie nie powiodło się!"
     },
     "pause": {
       "how_to_play": "Jak grać",
-      "leave": "Urlop"
+      "leave": "Opuść mecz"
     },
     "play_mode": {
       "lobby_list": {

@@ -20,6 +20,7 @@
       "game_mode": "Pelitila",
       "game_modes": "Pelitilat",
       "high": "Korkea",
+      "leave": "Jätä",
       "loading": "Ladataan...",
       "low": "Matala",
       "medium": "Normaali",
@@ -100,7 +101,7 @@
       "group": "Ryhmä",
       "idle": "Ryhmän isäntää odotetaan",
       "in_match_lobby": "Ottelun aulassa",
-      "leave": "Jätä",
+      "leave": "Jätä ryhmä",
       "matchmaking": "Matchin etsiminen ...",
       "no_friends_online": "Ei ystäviä verkossa",
       "toggle": "Ystävät/ryhmä"
@@ -144,11 +145,15 @@
     },
     "notifications": {
       "msg_kicked": "Isäntä on potkaissut sinut ulos aulasta.",
-      "title_kicked": "Potkittiin ulos aulasta"
+      "msg_prohibited_group_action": "Teit kielletyn teon ryhmässä.",
+      "msg_prohibited_join_request_to_group": "Ryhmään ei voi liittyä, kun ottelu on käynnissä.",
+      "title_kicked": "Potkittiin ulos aulasta",
+      "title_prohibited_group_action": "Lähtevä ryhmä!",
+      "title_prohibited_join_request_to_group": "Liittymispyyntö epäonnistui!"
     },
     "pause": {
       "how_to_play": "Kuinka pelata",
-      "leave": "Poistu"
+      "leave": "Jätä ottelu"
     },
     "play_mode": {
       "lobby_list": {

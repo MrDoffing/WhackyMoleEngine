@@ -20,6 +20,7 @@
       "game_mode": "Modul de joc",
       "game_modes": "Moduri de joc",
       "high": "Mare",
+      "leave": "Plecați",
       "loading": "Încărcare...",
       "low": "Mic",
       "medium": "Mediu",
@@ -100,7 +101,7 @@
       "group": "Grup",
       "idle": "În așteptare pentru gazda grupului",
       "in_match_lobby": "În lobby-ul unui meci",
-      "leave": "Plecați",
+      "leave": "Părăsiți grupul",
       "matchmaking": "În căutarea unei potriviri ...",
       "no_friends_online": "Fără prieteni online",
       "toggle": "Prieteni/Grup"
@@ -144,11 +145,15 @@
     },
     "notifications": {
       "msg_kicked": "Gazda v-a dat afară din hol.",
-      "title_kicked": "Dat afară din hol"
+      "msg_prohibited_group_action": "Ați făcut o acțiune interzisă în cadrul unui grup.",
+      "msg_prohibited_join_request_to_group": "Nu vă puteți alătura unui grup când sunteți în meci.",
+      "title_kicked": "Dat afară din hol",
+      "title_prohibited_group_action": "Părăsirea grupului!",
+      "title_prohibited_join_request_to_group": "Cererea de aderare a eșuat!"
     },
     "pause": {
       "how_to_play": "Cum să joci",
-      "leave": "Plecați"
+      "leave": "Părăsiți meciul"
     },
     "play_mode": {
       "lobby_list": {

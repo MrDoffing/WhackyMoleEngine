@@ -14,12 +14,13 @@
       "continue": "続ける",
       "deposit": "納品",
       "description": "説明",
-      "disabled": "無効",
+      "disabled": "使用不可",
       "enabled": "有効",
       "exit": "終了",
       "game_mode": "ゲームモード",
       "game_modes": "ゲームモード",
       "high": "高",
+      "leave": "終了",
       "loading": "読み込み中...",
       "low": "低",
       "medium": "中",
@@ -100,7 +101,7 @@
       "group": "グループ",
       "idle": "グループホスト待ち",
       "in_match_lobby": "試合ロビーにて",
-      "leave": "出発",
+      "leave": "グループ離脱",
       "matchmaking": "マッチを探す ...",
       "no_friends_online": "オンライン友達なし",
       "toggle": "友人/グループ"
@@ -144,15 +145,19 @@
     },
     "notifications": {
       "msg_kicked": "ホストはあなたをロビーから追い出した。",
-      "title_kicked": "ロビーから追い出される"
+      "msg_prohibited_group_action": "集団の中で禁じられた行為をした。",
+      "msg_prohibited_join_request_to_group": "試合中にグループに参加できない。",
+      "title_kicked": "ロビーから追い出される",
+      "title_prohibited_group_action": "退団！",
+      "title_prohibited_join_request_to_group": "参加リクエストに失敗しました！"
     },
     "pause": {
       "how_to_play": "遊び方",
-      "leave": "出発"
+      "leave": "試合終了"
     },
     "play_mode": {
       "lobby_list": {
-        "description": "カスタム設定で試合に参加したり、試合を作ったりして、心ゆくまで遊びつくそう。",
+        "description": "カスタム設定で試合に参加したり、試合を作ったりして、思う存分遊びしよう。",
         "title": "ロビーリスト"
       },
       "quickplay": {

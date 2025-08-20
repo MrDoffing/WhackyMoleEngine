@@ -20,6 +20,7 @@
       "game_mode": "Oyun modu",
       "game_modes": "Oyun modları",
       "high": "Yüksek",
+      "leave": "Ayrılın",
       "loading": "Yükleniyor...",
       "low": "Düşük",
       "medium": "Orta",
@@ -100,7 +101,7 @@
       "group": "Grup",
       "idle": "Grup ev sahibi bekleniyor",
       "in_match_lobby": "Bir Maç Lobisinde",
-      "leave": "Ayrılın",
+      "leave": "Gruptan ayrılın",
       "matchmaking": "Eşleşme Arayışı ...",
       "no_friends_online": "Çevrimiçi Arkadaş Yok",
       "toggle": "Arkadaşlar/Grup"
@@ -144,11 +145,15 @@
     },
     "notifications": {
       "msg_kicked": "Ev sahibi sizi lobiden kovdu.",
-      "title_kicked": "Lobiden atıldı"
+      "msg_prohibited_group_action": "Bir grup içindeyken yasak bir eylemde bulundunuz.",
+      "msg_prohibited_join_request_to_group": "Maçtayken bir gruba katılamıyorum.",
+      "title_kicked": "Lobiden atıldı",
+      "title_prohibited_group_action": "Gruptan ayrılıyorum!",
+      "title_prohibited_join_request_to_group": "Katılma Talebi Başarısız!"
     },
     "pause": {
       "how_to_play": "Nasıl oynanır",
-      "leave": "Ayrılın"
+      "leave": "Maçtan ayrıl"
     },
     "play_mode": {
       "lobby_list": {

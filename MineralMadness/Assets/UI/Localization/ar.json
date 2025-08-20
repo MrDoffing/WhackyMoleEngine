@@ -20,6 +20,7 @@
       "game_mode": "وضع اللعب",
       "game_modes": "أوضاع اللعبة",
       "high": "مرتفع",
+      "leave": "الإجازة",
       "loading": "تحميل...",
       "low": "متدني",
       "medium": "متوسط",
@@ -100,7 +101,7 @@
       "group": "المجموعة",
       "idle": "في انتظار مضيف المجموعة",
       "in_match_lobby": "في ردهة المباراة",
-      "leave": "الإجازة",
+      "leave": "مجموعة الإجازة",
       "matchmaking": "البحث عن تطابق ...",
       "no_friends_online": "لا يوجد أصدقاء على الإنترنت",
       "toggle": "الأصدقاء/المجموعة"
@@ -144,11 +145,15 @@
     },
     "notifications": {
       "msg_kicked": "قام المضيف بطردك من الردهة.",
-      "title_kicked": "الطرد من الردهة"
+      "msg_prohibited_group_action": "قمت بعمل ممنوع عندما تكون في مجموعة.",
+      "msg_prohibited_join_request_to_group": "لا يمكن الانضمام إلى مجموعة عندما تكون في المباراة.",
+      "title_kicked": "الطرد من الردهة",
+      "title_prohibited_group_action": "مجموعة المغادرة",
+      "title_prohibited_join_request_to_group": "فشل طلب الانضمام!"
     },
     "pause": {
       "how_to_play": "كيفية اللعب",
-      "leave": "مغادرة"
+      "leave": "مغادرة المباراة"
     },
     "play_mode": {
       "lobby_list": {

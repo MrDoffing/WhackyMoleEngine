@@ -20,6 +20,7 @@
       "game_mode": "Játékmód",
       "game_modes": "Játékmódok",
       "high": "Magas",
+      "leave": "Hagyja el a  címet.",
       "loading": "Betöltés...",
       "low": "Alacsony",
       "medium": "Közepes",
@@ -100,7 +101,7 @@
       "group": "Csoport",
       "idle": "Várakozás a csoport hostjára",
       "in_match_lobby": "Egy mérkőzés lobbyjában",
-      "leave": "Hagyja el a  címet.",
+      "leave": "Hagyja el a csoportot",
       "matchmaking": "Párkeresés ...",
       "no_friends_online": "Nincsenek online barátok",
       "toggle": "Barátok/csoport"
@@ -144,11 +145,15 @@
     },
     "notifications": {
       "msg_kicked": "A házigazda kirúgta önt az előcsarnokból.",
-      "title_kicked": "Kirúgták az előcsarnokból"
+      "msg_prohibited_group_action": "Tiltott cselekedetet hajtottál végre, amikor egy csoportban voltál.",
+      "msg_prohibited_join_request_to_group": "Nem lehet csatlakozni egy csoporthoz, amikor a mérkőzésen van.",
+      "title_kicked": "Kirúgták az előcsarnokból",
+      "title_prohibited_group_action": "Elhagyjuk a csoportot!",
+      "title_prohibited_join_request_to_group": "Csatlakozási kérelem sikertelen!"
     },
     "pause": {
       "how_to_play": "Hogyan kell játszani",
-      "leave": "Kilépés"
+      "leave": "Hagyja el a mérkőzést"
     },
     "play_mode": {
       "lobby_list": {

@@ -20,6 +20,7 @@
       "game_mode": "Mode permainan",
       "game_modes": "Mode permainan",
       "high": "Tinggi",
+      "leave": "Pergi.",
       "loading": "Memuat...",
       "low": "Rendah",
       "medium": "Sedang",
@@ -100,7 +101,7 @@
       "group": "Kelompok",
       "idle": "Menunggu tuan rumah grup",
       "in_match_lobby": "Dalam Lobi Pertandingan",
-      "leave": "Pergi.",
+      "leave": "Tinggalkan grup",
       "matchmaking": "Mencari Pasangan yang Cocok ...",
       "no_friends_online": "Tidak Ada Teman Online",
       "toggle": "Teman/Kelompok"
@@ -144,11 +145,15 @@
     },
     "notifications": {
       "msg_kicked": "Tuan rumah telah mengusir Anda dari lobi.",
-      "title_kicked": "Ditendang dari lobi"
+      "msg_prohibited_group_action": "Anda melakukan tindakan terlarang saat berada di dalam grup.",
+      "msg_prohibited_join_request_to_group": "Tidak dapat bergabung dengan grup ketika dalam pertandingan.",
+      "title_kicked": "Ditendang dari lobi",
+      "title_prohibited_group_action": "Meninggalkan Grup!",
+      "title_prohibited_join_request_to_group": "Permintaan Bergabung Gagal!"
     },
     "pause": {
       "how_to_play": "Cara bermain",
-      "leave": "Keluar"
+      "leave": "Tinggalkan pertandingan"
     },
     "play_mode": {
       "lobby_list": {

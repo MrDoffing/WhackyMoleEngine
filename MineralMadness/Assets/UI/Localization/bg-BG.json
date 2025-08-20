@@ -20,6 +20,7 @@
       "game_mode": "Режим на игра",
       "game_modes": "Режими на игра",
       "high": "Висока",
+      "leave": "Напуснете",
       "loading": "Зареждане...",
       "low": "Ниска",
       "medium": "Средна",
@@ -100,7 +101,7 @@
       "group": "Група",
       "idle": "Изчакване за групов хост",
       "in_match_lobby": "В лобито на мача",
-      "leave": "Напуснете",
+      "leave": "Група за напускане",
       "matchmaking": "Търсене на съвпадение ...",
       "no_friends_online": "Няма приятели онлайн",
       "toggle": "Приятели/група"
@@ -144,11 +145,15 @@
     },
     "notifications": {
       "msg_kicked": "Домакинът ви е изгонил от фоайето.",
-      "title_kicked": "Изхвърлен от фоайето"
+      "msg_prohibited_group_action": "Извършили сте забранено действие, когато сте в група.",
+      "msg_prohibited_join_request_to_group": "Не можете да се присъедините към група, когато сте в мач.",
+      "title_kicked": "Изхвърлен от фоайето",
+      "title_prohibited_group_action": "Напускане на групата!",
+      "title_prohibited_join_request_to_group": "Заявката за присъединяване е неуспешна!"
     },
     "pause": {
       "how_to_play": "Как се играе",
-      "leave": "Напускане"
+      "leave": "Напускане на мача"
     },
     "play_mode": {
       "lobby_list": {

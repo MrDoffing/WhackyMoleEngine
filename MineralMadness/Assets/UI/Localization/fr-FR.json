@@ -20,6 +20,7 @@
       "game_mode": "Mode de jeu",
       "game_modes": "Modes de jeu",
       "high": "Haut",
+      "leave": "Laisser",
       "loading": "Chargement...",
       "low": "Faible",
       "medium": "Moyen",
@@ -100,7 +101,7 @@
       "group": "Groupe",
       "idle": "Attente de l'hôte du groupe",
       "in_match_lobby": "Dans un lobby de match",
-      "leave": "Laisser",
+      "leave": "Quitter le groupe",
       "matchmaking": "Recherche d'une correspondance ...",
       "no_friends_online": "Pas d'amis en ligne",
       "toggle": "Amis/Groupe"
@@ -144,11 +145,15 @@
     },
     "notifications": {
       "msg_kicked": "L'hôte vous a expulsé du hall d'entrée.",
-      "title_kicked": "Expulsé du hall d'entrée"
+      "msg_prohibited_group_action": "Vous avez fait une action interdite en groupe.",
+      "msg_prohibited_join_request_to_group": "Impossible de rejoindre un groupe lors d'un match.",
+      "title_kicked": "Expulsé du hall d'entrée",
+      "title_prohibited_group_action": "Quitter le groupe !",
+      "title_prohibited_join_request_to_group": "Échec de la demande d'adhésion !"
     },
     "pause": {
       "how_to_play": "Comment jouer",
-      "leave": "Quitter"
+      "leave": "Quitter le match"
     },
     "play_mode": {
       "lobby_list": {

@@ -20,6 +20,7 @@
       "game_mode": "Spelmodus",
       "game_modes": "Spelmodi",
       "high": "Hoog",
+      "leave": "Verlaat",
       "loading": "Aan het laden...",
       "low": "Laag",
       "medium": "Medium",
@@ -100,7 +101,7 @@
       "group": "Groep",
       "idle": "Wachten op groepshost",
       "in_match_lobby": "In een wedstrijdlobby",
-      "leave": "Verlaat",
+      "leave": "Groep verlaten",
       "matchmaking": "Op zoek naar een match ...",
       "no_friends_online": "Geen vrienden online",
       "toggle": "Vrienden/Groep"
@@ -144,11 +145,15 @@
     },
     "notifications": {
       "msg_kicked": "De gastheer heeft je uit de lobby geschopt.",
-      "title_kicked": "Uit de lobby geschopt"
+      "msg_prohibited_group_action": "Je deed een verboden handeling in een groep.",
+      "msg_prohibited_join_request_to_group": "Kan geen lid worden van een groep bij een wedstrijd.",
+      "title_kicked": "Uit de lobby geschopt",
+      "title_prohibited_group_action": "Groep verlaten!",
+      "title_prohibited_join_request_to_group": "Aanvraag mislukt!"
     },
     "pause": {
       "how_to_play": "Hoe speel je",
-      "leave": "Verlaten"
+      "leave": "Wedstrijd verlaten"
     },
     "play_mode": {
       "lobby_list": {

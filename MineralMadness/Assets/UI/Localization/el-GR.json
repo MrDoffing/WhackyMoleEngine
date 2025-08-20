@@ -20,6 +20,7 @@
       "game_mode": "Λειτουργία παιχνιδιού",
       "game_modes": "Τρόποι παιχνιδιού",
       "high": "Υψηλό",
+      "leave": "Αφήστε το",
       "loading": "Φόρτωση...",
       "low": "Χαμηλό",
       "medium": "Μέτριο",
@@ -100,7 +101,7 @@
       "group": "Ομάδα",
       "idle": "Αναμονή για ξενιστή ομάδας",
       "in_match_lobby": "Σε ένα λόμπι αγώνα",
-      "leave": "Αφήστε το",
+      "leave": "Αφήστε την ομάδα",
       "matchmaking": "Αναζητώντας ένα ταίρι ...",
       "no_friends_online": "Δεν υπάρχουν φίλοι online",
       "toggle": "Φίλοι/Ομάδα"
@@ -144,11 +145,15 @@
     },
     "notifications": {
       "msg_kicked": "Ο οικοδεσπότης σας έδιωξε από το λόμπι.",
-      "title_kicked": "Εκδιώχθηκε από το λόμπι"
+      "msg_prohibited_group_action": "Κάνατε μια απαγορευμένη ενέργεια όταν ήσασταν σε μια ομάδα.",
+      "msg_prohibited_join_request_to_group": "Δεν μπορείτε να συμμετάσχετε σε ομάδα όταν βρίσκεστε σε αγώνα.",
+      "title_kicked": "Εκδιώχθηκε από το λόμπι",
+      "title_prohibited_group_action": "Φεύγοντας από την ομάδα!",
+      "title_prohibited_join_request_to_group": "Το αίτημα συμμετοχής απέτυχε!"
     },
     "pause": {
       "how_to_play": "Πώς να παίξετε",
-      "leave": "Αποχώρηση"
+      "leave": "Αφήστε τον αγώνα"
     },
     "play_mode": {
       "lobby_list": {
