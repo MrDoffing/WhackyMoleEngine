@@ -97,30 +97,37 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 {
 	// Create the most common formats we will use
 	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
+	m_root = std::make_shared<UIGroup>();
+	m_root->setIsRootParent(true);
 
-	float scale = 1.0f;
-	float logoPadding = 10.0f;
+
+	float scale = 0.75f;
+	float logoPadding = 50.0f;
 	float2 logoSize = float2(836.0f, 300.0f) * scale;
-	float2 logoPos = float2(screenSize.x * 0.5f, (logoSize.y * 0.5f) + logoPadding);
+	//float2 logoPos = float2(screenSize.x * 0.5f, (logoSize.y * 0.5f) + logoPadding);
 
-	//float2 logoPos(screenSize / 2 + float2(0, -screenSize.y / 4));
-	m_mineralMadness = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), logoSize), L"MineralMadness.svg");
-	m_mineralMadness->setTranslation(logoPos);
-	m_mineralMadness->setIsRootParent();
+	//float2 logoPos(screenSize / 2 + float2(0, -screenSize.y / 3.5));
 
-	m_fuse = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(66.0f, 66.0f)), L"Fuse.svg");
+	m_mineralMadness = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), logoSize, HorAlign::Center, VerAlign::Center), L"MineralMadness.svg");
+	m_root->addChild(m_mineralMadness);
+	//m_mineralMadness->setIsRootParent();
+
+	m_fuse = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(66.0f, 66.0f), HorAlign::Center, VerAlign::Center), L"Fuse.svg");
 	m_fuse->setTranslation(logoSize * 0.5f * float2(0.75f, -0.80f));
-	m_sparkleBomb = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(51.0f, 51.0f) * scale * 0.5f), L"Sparkle.svg");
+	m_sparkleBomb = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(51.0f, 51.0f) * scale * 0.5f, HorAlign::Center, VerAlign::Center), L"Sparkle.svg");
 	m_sparkleBomb->setTranslation(logoSize * 0.5f * float2(0.50f, -0.70f));
-	m_sparkleM = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(51.0f, 51.0f) * scale * 0.75f), L"Sparkle.svg");
+	m_sparkleM = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(51.0f, 51.0f) * scale * 0.75f, HorAlign::Center, VerAlign::Center), L"Sparkle.svg");
 	m_sparkleM->setTranslation(logoSize * 0.5f * float2(0.25f, 0.92f));
-	m_sparkleE = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(51.0f, 51.0f) * scale * 0.65f), L"Sparkle.svg");
+	m_sparkleE = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(51.0f, 51.0f) * scale * 0.65f, HorAlign::Center, VerAlign::Center), L"Sparkle.svg");
 	m_sparkleE->setTranslation(logoSize * 0.5f * float2(-0.815f, -0.84f));
 
 	m_mineralMadness->addChild(m_fuse);
 	m_mineralMadness->addChild(m_sparkleBomb);
 	m_mineralMadness->addChild(m_sparkleM);
 	m_mineralMadness->addChild(m_sparkleE);
+
+	float2 logoPos = float2(0.0f, -(logoSize.y * 0.5f) - logoPadding);
+	m_mineralMadness->setTranslation(logoPos);
 
 	//Discord logo
 	float discordScale = 0.5f;
@@ -142,9 +149,6 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	float buttonShadow = 10.0f;
 	float buttonRoundness = 15.0f;
 	m_leftStickinUse = false;
-
-	m_root = std::make_shared<UIGroup>();
-	m_root->setIsRootParent(true);
 	m_root->setTranslation(buttonStartPos);
 
 	m_playButton = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
@@ -467,7 +471,7 @@ void StartUIState::drawUI()
 
 	CommonMenuFoundation::drawUI_background();
 
-	m_mineralMadness->render();
+	//m_mineralMadness->render();
 	//m_discord->render();
 
 	//Buttons
