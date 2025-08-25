@@ -143,6 +143,13 @@
       "singleplayer": "Singleplayer",
       "title": "Mineral Madness"
     },
+    "matchmaking": {
+      "connectingtolobby": "Connecting to lobby...",
+      "estimatedwaittime": "Estimated wait time",
+      "searchingforlobbies": "Searching for lobbies",
+      "startingmatch": "Starting match...",
+      "waitingforplayers": "Waiting for players ..."
+    },
     "notifications": {
       "msg_kicked": "The host has kicked you from the lobby.",
       "msg_prohibited_group_action": "You did a forbidden action when in a group.",

@@ -143,6 +143,13 @@
       "singleplayer": "Egyjátékos",
       "title": "Ásványi őrület"
     },
+    "matchmaking": {
+      "connectingtolobby": "Csatlakozás a lobbyhoz...",
+      "estimatedwaittime": "Becsült várakozási idő",
+      "searchingforlobbies": "Lobbik keresése",
+      "startingmatch": "Mérkőzés indítása...",
+      "waitingforplayers": "Várjuk a játékosokat ..."
+    },
     "notifications": {
       "msg_kicked": "A házigazda kirúgta önt az előcsarnokból.",
       "msg_prohibited_group_action": "Tiltott cselekedetet hajtottál végre, amikor egy csoportban voltál.",

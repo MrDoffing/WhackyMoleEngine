@@ -143,6 +143,13 @@
       "singleplayer": "Un jugador",
       "title": "Locura por los minerales"
     },
+    "matchmaking": {
+      "connectingtolobby": "Conectando al lobby...",
+      "estimatedwaittime": "Tiempo estimado de espera",
+      "searchingforlobbies": "Búsqueda de vestíbulos",
+      "startingmatch": "Iniciando partida...",
+      "waitingforplayers": "Esperando a los jugadores ..."
+    },
     "notifications": {
       "msg_kicked": "El anfitrión te ha echado del vestíbulo.",
       "msg_prohibited_group_action": "Has realizado una acción prohibida estando en grupo.",

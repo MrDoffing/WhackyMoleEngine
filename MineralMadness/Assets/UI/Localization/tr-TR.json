@@ -143,6 +143,13 @@
       "singleplayer": "Tek Oyunculu",
       "title": "Mineral Çılgınlığı"
     },
+    "matchmaking": {
+      "connectingtolobby": "Lobiye bağlanıyor...",
+      "estimatedwaittime": "Tahmini bekleme süresi",
+      "searchingforlobbies": "Lobiler için arama",
+      "startingmatch": "Maç başlatılıyor...",
+      "waitingforplayers": "Oyuncuları bekliyorum..."
+    },
     "notifications": {
       "msg_kicked": "Ev sahibi sizi lobiden kovdu.",
       "msg_prohibited_group_action": "Bir grup içindeyken yasak bir eylemde bulundunuz.",

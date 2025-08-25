@@ -68,7 +68,7 @@ private:
 	void startMatchmaking() override;
 	void stopMatchmaking() override;
 	MatchmakingState getMatchmakingState() const override;
-	std::string getMatchmakingFeedback() const override;
+	std::wstring getMatchmakingFeedback() const override;
 	float getMatchmakingDuration() const override;
 
 public:

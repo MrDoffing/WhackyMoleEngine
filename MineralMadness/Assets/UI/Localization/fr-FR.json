@@ -143,6 +143,13 @@
       "singleplayer": "Solo",
       "title": "La folie des minéraux"
     },
+    "matchmaking": {
+      "connectingtolobby": "Connexion au lobby...",
+      "estimatedwaittime": "Temps d'attente estimé",
+      "searchingforlobbies": "Recherche de lobbies",
+      "startingmatch": "Démarrage du match...",
+      "waitingforplayers": "En attente de joueurs ..."
+    },
     "notifications": {
       "msg_kicked": "L'hôte vous a expulsé du hall d'entrée.",
       "msg_prohibited_group_action": "Vous avez fait une action interdite en groupe.",

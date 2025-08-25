@@ -143,6 +143,13 @@
       "singleplayer": "Giocatore singolo",
       "title": "Follia minerale"
     },
+    "matchmaking": {
+      "connectingtolobby": "Connessione alla lobby...",
+      "estimatedwaittime": "Tempo di attesa stimato",
+      "searchingforlobbies": "Ricerca di lobby",
+      "startingmatch": "Avvio partita...",
+      "waitingforplayers": "In attesa di giocatori ..."
+    },
     "notifications": {
       "msg_kicked": "Il padrone di casa vi ha cacciato dall'atrio.",
       "msg_prohibited_group_action": "Avete fatto un'azione proibita quando siete in gruppo.",

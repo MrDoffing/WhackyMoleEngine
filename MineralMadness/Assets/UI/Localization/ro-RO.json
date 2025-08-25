@@ -143,6 +143,13 @@
       "singleplayer": "Singleplayer",
       "title": "Nebunia minerală"
     },
+    "matchmaking": {
+      "connectingtolobby": "Se conectează la lobby...",
+      "estimatedwaittime": "Timpul de așteptare estimat",
+      "searchingforlobbies": "Căutarea de lobby-uri",
+      "startingmatch": "Se pornește partida...",
+      "waitingforplayers": "În așteptarea jucătorilor ..."
+    },
     "notifications": {
       "msg_kicked": "Gazda v-a dat afară din hol.",
       "msg_prohibited_group_action": "Ați făcut o acțiune interzisă în cadrul unui grup.",

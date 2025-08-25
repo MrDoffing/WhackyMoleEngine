@@ -143,6 +143,13 @@
       "singleplayer": "Enkeltspiller",
       "title": "Mineralsk galskab"
     },
+    "matchmaking": {
+      "connectingtolobby": "Tilslutter til lobby...",
+      "estimatedwaittime": "Anslået ventetid",
+      "searchingforlobbies": "Søger efter lobbyer",
+      "startingmatch": "Starter kampen...",
+      "waitingforplayers": "Venter på spillere ..."
+    },
     "notifications": {
       "msg_kicked": "Værten har smidt dig ud af lobbyen.",
       "msg_prohibited_group_action": "Du foretog en forbudt handling, når du var i en gruppe.",

@@ -143,6 +143,13 @@
       "singleplayer": "Yksinpeli",
       "title": "Mineraalihulluus"
     },
+    "matchmaking": {
+      "connectingtolobby": "Yhdistetään lobbyyn...",
+      "estimatedwaittime": "Arvioitu odotusaika",
+      "searchingforlobbies": "Aulojen etsiminen",
+      "startingmatch": "Käynnistetään ottelu...",
+      "waitingforplayers": "Odotamme pelaajia ..."
+    },
     "notifications": {
       "msg_kicked": "Isäntä on potkaissut sinut ulos aulasta.",
       "msg_prohibited_group_action": "Teit kielletyn teon ryhmässä.",

@@ -143,6 +143,13 @@
       "singleplayer": "En spelare",
       "title": "Mineral Madness"
     },
+    "matchmaking": {
+      "connectingtolobby": "Ansluter till lobby...",
+      "estimatedwaittime": "Beräknad väntetid",
+      "searchingforlobbies": "Söker efter lobbyer",
+      "startingmatch": "Startar matchen...",
+      "waitingforplayers": "Väntar på spelare ..."
+    },
     "notifications": {
       "msg_kicked": "Värden har sparkat ut dig från lobbyn.",
       "msg_prohibited_group_action": "Du gjorde en förbjuden handling när du var i en grupp.",
@@ -153,7 +160,7 @@
     },
     "pause": {
       "how_to_play": "Hur man spelar",
-      "leave": "Lämna matchen"
+      "leave": "Lämna match"
     },
     "play_mode": {
       "lobby_list": {

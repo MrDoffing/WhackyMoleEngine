@@ -143,6 +143,13 @@
       "singleplayer": "لاعب واحد",
       "title": "جنون المعادن"
     },
+    "matchmaking": {
+      "connectingtolobby": "جاري الاتصال بالردهة...",
+      "estimatedwaittime": "وقت الانتظار المقدر",
+      "searchingforlobbies": "البحث عن الردهات",
+      "startingmatch": "بدء المباراة...",
+      "waitingforplayers": "في انتظار اللاعبين ..."
+    },
     "notifications": {
       "msg_kicked": "قام المضيف بطردك من الردهة.",
       "msg_prohibited_group_action": "قمت بعمل ممنوع عندما تكون في مجموعة.",

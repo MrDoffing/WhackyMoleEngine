@@ -27,7 +27,7 @@ private:
 
 	MatchmakingState m_state = MatchmakingState::Idle;
 
-	std::string m_matchmakingFeedback;
+	std::wstring m_matchmakingFeedback;
 
 private:
 
@@ -48,7 +48,7 @@ public:
 	void update(double dt);
 
 	MatchmakingState getState() const;
-	std::string getMatchmakingFeedback() const;
+	std::wstring getMatchmakingFeedback() const;
 	float getMatchmakingDuration() const;
 
 	MatchmakingManager(LobbyManager* pLobbyManager);

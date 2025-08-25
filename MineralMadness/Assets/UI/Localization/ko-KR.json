@@ -143,6 +143,13 @@
       "singleplayer": "싱글플레이어",
       "title": "미네랄 광기"
     },
+    "matchmaking": {
+      "connectingtolobby": "로비에 연결 중...",
+      "estimatedwaittime": "예상 대기 시간",
+      "searchingforlobbies": "로비 검색",
+      "startingmatch": "경기 시작 중...",
+      "waitingforplayers": "플레이어를 기다리는 중 ..."
+    },
     "notifications": {
       "msg_kicked": "호스트가 로비에서 여러분을 쫓아냈습니다.",
       "msg_prohibited_group_action": "그룹에 있을 때 금지된 행동을 했습니다.",

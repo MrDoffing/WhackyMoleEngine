@@ -143,6 +143,13 @@
       "singleplayer": "Um jogador",
       "title": "Loucura mineral"
     },
+    "matchmaking": {
+      "connectingtolobby": "A ligar ao lobby...",
+      "estimatedwaittime": "Tempo de espera estimado",
+      "searchingforlobbies": "Pesquisa de lobbies",
+      "startingmatch": "A iniciar partida...",
+      "waitingforplayers": "À espera de jogadores ..."
+    },
     "notifications": {
       "msg_kicked": "O anfitrião expulsou-o do átrio.",
       "msg_prohibited_group_action": "Praticou uma ação proibida quando estava em grupo.",

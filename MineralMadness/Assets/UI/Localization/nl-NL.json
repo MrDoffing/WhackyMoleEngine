@@ -143,6 +143,13 @@
       "singleplayer": "Voor één speler",
       "title": "Mineral Madness"
     },
+    "matchmaking": {
+      "connectingtolobby": "Verbinden met lobby...",
+      "estimatedwaittime": "Geschatte wachttijd",
+      "searchingforlobbies": "Zoeken naar lobby's",
+      "startingmatch": "Wedstrijd wordt gestart...",
+      "waitingforplayers": "Wachten op spelers ..."
+    },
     "notifications": {
       "msg_kicked": "De gastheer heeft je uit de lobby geschopt.",
       "msg_prohibited_group_action": "Je deed een verboden handeling in een groep.",

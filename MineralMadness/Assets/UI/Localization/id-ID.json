@@ -143,6 +143,13 @@
       "singleplayer": "Pemain tunggal",
       "title": "Kegilaan Mineral"
     },
+    "matchmaking": {
+      "connectingtolobby": "Menghubungkan ke lobi...",
+      "estimatedwaittime": "Perkiraan waktu tunggu",
+      "searchingforlobbies": "Mencari lobi",
+      "startingmatch": "Memulai pertandingan...",
+      "waitingforplayers": "Menunggu para pemain ..."
+    },
     "notifications": {
       "msg_kicked": "Tuan rumah telah mengusir Anda dari lobi.",
       "msg_prohibited_group_action": "Anda melakukan tindakan terlarang saat berada di dalam grup.",

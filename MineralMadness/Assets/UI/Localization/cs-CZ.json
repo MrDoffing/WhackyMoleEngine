@@ -143,6 +143,13 @@
       "singleplayer": "Jeden hráč",
       "title": "Minerální šílenství"
     },
+    "matchmaking": {
+      "connectingtolobby": "Připojování k lobby...",
+      "estimatedwaittime": "Odhadovaná čekací doba",
+      "searchingforlobbies": "Vyhledávání lobby",
+      "startingmatch": "Spouštění zápasu...",
+      "waitingforplayers": "Čekání na hráče..."
+    },
     "notifications": {
       "msg_kicked": "Hostitel vás vyhodil z haly.",
       "msg_prohibited_group_action": "Ve skupině jste provedli zakázanou akci.",

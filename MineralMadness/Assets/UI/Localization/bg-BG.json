@@ -143,6 +143,13 @@
       "singleplayer": "Самостоятелна игра",
       "title": "Минерална лудост"
     },
+    "matchmaking": {
+      "connectingtolobby": "Свързване с лоби...",
+      "estimatedwaittime": "Очаквано време за изчакване",
+      "searchingforlobbies": "Търсене на лобита",
+      "startingmatch": "Стартиране на мача...",
+      "waitingforplayers": "В очакване на играчи..."
+    },
     "notifications": {
       "msg_kicked": "Домакинът ви е изгонил от фоайето.",
       "msg_prohibited_group_action": "Извършили сте забранено действие, когато сте в група.",

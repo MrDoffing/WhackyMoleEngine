@@ -143,6 +143,13 @@
       "singleplayer": "单人游戏",
       "title": "疯狂矿物"
     },
+    "matchmaking": {
+      "connectingtolobby": "正在连接大厅...",
+      "estimatedwaittime": "预计等待时间",
+      "searchingforlobbies": "搜索大厅",
+      "startingmatch": "正在开始比赛...",
+      "waitingforplayers": "等待球员..."
+    },
     "notifications": {
       "msg_kicked": "主人把你赶出了大厅。",
       "msg_prohibited_group_action": "你在群体中做了一个禁止的动作。",
