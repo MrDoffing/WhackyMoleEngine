@@ -47,6 +47,7 @@ private:
 
 	// Sounds
 	SoundEntity m_sound_hit;
+	SoundEntity m_sound_hitmarker;
 	SoundEntity m_sound_throw;
 
 	// Particles

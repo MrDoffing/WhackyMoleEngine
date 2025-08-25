@@ -336,13 +336,6 @@ void PlayerState::dealDamage(float damage, ClientID sourceID, NetShared::DamageT
 	event.damageType = (int)damageType;
 	event.dispatch();
 
-	if (sourceID == getScene()->getPlayer().getClientId()) {
-		// Dispatch hitmarker event
-		RenderHitMarkerEvent hitMarkerEvent;
-		hitMarkerEvent.weapontype = damageType;
-		hitMarkerEvent.dispatch();
-	}
-
 	if (NetworkObjectIdentifier::isHost()) {
 		float newHealth = Clamp<float>(m_data.health - damage, 0, m_data.maxHealth);
 		setHealth(newHealth);

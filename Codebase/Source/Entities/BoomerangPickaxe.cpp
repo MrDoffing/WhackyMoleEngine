@@ -249,6 +249,7 @@ void BoomerangPickaxe::onInitilization()
 	m_diggingParticles->loadPreset("digging");
 
 	m_sound_hit.setSound("hitRock");
+	m_sound_hitmarker.setSound("hitmarker");
 	m_sound_throw.setSound("boomerangThrow");
 }
 
@@ -318,6 +319,13 @@ void BoomerangPickaxe::onCollision(GameObject* object)
 		else if (playerInterface != nullptr) {
 			float3 knockback = Normalize(object->getPosition() - getPosition()) * 2.f;
 			playerInterface->dealDamage(m_damageOnHit, m_clientId, NetShared::DamageType::Pickaxe, knockback);
+
+			// Dispatch hitmarker event
+			RenderHitMarkerEvent event;
+			event.weapontype = NetShared::DamageType::Pickaxe;
+			event.dispatch();
+			// Play hit sound
+			m_sound_hitmarker.play();
 		}
 		else if (object->getClassID() == Identifier::GetClassID<DepositStation>()) {
 			DepositStation* obj = static_cast<DepositStation*>(object);

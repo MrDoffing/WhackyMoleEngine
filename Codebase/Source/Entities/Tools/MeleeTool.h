@@ -29,6 +29,7 @@ private:
 	float m_mineralsPerVolumeUnit;
 	float m_mineralCollection = 0.f;
 
+	SoundEntity m_sound_hitmarker;
 	SoundEntity m_sound_hitIndestructable;
 
 	SoundEntity m_sound_hit_hard;
