@@ -202,7 +202,7 @@ void MatchmakingManager::update(double dt)
 				// start match if timer is up and has more than 1 connected players
 				// - fill empty slots with bots
 				m_waitingForPlayersTimer += (float)dt;
-				if (m_waitingForPlayersTimer >= m_waitingForPlayersTimerTimeout && nrOfRealPlayers >= 2) {
+				if (m_waitingForPlayersTimer >= m_waitingForPlayersTimerTimeout && nrOfRealPlayers >= m_minimumPlayersToStartLobby) {
 					// fill empty slots with bots
 					const int botsToAdd = (int)gamemodeInfo.playerCapacity - nrOfRealPlayers;
 					for (size_t i = 0; i < botsToAdd; i++)

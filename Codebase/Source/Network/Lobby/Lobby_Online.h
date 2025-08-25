@@ -41,7 +41,7 @@ private:
 	/* Lobby */
 	std::string m_lobbyName;
 	LobbyState m_lobbyState = LobbyState::Setup;
-	float m_countdownTimerDuration = 4.f;
+	float m_countdownTimerDuration = 3.f;
 	float m_countdownTimer = m_countdownTimerDuration;
 	SteamAPICall_t m_steamCall_joinLobby = k_uAPICallInvalid;
 	static const uint64 INVALID_LOBBY_ID = 0u;
