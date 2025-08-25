@@ -564,7 +564,7 @@ MatchmakingState LobbyManager::getMatchmakingState() const
 	return m_matchmakingManager.getState();
 }
 
-std::string LobbyManager::getMatchmakingFeedback() const
+std::wstring LobbyManager::getMatchmakingFeedback() const
 {
 	return m_matchmakingManager.getMatchmakingFeedback();
 }

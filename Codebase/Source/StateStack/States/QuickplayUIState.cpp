@@ -227,7 +227,7 @@ void QuickplayUIState::update(double dt)
 		////int timeInQueue = (int)Network::getInstance()->m_matchmakingInfo.timeInQueue;
 		//int timeInQueue = 0;
 		//text += Localization::getInstance().getWString(L"ui.quickplay.time") + L" " + std::to_wstring(timeInQueue) + L" " + Localization::getInstance().getWString(L"ui.quickplay.seconds");
-		std::wstring text = str2wstr(matchmaker.getMatchmakingFeedback());
+		std::wstring text = matchmaker.getMatchmakingFeedback();
 		text += L"\n";
 		int duration = (int)floor(matchmaker.getMatchmakingDuration());
 		text += L"Time in Matchmaking: " + str2wstr(toReadableTime(duration));

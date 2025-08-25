@@ -17,6 +17,7 @@
       "disabled": "Letiltva",
       "enabled": "Engedélyezve",
       "exit": "Kilépés",
+      "exit_prompt": "Biztos, hogy el akarja hagyni az előcsarnokot?",
       "game_mode": "Játékmód",
       "game_modes": "Játékmódok",
       "high": "Magas",
@@ -142,6 +143,13 @@
       "play": "Játszás",
       "singleplayer": "Egyjátékos",
       "title": "Ásványi őrület"
+    },
+    "matchmaking": {
+      "connectingtolobby": "Csatlakozás a lobbyhoz...",
+      "estimatedwaittime": "Becsült várakozási idő",
+      "searchingforlobbies": "Lobbik keresése",
+      "startingmatch": "Mérkőzés indítása...",
+      "waitingforplayers": "Várjuk a játékosokat ..."
     },
     "notifications": {
       "msg_kicked": "A házigazda kirúgta önt az előcsarnokból.",

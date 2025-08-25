@@ -17,6 +17,7 @@
       "disabled": "Deaktiveret",
       "enabled": "Aktiveret",
       "exit": "Afslut",
+      "exit_prompt": "Er du sikker på, at du vil forlade lobbyen?",
       "game_mode": "Spiltilstand",
       "game_modes": "Spiltilstande",
       "high": "Høj",
@@ -142,6 +143,13 @@
       "play": "Spil",
       "singleplayer": "Enkeltspiller",
       "title": "Mineralsk galskab"
+    },
+    "matchmaking": {
+      "connectingtolobby": "Tilslutter til lobby...",
+      "estimatedwaittime": "Anslået ventetid",
+      "searchingforlobbies": "Søger efter lobbyer",
+      "startingmatch": "Starter kampen...",
+      "waitingforplayers": "Venter på spillere ..."
     },
     "notifications": {
       "msg_kicked": "Værten har smidt dig ud af lobbyen.",

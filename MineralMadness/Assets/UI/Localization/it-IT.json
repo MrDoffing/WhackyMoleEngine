@@ -17,6 +17,7 @@
       "disabled": "Disattivato",
       "enabled": "Abilitato",
       "exit": "Esci",
+      "exit_prompt": "Sei sicuro di voler lasciare l'atrio?",
       "game_mode": "Modalità di gioco",
       "game_modes": "Modalità di gioco",
       "high": "Alto",
@@ -142,6 +143,13 @@
       "play": "Gioca",
       "singleplayer": "Giocatore singolo",
       "title": "Follia minerale"
+    },
+    "matchmaking": {
+      "connectingtolobby": "Connessione alla lobby...",
+      "estimatedwaittime": "Tempo di attesa stimato",
+      "searchingforlobbies": "Ricerca di lobby",
+      "startingmatch": "Avvio partita...",
+      "waitingforplayers": "In attesa di giocatori ..."
     },
     "notifications": {
       "msg_kicked": "Il padrone di casa vi ha cacciato dall'atrio.",

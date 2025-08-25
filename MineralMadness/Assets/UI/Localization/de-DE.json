@@ -17,6 +17,7 @@
       "disabled": "Deaktiviert",
       "enabled": "Aktiviert",
       "exit": "Beenden",
+      "exit_prompt": "Sind Sie sicher, dass Sie die Lobby verlassen wollen?",
       "game_mode": "Spielmodus",
       "game_modes": "Spielmodi",
       "high": "Hoch",
@@ -142,6 +143,13 @@
       "play": "Spielen",
       "singleplayer": "Einzelspieler",
       "title": "Mineralien-Wahnsinn"
+    },
+    "matchmaking": {
+      "connectingtolobby": "Verbindung zur Lobby...",
+      "estimatedwaittime": "Geschätzte Wartezeit",
+      "searchingforlobbies": "Suche nach Lobbys",
+      "startingmatch": "Spiel wird gestartet...",
+      "waitingforplayers": "Warten auf Spieler ..."
     },
     "notifications": {
       "msg_kicked": "Der Gastgeber hat Sie aus der Lobby geworfen.",

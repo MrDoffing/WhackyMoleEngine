@@ -17,6 +17,7 @@
       "disabled": "Dezactivat",
       "enabled": "Activat",
       "exit": "Ieșire",
+      "exit_prompt": "Sunteți sigur că doriți să părăsiți holul?",
       "game_mode": "Modul de joc",
       "game_modes": "Moduri de joc",
       "high": "Mare",
@@ -142,6 +143,13 @@
       "play": "Joc",
       "singleplayer": "Singleplayer",
       "title": "Nebunia minerală"
+    },
+    "matchmaking": {
+      "connectingtolobby": "Se conectează la lobby...",
+      "estimatedwaittime": "Timpul de așteptare estimat",
+      "searchingforlobbies": "Căutarea de lobby-uri",
+      "startingmatch": "Se pornește partida...",
+      "waitingforplayers": "În așteptarea jucătorilor ..."
     },
     "notifications": {
       "msg_kicked": "Gazda v-a dat afară din hol.",

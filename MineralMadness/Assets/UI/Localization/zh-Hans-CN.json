@@ -17,6 +17,7 @@
       "disabled": "已禁用",
       "enabled": "已启用",
       "exit": "退出",
+      "exit_prompt": "你确定要离开大厅吗？",
       "game_mode": "游戏模式",
       "game_modes": "游戏模式",
       "high": "高",
@@ -142,6 +143,13 @@
       "play": "开始",
       "singleplayer": "单人游戏",
       "title": "疯狂矿物"
+    },
+    "matchmaking": {
+      "connectingtolobby": "正在连接大厅...",
+      "estimatedwaittime": "预计等待时间",
+      "searchingforlobbies": "搜索大厅",
+      "startingmatch": "正在开始比赛...",
+      "waitingforplayers": "等待球员..."
     },
     "notifications": {
       "msg_kicked": "主人把你赶出了大厅。",

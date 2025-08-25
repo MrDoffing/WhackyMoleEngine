@@ -17,6 +17,7 @@
       "disabled": "Απενεργοποιημένο",
       "enabled": "Ενεργοποιημένο",
       "exit": "Έξοδος",
+      "exit_prompt": "Είστε σίγουρος ότι θέλετε να φύγετε από το λόμπι;",
       "game_mode": "Λειτουργία παιχνιδιού",
       "game_modes": "Τρόποι παιχνιδιού",
       "high": "Υψηλό",
@@ -142,6 +143,13 @@
       "play": "Παίξε",
       "singleplayer": "Μονός παίκτης",
       "title": "Τρέλα των ορυκτών"
+    },
+    "matchmaking": {
+      "connectingtolobby": "Σύνδεση στο λόμπι...",
+      "estimatedwaittime": "Εκτιμώμενος χρόνος αναμονής",
+      "searchingforlobbies": "Αναζήτηση για λόμπι",
+      "startingmatch": "Ξεκινώντας αγώνα...",
+      "waitingforplayers": "Αναμονή για παίκτες ..."
     },
     "notifications": {
       "msg_kicked": "Ο οικοδεσπότης σας έδιωξε από το λόμπι.",

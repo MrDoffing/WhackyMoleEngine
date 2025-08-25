@@ -17,6 +17,7 @@
       "disabled": "Disabled",
       "enabled": "Enabled",
       "exit": "Exit",
+      "exit_prompt": "Are you sure you want to leave the lobby?",
       "game_mode": "Game mode",
       "game_modes": "Game modes",
       "high": "High",
@@ -142,6 +143,13 @@
       "play": "Play",
       "singleplayer": "Singleplayer",
       "title": "Mineral Madness"
+    },
+    "matchmaking": {
+      "connectingtolobby": "Connecting to lobby...",
+      "estimatedwaittime": "Estimated wait time",
+      "searchingforlobbies": "Searching for lobbies",
+      "startingmatch": "Starting match...",
+      "waitingforplayers": "Waiting for players ..."
     },
     "notifications": {
       "msg_kicked": "The host has kicked you from the lobby.",

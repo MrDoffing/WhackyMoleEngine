@@ -17,6 +17,7 @@
       "disabled": "Vypnuto",
       "enabled": "Zapnuto",
       "exit": "Odejít",
+      "exit_prompt": "Určitě chcete opustit halu?",
       "game_mode": "Herní režim",
       "game_modes": "Herní režimy",
       "high": "Vysoká",
@@ -142,6 +143,13 @@
       "play": "Hrát",
       "singleplayer": "Jeden hráč",
       "title": "Minerální šílenství"
+    },
+    "matchmaking": {
+      "connectingtolobby": "Připojování k lobby...",
+      "estimatedwaittime": "Odhadovaná čekací doba",
+      "searchingforlobbies": "Vyhledávání lobby",
+      "startingmatch": "Spouštění zápasu...",
+      "waitingforplayers": "Čekání na hráče..."
     },
     "notifications": {
       "msg_kicked": "Hostitel vás vyhodil z haly.",

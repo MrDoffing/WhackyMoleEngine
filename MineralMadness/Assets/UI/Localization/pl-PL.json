@@ -17,6 +17,7 @@
       "disabled": "Wyłączone",
       "enabled": "Włączone",
       "exit": "Wyjdź",
+      "exit_prompt": "Czy na pewno chcesz opuścić lobby?",
       "game_mode": "Tryb gry",
       "game_modes": "Tryby gry",
       "high": "Wysoki",
@@ -142,6 +143,13 @@
       "play": "Grać",
       "singleplayer": "Singleplayer",
       "title": "Mineralne szaleństwo"
+    },
+    "matchmaking": {
+      "connectingtolobby": "Łączenie z lobby...",
+      "estimatedwaittime": "Szacowany czas oczekiwania",
+      "searchingforlobbies": "Wyszukiwanie lobby",
+      "startingmatch": "Rozpoczynanie meczu...",
+      "waitingforplayers": "Oczekiwanie na graczy ..."
     },
     "notifications": {
       "msg_kicked": "Gospodarz wyrzucił cię z lobby.",

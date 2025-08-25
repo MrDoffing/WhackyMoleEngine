@@ -2,6 +2,7 @@
 #include "LobbyManager.h"
 #include "MatchmakingManager.h"
 #include "GameplayEvents.h"
+#include "Localization.h"
 
 void MatchmakingManager::onEvent(const Event* e)
 {
@@ -96,7 +97,7 @@ void MatchmakingManager::update(double dt)
 	switch (m_state)
 	{
 	case MatchmakingState::Idle: {
-		m_matchmakingFeedback = "";
+		m_matchmakingFeedback = L"";
 		break;
 	}
 	case MatchmakingState::Searching: {
@@ -151,12 +152,12 @@ void MatchmakingManager::update(double dt)
 			}
 		}
 		else {
-			m_matchmakingFeedback = "Searching for lobbies";
+			m_matchmakingFeedback = Localization::getInstance().getWString(L"ui.matchmaking.searchingforlobbies");
 		}
 		break;
 	}
 	case MatchmakingState::ConnectingToLobby: {
-		m_matchmakingFeedback = "Connecting to lobby";
+		m_matchmakingFeedback = Localization::getInstance().getWString(L"ui.matchmaking.connectingtolobby");
 		const bool finishedConnectingToLobby = lobbyMan.isConnectedToMatchLobby() && lobbyMan.getMatchLobbyStatus() == LobbyStatus::Healthy;
 		if (finishedConnectingToLobby) {
 			m_waitingForPlayersTimer = 0;
@@ -202,7 +203,7 @@ void MatchmakingManager::update(double dt)
 				// start match if timer is up and has more than 1 connected players
 				// - fill empty slots with bots
 				m_waitingForPlayersTimer += (float)dt;
-				if (m_waitingForPlayersTimer >= m_waitingForPlayersTimerTimeout && nrOfRealPlayers >= 2) {
+				if (m_waitingForPlayersTimer >= m_waitingForPlayersTimerTimeout && nrOfRealPlayers >= m_minimumPlayersToStartLobby) {
 					// fill empty slots with bots
 					const int botsToAdd = (int)gamemodeInfo.playerCapacity - nrOfRealPlayers;
 					for (size_t i = 0; i < botsToAdd; i++)
@@ -228,7 +229,7 @@ void MatchmakingManager::update(double dt)
 				}
 			}
 
-			m_matchmakingFeedback = std::string("Waiting for players (") + std::to_string(nrOfRealPlayers) + "/" + std::to_string(gamemodeInfo.playerCapacity) + ")";
+			m_matchmakingFeedback = Localization::getInstance().getWString(L"ui.matchmaking.waitingforplayers") + L"\n" + Localization::getInstance().getWString(L"ui.matchmaking.estimatedwaittime") + L": 30s";
 		}
 		break;
 	}
@@ -248,7 +249,7 @@ void MatchmakingManager::update(double dt)
 					LOG_MESSAGE("Matchmaking: invalid lobby, going back to searching!");
 			}
 			else {
-				m_matchmakingFeedback = "Starting Match";
+				m_matchmakingFeedback = Localization::getInstance().getWString(L"ui.matchmaking.startingmatch");
 			}
 		}
 		break;
@@ -272,7 +273,7 @@ MatchmakingState MatchmakingManager::getState() const
 	return m_state;
 }
 
-std::string MatchmakingManager::getMatchmakingFeedback() const
+std::wstring MatchmakingManager::getMatchmakingFeedback() const
 {
 	return m_matchmakingFeedback;
 }

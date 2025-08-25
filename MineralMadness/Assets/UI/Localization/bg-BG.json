@@ -17,6 +17,7 @@
       "disabled": "Изключено",
       "enabled": "Включено",
       "exit": "Изход",
+      "exit_prompt": "Сигурен ли сте, че искате да напуснете фоайето?",
       "game_mode": "Режим на игра",
       "game_modes": "Режими на игра",
       "high": "Висока",
@@ -142,6 +143,13 @@
       "play": "Пускане",
       "singleplayer": "Самостоятелна игра",
       "title": "Минерална лудост"
+    },
+    "matchmaking": {
+      "connectingtolobby": "Свързване с лоби...",
+      "estimatedwaittime": "Очаквано време за изчакване",
+      "searchingforlobbies": "Търсене на лобита",
+      "startingmatch": "Стартиране на мача...",
+      "waitingforplayers": "В очакване на играчи..."
     },
     "notifications": {
       "msg_kicked": "Домакинът ви е изгонил от фоайето.",

@@ -17,6 +17,7 @@
       "disabled": "Отключено",
       "enabled": "Включено",
       "exit": "Выход",
+      "exit_prompt": "Вы уверены, что хотите покинуть холл?",
       "game_mode": "Режим игры",
       "game_modes": "Режимы игры",
       "high": "Высокий",
@@ -142,6 +143,13 @@
       "play": "Играть",
       "singleplayer": "Одиночная игра",
       "title": "Минеральное безумие"
+    },
+    "matchmaking": {
+      "connectingtolobby": "Подключение к лобби...",
+      "estimatedwaittime": "Предполагаемое время ожидания",
+      "searchingforlobbies": "Поиск вестибюлей",
+      "startingmatch": "Запуск матча...",
+      "waitingforplayers": "Ждем игроков..."
     },
     "notifications": {
       "msg_kicked": "Хозяин выгнал вас из холла.",

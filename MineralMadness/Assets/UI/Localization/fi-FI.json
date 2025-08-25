@@ -17,6 +17,7 @@
       "disabled": "Pois käytöstä",
       "enabled": "Käytössä",
       "exit": "Poistu",
+      "exit_prompt": "Haluatko varmasti lähteä aulasta?",
       "game_mode": "Pelitila",
       "game_modes": "Pelitilat",
       "high": "Korkea",
@@ -142,6 +143,13 @@
       "play": "Pelaa",
       "singleplayer": "Yksinpeli",
       "title": "Mineraalihulluus"
+    },
+    "matchmaking": {
+      "connectingtolobby": "Yhdistetään lobbyyn...",
+      "estimatedwaittime": "Arvioitu odotusaika",
+      "searchingforlobbies": "Aulojen etsiminen",
+      "startingmatch": "Käynnistetään ottelu...",
+      "waitingforplayers": "Odotamme pelaajia ..."
     },
     "notifications": {
       "msg_kicked": "Isäntä on potkaissut sinut ulos aulasta.",

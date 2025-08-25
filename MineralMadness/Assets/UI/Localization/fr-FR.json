@@ -17,6 +17,7 @@
       "disabled": "Désactivé",
       "enabled": "Activé",
       "exit": "Sortir",
+      "exit_prompt": "Êtes-vous sûr de vouloir quitter le hall ?",
       "game_mode": "Mode de jeu",
       "game_modes": "Modes de jeu",
       "high": "Haut",
@@ -142,6 +143,13 @@
       "play": "Jouer",
       "singleplayer": "Solo",
       "title": "La folie des minéraux"
+    },
+    "matchmaking": {
+      "connectingtolobby": "Connexion au lobby...",
+      "estimatedwaittime": "Temps d'attente estimé",
+      "searchingforlobbies": "Recherche de lobbies",
+      "startingmatch": "Démarrage du match...",
+      "waitingforplayers": "En attente de joueurs ..."
     },
     "notifications": {
       "msg_kicked": "L'hôte vous a expulsé du hall d'entrée.",

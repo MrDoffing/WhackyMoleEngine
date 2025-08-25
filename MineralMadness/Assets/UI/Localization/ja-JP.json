@@ -17,6 +17,7 @@
       "disabled": "使用不可",
       "enabled": "有効",
       "exit": "終了",
+      "exit_prompt": "本当にロビーから出たいのか？",
       "game_mode": "ゲームモード",
       "game_modes": "ゲームモード",
       "high": "高",
@@ -142,6 +143,13 @@
       "play": "プレー",
       "singleplayer": "シングルプレイ",
       "title": "鉱物の狂気"
+    },
+    "matchmaking": {
+      "connectingtolobby": "ロビーに接続中...",
+      "estimatedwaittime": "予想待ち時間",
+      "searchingforlobbies": "ロビーを探す",
+      "startingmatch": "マッチ開始中...",
+      "waitingforplayers": "選手を待つ"
     },
     "notifications": {
       "msg_kicked": "ホストはあなたをロビーから追い出した。",

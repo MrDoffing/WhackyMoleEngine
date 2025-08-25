@@ -19,14 +19,15 @@ private:
 
 	float m_matchmakingDuration = 0.f; // seconds in matchmaking
 	float m_waitingForPlayersTimer = 0.f;
-	const float m_waitingForPlayersTimerTimeout = 60.f; // in seconds
-	const float m_lobbyTimeLimit = 30.f; // in seconds. How long until lobby auto starts match
+	const float m_waitingForPlayersTimerTimeout = 30.f; // in seconds
+	const float m_lobbyTimeLimit = 10.f; // in seconds. How long until lobby auto starts match
+	const int m_minimumPlayersToStartLobby = 1; // amount of players needed to move players to active lobby.
 
 	bool m_receivedStartMatchEvent = false;
 
 	MatchmakingState m_state = MatchmakingState::Idle;
 
-	std::string m_matchmakingFeedback;
+	std::wstring m_matchmakingFeedback;
 
 private:
 
@@ -47,7 +48,7 @@ public:
 	void update(double dt);
 
 	MatchmakingState getState() const;
-	std::string getMatchmakingFeedback() const;
+	std::wstring getMatchmakingFeedback() const;
 	float getMatchmakingDuration() const;
 
 	MatchmakingManager(LobbyManager* pLobbyManager);
