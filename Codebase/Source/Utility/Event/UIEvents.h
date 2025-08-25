@@ -137,6 +137,12 @@ struct DepositActiveEvent : TypedEvent<DepositActiveEvent>
 	double inactiveDuration = 1.0;
 };
 
+struct DepositOpenEvent : TypedEvent<DepositOpenEvent>
+{
+	int stationId = -1;
+	bool isOpen = false;
+};
+
 struct MossQualityChangedEvent : TypedEvent<MossQualityChangedEvent>
 {
 	enum class MossQualitySetting

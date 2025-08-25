@@ -27,6 +27,7 @@ private:
 	bool m_depositing = false;
 
 	bool m_active = false;
+	bool m_isOpen = false;
 	bool m_activeEventSent = false;
 	const double m_inactiveDuration = 30.0;
 	double m_inactiveTimer = 0.0;
@@ -105,6 +106,7 @@ public:
 	void updateSpotLightsPosition();
 	
 	bool getActive() const;
+	bool isOpen() const;
 	int getStationId() const;
 
 	//Return number of players and bots within deposit radius. Used by BotPlayer as well.

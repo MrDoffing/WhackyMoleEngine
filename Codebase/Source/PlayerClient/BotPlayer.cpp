@@ -4,6 +4,7 @@
 #include "IOHandler.h"
 #include "PickaxeTool.h"
 #include "ToolVisual.h"
+#include "UIEvents.h"
 
 void BotPlayer::setBombThrowLocation(float3 position)
 {
@@ -125,6 +126,22 @@ void BotPlayer::onEvent(const Event* e)
 			ErrorLogger::logFloat3("Direction", data->knockback);*/
 		}
 	}
+	else if (DepositOpenEvent::getEventID() == id)
+	{
+		const DepositOpenEvent* data = static_cast<const DepositOpenEvent*>(e);
+		if (data->isOpen) {
+			const int stationId = data->stationId;
+			const std::vector<std::shared_ptr<DepositStation>>& stations = *getScene()->getGameObjects<DepositStation>();
+			auto iter = std::find_if(stations.begin(), stations.end(), [=](const std::shared_ptr<DepositStation>& station) { return station->getStationId() == stationId; });
+			if (iter != stations.end()) {
+				const InstanceID stationInstanceId = (*iter)->getID();
+				TargetValueModification* targetMod = getTargetModification(stationInstanceId);
+				if (targetMod) {
+					targetMod->scoreMultiplier = 1.f; // reset multiplier
+				}
+			}
+		}
+	}
 }
 
 void BotPlayer::calcPath(float3 endPosition)
@@ -232,19 +249,21 @@ void BotPlayer::evaluateGoal()
 			for (size_t i = 0; i < stations->size(); i++)
 			{
 				std::shared_ptr<DepositStation> station = stations->at(i);
-				TargetValueModification* targetModifier = getTargetModification(station->getID());
-				float distToObj = (station->getPosition() - getPosition()).Length();
-				float stationScore = scoreParam_stationDistFactor * pow(scoreParam_distExp, -distToObj); // negative exponential value (less score the further away it is)
-				float score = bagScore * stationScore; // value of depositing is based on distance to station and is inreased with bag amount
-				score += (enoughToWin ? 999.f : 0.f); // if have enough to win then only deposit (score multiplier still affects it)
-				if (targetModifier)
-					score *= targetModifier->scoreMultiplier;
+				if (station->isOpen()) {
+					TargetValueModification* targetModifier = getTargetModification(station->getID());
+					float distToObj = (station->getPosition() - getPosition()).Length();
+					float stationScore = scoreParam_stationDistFactor * pow(scoreParam_distExp, -distToObj); // negative exponential value (less score the further away it is)
+					float score = bagScore * stationScore; // value of depositing is based on distance to station and is inreased with bag amount
+					score += (enoughToWin ? 999.f : 0.f); // if have enough to win then only deposit (score multiplier still affects it)
+					if (targetModifier)
+						score *= targetModifier->scoreMultiplier;
 
-				GoalOption option;
-				option.state = BotState::SearchingDepositStation;
-				option.score = score;
-				option.targetInstanceId = station->getID();
-				evaluateOption(option, goalOptions);
+					GoalOption option;
+					option.state = BotState::SearchingDepositStation;
+					option.score = score;
+					option.targetInstanceId = station->getID();
+					evaluateOption(option, goalOptions);
+				}
 			}
 		}
 
@@ -378,8 +397,8 @@ void BotPlayer::updateState(double dt)
 				// close enough to deposit
 				// check if station is visible
 				float3 rayPos = getHeadPosition();
-				float3 rayTarget = target->getPosition() + target->getUp() * 0.05f; // check slightly above cart (raycast may hit terrain below cart otherwise)
-				float3 rayDir = target->getPosition() - getHeadPosition();
+				float3 rayTarget = target->getPosition() + target->getUp() * 0.2f; // check slightly above cart (raycast may hit terrain below cart otherwise)
+				float3 rayDir = rayTarget - getHeadPosition();
 				float rayDist = rayDir.Length();
 				rayDir /= rayDist;
 				float3 intersectPos, intersectNormal;
@@ -408,7 +427,7 @@ void BotPlayer::updateState(double dt)
 			else if (m_pathfinding_index == -1 && m_pathRequestId == 0) {
 				// find valid standing position to deposit
 				float checkRadius = 0.5f;
-				float3 targetPosition = target->getPosition();
+				float3 targetPosition = target->getPosition() + target->getUp() * 0.2f;
 				float3 walkablePos;
 				float angleThreshold = acos(0.6f);
 				if (getScene()->m_mc->findWalkablePosInArea(targetPosition, checkRadius, angleThreshold, walkablePos)) {
@@ -1557,6 +1576,13 @@ void BotPlayer::imgui_properties()
 		ImGui::InputFloat("DigAreaCheck_Rad", &m_digAreaCheck_radius);
 		ImGui::InputFloat("DigAreaCheck_Threshold", &m_digAreaCheck_digThreshold);
 		ImGui::Checkbox("ShowDigAreaCheck", &m_digAreaCheck_showSphere);
+		if (ImGui::TreeNode("Target Modification List")) {
+			for (const BotPlayer::TargetValueModification& mod : m_targetModifications)
+			{
+				ImGui::Text("Id: %i, Modifier: %f", mod.id, mod.scoreMultiplier);
+			}
+			ImGui::TreePop();
+		}
 
 		ImGui::TreePop();
 	}
@@ -1657,6 +1683,7 @@ BotPlayer::BotPlayer(const LobbyPlayerInfo& playerInfo, ClientID clientId) :
 	physicsActive(true);
 
 	attach<BotKnockBackEvent>();
+	attach<DepositOpenEvent>();
 
 	Taggable::attachTag(Taggable::Tag_ExcludeAsTargetForLarry);
 }

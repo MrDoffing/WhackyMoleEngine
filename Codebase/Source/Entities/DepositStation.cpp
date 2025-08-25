@@ -67,6 +67,12 @@ void DepositStation::updateSpotLightsPosition()
 void DepositStation::multicast_closeStation()
 {
 	m_active = false;
+	DepositActiveEvent UIevent;
+	UIevent.stationId = this->getStationId();
+	UIevent.active = m_active;
+	UIevent.inactiveDuration = m_inactiveDuration;
+	UIevent.dispatch();
+
 	m_inactiveTimer = 0.0;
 	//this->setPosition(float3(-5.0f));
 	startInactiveAnimation();
@@ -77,11 +83,12 @@ void DepositStation::multicast_closeStation()
 	if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Host)
 		m_nrOfDroppedShards = 0;
 
-	DepositActiveEvent UIevent;
-	UIevent.stationId = this->getStationId();
-	UIevent.active = false;
-	UIevent.inactiveDuration = m_inactiveDuration;
-	UIevent.dispatch();
+
+	m_isOpen = false;
+	DepositOpenEvent openEvent;
+	openEvent.stationId = this->getStationId();
+	openEvent.isOpen = m_isOpen;
+	openEvent.dispatch();
 }
 
 void DepositStation::multicast_onInventoryChange(const int& inventory)
@@ -165,6 +172,11 @@ bool DepositStation::getActive() const
 	return m_active;
 }
 
+bool DepositStation::isOpen() const
+{
+	return m_isOpen;
+}
+
 int DepositStation::getStationId() const
 {
 	return m_stationId;
@@ -227,10 +239,16 @@ void DepositStation::updateAnimation(double dt)
 	{
 		switch (m_animationState)
 		{
-		case AnimationStateEnum::Descending:
+		case AnimationStateEnum::Descending: {
 			m_animationState = AnimationStateEnum::Idle;
 			m_foamActive = true;
-			break;
+
+			m_isOpen = true;
+			DepositOpenEvent openEvent;
+			openEvent.stationId = this->getStationId();
+			openEvent.isOpen = m_isOpen;
+			openEvent.dispatch();
+		} break;
 		case AnimationStateEnum::Ascending:
 			m_animationState = AnimationStateEnum::Inactive;
 			break;
@@ -438,6 +456,10 @@ void DepositStation::multicast_onMoveStation(const float3& position)
 	Scene& scene = *getScene();
 
 	m_active = true;
+	DepositActiveEvent UIevent;
+	UIevent.stationId = this->getStationId();
+	UIevent.active = m_active;
+	UIevent.dispatch();
 
 	m_stationInventory = 0; // reset
 
@@ -449,10 +471,12 @@ void DepositStation::multicast_onMoveStation(const float3& position)
 	ev.stationId = this->getStationId();
 	ev.dispatch();
 
-	DepositActiveEvent UIevent;
-	UIevent.stationId = this->getStationId();
-	UIevent.active = true;
-	UIevent.dispatch();
+
+	m_isOpen = false;
+	DepositOpenEvent openEvent;
+	openEvent.stationId = this->getStationId();
+	openEvent.isOpen = m_isOpen;
+	openEvent.dispatch();
 
 	m_depositAvailableSound.play();
 
@@ -517,6 +541,10 @@ void DepositStation::_update(double dt)
 			if (m_inactiveTimer > m_inactiveDuration)
 			{
 				m_active = true;
+				DepositActiveEvent UIevent;
+				UIevent.stationId = this->getStationId();
+				UIevent.active = m_active;
+				UIevent.dispatch();
 
 				MoveDepositStation ev;
 				ev.stationId = this->getStationId();
@@ -526,10 +554,6 @@ void DepositStation::_update(double dt)
 
 				m_depositAvailableSound.play();
 
-				DepositActiveEvent UIevent;
-				UIevent.stationId = this->getStationId();
-				UIevent.active = true;
-				UIevent.dispatch();
 
 				startActiveAnimation();
 			}
@@ -570,8 +594,8 @@ void DepositStation::_update(double dt)
 
 	// Check how many players is within range
 	int playersInRange = this->getNrOfPlayersInStationRange();
-
-	if (m_active && depositDistance <= m_stationRadius && SceneItem::getScene()->getPlayer().isAlive())
+	
+	if (m_isOpen && depositDistance <= m_stationRadius && SceneItem::getScene()->getPlayer().isAlive())
 	{
 		// If player is within range send out UI event
 		if (!m_withinDistance)
@@ -664,7 +688,7 @@ void DepositStation::_update(double dt)
 	updateSpotlights(dt);
 
 	// Set Sticky Tag
-	if (m_active)
+	if (m_isOpen)
 		Taggable::removeTag(Tag::Tag_NotSticky);
 	else
 		Taggable::attachTag(Tag::Tag_NotSticky);
