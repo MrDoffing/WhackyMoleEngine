@@ -37,6 +37,7 @@ private:
 	
 	const int m_shardsToDrop = 8; 
 	int m_nrOfDroppedShards = m_shardsToDrop; // Controls if station should spawn shards on ascension
+	float m_shardDropTimer = 0.4f;
 
 	Sound m_depositDeniedSound;
 	SoundEntity m_depositAvailableSound;

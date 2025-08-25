@@ -73,7 +73,7 @@ void DepositStation::multicast_closeStation()
 
 	if (m_withinDistance)
 		m_depositCloseSound.play();
-	
+
 	if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Host)
 		m_nrOfDroppedShards = 0;
 
@@ -138,7 +138,7 @@ bool DepositStation::isPlayerDepositing()
 	{
 		if (player->isInitialized()) {
 			float dist = DirectX::SimpleMath::Vector3::Distance(player->getPlayerObject()->getPosition(), this->getPosition());
-			if (dist < m_stationRadius && player->isAlive()) {
+			if (dist < m_stationRadius&& player->isAlive()) {
 				playersInRange.push_back(player);
 			}
 		}
@@ -313,11 +313,14 @@ void DepositStation::updateAnimation(double dt)
 
 			pos.y += offset;
 
-			if (m_activeAnimationTimer > 1.8f && m_nrOfDroppedShards < m_shardsToDrop / 2)
+			if (m_activeAnimationTimer > m_shardDropTimer && m_nrOfDroppedShards < m_shardsToDrop)
+			{
 				dropMineralShards();
-			/* Note: Second wave of minerals is spawning outside terrain. Is problematic so we remove it for now. */
-			//else if (m_activeAnimationTimer > 3.0f && m_nrOfDroppedShards < m_shardsToDrop)
-			//	dropMineralShards();
+				m_shardDropTimer += 0.08f;
+
+				if (m_nrOfDroppedShards == m_shardsToDrop)
+					m_shardDropTimer = 0.4f;
+			}
 		}
 		else
 		{
@@ -353,25 +356,22 @@ void DepositStation::spawnPlatform()
 
 void DepositStation::dropMineralShards()
 {
-	for (size_t i = 0; i < 4; i++)
-	{
-		// spawn mineral shard
-		Transformation shardTransform;
-		shardTransform.setPosition(getPosition() + getForward() * 0.01f);
-		shardTransform.lookTo(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
-		shardTransform.setScale(float3(1.f) * 1.5f);
-		std::shared_ptr<GameObject> object = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Shard, shardTransform.getPosition(), shardTransform.getRotation(), shardTransform.getScale());
-		MineralShard* shardPtr = static_cast<MineralShard*>(object.get());
-		std::string particleMeshName = Mineral::s_mineralParticles[rand() % Mineral::s_mineralParticles.size()];
-		float3 color = Mineral::s_mineralColors[rand() % Mineral::s_mineralColors.size()];
-		shardPtr->init(particleMeshName, color);
-		float3 force = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
-		force.Normalize();
-		force *= 2.f;
-		shardPtr->addForce(force);
+	// spawn mineral shard
+	Transformation shardTransform;
+	shardTransform.setPosition(getPosition() + getUp() * 0.3f);
+	shardTransform.lookTo(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
+	shardTransform.setScale(float3(1.f) * 1.5f);
+	std::shared_ptr<GameObject> object = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Shard, shardTransform.getPosition(), shardTransform.getRotation(), shardTransform.getScale());
+	MineralShard* shardPtr = static_cast<MineralShard*>(object.get());
+	std::string particleMeshName = Mineral::s_mineralParticles[rand() % Mineral::s_mineralParticles.size()];
+	float3 color = Mineral::s_mineralColors[rand() % Mineral::s_mineralColors.size()];
+	shardPtr->init(particleMeshName, color);
+	float3 force = float3(RandomFloat(-1, 1), RandomFloat(0.5f, 2), RandomFloat(-1, 1));
+	force.Normalize();
+	force *= 2.f;
+	shardPtr->addForce(force);
 
-		m_nrOfDroppedShards++;
-	}
+	m_nrOfDroppedShards++;
 }
 
 void DepositStation::_draw(const float4x4& matrix)
@@ -570,7 +570,7 @@ void DepositStation::_update(double dt)
 
 	// Check how many players is within range
 	int playersInRange = this->getNrOfPlayersInStationRange();
-	
+
 	if (m_active && depositDistance <= m_stationRadius && SceneItem::getScene()->getPlayer().isAlive())
 	{
 		// If player is within range send out UI event
