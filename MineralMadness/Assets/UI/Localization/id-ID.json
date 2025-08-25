@@ -17,6 +17,7 @@
       "disabled": "Nonaktif",
       "enabled": "Diaktifkan",
       "exit": "Keluar",
+      "exit_prompt": "Apakah Anda yakin ingin meninggalkan lobi?",
       "game_mode": "Mode permainan",
       "game_modes": "Mode permainan",
       "high": "Tinggi",

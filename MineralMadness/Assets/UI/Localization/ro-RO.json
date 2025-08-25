@@ -17,6 +17,7 @@
       "disabled": "Dezactivat",
       "enabled": "Activat",
       "exit": "Ieșire",
+      "exit_prompt": "Sunteți sigur că doriți să părăsiți holul?",
       "game_mode": "Modul de joc",
       "game_modes": "Moduri de joc",
       "high": "Mare",

@@ -17,6 +17,7 @@
       "disabled": "Deaktiviert",
       "enabled": "Aktiviert",
       "exit": "Beenden",
+      "exit_prompt": "Sind Sie sicher, dass Sie die Lobby verlassen wollen?",
       "game_mode": "Spielmodus",
       "game_modes": "Spielmodi",
       "high": "Hoch",

@@ -17,6 +17,7 @@
       "disabled": "使用不可",
       "enabled": "有効",
       "exit": "終了",
+      "exit_prompt": "本当にロビーから出たいのか？",
       "game_mode": "ゲームモード",
       "game_modes": "ゲームモード",
       "high": "高",

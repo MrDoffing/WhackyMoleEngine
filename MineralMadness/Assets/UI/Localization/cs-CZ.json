@@ -17,6 +17,7 @@
       "disabled": "Vypnuto",
       "enabled": "Zapnuto",
       "exit": "Odejít",
+      "exit_prompt": "Určitě chcete opustit halu?",
       "game_mode": "Herní režim",
       "game_modes": "Herní režimy",
       "high": "Vysoká",

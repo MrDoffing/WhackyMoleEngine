@@ -17,6 +17,7 @@
       "disabled": "Desativado",
       "enabled": "Ativado",
       "exit": "Sair",
+      "exit_prompt": "Tens a certeza que queres sair do átrio?",
       "game_mode": "Modo de jogo",
       "game_modes": "Modos de jogo",
       "high": "Alto",

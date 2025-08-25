@@ -17,6 +17,7 @@
       "disabled": "Disattivato",
       "enabled": "Abilitato",
       "exit": "Esci",
+      "exit_prompt": "Sei sicuro di voler lasciare l'atrio?",
       "game_mode": "Modalità di gioco",
       "game_modes": "Modalità di gioco",
       "high": "Alto",

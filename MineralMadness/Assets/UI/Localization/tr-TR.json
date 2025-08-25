@@ -17,6 +17,7 @@
       "disabled": "Devre dışı",
       "enabled": "Etkin",
       "exit": "Çıkış",
+      "exit_prompt": "Lobiden ayrılmak istediğine emin misin?",
       "game_mode": "Oyun modu",
       "game_modes": "Oyun modları",
       "high": "Yüksek",

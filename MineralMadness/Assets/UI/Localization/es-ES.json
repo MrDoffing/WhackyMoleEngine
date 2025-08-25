@@ -17,6 +17,7 @@
       "disabled": "Desactivado",
       "enabled": "Activado",
       "exit": "Salir",
+      "exit_prompt": "¿Seguro que quieres salir del vestíbulo?",
       "game_mode": "Modo de juego",
       "game_modes": "Modos de juego",
       "high": "Alto",

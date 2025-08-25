@@ -17,6 +17,7 @@
       "disabled": "Inaktiverad",
       "enabled": "Aktiverad",
       "exit": "Avsluta",
+      "exit_prompt": "Är du säker på att du vill lämna lobbyn?",
       "game_mode": "Spelläge",
       "game_modes": "Spellägen",
       "high": "Hög",

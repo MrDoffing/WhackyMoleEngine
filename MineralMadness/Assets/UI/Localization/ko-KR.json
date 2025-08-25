@@ -17,6 +17,7 @@
       "disabled": "비활성화됨",
       "enabled": "활성화됨",
       "exit": "종료",
+      "exit_prompt": "로비를 나가시겠어요?",
       "game_mode": "게임 모드",
       "game_modes": "게임 모드",
       "high": "높음",

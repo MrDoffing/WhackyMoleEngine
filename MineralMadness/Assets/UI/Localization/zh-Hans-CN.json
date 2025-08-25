@@ -17,6 +17,7 @@
       "disabled": "已禁用",
       "enabled": "已启用",
       "exit": "退出",
+      "exit_prompt": "你确定要离开大厅吗？",
       "game_mode": "游戏模式",
       "game_modes": "游戏模式",
       "high": "高",

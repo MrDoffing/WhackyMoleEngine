@@ -17,6 +17,7 @@
       "disabled": "Désactivé",
       "enabled": "Activé",
       "exit": "Sortir",
+      "exit_prompt": "Êtes-vous sûr de vouloir quitter le hall ?",
       "game_mode": "Mode de jeu",
       "game_modes": "Modes de jeu",
       "high": "Haut",

@@ -17,6 +17,7 @@
       "disabled": "Letiltva",
       "enabled": "Engedélyezve",
       "exit": "Kilépés",
+      "exit_prompt": "Biztos, hogy el akarja hagyni az előcsarnokot?",
       "game_mode": "Játékmód",
       "game_modes": "Játékmódok",
       "high": "Magas",

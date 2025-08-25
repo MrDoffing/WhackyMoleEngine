@@ -17,6 +17,7 @@
       "disabled": "Wyłączone",
       "enabled": "Włączone",
       "exit": "Wyjdź",
+      "exit_prompt": "Czy na pewno chcesz opuścić lobby?",
       "game_mode": "Tryb gry",
       "game_modes": "Tryby gry",
       "high": "Wysoki",

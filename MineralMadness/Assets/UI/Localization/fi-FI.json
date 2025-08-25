@@ -17,6 +17,7 @@
       "disabled": "Pois käytöstä",
       "enabled": "Käytössä",
       "exit": "Poistu",
+      "exit_prompt": "Haluatko varmasti lähteä aulasta?",
       "game_mode": "Pelitila",
       "game_modes": "Pelitilat",
       "high": "Korkea",

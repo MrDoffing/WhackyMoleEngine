@@ -17,6 +17,7 @@
       "disabled": "Deaktivert",
       "enabled": "Aktivert",
       "exit": "Avslutt",
+      "exit_prompt": "Er du sikker på at du vil forlate lobbyen?",
       "game_mode": "Spillmodus",
       "game_modes": "Spillmoduser",
       "high": "Høy",

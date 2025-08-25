@@ -17,6 +17,7 @@
       "disabled": "Uitgeschakeld",
       "enabled": "Ingeschakeld",
       "exit": "Afsluiten",
+      "exit_prompt": "Weet je zeker dat je de lobby wilt verlaten?",
       "game_mode": "Spelmodus",
       "game_modes": "Spelmodi",
       "high": "Hoog",
