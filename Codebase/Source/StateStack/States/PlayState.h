@@ -185,6 +185,9 @@ private:
 		std::shared_ptr<PlainSquare> background;
 	};
 
+	// Misc Sounds
+	SoundEntity m_sound_hitmarker;
+
 	std::vector<TeamEntry> m_scoreBoard;
 
 	void onEvent(const Event* e) override;

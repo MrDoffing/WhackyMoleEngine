@@ -58,12 +58,7 @@ bool MeleeTool::handleSweep(GameObject* gobj, bool onlyCheck)
 			float toolKnockback = getStats().knockbackStrength;
 			float3 knockbackDir = Normalize(tempEnemy->getPosition() - this->getPosition());
 			tempEnemy->dealDamage(toolDamage, Network::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, knockbackDir * toolKnockback);
-			// Dispatch hitmarker event
-			RenderHitMarkerEvent event;
-			event.weapontype = NetShared::DamageType::Pickaxe;
-			event.dispatch();
 			// Play hit sound
-			m_sound_hitmarker.play();
 			m_sound_hit_soft.setPosition(getPosition());
 			m_sound_hit_soft.play();
 
@@ -79,11 +74,7 @@ bool MeleeTool::handleSweep(GameObject* gobj, bool onlyCheck)
 			float toolKnockback = getStats().knockbackStrength;
 			float3 knockbackDir = Normalize(tempBot->getBodyPosition() - this->getPosition());
 			tempBot->dealDamage(toolDamage, Network::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, knockbackDir * toolKnockback);
-			// Dispatch hitmarker event
-			RenderHitMarkerEvent event;
-			event.dispatch();
 			// Play hit sound
-			m_sound_hitmarker.play();
 			m_sound_hit_soft.setPosition(getPosition());
 			m_sound_hit_soft.play();
 
@@ -463,7 +454,6 @@ void MeleeTool::onInitilization()
 	m_diggingParticles = SceneItem::getScene()->createGameObject<ParticleSystem>();
 	m_diggingParticles->loadPreset("digging");
 
-	m_sound_hitmarker.setSound("hitmarker");
 	m_sound_hitIndestructable.setSound("hitIndestructable");
 
 	switch (m_toolType)

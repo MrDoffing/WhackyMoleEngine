@@ -138,6 +138,8 @@ void PlayState::onEvent(const Event* e)
 		m_crosshair->setCrosshairType(v->weapontype);
 		m_crosshair->resetHitmarker();
 
+		m_sound_hitmarker.play();
+
 	}
 	else if (UpdateKillfeedEvent::getEventID() == id)
 	{
@@ -700,6 +702,8 @@ void PlayState::init()
 		m_isTutorial = true;
 		m_tutorial.init();
 	}
+
+	m_sound_hitmarker.setSound("hitmarker");
 }
 
 void PlayState::destruct()
