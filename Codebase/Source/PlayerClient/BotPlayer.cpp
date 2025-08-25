@@ -1597,6 +1597,7 @@ void BotPlayer::onHealthChanged(float previousHealth)
 
 void BotPlayer::onDeath()
 {
+	physicsActive(false);
 	// abort depositing
 	m_depositEffect.setIfDepositing(false);
 	m_depositLogic.reset();
@@ -1630,7 +1631,7 @@ void BotPlayer::onDeath()
 
 void BotPlayer::onRespawn(float3 position)
 {
-	setPosition(position);
+	physicsActive(true);
 }
 
 void BotPlayer::onKnockback(float3 knockback)

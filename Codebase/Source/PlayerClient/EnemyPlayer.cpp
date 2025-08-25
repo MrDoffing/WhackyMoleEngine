@@ -545,12 +545,14 @@ void EnemyPlayer::onHealthChanged(float previousHealth)
 
 void EnemyPlayer::onDeath()
 {
+	physicsActive(false);
 	m_deathSound.setPosition(getPosition());
 	m_deathSound.play();
 }
 
 void EnemyPlayer::onRespawn(float3 position)
 {
+	physicsActive(true);
 	lerpToPos(position);
 	setPosition(position);
 }
