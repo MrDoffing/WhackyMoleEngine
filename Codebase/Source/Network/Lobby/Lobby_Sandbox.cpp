@@ -123,12 +123,13 @@ void Lobby_Sandbox::requestSettings(const LobbySettings& settings)
 
 void Lobby_Sandbox::requestKickPlayer(CSteamID steamId)
 {
-	// sandbox has no other players
+	// sandbox has no other players and you cannot kick yourself.
 }
 
 void Lobby_Sandbox::requestKickBot(std::wstring botName)
 {
 	m_lobby.removeBot(botName);
+	fixPlayerTeams();
 }
 
 Lobby_Sandbox::Lobby_Sandbox()
