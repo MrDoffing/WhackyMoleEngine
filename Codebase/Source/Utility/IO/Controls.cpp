@@ -10,13 +10,13 @@ Controls::Controls()
 	m_defaultBindings[ControlFunction::LEFT].m_keyboardKey = DirectX::Keyboard::Keys::A;
 	m_defaultBindings[ControlFunction::RIGHT].m_keyboardKey = DirectX::Keyboard::Keys::D;
 	m_defaultBindings[ControlFunction::JUMP].m_keyboardKey = DirectX::Keyboard::Keys::Space;
-	m_defaultBindings[ControlFunction::MOVEMENT].m_keyboardKey = DirectX::Keyboard::Keys::E;
+	m_defaultBindings[ControlFunction::MOVEMENT].m_keyboardKey = DirectX::Keyboard::Keys::LeftShift;
 	m_defaultBindings[ControlFunction::PRIMARY_SPECIAL].m_keyboardKey = DirectX::Keyboard::Keys(-1);
 	m_defaultBindings[ControlFunction::PRIMARY].m_keyboardKey = DirectX::Keyboard::Keys(-1);
-	m_defaultBindings[ControlFunction::SCANNER].m_keyboardKey = DirectX::Keyboard::Keys::Q;
+	m_defaultBindings[ControlFunction::SCANNER].m_keyboardKey = DirectX::Keyboard::Keys::E;
 	m_defaultBindings[ControlFunction::TOOL_SWITCH].m_keyboardKey = DirectX::Keyboard::Keys(-1);
 	m_defaultBindings[ControlFunction::ACTIVATE_POWER_UP].m_keyboardKey = DirectX::Keyboard::Keys::R;
-	m_defaultBindings[ControlFunction::INTERACT].m_keyboardKey = DirectX::Keyboard::Keys::F;
+	m_defaultBindings[ControlFunction::INTERACT].m_keyboardKey = DirectX::Keyboard::Keys::Q;
 	m_defaultBindings[ControlFunction::PAUSE].m_keyboardKey = DirectX::Keyboard::Keys::Escape;
 	m_defaultBindings[ControlFunction::SCOREBOARD].m_keyboardKey = DirectX::Keyboard::Keys::Tab;
 	m_defaultBindings[ControlFunction::BACK].m_keyboardKey = DirectX::Keyboard::Keys::Escape;
@@ -37,7 +37,7 @@ Controls::Controls()
 	m_defaultBindings[ControlFunction::INTERACT].m_mouseButton = IO::MouseButton(-1);
 	m_defaultBindings[ControlFunction::PAUSE].m_mouseButton = IO::MouseButton(-1);
 	m_defaultBindings[ControlFunction::SCOREBOARD].m_mouseButton = IO::MouseButton(-1);
-	m_defaultBindings[ControlFunction::BACK].m_mouseButton = IO::MouseButton::RIGHT;
+	m_defaultBindings[ControlFunction::BACK].m_mouseButton = IO::MouseButton(-1);
 	m_defaultBindings[ControlFunction::CONFIRM].m_mouseButton = IO::MouseButton::LEFT;
 	m_defaultBindings[ControlFunction::CONTROLS_OVERVIEW].m_mouseButton = IO::MouseButton(-1);
 
