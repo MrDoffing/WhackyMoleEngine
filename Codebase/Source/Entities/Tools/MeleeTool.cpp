@@ -281,7 +281,7 @@ bool MeleeTool::sweepForEnemyPlayers(bool onlyCheck)
 				if (data != nullptr) // If nullptr, actor is not a gameObjet
 				{
 					GameObject* temp = reinterpret_cast<GameObject*>(data);
-					if (handleSweep(temp, onlyCheck) && temp->isPhysicsActive()) {
+					if (temp->isPhysicsActive() && handleSweep(temp, onlyCheck)) {
 						hitAnything = true;
 						break;
 					}
