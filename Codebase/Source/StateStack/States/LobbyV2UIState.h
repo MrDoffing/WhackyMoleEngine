@@ -6,6 +6,7 @@
 #include "ObjectRoot.h"
 #include "TextureRepository.h"
 #include "ShapeLib_Mineral.h"
+#include "ConfirmationPopup.h"
 #include "GroupMatchmakingWidget.h"
 
 class PlayerUI : public UIComponent {
@@ -60,6 +61,8 @@ private:
 	std::shared_ptr<Button> m_backButton;
 
 	Resource<Texture> m_backgroundTexture;
+
+	std::unique_ptr<ConfirmationPopup> m_exitPopup;
 
 	std::shared_ptr<UIGroup> m_UIRoot;
 

@@ -1236,6 +1236,12 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 	m_settingsButton = std::make_shared<Button>(GridPosition(GRID_X::X10, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), UITextFormats::GetFormat(UITextFormats::Button), Localization::getInstance().getWString(L"ui.common.settings"), 10.0f);
 	m_UIRoot->addChild(m_settingsButton);
 
+	//Exit-pop-up
+	m_exitPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.common.exit_prompt"), float2(500.f, 400.f));
+	m_exitPopup->setTranslation(screenSize / 2.0f);
+	m_exitPopup->setVisibility(false);
+	m_exitPopup->setIsRootParent(true);
+
 	{ // Cam orbit hitbox
 		// Note: translation is set in update
 		std::shared_ptr<UIEllipse> camOrbitHitbox = std::make_shared<UIEllipse>(GridPosition(float2(0, 0), float2(screenSize.x * 0.30f, screenSize.y * 0.70f), HorAlign::Center, VerAlign::Center));
@@ -2580,16 +2586,23 @@ void LobbyV2UIState::update(double dt)
 	if (m_groupMatchmakingWidget->isVisible())
 		m_groupMatchmakingWidget->update(dt);
 
+	if (m_exitPopup->isVisible())
+		m_exitPopup->updateButtons(dt);
+
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 
 	if (Controls::controlDown(Controls::BACK))
 		m_backButton->setGamepadDown(true);
+	
 	if (m_backButton->checkMouseClick() || Controls::controlReleased(Controls::BACK))
 	{
 		m_backButton->setGamepadDown(false);
 		// Request to leave lobby
 		lobbyManager.leaveMatchLobby();
 		pop_one(false);
+
+		//this only works once for some reason
+		m_exitPopup->setVisibility(false);
 	}
 	else if (!lobbyManager.isConnectedToMatchLobby()) {
 		// In wrong state, pop back one.
@@ -2604,6 +2617,22 @@ void LobbyV2UIState::update(double dt)
 	// Settings state
 	if (m_settingsButton->checkMouseClick())
 		push<SettingsUIState>();
+
+
+
+	if (m_exitPopup->isYesButtonPressed())
+	{
+		/*
+		m_backButton->setGamepadDown(false);
+		// Request to leave lobby
+		lobbyManager.leaveMatchLobby();
+		pop_one(false);
+		*/
+	}
+	else if (m_exitPopup->isNoButtonPressed())
+	{
+		m_exitPopup->setVisibility(true);
+	}
 
 	// update ready button
 	updateReadyButton(dt);
@@ -2669,6 +2698,8 @@ void LobbyV2UIState::drawUI()
 	m_UIRoot->render();
 
 	m_groupMatchmakingWidget->render();
+
+	m_exitPopup->render();
 
 	CommonMenuFoundation::drawUI_cursor();
 
