@@ -19,7 +19,6 @@ public:
 	bool newKeyBind(double dt);
 	Controls::ControlFunction getFunction();
 	void updateInput(double dt);
-	void updateButtonIcon();
 };
 
 
@@ -54,7 +53,6 @@ private:
 	bool m_remapMouse = false;
 	bool m_remapGamePad = false;
 	Controls::ControlFunction m_remapFunction;
-	int m_remapIndex = 0;
 
 	bool remapKeyboard();
 	bool remapMouse();

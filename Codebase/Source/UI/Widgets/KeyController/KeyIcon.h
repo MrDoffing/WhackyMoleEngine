@@ -38,6 +38,7 @@ private:
 
 	//Controls::ControllerType m_controller;
 	std::wstring m_controllerType;
+	std::wstring m_binding;
 	Controls::ControlFunction m_function;
 	ConsoleType m_console;
 	keyIcon::ButtonSize m_size;

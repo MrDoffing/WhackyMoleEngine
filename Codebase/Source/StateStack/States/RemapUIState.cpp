@@ -46,11 +46,6 @@ void ControlEntry::updateInput(double dt)
 	m_buttonIcon->updateKey();
 }
 
-void ControlEntry::updateButtonIcon()
-{
-	m_buttonIcon->setKey();
-}
-
 bool RemapUIState::remapKeyboard()
 {
 	DirectX::Keyboard::Keys key = IO::get()->checkKeyPress();
@@ -115,15 +110,6 @@ bool RemapUIState::remapGamePad()
 void RemapUIState::resetCurrentBindings()
 {
 	Controls::resetDefaults();
-
-	for (int i = 0; i < m_keyboardButtons.size(); i++)
-	{
-		m_keyboardButtons.at(i)->updateButtonIcon();
-		m_mouseButtons.at(i)->updateButtonIcon();
-		m_xboxButtons.at(i)->updateButtonIcon();
-		m_playstationButtons.at(i)->updateButtonIcon();
-		m_switchButtons.at(i)->updateButtonIcon();
-	}
 }
 
 void RemapUIState::onEvent(const Event* e)
@@ -242,21 +228,10 @@ void RemapUIState::update(double dt)
 	}
 
 
-	if (m_backButton->checkMouseClick() || Controls::controlReleased(Controls::BACK) || m_leaveState)
+	if (!(m_remapKeyboard || m_remapMouse || m_remapGamePad) && (m_backButton->checkMouseClick() || Controls::controlReleased(Controls::BACK) || m_leaveState))
 	{
 		m_backButton->setGamepadDown(false);
-		
-		// If we're currently remapping, just stop the remapping instead of popping the state
-		if (m_remapKeyboard || m_remapMouse || m_remapGamePad)
-		{
-			m_remapKeyboard = false;
-			m_remapMouse = false;
-			m_remapGamePad = false;
-		}
-		else
-		{
-			pop_one(false);
-		}
+		pop_one(false);
 	}
 	else if (m_resetButton->checkMouseClick())
 	{
@@ -264,29 +239,16 @@ void RemapUIState::update(double dt)
 	}
 	else if (m_remapKeyboard && !m_backButton->checkMouseHover())
 	{
-		if (remapKeyboard())
-		{
-			m_remapKeyboard = false;
-			m_keyboardButtons.at(m_remapIndex)->updateButtonIcon();
-		}
+		m_remapKeyboard = !remapKeyboard();
 	}
 	else if (m_remapMouse && !m_backButton->checkMouseHover())
 	{
-		if (remapMouse())
-		{
-			m_remapMouse = false;
-			m_mouseButtons.at(m_remapIndex)->updateButtonIcon();
-		}
+		m_remapMouse = !remapMouse();
+
 	}
 	else if (m_remapGamePad && !m_backButton->checkMouseHover())
 	{
-		if (remapGamePad())
-		{
-			m_remapGamePad = false;
-			m_xboxButtons.at(m_remapIndex)->updateButtonIcon();
-			m_playstationButtons.at(m_remapIndex)->updateButtonIcon();
-			m_switchButtons.at(m_remapIndex)->updateButtonIcon();
-		}
+		m_remapGamePad = !remapGamePad();
 	}
 	else
 	{
@@ -303,34 +265,29 @@ void RemapUIState::update(double dt)
 			{
 				m_remapKeyboard = true;
 				m_remapFunction = m_keyboardButtons.at(i)->getFunction();
-				m_remapIndex = i;
 			}
 			else if (m_mouseButtons.at(i)->newKeyBind(dt))
 			{
 				m_remapMouse = true;
 				m_remapFunction = m_mouseButtons.at(i)->getFunction();
-				m_remapIndex = i;
 			}
 			else if (m_xboxButtons.at(i)->newKeyBind(dt))
 			{
 				//currently we remap xbox, switch and playstation at the same time
 				m_remapGamePad = true;
 				m_remapFunction = m_xboxButtons.at(i)->getFunction();
-				m_remapIndex = i;
 			}
 			else if (m_playstationButtons.at(i)->newKeyBind(dt))
 			{
 				//currently we remap xbox, switch and playstation at the same time
 				m_remapGamePad = true;
 				m_remapFunction = m_playstationButtons.at(i)->getFunction();
-				m_remapIndex = i;
 			}
 			else if (m_switchButtons.at(i)->newKeyBind(dt))
 			{
 				//currently we remap xbox, switch and playstation at the same time
 				m_remapGamePad = true;
 				m_remapFunction = m_switchButtons.at(i)->getFunction();
-				m_remapIndex = i;
 			}
 		}
 	}
