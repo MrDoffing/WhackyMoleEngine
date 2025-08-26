@@ -29,5 +29,8 @@ public:
 
 	bool isYesButtonPressed() const;
 	bool isNoButtonPressed() const;
+
+	void setYesButtonPressed(bool pressed);
+	void setNoButtonPressed(bool pressed);
 };
 

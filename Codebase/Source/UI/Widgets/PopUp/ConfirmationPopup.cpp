@@ -83,6 +83,7 @@ void ConfirmationPopup::updateButtons(double dt)
 {
 	if (isVisible())
 	{
+		std::cout << "t";
 		m_yesButton->updateInteraction(dt);
 		m_noButton->updateInteraction(dt);
 
@@ -125,6 +126,16 @@ bool ConfirmationPopup::isYesButtonPressed() const
 bool ConfirmationPopup::isNoButtonPressed() const
 {
 	return isVisible() && m_noButton->isPressed();
+}
+
+void ConfirmationPopup::setYesButtonPressed(bool pressed)
+{
+	m_yesButton->setPressed(pressed);
+}
+
+void ConfirmationPopup::setNoButtonPressed(bool pressed)
+{
+	m_noButton->setPressed(pressed);
 }
 
 

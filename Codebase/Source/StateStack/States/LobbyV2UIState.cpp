@@ -2596,13 +2596,13 @@ void LobbyV2UIState::update(double dt)
 	
 	if (m_backButton->checkMouseClick() || Controls::controlReleased(Controls::BACK))
 	{
-		m_backButton->setGamepadDown(false);
-		// Request to leave lobby
-		lobbyManager.leaveMatchLobby();
-		pop_one(false);
+		//m_backButton->setGamepadDown(false);
+		//// Request to leave lobby
+		//lobbyManager.leaveMatchLobby();
+		//pop_one(false);
 
 		//this only works once for some reason
-		m_exitPopup->setVisibility(false);
+		m_exitPopup->setVisibility(true);
 	}
 	else if (!lobbyManager.isConnectedToMatchLobby()) {
 		// In wrong state, pop back one.
@@ -2622,16 +2622,15 @@ void LobbyV2UIState::update(double dt)
 
 	if (m_exitPopup->isYesButtonPressed())
 	{
-		/*
 		m_backButton->setGamepadDown(false);
 		// Request to leave lobby
 		lobbyManager.leaveMatchLobby();
 		pop_one(false);
-		*/
 	}
 	else if (m_exitPopup->isNoButtonPressed())
 	{
-		m_exitPopup->setVisibility(true);
+		m_exitPopup->setVisibility(false);
+		m_exitPopup->setNoButtonPressed(false);
 	}
 
 	// update ready button
