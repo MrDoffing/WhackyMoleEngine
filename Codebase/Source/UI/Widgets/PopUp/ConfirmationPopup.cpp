@@ -87,12 +87,12 @@ void ConfirmationPopup::updateButtons(double dt)
 		m_yesButton->updateInteraction(dt);
 		m_noButton->updateInteraction(dt);
 
-		if ((m_yesButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) || GP::getInstance()->gamePadReleased(GamePadButton::A))
+		if ((m_yesButton->checkMouseIntersection() && IO::mouseReleased(IO::LEFT)) || GP::getInstance()->gamePadReleased(GamePadButton::A))
 			m_yesButton->setPressed(true);
 		else
 			m_yesButton->setPressed(false);
 
-		if ((m_noButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) || Controls::controlReleased(Controls::BACK))
+		if ((m_noButton->checkMouseIntersection() && IO::mouseReleased(IO::LEFT)) || Controls::controlReleased(Controls::BACK))
 			m_noButton->setPressed(true);
 		else
 			m_noButton->setPressed(false);
