@@ -83,7 +83,6 @@ void ConfirmationPopup::updateButtons(double dt)
 {
 	if (isVisible())
 	{
-		std::cout << "t";
 		m_yesButton->updateInteraction(dt);
 		m_noButton->updateInteraction(dt);
 
