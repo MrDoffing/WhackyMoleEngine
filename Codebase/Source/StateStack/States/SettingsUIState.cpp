@@ -87,7 +87,7 @@ void SettingsUIState::updateVideoTab()
 
 		if (m_fovSlider->checkMouseHold())
 		{
-			g->setFov(m_fovSlider->getSliderValue());
+			g->setFov(m_fovSlider->getSliderValue(), 2);
 		}
 
 		if (m_fxaaBox->checkIfMouseChecked())
