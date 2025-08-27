@@ -25,7 +25,7 @@ private:
 	std::shared_ptr<UIGroup> m_root;
 	std::shared_ptr<UIButton> m_playButton;
 	std::shared_ptr<UIButton> m_sandboxButton;
-	std::shared_ptr<UIButton> m_tutorialButton;
+	std::shared_ptr<UIButton> m_howToPlayButton;
 	std::shared_ptr<UIButton> m_settingsButton;
 	std::shared_ptr<UIButton> m_creditsButton;
 	std::shared_ptr<UIButton> m_exitButton;

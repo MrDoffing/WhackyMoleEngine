@@ -20,7 +20,7 @@ void StartUIState::updateHover()
 	{
 		m_playButton->setHover(true);
 		m_sandboxButton->setHover(false);
-		m_tutorialButton->setHover(false);
+		m_howToPlayButton->setHover(false);
 		m_settingsButton->setHover(false);
 		m_creditsButton->setHover(false);
 		m_exitButton->setHover(false);
@@ -29,7 +29,7 @@ void StartUIState::updateHover()
 	{
 		m_playButton->setHover(false);
 		m_sandboxButton->setHover(true);
-		m_tutorialButton->setHover(false);
+		m_howToPlayButton->setHover(false);
 		m_settingsButton->setHover(false);
 		m_creditsButton->setHover(false);
 		m_exitButton->setHover(false);
@@ -38,7 +38,7 @@ void StartUIState::updateHover()
 	{
 		m_playButton->setHover(false);
 		m_sandboxButton->setHover(false);
-		m_tutorialButton->setHover(true);
+		m_howToPlayButton->setHover(true);
 		m_settingsButton->setHover(false);
 		m_creditsButton->setHover(false);
 		m_exitButton->setHover(false);
@@ -47,7 +47,7 @@ void StartUIState::updateHover()
 	{
 		m_playButton->setHover(false);
 		m_sandboxButton->setHover(false);
-		m_tutorialButton->setHover(false);
+		m_howToPlayButton->setHover(false);
 		m_settingsButton->setHover(true);
 		m_creditsButton->setHover(false);
 		m_exitButton->setHover(false);
@@ -56,7 +56,7 @@ void StartUIState::updateHover()
 	{
 		m_playButton->setHover(false);
 		m_sandboxButton->setHover(false);
-		m_tutorialButton->setHover(false);
+		m_howToPlayButton->setHover(false);
 		m_settingsButton->setHover(false);
 		m_creditsButton->setHover(true);
 		m_exitButton->setHover(false);
@@ -65,7 +65,7 @@ void StartUIState::updateHover()
 	{
 		m_playButton->setHover(false);
 		m_sandboxButton->setHover(false);
-		m_tutorialButton->setHover(false);
+		m_howToPlayButton->setHover(false);
 		m_settingsButton->setHover(false);
 		m_creditsButton->setHover(false);
 		m_exitButton->setHover(true);
@@ -225,15 +225,15 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_sandboxButton->init();
 	m_playButton->addChild(m_sandboxButton);
 
-	m_tutorialButton = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
-	m_tutorialButton->setText(buttonTextFormat, Localization::getWString(L"ui.start.how_to_play"));
-	m_tutorialButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
-	m_tutorialButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
-	m_tutorialButton->setEdgeRoundess(buttonRoundness);
-	m_tutorialButton->setShadowOffset(buttonShadow);
-	m_tutorialButton->setTranslation(float2(0.0f, buttonSize.y + buttonPadding));
-	m_tutorialButton->init();
-	m_sandboxButton->addChild(m_tutorialButton);
+	m_howToPlayButton = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
+	m_howToPlayButton->setText(buttonTextFormat, Localization::getWString(L"ui.start.how_to_play"));
+	m_howToPlayButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
+	m_howToPlayButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
+	m_howToPlayButton->setEdgeRoundess(buttonRoundness);
+	m_howToPlayButton->setShadowOffset(buttonShadow);
+	m_howToPlayButton->setTranslation(float2(0.0f, buttonSize.y + buttonPadding));
+	m_howToPlayButton->init();
+	m_sandboxButton->addChild(m_howToPlayButton);
 
 	m_settingsButton = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_settingsButton->setText(buttonTextFormat, Localization::getWString(L"ui.common.settings"));
@@ -243,7 +243,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_settingsButton->setShadowOffset(buttonShadow);
 	m_settingsButton->setTranslation(float2(0.0f, buttonSize.y + buttonPadding));
 	m_settingsButton->init();
-	m_tutorialButton->addChild(m_settingsButton);
+	m_howToPlayButton->addChild(m_settingsButton);
 
 	m_creditsButton = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_creditsButton->setText(buttonTextFormat, Localization::getWString(L"ui.credits.title"));
@@ -341,7 +341,7 @@ void StartUIState::update(double dt)
 		{
 			m_playButton->updateInteraction(dt);
 			m_sandboxButton->updateInteraction(dt);
-			m_tutorialButton->updateInteraction(dt);
+			m_howToPlayButton->updateInteraction(dt);
 			m_settingsButton->updateInteraction(dt);
 			m_creditsButton->updateInteraction(dt);
 			m_exitButton->updateInteraction(dt);
@@ -386,8 +386,8 @@ void StartUIState::update(double dt)
 			m_sandboxButton->setPressed(true);
 		}
 
-		if (m_tutorialButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
-			m_tutorialButton->setPressed(true);
+		if (m_howToPlayButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
+			m_howToPlayButton->setPressed(true);
 		}
 
 		if (m_settingsButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
@@ -430,8 +430,8 @@ void StartUIState::update(double dt)
 			m_loadSandbox = true;
 		}
 
-		if (m_tutorialButton->isPressed()) {
-			m_tutorialButton->setPressed(false);
+		if (m_howToPlayButton->isPressed()) {
+			m_howToPlayButton->setPressed(false);
 			push<ControlsUIState>();
 		}
 
@@ -504,7 +504,7 @@ void StartUIState::update(double dt)
 		pop_one(false);
 	}
 
-	if (m_tutorialPopup->isYesButtonPressed())
+	/*if (m_tutorialPopup->isYesButtonPressed())
 	{
 		Network::getInstance()->getLobbyManager().createLobby_Tutorial();
 	}
@@ -513,7 +513,9 @@ void StartUIState::update(double dt)
 		m_tutorialPopup->setVisibility(false);
 		Settings::setShowTutorialPrompt(false);
 		Settings::saveAllSettingsJson();
-	}
+	}*/
+	if (Settings::getShowTutorialPrompt())
+		Network::getInstance()->getLobbyManager().createLobby_Tutorial();
 
 	m_feedbackPopup->updateButtons(dt);
 	m_tutorialPopup->updateButtons(dt);
