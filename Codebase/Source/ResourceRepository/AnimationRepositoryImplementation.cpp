@@ -15,14 +15,14 @@ void AnimationRepositoryImplementation::meshPreloader()
 {
 	std::vector<std::string> animationList;
 
+	// Mole
+	animationList.push_back("Mole.fbx");
+
 	// Equipment
 	animationList.push_back("grapplingHookAnimated.fbx");
 	animationList.push_back("grapplingHookGoldAnimated.fbx");
 	animationList.push_back("PickaxeAnimated.fbx");
 	animationList.push_back("PickaxeGoldAnimated.fbx");
-
-	// Mole
-	animationList.push_back("Mole.fbx");
 
 	// Centipede
 	animationList.push_back("bughead.fbx");

@@ -28,8 +28,8 @@ MenuState::MenuState() : StateItem("MenuState")
 
 	m_menuMusic.setSound("in_game", SoundType::Music);
 
-	MeshRepository::preloadMeshes();
 	AnimationRepository::preloadMeshes();
+	MeshRepository::preloadMeshes();
 }
 
 MenuState::~MenuState()
