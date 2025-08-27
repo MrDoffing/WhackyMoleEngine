@@ -12,6 +12,21 @@ namespace GamePalette
 		const Color Red = Color(0xE43B44, 1.f);
 	}
 
+	namespace ScreenFlash {
+		namespace Damage {
+			const Color Inner = Color(0xE83B3B, 0.0f);
+			const Color Middle = Color(0xCB2F38, 0.5f);
+			const Color Outer = Color(0xAE2334, 1.f);
+			//midpoint 80%
+		}
+		namespace Healing {
+			const Color Inner = Color(0x91DB69, 0.0f);
+			const Color Middle = Color(0x58CB6E, 0.5f);
+			const Color Outer = Color(0x1EBC73, 1.f);
+			//midpoint 80%
+		}
+	}
+
 	namespace Mineral {
 		namespace Purple {
 			const Color Top = Color(0x8970C4, 1.f);
