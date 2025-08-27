@@ -31,6 +31,15 @@ private:
 	std::shared_ptr<UIButton> m_exitButton;
 	bool m_leftStickinUse;
 
+	//Messageboard
+	float m_messageAnimationTimer = 0;
+	float m_messageAnimationSpeed = 2.0f;
+	float m_messageClickAnimationSpeed = 2.0f;
+	std::shared_ptr<SVGLoader> m_plank;
+	std::shared_ptr<SVGLoader> m_pole;
+	std::shared_ptr<SVGLoader> m_screw;
+	std::shared_ptr<Text> m_message;
+
 	//Join our discord
 	std::shared_ptr<SVGLoader> m_discord;
 	std::unique_ptr<Button> m_discordButton;
@@ -52,6 +61,7 @@ private:
 
 	void updateHover();
 	void updateTitleAnimation(double dt);
+	void updateMessageboardAnimation(double dt);
 public:
 	StartUIState();
 	~StartUIState();

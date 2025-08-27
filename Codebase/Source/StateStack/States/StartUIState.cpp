@@ -6,6 +6,7 @@
 #include "Settings.h"
 #include "Localization.h"
 #include "_UIWidgets.h"
+#include "Sound.h"
 
 #define NOMINMAX
 #include <windows.h>
@@ -14,6 +15,7 @@
 
 void StartUIState::updateHover()
 {
+	//We technically only need to set the negihbouring buttons to false, not all of them
 	if (m_selectedButton == 0)
 	{
 		m_playButton->setHover(true);
@@ -93,6 +95,28 @@ void StartUIState::updateTitleAnimation(double dt)
 	m_sparkleE->setRotation(-sin(sparkleAnimation) * 30.0f);
 }
 
+void StartUIState::updateMessageboardAnimation(double dt)
+{
+	float animationLoop = 2.f;
+	m_messageAnimationTimer += (float)dt;
+	m_messageAnimationSpeed -= (float)dt * m_messageClickAnimationSpeed;
+
+	if (Controls::controlReleased(Controls::CONFIRM) && m_message->checkMouseIntersection()) {
+		m_messageAnimationSpeed += 10.0f;
+		m_messageClickAnimationSpeed += 0.75f;
+		//play a sound when we press the board?
+	}
+
+	if (m_messageAnimationSpeed <= 2.0f || (IO::mouseReleased(IO::MouseButton::RIGHT) && m_message->checkMouseIntersection())) {
+		m_messageAnimationSpeed = 2.0f;
+		m_messageClickAnimationSpeed = 2.0f;
+	}
+
+	float animation = Map(fmod(m_messageAnimationTimer, animationLoop), 0, animationLoop, 0, 1);
+	float signAnimation = animation * DirectX::XM_PI * 4.0f;// *m_messageClickAnimationSpeed;
+	m_plank->setRotation(sin(signAnimation) * m_messageAnimationSpeed);
+}
+
 StartUIState::StartUIState() : StateItem("StartUIState")
 {
 	// Create the most common formats we will use
@@ -140,6 +164,32 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	float buttonRoundness = 15.0f;
 	m_leftStickinUse = false;
 	m_root->setTranslation(buttonStartPos);
+
+	//Messageboard
+	float messageboardSize = 0.75f;
+	float2 plankSize = float2(503.0f, 160.4f) * messageboardSize;
+	float2 poleSize = float2(69.6f, 333.4f) * messageboardSize;
+	float2 screwSize = float2(20.2f, 20.2f) * messageboardSize;
+	float messagePadding = 30.0f * messageboardSize;
+	float2 messageSize = float2(plankSize.x - messagePadding, plankSize.y - messagePadding) * messageboardSize;
+	m_plank = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), plankSize, HorAlign::Center, VerAlign::Center), L"Sign_Plank.svg");
+	m_pole = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), poleSize, HorAlign::Center, VerAlign::Center), L"Sign_Pole.svg");
+	m_screw = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), screwSize, HorAlign::Center, VerAlign::Center), L"Sign_Screw.svg");
+	m_message = std::make_shared<Text>(
+		GridPosition(float2(0, 0), messageSize, HorAlign::Center, VerAlign::Center), 
+		UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.0f * messageboardSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+		Localization::getInstance().getWString(L"ui.start.messageBoard")
+	);
+	m_message->setText("MORE FUN WITH FRIENDS!");
+	m_message->setColor(UIPalette::Button::Standard::Text);
+
+	m_pole->setIsRootParent();
+	m_pole->addChild(m_plank);
+	m_pole->addChild(m_screw);
+	m_plank->addChild(m_message);
+	m_plank->setTranslation(float2(0, -poleSize.y * 0.15f));
+	m_screw->setTranslation(float2(0, -(poleSize.y * 0.15f)));// -(plankSize.y * 0.37f)));
+	m_pole->setTranslation(float2(screenSize.x * 0.88, screenSize.y - (poleSize.y *0.5)));
 
 	//Discord logo - positioned at editor state button location
 	float discordScale = 0.75f;
@@ -281,6 +331,7 @@ void StartUIState::update(double dt)
 
 	//updates animation and hover
 	updateTitleAnimation(dt);
+	updateMessageboardAnimation(dt);
 
 	//if (Controls::controlPressed(Controls::PAUSE))
 
@@ -483,6 +534,8 @@ void StartUIState::drawUI()
 
 	//Buttons
 	m_root->render();
+
+	m_pole->render();
 
 	//TEST
 	//UITest->render();
