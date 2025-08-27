@@ -3,6 +3,7 @@
 #include "GameServer.h"
 #include "GameServerConnection.h"
 #include "LobbyManager.h"
+#include "LeaderboardManager.h"
 
 // Note: Online if non-zero.
 enum class GameConnectionType {
@@ -38,12 +39,16 @@ private:
 	// Loadout data
 	PlayerLoadoutInfo m_playerLoadoutInfo;
 
+	// Leaderboard manager
+	LeaderboardManager m_leaderboardManager;
+
 public:
 	// - Singleton -
 	static Network* getInstance();
 	static GameServer* getGameServer();
 
 	LobbyManager& getLobbyManager() { return m_lobbyManager; }
+	LeaderboardManager& getLeaderboardManager() { return m_leaderboardManager; }
 
 	ClientID getClientId() const;
 	CSteamID getSteamId() const;

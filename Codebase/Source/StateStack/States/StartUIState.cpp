@@ -279,6 +279,34 @@ void StartUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
 
+	if (ImGui::Begin("Leaderboard Manager")) {
+		LeaderboardManager& leaderboardManager = Network::getInstance()->getLeaderboardManager();
+		if (ImGui::Button("Find Leaderboard"))
+			m_leaderboardHandle = leaderboardManager.findLeaderboard("Mineral Collection Time Trial");
+
+		I_Leaderboard& leaderboard = leaderboardManager.get(m_leaderboardHandle);
+		ImGui::Text("Name: %s", leaderboard.getName().c_str());
+		ImGui::Text("Is found: %i", leaderboard.isFound());
+		ImGui::Text("Waiting for entries: %i", leaderboard.isWaitingForEntries());
+		ImGui::Text("Entries: %i", leaderboard.getEntries().size());
+		if (ImGui::Button("Fetch Global")) {
+			leaderboard.downloadLeaderboardEntries_global(1, 10);
+		}
+		if (ImGui::Button("Fetch Friends")) {
+			leaderboard.downloadLeaderboardEntries_friends(-4, 5);
+		}
+		if (ImGui::Button("Fetch Global Around User")) {
+			leaderboard.downloadLeaderboardEntries_globalAroundUser(-4, 5);
+		}
+		static int s_uploadScore = 100;
+		ImGui::InputInt("Score", &s_uploadScore);
+		ImGui::SameLine();
+		if (ImGui::Button("Upload")) {
+			leaderboard.uploadScore(s_uploadScore);
+		}
+	}
+	ImGui::End();
+
 	//updates animation and hover
 	updateTitleAnimation(dt);
 

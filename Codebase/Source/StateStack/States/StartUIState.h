@@ -10,6 +10,7 @@
 class StartUIState : public StateItem, public CommonMenuFoundation
 {
 private:
+	LeaderboardHandle m_leaderboardHandle = 0;
 	//Logo
 	std::shared_ptr<SVGLoader> m_mineralMadness;
 	std::shared_ptr<SVGLoader> m_fuse;
