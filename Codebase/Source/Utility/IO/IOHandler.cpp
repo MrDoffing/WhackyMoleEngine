@@ -3,6 +3,7 @@
 #include "ErrorLogger.h"
 #include "Graphics.h"
 #include "Controls.h"
+#include <chrono>
 
 IO IO::m_this;
 
@@ -40,6 +41,32 @@ bool IO::handleWindowEvent(UINT message, WPARAM wParam, LPARAM lParam)
 		{
 			DirectX::Mouse::ProcessMessage(message, wParam, lParam);
 			m_mouse.get()->SetVisible(m_showMouse);
+		}
+		else
+			m_mouse.get()->SetVisible(true);
+		break;
+
+	// Handle double-click messages
+	case WM_LBUTTONDBLCLK:
+	case WM_RBUTTONDBLCLK:
+	case WM_MBUTTONDBLCLK:
+	case WM_XBUTTONDBLCLK:
+		if (!imguiBlockMouse())
+		{
+			DirectX::Mouse::ProcessMessage(message, wParam, lParam);
+			m_mouse.get()->SetVisible(m_showMouse);
+			
+			// Handle double-click detection
+			MouseButton btn = LEFT;
+			if (message == WM_RBUTTONDBLCLK) btn = RIGHT;
+			else if (message == WM_MBUTTONDBLCLK) btn = MIDDLE;
+			else if (message == WM_XBUTTONDBLCLK) 
+			{
+				btn = (GET_XBUTTON_WPARAM(wParam) == XBUTTON1) ? BUTTON1 : BUTTON2;
+			}
+			
+			// Mark double-click as detected
+			m_doubleClickDetected[btn] = true;
 		}
 		else
 			m_mouse.get()->SetVisible(true);
@@ -122,8 +149,58 @@ void IO::update()
 	m_scrollDelta = currentScrollValue - m_scrollValue;
 	m_scrollValue = currentScrollValue;
 
+	// Update current time for double-click detection
+	auto now = std::chrono::high_resolution_clock::now();
+	auto duration = now.time_since_epoch();
+	m_currentTime = std::chrono::duration<double>(duration).count();
+
+	// Handle single-click detection for double-click logic
+	if (mousePressed(LEFT))
+	{
+		handleClickDetection(LEFT);
+	}
+	if (mousePressed(RIGHT))
+	{
+		handleClickDetection(RIGHT);
+	}
+	if (mousePressed(MIDDLE))
+	{
+		handleClickDetection(MIDDLE);
+	}
+	if (mousePressed(BUTTON1))
+	{
+		handleClickDetection(BUTTON1);
+	}
+	if (mousePressed(BUTTON2))
+	{
+		handleClickDetection(BUTTON2);
+	}
+
 	if (m_mouseTracker.leftButton == DirectX::Mouse::ButtonStateTracker::PRESSED || m_mouseTracker.rightButton == DirectX::Mouse::ButtonStateTracker::PRESSED)
 		Controls::setUsingGamePad(false);
+}
+
+void IO::handleClickDetection(MouseButton btn)
+{
+	int btnIndex = static_cast<int>(btn);
+	
+	// Check if this is a potential double-click
+	if (m_currentTime - m_lastClickTime[btnIndex] <= DOUBLE_CLICK_TIME)
+	{
+		// Check if mouse position is within double-click distance
+		int distanceX = abs(m_mouseCoordinates.x - m_lastClickPosition[btnIndex].x);
+		int distanceY = abs(m_mouseCoordinates.y - m_lastClickPosition[btnIndex].y);
+		
+		if (distanceX <= DOUBLE_CLICK_DISTANCE && distanceY <= DOUBLE_CLICK_DISTANCE)
+		{
+			// This is a double-click
+			m_doubleClickDetected[btnIndex] = true;
+		}
+	}
+	
+	// Update last click time and position
+	m_lastClickTime[btnIndex] = m_currentTime;
+	m_lastClickPosition[btnIndex] = m_mouseCoordinates;
 }
 
 bool IO::keyPressed(DirectX::Keyboard::Keys key)
@@ -254,6 +331,14 @@ bool IO::mouseUp(MouseButton btn)
 	return state == DirectX::Mouse::ButtonStateTracker::UP;
 }
 
+bool IO::mouseDoubleClicked(MouseButton btn)
+{
+	IO* io = IO::get();
+	bool detected = io->m_doubleClickDetected[btn];
+	io->m_doubleClickDetected[btn] = false; // Reset after reading
+	return detected;
+}
+
 int IO::scrollWheel()
 {
 	return IO::get()->m_mouseState.scrollWheelValue;
@@ -368,6 +453,14 @@ IO::IO()
 	m_mouseMovement = DirectX::XMINT2();
 	m_mouseMovementEventAccumulation = DirectX::XMINT2();
 	m_mouseCoordinates = DirectX::XMINT2();
+	
+	// Initialize double-click tracking arrays
+	for (int i = 0; i < MouseButtonCount; i++)
+	{
+		m_lastClickTime[i] = 0.0;
+		m_lastClickPosition[i] = DirectX::XMINT2();
+		m_doubleClickDetected[i] = false;
+	}
 }
 
 bool IO::imguiBlockMouse()
