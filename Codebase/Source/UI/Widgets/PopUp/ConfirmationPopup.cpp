@@ -21,9 +21,7 @@ ConfirmationPopup::ConfirmationPopup(std::wstring text, float2 size)
 	UINode::addChild(m_UIRoot);
 
 	m_background = std::make_shared<UIRectangle>(GridPosition(float2::Zero, m_backgroundSize, HorAlign::Center, VerAlign::Center));
-	m_background->setSolidFillColor(UIPalette::Purple);
-	m_background->setSolidOutline(UIPalette::CarrotOrange, 3.0f);
-	m_background->setRoundness(20.0f);
+	m_background->setSolidFillColor(UIPalette::PopUp::Background);
 	m_UIRoot->addChild(m_background);
 
 	const float2 textOffset = float2(0.0f, -50.0f );
@@ -55,7 +53,7 @@ ConfirmationPopup::ConfirmationPopup(std::wstring text, float2 size)
 	);
 	m_yesButton->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 32.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.common.yes"));
 	m_yesButton->setShadowOffset(buttonShadow);
-	m_yesButton->setColor(UIPalette::V2::Orange, UIPalette::V2::DarkOrange, UIPalette::White);
+	m_yesButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
 	m_yesButton->setEdgeRoundess(8.f);
 	m_yesButton->init();
 	m_UIRoot->addChild(m_yesButton);
@@ -69,7 +67,7 @@ ConfirmationPopup::ConfirmationPopup(std::wstring text, float2 size)
 	);
 	m_noButton->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 32.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.common.no"));
 	m_noButton->setShadowOffset(buttonShadow);
-	m_noButton->setColor(UIPalette::V2::Orange, UIPalette::V2::DarkOrange, UIPalette::White);
+	m_noButton->setColor(UIPalette::Button::Back::Base, UIPalette::Button::Back::Shadow, UIPalette::Button::Back::Text);
 	m_noButton->setEdgeRoundess(8.f);
 	m_noButton->init();
 	m_UIRoot->addChild(m_noButton);

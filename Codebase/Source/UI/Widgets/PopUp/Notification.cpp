@@ -89,7 +89,7 @@ GridPosition Notification::calculateGridPosition(float2 position, std::wstring t
 
 Notification::Notification(float2 position, std::wstring title, std::wstring text, std::wstring icon, float secondsVisiable) noexcept
 {
-	std::shared_ptr<TextFormat> titleFormat = std::make_shared<TextFormat>(L"Luckiest Guy", 23.0f);
+	std::shared_ptr<TextFormat> titleFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 23.0f);
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
 	titleFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
@@ -111,7 +111,7 @@ Notification::Notification(float2 position, std::wstring title, std::wstring tex
 		titleFormat,
 		title
 	);
-	m_title->setColor(UIPalette::CarrotOrange);
+	m_title->setColor(UIPalette::Notification::Text);
 
 
 	
