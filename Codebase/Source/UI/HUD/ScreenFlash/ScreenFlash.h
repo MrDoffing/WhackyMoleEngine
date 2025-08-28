@@ -1,31 +1,33 @@
 #pragma once
 #include "UIComponent.h"
 
-class DamageFlash : public UIComponent
+class ScreenFlash : public UIComponent
 {
-private:
-	Microsoft::WRL::ComPtr<ID2D1RadialGradientBrush> m_gradientBrush;
-	Microsoft::WRL::ComPtr<ID2D1GradientStopCollection> m_gradientStops;
-	D2D1_RECT_F m_position;
-	float m_opacity = 0.f;
-
-	bool m_healing = false;	//Render green flash instead of red
-
-	bool setGradientProperties();
-	void createGradientBrush();
-	void scale() override;
-	void update() override;
-	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
 	enum FlashType
 	{
 		Healing,
+		Hurt,
 		Damage,
 	};
+private:
+	std::shared_ptr<UIRectangle> m_screen;
+	Microsoft::WRL::ComPtr<ID2D1GradientStopCollection> m_gradientStops;
+	float animationTimer = 0.0f;
+	float m_flashOpacity = GamePalette::ScreenFlash::Damage::Middle.m_opacity;
+	float m_opacity = 1.0f;
 
-	DamageFlash(FlashType type = FlashType::Damage) noexcept;
-	virtual ~DamageFlash() = default;
+	FlashType m_type;
+
+	void scale() override;
+	void update() override;
+	void draw(const D2D1::Matrix3x2F& transform) override;
+public:
+
+	ScreenFlash(FlashType type = FlashType::Damage) noexcept;
+	virtual ~ScreenFlash() = default;
+
 
 	void setOpactiy(float alpha);
-	void setHealing(bool heal);
+	void updateFlashAnimation(double dt);
 };

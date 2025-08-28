@@ -6,6 +6,8 @@
 #include "ConfirmationPopup.h"
 #include "GroupMatchmakingWidget.h"
 
+#include "ScreenFlash.h"
+
 // UI examples to showcase how they work
 class StartUIState : public StateItem, public CommonMenuFoundation
 {
@@ -20,6 +22,7 @@ private:
 
 	//TEST
 	std::shared_ptr<Image> UITest;
+	std::unique_ptr<ScreenFlash> m_flashTest;
 	//TEST
 
 	std::shared_ptr<UIGroup> m_root;

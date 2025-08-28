@@ -155,6 +155,8 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 	//TEST
 	UITest = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"MineralMadnessUIScoreboard.png");
+	m_flashTest = std::make_unique<ScreenFlash>(ScreenFlash::Healing);
+	//TEST
 
 	std::shared_ptr<TextFormat> buttonTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 	float2 buttonSize = float2(445.0f, 60.0f);
@@ -189,7 +191,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_plank->addChild(m_message);
 	m_plank->setTranslation(float2(0, -poleSize.y * 0.15f));
 	m_screw->setTranslation(float2(0, -(poleSize.y * 0.15f)));// -(plankSize.y * 0.37f)));
-	m_pole->setTranslation(float2(screenSize.x * 0.88, screenSize.y - (poleSize.y *0.5)));
+	m_pole->setTranslation(float2(screenSize.x * 0.88f, screenSize.y - (poleSize.y *0.5f)));
 
 	//Discord logo - positioned at editor state button location
 	float discordScale = 0.75f;
@@ -332,6 +334,7 @@ void StartUIState::update(double dt)
 	//updates animation and hover
 	updateTitleAnimation(dt);
 	updateMessageboardAnimation(dt);
+	m_flashTest->updateFlashAnimation(dt);
 
 	//if (Controls::controlPressed(Controls::PAUSE))
 
@@ -554,6 +557,8 @@ void StartUIState::drawUI()
 	m_tutorialPopup->render();
 
 	CommonMenuFoundation::drawUI_cursor();
+
+	m_flashTest->render();
 
 	Graphics2D::EndDraw();
 }
