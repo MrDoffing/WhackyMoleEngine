@@ -120,7 +120,6 @@ void ScreenFlash::setOpactiy(float alpha)
 		this->setVisibility(true);
 
 	this->m_opacity = alpha;
-	//update();
 }
 
 void ScreenFlash::updateFlashAnimation(double dt)
@@ -133,6 +132,9 @@ void ScreenFlash::updateFlashAnimation(double dt)
 	float intensity = 0.25;
 
 	if (m_type == ScreenFlash::Hurt) {
+		animationLoop = 1.0f;
+		baseOpacity = 0.4f;
+
 		// Pulse animation
 		float animation = Map(fmod(animationTimer, animationLoop), 0, animationLoop, 0, 1);
 		float PulseAnimation = animation * DirectX::XM_PI * 1.0f * animationSpeed;
@@ -143,7 +145,16 @@ void ScreenFlash::updateFlashAnimation(double dt)
 		float animation = Map(fmod(animationTimer, animationLoop), 0, animationLoop, 0, 1);
 		float PulseAnimation = animation * DirectX::XM_PI * 1.0f * animationSpeed;
 		m_flashOpacity = baseOpacity + sin(PulseAnimation) * intensity;
+
+		//TODO: Add "+" animations here later
+	}
+	else if (m_type == ScreenFlash::Damage) {
+		//TODO: directional flashes at some point
 	}
 
-	update();
+
+
+	if (isVisible()) {
+		update();
+	}
 }

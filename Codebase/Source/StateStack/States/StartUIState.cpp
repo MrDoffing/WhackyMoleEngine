@@ -155,7 +155,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 	//TEST
 	UITest = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"MineralMadnessUIScoreboard.png");
-	m_flashTest = std::make_unique<ScreenFlash>(ScreenFlash::Healing);
+	m_flashTest = std::make_unique<ScreenFlash>(ScreenFlash::Hurt);
 	//TEST
 
 	std::shared_ptr<TextFormat> buttonTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
