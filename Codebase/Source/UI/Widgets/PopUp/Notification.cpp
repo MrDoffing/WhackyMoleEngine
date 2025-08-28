@@ -137,8 +137,6 @@ Notification::Notification(float2 position, std::wstring title, std::wstring tex
 
 	m_background = std::make_shared<UIRectangle>(m_gridPosition);
 	m_background->setSolidFillColor(m_backgroundColor);
-	m_background->setSolidOutline(m_outlineColor, 3.0f);
-	m_background->setRoundness(5.0f);
 
 
 
@@ -181,9 +179,7 @@ void Notification::setTitle(std::wstring title)
 void Notification::setOpacity(float alpha)
 {
 	m_backgroundColor.m_opacity = alpha - 0.2f;
-	m_outlineColor.m_opacity = alpha - 0.2f;
 	m_background->setSolidFillColor(m_backgroundColor);
-	m_background->setSolidOutline(m_outlineColor, 3.0f);
 	m_title->setOpacity(alpha);
 	m_text->setOpacity(alpha);
 	if (m_icon != nullptr)
