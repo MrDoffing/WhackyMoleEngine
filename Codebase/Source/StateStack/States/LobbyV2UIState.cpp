@@ -295,6 +295,8 @@ void LobbyV2UIState::updateColorPicker(double dt)
 		// selection
 		if (isHovered && IO::mousePressed(IO::LEFT)) {
 			lobbyCom.requestColor((TeamVariables::ColorType)i);
+			m_colorSelectSound.setVolume(1.0f);
+			m_colorSelectSound.setPitch(0.5f + (float)i * 0.05f);
 		}
 		{ // selected highlight behaviour
 			shard.highlightOpacity = SmoothInterpolate(shard.highlightOpacity, isSelected ? 1.f : 0.f, 4.f, dt);
@@ -313,6 +315,7 @@ void LobbyV2UIState::updateColorPicker(double dt)
 	if (localLobbyPlayerInfo) {
 		int lobbyPlayerColor = (int)localLobbyPlayerInfo->m_playerColor;
 		if (lobbyPlayerColor != m_colorPicker_selected) {
+			m_colorSelectSound.play();
 			m_colorPicker_selected = lobbyPlayerColor;
 			// update mole color
 			const std::vector<std::shared_ptr<AnimationObject>>& objects = *m_sceneRoot.getGameObjects<AnimationObject>();
@@ -1414,6 +1417,12 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			float2 size(72, 68);
 			std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), L"color_picker_palette.png");
 			parent->addChild(node);
+		}
+		// sound
+		{
+			m_colorSelectSound.setSound("mineral_hit_1");
+			m_colorSelectSound.setVolume(0.0f);
+			m_colorSelectSound.setEffects(false);
 		}
 	}
 

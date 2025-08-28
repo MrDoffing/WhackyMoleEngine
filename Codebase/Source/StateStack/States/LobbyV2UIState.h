@@ -86,6 +86,7 @@ private:
 	};
 	std::vector<ColorPickerShard> m_colorPickerShards;
 	std::shared_ptr<UIEllipse> m_colorPickerBoundingArea;
+	Sound m_colorSelectSound;
 	float m_colorPickerAnim = 0.f;
 	const float m_colorPickerAnimMax = 0.4f;
 	int m_colorPicker_selected = 0;
