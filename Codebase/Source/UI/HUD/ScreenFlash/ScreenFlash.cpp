@@ -1,5 +1,5 @@
 #include "pch.h"
-#include "DamageFlash.h"
+#include "ScreenFlash.h"
 
 bool DamageFlash::setGradientProperties()
 {

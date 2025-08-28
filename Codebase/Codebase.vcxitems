@@ -232,7 +232,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Button\Button.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Checkbox\Checkbox.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\Crosshair\Crosshair.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\ScreenFlash\DamageFlash.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\ScreenFlash\ScreenFlash.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\DropDown\DropDownSelection.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\GridPosition.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\GridSystem.h" />
@@ -553,7 +553,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Button\Button.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Checkbox\Checkbox.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\Crosshair\Crosshair.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\ScreenFlash\DamageFlash.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\ScreenFlash\ScreenFlash.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\DropDown\DropDownSelection.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\GridPosition.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\GridSystem.cpp" />

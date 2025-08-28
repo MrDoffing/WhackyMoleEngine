@@ -7,7 +7,7 @@
 #include "Controls.h"
 #include "ParticleSystem.h"
 #include "PauseMenu.h"
-#include "DamageFlash.h"
+#include "ScreenFlash.h"
 #include "Killfeed.h"
 #include "TimeLimitUI.h"
 #include "Crosshair.h"

@@ -20,6 +20,12 @@ public:
 	DamageFlash() noexcept;
 	virtual ~DamageFlash() = default;
 
+	enum FlashType
+	{
+		Healing,
+		Damage,
+	};
+
 	void setOpactiy(float alpha);
 	void setHealing(bool heal);
 };
