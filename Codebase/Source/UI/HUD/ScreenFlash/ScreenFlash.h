@@ -17,14 +17,14 @@ private:
 	void update() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
-	DamageFlash() noexcept;
-	virtual ~DamageFlash() = default;
-
 	enum FlashType
 	{
 		Healing,
 		Damage,
 	};
+
+	DamageFlash(FlashType type) noexcept;
+	virtual ~DamageFlash() = default;
 
 	void setOpactiy(float alpha);
 	void setHealing(bool heal);

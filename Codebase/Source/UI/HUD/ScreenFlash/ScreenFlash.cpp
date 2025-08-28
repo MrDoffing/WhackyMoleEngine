@@ -72,7 +72,7 @@ void DamageFlash::draw(const D2D1::Matrix3x2F& transform)
 	Graphics2D::FillRectangle(this->m_position, this->m_gradientBrush.Get());
 }
 
-DamageFlash::DamageFlash() noexcept
+DamageFlash::DamageFlash(FlashType type) noexcept
 {
 	this->m_position = D2D1::RectF(
 		0.0f,

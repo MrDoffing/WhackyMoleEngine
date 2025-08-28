@@ -521,7 +521,7 @@ PlayState::PlayState() : StateItem("PlayState")
 			DWRITE_TEXT_ALIGNMENT_CENTER,
 			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 		Localization::getWString(L"ui.game.victory"),
-		textStyle::Victory
+		CustomText::textStyle::Victory
 	);
 	m_victoryText->init();
 	m_victoryText->setIsRootParent();
@@ -534,7 +534,7 @@ PlayState::PlayState() : StateItem("PlayState")
 			DWRITE_TEXT_ALIGNMENT_CENTER,
 			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 		Localization::getWString(L"ui.game.defeat"),
-		textStyle::Defeat
+		CustomText::textStyle::Defeat
 	);
 	m_defeatText->init();
 	m_defeatText->setIsRootParent();
