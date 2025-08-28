@@ -125,7 +125,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_root->setIsRootParent(true);
 
 
-	float scale = 0.75f;
+	float scale = 0.8f;
 	float logoPadding = 50.0f;
 	float2 logoSize = float2(836.0f, 300.0f) * scale;
 	//float2 logoPos = float2(screenSize.x * 0.5f, (logoSize.y * 0.5f) + logoPadding);
@@ -136,21 +136,21 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_root->addChild(m_mineralMadness);
 	//m_mineralMadness->setIsRootParent();
 
-	m_fuse = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(66.0f, 66.0f), HorAlign::Center, VerAlign::Center), L"Fuse.svg");
-	m_fuse->setTranslation(logoSize * 0.5f * float2(0.75f, -0.80f));
+	m_fuse = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(44.0f, 44.0f), HorAlign::Center, VerAlign::Center), L"Fuse.svg");
+	m_fuse->setTranslation(logoSize * 0.5f * float2(0.85f, -0.70f));
 	m_sparkleBomb = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(51.0f, 51.0f) * scale * 0.5f, HorAlign::Center, VerAlign::Center), L"Sparkle.svg");
 	m_sparkleBomb->setTranslation(logoSize * 0.5f * float2(0.50f, -0.70f));
 	m_sparkleM = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(51.0f, 51.0f) * scale * 0.75f, HorAlign::Center, VerAlign::Center), L"Sparkle.svg");
 	m_sparkleM->setTranslation(logoSize * 0.5f * float2(0.25f, 0.92f));
 	m_sparkleE = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(51.0f, 51.0f) * scale * 0.65f, HorAlign::Center, VerAlign::Center), L"Sparkle.svg");
-	m_sparkleE->setTranslation(logoSize * 0.5f * float2(-0.815f, -0.84f));
+	m_sparkleE->setTranslation(logoSize * 0.5f * float2(-0.925f, -0.84f));
 
 	m_mineralMadness->addChild(m_fuse);
 	m_mineralMadness->addChild(m_sparkleBomb);
 	m_mineralMadness->addChild(m_sparkleM);
 	m_mineralMadness->addChild(m_sparkleE);
 
-	float2 logoPos = float2(0.0f, -(logoSize.y * 0.5f) - logoPadding);
+	float2 logoPos = float2(0.0f - logoPadding * 0.5f, -(logoSize.y * 0.5f) - logoPadding);
 	m_mineralMadness->setTranslation(logoPos);
 
 	//TEST

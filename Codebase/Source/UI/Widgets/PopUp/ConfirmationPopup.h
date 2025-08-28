@@ -6,6 +6,7 @@ private:
 	std::shared_ptr<UIGroup> m_UIRoot;
 
 	std::shared_ptr<UIShape> m_frame;
+	std::shared_ptr<UIRectangle> m_shadow;
 	std::shared_ptr<UIRectangle> m_background;
 	float2 m_backgroundSize;
 
