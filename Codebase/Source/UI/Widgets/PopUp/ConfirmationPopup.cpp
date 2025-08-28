@@ -5,72 +5,95 @@
 #include "ConfirmationPopup.h"
 #include "Localization.h"
 
-
-
 void ConfirmationPopup::draw(const D2D1::Matrix3x2F& transform)
 {
+
 }
 
-
-
-ConfirmationPopup::ConfirmationPopup(std::wstring text, float2 size)
+ConfirmationPopup::ConfirmationPopup(std::wstring text, float2 popUpSize)
 {
-	m_backgroundSize = size;
+	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
+	float2 pos = screenSize * 0.5;
 
 	m_UIRoot = std::make_shared<UIGroup>();
 	UINode::addChild(m_UIRoot);
+	m_UIRoot->setTranslation(pos);
+	m_UIRoot->setIsRootParent(true);
 
-	m_background = std::make_shared<UIRectangle>(GridPosition(float2::Zero, m_backgroundSize, HorAlign::Center, VerAlign::Center));
+	m_screenShadow = std::make_shared<UIRectangle>(GridPosition(float2(0.0f, 0.0f), screenSize, HorAlign::Center, VerAlign::Center));
+	m_screenShadow->setSolidFillColor(UIPalette::PopUp::ScreenShadow);
+	m_UIRoot->addChild(m_screenShadow);
+
+	float2 size = popUpSize;
+	m_background = std::make_shared<UIRectangle>(GridPosition(float2(0.0f, 0.0f), size, HorAlign::Center, VerAlign::Center));
 	m_background->setSolidFillColor(UIPalette::PopUp::Background);
-	m_UIRoot->addChild(m_background);
 
-	const float2 textOffset = float2(0.0f, -50.0f );
-	const float2 textArea = float2(m_backgroundSize.x - 50.0f, m_backgroundSize.y - 250.0f );
+	m_frame = std::make_shared<UIShape>();
+	m_frame->setSolidFillColor(UIPalette::PopUp::Border);
+	m_frame->createShape({
+	float2(-(size.x * 0.5f) - m_borderPadding,  -(size.y * 0.5f) - m_borderPadding),			//top left
+	float2(-(size.x * 0.5f) - (m_borderPadding * 0.75f), 0.0f),									//inset
+	float2(-(size.x * 0.5f) - m_borderPadding, (size.y * 0.5f) + m_borderPadding),				//bottom left
+	float2(0.0f, (size.y * 0.5f) + (m_borderPadding * 0.75f)),									//inset
+	float2((size.x * 0.5f) + m_borderPadding, (size.y * 0.5f) + m_borderPadding),				//bottom right
+	float2((size.x * 0.5f) + (m_borderPadding * 0.75f), 0.0f),									//inset
+	float2((size.x * 0.5f) + m_borderPadding, -(size.y * 0.5f) - m_borderPadding),				//top right
+	float2(0.0f, -(size.y * 0.5f) - (m_borderPadding * 0.75f)),									//inset
+		});
+	m_UIRoot->addChild(m_frame);
+	m_frame->addChild(m_background);
+
+
+
+	const float2 textArea = float2(size.x - (m_textPadding * 2.0f), (size.y * 0.5f) - m_textPadding);
+	pos = float2(0.0f, -(size.y * 0.5f) + (textArea.y * 0.5f) + m_textPadding);
 
 	m_text = std::make_shared<Text>(
-		GridPosition(
-			textOffset,
-			textArea,
-			HorAlign::Center, VerAlign::Center),
+		GridPosition(pos, textArea, HorAlign::Center, VerAlign::Center),
 		UITextFormats::CreateFormat(
 			UIFonts::GameUI::General,
-			32.0f,
-			DWRITE_TEXT_ALIGNMENT_CENTER,
-			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+			m_fontSize,
+			DWRITE_TEXT_ALIGNMENT_LEADING,
+			DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
 		text
 	);
-	m_UIRoot->addChild(m_text);
+	m_text->setColor(UIPalette::PopUp::Text);
+	m_background->addChild(m_text);
 
-	const float buttonShadow = 5.f;
-	const float2 yesButtonOffset = float2(100.0f - m_backgroundSize.x / 2.0f, m_backgroundSize.y / 2.0f - 100.0f);
-	const float2 noButtonOffset  = float2(m_backgroundSize.x / 2.0f - 100.0f, m_backgroundSize.y / 2.0f - 100.0f);
+	const float buttonRoundness = 12.5f;
+	const float buttonShadow = 10.f;
+	const float2 m_buttonSize = float2(120.0f, 50.0f);
+	const float2 noButtonOffset = float2(-(size.x * 0.5f) + m_textPadding, (size.y * 0.5f) - m_textPadding - buttonShadow);
+	const float2 yesButtonOffset  = float2((size.x * 0.5f) - m_textPadding, (size.y * 0.5f) - m_textPadding - buttonShadow);
 
 	m_yesButton = std::make_shared<UIButton>(
 		GridPosition(
 			yesButtonOffset,
-			buttonSize, 
-			HorAlign::Left, VerAlign::Center)
+			m_buttonSize, 
+			HorAlign::Right, VerAlign::Bottom)
 	);
-	m_yesButton->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 32.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.common.yes"));
-	m_yesButton->setShadowOffset(buttonShadow);
+	m_yesButton->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, m_fontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.common.yes"));
 	m_yesButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
-	m_yesButton->setEdgeRoundess(8.f);
+	m_yesButton->setShadowOffset(buttonShadow);
+	m_yesButton->setEdgeRoundess(buttonRoundness);
 	m_yesButton->init();
-	m_UIRoot->addChild(m_yesButton);
+
+	m_background->addChild(m_yesButton);
 
 
 	m_noButton = std::make_shared<UIButton>(
 		GridPosition(
 			noButtonOffset,
-			buttonSize, 
-			HorAlign::Right, VerAlign::Center)
+			m_buttonSize,
+			HorAlign::Left, VerAlign::Bottom)
 	);
-	m_noButton->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 32.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.common.no"));
-	m_noButton->setShadowOffset(buttonShadow);
+	m_noButton->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, m_fontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.common.no"));
 	m_noButton->setColor(UIPalette::Button::Back::Base, UIPalette::Button::Back::Shadow, UIPalette::Button::Back::Text);
-	m_noButton->setEdgeRoundess(8.f);
+	m_noButton->setShadowOffset(buttonShadow);
+	m_noButton->setEdgeRoundess(buttonRoundness);
 	m_noButton->init();
-	m_UIRoot->addChild(m_noButton);
+
+	m_background->addChild(m_noButton);
 
 
 }

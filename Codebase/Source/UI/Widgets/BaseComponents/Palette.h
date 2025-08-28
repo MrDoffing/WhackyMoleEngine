@@ -145,7 +145,7 @@ namespace UIPalette
 		const Color Text = Color(0xffffff, 1.0f);
 		const Color Background = Color(0x3E3546, 1.f);
 		const Color Border = Color(0x2E222F, 1.0f);
-		const Color Shadow = Color(0x0C080C, 0.5f);
+		const Color ScreenShadow = Color(0x0C080C, 0.5f);
 	}
 
 	namespace Notification {
