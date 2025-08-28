@@ -6,7 +6,6 @@
 #include "Settings.h"
 #include "Localization.h"
 #include "_UIWidgets.h"
-#include "Sound.h"
 
 #define NOMINMAX
 #include <windows.h>
@@ -104,7 +103,7 @@ void StartUIState::updateMessageboardAnimation(double dt)
 	if (Controls::controlReleased(Controls::CONFIRM) && m_message->checkMouseIntersection()) {
 		m_messageAnimationSpeed += 10.0f;
 		m_messageClickAnimationSpeed += 0.75f;
-		//play a sound when we press the board?
+		m_messageboardHit.play();
 	}
 
 	if (m_messageAnimationSpeed <= 2.0f || (IO::mouseReleased(IO::MouseButton::RIGHT) && m_message->checkMouseIntersection())) {
@@ -183,6 +182,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	);
 	m_message->setText("MORE FUN WITH FRIENDS!");
 	m_message->setColor(UIPalette::Button::Standard::Text);
+	m_messageboardHit.setSound("messageboardHit");
 
 	m_pole->setIsRootParent();
 	m_pole->addChild(m_plank);
