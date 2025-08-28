@@ -23,7 +23,7 @@ public:
 		Damage,
 	};
 
-	DamageFlash(FlashType type) noexcept;
+	DamageFlash(FlashType type = FlashType::Damage) noexcept;
 	virtual ~DamageFlash() = default;
 
 	void setOpactiy(float alpha);

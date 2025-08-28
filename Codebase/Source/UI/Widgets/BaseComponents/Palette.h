@@ -143,6 +143,22 @@ namespace UIPalette
 		const Color SectionHeaderFadeEnd = DarkPurple;
 	}
 
+	namespace PopUp {
+		const Color Text = Color(0xffffff, 1.0f);
+		const Color Background = Color(0x3E3546, 1.f);
+		const Color Border = Color(0x2E222F, 1.0f);
+		const Color Shadow = Color(0x0C080C, 0.5f);
+	}
+
+	namespace Notification {
+		const Color Background = Color(0x3E3546, 1.f);
+		const Color Border = Color(0x2E222F, 1.0f);
+		const Color Text = Color(0xffffff, 1.0f);
+		const Color Infomation = Color(0xffffff, 1.0f);
+		const Color Warning = Color(0xffffff, 1.0f);
+		const Color Error = Color(0xffffff, 1.0f);
+	}
+
 	namespace Button {
 		namespace Standard {	//The orange one for [CONFITM] and [PLAY]
 			const Color Text = Color(0xffffff, 1.0f);

@@ -350,6 +350,7 @@ int D3DGame::run()
 				if (ImGui::Begin("Group Manager", &showGroupManager, ImGuiWindowFlags_AlwaysAutoResize))
 				{
 					Network::getInstance()->getLobbyManager().imGuiProperties();
+					m_notificationHandler.imGuiWindow();
 				}
 				ImGui::End();
 			}
