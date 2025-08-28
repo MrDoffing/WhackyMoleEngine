@@ -22,7 +22,6 @@ private:
 
 	//TEST
 	std::shared_ptr<Image> UITest;
-	std::unique_ptr<ScreenFlash> m_flashTest;
 	//TEST
 
 	std::shared_ptr<UIGroup> m_root;
