@@ -249,6 +249,32 @@ void LobbyV2UIState::updateReadyButton(double dt)
 	m_UIReadyTextCountdown->setVisibility(lobbyCom.isCountdownActive());
 	m_UIReadyTextCountdown->setText(std::to_wstring(lobbyCom.getCountdown()));
 
+	// Check if local player is the last one not ready
+	bool shouldOscillate = false;
+	if (!isLocalPlayerReady) {
+		const std::vector<LobbyPlayerInfo> playerInfos = lobbyCom.getLobbyPlayers();
+		if (playerInfos.size() > 1) { // Must have at least one other player
+			int notReadyCount = 0;
+			for (const LobbyPlayerInfo& playerInfo : playerInfos) {
+				if (!playerInfo.m_readyState) {
+					notReadyCount++;
+				}
+			}
+			// If only the local player is not ready, oscillate
+			shouldOscillate = (notReadyCount == 1);
+		}
+	}
+
+	// Update oscillation animation
+	if (shouldOscillate) {
+		m_readyButtonOscillationTime += (float)dt;
+		float oscillationScale = 1.0f + 0.1f * sinf(m_readyButtonOscillationTime * 2.0f); // Slow oscillation
+		m_UIReadyButton->setScale(oscillationScale);
+	} else {
+		m_readyButtonOscillationTime = 0.0f;
+		m_UIReadyButton->setScale(1.0f);
+	}
+
 	if (!m_groupMatchmakingWidget->checkMouseIntersection())
 	{
 		m_UIReadyButton->updateInteraction(dt);
