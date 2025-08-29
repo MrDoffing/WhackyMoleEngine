@@ -236,10 +236,10 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition gridPosition)
 	m_button->init();
 
 	UIPosition groupWindowPosition = UIPosition(
-		m_button->getAbsolutePositon().m_right - m_groupWindowOffset.x - m_groupWindowSize.x,
-		m_button->getAbsolutePositon().m_top - m_groupWindowOffset.y - m_groupWindowSize.y,
-		m_button->getAbsolutePositon().m_right,
-		m_button->getAbsolutePositon().m_top - m_groupWindowOffset.y
+		m_button->getPosition().getRightEdge() - m_groupWindowOffset.x - m_groupWindowSize.x,
+		m_button->getPosition().getTopEdge() - m_groupWindowOffset.y - m_groupWindowSize.y,
+		m_button->getPosition().getRightEdge(),
+		m_button->getPosition().getTopEdge() - m_groupWindowOffset.y
 	);
 
 	m_window = std::make_shared<UIRectangle>(groupWindowPosition);
@@ -249,8 +249,8 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition gridPosition)
 
 	UIPosition togglButtonPosition = UIPosition(
 		float2(
-			(groupWindowPosition.getPosition().m_left + groupWindowPosition.getAbsolutePosition().m_right) / 2.0f,
-			groupWindowPosition.getAbsolutePosition().m_top + 45.0f
+			(groupWindowPosition.getLeftEdge() + groupWindowPosition.getRightEdge()) / 2.0f,
+			groupWindowPosition.getTopEdge() + 45.0f
 		),
 		m_toggleButtonSize,
 		HorAlign::Center, VerAlign::Center
@@ -266,10 +266,10 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition gridPosition)
 	m_toggleButton->init();
 
 	UIPosition noFriendsOnlinePosition = UIPosition(
-		groupWindowPosition.getAbsolutePosition().m_left + 10.0f,
-		togglButtonPosition.getAbsolutePosition().m_bottom + 10.0f + m_toggleButtonSize.y / 2.0f,
-		groupWindowPosition.getAbsolutePosition().m_right - 10.0f,
-		togglButtonPosition.getAbsolutePosition().m_bottom + m_toggleButtonSize.y / 2.0f + 50.0f
+		groupWindowPosition.getLeftEdge() + 10.0f,
+		togglButtonPosition.getBottomEdge() + 10.0f + m_toggleButtonSize.y / 2.0f,
+		groupWindowPosition.getRightEdge() - 10.0f,
+		togglButtonPosition.getBottomEdge() + m_toggleButtonSize.y / 2.0f + 50.0f
 	);
 	m_noFriendsOnline = std::make_shared<Text>(
 		noFriendsOnlinePosition,
@@ -278,10 +278,10 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition gridPosition)
 	);
 
 	UIPosition friendListPosition = UIPosition(
-		groupWindowPosition.getAbsolutePosition().m_left + 10.0f,
-		togglButtonPosition.getAbsolutePosition().m_bottom + 10.0f + m_toggleButtonSize.y / 2.0f,
-		groupWindowPosition.getAbsolutePosition().m_right - 10.0f,
-		groupWindowPosition.getAbsolutePosition().m_bottom - 10.0f
+		groupWindowPosition.getLeftEdge() + 10.0f,
+		togglButtonPosition.getBottomEdge() + 10.0f + m_toggleButtonSize.y / 2.0f,
+		groupWindowPosition.getRightEdge() - 10.0f,
+		groupWindowPosition.getBottomEdge() - 10.0f
 	);
 	m_friendList = std::make_shared<ScrollableList>(friendListPosition);
 	m_friendList->setItemPadding(15);
@@ -289,10 +289,10 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition gridPosition)
 	m_friendList->setListSelectable(false);
 
 	UIPosition createGroupButtonPosition = UIPosition(
-		groupWindowPosition.getAbsolutePosition().m_left + 10.0f,
-		togglButtonPosition.getAbsolutePosition().m_bottom + 10.0f + m_toggleButtonSize.y / 2.0f,
-		groupWindowPosition.getAbsolutePosition().m_right - 10.0f,
-		togglButtonPosition.getAbsolutePosition().m_bottom + m_toggleButtonSize.y / 2.0f + 50.0f
+		groupWindowPosition.getLeftEdge() + 10.0f,
+		togglButtonPosition.getBottomEdge() + 10.0f + m_toggleButtonSize.y / 2.0f,
+		groupWindowPosition.getRightEdge() - 10.0f,
+		togglButtonPosition.getBottomEdge() + m_toggleButtonSize.y / 2.0f + 50.0f
 	);
 	m_createGroupButton = std::make_shared<UIButton>(createGroupButtonPosition);
 	m_createGroupButton->setText(
@@ -305,10 +305,10 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition gridPosition)
 	m_createGroupButton->init();
 
 	UIPosition leaveGroupButtonPosition = UIPosition(
-		groupWindowPosition.getAbsolutePosition().m_right - m_leaveGroupButtonSize.x - 10.0f,
-		togglButtonPosition.getAbsolutePosition().m_bottom + 10.0f + m_toggleButtonSize.y / 2.0f,
-		groupWindowPosition.getAbsolutePosition().m_right - 10.0f,
-		togglButtonPosition.getAbsolutePosition().m_bottom + m_toggleButtonSize.y / 2.0f + m_leaveGroupButtonSize.y
+		groupWindowPosition.getRightEdge() - m_leaveGroupButtonSize.x - 10.0f,
+		togglButtonPosition.getBottomEdge() + 10.0f + m_toggleButtonSize.y / 2.0f,
+		groupWindowPosition.getRightEdge() - 10.0f,
+		togglButtonPosition.getBottomEdge() + m_toggleButtonSize.y / 2.0f + m_leaveGroupButtonSize.y
 	);
 	m_leaveGroupButton = std::make_shared<UIButton>(leaveGroupButtonPosition);
 	m_leaveGroupButton->setText(
@@ -321,10 +321,10 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition gridPosition)
 	m_leaveGroupButton->init();
 
 	UIPosition numberOfGroupMembersPosition = UIPosition(
-		groupWindowPosition.getAbsolutePosition().m_left + 10.0f,
-		togglButtonPosition.getAbsolutePosition().m_bottom + 10.0f + m_toggleButtonSize.y / 2.0f,
-		groupWindowPosition.getAbsolutePosition().m_right - 10.0f,
-		togglButtonPosition.getAbsolutePosition().m_bottom + m_toggleButtonSize.y / 2.0f + 50.0f
+		groupWindowPosition.getLeftEdge() + 10.0f,
+		togglButtonPosition.getBottomEdge() + 10.0f + m_toggleButtonSize.y / 2.0f,
+		groupWindowPosition.getRightEdge() - 10.0f,
+		togglButtonPosition.getBottomEdge() + m_toggleButtonSize.y / 2.0f + 50.0f
 	);
 	m_numberOfGroupMembers = std::make_shared<Text>(
 		numberOfGroupMembersPosition,
@@ -334,10 +334,10 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition gridPosition)
 	m_numberOfGroupMembers->setColor(UIPalette::V2::Orange);
 
 	UIPosition groupStatePosition = UIPosition(
-		groupWindowPosition.getAbsolutePosition().m_left + 10.0f,
-		numberOfGroupMembersPosition.getAbsolutePosition().m_bottom + 5.0f + numberOfGroupMembersPosition.getAbsolutePosition().m_height / 2.0f,
-		groupWindowPosition.getAbsolutePosition().m_right - 10.0f,
-		numberOfGroupMembersPosition.getAbsolutePosition().m_bottom + numberOfGroupMembersPosition.getAbsolutePosition().m_height / 2.0f + 15.0f
+		groupWindowPosition.getLeftEdge() + 10.0f,
+		numberOfGroupMembersPosition.getBottomEdge() + 5.0f + numberOfGroupMembersPosition.getHeight() / 2.0f,
+		groupWindowPosition.getRightEdge() - 10.0f,
+		numberOfGroupMembersPosition.getBottomEdge() + numberOfGroupMembersPosition.getHeight() / 2.0f + 15.0f
 	);
 	m_groupState = std::make_shared<Text>(
 		groupStatePosition,
@@ -350,10 +350,10 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition gridPosition)
 	{
 		std::shared_ptr<Text> groupMember = std::make_shared<Text>(
 			UIPosition(
-				groupWindowPosition.getAbsolutePosition().m_left + 10.0f,
-				groupStatePosition.getAbsolutePosition().m_bottom + 10.0f,
-				groupWindowPosition.getAbsolutePosition().m_right - 10.0f,
-				groupStatePosition.getAbsolutePosition().m_bottom + 90.0f * (i + 1)
+				groupWindowPosition.getLeftEdge() + 10.0f,
+				groupStatePosition.getBottomEdge() + 10.0f,
+				groupWindowPosition.getRightEdge() - 10.0f,
+				groupStatePosition.getBottomEdge() + 90.0f * (i + 1)
 			),
 			UITextFormats::CreateFormat(UIFonts::GameUI::General, 32.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 			L""

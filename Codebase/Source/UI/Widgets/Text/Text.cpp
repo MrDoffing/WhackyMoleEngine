@@ -231,17 +231,8 @@ std::wstring Text::getText() const
 	return m_text;
 }
 
-D2D1_RECT_F Text::getPosition() const
-{
-	return m_position;
-}
-
 void Text::scale()
 {
-	this->m_textFormat->scaleFont(this->m_UIscale);
-	this->m_format = this->m_textFormat->GetFormat();
-	this->m_UIPosition.scaleWidget(this->m_UIscale);
-	this->update();
 }
 
 // For now we currently do not have scalable UI,

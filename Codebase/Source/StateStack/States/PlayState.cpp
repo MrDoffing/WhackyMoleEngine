@@ -887,8 +887,6 @@ void PlayState::update(double dt)
 				}
 				else
 				{
-					createNewEntry(leaderboardPosition, teamName, true);
-
 					m_scoreBoard.at(leaderboardPosition).background->setColor(TeamVariables::getTeamColor(teamColor).m_color);
 				}
 
@@ -925,8 +923,6 @@ void PlayState::update(double dt)
 				}
 				else
 				{
-					createNewEntry(leaderboardPosition, stats, false);
-
 					if (!isTeams)
 						m_leaderboardUI->createPlayerEntry(id, leaderboardPosition, name, playerScoreboard.inventory, playerScoreboard.bank, color.m_color, ping);
 					//m_playerInformation->createNewEntry(id, leaderboardPosition, name, inventory, deposit, color.m_color, ping);

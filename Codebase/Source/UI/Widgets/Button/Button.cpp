@@ -48,10 +48,10 @@ Button::Button(UIPosition position, std::shared_ptr<TextFormat> format, std::wst
 
 	this->m_dropShadow = 2.0f;
 	this->m_textShadow = Text(UIPosition(
-		this->m_text.getPosition().left + this->m_dropShadow,
-		this->m_text.getPosition().top + this->m_dropShadow,
-		this->m_text.getPosition().right + this->m_dropShadow,
-		this->m_text.getPosition().bottom + this->m_dropShadow),
+		this->m_text.getPosition().getLeftEdge() + this->m_dropShadow,
+		this->m_text.getPosition().getTopEdge() + this->m_dropShadow,
+		this->m_text.getPosition().getRightEdge() + this->m_dropShadow,
+		this->m_text.getPosition().getBottomEdge() + this->m_dropShadow),
 		format,
 		text
 	);
@@ -153,10 +153,10 @@ void Button::setAbsolutePosition(float left, float right, float top, float botto
 	));
 
 	this->m_textShadow.setUIPosition(UIPosition(
-		this->m_text.getPosition().left + this->m_dropShadow,
-		this->m_text.getPosition().right + this->m_dropShadow,
-		this->m_text.getPosition().top + this->m_dropShadow,
-		this->m_text.getPosition().bottom + this->m_dropShadow
+		this->m_text.getPosition().getLeftEdge() + this->m_dropShadow,
+		this->m_text.getPosition().getRightEdge() + this->m_dropShadow,
+		this->m_text.getPosition().getTopEdge() + this->m_dropShadow,
+		this->m_text.getPosition().getBottomEdge() + this->m_dropShadow
 	));
 }
 
@@ -227,13 +227,7 @@ void Button::setHover(bool gpHover)
 
 void Button::scale()
 {
-	if (this->m_scalable)
-	{
-		this->m_UIPosition.scaleWidget(this->m_UIscale);
-		this->m_currentTextPadding = this->m_textPadding * this->m_UIscale;
-		this->m_position = D2D1::RoundedRect(this->m_UIPosition.getRect(), 5.0f * this->m_UIscale, 5.0f * this->m_UIscale);
-		this->update();
-	}
+
 }
 
 // For now we currently do not have readjustable UI,
@@ -249,10 +243,10 @@ void Button::update()
 		m_position.rect.bottom - m_currentTextPadding
 	));
 	this->m_textShadow.setUIPosition(UIPosition(
-		this->m_text.getPosition().left + this->m_dropShadow,
-		this->m_text.getPosition().right + this->m_dropShadow,
-		this->m_text.getPosition().top + this->m_dropShadow,
-		this->m_text.getPosition().bottom + this->m_dropShadow
+		this->m_text.getPosition().getLeftEdge() + this->m_dropShadow,
+		this->m_text.getPosition().getRightEdge() + this->m_dropShadow,
+		this->m_text.getPosition().getTopEdge() + this->m_dropShadow,
+		this->m_text.getPosition().getBottomEdge() + this->m_dropShadow
 	));
 }
 

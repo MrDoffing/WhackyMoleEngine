@@ -1,7 +1,6 @@
 #include "pch.h"
 #include "DropDownSelection.h"
 #include "GamePadHandler.h"
-#include "DropDownSelection.h"
 
 DropDownSelection::DropDownSelection(UIPosition position, std::shared_ptr<TextFormat> descriptiveFormat, std::shared_ptr<TextFormat> dropDownFormat, std::wstring description, std::wstring SelectedDropDown, float textDistanceToDropDown) noexcept
 {
@@ -147,15 +146,10 @@ bool DropDownSelection::renderingDropdown()
 
 void DropDownSelection::scale()
 {
-	this->m_UIPosition.scaleWidget(this->m_UIscale);
-	this->m_adjustment = 5.0f * this->m_UIscale;
-	this->m_currentTextDistance = this->m_textDistance * this->m_UIscale;
-	this->update();
 }
 
 void DropDownSelection::update()
 {
-	this->m_UIPosition.getPosition();
 	this->m_selectedDropDownOption->setAbsolutePosition(
 		this->m_UIPosition.getLeftEdge(),
 		this->m_UIPosition.getRightEdge(),

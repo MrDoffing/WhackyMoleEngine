@@ -54,6 +54,5 @@ public:
 
 	IDWriteTextLayout* getTextLayout();
 	std::wstring getText() const;
-	D2D1_RECT_F getPosition() const;
 	void update() override;
 };

@@ -184,9 +184,6 @@ D2D1_RECT_F Checkbox::getPosition() const
 
 void Checkbox::scale()
 {
-	this->m_UIPosition.scaleWidget(this->m_UIscale);
-	this->m_currentTextDistance = this->m_textDistance * this->m_UIscale;
-	this->update();
 }
 
 // Updates the checkbox based on the provided grid information

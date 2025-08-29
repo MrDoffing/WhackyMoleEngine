@@ -78,7 +78,6 @@ public:
 	void setHover(bool gpHover);
 
 	std::wstring getText() const;
-	UIPosition getPosition();
 	void update() override;
 };
 

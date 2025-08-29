@@ -181,7 +181,7 @@ ScrollableContentList::ScrollableContentList(UIPosition position)
 	m_scrollHandleFront->setRoundness(m_scrollHandleWidth / 4);
 	m_scrollHandleShadow->addChild(m_scrollHandleFront);
 
-	UIPosition(position);
+	//UIPosition(position);
 
 	UINode::addChild(m_listGroup);
 	UINode::addChild(m_scrollHandleGroup);

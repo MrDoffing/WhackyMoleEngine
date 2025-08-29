@@ -17,32 +17,14 @@ void Notification::updatePosition()
 	if (m_icon != nullptr)
 	{
 		float2 iconPosition = float2(m_UIPosition.getLeftEdge() + m_widthPadding + m_iconSize.x / 2.0f, (m_UIPosition.getTopEdge() + m_UIPosition.getBottomEdge()) / 2.0f);
-		m_icon->setUIPosition(
-			UIposition(
-				iconPosition,
-				m_iconSize,
-				HorAlign::Left, VerAlign::Center
-			)
-		);
+		m_icon->setUIPosition(UIPosition(iconPosition, m_iconSize, HorAlign::Left, VerAlign::Center));
 	}
 
 	float2 titlePosition = float2(m_UIPosition.getLeftEdge() + m_widthPadding * 2.0f + m_iconSize.x, m_UIPosition.getTopEdge() + m_heightPadding + m_titleSize.y / 2.0f);
-	m_title->setUIPosition(
-		UIposition(
-			titlePosition,
-			m_titleSize,
-			HorAlign::Left, VerAlign::Center
-		)
-	);
+	m_title->setUIPosition(UIPosition(titlePosition, m_titleSize, HorAlign::Left, VerAlign::Center));
 
 	float2 textPosition = float2(titlePosition.x, titlePosition.y + m_titleSize.y / 2.0f + m_titleTextPadding + m_textSize.y / 2.0f);
-	m_text->setUIPosition(
-		UIposition(
-			textPosition,
-			m_textSize,
-			HorAlign::Left, VerAlign::Center
-		)
-	);
+	m_text->setUIPosition(UIPosition(textPosition, m_textSize, HorAlign::Left, VerAlign::Center));
 
 }
 
@@ -155,14 +137,6 @@ void Notification::setPosition(float2 position)
 {
 	UIPosition oldPosition = m_UIPosition;
 	m_UIPosition = UIPosition(position, m_UIPosition.getSize(), HorAlign::Left, VerAlign::Top);
-}
-
-void UIPosition::setSize(float2 size)
-{
-}
-
-void UIPosition::setAlignment(HorAlign horAlign, VerAlign verAlign)
-{
 }
 
 void Notification::setText(std::wstring text)

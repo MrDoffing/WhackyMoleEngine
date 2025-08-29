@@ -139,7 +139,6 @@ void Healthbar::updateAnimation(double dt)
 
 void Healthbar::scale()
 {
-	m_UIPosition.scaleWidget(m_UIscale);
 	update();
 }
 

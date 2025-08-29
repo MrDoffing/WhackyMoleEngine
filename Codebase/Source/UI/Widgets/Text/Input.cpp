@@ -22,8 +22,8 @@ void Input::drawCaret()
 	SystemParametersInfo(SPI_GETCARETWIDTH, 0, OUT & caretWidth, 0);
 	DWORD halfCaretWidth = caretWidth / 2u;
 
-	float layoutOriginX = this->m_input.getPosition().left;
-	float layoutOriginY = this->m_input.getPosition().top;
+	float layoutOriginX = this->m_input.getPosition().getLeftEdge();
+	float layoutOriginY = this->m_input.getPosition().getTopEdge();
 
 	// Draw a thin rectangle.
 	D2D1_RECT_F caretRect = D2D1::RectF(
@@ -235,8 +235,8 @@ void Input::processMouseInput()
 	{
 		// player is already allowed to type and they clicked somewhere, process the new cadet position
 		float2 relativeMousePos = UIComponent::getRelativeMousePosition();
-		float pointX = relativeMousePos.x - this->m_input.getPosition().left;
-		float pointY = relativeMousePos.y - this->m_input.getPosition().top;
+		float pointX = relativeMousePos.x - this->m_input.getPosition().getLeftEdge();
+		float pointY = relativeMousePos.y - this->m_input.getPosition().getTopEdge();
 		BOOL isTrailingHit = false;
 		BOOL isInside = false;
 		DWRITE_HIT_TEST_METRICS hitTestMetrics;

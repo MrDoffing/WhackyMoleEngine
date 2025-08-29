@@ -295,9 +295,6 @@ float Slider::getSliderMinValue() const
 
 void Slider::scale()
 {
-	this->m_UIPosition.scaleWidget(this->m_UIscale);
-	this->m_currentTextDistance = this->m_textDistance * this->m_UIscale;
-	this->update();
 }
 
 // For now we currently do not have scalable UI,
