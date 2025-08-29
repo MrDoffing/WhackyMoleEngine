@@ -93,10 +93,10 @@ bool Image::createDirect2DBitMap(ID2D1Bitmap** bitmap)
 	return true;
 }
 
-Image::Image(GridPosition position, std::wstring imageFile) noexcept
+Image::Image(UIPosition position, std::wstring imageFile) noexcept
 {
-	this->m_gridPosition = position;
-	this->m_position = this->m_gridPosition.getPosition();
+	this->m_UIPosition = position;
+	this->m_position = this->m_UIPosition.getRect();
 	this->m_opacity = 1.0f;
 
 	if (imageFile != L"")
@@ -131,7 +131,7 @@ void Image::setOpacity(float alpha)
 
 void Image::setGridPositionType(GRID_POSITION_TYPE positionType)
 {
-	this->m_gridPosition.setGridPositionType(positionType);
+	this->m_UIPosition.setGridPositionType(positionType);
 }
 
 void Image::keepResolutionRatio(bool state)
@@ -141,14 +141,13 @@ void Image::keepResolutionRatio(bool state)
 
 void Image::scale()
 {
-	this->m_gridPosition.scaleWidget(this->m_currentScale);
 	this->update();
 }
 
 // Updates the image based on the provided grid information
 void Image::update()
 {
-	this->m_position = this->m_gridPosition.getPosition();
+	this->m_position = this->m_UIPosition.getRect();
 }
 
 void Image::draw(const D2D1::Matrix3x2F& transform)

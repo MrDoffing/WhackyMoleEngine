@@ -56,10 +56,10 @@ private:
 	bool m_invite = false;
 
 public:
-	FriendListItem(std::shared_ptr<FriendInfo> friendInfo, UIPosition gridPosition)
+	FriendListItem(std::shared_ptr<FriendInfo> friendInfo, UIPosition position)
 	{
 		m_steamId = friendInfo->getSteamId();
-		setUIPosition(gridPosition);
+		setUIPosition(position);
 
 		UIPosition inviteButtonPosition = UIPosition(
 			float2(gridPosition.getAbsolutePosition().m_width - m_buttonSize.x, 0.0f),

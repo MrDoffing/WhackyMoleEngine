@@ -34,7 +34,7 @@ public:
 	void updateInteraction();
 
 	IntegerStepper(
-		GridPosition position, 
+		UIPosition position,
 		std::shared_ptr<TextFormat> descriptorTextformat, 
 		std::wstring description, 
 		int defaultValue = 0, 

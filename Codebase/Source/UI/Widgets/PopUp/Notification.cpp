@@ -12,11 +12,11 @@ void Notification::scale()
 
 void Notification::updatePosition()
 {
-	m_background->setUIPosition(m_gridPosition);
+	m_background->setUIPosition(m_UIPosition);
 
 	if (m_icon != nullptr)
 	{
-		float2 iconPosition = float2(m_gridPosition.getAbsolutePosition().m_left + m_widthPadding + m_iconSize.x / 2.0f, (m_gridPosition.getAbsolutePosition().m_top + m_gridPosition.getAbsolutePosition().m_bottom) / 2.0f);
+		float2 iconPosition = float2(m_UIPosition.getAbsolutePosition().m_left + m_widthPadding + m_iconSize.x / 2.0f, (m_UIPosition.getAbsolutePosition().m_top + m_gridPosition.getAbsolutePosition().m_bottom) / 2.0f);
 		m_icon->setUIPosition(
 			UIposition(
 				iconPosition,
@@ -25,7 +25,7 @@ void Notification::updatePosition()
 		);
 	}
 
-	float2 titlePosition = float2(m_gridPosition.getAbsolutePosition().m_left + m_widthPadding * 2.0f + m_iconSize.x, m_gridPosition.getAbsolutePosition().m_top + m_heightPadding + m_titleSize.y / 2.0f);
+	float2 titlePosition = float2(m_UIPosition.getAbsolutePosition().m_left + m_widthPadding * 2.0f + m_iconSize.x, m_UIPosition.getAbsolutePosition().m_top + m_heightPadding + m_titleSize.y / 2.0f);
 	m_title->setUIPosition(
 		UIposition(
 			titlePosition,

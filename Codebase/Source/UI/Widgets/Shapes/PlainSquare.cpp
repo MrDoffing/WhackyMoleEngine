@@ -4,13 +4,12 @@
 
 void PlainSquare::scale()
 {
-	this->m_gridPosition.scaleWidget(this->m_currentScale);
 	this->update();
 }
 
 void PlainSquare::update()
 {
-	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
+	this->m_position = D2D1::RoundedRect(this->m_UIPosition.getRect(), this->m_roundness * this->m_UIscale, this->m_roundness * this->m_UIscale);
 }
 
 void PlainSquare::draw(const D2D1::Matrix3x2F& transform)
@@ -48,10 +47,10 @@ void PlainSquare::draw(const D2D1::Matrix3x2F& transform)
 	}
 }
 
-PlainSquare::PlainSquare(GridPosition position) noexcept
+PlainSquare::PlainSquare(UIPosition position) noexcept
 {
-	this->m_gridPosition = position;
-	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
+	this->m_UIPosition = position;
+	this->m_position = D2D1::RoundedRect(this->m_UIPosition.getRect(), this->m_roundness * this->m_UIscale, this->m_roundness * this->m_UIscale);
 	this->m_hitbox = this->m_position.rect;
 	this->m_color = WidgetColor(Color(0x905ea9, 1.0f), Color(0xa884f3, 1.0f), Color(0x6b3e75, 1.0f));
 	this->m_outlineColor = WidgetColor(Color(0xffffff, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));

@@ -30,9 +30,9 @@ private:
 			return m_value;
 		}
 
-		Digit(GridPosition position, std::shared_ptr<TextFormat> textFormat) {
-			m_background = std::make_shared<UIRectangle>(GridPosition());
-			m_text = std::make_shared<Text>(GridPosition(), textFormat, L"");
+		Digit(UIPosition position, std::shared_ptr<TextFormat> textFormat) {
+			m_background = std::make_shared<UIRectangle>(UIPosition());
+			m_text = std::make_shared<Text>(UIPosition(), textFormat, L"");
 			setValue(m_value);
 			setUIPosition(position);
 			UINode::addChild(m_background);

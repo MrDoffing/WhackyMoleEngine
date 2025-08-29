@@ -28,5 +28,5 @@ public:
 	void setSolidOutline(Color color, float thickness);
 	void setSolidFillColor(Color color);
 
-	UIEllipse(GridPosition position = GridPosition());
+	UIEllipse(UIPosition position = UIPosition());
 };

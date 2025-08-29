@@ -18,7 +18,7 @@ private:
 	bool m_visibility = true;
 
 	// the "root parent" has no parent of their own. This they are supposed to have their positions adjusted when the screen size changes. 
-	// Note: in some subclasses, position needs to be set with "setTranslation", not gridposition in constructor
+	// Note: in some subclasses, position needs to be set with "setTranslation", not UIPosition in constructor
 	bool m_isRootParent = false;		
 protected:
 	// All direct2D objects can also be manipulated using matrixes, same as direct3D!
@@ -32,7 +32,7 @@ protected:
 	D2D1_RECT_F m_hitbox;
 
 	// For UI scaling using the slider
-	float m_scalePercentage;
+	float m_UIscale;
 
 	// For setting and editing the color of the created objects
 	void createBrush(UINT32 hexColor, float opacity);

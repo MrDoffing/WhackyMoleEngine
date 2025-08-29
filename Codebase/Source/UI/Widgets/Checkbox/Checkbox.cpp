@@ -22,8 +22,8 @@ void Checkbox::createCheckObject()
 		else
 		{
 			m_sink->SetFillMode(D2D1_FILL_MODE_WINDING);
-			float width = this->m_gridPosition.getAbsolutePosition().m_width;
-			float height = this->m_gridPosition.getAbsolutePosition().m_height;
+			float width = this->m_UIPosition.getWidth();
+			float height = this->m_UIPosition.getHeight();
 
 			// Start with the most top right point
 			m_sink->BeginFigure(D2D1::Point2F(m_checkBoxPosition.rect.right + (width * 0.45f), m_checkBoxPosition.rect.top + (height * 0.05f)), D2D1_FIGURE_BEGIN_FILLED);
@@ -59,14 +59,14 @@ void Checkbox::createCheckObject()
 	}
 }
 
-Checkbox::Checkbox(GridPosition position, std::shared_ptr<TextFormat> format, std::wstring text, float textDistanceTocheckBox) noexcept
+Checkbox::Checkbox(UIPosition position, std::shared_ptr<TextFormat> format, std::wstring text, float textDistanceTocheckBox) noexcept
 {
 	this->m_roundness = 5.0f;
-	this->m_gridPosition = position;
+	this->m_UIPosition = position;
 	this->m_textDistance = textDistanceTocheckBox;
 	this->m_currentTextDistance = textDistanceTocheckBox;
 
-	this->m_checkBoxPosition = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
+	this->m_checkBoxPosition = D2D1::RoundedRect(this->m_UIPosition.getRect(), this->m_roundness * this->m_UIscale, this->m_roundness * this->m_UIscale);
 	this->m_hitbox = this->m_checkBoxPosition.rect;
 	this->createCheckObject();
 
@@ -81,7 +81,7 @@ Checkbox::Checkbox(GridPosition position, std::shared_ptr<TextFormat> format, st
 		m_uncheckedSound->setEffects(false);
 	}
 
-	this->m_text = std::make_unique<Text>(GridPosition(
+	this->m_text = std::make_unique<Text>(UIPosition(
 		m_checkBoxPosition.rect.left - this->m_currentTextDistance,
 		m_checkBoxPosition.rect.top,
 		m_checkBoxPosition.rect.left - 10.0f,
@@ -184,8 +184,8 @@ D2D1_RECT_F Checkbox::getPosition() const
 
 void Checkbox::scale()
 {
-	this->m_gridPosition.scaleWidget(this->m_currentScale);
-	this->m_currentTextDistance = this->m_textDistance * this->m_currentScale;
+	this->m_UIPosition.scaleWidget(this->m_UIscale);
+	this->m_currentTextDistance = this->m_textDistance * this->m_UIscale;
 	this->update();
 }
 
@@ -193,12 +193,12 @@ void Checkbox::scale()
 void Checkbox::update()
 {
 	// Create and calculate the checkbox
-	this->m_checkBoxPosition = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
+	this->m_checkBoxPosition = D2D1::RoundedRect(this->m_UIPosition.getRect(), this->m_roundness * this->m_UIscale, this->m_roundness * this->m_UIscale);
 
 	// Update the text
 	this->m_text->setAbsolutePosition(
 		m_checkBoxPosition.rect.left - this->m_currentTextDistance,
-		m_checkBoxPosition.rect.left - (10.0f * this->m_currentScale),
+		m_checkBoxPosition.rect.left - (10.0f * this->m_UIscale),
 		m_checkBoxPosition.rect.top,
 		m_checkBoxPosition.rect.bottom
 	);

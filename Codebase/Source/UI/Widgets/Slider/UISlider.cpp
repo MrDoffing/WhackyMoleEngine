@@ -79,7 +79,7 @@ bool UISlider::updateInteraction(double dt)
 	return updated;
 }
 
-UISlider::UISlider(GridPosition position)
+UISlider::UISlider(UIPosition position)
 {
 	setUIPosition(position);
 
@@ -96,14 +96,14 @@ UISlider::UISlider(GridPosition position)
 		const float numbSize = 50.f;
 		UIRect numbRect = UIRect(float2::Zero, float2(numbSize), HorAlign::Right, VerAlign::Center).move(rect.left - 50.f, rect.center().y);
 		{ // background
-			std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(numbRect));
+			std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(numbRect));
 			node->setSolidFillColor(UIPalette::V2::FlipSelectorBackground);
 			node->setRoundness(numbSize / 4);
 			m_group->addChild(node);
 		}
 		{ // text
 			std::shared_ptr<Text> node = std::make_shared<Text>(
-				GridPosition(numbRect),
+				UIPosition(numbRect),
 				UITextFormats::CreateFormat(L"Lilita One", numbSize * 0.5f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 				L"");
 			m_group->addChild(node);
@@ -112,7 +112,7 @@ UISlider::UISlider(GridPosition position)
 	}
 	{ // left text
 		std::shared_ptr<Text> node = std::make_shared<Text>(
-			GridPosition(UIRect(rect.left - 100, rect.top, rect.left, rect.bottom).move(-15.f, 0.f)),
+			UIPosition(UIRect(rect.left - 100, rect.top, rect.left, rect.bottom).move(-15.f, 0.f)),
 			UITextFormats::CreateFormat(L"Lilita One", 20.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 			L"<Min>");
 		node->setColor(Color(0x625465, 1.f));
@@ -121,7 +121,7 @@ UISlider::UISlider(GridPosition position)
 	}
 	{ // slider
 		{ // background
-			std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(sliderRect));
+			std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(sliderRect));
 			node->setSolidFillColor(UIPalette::V2::DarkPurple);
 			node->setSolidOutline(UIPalette::V2::Purple, 4.f);
 			node->setRoundness(3.f);
@@ -129,7 +129,7 @@ UISlider::UISlider(GridPosition position)
 		}
 		{ // front bar
 			m_sliderFrontBar_fullRect = sliderRect;
-			std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(m_sliderFrontBar_fullRect));
+			std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(m_sliderFrontBar_fullRect));
 			node->getFillBrush().createLinearGradient(float2(sliderRect.left, 0.f), float2(sliderRect.right, 0.f), Color(0x124e89, 1.f), Color(0x0099db, 1.f));
 			node->setRoundness(3.f);
 			m_group->addChild(node);
@@ -144,14 +144,14 @@ UISlider::UISlider(GridPosition position)
 			m_sliderButtonGroup = handleGroup;
 			float shadowOffset = 5.f;
 			{ // shadow
-				std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(buttonRect));
+				std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(buttonRect));
 				node->setSolidFillColor(UIPalette::V2::DarkOrange);
 				node->setRoundness(8.f);
 				handleGroup->addChild(node);
 				m_sliderButtonHitbox = node;
 			}
 			{ // front
-				std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(buttonRect.inset(0, 0, 0, shadowOffset)));
+				std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(buttonRect.inset(0, 0, 0, shadowOffset)));
 				node->setSolidFillColor(UIPalette::V2::Orange);
 				node->setRoundness(8.f);
 				handleGroup->addChild(node);
@@ -160,19 +160,19 @@ UISlider::UISlider(GridPosition position)
 				float2 dotSize(5.f, 12.5f);
 				UIRect dotRect = UIRect(float2::Zero, dotSize, HorAlign::Center, VerAlign::Center).move(buttonRect.edge(HorAlign::Left, VerAlign::Center));
 				{ // left
-					std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(dotRect.move(buttonRect.width() / 2 - dotRect.width() - 5.f, -shadowOffset / 2)));
+					std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(dotRect.move(buttonRect.width() / 2 - dotRect.width() - 5.f, -shadowOffset / 2)));
 					node->setSolidFillColor(UIPalette::V2::LightOrange);
 					node->setRoundness(dotRect.width() / 2);
 					handleGroup->addChild(node);
 				}
 				{ // center
-					std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(dotRect.move(buttonRect.width() / 2, -shadowOffset / 2)));
+					std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(dotRect.move(buttonRect.width() / 2, -shadowOffset / 2)));
 					node->setSolidFillColor(UIPalette::V2::LightOrange);
 					node->setRoundness(dotRect.width() / 2);
 					handleGroup->addChild(node);
 				}
 				{ // right
-					std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(dotRect.move(buttonRect.width() / 2 + dotRect.width() + 5.f, -shadowOffset / 2)));
+					std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(dotRect.move(buttonRect.width() / 2 + dotRect.width() + 5.f, -shadowOffset / 2)));
 					node->setSolidFillColor(UIPalette::V2::LightOrange);
 					node->setRoundness(dotRect.width() / 2);
 					handleGroup->addChild(node);
@@ -182,7 +182,7 @@ UISlider::UISlider(GridPosition position)
 	}
 	{ // right text
 		std::shared_ptr<Text> node = std::make_shared<Text>(
-			GridPosition(UIRect(rect.right, rect.top, rect.right + 100, rect.bottom).move(15.f, 0.f)),
+			UIPosition(UIRect(rect.right, rect.top, rect.right + 100, rect.bottom).move(15.f, 0.f)),
 			UITextFormats::CreateFormat(L"Lilita One", 20.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 			L"<Min>");
 		node->setColor(Color(0x625465, 1.f));

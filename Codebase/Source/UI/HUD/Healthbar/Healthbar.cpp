@@ -24,7 +24,7 @@ Healthbar::Healthbar(UIPosition position, float maxHealth) noexcept
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Blogger Sans", 25.0f);
 	textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 
-	m_gridPosition = position;
+	m_UIPosition = position;
 
 	m_offset = 5.0f;
 	m_barSize = 5.0f;
@@ -139,13 +139,13 @@ void Healthbar::updateAnimation(double dt)
 
 void Healthbar::scale()
 {
-	m_gridPosition.scaleWidget(m_currentScale);
+	m_UIPosition.scaleWidget(m_UIscale);
 	update();
 }
 
 void Healthbar::update()
 {
-	m_healthBar = m_gridPosition.getPosition();
+	m_healthBar = m_UIPosition.getRect();
 
 	m_health = D2D1::RectF(
 		m_healthBar.left,

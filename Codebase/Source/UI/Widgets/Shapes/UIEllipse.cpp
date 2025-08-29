@@ -80,7 +80,7 @@ void UIEllipse::setSolidFillColor(Color color)
 	m_brush_fill.setSolidColor(color);
 }
 
-UIEllipse::UIEllipse(GridPosition position)
+UIEllipse::UIEllipse(UIPosition position)
 {
 	setUIPosition(position);
 

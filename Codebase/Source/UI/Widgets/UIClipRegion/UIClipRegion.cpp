@@ -4,7 +4,7 @@
 void UIClipRegion::draw(const D2D1::Matrix3x2F& transform)
 {
 #if SHOW_LAYER_OUTLINE
-	D2D1_RECT_F rect = m_gridPosition.getPosition();
+	D2D1_RECT_F rect = m_UIPosition.getRect();
 	this->setBrush(0xffffff, 1.f);
 	Graphics2D::DrawRectangle(rect, m_brush.Get());
 #endif

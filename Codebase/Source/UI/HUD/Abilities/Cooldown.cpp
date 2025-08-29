@@ -9,7 +9,7 @@ void Cooldown::scale()
 
 void Cooldown::update()
 {
-	this->m_position = this->m_gridPosition.getPosition();
+	this->m_position = this->m_UIPosition.getRect();
 
 	this->m_cooldown = D2D1::RectF(
 		this->m_position.left,
@@ -91,8 +91,8 @@ void Cooldown::drawFeedback(const D2D1::Matrix3x2F& transform)
 
 Cooldown::Cooldown(UIPosition position, std::wstring svgFile) noexcept
 {
-	this->m_gridPosition = position;
-	this->m_position = this->m_gridPosition.getPosition();
+	this->m_UIPosition = position;
+	this->m_position = this->m_UIPosition.getRect();
 	this->m_cooldown = this->m_position;
 
 	this->m_icon = SVGLoader(position, svgFile);
@@ -105,7 +105,7 @@ Cooldown::Cooldown(UIPosition position, std::wstring svgFile) noexcept
 	this->m_chargeColor = Color(0xffffff, 1.0f);
 	this->m_outlineColor = Color(0xffffff, 1.0f);
 
-	this->m_cooldownSize = this->m_gridPosition.getAbsolutePosition().m_height * 0.f;
+	this->m_cooldownSize = this->m_UIPosition.getHeight() * 0.f;
 	this->m_cooldown = D2D1::RectF(
 		this->m_position.left,
 		this->m_position.bottom - this->m_cooldownSize,
@@ -124,7 +124,7 @@ void Cooldown::setChargeAmount(int amount)
 	this->m_chargesLeft = amount;
 
 	//We expect three charges to fit in on the side so we calculate for that
-	float size = (this->m_gridPosition.getAbsolutePosition().m_width - this->m_chargeDistance * 2.0f) / 3.0f;
+	float size = (this->m_UIPosition.getWidth() - this->m_chargeDistance * 2.0f) / 3.0f;
 	float column = 0.0f;
 	float row = 0.0f;
 
@@ -136,9 +136,9 @@ void Cooldown::setChargeAmount(int amount)
 			row = 0.0f;
 		}
 
-		float right = this->m_gridPosition.getAbsolutePosition().m_left + size - column * (size + m_chargeDistance);
+		float right = this->m_UIPosition.getLeftEdge() + size - column * (size + m_chargeDistance);
 		float left = right - size;
-		float top = this->m_gridPosition.getAbsolutePosition().m_top + this->m_outlineSize * 0.5f + row * (size + m_chargeDistance);
+		float top = this->m_UIPosition.getTopEdge() + this->m_outlineSize * 0.5f + row * (size + m_chargeDistance);
 		float bottom = top + size;
 		row++;
 
@@ -181,7 +181,7 @@ void Cooldown::updateChargeFeedback(int amount)
 
 void Cooldown::updateCooldown(float percentage)
 {
-	//this->m_cooldownSize = this->m_gridPosition.getAbsolutePosition().m_height * percentage;
+	//this->m_cooldownSize = this->m_UIPosition.getAbsolutePosition().m_height * percentage;
 	//this->m_cooldown = D2D1::RectF(
 	//	this->m_position.left,
 	//	this->m_position.bottom - this->m_cooldownSize,
@@ -208,5 +208,5 @@ void Cooldown::setOutlineColor(UINT32 color)
 
 void Cooldown::setIcon(std::wstring fileName)
 {
-	this->m_icon = SVGLoader(this->m_gridPosition, fileName);
+	this->m_icon = SVGLoader(this->m_UIPosition, fileName);
 }

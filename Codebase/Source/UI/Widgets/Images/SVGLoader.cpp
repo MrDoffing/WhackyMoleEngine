@@ -31,8 +31,8 @@ HRESULT SVGLoader::createStream(std::wstring filePath)
 
 HRESULT SVGLoader::createSVGdocument()
 {
-	float width = this->m_gridPosition.getAbsolutePosition().m_width;
-	float height = this->m_gridPosition.getAbsolutePosition().m_height;
+	float width = this->m_UIPosition.getAbsolutePosition().m_width;
+	float height = this->m_UIPosition.getAbsolutePosition().m_height;
 	// If width and height was not specified, set default viewport value (pixelsize of svg)
 	if (width <= 0 || height <= 0)
 	{
@@ -89,7 +89,7 @@ void SVGLoader::draw(const D2D1::Matrix3x2F& transform)
 	{
 		// Svg doesn't use Rect when rendering.
 		// Manually offset transform to compensate.
-		Graphics2D::SetTransform(D2D1::Matrix3x2F::Translation(this->m_gridPosition.getAbsolutePosition().m_left, this->m_gridPosition.getAbsolutePosition().m_top) * transform);
+		Graphics2D::SetTransform(D2D1::Matrix3x2F::Translation(this->m_UIPosition.getAbsolutePosition().m_left, this->m_UIPosition.getAbsolutePosition().m_top) * transform);
 		Graphics2D::DrawSvgDocument(this->m_svgDocument.Get());
 	}
 }
@@ -114,7 +114,7 @@ void SVGLoader::load(std::wstring imageFile)
 	if (m_svgDocument)
 	{
 		float2 currentSize = float2(m_svgDocument->GetViewportSize().height, m_svgDocument->GetViewportSize().width);
-		float2 newSize = float2(m_gridPosition.getAbsolutePosition().m_height, m_gridPosition.getAbsolutePosition().m_width);
+		float2 newSize = float2(m_UIPosition.getAbsolutePosition().m_height, m_UIPosition.getAbsolutePosition().m_width);
 		if (m_file == imageFile && newSize == currentSize)
 			return; // already loaded and size has not changed
 	}
@@ -141,8 +141,8 @@ std::wstring SVGLoader::getFile()
 	return m_file;
 }
 
-SVGLoader::SVGLoader(GridPosition position, std::wstring imageFile) noexcept
+SVGLoader::SVGLoader(UIPosition position, std::wstring imageFile) noexcept
 {
-	this->m_gridPosition = position;
+	this->m_UIPosition = position;
 	load(imageFile);
 }

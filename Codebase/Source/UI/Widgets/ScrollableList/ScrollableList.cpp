@@ -13,12 +13,12 @@ void ScrollableList::onRectChange(const D2D1_RECT_F& rect)
 	m_listSize = float2(rect.right - rect.left, rect.bottom - rect.top);
 
 	m_listGroup->setTranslation(rect.left, rect.top);
-	m_listGroup->setUIPosition(GridPosition(float2(), m_listSize, HorAlign::Left, VerAlign::Top));
+	m_listGroup->setUIPosition(UIPosition(float2(), m_listSize, HorAlign::Left, VerAlign::Top));
 	m_scrollHandleGroup->setTranslation(m_listSize.x - m_scrollHandleEdgeOffset, m_listSize.y / 2);
 	m_scrollHandleOuterSize = float2(m_scrollhandleWidth, m_listSize.y - 20);
 	m_scrollHandleSize = m_scrollHandleOuterSize - float2(m_scrollHandleOutline, m_scrollHandleOutline) * 2;
-	m_scrollHandleBackgroundOutline->setUIPosition(GridPosition(float2(), m_scrollHandleOuterSize, HorAlign::Center, VerAlign::Center));
-	m_scrollHandleBackground->setUIPosition(GridPosition(float2(), m_scrollHandleSize, HorAlign::Center, VerAlign::Center));
+	m_scrollHandleBackgroundOutline->setUIPosition(UIPosition(float2(), m_scrollHandleOuterSize, HorAlign::Center, VerAlign::Center));
+	m_scrollHandleBackground->setUIPosition(UIPosition(float2(), m_scrollHandleSize, HorAlign::Center, VerAlign::Center));
 }
 
 bool ScrollableList::checkMouseHover()
@@ -63,7 +63,7 @@ void ScrollableList::onListUpdate()
 
 	// update scroll widget
 	float scrollHandleFactor = Clamp<float>(m_listSize.y / m_contentSize.y, 0, 1);
-	m_scrollHandle->setUIPosition(GridPosition(float2(), float2(m_scrollHandleSize.x, m_scrollHandleSize.y * scrollHandleFactor), HorAlign::Center, VerAlign::Top));
+	m_scrollHandle->setUIPosition(UIPosition(float2(), float2(m_scrollHandleSize.x, m_scrollHandleSize.y * scrollHandleFactor), HorAlign::Center, VerAlign::Top));
 
 	// limit hover and select
 	if (m_hoveredItem != -1)
@@ -171,7 +171,7 @@ void ScrollableList::updateInteraction()
 			float2 hoveredItemPos = m_items[m_hoveredItem]->getTranslation();
 			m_hoverBackground->setVisibility(true);
 			m_hoverBackground->setTranslation(0, hoveredItemPos.y + (rect.bottom - rect.top) / 2); // ignore x-axis
-			m_hoverBackground->setUIPosition(GridPosition(float2(), float2(m_listSize.x, (rect.bottom - rect.top) + m_verticalItemPadding), HorAlign::Left, VerAlign::Center));
+			m_hoverBackground->setUIPosition(UIPosition(float2(), float2(m_listSize.x, (rect.bottom - rect.top) + m_verticalItemPadding), HorAlign::Left, VerAlign::Center));
 		}
 		else {
 			m_hoverBackground->setVisibility(false);
@@ -181,7 +181,7 @@ void ScrollableList::updateInteraction()
 			D2D1_RECT_F rect = m_items[m_selectedItem]->getLocalRect();
 			float2 selectedItemPos = m_items[m_selectedItem]->getTranslation();
 			m_selectionBackground->setTranslation(0, selectedItemPos.y + (rect.bottom - rect.top) / 2); // ignore x-axis
-			m_selectionBackground->setUIPosition(GridPosition(float2(), float2(m_listSize.x, (rect.bottom - rect.top) + m_verticalItemPadding), HorAlign::Left, VerAlign::Center));
+			m_selectionBackground->setUIPosition(UIPosition(float2(), float2(m_listSize.x, (rect.bottom - rect.top) + m_verticalItemPadding), HorAlign::Left, VerAlign::Center));
 		}
 		else {
 			m_selectionBackground->setVisibility(false);
@@ -243,7 +243,7 @@ int ScrollableList::getSelectedIndex() const
 	return m_selectedItem;
 }
 
-ScrollableList::ScrollableList(GridPosition position)
+ScrollableList::ScrollableList(UIPosition position)
 {
 	m_listGroup = std::make_shared<UIClipRegion>();
 	m_contentGroup = std::make_shared<UIGroup>();
@@ -254,14 +254,14 @@ ScrollableList::ScrollableList(GridPosition position)
 	m_scrollHandleBackground = std::make_shared<PlainSquare>();
 	m_scrollHandleBackground->setColor(Color(0x2e2e2e, 1.f));
 	m_scrollHandleBackground->setRoundness((m_scrollhandleWidth - m_scrollHandleOutline * 2) / 2);
-	m_scrollHandle = std::make_shared<PlainSquare>(GridPosition(float2(), float2()));
+	m_scrollHandle = std::make_shared<PlainSquare>(UIPosition(float2(), float2()));
 	m_scrollHandle->setColor(Color(0x424ae3, 1.f));
 	m_scrollHandle->setHoverColor(Color(0x5c63e0, 1.f));
 	m_scrollHandle->setRoundness((m_scrollhandleWidth - m_scrollHandleOutline * 2) / 2);
 
-	m_hoverBackground = std::make_shared<PlainSquare>(GridPosition(float2(), float2()));
+	m_hoverBackground = std::make_shared<PlainSquare>(UIPosition(float2(), float2()));
 	m_hoverBackground->setColor(Color(0xffffff, 0.2f));
-	m_selectionBackground = std::make_shared<PlainSquare>(GridPosition(float2(), float2()));
+	m_selectionBackground = std::make_shared<PlainSquare>(UIPosition(float2(), float2()));
 	m_selectionBackground->setColor(Color(0xffffff, 0.4f));
 
 	setUIPosition(position);

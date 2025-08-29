@@ -6,11 +6,11 @@ void IntegerStepper::onRectChange(const D2D1_RECT_F& rect)
 	float height = rect.bottom - rect.top;
 	float buttonSize = height;
 
-	m_descriptor->setUIPosition(GridPosition(rect.left - m_descriptionOffset, rect.top, rect.left, rect.bottom));
+	m_descriptor->setUIPosition(UIPosition(rect.left - m_descriptionOffset, rect.top, rect.left, rect.bottom));
 
-	m_decrementButton->setUIPosition(GridPosition(rect.left, rect.top, rect.left + buttonSize, rect.bottom));
+	m_decrementButton->setUIPosition(UIPosition(rect.left, rect.top, rect.left + buttonSize, rect.bottom));
 
-	m_incrementButton->setUIPosition(GridPosition(rect.right - buttonSize, rect.top, rect.right, rect.bottom));
+	m_incrementButton->setUIPosition(UIPosition(rect.right - buttonSize, rect.top, rect.right, rect.bottom));
 
 	m_backgroundRect = D2D1::RectF(rect.left + buttonSize + PADDING, rect.top, rect.right - buttonSize - PADDING, rect.bottom);
 
@@ -45,7 +45,7 @@ void IntegerStepper::updateInteraction()
 }
 
 IntegerStepper::IntegerStepper(
-	GridPosition position,
+	UIPosition position,
 	std::shared_ptr<TextFormat> descriptorTextformat,
 	std::wstring description,
 	int defaultValue,
@@ -56,16 +56,16 @@ IntegerStepper::IntegerStepper(
 	m_maxValue(maxValue),
 	m_descriptionOffset(descriptionOffset)
 {
-	D2D1_RECT_F rect = position.getPosition();
+	D2D1_RECT_F rect = position.getRect();
 	float height = rect.bottom - rect.top;
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Blogger Sans", height * 0.75f);
 	textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	textFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
-	m_descriptor = std::make_shared<Text>(GridPosition(), descriptorTextformat, description);
-	m_decrementButton = std::make_shared<Button>(GridPosition(), textFormat, L"-");
-	m_incrementButton = std::make_shared<Button>(GridPosition(), textFormat, L"+");
-	m_textValue = std::make_shared<Text>(GridPosition(), textFormat, description);
+	m_descriptor = std::make_shared<Text>(UIPosition(), descriptorTextformat, description);
+	m_decrementButton = std::make_shared<Button>(UIPosition(), textFormat, L"-");
+	m_incrementButton = std::make_shared<Button>(UIPosition(), textFormat, L"+");
+	m_textValue = std::make_shared<Text>(UIPosition(), textFormat, description);
 
 	setUIPosition(position);
 

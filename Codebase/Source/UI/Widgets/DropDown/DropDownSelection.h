@@ -24,7 +24,7 @@ private:
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
 	DropDownSelection(
-		GridPosition position,
+		UIPosition position,
 		std::shared_ptr<TextFormat> descriptiveFormat,
 		std::shared_ptr<TextFormat> dropDownFormat,
 		std::wstring description, 

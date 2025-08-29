@@ -46,5 +46,5 @@ public:
 
 	void update(double dt);
 
-	LoadoutQuickViewUI(UIPosition gridPosition);
+	LoadoutQuickViewUI(UIPosition UIPosition);
 };

@@ -72,9 +72,9 @@ void UIComponent::onEvent(const Event* e)
 
 		// update the transform matrix
 		//this->m_translation = D2D1::Matrix3x2F::Translation(this->m_x, this->m_y);
-		//this->m_rotation = D2D1::Matrix3x2F::Rotation(this->m_angle, this->m_gridPosition.getAbsolutePosition().m_center);
-		//this->m_scale = D2D1::Matrix3x2F::Scale(this->m_percentage, this->m_percentage, this->m_gridPosition.getAbsolutePosition().m_center);
-		//this->m_skew = D2D1::Matrix3x2F::Skew(this->m_xAngle, this->m_yAngle, this->m_gridPosition.getAbsolutePosition().m_center);
+		//this->m_rotation = D2D1::Matrix3x2F::Rotation(this->m_angle, this->m_UIPosition.getAbsolutePosition().m_center);
+		//this->m_scale = D2D1::Matrix3x2F::Scale(this->m_percentage, this->m_percentage, this->m_UIPosition.getAbsolutePosition().m_center);
+		//this->m_skew = D2D1::Matrix3x2F::Skew(this->m_xAngle, this->m_yAngle, this->m_UIPosition.getAbsolutePosition().m_center);
 
 		// create new hitbox
 		createHitBox();
@@ -83,7 +83,7 @@ void UIComponent::onEvent(const Event* e)
 	{
 		// Scale all widgets
 		const DelegateUIScaleEvent* v = static_cast<const DelegateUIScaleEvent*>(e);
-		m_scalePercentage = v->percentage;
+		m_UIscale = v->percentage;
 		scale();
 		createHitBox();
 	}
@@ -96,7 +96,7 @@ UIComponent::UIComponent() noexcept
 	EventListener::attach<DelegateUIScaleEvent>();
 
 	this->createBrush(0xffffff, 0.5f);
-	this->m_scalePercentage = 1.0f;
+	this->m_UIscale = 1.0f;
 }
 
 void UIComponent::setIsRootParent(bool parent)

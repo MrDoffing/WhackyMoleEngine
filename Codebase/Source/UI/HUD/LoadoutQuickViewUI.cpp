@@ -140,9 +140,9 @@ void LoadoutQuickViewUI::update(double dt)
 	}
 }
 
-LoadoutQuickViewUI::LoadoutQuickViewUI(UIPosition gridPosition)
+LoadoutQuickViewUI::LoadoutQuickViewUI(UIPosition position)
 {
-	setUIPosition(gridPosition);
+	setUIPosition(position);
 	m_group = std::make_shared<UIGroup>();
 	m_group->setUIPosition(UIPosition(float2(0, 0), float2(0, 0)));
 	UINode::addChild(m_group);

@@ -6,7 +6,7 @@
 std::unique_ptr<Sound> Button::m_hover;
 std::unique_ptr<Sound> Button::m_click;
 
-Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::wstring text, float textPadding, float roundness) noexcept
+Button::Button(UIPosition position, std::shared_ptr<TextFormat> format, std::wstring text, float textPadding, float roundness) noexcept
 {
 	this->m_clicked = false;
 	this->m_scalable = true;
@@ -29,15 +29,15 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 	}
 
 	this->m_roundness = roundness;
-	this->m_gridPosition = position;
-	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
+	this->m_UIPosition = position;
+	this->m_position = D2D1::RoundedRect(this->m_UIPosition.getRect(), this->m_roundness * this->m_UIscale, this->m_roundness * this->m_UIscale);
 	this->m_hitbox = this->m_position.rect;
 	this->m_buttonOutlineThickness = 1.f;
 
 	this->m_textPadding = textPadding;
 	this->m_currentTextPadding = textPadding;
 
-	this->m_text = Text(GridPosition(
+	this->m_text = Text(UIPosition(
 		m_position.rect.left + m_textPadding,
 		m_position.rect.top + m_textPadding,
 		m_position.rect.right - m_textPadding,
@@ -47,7 +47,7 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 	);
 
 	this->m_dropShadow = 2.0f;
-	this->m_textShadow = Text(GridPosition(
+	this->m_textShadow = Text(UIPosition(
 		this->m_text.getPosition().left + this->m_dropShadow,
 		this->m_text.getPosition().top + this->m_dropShadow,
 		this->m_text.getPosition().right + this->m_dropShadow,
@@ -141,8 +141,8 @@ void Button::setTextShadowColor(Color baseColor, Color hoverColor, Color clickCo
 
 void Button::setAbsolutePosition(float left, float right, float top, float bottom)
 {
-	this->m_gridPosition.setAboslutePosition(left, right, top, bottom);
-	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
+	this->m_UIPosition.setPosition(UIPosition(left, right, top, bottom));
+	this->m_position = D2D1::RoundedRect(this->m_UIPosition.getRect(), this->m_roundness * this->m_UIscale, this->m_roundness * this->m_UIscale);
 	this->createHitBox();
 
 	this->m_text.setAbsolutePosition(
@@ -226,16 +226,16 @@ void Button::setHover(bool gpHover)
 
 AbsolutePosition Button::getPosition()
 {
-	return this->m_gridPosition.getAbsolutePosition();
+	return this->m_UIPosition.getRect();
 }
 
 void Button::scale()
 {
 	if (this->m_scalable)
 	{
-		this->m_gridPosition.scaleWidget(this->m_currentScale);
-		this->m_currentTextPadding = this->m_textPadding * this->m_currentScale;
-		this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f * this->m_currentScale, 5.0f * this->m_currentScale);
+		this->m_UIPosition.scaleWidget(this->m_UIscale);
+		this->m_currentTextPadding = this->m_textPadding * this->m_UIscale;
+		this->m_position = D2D1::RoundedRect(this->m_UIPosition.getRect(), 5.0f * this->m_UIscale, 5.0f * this->m_UIscale);
 		this->update();
 	}
 }
@@ -244,7 +244,7 @@ void Button::scale()
 // This will be fixed at a later stage and will happen in this function.
 void Button::update()
 {
-	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
+	this->m_position = D2D1::RoundedRect(this->m_UIPosition.getRect(), this->m_roundness * this->m_UIscale, this->m_roundness * this->m_UIscale);
 
 	this->m_text.setAbsolutePosition(
 		m_position.rect.left + m_currentTextPadding,

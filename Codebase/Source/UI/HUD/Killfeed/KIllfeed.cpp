@@ -6,9 +6,9 @@ D2D1_RECT_F Killfeed::calculatePosition(float width, float right, int row)
 {
 	return D2D1::RectF(
 		right - width,
-		m_gridPosition.getAbsolutePosition().m_top + (row * m_height),
+		m_UIPosition.getTopEdge() + (row * m_height),
 		right,
-		m_gridPosition.getAbsolutePosition().m_top + (row * m_height) + m_height
+		m_UIPosition.getTopEdge() + (row * m_height) + m_height
 	);
 }
 D2D1_RECT_F Killfeed::calculatePlayerPosition(D2D1_RECT_F murderPosition, D2D1_RECT_F victimPosition, UpdateKillfeedEvent::WhoIsPlayer whoIsPlayer, int row)
@@ -76,8 +76,8 @@ void Killfeed::addKill(KillFeedInput input)
 	killEvent.victim = std::make_shared<Text>(UIPosition(), textFormat, input.victimName);
 	killEvent.victim->setColor(input.victimColor);
 	killEvent.victim->setLineBreakFormat(LineBreakFormat::Truncating);
-	D2D1_RECT_F victimPosition = calculatePosition(victimWidth, m_gridPosition.getAbsolutePosition().m_right, row);
-	killEvent.victim->setAbsolutePosition(victimPosition);
+	D2D1_RECT_F victimPosition = calculatePosition(victimWidth, m_UIPosition.getRightEdge(), row);
+	killEvent.victim->setUIPosition(victimPosition);
 
 	// The arrow
 	D2D1_RECT_F arrowPosition = calculatePosition(m_height, victimPosition.left, row);
@@ -98,7 +98,7 @@ void Killfeed::addKill(KillFeedInput input)
 	killEvent.murder->setLineBreakFormat(LineBreakFormat::Truncating);
 
 	D2D1_RECT_F murderPosition = calculatePosition(murderWidth, weaponPosition.left, row);
-	killEvent.murder->setAbsolutePosition(murderPosition);
+	killEvent.murder->setUIPosition(murderPosition);
 
 	// The background
 	D2D1_RECT_F backgroundPosition = calculatePosition(victimPosition.right - murderPosition.left, victimPosition.right, row);
@@ -143,23 +143,23 @@ void Killfeed::updateKillfeed(double dt)
 	for (Killfeed::Kill& killItem : m_killfeed)
 	{
 		// Update positions of the killfeed
-		D2D1_RECT_F victimPosition = calculatePosition(killItem.victim->getAbsolutePositon().m_width, m_gridPosition.getAbsolutePosition().m_right, counter);
-		killItem.victim->setAbsolutePosition(victimPosition);
+		D2D1_RECT_F victimPosition = calculatePosition(killItem.victim->getAbsolutePositon().m_width, m_UIPosition.getRightEdge(), counter);
+		killItem.victim->setUIPosition(victimPosition);
 
 		D2D1_RECT_F arrowPosition = calculatePosition(m_height, victimPosition.left, counter);
-		killItem.arrow->setAbsolutePosition(arrowPosition);
+		killItem.arrow->setUIPosition(arrowPosition);
 
 		D2D1_RECT_F weaponPosition = calculatePosition(m_height, arrowPosition.left, counter);
-		killItem.weapon->setAbsolutePosition(weaponPosition);
+		killItem.weapon->setUIPosition(weaponPosition);
 
 		D2D1_RECT_F murderPosition = calculatePosition(killItem.murder->getAbsolutePositon().m_width, weaponPosition.left, counter);
-		killItem.murder->setAbsolutePosition(murderPosition);
+		killItem.murder->setUIPosition(murderPosition);
 
 		D2D1_RECT_F backgroundPosition = calculatePosition(victimPosition.right - murderPosition.left, victimPosition.right, counter);
-		killItem.background->setAbsolutePosition(backgroundPosition);
+		killItem.background->setUIPosition(backgroundPosition);
 
 		D2D1_RECT_F backgroundPlayerPosition = calculatePlayerPosition(murderPosition, victimPosition, killItem.isPlayer, counter);
-		killItem.backgroundPlayer->setAbsolutePosition(backgroundPlayerPosition);
+		killItem.backgroundPlayer->setUIPosition(backgroundPlayerPosition);
 		++counter;
 	}
 }

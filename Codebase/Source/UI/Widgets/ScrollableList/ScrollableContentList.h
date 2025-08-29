@@ -55,5 +55,5 @@ public:
 	std::shared_ptr<UIComponent> getItem(size_t index) const;
 	void clearItems();
 
-	ScrollableContentList(GridPosition position = GridPosition());
+	ScrollableContentList(UIPosition position = UIPosition());
 };

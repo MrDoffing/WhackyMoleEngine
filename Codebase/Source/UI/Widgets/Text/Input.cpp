@@ -22,7 +22,7 @@ void Input::drawCaret()
 	SystemParametersInfo(SPI_GETCARETWIDTH, 0, OUT & caretWidth, 0);
 	DWORD halfCaretWidth = caretWidth / 2u;
 
-	float layoutOriginX = this->m_input.get.m_left;
+	float layoutOriginX = this->m_input.getUIPosition().m_left;
 	float layoutOriginY = this->m_input.getAbsolutePositon().m_top;
 
 	// Draw a thin rectangle.
@@ -149,13 +149,14 @@ void Input::draw(const D2D1::Matrix3x2F& transform)
 
 void Input::update()
 {
-	this->m_inputField->setUIPosition(this->m_gridPosition);
+	this->m_inputField->setUIPosition(this->m_UIPosition);
 
-	this->m_input.setAbsolutePosition(
+	this->m_input.setUIPosition(UIPosition(
 		this->m_inputField->getAbsolutePositon().m_left + this->m_textPadding,
 		this->m_inputField->getAbsolutePositon().m_right - this->m_textPadding,
 		this->m_inputField->getAbsolutePositon().m_bottom - this->m_textPadding - this->m_textInputHeight,
-		this->m_inputField->getAbsolutePositon().m_bottom + this->m_textPadding);
+		this->m_inputField->getAbsolutePositon().m_bottom + this->m_textPadding
+	));
 
 	this->m_labelBackground = D2D1::RectF(
 		this->m_inputField->getAbsolutePositon().m_left,
@@ -163,11 +164,12 @@ void Input::update()
 		this->m_inputField->getAbsolutePositon().m_right,
 		this->m_inputField->getAbsolutePositon().m_top + this->m_labelBarHeight);
 
-	this->m_label.setAbsolutePosition(
+	this->m_label.setUIPosition(UIPosition(
 		this->m_labelBackground.left + this->m_textPadding,
 		this->m_labelBackground.right,
 		this->m_labelBackground.top + this->m_textPadding,
-		this->m_labelBackground.bottom);
+		this->m_labelBackground.bottom
+	));
 
 	this->m_bottomBackground = D2D1::RectF(
 		this->m_inputField->getAbsolutePositon().m_left,
@@ -175,11 +177,12 @@ void Input::update()
 		this->m_inputField->getAbsolutePositon().m_right,
 		this->m_inputField->getAbsolutePositon().m_bottom + this->m_labelBarHeight);
 
-	this->m_message.setAbsolutePosition(
+	this->m_message.setUIPosition(UIPosition(
 		this->m_inputField->getAbsolutePositon().m_left + this->m_textPadding,
 		this->m_inputField->getAbsolutePositon().m_right,
 		this->m_inputField->getAbsolutePositon().m_bottom + this->m_bottomBarHeight,
-		this->m_inputField->getAbsolutePositon().m_bottom + this->m_bottomBarHeight + this->m_labelBarHeight);
+		this->m_inputField->getAbsolutePositon().m_bottom + this->m_bottomBarHeight + this->m_labelBarHeight
+	));
 }
 
 void Input::updateInputFeedback(bool remove)
@@ -316,35 +319,38 @@ Input::Input(UIPosition position, std::wstring label, float textScale) noexcept
 	this->m_inputField = std::make_shared<PlainSquare>(this->m_UIPosition);
 	UINode::addChild(m_inputField);
 
-	this->m_input.setAbsolutePosition(
-		this->m_inputField->getAbsolutePositon().m_left + this->m_textPadding,
-		this->m_inputField->getAbsolutePositon().m_right - this->m_textPadding,
-		this->m_inputField->getAbsolutePositon().m_bottom - this->m_textPadding - this->m_textInputHeight,
-		this->m_inputField->getAbsolutePositon().m_bottom + this->m_textPadding);
+	this->m_input.setUIPosition(UIPosition(
+		this->m_inputField->getPosition().getLeftEdge() + this->m_textPadding,
+		this->m_inputField->getPosition().getRightEdge() - this->m_textPadding,
+		this->m_inputField->getPosition().getBottomEdge() - this->m_textPadding - this->m_textInputHeight,
+		this->m_inputField->getPosition().getBottomEdge() + this->m_textPadding
+	));
 
 	this->m_labelBackground = D2D1::RectF(
-		this->m_inputField->getAbsolutePositon().m_left,
-		this->m_inputField->getAbsolutePositon().m_top,
-		this->m_inputField->getAbsolutePositon().m_right,
-		this->m_inputField->getAbsolutePositon().m_top + this->m_labelBarHeight);
+		this->m_inputField->getPosition().getLeftEdge(),
+		this->m_inputField->getPosition().getTopEdge(),
+		this->m_inputField->getPosition().getRightEdge(),
+		this->m_inputField->getPosition().getTopEdge() + this->m_labelBarHeight);
 
-	this->m_label.setAbsolutePosition(
+	this->m_label.setUIPosition(UIPosition(
 		this->m_labelBackground.left + this->m_textPadding,
 		this->m_labelBackground.right,
 		this->m_labelBackground.top + this->m_textPadding,
-		this->m_labelBackground.bottom);
+		this->m_labelBackground.bottom
+	));
 
 	this->m_bottomBackground = D2D1::RectF(
-		this->m_inputField->getAbsolutePositon().m_left,
-		this->m_inputField->getAbsolutePositon().m_bottom,
-		this->m_inputField->getAbsolutePositon().m_right,
-		this->m_inputField->getAbsolutePositon().m_bottom + this->m_labelBarHeight);
+		this->m_inputField->getPosition().getLeftEdge(),
+		this->m_inputField->getPosition().getBottomEdge(),
+		this->m_inputField->getPosition().getRightEdge(),
+		this->m_inputField->getPosition().getBottomEdge() + this->m_labelBarHeight);
 
-	this->m_message.setAbsolutePosition(
-		this->m_inputField->getAbsolutePositon().m_left + this->m_textPadding,
-		this->m_inputField->getAbsolutePositon().m_right,
-		this->m_inputField->getAbsolutePositon().m_bottom + this->m_bottomBarHeight,
-		this->m_inputField->getAbsolutePositon().m_bottom + this->m_bottomBarHeight + this->m_labelBarHeight);
+	this->m_message.setUIPosition(UIPosition(
+		this->m_inputField->getPosition().getLeftEdge() + this->m_textPadding,
+		this->m_inputField->getPosition().getRightEdge(),
+		this->m_inputField->getPosition().getBottomEdge() + this->m_bottomBarHeight,
+		this->m_inputField->getPosition().getBottomEdge() + this->m_bottomBarHeight + this->m_labelBarHeight
+	));
 
 	// Create and set formats
 	std::shared_ptr<TextFormat> labelFormat = std::make_shared<TextFormat>(L"Blogger Sans", 15.0f * textScale);

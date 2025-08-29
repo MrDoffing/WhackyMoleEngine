@@ -29,5 +29,5 @@ public:
 	void setSolidOutline(Color color, float thickness);
 	void setSolidFillColor(Color color);
 
-	UIRectangle(GridPosition position = GridPosition());
+	UIRectangle(UIPosition position = UIPosition());
 };

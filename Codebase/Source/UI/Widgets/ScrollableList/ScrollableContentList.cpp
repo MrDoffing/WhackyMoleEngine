@@ -12,11 +12,11 @@ void ScrollableContentList::onRectChange(const D2D1_RECT_F& rect)
 {
 	m_listSize = float2(rect.right - rect.left, rect.bottom - rect.top);
 
-	m_listGroup->setUIPosition(GridPosition(rect));
+	m_listGroup->setUIPosition(UIPosition(rect));
 	m_scrollHandleGroup->setTranslation(rect.right + m_scrollHandleEdgeOffset, (rect.top + rect.bottom) / 2);
 	m_scrollHandleSize = float2(m_scrollHandleWidth, m_listSize.y - 20);
 	m_scrollBackgroundSize = float2(m_scrollBackgroundWidth, m_listSize.y - 20);
-	m_scrollHandleBackground->setUIPosition(GridPosition(float2(), m_scrollBackgroundSize, HorAlign::Center, VerAlign::Center));
+	m_scrollHandleBackground->setUIPosition(UIPosition(float2(), m_scrollBackgroundSize, HorAlign::Center, VerAlign::Center));
 }
 
 bool ScrollableContentList::checkMouseHover()
@@ -55,9 +55,9 @@ void ScrollableContentList::onListUpdate()
 {
 	// update scroll widget
 	float scrollHandleFactor = Saturate(m_listSize.y / m_contentHeight);
-	m_scrollHandleShadow->setUIPosition(GridPosition(float2(), float2(m_scrollHandleSize.x, m_scrollHandleSize.y * scrollHandleFactor), HorAlign::Center, VerAlign::Top));
+	m_scrollHandleShadow->setUIPosition(UIPosition(float2(), float2(m_scrollHandleSize.x, m_scrollHandleSize.y * scrollHandleFactor), HorAlign::Center, VerAlign::Top));
 	const float shadowOffset = 3.f;
-	m_scrollHandleFront->setUIPosition(GridPosition(float2(0.f, -shadowOffset), float2(m_scrollHandleSize.x, m_scrollHandleSize.y * scrollHandleFactor - shadowOffset), HorAlign::Center, VerAlign::Top));
+	m_scrollHandleFront->setUIPosition(UIPosition(float2(0.f, -shadowOffset), float2(m_scrollHandleSize.x, m_scrollHandleSize.y * scrollHandleFactor - shadowOffset), HorAlign::Center, VerAlign::Top));
 }
 
 void ScrollableContentList::setContentHeight(float height)
@@ -164,7 +164,7 @@ void ScrollableContentList::clearItems()
 	onListUpdate();
 }
 
-ScrollableContentList::ScrollableContentList(GridPosition position)
+ScrollableContentList::ScrollableContentList(UIPosition position)
 {
 	m_listGroup = std::make_shared<UIClipRegion>();
 	m_contentGroup = std::make_shared<UIGroup>();
@@ -173,15 +173,15 @@ ScrollableContentList::ScrollableContentList(GridPosition position)
 	m_scrollHandleBackground->setSolidFillColor(Color(0x2b212a, 1.f));
 	m_scrollHandleBackground->setSolidOutline(Color(0x3e3546, 1.f), m_scrollBackgroundOutline);
 	m_scrollHandleBackground->setRoundness(m_scrollBackgroundWidth / 6);
-	m_scrollHandleShadow = std::make_shared<UIRectangle>(GridPosition(float2(), float2()));
+	m_scrollHandleShadow = std::make_shared<UIRectangle>(UIPosition(float2(), float2()));
 	m_scrollHandleShadow->setSolidFillColor(Color(0x3e3546, 1.f));
 	m_scrollHandleShadow->setRoundness(m_scrollHandleWidth / 4);
-	m_scrollHandleFront = std::make_shared<UIRectangle>(GridPosition(float2(), float2()));
+	m_scrollHandleFront = std::make_shared<UIRectangle>(UIPosition(float2(), float2()));
 	m_scrollHandleFront->setSolidFillColor(Color(0x7f708a, 1.f));
 	m_scrollHandleFront->setRoundness(m_scrollHandleWidth / 4);
 	m_scrollHandleShadow->addChild(m_scrollHandleFront);
 
-	setGridPosition(position);
+	UIPosition(position);
 
 	UINode::addChild(m_listGroup);
 	UINode::addChild(m_scrollHandleGroup);

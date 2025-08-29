@@ -82,7 +82,7 @@ void UIRectangle::setSolidFillColor(Color color)
 	m_brush_fill.setSolidColor(color);
 }
 
-UIRectangle::UIRectangle(GridPosition position)
+UIRectangle::UIRectangle(UIPosition position)
 {
 	setUIPosition(position);
 

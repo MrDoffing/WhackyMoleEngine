@@ -74,5 +74,5 @@ public:
 	void setSelectedIndex(int index = -1);
 	int getSelectedIndex() const;
 
-	ScrollableList(GridPosition position = GridPosition());
+	ScrollableList(UIPosition position = UIPosition());
 };

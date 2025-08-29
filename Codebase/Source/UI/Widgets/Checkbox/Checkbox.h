@@ -36,7 +36,7 @@ private:
 	void update() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
-	Checkbox(GridPosition position, std::shared_ptr<TextFormat> format, std::wstring text = L"Text holder", float textDistanceTocheckBox = 200.0f) noexcept;
+	Checkbox(UIPosition position, std::shared_ptr<TextFormat> format, std::wstring text = L"Text holder", float textDistanceTocheckBox = 200.0f) noexcept;
 	virtual ~Checkbox() = default;
 
 	bool checkMouseHover();

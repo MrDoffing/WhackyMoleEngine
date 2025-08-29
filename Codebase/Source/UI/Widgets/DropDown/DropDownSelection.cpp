@@ -3,14 +3,14 @@
 #include "GamePadHandler.h"
 #include "DropDownSelection.h"
 
-DropDownSelection::DropDownSelection(GridPosition position, std::shared_ptr<TextFormat> descriptiveFormat, std::shared_ptr<TextFormat> dropDownFormat, std::wstring description, std::wstring SelectedDropDown, float textDistanceToDropDown) noexcept
+DropDownSelection::DropDownSelection(UIPosition position, std::shared_ptr<TextFormat> descriptiveFormat, std::shared_ptr<TextFormat> dropDownFormat, std::wstring description, std::wstring SelectedDropDown, float textDistanceToDropDown) noexcept
 {
-	this->m_gridPosition = position;
-	this->m_selectedDropDownOption = std::unique_ptr<Button>(new Button(this->m_gridPosition, dropDownFormat, SelectedDropDown, 5.0f * this->m_currentScale));
+	this->m_UIPosition = position;
+	this->m_selectedDropDownOption = std::unique_ptr<Button>(new Button(this->m_UIPosition, dropDownFormat, SelectedDropDown, 5.0f * this->m_UIscale));
 	this->m_selectedDropDownOption->setTextColor(Color(0xffffff, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
 	this->m_selectedDropDownOption->setButtonColor(Color(0x6b3e75, 1.0f), Color(0x905ea9, 1.0f), Color(0x45293f, 1.0f));
 	this->m_selectedDropDownOption->displayTextDropShadow(false);
-	this->m_optionWidth = this->m_selectedDropDownOption->getPosition().m_bottom - this->m_selectedDropDownOption->getPosition().m_top;
+	this->m_optionWidth = this->m_selectedDropDownOption->getPosition().getBottomEdge() - this->m_selectedDropDownOption->getPosition().getTopEdge();
 
 	float m_textPadding = 5.0f;
 	this->m_adjustment = 5.0f;
@@ -23,11 +23,11 @@ DropDownSelection::DropDownSelection(GridPosition position, std::shared_ptr<Text
 	// Create text object
 	this->m_textDistance = textDistanceToDropDown;
 	this->m_currentTextDistance = textDistanceToDropDown;
-	this->m_text = std::make_shared<Text>(GridPosition(
-		this->m_selectedDropDownOption.get()->getPosition().m_left - this->m_currentTextDistance,
-		this->m_selectedDropDownOption.get()->getPosition().m_top,
-		this->m_selectedDropDownOption.get()->getPosition().m_left - 10.0f,
-		this->m_selectedDropDownOption.get()->getPosition().m_bottom),
+	this->m_text = std::make_shared<Text>(UIPosition(
+		this->m_selectedDropDownOption.get()->getPosition().getLeftEdge() - this->m_currentTextDistance,
+		this->m_selectedDropDownOption.get()->getPosition().getTopEdge(),
+		this->m_selectedDropDownOption.get()->getPosition().getLeftEdge() - 10.0f,
+		this->m_selectedDropDownOption.get()->getPosition().getBottomEdge()),
 		descriptiveFormat,
 		description
 		);
@@ -114,7 +114,7 @@ void DropDownSelection::addDropDownOption(std::wstring text, std::shared_ptr<Tex
 
 	//Create option object
 	m_dropDownOptions.push_back(std::make_shared<Button>(
-		GridPosition(
+		UIPosition(
 			position.m_left,
 			position.m_bottom,
 			position.m_right,
@@ -147,28 +147,28 @@ bool DropDownSelection::renderingDropdown()
 
 void DropDownSelection::scale()
 {
-	this->m_gridPosition.scaleWidget(this->m_currentScale);
-	this->m_adjustment = 5.0f * this->m_currentScale;
-	this->m_currentTextDistance = this->m_textDistance * this->m_currentScale;
+	this->m_UIPosition.scaleWidget(this->m_UIscale);
+	this->m_adjustment = 5.0f * this->m_UIscale;
+	this->m_currentTextDistance = this->m_textDistance * this->m_UIscale;
 	this->update();
 }
 
 void DropDownSelection::update()
 {
-	this->m_gridPosition.getPosition();
+	this->m_UIPosition.getPosition();
 	this->m_selectedDropDownOption->setAbsolutePosition(
-		this->m_gridPosition.getAbsolutePosition().m_left,
-		this->m_gridPosition.getAbsolutePosition().m_right,
-		this->m_gridPosition.getAbsolutePosition().m_top,
-		this->m_gridPosition.getAbsolutePosition().m_bottom);
+		this->m_UIPosition.getAbsolutePosition().m_left,
+		this->m_UIPosition.getAbsolutePosition().m_right,
+		this->m_UIPosition.getAbsolutePosition().m_top,
+		this->m_UIPosition.getAbsolutePosition().m_bottom);
 
 	this->m_optionWidth = this->m_selectedDropDownOption->getPosition().m_bottom - this->m_selectedDropDownOption->getPosition().m_top;
 
 	m_dropDownOptions[0]->setAbsolutePosition(
-		this->m_gridPosition.getAbsolutePosition().m_left,
-		this->m_gridPosition.getAbsolutePosition().m_right,
-		this->m_gridPosition.getAbsolutePosition().m_bottom,
-		this->m_gridPosition.getAbsolutePosition().m_bottom + this->m_optionWidth);
+		this->m_UIPosition.getAbsolutePosition().m_left,
+		this->m_UIPosition.getAbsolutePosition().m_right,
+		this->m_UIPosition.getAbsolutePosition().m_bottom,
+		this->m_UIPosition.getAbsolutePosition().m_bottom + this->m_optionWidth);
 
 	for (unsigned int i = 1; i < m_dropDownOptions.size(); i++)
 	{
@@ -180,10 +180,10 @@ void DropDownSelection::update()
 	}
 
 	this->m_text->setAbsolutePosition(
-		this->m_gridPosition.getAbsolutePosition().m_left - this->m_currentTextDistance,
-		this->m_gridPosition.getAbsolutePosition().m_left - (10.0f * this->m_currentScale),
-		this->m_gridPosition.getAbsolutePosition().m_top,
-		this->m_gridPosition.getAbsolutePosition().m_bottom);
+		this->m_UIPosition.getAbsolutePosition().m_left - this->m_currentTextDistance,
+		this->m_UIPosition.getAbsolutePosition().m_left - (10.0f * this->m_UIscale),
+		this->m_UIPosition.getAbsolutePosition().m_top,
+		this->m_UIPosition.getAbsolutePosition().m_bottom);
 }
 
 void DropDownSelection::draw(const D2D1::Matrix3x2F& transform)
@@ -199,7 +199,7 @@ void DropDownSelection::draw(const D2D1::Matrix3x2F& transform)
 			D2D1::Point2F(m_selectedDropDownOption->getPosition().m_left, m_selectedDropDownOption->getPosition().m_bottom),
 			D2D1::Point2F(m_selectedDropDownOption->getPosition().m_right, m_selectedDropDownOption->getPosition().m_bottom),
 			m_brush.Get(),
-			5.0f * this->m_currentScale
+			5.0f * this->m_UIscale
 		);
 		for (unsigned int i = 0; i < m_dropDownOptions.size(); i++)
 		{
@@ -209,7 +209,7 @@ void DropDownSelection::draw(const D2D1::Matrix3x2F& transform)
 				D2D1::Point2F(m_dropDownOptions[i]->getPosition().m_left, m_dropDownOptions[i]->getPosition().m_bottom),
 				D2D1::Point2F(m_dropDownOptions[i]->getPosition().m_right, m_dropDownOptions[i]->getPosition().m_bottom),
 				m_brush.Get(),
-				2.5f * this->m_currentScale
+				2.5f * this->m_UIscale
 			);
 		}
 	}

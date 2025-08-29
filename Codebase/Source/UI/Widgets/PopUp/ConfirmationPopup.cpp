@@ -20,12 +20,12 @@ ConfirmationPopup::ConfirmationPopup(std::wstring text, float2 popUpSize)
 	m_UIRoot->setTranslation(pos);
 	m_UIRoot->setIsRootParent(true);
 
-	m_screenShadow = std::make_shared<UIRectangle>(GridPosition(float2(0.0f, 0.0f), screenSize, HorAlign::Center, VerAlign::Center));
+	m_screenShadow = std::make_shared<UIRectangle>(UIPosition(float2(0.0f, 0.0f), screenSize, HorAlign::Center, VerAlign::Center));
 	m_screenShadow->setSolidFillColor(UIPalette::PopUp::ScreenShadow);
 	//m_UIRoot->addChild(m_screenShadow); //put back once scaling is fixed
 
 	float2 size = popUpSize;
-	m_background = std::make_shared<UIRectangle>(GridPosition(float2(0.0f, 0.0f), size, HorAlign::Center, VerAlign::Center));
+	m_background = std::make_shared<UIRectangle>(UIPosition(float2(0.0f, 0.0f), size, HorAlign::Center, VerAlign::Center));
 	m_background->setSolidFillColor(UIPalette::PopUp::Background);
 
 	m_frame = std::make_shared<UIShape>();
@@ -49,7 +49,7 @@ ConfirmationPopup::ConfirmationPopup(std::wstring text, float2 popUpSize)
 	pos = float2(0.0f, -(size.y * 0.5f) + (textArea.y * 0.5f) + m_textPadding);
 
 	m_text = std::make_shared<Text>(
-		GridPosition(pos, textArea, HorAlign::Center, VerAlign::Center),
+		UIPosition(pos, textArea, HorAlign::Center, VerAlign::Center),
 		UITextFormats::CreateFormat(
 			UIFonts::GameUI::General,
 			m_fontSize,
@@ -67,7 +67,7 @@ ConfirmationPopup::ConfirmationPopup(std::wstring text, float2 popUpSize)
 	const float2 yesButtonOffset  = float2((size.x * 0.5f) - m_textPadding, (size.y * 0.5f) - m_textPadding - buttonShadow);
 
 	m_yesButton = std::make_shared<UIButton>(
-		GridPosition(
+		UIPosition(
 			yesButtonOffset,
 			m_buttonSize, 
 			HorAlign::Right, VerAlign::Bottom)
@@ -82,7 +82,7 @@ ConfirmationPopup::ConfirmationPopup(std::wstring text, float2 popUpSize)
 
 
 	m_noButton = std::make_shared<UIButton>(
-		GridPosition(
+		UIPosition(
 			noButtonOffset,
 			m_buttonSize,
 			HorAlign::Left, VerAlign::Bottom)

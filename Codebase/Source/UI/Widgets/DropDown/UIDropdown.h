@@ -34,6 +34,6 @@ public:
 	// Returns true if changed selection
 	bool updateInteraction(double dt);
 
-	UIDropdown(GridPosition position);
+	UIDropdown(UIPosition position);
 };
 

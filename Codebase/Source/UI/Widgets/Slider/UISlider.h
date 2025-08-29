@@ -38,5 +38,5 @@ public:
 	// Returns true if changed value
 	bool updateInteraction(double dt);
 
-	UISlider(GridPosition position = GridPosition());
+	UISlider(UIPosition position = UIPosition());
 };

@@ -39,6 +39,6 @@ public:
 	// Returns true if changed selection
 	bool updateInteraction(double dt);
 
-	UIFlipSelector(GridPosition position);
+	UIFlipSelector(UIPosition position);
 };
 
