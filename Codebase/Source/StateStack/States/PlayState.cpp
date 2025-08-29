@@ -326,7 +326,7 @@ void PlayState::drawLoadingScreen()
 	default:
 		break;
 	}
-	m_tipsText->setAbsolutePosition(clientSize.x / 2.f, clientSize.y / 2.f + 60);
+	//m_tipsText->setAbsolutePosition(clientSize.x / 2.f, clientSize.y / 2.f + 60);
 	m_tipsText->setTranslation(tipsOffset * m_tipsFadeOffset, 0);
 	m_tipsText->setOpacity(tipsOpacity);
 	m_tipsText->render();
@@ -614,14 +614,14 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_playerInformationUI->setScale(0.85f);
 	m_playerInformationUI->setIsRootParent(true);
 
-	m_powerUpText = std::make_unique<Text>(UIPosition(GRID_X::X10, GRID_Y::Y3, 500.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM), textPowerupPickup, L":");
+	m_powerUpText = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y - 100.f), float2(500.0f, 50.0f), HorAlign::Center, VerAlign::Bottom), textPowerupPickup, L":");
 	m_powerUpText->setIsRootParent(true);
 
 	// Top left of the HUD, currently server information
-	m_fpsText = std::make_unique<Text>(UIPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textFPS, L"FPS");
+	m_fpsText = std::make_unique<Text>(UIPosition(float2(0.0f, 0.0f), float2(150.0f, 80.0f), HorAlign::Left, VerAlign::Top), textFPS, L"FPS");
 	m_fpsText->setIsRootParent(true);
 	//m_fpsText->setColor(0xd5e04b, 1.0f);
-	m_protocolText = std::make_unique<Text>(UIPosition(GRID_X::XMIN, GRID_Y::Y1, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textNetworkProtocol, Localization::getWString(L"ui.game.protocol"));
+	m_protocolText = std::make_unique<Text>(UIPosition(float2(0.0f, 80.0f), float2(150.0f, 80.0f), HorAlign::Left, VerAlign::Top), textNetworkProtocol, Localization::getWString(L"ui.game.protocol"));
 	m_protocolText->setIsRootParent(true);
 	//m_protocolText->setColor(0xd5e04b, 1.0f);
 	m_killfeed = std::make_unique<Killfeed>(UIPosition(float2(), float2(450.0f, 80.0f), HorAlign::Right, VerAlign::Top));
@@ -629,9 +629,9 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_killfeed->setIsRootParent(true);
 
 	// Event text at the center
-	m_nearDeposit = std::make_unique<Text>(UIPosition(GRID_X::X10, GRID_Y::Y15, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textBodyFormat, Localization::getWString(L"ui.game.collect_minerals_to_deposit"));
+	m_nearDeposit = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.25f), float2(300.0f, 50.0f), HorAlign::Center, VerAlign::Top), textBodyFormat, Localization::getWString(L"ui.game.collect_minerals_to_deposit"));
 	m_nearDeposit->setIsRootParent(true);
-	m_dead = std::make_unique<Text>(UIPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textDeadMessage, Localization::getWString(L"ui.game.you_are_dead"));
+	m_dead = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.25f), float2(300.0f, 50.0f), HorAlign::Center, VerAlign::Top), textDeadMessage, Localization::getWString(L"ui.game.you_are_dead"));
 	m_dead->setIsRootParent(true);
 
 	// Waiting for players

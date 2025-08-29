@@ -123,7 +123,7 @@ public:
 	}
 
 	ToolSelector(UIPosition position, std::wstring text) {
-		setGridPosition(position);
+		setUIPosition(position);
 		D2D1_RECT_F rect = getLocalRect();
 		float2 rectSize(rect.right - rect.left, rect.bottom - rect.top);
 
@@ -679,14 +679,14 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_countDownEndSound.setSound("lobbyCountdownEnd");
 
 	// Create button
-	m_backButton = std::make_shared<Button>(UIPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), m_buttonFormat, Localization::getWString(L"ui.common.back"), 10.0f);
-	m_lobbyName = std::make_shared<Text>(UIPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP), m_titleTextFormat, str2wstr(lobbyCom.getLobbyName()));
+	m_backButton = std::make_shared<Button>(UIPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, HorAlign::Left, VerAlign::Bottom), m_buttonFormat, Localization::getWString(L"ui.common.back"), 10.0f);
+	m_lobbyName = std::make_shared<Text>(UIPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 50.0f, HorAlign::Center, VerAlign::Top), m_titleTextFormat, str2wstr(lobbyCom.getLobbyName()));
 
 	std::shared_ptr<TextFormat> colorTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 	std::shared_ptr<TextFormat> colorButtonFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
 	colorTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
-	m_loadingText = std::make_unique<Text>(UIPosition(GRID_X::X10, GRID_Y::Y13, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), m_titleTextFormat, Localization::getWString(L"ui.common.loading"));
+	m_loadingText = std::make_unique<Text>(UIPosition(GRID_X::X10, GRID_Y::Y13, 300.0f, 50.0f, HorAlign::Center, VerAlign::Center), m_titleTextFormat, Localization::getWString(L"ui.common.loading"));
 	m_loadingImage = std::make_unique<Image>(UIPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
 
 	m_blackImage = std::make_unique<Image>(UIPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Black.png");

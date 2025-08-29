@@ -62,7 +62,7 @@ public:
 		setUIPosition(position);
 
 		UIPosition inviteButtonPosition = UIPosition(
-			float2(gridPosition.getAbsolutePosition().m_width - m_buttonSize.x, 0.0f),
+			float2(position.getWidth() - m_buttonSize.x, 0.0f),
 			m_buttonSize,
 			HorAlign::Left, VerAlign::Top
 		);
@@ -79,7 +79,7 @@ public:
 		m_friendName = std::make_shared<Text>(
 			UIPosition(
 				float2(),
-				float2(gridPosition.getAbsolutePosition().m_width - m_buttonSize.x, gridPosition.getAbsolutePosition().m_height),
+				float2(position.getWidth() - m_buttonSize.x, position.getHeight()),
 				HorAlign::Left, VerAlign::Top
 			),
 			UITextFormats::CreateFormat(UIFonts::GameUI::General, 32.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
@@ -249,7 +249,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition gridPosition)
 
 	UIPosition togglButtonPosition = UIPosition(
 		float2(
-			(groupWindowPosition.getAbsolutePosition().m_left + groupWindowPosition.getAbsolutePosition().m_right) / 2.0f,
+			(groupWindowPosition.getPosition().m_left + groupWindowPosition.getAbsolutePosition().m_right) / 2.0f,
 			groupWindowPosition.getAbsolutePosition().m_top + 45.0f
 		),
 		m_toggleButtonSize,
@@ -543,7 +543,7 @@ void GroupMatchmakingWidget::update(double dt)
 					m_groupMembers[i]->setText(L"");
 			}
 
-			int numberOfMembers = groupInfo.members.size();
+			int numberOfMembers = (int)groupInfo.members.size();
 			std::wstring numberOfGroupMembersText = Localization::getWString(L"ui.group.group") + L": " + std::to_wstring(numberOfMembers) + L"/8";
 			m_numberOfGroupMembers->setText(numberOfGroupMembersText);
 		}

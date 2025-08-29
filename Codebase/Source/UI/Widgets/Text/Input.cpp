@@ -22,8 +22,8 @@ void Input::drawCaret()
 	SystemParametersInfo(SPI_GETCARETWIDTH, 0, OUT & caretWidth, 0);
 	DWORD halfCaretWidth = caretWidth / 2u;
 
-	float layoutOriginX = this->m_input.getUIPosition().m_left;
-	float layoutOriginY = this->m_input.getAbsolutePositon().m_top;
+	float layoutOriginX = this->m_input.getPosition().left;
+	float layoutOriginY = this->m_input.getPosition().top;
 
 	// Draw a thin rectangle.
 	D2D1_RECT_F caretRect = D2D1::RectF(
@@ -152,17 +152,17 @@ void Input::update()
 	this->m_inputField->setUIPosition(this->m_UIPosition);
 
 	this->m_input.setUIPosition(UIPosition(
-		this->m_inputField->getAbsolutePositon().m_left + this->m_textPadding,
-		this->m_inputField->getAbsolutePositon().m_right - this->m_textPadding,
-		this->m_inputField->getAbsolutePositon().m_bottom - this->m_textPadding - this->m_textInputHeight,
-		this->m_inputField->getAbsolutePositon().m_bottom + this->m_textPadding
+		this->m_inputField->getPosition().getLeftEdge() + this->m_textPadding,
+		this->m_inputField->getPosition().getRightEdge() - this->m_textPadding,
+		this->m_inputField->getPosition().getBottomEdge() - this->m_textPadding - this->m_textInputHeight,
+		this->m_inputField->getPosition().getBottomEdge() + this->m_textPadding
 	));
 
 	this->m_labelBackground = D2D1::RectF(
-		this->m_inputField->getAbsolutePositon().m_left,
-		this->m_inputField->getAbsolutePositon().m_top,
-		this->m_inputField->getAbsolutePositon().m_right,
-		this->m_inputField->getAbsolutePositon().m_top + this->m_labelBarHeight);
+		this->m_inputField->getPosition().getLeftEdge(),
+		this->m_inputField->getPosition().getTopEdge(),
+		this->m_inputField->getPosition().getRightEdge(),
+		this->m_inputField->getPosition().getTopEdge() + this->m_labelBarHeight);
 
 	this->m_label.setUIPosition(UIPosition(
 		this->m_labelBackground.left + this->m_textPadding,
@@ -172,16 +172,16 @@ void Input::update()
 	));
 
 	this->m_bottomBackground = D2D1::RectF(
-		this->m_inputField->getAbsolutePositon().m_left,
-		this->m_inputField->getAbsolutePositon().m_bottom,
-		this->m_inputField->getAbsolutePositon().m_right,
-		this->m_inputField->getAbsolutePositon().m_bottom + this->m_labelBarHeight);
+		this->m_inputField->getPosition().getLeftEdge(),
+		this->m_inputField->getPosition().getBottomEdge(),
+		this->m_inputField->getPosition().getRightEdge(),
+		this->m_inputField->getPosition().getBottomEdge() + this->m_labelBarHeight);
 
 	this->m_message.setUIPosition(UIPosition(
-		this->m_inputField->getAbsolutePositon().m_left + this->m_textPadding,
-		this->m_inputField->getAbsolutePositon().m_right,
-		this->m_inputField->getAbsolutePositon().m_bottom + this->m_bottomBarHeight,
-		this->m_inputField->getAbsolutePositon().m_bottom + this->m_bottomBarHeight + this->m_labelBarHeight
+		this->m_inputField->getPosition().getLeftEdge() + this->m_textPadding,
+		this->m_inputField->getPosition().getRightEdge(),
+		this->m_inputField->getPosition().getBottomEdge() + this->m_bottomBarHeight,
+		this->m_inputField->getPosition().getBottomEdge() + this->m_bottomBarHeight + this->m_labelBarHeight
 	));
 }
 
@@ -235,8 +235,8 @@ void Input::processMouseInput()
 	{
 		// player is already allowed to type and they clicked somewhere, process the new cadet position
 		float2 relativeMousePos = UIComponent::getRelativeMousePosition();
-		float pointX = relativeMousePos.x - this->m_input.getAbsolutePositon().m_left;
-		float pointY = relativeMousePos.y - this->m_input.getAbsolutePositon().m_top;
+		float pointX = relativeMousePos.x - this->m_input.getPosition().left;
+		float pointY = relativeMousePos.y - this->m_input.getPosition().top;
 		BOOL isTrailingHit = false;
 		BOOL isInside = false;
 		DWRITE_HIT_TEST_METRICS hitTestMetrics;

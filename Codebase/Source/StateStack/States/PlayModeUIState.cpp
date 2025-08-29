@@ -47,7 +47,7 @@ PlayModeUIState::PlayModeUIState() : StateItem("PlayModeUIState")
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
-	m_backButton = std::make_shared<Button>(UIPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, Localization::getInstance().getWString(L"ui.common.back"), 10.0f);
+	m_backButton = std::make_shared<Button>(UIPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, HorAlign::Left, VerAlign::Bottom), buttonTextFormat, Localization::getInstance().getWString(L"ui.common.back"), 10.0f);
 	m_title = std::make_shared<Text>(UIPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Bottom), mainTitleTextFormat, Localization::getInstance().getWString(L"ui.play_mode.title"));
 	m_title->setTranslation(screenSize.x / 2, 200);
 	m_title->setIsRootParent();

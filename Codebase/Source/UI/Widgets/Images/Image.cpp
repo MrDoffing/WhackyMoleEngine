@@ -129,11 +129,6 @@ void Image::setOpacity(float alpha)
 	this->m_opacity = alpha;
 }
 
-void Image::setGridPositionType(GRID_POSITION_TYPE positionType)
-{
-	this->m_UIPosition.setGridPositionType(positionType);
-}
-
 void Image::keepResolutionRatio(bool state)
 {
 	m_keepResolutionRatio = state;
@@ -156,13 +151,13 @@ void Image::draw(const D2D1::Matrix3x2F& transform)
 		D2D1_RECT_F rect = this->m_position;
 		if (m_keepResolutionRatio) {
 			D2D1_SIZE_F imageSize = m_bitmap->GetSize();
-			AbsolutePosition pos = getAbsolutePositon();
-			float rectAspectRatio = pos.m_height / pos.m_width;
+			UIPosition pos = this->getPosition();
+			float rectAspectRatio = pos.getHeight() / pos.getWidth();
 			float resAspectRatio = imageSize.height / imageSize.width;
-			D2D1_POINT_2F center = pos.m_center;
+			D2D1_POINT_2F center = { pos.getCenter().x, pos.getCenter().y};
 			D2D1_SIZE_F newSize = (resAspectRatio > rectAspectRatio ?
-				D2D1::SizeF(pos.m_width * (rectAspectRatio / resAspectRatio), pos.m_height) :
-				D2D1::SizeF(pos.m_width, pos.m_height * (resAspectRatio / rectAspectRatio)));
+				D2D1::SizeF(pos.getWidth() * (rectAspectRatio / resAspectRatio), pos.getHeight()) :
+				D2D1::SizeF(pos.getWidth(), pos.getHeight() * (resAspectRatio / rectAspectRatio)));
 			rect = D2D1::RectF(center.x - newSize.width / 2, center.y - newSize.height / 2, center.x + newSize.width / 2, center.y + newSize.height / 2);
 		}
 		Graphics2D::DrawBitmap(this->m_bitmap.Get(), rect, this->m_opacity);

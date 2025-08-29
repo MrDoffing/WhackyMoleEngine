@@ -31,8 +31,8 @@ HRESULT SVGLoader::createStream(std::wstring filePath)
 
 HRESULT SVGLoader::createSVGdocument()
 {
-	float width = this->m_UIPosition.getAbsolutePosition().m_width;
-	float height = this->m_UIPosition.getAbsolutePosition().m_height;
+	float width = this->m_UIPosition.getWidth();
+	float height = this->m_UIPosition.getHeight();
 	// If width and height was not specified, set default viewport value (pixelsize of svg)
 	if (width <= 0 || height <= 0)
 	{
@@ -89,7 +89,7 @@ void SVGLoader::draw(const D2D1::Matrix3x2F& transform)
 	{
 		// Svg doesn't use Rect when rendering.
 		// Manually offset transform to compensate.
-		Graphics2D::SetTransform(D2D1::Matrix3x2F::Translation(this->m_UIPosition.getAbsolutePosition().m_left, this->m_UIPosition.getAbsolutePosition().m_top) * transform);
+		Graphics2D::SetTransform(D2D1::Matrix3x2F::Translation(this->m_UIPosition.getLeftEdge(), this->m_UIPosition.getTopEdge()) * transform);
 		Graphics2D::DrawSvgDocument(this->m_svgDocument.Get());
 	}
 }
@@ -114,7 +114,7 @@ void SVGLoader::load(std::wstring imageFile)
 	if (m_svgDocument)
 	{
 		float2 currentSize = float2(m_svgDocument->GetViewportSize().height, m_svgDocument->GetViewportSize().width);
-		float2 newSize = float2(m_UIPosition.getAbsolutePosition().m_height, m_UIPosition.getAbsolutePosition().m_width);
+		float2 newSize = float2(m_UIPosition.getHeight(), m_UIPosition.getWidth());
 		if (m_file == imageFile && newSize == currentSize)
 			return; // already loaded and size has not changed
 	}

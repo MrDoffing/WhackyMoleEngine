@@ -238,9 +238,9 @@ D2D1_RECT_F Text::getPosition() const
 
 void Text::scale()
 {
-	this->m_textFormat->scaleFont(this->m_scalePercentage);
+	this->m_textFormat->scaleFont(this->m_UIscale);
 	this->m_format = this->m_textFormat->GetFormat();
-	this->m_UIPosition.scaleWidget(this->m_scalePercentage);
+	this->m_UIPosition.scaleWidget(this->m_UIscale);
 	this->update();
 }
 

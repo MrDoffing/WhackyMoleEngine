@@ -40,7 +40,7 @@ bool CustomText::createGeometrySink()
     else
     {
 		DWRITE_GLYPH_RUN m_glyphRun;
-		uint32 glyphCount = m_text.length();
+		uint32 glyphCount = (uint32)m_text.length();
 		std::vector<uint32> str32(glyphCount);
 		for (uint32 i = 0; i < glyphCount; i++) {
 			str32[i] = m_text[i];
@@ -265,7 +265,7 @@ void CustomText::setVictoryStyle()
 CustomText::CustomText(UIPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text, textStyle style) noexcept
 {
 	UIComponent::setUIPosition(position);
-	m_origin = position.getOrigin();
+	m_origin = position.getPosition();
 	m_outlineWidth = 0.0f;
 	m_textFormat = textFormat;
 	m_text = text;

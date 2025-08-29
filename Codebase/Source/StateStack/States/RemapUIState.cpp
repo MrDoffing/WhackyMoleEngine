@@ -141,8 +141,8 @@ RemapUIState::RemapUIState() : StateItem("RemapUIState")
 	m_inputPrompt->setText(L"Waiting for input . . . Press " + Controls::getBinding(Controls::PAUSE) + L" to clear slot");
 	m_inputPrompt->setVisibility(false);
 
-	m_backButton = std::make_unique<Button>(UIPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"BACK", 10.0f);
-	m_resetButton = std::make_unique<Button>(UIPosition(GRID_X::X8, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"RESET", 10.0f);
+	m_backButton = std::make_unique<Button>(UIPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 45.0f, HorAlign::Left, VerAlign::Bottom), buttonTextFormat, L"BACK", 10.0f);
+	m_resetButton = std::make_unique<Button>(UIPosition(GRID_X::X8, GRID_Y::Y1, 150.0f, 45.0f, HorAlign::Left, VerAlign::Bottom), buttonTextFormat, L"RESET", 10.0f);
 
 	float2 screenSize((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 

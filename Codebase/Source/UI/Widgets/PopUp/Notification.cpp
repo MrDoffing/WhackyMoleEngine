@@ -16,16 +16,17 @@ void Notification::updatePosition()
 
 	if (m_icon != nullptr)
 	{
-		float2 iconPosition = float2(m_UIPosition.getAbsolutePosition().m_left + m_widthPadding + m_iconSize.x / 2.0f, (m_UIPosition.getAbsolutePosition().m_top + m_gridPosition.getAbsolutePosition().m_bottom) / 2.0f);
+		float2 iconPosition = float2(m_UIPosition.getLeftEdge() + m_widthPadding + m_iconSize.x / 2.0f, (m_UIPosition.getTopEdge() + m_UIPosition.getBottomEdge()) / 2.0f);
 		m_icon->setUIPosition(
 			UIposition(
 				iconPosition,
-				m_iconSize
+				m_iconSize,
+				HorAlign::Left, VerAlign::Center
 			)
 		);
 	}
 
-	float2 titlePosition = float2(m_UIPosition.getAbsolutePosition().m_left + m_widthPadding * 2.0f + m_iconSize.x, m_UIPosition.getAbsolutePosition().m_top + m_heightPadding + m_titleSize.y / 2.0f);
+	float2 titlePosition = float2(m_UIPosition.getLeftEdge() + m_widthPadding * 2.0f + m_iconSize.x, m_UIPosition.getTopEdge() + m_heightPadding + m_titleSize.y / 2.0f);
 	m_title->setUIPosition(
 		UIposition(
 			titlePosition,

@@ -163,7 +163,7 @@ private:
 		}
 
 		ToolSelector(UIPosition position, std::wstring text) {
-			setGridPosition(position);
+			setUIPosition(position);
 			D2D1_RECT_F rect = getLocalRect();
 			float2 rectSize(rect.right - rect.left, rect.bottom - rect.top);
 

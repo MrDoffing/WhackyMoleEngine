@@ -108,17 +108,17 @@ void DropDownSelection::addDropDownOption(std::wstring text, std::shared_ptr<Tex
 {
 	float m_textPadding = 5.0f;
 
-	AbsolutePosition position = (m_dropDownOptions.size() == 0 ? 
+	UIPosition position = (m_dropDownOptions.size() == 0 ? 
 		m_selectedDropDownOption->getPosition() : 
 		m_dropDownOptions.back()->getPosition());
 
 	//Create option object
 	m_dropDownOptions.push_back(std::make_shared<Button>(
 		UIPosition(
-			position.m_left,
-			position.m_bottom,
-			position.m_right,
-			position.m_bottom + this->m_optionWidth),
+			position.getLeftEdge(),
+			position.getBottomEdge(),
+			position.getRightEdge(),
+			position.getBottomEdge() + this->m_optionWidth),
 		format,
 		text,
 		m_textPadding,

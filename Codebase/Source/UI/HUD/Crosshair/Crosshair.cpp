@@ -179,8 +179,8 @@ Crosshair::Crosshair() noexcept
 	this->m_linePadding = this->m_maxCircleSize * 0.5f;
 
 	this->m_currentCircleSize = this->m_maxCircleSize;
-	this->m_screenCenter.x = getAbsolutePositon().m_center.x;
-	this->m_screenCenter.y = getAbsolutePositon().m_center.y;
+	this->m_screenCenter.x = m_UIPosition.getCenter().x;
+	this->m_screenCenter.y = m_UIPosition.getCenter().y;
 
 	this->m_crosshairDot = D2D1::Ellipse(
 		this->m_screenCenter,

@@ -68,7 +68,7 @@ void BenchmarkState::drawLoadingScreen()
 	default:
 		break;
 	}
-	m_tipsText->setAbsolutePosition(clientSize.x / 2.f, clientSize.y / 2.f + 60);
+	//m_tipsText->setAbsolutePosition(clientSize.x / 2.f, clientSize.y / 2.f + 60);
 	m_tipsText->setTranslation(tipsOffset * m_tipsFadeOffset, 0);
 	m_tipsText->setOpacity(tipsOpacity);
 	m_tipsText->render();
@@ -84,7 +84,7 @@ void BenchmarkState::drawLoadingScreen()
 	float pickSpeed = 1.f;
 	float pickAnim = anim * DirectX::XM_PI * 1.f * pickSpeed;
 
-	m_svg_pickaxe->setAbsolutePosition(pickaxePosition.x, pickaxePosition.y);
+	//m_svg_pickaxe->setAbsolutePosition(pickaxePosition.x, pickaxePosition.y);
 	m_svg_pickaxe->setTranslation(pickaxePosition.x - 0, pickaxePosition.y - 80);
 	float pickRot = -(1 - (float)pow(1 - abs(cos(pickAnim)), 6)) * 30 - 30;
 	m_svg_pickaxe->setRotation(pickRot);
@@ -94,7 +94,7 @@ void BenchmarkState::drawLoadingScreen()
 	mineralAnim = Map(mineralAnim, 0.5f, 0.7f, 0, 1);
 	mineralAnim = Clamp<float>(mineralAnim, 0, 1);
 
-	m_svg_mineral->setAbsolutePosition(mineralPosition.x, mineralPosition.y);
+	//m_svg_mineral->setAbsolutePosition(mineralPosition.x, mineralPosition.y);
 	m_svg_mineral->setTranslation(mineralPosition.x - 40, mineralPosition.y - 40);
 	float mineralRot = sin(mineralAnim * DirectX::XM_PI * 2 * 1) * 10;
 	m_svg_mineral->setRotation(mineralRot);
@@ -103,7 +103,7 @@ void BenchmarkState::drawLoadingScreen()
 	m_svg_mineral->render();
 
 	// loading state text
-	m_waitingText->setAbsolutePosition(center.x, center.y + 30);
+	//m_waitingText->setAbsolutePosition(center.x, center.y + 30);
 	m_waitingText->render();
 
 	// mouse
@@ -209,18 +209,20 @@ BenchmarkState::BenchmarkState() : StateItem("BenchmarkState")
 	settingsLeftTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 	settingsRightTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
-	m_fpsText = std::make_unique<Text>(UIPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textFPS, L"FPS");
+	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 
-	m_resultsText = std::make_unique<Text>(UIPosition(GRID_X::X11, GRID_Y::Y2, 600.0f, 80.0f, GRID_POSITION_TYPE::CENTER), resultsTextFormat, L"");
-	m_tableHeadText = std::make_unique<Text>(UIPosition(GRID_X::X8, GRID_Y::Y7, 600.0f, 80.0f, GRID_POSITION_TYPE::CENTER), settingsLeftTextFormat, Localization::getWString(L"ui.benchmark.table_header"));
-	m_gameLoopText = std::make_unique<Text>(UIPosition(GRID_X::X8, GRID_Y::Y9, 600.0f, 80.0f, GRID_POSITION_TYPE::CENTER), settingsLeftTextFormat, L"");
-	m_updateText = std::make_unique<Text>(UIPosition(GRID_X::X8, GRID_Y::Y11, 600.0f, 80.0f, GRID_POSITION_TYPE::CENTER), settingsLeftTextFormat, L"");
-	m_drawText = std::make_unique<Text>(UIPosition(GRID_X::X8, GRID_Y::Y13, 600.0f, 80.0f, GRID_POSITION_TYPE::CENTER), settingsLeftTextFormat, L"");
+	m_fpsText = std::make_unique<Text>(UIPosition(float2(0.0f, 0.0f), float2(150.0f, 80.0f), HorAlign::Left, VerAlign::Top), textFPS, L"FPS");
+
+	m_resultsText = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.3f), float2(600.0f, 80.0f), HorAlign::Center, VerAlign::Center), resultsTextFormat, L"");
+	m_tableHeadText = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.35f), float2(600.0f, 80.0f), HorAlign::Center, VerAlign::Center), settingsLeftTextFormat, Localization::getWString(L"ui.benchmark.table_header"));
+	m_gameLoopText = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.4f), float2(600.0f, 80.0f), HorAlign::Center, VerAlign::Center), settingsLeftTextFormat, L"");
+	m_updateText = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.45f), float2(600.0f, 80.0f), HorAlign::Center, VerAlign::Center), settingsLeftTextFormat, L"");
+	m_drawText = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.5f), float2(600.0f, 80.0f), HorAlign::Center, VerAlign::Center), settingsLeftTextFormat, L"");
 	
-	m_settingsTextLeft = std::make_unique<Text>(UIPosition(GRID_X::X1, GRID_Y::Y7, 300.0f, 80.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), settingsLeftTextFormat, L"");
+	m_settingsTextLeft = std::make_unique<Text>(UIPosition(float2(0.0f + 50.0f, screenSize.y * 0.7f), float2(300.0f, 80.0f), HorAlign::Left, VerAlign::Bottom), settingsLeftTextFormat, L"");
 	m_settingsTextLeft->setText(Localization::getWString(L"ui.common.settings"));
 	
-	m_settingsTextRight = std::make_unique<Text>(UIPosition(GRID_X::X14, GRID_Y::Y7, 200.0f, 80.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), settingsRightTextFormat, L"");
+	m_settingsTextRight = std::make_unique<Text>(UIPosition(float2(0.0f + 50.0f, screenSize.y * 0.9f), float2(200.0f, 80.0f), HorAlign::Left, VerAlign::Bottom), settingsRightTextFormat, L"");
 	m_settingsTextRight->setText(std::to_wstring(Graphics::getInstance()->getScreenSize().x) + L"x" + std::to_wstring(Graphics::getInstance()->getScreenSize().y)
 		+ L"\n" + (Graphics::getInstance()->getVsyncEnabled() ? Localization::getWString(L"ui.common.enabled") : Localization::getWString(L"ui.common.disabled"))
 		+ L"\n" + (Graphics::getInstance()->getFxaaEnabled() ? Localization::getWString(L"ui.common.enabled") : Localization::getWString(L"ui.common.disabled"))
@@ -229,9 +231,9 @@ BenchmarkState::BenchmarkState() : StateItem("BenchmarkState")
 		+ L"\n" + Graphics::getInstance()->getSSAOquality()
 		+ L"\n" + std::to_wstring(int(Graphics::getInstance()->getActiveCamera().projectionProperties().m_fieldOfView * 180.0f / 3.14159f)));
 
-	m_leaveButton = std::make_unique<Button>(UIPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, Localization::getWString(L"ui.common.back"), 10.0f);
-	m_rerunButton = std::make_unique<Button>(UIPosition(GRID_X::X8, GRID_Y::Y1, 180.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, Localization::getWString(L"ui.benchmark.run_again"), 10.0f);
-	m_showDetailsButton = std::make_unique<Button>(UIPosition(GRID_X::X17, GRID_Y::Y1, 200.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, Localization::getWString(L"ui.benchmark.show_graph"), 10.0f);
+	m_leaveButton = std::make_unique<Button>(UIPosition(float2(0.0f + 50.0f, screenSize.y - 50.0f), float2(150.0f, 45.0f), HorAlign::Left, VerAlign::Bottom), buttonTextFormat, Localization::getWString(L"ui.common.back"), 10.0f);
+	m_rerunButton = std::make_unique<Button>(UIPosition(float2(screenSize.x - 50.0f, screenSize.y - 50.0f), float2(180.0f, 45.0f), HorAlign::Right, VerAlign::Bottom), buttonTextFormat, Localization::getWString(L"ui.benchmark.run_again"), 10.0f);
+	m_showDetailsButton = std::make_unique<Button>(UIPosition(float2(screenSize.x - 230.0f, screenSize.y - 50.0f), float2(200.0f, 45.0f), HorAlign::Right, VerAlign::Bottom), buttonTextFormat, Localization::getWString(L"ui.benchmark.show_graph"), 10.0f);
 
 	// Loading screen
 	m_waitingText = std::make_unique<Text>(UIPosition(0, 0, 1000, 50), textLoading, Localization::getWString(L"ui.common.loading"));
@@ -239,7 +241,7 @@ BenchmarkState::BenchmarkState() : StateItem("BenchmarkState")
 	m_blackImage = std::make_unique<Image>(UIPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Black.png");
 	m_waitingImage = std::make_unique<Image>(UIPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
 	m_svg_pickaxe = std::make_unique<SVGLoader>(UIPosition(0.f, 0.f, 80.0f, 80.0f), L"pickaxe.svg");
-	m_svg_mineral = std::make_unique<SVGLoader>(UIPosition(GRID_X::X7, GRID_Y::Y1, 80.0f, 80.0f, GRID_POSITION_TYPE::TOP), L"minerals.svg");
+	m_svg_mineral = std::make_unique<SVGLoader>(UIPosition(float2(screenSize.x * 0.5f, 0.0f + 50.0f), float2(80.0f, 80.0f), HorAlign::Center, VerAlign::Top), L"minerals.svg");
 	m_tipsLibrary.push_back(Localization::getWString(L"ui.game.tips.moles_insectivores"));
 	m_tipsLibrary.push_back(Localization::getWString(L"ui.game.tips.moles_digging"));
 	m_tipsLibrary.push_back(Localization::getWString(L"ui.game.tips.moles_pets"));

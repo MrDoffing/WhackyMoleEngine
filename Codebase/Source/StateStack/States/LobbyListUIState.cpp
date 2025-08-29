@@ -553,7 +553,7 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 
 	const float2 screenSize((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
-	m_backButton = std::make_shared<Button>(UIPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), m_buttonTextFormat, Localization::getWString(L"ui.common.back"), 10.0f);
+	m_backButton = std::make_shared<Button>(UIPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, HorAlign::Left, VerAlign::Bottom), m_buttonTextFormat, Localization::getWString(L"ui.common.back"), 10.0f);
 
 	// default settings
 	std::string name = Network::getInstance()->getName();
