@@ -271,14 +271,10 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	// Create buttons
 	//m_feedbackButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"FEEDBACK", 10.0f);
 
-	m_feedbackPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.start.feedback_prompt"));
-	m_feedbackPopup->setTranslation(screenSize / 2.0f);
-	m_feedbackPopup->setIsRootParent(true);
+	m_feedbackPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.start.feedback_prompt"), float2(500.f, 200.f));
 	m_feedbackPopup->setVisibility(false);
 
-	m_tutorialPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.start.tutorial_prompt"), float2(500.f, 400.f));
-	m_tutorialPopup->setTranslation(screenSize / 2.0f);
-	m_tutorialPopup->setIsRootParent(true);
+	m_tutorialPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.start.tutorial_prompt"), float2(500.f, 200.f));
 
 
 
