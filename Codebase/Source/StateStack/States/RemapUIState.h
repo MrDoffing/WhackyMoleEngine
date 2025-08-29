@@ -14,7 +14,7 @@ private:
 	std::shared_ptr<keyIcon> m_buttonIcon;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
-	ControlEntry(float2 pos, GridPosition position, Controls::ControlFunction function, ConsoleType type) noexcept;
+	ControlEntry(float2 pos, UIPosition position, Controls::ControlFunction function, ConsoleType type) noexcept;
 	virtual ~ControlEntry() = default;
 	bool newKeyBind(double dt);
 	Controls::ControlFunction getFunction();

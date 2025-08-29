@@ -56,12 +56,12 @@ private:
 	bool m_invite = false;
 
 public:
-	FriendListItem(std::shared_ptr<FriendInfo> friendInfo, GridPosition gridPosition)
+	FriendListItem(std::shared_ptr<FriendInfo> friendInfo, UIPosition gridPosition)
 	{
 		m_steamId = friendInfo->getSteamId();
 		setGridPosition(gridPosition);
 
-		GridPosition inviteButtonPosition = GridPosition(
+		UIPosition inviteButtonPosition = UIPosition(
 			float2(gridPosition.getAbsolutePosition().m_width - m_buttonSize.x, 0.0f),
 			m_buttonSize,
 			HorAlign::Left, VerAlign::Top
@@ -77,7 +77,7 @@ public:
 		m_inviteButton->init();
 
 		m_friendName = std::make_shared<Text>(
-			GridPosition(
+			UIPosition(
 				float2(),
 				float2(gridPosition.getAbsolutePosition().m_width - m_buttonSize.x, gridPosition.getAbsolutePosition().m_height),
 				HorAlign::Left, VerAlign::Top
@@ -221,11 +221,11 @@ std::wstring GroupMatchmakingWidget::convertGroupStateToString(GroupState state)
 
 
 
-GroupMatchmakingWidget::GroupMatchmakingWidget(GridPosition gridPosition)
+GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition gridPosition)
 {
 	this->setGridPosition(gridPosition);
 
-	m_button = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), m_buttonSize));
+	m_button = std::make_shared<UIButton>(UIPosition(float2(0.0f, 0.0f), m_buttonSize));
 	m_button->setText(
 		UITextFormats::CreateFormat(UIFonts::GameUI::General, 32.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 		Localization::getWString(L"ui.group.group")
@@ -235,7 +235,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GridPosition gridPosition)
 	m_button->setEdgeRoundess(8.f);
 	m_button->init();
 
-	GridPosition groupWindowPosition = GridPosition(
+	UIPosition groupWindowPosition = UIPosition(
 		m_button->getAbsolutePositon().m_right - m_groupWindowOffset.x - m_groupWindowSize.x,
 		m_button->getAbsolutePositon().m_top - m_groupWindowOffset.y - m_groupWindowSize.y,
 		m_button->getAbsolutePositon().m_right,
@@ -247,7 +247,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GridPosition gridPosition)
 	m_window->setSolidOutline(UIPalette::CarrotOrange, 8.0f);
 	m_window->setRoundness(5.0f);
 
-	GridPosition togglButtonPosition = GridPosition(
+	UIPosition togglButtonPosition = UIPosition(
 		float2(
 			(groupWindowPosition.getAbsolutePosition().m_left + groupWindowPosition.getAbsolutePosition().m_right) / 2.0f,
 			groupWindowPosition.getAbsolutePosition().m_top + 45.0f
@@ -265,7 +265,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GridPosition gridPosition)
 	m_toggleButton->setEdgeRoundess(8.f);
 	m_toggleButton->init();
 
-	GridPosition noFriendsOnlinePosition = GridPosition(
+	UIPosition noFriendsOnlinePosition = UIPosition(
 		groupWindowPosition.getAbsolutePosition().m_left + 10.0f,
 		togglButtonPosition.getAbsolutePosition().m_bottom + 10.0f + m_toggleButtonSize.y / 2.0f,
 		groupWindowPosition.getAbsolutePosition().m_right - 10.0f,
@@ -277,7 +277,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GridPosition gridPosition)
 		Localization::getWString(L"ui.group.no_friends_online")
 	);
 
-	GridPosition friendListPosition = GridPosition(
+	UIPosition friendListPosition = UIPosition(
 		groupWindowPosition.getAbsolutePosition().m_left + 10.0f,
 		togglButtonPosition.getAbsolutePosition().m_bottom + 10.0f + m_toggleButtonSize.y / 2.0f,
 		groupWindowPosition.getAbsolutePosition().m_right - 10.0f,
@@ -288,7 +288,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GridPosition gridPosition)
 	m_friendList->setEdgePadding(0, 0, 15, 15);
 	m_friendList->setListSelectable(false);
 
-	GridPosition createGroupButtonPosition = GridPosition(
+	UIPosition createGroupButtonPosition = UIPosition(
 		groupWindowPosition.getAbsolutePosition().m_left + 10.0f,
 		togglButtonPosition.getAbsolutePosition().m_bottom + 10.0f + m_toggleButtonSize.y / 2.0f,
 		groupWindowPosition.getAbsolutePosition().m_right - 10.0f,
@@ -304,7 +304,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GridPosition gridPosition)
 	m_createGroupButton->setEdgeRoundess(8.f);
 	m_createGroupButton->init();
 
-	GridPosition leaveGroupButtonPosition = GridPosition(
+	UIPosition leaveGroupButtonPosition = UIPosition(
 		groupWindowPosition.getAbsolutePosition().m_right - m_leaveGroupButtonSize.x - 10.0f,
 		togglButtonPosition.getAbsolutePosition().m_bottom + 10.0f + m_toggleButtonSize.y / 2.0f,
 		groupWindowPosition.getAbsolutePosition().m_right - 10.0f,
@@ -320,7 +320,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GridPosition gridPosition)
 	m_leaveGroupButton->setEdgeRoundess(8.f);
 	m_leaveGroupButton->init();
 
-	GridPosition numberOfGroupMembersPosition = GridPosition(
+	UIPosition numberOfGroupMembersPosition = UIPosition(
 		groupWindowPosition.getAbsolutePosition().m_left + 10.0f,
 		togglButtonPosition.getAbsolutePosition().m_bottom + 10.0f + m_toggleButtonSize.y / 2.0f,
 		groupWindowPosition.getAbsolutePosition().m_right - 10.0f,
@@ -333,7 +333,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GridPosition gridPosition)
 	);
 	m_numberOfGroupMembers->setColor(UIPalette::V2::Orange);
 
-	GridPosition groupStatePosition = GridPosition(
+	UIPosition groupStatePosition = UIPosition(
 		groupWindowPosition.getAbsolutePosition().m_left + 10.0f,
 		numberOfGroupMembersPosition.getAbsolutePosition().m_bottom + 5.0f + numberOfGroupMembersPosition.getAbsolutePosition().m_height / 2.0f,
 		groupWindowPosition.getAbsolutePosition().m_right - 10.0f,
@@ -349,7 +349,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GridPosition gridPosition)
 	for (int i = 0; i < 8; i++)
 	{
 		std::shared_ptr<Text> groupMember = std::make_shared<Text>(
-			GridPosition(
+			UIPosition(
 				groupWindowPosition.getAbsolutePosition().m_left + 10.0f,
 				groupStatePosition.getAbsolutePosition().m_bottom + 10.0f,
 				groupWindowPosition.getAbsolutePosition().m_right - 10.0f,
@@ -416,7 +416,7 @@ void GroupMatchmakingWidget::update(double dt)
 		if (m_friendListGroup->isVisible())
 		{
 			m_friendList->clearItems();
-			GridPosition gridPosition = GridPosition(float2(0, 0), float2(m_groupWindowSize.x - 50.0f, 50.0f), HorAlign::Left, VerAlign::Center);
+			UIPosition gridPosition = UIPosition(float2(0, 0), float2(m_groupWindowSize.x - 50.0f, 50.0f), HorAlign::Left, VerAlign::Center);
 			for (int i = 0; i < m_friends.size(); i++)
 			{
 				if (m_friends[i]->isOnline())
@@ -458,12 +458,12 @@ void GroupMatchmakingWidget::update(double dt)
 	if (m_friendListGroup->isVisible())
 	{
 
-		m_currentTimeFriendList += dt;
+		m_currentTimeFriendList += (float)dt;
 		if (m_currentTimeFriendList >= m_updateFriendListInterval)
 		{
 			m_currentTimeFriendList = 0.0f;
 
-			GridPosition gridPosition = GridPosition(float2(0, 0), float2(m_groupWindowSize.x - 50.0f, 50.0f), HorAlign::Left, VerAlign::Center);
+			UIPosition gridPosition = UIPosition(float2(0, 0), float2(m_groupWindowSize.x - 50.0f, 50.0f), HorAlign::Left, VerAlign::Center);
 			for (int i = 0; i < m_friends.size(); i++)
 			{
 				bool isOnline = m_friends[i]->isOnline();
@@ -523,7 +523,7 @@ void GroupMatchmakingWidget::update(double dt)
 			m_currentTimeGroup += m_updateGroupMembersInterval;
 		}
 		
-		m_currentTimeGroup += dt;
+		m_currentTimeGroup += (float)dt;
 		if (m_currentTimeGroup >= m_updateGroupMembersInterval)
 		{
 			m_currentTimeGroup = 0.0f;

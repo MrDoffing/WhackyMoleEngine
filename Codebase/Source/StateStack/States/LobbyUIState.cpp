@@ -58,11 +58,11 @@ public:
 		float2 sliderSize(150.f, 20.f);
 		float2 explainerSize(180, 50);
 		float2 descriptorSize(200, 20);
-		ruleSlider = std::make_shared<Slider>(GridPosition(float2(0, 0), sliderSize, HorAlign::Center, VerAlign::Center), optionsTextFormat, sliderFormat, L"");
-		ruleDescriptor = std::make_shared<Text>(GridPosition(float2(0, -sliderSize.y / 2 - 5), descriptorSize, HorAlign::Center, VerAlign::Bottom), titleTextFormat, L"");
-		ruleExplainerButton = std::make_shared<Button>(GridPosition(float2(0, -sliderSize.y / 2 - 5), descriptorSize, HorAlign::Center, VerAlign::Bottom), buttonFormat, L"", 10.0f);
-		ruleExplainerBackground = std::make_shared<PlainSquare>(GridPosition(float2(sliderSize.x / 2 + 25, -20), explainerSize, HorAlign::Left, VerAlign::Center));
-		ruleExplainer = std::make_shared<Text>(GridPosition(float2(sliderSize.x / 2 + 25, -20), float2(explainerSize.x, 50.f), HorAlign::Left, VerAlign::Center), rulesTextFormat, Localization::getWString(L"ui.lobby.explanation"));
+		ruleSlider = std::make_shared<Slider>(UIPosition(float2(0, 0), sliderSize, HorAlign::Center, VerAlign::Center), optionsTextFormat, sliderFormat, L"");
+		ruleDescriptor = std::make_shared<Text>(UIPosition(float2(0, -sliderSize.y / 2 - 5), descriptorSize, HorAlign::Center, VerAlign::Bottom), titleTextFormat, L"");
+		ruleExplainerButton = std::make_shared<Button>(UIPosition(float2(0, -sliderSize.y / 2 - 5), descriptorSize, HorAlign::Center, VerAlign::Bottom), buttonFormat, L"", 10.0f);
+		ruleExplainerBackground = std::make_shared<PlainSquare>(UIPosition(float2(sliderSize.x / 2 + 25, -20), explainerSize, HorAlign::Left, VerAlign::Center));
+		ruleExplainer = std::make_shared<Text>(UIPosition(float2(sliderSize.x / 2 + 25, -20), float2(explainerSize.x, 50.f), HorAlign::Left, VerAlign::Center), rulesTextFormat, Localization::getWString(L"ui.lobby.explanation"));
 
 		ruleSlider->setShowHoverText(false);
 		ruleExplainerBackground->setRoundness(5.0f);
@@ -122,7 +122,7 @@ public:
 		return clicked;
 	}
 
-	ToolSelector(GridPosition position, std::wstring text) {
+	ToolSelector(UIPosition position, std::wstring text) {
 		setGridPosition(position);
 		D2D1_RECT_F rect = getLocalRect();
 		float2 rectSize(rect.right - rect.left, rect.bottom - rect.top);
@@ -130,13 +130,13 @@ public:
 		m_group = std::make_shared<UIGroup>();
 		m_group->setTranslation(rect.left, rect.top);
 
-		m_background = std::make_shared<UIRectangle>(GridPosition(float2(), rectSize, HorAlign::Left, VerAlign::Top));
+		m_background = std::make_shared<UIRectangle>(UIPosition(float2(), rectSize, HorAlign::Left, VerAlign::Top));
 		m_background->setRoundness(5.f);
 
 		std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 17.0f);
 		textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 		textFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-		m_text = std::make_shared<Text>(GridPosition(float2(), rectSize, HorAlign::Left, VerAlign::Top), textFormat, text);
+		m_text = std::make_shared<Text>(UIPosition(float2(), rectSize, HorAlign::Left, VerAlign::Top), textFormat, text);
 
 		setSelected(false);
 		setHovered(false);
@@ -189,14 +189,14 @@ public:
 		const float2 flipButtonSize = float2(30, 30);
 		const int height = 30;
 		const int buttonPadding = 5;
-		optionBackground = std::make_shared<PlainSquare>(GridPosition(float2(0, 0), float2(width, height)));
-		optionText = std::make_shared<Text>(GridPosition(float2(0, 0), float2(width, height)), optionsTextFormat, Localization::getWString(L"ui.common.none"));
-		optionTitle = std::make_shared<Text>(GridPosition(float2(0, -25), float2(width, height)), titleFormat, Localization::getWString(L"ui.lobby.title"));
-		leftButton = std::make_shared<Button>(GridPosition(float2(-width / 2 - 20, 0), float2(flipButtonSize.x + buttonPadding, flipButtonSize.y + buttonPadding)), buttonFormat, L"�");
-		rightButton = std::make_shared<Button>(GridPosition(float2(width / 2 + 20, 0), float2(flipButtonSize.x + buttonPadding, flipButtonSize.y + buttonPadding)), buttonFormat, L"�");
-		ruleExplainerButton = std::make_shared<Button>(GridPosition(float2(0, -25), float2(width, height)), explainerTextFormat, L"", 10.0f);
-		ruleExplainerBackground = std::make_shared<PlainSquare>(GridPosition(float2(width / 2 + 20, -25), float2((float)explainerBackgroundWidth, (float)explainerBackgroundHeight), HorAlign::Left));
-		ruleExplainer = std::make_shared<Text>(GridPosition(float2(width / 2 + 20, -25), float2((float)explainerBackgroundWidth, (float)explainerBackgroundHeight), HorAlign::Left), explainerTextFormat, explainerText);
+		optionBackground = std::make_shared<PlainSquare>(UIPosition(float2(0, 0), float2(width, height)));
+		optionText = std::make_shared<Text>(UIPosition(float2(0, 0), float2(width, height)), optionsTextFormat, Localization::getWString(L"ui.common.none"));
+		optionTitle = std::make_shared<Text>(UIPosition(float2(0, -25), float2(width, height)), titleFormat, Localization::getWString(L"ui.lobby.title"));
+		leftButton = std::make_shared<Button>(UIPosition(float2(-width / 2 - 20, 0), float2(flipButtonSize.x + buttonPadding, flipButtonSize.y + buttonPadding)), buttonFormat, L"�");
+		rightButton = std::make_shared<Button>(UIPosition(float2(width / 2 + 20, 0), float2(flipButtonSize.x + buttonPadding, flipButtonSize.y + buttonPadding)), buttonFormat, L"�");
+		ruleExplainerButton = std::make_shared<Button>(UIPosition(float2(0, -25), float2(width, height)), explainerTextFormat, L"", 10.0f);
+		ruleExplainerBackground = std::make_shared<PlainSquare>(UIPosition(float2(width / 2 + 20, -25), float2((float)explainerBackgroundWidth, (float)explainerBackgroundHeight), HorAlign::Left));
+		ruleExplainer = std::make_shared<Text>(UIPosition(float2(width / 2 + 20, -25), float2((float)explainerBackgroundWidth, (float)explainerBackgroundHeight), HorAlign::Left), explainerTextFormat, explainerText);
 
 		UINode::addChild(optionBackground);
 		UINode::addChild(optionText);
@@ -679,17 +679,17 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_countDownEndSound.setSound("lobbyCountdownEnd");
 
 	// Create button
-	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), m_buttonFormat, Localization::getWString(L"ui.common.back"), 10.0f);
-	m_lobbyName = std::make_shared<Text>(GridPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP), m_titleTextFormat, str2wstr(lobbyCom.getLobbyName()));
+	m_backButton = std::make_shared<Button>(UIPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), m_buttonFormat, Localization::getWString(L"ui.common.back"), 10.0f);
+	m_lobbyName = std::make_shared<Text>(UIPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::TOP), m_titleTextFormat, str2wstr(lobbyCom.getLobbyName()));
 
 	std::shared_ptr<TextFormat> colorTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 	std::shared_ptr<TextFormat> colorButtonFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
 	colorTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
-	m_loadingText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y13, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), m_titleTextFormat, Localization::getWString(L"ui.common.loading"));
-	m_loadingImage = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
+	m_loadingText = std::make_unique<Text>(UIPosition(GRID_X::X10, GRID_Y::Y13, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), m_titleTextFormat, Localization::getWString(L"ui.common.loading"));
+	m_loadingImage = std::make_unique<Image>(UIPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
 
-	m_blackImage = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Black.png");
+	m_blackImage = std::make_unique<Image>(UIPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Black.png");
 
 	// - - Options - -
 
@@ -729,7 +729,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		m_playerListSectionSize = float2(400, 20 + MAX_PLAYER_COUNT * itemHeight + (MAX_PLAYER_COUNT - 1) * itemStep + 20);
 		{ // main section
 			float2 pos = m_playerListSectionPosition;
-			m_playerListSection = std::make_shared<WindowPanel>(GridPosition(float2(), m_playerListSectionSize, HorAlign::Center, VerAlign::Top), Localization::getWString(L"ui.lobby.players"), headerHeight);
+			m_playerListSection = std::make_shared<WindowPanel>(UIPosition(float2(), m_playerListSectionSize, HorAlign::Center, VerAlign::Top), Localization::getWString(L"ui.lobby.players"), headerHeight);
 			m_playerListSection->setIsRootParent();
 			m_playerListSection->setTranslation(pos);
 		}
@@ -741,10 +741,10 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 
 				float2 size(m_playerListSectionSize.x, itemHeight * 2);
 				float2 pos(0, 0);
-				std::shared_ptr<PlainSquare> back1 = std::make_shared<PlainSquare>(GridPosition(pos, size));
+				std::shared_ptr<PlainSquare> back1 = std::make_shared<PlainSquare>(UIPosition(pos, size));
 				back1->setColor(Color(0xffffff, 0.2f));
 				playerBackground->addChild(back1);
-				std::shared_ptr<PlainSquare> back2 = std::make_shared<PlainSquare>(GridPosition(pos, size * float2(1.f, 0.8f)));
+				std::shared_ptr<PlainSquare> back2 = std::make_shared<PlainSquare>(UIPosition(pos, size * float2(1.f, 0.8f)));
 				back2->setColor(Color(0xffffff, 0.1f));
 				playerBackground->addChild(back2);
 
@@ -755,17 +755,17 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 				{ // checkbox
 					float2 size(itemHeight, itemHeight);
 					float2 pos = float2(20 + size.x / 2, 0);
-					m_playerNames[i].m_playerReady = std::make_shared<Checkbox>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), m_generalTextFormat, L"");
+					m_playerNames[i].m_playerReady = std::make_shared<Checkbox>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center), m_generalTextFormat, L"");
 				}
 				{ // name
 					float2 size(300, itemHeight);
 					float2 pos = float2(20 + itemHeight + 20 + size.x / 2, 0);
-					m_playerNames[i].m_playerName = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), m_generalTextFormat, L"");
+					m_playerNames[i].m_playerName = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center), m_generalTextFormat, L"");
 				}
 				{ // color
 					float2 size(itemHeight, itemHeight);
 					float2 pos = float2(m_playerListSectionSize.x - size.x / 2 - 20, 0);
-					std::shared_ptr<Button> newEntryColorLeft = std::make_unique<Button>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), m_buttonFormat, L"");
+					std::shared_ptr<Button> newEntryColorLeft = std::make_unique<Button>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center), m_buttonFormat, L"");
 					newEntryColorLeft->setButtonColor(Color(0xffffff, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
 					newEntryColorLeft->setButtonOutlineColor(Color(0xffffff, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
 					newEntryColorLeft->setButtonOutlineThickness(2.5f);
@@ -780,7 +780,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			}
 		}
 		{ // countdown
-			m_countDown = std::make_shared<Text>(GridPosition(float2(0, m_playerListSectionSize.y + 75), float2(100.0f, 50.0f)), m_titleTextFormat, L"");
+			m_countDown = std::make_shared<Text>(UIPosition(float2(0, m_playerListSectionSize.y + 75), float2(100.0f, 50.0f)), m_titleTextFormat, L"");
 			m_playerListSection->addChild(m_countDown);
 		}
 	}
@@ -796,7 +796,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		float2 colorSectionSize(colorItemRowCount * colorItemSize.x + (colorItemRowCount - 1) * colorItemStep.x + colorSectionPadding.x * 2, colorItemColCount * colorItemSize.y + (colorItemColCount - 1) * colorItemStep.y + colorSectionPadding.y * 2);
 		{ // background
 			float2 size = colorSectionSize;
-			m_colorSelectionSection = std::make_unique<PlainSquare>(GridPosition(float2(), size, HorAlign::Left, VerAlign::Center));
+			m_colorSelectionSection = std::make_unique<PlainSquare>(UIPosition(float2(), size, HorAlign::Left, VerAlign::Center));
 			m_colorSelectionSection->setRoundness(5.0f);
 			m_colorSelectionSection->setOpacity(0.5f);
 			m_colorSelectionSection->setOutlineRender(true);
@@ -811,7 +811,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 				int x = i % colorItemRowCount;
 				int y = i / colorItemRowCount;
 				float2 pos = colorItemBasePos + float2(x * (colorItemSize.x + colorItemStep.x), y * (colorItemSize.y + colorItemStep.y));
-				std::shared_ptr<Button> button = std::make_shared<Button>(GridPosition(pos, size), colorButtonFormat, L"", 10.0f);
+				std::shared_ptr<Button> button = std::make_shared<Button>(UIPosition(pos, size), colorButtonFormat, L"", 10.0f);
 				m_colorOptions.push_back(button);
 				m_colorSelectionSection->addChild(button);
 			}
@@ -821,13 +821,13 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	{ // ready button
 		float2 size(150, 50);
 		float2 pos = screenSize / 2 + float2(0, 300);
-		m_readyButton = std::make_shared<Button>(GridPosition(float2(), size, HorAlign::Center, VerAlign::Top), m_buttonFormat, L"READY", 10.0f);
+		m_readyButton = std::make_shared<Button>(UIPosition(float2(), size, HorAlign::Center, VerAlign::Top), m_buttonFormat, L"READY", 10.0f);
 		m_readyButton->setIsRootParent();
 		m_readyButton->setTranslation(pos);
 		m_readyButton->setButtonColor(UIPalette::Purple, UIPalette::Purple, UIPalette::Purple);
 		m_readyButton->setButtonOutlineColor(UIPalette::Transparent, UIPalette::White, UIPalette::CarrotOrange);
 		m_readyButton->setButtonOutlineThickness(2.5f);
-		m_readyButtonSymbol = std::make_shared<SVGLoader>(GridPosition(pos - float2(110, 0), size * 0.9f, HorAlign::Center, VerAlign::Top), L"Xbox_A.svg");
+		m_readyButtonSymbol = std::make_shared<SVGLoader>(UIPosition(pos - float2(110, 0), size * 0.9f, HorAlign::Center, VerAlign::Top), L"Xbox_A.svg");
 	}
 
 	// Team Sections
@@ -851,7 +851,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			m_teamPlayers[iTeam].resize(teamCount);
 			std::vector<LobbyPlayer>& players = m_teamPlayers[iTeam];
 			std::wstring teamName = lobbyTeamInfo[iTeam].m_teamName;
-			section = std::make_shared<WindowPanel>(GridPosition(float2(), sectionSize), teamName);
+			section = std::make_shared<WindowPanel>(UIPosition(float2(), sectionSize), teamName);
 			section->setIsRootParent();
 			int teamSectionX = (int)iTeam % teamColumnCount;
 			int teamSectionY = (int)iTeam / teamColumnCount;
@@ -868,7 +868,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 				{ // background
 					float2 pos(sectionSize.x / 2, 5);
 					float2 size(sectionSize.x - 20, itemHeight + itemStep / 2);
-					std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(GridPosition(pos, size));
+					std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(UIPosition(pos, size));
 					background->setSolidFillColor(0x1F1221);
 					background->setRoundness(itemHeight / 2);
 					playerGroup->addChild(background);
@@ -876,7 +876,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 				{ // background
 					float2 pos(sectionSize.x / 2, 0);
 					float2 size(sectionSize.x - 20, itemHeight + itemStep / 2);
-					std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(GridPosition(pos, size));
+					std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(UIPosition(pos, size));
 					background->setSolidFillColor(UIPalette::DarkPurple);
 					background->setRoundness(itemHeight / 2);
 					playerGroup->addChild(background);
@@ -884,19 +884,19 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 				{ // Checkbox
 					float2 size(itemHeight, itemHeight);
 					float2 pos(20 + size.x / 2, 0);
-					player.m_playerReady = std::make_shared<Checkbox>(GridPosition(pos, size), m_generalTextFormat, L"", 0.f);
+					player.m_playerReady = std::make_shared<Checkbox>(UIPosition(pos, size), m_generalTextFormat, L"", 0.f);
 					playerGroup->addChild(player.m_playerReady);
 				}
 				{ // Name
 					float2 size(300, itemHeight);
 					float2 pos(20 + itemHeight + 20, 0);
-					player.m_playerName = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), m_generalTextFormat, L"");
+					player.m_playerName = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center), m_generalTextFormat, L"");
 					playerGroup->addChild(player.m_playerName);
 				}
 				{ // Color
 					float2 size(itemHeight, itemHeight);
 					float2 pos(sectionSize.x - 20 - size.x / 2, 0);
-					player.m_color = std::make_shared<Button>(GridPosition(pos, size), m_generalTextFormat, L"");
+					player.m_color = std::make_shared<Button>(UIPosition(pos, size), m_generalTextFormat, L"");
 					player.m_color->setVisibility(false); // when in teams this is not neccessary to show.
 					playerGroup->addChild(player.m_color);
 				}
@@ -910,7 +910,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			{
 				float2 pos(sectionSize.x / 2, 0);
 				float2 size(sectionSize.x - 20, itemHeight + itemStep / 2);
-				m_switchTeamButtons[i] = std::make_shared<Button>(GridPosition(pos, size), textFormat, L"+", 0.f, itemHeight / 2);
+				m_switchTeamButtons[i] = std::make_shared<Button>(UIPosition(pos, size), textFormat, L"+", 0.f, itemHeight / 2);
 				m_switchTeamButtons[i]->setButtonColor(UIPalette::Transparent, UIPalette::Purple, UIPalette::Purple);
 				m_switchTeamButtons[i]->setButtonOutlineThickness(0.f);
 				m_switchTeamButtons[i]->setVisibility(false);
@@ -931,7 +931,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		{ // background
 			float2 size = sectionSize;
 			float2 pos(0, 0);
-			std::shared_ptr<PlainSquare> shape = std::make_shared<PlainSquare>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
+			std::shared_ptr<PlainSquare> shape = std::make_shared<PlainSquare>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top));
 			m_setupTabSection->addChild(shape);
 			shape->setRoundness(5.0f);
 			shape->setOutlineRender(false);
@@ -941,7 +941,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		{ // tab button
 			float2 size(160, 30 + 20);
 			float2 pos(sectionSize.x, 105);
-			std::shared_ptr<Button> shape = std::make_shared<Button>(GridPosition(float2(), size, HorAlign::Left, VerAlign::Center), m_buttonFormat, Localization::getWString(L"ui.common.settings"));
+			std::shared_ptr<Button> shape = std::make_shared<Button>(UIPosition(float2(), size, HorAlign::Left, VerAlign::Center), m_buttonFormat, Localization::getWString(L"ui.common.settings"));
 			shape->setTranslation(pos);
 			shape->setButtonColor(UIPalette::Purple, UIPalette::Purple, UIPalette::Purple);
 			shape->setButtonOutlineColor(UIPalette::White, UIPalette::White, UIPalette::CarrotOrange);
@@ -952,7 +952,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		{ // tab button (loadout)
 			float2 size(160, 30 + 20);
 			float2 pos(sectionSize.x, 105.f + size.y + 20.f);
-			std::shared_ptr<Button> shape = std::make_shared<Button>(GridPosition(float2(), size, HorAlign::Left, VerAlign::Center), m_buttonFormat, Localization::getWString(L"ui.lobby.loadout"));
+			std::shared_ptr<Button> shape = std::make_shared<Button>(UIPosition(float2(), size, HorAlign::Left, VerAlign::Center), m_buttonFormat, Localization::getWString(L"ui.lobby.loadout"));
 			shape->setTranslation(pos);
 			shape->setButtonColor(UIPalette::Purple, UIPalette::Purple, UIPalette::Purple);
 			shape->setButtonOutlineColor(UIPalette::White, UIPalette::White, UIPalette::CarrotOrange);
@@ -963,7 +963,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 		{ // background edge
 			float2 size(10, sectionSize.y + 10);
 			float2 pos(sectionSize.x, 0);
-			std::shared_ptr<PlainSquare> shape = std::make_shared<PlainSquare>(GridPosition(pos, size, HorAlign::Center, VerAlign::Top));
+			std::shared_ptr<PlainSquare> shape = std::make_shared<PlainSquare>(UIPosition(pos, size, HorAlign::Center, VerAlign::Top));
 			m_setupTabSection->addChild(shape);
 			shape->setRoundness(0.0f);
 			shape->setOpacity(1.0f);
@@ -979,14 +979,14 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			{ // add bot button
 				float2 size(160, 50);
 				float2 pos = float2(0, -300);
-				m_addBotButton = std::make_shared<Button>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), m_buttonFormat, Localization::getWString(L"ui.lobby.add_bot"));
+				m_addBotButton = std::make_shared<Button>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center), m_buttonFormat, Localization::getWString(L"ui.lobby.add_bot"));
 				m_setupTabContent->addChild(m_addBotButton);
 			}
 			{ // teams checkbox
 				float textOffset = 110;
 				float2 size(30, 30);
 				float2 pos = float2(-size.x + (textOffset + size.x) / 2, -300 + size.y / 2 + 50);
-				m_teamsCheck = std::make_shared<Checkbox>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), colorTextFormat, Localization::getWString(L"ui.lobby.teams"), textOffset);
+				m_teamsCheck = std::make_shared<Checkbox>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center), colorTextFormat, Localization::getWString(L"ui.lobby.teams"), textOffset);
 				m_setupTabContent->addChild(m_teamsCheck);
 			}
 			{ // Game Sliders
@@ -1051,13 +1051,13 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 				{ // option
 					float2 size(300, 50);
 					float2 pos(0, -sectionSize.y / 2 + 50);
-					m_seedOption = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Center, VerAlign::Top), m_buttonFormat, Localization::getWString(L"ui.lobby.seed"));
+					m_seedOption = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Center, VerAlign::Top), m_buttonFormat, Localization::getWString(L"ui.lobby.seed"));
 					m_setupTabContent->addChild(m_seedOption);
 				}
 				{ // input
 					float2 size(150, 30);
 					float2 pos(0, -sectionSize.y / 2 + 50 + 50);
-					m_seedInput = std::make_shared<Input>(GridPosition(pos, size, HorAlign::Center, VerAlign::Top), L"Seed input", 0.75f);
+					m_seedInput = std::make_shared<Input>(UIPosition(pos, size, HorAlign::Center, VerAlign::Top), L"Seed input", 0.75f);
 					m_setupTabContent->addChild(m_seedInput);
 					m_seedInput->setRenderLabel(false);
 				}
@@ -1065,7 +1065,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			{ // reset button
 				float2 size(150, 50);
 				float2 pos(0, sectionSize.y / 2 - 20);
-				m_resetOption = std::make_shared<Button>(GridPosition(pos, size, HorAlign::Center, VerAlign::Bottom), m_buttonFormat, Localization::getWString(L"ui.lobby.reset"));
+				m_resetOption = std::make_shared<Button>(UIPosition(pos, size, HorAlign::Center, VerAlign::Bottom), m_buttonFormat, Localization::getWString(L"ui.lobby.reset"));
 				m_setupTabContent->addChild(m_resetOption);
 			}
 		}
@@ -1078,13 +1078,13 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 			{ // Title
 				float2 size(200, 50);
 				float2 pos = float2(0, 25 + 50 / 2);
-				std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), m_titleTextFormat, Localization::getWString(L"ui.lobby.loadout"));
+				std::shared_ptr<Text> text = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center), m_titleTextFormat, Localization::getWString(L"ui.lobby.loadout"));
 				loadoutTab_content->addChild(text);
 			}
 			{ // Title Underline
 				float2 size(sectionSize.x - 50.f, 5.f);
 				float2 pos = float2(0, 25 + 50 + 5);
-				std::shared_ptr<PlainSquare> shape = std::make_shared<PlainSquare>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center));
+				std::shared_ptr<PlainSquare> shape = std::make_shared<PlainSquare>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 				loadoutTab_content->addChild(shape);
 				shape->setColor(Color(float3::One, 1.f));
 			}
@@ -1096,9 +1096,9 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 					{ // Title
 						float2 size(270, 30);
 						float2 pos = float2(0, 0);
-						std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, Localization::getWString(L"ui.lobby.explosion_tool"));
+						std::shared_ptr<Text> text = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, Localization::getWString(L"ui.lobby.explosion_tool"));
 						toolGroup->addChild(text);
-						m_explosionRect = std::make_shared<PlainSquare>(GridPosition(float2(-8, -10), float2(340, 135), HorAlign::Left, VerAlign::Top));
+						m_explosionRect = std::make_shared<PlainSquare>(UIPosition(float2(-8, -10), float2(340, 135), HorAlign::Left, VerAlign::Top));
 						m_explosionRect->setOutlineRender(true);
 						m_explosionRect->setOpacity(0.f);
 						m_explosionRect->setRoundness(4.f);
@@ -1129,7 +1129,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 					{
 						float2 pos((buttonWidth + spacing) * (float)i, verticalOffset);	// todo
 						float2 size(buttonWidth, buttonHeight);
-						std::shared_ptr<ToolSelector> toolShape = std::make_shared<ToolSelector>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), toolNames[i]);
+						std::shared_ptr<ToolSelector> toolShape = std::make_shared<ToolSelector>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top), toolNames[i]);
 						selectors[i] = toolShape;
 						toolGroup->addChild(toolShape);
 					}
@@ -1141,9 +1141,9 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 					{ // Title
 						float2 size(270, 30);
 						float2 pos = float2(0, 0);
-						std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, Localization::getWString(L"ui.lobby.melee_tool"));
+						std::shared_ptr<Text> text = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, Localization::getWString(L"ui.lobby.melee_tool"));
 						toolGroup->addChild(text);
-						m_meleeRect = std::make_shared<PlainSquare>(GridPosition(float2(-8, -10), float2(340, 135), HorAlign::Left, VerAlign::Top));
+						m_meleeRect = std::make_shared<PlainSquare>(UIPosition(float2(-8, -10), float2(340, 135), HorAlign::Left, VerAlign::Top));
 						m_meleeRect->setOutlineRender(true);
 						m_meleeRect->setOpacity(0.f);
 						m_meleeRect->setRoundness(4.f);
@@ -1162,7 +1162,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 					{
 						float2 pos(110 * (float)i, 30 + 10);
 						float2 size(100, 75);
-						std::shared_ptr<ToolSelector> toolShape = std::make_shared<ToolSelector>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), toolNames[i]);
+						std::shared_ptr<ToolSelector> toolShape = std::make_shared<ToolSelector>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top), toolNames[i]);
 						selectors[i] = toolShape;
 						toolGroup->addChild(toolShape);
 					}
@@ -1174,9 +1174,9 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 					{ // Title
 						float2 size(270, 30);
 						float2 pos = float2(0, 0);
-						std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, Localization::getWString(L"ui.lobby.movement_tool"));
+						std::shared_ptr<Text> text = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, Localization::getWString(L"ui.lobby.movement_tool"));
 						toolGroup->addChild(text);
-						m_movementRect = std::make_shared<PlainSquare>(GridPosition(float2(-8, -10), float2(340, 135), HorAlign::Left, VerAlign::Top));
+						m_movementRect = std::make_shared<PlainSquare>(UIPosition(float2(-8, -10), float2(340, 135), HorAlign::Left, VerAlign::Top));
 						m_movementRect->setOutlineRender(true);
 						m_movementRect->setOpacity(0.f);
 						m_movementRect->setRoundness(4.f);
@@ -1195,7 +1195,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 					{
 						float2 pos(110 * (float)i, 30 + 10);
 						float2 size(100, 75);
-						std::shared_ptr<ToolSelector> toolShape = std::make_shared<ToolSelector>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), toolNames[i]);
+						std::shared_ptr<ToolSelector> toolShape = std::make_shared<ToolSelector>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top), toolNames[i]);
 						selectors[i] = toolShape;
 						toolGroup->addChild(toolShape);
 					}
@@ -1207,9 +1207,9 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 					{ // Title
 						float2 size(270, 30);
 						float2 pos = float2(0, 0);
-						std::shared_ptr<Text> text = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, Localization::getWString(L"ui.lobby.scanner_tool"));
+						std::shared_ptr<Text> text = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalLargeTextFormat, Localization::getWString(L"ui.lobby.scanner_tool"));
 						toolGroup->addChild(text);
-						m_scannerRect = std::make_shared<PlainSquare>(GridPosition(float2(-8, -10), float2(340, 135), HorAlign::Left, VerAlign::Top));
+						m_scannerRect = std::make_shared<PlainSquare>(UIPosition(float2(-8, -10), float2(340, 135), HorAlign::Left, VerAlign::Top));
 						m_scannerRect->setOutlineRender(true);
 						m_scannerRect->setOpacity(0.f);
 						m_scannerRect->setRoundness(4.f);
@@ -1226,7 +1226,7 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 					{
 						float2 pos(110 * (float)i, 30 + 10);
 						float2 size(100, 75);
-						std::shared_ptr<ToolSelector> toolShape = std::make_shared<ToolSelector>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), toolNames[i]);
+						std::shared_ptr<ToolSelector> toolShape = std::make_shared<ToolSelector>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top), toolNames[i]);
 						selectors[i] = toolShape;
 						toolGroup->addChild(toolShape);
 					}
@@ -1517,13 +1517,13 @@ void LobbyUIState::update(double dt)
 	if (!lockedSettings) {
 		// settings open
 		float2 size(160, 30 + 20);
-		m_setupTabButton->setGridPosition(GridPosition(float2(), size, HorAlign::Left, VerAlign::Center));
+		m_setupTabButton->setGridPosition(UIPosition(float2(), size, HorAlign::Left, VerAlign::Center));
 		m_setupTabButton->setText(L"Settings");
 	}
 	else {
 		// settings locked
 		float2 size(160, 30 * 2 + 20);
-		m_setupTabButton->setGridPosition(GridPosition(float2(), size, HorAlign::Left, VerAlign::Center));
+		m_setupTabButton->setGridPosition(UIPosition(float2(), size, HorAlign::Left, VerAlign::Center));
 		m_setupTabButton->setText(L"Settings (LOCKED)");
 	}
 

@@ -48,7 +48,7 @@ private:
 	void onFullHealth();
 	void onDeath();
 public:
-	Healthbar(GridPosition position, float maxHealth) noexcept;
+	Healthbar(UIPosition position, float maxHealth) noexcept;
 	virtual ~Healthbar() = default;
 
 	void setCurrentHealth(float currentHealth, float maxHealth);

@@ -34,7 +34,7 @@ playerScoreBlock::playerScoreBlock() noexcept
 	//General Background
 	pos = float2(origo.x, origo.y);
 	size = float2(getTotalWidth(), m_backgroundHight);
-	m_background = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
+	m_background = std::make_shared<UIRectangle>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_background->setSolidFillColor(m_playerColor);
 	m_root->addChild(m_background);
 
@@ -42,12 +42,12 @@ playerScoreBlock::playerScoreBlock() noexcept
 	//Scoreboard position
 	pos = getBlockPosition(scoreCategory::POSITION);
 	size = float2(getBlockWidth(scoreCategory::POSITION), getBlockWidth(scoreCategory::POSITION));
-	m_position.background = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
+	m_position.background = std::make_shared<UIRectangle>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_position.background->setSolidFillColor(m_blockBackgroundColor);
 	m_position.background->setRoundness(m_miniRoundness);
 
 	m_position.text = std::make_shared<Text>(
-		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
+		UIPosition(pos, size, HorAlign::Left, VerAlign::Top),
 		m_bigBlockTextFormat,
 		L"X");
 	m_position.text->setColor(m_HightlightTextColor);
@@ -58,12 +58,12 @@ playerScoreBlock::playerScoreBlock() noexcept
 	//Player name
 	pos = getBlockPosition(scoreCategory::NAME);
 	size = float2(getBlockWidth(scoreCategory::NAME), m_generalBlockHeight);
-	m_player.background = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
+	m_player.background = std::make_shared<UIRectangle>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_player.background->setSolidFillColor(m_blockBackgroundColor);
 	m_player.background->setRoundness(m_roundness);
 
 	m_player.text = std::make_shared<Text>(
-		GridPosition(float2(pos.x + (m_generalBlockHeight * 0.2f), pos.y), size, HorAlign::Left, VerAlign::Top),
+		UIPosition(float2(pos.x + (m_generalBlockHeight * 0.2f), pos.y), size, HorAlign::Left, VerAlign::Top),
 		m_nameTextFormat,
 		L"PLAYER NAME");
 	m_player.text->setColor(m_playerColor);
@@ -74,12 +74,12 @@ playerScoreBlock::playerScoreBlock() noexcept
 	//Throwable tool
 	pos = getBlockPosition(scoreCategory::THROWABLE_TOOL);
 	size = float2(getBlockWidth(scoreCategory::THROWABLE_TOOL), getBlockWidth(scoreCategory::THROWABLE_TOOL));
-	m_throwable.background = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
+	m_throwable.background = std::make_shared<UIRectangle>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_throwable.background->setSolidFillColor(m_blockBackgroundColor);
 	m_throwable.background->setRoundness(m_miniRoundness);
 
 	m_throwable.text = std::make_shared<Text>(
-		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
+		UIPosition(pos, size, HorAlign::Left, VerAlign::Top),
 		m_generalBlockTextFormat,
 		L"");
 	m_throwable.text->setColor(m_generalTextColor);
@@ -88,19 +88,19 @@ playerScoreBlock::playerScoreBlock() noexcept
 
 	pos = float2(getBlockPosition(scoreCategory::THROWABLE_TOOL).x + (getBlockWidth(scoreCategory::THROWABLE_TOOL) * 0.5f), getBlockPosition(scoreCategory::THROWABLE_TOOL).y + (getBlockWidth(scoreCategory::THROWABLE_TOOL) * 0.5f));
 	size = float2(getBlockWidth(scoreCategory::THROWABLE_TOOL) - m_iconOffset, getBlockWidth(scoreCategory::THROWABLE_TOOL) - m_iconOffset);
-	m_throwableIcon = std::make_shared<SVGLoader>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), L"Scoreboard_Crown.svg");
+	m_throwableIcon = std::make_shared<SVGLoader>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center), L"Scoreboard_Crown.svg");
 	m_throwable.background->addChild(m_throwableIcon);
 
 
 	//Movement tool
 	pos = getBlockPosition(scoreCategory::MOVEMENT_TOOL);
 	size = float2(getBlockWidth(scoreCategory::MOVEMENT_TOOL), getBlockWidth(scoreCategory::MOVEMENT_TOOL));
-	m_movement.background = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
+	m_movement.background = std::make_shared<UIRectangle>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_movement.background->setSolidFillColor(m_blockBackgroundColor);
 	m_movement.background->setRoundness(m_miniRoundness);
 
 	m_movement.text = std::make_shared<Text>(
-		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
+		UIPosition(pos, size, HorAlign::Left, VerAlign::Top),
 		m_generalBlockTextFormat,
 		L"");
 	m_movement.text->setColor(m_generalTextColor);
@@ -109,19 +109,19 @@ playerScoreBlock::playerScoreBlock() noexcept
 
 	pos = float2(getBlockPosition(scoreCategory::MOVEMENT_TOOL).x + (getBlockWidth(scoreCategory::MOVEMENT_TOOL) * 0.5f), getBlockPosition(scoreCategory::MOVEMENT_TOOL).y + (getBlockWidth(scoreCategory::MOVEMENT_TOOL) * 0.5f));
 	size = float2(getBlockWidth(scoreCategory::MOVEMENT_TOOL) - m_iconOffset, getBlockWidth(scoreCategory::MOVEMENT_TOOL) - m_iconOffset);
-	m_movementIcon = std::make_shared<SVGLoader>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), L"Scoreboard_Crown.svg");
+	m_movementIcon = std::make_shared<SVGLoader>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center), L"Scoreboard_Crown.svg");
 	m_movement.background->addChild(m_movementIcon);
 
 
 	//Meele tool
 	pos = getBlockPosition(scoreCategory::MELEE_TOOL);
 	size = float2(getBlockWidth(scoreCategory::MELEE_TOOL), getBlockWidth(scoreCategory::MELEE_TOOL));
-	m_melee.background = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
+	m_melee.background = std::make_shared<UIRectangle>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_melee.background->setSolidFillColor(m_blockBackgroundColor);
 	m_melee.background->setRoundness(m_miniRoundness);
 
 	m_melee.text = std::make_shared<Text>(
-		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
+		UIPosition(pos, size, HorAlign::Left, VerAlign::Top),
 		m_generalBlockTextFormat,
 		L"");
 	m_melee.text->setColor(m_generalTextColor);
@@ -130,19 +130,19 @@ playerScoreBlock::playerScoreBlock() noexcept
 
 	pos = float2(getBlockPosition(scoreCategory::MELEE_TOOL).x + (getBlockWidth(scoreCategory::MELEE_TOOL) * 0.5f), getBlockPosition(scoreCategory::MELEE_TOOL).y + (getBlockWidth(scoreCategory::MELEE_TOOL) * 0.5f));
 	size = float2(getBlockWidth(scoreCategory::MELEE_TOOL) - m_iconOffset, getBlockWidth(scoreCategory::MELEE_TOOL) - m_iconOffset);
-	m_meleeIcon = std::make_shared<SVGLoader>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), L"Scoreboard_Crown.svg");
+	m_meleeIcon = std::make_shared<SVGLoader>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center), L"Scoreboard_Crown.svg");
 	m_melee.background->addChild(m_meleeIcon);
 
 
 	//Kills
 	pos = getBlockPosition(scoreCategory::KILLS);
 	size = float2(getBlockWidth(scoreCategory::KILLS), m_generalBlockHeight);
-	m_kills.background = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
+	m_kills.background = std::make_shared<UIRectangle>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_kills.background->setSolidFillColor(m_blockBackgroundColor);
 	m_kills.background->setRoundness(m_roundness);
 
 	m_kills.text = std::make_shared<Text>(
-		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
+		UIPosition(pos, size, HorAlign::Left, VerAlign::Top),
 		m_generalBlockTextFormat,
 		L"X");
 	m_kills.text->setColor(m_generalTextColor);
@@ -152,12 +152,12 @@ playerScoreBlock::playerScoreBlock() noexcept
 	//Deaths
 	pos = getBlockPosition(scoreCategory::DEATHS);
 	size = float2(getBlockWidth(scoreCategory::DEATHS), m_generalBlockHeight);
-	m_deaths.background = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
+	m_deaths.background = std::make_shared<UIRectangle>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_deaths.background->setSolidFillColor(m_blockBackgroundColor);
 	m_deaths.background->setRoundness(m_roundness);
 
 	m_deaths.text = std::make_shared<Text>(
-		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
+		UIPosition(pos, size, HorAlign::Left, VerAlign::Top),
 		m_generalBlockTextFormat,
 		L"X");
 	m_deaths.text->setColor(m_generalTextColor);
@@ -168,12 +168,12 @@ playerScoreBlock::playerScoreBlock() noexcept
 	//Inventory
 	pos = getBlockPosition(scoreCategory::INVENTORY);
 	size = float2(getBlockWidth(scoreCategory::INVENTORY), m_generalBlockHeight);
-	m_inventory.background = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
+	m_inventory.background = std::make_shared<UIRectangle>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_inventory.background->setSolidFillColor(m_blockBackgroundColor);
 	m_inventory.background->setRoundness(m_roundness);
 
 	m_inventory.text = std::make_shared<Text>(
-		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
+		UIPosition(pos, size, HorAlign::Left, VerAlign::Top),
 		m_generalBlockTextFormat,
 		L"XXX");
 	m_inventory.text->setColor(m_generalTextColor);
@@ -183,12 +183,12 @@ playerScoreBlock::playerScoreBlock() noexcept
 	//Score
 	pos = getBlockPosition(scoreCategory::SCORE);
 	size = float2(getBlockWidth(scoreCategory::SCORE), m_generalBlockHeight);
-	m_score.background = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
+	m_score.background = std::make_shared<UIRectangle>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_score.background->setSolidFillColor(m_blockBackgroundColor);
 	m_score.background->setRoundness(m_roundness);
 
 	m_score.text = std::make_shared<Text>(
-		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
+		UIPosition(pos, size, HorAlign::Left, VerAlign::Top),
 		m_generalBlockTextFormat,
 		L"XXX");
 	m_score.text->setColor(m_generalTextColor);
@@ -407,22 +407,22 @@ void playerScoreBlock::setThrowableTool(ExplosionToolType tool)
 	{
 	case ExplosionToolType::Dynamite:
 		size = float2(getBlockWidth(scoreCategory::THROWABLE_TOOL) - m_miniIconOffset, getBlockWidth(scoreCategory::THROWABLE_TOOL) - m_miniIconOffset);
-		m_throwableIcon->setGridPosition(GridPosition(pos, size, HorAlign::Center, VerAlign::Center));
+		m_throwableIcon->setGridPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 		m_throwableIcon->load(L"loadout_Explosion_Dynamite_Small.svg");
 		break;
 	case ExplosionToolType::RocketLauncher:
 		size = float2(getBlockWidth(scoreCategory::THROWABLE_TOOL) - m_iconOffset, getBlockWidth(scoreCategory::THROWABLE_TOOL) - m_iconOffset);
-		m_throwableIcon->setGridPosition(GridPosition(pos, size, HorAlign::Center, VerAlign::Center));
+		m_throwableIcon->setGridPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 		m_throwableIcon->load(L"loadout_Explosion_RocketLauncher_Small.svg");
 		break;
 	case ExplosionToolType::DetonableSticky:
 		size = float2(getBlockWidth(scoreCategory::THROWABLE_TOOL) - m_miniIconOffset, getBlockWidth(scoreCategory::THROWABLE_TOOL) - m_miniIconOffset);
-		m_throwableIcon->setGridPosition(GridPosition(pos, size, HorAlign::Center, VerAlign::Center));
+		m_throwableIcon->setGridPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 		m_throwableIcon->load(L"loadout_Explosion_DetonableSticky_Small.svg");
 		break;
 	case ExplosionToolType::MagneticBomb:
 		size = float2(getBlockWidth(scoreCategory::THROWABLE_TOOL) - m_miniIconOffset, getBlockWidth(scoreCategory::THROWABLE_TOOL) - m_miniIconOffset);
-		m_throwableIcon->setGridPosition(GridPosition(pos, size, HorAlign::Center, VerAlign::Center));
+		m_throwableIcon->setGridPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 		m_throwableIcon->load(L"loadout_Explosion_MagneticBomb_Small.svg");
 		break;
 	}
@@ -439,17 +439,17 @@ void playerScoreBlock::setMovementTool(MovementToolType tool)
 	{
 	case MovementToolType::Grapple:
 		size = float2(getBlockWidth(scoreCategory::MOVEMENT_TOOL) - m_iconOffset, getBlockWidth(scoreCategory::MOVEMENT_TOOL) - m_iconOffset);
-		m_movementIcon->setGridPosition(GridPosition(pos, size, HorAlign::Center, VerAlign::Center));
+		m_movementIcon->setGridPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 		m_movementIcon->load(L"loadout_Movement_Grapple_Small.svg");
 		break;
 	case MovementToolType::Jetpack:
 		size = float2(getBlockWidth(scoreCategory::MOVEMENT_TOOL) - m_miniIconOffset, getBlockWidth(scoreCategory::MOVEMENT_TOOL) - m_miniIconOffset);
-		m_movementIcon->setGridPosition(GridPosition(pos, size, HorAlign::Center, VerAlign::Center));
+		m_movementIcon->setGridPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 		m_movementIcon->load(L"loadout_Movement_Jetpack_Small.svg");
 		break;
 	case MovementToolType::RocketJump:
 		size = float2(getBlockWidth(scoreCategory::MOVEMENT_TOOL) - m_iconOffset, getBlockWidth(scoreCategory::MOVEMENT_TOOL) - m_iconOffset);
-		m_movementIcon->setGridPosition(GridPosition(pos, size, HorAlign::Center, VerAlign::Center));
+		m_movementIcon->setGridPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 		m_movementIcon->load(L"loadout_Movement_RocketJump_Small.svg");
 		break;
 	}
@@ -466,17 +466,17 @@ void playerScoreBlock::setMeleeTool(MeleeToolType tool)
 	{
 	case MeleeToolType::Pickaxe:
 		size = float2(getBlockWidth(scoreCategory::MELEE_TOOL) - m_iconOffset, getBlockWidth(scoreCategory::MELEE_TOOL) - m_iconOffset);
-		m_meleeIcon->setGridPosition(GridPosition(pos, size, HorAlign::Center, VerAlign::Center));
+		m_meleeIcon->setGridPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 		m_meleeIcon->load(L"loadout_Melee_Pickaxe_Small.svg");
 		break;
 	case MeleeToolType::Shovel:
 		size = float2(getBlockWidth(scoreCategory::MELEE_TOOL) - m_iconOffset, getBlockWidth(scoreCategory::MELEE_TOOL) - m_iconOffset);
-		m_meleeIcon->setGridPosition(GridPosition(pos, size, HorAlign::Center, VerAlign::Center));
+		m_meleeIcon->setGridPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 		m_meleeIcon->load(L"loadout_Melee_Shovel_Small.svg");
 		break;
 	case MeleeToolType::Drill:
 		size = float2(getBlockWidth(scoreCategory::MELEE_TOOL) - m_miniIconOffset, getBlockWidth(scoreCategory::MELEE_TOOL) - m_miniIconOffset);
-		m_meleeIcon->setGridPosition(GridPosition(pos, size, HorAlign::Center, VerAlign::Center));
+		m_meleeIcon->setGridPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 		m_meleeIcon->load(L"loadout_Melee_Drill_Small.svg");
 		break;
 	}
@@ -547,19 +547,19 @@ ScoreboardUI::ScoreboardUI(int nrOfPlayers)
 	//Scoreboard frame and background
 	pos = float2(origo.x + m_frameWidth + m_paddingWidth, origo.y + m_frameWidth + m_paddingWidth);
 	size = float2(m_scoreboardWidth, m_scoreboardHeight);
-	m_baseBackground = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
+	m_baseBackground = std::make_shared<UIRectangle>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_baseBackground->setSolidFillColor(m_baseBackgroundColor);
 	m_root->addChild(m_baseBackground);
 
 	//Top frame
 	pos = float2(origo.x + m_frameWidth, origo.y);
 	size = float2(m_paddingWidth + m_scoreboardWidth + m_paddingWidth, m_frameWidth);
-	m_topFrame = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
+	m_topFrame = std::make_shared<UIRectangle>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_topFrame->setSolidFillColor(m_FrameColor);
 
 	pos = float2(origo.x + m_frameWidth, origo.y + m_frameWidth);
 	size = float2(m_paddingWidth + m_scoreboardWidth + m_paddingWidth, m_paddingWidth);
-	m_topFramePadding = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
+	m_topFramePadding = std::make_shared<UIRectangle>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_topFramePadding->setSolidFillColor(m_paddingColor);
 
 	m_root->addChild(m_topFrame);
@@ -568,12 +568,12 @@ ScoreboardUI::ScoreboardUI(int nrOfPlayers)
 	//Bottom frame
 	pos = float2(origo.x + m_frameWidth, origo.y + m_frameWidth + m_paddingWidth + m_scoreboardHeight + m_paddingWidth);
 	size = float2(m_paddingWidth + m_scoreboardWidth + m_paddingWidth, m_frameWidth);
-	m_bottomFrame = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
+	m_bottomFrame = std::make_shared<UIRectangle>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_bottomFrame->setSolidFillColor(m_FrameColor);
 
 	pos = float2(origo.x + m_frameWidth, origo.y + m_frameWidth + m_paddingWidth + m_scoreboardHeight);
 	size = float2(m_paddingWidth + m_scoreboardWidth + m_paddingWidth, m_paddingWidth);
-	m_bottomFramePadding = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
+	m_bottomFramePadding = std::make_shared<UIRectangle>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_bottomFramePadding->setSolidFillColor(m_paddingColor);
 
 	m_root->addChild(m_bottomFrame);
@@ -591,7 +591,7 @@ ScoreboardUI::ScoreboardUI(int nrOfPlayers)
 
 	pos = float2(origo.x + m_frameWidth, origo.y + m_frameWidth);
 	size = float2(m_paddingWidth, m_paddingWidth + m_scoreboardHeight + m_paddingWidth);
-	m_leftFramePadding = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
+	m_leftFramePadding = std::make_shared<UIRectangle>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_leftFramePadding->setSolidFillColor(m_paddingColor);
 
 	m_root->addChild(m_leftFrame);
@@ -610,7 +610,7 @@ ScoreboardUI::ScoreboardUI(int nrOfPlayers)
 
 	pos = float2(origo.x + m_frameWidth + m_paddingWidth + m_scoreboardWidth, origo.y + m_frameWidth);
 	size = float2(m_paddingWidth, m_paddingWidth + m_scoreboardHeight + m_paddingWidth);
-	m_rightFramePadding = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
+	m_rightFramePadding = std::make_shared<UIRectangle>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top));
 	m_rightFramePadding->setSolidFillColor(m_paddingColor);
 
 	m_root->addChild(m_rightFrame);
@@ -620,7 +620,7 @@ ScoreboardUI::ScoreboardUI(int nrOfPlayers)
 	pos = float2(m_frameWidth + m_paddingWidth + temp.getBlockPosition(temp.scoreCategory::KILLS).x, 0.0f);
 	size = float2(temp.getBlockWidth(temp.scoreCategory::KILLS), m_frameWidth);
 	m_killsHeader = std::make_shared<Text>(
-		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
+		UIPosition(pos, size, HorAlign::Left, VerAlign::Top),
 		m_headerTextFormat,
 		Localization::getInstance().getWString(L"ui.post_match.scoreboard.eliminations"));
 	m_killsHeader->setColor(m_headerTextColor);
@@ -629,7 +629,7 @@ ScoreboardUI::ScoreboardUI(int nrOfPlayers)
 	pos = float2(m_frameWidth + m_paddingWidth + temp.getBlockPosition(temp.scoreCategory::DEATHS).x, 0.0f);
 	size = float2(temp.getBlockWidth(temp.scoreCategory::DEATHS), m_frameWidth);
 	m_deathsHeader = std::make_shared<Text>(
-		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
+		UIPosition(pos, size, HorAlign::Left, VerAlign::Top),
 		m_headerTextFormat,
 		Localization::getInstance().getWString(L"ui.post_match.scoreboard.defeats"));
 	m_deathsHeader->setColor(m_headerTextColor);
@@ -638,7 +638,7 @@ ScoreboardUI::ScoreboardUI(int nrOfPlayers)
 	pos = float2(m_frameWidth + m_paddingWidth + temp.getBlockPosition(temp.scoreCategory::INVENTORY).x, 0.0f);
 	size = float2(temp.getBlockWidth(temp.scoreCategory::INVENTORY), m_frameWidth);
 	m_inventoryHeader = std::make_shared<Text>(
-		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
+		UIPosition(pos, size, HorAlign::Left, VerAlign::Top),
 		m_headerTextFormat,
 		Localization::getInstance().getWString(L"ui.post_match.scoreboard.inventory"));
 	m_inventoryHeader->setColor(m_headerTextColor);
@@ -647,7 +647,7 @@ ScoreboardUI::ScoreboardUI(int nrOfPlayers)
 	pos = float2(m_frameWidth + m_paddingWidth + temp.getBlockPosition(temp.scoreCategory::SCORE).x, 0.0f);
 	size = float2(temp.getBlockWidth(temp.scoreCategory::SCORE), m_frameWidth);
 	m_scoreHeader = std::make_shared<Text>(
-		GridPosition(pos, size, HorAlign::Left, VerAlign::Top),
+		UIPosition(pos, size, HorAlign::Left, VerAlign::Top),
 		m_headerTextFormat,
 		Localization::getInstance().getWString(L"ui.post_match.scoreboard.score"));
 	m_scoreHeader->setColor(m_headerTextColor);
@@ -657,7 +657,7 @@ ScoreboardUI::ScoreboardUI(int nrOfPlayers)
 	pos = float2(m_frameWidth + m_paddingWidth + (m_scoreboardWidth * 0.5f), (screenSize.y * 0.02f) - m_frameWidth - m_paddingWidth);
 	size = float2(m_scoreboardWidth, m_frameWidth * 2.0f);
 	m_scoreboardTitle = std::make_shared<Text>(
-		GridPosition(pos, size, HorAlign::Center, VerAlign::Bottom),
+		UIPosition(pos, size, HorAlign::Center, VerAlign::Bottom),
 		m_titleTextFormat,
 		Localization::getInstance().getWString(L"ui.post_match.title"));
 	m_scoreboardTitle->setColor(m_headerTextColor);
@@ -669,7 +669,7 @@ ScoreboardUI::ScoreboardUI(int nrOfPlayers)
 	pos = float2(m_frameWidth + m_paddingWidth + 
 		temp.getBlockPosition(temp.scoreCategory::POSITION).x + (temp.getBlockWidth(temp.scoreCategory::POSITION) * 0.5f) + offset,
 		m_frameWidth + m_paddingWidth + temp.getBlockPosition(temp.scoreCategory::POSITION).y + offset);
-	m_winnerCrown = std::make_shared<SVGLoader>(GridPosition(pos, m_crownSize, HorAlign::Center, VerAlign::Bottom), L"Scoreboard_Crown.svg");
+	m_winnerCrown = std::make_shared<SVGLoader>(UIPosition(pos, m_crownSize, HorAlign::Center, VerAlign::Bottom), L"Scoreboard_Crown.svg");
 	m_root->addChild(m_winnerCrown);
 }
 

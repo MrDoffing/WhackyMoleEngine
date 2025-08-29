@@ -22,14 +22,14 @@ TimeLimitUI::TimeLimitUI() noexcept
 	UINode::addChild(m_UIRoot);
 
 	float2 baseCoordinates = float2(0.0f, m_screenPaddingTop);
-	m_background = std::make_shared<UIRectangle>(GridPosition(baseCoordinates, m_backgroundSize, HorAlign::Center, VerAlign::Top));
+	m_background = std::make_shared<UIRectangle>(UIPosition(baseCoordinates, m_backgroundSize, HorAlign::Center, VerAlign::Top));
 	m_background->setSolidFillColor(Color(0x251F25, 1.0f));
 	m_UIRoot->addChild(m_background);
 
 	float2 textBackgroundSize = float2(m_backgroundSize.x - (m_textPadding * 2.0f), m_backgroundSize.y);
 
 	m_timeText = std::make_shared<Text>(
-		GridPosition(baseCoordinates, textBackgroundSize, HorAlign::Center, VerAlign::Top),
+		UIPosition(baseCoordinates, textBackgroundSize, HorAlign::Center, VerAlign::Top),
 		UITextFormats::CreateFormat(
 			UIFonts::GameUI::General,
 			m_fontSize,
@@ -41,7 +41,7 @@ TimeLimitUI::TimeLimitUI() noexcept
 	m_background->addChild(m_timeText);
 
 	m_timeLimitText = std::make_shared<Text>(
-		GridPosition(baseCoordinates, textBackgroundSize, HorAlign::Center, VerAlign::Top),
+		UIPosition(baseCoordinates, textBackgroundSize, HorAlign::Center, VerAlign::Top),
 		UITextFormats::CreateFormat(
 			UIFonts::GameUI::General,
 			m_fontSize,
@@ -54,14 +54,14 @@ TimeLimitUI::TimeLimitUI() noexcept
 
 
 	float2 iconCoordinates = float2(0.0f, m_screenPaddingTop + - m_iconPadding + (m_backgroundSize.y * 0.5f)); //I want to place it not quite in the middle of the background
-	m_clockIcon = std::make_shared<SVGLoader>(GridPosition(iconCoordinates, m_iconSize, HorAlign::Center, VerAlign::Center), L"Timer.svg");
-	m_timeLimitIcon = std::make_shared<SVGLoader>(GridPosition(iconCoordinates, m_iconSize, HorAlign::Center, VerAlign::Center), L"time8_8.svg");
+	m_clockIcon = std::make_shared<SVGLoader>(UIPosition(iconCoordinates, m_iconSize, HorAlign::Center, VerAlign::Center), L"Timer.svg");
+	m_timeLimitIcon = std::make_shared<SVGLoader>(UIPosition(iconCoordinates, m_iconSize, HorAlign::Center, VerAlign::Center), L"time8_8.svg");
 	m_background->addChild(m_clockIcon);
 	m_clockIcon->addChild(m_timeLimitIcon);
 
 	//m_timeLimitVisual = std::make_shared<UIShape>();
 	//m_timeLimitVisual->setSolidFillColor(Color(UIPalette::Purple));
-	//m_timeLimitVisual->setGridPosition(GridPosition(iconCoordinates, m_iconSize, HorAlign::Center, VerAlign::Center));
+	//m_timeLimitVisual->setGridPosition(UIPosition(iconCoordinates, m_iconSize, HorAlign::Center, VerAlign::Center));
 	//m_timeLimitVisual->createSingleUseShape(float2(0,100.0f), float2(0,200.0f), float2(1.0f,1.0f), 0.0f);
 	//m_clockIcon->addChild(m_timeLimitVisual);
 }

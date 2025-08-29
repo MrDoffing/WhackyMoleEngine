@@ -18,7 +18,7 @@ void Healthbar::updateHealth()
 		m_healthBar.bottom);
 }
 
-Healthbar::Healthbar(GridPosition position, float maxHealth) noexcept
+Healthbar::Healthbar(UIPosition position, float maxHealth) noexcept
 {
 	// Set the health bar
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Blogger Sans", 25.0f);
@@ -32,7 +32,7 @@ Healthbar::Healthbar(GridPosition position, float maxHealth) noexcept
 	update();
 
 	m_healthText = Text(
-		GridPosition(
+		UIPosition(
 			m_healthBar.left,
 			m_healthBar.top,
 			m_healthBar.right - m_offset,

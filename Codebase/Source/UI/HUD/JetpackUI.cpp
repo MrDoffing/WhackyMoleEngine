@@ -33,7 +33,7 @@ void JetpackUI::updateSegments()
 			size.y = m_segmentHeight * (factor - floor(factor));
 		}
 		//size.y += 0.5f;
-		segment->setGridPosition(GridPosition(float2(), size, HorAlign::Center, VerAlign::Bottom));
+		segment->setGridPosition(UIPosition(float2(), size, HorAlign::Center, VerAlign::Bottom));
 	}
 }
 
@@ -97,7 +97,7 @@ void JetpackUI::update(double dt)
 JetpackUI::JetpackUI()
 {
 	m_group = std::make_shared<UIGroup>();
-	m_group->setGridPosition(GridPosition(float2(0, 0), float2(0, 0)));
+	m_group->setGridPosition(UIPosition(float2(0, 0), float2(0, 0)));
 
 	// fill bars
 	float2 startPos(0, m_totalHeight / 2.f);
@@ -106,7 +106,7 @@ JetpackUI::JetpackUI()
 		float skew = -(m_skewRange / 2.f) + m_skewStep / 2.f + m_skewStep * i;
 		{ // background
 			float2 size(m_segmentWidth, m_segmentHeight);
-			std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(float2(0, 0), size, HorAlign::Center, VerAlign::Bottom));
+			std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(UIPosition(float2(0, 0), size, HorAlign::Center, VerAlign::Bottom));
 			m_group->addChild(shape);
 			m_backgroundSegments[i] = shape;
 			m_recShapes.push_back(shape);
@@ -117,7 +117,7 @@ JetpackUI::JetpackUI()
 		}
 		{ // charge bars
 			float2 size(m_segmentWidth, m_segmentHeight);
-			std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(float2(0, 0), size, HorAlign::Center, VerAlign::Bottom));
+			std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(UIPosition(float2(0, 0), size, HorAlign::Center, VerAlign::Bottom));
 			m_group->addChild(shape);
 			m_segments[i] = shape;
 			m_recShapes.push_back(shape);
@@ -135,7 +135,7 @@ JetpackUI::JetpackUI()
 		float skew = -(m_skewRange / 2.f) + m_skewStep / 2.f + m_skewStep * i;
 		{ // left outline
 			float2 size = float2(3.f, m_segmentHeight);
-			std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(float2(0, 0), size, HorAlign::Center, VerAlign::Bottom));
+			std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(UIPosition(float2(0, 0), size, HorAlign::Center, VerAlign::Bottom));
 			m_group->addChild(shape);
 			m_recShapes.push_back(shape);
 			shape->setTranslation(segmentPos + float2(-10.f, 0.f));
@@ -145,7 +145,7 @@ JetpackUI::JetpackUI()
 		}
 		{ // right outline
 			float2 size = float2(3.f, m_segmentHeight);
-			std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(float2(0, 0), size, HorAlign::Center, VerAlign::Bottom));
+			std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(UIPosition(float2(0, 0), size, HorAlign::Center, VerAlign::Bottom));
 			m_group->addChild(shape);
 			m_recShapes.push_back(shape);
 			shape->setTranslation(segmentPos + float2(10.f, 0.f));
@@ -156,7 +156,7 @@ JetpackUI::JetpackUI()
 		segmentPos += float2(sin(skew * (DirectX::XM_PI / 180.f)) * m_segmentHeight, -m_segmentHeight);
 	}
 	// DEBUG: shows center of widget
-	//std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(float2(0, 0), float2(10, 10), HorAlign::Center, VerAlign::Center));
+	//std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(UIPosition(float2(0, 0), float2(10, 10), HorAlign::Center, VerAlign::Center));
 	//m_group->addChild(shape);
 
 	updateSegments();

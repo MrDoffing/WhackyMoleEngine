@@ -104,7 +104,7 @@ void StationLocaliser::showStation(int stationId)
 
 		std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 50.0f);
 		titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-		m_stationIcons[stationId].inventoryText = std::make_shared<Text>(GridPosition(float2(), float2(400.f, 50.f)), titleTextFormat, L"TEMP");
+		m_stationIcons[stationId].inventoryText = std::make_shared<Text>(UIPosition(float2(), float2(400.f, 50.f)), titleTextFormat, L"TEMP");
 		m_stationIcons[stationId].inventoryText->setScale(0.3f);
 	}
 
@@ -232,10 +232,10 @@ void StationLocaliser::drawUI()
 
 StationLocaliser::StationLocaliser()
 {
-	m_icons.push_back(SVGLoader(GridPosition(float2(), float2(400.0f, 400.0f)), L"DepositStationFinderIcon.svg"));
-	m_icons.push_back(SVGLoader(GridPosition(float2(), float2(350.0f, 350.0f)), L"HotSpotFinderIcon.svg"));
-	m_arrow = SVGLoader(GridPosition(float2(), float2(200.0f, 200.0f)), L"arrowV3.svg");
-	m_iconBackground = SVGLoader(GridPosition(float2(), float2(200.0f, 200.0f)), L"hotspotBackground.svg"); //not needed, but I leave it for now
+	m_icons.push_back(SVGLoader(UIPosition(float2(), float2(400.0f, 400.0f)), L"DepositStationFinderIcon.svg"));
+	m_icons.push_back(SVGLoader(UIPosition(float2(), float2(350.0f, 350.0f)), L"HotSpotFinderIcon.svg"));
+	m_arrow = SVGLoader(UIPosition(float2(), float2(200.0f, 200.0f)), L"arrowV3.svg");
+	m_iconBackground = SVGLoader(UIPosition(float2(), float2(200.0f, 200.0f)), L"hotspotBackground.svg"); //not needed, but I leave it for now
 
 	
 }

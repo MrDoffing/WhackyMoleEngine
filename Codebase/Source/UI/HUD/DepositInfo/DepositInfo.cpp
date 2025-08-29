@@ -13,24 +13,24 @@ void DepositInfo::checkStationId(int id)
 		float2 baseCoords = float2(50.0f + m_nrOfStations * spacing, 0.f);
 		float2 iconSize = float2(80.0f, 80.0f);
 		float textBellowDeposit = 50.0f;
-		m_stationIcons[id].background = std::make_shared<UIRectangle>(GridPosition(baseCoords, iconSize, HorAlign::Center, VerAlign::Top));
+		m_stationIcons[id].background = std::make_shared<UIRectangle>(UIPosition(baseCoords, iconSize, HorAlign::Center, VerAlign::Top));
 		m_stationIcons[id].background->setRoundness(20.0f);
 		m_stationIcons[id].background->setSolidFillColor(Color(0x251F25, 1.0f));
 
-		m_stationIcons[id].stationIcon = std::make_shared<SVGLoader>(GridPosition(baseCoords, float2(60.0f, 60.0f), HorAlign::Center, VerAlign::Top), L"DepositStation.svg");
+		m_stationIcons[id].stationIcon = std::make_shared<SVGLoader>(UIPosition(baseCoords, float2(60.0f, 60.0f), HorAlign::Center, VerAlign::Top), L"DepositStation.svg");
 
 		std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
 		titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
 		m_stationIcons[id].inventoryText = std::make_shared<Text>(
-			GridPosition(float2(baseCoords.x, 20.0f),
+			UIPosition(float2(baseCoords.x, 20.0f),
 				float2(60.0f, 60.0f), 
 				HorAlign::Center, 
 				VerAlign::Top), 
 			titleTextFormat, L"TEMP");
 
 		m_stationIcons[id].countdownText = std::make_shared<Text>(
-			GridPosition(float2(baseCoords.x, textBellowDeposit),
+			UIPosition(float2(baseCoords.x, textBellowDeposit),
 				float2(60.0f, 60.0f), 
 				HorAlign::Center, 
 				VerAlign::Top), 

@@ -93,10 +93,10 @@ private:
 			textControlsFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 
 			const float2 widgetSize(50.f, 50.f);
-			m_widgetIcon = std::make_shared<Cooldown>(GridPosition(float2(0, 0), widgetSize, HorAlign::Right, VerAlign::Center), svgIcon);
+			m_widgetIcon = std::make_shared<Cooldown>(UIPosition(float2(0, 0), widgetSize, HorAlign::Right, VerAlign::Center), svgIcon);
 			m_widgetIcon->updateCooldown(0.f);
 
-			m_controlText = std::make_shared<Text>(GridPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(function));
+			m_controlText = std::make_shared<Text>(UIPosition(float2(), float2(200.0f, 50.0f), HorAlign::Right, VerAlign::Center), textControlsFormat, Controls::getBinding(function));
 			const float textOffset = 20.f;
 			m_controlText->setTranslation(float2(-widgetSize.x - textOffset, 0));
 

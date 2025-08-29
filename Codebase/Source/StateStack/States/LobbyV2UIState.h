@@ -36,7 +36,7 @@ public:
 	void setState(PlayerUI::State state);
 	void setColor(ShapeLib::Mineral::ColorType colorType);
 	void setHost(bool isHost);
-	PlayerUI(GridPosition position = GridPosition());
+	PlayerUI(UIPosition position = UIPosition());
 };
 
 class LobbyStateUI : public UIComponent
@@ -50,7 +50,7 @@ private:
 public:
 	void setTitle(std::wstring text);
 
-	LobbyStateUI(GridPosition position = GridPosition());
+	LobbyStateUI(UIPosition position = UIPosition());
 };
 
 class LobbyV2UIState : public StateItem, public CommonMenuFoundation

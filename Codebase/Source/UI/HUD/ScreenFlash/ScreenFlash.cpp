@@ -69,7 +69,7 @@ ScreenFlash::ScreenFlash(FlashType type) noexcept
 	float2 size = screenSize * 1.0f;
 	m_type = type;
 
-	m_screen = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center));
+	m_screen = std::make_shared<UIRectangle>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 	if (m_type == ScreenFlash::Hurt) {
 		m_screen->getFillBrush().createRadialGradient(
 			pos,

@@ -13,7 +13,7 @@ private:
 	bool m_played = false;
 
 public:
-	HotspotEventNotice(GridPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text);
+	HotspotEventNotice(UIPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text);
 	~HotspotEventNotice();
 
 	void update(double dt);

@@ -52,7 +52,7 @@ void Killfeed::draw(const D2D1::Matrix3x2F& transform)
 	}
 }
 
-Killfeed::Killfeed(GridPosition position) noexcept
+Killfeed::Killfeed(UIPosition position) noexcept
 {
 	setGridPosition(position);
 }
@@ -73,7 +73,7 @@ void Killfeed::addKill(KillFeedInput input)
 		victimTextSize.x = m_maxNameAreaWidth;
 	float victimWidth = victimTextSize.x + m_textPadding * 2.0f;
 
-	killEvent.victim = std::make_shared<Text>(GridPosition(), textFormat, input.victimName);
+	killEvent.victim = std::make_shared<Text>(UIPosition(), textFormat, input.victimName);
 	killEvent.victim->setColor(input.victimColor);
 	killEvent.victim->setLineBreakFormat(LineBreakFormat::Truncating);
 	D2D1_RECT_F victimPosition = calculatePosition(victimWidth, m_gridPosition.getAbsolutePosition().m_right, row);
@@ -93,7 +93,7 @@ void Killfeed::addKill(KillFeedInput input)
 		murderTextSize.x = m_maxNameAreaWidth;
 	float murderWidth = murderTextSize.x + m_textPadding * 2.0f;
 
-	killEvent.murder = std::make_shared<Text>(GridPosition(), textFormat, input.murderName);
+	killEvent.murder = std::make_shared<Text>(UIPosition(), textFormat, input.murderName);
 	killEvent.murder->setColor(input.murderColor);
 	killEvent.murder->setLineBreakFormat(LineBreakFormat::Truncating);
 

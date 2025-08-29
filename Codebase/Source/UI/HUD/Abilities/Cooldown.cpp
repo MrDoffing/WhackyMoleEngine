@@ -89,7 +89,7 @@ void Cooldown::drawFeedback(const D2D1::Matrix3x2F& transform)
 //	}
 //}
 
-Cooldown::Cooldown(GridPosition position, std::wstring svgFile) noexcept
+Cooldown::Cooldown(UIPosition position, std::wstring svgFile) noexcept
 {
 	this->m_gridPosition = position;
 	this->m_position = this->m_gridPosition.getPosition();

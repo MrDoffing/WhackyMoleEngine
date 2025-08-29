@@ -43,7 +43,7 @@ public:
 		Color victimColor;
 		UpdateKillfeedEvent::WhoIsPlayer isPlayer;
 	};
-	Killfeed(GridPosition position) noexcept;
+	Killfeed(UIPosition position) noexcept;
 	virtual ~Killfeed() = default;
 
 	void addKill(KillFeedInput input);

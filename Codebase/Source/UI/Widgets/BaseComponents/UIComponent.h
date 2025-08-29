@@ -5,7 +5,7 @@
 #include "Graphics2D.h"
 #include "Graphics2DFactory.h"
 #include "IOHandler.h"
-#include "GridPosition.h"
+#include "UIPosition.h"
 #include "Color.h"
 #include "UINode.h"
 
@@ -15,6 +15,14 @@
 class UIComponent : public UINode, public EventListener 
 {
 private:
+	// For positioning and scaling of objects depending on screen size category, may or may not be needed.
+	enum class SCREEN_CATEGORY
+	{
+		SMALL,		// screen.x <= 720px
+		MEDIUM,		// screen.x > 720px && screen.x < 2560px	// example: 1920px
+		LARGE		// screen.x => 2560px
+	};
+
 	bool m_visibility = true;
 
 	float m_percentage;
@@ -26,7 +34,7 @@ protected:
 	Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> m_brush;
 	Microsoft::WRL::ComPtr<ID2D1RectangleGeometry> m_transformedWidget;
 	D2D1_RECT_F m_hitbox;
-	GridPosition m_gridPosition;
+	UIPosition m_UIPosition;
 
 	// All direct2D objects can also be manipulated using matrixes, same as direct3D!
 	// The gridsystem does not take these matrixes into consideration, instead the matrixes get applied on top of what the gridsystem says.
@@ -61,7 +69,7 @@ public:
 	D2D1_RECT_F getLocalRect();
 
 	// Original positon functions
-	void setGridPosition(GridPosition position);
+	void setUIPosition(UIPosition position);
 	virtual void setAbsolutePosition(float left, float right, float top, float bottom);
 	void setAbsolutePosition(float x, float y);
 	void setAbsolutePosition(D2D1_RECT_F position);

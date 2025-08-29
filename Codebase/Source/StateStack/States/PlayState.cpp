@@ -481,7 +481,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
 	// UI TEST
-	HUDTest = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"MineralMadnessHUD2.png");
+	HUDTest = std::make_unique<Image>(UIPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"MineralMadnessHUD2.png");
 
 	// UI
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
@@ -514,7 +514,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	textControlsFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 
 	//Victory and Defeat
-	m_victoryText = std::make_shared<CustomText>(GridPosition(float2(0.0f, 0.0f), float2(500.0f, 318.0f), HorAlign::Center, VerAlign::Center),
+	m_victoryText = std::make_shared<CustomText>(UIPosition(float2(0.0f, 0.0f), float2(500.0f, 318.0f), HorAlign::Center, VerAlign::Center),
 		UITextFormats::CreateFormat(
 			UIFonts::GameUI::General,
 			150.0f,
@@ -527,7 +527,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_victoryText->setIsRootParent();
 	m_victoryText->setTranslation(float2((screenSize.x * 0.5f) - (m_victoryText->getTextMesurement().x * 0.5f), 150.0f + m_victoryText->getTextMesurement().y));
 
-	m_defeatText = std::make_shared<CustomText>(GridPosition(float2(0.0f, 0.0f), float2(500.0f, 318.0f), HorAlign::Center, VerAlign::Center),
+	m_defeatText = std::make_shared<CustomText>(UIPosition(float2(0.0f, 0.0f), float2(500.0f, 318.0f), HorAlign::Center, VerAlign::Center),
 		UITextFormats::CreateFormat(
 			UIFonts::GameUI::General,
 			150.0f,
@@ -555,7 +555,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_bottomRightGroupHUD->setTranslation(screenSize * float2(1920.f - 25.f, 1080.f - 60.f) / float2(1920.f, 1080.f));
 	m_bottomRightGroupHUD->setIsRootParent(true);
 
-	m_healthBar = std::make_shared<Healthbar>(GridPosition(float2(0, 0), float2(250.0f, 30.0f), HorAlign::Right, VerAlign::Center), 100.0f);
+	m_healthBar = std::make_shared<Healthbar>(UIPosition(float2(0, 0), float2(250.0f, 30.0f), HorAlign::Right, VerAlign::Center), 100.0f);
 	m_healthBar->setSkew(0.0f, 5.0f);
 	m_bottomRightGroupHUD->addChild(m_healthBar);
 
@@ -597,11 +597,11 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_topGroupHUD->setTranslation(screenSize.x / 2.f, 0.f);
 	m_topGroupHUD->setIsRootParent(true);
 
-	m_hotspotNotice = std::make_shared<HotspotEventNotice>(GridPosition(float2(0.f, 7.f * 24.f), float2(800.0f, 80.0f), HorAlign::Center, VerAlign::Top), textHotspotSpawnNotice, Localization::getWString(L"ui.game.hotspot_spawned"));
+	m_hotspotNotice = std::make_shared<HotspotEventNotice>(UIPosition(float2(0.f, 7.f * 24.f), float2(800.0f, 80.0f), HorAlign::Center, VerAlign::Top), textHotspotSpawnNotice, Localization::getWString(L"ui.game.hotspot_spawned"));
 	m_topGroupHUD->addChild(m_hotspotNotice);
-	m_objectiveText = std::make_shared<Text>(GridPosition(float2(0.f, 125.0f), float2(250.0f, 50.0f), HorAlign::Center, VerAlign::Top), textObjective, L"<UNSET>");
+	m_objectiveText = std::make_shared<Text>(UIPosition(float2(0.f, 125.0f), float2(250.0f, 50.0f), HorAlign::Center, VerAlign::Top), textObjective, L"<UNSET>");
 	m_topGroupHUD->addChild(m_objectiveText);
-	m_larryWarning = std::make_shared<SVGLoader>(GridPosition(float2(0.f, 250.f), float2(80.0f, 80.0f), HorAlign::Center, VerAlign::Center), L"LarryWarning.svg");
+	m_larryWarning = std::make_shared<SVGLoader>(UIPosition(float2(0.f, 250.f), float2(80.0f, 80.0f), HorAlign::Center, VerAlign::Center), L"LarryWarning.svg");
 	//m_topGroupHUD->addChild(m_larryWarning); // Larry warning is disabled for now
 	m_depositInfo = std::make_shared<DepositInfo>();
 	m_depositInfo->setTranslation(200.f, 30.f);
@@ -614,35 +614,35 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_playerInformationUI->setScale(0.85f);
 	m_playerInformationUI->setIsRootParent(true);
 
-	m_powerUpText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y3, 500.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM), textPowerupPickup, L":");
+	m_powerUpText = std::make_unique<Text>(UIPosition(GRID_X::X10, GRID_Y::Y3, 500.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM), textPowerupPickup, L":");
 	m_powerUpText->setIsRootParent(true);
 
 	// Top left of the HUD, currently server information
-	m_fpsText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textFPS, L"FPS");
+	m_fpsText = std::make_unique<Text>(UIPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textFPS, L"FPS");
 	m_fpsText->setIsRootParent(true);
 	//m_fpsText->setColor(0xd5e04b, 1.0f);
-	m_protocolText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::Y1, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textNetworkProtocol, Localization::getWString(L"ui.game.protocol"));
+	m_protocolText = std::make_unique<Text>(UIPosition(GRID_X::XMIN, GRID_Y::Y1, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textNetworkProtocol, Localization::getWString(L"ui.game.protocol"));
 	m_protocolText->setIsRootParent(true);
 	//m_protocolText->setColor(0xd5e04b, 1.0f);
-	m_killfeed = std::make_unique<Killfeed>(GridPosition(float2(), float2(450.0f, 80.0f), HorAlign::Right, VerAlign::Top));
+	m_killfeed = std::make_unique<Killfeed>(UIPosition(float2(), float2(450.0f, 80.0f), HorAlign::Right, VerAlign::Top));
 	m_killfeed->setTranslation(screenSize.x, 0.f);
 	m_killfeed->setIsRootParent(true);
 
 	// Event text at the center
-	m_nearDeposit = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y15, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textBodyFormat, Localization::getWString(L"ui.game.collect_minerals_to_deposit"));
+	m_nearDeposit = std::make_unique<Text>(UIPosition(GRID_X::X10, GRID_Y::Y15, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textBodyFormat, Localization::getWString(L"ui.game.collect_minerals_to_deposit"));
 	m_nearDeposit->setIsRootParent(true);
-	m_dead = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textDeadMessage, Localization::getWString(L"ui.game.you_are_dead"));
+	m_dead = std::make_unique<Text>(UIPosition(GRID_X::X10, GRID_Y::Y10, 300.0f, 50.0f, GRID_POSITION_TYPE::CENTER), textDeadMessage, Localization::getWString(L"ui.game.you_are_dead"));
 	m_dead->setIsRootParent(true);
 
 	// Waiting for players
-	m_waitingText = std::make_unique<Text>(GridPosition(float2(), float2(300, 75)), textLoading, Localization::getWString(L"ui.game.loading"));
-	m_tipsText = std::make_unique<Text>(GridPosition(0, 0, 1000, 50), textTips, L"");
-	m_blackImage = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Black.png");
-	m_waitingImage = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
+	m_waitingText = std::make_unique<Text>(UIPosition(float2(), float2(300, 75)), textLoading, Localization::getWString(L"ui.game.loading"));
+	m_tipsText = std::make_unique<Text>(UIPosition(0, 0, 1000, 50), textTips, L"");
+	m_blackImage = std::make_unique<Image>(UIPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Black.png");
+	m_waitingImage = std::make_unique<Image>(UIPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
 
 	// pickaxe & mineral animation
-	m_svg_pickaxe = std::make_unique<SVGLoader>(GridPosition(float2(), float2(80.f, 80.f), HorAlign::Left, VerAlign::Bottom), L"pickaxe.svg");
-	m_svg_mineral = std::make_unique<SVGLoader>(GridPosition(float2(), float2(80.f, 80.f), HorAlign::Center, VerAlign::Bottom), L"minerals.svg");
+	m_svg_pickaxe = std::make_unique<SVGLoader>(UIPosition(float2(), float2(80.f, 80.f), HorAlign::Left, VerAlign::Bottom), L"pickaxe.svg");
+	m_svg_mineral = std::make_unique<SVGLoader>(UIPosition(float2(), float2(80.f, 80.f), HorAlign::Center, VerAlign::Bottom), L"minerals.svg");
 
 	// the various screen flashes
 	m_hurtFlash = std::make_unique<ScreenFlash>(ScreenFlash::Hurt);
@@ -683,7 +683,7 @@ PlayState::PlayState() : StateItem("PlayState")
 		m_playerInformationUI->addChild(m_scannerUI);
 	}
 	{ // Loadout Quick View UI
-		m_loadoutQuickViewUI = std::make_unique<LoadoutQuickViewUI>(GridPosition(float2(0, 0), screenSize, HorAlign::Left, VerAlign::Top));
+		m_loadoutQuickViewUI = std::make_unique<LoadoutQuickViewUI>(UIPosition(float2(0, 0), screenSize, HorAlign::Left, VerAlign::Top));
 		m_loadoutQuickViewUI->setIsRootParent(true);
 	}
 
@@ -1092,8 +1092,8 @@ void PlayState::createNewEntry(int i, std::wstring stats, bool header)
 		GRID_Y row = static_cast<GRID_Y>(3 + i * 2);
 
 		TeamEntry newEntry;
-		newEntry.text = std::make_unique<Text>(GridPosition(GRID_X::X2, row, 200.0f, 48.0f, GRID_POSITION_TYPE::TOP_LEFT), format, stats);
-		newEntry.background = std::make_shared<PlainSquare>(GridPosition(GRID_X::X1, row, 220.0f, 48.0f, GRID_POSITION_TYPE::TOP_LEFT));
+		newEntry.text = std::make_unique<Text>(UIPosition(GRID_X::X2, row, 200.0f, 48.0f, GRID_POSITION_TYPE::TOP_LEFT), format, stats);
+		newEntry.background = std::make_shared<PlainSquare>(UIPosition(GRID_X::X1, row, 220.0f, 48.0f, GRID_POSITION_TYPE::TOP_LEFT));
 		newEntry.background->setOpacity(0.6f);
 		m_scoreBoard.push_back(newEntry);
 	}
@@ -1105,8 +1105,8 @@ void PlayState::createNewEntry(int i, std::wstring stats, bool header)
 		GRID_Y row = static_cast<GRID_Y>(3 + i * 2);
 
 		TeamEntry newEntry;
-		newEntry.text = std::make_unique<Text>(GridPosition(GRID_X::X2, row, 200.0f, 48.0f, GRID_POSITION_TYPE::TOP_LEFT), format, stats);
-		newEntry.background = std::make_shared<PlainSquare>(GridPosition(GRID_X::X1, row, 220.0f, 48.0f, GRID_POSITION_TYPE::TOP_LEFT));
+		newEntry.text = std::make_unique<Text>(UIPosition(GRID_X::X2, row, 200.0f, 48.0f, GRID_POSITION_TYPE::TOP_LEFT), format, stats);
+		newEntry.background = std::make_shared<PlainSquare>(UIPosition(GRID_X::X1, row, 220.0f, 48.0f, GRID_POSITION_TYPE::TOP_LEFT));
 		newEntry.background->setOpacity(0.3f);
 		newEntry.background->setOutlineRender(false);
 		m_scoreBoard.push_back(newEntry);

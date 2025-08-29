@@ -42,7 +42,7 @@ private:
 	std::wstring convertGroupStateToString(GroupState state);
 
 public:
-	GroupMatchmakingWidget(GridPosition gridPosition = GridPosition());
+	GroupMatchmakingWidget(UIPosition gridPosition = UIPosition());
 
 	void update(double dt);
 	bool checkMouseIntersection() override;

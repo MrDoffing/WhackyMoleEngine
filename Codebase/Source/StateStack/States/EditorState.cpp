@@ -354,8 +354,8 @@ void EditorState::init()
 	m_middlePointerBrush = std::make_shared<DynamicBrush>();
 	m_middlePointerBrush->createSolidBrush(0xffffff);
 
-	m_lightIcon_pointlight = std::make_shared<SVGLoader>(GridPosition(float2(), float2(1.f) * 50.f), L"pointlight.svg");
-	m_lightIcon_spotlight = std::make_shared<SVGLoader>(GridPosition(float2(), float2(1.f) * 50.f), L"spotlight.svg");
+	m_lightIcon_pointlight = std::make_shared<SVGLoader>(UIPosition(float2(), float2(1.f) * 50.f), L"pointlight.svg");
+	m_lightIcon_spotlight = std::make_shared<SVGLoader>(UIPosition(float2(), float2(1.f) * 50.f), L"spotlight.svg");
 }
 
 void EditorState::destruct()

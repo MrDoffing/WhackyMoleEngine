@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Notification.h"
 #include "UITextFormats.h"
+#include "UIPosition.h"
 
 
 
@@ -48,17 +49,17 @@ void Notification::updateTimeVisiable(double dt)
 {
 	if (m_fade)
 	{
-		m_timeVisiable -= dt;
+		m_timeVisiable -= (float)dt;
 		if (m_timeVisiable < 0.0f)
 		{
 			//update fade
-			m_opacity -= dt * 1.0f;
+			m_opacity -= (float)dt * 1.0f;
 			setOpacity(m_opacity);
 		}
 	}
 }
 
-GridPosition Notification::calculateGridPosition(float2 position, std::wstring title, std::shared_ptr<TextFormat> titleFormat, std::wstring text, std::shared_ptr<TextFormat> textFormat)
+UIPosition Notification::calculateGridPosition(float2 position, std::wstring title, std::shared_ptr<TextFormat> titleFormat, std::wstring text, std::shared_ptr<TextFormat> textFormat)
 {
 	float2 titleSize = measureText(title, titleFormat->getFontName(), titleFormat->getFontSize(), m_maxTextWidth);
 	if (titleSize.x > m_maxTextWidth)
@@ -162,6 +163,14 @@ void Notification::setPosition(float2 position)
 		position.x + oldGridPosition.getAbsolutePosition().m_width,
 		position.y + oldGridPosition.getAbsolutePosition().m_height
 	);
+}
+
+void UIPosition::setSize(float2 size)
+{
+}
+
+void UIPosition::setAlignment(HorAlign horAlign, VerAlign verAlign)
+{
 }
 
 void Notification::setText(std::wstring text)

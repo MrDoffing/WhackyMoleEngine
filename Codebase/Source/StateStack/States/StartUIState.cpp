@@ -131,17 +131,17 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 	//float2 logoPos(screenSize / 2 + float2(0, -screenSize.y / 3.5));
 
-	m_mineralMadness = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), logoSize, HorAlign::Center, VerAlign::Center), L"MineralMadness.svg");
+	m_mineralMadness = std::make_shared<SVGLoader>(UIPosition(float2(0, 0), logoSize, HorAlign::Center, VerAlign::Center), L"MineralMadness.svg");
 	m_root->addChild(m_mineralMadness);
 	//m_mineralMadness->setIsRootParent();
 
-	m_fuse = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(44.0f, 44.0f), HorAlign::Center, VerAlign::Center), L"Fuse.svg");
+	m_fuse = std::make_shared<SVGLoader>(UIPosition(float2(0, 0), float2(44.0f, 44.0f), HorAlign::Center, VerAlign::Center), L"Fuse.svg");
 	m_fuse->setTranslation(logoSize * 0.5f * float2(0.85f, -0.70f));
-	m_sparkleBomb = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(51.0f, 51.0f) * scale * 0.5f, HorAlign::Center, VerAlign::Center), L"Sparkle.svg");
+	m_sparkleBomb = std::make_shared<SVGLoader>(UIPosition(float2(0, 0), float2(51.0f, 51.0f) * scale * 0.5f, HorAlign::Center, VerAlign::Center), L"Sparkle.svg");
 	m_sparkleBomb->setTranslation(logoSize * 0.5f * float2(0.50f, -0.70f));
-	m_sparkleM = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(51.0f, 51.0f) * scale * 0.75f, HorAlign::Center, VerAlign::Center), L"Sparkle.svg");
+	m_sparkleM = std::make_shared<SVGLoader>(UIPosition(float2(0, 0), float2(51.0f, 51.0f) * scale * 0.75f, HorAlign::Center, VerAlign::Center), L"Sparkle.svg");
 	m_sparkleM->setTranslation(logoSize * 0.5f * float2(0.25f, 0.92f));
-	m_sparkleE = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(51.0f, 51.0f) * scale * 0.65f, HorAlign::Center, VerAlign::Center), L"Sparkle.svg");
+	m_sparkleE = std::make_shared<SVGLoader>(UIPosition(float2(0, 0), float2(51.0f, 51.0f) * scale * 0.65f, HorAlign::Center, VerAlign::Center), L"Sparkle.svg");
 	m_sparkleE->setTranslation(logoSize * 0.5f * float2(-0.925f, -0.84f));
 
 	m_mineralMadness->addChild(m_fuse);
@@ -153,7 +153,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_mineralMadness->setTranslation(logoPos);
 
 	//TEST
-	UITest = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"MineralMadnessUIScoreboard.png");
+	UITest = std::make_unique<Image>(UIPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"MineralMadnessUIScoreboard.png");
 	//TEST
 
 	std::shared_ptr<TextFormat> buttonTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
@@ -172,11 +172,11 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	float2 screwSize = float2(20.2f, 20.2f) * messageboardSize;
 	float messagePadding = 30.0f * messageboardSize;
 	float2 messageSize = float2(plankSize.x - messagePadding, plankSize.y - messagePadding) * messageboardSize;
-	m_plank = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), plankSize, HorAlign::Center, VerAlign::Center), L"Sign_Plank.svg");
-	m_pole = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), poleSize, HorAlign::Center, VerAlign::Center), L"Sign_Pole.svg");
-	m_screw = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), screwSize, HorAlign::Center, VerAlign::Center), L"Sign_Screw.svg");
+	m_plank = std::make_shared<SVGLoader>(UIPosition(float2(0, 0), plankSize, HorAlign::Center, VerAlign::Center), L"Sign_Plank.svg");
+	m_pole = std::make_shared<SVGLoader>(UIPosition(float2(0, 0), poleSize, HorAlign::Center, VerAlign::Center), L"Sign_Pole.svg");
+	m_screw = std::make_shared<SVGLoader>(UIPosition(float2(0, 0), screwSize, HorAlign::Center, VerAlign::Center), L"Sign_Screw.svg");
 	m_message = std::make_shared<Text>(
-		GridPosition(float2(0, 0), messageSize, HorAlign::Center, VerAlign::Center), 
+		UIPosition(float2(0, 0), messageSize, HorAlign::Center, VerAlign::Center), 
 		UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.0f * messageboardSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 		Localization::getInstance().getWString(L"ui.start.messageBoard")
 	);
@@ -195,18 +195,18 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	//Discord logo - positioned at editor state button location
 	float discordScale = 0.75f;
 	float2 discordSize = float2(126.6f * discordScale, 96.0f * discordScale);
-	m_discord = std::make_shared<SVGLoader>(GridPosition(float2(50, 0), discordSize, HorAlign::Left, VerAlign::Bottom), L"Discord-Symbol-White.svg");
+	m_discord = std::make_shared<SVGLoader>(UIPosition(float2(50, 0), discordSize, HorAlign::Left, VerAlign::Bottom), L"Discord-Symbol-White.svg");
 	m_discord->setIsRootParent();
 
 	float2 discordPos = float2(20.f + 40.f - (discordSize.x * 0.5f), screenSize.y - 20.f - (discordSize.y * 0.5f)); // Center within the 80x80 button
 	m_discord->setTranslation(discordPos);
 
 	//Discord button (no text) - positioned at editor state button location
-	m_discordButton = std::make_unique<Button>(GridPosition(float2(50, 0), discordSize * 1.5f, HorAlign::Left, VerAlign::Bottom), buttonTextFormat, L"", 10.0f);
+	m_discordButton = std::make_unique<Button>(UIPosition(float2(50, 0), discordSize * 1.5f, HorAlign::Left, VerAlign::Bottom), buttonTextFormat, L"", 10.0f);
 	m_discordButton->setTranslation(discordPos.x - (discordSize.x * 0.16f), discordPos.y + (discordSize.y * 0.16f));
 	m_discordButton->setIsRootParent(true);
 
-	m_playButton = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
+	m_playButton = std::make_shared<UIButton>(UIPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_playButton->setText(buttonTextFormat, Localization::getWString(L"ui.start.play"));
 	m_playButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
 	m_playButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
@@ -216,7 +216,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_root->addChild(m_playButton);
 
 	float2 sandboxButtonPosTest = float2(0.0f, buttonSize.y + buttonPadding);
-	m_sandboxButton = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
+	m_sandboxButton = std::make_shared<UIButton>(UIPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_sandboxButton->setText(buttonTextFormat, Localization::getWString(L"ui.play_mode.sandbox.title"));
 	m_sandboxButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
 	m_sandboxButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
@@ -226,7 +226,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_sandboxButton->init();
 	m_playButton->addChild(m_sandboxButton);
 
-	m_tutorialButton = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
+	m_tutorialButton = std::make_shared<UIButton>(UIPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_tutorialButton->setText(buttonTextFormat, Localization::getWString(L"ui.start.how_to_play"));
 	m_tutorialButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
 	m_tutorialButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
@@ -236,7 +236,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_tutorialButton->init();
 	m_sandboxButton->addChild(m_tutorialButton);
 
-	m_settingsButton = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
+	m_settingsButton = std::make_shared<UIButton>(UIPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_settingsButton->setText(buttonTextFormat, Localization::getWString(L"ui.common.settings"));
 	m_settingsButton->setColor(UIPalette::Button::Settings::Base, UIPalette::Button::Settings::Shadow, UIPalette::Button::Settings::Text);
 	m_settingsButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
@@ -246,7 +246,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_settingsButton->init();
 	m_tutorialButton->addChild(m_settingsButton);
 
-	m_creditsButton = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
+	m_creditsButton = std::make_shared<UIButton>(UIPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_creditsButton->setText(buttonTextFormat, Localization::getWString(L"ui.credits.title"));
 	m_creditsButton->setColor(UIPalette::Button::Miscellaneous::Base, UIPalette::Button::Miscellaneous::Shadow, UIPalette::Button::Miscellaneous::Text);
 	m_creditsButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
@@ -256,7 +256,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_creditsButton->init();
 	m_settingsButton->addChild(m_creditsButton);
 
-	m_exitButton = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
+	m_exitButton = std::make_shared<UIButton>(UIPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_exitButton->setText(buttonTextFormat, Localization::getWString(L"ui.common.exit"));
 	m_exitButton->setColor(UIPalette::Button::Back::Base, UIPalette::Button::Back::Shadow, UIPalette::Button::Back::Text);
 	m_exitButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
@@ -269,7 +269,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 
 	// Create buttons
-	//m_feedbackButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"FEEDBACK", 10.0f);
+	//m_feedbackButton = std::make_unique<Button>(UIPosition(GRID_X::X10, GRID_Y::Y20, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"FEEDBACK", 10.0f);
 
 	m_feedbackPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.start.feedback_prompt"), float2(500.f, 200.f));
 	m_feedbackPopup->setVisibility(false);
@@ -278,17 +278,17 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 
 
-	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(GridPosition());
+	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(UIPosition());
 	m_groupMatchmakingWidget->setTranslation(screenSize.x - 150.0f, screenSize.y - 50.f);
 	m_groupMatchmakingWidget->setIsRootParent();
 
 
 
 #if DEV_MODE
-	//m_testingStateButton = std::make_unique<Button>(GridPosition(float2::Zero, float2(300.0f, 45.0f), HorAlign::Center, VerAlign::Bottom), buttonTextFormat, L"Testing state", 10.0f);
+	//m_testingStateButton = std::make_unique<Button>(UIPosition(float2::Zero, float2(300.0f, 45.0f), HorAlign::Center, VerAlign::Bottom), buttonTextFormat, L"Testing state", 10.0f);
 	//m_testingStateButton->setTranslation(screenSize.x * 0.5f, screenSize.y - 20.f);
 	//m_testingStateButton->setIsRootParent(true);
-	//m_editorStateButton = std::make_unique<Button>(GridPosition(float2::Zero, float2(300, 45), HorAlign::Left, VerAlign::Bottom), buttonTextFormat, L"Editor state", 10.0f);
+	//m_editorStateButton = std::make_unique<Button>(UIPosition(float2::Zero, float2(300, 45), HorAlign::Left, VerAlign::Bottom), buttonTextFormat, L"Editor state", 10.0f);
 	//m_editorStateButton->setTranslation(20.f, screenSize.y - 20.f);
 	//m_editorStateButton->setIsRootParent(true);
 #endif

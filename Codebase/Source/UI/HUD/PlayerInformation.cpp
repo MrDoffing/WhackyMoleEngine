@@ -51,21 +51,21 @@ PlayerInformation::PlayerInformation() noexcept
 
 	float2 iconCoordinatesRight = float2(0.0f + m_IconCenterOffset, -m_IconPaddingBottom);
 
-	m_background = std::make_shared<SVGLoader>(GridPosition(float2::Zero, m_backgroundSize, HorAlign::Center, VerAlign::Center), L"PlayerInformation_background.svg");
+	m_background = std::make_shared<SVGLoader>(UIPosition(float2::Zero, m_backgroundSize, HorAlign::Center, VerAlign::Center), L"PlayerInformation_background.svg");
 	m_UIRoot->addChild(m_background);
-	m_backgroundLeftSecond = std::make_shared<SVGLoader>(GridPosition(baseLeftCoordinates, m_miniBackgroundSize, HorAlign::Right, VerAlign::Bottom), L"PlayerInfo_leftSecond.svg");
+	m_backgroundLeftSecond = std::make_shared<SVGLoader>(UIPosition(baseLeftCoordinates, m_miniBackgroundSize, HorAlign::Right, VerAlign::Bottom), L"PlayerInfo_leftSecond.svg");
 	m_background->addChild(m_backgroundLeftSecond);
 
-	m_movementIcon = std::make_shared<SVGLoader>(GridPosition(iconCoordinatesRight, m_iconSize, HorAlign::Center, VerAlign::Center), L"Playerinfo_Jetpack.svg");
-	m_meleeIcon = std::make_shared<SVGLoader>(GridPosition(iconCoordinatesLeft, m_iconSize, HorAlign::Center, VerAlign::Center), L"Playerinfo_Pickaxe.svg");
-	m_meleeMiniIcon = std::make_shared<SVGLoader>(GridPosition(miniIconCoordinatesLeft, m_miniIconSize, HorAlign::Center, VerAlign::Center), L"Playerinfo_Pickaxe.svg");
-	m_explosionIcon = std::make_shared<SVGLoader>(GridPosition(iconCoordinatesLeft, m_iconSize, HorAlign::Center, VerAlign::Center), L"Playerinfo_Bomb.svg");
-	m_explosionMiniIcon = std::make_shared<SVGLoader>(GridPosition(miniIconCoordinatesLeft, m_miniIconSize, HorAlign::Center, VerAlign::Center), L"Playerinfo_Bomb.svg");
+	m_movementIcon = std::make_shared<SVGLoader>(UIPosition(iconCoordinatesRight, m_iconSize, HorAlign::Center, VerAlign::Center), L"Playerinfo_Jetpack.svg");
+	m_meleeIcon = std::make_shared<SVGLoader>(UIPosition(iconCoordinatesLeft, m_iconSize, HorAlign::Center, VerAlign::Center), L"Playerinfo_Pickaxe.svg");
+	m_meleeMiniIcon = std::make_shared<SVGLoader>(UIPosition(miniIconCoordinatesLeft, m_miniIconSize, HorAlign::Center, VerAlign::Center), L"Playerinfo_Pickaxe.svg");
+	m_explosionIcon = std::make_shared<SVGLoader>(UIPosition(iconCoordinatesLeft, m_iconSize, HorAlign::Center, VerAlign::Center), L"Playerinfo_Bomb.svg");
+	m_explosionMiniIcon = std::make_shared<SVGLoader>(UIPosition(miniIconCoordinatesLeft, m_miniIconSize, HorAlign::Center, VerAlign::Center), L"Playerinfo_Bomb.svg");
 
-	m_bombExplosion = std::make_shared<SVGLoader>(GridPosition(iconCoordinatesLeft, m_bombExplosionSize, HorAlign::Center, VerAlign::Center), L"Playerinfo_Bomb_Explosion.svg");
+	m_bombExplosion = std::make_shared<SVGLoader>(UIPosition(iconCoordinatesLeft, m_bombExplosionSize, HorAlign::Center, VerAlign::Center), L"Playerinfo_Bomb_Explosion.svg");
 	float2 bombTextCoordinates = iconCoordinatesLeft;
 	m_bombFuseText = std::make_shared<Text>(
-		GridPosition(bombTextCoordinates, m_iconSize, HorAlign::Center, VerAlign::Center),
+		UIPosition(bombTextCoordinates, m_iconSize, HorAlign::Center, VerAlign::Center),
 		UITextFormats::CreateFormat(
 			UIFonts::GameUI::General,
 			m_fontSize,
