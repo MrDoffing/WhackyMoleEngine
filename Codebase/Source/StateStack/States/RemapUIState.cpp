@@ -122,6 +122,7 @@ void RemapUIState::onEvent(const Event* e)
 RemapUIState::RemapUIState() : StateItem("RemapUIState")
 {
 	EventListener::attach<LobbyCountdownStartedEvent>();
+	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 
 	//Create text formats
 	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
@@ -141,10 +142,8 @@ RemapUIState::RemapUIState() : StateItem("RemapUIState")
 	m_inputPrompt->setText(L"Waiting for input . . . Press " + Controls::getBinding(Controls::PAUSE) + L" to clear slot");
 	m_inputPrompt->setVisibility(false);
 
-	m_backButton = std::make_unique<Button>(UIPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 45.0f, HorAlign::Left, VerAlign::Bottom), buttonTextFormat, L"BACK", 10.0f);
-	m_resetButton = std::make_unique<Button>(UIPosition(GRID_X::X8, GRID_Y::Y1, 150.0f, 45.0f, HorAlign::Left, VerAlign::Bottom), buttonTextFormat, L"RESET", 10.0f);
-
-	float2 screenSize((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
+	m_backButton = std::make_unique<Button>(UIPosition(float2(50.0f, screenSize.y - 50.0f), float2(150.0f, 45.0f), HorAlign::Left, VerAlign::Bottom), buttonTextFormat, L"BACK", 10.0f);
+	m_resetButton = std::make_unique<Button>(UIPosition(float2(250.0f, screenSize.y - 50.0f), float2(150.0f, 45.0f), HorAlign::Left, VerAlign::Bottom), buttonTextFormat, L"RESET", 10.0f);
 
 	m_UIRoot = std::make_shared<UIGroup>();
 	m_UIRoot->setTranslation(screenSize.x / 2.f, 0.0f);

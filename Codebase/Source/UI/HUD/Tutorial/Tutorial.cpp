@@ -32,6 +32,8 @@ Tutorial::~Tutorial()
 
 void Tutorial::init()
 {
+	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
+
 	m_tutorialObjective.minedMinerals = 10;
 	m_tutorialObjective.shardPickups = 10;
 	m_tutorialObjective.grappleTime = 5.0;
@@ -46,19 +48,19 @@ void Tutorial::init()
 
 	std::shared_ptr<TextFormat> titleFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 22.0f);
 	titleFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-	m_tutorialText = std::make_unique<Text>(UIPosition(GRID_X::X1, GRID_Y::Y3, 200.0f, 25.0f, GRID_POSITION_TYPE::TOP_LEFT), titleFormat, Localization::getWString(L"ui.tutorial.title"));
+	m_tutorialText = std::make_unique<Text>(UIPosition(float2(0.0f, 50.0f), float2(200.0f, 25.0f), HorAlign::Left, VerAlign::Top), titleFormat, Localization::getWString(L"ui.tutorial.title"));
 
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 18.0f);
 	textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-	m_mineBox = std::make_unique<Checkbox>(UIPosition(GRID_X::X12, GRID_Y::Y4, 20.0f, 20.0f, GRID_POSITION_TYPE::TOP_LEFT), textFormat, L"", 255.f);
-	m_shardBox = std::make_unique<Checkbox>(UIPosition(GRID_X::X12, GRID_Y::Y5, 20.0f, 20.0f, GRID_POSITION_TYPE::TOP_LEFT), textFormat, L"", 255.f);
-	m_grappleBox = std::make_unique<Checkbox>(UIPosition(GRID_X::X12, GRID_Y::Y6, 20.0f, 20.0f, GRID_POSITION_TYPE::TOP_LEFT), textFormat, L"", 255.f);
-	m_scannerBox = std::make_unique<Checkbox>(UIPosition(GRID_X::X12, GRID_Y::Y7, 20.0f, 20.0f, GRID_POSITION_TYPE::TOP_LEFT), textFormat, L"", 255.f);
-	m_depositBox = std::make_unique<Checkbox>(UIPosition(GRID_X::X12, GRID_Y::Y8, 20.0f, 20.0f, GRID_POSITION_TYPE::TOP_LEFT), textFormat, L"", 255.f);
+	m_mineBox = std::make_unique<Checkbox>(UIPosition(float2(0.0f, 100.0f), float2(20.0f, 20.0f), HorAlign::Left, VerAlign::Top), textFormat, L"", 255.f);
+	m_shardBox = std::make_unique<Checkbox>(UIPosition(float2(0.0f, 150.0f), float2(20.0f, 20.0f), HorAlign::Left, VerAlign::Top), textFormat, L"", 255.f);
+	m_grappleBox = std::make_unique<Checkbox>(UIPosition(float2(0.0f, 200.0f), float2(20.0f, 20.0f), HorAlign::Left, VerAlign::Top), textFormat, L"", 255.f);
+	m_scannerBox = std::make_unique<Checkbox>(UIPosition(float2(0.0f, 250.0f), float2(20.0f, 20.0f), HorAlign::Left, VerAlign::Top), textFormat, L"", 255.f);
+	m_depositBox = std::make_unique<Checkbox>(UIPosition(float2(0.0f, 300.0f), float2(20.0f, 20.0f), HorAlign::Left, VerAlign::Top), textFormat, L"", 255.f);
 
 	std::shared_ptr<TextFormat> objectiveFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 32.0f);
 	objectiveFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-	m_currentObjectiveText = std::make_unique<Text>(UIPosition(GRID_X::X10, GRID_Y::Y3, 800.0f, 50.0f, GRID_POSITION_TYPE::TOP), objectiveFormat, Localization::getWString(L"ui.tutorial.objective.mine_minerals"));
+	m_currentObjectiveText = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.5f, 100.0f), float2(800.0f, 50.0f), HorAlign::Center, VerAlign::Top), objectiveFormat, Localization::getWString(L"ui.tutorial.objective.mine_minerals"));
 }
 
 void Tutorial::update(double dt)

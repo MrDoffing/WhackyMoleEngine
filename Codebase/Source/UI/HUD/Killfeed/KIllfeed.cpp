@@ -143,7 +143,7 @@ void Killfeed::updateKillfeed(double dt)
 	for (Killfeed::Kill& killItem : m_killfeed)
 	{
 		// Update positions of the killfeed
-		D2D1_RECT_F victimPosition = calculatePosition(killItem.victim->getAbsolutePositon().m_width, m_UIPosition.getRightEdge(), counter);
+		D2D1_RECT_F victimPosition = calculatePosition(killItem.victim->getUIPositon().m_width, m_UIPosition.getRightEdge(), counter);
 		killItem.victim->setUIPosition(victimPosition);
 
 		D2D1_RECT_F arrowPosition = calculatePosition(m_height, victimPosition.left, counter);

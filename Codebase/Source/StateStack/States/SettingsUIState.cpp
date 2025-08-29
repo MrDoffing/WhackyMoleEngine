@@ -372,9 +372,9 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	m_benchmarkButton = std::make_unique<Button>(UIPosition(float2(screenSize.x - 50.0f, screenSize.y - 50.0f), float2(200.0f, 45.0f), HorAlign::Right, VerAlign::Bottom), buttonTextFormat, Localization::getWString(L"ui.settings.benchmark"), 10.0f);
 
 	//Tab buttons
-	m_videoButton = std::make_unique<Button>(float2(screenSize.x * 0.3f, screenSize.y * 0.4f), float2(200.0f, 45.0f), HorAlign::Center, VerAlign::Center), buttonTextFormat, Localization::getWString(L"ui.settings.video"), 10.0f);
-	m_audioButton = std::make_unique<Button>(float2(screenSize.x * 0.3f, screenSize.y * 0.5f), float2(200.0f, 45.0f), HorAlign::Center, VerAlign::Center), buttonTextFormat, Localization::getWString(L"ui.settings.audio"), 10.0f);
-	m_controlsButton = std::make_unique<Button>(float2(screenSize.x * 0.3f, screenSize.y * 0.6f), float2(200.0f, 45.0f), HorAlign::Center, VerAlign::Center), buttonTextFormat, Localization::getWString(L"ui.settings.controls"), 10.0f);
+	m_videoButton = std::make_unique<Button>(UIPosition(float2(screenSize.x * 0.3f, screenSize.y * 0.4f), float2(200.0f, 45.0f), HorAlign::Center, VerAlign::Center), buttonTextFormat, Localization::getWString(L"ui.settings.video"), 10.0f);
+	m_audioButton = std::make_unique<Button>(UIPosition(float2(screenSize.x * 0.3f, screenSize.y * 0.5f), float2(200.0f, 45.0f), HorAlign::Center, VerAlign::Center), buttonTextFormat, Localization::getWString(L"ui.settings.audio"), 10.0f);
+	m_controlsButton = std::make_unique<Button>(UIPosition(float2(screenSize.x * 0.3f, screenSize.y * 0.6f), float2(200.0f, 45.0f), HorAlign::Center, VerAlign::Center), buttonTextFormat, Localization::getWString(L"ui.settings.controls"), 10.0f);
 
 	/* ------ AUDIO TAB ------ */
 	//Get current volumes and create audio sliders
@@ -472,17 +472,17 @@ void SettingsUIState::update(double dt)
 	if (m_videoButton->checkMouseClick())
 	{
 		m_currentTab = VIDEO;
-		m_buttonBackground->setUIPosition(UIPosition(float2(screenSize.x * 0.4, screenSize.y * 0.4), float2(202.0f, 47.0f), HorAlign::Center, VerAlign::Center));
+		m_buttonBackground->setUIPosition(UIPosition(float2(screenSize.x * 0.4f, screenSize.y * 0.4f), float2(202.0f, 47.0f), HorAlign::Center, VerAlign::Center));
 	}
 	else if (m_audioButton->checkMouseClick())
 	{
 		m_currentTab = AUDIO;
-		m_buttonBackground->setUIPosition(UIPosition(float2(screenSize.x * 0.4, screenSize.y * 0.5), float2(202.0f, 47.0f), HorAlign::Center, VerAlign::Center));
+		m_buttonBackground->setUIPosition(UIPosition(float2(screenSize.x * 0.4f, screenSize.y * 0.5f), float2(202.0f, 47.0f), HorAlign::Center, VerAlign::Center));
 	}
 	else if (m_controlsButton->checkMouseClick())
 	{
 		m_currentTab = CONTROLS;
-		m_buttonBackground->setUIPosition(UIPosition(float2(screenSize.x * 0.4, screenSize.y * 0.6), float2(202.0f, 47.0f), HorAlign::Center, VerAlign::Center));
+		m_buttonBackground->setUIPosition(UIPosition(float2(screenSize.x * 0.4f, screenSize.y * 0.6f), float2(202.0f, 47.0f), HorAlign::Center, VerAlign::Center));
 	}
 
 	switch (m_currentTab)

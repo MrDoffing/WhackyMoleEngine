@@ -29,6 +29,8 @@ void PlayModeUIState::updateHover()
 
 PlayModeUIState::PlayModeUIState() : StateItem("PlayModeUIState")
 {
+	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
+
 	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 60.0f);
 	std::shared_ptr<TextFormat> descriptiveTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
 	descriptiveTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
@@ -45,9 +47,7 @@ PlayModeUIState::PlayModeUIState() : StateItem("PlayModeUIState")
 	sectionHeaderTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	sectionHeaderTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
-	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
-
-	m_backButton = std::make_shared<Button>(UIPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, HorAlign::Left, VerAlign::Bottom), buttonTextFormat, Localization::getInstance().getWString(L"ui.common.back"), 10.0f);
+	m_backButton = std::make_shared<Button>(UIPosition(float2(50.0f, screenSize.y - 50.0f), float2(150.0f, 50.0f), HorAlign::Left, VerAlign::Bottom), buttonTextFormat, Localization::getInstance().getWString(L"ui.common.back"), 10.0f);
 	m_title = std::make_shared<Text>(UIPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Bottom), mainTitleTextFormat, Localization::getInstance().getWString(L"ui.play_mode.title"));
 	m_title->setTranslation(screenSize.x / 2, 200);
 	m_title->setIsRootParent();

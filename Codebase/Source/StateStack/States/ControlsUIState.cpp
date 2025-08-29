@@ -7,6 +7,7 @@
 ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 {
 	std::wstring instructions = Localization::getWString(L"ui.controls.instructions");
+	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 
 	// At the moment there is no easy way to translate enum to string, so currently we do not fetch the data from controller.
 	// Even if manually matched the current controlers to string, we would still have the problem later if we where to do keybinds, as there is alot of keys which would have to be manually matched.
@@ -56,13 +57,13 @@ ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 
 	// UI
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
-	m_howToPlayTitle = std::make_unique<Text>(UIPosition(GRID_X::X1, GRID_Y::YMIN, 300.0f, 30.0f, HorAlign::Center, VerAlign::Center), titleTextFormat, Localization::getWString(L"ui.controls.how_to_play"));
-	m_controlsTitle = std::make_unique<Text>(UIPosition(GRID_X::X19, GRID_Y::YMIN, 300.0f, 30.0f, HorAlign::Center, VerAlign::Center), titleTextFormat, Localization::getWString(L"ui.controls.controls"));
-	m_iconsTitle = std::make_unique<Text>(UIPosition(GRID_X::X19, GRID_Y::Y16, 300.0f, 30.0f, HorAlign::Center, VerAlign::Center), titleTextFormat, Localization::getWString(L"ui.controls.scanner_icons"));
+	m_howToPlayTitle = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.2f), float2(300.0f, 30.0f), HorAlign::Center, VerAlign::Center), titleTextFormat, Localization::getWString(L"ui.controls.how_to_play"));
+	m_controlsTitle = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.65f, screenSize.y * 0.4f), float2(300.0f, 30.0f), HorAlign::Center, VerAlign::Center), titleTextFormat, Localization::getWString(L"ui.controls.controls"));
+	m_iconsTitle = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.45f, screenSize.y * 0.4f), float2(300.0f, 30.0f), HorAlign::Center, VerAlign::Center), titleTextFormat, Localization::getWString(L"ui.controls.scanner_icons"));
 
 	std::shared_ptr<TextFormat> dropDowTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 16.0f);
 	dropDowTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-	m_presetSelector = std::make_unique<DropDownSelection>(UIPosition(GRID_X::X19, GRID_Y::Y12, 200.0f, 30.0f, HorAlign::Center, VerAlign::Center), titleTextFormat, dropDowTextFormat, L"", Localization::getWString(L"ui.controls.keyboard"), 175.0f);
+	m_presetSelector = std::make_unique<DropDownSelection>(UIPosition(float2(screenSize.x * 0.65f, screenSize.y * 0.5f), float2(200.0f, 30.0f), HorAlign::Center, VerAlign::Center), titleTextFormat, dropDowTextFormat, L"", Localization::getWString(L"ui.controls.keyboard"), 175.0f);
 	m_presetSelector->addDropDownOption(Localization::getWString(L"ui.controls.xbox_controller"), dropDowTextFormat);
 	m_presetSelector->addDropDownOption(Localization::getWString(L"ui.controls.playstation_controller"), dropDowTextFormat);
 	m_presetSelector->addDropDownOption(Localization::getWString(L"ui.controls.nintendo_controller"), dropDowTextFormat);
@@ -81,34 +82,34 @@ ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 	controllerTextFormatLeading->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	controllerTextFormatLeading->setFontWeight(DWRITE_FONT_WEIGHT_MEDIUM);
 
-	m_howToPlay = std::make_unique<Text>(UIPosition(GRID_X::X1, GRID_Y::Y12, 450.0f, 500.0f, HorAlign::Center, VerAlign::Center), mainTextFormatLeading, instructions);
-	m_controls = std::make_unique<Text>(UIPosition(GRID_X::XMAX, GRID_Y::Y12, 100.0f, 500.0f, HorAlign::Center, VerAlign::Center), controllerTextFormatLeading, m_keyboardControls);
-	m_actions = std::make_unique<Text>(UIPosition(GRID_X::X15, GRID_Y::Y12, 160.0f, 500.0f, HorAlign::Center, VerAlign::Center), controllerTextFormatTrailing, m_actionsString);
+	m_howToPlay = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.45f, screenSize.y * 0.5f), float2(450.0f, 500.0f), HorAlign::Center, VerAlign::Center), mainTextFormatLeading, instructions);
+	m_controls = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.45f, screenSize.y * 0.6f), float2(100.0f, 500.0f), HorAlign::Center, VerAlign::Center), controllerTextFormatLeading, m_keyboardControls);
+	m_actions = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.45f, screenSize.y * 0.7f), float2(160.0f, 500.0f), HorAlign::Center, VerAlign::Center), controllerTextFormatTrailing, m_actionsString);
 
-	m_deposit = std::make_unique<Text>(UIPosition(GRID_X::X19, GRID_Y::Y18, 140.0f, 50.0f, HorAlign::Center, VerAlign::Center), controllerTextFormatLeading, Localization::getWString(L"ui.controls.deposit_station"));
-	m_hotspot = std::make_unique<Text>(UIPosition(GRID_X::X19, GRID_Y::YMAX, 140.0f, 50.0f, HorAlign::Center, VerAlign::Center), controllerTextFormatLeading, Localization::getWString(L"ui.controls.mineral_hotspot"));
+	m_deposit = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.65f, screenSize.y * 0.6f), float2(140.0f, 50.0f), HorAlign::Center, VerAlign::Center), controllerTextFormatLeading, Localization::getWString(L"ui.controls.deposit_station"));
+	m_hotspot = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.65f, screenSize.y * 0.7f), float2(140.0f, 50.0f), HorAlign::Center, VerAlign::Center), controllerTextFormatLeading, Localization::getWString(L"ui.controls.mineral_hotspot"));
 	m_deposit->setTranslation(20, 20);
 	m_hotspot->setTranslation(20, 20);
   
 	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
-	m_backButton = std::make_unique<Button>(UIPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 45.0f, HorAlign::Left, VerAlign::Bottom), buttonTextFormat, Localization::getWString(L"ui.common.back"), 10.0f);
-	m_tutorialButton = std::make_unique<Button>(UIPosition(GRID_X::X8, GRID_Y::Y1, 250.0f, 45.0f, HorAlign::Right, VerAlign::Bottom), buttonTextFormat, Localization::getWString(L"ui.tutorial.play_tutorial"), 10.0f);
+	m_backButton = std::make_unique<Button>(UIPosition(float2(50.0f, screenSize.y - 50.0f), float2(150.0f, 45.0f), HorAlign::Left, VerAlign::Bottom), buttonTextFormat, Localization::getWString(L"ui.common.back"), 10.0f);
+	m_tutorialButton = std::make_unique<Button>(UIPosition(float2(screenSize.x - 50.0f, screenSize.y - 50.0f), float2(250.0f, 45.0f), HorAlign::Right, VerAlign::Bottom), buttonTextFormat, Localization::getWString(L"ui.tutorial.play_tutorial"), 10.0f);
 
-	m_backgroundBoxInfo = std::make_unique<PlainSquare>(UIPosition(GRID_X::X1, GRID_Y::Y11, 500.0f, 600.0f, HorAlign::Center, VerAlign::Center));
+	m_backgroundBoxInfo = std::make_unique<PlainSquare>(UIPosition(float2(screenSize.x * 0.45f, screenSize.y * 0.5f), float2(500.0f, 600.0f), HorAlign::Center, VerAlign::Center));
 	m_backgroundBoxInfo->setColor(0x374e4a);
 	m_backgroundBoxInfo->setOutlineRender(true, false, false);
 	m_backgroundBoxInfo->setOutlineColor(Color(0x7f708a, 1.0f));
 	m_backgroundBoxInfo->setOutlineSize(4.0f);
 	m_backgroundBoxInfo->setOpacity(0.85f);
 
-	m_backgroundBoxControls = std::make_unique<PlainSquare>(UIPosition(GRID_X::X19, GRID_Y::Y6, 300.0f, 360.0f, HorAlign::Center, VerAlign::Center));
+	m_backgroundBoxControls = std::make_unique<PlainSquare>(UIPosition(float2(screenSize.x * 0.45f, screenSize.y * 0.5f), float2(300.0f, 360.0f), HorAlign::Center, VerAlign::Center));
 	m_backgroundBoxControls->setColor(0x374e4a);
 	m_backgroundBoxControls->setOutlineRender(true, false, false);
 	m_backgroundBoxControls->setOutlineColor(Color(0x7f708a, 1.0f));
 	m_backgroundBoxControls->setOutlineSize(4.0f);
 	m_backgroundBoxControls->setOpacity(0.85f);
 
-	m_backgroundBoxIcons = std::make_unique<PlainSquare>(UIPosition(GRID_X::X19, GRID_Y::Y19, 300.0f, 220.0f, HorAlign::Center, VerAlign::Center));
+	m_backgroundBoxIcons = std::make_unique<PlainSquare>(UIPosition(float2(screenSize.x * 0.45f, screenSize.y * 0.5f), float2(300.0f, 220.0f), HorAlign::Center, VerAlign::Center));
 	m_backgroundBoxIcons->setTranslation(0, -1);
 	m_backgroundBoxIcons->setColor(0x374e4a);
 	m_backgroundBoxIcons->setOutlineRender(true, false, false);
@@ -117,9 +118,9 @@ ControlsUIState::ControlsUIState() : StateItem("ControlsUIState")
 	m_backgroundBoxIcons->setOpacity(0.85f);
 	
 
-	m_info1 = std::make_shared<Image>(UIPosition(GRID_X::X16, GRID_Y::Y18, 50.0f, 50.0f, HorAlign::Center, VerAlign::Center), L"depositIcon.png");
+	m_info1 = std::make_shared<Image>(UIPosition(float2(screenSize.x * 0.75f, screenSize.y * 0.7f), float2(50.0f, 50.0f), HorAlign::Center, VerAlign::Center), L"depositIcon.png");
 	m_info1->setTranslation(-15, 10);
-	m_info2 = std::make_shared<Image>(UIPosition(GRID_X::X16, GRID_Y::YMAX, 50.0f, 50.0f, HorAlign::Center, VerAlign::Center), L"Mineral.png");
+	m_info2 = std::make_shared<Image>(UIPosition(float2(screenSize.x * 0.75f, screenSize.y * 0.8f), float2(50.0f, 50.0f), HorAlign::Center, VerAlign::Center), L"Mineral.png");
 	m_info2->setTranslation(-15, 10);
 }
 

@@ -658,6 +658,8 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 
 	const std::vector<LobbyTeamInfo> lobbyTeamInfo = lobbyCom.getLobbyTeams();
 
+	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
+
 	// Create the most common formats we will use
 	m_buttonFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 	m_titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 50.0f);
@@ -679,14 +681,14 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_countDownEndSound.setSound("lobbyCountdownEnd");
 
 	// Create button
-	m_backButton = std::make_shared<Button>(UIPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, HorAlign::Left, VerAlign::Bottom), m_buttonFormat, Localization::getWString(L"ui.common.back"), 10.0f);
-	m_lobbyName = std::make_shared<Text>(UIPosition(GRID_X::X10, GRID_Y::Y1, 300.0f, 50.0f, HorAlign::Center, VerAlign::Top), m_titleTextFormat, str2wstr(lobbyCom.getLobbyName()));
+	m_backButton = std::make_shared<Button>(UIPosition(float2(50.0f, screenSize.y - 50.0f), float2(150.0f, 50.0f), HorAlign::Left, VerAlign::Bottom), m_buttonFormat, Localization::getWString(L"ui.common.back"), 10.0f);
+	m_lobbyName = std::make_shared<Text>(UIPosition(float2(screenSize.y * 0.5f, screenSize.y * 0.15f), float2(300.0f, 50.0f), HorAlign::Center, VerAlign::Top), m_titleTextFormat, str2wstr(lobbyCom.getLobbyName()));
 
 	std::shared_ptr<TextFormat> colorTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 	std::shared_ptr<TextFormat> colorButtonFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
 	colorTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
-	m_loadingText = std::make_unique<Text>(UIPosition(GRID_X::X10, GRID_Y::Y13, 300.0f, 50.0f, HorAlign::Center, VerAlign::Center), m_titleTextFormat, Localization::getWString(L"ui.common.loading"));
+	m_loadingText = std::make_unique<Text>(UIPosition(float2(screenSize.y * 0.5f, screenSize.y * 0.3f), float2(300.0f, 50.0f), HorAlign::Center, VerAlign::Center), m_titleTextFormat, Localization::getWString(L"ui.common.loading"));
 	m_loadingImage = std::make_unique<Image>(UIPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
 
 	m_blackImage = std::make_unique<Image>(UIPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Black.png");
@@ -720,7 +722,6 @@ LobbyUIState::LobbyUIState() : StateItem("LobbyUIState")
 	m_dropDownTypeOptions[PowerUpFreq][4] = Localization::getWString(L"ui.lobby.too_high");
 
 	// player list section
-	float2 screenSize((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 	{
 		float headerHeight = 50.f;
 		float itemHeight = 25;

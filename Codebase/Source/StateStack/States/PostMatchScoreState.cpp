@@ -303,6 +303,7 @@ void PostMatchScoreState::onEvent(const Event* e)
 PostMatchScoreState::PostMatchScoreState() : StateItem("PostMatchScoreState")
 {
 	EventListener::attach<ForceLeaveScoreboardStateEvent>();
+	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 
 	m_scoreboard = std::make_shared<ScoreboardUI>(Network::getInstance()->m_scoreBoard.size());
 
@@ -331,9 +332,7 @@ PostMatchScoreState::PostMatchScoreState() : StateItem("PostMatchScoreState")
 	m_headerTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	m_headerTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
-	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
-
-	m_backButton = std::make_shared<Button>(UIPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, HorAlign::Left, VerAlign::Bottom), buttonTextFormat, Localization::getInstance().getWString(L"ui.common.back"), 10.0f);
+	m_backButton = std::make_shared<Button>(UIPosition(float2(50.0f, screenSize.y - 50.0f), float2(150.0f, 50.0f), HorAlign::Left, VerAlign::Bottom), buttonTextFormat, Localization::getInstance().getWString(L"ui.common.back"), 10.0f);
 	m_title = std::make_shared<Text>(UIPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Top), mainTitleTextFormat, Localization::getInstance().getWString(L"ui.post_match.title"));
 	m_title->setTranslation(screenSize.x / 4, 50.f);
 
