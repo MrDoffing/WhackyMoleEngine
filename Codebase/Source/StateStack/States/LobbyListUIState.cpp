@@ -154,7 +154,7 @@ public:
 			columnOffset += columnWidth;
 		}
 
-		setGridPosition(UIPosition(float2(), float2(columnOffset, columnHeight), HorAlign::Left, VerAlign::Top));
+		setUIPosition(UIPosition(float2(), float2(columnOffset, columnHeight), HorAlign::Left, VerAlign::Top));
 		m_group = std::make_shared<UIGroup>();
 		m_group->setTranslation(0, columnHeight / 2); // vertical center
 
@@ -208,15 +208,15 @@ public:
 //	void onRectChange(const D2D1_RECT_F& rect) override {
 //		D2D1_RECT_F headerRect = D2D1::RectF(rect.left, rect.top - 50.f, rect.right, rect.top);
 //		D2D1_RECT_F bodyRect = D2D1::RectF(rect.left, rect.top - 50.f, rect.right, rect.bottom + 50.f);
-//		m_bodyBackground->setGridPosition(bodyRect);
-//		m_headerBackground->setGridPosition(headerRect);
-//		m_headerText->setGridPosition(headerRect);
-//		m_headerText_status->setGridPosition(headerRect);
-//		m_clipRegion->setGridPosition(rect);
+//		m_bodyBackground->setUIPosition(bodyRect);
+//		m_headerBackground->setUIPosition(headerRect);
+//		m_headerText->setUIPosition(headerRect);
+//		m_headerText_status->setUIPosition(headerRect);
+//		m_clipRegion->setUIPosition(rect);
 //		m_closeButton->setTranslation(headerRect.right - 25.f / 2 - 25.f, (headerRect.top + headerRect.bottom) / 2);
 //
 //		D2D1_RECT_F footerRect = D2D1::RectF(rect.left, rect.bottom, rect.right, rect.bottom + 50.f);
-//		m_footerBackground->setGridPosition(footerRect);
+//		m_footerBackground->setUIPosition(footerRect);
 //		m_footerBackground->getFillBrush().setLinearGradientPoints(float2(0, footerRect.top), float2(0, footerRect.bottom));
 //		//m_leaveGroupButton->setTranslation(rect.right - rect.left, rect.bottom - rect.top);
 //		m_leaveGroupButton->setTranslation(footerRect.right, footerRect.top);
@@ -439,7 +439,7 @@ public:
 //			}
 //		}
 //
-//		setGridPosition(position);
+//		setUIPosition(position);
 //
 //		m_group = std::make_shared<UIGroup>();
 //		UINode::addChild(m_group);
@@ -647,7 +647,7 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 		}
 		{ // lobby list item container
 			m_serverList_scrollableList = std::make_shared<ScrollableList>();
-			m_serverList_scrollableList->setGridPosition(UIPosition(
+			m_serverList_scrollableList->setUIPosition(UIPosition(
 				float2(),
 				float2(sectionSize.x, sectionSize.y),
 				HorAlign::Center, VerAlign::Top));

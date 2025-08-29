@@ -41,7 +41,7 @@ void ScannerUI::updateSegments()
 			// empty
 			size.x = 0.f;
 		}
-		tick->setGridPosition(UIPosition(pos, size, HorAlign::Left, VerAlign::Center));
+		tick->setUIPosition(UIPosition(pos, size, HorAlign::Left, VerAlign::Center));
 	}
 
 }
@@ -124,7 +124,7 @@ void ScannerUI::update(double dt)
 		m_pulseEllipse->getOutlineBrush().setSolidColor(pulseColor);
 		float2 pos(0, 0);
 		float2 size = float2::One * pulseRadius * 2.f;
-		m_pulseEllipse->setGridPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
+		m_pulseEllipse->setUIPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 	}
 	else {
 		m_pulseEllipse->getOutlineBrush().setSolidColor(UIPalette::Transparent);
@@ -137,7 +137,7 @@ void ScannerUI::update(double dt)
 ScannerUI::ScannerUI()
 {
 	m_group = std::make_shared<UIGroup>();
-	m_group->setGridPosition(UIPosition(float2(0, 0), float2(0, 0)));
+	m_group->setUIPosition(UIPosition(float2(0, 0), float2(0, 0)));
 
 	{ // Pulse ellipse
 		float2 pos(0, 0);

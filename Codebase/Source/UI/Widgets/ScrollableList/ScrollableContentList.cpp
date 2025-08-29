@@ -12,11 +12,11 @@ void ScrollableContentList::onRectChange(const D2D1_RECT_F& rect)
 {
 	m_listSize = float2(rect.right - rect.left, rect.bottom - rect.top);
 
-	m_listGroup->setGridPosition(GridPosition(rect));
+	m_listGroup->setUIPosition(GridPosition(rect));
 	m_scrollHandleGroup->setTranslation(rect.right + m_scrollHandleEdgeOffset, (rect.top + rect.bottom) / 2);
 	m_scrollHandleSize = float2(m_scrollHandleWidth, m_listSize.y - 20);
 	m_scrollBackgroundSize = float2(m_scrollBackgroundWidth, m_listSize.y - 20);
-	m_scrollHandleBackground->setGridPosition(GridPosition(float2(), m_scrollBackgroundSize, HorAlign::Center, VerAlign::Center));
+	m_scrollHandleBackground->setUIPosition(GridPosition(float2(), m_scrollBackgroundSize, HorAlign::Center, VerAlign::Center));
 }
 
 bool ScrollableContentList::checkMouseHover()
@@ -55,9 +55,9 @@ void ScrollableContentList::onListUpdate()
 {
 	// update scroll widget
 	float scrollHandleFactor = Saturate(m_listSize.y / m_contentHeight);
-	m_scrollHandleShadow->setGridPosition(GridPosition(float2(), float2(m_scrollHandleSize.x, m_scrollHandleSize.y * scrollHandleFactor), HorAlign::Center, VerAlign::Top));
+	m_scrollHandleShadow->setUIPosition(GridPosition(float2(), float2(m_scrollHandleSize.x, m_scrollHandleSize.y * scrollHandleFactor), HorAlign::Center, VerAlign::Top));
 	const float shadowOffset = 3.f;
-	m_scrollHandleFront->setGridPosition(GridPosition(float2(0.f, -shadowOffset), float2(m_scrollHandleSize.x, m_scrollHandleSize.y * scrollHandleFactor - shadowOffset), HorAlign::Center, VerAlign::Top));
+	m_scrollHandleFront->setUIPosition(GridPosition(float2(0.f, -shadowOffset), float2(m_scrollHandleSize.x, m_scrollHandleSize.y * scrollHandleFactor - shadowOffset), HorAlign::Center, VerAlign::Top));
 }
 
 void ScrollableContentList::setContentHeight(float height)

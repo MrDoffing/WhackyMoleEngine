@@ -93,7 +93,7 @@ void UIButton::init()
 		}
 		if (m_text != L"" && m_textFormat) { // text
 			std::shared_ptr<Text> node = std::make_shared<Text>(
-				GridPosition(rect),
+				UIPosition(rect),
 				m_textFormat,
 				m_text);
 			frontGroup->addChild(node);
@@ -186,9 +186,9 @@ bool UIButton::isHovered() const
 	return m_hover;
 }
 
-UIButton::UIButton(GridPosition position)
+UIButton::UIButton(UIPosition position)
 {
-	UIComponent::setGridPosition(position);
+	UIComponent::setUIPosition(position);
 
 	if (m_hoverSound.get() == nullptr) {
 		m_hoverSound = std::make_unique<Sound>();

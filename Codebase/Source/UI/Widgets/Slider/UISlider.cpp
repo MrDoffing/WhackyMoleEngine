@@ -16,7 +16,7 @@ void UISlider::setValue(int value)
 		pos.x = round(pos.x / stepSize) * stepSize;
 		m_sliderButtonGroup->setTranslation(pos);
 		// update front bar size
-		m_sliderFrontBar->setGridPosition(UIRect(m_sliderFrontBar_fullRect.left, m_sliderFrontBar_fullRect.top, m_sliderFrontBar_fullRect.left + pos.x + UIRect(m_sliderButtonHitbox->getLocalRect()).width() / 2, m_sliderFrontBar_fullRect.bottom));
+		m_sliderFrontBar->setUIPosition(UIRect(m_sliderFrontBar_fullRect.left, m_sliderFrontBar_fullRect.top, m_sliderFrontBar_fullRect.left + pos.x + UIRect(m_sliderButtonHitbox->getLocalRect()).width() / 2, m_sliderFrontBar_fullRect.bottom));
 		// set value box text
 		m_valueBoxText->setText(std::to_wstring(m_value));
 	}
@@ -73,7 +73,7 @@ bool UISlider::updateInteraction(double dt)
 		pos.x = SmoothInterpolate(pos.x, desiredPosX, 8.f, dt);
 		m_sliderButtonGroup->setTranslation(pos);
 		// update front bar size
-		m_sliderFrontBar->setGridPosition(UIRect(m_sliderFrontBar_fullRect.left, m_sliderFrontBar_fullRect.top, m_sliderFrontBar_fullRect.left + pos.x + UIRect(m_sliderButtonHitbox->getLocalRect()).width() / 2, m_sliderFrontBar_fullRect.bottom));
+		m_sliderFrontBar->setUIPosition(UIRect(m_sliderFrontBar_fullRect.left, m_sliderFrontBar_fullRect.top, m_sliderFrontBar_fullRect.left + pos.x + UIRect(m_sliderButtonHitbox->getLocalRect()).width() / 2, m_sliderFrontBar_fullRect.bottom));
 	}
 
 	return updated;
@@ -81,7 +81,7 @@ bool UISlider::updateInteraction(double dt)
 
 UISlider::UISlider(GridPosition position)
 {
-	setGridPosition(position);
+	setUIPosition(position);
 
 	m_group = std::make_shared<UIGroup>();
 	UIComponent::addChild(m_group);

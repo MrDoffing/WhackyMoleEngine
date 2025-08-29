@@ -184,3 +184,7 @@ void UIComponent::render(const D2D1::Matrix3x2F& parent)
 		component->render(transform);
 	}
 }
+
+UIPosition UIComponent::getPosition() {
+	return m_UIPosition;
+}

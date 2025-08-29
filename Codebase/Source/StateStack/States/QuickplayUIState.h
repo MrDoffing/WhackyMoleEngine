@@ -49,7 +49,7 @@ public:
 	void updateInteraction(double dt) {
 		m_ringTimer = Clamp(m_ringTimer + (float)dt, 0.f, ANGEL_RING_DURATION);
 		float animFactor = fmod(m_ringTimer, ANGEL_RING_DURATION) / ANGEL_RING_DURATION;
-		m_angelRing->setGridPosition(UIPosition(float2(), m_sectionSize + float2(1, 1) * ANGEL_RING_SIZE * animFactor));
+		m_angelRing->setUIPosition(UIPosition(float2(), m_sectionSize + float2(1, 1) * ANGEL_RING_SIZE * animFactor));
 		m_angelRing->getOutlineBrush().setOpacity(1.f - animFactor);
 		m_hover = m_background->checkMouseIntersection();
 		if (m_ringTimer >= ANGEL_RING_DURATION && m_hover)
@@ -148,7 +148,7 @@ public:
 		}
 		setLocked(false);
 
-		setGridPosition(UIPosition(float2(), m_sectionSize));
+		setUIPosition(UIPosition(float2(), m_sectionSize));
 
 		UINode::addChild(m_group, false);
 	}

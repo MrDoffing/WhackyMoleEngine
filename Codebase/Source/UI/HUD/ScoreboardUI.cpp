@@ -407,22 +407,22 @@ void playerScoreBlock::setThrowableTool(ExplosionToolType tool)
 	{
 	case ExplosionToolType::Dynamite:
 		size = float2(getBlockWidth(scoreCategory::THROWABLE_TOOL) - m_miniIconOffset, getBlockWidth(scoreCategory::THROWABLE_TOOL) - m_miniIconOffset);
-		m_throwableIcon->setGridPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
+		m_throwableIcon->setUIPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 		m_throwableIcon->load(L"loadout_Explosion_Dynamite_Small.svg");
 		break;
 	case ExplosionToolType::RocketLauncher:
 		size = float2(getBlockWidth(scoreCategory::THROWABLE_TOOL) - m_iconOffset, getBlockWidth(scoreCategory::THROWABLE_TOOL) - m_iconOffset);
-		m_throwableIcon->setGridPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
+		m_throwableIcon->setUIPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 		m_throwableIcon->load(L"loadout_Explosion_RocketLauncher_Small.svg");
 		break;
 	case ExplosionToolType::DetonableSticky:
 		size = float2(getBlockWidth(scoreCategory::THROWABLE_TOOL) - m_miniIconOffset, getBlockWidth(scoreCategory::THROWABLE_TOOL) - m_miniIconOffset);
-		m_throwableIcon->setGridPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
+		m_throwableIcon->setUIPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 		m_throwableIcon->load(L"loadout_Explosion_DetonableSticky_Small.svg");
 		break;
 	case ExplosionToolType::MagneticBomb:
 		size = float2(getBlockWidth(scoreCategory::THROWABLE_TOOL) - m_miniIconOffset, getBlockWidth(scoreCategory::THROWABLE_TOOL) - m_miniIconOffset);
-		m_throwableIcon->setGridPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
+		m_throwableIcon->setUIPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 		m_throwableIcon->load(L"loadout_Explosion_MagneticBomb_Small.svg");
 		break;
 	}
@@ -439,17 +439,17 @@ void playerScoreBlock::setMovementTool(MovementToolType tool)
 	{
 	case MovementToolType::Grapple:
 		size = float2(getBlockWidth(scoreCategory::MOVEMENT_TOOL) - m_iconOffset, getBlockWidth(scoreCategory::MOVEMENT_TOOL) - m_iconOffset);
-		m_movementIcon->setGridPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
+		m_movementIcon->setUIPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 		m_movementIcon->load(L"loadout_Movement_Grapple_Small.svg");
 		break;
 	case MovementToolType::Jetpack:
 		size = float2(getBlockWidth(scoreCategory::MOVEMENT_TOOL) - m_miniIconOffset, getBlockWidth(scoreCategory::MOVEMENT_TOOL) - m_miniIconOffset);
-		m_movementIcon->setGridPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
+		m_movementIcon->setUIPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 		m_movementIcon->load(L"loadout_Movement_Jetpack_Small.svg");
 		break;
 	case MovementToolType::RocketJump:
 		size = float2(getBlockWidth(scoreCategory::MOVEMENT_TOOL) - m_iconOffset, getBlockWidth(scoreCategory::MOVEMENT_TOOL) - m_iconOffset);
-		m_movementIcon->setGridPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
+		m_movementIcon->setUIPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 		m_movementIcon->load(L"loadout_Movement_RocketJump_Small.svg");
 		break;
 	}
@@ -466,17 +466,17 @@ void playerScoreBlock::setMeleeTool(MeleeToolType tool)
 	{
 	case MeleeToolType::Pickaxe:
 		size = float2(getBlockWidth(scoreCategory::MELEE_TOOL) - m_iconOffset, getBlockWidth(scoreCategory::MELEE_TOOL) - m_iconOffset);
-		m_meleeIcon->setGridPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
+		m_meleeIcon->setUIPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 		m_meleeIcon->load(L"loadout_Melee_Pickaxe_Small.svg");
 		break;
 	case MeleeToolType::Shovel:
 		size = float2(getBlockWidth(scoreCategory::MELEE_TOOL) - m_iconOffset, getBlockWidth(scoreCategory::MELEE_TOOL) - m_iconOffset);
-		m_meleeIcon->setGridPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
+		m_meleeIcon->setUIPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 		m_meleeIcon->load(L"loadout_Melee_Shovel_Small.svg");
 		break;
 	case MeleeToolType::Drill:
 		size = float2(getBlockWidth(scoreCategory::MELEE_TOOL) - m_miniIconOffset, getBlockWidth(scoreCategory::MELEE_TOOL) - m_miniIconOffset);
-		m_meleeIcon->setGridPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
+		m_meleeIcon->setUIPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 		m_meleeIcon->load(L"loadout_Melee_Drill_Small.svg");
 		break;
 	}

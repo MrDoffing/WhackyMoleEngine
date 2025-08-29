@@ -12,8 +12,8 @@ void Cursor::update()
 	this->m_position.x = static_cast<float>(IO::getMouseCoordinates().x);
 	this->m_position.y = static_cast<float>(IO::getMouseCoordinates().y);
 
-	m_mouseDefault->setGridPosition(GridPosition(m_position, m_cursorSize, HorAlign::Left, VerAlign::Top));
-	m_mouseClick->setGridPosition(GridPosition(m_position, m_cursorSize, HorAlign::Left, VerAlign::Top));
+	m_mouseDefault->setUIPosition(GridPosition(m_position, m_cursorSize, HorAlign::Left, VerAlign::Top));
+	m_mouseClick->setUIPosition(GridPosition(m_position, m_cursorSize, HorAlign::Left, VerAlign::Top));
 }
 
 void Cursor::draw(const D2D1::Matrix3x2F& transform)

@@ -18,8 +18,8 @@ private:
 			return m_text;
 		}
 		void onRectChange(const D2D1_RECT_F& rect) override {
-			m_background->setGridPosition(rect);
-			m_text->setGridPosition(rect);
+			m_background->setUIPosition(rect);
+			m_text->setUIPosition(rect);
 		}
 
 		void setValue(int value) {
@@ -34,7 +34,7 @@ private:
 			m_background = std::make_shared<UIRectangle>(GridPosition());
 			m_text = std::make_shared<Text>(GridPosition(), textFormat, L"");
 			setValue(m_value);
-			setGridPosition(position);
+			setUIPosition(position);
 			UINode::addChild(m_background);
 			UINode::addChild(m_text);
 		}

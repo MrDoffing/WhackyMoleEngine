@@ -38,7 +38,7 @@ private:
 	void adjustLineBreakFormat();
 	bool createTextLayout();
 public:
-	Text(GridPosition position = GridPosition(), std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(), std::wstring text = L"Text holder") noexcept;
+	Text(UIPosition position = UIPosition(), std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(), std::wstring text = L"Text holder") noexcept;
 	virtual ~Text() = default;
 
 	DynamicBrush& getFillBrush();

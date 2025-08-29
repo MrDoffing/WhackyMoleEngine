@@ -52,7 +52,7 @@ private:
 	void scale() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
-	Button(GridPosition position = GridPosition(), std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(), std::wstring text = L"Text holder", float textPadding = 10.0f, float roundness = 5.0f) noexcept;
+	Button(UIPosition position = UIPosition(), std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(), std::wstring text = L"Text holder", float textPadding = 10.0f, float roundness = 5.0f) noexcept;
 	virtual ~Button() = default;
 
 	bool checkMouseHover();
@@ -78,7 +78,7 @@ public:
 	void setHover(bool gpHover);
 
 	std::wstring getText() const;
-	AbsolutePosition getPosition();
+	UIPosition getPosition();
 	void update() override;
 };
 

@@ -83,7 +83,7 @@ void PlayerUI::setHost(bool isHost)
 }
 
 PlayerUI::PlayerUI(UIPosition position) {
-	setGridPosition(position);
+	setUIPosition(position);
 	std::shared_ptr<UIGroup> cellGroup = std::make_shared<UIGroup>();
 	UIComponent::addChild(cellGroup);
 	this->group = cellGroup;
@@ -430,7 +430,7 @@ void LobbyV2UIState::setupLobbyStateUI()
 		m_playerUIs[i].reset();
 	m_lobbyStateContentGroup->clearChildren();
 
-	m_lobbyStateUI->setGridPosition(UIPosition(bodyRect));
+	m_lobbyStateUI->setUIPosition(UIPosition(bodyRect));
 
 	{ // Body
 		std::shared_ptr<UIGroup> bodyGroup = UIGroup::Create(m_lobbyStateContentGroup);
@@ -2050,7 +2050,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							if (i < itemCount)
 								desc = m_damageToolDescriptions[i];
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
-							itemGroup->setGridPosition(UIPosition(itemRect)); // list need a rect to position items correctly
+							itemGroup->setUIPosition(UIPosition(itemRect)); // list need a rect to position items correctly
 							itemGroup->setTranslation(
 								toolListRect.left + edgePadding + float(i % itemsPerRow) * (itemSize + itemPadding),
 								toolListRect.top + edgePadding + float(i / itemsPerRow) * (itemSize + itemPadding));
@@ -2187,7 +2187,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							if (i < itemCount)
 								desc = m_movementToolDescriptions[i];
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
-							itemGroup->setGridPosition(UIPosition(itemRect)); // list need a rect to position items correctly
+							itemGroup->setUIPosition(UIPosition(itemRect)); // list need a rect to position items correctly
 							itemGroup->setTranslation(
 								toolListRect.left + edgePadding + float(i % itemsPerRow) * (itemSize + itemPadding),
 								toolListRect.top + edgePadding + float(i / itemsPerRow) * (itemSize + itemPadding));
@@ -2394,7 +2394,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							if (i < itemCount)
 								desc = m_meleeToolDescriptions[i];
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
-							itemGroup->setGridPosition(UIPosition(itemRect)); // list need a rect to position items correctly
+							itemGroup->setUIPosition(UIPosition(itemRect)); // list need a rect to position items correctly
 							itemGroup->setTranslation(
 								toolListRect.left + edgePadding + float(i % itemsPerRow) * (itemSize + itemPadding),
 								toolListRect.top + edgePadding + float(i / itemsPerRow) * (itemSize + itemPadding));
@@ -2814,5 +2814,5 @@ LobbyStateUI::LobbyStateUI(UIPosition position)
 	m_group = std::make_shared<UIGroup>();
 	UIComponent::addChild(m_group);
 
-	setGridPosition(position);
+	setUIPosition(position);
 }

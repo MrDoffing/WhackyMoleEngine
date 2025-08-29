@@ -6,15 +6,15 @@ void IntegerStepper::onRectChange(const D2D1_RECT_F& rect)
 	float height = rect.bottom - rect.top;
 	float buttonSize = height;
 
-	m_descriptor->setGridPosition(GridPosition(rect.left - m_descriptionOffset, rect.top, rect.left, rect.bottom));
+	m_descriptor->setUIPosition(GridPosition(rect.left - m_descriptionOffset, rect.top, rect.left, rect.bottom));
 
-	m_decrementButton->setGridPosition(GridPosition(rect.left, rect.top, rect.left + buttonSize, rect.bottom));
+	m_decrementButton->setUIPosition(GridPosition(rect.left, rect.top, rect.left + buttonSize, rect.bottom));
 
-	m_incrementButton->setGridPosition(GridPosition(rect.right - buttonSize, rect.top, rect.right, rect.bottom));
+	m_incrementButton->setUIPosition(GridPosition(rect.right - buttonSize, rect.top, rect.right, rect.bottom));
 
 	m_backgroundRect = D2D1::RectF(rect.left + buttonSize + PADDING, rect.top, rect.right - buttonSize - PADDING, rect.bottom);
 
-	m_textValue->setGridPosition(m_backgroundRect);
+	m_textValue->setUIPosition(m_backgroundRect);
 
 }
 
@@ -67,7 +67,7 @@ IntegerStepper::IntegerStepper(
 	m_incrementButton = std::make_shared<Button>(GridPosition(), textFormat, L"+");
 	m_textValue = std::make_shared<Text>(GridPosition(), textFormat, description);
 
-	setGridPosition(position);
+	setUIPosition(position);
 
 	setValue(defaultValue);
 

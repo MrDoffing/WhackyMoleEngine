@@ -16,8 +16,6 @@ class UIComponent : public UINode, public EventListener
 {
 private:
 	bool m_visibility = true;
-	// For UI scaling using the slider
-	float m_scalePercentage;
 
 	// the "root parent" has no parent of their own. This they are supposed to have their positions adjusted when the screen size changes. 
 	// Note: in some subclasses, position needs to be set with "setTranslation", not gridposition in constructor
@@ -32,6 +30,9 @@ protected:
 	Microsoft::WRL::ComPtr<ID2D1SolidColorBrush> m_brush;
 	Microsoft::WRL::ComPtr<ID2D1RectangleGeometry> m_transformedWidget;
 	D2D1_RECT_F m_hitbox;
+
+	// For UI scaling using the slider
+	float m_scalePercentage;
 
 	// For setting and editing the color of the created objects
 	void createBrush(UINT32 hexColor, float opacity);
@@ -61,6 +62,7 @@ public:
 
 	//Positon functions
 	void setUIPosition(UIPosition position);
+	UIPosition getPosition();
 
 	virtual void render(const D2D1::Matrix3x2F& parent = D2D1::Matrix3x2F::Identity());
 };

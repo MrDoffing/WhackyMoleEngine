@@ -8,7 +8,7 @@ void LoadoutQuickViewUI::draw(const D2D1::Matrix3x2F& transform)
 	const float2 screenSize((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 	D2D1::Matrix3x2F invMat = transform;
 	invMat.Invert();
-	m_background->setGridPosition(UIPosition(float2(0, 0), screenSize, HorAlign::Left, VerAlign::Top)); // force to cover entire screen
+	m_background->setUIPosition(UIPosition(float2(0, 0), screenSize, HorAlign::Left, VerAlign::Top)); // force to cover entire screen
 	m_background->render(invMat); // undo transformation to get back to display space.
 }
 
@@ -142,9 +142,9 @@ void LoadoutQuickViewUI::update(double dt)
 
 LoadoutQuickViewUI::LoadoutQuickViewUI(UIPosition gridPosition)
 {
-	setGridPosition(gridPosition);
+	setUIPosition(gridPosition);
 	m_group = std::make_shared<UIGroup>();
-	m_group->setGridPosition(UIPosition(float2(0, 0), float2(0, 0)));
+	m_group->setUIPosition(UIPosition(float2(0, 0), float2(0, 0)));
 	UINode::addChild(m_group);
 	D2D1_RECT_F rect = UIComponent::getLocalRect();
 	float2 rectPos(rect.left, rect.top);

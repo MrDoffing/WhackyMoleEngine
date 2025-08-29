@@ -2,10 +2,8 @@
 #include "UIRect.h"
 
 // - - - - - INFO - - - - - -
-// Screen origio in Direct2D is always top left of the display. 
-// 
-// 
 // This is the class every widget will need to use to be positioned correctly on the screen.
+// also contains functions for width, height, center and more
 class UIPosition {
 private:
 	float m_left;
@@ -15,7 +13,6 @@ private:
 	float m_width;
 	float m_height;
 	float2 m_center;
-	float2 m_screenSize;
 	float2 m_position;
 	HorAlign m_horiAlign;
 	VerAlign m_verAlign;
@@ -27,6 +24,7 @@ private:
 
 public:
 	UIPosition(float2 position = float2(0.0f, 0.0f), float2 size = float2(100.0f, 100.0f), HorAlign horAlign = HorAlign::Center, VerAlign verAlign = VerAlign::Center);
+	UIPosition(float left, float right, float top, float bottom);
 	UIPosition(const D2D1_RECT_F& rect);
 	virtual ~UIPosition() = default;
 
@@ -38,8 +36,13 @@ public:
 	HorAlign getHorizontalAlignment();
 	VerAlign getVerticalAlignment();
 	float2 getSize();
+	float2 getCenter();
 	float getWidth();
 	float getHeight();
+	float getLeftEdge();
+	float getRightEdge();
+	float getTopEdge();
+	float getBottomEdge();
 
 	void setPosition(float2 position);
 	void setSize(float2 size);

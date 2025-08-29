@@ -61,7 +61,7 @@ TimeLimitUI::TimeLimitUI() noexcept
 
 	//m_timeLimitVisual = std::make_shared<UIShape>();
 	//m_timeLimitVisual->setSolidFillColor(Color(UIPalette::Purple));
-	//m_timeLimitVisual->setGridPosition(UIPosition(iconCoordinates, m_iconSize, HorAlign::Center, VerAlign::Center));
+	//m_timeLimitVisual->setUIPosition(UIPosition(iconCoordinates, m_iconSize, HorAlign::Center, VerAlign::Center));
 	//m_timeLimitVisual->createSingleUseShape(float2(0,100.0f), float2(0,200.0f), float2(1.0f,1.0f), 0.0f);
 	//m_clockIcon->addChild(m_timeLimitVisual);
 }

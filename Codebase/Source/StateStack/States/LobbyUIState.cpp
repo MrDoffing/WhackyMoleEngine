@@ -1517,13 +1517,13 @@ void LobbyUIState::update(double dt)
 	if (!lockedSettings) {
 		// settings open
 		float2 size(160, 30 + 20);
-		m_setupTabButton->setGridPosition(UIPosition(float2(), size, HorAlign::Left, VerAlign::Center));
+		m_setupTabButton->setUIPosition(UIPosition(float2(), size, HorAlign::Left, VerAlign::Center));
 		m_setupTabButton->setText(L"Settings");
 	}
 	else {
 		// settings locked
 		float2 size(160, 30 * 2 + 20);
-		m_setupTabButton->setGridPosition(UIPosition(float2(), size, HorAlign::Left, VerAlign::Center));
+		m_setupTabButton->setUIPosition(UIPosition(float2(), size, HorAlign::Left, VerAlign::Center));
 		m_setupTabButton->setText(L"Settings (LOCKED)");
 	}
 

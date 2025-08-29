@@ -26,7 +26,7 @@ void CommonMenuFoundation::update(double dt)
 	float2 normMouseOffsetToCenter = float2(0.5f, 0.5f) - (mousePos / clientSize);
 
 	const float backgroundPanningScale = 0.01f;
-	m_background->setGridPosition(UIPosition(float2(0, 0), float2(x, y)));
+	m_background->setUIPosition(UIPosition(float2(0, 0), float2(x, y)));
 	m_background->setScale(float2(1.f) * (1.f + backgroundPanningScale));
 	m_background->setTranslation(clientSize / 2);
 	m_background->move(normMouseOffsetToCenter * clientSize * backgroundPanningScale);

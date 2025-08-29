@@ -21,7 +21,7 @@ void UIClipRegion::render(const D2D1::Matrix3x2F& parent)
 	// Set transformation for the widget before drawing
 	Graphics2D::SetTransform(transform);
 
-	D2D1_RECT_F rect = m_gridPosition.getPosition();
+	D2D1_RECT_F rect = m_UIPosition.getRect();
 	Graphics2D::PushAxisAlignedClip(rect, D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
 	{ // Push Layer
 
@@ -42,7 +42,7 @@ void UIClipRegion::render(const D2D1::Matrix3x2F& parent)
 	Graphics2D::PopAxisAlignedClip();
 }
 
-UIClipRegion::UIClipRegion(const GridPosition& position)
+UIClipRegion::UIClipRegion(const UIPosition& position)
 {
-	setGridPosition(position);
+	setUIPosition(position);
 }

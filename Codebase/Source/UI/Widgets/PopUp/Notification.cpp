@@ -12,13 +12,13 @@ void Notification::scale()
 
 void Notification::updatePosition()
 {
-	m_background->setGridPosition(m_gridPosition);
+	m_background->setUIPosition(m_gridPosition);
 
 	if (m_icon != nullptr)
 	{
 		float2 iconPosition = float2(m_gridPosition.getAbsolutePosition().m_left + m_widthPadding + m_iconSize.x / 2.0f, (m_gridPosition.getAbsolutePosition().m_top + m_gridPosition.getAbsolutePosition().m_bottom) / 2.0f);
-		m_icon->setGridPosition(
-			GridPosition(
+		m_icon->setUIPosition(
+			UIposition(
 				iconPosition,
 				m_iconSize
 			)
@@ -26,8 +26,8 @@ void Notification::updatePosition()
 	}
 
 	float2 titlePosition = float2(m_gridPosition.getAbsolutePosition().m_left + m_widthPadding * 2.0f + m_iconSize.x, m_gridPosition.getAbsolutePosition().m_top + m_heightPadding + m_titleSize.y / 2.0f);
-	m_title->setGridPosition(
-		GridPosition(
+	m_title->setUIPosition(
+		UIposition(
 			titlePosition,
 			m_titleSize,
 			HorAlign::Left, VerAlign::Center
@@ -35,8 +35,8 @@ void Notification::updatePosition()
 	);
 
 	float2 textPosition = float2(titlePosition.x, titlePosition.y + m_titleSize.y / 2.0f + m_titleTextPadding + m_textSize.y / 2.0f);
-	m_text->setGridPosition(
-		GridPosition(
+	m_text->setUIPosition(
+		UIposition(
 			textPosition,
 			m_textSize,
 			HorAlign::Left, VerAlign::Center
@@ -76,14 +76,10 @@ UIPosition Notification::calculateGridPosition(float2 position, std::wstring tit
 	float width = max(titleSize.x, textSize.x) + m_iconSize.x + m_widthPadding * 3.0f;
 	float height = titleSize.y + textSize.y + m_heightPadding * 2.0f + m_titleTextPadding;
 
-	GridPosition gridPosition = GridPosition(
-		position.x,
-		position.y,
-		position.x + width,
-		position.y + height
-	);
+	UIPosition UIposition = UIPosition(position, float2(width, height), HorAlign::Left, VerAlign::Top);
 
-	return gridPosition;
+
+	return UIposition;
 }
 
 
@@ -102,7 +98,7 @@ Notification::Notification(float2 position, std::wstring title, std::wstring tex
 	m_titleSize = measureText(title, titleFormat->getFontName(), titleFormat->getFontSize(), m_maxTextWidth);
 	m_titleSize.x = m_maxTextWidth;
 
-	float2 titlePosition = float2(m_gridPosition.getAbsolutePosition().m_left + m_widthPadding * 2.0f + m_iconSize.x, m_gridPosition.getAbsolutePosition().m_top + m_heightPadding + m_titleSize.y / 2.0f);
+	float2 titlePosition = float2(m_UIPosition.getPosition().x + m_widthPadding * 2.0f + m_iconSize.x, m_UIPosition.getPosition().y + m_heightPadding + m_titleSize.y / 2.0f);
 	m_title = std::make_shared<Text>(
 		UIPosition(
 			titlePosition,
@@ -128,7 +124,7 @@ Notification::Notification(float2 position, std::wstring title, std::wstring tex
 	
 
 
-	float2 iconPosition = float2(m_gridPosition.getAbsolutePosition().m_left + m_widthPadding + m_iconSize.x / 2.0f, (m_gridPosition.getAbsolutePosition().m_top + m_gridPosition.getAbsolutePosition().m_bottom) / 2.0f);
+	float2 iconPosition = float2(m_UIPosition.getLeftEdge() + m_widthPadding + m_iconSize.x / 2.0f, (m_UIPosition.getTopEdge() + m_UIPosition.getBottomEdge()) / 2.0f);
 	m_icon = std::make_shared<SVGLoader>(
 		UIPosition(iconPosition, m_iconSize),
 		icon
@@ -136,7 +132,7 @@ Notification::Notification(float2 position, std::wstring title, std::wstring tex
 
 
 
-	m_background = std::make_shared<UIRectangle>(m_gridPosition);
+	m_background = std::make_shared<UIRectangle>(m_UIPosition);
 	m_background->setSolidFillColor(m_backgroundColor);
 
 
@@ -156,13 +152,8 @@ Notification::Notification(float2 position, std::wstring title, std::wstring tex
 
 void Notification::setPosition(float2 position)
 {
-	GridPosition oldGridPosition = m_gridPosition;
-	m_gridPosition = GridPosition(
-		position.x,
-		position.y,
-		position.x + oldGridPosition.getAbsolutePosition().m_width,
-		position.y + oldGridPosition.getAbsolutePosition().m_height
-	);
+	UIPosition oldPosition = m_UIPosition;
+	m_UIPosition = UIPosition(position, m_UIPosition.getSize(), HorAlign::Left, VerAlign::Top);
 }
 
 void UIPosition::setSize(float2 size)

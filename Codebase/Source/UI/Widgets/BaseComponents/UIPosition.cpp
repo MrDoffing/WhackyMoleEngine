@@ -58,6 +58,20 @@ UIPosition::UIPosition(float2 position, float2 size, HorAlign horAlign, VerAlign
 	m_position = position;
 }
 
+UIPosition::UIPosition(float left, float right, float top, float bottom)
+{
+	m_left = left;
+	m_right = right;
+	m_top = top;
+	m_bottom = bottom;
+	m_width = calculateWidth();
+	m_height = calculateHeight();
+	m_center = calculateCenter();
+	m_horiAlign = HorAlign::Left;
+	m_verAlign = VerAlign::Top;
+	m_position = getPosition(m_horiAlign, m_verAlign);
+}
+
 UIPosition::UIPosition(const D2D1_RECT_F& rect)
 {
 	// Fetch position data
@@ -134,6 +148,11 @@ float2 UIPosition::getSize()
 	return float2(m_width, m_height);
 }
 
+float2 UIPosition::getCenter()
+{
+	return m_center;
+}
+
 float UIPosition::getWidth()
 {
 	return m_width;
@@ -142,6 +161,26 @@ float UIPosition::getWidth()
 float UIPosition::getHeight()
 {
 	return m_height;
+}
+
+float UIPosition::getLeftEdge()
+{
+	return m_left;
+}
+
+float UIPosition::getRightEdge()
+{
+	return m_right;
+}
+
+float UIPosition::getTopEdge()
+{
+	return m_top;
+}
+
+float UIPosition::getBottomEdge()
+{
+	return m_bottom;
 }
 
 void UIPosition::setPosition(float2 position) {

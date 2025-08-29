@@ -27,13 +27,12 @@ private:
 	void scale() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
-	Image(GridPosition position = GridPosition(), std::wstring imageFile = L"") noexcept;
+	Image(UIPosition position = UIPosition(), std::wstring imageFile = L"") noexcept;
 	virtual ~Image() = default;
 
 	void load(std::wstring imageFile);
 
 	void setOpacity(float alpha);
-	void setGridPositionType(GRID_POSITION_TYPE positionType);
 	void keepResolutionRatio(bool state);
 
 	void update() override;

@@ -13,9 +13,9 @@ void WindowPanel::draw(const D2D1::Matrix3x2F& transform)
 void WindowPanel::onRectChange(const D2D1_RECT_F& rect)
 {
 	D2D1_RECT_F headerRect = D2D1::RectF(rect.left, rect.top - m_headerHeight, rect.right, rect.top);
-	m_header->setGridPosition(GridPosition(headerRect.left + 20, headerRect.top, headerRect.right, headerRect.bottom));
-	m_headerBackground->setGridPosition(headerRect);
-	m_bodybackground->setGridPosition(GridPosition(rect.left, rect.top - m_headerHeight, rect.right, rect.bottom));
+	m_header->setUIPosition(UIPosition(headerRect.left + 20, headerRect.top, headerRect.right, headerRect.bottom));
+	m_headerBackground->setUIPosition(headerRect);
+	m_bodybackground->setUIPosition(UIPosition(rect.left, rect.top - m_headerHeight, rect.right, rect.bottom));
 
 	m_headerBackground->getFillBrush().setLinearGradientPoints(float2(headerRect.left, headerRect.top), float2(headerRect.left, headerRect.bottom));
 	
@@ -51,7 +51,7 @@ void WindowPanel::updateinteraction()
 }
 
 WindowPanel::WindowPanel(
-	GridPosition position,
+	UIPosition position,
 	std::wstring header,
 	float headerHeight,
 	bool closable) :
@@ -61,11 +61,11 @@ WindowPanel::WindowPanel(
 	std::shared_ptr<TextFormat> headerTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.f);
 	headerTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	headerTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-	m_header = std::make_shared<Text>(GridPosition(), headerTextFormat, header);
+	m_header = std::make_shared<Text>(UIPosition(), headerTextFormat, header);
 	m_headerBackground = std::make_shared<UIRectangle>();
 	m_bodybackground = std::make_shared<UIRectangle>();
 
-	setGridPosition(position);
+	setUIPosition(position);
 
 	m_header->setColor(UIPalette::GameUI::SectionHeaderText);
 

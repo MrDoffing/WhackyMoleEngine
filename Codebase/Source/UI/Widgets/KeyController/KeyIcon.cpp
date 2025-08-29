@@ -368,10 +368,10 @@ void keyIcon::setKey()
 	key.pressedSize.y = calcuateSize(m_size, key.pressedSize.y);
 
 	//because of the "pushdown" visual the icons have to be alligned at the bottom.
-	m_keyNormal->setGridPosition(GridPosition(m_position, key.normalSize, HorAlign::Center, VerAlign::Bottom));
-	m_keyPressed->setGridPosition(GridPosition(m_position, key.pressedSize, HorAlign::Center, VerAlign::Bottom));
-	m_keyTextNormal->setGridPosition(GridPosition(m_position, key.normalSize, HorAlign::Center, VerAlign::Bottom));
-	m_keyTextPressed->setGridPosition(GridPosition(m_position, key.pressedSize, HorAlign::Center, VerAlign::Bottom));
+	m_keyNormal->setUIPosition(GridPosition(m_position, key.normalSize, HorAlign::Center, VerAlign::Bottom));
+	m_keyPressed->setUIPosition(GridPosition(m_position, key.pressedSize, HorAlign::Center, VerAlign::Bottom));
+	m_keyTextNormal->setUIPosition(GridPosition(m_position, key.normalSize, HorAlign::Center, VerAlign::Bottom));
+	m_keyTextPressed->setUIPosition(GridPosition(m_position, key.pressedSize, HorAlign::Center, VerAlign::Bottom));
 
 	m_keyNormal->load(key.normalFilepath);
 	m_keyPressed->load(key.pressedFilepath);

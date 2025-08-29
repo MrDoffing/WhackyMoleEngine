@@ -77,7 +77,7 @@ public:
 		Custom
 	};
 
-	CustomText(GridPosition position = GridPosition(), std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(), std::wstring text = L"Text holder", textStyle style = textStyle::Custom) noexcept;
+	CustomText(UIPosition position = UIPosition(), std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(), std::wstring text = L"Text holder", textStyle style = textStyle::Custom) noexcept;
 	virtual ~CustomText() = default;
 
 	DynamicBrush& getFillBrush();

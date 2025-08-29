@@ -33,7 +33,7 @@ void JetpackUI::updateSegments()
 			size.y = m_segmentHeight * (factor - floor(factor));
 		}
 		//size.y += 0.5f;
-		segment->setGridPosition(UIPosition(float2(), size, HorAlign::Center, VerAlign::Bottom));
+		segment->setUIPosition(UIPosition(float2(), size, HorAlign::Center, VerAlign::Bottom));
 	}
 }
 
@@ -97,7 +97,7 @@ void JetpackUI::update(double dt)
 JetpackUI::JetpackUI()
 {
 	m_group = std::make_shared<UIGroup>();
-	m_group->setGridPosition(UIPosition(float2(0, 0), float2(0, 0)));
+	m_group->setUIPosition(UIPosition(float2(0, 0), float2(0, 0)));
 
 	// fill bars
 	float2 startPos(0, m_totalHeight / 2.f);

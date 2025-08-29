@@ -150,12 +150,12 @@ std::wstring truncateTextWidth(const std::wstring& text, const std::wstring& fon
 
 
 
-Text::Text(GridPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text) noexcept
+Text::Text(UIPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text) noexcept
 {
 	this->m_textFormat = textFormat;
 	this->m_format = this->m_textFormat->GetFormat();
-	this->m_gridPosition = position;
-	this->m_position = this->m_gridPosition.getPosition();
+	this->m_UIPosition = position;
+	this->m_position = this->m_UIPosition.getRect();
 	this->m_text = text;
 	this->m_renderTextBox = false;
 
@@ -238,9 +238,9 @@ D2D1_RECT_F Text::getPosition() const
 
 void Text::scale()
 {
-	this->m_textFormat->scaleFont(this->m_currentScale);
+	this->m_textFormat->scaleFont(this->m_scalePercentage);
 	this->m_format = this->m_textFormat->GetFormat();
-	this->m_gridPosition.scaleWidget(this->m_currentScale);
+	this->m_UIPosition.scaleWidget(this->m_scalePercentage);
 	this->update();
 }
 
@@ -248,7 +248,7 @@ void Text::scale()
 // This will be fixed at a later stage and will happen in this function.
 void Text::update()
 {
-	this->m_position = this->m_gridPosition.getPosition();
+	this->m_position = this->m_UIPosition.getRect();
 }
 
 // The render works by first setting the color and opacity.
@@ -286,10 +286,10 @@ void Text::adjustLineBreakFormat()
 		m_displayText = m_text;
 		break;
 	case Clipping:
-		m_displayText = clipTextWidth(m_text, m_textFormat->getFontName(), m_textFormat->getFontSize(), m_gridPosition.getAbsolutePosition().m_width);
+		m_displayText = clipTextWidth(m_text, m_textFormat->getFontName(), m_textFormat->getFontSize(), m_UIPosition.getWidth());
 		break;
 	case Truncating:
-		m_displayText = truncateTextWidth(m_text, m_textFormat->getFontName(), m_textFormat->getFontSize(), m_gridPosition.getAbsolutePosition().m_width);
+		m_displayText = truncateTextWidth(m_text, m_textFormat->getFontName(), m_textFormat->getFontSize(), m_UIPosition.getWidth());
 		break;
 	}
 }
@@ -300,8 +300,8 @@ bool Text::createTextLayout()
 		this->m_text.c_str(),
 		(UINT32)m_text.length(),
 		this->m_format.Get(),
-		this->m_gridPosition.getAbsolutePosition().m_width,
-		this->m_gridPosition.getAbsolutePosition().m_height,
+		this->m_UIPosition.getWidth(),
+		this->m_UIPosition.getHeight(),
 		&m_layout
 	);
 

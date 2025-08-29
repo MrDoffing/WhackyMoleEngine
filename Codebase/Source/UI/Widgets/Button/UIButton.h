@@ -69,5 +69,5 @@ public:
 	void setHover(bool state);
 	bool isHovered() const;
 
-	UIButton(GridPosition position = GridPosition());
+	UIButton(UIPosition position = UIPosition());
 };

@@ -10,8 +10,8 @@ bool CustomText::createTextLayout()
 		this->m_text.c_str(),
 		(UINT32)m_text.length(),
 		this->m_textFormat->GetFormat(),
-		this->m_gridPosition.getAbsolutePosition().m_width,
-		this->m_gridPosition.getAbsolutePosition().m_height,
+		this->m_UIPosition.getWidth(),
+		this->m_UIPosition.getHeight(),
 		&m_layout
 	);
 
@@ -262,9 +262,9 @@ void CustomText::setVictoryStyle()
 	m_shadowBrush.setSolidColor(Color(0xAE5211, 1.0f));
 }
 
-CustomText::CustomText(GridPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text, textStyle style) noexcept
+CustomText::CustomText(UIPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text, textStyle style) noexcept
 {
-	UIComponent::setGridPosition(position);
+	UIComponent::setUIPosition(position);
 	m_origin = position.getOrigin();
 	m_outlineWidth = 0.0f;
 	m_textFormat = textFormat;

@@ -94,7 +94,7 @@ DigitInput::DigitInput(size_t digitCount, float height) :
 	// center bounding region
 	float2 fullSize(digitSize.x * m_digitCount + digitPadding * (m_digitCount - 1), digitSize.y);
 	D2D1_RECT_F fullRect = D2D1::RectF(0, 0, fullSize.x, fullSize.y);
-	setGridPosition(GridPosition(fullRect));
+	setUIPosition(GridPosition(fullRect));
 
 	std::shared_ptr<TextFormat> descriptiveTextFormat = std::make_shared<TextFormat>(L"Blogger Sans", m_height * TEXT_SIZE_FACTOR);
 	descriptiveTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);

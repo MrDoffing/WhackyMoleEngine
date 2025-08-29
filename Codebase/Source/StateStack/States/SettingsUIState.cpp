@@ -470,17 +470,17 @@ void SettingsUIState::update(double dt)
 	if (m_videoButton->checkMouseClick())
 	{
 		m_currentTab = VIDEO;
-		m_buttonBackground->setGridPosition(UIPosition(GRID_X::XMIN, GRID_Y::Y6, 202.0f, 47.0f, GRID_POSITION_TYPE::CENTER));
+		m_buttonBackground->setUIPosition(UIPosition(GRID_X::XMIN, GRID_Y::Y6, 202.0f, 47.0f, GRID_POSITION_TYPE::CENTER));
 	}
 	else if (m_audioButton->checkMouseClick())
 	{
 		m_currentTab = AUDIO;
-		m_buttonBackground->setGridPosition(UIPosition(GRID_X::XMIN, GRID_Y::Y10, 202.0f, 47.0f, GRID_POSITION_TYPE::CENTER));
+		m_buttonBackground->setUIPosition(UIPosition(GRID_X::XMIN, GRID_Y::Y10, 202.0f, 47.0f, GRID_POSITION_TYPE::CENTER));
 	}
 	else if (m_controlsButton->checkMouseClick())
 	{
 		m_currentTab = CONTROLS;
-		m_buttonBackground->setGridPosition(UIPosition(GRID_X::XMIN, GRID_Y::Y14, 202.0f, 47.0f, GRID_POSITION_TYPE::CENTER));
+		m_buttonBackground->setUIPosition(UIPosition(GRID_X::XMIN, GRID_Y::Y14, 202.0f, 47.0f, GRID_POSITION_TYPE::CENTER));
 	}
 
 	switch (m_currentTab)

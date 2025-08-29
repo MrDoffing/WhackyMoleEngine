@@ -88,7 +88,7 @@ bool UIDropdown::updateInteraction(double dt)
 
 UIDropdown::UIDropdown(GridPosition position)
 {
-	setGridPosition(position);
+	setUIPosition(position);
 
 	m_group = std::make_shared<UIGroup>();
 	UIComponent::addChild(m_group);

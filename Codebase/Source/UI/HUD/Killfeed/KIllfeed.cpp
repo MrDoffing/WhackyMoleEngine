@@ -54,7 +54,7 @@ void Killfeed::draw(const D2D1::Matrix3x2F& transform)
 
 Killfeed::Killfeed(UIPosition position) noexcept
 {
-	setGridPosition(position);
+	setUIPosition(position);
 }
 
 void Killfeed::addKill(KillFeedInput input)

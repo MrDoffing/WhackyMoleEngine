@@ -31,5 +31,5 @@ public:
 
 	void updateinteraction();
 
-	WindowPanel(GridPosition position, std::wstring header, float headerHeight = 50.f, bool closable = false);
+	WindowPanel(UIPosition position, std::wstring header, float headerHeight = 50.f, bool closable = false);
 };

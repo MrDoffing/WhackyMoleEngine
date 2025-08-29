@@ -117,7 +117,7 @@ bool UIFlipSelector::updateInteraction(double dt)
 
 UIFlipSelector::UIFlipSelector(GridPosition position)
 {
-	setGridPosition(position);
+	setUIPosition(position);
 
 	m_group = std::make_shared<UIGroup>();
 	UIComponent::addChild(m_group);

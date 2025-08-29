@@ -22,7 +22,7 @@ void Input::drawCaret()
 	SystemParametersInfo(SPI_GETCARETWIDTH, 0, OUT & caretWidth, 0);
 	DWORD halfCaretWidth = caretWidth / 2u;
 
-	float layoutOriginX = this->m_input.getAbsolutePositon().m_left;
+	float layoutOriginX = this->m_input.get.m_left;
 	float layoutOriginY = this->m_input.getAbsolutePositon().m_top;
 
 	// Draw a thin rectangle.
@@ -149,7 +149,7 @@ void Input::draw(const D2D1::Matrix3x2F& transform)
 
 void Input::update()
 {
-	this->m_inputField->setGridPosition(this->m_gridPosition);
+	this->m_inputField->setUIPosition(this->m_gridPosition);
 
 	this->m_input.setAbsolutePosition(
 		this->m_inputField->getAbsolutePositon().m_left + this->m_textPadding,
@@ -309,11 +309,11 @@ void Input::processInput()
 	this->m_input.setText(this->m_displayedInput);
 }
 
-Input::Input(GridPosition position, std::wstring label, float textScale) noexcept
+Input::Input(UIPosition position, std::wstring label, float textScale) noexcept
 {
 	// Set position of the objects
-	this->m_gridPosition = position;
-	this->m_inputField = std::make_shared<PlainSquare>(this->m_gridPosition);
+	this->m_UIPosition = position;
+	this->m_inputField = std::make_shared<PlainSquare>(this->m_UIPosition);
 	UINode::addChild(m_inputField);
 
 	this->m_input.setAbsolutePosition(

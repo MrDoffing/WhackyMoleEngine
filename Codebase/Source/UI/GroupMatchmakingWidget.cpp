@@ -59,7 +59,7 @@ public:
 	FriendListItem(std::shared_ptr<FriendInfo> friendInfo, UIPosition gridPosition)
 	{
 		m_steamId = friendInfo->getSteamId();
-		setGridPosition(gridPosition);
+		setUIPosition(gridPosition);
 
 		UIPosition inviteButtonPosition = UIPosition(
 			float2(gridPosition.getAbsolutePosition().m_width - m_buttonSize.x, 0.0f),
@@ -223,7 +223,7 @@ std::wstring GroupMatchmakingWidget::convertGroupStateToString(GroupState state)
 
 GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition gridPosition)
 {
-	this->setGridPosition(gridPosition);
+	this->setUIPosition(gridPosition);
 
 	m_button = std::make_shared<UIButton>(UIPosition(float2(0.0f, 0.0f), m_buttonSize));
 	m_button->setText(

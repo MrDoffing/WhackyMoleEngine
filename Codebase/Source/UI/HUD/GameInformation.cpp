@@ -218,20 +218,20 @@ void PlayerInfo::updateScoreboard()
 	float2 bagCoordinates = float2(depositCoordinates.x - m_ItemBoxPaddingInternal - m_itemBackgroundSize.x, baseCoordinates.y - m_ItemBoxPadding);
 	float2 nameCoordinates = float2(positionCoordinates.x + m_positionBackgroundSize.x + m_ItemBoxPaddingInternal, positionCoordinates.y);
 
-	m_player.background->setGridPosition(UIPosition(baseCoordinates, m_backgroundSize, HorAlign::Left, VerAlign::Bottom));
-	m_player.text->setGridPosition(UIPosition(nameCoordinates, m_nameTextBoxSize, HorAlign::Left, VerAlign::Bottom));
+	m_player.background->setUIPosition(UIPosition(baseCoordinates, m_backgroundSize, HorAlign::Left, VerAlign::Bottom));
+	m_player.text->setUIPosition(UIPosition(nameCoordinates, m_nameTextBoxSize, HorAlign::Left, VerAlign::Bottom));
 
-	m_position.background->setGridPosition(UIPosition(positionCoordinates, m_positionBackgroundSize, HorAlign::Left, VerAlign::Bottom));
-	m_position.text->setGridPosition(m_position.background->getLocalRect());
+	m_position.background->setUIPosition(UIPosition(positionCoordinates, m_positionBackgroundSize, HorAlign::Left, VerAlign::Bottom));
+	m_position.text->setUIPosition(m_position.background->getLocalRect());
 
-	m_ping.background->setGridPosition(UIPosition(pingCoordinates, m_itemBackgroundSize, HorAlign::Left, VerAlign::Bottom));
-	m_ping.text->setGridPosition(UIRect(m_ping.background->getLocalRect()).inset(-100));
+	m_ping.background->setUIPosition(UIPosition(pingCoordinates, m_itemBackgroundSize, HorAlign::Left, VerAlign::Bottom));
+	m_ping.text->setUIPosition(UIRect(m_ping.background->getLocalRect()).inset(-100));
 
-	m_deposit.background->setGridPosition(UIPosition(depositCoordinates, m_itemBackgroundSize, HorAlign::Left, VerAlign::Bottom));
-	m_deposit.text->setGridPosition(UIRect(m_deposit.background->getLocalRect()).inset(-100));
+	m_deposit.background->setUIPosition(UIPosition(depositCoordinates, m_itemBackgroundSize, HorAlign::Left, VerAlign::Bottom));
+	m_deposit.text->setUIPosition(UIRect(m_deposit.background->getLocalRect()).inset(-100));
 
-	m_bag.background->setGridPosition(UIPosition(bagCoordinates, m_itemBackgroundSize, HorAlign::Left, VerAlign::Bottom));
-	m_bag.text->setGridPosition(UIRect(m_bag.background->getLocalRect()).inset(-100));
+	m_bag.background->setUIPosition(UIPosition(bagCoordinates, m_itemBackgroundSize, HorAlign::Left, VerAlign::Bottom));
+	m_bag.text->setUIPosition(UIRect(m_bag.background->getLocalRect()).inset(-100));
 }
 
 const float2 PlayerInfo::getBackgroundSize()
@@ -267,13 +267,13 @@ void GameInformation::update()
 		float up = float(this->getSize() - 1) * (m_localPlayer.getBackgroundSize().y + m_scoreboardPadding);
 		bagCoordinates = float2(bagCoordinates.x, bagCoordinates.y - up);
 		DepositCoordinates = float2(DepositCoordinates.x, DepositCoordinates.y - up);
-		m_bagIcon->setGridPosition(UIPosition(bagCoordinates, m_iconSize, HorAlign::Left, VerAlign::Bottom));
-		m_depositIcon->setGridPosition(UIPosition(DepositCoordinates, m_iconSize, HorAlign::Left, VerAlign::Bottom));
+		m_bagIcon->setUIPosition(UIPosition(bagCoordinates, m_iconSize, HorAlign::Left, VerAlign::Bottom));
+		m_depositIcon->setUIPosition(UIPosition(DepositCoordinates, m_iconSize, HorAlign::Left, VerAlign::Bottom));
 	}
 	else
 	{
-		m_bagIcon->setGridPosition(UIPosition(bagCoordinates, m_iconSize, HorAlign::Left, VerAlign::Bottom));
-		m_depositIcon->setGridPosition(UIPosition(DepositCoordinates, m_iconSize, HorAlign::Left, VerAlign::Bottom));
+		m_bagIcon->setUIPosition(UIPosition(bagCoordinates, m_iconSize, HorAlign::Left, VerAlign::Bottom));
+		m_depositIcon->setUIPosition(UIPosition(DepositCoordinates, m_iconSize, HorAlign::Left, VerAlign::Bottom));
 	}
 
 	for (int i = 0; i < m_leaderboard.size(); i++)

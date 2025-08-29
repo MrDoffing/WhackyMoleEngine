@@ -84,7 +84,7 @@ void UIRectangle::setSolidFillColor(Color color)
 
 UIRectangle::UIRectangle(GridPosition position)
 {
-	setGridPosition(position);
+	setUIPosition(position);
 
 	m_brush_fill.setSolidColor(Color(0xffffff, 1.f)); // default color
 }
