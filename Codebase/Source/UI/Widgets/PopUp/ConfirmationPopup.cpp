@@ -22,7 +22,7 @@ ConfirmationPopup::ConfirmationPopup(std::wstring text, float2 popUpSize)
 
 	m_screenShadow = std::make_shared<UIRectangle>(GridPosition(float2(0.0f, 0.0f), screenSize, HorAlign::Center, VerAlign::Center));
 	m_screenShadow->setSolidFillColor(UIPalette::PopUp::ScreenShadow);
-	m_UIRoot->addChild(m_screenShadow);
+	//m_UIRoot->addChild(m_screenShadow); //put back once scaling is fixed
 
 	float2 size = popUpSize;
 	m_background = std::make_shared<UIRectangle>(GridPosition(float2(0.0f, 0.0f), size, HorAlign::Center, VerAlign::Center));
