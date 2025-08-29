@@ -155,25 +155,9 @@ void IO::update()
 	m_currentTime = std::chrono::duration<double>(duration).count();
 
 	// Handle single-click detection for double-click logic
-	if (mousePressed(LEFT))
+	for (int i = 0; i < MouseButtonCount; i++)
 	{
-		handleClickDetection(LEFT);
-	}
-	if (mousePressed(RIGHT))
-	{
-		handleClickDetection(RIGHT);
-	}
-	if (mousePressed(MIDDLE))
-	{
-		handleClickDetection(MIDDLE);
-	}
-	if (mousePressed(BUTTON1))
-	{
-		handleClickDetection(BUTTON1);
-	}
-	if (mousePressed(BUTTON2))
-	{
-		handleClickDetection(BUTTON2);
+		handleClickDetection(static_cast<MouseButton>(i));
 	}
 
 	if (m_mouseTracker.leftButton == DirectX::Mouse::ButtonStateTracker::PRESSED || m_mouseTracker.rightButton == DirectX::Mouse::ButtonStateTracker::PRESSED)
@@ -183,24 +167,35 @@ void IO::update()
 void IO::handleClickDetection(MouseButton btn)
 {
 	int btnIndex = static_cast<int>(btn);
+	bool isPressed = mousePressed(btn);
+	
+	// Reset double-click detection at the start
+	m_doubleClickDetected[btnIndex] = false;
 	
 	// Check if this is a potential double-click
-	if (m_currentTime - m_lastClickTime[btnIndex] <= DOUBLE_CLICK_TIME)
+	if (isPressed)
 	{
-		// Check if mouse position is within double-click distance
-		int distanceX = abs(m_mouseCoordinates.x - m_lastClickPosition[btnIndex].x);
-		int distanceY = abs(m_mouseCoordinates.y - m_lastClickPosition[btnIndex].y);
-		
-		if (distanceX <= DOUBLE_CLICK_DISTANCE && distanceY <= DOUBLE_CLICK_DISTANCE)
+		if (m_currentTime - m_lastClickTime[btnIndex] <= DOUBLE_CLICK_TIME)
 		{
-			// This is a double-click
-			m_doubleClickDetected[btnIndex] = true;
+			// Check if mouse position is within double-click distance
+			int distanceX = abs(m_mouseCoordinates.x - m_lastClickPosition[btnIndex].x);
+			int distanceY = abs(m_mouseCoordinates.y - m_lastClickPosition[btnIndex].y);
+			
+			if (distanceX <= DOUBLE_CLICK_DISTANCE && distanceY <= DOUBLE_CLICK_DISTANCE)
+			{
+				// This is a double-click
+				m_doubleClickDetected[btnIndex] = true;
+				m_lastClickTime[btnIndex] = 0;
+			}
 		}
+		else
+		{
+			// Update last click time and position if button is pressed
+			m_lastClickTime[btnIndex] = m_currentTime;
+			m_lastClickPosition[btnIndex] = m_mouseCoordinates;
+		}
+
 	}
-	
-	// Update last click time and position
-	m_lastClickTime[btnIndex] = m_currentTime;
-	m_lastClickPosition[btnIndex] = m_mouseCoordinates;
 }
 
 bool IO::keyPressed(DirectX::Keyboard::Keys key)
@@ -333,10 +328,7 @@ bool IO::mouseUp(MouseButton btn)
 
 bool IO::mouseDoubleClicked(MouseButton btn)
 {
-	IO* io = IO::get();
-	bool detected = io->m_doubleClickDetected[btn];
-	io->m_doubleClickDetected[btn] = false; // Reset after reading
-	return detected;
+	return IO::get()->m_doubleClickDetected[btn];
 }
 
 int IO::scrollWheel()
