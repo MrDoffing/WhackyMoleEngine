@@ -95,7 +95,7 @@ Notification::Notification(float2 position, std::wstring title, std::wstring tex
 	titleFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
-	m_gridPosition = calculateGridPosition(position, title, titleFormat, text, textFormat);
+	m_UIPosition = calculatePosition(position, title, titleFormat, text, textFormat);
 	
 
 
@@ -104,7 +104,7 @@ Notification::Notification(float2 position, std::wstring title, std::wstring tex
 
 	float2 titlePosition = float2(m_gridPosition.getAbsolutePosition().m_left + m_widthPadding * 2.0f + m_iconSize.x, m_gridPosition.getAbsolutePosition().m_top + m_heightPadding + m_titleSize.y / 2.0f);
 	m_title = std::make_shared<Text>(
-		GridPosition(
+		UIPosition(
 			titlePosition,
 			m_titleSize,
 			HorAlign::Left, VerAlign::Center
@@ -121,7 +121,7 @@ Notification::Notification(float2 position, std::wstring title, std::wstring tex
 
 	float2 textPosition = float2(titlePosition.x, titlePosition.y + m_titleSize.y / 2.0f + m_titleTextPadding + m_textSize.y / 2.0f);
 	m_text = std::make_shared<Text>(
-		GridPosition(textPosition, m_textSize, HorAlign::Left, VerAlign::Center),
+		UIPosition(textPosition, m_textSize, HorAlign::Left, VerAlign::Center),
 		textFormat,
 		text
 	);
@@ -130,7 +130,7 @@ Notification::Notification(float2 position, std::wstring title, std::wstring tex
 
 	float2 iconPosition = float2(m_gridPosition.getAbsolutePosition().m_left + m_widthPadding + m_iconSize.x / 2.0f, (m_gridPosition.getAbsolutePosition().m_top + m_gridPosition.getAbsolutePosition().m_bottom) / 2.0f);
 	m_icon = std::make_shared<SVGLoader>(
-		GridPosition(iconPosition, m_iconSize), 
+		UIPosition(iconPosition, m_iconSize),
 		icon
 	);
 

@@ -14,17 +14,17 @@ void UIComponent::createBrush(UINT32 hexColor, float opacity)
 
 void UIComponent::setBrush(UINT32 hexColor, float opacity)
 {
-	this->m_brush.Get()->SetColor(D2D1::ColorF(hexColor, opacity));
+	m_brush.Get()->SetColor(D2D1::ColorF(hexColor, opacity));
 }
 
 void UIComponent::setBrush(Color color)
 {
-	this->m_brush.Get()->SetColor(D2D1::ColorF(color.m_color, color.m_opacity));
+	m_brush.Get()->SetColor(D2D1::ColorF(color.m_color, color.m_opacity));
 }
 
 void UIComponent::createHitBox()
 {
-	Graphics2DFactory::CreateRectangleGeometry(m_gridPosition.getPosition(), m_transformedWidget.ReleaseAndGetAddressOf());
+	Graphics2DFactory::CreateRectangleGeometry(m_UIPosition.getRect(), m_transformedWidget.ReleaseAndGetAddressOf());
 	m_transformedWidget->GetBounds(UITransform::getMatrix(), &m_hitbox);
 }
 
@@ -77,15 +77,15 @@ void UIComponent::onEvent(const Event* e)
 		//this->m_skew = D2D1::Matrix3x2F::Skew(this->m_xAngle, this->m_yAngle, this->m_gridPosition.getAbsolutePosition().m_center);
 
 		// create new hitbox
-		this->createHitBox();
+		createHitBox();
 	}
 	else if (DelegateUIScaleEvent::getEventID() == id)
 	{
 		// Scale all widgets
 		const DelegateUIScaleEvent* v = static_cast<const DelegateUIScaleEvent*>(e);
-		this->m_currentScale = v->percentage;
-		this->scale();
-		this->createHitBox();
+		m_scalePercentage = v->percentage;
+		scale();
+		createHitBox();
 	}
 }
 
@@ -96,8 +96,7 @@ UIComponent::UIComponent() noexcept
 	EventListener::attach<DelegateUIScaleEvent>();
 
 	this->createBrush(0xffffff, 0.5f);
-	this->m_currentScale = 1.0f;
-	this->m_percentage = 1.0f;
+	this->m_scalePercentage = 1.0f;
 }
 
 void UIComponent::setIsRootParent(bool parent)
@@ -135,6 +134,7 @@ bool UIComponent::checkMouseIntersection()
 {
 	if (!isVisible())
 		return false;
+
 	D2D1_RECT_F rect = getLocalRect();
 	float2 relativeMP = UIComponent::getRelativeMousePosition();
 	return relativeMP.x > rect.left
@@ -146,49 +146,17 @@ bool UIComponent::checkMouseIntersection()
 
 D2D1_RECT_F UIComponent::getLocalRect()
 {
-	return m_gridPosition.getPosition();
+	return m_UIPosition.getRect();
 }
 
-// Change gridposition, will continue readjusting with the screen size as long as GRID_X and GRID_Y has been used
-// Otherwise widget would have to be manually be readjusted.
-// NOTE: if you want to animate a widget you can still use GRID_X and GRID_Y together with the matrix functions as they will be applied on top.
+//Update UI position, base before matrixes are applied
 void UIComponent::setUIPosition(UIPosition position)
 {
-	this->m_UIPosition = position;
-	this->createHitBox();
-	this->update();
+	m_UIPosition = position;
+	createHitBox();
+	update();
 
-	onRectChange(m_UIPosition.getPosition());
-}
-
-// Useful if you want to position an object manually, 
-// will no longer automatically readjust with the screen size!
-void UIComponent::setAbsolutePosition(float left, float right, float top, float bottom)
-{
-	this->m_gridPosition.setAboslutePosition(left, right, top, bottom);
-	this->createHitBox();
-	this->update();
-}
-
-// set the aboslute position using x and y coordinates (in pixels),
-// will no longer automatically readjust with the screen size!
-void UIComponent::setAbsolutePosition(float x, float y)
-{
-	this->m_gridPosition.setAboslutePosition(x, y);
-	this->createHitBox();
-	this->update();
-}
-
-void UIComponent::setAbsolutePosition(D2D1_RECT_F position)
-{
-	this->m_gridPosition.setAboslutePosition(position.left, position.right, position.top, position.bottom);
-	this->createHitBox();
-	this->update();
-}
-
-AbsolutePosition UIComponent::getAbsolutePositon()
-{
-	return this->m_gridPosition.getAbsolutePosition();
+	onRectChange(m_UIPosition.getRect());
 }
 
 void UIComponent::render(const D2D1::Matrix3x2F& parent)

@@ -6,6 +6,20 @@ float2 UIPosition::calculateCenter()
 	return float2(m_left + (m_width * 0.5f), m_top + (m_height * 0.5f));
 }
 
+void UIPosition::calculateUIPosition()
+{
+	float2 topLeftCorner = m_position - float2(m_width, m_height) * float2((float)m_horiAlign, (float)m_verAlign) * 0.5f;
+	float2 bottomRightCorner = topLeftCorner + float2(m_width, m_height);
+	m_left = topLeftCorner.x;
+	m_right = bottomRightCorner.x;
+	m_top = topLeftCorner.y;
+	m_bottom = bottomRightCorner.y;
+	m_width = calculateWidth();
+	m_height = calculateHeight();
+	m_center = calculateCenter();
+	m_position = getPosition(m_horiAlign, m_verAlign);
+}
+
 float UIPosition::calculateWidth()
 {
 	float width = m_right - m_left;
@@ -115,6 +129,11 @@ VerAlign UIPosition::getVerticalAlignment()
 	return m_verAlign;
 }
 
+float2 UIPosition::getSize()
+{
+	return float2(m_width, m_height);
+}
+
 float UIPosition::getWidth()
 {
 	return m_width;
@@ -124,5 +143,24 @@ float UIPosition::getHeight()
 {
 	return m_height;
 }
+
+void UIPosition::setPosition(float2 position) {
+	m_position = position;
+	calculateUIPosition();
+}
+
+void UIPosition::setSize(float2 size) {
+	m_width = size.x;
+	m_height = size.y;
+	calculateUIPosition();
+}
+
+
+void UIPosition::setAlignment(HorAlign horAlign, VerAlign verAlign) {
+	m_horiAlign = horAlign;
+	m_verAlign = verAlign;
+	calculateUIPosition();
+}
+
 
 

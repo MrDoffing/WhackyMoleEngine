@@ -7,7 +7,6 @@
 // 
 // This is the class every widget will need to use to be positioned correctly on the screen.
 class UIPosition {
-public:
 private:
 	float m_left;
 	float m_right;
@@ -21,12 +20,13 @@ private:
 	HorAlign m_horiAlign;
 	VerAlign m_verAlign;
 
+	void calculateUIPosition();
 	float calculateWidth();
 	float calculateHeight();
 	float2 calculateCenter();
 
 public:
-	UIPosition(float2 position, float2 size, HorAlign horAlign = HorAlign::Center, VerAlign verAlign = VerAlign::Center);
+	UIPosition(float2 position = float2(0.0f, 0.0f), float2 size = float2(100.0f, 100.0f), HorAlign horAlign = HorAlign::Center, VerAlign verAlign = VerAlign::Center);
 	UIPosition(const D2D1_RECT_F& rect);
 	virtual ~UIPosition() = default;
 
@@ -37,6 +37,7 @@ public:
 	float2 getPosition(HorAlign horAlign, VerAlign verAlign);
 	HorAlign getHorizontalAlignment();
 	VerAlign getVerticalAlignment();
+	float2 getSize();
 	float getWidth();
 	float getHeight();
 
