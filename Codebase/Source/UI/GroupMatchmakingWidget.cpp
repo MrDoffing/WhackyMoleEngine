@@ -192,7 +192,7 @@ void GroupMatchmakingWidget::getFriends()
 
 		for (size_t iFriend = 0; iFriend < friendCount; iFriend++)
 		{
-			const CSteamID steamIdForFriend = SteamFriends()->GetFriendByIndex(iFriend, friendFlags);
+			const CSteamID steamIdForFriend = SteamFriends()->GetFriendByIndex((int)iFriend, friendFlags);
 			std::shared_ptr<FriendInfo> friendInfo = std::make_shared<FriendInfo>(steamIdForFriend);
 			m_friends.push_back(friendInfo);
 		}

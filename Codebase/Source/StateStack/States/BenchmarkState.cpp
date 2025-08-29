@@ -36,8 +36,8 @@ void BenchmarkState::drawLoadingScreen()
 	float y = (float)Graphics::getInstance()->getClientSize().y;
 	x = y * 16.0f / 9.0f;
 	float xLeft = (float(Graphics::getInstance()->getClientSize().x) - x) * 0.5f;
-	m_blackImage->setAbsolutePosition(0.0f, x, 0.0f, y);
-	m_waitingImage->setAbsolutePosition(xLeft, xLeft + x, 0.0f, y);
+	m_blackImage->setUIPosition(UIPosition(0.0f, x, 0.0f, y));
+	m_waitingImage->setUIPosition(UIPosition(xLeft, xLeft + x, 0.0f, y));
 	m_blackImage->render();
 	m_waitingImage->render();
 

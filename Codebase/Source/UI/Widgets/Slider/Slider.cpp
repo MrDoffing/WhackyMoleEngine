@@ -46,12 +46,12 @@ void Slider::updateSliderText()
 {
 	this->m_currentText->setText(std::to_wstring((UINT)m_sliderValue));
 
-	this->m_currentText->setAbsolutePosition(
+	this->m_currentText->setUIPosition(UIPosition(
 		this->m_filledBox.rect.right - (this->m_sliderWidth * 0.15f),
 		this->m_filledBox.rect.right + (this->m_sliderWidth * 0.15f),
 		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.15f),
 		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.05f)
-	);
+	));
 }
 
 // For updating the position of the button

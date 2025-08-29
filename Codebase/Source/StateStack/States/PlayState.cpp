@@ -1082,37 +1082,6 @@ void PlayState::update(double dt)
 	}
 }
 
-void PlayState::createNewEntry(int i, std::wstring stats, bool header)
-{
-	if (header)
-	{
-		std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(L"Blogger Sans", 24.0f);
-		format->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-		format->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-		GRID_Y row = static_cast<GRID_Y>(3 + i * 2);
-
-		TeamEntry newEntry;
-		newEntry.text = std::make_unique<Text>(UIPosition(GRID_X::X2, row, 200.0f, 48.0f, GRID_POSITION_TYPE::TOP_LEFT), format, stats);
-		newEntry.background = std::make_shared<PlainSquare>(UIPosition(GRID_X::X1, row, 220.0f, 48.0f, GRID_POSITION_TYPE::TOP_LEFT));
-		newEntry.background->setOpacity(0.6f);
-		m_scoreBoard.push_back(newEntry);
-	}
-	else
-	{
-		std::shared_ptr<TextFormat> format = std::make_shared<TextFormat>(L"Blogger Sans", 16.0f);
-		format->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-		format->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-		GRID_Y row = static_cast<GRID_Y>(3 + i * 2);
-
-		TeamEntry newEntry;
-		newEntry.text = std::make_unique<Text>(UIPosition(GRID_X::X2, row, 200.0f, 48.0f, GRID_POSITION_TYPE::TOP_LEFT), format, stats);
-		newEntry.background = std::make_shared<PlainSquare>(UIPosition(GRID_X::X1, row, 220.0f, 48.0f, GRID_POSITION_TYPE::TOP_LEFT));
-		newEntry.background->setOpacity(0.3f);
-		newEntry.background->setOutlineRender(false);
-		m_scoreBoard.push_back(newEntry);
-	}
-}
-
 void PlayState::draw()
 {
 	if (m_sceneManager.isLoaded() && !m_inLoadingScreen)

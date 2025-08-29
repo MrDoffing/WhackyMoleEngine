@@ -153,11 +153,12 @@ void Healthbar::update()
 		m_healthBar.left + (m_barWidth * m_currentPercentage),
 		m_healthBar.bottom);
 
-	m_healthText.setAbsolutePosition(
+	m_healthText.setUIPosition(UIPosition(
 		m_healthBar.left,
 		m_healthBar.right - m_offset,
 		m_healthBar.top,
-		m_healthBar.bottom);
+		m_healthBar.bottom
+	));
 
 	m_topBar = D2D1::RectF(
 		m_healthBar.left,

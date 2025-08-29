@@ -157,33 +157,34 @@ void DropDownSelection::update()
 {
 	this->m_UIPosition.getPosition();
 	this->m_selectedDropDownOption->setAbsolutePosition(
-		this->m_UIPosition.getAbsolutePosition().m_left,
-		this->m_UIPosition.getAbsolutePosition().m_right,
-		this->m_UIPosition.getAbsolutePosition().m_top,
-		this->m_UIPosition.getAbsolutePosition().m_bottom);
+		this->m_UIPosition.getLeftEdge(),
+		this->m_UIPosition.getRightEdge(),
+		this->m_UIPosition.getTopEdge(),
+		this->m_UIPosition.getBottomEdge());
 
-	this->m_optionWidth = this->m_selectedDropDownOption->getPosition().m_bottom - this->m_selectedDropDownOption->getPosition().m_top;
+	this->m_optionWidth = this->m_selectedDropDownOption->getPosition().getBottomEdge() - this->m_selectedDropDownOption->getPosition().getTopEdge();
 
 	m_dropDownOptions[0]->setAbsolutePosition(
-		this->m_UIPosition.getAbsolutePosition().m_left,
-		this->m_UIPosition.getAbsolutePosition().m_right,
-		this->m_UIPosition.getAbsolutePosition().m_bottom,
-		this->m_UIPosition.getAbsolutePosition().m_bottom + this->m_optionWidth);
+		this->m_UIPosition.getLeftEdge(),
+		this->m_UIPosition.getRightEdge(),
+		this->m_UIPosition.getBottomEdge(),
+		this->m_UIPosition.getBottomEdge() + this->m_optionWidth);
 
 	for (unsigned int i = 1; i < m_dropDownOptions.size(); i++)
 	{
 		m_dropDownOptions[i]->setAbsolutePosition(
-			m_dropDownOptions[i - 1]->getPosition().m_left,
-			m_dropDownOptions[i - 1]->getPosition().m_right,
-			m_dropDownOptions[i - 1]->getPosition().m_bottom,
-			m_dropDownOptions[i - 1]->getPosition().m_bottom + this->m_optionWidth);
+			m_dropDownOptions[i - 1]->getPosition().getLeftEdge(),
+			m_dropDownOptions[i - 1]->getPosition().getRightEdge(),
+			m_dropDownOptions[i - 1]->getPosition().getBottomEdge(),
+			m_dropDownOptions[i - 1]->getPosition().getBottomEdge() + this->m_optionWidth);
 	}
 
-	this->m_text->setAbsolutePosition(
-		this->m_UIPosition.getAbsolutePosition().m_left - this->m_currentTextDistance,
-		this->m_UIPosition.getAbsolutePosition().m_left - (10.0f * this->m_UIscale),
-		this->m_UIPosition.getAbsolutePosition().m_top,
-		this->m_UIPosition.getAbsolutePosition().m_bottom);
+	this->m_text->setUIPosition(UIPosition(
+		this->m_UIPosition.getLeftEdge() - this->m_currentTextDistance,
+		this->m_UIPosition.getLeftEdge() - (10.0f * this->m_UIscale),
+		this->m_UIPosition.getTopEdge(),
+		this->m_UIPosition.getBottomEdge()
+	));
 }
 
 void DropDownSelection::draw(const D2D1::Matrix3x2F& transform)
@@ -196,8 +197,8 @@ void DropDownSelection::draw(const D2D1::Matrix3x2F& transform)
 		this->setBrush(m_separatorColor.m_color, m_separatorColor.m_opacity);
 		Graphics2D::SetTransform(transform);
 		Graphics2D::DrawLine(
-			D2D1::Point2F(m_selectedDropDownOption->getPosition().m_left, m_selectedDropDownOption->getPosition().m_bottom),
-			D2D1::Point2F(m_selectedDropDownOption->getPosition().m_right, m_selectedDropDownOption->getPosition().m_bottom),
+			D2D1::Point2F(m_selectedDropDownOption->getPosition().getLeftEdge(), m_selectedDropDownOption->getPosition().getBottomEdge()),
+			D2D1::Point2F(m_selectedDropDownOption->getPosition().getRightEdge(), m_selectedDropDownOption->getPosition().getBottomEdge()),
 			m_brush.Get(),
 			5.0f * this->m_UIscale
 		);
@@ -206,8 +207,8 @@ void DropDownSelection::draw(const D2D1::Matrix3x2F& transform)
 			m_dropDownOptions[i]->render(transform);
 			Graphics2D::SetTransform(transform);
 			Graphics2D::DrawLine(
-				D2D1::Point2F(m_dropDownOptions[i]->getPosition().m_left, m_dropDownOptions[i]->getPosition().m_bottom),
-				D2D1::Point2F(m_dropDownOptions[i]->getPosition().m_right, m_dropDownOptions[i]->getPosition().m_bottom),
+				D2D1::Point2F(m_dropDownOptions[i]->getPosition().getLeftEdge(), m_dropDownOptions[i]->getPosition().getBottomEdge()),
+				D2D1::Point2F(m_dropDownOptions[i]->getPosition().getRightEdge(), m_dropDownOptions[i]->getPosition().getBottomEdge()),
 				m_brush.Get(),
 				2.5f * this->m_UIscale
 			);

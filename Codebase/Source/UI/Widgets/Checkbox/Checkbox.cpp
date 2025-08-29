@@ -196,12 +196,12 @@ void Checkbox::update()
 	this->m_checkBoxPosition = D2D1::RoundedRect(this->m_UIPosition.getRect(), this->m_roundness * this->m_UIscale, this->m_roundness * this->m_UIscale);
 
 	// Update the text
-	this->m_text->setAbsolutePosition(
+	this->m_text->setUIPosition(UIPosition(
 		m_checkBoxPosition.rect.left - this->m_currentTextDistance,
 		m_checkBoxPosition.rect.left - (10.0f * this->m_UIscale),
 		m_checkBoxPosition.rect.top,
 		m_checkBoxPosition.rect.bottom
-	);
+	));
 
 	// Recreate the new check object as they are both position based
 	this->createCheckObject();

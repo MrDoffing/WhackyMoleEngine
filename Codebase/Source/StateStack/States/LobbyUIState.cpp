@@ -1480,7 +1480,7 @@ void LobbyUIState::update(double dt)
 		float y = (float)Graphics::getInstance()->getClientSize().y;
 		x = y * 16.0f / 9.0f;
 		float xLeft = (float(Graphics::getInstance()->getClientSize().x) - x) * 0.5f;
-		m_loadingImage->setAbsolutePosition(xLeft, xLeft + x, 0.0f, y);
+		m_loadingImage->setUIPosition(UIPosition(xLeft, xLeft + x, 0.0f, y));
 		// handle countdown sound and visibility
 		if (m_countdownTimer <= 1.f && preCountdownValue > 1.f) {
 			m_countDownEndSound.play();
@@ -1600,7 +1600,7 @@ void LobbyUIState::drawUI()
 	{
 		float x = (float)Graphics::getInstance()->getClientSize().x;
 		float y = (float)Graphics::getInstance()->getClientSize().y;
-		m_blackImage->setAbsolutePosition(0.0f, x, 0.0f, y);
+		m_blackImage->setUIPosition(UIPosition(0.0f, x, 0.0f, y));
 		float normCountdown = Clamp<float>(1.f - m_countdownTimer / m_countdownDuration, 0, 1);
 		float alpha = Clamp<float>(Map(normCountdown, 0, 1, -2, 1), 0, 1);
 		m_blackImage->setOpacity(alpha);

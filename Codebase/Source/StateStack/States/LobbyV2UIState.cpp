@@ -73,12 +73,11 @@ void PlayerUI::setHost(bool isHost)
 	if (isHost) {
 		hostSymbol->setVisibility(true);
 		const float offset = 15.0f;
-		AbsolutePosition hostAbsPos = hostSymbol->getAbsolutePositon();
-		D2D1_RECT_F nameRect = D2D1::RectF(nameStartRect.left + hostAbsPos.m_width + offset, nameStartRect.top, nameStartRect.right - hostAbsPos.m_width - offset, nameStartRect.bottom);
-		nameText->setAbsolutePosition(nameRect);
+		D2D1_RECT_F nameRect = D2D1::RectF(nameStartRect.left + hostSymbol->getPosition().getWidth() + offset, nameStartRect.top, nameStartRect.right - hostSymbol->getPosition().getWidth() - offset, nameStartRect.bottom);
+		nameText->setUIPosition(nameRect);
 	} else {
 		hostSymbol->setVisibility(false);
-		nameText->setAbsolutePosition(nameStartRect);
+		nameText->setUIPosition(nameStartRect);
 	}
 }
 
@@ -423,7 +422,7 @@ void LobbyV2UIState::setupLobbyStateUI()
 		(playerCapacity + teamCapacity) / cellColumnCount :
 		playerCapacity / cellColumnCount;
 	const float2 cellSize(500, 50);
-	const float2 bodySize = cellSize * float2(cellColumnCount, cellRowCount) + float2(outlineSize) * float2(cellColumnCount + 1, cellRowCount + 1);
+	const float2 bodySize = cellSize * float2(cellColumnCount, (float)cellRowCount) + float2(outlineSize) * float2(cellColumnCount + 1, (float)cellRowCount + 1);
 	const UIRect bodyRect = D2D1::RectF(-bodySize.x / 2, 0.f, bodySize.x / 2, bodySize.y);
 
 	for (size_t i = 0; i < m_playerUIs.size(); i++)
@@ -1232,11 +1231,11 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 	m_UIRoot = std::make_shared<UIGroup>();
 
 	// Back Button
-	m_backButton = std::make_shared<Button>(UIPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), UITextFormats::GetFormat(UITextFormats::Button), Localization::getInstance().getWString(L"ui.common.back"), 10.0f);
+	m_backButton = std::make_shared<Button>(UIPosition(float2(50.0f, screenSize.y - 50.0f), float2(150.0f, 50.0f), HorAlign::Left, VerAlign::Bottom), UITextFormats::GetFormat(UITextFormats::Button), Localization::getInstance().getWString(L"ui.common.back"), 10.0f);
 	m_UIRoot->addChild(m_backButton);
 
 	// Settings Button
-	m_settingsButton = std::make_shared<Button>(UIPosition(GRID_X::X10, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), UITextFormats::GetFormat(UITextFormats::Button), Localization::getInstance().getWString(L"ui.common.settings"), 10.0f);
+	m_settingsButton = std::make_shared<Button>(UIPosition(float2(screenSize.x - 50.0f, screenSize.y - 50.0f), float2(150.0f, 50.0f), HorAlign::Right, VerAlign::Bottom), UITextFormats::GetFormat(UITextFormats::Button), Localization::getInstance().getWString(L"ui.common.settings"), 10.0f);
 	m_UIRoot->addChild(m_settingsButton);
 
 	//Exit-pop-up
