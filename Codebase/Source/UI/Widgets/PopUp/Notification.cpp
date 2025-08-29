@@ -16,11 +16,19 @@ void Notification::updatePosition()
 
 	if (m_icon != nullptr)
 	{
-		float2 iconPosition = float2(m_UIPosition.getLeftEdge() + m_widthPadding + m_iconSize.x / 2.0f, (m_UIPosition.getTopEdge() + m_UIPosition.getBottomEdge()) / 2.0f);
-		m_icon->setUIPosition(UIPosition(iconPosition, m_iconSize, HorAlign::Left, VerAlign::Center));
+		float2 iconPosition = float2(m_background->getPosition().getLeftEdge() + 100.0f, m_background->getPosition().getTopEdge());
+		iconPosition.y = iconPosition.y + m_colorStrip->getPosition().getHeight() + ((m_background->getPosition().getHeight() - m_colorStrip->getPosition().getHeight()) * 0.5f);
+
+		//The triangle and circle have different sizes
+		if(m_notificationType = NotificationType::Warning){
+			m_icon->setUIPosition(UIPosition(iconPosition, m_iconTriangleSize, HorAlign::Center, VerAlign::Center));
+		}
+		else {
+			m_icon->setUIPosition(UIPosition(iconPosition, m_iconCircleSize, HorAlign::Center, VerAlign::Center));
+		}
 	}
 
-	float2 titlePosition = float2(m_UIPosition.getLeftEdge() + m_widthPadding * 2.0f + m_iconSize.x, m_UIPosition.getTopEdge() + m_heightPadding + m_titleSize.y / 2.0f);
+	float2 titlePosition = float2(m_UIPosition.getLeftEdge() + m_widthPadding * 2.0f + m_iconCircleSize.x, m_UIPosition.getTopEdge() + m_heightPadding + m_titleSize.y / 2.0f);
 	m_title->setUIPosition(UIPosition(titlePosition, m_titleSize, HorAlign::Left, VerAlign::Center));
 
 	float2 textPosition = float2(titlePosition.x, titlePosition.y + m_titleSize.y / 2.0f + m_titleTextPadding + m_textSize.y / 2.0f);
@@ -56,7 +64,7 @@ UIPosition Notification::calculatePosition(float2 position, std::wstring title, 
 		textSize.x = m_maxTextWidth;
 	}
 
-	float width = max(titleSize.x, textSize.x) + m_iconSize.x + m_widthPadding * 3.0f;
+	float width = max(titleSize.x, textSize.x) + m_iconCircleSize.x + m_widthPadding * 3.0f;
 	float height = titleSize.y + textSize.y + m_heightPadding * 2.0f + m_titleTextPadding;
 
 	UIPosition UIposition = UIPosition(position, float2(width, height), HorAlign::Left, VerAlign::Top);
@@ -74,14 +82,32 @@ Notification::Notification(float2 position, std::wstring title, std::wstring tex
 	titleFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
-	m_UIPosition = calculatePosition(position, title, titleFormat, text, textFormat);
-	
+	if (icon == L"Info_icon.svg") {
+		m_notificationType = NotificationType::Information;
+		m_colorStripColor = UIPalette::Notification::Infomation;
+	}
+	else if (icon == L"Warning_icon.svg") {
+		m_notificationType = NotificationType::Warning;
+		m_colorStripColor = UIPalette::Notification::Warning;
+	}
+	else {
+		m_notificationType = NotificationType::Error;
+		m_colorStripColor = UIPalette::Notification::Error;
+	}
 
+	m_UIPosition = calculatePosition(position, title, titleFormat, text, textFormat);
+
+
+	m_background = std::make_shared<UIRectangle>(UIPosition(position, m_notificationSize, HorAlign::Left, VerAlign::Top));
+	m_background->setSolidFillColor(m_backgroundColor);
+
+	m_colorStrip = std::make_shared<UIRectangle>(UIPosition(position, m_titleBackgroundSize, HorAlign::Left, VerAlign::Top));
+	m_colorStrip->setSolidFillColor(m_colorStripColor);
 
 	m_titleSize = measureText(title, titleFormat->getFontName(), titleFormat->getFontSize(), m_maxTextWidth);
 	m_titleSize.x = m_maxTextWidth;
 
-	float2 titlePosition = float2(m_UIPosition.getPosition().x + m_widthPadding * 2.0f + m_iconSize.x, m_UIPosition.getPosition().y + m_heightPadding + m_titleSize.y / 2.0f);
+	float2 titlePosition = float2(m_UIPosition.getPosition().x + m_widthPadding * 2.0f + m_iconCircleSize.x, m_UIPosition.getPosition().y + m_heightPadding + m_titleSize.y / 2.0f);
 	m_title = std::make_shared<Text>(
 		UIPosition(
 			titlePosition,
@@ -107,26 +133,20 @@ Notification::Notification(float2 position, std::wstring title, std::wstring tex
 	
 
 
-	float2 iconPosition = float2(m_UIPosition.getLeftEdge() + m_widthPadding + m_iconSize.x / 2.0f, (m_UIPosition.getTopEdge() + m_UIPosition.getBottomEdge()) / 2.0f);
+	float2 iconPosition = float2(m_UIPosition.getLeftEdge() + m_widthPadding + m_iconCircleSize.x / 2.0f, (m_UIPosition.getTopEdge() + m_UIPosition.getBottomEdge()) / 2.0f);
 	m_icon = std::make_shared<SVGLoader>(
-		UIPosition(iconPosition, m_iconSize),
+		UIPosition(iconPosition, m_iconCircleSize),
 		icon
 	);
-
-
-
-	m_background = std::make_shared<UIRectangle>(m_UIPosition);
-	m_background->setSolidFillColor(m_backgroundColor);
-
-
 
 	m_UIRoot = std::make_shared<UIGroup>();
 	UINode::addChild(m_UIRoot);
 	m_UIRoot->addChild(m_background);
+	m_background->addChild(m_colorStrip);
+	m_colorStrip->addChild(m_title);
 	if (m_icon != nullptr)
-		m_UIRoot->addChild(m_icon);
-	m_UIRoot->addChild(m_title);
-	m_UIRoot->addChild(m_text);
+		m_background->addChild(m_icon);
+	m_background->addChild(m_text);
 
 	setTimeVisiable(secondsVisiable);
 }
@@ -154,7 +174,9 @@ void Notification::setTitle(std::wstring title)
 void Notification::setOpacity(float alpha)
 {
 	m_backgroundColor.m_opacity = alpha - 0.2f;
+	m_colorStripColor.m_opacity = alpha - 0.2f;
 	m_background->setSolidFillColor(m_backgroundColor);
+	m_colorStrip->setSolidFillColor(m_colorStripColor);
 	m_title->setOpacity(alpha);
 	m_text->setOpacity(alpha);
 	if (m_icon != nullptr)
