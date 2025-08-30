@@ -271,7 +271,7 @@ void MineralShard::_update(double dt)
 			}
 
 			// Handle claim logic
-			{
+			if (m_claimableTimer >= m_claimableDelay) {
 				const auto& playerStates = *getScene()->getGameObjects<PlayerState>();
 				for (std::shared_ptr<PlayerState> playerState : playerStates)
 				{
@@ -282,6 +282,8 @@ void MineralShard::_update(double dt)
 					}
 				}
 			}
+			else
+				m_claimableTimer += dt;
 		}
 	}
 	else { // is client
@@ -404,6 +406,11 @@ bool MineralShard::isTargetForBug() const
 void MineralShard::markAsBugTarget(bool state)
 {
 	m_bugTarget = state;
+}
+
+void MineralShard::setClaimableDelay(double delay)
+{
+	m_claimableDelay = delay;
 }
 
 
