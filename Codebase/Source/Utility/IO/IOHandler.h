@@ -2,6 +2,9 @@
 
 class IO
 {
+public:
+	enum MouseButton { LEFT, MIDDLE, RIGHT, BUTTON1, BUTTON2, MouseButtonCount };
+
 private:
 	static IO m_this;
 
@@ -26,8 +29,17 @@ private:
 
 	bool m_showMouse = false;
 
+	// Double-click tracking
+	static constexpr double DOUBLE_CLICK_TIME = 0.5;
+	static constexpr int DOUBLE_CLICK_DISTANCE = 5;
+	double m_lastClickTime[MouseButtonCount] = { 0.0, 0.0, 0.0, 0.0, 0.0 };
+	DirectX::XMINT2 m_lastClickPosition[MouseButtonCount];
+	bool m_doubleClickDetected[MouseButtonCount] = { false, false, false, false, false };
+	double m_currentTime = 0.0;
+
 	void enableImguiInput();
 	void disableImguiInput();
+	void handleClickDetection(MouseButton btn);
 
 	static bool imguiBlockMouse();
 	static bool imguiBlockKeyboard();
@@ -35,8 +47,6 @@ private:
 	IO();
 
 public:
-	enum MouseButton { LEFT, MIDDLE, RIGHT, BUTTON1, BUTTON2 };
-
 	static IO* get();
 
 	bool handleWindowEvent(UINT message, WPARAM wParam, LPARAM lParam);
@@ -66,6 +76,9 @@ public:
 	static bool mouseDown(MouseButton btn);
 	// Returns true continously while button is not pressed
 	static bool mouseUp(MouseButton btn);
+
+	// Returns true once when button is double-clicked
+	static bool mouseDoubleClicked(MouseButton btn);
 
 	static int scrollWheel();
 	static int scrollWheelDelta();
