@@ -13,7 +13,7 @@ void TextFormat::createFormat()
 		this->m_fontWeight,
 		this->m_fontStyle,
 		this->m_fontStrech,
-		this->m_currentSize,
+		this->m_size,
 		L"en-us",
 		&m_textFormat
 	);
@@ -30,7 +30,6 @@ void TextFormat::createFormat()
 TextFormat::TextFormat(std::wstring fontName, float size) noexcept
 {
 	this->m_size = size;
-	this->m_currentSize = this->m_size;
 	this->m_fontName = fontName;
 	this->m_fontStyle = DWRITE_FONT_STYLE_NORMAL;
 	this->m_fontWeight = DWRITE_FONT_WEIGHT_REGULAR;
@@ -71,7 +70,6 @@ void TextFormat::setFontStrech(DWRITE_FONT_STRETCH strech)
 void TextFormat::setFontSize(float size)
 {
 	m_size = size;
-	this->m_currentSize = m_size;
 	createFormat();
 }
 
@@ -83,12 +81,6 @@ std::wstring TextFormat::getFontName() const
 float TextFormat::getFontSize() const
 {
 	return m_size;
-}
-
-void TextFormat::scaleFont(float percentage)
-{
-	this->m_currentSize = m_size * percentage;
-	createFormat();
 }
 
 // Every time one of the change functions are used the object has to be recreated.

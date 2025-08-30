@@ -6,7 +6,7 @@
 
 void Notification::refreshUI()
 {
-	m_localScale = 1.0f;
+	m_localScale = 0.5f;
 	float scale = m_localScale * m_globalScale;
 
 	//The backgrounds

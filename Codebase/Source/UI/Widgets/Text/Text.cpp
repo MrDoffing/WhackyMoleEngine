@@ -103,7 +103,6 @@ std::wstring clipTextHeight(const std::wstring& text, const std::wstring& fontNa
 	return finalText;
 }
 
-
 // Truncates the text to fit within a specified pixel width, adding "..." at the end if it exceeds the width.
 // The added "..." is still within the pixel width limit.
 std::wstring truncateTextWidth(const std::wstring& text, const std::wstring& fontName, float fontSize, float maxPixelWidth)
@@ -147,8 +146,6 @@ std::wstring truncateTextWidth(const std::wstring& text, const std::wstring& fon
 
 	return finalText;
 }
-
-
 
 Text::Text(UIPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text) noexcept
 {
@@ -237,11 +234,9 @@ std::wstring Text::getText() const
 	return m_text;
 }
 
-// For now we currently do not have scalable UI,
-// This will be fixed at a later stage and will happen in this function.
 void Text::refreshUI()
 {
-	//this->m_position = this->m_UIPosition.getRect();
+	
 }
 
 // The render works by first setting the color and opacity.
@@ -254,7 +249,7 @@ void Text::draw(const D2D1::Matrix3x2F& transform)
 		this->m_displayText.c_str(),
 		(UINT32)m_displayText.length(),
 		this->m_format.Get(),
-		this->m_position,
+		m_UIPosition.getRect(),
 		this->m_textBrush.getBrush()
 	);
 
