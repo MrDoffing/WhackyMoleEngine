@@ -16,13 +16,14 @@ private:
 	const float m_heightPadding = 10.0f;
 	const float m_widthPadding = 10.0f;
 	const float m_titleTextPadding = 5.0f;
-
 	const float m_padding = 25.0f;
+
 	const float2 m_notificationSize = float2(400.0f, 250.0f);
 	const float2 m_titleBackgroundSize = float2(m_notificationSize.x, 50.0f);
 	const float2 m_iconCircleSize = float2(150.0f, 150.0f);
 	const float2 m_iconTriangleSize = float2(175.0f, 155.0f);
 	const float2 m_iconPadding = float2(m_notificationSize.y - m_titleBackgroundSize.y, m_notificationSize.y - m_titleBackgroundSize.y);
+	const float m_fontSize = 32.0f;
 
 	// UI components
 	std::shared_ptr<UIGroup> m_UIRoot;

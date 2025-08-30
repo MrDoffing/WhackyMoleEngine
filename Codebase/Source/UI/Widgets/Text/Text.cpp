@@ -207,6 +207,7 @@ void Text::setFormat(std::shared_ptr<TextFormat> textFormat)
 void Text::setFontSize(float size)
 {
 	this->m_textFormat->setFontSize(size);
+	this->m_format = this->m_textFormat->GetFormat();
 }
 
 void Text::setLineBreakFormat(LineBreakFormat format)
@@ -240,7 +241,7 @@ std::wstring Text::getText() const
 // This will be fixed at a later stage and will happen in this function.
 void Text::refreshUI()
 {
-	this->m_position = this->m_UIPosition.getRect();
+	//this->m_position = this->m_UIPosition.getRect();
 }
 
 // The render works by first setting the color and opacity.

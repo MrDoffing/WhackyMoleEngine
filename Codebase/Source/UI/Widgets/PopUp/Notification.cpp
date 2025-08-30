@@ -6,7 +6,7 @@
 
 void Notification::refreshUI()
 {
-	m_localScale = 2.0f;
+	m_localScale = 1.0f;
 	float scale = m_localScale * m_globalScale;
 
 	//The backgrounds
@@ -30,12 +30,12 @@ void Notification::refreshUI()
 	float2 titlePosition = m_UIPosition.getPosition() + float2(m_iconPadding.x * scale, 0.0f);
 	float2 titleSize = m_colorStrip->getUIPosition().getSize() - float2(m_iconPadding.x * scale, 0.0f);
 	m_title->setUIPosition(UIPosition(titlePosition, titleSize, HorAlign::Left, VerAlign::Top));
-	m_title->setFontSize(m_title->getFontSize() * scale);
+	//m_title->setFontSize(m_fontSize * scale);
 
 	float2 textPosition = m_UIPosition.getPosition() + float2(m_iconPadding.x * scale, m_colorStrip->getUIPosition().getHeight());
 	float2 textSize = m_background->getUIPosition().getSize() - float2(m_iconPadding.x * scale, m_colorStrip->getUIPosition().getHeight());
 	m_text->setUIPosition(UIPosition(textPosition, textSize, HorAlign::Left, VerAlign::Top));
-	m_text->setFontSize(m_text->getFontSize() * scale);
+	//m_text->setFontSize(m_fontSize * scale);
 }
 
 void Notification::updateTimeVisiable(double dt)

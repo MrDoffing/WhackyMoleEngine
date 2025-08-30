@@ -73,15 +73,21 @@ std::wstring SVGLoader::getSVGFilePath(std::wstring svgFile)
 
 void SVGLoader::refreshUI()
 {
-
 }
 
 void SVGLoader::draw(const D2D1::Matrix3x2F& transform)
 {
 	if (m_opacity == 0)
 		return;
-	if (this->m_svgDocument)
+	if (m_svgDocument)
 	{
+		float2 currentSize = float2(m_svgDocument->GetViewportSize().height, m_svgDocument->GetViewportSize().width);
+		float2 newSize = float2(m_UIPosition.getHeight(), m_UIPosition.getWidth());
+		if (newSize != currentSize) {
+			//Size has changed, refreash the svg.
+			load(m_file);
+		}
+
 		// Svg doesn't use Rect when rendering.
 		// Manually offset transform to compensate.
 		Graphics2D::SetTransform(D2D1::Matrix3x2F::Translation(this->m_UIPosition.getLeftEdge(), this->m_UIPosition.getTopEdge()) * transform);
@@ -138,6 +144,7 @@ std::wstring SVGLoader::getFile()
 
 SVGLoader::SVGLoader(UIPosition position, std::wstring imageFile) noexcept
 {
-	this->m_UIPosition = position;
+	setUIPosition(position);
+	//this->m_UIPosition = position;
 	load(imageFile);
 }
