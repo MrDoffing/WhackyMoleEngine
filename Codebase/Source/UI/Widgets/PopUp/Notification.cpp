@@ -6,7 +6,7 @@
 
 void Notification::refreshUI()
 {
-	m_localScale = 0.5f;
+	m_localScale = 1.0f;
 	float scale = m_localScale * m_globalScale;
 
 	//The backgrounds
@@ -20,9 +20,11 @@ void Notification::refreshUI()
 		//The triangle and circle have different sizes
 		if (m_notificationType = NotificationType::Warning) {
 			m_icon->setUIPosition(UIPosition(iconPosition, m_iconTriangleSize * scale, HorAlign::Center, VerAlign::Center));
+			m_icon->refreshUI();
 		}
 		else {
 			m_icon->setUIPosition(UIPosition(iconPosition, m_iconCircleSize * scale, HorAlign::Center, VerAlign::Center));
+			m_icon->refreshUI();
 		}
 	}
 
@@ -37,6 +39,7 @@ void Notification::refreshUI()
 	float2 textSize = m_background->getUIPosition().getSize() - float2(m_iconPadding.x * scale, m_colorStrip->getUIPosition().getHeight());
 	m_text->setUIPosition(UIPosition(textPosition, textSize, HorAlign::Left, VerAlign::Top));
 	m_text->setFontSize(m_fontSize * scale);
+	m_text->refreshUI();
 }
 
 void Notification::updateTimeVisiable(double dt)

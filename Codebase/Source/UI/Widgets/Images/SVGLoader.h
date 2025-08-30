@@ -27,7 +27,6 @@ public:
 	virtual ~SVGLoader() = default;
 	void refreshUI() override;
 	void setOpacity(float alpha);
-
 	void load(std::wstring imageFile);
 
 	std::wstring getFile();

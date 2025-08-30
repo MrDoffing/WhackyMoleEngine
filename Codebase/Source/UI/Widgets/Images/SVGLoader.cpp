@@ -74,7 +74,6 @@ void SVGLoader::draw(const D2D1::Matrix3x2F& transform)
 		return;
 	if (m_svgDocument)
 	{
-		//load(m_file);
 		// Svg doesn't use Rect when rendering.
 		// Manually offset transform to compensate.
 		Graphics2D::SetTransform(D2D1::Matrix3x2F::Translation(this->m_UIPosition.getLeftEdge(), this->m_UIPosition.getTopEdge()) * transform);
@@ -98,7 +97,6 @@ void SVGLoader::setOpacity(float alpha)
 void SVGLoader::load(std::wstring imageFile)
 {
 	std::wstring filePath = getSVGFilePath(imageFile);
-	
 	if (m_svgDocument)
 	{
 		float2 currentSize = float2(m_svgDocument->GetViewportSize().height, m_svgDocument->GetViewportSize().width);
@@ -116,9 +114,15 @@ void SVGLoader::load(std::wstring imageFile)
 		{
 			this->m_svgDocument->GetRoot(this->m_SvgRoot.GetAddressOf());
 			this->m_file = imageFile;
+			if (m_SvgRoot) {
+				this->m_SvgRoot->SetAttributeValue(L"fill-opacity", m_opacity);
+				this->m_SvgRoot->SetAttributeValue(L"stroke-opacity", m_opacity);
+				this->m_SvgRoot->SetAttributeValue(L"opacity", m_opacity);
+			}
 		}
 	}
 }
+
 
 std::wstring SVGLoader::getFile()
 {

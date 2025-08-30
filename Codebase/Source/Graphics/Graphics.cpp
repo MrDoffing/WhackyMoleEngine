@@ -99,6 +99,7 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 
 	// create resources for 2D rendering
 	createIWICImagingFactory();
+
 	if (!FAILED(createDirect2DContext()))
 	{
 		create2DRenderTarget(m_swapChain.Get());
@@ -4703,10 +4704,11 @@ HRESULT Graphics::createDirectWriteContext()
 
 HRESULT Graphics::createIWICImagingFactory()
 {
+	CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
 	HRESULT hr = CoCreateInstance(CLSID_WICImagingFactory, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(m_WICImagingFactory.ReleaseAndGetAddressOf()));
 	if (FAILED(hr))
 	{
-		ErrorLogger::logError("(SVGLoader::createBitMapFactory) Failed creating the bitMapFactory!", hr);
+		ErrorLogger::logError("(Graphics::createIWICImagingFactory) Failed creating the createIWICImagingFactory!", hr);
 	}
 	return hr;
 }
