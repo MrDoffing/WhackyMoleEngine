@@ -53,7 +53,6 @@ private:
 	//std::unique_ptr<Button> m_feedbackButton;
 
 	std::unique_ptr<ConfirmationPopup> m_feedbackPopup;
-	std::unique_ptr<ConfirmationPopup> m_tutorialPopup;
 
 	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 

@@ -308,6 +308,7 @@
         "kill_bots" : "Eliminate an opponent"
       },
       "play_tutorial": "Play the tutorial",
+      "press_to_start" : "Press anywhere to continue",
       "task": {
         "deposit_minerals": "Deposit minerals",
         "mine_minerals": "Mine minerals",

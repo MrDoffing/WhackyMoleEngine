@@ -274,10 +274,6 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_feedbackPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.start.feedback_prompt"), float2(500.f, 200.f));
 	m_feedbackPopup->setVisibility(false);
 
-	m_tutorialPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.start.tutorial_prompt"), float2(500.f, 200.f));
-
-
-
 	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(GridPosition());
 	m_groupMatchmakingWidget->setTranslation(screenSize.x - 150.0f, screenSize.y - 50.f);
 	m_groupMatchmakingWidget->setIsRootParent();
@@ -316,6 +312,8 @@ StartUIState::~StartUIState()
 
 void StartUIState::init()
 {
+	if (Settings::getShowTutorialPrompt())
+		push<TutorialUIState>();
 }
 
 void StartUIState::destruct()
@@ -332,7 +330,7 @@ void StartUIState::update(double dt)
 
 	//if (Controls::controlPressed(Controls::PAUSE))
 
-	if (!m_feedbackPopup->isVisible() && !m_tutorialPopup->isVisible())
+	if (!m_feedbackPopup->isVisible())
 	{
 		if (!m_groupMatchmakingWidget->checkMouseIntersection())
 		{
@@ -511,11 +509,10 @@ void StartUIState::update(double dt)
 		Settings::setShowTutorialPrompt(false);
 		Settings::saveAllSettingsJson();
 	}*/
-	if (Settings::getShowTutorialPrompt())
-		Network::getInstance()->getLobbyManager().createLobby_Tutorial();
+	//if (Settings::getShowTutorialPrompt())
+	//	Network::getInstance()->getLobbyManager().createLobby_Tutorial();
 
 	m_feedbackPopup->updateButtons(dt);
-	m_tutorialPopup->updateButtons(dt);
 }
 
 void StartUIState::draw()
@@ -550,8 +547,6 @@ void StartUIState::drawUI()
 
 	m_feedbackPopup->render();
 
-	m_tutorialPopup->render();
-
 	CommonMenuFoundation::drawUI_cursor();
 
 	Graphics2D::EndDraw();
@@ -559,7 +554,6 @@ void StartUIState::drawUI()
 
 void StartUIState::play()
 {
-	m_tutorialPopup->setVisibility(Settings::getShowTutorialPrompt());
 }
 
 void StartUIState::pause()
