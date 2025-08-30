@@ -32,7 +32,8 @@ protected:
 	D2D1_RECT_F m_hitbox;
 
 	// For UI scaling using the slider
-	float m_UIscale;
+	float m_localScale;
+	float m_globalScale;
 
 	// For setting and editing the color of the created objects
 	void createBrush(UINT32 hexColor, float opacity);

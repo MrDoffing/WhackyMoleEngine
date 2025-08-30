@@ -36,8 +36,8 @@ void Slider::updateFilledBox()
 		this->m_sliderBox.rect.top,
 		this->m_sliderBox.rect.left + ((this->m_sliderWidth * this->m_currentPercentage) + this->m_buttonWidth),
 		this->m_sliderBox.rect.bottom),
-		5.0f * this->m_UIscale,
-		5.0f * this->m_UIscale
+		5.0f * this->m_globalScale,
+		5.0f * this->m_globalScale
 	);
 }
 
@@ -79,7 +79,7 @@ Slider::Slider(UIPosition position, std::shared_ptr<TextFormat> descriptiveForma
 	this->m_showHoverText = true;
 
 	// Prepare values for render calculations
-	this->m_sliderBox = D2D1::RoundedRect(this->m_UIPosition.getRect(), 5.0f * this->m_UIscale, 5.0f * this->m_UIscale);
+	this->m_sliderBox = D2D1::RoundedRect(this->m_UIPosition.getRect(), 5.0f * this->m_globalScale, 5.0f * this->m_globalScale);
 	this->m_buttonWidth = ((this->m_sliderBox.rect.right - this->m_sliderBox.rect.left) * 0.02f);
 	this->m_sliderWidth = this->m_sliderBox.rect.right - this->m_sliderBox.rect.left - (this->m_buttonWidth * 2.0f);
 	this->m_sliderHeight = this->m_sliderBox.rect.bottom - this->m_sliderBox.rect.top;
@@ -89,8 +89,8 @@ Slider::Slider(UIPosition position, std::shared_ptr<TextFormat> descriptiveForma
 		this->m_sliderBox.rect.top,
 		this->m_sliderBox.rect.left + (this->m_sliderWidth * this->m_currentPercentage + this->m_buttonWidth),
 		this->m_sliderBox.rect.bottom),
-		5.0f * this->m_UIscale,
-		5.0f * this->m_UIscale
+		5.0f * this->m_globalScale,
+		5.0f * this->m_globalScale
 	);
 
 	this->m_sliderButton = std::make_unique<Button>(
@@ -102,7 +102,7 @@ Slider::Slider(UIPosition position, std::shared_ptr<TextFormat> descriptiveForma
 		descriptiveFormat,
 		L"",
 		10.0f,
-		2.5f * this->m_UIscale
+		2.5f * this->m_globalScale
 		);
 	this->m_sliderButton->setScalable(false);
 
@@ -237,8 +237,8 @@ void Slider::setCurrentValue(float value)
 		this->m_sliderBox.rect.top,
 		this->m_sliderBox.rect.left + ((this->m_sliderWidth * this->m_currentPercentage) + this->m_buttonWidth),
 		this->m_sliderBox.rect.bottom),
-		5.0f * this->m_UIscale,
-		5.0f * this->m_UIscale
+		5.0f * this->m_globalScale,
+		5.0f * this->m_globalScale
 	);
 
 	updateButton();
@@ -259,8 +259,8 @@ void Slider::setSliderBoundries(float min, float max)
 		this->m_sliderBox.rect.top,
 		this->m_sliderBox.rect.left + (this->m_sliderWidth * this->m_currentPercentage + this->m_buttonWidth),
 		this->m_sliderBox.rect.bottom),
-		5.0f * this->m_UIscale,
-		5.0f * this->m_UIscale
+		5.0f * this->m_globalScale,
+		5.0f * this->m_globalScale
 	);
 
 	m_minText->setText(std::to_wstring((UINT)min));
@@ -302,7 +302,7 @@ void Slider::scale()
 void Slider::update()
 {
 	// Update the main part of the slider
-	this->m_sliderBox = D2D1::RoundedRect(this->m_UIPosition.getRect(), 5.0f * this->m_UIscale, 5.0f * this->m_UIscale);
+	this->m_sliderBox = D2D1::RoundedRect(this->m_UIPosition.getRect(), 5.0f * this->m_globalScale, 5.0f * this->m_globalScale);
 	this->m_buttonWidth = ((this->m_sliderBox.rect.right - this->m_sliderBox.rect.left) * 0.02f);
 	this->m_sliderWidth = this->m_sliderBox.rect.right - this->m_sliderBox.rect.left - (this->m_buttonWidth * 2.0f);
 	this->m_sliderHeight = this->m_sliderBox.rect.bottom - this->m_sliderBox.rect.top;
@@ -312,8 +312,8 @@ void Slider::update()
 		this->m_sliderBox.rect.top,
 		this->m_sliderBox.rect.left + ((this->m_sliderWidth * this->m_currentPercentage) + this->m_buttonWidth),
 		this->m_sliderBox.rect.bottom),
-		5.0f * this->m_UIscale,
-		5.0f * this->m_UIscale
+		5.0f * this->m_globalScale,
+		5.0f * this->m_globalScale
 	);
 
 	this->m_sliderButton->setAbsolutePosition(
@@ -326,21 +326,21 @@ void Slider::update()
 	this->updateSliderText();
 	this->m_descriptiveText->setUIPosition(UIPosition(
 		this->m_sliderBox.rect.left - this->m_currentTextDistance,
-		this->m_sliderBox.rect.left - (10.0f * this->m_UIscale),
+		this->m_sliderBox.rect.left - (10.0f * this->m_globalScale),
 		this->m_sliderBox.rect.top,
 		this->m_sliderBox.rect.bottom
 	));
 	this->m_minText->setUIPosition(UIPosition(
-		this->m_sliderBox.rect.left - (2.5f * this->m_UIscale),
-		this->m_sliderBox.rect.left + (15.0f * this->m_UIscale),
+		this->m_sliderBox.rect.left - (2.5f * this->m_globalScale),
+		this->m_sliderBox.rect.left + (15.0f * this->m_globalScale),
 		this->m_sliderBox.rect.bottom,
-		this->m_sliderBox.rect.bottom + (25.0f * this->m_UIscale)
+		this->m_sliderBox.rect.bottom + (25.0f * this->m_globalScale)
 	));
 	this->m_maxText->setUIPosition(UIPosition(
-		this->m_sliderBox.rect.right - (25.0f * this->m_UIscale),
+		this->m_sliderBox.rect.right - (25.0f * this->m_globalScale),
 		this->m_sliderBox.rect.right,
 		this->m_sliderBox.rect.bottom,
-		this->m_sliderBox.rect.bottom + (25.0f * this->m_UIscale)
+		this->m_sliderBox.rect.bottom + (25.0f * this->m_globalScale)
 	));
 }
 

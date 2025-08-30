@@ -30,7 +30,7 @@ Button::Button(UIPosition position, std::shared_ptr<TextFormat> format, std::wst
 
 	this->m_roundness = roundness;
 	this->m_UIPosition = position;
-	this->m_position = D2D1::RoundedRect(this->m_UIPosition.getRect(), this->m_roundness * this->m_UIscale, this->m_roundness * this->m_UIscale);
+	this->m_position = D2D1::RoundedRect(this->m_UIPosition.getRect(), this->m_roundness * this->m_globalScale, this->m_roundness * this->m_globalScale);
 	this->m_hitbox = this->m_position.rect;
 	this->m_buttonOutlineThickness = 1.f;
 
@@ -142,7 +142,7 @@ void Button::setTextShadowColor(Color baseColor, Color hoverColor, Color clickCo
 void Button::setAbsolutePosition(float left, float right, float top, float bottom)
 {
 	this->m_UIPosition = UIPosition(left, right, top, bottom);
-	this->m_position = D2D1::RoundedRect(this->m_UIPosition.getRect(), this->m_roundness * this->m_UIscale, this->m_roundness * this->m_UIscale);
+	this->m_position = D2D1::RoundedRect(this->m_UIPosition.getRect(), this->m_roundness * this->m_globalScale, this->m_roundness * this->m_globalScale);
 	this->createHitBox();
 
 	this->m_text.setUIPosition(UIPosition(
@@ -234,7 +234,7 @@ void Button::scale()
 // This will be fixed at a later stage and will happen in this function.
 void Button::update()
 {
-	this->m_position = D2D1::RoundedRect(this->m_UIPosition.getRect(), this->m_roundness * this->m_UIscale, this->m_roundness * this->m_UIscale);
+	this->m_position = D2D1::RoundedRect(this->m_UIPosition.getRect(), this->m_roundness * this->m_globalScale, this->m_roundness * this->m_globalScale);
 
 	this->m_text.setUIPosition(UIPosition(
 		m_position.rect.left + m_currentTextPadding,

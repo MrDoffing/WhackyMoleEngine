@@ -83,7 +83,7 @@ void UIComponent::onEvent(const Event* e)
 	{
 		// Scale all widgets
 		const DelegateUIScaleEvent* v = static_cast<const DelegateUIScaleEvent*>(e);
-		m_UIscale = v->percentage;
+		m_globalScale = v->percentage;
 		scale();
 		createHitBox();
 	}
@@ -96,7 +96,7 @@ UIComponent::UIComponent() noexcept
 	EventListener::attach<DelegateUIScaleEvent>();
 
 	this->createBrush(0xffffff, 0.5f);
-	this->m_UIscale = 1.0f;
+	this->m_globalScale = 1.0f;
 }
 
 void UIComponent::setIsRootParent(bool parent)

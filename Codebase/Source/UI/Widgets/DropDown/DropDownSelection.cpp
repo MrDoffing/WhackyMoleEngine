@@ -5,7 +5,7 @@
 DropDownSelection::DropDownSelection(UIPosition position, std::shared_ptr<TextFormat> descriptiveFormat, std::shared_ptr<TextFormat> dropDownFormat, std::wstring description, std::wstring SelectedDropDown, float textDistanceToDropDown) noexcept
 {
 	this->m_UIPosition = position;
-	this->m_selectedDropDownOption = std::unique_ptr<Button>(new Button(this->m_UIPosition, dropDownFormat, SelectedDropDown, 5.0f * this->m_UIscale));
+	this->m_selectedDropDownOption = std::unique_ptr<Button>(new Button(this->m_UIPosition, dropDownFormat, SelectedDropDown, 5.0f * this->m_globalScale));
 	this->m_selectedDropDownOption->setTextColor(Color(0xffffff, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
 	this->m_selectedDropDownOption->setButtonColor(Color(0x6b3e75, 1.0f), Color(0x905ea9, 1.0f), Color(0x45293f, 1.0f));
 	this->m_selectedDropDownOption->displayTextDropShadow(false);
@@ -175,7 +175,7 @@ void DropDownSelection::update()
 
 	this->m_text->setUIPosition(UIPosition(
 		this->m_UIPosition.getLeftEdge() - this->m_currentTextDistance,
-		this->m_UIPosition.getLeftEdge() - (10.0f * this->m_UIscale),
+		this->m_UIPosition.getLeftEdge() - (10.0f * this->m_globalScale),
 		this->m_UIPosition.getTopEdge(),
 		this->m_UIPosition.getBottomEdge()
 	));
@@ -194,7 +194,7 @@ void DropDownSelection::draw(const D2D1::Matrix3x2F& transform)
 			D2D1::Point2F(m_selectedDropDownOption->getPosition().getLeftEdge(), m_selectedDropDownOption->getPosition().getBottomEdge()),
 			D2D1::Point2F(m_selectedDropDownOption->getPosition().getRightEdge(), m_selectedDropDownOption->getPosition().getBottomEdge()),
 			m_brush.Get(),
-			5.0f * this->m_UIscale
+			5.0f * this->m_globalScale
 		);
 		for (unsigned int i = 0; i < m_dropDownOptions.size(); i++)
 		{
@@ -204,7 +204,7 @@ void DropDownSelection::draw(const D2D1::Matrix3x2F& transform)
 				D2D1::Point2F(m_dropDownOptions[i]->getPosition().getLeftEdge(), m_dropDownOptions[i]->getPosition().getBottomEdge()),
 				D2D1::Point2F(m_dropDownOptions[i]->getPosition().getRightEdge(), m_dropDownOptions[i]->getPosition().getBottomEdge()),
 				m_brush.Get(),
-				2.5f * this->m_UIscale
+				2.5f * this->m_globalScale
 			);
 		}
 	}
