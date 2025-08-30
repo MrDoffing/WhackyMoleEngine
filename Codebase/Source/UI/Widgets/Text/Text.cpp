@@ -214,6 +214,11 @@ void Text::setLineBreakFormat(LineBreakFormat format)
 	m_lineBreakFormat = format;
 }
 
+float Text::getFontSize()
+{
+	return this->m_textFormat->getFontSize();
+}
+
 IDWriteTextLayout* Text::getTextLayout()
 {
 	if (this->createTextLayout())

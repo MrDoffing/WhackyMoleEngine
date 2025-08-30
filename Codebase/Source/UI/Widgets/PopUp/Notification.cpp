@@ -4,33 +4,38 @@
 #include "UIPosition.h"
 
 
-void Notification::updatePosition()
+void Notification::refreshUI()
 {
-	m_background->setUIPosition(m_UIPosition);
-	m_colorStrip->setUIPosition(UIPosition(m_background->getPosition().getPosition(), m_titleBackgroundSize, HorAlign::Left, VerAlign::Top));
+	m_localScale = 2.0f;
+	float scale = m_localScale * m_globalScale;
 
+	//The backgrounds
+	m_background->setUIPosition(UIPosition(m_UIPosition.getPosition(), m_notificationSize * scale, HorAlign::Left, VerAlign::Top));
+	m_colorStrip->setUIPosition(UIPosition(m_UIPosition.getPosition(), m_titleBackgroundSize * scale, HorAlign::Left, VerAlign::Top));
+
+	//The icon
 	if (m_icon != nullptr)
 	{
-		float2 iconPosition = float2(m_background->getPosition().getLeftEdge() + 100.0f, m_background->getPosition().getTopEdge());
-		iconPosition.y = iconPosition.y + m_colorStrip->getPosition().getHeight() + ((m_background->getPosition().getHeight() - m_colorStrip->getPosition().getHeight()) * 0.5f);
-
+		float2 iconPosition = m_UIPosition.getPosition() + float2((m_iconPadding.x * scale) * 0.5f, m_colorStrip->getUIPosition().getHeight() + (m_iconPadding.y * scale) * 0.5f);
 		//The triangle and circle have different sizes
-		if(m_notificationType = NotificationType::Warning){
-			m_icon->setUIPosition(UIPosition(iconPosition, m_iconTriangleSize, HorAlign::Center, VerAlign::Center));
+		if (m_notificationType = NotificationType::Warning) {
+			m_icon->setUIPosition(UIPosition(iconPosition, m_iconTriangleSize * scale, HorAlign::Center, VerAlign::Center));
 		}
 		else {
-			m_icon->setUIPosition(UIPosition(iconPosition, m_iconCircleSize, HorAlign::Center, VerAlign::Center));
+			m_icon->setUIPosition(UIPosition(iconPosition, m_iconCircleSize * scale, HorAlign::Center, VerAlign::Center));
 		}
 	}
 
-	//float2 titlePosition = float2(m_UIPosition.getLeftEdge() + m_widthPadding * 2.0f + m_iconCircleSize.x, m_UIPosition.getTopEdge() + m_heightPadding + m_titleSize.y / 2.0f);
-	float2 titlePosition = m_background->getPosition().getPosition() + float2(m_iconPadding.x, 0.0f);
-	m_title->setUIPosition(UIPosition(titlePosition, m_titleSize, HorAlign::Left, VerAlign::Center));
+	//The text;
+	float2 titlePosition = m_UIPosition.getPosition() + float2(m_iconPadding.x * scale, 0.0f);
+	float2 titleSize = m_colorStrip->getUIPosition().getSize() - float2(m_iconPadding.x * scale, 0.0f);
+	m_title->setUIPosition(UIPosition(titlePosition, titleSize, HorAlign::Left, VerAlign::Top));
+	m_title->setFontSize(m_title->getFontSize() * scale);
 
-	//float2 textPosition = float2(titlePosition.x, titlePosition.y + m_titleSize.y / 2.0f + m_titleTextPadding + m_textSize.y / 2.0f);
-	float2 textPosition = m_background->getPosition().getPosition() + float2(m_iconPadding.x, m_titleBackgroundSize.y);
-	m_text->setUIPosition(UIPosition(textPosition, m_textSize, HorAlign::Left, VerAlign::Center));
-
+	float2 textPosition = m_UIPosition.getPosition() + float2(m_iconPadding.x * scale, m_colorStrip->getUIPosition().getHeight());
+	float2 textSize = m_background->getUIPosition().getSize() - float2(m_iconPadding.x * scale, m_colorStrip->getUIPosition().getHeight());
+	m_text->setUIPosition(UIPosition(textPosition, textSize, HorAlign::Left, VerAlign::Top));
+	m_text->setFontSize(m_text->getFontSize() * scale);
 }
 
 void Notification::updateTimeVisiable(double dt)
@@ -92,41 +97,19 @@ Notification::Notification(float2 position, std::wstring title, std::wstring tex
 		m_colorStripColor = UIPalette::Notification::Error;
 	}
 
-	//m_UIPosition = calculatePosition(position, title, titleFormat, text, textFormat);
-
-	m_UIPosition = UIPosition(position, m_notificationSize, HorAlign::Left, VerAlign::Top);
-	m_background = std::make_shared<UIRectangle>(m_UIPosition);
+	m_background = std::make_shared<UIRectangle>();
 	m_background->setSolidFillColor(m_backgroundColor);
-
-	m_colorStrip = std::make_shared<UIRectangle>(UIPosition(position, m_titleBackgroundSize, HorAlign::Left, VerAlign::Top));
+	m_colorStrip = std::make_shared<UIRectangle>();
 	m_colorStrip->setSolidFillColor(m_colorStripColor);
+	m_title = std::make_shared<Text>(UIPosition(), titleFormat, title);
+	m_text = std::make_shared<Text>(UIPosition(), textFormat, text);
+	m_icon = std::make_shared<SVGLoader>(UIPosition(), icon);
 
-
-	m_titleSize = measureText(title, titleFormat->getFontName(), titleFormat->getFontSize(), m_notificationSize.x);
-	m_titleSize.x = m_notificationSize.x;
-	float2 titlePosition = float2(m_iconPadding.x, 0.0f);
-	m_title = std::make_shared<Text>(UIPosition(titlePosition, m_titleSize, HorAlign::Left, VerAlign::Top), titleFormat, title);
-	m_title->setColor(UIPalette::Notification::Text);
-	
-	m_textSize = measureText(text, textFormat->getFontName(), textFormat->getFontSize(), m_notificationSize.x);
-	m_textSize.x = m_notificationSize.x;
-	float2 textPosition = float2(m_iconPadding.x, m_titleBackgroundSize.y);
-	m_text = std::make_shared<Text>(UIPosition(textPosition, m_textSize, HorAlign::Left, VerAlign::Center), textFormat, text);
-	
-
-	float2 iconPosition = float2(m_background->getPosition().getLeftEdge() + 100.0f, m_background->getPosition().getTopEdge());
-	//The triangle and circle have different sizes
-	if (m_notificationType = NotificationType::Warning) {
-		m_icon = std::make_shared<SVGLoader>(UIPosition(iconPosition, m_iconTriangleSize, HorAlign::Center, VerAlign::Center), icon);
-	}
-	else {
-		m_icon = std::make_shared<SVGLoader>(UIPosition(iconPosition, m_iconCircleSize, HorAlign::Center, VerAlign::Center), icon);
-	}
-
-	//Set up Hirachy
 	m_UIRoot = std::make_shared<UIGroup>();
 	UINode::addChild(m_UIRoot);
+	m_UIRoot->setIsRootParent(true);
 
+	//Add children
 	m_UIRoot->addChild(m_background);
 	m_background->addChild(m_colorStrip);
 	m_colorStrip->addChild(m_title);
@@ -134,6 +117,8 @@ Notification::Notification(float2 position, std::wstring title, std::wstring tex
 		m_background->addChild(m_icon);
 	}
 	m_background->addChild(m_text);
+
+	refreshUI();
 	setTimeVisiable(secondsVisiable);
 }
 
@@ -204,5 +189,6 @@ bool Notification::isFinished() const
 void Notification::update(double dt)
 {
 	updateTimeVisiable(dt);
-	updatePosition();
+	refreshUI();
+	//updatePosition();
 }

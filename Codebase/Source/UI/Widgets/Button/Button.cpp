@@ -48,10 +48,10 @@ Button::Button(UIPosition position, std::shared_ptr<TextFormat> format, std::wst
 
 	this->m_dropShadow = 2.0f;
 	this->m_textShadow = Text(UIPosition(
-		this->m_text.getPosition().getLeftEdge() + this->m_dropShadow,
-		this->m_text.getPosition().getTopEdge() + this->m_dropShadow,
-		this->m_text.getPosition().getRightEdge() + this->m_dropShadow,
-		this->m_text.getPosition().getBottomEdge() + this->m_dropShadow),
+		this->m_text.getUIPosition().getLeftEdge() + this->m_dropShadow,
+		this->m_text.getUIPosition().getTopEdge() + this->m_dropShadow,
+		this->m_text.getUIPosition().getRightEdge() + this->m_dropShadow,
+		this->m_text.getUIPosition().getBottomEdge() + this->m_dropShadow),
 		format,
 		text
 	);
@@ -153,10 +153,10 @@ void Button::setAbsolutePosition(float left, float right, float top, float botto
 	));
 
 	this->m_textShadow.setUIPosition(UIPosition(
-		this->m_text.getPosition().getLeftEdge() + this->m_dropShadow,
-		this->m_text.getPosition().getRightEdge() + this->m_dropShadow,
-		this->m_text.getPosition().getTopEdge() + this->m_dropShadow,
-		this->m_text.getPosition().getBottomEdge() + this->m_dropShadow
+		this->m_text.getUIPosition().getLeftEdge() + this->m_dropShadow,
+		this->m_text.getUIPosition().getRightEdge() + this->m_dropShadow,
+		this->m_text.getUIPosition().getTopEdge() + this->m_dropShadow,
+		this->m_text.getUIPosition().getBottomEdge() + this->m_dropShadow
 	));
 }
 
@@ -238,10 +238,10 @@ void Button::refreshUI()
 		m_position.rect.bottom - m_currentTextPadding
 	));
 	this->m_textShadow.setUIPosition(UIPosition(
-		this->m_text.getPosition().getLeftEdge() + this->m_dropShadow,
-		this->m_text.getPosition().getRightEdge() + this->m_dropShadow,
-		this->m_text.getPosition().getTopEdge() + this->m_dropShadow,
-		this->m_text.getPosition().getBottomEdge() + this->m_dropShadow
+		this->m_text.getUIPosition().getLeftEdge() + this->m_dropShadow,
+		this->m_text.getUIPosition().getRightEdge() + this->m_dropShadow,
+		this->m_text.getUIPosition().getTopEdge() + this->m_dropShadow,
+		this->m_text.getUIPosition().getBottomEdge() + this->m_dropShadow
 	));
 }
 

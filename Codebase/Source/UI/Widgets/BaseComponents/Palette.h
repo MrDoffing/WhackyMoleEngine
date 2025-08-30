@@ -152,9 +152,9 @@ namespace UIPalette
 		const Color Background = Color(0x3E3546, 1.f);
 		const Color Border = Color(0x2E222F, 1.0f);
 		const Color Text = Color(0xffffff, 1.0f);
-		const Color Infomation = Color(0xffffff, 1.0f);
-		const Color Warning = Color(0xffffff, 1.0f);
-		const Color Error = Color(0xffffff, 1.0f);
+		const Color Infomation = Color(0x2D71B7, 1.0f);
+		const Color Warning = Color(0xF79617, 1.0f);
+		const Color Error = Color(0xE83B3B, 1.0f);
 	}
 
 	namespace Button {

@@ -185,6 +185,6 @@ void UIComponent::render(const D2D1::Matrix3x2F& parent)
 	}
 }
 
-UIPosition UIComponent::getPosition() {
+UIPosition UIComponent::getUIPosition() {
 	return m_UIPosition;
 }

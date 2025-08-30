@@ -146,7 +146,7 @@ void Image::draw(const D2D1::Matrix3x2F& transform)
 		D2D1_RECT_F rect = this->m_position;
 		if (m_keepResolutionRatio) {
 			D2D1_SIZE_F imageSize = m_bitmap->GetSize();
-			UIPosition pos = this->getPosition();
+			UIPosition pos = this->getUIPosition();
 			float rectAspectRatio = pos.getHeight() / pos.getWidth();
 			float resAspectRatio = imageSize.height / imageSize.width;
 			D2D1_POINT_2F center = { pos.getCenter().x, pos.getCenter().y};

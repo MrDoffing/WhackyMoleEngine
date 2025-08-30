@@ -18,7 +18,7 @@ void JetpackUI::updateSegments()
 	for (size_t i = 0; i < SEGMENT_COUNT; i++)
 	{
 		std::shared_ptr<UIRectangle>& segment = m_segments[i];
-		segment->getPosition();
+		segment->getUIPosition();
 		float2 size(m_segmentWidth, 0.f);
 		if (floor(factor) > i) {
 			// full scale

@@ -236,10 +236,10 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition gridPosition)
 	m_button->init();
 
 	UIPosition groupWindowPosition = UIPosition(
-		m_button->getPosition().getRightEdge() - m_groupWindowOffset.x - m_groupWindowSize.x,
-		m_button->getPosition().getTopEdge() - m_groupWindowOffset.y - m_groupWindowSize.y,
-		m_button->getPosition().getRightEdge(),
-		m_button->getPosition().getTopEdge() - m_groupWindowOffset.y
+		m_button->getUIPosition().getRightEdge() - m_groupWindowOffset.x - m_groupWindowSize.x,
+		m_button->getUIPosition().getTopEdge() - m_groupWindowOffset.y - m_groupWindowSize.y,
+		m_button->getUIPosition().getRightEdge(),
+		m_button->getUIPosition().getTopEdge() - m_groupWindowOffset.y
 	);
 
 	m_window = std::make_shared<UIRectangle>(groupWindowPosition);

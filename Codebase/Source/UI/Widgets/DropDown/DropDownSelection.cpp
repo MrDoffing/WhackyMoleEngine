@@ -9,7 +9,7 @@ DropDownSelection::DropDownSelection(UIPosition position, std::shared_ptr<TextFo
 	this->m_selectedDropDownOption->setTextColor(Color(0xffffff, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
 	this->m_selectedDropDownOption->setButtonColor(Color(0x6b3e75, 1.0f), Color(0x905ea9, 1.0f), Color(0x45293f, 1.0f));
 	this->m_selectedDropDownOption->displayTextDropShadow(false);
-	this->m_optionWidth = this->m_selectedDropDownOption->getPosition().getBottomEdge() - this->m_selectedDropDownOption->getPosition().getTopEdge();
+	this->m_optionWidth = this->m_selectedDropDownOption->getUIPosition().getBottomEdge() - this->m_selectedDropDownOption->getUIPosition().getTopEdge();
 
 	float m_textPadding = 5.0f;
 	this->m_adjustment = 5.0f;
@@ -23,10 +23,10 @@ DropDownSelection::DropDownSelection(UIPosition position, std::shared_ptr<TextFo
 	this->m_textDistance = textDistanceToDropDown;
 	this->m_currentTextDistance = textDistanceToDropDown;
 	this->m_text = std::make_shared<Text>(UIPosition(
-		this->m_selectedDropDownOption.get()->getPosition().getLeftEdge() - this->m_currentTextDistance,
-		this->m_selectedDropDownOption.get()->getPosition().getTopEdge(),
-		this->m_selectedDropDownOption.get()->getPosition().getLeftEdge() - 10.0f,
-		this->m_selectedDropDownOption.get()->getPosition().getBottomEdge()),
+		this->m_selectedDropDownOption.get()->getUIPosition().getLeftEdge() - this->m_currentTextDistance,
+		this->m_selectedDropDownOption.get()->getUIPosition().getTopEdge(),
+		this->m_selectedDropDownOption.get()->getUIPosition().getLeftEdge() - 10.0f,
+		this->m_selectedDropDownOption.get()->getUIPosition().getBottomEdge()),
 		descriptiveFormat,
 		description
 		);
@@ -108,8 +108,8 @@ void DropDownSelection::addDropDownOption(std::wstring text, std::shared_ptr<Tex
 	float m_textPadding = 5.0f;
 
 	UIPosition position = (m_dropDownOptions.size() == 0 ? 
-		m_selectedDropDownOption->getPosition() : 
-		m_dropDownOptions.back()->getPosition());
+		m_selectedDropDownOption->getUIPosition() : 
+		m_dropDownOptions.back()->getUIPosition());
 
 	//Create option object
 	m_dropDownOptions.push_back(std::make_shared<Button>(
@@ -152,7 +152,7 @@ void DropDownSelection::refreshUI()
 		this->m_UIPosition.getTopEdge(),
 		this->m_UIPosition.getBottomEdge());
 
-	this->m_optionWidth = this->m_selectedDropDownOption->getPosition().getBottomEdge() - this->m_selectedDropDownOption->getPosition().getTopEdge();
+	this->m_optionWidth = this->m_selectedDropDownOption->getUIPosition().getBottomEdge() - this->m_selectedDropDownOption->getUIPosition().getTopEdge();
 
 	m_dropDownOptions[0]->setAbsolutePosition(
 		this->m_UIPosition.getLeftEdge(),
@@ -163,10 +163,10 @@ void DropDownSelection::refreshUI()
 	for (unsigned int i = 1; i < m_dropDownOptions.size(); i++)
 	{
 		m_dropDownOptions[i]->setAbsolutePosition(
-			m_dropDownOptions[i - 1]->getPosition().getLeftEdge(),
-			m_dropDownOptions[i - 1]->getPosition().getRightEdge(),
-			m_dropDownOptions[i - 1]->getPosition().getBottomEdge(),
-			m_dropDownOptions[i - 1]->getPosition().getBottomEdge() + this->m_optionWidth);
+			m_dropDownOptions[i - 1]->getUIPosition().getLeftEdge(),
+			m_dropDownOptions[i - 1]->getUIPosition().getRightEdge(),
+			m_dropDownOptions[i - 1]->getUIPosition().getBottomEdge(),
+			m_dropDownOptions[i - 1]->getUIPosition().getBottomEdge() + this->m_optionWidth);
 	}
 
 	this->m_text->setUIPosition(UIPosition(
@@ -187,8 +187,8 @@ void DropDownSelection::draw(const D2D1::Matrix3x2F& transform)
 		this->setBrush(m_separatorColor.m_color, m_separatorColor.m_opacity);
 		Graphics2D::SetTransform(transform);
 		Graphics2D::DrawLine(
-			D2D1::Point2F(m_selectedDropDownOption->getPosition().getLeftEdge(), m_selectedDropDownOption->getPosition().getBottomEdge()),
-			D2D1::Point2F(m_selectedDropDownOption->getPosition().getRightEdge(), m_selectedDropDownOption->getPosition().getBottomEdge()),
+			D2D1::Point2F(m_selectedDropDownOption->getUIPosition().getLeftEdge(), m_selectedDropDownOption->getUIPosition().getBottomEdge()),
+			D2D1::Point2F(m_selectedDropDownOption->getUIPosition().getRightEdge(), m_selectedDropDownOption->getUIPosition().getBottomEdge()),
 			m_brush.Get(),
 			5.0f * this->m_globalScale
 		);
@@ -197,8 +197,8 @@ void DropDownSelection::draw(const D2D1::Matrix3x2F& transform)
 			m_dropDownOptions[i]->render(transform);
 			Graphics2D::SetTransform(transform);
 			Graphics2D::DrawLine(
-				D2D1::Point2F(m_dropDownOptions[i]->getPosition().getLeftEdge(), m_dropDownOptions[i]->getPosition().getBottomEdge()),
-				D2D1::Point2F(m_dropDownOptions[i]->getPosition().getRightEdge(), m_dropDownOptions[i]->getPosition().getBottomEdge()),
+				D2D1::Point2F(m_dropDownOptions[i]->getUIPosition().getLeftEdge(), m_dropDownOptions[i]->getUIPosition().getBottomEdge()),
+				D2D1::Point2F(m_dropDownOptions[i]->getUIPosition().getRightEdge(), m_dropDownOptions[i]->getUIPosition().getBottomEdge()),
 				m_brush.Get(),
 				2.5f * this->m_globalScale
 			);

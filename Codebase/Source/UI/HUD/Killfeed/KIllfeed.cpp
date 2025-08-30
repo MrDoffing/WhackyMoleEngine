@@ -138,7 +138,7 @@ void Killfeed::updateKillfeed(double dt)
 	for (Killfeed::Kill& killItem : m_killfeed)
 	{
 		// Update positions of the killfeed
-		D2D1_RECT_F victimPosition = calculatePosition(killItem.victim->getPosition().getWidth(), m_UIPosition.getRightEdge(), counter);
+		D2D1_RECT_F victimPosition = calculatePosition(killItem.victim->getUIPosition().getWidth(), m_UIPosition.getRightEdge(), counter);
 		killItem.victim->setUIPosition(victimPosition);
 
 		D2D1_RECT_F arrowPosition = calculatePosition(m_height, victimPosition.left, counter);
@@ -147,7 +147,7 @@ void Killfeed::updateKillfeed(double dt)
 		D2D1_RECT_F weaponPosition = calculatePosition(m_height, arrowPosition.left, counter);
 		killItem.weapon->setUIPosition(weaponPosition);
 
-		D2D1_RECT_F murderPosition = calculatePosition(killItem.murder->getPosition().getWidth(), weaponPosition.left, counter);
+		D2D1_RECT_F murderPosition = calculatePosition(killItem.murder->getUIPosition().getWidth(), weaponPosition.left, counter);
 		killItem.murder->setUIPosition(murderPosition);
 
 		D2D1_RECT_F backgroundPosition = calculatePosition(victimPosition.right - murderPosition.left, victimPosition.right, counter);

@@ -51,6 +51,8 @@ public:
 	void setFontSize(float size);
 	void setLineBreakFormat(LineBreakFormat format);
 
+	float getFontSize();
+
 	IDWriteTextLayout* getTextLayout();
 	std::wstring getText() const;
 	void refreshUI() override;

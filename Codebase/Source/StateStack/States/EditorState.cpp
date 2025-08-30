@@ -123,7 +123,7 @@ void EditorState::pickObjectSelection()
 		selectObject(pickedNode);
 	}
 	// raycast light icons
-	UIPosition iconRect = m_lightIcon_pointlight->getPosition();
+	UIPosition iconRect = m_lightIcon_pointlight->getUIPosition();
 	float2 iconHalfSize = float2(iconRect.getWidth(), iconRect.getHeight()) / 2;
 	const std::vector<std::shared_ptr<LightSourceObject>>* lightObjects = m_objectRoot->getGameObjects<LightSourceObject>();
 	for (size_t i = 0; i < lightObjects->size(); i++)
