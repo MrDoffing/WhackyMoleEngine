@@ -98,6 +98,7 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	createDepthStencilStates();
 
 	// create resources for 2D rendering
+	createIWICImagingFactory();
 	if (!FAILED(createDirect2DContext()))
 	{
 		create2DRenderTarget(m_swapChain.Get());
@@ -884,6 +885,13 @@ ID2D1Factory* Graphics::get2Dfactory()
 	if (getInstance()->m_DCLocked == false)
 		ErrorLogger::logWarning("(Graphics::get2Dfactory) 2D Factory isn't mutex locked! (Not thread safe)");
 	return getInstance()->m_2Dfactory.Get();
+}
+
+IWICImagingFactory* Graphics::getWICImagingFactory()
+{
+	if (getInstance()->m_DCLocked == false)
+		ErrorLogger::logWarning("(Graphics::getWICImagingFactory)  IWICImaginFactory isn't mutex locked! (Not thread safe)");
+	return getInstance()->m_WICImagingFactory.Get();
 }
 
 bool Graphics::SetWindowStyle_Borderless(HWND handle)
@@ -4690,6 +4698,16 @@ HRESULT Graphics::createDirectWriteContext()
 		ErrorLogger::logError("(Graphics::createDirectWriteContext) Failed creating the DirectWrite factory!", hr);
 	}
 
+	return hr;
+}
+
+HRESULT Graphics::createIWICImagingFactory()
+{
+	HRESULT hr = CoCreateInstance(CLSID_WICImagingFactory, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(m_WICImagingFactory.ReleaseAndGetAddressOf()));
+	if (FAILED(hr))
+	{
+		ErrorLogger::logError("(SVGLoader::createBitMapFactory) Failed creating the bitMapFactory!", hr);
+	}
 	return hr;
 }
 

@@ -1,19 +1,11 @@
 #include "pch.h"
 #include "SVGLoader.h"
+#include "Graphics2D.h"
 
-HRESULT SVGLoader::createBitMapFactory()
-{
-	HRESULT hr = CoCreateInstance(CLSID_WICImagingFactory, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(m_bitMapFactory.ReleaseAndGetAddressOf()));
-	if (FAILED(hr))
-	{
-		ErrorLogger::logError("(SVGLoader::createBitMapFactory) Failed creating the bitMapFactory!", hr);
-	}
-	return hr;
-}
 
 HRESULT SVGLoader::createStream(std::wstring filePath)
 {
-	HRESULT hr = m_bitMapFactory->CreateStream(m_stream.ReleaseAndGetAddressOf());
+	HRESULT hr = Graphics2D::CreateStream(m_stream.ReleaseAndGetAddressOf());
 	if (FAILED(hr))
 	{
 		ErrorLogger::logError("(SVGLoader::createStream) Failed creating a Stream!", hr);
@@ -45,7 +37,7 @@ HRESULT SVGLoader::createSVGdocument()
 		D2D1::SizeF(width, height),
 		m_svgDocument.ReleaseAndGetAddressOf()
 	);
-	D2D1_SIZE_F viewport = m_svgDocument->GetViewportSize();
+	//D2D1_SIZE_F viewport = m_svgDocument->GetViewportSize();
 
 	if (FAILED(check))
 	{
@@ -73,6 +65,7 @@ std::wstring SVGLoader::getSVGFilePath(std::wstring svgFile)
 
 void SVGLoader::refreshUI()
 {
+	load(m_file);
 }
 
 void SVGLoader::draw(const D2D1::Matrix3x2F& transform)
@@ -81,13 +74,7 @@ void SVGLoader::draw(const D2D1::Matrix3x2F& transform)
 		return;
 	if (m_svgDocument)
 	{
-		float2 currentSize = float2(m_svgDocument->GetViewportSize().height, m_svgDocument->GetViewportSize().width);
-		float2 newSize = float2(m_UIPosition.getHeight(), m_UIPosition.getWidth());
-		if (newSize != currentSize) {
-			//Size has changed, refreash the svg.
-			load(m_file);
-		}
-
+		//load(m_file);
 		// Svg doesn't use Rect when rendering.
 		// Manually offset transform to compensate.
 		Graphics2D::SetTransform(D2D1::Matrix3x2F::Translation(this->m_UIPosition.getLeftEdge(), this->m_UIPosition.getTopEdge()) * transform);
@@ -119,20 +106,16 @@ void SVGLoader::load(std::wstring imageFile)
 		if (m_file == imageFile && newSize == currentSize)
 			return; // already loaded and size has not changed
 	}
-	//if (m_file == imageFile)
-	//	return; // already loaded
 	if (imageFile == L"")
 		return; // invalid file
 
-	if (SUCCEEDED(createBitMapFactory()))
+
+	if (SUCCEEDED(createStream(filePath)))
 	{
-		if (SUCCEEDED(createStream(filePath)))
+		if (SUCCEEDED(createSVGdocument()))
 		{
-			if (SUCCEEDED(createSVGdocument()))
-			{
-				this->m_svgDocument->GetRoot(this->m_SvgRoot.GetAddressOf());
-				this->m_file = imageFile;
-			}
+			this->m_svgDocument->GetRoot(this->m_SvgRoot.GetAddressOf());
+			this->m_file = imageFile;
 		}
 	}
 }
@@ -144,7 +127,6 @@ std::wstring SVGLoader::getFile()
 
 SVGLoader::SVGLoader(UIPosition position, std::wstring imageFile) noexcept
 {
-	setUIPosition(position);
-	//this->m_UIPosition = position;
+	m_UIPosition = position;
 	load(imageFile);
 }

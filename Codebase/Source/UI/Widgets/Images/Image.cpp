@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "Image.h"
+#include "Graphics2D.h"
 
 // Helper function so that we can fetch the correct filepath.
 std::wstring Image::getImageFilePath(std::wstring imageFile)
@@ -18,25 +19,11 @@ std::wstring Image::getImageFilePath(std::wstring imageFile)
 	return FilePath;
 }
 
-// To construct anything related to bitmaps we need a bitmap factory.
-// The function it uses "CoCreateInstance" is a generic function capable of creating several different types of windows objects.
-// In this case it is confiqured to create a single local instance of a bitMapFactory.
-bool Image::createBitMapFactory()
-{
-	HRESULT check = CoCreateInstance(CLSID_WICImagingFactory, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(m_bitMapFactory.ReleaseAndGetAddressOf()));
-	if (FAILED(check))
-	{
-		ErrorLogger::logError("(Image::createBitMapfactory) Failed creating the bitMapFactory!\n", check);
-		return false;
-	}
-	return true;
-}
-
 // To get a direct2D mipmap you first have to get a WICmipmap,
 // this function encodes the file into a WICmipmap which we will store and convert later.
 bool Image::encodeBitMapFile(PCWSTR filePath)
 {
-	HRESULT check = m_bitMapFactory->CreateDecoderFromFilename(filePath, NULL, GENERIC_READ, WICDecodeMetadataCacheOnLoad, m_bitMapDecoder.ReleaseAndGetAddressOf());
+	HRESULT check = Graphics2D::CreateDecoderFromFilename(filePath, NULL, GENERIC_READ, WICDecodeMetadataCacheOnLoad, m_bitMapDecoder.ReleaseAndGetAddressOf());
 	if (FAILED(check))
 	{
 		ErrorLogger::logError("(Image::encodeBitMapfile) Failed to encode the file using the bitmapFactory!\n", check);
@@ -64,7 +51,7 @@ bool Image::fetchImageFrame()
 // We will use it to convert the image format into 32bppPBGRA as that was direct2D bitmaps use.
 bool Image::createFormatConverter()
 {
-	HRESULT check = m_bitMapFactory->CreateFormatConverter(m_bitMapConvert.ReleaseAndGetAddressOf());
+	HRESULT check = Graphics2D::CreateFormatConverter(m_bitMapConvert.ReleaseAndGetAddressOf());
 	if (FAILED(check))
 	{
 		ErrorLogger::logError("(Image::createFormatConverter) Failed using the bitmapFactory to create the format converter!\n", check);
@@ -110,15 +97,12 @@ void Image::load(std::wstring imageFile)
 		return; // already loaded
 	if (imageFile == L"")
 		return; // invalid file
-	if (this->createBitMapFactory())
+	if (this->encodeBitMapFile(filePath.c_str()))
 	{
-		if (this->encodeBitMapFile(filePath.c_str()))
+		if (this->fetchImageFrame() && this->createFormatConverter())
 		{
-			if (this->fetchImageFrame() && this->createFormatConverter())
-			{
-				if (this->createDirect2DBitMap(m_bitmap.ReleaseAndGetAddressOf())) {
-					m_loadedFile = filePath;
-				}
+			if (this->createDirect2DBitMap(m_bitmap.ReleaseAndGetAddressOf())) {
+				m_loadedFile = filePath;
 			}
 		}
 	}

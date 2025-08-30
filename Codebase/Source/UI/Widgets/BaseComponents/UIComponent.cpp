@@ -51,9 +51,6 @@ void UIComponent::onEvent(const Event* e)
 		//use percentage to create new position using the new screen resolotion.
 		//use the float2() position with the matrixes?
 
-		// Update all widgets
-		this->refreshUI();
-
 		if (m_isRootParent)
 		{
 			const DelegateResolutionEvent* v = static_cast<const DelegateResolutionEvent*>(e);
@@ -76,7 +73,7 @@ void UIComponent::onEvent(const Event* e)
 		//this->m_scale = D2D1::Matrix3x2F::Scale(this->m_percentage, this->m_percentage, this->m_UIPosition.getAbsolutePosition().m_center);
 		//this->m_skew = D2D1::Matrix3x2F::Skew(this->m_xAngle, this->m_yAngle, this->m_UIPosition.getAbsolutePosition().m_center);
 
-		// create new hitbox
+		this->refreshUI();
 		createHitBox();
 	}
 	else if (DelegateUIScaleEvent::getEventID() == id)
@@ -152,10 +149,10 @@ D2D1_RECT_F UIComponent::getLocalRect()
 //Update UI position, base before matrixes are applied
 void UIComponent::setUIPosition(UIPosition position)
 {
+	//heavily used function, will be used in refreshUI for a lot of the widgets so we CAN NOT call refresh UIhere as well.
+	//It is better to ensure all the UI uses the m_UIPosition correctly.
 	m_UIPosition = position;
 	createHitBox();
-	refreshUI();
-
 	onRectChange(m_UIPosition.getRect());
 }
 

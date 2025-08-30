@@ -7,7 +7,6 @@
 // The image object is flexiable in that the position and size doesn't have to be the same as the image file.
 class Image : public UIComponent {
 private:
-	Microsoft::WRL::ComPtr<IWICImagingFactory> m_bitMapFactory;
 	Microsoft::WRL::ComPtr<IWICBitmapDecoder> m_bitMapDecoder;
 	Microsoft::WRL::ComPtr<IWICBitmapFrameDecode> m_bitMapSource;
 	Microsoft::WRL::ComPtr<IWICFormatConverter> m_bitMapConvert;
@@ -19,7 +18,6 @@ private:
 	float m_opacity;
 
 	std::wstring getImageFilePath(std::wstring imageFile);
-	bool createBitMapFactory();
 	bool encodeBitMapFile(PCWSTR filePath);
 	bool fetchImageFrame();
 	bool createFormatConverter();

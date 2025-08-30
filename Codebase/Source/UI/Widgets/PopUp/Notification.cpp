@@ -30,12 +30,13 @@ void Notification::refreshUI()
 	float2 titlePosition = m_UIPosition.getPosition() + float2(m_iconPadding.x * scale, 0.0f);
 	float2 titleSize = m_colorStrip->getUIPosition().getSize() - float2(m_iconPadding.x * scale, 0.0f);
 	m_title->setUIPosition(UIPosition(titlePosition, titleSize, HorAlign::Left, VerAlign::Top));
-	//m_title->setFontSize(m_fontSize * scale);
+	m_title->setFontSize(m_fontSize * scale);
+	m_title->refreshUI();
 
 	float2 textPosition = m_UIPosition.getPosition() + float2(m_iconPadding.x * scale, m_colorStrip->getUIPosition().getHeight());
 	float2 textSize = m_background->getUIPosition().getSize() - float2(m_iconPadding.x * scale, m_colorStrip->getUIPosition().getHeight());
 	m_text->setUIPosition(UIPosition(textPosition, textSize, HorAlign::Left, VerAlign::Top));
-	//m_text->setFontSize(m_fontSize * scale);
+	m_text->setFontSize(m_fontSize * scale);
 }
 
 void Notification::updateTimeVisiable(double dt)
@@ -118,15 +119,14 @@ Notification::Notification(float2 position, std::wstring title, std::wstring tex
 	}
 	m_background->addChild(m_text);
 
-	refreshUI();
 	setTimeVisiable(secondsVisiable);
+	refreshUI();
 }
 
 
 
 void Notification::setPosition(float2 position)
 {
-	UIPosition oldPosition = m_UIPosition;
 	m_UIPosition = UIPosition(position, m_UIPosition.getSize(), HorAlign::Left, VerAlign::Top);
 }
 
@@ -149,11 +149,11 @@ void Notification::setOpacity(float alpha)
 	m_background->setSolidFillColor(m_backgroundColor);
 	m_colorStrip->setSolidFillColor(m_colorStripColor);
 
-	m_title->setOpacity(alpha);
-	m_text->setOpacity(alpha);
-
 	if (m_icon != nullptr)
 		m_icon->setOpacity(alpha);
+
+	m_title->setOpacity(alpha);
+	m_text->setOpacity(alpha);
 }
 
 // Used if you want to reset the timer
@@ -190,5 +190,4 @@ void Notification::update(double dt)
 {
 	updateTimeVisiable(dt);
 	refreshUI();
-	//updatePosition();
 }

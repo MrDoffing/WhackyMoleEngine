@@ -236,7 +236,7 @@ std::wstring Text::getText() const
 
 void Text::refreshUI()
 {
-	
+	m_position = m_UIPosition.getRect();
 }
 
 // The render works by first setting the color and opacity.
@@ -249,13 +249,13 @@ void Text::draw(const D2D1::Matrix3x2F& transform)
 		this->m_displayText.c_str(),
 		(UINT32)m_displayText.length(),
 		this->m_format.Get(),
-		m_UIPosition.getRect(),
+		m_position,
 		this->m_textBrush.getBrush()
 	);
 
 	if (this->m_renderTextBox)
 	{
-		Graphics2D::DrawRectangle(this->m_position, this->m_textBrush.getBrush());
+		Graphics2D::DrawRectangle(m_position, this->m_textBrush.getBrush());
 	}
 }
 
