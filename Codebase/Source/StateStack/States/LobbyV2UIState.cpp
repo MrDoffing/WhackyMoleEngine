@@ -11,6 +11,8 @@
 #include "Localization.h"
 #include "UIEvents.h"
 #include "SettingsUIState.h"
+#include <algorithm>
+#include <cmath>
 
 void PlayerUI::setState(PlayerUI::State state) {
 	switch (state)
@@ -248,6 +250,42 @@ void LobbyV2UIState::updateReadyButton(double dt)
 
 	m_UIReadyTextCountdown->setVisibility(lobbyCom.isCountdownActive());
 	m_UIReadyTextCountdown->setText(std::to_wstring(lobbyCom.getCountdown()));
+
+	// Check if local player is the last one not ready
+	bool shouldOscillate = false;
+	if (!isLocalPlayerReady)
+	{
+		const std::vector<LobbyPlayerInfo> playerInfos = lobbyCom.getLobbyPlayers();
+		if (playerInfos.size() > 1)
+		{ // Must have at least one other player
+			int notReadyCount = 0;
+			for (const LobbyPlayerInfo& playerInfo : playerInfos)
+			{
+				if (!playerInfo.m_readyState && playerInfo.m_isBot == false)
+				{
+					notReadyCount++;
+				}
+			}
+			// If only the local player is not ready, oscillate
+			shouldOscillate = (notReadyCount == 1);
+		}
+	}
+
+	// Update oscillation animation
+	if (shouldOscillate)
+	{
+		m_readyButtonOscillationTime += (float)dt;
+	}
+	else
+	{
+		m_readyButtonOscillationTime -= (std::max)(0.0f,
+		    std::floor(m_readyButtonOscillationTime / DirectX::XM_2PI) * DirectX::XM_2PI); //"Modulus" operation
+		m_readyButtonOscillationTime = (std::max)(m_readyButtonOscillationTime - (float)dt*2.0f, 0.0f);
+		m_UIReadyButton->setScale(1.0f);
+	}
+	float oscillationScale = 1.0f + 0.1f * sinf(m_readyButtonOscillationTime * 2.0f); // Slow oscillation
+	float scaleAddition = (std::min)(0.05f * m_readyButtonOscillationTime, 0.3f);
+	m_UIReadyButton->setScale(oscillationScale + scaleAddition);
 
 	if (!m_groupMatchmakingWidget->checkMouseIntersection())
 	{

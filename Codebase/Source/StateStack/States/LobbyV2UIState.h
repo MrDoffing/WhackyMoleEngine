@@ -70,6 +70,7 @@ private:
 	std::shared_ptr<SVGLoader> m_UIReadyButtonSymbol;
 	std::shared_ptr<Text> m_UIReadyTextCountdown;
 	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
+	float m_readyButtonOscillationTime = 0.0f;
 	void updateReadyButton(double dt);
 
 	struct ColorPickerShard {
