@@ -5,6 +5,9 @@
 #include "IpAddress.h"
 #include "ConfirmationPopup.h"
 #include "GroupMatchmakingWidget.h"
+#include "SoundEntity.h"
+
+#include "ScreenFlash.h"
 
 // UI examples to showcase how they work
 class StartUIState : public StateItem, public CommonMenuFoundation
@@ -39,6 +42,7 @@ private:
 	std::shared_ptr<SVGLoader> m_pole;
 	std::shared_ptr<SVGLoader> m_screw;
 	std::shared_ptr<Text> m_message;
+	SoundEntity m_messageboardHit;
 
 	//Join our discord
 	std::shared_ptr<SVGLoader> m_discord;

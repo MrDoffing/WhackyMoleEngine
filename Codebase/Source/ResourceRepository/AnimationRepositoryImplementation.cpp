@@ -13,14 +13,14 @@ AnimationRepositoryImplementation::~AnimationRepositoryImplementation()
 
 void AnimationRepositoryImplementation::meshPreloader()
 {
+	// Mole
+	m_meshList.push_back("Mole.fbx");
+
 	// Equipment
 	m_meshList.push_back("grapplingHookAnimated.fbx");
 	m_meshList.push_back("grapplingHookGoldAnimated.fbx");
 	m_meshList.push_back("PickaxeAnimated.fbx");
 	m_meshList.push_back("PickaxeGoldAnimated.fbx");
-
-	// Mole
-	m_meshList.push_back("Mole.fbx");
 
 	// Centipede
 	m_meshList.push_back("bughead.fbx");

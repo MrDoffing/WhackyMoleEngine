@@ -11,6 +11,8 @@
 #include "Localization.h"
 #include "UIEvents.h"
 #include "SettingsUIState.h"
+#include <algorithm>
+#include <cmath>
 
 void PlayerUI::setState(PlayerUI::State state) {
 	switch (state)
@@ -249,6 +251,50 @@ void LobbyV2UIState::updateReadyButton(double dt)
 	m_UIReadyTextCountdown->setVisibility(lobbyCom.isCountdownActive());
 	m_UIReadyTextCountdown->setText(std::to_wstring(lobbyCom.getCountdown()));
 
+	// Check if local player is the last one not ready
+	bool shouldOscillate = false;
+	if (!isLocalPlayerReady)
+	{
+		const std::vector<LobbyPlayerInfo> playerInfos = lobbyCom.getLobbyPlayers();
+		if (playerInfos.size() > 1)
+		{ // Must have at least one other player
+			bool notReady = false;
+			bool alone = true;
+			for (const LobbyPlayerInfo& playerInfo : playerInfos)
+			{
+				if (playerInfo.m_steamId != Network::getInstance()->getSteamId() && playerInfo.m_isBot == false)
+				{
+					//At least one other player is not a bot
+					alone = false;
+					if(!playerInfo.m_readyState)
+					{
+						//At least one other player is not ready
+						notReady = true;
+						break;
+					}
+				}
+			}
+			// If only the local player is not ready, oscillate
+			shouldOscillate = (notReady && !alone);
+		}
+	}
+
+	// Update oscillation animation
+	if (shouldOscillate)
+	{
+		m_readyButtonOscillationTime += (float)dt;
+	}
+	else
+	{
+		m_readyButtonOscillationTime -= (std::max)(0.0f,
+		    std::floor(m_readyButtonOscillationTime / DirectX::XM_2PI) * DirectX::XM_2PI); //"Modulus" operation
+		m_readyButtonOscillationTime = (std::max)(m_readyButtonOscillationTime - (float)dt*2.0f, 0.0f);
+		m_UIReadyButton->setScale(1.0f);
+	}
+	float oscillationScale = 1.0f + 0.1f * sinf(m_readyButtonOscillationTime * 2.0f); // Slow oscillation
+	float scaleAddition = (std::min)(0.05f * m_readyButtonOscillationTime, 0.3f);
+	m_UIReadyButton->setScale(oscillationScale + scaleAddition);
+
 	if (!m_groupMatchmakingWidget->checkMouseIntersection())
 	{
 		m_UIReadyButton->updateInteraction(dt);
@@ -295,6 +341,8 @@ void LobbyV2UIState::updateColorPicker(double dt)
 		// selection
 		if (isHovered && IO::mousePressed(IO::LEFT)) {
 			lobbyCom.requestColor((TeamVariables::ColorType)i);
+			m_colorSelectSound.setVolume(1.0f);
+			m_colorSelectSound.setPitch(0.5f + (float)i * 0.05f);
 		}
 		{ // selected highlight behaviour
 			shard.highlightOpacity = SmoothInterpolate(shard.highlightOpacity, isSelected ? 1.f : 0.f, 4.f, dt);
@@ -313,6 +361,7 @@ void LobbyV2UIState::updateColorPicker(double dt)
 	if (localLobbyPlayerInfo) {
 		int lobbyPlayerColor = (int)localLobbyPlayerInfo->m_playerColor;
 		if (lobbyPlayerColor != m_colorPicker_selected) {
+			m_colorSelectSound.play();
 			m_colorPicker_selected = lobbyPlayerColor;
 			// update mole color
 			const std::vector<std::shared_ptr<AnimationObject>>& objects = *m_sceneRoot.getGameObjects<AnimationObject>();
@@ -1237,10 +1286,8 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 	m_UIRoot->addChild(m_settingsButton);
 
 	//Exit-pop-up
-	m_exitPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.common.exit_prompt"), float2(500.f, 400.f));
-	m_exitPopup->setTranslation(screenSize / 2.0f);
+	m_exitPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.common.exit_prompt"), float2(500.f, 200.f));
 	m_exitPopup->setVisibility(false);
-	m_exitPopup->setIsRootParent(true);
 
 	{ // Cam orbit hitbox
 		// Note: translation is set in update
@@ -1414,6 +1461,12 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			float2 size(72, 68);
 			std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), L"color_picker_palette.png");
 			parent->addChild(node);
+		}
+		// sound
+		{
+			m_colorSelectSound.setSound("mineral_hit_1");
+			m_colorSelectSound.setVolume(0.0f);
+			m_colorSelectSound.setEffects(false);
 		}
 	}
 

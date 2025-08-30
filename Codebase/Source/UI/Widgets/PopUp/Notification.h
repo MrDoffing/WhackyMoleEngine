@@ -27,8 +27,7 @@ private:
 	bool m_fade = true;
 
 	// Color
-	Color m_backgroundColor = UIPalette::Purple;
-	Color m_outlineColor = UIPalette::CarrotOrange;
+	Color m_backgroundColor = UIPalette::Notification::Background;
 
 	void scale() override;
 	void updatePosition();

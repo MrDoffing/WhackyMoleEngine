@@ -18,7 +18,7 @@ void PlayState::onEvent(const Event* e)
 		const DelegatePlayerHealthEvent* v = static_cast<const DelegatePlayerHealthEvent*>(e);
 		const float percentage = v->currentHealth / v->maxHealth;
 
-		m_damageEffect.setOpactiy(max(1.0f - percentage, 0.f));
+		m_hurtFlash->setOpactiy(max(1.0f - percentage, 0.f));
 		m_healthBar->setCurrentHealth(v->currentHealth, v->maxHealth);
 	}
 	else if (RenderDamageFlashEvent::getEventID() == id)
@@ -30,13 +30,13 @@ void PlayState::onEvent(const Event* e)
 			healthFlash = min(healthFlash, 1.f);
 
 			m_flashCooldown = max(m_flashCooldown, healthFlash);
-			m_damageFlash.setOpactiy(m_flashCooldown);
+			m_damageFlash->setOpactiy(m_flashCooldown);
 		}
 	}
 	else if (HealingEvent::getEventID() == id)
 	{
 		const HealingEvent* v = static_cast<const HealingEvent*>(e);
-		m_healingFlash.setOpactiy(1.2f - v->healthPercentage * 1.25f);
+		m_healingFlash->setOpactiy(1.2f - v->healthPercentage * 1.25f);
 	}
 	else if (DelegatePlayerInventoryEvent::getEventID() == id)
 	{
@@ -78,7 +78,7 @@ void PlayState::onEvent(const Event* e)
 		m_playerDead = v->dead;
 		m_respawnCooldown = v->timer;
 
-		m_healingFlash.setOpactiy(0.0f);
+		m_healingFlash->setOpactiy(0.0f);
 	}
 	else if (GameTimeEvent::getEventID() == id)
 	{
@@ -521,7 +521,7 @@ PlayState::PlayState() : StateItem("PlayState")
 			DWRITE_TEXT_ALIGNMENT_CENTER,
 			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 		Localization::getWString(L"ui.game.victory"),
-		textStyle::Victory
+		CustomText::textStyle::Victory
 	);
 	m_victoryText->init();
 	m_victoryText->setIsRootParent();
@@ -534,7 +534,7 @@ PlayState::PlayState() : StateItem("PlayState")
 			DWRITE_TEXT_ALIGNMENT_CENTER,
 			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 		Localization::getWString(L"ui.game.defeat"),
-		textStyle::Defeat
+		CustomText::textStyle::Defeat
 	);
 	m_defeatText->init();
 	m_defeatText->setIsRootParent();
@@ -644,6 +644,17 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_svg_pickaxe = std::make_unique<SVGLoader>(GridPosition(float2(), float2(80.f, 80.f), HorAlign::Left, VerAlign::Bottom), L"pickaxe.svg");
 	m_svg_mineral = std::make_unique<SVGLoader>(GridPosition(float2(), float2(80.f, 80.f), HorAlign::Center, VerAlign::Bottom), L"minerals.svg");
 
+	// the various screen flashes
+	m_hurtFlash = std::make_unique<ScreenFlash>(ScreenFlash::Hurt);
+	m_healingFlash = std::make_unique<ScreenFlash>(ScreenFlash::Healing);
+	m_damageFlash = std::make_unique<ScreenFlash>(ScreenFlash::Damage);
+	m_hurtFlash->setIsRootParent(true);
+	m_healingFlash->setIsRootParent(true);
+	m_damageFlash->setIsRootParent(true);
+	m_hurtFlash->setVisibility(false);
+	m_healingFlash->setVisibility(false);
+	m_damageFlash->setVisibility(false);
+
 	m_tipsLibrary.push_back(Localization::getWString(L"ui.game.tips.moles_insectivores"));
 	m_tipsLibrary.push_back(Localization::getWString(L"ui.game.tips.moles_digging"));
 	m_tipsLibrary.push_back(Localization::getWString(L"ui.game.tips.moles_pets"));
@@ -661,9 +672,6 @@ PlayState::PlayState() : StateItem("PlayState")
 	// Music
 	m_loadingMusic.setSound("LoadingScreenMusic", SoundType::Music);
 	m_loadingMusic.setEffects(false);
-
-	m_healingFlash.setHealing(true);
-	m_healingFlash.setVisibility(false);
 
 	{ // jetpack UI
 		m_jetpackUI = std::make_unique<JetpackUI>();
@@ -943,11 +951,13 @@ void PlayState::update(double dt)
 		//m_playerInformation->update(dt);
 		Profiler::stop();
 
+
+
 		// Should the damage flash be rendered
 		if (m_flashCooldown >= 0.0f)
 		{
 			m_flashCooldown -= (float)dt;
-			m_damageFlash.setOpactiy(m_flashCooldown);
+			m_damageFlash->setOpactiy(m_flashCooldown);
 		}
 
 		//Larry warning
@@ -973,6 +983,9 @@ void PlayState::update(double dt)
 
 		// Update UI animation and feedback
 		m_playerInformationUI->updatePlayerInformation(dt);
+		m_damageFlash->updateFlashAnimation(dt);
+		m_healingFlash->updateFlashAnimation(dt);
+		m_hurtFlash->updateFlashAnimation(dt);
 		m_crosshair->updateHitmarker(dt);
 		m_hotspotNotice->update(dt);
 		m_depositInfo->update(dt);
@@ -1142,9 +1155,9 @@ void PlayState::drawUI()
 				//TEST
 
 				Profiler::start("Damage Effect");
-				m_damageEffect.render();
-				m_damageFlash.render();
-				m_healingFlash.render();
+				m_hurtFlash->render();
+				m_damageFlash->render();
+				m_healingFlash->render();
 				Profiler::stop();
 
 				Profiler::start("Bottom right ui");
