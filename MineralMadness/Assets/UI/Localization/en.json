@@ -304,7 +304,8 @@
         "pick_up_shards": "Pick up shards from shattered minerals.",
         "switch_to_bomb": "Switch to bomb with:",
         "use_grappling_hook": "Use your grappling hook:",
-        "use_scanner": "Use your scanner:"
+        "use_scanner": "Use your scanner:",
+        "kill_bots" : "Eliminate an opponent"
       },
       "play_tutorial": "Play the tutorial",
       "task": {
@@ -312,7 +313,8 @@
         "mine_minerals": "Mine minerals",
         "pick_up_shards": "Pick up shards",
         "use_grappling_hook": "Use grappling hook",
-        "use_scanner": "Use scanner"
+        "use_scanner": "Use scanner",
+        "kill_bots" : "Eliminate opponent"
       },
       "title": "Tutorial:"
     }

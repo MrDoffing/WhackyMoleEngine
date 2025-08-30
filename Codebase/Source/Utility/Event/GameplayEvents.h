@@ -111,6 +111,11 @@ struct TutorialStationEvent : TypedEvent<TutorialStationEvent>
 
 };
 
+struct TutorialBotEvent : TypedEvent<TutorialBotEvent>
+{
+
+};
+
 struct LobbyCountdownStartedEvent : TypedEvent<LobbyCountdownStartedEvent>
 {
 

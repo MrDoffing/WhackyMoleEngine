@@ -772,6 +772,7 @@ SceneManager::SceneManager()
 	attach<MoveDepositStation>();
 	attach<HotspotSpawnedEvent>();
 	attach<Event_PickedUpPowerup>();
+	attach<TutorialBotEvent>();
 
 	MeshRepository::waitForPreload();
 	AnimationRepository::waitForPreload();
@@ -832,6 +833,10 @@ void SceneManager::onEvent(const Event* e)
 		const HotspotSpawnedEvent* data = static_cast<const HotspotSpawnedEvent*>(e);
 
 		m_stationLocaliser.showHotspots();
+	}
+	else if (TutorialBotEvent::getEventID() == id)
+	{
+		createBots(1);
 	}
 
 }
@@ -907,6 +912,7 @@ void SceneManager::startBenchmark()
 void SceneManager::createBots(size_t count)
 {
 	const std::vector<LobbyTeamInfo> lobbyTeamInfo = Network::getInstance()->getLobbyManager().getLobby().getLobbyTeams();
+	LobbyBasic tempLobby;
 	/*
 	* Note: This function is only used in offline mode.
 	*/
@@ -914,7 +920,7 @@ void SceneManager::createBots(size_t count)
 	for (size_t i = 0; i < count; i++)
 	{
 		ClientID clientId = clientIdCounter++;
-		std::wstring name = L"Bot " + std::to_wstring(i);
+		std::wstring name = tempLobby.getRandomBotName();
 		int teamIndex = 1 + ((int)i % ((int)lobbyTeamInfo.size() - 1));
 
 		LobbyPlayerInfo botInfo;
