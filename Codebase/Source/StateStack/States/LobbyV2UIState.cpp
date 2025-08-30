@@ -258,16 +258,24 @@ void LobbyV2UIState::updateReadyButton(double dt)
 		const std::vector<LobbyPlayerInfo> playerInfos = lobbyCom.getLobbyPlayers();
 		if (playerInfos.size() > 1)
 		{ // Must have at least one other player
-			int notReadyCount = 0;
+			bool notReady = false;
+			bool alone = true;
 			for (const LobbyPlayerInfo& playerInfo : playerInfos)
 			{
-				if (!playerInfo.m_readyState && playerInfo.m_isBot == false)
+				if (playerInfo.m_steamId != Network::getInstance()->getSteamId() && playerInfo.m_isBot == false)
 				{
-					notReadyCount++;
+					//At least one other player is not a bot
+					alone = false;
+					if(!playerInfo.m_readyState)
+					{
+						//At least one other player is not ready
+						notReady = true;
+						break;
+					}
 				}
 			}
 			// If only the local player is not ready, oscillate
-			shouldOscillate = (notReadyCount == 1);
+			shouldOscillate = (notReady && !alone);
 		}
 	}
 
