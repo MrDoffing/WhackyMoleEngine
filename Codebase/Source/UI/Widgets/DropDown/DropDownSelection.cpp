@@ -144,11 +144,7 @@ bool DropDownSelection::renderingDropdown()
 	return m_renderDropDown;
 }
 
-void DropDownSelection::scale()
-{
-}
-
-void DropDownSelection::update()
+void DropDownSelection::refreshUI()
 {
 	this->m_selectedDropDownOption->setAbsolutePosition(
 		this->m_UIPosition.getLeftEdge(),

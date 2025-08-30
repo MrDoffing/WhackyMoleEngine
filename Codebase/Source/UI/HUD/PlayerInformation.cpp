@@ -26,12 +26,7 @@ void PlayerInformation::onEvent(const Event* e)
 	}
 }
 
-void PlayerInformation::scale()
-{
-	//Will do later
-}
-
-void PlayerInformation::update()
+void PlayerInformation::refreshUI()
 {
 	//position update?
 }

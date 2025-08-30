@@ -32,8 +32,7 @@ private:
 	float m_mouseClickScrollOffset = 0;
 
 private:
-	void scale() override {}
-	void update() override {}
+	void refreshUI() override {}
 	void draw(const D2D1::Matrix3x2F& transform) override;
 	void onRectChange(const D2D1_RECT_F& rect) override;
 

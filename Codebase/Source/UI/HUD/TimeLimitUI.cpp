@@ -4,12 +4,7 @@
 #include "UITextFormats.h"
 #include "TimeLimitUI.h"
 
-void TimeLimitUI::scale()
-{
-	//Will do later
-}
-
-void TimeLimitUI::update()
+void TimeLimitUI::refreshUI()
 {
 	//position update
 }

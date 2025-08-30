@@ -19,8 +19,7 @@ private:
 	bool m_renderDropDown;
 	Color m_separatorColor;
 
-	void scale() override;
-	void update() override;
+	void refreshUI() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
 	DropDownSelection(

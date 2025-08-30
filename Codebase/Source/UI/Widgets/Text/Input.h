@@ -55,9 +55,8 @@ private:
 	void resetCadetTimer();
 	void turnOffMessageRender();
 	void drawCaret();
-	void scale() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
-	void update() override;
+	void refreshUI() override;
 
 	void updateInputFeedback(bool remove);
 	void updateCaretPosition();

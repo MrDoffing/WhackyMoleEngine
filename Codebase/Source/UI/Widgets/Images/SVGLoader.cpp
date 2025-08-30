@@ -71,12 +71,7 @@ std::wstring SVGLoader::getSVGFilePath(std::wstring svgFile)
 	return FilePath;
 }
 
-void SVGLoader::scale()
-{
-	// Will be done later
-}
-
-void SVGLoader::update()
+void SVGLoader::refreshUI()
 {
 
 }

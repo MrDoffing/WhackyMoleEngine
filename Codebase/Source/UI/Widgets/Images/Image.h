@@ -24,7 +24,6 @@ private:
 	bool fetchImageFrame();
 	bool createFormatConverter();
 	bool createDirect2DBitMap(ID2D1Bitmap** bitmap);
-	void scale() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
 	Image(UIPosition position = UIPosition(), std::wstring imageFile = L"") noexcept;
@@ -35,6 +34,6 @@ public:
 	void setOpacity(float alpha);
 	void keepResolutionRatio(bool state);
 
-	void update() override;
+	void refreshUI() override;
 };
 

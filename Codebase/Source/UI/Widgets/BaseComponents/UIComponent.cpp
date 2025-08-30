@@ -52,7 +52,7 @@ void UIComponent::onEvent(const Event* e)
 		//use the float2() position with the matrixes?
 
 		// Update all widgets
-		this->update();
+		this->refreshUI();
 
 		if (m_isRootParent)
 		{
@@ -84,7 +84,7 @@ void UIComponent::onEvent(const Event* e)
 		// Scale all widgets
 		const DelegateUIScaleEvent* v = static_cast<const DelegateUIScaleEvent*>(e);
 		m_globalScale = v->percentage;
-		scale();
+		this->refreshUI();
 		createHitBox();
 	}
 }
@@ -154,7 +154,7 @@ void UIComponent::setUIPosition(UIPosition position)
 {
 	m_UIPosition = position;
 	createHitBox();
-	update();
+	refreshUI();
 
 	onRectChange(m_UIPosition.getRect());
 }

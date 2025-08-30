@@ -30,8 +30,7 @@ private:
 	D2D1_RECT_F calculatePosition(float width, float left, int row);
 	D2D1_RECT_F calculatePlayerPosition(D2D1_RECT_F murderPosition, D2D1_RECT_F victimPosition, UpdateKillfeedEvent::WhoIsPlayer whoIsPlayer, int row);
 
-	void scale() override;
-	void update() override;
+	void refreshUI() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
 	struct KillFeedInput

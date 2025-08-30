@@ -2,12 +2,7 @@
 #include "_UIWidgets.h"
 #include "ScreenFlash.h"
 
-void ScreenFlash::scale()
-{
-	// This widget should not be scaled
-}
-
-void ScreenFlash::update()
+void ScreenFlash::refreshUI()
 {
 	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 
@@ -155,6 +150,6 @@ void ScreenFlash::updateFlashAnimation(double dt)
 
 
 	if (isVisible()) {
-		update();
+		refreshUI();
 	}
 }

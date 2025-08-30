@@ -29,12 +29,7 @@ D2D1_RECT_F Killfeed::calculatePlayerPosition(D2D1_RECT_F murderPosition, D2D1_R
 	return playerBackgroundPosition;
 }
 
-void Killfeed::scale()
-{
-	//Will be done at a later stage
-}
-
-void Killfeed::update()
+void Killfeed::refreshUI()
 {
 	// Change position will be done later
 }

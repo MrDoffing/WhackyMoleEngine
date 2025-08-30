@@ -2,12 +2,7 @@
 #include "Cursor.h"
 #include "IOHandler.h"
 
-void Cursor::scale()
-{
-	// Mouse will not scale
-}
-
-void Cursor::update()
+void Cursor::refreshUI()
 {
 	this->m_position.x = static_cast<float>(IO::getMouseCoordinates().x);
 	this->m_position.y = static_cast<float>(IO::getMouseCoordinates().y);
@@ -18,7 +13,7 @@ void Cursor::update()
 
 void Cursor::draw(const D2D1::Matrix3x2F& transform)
 {
-	this->update();
+	this->refreshUI();
 
 	if(IO::get()->mouseDown(IO::get()->LEFT) || IO::get()->mouseDown(IO::get()->RIGHT) || IO::get()->mouseDown(IO::get()->MIDDLE))
 	{

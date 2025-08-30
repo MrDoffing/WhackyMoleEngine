@@ -943,7 +943,7 @@ void PlayState::update(double dt)
 			//m_playerInformation->clearEntries();
 		}
 
-		m_leaderboardUI->update();
+		m_leaderboardUI->refreshUI();
 		//m_playerInformation->update(dt);
 		Profiler::stop();
 

@@ -134,13 +134,8 @@ void Image::keepResolutionRatio(bool state)
 	m_keepResolutionRatio = state;
 }
 
-void Image::scale()
-{
-	this->update();
-}
-
 // Updates the image based on the provided grid information
-void Image::update()
+void Image::refreshUI()
 {
 	this->m_position = this->m_UIPosition.getRect();
 }

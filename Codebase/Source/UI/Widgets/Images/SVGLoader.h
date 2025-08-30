@@ -23,12 +23,11 @@ private:
 	HRESULT createStream(std::wstring filePath);
 	HRESULT createSVGdocument();
 	std::wstring getSVGFilePath(std::wstring svgFile);
-	void scale() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
 	SVGLoader(UIPosition position = UIPosition(), std::wstring imageFile = L"") noexcept;
 	virtual ~SVGLoader() = default;
-	void update() override;
+	void refreshUI() override;
 	void setOpacity(float alpha);
 
 	void load(std::wstring imageFile);

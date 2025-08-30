@@ -18,8 +18,7 @@ private:
 	Color m_cooldownColor;
 	Color m_chargeColor;
 	Color m_outlineColor;
-	void scale() override;
-	void update() override;
+	void refreshUI() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 	void drawFeedback(const D2D1::Matrix3x2F& transform);
 	//void setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type);

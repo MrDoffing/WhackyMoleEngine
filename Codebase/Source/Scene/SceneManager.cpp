@@ -701,7 +701,7 @@ void SceneManager::createCave()
 
 	// Get spawn index
 	auto playerIter = std::ranges::find(players, Network::getInstance()->getSteamId(), &LobbyPlayerInfo::m_steamId);
-	int spawnIndex = std::distance(players.begin(), playerIter);
+	int spawnIndex = (int)std::distance(players.begin(), playerIter);
 	// Setup cave
 	generateCave(caveScale, (int)nrOfPlayers, lobbySettings.seed, spawnIndex);
 

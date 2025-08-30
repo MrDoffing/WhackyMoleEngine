@@ -29,7 +29,7 @@ Healthbar::Healthbar(UIPosition position, float maxHealth) noexcept
 	m_offset = 5.0f;
 	m_barSize = 5.0f;
 
-	update();
+	refreshUI();
 
 	m_healthText = Text(
 		UIPosition(
@@ -137,12 +137,7 @@ void Healthbar::updateAnimation(double dt)
 	}
 }
 
-void Healthbar::scale()
-{
-	update();
-}
-
-void Healthbar::update()
+void Healthbar::refreshUI()
 {
 	m_healthBar = m_UIPosition.getRect();
 

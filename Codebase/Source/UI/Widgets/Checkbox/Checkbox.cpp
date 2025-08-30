@@ -182,12 +182,8 @@ D2D1_RECT_F Checkbox::getPosition() const
 	return m_checkBoxPosition.rect;
 }
 
-void Checkbox::scale()
-{
-}
-
 // Updates the checkbox based on the provided grid information
-void Checkbox::update()
+void Checkbox::refreshUI()
 {
 	// Create and calculate the checkbox
 	this->m_checkBoxPosition = D2D1::RoundedRect(this->m_UIPosition.getRect(), this->m_roundness * this->m_globalScale, this->m_roundness * this->m_globalScale);

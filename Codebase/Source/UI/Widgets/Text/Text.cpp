@@ -231,13 +231,9 @@ std::wstring Text::getText() const
 	return m_text;
 }
 
-void Text::scale()
-{
-}
-
 // For now we currently do not have scalable UI,
 // This will be fixed at a later stage and will happen in this function.
-void Text::update()
+void Text::refreshUI()
 {
 	this->m_position = this->m_UIPosition.getRect();
 }

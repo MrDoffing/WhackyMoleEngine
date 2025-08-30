@@ -254,7 +254,7 @@ const float PlayerInfo::getItemPadding()
 	return m_ItemBoxPadding;
 }
 
-void GameInformation::update()
+void GameInformation::refreshUI()
 {
 	float xCoord = m_localPlayer.getBackgroundSize().x - m_localPlayer.getItemPadding() - m_localPlayer.getItemSize().x;
 	float yCoord = -m_localPlayer.getBackgroundSize().y - m_iconPadding;
@@ -365,7 +365,7 @@ void GameInformation::createPlayerEntry(ClientID id, int leaderboardPosition, st
 		m_localPlayer.updatePing(ping);
 	}
 
-	this->update();
+	this->refreshUI();
 }
 
 void GameInformation::clearEntries()

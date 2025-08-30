@@ -18,8 +18,7 @@ struct GameRuleSliderInfo {
 class GameRuleSlider : public UIComponent
 {
 private:
-	void scale() override {}
-	void update() override {}
+	void refreshUI() override {}
 	void draw(const D2D1::Matrix3x2F& transform) override {}
 public:
 	std::shared_ptr<Slider> ruleSlider;
@@ -37,10 +36,10 @@ public:
 	}
 
 	void updateInteraction() {
-		ruleSlider->update();
-		ruleDescriptor->update();
+		ruleSlider->refreshUI();
+		ruleDescriptor->refreshUI();
 		hovering = ruleExplainerButton->checkMouseHover();
-		ruleExplainerButton->update();
+		ruleExplainerButton->refreshUI();
 		ruleExplainerBackground->setVisibility(hovering);
 		ruleExplainer->setVisibility(hovering);
 	}
@@ -151,8 +150,7 @@ public:
 class FlipThroughOptions : public UIComponent
 {
 private:
-	void scale() override {}
-	void update() override {}
+	void refreshUI() override {}
 	void draw(const D2D1::Matrix3x2F& transform) override {}
 public:
 	std::shared_ptr<Text> optionText;

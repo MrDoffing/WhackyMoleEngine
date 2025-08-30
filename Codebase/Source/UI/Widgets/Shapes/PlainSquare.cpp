@@ -2,12 +2,7 @@
 #include "PlainSquare.h"
 #include "GamePadHandler.h"
 
-void PlainSquare::scale()
-{
-	this->update();
-}
-
-void PlainSquare::update()
+void PlainSquare::refreshUI()
 {
 	this->m_position = D2D1::RoundedRect(this->m_UIPosition.getRect(), this->m_roundness * this->m_globalScale, this->m_roundness * this->m_globalScale);
 }
@@ -98,7 +93,7 @@ bool PlainSquare::checkMouseClick()
 void PlainSquare::setRoundness(float roundness)
 {
 	this->m_roundness = roundness;
-	this->update();
+	this->refreshUI();
 }
 
 void PlainSquare::setOutlineColor(WidgetColor color)

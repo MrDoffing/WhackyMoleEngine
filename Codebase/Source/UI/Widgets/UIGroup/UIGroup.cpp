@@ -1,11 +1,7 @@
 #include "pch.h"
 #include "UIGroup.h"
 
-void UIGroup::scale()
-{
-}
-
-void UIGroup::update()
+void UIGroup::refreshUI()
 {
 }
 

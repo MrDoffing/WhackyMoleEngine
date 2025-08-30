@@ -92,6 +92,6 @@ public:
 
 
 	void bagChange(int change, float timer);
-	void update() override;
+	void refreshUI() override;
 	int getSize() const;
 };

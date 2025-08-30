@@ -229,7 +229,7 @@ void ScrollableList::clearItems()
 
 int ScrollableList::getItemCount() const
 {
-	return m_items.size();
+	return (int)m_items.size();
 }
 
 void ScrollableList::setSelectedIndex(int index)

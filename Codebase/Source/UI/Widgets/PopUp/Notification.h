@@ -45,7 +45,6 @@ private:
 	Color m_backgroundColor = UIPalette::Notification::Background;
 	Color m_colorStripColor = UIPalette::Notification::Infomation;	//Will change in constructor
 
-	void scale() override;
 	void updatePosition();
 	void updateTimeVisiable(double dt);
 	UIPosition calculatePosition(float2 position, std::wstring title, std::shared_ptr<TextFormat> titleFormat, std::wstring text, std::shared_ptr<TextFormat> textFormat);

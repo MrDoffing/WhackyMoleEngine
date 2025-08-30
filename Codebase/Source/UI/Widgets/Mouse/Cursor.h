@@ -10,8 +10,7 @@ private:
 	std::shared_ptr<SVGLoader> m_mouseDefault;
 	std::shared_ptr<SVGLoader> m_mouseClick;
 
-	void scale() override;
-	void update() override;
+	void refreshUI() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
 	Cursor() noexcept;

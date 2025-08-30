@@ -2,12 +2,7 @@
 #include "Cooldown.h"
 #include "Graphics2D.h"
 
-void Cooldown::scale()
-{
-	// Will be scaled later
-}
-
-void Cooldown::update()
+void Cooldown::refreshUI()
 {
 	this->m_position = this->m_UIPosition.getRect();
 

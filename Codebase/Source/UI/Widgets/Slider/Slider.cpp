@@ -293,13 +293,9 @@ float Slider::getSliderMinValue() const
 	return m_minValue;
 }
 
-void Slider::scale()
-{
-}
-
 // For now we currently do not have scalable UI,
 // This will be fixed at a later stage and will happen in this function.
-void Slider::update()
+void Slider::refreshUI()
 {
 	// Update the main part of the slider
 	this->m_sliderBox = D2D1::RoundedRect(this->m_UIPosition.getRect(), 5.0f * this->m_globalScale, 5.0f * this->m_globalScale);

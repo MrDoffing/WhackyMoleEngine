@@ -47,7 +47,6 @@ private:
 	// Sound
 	static std::unique_ptr<Sound> m_sliderTick;
 
-	void scale() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
 	Slider(UIPosition position = UIPosition(),
@@ -78,6 +77,6 @@ public:
 	float getSliderMaxValue() const;
 	float getSliderMinValue() const;
 
-	void update() override;
+	void refreshUI() override;
 };
 

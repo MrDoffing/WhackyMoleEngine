@@ -4,12 +4,6 @@
 #include "UIPosition.h"
 
 
-
-void Notification::scale()
-{
-	// Will scale later
-}
-
 void Notification::updatePosition()
 {
 	m_background->setUIPosition(m_UIPosition);

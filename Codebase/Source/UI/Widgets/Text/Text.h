@@ -32,7 +32,6 @@ private:
 	LineBreakFormat m_lineBreakFormat = Wrapping;
 	bool m_renderTextBox;
 
-	void scale() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 	void renderTextBox();
 	void adjustLineBreakFormat();
@@ -54,5 +53,5 @@ public:
 
 	IDWriteTextLayout* getTextLayout();
 	std::wstring getText() const;
-	void update() override;
+	void refreshUI() override;
 };

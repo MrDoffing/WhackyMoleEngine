@@ -262,12 +262,7 @@ void Crosshair::setGrappleCharges(int charges)
 	m_remainingCharges = charges;
 }
 
-void Crosshair::scale()
-{
-	// We don't want the crosshair to scale so this function doesn't do anything
-}
-
-void Crosshair::update()
+void Crosshair::refreshUI()
 {
 	//this->m_screenCenter.x = static_cast<float>(Graphics::getInstance()->getScreenSize().x) * 0.5f;
 	//this->m_screenCenter.y = static_cast<float>(Graphics::getInstance()->getScreenSize().y) * 0.5f;

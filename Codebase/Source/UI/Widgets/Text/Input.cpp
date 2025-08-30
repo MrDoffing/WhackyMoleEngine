@@ -55,11 +55,6 @@ void Input::drawCaret()
 	}
 }
 
-void Input::scale()
-{
-	// Will be done later
-}
-
 void Input::draw(const D2D1::Matrix3x2F& transform)
 {
 	// Render input
@@ -147,7 +142,7 @@ void Input::draw(const D2D1::Matrix3x2F& transform)
 	}
 }
 
-void Input::update()
+void Input::refreshUI()
 {
 	this->m_inputField->setUIPosition(this->m_UIPosition);
 
