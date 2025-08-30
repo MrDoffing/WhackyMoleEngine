@@ -870,7 +870,7 @@ bool BotPlayer::mayUsePickaxe() const
 
 bool BotPlayer::mayUseBomb() const
 {
-	return m_bombCooldownTimer == 0.f;
+	return m_bombCooldownTimer == 0.f && Network::getInstance()->getLobbyManager().getType() != LobbyMatchType::Tutorial;
 }
 
 void BotPlayer::usePickaxe()
