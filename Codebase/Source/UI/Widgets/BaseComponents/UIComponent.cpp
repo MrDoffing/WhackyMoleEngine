@@ -127,6 +127,11 @@ bool UIComponent::isVisible() const
 	return m_visibility;
 }
 
+float UIComponent::getGlobalScale() const
+{
+	return m_localScale * m_globalScale;
+}
+
 bool UIComponent::checkMouseIntersection()
 {
 	if (!isVisible())

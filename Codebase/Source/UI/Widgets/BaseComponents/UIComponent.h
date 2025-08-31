@@ -31,7 +31,9 @@ protected:
 	Microsoft::WRL::ComPtr<ID2D1RectangleGeometry> m_transformedWidget;
 	D2D1_RECT_F m_hitbox;
 
-	// For UI scaling using the slider
+	// For UI scaling using the slider,
+	// We have matrix scaling as well, but it does not offer as much control over which direction to scale while keeping resolution and general size.
+	// So I went with the more manual process, it is still very much possible to scale with matrix still for animations and what not.
 	float m_localScale = 1.0f;
 	float m_globalScale = 1.0f;
 
@@ -40,6 +42,7 @@ protected:
 	void setBrush(UINT32 hexColor, float opacity);
 	void setBrush(Color color);
 	void createHitBox();
+	float getGlobalScale() const;
 
 	// Events for settings or when screen resolution changes
 	virtual void refreshUI() {};
