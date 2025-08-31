@@ -43,6 +43,8 @@ private:
 
 	bool m_bugTarget = false;
 
+	double m_claimableTimer = 0.0;
+	double m_claimableDelay = 0.0;
 
 	std::shared_ptr<ParticleSystem> m_sparkle;
 
@@ -101,5 +103,6 @@ public:
 	bool isTargetForBug() const;
 	void markAsBugTarget(bool state);
 
+	void setClaimableDelay(double delay);
 };
 

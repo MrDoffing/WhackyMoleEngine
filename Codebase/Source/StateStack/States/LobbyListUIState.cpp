@@ -4,6 +4,7 @@
 #include "States.h"
 #include "GamePadHandler.h"
 #include "Localization.h"
+#include "IOHandler.h"
 #include <algorithm> // transform wstring to lowercase
 
 // Static game mode strings
@@ -879,6 +880,20 @@ void LobbyListUIState::update(double dt)
 				//	Network::getInstance()->joinLobby(lobby.lobbyId);
 				//else
 				//	Network::getInstance()->spectateLobby(lobby.lobbyId);
+			}
+		}
+
+		// Handle double-click to join lobby
+		for (size_t i = 0; i < m_serverList_scrollableList->getItemCount(); i++)
+		{
+			auto item = m_serverList_scrollableList->getItem(i);
+			if (IO::get()->mouseDoubleClicked(IO::LEFT) && item->checkMouseIntersection())
+			{
+				const LobbyListItemInfo& lobby = m_lobbyListItems[i]->getLobbyInfo();
+				if (i != -1 && lobby.inLobby) 
+				{
+					lobbyMan.joinMatchLobby(lobby.lobbyId);
+				}
 			}
 		}
 

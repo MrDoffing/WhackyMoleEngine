@@ -1658,6 +1658,8 @@ void BotPlayer::onDeath()
 void BotPlayer::onRespawn(float3 position)
 {
 	physicsActive(true);
+
+	setPosition(position);
 }
 
 void BotPlayer::onKnockback(float3 knockback)
