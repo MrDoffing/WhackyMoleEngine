@@ -176,6 +176,10 @@
         "description": "Go in alone to the sandbox mode and explore at your own pace",
         "title": "Sandbox mode"
       },
+      "challenge": {
+        "description": "Compete against other players in this time trial challenge!",
+        "title": "Challenge mode"
+      },
       "title": "Game mode"
     },
     "position": "Position",

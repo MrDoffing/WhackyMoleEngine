@@ -58,7 +58,7 @@ namespace { /* Private Namespace */
 			if(bIOFailure || pCallback->m_hSteamLeaderboardEntries == 0)
 				LOG_WARNING("Failed downloading leaderboard scores!");
 
-			for (size_t i = 0; i < pCallback->m_cEntryCount; i++)
+			for (int i = 0; i < pCallback->m_cEntryCount; i++)
 			{
 				LeaderboardEntry_t steamLeaderboardEntry;
 				SteamUserStats()->GetDownloadedLeaderboardEntry(pCallback->m_hSteamLeaderboardEntries, i, &steamLeaderboardEntry, nullptr, 0);

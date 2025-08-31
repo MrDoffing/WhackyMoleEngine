@@ -164,6 +164,7 @@ private:
 	std::shared_ptr<SelectionCard> m_lobbyListCard;
 	std::shared_ptr<SelectionCard> m_quickplayCard;
 	std::shared_ptr<SelectionCard> m_sandboxCard;
+	std::shared_ptr<SelectionCard> m_challengeCard;
 
 	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
