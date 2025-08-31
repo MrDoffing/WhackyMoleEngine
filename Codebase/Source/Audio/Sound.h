@@ -10,7 +10,7 @@ private:
 	SoundData m_data;
 	std::shared_ptr<SoundID> m_id;
 
-	void createSound();
+	bool createSound();
 	void initialize();
 
 public:
