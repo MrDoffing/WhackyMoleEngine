@@ -1,9 +1,6 @@
 #pragma once
 #include "_UIWidgets.h"
-#include "Network.h"
-
-class FriendInfo;
-class FriendListItem;
+#include "FriendListItem.h"
 
 class GroupMatchmakingWidget : public UIComponent
 {

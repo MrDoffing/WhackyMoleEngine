@@ -14,13 +14,15 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\GroupMatchmakingWidget.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\PlayerGroup\GroupMatchmakingWidget.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\I_LobbyCallback.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\I_LobbyMatch.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\I_Matchmaking.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_Group.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\ScoreboardUI.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\NotificationHandler.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\PlayerGroup\FriendInfo.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\PlayerGroup\FriendListItem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\CustomText.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Entities\DepositStationSpotlight.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_Tutorial.h" />
@@ -359,10 +361,12 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Graphics\Text2D.h" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\GroupMatchmakingWidget.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\PlayerGroup\GroupMatchmakingWidget.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_Group.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\ScoreboardUI.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\NotificationHandler.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\PlayerGroup\FriendInfo.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\PlayerGroup\FriendListItem.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\CustomText.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\DepositStationSpotlight.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\Tutorial\Tutorial.cpp" />
