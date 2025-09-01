@@ -42,7 +42,7 @@ void Tutorial::init()
 {
 	m_tutorialObjective.minedMinerals = 10;
 	m_tutorialObjective.shardPickups = 10;
-	m_tutorialObjective.grappleTime = 5.0;
+	m_tutorialObjective.grappleTime = 4.0;
 	m_tutorialObjective.scannerTime = 2.0;
 	m_tutorialObjective.depositMinerals = 20;
 	m_tutorialObjective.botKills = 1;

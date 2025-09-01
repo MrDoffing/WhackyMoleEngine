@@ -870,7 +870,7 @@ bool BotPlayer::mayUsePickaxe() const
 
 bool BotPlayer::mayUseBomb() const
 {
-	return m_bombCooldownTimer == 0.f && Network::getInstance()->getLobbyManager().getType() != LobbyMatchType::Tutorial;
+	return m_bombCooldownTimer == 0.f && !m_tutorialBot;
 }
 
 void BotPlayer::usePickaxe()
@@ -1688,4 +1688,10 @@ BotPlayer::BotPlayer(const LobbyPlayerInfo& playerInfo, ClientID clientId) :
 	attach<DepositOpenEvent>();
 
 	Taggable::attachTag(Taggable::Tag_ExcludeAsTargetForLarry);
+
+	if (Network::getInstance()->getLobbyManager().getType() == LobbyMatchType::Tutorial)
+	{
+		m_tutorialBot = true;
+		m_pickaxeDamage = 5.f;
+	}
 }
