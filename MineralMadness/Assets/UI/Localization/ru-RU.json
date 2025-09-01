@@ -138,9 +138,11 @@
     },
     "main_menu": {
       "contributers": "Авторы",
+      "more_fun_with_friends": "Больше веселья с друзьями!",
       "multiplayer": "Мультиплеер",
       "options": "Опции",
       "play": "Играть",
+      "press_to_start": "Нажмите в любом месте, чтобы начать tutorial",
       "singleplayer": "Одиночная игра",
       "title": "Минеральное безумие"
     },
@@ -243,7 +245,7 @@
       "multiplayer_ununavailable": "Мультиплеер недоступен.",
       "play": "Играть",
       "steam_not_connected_title": "Пар не подключен",
-      "tutorial_prompt": "Хотите поиграть в учебник?"
+      "tutorial_prompt": "Хотите поиграть в tutorial?"
     },
     "tools": {
       "controls": {
@@ -300,21 +302,23 @@
     "tutorial": {
       "objective": {
         "deposit_minerals": "Сдайте свои минералы на хранение в депозитную станцию.",
+        "kill_bots": "Уничтожьте соперника",
         "mine_minerals": "Добывайте минералы с помощью кирки.",
         "pick_up_shards": "Собирайте осколки с разбитых минералов.",
         "switch_to_bomb": "Переключитесь на бомбу:",
         "use_grappling_hook": "Используйте свой захватный крюк:",
         "use_scanner": "Используйте свой сканер:"
       },
-      "play_tutorial": "Играть в учебник",
+      "play_tutorial": "Играть в tutorial",
       "task": {
         "deposit_minerals": "Минералы месторождения",
+        "kill_bots": "Устранить соперника",
         "mine_minerals": "Добывать полезные ископаемые",
         "pick_up_shards": "Подберите осколки",
         "use_grappling_hook": "Используйте захватный крюк",
         "use_scanner": "Используйте сканер"
       },
-      "title": "Самоучитель:"
+      "title": "Tutorial:"
     }
   }
 }

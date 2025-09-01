@@ -76,7 +76,7 @@ TutorialUIState::TutorialUIState() : StateItem("TutorialUIState")
 
 	m_startText = std::make_shared<Text>(GridPosition(float2(0, 0), float2(500.f, 100.f), HorAlign::Center, VerAlign::Center),
 		UITextFormats::CreateFormat(UIFonts::GameUI::General, 30.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		Localization::getInstance().getWString(L"ui.tutorial.press_to_start")
+		Localization::getInstance().getWString(L"ui.main_menu.press_to_start")
 	);
 	m_startText->setOpacity(0.0f);
 	m_startText->setTranslation(float2(0, 200.f));

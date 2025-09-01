@@ -138,9 +138,11 @@
     },
     "main_menu": {
       "contributers": "القائمون على اللعبة",
+      "more_fun_with_friends": "المزيد من المرح مع الأصدقاء!",
       "multiplayer": "متعدد اللاعبين",
       "options": "خيارات",
       "play": "لعب",
+      "press_to_start": "اضغط على أي مكان لبدء tutorial",
       "singleplayer": "لاعب واحد",
       "title": "جنون المعادن"
     },
@@ -243,7 +245,7 @@
       "multiplayer_ununavailable": "تعدد اللاعبين غير متاح.",
       "play": "لعب",
       "steam_not_connected_title": "البخار غير متصل",
-      "tutorial_prompt": "هل ترغب في تشغيل البرنامج التعليمي؟"
+      "tutorial_prompt": "هل ترغب في تشغيل tutorial؟"
     },
     "tools": {
       "controls": {
@@ -300,21 +302,23 @@
     "tutorial": {
       "objective": {
         "deposit_minerals": "أودع معادنك في محطة الإيداع.",
+        "kill_bots": "القضاء على الخصم",
         "mine_minerals": "نقِّب عن المعادن باستخدام الفأس.",
         "pick_up_shards": "التقط الشظايا من المعادن المحطمة.",
         "switch_to_bomb": "بدّل إلى القنبلة باستخدام:",
         "use_grappling_hook": "استخدم خطاف التشبّث:",
         "use_scanner": "استخدم الماسح الضوئي"
       },
-      "play_tutorial": "تشغيل البرنامج التعليمي",
+      "play_tutorial": "تشغيل tutorial"
       "task": {
         "deposit_minerals": "إيداع المعادن",
+        "kill_bots": "القضاء على الخصم",
         "mine_minerals": "تنقيب عن المعادن",
         "pick_up_shards": "التقاط الشظايا",
         "use_grappling_hook": "استخدام خطاف التشبّث",
         "use_scanner": "استخدام الماسح الضوئي"
       },
-      "title": "كيفية اللعب:"
+      "title": "Tutorial:"
     }
   }
 }

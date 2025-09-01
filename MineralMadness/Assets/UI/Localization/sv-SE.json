@@ -138,9 +138,11 @@
     },
     "main_menu": {
       "contributers": "Medverkande",
+      "more_fun_with_friends": "Roligare med vänner!",
       "multiplayer": "Flera spelare",
       "options": "Inställningar",
       "play": "Spela",
+      "press_to_start": "Tryck var som helst för att starta tutorial",
       "singleplayer": "En spelare",
       "title": "Mineral Madness"
     },
@@ -300,6 +302,7 @@
     "tutorial": {
       "objective": {
         "deposit_minerals": "Sätt in dina mineraler i insättningsstationen.",
+        "kill_bots": "Eliminera en motståndare",
         "mine_minerals": "Bryt mineraler med hjälp av hackan.",
         "pick_up_shards": "Plocka upp skärvor från krossade mineraler.",
         "switch_to_bomb": "Växla till bomb med:",
@@ -309,6 +312,7 @@
       "play_tutorial": "Spela tutorialen",
       "task": {
         "deposit_minerals": "Sätt in mineraler",
+        "kill_bots": "Eliminera motståndare",
         "mine_minerals": "Bryt mineraler",
         "pick_up_shards": "Plocka upp skärvor",
         "use_grappling_hook": "Använd änterhake",

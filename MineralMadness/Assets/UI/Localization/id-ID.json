@@ -138,9 +138,11 @@
     },
     "main_menu": {
       "contributers": "Kredit",
+      "more_fun_with_friends": "Lebih menyenangkan bersama teman-teman!",
       "multiplayer": "Multipemain",
       "options": "Opsi",
       "play": "Main",
+      "press_to_start": "Tekan di mana saja untuk memulai tutorial",
       "singleplayer": "Pemain tunggal",
       "title": "Kegilaan Mineral"
     },
@@ -300,6 +302,7 @@
     "tutorial": {
       "objective": {
         "deposit_minerals": "Simpan mineral Anda di stasiun penyimpanan.",
+        "kill_bots": "Menghilangkan lawan",
         "mine_minerals": "Tambang mineral dengan beliung.",
         "pick_up_shards": "Ambil pecahan dari mineral yang hancur.",
         "switch_to_bomb": "Beralih ke bom dengan:",
@@ -309,6 +312,7 @@
       "play_tutorial": "Mainkan tutorial",
       "task": {
         "deposit_minerals": "Setor mineral",
+        "kill_bots": "Hilangkan lawan",
         "mine_minerals": "Tambang mineral",
         "pick_up_shards": "Ambil pecahan",
         "use_grappling_hook": "Gunakan pengait",

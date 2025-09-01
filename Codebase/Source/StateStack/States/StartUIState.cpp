@@ -180,7 +180,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 		UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.0f * messageboardSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 		Localization::getInstance().getWString(L"ui.start.messageBoard")
 	);
-	m_message->setText("MORE FUN WITH FRIENDS!");
+	m_message->setText(Localization::getInstance().getWString(L"ui.main_menu.more_fun_with_friends"));
 	m_message->setColor(UIPalette::Button::Standard::Text);
 	m_messageboardHit.setSound("messageboardHit");
 
