@@ -142,7 +142,7 @@
       "multiplayer": "Мультиплеер",
       "options": "Опции",
       "play": "Играть",
-      "press_to_start": "Нажмите в любом месте, чтобы начать tutorial",
+      "press_to_start": "Нажмите в любом месте, чтобы начать обучение",
       "singleplayer": "Одиночная игра",
       "title": "Минеральное безумие"
     },
@@ -245,7 +245,7 @@
       "multiplayer_ununavailable": "Мультиплеер недоступен.",
       "play": "Играть",
       "steam_not_connected_title": "Пар не подключен",
-      "tutorial_prompt": "Хотите поиграть в tutorial?"
+      "tutorial_prompt": "Хотите поиграть в обучение?"
     },
     "tools": {
       "controls": {
@@ -309,7 +309,7 @@
         "use_grappling_hook": "Используйте свой захватный крюк:",
         "use_scanner": "Используйте свой сканер:"
       },
-      "play_tutorial": "Играть в tutorial",
+      "play_tutorial": "Играть в обучение",
       "task": {
         "deposit_minerals": "Минералы месторождения",
         "kill_bots": "Устранить соперника",
@@ -318,7 +318,7 @@
         "use_grappling_hook": "Используйте захватный крюк",
         "use_scanner": "Используйте сканер"
       },
-      "title": "Tutorial:"
+      "title": "Обучение:"
     }
   }
 }

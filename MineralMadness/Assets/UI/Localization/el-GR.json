@@ -245,7 +245,7 @@
       "multiplayer_ununavailable": "Το παιχνίδι πολλαπλών παικτών δεν είναι διαθέσιμο.",
       "play": "Παίξε",
       "steam_not_connected_title": "Ο ατμός δεν είναι συνδεδεμένος",
-      "tutorial_prompt": "Θα θέλατε να παίξετε το tutorial;"
+      "tutorial_prompt": "Θα θέλατε να παίξετε την εκμάθηση;"
     },
     "tools": {
       "controls": {
@@ -309,7 +309,7 @@
         "use_grappling_hook": "Χρησιμοποιήστε το άγκιστρο αρπάγης σας:",
         "use_scanner": "Χρησιμοποιήστε τον σαρωτή σας:"
       },
-      "play_tutorial": "Παίξε το tutorial",
+      "play_tutorial": "Παίξε την εκμάθηση"
       "task": {
         "deposit_minerals": "Κατάθεση ορυκτών",
         "kill_bots": "Εξάλειψη αντιπάλου",
@@ -318,7 +318,7 @@
         "use_grappling_hook": "Χρήση άγκιστρου αρπάγης",
         "use_scanner": "Χρήση σαρωτή"
       },
-      "title": "Tutorial:"
+      "title": "Εκμάθηση:"
     }
   }
 }

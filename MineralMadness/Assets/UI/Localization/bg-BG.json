@@ -142,7 +142,7 @@
       "multiplayer": "Групова игра",
       "options": "Настройки",
       "play": "Пускане",
-      "press_to_start": "Натиснете където и да е, за да започнете tutorial",
+      "press_to_start": "Натиснете където и да е, за да започнете обучението",
       "singleplayer": "Самостоятелна игра",
       "title": "Минерална лудост"
     },
@@ -245,7 +245,7 @@
       "multiplayer_ununavailable": "Мултиплейърът не е достъпен.",
       "play": "Пускане",
       "steam_not_connected_title": "Steam не е свързан",
-      "tutorial_prompt": "Искате ли да изиграете tutorial?"
+      "tutorial_prompt": "Искате ли да изиграете обучението?"
     },
     "tools": {
       "controls": {
@@ -309,7 +309,7 @@
         "use_grappling_hook": "Използвайте граплинг куката си:",
         "use_scanner": "Използвайте скенера си:"
       },
-      "play_tutorial": "Възпроизвеждане на tutorial",
+      "play_tutorial": "Възпроизвеждане на обучението",
       "task": {
         "deposit_minerals": "Депозиране на минерали",
         "kill_bots": "Елиминиране на опонента",
@@ -318,7 +318,7 @@
         "use_grappling_hook": "Използване на граплинг кука",
         "use_scanner": "Използване на скенер"
       },
-      "title": "Tutorial:"
+      "title": "Обучение:"
     }
   }
 }
