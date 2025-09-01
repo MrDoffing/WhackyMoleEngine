@@ -138,9 +138,11 @@
     },
     "main_menu": {
       "contributers": "Credits",
+      "more_fun_with_friends": "Meer plezier met vrienden!",
       "multiplayer": "Multiplayer",
       "options": "Opties",
       "play": "Speel",
+      "press_to_start": "Druk op een willekeurige plaats om de tutorial te starten",
       "singleplayer": "Voor één speler",
       "title": "Mineral Madness"
     },
@@ -300,21 +302,23 @@
     "tutorial": {
       "objective": {
         "deposit_minerals": "Stort je Mineralen in het Statiegeldstation.",
+        "kill_bots": "Een tegenstander uitschakelen",
         "mine_minerals": "Mineralen delven met houweel.",
         "pick_up_shards": "Raap scherven op van verbrijzelde Mineralen.",
         "switch_to_bomb": "Schakel over naar bom met:",
         "use_grappling_hook": "Gebruik je grijphaak:",
         "use_scanner": "Gebruik uw scanner:"
       },
-      "play_tutorial": "De zelfstudie afspelen",
+      "play_tutorial": "De tutorial afspelen",
       "task": {
         "deposit_minerals": "Afzetting mineralen",
+        "kill_bots": "Tegenstander uitschakelen",
         "mine_minerals": "Mineralen delven",
         "pick_up_shards": "Scherven oprapen",
         "use_grappling_hook": "Gebruik grijphaak",
         "use_scanner": "Scanner gebruiken"
       },
-      "title": "Zelfstudie:"
+      "title": "Tutorial:"
     }
   }
 }

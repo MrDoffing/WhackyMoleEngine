@@ -138,9 +138,11 @@
     },
     "main_menu": {
       "contributers": "Lopputekstit",
+      "more_fun_with_friends": "Enemmän hauskaa ystävien kanssa!",
       "multiplayer": "Moninpeli",
       "options": "Asetukset",
       "play": "Pelaa",
+      "press_to_start": "Aloita tutorial painamalla missä tahansa",
       "singleplayer": "Yksinpeli",
       "title": "Mineraalihulluus"
     },
@@ -243,7 +245,7 @@
       "multiplayer_ununavailable": "Moninpeli ei ole käytettävissä.",
       "play": "Pelaa",
       "steam_not_connected_title": "Höyryä ei ole kytketty",
-      "tutorial_prompt": "Haluaisitko pelata opetusohjelmaa?"
+      "tutorial_prompt": "Haluaisitko pelata tutorialia?"
     },
     "tools": {
       "controls": {
@@ -300,21 +302,23 @@
     "tutorial": {
       "objective": {
         "deposit_minerals": "Talleta mineraalit talletusasemalle.",
+        "kill_bots": "Eliminoi vastustaja",
         "mine_minerals": "Louhi mineraaleja piikillä.",
         "pick_up_shards": "Poimi sirpaleita hajonneista mineraaleista.",
         "switch_to_bomb": "Vaihda pommiin:",
         "use_grappling_hook": "Käytä tarttumakoukkua:",
         "use_scanner": "Käytä skanneria:"
       },
-      "play_tutorial": "Toista opetusohjelma",
+      "play_tutorial": "Toista tutorial",
       "task": {
         "deposit_minerals": "Talleta mineraalit",
+        "kill_bots": "Eliminoi vastustaja",
         "mine_minerals": "Louhi mineraaleja",
         "pick_up_shards": "Poimi sirpaleet",
         "use_grappling_hook": "Käytä tarttumakoukkua",
         "use_scanner": "Käytä skanneria"
       },
-      "title": "Opetusohjelma:"
+      "title": "Tutorial:"
     }
   }
 }

@@ -138,9 +138,11 @@
     },
     "main_menu": {
       "contributers": "Medvirkende",
+      "more_fun_with_friends": "Mer moro med venner!",
       "multiplayer": "Flerspiller",
       "options": "Alternativer",
       "play": "Spill",
+      "press_to_start": "Trykk hvor som helst for å starte tutorial"
       "singleplayer": "Enspiller",
       "title": "Mineralsk galskap"
     },
@@ -243,7 +245,7 @@
       "multiplayer_ununavailable": "Flerspiller er ikke tilgjengelig.",
       "play": "Spill",
       "steam_not_connected_title": "Damp ikke tilkoblet",
-      "tutorial_prompt": "Har du lyst til å spille veiledningen?"
+      "tutorial_prompt": "Har du lyst til å spille tutorialen?"
     },
     "tools": {
       "controls": {
@@ -300,21 +302,23 @@
     "tutorial": {
       "objective": {
         "deposit_minerals": "Sett inn mineralene på innskuddsstasjonen.",
+        "kill_bots": "Eliminere en motstander",
         "mine_minerals": "Utvinn mineraler med hakken.",
         "pick_up_shards": "Plukk opp skår fra knuste mineraler.",
         "switch_to_bomb": "Bytt til bombe med:",
         "use_grappling_hook": "Bruk gripekroken din:",
         "use_scanner": "Bruk skanneren din:"
       },
-      "play_tutorial": "Spill veiledning",
+      "play_tutorial": "Spill tutorial",
       "task": {
         "deposit_minerals": "Sett inn mineraler",
+        "kill_bots": "Eliminere motstanderen",
         "mine_minerals": "Gruvedrift av mineraler",
         "pick_up_shards": "Plukk opp skår",
         "use_grappling_hook": "Bruk gripekrok",
         "use_scanner": "Bruk skanner"
       },
-      "title": "Veiledning:"
+      "title": "Tutorial:"
     }
   }
 }

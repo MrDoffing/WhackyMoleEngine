@@ -138,9 +138,11 @@
     },
     "main_menu": {
       "contributers": "제작진",
+      "more_fun_with_friends": "친구들과 함께 더 즐거운 시간을 보내세요!",
       "multiplayer": "멀티플레이어",
       "options": "옵션",
       "play": "플레이",
+      "press_to_start": "튜토리얼을 시작하려면 아무 곳이나 누르세요.",
       "singleplayer": "싱글플레이어",
       "title": "미네랄 광기"
     },
@@ -300,6 +302,7 @@
     "tutorial": {
       "objective": {
         "deposit_minerals": "입금 스테이션에 광물을 입금합니다.",
+        "kill_bots": "상대 제거",
         "mine_minerals": "곡괭이를 사용하여 광물을 채굴하세요.",
         "pick_up_shards": "부서진 광물에서 파편을 수집합니다.",
         "switch_to_bomb": "폭탄으로 전환합니다:",
@@ -309,6 +312,7 @@
       "play_tutorial": "튜토리얼 재생하기",
       "task": {
         "deposit_minerals": "광물 입금",
+        "kill_bots": "상대 제거",
         "mine_minerals": "광물 채굴",
         "pick_up_shards": "파편 픽업",
         "use_grappling_hook": "그래플링 후크 사용",
