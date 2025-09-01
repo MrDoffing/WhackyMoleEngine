@@ -142,7 +142,8 @@
       "options": "Options",
       "play": "Play",
       "singleplayer": "Singleplayer",
-      "title": "Mineral Madness"
+      "title": "Mineral Madness",
+      "press_to_start" : "Press anywhere to start tutorial"
     },
     "matchmaking": {
       "connectingtolobby": "Connecting to lobby...",
@@ -308,7 +309,6 @@
         "kill_bots" : "Eliminate an opponent"
       },
       "play_tutorial": "Play the tutorial",
-      "press_to_start" : "Press anywhere to start tutorial",
       "task": {
         "deposit_minerals": "Deposit minerals",
         "mine_minerals": "Mine minerals",
