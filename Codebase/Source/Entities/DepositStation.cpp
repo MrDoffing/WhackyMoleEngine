@@ -384,7 +384,7 @@ void DepositStation::dropMineralShards()
 	std::string particleMeshName = Mineral::s_mineralParticles[rand() % Mineral::s_mineralParticles.size()];
 	float3 color = Mineral::s_mineralColors[rand() % Mineral::s_mineralColors.size()];
 	shardPtr->init(particleMeshName, color);
-	shardPtr->setClaimableDelay(0.4);
+	shardPtr->setClaimableDelay(0.4f);
 	float3 force = float3(RandomFloat(-1, 1), RandomFloat(0.5f, 2), RandomFloat(-1, 1));
 	force.Normalize();
 	force *= 2.f;

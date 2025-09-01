@@ -95,7 +95,7 @@ void TutorialUIState::destruct()
 {
 }
 
-void TutorialUIState::update(double dt)
+void TutorialUIState::update(float dt)
 {
 	CommonMenuFoundation::update(dt);
 

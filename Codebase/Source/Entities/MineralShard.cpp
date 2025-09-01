@@ -408,7 +408,7 @@ void MineralShard::markAsBugTarget(bool state)
 	m_bugTarget = state;
 }
 
-void MineralShard::setClaimableDelay(double delay)
+void MineralShard::setClaimableDelay(float delay)
 {
 	m_claimableDelay = delay;
 }
