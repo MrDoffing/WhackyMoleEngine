@@ -58,7 +58,7 @@ UIPosition::UIPosition(float2 position, float2 size, HorAlign horAlign, VerAlign
 	m_position = position;
 }
 
-UIPosition::UIPosition(float left, float right, float top, float bottom)
+UIPosition::UIPosition(float left, float top, float right, float bottom)
 {
 	m_left = left;
 	m_right = right;

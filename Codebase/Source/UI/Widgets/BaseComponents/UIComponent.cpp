@@ -54,17 +54,18 @@ void UIComponent::onEvent(const Event* e)
 		if (m_isRootParent)
 		{
 			const DelegateResolutionEvent* v = static_cast<const DelegateResolutionEvent*>(e);
+
 			// Keep relative position
 			const float ratioHeight = (float)v->clientHeight / (float)v->prevClientHeight;
 			const float ratioWidth = (float)v->clientWidth / (float)v->prevClientWidth;
 			const float2 newTranslation = getTranslation() * float2(ratioWidth, ratioHeight);
-			setTranslation(newTranslation);
+			//setTranslation(newTranslation);
 			// Handle scaling
 			// UI will scale down when below default size.
 			const float2 sizeReference = MINIMUM_SCREEN_SIZE_FOR_UI_SCALING;
 			const float preScale = std::fmin(std::fmin((float)v->prevClientWidth / sizeReference.x, (float)v->prevClientHeight / sizeReference.y), 1.f);
 			const float newScale = std::fmin(std::fmin((float)v->clientWidth / sizeReference.x, (float)v->clientHeight / sizeReference.y), 1.f);
-			setScale(getScale() * newScale / preScale);
+			//setScale(getScale() * newScale / preScale);
 		}
 
 		// update the transform matrix

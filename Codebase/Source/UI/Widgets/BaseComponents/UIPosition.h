@@ -24,7 +24,7 @@ private:
 
 public:
 	UIPosition(float2 position = float2(0.0f, 0.0f), float2 size = float2(100.0f, 100.0f), HorAlign horAlign = HorAlign::Center, VerAlign verAlign = VerAlign::Center);
-	UIPosition(float left, float right, float top, float bottom);
+	UIPosition(float left, float top, float right, float bottom);
 	UIPosition(const D2D1_RECT_F& rect);
 	virtual ~UIPosition() = default;
 

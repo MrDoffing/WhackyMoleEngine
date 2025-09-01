@@ -30,16 +30,28 @@ private:
 	std::shared_ptr<Text> m_numberOfGroupMembers;
 	std::vector<std::shared_ptr<Text>> m_groupMembers;
 	std::vector<std::shared_ptr<FriendInfo>> m_friends;
+	// - - - -  - - - - - - -
+	std::shared_ptr<UIGroup> m_root;
+
+	std::shared_ptr<UIRectangle> m_strip;
+	std::shared_ptr<UIRectangle> m_playerBorder;
+	std::shared_ptr<UIRectangle> m_playerIcon;
+	std::shared_ptr<UIButton> m_createGroup;
+	const float m_stripHeight = 60.0f;
+	const float2 m_iconSize = float2(50.0f, 50.0f);
+	const float m_buttonOffset = 2.5f;
+	// - - - -  - - - - - - -
 
 	float m_currentTimeFriendList = 0.0f;
 	float m_currentTimeGroup = 0.0f;
 
 	void updateWidgets(double dt);
+	void refreshUI() override;
 	void getFriends();
 	std::wstring convertGroupStateToString(GroupState state);
 
 public:
-	GroupMatchmakingWidget(UIPosition gridPosition = UIPosition());
+	GroupMatchmakingWidget(UIPosition position = UIPosition());
 
 	void update(double dt);
 	bool checkMouseIntersection() override;

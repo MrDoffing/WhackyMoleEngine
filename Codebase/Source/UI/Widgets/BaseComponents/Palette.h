@@ -141,6 +141,17 @@ namespace UIPalette
 		const Color SectionHeaderFadeEnd = DarkPurple;
 	}
 
+	namespace Group {
+		const Color Background = Color(0x251F25, 1.0f);
+		const Color BackgroundStrip = Color(0x3E3546, 1.0f);
+		const Color PlayerBorder = Color(0xF79617, 1.0f);
+		const Color Offline = Color(0x625465, 1.0f);
+		const Color Online = Color(0x4DA24A, 1.0f);
+		const Color Invited = Color(0xF79617, 1.0f);
+		const Color InGroup = Color(0xffffff, 1.0f);
+		const Color Text = Color(0xffffff, 1.0f);
+	}
+
 	namespace PopUp {
 		const Color Text = Color(0xffffff, 1.0f);
 		const Color Background = Color(0x3E3546, 1.f);
@@ -177,6 +188,11 @@ namespace UIPalette
 			const Color Text = Color(0xffffff, 1.0f);
 			const Color Base = Color(0xE83B3B, 1.0f);
 			const Color Shadow = Color(0xAE2334, 1.0f);
+		}
+		namespace Invite { //Green for [INVITE] and [+]
+			const Color Text = Color(0xffffff, 1.0f);
+			const Color Base = Color(0x4DA24A, 1.0f);
+			const Color Shadow = Color(0x265C42, 1.0f);
 		}
 	}
 

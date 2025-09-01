@@ -153,7 +153,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_mineralMadness->setTranslation(logoPos);
 
 	//TEST
-	UITest = std::make_unique<Image>(UIPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"MineralMadnessUIScoreboard.png");
+	UITest = std::make_unique<Image>(UIPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"MineralMadnessGroup1.png");
 	//TEST
 
 	std::shared_ptr<TextFormat> buttonTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
@@ -278,8 +278,8 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 
 
-	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(UIPosition());
-	m_groupMatchmakingWidget->setTranslation(screenSize.x - 150.0f, screenSize.y - 50.f);
+	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
+	//m_groupMatchmakingWidget->setTranslation(screenSize.x - 150.0f, screenSize.y - 50.f);
 	m_groupMatchmakingWidget->setIsRootParent();
 
 

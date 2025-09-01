@@ -4,6 +4,15 @@
 
 void GroupMatchmakingWidget::updateWidgets(double dt)
 {
+	m_createGroup->updateInteraction(dt);
+	if (m_createGroup->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
+		m_createGroup->setPressed(true);
+	}
+	else {
+		m_createGroup->setPressed(false);
+	}
+
+
 	m_button->updateInteraction(dt);
 
 	if (m_windowGroup->isVisible())
@@ -43,6 +52,21 @@ void GroupMatchmakingWidget::updateWidgets(double dt)
 	else
 		m_leaveGroupButton->setPressed(false);
 
+}
+
+void GroupMatchmakingWidget::refreshUI()
+{
+	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
+	float scale = getGlobalScale();
+
+	m_root->setTranslation(screenSize);
+	m_strip->setUIPosition(UIPosition(float2(0.0f, 0.0f), float2(screenSize.x, m_stripHeight * scale), HorAlign::Right, VerAlign::Bottom));
+	m_playerBorder->setUIPosition(UIPosition(float2(0.0f, 0.0f), float2(m_stripHeight, m_stripHeight) * scale, HorAlign::Right, VerAlign::Bottom));
+	m_playerIcon->setUIPosition(UIPosition(float2(-m_stripHeight * 0.5f, -m_stripHeight * 0.5f) * scale, m_iconSize * scale, HorAlign::Center, VerAlign::Center));
+	m_createGroup->setUIPosition(UIPosition(float2(-m_stripHeight, -m_buttonOffset * 0.5f) * scale, float2(m_stripHeight, m_stripHeight) * scale, HorAlign::Right, VerAlign::Bottom));
+	m_createGroup->setEdgeRoundess(m_buttonOffset * 0.5f * scale);
+	m_createGroup->setShadowOffset(m_buttonOffset * scale);
+	m_createGroup->init();
 }
 
 void GroupMatchmakingWidget::getFriends()
@@ -85,9 +109,32 @@ std::wstring GroupMatchmakingWidget::convertGroupStateToString(GroupState state)
 
 
 
-GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition gridPosition)
+GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 {
-	this->setUIPosition(gridPosition);
+	this->setUIPosition(position);
+	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
+	m_root = std::make_shared<UIGroup>();
+	UINode::addChild(m_root);
+	m_root->setTranslation(screenSize);
+	//m_root->setIsRootParent(true);
+
+	m_strip = std::make_shared<UIRectangle>();
+	m_strip->setSolidFillColor(UIPalette::Group::BackgroundStrip);
+	m_root->addChild(m_strip);
+
+	m_playerBorder = std::make_shared<UIRectangle>();
+	m_playerBorder->setSolidFillColor(UIPalette::Group::PlayerBorder);
+	m_strip->addChild(m_playerBorder);
+
+	m_playerIcon = std::make_shared<UIRectangle>();
+	m_playerIcon->setSolidFillColor(UIPalette::Group::Background);
+	m_playerBorder->addChild(m_playerIcon);
+
+	m_createGroup = std::make_shared<UIButton>();
+	m_createGroup->setColor(UIPalette::Button::Miscellaneous::Base, UIPalette::Button::Miscellaneous::Shadow, UIPalette::Button::Miscellaneous::Text);
+	m_createGroup->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 45.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),L"+");
+	m_playerBorder->addChild(m_createGroup);
+	refreshUI();
 
 	m_button = std::make_shared<UIButton>(UIPosition(float2(0.0f, 0.0f), m_buttonSize));
 	m_button->setText(
@@ -226,15 +273,12 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition gridPosition)
 		m_groupMembers.push_back(groupMember);
 	}
 
-	m_UIRoot = std::make_shared<UIGroup>();
 	m_windowGroup = std::make_shared<UIGroup>();
 	m_friendListGroup = std::make_shared<UIGroup>();
 	m_groupListGroup = std::make_shared<UIGroup>();
 	m_groupMembersGroup = std::make_shared<UIGroup>();
-	UINode::addChild(m_UIRoot);
 
-	m_UIRoot->addChild(m_button);
-	m_UIRoot->addChild(m_windowGroup);
+	m_root->addChild(m_windowGroup);
 
 	m_windowGroup->addChild(m_window);
 	m_windowGroup->addChild(m_friendListGroup);
@@ -267,7 +311,7 @@ void GroupMatchmakingWidget::update(double dt)
 {
 	updateWidgets(dt);
 
-	if (m_button->isPressed())
+	if (m_createGroup->isPressed())
 	{
 		m_windowGroup->setVisibility(!m_windowGroup->isVisible());
 	}
