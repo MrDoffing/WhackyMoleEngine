@@ -275,7 +275,7 @@ void LobbyV2UIState::updateReadyButton(float dt)
 				}
 			}
 			// If only the local player is not ready, oscillate
-			shouldOscillate = (notReady && !alone);
+			shouldOscillate = (!notReady && !alone);
 		}
 	}
 
