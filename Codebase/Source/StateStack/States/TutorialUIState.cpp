@@ -99,20 +99,22 @@ void TutorialUIState::update(double dt)
 {
 	CommonMenuFoundation::update(dt);
 
+	//updates animation and hover
+	updateTitleAnimation(dt);
+
 	m_startTimer += dt;
 
 	if (m_startTimer <= m_zoomDuration)
 		updateTitleZoomIn();
 	else if (m_startTimer <= m_zoomDuration + m_textFadeInTime)
 		m_startText->setOpacity(sqrt((m_startTimer - m_zoomDuration) / m_textFadeInTime));
-
-	//updates animation and hover
-	updateTitleAnimation(dt);
-
-	if (IO::checkMousePress() != IO::MouseButton(-1) || 
-		IO::checkKeyPress() != DirectX::Keyboard::Keys(-1) || 
-		GP::getInstance()->checkGamePadPress() != GamePadButton::EMPTY)
-		Network::getInstance()->getLobbyManager().createLobby_Tutorial();
+	else
+	{
+		if (IO::checkMousePress() != IO::MouseButton(-1) ||
+			IO::checkKeyPress() != DirectX::Keyboard::Keys(-1) ||
+			GP::getInstance()->checkGamePadPress() != GamePadButton::EMPTY)
+			Network::getInstance()->getLobbyManager().createLobby_Tutorial();
+	}
 }
 
 void TutorialUIState::draw()

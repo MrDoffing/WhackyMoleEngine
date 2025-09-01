@@ -66,6 +66,11 @@ void Tutorial::init()
 	m_botKillBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X12, GRID_Y::Y8, 20.0f, 20.0f, GRID_POSITION_TYPE::TOP_LEFT), textFormat, L"", 255.f);
 	m_depositBox = std::make_unique<Checkbox>(GridPosition(GRID_X::X12, GRID_Y::Y9, 20.0f, 20.0f, GRID_POSITION_TYPE::TOP_LEFT), textFormat, L"", 255.f);
 
+	m_botKillBox->setTextColor(Color(float4(0.5f, 0.5f, 0.5f, 0.5f)));
+	m_botKillBox->setCheckBoxColor(Color(float4(0.4f, 0.5f, 0.6f, 0.5f)), Color(float4(0.4f, 0.5f, 0.6f, 0.5f)), Color(float4(0.4f, 0.5f, 0.6f, 0.5f)));
+	m_depositBox->setTextColor(Color(float4(0.5f, 0.5f, 0.5f, 0.5f)));
+	m_depositBox->setCheckBoxColor(Color(float4(0.4f, 0.5f, 0.6f, 0.5f)), Color(float4(0.4f, 0.5f, 0.6f, 0.5f)), Color(float4(0.4f, 0.5f, 0.6f, 0.5f)));
+
 	std::shared_ptr<TextFormat> objectiveFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 32.0f);
 	objectiveFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	m_currentObjectiveText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y3, 800.0f, 50.0f, GRID_POSITION_TYPE::TOP), objectiveFormat, Localization::getWString(L"ui.tutorial.objective.mine_minerals"));
@@ -114,13 +119,17 @@ void Tutorial::update(double dt)
 	{
 		// Activate bots when other objectives are done
 		m_botsActivated = true;
+		m_botKillBox->setTextColor(Color(float4(1.f)));
+		m_botKillBox->setCheckBoxColor(Color(0xc7dcd0, 1.0f), Color(0xffffff, 1.0f), Color(0xc7dcd0, 1.0f));
 		TutorialBotEvent e;
 		e.dispatch();
 	}
 	if (!m_stationActivated	&& m_miningDone	&& m_shardsDone	&& m_grappleDone && m_scannerDone && m_botKillsDone)
 	{
 		// Activate station when other objectives are done
-		m_stationActivated = true;
+		m_stationActivated = true; 
+		m_depositBox->setTextColor(Color(float4(1.f)));
+		m_depositBox->setCheckBoxColor(Color(0xc7dcd0, 1.0f), Color(0xffffff, 1.0f), Color(0xc7dcd0, 1.0f));
 		TutorialStationEvent e;
 		e.dispatch();
 	}
