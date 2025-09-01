@@ -167,7 +167,7 @@ void TestingState::destruct()
 {
 }
 
-void TestingState::update(double dt)
+void TestingState::update(float dt)
 {
 	IO* io = IO::get();
 	Physics::get()->update(dt);
@@ -396,11 +396,11 @@ void TestingState::update(double dt)
 	aThing.setPosition(bonePos);
 
 
-	m_animation.update((float)dt);
-	m_animation2.update((float)dt);
+	m_animation.update(dt);
+	m_animation2.update(dt);
 	m_grapplingHookTest.update(dt);
 
-	m_pickaxeAnimatedTest.update((float)dt);
+	m_pickaxeAnimatedTest.update(dt);
 
 }
 

@@ -27,7 +27,7 @@ size_t UIDropdown::getSelectedIdx() const
 	return m_selectedIdx;
 }
 
-bool UIDropdown::updateInteraction(double dt)
+bool UIDropdown::updateInteraction(float dt)
 {
 	bool updated = false;
 	m_btnLeft->updateInteraction(dt);
@@ -55,7 +55,7 @@ bool UIDropdown::updateInteraction(double dt)
 		return -a * a * a - a * a;
 		};
 	if (m_animTime < m_animTimeDuration) {
-		m_animTime = Clamp<float>(m_animTime + (float)dt, 0, m_animTimeDuration);
+		m_animTime = Clamp<float>(m_animTime + dt, 0, m_animTimeDuration);
 		m_selectionText_pre->setVisibility(true);
 		m_selectionText_cur->setVisibility(true);
 		float animPre = Saturate(Map(m_animTime, 0, m_animTimeDuration / 2, 0, 1));

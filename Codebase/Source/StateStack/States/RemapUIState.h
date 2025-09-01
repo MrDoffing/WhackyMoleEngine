@@ -16,9 +16,9 @@ private:
 public:
 	ControlEntry(float2 pos, GridPosition position, Controls::ControlFunction function, ConsoleType type) noexcept;
 	virtual ~ControlEntry() = default;
-	bool newKeyBind(double dt);
+	bool newKeyBind(float dt);
 	Controls::ControlFunction getFunction();
-	void updateInput(double dt);
+	void updateInput(float dt);
 };
 
 
@@ -67,7 +67,7 @@ public:
 
 	void init() override;
 	void destruct() override;
-	void update(double dt) override;
+	void update(float dt) override;
 	void draw() override;
 	void drawUI() override;
 	void play() override;

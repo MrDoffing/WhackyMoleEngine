@@ -1049,7 +1049,7 @@ void Lobby_Online::leaveLobby()
 	}
 }
 
-void Lobby_Online::update(double dt)
+void Lobby_Online::update(float dt)
 {
 	if (isInLobby() && getStatus() == LobbyStatus::Healthy) {
 		updateLobbyMembers();
@@ -1067,7 +1067,7 @@ void Lobby_Online::update(double dt)
 					message_startCountdown();
 				}
 				if (m_enableTimeLimit) {
-					m_countdownTimer = max(m_countdownTimer - (float)dt, 0.f);
+					m_countdownTimer = max(m_countdownTimer - dt, 0.f);
 					if (m_countdownTimer < m_countdownTimerDuration) {
 						message_startCountdown();
 					}
@@ -1076,7 +1076,7 @@ void Lobby_Online::update(double dt)
 			else if (m_lobbyState == LobbyState::Countdown) {
 				// update countdown
 				float preCountdown = m_countdownTimer;
-				m_countdownTimer = max(m_countdownTimer - (float)dt, 0.f);
+				m_countdownTimer = max(m_countdownTimer - dt, 0.f);
 				if (m_countdownTimer == 0.f && preCountdown > 0) {
 					message_connect();
 				}
@@ -1111,10 +1111,10 @@ void Lobby_Online::update(double dt)
 		}
 		else { // non lobby owner logic
 			if (m_lobbyState == LobbyState::Setup && m_enableTimeLimit) {
-				m_countdownTimer = max(m_countdownTimer - (float)dt, 0.f);
+				m_countdownTimer = max(m_countdownTimer - dt, 0.f);
 			}
 			else if (m_lobbyState == LobbyState::Countdown) {
-				m_countdownTimer = max(m_countdownTimer - (float)dt, 0.f);
+				m_countdownTimer = max(m_countdownTimer - dt, 0.f);
 			}
 		}
 	}

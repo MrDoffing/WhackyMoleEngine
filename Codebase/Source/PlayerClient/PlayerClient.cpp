@@ -252,7 +252,7 @@ void PlayerClient::onInitilization()
 	StateMachine::triggerEvent(StateMachine_Player_Event::Finished);
 }
 
-void PlayerClient::updatePowerups(double dt)
+void PlayerClient::updatePowerups(float dt)
 {
 	// Activate stored powerup
 	if (Controls::controlPressed(Controls::ControlFunction::ACTIVATE_POWER_UP) && m_powerupQueue.size() > 0)
@@ -317,7 +317,7 @@ std::shared_ptr<PowerupItem> PlayerClient::createPowerupItem(PowerupType type)
 	return powerup;
 }
 
-void PlayerClient::updateToolBobbing(double dt)
+void PlayerClient::updateToolBobbing(float dt)
 {
 	float walkingSpeed = min(float3(getPosition() - m_toolBobbingOldPos).Length() / max(float(dt), 0.0001f), 2.0f);
 	m_toolBobbingOldPos = getPosition();
@@ -325,7 +325,7 @@ void PlayerClient::updateToolBobbing(double dt)
 	if (isOnGroundContinuous(0.3f) && walkingSpeed > 0.f)
 	{
 		m_toolBobbingPosReturnAnimationValue = 0.f;
-		m_toolBobbingPosAnimationValue += (float)dt * m_toolBobbingPosAnimationSpeed * walkingSpeed;
+		m_toolBobbingPosAnimationValue += dt * m_toolBobbingPosAnimationSpeed * walkingSpeed;
 		float3 offset = float3(cosf(m_toolBobbingPosAnimationValue + (float)M_PI * 0.5f), sinf(m_toolBobbingPosAnimationValue) * 0.1f, 0.f);
 		offset.y -= abs(offset.x);
 		offset *= 0.03f;
@@ -342,7 +342,7 @@ void PlayerClient::updateToolBobbing(double dt)
 	else
 	{
 		m_toolBobbingPosAnimationValue = 0.f;
-		m_toolBobbingPosReturnAnimationValue += (float)dt * 5.f;
+		m_toolBobbingPosReturnAnimationValue += dt * 5.f;
 		m_toolBobbingPosOffset = Lerp(m_toolBobbingPosOffsetStartReturn, float3(0.f), min(m_toolBobbingPosReturnAnimationValue, 1));
 
 		m_walkingSound.stop();
@@ -376,7 +376,7 @@ void PlayerClient::handleRegeneration()
 	}
 }
 
-void PlayerClient::updateWeaponSwitching(double dt)
+void PlayerClient::updateWeaponSwitching(float dt)
 {
 	if (IO::get()->getMouseMode() != DirectX::Mouse::MODE_RELATIVE) // in menu
 		return;
@@ -423,7 +423,7 @@ bool PlayerClient::isWeaponActive(ActiveWeaponTool type) const
 	return m_activeWeaponTool == type;
 }
 
-void PlayerClient::_update(double dt)
+void PlayerClient::_update(float dt)
 {
 	if (m_godMode)
 		return; // player is unused during god mode
@@ -555,21 +555,21 @@ void PlayerClient::_update(double dt)
 			else {
 				m_jumpedDuringFrame = false;
 			}
-			m_jumpTimer = Clamp<float>(m_jumpTimer - (float)dt, 0, 1); // reduce jump timer when in air
+			m_jumpTimer = Clamp<float>(m_jumpTimer - dt, 0, 1); // reduce jump timer when in air
 			if (m_pickaxeTimer > 0.1 && !isOnGroundContinuous(0.3f))
 				StateMachine::triggerEvent(StateMachine_Player_Event::OnFalling);
 
 			{ // apply gravity
 				float gravity = 9.82f;
 				float3 velocity = getVelocity();
-				velocity.y -= gravity * (float)dt;
+				velocity.y -= gravity * dt;
 				setVelocity(velocity);
 			}
 
 		}
 
-		m_landingTimer += (float)dt;
-		m_pickaxeTimer += (float)dt;
+		m_landingTimer += dt;
+		m_pickaxeTimer += dt;
 		if (/*!m_pickaxe.isAnimationPlaying()*/ m_pickaxeTimer > 0.1 && isAlive())
 		{
 			float3 velocity = getVelocity();
@@ -583,11 +583,11 @@ void PlayerClient::_update(double dt)
 		if (isAlive()) {
 			physx::PxFilterData queryFilterData(FilterGroups::GROUP0 | FilterGroups::GROUP2, 0, 0, 0);
 			physx::PxControllerFilters filters(&queryFilterData);
-			move(getVelocity() * (float)dt, (float)dt, filters);
+			move(getVelocity() * dt, dt, filters);
 		}
 
 		camera.setPosition(getPosition() + float3(0, 0.1f, 0));
-		m_timeNotOnGround += (float)dt;
+		m_timeNotOnGround += dt;
 		if (isOnGround())
 		{
 			setVelocity(float3::Zero); // reset velocity
@@ -670,7 +670,7 @@ void PlayerClient::_update(double dt)
 		m_headlamp.setPosition(camera.getPosition());
 		m_headlamp.setDirection(camera.getForward());
 		float interpolationSign = (getScene()->m_mc->isScannerActive() ? -1.f : 1.f);
-		m_headlampFadeTimer = Clamp<float>(m_headlampFadeTimer + (float)dt * interpolationSign, 0.f, m_headlampFadeDuration);
+		m_headlampFadeTimer = Clamp<float>(m_headlampFadeTimer + dt * interpolationSign, 0.f, m_headlampFadeDuration);
 		m_headlamp.setIntensity(m_headlampIntensity * (m_headlampFadeTimer / m_headlampFadeDuration));
 	}
 
@@ -733,7 +733,7 @@ void PlayerClient::_update(double dt)
 
 		desiredThirdPersonCamPos = float3::Transform(desiredThirdPersonCamPos, camera.getViewMatrix());
 
-		currentThirdPersonCamOffset += (desiredThirdPersonCamPos - currentThirdPersonCamOffset) * cameraSpeed * (float)dt;
+		currentThirdPersonCamOffset += (desiredThirdPersonCamPos - currentThirdPersonCamOffset) * cameraSpeed * dt;
 		if (currentThirdPersonCamOffset.Length() > desiredThirdPersonCamPos.Length())
 			currentThirdPersonCamOffset = desiredThirdPersonCamPos;
 
@@ -995,7 +995,7 @@ void PlayerClient::setupAnimationStateMachine()
 
 }
 
-void PlayerClient::updateAnimationStateMachine(double dt)
+void PlayerClient::updateAnimationStateMachine(float dt)
 {
 	if (bool noChange = m_stateMachine_isOngoing == m_animated_character.isOngoing(); noChange)
 		return;

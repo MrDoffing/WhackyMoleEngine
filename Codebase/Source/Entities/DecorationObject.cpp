@@ -190,7 +190,7 @@ void DecorationObject::shake()
 	m_shakeFade = m_shakeDuration * 0.9f;
 }
 
-void DecorationObject::_update(double dt)
+void DecorationObject::_update(float dt)
 {
 	// update shake
 	if (m_shakeDuration > 0)
@@ -198,7 +198,7 @@ void DecorationObject::_update(double dt)
 		m_shake.x = cos((0.3f - m_shakeDuration) * 100) * m_shakeFade * m_shakeIntensity;
 		m_shake.y = sin((0.3f - m_shakeDuration) * 100) * m_shakeFade * m_shakeIntensity;
 
-		m_shakeDuration -= (float)dt;
+		m_shakeDuration -= dt;
 		m_shakeFade = m_shakeDuration * 0.9f;
 
 		if (m_shakeDuration <= 0)

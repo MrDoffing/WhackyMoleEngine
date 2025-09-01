@@ -52,7 +52,7 @@ SoundLab::SoundLab()
 	loadSoundList();
 }
 
-void SoundLab::imGuiProperties(double dt)
+void SoundLab::imGuiProperties(float dt)
 {
 	//auto findInVector = [](std::string str, std::vector<std::string>& soundNames)
 	//{

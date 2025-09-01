@@ -15,9 +15,9 @@ void DepositStationSpotlight::updateSpotlightAnimationDirections()
 	m_animationDirEnd = direction;
 }
 
-void DepositStationSpotlight::updateAnimation(double dt)
+void DepositStationSpotlight::updateAnimation(float dt)
 {
-	m_animationTime += (float)dt;
+	m_animationTime += dt;
 	const float phaseTime = 2.f;
 	if (m_animationTime > phaseTime)
 	{
@@ -92,7 +92,7 @@ void DepositStationSpotlight::draw(const float4x4& matrix)
 	m_spotLight.draw();
 }
 
-void DepositStationSpotlight::update(double dt)
+void DepositStationSpotlight::update(float dt)
 {
 	
 	switch (m_currentState)
@@ -106,7 +106,7 @@ void DepositStationSpotlight::update(double dt)
 		updateAnimation(dt);
 		break;
 	case SpotlightState::Contested:
-		m_currentBlinkTime += (float)dt;
+		m_currentBlinkTime += dt;
 
 		if (m_currentBlinkTime >= m_blinkTime)
 		{

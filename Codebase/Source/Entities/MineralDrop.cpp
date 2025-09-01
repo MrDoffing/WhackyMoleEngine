@@ -49,7 +49,7 @@ void MineralDrop::_draw(const float4x4& matrix)
 	m_mesh.draw(matrix);
 }
 
-void MineralDrop::_update(double dt)
+void MineralDrop::_update(float dt)
 {
 	if (!SceneItem::isLinked())
 		return;
@@ -121,17 +121,17 @@ size_t MineralDrop::getMineralCount()
 	return m_minerals;
 }
 
-void MineralDrop::updateAnimation(double dt)
+void MineralDrop::updateAnimation(float dt)
 {
 	const float rotationSpeed = 1.0f;
 	const float hoverSpeed = 1.0f;
 	const float maxOffset = 0.05f;
 
 	static float currentSin = 0.0f;
-	currentSin += (float)dt * hoverSpeed;
+	currentSin += dt * hoverSpeed;
 	float3 hoverOffset = float3(0.f, sinf(currentSin), 0.f) * maxOffset;
 
-	m_mesh.rotateByAxis(float3(0, 1, 0), (float)dt * rotationSpeed);
+	m_mesh.rotateByAxis(float3(0, 1, 0), dt * rotationSpeed);
 	m_mesh.setPosition(hoverOffset);
 	if (m_particlesIdle)
 		m_particlesIdle->setPosition(getPosition() + hoverOffset + float3(0.f, 0.2f, 0.f));

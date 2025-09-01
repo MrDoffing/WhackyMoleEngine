@@ -47,7 +47,7 @@ private:
 	bool m_blinkRed = false;
 
 	void updateSpotlightAnimationDirections();
-	void updateAnimation(double dt);
+	void updateAnimation(float dt);
 
 	void _draw(const float4x4& matrix) override;
 
@@ -59,7 +59,7 @@ public:
 	void setState(SpotlightState state);
 
 	void draw(const float4x4& matrix) override;
-	void update(double dt) override;
+	void update(float dt) override;
 
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 };

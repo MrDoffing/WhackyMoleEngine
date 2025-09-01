@@ -53,12 +53,12 @@ private:
 	int m_playerNumber = 0; // Use the first connected controller
 
 	GP();
-	void updateVibrations(double dt);
+	void updateVibrations(float dt);
 
 public:
 
 	void initialize();
-	void update(double dt);
+	void update(float dt);
 
 	// Returns true once when gamePad is pressed
 	bool gamePadPressed(GamePadButton button);

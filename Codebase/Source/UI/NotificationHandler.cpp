@@ -38,7 +38,7 @@ void NotificationHandler::onEvent(const Event* e)
 	
 }
 
-void NotificationHandler::updateMovement(double dt)
+void NotificationHandler::updateMovement(float dt)
 {
 	const int size = (int)m_notifications.size();
 	float desiredPos = m_upperPadding;
@@ -46,7 +46,7 @@ void NotificationHandler::updateMovement(double dt)
 	for (int i = size - 1; i >= 0; i--)
 	{
 		float yPos = m_notifications[i]->getAbsolutePositon().m_top;
-		float step = m_movementSpeed * (float)dt;
+		float step = m_movementSpeed * dt;
 
 		yPos += step;
 		if (yPos > desiredPos)
@@ -88,13 +88,13 @@ void NotificationHandler::draw()
 	Graphics2D::EndDraw();
 }
 
-void NotificationHandler::update(double dt)
+void NotificationHandler::update(float dt)
 {
 	updateMovement(dt);
 
 	for (unsigned int i = 0; i < m_notifications.size(); i++)
 	{
-		m_notifications[i]->update((float)dt);
+		m_notifications[i]->update(dt);
 		if (m_notifications[i]->isFinished())
 		{
 			m_notifications.erase(m_notifications.begin() + i);

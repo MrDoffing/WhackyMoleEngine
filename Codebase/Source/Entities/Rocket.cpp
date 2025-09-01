@@ -41,7 +41,7 @@ void Rocket::_draw(const float4x4& matrix)
 	m_mesh.draw(matrix);
 }
 
-void Rocket::_update(double dt)
+void Rocket::_update(float dt)
 {
 	if (!SceneItem::isLinked())
 		return;
@@ -115,7 +115,7 @@ void Rocket::initParams(float flyPathArcOffset)
 	}
 }
 
-void Rocket::updateMovement(double dt)
+void Rocket::updateMovement(float dt)
 {
 	if (isHost()) {
 		// homing towards enemies
@@ -156,17 +156,17 @@ void Rocket::updateMovement(double dt)
 			float3 toTarget = Normalize(target->getPosition() - getPosition());
 			// angle towards target
 			float3 perpDir = Normalize(m_startDir.Cross(toTarget));
-			m_startDir = float3::TransformNormal(m_startDir, float4x4::CreateFromAxisAngle(perpDir, m_homingParam_steeringAngle * (float)dt));
+			m_startDir = float3::TransformNormal(m_startDir, float4x4::CreateFromAxisAngle(perpDir, m_homingParam_steeringAngle * dt));
 		}
 	}
 
 	float3 previousPosition = getPosition();
 	// Movement
-	m_flyPathAcc += (float)dt;
+	m_flyPathAcc += dt;
 	float4x4 pathMat = float4x4::CreateWorld(float3::Zero, -m_startDir, float3::Up); // Note: Strange behaviour. Func inverts forward param.
 	float3 localPath = calcLocalPath(m_flyPathAcc);
 	float3 worldWigglePos = float3::Transform(localPath, pathMat);
-	m_pathPosition += m_startDir * m_velocitySpeed * (float)dt;
+	m_pathPosition += m_startDir * m_velocitySpeed * dt;
 	setPosition(m_pathPosition + worldWigglePos);
 	// Rotation
 	float3 rotForward = (dt == 0.0 ?

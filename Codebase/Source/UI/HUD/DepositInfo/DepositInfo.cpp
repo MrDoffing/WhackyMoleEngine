@@ -55,7 +55,7 @@ DepositInfo::~DepositInfo()
 {
 }
 
-void DepositInfo::update(double dt)
+void DepositInfo::update(float dt)
 {
 	for (auto &si : m_stationIcons)
 	{

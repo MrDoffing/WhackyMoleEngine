@@ -372,7 +372,7 @@ private: /* --- PRIVATE FUNCTIONS --- */
 	void bindBackAndDepthBuffer();
 
 	/* Update resources */
-	void updateResources(double dt);
+	void updateResources(float dt);
 
 	// --- Debugging ---
 	/* Displays imgui window for changing rendering settings */

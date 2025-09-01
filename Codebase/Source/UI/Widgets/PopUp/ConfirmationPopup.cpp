@@ -100,7 +100,7 @@ ConfirmationPopup::ConfirmationPopup(std::wstring text, float2 popUpSize)
 
 
 
-void ConfirmationPopup::updateButtons(double dt)
+void ConfirmationPopup::updateButtons(float dt)
 {
 	if (isVisible())
 	{

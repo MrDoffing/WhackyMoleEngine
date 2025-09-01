@@ -327,7 +327,7 @@ void Scene::init(DirectX::BoundingBox sceneArea)
 	m_octree.changeBoundingBox(sceneArea);
 }
 
-void Scene::update(double dt)
+void Scene::update(float dt)
 {
 	NetworkObjectIdentifier::collectMessages();
 	Profiler::start("Update Scene");

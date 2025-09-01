@@ -17,7 +17,7 @@ private:
 protected:
 	virtual void _draw(const float4x4& matrix) override = 0;
 	// handles activation/deactivation of tool
-	virtual void updateInteraction(double dt) = 0;
+	virtual void updateInteraction(float dt) = 0;
 
 public:
 	virtual DirectX::BoundingBox getLocalBoundingBox() const override;
@@ -32,8 +32,8 @@ public:
 	PlayerState& getPlayerState() const;
 	GameObject& getObject() const;
 	// handles updating of tool
-	void update(double dt) override;
-	virtual void _update(double dt) override = 0;
+	void update(float dt) override;
+	virtual void _update(float dt) override = 0;
 	// Resets tool back to default state.
 	// Safely detach from external objects.
 	// Use during player death.

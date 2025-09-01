@@ -47,5 +47,5 @@ public:
 	virtual ~Killfeed() = default;
 
 	void addKill(KillFeedInput input);
-	void updateKillfeed(double dt);
+	void updateKillfeed(float dt);
 };

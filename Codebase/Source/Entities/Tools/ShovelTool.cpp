@@ -27,7 +27,7 @@ float4x4 ShovelTool::getDrawTransform(DrawableAnimation& player)
 	return toolMatrix;
 }
 
-void ShovelTool::_update(double dt)
+void ShovelTool::_update(float dt)
 {
 	bool canReachTerrain = this->canReachTerrain();
 
@@ -125,7 +125,7 @@ bool ShovelTool::isActive() const
 	return m_state != State::Idle;
 }
 
-void ShovelTool::updateInteraction(double dt)
+void ShovelTool::updateInteraction(float dt)
 {
 	m_digActionPressed = (Controls::controlDown(Controls::PRIMARY) && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE);
 }

@@ -29,7 +29,7 @@ public:
 	/* Fetch request from active state and handle it */
 	void handleRequest();
 	/* Call update for active state */
-	void update(double dt);
+	void update(float dt);
 	/* Call draw for active state */
 	void draw();
 	/* Call drawUI for active state */

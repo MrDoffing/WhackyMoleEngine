@@ -60,7 +60,7 @@ void UIFlipSelector::setSelectedIdx(size_t idx)
 	}
 }
 
-bool UIFlipSelector::updateInteraction(double dt)
+bool UIFlipSelector::updateInteraction(float dt)
 {
 	bool updated = false;
 	m_btnLeft->updateInteraction(dt);
@@ -84,7 +84,7 @@ bool UIFlipSelector::updateInteraction(double dt)
 		return -a * a * a - a * a;
 		};
 	if (m_animTime < m_animTimeDuration) {
-		m_animTime = Clamp<float>(m_animTime + (float)dt, 0, m_animTimeDuration);
+		m_animTime = Clamp<float>(m_animTime + dt, 0, m_animTimeDuration);
 		m_selectionText_pre->setVisibility(true);
 		m_selectionText_cur->setVisibility(true);
 		float animPre = Saturate(Map(m_animTime, 0, m_animTimeDuration / 2, 0, 1));

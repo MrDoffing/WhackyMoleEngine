@@ -72,7 +72,7 @@ void StateStack::handleRequest(const RequestBase* request)
 	}
 }
 
-void StateStack::update(double dt)
+void StateStack::update(float dt)
 {
 	handleRequest();
 	if (!isEmpty())

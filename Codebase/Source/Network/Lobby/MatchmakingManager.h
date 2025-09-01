@@ -45,7 +45,7 @@ public:
 	void startMatchmaking();
 	void stopMatchmaking();
 
-	void update(double dt);
+	void update(float dt);
 
 	MatchmakingState getState() const;
 	std::wstring getMatchmakingFeedback() const;

@@ -18,7 +18,7 @@ void DepositStation::initSpotLights()
 	}
 }
 
-void DepositStation::updateSpotlights(double dt)
+void DepositStation::updateSpotlights(float dt)
 {
 	if (!m_active || m_animationState == Descending || m_animationState == Ascending)
 	{
@@ -183,7 +183,7 @@ int DepositStation::getStationId() const
 }
 
 
-void DepositStation::updatePileAnimation(double dt)
+void DepositStation::updatePileAnimation(float dt)
 {
 	int maxGems = m_stationCapacity;
 
@@ -192,7 +192,7 @@ void DepositStation::updatePileAnimation(double dt)
 
 	float gemsDiff = m_stationInventory - m_depositedAmountTotalAnimated;
 
-	float increaseThisFrame = (float)dt * gemsDiff;
+	float increaseThisFrame = dt * gemsDiff;
 	float partOfWhole = increaseThisFrame / (float)maxGems;
 	float updateAmount = partOfWhole * totalFrameTime;
 
@@ -229,12 +229,12 @@ void DepositStation::startInactiveAnimation()
 	m_foamActive = false;
 }
 
-void DepositStation::updateAnimation(double dt)
+void DepositStation::updateAnimation(float dt)
 {
 	if (m_animationState == AnimationStateEnum::Idle || m_animationState == AnimationStateEnum::Inactive)
 		return;
 
-	m_activeAnimationTimer += (float)dt;
+	m_activeAnimationTimer += dt;
 	if (m_activeAnimationTimer > m_activeAnimationDuration)
 	{
 		switch (m_animationState)
@@ -353,11 +353,11 @@ void DepositStation::updateAnimation(double dt)
 	updateSpotLightsPosition();
 }
 
-void DepositStation::updateFoam(double dt)
+void DepositStation::updateFoam(float dt)
 {
 	if (m_foamActive)
 	{
-		m_foamUpdateTimer += (float)dt;
+		m_foamUpdateTimer += dt;
 		if (m_foamUpdateTimer > m_foamUpdateTickrate)
 		{
 			m_foamUpdateTimer -= m_foamUpdateTickrate;
@@ -528,7 +528,7 @@ DirectX::BoundingBox DepositStation::getLocalBoundingBox() const
 	return m_mesh.getLocalBoundingBox();
 }
 
-void DepositStation::_update(double dt)
+void DepositStation::_update(float dt)
 {
 	if (!m_isInitialized)
 		return;
@@ -638,7 +638,7 @@ void DepositStation::_update(double dt)
 				this->sendInteractUIEvent();
 			}
 
-			m_depositTimer += (float)dt;
+			m_depositTimer += dt;
 			m_depositRate = max(m_maxDepositRate, m_minDepositRate * (float)pow(0.9f, m_depositNumber));
 
 			if (m_depositing && m_depositTimer > m_depositRate)

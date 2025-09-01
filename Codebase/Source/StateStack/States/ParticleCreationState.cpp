@@ -23,7 +23,7 @@ void ParticleCreationState::destruct()
 {
 }
 
-void ParticleCreationState::update(double dt)
+void ParticleCreationState::update(float dt)
 {
 	if (IO::get()->keyPressed(DirectX::Keyboard::Escape))
 	{

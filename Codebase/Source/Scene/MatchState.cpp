@@ -50,17 +50,17 @@ void MatchState::generatePowerupBox()
 	box->init(params);
 }
 
-void MatchState::handleMatchTimer(double dt)
+void MatchState::handleMatchTimer(float dt)
 {
 	// Update timer
-	m_matchTimer = max(m_matchTimer - (float)dt, 0.f);
+	m_matchTimer = max(m_matchTimer - dt, 0.f);
 	// Inform UI
 	GameTimeEvent event;
 	event.timeLeft = m_matchTimer;
 	event.dispatch();
 }
 
-void MatchState::handleGameOver(double dt)
+void MatchState::handleGameOver(float dt)
 {
 	if (!SceneItem::isLinked())
 		return;
@@ -93,7 +93,7 @@ void MatchState::handleGameOver(double dt)
 	}
 }
 
-void MatchState::handleHotspots(double dt)
+void MatchState::handleHotspots(float dt)
 {
 	float gameTimeLeft = m_matchTimer;
 	float gameTimeSetting = m_lobbySettings.gameTime * 60.f;
@@ -112,7 +112,7 @@ void MatchState::handleHotspots(double dt)
 	}
 }
 
-void MatchState::handlePowerups(double dt)
+void MatchState::handlePowerups(float dt)
 {
 	float gameTimeLeft = m_matchTimer;
 	float gameTimeSetting = m_lobbySettings.gameTime * 60.f;
@@ -159,7 +159,7 @@ void MatchState::onMatchEnd()
 	}
 }
 
-void MatchState::_update(double dt)
+void MatchState::_update(float dt)
 {
 	if (m_isInitialized) {
 		if (m_matchStateType == MatchStateType::Playing) {

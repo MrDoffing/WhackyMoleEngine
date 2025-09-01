@@ -79,9 +79,9 @@ void NuclearBomb::InitPhysics()
 	setMass(100);
 }
 
-void NuclearBomb::updateBuildup(double dt)
+void NuclearBomb::updateBuildup(float dt)
 {
-	m_blastBuildupTimer += (float)dt;
+	m_blastBuildupTimer += dt;
 	float blastProc = m_blastBuildupTimer / m_blastBuildupDuration;
 
 	/*
@@ -392,7 +392,7 @@ void NuclearBomb::ignite()
 	}
 }
 
-void NuclearBomb::update(double dt)
+void NuclearBomb::update(float dt)
 {
 	NetworkObjectIdentifier::collectMessages();
 	if (isHost())
@@ -436,7 +436,7 @@ void NuclearBomb::update(double dt)
 		}
 
 		{ // sync transform
-			m_syncTimer += (float)dt;
+			m_syncTimer += dt;
 			if (m_syncTimer >= m_syncInterval) {
 				m_syncTimer -= m_syncInterval;
 
@@ -485,7 +485,7 @@ void NuclearBomb::update(double dt)
 	{
 		if (m_blastBuildupTimer >= m_blastBuildupDuration)
 		{
-			m_currentExplodeTime += (float)dt;
+			m_currentExplodeTime += dt;
 			if (m_currentExplodeTime >= m_explodeUpdateInterval)
 			{
 				m_currentExplodeTime -= m_explodeUpdateInterval;

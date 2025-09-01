@@ -121,11 +121,11 @@ void LoadoutQuickViewUI::activate()
 	m_animTimer = m_animDuration;
 }
 
-void LoadoutQuickViewUI::update(double dt)
+void LoadoutQuickViewUI::update(float dt)
 {
 	bool isAnimating = (m_animTimer >= 0.f);
 	if (isAnimating) {
-		m_animTimer = max(m_animTimer - (float)dt, 0.f);
+		m_animTimer = max(m_animTimer - dt, 0.f);
 		float animFactor = 1.f - m_animTimer / m_animDuration;
 
 		std::function<float(float)> smoothInterpolation = [=](float x) {

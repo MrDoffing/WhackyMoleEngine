@@ -75,7 +75,7 @@ void MineralDepositEffect::init()
 	m_ps->setEmitingState(false);
 }
 
-void MineralDepositEffect::update(double dt)
+void MineralDepositEffect::update(float dt)
 {
 	if (m_ps.get())
 	{
@@ -110,7 +110,7 @@ void MineralDepositEffect::update(double dt)
 
 		if (m_depositing)
 		{
-			m_depositTimer += (float)dt;
+			m_depositTimer += dt;
 			m_depositRate = max(m_maxDepositRate, m_minDepositRate * (float)pow(0.9f, m_depositNumber));
 
 			if (m_depositing && m_depositTimer > m_depositRate)

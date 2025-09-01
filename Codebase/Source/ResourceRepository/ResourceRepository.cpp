@@ -69,7 +69,7 @@ void ResourceRepository::setPath(std::string path)
 	m_mutex->unlock();
 }
 
-bool ResourceRepository::update(double dt)
+bool ResourceRepository::update(float dt)
 {
 	m_mutex->lock();
 
