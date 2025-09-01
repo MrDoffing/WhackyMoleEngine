@@ -68,8 +68,8 @@ void SettingsUIState::updateVideoTab()
 			m_bloomBox->setCheckedStatus(true);
 			g->setVolymetricLight(true);
 			m_volLightBox->setCheckedStatus(true);
-			g->setVsyncEnabled(false);
-			m_vsyncBox->setCheckedStatus(false);
+			g->setVsyncEnabled(true);
+			m_vsyncBox->setCheckedStatus(true);
 			g->setSSAOquality(Localization::getWString(L"ui.common.high"));
 			m_ssaoList->setSelectedOption(Localization::getWString(L"ui.common.high"));
 
@@ -174,10 +174,10 @@ void SettingsUIState::updateAudioTab()
 
 	if (m_resetButton->checkMouseClick())
 	{
-		AudioController::getInstance()->setMasterVolume(1.0f);
-		m_masterVolumeSlider->setCurrentValue(100.0f);
-		AudioController::getInstance()->setMusicVolume(0.5f);
-		m_musicVolumeSlider->setCurrentValue(50.0f);
+		AudioController::getInstance()->setMasterVolume(0.5f);
+		m_masterVolumeSlider->setCurrentValue(50.0f);
+		AudioController::getInstance()->setMusicVolume(0.2f);
+		m_musicVolumeSlider->setCurrentValue(20.0f);
 		AudioController::getInstance()->setEffectsVolume(0.5f);
 		m_effectVolumeSlider->setCurrentValue(50.0f);
 	}
