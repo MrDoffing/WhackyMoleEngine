@@ -240,7 +240,7 @@ private: // --- PRIVATE VARIABLES ---
 	int m_activeCamera = 0;
 
 	// Settings
-	bool m_vsync = false;
+	bool m_vsync = true;
 	DeferredResource m_renderingOverview = (DeferredResource)-1;
 
 	// ImGui
