@@ -2,9 +2,10 @@
 #include "Sound.h"
 #include "AudioRepository.h"
 
-void Sound::createSound()
+bool Sound::createSound()
 {
 	m_id = m_ac->createSoundInstance(m_data);
+	return *m_id != -1;
 }
 
 void Sound::initialize()
@@ -75,9 +76,12 @@ void Sound::play(bool loop)
 	}
 	else
 	{
-		createSound();
-		m_ac->m_playlist.back().play();
-		m_ac->m_playlist.back().setLooping(loop);
+		if(createSound())
+		{
+			m_ac->m_playlist.back().play();
+			m_ac->m_playlist.back().setLooping(loop);
+		}
+			
 	}
 }
 
@@ -108,8 +112,10 @@ void Sound::setTimeOffset(float time)
 	}
 	else
 	{
-		createSound();
-		m_ac->m_playlist.back().setTimeOffset(time);
+		if(createSound())
+		{
+			m_ac->m_playlist.back().setTimeOffset(time);
+		}
 	}
 }
 
