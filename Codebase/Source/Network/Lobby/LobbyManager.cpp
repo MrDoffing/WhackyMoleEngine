@@ -414,7 +414,7 @@ void LobbyManager::createLobby_Tutorial()
 	getActive().createLobby(lobbyCreationInfo);
 }
 
-void LobbyManager::update(double dt)
+void LobbyManager::update(float dt)
 {
 	getActive().update(dt);
 	if (getActive().getStatus() == LobbyStatus::Broken)

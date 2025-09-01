@@ -377,9 +377,9 @@ void BotPlayer::evaluateGoal()
 	}
 }
 
-void BotPlayer::updateState(double dt)
+void BotPlayer::updateState(float dt)
 {
-	m_timeInState += (float)dt;
+	m_timeInState += dt;
 	GameObject* target = getScene()->getGameObject(m_targetGoal.targetInstanceId).get();
 	bool targetExists = (target && !target->isMarkedForDeletion() && target->isLinked());
 	// update state
@@ -647,7 +647,7 @@ void BotPlayer::updateState(double dt)
 	}
 }
 
-void BotPlayer::updatePathfinding(double dt)
+void BotPlayer::updatePathfinding(float dt)
 {
 	{ // handle pathfinding requests
 		std::vector<float3> pathPoints;
@@ -770,7 +770,7 @@ void BotPlayer::updatePathfinding(double dt)
 						m_pathfinding_stuckTimer = 0.f;
 					}
 					// update timer
-					m_pathfinding_stuckTimer += (float)dt;
+					m_pathfinding_stuckTimer += dt;
 					if (m_pathfinding_stuckTimer > m_pathfinding_stuckTime) {
 						// is stuck in path
 						m_pathfinding_stuckTimer = 0.f;
@@ -1045,7 +1045,7 @@ void BotPlayer::move(float3 dir, float dt, physx::PxControllerFilters filter)
 	else
 	{
 		m_movementState = MovementState::Air;
-		m_timeInAir += (float)dt;
+		m_timeInAir += dt;
 	}
 
 	if (m_knockbackFrictionTimer > 0.0f)
@@ -1323,7 +1323,7 @@ void BotPlayer::onInitilization()
 	m_deathSound.setSound("death");
 }
 
-void BotPlayer::_update(double dt)
+void BotPlayer::_update(float dt)
 {
 	if (!isLinked())
 		return;
@@ -1336,7 +1336,7 @@ void BotPlayer::_update(double dt)
 
 	if (isAlive()) {
 		if (m_botEnabled) {
-			m_goalEvaluationTimer += (float)dt;
+			m_goalEvaluationTimer += dt;
 			if (m_goalEvaluationTimer > m_goalEvaluationInterval || m_state == BotState::Idle) {
 				m_goalEvaluationTimer = 0.f;
 				evaluateGoal();
@@ -1346,13 +1346,13 @@ void BotPlayer::_update(double dt)
 		}
 
 		{ // handle pickaxe cooldown
-			m_pickaxeTimer = max(m_pickaxeTimer - (float)dt, 0.f);
+			m_pickaxeTimer = max(m_pickaxeTimer - dt, 0.f);
 		}
 
 		{ // handle bomb cooldown
 			bool isBombHeld = (m_heldBomb != nullptr);
 			if (!isBombHeld)
-				m_bombCooldownTimer = max(m_bombCooldownTimer - (float)dt, 0.f); // decrease timer when not cooking bomb
+				m_bombCooldownTimer = max(m_bombCooldownTimer - dt, 0.f); // decrease timer when not cooking bomb
 			else {
 				// set bomb position
 				//float3 pos = getBodyPosition() + getForward() * 0.291f;
@@ -1363,7 +1363,7 @@ void BotPlayer::_update(double dt)
 
 		// handle flight or fight
 		if (m_flightOrFight_mode) {
-			m_flightOrFight_timer = max(m_flightOrFight_timer - (float)dt, 0);
+			m_flightOrFight_timer = max(m_flightOrFight_timer - dt, 0);
 			if (m_flightOrFight_timer == 0.f) {
 				m_flightOrFight_mode = false;
 			}
@@ -1374,7 +1374,7 @@ void BotPlayer::_update(double dt)
 		if (horizontalMovement.Length() > 0) {
 			float3 desiredDir = Normalize(horizontalMovement);
 			float3 currDir = Normalize(getForward() * float3(1, 0, 1));
-			float3 interpolatedDir = currDir + (desiredDir - currDir) * (1.f - (float)pow(0.00001f, (float)dt));
+			float3 interpolatedDir = currDir + (desiredDir - currDir) * (1.f - (float)pow(0.00001f, dt));
 			Transformation::lookTo(interpolatedDir);
 		}
 
@@ -1407,22 +1407,22 @@ void BotPlayer::_update(double dt)
 	// movement system
 	{
 		// gravity
-		CharacterController::addForce(float3::Down * m_gravity * (float)dt); // apply gravity
+		CharacterController::addForce(float3::Down * m_gravity * dt); // apply gravity
 
 		// movement
 		physx::PxFilterData queryFilterData(FilterGroups::GROUP2 | FilterGroups::GROUP3, 0, 0, 0);
 		physx::PxControllerFilters filters(&queryFilterData);
-		float3 movement = getVelocity() * (float)dt;
+		float3 movement = getVelocity() * dt;
 		float3 preMoveVelocity = getVelocity();
 		float3 preMovePosition = getPosition();
-		BotPlayer::move(movement, (float)dt, filters);
+		BotPlayer::move(movement, dt, filters);
 
 		// handle stuck logic
 		bool wantToMove = (m_botEnabled && isAlive() && m_pathfinding_index != -1);
 		if (wantToMove) {
 			float actualMovementDist = (getPosition() - preMovePosition).Length();
 			m_stuckLogic_movement += actualMovementDist;
-			m_stuckLogic_timer += (float)dt;
+			m_stuckLogic_timer += dt;
 			if (m_stuckLogic_timer > m_stuckLogic_timeThreshold) {
 				if (m_stuckLogic_movement < m_stuckLogic_minMoveThreshold) {
 					// is stuck

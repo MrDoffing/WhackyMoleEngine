@@ -38,7 +38,7 @@ public:
 	std::string getPath() const override;
 
 	/* Update repository. Checks age of resources and reads resources if updated. */
-	bool update(double dt) override;
+	bool update(float dt) override;
 
 	/* Get resource as reference */
 	I_Resource* get(std::string filename, bool asynchronous = false) override;

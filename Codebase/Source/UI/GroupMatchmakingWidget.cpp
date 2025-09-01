@@ -94,7 +94,7 @@ public:
 		m_group->addChild(m_inviteButton);
 	}
 
-	void update(double dt)
+	void update(float dt)
 	{
 		
 		m_inviteButton->updateInteraction(dt);
@@ -138,7 +138,7 @@ public:
 
 
 
-void GroupMatchmakingWidget::updateWidgets(double dt)
+void GroupMatchmakingWidget::updateWidgets(float dt)
 {
 	m_button->updateInteraction(dt);
 
@@ -399,7 +399,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(GridPosition gridPosition)
 
 
 
-void GroupMatchmakingWidget::update(double dt)
+void GroupMatchmakingWidget::update(float dt)
 {
 	updateWidgets(dt);
 

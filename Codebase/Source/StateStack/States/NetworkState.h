@@ -45,13 +45,13 @@ public:
 
 	void init() override;
 	void destruct() override;
-	void update(double dt) override;
+	void update(float dt) override;
 	void draw() override;
 	void drawUI() override;
 	void play() override;
 	void pause() override;
 	void restart() override;
 
-	void updateEnemies(double dt);
-	void updateBombs(double dt);
+	void updateEnemies(float dt);
+	void updateBombs(float dt);
 };

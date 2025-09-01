@@ -77,13 +77,13 @@ public:
 	ProjectionProperties& projectionProperties();
 
 	/* Update */
-	void update(double dt);
+	void update(float dt);
 
 	/* Update all cameras buffers */
 	void updateBuffers();
 
 	/* Update camera shaking */
-	void updateShake(double dt);
+	void updateShake(float dt);
 
 	/* Single call to initialise a camera shake */
 	void shake(float magnitude, float duration);

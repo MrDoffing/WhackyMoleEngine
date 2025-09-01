@@ -63,15 +63,15 @@ private:
 	int m_selectedButton = -1;
 
 	void updateHover();
-	void updateTitleAnimation(double dt);
-	void updateMessageboardAnimation(double dt);
+	void updateTitleAnimation(float dt);
+	void updateMessageboardAnimation(float dt);
 public:
 	StartUIState();
 	~StartUIState();
 
 	void init() override;
 	void destruct() override;
-	void update(double dt) override;
+	void update(float dt) override;
 	void draw() override;
 	void drawUI() override;
 	void play() override;

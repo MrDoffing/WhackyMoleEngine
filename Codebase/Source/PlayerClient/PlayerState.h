@@ -52,7 +52,7 @@ private: /* FUNCTION */
 
 	void onInternalMessage(int type, DataStream& message) override;
 	void _draw(const float4x4& matrix) override;
-	void _update(double dt) override;
+	void _update(float dt) override;
 
 	void setupEnemy(const PlayerData& data);
 
@@ -66,11 +66,11 @@ private: /* FUNCTION */
 	void setKills(int kills);
 
 	// Health Regeneration Methods
-	void regenerateHealth(double dt);
+	void regenerateHealth(float dt);
 	void resetRegen();
 
 	// Respawn Logic
-	void handleRespawning(double dt);
+	void handleRespawning(float dt);
 
 	/* I_PlayerEvents Interace */ // Forwards calls to playerObject and sync to other clients
 	void onHealthChanged(float previousHealth) override;

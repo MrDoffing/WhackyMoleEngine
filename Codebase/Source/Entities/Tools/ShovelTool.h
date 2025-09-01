@@ -34,7 +34,7 @@ private:
 	void setState(State state);
 
 	void _draw(const float4x4& matrix) override;
-	void _update(double dt) override;
+	void _update(float dt) override;
 
 public:
 
@@ -42,7 +42,7 @@ public:
 	void onEquipped() override {}
 	void onUnequipped() override;
 	bool isActive() const override;
-	void updateInteraction(double dt) override;
+	void updateInteraction(float dt) override;
 	void reset() override;
 	/* ------------------------------ */
 

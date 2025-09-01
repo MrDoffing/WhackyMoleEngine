@@ -463,7 +463,7 @@ void SettingsUIState::destruct()
 {
 }
 
-void SettingsUIState::update(double dt)
+void SettingsUIState::update(float dt)
 {
 	CommonMenuFoundation::update(dt);
 

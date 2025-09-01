@@ -80,7 +80,7 @@ public:
 
 	void init() override;
 	void destruct() override;
-	void update(double dt) override;
+	void update(float dt) override;
 	void draw() override;
 	void drawUI() override;
 	void play() override;

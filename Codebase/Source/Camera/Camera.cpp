@@ -147,19 +147,19 @@ void Camera::shake(float intensity, float duration)
 	m_shakeFade = 1;
 }
 
-void Camera::updateShake(double dt)
+void Camera::updateShake(float dt)
 {
 	if (m_shakeDuration > 0)
 	{
 		m_shake.x = cos(m_shakeDuration * 100) * m_shakeFade * m_shakeIntensity;
 		m_shake.y = sin(m_shakeDuration * 100) * m_shakeFade * m_shakeIntensity;
 
-		m_shakeDuration -= (float)dt;
+		m_shakeDuration -= dt;
 		m_shakeFade = m_shakeDuration * 0.9f;
 	}
 }
 
-void Camera::update(double dt)
+void Camera::update(float dt)
 {
 	updateShake(dt);
 	updateBuffers();

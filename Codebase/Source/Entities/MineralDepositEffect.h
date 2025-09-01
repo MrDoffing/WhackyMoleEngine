@@ -81,7 +81,7 @@ public:
 
 	void init();
 
-	void update(double dt);
+	void update(float dt);
 
 	MineralDepositEffect();
 	~MineralDepositEffect();

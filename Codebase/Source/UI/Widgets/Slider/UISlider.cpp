@@ -36,7 +36,7 @@ void UISlider::setRange(int min, int max)
 	setValue((max + min) / 2); // default in middle
 }
 
-bool UISlider::updateInteraction(double dt)
+bool UISlider::updateInteraction(float dt)
 {
 	bool updated = false;
 	float2 relativeMousePos = UIComponent::getRelativeMousePosition();

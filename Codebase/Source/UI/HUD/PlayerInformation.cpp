@@ -160,7 +160,7 @@ void PlayerInformation::setExplosionTool(ExplosionToolType tool)
 	}
 }
 
-void PlayerInformation::updatePlayerInformation(double dt)
+void PlayerInformation::updatePlayerInformation(float dt)
 {
 	PlayerLoadoutInfo& loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
 	this->setExplosionTool(loadoutInfo.m_explosionToolType);
@@ -170,7 +170,7 @@ void PlayerInformation::updatePlayerInformation(double dt)
 	// Dynamite specific behaviour
 	if (m_explosionTool == ExplosionToolType::Dynamite) {
 		if (m_ignited) {
-			m_detonationCountDown = max(m_detonationCountDown - (float)dt, 0.f);
+			m_detonationCountDown = max(m_detonationCountDown - dt, 0.f);
 
 			std::stringstream stream;
 			stream << std::fixed << std::setprecision(1) << m_detonationCountDown;
@@ -186,7 +186,7 @@ void PlayerInformation::updatePlayerInformation(double dt)
 		}
 		else {
 			if (m_explosionAnimationTimer > 0.0f)
-				m_explosionAnimationTimer = max(m_explosionAnimationTimer - (float)dt, 0.f);
+				m_explosionAnimationTimer = max(m_explosionAnimationTimer - dt, 0.f);
 		}
 	}
 	// Handle icon visibility

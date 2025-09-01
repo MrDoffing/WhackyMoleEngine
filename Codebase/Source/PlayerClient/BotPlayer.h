@@ -165,10 +165,10 @@ private:
 		float m_depositTimer = 0.0f;
 		int m_depositNumber = 0; //Number of minerals deposited in current deposit session
 		bool m_depositing = false;
-		bool update(double dt) {
+		bool update(float dt) {
 			bool depositedShard = false;
 			if (m_depositing) {
-				m_depositTimer += (float)dt;
+				m_depositTimer += dt;
 				m_depositRate = max(m_maxDepositRate, m_minDepositRate * (float)pow(0.9f, m_depositNumber));
 				if (m_depositTimer > m_depositRate)
 				{
@@ -218,7 +218,7 @@ private:
 private:
 
 	void _draw(const float4x4& matrix) override;
-	void _update(double dt) override;
+	void _update(float dt) override;
 
 	// Drawing
 	void initMineralBagParticleSystem();
@@ -231,8 +231,8 @@ private:
 	void calcPath_fleeFrom(float3 avoidPosition);
 	void clearPath();
 	void evaluateGoal();
-	void updateState(double dt);
-	void updatePathfinding(double dt);
+	void updateState(float dt);
+	void updatePathfinding(float dt);
 	void changeState(const GoalOption& goal);
 	void changeState_idle();
 	void failedState();

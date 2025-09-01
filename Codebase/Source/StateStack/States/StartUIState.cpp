@@ -71,10 +71,10 @@ void StartUIState::updateHover()
 	}
 }
 
-void StartUIState::updateTitleAnimation(double dt)
+void StartUIState::updateTitleAnimation(float dt)
 {
 	// Update animation of the objects
-	m_titleAnimationTimer += (float)dt;
+	m_titleAnimationTimer += dt;
 	float animationLoop = 2.f;
 	float animationSpeed = 1.0f;
 	float animation = Map(fmod(m_titleAnimationTimer, animationLoop), 0, animationLoop, 0, 1);
@@ -94,11 +94,11 @@ void StartUIState::updateTitleAnimation(double dt)
 	m_sparkleE->setRotation(-sin(sparkleAnimation) * 30.0f);
 }
 
-void StartUIState::updateMessageboardAnimation(double dt)
+void StartUIState::updateMessageboardAnimation(float dt)
 {
 	float animationLoop = 2.f;
-	m_messageAnimationTimer += (float)dt;
-	m_messageAnimationSpeed -= (float)dt * m_messageClickAnimationSpeed;
+	m_messageAnimationTimer += dt;
+	m_messageAnimationSpeed -= dt * m_messageClickAnimationSpeed;
 
 	if (Controls::controlReleased(Controls::CONFIRM) && m_message->checkMouseIntersection()) {
 		m_messageAnimationSpeed += 10.0f;
@@ -320,7 +320,7 @@ void StartUIState::destruct()
 {
 }
 
-void StartUIState::update(double dt)
+void StartUIState::update(float dt)
 {
 	CommonMenuFoundation::update(dt);
 

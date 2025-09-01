@@ -31,7 +31,7 @@ public:
 	EnvironmentalAudioManager();
 	~EnvironmentalAudioManager();
 
-	void update(double dt) override;
+	void update(float dt) override;
 	void updateEnviormentData(SoundInstance& instance) override;
 	void setScene(Scene* scene);
 

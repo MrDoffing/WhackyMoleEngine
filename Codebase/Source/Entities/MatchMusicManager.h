@@ -26,9 +26,9 @@ private:
 		bool requested = false;
 		bool timed = false;
 		float timer = 0.f;
-		void update(double dt) {
+		void update(float dt) {
 			if (timed) {
-				timer = max(timer - (float)dt, 0.f);
+				timer = max(timer - dt, 0.f);
 				if (timer <= 0.f) {
 					timed = false;
 					requested = false;
@@ -48,7 +48,7 @@ private:
 
 private:
 	void _draw(const float4x4& matrix) override {}
-	void _update(double dt) override;
+	void _update(float dt) override;
 
 	void onEvent(const Event* e) override;
 

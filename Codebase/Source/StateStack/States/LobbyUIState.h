@@ -245,8 +245,8 @@ private:
 	void resetLobbyPlayer(LobbyPlayer& lobbyPlayer);
 
 	// Handle Setup Tabs
-	void updateSetupTab_matchSettings(double dt);
-	void updateSetupTab_loadout(double dt);
+	void updateSetupTab_matchSettings(float dt);
+	void updateSetupTab_loadout(float dt);
 
 	// Tool Selectors
 	// Update selectors. Returns true if tool was selected. 'toolIndex' contains selected index.
@@ -262,7 +262,7 @@ public:
 
 	void init() override;
 	void destruct() override;
-	void update(double dt) override;
+	void update(float dt) override;
 	void draw() override;
 	void drawUI() override;
 	void play() override;

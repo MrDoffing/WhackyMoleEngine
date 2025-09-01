@@ -215,7 +215,7 @@ float3 AudioController::getListenerUp() const
 	return up;
 }
 
-void AudioController::update(double dt)
+void AudioController::update(float dt)
 {
 	m_mtx.lock();
 

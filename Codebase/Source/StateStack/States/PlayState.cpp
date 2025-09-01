@@ -718,7 +718,7 @@ void PlayState::destruct()
 	ev.dispatch();
 }
 
-void PlayState::update(double dt)
+void PlayState::update(float dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
@@ -956,7 +956,7 @@ void PlayState::update(double dt)
 		// Should the damage flash be rendered
 		if (m_flashCooldown >= 0.0f)
 		{
-			m_flashCooldown -= (float)dt;
+			m_flashCooldown -= dt;
 			m_damageFlash->setOpactiy(m_flashCooldown);
 		}
 
@@ -997,10 +997,10 @@ void PlayState::update(double dt)
 			1.f - scene.m_mc->getScannerCooldown(),	// charge
 			scene.m_mc->isScannerActive(),				// isActive
 			scene.m_mc->isWaitingForScannerCooldown());// waiting for full charge
-		m_respawnCooldown -= (float)dt;
+		m_respawnCooldown -= dt;
 
 		// update powerup pickup popup timer
-		m_powerupPickUpPopupTimer = max(m_powerupPickUpPopupTimer - (float)dt, 0);
+		m_powerupPickUpPopupTimer = max(m_powerupPickUpPopupTimer - dt, 0);
 
 		// Loadout Quick View
 		if (Controls::controlPressed(Controls::CONTROLS_OVERVIEW) && !m_inPauseMenu)
@@ -1013,7 +1013,7 @@ void PlayState::update(double dt)
 
 		if (m_gameWon)
 		{
-			m_postMatchDelayTimer -= (float)dt;
+			m_postMatchDelayTimer -= dt;
 
 			if (m_postMatchDelayTimer <= 0)
 			{
@@ -1036,12 +1036,12 @@ void PlayState::update(double dt)
 	// update loading screen
 	if (m_inLoadingScreen)
 	{
-		m_loadingScreenAnimationTimer += (float)dt;
+		m_loadingScreenAnimationTimer += dt;
 
 		switch (m_tipsState)
 		{
 		case PlayState::Tips_FadeIn: {
-			m_tipsTimer += (float)dt;
+			m_tipsTimer += dt;
 			if (m_tipsTimer > m_tipsFadeTime) {
 				m_tipsTimer = 0;
 				m_tipsState = Tips_Visible;
@@ -1060,7 +1060,7 @@ void PlayState::update(double dt)
 			break;
 		}
 		case PlayState::Tips_FadeOut: {
-			m_tipsTimer += (float)dt;
+			m_tipsTimer += dt;
 			if (m_tipsTimer > m_tipsFadeTime) {
 				m_tipsTimer = 0;
 				m_tipsState = Tips_Hidden;
@@ -1068,7 +1068,7 @@ void PlayState::update(double dt)
 			break;
 		}
 		case PlayState::Tips_Hidden: {
-			m_tipsTimer += (float)dt;
+			m_tipsTimer += dt;
 			if (m_tipsTimer > m_tipsHiddenTime) {
 				m_tipsTimer = 0;
 				m_tipsState = Tips_FadeIn;

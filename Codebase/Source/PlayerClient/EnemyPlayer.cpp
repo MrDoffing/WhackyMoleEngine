@@ -344,12 +344,12 @@ void EnemyPlayer::initialize(Scene* sc)
 	m_sound_jetpackDash.setSound("jetpackDash");
 }
 
-void EnemyPlayer::_update(double dt)
+void EnemyPlayer::_update(float dt)
 {
 	m_animated_character.update(dt);
 
 	// interpolate to target position
-	float3 position = getPosition() + (m_targetPos - getPosition()) * (1.f - pow(0.000001f, (float)dt)); // move towards target (smooth and non-linear transition)
+	float3 position = getPosition() + (m_targetPos - getPosition()) * (1.f - pow(0.000001f, dt)); // move towards target (smooth and non-linear transition)
 	setPosition(position);
 
 	// update target rotation

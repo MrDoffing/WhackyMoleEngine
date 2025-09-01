@@ -96,7 +96,7 @@ private:
 private:
 	bool raycastWorld(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPoint, float3& intersectionNormal);
 
-	void decreaseHookCooldown(double dt);
+	void decreaseHookCooldown(float dt);
 
 	void _draw(const float4x4& matrix);
 
@@ -115,7 +115,7 @@ public:
 	float3 getHookDestination() const;
 
 	/* Update the grappling hook behavior */
-	void update(double dt);
+	void update(float dt);
 
 	/*
 	Activate grappling hook.

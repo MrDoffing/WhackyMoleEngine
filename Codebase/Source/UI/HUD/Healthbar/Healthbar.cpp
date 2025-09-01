@@ -106,7 +106,7 @@ void Healthbar::onDeath()
 	m_regenTimer = 0.0;
 }
 
-void Healthbar::updateAnimation(double dt)
+void Healthbar::updateAnimation(float dt)
 {
 	// Damage fade
 	if (m_startTimer)

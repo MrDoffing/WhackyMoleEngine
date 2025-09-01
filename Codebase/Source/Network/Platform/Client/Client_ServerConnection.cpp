@@ -29,7 +29,7 @@ void Client_ServerConnection::disconnect()
 	m_clientId = CLIENT_ID_NULL;
 }
 
-void Client_ServerConnection::update(double dt)
+void Client_ServerConnection::update(float dt)
 {
 	if (m_isConnected) {
 		SteamNetworkingMessage_t* msg = nullptr;

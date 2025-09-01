@@ -10,7 +10,7 @@ GP::GP()
 	m_gamePadState = DirectX::GamePad::State();
 }
 
-void GP::updateVibrations(double dt)
+void GP::updateVibrations(float dt)
 {
 	if (m_grappleVibration)
 		m_gamePad->SetVibration(m_playerNumber, m_grappleHeavy * m_vibrationIntensity, m_grappleLight * m_vibrationIntensity);
@@ -91,7 +91,7 @@ void GP::initialize()
 	m_controllerType = ControllerType::XBOX;
 }
 
-void GP::update(double dt)
+void GP::update(float dt)
 {
 	if (IO::get()->keyDown(DirectX::Keyboard::LeftControl) && IO::get()->keyDown(DirectX::Keyboard::RightControl))
 	{

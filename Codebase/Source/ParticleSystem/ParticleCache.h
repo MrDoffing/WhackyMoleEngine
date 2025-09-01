@@ -197,8 +197,8 @@ private:
 	void killParticle(Particle& particle);
 	/* activate particle with new data based on description */
 	void refreshParticle(size_t idx, const ParticleProperties& particle, const Transformation& transform);
-	void updateParticle(Particle* p, double dt);
-	void updateParticles(double dt);
+	void updateParticle(Particle* p, float dt);
+	void updateParticles(float dt);
 
 	/* fill vertex buffer with particle data */
 	void fillBuffer();
@@ -226,7 +226,7 @@ public:
 	*/
 	void emit(const ParticleProperties& particle, const Transformation& transform, size_t count = 1);
 
-	void update(double dt);
+	void update(float dt);
 	void draw();
 
 	void imgui_properties();

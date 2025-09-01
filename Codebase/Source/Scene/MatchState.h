@@ -31,17 +31,17 @@ private:
 	void generateHotspot();
 	void generatePowerupBox();
 
-	void handleMatchTimer(double dt); // call for both host and clients
-	void handleGameOver(double dt);
-	void handleHotspots(double dt);
-	void handlePowerups(double dt);
+	void handleMatchTimer(float dt); // call for both host and clients
+	void handleGameOver(float dt);
+	void handleHotspots(float dt);
+	void handlePowerups(float dt);
 
 	void onMatchStart();
 	void onMatchEnd();
 
 private:
 	void _draw(const float4x4& matrix) override {}
-	void _update(double dt) override;
+	void _update(float dt) override;
 
 	void onInternalMessage(int type, DataStream& message) override;
 

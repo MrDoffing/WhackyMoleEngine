@@ -36,12 +36,12 @@ void RocketThrower::_draw(const float4x4& matrix)
 	}
 }
 
-void RocketThrower::_update(double dt)
+void RocketThrower::_update(float dt)
 {
 	// Update throw timer
 	if (m_throwTimer > 0.0f)
 	{
-		m_throwTimer = max(m_throwTimer - (float)dt, 0.f);
+		m_throwTimer = max(m_throwTimer - dt, 0.f);
 	}
 
 	// Dispatch throw cooldown
@@ -55,7 +55,7 @@ bool RocketThrower::mayFire() const
 	return m_throwTimer == 0.f;
 }
 
-void RocketThrower::updateInteraction(double dt)
+void RocketThrower::updateInteraction(float dt)
 {
 	if (!SceneItem::isLinked())
 		return;

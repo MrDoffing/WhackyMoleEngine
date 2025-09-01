@@ -16,7 +16,7 @@ private:
 	void givePowerup(PowerupType type);
 
 	void _draw(const float4x4& matrix) override;
-	void _update(double dt) override;
+	void _update(float dt) override;
 
 public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;

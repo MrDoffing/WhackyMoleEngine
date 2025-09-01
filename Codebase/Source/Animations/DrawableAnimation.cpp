@@ -85,7 +85,7 @@ void DrawableAnimation::setRenderingSpace(UINT space)
 	m_renderingSpace = space;
 }
 
-void DrawableAnimation::update(double dt)
+void DrawableAnimation::update(float dt)
 {
 	if (!m_meshAnimation.isLoaded())
 		return;
@@ -93,14 +93,14 @@ void DrawableAnimation::update(double dt)
 	if (m_currentAnimation == nullptr)
 		setAnimation(0, 1.0f); // init current animation
 
-	m_timer += (float)dt;
+	m_timer += dt;
 
 	//Animator
 	if (m_currentAnimation != nullptr)
 	{
 		const std::vector<Keyframe>& keyframes = m_currentAnimation->getKeyframes();
 		//------------------- Update animation time ------------------------------------------------
-		m_currentAnimationTime += (float)dt * m_animationSpeed;
+		m_currentAnimationTime += dt * m_animationSpeed;
 
 		if (m_playerSpecificImplementation == false) {
 			// loop or clamp animation timer
@@ -129,7 +129,7 @@ void DrawableAnimation::update(double dt)
 				}
 				else if (m_currentAnimation->getId() == 1) //Dead animation, freeze animation on last frame
 				{
-					m_currentAnimationTime -= (float)dt * m_animationSpeed;
+					m_currentAnimationTime -= dt * m_animationSpeed;
 					Animation* anim = m_meshAnimation.get().getAnimation(NetShared::AnimationEvent::AnimationType::Die);
 					m_currentKeyframeIndex = (int)anim->getKeyframes().size() - 1;
 					//m_currentKeyframeIndex--;
@@ -214,7 +214,7 @@ void DrawableAnimation::update(double dt)
 		//-------------------- Blend animation ---------------------------------------------
 		if (m_blendAnimation)
 		{
-			m_blendAnimationTime += (float)dt * m_animationSpeed;
+			m_blendAnimationTime += dt * m_animationSpeed;
 			int blendIndex = m_blendAnimation->getKeyframeIndex(m_blendAnimationTime);
 			Keyframe currentBlendFrame;
 			if (m_blendAnimation->getInterpolatedKeyframe(m_blendAnimationTime, currentBlendFrame)) {
@@ -249,7 +249,7 @@ void DrawableAnimation::update(double dt)
 			//---Mix the current animation with annother animation on the right arm (For now hardcoded)-------------------------------------
 			if (m_mixAnimation != nullptr) // If there is a animation to mix with 
 			{
-				m_mixAnimationTime += (float)dt * m_mixSpeed; //Update the mix animations time
+				m_mixAnimationTime += dt * m_mixSpeed; //Update the mix animations time
 				std::vector<Keyframe>& mixKeyframes = m_mixAnimation->getKeyframes(); // get the keyframes of the mix animation
 				if (m_mixAnimationTime >= mixKeyframes[20].timestamp) //Check if the mix animation has ended
 				{
@@ -301,7 +301,7 @@ void DrawableAnimation::update(double dt)
 	}
 }
 
-void DrawableAnimation::updateSimple(double dt)
+void DrawableAnimation::updateSimple(float dt)
 {
 	if (!m_meshAnimation.isLoaded())
 		return;
@@ -311,7 +311,7 @@ void DrawableAnimation::updateSimple(double dt)
 
 	if (m_currentAnimation != nullptr) {
 		//------------------- Update animation time ------------------------------------------------
-		float deltaDiff = (float)dt * m_animationSpeed;
+		float deltaDiff = dt * m_animationSpeed;
 		if (deltaDiff == 0.f)
 			return;
 		m_currentAnimationTime += deltaDiff;

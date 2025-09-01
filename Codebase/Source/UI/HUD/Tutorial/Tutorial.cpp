@@ -76,7 +76,7 @@ void Tutorial::init()
 	m_currentObjectiveText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y3, 800.0f, 50.0f, GRID_POSITION_TYPE::TOP), objectiveFormat, Localization::getWString(L"ui.tutorial.objective.mine_minerals"));
 }
 
-void Tutorial::update(double dt)
+void Tutorial::update(float dt)
 {
 	if (Controls::controlDown(Controls::MOVEMENT))
 		m_tutorialCurrent.grappleTime = min(m_tutorialCurrent.grappleTime + dt, m_tutorialObjective.grappleTime);

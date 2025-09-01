@@ -31,7 +31,7 @@ public:
 	PowerupItem(PowerupType type);
 	virtual ~PowerupItem();
 
-	virtual void _update(double dt) override = 0;
+	virtual void _update(float dt) override = 0;
 	virtual DirectX::BoundingBox getLocalBoundingBox() const override;
 
 	// Activates the effect of the powerup.

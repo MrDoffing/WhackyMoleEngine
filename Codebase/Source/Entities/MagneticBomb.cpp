@@ -213,7 +213,7 @@ void MagneticBomb::ignite(float detonationTime)
 	ignite();
 }
 
-void MagneticBomb::update(double dt)
+void MagneticBomb::update(float dt)
 {
 	NetworkObjectIdentifier::collectMessages();
 	if (isHost())
@@ -240,10 +240,10 @@ void MagneticBomb::update(double dt)
 			// interpolate position
 			const float3 desiredPosition = m_syncPosition;
 			const float3 currentPosition = getPosition();
-			move((desiredPosition - currentPosition) * (1.f - powf(0.000001f, (float)dt)));
+			move((desiredPosition - currentPosition) * (1.f - powf(0.000001f, dt)));
 
 			// interpolate rotation
-			setRotation(DirectX::SimpleMath::Quaternion::Lerp(getRotation(), m_syncRotation, 1.f - powf(0.000001f, (float)dt)));
+			setRotation(DirectX::SimpleMath::Quaternion::Lerp(getRotation(), m_syncRotation, 1.f - powf(0.000001f, dt)));
 		}
 	}
 
@@ -251,22 +251,22 @@ void MagneticBomb::update(double dt)
 	{
 	case State::Idle:
 	{
-		updateIdle((float)dt);
+		updateIdle(dt);
 		break;
 	}
 	case State::Ignited:
 	{
-		updateIgnited((float)dt);
+		updateIgnited(dt);
 		break;
 	}
 	case State::Exploded:
 	{
-		updateExploded((float)dt);
+		updateExploded(dt);
 		break;
 	}
 	case State::Gather:
 	{
-		updateGather((float)dt);
+		updateGather(dt);
 		break;
 	}
 	default:
@@ -387,7 +387,7 @@ void MagneticBomb::updateMovement(float dt)
 	// drag / slowdown
 	const physx::PxVec3 vel = actor->getLinearVelocity();
 	const float dragCoefficient = 10;
-	const float dragFactor = (1.f - (1.f / powf(2.f, (float)nrTargets))) * (float)dt * dragCoefficient;
+	const float dragFactor = (1.f - (1.f / powf(2.f, (float)nrTargets))) * dt * dragCoefficient;
 	const physx::PxVec3 drag = -vel * dragFactor;
 	actor->addForce(drag, physx::PxForceMode::Enum::eVELOCITY_CHANGE);
 

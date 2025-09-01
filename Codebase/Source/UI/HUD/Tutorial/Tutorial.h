@@ -43,6 +43,6 @@ public:
 	~Tutorial();
 
 	void init();
-	void update(double dt);
+	void update(float dt);
 	void drawUI();
 };

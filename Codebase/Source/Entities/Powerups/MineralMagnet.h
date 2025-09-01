@@ -70,14 +70,14 @@ private:
 
 	void onInternalMessage(int type, DataStream& message) override;
 	void _draw(const float4x4& matrix) override;
-	void _update(double dt) override;
+	void _update(float dt) override;
 
 	int getEffectIndex(const std::shared_ptr<PlayerState>& player);
 	float3 getPullDir(const float3& startPos, const float3& endPos, float radius, const float3& shardPos);
 	void damageMinerals(const float3& startPos, const float3& endPos, float radius);
-	void pullInShards(const float3& startPos, const float3& endPos, float radius, double dt);
-	void stealMinerals(const float3& startPos, const float3& endPos, float radius, double dt);
-	float3 shoot(double dt);
+	void pullInShards(const float3& startPos, const float3& endPos, float radius, float dt);
+	void stealMinerals(const float3& startPos, const float3& endPos, float radius, float dt);
+	float3 shoot(float dt);
 
 public:
 	void init(ClientID clientIdOwner);

@@ -17,7 +17,7 @@ UITabManager::~UITabManager()
 {
 }
 
-void UITabManager::update(double dt)
+void UITabManager::update(float dt)
 {
 	// Buttons might need to be updated
 	/*for (unsigned int i = 0; i < m_tabButtons.size(); i++)

@@ -26,14 +26,14 @@ float4x4 PickaxeTool::getDrawTransform(DrawableAnimation& player)
 	return toolMatrix;
 }
 
-void PickaxeTool::_update(double dt)
+void PickaxeTool::_update(float dt)
 {
 	// update animation
 	float preAnimationTime = m_animation.getAnimationTime();
 	m_animation.update(dt);
 
 	// Update throw cooldown
-	m_throwedCooldownTimer = max(m_throwedCooldownTimer - (float)dt, 0.f);
+	m_throwedCooldownTimer = max(m_throwedCooldownTimer - dt, 0.f);
 
 	// update state
 	switch (m_state)
@@ -143,7 +143,7 @@ bool PickaxeTool::isActive() const
 	return m_state != State::Idle;
 }
 
-void PickaxeTool::updateInteraction(double dt)
+void PickaxeTool::updateInteraction(float dt)
 {
 	if (m_state == State::Idle || m_state == State::Digging) {
 		m_digActionPressed = (Controls::controlDown(Controls::PRIMARY) && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE);

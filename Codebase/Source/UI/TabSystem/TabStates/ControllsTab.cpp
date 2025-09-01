@@ -5,7 +5,7 @@ ControllsTab::ControllsTab()
 {
 }
 
-void ControllsTab::update(double dt)
+void ControllsTab::update(float dt)
 {
 }
 

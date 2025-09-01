@@ -7,7 +7,7 @@
 #include "RocketThrower.h"
 #include "MagneticThrower.h"
 
-void ExplosionTool::update(double dt)
+void ExplosionTool::update(float dt)
 {
 	GameObject::update(dt);
 	if (isEquipped() &&

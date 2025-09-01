@@ -159,7 +159,7 @@ EnvironmentalAudioManager::~EnvironmentalAudioManager()
 	AudioController::getInstance()->setEffectMixer(nullptr);
 }
 
-void EnvironmentalAudioManager::update(double dt)
+void EnvironmentalAudioManager::update(float dt)
 {
 	if (m_scene == nullptr)
 		return;

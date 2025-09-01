@@ -24,7 +24,7 @@ public:
 	virtual std::string getPath() const = 0;
 
 	/* Update repository. Checks age of resources and reads resources if updated. */
-	virtual bool update(double dt) = 0;
+	virtual bool update(float dt) = 0;
 
 	/* Get resource as reference */
 	virtual I_Resource* get(std::string filename, bool asynchronous = true) = 0;
@@ -61,7 +61,7 @@ public:
 	std::string getResourceName() const { return m_ptr->getResourceName(); }
 
 	/* Update repository. Checks age of resources and reads resources if updated. */
-	bool update(double dt) { return m_ptr->update(dt); }
+	bool update(float dt) { return m_ptr->update(dt); }
 
 	Resource<STRUCT> get(std::string filename, bool asynchronous = false) { 
 		return Resource<STRUCT>(m_ptr->get(filename, asynchronous));

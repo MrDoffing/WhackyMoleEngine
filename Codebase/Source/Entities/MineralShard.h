@@ -68,13 +68,13 @@ private:
 	Resource<Texture> m_texResource = TextureRepository::getInstance()->get("Crystal_normal_map.png", true);
 
 	void _draw(const float4x4& matrix) override;
-	void _update(double dt) override;
+	void _update(float dt) override;
 
 	void fillPipelineInstances();
 
 	bool raycastWorld(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 
-	void updatePhysics(double dt);
+	void updatePhysics(float dt);
 
 	void attemptToClaimForPlayer(I_Player* player, float3 position);
 

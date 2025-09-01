@@ -35,7 +35,7 @@ public:
 	DepositInfo();
 	~DepositInfo();
 
-	void update(double dt);
+	void update(float dt);
 
 	void onEvent(const Event* e) override;
 };

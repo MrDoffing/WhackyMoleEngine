@@ -45,7 +45,7 @@ public:
 	Crosshair() noexcept;
 	virtual ~Crosshair() = default;
 
-	void updateHitmarker(double dt);
+	void updateHitmarker(float dt);
 	void resetHitmarker();
 
 	void showCanReachFeedback(bool reach);

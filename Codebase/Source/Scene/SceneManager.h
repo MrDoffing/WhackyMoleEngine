@@ -107,7 +107,7 @@ private:
 public:
 	Scene& getScene();
 
-	void update(double dt);
+	void update(float dt);
 	void draw();
 	void drawUI();
 

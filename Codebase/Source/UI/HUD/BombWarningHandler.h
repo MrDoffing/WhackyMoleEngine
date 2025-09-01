@@ -23,7 +23,7 @@ private:
 
 public:
 
-	void update(double dt);
+	void update(float dt);
 	void drawUI();
 
 	BombWarningHandler();

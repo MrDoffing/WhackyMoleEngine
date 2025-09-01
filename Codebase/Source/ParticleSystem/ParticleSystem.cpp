@@ -204,11 +204,11 @@ bool ParticleSystem::isEmiting() const
 	return m_isEmitting;
 }
 
-void ParticleSystem::_update(double dt)
+void ParticleSystem::_update(float dt)
 {
 	Profiler::start("ParticleSystem");
 	// calculate velocity
-	m_velocity = (getPosition() - m_previousPosition) / (float)dt;
+	m_velocity = (getPosition() - m_previousPosition) / dt;
 	m_previousPosition = getPosition();
 
 	// update emitters

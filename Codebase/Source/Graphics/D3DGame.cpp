@@ -189,7 +189,7 @@ int D3DGame::run()
 			Profiler::start("Game Loop");
 			Profiler::getInstance()->benchmarkStartTimeStamp("Game Loop");
 			m_timer.update();
-			double dt = m_timer.getDt();
+			float dt = m_timer.getDt();
 
 			//Steam API Callbacks
 			SteamAPI_RunCallbacks();
@@ -335,7 +335,7 @@ int D3DGame::run()
 			{
 				if (ImGui::Begin("Audio System", &showAudioSystem, ImGuiWindowFlags_AlwaysAutoResize))
 				{
-					AudioController::getInstance()->imGuiProperties((float)dt);
+					AudioController::getInstance()->imGuiProperties(dt);
 				}
 				ImGui::End();
 			}

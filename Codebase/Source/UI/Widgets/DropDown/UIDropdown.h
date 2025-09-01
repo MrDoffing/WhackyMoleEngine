@@ -32,7 +32,7 @@ public:
 	size_t getSelectedIdx() const;
 
 	// Returns true if changed selection
-	bool updateInteraction(double dt);
+	bool updateInteraction(float dt);
 
 	UIDropdown(GridPosition position);
 };

@@ -22,9 +22,9 @@ void GlobalCBuffer::setTime(float time)
 	m_cb.time = time;
 }
 
-void GlobalCBuffer::update(double dt)
+void GlobalCBuffer::update(float dt)
 {
-	m_cb.time += (float)dt;
+	m_cb.time += dt;
 	updateBuffer();
 }
 

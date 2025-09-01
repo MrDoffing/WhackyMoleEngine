@@ -45,7 +45,7 @@ public:
 	void joinLobby(CLobbyID lobbyId) override {}
 	void leaveLobby() override;
 
-	void update(double dt) override;
+	void update(float dt) override;
 
 	/* Public Lobby Messages */
 

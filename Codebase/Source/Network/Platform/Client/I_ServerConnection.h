@@ -31,7 +31,7 @@ public:
 	virtual void connect(CSteamID steamId) = 0;
 	virtual void disconnect() = 0;
 
-	virtual void update(double dt) = 0;
+	virtual void update(float dt) = 0;
 
 	/*
 	* Simulates receiving message from server.
