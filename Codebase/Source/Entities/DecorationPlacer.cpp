@@ -8,9 +8,16 @@
 const std::vector<std::vector<std::string>> DecorationPlacer::s_decorationObjectNames[3] =
 {
 	{	// FLOOR
-		{"Mushroom_type0_0.fbx", "Mushroom_type0_1.fbx", "Mushroom_type0_2.fbx", "Mushroom_type0_3.fbx", "Mushroom_type0_4.fbx"},
+		{"Mushroom_type0_0.fbx", "Mushroom_type0_1.fbx", "Mushroom_type0_2.fbx", "Mushroom_type0_3.fbx", "Mushroom_type0_4.fbx"},	//Purple
+		{"Mushroom_type1_0.fbx", "Mushroom_type1_1.fbx", "Mushroom_type1_2.fbx", "Mushroom_type1_3.fbx", "Mushroom_type1_4.fbx"},	//Pink
+		{"Mushroom_type2_0.fbx", "Mushroom_type2_1.fbx", "Mushroom_type2_2.fbx", "Mushroom_type2_3.fbx", "Mushroom_type2_4.fbx"},	//Red
+		{"Mushroom_type3_0.fbx", "Mushroom_type3_1.fbx", "Mushroom_type3_2.fbx", "Mushroom_type3_3.fbx", "Mushroom_type3_4.fbx"},	//Orange
+		{"Mushroom_type4_0.fbx", "Mushroom_type4_1.fbx", "Mushroom_type4_2.fbx", "Mushroom_type4_3.fbx", "Mushroom_type4_4.fbx"},	//Yellow
+		{"Mushroom_type5_0.fbx", "Mushroom_type5_1.fbx", "Mushroom_type5_2.fbx", "Mushroom_type5_3.fbx", "Mushroom_type5_4.fbx"},	//Green
+		{"Mushroom_type6_0.fbx", "Mushroom_type6_1.fbx", "Mushroom_type6_2.fbx", "Mushroom_type6_3.fbx", "Mushroom_type6_4.fbx"},	//Cyan
+		{"Mushroom_type7_0.fbx", "Mushroom_type7_1.fbx", "Mushroom_type7_2.fbx", "Mushroom_type7_3.fbx", "Mushroom_type7_4.fbx"},	//Blue
 		//{"mush_0_0.fbx","mush_0_1.fbx","mush_0_2.fbx"},
-		{"mush_1_0.fbx","mush_1_1.fbx","mush_1_2.fbx"},
+		//{"mush_1_0.fbx","mush_1_1.fbx","mush_1_2.fbx"},
 		//{"mossyRock_0.fbx","mossyRock_1.fbx","mossyRock_2.fbx","mossyRock_3.fbx","mossyRock_4.fbx",},
 		//{"stalagtite_0.fbx","stalagtite_1.fbx","stalagtite_2.fbx",},
 	},
@@ -30,6 +37,12 @@ const std::vector<std::string> DecorationPlacer::s_decorationObjectSoundEntities
 	{
 		"destroyShroom", // mush_0
 		"destroyShroom", // mush_1
+		"destroyShroom", // mush_2
+		"destroyShroom", // mush_3
+		"destroyShroom", // mush_4
+		"destroyShroom", // mush_5
+		"destroyShroom", // mush_6
+		"destroyShroom", // mush_7
 	},
 	{
 		"destroyShroom" // wallMush_0
