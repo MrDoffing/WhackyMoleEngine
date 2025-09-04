@@ -8,7 +8,8 @@
 const std::vector<std::vector<std::string>> DecorationPlacer::s_decorationObjectNames[3] =
 {
 	{	// FLOOR
-		{"mush_0_0.fbx","mush_0_1.fbx","mush_0_2.fbx"},
+		{"Mushroom_type0_0.fbx", "Mushroom_type0_1.fbx", "Mushroom_type0_2.fbx", "Mushroom_type0_3.fbx", "Mushroom_type0_4.fbx"},
+		//{"mush_0_0.fbx","mush_0_1.fbx","mush_0_2.fbx"},
 		{"mush_1_0.fbx","mush_1_1.fbx","mush_1_2.fbx"},
 		//{"mossyRock_0.fbx","mossyRock_1.fbx","mossyRock_2.fbx","mossyRock_3.fbx","mossyRock_4.fbx",},
 		//{"stalagtite_0.fbx","stalagtite_1.fbx","stalagtite_2.fbx",},
