@@ -138,9 +138,11 @@
     },
     "main_menu": {
       "contributers": "Készítők",
+      "more_fun_with_friends": "Még több szórakozás a barátokkal!",
       "multiplayer": "Többjátékos",
       "options": "Opciók",
       "play": "Játszás",
+      "press_to_start": "Nyomja meg bárhol a bemutató indításához",
       "singleplayer": "Egyjátékos",
       "title": "Ásványi őrület"
     },
@@ -243,7 +245,7 @@
       "multiplayer_ununavailable": "A többjátékos mód nem érhető el.",
       "play": "Játszás",
       "steam_not_connected_title": "Gőz nincs csatlakoztatva",
-      "tutorial_prompt": "Szeretnéd lejátszani az oktatóanyagot?"
+      "tutorial_prompt": "Szeretnéd lejátszani a tutorialt?"
     },
     "tools": {
       "controls": {
@@ -300,21 +302,23 @@
     "tutorial": {
       "objective": {
         "deposit_minerals": "Helyezd el az ásványokat a lerakóállomáson.",
+        "kill_bots": "Egy ellenfél kiiktatása",
         "mine_minerals": "Ásványok bányászása csákány segítségével.",
         "pick_up_shards": "Vedd fel a széttört ásványok szilánkjait.",
         "switch_to_bomb": "Válts bombára:",
         "use_grappling_hook": "Használd a csáklyát:",
         "use_scanner": "Használd a szkennert:"
       },
-      "play_tutorial": "Oktatóanyag lejátszása",
+      "play_tutorial": "Tutorial lejátszása",
       "task": {
         "deposit_minerals": "Ásványok lerakása",
+        "kill_bots": "Ellenfél kiiktatása",
         "mine_minerals": "Ásványok bányászata",
         "pick_up_shards": "Vedd fel a szilánkokat",
         "use_grappling_hook": "Csáklya használata",
         "use_scanner": "Szkenner használata"
       },
-      "title": "Oktatóanyag:"
+      "title": "Tutorial:"
     }
   }
 }

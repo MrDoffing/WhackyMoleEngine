@@ -48,7 +48,7 @@ public:
 	void setContentHeight(float height);
 	float getContentHeight() const;
 
-	void updateInteraction(double dt);
+	void updateInteraction(float dt);
 
 	void addItem(const std::shared_ptr<UIComponent>& component);
 	void removeItem(const std::shared_ptr<UIComponent>& component);

@@ -48,7 +48,7 @@ private:
 public:
 	void setCharge(float charge);
 
-	void update(double dt);
+	void update(float dt);
 
 	JetpackUI();
 };

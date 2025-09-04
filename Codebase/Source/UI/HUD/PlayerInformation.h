@@ -67,5 +67,5 @@ public:
 	void setMovementTool(MovementToolType tool);
 	void setMeleeTool(MeleeToolType tool);
 	void setExplosionTool(ExplosionToolType tool);
-	void updatePlayerInformation(double dt);
+	void updatePlayerInformation(float dt);
 };

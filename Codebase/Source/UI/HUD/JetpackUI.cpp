@@ -74,20 +74,20 @@ void JetpackUI::setCharge(float charge)
 		m_hideTimer = m_hideDelayTime; // reset time if not full charge
 }
 
-void JetpackUI::update(double dt)
+void JetpackUI::update(float dt)
 {
 	if (!m_enabled)
 		return;
 
 	// update hide timer
-	m_hideTimer = max(m_hideTimer - (float)dt, 0.f);
+	m_hideTimer = max(m_hideTimer - dt, 0.f);
 	// update flash
-	m_flashTimer = max(m_flashTimer - (float)dt, 0.f);
+	m_flashTimer = max(m_flashTimer - dt, 0.f);
 	if (m_flashTimer > 0.f)
 		updateBackgroundSegments();
 	// update opacity
 	float interpolationDuration = (m_hideTimer == 0.f ? -m_fadeOutDuration : m_fadeInDuration);
-	float newInterpolation = Clamp<float>(m_opacityInterpolation + (float)dt / interpolationDuration, 0.f, 1.f);
+	float newInterpolation = Clamp<float>(m_opacityInterpolation + dt / interpolationDuration, 0.f, 1.f);
 	if (m_opacityInterpolation != newInterpolation) {
 		m_opacityInterpolation = newInterpolation;
 		updateOpacity();

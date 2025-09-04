@@ -29,5 +29,5 @@ public:
 
 
 	void setOpactiy(float alpha);
-	void updateFlashAnimation(double dt);
+	void updateFlashAnimation(float dt);
 };

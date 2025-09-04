@@ -10,7 +10,7 @@ void DrillRocketThrower::_draw(const float4x4& matrix)
 {
 }
 
-void DrillRocketThrower::_update(double dt)
+void DrillRocketThrower::_update(float dt)
 {
 	PlayerClient& player = getScene()->getPlayer();
 

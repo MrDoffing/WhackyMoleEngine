@@ -138,9 +138,11 @@
     },
     "main_menu": {
       "contributers": "製作群",
+      "more_fun_with_friends": "与朋友玩得更开心",
       "multiplayer": "多人游戏",
       "options": "选项",
       "play": "開始",
+      "press_to_start": "按任意位置开始教程",
       "singleplayer": "单人游戏",
       "title": "疯狂矿物"
     },
@@ -243,7 +245,7 @@
       "multiplayer_ununavailable": "多人游戏不可用。",
       "play": "開始",
       "steam_not_connected_title": "蒸汽未连接",
-      "tutorial_prompt": "您想遊玩教學關卡嗎？"
+      "tutorial_prompt": "您想遊玩教學嗎？"
     },
     "tools": {
       "controls": {
@@ -300,6 +302,7 @@
     "tutorial": {
       "objective": {
         "deposit_minerals": "将您的矿物存入存款站。",
+        "kill_bots": "消灭对手",
         "mine_minerals": "使用镐开采矿物。",
         "pick_up_shards": "从破碎的矿物中拾取碎片。",
         "switch_to_bomb": "切换到炸弹：",
@@ -309,6 +312,7 @@
       "play_tutorial": "播放教程",
       "task": {
         "deposit_minerals": "矿床矿物",
+        "kill_bots": "消灭对手",
         "mine_minerals": "开采矿物",
         "pick_up_shards": "拾取碎片",
         "use_grappling_hook": "使用抓钩",

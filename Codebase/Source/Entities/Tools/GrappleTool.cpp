@@ -10,7 +10,7 @@ void GrappleTool::_draw(const float4x4& matrix)
 	m_grapple.draw(); // position and rotation are set in update
 }
 
-void GrappleTool::_update(double dt)
+void GrappleTool::_update(float dt)
 {
 	// Grappling Hook
 	if (!m_grapple.isLinked() && isLinked())
@@ -44,7 +44,7 @@ void GrappleTool::_update(double dt)
 	m_grapple.setLocalHookBasePosition(float3::Transform(float3(), toolMatrix));
 }
 
-void GrappleTool::updateInteraction(double dt)
+void GrappleTool::updateInteraction(float dt)
 {
 	// Hook Dash
 	bool hookGrabbed = m_grapple.getHookState() == GrapplingHook::HookState::Hook_Grabbed;

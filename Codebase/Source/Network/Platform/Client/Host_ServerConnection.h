@@ -21,7 +21,7 @@ public:
 	void connect(CSteamID steamId) override;
 	void disconnect() override;
 
-	void update(double dt) override;
+	void update(float dt) override;
 
 	/*
 	* Simulates receiving message from server.

@@ -9,7 +9,7 @@ void NuclearBombThrower::_draw(const float4x4& matrix)
 {
 }
 
-void NuclearBombThrower::_update(double dt)
+void NuclearBombThrower::_update(float dt)
 {
 	PlayerClient& player = getScene()->getPlayer();
 

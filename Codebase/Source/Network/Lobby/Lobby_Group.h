@@ -68,6 +68,6 @@ public:
 	void createLobby(const LobbyCreationInfo& lobbyCreationInfo) override;
 	void joinLobby(CLobbyID lobbyId) override;
 	void leaveLobby() override;
-	void update(double dt) override;
+	void update(float dt) override;
 	void imgui_properties();
 };

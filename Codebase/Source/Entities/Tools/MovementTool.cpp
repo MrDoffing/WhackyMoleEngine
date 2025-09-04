@@ -44,7 +44,7 @@ GameObject& MovementTool::getObject() const
 	return m_controller.getObject();
 }
 
-void MovementTool::update(double dt)
+void MovementTool::update(float dt)
 {
 	GameObject::update(dt);
 	if (isEquipped() &&

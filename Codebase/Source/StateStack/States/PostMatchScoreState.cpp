@@ -352,7 +352,7 @@ void PostMatchScoreState::destruct()
 {
 }
 
-void PostMatchScoreState::update(double dt)
+void PostMatchScoreState::update(float dt)
 {
 	CommonMenuFoundation::update(dt);
 	// Back button
@@ -375,7 +375,7 @@ void PostMatchScoreState::update(double dt)
 	m_rootScene->update(dt);
 
 	{ // animate camera
-		m_cameraAnimTimer += (float)dt;
+		m_cameraAnimTimer += dt;
 		Camera& camera = Graphics::getInstance()->getActiveCamera();
 		const float3 camOriginPos = float3(5.666f, 4.736f, 3.755f);
 		const DirectX::SimpleMath::Quaternion camOriginRot = DirectX::SimpleMath::Quaternion(0.048f, -0.505f, 0.028f, 0.861f);

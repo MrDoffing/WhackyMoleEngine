@@ -127,7 +127,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			{
 				float3 currentDir = camera.getForward();
 				float3 targetDir = m_cameraSteps.at(m_curCameraStepIndex) - camera.getPosition();
-				float3 newDir = currentDir + (targetDir / targetDir.Length()) * 1.0f * (float)dt;
+				float3 newDir = currentDir + (targetDir / targetDir.Length()) * 1.0f * dt;
 				newDir.Normalize();
 
 				float3 rotation = VectorToEulerAngles(newDir);
@@ -475,7 +475,7 @@ void SceneManager::drawTextAbovePlayer(PlayerObject& playerObject, std::wstring 
 	}
 }
 
-void SceneManager::update(double dt)
+void SceneManager::update(float dt)
 {
 	// DEBUG change intensity of all minerals
 	//if (ImGui::Begin("Light Debug")) {
@@ -508,7 +508,7 @@ void SceneManager::update(double dt)
 	Profiler::stop();
 
 	Profiler::start("GameMode");
-	gameModeUpdate(io, (float)dt);
+	gameModeUpdate(io, dt);
 	Profiler::stop();
 
 	Profiler::start("Update physics");
@@ -772,6 +772,7 @@ SceneManager::SceneManager()
 	attach<MoveDepositStation>();
 	attach<HotspotSpawnedEvent>();
 	attach<Event_PickedUpPowerup>();
+	attach<TutorialBotEvent>();
 
 	MeshRepository::waitForPreload();
 	AnimationRepository::waitForPreload();
@@ -832,6 +833,10 @@ void SceneManager::onEvent(const Event* e)
 		const HotspotSpawnedEvent* data = static_cast<const HotspotSpawnedEvent*>(e);
 
 		m_stationLocaliser.showHotspots();
+	}
+	else if (TutorialBotEvent::getEventID() == id)
+	{
+		createBots(1);
 	}
 
 }
@@ -907,6 +912,7 @@ void SceneManager::startBenchmark()
 void SceneManager::createBots(size_t count)
 {
 	const std::vector<LobbyTeamInfo> lobbyTeamInfo = Network::getInstance()->getLobbyManager().getLobby().getLobbyTeams();
+	LobbyBasic tempLobby;
 	/*
 	* Note: This function is only used in offline mode.
 	*/
@@ -914,7 +920,7 @@ void SceneManager::createBots(size_t count)
 	for (size_t i = 0; i < count; i++)
 	{
 		ClientID clientId = clientIdCounter++;
-		std::wstring name = L"Bot " + std::to_wstring(i);
+		std::wstring name = tempLobby.getRandomBotName();
 		int teamIndex = 1 + ((int)i % ((int)lobbyTeamInfo.size() - 1));
 
 		LobbyPlayerInfo botInfo;
@@ -961,7 +967,7 @@ void SceneManager::updateBenchmark(float dt)
 		float3 currentDir = camera.getForward();
 		float3 targetDir = m_benchmarkCameraSteps.at(m_benchmarkIndex) - camera.getPosition();
 
-		float3 newDir = currentDir + (targetDir / targetDir.Length()) * 0.8f * (float)dt;
+		float3 newDir = currentDir + (targetDir / targetDir.Length()) * 0.8f * dt;
 		newDir.Normalize();
 
 		float3 rotation = VectorToEulerAngles(newDir);

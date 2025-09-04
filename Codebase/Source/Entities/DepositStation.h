@@ -80,16 +80,16 @@ private:
 	bool m_foamActive = false;
 
 	void initSpotLights();
-	void updateSpotlights(double dt);
-	void updatePileAnimation(double dt);
+	void updateSpotlights(float dt);
+	void updatePileAnimation(float dt);
 	void sendInteractUIEvent();
 	void startActiveAnimation();
 	void startInactiveAnimation();
-	void updateAnimation(double dt);
-	void updateFoam(double dt);
+	void updateAnimation(float dt);
+	void updateFoam(float dt);
 	void dropMineralShards();
 	void _draw(const float4x4& matrix) override;
-	void _update(double dt) override;
+	void _update(float dt) override;
 	void onEvent(const Event* e);
 	void spawnPlatform();
 

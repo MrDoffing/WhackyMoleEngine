@@ -128,7 +128,7 @@ private:
 	float m_digReach = 1.f; // player can reach 0.8. Bot is stupid so need little bit more.
 	const float m_digRadius = 0.4f; // destruction radius when damaging terrain
 
-	const float m_pickaxeDamage = 30.f;
+	float m_pickaxeDamage = 30.f;
 	const float m_pickaxeKnockBackStrength = 2.0f; // Knockback force (multiplied with normalized direction)
 	const float m_attackReach = 0.8f; // player and bot can reach 0.8 units with pickaxe.
 	const float m_bombThrowStrength = 5.f; // amount of velocity applied when thrown.
@@ -165,10 +165,10 @@ private:
 		float m_depositTimer = 0.0f;
 		int m_depositNumber = 0; //Number of minerals deposited in current deposit session
 		bool m_depositing = false;
-		bool update(double dt) {
+		bool update(float dt) {
 			bool depositedShard = false;
 			if (m_depositing) {
-				m_depositTimer += (float)dt;
+				m_depositTimer += dt;
 				m_depositRate = max(m_maxDepositRate, m_minDepositRate * (float)pow(0.9f, m_depositNumber));
 				if (m_depositTimer > m_depositRate)
 				{
@@ -197,6 +197,9 @@ private:
 	// Teammate params
 	bool m_isTeammate = false;
 
+	// Tutorial stuff
+	bool m_tutorialBot = false;
+
 	// Sounds
 	SoundEntity m_takeDamageSound;
 	SoundEntity m_hitSound;
@@ -215,7 +218,7 @@ private:
 private:
 
 	void _draw(const float4x4& matrix) override;
-	void _update(double dt) override;
+	void _update(float dt) override;
 
 	// Drawing
 	void initMineralBagParticleSystem();
@@ -228,8 +231,8 @@ private:
 	void calcPath_fleeFrom(float3 avoidPosition);
 	void clearPath();
 	void evaluateGoal();
-	void updateState(double dt);
-	void updatePathfinding(double dt);
+	void updateState(float dt);
+	void updatePathfinding(float dt);
 	void changeState(const GoalOption& goal);
 	void changeState_idle();
 	void failedState();

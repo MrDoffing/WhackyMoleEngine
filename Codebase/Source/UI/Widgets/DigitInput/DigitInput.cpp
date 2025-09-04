@@ -37,7 +37,7 @@ int DigitInput::getInput() const
 	return ret;
 }
 
-void DigitInput::updateInteraction(double dt)
+void DigitInput::updateInteraction(float dt)
 {
 	// handle digit hovering
 	int hoveringIndex = -1;
@@ -61,7 +61,7 @@ void DigitInput::updateInteraction(double dt)
 	// update selected digit
 	if (m_selectedDigit != -1) {
 		// flash animation
-		m_flashTimer += (float)dt;
+		m_flashTimer += dt;
 		if (m_flashTimer >= m_flashDuration) {
 			m_flashTimer -= m_flashDuration;
 			// toggle text visibility

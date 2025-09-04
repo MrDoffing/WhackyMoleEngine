@@ -155,7 +155,7 @@ void ServerManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 	}
 }
 
-void ServerManagerP2P::update(double dt)
+void ServerManagerP2P::update(float dt)
 {
 	// Remove disconnected clients.
 	// Has already been reported as disconnected.

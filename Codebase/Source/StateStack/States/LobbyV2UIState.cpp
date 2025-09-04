@@ -236,7 +236,7 @@ PlayerUI::PlayerUI(GridPosition position) {
 	}
 }
 
-void LobbyV2UIState::updateReadyButton(double dt)
+void LobbyV2UIState::updateReadyButton(float dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
@@ -275,20 +275,20 @@ void LobbyV2UIState::updateReadyButton(double dt)
 				}
 			}
 			// If only the local player is not ready, oscillate
-			shouldOscillate = (notReady && !alone);
+			shouldOscillate = (!notReady && !alone);
 		}
 	}
 
 	// Update oscillation animation
 	if (shouldOscillate)
 	{
-		m_readyButtonOscillationTime += (float)dt;
+		m_readyButtonOscillationTime += dt;
 	}
 	else
 	{
 		m_readyButtonOscillationTime -= (std::max)(0.0f,
 		    std::floor(m_readyButtonOscillationTime / DirectX::XM_2PI) * DirectX::XM_2PI); //"Modulus" operation
-		m_readyButtonOscillationTime = (std::max)(m_readyButtonOscillationTime - (float)dt*2.0f, 0.0f);
+		m_readyButtonOscillationTime = (std::max)(m_readyButtonOscillationTime - dt*2.0f, 0.0f);
 		m_UIReadyButton->setScale(1.0f);
 	}
 	float oscillationScale = 1.0f + 0.1f * sinf(m_readyButtonOscillationTime * 2.0f); // Slow oscillation
@@ -310,14 +310,14 @@ void LobbyV2UIState::updateReadyButton(double dt)
 	m_rbButtonReference->setVisibility(Controls::usingGamePad());
 }
 
-void LobbyV2UIState::updateColorPicker(double dt)
+void LobbyV2UIState::updateColorPicker(float dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 	const std::vector<LobbyPlayerInfo> playerInfos = lobbyCom.getLobbyPlayers();
 
 	bool isWithinColorPicker = m_colorPickerBoundingArea->checkMouseIntersection() && !m_groupMatchmakingWidget->checkMouseIntersection();
-	m_colorPickerAnim = Clamp<float>(m_colorPickerAnim + (float)dt * (isWithinColorPicker ? 1 : -1), 0, m_colorPickerAnimMax);
+	m_colorPickerAnim = Clamp<float>(m_colorPickerAnim + dt * (isWithinColorPicker ? 1 : -1), 0, m_colorPickerAnimMax);
 	for (int i = 0; i < m_colorPickerShards.size(); i++)
 	{
 		ColorPickerShard& shard = m_colorPickerShards[i];
@@ -329,8 +329,8 @@ void LobbyV2UIState::updateColorPicker(double dt)
 		const bool shardAvailable = (playerIter == playerInfos.end());
 		const bool shardActive = (m_colorPickerAnim > (0.5f + i) * (m_colorPickerAnimMax / m_colorPickerShards.size()));
 		float desiredPos = (shardActive && shardAvailable ? (isHovered ? -2 * 60.f / 3 - 15.f - 10.f : -2 * 60.f / 3 - 15.f) : 0);
-		shard.vel += (desiredPos - shard.pos) * (float)dt * 250.f;
-		shard.pos += shard.vel * (float)dt;
+		shard.vel += (desiredPos - shard.pos) * dt * 250.f;
+		shard.pos += shard.vel * dt;
 		shard.vel = SmoothInterpolate(shard.vel, 0.f, 6.f, dt); // decrease velocity
 		shard.partGroup->setScale(Saturate(Map(shard.pos, -2 * 60.f / 3 - 15.f, 0, 1.f, 0.7f)));
 		if (shard.pos > 0.f) {
@@ -376,7 +376,7 @@ void LobbyV2UIState::updateColorPicker(double dt)
 	}
 }
 
-void LobbyV2UIState::updateCharacterOverview(double dt)
+void LobbyV2UIState::updateCharacterOverview(float dt)
 {
 	float2 screenSize((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 
@@ -423,7 +423,7 @@ void LobbyV2UIState::updateCharacterOverview(double dt)
 		float2 mouseMovement = float2((float)IO::getMouseMovement().x, (float)IO::getMouseMovement().y);
 		m_camOrbit += -mouseMovement.x * 0.01f;
 		// controller input
-		m_camOrbit += -GP::getInstance()->leftStickX() * (float)dt * 4.f;
+		m_camOrbit += -GP::getInstance()->leftStickX() * dt * 4.f;
 		// Wrap orbit
 		if (m_camOrbit > DirectX::XM_PI)
 			m_camOrbit -= DirectX::XM_2PI;
@@ -431,7 +431,7 @@ void LobbyV2UIState::updateCharacterOverview(double dt)
 			m_camOrbit += DirectX::XM_2PI;
 	}
 	else {
-		m_camOrbit += (0.f - m_camOrbit) * (1.f - pow(0.0001f, (float)dt));
+		m_camOrbit += (0.f - m_camOrbit) * (1.f - pow(0.0001f, dt));
 	}
 
 	// update mole rotation
@@ -600,7 +600,7 @@ void LobbyV2UIState::setupLobbyStateUI()
 	}
 }
 
-void LobbyV2UIState::updateLobbyPlayers(double dt)
+void LobbyV2UIState::updateLobbyPlayers(float dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
@@ -736,7 +736,7 @@ void LobbyV2UIState::setActiveSetupTab(SetupTabs tab)
 	}
 }
 
-void LobbyV2UIState::updateSetupTabLogic(double dt)
+void LobbyV2UIState::updateSetupTabLogic(float dt)
 {
 	// Handle setup tabs
 	for (size_t i = 0; i < m_setupTabButtons.size(); i++)
@@ -783,7 +783,7 @@ void LobbyV2UIState::updateSetupTabLogic(double dt)
 	}
 }
 
-void LobbyV2UIState::updateSetupTab_settings(double dt)
+void LobbyV2UIState::updateSetupTab_settings(float dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
@@ -873,7 +873,7 @@ void LobbyV2UIState::updateSetupTab_settings(double dt)
 	}
 }
 
-void LobbyV2UIState::updateSetupTab_damage(double dt)
+void LobbyV2UIState::updateSetupTab_damage(float dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
@@ -926,7 +926,7 @@ void LobbyV2UIState::updateSetupTab_damage(double dt)
 	}
 }
 
-void LobbyV2UIState::updateSetupTab_movement(double dt)
+void LobbyV2UIState::updateSetupTab_movement(float dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
@@ -979,7 +979,7 @@ void LobbyV2UIState::updateSetupTab_movement(double dt)
 	}
 }
 
-void LobbyV2UIState::updateSetupTab_melee(double dt)
+void LobbyV2UIState::updateSetupTab_melee(float dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
@@ -1032,7 +1032,7 @@ void LobbyV2UIState::updateSetupTab_melee(double dt)
 	}
 }
 
-void LobbyV2UIState::updateLobbySettings(double dt)
+void LobbyV2UIState::updateLobbySettings(float dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
@@ -2632,7 +2632,7 @@ void LobbyV2UIState::destruct()
 {
 }
 
-void LobbyV2UIState::update(double dt)
+void LobbyV2UIState::update(float dt)
 {
 	CommonMenuFoundation::update(dt);
 

@@ -31,7 +31,7 @@ void Lobby_Sandbox::leaveLobby()
 	clear();
 }
 
-void Lobby_Sandbox::update(double dt)
+void Lobby_Sandbox::update(float dt)
 {
 	switch (m_lobbyState)
 	{
@@ -43,7 +43,7 @@ void Lobby_Sandbox::update(double dt)
 	} break;
 	case Countdown: {
 		if (m_lobby.isPlayersReady()) {
-			m_countdownTimer -= (float)dt;
+			m_countdownTimer -= dt;
 			if (m_countdownTimer <= 0.f) {
 				// Update seed for next match
 				srand((unsigned int)time(NULL));

@@ -126,7 +126,7 @@ void DynamiteThrower::_draw(const float4x4& matrix)
 {
 }
 
-void DynamiteThrower::_update(double dt)
+void DynamiteThrower::_update(float dt)
 {
 	if (!SceneItem::isLinked())
 		return;
@@ -134,7 +134,7 @@ void DynamiteThrower::_update(double dt)
 	// Update throw timer
 	if (m_throwTimer > 0.0f)
 	{
-		m_throwTimer = max(m_throwTimer - (float)dt, 0.f);
+		m_throwTimer = max(m_throwTimer - dt, 0.f);
 	}
 
 	// Dispatch throw cooldown
@@ -175,7 +175,7 @@ void DynamiteThrower::onUnequipped()
 	}
 }
 
-void DynamiteThrower::updateInteraction(double dt)
+void DynamiteThrower::updateInteraction(float dt)
 {
 	if (!SceneItem::isLinked())
 		return;

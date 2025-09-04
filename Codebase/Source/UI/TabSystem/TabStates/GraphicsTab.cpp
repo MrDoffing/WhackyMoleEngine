@@ -5,7 +5,7 @@ GraphicsTab::GraphicsTab()
 {
 }
 
-void GraphicsTab::update(double dt)
+void GraphicsTab::update(float dt)
 {
 }
 

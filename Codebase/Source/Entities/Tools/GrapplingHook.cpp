@@ -31,12 +31,12 @@ bool GrapplingHook::raycastWorld(float3 rayPosition, float3 rayDirection, float&
 	return collision;
 }
 
-void GrapplingHook::decreaseHookCooldown(double dt)
+void GrapplingHook::decreaseHookCooldown(float dt)
 {
 	// update hook cooldown
 	if (m_grapplingCharges < m_grapplingMaxCharges)
 	{
-		m_hookCooldown -= (float)dt; // decrease cooldown timer
+		m_hookCooldown -= dt; // decrease cooldown timer
 		if (m_hookCooldown <= 0)
 		{
 			// gain charge
@@ -109,7 +109,7 @@ void GrapplingHook::retractHook()
 	m_hookFly.play();
 }
 
-void GrapplingHook::update(double dt)
+void GrapplingHook::update(float dt)
 {
 	AudioController* ac = AudioController::getInstance();
 	Scene* scene = getScene();
@@ -274,7 +274,7 @@ void GrapplingHook::update(double dt)
 		}
 		else
 		{
-			m_hookFactor = Clamp<float>(m_hookFactor + (m_hookThrowSpeed / hookDistance) * (float)dt, 0, 1); // update animation
+			m_hookFactor = Clamp<float>(m_hookFactor + (m_hookThrowSpeed / hookDistance) * dt, 0, 1); // update animation
 			if (m_hookFactor == 1)
 			{
 				if (m_hookGrab)
@@ -363,7 +363,7 @@ void GrapplingHook::update(double dt)
 	{
 		m_reelInSound.stop();
 		m_hookFly.setPosition(this->getPosition());
-		m_hookFactor = Clamp<float>(m_hookFactor + (m_hookRetractSpeed / hookDistance) * (float)dt, 0, 1); // update animation
+		m_hookFactor = Clamp<float>(m_hookFactor + (m_hookRetractSpeed / hookDistance) * dt, 0, 1); // update animation
 		if (m_hookFactor == 0)
 		{
 			m_hookFly.stop();

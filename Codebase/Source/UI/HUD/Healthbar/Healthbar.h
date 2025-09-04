@@ -52,5 +52,5 @@ public:
 	virtual ~Healthbar() = default;
 
 	void setCurrentHealth(float currentHealth, float maxHealth);
-	void updateAnimation(double dt);
+	void updateAnimation(float dt);
 };

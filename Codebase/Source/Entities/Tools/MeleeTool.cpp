@@ -13,7 +13,7 @@
 #include "ShovelTool.h"
 #include "DrillTool.h"
 
-void MeleeTool::update(double dt)
+void MeleeTool::update(float dt)
 {
 	GameObject::update(dt);
 	if (isEquipped() &&

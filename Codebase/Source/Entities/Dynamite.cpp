@@ -389,7 +389,7 @@ bool Dynamite::isIgnited() const
 	return m_ignited;
 }
 
-void Dynamite::_update(double dt)
+void Dynamite::_update(float dt)
 {
 	if (m_bouncCurrentColdown > 0.0f)
 	{
@@ -405,7 +405,7 @@ void Dynamite::_update(double dt)
 		}
 
 		{ // sync transform
-			m_syncTimer += (float)dt;
+			m_syncTimer += dt;
 			if (m_syncTimer >= m_syncInterval) {
 				m_syncTimer -= m_syncInterval;
 
@@ -435,18 +435,18 @@ void Dynamite::_update(double dt)
 		//float dist = travelDir.Length();
 		//travelDir.Normalize();
 		//if (dist < 5)
-		//	setPosition(getPosition() + travelDir * dist * travelSpeed * (float)dt);
+		//	setPosition(getPosition() + travelDir * dist * travelSpeed * dt);
 		//else
 		//	setPosition(m_targetPos);
 	}
 
 	if (m_ignited)
 	{
-		m_detonationCountDown = max(m_detonationCountDown - (float)dt, 0.f);
+		m_detonationCountDown = max(m_detonationCountDown - dt, 0.f);
 
 		if (m_flashingWarningColor)
 		{
-			m_curFlashTime += (float)dt;
+			m_curFlashTime += dt;
 
 			if (m_curFlashTime >= m_flashTime)
 			{

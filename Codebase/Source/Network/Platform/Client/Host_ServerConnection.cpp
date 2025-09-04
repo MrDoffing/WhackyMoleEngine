@@ -14,7 +14,7 @@ void Host_ServerConnection::disconnect()
 	m_isConnected = false;
 }
 
-void Host_ServerConnection::update(double dt)
+void Host_ServerConnection::update(float dt)
 {
 	if (isConnected()) {
 		int id = 0;

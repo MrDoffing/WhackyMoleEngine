@@ -5,7 +5,7 @@ LobbyTab::LobbyTab()
 {
 }
 
-void LobbyTab::update(double dt)
+void LobbyTab::update(float dt)
 {
 }
 

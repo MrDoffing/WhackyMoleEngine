@@ -48,6 +48,15 @@ void Settings::loadAllSettingsJson()
 	if (!file.is_open())
 	{
 		ErrorLogger::logError("Failed to open settings.");
+		RECT desktop;
+		HWND hDesktop = GetDesktopWindow();
+		GetWindowRect(hDesktop, &desktop);
+
+		WinModeEvent event;
+		event.width = desktop.right;
+		event.height = desktop.bottom;
+		event.mode = ScreenMode::Screen_Borderless;
+		event.dispatch();
 		return;
 	}
 	Json::Value node_root;
@@ -56,8 +65,8 @@ void Settings::loadAllSettingsJson()
 	const Json::Value& node_sound = node_root["sound"];
 	if (node_sound)
 	{
-		AudioController::getInstance()->setMasterVolume(node_sound.get("masterVolume", 1.f).asFloat());
-		AudioController::getInstance()->setMusicVolume(node_sound.get("musicVolume", 0.5f).asFloat());
+		AudioController::getInstance()->setMasterVolume(node_sound.get("masterVolume", 0.5f).asFloat());
+		AudioController::getInstance()->setMusicVolume(node_sound.get("musicVolume", 0.2f).asFloat());
 		AudioController::getInstance()->setEffectsVolume(node_sound.get("effectsVolume", 0.5f).asFloat());
 	}
 
@@ -75,7 +84,7 @@ void Settings::loadAllSettingsJson()
 		auto graphics = Graphics::getInstance();
 		graphics->setFov(node_graphics.get("fov", 72.f).asFloat(), 2);
 		graphics->setFxaaEnabled(node_graphics.get("fxaa", true).asBool());
-		graphics->setVsyncEnabled(node_graphics.get("vsync", false).asBool());
+		graphics->setVsyncEnabled(node_graphics.get("vsync", true).asBool());
 		graphics->setBloomEnabled(node_graphics.get("bloom", true).asBool());
 		graphics->setVolymetricLight(node_graphics.get("volumetricLights", true).asBool());
 		graphics->setMossQuality(static_cast<MossQualityChangedEvent::MossQualitySetting>(
@@ -97,7 +106,7 @@ void Settings::loadAllSettingsJson()
 			break;
 		}
 
-		ScreenMode screenMode = static_cast<ScreenMode>(node_graphics.get("screenMode", 0).asInt());
+		ScreenMode screenMode = static_cast<ScreenMode>(node_graphics.get("screenMode", 2).asInt());
 		int x = node_graphics.get("resolutionX", 1280).asInt();
 		int y = node_graphics.get("resolutionY", 720).asInt();
 

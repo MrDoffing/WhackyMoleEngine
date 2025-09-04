@@ -26,7 +26,7 @@ ControlEntry::ControlEntry(float2 pos, GridPosition position, Controls::ControlF
 	this->addChild(m_buttonIcon);
 }
 
-bool ControlEntry::newKeyBind(double dt)
+bool ControlEntry::newKeyBind(float dt)
 {
 	bool pressed = false;
 	if (m_inputButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
@@ -40,7 +40,7 @@ Controls::ControlFunction ControlEntry::getFunction()
 	return m_function;
 }
 
-void ControlEntry::updateInput(double dt)
+void ControlEntry::updateInput(float dt)
 {
 	m_inputButton->updateInteraction(dt);
 	m_buttonIcon->updateKey();
@@ -210,7 +210,7 @@ void RemapUIState::destruct()
 {
 }
 
-void RemapUIState::update(double dt)
+void RemapUIState::update(float dt)
 {
 	CommonMenuFoundation::update(dt);
 

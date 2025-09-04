@@ -40,8 +40,8 @@ public:
 	static void clearShaderBindings();
 
 	/* Update resources if any shader resource has reloaded */
-	bool updateResources(double dt);
+	bool updateResources(float dt);
 	/* Updates global shader repositories. Shader resources reloads if updated */
-	static bool updateRepositories(double dt);
+	static bool updateRepositories(float dt);
 
 };

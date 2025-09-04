@@ -101,7 +101,7 @@ void MagneticThrower::_draw(const float4x4& matrix)
 {
 }
 
-void MagneticThrower::_update(double dt)
+void MagneticThrower::_update(float dt)
 {
 	if (!SceneItem::isLinked())
 		return;
@@ -143,7 +143,7 @@ void MagneticThrower::onUnequipped()
 	}
 }
 
-void MagneticThrower::updateInteraction(double dt)
+void MagneticThrower::updateInteraction(float dt)
 {
 	if (!SceneItem::isLinked())
 		return;

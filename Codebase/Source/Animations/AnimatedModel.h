@@ -52,7 +52,7 @@ public:
 	Animation* getAnimation(int index);
 	int getAnimationCount() const;
 
-	void update(double dt);
+	void update(float dt);
 
 	bool load(std::string& fbxAnimationMeshName);
 	void updateCBufferMatrices(Keyframe& keyframe, ConstantBuffer<AnimatedModel::BoneBuffer>& cbuffer_boneMatrices);

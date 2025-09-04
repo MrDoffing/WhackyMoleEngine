@@ -76,14 +76,14 @@ void ScannerUI::setCharge(float charge, bool isActive, bool waitingForFullCharge
 	}
 }
 
-void ScannerUI::update(double dt)
+void ScannerUI::update(float dt)
 {
 	if (!m_enabled)
 		return;
 
 	// handle empty flashing
 	if (m_emptyFlashTimer != 0.f) {
-		m_emptyFlashTimer = max(m_emptyFlashTimer - (float)dt, 0.f);
+		m_emptyFlashTimer = max(m_emptyFlashTimer - dt, 0.f);
 		// update background ticks color
 		float factor = Clamp<float>(1.f - m_emptyFlashTimer / m_emptyFlashDuration, 0, 1);
 		factor = 0.5f - 0.5f * cos(factor * DirectX::XM_PI * 2.f * (float)m_emptyFlashCycles);
@@ -94,7 +94,7 @@ void ScannerUI::update(double dt)
 
 	// handle full flashing
 	if (m_fullFlashTimer != 0.f) {
-		m_fullFlashTimer = max(m_fullFlashTimer - (float)dt, 0.f);
+		m_fullFlashTimer = max(m_fullFlashTimer - dt, 0.f);
 		// update background ticks color
 		float factor = Clamp<float>(1.f - m_fullFlashTimer / m_fullFlashDuration, 0, 1);
 		factor = 0.5f - 0.5f * cos(factor * DirectX::XM_PI * 2.f * (float)m_fullFlashCycles);
@@ -106,7 +106,7 @@ void ScannerUI::update(double dt)
 	else {
 		Color desiredColor = (m_waitingForFullCharge ? m_tickColor_unavailable : m_tickColor_default);
 		Color currentColor = m_tickColor;
-		Color nextColor = currentColor.getRGBA() + (desiredColor.getRGBA() - currentColor.getRGBA()) * (1.f - pow(0.001f, (float)dt));
+		Color nextColor = currentColor.getRGBA() + (desiredColor.getRGBA() - currentColor.getRGBA()) * (1.f - pow(0.001f, dt));
 		m_tickColor = nextColor;
 		for (auto tick : m_ticks)
 			tick->setSolidFillColor(m_tickColor);
@@ -114,7 +114,7 @@ void ScannerUI::update(double dt)
 
 	// handle pulse effect
 	if (m_isActive || m_pulseTimer != 0.f) {
-		m_pulseTimer += (float)dt;
+		m_pulseTimer += dt;
 		if (m_pulseTimer > m_pulseDuration) {
 			m_pulseTimer = 0.f;
 		}
@@ -131,7 +131,7 @@ void ScannerUI::update(double dt)
 	}
 
 	const float spinsPerSec = 1.f / 10.f;
-	m_scannerImage->rotate((float)dt * 360.f * spinsPerSec);
+	m_scannerImage->rotate(dt * 360.f * spinsPerSec);
 }
 
 ScannerUI::ScannerUI()
