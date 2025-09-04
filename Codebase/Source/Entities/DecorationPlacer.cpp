@@ -23,7 +23,8 @@ const std::vector<std::vector<std::string>> DecorationPlacer::s_decorationObject
 	},
 	{	// WALL
 		//{"root_0.fbx","root_1.fbx","root_2.fbx","root_3.fbx",}, 
-		{"wallMush_0_0.fbx","wallMush_0_1.fbx",},
+		//{"wallMush_0_0.fbx","wallMush_0_1.fbx",},
+		{"Mushroom_Wall_type7_0.fbx","Mushroom_Wall_type7_1.fbx",},
 	},
 	{	// CEILING
 		//{"stalagtite_0.fbx","stalagtite_1.fbx","stalagtite_2.fbx",},
