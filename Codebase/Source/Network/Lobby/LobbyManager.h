@@ -109,7 +109,7 @@ public:
 	void inviteToGroupLobby(CSteamID steamIdInvitee);
 	LobbyGroupInfo getGroupInfo() const;
 
-	void update(double dt);
+	void update(float dt);
 	
 	void imGuiProperties();
 

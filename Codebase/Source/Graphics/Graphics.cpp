@@ -791,7 +791,7 @@ void Graphics::bindBackAndDepthBuffer()
 	Graphics3D::RSSetViewports(1, &m_viewport);
 }
 
-void Graphics::updateResources(double dt)
+void Graphics::updateResources(float dt)
 {
 	// update shaders
 	if (ShaderSet::updateRepositories(dt))

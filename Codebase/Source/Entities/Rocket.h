@@ -77,12 +77,12 @@ private:
 	void onInternalMessage(int type, DataStream& message) override;
 
 	void _draw(const float4x4& matrix) override;
-	void _update(double dt) override;
+	void _update(float dt) override;
 
 	void InitPhysics();
 	void initParams(float flyPathArcOffset);
 
-	void updateMovement(double dt);
+	void updateMovement(float dt);
 
 	float getExplosionDamageByDistance(float distanceToExplosion) const;
 

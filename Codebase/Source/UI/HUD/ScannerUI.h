@@ -70,7 +70,7 @@ private:
 public:
 	void setCharge(float charge, bool isActive, bool waitingForFullCharge);
 
-	void update(double dt);
+	void update(float dt);
 
 	ScannerUI();
 };

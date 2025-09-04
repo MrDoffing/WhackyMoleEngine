@@ -85,11 +85,11 @@ bool MineralShard::raycastWorld(float3 rayPosition, float3 rayDirection, float& 
 	return collision;
 }
 
-void MineralShard::updatePhysics(double dt)
+void MineralShard::updatePhysics(float dt)
 {
 	if (!m_sleeping)
 	{
-		m_velocity += float3(0, -1, 0) * m_gravity * (float)dt;
+		m_velocity += float3(0, -1, 0) * m_gravity * dt;
 
 		m_dtAccumulation += dt;
 		if ((m_velocity * (float)m_dtAccumulation).Length() > 0.001f)
@@ -115,7 +115,7 @@ void MineralShard::updatePhysics(double dt)
 					m_sleeping = true;
 				}
 				else
-					horVel += -horDir * frictionForce * (float)dt;
+					horVel += -horDir * frictionForce * dt;
 
 				// update velocity
 				m_velocity = horVel + intersectionNormal * 0.01f;
@@ -241,7 +241,7 @@ DirectX::BoundingBox MineralShard::getLocalBoundingBox() const
 	return m_mesh.getLocalBoundingBox();
 }
 
-void MineralShard::_update(double dt)
+void MineralShard::_update(float dt)
 {
 	Scene* scene = getScene();
 	if (scene == nullptr)
@@ -252,7 +252,7 @@ void MineralShard::_update(double dt)
 			updatePhysics(dt);
 
 			if (!m_sleeping) { // sync position
-				m_syncTimer += (float)dt;
+				m_syncTimer += dt;
 				if (m_syncTimer >= m_syncInterval) {
 					m_syncTimer -= m_syncInterval;
 
@@ -271,7 +271,7 @@ void MineralShard::_update(double dt)
 			}
 
 			// Handle claim logic
-			{
+			if (m_claimableTimer >= m_claimableDelay) {
 				const auto& playerStates = *getScene()->getGameObjects<PlayerState>();
 				for (std::shared_ptr<PlayerState> playerState : playerStates)
 				{
@@ -282,6 +282,8 @@ void MineralShard::_update(double dt)
 					}
 				}
 			}
+			else
+				m_claimableTimer += dt;
 		}
 	}
 	else { // is client
@@ -303,7 +305,7 @@ void MineralShard::_update(double dt)
 		}
 
 		// update light params
-		m_lightTimer += (float)dt;
+		m_lightTimer += dt;
 		m_light.setIntensity(Map(cos((m_lightTimer + m_lightTimerOffset) * DirectX::XM_2PI * m_lightWavesPerSec), -1, 1, m_lightIntensityRange.x, m_lightIntensityRange.y));
 		m_light.setPosition(getPosition() + float3(0, 0.1f, 0));
 	}
@@ -404,6 +406,11 @@ bool MineralShard::isTargetForBug() const
 void MineralShard::markAsBugTarget(bool state)
 {
 	m_bugTarget = state;
+}
+
+void MineralShard::setClaimableDelay(double delay)
+{
+	m_claimableDelay = delay;
 }
 
 

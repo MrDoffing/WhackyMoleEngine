@@ -8,7 +8,7 @@ class PlayerObject : public GameObject, public I_PlayerForwarder, public I_Playe
 {
 private:
 	virtual void _draw(const float4x4& matrix) override = 0;
-	virtual void _update(double dt) override {};
+	virtual void _update(float dt) override {};
 
 	virtual void onInternalMessage(int type, DataStream& message) override {}
 	virtual void onExternalMessage(int type, NetworkID networkId_sender, DataStream& message) override {}

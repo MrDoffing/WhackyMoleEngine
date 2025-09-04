@@ -17,9 +17,9 @@ HotspotEventNotice::~HotspotEventNotice()
 {
 }
 
-void HotspotEventNotice::update(double dt)
+void HotspotEventNotice::update(float dt)
 {
-	m_timer += (float)dt;
+	m_timer += dt;
 	if (m_timer > m_visibilityDuration)
 	{
 		m_text->setColor(0xffffff, 0.0f);

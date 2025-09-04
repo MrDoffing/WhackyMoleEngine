@@ -19,13 +19,6 @@
 //https://www.charlespetzold.com/blog/2014/01/Character-Formatting-Extensions-with-DirectWrite.html
 //https://learn.microsoft.com/en-us/windows/win32/direct2d/id2d1geometry-getbounds
 
-enum textStyle
-{
-	Victory,
-	Defeat,
-	Custom
-};
-
 class CustomText : public UIComponent {
 private:
 	DynamicBrush m_textBrush;
@@ -77,6 +70,13 @@ private:
 	void setDefeatStyle();
 	void setVictoryStyle();
 public:
+	enum textStyle
+	{
+		Victory,
+		Defeat,
+		Custom
+	};
+
 	CustomText(GridPosition position = GridPosition(), std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(), std::wstring text = L"Text holder", textStyle style = textStyle::Custom) noexcept;
 	virtual ~CustomText() = default;
 

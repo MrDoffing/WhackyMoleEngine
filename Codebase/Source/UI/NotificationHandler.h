@@ -22,14 +22,14 @@ private:
 	bool createNotification(const std::wstring& title, const std::wstring& message, NotificationEvent::NotificationType type);
 	void onEvent(const Event* e) override;
 
-	void updateMovement(double dt);
+	void updateMovement(float dt);
 
 public:
 	NotificationHandler();
 	~NotificationHandler();
 
 	void draw();
-	void update(double dt);
+	void update(float dt);
 
 	void imGuiWindow();
 };

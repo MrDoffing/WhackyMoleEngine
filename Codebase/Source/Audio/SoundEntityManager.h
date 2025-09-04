@@ -34,7 +34,7 @@ private:
 public:
 	static SoundEntityManager& getInstance();
 
-	static void update(double dt);
+	static void update(float dt);
 
 	static void addRef(SoundEntity* ref);
 	static void delRef(SoundEntity* ref);

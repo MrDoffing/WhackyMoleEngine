@@ -50,7 +50,7 @@ private:
 		float damageAnimation = 0;
 		float scale = 1.f;
 
-		virtual void update(const std::vector<Transformation>& skeleton, size_t i, double dt) = 0;
+		virtual void update(const std::vector<Transformation>& skeleton, size_t i, float dt) = 0;
 		virtual void draw() = 0;
 		virtual void setScale(float _scale) = 0;
 		virtual void setup() = 0;
@@ -65,7 +65,7 @@ private:
 		};
 		DrawableAnimation mesh;
 		float collisionRadius = 0.15f;
-		void update(const std::vector<Transformation>& skeleton, size_t i, double dt) override;
+		void update(const std::vector<Transformation>& skeleton, size_t i, float dt) override;
 		void draw() override;
 		void setScale(float _scale) override;
 		void setup() override;
@@ -85,7 +85,7 @@ private:
 			float3 desiredDirection;
 		};
 		WormLeg legs[2];
-		void update(const std::vector<Transformation>& skeleton, size_t i, double dt) override;
+		void update(const std::vector<Transformation>& skeleton, size_t i, float dt) override;
 		void draw() override;
 		void setScale(float _scale) override;
 		void setup() override;
@@ -94,7 +94,7 @@ private:
 	};
 	struct TailPiece : public BasePiece {
 		DrawableMesh mesh;
-		void update(const std::vector<Transformation>& skeleton, size_t i, double dt) override;
+		void update(const std::vector<Transformation>& skeleton, size_t i, float dt) override;
 		void draw() override;
 		void setScale(float _scale) override;
 		void setup() override;
@@ -180,7 +180,7 @@ private:
 
 private:
 	void _draw(const float4x4& matrix) override;
-	void _update(double dt) override;
+	void _update(float dt) override;
 
 	void onInitilization() override;
 	void onInternalMessage(int type, DataStream& message) override;
@@ -201,7 +201,7 @@ private:
 
 	void evaluateGoal();
 
-	bool traversePathfinding(double dt);
+	bool traversePathfinding(float dt);
 
 	static float4x4 interpolateRotationMatrices(float4x4 mat1, float4x4 mat2, float factor);
 	static Transformation interpolateTransformations(Transformation transform1, Transformation transform2, float interpolation);
@@ -209,13 +209,13 @@ private:
 
 	void setupWormParts(size_t pieceCount);
 	void reevaluateScale(float newScale);
-	void updateWormParts(double dt);
+	void updateWormParts(float dt);
 
 	float getGrowFactor() const; // value between 0 and 1
 	float getDesiredScale() const; // calc from grow factor
 	float getDestructionRadius() const; // calc from grow factor
 
-	void accelerateTowardsTarget(float3 target, float3 destination, double dt);
+	void accelerateTowardsTarget(float3 target, float3 destination, float dt);
 	void updateDataFlowRotation();
 
 	bool onReachablePosition(float3 position, float3& groundPosition) const;

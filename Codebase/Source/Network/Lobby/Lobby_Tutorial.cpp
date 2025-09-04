@@ -47,7 +47,7 @@ void Lobby_Tutorial::leaveLobby()
 	clear();
 }
 
-void Lobby_Tutorial::update(double dt)
+void Lobby_Tutorial::update(float dt)
 {
 	switch (m_lobbyState)
 	{

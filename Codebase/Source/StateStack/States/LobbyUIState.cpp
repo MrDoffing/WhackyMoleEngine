@@ -409,7 +409,7 @@ void LobbyUIState::resetLobbyPlayer(LobbyPlayer& lobbyPlayer)
 	lobbyPlayer.m_color->setButtonOutlineColor(Color(0xffffff, 0.2f), Color(0xffffff, 1.f), Color(0xffffff, 1.f));
 }
 
-void LobbyUIState::updateSetupTab_matchSettings(double dt)
+void LobbyUIState::updateSetupTab_matchSettings(float dt)
 {
 	I_LobbyMatchCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();
 	LobbySettings lobbySettings = lobbyCom.getLobbySettings();
@@ -444,7 +444,7 @@ void LobbyUIState::updateSetupTab_matchSettings(double dt)
 	}
 
 	//Seed input
-	if (m_seedInput->checkInput((float)dt))
+	if (m_seedInput->checkInput(dt))
 	{
 
 		if (isNumber(m_seedInput->getInput()))
@@ -557,7 +557,7 @@ void LobbyUIState::updateSetupTab_matchSettings(double dt)
 	m_gameRuleSliders[WormCount]->ruleDescriptor->setText(Localization::getWString(L"ui.lobby.larry_count") + L": " + std::to_wstring((UINT)m_gameRuleSliders[WormCount]->ruleSlider->getSliderValue()));
 }
 
-void LobbyUIState::updateSetupTab_loadout(double dt)
+void LobbyUIState::updateSetupTab_loadout(float dt)
 {
 	PlayerLoadoutInfo& info = Network::getInstance()->getPlayerLoadoutInfo();
 	size_t selectionIndex = 0; // Note: reused for all tools
@@ -1245,7 +1245,7 @@ void LobbyUIState::destruct()
 {
 }
 
-void LobbyUIState::update(double dt)
+void LobbyUIState::update(float dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
@@ -1474,7 +1474,7 @@ void LobbyUIState::update(double dt)
 	{
 		// update countdown timer
 		float preCountdownValue = m_countdownTimer;
-		m_countdownTimer = max(m_countdownTimer - (float)dt, 0.f);
+		m_countdownTimer = max(m_countdownTimer - dt, 0.f);
 		// update loading image position
 		float x = (float)Graphics::getInstance()->getClientSize().x;
 		float y = (float)Graphics::getInstance()->getClientSize().y;
@@ -1503,7 +1503,7 @@ void LobbyUIState::update(double dt)
 		float triggerRegionWidth = m_setupTabSectionSize.x + 160.f;
 		m_setupTab_isOpen = Controls::usingGamePad() || (mp.x > 0 && mp.x < triggerRegionWidth); // if mouse within setting region
 
-		m_setupTab_anim_timer = Clamp(m_setupTab_anim_timer + (float)dt * (m_setupTab_isOpen ? 1.0f : -1.0f), 0.0f, m_setupTab_anim_duration);
+		m_setupTab_anim_timer = Clamp(m_setupTab_anim_timer + dt * (m_setupTab_isOpen ? 1.0f : -1.0f), 0.0f, m_setupTab_anim_duration);
 		float anim = m_setupTab_anim_timer / m_setupTab_anim_duration;
 		float intensity = 1.5f;
 		float anim_f = 1 - pow(cos((anim + 1) * 3.1415f * 0.5f) + 1, intensity);

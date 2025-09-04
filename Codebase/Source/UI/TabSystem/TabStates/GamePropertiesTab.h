@@ -8,7 +8,7 @@ private:
 public:
 	GamePropertiesTab();
 
-	void update(double dt) override;
+	void update(float dt) override;
 	void select() override;
 	void deselect() override;
 	void draw() override;

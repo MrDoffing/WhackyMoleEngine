@@ -110,7 +110,11 @@ AudioController* AudioController::getInstance()
 
 void AudioController::initilize()
 {
-	m_audioDeviceManager.initilize();
+	// Check if audio initialization was successful
+	if (!m_audioDeviceManager.initilize())
+	{
+		ErrorLogger::logWarning("(AudioController) Audio system initialization failed - audio will be disabled");
+	}
 
 	alCall(alDistanceModel, AL_NONE);
 
@@ -211,7 +215,7 @@ float3 AudioController::getListenerUp() const
 	return up;
 }
 
-void AudioController::update(double dt)
+void AudioController::update(float dt)
 {
 	m_mtx.lock();
 

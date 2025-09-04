@@ -38,6 +38,6 @@ public:
 	EnemyHealthbarRenderer();
 
 	void initHealthBars();
-	void update(double dt);
+	void update(float dt);
 	void draw();
 };

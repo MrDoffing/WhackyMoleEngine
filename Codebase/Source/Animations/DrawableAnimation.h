@@ -90,8 +90,8 @@ public:
 	*/
 	void setRenderingSpace(UINT space);
 
-	void update(double dt);
-	void updateSimple(double dt); // simplified without animation transitions
+	void update(float dt);
+	void updateSimple(float dt); // simplified without animation transitions
 
 	std::string getAnimationName() const;
 	bool load(std::string fbxAnimationMeshName);

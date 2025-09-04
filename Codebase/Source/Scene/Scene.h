@@ -141,7 +141,7 @@ public:
 
 	void init(DirectX::BoundingBox sceneArea);
 
-	void update(double dt);
+	void update(float dt);
 
 	void draw();
 

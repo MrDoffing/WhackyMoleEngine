@@ -28,8 +28,8 @@ MenuState::MenuState() : StateItem("MenuState")
 
 	m_menuMusic.setSound("in_game", SoundType::Music);
 
-	MeshRepository::preloadMeshes();
 	AnimationRepository::preloadMeshes();
+	MeshRepository::preloadMeshes();
 }
 
 MenuState::~MenuState()
@@ -46,7 +46,7 @@ void MenuState::destruct()
 {
 }
 
-void MenuState::update(double dt)
+void MenuState::update(float dt)
 {
 	/*if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
 		pop_one(false);*/

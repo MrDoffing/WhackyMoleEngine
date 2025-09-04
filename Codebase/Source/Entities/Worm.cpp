@@ -324,10 +324,10 @@ void Worm::evaluateGoal()
 	}
 }
 
-bool Worm::traversePathfinding(double dt)
+bool Worm::traversePathfinding(float dt)
 {
 	if (m_activePointIndex == -1 || m_pathfinding_active.size() == 0) {
-		m_velocity -= m_velocity * pow(m_deacceleration, (float)dt);
+		m_velocity -= m_velocity * pow(m_deacceleration, dt);
 	}
 	else {
 		float3 target = m_pathfinding_active[m_activePointIndex];
@@ -413,14 +413,14 @@ void Worm::setupWormParts(size_t pieceCount)
 	}
 }
 
-void Worm::updateWormParts(double dt)
+void Worm::updateWormParts(float dt)
 {
 	if (m_transformHistory.size() == 0)
 		return;
 
 	// simulate worm points
 	float partSize = 1.02f * m_wormScale;
-	float interpolation = (1 - pow(m_headSmoothFactor, (float)dt));
+	float interpolation = (1 - pow(m_headSmoothFactor, dt));
 	for (size_t i = 0; i < m_wormPieceCount + 1; i++)
 	{
 		float bodyDistance = i * partSize - m_transformHistory_distance;
@@ -471,7 +471,7 @@ void Worm::reevaluateScale(float newScale)
 		m_wormPieces[i]->setScale(m_wormScale);
 }
 
-void Worm::accelerateTowardsTarget(float3 target, float3 destination, double dt)
+void Worm::accelerateTowardsTarget(float3 target, float3 destination, float dt)
 {
 	float velSpeed = m_velocity.Length();
 	float3 velDir = m_velocity;
@@ -481,7 +481,7 @@ void Worm::accelerateTowardsTarget(float3 target, float3 destination, double dt)
 	desiredVelocity *= m_desiredVelocity; // desired speed
 	desiredVelocity *= Clamp<float>((getPosition() - destination).Length(), 0, 0.4f) / 0.4f; // slowdown speed at destination
 	float acceleration = (m_velocity.Length() < desiredVelocity.Length() ? m_acceleration : m_deacceleration); // deaccelerate faster than accelerate
-	m_velocity += (desiredVelocity - m_velocity) * pow(acceleration, (float)dt);
+	m_velocity += (desiredVelocity - m_velocity) * pow(acceleration, dt);
 }
 
 void Worm::updateDataFlowRotation()
@@ -725,7 +725,7 @@ DirectX::BoundingBox Worm::getLocalBoundingBox() const
 	return DirectX::BoundingBox();
 }
 
-void Worm::_update(double dt)
+void Worm::_update(float dt)
 {
 	if (!m_playDeathAnimation)
 	{
@@ -821,7 +821,7 @@ void Worm::_update(double dt)
 				break;
 			}
 			case Worm::EatingShard: {
-				m_eatingTimer += (float)dt;
+				m_eatingTimer += dt;
 				if (m_eatingTimer >= m_eatTime) {
 					static_cast<HeadPiece*>(m_wormPieces[0].get())->mesh.setAnimation((size_t)HeadPiece::BugAnimation::Idle, 1);
 					m_eatingTimer = 0;
@@ -858,7 +858,7 @@ void Worm::_update(double dt)
 				}
 
 				if (!validPosition) {
-					m_outOfReachTimer += (float)dt;
+					m_outOfReachTimer += dt;
 					if (m_outOfReachTimer > m_submissionTime)
 						changeState_idle();
 				}
@@ -929,12 +929,12 @@ void Worm::_update(double dt)
 		}
 
 		// Update scale animation
-		m_wormScale += (getDesiredScale() - m_wormScale) * (1 - pow(m_headSmoothFactor, (float)dt));
+		m_wormScale += (getDesiredScale() - m_wormScale) * (1 - pow(m_headSmoothFactor, dt));
 		reevaluateScale(m_wormScale);
 
 		// update attack timer
 		bool attackNotFinished = (m_attackTimer != 0);
-		m_attackTimer = max(m_attackTimer - (float)dt, 0);
+		m_attackTimer = max(m_attackTimer - dt, 0);
 		if (attackNotFinished && m_attackTimer == 0) {
 			static_cast<HeadPiece*>(m_wormPieces[0].get())->mesh.setAnimation((size_t)HeadPiece::BugAnimation::Idle, 1); // return to idle animation
 		}
@@ -943,7 +943,7 @@ void Worm::_update(double dt)
 		Profiler::start("traverse pathfinding");
 		traversePathfinding(dt);
 		Profiler::stop();
-		move(m_velocity * (float)dt);
+		move(m_velocity * dt);
 		// rotation
 		updateDataFlowRotation();
 
@@ -991,7 +991,7 @@ void Worm::_update(double dt)
 		}
 
 		// Death Animation
-		m_deathAnimationTimer += (float)dt;
+		m_deathAnimationTimer += dt;
 		if (m_deathAnimationTimer >= m_deathAnimationDuration)
 		{
 			onDeath();
@@ -1202,7 +1202,7 @@ Worm::~Worm()
 	m_sound_bugWalkingAngry.stop();
 }
 
-void Worm::HeadPiece::update(const std::vector<Transformation>& skeleton, size_t i, double dt)
+void Worm::HeadPiece::update(const std::vector<Transformation>& skeleton, size_t i, float dt)
 {
 	mesh.update(dt);
 
@@ -1226,7 +1226,7 @@ void Worm::HeadPiece::update(const std::vector<Transformation>& skeleton, size_t
 		mesh.rotateByAxis(forward, angleOffset);
 	}
 
-	damageAnimation = min(damageAnimation + (float)dt / damageAnimationLength, 1);
+	damageAnimation = min(damageAnimation + dt / damageAnimationLength, 1);
 	float animationFactor = (float)pow(damageAnimation - 1, 2);
 	mesh.setColor(Lerp(bodyColor, damagedBodyColor, animationFactor));
 }
@@ -1273,7 +1273,7 @@ DirectX::BoundingSphere Worm::HeadPiece::getBoundingSphere() const
 	return DirectX::BoundingSphere(mesh.getPosition(), collisionRadius);
 }
 
-void Worm::BodyPiece::update(const std::vector<Transformation>& skeleton, size_t i, double dt)
+void Worm::BodyPiece::update(const std::vector<Transformation>& skeleton, size_t i, float dt)
 {
 	// body position
 	size_t armatureIdx = i + 1;
@@ -1386,7 +1386,7 @@ void Worm::BodyPiece::update(const std::vector<Transformation>& skeleton, size_t
 		}
 	}
 
-	damageAnimation = min(damageAnimation + (float)dt / damageAnimationLength, 1);
+	damageAnimation = min(damageAnimation + dt / damageAnimationLength, 1);
 	float animationFactor = (float)pow(damageAnimation - 1, 2);
 	mesh.setColor(Lerp(bodyColor, damagedBodyColor, animationFactor));
 }
@@ -1447,7 +1447,7 @@ Transformation Worm::BodyPiece::getTransform()
 	return mesh;
 }
 
-void Worm::TailPiece::update(const std::vector<Transformation>& skeleton, size_t i, double dt)
+void Worm::TailPiece::update(const std::vector<Transformation>& skeleton, size_t i, float dt)
 {
 	// body position
 	size_t armatureIdx = i + 1;
@@ -1469,7 +1469,7 @@ void Worm::TailPiece::update(const std::vector<Transformation>& skeleton, size_t
 		mesh.rotateByAxis(forward, angleOffset);
 	}
 
-	damageAnimation = min(damageAnimation + (float)dt / damageAnimationLength, 1);
+	damageAnimation = min(damageAnimation + dt / damageAnimationLength, 1);
 	float animationFactor = (float)pow(damageAnimation - 1, 2);
 	mesh.setColor(Lerp(bodyColor, damagedBodyColor, animationFactor));
 }

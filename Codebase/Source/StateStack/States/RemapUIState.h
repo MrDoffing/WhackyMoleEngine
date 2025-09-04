@@ -16,10 +16,9 @@ private:
 public:
 	ControlEntry(float2 pos, GridPosition position, Controls::ControlFunction function, ConsoleType type) noexcept;
 	virtual ~ControlEntry() = default;
-	bool newKeyBind(double dt);
+	bool newKeyBind(float dt);
 	Controls::ControlFunction getFunction();
-	void updateInput(double dt);
-	void updateButtonIcon();
+	void updateInput(float dt);
 };
 
 
@@ -54,7 +53,6 @@ private:
 	bool m_remapMouse = false;
 	bool m_remapGamePad = false;
 	Controls::ControlFunction m_remapFunction;
-	int m_remapIndex = 0;
 
 	bool remapKeyboard();
 	bool remapMouse();
@@ -69,7 +67,7 @@ public:
 
 	void init() override;
 	void destruct() override;
-	void update(double dt) override;
+	void update(float dt) override;
 	void draw() override;
 	void drawUI() override;
 	void play() override;

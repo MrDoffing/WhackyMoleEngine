@@ -231,7 +231,7 @@ void Physics::destroyScene(std::shared_ptr<SceneID> sceneId)
 
 
 
-void Physics::update(double dt)
+void Physics::update(float dt)
 {
 
 	double physicsRate = 1.0 / 60.0;

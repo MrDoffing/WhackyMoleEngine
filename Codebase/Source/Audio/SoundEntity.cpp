@@ -73,7 +73,7 @@ void SoundEntity::updateSound(Sound& sound, int itemIndex) const
 		sound.setPosition(m_position);
 }
 
-void SoundEntity::update(double dt)
+void SoundEntity::update(float dt)
 {
 	if (m_soundDescription.isLoaded()) {
 		// reload resource if updated

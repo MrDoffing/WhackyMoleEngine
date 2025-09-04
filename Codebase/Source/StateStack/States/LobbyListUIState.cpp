@@ -4,6 +4,7 @@
 #include "States.h"
 #include "GamePadHandler.h"
 #include "Localization.h"
+#include "IOHandler.h"
 #include <algorithm> // transform wstring to lowercase
 
 // Static game mode strings
@@ -265,7 +266,7 @@ public:
 //	}
 //
 //public:
-//	void updateInteraction(double dt) {
+//	void updateInteraction(float dt) {
 //		if (m_inGroup != Network::getInstance()->m_inGroup) {
 //			m_inGroup = Network::getInstance()->m_inGroup;
 //			m_noGroupSection->setVisibility(!m_inGroup);
@@ -292,7 +293,7 @@ public:
 //		//if (m_closeButton->checkMouseClick()) {
 //		//	m_open = !m_open;
 //		//}
-//		m_closeTimer = Clamp<float>(m_closeTimer + (float)dt * (m_open ? -1.f : 1.f), 0.f, CLOSING_DURATION);
+//		m_closeTimer = Clamp<float>(m_closeTimer + dt * (m_open ? -1.f : 1.f), 0.f, CLOSING_DURATION);
 //		D2D1_RECT_F rect = getLocalRect();
 //		float rectHeight = rect.bottom - rect.top;
 //		float closeAnimFactor = m_closeTimer / CLOSING_DURATION;
@@ -813,7 +814,7 @@ void LobbyListUIState::destruct()
 {
 }
 
-void LobbyListUIState::update(double dt)
+void LobbyListUIState::update(float dt)
 {
 	CommonMenuFoundation::update(dt);
 	m_groupMatchmakingWidget->update(dt);
@@ -846,7 +847,7 @@ void LobbyListUIState::update(double dt)
 				newEntriesReceived = true;
 			}
 			// handle lobby refreshing
-			m_lobbyListAutoRefreshTimer += (float)dt;
+			m_lobbyListAutoRefreshTimer += dt;
 			if (m_lobbyListAutoRefreshTimer > m_lobbyListAutoRefreshTime) {
 				// reset timer
 				m_lobbyListAutoRefreshTimer = 0;
@@ -883,6 +884,20 @@ void LobbyListUIState::update(double dt)
 			}
 		}
 
+		// Handle double-click to join lobby
+		for (size_t i = 0; i < m_serverList_scrollableList->getItemCount(); i++)
+		{
+			auto item = m_serverList_scrollableList->getItem(i);
+			if (IO::get()->mouseDoubleClicked(IO::LEFT) && item->checkMouseIntersection())
+			{
+				const LobbyListItemInfo& lobby = m_lobbyListItems[i]->getLobbyInfo();
+				if (i != -1 && lobby.inLobby) 
+				{
+					lobbyMan.joinMatchLobby(lobby.lobbyId);
+				}
+			}
+		}
+
 		if (Controls::usingGamePad() && m_serverList_scrollableList->getSelectedIndex() < 0)
 			m_serverList_scrollableList->setSelectedIndex(0);
 
@@ -896,7 +911,7 @@ void LobbyListUIState::update(double dt)
 	// update Lobby Creation
 	{
 		// name
-		if (m_lobbyCreation_name->checkInput((float)dt)) {
+		if (m_lobbyCreation_name->checkInput(dt)) {
 			m_lobbyCreationInfo.name = m_lobbyCreation_name->getInput();
 		}
 
@@ -947,7 +962,7 @@ void LobbyListUIState::update(double dt)
 	if (!m_groupMatchmakingWidget->checkMouseIntersection())
 	{
 		// name search
-		if (m_lobbyFilter_nameSearch->checkInput((float)dt)) {
+		if (m_lobbyFilter_nameSearch->checkInput(dt)) {
 			m_lobbyFilterSettings.nameSearch = m_lobbyFilter_nameSearch->getInput();
 			m_lobbyFilterSettingsUpdated = true;
 		}

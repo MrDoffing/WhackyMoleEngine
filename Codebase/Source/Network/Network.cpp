@@ -220,7 +220,7 @@ void Network::freeNetworkId(NetworkID networkId)
 	//}
 }
 
-void Network::update(double dt)
+void Network::update(float dt)
 {
 	m_lobbyManager.update(dt);
 

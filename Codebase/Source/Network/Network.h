@@ -84,7 +84,7 @@ public:
 	void freeNetworkId(NetworkID networkId);
 
 	//Runs once every "gameloop"
-	void update(double dt);
+	void update(float dt);
 
 	// -- Game specific network functions --
 

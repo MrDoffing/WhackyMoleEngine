@@ -70,7 +70,7 @@ float ScrollableContentList::getContentHeight() const
 	return m_contentHeight;
 }
 
-void ScrollableContentList::updateInteraction(double dt)
+void ScrollableContentList::updateInteraction(float dt)
 {
 	bool isHoveringList = checkMouseHover();
 	bool updateScrollHandle =

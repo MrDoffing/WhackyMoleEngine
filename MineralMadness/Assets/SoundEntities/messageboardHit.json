@@ -1,0 +1,36 @@
+{
+	"culling" : null,
+	"effect" : null,
+	"isLooping" : false,
+	"items" : 
+	[
+		{
+			"pitch" : 
+			{
+				"max" : 1.0499999523162842,
+				"min" : 0.94999998807907104
+			},
+			"sound" : "hit_wood_01",
+			"volume" : 1.0
+		},
+		{
+			"pitch" : 
+			{
+				"max" : 1.0499999523162842,
+				"min" : 0.94999998807907104
+			},
+			"sound" : "hit_wood_02",
+			"volume" : 1.0
+		},
+		{
+			"pitch" : 
+			{
+				"max" : 1.0499999523162842,
+				"min" : 0.94999998807907104
+			},
+			"sound" : "hit_wood_03",
+			"volume" : 1.0
+		}
+	],
+	"timeOffset" : 0.0
+}

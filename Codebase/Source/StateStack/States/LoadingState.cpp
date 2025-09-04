@@ -13,7 +13,7 @@ void LoadingState::destruct()
 {
 }
 
-void LoadingState::update(double dt)
+void LoadingState::update(float dt)
 {
 }
 

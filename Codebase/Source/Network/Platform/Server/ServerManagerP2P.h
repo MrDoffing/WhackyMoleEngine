@@ -35,7 +35,7 @@ public:
 
 	CSteamID getSteamId() const;
 
-	void update(double dt);
+	void update(float dt);
 
 	bool initialize();
 	void shutdown();

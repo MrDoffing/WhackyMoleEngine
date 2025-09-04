@@ -30,7 +30,7 @@ float4x4 DrillTool::getDrawTransform(DrawableAnimation& player)
 	return toolMatrix;
 }
 
-void DrillTool::_update(double dt)
+void DrillTool::_update(float dt)
 {
 	bool canReach = this->hitWorld(true); // check if hit
 
@@ -79,7 +79,7 @@ void DrillTool::_update(double dt)
 		if (m_digActionPressed) {
 
 			// destruction logic
-			m_drillTimer += (float)dt;
+			m_drillTimer += dt;
 			if (m_drillTimer > m_drillDestructionDuration) {
 				m_drillTimer -= m_drillDestructionDuration;
 				bool hit = hitWorld();
@@ -87,7 +87,7 @@ void DrillTool::_update(double dt)
 			// shake
 			const float shakeIntensity = (canReach ? 0.0025f : 0.0005f);
 			const float shakeSpeed = 100.f;
-			m_shakeTimer += (float)dt;
+			m_shakeTimer += dt;
 			localShake.x = cos(m_shakeTimer * shakeSpeed) * shakeIntensity;
 			localShake.y = sin(m_shakeTimer * shakeSpeed) * shakeIntensity;
 		}
@@ -162,7 +162,7 @@ bool DrillTool::isActive() const
 	return m_state != State::Idle;
 }
 
-void DrillTool::updateInteraction(double dt)
+void DrillTool::updateInteraction(float dt)
 {
 	m_digActionPressed = (Controls::controlDown(Controls::PRIMARY) && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE);
 }

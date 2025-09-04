@@ -277,7 +277,7 @@ void Lobby_Group::leaveLobby()
 	}
 }
 
-void Lobby_Group::update(double dt)
+void Lobby_Group::update(float dt)
 {
 }
 

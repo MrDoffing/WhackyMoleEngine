@@ -127,7 +127,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			{
 				float3 currentDir = camera.getForward();
 				float3 targetDir = m_cameraSteps.at(m_curCameraStepIndex) - camera.getPosition();
-				float3 newDir = currentDir + (targetDir / targetDir.Length()) * 1.0f * (float)dt;
+				float3 newDir = currentDir + (targetDir / targetDir.Length()) * 1.0f * dt;
 				newDir.Normalize();
 
 				float3 rotation = VectorToEulerAngles(newDir);
@@ -475,7 +475,7 @@ void SceneManager::drawTextAbovePlayer(PlayerObject& playerObject, std::wstring 
 	}
 }
 
-void SceneManager::update(double dt)
+void SceneManager::update(float dt)
 {
 	// DEBUG change intensity of all minerals
 	//if (ImGui::Begin("Light Debug")) {
@@ -508,7 +508,7 @@ void SceneManager::update(double dt)
 	Profiler::stop();
 
 	Profiler::start("GameMode");
-	gameModeUpdate(io, (float)dt);
+	gameModeUpdate(io, dt);
 	Profiler::stop();
 
 	Profiler::start("Update physics");
@@ -961,7 +961,7 @@ void SceneManager::updateBenchmark(float dt)
 		float3 currentDir = camera.getForward();
 		float3 targetDir = m_benchmarkCameraSteps.at(m_benchmarkIndex) - camera.getPosition();
 
-		float3 newDir = currentDir + (targetDir / targetDir.Length()) * 0.8f * (float)dt;
+		float3 newDir = currentDir + (targetDir / targetDir.Length()) * 0.8f * dt;
 		newDir.Normalize();
 
 		float3 rotation = VectorToEulerAngles(newDir);

@@ -61,7 +61,7 @@ public:
 
 	void init();
 
-	void updateInteraction(double dt);
+	void updateInteraction(float dt);
 
 	void setPressed(bool state);
 	bool isPressed() const;

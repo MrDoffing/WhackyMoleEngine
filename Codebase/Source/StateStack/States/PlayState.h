@@ -7,7 +7,7 @@
 #include "Controls.h"
 #include "ParticleSystem.h"
 #include "PauseMenu.h"
-#include "DamageFlash.h"
+#include "ScreenFlash.h"
 #include "Killfeed.h"
 #include "TimeLimitUI.h"
 #include "Crosshair.h"
@@ -156,9 +156,9 @@ private:
 
 	// Pop up color when player takes damage
 	float m_flashCooldown = 0.0f;
-	DamageFlash m_damageFlash;		// The flash when you take damage
-	DamageFlash m_healingFlash;		// The flash when you heal
-	DamageFlash m_damageEffect;		// The permanent effect when are low on HP
+	std::unique_ptr<ScreenFlash> m_damageFlash;		// The flash when you take damage
+	std::unique_ptr<ScreenFlash> m_healingFlash;		// The flash when you heal
+	std::unique_ptr<ScreenFlash> m_hurtFlash;		// The permanent effect when are low on HP
 
 	// Pop up text if player is near deposit
 	bool m_renderNearDeposit = false;
@@ -206,7 +206,7 @@ public:
 
 	void init() override;
 	void destruct() override;
-	void update(double dt) override;
+	void update(float dt) override;
 	void createNewEntry(int i, std::wstring stats, bool header);
 	void draw() override;
 	void drawUI() override;

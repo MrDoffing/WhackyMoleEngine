@@ -32,9 +32,9 @@ Powerup::~Powerup()
 {
 }
 
-void Powerup::_update(double dt)
+void Powerup::_update(float dt)
 {
-	m_mesh.rotateByAxis(float3(0, 1, 0), (float)dt);
+	m_mesh.rotateByAxis(float3(0, 1, 0), dt);
 
 	Scene* scene = getScene();
 	float distanceToPlayer = (scene->getPlayer().getPosition() - getPosition()).Length();
@@ -229,10 +229,10 @@ PowerupBox::~PowerupBox()
 {
 }
 
-void PowerupBox::_update(double dt)
+void PowerupBox::_update(float dt)
 {
 	// update color
-	m_rainbowInterpValue += (float)dt * m_rainbowSpeed;
+	m_rainbowInterpValue += dt * m_rainbowSpeed;
 	if (m_rainbowInterpValue > 1.f)
 	{
 		m_rainbowInterpValue -= 1.f;
@@ -250,7 +250,7 @@ void PowerupBox::_update(double dt)
 		m_shake.x = cos((0.3f - m_shakeDuration) * 100) * m_shakeFade * m_shakeIntensity;
 		m_shake.y = sin((0.3f - m_shakeDuration) * 100) * m_shakeFade * m_shakeIntensity;
 
-		m_shakeDuration -= (float)dt;
+		m_shakeDuration -= dt;
 		m_shakeFade = m_shakeDuration * 0.9f;
 	}
 

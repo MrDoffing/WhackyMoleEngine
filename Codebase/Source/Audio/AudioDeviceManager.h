@@ -19,7 +19,7 @@ public:
 	AudioDeviceManager();
 	~AudioDeviceManager();
 
-	void initilize();
+	bool initilize();
 	void release();
 
 	ALCdevice* getALCdevice();

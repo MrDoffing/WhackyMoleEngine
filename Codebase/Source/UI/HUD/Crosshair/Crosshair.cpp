@@ -211,11 +211,11 @@ Crosshair::Crosshair() noexcept
 
 }
 
-void Crosshair::updateHitmarker(double dt)
+void Crosshair::updateHitmarker(float dt)
 {
 	if (this->m_hitmarkerSize > 0)
 	{
-		this->m_hitmarkerSize -= /*25.0f*/ 60.0f * (float)dt;
+		this->m_hitmarkerSize -= /*25.0f*/ 60.0f * dt;
 	}
 	else
 	{

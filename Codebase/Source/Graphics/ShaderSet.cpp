@@ -119,7 +119,7 @@ bool ShaderSet::createInputLayout(std::vector<D3D11_INPUT_ELEMENT_DESC>& descrip
 	return true;
 }
 
-bool ShaderSet::updateResources(double dt)
+bool ShaderSet::updateResources(float dt)
 {
 	if (m_loaded && m_vertexReference.isLoaded())
 	{
@@ -134,7 +134,7 @@ bool ShaderSet::updateResources(double dt)
 	return false;
 }
 
-bool ShaderSet::updateRepositories(double dt)
+bool ShaderSet::updateRepositories(float dt)
 {
 	bool anyUpdates = false;
 	anyUpdates |= VertexShaderRepository::getInstance()->update(dt);

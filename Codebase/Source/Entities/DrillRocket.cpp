@@ -145,23 +145,23 @@ void DrillRocket::dealDamage()
 
 }
 
-void DrillRocket::updateMovement(double dt)
+void DrillRocket::updateMovement(float dt)
 {
 	if (isHost())
 	{
 		float3 curPosition = getPosition();
-		curPosition += getForward() * m_currentSpeed * (float)dt;
+		curPosition += getForward() * m_currentSpeed * dt;
 		setPosition(curPosition);
 	}
 }
 
-void DrillRocket::updateChargeUp(double dt)
+void DrillRocket::updateChargeUp(float dt)
 {
 	if (isHost())
 	{
 		if (m_currentChargeUpTime < m_chargUpTime)
 		{
-			m_currentChargeUpTime += (float)dt;
+			m_currentChargeUpTime += dt;
 		}
 		Clamp<float>(m_currentChargeUpTime, 0.0f, m_chargUpTime);
 
@@ -214,7 +214,7 @@ DrillRocket::~DrillRocket()
 
 
 
-void DrillRocket::update(double dt)
+void DrillRocket::update(float dt)
 {
 	//ErrorLogger::log("DrillMissile update!");
 	/*float3 pos = getPosition();

@@ -117,7 +117,7 @@ void PlayModeUIState::destruct()
 {
 }
 
-void PlayModeUIState::update(double dt)
+void PlayModeUIState::update(float dt)
 {
 	CommonMenuFoundation::update(dt);
 	m_groupMatchmakingWidget->update(dt);

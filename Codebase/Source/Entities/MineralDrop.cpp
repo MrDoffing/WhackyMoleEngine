@@ -49,7 +49,7 @@ void MineralDrop::_draw(const float4x4& matrix)
 	m_mesh.draw(matrix);
 }
 
-void MineralDrop::_update(double dt)
+void MineralDrop::_update(float dt)
 {
 	if (!SceneItem::isLinked())
 		return;
@@ -58,24 +58,30 @@ void MineralDrop::_update(double dt)
 	updateAnimation(dt);
 
 	if (isHost()) {
-		// Check if player is close enough to pick up the mineral drop
+		// Find closest player within pickup range
 		const auto& playerStates = *scene.getGameObjects<PlayerState>();
+		std::shared_ptr<PlayerState> closestPlayer = nullptr;
+		float closestDistance = PICKUP_RANGE;
 		for (std::shared_ptr<PlayerState> playerState : playerStates)
 		{
 			if (playerState->isInitialized()) {
 				I_Player& player = *playerState.get();
 				GameObject& playerObj = *playerState->getPlayerObject();
 				float distance = (playerObj.getPosition() - getPosition()).Length();
-				if (player.isAlive() && distance < PICKUP_RANGE)
+				if (player.isAlive() && distance < closestDistance)
 				{
-					// Player is close enough to pick up the mineral drop
-					player.giveBagScore((int)m_minerals);
-					if (Network::getInstance()->getClientId() == player.getClientId()) // is local player
-						playPickupSound();
-					m_sound_idle.stop();
-					markForDeletion();
+					closestDistance = distance;
+					closestPlayer = playerState;
 				}
 			}
+		}
+		// collect for player
+		if (closestPlayer) {
+			closestPlayer->giveBagScore((int)m_minerals);
+			if (Network::getInstance()->getClientId() == closestPlayer->getClientId()) // is local player
+				playPickupSound();
+			m_sound_idle.stop();
+			markForDeletion();
 		}
 	}
 }
@@ -115,17 +121,17 @@ size_t MineralDrop::getMineralCount()
 	return m_minerals;
 }
 
-void MineralDrop::updateAnimation(double dt)
+void MineralDrop::updateAnimation(float dt)
 {
 	const float rotationSpeed = 1.0f;
 	const float hoverSpeed = 1.0f;
 	const float maxOffset = 0.05f;
 
 	static float currentSin = 0.0f;
-	currentSin += (float)dt * hoverSpeed;
+	currentSin += dt * hoverSpeed;
 	float3 hoverOffset = float3(0.f, sinf(currentSin), 0.f) * maxOffset;
 
-	m_mesh.rotateByAxis(float3(0, 1, 0), (float)dt * rotationSpeed);
+	m_mesh.rotateByAxis(float3(0, 1, 0), dt * rotationSpeed);
 	m_mesh.setPosition(hoverOffset);
 	if (m_particlesIdle)
 		m_particlesIdle->setPosition(getPosition() + hoverOffset + float3(0.f, 0.2f, 0.f));

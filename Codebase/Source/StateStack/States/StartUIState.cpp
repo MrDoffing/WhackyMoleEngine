@@ -14,6 +14,7 @@
 
 void StartUIState::updateHover()
 {
+	//We technically only need to set the negihbouring buttons to false, not all of them
 	if (m_selectedButton == 0)
 	{
 		m_playButton->setHover(true);
@@ -70,10 +71,10 @@ void StartUIState::updateHover()
 	}
 }
 
-void StartUIState::updateTitleAnimation(double dt)
+void StartUIState::updateTitleAnimation(float dt)
 {
 	// Update animation of the objects
-	m_titleAnimationTimer += (float)dt;
+	m_titleAnimationTimer += dt;
 	float animationLoop = 2.f;
 	float animationSpeed = 1.0f;
 	float animation = Map(fmod(m_titleAnimationTimer, animationLoop), 0, animationLoop, 0, 1);
@@ -93,6 +94,28 @@ void StartUIState::updateTitleAnimation(double dt)
 	m_sparkleE->setRotation(-sin(sparkleAnimation) * 30.0f);
 }
 
+void StartUIState::updateMessageboardAnimation(float dt)
+{
+	float animationLoop = 2.f;
+	m_messageAnimationTimer += dt;
+	m_messageAnimationSpeed -= dt * m_messageClickAnimationSpeed;
+
+	if (Controls::controlReleased(Controls::CONFIRM) && m_message->checkMouseIntersection()) {
+		m_messageAnimationSpeed += 10.0f;
+		m_messageClickAnimationSpeed += 0.75f;
+		m_messageboardHit.play();
+	}
+
+	if (m_messageAnimationSpeed <= 2.0f || (IO::mouseReleased(IO::MouseButton::RIGHT) && m_message->checkMouseIntersection())) {
+		m_messageAnimationSpeed = 2.0f;
+		m_messageClickAnimationSpeed = 2.0f;
+	}
+
+	float animation = Map(fmod(m_messageAnimationTimer, animationLoop), 0, animationLoop, 0, 1);
+	float signAnimation = animation * DirectX::XM_PI * 4.0f;// *m_messageClickAnimationSpeed;
+	m_plank->setRotation(sin(signAnimation) * m_messageAnimationSpeed);
+}
+
 StartUIState::StartUIState() : StateItem("StartUIState")
 {
 	// Create the most common formats we will use
@@ -101,7 +124,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_root->setIsRootParent(true);
 
 
-	float scale = 0.75f;
+	float scale = 0.8f;
 	float logoPadding = 50.0f;
 	float2 logoSize = float2(836.0f, 300.0f) * scale;
 	//float2 logoPos = float2(screenSize.x * 0.5f, (logoSize.y * 0.5f) + logoPadding);
@@ -112,25 +135,26 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_root->addChild(m_mineralMadness);
 	//m_mineralMadness->setIsRootParent();
 
-	m_fuse = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(66.0f, 66.0f), HorAlign::Center, VerAlign::Center), L"Fuse.svg");
-	m_fuse->setTranslation(logoSize * 0.5f * float2(0.75f, -0.80f));
+	m_fuse = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(44.0f, 44.0f), HorAlign::Center, VerAlign::Center), L"Fuse.svg");
+	m_fuse->setTranslation(logoSize * 0.5f * float2(0.85f, -0.70f));
 	m_sparkleBomb = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(51.0f, 51.0f) * scale * 0.5f, HorAlign::Center, VerAlign::Center), L"Sparkle.svg");
 	m_sparkleBomb->setTranslation(logoSize * 0.5f * float2(0.50f, -0.70f));
 	m_sparkleM = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(51.0f, 51.0f) * scale * 0.75f, HorAlign::Center, VerAlign::Center), L"Sparkle.svg");
 	m_sparkleM->setTranslation(logoSize * 0.5f * float2(0.25f, 0.92f));
 	m_sparkleE = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(51.0f, 51.0f) * scale * 0.65f, HorAlign::Center, VerAlign::Center), L"Sparkle.svg");
-	m_sparkleE->setTranslation(logoSize * 0.5f * float2(-0.815f, -0.84f));
+	m_sparkleE->setTranslation(logoSize * 0.5f * float2(-0.925f, -0.84f));
 
 	m_mineralMadness->addChild(m_fuse);
 	m_mineralMadness->addChild(m_sparkleBomb);
 	m_mineralMadness->addChild(m_sparkleM);
 	m_mineralMadness->addChild(m_sparkleE);
 
-	float2 logoPos = float2(0.0f, -(logoSize.y * 0.5f) - logoPadding);
+	float2 logoPos = float2(0.0f - logoPadding * 0.5f, -(logoSize.y * 0.5f) - logoPadding);
 	m_mineralMadness->setTranslation(logoPos);
 
 	//TEST
 	UITest = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"MineralMadnessUIScoreboard.png");
+	//TEST
 
 	std::shared_ptr<TextFormat> buttonTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 	float2 buttonSize = float2(445.0f, 60.0f);
@@ -140,6 +164,33 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	float buttonRoundness = 15.0f;
 	m_leftStickinUse = false;
 	m_root->setTranslation(buttonStartPos);
+
+	//Messageboard
+	float messageboardSize = 0.75f;
+	float2 plankSize = float2(503.0f, 160.4f) * messageboardSize;
+	float2 poleSize = float2(69.6f, 333.4f) * messageboardSize;
+	float2 screwSize = float2(20.2f, 20.2f) * messageboardSize;
+	float messagePadding = 30.0f * messageboardSize;
+	float2 messageSize = float2(plankSize.x - messagePadding, plankSize.y - messagePadding) * messageboardSize;
+	m_plank = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), plankSize, HorAlign::Center, VerAlign::Center), L"Sign_Plank.svg");
+	m_pole = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), poleSize, HorAlign::Center, VerAlign::Center), L"Sign_Pole.svg");
+	m_screw = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), screwSize, HorAlign::Center, VerAlign::Center), L"Sign_Screw.svg");
+	m_message = std::make_shared<Text>(
+		GridPosition(float2(0, 0), messageSize, HorAlign::Center, VerAlign::Center), 
+		UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.0f * messageboardSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+		Localization::getInstance().getWString(L"ui.start.messageBoard")
+	);
+	m_message->setText("MORE FUN WITH FRIENDS!");
+	m_message->setColor(UIPalette::Button::Standard::Text);
+	m_messageboardHit.setSound("messageboardHit");
+
+	m_pole->setIsRootParent();
+	m_pole->addChild(m_plank);
+	m_pole->addChild(m_screw);
+	m_plank->addChild(m_message);
+	m_plank->setTranslation(float2(0, -poleSize.y * 0.15f));
+	m_screw->setTranslation(float2(0, -(poleSize.y * 0.15f)));// -(plankSize.y * 0.37f)));
+	m_pole->setTranslation(float2(screenSize.x * 0.88f, screenSize.y - (poleSize.y *0.5f)));
 
 	//Discord logo - positioned at editor state button location
 	float discordScale = 0.75f;
@@ -220,14 +271,10 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	// Create buttons
 	//m_feedbackButton = std::make_unique<Button>(GridPosition(GRID_X::X10, GRID_Y::Y20, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"FEEDBACK", 10.0f);
 
-	m_feedbackPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.start.feedback_prompt"));
-	m_feedbackPopup->setTranslation(screenSize / 2.0f);
-	m_feedbackPopup->setIsRootParent(true);
+	m_feedbackPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.start.feedback_prompt"), float2(500.f, 200.f));
 	m_feedbackPopup->setVisibility(false);
 
-	m_tutorialPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.start.tutorial_prompt"), float2(500.f, 400.f));
-	m_tutorialPopup->setTranslation(screenSize / 2.0f);
-	m_tutorialPopup->setIsRootParent(true);
+	m_tutorialPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.start.tutorial_prompt"), float2(500.f, 200.f));
 
 
 
@@ -275,7 +322,7 @@ void StartUIState::destruct()
 {
 }
 
-void StartUIState::update(double dt)
+void StartUIState::update(float dt)
 {
 	CommonMenuFoundation::update(dt);
 
@@ -309,6 +356,7 @@ void StartUIState::update(double dt)
 
 	//updates animation and hover
 	updateTitleAnimation(dt);
+	updateMessageboardAnimation(dt);
 
 	//if (Controls::controlPressed(Controls::PAUSE))
 
@@ -511,6 +559,8 @@ void StartUIState::drawUI()
 
 	//Buttons
 	m_root->render();
+
+	m_pole->render();
 
 	//TEST
 	//UITest->render();

@@ -7,7 +7,7 @@ void MineralHotspot::_draw(const float4x4& matrix)
 {
 }
 
-void MineralHotspot::_update(double dt)
+void MineralHotspot::_update(float dt)
 {
 	if (!SceneItem::isLinked())
 		return;

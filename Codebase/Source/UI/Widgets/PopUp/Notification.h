@@ -27,12 +27,11 @@ private:
 	bool m_fade = true;
 
 	// Color
-	Color m_backgroundColor = UIPalette::Purple;
-	Color m_outlineColor = UIPalette::CarrotOrange;
+	Color m_backgroundColor = UIPalette::Notification::Background;
 
 	void scale() override;
 	void updatePosition();
-	void updateTimeVisiable(double dt);
+	void updateTimeVisiable(float dt);
 	GridPosition calculateGridPosition(float2 position, std::wstring title, std::shared_ptr<TextFormat> titleFormat, std::wstring text, std::shared_ptr<TextFormat> textFormat);
 
 public:
@@ -50,5 +49,5 @@ public:
 	float getOpacity() const;
 	bool isFinished() const;
 
-	void update(double dt);
+	void update(float dt);
 };

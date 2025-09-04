@@ -123,7 +123,7 @@ private:
 
 public:
 
-	void update(double dt);
+	void update(float dt);
 
 	std::vector<float3> pathfind(float3 start, float3 end, PathSearchParams searchParams) const;
 

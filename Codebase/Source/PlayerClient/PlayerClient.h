@@ -185,20 +185,20 @@ private:
 	void onEvent(const Event* e);
 
 	void _draw(const float4x4& matrix) override;
-	void _update(double dt) override;
+	void _update(float dt) override;
 
 	// Mineral funcs
 	void dropMinerals();
 
 	// Powerups
-	void updatePowerups(double dt);
+	void updatePowerups(float dt);
 	std::shared_ptr<PowerupItem> createPowerupItem(PowerupType type);
 
 	// Tool bobbing
-	void updateToolBobbing(double dt);
+	void updateToolBobbing(float dt);
 
 	// Weapon switching
-	void updateWeaponSwitching(double dt);
+	void updateWeaponSwitching(float dt);
 	bool isWeaponActive(ActiveWeaponTool type) const;
 
 	// Health Regeneration
@@ -228,7 +228,7 @@ private:
 
 	// Animation State Machine
 	void setupAnimationStateMachine();
-	void updateAnimationStateMachine(double dt);
+	void updateAnimationStateMachine(float dt);
 	void onStateMachineTransition(StateMachineModeId from, StateMachineModeId to, StateMachineEvent event) override;
 
 public:

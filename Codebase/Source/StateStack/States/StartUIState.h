@@ -5,6 +5,9 @@
 #include "IpAddress.h"
 #include "ConfirmationPopup.h"
 #include "GroupMatchmakingWidget.h"
+#include "SoundEntity.h"
+
+#include "ScreenFlash.h"
 
 // UI examples to showcase how they work
 class StartUIState : public StateItem, public CommonMenuFoundation
@@ -32,6 +35,16 @@ private:
 	std::shared_ptr<UIButton> m_exitButton;
 	bool m_leftStickinUse;
 
+	//Messageboard
+	float m_messageAnimationTimer = 0;
+	float m_messageAnimationSpeed = 2.0f;
+	float m_messageClickAnimationSpeed = 2.0f;
+	std::shared_ptr<SVGLoader> m_plank;
+	std::shared_ptr<SVGLoader> m_pole;
+	std::shared_ptr<SVGLoader> m_screw;
+	std::shared_ptr<Text> m_message;
+	SoundEntity m_messageboardHit;
+
 	//Join our discord
 	std::shared_ptr<SVGLoader> m_discord;
 	std::unique_ptr<Button> m_discordButton;
@@ -52,14 +65,15 @@ private:
 	int m_selectedButton = -1;
 
 	void updateHover();
-	void updateTitleAnimation(double dt);
+	void updateTitleAnimation(float dt);
+	void updateMessageboardAnimation(float dt);
 public:
 	StartUIState();
 	~StartUIState();
 
 	void init() override;
 	void destruct() override;
-	void update(double dt) override;
+	void update(float dt) override;
 	void draw() override;
 	void drawUI() override;
 	void play() override;

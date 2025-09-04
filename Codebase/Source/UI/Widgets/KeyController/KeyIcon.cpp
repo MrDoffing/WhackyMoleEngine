@@ -342,6 +342,12 @@ void keyIcon::setKey()
 		key = findKeyboardIcon(key, Controls::getKeyboardString(m_function));
 		m_keyTextNormal->setText(Controls::getKeyboardString(m_function));
 		m_keyTextPressed->setText(Controls::getKeyboardString(m_function));
+
+		if (m_binding == L"Enter" || m_binding == L"Back" || m_binding == L"Left Shift" || m_binding == L"Right Shift")
+		{
+			m_keyTextNormal->setText(L"");
+			m_keyTextPressed->setText(L"");
+		}
 	}
 	else if (m_controllerType == L"Mouse")
 		key = findMouseIcon(key, Controls::getMouseString(m_function));
@@ -378,6 +384,11 @@ void keyIcon::updateKey()
 		setKey();
 	}
 
+	if (m_binding != Controls::getBinding(m_function)) {
+		m_binding = Controls::getBinding(m_function);
+		setKey();
+	}
+	
 	//Only play the press animation if the controller matches the input
 	if (m_console == ConsoleType::DYNAMIC || m_controllerType == Controls::getControllerType(m_function)) {
 		if (Controls::controlDown(m_function)) {

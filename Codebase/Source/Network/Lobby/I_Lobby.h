@@ -42,5 +42,5 @@ public:
 	virtual void joinLobby(CLobbyID lobbyId) = 0;
 	virtual void leaveLobby() = 0;
 
-	virtual void update(double dt) = 0;
+	virtual void update(float dt) = 0;
 };

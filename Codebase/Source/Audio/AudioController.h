@@ -59,7 +59,7 @@ public:
 	float3 getListenerRigth() const;
 	float3 getListenerUp() const;
 
-	void update(double dt);
+	void update(float dt);
 
 	// Clears all sounds
 	void flush();

@@ -12,6 +12,19 @@ namespace GamePalette
 		const Color Red = Color(0xE43B44, 1.f);
 	}
 
+	namespace ScreenFlash {
+		namespace Damage {
+			const Color Inner = Color(0xE83B3B, 0.0f);
+			const Color Middle = Color(0xCB2F38, 0.5f);
+			const Color Outer = Color(0xAE2334, 1.0f);
+		}
+		namespace Healing {
+			const Color Inner = Color(0x91DB69, 0.0f);
+			const Color Middle = Color(0x58CB6E, 0.5f);
+			const Color Outer = Color(0x1EBC73, 1.0f);
+		}
+	}
+
 	namespace Mineral {
 		namespace Purple {
 			const Color Top = Color(0x8970C4, 1.f);
@@ -126,6 +139,22 @@ namespace UIPalette
 		const Color SectionHeaderText = White;
 		const Color SectionHeaderFadeBegin = Purple;
 		const Color SectionHeaderFadeEnd = DarkPurple;
+	}
+
+	namespace PopUp {
+		const Color Text = Color(0xffffff, 1.0f);
+		const Color Background = Color(0x3E3546, 1.f);
+		const Color Border = Color(0x2E222F, 1.0f);
+		const Color ScreenShadow = Color(0x0C080C, 0.5f);
+	}
+
+	namespace Notification {
+		const Color Background = Color(0x3E3546, 1.f);
+		const Color Border = Color(0x2E222F, 1.0f);
+		const Color Text = Color(0xffffff, 1.0f);
+		const Color Infomation = Color(0xffffff, 1.0f);
+		const Color Warning = Color(0xffffff, 1.0f);
+		const Color Error = Color(0xffffff, 1.0f);
 	}
 
 	namespace Button {

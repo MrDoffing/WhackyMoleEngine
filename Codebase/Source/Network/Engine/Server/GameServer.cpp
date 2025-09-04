@@ -43,7 +43,7 @@ std::shared_ptr<GameClientConnection> GameServer::getClient(CSteamID steamId) co
 	return nullptr;
 }
 
-void GameServer::update(double dt)
+void GameServer::update(float dt)
 {
 	Profiler::start("Update Network");
 	ServerManagerP2P::update(dt);

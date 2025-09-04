@@ -29,7 +29,7 @@ public:
 	std::shared_ptr<GameClientConnection> getClient(CSteamID steamId) const;
 
 	//Update
-	void update(double dt);
+	void update(float dt);
 
 	//Imgui
 	void imguiProperties();

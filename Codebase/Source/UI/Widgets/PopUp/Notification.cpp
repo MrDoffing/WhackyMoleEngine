@@ -44,7 +44,7 @@ void Notification::updatePosition()
 
 }
 
-void Notification::updateTimeVisiable(double dt)
+void Notification::updateTimeVisiable(float dt)
 {
 	if (m_fade)
 	{
@@ -89,7 +89,7 @@ GridPosition Notification::calculateGridPosition(float2 position, std::wstring t
 
 Notification::Notification(float2 position, std::wstring title, std::wstring text, std::wstring icon, float secondsVisiable) noexcept
 {
-	std::shared_ptr<TextFormat> titleFormat = std::make_shared<TextFormat>(L"Luckiest Guy", 23.0f);
+	std::shared_ptr<TextFormat> titleFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 23.0f);
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
 	titleFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
@@ -111,7 +111,7 @@ Notification::Notification(float2 position, std::wstring title, std::wstring tex
 		titleFormat,
 		title
 	);
-	m_title->setColor(UIPalette::CarrotOrange);
+	m_title->setColor(UIPalette::Notification::Text);
 
 
 	
@@ -137,8 +137,6 @@ Notification::Notification(float2 position, std::wstring title, std::wstring tex
 
 	m_background = std::make_shared<UIRectangle>(m_gridPosition);
 	m_background->setSolidFillColor(m_backgroundColor);
-	m_background->setSolidOutline(m_outlineColor, 3.0f);
-	m_background->setRoundness(5.0f);
 
 
 
@@ -181,9 +179,7 @@ void Notification::setTitle(std::wstring title)
 void Notification::setOpacity(float alpha)
 {
 	m_backgroundColor.m_opacity = alpha - 0.2f;
-	m_outlineColor.m_opacity = alpha - 0.2f;
 	m_background->setSolidFillColor(m_backgroundColor);
-	m_background->setSolidOutline(m_outlineColor, 3.0f);
 	m_title->setOpacity(alpha);
 	m_text->setOpacity(alpha);
 	if (m_icon != nullptr)
@@ -220,7 +216,7 @@ bool Notification::isFinished() const
 
 
 // Need to be put in update to work
-void Notification::update(double dt)
+void Notification::update(float dt)
 {
 	updateTimeVisiable(dt);
 	updatePosition();

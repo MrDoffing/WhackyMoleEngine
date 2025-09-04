@@ -52,7 +52,7 @@ private:
 
 public:
 	SoundLab();
-	void imGuiProperties(double dt);
+	void imGuiProperties(float dt);
 
 };
 

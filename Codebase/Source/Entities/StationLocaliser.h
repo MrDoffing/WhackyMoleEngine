@@ -57,7 +57,7 @@ private:
 
 public:
 
-	void update(double dt);
+	void update(float dt);
 	void showHotspots();
 	void showStation(int stationId);
 

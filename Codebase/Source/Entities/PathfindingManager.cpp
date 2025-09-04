@@ -505,7 +505,7 @@ std::vector<int3> PathfindingManager::pathfind_aibot_fleeFrom(int3 start, int3 e
 		return std::vector<int3>(); // failed
 }
 
-void PathfindingManager::update(double dt)
+void PathfindingManager::update(float dt)
 {
 	for (int i = 0; i < m_requests.size(); i++)
 	{

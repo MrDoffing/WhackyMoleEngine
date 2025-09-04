@@ -103,7 +103,7 @@ protected:
 public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
-	void update(double dt) override;
+	void update(float dt) override;
 
 	void init(ClientID clientIdOwner);
 	void ignite(float detonationTime);

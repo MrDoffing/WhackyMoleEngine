@@ -48,8 +48,8 @@ private:
 
 	bool withinDamageRadius(const float3& position, float radius);
 	void dealDamage();
-	void updateMovement(double dt);
-	void updateChargeUp(double dt);
+	void updateMovement(float dt);
+	void updateChargeUp(float dt);
 
 public:
 	void init(ClientID clientIdOwner);
@@ -57,7 +57,7 @@ public:
 	DrillRocket();
 	~DrillRocket();
 
-	void update(double dt) override;
+	void update(float dt) override;
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
 	void activate();

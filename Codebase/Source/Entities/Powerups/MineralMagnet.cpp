@@ -119,7 +119,7 @@ void MineralMagnet::damageMinerals(const float3& startPos, const float3& endPos,
 	}
 }
 
-void MineralMagnet::pullInShards(const float3& startPos, const float3& endPos, float radius, double dt)
+void MineralMagnet::pullInShards(const float3& startPos, const float3& endPos, float radius, float dt)
 {
 	float3 shardPos, shardVelocity;
 	float3 desiredVelocity;
@@ -142,7 +142,7 @@ void MineralMagnet::pullInShards(const float3& startPos, const float3& endPos, f
 				if (force.Length() > m_maxPullForce * dt)
 				{
 					force.Normalize();
-					force *= m_maxPullForce * (float)dt;
+					force *= m_maxPullForce * dt;
 				}
 
 				shards[i]->addForce(force);
@@ -151,7 +151,7 @@ void MineralMagnet::pullInShards(const float3& startPos, const float3& endPos, f
 	}
 }
 
-void MineralMagnet::stealMinerals(const float3& startPos, const float3& endPos, float radius, double dt)
+void MineralMagnet::stealMinerals(const float3& startPos, const float3& endPos, float radius, float dt)
 {
 	const float3 effectPosOffset = float3(0, 0.5f, -0.25f);
 	const std::vector<std::shared_ptr<PlayerState>>& players = *getScene()->getGameObjects<PlayerState>();
@@ -234,7 +234,7 @@ void MineralMagnet::stealMinerals(const float3& startPos, const float3& endPos, 
 
 }
 
-float3 MineralMagnet::shoot(double dt)
+float3 MineralMagnet::shoot(float dt)
 {
 	float3 startPos = getPosition() + m_magnetField.getPosition();
 	float3 endPos;
@@ -302,7 +302,7 @@ MineralMagnet::~MineralMagnet()
 
 
 
-void MineralMagnet::_update(double dt)
+void MineralMagnet::_update(float dt)
 {
 	NetworkObjectIdentifier::collectMessages();
 
@@ -342,7 +342,7 @@ void MineralMagnet::_update(double dt)
 	case MineralMagnet::Activating:
 		//ErrorLogger::logWarning("Current State: Activating");
 
-		m_currentCharge = Clamp<float>(m_currentCharge + m_chargeSpeed * (float)dt, 0.0f, 1.0f);
+		m_currentCharge = Clamp<float>(m_currentCharge + m_chargeSpeed * dt, 0.0f, 1.0f);
 
 		m_magnetSound.setPitch(Lerp<float>(0.4f, 1.0f, m_currentCharge));
 		m_magnetField.setPosition(dir);
@@ -390,7 +390,7 @@ void MineralMagnet::_update(double dt)
 	case MineralMagnet::Deactivating:
 		//ErrorLogger::logWarning("Current State: Deactivating");
 
-		m_currentCharge = Clamp<float>(m_currentCharge - m_chargeSpeed * (float)dt, 0.0f, 1.0f);
+		m_currentCharge = Clamp<float>(m_currentCharge - m_chargeSpeed * dt, 0.0f, 1.0f);
 
 		m_magnetSound.setPitch(Lerp<float>(0.4f, 1.0f, m_currentCharge));
 		m_magnetField.setPosition(dir);
