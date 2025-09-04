@@ -52,6 +52,47 @@ const std::vector<std::string> DecorationPlacer::s_decorationObjectSoundEntities
 	}
 };
 
+std::string DecorationPlacer::setColorBySimilarity(PlaceCategory type, float3 color) {
+	float hue = rgb2hsv(color).x;
+
+	auto mostSimilar = [hue](float3 colorFromArray)
+		{
+			float hueFromArray = rgb2hsv(colorFromArray).x;
+			return min(360.0f - abs(hue - hueFromArray), abs(hue - hueFromArray));
+		};
+
+	float mostSimilarValue = 99;
+	float mostSimilarIndex = 99;
+	int size = DecorationObject::s_decorationColors.size();
+	//We only want to compare every 3 colors as the rest are complimentary
+	for (int i = 0; i < DecorationObject::s_decorationColors.size(); i += 1)
+	{
+		float hueFromArray = rgb2hsv(DecorationObject::s_decorationColors.at(i)).x;
+		float similarity = abs(hue - hueFromArray);
+		if (similarity < mostSimilarValue)
+		{
+			mostSimilarValue = similarity;
+			mostSimilarIndex = i;
+		}
+	}
+
+	return setColorByIndex(type, mostSimilarIndex);
+}
+
+std::string DecorationPlacer::setColorByIndex(PlaceCategory type, int colorIndex) {
+	std::string modelName = "cube.fbx";
+	if (type == PlaceCategory::FLOOR) {
+
+	}
+	else if (type == PlaceCategory::WALL) {
+
+	}
+	else if (type == PlaceCategory::CEILING) {
+
+	}
+	return modelName;
+}
+
 std::vector<DecorationObject::InitParams> DecorationPlacer::placeDecorObjects(MarchingCubeHandler& mc, int nrOfObjects)
 {
 	std::vector<DecorationObject::InitParams> decorationsParams;
