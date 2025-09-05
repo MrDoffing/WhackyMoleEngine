@@ -78,7 +78,8 @@ void PlayerUI::setHost(bool isHost)
 		AbsolutePosition hostAbsPos = hostSymbol->getAbsolutePositon();
 		D2D1_RECT_F nameRect = D2D1::RectF(nameStartRect.left + hostAbsPos.m_width + offset, nameStartRect.top, nameStartRect.right - hostAbsPos.m_width - offset, nameStartRect.bottom);
 		nameText->setAbsolutePosition(nameRect);
-	} else {
+	}
+	else {
 		hostSymbol->setVisibility(false);
 		nameText->setAbsolutePosition(nameStartRect);
 	}
@@ -255,46 +256,37 @@ void LobbyV2UIState::updateReadyButton(float dt)
 	bool shouldOscillate = false;
 	if (!isLocalPlayerReady)
 	{
-		const std::vector<LobbyPlayerInfo> playerInfos = lobbyCom.getLobbyPlayers();
-		if (playerInfos.size() > 1)
-		{ // Must have at least one other player
-			bool notReady = false;
-			bool alone = true;
-			for (const LobbyPlayerInfo& playerInfo : playerInfos)
+		const auto localId = Network::getInstance()->getSteamId();
+		const auto& players = lobbyCom.getLobbyPlayers();
+	
+		const bool anyOtherHuman =
+			std::any_of(players.begin(), players.end(), [&](const auto& p)
 			{
-				if (playerInfo.m_steamId != Network::getInstance()->getSteamId() && playerInfo.m_isBot == false)
-				{
-					//At least one other player is not a bot
-					alone = false;
-					if(!playerInfo.m_readyState)
-					{
-						//At least one other player is not ready
-						notReady = true;
-						break;
-					}
-				}
-			}
-			// If only the local player is not ready, oscillate
-			shouldOscillate = (!notReady && !alone);
-		}
+				return p.m_steamId != localId /*&& !p.m_isBot*/;
+			});
+	
+		const bool allOtherHumansReady =
+			std::all_of(players.begin(), players.end(), [&](const auto& p)
+			{
+				return p.m_steamId == localId || p.m_isBot || p.m_readyState;
+			});
+	
+		shouldOscillate = anyOtherHuman && allOtherHumansReady;
 	}
 
-	// Update oscillation animation
-	if (shouldOscillate)
-	{
-		m_readyButtonOscillationTime += dt;
+	// Update ready button animation
+	m_readyButtonAnimationTimer += dt;
+	m_readyButtonAnimationSpeed = dt * m_readyButtonClickAnimationSpeed;
+	if (shouldOscillate) {
+		m_readyButtonAnimationSpeed = 10.0f;
+		m_readyButtonClickAnimationSpeed = 0.8f;
 	}
-	else
-	{
-		m_readyButtonOscillationTime -= (std::max)(0.0f,
-		    std::floor(m_readyButtonOscillationTime / DirectX::XM_2PI) * DirectX::XM_2PI); //"Modulus" operation
-		m_readyButtonOscillationTime = (std::max)(m_readyButtonOscillationTime - dt*2.0f, 0.0f);
-		m_UIReadyButton->setScale(1.0f);
-	}
-	float oscillationScale = 1.0f + 0.1f * sinf(m_readyButtonOscillationTime * 2.0f); // Slow oscillation
-	float scaleAddition = (std::min)(0.05f * m_readyButtonOscillationTime, 0.3f);
-	m_UIReadyButton->setScale(oscillationScale + scaleAddition);
+	float animation = Map(fmod(m_readyButtonAnimationTimer, 2.0f), 0.f, 2.f, 0.f, 1.f);
+	float signAnimation = animation * DirectX::XM_PI * 4.0f;
+	float rotation = sin(signAnimation) * m_readyButtonAnimationSpeed;
+	m_UIReadyButton->setRotation(rotation);
 
+	// Handle ready button interaction
 	if (!m_groupMatchmakingWidget->checkMouseIntersection())
 	{
 		m_UIReadyButton->updateInteraction(dt);
@@ -2646,7 +2638,7 @@ void LobbyV2UIState::update(float dt)
 
 	if (Controls::controlDown(Controls::BACK))
 		m_backButton->setGamepadDown(true);
-	
+
 	if (m_backButton->checkMouseClick() || Controls::controlReleased(Controls::BACK))
 	{
 		//m_backButton->setGamepadDown(false);
