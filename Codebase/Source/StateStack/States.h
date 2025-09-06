@@ -22,3 +22,4 @@
 #include "ControlsUIState.h"
 #include "PlayModeUIState.h"
 #include "QuickplayUIState.h"
+#include "ChallengeModeUIState.h"

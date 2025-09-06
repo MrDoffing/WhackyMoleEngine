@@ -196,9 +196,14 @@ private:
 	bool m_matchLogged = false;
 	void logMatchInfo(ServerToClient::ScoreBoardEntry playerResults);
 
+	void onGameCompleted();
+
 	// Tutorial stuff
 	bool m_isTutorial = false;
 	Tutorial m_tutorial;
+
+	// Challenge stuff
+	bool m_isChallengeMode = false;
 
 public:
 	PlayState();

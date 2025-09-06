@@ -219,6 +219,10 @@
       "time": "Time:",
       "title": "Quickplay"
     },
+    "challenge_mode": {
+      "title": "Challenge Mode",
+      "start_button_text": "Start"
+    },
     "settings": {
       "audio": "Audio",
       "benchmark": "Benchmark",

@@ -108,7 +108,12 @@ public:
 	//True if Steam connection was succesful
 	bool m_steamConnected = false;
 
-	std::vector<ServerToClient::ScoreBoardEntry> m_scoreBoard; // only used to transfer info from PlayState to PostMatchScoreState
+	struct PostMatchScoreboard {
+		LobbySettings settings;
+		std::vector<LobbyTeamInfo> teamsInfo;
+		std::vector<ServerToClient::ScoreBoardEntry> entries;
+	};
+	PostMatchScoreboard m_scoreBoard; // only used to transfer info from PlayState to PostMatchScoreState
 
 };
 

@@ -9,6 +9,7 @@
 class PostMatchScoreState : public StateItem, public CommonMenuFoundation, EventListener
 {
 private:
+	Network::PostMatchScoreboard m_scoreboardData;
 	std::shared_ptr<ScoreboardUI> m_scoreboard;
 
 	enum class ScoreboardElements : uint8_t {
@@ -48,7 +49,7 @@ private:
 	float m_cameraAnimTimer = 0.f;
 
 private:
-	void initScoreboard(std::vector<ServerToClient::ScoreBoardEntry> entries, bool teams);
+	void initScoreboard(const Network::PostMatchScoreboard& scoreboard);
 
 	void setupBackgroundPanel(float2 size);
 	std::shared_ptr<UIGroup> createPlayerEntry(const ServerToClient::ScoreBoardEntry& scoreEntry) const;

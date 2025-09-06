@@ -161,10 +161,10 @@ private:
 	// Menu
 	std::shared_ptr<UIGroup> m_group;
 
-	std::shared_ptr<SelectionCard> m_lobbyListCard;
-	std::shared_ptr<SelectionCard> m_quickplayCard;
-	std::shared_ptr<SelectionCard> m_sandboxCard;
-	std::shared_ptr<SelectionCard> m_challengeCard;
+	enum class SelectionCardEnum {
+		Quickplay, LobbyList, Sandbox, Challenge, LENGTH
+	};
+	std::array<std::shared_ptr<SelectionCard>, (size_t)SelectionCardEnum::LENGTH> m_selectionCards;
 
 	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 

@@ -116,6 +116,29 @@ struct LobbyTeamInfo {
 	std::wstring m_teamName;
 	std::vector<CSteamID> m_players;
 };
+inline DataStream& operator << (DataStream& packet, const LobbyTeamInfo& data)
+{
+	packet << (int)data.m_teamColor;
+	packet << data.m_teamName;
+	packet << data.m_players.size();
+	for (CSteamID id : data.m_players)
+		packet << id.ConvertToUint64();
+	return packet;
+}
+inline DataStream& operator >>(DataStream& packet, LobbyTeamInfo& data)
+{
+	packet.extract(&data.m_teamColor, sizeof(int));
+	packet >> data.m_teamName;
+	size_t playerSize;
+	packet >> playerSize;
+	for (size_t i = 0; i < playerSize; i++)
+	{
+		uint64_t intId;
+		packet >> intId;
+		data.m_players.push_back(CSteamID(intId));
+	}
+	return packet;
+}
 
 struct LobbyBotInfo {
 	std::wstring m_name;

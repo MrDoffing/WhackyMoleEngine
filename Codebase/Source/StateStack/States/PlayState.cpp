@@ -219,14 +219,16 @@ void PlayState::onEvent(const Event* e)
 		m_gameWon = true;
 		m_postMatchDelayTimer = 10.f;
 
+		const Network::PostMatchScoreboard& scoreboard = Network::getInstance()->m_scoreBoard;
+		const std::vector<ServerToClient::ScoreBoardEntry>& entries = scoreboard.entries;
+
 		//Determine who is the winner
 		ClientID winner = CLIENT_ID_NULL;
 		ServerToClient::ScoreBoardEntry winner_entry;
 		ServerToClient::ScoreBoardEntry client_entry;
-		for (size_t i = 0; i < Network::getInstance()->m_scoreBoard.size(); i++)
+		for (auto& player_entry : entries)
 		{
 			bool isBetter = false;
-			const ServerToClient::ScoreBoardEntry& player_entry = Network::getInstance()->m_scoreBoard[i];
 			if (player_entry.id == CLIENT_ID_NULL)
 				continue;
 			if (player_entry.id == Network::getInstance()->getClientId())
@@ -449,6 +451,37 @@ void PlayState::logMatchInfo(ServerToClient::ScoreBoardEntry playerResults)
 	else
 	{
 		ErrorLogger::logWarning("Failed to open match log file");
+	}
+}
+
+void PlayState::onGameCompleted()
+{
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+
+	AudioController::getInstance()->flush(SoundType::Effect);
+
+	GameCompletedEvent ev;
+	ev.dispatch();
+
+	if (m_isTutorial)
+	{
+		pop_one(false);
+		lobbyManager.leaveMatchLobby();
+	}
+	else if (m_isChallengeMode) {
+		push<PostMatchScoreState>();
+		lobbyManager.leaveMatchLobby();
+		{ // Upload score
+			Network::PostMatchScoreboard scoreboard = Network::getInstance()->m_scoreBoard;
+			auto entryIter = std::find_if(scoreboard.entries.begin(), scoreboard.entries.end(), [](const auto& item) { return item.id == Network::getInstance()->getClientId(); });
+			if (entryIter != scoreboard.entries.end()) {
+				const ServerToClient::ScoreBoardEntry entry = *entryIter;
+				Network::getInstance()->getLeaderboardManager().uploadScore("Mineral Collection Time Trial", entry.bankedScore, false);
+			}
+		}
+	}
+	else {
+		push<PostMatchScoreState>();
 	}
 }
 
@@ -707,6 +740,10 @@ void PlayState::init()
 	{
 		m_isTutorial = true;
 		m_tutorial.init();
+	}
+	if (lobbyManager.getType() == LobbyMatchType::ChallengeMode)
+	{
+		m_isChallengeMode = true;
 	}
 }
 
@@ -1017,18 +1054,7 @@ void PlayState::update(float dt)
 
 			if (m_postMatchDelayTimer <= 0)
 			{
-				AudioController::getInstance()->flush(SoundType::Effect);
-				if (m_isTutorial)
-				{
-					pop_one(false);
-					lobbyManager.leaveMatchLobby();
-					return;
-				}
-				else {
-					push<PostMatchScoreState>();
-					GameCompletedEvent ev;
-					ev.dispatch();
-				}
+				onGameCompleted();
 			}
 		}
 	}

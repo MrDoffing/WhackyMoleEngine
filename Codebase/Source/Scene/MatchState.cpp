@@ -147,7 +147,11 @@ void MatchState::onMatchEnd()
 	if (m_matchStateType != MatchStateType::Ended) {
 		m_matchStateType = MatchStateType::Ended;
 
-		Network::getInstance()->m_scoreBoard = getScoreBoardEntries(scene); // store so that PostMatchScoreState may use.
+		// Store so that PostMatchScoreState may use.
+		Network::PostMatchScoreboard& scoreboard = Network::getInstance()->m_scoreBoard;
+		scoreboard.settings = m_lobbySettings;
+		scoreboard.teamsInfo = m_teamsInfo;
+		scoreboard.entries = getScoreBoardEntries(scene);
 
 		GameOverEvent e;
 		e.dispatch();
@@ -181,8 +185,10 @@ void MatchState::onInternalMessage(int type, DataStream& message)
 	{
 	case Message::Init: {
 		LobbySettings settings;
+		std::vector<LobbyTeamInfo> teamsInfo;
 		message >> settings;
-		init(settings);
+		message >> teamsInfo;
+		init(settings, teamsInfo);
 		break;
 	}
 	case Message::MatchStart:
@@ -219,16 +225,18 @@ void MatchState::onInitilization()
 {
 }
 
-void MatchState::init(const LobbySettings& lobbySettings)
+void MatchState::init(const LobbySettings& lobbySettings, std::vector<LobbyTeamInfo> teamsInfo)
 {
 	m_isInitialized = true;
 	m_lobbySettings = lobbySettings;
+	m_teamsInfo = teamsInfo;
 
 	m_matchTimer = (float)lobbySettings.gameTime * 60.f; // gameTime is stored as minutes
 
 	if (isHost()) {
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Init, NetworkMessageDestination::Clients);
 		msg << lobbySettings;
+		msg << teamsInfo;
 		msg.send();
 	}
 }
@@ -241,9 +249,7 @@ std::vector<ServerToClient::ScoreBoardEntry> MatchState::getScoreBoardEntries(Sc
 	if (playerStates) {
 		entries.reserve(playerStates->size());
 		for (const auto& playerState : *playerStates)
-		{
 			entries.push_back(playerState->getScoreBoardEntry());
-		}
 	}
 
 	return entries;

@@ -9,6 +9,7 @@
 #include "Lobby_Online.h"
 #include "Lobby_Group.h"
 #include "Lobby_Tutorial.h"
+#include "Lobby_ChallengeMode.h"
 
 #include <isteamutils.h>
 
@@ -414,6 +415,23 @@ void LobbyManager::createLobby_Tutorial()
 	getActive().createLobby(lobbyCreationInfo);
 }
 
+void LobbyManager::createLobby_ChallengeMode()
+{
+	if (m_type != LobbyMatchType::None)
+		this->leaveMatchLobby(); // leave if already in lobby
+
+	this->handleProhibitedGroupExecutiveCall();
+
+	LobbyCreationInfo lobbyCreationInfo;
+	lobbyCreationInfo.gamemode = GameModeType::FFA8P;
+	lobbyCreationInfo.isCustom = false;
+	lobbyCreationInfo.isPrivate = true;
+	lobbyCreationInfo.name = L"Challenge Mode";
+
+	m_type = LobbyMatchType::ChallengeMode;
+	getActive().createLobby(lobbyCreationInfo);
+}
+
 void LobbyManager::update(float dt)
 {
 	getActive().update(dt);
@@ -588,6 +606,9 @@ LobbyManager::LobbyManager() : m_matchmakingManager(this)
 			break;
 		case LobbyMatchType::Tutorial:
 			m_lobbyTypes[i] = std::make_unique<Lobby_Tutorial>();
+			break;
+		case LobbyMatchType::ChallengeMode:
+			m_lobbyTypes[i] = std::make_unique<Lobby_ChallengeMode>();
 			break;
 		default:
 			m_lobbyTypes[i] = std::make_unique<Lobby_None>();

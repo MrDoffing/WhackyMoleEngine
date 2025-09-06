@@ -691,6 +691,7 @@ void SceneManager::createCave()
 	const bool isLobbyOwner = lobbyCom.isLobbyOwner();
 	const std::vector<LobbyPlayerInfo> players = lobbyCom.getLobbyPlayers();
 	const LobbySettings& lobbySettings = lobbyCom.getLobbySettings();
+	const std::vector<LobbyTeamInfo> teamsInfo = lobbyCom.getLobbyTeams();
 	const size_t nrOfPlayers = players.size();
 	const float caveScale = lobbySettings.mapsize;
 
@@ -750,7 +751,7 @@ void SceneManager::createCave()
 		// create match state
 		std::shared_ptr<GameObject> obj = m_scene.createNetworkGameObject(Scene::NOT_MatchState);
 		MatchState* state = static_cast<MatchState*>(obj.get());
-		state->init(lobbySettings);
+		state->init(lobbySettings, teamsInfo);
 	}
 }
 

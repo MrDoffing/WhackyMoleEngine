@@ -6,14 +6,18 @@
 #include "Localization.h"
 #include "GameplayEvents.h"
 
-void PostMatchScoreState::initScoreboard(std::vector<ServerToClient::ScoreBoardEntry> entries, bool teams)
+void PostMatchScoreState::initScoreboard(const Network::PostMatchScoreboard& scoreboard)
 {
+	m_scoreboardData = scoreboard;
+	std::vector<ServerToClient::ScoreBoardEntry> entries = scoreboard.entries; // copy so that we can sort them
+	const bool isTeams = scoreboard.settings.isTeams();
+
 	const float edgePadding = 5.f;
 	const float itemStep = 5.f;
 
 	m_scoreboardPanelContent = std::make_shared<UIGroup>();
 	float2 sectionSize;
-	if (teams) {
+	if (isTeams) {
 		std::vector<TeamEntry> teamEntries;
 		for (const auto& playerEntry : entries)
 		{
@@ -68,8 +72,9 @@ void PostMatchScoreState::initScoreboard(std::vector<ServerToClient::ScoreBoardE
 			size_t nrOfAnimationToColor = min(entries.size(), (int)animatedObjects->size());
 			std::vector<std::shared_ptr<AnimationObject>> animatedObjectsCopy = *animatedObjects;
 			for (size_t i = 0; i < animatedObjectsCopy.size(); i++) {
-				if (i < nrOfAnimationToColor)
+				if (i < nrOfAnimationToColor) {
 					animatedObjectsCopy[i]->getAnimation().setColor(getTeamColor(entries[i].teamIndex).getRGB());
+				}
 				else
 					animatedObjectsCopy[i]->detachFromParent();
 			}
@@ -207,11 +212,10 @@ std::shared_ptr<UIGroup> PostMatchScoreState::createTeamHeaderEntry(const TeamEn
 {
 	std::shared_ptr<UIGroup> group = std::make_shared<UIGroup>();
 
-	const std::vector<LobbyTeamInfo> teamInfo = Network::getInstance()->getLobbyManager().getLobby().getLobbyTeams();
-	std::wstring teamName = teamInfo[teamEntry.teamIndex].m_teamName;
-	Color teamColor = TeamVariables::getTeamColor(teamInfo[teamEntry.teamIndex].m_teamColor);
+	const std::wstring teamName = m_scoreboardData.teamsInfo[teamEntry.teamIndex].m_teamName;
+	const Color teamColor = getTeamColor(teamEntry.teamIndex);
 
-	std::wstring texts[(uint8_t)ScoreboardElements::LENGTH] = {
+	const std::wstring texts[(uint8_t)ScoreboardElements::LENGTH] = {
 		teamName,
 		std::to_wstring(teamEntry.bankScore),
 		std::to_wstring(teamEntry.inventoryScore),
@@ -219,11 +223,11 @@ std::shared_ptr<UIGroup> PostMatchScoreState::createTeamHeaderEntry(const TeamEn
 		std::to_wstring(teamEntry.deaths),
 	};
 
-	float horizontalEdgePadding = 10.f;
+	const float horizontalEdgePadding = 10.f;
 
 	const float itemStep = 5.f;
 
-	float2 widgetSize(770 + horizontalEdgePadding * 2, 50);
+	const float2 widgetSize(770 + horizontalEdgePadding * 2, 50);
 
 	{ // background (color)
 		float2 pos(0, 0);
@@ -287,8 +291,7 @@ int PostMatchScoreState::teamEntryCompareFunction(const void* a, const void* b)
 
 Color PostMatchScoreState::getTeamColor(int teamIndex) const
 {
-	const std::vector<LobbyTeamInfo> teamInfo = Network::getInstance()->getLobbyManager().getLobby().getLobbyTeams();
-	return TeamVariables::getTeamColor(teamInfo[teamIndex].m_teamColor);
+	return TeamVariables::getTeamColor(m_scoreboardData.teamsInfo[teamIndex].m_teamColor);
 }
 
 void PostMatchScoreState::onEvent(const Event* e)
@@ -304,8 +307,7 @@ PostMatchScoreState::PostMatchScoreState() : StateItem("PostMatchScoreState")
 {
 	EventListener::attach<ForceLeaveScoreboardStateEvent>();
 
-	m_scoreboard = std::make_shared<ScoreboardUI>(Network::getInstance()->m_scoreBoard.size());
-
+	m_scoreboard = std::make_shared<ScoreboardUI>(Network::getInstance()->m_scoreBoard.entries.size());
 
 	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 60.0f);
 	std::shared_ptr<TextFormat> descriptiveTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
@@ -365,11 +367,11 @@ void PostMatchScoreState::update(float dt)
 	}
 
 	// init scoreboard
-	auto& playerScores = Network::getInstance()->m_scoreBoard;
+	const Network::PostMatchScoreboard& scoreboard = Network::getInstance()->m_scoreBoard;
+	auto& playerScores = scoreboard.entries;
 	if (playerScores.size() > 0 && !m_hasInitScore) {
 		m_hasInitScore = true;
-
-		initScoreboard(playerScores, Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().isTeams());
+		initScoreboard(scoreboard);
 	}
 
 	m_rootScene->update(dt);
