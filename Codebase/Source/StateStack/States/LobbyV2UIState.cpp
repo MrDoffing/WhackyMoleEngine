@@ -619,8 +619,10 @@ void LobbyV2UIState::updateLobbyPlayers(float dt)
 			headCount[playerInfo.m_teamIndex]++;
 			PlayerUI& playerUI = *m_playerUIs[playerUIIdx];
 			bool isLocalPlayer = (playerInfo.m_steamId == Network::getInstance()->getSteamId());
-			if (playerInfo.m_isBot)
+			if (playerInfo.m_isBot) {
 				playerUI.setState(PlayerUI::State::Bot);
+				playerUI.setHost(false);
+			}
 			else {
 				playerUI.setState(playerInfo.m_readyState ? PlayerUI::State::Ready : PlayerUI::State::NotReady);
 				if (playerInfos[iPlayer].m_steamId == lobbyCom.getLobbyOwner())
