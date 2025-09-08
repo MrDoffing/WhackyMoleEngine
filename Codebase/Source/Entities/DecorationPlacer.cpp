@@ -24,7 +24,14 @@ const std::vector<std::vector<std::string>> DecorationPlacer::s_decorationObject
 	{	// WALL
 		//{"root_0.fbx","root_1.fbx","root_2.fbx","root_3.fbx",}, 
 		//{"wallMush_0_0.fbx","wallMush_0_1.fbx",},
-		{"Mushroom_Wall_type7_0.fbx","Mushroom_Wall_type7_1.fbx",},
+		{"Mushroom_Wall_type0_0.fbx","Mushroom_Wall_type0_1.fbx",}, //Purple
+		{"Mushroom_Wall_type1_0.fbx","Mushroom_Wall_type1_1.fbx",},	//Pink
+		{"Mushroom_Wall_type2_0.fbx","Mushroom_Wall_type2_1.fbx",},	//Red
+		{"Mushroom_Wall_type3_0.fbx","Mushroom_Wall_type3_1.fbx",},	//Orange
+		{"Mushroom_Wall_type4_0.fbx","Mushroom_Wall_type4_1.fbx",},	//Yellow
+		{"Mushroom_Wall_type5_0.fbx","Mushroom_Wall_type5_1.fbx",},	//Green
+		{"Mushroom_Wall_type6_0.fbx","Mushroom_Wall_type6_1.fbx"},	//Cyan
+		{"Mushroom_Wall_type7_0.fbx","Mushroom_Wall_type7_1.fbx"},	//Blue
 	},
 	{	// CEILING
 		//{"stalagtite_0.fbx","stalagtite_1.fbx","stalagtite_2.fbx",},
@@ -35,7 +42,7 @@ const std::vector<std::vector<std::string>> DecorationPlacer::s_decorationObject
 	}
 };
 const std::vector<std::string> DecorationPlacer::s_decorationObjectSoundEntities[3] = {
-	{
+	{	//FLOOR
 		"destroyShroom", // mush_0
 		"destroyShroom", // mush_1
 		"destroyShroom", // mush_2
@@ -45,10 +52,17 @@ const std::vector<std::string> DecorationPlacer::s_decorationObjectSoundEntities
 		"destroyShroom", // mush_6
 		"destroyShroom", // mush_7
 	},
-	{
-		"destroyShroom" // wallMush_0
+	{	//WALL
+		"destroyShroom",	// wallMush_0
+		"destroyShroom",	// wallMush_1
+		"destroyShroom",	// wallMush_2
+		"destroyShroom",	// wallMush_3
+		"destroyShroom",	// wallMush_4
+		"destroyShroom",	// wallMush_5
+		"destroyShroom",	// wallMush_6
+		"destroyShroom"		// wallMush_7
 	},
-	{
+	{	//CEILING
 		"destroyPlant" // hangplant
 	}
 };
@@ -64,7 +78,7 @@ std::string DecorationPlacer::setColorBySimilarity(PlaceCategory type, float3 co
 
 	float mostSimilarValue = 99;
 	float mostSimilarIndex = 99;
-	int size = DecorationObject::s_decorationColors.size();
+	int size = (int)DecorationObject::s_decorationColors.size();
 	//We only want to compare every 3 colors as the rest are complimentary
 	for (int i = 0; i < DecorationObject::s_decorationColors.size(); i += 1)
 	{
@@ -73,7 +87,7 @@ std::string DecorationPlacer::setColorBySimilarity(PlaceCategory type, float3 co
 		if (similarity < mostSimilarValue)
 		{
 			mostSimilarValue = similarity;
-			mostSimilarIndex = i;
+			mostSimilarIndex = (float)i;
 		}
 	}
 
@@ -176,7 +190,7 @@ std::vector<DecorationObject::InitParams> DecorationPlacer::placeDecorObjects(Ma
 
 				/* ugly temp hard coding incoming */
 				// wall shrooms
-				if (modelName.find("wallMush") != std::string::npos)
+				if (modelName.find("Mushroom_Wall_TEST") != std::string::npos)
 				{
 					// goal: turn forward to up without shifting top.
 
