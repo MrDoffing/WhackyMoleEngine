@@ -20,6 +20,20 @@ extern "C" {
 
 int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ LPWSTR lpCmdLine, _In_ int nCmdShow)
 {
+	// Steam Breakpad crash handler setup (must be before SteamAPI_Init)
+	static std::string g_breakpadComment;
+	static auto BreakpadPreMinidumpCallback = [](void* /*context*/)
+	{
+		SteamAPI_SetMiniDumpComment(g_breakpadComment.c_str());
+	};
+
+	// Error message
+	g_breakpadComment = std::string("MineralMadness crash | build=") + __DATE__ + " " + __TIME__;
+
+	SteamAPI_UseBreakpadCrashHandler("MineralMadness", __DATE__, __TIME__, false, nullptr, BreakpadPreMinidumpCallback);
+	SteamAPI_SetMiniDumpComment(g_breakpadComment.c_str());
+
+	//Memory leak check
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
 
 	// random seed

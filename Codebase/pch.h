@@ -6,6 +6,11 @@
 // Development mode, if true ImGui, ErrorLogger, TestingState and god mode will be enabled
 #define DEV_MODE true
 
+// Enable Steam Breakpad crash handler APIs across the project
+#ifndef USE_BREAKPAD_HANDLER
+#define USE_BREAKPAD_HANDLER
+#endif
+
 #define _SILENCE_ALL_CXX20_DEPRECATION_WARNINGS // Fixed errors produced after converting project to C++20
 
 #include <atomic>
