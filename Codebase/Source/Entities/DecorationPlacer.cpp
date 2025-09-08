@@ -97,14 +97,26 @@ std::string DecorationPlacer::setColorBySimilarity(PlaceCategory type, float3 co
 std::string DecorationPlacer::setColorByIndex(PlaceCategory type, int colorIndex) {
 	std::string modelName = "cube.fbx";
 	if (type == PlaceCategory::FLOOR) {
-
+		int random = rand() % 5;
+		modelName = s_decorationObjectNames->at(PlaceCategory::FLOOR).at(colorIndex).at(random);
 	}
 	else if (type == PlaceCategory::WALL) {
-
+		int random = rand() % 2;
+		modelName = s_decorationObjectNames->at(PlaceCategory::WALL).at(colorIndex).at(random);
 	}
 	else if (type == PlaceCategory::CEILING) {
-
+		int random = rand() % 2;
+		modelName = s_decorationObjectNames->at(PlaceCategory::CEILING).at(colorIndex).at(random);
 	}
+
+	/*
+	int top = colorIndex;
+	int bottom = colorIndex + 1;
+	int shine = colorIndex + 2;
+	//colorIndex -= colorIndex % 2; // round to even
+	setColor(s_mineralColors.at(top), s_mineralColors.at(bottom), s_mineralColors.at(shine));
+	*/
+
 	return modelName;
 }
 
@@ -190,7 +202,7 @@ std::vector<DecorationObject::InitParams> DecorationPlacer::placeDecorObjects(Ma
 
 				/* ugly temp hard coding incoming */
 				// wall shrooms
-				if (modelName.find("Mushroom_Wall_TEST") != std::string::npos)
+				if (modelName.find("Mushroom_Wall") != std::string::npos)
 				{
 					// goal: turn forward to up without shifting top.
 
