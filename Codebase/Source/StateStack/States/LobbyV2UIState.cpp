@@ -714,7 +714,10 @@ void LobbyV2UIState::updateLobbyPlayers(float dt)
 	if (m_lobbyState_inviteButton->isVisible()) {
 		m_lobbyState_inviteButton->updateInteraction(dt);
 		if (m_lobbyState_inviteButton->checkMouseIntersection() && IO::mousePressed(IO::MouseButton::LEFT)) {
-			lobbyManager.inviteToMatchLobby();
+			if (lobbyManager.canSendInvite())
+				lobbyManager.inviteToMatchLobby();
+			else
+				m_lobbyState_inviteButton->setPressed(false);
 		}
 	}
 }
