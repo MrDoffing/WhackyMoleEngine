@@ -136,21 +136,13 @@ DirectX::BoundingBox DecorationObject::getLocalBoundingBox() const
 }
 
 const std::vector<float3> DecorationObject::s_decorationColors = {
-	// Purple
 	GamePalette::Mineral::Purple::Top.getRGB(),
-	// Pink
 	GamePalette::Mineral::Pink::Top.getRGB(),
-	// Red
 	GamePalette::Mineral::Red::Top.getRGB(),
-	// Orange
 	GamePalette::Mineral::Orange::Top.getRGB(),
-	// Yellow
 	GamePalette::Mineral::Yellow::Top.getRGB(),
-	// Green
 	GamePalette::Mineral::Green::Top.getRGB(),
-	// Cyan
 	GamePalette::Mineral::Cyan::Top.getRGB(),
-	// Blue
 	GamePalette::Mineral::Blue::Top.getRGB(),
 };
 

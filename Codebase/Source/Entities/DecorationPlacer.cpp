@@ -67,7 +67,7 @@ const std::vector<std::string> DecorationPlacer::s_decorationObjectSoundEntities
 	}
 };
 
-std::string DecorationPlacer::setColorBySimilarity(PlaceCategory type, float3 color) {
+int DecorationPlacer::setModelColorBySimilarity(float3 color) {
 	float hue = rgb2hsv(color).x;
 
 	auto mostSimilar = [hue](float3 colorFromArray)
@@ -79,7 +79,6 @@ std::string DecorationPlacer::setColorBySimilarity(PlaceCategory type, float3 co
 	float mostSimilarValue = 99;
 	float mostSimilarIndex = 99;
 	int size = (int)DecorationObject::s_decorationColors.size();
-	//We only want to compare every 3 colors as the rest are complimentary
 	for (int i = 0; i < DecorationObject::s_decorationColors.size(); i += 1)
 	{
 		float hueFromArray = rgb2hsv(DecorationObject::s_decorationColors.at(i)).x;
@@ -91,33 +90,7 @@ std::string DecorationPlacer::setColorBySimilarity(PlaceCategory type, float3 co
 		}
 	}
 
-	return setColorByIndex(type, mostSimilarIndex);
-}
-
-std::string DecorationPlacer::setColorByIndex(PlaceCategory type, int colorIndex) {
-	std::string modelName = "cube.fbx";
-	if (type == PlaceCategory::FLOOR) {
-		int random = rand() % 5;
-		modelName = s_decorationObjectNames->at(PlaceCategory::FLOOR).at(colorIndex).at(random);
-	}
-	else if (type == PlaceCategory::WALL) {
-		int random = rand() % 2;
-		modelName = s_decorationObjectNames->at(PlaceCategory::WALL).at(colorIndex).at(random);
-	}
-	else if (type == PlaceCategory::CEILING) {
-		int random = rand() % 2;
-		modelName = s_decorationObjectNames->at(PlaceCategory::CEILING).at(colorIndex).at(random);
-	}
-
-	/*
-	int top = colorIndex;
-	int bottom = colorIndex + 1;
-	int shine = colorIndex + 2;
-	//colorIndex -= colorIndex % 2; // round to even
-	setColor(s_mineralColors.at(top), s_mineralColors.at(bottom), s_mineralColors.at(shine));
-	*/
-
-	return modelName;
+	return mostSimilarIndex;
 }
 
 std::vector<DecorationObject::InitParams> DecorationPlacer::placeDecorObjects(MarchingCubeHandler& mc, int nrOfObjects)
@@ -136,7 +109,7 @@ std::vector<DecorationObject::InitParams> DecorationPlacer::placeDecorObjects(Ma
 	int clusterSize = 0;
 	int clusterType = 0;
 	int modelIndexInCluster = 0;
-	int category = 0;
+	PlaceCategory category = PlaceCategory::FLOOR;
 	int structureSize = (int)structurePoints.size();
 	int random = rand();
 
@@ -160,7 +133,6 @@ std::vector<DecorationObject::InitParams> DecorationPlacer::placeDecorObjects(Ma
 		for (int i = 0; i < clusterSize; ++i)
 		{
 			// raycast to surface
-
 			float3 rayDir = clusterDir + RandomFloat3(-1.f, 1.f);
 			if (rayDir.LengthSquared() < 0.001f)	// ensure it's not somehow zero 
 				rayDir = float3::Down;
@@ -177,22 +149,32 @@ std::vector<DecorationObject::InitParams> DecorationPlacer::placeDecorObjects(Ma
 				decorationParams.transform.rescale(RandomFloat(0.8f, 2.0f));
 
 				float dot = float3::Up.Dot(intersectNormal);
-				if (dot > dotGreaterIsFloor)	// floor
-				{
+				if (dot > dotGreaterIsFloor) {
 					category = FLOOR;
 				}
-				else if (dot < dotLessIsCeil)	// ceiling
-				{
+				else if (dot < dotLessIsCeil) {
 					category = CEILING;
-
 				}
-				else							// wall
-				{
+				else {
 					category = WALL;
-
 				}
-				clusterType = clusterTypeSeed % s_decorationObjectNames[category].size();
-				modelIndexInCluster = random % s_decorationObjectNames[category][clusterType].size();
+
+				//Set model based on color of the terrain
+				float3 rgbColor = mc.sampleTerrainColor(decorationParams.transform.getPosition());
+				rgbColor.x = Clamp<float>(rgbColor.x, 0, 1);
+				rgbColor.y = Clamp<float>(rgbColor.y, 0, 1);
+				rgbColor.z = Clamp<float>(rgbColor.z, 0, 1);
+				float3 hsvColor = rgb2hsv(rgbColor);
+				float3 modelColor = hsv2rgb(float3(hsvColor.x, 0.9f, hsvColor.z));
+
+				//We need an exception for Ceiling as it only has one model atm
+				if (category == CEILING) {
+					clusterType = clusterTypeSeed % s_decorationObjectNames[category].size();
+				}
+				else {
+					clusterType = setModelColorBySimilarity(modelColor);
+				}
+				modelIndexInCluster = rand() % s_decorationObjectNames[category][clusterType].size();
 				std::string modelName = s_decorationObjectNames[category][clusterType][modelIndexInCluster];
 				std::string soundEntityName = s_decorationObjectSoundEntities[category][clusterType];
 
