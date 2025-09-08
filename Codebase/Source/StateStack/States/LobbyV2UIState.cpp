@@ -257,21 +257,24 @@ void LobbyV2UIState::updateReadyButton(float dt)
 	if (!isLocalPlayerReady)
 	{
 		const auto localId = Network::getInstance()->getSteamId();
-		const auto& players = lobbyCom.getLobbyPlayers();
-	
-		const bool anyOtherHuman =
-			std::any_of(players.begin(), players.end(), [&](const auto& p)
+		const auto& playerInfos = lobbyCom.getLobbyPlayers();
+
+		bool foundOtherHuman = false;
+		bool allOtherHumansReady = true;
+
+		for (const auto& p : playerInfos)
+		{
+			if (p.m_steamId == localId || p.m_isBot) //Myself or a bot
+				continue; //Skip
+
+			foundOtherHuman = true;
+			if (!p.m_readyState)
 			{
-				return p.m_steamId != localId /*&& !p.m_isBot*/;
-			});
-	
-		const bool allOtherHumansReady =
-			std::all_of(players.begin(), players.end(), [&](const auto& p)
-			{
-				return p.m_steamId == localId || p.m_isBot || p.m_readyState;
-			});
-	
-		shouldOscillate = anyOtherHuman && allOtherHumansReady;
+				allOtherHumansReady = false;
+				break;
+			}
+		}
+		shouldOscillate = foundOtherHuman && allOtherHumansReady;
 	}
 
 	// Update ready button animation
