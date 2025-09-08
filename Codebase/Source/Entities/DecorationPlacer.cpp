@@ -151,12 +151,15 @@ std::vector<DecorationObject::InitParams> DecorationPlacer::placeDecorObjects(Ma
 				float dot = float3::Up.Dot(intersectNormal);
 				if (dot > dotGreaterIsFloor) {
 					category = FLOOR;
+					decorationParams.transform.rescale(RandomFloat(1.4f, 2.0f));
 				}
 				else if (dot < dotLessIsCeil) {
 					category = CEILING;
+					decorationParams.transform.rescale(RandomFloat(0.8f, 1.5f));
 				}
 				else {
 					category = WALL;
+					decorationParams.transform.rescale(RandomFloat(0.8f, 1.2f));
 				}
 
 				//Set model based on color of the terrain
@@ -174,7 +177,7 @@ std::vector<DecorationObject::InitParams> DecorationPlacer::placeDecorObjects(Ma
 				else {
 					clusterType = setModelColorBySimilarity(modelColor);
 				}
-				modelIndexInCluster = rand() % s_decorationObjectNames[category][clusterType].size();
+				modelIndexInCluster = (random * random) % s_decorationObjectNames[category][clusterType].size();
 				std::string modelName = s_decorationObjectNames[category][clusterType][modelIndexInCluster];
 				std::string soundEntityName = s_decorationObjectSoundEntities[category][clusterType];
 
