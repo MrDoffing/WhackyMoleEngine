@@ -259,6 +259,16 @@ int D3DGame::run()
 						ImGui::Checkbox("Group Manager", &showGroupManager);
 						ImGui::EndMenu();
 					}
+					if (ImGui::BeginMenu("Open State"))
+					{
+						if (ImGui::Button("Editor State")) {
+							m_stateStack.push<EditorState>();
+						}
+						if (ImGui::Button("Testing State")) {
+							m_stateStack.push<TestingState>();
+						}
+						ImGui::EndMenu();
+					}
 					ImGui::EndMainMenuBar();
 				}
 			}
