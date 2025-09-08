@@ -198,8 +198,8 @@ private: // --- PRIVATE VARIABLES ---
 
 	// Glow Resources
 	struct GlowSettings {
-		int size = 15;
-		float gaussianDeviation = 0.05f;
+		int size = 3;
+		float gaussianDeviation = 0.28f;
 		float2 padding;
 	};
 	ConstantBuffer<GlowSettings> m_cbuffer_glowIntensity;
