@@ -13,24 +13,22 @@ AnimationRepositoryImplementation::~AnimationRepositoryImplementation()
 
 void AnimationRepositoryImplementation::meshPreloader()
 {
-	std::vector<std::string> animationList;
-
 	// Mole
-	animationList.push_back("Mole.fbx");
+	m_meshList.push_back("Mole.fbx");
 
 	// Equipment
-	animationList.push_back("grapplingHookAnimated.fbx");
-	animationList.push_back("grapplingHookGoldAnimated.fbx");
-	animationList.push_back("PickaxeAnimated.fbx");
-	animationList.push_back("PickaxeGoldAnimated.fbx");
+	m_meshList.push_back("grapplingHookAnimated.fbx");
+	m_meshList.push_back("grapplingHookGoldAnimated.fbx");
+	m_meshList.push_back("PickaxeAnimated.fbx");
+	m_meshList.push_back("PickaxeGoldAnimated.fbx");
 
 	// Centipede
-	animationList.push_back("bughead.fbx");
+	m_meshList.push_back("bughead.fbx");
 
 
-	for (int i = 0; i < animationList.size() && m_runPreloadThread; i++)
+	for (int i = 0; i < m_meshList.size() && m_runPreloadThread; i++)
 	{
-		get(animationList[i], true);
+		get(m_meshList[i], true);
 	}
 }
 
@@ -69,6 +67,19 @@ void AnimationRepositoryImplementation::waitForPreload()
 	{
 		m_preloadThread->join();
 		m_preloadThread.reset();
+	}
+	else
+	{
+		bool done = false;
+		while (!done)
+		{
+			done = true;
+			for (int i = 0; i < m_meshList.size(); i++)
+			{
+				if (!get(m_meshList[i])->isLoaded())
+					done = false;
+			}
+		}
 	}
 }
 

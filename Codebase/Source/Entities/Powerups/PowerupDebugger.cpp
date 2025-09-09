@@ -23,7 +23,7 @@ void PowerupDebugger::_draw(const float4x4& matrix)
 {
 }
 
-void PowerupDebugger::_update(double dt)
+void PowerupDebugger::_update(float dt)
 {
 }
 

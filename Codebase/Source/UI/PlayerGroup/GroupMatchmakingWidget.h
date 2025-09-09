@@ -45,7 +45,7 @@ private:
 	float m_currentTimeFriendList = 0.0f;
 	float m_currentTimeGroup = 0.0f;
 
-	void updateWidgets(double dt);
+	void updateWidgets(float dt);
 	void refreshUI() override;
 	void getFriends();
 	std::wstring convertGroupStateToString(GroupState state);
@@ -53,7 +53,7 @@ private:
 public:
 	GroupMatchmakingWidget(UIPosition position = UIPosition());
 
-	void update(double dt);
+	void update(float dt);
 	bool checkMouseIntersection() override;
 };
 

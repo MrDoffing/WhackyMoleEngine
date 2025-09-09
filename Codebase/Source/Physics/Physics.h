@@ -66,7 +66,7 @@ public:
 	void destroyScene(std::shared_ptr<SceneID> sceneId);
 
 	// General
-	void update(double dt);
+	void update(float dt);
 	void updatePvdInterface();
 	void addActor(physx::PxActor* actor);
 	void removeActor(physx::PxActor* actor);

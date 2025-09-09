@@ -8,7 +8,7 @@ protected:
 public:
 	UITabItem();
 
-	virtual void update(double dt) = 0;
+	virtual void update(float dt) = 0;
 	virtual void select() = 0;
 	virtual void deselect() = 0;
 	virtual void draw() = 0;

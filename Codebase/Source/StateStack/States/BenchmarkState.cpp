@@ -264,7 +264,7 @@ void BenchmarkState::destruct()
 {
 }
 
-void BenchmarkState::update(double dt)
+void BenchmarkState::update(float dt)
 {
 	if (m_sceneManager.isLoaded())
 	{
@@ -337,12 +337,12 @@ void BenchmarkState::update(double dt)
 	// update loading screen
 	if (m_inLoadingScreen)
 	{
-		m_loadingScreenAnimationTimer += (float)dt;
+		m_loadingScreenAnimationTimer += dt;
 
 		switch (m_tipsState)
 		{
 		case BenchmarkState::Tips_FadeIn: {
-			m_tipsTimer += (float)dt;
+			m_tipsTimer += dt;
 			if (m_tipsTimer > m_tipsFadeTime) {
 				m_tipsTimer = 0;
 				m_tipsState = Tips_Visible;
@@ -361,7 +361,7 @@ void BenchmarkState::update(double dt)
 			break;
 		}
 		case BenchmarkState::Tips_FadeOut: {
-			m_tipsTimer += (float)dt;
+			m_tipsTimer += dt;
 			if (m_tipsTimer > m_tipsFadeTime) {
 				m_tipsTimer = 0;
 				m_tipsState = Tips_Hidden;
@@ -369,7 +369,7 @@ void BenchmarkState::update(double dt)
 			break;
 		}
 		case BenchmarkState::Tips_Hidden: {
-			m_tipsTimer += (float)dt;
+			m_tipsTimer += dt;
 			if (m_tipsTimer > m_tipsHiddenTime) {
 				m_tipsTimer = 0;
 				m_tipsState = Tips_FadeIn;

@@ -8,7 +8,7 @@ CommonMenuFoundation::CommonMenuFoundation()
 	m_background = std::make_unique<Image>(UIPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
 }
 
-void CommonMenuFoundation::update(double dt)
+void CommonMenuFoundation::update(float dt)
 {
 	if (GP::getInstance()->checkGamePadPress() != GamePadButton::EMPTY)
 		Controls::setUsingGamePad(true);

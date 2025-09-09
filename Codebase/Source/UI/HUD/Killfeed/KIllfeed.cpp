@@ -122,10 +122,10 @@ void Killfeed::addKill(KillFeedInput input)
 	m_killfeed.push_back(killEvent);
 }
 
-void Killfeed::updateKillfeed(double dt)
+void Killfeed::updateKillfeed(float dt)
 {
 	//Update the time for all objects
-	auto decrementTimeLeft = [increment = 5.0f * (float)dt](float& timeLeft)
+	auto decrementTimeLeft = [increment = 5.0f * dt](float& timeLeft)
 		{
 			timeLeft -= increment;
 		};

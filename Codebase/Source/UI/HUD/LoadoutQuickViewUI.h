@@ -44,7 +44,7 @@ public:
 
 	void activate();
 
-	void update(double dt);
+	void update(float dt);
 
 	LoadoutQuickViewUI(UIPosition UIPosition);
 };

@@ -5,7 +5,7 @@ GamePropertiesTab::GamePropertiesTab()
 {
 }
 
-void GamePropertiesTab::update(double dt)
+void GamePropertiesTab::update(float dt)
 {
 }
 

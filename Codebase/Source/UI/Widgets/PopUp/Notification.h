@@ -47,7 +47,7 @@ private:
 	Color m_colorStripColor = UIPalette::Notification::Infomation;	//Will change in constructor
 
 	void refreshUI() override;
-	void updateTimeVisiable(double dt);
+	void updateTimeVisiable(float dt);
 	float2 calculateNotificationSize(std::wstring text, std::shared_ptr<TextFormat> format);
 public:
 	Notification(float2 position, std::wstring title = L"", std::wstring text = L"", std::wstring icon = L"Info_icon.svg", float secondsVisiable = 20.0f)  noexcept;
@@ -62,5 +62,5 @@ public:
 	float getOpacity() const;
 	bool isFinished() const;
 
-	void update(double dt);
+	void update(float dt);
 };

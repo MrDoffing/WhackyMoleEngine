@@ -57,8 +57,8 @@ private:
 	void clearModifiers(float masterVolume, float effectsVolume, float musicVolume);
 	float getAttenuation(const float3& listenerPosition);
 	void applyMuffle(float& volume, float& pitch);
-	void updateFadeInOut(double dt);
-	bool updateDeleteTimer(double dt);
+	void updateFadeInOut(float dt);
+	bool updateDeleteTimer(float dt);
 
 	SoundInstance(const SoundData& data, ALuint buffer, std::shared_ptr<SoundID> id);
 
@@ -67,7 +67,7 @@ public:
 	~SoundInstance();
 	void release();
 
-	void update(double dt, const float3& listenerPos, float masterVolume, float effectsVolume, float musicVolume);
+	void update(float dt, const float3& listenerPos, float masterVolume, float effectsVolume, float musicVolume);
 	bool removeSound() const;
 	bool printImGuiText(DebugPrintData& imGuiDebugData, bool deleted);
 

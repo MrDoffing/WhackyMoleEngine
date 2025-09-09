@@ -134,7 +134,7 @@ void PlayerState::_draw(const float4x4& matrix)
 	// Object not visible
 }
 
-void PlayerState::_update(double dt)
+void PlayerState::_update(float dt)
 {
 	if (isHost()) {
 		regenerateHealth(dt);
@@ -216,20 +216,20 @@ void PlayerState::setKills(int kills)
 	}
 }
 
-void PlayerState::regenerateHealth(double dt)
+void PlayerState::regenerateHealth(float dt)
 {
 	bool fullHealth = (getHealth() == getMaxHealth());
 	if (isAlive() && !fullHealth)
 	{
 		bool isRegeneratingPreviously = (m_regenTimer >= m_regenTimerThreshold);
-		m_regenTimer = Clamp<float>(m_regenTimer + (float)dt, 0.f, m_regenTimerThreshold);
+		m_regenTimer = Clamp<float>(m_regenTimer + dt, 0.f, m_regenTimerThreshold);
 		bool isRegenerating = (m_regenTimer >= m_regenTimerThreshold);
 		if (!isRegeneratingPreviously && isRegenerating)
 		{
 			onRegenerate(true);
 		}
 		if (isRegenerating) {
-			float newHealth = Clamp<float>(m_data.health + m_regenRate * (float)dt, 0.f, m_data.maxHealth);
+			float newHealth = Clamp<float>(m_data.health + m_regenRate * dt, 0.f, m_data.maxHealth);
 			setHealth(newHealth);
 		}
 	}
@@ -412,11 +412,11 @@ bool PlayerState::isInitialized() const
 	return m_isInitialized;
 }
 
-void PlayerState::handleRespawning(double dt)
+void PlayerState::handleRespawning(float dt)
 {
 	bool isDead = !isAlive();
 	if (isDead) {
-		m_respawnTimer = Clamp<float>(m_respawnTimer + (float)dt, 0.f, m_respawnTime);
+		m_respawnTimer = Clamp<float>(m_respawnTimer + dt, 0.f, m_respawnTime);
 		if (m_respawnTimer >= m_respawnTime) {
 			m_respawnTimer = 0.f;
 

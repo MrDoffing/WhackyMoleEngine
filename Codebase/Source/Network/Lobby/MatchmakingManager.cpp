@@ -91,7 +91,7 @@ void MatchmakingManager::stopMatchmaking()
 	this->reset();
 }
 
-void MatchmakingManager::update(double dt)
+void MatchmakingManager::update(float dt)
 {
 	LobbyManager& lobbyMan = *m_lobbyManager;
 	switch (m_state)
@@ -202,7 +202,7 @@ void MatchmakingManager::update(double dt)
 				// update waiting timer
 				// start match if timer is up and has more than 1 connected players
 				// - fill empty slots with bots
-				m_waitingForPlayersTimer += (float)dt;
+				m_waitingForPlayersTimer += dt;
 				if (m_waitingForPlayersTimer >= m_waitingForPlayersTimerTimeout && nrOfRealPlayers >= m_minimumPlayersToStartLobby) {
 					// fill empty slots with bots
 					const int botsToAdd = (int)gamemodeInfo.playerCapacity - nrOfRealPlayers;
@@ -264,7 +264,7 @@ void MatchmakingManager::update(double dt)
 	} break;
 	}
 	if (m_state != MatchmakingState::Idle) {
-		m_matchmakingDuration += (float)dt;
+		m_matchmakingDuration += dt;
 	}
 }
 

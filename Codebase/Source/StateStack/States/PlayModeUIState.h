@@ -46,8 +46,8 @@ public:
 		m_gamepadSelected = gpSelect;
 	}
 
-	void updateInteraction(double dt) {
-		m_ringTimer = Clamp(m_ringTimer + (float)dt, 0.f, ANGEL_RING_DURATION);
+	void updateInteraction(float dt) {
+		m_ringTimer = Clamp(m_ringTimer + dt, 0.f, ANGEL_RING_DURATION);
 		float animFactor = fmod(m_ringTimer, ANGEL_RING_DURATION) / ANGEL_RING_DURATION;
 		m_angelRing->setUIPosition(UIPosition(float2(), float2(300, 450) + float2(1, 1) * ANGEL_RING_SIZE * animFactor));
 		m_angelRing->getOutlineBrush().setOpacity(1.f - animFactor);
@@ -55,7 +55,7 @@ public:
 		if (m_ringTimer >= ANGEL_RING_DURATION && m_hover && !m_isLocked)
 			m_ringTimer = 0;
 		float currentScale = m_group->getScale().x;
-		m_group->setScale(currentScale + ((m_hover ? 1.05f : 1.f) - currentScale) * (1.f - pow(0.00001f, (float)dt)));
+		m_group->setScale(currentScale + ((m_hover ? 1.05f : 1.f) - currentScale) * (1.f - pow(0.00001f, dt)));
 	}
 
 	SelectionCard(std::wstring iconName, std::wstring title, std::wstring description) {
@@ -175,7 +175,7 @@ public:
 
 	void init() override;
 	void destruct() override;
-	void update(double dt) override;
+	void update(float dt) override;
 	void draw() override;
 	void drawUI() override;
 	void play() override;

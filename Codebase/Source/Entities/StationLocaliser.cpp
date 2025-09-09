@@ -40,7 +40,7 @@ void StationLocaliser::drawArrowIcon(float2 position, float rotation, float scal
 	m_arrow.render();
 }
 
-void StationLocaliser::update(double dt)
+void StationLocaliser::update(float dt)
 {
 	Scene* scene = getScene();
 	if (scene == nullptr)
@@ -48,19 +48,19 @@ void StationLocaliser::update(double dt)
 
 	bool scannerActive = scene->m_mc->isScannerActive();
 	if (scannerActive)
-		m_timer = Clamp<float>(m_timer + (float)dt * (1.f / m_timeStartFade), 0, 1);
+		m_timer = Clamp<float>(m_timer + dt * (1.f / m_timeStartFade), 0, 1);
 	else
-		m_timer = Clamp<float>(m_timer - (float)dt * (1.f / m_timeEndFade), 0, 1);
+		m_timer = Clamp<float>(m_timer - dt * (1.f / m_timeEndFade), 0, 1);
 	m_iconAlpha = Map(m_timer, 0, 1, 0, m_baseAlpha);
 
 	// Separate alpha for latest hotspot icon. Always show when a new hotspot spawns
 	if (m_hotspotTimer < m_hotspotVisibilityDuration)
 	{
-		m_hotspotTimer += (float)dt;
+		m_hotspotTimer += dt;
 		if (m_hotspotTimer < m_hotspotVisibilityDuration - m_timeEndFade)
-			m_hotspotTimerFade = Clamp<float>(m_hotspotTimerFade + (float)dt * (1.f / m_timeStartFade), 0, 1);
+			m_hotspotTimerFade = Clamp<float>(m_hotspotTimerFade + dt * (1.f / m_timeStartFade), 0, 1);
 		else
-			m_hotspotTimerFade = Clamp<float>(m_hotspotTimerFade - (float)dt * (1.f / m_timeEndFade), 0, 1);
+			m_hotspotTimerFade = Clamp<float>(m_hotspotTimerFade - dt * (1.f / m_timeEndFade), 0, 1);
 		m_hotspotIconAlpha = Map(m_hotspotTimerFade, 0, 1, 0, m_baseAlpha);
 
 		float timeFactor = Map(sinf(m_hotspotTimer * 4), -1, 1, 0, 1);
@@ -75,11 +75,11 @@ void StationLocaliser::update(double dt)
 	{
 		if (sf.second.timer < m_stationVisibilityDuration)
 		{
-			sf.second.timer += (float)dt;
+			sf.second.timer += dt;
 			if (sf.second.timer < m_stationVisibilityDuration - m_timeEndFade)
-				sf.second.timerFade = Clamp<float>(sf.second.timerFade + (float)dt * (1.f / m_timeStartFade), 0, 1);
+				sf.second.timerFade = Clamp<float>(sf.second.timerFade + dt * (1.f / m_timeStartFade), 0, 1);
 			else
-				sf.second.timerFade = Clamp<float>(sf.second.timerFade - (float)dt * (1.f / m_timeEndFade), 0, 1);
+				sf.second.timerFade = Clamp<float>(sf.second.timerFade - dt * (1.f / m_timeEndFade), 0, 1);
 			sf.second.iconAlpha = Map(sf.second.timerFade, 0, 1, 0, m_baseAlpha);
 
 			float timeFactor = Map(sinf(sf.second.timer * 4), -1, 1, 0, 1);

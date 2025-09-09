@@ -25,7 +25,7 @@ private:
 	bool m_markedForDeletion = false;
 	bool m_useOctree = true;
 	virtual void _draw(const float4x4& matrix) override = 0;
-	virtual void _update(double dt) {};
+	virtual void _update(float dt) {};
 
 	virtual void onInternalMessage(int type, DataStream& message) override;
 	virtual void onExternalMessage(int type, NetworkID networkId_sender, DataStream& message) override;
@@ -42,7 +42,7 @@ public:
 	virtual DirectX::BoundingBox getLocalBoundingBox() const override = 0;
 	virtual void onCollision(GameObject* object) {};
 
-	virtual void update(double dt);
+	virtual void update(float dt);
 
 	virtual bool isMarkedForDeletion() const;
 	virtual void markForDeletion();

@@ -23,7 +23,7 @@ private:
 public:
 	GlobalCBuffer();
 	void setTime(float time);
-	void update(double dt);
+	void update(float dt);
 	float4& getTest();
 	void displayImGuiSettings();
 };

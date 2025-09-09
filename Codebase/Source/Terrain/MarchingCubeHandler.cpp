@@ -315,7 +315,7 @@ void MarchingCubeHandler::initTerrainColorData()
 	m_cbuffer_terrainColor.updateBuffer();
 }
 
-void MarchingCubeHandler::_update(double dt)
+void MarchingCubeHandler::_update(float dt)
 {
 	if (!isLinked())
 		return;
@@ -386,7 +386,7 @@ void MarchingCubeHandler::_update(double dt)
 	switch (m_scanningState)
 	{
 	case MarchingCubeHandler::Scan_Inactive:
-		m_scannerCooldown = Clamp<float>(m_scannerCooldown - (float)dt, 0, m_scannerMaxCooldown);
+		m_scannerCooldown = Clamp<float>(m_scannerCooldown - dt, 0, m_scannerMaxCooldown);
 		if (Controls::controlDown(Controls::ControlFunction::SCANNER) && !m_waitForCooldown && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
 		{
 			m_scanningState = Scan_Active;
@@ -400,8 +400,8 @@ void MarchingCubeHandler::_update(double dt)
 		break;
 	case MarchingCubeHandler::Scan_Active:
 		if (!m_scannerUnlimitedCooldown)
-			m_scannerCooldown = Clamp<float>(m_scannerCooldown + (float)dt, 0, m_scannerMaxCooldown);
-		m_scannerActivationTimer = Clamp<float>(m_scannerActivationTimer + (float)dt, 0, m_scannerMinimumActivationTime);
+			m_scannerCooldown = Clamp<float>(m_scannerCooldown + dt, 0, m_scannerMaxCooldown);
+		m_scannerActivationTimer = Clamp<float>(m_scannerActivationTimer + dt, 0, m_scannerMinimumActivationTime);
 		if ((!Controls::controlDown(Controls::ControlFunction::SCANNER) && m_scannerActivationTimer == m_scannerMinimumActivationTime) || m_waitForCooldown)
 		{
 			m_scanningState = Scan_Fade;
@@ -451,7 +451,7 @@ void MarchingCubeHandler::_update(double dt)
 			}
 		}
 
-		m_scannerCooldown = Clamp<float>(m_scannerCooldown - (float)dt, 0, m_scannerMaxCooldown);
+		m_scannerCooldown = Clamp<float>(m_scannerCooldown - dt, 0, m_scannerMaxCooldown);
 		if (m_scannerAlphaTimer == 0)
 		{
 			m_scanningState = Scan_Inactive;
@@ -475,7 +475,7 @@ void MarchingCubeHandler::_update(double dt)
 	if (m_scanningState == Scan_Active || m_scanningState == Scan_Fade)
 	{
 		// Scanner Animation
-		m_scannerAnimationTimer = Clamp<float>(m_scannerAnimationTimer + (float)dt / m_scannerAnimationLength, 0, 1); // update timer
+		m_scannerAnimationTimer = Clamp<float>(m_scannerAnimationTimer + dt / m_scannerAnimationLength, 0, 1); // update timer
 		float scanAnimation = 1 - pow(1 - sin(m_scannerAnimationTimer * DirectX::XM_PI / 2.f), m_scannerAnimationPower);
 		m_cbuffer_scannerProperties.radiusMid = scanAnimation * m_scannerMaxDistance;
 		m_cbuffer_scannerProperties.radiusMax = m_cbuffer_scannerProperties.radiusMid + m_scannerForwardFalloffDistance;
@@ -483,14 +483,14 @@ void MarchingCubeHandler::_update(double dt)
 	}
 	if (m_scanningState == Scan_Fade)
 	{
-		m_scannerAlphaTimer = max(m_scannerAlphaTimer - (float)dt, 0);
+		m_scannerAlphaTimer = max(m_scannerAlphaTimer - dt, 0);
 		float alpha = m_scannerAlphaTimer / m_scannerAlphaFadeTime;
 		alpha = Clamp<float>(alpha, 0, 1);
 		m_cbuffer_scannerProperties.transparency = alpha;
 	}
-	m_cbuffer_scannerProperties.timer += (float)dt;
+	m_cbuffer_scannerProperties.timer += dt;
 
-	updateMoss((float)dt);
+	updateMoss(dt);
 	m_cbuffer_terrainColor.updateBuffer();
 }
 
@@ -633,8 +633,8 @@ void MarchingCubeHandler::updateMoss(float dt)
 	// update diggholes
 	for (float4& hole : m_diggHoles)
 	{
-		hole.w = max(hole.w - (float)dt * m_diggHoleRecoverySpeed, 0.f);
-		hole.y += (float)dt * m_diggHoleRecoverySpeed * 0.5f;  // Make moss regrowth more interesting. Less risk of all moss appearing at once.
+		hole.w = max(hole.w - dt * m_diggHoleRecoverySpeed, 0.f);
+		hole.y += dt * m_diggHoleRecoverySpeed * 0.5f;  // Make moss regrowth more interesting. Less risk of all moss appearing at once.
 	}
 	std::erase_if(m_diggHoles, [](float4& element) {return element.w <= 0.f; });
 

@@ -134,7 +134,7 @@ void MatchMusicManager::requestTrack_withTimer(TrackType track, float timer)
 	getTrack(track).timer = timer;
 }
 
-void MatchMusicManager::_update(double dt)
+void MatchMusicManager::_update(float dt)
 {
 	// handle track mode
 	if (m_matchAlmostOver) {
@@ -175,13 +175,13 @@ void MatchMusicManager::_update(double dt)
 		{ // Main Track
 			float volumeChangeSign = ((i == (uint8_t)m_currentTrack && m_currentTrackMode == TrackMode::Main) ? 1.f : -1.f);
 			float volume = m_tracks[i].mainTrack.getVolume();
-			volume = Clamp<float>(volume + volumeChangeSign * ((float)dt / m_transitionTime), 0.f, 1.f);
+			volume = Clamp<float>(volume + volumeChangeSign * (dt / m_transitionTime), 0.f, 1.f);
 			m_tracks[i].mainTrack.setVolume(volume);
 		}
 		{ // Hurry Track
 			float volumeChangeSign = ((i == (uint8_t)m_currentTrack && m_currentTrackMode == TrackMode::Hurry) ? 1.f : -1.f);
 			float volume = m_tracks[i].hurryTrack.getVolume();
-			volume = Clamp<float>(volume + volumeChangeSign * ((float)dt / m_transitionTime), 0.f, 1.f);
+			volume = Clamp<float>(volume + volumeChangeSign * (dt / m_transitionTime), 0.f, 1.f);
 			m_tracks[i].hurryTrack.setVolume(volume);
 		}
 	}

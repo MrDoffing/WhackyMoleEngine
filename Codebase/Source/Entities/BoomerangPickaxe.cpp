@@ -192,13 +192,13 @@ void BoomerangPickaxe::onInternalMessage(int type, DataStream& message)
 	}
 }
 
-void BoomerangPickaxe::_update(double dt)
+void BoomerangPickaxe::_update(float dt)
 {
 	NetworkObjectIdentifier::collectMessages();
 
 	float distToSource = (getSourcePosition() - getPosition()).Length();
 	float speed = (m_isReturning ? m_speedReturn : m_speedThrow);
-	float movDistance = (float)dt * speed;
+	float movDistance = dt * speed;
 	float3 movement = m_direction * movDistance;
 	if (!m_isReturning) {
 		if (isHost()) {
@@ -220,12 +220,12 @@ void BoomerangPickaxe::_update(double dt)
 	move(movement);
 
 	// spin mesh
-	m_mesh.rotateByAxis(float3(1, 0, 0), (float)dt * m_spinSpeed);
+	m_mesh.rotateByAxis(float3(1, 0, 0), dt * m_spinSpeed);
 	lookTo(m_direction);
 	rotateByAxis(getForward(), m_rotZ);
 
 	// line particles
-	m_spawnTimer += (float)dt;
+	m_spawnTimer += dt;
 	if (m_spawnTimer > 1.f / m_lineSpawnRate) {
 		m_spawnTimer = fmod(m_spawnTimer, 1.f / m_lineSpawnRate);
 		//m_spawnTimer -= 1.f / m_lineSpawnRate;
@@ -233,7 +233,7 @@ void BoomerangPickaxe::_update(double dt)
 		m_linesParticles.push_back({ pos, m_lineLifetime });
 	}
 
-	auto decrementTime = [dt](auto& line) {line.lifetime -= (float)dt; };
+	auto decrementTime = [dt](auto& line) {line.lifetime -= dt; };
 	std::ranges::for_each(m_linesParticles, decrementTime);
 	std::erase_if(m_linesParticles, [](auto line) {return line.lifetime <= 0.f; });
 }

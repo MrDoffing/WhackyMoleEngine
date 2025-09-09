@@ -6,7 +6,7 @@ class NuclearBombThrower : public PowerupItem
 {
 private:
 	void _draw(const float4x4& matrix) override;
-	void _update(double dt) override;
+	void _update(float dt) override;
 
 public:
 	void init(ClientID clientIdOwner);

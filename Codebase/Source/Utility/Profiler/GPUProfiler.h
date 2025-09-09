@@ -56,7 +56,7 @@ public:
 	static void stop(std::string name);
 
 	//Update and try to get info from queries
-	void update(double dt);
+	void update(float dt);
 
 	//Are we currently profiling?
 	bool isRecording() const;

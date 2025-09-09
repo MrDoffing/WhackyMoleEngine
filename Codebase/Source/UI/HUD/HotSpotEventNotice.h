@@ -16,7 +16,7 @@ public:
 	HotspotEventNotice(UIPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text);
 	~HotspotEventNotice();
 
-	void update(double dt);
+	void update(float dt);
 	void setTimer(float time = 0.f);
 	void onEvent(const Event* e) override;
 };

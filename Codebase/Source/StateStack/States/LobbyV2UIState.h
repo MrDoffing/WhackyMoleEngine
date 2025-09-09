@@ -70,8 +70,10 @@ private:
 	std::shared_ptr<SVGLoader> m_UIReadyButtonSymbol;
 	std::shared_ptr<Text> m_UIReadyTextCountdown;
 	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
-	float m_readyButtonOscillationTime = 0.0f;
-	void updateReadyButton(double dt);
+	float m_readyButtonAnimationTimer = 0.0f;
+	float m_readyButtonAnimationSpeed = 2.0f;
+	float m_readyButtonClickAnimationSpeed = 2.0f;
+	void updateReadyButton(float dt);
 
 	struct ColorPickerShard {
 		std::shared_ptr<UIGroup> shardGroup;
@@ -91,21 +93,21 @@ private:
 	float m_colorPickerAnim = 0.f;
 	const float m_colorPickerAnimMax = 0.4f;
 	int m_colorPicker_selected = 0;
-	void updateColorPicker(double dt);
+	void updateColorPicker(float dt);
 
 	ObjectRoot m_sceneRoot;
 	bool m_setupCharacter = false;
 	float m_camOrbit = 0;
 	bool m_camOrbitEnabled = false;
 	std::shared_ptr<UIEllipse> m_camOrbitHitbox;
-	void updateCharacterOverview(double dt);
+	void updateCharacterOverview(float dt);
 
 	std::array<std::shared_ptr<PlayerUI>, MAX_PLAYERS_LOBBY> m_playerUIs;
 	std::shared_ptr<LobbyStateUI> m_lobbyStateUI;
 	std::shared_ptr<UIGroup> m_lobbyStateContentGroup;
 	std::shared_ptr<UIButton> m_lobbyState_inviteButton;
 	void setupLobbyStateUI();
-	void updateLobbyPlayers(double dt);
+	void updateLobbyPlayers(float dt);
 
 	enum class SetupTabs {
 		Settings,
@@ -118,16 +120,16 @@ private:
 	std::array<std::shared_ptr<UIButton>, (int)SetupTabs::LENGTH> m_setupTabButtons;
 	std::array<std::shared_ptr<UIGroup>, (int)SetupTabs::LENGTH> m_setupTabContent;
 	void setActiveSetupTab(SetupTabs tab);
-	void updateSetupTabLogic(double dt);
-	void updateSetupTab_settings(double dt);
-	void updateSetupTab_damage(double dt);
-	void updateSetupTab_movement(double dt);
-	void updateSetupTab_melee(double dt);
+	void updateSetupTabLogic(float dt);
+	void updateSetupTab_settings(float dt);
+	void updateSetupTab_damage(float dt);
+	void updateSetupTab_movement(float dt);
+	void updateSetupTab_melee(float dt);
 
 	// Settings tab
 	LobbySettings m_lobbySettings_local;
 	LobbySettings m_lobbySettings_previousIncoming;
-	void updateLobbySettings(double dt);
+	void updateLobbySettings(float dt);
 
 	struct MineralDensityValue {
 		std::wstring text;
@@ -277,7 +279,7 @@ public:
 
 	void init() override;
 	void destruct() override;
-	void update(double dt) override;
+	void update(float dt) override;
 	void draw() override;
 	void drawUI() override;
 	void play() override;

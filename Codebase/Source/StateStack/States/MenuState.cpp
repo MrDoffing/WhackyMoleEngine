@@ -46,7 +46,7 @@ void MenuState::destruct()
 {
 }
 
-void MenuState::update(double dt)
+void MenuState::update(float dt)
 {
 	/*if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
 		pop_one(false);*/

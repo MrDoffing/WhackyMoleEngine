@@ -75,9 +75,9 @@ void BombWarningHandler::drawNukeWarningsUI()
 	}
 }
 
-void BombWarningHandler::update(double dt)
+void BombWarningHandler::update(float dt)
 {
-	m_bombTimer += (float)dt;
+	m_bombTimer += dt;
 }
 
 void BombWarningHandler::drawUI()

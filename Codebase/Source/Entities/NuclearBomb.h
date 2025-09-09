@@ -80,7 +80,7 @@ private:
 
 	const float m_terrainDamageSoundThreshold = 0.1f;
 
-	void updateBuildup(double dt);
+	void updateBuildup(float dt);
 
 	void setExplosionParticles();
 	void _draw(const float4x4& matrix) override;
@@ -104,7 +104,7 @@ public:
 
 	void explode();
 
-	void update(double dt) override;
+	void update(float dt) override;
 
 	void init(ClientID clientIdOwner);
 	void ignite();

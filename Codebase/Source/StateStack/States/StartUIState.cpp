@@ -19,7 +19,7 @@ void StartUIState::updateHover()
 	{
 		m_playButton->setHover(true);
 		m_sandboxButton->setHover(false);
-		m_tutorialButton->setHover(false);
+		m_howToPlayButton->setHover(false);
 		m_settingsButton->setHover(false);
 		m_creditsButton->setHover(false);
 		m_exitButton->setHover(false);
@@ -28,7 +28,7 @@ void StartUIState::updateHover()
 	{
 		m_playButton->setHover(false);
 		m_sandboxButton->setHover(true);
-		m_tutorialButton->setHover(false);
+		m_howToPlayButton->setHover(false);
 		m_settingsButton->setHover(false);
 		m_creditsButton->setHover(false);
 		m_exitButton->setHover(false);
@@ -37,7 +37,7 @@ void StartUIState::updateHover()
 	{
 		m_playButton->setHover(false);
 		m_sandboxButton->setHover(false);
-		m_tutorialButton->setHover(true);
+		m_howToPlayButton->setHover(true);
 		m_settingsButton->setHover(false);
 		m_creditsButton->setHover(false);
 		m_exitButton->setHover(false);
@@ -46,7 +46,7 @@ void StartUIState::updateHover()
 	{
 		m_playButton->setHover(false);
 		m_sandboxButton->setHover(false);
-		m_tutorialButton->setHover(false);
+		m_howToPlayButton->setHover(false);
 		m_settingsButton->setHover(true);
 		m_creditsButton->setHover(false);
 		m_exitButton->setHover(false);
@@ -55,7 +55,7 @@ void StartUIState::updateHover()
 	{
 		m_playButton->setHover(false);
 		m_sandboxButton->setHover(false);
-		m_tutorialButton->setHover(false);
+		m_howToPlayButton->setHover(false);
 		m_settingsButton->setHover(false);
 		m_creditsButton->setHover(true);
 		m_exitButton->setHover(false);
@@ -64,17 +64,17 @@ void StartUIState::updateHover()
 	{
 		m_playButton->setHover(false);
 		m_sandboxButton->setHover(false);
-		m_tutorialButton->setHover(false);
+		m_howToPlayButton->setHover(false);
 		m_settingsButton->setHover(false);
 		m_creditsButton->setHover(false);
 		m_exitButton->setHover(true);
 	}
 }
 
-void StartUIState::updateTitleAnimation(double dt)
+void StartUIState::updateTitleAnimation(float dt)
 {
 	// Update animation of the objects
-	m_titleAnimationTimer += (float)dt;
+	m_titleAnimationTimer += dt;
 	float animationLoop = 2.f;
 	float animationSpeed = 1.0f;
 	float animation = Map(fmod(m_titleAnimationTimer, animationLoop), 0, animationLoop, 0, 1);
@@ -94,11 +94,11 @@ void StartUIState::updateTitleAnimation(double dt)
 	m_sparkleE->setRotation(-sin(sparkleAnimation) * 30.0f);
 }
 
-void StartUIState::updateMessageboardAnimation(double dt)
+void StartUIState::updateMessageboardAnimation(float dt)
 {
 	float animationLoop = 2.f;
-	m_messageAnimationTimer += (float)dt;
-	m_messageAnimationSpeed -= (float)dt * m_messageClickAnimationSpeed;
+	m_messageAnimationTimer += dt;
+	m_messageAnimationSpeed -= dt * m_messageClickAnimationSpeed;
 
 	if (Controls::controlReleased(Controls::CONFIRM) && m_message->checkMouseIntersection()) {
 		m_messageAnimationSpeed += 10.0f;
@@ -180,7 +180,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 		UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.0f * messageboardSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 		Localization::getInstance().getWString(L"ui.start.messageBoard")
 	);
-	m_message->setText("MORE FUN WITH FRIENDS!");
+	m_message->setText(Localization::getInstance().getWString(L"ui.main_menu.more_fun_with_friends"));
 	m_message->setColor(UIPalette::Button::Standard::Text);
 	m_messageboardHit.setSound("messageboardHit");
 
@@ -226,15 +226,15 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_sandboxButton->init();
 	m_playButton->addChild(m_sandboxButton);
 
-	m_tutorialButton = std::make_shared<UIButton>(UIPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
-	m_tutorialButton->setText(buttonTextFormat, Localization::getWString(L"ui.start.how_to_play"));
-	m_tutorialButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
-	m_tutorialButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
-	m_tutorialButton->setEdgeRoundess(buttonRoundness);
-	m_tutorialButton->setShadowOffset(buttonShadow);
-	m_tutorialButton->setTranslation(float2(0.0f, buttonSize.y + buttonPadding));
-	m_tutorialButton->init();
-	m_sandboxButton->addChild(m_tutorialButton);
+	m_howToPlayButton = std::make_shared<UIButton>(UIPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
+	m_howToPlayButton->setText(buttonTextFormat, Localization::getWString(L"ui.start.how_to_play"));
+	m_howToPlayButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
+	m_howToPlayButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
+	m_howToPlayButton->setEdgeRoundess(buttonRoundness);
+	m_howToPlayButton->setShadowOffset(buttonShadow);
+	m_howToPlayButton->setTranslation(float2(0.0f, buttonSize.y + buttonPadding));
+	m_howToPlayButton->init();
+	m_sandboxButton->addChild(m_howToPlayButton);
 
 	m_settingsButton = std::make_shared<UIButton>(UIPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_settingsButton->setText(buttonTextFormat, Localization::getWString(L"ui.common.settings"));
@@ -244,7 +244,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_settingsButton->setShadowOffset(buttonShadow);
 	m_settingsButton->setTranslation(float2(0.0f, buttonSize.y + buttonPadding));
 	m_settingsButton->init();
-	m_tutorialButton->addChild(m_settingsButton);
+	m_howToPlayButton->addChild(m_settingsButton);
 
 	m_creditsButton = std::make_shared<UIButton>(UIPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_creditsButton->setText(buttonTextFormat, Localization::getWString(L"ui.credits.title"));
@@ -274,12 +274,8 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_feedbackPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.start.feedback_prompt"), float2(500.f, 200.f));
 	m_feedbackPopup->setVisibility(false);
 
-	m_tutorialPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.start.tutorial_prompt"), float2(500.f, 200.f));
-
-
-
-	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
-	//m_groupMatchmakingWidget->setTranslation(screenSize.x - 150.0f, screenSize.y - 50.f);
+	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(UIPosition());
+	m_groupMatchmakingWidget->setTranslation(screenSize.x - 150.0f, screenSize.y - 50.f);
 	m_groupMatchmakingWidget->setIsRootParent();
 
 
@@ -316,13 +312,15 @@ StartUIState::~StartUIState()
 
 void StartUIState::init()
 {
+	if (Settings::getShowTutorialPrompt())
+		push<TutorialUIState>();
 }
 
 void StartUIState::destruct()
 {
 }
 
-void StartUIState::update(double dt)
+void StartUIState::update(float dt)
 {
 	CommonMenuFoundation::update(dt);
 
@@ -332,13 +330,13 @@ void StartUIState::update(double dt)
 
 	//if (Controls::controlPressed(Controls::PAUSE))
 
-	if (!m_feedbackPopup->isVisible() && !m_tutorialPopup->isVisible())
+	if (!m_feedbackPopup->isVisible())
 	{
 		if (!m_groupMatchmakingWidget->checkMouseIntersection())
 		{
 			m_playButton->updateInteraction(dt);
 			m_sandboxButton->updateInteraction(dt);
-			m_tutorialButton->updateInteraction(dt);
+			m_howToPlayButton->updateInteraction(dt);
 			m_settingsButton->updateInteraction(dt);
 			m_creditsButton->updateInteraction(dt);
 			m_exitButton->updateInteraction(dt);
@@ -383,8 +381,8 @@ void StartUIState::update(double dt)
 			m_sandboxButton->setPressed(true);
 		}
 
-		if (m_tutorialButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
-			m_tutorialButton->setPressed(true);
+		if (m_howToPlayButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
+			m_howToPlayButton->setPressed(true);
 		}
 
 		if (m_settingsButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
@@ -427,8 +425,8 @@ void StartUIState::update(double dt)
 			m_loadSandbox = true;
 		}
 
-		if (m_tutorialButton->isPressed()) {
-			m_tutorialButton->setPressed(false);
+		if (m_howToPlayButton->isPressed()) {
+			m_howToPlayButton->setPressed(false);
 			push<ControlsUIState>();
 		}
 
@@ -501,7 +499,7 @@ void StartUIState::update(double dt)
 		pop_one(false);
 	}
 
-	if (m_tutorialPopup->isYesButtonPressed())
+	/*if (m_tutorialPopup->isYesButtonPressed())
 	{
 		Network::getInstance()->getLobbyManager().createLobby_Tutorial();
 	}
@@ -510,10 +508,11 @@ void StartUIState::update(double dt)
 		m_tutorialPopup->setVisibility(false);
 		Settings::setShowTutorialPrompt(false);
 		Settings::saveAllSettingsJson();
-	}
+	}*/
+	//if (Settings::getShowTutorialPrompt())
+	//	Network::getInstance()->getLobbyManager().createLobby_Tutorial();
 
 	m_feedbackPopup->updateButtons(dt);
-	m_tutorialPopup->updateButtons(dt);
 }
 
 void StartUIState::draw()
@@ -548,8 +547,6 @@ void StartUIState::drawUI()
 
 	m_feedbackPopup->render();
 
-	m_tutorialPopup->render();
-
 	CommonMenuFoundation::drawUI_cursor();
 
 	Graphics2D::EndDraw();
@@ -557,7 +554,6 @@ void StartUIState::drawUI()
 
 void StartUIState::play()
 {
-	m_tutorialPopup->setVisibility(Settings::getShowTutorialPrompt());
 }
 
 void StartUIState::pause()

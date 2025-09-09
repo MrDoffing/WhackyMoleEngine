@@ -104,7 +104,7 @@ void UIButton::init()
 	m_interpolatedFrontColor = m_frontColor;
 }
 
-void UIButton::updateInteraction(double dt)
+void UIButton::updateInteraction(float dt)
 {
 	//Display outline for controller only when hover
 	if (Controls::usingGamePad()) {

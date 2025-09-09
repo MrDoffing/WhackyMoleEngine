@@ -122,7 +122,7 @@ void CreditsUIState::destruct()
     m_backButton.reset();
 }
 
-void CreditsUIState::update(double dt)
+void CreditsUIState::update(float dt)
 {
     CommonMenuFoundation::update(dt);
 

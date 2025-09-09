@@ -17,6 +17,13 @@ I_LobbyMatch& LobbyManager::getActive() const
 	return *m_lobbyTypes[(int)m_type];
 }
 
+bool LobbyManager::canSendInvite() const
+{
+	if (!m_inviteCooldown)
+		return true;
+	return m_inviteCooldown->isFull();
+}
+
 void LobbyManager::OnGameLobbyJoinRequest(GameLobbyJoinRequested_t* pCallback) {
 	if (SteamMatchmaking()->RequestLobbyData(pCallback->m_steamIDLobby)) // Request lobby data to determine lobby type
 		m_lobbyJoinRequestId = pCallback->m_steamIDLobby; // Store the lobby ID for later use
@@ -354,14 +361,24 @@ void LobbyManager::inviteToMatchLobby()
 {
 	const bool validLobby = getActive().isInLobby() && getActive().getLobbyId().IsLobby() && getActive().getLobbyId().IsValid();
 	if (SteamFriends() && validLobby)
-		SteamFriends()->ActivateGameOverlayInviteDialog(getActive().getLobbyId());
+	{
+		if (!m_inviteCooldown || m_inviteCooldown->tryConsume())
+		{
+			SteamFriends()->ActivateGameOverlayInviteDialog(getActive().getLobbyId());
+		}
+	}
 }
 
 void LobbyManager::inviteToMatchLobby(CSteamID steamIdInvitee)
 {
 	const bool validLobby = getActive().isInLobby() && getActive().getLobbyId().IsLobby() && getActive().getLobbyId().IsValid();
 	if (SteamMatchmaking() && validLobby)
-		SteamMatchmaking()->InviteUserToLobby(getActive().getLobbyId(), steamIdInvitee);
+	{
+		if (!m_inviteCooldown || m_inviteCooldown->tryConsume())
+		{
+			SteamMatchmaking()->InviteUserToLobby(getActive().getLobbyId(), steamIdInvitee);
+		}
+	}
 	else
 		LOG_WARNING("Cannot invite friend to match lobby, not in a match lobby.");
 }
@@ -381,13 +398,23 @@ void LobbyManager::leaveGroupLobby()
 void LobbyManager::inviteToGroupLobby()
 {
 	if (SteamFriends() && m_lobbyGroup->isInLobby())
-		SteamFriends()->ActivateGameOverlayInviteDialog(m_lobbyGroup->getLobbyId());
+	{
+		if (!m_inviteCooldown || m_inviteCooldown->tryConsume())
+		{
+			SteamFriends()->ActivateGameOverlayInviteDialog(m_lobbyGroup->getLobbyId());
+		}
+	}
 }
 
 void LobbyManager::inviteToGroupLobby(CSteamID steamIdInvitee)
 {
 	if (SteamMatchmaking() && m_lobbyGroup->isInLobby())
-		SteamMatchmaking()->InviteUserToLobby(m_lobbyGroup->getLobbyId(), steamIdInvitee);
+	{
+		if (!m_inviteCooldown || m_inviteCooldown->tryConsume())
+		{
+			SteamMatchmaking()->InviteUserToLobby(m_lobbyGroup->getLobbyId(), steamIdInvitee);
+		}
+	}
 	else
 		LOG_WARNING("Cannot invite friend to group lobby, not in a group lobby.");
 }
@@ -414,9 +441,11 @@ void LobbyManager::createLobby_Tutorial()
 	getActive().createLobby(lobbyCreationInfo);
 }
 
-void LobbyManager::update(double dt)
+void LobbyManager::update(float dt)
 {
 	getActive().update(dt);
+	if (m_inviteCooldown)
+		m_inviteCooldown->update();
 	if (getActive().getStatus() == LobbyStatus::Broken)
 		this->leaveMatchLobby(); // Note: Will also leave group lobby if in one.
 
@@ -595,4 +624,5 @@ LobbyManager::LobbyManager() : m_matchmakingManager(this)
 		}
 	}
 	m_lobbyGroup = std::make_unique<Lobby_Group>();
+	m_inviteCooldown = std::make_unique<CooldownTimer>(m_inviteCooldownDurationSeconds);
 }

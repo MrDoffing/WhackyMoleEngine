@@ -36,7 +36,7 @@ public:
 	void setRange(int min, int max);
 
 	// Returns true if changed value
-	bool updateInteraction(double dt);
+	bool updateInteraction(float dt);
 
 	UISlider(UIPosition position = UIPosition());
 };

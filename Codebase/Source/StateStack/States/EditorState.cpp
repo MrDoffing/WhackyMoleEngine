@@ -231,7 +231,7 @@ Camera& EditorState::getEditorCamera()
 	return Graphics::getInstance()->getActiveCamera();
 }
 
-void EditorState::handleCameraMovement(double dt)
+void EditorState::handleCameraMovement(float dt)
 {
 	Camera& camera = getEditorCamera();
 	IO* io = IO::get();
@@ -250,7 +250,7 @@ void EditorState::handleCameraMovement(double dt)
 		globalMovement += camera.getRight() * localMovement.x;
 		globalMovement += camera.getUp() * localMovement.y;
 		globalMovement += camera.getForward() * localMovement.z;
-		camera.move(globalMovement * movementSpeed * (float)dt);
+		camera.move(globalMovement * movementSpeed * dt);
 
 		// Rotation (delta time should not be applied here)
 		const float rotationSpeed = 0.0025f;
@@ -362,7 +362,7 @@ void EditorState::destruct()
 {
 }
 
-void EditorState::update(double dt)
+void EditorState::update(float dt)
 {
 	m_objectRoot->update(dt);
 

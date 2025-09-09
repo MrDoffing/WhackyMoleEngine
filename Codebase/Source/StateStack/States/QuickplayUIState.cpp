@@ -181,7 +181,7 @@ void QuickplayUIState::destruct()
 		matchmaker.stopMatchmaking();
 }
 
-void QuickplayUIState::update(double dt)
+void QuickplayUIState::update(float dt)
 {
 	CommonMenuFoundation::update(dt);
 	m_groupMatchmakingWidget->update(dt);
@@ -285,14 +285,14 @@ void QuickplayUIState::update(double dt)
 		m_autoRequeueToggle = false;
 	}
 
-	m_searchAnimtimer += (float)dt;
+	m_searchAnimtimer += dt;
 	float searchAnimFactor = fmod(m_searchAnimtimer, 1.f);
 	float searchAnim = searchAnimation(searchAnimation(searchAnimFactor));
 	m_searching_animGroup->setRotation(searchAnim * 360.f);
 
 	m_text_autoRequeue->setVisibility(m_autoRequeueEnabled);
 	if (m_autoRequeueEnabled) {
-		m_autoRequeueTimer += (float)dt;
+		m_autoRequeueTimer += dt;
 		if (m_autoRequeueTimer >= m_autoRequeueTimerDuration) {
 			m_autoRequeueTimer = 0.f;
 			m_autoRequeueEnabled = false;

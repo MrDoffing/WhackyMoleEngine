@@ -5,7 +5,7 @@ GameSettingsTab::GameSettingsTab()
 {
 }
 
-void GameSettingsTab::update(double dt)
+void GameSettingsTab::update(float dt)
 {
 }
 

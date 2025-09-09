@@ -132,7 +132,7 @@ void ControlsUIState::destruct()
 {
 }
 
-void ControlsUIState::update(double dt)
+void ControlsUIState::update(float dt)
 {
 	if (Controls::controlDown(Controls::BACK))
 		m_backButton->setGamepadDown(true);

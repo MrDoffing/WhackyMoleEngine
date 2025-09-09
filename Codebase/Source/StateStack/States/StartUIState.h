@@ -28,7 +28,7 @@ private:
 	std::shared_ptr<UIGroup> m_root;
 	std::shared_ptr<UIButton> m_playButton;
 	std::shared_ptr<UIButton> m_sandboxButton;
-	std::shared_ptr<UIButton> m_tutorialButton;
+	std::shared_ptr<UIButton> m_howToPlayButton;
 	std::shared_ptr<UIButton> m_settingsButton;
 	std::shared_ptr<UIButton> m_creditsButton;
 	std::shared_ptr<UIButton> m_exitButton;
@@ -53,7 +53,6 @@ private:
 	//std::unique_ptr<Button> m_feedbackButton;
 
 	std::unique_ptr<ConfirmationPopup> m_feedbackPopup;
-	std::unique_ptr<ConfirmationPopup> m_tutorialPopup;
 
 	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
@@ -64,15 +63,15 @@ private:
 	int m_selectedButton = -1;
 
 	void updateHover();
-	void updateTitleAnimation(double dt);
-	void updateMessageboardAnimation(double dt);
+	void updateTitleAnimation(float dt);
+	void updateMessageboardAnimation(float dt);
 public:
 	StartUIState();
 	~StartUIState();
 
 	void init() override;
 	void destruct() override;
-	void update(double dt) override;
+	void update(float dt) override;
 	void draw() override;
 	void drawUI() override;
 	void play() override;

@@ -209,7 +209,7 @@ Profiler* Profiler::getInstance()
 	return &m_this;
 }
 
-void Profiler::update(double dt)
+void Profiler::update(float dt)
 {
 	m_time += dt;
 	m_refreshTimer += dt;

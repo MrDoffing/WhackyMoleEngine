@@ -89,7 +89,7 @@ public:
 	void setReverbVariable(float value, int variableIndex);
 	void updateReverbEffect();
 
-	virtual void update(double dt);
+	virtual void update(float dt);
 	virtual void updateEnviormentData(SoundInstance& instance);
 };
 

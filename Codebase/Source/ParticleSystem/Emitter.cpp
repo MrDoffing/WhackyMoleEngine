@@ -3,7 +3,7 @@
 #include "ParticleCache.h"
 #include "fstreamLib.h"
 
-void Emitter::onMovement(const ParticleProperties& particle, const Transformation& transform, double dt)
+void Emitter::onMovement(const ParticleProperties& particle, const Transformation& transform, float dt)
 {
 	if (m_cache != nullptr && m_emitType == Emit_Trail)
 	{
@@ -17,7 +17,7 @@ void Emitter::onMovement(const ParticleProperties& particle, const Transformatio
 			case Emitter::Trail_Constant:
 				if (m_emitsPerSecond == 0)
 					break; // skip
-				m_timeAccumulation += (float)dt;
+				m_timeAccumulation += dt;
 				emits = (int)floor(m_timeAccumulation * m_emitsPerSecond);
 				m_timeAccumulation -= (float)emits / m_emitsPerSecond;
 				break;

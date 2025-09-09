@@ -41,7 +41,7 @@ void NetworkState::destruct()
 {
 }
 
-void NetworkState::update(double dt)
+void NetworkState::update(float dt)
 {
 	IO* io = IO::get();
 
@@ -173,13 +173,13 @@ void NetworkState::restart()
 {
 }
 
-void NetworkState::updateEnemies(double dt)
+void NetworkState::updateEnemies(float dt)
 {
 	//std::vector<Enemy>* enemies = &Network::getInstance()->m_enemies;
 
 	//for (int i = 0; i < enemies->size(); i++)
 	//{
-	//	enemies->at(i).pos += enemies->at(i).dir * 60.f * (float)dt;
+	//	enemies->at(i).pos += enemies->at(i).dir * 60.f * dt;
 
 	//	Graphics::getInstance()->debugDraw_model(
 	//		"sphere.fbx",
@@ -190,7 +190,7 @@ void NetworkState::updateEnemies(double dt)
 	//}
 }
 
-void NetworkState::updateBombs(double dt)
+void NetworkState::updateBombs(float dt)
 {
 	Physics* physics = Physics::get();
 	//std::vector<BombMovement>* bombs = Network::getInstance()->getBombPositions();

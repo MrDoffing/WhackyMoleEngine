@@ -251,7 +251,7 @@ public:
 	/* Clear all recordings */
 	static void flush();
 
-	void update(double dt);
+	void update(float dt);
 	void imgui_timings();
 	void imgui_graphs();
 

@@ -117,10 +117,10 @@ void ScreenFlash::setOpactiy(float alpha)
 	this->m_opacity = alpha;
 }
 
-void ScreenFlash::updateFlashAnimation(double dt)
+void ScreenFlash::updateFlashAnimation(float dt)
 {
 	// Update animation of the objects
-	animationTimer += (float)dt;
+	animationTimer += dt;
 	float animationLoop = 2.0f;
 	float animationSpeed = 1.0f;
 	float baseOpacity = 0.25f;

@@ -370,7 +370,7 @@ void DetonableSticky::ignite()
 	}
 }
 
-void DetonableSticky::_update(double dt)
+void DetonableSticky::_update(float dt)
 {
 	if (isHost())
 	{
@@ -413,7 +413,7 @@ void DetonableSticky::_update(double dt)
 		}
 
 		{ // sync transform
-			m_syncTimer += (float)dt;
+			m_syncTimer += dt;
 			if (m_syncTimer >= m_syncInterval) {
 				m_syncTimer -= m_syncInterval;
 
@@ -443,7 +443,7 @@ void DetonableSticky::_update(double dt)
 		//float dist = travelDir.Length();
 		//travelDir.Normalize();
 		//if (dist < 5)
-		//	setPosition(getPosition() + travelDir * dist * travelSpeed * (float)dt);
+		//	setPosition(getPosition() + travelDir * dist * travelSpeed * dt);
 		//else
 		//	setPosition(m_targetPos);
 	}
@@ -467,7 +467,7 @@ void DetonableSticky::_update(double dt)
 		}
 
 		{ // update buildup
-			m_blastBuildupTimer += (float)dt;
+			m_blastBuildupTimer += dt;
 			float blastProc = m_blastBuildupTimer / m_blastBuildupDuration;
 
 			/*

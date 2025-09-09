@@ -19,12 +19,12 @@ public:
 	void igniteDynamite(std::shared_ptr<GameObject>& heldDynamite);
 
 	void _draw(const float4x4& matrix) override;
-	void _update(double dt) override;
+	void _update(float dt) override;
 
 	/* Public ExplosionTool Interface */
 	void onEquipped() override {}
 	void onUnequipped() override;
-	void updateInteraction(double dt) override;
+	void updateInteraction(float dt) override;
 	void reset() override;
 	/* ------------------------------ */
 

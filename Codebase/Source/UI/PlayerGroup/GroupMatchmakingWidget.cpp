@@ -307,7 +307,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 
 
 
-void GroupMatchmakingWidget::update(double dt)
+void GroupMatchmakingWidget::update(float dt)
 {
 	updateWidgets(dt);
 

@@ -43,7 +43,7 @@ void Notification::refreshUI()
 	m_text->refreshUI();
 }
 
-void Notification::updateTimeVisiable(double dt)
+void Notification::updateTimeVisiable(float dt)
 {
 	if (m_fade)
 	{
@@ -189,7 +189,7 @@ bool Notification::isFinished() const
 
 
 // Need to be put in update to work
-void Notification::update(double dt)
+void Notification::update(float dt)
 {
 	updateTimeVisiable(dt);
 	refreshUI();

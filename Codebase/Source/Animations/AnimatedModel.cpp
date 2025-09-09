@@ -138,7 +138,7 @@ void AnimatedModel::checkWeights()
 	}
 }
 
-void AnimatedModel::update(double dt)
+void AnimatedModel::update(float dt)
 {
 }
 

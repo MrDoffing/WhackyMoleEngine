@@ -37,7 +37,7 @@ public:
 	void setSelectedIdx(size_t idx);
 
 	// Returns true if changed selection
-	bool updateInteraction(double dt);
+	bool updateInteraction(float dt);
 
 	UIFlipSelector(UIPosition position);
 };

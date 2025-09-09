@@ -138,9 +138,11 @@
     },
     "main_menu": {
       "contributers": "Credits",
+      "more_fun_with_friends": "Mehr Spaß mit Freunden!",
       "multiplayer": "Mehrspieler",
       "options": "Optionen",
       "play": "Spielen",
+      "press_to_start": "Drücken Sie auf eine beliebige Stelle, um das Tutorial zu starten.",
       "singleplayer": "Einzelspieler",
       "title": "Mineralien-Wahnsinn"
     },
@@ -300,6 +302,7 @@
     "tutorial": {
       "objective": {
         "deposit_minerals": "Deponiere deine Mineralien in der Einzahlungsstation.",
+        "kill_bots": "Einen Gegner eliminieren",
         "mine_minerals": "Baue mit deiner Spitzhacke Mineralien ab wie ein Profi!",
         "pick_up_shards": "Sammle Splitter von zerbrochenen Mineralien auf.",
         "switch_to_bomb": "Wechsle zur Bombe mit:",
@@ -309,6 +312,7 @@
       "play_tutorial": "Spiele das Tutorial",
       "task": {
         "deposit_minerals": "Mineralien deponieren",
+        "kill_bots": "Gegner ausschalten",
         "mine_minerals": "Mineralien abbauen",
         "pick_up_shards": "Splitter aufsammeln",
         "use_grappling_hook": "Enterhaken benutzen",

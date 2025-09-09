@@ -95,7 +95,7 @@ void StickyThrower::_draw(const float4x4& matrix)
 {
 }
 
-void StickyThrower::_update(double dt)
+void StickyThrower::_update(float dt)
 {	
 	if (!SceneItem::isLinked())
 		return;
@@ -104,7 +104,7 @@ void StickyThrower::_update(double dt)
 	// Update throw timer
 	if (m_throwTimer > 0.0f)
 	{
-		m_throwTimer = max(m_throwTimer - (float)dt, 0.f);
+		m_throwTimer = max(m_throwTimer - dt, 0.f);
 	}
 
 	// Dispatch throw cooldown
@@ -122,7 +122,7 @@ void StickyThrower::onUnequipped()
 {
 }
 
-void StickyThrower::updateInteraction(double dt)
+void StickyThrower::updateInteraction(float dt)
 {
 	if (!SceneItem::isLinked())
 		return;

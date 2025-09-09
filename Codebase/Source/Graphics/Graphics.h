@@ -199,8 +199,8 @@ private: // --- PRIVATE VARIABLES ---
 
 	// Glow Resources
 	struct GlowSettings {
-		int size = 15;
-		float gaussianDeviation = 0.05f;
+		int size = 3;
+		float gaussianDeviation = 0.28f;
 		float2 padding;
 	};
 	ConstantBuffer<GlowSettings> m_cbuffer_glowIntensity;
@@ -241,7 +241,7 @@ private: // --- PRIVATE VARIABLES ---
 	int m_activeCamera = 0;
 
 	// Settings
-	bool m_vsync = false;
+	bool m_vsync = true;
 	DeferredResource m_renderingOverview = (DeferredResource)-1;
 
 	// ImGui
@@ -374,7 +374,7 @@ private: /* --- PRIVATE FUNCTIONS --- */
 	void bindBackAndDepthBuffer();
 
 	/* Update resources */
-	void updateResources(double dt);
+	void updateResources(float dt);
 
 	// --- Debugging ---
 	/* Displays imgui window for changing rendering settings */

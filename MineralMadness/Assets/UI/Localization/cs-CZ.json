@@ -138,9 +138,11 @@
     },
     "main_menu": {
       "contributers": "Autoři",
+      "more_fun_with_friends": "Více zábavy s přáteli!",
       "multiplayer": "Více hráčů",
       "options": "Nastavení",
       "play": "Hrát",
+      "press_to_start": "Stisknutím libovolného místa spustíte tutorial",
       "singleplayer": "Jeden hráč",
       "title": "Minerální šílenství"
     },
@@ -243,7 +245,7 @@
       "multiplayer_ununavailable": "Hra pro více hráčů není k dispozici.",
       "play": "Hrát",
       "steam_not_connected_title": "Pára není připojena",
-      "tutorial_prompt": "Chcete si zahrát výukový program?"
+      "tutorial_prompt": "Chcete si zahrát tutorial?"
     },
     "tools": {
       "controls": {
@@ -300,6 +302,7 @@
     "tutorial": {
       "objective": {
         "deposit_minerals": "Uložte minerály do vkladové stanice.",
+        "kill_bots": "Eliminovat soupeře",
         "mine_minerals": "Těžte minerály pomocí krumpáče.",
         "pick_up_shards": "Sbírejte střepy z rozbitých minerálů.",
         "switch_to_bomb": "Přepněte na bombu pomocí:",
@@ -309,6 +312,7 @@
       "play_tutorial": "Spustit tutoriál",
       "task": {
         "deposit_minerals": "Uložení minerálů",
+        "kill_bots": "Eliminovat soupeře",
         "mine_minerals": "Těžba minerálů",
         "pick_up_shards": "Vyzvednutí střepů",
         "use_grappling_hook": "Použití záchytného háku",

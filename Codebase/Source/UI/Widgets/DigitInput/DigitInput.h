@@ -63,7 +63,7 @@ private:
 
 public:
 	int getInput() const;
-	void updateInteraction(double dt);
+	void updateInteraction(float dt);
 
 	DigitInput(size_t digitCount, float height = 50.f);
 };

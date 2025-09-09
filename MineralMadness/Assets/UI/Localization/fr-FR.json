@@ -138,9 +138,11 @@
     },
     "main_menu": {
       "contributers": "Crédits",
+      "more_fun_with_friends": "Plus de plaisir avec les amis !",
       "multiplayer": "Multijoueur",
       "options": "Options",
       "play": "Jouer",
+      "press_to_start": "Appuyez n'importe où pour démarrer le tutoriel",
       "singleplayer": "Solo",
       "title": "La folie des minéraux"
     },
@@ -243,7 +245,7 @@
       "multiplayer_ununavailable": "Le mode multijoueur n'est pas disponible.",
       "play": "Jouer",
       "steam_not_connected_title": "La vapeur n'est pas connectée",
-      "tutorial_prompt": "Voulez-vous jouer au didacticiel ?"
+      "tutorial_prompt": "Voulez-vous jouer au tutorial ?"
     },
     "tools": {
       "controls": {
@@ -300,21 +302,23 @@
     "tutorial": {
       "objective": {
         "deposit_minerals": "Déposez vos minéraux dans la station de dépôt.",
+        "kill_bots": "Éliminer un adversaire",
         "mine_minerals": "Extraire des minerais à l'aide de la pioche.",
         "pick_up_shards": "Ramasser les éclats des minéraux brisés.",
         "switch_to_bomb": "Passer à la bombe avec :",
         "use_grappling_hook": "Utilisez votre grappin :",
         "use_scanner": "Utilisez votre scanner :"
       },
-      "play_tutorial": "Jouer le didacticiel",
+      "play_tutorial": "Jouer le tutorial",
       "task": {
         "deposit_minerals": "Déposer les minéraux",
+        "kill_bots": "Éliminer l'adversaire",
         "mine_minerals": "Extraire des minéraux",
         "pick_up_shards": "Ramasser les éclats",
         "use_grappling_hook": "Utiliser le grappin",
         "use_scanner": "Utiliser le scanner"
       },
-      "title": "Didacticiel :"
+      "title": "Tutorial :"
     }
   }
 }
