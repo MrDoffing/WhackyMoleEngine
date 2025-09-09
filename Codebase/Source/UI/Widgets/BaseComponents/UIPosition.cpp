@@ -33,7 +33,7 @@ float UIPosition::calculateWidth()
 float UIPosition::calculateHeight()
 {
 	float height = m_bottom - m_top;
-	if (height < 0)
+	if (height < 0.0f)
 	{
 		height = height * (-1.0f);
 	}

@@ -75,13 +75,12 @@ void PlayerUI::setHost(bool isHost)
 	if (isHost) {
 		hostSymbol->setVisibility(true);
 		const float offset = 15.0f;
-		AbsolutePosition hostAbsPos = hostSymbol->getAbsolutePositon();
-		D2D1_RECT_F nameRect = D2D1::RectF(nameStartRect.left + hostAbsPos.m_width + offset, nameStartRect.top, nameStartRect.right - hostAbsPos.m_width - offset, nameStartRect.bottom);
-		nameText->setUIPosition(nameRect);
+		float hostWidth = hostSymbol->getUIPosition().getWidth();
+		nameText->setUIPosition(UIPosition(nameStartRect.left + hostWidth + offset, nameStartRect.top, nameStartRect.right - hostWidth - offset, nameStartRect.bottom));
 	}
 	else {
 		hostSymbol->setVisibility(false);
-		nameText->setUIPosition(nameStartRect);
+		nameText->setUIPosition(UIPosition(nameStartRect));
 	}
 }
 

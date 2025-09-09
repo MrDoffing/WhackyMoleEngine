@@ -30,7 +30,7 @@ void TutorialUIState::updateTitleAnimation(double dt)
 
 void TutorialUIState::updateTitleZoomIn()
 {
-	double scale = sqrt(m_startTimer / m_zoomDuration);
+	float scale = sqrt(m_startTimer / m_zoomDuration);
 	m_fuse->setScale(scale);
 	m_sparkleBomb->setScale(scale);
 	m_sparkleM->setScale(scale);
@@ -53,17 +53,17 @@ TutorialUIState::TutorialUIState() : StateItem("TutorialUIState")
 
 	//float2 logoPos(screenSize / 2 + float2(0, -screenSize.y / 3.5));
 
-	m_mineralMadness = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), logoSize, HorAlign::Center, VerAlign::Center), L"MineralMadness.svg");
+	m_mineralMadness = std::make_shared<SVGLoader>(UIPosition(float2(0, 0), logoSize, HorAlign::Center, VerAlign::Center), L"MineralMadness.svg");
 	m_root->addChild(m_mineralMadness);
 	//m_mineralMadness->setIsRootParent();
 
-	m_fuse = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(44.0f, 44.0f), HorAlign::Center, VerAlign::Center), L"Fuse.svg");
+	m_fuse = std::make_shared<SVGLoader>(UIPosition(float2(0, 0), float2(44.0f, 44.0f), HorAlign::Center, VerAlign::Center), L"Fuse.svg");
 	m_fuse->setTranslation(logoSize * 0.5f * float2(0.85f, -0.70f));
-	m_sparkleBomb = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(51.0f, 51.0f) * scale * 0.5f, HorAlign::Center, VerAlign::Center), L"Sparkle.svg");
+	m_sparkleBomb = std::make_shared<SVGLoader>(UIPosition(float2(0, 0), float2(51.0f, 51.0f) * scale * 0.5f, HorAlign::Center, VerAlign::Center), L"Sparkle.svg");
 	m_sparkleBomb->setTranslation(logoSize * 0.5f * float2(0.50f, -0.70f));
-	m_sparkleM = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(51.0f, 51.0f) * scale * 0.75f, HorAlign::Center, VerAlign::Center), L"Sparkle.svg");
+	m_sparkleM = std::make_shared<SVGLoader>(UIPosition(float2(0, 0), float2(51.0f, 51.0f) * scale * 0.75f, HorAlign::Center, VerAlign::Center), L"Sparkle.svg");
 	m_sparkleM->setTranslation(logoSize * 0.5f * float2(0.25f, 0.92f));
-	m_sparkleE = std::make_shared<SVGLoader>(GridPosition(float2(0, 0), float2(51.0f, 51.0f) * scale * 0.65f, HorAlign::Center, VerAlign::Center), L"Sparkle.svg");
+	m_sparkleE = std::make_shared<SVGLoader>(UIPosition(float2(0, 0), float2(51.0f, 51.0f) * scale * 0.65f, HorAlign::Center, VerAlign::Center), L"Sparkle.svg");
 	m_sparkleE->setTranslation(logoSize * 0.5f * float2(-0.925f, -0.84f));
 
 	m_mineralMadness->addChild(m_fuse);
@@ -74,7 +74,7 @@ TutorialUIState::TutorialUIState() : StateItem("TutorialUIState")
 	float2 logoPos = float2(0.0f - logoPadding * 0.5f, -(logoSize.y * 0.5f) - logoPadding);
 	m_mineralMadness->setTranslation(logoPos);
 
-	m_startText = std::make_shared<Text>(GridPosition(float2(0, 0), float2(500.f, 100.f), HorAlign::Center, VerAlign::Center),
+	m_startText = std::make_shared<Text>(UIPosition(float2(0, 0), float2(500.f, 100.f), HorAlign::Center, VerAlign::Center),
 		UITextFormats::CreateFormat(UIFonts::GameUI::General, 30.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 		Localization::getInstance().getWString(L"ui.main_menu.press_to_start")
 	);

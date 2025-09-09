@@ -2,7 +2,7 @@
 #include "GroupMatchmakingWidget.h"
 #include "Localization.h"
 
-void GroupMatchmakingWidget::updateWidgets(double dt)
+void GroupMatchmakingWidget::updateWidgets(float dt)
 {
 	m_createGroup->updateInteraction(dt);
 	if (m_createGroup->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
