@@ -35,7 +35,7 @@ public:
 	};
 	void setState(PlayerUI::State state);
 	void setColor(ShapeLib::Mineral::ColorType colorType);
-	void setHost(bool isHost);
+	void setHostIcon(bool isHost);
 	PlayerUI(GridPosition position = GridPosition());
 };
 
