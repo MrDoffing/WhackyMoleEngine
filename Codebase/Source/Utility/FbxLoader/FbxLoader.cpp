@@ -264,8 +264,8 @@ void FbxLoader::getBones(FbxNode* node, Bone* parentBone, AnimatedModel& model)
 
 void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* scene)
 {
-	if (!node) //If no more children return
-	{
+	//If no more children return
+	if (!node) {
 		return;
 	}
 
@@ -391,6 +391,12 @@ void FbxLoader::getAnimationData(FbxNode* node, AnimatedModel* model, FbxScene* 
 	//Recursion keep searching the children
 	for (int i = 0; i < node->GetChildCount(); i++)
 	{
+		if(node) {
+			std::cout << "Parent: " << node->GetName() << std::endl;
+			if (node->GetChild(i)) {
+				std::cout << "Child: " << node->GetChild(i)->GetName() << std::endl;
+			}
+		}
 		getAnimationData(node->GetChild(i), model, scene);
 	}
 }

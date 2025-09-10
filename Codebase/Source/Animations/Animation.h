@@ -3,7 +3,7 @@
 struct Keyframe
 {
 	float timestamp = 0;
-	float4x4 transforms[42]; //Hardcoded, need to fix 
+	float4x4 transforms[100]; //Hardcoded, need to fix 
 };
 
 class Animation

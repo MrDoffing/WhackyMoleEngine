@@ -4,8 +4,8 @@
 #include "Animation.h"
 #include "PipelineState.h"
 
-#define MAX_BONE_COUNT 4
-#define MAX_BONE_MATRICES 64
+#define MAX_BONE_COUNT 10
+#define MAX_BONE_MATRICES 100
 
 class AnimatedModel : public Mesh
 {
