@@ -75,6 +75,7 @@ int AnimatedModel::getAnimationCount() const
 
 void AnimatedModel::addAnimation(const std::vector<Keyframe>& keyframes, float length, std::string name)
 {
+	std::cout << "Animation Name: " << name << std::endl;
 	int id = (int)m_animations.size();
 	m_animations.push_back(Animation(id, name, keyframes, length));
 }
