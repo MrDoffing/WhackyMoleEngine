@@ -255,7 +255,7 @@ void PlayerClient::onInitilization()
 void PlayerClient::updatePowerups(float dt)
 {
 	// Activate stored powerup
-	if (Controls::controlPressed(Controls::ControlFunction::ACTIVATE_POWER_UP) && m_powerupQueue.size() > 0)
+	if (Controls::controlPressed(Controls::ControlFunction::ACTIVATE_POWER_UP) && m_powerupQueue.size() > 0 && isAlive())
 	{
 		PowerupType type = m_powerupQueue.front();
 		m_powerupQueue.erase(m_powerupQueue.begin());
