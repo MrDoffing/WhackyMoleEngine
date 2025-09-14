@@ -742,9 +742,11 @@ void PlayerClient::_update(float dt)
 		thirdPersonCam.setPosition(worldThirdPersonCamPos);
 		thirdPersonCam.lookAt(camera.getPosition() + camera.getForward() * thirdPersonCamLookAtDist);
 
+#if DEV_MODE
 		if (IO::keyPressed(DirectX::Keyboard::K)) {
 			Graphics::getInstance()->setActiveCameraIndex(Graphics::getInstance()->getActiveCameraIndex() == CameraMode::firstPerson ? CameraMode::thirdPerson : CameraMode::firstPerson);
 		}
+#endif
 
 		if (Graphics::getInstance()->getActiveCameraIndex() == CameraMode::thirdPerson)
 			updateVisibility(rayDist);
