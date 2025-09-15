@@ -87,7 +87,7 @@ void EnemyPlayer::onEvent(const Event* e)
 
 
 EnemyPlayer::EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health, bool isTeammate) :
-	PlayerObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Kinematic)	
+	PlayerObject(Identifier::GetClassID<EnemyPlayer>(), PhysicsType::Kinematic)
 {
 	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
 	physx::PxFilterData queryFilterData(FilterGroups::ALL, FilterGroups::GROUP0, 0, 0);
@@ -129,7 +129,7 @@ EnemyPlayer::EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 po
 	m_hitSound.setSound("moleHit");
 	m_deathSound.setSound("death");
 
-	
+
 }
 
 EnemyPlayer::~EnemyPlayer()
@@ -240,7 +240,7 @@ void EnemyPlayer::drawTools()
 	{
 		ErrorLogger::logError("Enemy player state not found");
 	}
-	
+
 	const auto& loadout = playerState->get()->getData().loadoutInfo;
 	if (m_activeTool == ActiveWeaponTool::MeleeTool)
 		ToolVisual::drawStatic(loadout.m_meleeToolType, m_animated_character, playerState->get()->getData().teamColor);
@@ -263,7 +263,10 @@ void EnemyPlayer::onStateMachineTransition(StateMachineModeId from, StateMachine
 {
 	const StateMachine_PlayerAnimationData& nextMode = StateMachine::getModeData(to);
 	// Set animation
-	m_animated_character.setNextAnimation(nextMode.m_animationType, nextMode.m_animationSpeed);
+	if (event == StateMachine_Player_Event::Finished)
+		m_animated_character.setAnimation(nextMode.m_animationType, nextMode.m_animationSpeed);
+	else
+		m_animated_character.setNextAnimation(nextMode.m_animationType, nextMode.m_animationSpeed);
 }
 
 void EnemyPlayer::_draw(const float4x4& matrix)
@@ -282,7 +285,7 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 			m_grapplingHook.draw();
 		m_meshMineralBag.draw(m_animated_character.getMatrix());
 
-		drawTools();		
+		drawTools();
 	}
 	else
 	{
@@ -349,18 +352,14 @@ void EnemyPlayer::_update(float dt)
 	lookTo(Normalize(viewForward * float3(1, 0, 1))); // look to horizontal forward
 
 	m_animated_character.setPosition(this->getPosition());
-	float3 euler = VectorToEulerAngles(viewForward);
-	float limitXRotation = 0.30f;
-	euler.x = Clamp(euler.x, limitXRotation * -DirectX::XM_PI / 2, limitXRotation * DirectX::XM_PI / 2);
-
-	if (lastY != euler.x && abs(euler.x) > 0)
-	{
-
-		float4x4 mat = DirectX::SimpleMath::Matrix::CreateFromAxisAngle(float3(1.0f, 0.0f, 0.0f), -euler.x);
-		m_animated_character.moveBone(1, mat);
+	float3 headEuler = VectorToEulerAngles(viewForward);
+	{ // set head rotation
+		float limitXRotation = 0.30f;
+		headEuler.x = Clamp(headEuler.x, limitXRotation * -DirectX::XM_PI / 2, limitXRotation * DirectX::XM_PI / 2);
+		float4x4 headMat = DirectX::SimpleMath::Matrix::CreateFromAxisAngle(float3(1.0f, 0.0f, 0.0f), -headEuler.x);
+		m_animated_character.moveBone(1, headMat);
 	}
-	lastY = euler.x;
-	m_animated_character.setYawPitchRoll(euler.y, 0, euler.z);
+	m_animated_character.setYawPitchRoll(headEuler.y, 0, headEuler.z);
 	m_animated_character.setScale(m_scale);
 
 	// Headlamp

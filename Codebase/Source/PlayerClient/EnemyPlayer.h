@@ -21,7 +21,6 @@ class EnemyPlayer : public PlayerObject, PlayerAnimationStateMachine, EventListe
 	using ActiveWeaponTool = NetShared::ActiveWeaponTool;
 private:
 	DrawableAnimation m_animated_character;
-	float lastY = 0.f;
 	ActiveWeaponTool m_activeTool;
 	//DrawableMesh m_mesh_character;
 	float3 m_dir; //Dont think we need this here

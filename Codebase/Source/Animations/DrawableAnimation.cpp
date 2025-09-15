@@ -218,11 +218,10 @@ void DrawableAnimation::update(float dt)
 			int blendIndex = m_blendAnimation->getKeyframeIndex(m_blendAnimationTime);
 			Keyframe currentBlendFrame;
 			if (m_blendAnimation->getInterpolatedKeyframe(m_blendAnimationTime, currentBlendFrame)) {
-				Keyframe* currentBlendFrame = &m_blendAnimation->getKeyframes()[blendIndex];
 				m_blendKeyframeIndex = blendIndex;
 
 				float weight = m_blendAnimationTime / m_blendMaxTime;
-				blendAnimation(currentFrame, *currentBlendFrame, weight, m_result);
+				blendAnimation(currentFrame, currentBlendFrame, weight, m_result);
 
 				if (m_blendAnimationTime >= m_blendMaxTime)
 				{

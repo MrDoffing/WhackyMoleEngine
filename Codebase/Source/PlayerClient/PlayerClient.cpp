@@ -386,7 +386,7 @@ void PlayerClient::updateWeaponSwitching(float dt)
 	// Toggle button (Controller, Keyboard and Mouse)
 	if (Controls::controlPressed(Controls::INTERACT))
 		m_activeWeaponTool = xtd::incrementEnum(m_activeWeaponTool, 1); // cycle weapon
-	
+
 	// Scroll wheel
 	if (IO::scrollWheelDelta() != 0 && m_scrollWeaponSwitchCooldown <= 0.0)
 	{
@@ -754,6 +754,15 @@ void PlayerClient::_update(float dt)
 		{
 			const float3 camEuler = VectorToEulerAngles(camera.getForward());
 			m_animated_character.setYawPitchRoll(camEuler.y, 0.f, camEuler.z);
+
+			{ // head anim
+				float3 headEuler = camEuler;
+				float limitXRotation = 0.30f;
+				headEuler.x = Clamp(headEuler.x, limitXRotation * -DirectX::XM_PI / 2, limitXRotation * DirectX::XM_PI / 2);
+
+				const float4x4 headMat = DirectX::SimpleMath::Matrix::CreateFromAxisAngle(float3(1.0f, 0.0f, 0.0f), -headEuler.x);
+				m_animated_character.moveBone(1, headMat);
+			}
 		}
 		m_animated_character.update(dt);
 		m_animated_character.setLooping(false);
@@ -922,7 +931,10 @@ void PlayerClient::onStateMachineTransition(StateMachineModeId from, StateMachin
 {
 	const StateMachine_PlayerAnimationData& nextMode = StateMachine::getModeData(to);
 	// Set animation
-	m_animated_character.setNextAnimation(nextMode.m_animationType, nextMode.m_animationSpeed);
+	if (event == StateMachine_Player_Event::Finished)
+		m_animated_character.setAnimation(nextMode.m_animationType, nextMode.m_animationSpeed);
+	else
+		m_animated_character.setNextAnimation(nextMode.m_animationType, nextMode.m_animationSpeed);
 	// Sync animation
 	getPlayerState()->syncAnimation(event);
 
