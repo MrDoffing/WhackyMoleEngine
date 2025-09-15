@@ -179,10 +179,16 @@ void EnemyPlayer::onPlayerStateMessage(PlayerStateMessage messageType, DataStrea
 		setTargetRotation(data.rotation);
 		startGrapple(data.grappleData.startGrapple, data.grappleData.grapplePos, data.grappleData.grappleDir);
 		stopGrapple(data.grappleData.stopGrapple);
-		setAnimation(data.animation);
-		setDig(data.animation.type == NetShared::AnimationEvent::Dig);
+		//setDig(data.animation.type == NetShared::AnimationEvent::Dig);
 		m_activeTool = data.activeTool;
 		// TODO: update active weapon
+		break;
+	}
+	case PlayerStateMessage::UpdateAnimation: {
+		UINT64 animationEventId; // StateMachine_Player_Event::Enum
+		message >> animationEventId;
+		StateMachine_Player_Event::Enum animationEvent = (StateMachine_Player_Event::Enum)animationEventId;
+		StateMachine::triggerEvent(animationEvent);
 		break;
 	}
 	}
@@ -224,29 +230,6 @@ void EnemyPlayer::setTeammate(bool state)
 	m_animated_character.getOutline()->setFilledState(false);
 }
 
-void EnemyPlayer::setAnimation(NetShared::AnimationEvent animation)
-{
-	const int currentId = m_animated_character.getCurrentAnimationId();
-	const int mixId = m_animated_character.getMixAnimationId();
-	const int id = netAnimEnumToId.at(animation.type); // Translate the network enum index to the index in the animations vector in the animated model  
-	if (id == -2)
-	{
-		m_animated_character.setAnimation(4, animation.animationSpeed);
-		return;
-	}
-	else if (currentId != id && id != -1 && currentId != 14 && currentId != 8
-		|| (currentId == 14 && id == 14) || (id == 9 && mixId != 9)
-		)
-	{
-		m_animated_character.setNextAnimation(id, animation.animationSpeed);
-	}
-
-	if (currentId == NetShared::AnimationEvent::AnimationType::Sprint && id == NetShared::AnimationEvent::AnimationType::Sprint)
-	{
-		m_animated_character.setNextAnimation(id, animation.animationSpeed);
-	}
-}
-
 void EnemyPlayer::drawTools()
 {
 	Scene* scene = SceneItem::getScene();
@@ -274,6 +257,13 @@ void EnemyPlayer::drawTools()
 
 
 	ToolVisual::drawStatic(loadout.m_movementToolType, m_animated_character, playerState->get()->getData().teamColor);
+}
+
+void EnemyPlayer::onStateMachineTransition(StateMachineModeId from, StateMachineModeId to, StateMachineEvent event)
+{
+	const StateMachine_PlayerAnimationData& nextMode = StateMachine::getModeData(to);
+	// Set animation
+	m_animated_character.setNextAnimation(nextMode.m_animationType, nextMode.m_animationSpeed);
 }
 
 void EnemyPlayer::_draw(const float4x4& matrix)
@@ -346,6 +336,7 @@ void EnemyPlayer::initialize(Scene* sc)
 
 void EnemyPlayer::_update(float dt)
 {
+	PlayerAnimationStateMachine::updatePlayerAnimationStateMachine(m_animated_character.isOngoing());
 	m_animated_character.update(dt);
 
 	// interpolate to target position
@@ -526,13 +517,6 @@ void EnemyPlayer::onHealthChanged(float previousHealth)
 		m_takeDamageSound.play();
 		m_hitSound.setPosition(getPosition());
 		m_hitSound.play();
-
-		//Take damage animation // m_currentAnimation does not get set in playerClient
-		NetShared::AnimationEvent animation;
-		animation.playerId = getClientId();
-		animation.type = NetShared::AnimationEvent::AnimationType::TakeDamage;
-		animation.animationSpeed = 1.0f;
-		setAnimation(animation);
 
 		//Create damage particles
 		std::shared_ptr<ParticleSystem> damageParticles = getScene()->createGameObject<ParticleSystem>();

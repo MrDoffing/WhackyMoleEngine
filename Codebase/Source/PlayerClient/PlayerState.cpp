@@ -441,6 +441,16 @@ void PlayerState::updateEnemy(const UpdateEnemyData& data)
 	msg.send();
 }
 
+void PlayerState::syncAnimation(UINT64 animationEventId)
+{
+	if (assertHost())
+		return;
+
+	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::UpdateAnimation, NetworkMessageDestination::Clients, false);
+	msg << animationEventId;
+	msg.send();
+}
+
 void PlayerState::onHealthChanged(float previousHealth)
 {
 	if (m_playerObject)
