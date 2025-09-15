@@ -244,7 +244,6 @@ MarchingCubeHandler::MarchingCubeHandler() :
 	m_surfaceValue = 129.f;
 	m_destroyValue = 0.f;
 
-	setupVoronoiColoring();
 	m_sound_scanning.setSound("scanning");
 
 	attach<MossQualityChangedEvent>();
@@ -329,21 +328,6 @@ void MarchingCubeHandler::_update(float dt)
 	//		updateVoronoiColoring();
 	//}
 	//ImGui::End();
-
-	//initTerrainColorData();
-	// Scanner imgui properties
-	/*if (ImGui::Begin("Scanner Properties")) {
-		ImGui::PushItemWidth(100);
-		ImGui::InputFloat("Time", &m_scannerAnimationLength);
-		ImGui::InputFloat("Animation Power", &m_scannerAnimationPower);
-		ImGui::InputFloat("Forward Falloff Distance", &m_scannerForwardFalloffDistance);
-		ImGui::InputFloat("Range", &m_scannerMaxDistance);
-		ImGui::SliderFloat("Transparency Falloff Threshold", &m_scannerTransparencyFalloffThreshold, 0, 1);
-		ImGui::ColorEdit3("Color Front", (float*)&m_cbuffer_scannerProperties.colorFront);
-		ImGui::ColorEdit3("Color Side", (float*)&m_cbuffer_scannerProperties.colorSide);
-		ImGui::PopItemWidth();
-	}
-	ImGui::End();*/
 
 	static bool changed = true;
 
@@ -961,30 +945,30 @@ void MarchingCubeHandler::setupVoronoiColoring() {
 
 	std::vector<VoronoiPoint> perlinPoints;
 	perlinPoints.resize(m_voronoiColoringParams.nrOfPalettePoints);
+	const int randOffset = rand();
 	for (size_t i = 0; i < perlinPoints.size(); i++)
 	{
 		perlinPoints[i].pos = float3(RandomFloat(), RandomFloat(), RandomFloat());
 		int colCount = (int)Mineral::s_mineralColors.size() / 3; // Note: list contains 3 similar color variation for each unique color. Only pick the unique colors and not their slight variations.
-		int colIdx = (i % colCount) * 3;
-		float3 color = Mineral::s_mineralColors[colIdx];
-		perlinPoints[i].color = color;
+		int colIdx = ((randOffset + i) % colCount) * 3;
+		perlinPoints[i].color = Mineral::s_mineralColors[colIdx];
 	}
 
 	m_voronoiPoints.resize(m_voronoiColoringParams.nrOfVoronoiPoints);
-	for (size_t i = 0; i < m_voronoiPoints.size(); i++)
+	for (auto& voronoiPoint : m_voronoiPoints)
 	{
-		m_voronoiPoints[i].pos = float3(RandomFloat(), RandomFloat(), RandomFloat());
+		voronoiPoint.pos = float3(RandomFloat(), RandomFloat(), RandomFloat());
 		float3 color;
 		float factorSum = 0.f;
-		for (size_t ip = 0; ip < perlinPoints.size(); ip++)
+		for (const auto& perlinPoint : perlinPoints)
 		{
-			float dist = (m_voronoiPoints[i].pos - perlinPoints[ip].pos).Length();
+			float dist = (voronoiPoint.pos - perlinPoint.pos).Length();
 			float factor = pow(m_voronoiColoringParams.paletteBlurExponent, -dist);
 			factorSum += factor;
-			color += factor * perlinPoints[ip].color;
+			color += factor * perlinPoint.color;
 		}
 		color /= factorSum;
-		m_voronoiPoints[i].color = color;
+		voronoiPoint.color = color;
 	}
 }
 
@@ -1411,7 +1395,14 @@ void MarchingCubeHandler::generateData_fill()
 void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int seed)
 {
 	Profiler::start("GenerateData_testCave");
+	srand(seed);
+	// "warm up" the rand a bit so that the first calls are not always the same
+	for (int i = 0; i < 10000; i++)
+	{
+		rand();
+	}
 	generateData_fill();
+	setupVoronoiColoring();
 	L_System ls;
 	CaveCarver cc;
 	std::string str;
@@ -1434,7 +1425,6 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 
 
 	// initiate cave L-system
-	srand(seed);
 	m_latestSeed = seed;
 	ls.createBasicRuleSet();
 
