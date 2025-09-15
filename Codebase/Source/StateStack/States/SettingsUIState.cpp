@@ -389,8 +389,8 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	float currentMouseSensitivity = IO::get()->getMouseSensitivity() * 100.0f;
 	float currentControllerSensitivity = GP::getInstance()->getControllerSensitivity() * 100.0f;
 	float currentVibrationIntensity = GP::getInstance()->getVibrationIntensity() * 100.0f;
-	m_mouseSensitivitySlider = std::make_unique<Slider>(GridPosition(GRID_X::X19, GRID_Y::Y8, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, Localization::getWString(L"ui.settings.mouse_sensitivity"), 50.0f, 150.0f, currentMouseSensitivity, 220.0f);
-	m_controllerSensitivitySlider = std::make_unique<Slider>(GridPosition(GRID_X::X19, GRID_Y::Y10, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, Localization::getWString(L"ui.settings.controller_sensitivity"), 50.0f, 150.0f, currentControllerSensitivity, 220.0f);
+	m_mouseSensitivitySlider = std::make_unique<Slider>(GridPosition(GRID_X::X19, GRID_Y::Y8, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, Localization::getWString(L"ui.settings.mouse_sensitivity"), 20.0f, 200.0f, currentMouseSensitivity, 220.0f);
+	m_controllerSensitivitySlider = std::make_unique<Slider>(GridPosition(GRID_X::X19, GRID_Y::Y10, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, Localization::getWString(L"ui.settings.controller_sensitivity"), 20.0f, 200.0f, currentControllerSensitivity, 220.0f);
 	m_vibrationSlider = std::make_unique<Slider>(GridPosition(GRID_X::X19, GRID_Y::Y12, 150.0f, 15.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, sliderBodyFormat, Localization::getWString(L"ui.settings.vibration"), 0.0f, 100.0f, currentVibrationIntensity, 220.0f);
 	m_mapButton = std::make_unique<Button>(GridPosition(GRID_X::X19, GRID_Y::Y15, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), mapButtonFormat, Localization::getWString(L"ui.settings.customize_controls"), 10.0f);
 
