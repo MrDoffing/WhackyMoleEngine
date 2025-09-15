@@ -5,7 +5,7 @@
 #include "PipelineState.h"
 
 #define MAX_BONE_COUNT 4
-#define MAX_BONE_MATRICES 99 //Should be nrOfBones instead, the mole has 87 bones atm and is our largest object.
+#define MAX_BONE_MATRICES 99 //Should be nrOfBones instead, the mole has 99 bones atm and is our largest object.
 
 class AnimatedModel : public Mesh
 {
