@@ -115,29 +115,30 @@ void DrawableAnimation::update(float dt)
 			}
 		}
 
+		using AnimationType = NetShared::AnimationEvent::AnimationType;
 		if (m_playerSpecificImplementation) {
 			if (m_currentAnimationTime >= keyframes.back().timestamp)
 			{
-				if (m_currentAnimation->getId() == 9
-					|| m_currentAnimation->getId() == 14
-					|| m_currentAnimation->getId() == 5
-					|| m_currentAnimation->getId() == 12
-					|| m_currentAnimation->getId() == 7
+				if (m_currentAnimation->getId() == AnimationType::Dig
+					|| m_currentAnimation->getId() == AnimationType::TakeDamage
+					|| m_currentAnimation->getId() == AnimationType::IdleNoseScratch
+					|| m_currentAnimation->getId() == AnimationType::Pose
+					|| m_currentAnimation->getId() == AnimationType::Landing
 					)// When take damage animation is done, change to idle 
 				{
-					setNextAnimation(4, 1.f);
+					setNextAnimation(AnimationType::Idle, 1.f);
 				}
-				else if (m_currentAnimation->getId() == 1) //Dead animation, freeze animation on last frame
+				else if (m_currentAnimation->getId() == AnimationType::Idle) //Dead animation, freeze animation on last frame
 				{
 					m_currentAnimationTime -= dt * m_animationSpeed;
-					Animation* anim = m_meshAnimation.get().getAnimation(NetShared::AnimationEvent::AnimationType::Die);
+					Animation* anim = m_meshAnimation.get().getAnimation(AnimationType::Die);
 					m_currentKeyframeIndex = (int)anim->getKeyframes().size() - 1;
 					//m_currentKeyframeIndex--;
 
 				}
-				else if (m_currentAnimation->getId() == 8)// start jumping 
+				else if (m_currentAnimation->getId() == AnimationType::JumpStart)// start jumping 
 				{
-					setNextAnimation(2, 1.f); // Falling
+					setNextAnimation(AnimationType::Falling, 1.f); // Falling
 				}
 				else //Any other animation, loop
 				{
@@ -146,9 +147,9 @@ void DrawableAnimation::update(float dt)
 				}
 			}
 
-			if (m_currentAnimation->getId() < 0 || m_currentAnimation->getId() > 16 || m_currentKeyframeIndex < 0)
+			if (m_currentAnimation->getId() < 0 || 18 < m_currentAnimation->getId() || m_currentKeyframeIndex < 0)
 			{
-				setAnimation(NetShared::AnimationEvent::AnimationType::Idle, 1.0f);
+				setAnimation(AnimationType::Idle, 1.0f);
 				ErrorLogger::log("Error: Non valid animation");
 			}
 		}
@@ -251,7 +252,8 @@ void DrawableAnimation::update(float dt)
 			{
 				m_mixAnimationTime += dt * m_mixSpeed; //Update the mix animations time
 				std::vector<Keyframe>& mixKeyframes = m_mixAnimation->getKeyframes(); // get the keyframes of the mix animation
-				if (m_mixAnimationTime >= mixKeyframes[20].timestamp) //Check if the mix animation has ended
+				const int mixFrameCount = (int)mixKeyframes.size() - 1;
+				if (m_mixAnimationTime >= mixKeyframes[mixFrameCount].timestamp) //Check if the mix animation has ended
 				{
 					switch (m_rightArmMode)
 					{
@@ -262,13 +264,13 @@ void DrawableAnimation::update(float dt)
 						m_mixKeyframeIndex = 0;
 					} break;
 					case Looping: {
-						if (m_mixAnimationTime > mixKeyframes[20].timestamp)
-							m_mixAnimationTime -= mixKeyframes[20].timestamp;
+						if (m_mixAnimationTime > mixKeyframes[mixFrameCount].timestamp)
+							m_mixAnimationTime -= mixKeyframes[mixFrameCount].timestamp;
 						else if (m_mixAnimationTime < mixKeyframes.front().timestamp)
-							m_mixAnimationTime += mixKeyframes[20].timestamp;
+							m_mixAnimationTime += mixKeyframes[mixFrameCount].timestamp;
 					} break;
 					case Freeze: {
-						m_mixAnimationTime = Clamp(m_mixAnimationTime, 0.f, mixKeyframes[20].timestamp);
+						m_mixAnimationTime = Clamp(m_mixAnimationTime, 0.f, mixKeyframes[mixFrameCount].timestamp);
 					} break;
 					}
 				}
@@ -288,7 +290,7 @@ void DrawableAnimation::update(float dt)
 						}
 					}
 					m_mixKeyframeIndex = mixIndex;
-					std::vector<int> childIndexes = { /*12,13,14,15,16*/ 23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38 };
+					std::vector<int> childIndexes = { /*12,13,14,15,16*/ 23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38 }; // Hardcoded indexes of the right arm bones. TODO: Change with new model
 					for (int i : childIndexes)
 					{
 						m_result.transforms[i] = boneKeyframe->transforms[i];
@@ -677,7 +679,7 @@ void DrawableAnimation::setAnimationOnBone(int boneIndex, int animationIndex)
 		return;
 
 	Animation* boneAnimation = m_meshAnimation.get().getAnimation(animationIndex);
-	std::vector <Keyframe> boneKeyframes = boneAnimation->getKeyframes();
+	const std::vector <Keyframe>& boneKeyframes = boneAnimation->getKeyframes();
 
 	Bone* currentBone = getBone(m_meshAnimation.get().getRootBone(), boneIndex);
 	std::vector<int> childIndexes;
