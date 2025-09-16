@@ -47,6 +47,9 @@ void BotPlayer::onStateMachineTransition(StateMachineModeId from, StateMachineMo
 	const StateMachine_PlayerAnimationData& nextMode = StateMachine::getModeData(to);
 	// Set animation
 	m_animated_character.setNextAnimation(nextMode.m_animationType, nextMode.m_animationSpeed);
+
+	// Sync animation
+	m_playerState->syncAnimation(event);
 }
 
 void BotPlayer::_draw(const float4x4& matrix)
