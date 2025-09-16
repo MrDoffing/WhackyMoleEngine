@@ -42,6 +42,13 @@ void BotPlayer::evaluateOption(const GoalOption& option, std::list<GoalOption>& 
 	}
 }
 
+void BotPlayer::onStateMachineTransition(StateMachineModeId from, StateMachineModeId to, StateMachineEvent event)
+{
+	const StateMachine_PlayerAnimationData& nextMode = StateMachine::getModeData(to);
+	// Set animation
+	m_animated_character.setNextAnimation(nextMode.m_animationType, nextMode.m_animationSpeed);
+}
+
 void BotPlayer::_draw(const float4x4& matrix)
 {
 	ToolVisual::drawStatic(MeleeToolType::Pickaxe, m_animated_character, m_playerState->getData().teamColor);
@@ -876,8 +883,7 @@ bool BotPlayer::mayUseBomb() const
 void BotPlayer::usePickaxe()
 {
 	m_pickaxeTimer = m_pickaxeInterval;
-	setAnimation(NetShared::AnimationEvent::AnimationType::Dig, false, 3.2f);
-	m_waitForAnimation = true;
+	//setAnimation(NetShared::AnimationEvent::AnimationType::Dig, false, 3.2f);
 }
 
 void BotPlayer::cookBomb()
@@ -952,38 +958,7 @@ void BotPlayer::jump()
 	setVelocity(velocity);
 	m_movementState = MovementState::Air;
 
-	setAnimation(NetShared::AnimationEvent::AnimationType::Jump, false);
-	m_waitForAnimation = true;
-}
-
-void BotPlayer::setAnimation(NetShared::AnimationEvent::AnimationType anim, bool looping, float speed)
-{
-	if (m_waitForAnimation)
-		return;
-	if (m_animation != anim) {
-		m_animation = anim;
-		m_animated_character.setNextAnimation((int)anim, speed);
-
-		m_syncAnimation.animationSpeed = speed;
-		m_syncAnimation.type = anim;
-		m_syncAnimation.playerId = m_clientId;
-	}
-	m_animated_character.setAnimationSpeed(speed);
-	m_animated_character.setLooping(looping);
-}
-
-void BotPlayer::forceAnimation(NetShared::AnimationEvent::AnimationType anim, bool looping, float speed)
-{
-	if (m_animation != anim) {
-		m_animation = anim;
-		m_animated_character.setNextAnimation((int)anim, speed);
-
-		m_syncAnimation.animationSpeed = speed;
-		m_syncAnimation.type = anim;
-		m_syncAnimation.playerId = m_clientId;
-	}
-	m_animated_character.setAnimationSpeed(speed);
-	m_animated_character.setLooping(looping);
+	StateMachine::triggerEvent(StateMachine_Player_Event::OnJump);
 }
 
 void BotPlayer::onShapeHit(const physx::PxControllerShapeHit& hit)
@@ -1033,6 +1008,7 @@ void BotPlayer::move(float3 dir, float dt, physx::PxControllerFilters filter)
 
 	if (collidedWithGround && m_knockbackFrictionTimer <= 0.0f)
 	{
+		StateMachine::triggerEvent(StateMachine_Player_Event::OnLanding); // spam to not get stuck in falling animation
 		m_timeInAir = 0.f;
 		if (flatGround) {
 			m_movementState = MovementState::Ground;
@@ -1378,24 +1354,22 @@ void BotPlayer::_update(float dt)
 			Transformation::lookTo(interpolatedDir);
 		}
 
-		// handle animation
-		if (m_waitForAnimation && !m_animated_character.isOngoing())
-			m_waitForAnimation = false; // done with animation
-		if (!m_waitForAnimation) {
+		{ // handle animation
+			PlayerAnimationStateMachine::updatePlayerAnimationStateMachine(m_animated_character.isOngoing());
 			bool isMoving = (getVelocity().Length() > 0);
 			bool isPathfinding = (m_pathfinding_index != -1);
 			bool isFalling = (m_movementState == MovementState::Air && m_timeInAir > 0.2f);
 			if (isFalling) {
-				setAnimation(NetShared::AnimationEvent::AnimationType::Falling, true);
+				StateMachine::triggerEvent(StateMachine_Player_Event::OnFalling);
 			}
 			else if (m_state == BotState::Idle && m_timeInState > 1.f) {
-				setAnimation(NetShared::AnimationEvent::AnimationType::Dance, true);
+				StateMachine::triggerEvent(StateMachine_Player_Event::OnEmote0); // dance emote
 			}
 			else if (isPathfinding) {
-				setAnimation(NetShared::AnimationEvent::AnimationType::Sprint, true);
+				StateMachine::triggerEvent(StateMachine_Player_Event::AnyMovement);
 			}
 			else if (!isMoving) {
-				setAnimation(NetShared::AnimationEvent::AnimationType::Idle, true);
+				StateMachine::triggerEvent(StateMachine_Player_Event::NoMovement);
 			}
 		}
 
@@ -1602,8 +1576,7 @@ void BotPlayer::onHealthChanged(float previousHealth)
 			m_takeDamageSound.play();
 			m_hitSound.setPosition(getPosition());
 			m_hitSound.play();
-			setAnimation(NetShared::AnimationEvent::AnimationType::TakeDamage, false);
-			m_waitForAnimation = true;
+			StateMachine::triggerEvent(StateMachine_Player_Event::OnDamage);
 
 			triggerFlightOrFight();
 		}
@@ -1630,8 +1603,7 @@ void BotPlayer::onDeath()
 	m_deathSound.setPosition(getBodyPosition());
 	m_deathSound.play();
 	// play animation
-	forceAnimation(NetShared::AnimationEvent::AnimationType::Die, false);
-	m_waitForAnimation = true;
+	StateMachine::triggerEvent(StateMachine_Player_Event::OnDeath);
 
 	// Spawn shards
 	const size_t shardsOnDeath = 5;
@@ -1659,6 +1631,8 @@ void BotPlayer::onRespawn(float3 position)
 	physicsActive(true);
 
 	setPosition(position);
+
+	StateMachine::triggerEvent(StateMachine_Player_Event::OnRespawn);
 }
 
 void BotPlayer::onKnockback(float3 knockback)

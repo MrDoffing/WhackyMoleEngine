@@ -574,7 +574,7 @@ void PlayerClient::_update(float dt)
 		{
 			float3 velocity = getVelocity();
 			if (isOnGroundContinuous()) {
-				bool anyMovement = (abs(velocity.x) >= 0.05 || abs(velocity.z) >= 0.05);
+				bool anyMovement = (abs(velocity.x) >= 0.05f || abs(velocity.z) >= 0.05f);
 				StateMachine::triggerEvent(anyMovement ? StateMachine_Player_Event::AnyMovement : StateMachine_Player_Event::NoMovement);
 			}
 		}
@@ -690,7 +690,6 @@ void PlayerClient::_update(float dt)
 		data.position = getPosition() + float3(0.f, -0.15f - 0.1f, 0.f);
 		data.rotation = isAlive() ? getRotation() : m_animated_character.getRotation(); // don't sync rotating dead body.
 		data.direction = float3(0, 0, 1);
-		//data.animation = m_syncAnimation;
 		data.activeTool = m_activeWeaponTool;
 
 		// TODO: can sync grapple here?
@@ -931,10 +930,7 @@ void PlayerClient::onStateMachineTransition(StateMachineModeId from, StateMachin
 {
 	const StateMachine_PlayerAnimationData& nextMode = StateMachine::getModeData(to);
 	// Set animation
-	if (event == StateMachine_Player_Event::Finished)
-		m_animated_character.setAnimation(nextMode.m_animationType, nextMode.m_animationSpeed);
-	else
-		m_animated_character.setNextAnimation(nextMode.m_animationType, nextMode.m_animationSpeed);
+	m_animated_character.setNextAnimation(nextMode.m_animationType, nextMode.m_animationSpeed);
 	// Sync animation
 	getPlayerState()->syncAnimation(event);
 
@@ -942,7 +938,6 @@ void PlayerClient::onStateMachineTransition(StateMachineModeId from, StateMachin
 	animation.playerId = Network::getInstance()->getClientId();
 	animation.type = nextMode.m_animationType;
 	animation.animationSpeed = nextMode.m_animationSpeed;
-	m_syncAnimation = animation;
 }
 
 DirectX::BoundingBox PlayerClient::getLocalBoundingBox() const

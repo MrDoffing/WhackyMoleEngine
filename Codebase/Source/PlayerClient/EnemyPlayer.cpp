@@ -116,7 +116,6 @@ EnemyPlayer::EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 po
 	m_headlamp.setVolymetricLight(true);
 
 	m_animated_character.load("Mole.fbx");
-	m_animated_character.setPlayerSpecificImplementation(true);
 	m_animated_character.setColor(m_color);
 	setUpAnimationIds();
 	m_animated_character.renderOutline(true);
@@ -263,10 +262,7 @@ void EnemyPlayer::onStateMachineTransition(StateMachineModeId from, StateMachine
 {
 	const StateMachine_PlayerAnimationData& nextMode = StateMachine::getModeData(to);
 	// Set animation
-	if (event == StateMachine_Player_Event::Finished)
-		m_animated_character.setAnimation(nextMode.m_animationType, nextMode.m_animationSpeed);
-	else
-		m_animated_character.setNextAnimation(nextMode.m_animationType, nextMode.m_animationSpeed);
+	m_animated_character.setNextAnimation(nextMode.m_animationType, nextMode.m_animationSpeed);
 }
 
 void EnemyPlayer::_draw(const float4x4& matrix)
