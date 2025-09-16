@@ -451,6 +451,15 @@ void PlayerState::syncAnimation(UINT64 animationEventId)
 	msg.send();
 }
 
+void PlayerState::syncDigAnimation()
+{
+	if (assertHost())
+		return;
+
+	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::TriggerDigAnimation, NetworkMessageDestination::Clients, false);
+	msg.send();
+}
+
 void PlayerState::onHealthChanged(float previousHealth)
 {
 	if (m_playerObject)

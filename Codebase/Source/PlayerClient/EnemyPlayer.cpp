@@ -189,13 +189,12 @@ void EnemyPlayer::onPlayerStateMessage(PlayerStateMessage messageType, DataStrea
 		StateMachine_Player_Event::Enum animationEvent = (StateMachine_Player_Event::Enum)animationEventId;
 		StateMachine::triggerEvent(animationEvent);
 		break;
+	}	
+	case PlayerStateMessage::TriggerDigAnimation: {
+		triggerDigAnim();
+		break;
 	}
 	}
-}
-
-void EnemyPlayer::setDig(bool state)
-{
-	m_digging = state;
 }
 
 void EnemyPlayer::startGrapple(bool state, float3 pos, float3 dir)
@@ -227,6 +226,14 @@ void EnemyPlayer::setTeammate(bool state)
 	m_animated_character.getOutline()->setThickness(0.005f);
 	m_animated_character.getOutline()->hideBehindDepth(!state);
 	m_animated_character.getOutline()->setFilledState(false);
+}
+
+void EnemyPlayer::triggerDigAnim()
+{
+	m_animated_character.setRightArmMode(RightArmAnimMode::Single);
+	const NetShared::AnimationEvent::AnimationType anim = NetShared::AnimationEvent::Dig;
+	const float speed = 1.f / (25.f / 60);
+	m_animated_character.setRightArmAnimation(anim, speed);
 }
 
 void EnemyPlayer::drawTools()

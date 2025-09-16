@@ -35,7 +35,6 @@ private:
 	//Pickaxe m_pickaxe;
 	GrapplingHook m_grapplingHook;
 
-	bool m_digging = false;
 	bool m_grappling = false;
 	GrappleData m_grapplingData;
 
@@ -76,7 +75,7 @@ private:
 	void initMineralBagParticleSystem();
 
 	void setTeammate(bool state);
-	void setDig(bool state);
+	void triggerDigAnim();
 	void startGrapple(bool state, float3 pos, float3 dir);
 	void stopGrapple(bool state);
 	void lerpToPos(float3 pos);

@@ -886,7 +886,7 @@ bool BotPlayer::mayUseBomb() const
 void BotPlayer::usePickaxe()
 {
 	m_pickaxeTimer = m_pickaxeInterval;
-	//setAnimation(NetShared::AnimationEvent::AnimationType::Dig, false, 3.2f);
+	m_playerState->syncDigAnimation();
 }
 
 void BotPlayer::cookBomb()

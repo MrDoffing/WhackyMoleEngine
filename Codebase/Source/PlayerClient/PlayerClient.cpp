@@ -69,6 +69,8 @@ void PlayerClient::triggerDigAnim(NetShared::AnimationEvent::AnimationType anim,
 {
 	m_animated_character.setRightArmMode(mode);
 	m_animated_character.setRightArmAnimation(anim, speed);
+
+	getPlayerState()->syncDigAnimation();
 }
 
 void PlayerClient::resetDigAnim()
