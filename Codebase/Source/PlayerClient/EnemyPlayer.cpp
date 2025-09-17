@@ -11,50 +11,7 @@
 #include "DepositStation.h"
 #include "toolvisual.h"
 
-
 #include "IOHandler.h" // DEBUG
-
-void EnemyPlayer::setUpAnimationIds()
-{
-	////Mole mapping 
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::OTPose] = 0;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Die] = 1;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Falling] = 2;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Grapple] = 3;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Idle] = 4;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::IdleNoseScratch] = 5;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Jump] = 6;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Landing] = 7;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::JumpStart] = 8;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dig] = 9;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::No] = 10;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Yes] = 11;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Pose] = 12;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Sprint] = 13;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::TakeDamage] = 14;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Wave] = 15;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Dance] = 16;
-
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Throw] = -2;
-	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Deposit] = -1;
-
-
-	//Mole Bone mapping 
-	/*	Root body 0
-		Head 1
-		Hat 4
-		Left shoulder 5
-		Left upper leg 9
-		Right shoulder 12
-		Right upper leg 17
-		Right upper arm 13
-		Right Lower Arm 14
-		Right hand 15
-		Left Hand 8
-		Root/Pickaxe 16
-
-	*/
-}
 
 void EnemyPlayer::initMineralBagParticleSystem()
 {
@@ -117,7 +74,6 @@ EnemyPlayer::EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 po
 
 	m_animated_character.load("Mole.fbx");
 	m_animated_character.setColor(m_color);
-	setUpAnimationIds();
 	m_animated_character.renderOutline(true);
 	//m_mesh_character.load("PlayerNeutral.fbx");
 	//m_mesh_character.renderOutline(true);

@@ -1286,7 +1286,6 @@ void BotPlayer::onInitilization()
 
 	// Mole
 	m_animated_character.load("Mole.fbx");
-	m_animated_character.setPlayerSpecificImplementation(false);
 	m_animated_character.renderOutline(true);
 
 	// Teammate

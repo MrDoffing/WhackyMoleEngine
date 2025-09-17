@@ -83,7 +83,6 @@ void TestingState::init()
 	m_animation.renderOutline(true);
 	m_animation.setPosition(float3(0.f, -1.f, 0.f));
 	m_animation.setScale(1.0f);
-	m_animation.setPlayerSpecificImplementation(true);
 
 
 	float4x4 mat =
@@ -96,7 +95,6 @@ void TestingState::init()
 	m_animation2.setPosition(float3(1.5f, -1.f, 0.f));
 	m_animation2.setAnimation(10, 1.0f);
 	m_animation2.moveBone(12, mat); //  4 neck , 8 arm
-	m_animation2.setPlayerSpecificImplementation(true);
 
 	m_grapplingHookTest.load("grapplingHookAnimated.fbx");
 	m_grapplingHookTest.setPosition(float3(3.0f, -1.f, 0.f));
