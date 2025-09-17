@@ -100,6 +100,52 @@ namespace NetShared
 		float animationSpeed = 0;
 		enum AnimationType
 		{
+			T_Pose,					// 0
+			Idle,					// 1
+			Running,				// 2
+			Walking,				// 3
+			Jumping,				// 4
+			Damage,					// 5
+			Grappling,				// 6
+			Hanging,				// 7
+			Falling,				// 8
+			Pickaxe_Mining,			// 9
+			Spade_Mining,			// 10
+			Bomb_Throwing,			// 11
+			Firework_Throwing,		// 12
+			Mushroom_Eating,		// 13
+			Weapon_Switch_L,		// 14
+			Weapon_Switch_R,		// 15
+			Respawn,				// 16
+			Pickaxe_Bedrock,		// 17
+			Spade_Bedrock,			// 18
+			Emote_Nose_Scratch,		// 19
+			Emote_Wave,				// 20
+			Emote_Suprised,			// 21
+			Emote_Sinister,			// 22
+			Death,					// 23
+			Emote_Search,			// 24
+			Emote_Cute,				// 25
+			Emote_Dance,			// 26
+			Emote_Laugh,			// 27
+			Pickaxe_Lobby,			// 28
+			Spade_Lobby,			// 29
+			Grapple_Lobby,			// 30
+			Bomb_Lobby,				// 31
+			Firework_Lobby,			// 32
+			Jump_Start,				// 33
+			Jump_Middle,			// 34
+			Jump_End,				// 35
+
+		} type = T_Pose;
+	};
+	/*
+	struct AnimationEvent
+	{
+		ClientID playerId = CLIENT_ID_NULL;
+		float animationSpeed = 0;
+		enum AnimationType
+		{
 			OTPose,			// 0
 			Die,			// 1
 			Falling,		// 2
@@ -122,6 +168,7 @@ namespace NetShared
 
 		} type = OTPose;
 	};
+	*/
 	enum class ActiveWeaponTool {
 		MeleeTool,
 		ExplosiveTool,
