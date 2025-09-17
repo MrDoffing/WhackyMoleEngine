@@ -17,6 +17,7 @@
 void EnemyPlayer::setUpAnimationIds()
 {
 	////Mole mapping 
+	/*
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::OTPose] = 0;
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Die] = 1;
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Falling] = 2;
@@ -37,7 +38,7 @@ void EnemyPlayer::setUpAnimationIds()
 
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Throw] = -2;
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Deposit] = -1;
-
+	*/
 
 	//Mole Bone mapping 
 	/*	Root body 0
@@ -231,7 +232,7 @@ void EnemyPlayer::setTeammate(bool state)
 void EnemyPlayer::triggerDigAnim()
 {
 	m_animated_character.setRightArmMode(RightArmAnimMode::Single);
-	const NetShared::AnimationEvent::AnimationType anim = NetShared::AnimationEvent::Dig;
+	const NetShared::AnimationEvent::AnimationType anim = NetShared::AnimationEvent::Pickaxe_Mining;
 	const float speed = 1.f / (25.f / 60);
 	m_animated_character.setRightArmAnimation(anim, speed);
 }

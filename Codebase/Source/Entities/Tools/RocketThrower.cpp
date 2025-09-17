@@ -69,7 +69,7 @@ void RocketThrower::updateInteraction(float dt)
 		Rocket* rocketPtr = static_cast<Rocket*>(objectPtr.get());
 		rocketPtr->init(Network::getInstance()->getClientId());
 
-		getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::AnimationType::Dig, 2.f, RightArmAnimMode::Single);
+		getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::AnimationType::Pickaxe_Mining, 2.f, RightArmAnimMode::Single);
 	}
 }
 

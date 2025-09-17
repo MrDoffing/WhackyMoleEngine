@@ -38,7 +38,7 @@ void ShovelTool::_update(float dt)
 		if (m_digActionPressed) {
 			setState(State::Digging);
 			setAnimation(canReachTerrain ? AnimationId::Dig : AnimationId::Hit);
-			getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::Dig, 1.f / (50.f / 60));
+			getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::Pickaxe_Mining, 1.f / (50.f / 60));
 		}
 		else if (!m_animation.isOngoing()) {
 			setAnimation(AnimationId::Idle);
@@ -48,7 +48,7 @@ void ShovelTool::_update(float dt)
 		if (!m_animation.isOngoing()) {
 			if (m_digActionPressed) {
 				setAnimation(canReachTerrain ? AnimationId::Dig : AnimationId::Hit);
-				getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::Dig, 1.f / (50.f / 60));
+				getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::Pickaxe_Mining, 1.f / (50.f / 60));
 			}
 			else {
 				setState(State::Idle);

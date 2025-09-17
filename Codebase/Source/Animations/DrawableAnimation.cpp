@@ -119,11 +119,9 @@ void DrawableAnimation::update(float dt)
 		if (m_playerSpecificImplementation) {
 			if (m_currentAnimationTime >= keyframes.back().timestamp)
 			{
-				if (m_currentAnimation->getId() == AnimationType::Dig
-					|| m_currentAnimation->getId() == AnimationType::TakeDamage
-					|| m_currentAnimation->getId() == AnimationType::IdleNoseScratch
-					|| m_currentAnimation->getId() == AnimationType::Pose
-					|| m_currentAnimation->getId() == AnimationType::Landing
+				if (m_currentAnimation->getId() == AnimationType::Pickaxe_Mining
+					|| m_currentAnimation->getId() == AnimationType::Damage
+					|| m_currentAnimation->getId() == AnimationType::Jump_End
 					)// When take damage animation is done, change to idle 
 				{
 					setNextAnimation(AnimationType::Idle, 1.f);
@@ -131,12 +129,12 @@ void DrawableAnimation::update(float dt)
 				else if (m_currentAnimation->getId() == AnimationType::Idle) //Dead animation, freeze animation on last frame
 				{
 					m_currentAnimationTime -= dt * m_animationSpeed;
-					Animation* anim = m_meshAnimation.get().getAnimation(AnimationType::Die);
+					Animation* anim = m_meshAnimation.get().getAnimation(AnimationType::Death);
 					m_currentKeyframeIndex = (int)anim->getKeyframes().size() - 1;
 					//m_currentKeyframeIndex--;
 
 				}
-				else if (m_currentAnimation->getId() == AnimationType::JumpStart)// start jumping 
+				else if (m_currentAnimation->getId() == AnimationType::Jump_Start)// start jumping 
 				{
 					setNextAnimation(AnimationType::Falling, 1.f); // Falling
 				}
@@ -202,7 +200,7 @@ void DrawableAnimation::update(float dt)
 		}
 
 		if (m_playerSpecificImplementation) {
-			if (m_currentAnimation->getId() == NetShared::AnimationEvent::AnimationType::Sprint)
+			if (m_currentAnimation->getId() == NetShared::AnimationEvent::AnimationType::Running)
 			{
 				if (m_currentKeyframeIndex != keyframes.size())
 				{
@@ -423,7 +421,7 @@ void DrawableAnimation::setNextAnimation(int id, float speed)
 		return;
 	if (m_playerSpecificImplementation) {
 		using AnimationType = NetShared::AnimationEvent::AnimationType;
-		if (m_timer > 0.1 && m_mixAnimation == nullptr && id == AnimationType::Dig)
+		if (m_timer > 0.1 && m_mixAnimation == nullptr && id == AnimationType::Pickaxe_Mining)
 		{
 			m_mixAnimation = m_meshAnimation.get().getAnimation(id);
 			m_mixAnimationTime = 0.f;
@@ -431,11 +429,11 @@ void DrawableAnimation::setNextAnimation(int id, float speed)
 			m_timer = 0.f;
 			m_mixSpeed = speed;
 		}
-		else if (m_currentAnimation && m_currentAnimation->getId() == AnimationType::Sprint && id == AnimationType::Sprint)
+		else if (m_currentAnimation && m_currentAnimation->getId() == AnimationType::Running && id == AnimationType::Running)
 		{
 			m_animationSpeed = speed;
 		}
-		else if (id != AnimationType::Dig)
+		else if (id != AnimationType::Pickaxe_Mining)
 		{
 			if (m_blendAnimation != nullptr && m_blendAnimation->getId() == id)
 				return; // blend already active, ignore call
