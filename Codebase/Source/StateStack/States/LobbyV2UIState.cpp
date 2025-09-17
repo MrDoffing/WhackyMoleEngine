@@ -70,7 +70,7 @@ void PlayerUI::setColor(ShapeLib::Mineral::ColorType colorType) {
 		});
 }
 
-void PlayerUI::setHost(bool isHost)
+void PlayerUI::setHostIcon(bool isHost)
 {
 	if (isHost) {
 		hostSymbol->setVisibility(true);
@@ -622,15 +622,14 @@ void LobbyV2UIState::updateLobbyPlayers(float dt)
 			headCount[playerInfo.m_teamIndex]++;
 			PlayerUI& playerUI = *m_playerUIs[playerUIIdx];
 			bool isLocalPlayer = (playerInfo.m_steamId == Network::getInstance()->getSteamId());
-			if (playerInfo.m_isBot) {
+			if (playerInfo.m_isBot)
 				playerUI.setState(PlayerUI::State::Bot);
-				playerUI.setHost(false);
-			}
-			else {
+			else
 				playerUI.setState(playerInfo.m_readyState ? PlayerUI::State::Ready : PlayerUI::State::NotReady);
-				if (playerInfos[iPlayer].m_steamId == lobbyCom.getLobbyOwner())
-					playerUI.setHost(true);
-			}
+			if (playerInfo.m_steamId == lobbyCom.getLobbyOwner())
+				playerUI.setHostIcon(true);
+			else
+				playerUI.setHostIcon(false);
 			playerUI.setColor((ShapeLib::Mineral::ColorType)playerInfo.m_playerColor);
 			if (playerUI.nameText->getText() != playerInfo.m_name)
 				playerUI.nameText->setText(playerInfo.m_name);
@@ -695,7 +694,7 @@ void LobbyV2UIState::updateLobbyPlayers(float dt)
 				playerUI.addBotButtonSymbol->setVisibility(Controls::usingGamePad());
 				playerUI.kickButton->setVisibility(false);
 				playerUI.loadoutSetGroup->setVisibility(false);
-				playerUI.setHost(false);
+				playerUI.setHostIcon(false);
 
 				if (!m_groupMatchmakingWidget->checkMouseIntersection())
 				{

@@ -255,7 +255,7 @@ void PlayerClient::onInitilization()
 void PlayerClient::updatePowerups(float dt)
 {
 	// Activate stored powerup
-	if (Controls::controlPressed(Controls::ControlFunction::ACTIVATE_POWER_UP) && m_powerupQueue.size() > 0)
+	if (Controls::controlPressed(Controls::ControlFunction::ACTIVATE_POWER_UP) && m_powerupQueue.size() > 0 && isAlive())
 	{
 		PowerupType type = m_powerupQueue.front();
 		m_powerupQueue.erase(m_powerupQueue.begin());
@@ -742,9 +742,11 @@ void PlayerClient::_update(float dt)
 		thirdPersonCam.setPosition(worldThirdPersonCamPos);
 		thirdPersonCam.lookAt(camera.getPosition() + camera.getForward() * thirdPersonCamLookAtDist);
 
+#if DEV_MODE
 		if (IO::keyPressed(DirectX::Keyboard::K)) {
 			Graphics::getInstance()->setActiveCameraIndex(Graphics::getInstance()->getActiveCameraIndex() == CameraMode::firstPerson ? CameraMode::thirdPerson : CameraMode::firstPerson);
 		}
+#endif
 
 		if (Graphics::getInstance()->getActiveCameraIndex() == CameraMode::thirdPerson)
 			updateVisibility(rayDist);

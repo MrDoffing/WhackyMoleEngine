@@ -311,8 +311,9 @@ struct LobbyBasic {
 		};
 		std::vector<std::string> banList = { // might add inappriopriate names here :)
 			"Larry",
-			//"Daddy",
-			//"Fappy",
+			"Daddy",
+			"Fappy",
+			"Faggy",
 		};
 		std::vector<std::string> uniqueNames = {
 			"Yrral"

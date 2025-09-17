@@ -363,6 +363,11 @@ void SceneManager::callSrand()
 {
 	uint32_t seed = getSeed() + m_srandTimesCalled++;
 	srand(seed);
+	// "warm up" the rand a bit so that the first calls are not always the same
+	for (int i = 0; i < 10000; i++)
+	{
+		rand();
+	}
 }
 
 void SceneManager::createWorms(size_t wormCount)

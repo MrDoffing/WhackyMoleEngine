@@ -1,3 +1,6 @@
+del ".\x64\Release\playerSettings.json"
+del ".\x64\Release\lost_keys.txt"
+del ".\x64\Release\matchLog.txt"
 del ".\x64\Release\*.pdb"
 del ".\x64\Release\*.cso"
 del ".\x64\Release\PhysXGpu_64.dll"
