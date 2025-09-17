@@ -757,7 +757,6 @@ void PlayerClient::_update(float dt)
 			m_animated_character.setYawPitchRoll(camEuler.y, 0.f, camEuler.z);
 
 			{ // head anim
-				// TODO: fix bug (head has strange lerping between current and blend animation in DrawableAnimation class)
 				float3 headEuler = camEuler;
 				float limitXRotation = 0.30f;
 				headEuler.x = Clamp(headEuler.x, limitXRotation * -DirectX::XM_PI / 2, limitXRotation * DirectX::XM_PI / 2);
