@@ -13,14 +13,14 @@
 #include "PlayerStateMessages.h"
 #include "SoundEntity.h"
 #include "Toolvisual.h"
+#include "PlayerAnimationStateMachine.h"
 #include "Palette.h"
 
-class EnemyPlayer : public PlayerObject, EventListener
+class EnemyPlayer : public PlayerObject, PlayerAnimationStateMachine, EventListener
 {
 	using ActiveWeaponTool = NetShared::ActiveWeaponTool;
 private:
 	DrawableAnimation m_animated_character;
-	float lastY = 0.f;
 	ActiveWeaponTool m_activeTool;
 	//DrawableMesh m_mesh_character;
 	float3 m_dir; //Dont think we need this here
@@ -35,7 +35,6 @@ private:
 	//Pickaxe m_pickaxe;
 	GrapplingHook m_grapplingHook;
 
-	bool m_digging = false;
 	bool m_grappling = false;
 	GrappleData m_grapplingData;
 
@@ -65,6 +64,9 @@ private:
 	SoundEntity m_sound_jetpackThruster;
 	SoundEntity m_sound_jetpackDash;
 
+	// Animation State Machine
+	void onStateMachineTransition(StateMachineModeId from, StateMachineModeId to, StateMachineEvent event) override;
+
 private:
 	void _draw(const float4x4& matrix)override;
 	void _update(float dt) override;
@@ -73,12 +75,11 @@ private:
 	void initMineralBagParticleSystem();
 
 	void setTeammate(bool state);
-	void setDig(bool state);
+	void triggerDigAnim();
 	void startGrapple(bool state, float3 pos, float3 dir);
 	void stopGrapple(bool state);
 	void lerpToPos(float3 pos);
 	void setTargetRotation(Quaternion rotation);
-	void setAnimation(NetShared::AnimationEvent animation);
 
 	//AnimationMapping 
 	std::map<NetShared::AnimationEvent::AnimationType, int> netAnimEnumToId;

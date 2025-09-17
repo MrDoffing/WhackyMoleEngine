@@ -92,6 +92,8 @@ public: /* FUNCTION */
 	/* Message Function */
 
 	void updateEnemy(const UpdateEnemyData& data);
+	void syncAnimation(UINT64 animationEventId);
+	void syncDigAnimation();
 	void syncJetpackThruster(bool active);
 	void syncJetpackDash(float3 direction);
 	void syncDepositEffect(bool enabled, float3 target);

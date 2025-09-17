@@ -20,68 +20,12 @@
 #include "NuclearBombThrower.h"
 #include "MineralMagnet.h"
 #include "DrillRocketThrower.h"
-#include "StateMachine.h"
+#include "PlayerAnimationStateMachine.h"
 #include "Palette.h"
 
 using ActiveWeaponTool = NetShared::ActiveWeaponTool;
 
-namespace StateMachine_Player_Event {
-	enum Enum : UINT64 {
-		OnDeath,
-		OnRespawn,
-		OnDamage,
-		NoMovement, // wasd not pressed
-		AnyMovement, // any of wasd pressed
-		OnGrapple, // grappling hook is active
-		OnGrappleRelease, // release grappling
-		OnJump,
-		OnFalling,
-		OnLanding,
-		Finished, // animation is finished
-		OnEmote0,
-		OnEmote1,
-		OnEmote2,
-		OnEmote3,
-		OnEmote4,
-		OnEmote5,
-		OnEmote6,
-		OnEmote7,
-		OnEmote8,
-		OnEmote9,
-		LENGTH
-	};
-};
-namespace StateMachine_Player_ModeId {
-	enum Enum : UINT64 {
-		Idle,
-		Run,
-		JumpStart,
-		Fall,
-		Land,
-		Die,
-		TakeDamage,
-		Grapple,
-		Emote0,
-		Emote1,
-		Emote2,
-		Emote3,
-		Emote4,
-		Emote5,
-		Emote6,
-		Emote7,
-		Emote8,
-		Emote9,
-
-		LENGTH
-	};
-};
-
-struct StateMachine_PlayerAnimationData {
-	NetShared::AnimationEvent::AnimationType m_animationType;
-	float m_animationSpeed = 1.f;
-};
-
-class PlayerClient : public PlayerObject, StateMachine<StateMachine_PlayerAnimationData>, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener
+class PlayerClient : public PlayerObject, PlayerAnimationStateMachine, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener
 {
 private:
 	// Player information
@@ -97,7 +41,6 @@ private:
 		Inactive, Begin, Active, End
 	} m_regenerateState = RegenerateState::Inactive;
 
-	NetShared::AnimationEvent m_syncAnimation;
 	//NetShared::AnimationEvent::AnimationType m_currentAnimation = NetShared::AnimationEvent::AnimationType::Idle;
 	float m_landingTimer = 0.f;
 	float m_pickaxeTimer = 0.f;
@@ -227,8 +170,6 @@ private:
 	void onKnockback(float3 knockback) override;
 
 	// Animation State Machine
-	void setupAnimationStateMachine();
-	void updateAnimationStateMachine(float dt);
 	void onStateMachineTransition(StateMachineModeId from, StateMachineModeId to, StateMachineEvent event) override;
 
 public:
