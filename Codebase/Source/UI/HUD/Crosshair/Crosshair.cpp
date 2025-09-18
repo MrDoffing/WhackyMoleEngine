@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "Crosshair.h"
+#include "UIEvents.h"
 
 void Crosshair::renderLines()
 {
@@ -166,6 +167,7 @@ void Crosshair::renderGrappleCharges(const D2D1::Matrix3x2F& transform)
 
 Crosshair::Crosshair() noexcept
 {
+	attach<WeaponSwitchEvent>();
 	this->m_canReach = true;
 
 	this->m_dotSize = 1.5f;
@@ -209,6 +211,8 @@ Crosshair::Crosshair() noexcept
 	this->m_hitmarkerColor = 0xff0000;
 	this->m_hitmarkerColor.m_opacity = 0.8f;
 
+	// Start with melee style by default
+	applyStyleForActiveTool();
 }
 
 void Crosshair::updateHitmarker(float dt)
@@ -294,23 +298,149 @@ void Crosshair::update()
 
 void Crosshair::draw(const D2D1::Matrix3x2F& transform)
 {
-	this->setBrush(this->m_circleColor.m_color, this->m_circleColor.m_opacity);
-	Graphics2D::FillEllipse(this->m_crosshairDot, this->m_brush.Get());
-	if (m_grappleUIEnabled)
-		Graphics2D::DrawEllipse(this->m_crosshairCooldownCircle, this->m_brush.Get());
-	Graphics2D::DrawEllipse(this->m_crosshairCircle, this->m_brush.Get());
+	// Base dot and ring (skip when explosive tool is active to match requested style)
+	if (m_activeTool != WeaponSwitchEvent::ActiveTool::ExplosiveTool)
+	{
+		this->setBrush(this->m_circleColor.m_color, this->m_circleColor.m_opacity);
+		Graphics2D::FillEllipse(this->m_crosshairDot, this->m_brush.Get());
+		if (m_grappleUIEnabled)
+			Graphics2D::DrawEllipse(this->m_crosshairCooldownCircle, this->m_brush.Get());
+		Graphics2D::DrawEllipse(this->m_crosshairCircle, this->m_brush.Get());
+	}
 
 	if (m_grappleUIEnabled)
 		renderGrappleCharges(transform);
+
+	// Render special crosshair shapes per active tool
+	if (m_activeTool == WeaponSwitchEvent::ActiveTool::ExplosiveTool)
+		renderExplosiveCrosshair(transform);
 
 	if (m_grappleUIEnabled && this->m_canReach)
 	{
 		this->setBrush(this->m_lineColor.m_color, this->m_lineColor.m_opacity);
 		this->renderLines();
-
-		this->setBrush(this->m_hitmarkerColor.m_color, this->m_hitmarkerColor.m_opacity);
-		this->renderHitmarker();
 	}
+
+	// Render hitmarker independently of grapple brackets
+	this->setBrush(this->m_hitmarkerColor.m_color, this->m_hitmarkerColor.m_opacity);
+	this->renderHitmarker();
+}
+
+void Crosshair::onEvent(const Event* e)
+{
+	UIComponent::onEvent(e);
+	EventID id = e->getID();
+	if (WeaponSwitchEvent::getEventID() == id)
+	{
+		const WeaponSwitchEvent* data = static_cast<const WeaponSwitchEvent*>(e);
+		m_activeTool = data->activeTool;
+		applyStyleForActiveTool();
+	}
+}
+
+void Crosshair::applyStyleForActiveTool()
+{
+	// Adjust crosshair visuals per tool
+	// Melee: small dot + ring
+	// Explosive: larger ring and thicker lines (more pronounced)
+	switch (m_activeTool)
+	{
+	case WeaponSwitchEvent::ActiveTool::MeleeTool:
+		m_dotSize = 1.5f;
+		m_maxCircleSize = 15.0f;
+		m_lineSize = 1.0f;
+		m_lineLength = m_maxCircleSize * 0.5f;
+		m_linePadding = m_maxCircleSize * 0.5f;
+		m_circleColor = Color(0xffffff, 0.4f);
+		m_lineColor = Color(0xffffff, 0.8f);
+		break;
+	case WeaponSwitchEvent::ActiveTool::ExplosiveTool:
+		m_dotSize = 1.5f;
+		m_maxCircleSize = 15.0f;
+		m_lineSize = 1.0f;
+		m_lineLength = m_maxCircleSize * 0.5f;
+		m_linePadding = m_maxCircleSize * 0.5f;
+		m_circleColor = Color(0xffffff, 0.4f);
+		m_lineColor = Color(0xffffff, 0.8f);
+		break;
+	}
+
+	// Rebuild dependent geometry
+	m_currentCircleSize = m_maxCircleSize;
+	m_screenCenter.x = getAbsolutePositon().m_center.x;
+	m_screenCenter.y = getAbsolutePositon().m_center.y;
+
+	m_crosshairDot = D2D1::Ellipse(
+		m_screenCenter,
+		m_dotSize,
+		m_dotSize
+	);
+
+	m_crosshairCooldownCircle = D2D1::Ellipse(
+		m_screenCenter,
+		m_maxCircleSize,
+		m_maxCircleSize
+	);
+
+	m_crosshairCircle = D2D1::Ellipse(
+		m_screenCenter,
+		m_maxCircleSize,
+		m_maxCircleSize
+	);
+}
+
+void Crosshair::renderExplosiveCrosshair(const D2D1::Matrix3x2F& transform)
+{
+	// Three triangular wedges around the center, like the provided image
+	// Point tips toward center by flipping the triangle orientation
+	const float tipDistanceFromCenter = m_maxCircleSize + 8.0f; // how far the tip is from the center
+	const float baseDistanceFromCenter = tipDistanceFromCenter + 16.0f; // how far the base sits from center
+	const float baseHalfWidth = 9.0f; // width of the base
+
+	struct Vertex { float x, y; };
+	auto makeTriangle = [&](float angleDeg)
+	{
+		float rad = DirectX::XMConvertToRadians(angleDeg);
+		float cosA = cosf(rad);
+		float sinA = sinf(rad);
+
+		float cx = m_screenCenter.x;
+		float cy = m_screenCenter.y;
+
+		// Direction vector for this arm
+		float dx = cosA;
+		float dy = sinA;
+
+		// Orthogonal vector for width
+		float ox = -dy;
+		float oy = dx;
+
+		// Define a triangle pointing inward toward center
+		Vertex tip   { cx + dx * (tipDistanceFromCenter),            cy + dy * (tipDistanceFromCenter) };
+		Vertex baseL { cx + dx * (baseDistanceFromCenter) + ox * baseHalfWidth, cy + dy * (baseDistanceFromCenter) + oy * baseHalfWidth };
+		Vertex baseR { cx + dx * (baseDistanceFromCenter) - ox * baseHalfWidth, cy + dy * (baseDistanceFromCenter) - oy * baseHalfWidth };
+
+		Microsoft::WRL::ComPtr<ID2D1PathGeometry> geom;
+		Microsoft::WRL::ComPtr<ID2D1GeometrySink> sink;
+		if (Graphics2DFactory::CreatePathGeometry(geom.GetAddressOf()) == S_OK)
+		{
+			if (geom->Open(sink.GetAddressOf()) == S_OK)
+			{
+				sink->BeginFigure(D2D1::Point2F(baseL.x, baseL.y), D2D1_FIGURE_BEGIN_FILLED);
+				sink->AddLine(D2D1::Point2F(tip.x, tip.y));
+				sink->AddLine(D2D1::Point2F(baseR.x, baseR.y));
+				sink->EndFigure(D2D1_FIGURE_END_CLOSED);
+				sink->Close();
+				setBrush(m_lineColor); // use line color for fill for strong visibility
+				Graphics2D::FillGeometry(geom.Get(), m_brush.Get());
+			}
+		}
+	};
+
+	// Angles around the center; triangles point inward
+	makeTriangle(225.0f); // top-left
+	makeTriangle(315.0f); // top-right
+	makeTriangle(90.0f);  // bottom-center
 }
 
 void Crosshair::renderHitmarker()

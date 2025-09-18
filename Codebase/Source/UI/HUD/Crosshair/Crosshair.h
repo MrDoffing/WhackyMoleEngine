@@ -11,7 +11,7 @@ private:
 	float m_lineLength;
 	float m_linePadding;
 	float m_dotSize;
-	float m_maxCircleSize;
+	float m_maxCircleSize; // general crosshair ring size
 	float m_currentCircleSize;
 
 	D2D1_POINT_2F m_screenCenter;
@@ -33,6 +33,7 @@ private:
 	float m_charge = 0.f;
 
 	NetShared::DamageType m_crosshairType;
+	WeaponSwitchEvent::ActiveTool m_activeTool = WeaponSwitchEvent::ActiveTool::MeleeTool;
 
 
 	void scale() override;
@@ -41,6 +42,7 @@ private:
 	void renderHitmarker();
 	void renderLines();
 	void renderGrappleCharges(const D2D1::Matrix3x2F& transform);
+	void renderExplosiveCrosshair(const D2D1::Matrix3x2F& transform);
 public:
 	Crosshair() noexcept;
 	virtual ~Crosshair() = default;
@@ -53,4 +55,8 @@ public:
 
 	void setGrappleCharges(int charges);
 	void setCrosshairType(NetShared::DamageType type);
+
+	void onEvent(const Event* e) override;
+private:
+	void applyStyleForActiveTool();
 };
