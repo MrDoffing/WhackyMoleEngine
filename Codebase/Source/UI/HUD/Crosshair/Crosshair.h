@@ -33,6 +33,17 @@ private:
 	float m_charge = 0.f;
 
 	NetShared::DamageType m_crosshairType;
+
+	// Explosive crosshair animation
+	bool m_explosiveFuseActive = false;
+	float m_explosiveFuseRemaining = 0.f;
+	float m_explosiveFuseTotal = 0.f;
+	float m_explosiveCooldownPercent = 0.f; // from BombCooldownEvent (1->0)
+	float m_explosiveTipDistanceMin = 0.f; // tip distance at fuse end (touch center)
+	float m_explosiveTipDistanceMax = 0.f; // tip distance at rest
+	float m_explosiveBaseLength = 16.0f; // distance from tip to base along arm
+	float m_explosiveBaseHalfWidth = 9.0f; // base half width
+	float m_explosiveCurrentTipDistance = 0.f;
 	WeaponSwitchEvent::ActiveTool m_activeTool = WeaponSwitchEvent::ActiveTool::MeleeTool;
 
 
@@ -48,6 +59,7 @@ public:
 	virtual ~Crosshair() = default;
 
 	void updateHitmarker(float dt);
+	void updateCrosshair(float dt);
 	void resetHitmarker();
 
 	void showCanReachFeedback(bool reach);
@@ -59,4 +71,5 @@ public:
 	void onEvent(const Event* e) override;
 private:
 	void applyStyleForActiveTool();
+	void updateExplosiveAnim(float dt);
 };

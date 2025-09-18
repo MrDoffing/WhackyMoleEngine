@@ -168,6 +168,8 @@ void Crosshair::renderGrappleCharges(const D2D1::Matrix3x2F& transform)
 Crosshair::Crosshair() noexcept
 {
 	attach<WeaponSwitchEvent>();
+	attach<BombFuseAndExplosionEvent>();
+	attach<BombCooldownEvent>();
 	this->m_canReach = true;
 
 	this->m_dotSize = 1.5f;
@@ -213,6 +215,11 @@ Crosshair::Crosshair() noexcept
 
 	// Start with melee style by default
 	applyStyleForActiveTool();
+
+	// Explosive crosshair animation setup
+	m_explosiveTipDistanceMax = m_maxCircleSize + 8.0f; // rest position
+	m_explosiveTipDistanceMin = 0.0f; // touch center at fuse end
+	m_explosiveCurrentTipDistance = m_explosiveTipDistanceMax;
 }
 
 void Crosshair::updateHitmarker(float dt)
@@ -225,6 +232,11 @@ void Crosshair::updateHitmarker(float dt)
 	{
 		this->m_hitmarkerSize = 0.0f;
 	}
+}
+
+void Crosshair::updateCrosshair(float dt)
+{
+	updateExplosiveAnim(dt);
 }
 
 void Crosshair::resetHitmarker()
@@ -298,6 +310,7 @@ void Crosshair::update()
 
 void Crosshair::draw(const D2D1::Matrix3x2F& transform)
 {
+	// Animation is advanced externally via updateCrosshair
 	// Base dot and ring (skip when explosive tool is active to match requested style)
 	if (m_activeTool != WeaponSwitchEvent::ActiveTool::ExplosiveTool)
 	{
@@ -330,6 +343,20 @@ void Crosshair::onEvent(const Event* e)
 {
 	UIComponent::onEvent(e);
 	EventID id = e->getID();
+	if (BombFuseAndExplosionEvent::getEventID() == id)
+	{
+		const BombFuseAndExplosionEvent* v = static_cast<const BombFuseAndExplosionEvent*>(e);
+		m_explosiveFuseActive = true;
+		m_explosiveFuseRemaining = v->detonationCountDown;
+		m_explosiveFuseTotal = max(v->detonationCountDown, 0.0001f);
+	}
+	else if (BombCooldownEvent::getEventID() == id)
+	{
+		const BombCooldownEvent* v = static_cast<const BombCooldownEvent*>(e);
+		m_explosiveCooldownPercent = v->percentage; // 1 -> 0 as it cools down
+    // Do not override an active fuse with cooldown updates
+    // Fuse branch controls inward motion until detonation
+	}
 	if (WeaponSwitchEvent::getEventID() == id)
 	{
 		const WeaponSwitchEvent* data = static_cast<const WeaponSwitchEvent*>(e);
@@ -389,13 +416,38 @@ void Crosshair::applyStyleForActiveTool()
 	);
 }
 
+void Crosshair::updateExplosiveAnim(float dt)
+{
+	// When explosive tool is active, animate distance
+	if (m_activeTool != WeaponSwitchEvent::ActiveTool::ExplosiveTool)
+		return;
+
+	if (m_explosiveFuseActive)
+	{
+		m_explosiveFuseRemaining = max(m_explosiveFuseRemaining - dt, 0.f);
+        float t = (m_explosiveFuseTotal > 0.f) ? (m_explosiveFuseRemaining / m_explosiveFuseTotal) : 0.f; // 1 -> 0
+        // Inward during fuse: perimeter at start (t=1) -> center at end (t=0)
+        m_explosiveCurrentTipDistance = m_explosiveTipDistanceMin + (m_explosiveTipDistanceMax - m_explosiveTipDistanceMin) * t;
+        if (m_explosiveFuseRemaining <= 0.f)
+        {
+            m_explosiveFuseActive = false; // switch to cooldown-driven outward motion
+            m_explosiveCooldownPercent = 1.f; // start outward from center
+        }
+	}
+	else
+	{
+        // Outward during cooldown; percentage: 1 at start -> 0 at ready
+        float t = std::clamp(m_explosiveCooldownPercent, 0.f, 1.f);
+        m_explosiveCurrentTipDistance = m_explosiveTipDistanceMin + (m_explosiveTipDistanceMax - m_explosiveTipDistanceMin) * (1.f - t);
+	}
+}
+
 void Crosshair::renderExplosiveCrosshair(const D2D1::Matrix3x2F& transform)
 {
-	// Three triangular wedges around the center, like the provided image
-	// Point tips toward center by flipping the triangle orientation
-	const float tipDistanceFromCenter = m_maxCircleSize + 8.0f; // how far the tip is from the center
-	const float baseDistanceFromCenter = tipDistanceFromCenter + 16.0f; // how far the base sits from center
-	const float baseHalfWidth = 9.0f; // width of the base
+	// Three triangular wedges around the center, animated inward/outward
+	const float tipDistanceFromCenter = m_explosiveCurrentTipDistance; // animated value
+	const float baseDistanceFromCenter = tipDistanceFromCenter + m_explosiveBaseLength;
+	const float baseHalfWidth = m_explosiveBaseHalfWidth;
 
 	struct Vertex { float x, y; };
 	auto makeTriangle = [&](float angleDeg)
