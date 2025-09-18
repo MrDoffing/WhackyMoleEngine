@@ -5,6 +5,10 @@
 class Crosshair : public UIComponent
 {
 private:
+    enum class CrosshairMode {
+        DotRing,               // default: small dot + ring + grapple brackets
+        ExplosiveTriangles     // explosive tool: three animated triangles
+    } m_mode = CrosshairMode::DotRing;
 	bool m_grappleUIEnabled = false;
 
 	float m_lineSize;
@@ -72,4 +76,5 @@ public:
 private:
 	void applyStyleForActiveTool();
 	void updateExplosiveAnim(float dt);
+    static CrosshairMode mapToolToMode(WeaponSwitchEvent::ActiveTool tool);
 };

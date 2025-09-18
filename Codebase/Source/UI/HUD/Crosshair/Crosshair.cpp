@@ -2,6 +2,18 @@
 #include "Crosshair.h"
 #include "UIEvents.h"
 
+Crosshair::CrosshairMode Crosshair::mapToolToMode(WeaponSwitchEvent::ActiveTool tool)
+{
+	switch (tool)
+	{
+	case WeaponSwitchEvent::ActiveTool::ExplosiveTool:
+		return CrosshairMode::ExplosiveTriangles;
+	case WeaponSwitchEvent::ActiveTool::MeleeTool:
+	default:
+		return CrosshairMode::DotRing;
+	}
+}
+
 void Crosshair::renderLines()
 {
 	Color col = Color(0xffffff, 0.7f);
@@ -217,8 +229,8 @@ Crosshair::Crosshair() noexcept
 	applyStyleForActiveTool();
 
 	// Explosive crosshair animation setup
-	m_explosiveTipDistanceMax = m_maxCircleSize + 8.0f; // rest position
-	m_explosiveTipDistanceMin = 0.0f; // touch center at fuse end
+	m_explosiveTipDistanceMax = m_maxCircleSize + 8.0f;
+	m_explosiveTipDistanceMin = 0.0f;
 	m_explosiveCurrentTipDistance = m_explosiveTipDistanceMax;
 }
 
@@ -310,9 +322,7 @@ void Crosshair::update()
 
 void Crosshair::draw(const D2D1::Matrix3x2F& transform)
 {
-	// Animation is advanced externally via updateCrosshair
-	// Base dot and ring (skip when explosive tool is active to match requested style)
-	if (m_activeTool != WeaponSwitchEvent::ActiveTool::ExplosiveTool)
+	if (m_mode == CrosshairMode::DotRing)
 	{
 		this->setBrush(this->m_circleColor.m_color, this->m_circleColor.m_opacity);
 		Graphics2D::FillEllipse(this->m_crosshairDot, this->m_brush.Get());
@@ -324,8 +334,7 @@ void Crosshair::draw(const D2D1::Matrix3x2F& transform)
 	if (m_grappleUIEnabled)
 		renderGrappleCharges(transform);
 
-	// Render special crosshair shapes per active tool
-	if (m_activeTool == WeaponSwitchEvent::ActiveTool::ExplosiveTool)
+	if (m_mode == CrosshairMode::ExplosiveTriangles)
 		renderExplosiveCrosshair(transform);
 
 	if (m_grappleUIEnabled && this->m_canReach)
@@ -334,7 +343,6 @@ void Crosshair::draw(const D2D1::Matrix3x2F& transform)
 		this->renderLines();
 	}
 
-	// Render hitmarker independently of grapple brackets
 	this->setBrush(this->m_hitmarkerColor.m_color, this->m_hitmarkerColor.m_opacity);
 	this->renderHitmarker();
 }
@@ -353,26 +361,31 @@ void Crosshair::onEvent(const Event* e)
 	else if (BombCooldownEvent::getEventID() == id)
 	{
 		const BombCooldownEvent* v = static_cast<const BombCooldownEvent*>(e);
-		m_explosiveCooldownPercent = v->percentage; // 1 -> 0 as it cools down
-    // Do not override an active fuse with cooldown updates
-    // Fuse branch controls inward motion until detonation
+		m_explosiveCooldownPercent = v->percentage;
 	}
-	if (WeaponSwitchEvent::getEventID() == id)
+    else if (RenderHitMarkerEvent::getEventID() == id)
+    {
+        const RenderHitMarkerEvent* v = static_cast<const RenderHitMarkerEvent*>(e);
+        if (v->weapontype == NetShared::DamageType::Dynamite)
+            m_mode = CrosshairMode::ExplosiveTriangles;
+        else
+            m_mode = CrosshairMode::DotRing;
+        applyStyleForActiveTool();
+    }
+    if (WeaponSwitchEvent::getEventID() == id)
 	{
 		const WeaponSwitchEvent* data = static_cast<const WeaponSwitchEvent*>(e);
 		m_activeTool = data->activeTool;
-		applyStyleForActiveTool();
+        m_mode = mapToolToMode(m_activeTool);
+        applyStyleForActiveTool();
 	}
 }
 
 void Crosshair::applyStyleForActiveTool()
 {
-	// Adjust crosshair visuals per tool
-	// Melee: small dot + ring
-	// Explosive: larger ring and thicker lines (more pronounced)
-	switch (m_activeTool)
+	switch (m_mode)
 	{
-	case WeaponSwitchEvent::ActiveTool::MeleeTool:
+	case CrosshairMode::DotRing:
 		m_dotSize = 1.5f;
 		m_maxCircleSize = 15.0f;
 		m_lineSize = 1.0f;
@@ -381,7 +394,7 @@ void Crosshair::applyStyleForActiveTool()
 		m_circleColor = Color(0xffffff, 0.4f);
 		m_lineColor = Color(0xffffff, 0.8f);
 		break;
-	case WeaponSwitchEvent::ActiveTool::ExplosiveTool:
+	case CrosshairMode::ExplosiveTriangles:
 		m_dotSize = 1.5f;
 		m_maxCircleSize = 15.0f;
 		m_lineSize = 1.0f;
@@ -392,7 +405,6 @@ void Crosshair::applyStyleForActiveTool()
 		break;
 	}
 
-	// Rebuild dependent geometry
 	m_currentCircleSize = m_maxCircleSize;
 	m_screenCenter.x = getAbsolutePositon().m_center.x;
 	m_screenCenter.y = getAbsolutePositon().m_center.y;
@@ -418,27 +430,25 @@ void Crosshair::applyStyleForActiveTool()
 
 void Crosshair::updateExplosiveAnim(float dt)
 {
-	// When explosive tool is active, animate distance
-	if (m_activeTool != WeaponSwitchEvent::ActiveTool::ExplosiveTool)
+	if (m_mode != CrosshairMode::ExplosiveTriangles)
 		return;
 
 	if (m_explosiveFuseActive)
 	{
 		m_explosiveFuseRemaining = max(m_explosiveFuseRemaining - dt, 0.f);
-        float t = (m_explosiveFuseTotal > 0.f) ? (m_explosiveFuseRemaining / m_explosiveFuseTotal) : 0.f; // 1 -> 0
-        // Inward during fuse: perimeter at start (t=1) -> center at end (t=0)
-        m_explosiveCurrentTipDistance = m_explosiveTipDistanceMin + (m_explosiveTipDistanceMax - m_explosiveTipDistanceMin) * t;
-        if (m_explosiveFuseRemaining <= 0.f)
-        {
-            m_explosiveFuseActive = false; // switch to cooldown-driven outward motion
-            m_explosiveCooldownPercent = 1.f; // start outward from center
-        }
+		float t = (m_explosiveFuseTotal > 0.f) ? (m_explosiveFuseRemaining / m_explosiveFuseTotal) : 0.f;
+		m_explosiveCurrentTipDistance = m_explosiveTipDistanceMin + (m_explosiveTipDistanceMax - m_explosiveTipDistanceMin) * t;
+		if (m_explosiveFuseRemaining <= 0.f)
+		{
+			m_explosiveFuseActive = false;
+			m_explosiveCooldownPercent = 1.f;
+		}
 	}
 	else
 	{
-        // Outward during cooldown; percentage: 1 at start -> 0 at ready
-        float t = std::clamp(m_explosiveCooldownPercent, 0.f, 1.f);
-        m_explosiveCurrentTipDistance = m_explosiveTipDistanceMin + (m_explosiveTipDistanceMax - m_explosiveTipDistanceMin) * (1.f - t);
+		float t = m_explosiveCooldownPercent;
+		if (t < 0.f) t = 0.f; else if (t > 1.f) t = 1.f;
+		m_explosiveCurrentTipDistance = m_explosiveTipDistanceMin + (m_explosiveTipDistanceMax - m_explosiveTipDistanceMin) * (1.f - t);
 	}
 }
 
