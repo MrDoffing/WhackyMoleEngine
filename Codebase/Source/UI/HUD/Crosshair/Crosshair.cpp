@@ -500,9 +500,8 @@ void Crosshair::renderExplosiveCrosshair(const D2D1::Matrix3x2F& transform)
 	};
 
 	// Angles around the center; triangles point inward
-	makeTriangle(225.0f); // top-left
-	makeTriangle(315.0f); // top-right
 	makeTriangle(90.0f);  // bottom-center
+	makeTriangle(270.0f);  // top-center
 }
 
 void Crosshair::renderHitmarker()
