@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Crosshair.h"
 #include "UIEvents.h"
+#include "Network.h"
 
 Crosshair::CrosshairMode Crosshair::mapToolToMode(WeaponSwitchEvent::ActiveTool tool)
 {
@@ -182,6 +183,7 @@ Crosshair::Crosshair() noexcept
 	attach<WeaponSwitchEvent>();
 	attach<BombFuseAndExplosionEvent>();
 	attach<BombCooldownEvent>();
+	attach<UpdateKillfeedEvent>();
 	this->m_canReach = true;
 
 	this->m_dotSize = 1.5f;
@@ -225,6 +227,8 @@ Crosshair::Crosshair() noexcept
 	this->m_hitmarkerColor = 0xff0000;
 	this->m_hitmarkerColor.m_opacity = 0.8f;
 
+	this->m_isKillingBlowHitmarker = false;
+
 	// Start with melee style by default
 	applyStyleForActiveTool();
 
@@ -243,6 +247,8 @@ void Crosshair::updateHitmarker(float dt)
 	else
 	{
 		this->m_hitmarkerSize = 0.0f;
+		// When hitmarker has faded out, clear killing blow flag
+		this->m_isKillingBlowHitmarker = false;
 	}
 }
 
@@ -343,7 +349,11 @@ void Crosshair::draw(const D2D1::Matrix3x2F& transform)
 		this->renderLines();
 	}
 
-	this->setBrush(this->m_hitmarkerColor.m_color, this->m_hitmarkerColor.m_opacity);
+	// Hitmarker color: match crosshair by default, red on killing blow
+	if (m_isKillingBlowHitmarker)
+		this->setBrush(this->m_hitmarkerColor.m_color, this->m_hitmarkerColor.m_opacity);
+	else
+		this->setBrush(this->m_lineColor.m_color, this->m_hitmarkerColor.m_opacity);
 	this->renderHitmarker();
 }
 
@@ -363,9 +373,18 @@ void Crosshair::onEvent(const Event* e)
 		const BombCooldownEvent* v = static_cast<const BombCooldownEvent*>(e);
 		m_explosiveCooldownPercent = v->percentage;
 	}
+    else if (UpdateKillfeedEvent::getEventID() == id)
+    {
+        const UpdateKillfeedEvent* v = static_cast<const UpdateKillfeedEvent*>(e);
+        // If local player is the killer, next visible hitmarker should be red
+        if (v->killerId == Network::getInstance()->getClientId())
+            m_isKillingBlowHitmarker = true;
+    }
     else if (RenderHitMarkerEvent::getEventID() == id)
     {
         const RenderHitMarkerEvent* v = static_cast<const RenderHitMarkerEvent*>(e);
+        // A fresh hit marker that is not a kill should match the crosshair color
+        m_isKillingBlowHitmarker = false;
         if (v->weapontype == NetShared::DamageType::Dynamite)
             m_mode = CrosshairMode::ExplosiveTriangles;
         else

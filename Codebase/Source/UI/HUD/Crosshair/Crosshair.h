@@ -31,6 +31,8 @@ private:
 	Color m_lineColor;
 	Color m_hitmarkerColor;
 	bool m_canReach;
+	// If true, render hitmarker as killing blow (red)
+	bool m_isKillingBlowHitmarker = false;
 
 	int m_maxCharges = 3;
 	int m_remainingCharges = 3;
