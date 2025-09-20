@@ -2,6 +2,104 @@
 #include "NetworkUtility.h"
 #include "StateMachine.h"
 
+/*- - - - - - MOLE.FBX INFO - - - - - -*/
+/*
+Bone Name: Root_Spine				Bone ID: 1
+Bone Name: Tail_Segment_End			Bone ID: 2
+Bone Name: Tail_Segment_Bottom		Bone ID: 3
+Bone Name: Tail_Segment_Middle		Bone ID: 4
+Bone Name: Tail_Segment_Top			Bone ID: 5
+Bone Name: Tail_Segment_Tip			Bone ID: 6
+Bone Name: Spine_Bottom				Bone ID: 7
+Bone Name: Spine_Middle				Bone ID: 8
+Bone Name: Spine_Top				Bone ID: 9
+Bone Name: Neck_Bottom				Bone ID: 10
+Bone Name: Neck_Top					Bone ID: 11
+Bone Name: Head						Bone ID: 12
+Bone Name: Hat						Bone ID: 13
+Bone Name: Head_Extra				Bone ID: 14
+Bone Name: Jaw_Top					Bone ID: 15
+Bone Name: Jaw_Top_Tipe				Bone ID: 16
+Bone Name: Nose_Bottom				Bone ID: 17
+Bone Name: Nose_Top					Bone ID: 18
+Bone Name: Tooth_Top				Bone ID: 19
+Bone Name: Jaw_Bottom				Bone ID: 20
+Bone Name: Eyes.L					Bone ID: 21
+Bone Name: Jaw_Support.L			Bone ID: 22
+Bone Name: Jaw_Support.R			Bone ID: 23
+Bone Name: Eyes.R					Bone ID: 24
+Bone Name: Shoulder.L				Bone ID: 25
+Bone Name: Arm.L					Bone ID: 26
+Bone Name: Forearm.L				Bone ID: 27
+Bone Name: Wrist.L					Bone ID: 28
+Bone Name: Hand.L					Bone ID: 29
+Bone Name: Finger_Pinky_Palm.L		Bone ID: 30
+Bone Name: Finger_Pinky_Bottom.L	Bone ID: 31
+Bone Name: Finger_Pinky_Middle.L	Bone ID: 32
+Bone Name: Finger_Pinky_Top.L		Bone ID: 33
+Bone Name: Finger_Ring_Palm.L		Bone ID: 34
+Bone Name: Finger_Ring_Bottom.L		Bone ID: 35
+Bone Name: Finger_Ring_Middle.L		Bone ID: 36
+Bone Name: Finger_Ring_Top.L		Bone ID: 37
+Bone Name: Finger_Middle_Palm.L		Bone ID: 38
+Bone Name: Finger_Middle_Bottom.L	Bone ID: 39
+Bone Name: Finger_Middle_Middle.L	Bone ID: 40
+Bone Name: Finger_Middle_Top.L		Bone ID: 41
+Bone Name: Finger_Index_Palm.L		Bone ID: 42
+Bone Name: Finger_Index_Bottom.L	Bone ID: 43
+Bone Name: Finger_Index_Middle.L	Bone ID: 44
+Bone Name: Finger_Index_Top.L		Bone ID: 45
+Bone Name: Finger_Thumb_Bottom.L	Bone ID: 46
+Bone Name: Finger_Thumb_Middle.L	Bone ID: 47
+Bone Name: Finger_Thumb_Top.L		Bone ID: 48
+Bone Name: Tool.L					Bone ID: 49
+Bone Name: Shoulder.R				Bone ID: 50
+Bone Name: Arm.R					Bone ID: 51
+Bone Name: Forearm.R				Bone ID: 52
+Bone Name: Wrist.R					Bone ID: 53
+Bone Name: Hand.R					Bone ID: 54
+Bone Name: Finger_Pinky_Palm.R		Bone ID: 55
+Bone Name: Finger_Pinky_Bottom.R	Bone ID: 56
+Bone Name: Finger_Pinky_Middle.R	Bone ID: 57
+Bone Name: Finger_Pinky_Top.R		Bone ID: 58
+Bone Name: Finger_Ring_Palm.R		Bone ID: 59
+Bone Name: Finger_Ring_Bottom.R		Bone ID: 60
+Bone Name: Finger_Ring_Middle.R		Bone ID: 61
+Bone Name: Finger_Ring_Top.R		Bone ID: 62
+Bone Name: Finger_Middle_Palm.R		Bone ID: 63
+Bone Name: Finger_Middle_Bottom.R	Bone ID: 64
+Bone Name: Finger_Middle_Middle.R	Bone ID: 65
+Bone Name: Finger_Middle_Top.R		Bone ID: 66
+Bone Name: Finger_Index_Palm.R		Bone ID: 67
+Bone Name: Finger_Index_Bottom.R	Bone ID: 68
+Bone Name: Finger_Index_Middle.R	Bone ID: 69
+Bone Name: Finger_Index_Top.R		Bone ID: 70
+Bone Name: Finger_Thumb_Bottom.R	Bone ID: 71
+Bone Name: Finger_Thumb_Middle.R	Bone ID: 72
+Bone Name: Finger_Thumb_Top.R		Bone ID: 73
+Bone Name: Tool.R					Bone ID: 74
+Bone Name: Bag						Bone ID: 75
+Bone Name: Belly					Bone ID: 76
+Bone Name: Hip.L					Bone ID: 77
+Bone Name: Thigh.L					Bone ID: 78
+Bone Name: Shin.L					Bone ID: 79
+Bone Name: Ankle.L					Bone ID: 80
+Bone Name: Hip.R					Bone ID: 81
+Bone Name: Thigh.R					Bone ID: 82
+Bone Name: Shin.R					Bone ID: 83
+Bone Name: Ankle.R					Bone ID: 84
+Bone Name: FootIK_Controller.L		Bone ID: 85
+Bone Name: HeelIK.L					Bone ID: 86
+Bone Name: Foot.L					Bone ID: 87
+Bone Name: Toes.L					Bone ID: 88
+Bone Name: FootIK_Controller.R		Bone ID: 89
+Bone Name: HeelIK.R					Bone ID: 90
+Bone Name: Foot.R					Bone ID: 91
+Bone Name: Toes.R					Bone ID: 92
+*/
+
+
+
 namespace StateMachine_Player_Event {
 	enum Enum : UINT64 {
 		// Movement

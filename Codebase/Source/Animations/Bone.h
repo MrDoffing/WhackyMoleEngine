@@ -27,6 +27,7 @@ public:
 	std::vector<Bone*>& getChildren();
 	Bone* getChild(int index);
 	Bone* searchChild(int index);
+	Bone* searchChild(std::string name);
 	int getNrOfChildren() const;
 
 	void setParent(Bone * parent);
