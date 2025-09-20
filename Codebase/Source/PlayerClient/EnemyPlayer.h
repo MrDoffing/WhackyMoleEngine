@@ -81,10 +81,6 @@ private:
 	void lerpToPos(float3 pos);
 	void setTargetRotation(Quaternion rotation);
 
-	//AnimationMapping 
-	std::map<NetShared::AnimationEvent::AnimationType, int> netAnimEnumToId;
-	void setUpAnimationIds();
-
 	//Power up timers
 	std::bitset<(size_t)PowerupType::LENGTH> m_powerupStates;
 

@@ -11,13 +11,11 @@
 #include "DepositStation.h"
 #include "toolvisual.h"
 
-
 #include "IOHandler.h" // DEBUG
 
 void EnemyPlayer::setUpAnimationIds()
 {
 	////Mole mapping 
-	/*
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::OTPose] = 0;
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Die] = 1;
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Falling] = 2;
@@ -38,7 +36,7 @@ void EnemyPlayer::setUpAnimationIds()
 
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Throw] = -2;
 	netAnimEnumToId[NetShared::AnimationEvent::AnimationType::Deposit] = -1;
-	*/
+
 
 	//Mole Bone mapping 
 	/*	Root body 0
@@ -118,7 +116,6 @@ EnemyPlayer::EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 po
 
 	m_animated_character.load("Mole.fbx");
 	m_animated_character.setColor(m_color);
-	setUpAnimationIds();
 	m_animated_character.renderOutline(true);
 	//m_mesh_character.load("PlayerNeutral.fbx");
 	//m_mesh_character.renderOutline(true);
@@ -358,11 +355,10 @@ void EnemyPlayer::_update(float dt)
 	m_animated_character.setPosition(this->getPosition());
 	float3 headEuler = VectorToEulerAngles(viewForward);
 	{ // set head rotation
-		// TODO: fix bug (head has strange lerping between current and blend animation in DrawableAnimation class)
-		//float limitXRotation = 0.30f;
-		//headEuler.x = Clamp(headEuler.x, limitXRotation * -DirectX::XM_PI / 2, limitXRotation * DirectX::XM_PI / 2);
-		//float4x4 headMat = DirectX::SimpleMath::Matrix::CreateFromAxisAngle(float3(1.0f, 0.0f, 0.0f), -headEuler.x);
-		//m_animated_character.moveBone(1, headMat);
+		float limitXRotation = 0.30f;
+		headEuler.x = Clamp(headEuler.x, limitXRotation * -DirectX::XM_PI / 2, limitXRotation * DirectX::XM_PI / 2);
+		float4x4 headMat = DirectX::SimpleMath::Matrix::CreateFromAxisAngle(float3(1.0f, 0.0f, 0.0f), -headEuler.x);
+		m_animated_character.moveBone(1, headMat);
 	}
 	m_animated_character.setYawPitchRoll(headEuler.y, 0, headEuler.z);
 	m_animated_character.setScale(m_scale);

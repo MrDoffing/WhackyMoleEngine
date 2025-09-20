@@ -188,7 +188,6 @@ void DepositStation::updatePileAnimation(float dt)
 	int maxGems = m_stationCapacity;
 
 	float totalFrameTime = m_pileAnimation.getCurrentAnimationLastFrameTime();
-	float currentFrameTime = m_pileAnimation.getFrameTime();
 
 	float gemsDiff = m_stationInventory - m_depositedAmountTotalAnimated;
 
