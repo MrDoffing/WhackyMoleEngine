@@ -242,6 +242,8 @@ void FbxLoader::getBones(FbxNode* node, Bone* parentBone, AnimatedModel& model)
 			if (parentBone)
 			{
 				bone = new Bone();
+				std::cout << "Bone Name: " << node->GetName() << std::endl;
+				std::cout << "Bone ID: " << model.getBoneCount() << std::endl;
 				bone->setId((int)node->GetUniqueID());
 				bone->setIndex(model.getBoneCount());
 				bone->setName(node->GetName());

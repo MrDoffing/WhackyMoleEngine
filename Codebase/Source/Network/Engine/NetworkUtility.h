@@ -94,6 +94,7 @@ namespace NetShared
 		Max
 	};
 
+	// Need to match how they are stored in the mole.fbx
 	struct AnimationEvent
 	{
 		ClientID playerId = CLIENT_ID_NULL;
@@ -139,36 +140,7 @@ namespace NetShared
 
 		} type = T_Pose;
 	};
-	/*
-	struct AnimationEvent
-	{
-		ClientID playerId = CLIENT_ID_NULL;
-		float animationSpeed = 0;
-		enum AnimationType
-		{
-			OTPose,			// 0
-			Die,			// 1
-			Falling,		// 2
-			Grapple,		// 3
-			Idle,			// 4
-			IdleNoseScratch,// 5
-			Jump,			// 6
-			Landing,		// 7
-			JumpStart,		// 8
-			Dig,			// 9
-			No,				// 10
-			Yes,			// 11
-			Pose,			// 12
-			Sprint,			// 13
-			TakeDamage,		// 14
-			Wave,			// 15
-			Dance,			// 16
-			Throw,			// 17
-			Deposit			// 18
 
-		} type = OTPose;
-	};
-	*/
 	enum class ActiveWeaponTool {
 		MeleeTool,
 		ExplosiveTool,

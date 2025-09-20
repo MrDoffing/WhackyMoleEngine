@@ -961,7 +961,7 @@ void BotPlayer::jump()
 	setVelocity(velocity);
 	m_movementState = MovementState::Air;
 
-	StateMachine::triggerEvent(StateMachine_Player_Event::OnJump);
+	StateMachine::triggerEvent(StateMachine_Player_Event::OnJumping);
 }
 
 void BotPlayer::onShapeHit(const physx::PxControllerShapeHit& hit)
@@ -1369,7 +1369,7 @@ void BotPlayer::_update(float dt)
 				StateMachine::triggerEvent(StateMachine_Player_Event::OnEmote0); // dance emote
 			}
 			else if (isPathfinding) {
-				StateMachine::triggerEvent(StateMachine_Player_Event::AnyMovement);
+				StateMachine::triggerEvent(StateMachine_Player_Event::FullMovement);
 			}
 			else if (!isMoving) {
 				StateMachine::triggerEvent(StateMachine_Player_Event::NoMovement);

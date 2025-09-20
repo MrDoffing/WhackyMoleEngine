@@ -43,7 +43,7 @@ cbuffer camBuffer : register(b1)
 {
     CameraMatrices cb_camMatrices;
 };
-#define MAX_BONE_MATRICES 64
+#define MAX_BONE_MATRICES 99 // Number of bones our current mole has
 cbuffer BoneMatricesBuffer : register(b2)
 {
     float4x4 boneMatrices[MAX_BONE_MATRICES];

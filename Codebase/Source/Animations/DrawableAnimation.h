@@ -4,6 +4,7 @@
 #include "PipelineState.h"
 #include "Outline.h"
 
+
 enum RightArmAnimMode {
 	Single,
 	Looping,
