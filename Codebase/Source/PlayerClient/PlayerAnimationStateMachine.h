@@ -220,7 +220,7 @@ protected:
 	void setupAnimationStateMachine() {
 		std::array<StateMachine_PlayerAnimationData, StateMachine_Player_ModeId::LENGTH> modesData;
 		modesData[StateMachine_Player_ModeId::Error] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::T_Pose, 1.f);
-		//Movement
+		//Movement - walking is only for controller
 		modesData[StateMachine_Player_ModeId::Idle] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Idle, 1.f);
 		modesData[StateMachine_Player_ModeId::Walk] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Walking, 1.f);
 		modesData[StateMachine_Player_ModeId::Run] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Running, 1.f);
@@ -231,10 +231,10 @@ protected:
 		modesData[StateMachine_Player_ModeId::Death] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Death, 0.8f);
 		modesData[StateMachine_Player_ModeId::Damaged] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Damage, 1.f);
 		modesData[StateMachine_Player_ModeId::Respawn] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Respawn, 1.f);
-		//ToolSwitch
+		//ToolSwitch - for switching in lobby and when we want to play an emote, it's best done without any tools
 		modesData[StateMachine_Player_ModeId::SwitchL] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Weapon_Switch_L, 1.f);
 		modesData[StateMachine_Player_ModeId::SwitchR] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Weapon_Switch_R, 1.f);
-		modesData[StateMachine_Player_ModeId::SwitchBoth] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::T_Pose, 1.f); // doesn't exist yet
+		modesData[StateMachine_Player_ModeId::SwitchBoth] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Weapon_Switch_Both, 1.f);	
 		//Pickaxe
 		modesData[StateMachine_Player_ModeId::Pickaxe] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Pickaxe_Mining, 1.f);
 		modesData[StateMachine_Player_ModeId::LobbyPickaxe] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Pickaxe_Lobby, 1.f);

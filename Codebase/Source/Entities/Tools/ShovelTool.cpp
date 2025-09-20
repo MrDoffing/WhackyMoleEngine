@@ -21,8 +21,9 @@ float4x4 ShovelTool::getDrawTransform(DrawableAnimation& player)
 {
 	static float3 toolOffset(0, 0, -0.24f);
 
-	float4x4 boneMatrix = player.getBoneMatrix(32);
-	float4x4 toolMatrix = float4x4::CreateScale(0.02f) * float4x4::CreateTranslation(toolOffset) * float4x4::CreateRotationX(DirectX::XM_PI) * boneMatrix;
+	float4x4 boneMatrix = player.getBoneMatrix(49);
+	float4x4 toolMatrix = float4x4::CreateRotationX(DirectX::XM_PI / 2) * boneMatrix;
+	//float4x4 toolMatrix = float4x4::CreateScale(0.02f) * float4x4::CreateTranslation(toolOffset) * float4x4::CreateRotationX(DirectX::XM_PI) * boneMatrix;
 
 	return toolMatrix;
 }

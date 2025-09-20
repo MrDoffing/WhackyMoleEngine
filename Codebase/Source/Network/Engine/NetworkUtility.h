@@ -137,6 +137,7 @@ namespace NetShared
 			Jump_Start,				// 33
 			Jump_Middle,			// 34
 			Jump_End,				// 35
+			Weapon_Switch_Both		// 36
 
 		} type = T_Pose;
 	};

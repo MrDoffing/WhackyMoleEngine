@@ -21,7 +21,7 @@ void PickaxeTool::_draw(const float4x4& matrix)
 
 float4x4 PickaxeTool::getDrawTransform(DrawableAnimation& player)
 {
-	float4x4 boneMatrix = player.getBoneMatrix(32);
+	float4x4 boneMatrix = player.getBoneMatrix(49);
 	float4x4 toolMatrix = float4x4::CreateRotationX(DirectX::XM_PI / 2) * boneMatrix;
 	return toolMatrix;
 }
