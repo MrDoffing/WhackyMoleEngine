@@ -37,7 +37,7 @@ void GrappleTool::_update(float dt)
 	}
 
 	DrawableAnimation& anim = getScene()->getPlayer().getAnimatedCharacter();
-	float4x4 boneMatrix = anim.getBoneMatrix(8) * m_grapple.getMatrix().Invert();
+	float4x4 boneMatrix = anim.getBoneMatrix(74) * m_grapple.getMatrix().Invert();
 	//float4x4 toolMatrix = float4x4::CreateRotationX(DirectX::XM_PI / 2) * boneMatrix;
 	float4x4 toolMatrix = boneMatrix;
 

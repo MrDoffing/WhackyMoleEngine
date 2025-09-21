@@ -375,7 +375,7 @@ void EnemyPlayer::_update(float dt)
 	}
 
 	// Headlamp
-	float4x4 headMatrix = m_animated_character.getBoneMatrix(4);
+	float4x4 headMatrix = m_animated_character.getBoneMatrix(13);
 	float3 headPos = headMatrix.Translation();
 
 	float4 dir = float4::Transform(float4(0, 0, 1, 0), headMatrix);

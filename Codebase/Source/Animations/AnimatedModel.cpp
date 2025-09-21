@@ -99,7 +99,6 @@ void AnimatedModel::updateCBufferMatrices(Keyframe& keyframe, ConstantBuffer<Ani
 	{
 		boneMatrices.boneMatrices[i] = keyframe.transforms[i];
 	}
-
 	cbuffer_boneMatrices.set(boneMatrices);
 	cbuffer_boneMatrices.updateBuffer();
 }

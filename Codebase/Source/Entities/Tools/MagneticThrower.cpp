@@ -49,7 +49,7 @@ void MagneticThrower::updateHeldDynamite(std::shared_ptr<GameObject>& heldDynami
 		return;
 
 	float3 toolOffset{};
-	float4x4 boneMatrix = getScene()->getPlayer().getAnimatedCharacter().getBoneMatrix(32);
+	float4x4 boneMatrix = getScene()->getPlayer().getAnimatedCharacter().getBoneMatrix(49);
 	float4x4 toolMatrix = float4x4::CreateRotationX(DirectX::XM_PI / 2) * float4x4::CreateTranslation(toolOffset) * boneMatrix;
 	float3 scale, position;
 	Quaternion rotation;
