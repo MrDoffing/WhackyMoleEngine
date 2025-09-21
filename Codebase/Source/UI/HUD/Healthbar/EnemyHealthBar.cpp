@@ -2,8 +2,7 @@
 #include "EnemyHealthBar.h"
 #include "Scene.h"
 #include "Profiler.h"
-#include "EnemyPlayer.h"
-#include "BotPlayer.h"
+#include "PlayerState.h"
 
 EnemyHealthBar::EnemyHealthBar()
 {
@@ -126,8 +125,8 @@ void EnemyHealthbarRenderer::updateHealthBars()
 		return;
 	}
 
-	const std::vector<std::shared_ptr<EnemyPlayer>>& enemies = *getScene()->getGameObjects<EnemyPlayer>();
-	for (std::shared_ptr<EnemyPlayer> player : enemies)
+	const std::vector<std::shared_ptr<PlayerState>>& players = *getScene()->getGameObjects<PlayerState>();
+	for (std::shared_ptr<PlayerState> player : players)
 	{
 		ClientID id = player->getClientId();
 		if (!m_healthBars.count(id))	// first access, init
@@ -136,19 +135,6 @@ void EnemyHealthbarRenderer::updateHealthBars()
 		}
 
 		float health = player->getHealth() / 100.f; // todo update if max hp change
-
-		m_healthBars[id]->setHealth(health);
-	}
-
-	for (std::shared_ptr<BotPlayer> botPlayer : *scene->getGameObjects<BotPlayer>())
-	{
-		ClientID id = botPlayer->getClientId();
-		if (!m_healthBars.count(id))	// first access, init
-		{
-			m_healthBars[id] = std::make_shared<EnemyHealthBar>();
-		}
-
-		float health = botPlayer->getHealth() / 100.f; // todo update if max hp change
 
 		m_healthBars[id]->setHealth(health);
 	}
@@ -172,25 +158,6 @@ bool EnemyHealthbarRenderer::isOccluded(float3 position)
 
 EnemyHealthbarRenderer::EnemyHealthbarRenderer()
 {
-}
-
-// depricated remove unless other solution doesn't work
-void EnemyHealthbarRenderer::initHealthBars()
-{
-	Scene* scene = getScene();
-	if (scene == nullptr)
-	{
-		ErrorLogger::logError("scene unavailable in EnemyHealthbarRenderer::initHealthBars.");
-		return;
-	}
-
-	m_healthBars.clear();
-
-	const std::vector<std::shared_ptr<EnemyPlayer>>& enemies = *scene->getGameObjects<EnemyPlayer>();
-	for (std::shared_ptr<EnemyPlayer> player : enemies)
-	{
-		m_healthBars[player->getClientId()] = std::make_shared<EnemyHealthBar>();
-	}
 }
 
 void EnemyHealthbarRenderer::update(float dt)
@@ -226,66 +193,35 @@ void EnemyHealthbarRenderer::draw()
 
 	*/
 
-	const std::vector<std::shared_ptr<EnemyPlayer>>& enemies = *scene->getGameObjects<EnemyPlayer>();
-	for (std::shared_ptr<EnemyPlayer> enemy : enemies)
+	const std::vector<std::shared_ptr<PlayerState>>& players = *scene->getGameObjects<PlayerState>();
+	for (std::shared_ptr<PlayerState> player : players)
 	{
-		float3 position = enemy->getPosition();
-		ClientID id = enemy->getClientId();
+		const ClientID clientId = player->getClientId();
+		const bool isLocalPlayer = (clientId == getScene()->getPlayer().getClientId());
+		const PlayerObject* playerObject = player->getPlayerObject();
+		if (clientId == CLIENT_ID_NULL || isLocalPlayer || playerObject == nullptr)
+			continue;
+		const float3 position = playerObject->getPosition();
+		std::shared_ptr<EnemyHealthBar> healthbar = m_healthBars[clientId];
 		float4 hPos;
-
 		if (!isOccluded(position) && camera.isPointInsideFrustum(position, hPos))
 		{
 			// Calc where on screen to draw
-			const float3 m_hoveringText_offset = float3(0, 0.17f, 0); // taken from SceneManager::drawTextAboveEnemy
-			float3 drawPosition = position + float3::Transform(m_hoveringText_offset, enemy->getRotationMatrix());
+			float3 drawPosition = position + float3::Transform(m_healthbar_offset, playerObject->getRotationMatrix());
 			camera.isPointInsideFrustum(drawPosition, hPos);	// get screenpos of position above enemy head
 
 			float2 uv = float2(Map(hPos.x, -1, 1, 0, 1), 1 - Map(hPos.y, -1, 1, 0, 1)); // transform [-1, 1] -> [0, 1]
 			float2 fSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 			float2 screenCoord = uv * fSize;
-			m_healthBars[id]->setTranslation(screenCoord);
+			healthbar->setTranslation(screenCoord);
 
 			// Calc how big 
-			const float2 m_hoveringText_scaleRange = float2(0.28f, 0.456f);
-			const float2 m_hoveringText_distanceRange = float2(1.f, 10.f);
-
 			float distance = (camera.getPosition() - position).Length();
-			float scale = Clamp<float>(distance, m_hoveringText_distanceRange.x, m_hoveringText_distanceRange.y);
-			scale = Map(scale, m_hoveringText_distanceRange.x, m_hoveringText_distanceRange.y, m_hoveringText_scaleRange.y, m_hoveringText_scaleRange.x);
-			m_healthBars[id]->setScale(scale);
+			float scale = Clamp<float>(distance, m_healthbar_distanceRange.x, m_healthbar_distanceRange.y);
+			scale = Map(scale, m_healthbar_distanceRange.x, m_healthbar_distanceRange.y, m_healthbar_scaleRange.y, m_healthbar_scaleRange.x);
+			healthbar->setScale(scale);
 
-			m_healthBars[id]->render();
-		}
-	}
-
-	for (std::shared_ptr<BotPlayer> bot : *scene->getGameObjects<BotPlayer>())
-	{
-		float3 position = bot->getPosition();
-		ClientID id = bot->getClientId();
-		float4 hPos;
-
-		if (!isOccluded(position) && camera.isPointInsideFrustum(position, hPos))
-		{
-			// Calc where on screen to draw
-			const float3 m_hoveringText_offset = float3(0, 0.57f, 0); // taken from SceneManager::drawTextAboveEnemy
-			float3 drawPosition = position + float3::Transform(m_hoveringText_offset, bot->getRotationMatrix());
-			camera.isPointInsideFrustum(drawPosition, hPos);	// get screenpos of position above enemy head
-
-			float2 uv = float2(Map(hPos.x, -1, 1, 0, 1), 1 - Map(hPos.y, -1, 1, 0, 1)); // transform [-1, 1] -> [0, 1]
-			float2 fSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
-			float2 screenCoord = uv * fSize;
-			m_healthBars[id]->setTranslation(screenCoord);
-
-			// Calc how big 
-			const float2 m_hoveringText_scaleRange = float2(0.28f, 0.456f);
-			const float2 m_hoveringText_distanceRange = float2(1.f, 10.f);
-
-			float distance = (camera.getPosition() - position).Length();
-			float scale = Clamp<float>(distance, m_hoveringText_distanceRange.x, m_hoveringText_distanceRange.y);
-			scale = Map(scale, m_hoveringText_distanceRange.x, m_hoveringText_distanceRange.y, m_hoveringText_scaleRange.y, m_hoveringText_scaleRange.x);
-			m_healthBars[id]->setScale(scale);
-
-			m_healthBars[id]->render();
+			healthbar->render();
 		}
 	}
 }
