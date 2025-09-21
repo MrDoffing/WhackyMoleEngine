@@ -158,7 +158,7 @@ void EnemyPlayer::onPlayerStateMessage(PlayerStateMessage messageType, DataStrea
 	}
 	case PlayerStateMessage::StartGrappling: {
 		float3 pos, dir;
-		message >> pos, dir;
+		message >> pos >> dir;
 		startGrappling(pos, dir);
 		break;
 	}
