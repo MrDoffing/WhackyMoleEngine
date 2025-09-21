@@ -99,8 +99,13 @@ void PlayerClient::_draw(const float4x4& matrix)
 			m_meleeTool->draw();
 	}
 
-	if (Graphics::getInstance()->getActiveCameraIndex() == CameraMode::thirdPerson)
+	if (Graphics::getInstance()->getActiveCameraIndex() == CameraMode::thirdPerson) {
 		m_animated_character.draw();
+		//See PlayerAnimationsStateMachine.h for bone index reference
+		m_eyeR.draw(m_animated_character.getBoneMatrix(24));
+		m_eyeL.draw(m_animated_character.getBoneMatrix(21));
+		m_mineralBag.draw(m_animated_character.getBoneMatrix(75));
+	}
 
 	/* ImGui window to test headlamp properties (DEBUG) */
 	//if (ImGui::Begin("Headlamp"))
@@ -243,7 +248,6 @@ void PlayerClient::onInitilization()
 	m_movementTool->link(getScene());
 	m_movementTool->onInitilization();
 	m_meleeTool = CreateMeleeTool(loadoutInfo.m_meleeToolType);
-	//m_meleeTool = CreateMeleeTool(MeleeToolType::Drill);
 	m_meleeTool->link(getScene());
 	m_meleeTool->onInitilization();
 
@@ -251,6 +255,9 @@ void PlayerClient::onInitilization()
 
 	// Mole
 	m_animated_character.load("Mole.fbx");
+	m_eyeR.load("Mole_Eyes_Normal_R.fbx");
+	m_eyeL.load("Mole_Eyes_Normal_L.fbx");
+	m_mineralBag.load("inventory_bag_0.fbx");
 	StateMachine::triggerEvent(StateMachine_Player_Event::Finished);
 }
 

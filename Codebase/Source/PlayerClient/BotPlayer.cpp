@@ -61,6 +61,10 @@ void BotPlayer::_draw(const float4x4& matrix)
 	m_animated_character.setRenderingSpace(renderingSpace);
 
 	m_animated_character.draw();
+	//See PlayerAnimationsStateMachine.h for bone index reference
+	m_eyeR.draw(m_animated_character.getBoneMatrix(24));
+	m_eyeL.draw(m_animated_character.getBoneMatrix(21));
+
 	static bool drawHeadlamp = true;
 #if DEV_MODE
 	if (IO::get()->keyPressed(DirectX::Keyboard::D8))
@@ -69,7 +73,7 @@ void BotPlayer::_draw(const float4x4& matrix)
 	if (drawHeadlamp)
 		m_headlamp.draw();
 	if (isAlive()) {
-		m_meshMineralBag.draw(m_animated_character.getMatrix());
+		m_meshMineralBag.draw(m_animated_character.getBoneMatrix(75));
 	}
 
 	if (m_showDebugInfo) {
@@ -1286,6 +1290,8 @@ void BotPlayer::onInitilization()
 
 	// Mole
 	m_animated_character.load("Mole.fbx");
+	m_eyeR.load("Mole_Eyes_Normal_R.fbx");
+	m_eyeL.load("Mole_Eyes_Normal_L.fbx");
 	m_animated_character.renderOutline(true);
 
 	// Teammate
@@ -1429,6 +1435,13 @@ void BotPlayer::_update(float dt)
 			m_animated_character.moveBone(1, mat);
 		}
 		m_animated_character.setYawPitchRoll(euler.y, 0, euler.z);
+	}
+
+	{ // Eyes
+		float4x4 eyeLMatrix = m_animated_character.getBoneMatrix(21);
+		float4x4 eyeRMatrix = m_animated_character.getBoneMatrix(24);
+		m_eyeL.setPosition(eyeLMatrix.Translation());
+		m_eyeR.setPosition(eyeRMatrix.Translation());
 	}
 
 	{ // Headlamp

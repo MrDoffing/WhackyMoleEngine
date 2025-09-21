@@ -384,7 +384,7 @@ void LobbyV2UIState::updateCharacterOverview(float dt)
 			const std::shared_ptr<AnimationObject>& obj = objects[0];
 			if (obj->getAnimation().isLoaded()) {
 				m_setupCharacter = true;
-				obj->getAnimation().setAnimation(4);
+				obj->getAnimation().setAnimation(1);
 				Color col = ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(m_colorPicker_selected), ShapeLib::Mineral::PartType::Right);
 				obj->getAnimation().setColor(col.getRGB());
 			}

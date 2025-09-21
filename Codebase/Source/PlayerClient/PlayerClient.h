@@ -34,8 +34,16 @@ private:
 	ClientID m_playerId = CLIENT_ID_NULL;
 	bool m_godMode = false;
 
+	//Mole
 	bool m_stateMachine_isOngoing = false;
 	DrawableAnimation m_animated_character;
+	//Mole eyes - TODO: system to decide which eye mesh to use (normal, confused, dead, etc)
+	DrawableMesh m_eyeR;
+	DrawableMesh m_eyeL;
+	//Mole cosmetics - TODO: system to decide which cosmetic to use (hat, backpack, etc)
+	DrawableMesh m_hat;
+	DrawableMesh m_mineralBag;
+
 
 	enum RegenerateState {
 		Inactive, Begin, Active, End

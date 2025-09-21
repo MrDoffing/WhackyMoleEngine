@@ -44,6 +44,8 @@ private:
 	PlayerState* m_playerState = nullptr;
 
 	DrawableAnimation m_animated_character;
+	DrawableMesh m_eyeR;
+	DrawableMesh m_eyeL;
 
 	// Bot decision logic parameters
 	bool m_showDebugInfo = false;
