@@ -183,6 +183,7 @@ namespace PlayerStateMachine {
 			OnLobbyJetpack,
 			//Grapple
 			OnGrapple,				// grappling hook is active
+			OnGrappleHanging,
 			OnGrappleRelease,		// release grappling
 			OnLobbyGrapple,
 			//Emotes
@@ -240,6 +241,7 @@ namespace PlayerStateMachine {
 			LobbyJetpack,
 			//Grapple
 			Grapple,
+			GrappleHanging,
 			LobbyGrapple,
 			//Emotes
 			Emote0,
@@ -278,7 +280,7 @@ namespace PlayerStateMachine {
 			modesData[ModeId::JumpMiddle] = AnimationData(PlayerStateMachine::Animation::Jump_Middle, 1.f);
 			modesData[ModeId::JumpEnd] = AnimationData(PlayerStateMachine::Animation::Jump_End, 1.f);
 			modesData[ModeId::Fall] = AnimationData(PlayerStateMachine::Animation::Falling, 1.f);
-			modesData[ModeId::Land] = AnimationData(PlayerStateMachine::Animation::T_Pose, 1.f);	// doesn't exist yet
+			modesData[ModeId::Land] = AnimationData(PlayerStateMachine::Animation::Jump_End, 1.f);					// doesn't exist yet
 			modesData[ModeId::Death] = AnimationData(PlayerStateMachine::Animation::Death, 0.8f);
 			modesData[ModeId::Damaged] = AnimationData(PlayerStateMachine::Animation::Damage, 1.f);
 			modesData[ModeId::Respawn] = AnimationData(PlayerStateMachine::Animation::Respawn, 1.f);
@@ -289,34 +291,35 @@ namespace PlayerStateMachine {
 			//Pickaxe
 			modesData[ModeId::Pickaxe] = AnimationData(PlayerStateMachine::Animation::Pickaxe_Mining, 1.f);
 			modesData[ModeId::PickaxeBedrock] = AnimationData(PlayerStateMachine::Animation::Pickaxe_Bedrock, 1.f);
-			modesData[ModeId::LobbyPickaxe] = AnimationData(PlayerStateMachine::Animation::Pickaxe_Lobby, 1.f);
+			modesData[ModeId::LobbyPickaxe] = AnimationData(PlayerStateMachine::Animation::Pickaxe_Lobby, 1.f);		// doesn't exist yet
 			//Spade
-			modesData[ModeId::Spade] = AnimationData(PlayerStateMachine::Animation::Spade_Mining, 1.f);
-			modesData[ModeId::SpadeBedrock] = AnimationData(PlayerStateMachine::Animation::Spade_Bedrock, 1.f);
-			modesData[ModeId::LobbySpade] = AnimationData(PlayerStateMachine::Animation::Spade_Lobby, 1.f);
+			modesData[ModeId::Spade] = AnimationData(PlayerStateMachine::Animation::Spade_Mining, 1.f);				// doesn't exist yet
+			modesData[ModeId::SpadeBedrock] = AnimationData(PlayerStateMachine::Animation::Spade_Bedrock, 1.f);		// doesn't exist yet
+			modesData[ModeId::LobbySpade] = AnimationData(PlayerStateMachine::Animation::Spade_Lobby, 1.f);			// doesn't exist yet
 			//Bomb
 			modesData[ModeId::Bomb] = AnimationData(PlayerStateMachine::Animation::Bomb_Throwing, 1.f);
-			modesData[ModeId::LobbyBomb] = AnimationData(PlayerStateMachine::Animation::Bomb_Lobby, 1.f);
+			modesData[ModeId::LobbyBomb] = AnimationData(PlayerStateMachine::Animation::Bomb_Lobby, 1.f);			// doesn't exist yet
 			//Firework
-			modesData[ModeId::Firework] = AnimationData(PlayerStateMachine::Animation::Firework_Throwing, 1.f);
-			modesData[ModeId::LobbyFirework] = AnimationData(PlayerStateMachine::Animation::Firework_Lobby, 1.f);
+			modesData[ModeId::Firework] = AnimationData(PlayerStateMachine::Animation::Firework_Throwing, 1.f);		// doesn't exist yet
+			modesData[ModeId::LobbyFirework] = AnimationData(PlayerStateMachine::Animation::Firework_Lobby, 1.f);	// doesn't exist yet
 			//Jetpack
-			modesData[ModeId::Jetpack] = AnimationData(PlayerStateMachine::Animation::T_Pose, 1.f);	// doesn't exist yet
-			modesData[ModeId::LobbyJetpack] = AnimationData(PlayerStateMachine::Animation::T_Pose, 1.f); // doesn't exist yet
+			modesData[ModeId::Jetpack] = AnimationData(PlayerStateMachine::Animation::T_Pose, 1.f);					// doesn't exist yet
+			modesData[ModeId::LobbyJetpack] = AnimationData(PlayerStateMachine::Animation::T_Pose, 1.f);			// doesn't exist yet
 			//Grapple
-			modesData[ModeId::Grapple] = AnimationData(PlayerStateMachine::Animation::Grappling, 1.f);
-			modesData[ModeId::LobbyGrapple] = AnimationData(PlayerStateMachine::Animation::Grapple_Lobby, 1.f);
+			modesData[ModeId::Grapple] = AnimationData(PlayerStateMachine::Animation::Grappling, 1.f);				// doesn't exist yet
+			modesData[ModeId::GrappleHanging] = AnimationData(PlayerStateMachine::Animation::Hanging, 1.f);			// doesn't exist yet
+			modesData[ModeId::LobbyGrapple] = AnimationData(PlayerStateMachine::Animation::Grapple_Lobby, 1.f);		// doesn't exist yet
 			//Emotes
-			modesData[ModeId::Emote0] = AnimationData(PlayerStateMachine::Animation::Emote_Dance, 1.f);
-			modesData[ModeId::Emote1] = AnimationData(PlayerStateMachine::Animation::Emote_Cute, 1.f);
-			modesData[ModeId::Emote2] = AnimationData(PlayerStateMachine::Animation::Emote_Laugh, 1.f);
-			modesData[ModeId::Emote3] = AnimationData(PlayerStateMachine::Animation::Emote_Nose_Scratch, 1.f);
-			modesData[ModeId::Emote4] = AnimationData(PlayerStateMachine::Animation::Emote_Search, 1.f);
-			modesData[ModeId::Emote5] = AnimationData(PlayerStateMachine::Animation::Emote_Sinister, 1.f);
-			modesData[ModeId::Emote6] = AnimationData(PlayerStateMachine::Animation::Emote_Suprised, 1.f); 
-			modesData[ModeId::Emote7] = AnimationData(PlayerStateMachine::Animation::Emote_Wave, 1.f); 
-			modesData[ModeId::Emote8] = AnimationData(PlayerStateMachine::Animation::T_Pose, 1.f); // doesn't exist yet
-			modesData[ModeId::Emote9] = AnimationData(PlayerStateMachine::Animation::T_Pose, 1.f); // doesn't exist yet
+			modesData[ModeId::Emote0] = AnimationData(PlayerStateMachine::Animation::Emote_Dance, 1.f);				// doesn't exist yet
+			modesData[ModeId::Emote1] = AnimationData(PlayerStateMachine::Animation::Emote_Cute, 1.f);				// doesn't exist yet
+			modesData[ModeId::Emote2] = AnimationData(PlayerStateMachine::Animation::Emote_Laugh, 1.f);				// doesn't exist yet
+			modesData[ModeId::Emote3] = AnimationData(PlayerStateMachine::Animation::Emote_Nose_Scratch, 1.f);		// doesn't exist yet
+			modesData[ModeId::Emote4] = AnimationData(PlayerStateMachine::Animation::Emote_Search, 1.f);			// doesn't exist yet
+			modesData[ModeId::Emote5] = AnimationData(PlayerStateMachine::Animation::Emote_Sinister, 1.f);			// doesn't exist yet
+			modesData[ModeId::Emote6] = AnimationData(PlayerStateMachine::Animation::Emote_Suprised, 1.f); 			// doesn't exist yet
+			modesData[ModeId::Emote7] = AnimationData(PlayerStateMachine::Animation::Emote_Wave, 1.f); 				// doesn't exist yet
+			modesData[ModeId::Emote8] = AnimationData(PlayerStateMachine::Animation::T_Pose, 1.f);					// doesn't exist yet
+			modesData[ModeId::Emote9] = AnimationData(PlayerStateMachine::Animation::T_Pose, 1.f);					// doesn't exist yet
 			for (const auto& data : modesData)
 				StateMachine::addMode(data);
 
@@ -332,20 +335,20 @@ namespace PlayerStateMachine {
 			StateMachine::addTransition(ModeId::Walk, ModeId::Run, EventId::FullMovement);
 			StateMachine::addTransition(ModeId::Idle, ModeId::Run, EventId::FullMovement);
 			StateMachine::addTransition(ModeId::Run, ModeId::Idle, EventId::NoMovement);
-			StateMachine::addTransition(ModeId::Idle, ModeId::Idle, EventId::Finished); // Idle Looping
-			StateMachine::addTransition(ModeId::Run, ModeId::Run, EventId::Finished); // Run Looping
-			StateMachine::addTransition(ModeId::Walk, ModeId::Walk, EventId::Finished); // Walk Looping
+			StateMachine::addTransition(ModeId::Idle, ModeId::Idle, EventId::Finished);		// Idle Looping
+			StateMachine::addTransition(ModeId::Run, ModeId::Run, EventId::Finished);		// Run Looping
+			StateMachine::addTransition(ModeId::Walk, ModeId::Walk, EventId::Finished);		// Walk Looping
 			// Movement -> Jumping
 			StateMachine::addTransition(group_movement, ModeId::JumpStart, EventId::OnJumping);
 			StateMachine::addTransition(group_movement, ModeId::Fall, EventId::OnFalling);
 			// Jumping transitions
 			StateMachine::addTransition(ModeId::JumpStart, ModeId::JumpMiddle, EventId::Finished);
+			StateMachine::addTransition(ModeId::JumpMiddle, ModeId::JumpMiddle, EventId::Finished); // jump in air Looping
 			StateMachine::addTransition(ModeId::JumpMiddle, ModeId::JumpEnd, EventId::OnLanding);
 			StateMachine::addTransition(ModeId::JumpStart, ModeId::JumpEnd, EventId::OnLanding);
 			StateMachine::addTransition(ModeId::JumpEnd, ModeId::Idle, EventId::Finished);
-			StateMachine::addTransition(ModeId::JumpMiddle, ModeId::JumpMiddle, EventId::Finished); // jump in air Looping
 			// Falling transitions
-			StateMachine::addTransition(ModeId::Fall, ModeId::Fall, EventId::Finished); // jump in air Looping
+			StateMachine::addTransition(ModeId::Fall, ModeId::Fall, EventId::Finished);				// in air Looping
 			StateMachine::addTransition(ModeId::Fall, ModeId::Land, EventId::OnLanding);
 			// Death
 			StateMachine::addTransition(group_all, ModeId::Death, EventId::OnDeath);
@@ -355,8 +358,12 @@ namespace PlayerStateMachine {
 			StateMachine::addTransition(ModeId::Damaged, ModeId::Idle, EventId::Finished);
 			// Grapple
 			StateMachine::addTransition(group_all - ModeId::Death - ModeId::Damaged - ModeId::Grapple, ModeId::Grapple, EventId::OnGrapple);
-			StateMachine::addTransition(ModeId::Grapple, ModeId::Idle, EventId::OnGrappleRelease); // Grapple Looping
+			StateMachine::addTransition(ModeId::Grapple, ModeId::Idle, EventId::OnGrappleRelease);
 			StateMachine::addTransition(ModeId::Grapple, ModeId::Grapple, EventId::Finished); // Grapple Looping
+			StateMachine::addTransition(ModeId::Grapple, ModeId::GrappleHanging, EventId::OnGrappleHanging);
+			StateMachine::addTransition(ModeId::GrappleHanging, ModeId::GrappleHanging, EventId::Finished); // Grapple hanging Looping
+			StateMachine::addTransition(ModeId::GrappleHanging, ModeId::Fall, EventId::OnFalling);
+			StateMachine::addTransition(ModeId::Grapple, ModeId::Fall, EventId::OnFalling);
 			// Emote
 			std::array<bool, ModeId::LENGTH> emoteIsLooping;
 			emoteIsLooping[ModeId::Emote0] = true; // Dance emote shall loop
