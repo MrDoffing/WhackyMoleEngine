@@ -121,9 +121,11 @@ namespace StateMachine_Player_Event {
 		OnWeaponSwitchBoth,		//When switching tool in lobby
 		//Pickaxe
 		OnPickaxeMining,
+		OnPickaxeBedrock,
 		OnLobbyPickaxe,
 		//Spade
 		OnSpadeMining,
+		OnSpadeBedrock,
 		OnLobbySpade,
 		//Bomb
 		OnBombThrowing,
@@ -165,10 +167,12 @@ namespace StateMachine_Player_ModeId {
 		//Common
 		Damaged,
 		Fall,
-		Jump,
+		Land,
+		JumpStart,
+		JumpMiddle,
+		JumpEnd,
 		Death,
 		Respawn,
-		Land,
 		Eating,
 		//ToolSwitch
 		SwitchL,
@@ -176,9 +180,11 @@ namespace StateMachine_Player_ModeId {
 		SwitchBoth,
 		//Pickaxe
 		Pickaxe,
+		PickaxeBedrock,
 		LobbyPickaxe,
 		//Spade
 		Spade,
+		SpadeBedrock,
 		LobbySpade,
 		//Bomb
 		Bomb,
@@ -225,9 +231,11 @@ protected:
 		modesData[StateMachine_Player_ModeId::Walk] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Walking, 1.f);
 		modesData[StateMachine_Player_ModeId::Run] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Running, 1.f);
 		//Common
-		modesData[StateMachine_Player_ModeId::Jump] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Jump_Start, 1.f);
+		modesData[StateMachine_Player_ModeId::JumpStart] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Jump_Start, 1.f);
+		modesData[StateMachine_Player_ModeId::JumpMiddle] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Jump_Middle, 1.f);
+		modesData[StateMachine_Player_ModeId::JumpEnd] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Jump_End, 1.f);
 		modesData[StateMachine_Player_ModeId::Fall] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Falling, 1.f);
-		modesData[StateMachine_Player_ModeId::Land] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Jump_End, 1.f);
+		modesData[StateMachine_Player_ModeId::Land] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::T_Pose, 1.f);	// doesn't exist yet
 		modesData[StateMachine_Player_ModeId::Death] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Death, 0.8f);
 		modesData[StateMachine_Player_ModeId::Damaged] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Damage, 1.f);
 		modesData[StateMachine_Player_ModeId::Respawn] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Respawn, 1.f);
@@ -237,9 +245,11 @@ protected:
 		modesData[StateMachine_Player_ModeId::SwitchBoth] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Weapon_Switch_Both, 1.f);	
 		//Pickaxe
 		modesData[StateMachine_Player_ModeId::Pickaxe] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Pickaxe_Mining, 1.f);
+		modesData[StateMachine_Player_ModeId::PickaxeBedrock] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Pickaxe_Bedrock, 1.f);
 		modesData[StateMachine_Player_ModeId::LobbyPickaxe] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Pickaxe_Lobby, 1.f);
 		//Spade
 		modesData[StateMachine_Player_ModeId::Spade] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Spade_Mining, 1.f);
+		modesData[StateMachine_Player_ModeId::SpadeBedrock] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Spade_Bedrock, 1.f);
 		modesData[StateMachine_Player_ModeId::LobbySpade] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Spade_Lobby, 1.f);
 		//Bomb
 		modesData[StateMachine_Player_ModeId::Bomb] = StateMachine_PlayerAnimationData(NetShared::AnimationEvent::AnimationType::Bomb_Throwing, 1.f);
@@ -284,17 +294,20 @@ protected:
 		StateMachine::addTransition(StateMachine_Player_ModeId::Run, StateMachine_Player_ModeId::Run, StateMachine_Player_Event::Finished); // Run Looping
 		StateMachine::addTransition(StateMachine_Player_ModeId::Walk, StateMachine_Player_ModeId::Walk, StateMachine_Player_Event::Finished); // Walk Looping
 		// Movement -> Jumping
-		StateMachine::addTransition(group_movement, StateMachine_Player_ModeId::Jump, StateMachine_Player_Event::OnJumping);
+		StateMachine::addTransition(group_movement, StateMachine_Player_ModeId::JumpStart, StateMachine_Player_Event::OnJumping);
 		StateMachine::addTransition(group_movement, StateMachine_Player_ModeId::Fall, StateMachine_Player_Event::OnFalling);
 		// Jumping transitions
-		StateMachine::addTransition(StateMachine_Player_ModeId::Jump, StateMachine_Player_ModeId::Fall, StateMachine_Player_Event::Finished);
+		StateMachine::addTransition(StateMachine_Player_ModeId::JumpStart, StateMachine_Player_ModeId::JumpMiddle, StateMachine_Player_Event::Finished);
+		StateMachine::addTransition(StateMachine_Player_ModeId::JumpMiddle, StateMachine_Player_ModeId::JumpEnd, StateMachine_Player_Event::OnLanding);
+		StateMachine::addTransition(StateMachine_Player_ModeId::JumpStart, StateMachine_Player_ModeId::JumpEnd, StateMachine_Player_Event::OnLanding);
+		StateMachine::addTransition(StateMachine_Player_ModeId::JumpEnd, StateMachine_Player_ModeId::Idle, StateMachine_Player_Event::Finished);
+		StateMachine::addTransition(StateMachine_Player_ModeId::JumpMiddle, StateMachine_Player_ModeId::JumpMiddle, StateMachine_Player_Event::Finished); // jump in air Looping
+		// Falling transitions
+		StateMachine::addTransition(StateMachine_Player_ModeId::Fall, StateMachine_Player_ModeId::Fall, StateMachine_Player_Event::Finished); // jump in air Looping
 		StateMachine::addTransition(StateMachine_Player_ModeId::Fall, StateMachine_Player_ModeId::Land, StateMachine_Player_Event::OnLanding);
-		StateMachine::addTransition(StateMachine_Player_ModeId::Jump, StateMachine_Player_ModeId::Land, StateMachine_Player_Event::OnLanding);
-		StateMachine::addTransition(StateMachine_Player_ModeId::Land, StateMachine_Player_ModeId::Idle, StateMachine_Player_Event::Finished);
-		StateMachine::addTransition(StateMachine_Player_ModeId::Fall, StateMachine_Player_ModeId::Fall, StateMachine_Player_Event::Finished); // Fall Looping
 		// Death
 		StateMachine::addTransition(group_all, StateMachine_Player_ModeId::Death, StateMachine_Player_Event::OnDeath);
-		StateMachine::addTransition(StateMachine_Player_ModeId::Death, StateMachine_Player_ModeId::Idle, StateMachine_Player_Event::OnRespawn);
+		StateMachine::addTransition(StateMachine_Player_ModeId::Death, StateMachine_Player_ModeId::Respawn, StateMachine_Player_Event::OnRespawn);
 		// Take Damage
 		StateMachine::addTransition(group_all - StateMachine_Player_ModeId::Death, StateMachine_Player_ModeId::Damaged, StateMachine_Player_Event::OnDamage);
 		StateMachine::addTransition(StateMachine_Player_ModeId::Damaged, StateMachine_Player_ModeId::Idle, StateMachine_Player_Event::Finished);
@@ -319,7 +332,7 @@ protected:
 		}
 		StateMachine::addTransition(group_emotes, StateMachine_Player_ModeId::Walk, StateMachine_Player_Event::MediumMovement);
 		StateMachine::addTransition(group_emotes, StateMachine_Player_ModeId::Run, StateMachine_Player_Event::FullMovement);
-		StateMachine::addTransition(group_emotes, StateMachine_Player_ModeId::Jump, StateMachine_Player_Event::OnJumping);
+		StateMachine::addTransition(group_emotes, StateMachine_Player_ModeId::JumpStart, StateMachine_Player_Event::OnJumping);
 		StateMachine::addTransition(group_emotes, StateMachine_Player_ModeId::Fall, StateMachine_Player_Event::OnFalling);
 	}
 	void updatePlayerAnimationStateMachine(bool animationIsOngoing) {
