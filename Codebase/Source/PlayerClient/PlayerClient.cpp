@@ -66,6 +66,16 @@ PlayerClient::~PlayerClient()
 {
 }
 
+void PlayerClient::syncGrappleStart(float3 pos, float3 dir)
+{
+	getPlayerState()->syncGrappleStart(pos, dir);
+}
+
+void PlayerClient::syncGrappleStop()
+{
+	getPlayerState()->syncGrappleStop();
+}
+
 void PlayerClient::triggerDigAnim(PlayerStateMachine::Animation::Enum anim, float speed, RightArmAnimMode mode)
 {
 	m_animated_character.setRightArmMode(mode);
@@ -696,9 +706,6 @@ void PlayerClient::_update(float dt)
 		data.rotation = isAlive() ? getRotation() : m_animated_character.getRotation(); // don't sync rotating dead body.
 		data.direction = float3(0, 0, 1);
 		data.activeTool = m_activeWeaponTool;
-
-		// TODO: can sync grapple here?
-		//       data.grappleData
 		m_playerState->updateEnemy(data);
 	}
 

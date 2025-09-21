@@ -34,9 +34,7 @@ private:
 
 	//Pickaxe m_pickaxe;
 	GrapplingHook m_grapplingHook;
-
-	bool m_grappling = false;
-	GrappleData m_grapplingData;
+	bool m_isGrappling = false;
 
 	// Teammate params
 	bool m_isTeammate; // (Default: false)
@@ -77,8 +75,8 @@ private:
 	void setTeammate(bool state);
 	void triggerRightArmAnim(PlayerStateMachine::Animation::Enum anim, float speed, RightArmAnimMode mode);
 	void resetRightArmAnim();
-	void startGrapple(bool state, float3 pos, float3 dir);
-	void stopGrapple(bool state);
+	void startGrappling(float3 pos, float3 dir);
+	void stopGrappling();
 	void lerpToPos(float3 pos);
 	void setTargetRotation(Quaternion rotation);
 

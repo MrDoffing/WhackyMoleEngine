@@ -81,6 +81,8 @@ public: /* FUNCTION */
 	void syncJetpackThruster(bool active);
 	void syncJetpackDash(float3 direction);
 	void syncDepositEffect(bool enabled, float3 target);
+	void syncGrappleStart(float3 pos, float3 dir);
+	void syncGrappleStop();
 
 	/* IPlayer Interface */
 	PlayerObject* getPlayerObject() const override;

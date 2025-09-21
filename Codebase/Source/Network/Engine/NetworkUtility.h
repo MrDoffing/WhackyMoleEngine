@@ -216,16 +216,6 @@ struct ServerToClient
 	};
 };
 
-//--- UDP Structs ---
-
-struct GrappleData
-{
-	bool startGrapple = false;
-	bool stopGrapple = false;
-	float3 grapplePos;
-	float3 grappleDir;
-};
-
 //--TerrainDestruction
 inline DataStream& operator << (DataStream& packet, const NetShared::TerrainDestruction& data)
 {
@@ -353,17 +343,4 @@ inline DataStream& operator >>(DataStream& packet, ServerToClient::Killfeed& dat
 	data.damageType = (NetShared::DamageType)temp;
 	packet >> data.mineralsDropped;
 	return packet;
-}
-
-// ------------ UDP Operators -----------------------
-
-//Operator for grappleData
-inline DataStream& operator <<(DataStream& packet, const GrappleData& gd)
-{
-	return packet << gd.startGrapple << gd.stopGrapple << gd.grapplePos << gd.grappleDir;
-}
-
-inline DataStream& operator >>(DataStream& packet, GrappleData& gd)
-{
-	return packet >> gd.startGrapple >> gd.stopGrapple >> gd.grapplePos >> gd.grappleDir;
 }

@@ -176,6 +176,8 @@ public:
 	PlayerClient();
 	~PlayerClient();
 
+	void syncGrappleStart(float3 pos, float3 dir);
+	void syncGrappleStop();
 	void triggerDigAnim(PlayerStateMachine::Animation::Enum anim, float speed, RightArmAnimMode mode = RightArmAnimMode::Single);
 	void resetDigAnim();
 	DrawableAnimation& getAnimatedCharacter() { return m_animated_character; }

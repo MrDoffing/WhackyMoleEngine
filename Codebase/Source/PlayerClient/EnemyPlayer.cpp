@@ -133,9 +133,6 @@ void EnemyPlayer::onPlayerStateMessage(PlayerStateMessage messageType, DataStrea
 		message >> data;
 		lerpToPos(data.position);
 		setTargetRotation(data.rotation);
-		startGrapple(data.grappleData.startGrapple, data.grappleData.grapplePos, data.grappleData.grappleDir);
-		stopGrapple(data.grappleData.stopGrapple);
-		//setDig(data.animation.type == PlayerStateMachine::Animation::Dig);
 		m_activeTool = data.activeTool;
 		// TODO: update active weapon
 		break;
@@ -159,19 +156,17 @@ void EnemyPlayer::onPlayerStateMessage(PlayerStateMessage messageType, DataStrea
 		resetRightArmAnim();
 		break;
 	}
+	case PlayerStateMessage::StartGrappling: {
+		float3 pos, dir;
+		message >> pos, dir;
+		startGrappling(pos, dir);
+		break;
 	}
-}
-
-void EnemyPlayer::startGrapple(bool state, float3 pos, float3 dir)
-{
-	m_grapplingData.startGrapple = state;
-	m_grapplingData.grapplePos = pos;
-	m_grapplingData.grappleDir = dir;
-}
-
-void EnemyPlayer::stopGrapple(bool state)
-{
-	m_grapplingData.stopGrapple = state;
+	case PlayerStateMessage::StopGrappling: {
+		stopGrappling();
+		break;
+	}
+	}
 }
 
 void EnemyPlayer::lerpToPos(float3 pos)
@@ -202,6 +197,18 @@ void EnemyPlayer::triggerRightArmAnim(PlayerStateMachine::Animation::Enum anim, 
 void EnemyPlayer::resetRightArmAnim()
 {
 	m_animated_character.resetRightArmAnimation();
+}
+
+void EnemyPlayer::startGrappling(float3 pos, float3 dir)
+{
+	m_grapplingHook.reset(); // reset to not get stuck in recharge
+	m_grapplingHook.setStartData(pos, dir);
+	m_isGrappling = true;
+}
+
+void EnemyPlayer::stopGrappling()
+{
+	m_isGrappling = false;
 }
 
 void EnemyPlayer::drawTools()
@@ -339,23 +346,8 @@ void EnemyPlayer::_update(float dt)
 	// Grappling Hook
 	float3 grapplingPosition = m_animated_character.getBonePosition(8);
 	m_grapplingHook.setPosition(grapplingPosition);
-
-	if (m_grapplingData.startGrapple)
-	{
-		if (m_grappling == false)
-			m_grapplingHook.reset(); // reset grappling hook on throw (ensures the grapple doesn't go on cooldown for enemy players)
-		m_grappling = true;
-		m_grapplingHook.setStartData(m_grapplingData.grapplePos, m_grapplingData.grappleDir);
-	}
-	if (m_grapplingData.stopGrapple)
-	{
-		m_grappling = false;
-	}
-
-	if (m_grappling)
-	{
+	if (m_isGrappling)
 		m_grapplingHook.activate();
-	}
 
 	{ // Jetpack
 		{ // particles

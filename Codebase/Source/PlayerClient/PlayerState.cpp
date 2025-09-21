@@ -384,6 +384,25 @@ void PlayerState::syncDepositEffect(bool enabled, float3 target)
 	msg.send();
 }
 
+void PlayerState::syncGrappleStart(float3 pos, float3 dir)
+{
+	if (assertHost())
+		return;
+
+	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::StartGrappling, NetworkMessageDestination::Clients);
+	msg << pos << dir;
+	msg.send();
+}
+
+void PlayerState::syncGrappleStop()
+{
+	if (assertHost())
+		return;
+
+	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::StopGrappling, NetworkMessageDestination::Clients);
+	msg.send();
+}
+
 const ServerToClient::ScoreBoardEntry PlayerState::getScoreBoardEntry() const
 {
 	ServerToClient::ScoreBoardEntry entry;
