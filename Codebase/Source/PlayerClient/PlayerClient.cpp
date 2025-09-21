@@ -483,7 +483,7 @@ void PlayerClient::_update(float dt)
 			jump = Controls::controlDown(Controls::JUMP);
 
 			if (jump)
-				StateMachine::triggerEvent(PlayerStateMachine::EventId::OnJump);
+				StateMachine::triggerEvent(PlayerStateMachine::EventId::OnJumping);
 
 			// Rotation (delta time should not be applied here)
 			DirectX::XMINT2 mouseMovement = io->getMouseMovement();
@@ -599,7 +599,7 @@ void PlayerClient::_update(float dt)
 			float3 velocity = getVelocity();
 			if (isOnGroundContinuous()) {
 				bool anyMovement = (abs(velocity.x) >= 0.05f || abs(velocity.z) >= 0.05f);
-				StateMachine::triggerEvent(anyMovement ? PlayerStateMachine::EventId::AnyMovement : PlayerStateMachine::EventId::NoMovement);
+				StateMachine::triggerEvent(anyMovement ? PlayerStateMachine::EventId::FullMovement : PlayerStateMachine::EventId::NoMovement);
 			}
 		}
 

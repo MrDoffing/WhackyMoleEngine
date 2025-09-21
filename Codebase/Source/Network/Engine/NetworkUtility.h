@@ -5,7 +5,6 @@
 #include "ToolTypes.h"
 #include "steamnetworkingtypes.h"
 #include "ClientID.h"
-#include "NetworkIdSystemDefines.h"
 
 //Albin - 79.138.39.73 or 192.168.0.196
 //Filip - 192.168.0.14 or 188.148.27.120

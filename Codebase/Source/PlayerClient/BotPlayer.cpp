@@ -897,7 +897,7 @@ void BotPlayer::usePickaxe()
 	m_pickaxeTimer = m_pickaxeInterval;
 
 	{ // handle animation
-		const PlayerStateMachine::Animation::Enum anim = PlayerStateMachine::Animation::Dig;
+		const PlayerStateMachine::Animation::Enum anim = PlayerStateMachine::Animation::Pickaxe_Mining;
 		const float speed = 1.f / (25.f / 60);
 		const RightArmAnimMode mode = RightArmAnimMode::Single;
 
@@ -980,7 +980,7 @@ void BotPlayer::jump()
 	setVelocity(velocity);
 	m_movementState = MovementState::Air;
 
-	StateMachine::triggerEvent(PlayerStateMachine::EventId::OnJump);
+	StateMachine::triggerEvent(PlayerStateMachine::EventId::OnJumping);
 }
 
 void BotPlayer::onShapeHit(const physx::PxControllerShapeHit& hit)
@@ -1400,7 +1400,7 @@ void BotPlayer::_update(float dt)
 				StateMachine::triggerEvent(PlayerStateMachine::EventId::OnEmote0); // dance emote
 			}
 			else if (isPathfinding) {
-				StateMachine::triggerEvent(PlayerStateMachine::EventId::AnyMovement);
+				StateMachine::triggerEvent(PlayerStateMachine::EventId::FullMovement);
 			}
 			else if (!isMoving) {
 				StateMachine::triggerEvent(PlayerStateMachine::EventId::NoMovement);

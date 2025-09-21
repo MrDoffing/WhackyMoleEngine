@@ -82,7 +82,7 @@ void MagneticThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite)
 	// Clear held dynamite
 	m_heldDynamiteInstanceID = INSTANCE_ID_NULL;
 
-	getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Dig, 2.f, RightArmAnimMode::Single);
+	getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Bomb_Throwing, 2.f, RightArmAnimMode::Single);
 }
 
 void MagneticThrower::igniteDynamite(std::shared_ptr<GameObject>& heldDynamite)
