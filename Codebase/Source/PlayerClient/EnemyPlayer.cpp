@@ -540,6 +540,11 @@ void EnemyPlayer::onHealthChanged(float previousHealth)
 		damageParticles->loadPreset("playerDamage");
 		damageParticles->burst();
 		damageParticles->markForDeletion();
+		std::shared_ptr<ParticleSystem> starParticles = getScene()->createGameObject<ParticleSystem>();
+		starParticles->setPosition(this->getPosition());
+		starParticles->loadPreset("stars");
+		starParticles->burst();
+		starParticles->markForDeletion();
 	}
 }
 
