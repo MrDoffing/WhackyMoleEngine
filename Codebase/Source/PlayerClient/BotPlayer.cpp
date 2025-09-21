@@ -1240,6 +1240,14 @@ void BotPlayer::setTeammate(bool state)
 	m_animated_character.getOutline()->setThickness(0.005f);
 	m_animated_character.getOutline()->hideBehindDepth(!state);
 	m_animated_character.getOutline()->setFilledState(false);
+	m_hat.getOutline()->setColor(m_playerState->getData().teamColor);
+	m_hat.getOutline()->setThickness(0.005f);
+	m_hat.getOutline()->hideBehindDepth(!state);
+	m_hat.getOutline()->setFilledState(false);
+	m_meshMineralBag.getOutline()->setColor(m_playerState->getData().teamColor);
+	m_meshMineralBag.getOutline()->setThickness(0.005f);
+	m_meshMineralBag.getOutline()->hideBehindDepth(!state);
+	m_meshMineralBag.getOutline()->setFilledState(false);
 }
 
 bool BotPlayer::isTeammate() const
@@ -1291,10 +1299,13 @@ void BotPlayer::onInitilization()
 
 	// Mole
 	m_animated_character.load("Mole.fbx");
-	m_eyeR.load("Mole_Eyes_Death_R.fbx");
-	m_eyeL.load("Mole_Eyes_Death_L.fbx");
+	m_eyeR.load("Mole_Eyes_Hurt_R.fbx");
+	m_eyeL.load("Mole_Eyes_Hurt_L.fbx");
 	m_hat.load("Mole_Hat_Mining.fbx");
 	m_animated_character.renderOutline(true);
+	m_eyeR.renderOutline(true);
+	m_eyeL.renderOutline(true);
+	m_hat.renderOutline(true);
 
 	// Teammate
 	const LobbyPlayerInfo* localPlayerInfo = Network::getInstance()->getLobbyManager().getLobby().getLobbyPlayer(Network::getInstance()->getSteamId());
