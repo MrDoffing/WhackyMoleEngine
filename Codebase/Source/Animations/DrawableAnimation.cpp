@@ -172,7 +172,8 @@ void DrawableAnimation::update(float dt)
 			{
 				Keyframe mixFrame;
 				if (m_mixAnimation->getInterpolatedKeyframe(m_mixAnimationTime, mixFrame)) {
-					const std::vector<int> childIndexes = { /*12,13,14,15,16*/ 23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38 };
+					const std::vector<int> childIndexes = { 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49 }; // Left arm bones indexes
+					/*childIndexes = {50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74};*/ // Right arm bones indexes
 					for (int i : childIndexes)
 					{
 						m_result.transforms[i] = mixFrame.transforms[i];
