@@ -41,7 +41,7 @@ public:
 
 	Keyframe& getKeyframe(int index);
 	const Keyframe* getKeyframe(float time);
-	bool getInterpolatedKeyframe(float time, Keyframe& keyframe);
+	bool getInterpolatedKeyframe(float time, Keyframe& keyframe, int nrOfBones);
 	int getKeyframeIndex(float time);
 
 };

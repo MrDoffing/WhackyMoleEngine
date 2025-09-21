@@ -43,7 +43,7 @@ cbuffer camBuffer : register(b1)
 {
     CameraMatrices cb_camMatrices;
 };
-#define MAX_BONE_MATRICES 99 // Number of bones our current mole has
+#define MAX_BONE_MATRICES 99 // Number of bones our current mole has, funilly enough I changed it to 20 and it still animated the same??
 cbuffer BoneMatricesBuffer : register(b2)
 {
     float4x4 boneMatrices[MAX_BONE_MATRICES];
