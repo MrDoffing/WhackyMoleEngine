@@ -9,9 +9,10 @@
 #include "MineralShard.h"
 #include "Powerup.h"
 #include "Worm.h"
+#include "BotPlayer.h"
+#include "Mineral.h"
 #include "DecorationObject.h"
 #include "AudioController.h"
-
 
 void NuclearBomb::setHeld(bool held)
 {

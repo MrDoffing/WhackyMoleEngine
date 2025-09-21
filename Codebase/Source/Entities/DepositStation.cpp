@@ -1,9 +1,11 @@
 #include "pch.h"
+#include "Scene.h"
 #include "DepositStation.h"
+#include "Mineral.h"
+#include "MineralShard.h"
 #include "Events.h"
 #include "Graphics.h"
 #include "Controls.h"
-#include "Scene.h"
 #include "MeshRepository.h"
 
 

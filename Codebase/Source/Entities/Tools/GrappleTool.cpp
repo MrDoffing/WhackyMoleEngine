@@ -72,9 +72,9 @@ void GrappleTool::updateInteraction(float dt)
 	{
 		m_grapple.activate();
 		/* OLD CODE TO HANDLE PLAYER ANIMATION */
-		//if (m_pickaxeTimer > 0.1 && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Grapple && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
+		//if (m_pickaxeTimer > 0.1 && m_currentAnimation != PlayerStateMachine::Animation::Grapple && m_currentAnimation != PlayerStateMachine::Animation::Dig)
 		//{
-		//	changeAnimation(NetShared::AnimationEvent::AnimationType::Grapple, 1.0f);
+		//	changeAnimation(PlayerStateMachine::Animation::Grapple, 1.0f);
 		//}
 	}
 }

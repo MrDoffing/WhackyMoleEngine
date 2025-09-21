@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "Scene.h"
 #include "Physics.h"
 #include "MeleeTool.h"
 
@@ -6,6 +7,9 @@
 #include "ImpenetrableBox.h"
 #include "DecorationObject.h"
 #include "Worm.h"
+#include "BotPlayer.h"
+#include "EnemyPlayer.h"
+#include "Mineral.h"
 #include "Controls.h"
 
 // Tools

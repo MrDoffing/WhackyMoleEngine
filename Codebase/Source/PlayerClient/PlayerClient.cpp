@@ -8,6 +8,7 @@
 #include "ImpenetrableBox.h"
 #include "MineralShard.h"
 #include "Worm.h"
+#include "Mineral.h"
 #include "DecorationObject.h"
 #include "Profiler.h"
 #include "Color.h"
@@ -65,17 +66,29 @@ PlayerClient::~PlayerClient()
 {
 }
 
-void PlayerClient::triggerDigAnim(NetShared::AnimationEvent::AnimationType anim, float speed, RightArmAnimMode mode)
+void PlayerClient::syncGrappleStart(float3 pos, float3 dir)
+{
+	getPlayerState()->syncGrappleStart(pos, dir);
+}
+
+void PlayerClient::syncGrappleStop()
+{
+	getPlayerState()->syncGrappleStop();
+}
+
+void PlayerClient::triggerDigAnim(PlayerStateMachine::Animation::Enum anim, float speed, RightArmAnimMode mode)
 {
 	m_animated_character.setRightArmMode(mode);
 	m_animated_character.setRightArmAnimation(anim, speed);
 
-	getPlayerState()->syncDigAnimation();
+	getPlayerState()->syncRightArmAnim(anim, speed, mode);
 }
 
 void PlayerClient::resetDigAnim()
 {
 	m_animated_character.resetRightArmAnimation();
+
+	getPlayerState()->syncRightArmReset();
 }
 
 void PlayerClient::_draw(const float4x4& matrix)
@@ -207,7 +220,7 @@ void PlayerClient::onInitilization()
 		LOG_ERROR("PlayerClient didnt find lobby player info.");
 	}
 	else {
-		PlayerState::PlayerData data;
+		PlayerData data;
 		data.clientId = Network::getInstance()->getClientId();
 		data.steamId = playerInfo->m_steamId;
 		data.name = playerInfo->m_name;
@@ -260,7 +273,7 @@ void PlayerClient::onInitilization()
 	m_eyeL.load("Mole_Eyes_Normal_L.fbx");
 	m_hat.load("Mole_Hat_Mining.fbx");
 	m_mineralBag.load("inventory_bag_0.fbx");
-	StateMachine::triggerEvent(StateMachine_Player_Event::Finished);
+	StateMachine::triggerEvent(PlayerStateMachine::EventId::Finished);
 }
 
 void PlayerClient::updatePowerups(float dt)
@@ -447,17 +460,17 @@ void PlayerClient::_update(float dt)
 	{
 		//Emotes
 		if (io->keyPressed(DirectX::Keyboard::Keys::D3))
-			StateMachine::triggerEvent(StateMachine_Player_Event::OnEmote0);
+			StateMachine::triggerEvent(PlayerStateMachine::EventId::OnEmote0);
 		else if (io->keyPressed(DirectX::Keyboard::Keys::D4))
-			StateMachine::triggerEvent(StateMachine_Player_Event::OnEmote1);
+			StateMachine::triggerEvent(PlayerStateMachine::EventId::OnEmote1);
 		else if (io->keyPressed(DirectX::Keyboard::Keys::D5))
-			StateMachine::triggerEvent(StateMachine_Player_Event::OnEmote2);
+			StateMachine::triggerEvent(PlayerStateMachine::EventId::OnEmote2);
 		else if (io->keyPressed(DirectX::Keyboard::Keys::D6))
-			StateMachine::triggerEvent(StateMachine_Player_Event::OnEmote3);
+			StateMachine::triggerEvent(PlayerStateMachine::EventId::OnEmote3);
 		else if (io->keyPressed(DirectX::Keyboard::Keys::D7))
-			StateMachine::triggerEvent(StateMachine_Player_Event::OnEmote4);
+			StateMachine::triggerEvent(PlayerStateMachine::EventId::OnEmote4);
 		else if (io->keyPressed(DirectX::Keyboard::Keys::D8))
-			StateMachine::triggerEvent(StateMachine_Player_Event::OnEmote5);
+			StateMachine::triggerEvent(PlayerStateMachine::EventId::OnEmote5);
 
 		float3 horizontalMovement = float3(0.0f);
 		bool jump = false;
@@ -470,7 +483,7 @@ void PlayerClient::_update(float dt)
 			jump = Controls::controlDown(Controls::JUMP);
 
 			if (jump)
-				StateMachine::triggerEvent(StateMachine_Player_Event::OnJumping);
+				StateMachine::triggerEvent(PlayerStateMachine::EventId::OnJump);
 
 			// Rotation (delta time should not be applied here)
 			DirectX::XMINT2 mouseMovement = io->getMouseMovement();
@@ -568,7 +581,7 @@ void PlayerClient::_update(float dt)
 			}
 			m_jumpTimer = Clamp<float>(m_jumpTimer - dt, 0, 1); // reduce jump timer when in air
 			if (m_pickaxeTimer > 0.1 && !isOnGroundContinuous(0.3f))
-				StateMachine::triggerEvent(StateMachine_Player_Event::OnFalling);
+				StateMachine::triggerEvent(PlayerStateMachine::EventId::OnFalling);
 
 			{ // apply gravity
 				float gravity = 9.82f;
@@ -586,7 +599,7 @@ void PlayerClient::_update(float dt)
 			float3 velocity = getVelocity();
 			if (isOnGroundContinuous()) {
 				bool anyMovement = (abs(velocity.x) >= 0.05f || abs(velocity.z) >= 0.05f);
-				StateMachine::triggerEvent(anyMovement ? StateMachine_Player_Event::FullMovement : StateMachine_Player_Event::NoMovement);
+				StateMachine::triggerEvent(anyMovement ? PlayerStateMachine::EventId::AnyMovement : PlayerStateMachine::EventId::NoMovement);
 			}
 		}
 
@@ -656,11 +669,11 @@ void PlayerClient::_update(float dt)
 			if (m_movementTool->isMovementActive() && m_movementTool->getToolType() == MovementToolType::Grapple) {
 				if (m_pickaxeTimer > 0.1)
 				{
-					StateMachine::triggerEvent(StateMachine_Player_Event::OnGrapple);
+					StateMachine::triggerEvent(PlayerStateMachine::EventId::OnGrapple);
 				}
 			}
 			else
-				StateMachine::triggerEvent(StateMachine_Player_Event::OnGrappleRelease);
+				StateMachine::triggerEvent(PlayerStateMachine::EventId::OnGrappleRelease);
 		}
 		// Update Melee Tool
 		if (m_meleeTool.get()) {
@@ -702,16 +715,13 @@ void PlayerClient::_update(float dt)
 		data.rotation = isAlive() ? getRotation() : m_animated_character.getRotation(); // don't sync rotating dead body.
 		data.direction = float3(0, 0, 1);
 		data.activeTool = m_activeWeaponTool;
-
-		// TODO: can sync grapple here?
-		//       data.grappleData
 		m_playerState->updateEnemy(data);
 	}
 
 	handleRegeneration();
 
 	// State Machine
-	PlayerAnimationStateMachine::updatePlayerAnimationStateMachine(m_animated_character.isOngoing());
+	PlayerStateMachine::AnimationStateMachine::updatePlayerAnimationStateMachine(m_animated_character.isOngoing());
 
 	{
 		Camera& thirdPersonCam = Graphics::getInstance()->getCamera(2);
@@ -849,7 +859,7 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 
 	if (collidedWithGround && flatGround && hasControlOfMovement)
 	{
-		StateMachine::triggerEvent(StateMachine_Player_Event::OnLanding); // spam event every frame to ensure animation dont get stuck in falling animation
+		StateMachine::triggerEvent(PlayerStateMachine::EventId::OnLanding); // spam event every frame to ensure animation dont get stuck in falling animation
 		if (m_airTime > m_airTimeLimit)
 		{
 			float3 impactVelocity = getVelocity();
@@ -941,7 +951,7 @@ void PlayerClient::updateVisibility(float distanceToCamera)
 
 void PlayerClient::onStateMachineTransition(StateMachineModeId from, StateMachineModeId to, StateMachineEvent event)
 {
-	const StateMachine_PlayerAnimationData& nextMode = StateMachine::getModeData(to);
+	const PlayerStateMachine::AnimationData& nextMode = StateMachine::getModeData(to);
 	// Set animation
 	m_animated_character.setNextAnimation(nextMode.m_animationType, nextMode.m_animationSpeed);
 	// Sync animation
@@ -1000,7 +1010,7 @@ void PlayerClient::onBankChanged(int previousBank)
 void PlayerClient::onDeath()
 {
 	dropMinerals();
-	StateMachine::triggerEvent(StateMachine_Player_Event::OnDeath);
+	StateMachine::triggerEvent(PlayerStateMachine::EventId::OnDeath);
 	// Handle Explosion Tool on Death
 	if (m_explosionTool.get())
 		m_explosionTool->reset(); // reset on death
@@ -1032,7 +1042,7 @@ void PlayerClient::onRespawn(float3 position)
 	event.timer = 0;
 	event.dispatch();
 
-	StateMachine::triggerEvent(StateMachine_Player_Event::OnRespawn);
+	StateMachine::triggerEvent(PlayerStateMachine::EventId::OnRespawn);
 }
 
 void PlayerClient::onRegenerate(bool isStarting)

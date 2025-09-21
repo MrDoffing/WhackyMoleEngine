@@ -1,9 +1,9 @@
 #pragma once
 #include "GameObject.h"
 #include "DrawableMesh.h"
+#include "DrawableAnimation.h"
 #include "Network.h"
 #include "Physics.h"
-#include "GrapplingHook.h"
 #include "SceneItem.h"
 #include "Spotlight.h"
 #include "ParticleSystem.h"
@@ -25,7 +25,7 @@
 
 using ActiveWeaponTool = NetShared::ActiveWeaponTool;
 
-class PlayerClient : public PlayerObject, PlayerAnimationStateMachine, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener
+class PlayerClient : public PlayerObject, PlayerStateMachine::AnimationStateMachine, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener
 {
 private:
 	// Player information
@@ -49,7 +49,7 @@ private:
 		Inactive, Begin, Active, End
 	} m_regenerateState = RegenerateState::Inactive;
 
-	//NetShared::AnimationEvent::AnimationType m_currentAnimation = NetShared::AnimationEvent::AnimationType::Idle;
+	//PlayerStateMachine::Animation m_currentAnimation = PlayerStateMachine::Animation::Idle;
 	float m_landingTimer = 0.f;
 	float m_pickaxeTimer = 0.f;
 
@@ -184,7 +184,9 @@ public:
 	PlayerClient();
 	~PlayerClient();
 
-	void triggerDigAnim(NetShared::AnimationEvent::AnimationType anim, float speed, RightArmAnimMode mode = RightArmAnimMode::Single);
+	void syncGrappleStart(float3 pos, float3 dir);
+	void syncGrappleStop();
+	void triggerDigAnim(PlayerStateMachine::Animation::Enum anim, float speed, RightArmAnimMode mode = RightArmAnimMode::Single);
 	void resetDigAnim();
 	DrawableAnimation& getAnimatedCharacter() { return m_animated_character; }
 

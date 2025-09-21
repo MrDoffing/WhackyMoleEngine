@@ -28,31 +28,34 @@ enum class PlayerStateMessage {
 	UpdateEnemy,
 	// Animation
 	UpdateAnimation,
-	TriggerDigAnimation,
+	RightArmAnimation,
+	RightArmReset,
 	// Jetpack
 	JetpackThruster,
 	JetpackDash,
 	// Deposit
 	Deposit,
 	AddKillfeed,
+	// Grappling
+	StartGrappling,
+	StopGrappling,
 };
 
 struct UpdateEnemyData {
 	float3 position;
 	DirectX::SimpleMath::Quaternion rotation;
 	float3 direction;
-	GrappleData grappleData;
 	NetShared::ActiveWeaponTool activeTool;
 };
 
 
 inline DataStream& operator>>(DataStream& packet, UpdateEnemyData& data)
 {
-	packet >> data.position >> data.rotation >> data.direction >> data.grappleData >> data.activeTool;
+	packet >> data.position >> data.rotation >> data.direction >> data.activeTool;
 	return packet;
 }
 inline DataStream& operator<<(DataStream& packet, const UpdateEnemyData& data)
 {
-	packet << data.position << data.rotation << data.direction << data.grappleData << data.activeTool;
+	packet << data.position << data.rotation << data.direction << data.activeTool;
 	return packet;
 }

@@ -107,6 +107,10 @@ void GrapplingHook::retractHook()
 	m_hookRelease.play();
 	m_hookFly.setPosition(this->getPosition());
 	m_hookFly.play();
+
+	if (!m_enemy) {
+		getScene()->getPlayer().syncGrappleStop();
+	}
 }
 
 void GrapplingHook::update(float dt)
@@ -155,6 +159,9 @@ void GrapplingHook::update(float dt)
 				//If grapplinghook belongs to enemy, use network values for start position
 				position = m_startPos;
 				forward = m_startDir;
+			}
+			else {
+				getScene()->getPlayer().syncGrappleStart(position, forward);
 			}
 
 			m_reelInSound.fadeIn(0.238);
@@ -383,18 +390,6 @@ void GrapplingHook::update(float dt)
 
 		break;
 	}
-	}
-
-	if (!m_enemy)
-	{
-		if (m_hookState != HookState::Hook_Inactive)
-		{
-			//Network::getInstance()->startGrapple(true, m_startPos, m_startDir);
-		}
-		else
-		{
-			//Network::getInstance()->stopGrapple(true);
-		}
 	}
 
 	m_hookAnim.setPosition(m_hookTransform.getPosition());

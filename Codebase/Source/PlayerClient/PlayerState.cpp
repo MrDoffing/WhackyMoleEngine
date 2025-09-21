@@ -2,6 +2,8 @@
 #include "PlayerState.h"
 #include "Network.h"
 #include "Scene.h"
+#include "EnemyPlayer.h"
+#include "MineralDrop.h"
 
 DirectX::BoundingBox PlayerState::getLocalBoundingBox() const
 {
@@ -254,6 +256,11 @@ PlayerObject* PlayerState::getPlayerObject() const
 	return m_playerObject;
 }
 
+const PlayerData& PlayerState::getPlayerData() const
+{
+	return m_data;
+}
+
 ClientID PlayerState::getClientId() const
 {
 	return m_data.clientId;
@@ -374,6 +381,25 @@ void PlayerState::syncDepositEffect(bool enabled, float3 target)
 
 	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Deposit, NetworkMessageDestination::Clients);
 	msg << enabled << target;
+	msg.send();
+}
+
+void PlayerState::syncGrappleStart(float3 pos, float3 dir)
+{
+	if (assertHost())
+		return;
+
+	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::StartGrappling, NetworkMessageDestination::Clients);
+	msg << pos << dir;
+	msg.send();
+}
+
+void PlayerState::syncGrappleStop()
+{
+	if (assertHost())
+		return;
+
+	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::StopGrappling, NetworkMessageDestination::Clients);
 	msg.send();
 }
 
@@ -515,12 +541,13 @@ void PlayerState::syncAnimation(UINT64 animationEventId)
 	msg.send();
 }
 
-void PlayerState::syncDigAnimation()
+void PlayerState::syncRightArmAnim(int anim, float speed, int mode)
 {
 	if (assertHost())
 		return;
 
-	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::TriggerDigAnimation, NetworkMessageDestination::Clients, false);
+	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::RightArmAnimation, NetworkMessageDestination::Clients, false);
+	msg << anim << speed << mode;
 	msg.send();
 }
 
@@ -616,6 +643,15 @@ void PlayerState::onKnockback(float3 knockback)
 {
 	if (m_playerObject)
 		m_playerObject->onKnockback(knockback);
+}
+
+void PlayerState::syncRightArmReset()
+{
+	if (assertHost())
+		return;
+
+	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::RightArmReset, NetworkMessageDestination::Clients, false);
+	msg.send();
 }
 
 void PlayerState::syncJetpackThruster(bool active)
