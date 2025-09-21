@@ -3,6 +3,7 @@
 #include "Network.h"
 #include "Scene.h"
 #include "EnemyPlayer.h"
+#include "BotPlayer.h"
 #include "MineralDrop.h"
 
 DirectX::BoundingBox PlayerState::getLocalBoundingBox() const
