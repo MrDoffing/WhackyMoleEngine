@@ -150,9 +150,10 @@ bool EnemyHealthbarRenderer::isOccluded(float3 position)
 	rayDir.Normalize();
 	float3 intersectionPoint, intersectionNormal;
 	float rayLength = distance;
+	bool outOfRange = distance >= m_healthbar_visibleRadius;
 	bool occluded = getScene()->m_mc->raycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal) && rayLength < distance;
 
-	return occluded;
+	return occluded || outOfRange;
 }
 
 
