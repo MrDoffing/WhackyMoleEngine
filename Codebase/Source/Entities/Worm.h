@@ -1,7 +1,7 @@
 #pragma once
 #include "GameObject.h"
 #include "DrawableMesh.h"
-#include "Scene.h"
+#include "MineralShard.h"
 #include "ThreadedResource.h"
 #include "PointLight.h"
 #include "PathfindingManager.h"

@@ -28,7 +28,8 @@ enum class PlayerStateMessage {
 	UpdateEnemy,
 	// Animation
 	UpdateAnimation,
-	TriggerDigAnimation,
+	RightArmAnimation,
+	RightArmReset,
 	// Jetpack
 	JetpackThruster,
 	JetpackDash,

@@ -4,7 +4,6 @@
 #include "DrawableOctree.h"
 #include "CaveCarver.h"
 #include "GameObject.h"
-#include "Graphics.h"
 #include "MeshRepository.h"
 #include "SoundEntity.h"
 #include "Timer.h"

@@ -16,7 +16,7 @@
 #include "PlayerAnimationStateMachine.h"
 #include "Palette.h"
 
-class EnemyPlayer : public PlayerObject, PlayerAnimationStateMachine, EventListener
+class EnemyPlayer : public PlayerObject, PlayerStateMachine::AnimationStateMachine, EventListener
 {
 	using ActiveWeaponTool = NetShared::ActiveWeaponTool;
 private:
@@ -75,7 +75,8 @@ private:
 	void initMineralBagParticleSystem();
 
 	void setTeammate(bool state);
-	void triggerDigAnim();
+	void triggerRightArmAnim(PlayerStateMachine::Animation::Enum anim, float speed, RightArmAnimMode mode);
+	void resetRightArmAnim();
 	void startGrapple(bool state, float3 pos, float3 dir);
 	void stopGrapple(bool state);
 	void lerpToPos(float3 pos);

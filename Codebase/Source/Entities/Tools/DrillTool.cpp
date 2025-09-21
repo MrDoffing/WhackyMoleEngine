@@ -63,7 +63,7 @@ void DrillTool::_update(float dt)
 			setState(State::Digging);
 			m_drillWindDown.stop();
 			m_drillActive.play();
-			getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::Pose, 1.f, RightArmAnimMode::Freeze);
+			getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Pose, 1.f, RightArmAnimMode::Freeze);
 		}
 		break;
 	case State::DrillEnd:

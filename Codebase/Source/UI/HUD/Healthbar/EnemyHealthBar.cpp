@@ -2,8 +2,8 @@
 #include "EnemyHealthBar.h"
 #include "Scene.h"
 #include "Profiler.h"
-
-
+#include "EnemyPlayer.h"
+#include "BotPlayer.h"
 
 EnemyHealthBar::EnemyHealthBar()
 {

@@ -9,6 +9,7 @@
 #include "Mineral.h"
 #include "MineralShard.h"
 #include "DepositStation.h"
+#include "Dynamite.h"
 #include "toolvisual.h"
 
 #include "IOHandler.h" // DEBUG
@@ -134,20 +135,28 @@ void EnemyPlayer::onPlayerStateMessage(PlayerStateMessage messageType, DataStrea
 		setTargetRotation(data.rotation);
 		startGrapple(data.grappleData.startGrapple, data.grappleData.grapplePos, data.grappleData.grappleDir);
 		stopGrapple(data.grappleData.stopGrapple);
-		//setDig(data.animation.type == NetShared::AnimationEvent::Dig);
+		//setDig(data.animation.type == PlayerStateMachine::Animation::Dig);
 		m_activeTool = data.activeTool;
 		// TODO: update active weapon
 		break;
 	}
 	case PlayerStateMessage::UpdateAnimation: {
-		UINT64 animationEventId; // StateMachine_Player_Event::Enum
+		UINT64 animationEventId; // PlayerStateMachine::EventId
 		message >> animationEventId;
-		StateMachine_Player_Event::Enum animationEvent = (StateMachine_Player_Event::Enum)animationEventId;
+		PlayerStateMachine::EventId::Enum animationEvent = (PlayerStateMachine::EventId::Enum)animationEventId;
 		StateMachine::triggerEvent(animationEvent);
 		break;
-	}	
-	case PlayerStateMessage::TriggerDigAnimation: {
-		triggerDigAnim();
+	}
+	case PlayerStateMessage::RightArmAnimation: {
+		int anim; // PlayerStateMachine::Animation::Enum
+		float speed;
+		int mode; // RightArmAnimMode enum
+		message >> anim >> speed >> mode;
+		triggerRightArmAnim((PlayerStateMachine::Animation::Enum)anim, speed, (RightArmAnimMode)mode);
+		break;
+	}
+	case PlayerStateMessage::RightArmReset: {
+		resetRightArmAnim();
 		break;
 	}
 	}
@@ -184,28 +193,25 @@ void EnemyPlayer::setTeammate(bool state)
 	m_animated_character.getOutline()->setFilledState(false);
 }
 
-void EnemyPlayer::triggerDigAnim()
+void EnemyPlayer::triggerRightArmAnim(PlayerStateMachine::Animation::Enum anim, float speed, RightArmAnimMode mode)
 {
-	m_animated_character.setRightArmMode(RightArmAnimMode::Single);
-	const NetShared::AnimationEvent::AnimationType anim = NetShared::AnimationEvent::Dig;
-	const float speed = 1.f / (25.f / 60);
-	m_animated_character.setRightArmAnimation(anim, speed);
+	m_animated_character.setRightArmMode(mode);
+	m_animated_character.setRightArmAnimation((int)anim, speed);
+}
+
+void EnemyPlayer::resetRightArmAnim()
+{
+	m_animated_character.resetRightArmAnimation();
 }
 
 void EnemyPlayer::drawTools()
 {
 	Scene* scene = SceneItem::getScene();
+	const PlayerData& playerData = I_PlayerForwarder::getPlayerData();
 
-	const auto& playerStates = *scene->getGameObjects<PlayerState>();
-	const auto playerState = std::ranges::find(playerStates, getClientId(), &PlayerState::getClientId);
-	if (playerState == playerStates.end())
-	{
-		ErrorLogger::logError("Enemy player state not found");
-	}
-
-	const auto& loadout = playerState->get()->getData().loadoutInfo;
+	const PlayerLoadoutInfo& loadout = playerData.loadoutInfo;
 	if (m_activeTool == ActiveWeaponTool::MeleeTool)
-		ToolVisual::drawStatic(loadout.m_meleeToolType, m_animated_character, playerState->get()->getData().teamColor);
+		ToolVisual::drawStatic(loadout.m_meleeToolType, m_animated_character, playerData.teamColor);
 
 	// Quick fix for not showing held bomb when active tool isn't ExplosiveTool. 
 	// Could probably be smarter and more general to work with other explosive tools as well.
@@ -218,12 +224,12 @@ void EnemyPlayer::drawTools()
 	}
 
 
-	ToolVisual::drawStatic(loadout.m_movementToolType, m_animated_character, playerState->get()->getData().teamColor);
+	ToolVisual::drawStatic(loadout.m_movementToolType, m_animated_character, playerData.teamColor);
 }
 
 void EnemyPlayer::onStateMachineTransition(StateMachineModeId from, StateMachineModeId to, StateMachineEvent event)
 {
-	const StateMachine_PlayerAnimationData& nextMode = StateMachine::getModeData(to);
+	const PlayerStateMachine::AnimationData& nextMode = StateMachine::getModeData(to);
 	// Set animation
 	m_animated_character.setNextAnimation(nextMode.m_animationType, nextMode.m_animationSpeed);
 }
@@ -298,7 +304,7 @@ void EnemyPlayer::initialize(Scene* sc)
 
 void EnemyPlayer::_update(float dt)
 {
-	PlayerAnimationStateMachine::updatePlayerAnimationStateMachine(m_animated_character.isOngoing());
+	PlayerStateMachine::AnimationStateMachine::updatePlayerAnimationStateMachine(m_animated_character.isOngoing());
 	m_animated_character.update(dt);
 
 	// interpolate to target position

@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "Graphics.h"
 #include "MarchingCubeHandler.h"
 #include "Profiler.h"
 #include "ThreadPool.h"
@@ -11,6 +12,10 @@
 #include "DetonableSticky.h"
 #include "Rocket.h"
 #include "MagneticBomb.h"
+#include "EnemyPlayer.h"
+#include "BotPlayer.h"
+#include "DepositStation.h"
+#include "Mineral.h"
 #include <span>
 #include <numeric>
 #include <ranges>

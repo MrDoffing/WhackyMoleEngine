@@ -12,6 +12,11 @@
 #include "Powerup.h"
 #include "ClusterBomb.h"
 #include "Worm.h"
+#include "BotPlayer.h"
+#include "EnemyPlayer.h"
+#include "DepositStation.h"
+#include "MineralShard.h"
+#include "MineralDrop.h"
 #include "MatchState.h"
 #include "PowerupDebugger.h"
 

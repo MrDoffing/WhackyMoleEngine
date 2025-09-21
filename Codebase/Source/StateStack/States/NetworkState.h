@@ -2,6 +2,7 @@
 #include "StateItem.h"
 #include "PointLight.h"
 #include "MarchingCubeHandler.h"
+#include "Dynamite.h"
 #include "_UIWidgets.h"
 
 class NetworkState : public StateItem

@@ -11,6 +11,8 @@
 #include "Worm.h"
 #include "DecorationObject.h"
 #include "AudioController.h"
+#include "BotPlayer.h"
+#include "Mineral.h"
 
 void DetonableSticky::setHeld(bool held)
 {

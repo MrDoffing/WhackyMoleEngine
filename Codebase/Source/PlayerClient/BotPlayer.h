@@ -20,7 +20,7 @@
 #include "PlayerAnimationStateMachine.h"
 #include "Palette.h"
 
-class BotPlayer : public PlayerObject, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, PlayerAnimationStateMachine, EventListener
+class BotPlayer : public PlayerObject, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, PlayerStateMachine::AnimationStateMachine, EventListener
 {
 private:
 	enum class BotState {

@@ -103,7 +103,7 @@ void DynamiteThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite)
 	// clear held dynamite
 	m_heldDynamiteInstanceID = INSTANCE_ID_NULL;
 
-	getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::AnimationType::Dig, 2.f, RightArmAnimMode::Single);
+	getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Dig, 2.f, RightArmAnimMode::Single);
 
 }
 

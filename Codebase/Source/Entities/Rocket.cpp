@@ -5,6 +5,9 @@
 #include "GamePadHandler.h"
 #include "Profiler.h"
 #include "DecorationObject.h"
+#include "BotPlayer.h"
+#include "EnemyPlayer.h"
+#include "Mineral.h"
 
 void Rocket::onInternalMessage(int type, DataStream& message)
 {

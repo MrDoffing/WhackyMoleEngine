@@ -5,6 +5,9 @@
 
 #include "DecorationObject.h"
 #include "Worm.h"
+#include "Mineral.h"
+#include "MineralShard.h"
+#include "DepositStation.h"
 
 void BoomerangPickaxe::_draw(const float4x4& matrix)
 {

@@ -15,6 +15,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\PlayerClient\PlayerAnimationStateMachine.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\PlayerClient\TestPlayer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\TutorialUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\GroupMatchmakingWidget.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\I_LobbyCallback.h" />

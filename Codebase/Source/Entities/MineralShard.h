@@ -3,8 +3,8 @@
 #include "DrawableMesh.h"
 #include "PointLight.h"
 #include "ParticleSystem.h"
-#include "EnemyPlayer.h"
 #include "TextureRepository.h"
+#include "PLayerObject.h"
 
 class MineralShard : public GameObject
 {
@@ -32,10 +32,6 @@ private:
 
 	const float m_pullDistance = 1.25f;
 	const float m_grabDistance = 0.6f;
-
-	std::shared_ptr<GameObject> m_targetEnemyPlayer;
-	bool m_clientPlayerLocked = false;
-	bool m_targetAquired = false;
 
 	bool m_sleeping = false;
 
