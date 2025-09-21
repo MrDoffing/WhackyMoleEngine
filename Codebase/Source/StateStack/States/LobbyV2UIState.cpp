@@ -626,7 +626,7 @@ void LobbyV2UIState::updateLobbyPlayers(float dt)
 				playerUI.setState(PlayerUI::State::Bot);
 			else
 				playerUI.setState(playerInfo.m_readyState ? PlayerUI::State::Ready : PlayerUI::State::NotReady);
-			if (playerInfo.m_steamId == lobbyCom.getLobbyOwner())
+			if (playerInfo.m_steamId == lobbyCom.getLobbyOwner() && !playerInfo.m_isBot)
 				playerUI.setHostIcon(true);
 			else
 				playerUI.setHostIcon(false);
