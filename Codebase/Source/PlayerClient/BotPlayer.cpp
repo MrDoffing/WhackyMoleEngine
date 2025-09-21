@@ -1301,11 +1301,10 @@ void BotPlayer::onInitilization()
 	m_animated_character.load("Mole.fbx");
 	m_eyeR.load("Mole_Eyes_Hurt_R.fbx");
 	m_eyeL.load("Mole_Eyes_Hurt_L.fbx");
-	m_hat.load("Mole_Hat_Mining.fbx");
+	m_hat.load("Mole_Hat_TopHat.fbx");
 	m_animated_character.renderOutline(true);
-	m_eyeR.renderOutline(true);
-	m_eyeL.renderOutline(true);
 	m_hat.renderOutline(true);
+	m_meshMineralBag.renderOutline(true);
 
 	// Teammate
 	const LobbyPlayerInfo* localPlayerInfo = Network::getInstance()->getLobbyManager().getLobby().getLobbyPlayer(Network::getInstance()->getSteamId());
