@@ -1291,8 +1291,8 @@ void BotPlayer::onInitilization()
 
 	// Mole
 	m_animated_character.load("Mole.fbx");
-	m_eyeR.load("Mole_Eyes_Normal_R.fbx");
-	m_eyeL.load("Mole_Eyes_Normal_L.fbx");
+	m_eyeR.load("Mole_Eyes_Death_R.fbx");
+	m_eyeL.load("Mole_Eyes_Death_L.fbx");
 	m_hat.load("Mole_Hat_Mining.fbx");
 	m_animated_character.renderOutline(true);
 
@@ -1439,15 +1439,8 @@ void BotPlayer::_update(float dt)
 		m_animated_character.setYawPitchRoll(euler.y, 0, euler.z);
 	}
 
-	{ // Eyes
-		float4x4 eyeLMatrix = m_animated_character.getBoneMatrix(21);
-		float4x4 eyeRMatrix = m_animated_character.getBoneMatrix(24);
-		//m_eyeL.setPosition(eyeLMatrix.Translation());
-		//m_eyeR.setPosition(eyeRMatrix.Translation());
-	}
-
 	{ // Headlamp
-		float4x4 headMatrix = m_animated_character.getBoneMatrix(4);
+		float4x4 headMatrix = m_animated_character.getBoneMatrix(13);
 		float3 headPos = headMatrix.Translation();
 		float4 dir = float4::Transform(float4(0, 0, 1, 0), headMatrix);
 		m_headlamp.setPosition(headPos + (float3(dir) * 0.1f) + (this->getUp() * 0.04f));
