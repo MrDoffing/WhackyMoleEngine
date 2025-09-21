@@ -104,6 +104,7 @@ void PlayerClient::_draw(const float4x4& matrix)
 		//See PlayerAnimationsStateMachine.h for bone index reference
 		m_eyeR.draw(m_animated_character.getBoneMatrix(24));
 		m_eyeL.draw(m_animated_character.getBoneMatrix(21));
+		m_hat.draw(m_animated_character.getBoneMatrix(13));
 		m_mineralBag.draw(m_animated_character.getBoneMatrix(75));
 	}
 
@@ -257,6 +258,7 @@ void PlayerClient::onInitilization()
 	m_animated_character.load("Mole.fbx");
 	m_eyeR.load("Mole_Eyes_Normal_R.fbx");
 	m_eyeL.load("Mole_Eyes_Normal_L.fbx");
+	m_hat.load("Mole_Hat_Mining.fbx");
 	m_mineralBag.load("inventory_bag_0.fbx");
 	StateMachine::triggerEvent(StateMachine_Player_Event::Finished);
 }

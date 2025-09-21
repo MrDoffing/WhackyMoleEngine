@@ -46,6 +46,7 @@ private:
 	DrawableAnimation m_animated_character;
 	DrawableMesh m_eyeR;
 	DrawableMesh m_eyeL;
+	DrawableMesh m_hat;
 
 	// Bot decision logic parameters
 	bool m_showDebugInfo = false;
