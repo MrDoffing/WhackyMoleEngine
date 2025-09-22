@@ -30,21 +30,63 @@ void AnimatedModel::addBoneData(int cpIndex, float weight, int boneId)
 	std::vector<int> bufferIndex = getControllPointMapping(cpIndex);
 	for (int index : bufferIndex)
 	{
-		VertexBoneData boneData = { {-1,-1,-1,-1 }, { 0,0,0,0 } };
+        VertexBoneData boneData = { {-1,-1,-1,-1 }, { 0,0,0,0 } };
 
-		for (int i = 0; i < MAX_BONE_COUNT; i++)
-		{
-			boneData.boneIndexes[i] = m_boneVertexBuffer[index].boneIndexes[i];
-			boneData.weights[i] = m_boneVertexBuffer[index].weights[i];
-			//If there is a bone weight that is not set yet, set this bone/cluster
-			if (boneData.boneIndexes[i] == -1)
-			{
-				boneData.weights[i] = weight;
-				boneData.boneIndexes[i] = boneId;
-				break;
-			}
-		}
-		m_boneVertexBuffer[index] = boneData;
+        // copy existing data
+        for (int i = 0; i < MAX_BONE_COUNT; i++)
+        {
+            boneData.boneIndexes[i] = m_boneVertexBuffer[index].boneIndexes[i];
+            boneData.weights[i] = m_boneVertexBuffer[index].weights[i];
+        }
+
+        // accumulate if bone already exists
+        bool updated = false;
+        for (int i = 0; i < MAX_BONE_COUNT; i++)
+        {
+            if (boneData.boneIndexes[i] == boneId)
+            {
+                boneData.weights[i] += weight;
+                updated = true;
+                break;
+            }
+        }
+
+        // insert in empty slot
+        if (!updated)
+        {
+            for (int i = 0; i < MAX_BONE_COUNT; i++)
+            {
+                if (boneData.boneIndexes[i] == -1)
+                {
+                    boneData.boneIndexes[i] = boneId;
+                    boneData.weights[i] = weight;
+                    updated = true;
+                    break;
+                }
+            }
+        }
+
+        // replace smallest weight if all slots used and the incoming weight is larger
+        if (!updated)
+        {
+            int smallestIndex = 0;
+            float smallestWeight = boneData.weights[0];
+            for (int i = 1; i < MAX_BONE_COUNT; i++)
+            {
+                if (boneData.weights[i] < smallestWeight)
+                {
+                    smallestWeight = boneData.weights[i];
+                    smallestIndex = i;
+                }
+            }
+            if (weight > smallestWeight)
+            {
+                boneData.boneIndexes[smallestIndex] = boneId;
+                boneData.weights[smallestIndex] = weight;
+            }
+        }
+
+        m_boneVertexBuffer[index] = boneData;
 	}
 }
 
@@ -106,36 +148,31 @@ void AnimatedModel::updateCBufferMatrices(Keyframe& keyframe, ConstantBuffer<Ani
 void AnimatedModel::setupFromData()
 {
 	Mesh::setupFromData();
+    checkWeights();
 	m_boneVertexBuffer.updateBuffer();
 }
 
 void AnimatedModel::checkWeights()
 {
 	//To check if the weights add up to 1 and normalize if not. Not in use right now. 
-	float totalWeight;
+    float totalWeight;
 	for (int i = 0; i < m_boneVertexBuffer.size(); i++)
 	{
-		totalWeight = 0;
-		for (int j = 0; j < MAX_BONE_COUNT; j++)
-		{
-			if (m_boneVertexBuffer[i].weights[j] >= 0)
-				totalWeight += m_boneVertexBuffer[i].weights[j];
-		}
+        totalWeight = 0.0f;
+        for (int j = 0; j < MAX_BONE_COUNT; j++)
+        {
+            if (m_boneVertexBuffer[i].weights[j] > 0.0f)
+                totalWeight += m_boneVertexBuffer[i].weights[j];
+        }
 
-		for (int j = 0; j < MAX_BONE_COUNT; j++)
-		{
-			if (m_boneVertexBuffer[i].weights[j] >= 0)
-				m_boneVertexBuffer[i].weights[j] /= totalWeight;
-		}
-
-		totalWeight = 0;
-		for (int j = 0; j < MAX_BONE_COUNT; j++)
-		{
-			if (m_boneVertexBuffer[i].weights[j] >= 0)
-				totalWeight += m_boneVertexBuffer[i].weights[j];
-		}
-		if (totalWeight < 0.99)
-			std::cout << totalWeight << std::endl;
+        if (totalWeight > 0.0f)
+        {
+            for (int j = 0; j < MAX_BONE_COUNT; j++)
+            {
+                if (m_boneVertexBuffer[i].weights[j] > 0.0f)
+                    m_boneVertexBuffer[i].weights[j] /= totalWeight;
+            }
+        }
 	}
 }
 
