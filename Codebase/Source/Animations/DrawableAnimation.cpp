@@ -290,7 +290,7 @@ void DrawableAnimation::update(float dt)
 						}
 					}
 					m_mixKeyframeIndex = mixIndex;
-					std::vector<int> childIndexes = { /*12,13,14,15,16*/ 23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38 }; // Hardcoded indexes of the right arm bones. TODO: Change with new model
+					std::vector<int> childIndexes = { /*12,13,14,15,16*/ /*23,24,*/25,26,27,28,29,30,31,32,33,34,35,36,37,38 }; // Hardcoded indexes of the right arm bones. TODO: Change with new model
 					for (int i : childIndexes)
 					{
 						m_result.transforms[i] = boneKeyframe->transforms[i];

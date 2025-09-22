@@ -53,6 +53,9 @@ bool FbxLoader::loadFbx(Mesh& mesh, const std::string name, const std::string fi
 		//fbxExporter->Destroy();
 	//}
 
+	auto axesSystem = FbxAxisSystem(FbxAxisSystem::eDirectX);
+	axesSystem.DeepConvertScene(scene);
+
 	//Pick out the data 
 	FbxNode* rootNode = scene->GetRootNode();
 	if (rootNode)
@@ -196,6 +199,9 @@ bool FbxLoader::loadFbxAnimation(AnimatedModel& model, std::string name, std::st
 	}
 	//Clean up
 	fbxImporter->Destroy();
+
+	auto axesSystem = FbxAxisSystem(FbxAxisSystem::eDirectX);
+	axesSystem.DeepConvertScene(scene);
 
 	//Pick out the data 
 	FbxNode* rootNode = scene->GetRootNode();
