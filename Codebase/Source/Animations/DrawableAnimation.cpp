@@ -85,7 +85,7 @@ void DrawableAnimation::setRenderingSpace(UINT space)
 	m_renderingSpace = space;
 }
 
-void DrawableAnimation::update(float dt)
+void DrawableAnimation::update(float dt)ne
 {
 	if (!m_meshAnimation.isLoaded())
 		return;
