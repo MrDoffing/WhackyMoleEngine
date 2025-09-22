@@ -474,12 +474,15 @@ void EnemyPlayer::onHealthChanged(float previousHealth)
 		m_hitSound.setPosition(getPosition());
 		m_hitSound.play();
 
-		//Create damage particles
+        //Create damage particles
 		std::shared_ptr<ParticleSystem> damageParticles = getScene()->createGameObject<ParticleSystem>();
 		damageParticles->setPosition(this->getPosition());
 		damageParticles->loadPreset("playerDamage");
 		damageParticles->burst();
 		damageParticles->markForDeletion();
+
+        // Trigger damaged animation
+        StateMachine::triggerEvent(PlayerStateMachine::EventId::OnDamage);
 	}
 }
 
@@ -488,6 +491,9 @@ void EnemyPlayer::onDeath()
 	physicsActive(false);
 	m_deathSound.setPosition(getPosition());
 	m_deathSound.play();
+
+    // Trigger death animation
+    StateMachine::triggerEvent(PlayerStateMachine::EventId::OnDeath);
 }
 
 void EnemyPlayer::onRespawn(float3 position)
@@ -495,6 +501,9 @@ void EnemyPlayer::onRespawn(float3 position)
 	physicsActive(true);
 	lerpToPos(position);
 	setPosition(position);
+
+    // Trigger respawn animation
+    StateMachine::triggerEvent(PlayerStateMachine::EventId::OnRespawn);
 }
 
 

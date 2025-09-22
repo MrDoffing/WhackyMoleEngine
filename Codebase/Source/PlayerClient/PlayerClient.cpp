@@ -82,6 +82,34 @@ void PlayerClient::triggerDigAnim(PlayerStateMachine::Animation::Enum anim, floa
 	m_animated_character.setRightArmAnimation(anim, speed);
 
 	getPlayerState()->syncRightArmAnim(anim, speed, mode);
+
+	// Also drive state machine events for corresponding actions
+	PlayerStateMachine::EventId::Enum ev = PlayerStateMachine::EventId::Finished;
+	switch (anim)
+	{
+	case PlayerStateMachine::Animation::Pickaxe_Mining:
+		ev = PlayerStateMachine::EventId::OnPickaxeMining;
+		break;
+	case PlayerStateMachine::Animation::Spade_Mining:
+		ev = PlayerStateMachine::EventId::OnSpadeMining;
+		break;
+	case PlayerStateMachine::Animation::Bomb_Throwing:
+		ev = PlayerStateMachine::EventId::OnBombThrowing;
+		break;
+	case PlayerStateMachine::Animation::Firework_Throwing:
+		ev = PlayerStateMachine::EventId::OnFireworkThrowing;
+		break;
+	case PlayerStateMachine::Animation::Mushroom_Eating:
+		ev = PlayerStateMachine::EventId::OnMushroomEating;
+		break;
+	default:
+		break;
+	}
+	if (ev != PlayerStateMachine::EventId::Finished) {
+		StateMachine::triggerEvent(ev);
+		if (m_playerState)
+			m_playerState->syncAnimation((UINT64)ev);
+	}
 }
 
 void PlayerClient::resetDigAnim()
@@ -439,6 +467,11 @@ void PlayerClient::updateWeaponSwitching(float dt)
 		WeaponSwitchEvent ev;
 		ev.activeTool = toolMap[(int)m_activeWeaponTool];
 		ev.dispatch();
+
+		// Trigger animation event for weapon switching (left-hand tools)
+		StateMachine::triggerEvent(PlayerStateMachine::EventId::OnWeaponSwitchL);
+		if (m_playerState)
+			m_playerState->syncAnimation((UINT64)PlayerStateMachine::EventId::OnWeaponSwitchL);
 	}
 }
 
@@ -665,15 +698,29 @@ void PlayerClient::_update(float dt)
 			m_movementTool->lookAt(desiredToolTarget);
 			m_movementTool->update(dt);
 
-			// Handle animation for grapple
-			if (m_movementTool->isMovementActive() && m_movementTool->getToolType() == MovementToolType::Grapple) {
-				if (m_pickaxeTimer > 0.1)
-				{
-					StateMachine::triggerEvent(PlayerStateMachine::EventId::OnGrapple);
+			// Handle animation for movement tools
+			if (m_movementTool->getToolType() == MovementToolType::Grapple) {
+				if (m_movementTool->isMovementActive()) {
+					if (m_pickaxeTimer > 0.1) {
+						StateMachine::triggerEvent(PlayerStateMachine::EventId::OnGrapple);
+						// Optional: hanging when nearly stationary in air while grappling
+						if (!isOnGround() && getVelocity().Length() < 0.05f) {
+							StateMachine::triggerEvent(PlayerStateMachine::EventId::OnGrappleHanging);
+						}
+					}
+				}
+				else {
+					StateMachine::triggerEvent(PlayerStateMachine::EventId::OnGrappleRelease);
 				}
 			}
-			else
-				StateMachine::triggerEvent(PlayerStateMachine::EventId::OnGrappleRelease);
+			else if (m_movementTool->getToolType() == MovementToolType::Jetpack) {
+				if (m_movementTool->isMovementActive()) {
+					StateMachine::triggerEvent(PlayerStateMachine::EventId::OnJetpack);
+				}
+				else {
+					StateMachine::triggerEvent(PlayerStateMachine::EventId::OnJetpackRelease);
+				}
+			}
 		}
 		// Update Melee Tool
 		if (m_meleeTool.get()) {
@@ -990,6 +1037,13 @@ void PlayerClient::onHealthChanged(float previousHealth)
 {
 	const float healthChanged = getHealth() - previousHealth;
 	sendHealthFeedback(healthChanged);
+
+	// Trigger damaged animation event when taking damage
+	if (healthChanged < 0.f) {
+		StateMachine::triggerEvent(PlayerStateMachine::EventId::OnDamage);
+		if (m_playerState)
+			m_playerState->syncAnimation((UINT64)PlayerStateMachine::EventId::OnDamage);
+	}
 }
 
 void PlayerClient::onBagChanged(int previousBag)
