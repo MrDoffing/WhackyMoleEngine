@@ -1315,7 +1315,7 @@ void BotPlayer::onInitilization()
 	m_animated_character.load("Mole.fbx");
 	m_eyeR.load("Mole_Eyes_Happy_R.fbx");
 	m_eyeL.load("Mole_Eyes_Happy_L.fbx");
-	m_hat.load("Mole_Hat_TopHat.fbx");
+	m_hat.load("Mole_Hat_PartyHat.fbx");
 	m_animated_character.renderOutline(true);
 	m_hat.renderOutline(true);
 	m_meshMineralBag.renderOutline(true);
