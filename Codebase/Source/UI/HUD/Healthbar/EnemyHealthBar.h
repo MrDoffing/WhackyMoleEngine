@@ -36,6 +36,7 @@ private:
 	const float2 m_healthbar_scaleRange = float2(0.28f, 0.456f);
 	const float2 m_healthbar_distanceRange = float2(1.f, 10.f);
 	const float m_healthbar_visibleRadius = 3.f;
+	const float m_healthbar_lookAtVisibilityThreshold = 1.f;
 
 	void updateHealthBars();
 	bool isOccluded(float3 position);
