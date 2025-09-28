@@ -661,6 +661,8 @@ void LobbyV2UIState::setActiveSetupTab(SetupTabs tab)
 
 void LobbyV2UIState::updateSetupTabLogic(float dt)
 {
+	SetupTabs currentTab = m_activeSetupTab;
+
 	// Handle setup tabs
 	for (size_t i = 0; i < m_setupTabButtons.size(); i++)
 	{
@@ -684,6 +686,13 @@ void LobbyV2UIState::updateSetupTabLogic(float dt)
 		setActiveSetupTab(nextTab);
 	}
 
+	if (currentTab != m_activeSetupTab)
+	{
+		if (m_activeSetupTab == LobbyV2UIState::SetupTabs::Damage)
+			m_characterPreview.swapToolToExplosive();
+		else if (m_activeSetupTab == LobbyV2UIState::SetupTabs::Melee)
+			m_characterPreview.swapToolToMelee();
+	}
 
 	if (!m_groupMatchmakingWidget->checkMouseIntersection())
 	{
@@ -861,6 +870,8 @@ void LobbyV2UIState::updateSetupTab_movement(float dt)
 	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 	PlayerLoadoutInfo& loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
 
+	MovementToolType currentlySelectedType = loadoutInfo.m_movementToolType;
+
 	auto iterTool = std::find_if(m_movementToolDescriptions.begin(), m_movementToolDescriptions.end(), [&](const MovementToolDescription& desc) {
 		return desc.type == loadoutInfo.m_movementToolType;
 		});
@@ -905,6 +916,10 @@ void LobbyV2UIState::updateSetupTab_movement(float dt)
 		if (nextIter != m_movementToolDescriptions.end()) {
 			loadoutInfo.m_movementToolType = nextIter->type;
 		}
+	}
+
+	if (currentlySelectedType != loadoutInfo.m_movementToolType) {
+		m_characterPreview.setMovementTool(loadoutInfo.m_movementToolType);
 	}
 }
 
@@ -2557,6 +2572,11 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 		m_characterPreview.setMeleeTool(loadoutInfo.m_meleeToolType);
 		m_characterPreview.setExplosionTool(loadoutInfo.m_explosionToolType);
 		m_characterPreview.setMovementTool(loadoutInfo.m_movementToolType);
+
+		if (m_activeSetupTab == LobbyV2UIState::SetupTabs::Melee)
+			m_characterPreview.swapToolToMelee();
+		else if (m_activeSetupTab == LobbyV2UIState::SetupTabs::Damage)
+			m_characterPreview.swapToolToExplosive();
 	}
 
 	setActiveSetupTab(SetupTabs::Damage);
