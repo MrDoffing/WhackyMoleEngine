@@ -45,8 +45,6 @@ PlayerClient::PlayerClient() :
 
 	setId();
 
-	setupAnimationStateMachine();
-
 	m_headlamp.setLightCookie(m_headlampLightCookie);
 
 	m_takeDamageSound.setSound("playerTakeDamage");
@@ -84,32 +82,32 @@ void PlayerClient::triggerDigAnim(PlayerStateMachine::Animation::Enum anim, floa
 	getPlayerState()->syncRightArmAnim(anim, speed, mode);
 
 	// Also drive state machine events for corresponding actions
-	PlayerStateMachine::EventId::Enum ev = PlayerStateMachine::EventId::Finished;
-	switch (anim)
-	{
-	case PlayerStateMachine::Animation::Pickaxe_Mining:
-		ev = PlayerStateMachine::EventId::OnPickaxeMining;
-		break;
-	case PlayerStateMachine::Animation::Spade_Mining:
-		ev = PlayerStateMachine::EventId::OnSpadeMining;
-		break;
-	case PlayerStateMachine::Animation::Bomb_Throwing:
-		ev = PlayerStateMachine::EventId::OnBombThrowing;
-		break;
-	case PlayerStateMachine::Animation::Firework_Throwing:
-		ev = PlayerStateMachine::EventId::OnFireworkThrowing;
-		break;
-	case PlayerStateMachine::Animation::Mushroom_Eating:
-		ev = PlayerStateMachine::EventId::OnMushroomEating;
-		break;
-	default:
-		break;
-	}
-	if (ev != PlayerStateMachine::EventId::Finished) {
-		StateMachine::triggerEvent(ev);
-		if (m_playerState)
-			m_playerState->syncAnimation((UINT64)ev);
-	}
+	//PlayerStateMachine::EventId::Enum ev = PlayerStateMachine::EventId::Finished;
+	//switch (anim)
+	//{
+	//case PlayerStateMachine::Animation::Pickaxe_Mining:
+	//	ev = PlayerStateMachine::EventId::OnPickaxeMining;
+	//	break;
+	//case PlayerStateMachine::Animation::Spade_Mining:
+	//	ev = PlayerStateMachine::EventId::OnSpadeMining;
+	//	break;
+	//case PlayerStateMachine::Animation::Bomb_Throwing:
+	//	ev = PlayerStateMachine::EventId::OnBombThrowing;
+	//	break;
+	//case PlayerStateMachine::Animation::Firework_Throwing:
+	//	ev = PlayerStateMachine::EventId::OnFireworkThrowing;
+	//	break;
+	//case PlayerStateMachine::Animation::Mushroom_Eating:
+	//	ev = PlayerStateMachine::EventId::OnMushroomEating;
+	//	break;
+	//default:
+	//	break;
+	//}
+	//if (ev != PlayerStateMachine::EventId::Finished) {
+	//	StateMachine::triggerEvent(ev);
+	//	if (m_playerState)
+	//		m_playerState->syncAnimation((UINT64)ev);
+	//}
 }
 
 void PlayerClient::resetDigAnim()
@@ -301,7 +299,6 @@ void PlayerClient::onInitilization()
 	m_eyeL.load("Mole_Eyes_Normal_L.fbx");
 	m_hat.load("Mole_Hat_Mining.fbx");
 	m_mineralBag.load("inventory_bag_0.fbx");
-	StateMachine::triggerEvent(PlayerStateMachine::EventId::Finished);
 }
 
 void PlayerClient::updatePowerups(float dt)
@@ -703,10 +700,11 @@ void PlayerClient::_update(float dt)
 				if (m_movementTool->isMovementActive()) {
 					if (m_pickaxeTimer > 0.1) {
 						StateMachine::triggerEvent(PlayerStateMachine::EventId::OnGrapple);
-						// Optional: hanging when nearly stationary in air while grappling
+						/* Optional: hanging when nearly stationary in air while grappling
 						if (!isOnGround() && getVelocity().Length() < 0.05f) {
 							StateMachine::triggerEvent(PlayerStateMachine::EventId::OnGrappleHanging);
 						}
+						*/
 					}
 				}
 				else {
@@ -830,7 +828,7 @@ void PlayerClient::_update(float dt)
 				headEuler.x = Clamp(headEuler.x, limitXRotation * -DirectX::XM_PI / 2, limitXRotation * DirectX::XM_PI / 2);
 
 				const float4x4 headMat = DirectX::SimpleMath::Matrix::CreateFromAxisAngle(float3(1.0f, 0.0f, 0.0f), -headEuler.x);
-				m_animated_character.moveBone(1, headMat);
+				m_animated_character.moveBone(m_playerHeadBone, headMat);
 			}
 		}
 		m_animated_character.update(dt);
@@ -1003,6 +1001,12 @@ void PlayerClient::onStateMachineTransition(StateMachineModeId from, StateMachin
 	m_animated_character.setNextAnimation(nextMode.m_animationType, nextMode.m_animationSpeed);
 	// Sync animation
 	getPlayerState()->syncAnimation(event);
+	
+	/* DEBUGGING */
+	//LOG_MESSAGE(PlayerStateMachine::ModeId::ToString((PlayerStateMachine::ModeId::Enum)from) + " -> " + 
+	//	PlayerStateMachine::ModeId::ToString((PlayerStateMachine::ModeId::Enum)to) + 
+	//	" (" + PlayerStateMachine::EventId::ToString((PlayerStateMachine::EventId::Enum)event) + ")");
+	/* --------- */
 }
 
 DirectX::BoundingBox PlayerClient::getLocalBoundingBox() const

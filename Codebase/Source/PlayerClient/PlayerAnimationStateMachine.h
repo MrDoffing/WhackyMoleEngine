@@ -4,98 +4,98 @@
 
 /*- - - - - - MOLE.FBX INFO - - - - - -*/
 /*
-Bone Name: Root_Spine				Bone ID: 1
-Bone Name: Tail_Segment_End			Bone ID: 2
-Bone Name: Tail_Segment_Bottom		Bone ID: 3
-Bone Name: Tail_Segment_Middle		Bone ID: 4
-Bone Name: Tail_Segment_Top			Bone ID: 5
-Bone Name: Tail_Segment_Tip			Bone ID: 6
-Bone Name: Spine_Bottom				Bone ID: 7
-Bone Name: Spine_Middle				Bone ID: 8
-Bone Name: Spine_Top				Bone ID: 9
-Bone Name: Neck_Bottom				Bone ID: 10
-Bone Name: Neck_Top					Bone ID: 11
-Bone Name: Head						Bone ID: 12
-Bone Name: Hat						Bone ID: 13
-Bone Name: Head_Extra				Bone ID: 14
-Bone Name: Jaw_Top					Bone ID: 15
-Bone Name: Jaw_Top_Tipe				Bone ID: 16
-Bone Name: Nose_Bottom				Bone ID: 17
-Bone Name: Nose_Top					Bone ID: 18
-Bone Name: Tooth_Top				Bone ID: 19
-Bone Name: Jaw_Bottom				Bone ID: 20
-Bone Name: Eyes.L					Bone ID: 21
-Bone Name: Jaw_Support.L			Bone ID: 22
-Bone Name: Jaw_Support.R			Bone ID: 23
-Bone Name: Eyes.R					Bone ID: 24
-Bone Name: Shoulder.L				Bone ID: 25
-Bone Name: Arm.L					Bone ID: 26
-Bone Name: Forearm.L				Bone ID: 27
-Bone Name: Wrist.L					Bone ID: 28
-Bone Name: Hand.L					Bone ID: 29
-Bone Name: Finger_Pinky_Palm.L		Bone ID: 30
-Bone Name: Finger_Pinky_Bottom.L	Bone ID: 31
-Bone Name: Finger_Pinky_Middle.L	Bone ID: 32
-Bone Name: Finger_Pinky_Top.L		Bone ID: 33
-Bone Name: Finger_Ring_Palm.L		Bone ID: 34
-Bone Name: Finger_Ring_Bottom.L		Bone ID: 35
-Bone Name: Finger_Ring_Middle.L		Bone ID: 36
-Bone Name: Finger_Ring_Top.L		Bone ID: 37
-Bone Name: Finger_Middle_Palm.L		Bone ID: 38
-Bone Name: Finger_Middle_Bottom.L	Bone ID: 39
-Bone Name: Finger_Middle_Middle.L	Bone ID: 40
-Bone Name: Finger_Middle_Top.L		Bone ID: 41
-Bone Name: Finger_Index_Palm.L		Bone ID: 42
-Bone Name: Finger_Index_Bottom.L	Bone ID: 43
-Bone Name: Finger_Index_Middle.L	Bone ID: 44
-Bone Name: Finger_Index_Top.L		Bone ID: 45
-Bone Name: Finger_Thumb_Bottom.L	Bone ID: 46
-Bone Name: Finger_Thumb_Middle.L	Bone ID: 47
-Bone Name: Finger_Thumb_Top.L		Bone ID: 48
-Bone Name: Tool.L					Bone ID: 49
-Bone Name: Shoulder.R				Bone ID: 50
-Bone Name: Arm.R					Bone ID: 51
-Bone Name: Forearm.R				Bone ID: 52
-Bone Name: Wrist.R					Bone ID: 53
-Bone Name: Hand.R					Bone ID: 54
-Bone Name: Finger_Pinky_Palm.R		Bone ID: 55
-Bone Name: Finger_Pinky_Bottom.R	Bone ID: 56
-Bone Name: Finger_Pinky_Middle.R	Bone ID: 57
-Bone Name: Finger_Pinky_Top.R		Bone ID: 58
-Bone Name: Finger_Ring_Palm.R		Bone ID: 59
-Bone Name: Finger_Ring_Bottom.R		Bone ID: 60
-Bone Name: Finger_Ring_Middle.R		Bone ID: 61
-Bone Name: Finger_Ring_Top.R		Bone ID: 62
-Bone Name: Finger_Middle_Palm.R		Bone ID: 63
-Bone Name: Finger_Middle_Bottom.R	Bone ID: 64
-Bone Name: Finger_Middle_Middle.R	Bone ID: 65
-Bone Name: Finger_Middle_Top.R		Bone ID: 66
-Bone Name: Finger_Index_Palm.R		Bone ID: 67
-Bone Name: Finger_Index_Bottom.R	Bone ID: 68
-Bone Name: Finger_Index_Middle.R	Bone ID: 69
-Bone Name: Finger_Index_Top.R		Bone ID: 70
-Bone Name: Finger_Thumb_Bottom.R	Bone ID: 71
-Bone Name: Finger_Thumb_Middle.R	Bone ID: 72
-Bone Name: Finger_Thumb_Top.R		Bone ID: 73
-Bone Name: Tool.R					Bone ID: 74
-Bone Name: Bag						Bone ID: 75
-Bone Name: Belly					Bone ID: 76
-Bone Name: Hip.L					Bone ID: 77
-Bone Name: Thigh.L					Bone ID: 78
-Bone Name: Shin.L					Bone ID: 79
-Bone Name: Ankle.L					Bone ID: 80
-Bone Name: Hip.R					Bone ID: 81
-Bone Name: Thigh.R					Bone ID: 82
-Bone Name: Shin.R					Bone ID: 83
-Bone Name: Ankle.R					Bone ID: 84
-Bone Name: FootIK_Controller.L		Bone ID: 85
-Bone Name: HeelIK.L					Bone ID: 86
-Bone Name: Foot.L					Bone ID: 87
-Bone Name: Toes.L					Bone ID: 88
-Bone Name: FootIK_Controller.R		Bone ID: 89
-Bone Name: HeelIK.R					Bone ID: 90
-Bone Name: Foot.R					Bone ID: 91
-Bone Name: Toes.R					Bone ID: 92
+Bone Name: Root_Spine				Bone Index: 1
+Bone Name: Tail_Segment_End			Bone Index: 2
+Bone Name: Tail_Segment_Bottom		Bone Index: 3
+Bone Name: Tail_Segment_Middle		Bone Index: 4
+Bone Name: Tail_Segment_Top			Bone Index: 5
+Bone Name: Tail_Segment_Tip			Bone Index: 6
+Bone Name: Spine_Bottom				Bone Index: 7
+Bone Name: Spine_Middle				Bone Index: 8
+Bone Name: Spine_Top				Bone Index: 9
+Bone Name: Neck_Bottom				Bone Index: 10
+Bone Name: Neck_Top					Bone Index: 11
+Bone Name: Head						Bone Index: 12
+Bone Name: Hat						Bone Index: 13
+Bone Name: Head_Extra				Bone Index: 14
+Bone Name: Jaw_Top					Bone Index: 15
+Bone Name: Jaw_Top_Tipe				Bone Index: 16
+Bone Name: Nose_Bottom				Bone Index: 17
+Bone Name: Nose_Top					Bone Index: 18
+Bone Name: Tooth_Top				Bone Index: 19
+Bone Name: Jaw_Bottom				Bone Index: 20
+Bone Name: Eyes.L					Bone Index: 21
+Bone Name: Jaw_Support.L			Bone Index: 22
+Bone Name: Jaw_Support.R			Bone Index: 23
+Bone Name: Eyes.R					Bone Index: 24
+Bone Name: Shoulder.L				Bone Index: 25
+Bone Name: Arm.L					Bone Index: 26
+Bone Name: Forearm.L				Bone Index: 27
+Bone Name: Wrist.L					Bone Index: 28
+Bone Name: Hand.L					Bone Index: 29
+Bone Name: Finger_Pinky_Palm.L		Bone Index: 30
+Bone Name: Finger_Pinky_Bottom.L	Bone Index: 31
+Bone Name: Finger_Pinky_Middle.L	Bone Index: 32
+Bone Name: Finger_Pinky_Top.L		Bone Index: 33
+Bone Name: Finger_Ring_Palm.L		Bone Index: 34
+Bone Name: Finger_Ring_Bottom.L		Bone Index: 35
+Bone Name: Finger_Ring_Middle.L		Bone Index: 36
+Bone Name: Finger_Ring_Top.L		Bone Index: 37
+Bone Name: Finger_Middle_Palm.L		Bone Index: 38
+Bone Name: Finger_Middle_Bottom.L	Bone Index: 39
+Bone Name: Finger_Middle_Middle.L	Bone Index: 40
+Bone Name: Finger_Middle_Top.L		Bone Index: 41
+Bone Name: Finger_Index_Palm.L		Bone Index: 42
+Bone Name: Finger_Index_Bottom.L	Bone Index: 43
+Bone Name: Finger_Index_Middle.L	Bone Index: 44
+Bone Name: Finger_Index_Top.L		Bone Index: 45
+Bone Name: Finger_Thumb_Bottom.L	Bone Index: 46
+Bone Name: Finger_Thumb_Middle.L	Bone Index: 47
+Bone Name: Finger_Thumb_Top.L		Bone Index: 48
+Bone Name: Tool.L					Bone Index: 49
+Bone Name: Shoulder.R				Bone Index: 50
+Bone Name: Arm.R					Bone Index: 51
+Bone Name: Forearm.R				Bone Index: 52
+Bone Name: Wrist.R					Bone Index: 53
+Bone Name: Hand.R					Bone Index: 54
+Bone Name: Finger_Pinky_Palm.R		Bone Index: 55
+Bone Name: Finger_Pinky_Bottom.R	Bone Index: 56
+Bone Name: Finger_Pinky_Middle.R	Bone Index: 57
+Bone Name: Finger_Pinky_Top.R		Bone Index: 58
+Bone Name: Finger_Ring_Palm.R		Bone Index: 59
+Bone Name: Finger_Ring_Bottom.R		Bone Index: 60
+Bone Name: Finger_Ring_Middle.R		Bone Index: 61
+Bone Name: Finger_Ring_Top.R		Bone Index: 62
+Bone Name: Finger_Middle_Palm.R		Bone Index: 63
+Bone Name: Finger_Middle_Bottom.R	Bone Index: 64
+Bone Name: Finger_Middle_Middle.R	Bone Index: 65
+Bone Name: Finger_Middle_Top.R		Bone Index: 66
+Bone Name: Finger_Index_Palm.R		Bone Index: 67
+Bone Name: Finger_Index_Bottom.R	Bone Index: 68
+Bone Name: Finger_Index_Middle.R	Bone Index: 69
+Bone Name: Finger_Index_Top.R		Bone Index: 70
+Bone Name: Finger_Thumb_Bottom.R	Bone Index: 71
+Bone Name: Finger_Thumb_Middle.R	Bone Index: 72
+Bone Name: Finger_Thumb_Top.R		Bone Index: 73
+Bone Name: Tool.R					Bone Index: 74
+Bone Name: Bag						Bone Index: 75
+Bone Name: Belly					Bone Index: 76
+Bone Name: Hip.L					Bone Index: 77
+Bone Name: Thigh.L					Bone Index: 78
+Bone Name: Shin.L					Bone Index: 79
+Bone Name: Ankle.L					Bone Index: 80
+Bone Name: Hip.R					Bone Index: 81
+Bone Name: Thigh.R					Bone Index: 82
+Bone Name: Shin.R					Bone Index: 83
+Bone Name: Ankle.R					Bone Index: 84
+Bone Name: FootIK_Controller.L		Bone Index: 85
+Bone Name: HeelIK.L					Bone Index: 86
+Bone Name: Foot.L					Bone Index: 87
+Bone Name: Toes.L					Bone Index: 88
+Bone Name: FootIK_Controller.R		Bone Index: 89
+Bone Name: HeelIK.R					Bone Index: 90
+Bone Name: Foot.R					Bone Index: 91
+Bone Name: Toes.R					Bone Index: 92
 */
 
 namespace PlayerStateMachine {
@@ -145,6 +145,53 @@ namespace PlayerStateMachine {
 			Bomb_Holding,			// 39
 			LENGTH
 		};
+		static std::string ToString(Enum e) {
+			switch (e)
+			{
+			case Animation::Enum::T_Pose: return "T_Pose";
+			case Animation::Enum::Idle: return "Idle";
+			case Animation::Enum::Running: return "Running";
+			case Animation::Enum::Walking: return "Walking";
+			case Animation::Enum::Jumping: return "Jumping";
+			case Animation::Enum::Damage: return "Damage";
+			case Animation::Enum::Grappling: return "Grappling";
+			case Animation::Enum::Hanging: return "Hanging";
+			case Animation::Enum::Falling: return "Falling";
+			case Animation::Enum::Pickaxe_Mining: return "Pickaxe_Mining";
+			case Animation::Enum::Spade_Mining: return "Spade_Mining";
+			case Animation::Enum::Bomb_Throwing: return "Bomb_Throwing";
+			case Animation::Enum::Firework_Throwing: return "Firework_Throwing";
+			case Animation::Enum::Mushroom_Eating: return "Mushroom_Eating";
+			case Animation::Enum::Weapon_Switch_L: return "Weapon_Switch_L";
+			case Animation::Enum::Weapon_Switch_R: return "Weapon_Switch_R";
+			case Animation::Enum::Respawn: return "Respawn";
+			case Animation::Enum::Pickaxe_Bedrock: return "Pickaxe_Bedrock";
+			case Animation::Enum::Spade_Bedrock: return "Spade_Bedrock";
+			case Animation::Enum::Emote_Nose_Scratch: return "Emote_Nose_Scratch";
+			case Animation::Enum::Emote_Wave: return "Emote_Wave";
+			case Animation::Enum::Emote_Suprised: return "Emote_Suprised";
+			case Animation::Enum::Emote_Sinister: return "Emote_Sinister";
+			case Animation::Enum::Death: return "Death";
+			case Animation::Enum::Emote_Search: return "Emote_Search";
+			case Animation::Enum::Emote_Cute: return "Emote_Cute";
+			case Animation::Enum::Emote_Dance: return "Emote_Dance";
+			case Animation::Enum::Emote_Laugh: return "Emote_Laugh";
+			case Animation::Enum::Pickaxe_Lobby: return "Pickaxe_Lobby";
+			case Animation::Enum::Spade_Lobby: return "Spade_Lobby";
+			case Animation::Enum::Grapple_Lobby: return "Grapple_Lobby";
+			case Animation::Enum::Bomb_Lobby: return "Bomb_Lobby";
+			case Animation::Enum::Firework_Lobby: return "Firework_Lobby";
+			case Animation::Enum::Jump_Start: return "Jump_Start";
+			case Animation::Enum::Jump_Middle: return "Jump_Middle";
+			case Animation::Enum::Jump_End: return "Jump_End";
+			case Animation::Enum::Weapon_Switch_Both: return "Weapon_Switch_Both";
+			case Animation::Enum::Bomb_Reload: return "Bomb_Reload";
+			case Animation::Enum::Pickaxe_Holding: return "Pickaxe_Holding";
+			case Animation::Enum::Bomb_Holding: return "Bomb_Holding";
+			case Animation::Enum::LENGTH: return "LENGTH";
+			default: return "";
+			}
+		}
 	}
 
 	namespace EventId {
@@ -187,7 +234,6 @@ namespace PlayerStateMachine {
 			OnLobbyJetpack,
 			//Grapple
 			OnGrapple,				// grappling hook is active
-			OnGrappleHanging,
 			OnGrappleRelease,		// release grappling
 			OnLobbyGrapple,
 			//Emotes
@@ -203,6 +249,54 @@ namespace PlayerStateMachine {
 			OnEmote9,
 			LENGTH
 		};
+		static std::string ToString(Enum e) {
+			switch (e)
+			{
+			case EventId::Enum::NoMovement: return "NoMovement";
+			case EventId::Enum::MediumMovement: return "MediumMovement";
+			case EventId::Enum::FullMovement: return "FullMovement";
+			case EventId::Enum::OnDeath: return "OnDeath";
+			case EventId::Enum::OnRespawn: return "OnRespawn";
+			case EventId::Enum::OnDamage: return "OnDamage";
+			case EventId::Enum::OnJumping: return "OnJumping";
+			case EventId::Enum::OnFalling: return "OnFalling";
+			case EventId::Enum::OnLanding: return "OnLanding";
+			case EventId::Enum::OnMushroomEating: return "OnMushroomEating";
+			case EventId::Enum::Finished: return "Finished";
+			case EventId::Enum::OnWeaponSwitchL: return "OnWeaponSwitchL";
+			case EventId::Enum::OnWeaponSwitchR: return "OnWeaponSwitchR";
+			case EventId::Enum::OnWeaponSwitchBoth: return "OnWeaponSwitchBoth";
+			case EventId::Enum::OnPickaxeMining: return "OnPickaxeMining";
+			case EventId::Enum::OnPickaxeBedrock: return "OnPickaxeBedrock";
+			case EventId::Enum::OnLobbyPickaxe: return "OnLobbyPickaxe";
+			case EventId::Enum::OnSpadeMining: return "OnSpadeMining";
+			case EventId::Enum::OnSpadeBedrock: return "OnSpadeBedrock";
+			case EventId::Enum::OnLobbySpade: return "OnLobbySpade";
+			case EventId::Enum::OnBombThrowing: return "OnBombThrowing";
+			case EventId::Enum::OnBombReload: return "OnBombReload";
+			case EventId::Enum::OnLobbyBomb: return "OnLobbyBomb";
+			case EventId::Enum::OnFireworkThrowing: return "OnFireworkThrowing";
+			case EventId::Enum::OnLobbyFirework: return "OnLobbyFirework";
+			case EventId::Enum::OnJetpack: return "OnJetpack";
+			case EventId::Enum::OnJetpackRelease: return "OnJetpackRelease";
+			case EventId::Enum::OnLobbyJetpack: return "OnLobbyJetpack";
+			case EventId::Enum::OnGrapple: return "OnGrapple";
+			case EventId::Enum::OnGrappleRelease: return "OnGrappleRelease";
+			case EventId::Enum::OnLobbyGrapple: return "OnLobbyGrapple";
+			case EventId::Enum::OnEmote0: return "OnEmote0";
+			case EventId::Enum::OnEmote1: return "OnEmote1";
+			case EventId::Enum::OnEmote2: return "OnEmote2";
+			case EventId::Enum::OnEmote3: return "OnEmote3";
+			case EventId::Enum::OnEmote4: return "OnEmote4";
+			case EventId::Enum::OnEmote5: return "OnEmote5";
+			case EventId::Enum::OnEmote6: return "OnEmote6";
+			case EventId::Enum::OnEmote7: return "OnEmote7";
+			case EventId::Enum::OnEmote8: return "OnEmote8";
+			case EventId::Enum::OnEmote9: return "OnEmote9";
+			case EventId::Enum::LENGTH: return "LENGTH";
+			default: return "";
+			}
+		}
 	}
 
 	namespace ModeId {
@@ -237,7 +331,7 @@ namespace PlayerStateMachine {
 			LobbySpade,
 			//Bomb
 			BombHolding,
-			BombRealoding,
+			BombReloading,
 			BombThrowing,
 			LobbyBomb,
 			//Firework
@@ -263,6 +357,57 @@ namespace PlayerStateMachine {
 			Emote9,
 			LENGTH
 		};
+		static std::string ToString(Enum e) {
+			switch (e)
+			{
+			case ModeId::Enum::Error: return "Error";
+			case ModeId::Enum::Idle: return "Idle";
+			case ModeId::Enum::Run: return "Run";
+			case ModeId::Enum::Walk: return "Walk";
+			case ModeId::Enum::Damaged: return "Damaged";
+			case ModeId::Enum::Fall: return "Fall";
+			case ModeId::Enum::Land: return "Land";
+			case ModeId::Enum::JumpStart: return "JumpStart";
+			case ModeId::Enum::JumpMiddle: return "JumpMiddle";
+			case ModeId::Enum::JumpEnd: return "JumpEnd";
+			case ModeId::Enum::Death: return "Death";
+			case ModeId::Enum::Respawn: return "Respawn";
+			case ModeId::Enum::Eating: return "Eating";
+			case ModeId::Enum::SwitchL: return "SwitchL";
+			case ModeId::Enum::SwitchR: return "SwitchR";
+			case ModeId::Enum::SwitchBoth: return "SwitchBoth";
+			case ModeId::Enum::PickaxeMining: return "PickaxeMining";
+			case ModeId::Enum::PickaxeMiningBedrock: return "PickaxeMiningBedrock";
+			case ModeId::Enum::PickaxeHolding: return "PickaxeHolding";
+			case ModeId::Enum::LobbyPickaxe: return "LobbyPickaxe";
+			case ModeId::Enum::Spade: return "Spade";
+			case ModeId::Enum::SpadeBedrock: return "SpadeBedrock";
+			case ModeId::Enum::LobbySpade: return "LobbySpade";
+			case ModeId::Enum::BombHolding: return "BombHolding";
+			case ModeId::Enum::BombReloading: return "BombRealoding";
+			case ModeId::Enum::BombThrowing: return "BombThrowing";
+			case ModeId::Enum::LobbyBomb: return "LobbyBomb";
+			case ModeId::Enum::Firework: return "Firework";
+			case ModeId::Enum::LobbyFirework: return "LobbyFirework";
+			case ModeId::Enum::Jetpack: return "Jetpack";
+			case ModeId::Enum::LobbyJetpack: return "LobbyJetpack";
+			case ModeId::Enum::Grapple: return "Grapple";
+			case ModeId::Enum::GrappleHanging: return "GrappleHanging";
+			case ModeId::Enum::LobbyGrapple: return "LobbyGrapple";
+			case ModeId::Enum::Emote0: return "Emote0";
+			case ModeId::Enum::Emote1: return "Emote1";
+			case ModeId::Enum::Emote2: return "Emote2";
+			case ModeId::Enum::Emote3: return "Emote3";
+			case ModeId::Enum::Emote4: return "Emote4";
+			case ModeId::Enum::Emote5: return "Emote5";
+			case ModeId::Enum::Emote6: return "Emote6";
+			case ModeId::Enum::Emote7: return "Emote7";
+			case ModeId::Enum::Emote8: return "Emote8";
+			case ModeId::Enum::Emote9: return "Emote9";
+			case ModeId::Enum::LENGTH: return "LENGTH";
+			default: return "";
+			}
+		}
 	}
 
 	struct AnimationData {
@@ -272,7 +417,7 @@ namespace PlayerStateMachine {
 
 	class AnimationStateMachine : public StateMachine<AnimationData>
 	{
-	protected:
+	private:
 		bool m_stateMachine_isOngoing = false;
 
 		void setupAnimationStateMachine() {
@@ -286,7 +431,7 @@ namespace PlayerStateMachine {
 			modesData[ModeId::JumpStart] = AnimationData(PlayerStateMachine::Animation::Jump_Start, 1.f);
 			modesData[ModeId::JumpMiddle] = AnimationData(PlayerStateMachine::Animation::Jump_Middle, 1.f);
 			modesData[ModeId::JumpEnd] = AnimationData(PlayerStateMachine::Animation::Jump_End, 1.f);
-			modesData[ModeId::Fall] = AnimationData(PlayerStateMachine::Animation::Falling, 1.f);					
+			modesData[ModeId::Fall] = AnimationData(PlayerStateMachine::Animation::Falling, 1.f);
 			modesData[ModeId::Land] = AnimationData(PlayerStateMachine::Animation::Jump_End, 1.f);					// doesn't exist yet
 			modesData[ModeId::Death] = AnimationData(PlayerStateMachine::Animation::Death, 0.8f);
 			modesData[ModeId::Damaged] = AnimationData(PlayerStateMachine::Animation::Damage, 1.f);
@@ -299,7 +444,7 @@ namespace PlayerStateMachine {
 			modesData[ModeId::PickaxeMining] = AnimationData(PlayerStateMachine::Animation::Pickaxe_Mining, 1.f);
 			modesData[ModeId::PickaxeMiningBedrock] = AnimationData(PlayerStateMachine::Animation::Pickaxe_Bedrock, 1.f);
 			modesData[ModeId::PickaxeHolding] = AnimationData(PlayerStateMachine::Animation::Pickaxe_Holding, 1.f);
-			modesData[ModeId::LobbyPickaxe] = AnimationData(PlayerStateMachine::Animation::Pickaxe_Lobby, 1.f);	
+			modesData[ModeId::LobbyPickaxe] = AnimationData(PlayerStateMachine::Animation::Pickaxe_Lobby, 1.f);
 			//Spade
 			modesData[ModeId::Spade] = AnimationData(PlayerStateMachine::Animation::Spade_Mining, 1.f);				// doesn't exist yet
 			modesData[ModeId::SpadeBedrock] = AnimationData(PlayerStateMachine::Animation::Spade_Bedrock, 1.f);		// doesn't exist yet
@@ -307,7 +452,7 @@ namespace PlayerStateMachine {
 			//Bomb
 			modesData[ModeId::BombThrowing] = AnimationData(PlayerStateMachine::Animation::Bomb_Throwing, 1.f);
 			modesData[ModeId::BombHolding] = AnimationData(PlayerStateMachine::Animation::Bomb_Holding, 1.f);
-			modesData[ModeId::BombRealoding] = AnimationData(PlayerStateMachine::Animation::Bomb_Reload, 1.f);
+			modesData[ModeId::BombReloading] = AnimationData(PlayerStateMachine::Animation::Bomb_Reload, 1.f);
 			modesData[ModeId::LobbyBomb] = AnimationData(PlayerStateMachine::Animation::Bomb_Lobby, 1.f);			// doesn't exist yet
 			//Firework
 			modesData[ModeId::Firework] = AnimationData(PlayerStateMachine::Animation::Firework_Throwing, 1.f);		// doesn't exist yet
@@ -316,17 +461,17 @@ namespace PlayerStateMachine {
 			modesData[ModeId::Jetpack] = AnimationData(PlayerStateMachine::Animation::T_Pose, 1.f);					// doesn't exist yet
 			modesData[ModeId::LobbyJetpack] = AnimationData(PlayerStateMachine::Animation::T_Pose, 1.f);			// doesn't exist yet
 			//Grapple
-			modesData[ModeId::Grapple] = AnimationData(PlayerStateMachine::Animation::Grappling, 1.f);				
-			modesData[ModeId::GrappleHanging] = AnimationData(PlayerStateMachine::Animation::Hanging, 1.f);			
+			modesData[ModeId::Grapple] = AnimationData(PlayerStateMachine::Animation::Grappling, 1.f);
+			modesData[ModeId::GrappleHanging] = AnimationData(PlayerStateMachine::Animation::Hanging, 1.f);
 			modesData[ModeId::LobbyGrapple] = AnimationData(PlayerStateMachine::Animation::Grapple_Lobby, 1.f);		// doesn't exist yet
 			//Emotes
 			modesData[ModeId::Emote0] = AnimationData(PlayerStateMachine::Animation::Emote_Dance, 1.f);				// doesn't exist yet
-			modesData[ModeId::Emote1] = AnimationData(PlayerStateMachine::Animation::Emote_Cute, 1.f);				
+			modesData[ModeId::Emote1] = AnimationData(PlayerStateMachine::Animation::Emote_Cute, 1.f);
 			modesData[ModeId::Emote2] = AnimationData(PlayerStateMachine::Animation::Emote_Laugh, 1.f);				// doesn't exist yet
 			modesData[ModeId::Emote3] = AnimationData(PlayerStateMachine::Animation::Emote_Nose_Scratch, 1.f);		// doesn't exist yet
 			modesData[ModeId::Emote4] = AnimationData(PlayerStateMachine::Animation::Emote_Search, 1.f);			// doesn't exist yet
 			modesData[ModeId::Emote5] = AnimationData(PlayerStateMachine::Animation::Emote_Sinister, 1.f);			// doesn't exist yet
-			modesData[ModeId::Emote6] = AnimationData(PlayerStateMachine::Animation::Emote_Suprised, 1.f); 			
+			modesData[ModeId::Emote6] = AnimationData(PlayerStateMachine::Animation::Emote_Suprised, 1.f);
 			modesData[ModeId::Emote7] = AnimationData(PlayerStateMachine::Animation::Emote_Wave, 1.f); 				// doesn't exist yet
 			modesData[ModeId::Emote8] = AnimationData(PlayerStateMachine::Animation::T_Pose, 1.f);					// doesn't exist yet
 			modesData[ModeId::Emote9] = AnimationData(PlayerStateMachine::Animation::T_Pose, 1.f);					// doesn't exist yet
@@ -344,6 +489,7 @@ namespace PlayerStateMachine {
 			// Movement
 			StateMachine::addTransition(ModeId::Walk, ModeId::Run, EventId::FullMovement);
 			StateMachine::addTransition(ModeId::Idle, ModeId::Run, EventId::FullMovement);
+			StateMachine::addTransition(ModeId::Walk, ModeId::Idle, EventId::NoMovement);
 			StateMachine::addTransition(ModeId::Run, ModeId::Idle, EventId::NoMovement);
 			StateMachine::addTransition(ModeId::Idle, ModeId::Idle, EventId::Finished);		// Idle Looping
 			StateMachine::addTransition(ModeId::Run, ModeId::Run, EventId::Finished);		// Run Looping
@@ -360,31 +506,32 @@ namespace PlayerStateMachine {
 			// Falling transitions
 			StateMachine::addTransition(ModeId::Fall, ModeId::Fall, EventId::Finished);				// in air Looping
 			StateMachine::addTransition(ModeId::Fall, ModeId::Land, EventId::OnLanding);
+			StateMachine::addTransition(ModeId::Land, ModeId::Idle, EventId::Finished);
 			// Death
 			StateMachine::addTransition(group_all, ModeId::Death, EventId::OnDeath);
 			StateMachine::addTransition(ModeId::Death, ModeId::Respawn, EventId::OnRespawn);
+			StateMachine::addTransition(ModeId::Respawn, ModeId::Idle, EventId::Finished);
 			// Take Damage
 			StateMachine::addTransition(group_all - ModeId::Death, ModeId::Damaged, EventId::OnDamage);
 			StateMachine::addTransition(ModeId::Damaged, ModeId::Idle, EventId::Finished);
 			// Grapple
-			StateMachine::addTransition(group_all - ModeId::Death - ModeId::Damaged - ModeId::Grapple, ModeId::Grapple, EventId::OnGrapple);
-			StateMachine::addTransition(ModeId::Grapple, ModeId::Idle, EventId::OnGrappleRelease);
+			StateMachine::addTransition(group_all - ModeId::Death - ModeId::Damaged - ModeId::Grapple - ModeId::GrappleHanging, ModeId::Grapple, EventId::OnGrapple);
+			StateMachine::addTransition(ModeId::Grapple, ModeId::GrappleHanging, EventId::Finished);
 			StateMachine::addTransition(ModeId::Grapple, ModeId::Grapple, EventId::Finished); // Grapple Looping
-			StateMachine::addTransition(ModeId::Grapple, ModeId::GrappleHanging, EventId::OnGrappleHanging);
 			StateMachine::addTransition(ModeId::GrappleHanging, ModeId::GrappleHanging, EventId::Finished); // Grapple hanging Looping
-			StateMachine::addTransition(ModeId::GrappleHanging, ModeId::Fall, EventId::OnFalling);
-			StateMachine::addTransition(ModeId::Grapple, ModeId::Fall, EventId::OnFalling);
-			// Bomb
-			StateMachine::addTransition(group_all - ModeId::Death - ModeId::BombThrowing, ModeId::BombThrowing, EventId::OnBombThrowing);
-			StateMachine::addTransition(ModeId::BombThrowing, ModeId::BombRealoding, EventId::OnBombReload);
-			StateMachine::addTransition(ModeId::BombRealoding, ModeId::BombHolding, EventId::Finished);
-			StateMachine::addTransition(ModeId::BombHolding, ModeId::BombHolding, EventId::Finished);		//Loop still holding bomb
-			// Pickaxe
-			StateMachine::addTransition(group_all - ModeId::Death - ModeId::PickaxeMining - ModeId::PickaxeMiningBedrock, ModeId::PickaxeMining, EventId::OnPickaxeMining);
-			StateMachine::addTransition(group_all - ModeId::Death - ModeId::PickaxeMining - ModeId::PickaxeMiningBedrock, ModeId::PickaxeMiningBedrock, EventId::OnPickaxeMining);
-			StateMachine::addTransition(ModeId::PickaxeMining, ModeId::PickaxeHolding, EventId::Finished);
-			StateMachine::addTransition(ModeId::PickaxeMiningBedrock, ModeId::PickaxeHolding, EventId::Finished);
-			StateMachine::addTransition(ModeId::PickaxeHolding, ModeId::PickaxeHolding, EventId::Finished);		//Loop still holding pickaxe
+			StateMachine::addTransition(ModeId::Grapple, ModeId::Idle, EventId::OnGrappleRelease);
+			StateMachine::addTransition(ModeId::GrappleHanging, ModeId::Idle, EventId::OnGrappleRelease);
+			// Bomb (Applied to right arm)
+			//StateMachine::addTransition(group_all - ModeId::Death - ModeId::BombThrowing, ModeId::BombThrowing, EventId::OnBombThrowing);
+			//StateMachine::addTransition(ModeId::BombThrowing, ModeId::BombReloading, EventId::OnBombReload);
+			//StateMachine::addTransition(ModeId::BombReloading, ModeId::BombHolding, EventId::Finished);
+			//StateMachine::addTransition(ModeId::BombHolding, ModeId::BombHolding, EventId::Finished);		//Loop still holding bomb
+			// Pickaxe (Applied to right arm)
+			//StateMachine::addTransition(group_all - ModeId::Death - ModeId::PickaxeMining - ModeId::PickaxeMiningBedrock, ModeId::PickaxeMining, EventId::OnPickaxeMining);
+			//StateMachine::addTransition(group_all - ModeId::Death - ModeId::PickaxeMining - ModeId::PickaxeMiningBedrock, ModeId::PickaxeMiningBedrock, EventId::OnPickaxeMining);
+			//StateMachine::addTransition(ModeId::PickaxeMining, ModeId::PickaxeHolding, EventId::Finished);
+			//StateMachine::addTransition(ModeId::PickaxeMiningBedrock, ModeId::PickaxeHolding, EventId::Finished);
+			//StateMachine::addTransition(ModeId::PickaxeHolding, ModeId::PickaxeHolding, EventId::Finished);		//Loop still holding pickaxe
 			// Emote
 			std::array<bool, ModeId::LENGTH> emoteIsLooping;
 			emoteIsLooping[ModeId::Emote0] = true; // Dance emote shall loop
@@ -405,6 +552,8 @@ namespace PlayerStateMachine {
 			StateMachine::addTransition(group_emotes, ModeId::JumpStart, EventId::OnJumping);
 			StateMachine::addTransition(group_emotes, ModeId::Fall, EventId::OnFalling);
 		}
+
+	protected:
 		void updatePlayerAnimationStateMachine(bool animationIsOngoing) {
 			if (m_stateMachine_isOngoing != animationIsOngoing) {
 				m_stateMachine_isOngoing = animationIsOngoing;
@@ -416,6 +565,8 @@ namespace PlayerStateMachine {
 	public:
 		AnimationStateMachine() {
 			setupAnimationStateMachine();
+			// Force idle as start mode
+			StateMachine::setMode(ModeId::Idle);
 		}
 	};
-} 
+}

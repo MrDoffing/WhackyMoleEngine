@@ -55,6 +55,7 @@ public:
 	void addTransition(StateMachineModeId from, StateMachineModeId to, StateMachineEvent stateEvent);
 	void addTransition(StateMachineGroup fromGroup, StateMachineModeId to, StateMachineEvent stateEvent);
 	void triggerEvent(StateMachineEvent stateEvent);
+	void setMode(StateMachineModeId to);
 
 	void addMode(const ModeData& data);
 	const ModeData& getModeData(StateMachineModeId modeId) const;
@@ -88,6 +89,12 @@ inline void StateMachine<ModeData>::triggerEvent(StateMachineEvent stateEvent)
 		m_activeModeId = transitionIter->m_target;
 		onStateMachineTransition(preModeId, transitionIter->m_target, stateEvent);
 	}
+}
+
+template<typename ModeData>
+inline void StateMachine<ModeData>::setMode(StateMachineModeId to)
+{
+	m_activeModeId = to;
 }
 
 template<typename ModeData>

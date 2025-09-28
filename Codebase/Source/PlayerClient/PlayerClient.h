@@ -35,6 +35,7 @@ private:
 	bool m_godMode = false;
 
 	//Mole
+	const int m_playerHeadBone = 10; // bone index for head rotation
 	bool m_stateMachine_isOngoing = false;
 	DrawableAnimation m_animated_character;
 	//Mole eyes - TODO: system to decide which eye mesh to use (normal, confused, dead, etc)
