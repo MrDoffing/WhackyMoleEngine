@@ -601,8 +601,6 @@ void PlayerState::onRegenerate(bool isStarting)
 
 void PlayerState::onKnockback(float3 knockback)
 {
-	ErrorLogger::log("--------- On Knockback");
-
 	if (m_playerObject)
 		m_playerObject->onKnockback(knockback);
 
