@@ -140,6 +140,9 @@ namespace PlayerStateMachine {
 			Jump_Middle,			// 34
 			Jump_End,				// 35
 			Weapon_Switch_Both,		// 36
+			Bomb_Reload,			// 37
+			Pickaxe_Holding,		// 38
+			Bomb_Holding,			// 39
 			LENGTH
 		};
 	}
@@ -173,6 +176,7 @@ namespace PlayerStateMachine {
 			OnLobbySpade,
 			//Bomb
 			OnBombThrowing,
+			OnBombReload,
 			OnLobbyBomb,
 			//Firework
 			OnFireworkThrowing,
@@ -223,15 +227,18 @@ namespace PlayerStateMachine {
 			SwitchR,
 			SwitchBoth,
 			//Pickaxe
-			Pickaxe,
-			PickaxeBedrock,
+			PickaxeMining,
+			PickaxeMiningBedrock,
+			PickaxeHolding,
 			LobbyPickaxe,
 			//Spade
 			Spade,
 			SpadeBedrock,
 			LobbySpade,
 			//Bomb
-			Bomb,
+			BombHolding,
+			BombRealoding,
+			BombThrowing,
 			LobbyBomb,
 			//Firework
 			Firework,
@@ -279,7 +286,7 @@ namespace PlayerStateMachine {
 			modesData[ModeId::JumpStart] = AnimationData(PlayerStateMachine::Animation::Jump_Start, 1.f);
 			modesData[ModeId::JumpMiddle] = AnimationData(PlayerStateMachine::Animation::Jump_Middle, 1.f);
 			modesData[ModeId::JumpEnd] = AnimationData(PlayerStateMachine::Animation::Jump_End, 1.f);
-			modesData[ModeId::Fall] = AnimationData(PlayerStateMachine::Animation::Falling, 1.f);					// doesn't exist yet
+			modesData[ModeId::Fall] = AnimationData(PlayerStateMachine::Animation::Falling, 1.f);					
 			modesData[ModeId::Land] = AnimationData(PlayerStateMachine::Animation::Jump_End, 1.f);					// doesn't exist yet
 			modesData[ModeId::Death] = AnimationData(PlayerStateMachine::Animation::Death, 0.8f);
 			modesData[ModeId::Damaged] = AnimationData(PlayerStateMachine::Animation::Damage, 1.f);
@@ -289,15 +296,18 @@ namespace PlayerStateMachine {
 			modesData[ModeId::SwitchR] = AnimationData(PlayerStateMachine::Animation::Weapon_Switch_R, 1.f);
 			modesData[ModeId::SwitchBoth] = AnimationData(PlayerStateMachine::Animation::Weapon_Switch_Both, 1.f);
 			//Pickaxe
-			modesData[ModeId::Pickaxe] = AnimationData(PlayerStateMachine::Animation::Pickaxe_Mining, 1.f);
-			modesData[ModeId::PickaxeBedrock] = AnimationData(PlayerStateMachine::Animation::Pickaxe_Bedrock, 1.f);
+			modesData[ModeId::PickaxeMining] = AnimationData(PlayerStateMachine::Animation::Pickaxe_Mining, 1.f);
+			modesData[ModeId::PickaxeMiningBedrock] = AnimationData(PlayerStateMachine::Animation::Pickaxe_Bedrock, 1.f);
+			modesData[ModeId::PickaxeHolding] = AnimationData(PlayerStateMachine::Animation::Pickaxe_Holding, 1.f);
 			modesData[ModeId::LobbyPickaxe] = AnimationData(PlayerStateMachine::Animation::Pickaxe_Lobby, 1.f);	
 			//Spade
 			modesData[ModeId::Spade] = AnimationData(PlayerStateMachine::Animation::Spade_Mining, 1.f);				// doesn't exist yet
 			modesData[ModeId::SpadeBedrock] = AnimationData(PlayerStateMachine::Animation::Spade_Bedrock, 1.f);		// doesn't exist yet
 			modesData[ModeId::LobbySpade] = AnimationData(PlayerStateMachine::Animation::Spade_Lobby, 1.f);			// doesn't exist yet
 			//Bomb
-			modesData[ModeId::Bomb] = AnimationData(PlayerStateMachine::Animation::Bomb_Throwing, 1.f);
+			modesData[ModeId::BombThrowing] = AnimationData(PlayerStateMachine::Animation::Bomb_Throwing, 1.f);
+			modesData[ModeId::BombHolding] = AnimationData(PlayerStateMachine::Animation::Bomb_Holding, 1.f);
+			modesData[ModeId::BombRealoding] = AnimationData(PlayerStateMachine::Animation::Bomb_Reload, 1.f);
 			modesData[ModeId::LobbyBomb] = AnimationData(PlayerStateMachine::Animation::Bomb_Lobby, 1.f);			// doesn't exist yet
 			//Firework
 			modesData[ModeId::Firework] = AnimationData(PlayerStateMachine::Animation::Firework_Throwing, 1.f);		// doesn't exist yet
@@ -364,6 +374,17 @@ namespace PlayerStateMachine {
 			StateMachine::addTransition(ModeId::GrappleHanging, ModeId::GrappleHanging, EventId::Finished); // Grapple hanging Looping
 			StateMachine::addTransition(ModeId::GrappleHanging, ModeId::Fall, EventId::OnFalling);
 			StateMachine::addTransition(ModeId::Grapple, ModeId::Fall, EventId::OnFalling);
+			// Bomb
+			StateMachine::addTransition(group_all - ModeId::Death - ModeId::BombThrowing, ModeId::BombThrowing, EventId::OnBombThrowing);
+			StateMachine::addTransition(ModeId::BombThrowing, ModeId::BombRealoding, EventId::OnBombReload);
+			StateMachine::addTransition(ModeId::BombRealoding, ModeId::BombHolding, EventId::Finished);
+			StateMachine::addTransition(ModeId::BombHolding, ModeId::BombHolding, EventId::Finished);		//Loop still holding bomb
+			// Pickaxe
+			StateMachine::addTransition(group_all - ModeId::Death - ModeId::PickaxeMining - ModeId::PickaxeMiningBedrock, ModeId::PickaxeMining, EventId::OnPickaxeMining);
+			StateMachine::addTransition(group_all - ModeId::Death - ModeId::PickaxeMining - ModeId::PickaxeMiningBedrock, ModeId::PickaxeMiningBedrock, EventId::OnPickaxeMining);
+			StateMachine::addTransition(ModeId::PickaxeMining, ModeId::PickaxeHolding, EventId::Finished);
+			StateMachine::addTransition(ModeId::PickaxeMiningBedrock, ModeId::PickaxeHolding, EventId::Finished);
+			StateMachine::addTransition(ModeId::PickaxeHolding, ModeId::PickaxeHolding, EventId::Finished);		//Loop still holding pickaxe
 			// Emote
 			std::array<bool, ModeId::LENGTH> emoteIsLooping;
 			emoteIsLooping[ModeId::Emote0] = true; // Dance emote shall loop

@@ -52,8 +52,8 @@ void BotPlayer::onStateMachineTransition(StateMachineModeId from, StateMachineMo
 	// Set animation
 	m_animated_character.setNextAnimation(nextMode.m_animationType, nextMode.m_animationSpeed);
 
-	// Sync animation
-	m_playerState->syncAnimation(event);
+    // Sync animation transition event to clients
+    m_playerState->syncAnimation((UINT64)event);
 }
 
 void BotPlayer::_draw(const float4x4& matrix)
@@ -905,6 +905,10 @@ void BotPlayer::usePickaxe()
 		m_animated_character.setRightArmAnimation(anim, speed);
 		// sync
 		m_playerState->syncRightArmAnim(anim, speed, mode);
+
+		// also drive state machine event for pickaxe mining
+		StateMachine::triggerEvent(PlayerStateMachine::EventId::OnPickaxeMining);
+		m_playerState->syncAnimation((UINT64)PlayerStateMachine::EventId::OnPickaxeMining);
 	}
 }
 
@@ -934,6 +938,10 @@ void BotPlayer::throwHeldBomb(float3 throwVelocity)
 	m_heldBombInstanceId = INSTANCE_ID_NULL;
 
 	clearBombThrowLocation();
+
+	// drive state machine event for bomb throw
+	StateMachine::triggerEvent(PlayerStateMachine::EventId::OnBombThrowing);
+	m_playerState->syncAnimation((UINT64)PlayerStateMachine::EventId::OnBombThrowing);
 }
 
 bool BotPlayer::discardHeldBomb()
