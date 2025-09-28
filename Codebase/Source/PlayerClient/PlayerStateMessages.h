@@ -21,6 +21,7 @@ enum class PlayerStateMessage {
 	OnDeath,
 	OnRespawn,
 	OnRegenerate,
+	OnKnockback,
 
 	/* EnemyPlayer */ 
 	// Note: Are forwarded to EnemyPlayer class in onPlayerStateMessage()
