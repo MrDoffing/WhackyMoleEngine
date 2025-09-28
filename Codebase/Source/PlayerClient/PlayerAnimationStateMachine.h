@@ -279,7 +279,7 @@ namespace PlayerStateMachine {
 			modesData[ModeId::JumpStart] = AnimationData(PlayerStateMachine::Animation::Jump_Start, 1.f);
 			modesData[ModeId::JumpMiddle] = AnimationData(PlayerStateMachine::Animation::Jump_Middle, 1.f);
 			modesData[ModeId::JumpEnd] = AnimationData(PlayerStateMachine::Animation::Jump_End, 1.f);
-			modesData[ModeId::Fall] = AnimationData(PlayerStateMachine::Animation::Falling, 1.f);					// doesn't exist yet
+			modesData[ModeId::Fall] = AnimationData(PlayerStateMachine::Animation::Falling, 1.f);					
 			modesData[ModeId::Land] = AnimationData(PlayerStateMachine::Animation::Jump_End, 1.f);					// doesn't exist yet
 			modesData[ModeId::Death] = AnimationData(PlayerStateMachine::Animation::Death, 0.8f);
 			modesData[ModeId::Damaged] = AnimationData(PlayerStateMachine::Animation::Damage, 1.f);
