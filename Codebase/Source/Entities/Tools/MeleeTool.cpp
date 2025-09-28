@@ -198,6 +198,17 @@ bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
 			event.destructionCause = (UINT8)NetShared::TerrainDestructionCause::Pickaxe;
 			event.dispatch();
 			Network::getInstance()->syncTerrainDestruction(event.position, event.radius, event.smoothingDataRange, (NetShared::TerrainDestructionCause)event.destructionCause);
+
+			// Destroy decorations
+			const std::vector<std::shared_ptr<DecorationObject>>* decors = scene->getGameObjects<DecorationObject>();
+			for (auto decor : *decors)
+			{
+				const float dist = DirectX::SimpleMath::Vector3::Distance(decor->getPosition(), intersectionPoint);
+				if (dist <= destructionRadius)
+				{
+					decor->takeDamage(true);
+				}
+			}
 		}
 		break;
 	}
