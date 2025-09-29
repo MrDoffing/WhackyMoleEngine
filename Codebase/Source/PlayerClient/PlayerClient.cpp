@@ -132,9 +132,21 @@ void PlayerClient::_draw(const float4x4& matrix)
 
 		if (m_explosionTool && isWeaponActive(ActiveWeaponTool::ExplosiveTool))
 			m_explosionTool->draw();
-		if (m_movementTool)
+
+		static bool drawMovementTool = true;
+#if DEV_MODE
+		if (IO::get()->keyPressed(DirectX::Keyboard::D5))
+			drawMovementTool = !drawMovementTool;
+#endif
+		if (drawMovementTool && m_movementTool)
 			m_movementTool->draw();
-		if (m_meleeTool && isWeaponActive(ActiveWeaponTool::MeleeTool))
+
+		static bool drawMeleeTool = true;
+#if DEV_MODE
+		if (IO::get()->keyPressed(DirectX::Keyboard::D6))
+			drawMeleeTool = !drawMeleeTool;
+#endif
+		if (drawMeleeTool && m_meleeTool && isWeaponActive(ActiveWeaponTool::MeleeTool))
 			m_meleeTool->draw();
 	}
 

@@ -230,7 +230,13 @@ void EnemyPlayer::drawTools()
 	const PlayerData& playerData = I_PlayerForwarder::getPlayerData();
 
 	const PlayerLoadoutInfo& loadout = playerData.loadoutInfo;
-	if (m_activeTool == ActiveWeaponTool::MeleeTool)
+
+	static bool drawMeleeTool = true;
+#if DEV_MODE
+	if (IO::get()->keyPressed(DirectX::Keyboard::D6))
+		drawMeleeTool = !drawMeleeTool;
+#endif
+	if (m_activeTool == ActiveWeaponTool::MeleeTool && drawMeleeTool)
 		ToolVisual::drawStatic(loadout.m_meleeToolType, m_animated_character, playerData.teamColor);
 
 	// Quick fix for not showing held bomb when active tool isn't ExplosiveTool. 
@@ -243,8 +249,13 @@ void EnemyPlayer::drawTools()
 			dynamite->setVisibility(dynamite->isIgnited() || m_activeTool == ActiveWeaponTool::ExplosiveTool);
 	}
 
-
-	ToolVisual::drawStatic(loadout.m_movementToolType, m_animated_character, playerData.teamColor);
+	static bool drawMovementTool = true;
+#if DEV_MODE
+	if (IO::get()->keyPressed(DirectX::Keyboard::D5))
+		drawMovementTool = !drawMovementTool;
+#endif
+	if (drawMovementTool)
+		ToolVisual::drawStatic(loadout.m_movementToolType, m_animated_character, playerData.teamColor);
 }
 
 void EnemyPlayer::onStateMachineTransition(StateMachineModeId from, StateMachineModeId to, StateMachineEvent event)
