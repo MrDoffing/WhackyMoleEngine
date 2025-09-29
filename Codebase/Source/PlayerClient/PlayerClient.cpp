@@ -699,12 +699,11 @@ void PlayerClient::_update(float dt)
 			if (m_movementTool->getToolType() == MovementToolType::Grapple) {
 				if (m_movementTool->isMovementActive()) {
 					if (m_pickaxeTimer > 0.1) {
-						StateMachine::triggerEvent(PlayerStateMachine::EventId::OnGrapple);
-						/* Optional: hanging when nearly stationary in air while grappling
+						StateMachine::triggerEvent(PlayerStateMachine::EventId::OnGrappleStart);
+						/* Optional: hanging when nearly stationary in air while grappling */
 						if (!isOnGround() && getVelocity().Length() < 0.05f) {
 							StateMachine::triggerEvent(PlayerStateMachine::EventId::OnGrappleHanging);
 						}
-						*/
 					}
 				}
 				else {
