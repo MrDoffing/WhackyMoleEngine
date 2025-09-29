@@ -359,92 +359,15 @@ void LobbyV2UIState::updateColorPicker(float dt)
 			m_colorSelectSound.play();
 			m_colorPicker_selected = lobbyPlayerColor;
 			// update mole color
-			const std::vector<std::shared_ptr<AnimationObject>>& objects = *m_sceneRoot.getGameObjects<AnimationObject>();
-			if (objects.size() > 0) {
-				const std::shared_ptr<AnimationObject>& obj = objects[0];
-				if (obj->getAnimation().isLoaded()) {
-					Color col = ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(m_colorPicker_selected), ShapeLib::Mineral::PartType::Right);
-					obj->getAnimation().setColor(col.getRGB());
-				}
-			}
+			Color col = ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(m_colorPicker_selected), ShapeLib::Mineral::PartType::Right);
+			m_characterPreview.setColor(col);
 		}
 	}
 }
 
 void LobbyV2UIState::updateCharacterOverview(float dt)
 {
-	float2 screenSize((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
-
-	m_sceneRoot.update(dt);
-
-	// First time setup of character
-	if (!m_setupCharacter) {
-		const std::vector<std::shared_ptr<AnimationObject>>& objects = *m_sceneRoot.getGameObjects<AnimationObject>();
-		if (objects.size() > 0) {
-			const std::shared_ptr<AnimationObject>& obj = objects[0];
-			if (obj->getAnimation().isLoaded()) {
-				m_setupCharacter = true;
-				obj->getAnimation().setAnimation(1);
-				Color col = ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(m_colorPicker_selected), ShapeLib::Mineral::PartType::Right);
-				obj->getAnimation().setColor(col.getRGB());
-			}
-		}
-	}
-
-	// Setup perspective
-	Camera& camera = Graphics::getInstance()->getActiveCamera();
-	float3 cameraPos = float3(-0.204f, 0.299f, 0.768f);
-	Quaternion cameraRot = Quaternion(0.021f, 0.930f, -0.053f, 0.364f);
-	camera.setPosition(cameraPos);
-	camera.setRotation(cameraRot);
-	camera.projectionProperties().m_fieldOfView = DegreeToRadian(60.f);
-
-	// handle cam orbit
-	if (Controls::usingGamePad()) {
-		bool stickActive = abs(GP::getInstance()->leftStickX()) > 0.001f || abs(GP::getInstance()->leftStickY()) > 0.001f;
-		if (!m_camOrbitEnabled && stickActive)
-			m_camOrbitEnabled = true;
-		if (m_camOrbitEnabled && !stickActive)
-			m_camOrbitEnabled = false;
-	}
-
-	if (IO::mousePressed(IO::LEFT) && m_camOrbitHitbox->checkMouseIntersection() && !m_groupMatchmakingWidget->checkMouseIntersection()) {
-		m_camOrbitEnabled = true;
-	}
-	if (IO::mouseReleased(IO::LEFT))
-		m_camOrbitEnabled = false;
-	if (m_camOrbitEnabled) {
-		// mouse input
-		float2 mouseMovement = float2((float)IO::getMouseMovement().x, (float)IO::getMouseMovement().y);
-		m_camOrbit += -mouseMovement.x * 0.01f;
-		// controller input
-		m_camOrbit += -GP::getInstance()->leftStickX() * dt * 4.f;
-		// Wrap orbit
-		if (m_camOrbit > DirectX::XM_PI)
-			m_camOrbit -= DirectX::XM_2PI;
-		if (m_camOrbit < -DirectX::XM_PI)
-			m_camOrbit += DirectX::XM_2PI;
-	}
-	else {
-		m_camOrbit += (0.f - m_camOrbit) * (1.f - pow(0.0001f, dt));
-	}
-
-	// update mole rotation
-	const std::vector<std::shared_ptr<AnimationObject>>& objects = *m_sceneRoot.getGameObjects<AnimationObject>();
-	if (objects.size() > 0) {
-		const std::shared_ptr<AnimationObject>& obj = objects[0];
-		float4x4 orbitRotation = float4x4::CreateRotationY(m_camOrbit);
-		obj->lookTo(float3::TransformNormal(float3(0, 0, 1), orbitRotation));
-	}
-
-	{ // update mole hitbox screen position
-		const float3 focusWorldPoint(0, 0.2f, 0); // center of mole
-		float4 homogeneousSpace = float4::Transform(float4(focusWorldPoint.x, focusWorldPoint.y, focusWorldPoint.z, 1), camera.getPerspectiveMatrix());
-		homogeneousSpace = homogeneousSpace / homogeneousSpace.w; // perspective divide
-		const float2 screenSpaceCoords = float2(homogeneousSpace.x * 0.5f + 0.5f, 1.f - (homogeneousSpace.y * 0.5f + 0.5f)); // homogeneous space to screen space
-		const float2 screenSpacePos = screenSpaceCoords * screenSize;
-		m_camOrbitHitbox->setTranslation(screenSpacePos);
-	}
+	m_characterPreview.update(dt);
 }
 
 void LobbyV2UIState::setupLobbyStateUI()
@@ -1171,8 +1094,6 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 
 	m_backgroundTexture = TextureRepository::getInstance()->get("mine.png", false);
 
-	m_sceneRoot.load_rootScene("CharacterOverview");
-
 	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(GridPosition());
 	m_groupMatchmakingWidget->setTranslation(float2(screenSize.x - 500.f, screenSize.y - 50.f));
 	m_groupMatchmakingWidget->setIsRootParent();
@@ -1292,7 +1213,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 		// Note: translation is set in update
 		std::shared_ptr<UIEllipse> camOrbitHitbox = std::make_shared<UIEllipse>(GridPosition(float2(0, 0), float2(screenSize.x * 0.30f, screenSize.y * 0.70f), HorAlign::Center, VerAlign::Center));
 		m_UIRoot->addChild(camOrbitHitbox);
-		m_camOrbitHitbox = camOrbitHitbox;
+		m_characterPreview.setCamOrbitHitbox(camOrbitHitbox);
 		camOrbitHitbox->setSolidFillColor(UIPalette::Transparent);
 		//camOrbitHitbox->setSolidFillColor(Color(float3::One, 0.25f)); // DEBUG show hitbox
 	}
@@ -2729,7 +2650,7 @@ void LobbyV2UIState::draw()
 	}
 
 	// Draw character overview
-	m_sceneRoot.draw();
+	m_characterPreview.draw();
 }
 
 void LobbyV2UIState::drawUI()
