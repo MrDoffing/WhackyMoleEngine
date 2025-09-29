@@ -1,6 +1,17 @@
 #include "pch.h"
 #include "CharacterPreviewer.h"
+#include "PlayerAnimationStateMachine.h"
 #include "ErrorLogger.h"
+
+
+
+bool CharacterPreviewer::setEyes(const std::string& fbxNameEye_L, const std::string& fbxNameEye_R)
+{
+	bool loadedSuccessfully = true;
+	loadedSuccessfully |= m_eyeRight.mesh.load(fbxNameEye_R);
+	loadedSuccessfully |= m_eyeLeft.mesh.load(fbxNameEye_L);
+	return loadedSuccessfully;
+}
 
 
 
@@ -12,9 +23,23 @@ CharacterPreviewer::CharacterPreviewer()
 	if (objects.size() > 0)
 		m_character = objects[0];
 
-	m_eyeRight.load("Mole_Eyes_Normal_R.fbx");
-	m_eyeLeft.load("Mole_Eyes_Normal_L.fbx");
-	m_hat.load("Mole_Hat_Mining.fbx");
+	m_eyeRight.boneId = 24;
+	m_eyeLeft.boneId = 21;
+	m_hat.boneId = 13;
+
+	setEyes("Mole_Eyes_Normal_L.fbx", "Mole_Eyes_Normal_R.fbx");
+	setHat("Mole_Hat_Mining.fbx");
+
+	float2 screenSize((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
+
+	m_camOrbitHitbox = std::make_shared<UIEllipse>(
+		GridPosition(float2(0, 0), 
+			float2(screenSize.x * 0.30f, screenSize.y * 0.70f), 
+			HorAlign::Center, VerAlign::Center)
+	);
+
+	m_camOrbitHitbox->setSolidFillColor(UIPalette::Transparent);
+	//m_camOrbitHitbox->setSolidFillColor(Color(float3::One, 0.25f)); // DEBUG show hitbox
 }
 
 CharacterPreviewer::~CharacterPreviewer()
@@ -23,15 +48,21 @@ CharacterPreviewer::~CharacterPreviewer()
 
 
 
-
 void CharacterPreviewer::draw()
 {
 	if (m_character->getAnimation().isLoaded())
 	{
 		float4x4 rotation = m_character->getRotationMatrix();
-		m_eyeRight.draw(m_character->getAnimation().getBoneMatrix(24) * rotation);
-		m_eyeLeft.draw(m_character->getAnimation().getBoneMatrix(21) * rotation);
-		m_hat.draw(m_character->getAnimation().getBoneMatrix(13) * rotation);
+		m_eyeRight.draw(m_character, rotation);
+		m_eyeLeft.draw(m_character, rotation);
+		m_hat.draw(m_character, rotation);
+
+		if (m_holdingMeleeTool)
+			m_meleeTool.draw(m_character, rotation);
+		else
+			m_explosionTool.draw(m_character, rotation);
+
+		m_movementTool.draw(m_character, rotation);
 	}
 	
 	m_sceneRoot.draw();
@@ -41,9 +72,11 @@ void CharacterPreviewer::update(float dt)
 {
 	m_sceneRoot.update(dt);
 
-	if (m_setupCharacter && m_character->getAnimation().isLoaded()) {
-		m_character->getAnimation().setAnimation(1);
-		m_setupCharacter = false;
+	if (m_character->getAnimation().isLoaded() && !m_character->getAnimation().isOngoing())
+	{
+		m_character->getAnimation().setLooping(true);
+		m_character->getAnimation().setAnimation(PlayerStateMachine::Animation::Idle);
+		setEyes("Mole_Eyes_Normal_L.fbx", "Mole_Eyes_Normal_R.fbx");
 	}
 
 	float2 screenSize((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
@@ -65,12 +98,12 @@ void CharacterPreviewer::update(float dt)
 			m_camOrbitEnabled = false;
 	}
 
-	if (IO::mousePressed(IO::LEFT) && m_camOrbitHitbox->checkMouseIntersection() /*&& !m_groupMatchmakingWidget->checkMouseIntersection()*/) {
+	if (IO::mousePressed(IO::LEFT) && m_camOrbitHitbox->checkMouseIntersection()) {
 		m_camOrbitEnabled = true;
 	}
 	if (IO::mouseReleased(IO::LEFT))
 		m_camOrbitEnabled = false;
-	if (m_camOrbitEnabled) {
+	if (m_camOrbitEnabled && !m_camOrbitLocked) {
 		// mouse input
 		float2 mouseMovement = float2((float)IO::getMouseMovement().x, (float)IO::getMouseMovement().y);
 		m_camOrbit += -mouseMovement.x * 0.01f;
@@ -87,12 +120,8 @@ void CharacterPreviewer::update(float dt)
 	}
 
 	// update mole rotation
-	const std::vector<std::shared_ptr<AnimationObject>>& objects = *m_sceneRoot.getGameObjects<AnimationObject>();
-	if (objects.size() > 0) {
-		const std::shared_ptr<AnimationObject>& obj = objects[0];
-		float4x4 orbitRotation = float4x4::CreateRotationY(m_camOrbit);
-		obj->lookTo(float3::TransformNormal(float3(0, 0, 1), orbitRotation));
-	}
+	float4x4 orbitRotation = float4x4::CreateRotationY(m_camOrbit);
+	m_character->lookTo(float3::TransformNormal(float3(0, 0, 1), orbitRotation));
 
 	{ // update mole hitbox screen position
 		const float3 focusWorldPoint(0, 0.2f, 0); // center of mole
@@ -106,13 +135,139 @@ void CharacterPreviewer::update(float dt)
 
 
 
+void CharacterPreviewer::swapToolToMelee()
+{
+	m_holdingMeleeTool = true;
+	m_character->getAnimation().setLooping(false);
+	m_character->getAnimation().setAnimation(PlayerStateMachine::Animation::Weapon_Switch_L);
+}
+
+void CharacterPreviewer::swapToolToExplosive()
+{
+	m_holdingMeleeTool = false;
+	m_character->getAnimation().setLooping(false);
+	m_character->getAnimation().setAnimation(PlayerStateMachine::Animation::Weapon_Switch_L);
+}
+
+bool CharacterPreviewer::setMeleeTool(MeleeToolType type)
+{
+	bool toolLoaded = false;
+
+	switch (type)
+	{
+		case MeleeToolType::Pickaxe:
+			toolLoaded = m_meleeTool.mesh.load("Pickaxe.fbx");
+			m_meleeTool.boneId = 49;
+			m_meleeTool.drawMatrix = float4x4::CreateScale(1.0f) * float4x4::CreateRotationX(DirectX::XM_PI / 2);
+		break;
+		case MeleeToolType::Shovel:
+			toolLoaded = m_meleeTool.mesh.load("shovel.fbx");
+			m_meleeTool.boneId = 49;
+			m_meleeTool.drawMatrix = float4x4::CreateScale(1.0f) * float4x4::CreateRotationX(DirectX::XM_PI / 2);
+		break;
+		case MeleeToolType::Drill:
+			toolLoaded = m_meleeTool.mesh.load("drill.fbx");
+			m_meleeTool.boneId = 49;
+			m_meleeTool.drawMatrix = float4x4::CreateScale(0.02f) * float4x4::CreateRotationX(-DirectX::XM_PI / 2) * float4x4::CreateTranslation(float3(0.f, 0.1f, 0.f));
+		break;
+	}
+
+	if (toolLoaded)
+	{
+		m_character->getAnimation().setLooping(false);
+		m_character->getAnimation().setAnimation(PlayerStateMachine::Animation::Weapon_Switch_L);
+		setEyes("Mole_Eyes_Happy_L.fbx", "Mole_Eyes_Happy_R.fbx");
+	}
+
+	return toolLoaded;
+}
+
+bool CharacterPreviewer::setExplosionTool(ExplosionToolType type)
+{
+	bool toolLoaded = false;
+
+	switch (type)
+	{
+	case ExplosionToolType::Dynamite:
+		toolLoaded = m_explosionTool.mesh.load("Bomb.fbx");
+		m_explosionTool.boneId = 49;
+		m_explosionTool.drawMatrix = float4x4::CreateScale(0.6f);
+		break;
+	case ExplosionToolType::RocketLauncher:
+		toolLoaded = m_explosionTool.mesh.load("Firework.fbx");
+		m_explosionTool.boneId = 49;
+		m_explosionTool.drawMatrix = float4x4::CreateScale(1.0f) * float4x4::CreateRotationX(DirectX::XM_PI / 2);
+		break;
+	case ExplosionToolType::MagneticBomb:
+		toolLoaded = m_explosionTool.mesh.load("MagneticBomb.fbx");
+		m_explosionTool.boneId = 49;
+		m_explosionTool.drawMatrix = float4x4::CreateScale(0.3f);
+		break;
+	}
+
+	if (toolLoaded)
+	{
+		m_character->getAnimation().setLooping(false);
+		m_character->getAnimation().setAnimation(PlayerStateMachine::Animation::Weapon_Switch_L);
+		setEyes("Mole_Eyes_Happy_L.fbx", "Mole_Eyes_Happy_R.fbx");
+	}
+
+	return toolLoaded;
+}
+
+bool CharacterPreviewer::setMovementTool(MovementToolType type)
+{
+	bool toolLoaded = false;
+
+	switch (type)
+	{
+	case MovementToolType::Grapple:
+		toolLoaded = m_movementTool.mesh.load("grapplingHookAnimated.fbx");
+		m_movementTool.mesh.setLooping(true);
+		m_movementTool.mesh.setAnimation(4);
+		m_movementTool.boneId = 74;
+		m_movementTool.drawMatrix = float4x4::CreateScale(0.03f);
+		break;
+	case MovementToolType::Jetpack:
+		toolLoaded = m_movementTool.mesh.load("Jetpack.fbx");
+		m_movementTool.boneId = 75;
+		m_movementTool.drawMatrix = float4x4::CreateScale(0.15f) * float4x4::CreateRotationX(DirectX::XM_PI / 2.2);
+		break;
+	}
+
+	if (toolLoaded)
+	{
+		m_character->getAnimation().setLooping(false);
+		m_character->getAnimation().setAnimation(PlayerStateMachine::Animation::Weapon_Switch_R);
+		setEyes("Mole_Eyes_Happy_L.fbx", "Mole_Eyes_Happy_R.fbx");
+	}
+
+	return toolLoaded;
+}
+
+bool CharacterPreviewer::setHat(const std::string& fbxName)
+{
+	return m_hat.mesh.load(fbxName);;
+}
 
 void CharacterPreviewer::setColor(Color color)
 {
 	m_character->getAnimation().setColor(color.getRGB());
 }
 
-void CharacterPreviewer::setCamOrbitHitbox(std::shared_ptr<UIEllipse> hitbox)
+
+
+void CharacterPreviewer::lockCameraOrbit(bool state)
 {
-	m_camOrbitHitbox = hitbox;
+	m_camOrbitLocked = state;
+}
+
+bool CharacterPreviewer::isCameraOrbitLocked() const
+{
+	return m_camOrbitLocked;
+}
+
+std::shared_ptr<UIEllipse> CharacterPreviewer::getCameraOrbitHitbox()
+{
+	return m_camOrbitHitbox;
 }
