@@ -21,6 +21,11 @@ class EnemyPlayer : public PlayerObject, PlayerStateMachine::AnimationStateMachi
 	using ActiveWeaponTool = NetShared::ActiveWeaponTool;
 private:
 	DrawableAnimation m_animated_character;
+	DrawableMesh m_eyeR;
+	DrawableMesh m_eyeL;
+	//Mole cosmetics - TODO: system to decide which cosmetic to use (hat, backpack, etc)
+	DrawableMesh m_hat;
+
 	ActiveWeaponTool m_activeTool;
 	//DrawableMesh m_mesh_character;
 	float3 m_dir; //Dont think we need this here

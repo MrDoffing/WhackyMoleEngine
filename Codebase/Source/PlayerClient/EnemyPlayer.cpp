@@ -63,7 +63,7 @@ EnemyPlayer::EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 po
 	m_color = color;
 	m_scale = 1.0f;
 
-	m_meshMineralBag.setPosition(float3(0.f));
+	//m_meshMineralBag.setPosition(float3(0.f));
 
 	//m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
 	//m_pickaxe.setEnemy();
@@ -76,8 +76,11 @@ EnemyPlayer::EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 po
 	m_animated_character.load("Mole.fbx");
 	m_animated_character.setColor(m_color);
 	m_animated_character.renderOutline(true);
-	//m_mesh_character.load("PlayerNeutral.fbx");
-	//m_mesh_character.renderOutline(true);
+	m_eyeR.load("Mole_Eyes_Happy_R.fbx");
+	m_eyeL.load("Mole_Eyes_Happy_L.fbx");
+	m_hat.load("Mole_Hat_TopHat.fbx");
+	m_hat.renderOutline(true);
+	m_meshMineralBag.renderOutline(true);
 
 	setTeammate(isTeammate);
 
@@ -251,11 +254,15 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 	{
 		m_animated_character.getOutline()->setColor(m_color);
 		m_animated_character.draw();
+		m_eyeR.draw(m_animated_character.getBoneMatrix(24));
+		m_eyeL.draw(m_animated_character.getBoneMatrix(21));
+		m_hat.draw(m_animated_character.getBoneMatrix(13));
+		m_meshMineralBag.draw(m_animated_character.getBoneMatrix(75));
 
 		//m_pickaxe.draw();
 		if (m_grapplingHook.getHookState() != GrapplingHook::HookState::Hook_Inactive)
 			m_grapplingHook.draw();
-		m_meshMineralBag.draw(m_animated_character.getMatrix());
+	
 
 		drawTools();
 	}
