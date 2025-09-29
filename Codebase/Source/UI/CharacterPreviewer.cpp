@@ -72,6 +72,14 @@ void CharacterPreviewer::update(float dt)
 {
 	m_sceneRoot.update(dt);
 
+	m_eyeLeft.update(dt);
+	m_eyeRight.update(dt);
+	m_hat.update(dt);
+
+	m_meleeTool.update(dt);
+	m_explosionTool.update(dt);
+	m_movementTool.update(dt);
+
 	if (m_character->getAnimation().isLoaded() && !m_character->getAnimation().isOngoing())
 	{
 		m_character->getAnimation().setLooping(true);
@@ -153,6 +161,10 @@ bool CharacterPreviewer::setMeleeTool(MeleeToolType type)
 {
 	bool toolLoaded = false;
 
+	m_meleeTool.setAnimation = true;
+	m_meleeTool.animationId = -1;
+	m_meleeTool.drawMatrix = float4x4::Identity;
+
 	switch (type)
 	{
 		case MeleeToolType::Pickaxe:
@@ -172,12 +184,12 @@ bool CharacterPreviewer::setMeleeTool(MeleeToolType type)
 		break;
 	}
 
-	if (toolLoaded)
+	/*if (toolLoaded)
 	{
 		m_character->getAnimation().setLooping(false);
 		m_character->getAnimation().setAnimation(PlayerStateMachine::Animation::Weapon_Switch_L);
 		setEyes("Mole_Eyes_Happy_L.fbx", "Mole_Eyes_Happy_R.fbx");
-	}
+	}*/
 
 	return toolLoaded;
 }
@@ -186,10 +198,15 @@ bool CharacterPreviewer::setExplosionTool(ExplosionToolType type)
 {
 	bool toolLoaded = false;
 
+	m_explosionTool.setAnimation = true;
+	m_explosionTool.animationId = -1;
+	m_explosionTool.drawMatrix = float4x4::Identity;
+
 	switch (type)
 	{
 	case ExplosionToolType::Dynamite:
 		toolLoaded = m_explosionTool.mesh.load("Bomb.fbx");
+		
 		m_explosionTool.boneId = 49;
 		m_explosionTool.drawMatrix = float4x4::CreateScale(0.6f);
 		break;
@@ -205,12 +222,12 @@ bool CharacterPreviewer::setExplosionTool(ExplosionToolType type)
 		break;
 	}
 
-	if (toolLoaded)
+	/*if (toolLoaded)
 	{
 		m_character->getAnimation().setLooping(false);
 		m_character->getAnimation().setAnimation(PlayerStateMachine::Animation::Weapon_Switch_L);
 		setEyes("Mole_Eyes_Happy_L.fbx", "Mole_Eyes_Happy_R.fbx");
-	}
+	}*/
 
 	return toolLoaded;
 }
@@ -219,12 +236,15 @@ bool CharacterPreviewer::setMovementTool(MovementToolType type)
 {
 	bool toolLoaded = false;
 
+	m_movementTool.setAnimation = true;
+	m_movementTool.animationId = -1;
+	m_movementTool.drawMatrix = float4x4::Identity;
+
 	switch (type)
 	{
 	case MovementToolType::Grapple:
 		toolLoaded = m_movementTool.mesh.load("grapplingHookAnimated.fbx");
-		m_movementTool.mesh.setLooping(true);
-		m_movementTool.mesh.setAnimation(4);
+		m_movementTool.animationId = 4;
 		m_movementTool.boneId = 74;
 		m_movementTool.drawMatrix = float4x4::CreateScale(0.03f);
 		break;
@@ -235,12 +255,12 @@ bool CharacterPreviewer::setMovementTool(MovementToolType type)
 		break;
 	}
 
-	if (toolLoaded)
+	/*if (toolLoaded)
 	{
 		m_character->getAnimation().setLooping(false);
 		m_character->getAnimation().setAnimation(PlayerStateMachine::Animation::Weapon_Switch_R);
 		setEyes("Mole_Eyes_Happy_L.fbx", "Mole_Eyes_Happy_R.fbx");
-	}
+	}*/
 
 	return toolLoaded;
 }

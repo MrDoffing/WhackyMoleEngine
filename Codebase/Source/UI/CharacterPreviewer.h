@@ -14,12 +14,27 @@ private:
 		DrawableAnimation mesh;
 		float4x4 drawMatrix = float4x4::Identity;
 		int boneId = 0;
+		int animationId = -1;
+		bool setAnimation = true;
 
 		ToolPreview() {};
 
 		void draw(std::shared_ptr<AnimationObject>& parent, const float4x4& matrix = float4x4::Identity)
 		{
-			mesh.draw(drawMatrix * parent->getAnimation().getBoneMatrix(boneId) * matrix);
+			if (mesh.isLoaded())
+				mesh.draw(drawMatrix * parent->getAnimation().getBoneMatrix(boneId) * matrix);
+		}
+
+		void update(float dt)
+		{
+			if (animationId >= 0 && setAnimation && mesh.isLoaded())
+			{
+				setAnimation = false;
+				mesh.setAnimation(animationId);
+			}
+
+			if (animationId >= 0 && mesh.isLoaded())
+				mesh.update(dt);
 		}
 	};
 
