@@ -109,6 +109,12 @@ void PlayerState::onInternalMessage(int type, DataStream& message)
 		message >> isStarting;
 		onRegenerate(isStarting);
 		break;
+	case PlayerStateMessage::OnKnockback: {
+		float3 knockback;
+		message >> knockback;
+		onKnockback(knockback);
+		break;
+	}
 	case PlayerStateMessage::AddKillfeed:
 	{
 		ClientID victim;
@@ -597,6 +603,12 @@ void PlayerState::onKnockback(float3 knockback)
 {
 	if (m_playerObject)
 		m_playerObject->onKnockback(knockback);
+
+	if (isHost()) {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::OnKnockback, NetworkMessageDestination::Clients);
+		msg << knockback;
+		msg.send();
+	}
 }
 
 void PlayerState::syncJetpackThruster(bool active)

@@ -557,4 +557,23 @@ void EnemyPlayer::onRespawn(float3 position)
 	setPosition(position);
 }
 
+void EnemyPlayer::onKnockback(float3 knockback)
+{
+	float3 starDirection = knockback;
+	starDirection.y = 0.0f;
+	starDirection.Normalize();
+	starDirection.y = sqrtf(2.0f);
+
+	float theta = -DirectX::XM_PI / 3.5f;
+	starDirection.x = starDirection.x * cosf(theta) - starDirection.z * sinf(theta);
+	starDirection.z = starDirection.x * sinf(theta) + starDirection.z * cosf(theta);
+
+	std::shared_ptr<ParticleSystem> starParticles = getScene()->createGameObject<ParticleSystem>();
+	starParticles->setPosition(this->getPosition() + float3(0.0f, 0.1f, 0.0f));
+	starParticles->lookTo(starDirection);
+	starParticles->loadPreset("stars");
+	starParticles->burst();
+	starParticles->markForDeletion();
+}
+
 
