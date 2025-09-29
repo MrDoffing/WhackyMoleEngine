@@ -351,7 +351,7 @@ void EnemyPlayer::_update(float dt)
 		m_headlamp.draw();
 
 	// Grappling Hook
-	float3 grapplingPosition = m_animated_character.getBonePosition(8);
+	float3 grapplingPosition = m_animated_character.getBonePosition(74);
 	m_grapplingHook.setPosition(grapplingPosition);
 	if (m_isGrappling)
 		m_grapplingHook.activate();
