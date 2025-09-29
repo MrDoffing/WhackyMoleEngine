@@ -198,17 +198,17 @@ bool CharacterPreviewer::setMeleeTool(MeleeToolType type)
 		case MeleeToolType::Pickaxe:
 			toolLoaded = m_meleeTool.mesh.load("Pickaxe.fbx");
 			m_meleeTool.boneId = 49;
-			m_meleeTool.drawMatrix = float4x4::CreateScale(1.0f) * float4x4::CreateRotationX(DirectX::XM_PI / 2);
+			m_meleeTool.drawMatrix = float4x4::CreateScale(1.0f) * float4x4::CreateRotationX(DirectX::XM_PI / 2) * float4x4::CreateTranslation(float3(0.02f, 0.f, 0.02f));
 		break;
 		case MeleeToolType::Shovel:
 			toolLoaded = m_meleeTool.mesh.load("shovel.fbx");
 			m_meleeTool.boneId = 49;
-			m_meleeTool.drawMatrix = float4x4::CreateScale(1.0f) * float4x4::CreateRotationX(DirectX::XM_PI / 2);
+			m_meleeTool.drawMatrix = float4x4::CreateScale(1.0f) * float4x4::CreateRotationX(DirectX::XM_PI / 2) * float4x4::CreateTranslation(float3(0.02f, 0.f, 0.02f));
 		break;
 		case MeleeToolType::Drill:
 			toolLoaded = m_meleeTool.mesh.load("drill.fbx");
 			m_meleeTool.boneId = 49;
-			m_meleeTool.drawMatrix = float4x4::CreateScale(0.02f) * float4x4::CreateRotationX(-DirectX::XM_PI / 2) * float4x4::CreateTranslation(float3(0.f, 0.1f, 0.f));
+			m_meleeTool.drawMatrix = float4x4::CreateScale(0.02f) * float4x4::CreateRotationX(-DirectX::XM_PI / 2) * float4x4::CreateTranslation(float3(0.02f, 0.1f, 0.f));
 		break;
 	}
 
@@ -234,14 +234,13 @@ bool CharacterPreviewer::setExplosionTool(ExplosionToolType type)
 	{
 	case ExplosionToolType::Dynamite:
 		toolLoaded = m_explosionTool.mesh.load("Bomb.fbx");
-		
 		m_explosionTool.boneId = 49;
 		m_explosionTool.drawMatrix = float4x4::CreateScale(0.6f);
 		break;
 	case ExplosionToolType::RocketLauncher:
 		toolLoaded = m_explosionTool.mesh.load("Firework.fbx");
 		m_explosionTool.boneId = 49;
-		m_explosionTool.drawMatrix = float4x4::CreateScale(1.0f) * float4x4::CreateRotationX(DirectX::XM_PI / 2);
+		m_explosionTool.drawMatrix = float4x4::CreateScale(1.0f) * float4x4::CreateRotationX(DirectX::XM_PI / 2) * float4x4::CreateTranslation(float3(0.f, 0.1f, 0.02f));
 		break;
 	case ExplosionToolType::MagneticBomb:
 		toolLoaded = m_explosionTool.mesh.load("MagneticBomb.fbx");
