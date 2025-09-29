@@ -79,7 +79,9 @@ EnemyPlayer::EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 po
 	m_eyeR.load("Mole_Eyes_Happy_R.fbx");
 	m_eyeL.load("Mole_Eyes_Happy_L.fbx");
 	m_hat.load("Mole_Hat_TopHat.fbx");
+	m_hat.setColor(m_color);
 	m_hat.renderOutline(true);
+	m_meshMineralBag.setColor(m_color);
 	m_meshMineralBag.renderOutline(true);
 
 	setTeammate(isTeammate);
@@ -189,6 +191,14 @@ void EnemyPlayer::setTeammate(bool state)
 	m_animated_character.getOutline()->setThickness(0.005f);
 	m_animated_character.getOutline()->hideBehindDepth(!state);
 	m_animated_character.getOutline()->setFilledState(false);
+	m_meshMineralBag.getOutline()->setColor(m_color);
+	m_meshMineralBag.getOutline()->setThickness(0.005f);
+	m_meshMineralBag.getOutline()->hideBehindDepth(!state);
+	m_meshMineralBag.getOutline()->setFilledState(false);
+	m_hat.getOutline()->setColor(m_color);
+	m_hat.getOutline()->setThickness(0.005f);
+	m_hat.getOutline()->hideBehindDepth(!state);
+	m_hat.getOutline()->setFilledState(false);
 }
 
 void EnemyPlayer::triggerRightArmAnim(PlayerStateMachine::Animation::Enum anim, float speed, RightArmAnimMode mode)
