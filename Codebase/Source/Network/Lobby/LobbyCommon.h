@@ -117,18 +117,50 @@ struct LobbyTeamInfo {
 	std::vector<CSteamID> m_players;
 };
 
-struct LobbyBotInfo {
+struct SyncTeamsData {
+	TeamVariables::ColorType m_teamColor = TeamVariables::ColorType::Grey;
+	std::wstring m_teamName;
+};
+inline DataStream& operator <<(DataStream& packet, const SyncTeamsData& data)
+{
+	return packet << data.m_teamColor << data.m_teamName;
+}
+inline DataStream& operator >>(DataStream& packet, SyncTeamsData& data)
+{
+	return packet >> data.m_teamColor >> data.m_teamName;
+}
+
+struct SyncBotsData {
 	std::wstring m_name;
 	int m_teamIndex = -1;
-	TeamVariables::ColorType m_botColor = TeamVariables::ColorType::Grey;
+	PlayerLoadoutInfo m_loadout;
 };
-inline DataStream& operator <<(DataStream& packet, const LobbyBotInfo& data)
+inline DataStream& operator <<(DataStream& packet, const SyncBotsData& data)
 {
-	return packet << data.m_name << data.m_teamIndex;
+	return packet << data.m_name << data.m_teamIndex << data.m_loadout;
 }
-inline DataStream& operator >>(DataStream& packet, LobbyBotInfo& data)
+inline DataStream& operator >>(DataStream& packet, SyncBotsData& data)
 {
-	return packet >> data.m_name >> data.m_teamIndex;
+	return packet >> data.m_name >> data.m_teamIndex >> data.m_loadout;
+}
+
+struct SyncMembersData {
+	CSteamID m_steamId;
+	bool m_readyState = false;
+	int m_teamIndex = -1;
+	TeamVariables::ColorType m_teamColor;
+	PlayerLoadoutInfo m_loadout;
+};
+inline DataStream& operator <<(DataStream& packet, const SyncMembersData& data)
+{
+	return packet << data.m_steamId.ConvertToUint64() << data.m_readyState << data.m_teamIndex << data.m_teamColor << data.m_loadout;
+}
+inline DataStream& operator >>(DataStream& packet, SyncMembersData& data)
+{
+	uint64 steamId;
+	packet >> steamId;
+	data.m_steamId = CSteamID(steamId);
+	return packet >> data.m_readyState >> data.m_teamIndex >> data.m_teamColor >> data.m_loadout;
 }
 
 struct LobbyCreationInfo
@@ -267,6 +299,44 @@ struct LobbyBasic {
 	std::vector<LobbyPlayerInfo> m_botPlayers;
 	std::vector<LobbyTeamInfo> m_lobbyTeams;
 
+	std::vector<SyncMembersData> getSyncMemberInfo() const {
+		std::vector<SyncMembersData> members;
+		for (const LobbyPlayerInfo& player : m_lobbyPlayers)
+		{
+			SyncMembersData info;
+			info.m_steamId = player.m_steamId;
+			info.m_teamIndex = player.m_teamIndex;
+			info.m_teamColor = player.m_playerColor;
+			info.m_readyState = player.m_readyState;
+			info.m_loadout = player.m_loadout;
+			members.push_back(info);
+		}
+		return members;
+	}
+	std::vector<SyncTeamsData> getSyncTeamInfo() const {
+		std::vector<SyncTeamsData> teams;
+		for (const LobbyTeamInfo& teamInfo : m_lobbyTeams)
+		{
+			SyncTeamsData info;
+			info.m_teamColor = teamInfo.m_teamColor;
+			info.m_teamName = teamInfo.m_teamName;
+			teams.push_back(info);
+		}
+		return teams;
+	}
+	std::vector<SyncBotsData> getSyncBotInfo() const {
+		std::vector<SyncBotsData> bots;
+		for (const LobbyPlayerInfo& player : m_botPlayers)
+		{
+			SyncBotsData info;
+			info.m_name = player.m_name;
+			info.m_teamIndex = player.m_teamIndex;
+			info.m_loadout = player.m_loadout;
+			bots.push_back(info);
+		}
+		return bots;
+	}
+
 	std::vector<LobbyPlayerInfo> getAllPlayers() const
 	{
 		std::vector<LobbyPlayerInfo> players;
@@ -289,6 +359,36 @@ struct LobbyBasic {
 		return nullptr;
 	}
 
+	bool isLobbyFull() const {
+		const size_t nrOfPlayers = m_lobbyPlayers.size() + m_botPlayers.size();
+		const GameModeInfo gamemodeInfo = GAME_MODE_INFO[(uint8_t)m_lobbySettings.gamemode];
+		return nrOfPlayers >= gamemodeInfo.playerCapacity;
+	}
+	bool isTeamFull(int teamIndex) const {
+		size_t nrOfPlayersInTeam = 0;
+		for (const LobbyPlayerInfo& info : m_lobbyPlayers)
+			if (info.m_teamIndex == teamIndex)
+				nrOfPlayersInTeam++;
+		for (const LobbyPlayerInfo& info : m_botPlayers)
+			if (info.m_teamIndex == teamIndex)
+				nrOfPlayersInTeam++;
+		const GameModeInfo gamemodeInfo = GAME_MODE_INFO[(uint8_t)m_lobbySettings.gamemode];
+		return nrOfPlayersInTeam >= gamemodeInfo.teamCapacity;
+	}
+
+	bool removeBotsIfOverflowing() {
+		const size_t nrOfPlayers = m_lobbyPlayers.size() + m_botPlayers.size();
+		const GameModeInfo gamemodeInfo = GAME_MODE_INFO[(uint8_t)m_lobbySettings.gamemode];
+		if (nrOfPlayers >= gamemodeInfo.playerCapacity) {
+			// too many players
+			// remove bots
+			int nrOfBotsToRemove = (int)nrOfPlayers - (int)gamemodeInfo.playerCapacity;
+			while (nrOfBotsToRemove > 0 && !m_botPlayers.empty())
+				removeBot(m_botPlayers[0].m_name);
+		}
+		return nrOfPlayers != m_lobbyPlayers.size() + m_botPlayers.size();
+	}
+
 	void addPlayer(const LobbyPlayerInfo& player) {
 		if (player.m_isBot) {
 			m_botPlayers.push_back(player);
@@ -297,6 +397,37 @@ struct LobbyBasic {
 			m_lobbyPlayers.push_back(player);
 			if (player.m_teamIndex >= 0 && player.m_teamIndex < m_lobbyTeams.size())
 				m_lobbyTeams[player.m_teamIndex].m_players.push_back(player.m_steamId);
+		}
+		removeBotsIfOverflowing();
+	}
+	bool addPlayer(CSteamID steamId) {
+		if (!isLobbyFull()) {
+			int teamIndex = 0;
+			TeamVariables::ColorType teamColor;
+			getTeamForNewPlayer(teamIndex, teamColor);
+			LobbyPlayerInfo playerInfo(steamId);
+			playerInfo.m_isBot = false;
+			playerInfo.m_readyState = false;
+			playerInfo.m_teamIndex = teamIndex;
+			playerInfo.m_playerColor = teamColor;
+			playerInfo.m_name = L""; // Name will be set later
+			addPlayer(playerInfo);
+			return true;
+		}
+		return false;
+	}
+	void removePlayer(CSteamID steamId) {
+		auto playerIter = std::find_if(m_lobbyPlayers.begin(), m_lobbyPlayers.end(), [=](const LobbyPlayerInfo& data) { return data.m_steamId == steamId; });
+		if (playerIter != m_lobbyPlayers.end()) {
+			int teamIndex = playerIter->m_teamIndex;
+			if (teamIndex >= 0 && teamIndex < m_lobbyTeams.size()) {
+				std::vector<CSteamID>& playersInTeam = m_lobbyTeams[teamIndex].m_players;
+				auto teamIter = std::find_if(playersInTeam.begin(), playersInTeam.end(), [=](CSteamID id) { return id == steamId; });
+				if (teamIter != playersInTeam.end()) {
+					playersInTeam.erase(teamIter);
+				}
+			}
+			m_lobbyPlayers.erase(playerIter);
 		}
 	}
 	static std::vector<std::string> createBotNameList()
@@ -367,13 +498,14 @@ struct LobbyBasic {
 		}
 		return retName;
 	}
-	void addBot(std::wstring name, int teamIndex, TeamVariables::ColorType teamColor) {
+	void addBot(std::wstring name, int teamIndex, TeamVariables::ColorType teamColor, PlayerLoadoutInfo loadout = PlayerLoadoutInfo()) {
 		LobbyPlayerInfo newBot = LobbyPlayerInfo(k_steamIDNil);
 		newBot.m_readyState = true;
 		newBot.m_isBot = true;
 		newBot.m_name = name;
 		newBot.m_teamIndex = teamIndex;
 		newBot.m_playerColor = teamColor;
+		newBot.m_loadout = loadout;
 
 		addPlayer(newBot);
 	}
@@ -381,6 +513,31 @@ struct LobbyBasic {
 		auto iter = std::find_if(m_botPlayers.begin(), m_botPlayers.end(), [botName](const LobbyPlayerInfo& bot) { return bot.m_isBot && bot.m_name == botName; });
 		if (iter != m_botPlayers.end()) {
 			m_botPlayers.erase(iter);
+		}
+	}
+	void setBots(const std::vector<SyncBotsData>& bots) {
+		m_botPlayers.clear();
+		// add all bots with valid teams
+		for (const SyncBotsData& botInfo : bots)
+		{
+			int teamIdx = botInfo.m_teamIndex;
+			const bool invalidTeamIdx = (teamIdx < 0 || teamIdx >= m_lobbyTeams.size());
+			if (!invalidTeamIdx) {
+				addBot(botInfo.m_name, teamIdx, m_lobbyTeams[teamIdx].m_teamColor, botInfo.m_loadout);
+			}
+		}
+		// add all bots with invalid teams
+		for (const SyncBotsData& botInfo : bots)
+		{
+			int teamIdx = botInfo.m_teamIndex;
+			const bool invalidTeamIdx = (teamIdx < 0 || teamIdx >= m_lobbyTeams.size());
+			if (invalidTeamIdx) {
+				// get new team for bot
+				int newTeamIdx;
+				TeamVariables::ColorType newTeamColor;
+				getTeamForNewPlayer(newTeamIdx, newTeamColor);
+				addBot(botInfo.m_name, newTeamIdx, newTeamColor, botInfo.m_loadout);
+			}
 		}
 	}
 
@@ -404,14 +561,11 @@ struct LobbyBasic {
 		}
 	}
 
-	bool getTeamForNewPlayer(int& team, TeamVariables::ColorType& color) const {
+	void getTeamForNewPlayer(int& team, TeamVariables::ColorType& color) const {
 		/*
 		* Get team with fewest members
 		*/
-		GameModeInfo gamemodeInfo = GAME_MODE_INFO[(uint8_t)m_lobbySettings.gamemode];
 		const std::vector<LobbyPlayerInfo> players = getAllPlayers();
-		if (players.size() >= gamemodeInfo.playerCapacity)
-			return false; // game mode is full
 		std::vector<int> headCount;
 		headCount.resize(m_lobbyTeams.size());
 		for (auto player : players)
@@ -427,12 +581,61 @@ struct LobbyBasic {
 		}
 		team = fewestTeam;
 		color = m_lobbyTeams[fewestTeam].m_teamColor;
-		return true;
 	}
 
-	bool giveColorToTeam(int teamIdx, TeamVariables::ColorType color) {
+	void setTeams(const std::vector<SyncTeamsData>& teams) {
+		m_lobbyTeams.clear();
+		for (const SyncTeamsData& team : teams)
+		{
+			LobbyTeamInfo teamInfo;
+			teamInfo.m_teamColor = team.m_teamColor;
+			teamInfo.m_teamName = team.m_teamName;
+			m_lobbyTeams.push_back(teamInfo);
+		}
+		// Reinsert players into teams
+		for (LobbyPlayerInfo& player : m_lobbyPlayers)
+		{
+			const bool idxOutOfRange = (player.m_teamIndex < 0 || player.m_teamIndex >= m_lobbyTeams.size());
+			if (idxOutOfRange) {
+				// Fix new team for player and try to keep color
+				const TeamVariables::ColorType desiredColor = player.m_playerColor;
+				int newTeamIdx;
+				TeamVariables::ColorType newTeamColor;
+				getTeamForNewPlayer(newTeamIdx, newTeamColor);
+				player.m_teamIndex = newTeamIdx;
+				player.m_playerColor = newTeamColor;
+				if (newTeamColor != desiredColor) {
+					// swap to keep color
+					swapColorToTeam(newTeamIdx, desiredColor);
+				}
+			}
+			m_lobbyTeams[player.m_teamIndex].m_players.push_back(player.m_steamId);
+		}
+	}
+	void setTeamName(int teamIdx, std::wstring teamName) {
+		if (teamIdx >= 0 && teamIdx < m_lobbyTeams.size())
+			m_lobbyTeams[teamIdx].m_teamName = teamName;
+	}
+	void setTeamColor(int teamIdx, TeamVariables::ColorType color) {
+		if (teamIdx >= 0 && teamIdx < m_lobbyTeams.size()) {
+			LobbyTeamInfo& teamInfo = m_lobbyTeams[teamIdx];
+			teamInfo.m_teamColor = color;
+			// fix colors for players
+			for (LobbyPlayerInfo& player : m_lobbyPlayers) {
+				if (player.m_teamIndex == teamIdx)
+					player.m_playerColor = color;
+			}
+			for (LobbyPlayerInfo& player : m_botPlayers) {
+				if (player.m_teamIndex == teamIdx)
+					player.m_playerColor = color;
+			}
+		}
+	}
+	bool swapColorToTeam(int teamIdx, TeamVariables::ColorType requestedColor) {
+		if (teamIdx < 0 || teamIdx >= (int)m_lobbyTeams.size())
+			return false;
 		LobbyTeamInfo& requestedTeam = m_lobbyTeams[teamIdx];
-		auto teamIter = std::find_if(m_lobbyTeams.begin(), m_lobbyTeams.end(), [=](const LobbyTeamInfo& info) { return info.m_teamColor == (TeamVariables::ColorType)color; });
+		auto teamIter = std::find_if(m_lobbyTeams.begin(), m_lobbyTeams.end(), [=](const LobbyTeamInfo& info) { return info.m_teamColor == requestedColor; });
 		int teamIndex = (int)(teamIter - m_lobbyTeams.begin());
 		const std::vector<LobbyPlayerInfo> players = getAllPlayers();
 		auto playerIter = std::find_if(players.begin(), players.end(), [=](const LobbyPlayerInfo& info) { return info.m_teamIndex == teamIndex; });
@@ -440,29 +643,32 @@ struct LobbyBasic {
 		if (isColorUnused) {
 			if (teamIter != m_lobbyTeams.end()) { // if team has color (empty team with no players)
 				// switch color
-				teamIter->m_teamColor = requestedTeam.m_teamColor;
-				// fix colors for players
-				for (LobbyPlayerInfo& player : m_lobbyPlayers) {
-					if (player.m_teamIndex == teamIndex)
-						player.m_playerColor = teamIter->m_teamColor;
-				}
-				for (LobbyPlayerInfo& player : m_botPlayers) {
-					if (player.m_teamIndex == teamIndex)
-						player.m_playerColor = teamIter->m_teamColor;
-				}
+				setTeamColor(teamIndex, requestedTeam.m_teamColor);
 			}
-			requestedTeam.m_teamColor = (TeamVariables::ColorType)color;
-			// fix colors for players
-			for (LobbyPlayerInfo& player : m_lobbyPlayers) {
-				if (player.m_teamIndex == teamIdx)
-					player.m_playerColor = requestedTeam.m_teamColor;
-			}
-			for (LobbyPlayerInfo& player : m_botPlayers) {
-				if (player.m_teamIndex == teamIdx)
-					player.m_playerColor = requestedTeam.m_teamColor;
-			}
+			setTeamColor(teamIdx, requestedColor);
 		}
 		return isColorUnused; // was color updated
+	}
+	bool setTeamForPlayer(CSteamID steamId, int teamIndex) {
+		if (isTeamFull(teamIndex))
+			return false;
+		LobbyPlayerInfo* playerInfo = getLobbyPlayer(steamId);
+		if (playerInfo) {
+			// remove from previous team
+			if (playerInfo->m_teamIndex != -1) {
+				std::vector<CSteamID>& players = m_lobbyTeams[playerInfo->m_teamIndex].m_players;
+				auto playerIter = std::find_if(players.begin(), players.end(), [=](const CSteamID& id) { return id == steamId; });
+				if (playerIter != players.end())
+					players.erase(playerIter);
+			}
+			// set player
+			playerInfo->m_teamIndex = teamIndex;
+			playerInfo->m_playerColor = m_lobbyTeams[teamIndex].m_teamColor;
+			// append to team
+			m_lobbyTeams[teamIndex].m_players.push_back(steamId);
+			return true;
+		}
+		return false;
 	}
 
 	bool isPlayersReady() const {
@@ -470,6 +676,24 @@ struct LobbyBasic {
 		for (const LobbyPlayerInfo& player : m_lobbyPlayers)
 			allReady &= player.m_readyState;
 		return allReady;
+	}
+
+	bool setLobbySettings(const LobbySettings& settings, bool& gamemodeChanged) {
+		GameModeInfo gamemodeInfo = GAME_MODE_INFO[(uint8_t)settings.gamemode];
+		size_t numberOfPlayers = m_lobbyPlayers.size(); // only check real players (will remove bots if overflowing)
+		bool validSettings = (settings.gamemode != GameModeType::None && numberOfPlayers <= gamemodeInfo.playerCapacity);
+		if (validSettings) {
+			gamemodeChanged = (settings.gamemode != m_lobbySettings.gamemode);
+			m_lobbySettings = settings;
+			if (gamemodeChanged) {
+				setupLobbyTeams();
+				removeBotsIfOverflowing();
+			}
+		}
+		else {
+			gamemodeChanged = false;
+		}
+		return validSettings;
 	}
 
 	void clear() {

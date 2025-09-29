@@ -23,9 +23,12 @@ void Lobby_Online::OnLobbyCreated(LobbyCreated_t* pCallback, bool bIOFailure)
 		SteamMatchmaking()->SetLobbyData(lobbyId, "lobbyType", std::to_string((int)LobbyType::Match).c_str()); // int
 		SteamMatchmaking()->SetLobbyData(lobbyId, "name", wstr2str(m_activeLobbyCreationInfo.name).c_str()); // string
 		SteamMatchmaking()->SetLobbyData(lobbyId, "inMatch", std::to_string(false).c_str()); // bool
-		SteamMatchmaking()->SetLobbyData(lobbyId, "gamemode", std::to_string((int)m_activeLobbyCreationInfo.gamemode).c_str()); // int
 		SteamMatchmaking()->SetLobbyData(lobbyId, "isCustom", std::to_string((int)m_activeLobbyCreationInfo.isCustom).c_str()); // bool
 		SteamMatchmaking()->SetLobbyData(lobbyId, "isLockedSettings", std::to_string((int)m_activeLobbyCreationInfo.isLockedSettings).c_str()); // bool
+		LobbySettings settings;
+		settings.gamemode = m_activeLobbyCreationInfo.gamemode;
+		settings.seed = rand();
+		writeSettingsToLobbyData(settings);
 	} break;
 	case EResult::k_EResultNoConnection:
 		LOG_WARNING("Failed creating lobby. Returned with failure (No Connection)!");
@@ -61,19 +64,17 @@ void Lobby_Online::OnLobbyEnter(LobbyEnter_t* pCallback)
 	case k_EChatRoomEnterResponseSuccess: {
 		m_lobbyStatus = LobbyStatus::Healthy;
 		m_lobbyId = pCallback->m_ulSteamIDLobby;
+		m_isOwner = isLobbyOwner();
 
 		LOG_MESSAGE("Entered Lobby. LobbyId: " + std::to_string(m_lobbyId.ConvertToUint64()));
 
 		// Fetch lobby properties
 		DataDictionary lobbyDataDict = ExtractLobbyData(m_lobbyId);
 		m_lobbyName = lobbyDataDict.getValueFromKey("name");
-		m_lobbySettings.gamemode = (GameModeType)lobbyDataDict.getValueFromKey_asInt("gamemode"); // GameModeType
 		m_isCustom = lobbyDataDict.getValueFromKey_asBool("isCustom");
 		m_isLockedSettings = lobbyDataDict.getValueFromKey_asBool("isLockedSettings");
-		m_lobbySettings.seed = rand();
-
-		setupLobbyTeams();
-		updateLobbyMembers();
+		LobbySettings settings = readSettingsFromLobbyData(lobbyDataDict);
+		initLobbyBasic(settings);
 
 		break;
 	}
@@ -95,12 +96,18 @@ void Lobby_Online::OnLobbyDataUpdate(LobbyDataUpdate_t* pCallback)
 		if (pCallback->m_ulSteamIDMember == pCallback->m_ulSteamIDLobby) {
 			// lobby received update
 			LOG_MESSAGE(" - Lobby Data Updated");
+			onLobbyDataUpdate();
 		}
 		else {
 			// member received update
 			LOG_MESSAGE(" - Member Updated: " + std::to_string(pCallback->m_ulSteamIDMember));
 			CSteamID memberId = pCallback->m_ulSteamIDMember;
-
+			onMemberUpdate(memberId);
+			// Handle owner migration
+			if (m_isOwner != isLobbyOwner()) {
+				m_isOwner = isLobbyOwner();
+				onOwnerMigration(m_isOwner);
+			}
 		}
 	}
 	else {
@@ -113,12 +120,75 @@ void Lobby_Online::OnPersonaStateChange(PersonaStateChange_t* pCallback)
 	CSteamID steamId(pCallback->m_ulSteamID);
 	int flags = pCallback->m_nChangeFlags;
 	if (flags & EPersonaChange::k_EPersonaChangeName) {
-		LobbyPlayerInfo* player = getLobbyPlayer(steamId);
-		if (player) {
-			std::string personaName = SteamFriends()->GetFriendPersonaName(steamId);
-			player->m_name = str2wstr(personaName);
+		onMemberChangeName(steamId);
+	}
+}
+
+void Lobby_Online::onLobbyDataUpdate()
+{
+	if (!m_isOwner) {
+		const DataDictionary dictData = ExtractLobbyData(m_lobbyId);
+		const LobbySettings settings = readSettingsFromLobbyData(dictData);
+		bool gamemodeChanged_unused;
+		m_lobbyBasic.setLobbySettings(settings, gamemodeChanged_unused);
+	}
+}
+
+void Lobby_Online::onMemberUpdate(CSteamID steamId)
+{
+}
+
+void Lobby_Online::onMemberJoined(CSteamID steamId)
+{
+	if (m_isOwner) {
+		if (m_lobbyBasic.isLobbyFull()) {
+			// remove bot
+			if (!m_lobbyBasic.m_botPlayers.empty()) {
+				m_lobbyBasic.removeBot(m_lobbyBasic.m_botPlayers[0].m_name);
+				message_removeBot(m_lobbyBasic.m_botPlayers[0].m_name);
+			}
+		}
+
+		if (m_lobbyBasic.addPlayer(steamId)) {
+			// Fetch name
+			const bool waitForCallback = SteamFriends()->RequestUserInformation(steamId, true); // might create callback (PersonaStateChange)
+			if (!waitForCallback)
+				onMemberChangeName(steamId);
+			// sync player team
+			LobbyPlayerInfo* player = m_lobbyBasic.getLobbyPlayer(steamId);
+			message_setTeam(steamId, player->m_teamIndex);
 		}
 	}
+	else {
+		LobbyPlayerInfo playerInfo(steamId);
+		playerInfo.m_isBot = false;
+		playerInfo.m_readyState = false;
+		m_lobbyBasic.addPlayer(playerInfo);
+		// Fetch name
+		const bool waitForCallback = SteamFriends()->RequestUserInformation(steamId, true); // might create callback (PersonaStateChange)
+		if (!waitForCallback)
+			onMemberChangeName(steamId);
+	}
+}
+
+void Lobby_Online::onMemberLeft(CSteamID steamId)
+{
+	m_lobbyBasic.removePlayer(steamId);
+}
+
+void Lobby_Online::onMemberChangeName(CSteamID steamId)
+{
+	LobbyPlayerInfo* playerInfo = m_lobbyBasic.getLobbyPlayer(steamId);
+	if (playerInfo) {
+		const std::string personaName = SteamFriends()->GetFriendPersonaName(steamId);
+		playerInfo->m_name = str2wstr(personaName);
+		LOG_MESSAGE("Received Persona Name (" + personaName + ") for steamId: " + std::to_string(steamId.ConvertToUint64()));
+	}
+}
+
+void Lobby_Online::onOwnerMigration(bool isNewOwner)
+{
+	// TODO
 }
 
 void Lobby_Online::OnLobbyChatMsg(LobbyChatMsg_t* pCallback)
@@ -146,82 +216,38 @@ void Lobby_Online::OnLobbyChatUpdate(LobbyChatUpdate_t* pCallback)
 		// player entered lobby
 		CSteamID steamIdNewMember = pCallback->m_ulSteamIDUserChanged;
 		LOG_MESSAGE(" - Player entered lobby: " + std::to_string(steamIdNewMember.ConvertToUint64()));
-		//LobbyPlayerInfo newPlayer(steamIdNewMember);
-		//bool waitForCallback = SteamFriends()->RequestUserInformation(steamIdNewMember, true); // might create callback (PersonaStateChange)
-		//if (!waitForCallback) {
-		//	std::string personaName = SteamFriends()->GetFriendPersonaName(steamIdNewMember);
-		//	newPlayer.m_name = str2wstr(personaName);
-		//	LOG_MESSAGE("Received Persona Name (" + personaName + ") for steamId: " + std::to_string(steamIdNewMember.ConvertToUint64()));
-		//}
-		//m_lobbyPlayers.push_back(newPlayer);
-		//if (isLobbyOwner()) {
-		//	getTeamForNewPlayer(newPlayer.m_teamIndex, newPlayer.m_playerColor);
-		//	message_setTeam(newPlayer.m_steamId, newPlayer.m_teamIndex);
-		//	message_setReadyState(newPlayer.m_steamId, newPlayer.m_readyState);
-		//	syncLobbyMemberInfo();
-		//}
+		onMemberJoined(pCallback->m_ulSteamIDUserChanged);
 	}
 	if (pCallback->m_rgfChatMemberStateChange & EChatMemberStateChange::k_EChatMemberStateChangeLeft) {
 		CSteamID steamIdLeftMember = pCallback->m_ulSteamIDUserChanged;
 		LOG_MESSAGE(" - Player left lobby: " + std::to_string(steamIdLeftMember.ConvertToUint64()));
-		//for (size_t i = 0; i < m_lobbyPlayers.size(); i++)
-		//{
-		//	if (m_lobbyPlayers[i].m_steamId == steamIdLeftMember) {
-		//		m_lobbyPlayers.erase(m_lobbyPlayers.begin() + i);
-		//		break;
-		//	}
-		//}
+		onMemberLeft(pCallback->m_ulSteamIDUserChanged);
 	}
 	if (pCallback->m_rgfChatMemberStateChange & EChatMemberStateChange::k_EChatMemberStateChangeDisconnected) {
 		CSteamID steamIdDisconnectedMember = pCallback->m_ulSteamIDUserChanged;
 		LOG_MESSAGE(" - Player disconnected from lobby: " + std::to_string(steamIdDisconnectedMember.ConvertToUint64()));
-		//for (size_t i = 0; i < m_lobbyPlayers.size(); i++)
-		//{
-		//	if (m_lobbyPlayers[i].m_steamId == steamIdDisconnectedMember) {
-		//		m_lobbyPlayers.erase(m_lobbyPlayers.begin() + i);
-		//		break;
-		//	}
-		//}
+		onMemberLeft(pCallback->m_ulSteamIDUserChanged);
 	}
 	if (pCallback->m_rgfChatMemberStateChange & EChatMemberStateChange::k_EChatMemberStateChangeKicked) {
 		CSteamID steamIdKickedMember = pCallback->m_ulSteamIDUserChanged;
 		LOG_MESSAGE(" - Player kicked from lobby: " + std::to_string(steamIdKickedMember.ConvertToUint64()));
-		//for (size_t i = 0; i < m_lobbyPlayers.size(); i++)
-		//{
-		//	if (m_lobbyPlayers[i].m_steamId == steamIdKickedMember) {
-		//		m_lobbyPlayers.erase(m_lobbyPlayers.begin() + i);
-		//		break;
-		//	}
-		//}
+		onMemberLeft(pCallback->m_ulSteamIDUserChanged);
 	}
 	if (pCallback->m_rgfChatMemberStateChange & EChatMemberStateChange::k_EChatMemberStateChangeBanned) {
 		CSteamID steamIdBannedMember = pCallback->m_ulSteamIDUserChanged;
 		LOG_MESSAGE(" - Player banned from lobby: " + std::to_string(steamIdBannedMember.ConvertToUint64()));
-		//for (size_t i = 0; i < m_lobbyPlayers.size(); i++)
-		//{
-		//	if (m_lobbyPlayers[i].m_steamId == steamIdBannedMember) {
-		//		m_lobbyPlayers.erase(m_lobbyPlayers.begin() + i);
-		//		break;
-		//	}
-		//}
+		onMemberLeft(pCallback->m_ulSteamIDUserChanged);
 	}
 }
 
 LobbyPlayerInfo* Lobby_Online::getLobbyPlayer(CSteamID steamId)
 {
-	for (size_t i = 0; i < m_lobbyPlayers.size(); i++)
-	{
-		if (m_lobbyPlayers[i].m_steamId == steamId)
-		{
-			return &m_lobbyPlayers[i];
-		}
-	}
-	return nullptr;
+	return m_lobbyBasic.getLobbyPlayer(steamId);
 }
 
 std::vector<LobbyTeamInfo> Lobby_Online::getLobbyTeams() const
 {
-	return m_lobbyTeams;
+	return m_lobbyBasic.m_lobbyTeams;
 }
 
 CSteamID Lobby_Online::getLobbyOwner() const
@@ -231,117 +257,7 @@ CSteamID Lobby_Online::getLobbyOwner() const
 
 bool Lobby_Online::isLobbyOwner() const
 {
-	return SteamMatchmaking()->GetLobbyOwner(m_lobbyId) == SteamUser()->GetSteamID();
-}
-
-void Lobby_Online::setupLobbyTeams()
-{
-	m_lobbyTeams.clear();
-	GameModeInfo gamemodeInfo = GAME_MODE_INFO[(uint8_t)m_lobbySettings.gamemode];
-	m_lobbyTeams.resize(gamemodeInfo.teamCapacity);
-	std::vector<TeamVariables::ColorType> teamColors;
-	for (size_t i = 0; i < TeamVariables::MAX_COLORS; i++)
-		teamColors.push_back((TeamVariables::ColorType)i);
-	std::vector<std::wstring> teamNames = TeamVariables::teamNames;
-	for (size_t i = 0; i < m_lobbyTeams.size(); i++)
-	{
-		int randColIdx = rand() % teamColors.size();
-		m_lobbyTeams[i].m_teamColor = teamColors[randColIdx];
-		teamColors.erase(teamColors.begin() + randColIdx);
-
-		int randNameIdx = rand() % teamNames.size();
-		m_lobbyTeams[i].m_teamName = teamNames[randNameIdx];
-		teamNames.erase(teamNames.begin() + randNameIdx);
-	}
-}
-
-void Lobby_Online::updateLobbyMembers()
-{
-	std::vector<bool> updatedPlayers;
-	updatedPlayers.resize(m_lobbyPlayers.size());
-
-	// fetch lobby members info
-	bool addedNewPlayer = false;
-	int memberCount = SteamMatchmaking()->GetNumLobbyMembers(m_lobbyId);
-	for (int iMember = 0; iMember < memberCount; iMember++)
-	{
-		CSteamID memberId = SteamMatchmaking()->GetLobbyMemberByIndex(m_lobbyId, iMember);
-		int lobbyPlayerIndex = -1;
-		for (size_t iPlayer = 0; iPlayer < m_lobbyPlayers.size(); iPlayer++)
-		{
-			if (m_lobbyPlayers[iPlayer].m_steamId == memberId)
-			{
-				lobbyPlayerIndex = (int)iPlayer;
-				break;
-			}
-		}
-
-		if (lobbyPlayerIndex == -1) {
-			// create player
-			LobbyPlayerInfo newPlayer(memberId);
-			// update name
-			bool waitForCallback = SteamFriends()->RequestUserInformation(memberId, true); // might create callback (PersonaStateChange)
-			if (!waitForCallback) {
-				std::string personaName = SteamFriends()->GetFriendPersonaName(memberId);
-				newPlayer.m_name = str2wstr(personaName);
-				LOG_MESSAGE("Received Persona Name (" + personaName + ") for steamId: " + std::to_string(memberId.ConvertToUint64()));
-			}
-			// update team
-			if (isLobbyOwner()) {
-				// determine team for player
-				getTeamForNewPlayer(newPlayer.m_teamIndex, newPlayer.m_playerColor);
-			}
-
-			// add player to list
-			m_lobbyPlayers.push_back(newPlayer);
-			updatedPlayers.push_back(true); // updated new player
-			addedNewPlayer = true;
-		}
-		else {
-			// already exist, preserve player
-			updatedPlayers[lobbyPlayerIndex] = true;
-		}
-	}
-	// remove old players
-	bool removedPlayer = false;
-	for (size_t i = 0; i < m_lobbyPlayers.size(); i++)
-	{
-		if (!updatedPlayers[i]) {
-			removedPlayer = true;
-			m_lobbyPlayers.erase(m_lobbyPlayers.begin() + i);
-			i--;
-		}
-	}
-	// sync
-	if (isLobbyOwner()) {
-		if (addedNewPlayer) { // sync to new player
-			{ // remove bot if too many players
-				const std::vector<LobbyPlayerInfo> players = getLobbyPlayers();
-				int nrOfExceedingPlayers = (int)players.size() - GAME_MODE_INFO[(uint8_t)m_lobbySettings.gamemode].playerCapacity;
-				if (nrOfExceedingPlayers > 0) {
-					if (m_botPlayers.size() > 0) {
-						for (size_t i = 0; i < nrOfExceedingPlayers; i++)
-						{
-							if (!m_botPlayers.empty())
-								m_botPlayers.pop_back();
-							else
-								break;
-						}
-						message_syncBots();
-						fixPlayerTeams();
-					}
-				}
-			}
-
-			message_syncLobbySettings(m_lobbySettings);
-			message_syncBots();
-			message_syncTeamInfo();
-		}
-		if (addedNewPlayer || removedPlayer) {
-			syncLobbyMemberInfo();
-			fixPlayerTeams();
-		}
-	}
+	return m_isOwner;
 }
 
 void Lobby_Online::syncLobbyMemberInfo()
@@ -355,134 +271,18 @@ void Lobby_Online::syncLobbyMemberInfo()
 	}
 }
 
-std::vector<std::string> Lobby_Online::createBotNameList()
+void Lobby_Online::initLobbyBasic(const LobbySettings& settings)
 {
-	std::vector<char> firstLetters = {
-		//'A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z'
-		'B','C','D','F','G','H','J','K','L','M','N','P','R','S','T','V','W','Z'
-	};
-	std::vector<char> middleLetters = {
-		//'a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z'
-		'b','d','f','g','l','m','n','p','r','s','t','z'
-	};
-	std::vector<std::string> banList = { // might add inappriopriate names here :)
-		"Larry",
-		//"Daddy",
-		//"Fappy",
-	};
-	std::vector<std::string> uniqueNames = {
-		"Yrral"
-	};
-	std::vector<std::string> names;
-	names.reserve(firstLetters.size() * middleLetters.size() + uniqueNames.size() - banList.size());
-	// generate names from pattern
-	for (size_t iF = 0; iF < firstLetters.size(); iF++)
+	m_lobbyBasic = LobbyBasic();
+	m_lobbyBasic.m_lobbySettings = settings;
+	m_lobbyBasic.setupLobbyTeams();
+
+	int memberCount = SteamMatchmaking()->GetNumLobbyMembers(m_lobbyId);
+	for (int iMember = 0; iMember < memberCount; iMember++)
 	{
-		for (size_t iM = 0; iM < middleLetters.size(); iM++)
-		{
-			std::string name = firstLetters[iF] + std::string("a") + middleLetters[iM] + middleLetters[iM] + std::string("y");
-			// check if in ban list
-			bool inBanList = false;
-			for (size_t iB = 0; iB < banList.size(); iB++)
-			{
-				if (banList[iB] == name) {
-					inBanList = true;
-					break;
-				}
-			}
-			if (!inBanList)
-				names.push_back(name);
-		}
+		CSteamID memberId = SteamMatchmaking()->GetLobbyMemberByIndex(m_lobbyId, iMember);
+		onMemberJoined(memberId);
 	}
-	// add unique names
-	for (size_t i = 0; i < uniqueNames.size(); i++)
-		names.push_back(uniqueNames[i]);
-
-	return names;
-}
-
-std::wstring Lobby_Online::getRandomBotName() const
-{
-	size_t nrOfBots = m_botPlayers.size();
-	std::wstring retName = L"BOT" + std::to_wstring(nrOfBots); // default name if failed finding name
-	static std::vector<std::string> s_botNames = createBotNameList(); // Create once
-	std::vector<std::string> botNames = s_botNames; // editable copy
-	while (botNames.size() > 0)
-	{
-		size_t randIdx = rand() % botNames.size(); // random index in list
-		std::wstring name = str2wstr(botNames[randIdx]);
-		auto iter = std::find_if(m_botPlayers.begin(), m_botPlayers.end(), [name](const LobbyPlayerInfo& bot) { return bot.m_isBot && bot.m_name == name; });
-		if (iter == m_botPlayers.end()) {
-			// name not taken, use it
-			retName = name;
-			break;
-		}
-		else {
-			// name already taken
-			botNames.erase(botNames.begin() + randIdx); // remove name from list.
-		}
-	}
-	return retName;
-}
-
-void Lobby_Online::addBot(std::wstring name, int teamIndex, TeamVariables::ColorType teamColor)
-{
-	LobbyPlayerInfo newBot = LobbyPlayerInfo(k_steamIDNil);
-	newBot.m_readyState = true;
-	newBot.m_isBot = true;
-	newBot.m_name = name;
-	newBot.m_teamIndex = teamIndex;
-	newBot.m_playerColor = teamColor;
-
-	m_botPlayers.push_back(newBot);
-}
-
-void Lobby_Online::fixPlayerTeams()
-{
-	// reset player teams
-	for (auto& player : m_lobbyPlayers)
-		player.m_teamIndex = -1;
-	for (auto& player : m_botPlayers)
-		player.m_teamIndex = -1;
-
-	// set player teams
-	for (auto& player : m_lobbyPlayers)
-	{
-		getTeamForNewPlayer(player.m_teamIndex, player.m_playerColor);
-		message_setTeam(player.m_steamId, player.m_teamIndex);
-	}
-	// reset bots (client will remove and readd all bots)
-	message_clearBots();
-	for (auto& player : m_botPlayers)
-	{
-		getTeamForNewPlayer(player.m_teamIndex, player.m_playerColor);
-		message_addBot(player.m_name, player.m_teamIndex, player.m_playerColor);
-	}
-	message_syncTeamInfo();
-}
-
-void Lobby_Online::getTeamForNewPlayer(int& team, TeamVariables::ColorType& color) const
-{
-	/*
-	* Get team with fewest members
-	*/
-	GameModeInfo gamemodeInfo = GAME_MODE_INFO[(uint8_t)m_lobbySettings.gamemode];
-	const std::vector<LobbyPlayerInfo> players = getLobbyPlayers();
-	std::vector<int> headCount;
-	headCount.resize(m_lobbyTeams.size());
-	for (auto player : players)
-	{
-		if (player.m_teamIndex != -1)
-			headCount[player.m_teamIndex]++;
-	}
-	int fewestTeam = -1;
-	for (size_t iTeam = 0; iTeam < headCount.size(); iTeam++)
-	{
-		if (fewestTeam == -1 || headCount[iTeam] < headCount[fewestTeam])
-			fewestTeam = (int)iTeam;
-	}
-	team = fewestTeam;
-	color = m_lobbyTeams[fewestTeam].m_teamColor;
 }
 
 void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message)
@@ -496,23 +296,29 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 	switch (messageType)
 	{
 	case Lobby_Online::SetPlayerTeam: {
-		int teamIndex;
-		uint64 steamId;
-		message >> steamId >> teamIndex;
-		LobbyPlayerInfo* player = getLobbyPlayer(steamId);
-		if (player) {
-			// remove from previous team
-			if (player->m_teamIndex != -1) {
-				std::vector<CSteamID>& players = m_lobbyTeams[player->m_teamIndex].m_players;
-				auto playerIter = std::find_if(players.begin(), players.end(), [=](const CSteamID& id) { return id == steamId; });
-				if (playerIter != players.end())
-					players.erase(playerIter);
-			}
-			// set player
-			player->m_teamIndex = teamIndex;
-			player->m_playerColor = m_lobbyTeams[teamIndex].m_teamColor;
-			// append to team
-			m_lobbyTeams[teamIndex].m_players.push_back(steamId);
+		if (!isLobbyOwner()) {
+			int teamIndex;
+			uint64 steamId;
+			message >> steamId >> teamIndex;
+			m_lobbyBasic.setTeamForPlayer(steamId, teamIndex);
+		}
+		break;
+	}
+	case Lobby_Online::SetTeamColor: {
+		if (!isLobbyOwner()) {
+			int teamIndex;
+			int teamColor;
+			message >> teamIndex >> teamColor;
+			m_lobbyBasic.setTeamColor(teamIndex, (TeamVariables::ColorType)teamColor);
+		}
+		break;
+	}
+	case Lobby_Online::SetTeamName: {
+		if (!isLobbyOwner()) {
+			int teamIndex;
+			std::wstring teamName;
+			message >> teamIndex >> teamName;
+			m_lobbyBasic.setTeamName(teamIndex, teamName);
 		}
 		break;
 	}
@@ -520,7 +326,9 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 		if (isLobbyOwner() && validSender) {
 			int teamIndex;
 			message >> teamIndex;
-			message_setTeam(steamIdSender, teamIndex);
+			if (m_lobbyBasic.setTeamForPlayer(steamIdSender, teamIndex)) {
+				message_setTeam(steamIdSender, teamIndex);
+			}
 		}
 		break;
 	}
@@ -532,38 +340,30 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 		break;
 	}
 	case Lobby_Online::RequestPlayerColor: {
-		bool isTeams = m_lobbySettings.isTeams(); // may only request colors if free for all
+		const bool isTeams = m_lobbyBasic.m_lobbySettings.isTeams(); // may only request colors if free for all
 		if (isLobbyOwner() && validSender && !isTeams) {
 			int color; // TeamVariables::ColorType
 			message >> color;
-			// check if unreserved
-			LobbyTeamInfo& senderTeam = m_lobbyTeams[sender->m_teamIndex];
-			auto teamIter = std::find_if(m_lobbyTeams.begin(), m_lobbyTeams.end(), [=](const LobbyTeamInfo& info) { return info.m_teamColor == (TeamVariables::ColorType)color; });
-			int teamIndex = (int)(teamIter - m_lobbyTeams.begin());
-			const std::vector<LobbyPlayerInfo> players = getLobbyPlayers();
-			auto playerIter = std::find_if(players.begin(), players.end(), [=](const LobbyPlayerInfo& info) { return info.m_teamIndex == teamIndex; });
-			if (playerIter == players.end()) {
-				if (teamIter != m_lobbyTeams.end()) {
-					// switch color
-					teamIter->m_teamColor = senderTeam.m_teamColor;
+			if (sender) {
+				if (m_lobbyBasic.swapColorToTeam(sender->m_teamIndex, (TeamVariables::ColorType)color)) {
+					// sync team colors
+					for (size_t i = 0; i < m_lobbyBasic.m_lobbyTeams.size(); i++)
+						message_setTeamColor(i, (int)m_lobbyBasic.m_lobbyTeams[i].m_teamColor);
 				}
-				senderTeam.m_teamColor = (TeamVariables::ColorType)color;
-				message_syncTeamInfo();
 			}
 		}
 		break;
 	}
 	case Lobby_Online::RequestBot: {
 		if (isLobbyOwner()) {
-			bool isNotFull = getLobbyPlayers().size() < GAME_MODE_INFO[(uint8_t)m_lobbySettings.gamemode].playerCapacity;
-			if (isNotFull) {
-				std::wstring name = getRandomBotName();
+			if (!m_lobbyBasic.isLobbyFull()) {
 				int teamIdx;
 				TeamVariables::ColorType teamCol;
-				getTeamForNewPlayer(teamIdx, teamCol);
-
-				addBot(name, teamIdx, teamCol);
-				message_addBot(name, teamIdx, teamCol);
+				if (m_lobbyBasic.getTeamForNewPlayer(teamIdx, teamCol)) {
+					std::wstring botName = m_lobbyBasic.getRandomBotName();
+					m_lobbyBasic.addBot(botName, teamIdx, teamCol);
+					message_addBot(botName, teamIdx, teamCol);
+				}
 			}
 		}
 		break;
@@ -598,22 +398,26 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 		if (isLobbyOwner()) {
 			std::wstring botName;
 			message >> botName;
-			auto iter = std::find_if(m_botPlayers.begin(), m_botPlayers.end(), [=](const LobbyPlayerInfo& bot) { return bot.m_isBot && bot.m_name == botName; });
-			if (iter != m_botPlayers.end()) {
-				m_botPlayers.erase(iter);
-				fixPlayerTeams(); // will fix teams and sync bots
-			}
+			m_lobbyBasic.removeBot(botName);
+			message_removeBot(botName);
 		}
 		break;
 	}
 	case Lobby_Online::AddBot: {
-		if (!isSender) {
+		if (!isLobbyOwner()) {
 			std::wstring name;
 			int teamIndex;
 			int teamColor; // TeamVariables::ColorType
 			message >> name >> teamIndex >> teamColor;
-
-			addBot(name, teamIndex, (TeamVariables::ColorType)teamColor);
+			m_lobbyBasic.addBot(name, teamIndex, (TeamVariables::ColorType)teamColor);
+		}
+		break;
+	}
+	case Lobby_Online::RemoveBot: {
+		if (!isLobbyOwner()) {
+			std::wstring name;
+			message >> name;
+			m_lobbyBasic.removeBot(name);
 		}
 		break;
 	}
@@ -625,61 +429,32 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 	}
 	case Lobby_Online::SyncBots: {
 		if (!isLobbyOwner()) {
-			std::vector<LobbyBotInfo> bots;
+			std::vector<SyncBotInfo> bots;
 			message >> bots;
-			m_botPlayers.clear();
-			for (auto bot : bots)
-				addBot(bot.m_name, bot.m_teamIndex, bot.m_botColor);
+			m_lobbyBasic.setBots(bots);
 		}
 		break;
 	}
 	case Lobby_Online::SyncTeamInfo: {
 		if (!isLobbyOwner()) {
-			std::vector<int> teamColors; // std::vector<TeamVariables::ColorType>
-			std::vector<std::wstring> teamNames;
-			message >> teamColors >> teamNames;
-			if (teamColors.size() == teamNames.size()) {
-				m_lobbyTeams.clear();
-				m_lobbyTeams.resize(teamColors.size());
-				for (size_t i = 0; i < m_lobbyTeams.size(); i++) {
-					m_lobbyTeams[i].m_teamColor = (TeamVariables::ColorType)teamColors[i];
-					m_lobbyTeams[i].m_teamName = teamNames[i];
-				}
-			}
-			// update colors and fill team players
-			for (auto& player : m_lobbyPlayers) {
-				if (player.m_teamIndex >= 0 && player.m_teamIndex < m_lobbyTeams.size()) {
-					m_lobbyTeams[player.m_teamIndex].m_players.push_back(player.m_steamId);
-					player.m_playerColor = m_lobbyTeams[player.m_teamIndex].m_teamColor;
-				}
-			}
-			for (auto& player : m_botPlayers) {
-				if (player.m_teamIndex >= 0 && player.m_teamIndex < m_lobbyTeams.size()) {
-					player.m_playerColor = m_lobbyTeams[player.m_teamIndex].m_teamColor;
-				}
-			}
-		}
-		else {
-			// update colors
-			for (auto& player : m_lobbyPlayers) {
-				if (player.m_teamIndex >= 0 && player.m_teamIndex < m_lobbyTeams.size()) {
-					player.m_playerColor = m_lobbyTeams[player.m_teamIndex].m_teamColor;
-				}
-			}
-			for (auto& player : m_botPlayers) {
-				if (player.m_teamIndex >= 0 && player.m_teamIndex < m_lobbyTeams.size()) {
-					player.m_playerColor = m_lobbyTeams[player.m_teamIndex].m_teamColor;
-				}
-			}
+			std::vector<SyncTeamsData> teamsData;
+			message >> teamsData;
+			m_lobbyBasic.setTeams(teamsData);
 		}
 
+		break;
+	}
+	case Lobby_Online::SyncMembers: {
+		if (!isLobbyOwner()) {
+			
+		}
 		break;
 	}
 	case Lobby_Online::SetReadyState: {
 		bool readyState;
 		uint64 steamId;
 		message >> steamId >> readyState;
-		LobbyPlayerInfo* player = getLobbyPlayer(steamId);
+		LobbyPlayerInfo* player = m_lobbyBasic.getLobbyPlayer(steamId);
 		if (player) {
 			player->m_readyState = readyState;
 		}
@@ -694,12 +469,6 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 				mayChangeState = false;
 			if (mayChangeState)
 				message_setReadyState(steamIdSender, readyState);
-		}
-		break;
-	}
-	case Lobby_Online::SyncLobbySettings: {
-		if (!isSender) {
-			message >> m_lobbySettings;
 		}
 		break;
 	}
@@ -745,21 +514,20 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 	}
 	case Lobby_Online::Reset: {
 		// Reset ready sets
-		for (LobbyPlayerInfo& player : m_lobbyPlayers)
-		{
+		for (LobbyPlayerInfo& player : m_lobbyBasic.m_lobbyPlayers)
 			player.m_readyState = false;
-		}
 		// Reset game state
 		m_lobbyState = LobbyState::Setup;
-
-		// Update seed for next match
-		m_lobbySettings.seed = rand();
 
 		m_enableTimeLimit = false; // disable time limit (might cause issues if kept true)
 
 		if (isLobbyOwner()) {
 			SteamMatchmaking()->SetLobbyData(m_lobbyId, "inMatch", std::to_string(false).c_str()); // bool
-			message_syncLobbySettings(m_lobbySettings);
+			
+			// Update seed for next match
+			m_lobbyBasic.m_lobbySettings.seed = rand();
+			writeSettingsToLobbyData(m_lobbyBasic.m_lobbySettings);
+
 			// Note: Custom lobbies will return to lobby when match is over but quickplay/matchmaking will not return.
 			//		 Player's matchmaking shall not accidently join an ended game.
 			if (m_isCustom)
@@ -781,6 +549,20 @@ void Lobby_Online::message_setTeam(CSteamID steamIdTarget, int teamIndex)
 	SteamMatchmaking()->SendLobbyChatMsg(m_lobbyId, msg.getDataPtr(), (int)msg.getDataSize());
 }
 
+void Lobby_Online::message_setTeamColor(int teamIndex, int teamColor)
+{
+	DataStream msg;
+	msg << ChatMessageType::SetTeamColor << teamIndex << teamColor;
+	SteamMatchmaking()->SendLobbyChatMsg(m_lobbyId, msg.getDataPtr(), (int)msg.getDataSize());
+}
+
+void Lobby_Online::message_setTeamName(int teamIndex, std::wstring teamName)
+{
+	DataStream msg;
+	msg << ChatMessageType::SetTeamName << teamIndex << teamName;
+	SteamMatchmaking()->SendLobbyChatMsg(m_lobbyId, msg.getDataPtr(), (int)msg.getDataSize());
+}
+
 void Lobby_Online::message_setReadyState(CSteamID steamIdTarget, bool readyState)
 {
 	DataStream msg;
@@ -794,6 +576,13 @@ void Lobby_Online::message_addBot(std::wstring name, int teamIndex, TeamVariable
 	DataStream msg;
 	msg << ChatMessageType::AddBot;
 	msg << name << teamIndex << (int)teamColor;
+	SteamMatchmaking()->SendLobbyChatMsg(m_lobbyId, msg.getDataPtr(), (int)msg.getDataSize());
+}
+
+void Lobby_Online::message_removeBot(std::wstring name)
+{
+	DataStream msg;
+	msg << ChatMessageType::RemoveBot << name;
 	SteamMatchmaking()->SendLobbyChatMsg(m_lobbyId, msg.getDataPtr(), (int)msg.getDataSize());
 }
 
@@ -821,11 +610,18 @@ void Lobby_Online::message_syncTeamInfo()
 	msg << ChatMessageType::SyncTeamInfo;
 	std::vector<int> teamColors;
 	std::vector<std::wstring> teamNames;
-	for (auto teamInfo : m_lobbyTeams) {
+	for (auto teamInfo : m_lobbyBasic.m_lobbyTeams) {
 		teamColors.push_back((int)teamInfo.m_teamColor);
 		teamNames.push_back(teamInfo.m_teamName);
 	}
 	msg << teamColors << teamNames;
+	SteamMatchmaking()->SendLobbyChatMsg(m_lobbyId, msg.getDataPtr(), (int)msg.getDataSize());
+}
+
+void Lobby_Online::message_syncMembers()
+{
+	DataStream msg;
+	msg << ChatMessageType::SyncMembers;
 	SteamMatchmaking()->SendLobbyChatMsg(m_lobbyId, msg.getDataPtr(), (int)msg.getDataSize());
 }
 
@@ -962,7 +758,7 @@ LobbyState Lobby_Online::getLobbyState() const
 
 const LobbySettings& Lobby_Online::getLobbySettings() const
 {
-	return m_lobbySettings;
+	return m_lobbyBasic.m_lobbySettings;
 }
 
 bool Lobby_Online::isSettingsLocked() const
@@ -988,32 +784,57 @@ size_t Lobby_Online::getCountdown() const
 void Lobby_Online::setLobbySettings(const LobbySettings& settings)
 {
 	if (!m_isLockedSettings) {
-		GameModeInfo gamemodeInfo = GAME_MODE_INFO[(uint8_t)settings.gamemode];
-		size_t numberOfPlayers = getLobbyPlayers().size();
-		bool validSettings = (settings.gamemode != GameModeType::None && numberOfPlayers <= gamemodeInfo.playerCapacity);
-		if (validSettings) {
-			bool gamemodeSwitched = (settings.gamemode != m_lobbySettings.gamemode);
-			m_lobbySettings = settings;
-			message_syncLobbySettings(settings);
-			if (gamemodeSwitched) {
-				setupLobbyTeams();
-				message_syncTeamInfo(); // sync to all others which team colors
-				// fix player teams
-				fixPlayerTeams();
+		bool gamemodeChanged;
+		if (m_lobbyBasic.setLobbySettings(settings, gamemodeChanged)) {
+			writeSettingsToLobbyData(m_lobbyBasic.m_lobbySettings);
+			if (gamemodeChanged) {
+				// sync new team info
+				for (size_t i = 0; i < m_lobbyBasic.m_lobbyTeams.size(); i++)
+				{
+					message_setTeamName(i, m_lobbyBasic.m_lobbyTeams[i].m_teamName);
+					message_setTeamColor(i, (int)m_lobbyBasic.m_lobbyTeams[i].m_teamColor);
+				}
 			}
 		}
 	}
 }
 
+void Lobby_Online::writeSettingsToLobbyData(const LobbySettings& settings) const
+{
+	SteamMatchmaking()->SetLobbyData(m_lobbyId, "settings.locked", std::to_string(settings.settingLocked).c_str()); // bool
+	SteamMatchmaking()->SetLobbyData(m_lobbyId, "settings.gameTime", std::to_string(settings.gameTime).c_str()); // int
+	SteamMatchmaking()->SetLobbyData(m_lobbyId, "settings.pointsGoal", std::to_string(settings.pointsGoal).c_str()); // int
+	SteamMatchmaking()->SetLobbyData(m_lobbyId, "settings.numberOfCarts", std::to_string(settings.numberOfCarts).c_str()); // int
+	SteamMatchmaking()->SetLobbyData(m_lobbyId, "settings.pointsPerCart", std::to_string(settings.pointsPerCart).c_str()); // int
+	SteamMatchmaking()->SetLobbyData(m_lobbyId, "settings.wormCount", std::to_string(settings.wormCount).c_str()); // int
+	SteamMatchmaking()->SetLobbyData(m_lobbyId, "settings.mineralDensity", std::to_string(settings.mineralDensity).c_str()); // int
+	SteamMatchmaking()->SetLobbyData(m_lobbyId, "settings.mapsize", std::to_string(settings.mapsize).c_str()); // float
+	SteamMatchmaking()->SetLobbyData(m_lobbyId, "settings.hotSpotFrequency", std::to_string(settings.hotSpotFrequency).c_str()); // int
+	SteamMatchmaking()->SetLobbyData(m_lobbyId, "settings.powerUpFrequency", std::to_string(settings.powerUpFrequency).c_str()); // int
+	SteamMatchmaking()->SetLobbyData(m_lobbyId, "settings.seed", std::to_string(settings.seed).c_str()); // uint32
+	SteamMatchmaking()->SetLobbyData(m_lobbyId, "settings.gamemode", std::to_string((int)settings.gamemode).c_str()); // int
+}
+
+LobbySettings Lobby_Online::readSettingsFromLobbyData(const DataDictionary& dict) const
+{
+	LobbySettings settings;
+	settings.settingLocked = dict.getValueFromKey_asBool("settings.locked", settings.settingLocked);
+	settings.gameTime = dict.getValueFromKey_asInt("settings.gameTime", settings.gameTime);
+	settings.pointsGoal = dict.getValueFromKey_asInt("settings.pointsGoal", settings.pointsGoal);
+	settings.numberOfCarts = dict.getValueFromKey_asInt("settings.numberOfCarts", settings.numberOfCarts);
+	settings.pointsPerCart = dict.getValueFromKey_asInt("settings.pointsPerCart", settings.pointsPerCart);
+	settings.wormCount = dict.getValueFromKey_asInt("settings.wormCount", settings.wormCount);
+	settings.mineralDensity = dict.getValueFromKey_asInt("settings.mineralDensity", settings.mineralDensity);
+	settings.mapsize = dict.getValueFromKey_asFloat("settings.mapsize", settings.mapsize);
+	settings.hotSpotFrequency = dict.getValueFromKey_asInt("settings.hotSpotFrequency", settings.hotSpotFrequency);
+	settings.powerUpFrequency = dict.getValueFromKey_asInt("settings.powerUpFrequency", settings.powerUpFrequency);
+	settings.seed = (uint32_t)dict.getValueFromKey_asInt("settings.seed", (int)settings.seed);
+	return settings;
+}
+
 std::vector<LobbyPlayerInfo> Lobby_Online::getLobbyPlayers() const
 {
-	std::vector<LobbyPlayerInfo> players;
-	players.reserve(m_lobbyPlayers.size() + m_botPlayers.size());
-	for (auto& player : m_lobbyPlayers)
-		players.push_back(player);
-	for (auto& player : m_botPlayers)
-		players.push_back(player);
-	return players;
+	return m_lobbyBasic.getAllPlayers();
 }
 
 void Lobby_Online::createLobby(const LobbyCreationInfo& lobbyCreationInfo)

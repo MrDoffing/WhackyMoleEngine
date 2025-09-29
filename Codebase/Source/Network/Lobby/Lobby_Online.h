@@ -15,6 +15,8 @@ class Lobby_Online : public I_LobbyMatch, public I_LobbyCallback, EventListener
 public:
 	enum ChatMessageType {
 		SetPlayerTeam,
+		SetTeamColor,
+		SetTeamName,
 		RequestTimeLimit,
 		RequestPlayerTeam,
 		RequestPlayerColor,
@@ -24,11 +26,12 @@ public:
 		RequestKickBot,
 		ClearBots,
 		AddBot,
-		SyncBots,
-		SyncTeamInfo,
+		RemoveBot,
+		SyncBots, // Keep
+		SyncTeamInfo, // Keep
+		SyncMembers, // Keep
 		SetReadyState,
 		RequestReadyState,
-		SyncLobbySettings,
 		StartCountdown,
 		AbortCountdown,
 		Connect,
@@ -37,6 +40,8 @@ public:
 	};
 
 private:
+
+	LobbyBasic m_lobbyBasic;
 
 	/* Lobby */
 	std::string m_lobbyName;
@@ -49,17 +54,15 @@ private:
 	bool m_isCustom = true;
 	bool m_isLockedSettings = false;
 	bool m_enableTimeLimit = false;
+	bool m_isOwner = false;
 
-	std::vector<LobbyPlayerInfo> m_lobbyPlayers;
-	std::vector<LobbyPlayerInfo> m_botPlayers;
-
-	std::vector<LobbyTeamInfo> m_lobbyTeams;
-	void setupLobbyTeams();
-
-	LobbySettings m_lobbySettings;
 	bool m_sentMessage_startCountdown = false; // ensures only one message is sent until received.
 	bool m_sentMessage_startGame = false; // ensures only one message is sent until received.
 	bool m_sentMessage_connect = false; // ensures only one message is sent until received.
+
+	bool m_sync_teams = false;
+	bool m_sync_bots = false;
+	bool m_sync_members = false;
 
 	/* I_LobbyCallback Interface */
 	void OnLobbyCreated(LobbyCreated_t* pCallback, bool bIOFailure) override;
@@ -69,29 +72,34 @@ private:
 	void OnLobbyDataUpdate(LobbyDataUpdate_t* pCallback) override;
 	void OnPersonaStateChange(PersonaStateChange_t* pCallback) override;
 
-	void updateLobbyMembers();
-	void syncLobbyMemberInfo();
+	void onLobbyDataUpdate();
+	void onMemberUpdate(CSteamID steamId);
+	void onMemberJoined(CSteamID steamId);
+	void onMemberLeft(CSteamID steamId);
+	void onMemberChangeName(CSteamID steamId);
+	void onOwnerMigration(bool isNewOwner);
 
-	static std::vector<std::string> createBotNameList();
-	std::wstring getRandomBotName() const;
-	void addBot(std::wstring name, int teamIndex, TeamVariables::ColorType teamColor);
-
-	void fixPlayerTeams();
-
-	void getTeamForNewPlayer(int& team, TeamVariables::ColorType& color) const;
+	//void syncLobbyMemberInfo();
+	void initLobbyBasic(const LobbySettings& settings);
 
 	void handleChatMessage(CSteamID steamIdSender, DataStream& message);
 	
 	void setLobbySettings(const LobbySettings& settings);
+	void writeSettingsToLobbyData(const LobbySettings& settings) const;
+	LobbySettings readSettingsFromLobbyData(const DataDictionary& dict) const;
 
 	/* Private Lobby Messages */
 
 	void message_setTeam(CSteamID steamIdTarget, int teamIndex);
+	void message_setTeamColor(int teamIndex, int teamColor);
+	void message_setTeamName(int teamIndex, std::wstring teamName);
 	void message_setReadyState(CSteamID steamIdTarget, bool readyState);
 	void message_addBot(std::wstring name, int teamIndex, TeamVariables::ColorType teamColor);
+	void message_removeBot(std::wstring name);
 	void message_clearBots();
 	void message_syncBots();
 	void message_syncTeamInfo();
+	void message_syncMembers();
 	void message_syncLobbySettings(const LobbySettings& settings);
 	void message_startCountdown();
 	void message_abortCountdown();
