@@ -13,80 +13,8 @@ bool CharacterPreviewer::setEyes(const std::string& fbxNameEye_L, const std::str
 	return loadedSuccessfully;
 }
 
-
-
-CharacterPreviewer::CharacterPreviewer()
+void CharacterPreviewer::updateInteractions(float dt)
 {
-	m_sceneRoot.load_rootScene("CharacterOverview");
-
-	const std::vector<std::shared_ptr<AnimationObject>>& objects = *m_sceneRoot.getGameObjects<AnimationObject>();
-	if (objects.size() > 0)
-		m_character = objects[0];
-
-	m_eyeRight.boneId = 24;
-	m_eyeLeft.boneId = 21;
-	m_hat.boneId = 13;
-
-	setEyes("Mole_Eyes_Normal_L.fbx", "Mole_Eyes_Normal_R.fbx");
-	setHat("Mole_Hat_Mining.fbx");
-
-	float2 screenSize((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
-
-	m_camOrbitHitbox = std::make_shared<UIEllipse>(
-		GridPosition(float2(0, 0), 
-			float2(screenSize.x * 0.30f, screenSize.y * 0.70f), 
-			HorAlign::Center, VerAlign::Center)
-	);
-
-	m_camOrbitHitbox->setSolidFillColor(UIPalette::Transparent);
-	//m_camOrbitHitbox->setSolidFillColor(Color(float3::One, 0.25f)); // DEBUG show hitbox
-}
-
-CharacterPreviewer::~CharacterPreviewer()
-{
-}
-
-
-
-void CharacterPreviewer::draw()
-{
-	if (m_character->getAnimation().isLoaded())
-	{
-		float4x4 rotation = m_character->getRotationMatrix();
-		m_eyeRight.draw(m_character, rotation);
-		m_eyeLeft.draw(m_character, rotation);
-		m_hat.draw(m_character, rotation);
-
-		if (m_holdingMeleeTool)
-			m_meleeTool.draw(m_character, rotation);
-		else
-			m_explosionTool.draw(m_character, rotation);
-
-		m_movementTool.draw(m_character, rotation);
-	}
-	
-	m_sceneRoot.draw();
-}
-
-void CharacterPreviewer::update(float dt)
-{
-	m_sceneRoot.update(dt);
-
-	m_eyeLeft.update(dt);
-	m_eyeRight.update(dt);
-	m_hat.update(dt);
-
-	m_meleeTool.update(dt);
-	m_explosionTool.update(dt);
-	m_movementTool.update(dt);
-
-	if (m_character->getAnimation().isLoaded() && !m_character->getAnimation().isOngoing())
-	{
-		m_character->getAnimation().setLooping(true);
-		m_character->getAnimation().setAnimation(PlayerStateMachine::Animation::Idle);
-		setEyes("Mole_Eyes_Normal_L.fbx", "Mole_Eyes_Normal_R.fbx");
-	}
-
 	float2 screenSize((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 
 	// Setup perspective
@@ -143,18 +71,118 @@ void CharacterPreviewer::update(float dt)
 
 
 
+CharacterPreviewer::CharacterPreviewer()
+{
+	m_sceneRoot.load_rootScene("CharacterOverview");
+
+	const std::vector<std::shared_ptr<AnimationObject>>& objects = *m_sceneRoot.getGameObjects<AnimationObject>();
+	if (objects.size() > 0)
+		m_character = objects[0];
+
+	m_eyeRight.boneId = 24;
+	m_eyeLeft.boneId = 21;
+	m_hat.boneId = 13;
+
+	setEyes("Mole_Eyes_Normal_L.fbx", "Mole_Eyes_Normal_R.fbx");
+	setHat("Mole_Hat_Mining.fbx");
+
+	float2 screenSize((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
+
+	m_camOrbitHitbox = std::make_shared<UIEllipse>(
+		GridPosition(float2(0, 0), 
+			float2(screenSize.x * 0.30f, screenSize.y * 0.70f), 
+			HorAlign::Center, VerAlign::Center)
+	);
+
+	m_camOrbitHitbox->setSolidFillColor(UIPalette::Transparent);
+	//m_camOrbitHitbox->setSolidFillColor(Color(float3::One, 0.25f)); // DEBUG show hitbox
+}
+
+CharacterPreviewer::~CharacterPreviewer()
+{
+}
+
+
+
+void CharacterPreviewer::draw()
+{
+	if (m_character->getAnimation().isLoaded())
+	{
+		float4x4 rotation = m_character->getRotationMatrix();
+		m_eyeRight.draw(m_character, rotation);
+		m_eyeLeft.draw(m_character, rotation);
+		m_hat.draw(m_character, rotation);
+
+		if (m_currentRightHandTool == RightHandToolType::Melee)
+			m_meleeTool.draw(m_character, rotation);
+		else if (m_currentRightHandTool == RightHandToolType::Explosive)
+			m_explosionTool.draw(m_character, rotation);
+
+		m_movementTool.draw(m_character, rotation);
+	}
+	
+	m_sceneRoot.draw();
+}
+
+void CharacterPreviewer::update(float dt)
+{
+	m_sceneRoot.update(dt);
+
+	m_eyeLeft.update(dt);
+	m_eyeRight.update(dt);
+	m_hat.update(dt);
+
+	m_meleeTool.update(dt);
+	m_explosionTool.update(dt);
+	m_movementTool.update(dt);
+
+	switch (m_state)
+	{
+		case CharacterState::Idle:
+			if (m_currentRightHandTool != m_desiredRightHandTool)
+			{
+				m_state = CharacterState::SwappingTool;
+				m_character->getAnimation().setLooping(false);
+				m_character->getAnimation().setAnimation(PlayerStateMachine::Animation::Weapon_Switch_L);
+			}
+			break;
+		case CharacterState::SwappingTool:
+			if (m_character->getAnimation().getAnimationTime() >= m_character->getAnimation().getCurrentAnimationLastFrameTime() / 2.0f)
+			{
+				m_currentRightHandTool = m_desiredRightHandTool;
+			}
+
+			if (!m_character->getAnimation().isOngoing())
+			{
+				m_state = CharacterState::Idle;
+				m_character->getAnimation().setLooping(true);
+				m_character->getAnimation().setAnimation(PlayerStateMachine::Animation::Idle);
+				//setEyes("Mole_Eyes_Normal_L.fbx", "Mole_Eyes_Normal_R.fbx");
+			}
+			break;
+		case CharacterState::loading:
+			if (m_character->getAnimation().isLoaded())
+			{
+				m_state = CharacterState::Idle;
+				m_character->getAnimation().setLooping(true);
+				m_character->getAnimation().setAnimation(PlayerStateMachine::Animation::Idle);
+			}
+			break;
+	}
+
+	updateInteractions(dt);
+}
+
+
+
 void CharacterPreviewer::swapToolToMelee()
 {
-	m_holdingMeleeTool = true;
-	m_character->getAnimation().setLooping(false);
-	m_character->getAnimation().setAnimation(PlayerStateMachine::Animation::Weapon_Switch_L);
+	m_desiredRightHandTool = RightHandToolType::Melee;
 }
 
 void CharacterPreviewer::swapToolToExplosive()
 {
-	m_holdingMeleeTool = false;
-	m_character->getAnimation().setLooping(false);
-	m_character->getAnimation().setAnimation(PlayerStateMachine::Animation::Weapon_Switch_L);
+	m_desiredRightHandTool = RightHandToolType::Explosive;
 }
 
 bool CharacterPreviewer::setMeleeTool(MeleeToolType type)
@@ -246,7 +274,7 @@ bool CharacterPreviewer::setMovementTool(MovementToolType type)
 		toolLoaded = m_movementTool.mesh.load("grapplingHookAnimated.fbx");
 		m_movementTool.animationId = 4;
 		m_movementTool.boneId = 74;
-		m_movementTool.drawMatrix = float4x4::CreateScale(0.03f);
+		m_movementTool.drawMatrix = float4x4::CreateScale(0.03f) * float4x4::CreateRotationY(-DirectX::XM_PI / 3) * float4x4::CreateTranslation(float3(0.f, 0.03f, 0.02f));
 		break;
 	case MovementToolType::Jetpack:
 		toolLoaded = m_movementTool.mesh.load("Jetpack.fbx");

@@ -40,7 +40,19 @@ private:
 
 private:
 
+	enum CharacterState {
+		Idle,
+		SwappingTool,
+		loading
+	};
+
+	enum RightHandToolType {
+		Melee,
+		Explosive
+	};
+
 	std::shared_ptr<AnimationObject> m_character;
+	CharacterState m_state = CharacterState::loading;
 
 	ToolPreview m_eyeLeft;
 	ToolPreview m_eyeRight;
@@ -50,7 +62,8 @@ private:
 	ToolPreview m_explosionTool;
 	ToolPreview m_movementTool;
 
-	bool m_holdingMeleeTool = true;
+	RightHandToolType m_currentRightHandTool = RightHandToolType::Melee;
+	RightHandToolType m_desiredRightHandTool = RightHandToolType::Melee;
 
 	ObjectRoot m_sceneRoot;
 	float m_camOrbit = 0;
@@ -59,6 +72,7 @@ private:
 	std::shared_ptr<UIEllipse> m_camOrbitHitbox;
 
 	bool setEyes(const std::string& fbxNameEye_L, const std::string& fbxNameEye_R);
+	void updateInteractions(float dt);
 
 public:
 	CharacterPreviewer();
