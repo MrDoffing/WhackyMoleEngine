@@ -470,7 +470,7 @@ namespace PlayerStateMachine {
 			modesData[ModeId::LobbyJetpack] = AnimationData(PlayerStateMachine::Animation::T_Pose, 1.f);			// doesn't exist yet
 			//Grapple
 			modesData[ModeId::GrappleStart] = AnimationData(PlayerStateMachine::Animation::Grapple_Start, 1.f);
-			modesData[ModeId::Grappling] = AnimationData(PlayerStateMachine::Animation::Grappling, 2.f);
+			modesData[ModeId::Grappling] = AnimationData(PlayerStateMachine::Animation::Grappling, 1.f);
 			modesData[ModeId::GrappleHanging] = AnimationData(PlayerStateMachine::Animation::Hanging, 1.f);
 			modesData[ModeId::LobbyGrapple] = AnimationData(PlayerStateMachine::Animation::Grapple_Lobby, 1.f);		// doesn't exist yet
 			//Emotes
