@@ -20,6 +20,7 @@ class EnemyPlayer : public PlayerObject, PlayerStateMachine::AnimationStateMachi
 {
 	using ActiveWeaponTool = NetShared::ActiveWeaponTool;
 private:
+	const int m_playerHeadBone = 10; // bone index for head rotation
 	DrawableAnimation m_animated_character;
 	ActiveWeaponTool m_activeTool;
 	//DrawableMesh m_mesh_character;
