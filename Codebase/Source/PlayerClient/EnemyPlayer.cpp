@@ -346,7 +346,7 @@ void EnemyPlayer::_update(float dt)
 		float limitXRotation = 0.30f;
 		headEuler.x = Clamp(headEuler.x, limitXRotation * -DirectX::XM_PI / 2, limitXRotation * DirectX::XM_PI / 2);
 		float4x4 headMat = DirectX::SimpleMath::Matrix::CreateFromAxisAngle(float3(1.0f, 0.0f, 0.0f), -headEuler.x);
-		m_animated_character.moveBone(1, headMat);
+		m_animated_character.moveBone(m_playerHeadBone, headMat);
 	}
 	m_animated_character.setYawPitchRoll(headEuler.y, 0, headEuler.z);
 	m_animated_character.setScale(m_scale);
