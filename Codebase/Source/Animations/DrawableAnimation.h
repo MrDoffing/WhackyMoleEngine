@@ -3,6 +3,7 @@
 #include "Drawable.h"
 #include "PipelineState.h"
 #include "Outline.h"
+#include "Palette.h"
 
 
 enum RightArmAnimMode {
@@ -74,6 +75,7 @@ private:
 public:
 	DrawableAnimation();
 
+	void setMaterialColor(Color color);
 	void setColor(float3 color);
 	void setColorAlpha(float visibility);
 	void setLooping(bool looping);

@@ -53,6 +53,21 @@ void DrawableAnimation::_draw(const float4x4& matrix)
 
 }
 
+void DrawableAnimation::setMaterialColor(Color color)
+{
+	if (m_meshAnimation.isLoaded())
+	{
+		VertexBuffer<AnimatedModel::Material>& matBuffer = m_meshAnimation.get().getMaterialVertexBuffer();
+		for (size_t i = 0; i < matBuffer.size(); i++)
+		{
+			if(matBuffer[i].color == matBuffer[i++].color) {
+				matBuffer[i].color = color.getRGBA();
+			}
+		}
+		matBuffer.updateBuffer();
+	}
+}
+
 void DrawableAnimation::setColor(float3 color)
 {
 	m_cbuffer_color.set(float4(color.x, color.y, color.z, 1));

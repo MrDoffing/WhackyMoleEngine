@@ -131,7 +131,7 @@ void TestingState::init()
 		// create mesh
 		Mesh* mesh = new Mesh();
 		mesh->setVertices(matTestmesh->getVertexBuffer());
-		mesh->setMaterials(matTestmesh->getMaterialVertexBuffer());
+		mesh->setVertexMaterials(matTestmesh->getMaterialVertexBuffer());
 		// set material
 		VertexBuffer<Mesh::Material>& materialBuffer = mesh->getMaterialVertexBuffer();
 		for (size_t i = 0; i < materialBuffer.size(); i++)

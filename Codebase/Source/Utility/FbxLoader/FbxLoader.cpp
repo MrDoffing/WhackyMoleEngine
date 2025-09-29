@@ -147,7 +147,7 @@ void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
 				fbxsdk::FbxDouble emissionF = material_phong->EmissiveFactor;
 				currentMaterial.emission = DirectX::XMFLOAT4((float)emissionF3[0] * (float)emissionF, (float)emissionF3[1] * (float)emissionF, (float)emissionF3[2] * (float)emissionF, 1.f);
 
-				XMMesh->addMatertial(currentMaterial);
+				XMMesh->addVertexMatertial(currentMaterial);
 			}
 			else if (material->GetClassId().Is(FbxSurfaceLambert::ClassId))
 			{
@@ -157,7 +157,7 @@ void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
 				currentMaterial.roughness = 0.5f;
 				currentMaterial.metallicness = 0.f;
 				currentMaterial.emission = float4(0, 0, 0, 0);
-				XMMesh->addMatertial(currentMaterial);
+				XMMesh->addVertexMatertial(currentMaterial);
 			}
 		}
 	}
