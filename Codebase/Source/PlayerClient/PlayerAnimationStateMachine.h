@@ -109,7 +109,7 @@ namespace PlayerStateMachine {
 			Walking,				// 3
 			Jumping,				// 4
 			Damage,					// 5
-			Grappling,				// 6
+			Grapple_Start,			// 6
 			Hanging,				// 7
 			Falling,				// 8
 			Pickaxe_Mining,			// 9
@@ -143,6 +143,7 @@ namespace PlayerStateMachine {
 			Bomb_Reload,			// 37
 			Pickaxe_Holding,		// 38
 			Bomb_Holding,			// 39
+			Grappling,				// 40
 			LENGTH
 		};
 		static std::string ToString(Enum e) {
@@ -154,7 +155,7 @@ namespace PlayerStateMachine {
 			case Animation::Enum::Walking: return "Walking";
 			case Animation::Enum::Jumping: return "Jumping";
 			case Animation::Enum::Damage: return "Damage";
-			case Animation::Enum::Grappling: return "Grappling";
+			case Animation::Enum::Grapple_Start: return "Grapple_Start";
 			case Animation::Enum::Hanging: return "Hanging";
 			case Animation::Enum::Falling: return "Falling";
 			case Animation::Enum::Pickaxe_Mining: return "Pickaxe_Mining";
@@ -188,6 +189,7 @@ namespace PlayerStateMachine {
 			case Animation::Enum::Bomb_Reload: return "Bomb_Reload";
 			case Animation::Enum::Pickaxe_Holding: return "Pickaxe_Holding";
 			case Animation::Enum::Bomb_Holding: return "Bomb_Holding";
+			case Animation::Enum::Grappling: return "Grappling";
 			case Animation::Enum::LENGTH: return "LENGTH";
 			default: return "";
 			}
@@ -233,7 +235,9 @@ namespace PlayerStateMachine {
 			OnJetpackRelease,		// release jetpack
 			OnLobbyJetpack,
 			//Grapple
-			OnGrapple,				// grappling hook is active
+			OnGrappleStart,			// grappling hook is active
+			OnGrappleHanging,			// grappling hook reached target
+			OnGrappling,			// still grappling
 			OnGrappleRelease,		// release grappling
 			OnLobbyGrapple,
 			//Emotes
@@ -280,7 +284,9 @@ namespace PlayerStateMachine {
 			case EventId::Enum::OnJetpack: return "OnJetpack";
 			case EventId::Enum::OnJetpackRelease: return "OnJetpackRelease";
 			case EventId::Enum::OnLobbyJetpack: return "OnLobbyJetpack";
-			case EventId::Enum::OnGrapple: return "OnGrapple";
+			case EventId::Enum::OnGrappleStart: return "OnGrappleStart";
+			case EventId::Enum::OnGrappleHanging: return "OnGrappleHanging";
+			case EventId::Enum::OnGrappling: return "OnGrappling";
 			case EventId::Enum::OnGrappleRelease: return "OnGrappleRelease";
 			case EventId::Enum::OnLobbyGrapple: return "OnLobbyGrapple";
 			case EventId::Enum::OnEmote0: return "OnEmote0";
@@ -341,7 +347,8 @@ namespace PlayerStateMachine {
 			Jetpack,
 			LobbyJetpack,
 			//Grapple
-			Grapple,
+			GrappleStart,
+			Grappling,
 			GrappleHanging,
 			LobbyGrapple,
 			//Emotes
@@ -391,7 +398,8 @@ namespace PlayerStateMachine {
 			case ModeId::Enum::LobbyFirework: return "LobbyFirework";
 			case ModeId::Enum::Jetpack: return "Jetpack";
 			case ModeId::Enum::LobbyJetpack: return "LobbyJetpack";
-			case ModeId::Enum::Grapple: return "Grapple";
+			case ModeId::Enum::GrappleStart: return "GrappleStart";
+			case ModeId::Enum::Grappling: return "Grappling";
 			case ModeId::Enum::GrappleHanging: return "GrappleHanging";
 			case ModeId::Enum::LobbyGrapple: return "LobbyGrapple";
 			case ModeId::Enum::Emote0: return "Emote0";
@@ -461,7 +469,8 @@ namespace PlayerStateMachine {
 			modesData[ModeId::Jetpack] = AnimationData(PlayerStateMachine::Animation::T_Pose, 1.f);					// doesn't exist yet
 			modesData[ModeId::LobbyJetpack] = AnimationData(PlayerStateMachine::Animation::T_Pose, 1.f);			// doesn't exist yet
 			//Grapple
-			modesData[ModeId::Grapple] = AnimationData(PlayerStateMachine::Animation::Grappling, 1.f);
+			modesData[ModeId::GrappleStart] = AnimationData(PlayerStateMachine::Animation::Grapple_Start, 1.f);
+			modesData[ModeId::Grappling] = AnimationData(PlayerStateMachine::Animation::Grappling, 2.f);
 			modesData[ModeId::GrappleHanging] = AnimationData(PlayerStateMachine::Animation::Hanging, 1.f);
 			modesData[ModeId::LobbyGrapple] = AnimationData(PlayerStateMachine::Animation::Grapple_Lobby, 1.f);		// doesn't exist yet
 			//Emotes
@@ -515,12 +524,14 @@ namespace PlayerStateMachine {
 			StateMachine::addTransition(group_all - ModeId::Death, ModeId::Damaged, EventId::OnDamage);
 			StateMachine::addTransition(ModeId::Damaged, ModeId::Idle, EventId::Finished);
 			// Grapple
-			StateMachine::addTransition(group_all - ModeId::Death - ModeId::Damaged - ModeId::Grapple - ModeId::GrappleHanging, ModeId::Grapple, EventId::OnGrapple);
-			StateMachine::addTransition(ModeId::Grapple, ModeId::GrappleHanging, EventId::Finished);
-			StateMachine::addTransition(ModeId::Grapple, ModeId::Grapple, EventId::Finished); // Grapple Looping
-			StateMachine::addTransition(ModeId::GrappleHanging, ModeId::GrappleHanging, EventId::Finished); // Grapple hanging Looping
-			StateMachine::addTransition(ModeId::Grapple, ModeId::Idle, EventId::OnGrappleRelease);
-			StateMachine::addTransition(ModeId::GrappleHanging, ModeId::Idle, EventId::OnGrappleRelease);
+			StateMachine::addTransition(group_all - ModeId::Death - ModeId::Damaged - ModeId::GrappleStart - ModeId::Grappling - ModeId::GrappleHanging, ModeId::GrappleStart, EventId::OnGrappleStart);
+			StateMachine::addTransition(ModeId::GrappleStart, ModeId::Grappling, EventId::Finished);
+			StateMachine::addTransition(ModeId::Grappling, ModeId::GrappleHanging, EventId::Finished);
+			StateMachine::addTransition(ModeId::GrappleHanging, ModeId::GrappleHanging, EventId::OnGrappleHanging); // Grapple hanging Looping
+			StateMachine::addTransition(ModeId::GrappleStart, ModeId::Fall, EventId::OnGrappleRelease);
+			StateMachine::addTransition(ModeId::Grappling, ModeId::Fall, EventId::OnGrappleRelease);
+			StateMachine::addTransition(ModeId::GrappleHanging, ModeId::Fall, EventId::OnGrappleRelease);
+
 			// Bomb (Applied to right arm)
 			//StateMachine::addTransition(group_all - ModeId::Death - ModeId::BombThrowing, ModeId::BombThrowing, EventId::OnBombThrowing);
 			//StateMachine::addTransition(ModeId::BombThrowing, ModeId::BombReloading, EventId::OnBombReload);
