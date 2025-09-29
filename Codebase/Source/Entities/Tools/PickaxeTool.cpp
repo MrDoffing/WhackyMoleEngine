@@ -45,6 +45,7 @@ void PickaxeTool::_update(float dt)
 		}
 		else if (!m_animation.isOngoing()) {
 			setAnimation(getAnimationIdFromState(m_state));
+			//getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Pickaxe_Holding, 1.f / (25.f / 60), RightArmAnimMode::Looping);
 		}
 		break;
 	}

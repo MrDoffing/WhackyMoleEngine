@@ -47,6 +47,7 @@ InstanceID DynamiteThrower::createDynamite()
 	heldDynamitePtr->setPosition(dynamitePos);
 	heldDynamitePtr->setHeld(true);
 	heldDynamitePtr->setColor(getScene()->getPlayer().getPlayerState()->getData().teamColor);
+	getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Bomb_Reload, 2.f, RightArmAnimMode::Single);
 
 	m_heldIgnited = false;
 
@@ -114,8 +115,9 @@ void DynamiteThrower::igniteDynamite(std::shared_ptr<GameObject>& heldDynamite)
 
 	Dynamite* heldDynamitePtr = static_cast<Dynamite*>(heldDynamite.get());
 	heldDynamitePtr->ignite(m_fuseTime);
-
 	m_heldIgnited = true;
+	//getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Bomb_Holding, 1.f, RightArmAnimMode::Looping);
+
 
 	BombFuseAndExplosionEvent event;
 	event.detonationCountDown = m_fuseTime;
