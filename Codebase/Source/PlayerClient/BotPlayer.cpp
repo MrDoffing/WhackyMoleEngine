@@ -1512,7 +1512,8 @@ void BotPlayer::_update(float dt)
 		// load correct mesh if need updating
 		if (desiredMineralBagIndex != m_activeMineralBag)
 		{
-			m_meshMineralBag.load(m_mineralBagMeshNames[desiredMineralBagIndex]);
+			//m_meshMineralBag.load(m_mineralBagMeshNames[desiredMineralBagIndex]);
+			m_meshMineralBag.load("bag.fbx");
 			m_activeMineralBag = desiredMineralBagIndex;
 		}
 	}

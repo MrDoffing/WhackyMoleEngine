@@ -298,7 +298,7 @@ void PlayerClient::onInitilization()
 	m_eyeR.load("Mole_Eyes_Normal_R.fbx");
 	m_eyeL.load("Mole_Eyes_Normal_L.fbx");
 	m_hat.load("Mole_Hat_Mining.fbx");
-	m_mineralBag.load("inventory_bag_0.fbx");
+	m_mineralBag.load("bag.fbx");
 }
 
 void PlayerClient::updatePowerups(float dt)
