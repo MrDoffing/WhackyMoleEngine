@@ -149,12 +149,12 @@ std::wstring truncateTextWidth(const std::wstring& text, const std::wstring& fon
 
 Text::Text(UIPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text) noexcept
 {
-	this->m_textFormat = textFormat;
-	this->m_format = this->m_textFormat->GetFormat();
-	this->m_UIPosition = position;
-	this->m_position = this->m_UIPosition.getRect();
-	this->m_text = text;
-	this->m_renderTextBox = false;
+	m_textFormat = textFormat;
+	m_format = m_textFormat->GetFormat();
+	m_UIPosition = position;
+	m_position = m_UIPosition.getRect();
+	m_text = text;
+	m_renderTextBox = false;
 
 	m_textBrush.setSolidColor(Color(0xffffff, 1.f));
 }
@@ -215,6 +215,12 @@ void Text::setLineBreakFormat(LineBreakFormat format)
 float Text::getFontSize()
 {
 	return this->m_textFormat->getFontSize();
+}
+
+float2 Text::getTextMetrics()
+{
+	m_textMetrics = measureText(m_text, m_textFormat->getFontName(), m_textFormat->getFontSize(), m_UIPosition.getWidth());
+	return m_textMetrics;
 }
 
 IDWriteTextLayout* Text::getTextLayout()

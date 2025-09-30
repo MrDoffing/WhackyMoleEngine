@@ -25,6 +25,7 @@ private:
 	DynamicBrush m_textBrush;
 	std::wstring m_text;
 	std::wstring m_displayText;
+	float2 m_textMetrics;
 	D2D1_RECT_F m_position;
 	std::shared_ptr<TextFormat> m_textFormat;
 	Microsoft::WRL::ComPtr<IDWriteTextFormat> m_format;
@@ -52,6 +53,7 @@ public:
 	void setLineBreakFormat(LineBreakFormat format);
 
 	float getFontSize();
+	float2 getTextMetrics();
 
 	IDWriteTextLayout* getTextLayout();
 	std::wstring getText() const;

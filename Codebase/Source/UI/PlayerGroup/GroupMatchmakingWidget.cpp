@@ -56,13 +56,16 @@ void GroupMatchmakingWidget::updateWidgets(float dt)
 
 void GroupMatchmakingWidget::refreshUI()
 {
-	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 	float scale = getGlobalScale();
+	float2 position = m_UIPosition.getPosition();
+	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 
 	m_root->setTranslation(screenSize);
 	m_strip->setUIPosition(UIPosition(float2(0.0f, 0.0f), float2(screenSize.x, m_stripHeight * scale), HorAlign::Right, VerAlign::Bottom));
+
 	m_playerBorder->setUIPosition(UIPosition(float2(0.0f, 0.0f), float2(m_stripHeight, m_stripHeight) * scale, HorAlign::Right, VerAlign::Bottom));
-	m_playerIcon->setUIPosition(UIPosition(float2(-m_stripHeight * 0.5f, -m_stripHeight * 0.5f) * scale, m_iconSize * scale, HorAlign::Center, VerAlign::Center));
+	m_playerIcon->setUIPosition(UIPosition(float2(-m_stripHeight * 0.5f, -m_stripHeight * 0.5f) * scale, m_profilePictureIconSize * scale, HorAlign::Center, VerAlign::Center));
+
 	m_createGroup->setUIPosition(UIPosition(float2(-m_stripHeight, -m_buttonOffset * 0.5f) * scale, float2(m_stripHeight, m_stripHeight) * scale, HorAlign::Right, VerAlign::Bottom));
 	m_createGroup->setEdgeRoundess(m_buttonOffset * 0.5f * scale);
 	m_createGroup->setShadowOffset(m_buttonOffset * scale);
@@ -111,17 +114,16 @@ std::wstring GroupMatchmakingWidget::convertGroupStateToString(GroupState state)
 
 GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 {
-	this->setUIPosition(position);
-	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
+	//Root
 	m_root = std::make_shared<UIGroup>();
 	UINode::addChild(m_root);
-	m_root->setTranslation(screenSize);
-	//m_root->setIsRootParent(true);
 
+	// Background strip
 	m_strip = std::make_shared<UIRectangle>();
 	m_strip->setSolidFillColor(UIPalette::Group::BackgroundStrip);
 	m_root->addChild(m_strip);
 
+	// Player border and icon
 	m_playerBorder = std::make_shared<UIRectangle>();
 	m_playerBorder->setSolidFillColor(UIPalette::Group::PlayerBorder);
 	m_strip->addChild(m_playerBorder);
@@ -129,6 +131,18 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 	m_playerIcon = std::make_shared<UIRectangle>();
 	m_playerIcon->setSolidFillColor(UIPalette::Group::Background);
 	m_playerBorder->addChild(m_playerIcon);
+
+	// Create invite button - TODO: remove text and add icon
+	m_createGroup = std::make_shared<UIButton>();
+	m_createGroup->setColor(UIPalette::Button::Miscellaneous::Base, UIPalette::Button::Miscellaneous::Shadow, UIPalette::Button::Miscellaneous::Text);
+	m_createGroup->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 45.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"+");
+	m_playerBorder->addChild(m_createGroup);
+
+	//Set positions and sizes on the screen
+	setUIPosition(position);
+	//m_root->setIsRootParent(true);
+
+
 
 	m_createGroup = std::make_shared<UIButton>();
 	m_createGroup->setColor(UIPalette::Button::Miscellaneous::Base, UIPalette::Button::Miscellaneous::Shadow, UIPalette::Button::Miscellaneous::Text);

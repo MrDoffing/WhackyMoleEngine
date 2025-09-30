@@ -2,6 +2,7 @@
 #include "_UIWidgets.h"
 #include "FriendListItem.h"
 
+// Will always automaticaly be placed in the bottom right, so no need to set position
 class GroupMatchmakingWidget : public UIComponent
 {
 private:
@@ -37,8 +38,13 @@ private:
 	std::shared_ptr<UIRectangle> m_playerBorder;
 	std::shared_ptr<UIRectangle> m_playerIcon;
 	std::shared_ptr<UIButton> m_createGroup;
+	std::shared_ptr<SVGLoader> m_inviteIcon;
+	std::shared_ptr<SVGLoader> m_hostIcon;
 	const float m_stripHeight = 60.0f;
-	const float2 m_iconSize = float2(50.0f, 50.0f);
+	const float2 m_hostIconSize = float2(50.0f, 50.0f);
+	const float2 m_inviteIconSize = float2(50.0f, 50.0f);
+	const float2 m_profilePictureIconSize = float2(50.0f, 50.0f);
+	const float m_buttonSizeOffset = 10.0f;
 	const float m_buttonOffset = 2.5f;
 	// - - - -  - - - - - - -
 

@@ -155,9 +155,8 @@ D2D1_RECT_F UIComponent::getLocalRect()
 //Update UI position, base before matrixes are applied
 void UIComponent::setUIPosition(UIPosition position)
 {
-	//heavily used function, will be used in refreshUI for a lot of the widgets so we CAN NOT call refresh UIhere as well.
-	//It is better to ensure all the UI uses the m_UIPosition correctly.
 	m_UIPosition = position;
+	refreshUI();
 	createHitBox();
 	onRectChange(m_UIPosition.getRect());
 }
