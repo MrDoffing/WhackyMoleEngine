@@ -132,9 +132,21 @@ void PlayerClient::_draw(const float4x4& matrix)
 
 		if (m_explosionTool && isWeaponActive(ActiveWeaponTool::ExplosiveTool))
 			m_explosionTool->draw();
-		if (m_movementTool)
+
+		static bool drawMovementTool = true;
+#if DEV_MODE
+		if (IO::get()->keyPressed(DirectX::Keyboard::D5))
+			drawMovementTool = !drawMovementTool;
+#endif
+		if (drawMovementTool && m_movementTool)
 			m_movementTool->draw();
-		if (m_meleeTool && isWeaponActive(ActiveWeaponTool::MeleeTool))
+
+		static bool drawMeleeTool = true;
+#if DEV_MODE
+		if (IO::get()->keyPressed(DirectX::Keyboard::D6))
+			drawMeleeTool = !drawMeleeTool;
+#endif
+		if (drawMeleeTool && m_meleeTool && isWeaponActive(ActiveWeaponTool::MeleeTool))
 			m_meleeTool->draw();
 	}
 
@@ -699,12 +711,11 @@ void PlayerClient::_update(float dt)
 			if (m_movementTool->getToolType() == MovementToolType::Grapple) {
 				if (m_movementTool->isMovementActive()) {
 					if (m_pickaxeTimer > 0.1) {
-						StateMachine::triggerEvent(PlayerStateMachine::EventId::OnGrapple);
-						/* Optional: hanging when nearly stationary in air while grappling
+						StateMachine::triggerEvent(PlayerStateMachine::EventId::OnGrappleStart);
+						/* Optional: hanging when nearly stationary in air while grappling */
 						if (!isOnGround() && getVelocity().Length() < 0.05f) {
 							StateMachine::triggerEvent(PlayerStateMachine::EventId::OnGrappleHanging);
 						}
-						*/
 					}
 				}
 				else {
@@ -1112,6 +1123,22 @@ void PlayerClient::onKnockback(float3 knockback)
 {
 	CharacterController::addForce(knockback);
 	m_knockbackFrictionTimer = m_knockbackNoFrictionTime;
+
+	float3 starDirection = knockback;
+	starDirection.y = 0.0f;
+	starDirection.Normalize();
+	starDirection.y = sqrtf(2.0f);
+
+	float theta = -DirectX::XM_PI / 3.5f;
+	starDirection.x = starDirection.x * cosf(theta) - starDirection.z * sinf(theta);
+	starDirection.z = starDirection.x * sinf(theta) + starDirection.z * cosf(theta);
+
+	std::shared_ptr<ParticleSystem> starParticles = getScene()->createGameObject<ParticleSystem>();
+	starParticles->setPosition(this->getPosition() + float3(0.0f, 0.1f, 0.0f));
+	starParticles->lookTo(starDirection);
+	starParticles->loadPreset("stars");
+	starParticles->burst();
+	starParticles->markForDeletion();
 }
 
 void PlayerClient::dropMinerals()

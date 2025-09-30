@@ -20,7 +20,13 @@ class EnemyPlayer : public PlayerObject, PlayerStateMachine::AnimationStateMachi
 {
 	using ActiveWeaponTool = NetShared::ActiveWeaponTool;
 private:
+	const int m_playerHeadBone = 10; // bone index for head rotation
 	DrawableAnimation m_animated_character;
+	DrawableMesh m_eyeR;
+	DrawableMesh m_eyeL;
+	//Mole cosmetics - TODO: system to decide which cosmetic to use (hat, backpack, etc)
+	DrawableMesh m_hat;
+
 	ActiveWeaponTool m_activeTool;
 	//DrawableMesh m_mesh_character;
 	float3 m_dir; //Dont think we need this here
@@ -93,7 +99,7 @@ private:
 	void onDeath() override;
 	void onRespawn(float3 position) override;
 	void onRegenerate(bool isStarting) override {}
-	void onKnockback(float3 knockback) override {}
+	void onKnockback(float3 knockback) override;
 
 public:
 	EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health, bool isTeammate);

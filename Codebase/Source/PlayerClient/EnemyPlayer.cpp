@@ -63,7 +63,7 @@ EnemyPlayer::EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 po
 	m_color = color;
 	m_scale = 1.0f;
 
-	m_meshMineralBag.setPosition(float3(0.f));
+	//m_meshMineralBag.setPosition(float3(0.f));
 
 	//m_pickaxe.setTransform(this->getPosition(), this->getRotation(), this->getScale());
 	//m_pickaxe.setEnemy();
@@ -76,8 +76,13 @@ EnemyPlayer::EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 po
 	m_animated_character.load("Mole.fbx");
 	m_animated_character.setColor(m_color);
 	m_animated_character.renderOutline(true);
-	//m_mesh_character.load("PlayerNeutral.fbx");
-	//m_mesh_character.renderOutline(true);
+	m_eyeR.load("Mole_Eyes_Happy_R.fbx");
+	m_eyeL.load("Mole_Eyes_Happy_L.fbx");
+	m_hat.load("Mole_Hat_Mining.fbx");
+	m_hat.setColor(m_color);
+	m_hat.renderOutline(true);
+	m_meshMineralBag.setColor(m_color);
+	m_meshMineralBag.renderOutline(true);
 
 	setTeammate(isTeammate);
 
@@ -186,6 +191,14 @@ void EnemyPlayer::setTeammate(bool state)
 	m_animated_character.getOutline()->setThickness(0.005f);
 	m_animated_character.getOutline()->hideBehindDepth(!state);
 	m_animated_character.getOutline()->setFilledState(false);
+	m_meshMineralBag.getOutline()->setColor(m_color);
+	m_meshMineralBag.getOutline()->setThickness(0.005f);
+	m_meshMineralBag.getOutline()->hideBehindDepth(!state);
+	m_meshMineralBag.getOutline()->setFilledState(false);
+	m_hat.getOutline()->setColor(m_color);
+	m_hat.getOutline()->setThickness(0.005f);
+	m_hat.getOutline()->hideBehindDepth(!state);
+	m_hat.getOutline()->setFilledState(false);
 }
 
 void EnemyPlayer::triggerRightArmAnim(PlayerStateMachine::Animation::Enum anim, float speed, RightArmAnimMode mode)
@@ -217,7 +230,13 @@ void EnemyPlayer::drawTools()
 	const PlayerData& playerData = I_PlayerForwarder::getPlayerData();
 
 	const PlayerLoadoutInfo& loadout = playerData.loadoutInfo;
-	if (m_activeTool == ActiveWeaponTool::MeleeTool)
+
+	static bool drawMeleeTool = true;
+#if DEV_MODE
+	if (IO::get()->keyPressed(DirectX::Keyboard::D6))
+		drawMeleeTool = !drawMeleeTool;
+#endif
+	if (m_activeTool == ActiveWeaponTool::MeleeTool && drawMeleeTool)
 		ToolVisual::drawStatic(loadout.m_meleeToolType, m_animated_character, playerData.teamColor);
 
 	// Quick fix for not showing held bomb when active tool isn't ExplosiveTool. 
@@ -230,8 +249,13 @@ void EnemyPlayer::drawTools()
 			dynamite->setVisibility(dynamite->isIgnited() || m_activeTool == ActiveWeaponTool::ExplosiveTool);
 	}
 
-
-	ToolVisual::drawStatic(loadout.m_movementToolType, m_animated_character, playerData.teamColor);
+	static bool drawMovementTool = true;
+#if DEV_MODE
+	if (IO::get()->keyPressed(DirectX::Keyboard::D5))
+		drawMovementTool = !drawMovementTool;
+#endif
+	if (drawMovementTool)
+		ToolVisual::drawStatic(loadout.m_movementToolType, m_animated_character, playerData.teamColor);
 }
 
 void EnemyPlayer::onStateMachineTransition(StateMachineModeId from, StateMachineModeId to, StateMachineEvent event)
@@ -251,11 +275,15 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 	{
 		m_animated_character.getOutline()->setColor(m_color);
 		m_animated_character.draw();
+		m_eyeR.draw(m_animated_character.getBoneMatrix(24));
+		m_eyeL.draw(m_animated_character.getBoneMatrix(21));
+		m_hat.draw(m_animated_character.getBoneMatrix(13));
+		m_meshMineralBag.draw(m_animated_character.getBoneMatrix(75));
 
 		//m_pickaxe.draw();
 		if (m_grapplingHook.getHookState() != GrapplingHook::HookState::Hook_Inactive)
 			m_grapplingHook.draw();
-		m_meshMineralBag.draw(m_animated_character.getMatrix());
+	
 
 		drawTools();
 	}
@@ -329,7 +357,7 @@ void EnemyPlayer::_update(float dt)
 		float limitXRotation = 0.30f;
 		headEuler.x = Clamp(headEuler.x, limitXRotation * -DirectX::XM_PI / 2, limitXRotation * DirectX::XM_PI / 2);
 		float4x4 headMat = DirectX::SimpleMath::Matrix::CreateFromAxisAngle(float3(1.0f, 0.0f, 0.0f), -headEuler.x);
-		m_animated_character.moveBone(1, headMat);
+		m_animated_character.moveBone(m_playerHeadBone, headMat);
 	}
 	m_animated_character.setYawPitchRoll(headEuler.y, 0, headEuler.z);
 	m_animated_character.setScale(m_scale);
@@ -344,7 +372,7 @@ void EnemyPlayer::_update(float dt)
 		m_headlamp.draw();
 
 	// Grappling Hook
-	float3 grapplingPosition = m_animated_character.getBonePosition(8);
+	float3 grapplingPosition = m_animated_character.getBonePosition(74);
 	m_grapplingHook.setPosition(grapplingPosition);
 	if (m_isGrappling)
 		m_grapplingHook.activate();
@@ -505,6 +533,25 @@ void EnemyPlayer::onRespawn(float3 position)
 
     // Trigger respawn animation
     StateMachine::triggerEvent(PlayerStateMachine::EventId::OnRespawn);
+}
+
+void EnemyPlayer::onKnockback(float3 knockback)
+{
+	float3 starDirection = knockback;
+	starDirection.y = 0.0f;
+	starDirection.Normalize();
+	starDirection.y = sqrtf(2.0f);
+
+	float theta = -DirectX::XM_PI / 3.5f;
+	starDirection.x = starDirection.x * cosf(theta) - starDirection.z * sinf(theta);
+	starDirection.z = starDirection.x * sinf(theta) + starDirection.z * cosf(theta);
+
+	std::shared_ptr<ParticleSystem> starParticles = getScene()->createGameObject<ParticleSystem>();
+	starParticles->setPosition(this->getPosition() + float3(0.0f, 0.1f, 0.0f));
+	starParticles->lookTo(starDirection);
+	starParticles->loadPreset("stars");
+	starParticles->burst();
+	starParticles->markForDeletion();
 }
 
 

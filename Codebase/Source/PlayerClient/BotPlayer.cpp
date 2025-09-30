@@ -1323,7 +1323,7 @@ void BotPlayer::onInitilization()
 	m_animated_character.load("Mole.fbx");
 	m_eyeR.load("Mole_Eyes_Happy_R.fbx");
 	m_eyeL.load("Mole_Eyes_Happy_L.fbx");
-	m_hat.load("Mole_Hat_PartyHat.fbx");
+	m_hat.load("Mole_Hat_Mining.fbx");
 	m_animated_character.renderOutline(true);
 	m_hat.renderOutline(true);
 	m_meshMineralBag.renderOutline(true);
@@ -1682,6 +1682,22 @@ void BotPlayer::onKnockback(float3 knockback)
 {
 	CharacterController::addForce(knockback);
 	m_knockbackFrictionTimer = m_knockbackNoFrictionTime;
+
+	float3 starDirection = knockback;
+	starDirection.y = 0.0f;
+	starDirection.Normalize();
+	starDirection.y = sqrtf(2.0f);
+
+	float theta = -DirectX::XM_PI / 3.5f;
+	starDirection.x = starDirection.x * cosf(theta) - starDirection.z * sinf(theta);
+	starDirection.z = starDirection.x * sinf(theta) + starDirection.z * cosf(theta);
+
+	std::shared_ptr<ParticleSystem> starParticles = getScene()->createGameObject<ParticleSystem>();
+	starParticles->setPosition(this->getPosition() + float3(0.0f, 0.1f, 0.0f));
+	starParticles->lookTo(starDirection);
+	starParticles->loadPreset("stars");
+	starParticles->burst();
+	starParticles->markForDeletion();
 }
 
 BotPlayer::BotPlayer(const LobbyPlayerInfo& playerInfo, ClientID clientId) :
